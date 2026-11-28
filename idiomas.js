@@ -7,8 +7,9 @@
    Diccionario: { "t": { "texto en español": "traducción", "Hace {n} min": "{n} min ago" }, "p": [["^regex$", "reemplazo"]] } */
 (() => {
   const yo = document.currentScript, APP = (yo && yo.dataset.app) || 'app', BASE = (yo && yo.dataset.dic) || 'i18n/', VER = (yo && yo.dataset.v) || '1';
-  const LISTA = [['es', 'Español'], ['en', 'English'], ['pt', 'Português'], ['fr', 'Français'], ['zh', '中文'], ['hi', 'हिन्दी']];
-  const LOC = { es: 'es-UY', en: 'en-US', pt: 'pt-BR', fr: 'fr-FR', zh: 'zh-CN', hi: 'hi-IN' };
+  const LISTA = [['es', 'Español'], ['en', 'English'], ['pt', 'Português'], ['fr', 'Français'], ['zh', '中文'], ['hi', 'हिन्दी']].filter(([k]) => !(yo && yo.dataset.langs) || yo.dataset.langs.split(',').includes(k));
+  const LOC0 = { es: 'es-UY', en: 'en-US', pt: 'pt-BR', fr: 'fr-FR', zh: 'zh-CN', hi: 'hi-IN' }, SOLO = yo && yo.dataset.langs ? yo.dataset.langs.split(',') : null;
+  const LOC = SOLO ? Object.fromEntries(Object.entries(LOC0).filter(([k]) => SOLO.includes(k))) : LOC0;   // data-langs="es,en,pt": la página solo ofrece esos (mientras falten traducciones)
   const leer = k => { try { return localStorage.getItem(k); } catch (_) { return null; } }, poner = (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} };
   const elegido = () => { const q = new URLSearchParams(location.search).get('idioma'); if (q && LOC[q]) { poner(APP + '.idioma', q); return q; } const v = leer(APP + '.idioma'); if (v && LOC[v]) return v; const n = (navigator.language || 'es').slice(0, 2).toLowerCase(); return LOC[n] ? n : 'es'; };
   const L = elegido(); let DIC = null, PAT = null, COMOD = null; const NOES = new Set(); const JUNTA = leer(APP + '.i18n.juntar') === '1', FALTAN = new Set(), HECHAS = new Set();

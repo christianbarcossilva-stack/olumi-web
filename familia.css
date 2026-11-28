@@ -274,3 +274,7 @@ a.chip:hover{background:var(--fill-2)}
   .mac{padding:5px;border-radius:12px}.mac .bar{height:18px;gap:5px;padding:0 6px 2px}.mac .bar i{width:7px;height:7px}.mac img{border-radius:7px}
   .hero .cta .btn{width:100%}
 }
+
+/* selector de idioma del pie (webs) */
+.fidioma{appearance:none;-webkit-appearance:none;background:transparent;color:inherit;font:inherit;font-size:13px;border:1px solid var(--line);border-radius:999px;padding:5px 12px;cursor:pointer}
+.fidioma option{color:#1d1d1f}
