@@ -84,7 +84,16 @@ function texHormigon() { if (TEX_HORM) return TEX_HORM; const N = 1024, c = docu
   x.strokeStyle = 'rgba(70,70,68,.55)'; x.lineWidth = 2; for (let i = 0; i <= n; i++) { const p = i * 5 * px; x.beginPath(); x.moveTo(p, 0); x.lineTo(p, N); x.moveTo(0, p); x.lineTo(N, p); x.stroke(); }
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return TEX_HORM = t; }
 export function matSuelo(k, o = {}, escala = 1) { if (k === 'calzada' || k === 'hormigon') return piso(matTex(texHormigon(), oscuro() ? '#56606b' : '#d4d6d8', [1 / (HORM_M * escala), 1 / (HORM_M * escala)], Object.assign({ roughness: 0.93 }, o))); if (k === 'adoquin') return piso(matTex(texAdoquin(), oscuro() ? '#5a6470' : '#ffffff', [1 / (ADOQ_M * escala), 1 / (ADOQ_M * escala)], Object.assign({ roughness: 0.95 }, o))); const t = SUELO_TEX[k]; if (!t) return null; const m = METROS[t] * escala, parejo = t === 'hormigon' || t === 'asfalto' || k === 'tosca';   // la tosca es pareja: sin manchones
-  const b = matTex(texSuelo(t), oscuro() ? '#4b5866' : (TINTE[k] || '#ffffff'), [1 / m, 1 / m], Object.assign({ roughness: 0.97, macro: parejo ? 0 : macroDe(t) }, o)); return piso(parejo ? calmo(b, 0.3) : b); }
+  const b = matTex(texSuelo(t), oscuro() ? '#4b5866' : (TINTE[k] || '#ffffff'), [1 / m, 1 / m], Object.assign({ roughness: 0.97, macro: parejo ? 0 : macroDe(t) }, o)); return piso(parejo ? calmo(b, 0.3) : /pasto|monte/.test(t) ? sinRepetir(b) : b); }
+// pasto y monte sin dibujo repetido (28/11): la textura se lee dos veces, a escala y giro distintos, y un ruido grande del mundo elige cuál se ve.
+// De lejos ya no aparece la grilla de manchas cada 40 m. Vale también para el piso de fondo de la escena.
+const SIN_REP = new Map();
+function sinRepetir(base) { let m = SIN_REP.get(base.uuid); if (m) return m; m = base.clone(); const antes = base.onBeforeCompile, clave = base.customProgramCacheKey();
+  m.onBeforeCompile = (sh, r) => { if (antes) antes.call(m, sh, r);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vSrW;').replace('#include <project_vertex>', '#include <project_vertex>\nvSrW = (modelMatrix * vec4(transformed, 1.0)).xz;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vSrW;\nfloat srH(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 15731.743); }\nfloat srN(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(srH(i), srH(i + vec2(1.0, 0.0)), f.x), mix(srH(i + vec2(0.0, 1.0)), srH(i + vec2(1.0, 1.0)), f.x), f.y); }')
+      .replace('#include <map_fragment>', '#ifdef USE_MAP\n{ vec4 sA = texture2D( map, vMapUv ); vec4 sB = texture2D( map, mat2( 0.83, -0.56, 0.56, 0.83 ) * vMapUv * 0.41 + vec2( 0.37, 0.11 ) ); float sk = smoothstep( 0.32, 0.68, srN( vSrW / 53.0 ) * 0.7 + srN( vSrW / 19.0 ) * 0.3 ); diffuseColor *= mix( sA, sB, sk ); }\n#endif'); };
+  m.customProgramCacheKey = () => clave + '|sinrep'; SIN_REP.set(base.uuid, m); return m; }
 // agua de fondo (el río o el mar alrededor de un puerto): marrón del Río de la Plata o azul, con ondas chicas en relieve que se repiten cada 18 m
 const MAGUA = new Map();
 export function matAgua(k = 'rio') { const os = oscuro(), key = k + os; if (MAGUA.has(key)) return MAGUA.get(key);
@@ -811,7 +820,8 @@ let _placas = null; function placas() { if (_placas) return _placas; const c = d
   _placas = new THREE.CanvasTexture(c); _placas.wrapS = _placas.wrapT = THREE.RepeatWrapping; _placas.colorSpace = THREE.SRGBColorSpace; _placas.anisotropy = 8; return _placas; }
 function cordonDe(g, p) { const os = oscuro(), l = []; for (const c of [p.pts, ...(p.huecos || [])]) { if (c.length < 3) continue; const cer = [...c, c[0], c[1]]; l.push(conUV(cinta(cer, 0.16, 0.15)), conUV(cintaVertical(offset(cer, 0.08), 0.15, 0.075)), conUV(cintaVertical(offset(cer, -0.08), 0.15, 0.075))); }
   if (!l.length) return; const k = new THREE.Mesh(mergeGeometries(l), mat(os ? '#5b6066' : '#cfccc4', { roughness: 0.9, side: THREE.DoubleSide })); k.castShadow = k.receiveShadow = true; k.userData.noChoca = k.userData.noPica = true; g.add(k); }
-// manchas del pasto: zonas más secas, más oscuras y más tiernas, grandes y suaves (se repiten cada 64 m). Van adentro del material del pasto
+// manchas del pasto: zonas más secas, más oscuras y más tiernas, grandes y suaves: dos capas a escalas que no se acompasan (173 m y 61 m girada),
+// así de lejos no se ve el dibujo repetido (28/11: «hay que pulir»). Van adentro del material del pasto
 // (como las manchas de uso del hormigón de calzada) y no en una capa transparente encima: esa capa, a 3 mm del pasto, de lejos se metía sobre
 // el hormigón y la tierra de al lado, no recibía sombra y se perdía en los canteros.
 let TEX_MAN = null; const CON_MAN = new Map();
@@ -822,7 +832,7 @@ function texManchas() { if (TEX_MAN) return TEX_MAN; const N = 512, c = document
 function conManchas(base) { let m = CON_MAN.get(base.uuid); if (m) return piso(m); m = base.clone(); const antes = base.onBeforeCompile, clave = base.customProgramCacheKey();
   m.onBeforeCompile = (sh, r) => { antes.call(m, sh, r); sh.uniforms.tManchas = { value: texManchas() };
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vManW;').replace('#include <project_vertex>', '#include <project_vertex>\nvManW = (modelMatrix * vec4(transformed, 1.0)).xz;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D tManchas;\nvarying vec2 vManW;').replace('#include <map_fragment>', '#include <map_fragment>\n{ vec4 man = texture2D( tManchas, vManW / 64.0 ); diffuseColor.rgb = mix( diffuseColor.rgb, man.rgb, man.a ); }'); };
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D tManchas;\nvarying vec2 vManW;').replace('#include <map_fragment>', '#include <map_fragment>\n{ vec4 man = texture2D( tManchas, vManW / 173.0 ), man2 = texture2D( tManchas, mat2( 0.8, -0.6, 0.6, 0.8 ) * vManW / 61.0 ); diffuseColor.rgb = mix( diffuseColor.rgb, man.rgb, man.a * 0.7 ); diffuseColor.rgb = mix( diffuseColor.rgb, man2.rgb, man2.a * 0.4 ); }'); };
   m.customProgramCacheKey = () => clave + '|manchas'; CON_MAN.set(base.uuid, m); return piso(m); }
 // pasto con tierra a la vista: cada vértice dice cuánta tierra se ve (laderas empinadas, la cresta de un talud)
 const CON_TIE = new Map(), MAT_LOMA = new Map(), SOLO_SOMBRA = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: THREE.DoubleSide });
