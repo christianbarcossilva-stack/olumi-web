@@ -15,7 +15,8 @@
 <meta name="theme-color" content="#000000">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="familia.css?v=4">
+<link rel="stylesheet" href="familia.css?v=5">
+<script src="idiomas.js?v=2" data-app="web" data-dic="/i18n/web/" data-v="1"></script>
 <style>
 :root{--acc:#ff6a13;--acc-ink:#1d1d1f;--acc-t:#ff8a45}
 .lnav,.gnav{background:rgba(0,0,0,.55)}
@@ -170,10 +171,10 @@ main>section.alt{background:#0b0b0d}
   <div class="fcols">
     <div><a class="mark" href="./"><i></i>Unity Tech</a><p>Software hecho en Montevideo por gente que instala fibra, cámaras y redes todos los días.</p></div>
     <div><b>Apps</b><a href="olumi/">Olumi</a><a href="ondi/">Ondi</a><a href="kliva/">Kliva</a></div>
-    <div><b>Entrar</b><a href="/olumi/app/">Olumi</a><a href="/ondi/app/">Ondi (demo)</a><a href="/kliva/beta/">Kliva (beta)</a></div>
+    <div><b>Entrar</b><a href="/olumi/app/">Olumi</a><a href="/ondi/app/">Ondi</a><a href="/kliva/beta/">Kliva (beta)</a></div>
     <div><b>Contacto</b><a href="mailto:hola@unitytech.uy">hola@unitytech.uy</a><a href="https://www.instagram.com/unitytech.uy/" target="_blank" rel="noopener">Instagram</a><a href="https://www.tiktok.com/@unitytech.uy" target="_blank" rel="noopener">TikTok</a></div>
   </div>
-  <div class="fbase"><span>© 2026 Unity Tech · Montevideo, Uruguay</span><span class="sp"></span><a href="olumi/privacidad.html">Privacidad</a><a href="olumi/terminos.html">Términos</a></div>
+  <div class="fbase"><span>© 2026 Unity Tech · Montevideo, Uruguay</span><span class="sp"></span><select class="fidioma" aria-label="Idioma" data-noi18n></select><a href="olumi/privacidad.html">Privacidad</a><a href="olumi/terminos.html">Términos</a></div>
 </div></footer>
 <script src="familia.js?v=3" defer></script>
 <script>/* la oficina de fondo arranca justo debajo de la barra, mida lo que mida */(function(){var t=document.getElementById('top'),g=document.querySelector('.gnav');function f(){if(t&&g)t.style.marginTop=-g.offsetHeight+'px'}f();addEventListener('resize',f);})()</script>
@@ -187,5 +188,6 @@ main>section.alt{background:#0b0b0d}
     setTimeout(function(){t.classList.add('ready')},500);if(!quieto)raf=requestAnimationFrame(gira)}
   function gira(now){raf=0;if(!vis||!M)return;if(now-last>33){last=now;M.C.yaw=y0+now/90000;M.C.tx=13;M.C.tz=16;M.C.pitch=.92;M.C.d=96;M.dirty=true}raf=requestAnimationFrame(gira)}
   if('IntersectionObserver' in window)new IntersectionObserver(function(e){vis=e[0].isIntersecting;if(vis&&M&&!raf&&!quieto)raf=requestAnimationFrame(gira)}).observe(t)})()</script>
+<script>/* idioma: el selector del pie se arma con los idiomas que ofrece la página */(function(){var s=document.querySelector('.fidioma'),I=window.idiomas;if(!s||!I){if(s)s.remove();return}s.innerHTML=I.lista.map(function(x){return '<option value="'+x[0]+'" lang="'+x[0]+'">'+x[1]+'</option>'}).join('');s.value=I.actual();s.onchange=function(){I.cambiar(s.value)}})()</script>
 </body>
 </html>
