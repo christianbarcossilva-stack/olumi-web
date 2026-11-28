@@ -1,4 +1,4 @@
-// Piezas que usan las recetas: IA (con respaldo y tope de gasto), audio a texto, WhatsApp (Evolution) y Olumi.
+// Piezas que usan los bloques: IA (con respaldo y tope de gasto), audio a texto, WhatsApp (Evolution) y Olumi.
 // Las claves salen de la empresa dueña del flujo (ctx.clave), nunca del código.
 const OLUMI = 'https://pgriavmcmscchxdnfglv.supabase.co/functions/v1/entrada';
 const PRECIO = { entrada: 0.3, salida: 2.5 };   // US$ por millón de tokens, redondeado para arriba a propósito
@@ -35,16 +35,23 @@ export function piezas(ctx, red = fetch) {
       }
       return null;
     },
-    async transcribir(b64, mime = 'audio/ogg') {
+    async transcribir(b64, mime = 'audio/ogg', idioma = 'es') {
       const f = new FormData();
       f.append('file', new Blob([Buffer.from(b64, 'base64')], { type: mime }), 'audio.ogg');
-      f.append('model', 'whisper-large-v3-turbo'); f.append('language', 'es'); f.append('response_format', 'json');
+      f.append('model', 'whisper-large-v3-turbo'); f.append('language', idioma); f.append('response_format', 'json');
       const r = await http('https://api.groq.com/openai/v1/audio/transcriptions', { form: f, headers: { authorization: 'Bearer ' + ctx.clave('groq') } });
       return String(r?.text || '').trim();
     },
     wa: {
       charla: (inst, jid) => evo(`/chat/findMessages/${inst}`, { where: { key: { remoteJid: jid } }, page: 1, offset: 60, limit: 60 }),
       enviar: (inst, number, text) => ctx.efecto('whatsapp', () => evo(`/message/sendText/${inst}`, { number, text }), {}, { a: number, texto: text.slice(0, 400) }),
+      // Aviso al chat propio de esa instancia (el número le escribe a sí mismo). Lo usa el motor cuando un flujo falla seguido.
+      async avisarDueno(inst, text) {
+        const r = await http((ctx.ajustes.evolution || 'http://evolution:8080') + `/instance/fetchInstances?instanceName=${encodeURIComponent(inst)}`, { metodo: 'GET', headers: { apikey: ctx.clave('evolution') }, tiempo: 15 });
+        const i = (Array.isArray(r) ? r[0] : r) || {}, dueno = String(i.ownerJid || i.instance?.owner || i.owner || '').replace(/@.*/, '');
+        if (!dueno) throw new Error(`la instancia «${inst}» no tiene número conectado`);
+        return evo(`/message/sendText/${inst}`, { number: dueno, text });
+      },
     },
     // Función "entrada" de Olumi: "contexto" solo lee; "registrar" crea o suma al pedido (es un efecto).
     olumi: (cuerpo) => {
