@@ -1,0 +1,327 @@
+{
+ "v": 1,
+ "categorias": {
+  "cuando": "Cuando",
+  "hacer": "Hacer",
+  "decidir": "Decidir"
+ },
+ "iconos": {
+  "wa": "<path d=\"M4 20l1.3-3.9A8 8 0 1 1 8 19z\"/>",
+  "filtro": "<path d=\"M4 5h16l-6 7.5V19l-4 1v-7.5z\"/>",
+  "mic": "<rect x=\"9\" y=\"3\" width=\"6\" height=\"11\" rx=\"3\"/><path d=\"M5 11a7 7 0 0 0 14 0M12 18v3\"/>",
+  "reloj": "<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M12 7.5V12l3 2\"/>",
+  "charla": "<path d=\"M4 6h11v8H8l-4 3z\"/><path d=\"M15 9h5v8l-3-2h-6v-1\"/>",
+  "buscar": "<circle cx=\"11\" cy=\"11\" r=\"6.5\"/><path d=\"M16 16l4.5 4.5\"/>",
+  "ia": "<path d=\"M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z\"/><path d=\"M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z\"/>",
+  "rama": "<path d=\"M6 4v6a4 4 0 0 0 4 4h8M14 10l4 4-4 4\"/><circle cx=\"6\" cy=\"4\" r=\"1.5\"/>",
+  "olumi": "<rect x=\"4\" y=\"5\" width=\"16\" height=\"14\" rx=\"3\"/><path d=\"M8 10h8M8 14h5\"/>",
+  "freno": "<path d=\"M12 3.5l7.5 4.3v8.4L12 20.5l-7.5-4.3V7.8z\"/><path d=\"M9 12h6\"/>",
+  "enviar": "<path d=\"M4 12l16-8-6 16-2.5-6.5z\"/>"
+ },
+ "bloques": {
+  "whatsapp.entra": {
+   "titulo": "Llega un WhatsApp",
+   "categoria": "cuando",
+   "icono": "wa",
+   "salidas": [
+    "sigue"
+   ],
+   "ayuda": "Arranca el flujo cada vez que alguien le escribe a ese número. No toma grupos, estados ni lo que manda el propio número. Toma texto, audios, fotos y archivos.",
+   "campos": [
+    {
+     "k": "instancia",
+     "l": "Número de WhatsApp (nombre de la instancia)",
+     "t": "texto",
+     "d": "tickets"
+    }
+   ]
+  },
+  "contactos.filtrar": {
+   "titulo": "Filtrar contactos",
+   "categoria": "hacer",
+   "icono": "filtro",
+   "salidas": [
+    "sigue"
+   ],
+   "ayuda": "Corta el flujo si escribe un número bloqueado: los de esta lista y los que se bloquean desde el chat propio. De esos mensajes no se guarda nada.",
+   "campos": [
+    {
+     "k": "bloqueados",
+     "l": "Números bloqueados",
+     "t": "pares",
+     "d": {},
+     "a": "Número (598…)",
+     "b": "Quién es"
+    }
+   ]
+  },
+  "audio.texto": {
+   "titulo": "Audio a texto",
+   "categoria": "hacer",
+   "icono": "mic",
+   "salidas": [
+    "sigue"
+   ],
+   "ayuda": "Si llegó un audio, lo pasa a texto para que los pasos siguientes lo puedan leer. Si era texto, sigue de largo.",
+   "campos": [
+    {
+     "k": "idioma",
+     "l": "Idioma del audio",
+     "t": "elegir",
+     "d": "es",
+     "o": [
+      [
+       "es",
+       "Español"
+      ],
+      [
+       "pt",
+       "Portugués"
+      ],
+      [
+       "en",
+       "Inglés"
+      ]
+     ]
+    }
+   ]
+  },
+  "esperar": {
+   "titulo": "Esperar",
+   "categoria": "hacer",
+   "icono": "reloj",
+   "salidas": [
+    "sigue"
+   ],
+   "ayuda": "Espera antes de seguir, para que la persona termine de escribir y se lea todo junto. Si el mensaje tiene alguna palabra de urgencia, espera menos.",
+   "campos": [
+    {
+     "k": "minutos",
+     "l": "Esperar",
+     "t": "numero",
+     "d": 4,
+     "u": "minutos"
+    },
+    {
+     "k": "urgente_minutos",
+     "l": "Si suena urgente",
+     "t": "numero",
+     "d": 1,
+     "u": "minutos"
+    },
+    {
+     "k": "palabras",
+     "l": "Palabras de urgencia",
+     "t": "lista",
+     "d": [
+      "urgente",
+      "no anda",
+      "no funciona",
+      "se cay",
+      "caid",
+      "sin internet",
+      "sin señal",
+      "sin camaras",
+      "sin imagen",
+      "no graba",
+      "alarma sonando",
+      "no abre",
+      "robo",
+      "incendio",
+      "ya mismo"
+     ]
+    }
+   ]
+  },
+  "whatsapp.charla": {
+   "titulo": "Leer la charla",
+   "categoria": "hacer",
+   "icono": "charla",
+   "salidas": [
+    "sigue"
+   ],
+   "ayuda": "Junta los últimos mensajes de la conversación. Si la persona siguió escribiendo después de este mensaje, corta acá: lo toma su último mensaje. Si pide que no le escriban más, lo anota.",
+   "campos": [
+    {
+     "k": "mensajes",
+     "l": "Cuántos mensajes leer",
+     "t": "numero",
+     "d": 40,
+     "u": "mensajes"
+    }
+   ]
+  },
+  "olumi.consultar": {
+   "titulo": "Preguntar a Olumi",
+   "categoria": "hacer",
+   "icono": "buscar",
+   "salidas": [
+    "sigue"
+   ],
+   "ayuda": "Busca en Olumi quién es esa persona: su nombre, su empresa, si es cliente, sus pedidos abiertos y su historial. Solo lee, no cambia nada.",
+   "campos": []
+  },
+  "ia.pensar": {
+   "titulo": "Pensar con IA",
+   "categoria": "hacer",
+   "icono": "ia",
+   "salidas": [
+    "sigue"
+   ],
+   "ayuda": "Le pasa a la IA las instrucciones y el mensaje, y guarda lo que contesta para los pasos siguientes. Entre {{ }} van datos de pasos anteriores, por ejemplo {{charla}}. Usa Gemini y, si falla, Groq. Si la empresa llegó a su tope de gasto del mes, sigue sin IA.",
+   "campos": [
+    {
+     "k": "instrucciones",
+     "l": "Instrucciones",
+     "t": "largo",
+     "d": ""
+    },
+    {
+     "k": "mensaje",
+     "l": "Qué le pasa",
+     "t": "largo",
+     "d": ""
+    },
+    {
+     "k": "guardar_en",
+     "l": "Guardar la respuesta como",
+     "t": "texto",
+     "d": "ia"
+    }
+   ]
+  },
+  "si": {
+   "titulo": "Si / si no",
+   "categoria": "decidir",
+   "icono": "rama",
+   "salidas": [
+    "si",
+    "no"
+   ],
+   "ayuda": "Elige el camino según un dato de los pasos anteriores. «Sí» sigue por un lado y «No» por el otro; si un camino no lleva a ningún paso, el flujo termina ahí.",
+   "campos": [
+    {
+     "k": "campo",
+     "l": "Dato",
+     "t": "texto",
+     "d": "ia.carril"
+    },
+    {
+     "k": "condicion",
+     "l": "Condición",
+     "t": "elegir",
+     "d": "es",
+     "o": [
+      [
+       "es",
+       "es igual a"
+      ],
+      [
+       "no_es",
+       "no es igual a"
+      ],
+      [
+       "contiene",
+       "contiene"
+      ],
+      [
+       "vacio",
+       "está vacío"
+      ],
+      [
+       "no_vacio",
+       "no está vacío"
+      ],
+      [
+       "verdadero",
+       "es verdadero"
+      ]
+     ]
+    },
+    {
+     "k": "valor",
+     "l": "Valor",
+     "t": "texto",
+     "d": ""
+    }
+   ]
+  },
+  "olumi.pedido": {
+   "titulo": "Crear o sumar el pedido en Olumi",
+   "categoria": "hacer",
+   "icono": "olumi",
+   "salidas": [
+    "sigue"
+   ],
+   "ayuda": "Con lo que entendió la IA, crea el pedido en Olumi o lo suma al que ya está abierto. Si sabe de qué cliente es, va como ticket; si no, va a la Bandeja. Si el mensaje ya estaba anotado, corta.",
+   "campos": [
+    {
+     "k": "origen",
+     "l": "Origen que se ve en Olumi",
+     "t": "texto",
+     "d": "WhatsApp de soporte"
+    }
+   ]
+  },
+  "whatsapp.frenos": {
+   "titulo": "¿Le contestamos?",
+   "categoria": "decidir",
+   "icono": "freno",
+   "salidas": [
+    "si",
+    "no"
+   ],
+   "ayuda": "Frenos antes de mandar nada, para no molestar: no escribe si la persona pidió que no, y si el mensaje se sumó a un pedido abierto, avisa como mucho una vez cada tantas horas.",
+   "campos": [
+    {
+     "k": "horas",
+     "l": "Un aviso cada",
+     "t": "numero",
+     "d": 2,
+     "u": "horas"
+    },
+    {
+     "k": "respetar_parar",
+     "l": "No escribir si pidió que no le escriban",
+     "t": "si_no",
+     "d": true
+    }
+   ]
+  },
+  "whatsapp.responder": {
+   "titulo": "Responder por WhatsApp",
+   "categoria": "hacer",
+   "icono": "enviar",
+   "salidas": [
+    "sigue"
+   ],
+   "ayuda": "Le contesta a la persona desde el mismo número. Si el texto suena a robot, es largo o tiene más de una pregunta, manda el de respaldo. En modo prueba no se manda: queda anotado qué habría mandado.",
+   "campos": [
+    {
+     "k": "texto",
+     "l": "Texto",
+     "t": "largo",
+     "d": "{{ia.respuesta}}"
+    },
+    {
+     "k": "respaldo",
+     "l": "Texto de respaldo",
+     "t": "largo",
+     "d": "{{pedido.respuesta}}"
+    },
+    {
+     "k": "preguntar_falta",
+     "l": "Preguntar el dato que falta",
+     "t": "si_no",
+     "d": true
+    },
+    {
+     "k": "preguntar_empresa",
+     "l": "Preguntar la empresa si no la sabemos",
+     "t": "si_no",
+     "d": true
+    }
+   ]
+  }
+ }
+}

@@ -1,10 +1,10 @@
--- Motor de automatización de Unity Tech (reemplazo de n8n). Multiempresa: todo cuelga de org_id (la misma org de las apps).
+-- Girvo, el motor de automatización de Unity Tech (reemplazo de n8n). Multiempresa: todo cuelga de org_id (la misma org de las apps).
 -- Solo lo usa el motor con la clave de servicio: RLS prendido y sin políticas, así nadie más lo lee.
 
 create table if not exists auto_flujos (
   id uuid primary key default gen_random_uuid(),
   org_id uuid not null,
-  receta text not null,                                   -- nombre del archivo en recetas/
+  receta text not null,                                   -- plantilla de origen (servidor/automatizacion/plantillas)
   nombre text not null default '',
   prendido boolean not null default false,
   modo text not null default 'sombra' check (modo in ('sombra', 'real')),  -- sombra: hace todo menos mandar o registrar
@@ -160,3 +160,148 @@ end $$;
 
 revoke all on function auto_panel(), auto_cambiar(uuid, boolean, text), auto_poner_tope(uuid, numeric) from public, anon;
 grant execute on function auto_panel(), auto_cambiar(uuid, boolean, text), auto_poner_tope(uuid, numeric) to authenticated;
+
+-- ── v0.2 · Girvo: cada flujo es un dibujo de bloques que se ve y se cambia desde la página ──
+-- definicion = { v, nodos: [{ id, bloque, nombre, x, y, ajustes }], enlaces: [{ de, a, salida }] }. Es solo datos: el motor nunca ejecuta texto de acá.
+alter table auto_flujos add column if not exists definicion jsonb;
+alter table auto_flujos add column if not exists version int not null default 0;
+alter table auto_flujos alter column receta set default 'dibujo';            -- receta: plantilla de origen (servidor/automatizacion/plantillas)
+alter table auto_ejecuciones add column if not exists corrida uuid;          -- todos los pasos de un mismo mensaje
+alter table auto_ejecuciones add column if not exists nodo text;             -- qué bloque del dibujo fue
+create index if not exists auto_ejecuciones_corrida on auto_ejecuciones (flujo_id, corrida);
+
+create table if not exists auto_versiones (                -- cada vez que se guarda el dibujo queda una versión para volver atrás
+  flujo_id uuid not null references auto_flujos on delete cascade,
+  numero int not null,
+  definicion jsonb not null,
+  nota text not null default '',
+  autor text not null default '',
+  creado timestamptz not null default now(),
+  primary key (flujo_id, numero)
+);
+alter table auto_versiones enable row level security;
+
+-- Revisa la forma del dibujo (no lo que hace cada bloque: eso lo controla el motor). Devuelve null si está bien.
+create or replace function auto_validar(d jsonb)
+returns text language plpgsql immutable set search_path = public as $$
+declare n jsonb; e jsonb; ids text[] := '{}';
+begin
+  if jsonb_typeof(d -> 'nodos') <> 'array' or jsonb_typeof(d -> 'enlaces') <> 'array' then return 'faltan nodos o enlaces'; end if;
+  if octet_length(d::text) > 300000 then return 'el dibujo es demasiado grande'; end if;
+  if jsonb_array_length(d -> 'nodos') not between 1 and 60 or jsonb_array_length(d -> 'enlaces') > 200 then return 'demasiados pasos'; end if;
+  for n in select * from jsonb_array_elements(d -> 'nodos') loop
+    if coalesce(n ->> 'id', '') !~ '^[a-z0-9_-]{1,40}$' or coalesce(n ->> 'bloque', '') !~ '^[a-z.]{1,40}$' then return 'paso con id o bloque raro'; end if;
+    if n ->> 'id' = any (ids) then return 'id repetido: ' || (n ->> 'id'); end if;
+    if jsonb_typeof(coalesce(n -> 'ajustes', '{}')) <> 'object' then return 'ajustes raros en ' || (n ->> 'id'); end if;
+    ids := ids || (n ->> 'id');
+  end loop;
+  for e in select * from jsonb_array_elements(d -> 'enlaces') loop
+    if not (e ->> 'de' = any (ids) and e ->> 'a' = any (ids)) then return 'flecha a un paso que no existe'; end if;
+    if coalesce(e ->> 'salida', 'sigue') not in ('sigue', 'si', 'no') then return 'salida rara'; end if;
+  end loop;
+  return null;
+end $$;
+
+-- Guarda el dibujo como versión nueva. base = la versión que tenía abierta la página: si alguien guardó en el medio, no pisa.
+create or replace function auto_guardar(flujo uuid, dibujo jsonb, base int, nota text default '')
+returns int language plpgsql security definer set search_path = public as $$
+declare err text; n int;
+begin
+  if not coalesce(is_platform_admin(), false) then raise exception 'sin_permiso'; end if;
+  err := auto_validar(dibujo);
+  if err is not null then raise exception 'dibujo_invalido: %', err; end if;
+  update auto_flujos f set definicion = dibujo, version = f.version + 1, actualizado = now() where f.id = flujo and f.version = base returning f.version into n;
+  if n is null then raise exception 'otro_cambio'; end if;
+  insert into auto_versiones (flujo_id, numero, definicion, nota, autor) values (flujo, n, dibujo, left(coalesce(nota, ''), 200), coalesce(auth.jwt() ->> 'email', ''));
+  return n;
+end $$;
+
+-- Un flujo con su dibujo, sus versiones y las últimas corridas (sin los datos de cada paso, que se piden de a uno con auto_paso).
+create or replace function auto_flujo(flujo uuid)
+returns json language plpgsql stable security definer set search_path = public as $$
+begin
+  if not coalesce(is_platform_admin(), false) then raise exception 'sin_permiso'; end if;
+  return (select json_build_object('id', f.id, 'org', f.org_id, 'empresa', coalesce(o.name, '—'), 'nombre', f.nombre, 'receta', f.receta, 'prendido', f.prendido,
+      'modo', f.modo, 'version', f.version, 'definicion', f.definicion, 'actualizado', f.actualizado,
+      'fallas', coalesce((select (s.valor #>> '{}')::int from auto_estado s where s.flujo_id = f.id and s.clave = 'fallas'), 0),
+      'versiones', coalesce((select json_agg(json_build_object('numero', v.numero, 'nota', v.nota, 'autor', v.autor, 'creado', v.creado) order by v.numero desc)
+        from (select * from auto_versiones v where v.flujo_id = f.id order by v.numero desc limit 30) v), '[]'),
+      'pasos', coalesce((select json_agg(json_build_object('id', e.id, 'corrida', e.corrida, 'nodo', e.nodo, 'bloque', e.paso, 'estado', e.estado, 'ms', e.ms,
+          'gasto', e.gasto_usd, 'detalle', e.detalle - 'datos', 'creado', e.creado, 'trabajo', e.trabajo_id,
+          'reintentable', exists (select 1 from auto_trabajos t where t.id = e.trabajo_id and t.estado = 'error')) order by e.creado, e.id)
+        from auto_ejecuciones e where e.flujo_id = f.id and e.corrida in (
+          select c.corrida from auto_ejecuciones c where c.flujo_id = f.id and c.corrida is not null group by c.corrida order by max(c.creado) desc limit 15)), '[]'))
+    from auto_flujos f left join orgs o on o.id = f.org_id where f.id = flujo);
+end $$;
+
+-- Lo que había en los datos del flujo después de un paso (para el detalle en la página).
+create or replace function auto_paso(ejecucion bigint)
+returns json language plpgsql stable security definer set search_path = public as $$
+begin
+  if not coalesce(is_platform_admin(), false) then raise exception 'sin_permiso'; end if;
+  return (select json_build_object('id', e.id, 'nodo', e.nodo, 'detalle', e.detalle, 'creado', e.creado) from auto_ejecuciones e where e.id = ejecucion);
+end $$;
+
+-- «Probar con un mensaje»: el motor lo corre enseguida, sin esperas y sin mandar nada (aunque el flujo esté apagado).
+create or replace function auto_probar(flujo uuid, texto text, de text default '')
+returns uuid language plpgsql security definer set search_path = public as $$
+declare c uuid := gen_random_uuid(); o uuid;
+begin
+  if not coalesce(is_platform_admin(), false) then raise exception 'sin_permiso'; end if;
+  select f.org_id into o from auto_flujos f where f.id = flujo;
+  if o is null then raise exception 'no_existe'; end if;
+  insert into auto_trabajos (flujo_id, org_id, paso, datos) values (flujo, o, '__probar',
+    jsonb_build_object('texto', left(coalesce(texto, ''), 2000), 'de', left(coalesce(de, ''), 20), 'corrida', c, 'prueba', true));
+  return c;
+end $$;
+
+-- Vuelve a poner en la cola un paso que quedó en error (con los datos que tenía).
+create or replace function auto_reintentar(trabajo bigint)
+returns boolean language plpgsql security definer set search_path = public as $$
+begin
+  if not coalesce(is_platform_admin(), false) then raise exception 'sin_permiso'; end if;
+  update auto_trabajos set estado = 'pendiente', intentos = 0, correr_en = now(), error = null where id = trabajo and estado = 'error';
+  return found;
+end $$;
+
+-- Panel general: ahora con versión, fallas seguidas y los pasos agrupables por corrida.
+create or replace function auto_panel()
+returns json language plpgsql stable security definer set search_path = public as $$
+begin
+  if not coalesce(is_platform_admin(), false) then raise exception 'sin_permiso'; end if;
+  return json_build_object(
+    'ahora', now(),
+    'motor', (select row_to_json(m) from auto_motor m),
+    'flujos', coalesce((select json_agg(json_build_object('id', f.id, 'org', f.org_id, 'empresa', coalesce(o.name, '—'), 'receta', f.receta, 'nombre', f.nombre,
+        'prendido', f.prendido, 'modo', f.modo, 'actualizado', f.actualizado, 'version', f.version, 'pasos', coalesce(jsonb_array_length(f.definicion -> 'nodos'), 0),
+        'fallas', coalesce((select (s.valor #>> '{}')::int from auto_estado s where s.flujo_id = f.id and s.clave = 'fallas'), 0),
+        'hoy', (select count(distinct e.corrida) from auto_ejecuciones e where e.flujo_id = f.id and e.creado > now() - interval '24 hours'),
+        'errores', (select count(*) from auto_ejecuciones e where e.flujo_id = f.id and e.estado = 'error' and e.creado > now() - interval '24 hours'),
+        'ultima', (select max(e.creado) from auto_ejecuciones e where e.flujo_id = f.id)) order by o.name, f.nombre)
+      from auto_flujos f left join orgs o on o.id = f.org_id), '[]'),
+    'cola', (select json_build_object('esperando', count(*) filter (where estado = 'pendiente'), 'corriendo', count(*) filter (where estado = 'corriendo'),
+        'trabados', count(*) filter (where estado = 'error' and creado > now() - interval '7 days')) from auto_trabajos),
+    'gasto', coalesce((select json_agg(json_build_object('org', g.org_id, 'empresa', coalesce(o.name, '—'), 'usd', g.usd, 'tope', g.tope_usd))
+      from auto_gasto g left join orgs o on o.id = g.org_id where g.mes = to_char(now() at time zone 'America/Montevideo', 'YYYY-MM')), '[]'),
+    'ejecuciones', coalesce((select json_agg(x order by x.creado desc, x.id desc) from (
+      select e.id, e.flujo_id, coalesce(nullif(f.nombre, ''), f.receta) flujo, coalesce(o.name, '—') empresa, e.corrida, e.nodo, e.paso, e.estado, e.ms, e.gasto_usd,
+        e.detalle - 'datos' detalle, e.creado, e.trabajo_id trabajo,
+        exists (select 1 from auto_trabajos t where t.id = e.trabajo_id and t.estado = 'error') reintentable
+      from auto_ejecuciones e join auto_flujos f on f.id = e.flujo_id left join orgs o on o.id = e.org_id order by e.creado desc, e.id desc limit 300) x), '[]'));
+end $$;
+
+revoke all on function auto_validar(jsonb), auto_guardar(uuid, jsonb, int, text), auto_flujo(uuid), auto_paso(bigint), auto_probar(uuid, text, text), auto_reintentar(bigint), auto_panel() from public, anon;
+grant execute on function auto_guardar(uuid, jsonb, int, text), auto_flujo(uuid), auto_paso(bigint), auto_probar(uuid, text, text), auto_reintentar(bigint), auto_panel() to authenticated;
+
+-- Volver a una versión anterior: se guarda como versión nueva (no se pierde nada de lo que había).
+create or replace function auto_volver(flujo uuid, numero int, base int)
+returns int language plpgsql security definer set search_path = public as $$
+declare d jsonb;
+begin
+  if not coalesce(is_platform_admin(), false) then raise exception 'sin_permiso'; end if;
+  select v.definicion into d from auto_versiones v where v.flujo_id = flujo and v.numero = auto_volver.numero;
+  if d is null then raise exception 'no_existe'; end if;
+  return auto_guardar(flujo, d, base, 'Volví a la versión ' || numero);
+end $$;
+revoke all on function auto_volver(uuid, int, int) from public, anon;
+grant execute on function auto_volver(uuid, int, int) to authenticated;

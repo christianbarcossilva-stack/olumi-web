@@ -1,0 +1,164 @@
+{
+ "v": 1,
+ "nombre": "Tickets por WhatsApp",
+ "nodos": [
+  {
+   "id": "entra",
+   "bloque": "whatsapp.entra",
+   "nombre": "Llega un WhatsApp",
+   "x": 0,
+   "y": 0,
+   "ajustes": {
+    "instancia": "tickets"
+   }
+  },
+  {
+   "id": "filtro",
+   "bloque": "contactos.filtrar",
+   "nombre": "Filtrar contactos",
+   "x": 280,
+   "y": 0,
+   "ajustes": {
+    "bloqueados": {}
+   }
+  },
+  {
+   "id": "audio",
+   "bloque": "audio.texto",
+   "nombre": "Audio a texto",
+   "x": 560,
+   "y": 0,
+   "ajustes": {
+    "idioma": "es"
+   }
+  },
+  {
+   "id": "esperar",
+   "bloque": "esperar",
+   "nombre": "Esperar que termine de escribir",
+   "x": 840,
+   "y": 0,
+   "ajustes": {}
+  },
+  {
+   "id": "charla",
+   "bloque": "whatsapp.charla",
+   "nombre": "Leer la charla",
+   "x": 0,
+   "y": 200,
+   "ajustes": {
+    "mensajes": 40
+   }
+  },
+  {
+   "id": "olumi",
+   "bloque": "olumi.consultar",
+   "nombre": "Preguntar a Olumi",
+   "x": 280,
+   "y": 200,
+   "ajustes": {}
+  },
+  {
+   "id": "ia",
+   "bloque": "ia.pensar",
+   "nombre": "Entender el pedido",
+   "x": 560,
+   "y": 200,
+   "ajustes": {
+    "instrucciones": "Leés una charla de WhatsApp que entró al número de soporte de Phitel (instalaciones en Uruguay: fibra, CCTV, cableado, control de acceso, porteros, redes, alarmas). Este número es para clientes registrados que tienen soporte. Usá TODA la charla y lo que sabe Olumi (QUIÉN ES: nombre, empresa, cliente, rol y lo que ya dijo). No inventes nada. Devolvé SOLO JSON: { \"carril\": \"soporte\" | \"comercial\" | \"administrativo\" | \"coordinar\" | \"personal\" | \"spam\", \"urgencia\": \"alta\" | \"media\" | \"baja\", \"cliente\": \"el nombre EXACTO de la lista CLIENTES si sabés de cuál es (por QUIÉN ES o porque lo dijo), o ''\", \"nombre\": \"\", \"empresa\": \"como la dijo\", \"rol\": \"qué hace en su empresa o ''\", \"direccion\": \"si la dijo o ''\", \"datos\": { \"dato\": \"valor\" } (solo lo que dijo y sirve la próxima vez: galpón, sector, equipo), \"titulo\": \"máx 60 letras\", \"resumen\": \"1-2 frases: lugar, equipo, desde cuándo, lo acordado\", \"yaSabemos\": [\"datos que ya dio o que están en Olumi\"], \"falta\": \"UN solo dato imprescindible para ir, o ''\", \"pidioQueNoEscriba\": true|false, \"respuesta\": \"lo que le contestaría una persona del equipo\" }. alta = algo dejó de funcionar y afecta la operación. falta: nunca algo que ya esté en la charla, en QUIÉN ES o en Olumi (dirección, contacto, equipo, empresa). Si no sabemos de qué cliente es, falta = 'de qué empresa' (nada más). RESPUESTA (reglas de Christian): como en WhatsApp, 1 o 2 renglones, voseo, tono del cliente, sin listas ni menús, sin '¡Hola! Gracias por comunicarte', sin 'a la brevedad', 'estimado', 'su solicitud', sin firma. Usá su nombre de pila si lo sabés. Si es un pedido nuevo de un cliente conocido, decí que ya lo anotaste y poné {pedido} donde va el número (ej. 'Hola Ana! Ya lo anoté, es el pedido {pedido}. Lo vemos y te escribo.'). Si es urgente, decí que lo marcaste urgente y que lo llaman enseguida, sin prometer hora. Si falta un dato, terminá con UNA pregunta natural para ese dato. Nunca inventes precios, fechas ni horarios. Si pregunta si es un bot, decí la verdad: 'Soy el asistente de Phitel, si querés te escribe alguien del equipo ya'.",
+    "mensaje": "CHARLA:\n{{charla}}\n\nLO NUEVO:\n{{nuevos}}\n\nQUIÉN ES: {{olumi.quienEs|json}}\n\nOLUMI: {{olumi.resumen|json}}\n\nCLIENTES: {{olumi.clientes|json}}",
+    "guardar_en": "ia"
+   }
+  },
+  {
+   "id": "spam",
+   "bloque": "si",
+   "nombre": "¿Es spam?",
+   "x": 840,
+   "y": 200,
+   "ajustes": {
+    "campo": "ia.carril",
+    "condicion": "es",
+    "valor": "spam"
+   }
+  },
+  {
+   "id": "pedido",
+   "bloque": "olumi.pedido",
+   "nombre": "Crear o sumar el pedido",
+   "x": 0,
+   "y": 400,
+   "ajustes": {
+    "origen": "WhatsApp de soporte"
+   }
+  },
+  {
+   "id": "frenos",
+   "bloque": "whatsapp.frenos",
+   "nombre": "¿Le contestamos?",
+   "x": 280,
+   "y": 400,
+   "ajustes": {
+    "horas": 2,
+    "respetar_parar": true
+   }
+  },
+  {
+   "id": "responder",
+   "bloque": "whatsapp.responder",
+   "nombre": "Responder al cliente",
+   "x": 560,
+   "y": 400,
+   "ajustes": {
+    "texto": "{{ia.respuesta}}",
+    "respaldo": "{{pedido.respuesta}}",
+    "preguntar_falta": true,
+    "preguntar_empresa": true
+   }
+  }
+ ],
+ "enlaces": [
+  {
+   "de": "entra",
+   "a": "filtro"
+  },
+  {
+   "de": "filtro",
+   "a": "audio"
+  },
+  {
+   "de": "audio",
+   "a": "esperar"
+  },
+  {
+   "de": "esperar",
+   "a": "charla"
+  },
+  {
+   "de": "charla",
+   "a": "olumi"
+  },
+  {
+   "de": "olumi",
+   "a": "ia"
+  },
+  {
+   "de": "ia",
+   "a": "spam"
+  },
+  {
+   "de": "spam",
+   "a": "pedido",
+   "salida": "no"
+  },
+  {
+   "de": "pedido",
+   "a": "frenos"
+  },
+  {
+   "de": "frenos",
+   "a": "responder",
+   "salida": "si"
+  }
+ ]
+}

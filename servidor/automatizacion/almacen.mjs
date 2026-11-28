@@ -28,8 +28,9 @@ export function supabase(url, clave, llave) {
     flujo: (id) => uno(`auto_flujos?id=eq.${id}&limit=1`),
     encolar: (t) => rest('auto_trabajos', { metodo: 'POST', cuerpo: { flujo_id: t.flujo, org_id: t.org, paso: t.paso, datos: t.datos, correr_en: iso(t.en) }, pref: 'return=minimal' }),
     tomar: (n, porEmpresa) => rest('rpc/auto_tomar', { metodo: 'POST', cuerpo: { n, por_empresa: porEmpresa } }),
-    // al cerrar se borran los datos (mensajes, audios): lo que importa queda en auto_ejecuciones
-    cerrar: (id, estado, error = null) => rest(`auto_trabajos?id=eq.${id}`, { metodo: 'PATCH', cuerpo: { estado, error, datos: {} }, pref: 'return=minimal' }),
+    // al terminar bien se borran los datos (mensajes, audios): lo que importa queda en auto_ejecuciones.
+    // Si terminó en error se guardan 7 días, para poder reintentarlo desde la página.
+    cerrar: (id, estado, error = null) => rest(`auto_trabajos?id=eq.${id}`, { metodo: 'PATCH', cuerpo: estado === 'listo' ? { estado, error, datos: {} } : { estado, error }, pref: 'return=minimal' }),
     reintentar: (id, en, error) => rest(`auto_trabajos?id=eq.${id}`, { metodo: 'PATCH', cuerpo: { estado: 'pendiente', correr_en: iso(en), error }, pref: 'return=minimal' }),
     leer: async (flujo, k) => (await uno(`auto_estado?flujo_id=eq.${flujo}&clave=eq.${encodeURIComponent(k)}&select=valor`))?.valor,
     guardar: (flujo, k, valor) => rest('auto_estado', { metodo: 'POST', cuerpo: { flujo_id: flujo, clave: k, valor, actualizado: iso(Date.now()) }, pref: 'resolution=merge-duplicates,return=minimal' }),
@@ -63,7 +64,7 @@ export function memoria({ flujos = [], claves = {}, tope = 20, ahora = Date.now 
       }
       return out;
     },
-    cerrar: async (id, estado, error = null) => Object.assign(T.find((t) => t.id === id), { estado, error, datos: {} }),
+    cerrar: async (id, estado, error = null) => Object.assign(T.find((t) => t.id === id), estado === 'listo' ? { estado, error, datos: {} } : { estado, error }),
     reintentar: async (id, en, error) => Object.assign(T.find((t) => t.id === id), { estado: 'pendiente', correr_en: en, error }),
     leer: async (f, k) => structuredClone(E.get(f + '|' + k)),
     guardar: async (f, k, v) => void E.set(f + '|' + k, structuredClone(v)),
