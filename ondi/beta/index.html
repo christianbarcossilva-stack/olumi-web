@@ -545,6 +545,7 @@ th{font-size:12.5px}
 }
 @media (min-width:861px){.app{grid-template-columns:264px minmax(0,1fr)}html.navmini .app{grid-template-columns:104px minmax(0,1fr)}}
 .mtop .cpk-b{width:auto;max-width:48vw;height:36px;border-radius:999px;background:var(--surface2);font-weight:600;font-size:14px}.mtop .logo,.mtop .logo span{white-space:nowrap}
+.gsep{height:1px;background:var(--line,rgba(127,127,127,.25));margin:14px 0}
 </style>
 <script src="../../idiomas.js?v=2" data-app="ondi" data-v="2"></script>
 </head>
@@ -560,6 +561,10 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&a
 const CFG = window.OLUMI_CONFIG || {};
 const SB = window.supabase && CFG.supabaseUrl ? window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }) : null;
 const HERE = location.origin + location.pathname;
+/* Entrar con Google: el botón aparece solo cuando el proveedor está prendido en Supabase */
+let GOOGLE = false;
+if (SB) fetch(CFG.supabaseUrl + '/auth/v1/settings', { headers: { apikey: CFG.supabaseAnonKey } }).then(r => r.json()).then(j => { GOOGLE = !!(j.external && j.external.google); if (GOOGLE && ['login', 'signup'].includes(S.auth)) render(); }).catch(() => {});
+const gBtn = () => GOOGLE ? `<div class="gsep" aria-hidden="true"></div><button class="btn full" type="button" data-a="google">Continuar con Google</button>` : '';
 const ls = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };
 const ROLN = { owner: 'Dueño', admin: 'Administrador', encargado: 'Encargado', tecnico: 'Técnico', ventas: 'Ventas', administracion: 'Administración', subcontratista: 'Subcontratista', viewer: 'Solo lectura' };
 const IC = {
@@ -661,12 +666,12 @@ function authView() {
   let b = '';
   if (!SB) b = `<h1>Falta conectar el servidor</h1><p class="muted">No se encontró la configuración de Supabase.</p>`;
   else if (S.auth === 'login') b = `<div><h1>Entrar a Ondi</h1><p class="muted">Para instaladoras y para la gente de IT de sus clientes.</p></div>${i}
-    <form class="form" data-f="login">${em}<label class="fld">Contraseña<input id="a_pass" type="password" autocomplete="current-password" required></label>${m}<button class="btn pri full" type="submit">Entrar</button></form>
+    <form class="form" data-f="login">${em}<label class="fld">Contraseña<input id="a_pass" type="password" autocomplete="current-password" required></label>${m}<button class="btn pri full" type="submit">Entrar</button></form>${gBtn()}
     <div class="links"><button class="lnk" data-a="signup">Crear una cuenta</button><button class="lnk" data-a="forgot">Olvidé mi contraseña</button></div>
     <div class="demo-in"><span>¿Querés conocer Ondi primero?</span><button class="btn full" data-a="demo">${IC.sim}Ver la demostración</button><small class="muted">Parques inventados, sin cuenta y sin equipos reales.</small></div>
     ${CODE ? `<p class="muted" style="font-size:13.5px">Tenés el código <b class="mono">${esc(CODE)}</b>. Entrá o creá tu cuenta y te sumamos solo.</p>` : ''}`;
   else if (S.auth === 'signup') b = `<div><h1>Crear una cuenta</h1><p class="muted">Gratis. Después elegís si sos una instaladora o el IT de un cliente.</p></div>
-    <form class="form" data-f="signup"><label class="fld">Tu nombre<input id="a_name" autocomplete="name" required></label>${em}<label class="fld">Contraseña <small>(mínimo 6 caracteres)</small><input id="a_pass" type="password" autocomplete="new-password" minlength="6" required></label>${m}<button class="btn pri full" type="submit">Crear la cuenta</button></form>
+    <form class="form" data-f="signup"><label class="fld">Tu nombre<input id="a_name" autocomplete="name" required></label>${em}<label class="fld">Contraseña <small>(mínimo 6 caracteres)</small><input id="a_pass" type="password" autocomplete="new-password" minlength="6" required></label>${m}<button class="btn pri full" type="submit">Crear la cuenta</button></form>${gBtn()}
     <div class="links"><button class="lnk" data-a="login">Ya tengo cuenta</button></div>`;
   else if (S.auth === 'forgot') b = `<div><h1>Elegir una contraseña nueva</h1><p class="muted">Te mandamos un enlace por email.</p></div><form class="form" data-f="forgot">${em}${m}<button class="btn pri full" type="submit">Mandar el enlace</button></form><div class="links"><button class="lnk" data-a="login">Volver</button></div>`;
   else if (S.auth === 'check') b = `<h1>Revisá tu email</h1><p class="muted">Te mandamos un enlace para confirmar la cuenta. Abrilo y volvés acá solo${CODE ? ', con el código guardado' : ''}.</p><button class="btn full" data-a="login">Ya lo confirmé</button>`;
@@ -1361,6 +1366,7 @@ function openSite(id, tab) { const st = S.sites.find(x => x.id === id); if (!st)
 document.addEventListener('click', e => { const a = e.target.closest('[data-a]'); if (!a || !S.auth && a.dataset.a !== 'logout') return; const k = a.dataset.a;
   if (k === 'logout') return S.demo ? demoSalir() : logout();
   if (k === 'demo') return demoEntrar();
+  if (k === 'google') { SB.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: HERE + (CODE ? '?codigo=' + encodeURIComponent(CODE) : '') } }).then(r => { if (r.error) showAuth(S.auth, errTxt(r.error)); }); return; }
   if (k === 'delacct') { if (!arm('delacct')) return; SB.rpc('delete_my_account').then(r => { if (r.error) toast('No se pudo eliminar la cuenta: ' + errTxt(r.error)); else logout(); }); return; }
   S.info = '';
   if (k === 'sumar') { SB.rpc('ondi_sumar_empresa', { o: a.dataset.o }).then(r => { if (r.error) { showAuth('start', errTxt(r.error)); return; } ls.set('ondi.ctx', 'org:' + a.dataset.o); boot(); }); return; }
