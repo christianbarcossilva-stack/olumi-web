@@ -94,7 +94,9 @@ const ESTADOS = [['nuevo', 'Nuevos', 'Nuevo', 'var(--acc-ink)'], ['contactado', 
   ['demo', 'En demo', 'En demo', 'var(--pass)'], ['cliente', 'Clientes', 'Cliente', 'var(--pass)'], ['descartado', 'Descartados', 'Descartado', 'var(--muted)']];
 const TIPO = { instaladora: 'Instaladora', integrador: 'Integrador', distribuidor: 'Distribuidor', empresa: 'Empresa' };
 const CFG = window.OLUMI_CONFIG, sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true } });
-const S = { rows: [], estado: 'nuevo', pais: '', q: '', open: null };
+const S = { rows: [], estado: 'nuevo', pais: '', prod: '', q: '', open: null };
+const PROD = { kliva: 'Kliva', olumi: 'Olumi', ondi: 'Ondi' };
+const ENVIO = { en_cola: 'En cola: sale solo', enviado: 'Enviado', error: 'No salió' };
 const $ = s => document.querySelector(s);
 
 function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2600); }
@@ -116,7 +118,7 @@ async function start() {
 }
 
 async function load() {
-  const { data, error } = await sb.from('ventas_prospectos').select('*').eq('producto', 'kliva').order('creado', { ascending: false }).limit(2000);
+  const { data, error } = await sb.from('ventas_prospectos').select('*').order('creado', { ascending: false }).limit(2000);
   if (error) { toast('No se pudo leer el panel'); return; }
   S.rows = data;
   draw();
@@ -130,17 +132,18 @@ function draw() {
   const count = e => S.rows.filter(r => r.estado === e).length;
   const paises = [...new Set(S.rows.map(r => r.pais))].sort();
   const q = fold(S.q);
-  const rows = S.rows.filter(r => r.estado === S.estado && (!S.pais || r.pais === S.pais)
+  const rows = S.rows.filter(r => r.estado === S.estado && (!S.pais || r.pais === S.pais) && (!S.prod || r.producto === S.prod)
     && (!q || fold([r.empresa, r.ciudad, r.pais, r.dominio, r.email, r.marcas.join(' ')].join(' ')).includes(q)));
-  $('#app').innerHTML = `<header><img src="/kliva/icono-180.png" alt=""><h1>Ventas<small>Kliva · lo que va encontrando el agente</small></h1>
+  $('#app').innerHTML = `<header><img src="/kliva/icono-180.png" alt=""><h1>Ventas<small>Kliva, Olumi y Ondi · lo que va encontrando el agente</small></h1>
       <button class="round" data-act="reload" aria-label="Actualizar" title="Actualizar">${icon('reload')}</button></header>
     <div class="stats">${ESTADOS.map(([id, plural]) => `<button class="stat" data-estado="${id}" aria-pressed="${S.estado === id}"><b>${count(id)}</b><span>${plural}</span></button>`).join('')}</div>
     <div class="tools"><label class="search">${icon('search')}<input id="q" type="search" placeholder="Buscar empresa, ciudad, marca" value="${esc(S.q)}" aria-label="Buscar"></label>
-      <select id="pais" aria-label="País"><option value="">Todos los países</option>${paises.map(p => `<option ${p === S.pais ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select></div>
+      <select id="pais" aria-label="País"><option value="">Todos los países</option>${paises.map(p => `<option ${p === S.pais ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select>
+      <select id="prod" aria-label="Producto"><option value="">Todos los productos</option>${Object.entries(PROD).map(([k, v]) => `<option value="${k}" ${k === S.prod ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
     <div class="list">${rows.length ? rows.map(r => {
       const st = ESTADOS.find(e => e[0] === r.estado);
       return `<button class="item" data-id="${r.id}"><div><h2>${esc(r.empresa)}</h2>
-          <div class="meta">${esc([r.ciudad, r.pais].filter(Boolean).join(', '))} · ${TIPO[r.tipo] ?? ''} · ${dots(r.puntaje)} · ${when(r.creado)}</div></div>
+          <div class="meta">${PROD[r.producto] ?? ''} · ${esc([r.ciudad, r.pais].filter(Boolean).join(', '))} · ${TIPO[r.tipo] ?? ''} · ${dots(r.puntaje)} · ${when(r.creado)}</div></div>
         <span class="state" style="--c:${st[3]}">${st[2]}</span>
         ${r.porque ? `<p class="why">${esc(r.porque)}</p>` : ''}
         ${r.marcas.length ? `<div class="chips">${r.marcas.map(m => `<span class="chip">${esc(m)}</span>`).join('')}</div>` : ''}</button>`;
@@ -153,7 +156,8 @@ function sheet(r) {
   const wa = (r.telefono ?? '').replace(/\D/g, '');
   $('#sheet').innerHTML = `<div class="sheet-head"><h2>${esc(r.empresa)}</h2><button class="round" data-act="close" aria-label="Cerrar">${icon('close')}</button></div>
     <div class="sheet-body">
-      <dl class="facts"><dt>Dónde</dt><dd>${esc([r.ciudad, r.pais].filter(Boolean).join(', '))}</dd><dt>Qué es</dt><dd>${TIPO[r.tipo] ?? ''}</dd>
+      <dl class="facts"><dt>Dónde</dt><dd>${esc([r.ciudad, r.pais].filter(Boolean).join(', '))}</dd><dt>Qué es</dt><dd>${TIPO[r.tipo] ?? ''}</dd><dt>Producto</dt><dd>${PROD[r.producto] ?? ''}</dd>
+        ${r.envio_estado ? `<dt>Correo</dt><dd>${ENVIO[r.envio_estado] ?? ''}${r.enviado_en ? ' · ' + when(r.enviado_en) : ''}${r.envio_error ? ' · ' + esc(r.envio_error) : ''}</dd>` : ''}
         ${r.web ? `<dt>Web</dt><dd><a href="${esc(r.web)}" target="_blank" rel="noopener">${esc(r.dominio || r.web)}</a></dd>` : ''}
         ${r.email ? `<dt>Email</dt><dd>${esc(r.email)}</dd>` : ''}${r.telefono ? `<dt>Teléfono</dt><dd>${esc(r.telefono)}</dd>` : ''}
         ${r.contacto ? `<dt>Contacto</dt><dd>${esc(r.contacto)}</dd>` : ''}<dt>Puntaje</dt><dd>${dots(r.puntaje)}</dd>
@@ -161,13 +165,13 @@ function sheet(r) {
       ${r.porque ? `<p class="note">${esc(r.porque)}</p>` : ''}
       <div class="seg" role="group" aria-label="Estado">${ESTADOS.map(([id, , uno]) => `<button data-set="${id}" aria-pressed="${st === id}">${uno}</button>`).join('')}</div>
       <label>Asunto<input class="field" id="asunto" value="${esc(r.asunto)}"></label>
-      <label>Mensaje (lo mandás vos)<textarea id="mensaje">${esc(r.mensaje)}</textarea></label>
+      <label>Mensaje<textarea id="mensaje">${esc(r.mensaje)}</textarea></label>
       <div class="row">${mail ? `<a class="btn pri" href="${mail}" data-act="sent">${icon('mail')}Abrir en el correo</a>` : ''}
         ${wa ? `<a class="btn" href="https://wa.me/${wa}?text=${encodeURIComponent(r.mensaje ?? '')}" target="_blank" rel="noopener" data-act="sent">${icon('chat')}WhatsApp</a>` : ''}
         <button class="btn" data-act="copy">${icon('copy')}Copiar</button></div>
       ${r.seguimiento ? `<label>Seguimiento sugerido<textarea id="seguimiento">${esc(r.seguimiento)}</textarea></label>` : ''}
       <label>Notas<textarea id="notas" placeholder="Qué te dijeron, próximos pasos">${esc(r.notas)}</textarea></label>
-      <p class="note">El agente busca y escribe el borrador; el mensaje sale solo cuando lo mandás vos. Al abrirlo en el correo o en WhatsApp queda como contactado.</p>
+      <p class="note">Los que tienen correo salen solos desde ventas@unitytech.uy, hasta 15 por día hábil, con la firma de Unity Tech y la opción de darse de baja. Los que solo tienen teléfono o formulario los mandás vos: al abrirlo en el correo o en WhatsApp queda como contactado.</p>
     </div>`;
   document.body.classList.add('open');
 }
@@ -207,6 +211,7 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', e => {
   if (e.target.id === 'pais') { S.pais = e.target.value; draw(); }
+  if (e.target.id === 'prod') { S.prod = e.target.value; draw(); }
   const field = { asunto: 'asunto', mensaje: 'mensaje', notas: 'notas', seguimiento: 'seguimiento' }[e.target.id];
   if (field && S.open) save(S.open, { [field]: e.target.value }, 'Guardado');
 });
