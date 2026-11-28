@@ -519,6 +519,8 @@ html.js .finc[data-a="solo"].vio .marca .pto{transform:none;animation:latef 2.6s
 @media (max-width:1420px){.tkt{right:-16px}}
 .vprev{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:40;font:600 12.5px var(--f);padding:8px 14px;border-radius:999px;color:var(--ink2)}
 </style>
+<script src="/idiomas.js?v=3" data-app="web" data-dic="/i18n/web/" data-v="2" data-langs="es,en,pt"></script>
+<style>.fidioma-fila{margin-top:22px;grid-column:1/-1}.fidioma{appearance:none;-webkit-appearance:none;background:transparent;color:inherit;font:inherit;font-size:13px;border:1px solid currentColor;opacity:.75;border-radius:999px;padding:5px 12px;cursor:pointer}.fidioma option{color:#1d1d1f}</style>
 </head>
 <body>
 <header class="top" id="top"><div class="wrap">
@@ -804,6 +806,7 @@ html.js .finc[data-a="solo"].vio .marca .pto{transform:none;animation:latef 2.6s
     <div><b>Contacto</b><a href="mailto:hola@unitytech.uy">hola@unitytech.uy</a><a href="https://www.instagram.com/unitytech.uy/" target="_blank" rel="noopener">Instagram</a></div>
   </div>
   <div class="fbase"><span>© 2026 Unity Tech · Montevideo, Uruguay</span><span class="sp"></span><a href="/olumi/privacidad.html">Privacidad</a><a href="/olumi/terminos.html">Términos</a></div>
+<div class="fidioma-fila"><select class="fidioma" aria-label="Idioma" data-noi18n></select></div>
 </div></footer>
 
 <script>
@@ -1010,5 +1013,6 @@ html.js .finc[data-a="solo"].vio .marca .pto{transform:none;animation:latef 2.6s
   window.__olumiOk=1;
 })();
 </script>
+<script>/* idioma: el selector del pie se arma con los idiomas que ofrece la página */(function(){var s=document.querySelector('.fidioma'),I=window.idiomas;if(!s||!I){if(s)s.parentNode.remove();return}s.innerHTML=I.lista.map(function(x){return '<option value="'+x[0]+'" lang="'+x[0]+'">'+x[1]+'</option>'}).join('');s.value=I.actual();s.onchange=function(){I.cambiar(s.value)}})()</script>
 </body>
 </html>

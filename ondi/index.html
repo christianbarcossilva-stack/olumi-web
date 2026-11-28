@@ -381,6 +381,8 @@ html.js .fin .finc[data-a="solo"].vio .marca .pto{transform:none}
   html.js .fin .finc[data-a="solo"] .marca .h{stroke-dashoffset:0!important}html.js .fin .finc[data-a="solo"] .marca .pto{transform:none!important}
   .pin b,.pin::before,.pin::after{transition:none!important}.fund{display:none}}
 </style>
+<script src="/idiomas.js?v=3" data-app="web" data-dic="/i18n/web/" data-v="2" data-langs="es,en,pt"></script>
+<style>.fidioma-fila{margin-top:22px;grid-column:1/-1}.fidioma{appearance:none;-webkit-appearance:none;background:transparent;color:inherit;font:inherit;font-size:13px;border:1px solid currentColor;opacity:.75;border-radius:999px;padding:5px 12px;cursor:pointer}.fidioma option{color:#1d1d1f}</style>
 </head>
 <body>
 <header class="top" id="top"><div class="ancho">
@@ -568,6 +570,7 @@ html.js .fin .finc[data-a="solo"].vio .marca .pto{transform:none}
   <div><b>Apps</b><a href="/olumi/">Olumi</a><a href="./">Ondi</a></div>
   <div><b>Contacto</b><a href="mailto:hola@unitytech.uy">hola@unitytech.uy</a><a href="https://www.instagram.com/unitytech.uy/" target="_blank" rel="noopener">Instagram</a></div>
   <div><b>Legal</b><a href="/ondi/privacidad/">Privacidad de Ondi</a><a href="/olumi/terminos.html">Términos</a></div>
+<div class="fidioma-fila"><select class="fidioma" aria-label="Idioma" data-noi18n></select></div>
 </div></footer>
 
 <script src="/ondi/app/red.js?v=4"></script>
@@ -819,5 +822,6 @@ import('/ondi/rack3d.js?v=1').then(function (R) { return R.montar($('fibra'), { 
   window.__ondiOk=1;
 })();
 </script>
+<script>/* idioma: el selector del pie se arma con los idiomas que ofrece la página */(function(){var s=document.querySelector('.fidioma'),I=window.idiomas;if(!s||!I){if(s)s.parentNode.remove();return}s.innerHTML=I.lista.map(function(x){return '<option value="'+x[0]+'" lang="'+x[0]+'">'+x[1]+'</option>'}).join('');s.value=I.actual();s.onchange=function(){I.cambiar(s.value)}})()</script>
 </body>
 </html>

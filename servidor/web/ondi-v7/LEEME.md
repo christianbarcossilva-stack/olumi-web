@@ -71,3 +71,6 @@ OUT=/tmp/x W=1440 H=900 node web.js     # recorre la historia y saca una captura
 node mirar.js /tmp/x "tx,tz,yaw,pitch,d;…" [hora]   # mira la escena sola desde varias tomas (para ajustar)
 node fotos.js                           # las fotos para cuando no hay maqueta
 ```
+
+## Idiomas (28/11)
+Al armar, `construir` suma los idiomas con `servidor/web/idiomas_web.py`: la capa común `/idiomas.js` con el diccionario de las webs (`/i18n/web/<idioma>.json`, compartido por Unity Tech, Olumi, Ondi y Kliva) y el selector en el pie. Hoy las tres webs ofrecen español, inglés y portugués (`IDIOMAS` en ese archivo); francés, chino e hindi se suman cuando su diccionario esté completo. **Texto nuevo en la web = sumarlo al diccionario** (en la consola: `localStorage.setItem('web.i18n.juntar','1')`, recargar con `?idioma=en`, recorrer y `idiomas.faltan()`), y subir `V_DIC`.
