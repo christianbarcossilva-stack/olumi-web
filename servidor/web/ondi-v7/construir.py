@@ -43,5 +43,6 @@ if shutil.which('node'):
     assert r.returncode == 0, 'v7.js no pasa la revisión:\n' + r.stderr[:600]
 rep("import('./rack3d.js?v=1')", "import('/ondi/rack3d.js?v=1')")   # la vista previa vive en /nuevo/ondi/: el rack 3D de la tapa va con su ruta entera
 rep('</body>', '<script>\n' + js[:-5] + '  window.__ondiOk=1;\n})();\n</script>\n</body>')
+sys.path.insert(0, os.path.join(AQUI, '..')); import idiomas_web; s = idiomas_web.inyectar(s)   # los idiomas de las webs (28/11)
 tmp = sys.argv[1] + '.tmp'; os.makedirs(os.path.dirname(os.path.abspath(sys.argv[1])), exist_ok=True); open(tmp, 'w', encoding='utf-8').write(s); os.replace(tmp, sys.argv[1])
 print('v7 armada en', sys.argv[1], len(s), 'bytes', '(vista previa)' if previa else '')

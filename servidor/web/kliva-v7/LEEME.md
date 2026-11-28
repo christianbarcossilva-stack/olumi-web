@@ -74,3 +74,6 @@ cd prueba && ./tanda.sh        # deja capturas en /tmp/k7-<plataforma>/ y el reg
 
 Con `SITIO=/carpeta` se pone por delante una copia de trabajo (la página recién armada, la escena o una beta sin publicar). Después de la tanda hay que
 mirar las capturas: la tanda no decide sola si se ve bien.
+
+## Idiomas (28/11)
+Al armar, `construir` suma los idiomas con `servidor/web/idiomas_web.py`: la capa común `/idiomas.js` con el diccionario de las webs (`/i18n/web/<idioma>.json`, compartido por Unity Tech, Olumi, Ondi y Kliva) y el selector en el pie. Hoy las tres webs ofrecen español, inglés y portugués (`IDIOMAS` en ese archivo); francés, chino e hindi se suman cuando su diccionario esté completo. **Texto nuevo en la web = sumarlo al diccionario** (en la consola: `localStorage.setItem('web.i18n.juntar','1')`, recargar con `?idioma=en`, recorrer y `idiomas.faltan()`), y subir `V_DIC`.

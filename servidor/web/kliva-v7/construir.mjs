@@ -46,5 +46,6 @@ const tmp = join(tmpdir(), `kliva-v7-${process.pid}.js`); writeFileSync(tmp, js)
 entre('<script>\n(() => {', '</body>', '<script>\n' + js.slice(0, -5) + '  window.__klivaOk=1;\n})();\n</script>\n');
 for (const viejo of ['class="stage"', 'id="win"', "frame.src = 'beta/?cine=1'", 'href="beta/"']) if (s.includes(viejo)) throw new Error('quedó algo de la v6: ' + viejo);
 mkdirSync(dirname(resolve(SALIDA)), { recursive: true });
-writeFileSync(SALIDA + '.tmp', s); renameSync(SALIDA + '.tmp', SALIDA);   // de una: nadie lee la página a medio escribir
+writeFileSync(SALIDA + '.tmp', s); renameSync(SALIDA + '.tmp', SALIDA);
+execFileSync('python3', [join(AQUI, '..', 'idiomas_web.py'), SALIDA], { stdio: 'pipe' });   // los idiomas de las webs (28/11)   // de una: nadie lee la página a medio escribir
 console.log('v7 armada en', SALIDA, s.length, 'bytes', previa ? '(vista previa)' : '');

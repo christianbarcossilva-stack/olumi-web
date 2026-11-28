@@ -90,3 +90,6 @@ OUT=/tmp/w7 W=1440 H=900 MID=4.45 SECC='#crm,#probar' node web.js     # una pasa
 - Lo que anima el motor por dentro (el técnico subiendo) no se ve en `motor.dirty`: se espera mirando la pieza.
 - Antes de mostrar: mirarla en un navegador de verdad (3D y animación). El 26/11 se miró en vivo en el navegador de la app de Claude en la Mac (1024 × 768 y tamaño teléfono): ahí salió lo de la chapita.
   Ese navegador, con el panel escondido, corre la página en segundo plano (un cuadro por segundo): sirve para ver cómo queda, no para medir fluidez.
+
+## Idiomas (28/11)
+Al armar, `construir` suma los idiomas con `servidor/web/idiomas_web.py`: la capa común `/idiomas.js` con el diccionario de las webs (`/i18n/web/<idioma>.json`, compartido por Unity Tech, Olumi, Ondi y Kliva) y el selector en el pie. Hoy las tres webs ofrecen español, inglés y portugués (`IDIOMAS` en ese archivo); francés, chino e hindi se suman cuando su diccionario esté completo. **Texto nuevo en la web = sumarlo al diccionario** (en la consola: `localStorage.setItem('web.i18n.juntar','1')`, recargar con `?idioma=en`, recorrer y `idiomas.faltan()`), y subir `V_DIC`.
