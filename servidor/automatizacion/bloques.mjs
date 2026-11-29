@@ -37,6 +37,17 @@ export const BLOQUES = {
     resumen: (d) => `Llegó ${d.audio ? 'un audio' : d.texto.startsWith('📷') ? 'una foto' : d.texto.startsWith('📎') ? 'un archivo' : 'un mensaje'}`,
   },
 
+  // Aviso de una app (Olumi, Ondi, Kliva u otra) a la dirección del flujo: lo que manda queda en {{aviso}}.
+  'disparo.aviso': {
+    disparo(b, aj, ahora) {
+      if (!b || typeof b !== 'object' || Array.isArray(b) || JSON.stringify(b).length > 50000) return null;
+      return { aviso: b, recibido: ahora, texto: String(b.texto ?? b.mensaje ?? b.text ?? '').slice(0, 4000), de: String(b.de ?? b.telefono ?? b.email ?? '').replace(/^\+/, '').slice(0, 80), nombre: String(b.nombre ?? '').slice(0, 120) };
+    },
+    resumen: (d) => (d.texto ? `Llegó un aviso: «${corto(d.texto, 60)}»` : 'Llegó un aviso'),
+  },
+  // A una hora: lo dispara el reloj del motor (motor.reloj), no un webhook.
+  'disparo.hora': { disparo: () => null, hora: true },
+
   'contactos.filtrar': {
     async correr(ctx, d, aj) {
       if ((aj.bloqueados || {})[d.de] || (await ctx.leer('bloq:' + d.de))) {
@@ -107,6 +118,18 @@ export const BLOQUES = {
     },
   },
 
+  // Un agente piensa con sus instrucciones, su memoria y sus herramientas. Si algo necesita aprobación, el flujo espera el OK.
+  'ia.agente': {
+    async correr(ctx, d, aj) {
+      const entrada = { mensaje: plantilla(aj.mensaje, d), contexto: plantilla(aj.contexto, d), contacto: plantilla(aj.contacto, d), nombre: plantilla(aj.nombre, d), canal: d.jid ? 'whatsapp' : 'otro' };
+      const r = await ctx.correrAgente(aj.agente, entrada, d.__agente);
+      if (r.espera) { d.__agente = r.espera.estado; return { espera: { resumen: r.espera.resumen, detalle: r.espera.detalle } }; }
+      delete d.__agente;
+      d[aj.guardar_en || 'agente'] = { respuesta: r.respuesta, pasado: !!r.pasado, pedido: r.pedido || null };
+      return { resumen: r.resumen, usadas: r.usadas };
+    },
+  },
+
   'si': {
     async correr(ctx, d, aj) {
       const v = dato(d, aj.campo), s = v == null ? '' : typeof v === 'object' ? JSON.stringify(v) : String(v), w = String(aj.valor ?? '');
@@ -156,6 +179,7 @@ export const BLOQUES = {
       if (aj.preguntar_empresa !== false && !malo && p.nuevo && !d.cliente && !/empresa/.test(norm(ia))) texto += /\?/.test(ia) ? '' : ' ¿De qué empresa me escribís?';
       if (aj.preguntar_falta !== false && malo && p.nuevo && d.falta) texto += '\n¿Me pasás ' + d.falta.replace(/^(el|la|los|las)\s+/i, (x) => x.toLowerCase()).replace(/[?.]+$/, '') + '?';
       if (!texto) return { salida: 'fin', resumen: 'No había nada para mandar' };
+      if (aj.aprobar && !ctx.sombra && !ctx.aprobado) return { espera: { resumen: `Mandarle un WhatsApp a ${d.nombre ? d.nombre + ' (+' + d.de + ')' : '+' + d.de}`, detalle: { a: d.de, texto } } };
       await ctx.guardar('ult:' + d.de, ctx.ahora());
       await ctx.p.wa.enviar(aj.instancia || d.instancia, d.de, texto);
       return { resumen: `${ctx.sombra ? 'Habría contestado' : 'Contestó'}: «${corto(texto, 80)}»${malo ? ' (texto de respaldo)' : ''}` };

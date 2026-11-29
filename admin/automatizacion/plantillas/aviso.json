@@ -1,0 +1,35 @@
+{
+ "v": 1,
+ "nombre": "Aviso de una app",
+ "nodos": [
+  {
+   "id": "aviso",
+   "bloque": "disparo.aviso",
+   "nombre": "Llega un aviso",
+   "x": 0,
+   "y": 0,
+   "ajustes": {}
+  },
+  {
+   "id": "agente",
+   "bloque": "ia.agente",
+   "nombre": "Agente",
+   "x": 280,
+   "y": 0,
+   "ajustes": {
+    "agente": "",
+    "mensaje": "{{texto}}",
+    "contexto": "AVISO COMPLETO:\n{{aviso|json}}",
+    "contacto": "{{de}}",
+    "nombre": "{{nombre}}",
+    "guardar_en": "agente"
+   }
+  }
+ ],
+ "enlaces": [
+  {
+   "de": "aviso",
+   "a": "agente"
+  }
+ ]
+}

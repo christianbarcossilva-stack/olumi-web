@@ -1,7 +1,7 @@
 // Dónde guarda el motor sus datos. Dos versiones con la misma forma:
 //   supabase(url, clave) → producción (tablas auto_* de esquema.sql, solo con la clave de servicio)
 //   memoria()            → pruebas, sin red
-import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
+import { createCipheriv, createDecipheriv, randomBytes, createPrivateKey, createPublicKey, diffieHellman, hkdfSync } from 'node:crypto';
 
 export const cifrar = (texto, llave) => {
   const iv = randomBytes(12), c = createCipheriv('aes-256-gcm', llave, iv);
@@ -13,9 +13,25 @@ export const descifrar = (b64, llave) => {
   d.setAuthTag(b.subarray(12, 28));
   return Buffer.concat([d.update(b.subarray(28)), d.final()]).toString('utf8');
 };
+// Claves cargadas desde la página: el navegador las cifra con la llave pública del motor (X25519 + AES-GCM) y solo el motor las abre.
+// La llave privada sale de MOTOR_LLAVE, así que no hay otro archivo que cuidar.
+export function llavesX(llave) {
+  const d = Buffer.from(hkdfSync('sha256', llave, Buffer.alloc(0), 'girvo-x25519', 32));
+  const priv = createPrivateKey({ key: Buffer.concat([Buffer.from('302e020100300506032b656e04220420', 'hex'), d]), format: 'der', type: 'pkcs8' });
+  return { priv, publica: createPublicKey(priv).export({ format: 'der', type: 'spki' }).subarray(-32).toString('base64') };
+}
+export function abrirV2(texto, priv) {
+  const j = JSON.parse(Buffer.from(texto.slice(3), 'base64').toString('utf8'));
+  const epk = createPublicKey({ key: Buffer.concat([Buffer.from('302a300506032b656e032100', 'hex'), Buffer.from(j.e, 'base64')]), format: 'der', type: 'spki' });
+  const k = Buffer.from(hkdfSync('sha256', diffieHellman({ privateKey: priv, publicKey: epk }), Buffer.alloc(0), 'girvo-clave', 32));
+  const ct = Buffer.from(j.c, 'base64'), dc = createDecipheriv('aes-256-gcm', k, Buffer.from(j.i, 'base64'));
+  dc.setAuthTag(ct.subarray(-16));
+  return Buffer.concat([dc.update(ct.subarray(0, -16)), dc.final()]).toString('utf8');
+}
 const iso = (ms) => new Date(ms).toISOString();
 
 export function supabase(url, clave, llave) {
+  const x = llavesX(llave);
   const h = { apikey: clave, authorization: 'Bearer ' + clave, 'content-type': 'application/json' };
   const rest = async (ruta, { metodo = 'GET', cuerpo, pref } = {}) => {
     const r = await fetch(url + '/rest/v1/' + ruta, { method: metodo, headers: pref ? { ...h, prefer: pref } : h, body: cuerpo && JSON.stringify(cuerpo), signal: AbortSignal.timeout(15000) });
@@ -35,25 +51,44 @@ export function supabase(url, clave, llave) {
     leer: async (flujo, k) => (await uno(`auto_estado?flujo_id=eq.${flujo}&clave=eq.${encodeURIComponent(k)}&select=valor`))?.valor,
     guardar: (flujo, k, valor) => rest('auto_estado', { metodo: 'POST', cuerpo: { flujo_id: flujo, clave: k, valor, actualizado: iso(Date.now()) }, pref: 'resolution=merge-duplicates,return=minimal' }),
     registrar: (e) => rest('auto_ejecuciones', { metodo: 'POST', cuerpo: e, pref: 'return=minimal' }),
-    claves: async (org) => Object.fromEntries((await rest(`auto_claves?org_id=eq.${org}&select=nombre,valor`)).map((c) => [c.nombre, descifrar(c.valor, llave)])),
+    // una clave que no se puede abrir (cargada con otra llave) se ignora: el bloque avisa «falta la clave»
+    claves: async (org) => Object.fromEntries((await rest(`auto_claves?org_id=eq.${org}&select=nombre,valor`)).flatMap((c) => { try { return [[c.nombre, c.valor.startsWith('v2:') ? abrirV2(c.valor, x.priv) : descifrar(c.valor, llave)]]; } catch { return []; } })),
     ponerClave: (org, nombre, valor) => rest('auto_claves', { metodo: 'POST', cuerpo: { org_id: org, nombre, valor: cifrar(valor, llave) }, pref: 'resolution=merge-duplicates,return=minimal' }),
     sumarGasto: (org, usd) => rest('rpc/auto_sumar_gasto', { metodo: 'POST', cuerpo: { org, usd } }),
-    latido: (version) => rest('auto_motor', { metodo: 'POST', cuerpo: { id: 1, visto: iso(Date.now()), version }, pref: 'resolution=merge-duplicates,return=minimal' }),
+    latido: (version) => rest('auto_motor', { metodo: 'POST', cuerpo: { id: 1, visto: iso(Date.now()), version, publica: x.publica }, pref: 'resolution=merge-duplicates,return=minimal' }),
+    // Agentes: su ficha, la memoria de cada persona, la búsqueda en sus documentos y su gasto del mes.
+    flujosConHora: () => rest(`auto_flujos?prendido=is.true&definicion=cs.${encodeURIComponent(JSON.stringify({ nodos: [{ bloque: 'disparo.hora' }] }))}`),
+    agente: (id) => uno(`auto_agentes?id=eq.${id}&limit=1`),
+    memoria: (agente, contacto) => uno(`auto_memoria?agente_id=eq.${agente}&contacto=eq.${encodeURIComponent(contacto)}&select=nombre,hechos,charla,pasado&limit=1`),
+    guardarMemoria: (agente, contacto, m) => rest('auto_memoria', { metodo: 'POST', cuerpo: { agente_id: agente, contacto, nombre: m.nombre || '', hechos: m.hechos, charla: m.charla, pasado: m.pasado || null, actualizado: iso(Date.now()) }, pref: 'resolution=merge-duplicates,return=minimal' }),
+    buscar: (agente, consulta, n) => rest('rpc/auto_buscar', { metodo: 'POST', cuerpo: { agente, consulta, n } }),
+    gastoAgente: (agente, usd, tope) => rest('rpc/auto_gasto_de_agente', { metodo: 'POST', cuerpo: { agente, usd, tope } }),
+    pedirAprobacion: (a) => rest('auto_aprobaciones', { metodo: 'POST', cuerpo: a, pref: 'return=minimal' }),
     limpiar: async () => {
       await rest(`auto_ejecuciones?creado=lt.${iso(Date.now() - 30 * 864e5)}`, { metodo: 'DELETE', pref: 'return=minimal' });
       await rest(`auto_trabajos?estado=in.(listo,error)&creado=lt.${iso(Date.now() - 7 * 864e5)}`, { metodo: 'DELETE', pref: 'return=minimal' });
+      // lo que nadie aprobó en 7 días vence, y se borra con qué seguía (mensajes de clientes)
+      await rest(`auto_aprobaciones?estado=eq.pendiente&creado=lt.${iso(Date.now() - 7 * 864e5)}`, { metodo: 'PATCH', cuerpo: { estado: 'vencida', datos: {} }, pref: 'return=minimal' });
     },
   };
 }
 
-export function memoria({ flujos = [], claves = {}, tope = 20, ahora = Date.now } = {}) {
-  const T = [], E = new Map(), G = new Map(), R = [];
+export function memoria({ flujos = [], claves = {}, tope = 20, ahora = Date.now, agentes = [], documentos = [] } = {}) {
+  const T = [], E = new Map(), G = new Map(), R = [], M = new Map(), GA = new Map(), A = [];
   let sig = 1;
+  const palabras = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').match(/[a-z0-9]{4,}/g) || [];
   return {
-    T, R, G,
+    T, R, G, M, GA, A,
+    flujosConHora: async () => flujos.filter((f) => f.prendido && f.definicion?.nodos?.some((n) => n.bloque === 'disparo.hora')),
+    agente: async (id) => structuredClone(agentes.find((a) => a.id === id) || null),
+    memoria: async (ag, c) => structuredClone(M.get(ag + '|' + c) || null),
+    guardarMemoria: async (ag, c, m) => void M.set(ag + '|' + c, structuredClone(m)),
+    buscar: async (ag, q, n) => { const w = palabras(q); return documentos.filter((d) => d.agente === ag && palabras(d.texto).some((x) => w.includes(x))).slice(0, n).map((d) => ({ titulo: d.titulo, texto: d.texto })); },
+    gastoAgente: async (ag, usd, top) => { const v = (GA.get(ag) || 0) + usd; GA.set(ag, v); return v < top; },
+    pedirAprobacion: async (a) => void A.push({ id: A.length + 1, estado: 'pendiente', ...structuredClone(a) }),
     flujoPorToken: async (t) => flujos.find((f) => f.token === t && f.prendido) || null,
     flujo: async (id) => flujos.find((f) => f.id === id) || null,
-    encolar: async (t) => { T.push({ id: sig++, flujo_id: t.flujo, org_id: t.org, paso: t.paso, datos: structuredClone(t.datos), correr_en: t.en, intentos: 0, estado: 'pendiente' }); },
+    encolar: async (t) => { T.push({ id: sig++, flujo_id: t.flujo ?? null, agente_id: t.agente ?? null, org_id: t.org, paso: t.paso, datos: structuredClone(t.datos), correr_en: t.en ?? ahora(), intentos: 0, estado: 'pendiente' }); },
     tomar: async (n, porEmpresa) => {
       const t0 = ahora(), ocup = {};
       T.filter((t) => t.estado === 'corriendo').forEach((t) => (ocup[t.org_id] = (ocup[t.org_id] || 0) + 1));

@@ -129,7 +129,7 @@ body.flujo .wrap{max-width:none;padding:0;height:100vh;height:100dvh;display:fle
 .nodo .pin{position:absolute;top:-5px;right:-5px;width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px var(--bg2)}
 .nodo.cambio::after{content:"";position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:var(--warn);box-shadow:0 0 0 3px var(--bg2)}
 .zoom{position:absolute;left:12px;top:12px;display:flex;gap:6px;z-index:2}
-.zoom .btn{background:var(--solid)}
+.zoom .btn:not(.pri){background:var(--solid)}
 .corr{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:10px 16px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);min-height:54px}
 .corr b{color:var(--fg);font-weight:600}
 .corr .der{margin-left:auto;display:flex;gap:6px;align-items:center}
@@ -164,11 +164,61 @@ body.flujo .wrap{max-width:none;padding:0;height:100vh;height:100dvh;display:fle
 .vrow .n{font-weight:700;font-variant-numeric:tabular-nums;color:var(--muted)}
 .vrow p{margin:0}.vrow small{color:var(--muted)}
 .cerrar-insp{display:none}
+a.btn{text-decoration:none;color:inherit}a.btn.pri{color:var(--on-acc)}a.titulo{color:inherit;text-decoration:none}a.titulo:hover{color:var(--acc-ink)}
+.ag{max-width:1280px;margin:0 auto}
+.ag-main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;align-items:start}
+.ag-tabs{display:flex;width:max-content;max-width:100%;overflow-x:auto;margin-bottom:14px}.ag-tabs button{white-space:nowrap}.ag-tabs small{color:var(--muted);font-weight:400}
+.solo-tel{display:none!important}
+.panel{display:grid;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow)}
+.panel .log{box-shadow:none}
+.fila3{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.cuenta-letras{font-style:normal;font-weight:400;color:var(--muted);float:right}
+.modelos{margin:0;padding:0;list-style:none;display:grid;gap:8px;counter-reset:m}
+.modelos li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--field);counter-increment:m}
+.modelos li>span:first-child{display:grid;gap:2px}
+.modelos small{color:var(--muted);font-size:12.5px}.modelos .acts{flex-wrap:nowrap}
+.falta{color:var(--warn);font-size:12.5px;font-weight:600}
+input[type=range]{accent-color:var(--acc);width:100%}
+.herr{display:flex;gap:12px;justify-content:space-between;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}.herr:first-of-type{border-top:0}
+.herr .note{margin:4px 0 0 54px}.aprob.apagada{opacity:.45;pointer-events:none}
+.prueba{display:grid;gap:10px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--field)}
+.prueba .cab{display:flex;gap:10px;align-items:center}
+.resultado{display:block}.resultado .burbuja{margin-bottom:4px}
+.uso{display:inline-block;margin:6px 6px 0 0;font-size:12px;padding:3px 9px;border-radius:999px;background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc-ink);font-weight:600}
+.chat{position:sticky;top:16px;display:flex;flex-direction:column;height:calc(100vh - 140px);min-height:460px;background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);overflow:hidden}
+.chat-cab{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;padding:14px 16px;border-bottom:1px solid var(--line)}
+.chat-msgs{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
+.chat-msgs.mini{max-height:260px;border:1px solid var(--line);border-radius:14px}
+.msg{max-width:86%;padding:9px 12px;border-radius:16px;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.yo{align-self:flex-end;background:var(--acc);color:var(--on-acc);border-bottom-right-radius:5px}
+.msg.ag{align-self:flex-start;background:var(--field);border:1px solid var(--line);border-bottom-left-radius:5px}
+.msg.error{color:var(--deny)}
+.msg.pensando{display:flex;gap:4px;align-items:center;flex-wrap:wrap}.msg.pensando i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:late 1.2s infinite}
+.msg.pensando i:nth-child(2){animation-delay:.2s}.msg.pensando i:nth-child(3){animation-delay:.4s}@keyframes late{50%{opacity:.25}}
+.chat-in{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}.chat-in textarea{resize:none;min-height:42px;max-height:140px}
+.nuevo{max-width:640px}
+.nav{display:flex;width:max-content;max-width:100%;overflow-x:auto;margin:-6px 0 20px}
+.nav button{height:36px;padding:0 16px;font-size:14px;display:inline-flex;align-items:center;gap:6px}
+.cuenta{font-style:normal;font-size:11px;font-weight:700;min-width:18px;height:18px;padding:0 5px;border-radius:999px;display:inline-grid;place-items:center;background:var(--warn);color:#1b1300}
+.puerto{position:absolute;right:-8px;width:14px;height:14px;border-radius:50%;background:var(--solid);border:2px solid var(--wire);cursor:crosshair;touch-action:none;transition:transform .15s,border-color .15s}
+.puerto:hover,.mover .puerto{border-color:var(--acc);transform:scale(1.25)}
+.salida{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.salida>b{font-size:13px;min-width:24px}
+.inp.chico{width:auto;padding:5px 30px 5px 10px;font-size:13px;border-radius:999px}
+.opciones{display:grid;gap:8px}
+.opcion{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--field);cursor:pointer;color:var(--fg);font-size:14px}
+.opcion:hover,.opcion:has(input:checked){border-color:var(--acc)}
+.opcion input{margin-top:3px;accent-color:var(--acc)}
+.opcion b{display:block}.opcion small{display:block;color:var(--muted);font-size:13px;line-height:1.4;margin-top:2px}
+.opcion .ic{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--solid);color:var(--acc-ink);flex:none}.opcion .ic svg{width:18px;height:18px}
+code.url{font:12.5px/1.4 ui-monospace,Menlo,monospace;background:var(--solid);border:1px solid var(--line);border-radius:10px;padding:8px 10px;overflow-wrap:anywhere;display:block}
 @media (max-width:860px){
   .fmain{grid-template-columns:1fr;min-height:420px}
   .insp{position:fixed;left:0;right:0;bottom:0;max-height:78vh;border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;box-shadow:0 -20px 60px -20px rgb(0 0 0/.6);transform:translateY(105%);transition:transform .35s var(--mo);z-index:20;padding-bottom:max(18px,env(safe-area-inset-bottom))}
   .insp.on{transform:none}.cerrar-insp{display:grid;margin-left:auto}
   .fbar .der{margin-left:0}.fbar .lbl{display:none}
+  .ag-main{grid-template-columns:minmax(0,1fr)}.solo-tel{display:inline-flex!important}
+  .chat{display:none;position:static;height:calc(100vh - 230px);min-height:420px}.chat.on{display:flex}
+  .herr{flex-direction:column}.herr .note{margin-left:0}
 }
 @media (max-width:720px){.stats{grid-template-columns:repeat(2,1fr)}.item{grid-template-columns:1fr}.acts{justify-content:start}.fila{grid-template-columns:52px 1fr auto}
   .sheet{top:auto;left:0;right:0;bottom:0;width:100%;height:88vh;border-radius:22px 22px 0 0;transform:translateY(100%)}h2.sec{flex-wrap:wrap}
@@ -184,12 +234,13 @@ body.flujo .wrap{max-width:none;padding:0;height:100vh;height:100dvh;display:fle
 <input type="file" id="archivo" accept=".json,application/json" hidden>
 <script src="/olumi/app/config.js"></script>
 <script src="/olumi/app/vendor/supabase.js"></script>
+<script src="agentes.js"></script>
 <script>
 const I = { cerrar: '<path d="M18 6 6 18M6 6l12 12"/>', recargar: '<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/>', salir: '<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H3"/>',
   atras: '<path d="M15 18l-6-6 6-6"/>', sig: '<path d="M9 18l6-6-6-6"/>', ok: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', x: '<path d="M18 6 6 18M6 6l12 12"/>', alerta: '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.5v.5"/>',
   probar: '<path d="M8 5v14l11-7z"/>', guardar: '<path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/>', mas: '<path d="M12 5v14M5 12h14"/>', menos: '<path d="M5 12h14"/>',
   ajustar: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>', mano: '<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11m0-5.5a1.5 1.5 0 0 1 3 0V11m0-4a1.5 1.5 0 0 1 3 0v6.5a6.5 6.5 0 0 1-6.5 6.5H10a5 5 0 0 1-4-2l-2.6-3.6a1.5 1.5 0 0 1 2.3-1.9L8 15"/>',
-  bajar: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>', subir: '<path d="M12 15V4M7 9l5-5 5 5M5 20h14"/>', reloj: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>', dibujo: '<rect x="3" y="4" width="7" height="6" rx="2"/><rect x="14" y="14" width="7" height="6" rx="2"/><path d="M10 7h3a2 2 0 0 1 2 2v5"/>' };
+  bajar: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>', subir: '<path d="M12 15V4M7 9l5-5 5 5M5 20h14"/>', reloj: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>', copiar: '<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>', dibujo: '<rect x="3" y="4" width="7" height="6" rx="2"/><rect x="14" y="14" width="7" height="6" rx="2"/><path d="M10 7h3a2 2 0 0 1 2 2v5"/>' };
 const icon = (n, p = I) => `<svg viewBox="0 0 24 24" aria-hidden="true">${p[n] || ''}</svg>`;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const CFG = window.OLUMI_CONFIG, sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true } });
@@ -213,7 +264,10 @@ const SUB = {
   'si': a => `${a.campo} ${(S.cat.bloques.si.campos.find(c => c.k === 'condicion').o.find(o => o[0] === a.condicion) || [, ''])[1]} ${['vacio', 'no_vacio', 'verdadero'].includes(a.condicion) ? '' : '«' + a.valor + '»'}`,
   'olumi.pedido': a => `Origen «${a.origen}»`,
   'whatsapp.frenos': a => `Un aviso cada ${a.horas} h`,
-  'whatsapp.responder': a => a.preguntar_falta ? 'Pregunta lo que falta' : 'Solo el texto',
+  'whatsapp.responder': a => (a.aprobar ? 'Espera tu aprobación · ' : '') + (a.preguntar_falta ? 'pregunta lo que falta' : 'manda el texto'),
+  'ia.agente': a => (S.d?.agentes || []).find(x => x.id === a.agente)?.nombre || 'Sin agente elegido',
+  'disparo.aviso': () => 'Desde una app',
+  'disparo.hora': a => `${(a.dias || []).join(', ')} · ${(a.horas || []).join(', ')}`,
 };
 
 function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 3200); }
@@ -262,12 +316,15 @@ async function start() {
   try { S.cat = await (await fetch('catalogo.json', { cache: 'no-cache' })).json(); } catch { return gate('No se pudo leer el catálogo de bloques. Recargá la página.'); }
   await cargar(true);
   await ruta();
-  setInterval(() => { if (document.visibilityState !== 'visible' || document.body.classList.contains('open') || S.siguiendo) return; S.f ? cargarFlujo(true) : cargar(true); }, 15000);
+  setInterval(() => { if (document.visibilityState !== 'visible' || document.body.classList.contains('open') || S.siguiendo) return; S.f ? cargarFlujo(true) : Ag.abierto() ? Ag.refrescar() : cargar(true); }, 15000);
 }
 
+// Rutas: #flujos, #agentes, #conexiones, #flujo=<id>, #agente=<id|nuevo>. Sin nada: Inicio.
 async function ruta() {
-  const id = (location.hash.match(/flujo=([0-9a-f-]{36})/) || [])[1];
-  if (!id) { S.f = S.def = null; document.body.classList.remove('flujo'); return dibujar(); }
+  const h = location.hash, id = (h.match(/flujo=([0-9a-f-]{36})/) || [])[1], ag = (h.match(/agente=([0-9a-f-]{36}|nuevo)/) || [])[1];
+  if (ag) { S.f = S.def = null; return Ag.abrir(ag); }
+  Ag.cerrar?.();
+  if (!id) { S.f = S.def = null; S.vista = (h.match(/^#(flujos|agentes|conexiones)$/) || [, 'inicio'])[1]; document.body.classList.remove('flujo'); if (S.vista === 'conexiones') await Cx.cargar(); return dibujar(); }
   if (S.f?.id !== id) { S.f = null; S.sel = null; S.corrida = S.ir || null; S.tab = 'dibujo'; S.zoom = 0; }
   S.ir = null;
   await cargarFlujo();
@@ -279,35 +336,38 @@ async function cargar(callado) {
   const { data, error } = await sb.rpc('auto_panel');
   b?.classList.remove('gira');
   if (error) { if (!callado) toast('No se pudo leer el motor'); return; }
-  S.d = data; S.reloj = Date.now();
-  if (!S.f) dibujar();
+  S.d = { empresas: [], agentes: [], aprobaciones: [], ...data }; S.reloj = Date.now();
+  if (!S.f && !Ag.abierto()) dibujar();
 }
+
+const VISTAS = [['inicio', 'Inicio'], ['flujos', 'Flujos'], ['agentes', 'Agentes'], ['conexiones', 'Conexiones']];
+const cabecera = () => `<header class="top"><img src="/girvo/icono.svg" alt=""><h1>Girvo<small>Automatización y agentes de Unity Tech</small></h1>
+    <button class="round" data-act="recargar" aria-label="Actualizar" title="Actualizar">${icon('recargar')}</button>
+    <button class="round" data-act="salir" aria-label="Salir" title="Salir">${icon('salir')}</button></header>
+  <nav class="seg nav" aria-label="Secciones">${VISTAS.map(([k, t]) => `<button data-vista="${k}" aria-pressed="${S.vista === k}">${t}${k === 'inicio' && S.d?.aprobaciones?.length ? ` <i class="cuenta">${S.d.aprobaciones.length}</i>` : ''}</button>`).join('')}</nav>`;
+const estadoFlujo = f => `<span class="state" style="--c:${!f.prendido ? 'var(--muted)' : f.modo === 'real' ? 'var(--pass)' : 'var(--warn)'}">${!f.prendido ? 'Apagado' : f.modo === 'real' ? 'Funcionando' : 'En prueba'}</span>`;
 
 function dibujar() {
   const d = S.d; if (!d) return;
   document.body.classList.remove('flujo');
-  const err24 = d.flujos.reduce((a, f) => a + f.errores, 0), gastoTot = d.gasto.reduce((a, g) => a + Number(g.usd), 0);
+  const cuerpo = { inicio: vistaInicio, flujos: vistaFlujos, agentes: Ag.lista, conexiones: Cx.vista }[S.vista || 'inicio'] || vistaInicio;
+  $('#app').innerHTML = cabecera() + (!vivo() ? `<div class="aviso" style="margin-bottom:18px">${icon('alerta')}<div><b>${d.motor ? 'El motor no da señal' : 'El motor todavía no está instalado en el servidor'}</b><br><span class="note">${d.motor ? `La última vez fue ${hace(d.motor.visto)}. Lo que llega queda esperando en la cola y sigue cuando vuelva.` : 'Los flujos y los agentes ya se pueden ver, armar y cambiar. Cuando se instale, empiezan a correr y lo que hagan aparece acá.'}</span></div></div>` : '') + cuerpo();
+}
+
+function vistaInicio() {
+  const d = S.d, err24 = d.flujos.reduce((a, f) => a + f.errores, 0), gastoTot = d.gasto.reduce((a, g) => a + Number(g.usd), 0);
   const cs = corridas(d.ejecuciones).filter(c => S.filtro === 'todo' || (S.filtro === 'error' ? c.estado === 'error' || c.estado === 'reintenta' : c.sombra || c.prueba));
-  $('#app').innerHTML = `<header class="top"><img src="/girvo/icono.svg" alt=""><h1>Girvo<small>Automatización de Unity Tech: los flujos de cada empresa y lo que van haciendo</small></h1>
-      <button class="round" data-act="recargar" aria-label="Actualizar" title="Actualizar">${icon('recargar')}</button>
-      <button class="round" data-act="salir" aria-label="Salir" title="Salir">${icon('salir')}</button></header>
-    ${!vivo() ? `<div class="aviso" style="margin-bottom:18px">${icon('alerta')}<div><b>${d.motor ? 'El motor no da señal' : 'El motor todavía no está instalado en el servidor'}</b><br><span class="note">${d.motor ? `La última vez fue ${hace(d.motor.visto)}. Los mensajes quedan esperando en la cola y siguen cuando vuelva.` : 'Los flujos ya se pueden ver y cambiar. Cuando se instale, empiezan a correr y lo que hagan aparece acá.'}</span></div></div>` : ''}
-    <div class="stats">
+  return `<div class="stats">
       <div class="stat"><b><i class="luz" style="--c:${vivo() ? 'var(--pass)' : 'var(--deny)'}"></i>${vivo() ? 'En línea' : d.motor ? 'Sin señal' : 'Sin instalar'}</b><span>Motor${d.motor ? ` ${esc(d.motor.version)} · ${hace(d.motor.visto)}` : ''}</span></div>
-      <div class="stat"><b>${d.cola.esperando + d.cola.corriendo}</b><span>Esperando en la cola</span></div>
+      <div class="stat"><b style="${d.aprobaciones.length ? 'color:var(--warn)' : ''}">${d.aprobaciones.length}</b><span>Esperan tu aprobación</span></div>
       <div class="stat"><b style="${err24 ? 'color:var(--deny)' : ''}">${err24}</b><span>Errores en 24 h</span></div>
       <div class="stat"><b>${usd(gastoTot)}</b><span>IA este mes</span></div></div>
-    <h2 class="sec">Flujos</h2>
-    <div class="list">${d.flujos.length ? d.flujos.map(f => `<div class="item">
-        <div><h3><button data-act="abrir" data-id="${f.id}">${esc(f.nombre || f.receta)}</button></h3>
-          <div class="meta"><span>${esc(f.empresa)}</span><span>${f.pasos} pasos · versión ${f.version}</span>
-            <span class="state" style="--c:${!f.prendido ? 'var(--muted)' : f.modo === 'real' ? 'var(--pass)' : 'var(--warn)'}">${!f.prendido ? 'Apagado' : f.modo === 'real' ? 'Funcionando' : 'En prueba'}</span>
-            ${f.fallas >= 3 ? `<span class="state" style="--c:var(--deny)">Falló ${f.fallas} veces seguidas</span>` : ''}</div>
-          <div class="meta"><span>${f.hoy} mensaje${f.hoy === 1 ? '' : 's'} en 24 h</span>${f.errores ? `<span style="color:var(--deny)">${f.errores} paso${f.errores > 1 ? 's' : ''} con error</span>` : ''}<span>Último: ${hace(f.ultima)}</span></div></div>
-        <div class="acts"><button class="btn pri" data-act="abrir" data-id="${f.id}">${icon('dibujo')}Ver y cambiar</button>
-          ${f.prendido ? `<button class="btn" data-act="modo" data-id="${f.id}">${f.modo === 'real' ? 'Volver a prueba' : 'Pasar a funcionando'}</button>` : ''}
-          <button class="btn ${f.prendido ? 'peligro' : ''}" data-act="prender" data-id="${f.id}">${f.prendido ? 'Apagar' : 'Prender'}</button></div></div>`).join('')
-      : '<div class="item"><p class="note">Todavía no hay flujos dados de alta.</p></div>'}</div>
+    ${d.aprobaciones.length ? `<h2 class="sec">Esperan tu aprobación</h2><div class="list">${d.aprobaciones.map(a => `<div class="item">
+      <div><h3>${esc(a.resumen)}</h3><div class="meta"><span>${esc(a.empresa)}</span>${a.flujo ? `<span>${esc(a.flujo)}</span>` : ''}<span>${hace(a.creado)}</span></div>
+        ${a.detalle?.texto ? `<div class="burbuja" style="margin-top:10px">${esc(a.detalle.texto)}</div>` : ''}
+        ${a.detalle?.args ? `<dl class="facts" style="margin-top:10px">${Object.entries(a.detalle.args).map(([k, v]) => `<dt>${esc({ titulo: 'Título', resumen: 'Resumen', tipo: 'Tipo', urgente: 'Urgente', empresa: 'Empresa', motivo: 'Motivo' }[k] || k)}</dt><dd>${esc(typeof v === 'object' ? JSON.stringify(v) : v === true ? 'sí' : v === false ? 'no' : v)}</dd>`).join('')}</dl>` : ''}
+        ${a.detalle?.mensaje ? `<p class="note" style="margin-top:8px">Lo que escribió: «${esc(a.detalle.mensaje)}»</p>` : ''}</div>
+      <div class="acts"><button class="btn pri" data-act="decidir" data-id="${a.id}" data-si="1">${icon('ok')}Aprobar</button><button class="btn" data-act="decidir" data-id="${a.id}">Rechazar</button></div></div>`).join('')}</div>` : ''}
     ${d.gasto.length ? `<h2 class="sec">Gasto de IA por empresa · este mes</h2><div class="list">${d.gasto.map(g => { const p = Math.min(100, g.usd / g.tope * 100);
       return `<div class="item gasto"><div class="meta" style="justify-content:space-between"><b style="color:var(--fg)">${esc(g.empresa)}</b><span>${usd(g.usd)} de ${usd(g.tope)}</span></div>
         <div class="barra"><i style="width:${p}%;--c:${p >= 100 ? 'var(--deny)' : p >= 75 ? 'var(--warn)' : 'var(--acc)'}"></i></div>
@@ -315,6 +375,42 @@ function dibujar() {
     <h2 class="sec">Actividad <span class="seg" role="group" aria-label="Filtrar">${[['todo', 'Todo'], ['error', 'Errores'], ['sombra', 'En prueba']].map(([k, t]) => `<button data-filtro="${k}" aria-pressed="${S.filtro === k}">${t}</button>`).join('')}</span></h2>
     <div class="log">${cs.length ? cs.map(c => filaCorrida(c, true)).join('')
       : `<div class="empty">${S.filtro === 'todo' ? 'Sin actividad todavía. Cuando entre un mensaje, acá se ve cada uno con todos sus pasos.' : 'Nada para mostrar con este filtro.'}</div>`}</div>`;
+}
+
+function vistaFlujos() {
+  const d = S.d;
+  return `<h2 class="sec">Flujos <span class="seg" style="border:0;background:none;padding:0"><button class="btn chico pri" data-act="flujo-nuevo">${icon('mas')}Nuevo flujo</button></span></h2>
+    <div class="list">${d.flujos.length ? d.flujos.map(f => `<div class="item">
+        <div><h3><button data-act="abrir" data-id="${f.id}">${esc(f.nombre || f.receta)}</button></h3>
+          <div class="meta"><span>${esc(f.empresa)}</span><span>${f.pasos} pasos · versión ${f.version}</span>${estadoFlujo(f)}
+            ${f.fallas >= 3 ? `<span class="state" style="--c:var(--deny)">Falló ${f.fallas} veces seguidas</span>` : ''}</div>
+          <div class="meta"><span>${f.hoy} mensaje${f.hoy === 1 ? '' : 's'} en 24 h</span>${f.errores ? `<span style="color:var(--deny)">${f.errores} paso${f.errores > 1 ? 's' : ''} con error</span>` : ''}<span>Último: ${hace(f.ultima)}</span></div></div>
+        <div class="acts"><button class="btn pri" data-act="abrir" data-id="${f.id}">${icon('dibujo')}Ver y cambiar</button>
+          ${f.prendido ? `<button class="btn" data-act="modo" data-id="${f.id}">${f.modo === 'real' ? 'Volver a prueba' : 'Pasar a funcionando'}</button>` : ''}
+          <button class="btn ${f.prendido ? 'peligro' : ''}" data-act="prender" data-id="${f.id}">${f.prendido ? 'Apagar' : 'Prender'}</button></div></div>`).join('')
+      : '<div class="item"><p class="note">Todavía no hay flujos. Tocá «Nuevo flujo» para armar el primero desde una plantilla.</p></div>'}</div>`;
+}
+
+// Flujo nuevo: empresa, nombre y plantilla. Nace apagado y en prueba.
+function flujoNuevo(copiar) {
+  const emp = S.d.empresas, pl = S.cat.plantillas || [];
+  confirmar(copiar ? 'Copiar a otra empresa' : 'Nuevo flujo', copiar ? `Se copia el dibujo de «${esc(copiar.nombre)}» tal como está guardado. Nace apagado y en prueba; el paso «Agente» queda sin elegir si la empresa es otra.` : 'Elegí la empresa y desde qué plantilla arrancar. Nace apagado y en prueba: no hace nada hasta que lo prendas.', copiar ? 'Copiar' : 'Crear', async () => {
+    const org = $('#n-org').value, nombre = $('#n-nombre').value.trim();
+    if (!nombre) { toast('Ponele un nombre'); return false; }
+    let r;
+    if (copiar) r = await sb.rpc('auto_flujo_copiar', { flujo: copiar.id, org, nombre });
+    else {
+      const id = $('#n-pl').value;
+      let dibujo;
+      try { dibujo = id === 'blanco' ? { v: 1, nodos: [{ id: 'aviso', bloque: 'disparo.aviso', nombre: 'Llega un aviso', x: 0, y: 0, ajustes: {} }], enlaces: [] } : await (await fetch(`plantillas/${id}.json`, { cache: 'no-cache' })).json(); }
+      catch { toast('No se pudo leer la plantilla'); return false; }
+      r = await sb.rpc('auto_flujo_crear', { org, nombre, dibujo: { ...dibujo, plantilla: id } });
+    }
+    if (r.error) { toast(/dibujo_invalido/.test(r.error.message) ? r.error.message.replace(/.*dibujo_invalido:\s*/, '') : 'No se pudo crear'); return false; }
+    toast(copiar ? 'Copiado: está apagado y en prueba' : 'Flujo creado: está apagado y en prueba'); await cargar(true); location.hash = 'flujo=' + r.data;
+  }, `<label>Empresa<select class="inp" id="n-org">${emp.map(e => `<option value="${e.id}" ${e.id === (copiar?.org || emp[0]?.id) ? 'selected' : ''}>${esc(e.nombre)}</option>`).join('')}</select></label>
+    <label>Nombre<input class="inp" id="n-nombre" maxlength="80" value="${esc(copiar ? copiar.nombre + ' (copia)' : '')}" placeholder="Ej. Christian · WhatsApp"></label>
+    ${copiar ? '' : `<div class="campo"><span>Plantilla</span><div class="opciones">${[...pl, { id: 'blanco', nombre: 'En blanco', descripcion: 'Solo el disparador «Llega un aviso». Sumale los pasos que quieras.' }].map((p, i) => `<label class="opcion"><input type="radio" name="pl" value="${p.id}" ${i ? '' : 'checked'} onchange="document.getElementById('n-pl').value=this.value"><span><b>${esc(p.nombre)}</b><small>${esc(p.descripcion)}</small></span></label>`).join('')}</div><input type="hidden" id="n-pl" value="${esc(pl[0]?.id || 'blanco')}"></div>`}`);
 }
 
 function filaCorrida(c, conFlujo, def) {
@@ -399,7 +495,7 @@ function refrescarFlujo() { pintarCabeza(); if (S.tab === 'dibujo') { pintarLien
 function pintarCabeza() {
   const f = S.f, c = hayCambios();
   $('#fbar').innerHTML = `<span class="seg" role="tablist">${[['dibujo', 'Dibujo'], ['corridas', 'Mensajes'], ['versiones', 'Versiones']].map(([k, t]) => `<button data-tab="${k}" role="tab" aria-pressed="${S.tab === k}">${t}</button>`).join('')}</span>
-    <span class="der"><button class="btn chico" data-act="exportar" title="Bajar el dibujo como archivo" aria-label="Bajar el dibujo como archivo">${icon('bajar')}<span class="lbl">Bajar</span></button><button class="btn chico" data-act="importar" title="Cargar un dibujo desde un archivo" aria-label="Cargar un dibujo desde un archivo">${icon('subir')}<span class="lbl">Cargar</span></button>
+    <span class="der"><button class="btn chico" data-act="exportar" title="Bajar el dibujo como archivo" aria-label="Bajar el dibujo como archivo">${icon('bajar')}<span class="lbl">Bajar</span></button><button class="btn chico" data-act="importar" title="Cargar un dibujo desde un archivo" aria-label="Cargar un dibujo desde un archivo">${icon('subir')}<span class="lbl">Cargar</span></button><button class="btn chico" data-act="flujo-copiar" title="Copiar este flujo a otra empresa" aria-label="Copiar este flujo">${icon('copiar')}<span class="lbl">Copiar</span></button>
     ${f.prendido ? `<button class="btn chico" data-act="modo" data-id="${f.id}">${f.modo === 'real' ? 'Volver a prueba' : 'Pasar a funcionando'}</button>` : ''}
     <button class="btn chico ${f.prendido ? 'peligro' : ''}" data-act="prender" data-id="${f.id}">${f.prendido ? 'Apagar' : 'Prender'}</button></span>`;
   $('#fhead').innerHTML = `<div class="miga"><button class="round sm" data-act="volver" aria-label="Volver a los flujos" title="Volver a los flujos">${icon('atras')}</button><img src="/girvo/icono.svg" alt="">
@@ -415,6 +511,7 @@ function pintarCuerpo() {
   if (S.tab === 'dibujo') {
     box.innerHTML = `<div class="fmain"><div class="lienzo-w"><div class="lienzo${S.mover ? ' mover' : ''}" id="lienzo"><div class="escena" id="escena"></div></div>
         <div class="zoom"><button class="btn chico" data-act="zoom" data-z="-1" aria-label="Alejar">${icon('menos')}</button><button class="btn chico" data-act="zoom" data-z="0" aria-label="Ajustar a la pantalla">${icon('ajustar')}</button><button class="btn chico" data-act="zoom" data-z="1" aria-label="Acercar">${icon('mas')}</button>
+          <button class="btn chico pri" data-act="paleta" title="Sumar un paso">${icon('mas')}Paso</button>
           <button class="btn chico" data-act="mover" aria-pressed="${S.mover}" title="Mover pasos con el dedo" style="${S.mover ? 'border-color:var(--acc);color:var(--acc-ink)' : ''}">${icon('mano')}Mover</button></div>
         <div class="corr" id="corr"></div></div>
       <aside class="insp" id="insp" aria-label="Ajustes del paso"></aside></div>`;
@@ -445,7 +542,7 @@ function pintarLienzo() {
     let sub; try { sub = SUB[n.bloque]?.(a) || S.cat.categorias[b.categoria]; } catch { sub = S.cat.categorias[b.categoria]; }
     const est = !c ? '' : p ? `<em style="--c:${p.estado === 'error' ? 'var(--deny)' : 'var(--pass)'}">${p.estado === 'error' ? '✕ ' + esc(p.detalle?.error || 'error') : '✓ ' + esc(p.detalle?.resumen || hora(p.creado))}</em>` : '';
     return `<button type="button" class="nodo${S.sel === n.id ? ' sel' : ''}${c && !p ? ' no-llego' : ''}${cambio(n.id) ? ' cambio' : ''}" data-nodo="${esc(n.id)}" data-cat="${b.categoria}" style="left:${n.x + P}px;top:${n.y + P}px" aria-label="${esc(n.nombre)}" aria-pressed="${S.sel === n.id}">
-      <span class="ic">${icon(b.icono, S.cat.iconos)}</span><span class="tx"><b>${esc(n.nombre)}</b><small>${esc(sub)}</small>${est}</span>${p ? `<span class="pin" style="--c:${p.estado === 'error' ? 'var(--deny)' : 'var(--pass)'}"></span>` : ''}</button>`;
+      <span class="ic">${icon(b.icono, S.cat.iconos)}</span><span class="tx"><b>${esc(n.nombre)}</b><small>${esc(sub)}</small>${est}</span>${p ? `<span class="pin" style="--c:${p.estado === 'error' ? 'var(--deny)' : 'var(--pass)'}"></span>` : ''}${b.salidas.map((s, i) => `<span class="puerto" data-puerto="${esc(n.id)}|${s}" title="Arrastrá para unir${s !== 'sigue' ? ' («' + SALIDA[s] + '»)' : ''}" style="top:${(b.salidas.length > 1 ? H * (i + 1) / (b.salidas.length + 1) : H / 2) - 7}px"></span>`).join('')}</button>`;
   }).join('');
   pintarCables();
 }
@@ -499,15 +596,23 @@ function pintarInsp() {
     <p class="ayuda">${esc(b.ayuda)}</p>
     ${b.campos.map(f => campo(f, a[f.k])).join('') || '<p class="note">Este paso no tiene ajustes.</p>'}
     ${b.campos.some(f => f.t === 'largo') ? '<p class="note">Entre {{ }} van datos de pasos anteriores, por ejemplo {{charla}} o {{ia.respuesta}}. Con «Ver datos» en un mensaje ves cuáles hay.</p>' : ''}
+    ${n.bloque === 'disparo.aviso' ? `<div class="caja"><h4>Dirección de este flujo</h4><code class="url">https://unitytech.uy/h/${esc(S.f.token || '')}</code><p class="note">La app manda un POST con JSON a esta dirección. Tratala como una contraseña: quien la tenga puede arrancar el flujo.</p><button class="btn chico" data-act="copiar" data-txt="https://unitytech.uy/h/${esc(S.f.token || '')}">Copiar</button></div>` : ''}
+    <div class="caja"><h4>Sigue en</h4>${b.salidas.map(sal => { const es = S.def.enlaces.filter(e => e.de === n.id && (e.salida || 'sigue') === sal), libres = S.def.nodos.filter(m => m.id !== n.id && !es.some(e => e.a === m.id) && bloque(m.bloque).categoria !== 'cuando');
+      return `<div class="salida">${sal !== 'sigue' ? `<b>${SALIDA[sal]}</b>` : ''}${es.map(e => `<span class="chip">${esc(S.def.nodos.find(m => m.id === e.a)?.nombre)}<button type="button" data-act="desunir" data-de="${esc(n.id)}" data-a="${esc(e.a)}" data-s="${sal}" aria-label="Quitar la flecha">${icon('x')}</button></span>`).join('') || '<span class="note">Termina acá</span>'}
+        ${libres.length ? `<select class="inp chico" data-unir="${sal}" aria-label="Unir con otro paso"><option value="">Unir con…</option>${libres.map(m => `<option value="${esc(m.id)}">${esc(m.nombre)}</option>`).join('')}</select>` : ''}</div>`; }).join('')}</div>
     <div class="caja"><h4>${p ? `Última vez · ${fecha(p.creado)}${p.detalle?.prueba ? ' · prueba' : p.detalle?.sombra ? ' · en prueba' : ''}` : 'Última vez'}</h4>
       ${p ? `<p style="margin:0;font-size:14px">${esc(p.detalle?.resumen || (p.estado === 'error' ? '' : 'Pasó'))}</p>${p.estado === 'error' ? `<p class="err">${esc(p.detalle?.error)}</p>` : ''}
         ${(p.detalle?.efectos || []).filter(x => x.texto).map(x => `<div class="burbuja">${esc(x.texto)}</div>`).join('')}
         <div style="display:flex;gap:6px;flex-wrap:wrap">${p.reintentable && p.detalle?.final ? `<button class="btn chico pri" data-act="reintentar" data-id="${p.trabajo}">Reintentar</button>` : ''}<button class="enlace" data-act="datos" data-id="${p.id}">Ver datos</button></div><div id="datos-${p.id}"></div>`
-      : `<p class="note">${c ? 'En este mensaje no llegó hasta acá.' : 'Todavía no corrió.'}</p>`}</div>`;
+      : `<p class="note">${c ? 'En este mensaje no llegó hasta acá.' : 'Todavía no corrió.'}</p>`}</div>
+    <button class="btn peligro" data-act="quitar-paso" style="align-self:start">${icon('x')}Quitar este paso</button>`;
 }
 
 function campo(f, v) {
   const k = esc(f.k), l = `<span>${esc(f.l)}</span>`;
+  if (f.t === 'agente') { const ags = (S.d?.agentes || []).filter(a => a.org === S.f?.org);
+    return `<label class="campo">${l}<select class="inp" data-k="${k}"><option value="">Elegí un agente…</option>${ags.map(a => `<option value="${a.id}" ${a.id === v ? 'selected' : ''}>${esc(a.nombre)}${a.prendido ? '' : ' (apagado)'}</option>`).join('')}</select>
+      ${v ? `<a href="#agente=${esc(v)}" class="enlace">Abrir el agente</a>` : ags.length ? '' : `<span class="note">${esc(S.f?.empresa)} no tiene agentes todavía. <a href="#agente=nuevo">Crear uno</a></span>`}</label>`; }
   if (f.t === 'texto') return `<label class="campo">${l}<input class="inp" data-k="${k}" value="${esc(v)}"></label>`;
   if (f.t === 'numero') return `<label class="campo">${l}<span class="unidad"><input class="inp" type="number" min="0" step="any" inputmode="decimal" data-k="${k}" value="${esc(v)}"><span>${esc(f.u || '')}</span></span></label>`;
   if (f.t === 'largo') return `<label class="campo">${l}<textarea class="inp" data-k="${k}" rows="${String(v || '').length > 400 ? 12 : 4}">${esc(v)}</textarea></label>`;
@@ -525,6 +630,38 @@ const parFila = (k, [a, b], f) => `<div class="par"><input class="inp" data-par=
 function leerPares(k) { const box = document.querySelector(`[data-pares="${k}"]`); poner(k, Object.fromEntries([...box.querySelectorAll('.par')].map(r => r.querySelectorAll('input')).map(([a, b]) => [a.value.replace(/\D/g, ''), b.value.trim()]).filter(([a]) => a))); }
 function poner(k, v) { const n = nodoSel(); if (!n) return; n.ajustes = { ...(n.ajustes || {}), [k]: v }; cambios(); }
 function cambios() { pintarLienzo(); pintarCabeza(); }
+
+// ── Armar el dibujo: sumar pasos, unirlos y quitarlos (nada corre hasta Guardar) ──
+function paleta() {
+  const cats = S.cat.categorias, hay = S.def.nodos.some(n => bloque(n.bloque).categoria === 'cuando');
+  $('#sheet').innerHTML = `<div class="sheet-head"><h2>Sumar un paso</h2><button class="round" data-act="cerrar" aria-label="Cerrar">${icon('cerrar')}</button></div>
+    <div class="sheet-body">${S.sel ? `<p class="note" style="margin:0">Se suma después de «${esc(nodoSel()?.nombre)}» y queda unido.</p>` : ''}
+    ${Object.entries(cats).map(([c, t]) => { const bs = Object.entries(S.cat.bloques).filter(([, b]) => b.categoria === c); if (!bs.length || (c === 'cuando' && hay)) return '';
+      return `<h2 class="sec" style="margin:4px 0 0">${esc(t)}</h2><div class="opciones">${bs.map(([k, b]) => `<button class="opcion" data-act="sumar" data-b="${esc(k)}"><span class="ic">${icon(b.icono, S.cat.iconos)}</span><span><b>${esc(b.titulo)}</b><small>${esc(b.ayuda.split('. ')[0])}.</small></span></button>`).join('')}</div>`; }).join('')}
+    ${hay ? '<p class="note">Cada flujo arranca con un solo disparador («Cuando»): ya tiene uno.</p>' : ''}</div>`;
+  document.body.classList.add('open');
+}
+function sumarPaso(k) {
+  const b = bloque(k), sel = nodoSel(), ocupado = (x, y) => S.def.nodos.some(n => Math.abs(n.x - x) < W && Math.abs(n.y - y) < H + 20);
+  let x = sel ? sel.x + 280 : Math.max(-280, ...S.def.nodos.filter(n => n.y === 0).map(n => n.x)) + 280, y = sel ? sel.y : 0;
+  while (ocupado(x, y)) y += 200;
+  const id = k.split('.').pop().replace(/[^a-z]/g, '').slice(0, 20) + '-' + Math.random().toString(36).slice(2, 6);
+  S.def.nodos.push({ id, bloque: k, nombre: b.titulo, x, y, ajustes: {} });
+  if (sel) { const libre = bloque(sel.bloque).salidas.find(s => !S.def.enlaces.some(e => e.de === sel.id && (e.salida || 'sigue') === s)); if (libre && b.categoria !== 'cuando') S.def.enlaces.push({ de: sel.id, a: id, ...(libre !== 'sigue' ? { salida: libre } : {}) }); }
+  S.sel = id; cambios(); pintarInsp();
+  $(`[data-nodo="${id}"]`)?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+}
+function unir(de, a, salida) {
+  if (!de || !a || de === a) return;
+  if (bloque(S.def.nodos.find(n => n.id === a)?.bloque).categoria === 'cuando') return toast('Un disparador no puede venir después de otro paso');
+  if (S.def.enlaces.some(e => e.de === de && e.a === a && (e.salida || 'sigue') === salida)) return;
+  S.def.enlaces.push({ de, a, ...(salida && salida !== 'sigue' ? { salida } : {}) }); cambios(); if (S.sel) pintarInsp();
+}
+function quitarPaso() {
+  const n = nodoSel(); if (!n) return;
+  S.def.nodos = S.def.nodos.filter(x => x.id !== n.id); S.def.enlaces = S.def.enlaces.filter(e => e.de !== n.id && e.a !== n.id);
+  S.sel = null; cambios(); pintarInsp(); toast(`Quitaste «${n.nombre}». No se guarda hasta que toques Guardar.`);
+}
 
 // ── Guardar, volver atrás, bajar y cargar ──
 function resumenCambios() {
@@ -624,13 +761,24 @@ function ajustarZoom() {
 
 // ── Mover pasos (con mouse siempre; con el dedo, con «Mover» prendido) ──
 let arr = null, arrastre = 0;
+let union = null;
 document.addEventListener('pointerdown', ev => {
+  const pu = ev.target.closest('.puerto');
+  if (pu && ev.button === 0 && (ev.pointerType !== 'touch' || S.mover)) {
+    const [de, salida] = pu.dataset.puerto.split('|'), r = pu.getBoundingClientRect();
+    union = { de, salida, x0: r.left + r.width / 2, y0: r.top + r.height / 2, id: ev.pointerId }; ev.preventDefault(); ev.stopPropagation(); return;
+  }
   const el = ev.target.closest('.nodo'); if (!el || ev.button > 0) return;
   if (ev.pointerType === 'touch' && !S.mover) return;
   const n = S.def.nodos.find(x => x.id === el.dataset.nodo);
   arr = { el, n, x0: ev.clientX, y0: ev.clientY, nx: n.x, ny: n.y, movio: false, id: ev.pointerId };
 });
 document.addEventListener('pointermove', ev => {
+  if (union && ev.pointerId === union.id) {
+    const e = $('#escena').getBoundingClientRect(), x1 = (union.x0 - e.left) / S.zoom, y1 = (union.y0 - e.top) / S.zoom, x2 = (ev.clientX - e.left) / S.zoom, y2 = (ev.clientY - e.top) / S.zoom, k = Math.max(30, Math.abs(x2 - x1) / 2);
+    let g = $('#union'); if (!g) { $('#cables').insertAdjacentHTML('beforeend', '<path id="union" class="paso"/>'); g = $('#union'); }
+    g.setAttribute('d', `M${x1} ${y1}C${x1 + k} ${y1} ${x2 - k} ${y2} ${x2} ${y2}`); return;
+  }
   if (!arr || ev.pointerId !== arr.id) return;
   const dx = (ev.clientX - arr.x0) / S.zoom, dy = (ev.clientY - arr.y0) / S.zoom;
   if (!arr.movio && Math.hypot(dx, dy) < 6) return;
@@ -640,6 +788,10 @@ document.addEventListener('pointermove', ev => {
   arr.el.style.left = arr.n.x + P + 'px'; arr.el.style.top = arr.n.y + P + 'px'; pintarCables();
 });
 document.addEventListener('pointerup', ev => {
+  if (union && ev.pointerId === union.id) {
+    const u = union, el = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('.nodo'); union = null; $('#union')?.remove();
+    if (el) unir(u.de, el.dataset.nodo, u.salida); return;
+  }
   if (!arr || ev.pointerId !== arr.id) return;
   const a = arr; arr = null;
   if (a.movio) { a.el.classList.remove('arrastra'); arrastre = Date.now(); cambios(); }
@@ -657,8 +809,9 @@ document.addEventListener('submit', async ev => {
 document.addEventListener('click', async ev => {
   const nd = ev.target.closest('.nodo');
   if (nd) { if (Date.now() - arrastre < 400) return; S.sel = S.sel === nd.dataset.nodo && !matchMedia('(max-width:860px)').matches ? null : nd.dataset.nodo; pintarLienzo(); pintarInsp(); return; }
-  const t = ev.target.closest('[data-act],[data-filtro],[data-tab]'); if (!t) return;
+  const t = ev.target.closest('[data-act],[data-filtro],[data-tab],[data-vista]'); if (!t) return;
   if (t.dataset.filtro) { S.filtro = t.dataset.filtro; return dibujar(); }
+  if (t.dataset.vista) { location.hash = t.dataset.vista === 'inicio' ? '' : t.dataset.vista; return; }
   if (t.dataset.tab) { S.tab = t.dataset.tab; return pintarCuerpo(); }
   const f = S.d?.flujos.find(x => x.id === t.dataset.id) || (S.f?.id === t.dataset.id ? S.f : null), a = t.dataset.act;
   if (a === 'cerrar') document.body.classList.remove('open');
@@ -675,6 +828,15 @@ document.addEventListener('click', async ev => {
   if (a === 'zoom') { const z = Number(t.dataset.z); S.zoom = z ? Math.max(0.4, Math.min(1.6, S.zoom + z * 0.15)) : ajustarZoom(); pintarLienzo(); }
   if (a === 'mover') { S.mover = !S.mover; $('#lienzo').classList.toggle('mover', S.mover); t.setAttribute('aria-pressed', S.mover); t.style.cssText = S.mover ? 'border-color:var(--acc);color:var(--acc-ink)' : ''; toast(S.mover ? 'Arrastrá los pasos con el dedo para ordenarlos' : 'Listo: el dibujo vuelve a moverse con el dedo'); }
   if (a === 'guardar') guardar();
+  if (a === 'paleta') paleta();
+  if (a === 'sumar') { document.body.classList.remove('open'); sumarPaso(t.dataset.b); }
+  if (a === 'desunir') { S.def.enlaces = S.def.enlaces.filter(e => !(e.de === t.dataset.de && e.a === t.dataset.a && (e.salida || 'sigue') === t.dataset.s)); cambios(); pintarInsp(); }
+  if (a === 'quitar-paso') quitarPaso();
+  if (a === 'flujo-nuevo') flujoNuevo();
+  if (a === 'flujo-copiar') flujoNuevo(S.f);
+  if (a === 'copiar') { navigator.clipboard?.writeText(t.dataset.txt).then(() => toast('Copiado'), () => toast('No se pudo copiar')); }
+  if (a === 'decidir') { t.disabled = true; const si = !!t.dataset.si, { data, error } = await sb.rpc('auto_decidir', { aprobacion: Number(t.dataset.id), aprobar: si });
+    toast(error || !data ? 'No se pudo: ya estaba decidido' : si ? 'Aprobado: sigue enseguida' : 'Rechazado: no se hace'); cargar(true); }
   if (a === 'probar') probar();
   if (a === 'exportar') exportar();
   if (a === 'importar') { if (hayCambios() && !confirm('Tenés cambios sin guardar; el archivo los reemplaza. ¿Seguir?')) return; $('#archivo').click(); }
@@ -690,6 +852,7 @@ document.addEventListener('click', async ev => {
     : confirmar('Pasar a funcionando', `Desde ahora <b>${esc(f.nombre)}</b> de ${esc(f.empresa)} va a mandar WhatsApp y crear pedidos en Olumi de verdad. Antes conviene haber mirado en «Mensajes» qué habría contestado.`, 'Pasar a funcionando', () => cambiar(f.id, { nuevo_modo: 'real' }, 'Funcionando'));
 });
 
+document.addEventListener('change', ev => { const sel = ev.target.closest('[data-unir]'); if (sel?.value) unir(S.sel, sel.value, sel.dataset.unir); });
 // Lo que se escribe en el panel del paso va directo al dibujo (sin guardar todavía).
 document.addEventListener('input', ev => {
   const el = ev.target, n = nodoSel(); if (!n) return;
@@ -698,6 +861,7 @@ document.addEventListener('input', ev => {
   if (el.dataset.par) leerPares(el.dataset.par);
 });
 document.addEventListener('keydown', ev => {
+  if ((ev.key === 'Delete' || ev.key === 'Backspace') && S.f && S.sel && !ev.target.closest('input,textarea,select') && !document.body.classList.contains('open')) { ev.preventDefault(); quitarPaso(); }
   if (ev.key === 'Escape') { if (document.body.classList.contains('open')) document.body.classList.remove('open'); else if (S.sel) { S.sel = null; pintarLienzo(); pintarInsp(); } }
   if (ev.target.dataset?.lista && (ev.key === 'Enter' || ev.key === ',')) {
     ev.preventDefault(); const k = ev.target.dataset.lista, v = ev.target.value.trim(); if (!v) return;

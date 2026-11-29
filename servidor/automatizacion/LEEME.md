@@ -16,6 +16,17 @@ Reemplazo propio de n8n. Plan completo: doc del proyecto `claude/automatizacion-
 - **Aviso de fallas**: si tres mensajes seguidos terminan en error, avisa por WhatsApp al chat propio de la instancia `christian` (variable `AVISO_INSTANCIA`).
 - Webhooks: `POST /h/<token>`. Evolution entra por adentro (`http://motor:8080/h/<token>`); las apps, por `https://unitytech.uy/h/<token>`.
 
+## Agentes (v0.3)
+- **Un agente** (`auto_agentes`) es de una empresa: instrucciones, modelos en orden de respaldo (Claude, Gemini, Groq), herramientas, tope de gasto por mes y pruebas. Cada guardado es una versión (`auto_agente_versiones`).
+- **El bucle** (`agente.mjs`): piensa, usa herramientas, vuelve a pensar (hasta N vueltas) y contesta. Herramientas: buscar en Olumi, crear o sumar un pedido, buscar en los documentos, anotar un dato de la persona y pasarle la charla al equipo. Las que actúan afuera pueden pedir aprobación: el flujo se pausa (`auto_aprobaciones`) y sigue con el OK desde la página.
+- **Memoria**: por persona (`auto_memoria`: datos que anota y últimos mensajes) y conocimiento de la empresa (`auto_documentos` + `auto_conocimiento`, búsqueda en español sin acentos con índice GIN). Lo más parecido al mensaje entra solo; lo demás lo busca con la herramienta.
+- **Seguridad**: un flujo solo puede usar agentes de su misma empresa; las pruebas tienen su memoria aparte; en modo prueba nada sale afuera.
+- **En un flujo**: paso «Agente». Plantilla «WhatsApp con agente»: cada respuesta espera tu aprobación hasta que confíes en él.
+
+## Disparadores y conexiones (v0.3)
+- «Llega un WhatsApp», «Llega un aviso» (cualquier app manda JSON a `https://unitytech.uy/h/<token>`) y «A una hora» (días y horas de Uruguay; el reloj del motor revisa cada minuto).
+- Claves desde la página: el navegador las cifra con la llave pública X25519 del motor (sale de `MOTOR_LLAVE`) y solo el motor las abre. Ni la base ni la página las pueden leer.
+
 ## Dónde se ve y se cambia
 **https://unitytech.uy/admin/automatizacion/** (`admin/automatizacion/index.html`), con la cuenta de Olumi, solo administradores de Unity Tech:
 - Panel: motor en línea o no, flujos de cada empresa (prender, apagar, pasar de prueba a funcionando), gasto de IA del mes y cada mensaje con sus pasos.
@@ -25,7 +36,7 @@ Reemplazo propio de n8n. Plan completo: doc del proyecto `claude/automatizacion-
 ## Flujos
 | Flujo | Plantilla | Viene de | Estado |
 |---|---|---|---|
-| Tickets · WhatsApp de soporte (Phitel) | `plantillas/tickets.json` | `servidor/n8n/tickets.py` | Dibujado y probado (23 pruebas). Falta el número de WhatsApp de tickets para usarlo de verdad. |
+| Tickets · WhatsApp de soporte (Phitel) | `plantillas/tickets.json` | `servidor/n8n/tickets.py` | Dibujado y probado (34 pruebas del motor en total). Falta el número de WhatsApp de tickets para usarlo de verdad. |
 | Prueba del motor (Phitel) | `plantillas/tickets.json` | — | Para probar con el WhatsApp de Christian, en modo prueba. |
 
 ## Probar
