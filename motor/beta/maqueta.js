@@ -14,13 +14,13 @@
 //   host.alTocar(pieza, [x, z])  mirando (sin editar ni recorrer), un toque: si devuelve true, la app se queda con él y la maqueta no abre la ficha
 //   host.paredes     vista de paredes al abrir: 'alta' (si no dice), 'corte' (cortadas para ver adentro, como una maqueta de arquitecto) o 'baja'
 import { THREE, crearMotor } from './nucleo.js?v=20';
-import { TIPOS, GRUPOS, armarPieza, centro, altoDe, matSuelo, matAgua, andenesDe, nivelesDe, rampasDe, ABERTURAS, areaSig, ACCESOS, claseAcceso, colorAcceso, AMB, cotaEn, cajones, ALTO_PLANTA, altoPlanta, nivelDe, NOM_PLANTA, postesDe, uRack, U_RACK } from './piezas.js?v=92';
+import { TIPOS, GRUPOS, armarPieza, centro, altoDe, matSuelo, matAgua, andenesDe, nivelesDe, rampasDe, ABERTURAS, areaSig, ACCESOS, claseAcceso, colorAcceso, AMB, cotaEn, cajones, ALTO_PLANTA, altoPlanta, nivelDe, NOM_PLANTA, postesDe, uRack, U_RACK } from './piezas.js?v=93';
 import { ve, dominio, DOMINIOS } from '../plano.js?v=3';
 import { svg } from './iconos.js?v=5';
-import { construir } from './construir.js?v=69';
+import { construir } from './construir.js?v=70';
 import { juego } from './juego.js?v=8';
-import { recorrer } from './recorrer.js?v=25';
-import { transito } from './transito.js?v=69';
+import { recorrer } from './recorrer.js?v=26';
+import { transito } from './transito.js?v=70';
 import { extras } from './extras.js?v=5';
 
 const $ = (s, r = document) => r.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -100,16 +100,21 @@ export async function abrirMaqueta(o) {
     for (const p of E.piezas) if (p.uid && TIPOS[p.t] && TIPOS[p.t].equipo) { const d = EQ.porUid.get(p.uid), g = objs.get(p.id); if (d && d.nombre && p.nombre !== d.nombre) p.nombre = d.nombre; if (g && g.userData.estado !== ESTADO(d && d.estado)) rehacer(p); }
     if (!$('#meq').hidden) listaEquipos(); if (SEL) info(); }
   const ctx = { paredes: (host && host.paredes) || 'alta', estado: p => p.uid ? (EQ.porUid.has(p.uid) ? ESTADO(EQ.porUid.get(p.uid).estado) : 'off') : (p.estado || 'off'), glb: o.catalogo ? cargarGLB : null, modelo: o.catalogo ? modeloBase : null, piezas: () => E.piezas, dirty: () => { motor.dirty = true; }, vivo: p => vivoDe(p),
-    capRack: id => host && host.capRack ? host.capRack(id) : null, abierta: (p, h) => ABIERTAS.has(p.id + '#' + (p.huecos || []).indexOf(h)) };
-  // puertas: se ven cerradas; recorriendo, E abre o cierra la de adelante (no se guarda: al volver a entrar están cerradas)
-  const ABIERTAS = new Set(), PUERTA = { puerta: 1, doble: 1, vidrio: 1 };
+    capRack: id => host && host.capRack ? host.capRack(id) : null, abierta: (p, h) => ABIERTAS.get(p.id + '#' + (p.huecos || []).indexOf(h)), abiertaPorton: p => ABIERTAS.has('porton#' + p.id) ? ABIERTAS.get('porton#' + p.id) > 0 : null };
+  // puertas: se ven cerradas; recorriendo, E abre o cierra la de adelante (no se guarda: al volver a entrar están cerradas).
+  // Cada puerta abre hacia el lado contrario de quien la abre (ABIERTAS guarda hacia qué lado: 1 o -1). Los portones (corredizos o batientes) también.
+  const ABIERTAS = new Map(), PUERTA = { puerta: 1, doble: 1, vidrio: 1 };
   function puertaCerca(x, z, y, r = 1.9) { let mejor = null, md = r;
     for (const p of E.piezas) { if (!p.huecos || !p.huecos.length || !p.pts || (p.t !== 'pared' && p.t !== 'recinto')) continue; if (Math.abs(nivelDe(p) * ALTO_PLANTA + (p.y || 0) - y) > 1.4) continue;
       const P = p.pts, n = P.length; p.huecos.forEach((h, i) => { if (!PUERTA[h.k]) return; const a = P[h.s], b = p.t === 'recinto' ? P[(h.s + 1) % n] : P[h.s + 1]; if (!a || !b) return; const L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 0.1) return;
         const w = h.w || (ABERTURAS[h.k] || ABERTURAS.puerta).w, s0 = Math.min(Math.max(0.1, h.a), L - 0.1 - w) + w / 2, cx = a[0] + (b[0] - a[0]) / L * s0, cz = a[1] + (b[1] - a[1]) / L * s0, d = Math.hypot(cx - x, cz - z);
-        if (d < md) { md = d; mejor = { p, i, k: p.id + '#' + i, x: cx, z: cz }; } }); }
+        if (d < md) { md = d; mejor = { p, i, k: p.id + '#' + i, x: cx, z: cz, nx: -(b[1] - a[1]) / L, nz: (b[0] - a[0]) / L }; } }); }
+    for (const p of E.piezas) { if (p.t !== 'porton' || !p.estilo || p.estilo === 'reja' || Math.abs(nivelDe(p) * ALTO_PLANTA - y) > 1.4) continue; const d = Math.hypot((p.x || 0) - x, (p.z || 0) - z) - (p.ancho || 4) / 2; if (d < md) { md = d; mejor = { p, porton: true, k: 'porton#' + p.id, x: p.x || 0, z: p.z || 0 }; } }
     return mejor; }
-  function alternarPuerta(q) { if (!q) return; if (ABIERTAS.has(q.k)) ABIERTAS.delete(q.k); else ABIERTAS.add(q.k); rehacer(q.p); try { RC.obstaculos(); } catch (e) {} motor.dirty = true; return ABIERTAS.has(q.k); }
+  const abiertaQ = q => q.porton ? (ABIERTAS.has(q.k) ? ABIERTAS.get(q.k) > 0 : (+q.p.abierto || 0) > 50) : ABIERTAS.has(q.k);
+  function alternarPuerta(q, x, z) { if (!q) return; if (q.porton) ABIERTAS.set(q.k, abiertaQ(q) ? -1 : 1); else if (ABIERTAS.has(q.k)) ABIERTAS.delete(q.k);
+    else { const lado = q.nx != null && x != null ? Math.sign((x - q.x) * q.nx + (z - q.z) * q.nz) || 1 : 1; ABIERTAS.set(q.k, -lado); }   // la hoja se va para el otro lado
+    rehacer(q.p); try { RC.obstaculos(); } catch (e) {} motor.dirty = true; return abiertaQ(q); }
   if (host && host.equipos) { leerEquipos(true); setInterval(() => leerEquipos(true), 60000); }
 
   // ---------- puertas con control de acceso (Kliva): estado en vivo y movimiento ----------
@@ -828,7 +833,7 @@ export async function abrirMaqueta(o) {
 
   // ---------- animación de equipos caídos y medición ----------
   // recorrer a pie con el avatar (recorrer.js). Se puede editar mientras se recorre: V cambia entre tercera persona, ojos y vuelo.
-  const RC = recorrer({ motor, mundo, objs, TIPOS, svg, esc, elegir, puertaCerca, alternarPuerta, pieEn, puertaAbierta: q => ABIERTAS.has(q.k), apuntado: () => { if (!motor.mirando) return null; const r = canvas.getBoundingClientRect(); return equipoCerca(r.left + r.width / 2, r.top + r.height / 2, 40); }, AVM: () => AVM, completa: host && host.juego ? on => pantalla(on) : null, llena: () => document.documentElement.classList.contains('mfull'),
+  const RC = recorrer({ motor, mundo, objs, TIPOS, svg, esc, elegir, puertaCerca, alternarPuerta, pieEn, puertaAbierta: q => abiertaQ(q), apuntado: () => { if (!motor.mirando) return null; const r = canvas.getBoundingClientRect(); return equipoCerca(r.left + r.width / 2, r.top + r.height / 2, 40); }, AVM: () => AVM, completa: host && host.juego ? on => pantalla(on) : null, llena: () => document.documentElement.classList.contains('mfull'),
     avatar: async g => { await cargarGLB('avatares', (host && host.personaje) || motor.aj.personaje || 'tec-h', g, null, 'yo-paseo'); for (const ob of PERS) if (ob.dueño === g) { PERS.delete(ob); return ob; } return null; } });
   $('#bpaseo').addEventListener('click', () => { if (!ED.on) elegir(null); if (XT.camara) XT.verCamara(null); RC.paseo(!RC.R.on); });
   // «Salir de la maqueta» (menú de pausa): deja de recorrer y de editar, sale de la pantalla completa y le avisa a la app (host.salir); sola, vuelve a la vista general
