@@ -1,0 +1,26 @@
+{
+ "v": 1,
+ "nombre": "Tarea programada",
+ "nodos": [
+  {
+   "id": "hora",
+   "bloque": "disparo.hora",
+   "nombre": "A una hora",
+   "x": 0,
+   "y": 0,
+   "ajustes": {
+    "dias": [
+     "lun",
+     "mar",
+     "mié",
+     "jue",
+     "vie"
+    ],
+    "horas": [
+     "09:00"
+    ]
+   }
+  }
+ ],
+ "enlaces": []
+}

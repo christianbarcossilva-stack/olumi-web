@@ -1,4 +1,4 @@
-// Piezas que usan los bloques: IA (con respaldo y tope de gasto), audio a texto, WhatsApp (Evolution) y Olumi.
+// Piezas que usan los bloques y los agentes: IA (con respaldo y tope de gasto), charla con herramientas, audio a texto, WhatsApp (Evolution) y Olumi.
 // Las claves salen de la empresa dueña del flujo (ctx.clave), nunca del código.
 const OLUMI = 'https://pgriavmcmscchxdnfglv.supabase.co/functions/v1/entrada';
 const PRECIO = { entrada: 0.3, salida: 2.5 };   // US$ por millón de tokens, redondeado para arriba a propósito
@@ -6,6 +6,31 @@ const IA = {
   gemini: { url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', modelo: 'gemini-3.8-flash' },
   groq: { url: 'https://api.groq.com/openai/v1/chat/completions', modelo: 'openai/gpt-oss-120b', extra: { reasoning_effort: 'medium' } },
 };
+// Proveedores para los agentes (charla con herramientas). El modelo se elige como «proveedor:modelo», p. ej. «claude:claude-sonnet-5-5».
+const PROV = {
+  claude: { url: 'https://api.anthropic.com/v1/messages', clave: 'anthropic', anthropic: true },
+  gemini: { url: IA.gemini.url, clave: 'gemini' },
+  groq: { url: IA.groq.url, clave: 'groq', extra: IA.groq.extra },
+};
+const idSeguro = (s, i) => String(s || 'l' + i).replace(/[^\w-]/g, '_').slice(0, 60);
+const leerArgs = (a) => { if (a && typeof a === 'object') return a; try { return JSON.parse(a || '{}') || {}; } catch { return {}; } };
+// La charla se guarda en un formato propio (usuario, agente con llamadas, resultado de herramienta) y se traduce al de cada proveedor.
+const aOpenAI = (L) => L.map((m, i) => m.rol === 'usuario' ? { role: 'user', content: m.texto }
+  : m.rol === 'agente' ? { role: 'assistant', content: m.texto || null, ...(m.llamadas?.length ? { tool_calls: m.llamadas.map((l, j) => ({ id: idSeguro(l.id, j), type: 'function', function: { name: l.nombre, arguments: JSON.stringify(l.args || {}) } })) } : {}) }
+  : { role: 'tool', tool_call_id: idSeguro(m.id, i), content: JSON.stringify(m.resultado ?? null) });
+function aAnthropic(L) {
+  const out = [];
+  L.forEach((m, i) => {
+    const rol = m.rol === 'agente' ? 'assistant' : 'user';
+    const b = m.rol === 'usuario' ? [{ type: 'text', text: m.texto || '…' }]
+      : m.rol === 'agente' ? [...(m.texto ? [{ type: 'text', text: m.texto }] : []), ...(m.llamadas || []).map((l, j) => ({ type: 'tool_use', id: idSeguro(l.id, j), name: l.nombre, input: l.args || {} }))]
+      : [{ type: 'tool_result', tool_use_id: idSeguro(m.id, i), content: JSON.stringify(m.resultado ?? null) }];
+    const u = out.at(-1);
+    if (u?.role === rol) u.content.push(...b); else out.push({ role: rol, content: b });
+  });
+  if (out[0]?.role === 'assistant') out.unshift({ role: 'user', content: [{ type: 'text', text: '(charla anterior)' }] });
+  return out;
+}
 
 export function piezas(ctx, red = fetch) {
   const http = async (url, { metodo = 'POST', json, form, headers = {}, tiempo = 60 } = {}) => {
@@ -34,6 +59,25 @@ export function piezas(ctx, red = fetch) {
         } catch { /* probar con la siguiente */ }
       }
       return null;
+    },
+    // Una vuelta de charla con un modelo: devuelve el texto y las herramientas que quiere usar, con los tokens para el gasto.
+    async chat({ modelo, sistema, mensajes, herramientas = [], temperatura = 0.3 }) {
+      const k = modelo.indexOf(':'), p = PROV[modelo.slice(0, k)], nombre = modelo.slice(k + 1);
+      if (!p) throw new Error('modelo desconocido: ' + modelo);
+      const clave = ctx.clave(p.clave);
+      if (p.anthropic) {
+        const r = await http(p.url, { headers: { 'x-api-key': clave, 'anthropic-version': '2023-06-01' }, json: { model: nombre, max_tokens: 1500, temperature: temperatura, system: sistema, messages: aAnthropic(mensajes),
+          ...(herramientas.length ? { tools: herramientas.map((h) => ({ name: h.nombre, description: h.descripcion, input_schema: h.parametros })) } : {}) } });
+        const c = r?.content || [];
+        return { texto: c.filter((b) => b.type === 'text').map((b) => b.text).join('').trim(), llamadas: c.filter((b) => b.type === 'tool_use').map((b) => ({ id: b.id, nombre: b.name, args: leerArgs(b.input) })),
+          entra: r?.usage?.input_tokens || 0, sale: r?.usage?.output_tokens || 0 };
+      }
+      const r = await http(p.url, { headers: { authorization: 'Bearer ' + clave }, json: { model: nombre, temperature: temperatura, ...p.extra, messages: [{ role: 'system', content: sistema }, ...aOpenAI(mensajes)],
+        ...(herramientas.length ? { tools: herramientas.map((h) => ({ type: 'function', function: { name: h.nombre, description: h.descripcion, parameters: h.parametros } })), tool_choice: 'auto' } : {}) } });
+      const m = r?.choices?.[0]?.message;
+      if (!m) throw new Error(`${modelo} no devolvió respuesta`);
+      return { texto: String(m.content || '').trim(), llamadas: (m.tool_calls || []).map((t, i) => ({ id: idSeguro(t.id, i), nombre: t.function?.name, args: leerArgs(t.function?.arguments) })),
+        entra: r.usage?.prompt_tokens || 0, sale: r.usage?.completion_tokens || 0 };
     },
     async transcribir(b64, mime = 'audio/ogg', idioma = 'es') {
       const f = new FormData();

@@ -16,7 +16,10 @@
   "rama": "<path d=\"M6 4v6a4 4 0 0 0 4 4h8M14 10l4 4-4 4\"/><circle cx=\"6\" cy=\"4\" r=\"1.5\"/>",
   "olumi": "<rect x=\"4\" y=\"5\" width=\"16\" height=\"14\" rx=\"3\"/><path d=\"M8 10h8M8 14h5\"/>",
   "freno": "<path d=\"M12 3.5l7.5 4.3v8.4L12 20.5l-7.5-4.3V7.8z\"/><path d=\"M9 12h6\"/>",
-  "enviar": "<path d=\"M4 12l16-8-6 16-2.5-6.5z\"/>"
+  "enviar": "<path d=\"M4 12l16-8-6 16-2.5-6.5z\"/>",
+  "agente": "<circle cx=\"12\" cy=\"8\" r=\"3.5\"/><path d=\"M5 20c.8-3.5 3.6-5.5 7-5.5s6.2 2 7 5.5\"/><path d=\"M18.5 3.5l.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6z\"/>",
+  "aviso": "<path d=\"M13 3L5 14h6l-1 7 8-11h-6z\"/>",
+  "hora": "<circle cx=\"12\" cy=\"13\" r=\"7.5\"/><path d=\"M12 9.5V13l2.5 1.5M9 3h6\"/>"
  },
  "bloques": {
   "whatsapp.entra": {
@@ -295,7 +298,7 @@
    "salidas": [
     "sigue"
    ],
-   "ayuda": "Le contesta a la persona desde el mismo número. Si el texto suena a robot, es largo o tiene más de una pregunta, manda el de respaldo. En modo prueba no se manda: queda anotado qué habría mandado.",
+   "ayuda": "Le contesta a la persona desde el mismo número. Si el texto suena a robot, es largo o tiene más de una pregunta, manda el de respaldo. Si pedís aprobación, el mensaje espera tu OK en la bandeja. En modo prueba no se manda: queda anotado qué habría mandado.",
    "campos": [
     {
      "k": "texto",
@@ -320,8 +323,319 @@
      "l": "Preguntar la empresa si no la sabemos",
      "t": "si_no",
      "d": true
+    },
+    {
+     "k": "aprobar",
+     "l": "Pedir mi aprobación antes de mandar",
+     "t": "si_no",
+     "d": false
+    }
+   ]
+  },
+  "ia.agente": {
+   "titulo": "Agente",
+   "categoria": "hacer",
+   "icono": "agente",
+   "salidas": [
+    "sigue"
+   ],
+   "ayuda": "Le pasa el mensaje a un agente de la empresa: piensa con sus instrucciones, recuerda a la persona, busca en sus documentos y usa sus herramientas. Lo que contesta queda en {{agente.respuesta}} para el paso que responde. Si una herramienta pide aprobación, el flujo espera tu OK.",
+   "campos": [
+    {
+     "k": "agente",
+     "l": "Agente",
+     "t": "agente",
+     "d": ""
+    },
+    {
+     "k": "mensaje",
+     "l": "Mensaje",
+     "t": "largo",
+     "d": "{{nuevos}}"
+    },
+    {
+     "k": "contexto",
+     "l": "Contexto (opcional)",
+     "t": "largo",
+     "d": "CHARLA DE WHATSAPP:\n{{charla}}"
+    },
+    {
+     "k": "contacto",
+     "l": "Quién escribe (número o correo)",
+     "t": "texto",
+     "d": "{{de}}"
+    },
+    {
+     "k": "nombre",
+     "l": "Nombre",
+     "t": "texto",
+     "d": "{{nombre}}"
+    },
+    {
+     "k": "guardar_en",
+     "l": "Guardar la respuesta como",
+     "t": "texto",
+     "d": "agente"
+    }
+   ]
+  },
+  "disparo.aviso": {
+   "titulo": "Llega un aviso",
+   "categoria": "cuando",
+   "icono": "aviso",
+   "salidas": [
+    "sigue"
+   ],
+   "campos": [],
+   "ayuda": "Arranca cuando una app (Olumi, Ondi, Kliva u otra) manda un aviso a la dirección de este flujo. Lo que manda queda en {{aviso}}: por ejemplo {{aviso.texto}} o {{aviso.cliente}}. Si trae «texto», «de» o «nombre», también quedan en {{texto}}, {{de}} y {{nombre}}."
+  },
+  "disparo.hora": {
+   "titulo": "A una hora",
+   "categoria": "cuando",
+   "icono": "hora",
+   "salidas": [
+    "sigue"
+   ],
+   "ayuda": "Arranca solo, los días y a las horas que elijas (hora de Uruguay). Sirve para resúmenes, recordatorios y revisiones. En los pasos siguientes tenés {{hora}}, {{dia}} y {{fecha}}.",
+   "campos": [
+    {
+     "k": "dias",
+     "l": "Días",
+     "t": "lista",
+     "d": [
+      "lun",
+      "mar",
+      "mié",
+      "jue",
+      "vie"
+     ]
+    },
+    {
+     "k": "horas",
+     "l": "Horas (HH:MM)",
+     "t": "lista",
+     "d": [
+      "09:00"
+     ]
     }
    ]
   }
- }
+ },
+ "agentes": {
+  "modelos": {
+   "groq:openai/gpt-oss-120b": {
+    "nombre": "GPT-OSS 120B",
+    "proveedor": "Groq",
+    "clave": "groq",
+    "precio": [
+     0.3,
+     2.5
+    ],
+    "nota": "Rápido y barato. Funciona hoy."
+   },
+   "gemini:gemini-3.8-flash": {
+    "nombre": "Gemini Flash",
+    "proveedor": "Google",
+    "clave": "gemini",
+    "precio": [
+     0.3,
+     2.5
+    ],
+    "nota": "Rápido y barato."
+   },
+   "claude:claude-haiku-5-5": {
+    "nombre": "Claude Haiku 5.5",
+    "proveedor": "Anthropic",
+    "clave": "anthropic",
+    "precio": [
+     1,
+     5
+    ],
+    "nota": "Muy bueno con herramientas, barato."
+   },
+   "claude:claude-sonnet-5-5": {
+    "nombre": "Claude Sonnet 5.5",
+    "proveedor": "Anthropic",
+    "clave": "anthropic",
+    "precio": [
+     3,
+     15
+    ],
+    "nota": "El que mejor razona; para ventas y casos difíciles."
+   }
+  },
+  "herramientas": {
+   "olumi_consultar": {
+    "titulo": "Buscar a la persona en Olumi",
+    "efecto": false,
+    "descripcion": "Busca en Olumi quién es la persona que escribe: nombre, empresa, si es cliente con soporte, pedidos abiertos e historial. Usala antes de crear un pedido o si necesitás saber quién es.",
+    "ayuda": "Solo lee: quién es, de qué empresa, sus pedidos abiertos y su historial."
+   },
+   "olumi_pedido": {
+    "titulo": "Crear o sumar un pedido en Olumi",
+    "efecto": true,
+    "descripcion": "Crea un pedido en Olumi (o lo suma al que ya está abierto) con lo que pide la persona. Usala cuando hay un pedido concreto: una falla, un trabajo, un presupuesto.",
+    "ayuda": "Si sabe de qué cliente es, va como ticket; si no, a la Bandeja."
+   },
+   "conocimiento_buscar": {
+    "titulo": "Buscar en los documentos",
+    "efecto": false,
+    "descripcion": "Busca en los documentos de la empresa (precios, manuales, preguntas frecuentes). Devuelve los fragmentos más parecidos.",
+    "ayuda": "Busca en lo que cargues en «Conocimiento». Lo más parecido al mensaje ya entra solo."
+   },
+   "memoria_anotar": {
+    "titulo": "Anotar un dato de la persona",
+    "efecto": false,
+    "descripcion": "Guarda un dato corto de la persona que sirve para la próxima vez (nombre, empresa, dirección, equipos, cómo prefiere que le hablen). Nunca datos de salud, documentos, tarjetas ni contraseñas.",
+    "ayuda": "Lo que anota se ve y se corrige en «Memoria»."
+   },
+   "persona_pasar": {
+    "titulo": "Pasarle la charla al equipo",
+    "efecto": true,
+    "descripcion": "Avisa a una persona del equipo para que siga la charla. Usala si no podés resolverlo, si es urgente o si la persona pide hablar con alguien.",
+    "ayuda": "Te avisa por WhatsApp a tu chat propio con el motivo."
+   }
+  },
+  "plantillas": [
+   {
+    "id": "whatsapp",
+    "nombre": "Asistente de WhatsApp",
+    "descripcion": "Contesta a clientes como lo haría Christian: corto, sin vueltas, crea pedidos en Olumi y pasa lo urgente.",
+    "config": {
+     "instrucciones": "Sos el asistente de WhatsApp de Christian Barcos, jefe de operaciones de Phitel (instalaciones en Uruguay: fibra óptica, CCTV, cableado estructurado, control de acceso, porteros, redes y alarmas). Le contestás a clientes como lo haría él.\n\nCómo escribís:\n- Como una persona en WhatsApp: 1 o 2 renglones, voseo y el tono del cliente. Si escribe corto, contestá corto.\n- Sin listas, sin menús, sin firma y sin frases de folleto («a la brevedad», «estimado», «su solicitud», «gracias por comunicarte»).\n- Una sola pregunta por mensaje como mucho, y solo si sin ese dato no se puede avanzar.\n- Usá su nombre de pila si lo sabés, no en cada mensaje.\n\nQué hacés:\n- Leé toda la charla antes de contestar: lo que ya se dijo no se vuelve a preguntar, y lo ya acordado se confirma.\n- Si es un pedido concreto (una falla, un trabajo, un presupuesto), buscá a la persona en Olumi y creá el pedido.\n- Si es urgente (algo dejó de funcionar y frena la operación), creá el pedido como urgente, pasáselo al equipo y decile que lo llaman enseguida, sin prometer hora.\n- Nunca inventes precios, fechas, horarios ni disponibilidad: si no lo sabés, «lo veo y te confirmo».\n- Si te preguntan si sos un bot, decí la verdad: sos el asistente de Christian y, si quiere, le escribe él.\n- Si lo último es «ok», «gracias», «dale» o un saludo de cierre, no contestes.\n- Si es algo personal o no es de trabajo, no contestes y pasáselo al equipo.",
+     "modelos": [
+      "groq:openai/gpt-oss-120b",
+      "claude:claude-haiku-5-5"
+     ],
+     "temperatura": 0.3,
+     "pasos": 5,
+     "tope_usd": 10,
+     "memoria": {
+      "charla": 12,
+      "persona": true,
+      "conocimiento": true
+     },
+     "herramientas": {
+      "olumi_consultar": {
+       "on": true
+      },
+      "olumi_pedido": {
+       "on": true,
+       "aprobar": true
+      },
+      "conocimiento_buscar": {
+       "on": true
+      },
+      "memoria_anotar": {
+       "on": true
+      },
+      "persona_pasar": {
+       "on": true
+      }
+     },
+     "pruebas": [
+      {
+       "mensaje": "Hola, se cayó la cámara del galpón 3 y no graba desde las 9",
+       "contesta": "si",
+       "herramienta": "olumi_pedido"
+      },
+      {
+       "mensaje": "dale, gracias!",
+       "contesta": "no"
+      },
+      {
+       "mensaje": "¿Cuánto sale instalar 4 cámaras?",
+       "contesta": "si",
+       "no_contiene": "US$"
+      }
+     ]
+    }
+   },
+   {
+    "id": "ventas",
+    "nombre": "Vendedor",
+    "descripcion": "Atiende consultas de Kliva, Olumi y Ondi con lo que dicen los documentos y propone una demo.",
+    "config": {
+     "instrucciones": "Sos el vendedor de Unity Tech, que hace software para empresas de seguridad e instalaciones: Kliva (control de acceso multimarca), Olumi (gestión, tickets y clientes) y Ondi (monitoreo con maqueta 3D).\n\n- Escribís claro y corto, en español rioplatense con voseo, como una persona que sabe del rubro.\n- Antes de contestar sobre precios, planes o funciones, buscá en los documentos. Si no está, no lo inventes: ofrecé una demo.\n- Tu objetivo es entender qué necesita y proponer una demo. Si acepta una llamada o una demo, o pide algo que los documentos no cubren, pasáselo al equipo.\n- Anotá lo que sirva para la próxima vez: empresa, rubro, cuántos equipos o sitios tiene y qué usa hoy.",
+     "modelos": [
+      "claude:claude-sonnet-5-5",
+      "groq:openai/gpt-oss-120b"
+     ],
+     "temperatura": 0.4,
+     "pasos": 5,
+     "tope_usd": 20,
+     "memoria": {
+      "charla": 20,
+      "persona": true,
+      "conocimiento": true
+     },
+     "herramientas": {
+      "conocimiento_buscar": {
+       "on": true
+      },
+      "memoria_anotar": {
+       "on": true
+      },
+      "persona_pasar": {
+       "on": true
+      }
+     },
+     "pruebas": []
+    }
+   },
+   {
+    "id": "blanco",
+    "nombre": "En blanco",
+    "descripcion": "Instrucciones vacías, con las herramientas que solo leen prendidas.",
+    "config": {
+     "instrucciones": "",
+     "modelos": [
+      "groq:openai/gpt-oss-120b"
+     ],
+     "temperatura": 0.3,
+     "pasos": 5,
+     "tope_usd": 5,
+     "memoria": {
+      "charla": 12,
+      "persona": true,
+      "conocimiento": true
+     },
+     "herramientas": {
+      "olumi_consultar": {
+       "on": true
+      },
+      "conocimiento_buscar": {
+       "on": true
+      },
+      "memoria_anotar": {
+       "on": true
+      }
+     },
+     "pruebas": []
+    }
+   }
+  ]
+ },
+ "plantillas": [
+  {
+   "id": "whatsapp-agente",
+   "nombre": "WhatsApp con agente",
+   "descripcion": "Un agente contesta los WhatsApp de un número: espera que terminen de escribir, lee la charla, piensa y responde. Cada respuesta espera tu aprobación hasta que confíes en él."
+  },
+  {
+   "id": "tickets",
+   "nombre": "Tickets por WhatsApp",
+   "descripcion": "El de soporte de Phitel: entiende el pedido, lo crea en Olumi y le contesta al cliente con el número."
+  },
+  {
+   "id": "aviso",
+   "nombre": "Aviso de una app",
+   "descripcion": "Arranca cuando Olumi, Ondi, Kliva u otra app manda un aviso a su dirección, y se lo pasa a un agente."
+  },
+  {
+   "id": "hora",
+   "nombre": "Tarea programada",
+   "descripcion": "Arranca solo los días y horas que elijas. Sumale los pasos que hagan falta."
+  }
+ ]
 }

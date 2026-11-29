@@ -305,3 +305,367 @@ begin
 end $$;
 revoke all on function auto_volver(uuid, int, int) from public, anon;
 grant execute on function auto_volver(uuid, int, int) to authenticated;
+
+-- ── v0.3 · Agentes: instrucciones, modelos, herramientas, memoria por persona y conocimiento de la empresa ──
+-- Un agente es de una empresa (org). Su memoria y sus documentos nunca se mezclan con los de otra.
+create table if not exists auto_agentes (
+  id uuid primary key default gen_random_uuid(),
+  org_id uuid not null,
+  nombre text not null,
+  descripcion text not null default '',
+  config jsonb not null default '{}',      -- { instrucciones, modelos[], temperatura, pasos, tope_usd, herramientas{}, memoria{}, pruebas[] }
+  version int not null default 1,
+  prendido boolean not null default true,
+  creado timestamptz not null default now(),
+  actualizado timestamptz not null default now()
+);
+create table if not exists auto_agente_versiones (
+  agente_id uuid not null references auto_agentes on delete cascade,
+  numero int not null,
+  config jsonb not null,
+  nota text not null default '',
+  autor text not null default '',
+  creado timestamptz not null default now(),
+  primary key (agente_id, numero)
+);
+create table if not exists auto_memoria (                 -- lo que el agente sabe de cada persona; se ve y se corrige desde la página
+  agente_id uuid not null references auto_agentes on delete cascade,
+  contacto text not null,                                 -- número (598…) o correo
+  nombre text not null default '',
+  hechos jsonb not null default '[]',                     -- [{ t: 'vive en Las Piedras', c: fecha }]
+  charla jsonb not null default '[]',                     -- últimos mensajes: [{ r: 'u' | 'a', t, c }]
+  pasado timestamptz,                                     -- cuándo se la pasó a una persona del equipo
+  actualizado timestamptz not null default now(),
+  primary key (agente_id, contacto)
+);
+create table if not exists auto_documentos (              -- conocimiento: precios, manuales, preguntas frecuentes
+  id bigserial primary key,
+  agente_id uuid not null references auto_agentes on delete cascade,
+  titulo text not null,
+  origen text not null default '',
+  partes int not null default 0,
+  letras int not null default 0,
+  creado timestamptz not null default now()
+);
+create table if not exists auto_conocimiento (             -- cada documento en partes, con búsqueda en español (sin acentos)
+  id bigserial primary key,
+  documento_id bigint not null references auto_documentos on delete cascade,
+  agente_id uuid not null,
+  n int not null,
+  texto text not null,
+  busqueda tsvector generated always as (to_tsvector('spanish'::regconfig, translate(lower(texto), 'áéíóúüñ', 'aeiouun'))) stored
+);
+create index if not exists auto_conocimiento_busqueda on auto_conocimiento using gin (busqueda);
+create index if not exists auto_conocimiento_agente on auto_conocimiento (agente_id);
+create table if not exists auto_gasto_agente (
+  agente_id uuid not null references auto_agentes on delete cascade,
+  mes text not null,
+  usd numeric(10, 5) not null default 0,
+  primary key (agente_id, mes)
+);
+create table if not exists auto_aprobaciones (            -- lo que espera el OK de una persona antes de hacerse
+  id bigserial primary key,
+  org_id uuid not null,
+  flujo_id uuid references auto_flujos on delete cascade,
+  nodo text not null,
+  corrida uuid,
+  resumen text not null,
+  detalle jsonb not null default '{}',
+  datos jsonb not null default '{}',                      -- con qué seguir; se borra al decidir
+  estado text not null default 'pendiente' check (estado in ('pendiente', 'aprobada', 'rechazada', 'vencida')),
+  decidido_por text,
+  decidido timestamptz,
+  creado timestamptz not null default now()
+);
+create index if not exists auto_aprobaciones_pendientes on auto_aprobaciones (creado) where estado = 'pendiente';
+alter table auto_trabajos alter column flujo_id drop not null;
+alter table auto_trabajos add column if not exists agente_id uuid references auto_agentes on delete cascade;
+alter table auto_ejecuciones alter column flujo_id drop not null;
+alter table auto_ejecuciones add column if not exists agente_id uuid references auto_agentes on delete cascade;
+create index if not exists auto_ejecuciones_corrida_sola on auto_ejecuciones (corrida);
+alter table auto_agentes enable row level security;
+alter table auto_agente_versiones enable row level security;
+alter table auto_memoria enable row level security;
+alter table auto_documentos enable row level security;
+alter table auto_conocimiento enable row level security;
+alter table auto_gasto_agente enable row level security;
+alter table auto_aprobaciones enable row level security;
+
+-- Para el motor (clave de servicio): buscar en el conocimiento y sumar el gasto del agente.
+create or replace function auto_buscar(agente uuid, consulta text, n int default 4)
+returns table (titulo text, texto text, puntaje real) language sql stable security definer set search_path = public as $$
+  with q as (select nullif(replace(plainto_tsquery('spanish', translate(lower(left(coalesce(consulta, ''), 600)), 'áéíóúüñ', 'aeiouun'))::text, '&', '|'), '') s)
+  select d.titulo, c.texto, ts_rank_cd(c.busqueda, q.s::tsquery)
+  from q, auto_conocimiento c join auto_documentos d on d.id = c.documento_id
+  where q.s is not null and c.agente_id = agente and c.busqueda @@ q.s::tsquery
+  order by 3 desc limit least(greatest(n, 1), 8);
+$$;
+create or replace function auto_gasto_de_agente(agente uuid, usd numeric, tope numeric)
+returns boolean language sql security definer set search_path = public as $$
+  insert into auto_gasto_agente (agente_id, mes, usd) values (agente, to_char(now() at time zone 'America/Montevideo', 'YYYY-MM'), usd)
+  on conflict (agente_id, mes) do update set usd = auto_gasto_agente.usd + excluded.usd
+  returning usd < tope;
+$$;
+revoke all on function auto_buscar(uuid, text, int), auto_gasto_de_agente(uuid, numeric, numeric) from public, anon, authenticated;
+do $$ begin
+  if exists (select 1 from pg_roles where rolname = 'service_role') then
+    grant execute on function auto_buscar(uuid, text, int), auto_gasto_de_agente(uuid, numeric, numeric) to service_role;
+  end if;
+end $$;
+
+-- ── Funciones de la página (solo administradores) ──
+create or replace function auto_agente(agente uuid)
+returns json language plpgsql stable security definer set search_path = public as $$
+begin
+  if not coalesce(is_platform_admin(), false) then raise exception 'sin_permiso'; end if;
+  return (select json_build_object('id', a.id, 'org', a.org_id, 'empresa', coalesce(o.name, '—'), 'nombre', a.nombre, 'descripcion', a.descripcion,
+      'config', a.config, 'version', a.version, 'prendido', a.prendido, 'actualizado', a.actualizado,
+      'gasto', coalesce((select g.usd from auto_gasto_agente g where g.agente_id = a.id and g.mes = to_char(now() at time zone 'America/Montevideo', 'YYYY-MM')), 0),
+      'versiones', coalesce((select json_agg(json_build_object('numero', v.numero, 'nota', v.nota, 'autor', v.autor, 'creado', v.creado) order by v.numero desc)
+        from (select * from auto_agente_versiones v where v.agente_id = a.id order by v.numero desc limit 30) v), '[]'),
+      'memoria', coalesce((select json_agg(json_build_object('contacto', m.contacto, 'nombre', m.nombre, 'hechos', m.hechos, 'mensajes', jsonb_array_length(m.charla),
+          'charla', m.charla, 'pasado', m.pasado, 'actualizado', m.actualizado) order by m.actualizado desc)
+        from (select * from auto_memoria m where m.agente_id = a.id order by m.actualizado desc limit 200) m), '[]'),
+      'documentos', coalesce((select json_agg(json_build_object('id', d.id, 'titulo', d.titulo, 'origen', d.origen, 'partes', d.partes, 'letras', d.letras, 'creado', d.creado) order by d.creado desc)
+        from auto_documentos d where d.agente_id = a.id), '[]'),
+      'flujos', coalesce((select json_agg(json_build_object('id', f.id, 'nombre', f.nombre)) from auto_flujos f
+        where f.org_id = a.org_id and exists (select 1 from jsonb_array_elements(coalesce(f.definicion -> 'nodos', '[]')) n where n -> 'ajustes' ->> 'agente' = a.id::text)), '[]'))
+    from auto_agentes a left join orgs o on o.id = a.org_id where a.id = agente);
+end $$;
+
+create or replace function auto_agente_guardar(agente uuid, org uuid, nombre text, descripcion text, config jsonb, base int, nota text default '')
+returns json language plpgsql security definer set search_path = public as $$
+declare r auto_agentes;
+begin
+  if not coalesce(is_platform_admin(), false) then raise exception 'sin_permiso'; end if;
+  if length(trim(coalesce(nombre, ''))) not between 1 and 80 then raise exception 'agente_invalido: el nombre va de 1 a 80 letras'; end if;
+  if jsonb_typeof(config) <> 'object' or octet_length(config::text) > 200000 or length(coalesce(config ->> 'instrucciones', '')) > 30000 then raise exception 'agente_invalido: ajustes demasiado grandes'; end if;
+  if agente is null then
+    if not exists (select 1 from orgs where id = org) then raise exception 'agente_invalido: empresa desconocida'; end if;
+    insert into auto_agentes (org_id, nombre, descripcion, config) values (org, trim(nombre), left(coalesce(descripcion, ''), 300), config) returning * into r;
+  else
+    update auto_agentes a set nombre = trim(auto_agente_guardar.nombre), descripcion = left(coalesce(auto_agente_guardar.descripcion, ''), 300), config = auto_agente_guardar.config,
+      version = a.version + 1, actualizado = now() where a.id = agente and a.version = base returning * into r;
+    if r.id is null then raise exception 'otro_cambio'; end if;
+  end if;
+  insert into auto_agente_versiones (agente_id, numero, config, nota, autor) values (r.id, r.version, r.config, left(coalesce(nota, ''), 200), coalesce(auth.jwt() ->> 'email', ''));
+  return json_build_object('id', r.id, 'version', r.version);
+end $$;
+
+create or replace function auto_agente_volver(agente uuid, numero int, base int)
+returns json language plpgsql security definer set search_path = public as $$
+declare c jsonb; a auto_agentes;
+begin
+  if not coalesce(is_platform_admin(), false) then raise exception 'sin_permiso'; end if;
+  select v.config into c from auto_agente_versiones v where v.agente_id = agente and v.numero = auto_agente_volver.numero;
+  select * into a from auto_agentes where id = agente;
+  if c is null or a.id is null then raise exception 'no_existe'; end if;
+  return auto_agente_guardar(agente, a.org_id, a.nombre, a.descripcion, c, base, 'Volví a la versión ' || numero);
+end $$;
+
+create or replace function auto_agente_prender(agente uuid, prender boolean)
+returns boolean language plpgsql security definer set search_path = public as $$
+begin
+  if not coalesce(is_platform_admin(), false) then raise exception 'sin_permiso'; end if;
+  update auto_agentes set prendido = prender, actualizado = now() where id = agente;
+  return found;
+end $$;
+
+-- Memoria de una persona: corregir lo que sabe, u olvidarla del todo.
+create or replace function auto_memoria_poner(agente uuid, contacto text, nombre text, hechos jsonb)
+returns boolean language plpgsql security definer set search_path = public as $$
+begin
+  if not coalesce(is_platform_admin(), false) then raise exception 'sin_permiso'; end if;
+  if jsonb_typeof(hechos) <> 'array' or jsonb_array_length(hechos) > 100 or octet_length(hechos::text) > 40000 then raise exception 'memoria_invalida'; end if;
+  insert into auto_memoria (agente_id, contacto, nombre, hechos) values (agente, left(contacto, 120), left(coalesce(nombre, ''), 120), hechos)
+  on conflict (agente_id, contacto) do update set nombre = excluded.nombre, hechos = excluded.hechos, actualizado = now();
+  return true;
+end $$;
+create or replace function auto_memoria_borrar(agente uuid, contacto text)
+returns boolean language plpgsql security definer set search_path = public as $$
+begin
+  if not coalesce(is_platform_admin(), false) then raise exception 'sin_permiso'; end if;
+  delete from auto_memoria m where m.agente_id = agente and m.contacto = auto_memoria_borrar.contacto;
+  return found;
+end $$;
+
+-- Documentos: llegan ya partidos desde la página (cada parte hasta 4000 letras).
+create or replace function auto_doc_cargar(agente uuid, titulo text, origen text, partes text[])
+returns bigint language plpgsql security definer set search_path = public as $$
+declare d bigint;
+begin
+  if not coalesce(is_platform_admin(), false) then raise exception 'sin_permiso'; end if;
+  if not exists (select 1 from auto_agentes where id = agente) then raise exception 'no_existe'; end if;
+  if coalesce(array_length(partes, 1), 0) not between 1 and 400 or exists (select 1 from unnest(partes) p where length(p) > 4000) then raise exception 'documento_invalido'; end if;
+  insert into auto_documentos (agente_id, titulo, origen, partes, letras) values (agente, left(trim(titulo), 160), left(coalesce(origen, ''), 160), array_length(partes, 1),
+    (select sum(length(p)) from unnest(partes) p)) returning id into d;
+  insert into auto_conocimiento (documento_id, agente_id, n, texto) select d, agente, i, p from unnest(partes) with ordinality u(p, i);
+  return d;
+end $$;
+create or replace function auto_doc_borrar(documento bigint)
+returns boolean language plpgsql security definer set search_path = public as $$
+begin
+  if not coalesce(is_platform_admin(), false) then raise exception 'sin_permiso'; end if;
+  delete from auto_documentos where id = documento;
+  return found;
+end $$;
+
+-- Charlar con el agente desde la página: corre en modo prueba (nada sale afuera) con un contacto de prueba.
+create or replace function auto_agente_charla(agente uuid, mensaje text, contacto text default 'prueba')
+returns uuid language plpgsql security definer set search_path = public as $$
+declare c uuid := gen_random_uuid(); o uuid;
+begin
+  if not coalesce(is_platform_admin(), false) then raise exception 'sin_permiso'; end if;
+  select a.org_id into o from auto_agentes a where a.id = agente;
+  if o is null then raise exception 'no_existe'; end if;
+  insert into auto_trabajos (org_id, agente_id, paso, datos) values (o, agente, '__agente',
+    jsonb_build_object('mensaje', left(coalesce(mensaje, ''), 4000), 'contacto', left(coalesce(nullif(contacto, ''), 'prueba'), 60), 'corrida', c, 'prueba', true));
+  return c;
+end $$;
+create or replace function auto_agente_corrida(corrida uuid)
+returns json language plpgsql stable security definer set search_path = public as $$
+begin
+  if not coalesce(is_platform_admin(), false) then raise exception 'sin_permiso'; end if;
+  return coalesce((select json_agg(json_build_object('id', e.id, 'estado', e.estado, 'ms', e.ms, 'gasto', e.gasto_usd, 'detalle', e.detalle, 'creado', e.creado) order by e.id)
+    from auto_ejecuciones e where e.corrida = auto_agente_corrida.corrida), '[]');
+end $$;
+
+-- Aprobar o rechazar algo que espera: si se aprueba, el paso vuelve a la cola con el OK; los datos se borran al decidir.
+create or replace function auto_decidir(aprobacion bigint, aprobar boolean)
+returns boolean language plpgsql security definer set search_path = public as $$
+declare a auto_aprobaciones; quien text := coalesce(auth.jwt() ->> 'email', '');
+begin
+  if not coalesce(is_platform_admin(), false) then raise exception 'sin_permiso'; end if;
+  select * into a from auto_aprobaciones where id = aprobacion and estado = 'pendiente' for update;
+  if a.id is null then return false; end if;
+  update auto_aprobaciones set estado = case when aprobar then 'aprobada' else 'rechazada' end, decidido_por = quien, decidido = now(), datos = '{}' where id = a.id;
+  if aprobar then
+    insert into auto_trabajos (flujo_id, org_id, paso, datos) values (a.flujo_id, a.org_id, a.nodo, a.datos || jsonb_build_object('aprobado', a.id));
+  else
+    insert into auto_ejecuciones (flujo_id, org_id, corrida, nodo, paso, estado, ms, detalle) values (a.flujo_id, a.org_id, a.corrida, a.nodo, coalesce(a.detalle ->> 'bloque', ''), 'fin', 0,
+      jsonb_build_object('resumen', 'No se hizo: lo rechazó ' || coalesce(nullif(quien, ''), 'alguien del equipo'), 'salida', 'fin'));
+  end if;
+  return true;
+end $$;
+
+-- Panel general: suma agentes y lo que espera aprobación.
+create or replace function auto_panel()
+returns json language plpgsql stable security definer set search_path = public as $$
+declare mes text := to_char(now() at time zone 'America/Montevideo', 'YYYY-MM');
+begin
+  if not coalesce(is_platform_admin(), false) then raise exception 'sin_permiso'; end if;
+  return json_build_object(
+    'ahora', now(),
+    'motor', (select row_to_json(m) from auto_motor m),
+    'empresas', coalesce((select json_agg(json_build_object('id', o.id, 'nombre', o.name) order by o.name) from orgs o), '[]'),
+    'flujos', coalesce((select json_agg(json_build_object('id', f.id, 'org', f.org_id, 'empresa', coalesce(o.name, '—'), 'receta', f.receta, 'nombre', f.nombre,
+        'prendido', f.prendido, 'modo', f.modo, 'actualizado', f.actualizado, 'version', f.version, 'pasos', coalesce(jsonb_array_length(f.definicion -> 'nodos'), 0),
+        'fallas', coalesce((select (s.valor #>> '{}')::int from auto_estado s where s.flujo_id = f.id and s.clave = 'fallas'), 0),
+        'hoy', (select count(distinct e.corrida) from auto_ejecuciones e where e.flujo_id = f.id and e.creado > now() - interval '24 hours'),
+        'errores', (select count(*) from auto_ejecuciones e where e.flujo_id = f.id and e.estado = 'error' and e.creado > now() - interval '24 hours'),
+        'ultima', (select max(e.creado) from auto_ejecuciones e where e.flujo_id = f.id)) order by o.name, f.nombre)
+      from auto_flujos f left join orgs o on o.id = f.org_id), '[]'),
+    'agentes', coalesce((select json_agg(json_build_object('id', a.id, 'org', a.org_id, 'empresa', coalesce(o.name, '—'), 'nombre', a.nombre, 'descripcion', a.descripcion,
+        'prendido', a.prendido, 'version', a.version, 'modelo', a.config -> 'modelos' ->> 0, 'tope', a.config -> 'tope_usd',
+        'herramientas', (select count(*) from jsonb_each(coalesce(a.config -> 'herramientas', '{}')) h where (h.value ->> 'on')::boolean),
+        'personas', (select count(*) from auto_memoria m where m.agente_id = a.id and m.contacto not like 'prueba%'),
+        'documentos', (select count(*) from auto_documentos d where d.agente_id = a.id),
+        'gasto', coalesce((select g.usd from auto_gasto_agente g where g.agente_id = a.id and g.mes = mes), 0)) order by o.name, a.nombre)
+      from auto_agentes a left join orgs o on o.id = a.org_id), '[]'),
+    'aprobaciones', coalesce((select json_agg(json_build_object('id', p.id, 'flujo_id', p.flujo_id, 'flujo', f.nombre, 'empresa', coalesce(o.name, '—'), 'nodo', p.nodo,
+        'resumen', p.resumen, 'detalle', p.detalle, 'creado', p.creado) order by p.creado)
+      from auto_aprobaciones p left join auto_flujos f on f.id = p.flujo_id left join orgs o on o.id = p.org_id where p.estado = 'pendiente'), '[]'),
+    'cola', (select json_build_object('esperando', count(*) filter (where estado = 'pendiente'), 'corriendo', count(*) filter (where estado = 'corriendo'),
+        'trabados', count(*) filter (where estado = 'error' and creado > now() - interval '7 days')) from auto_trabajos),
+    'gasto', coalesce((select json_agg(json_build_object('org', g.org_id, 'empresa', coalesce(o.name, '—'), 'usd', g.usd, 'tope', g.tope_usd))
+      from auto_gasto g left join orgs o on o.id = g.org_id where g.mes = mes), '[]'),
+    'ejecuciones', coalesce((select json_agg(x order by x.creado desc, x.id desc) from (
+      select e.id, e.flujo_id, coalesce(nullif(f.nombre, ''), f.receta) flujo, coalesce(o.name, '—') empresa, e.corrida, e.nodo, e.paso, e.estado, e.ms, e.gasto_usd,
+        e.detalle - 'datos' detalle, e.creado, e.trabajo_id trabajo,
+        exists (select 1 from auto_trabajos t where t.id = e.trabajo_id and t.estado = 'error') reintentable
+      from auto_ejecuciones e join auto_flujos f on f.id = e.flujo_id left join orgs o on o.id = e.org_id order by e.creado desc, e.id desc limit 300) x), '[]'));
+end $$;
+
+revoke all on function auto_agente(uuid), auto_agente_guardar(uuid, uuid, text, text, jsonb, int, text), auto_agente_volver(uuid, int, int), auto_agente_prender(uuid, boolean),
+  auto_memoria_poner(uuid, text, text, jsonb), auto_memoria_borrar(uuid, text), auto_doc_cargar(uuid, text, text, text[]), auto_doc_borrar(bigint),
+  auto_agente_charla(uuid, text, text), auto_agente_corrida(uuid), auto_decidir(bigint, boolean), auto_panel() from public, anon;
+grant execute on function auto_agente(uuid), auto_agente_guardar(uuid, uuid, text, text, jsonb, int, text), auto_agente_volver(uuid, int, int), auto_agente_prender(uuid, boolean),
+  auto_memoria_poner(uuid, text, text, jsonb), auto_memoria_borrar(uuid, text), auto_doc_cargar(uuid, text, text, text[]), auto_doc_borrar(bigint),
+  auto_agente_charla(uuid, text, text), auto_agente_corrida(uuid), auto_decidir(bigint, boolean), auto_panel() to authenticated;
+
+
+-- ── v0.3 · Armar flujos desde la página, conexiones por empresa ──
+-- El flujo con su dirección de webhook (token), para los disparadores «Llega un aviso».
+create or replace function auto_flujo(flujo uuid)
+returns json language plpgsql stable security definer set search_path = public as $$
+begin
+  if not coalesce(is_platform_admin(), false) then raise exception 'sin_permiso'; end if;
+  return (select json_build_object('id', f.id, 'org', f.org_id, 'empresa', coalesce(o.name, '—'), 'nombre', f.nombre, 'receta', f.receta, 'prendido', f.prendido,
+      'modo', f.modo, 'version', f.version, 'token', f.token, 'definicion', f.definicion, 'actualizado', f.actualizado,
+      'fallas', coalesce((select (s.valor #>> '{}')::int from auto_estado s where s.flujo_id = f.id and s.clave = 'fallas'), 0),
+      'versiones', coalesce((select json_agg(json_build_object('numero', v.numero, 'nota', v.nota, 'autor', v.autor, 'creado', v.creado) order by v.numero desc)
+        from (select * from auto_versiones v where v.flujo_id = f.id order by v.numero desc limit 30) v), '[]'),
+      'pasos', coalesce((select json_agg(json_build_object('id', e.id, 'corrida', e.corrida, 'nodo', e.nodo, 'bloque', e.paso, 'estado', e.estado, 'ms', e.ms,
+          'gasto', e.gasto_usd, 'detalle', e.detalle - 'datos', 'creado', e.creado, 'trabajo', e.trabajo_id,
+          'reintentable', exists (select 1 from auto_trabajos t where t.id = e.trabajo_id and t.estado = 'error')) order by e.creado, e.id)
+        from auto_ejecuciones e where e.flujo_id = f.id and e.corrida in (
+          select c.corrida from auto_ejecuciones c where c.flujo_id = f.id and c.corrida is not null group by c.corrida order by max(c.creado) desc limit 15)), '[]'))
+    from auto_flujos f left join orgs o on o.id = f.org_id where f.id = flujo);
+end $$;
+
+-- Flujo nuevo (en blanco o desde una plantilla) y copia de un flujo a otra empresa. Nacen apagados y en prueba.
+create or replace function auto_flujo_crear(org uuid, nombre text, dibujo jsonb)
+returns uuid language plpgsql security definer set search_path = public as $$
+declare err text; i uuid;
+begin
+  if not coalesce(is_platform_admin(), false) then raise exception 'sin_permiso'; end if;
+  if not exists (select 1 from orgs where id = org) then raise exception 'empresa desconocida'; end if;
+  if length(trim(coalesce(nombre, ''))) not between 1 and 80 then raise exception 'dibujo_invalido: el nombre va de 1 a 80 letras'; end if;
+  err := auto_validar(dibujo);
+  if err is not null then raise exception 'dibujo_invalido: %', err; end if;
+  insert into auto_flujos (org_id, receta, nombre, definicion, version) values (org, coalesce(dibujo ->> 'plantilla', 'dibujo'), trim(nombre), dibujo, 1) returning id into i;
+  insert into auto_versiones (flujo_id, numero, definicion, nota, autor) values (i, 1, dibujo, 'Creado', coalesce(auth.jwt() ->> 'email', ''));
+  return i;
+end $$;
+create or replace function auto_flujo_copiar(flujo uuid, org uuid, nombre text)
+returns uuid language plpgsql security definer set search_path = public as $$
+declare d jsonb;
+begin
+  if not coalesce(is_platform_admin(), false) then raise exception 'sin_permiso'; end if;
+  select f.definicion into d from auto_flujos f where f.id = flujo;
+  if d is null then raise exception 'no_existe'; end if;
+  -- los agentes son de cada empresa: en la copia a otra empresa el paso «Agente» queda sin elegir
+  if not exists (select 1 from auto_flujos f where f.id = flujo and f.org_id = org) then
+    d := jsonb_set(d, '{nodos}', (select jsonb_agg(case when n ->> 'bloque' = 'ia.agente' then jsonb_set(n, '{ajustes,agente}', '""') else n end) from jsonb_array_elements(d -> 'nodos') n));
+  end if;
+  return auto_flujo_crear(org, nombre, d);
+end $$;
+
+-- Conexiones: las claves llegan cifradas desde el navegador con la llave pública del motor (X25519). Ni la base ni la página pueden leerlas.
+alter table auto_motor add column if not exists publica text;
+create or replace function auto_clave_poner(org uuid, nombre text, cifrada text)
+returns boolean language plpgsql security definer set search_path = public as $$
+begin
+  if not coalesce(is_platform_admin(), false) then raise exception 'sin_permiso'; end if;
+  if nombre !~ '^[a-z0-9_-]{2,30}$' or cifrada !~ '^v2:[A-Za-z0-9+/=]{40,4000}$' or not exists (select 1 from orgs where id = org) then raise exception 'clave_invalida'; end if;
+  insert into auto_claves (org_id, nombre, valor, actualizado) values (org, nombre, cifrada, now())
+  on conflict (org_id, nombre) do update set valor = excluded.valor, actualizado = now();
+  return true;
+end $$;
+create or replace function auto_clave_borrar(org uuid, nombre text)
+returns boolean language plpgsql security definer set search_path = public as $$
+begin
+  if not coalesce(is_platform_admin(), false) then raise exception 'sin_permiso'; end if;
+  delete from auto_claves c where c.org_id = org and c.nombre = auto_clave_borrar.nombre;
+  return found;
+end $$;
+-- Qué claves tiene cada empresa (solo los nombres y la fecha; nunca el valor).
+create or replace function auto_conexiones()
+returns json language plpgsql stable security definer set search_path = public as $$
+begin
+  if not coalesce(is_platform_admin(), false) then raise exception 'sin_permiso'; end if;
+  return json_build_object('publica', (select publica from auto_motor where id = 1),
+    'claves', coalesce((select json_agg(json_build_object('org', c.org_id, 'nombre', c.nombre, 'actualizado', c.actualizado, 'desdePagina', c.valor like 'v2:%')) from auto_claves c), '[]'));
+end $$;
+revoke all on function auto_flujo(uuid), auto_flujo_crear(uuid, text, jsonb), auto_flujo_copiar(uuid, uuid, text), auto_clave_poner(uuid, text, text), auto_clave_borrar(uuid, text), auto_conexiones() from public, anon;
+grant execute on function auto_flujo(uuid), auto_flujo_crear(uuid, text, jsonb), auto_flujo_copiar(uuid, uuid, text), auto_clave_poner(uuid, text, text), auto_clave_borrar(uuid, text), auto_conexiones() to authenticated;

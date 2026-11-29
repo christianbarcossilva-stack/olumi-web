@@ -1,0 +1,125 @@
+{
+ "v": 1,
+ "nombre": "WhatsApp con agente",
+ "nodos": [
+  {
+   "id": "entra",
+   "bloque": "whatsapp.entra",
+   "nombre": "Llega un WhatsApp",
+   "x": 0,
+   "y": 0,
+   "ajustes": {
+    "instancia": "christian"
+   }
+  },
+  {
+   "id": "filtro",
+   "bloque": "contactos.filtrar",
+   "nombre": "Filtrar contactos",
+   "x": 280,
+   "y": 0,
+   "ajustes": {
+    "bloqueados": {}
+   }
+  },
+  {
+   "id": "audio",
+   "bloque": "audio.texto",
+   "nombre": "Audio a texto",
+   "x": 560,
+   "y": 0,
+   "ajustes": {
+    "idioma": "es"
+   }
+  },
+  {
+   "id": "esperar",
+   "bloque": "esperar",
+   "nombre": "Esperar que termine de escribir",
+   "x": 840,
+   "y": 0,
+   "ajustes": {}
+  },
+  {
+   "id": "charla",
+   "bloque": "whatsapp.charla",
+   "nombre": "Leer la charla",
+   "x": 0,
+   "y": 200,
+   "ajustes": {
+    "mensajes": 40
+   }
+  },
+  {
+   "id": "agente",
+   "bloque": "ia.agente",
+   "nombre": "Agente",
+   "x": 280,
+   "y": 200,
+   "ajustes": {
+    "agente": "",
+    "mensaje": "{{nuevos}}",
+    "contexto": "CHARLA DE WHATSAPP:\n{{charla}}",
+    "contacto": "{{de}}",
+    "nombre": "{{nombre}}",
+    "guardar_en": "agente"
+   }
+  },
+  {
+   "id": "frenos",
+   "bloque": "whatsapp.frenos",
+   "nombre": "¿Le contestamos?",
+   "x": 560,
+   "y": 200,
+   "ajustes": {
+    "horas": 0,
+    "respetar_parar": true
+   }
+  },
+  {
+   "id": "responder",
+   "bloque": "whatsapp.responder",
+   "nombre": "Responder",
+   "x": 840,
+   "y": 200,
+   "ajustes": {
+    "texto": "{{agente.respuesta}}",
+    "respaldo": "",
+    "preguntar_falta": false,
+    "preguntar_empresa": false,
+    "aprobar": true
+   }
+  }
+ ],
+ "enlaces": [
+  {
+   "de": "entra",
+   "a": "filtro"
+  },
+  {
+   "de": "filtro",
+   "a": "audio"
+  },
+  {
+   "de": "audio",
+   "a": "esperar"
+  },
+  {
+   "de": "esperar",
+   "a": "charla"
+  },
+  {
+   "de": "charla",
+   "a": "agente"
+  },
+  {
+   "de": "agente",
+   "a": "frenos"
+  },
+  {
+   "de": "frenos",
+   "a": "responder",
+   "salida": "si"
+  }
+ ]
+}
