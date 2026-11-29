@@ -8,14 +8,14 @@
 // En la compu se maneja como un juego: al entrar se toma el mouse (mover el mouse mira, sin arrastrar) y la mira del centro apunta. Espacio salta
 // (se puede subir a lo bajo: un escritorio, un cantero) y dos veces seguidas pasa al vuelo o vuelve. Esc suelta el mouse; un clic en la maqueta lo retoma.
 // No atraviesa nada: cajas de lo que ocupa lugar y tramos macizos de las paredes (userData.segs, que valen aunque la pieza esté girada).
-import { THREE } from './nucleo.js?v=5214cd8e';
+import { THREE } from './nucleo.js?v=81dc3b9b';
 
 export function recorrer(M) {
   const { motor, mundo, objs, TIPOS } = M, C = motor.C, $ = s => document.querySelector(s);
   const R = { on: false, x: 0, z: 0, y: 0, rumbo: 0, vx: 0, vz: 0, k: {}, joy: { x: 0, y: 0 }, dist: 7, ojos: false, piezas: [], edif: [], pis: [], hash: new Map() };
   // en tercera persona la cámara baja hasta mirar hacia arriba unos 50° (antes quedaba trancada mirando hacia abajo y había que pasar a los ojos)
-  const PM3 = -0.85;
-  const RADIO = 0.28, CAMINA = 3, CORRE = 6.5, SALTO = 6.2, PESO = 20, v3 = new THREE.Vector3();
+  const PM3 = -0.85, PIE = { userData: {}, traverse() {} };   // PIE: adentro de un edificio de recintos (maqueta.js esconde las plantas de arriba)
+  const RADIO = 0.22, CAMINA = 3, CORRE = 6.5, SALTO = 6.2, PESO = 20, v3 = new THREE.Vector3();
   const puedeMira = () => !motor.sinMira && !motor.tactil && matchMedia('(pointer: fine)').matches;
 
   // ---------- lo que no se atraviesa ----------
@@ -56,7 +56,7 @@ export function recorrer(M) {
       const M4 = P.g.matrixWorld.elements, wx = xs.map((x, i) => M4[0] * x + M4[8] * zs[i] + M4[12]), wz = xs.map((x, i) => M4[2] * x + M4[10] * zs[i] + M4[14]);
       const w = { x0: Math.min(...wx), x1: Math.max(...wx), z0: Math.min(...wz), z1: Math.max(...wz), y0: c.y0 + P.oy, y1: c.y1 + P.oy }, it = { P, c, w }; R.n++;
       for (let i = Math.floor((w.x0 - 1) / 8); i <= Math.floor((w.x1 + 1) / 8); i++) for (let j = Math.floor((w.z0 - 1) / 8); j <= Math.floor((w.z1 + 1) / 8); j++) { const k = i + ',' + j; (R.hash.get(k) || R.hash.set(k, []).get(k)).push(it); } };
-    for (const g of objs.values()) { const p = g.userData.pieza; if (!g.visible || !p || p.t === 'persona') continue; const T = TIPOS[p.t] || {}, P = marco(g), U = g.userData;
+    for (const g of objs.values()) { const p = g.userData.pieza; if ((!g.visible && !g.userData.pieOculto) || !p || p.t === 'persona') continue; const T = TIPOS[p.t] || {}, P = marco(g), U = g.userData;
       if (U.suelos) R.edif.push(g);
       if (U.pisables && U.pisables.length) { const b = new THREE.Box3(); for (const S of U.pisables) for (const [x, z] of [[S.x0, S.z0], [S.x1, S.z0], [S.x0, S.z1], [S.x1, S.z1]]) b.expandByPoint(VA.set(x, 0, z).applyMatrix4(g.matrixWorld)); R.pis.push({ P, S: U.pisables, b: b.expandByScalar(1) }); }
       for (const c of U.cajasL || []) meter(P, { k: 0, x0: c[0], z0: c[1], x1: c[2], z1: c[3], y0: c[4], y1: c[5] });   // volúmenes macizos que la pieza declara
@@ -83,8 +83,8 @@ export function recorrer(M) {
     return false; }
   // ¿ese punto del aire queda tapado para la cámara? (no cuenta lo que está escondido arriba del piso donde uno camina)
   function tapa(x, y, z) { const L = R.hash.get(Math.floor(x / 8) + ',' + Math.floor(z / 8));
-    if (L) for (const { P, c, w } of L) { if (y < w.y0 - 0.1 || y > w.y1 + 0.15 || x < w.x0 - 0.15 || x > w.x1 + 0.15 || z < w.z0 - 0.15 || z > w.z1 + 0.15) continue; const [lx, lz] = enMarco(P, x, z); if (enCaja(c, lx, lz, 0.15, y - P.oy, y - P.oy)) return true; }
-    for (const Q of R.piezas) { if (x < Q.b.min.x || x > Q.b.max.x || z < Q.b.min.z || z > Q.b.max.z) continue; const oculto = Q.g === R.dentro, [lx, lz] = enMarco(Q.P, x, z), yy = y - Q.P.oy;
+    if (L) for (const { P, c, w } of L) { if (P.g.userData.pieOculto || y < w.y0 - 0.1 || y > w.y1 + 0.15 || x < w.x0 - 0.15 || x > w.x1 + 0.15 || z < w.z0 - 0.15 || z > w.z1 + 0.15) continue; const [lx, lz] = enMarco(P, x, z); if (enCaja(c, lx, lz, 0.15, y - P.oy, y - P.oy)) return true; }
+    for (const Q of R.piezas) { if (Q.g.userData.pieOculto || x < Q.b.min.x || x > Q.b.max.x || z < Q.b.min.z || z > Q.b.max.z) continue; const oculto = Q.g === R.dentro, [lx, lz] = enMarco(Q.P, x, z), yy = y - Q.P.oy;
       for (const s of Q.segs) { if ((oculto && (s[7] || 0) > R.piso) || s[4] < 0.1) continue; if (yy > s[5] - 0.1 && yy < s[6] + 0.15 && aTramo(lx, lz, s) < s[4] + 0.15) return true; } }
     return false; }
   // lo bajo a lo que uno se sube (un escritorio, un cantero, la plataforma de la balanza)
@@ -109,16 +109,17 @@ export function recorrer(M) {
   function recta(x0, z0, x1, z1) { const d = Math.hypot(x1 - x0, z1 - z0), n = Math.ceil(d / 0.2); for (let i = 1; i <= n; i++) if (choca(x0 + (x1 - x0) * i / n, z0 + (z1 - z0) * i / n)) return false; return true; }
   function camino(x0, z0, x1, z1) { R.porPuertas = true; try { return camino0(x0, z0, x1, z1); } finally { R.porPuertas = false; } }   // el camino pasa por las puertas cerradas (se abren al llegar)
   function camino0(x0, z0, x1, z1) { if (recta(x0, z0, x1, z1)) return [[x1, z1]];
-    const P = 0.4, mg = 12, ox = Math.min(x0, x1) - mg, oz = Math.min(z0, z1) - mg, W = Math.ceil((Math.abs(x1 - x0) + 2 * mg) / P), H = Math.ceil((Math.abs(z1 - z0) + 2 * mg) / P); if (W * H > 60000) return null;
+    // grilla de 20 cm (en una de 40 la puerta de 90 cm a veces no tenía ninguna celda libre en el medio); lejos, 40 cm
+    const mg = 12, P = (Math.abs(x1 - x0) + 2 * mg) * (Math.abs(z1 - z0) + 2 * mg) / 0.04 <= 60000 ? 0.2 : 0.4, ox = Math.min(x0, x1) - mg, oz = Math.min(z0, z1) - mg, W = Math.ceil((Math.abs(x1 - x0) + 2 * mg) / P), H = Math.ceil((Math.abs(z1 - z0) + 2 * mg) / P); if (W * H > 60000) return null;
     const est = new Uint8Array(W * H), pasa = i => { if (!est[i]) est[i] = choca(ox + (i % W + 0.5) * P, oz + (Math.floor(i / W) + 0.5) * P, R.y, RADIO + 0.05) ? 2 : 1; return est[i] === 1; };
     const celda = (x, z) => Math.min(H - 1, Math.max(0, Math.floor((z - oz) / P))) * W + Math.min(W - 1, Math.max(0, Math.floor((x - ox) / P)));
     const ini = celda(x0, z0); let fin = celda(x1, z1); est[ini] = 1;
-    if (!pasa(fin)) { let m = -1, md = 1e9; const fi = fin % W, fj = Math.floor(fin / W); for (let dj = -6; dj <= 6; dj++) for (let di = -6; di <= 6; di++) { const i = fi + di, j = fj + dj; if (i < 0 || j < 0 || i >= W || j >= H) continue; const d = di * di + dj * dj; if (d < md && pasa(j * W + i)) { md = d; m = j * W + i; } } if (m < 0) return null; fin = m; }
+    if (!pasa(fin)) { let m = -1, md = 1e9; const fi = fin % W, fj = Math.floor(fin / W), rr = Math.round(2.4 / P); for (let dj = -rr; dj <= rr; dj++) for (let di = -rr; di <= rr; di++) { const i = fi + di, j = fj + dj; if (i < 0 || j < 0 || i >= W || j >= H) continue; const d = di * di + dj * dj; if (d < md && pasa(j * W + i)) { md = d; m = j * W + i; } } if (m < 0) return null; fin = m; }
     const g = new Float32Array(W * H).fill(1e9), de = new Int32Array(W * H).fill(-1), cerr = new Uint8Array(W * H), heap = [], fi = fin % W, fj = Math.floor(fin / W), h = i => Math.hypot(i % W - fi, Math.floor(i / W) - fj);
     const mete = (i, f) => { heap.push([f, i]); let c = heap.length - 1; while (c > 0) { const p = (c - 1) >> 1; if (heap[p][0] <= heap[c][0]) break; [heap[p], heap[c]] = [heap[c], heap[p]]; c = p; } };
     const saca = () => { const t = heap[0], u = heap.pop(); if (heap.length) { heap[0] = u; let c = 0; for (;;) { const l = c * 2 + 1, r = l + 1; let m = c; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === c) break; [heap[m], heap[c]] = [heap[c], heap[m]]; c = m; } } return t; };
     g[ini] = 0; mete(ini, h(ini)); let ok = false, vueltas = 0;
-    while (heap.length && vueltas++ < 60000) { const [, i] = saca(); if (cerr[i]) continue; cerr[i] = 1; if (i === fin) { ok = true; break; } const ci = i % W, cj = Math.floor(i / W);
+    while (heap.length && vueltas++ < 120000) { const [, i] = saca(); if (cerr[i]) continue; cerr[i] = 1; if (i === fin) { ok = true; break; } const ci = i % W, cj = Math.floor(i / W);
       for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) { if (!di && !dj) continue; const ni = ci + di, nj = cj + dj; if (ni < 0 || nj < 0 || ni >= W || nj >= H) continue; const n = nj * W + ni; if (cerr[n] || !pasa(n)) continue;
         if (di && dj && (!pasa(cj * W + ni) || !pasa(nj * W + ci))) continue; const c = g[i] + (di && dj ? 1.414 : 1); if (c < g[n]) { g[n] = c; de[n] = i; mete(n, c + h(n)); } } }
     if (!ok) return null; const pts = []; for (let i = fin; i !== -1 && i !== ini; i = de[i]) pts.push([ox + (i % W + 0.5) * P, oz + (Math.floor(i / W) + 0.5) * P]); pts.reverse();
@@ -130,7 +131,7 @@ export function recorrer(M) {
   // ---------- entrar y salir ----------
   async function paseo(on, donde) { if (on === R.on) { if (on && donde) irA(donde[0], donde[1]); return; } R.on = on; motor.caminando = on; if (on) { if (puedeMira()) { motor.mira(true); R.llena = !!M.completa && !M.llena(); if (R.llena) M.completa(true); } } else { motor.mira(false); if (R.llena) { R.llena = false; M.completa(false); } } const b = $('#bpaseo'); if (b) b.setAttribute('aria-pressed', on);
     document.body.classList.toggle('paseando', on); document.body.classList.toggle('tactil', !!motor.tactil || matchMedia('(pointer: coarse)').matches); R.joy = { x: 0, y: 0 }; R.k = {}; R.ruta = null; marca.visible = false; joyKnob();
-    if (!on) { if (R.g) mundo.remove(R.g); R.g = R.ob = null; R.vuelo = false; adentro(null); R.afuera = null; R.y = 0; motor.piso = 0; R.ojos = false; Object.assign(C, R.antes.lim); C.ty = 0; R.incl = R.cerca = null; $('#musar').hidden = true; motor.ir(R.antes.cam, 0.6); M.alSalir && M.alSalir(); return; }
+    if (!on) { if (R.g) mundo.remove(R.g); R.g = R.ob = null; R.vuelo = false; adentro(null); if (M.pieEn) M.pieEn(0, 0, 0, true); R.afuera = null; R.y = 0; motor.piso = 0; R.ojos = false; Object.assign(C, R.antes.lim); C.ty = 0; R.incl = R.cerca = null; $('#musar').hidden = true; motor.ir(R.antes.cam, 0.6); M.alSalir && M.alSalir(); return; }
     R.antes = { cam: { tx: C.tx, tz: C.tz, d: Math.max(30, C.d), pitch: Math.max(0.3, C.pitch) }, lim: { min: C.min, max: C.max, pmin: C.pmin } }; Object.assign(C, { min: 0.05, max: 60, pmin: PM3 });
     R.y = 0; R.vx = R.vz = 0; R.vy = 0; R.ojos = false; R.vuelo = false; R.dist = motor.mirando || puedeMira() ? 4.2 : 7; obstaculos(); vistaTxt(); ayudaTxt(); [R.x, R.z] = libre(donde ? donde[0] : C.tx, donde ? donde[1] : C.tz); R.rumbo = C.yaw + Math.PI; R.puesta = null; motor.ir({ tx: R.x, tz: R.z, d: R.dist, pitch: 0.36 }, 0.7); R.viaje = 0.75;
     const g = new THREE.Group(); g.position.set(R.x, 0, R.z); mundo.add(g); R.g = g; ayuda(true); R.ob = await M.avatar(g); motor.dirty = true; }
@@ -180,13 +181,14 @@ export function recorrer(M) {
     const giro = (K.arrowleft ? 1 : 0) - (K.arrowright ? 1 : 0); if (giro) C.yaw += giro * dt * 1.9;
     if (R.vuelo) { const f = (K.w || K.arrowup ? 1 : 0) - (K.s || K.arrowdown ? 1 : 0) - J.y, l = (K.d ? 1 : 0) - (K.a ? 1 : 0) + J.x, sube = (K.e || K[' '] ? 1 : 0) - (K.q ? 1 : 0), v = (K.shift ? 26 : 9) * Math.max(0.5, Math.min(4, R.fy / 6)), fx = -Math.sin(C.yaw), fz = -Math.cos(C.yaw);
       R.fx += (fx * f - fz * l) * v * dt; R.fz += (fz * f + fx * l) * v * dt; R.fy = Math.min(400, Math.max(0.5, R.fy + sube * v * 0.7 * dt)); C.tx = R.fx; C.tz = R.fz; C.ty = R.fy; C.d = 0.05; R.puesta = C.d;
-      R.g.visible = true; R.g.position.set(R.x, R.y, R.z); adentro(null); if (R.ob) { M.AVM().avPose(R.ob, 'idle', dt, { x: R.x, y: R.z, t: t / 1000 }); R.ob.sync(); } return true; }
+      R.g.visible = true; R.g.position.set(R.x, R.y, R.z); adentro(null); if (M.pieEn) M.pieEn(0, 0, 0, true); if (R.ob) { M.AVM().avPose(R.ob, 'idle', dt, { x: R.x, y: R.z, t: t / 1000 }); R.ob.sync(); } return true; }
     let f = (K.w || K.arrowup ? 1 : 0) - (K.s || K.arrowdown ? 1 : 0) - J.y, l = (K.d ? 1 : 0) - (K.a ? 1 : 0) + J.x, corre = K.shift || Math.hypot(J.x, J.y) > 0.92, tx = 0, tz = 0;
     if (f || l) { const fx = -Math.sin(C.yaw), fz = -Math.cos(C.yaw), m = Math.max(1, Math.hypot(f, l)); tx = (fx * f - fz * l) / m; tz = (fz * f + fx * l) / m; }
     else if (R.ruta && R.ruta.length) { const [px, pz] = R.ruta[0], d = Math.hypot(px - R.x, pz - R.z); if (d < 0.25) { R.ruta.shift(); if (!R.ruta.length) { R.ruta = null; marca.visible = false; } } else { tx = (px - R.x) / d; tz = (pz - R.z) / d; let resto = d; for (let i = 1; i < R.ruta.length; i++) resto += Math.hypot(R.ruta[i][0] - R.ruta[i - 1][0], R.ruta[i][1] - R.ruta[i - 1][1]); corre = resto > 14; if (resto < 1.2) { tx *= 0.6; tz *= 0.6; } } }
     const vel = corre ? CORRE : CAMINA, k = Math.min(1, dt * (tx || tz ? 9 : 12)); R.vx += (tx * vel - R.vx) * k; R.vz += (tz * vel - R.vz) * k; const v = Math.hypot(R.vx, R.vz);
     if (v > 0.02) { const nx = R.x + R.vx * dt, nz = R.z + R.vz * dt, x0 = R.x, z0 = R.z;
-      if (choca(R.x, R.z) || !choca(nx, nz)) { R.x = nx; R.z = nz; } else if (!choca(nx, R.z)) { R.x = nx; R.vz *= 0.5; } else if (!choca(R.x, nz)) { R.z = nz; R.vx *= 0.5; } else { R.vx = R.vz = 0; }
+      if (choca(R.x, R.z) || !choca(nx, nz)) { R.x = nx; R.z = nz; } else if (!choca(nx, R.z)) { R.x = nx; R.vz *= 0.5; } else if (!choca(R.x, nz)) { R.z = nz; R.vx *= 0.5; } else { const pu = R.puerta && M.puertaAbierta(R.puerta) ? R.puerta : null, dd = pu ? Math.hypot(pu.x - R.x, pu.z - R.z) : 9;
+        if (dd > 0.04 && dd < 1.4) { const sx = R.x + (pu.x - R.x) / dd * v * dt, sz = R.z + (pu.z - R.z) / dd * v * dt; if (!choca(sx, sz)) { R.x = sx; R.z = sz; } else R.vx = R.vz = 0; } else R.vx = R.vz = 0; }
       if (R.ruta) { R.trabado = Math.hypot(R.x - x0, R.z - z0) < vel * dt * 0.2 ? (R.trabado || 0) + dt : 0; if (R.trabado > 0.7) { R.ruta = null; marca.visible = false; } }
       const r = Math.atan2(R.vx, R.vz); let d = r - R.rumbo; d = Math.atan2(Math.sin(d), Math.cos(d)); R.rumbo += d * Math.min(1, dt * 10); } else R.vx = R.vz = 0;
     const yo = Math.max(alturaEn(R.x, R.z, R.y), sobre(R.x, R.z, R.y)); if (!K[' ']) R.saltado = 0; else if (!R.saltado && !R.vy && R.y - yo < 0.06) { R.vy = SALTO; R.saltado = 1; }
@@ -194,7 +196,8 @@ export function recorrer(M) {
     else { R.y += (yo - R.y) * Math.min(1, dt * 14); if (Math.abs(yo - R.y) < 0.004) R.y = yo; }
     let dg = null, piso = 0; for (const g of R.edif) { const [lx, lz] = enEdif(g, R.x, R.z), S = g.userData.suelos[0]; if (lx > S.x0 - 0.2 && lx < S.x1 + 0.2 && lz > S.z0 - 0.2 && lz < S.z1 + 0.2) { dg = g; piso = Math.max(0, Math.floor((R.y + 0.9) / g.userData.altoPiso)); break; } }
     const eraOjos = R.ojos; R.ojos = R.dist < 0.9; if (R.ojos !== eraOjos) { C.pmin = R.ojos ? -1.2 : PM3; if (!R.ojos && C.pitch < PM3) C.pitch = PM3; vistaTxt(); }
-    adentro(dg, piso); if (R.incl) { R.incl.t -= dt; if (!R.ojos) C.pitch += (R.incl.a - C.pitch) * Math.min(1, dt * 5); if (R.incl.t <= 0) R.incl = null; }
+    const pie = dg || !M.pieEn ? null : M.pieEn(R.x, R.y, R.z, R.ojos);   // adentro de un edificio de recintos: las plantas de arriba se esconden
+    adentro(dg || (pie != null ? PIE : null), dg ? piso : pie); if (R.incl) { R.incl.t -= dt; if (!R.ojos) C.pitch += (R.incl.a - C.pitch) * Math.min(1, dt * 5); if (R.incl.t <= 0) R.incl = null; }
     // cámara: sigue al muñeco a la altura del pecho (o de los ojos) y se acerca si hay algo en el medio
     const hom = motor.mirando && !R.ojos ? Math.min(0.5, C.d * 0.14) : 0, hx0 = Math.cos(C.yaw) * hom, hz0 = -Math.sin(C.yaw) * hom, hl = hom && !tapa(R.x + hx0, R.y + 1.5, R.z + hz0), hx = hl ? hx0 : 0, hz = hl ? hz0 : 0;
     const alt = R.y + (R.ojos ? 1.62 : hom ? 1.55 : 1.35), kk = Math.min(1, dt * (R.ojos ? 28 : 9)); C.tx += (R.x + hx - C.tx) * kk; C.tz += (R.z + hz - C.tz) * kk; C.ty = (C.ty || 0) + (alt - (C.ty || 0)) * Math.min(1, dt * (R.ojos ? 22 : 9));
