@@ -163,6 +163,7 @@ footer a { text-decoration: none; } footer a:hover { color: var(--fg); }
           <label>Email<input id="mail" type="email" autocomplete="email" autocapitalize="off" spellcheck="false" required></label>
           <label id="lPass">Contraseña<input id="pass" type="password" autocomplete="new-password" minlength="8" required></label>
           <button class="btn pri" type="submit" id="bCta">Crear cuenta</button>
+          <button class="btn" type="button" id="bGoogle" hidden>Continuar con Google</button>
           <button class="link" type="button" id="bOlvido" hidden>Olvidé mi contraseña</button>
           <p class="msg" id="mCta" role="status"></p>
           <p class="note">Es la misma cuenta de Olumi: si ya la tenés, entrá con ella.</p>
@@ -309,6 +310,13 @@ footer a { text-decoration: none; } footer a:hover { color: var(--fg); }
     msg($('#mCta'), r.error ? claro(r.error) : 'Te mandamos un email a ' + mail + ' para elegir una contraseña nueva.', r.error ? 'bad' : 'ok');
   });
   $('#bSalir').addEventListener('click', function () { yo = null; sb && sb.auth.signOut(); });
+  // «Continuar con Google»: aparece solo cuando Google está prendido en Supabase (Authentication → Providers)
+  if (sb) fetch(CFG.supabaseUrl + '/auth/v1/settings', { headers: { apikey: CFG.supabaseAnonKey } }).then(function (r) { return r.json(); })
+    .then(function (j) { $('#bGoogle').hidden = !(j.external && j.external.google); }).catch(function () {});
+  $('#bGoogle').addEventListener('click', async function () {
+    var r = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: 'https://unitytech.uy/kliva/cuenta/' } });
+    if (r.error) msg($('#mCta'), claro(r.error), 'bad');
+  });
 
   // ---- el plan y el pago (Mercado Pago, función mp-suscribir con app 'kliva') ----
   var EQUIPOS = { basico: 'Hasta 5 equipos', pro: 'Hasta 15 equipos', empresa: 'Hasta 40 equipos', instaladora: 'Hasta 60 equipos, para varios clientes' };
