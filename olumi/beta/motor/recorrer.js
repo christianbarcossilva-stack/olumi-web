@@ -8,7 +8,7 @@
 // En la compu se maneja como un juego: al entrar se toma el mouse (mover el mouse mira, sin arrastrar) y la mira del centro apunta. Espacio salta
 // (se puede subir a lo bajo: un escritorio, un cantero) y dos veces seguidas pasa al vuelo o vuelve. Esc suelta el mouse; un clic en la maqueta lo retoma.
 // No atraviesa nada: cajas de lo que ocupa lugar y tramos macizos de las paredes (userData.segs, que valen aunque la pieza esté girada).
-import { THREE } from './nucleo.js?v=81dc3b9b';
+import { THREE } from './nucleo.js?v=3391b4ee';
 
 export function recorrer(M) {
   const { motor, mundo, objs, TIPOS } = M, C = motor.C, $ = s => document.querySelector(s);
@@ -51,7 +51,8 @@ export function recorrer(M) {
     if (S.rampa) return S.y0 + (S.y1 - S.y0) * Math.max(0, Math.min(1, (lx - S.xa) / (S.xb - S.xa)));
     const H = S.hueco; if (H && lx > H[0] && lx < H[2] && lz > H[1] && lz < H[3]) return null; return S.y; }
   const visto = (m, g) => { for (let a = m; a && a !== g; a = a.parent) if (!a.visible) return false; return true; };
-  function obstaculos() { R.piezas = []; R.edif = []; R.pis = []; R.hash = new Map(); R.n = 0;
+  function obstaculos() { R.piezas = []; R.edif = []; R.pis = []; R.hash = new Map(); R.n = 0; R.sillas = [];
+    for (const g of objs.values()) g.traverse(o => { if (o.userData.silla) R.sillas.push(o); });
     const meter = (P, c) => { const xs = [], zs = []; if (c.k === 1) for (const [dx, dz] of [[-1, -1], [1, 1], [-1, 1], [1, -1]]) { xs.push(c.cx + dx * c.rad); zs.push(c.cz + dz * c.rad); } else { const [x0, x1, z0, z1] = c.k >= 2 ? [c.bx0, c.bx1, c.bz0, c.bz1] : [c.x0, c.x1, c.z0, c.z1]; for (const [x, z] of [[x0, z0], [x1, z0], [x0, z1], [x1, z1]]) { xs.push(x); zs.push(z); } }
       const M4 = P.g.matrixWorld.elements, wx = xs.map((x, i) => M4[0] * x + M4[8] * zs[i] + M4[12]), wz = xs.map((x, i) => M4[2] * x + M4[10] * zs[i] + M4[14]);
       const w = { x0: Math.min(...wx), x1: Math.max(...wx), z0: Math.min(...wz), z1: Math.max(...wz), y0: c.y0 + P.oy, y1: c.y1 + P.oy }, it = { P, c, w }; R.n++;
@@ -81,6 +82,16 @@ export function recorrer(M) {
     // las escaleras de adentro de los edificios son macizas desde el piso donde arrancan
     for (const g of R.edif) { const [lx, lz] = enEdif(g, x, z); for (const S of g.userData.suelos) { if (!S.rampa) continue; const h = alturaS(S, lx, lz, Math.min(r, 0.1)); if (h != null && h > y + 0.6 && Math.min(S.y0, S.y1) < y + 1.7) return true; } }
     return false; }
+  // las sillas de oficina se corren cuando uno camina contra ellas (ruedan); si atrás hay una pared, frenan al muñeco en vez de meterse en ella
+  const VS = new THREE.Vector3();
+  function empujarSillas() { const rr = RADIO + 0.3; for (const c of R.sillas || []) { if (!c.parent || !c.parent.visible) continue; c.getWorldPosition(VS); if (Math.abs(VS.y - R.y) > 1) continue; const dx = VS.x - R.x, dz = VS.z - R.z, d = Math.hypot(dx, dz); if (d >= rr || d < 1e-4) continue;
+    const ux = dx / d, uz = dz / d, push = rr - d, nx = VS.x + ux * push, nz = VS.z + uz * push;
+    if (!choca(nx, nz, R.y, 0.28)) { VS.set(nx, VS.y, nz); c.parent.worldToLocal(VS); c.position.x = VS.x; c.position.z = VS.z; c.rotation.y += (ux * R.vz - uz * R.vx) * 0.03; motor.dirty = true; }
+    else { R.x -= ux * push; R.z -= uz * push; } } }
+  // el lugar libre más cercano a menos de 0,8 m (para salir de adentro de algo sin atravesarlo)
+  function salida(x, z) { for (let r = 0.05; r <= 0.8; r += 0.05) for (let a = 0; a < 6.28; a += 0.35 / Math.max(1, r * 4)) { const px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r; if (!choca(px, pz)) return [px, pz]; } return null; }
+  // choca de frente o de costado: prueba el paso girado de a 15° hacia los dos lados, con el largo que le toca (coseno), y se queda con el primero libre
+  function desliza(paso) { const a0 = Math.atan2(R.vz, R.vx); for (let k = 1; k <= 5; k++) for (const s of [1, -1]) { const a = a0 + s * k * 0.2618, l = paso * Math.cos(k * 0.2618), px = R.x + Math.cos(a) * l, pz = R.z + Math.sin(a) * l; if (!choca(px, pz)) { R.x = px; R.z = pz; const v = Math.hypot(R.vx, R.vz) * Math.cos(k * 0.2618); R.vx = Math.cos(a) * v; R.vz = Math.sin(a) * v; return true; } } return false; }
   // ¿ese punto del aire queda tapado para la cámara? (no cuenta lo que está escondido arriba del piso donde uno camina)
   function tapa(x, y, z) { const L = R.hash.get(Math.floor(x / 8) + ',' + Math.floor(z / 8));
     if (L) for (const { P, c, w } of L) { if (P.g.userData.pieOculto || y < w.y0 - 0.1 || y > w.y1 + 0.15 || x < w.x0 - 0.15 || x > w.x1 + 0.15 || z < w.z0 - 0.15 || z > w.z1 + 0.15) continue; const [lx, lz] = enMarco(P, x, z); if (enCaja(c, lx, lz, 0.15, y - P.oy, y - P.oy)) return true; }
@@ -130,6 +141,7 @@ export function recorrer(M) {
 
   // ---------- entrar y salir ----------
   async function paseo(on, donde) { if (on === R.on) { if (on && donde) irA(donde[0], donde[1]); return; } R.on = on; motor.caminando = on; if (on) { if (puedeMira()) { motor.mira(true); R.llena = !!M.completa && !M.llena(); if (R.llena) M.completa(true); } } else { motor.mira(false); if (R.llena) { R.llena = false; M.completa(false); } } const b = $('#bpaseo'); if (b) b.setAttribute('aria-pressed', on);
+    mundo.traverse(m => { if (m.userData.cableOculto) m.visible = !on; });   // a pie no se ven los cables del piso técnico ni los de arriba del cielorraso
     document.body.classList.toggle('paseando', on); document.body.classList.toggle('tactil', !!motor.tactil || matchMedia('(pointer: coarse)').matches); R.joy = { x: 0, y: 0 }; R.k = {}; R.ruta = null; marca.visible = false; joyKnob();
     if (!on) { if (R.g) mundo.remove(R.g); R.g = R.ob = null; R.vuelo = false; adentro(null); if (M.pieEn) M.pieEn(0, 0, 0, true); R.afuera = null; R.y = 0; motor.piso = 0; R.ojos = false; Object.assign(C, R.antes.lim); C.ty = 0; R.incl = R.cerca = null; $('#musar').hidden = true; motor.ir(R.antes.cam, 0.6); M.alSalir && M.alSalir(); return; }
     R.antes = { cam: { tx: C.tx, tz: C.tz, d: Math.max(30, C.d), pitch: Math.max(0.3, C.pitch) }, lim: { min: C.min, max: C.max, pmin: C.pmin } }; Object.assign(C, { min: 0.05, max: 60, pmin: PM3 });
@@ -166,7 +178,7 @@ export function recorrer(M) {
   const TECLAS = ['w', 'a', 's', 'd', 'q', 'e', ' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'shift'];
   addEventListener('keydown', e => { if (!R.on || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.metaKey || e.ctrlKey) return; const k = motor.canon(e.key.toLowerCase());   // cada tecla pasa por las que eligió el jugador (Ajustes)
     if (k === 'escape') return;   // Esc ya no saca del recorrido: cierra lo que haya abierto y, si no hay nada, abre el menú de pausa (maqueta.js)
-    if (k === 'v') { vista(); ayudaTxt(); return; } if (k === 'e' && R.puerta && !R.vuelo && !motor.editando) { e.stopImmediatePropagation(); M.alternarPuerta(R.puerta); R.cerca = undefined; tCerca = 0; return; }
+    if (k === 'v') { vista(); ayudaTxt(); return; } if (k === 'e' && R.puerta && !R.vuelo && !motor.editando) { e.stopImmediatePropagation(); M.alternarPuerta(R.puerta, R.x, R.z); R.cerca = undefined; tCerca = 0; return; }
     if (k === 'e' && R.cerca && !R.vuelo && !motor.editando) { e.stopImmediatePropagation(); M.elegir(R.cerca); motor.mira(false); return; }
     if (k === ' ' && !e.repeat) { const ya = e.timeStamp || performance.now(); if (ya - (R.tEsp || 0) < 300) { R.tEsp = 0; vuelo(!R.vuelo, true); ayudaTxt(); if (!R.vuelo) { R.k[' '] = 0; R.saltado = 1; e.preventDefault(); return; } } else R.tEsp = ya; }
     if (TECLAS.includes(k)) { R.k[k] = 1; if (k !== 'shift') { R.ruta = null; marca.visible = false; } if (k.startsWith('arrow') || k === ' ') e.preventDefault(); } }, true);
@@ -187,10 +199,15 @@ export function recorrer(M) {
     else if (R.ruta && R.ruta.length) { const [px, pz] = R.ruta[0], d = Math.hypot(px - R.x, pz - R.z); if (d < 0.25) { R.ruta.shift(); if (!R.ruta.length) { R.ruta = null; marca.visible = false; } } else { tx = (px - R.x) / d; tz = (pz - R.z) / d; let resto = d; for (let i = 1; i < R.ruta.length; i++) resto += Math.hypot(R.ruta[i][0] - R.ruta[i - 1][0], R.ruta[i][1] - R.ruta[i - 1][1]); corre = resto > 14; if (resto < 1.2) { tx *= 0.6; tz *= 0.6; } } }
     const vel = corre ? CORRE : CAMINA, k = Math.min(1, dt * (tx || tz ? 9 : 12)); R.vx += (tx * vel - R.vx) * k; R.vz += (tz * vel - R.vz) * k; const v = Math.hypot(R.vx, R.vz);
     if (v > 0.02) { const nx = R.x + R.vx * dt, nz = R.z + R.vz * dt, x0 = R.x, z0 = R.z;
-      if (choca(R.x, R.z) || !choca(nx, nz)) { R.x = nx; R.z = nz; } else if (!choca(nx, R.z)) { R.x = nx; R.vz *= 0.5; } else if (!choca(R.x, nz)) { R.z = nz; R.vx *= 0.5; } else { const pu = R.puerta && M.puertaAbierta(R.puerta) ? R.puerta : null, dd = pu ? Math.hypot(pu.x - R.x, pu.z - R.z) : 9;
+      const dentro = choca(R.x, R.z), sal = dentro ? salida(R.x, R.z) : null;
+      if (sal) { R.x += (sal[0] - R.x) * Math.min(1, dt * 10); R.z += (sal[1] - R.z) * Math.min(1, dt * 10); }   // quedó adentro de algo (una puerta que se cerró, un mueble que llegó): sale para el lado libre más cercano, no lo atraviesa
+      else if (dentro || !choca(nx, nz)) { R.x = nx; R.z = nz; }
+      else if (desliza(v * dt)) {}   // contra una pared o un mueble: sigue a lo largo, como en los juegos
+      else { const pu = R.puerta && M.puertaAbierta(R.puerta) ? R.puerta : null, dd = pu ? Math.hypot(pu.x - R.x, pu.z - R.z) : 9;
         if (dd > 0.04 && dd < 1.4) { const sx = R.x + (pu.x - R.x) / dd * v * dt, sz = R.z + (pu.z - R.z) / dd * v * dt; if (!choca(sx, sz)) { R.x = sx; R.z = sz; } else R.vx = R.vz = 0; } else R.vx = R.vz = 0; }
       if (R.ruta) { R.trabado = Math.hypot(R.x - x0, R.z - z0) < vel * dt * 0.2 ? (R.trabado || 0) + dt : 0; if (R.trabado > 0.7) { R.ruta = null; marca.visible = false; } }
       const r = Math.atan2(R.vx, R.vz); let d = r - R.rumbo; d = Math.atan2(Math.sin(d), Math.cos(d)); R.rumbo += d * Math.min(1, dt * 10); } else R.vx = R.vz = 0;
+    empujarSillas();
     const yo = Math.max(alturaEn(R.x, R.z, R.y), sobre(R.x, R.z, R.y)); if (!K[' ']) R.saltado = 0; else if (!R.saltado && !R.vy && R.y - yo < 0.06) { R.vy = SALTO; R.saltado = 1; }
     if (R.vy || R.y > yo + 0.5) { R.vy = (R.vy || 0) - PESO * dt; R.y += R.vy * dt; if (R.y <= yo) { R.y = yo; R.vy = 0; } }   // en el aire: sube y cae con su peso
     else { R.y += (yo - R.y) * Math.min(1, dt * 14); if (Math.abs(yo - R.y) < 0.004) R.y = yo; }
@@ -210,8 +227,8 @@ export function recorrer(M) {
     if (t - tCerca > 220) { tCerca = t; let mejor = null, md = 2.2; for (const g of objs.values()) { const p = g.userData.pieza; if (!p || !g.visible || !TIPOS[p.t].equipo) continue; const d = Math.hypot((p.x || 0) - R.x, (p.z || 0) - R.z); if (d < md && Math.abs((+p.piso || 0) - R.y) < 2) { md = d; mejor = p; } }
       if (!mejor && M.apuntado) mejor = M.apuntado();   // lo que está en la mira aunque quede alto o lejos (un AP en el techo)
       // una puerta a mano manda sobre el equipo: E la abre o la cierra
-      const pu = M.puertaCerca ? M.puertaCerca(R.x, R.z, R.y) : null, txt = pu ? `<kbd>E</kbd> ${M.puertaAbierta(pu) ? 'Cerrar' : 'Abrir'} la puerta` : mejor ? `<kbd>E</kbd> ${M.esc(mejor.nombre || TIPOS[mejor.t].n)}` : '';
-      if (pu && R.ruta && R.ruta.length && !M.puertaAbierta(pu) && Math.hypot(pu.x - R.x, pu.z - R.z) < 1.4) M.alternarPuerta(pu);   // yendo a donde se hizo clic, la puerta del camino se abre sola
+      const pu = M.puertaCerca ? M.puertaCerca(R.x, R.z, R.y) : null, txt = pu ? `<kbd>E</kbd> ${M.puertaAbierta(pu) ? 'Cerrar' : 'Abrir'} ${pu.porton ? 'el portón' : 'la puerta'}` : mejor ? `<kbd>E</kbd> ${M.esc(mejor.nombre || TIPOS[mejor.t].n)}` : '';
+      if (pu && R.ruta && R.ruta.length && !M.puertaAbierta(pu) && Math.hypot(pu.x - R.x, pu.z - R.z) < 1.4) M.alternarPuerta(pu, R.x, R.z);   // yendo a donde se hizo clic, la puerta del camino se abre sola
       if (mejor !== R.cerca || (pu && pu.k) !== (R.puerta && R.puerta.k) || txt !== R.txt) { R.cerca = mejor; R.puerta = pu; R.txt = txt; const el = $('#musar'); el.hidden = !txt || motor.tactil; if (txt) el.innerHTML = txt; } }
     return true; });
   return { R, paseo, irA, ojos, vuelo, vista, obstaculos, choca, alturaEn, sobre, puedeMira, ayudaTxt }; }
