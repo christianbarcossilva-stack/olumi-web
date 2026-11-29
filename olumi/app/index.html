@@ -1473,18 +1473,10 @@ body.po-tv .po-cab [data-po=tv]{opacity:.55}body.po-tv .po-cab [data-po=tv]:hove
 .po.ed .po-c0{pointer-events:none}
 .po-no{display:none}
 .po-b.fuera{opacity:.42}.po-b.fuera .po-no{display:inline-flex;position:absolute;bottom:10px;left:50%;transform:translateX(-50%);z-index:2;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:600;background:var(--surface);border:1px solid var(--line);white-space:nowrap}
-.po-marco.mini{pointer-events:none}.po-marco.mini .po-b.fuera .po-no{display:none}
-.po-edb{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:20px;align-items:start}
-.po-prev{min-width:0;position:sticky;top:90px}
-.po-lst{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
-.po-lr{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n n" "w b" "f f";gap:4px 8px;align-items:center;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--surface);cursor:grab}
-.po-lr.mov{opacity:.45}.po-lr.sobre{border-color:var(--accent)}
-.po-lr-n{grid-area:n;display:flex;align-items:center;gap:8px;min-width:0}.po-lr-n .ic{width:16px;height:16px;flex:none;color:var(--muted)}.po-lr-n b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.po-lr select{grid-area:w;min-height:34px;width:100%;max-width:200px;font-size:13px}.po-lr .po-eb{grid-area:b}
-.po-lr-f{grid-area:f;font-size:12px;color:var(--bad)}.po-lr-f:empty{display:none}
-@media (max-width:900px){.po-edb{grid-template-columns:minmax(0,1fr)}.po-prev{position:static}}
-@media (pointer:coarse){.po-pant button{min-height:56px}}.po-lr .po-eb .ic{transform:rotate(90deg)}
-@media (max-width:700px){.po-eq{flex-direction:column;align-items:stretch;width:100%}.po-eq select{width:100%}.po-arm2 .po-edv{width:100%}.po-arm2 .po-edv button{flex:1}}
+@media (pointer:coarse){.po-pant button{min-height:56px}}
+@media (max-width:700px){.po-eq{flex-direction:column;align-items:stretch;width:100%}.po-eq select{width:100%}}
+.po-pasos{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px;font-size:14px;line-height:1.45}
+.po-ven{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:var(--surface-2)}.po-ven>span{flex:1;min-width:160px}
 /* fin 1.53x */
 /* 1.53y */
 /* 1.53y · bandeja: la ficha del correo se lee de arriba a abajo (clases em-) */
@@ -1514,6 +1506,21 @@ body.po-tv .po-cab [data-po=tv]{opacity:.55}body.po-tv .po-cab [data-po=tv]:hove
 .btc .em-bq{font-size:11.5px;padding:1px 8px;min-height:0}
 .btc .em-bres{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-top:3px;font-size:13px;line-height:1.4;color:var(--muted)}
 /* fin 1.53y */
+/* 1.53z */
+/* 1.53z · errores en el Panel Unity Tech; letra oscura en los bloques claros del calendario */
+.err-p{margin-top:18px;padding:16px 18px}.err-h{display:flex;align-items:center;gap:10px}.err-h h2{flex:1;margin:0;font-size:16px}
+.err-m b{display:block;font-weight:600;overflow-wrap:anywhere}.err-m small{display:block;font-size:12px;overflow-wrap:anywhere}
+html.d2[data-paleta] .ce.ec-claro:not(.tent):not(.fu):not(.done),html.d2[data-paleta] .cg-chip.ec-claro:not(.tent){color:#17181c;text-shadow:none;background:linear-gradient(180deg,color-mix(in srgb,var(--ec) 90%,#fff),color-mix(in srgb,var(--ec) 82%,#fff))}
+html.d2[data-paleta] .ce.ec-claro:not(.tent):not(.done) *:not(.av):not(.av *),html.d2[data-paleta] .cg-chip.ec-claro:not(.tent) *{color:inherit;text-shadow:none}
+html.d2[data-paleta] .ce.ec-claro:not(.tent):not(.done) .muted,html.d2[data-paleta] .ce.ec-claro:not(.tent):not(.done) small{color:rgb(23 24 28 / .74)}
+html.d2[data-paleta][data-mode="light"]:not([data-calest="vivo"]) .ce.ec-claro:not(.tent):not(.done),html.d2[data-paleta][data-mode="light"]:not([data-calest="vivo"]) .cg-chip.ec-claro:not(.tent){color:color-mix(in srgb,var(--ec) 28%,#0b0c10);background:color-mix(in srgb,var(--ec) 30%,#fff)}
+/* modo claro: la letra de todos los bloques un poco más oscura (pasaba justo o no llegaba a 4,5:1) */
+html.d2[data-paleta][data-mode="light"]:not([data-calest="vivo"]) .cg-col .ce:not(.tent):not(.done),html.d2[data-paleta][data-mode="light"]:not([data-calest="vivo"]) .cg .cg-chip:not(.tent){color:color-mix(in srgb,var(--ec,var(--evc)) 36%,#0b0c10)}
+html.d2[data-paleta][data-mode="light"]:not([data-calest="vivo"]) .cg-col .ce:not(.tent):not(.done) .t{color:color-mix(in srgb,var(--ec,var(--evc)) 30%,#33353c)}
+html.d2[data-paleta][data-mode="light"]:not([data-calest="vivo"]) .cg-col .ce.ec-claro:not(.tent):not(.done){background:color-mix(in srgb,var(--ec) 26%,#fff)}
+html.d2[data-paleta][data-mode="light"]:not([data-calest="vivo"]) .cg-col .ce.ec-claro:not(.tent):not(.done),html.d2[data-paleta][data-mode="light"]:not([data-calest="vivo"]) .cg-col .ce.ec-claro:not(.tent):not(.done) .t{color:color-mix(in srgb,var(--ec) 22%,#0b0c10)}
+html.d2[data-paleta][data-calest="vivo"] .ce.ec-claro:not(.tent):not(.fu):not(.done) .t{color:rgb(23 24 28 / .78)}
+/* fin 1.53z */
 /* 1.51o */
 .md-hecho strong{text-decoration:line-through;opacity:.55}.md-hecho .md-ev-h{opacity:.5}.md-ok{width:36px;height:36px}.md-ok.on{background:var(--ok);color:#fff;border-color:transparent}.md-px-d{font-size:13px;font-weight:650;color:var(--muted);margin:12px 0 4px;padding:0 4px}.md-px-d::first-letter{text-transform:uppercase}.md-px .row{align-items:center}.md-ev .row{align-items:center}.md-ev-h{font-variant-numeric:tabular-nums;font-weight:650;font-size:14px}.md-ev-h.tent{opacity:.6}
 /* fin 1.51o */
@@ -5129,7 +5136,7 @@ document.addEventListener('pointerup',()=>{if(!TXP)return;const {t,h}=TXP;TXP=nu
    · Un tentativo de una semana que ya pasó deja de verse en el calendario y de contar para la obra (no se borra nada).
    · El reporte de cada visita terminada espera el visto bueno del jefe, o una observación.
    El diseño se guarda por equipo (el monitor puede tener el suyo) y, si lo guarda un dueño o administrador, para toda la empresa. */
-const PO={ed:false,tmp:null,tmps:{},pant:'',edv:'a',rango:'hoy',omite:0,gesto:0,min:'',lt:'',lun:'',wl:null,n:0,h:''};
+const PO={ed:false,tmp:null,tmps:{},pant:'',rango:'hoy',omite:0,gesto:0,min:'',lt:'',lun:'',wl:null,n:0,h:''};
 const PO_B={reloj:['Reloj','La hora en grande, para verla desde lejos.','reloj',4],
   flujo:['Flujo de la empresa','Mensajes, tickets, presupuestos, visitas, informes y cobros: cómo viene el día.','vincular',8],
   numeros:['Números del día','Emergencias, visitas, tareas, obras y lo que hay por cobrar, de un vistazo.','lista',12],
@@ -5301,7 +5308,10 @@ const PO_P=[['celular','Celular','6,1"',358,620,1],['tablet','Tablet','11", acos
   ['monitor','Monitor','24", modo pantalla',1660,960,1.12,1],['tv50','TV 50"','a 3 o 4 m',1180,650,1.6,1],['tv65','TV 65"','a 3 o 4 m',1390,770,1.35,1]].map(([k,n,d,cw,ch,z,tv])=>({k,n,d,cw,ch,z,tv:!!tv}));
 const poPerf=k=>PO_P.find(p=>p.k===k)||PO_P[2];
 /* qué pantalla es este equipo: la que eligió la persona, o por el tamaño; en modo pantalla, una de las grandes */
-function poPant(){const tv=document.body.classList.contains('po-tv');let k=lsGet('olumi.panelPant')||'';if(!PO_P.some(p=>p.k===k))k='';
+/* Christian 28/11: «si me logueo con mi cuenta y quiero compartir pantalla y poner el panel, ¿cómo lo abro en una ventana para seguir trabajando en la app?» */
+const PO_VT=(()=>{try{const v=new URLSearchParams(location.search).get('pantalla');return PO_P.some(p=>p.k===v&&p.tv)?v:''}catch(e){return''}})();
+if(PO_VT){VIEW='hoy';{const t='Panel · '+poPerf(PO_VT).n,fx=()=>{if(document.title!==t)document.title=t};fx();new MutationObserver(fx).observe(document.head,{childList:true,subtree:true,characterData:true})}document.addEventListener('click',()=>{if(document.documentElement.requestFullscreen&&!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{})},{once:true,capture:true})}
+function poPant(){if(PO_VT)return PO_VT;const tv=document.body.classList.contains('po-tv');let k=lsGet('olumi.panelPant')||'';if(!PO_P.some(p=>p.k===k))k='';
   if(!k){const w=Math.max(innerWidth,1);k=w<700?'celular':w<1100?'tablet':w<1700?(tv?'monitor':'notebook'):'monitor'}
   if(tv&&!poPerf(k).tv)k='monitor';return k}
 const poMio=()=>(ME&&D.paneles&&D.paneles[ME]&&D.paneles[ME].p)||{};
@@ -5313,10 +5323,10 @@ function poLay(k=poPant(),de){const m=poMio()[k],em=CFG&&CFG.panelOps||{};let l=
   if(!l){const x=em.p&&em.p[k]||em.b;if(Array.isArray(x)&&x.length){l=x;o='empresa'}}
   if(!l)l=PO_FAB.map(k=>({k}));if(de)de.o=o;return poLimpia(l)}
 function poIni(){if(poIni.ok)return;poIni.ok=1;Object.assign(ICN,{bloques:'<rect x="3.5" y="3.5" width="7" height="9" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="5" rx="1.6"/><rect x="13.5" y="11.5" width="7" height="9" rx="1.6"/><rect x="3.5" y="15.5" width="7" height="5" rx="1.6"/>',pantalla:'<rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M8.5 20h7M12 16.5V20"/>',izq:'<path d="M14.5 6l-6 6 6 6"/>',der:'<path d="M9.5 6l6 6-6 6"/>'})}
-function poVista(){poIni();{const b=document.body.classList;if(b.contains('po-tv')&&!b.contains('tv'))b.remove('po-tv')}const tv=document.body.classList.contains('po-tv'),ed=PO.ed&&!tv,de={},pa=ed?PO.pant:poPant(),P=poPerf(pa),l=ed?(PO.tmps[pa]||(PO.tmps[pa]=poLay(pa))):poLay(pa,de),edv=PO.edv;
+function poVista(){poIni();if(PO_VT&&!document.body.classList.contains('po-tv')&&!PO.vtFuera){document.body.classList.add('tv','po-tv');if(navigator.wakeLock&&!PO.wl)navigator.wakeLock.request('screen').then(l=>{PO.wl=l}).catch(()=>{})}{const b=document.body.classList;if(b.contains('po-tv')&&!b.contains('tv'))b.remove('po-tv')}const tv=document.body.classList.contains('po-tv'),ed=PO.ed&&!tv,de={},pa=ed?PO.pant:poPant(),P=poPerf(pa),l=ed?(PO.tmps[pa]||(PO.tmps[pa]=poLay(pa))):poLay(pa,de);
   const cab=`<div class="vhead po-cab"><div><h1>Panel</h1><p class="sub">${esc([l.some(b=>b.k==='reloj')?'':poDiaL(today()),CFG.nombre||(ORGINFO&&ORGINFO.name)||''].filter(Boolean).join(' · '))}</p></div><div class="tools">${ed?`<button type="button" class="btn ghost" data-po="fab">Volver al recomendado</button><button type="button" class="btn" data-po="x">Cancelar</button><button type="button" class="btn pri" data-po="ok">${ic('check')}Listo</button>`
-    :`${tv||readonly?'':'<button type="button" class="btn pri" data-new="tk">+ Ticket</button><button type="button" class="btn" data-new="trab">+ Visita</button>'}<button type="button" class="btn ghost" data-po="ed" title="Elegir los bloques, el orden y el tamaño">${ic('bloques')}Acomodar</button><button type="button" class="btn" data-po="tv" title="Sin menú ni buscador, para dejarlo en un monitor">${ic('pantalla')}${tv?'Salir del modo pantalla':'Modo pantalla'}</button>`}</div></div>`;
-  const blo=l.map((b,i)=>{const [n,,ico]=PO_B[b.k];PO.n=0;PO.h='';const cu=PO_R[b.k](b.w),c=PO.n,sinCab=(b.k==='reloj'||b.k==='flujo')&&!(ed&&edv==='a'),suelto=b.k==='flujo'&&!(ed&&edv==='a'),edA=ed&&edv==='a';
+    :`${tv||readonly?'':'<button type="button" class="btn pri" data-new="tk">+ Ticket</button><button type="button" class="btn" data-new="trab">+ Visita</button>'}<button type="button" class="btn ghost" data-po="ed" title="Elegir los bloques, el orden y el tamaño">${ic('bloques')}Acomodar</button>${tv||PO_VT?'':'<button type="button" class="btn ghost" data-po="vent" title="Una ventana aparte, para la tele o el monitor, mientras seguís trabajando en esta">'+ic('pantalla')+'Abrir para la tele</button>'}<button type="button" class="btn" data-po="tv" title="Sin menú ni buscador, para dejarlo en un monitor">${ic('pantalla')}${tv?'Salir del modo pantalla':'Modo pantalla'}</button>`}</div></div>`;
+  const blo=l.map((b,i)=>{const [n,,ico]=PO_B[b.k];PO.n=0;PO.h='';const cu=PO_R[b.k](b.w),c=PO.n,sinCab=(b.k==='reloj'||b.k==='flujo')&&!ed,suelto=b.k==='flujo'&&!ed,edA=ed;
     return`<section class="${suelto?'po-su':'panel'} po-b po-w${b.w} po-k-${b.k}${edA?' ed':''}" data-pob="${i}"${edA?' draggable="true"':''} aria-label="${n}">${edA?'<span class="po-no">No entra sin bajar</span>':''}${sinCab?'':`<header class="po-h"><h2>${ic(ico)}${n}${c?`<span class="po-c">${c}</span>`:''}</h2>${edA?`<span class="po-eb"><button type="button" class="icb" data-po="mv:${i}:-1" aria-label="Mover antes" title="Mover antes"${i?'':' disabled'}>${ic('izq')}</button><button type="button" class="icb" data-po="mv:${i}:1" aria-label="Mover después" title="Mover después"${i<l.length-1?'':' disabled'}>${ic('der')}</button><button type="button" class="btn sm po-tam" data-po="w:${i}" title="Cambiar el ancho">${(PO_W.find(w=>w[0]===b.w)||PO_W[1])[1]}</button><button type="button" class="icb" data-po="rm:${i}" aria-label="Sacar ${n}" title="Sacar">${ic('x')}</button></span>`:PO.h}</header>`}<div class="po-c0">${cu}</div></section>`}).join('');
   const fal=ed?Object.keys(PO_B).filter(k=>!l.some(b=>b.k===k)):[],nom=k=>PO_B[k][0];
   const grilla=`<div class="po-cq"><div class="po${ed?' ed':''}"${tv?` style="zoom:${P.z}"`:''}>${blo}</div></div>`;
@@ -5326,34 +5336,42 @@ function poVista(){poIni();{const b=document.body.classList;if(b.contains('po-tv
   const pants=`<div class="po-pant" role="group" aria-label="Pantalla que estás armando">${PO_P.map(p=>`<button type="button" class="${p.k===pa?'on':''}" data-po="pant:${p.k}" aria-pressed="${p.k===pa}"><b>${esc(p.n)}</b><span>${esc(p.d)}</span></button>`).join('')}</div>`;
   const aqui=poPant(),eq=`<label class="po-eq">Este equipo muestra el panel de <select id="po_eq">${[['','Automático ('+poPerf(aqui).n+')'],...PO_P.map(p=>[p.k,p.n])].map(([k,n])=>`<option value="${k}"${(lsGet('olumi.panelPant')||'')===k?' selected':''}>${esc(n)}</option>`).join('')}</select></label>`;
   const med=`<p class="po-med" id="poMed" aria-live="polite">Midiendo…</p>`;
-  const marco=`<div class="po-marco k-${pa}${edv==='b'?' mini':''}" data-cw="${P.cw}" data-ch="${P.ch}"><div class="po-esc">${grilla}</div><div class="po-pli" aria-hidden="true"><span>Hasta acá se ve sin bajar</span></div></div>`;
-  const lista=edv==='b'?`<ol class="po-lst" aria-label="Bloques, en orden">${l.map((b,i)=>`<li class="po-lr" data-pob="${i}" draggable="true"><span class="po-lr-n">${ic(PO_B[b.k][2])}<b>${nom(b.k)}</b></span><select data-pow="${i}" aria-label="Ancho de ${nom(b.k)}">${PO_W.map(([w,n])=>`<option value="${w}"${w===b.w?' selected':''}>${n}</option>`).join('')}</select><span class="po-eb"><button type="button" class="icb" data-po="mv:${i}:-1" aria-label="Subir ${nom(b.k)}"${i?'':' disabled'}>${ic('izq')}</button><button type="button" class="icb" data-po="mv:${i}:1" aria-label="Bajar ${nom(b.k)}"${i<l.length-1?'':' disabled'}>${ic('der')}</button><button type="button" class="icb" data-po="rm:${i}" aria-label="Sacar ${nom(b.k)}">${ic('x')}</button></span><span class="po-lr-f" data-pof="${i}"></span></li>`).join('')}</ol>`:'';
-  const ver=`<div class="seg po-edv" role="group" aria-label="Forma de acomodar (prueba)"><button type="button" class="${edv==='a'?'on':''}" data-po="edv:a">A · Sobre la pantalla</button><button type="button" class="${edv==='b'?'on':''}" data-po="edv:b">B · Lista y vista previa</button></div>`;
-  const gal=`<section class="po-gal" aria-label="Bloques para agregar"><h2>${fal.length?'Bloques para agregar':'Están todos los bloques puestos'}</h2><p class="hint">${edv==='a'?'Arrastrá un bloque para cambiarlo de lugar, o usá las flechas. El ancho se cambia con el botón de cada bloque.':'Ordená la lista (arrastrando o con las flechas) y elegí el ancho de cada bloque: a la derecha ves cómo queda.'} Se guarda para vos, en «${esc(P.n)}».</p>${fal.length?`<div class="po-gl">${fal.map(k=>`<button type="button" class="po-gi" data-po="add:${k}"><span class="po-pv k-${k}" aria-hidden="true"><i></i><i></i><i></i></span><span class="po-gt"><b>${PO_B[k][0]}${PO_FAB.includes(k)?' <em class="aj-rec">Recomendado</em>':''}</b><span>${PO_B[k][1]}</span></span></button>`).join('')}</div>`:''}${isBoss()&&!readonly?`<label class="po-emp"><input type="checkbox" id="po_emp"${PO.emp?' checked':''}><span><b>Usarlo en toda la empresa</b> · el panel de «${esc(P.n)}» de quien no armó el suyo</span></label>`:''}</section>`;
-  return cab+`<div class="po-arm">${pants}<div class="po-arm2">${ver}${eq}</div>${med}</div>`+(edv==='b'?`<div class="po-edb">${lista}<div class="po-prev">${marco}</div></div>`:marco)+gal}
+  const marco=`<div class="po-marco k-${pa}" data-cw="${P.cw}" data-ch="${P.ch}"><div class="po-esc">${grilla}</div><div class="po-pli" aria-hidden="true"><span>Hasta acá se ve sin bajar</span></div></div>`;
+  const gal=`<section class="po-gal" aria-label="Bloques para agregar"><h2>${fal.length?'Bloques para agregar':'Están todos los bloques puestos'}</h2><p class="hint">Arrastrá un bloque para cambiarlo de lugar, o usá las flechas. El ancho se cambia con el botón de cada bloque. Se guarda para vos, en «${esc(P.n)}».</p>${fal.length?`<div class="po-gl">${fal.map(k=>`<button type="button" class="po-gi" data-po="add:${k}"><span class="po-pv k-${k}" aria-hidden="true"><i></i><i></i><i></i></span><span class="po-gt"><b>${PO_B[k][0]}${PO_FAB.includes(k)?' <em class="aj-rec">Recomendado</em>':''}</b><span>${PO_B[k][1]}</span></span></button>`).join('')}</div>`:''}${isBoss()&&!readonly?`<label class="po-emp"><input type="checkbox" id="po_emp"${PO.emp?' checked':''}><span><b>Usarlo en toda la empresa</b> · el panel de «${esc(P.n)}» de quien no armó el suyo</span></label>`:''}</section>`;
+  return cab+`<div class="po-arm">${pants}<div class="po-arm2">${eq}</div>${med}</div>`+marco+gal}
 /* cuánto entra: se arma el panel al ancho de esa pantalla, se achica para que entre acá y se marca hasta dónde se ve sin bajar */
 function poMedir(){const m=document.querySelector('.po-marco');if(!m)return;const cw=+m.dataset.cw,ch=+m.dataset.ch,es=m.querySelector('.po-esc'),cab=m.querySelector('.po-cq');if(!es)return;
   const pe=m.parentElement,cs=getComputedStyle(pe),dis=(pe.clientWidth-parseFloat(cs.paddingLeft||0)-parseFloat(cs.paddingRight||0))||cw,s=Math.min(1,dis/cw);es.style.width=cw+'px';es.style.transform=s<1?`scale(${s})`:'';m.style.width=Math.round(cw*s)+'px';
   const h=es.offsetHeight;m.style.height=Math.max(Math.round(h*s),Math.round(ch*s)+28)+'px';const pli=m.querySelector('.po-pli');if(pli)pli.style.top=Math.round(ch*s)+'px';
   const top=es.getBoundingClientRect().top;let n=0;const bl=[...m.querySelectorAll('.po-b')];
-  bl.forEach((b,i)=>{const r=b.getBoundingClientRect(),ok=(r.bottom-top)/s<=ch+1;b.classList.toggle('fuera',!ok);if(ok)n++;const f=document.querySelector(`[data-pof="${b.dataset.pob}"]`);if(f)f.textContent=ok?'':'No entra'});
+  bl.forEach((b,i)=>{const r=b.getBoundingClientRect(),ok=(r.bottom-top)/s<=ch+1;b.classList.toggle('fuera',!ok);if(ok)n++;});
   const t=document.getElementById('poMed'),P=poPerf(PO.pant);if(t)t.innerHTML=bl.length?(n===bl.length?`<b>Entran los ${bl.length} bloques</b> en ${esc(P.n)} sin bajar.`:`<b>Entran ${n} de ${bl.length} bloques</b> en ${esc(P.n)} sin bajar. Los de abajo se ven bajando${P.tv?': en una pantalla de pared nadie baja, así que conviene sacarlos o achicarlos.':'.'}`):'Sin bloques.'}
 addEventListener('resize',()=>{if(PO.ed)poMedir()});
 VIEWS.hoy=function(){return isLead()?poVista():vHoy()};
 /* en modo pantalla: el mapa se abre en grande y tiene cómo volver; ir a cualquier otra pantalla sale del modo pantalla */
 {const v0=VIEWS.vivo;VIEWS.vivo=function(){const h=v0.apply(this,arguments);return document.body.classList.contains('po-tv')?`<button type="button" class="btn po-volver" data-po="volver">${ic('izq')}Volver al panel</button>`+h:h}}
 document.addEventListener('click',e=>{if(!document.body.classList.contains('po-tv'))return;const v=e.target.closest&&e.target.closest('#main [data-view]');if(v&&v.dataset.view!=='hoy'){const b=document.body.classList;b.remove('tv');b.remove('po-tv');if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}},true);
+function poVentana(){const u=k=>location.origin+location.pathname+'?pantalla='+k,P=PO_P.filter(p=>p.tv);
+  const w=document.createElement('div');w.className='sigwrap po-dlg';w.id='poVen';w.innerHTML=`<div class="sigbox" role="dialog" aria-modal="true" aria-labelledby="poVenT"><h3 id="poVenT">Abrir el panel en otra ventana</h3>
+    <p class="po-dlg-p">Se abre una ventana aparte, siempre en el Panel y en modo pantalla, con el armado de la pantalla que elijas. Esta ventana sigue como está.</p>
+    <ol class="po-pasos"><li>Conectá la tele como <b>pantalla extendida</b> (no duplicada).</li><li>Arrastrá la ventana nueva a la tele y tocala una vez: queda en pantalla completa.</li><li>También podés guardar el enlace como favorito, o abrirlo en la compu que esté en la tele.</li></ol>
+    <div class="po-mot">${P.map(p=>`<div class="po-ven"><span><b>${esc(p.n)}</b> <span class="muted">${esc(p.d)}</span></span><button type="button" class="btn sm pri" data-pov="abrir:${p.k}">Abrir ventana</button><button type="button" class="btn sm ghost" data-pov="copiar:${p.k}">Copiar enlace</button></div>`).join('')}</div>
+    <div class="actions"><button type="button" class="btn" data-pov="x">Cerrar</button></div></div>`;
+  document.body.appendChild(w);const fin=()=>{w.remove();document.removeEventListener('keydown',kd,true)},kd=e=>{if(e.key==='Escape'){e.stopPropagation();fin()}};document.addEventListener('keydown',kd,true);
+  w.addEventListener('click',async e=>{const t=e.target.closest('[data-pov]');if(e.target===w)return fin();if(!t)return;const [a,k]=t.dataset.pov.split(':');
+    if(a==='x')return fin();if(a==='abrir'){window.open(u(k),'olumi-panel-'+k);fin();return}
+    if(a==='copiar'){try{await navigator.clipboard.writeText(u(k));toast('Enlace copiado: '+poPerf(k).n)}catch(_){prompt('Copiá el enlace',u(k))}}});
+  setTimeout(()=>{const b=w.querySelector('[data-pov^="abrir"]');if(b)b.focus()},30)}
 function poTv(on){const b=document.body;b.classList.toggle('tv',on);b.classList.toggle('po-tv',on);PO.ed=false;
   if(on){if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});if(navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>{PO.wl=l}).catch(()=>{})}
   else{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});if(PO.wl){PO.wl.release().catch(()=>{});PO.wl=null}}
   window.scrollTo(0,0);sr()}
-document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('po-tv'))poTv(false)});
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('po-tv')&&!PO_VT)poTv(false)});
 document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('[data-po]');if(!t||t.disabled)return;e.preventDefault();e.stopPropagation();
   const [k,a,b,c]=t.dataset.po.split(':'),L=PO.tmp;
-  if(k==='ed'){PO.pant=poPant();PO.tmps={};PO.tmp=PO.tmps[PO.pant]=poLay(PO.pant);PO.ed=true;PO.emp=false;PO.edv=(lsGet('olumi.panelEdv')==='b'?'b':'a');sr();return}
+  if(k==='ed'){PO.pant=poPant();PO.tmps={};PO.tmp=PO.tmps[PO.pant]=poLay(PO.pant);PO.ed=true;PO.emp=false;sr();return}
   if(k==='x'){PO.ed=false;PO.tmp=null;PO.tmps={};sr();return}
   if(k==='pant'){PO.pant=a;PO.tmp=PO.tmps[a]||(PO.tmps[a]=poLay(a));sr();return}
-  if(k==='edv'){PO.edv=a==='b'?'b':'a';lsSet('olumi.panelEdv',PO.edv);sr();return}
   if(k==='fab'){PO.tmp=PO.tmps[PO.pant]=PO_FAB.map(x=>({k:x,w:PO_B[x][3]}));sr();return}
   if(k==='ok'){const emp=!!(document.getElementById('po_emp')||{}).checked&&isBoss()&&!readonly,T=PO.tmps,pa=PO.pant,fabS=JSON.stringify(PO_FAB.map(x=>({k:x,w:PO_B[x][3]})));PO.ed=false;PO.tmp=null;PO.tmps={};
     /* lo que se armó en cada pantalla tocada; lo que quedó igual al recomendado (y no hay uno de la empresa) no se guarda */
@@ -5370,7 +5388,8 @@ document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.c
   if(k==='w'&&L){const i=+a,n=PO_W.findIndex(w=>w[0]===L[i].w);L[i].w=PO_W[(n+1)%PO_W.length][0];sr();return}
   if(k==='rm'&&L){const n=performance.now();if(n-(PO.trm||0)<450)return;PO.trm=n;L.splice(+a,1);sr();return}   /* el rebote no saca también el bloque que quedó debajo del dedo */
   if(k==='add'&&L){L.push({k:a,w:PO_B[a][3]});sr();return}
-  if(k==='tv'){poTv(!document.body.classList.contains('po-tv'));return}
+  if(k==='tv'){const on=!document.body.classList.contains('po-tv');if(PO_VT)PO.vtFuera=!on;poTv(on);return}
+  if(k==='vent'){poVentana();return}
   if(k==='rango'){PO.rango=a;sr();return}
   if(k==='mapa'){poIni();VIEW='vivo';lsSet('crm.view',VIEW);render();window.scrollTo(0,0);return}
   if(k==='volver'){VIEW='hoy';lsSet('crm.view',VIEW);render();window.scrollTo(0,0);return}
@@ -5384,12 +5403,11 @@ document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.c
     if(k==='conf'){t.disabled=true;const col=a==='j'?'trabajos':'eventos',r=D[col][b];if(!r)return;const n={...r,tentativo:false,actualizado:Date.now()};delete n.avalNo;await put(col,b,n);D[col][b]=n;arrDirty();toast('Confirmado');sr();return}
   }catch(x){if(!(x&&x.code==='loading'))handleErr(x);sr()}},true);   /* en captura: un botón del panel dentro de una fila que abre su ficha no abre también la ficha */
 /* arrastrar para reordenar (compu) */
-document.addEventListener('dragstart',e=>{const s=PO.ed&&e.target.closest&&e.target.closest('.po-b.ed,.po-lr');if(!s)return;PO.dr=+s.dataset.pob;e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain','po')}catch(_){}s.classList.add('mov')});
-document.addEventListener('dragover',e=>{if(PO.dr==null)return;const s=e.target.closest&&e.target.closest('.po-b.ed,.po-lr');if(!s)return;e.preventDefault();document.querySelectorAll('.po-b.sobre').forEach(x=>x!==s&&x.classList.remove('sobre'));if(+s.dataset.pob!==PO.dr)s.classList.add('sobre')});
-document.addEventListener('drop',e=>{if(PO.dr==null)return;const s=e.target.closest&&e.target.closest('.po-b.ed,.po-lr');if(s&&PO.tmp){e.preventDefault();const a=PO.dr,b=+s.dataset.pob;if(a!==b){const [x]=PO.tmp.splice(a,1);PO.tmp.splice(b,0,x)}}PO.dr=null;sr()});
+document.addEventListener('dragstart',e=>{const s=PO.ed&&e.target.closest&&e.target.closest('.po-b.ed');if(!s)return;PO.dr=+s.dataset.pob;e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain','po')}catch(_){}s.classList.add('mov')});
+document.addEventListener('dragover',e=>{if(PO.dr==null)return;const s=e.target.closest&&e.target.closest('.po-b.ed');if(!s)return;e.preventDefault();document.querySelectorAll('.po-b.sobre').forEach(x=>x!==s&&x.classList.remove('sobre'));if(+s.dataset.pob!==PO.dr)s.classList.add('sobre')});
+document.addEventListener('drop',e=>{if(PO.dr==null)return;const s=e.target.closest&&e.target.closest('.po-b.ed');if(s&&PO.tmp){e.preventDefault();const a=PO.dr,b=+s.dataset.pob;if(a!==b){const [x]=PO.tmp.splice(a,1);PO.tmp.splice(b,0,x)}}PO.dr=null;sr()});
 document.addEventListener('dragend',()=>{if(PO.dr!=null){PO.dr=null;sr()}});
-document.addEventListener('change',e=>{const t=e.target;if(!t)return;if(t.id==='po_emp')PO.emp=t.checked;if(t.id==='po_eq'){lsSet('olumi.panelPant',t.value);if(!t.value)try{localStorage.removeItem('olumi.panelPant')}catch(_){};sr()}
-  if(t.dataset&&t.dataset.pow!=null&&PO.tmp){PO.tmp[+t.dataset.pow].w=+t.value;sr()}});
+document.addEventListener('change',e=>{const t=e.target;if(!t)return;if(t.id==='po_emp')PO.emp=t.checked;if(t.id==='po_eq'){lsSet('olumi.panelPant',t.value);if(!t.value)try{localStorage.removeItem('olumi.panelPant')}catch(_){};sr()}});
 /* el reloj anda solo; cada minuto se rehace el panel (lo que pasa de «agendado» a «atrasado») */
 setInterval(()=>{if(VIEW!=='hoy')return;const r=document.getElementById('poReloj'),d=new Date(),m=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
   if(r&&r.textContent!==m)r.textContent=m;if(PO.min&&PO.min!==m&&!PO.ed&&!SH&&!document.getElementById('poDlg')&&document.querySelector('.po'))sr();PO.min=m},1000);
@@ -5404,6 +5422,20 @@ function poPryHtml(id){const p=D.proyectos[id];if(!p)return'';const s=poDias(id)
     <p class="hint" style="margin:0">${s.tope?`${s.tot} de ${s.tope} días`:'Sin días proyectados'} · ${[pl(s.u,'usado','usados'),s.a?pl(s.a,'agendado','agendados'):'',s.t?pl(s.t,'tentativo','tentativos'):'',s.ex?pl(s.ex,'extra avalado','extras avalados'):''].filter(Boolean).join(' · ')}${s.tope?'':'. Poné los días proyectados arriba para que agendar uno de más pida el aval.'}</p>
     ${ex.map(x=>`<div class="item"><span class="grow"><b>${pl(n0(x.dias)||1,'día extra','días extra')} · ${esc(PO_MOT[x.motivo]||'')}</b><br><small class="muted">${esc(x.nota||'')} · pidió ${esc(personName(x.pide).replace(' (vos)',''))}${x.por&&x.estado!=='pendiente'?`, ${x.estado==='aprobado'?'avaló':'no avaló'} ${esc(personName(x.por).replace(' (vos)',''))}`:''} · ${fdZ(x.pedidoEn)}</small></span><span class="tag ${x.estado==='aprobado'?'t-ok':x.estado==='pendiente'?'t-warn':'t-none'}">${x.estado==='aprobado'?'Avalado':x.estado==='pendiente'?'Espera aval':'Sin aval'}</span></div>`).join('')}</section>`}
 {const s0=sheetPry;sheetPry=function(id,p){const h=s0(id,p),d='<details class="more pr-datos">';return id&&h.includes(d)?h.replace(d,poPryHtml(id)+d):h}}
+/* ---------- lo confirmado en el calendario pasa solo a orden de trabajo (Christian 28/11 22:09: «sí, si tiene cliente u obra») ----------
+   Cuando un evento deja de ser tentativo (desde el calendario, su ficha o el Panel) y tiene obra o cliente, se arma el trabajo con su fecha,
+   hora, duración y quién va, y el evento queda enlazado (no se borra: si vino de Google, no vuelve a aparecer repetido).
+   La obra sale del evento, o del número al principio del título («3111 - …», como se anota en Google Calendar). */
+function poEvObra(e){if(e.proyectoId&&D.proyectos[e.proyectoId])return e.proyectoId;const m=agNum(e.titulo);if(!m)return'';
+  const p=arr('proyectos').find(p=>String(p.numero||'')===m&&(p.estado||'activo')!=='perdido');return p?p.id:''}
+async function poEvConf(id,antes,nuevo){const e={...antes,...nuevo};if(!e||!antes||!antes.tentativo||e.tentativo||(e.trabajoId&&D.trabajos[e.trabajoId])||evPasado(e)||readonly||ROLE==='subcontratista')return;
+  const pry=poEvObra(e),cli=e.clienteId||(pry&&D.proyectos[pry].clienteId)||'';if(!pry&&!cli)return;
+  const nid=uid(),j={titulo:e.titulo||'',clienteId:cli,proyectoId:pry,fecha:e.fecha||today(),hora:e.hora||'09:00',duracion:n0(e.duracion)||2,tecnicos:e.de?[e.de]:(ME?[ME]:[]),
+    estado:'programado',notas:[e.notas,e.lugar?'Lugar: '+e.lugar:'',e.origen==='google'?'(Venía de Google Calendar)':''].filter(Boolean).join('\n'),creado:Date.now(),actualizado:Date.now(),fotos:[],planos:[],ticketId:'',desdeEv:id,auto:'confirmado'};
+  PO.omite++;try{await put('trabajos',nid,j);D.trabajos[nid]=j;const x={...(D.eventos[id]||{}),...e,trabajoId:nid,pasadoEn:Date.now(),pasadoPor:ME||''};D.eventos[id]=x;await put('eventos',id,x);
+    toast('Confirmado · quedó la orden de trabajo'+(pry?' de la obra '+(D.proyectos[pry].numero||''):''))}catch(x){handleErr(x)}finally{PO.omite--}sr()}
+{const p1=patch;patch=async function(col,id,f){const a=col==='eventos'&&D.eventos[id]?{...D.eventos[id]}:null;const r=await p1.apply(this,arguments);if(a&&f&&f.tentativo===false)try{await poEvConf(id,a,f)}catch(_){}return r}}
+{const q1=put;put=async function(col,id,d){const a=col==='eventos'&&D.eventos[id]?{...D.eventos[id]}:null;const r=await q1.apply(this,arguments);if(a&&d&&!d.tentativo&&a.tentativo)try{await poEvConf(id,a,d)}catch(_){}return r}}
 /* === fin 1.53x === */
 /* === 1.53y · bandeja: los correos y mensajes se leen claros (Christian 28/11: «así no se entiende nada») ===
    - Arriba: qué es (coordinación, presupuesto, falla…), el resumen y lo que se sacó del texto (fechas, lugares, montos).
@@ -5521,6 +5553,40 @@ function emAccion(o){if(!o||o.canal!=='mail'||o.tipo==='informe')return o;const 
   const r=emLeer(o),u=r.partes[0],t=o.canal==='mail'&&u?[emFix(o.resumen||''),u.t].filter(Boolean).join('\n\n'):'',tmp=t?{...o,texto:t,titulo:emFix(o.titulo||r.asunto||'')}:o;D.entradas[id]=tmp;
   try{return await a0.apply(this,arguments)}finally{if(D.entradas[id]===tmp)D.entradas[id]=o}}}
 /* === fin 1.53y === */
+/* === 1.53z · errores de los clientes y colores del calendario (Christian 28/11 22:09: «hacé todas en orden») ===
+   1. Si a alguien le falla algo, la app lo avisa al Panel Unity Tech: qué falló, en qué pantalla, en qué versión y en qué navegador.
+      Sin datos del cliente: el texto se limpia (correos, teléfonos, números largos y enlaces) antes de salir. Tope por sesión.
+   2. En el calendario, los bloques de color claro (amarillo, naranja, celeste) llevan letra oscura, como Google Calendar. (prefijos err- y ec-) */
+const ERR={n:0,v:new Map(),ver:'1.53z',lista:null,cargando:false};
+const errLimpia=m=>String(m==null?'':m).replace(/^Uncaught (\w*Error: )?/,'').replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g,'[correo]').replace(/https?:\/\/[^\s)'"]+/g,u=>{try{const x=new URL(u);return x.origin+x.pathname}catch(e){return'[enlace]'}}).replace(/\+?\d[\d\s().-]{6,}\d/g,'[número]').replace(/\s+/g,' ').trim().slice(0,300);
+function errManda(m,d){try{if(typeof SB==='undefined'||!SB||!ORG)return;m=errLimpia(m);if(!m||/ResizeObserver|Script error|Load failed|NetworkError|Failed to fetch|AbortError|The operation was aborted|cancelled|Importing a module script failed/i.test(m))return;
+  const v=String(typeof VIEW!=='undefined'?VIEW:'').slice(0,40),k=m+'|'+v;if(Date.now()-(ERR.v.get(k)||0)<10*60e3||ERR.n>=15)return;ERR.v.set(k,Date.now());ERR.n++;
+  const ua=navigator.userAgent,so=/iPhone|iPad/.test(ua)?'iOS':/Android/.test(ua)?'Android':/Mac/.test(ua)?'Mac':/Windows/.test(ua)?'Windows':'otro',br=/Edg\//.test(ua)?'Edge':/Chrome\//.test(ua)?'Chrome':/Firefox\//.test(ua)?'Firefox':/Safari\//.test(ua)?'Safari':'otro';
+  const ap=/\/beta\//.test(location.pathname)?'olumi-beta':window.Capacitor?'olumi-iphone':'olumi';
+  SB.rpc('reportar_error',{o:ORG,m,d:errLimpia(d),v,ver:ERR.ver,nav:br+' · '+so,ap}).then(()=>{},()=>{})}catch(_){}}
+addEventListener('error',e=>{const x=e.error;errManda(e.message||(x&&x.message),(x&&x.stack||'').split('\n').slice(0,2).join(' ')||String(e.filename||'').split('/').pop()+':'+(e.lineno||''))});
+addEventListener('unhandledrejection',e=>{const r=e.reason;if(r&&(r.code==='loading'||r.name==='AbortError'))return;errManda(r&&(r.message||r.code)||r,(r&&r.stack||'').split('\n').slice(0,2).join(' '))});
+/* lo que la app ya atrapa y muestra («Algo falló…»): también se avisa, salvo la falta de señal y los permisos */
+{const h0=handleErr;handleErr=function(x){try{const s=String(x&&(x.message||x.code)||x||'');if(x&&x.code!=='loading'&&!/network|fetch|offline|conexi|señal|permission|permiso|42501|JWT|row-level/i.test(s))errManda('Aviso: '+s,String(x&&x.code||''))}catch(_){}return h0.apply(this,arguments)}}
+/* el Panel Unity Tech: errores de los últimos 7 días, de todas las empresas */
+/* lo que dice el navegador, en castellano (el original queda al pasar el mouse) */
+const errHumano=m=>String(m||'').replace(/^(Aviso: )?(?:\w*Error: )?/,'$1').replace(/Cannot read propert(?:y|ies) of (?:undefined|null)(?: \(reading '([^']+)'\))?/g,(_,k)=>'faltaba un dato'+(k?` al leer «${k}»`:'')).replace(/Cannot set propert(?:y|ies) of (?:undefined|null)(?: \(setting '([^']+)'\))?/g,(_,k)=>'faltaba un dato'+(k?` al guardar «${k}»`:'')).replace(/([\w$.]+) is not defined/g,'no existe «$1»').replace(/([\w$.]+) is not a function/g,'«$1» no se puede usar así').replace(/\b(undefined|null|NaN)\b/g,'(vacío)');
+async function errCarga(){ERR.cargando=true;try{const {data,error}=await SB.rpc('admin_errores',{dias:7});ERR.lista=error?[]:data||[]}catch(_){ERR.lista=[]}ERR.cargando=false;sr()}
+{const a0=vAdmin;vAdmin=function(){const h=a0.apply(this,arguments);if(!ISADMIN||!ADM)return h;if(!ERR.lista){if(!ERR.cargando)errCarga();return h}
+  const l=ERR.lista,tot=l.reduce((s,e)=>s+n0(e.veces),0);
+  return h+`<section class="panel err-p" aria-label="Errores en las apps"><header class="err-h"><h2>Errores en las apps <span class="muted">· últimos 7 días</span></h2><button class="btn sm ghost" data-act="errrec">Actualizar</button></header>
+    ${l.length?`<p class="hint">${pl(l.length,'error distinto','errores distintos')} · ${pl(tot,'vez','veces')} en total. Sin datos de los clientes: solo qué falló y dónde.</p><div class="tablewrap"><table><thead><tr><th>Último</th><th>Empresa</th><th>Qué falló</th><th>Pantalla</th><th>Versión y equipo</th><th class="n">Veces</th></tr></thead><tbody>${l.map(e=>`<tr><td>${esc(new Date(e.ultimo).toLocaleString('es-UY',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}))}</td><td>${esc(e.empresa||'—')}</td><td class="err-m" title="${esc(e.mensaje)}"><b>${esc(errHumano(e.mensaje))}</b>${e.donde?`<small class="muted">${esc(errHumano(e.donde))}</small>`:''}</td><td>${esc(e.vista||'—')}</td><td>${esc([e.app,e.version,e.navegador].filter(Boolean).join(' · '))}</td><td class="n">${n0(e.veces)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="hint">Ningún error en los últimos 7 días.</p>'}</section>`}}
+VIEWS.admin=vAdmin;
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="errrec"]');if(!b)return;e.preventDefault();e.stopPropagation();ERR.lista=null;errCarga()},true);
+/* colores del calendario: ¿el color del bloque es claro? (se calcula una vez por color y por tema) */
+const EC={c:new Map(),raf:0};
+function ecClaro(col){const k=col+'|'+(document.documentElement.dataset.mode||'');if(EC.c.has(k))return EC.c.get(k);let ok=false;
+  try{const i=document.createElement('i');i.style.cssText='position:absolute;width:0;height:0;color:'+col;document.body.appendChild(i);const c=getComputedStyle(i).color;i.remove();
+    const m=c.match(/[\d.]+/g);if(m&&m.length>=3){let v=m.slice(0,3).map(Number);if(/color\(/.test(c))v=v.map(x=>x*255);const L=v.map(x=>{x/=255;return x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4)});ok=.2126*L[0]+.7152*L[1]+.0722*L[2]>.28}}catch(_){}
+  EC.c.set(k,ok);return ok}
+function ecPinta(){EC.raf=0;document.querySelectorAll('#main [style*="--ec"],#sheet [style*="--ec"]').forEach(el=>{const c=el.style.getPropertyValue('--ec').trim();el.classList.toggle('ec-claro',!!c&&!el.classList.contains('tent')&&ecClaro(c))})}
+new MutationObserver(()=>{if(!EC.raf)EC.raf=requestAnimationFrame(ecPinta)}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['data-mode','style']});
+/* === fin 1.53z === */
 async function fjNumPres(q){try{if(!q.oportunidadId)return'';{const n=CRMC().cotNum===false?'':qNumOp(q);if(n||CRMC().cotNum===false)return n}if(!CRMC().cotNum)return'';let o=D.oportunidades[q.oportunidadId];if(!o)return'';
   if(!o.numero){const n=opNumNuevo();await put('oportunidades',q.oportunidadId,{...o,numero:n});o={...o,numero:n}}
   return qNumOp({oportunidadId:q.oportunidadId})||''}catch(e){return''}}
