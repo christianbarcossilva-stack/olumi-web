@@ -8812,7 +8812,7 @@ function renderSide(){
     ${p.escala?'':'<p class="hint">Sin escala: los recorridos no muestran metros. Usá “Escala”.</p>'}
     <h3 style="margin-top:18px">Versiones</h3><div class="pv-list"><div><span class="grow">Actual</span><span class="muted">${fdate(localISO(new Date(n0(p.actualizado||p.creado))))}</span>${p.original?`<a href="${esc(blobUrl(p.original.id))}" target="_blank" rel="noopener">PDF</a>`:''}</div>
       ${(p.versiones||[]).slice().reverse().map((v,i)=>`<div><span class="grow">Versión ${(p.versiones||[]).length-i}</span><span class="muted">${fdate(localISO(new Date(n0(v.at))))}</span><a href="${esc(blobUrl(v.img&&v.img.id))}" target="_blank" rel="noopener">Ver</a></div>`).join('')}</div>
-    ${ed?`<div class="actions" style="margin-top:10px"><label class="btn upl">Subir versión nueva<input type="file" accept="image/*,application/pdf" data-up="planover"></label><button class="btn ghost" data-act="pvrename">Cambiar nombre</button><button class="btn ghost danger" data-act="pvdelplan">Borrar plano</button></div>`:''}`;
+    ${ed?`<div class="actions" style="margin-top:10px"><label class="btn upl">Subir versión nueva<input type="file" accept="image/*,application/pdf" data-up="planover"></label><button class="btn ghost" data-act="pvrename">Cambiar nombre</button><button class="btn ghost" data-act="pvmover">Pasar a otro proyecto</button><button class="btn ghost danger" data-act="pvdelplan">Borrar plano</button></div>`:''}`;
 }
 document.addEventListener('input',e=>{const t=e.target;if(!PV||!t.dataset)return;
   if(t.dataset.pvq&&PV.sel){const k=t.dataset.pvq,v=t.value;const p=curPlan();const q=(p.puntos||[]).find(x=>x.id===PV.sel.id);if(!q)return;q[k]=v;PV.dirty=true;savePlanSoon();if(k!=='notas')drawPv()}
@@ -10731,6 +10731,19 @@ async function fxCompartir(){const sh=document.getElementById('sheet');if(!sh||!
 {const _c=campoAct;campoAct=async function(k,el,arg){if(k==='shpdf'){await fxCompartir();return true}return _c(k,el,arg)}}
 ICACT.shpdf='pdf';
 /* === fin 1.54c === */
+/* === 1.54d · Planos: dibujar uno desde la pestaña y pasarlo a un proyecto (Christian 2/12: «tenemos que tener el editor, por si tenemos que hacer uno y cargarlo a un proyecto») === */
+const plDestinos=()=>[...arr('proyectos').filter(p=>(p.estado||'activo')==='activo').sort((a,b)=>pryLabel(a).localeCompare(pryLabel(b),'es')).map(p=>['pry:'+p.id,'Proyecto · '+pryLabel(p)+(cliName(p.clienteId)?' · '+cliName(p.clienteId):'')]),
+  ...arr('clientes').sort((a,b)=>(a.nombre||'').localeCompare(b.nombre||'','es')).map(c=>['cli:'+c.id,'Para cotizar · '+(c.nombre||'Cliente')])];
+{const _c=campoAct;campoAct=async function(k,el,arg){
+  if(k==='pldibujar'){const [t,id]=String($('#pl_dest')?.value||'').split(':');const carpeta=$('#pl_carp')?.value||'';
+    await croquisNuevo(t==='pry'?{pryId:id,carpeta}:{cliId:t==='cli'?id:'',carpeta});return true}
+  if(k==='pvmover'){const p=curPlan();if(!p)return true;$('#pvMover')?.remove();const cur=p.proyectoId&&D.proyectos[p.proyectoId]?'pry:'+p.proyectoId:p.clienteId?'cli:'+p.clienteId:'';
+    $('#pvSide').insertAdjacentHTML('beforeend',`<div class="actions" id="pvMover" style="margin-top:8px"><select id="pv_dest" aria-label="A qué proyecto o cliente pasa"><option value="">Sin proyecto ni cliente</option>${opts(plDestinos(),cur)}</select><button class="btn pri" data-act="pvmoverok">Pasar</button></div>`);$('#pv_dest').focus();return true}
+  if(k==='pvmoverok'){const [t,id]=String($('#pv_dest')?.value||'').split(':');const pry=t==='pry'?D.proyectos[id]:null;
+    mutPlan(p=>{p.proyectoId=pry?id:'';p.clienteId=pry?(pry.clienteId||''):(t==='cli'?id:'')});renderPv();toast(pry?'El plano pasó al proyecto '+pryLabel(pry):t==='cli'?'El plano quedó para cotizar de '+cliName(id):'El plano quedó sin proyecto');return true}
+  return _c(k,el,arg)}}
+ICACT.pldibujar='editar';
+/* === fin 1.54d === */
 function relItemsToLines(r,mon,out){
   const isM=s=>/\b(m|mts?|metros?)\b/i.test(s||'');
   (r.items||[]).forEach(it=>{if(!it.desc)return;const cant=n0(it.cant)||1;const q=qn(it.desc);
@@ -10992,7 +11005,7 @@ function relPlanosHtml(id,r){
     ${pls.length?`<div class="planthumbs">${pls.map(p=>{const s=planStats(p);return`<button type="button" class="planthumb" data-act="plan:${p.id}"><img data-blob="${esc(p.img&&p.img.id||'')}" src="${esc(blobUrl(p.img&&p.img.id))}" alt="" loading="lazy"><b>${esc(p.nombre||'Plano')}</b><span class="muted">${s.total} punto${s.total===1?'':'s'}${Object.keys(s.metros).length?' · '+fmtM(Object.values(s.metros).reduce((a,b)=>a+b,0)):''}${p.croquis?' · croquis':''}</span></button>`}).join('')}</div>`:''}
     ${AS&&!readonly?`<div class="actions"><button type="button" class="btn pri" data-act="croquis">${ic('editar','in')}Dibujar croquis</button><label class="btn upl">Subir plano (PDF o foto)<input type="file" accept="image/*,application/pdf" data-up="planoint" data-rel="${esc(id||'')}" data-pry="${esc(r.proyectoId||'')}"></label></div><p class="busy" id="plBusy" hidden></p>`:''}</section>`;
 }
-async function croquisNuevo({relId,pryId}){
+async function croquisNuevo({relId,pryId,cliId,carpeta}){
   if(!AS){toast('Necesitás permiso de edición para dibujar.');return}
   const W=2000,H=1400;const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
   g.fillStyle='#fff';g.fillRect(0,0,W,H);g.strokeStyle='#E6E4DE';g.lineWidth=1;
@@ -11000,8 +11013,8 @@ async function croquisNuevo({relId,pryId}){
   const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.8));
   let up;try{up=await AS.upload(blob,{type:'image/jpeg'})}catch(e){toast(upErr(e));return}
   const r=relId?D.relevamientos[relId]:null,pry=pryId?D.proyectos[pryId]:null;
-  const n=arr('planos').filter(p=>p.croquis&&((relId&&p.relevamientoId===relId)||(pryId&&p.proyectoId===pryId))).length+1;
-  const id=uid();const doc={nombre:'Croquis '+n,proyectoId:pryId||(r&&r.proyectoId)||'',relevamientoId:relId||'',clienteId:(pry&&pry.clienteId)||(r&&r.clienteId)||'',img:{id:up.id,w:W,h:H},croquis:true,original:null,versiones:[],escala:null,puntos:[],recorridos:[],dibujo:[],creado:Date.now(),actualizado:Date.now(),por:ME||''};
+  const n=arr('planos').filter(p=>p.croquis&&((relId&&p.relevamientoId===relId)||(pryId&&p.proyectoId===pryId)||(!relId&&!pryId&&(p.clienteId||'')===(cliId||'')&&!p.proyectoId))).length+1;
+  const id=uid();const doc={nombre:'Croquis '+n,proyectoId:pryId||(r&&r.proyectoId)||'',relevamientoId:relId||'',clienteId:(pry&&pry.clienteId)||(r&&r.clienteId)||cliId||'',carpeta:String(carpeta||'').trim(),img:{id:up.id,w:W,h:H},croquis:true,original:null,versiones:[],escala:null,puntos:[],recorridos:[],dibujo:[],creado:Date.now(),actualizado:Date.now(),por:ME||''};
   await put('planos',id,doc);D.planos[id]=doc;
   openPlan(id);PV.mode='dibujo';PV.dtool='pared';PV.dcol=DCOLS[0][0];renderPv(true);toast('Croquis creado: dibujá las paredes tocando cada esquina y “Terminar”.');
 }
@@ -12314,16 +12327,16 @@ var PLQ='',PLF='curso';
     const head=`<div class="vhead"><div><h1>Planos</h1><p class="sub">${pl.length} plano${pl.length===1?'':'s'} · el original queda intacto: lo que marcás va encima</p></div></div>
       <div class="pl-bar"><input type="search" class="tfq" id="pl_q" data-plq value="${esc(PLQ)}" placeholder="Buscar por proyecto, cliente, plano o carpeta" aria-label="Buscar planos">
       <div class="seg" role="tablist">${[['curso','En curso'],['cotizar','Para cotizar'],['todos','Todos']].map(([k,n])=>`<button role="tab" class="${PLF===k?'on':''}" aria-selected="${PLF===k}" data-plf="${k}">${n}</button>`).join('')}</div></div>
-      ${AS&&!readonly?`<div class="panel pl-up"><b>${ic('planos','in')}Subir planos</b><select id="pl_dest" aria-label="A qué proyecto o cliente"><option value="">¿De qué proyecto o cliente?</option><optgroup label="Proyectos en curso">${opts(dests,'')}</optgroup><optgroup label="Para cotizar (todavía sin proyecto)">${opts(arr('clientes').sort((a,b)=>(a.nombre||'').localeCompare(b.nombre||'','es')).map(c=>['cli:'+c.id,c.nombre||'Cliente']),'')}</optgroup></select>
+      ${AS&&!readonly?`<div class="panel pl-up"><b>${ic('planos','in')}Agregar planos</b><select id="pl_dest" aria-label="A qué proyecto o cliente"><option value="">¿De qué proyecto o cliente?</option><optgroup label="Proyectos en curso">${opts(dests,'')}</optgroup><optgroup label="Para cotizar (todavía sin proyecto)">${opts(arr('clientes').sort((a,b)=>(a.nombre||'').localeCompare(b.nombre||'','es')).map(c=>['cli:'+c.id,c.nombre||'Cliente']),'')}</optgroup></select>
         <input type="text" id="pl_carp" placeholder="Carpeta (opcional): Torre del puerto · Piso 3" aria-label="Carpeta" list="pl_carps"><datalist id="pl_carps">${[...new Set(pl.map(p=>p.carpeta).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
-        <label class="btn pri upl">${ic('sumar','in')}Elegir archivos<input type="file" accept="image/*,application/pdf" multiple data-plup="form"></label><p class="busy" id="plOpBusy" hidden></p></div>`:''}`;
+        <button type="button" class="btn" data-act="pldibujar">${ic('editar','in')}Dibujar uno</button><label class="btn pri upl">${ic('sumar','in')}Elegir archivos<input type="file" accept="image/*,application/pdf" multiple data-plup="form"></label><p class="busy" id="plOpBusy" hidden></p></div>`:''}`;
     const bloquePry=({p,ps})=>{const av=pryAvance(p.id),pe=ps.reduce((n,x)=>n+(x.puntos||[]).filter(q=>q.tipo==='pend'&&q.estado==='pendiente').length,0);
       return`<section class="panel pl-pry"><header><div class="grow"><h3>${pryNumOf(p)?`<span class="code">${esc(pryNumOf(p))}</span> `:''}${esc(pryTitulo(p))}</h3><span class="muted">${esc(cliName(p.clienteId)||'')}${p.direccion?' · '+esc(p.direccion):''}${pe?` · <span class="pl-pe">${pe} pendiente${pe===1?'':'s'}</span>`:''}</span></div>
         <button class="jbi" data-open="pry:${p.id}" title="Abrir el proyecto" aria-label="Abrir el proyecto">${ic('abrir')}</button>${subir('pry:'+p.id)}</header>
         ${av.t?`<div class="bar" style="--bc:var(--ok)"><span class="lbl">Avance de la instalación</span><span class="val">${av.d} de ${av.t} · ${av.pct}%</span><div class="trk"><div class="fil" style="width:${Math.max(2,av.pct)}%"></div></div></div>`:''}${porCarpeta(ps)}</section>`};
     const bloqueCli=([c,ps])=>`<section class="panel pl-pry"><header><div class="grow"><h3>${esc(cliName(c)||'Sin cliente')}</h3><span class="muted">Para cotizar · todavía sin proyecto</span></div>${c?`<button class="jbi" data-open="cli:${esc(c)}" title="Abrir el cliente" aria-label="Abrir el cliente">${ic('abrir')}</button>`:''}${c?subir('cli:'+c):''}</header>${porCarpeta(ps)}</section>`;
     let body='';
-    if(PLF!=='cotizar')body+=prys.length?prys.map(bloquePry).join(''):(PLF==='curso'?`<p class="muted">Ningún proyecto en curso tiene planos todavía. Subilos acá arriba o desde el proyecto.</p>`:'');
+    if(PLF!=='cotizar')body+=prys.length?prys.map(bloquePry).join(''):(PLF==='curso'?`<p class="muted">Ningún proyecto en curso tiene planos todavía. Subilos o dibujalos acá arriba, o desde el proyecto.</p>`:'');
     if(PLF!=='curso'){body+=`<h2 class="pl-h2">Para cotizar</h2>`+(cotiz.length?cotiz.map(bloqueCli).join(''):'<p class="muted">Cuando un cliente te mande un plano para cotizar, subilo acá con su nombre: queda guardado y al crear el proyecto pasa con él.</p>')}
     return head+body}
   vPlanos152g=vPlanos;
