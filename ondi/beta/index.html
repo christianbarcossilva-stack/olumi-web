@@ -627,7 +627,7 @@ const CLOUD = BRANDS.filter(b => b.ready).map(b => b.k);
 const TIPOS = { switch: 'Switch', router: 'Router o firewall', ap: 'Access point', camara: 'Cámara', nvr: 'NVR o grabador', acceso: 'Control de acceso', ups: 'UPS', sensor_puerta: 'Sensor de puerta', sensor_mov: 'Sensor de movimiento', sensor_temp: 'Sensor de temperatura y humedad', sensor_agua: 'Sensor de agua', sensor_humo: 'Sensor de humo', enchufe: 'Enchufe o llave inteligente', otro: 'Otro' };
 const BASES = { motor: ['Maqueta en blanco', 'Terreno vacío con cuadrícula en metros. Dibujás los galpones, las calles y los equipos, todo editable, con cada equipo en su lugar y su estado en vivo.'], generica: ['Galpón genérico', 'Un galpón con calle de acceso y estacionamiento para arrancar. Después lo ajustás en el editor.'], plano: ['Desde un plano o una foto', 'Arrastrás a la maqueta un plano, una foto aérea o un dibujo a mano, le marcás la escala y dibujás encima.'], polo: ['Parque de ejemplo', 'Un parque logístico completo, inventado, para mostrar cómo queda.'], vacia: ['Maqueta en blanco', ''] };
 // La maqueta es una sola, en el motor común. La de siempre quedó archivada (ondi/archivo/): se abre tapada, una sola vez por cliente, para convertir lo que tenía cargado.
-const MOTOR = '../../motor/beta/?app=ondi&v=106', ARCH = '../archivo/maqueta.html?v=67', ESCENAS = '../escenas/';
+const MOTOR = '../../motor/beta/?app=ondi&v=109', ARCH = '../archivo/maqueta.html?v=67', ESCENAS = '../escenas/';
 const logo = () => `<span class="logo"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="var(--accent)"/><circle cx="16" cy="16" r="9.5" fill="none" stroke="#fff" stroke-width="2.2" opacity=".45"/><circle cx="16" cy="16" r="4.5" fill="none" stroke="#fff" stroke-width="2.2" opacity=".45"/><path d="M16 6.5A9.5 9.5 0 0 1 25.5 16H16z" fill="#fff" opacity=".28"/><path d="M16 16L22.7 9.3" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="21.6" cy="21" r="2.3" fill="#fff"/></svg><span><span class="wm">ondi</span><span class="by">by Unity Tech</span></span></span>`;
 let toastT; const toast = m => { if (!m) return; const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 3400); };
 const fmtD = d => d ? new Date(d).toLocaleString('es-UY', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
@@ -960,12 +960,13 @@ async function mountMaq() { const st = S.site, box = $('#maqbox'); if (!box) ret
     descCable: p => { const D0 = (MAQ && MAQ.state) || {}, F = (D0.fibs || []).find(f => p.nombre && (f.id === p.nombre || f.nombre === p.nombre)); if (!F) return null; const h = new Set();
       for (const c of Object.values(D0.cabs || {})) for (const ps of Object.values(c.ports || {})) for (const q of Object.values(ps || {})) if (q && q.fib && q.fib[0] === F.id) h.add(q.fib[1]);
       return ['Documentado como ' + F.id + ' · ' + F.hilos + ' hilos' + (F.tipo ? ' ' + String(F.tipo).toUpperCase() : ''), F.from || F.to ? 'De ' + (F.from || '¿?') + ' a ' + (F.to || '¿?') : '', h.size ? h.size + (h.size === 1 ? ' hilo conectado' : ' hilos conectados') + ' de ' + F.hilos : 'Ningún hilo conectado todavía'].filter(Boolean); },
+    docCab: id => maqDoc(id), irAbrir: !!S.maqAbrir,
     capRack: id => { const c = ((MAQ && MAQ.state) || {}).cabs; return c && c[id] ? c[id].cap : null; },
     ponerCapRack: siteEd() ? (id, u) => { const cur = MAQ.state || {}, c0 = (cur.cabs || {})[id] || { items: [], links: [], ports: {} }, CAT = (window.OndiRed && OndiRed.CAT) || {};
       const usada = Math.max(0, ...(c0.items || []).filter(o => o.lado !== 't' && CAT[o.type]).map(o => o.u + CAT[o.type].U - 1)); if (u < usada) return `Hay equipos hasta la U ${usada}: no se puede achicar a ${u}U`;
       queueSave(st, { ...cur, cabs: { ...(cur.cabs || {}), [id]: { ...c0, cap: u } } }, 'doc'); return true; } : null,
     ticket: async t => { const r = await SB.rpc('ondi_pedir', { o: st.org_id, s: st.id, tp: t.tipo || 'problema', txt: t.texto, a_unity: false }); if (r.error) throw r.error; S.ped = null; return r.data; } };
-  S.maqIr = null; window.__ondiMaqueta = MAQ;
+  S.maqIr = null; S.maqAbrir = false; window.__ondiMaqueta = MAQ;
   // siempre el motor común. Lo que un cliente tenía en el formato anterior se pasa una sola vez (maqPase) y, sin nada guardado, las bases con dibujo arrancan de una escena inventada
   if (!(base === 'motor' || (data && data.motor === 1))) { let g = null;
     if (data) g = await maqPase(st, data, base);
@@ -1633,7 +1634,7 @@ function docDiff(a, b) { const out = [], A = (a && a.cabs) || {}, B = (b && b.ca
     for (const [k, p] of qb) { const o = qa.get(k); if (!o) out.push({ r: k, m: `Puso ${p.nombre || k} en la maqueta` }); else if (o.sinUbicar && !p.sinUbicar) out.push({ r: k, m: `Ubicó ${p.nombre || k} en la maqueta` }); }
     for (const [k, p] of qa) if (!qb.has(k)) out.push({ r: k, m: `Sacó ${p.nombre || k} de la maqueta` }); }
   return out.length > 30 ? out.slice(0, 29).concat({ m: `y ${out.length - 29} cambios más` }) : out; }
-const docRed = () => window.OndiRed ? Promise.resolve() : (docRed.p = docRed.p || new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'red.js?v=36'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }));
+const docRed = () => window.OndiRed ? Promise.resolve() : (docRed.p = docRed.p || new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'red.js?v=37'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }));
 async function docLoad(st) { const D = { site: st.id, W: null, cid: null, V: { tab: 'frente', q: '' }, q: '', hist: false, histR: false, nuevo: false, idx: S.docIdx[st.id] || null };
   await docRed(); let W = S.docT[st.id] && Date.now() - S.docT[st.id] < 120000 ? docCl(S.docPrev[st.id]) : null;
   if (!W) { const r = await SB.from('ondi_maquetas').select('data').eq('org_id', st.org_id).eq('site_id', st.id).maybeSingle(); if (r.error && !faltaSQL(r.error)) throw r.error; W = r.data && r.data.data && r.data.data.v === 1 ? r.data.data : null; S.docPrev[st.id] = docCl(W); }
@@ -1663,6 +1664,8 @@ function docH() { const D = S.doc, st = (D && D.site && String(D.site).startsWit
     vivoAyuda: (S.man[st.id] || []).some(x => ['switch', 'router'].includes(x.tipo)) ? 'Para ver sus puertos en vivo, elegí abajo en «Equipo real» el switch que lee el integrador (o poné la misma IP de gestión).' : '',
     trafico: async (eq, ifx) => { const r = await SB.from('ondi_trafico').select('at,in_bps,out_bps,err').eq('org_id', st.org_id).eq('site_id', st.id).eq('eq_id', eq).eq('if_index', ifx).gte('at', new Date(Date.now() - 864e5).toISOString()).order('at').limit(400); if (r.error) throw r.error; return r.data; },
     ver3d: (d, op) => ver3d(d, op),
+    // «Ver en 3D»: si está ubicado en la maqueta, se abre ahí con la puerta abierta; si no, el visor suelto del gabinete
+    ver3dMaq: cid => { const r = docRacks(W, D.idx).find(x => x.id === cid); if (!r || r.sin || !docMotor(W) || String(st.id).startsWith('sim:')) return false; docIr(cid, true); return true; },
     qr: String(st.id).startsWith('sim:') ? null : cid => QR_BASE + st.id + '.' + encodeURIComponent(cid),
     guardar: () => docSave(), ir: id => docIr(id), cerrar: () => { D.cid = null; docPaint(); },
     largo: F => Math.round((F.pts || []).reduce((s2, p, i, a) => i ? s2 + Math.hypot(p[0] - a[i - 1][0], p[1] - a[i - 1][1]) : 0, 0)) || +F.largo || 0,
@@ -1685,8 +1688,17 @@ function docFull(on) { const box = $('#docbox'); if (!box) return; on = on == nu
 document.addEventListener('fullscreenchange', () => { const box = $('#docbox'); if (!document.fullscreenElement && box && box.classList.contains('full')) docFull(false); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#docbox') && $('#docbox').classList.contains('full') && !document.fullscreenElement && !e.target.closest('input,textarea,select')) docFull(false); });
 function docSave() { const D = S.doc, st = S.site; if (!D || !siteEd() || String(D.site).startsWith('sim:')) return; D.saving = true; try { queueSave(st, docCl(D.W), 'doc'); } finally { D.saving = false; } docList();
-  try { const M = ($('#maqframe') || {}).contentWindow.__maqueta; if (M && M.rehacerId) for (const p of M.E.piezas) if (p.t === 'rack' && (D.W.cabs || {})[p.id]) M.rehacerId(p.id); } catch (e) {} }   // el alto del rack sigue a su tamaño en U
-function docIr(id) { S.maqIr = id; S.tab = 'maqueta'; render(); }
+  try { const M = ($('#maqframe') || {}).contentWindow.__maqueta; if (M && M.docCambio) { for (const p of M.E.piezas) if ((p.t === 'rack' || p.t === 'gabinete') && (D.W.cabs || {})[p.id]) M.docCambio(p.id); } else if (M && M.rehacerId) for (const p of M.E.piezas) if (p.t === 'rack' && (D.W.cabs || {})[p.id]) M.rehacerId(p.id); } catch (e) {} }   // el alto del rack sigue a su tamaño en U
+// lo de adentro de cada rack o gabinete para la maqueta (motor): el dibujo de la documentación con la medida de cada equipo (OndiRed.gab3d / rack3d).
+// Se arma una vez por versión de la documentación; un rack sin equipos queda con su frente de siempre.
+const MQDOC = new Map();
+function maqDocH(W) { return { cabs: W.cabs || {}, fibs: W.fibs || [], editar: () => false, aviso: () => {}, cliente: () => '', devs: () => [], reales: () => [], vivo: () => null, largo: () => 0, lugarDe: () => '', sites: () => [],
+  titulo: cid => ({ t: cid, s: '' }), racks: () => [], campo: () => W.campo || [], modelos: () => W.modelos || [], cajas: () => W.cajas || {}, caja() {}, puntas: () => [], acciones: () => '', menu: () => [], accion() {} }; }
+function maqDoc(id) { const W = (MAQ && MAQ.state) || {}, c = (W.cabs || {})[id]; if (!c || (!c.dim && !(c.items || []).length)) return Promise.resolve(null);
+  const js = JSON.stringify([c, W.fibs || [], W.modelos || []]); let hs = 5381; for (let i = 0; i < js.length; i++) hs = (hs * 33 + js.charCodeAt(i)) | 0; const ver = (hs >>> 0).toString(36), k = id + '|' + ver; if (MQDOC.has(k)) return MQDOC.get(k);
+  const pr = docRed().then(() => new Promise(r => setTimeout(r, 0))).then(() => { if (OndiRed.registrar) OndiRed.registrar(W.modelos); const H = maqDocH(W), D = c.dim ? OndiRed.gab3d(H, id) : OndiRed.rack3d(H, id); if (D) D.ver = ver; return D; }).catch(e => { console.warn('ondi: interior de', id, e); return null; });
+  MQDOC.set(k, pr); return pr; }
+function docIr(id, abrir) { S.maqIr = id; S.maqAbrir = !!abrir; S.tab = 'maqueta'; render(); }
 const DIC = { gab: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M9 8h6M9 12h6M17 10v4"/></svg>',
   wr: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M4 8h16M4 13h16M7 5.5h2M7 10.5h2M7 15.5h2"/></svg>',
   hist: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>',
@@ -1756,7 +1768,8 @@ async function docFlot(st, p) { const box = $('#maqbox'); if (!box) return; S.do
   if (!W.cabs[id]) { if (p.t === 'gabinete') { const a = Math.round((+p.alto || 0.8) * 100), w = Math.round((+p.ancho || 0.6) * 100), dim = GABD.includes(a + 'x' + w) ? a + 'x' + w : '60x40', ga = +dim.split('x')[0]; W.cabs[id] = { cap: Math.max(4, Math.round((ga - 10) / 4.445)), dim, items: [], links: [], ports: {} }; }
     else W.cabs[id] = { cap: (docRacks(W, D.idx).find(x => x.id === id) || {}).cap || 9, items: [], links: [], ports: {} }; }
   const c = f.querySelector('.docflot-in'); c.innerHTML = '<div id="docred"></div>'; D.V.cid = id; const H = docH();
-  OndiRed.pintar(c.firstChild, { ...H, acciones: () => '', menu: () => [], cerrar: () => docFlotCerrar(), ir: x => { const w = ($('#maqframe') || {}).contentWindow, M = w && w.__maqueta, pz = M && M.E.piezas.find(q => q.id === x); if (pz) { M.elegir(pz, true); $('#maqbox .docflot').classList.add('min'); } else { docFlotCerrar(); H.ir(x); } } }, D.V); }
+  OndiRed.pintar(c.firstChild, { ...H, acciones: () => '', menu: () => [], cerrar: () => docFlotCerrar(), ir: x => { const w = ($('#maqframe') || {}).contentWindow, M = w && w.__maqueta, pz = M && M.E.piezas.find(q => q.id === x); if (pz) { M.elegir(pz, true); $('#maqbox .docflot').classList.add('min'); } else { docFlotCerrar(); H.ir(x); } },
+    ver3dMaq: x => { const w = ($('#maqframe') || {}).contentWindow, M = w && w.__maqueta, pz = M && M.E.piezas.find(q => q.id === x); if (!pz) return false; if (M.verDentro) M.verDentro(x); else M.elegir(pz, true); $('#maqbox .docflot').classList.add('min'); return true; } }, D.V); }
 // la ventana se mueve arrastrando la barra y se acuerda dónde la dejaste (en el celular va abajo, como una hoja)
 function flotLugar(f) { if (innerWidth < 760) return; let L = null; try { L = JSON.parse(localStorage.getItem('ondi.flot') || 'null'); } catch (e) {} const B = f.parentElement.getBoundingClientRect(), w = Math.min(L && L.w || 640, B.width - 24), h = Math.min(L && L.h || B.height * 0.82, B.height - 24);
   const x = L ? Math.min(Math.max(8, L.x), B.width - w - 8) : 16, y = L ? Math.min(Math.max(8, L.y), B.height - 60) : 70; Object.assign(f.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' }); }
