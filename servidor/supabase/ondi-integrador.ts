@@ -4,6 +4,7 @@
 //   { accion: 'enlazar', codigo }                    → { token, id, cliente }  (el código lo crea ondi_integrador_codigo())
 //   { accion: 'config' }   + Authorization: Bearer   → equipos cargados a mano con IP, cada cuánto revisar
 //   { accion: 'reporte', estados, cola } + Bearer    → estado de cada equipo; abre y cierra alertas como ondi-unifi
+//   { accion: 'puertos', equipos } + Bearer          → lectura SNMP de switches y routers (puertos, tráfico, vecinos, MAC) cada 5 minutos
 // Publicar: Supabase → Edge Functions → nombre "ondi-integrador", con Verify JWT apagado.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
@@ -16,10 +17,18 @@ const txt = (v: unknown, n = 120) => String(v ?? '').slice(0, n);
 const fecha = (v: unknown, def: string) => { const t = Date.parse(String(v || '')); return t && t <= Date.now() + 60e3 && t > Date.now() - 2 * 864e5 ? new Date(t).toISOString() : def; };
 
 async function equiposDe(o: string, s: string) {
-  const { data } = await db.from('ondi_equipos').select('id,nombre,tipo,modelo,ip,puerto').eq('org_id', o).eq('site_id', s).not('ip', 'is', null).neq('ip', '').order('id');
+  const { data } = await db.from('ondi_equipos').select('id,nombre,tipo,modelo,ip,puerto,data').eq('org_id', o).eq('site_id', s).not('ip', 'is', null).neq('ip', '').order('id');
   return data || [];
 }
-const firma = async (eqs: any[]) => (await sha(JSON.stringify(eqs.map((e) => [e.id, e.ip, e.puerto || 0])))).slice(0, 16);
+// switches y routers se leen por SNMP salvo que lo apaguen en el equipo
+const conSNMP = (e: any) => ['switch', 'router'].includes(e.tipo) && !(e.data && e.data.snmp === false);
+async function comunidadDe(o: string, s: string) {
+  const { data } = await db.from('ondi_secretos').select('value').eq('org_id', o).eq('scope', s).eq('kind', 'snmp').maybeSingle();
+  return data ? String(data.value || '') : '';
+}
+const firma = async (eqs: any[], com: string) => (await sha(JSON.stringify([eqs.map((e) => [e.id, e.ip, e.puerto || 0, conSNMP(e)]), com]))).slice(0, 16);
+const n = (v: unknown) => { const x = Number(v); return Number.isFinite(x) ? x : null; };
+const ent = (v: unknown, max = 2147483647) => { const x = n(v); return x == null ? null : Math.max(-1, Math.min(max, Math.round(x))); };
 
 // la misma regla que ondi-unifi: cada caída abre una sola alerta; si vuelve antes del ticket, se cierra sola
 async function procesar(o: string, s: string, eqs: any[], estados: Map<string, any>) {
@@ -74,11 +83,39 @@ Deno.serve(async (req) => {
     if (tok.length < 30) return json({ error: 'Falta el enlace.' }, 401);
     const { data: it } = await db.from('ondi_integradores').select('*').eq('token_hash', await sha(tok)).maybeSingle();
     if (!it || it.estado !== 'activo') return json({ error: it ? 'Este integrador fue dado de baja o pasado a otra máquina.' : 'Enlace desconocido.' }, it ? 410 : 401);
-    const eqs = await equiposDe(it.org_id, it.site_id), cfg = await firma(eqs), now = new Date().toISOString();
+    const [eqs, com] = await Promise.all([equiposDe(it.org_id, it.site_id), comunidadDe(it.org_id, it.site_id)]), cfg = await firma(eqs, com), now = new Date().toISOString();
 
     if (b.accion === 'config') {
       await db.from('ondi_integradores').update({ visto: now, ...quien }).eq('id', it.id);
-      return json({ equipos: eqs.map((e: any) => ({ id: e.id, nombre: e.nombre, ip: e.ip, puerto: e.puerto || 0 })), intervalo: 60, cfg });
+      return json({ equipos: eqs.map((e: any) => ({ id: e.id, nombre: e.nombre, ip: e.ip, puerto: e.puerto || 0, snmp: conSNMP(e) })), intervalo: 60, cfg,
+        snmp: com ? { comunidad: com, intervalo: 300 } : null });
+    }
+
+    if (b.accion === 'puertos') {
+      const validos = new Map(eqs.filter(conSNMP).map((e: any) => [e.id, e]));
+      const L = (Array.isArray(b.equipos) ? b.equipos.slice(0, 200) : []).filter((x: any) => x && validos.has(x.id));
+      let np = 0;
+      for (const x of L) {
+        const base = { org_id: it.org_id, site_id: it.site_id, eq_id: x.id };
+        const arp: Record<string, string> = {};
+        if (x.arp && typeof x.arp === 'object') for (const [m, ip] of Object.entries(x.arp).slice(0, 4000)) if (/^[0-9a-f:]{17}$/.test(m)) arp[m] = txt(ip, 45);
+        const sys: Record<string, string> = {}; for (const k of ['nombre', 'descr', 'lugar', 'oid', 'arranco']) if (x.sys && x.sys[k]) sys[k] = txt(x.sys[k], 300);
+        await db.from('ondi_snmp').upsert({ ...base, ok: !!x.ok, error: x.ok ? null : txt(x.error, 300), sys, arp: x.ok ? arp : {}, at: now }, { onConflict: 'org_id,site_id,eq_id' });
+        if (!x.ok) continue;
+        const P = (Array.isArray(x.puertos) ? x.puertos.slice(0, 600) : []).filter((p: any) => p && Number.isInteger(p.i) && p.i > 0);
+        const filas = P.map((p: any) => ({ ...base, if_index: p.i, nombre: txt(p.n, 80), descr: txt(p.d, 200), alias: txt(p.a, 200), tipo: ent(p.t), fisico: !!p.f,
+          adm: ent(p.adm, 9), op: ent(p.op, 9), vel: ent(p.vel, 1e9), in_bps: n(p.inBps), out_bps: n(p.outBps), err: ent(p.err), poe: typeof p.poe === 'boolean' ? p.poe : null,
+          cambio: (() => { const t = Date.parse(String(p.cambio || '')); return t && t < Date.now() + 60e3 && t > Date.UTC(2000, 0) ? new Date(t).toISOString() : null; })(),
+          vecinos: (Array.isArray(p.vec) ? p.vec.slice(0, 8) : []).map((v: any) => ({ nombre: txt(v.nombre, 120), puerto: txt(v.puerto, 120), desc: txt(v.desc, 200), ip: txt(v.ip, 45), por: v.por === 'cdp' ? 'cdp' : 'lldp' })),
+          macs: (Array.isArray(p.macs) ? p.macs.slice(0, 32) : []).filter((m: any) => typeof m === 'string' && /^[0-9a-f:]{17}$/.test(m)), nmacs: ent(p.nmacs) || 0, at: now }));
+        if (filas.length) await db.from('ondi_puertos').upsert(filas, { onConflict: 'org_id,site_id,eq_id,if_index' });
+        await db.from('ondi_puertos').delete().eq('org_id', it.org_id).eq('site_id', it.site_id).eq('eq_id', x.id).lt('at', now);   // interfaces que ya no están
+        const hist = filas.filter((f: any) => f.fisico && f.op === 1 && (f.in_bps != null || f.out_bps != null)).map((f: any) => ({ ...base, if_index: f.if_index, at: now, in_bps: f.in_bps, out_bps: f.out_bps, err: f.err }));
+        if (hist.length) await db.from('ondi_trafico').insert(hist);
+        np += filas.length;
+      }
+      await db.from('ondi_integradores').update({ visto: now, ...quien }).eq('id', it.id);
+      return json({ ok: true, equipos: L.length, puertos: np, cfg });
     }
 
     if (b.accion === 'reporte') {
