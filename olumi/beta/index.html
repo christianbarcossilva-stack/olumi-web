@@ -10643,6 +10643,9 @@ async function pdfRel(r,id){
   pdfBox(d,[{t:'CLIENTE',size:7.5,color:d.muted},{t:(c.nombre||'Sin cliente')+(c.rut?'  ·  RUT/CI '+c.rut:''),bold:true},{t:[r.direccion||c.direccion,r.contacto?'Contacto: '+r.contacto:''].filter(Boolean).join('  ·  ')},...(pr?[{t:'Proyecto: '+pr}]:[])].filter(l=>l.t));
   const items=relItemsClean(r.items),cable=r2(items.reduce((a,it)=>a+ritMetros(ritDesc(it)),0)),j=n0(r.jornales),cw=pdfCW(d)/4;
   [['Servicio',r.servicio||'—'],['Jornales estimados',j?r2(j).toLocaleString('es-UY'):'—'],['Dificultad',(r.dificultad||'Normal').replace(/ \(.*\)$/,'')],['Cable estimado',cable?cable.toLocaleString('es-UY')+' m':'—']].forEach(([k,v],i)=>{pdfText(d,d.m.l+cw*i,d.y+8,k.toUpperCase(),{size:7.5,color:d.muted});pdfText(d,d.m.l+cw*i,d.y+23,String(v),{size:11,bold:true})});d.y+=40;
+  /* observaciones: lo que escribió la persona, sin el bloque de ítems que se arma solo (que ya va abajo, con sus fotos) */
+  const obs=(r.notasHtml?htmlToPlain(ritSinBloque(r.notasHtml)):String(r.notas||'').replace(/^\s*Ítems relevados\n[\s\S]*?\nObservaciones\n/,'')).replace(/\n{3,}/g,'\n\n').trim();
+  if(obs){const ls=obs.split('\n').flatMap(l=>pdfWrap(l,10,false,pdfCW(d)-20));pdfNeed(d,60);pdfK(d,'Observaciones');if(ls.length<=30)pdfBox(d,ls.map(t=>({t})),{gap:14});else{pdfPara(d,obs,{size:10});d.y+=10}}
   const foto=async f=>pdfImgFrom(await dataUrlOf(f.id,1000),1000),fotos=async l=>(await Promise.all((l||[]).slice(0,24).map(foto))).filter(Boolean);
   if(items.length){
     const g=[];items.forEach(it=>{const k=(it.ubic||'').trim();let x=g.find(y=>y.k===k);if(!x){x={k,l:[]};g.push(x)}x.l.push(it)});
@@ -10650,8 +10653,6 @@ async function pdfRel(r,id){
     for(const z of g){pdfNeed(d,z.l.some(it=>(it.fotos||[]).length)?190:70);pdfH2(d,z.k||'Sin zona');
       for(const it of z.l){const t=ritDesc(it).trim(),m=ritMetros(t);if(t)pdfPara(d,t,{size:10,gap:2});if(m)pdfPara(d,`Aprox. ${m.toLocaleString('es-UY')} m de cable`,{size:8.5,color:d.muted,gap:4});
         const im=await fotos(it.fotos);if(im.length){d.y+=2;pdfPhotos(d,im)}d.y+=4}}}
-  const obs=htmlToPlain(ritSinBloque(r.notas||'')).trim();
-  if(obs){pdfH2(d,'Observaciones');pdfPara(d,obs,{size:10})}
   const q=(RSERV[r.servicio]||[]).filter(f=>(r.q||{})[f.k]).map(f=>f.t==='checkbox'?f.l:`${f.l}: ${(r.q||{})[f.k]}`);
   if(q.length){pdfH2(d,'Datos del servicio');pdfPara(d,q.join('\n'),{size:10})}
   const gen=await fotos(r.fotos);if(gen.length){pdfNeed(d,180);pdfH2(d,'Fotos');pdfPhotos(d,gen)}
