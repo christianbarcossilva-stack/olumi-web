@@ -43,6 +43,8 @@ const (
 	oLldpRemIP  = "1.0.8802.1.1.2.1.4.2.1.4"
 	oCdp        = "1.3.6.1.4.1.9.9.23.1.2.1.1" // .4 dirección, .6 nombre, .7 puerto, .8 plataforma
 	oPoeDet     = "1.3.6.1.2.1.105.1.1.1.6"    // pethPsePortDetectionStatus: 3 = entregando
+	oPvid       = "1.3.6.1.2.1.17.7.1.4.5.1.1" // dot1qPvid: puerto del bridge → VLAN sin etiqueta
+	oVlanNombre = "1.3.6.1.2.1.17.7.1.4.3.1.1" // dot1qVlanStaticName
 )
 
 type Vecino struct {
@@ -68,6 +70,8 @@ type Puerto struct {
 	Err    *int64   `json:"err,omitempty"`    // errores nuevos desde la lectura anterior
 	Cambio string   `json:"cambio,omitempty"` // desde cuándo está así (hora)
 	PoE    *bool    `json:"poe,omitempty"`
+	VLAN   int      `json:"vlan,omitempty"`  // VLAN sin etiqueta del puerto (PVID)
+	VLANn  string   `json:"vlann,omitempty"` // su nombre en el switch
 	Vec    []Vecino `json:"vec,omitempty"`
 	MACs   []string `json:"macs,omitempty"`
 	NMacs  int      `json:"nmacs,omitempty"`
@@ -240,12 +244,16 @@ func leerSwitch(e Equipo, comunidad string) (r LecturaSW) {
 			rem[k].Nombre = v.Texto()
 		}
 	})
-	col2(oLldpRemIP, func(x OID, v Valor) { // timeMark.localPort.índice.subtipo.largo.dirección
-		if len(x) >= 9 && x[3] == 1 && x[4] == 4 {
-			k := fmt.Sprint(x[1], ".", x[2])
-			if rem[k] != nil {
-				rem[k].IP = fmt.Sprintf("%d.%d.%d.%d", x[5], x[6], x[7], x[8])
-			}
+	col2(oLldpRemIP, func(x OID, v Valor) { // timeMark.localPort.índice.subtipo.[largo.]dirección
+		if len(x) < 8 || x[3] != 1 {
+			return
+		}
+		d := x[4:]
+		if len(d) == 5 && d[0] == 4 {
+			d = d[1:]
+		}
+		if k := fmt.Sprint(x[1], ".", x[2]); len(d) == 4 && rem[k] != nil {
+			rem[k].IP = fmt.Sprintf("%d.%d.%d.%d", d[0], d[1], d[2], d[3])
 		}
 	})
 	for k, vz := range rem {
@@ -294,6 +302,24 @@ func leerSwitch(e Equipo, comunidad string) (r LecturaSW) {
 	col2(oBasePortIf, func(x OID, v Valor) {
 		if len(x) == 1 {
 			bp[int(x[0])] = int(v.Num)
+		}
+	})
+	nombres := map[int]string{}
+	col2(oVlanNombre, func(x OID, v Valor) {
+		if len(x) == 1 {
+			nombres[int(x[0])] = v.Texto()
+		}
+	})
+	col2(oPvid, func(x OID, v Valor) {
+		if len(x) != 1 || v.Num == 0 || v.Num > 4094 {
+			return
+		}
+		i := bp[int(x[0])]
+		if i == 0 && len(bp) == 0 {
+			i = int(x[0])
+		}
+		if P[i] != nil {
+			P[i].VLAN, P[i].VLANn = int(v.Num), nombres[int(v.Num)]
 		}
 	})
 	vistas := map[int]map[string]bool{}

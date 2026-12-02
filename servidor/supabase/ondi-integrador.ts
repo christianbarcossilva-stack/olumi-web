@@ -104,7 +104,7 @@ Deno.serve(async (req) => {
         if (!x.ok) continue;
         const P = (Array.isArray(x.puertos) ? x.puertos.slice(0, 600) : []).filter((p: any) => p && Number.isInteger(p.i) && p.i > 0);
         const filas = P.map((p: any) => ({ ...base, if_index: p.i, nombre: txt(p.n, 80), descr: txt(p.d, 200), alias: txt(p.a, 200), tipo: ent(p.t), fisico: !!p.f,
-          adm: ent(p.adm, 9), op: ent(p.op, 9), vel: ent(p.vel, 1e9), in_bps: n(p.inBps), out_bps: n(p.outBps), err: ent(p.err), poe: typeof p.poe === 'boolean' ? p.poe : null,
+          adm: ent(p.adm, 9), op: ent(p.op, 9), vel: ent(p.vel, 1e9), in_bps: n(p.inBps), out_bps: n(p.outBps), err: ent(p.err), poe: typeof p.poe === 'boolean' ? p.poe : null, vlan: p.vlan > 0 && p.vlan < 4095 ? ent(p.vlan) : null, vlan_n: p.vlann ? txt(p.vlann, 60) : null,
           cambio: (() => { const t = Date.parse(String(p.cambio || '')); return t && t < Date.now() + 60e3 && t > Date.UTC(2000, 0) ? new Date(t).toISOString() : null; })(),
           vecinos: (Array.isArray(p.vec) ? p.vec.slice(0, 8) : []).map((v: any) => ({ nombre: txt(v.nombre, 120), puerto: txt(v.puerto, 120), desc: txt(v.desc, 200), ip: txt(v.ip, 45), por: v.por === 'cdp' ? 'cdp' : 'lldp' })),
           macs: (Array.isArray(p.macs) ? p.macs.slice(0, 32) : []).filter((m: any) => typeof m === 'string' && /^[0-9a-f:]{17}$/.test(m)), nmacs: ent(p.nmacs) || 0, at: now }));

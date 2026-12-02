@@ -21,6 +21,8 @@ type agente struct {
 	orden     []OID
 	conn      *net.UDPConn
 	pedidos   int
+	maxRep    int // si no es 0, pedir más repeticiones que esto devuelve «tooBig» (como un equipo de paquete chico)
+	mudo      bool
 }
 
 func nuevoAgente(t *testing.T, comunidad string) *agente {
@@ -58,6 +60,15 @@ func (a *agente) atender() {
 		}
 		a.mu.Lock()
 		a.pedidos++
+		if a.mudo {
+			a.mu.Unlock()
+			continue
+		}
+		if m.tipo == pduBulk && a.maxRep > 0 && m.b > a.maxRep {
+			a.mu.Unlock()
+			a.conn.WriteToUDP(armarPDU(m.comunidad, pduResp, m.id, 1, 0, nil, nil), ra)
+			continue
+		}
 		var oids []OID
 		var vals []Valor
 		siguiente := func(o OID) (OID, Valor) {
@@ -104,6 +115,8 @@ func switchDePrueba(a *agente, in uint64) {
 	a.poner(oSysUpTime, num(0x43, 360000)) // 1 hora
 	a.poner(oSysName, txt("SW-PRUEBA"))
 	a.poner(oSysLugar, txt("Rack principal"))
+	a.poner(oVlanNombre+".1", txt("default"))
+	a.poner(oVlanNombre+".20", txt("CCTV"))
 	for i := 1; i <= 12; i++ {
 		idx := i
 		nombre, tipo := fmt.Sprintf("Port %d", i), uint64(6)
@@ -142,6 +155,13 @@ func switchDePrueba(a *agente, in uint64) {
 		if i <= 10 {
 			a.poner(fmt.Sprintf("%s.%d", oBasePortIf, i), num(0x02, uint64(i)))
 			a.poner(fmt.Sprintf("%s.%d", oLldpLocId, i), txt(nombre))
+		}
+		if i <= 10 {
+			vl := uint64(1)
+			if i == 2 || i == 3 {
+				vl = 20
+			}
+			a.poner(fmt.Sprintf("%s.%d", oPvid, i), num(0x42, vl))
 		}
 		if i <= 8 {
 			d := uint64(2)
@@ -259,6 +279,9 @@ func TestLeerSwitch(t *testing.T) {
 	if P[1].InBps != nil {
 		t.Errorf("la primera lectura no tiene tráfico")
 	}
+	if P[2].VLAN != 20 || P[2].VLANn != "CCTV" || P[1].VLAN != 1 || P[100].VLAN != 0 {
+		t.Errorf("VLAN: %d %q %d %d", P[2].VLAN, P[2].VLANn, P[1].VLAN, P[100].VLAN)
+	}
 	t.Logf("primera lectura: %d puertos, %d pedidos SNMP, %d ms", len(r.Puertos), r.Pedidos, r.MS)
 
 	// 60 segundos después pasaron 7,5 MB por el puerto 1 (1 Mb/s)
@@ -345,5 +368,41 @@ func TestAgente(t *testing.T) {
 	for k := uint64(1); ; k++ {
 		switchDePrueba(a, 1_000_000*k*k)
 		time.Sleep(20 * time.Second)
+	}
+}
+
+// un equipo que no acepta respuestas grandes se lee igual (de a menos filas), y uno que deja de contestar no frena la lectura
+func TestPaqueteChicoYCaida(t *testing.T) {
+	a := nuevoAgente(t, "c")
+	defer a.conn.Close()
+	viejo := puertoSNMP
+	puertoSNMP = a.puerto()
+	defer func() { puertoSNMP = viejo }()
+	switchDePrueba(a, 1000)
+	a.comunidad, a.maxRep = "c", 6
+	r := leerSwitch(Equipo{ID: "chico", IP: "127.0.0.1"}, "c")
+	n := 0
+	for _, p := range r.Puertos {
+		if p.Fisico {
+			n++
+		}
+	}
+	if !r.OK || n != 10 {
+		t.Fatalf("con paquete chico: ok=%v físicos=%d %s", r.OK, n, r.Error)
+	}
+	s := &SNMP{IP: "127.0.0.1", Comunidad: "c", Timeout: 150 * time.Millisecond}
+	defer s.Cerrar()
+	if _, err := s.Get(oSysName); err != nil {
+		t.Fatal(err)
+	}
+	a.mu.Lock()
+	a.mudo = true
+	a.mu.Unlock()
+	t0 := time.Now()
+	for k := 0; k < 20; k++ {
+		s.Walk(oIfDescr, 100)
+	}
+	if d := time.Since(t0); d > time.Second {
+		t.Errorf("un equipo caído frenó la lectura %v (tendría que cortar a los dos pedidos)", d)
 	}
 }

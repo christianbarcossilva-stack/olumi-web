@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Ondi</title>
+<script>
+// El QR de la puerta de cada rack apunta acá: /ondi/r/?<cliente>.<rack>.
+// Este es el único lugar que decide a qué versión de Ondi va, así los QR ya impresos sirven siempre.
+var DESTINO = '/ondi/beta/', q = location.search.slice(1);
+try { q = decodeURIComponent(q); } catch (e) {}
+location.replace(DESTINO + (q ? '?r=' + encodeURIComponent(q) : ''));
+</script>
+</head>
+<body style="font:16px system-ui,sans-serif;padding:24px">
+<noscript>Abrí <a href="/ondi/app/">Ondi</a> para ver este rack.</noscript>
+</body>
+</html>
