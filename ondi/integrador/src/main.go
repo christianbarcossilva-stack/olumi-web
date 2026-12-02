@@ -8,6 +8,7 @@
 //	ondi-integrador desinstalar     lo saca del arranque (el enlace queda, se da de baja desde Ondi)
 //	ondi-integrador estado          enlace, último reporte y reportes guardados sin internet
 //	ondi-integrador correr          lo que corre el servicio
+//	ondi-integrador snmp IP COMUNIDAD  prueba la lectura de un switch (puertos, vecinos, MAC) y la muestra
 package main
 
 import (
@@ -17,7 +18,7 @@ import (
 	"strings"
 )
 
-const VERSION = "1.0.0"
+const VERSION = "1.1.0"
 
 func main() {
 	arg := func(i int) string {
@@ -38,12 +39,14 @@ func main() {
 		err = desinstalar()
 	case "estado":
 		estado()
+	case "snmp":
+		err = probarSNMP(arg(2), arg(3))
 	case "version":
 		fmt.Println("Ondi Integrador", VERSION)
 	case "":
 		err = guiado()
 	default:
-		fmt.Println("Comandos: enlazar CODIGO · instalar · desinstalar · estado · version")
+		fmt.Println("Comandos: enlazar CODIGO · instalar · desinstalar · estado · snmp IP COMUNIDAD · version")
 		os.Exit(2)
 	}
 	if err != nil {
@@ -83,4 +86,39 @@ func guiado() error {
 func esperarEnter() {
 	fmt.Print("\nTocá Enter para cerrar.")
 	bufio.NewReader(os.Stdin).ReadString('\n')
+}
+
+// para el técnico: muestra lo que Ondi va a ver de ese switch, sin mandar nada
+func probarSNMP(ip, com string) error {
+	if ip == "" || com == "" {
+		return fmt.Errorf("uso: ondi-integrador snmp IP COMUNIDAD")
+	}
+	r := leerSwitch(Equipo{ID: "prueba", IP: ip}, com)
+	if !r.OK {
+		return fmt.Errorf("%s", r.Error)
+	}
+	fmt.Printf("%s · %s\n%s\n\n", r.Sys["nombre"], ip, r.Sys["descr"])
+	n := 0
+	for _, p := range r.Puertos {
+		if !p.Fisico {
+			continue
+		}
+		n++
+		est := "abajo"
+		if p.Op == 1 {
+			est = fmt.Sprintf("arriba %d Mb/s", p.Vel)
+		} else if p.Adm == 2 {
+			est = "apagado"
+		}
+		x := ""
+		for _, v := range p.Vec {
+			x += " · vecino " + v.Nombre + " (" + v.Puerto + ")"
+		}
+		if p.NMacs > 0 {
+			x += fmt.Sprintf(" · %d MAC", p.NMacs)
+		}
+		fmt.Printf("%-12s %-22s %s%s\n", p.Nombre, est, p.Alias, x)
+	}
+	fmt.Printf("\n%d puertos físicos · %d MAC con IP (ARP) · %d pedidos en %d ms\n", n, len(r.ARP), r.Pedidos, r.MS)
+	return nil
 }

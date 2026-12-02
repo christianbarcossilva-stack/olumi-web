@@ -34,6 +34,13 @@ type Equipo struct {
 	Nombre string `json:"nombre"`
 	IP     string `json:"ip"`
 	Puerto int    `json:"puerto"`
+	SNMP   bool   `json:"snmp"` // switch o router: además se lee por SNMP
+}
+
+// lectura por SNMP: la comunidad la manda Ondi y queda solo en memoria
+type ConfSNMP struct {
+	Comunidad string `json:"comunidad"`
+	Intervalo int    `json:"intervalo"`
 }
 
 type Estado struct {
@@ -163,7 +170,9 @@ func correr() {
 		cfgVer    string
 		previo    = map[string]Estado{}
 		cola      []Pendiente
+		sw        = &lectorSW{}
 	)
+	go sw.correr()
 	b, _ := os.ReadFile(archivo("cola.json"))
 	json.Unmarshal(b, &cola)
 	for {
@@ -177,6 +186,7 @@ func correr() {
 				Equipos   []Equipo
 				Intervalo int
 				Cfg       string
+				SNMP      *ConfSNMP
 			}
 			if err := pedir(c.Token, map[string]any{"accion": "config"}, &r); err != nil {
 				log.Print(err)
@@ -187,6 +197,7 @@ func correr() {
 			if r.Intervalo >= 30 {
 				intervalo = r.Intervalo
 			}
+			sw.poner(c.Token, equipos, r.SNMP)
 			log.Printf("Configuración: %d equipos para revisar", len(equipos))
 		}
 		t0 := time.Now()
@@ -223,6 +234,70 @@ func correr() {
 			continue
 		}
 		if d := time.Duration(intervalo)*time.Second - time.Since(t0); d > 0 {
+			time.Sleep(d)
+		}
+	}
+}
+
+// los switches y routers se leen aparte (cada 5 minutos), así una lectura lenta no atrasa los pings
+type lectorSW struct {
+	mu    sync.Mutex
+	token string
+	eqs   []Equipo
+	cfg   *ConfSNMP
+}
+
+func (l *lectorSW) poner(token string, eqs []Equipo, cfg *ConfSNMP) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	l.token, l.cfg = token, cfg
+	l.eqs = nil
+	for _, e := range eqs {
+		if e.SNMP && strings.TrimSpace(e.IP) != "" {
+			l.eqs = append(l.eqs, e)
+		}
+	}
+}
+
+func (l *lectorSW) correr() {
+	time.Sleep(5 * time.Second)
+	for {
+		l.mu.Lock()
+		token, eqs, cfg := l.token, l.eqs, l.cfg
+		l.mu.Unlock()
+		iv := 300
+		if cfg != nil && cfg.Intervalo >= 60 {
+			iv = cfg.Intervalo
+		}
+		t0 := time.Now()
+		if token != "" && cfg != nil && cfg.Comunidad != "" && len(eqs) > 0 {
+			out := make([]LecturaSW, len(eqs))
+			var wg sync.WaitGroup
+			sem := make(chan struct{}, 4)
+			for i, e := range eqs {
+				wg.Add(1)
+				go func(i int, e Equipo) {
+					defer wg.Done()
+					sem <- struct{}{}
+					defer func() { <-sem }()
+					out[i] = leerSwitch(e, cfg.Comunidad)
+				}(i, e)
+			}
+			wg.Wait()
+			mal := 0
+			for _, r := range out {
+				if !r.OK {
+					mal++
+				}
+			}
+			var r struct{ OK bool }
+			if err := pedir(token, map[string]any{"accion": "puertos", "equipos": out}, &r); err != nil {
+				log.Print("puertos: ", err)
+			} else {
+				log.Printf("Switches leídos por SNMP: %d (%d sin respuesta)", len(out), mal)
+			}
+		}
+		if d := time.Duration(iv)*time.Second - time.Since(t0); d > 0 {
 			time.Sleep(d)
 		}
 	}
