@@ -84,7 +84,16 @@ function texHormigon() { if (TEX_HORM) return TEX_HORM; const N = 1024, c = docu
   x.strokeStyle = 'rgba(70,70,68,.55)'; x.lineWidth = 2; for (let i = 0; i <= n; i++) { const p = i * 5 * px; x.beginPath(); x.moveTo(p, 0); x.lineTo(p, N); x.moveTo(0, p); x.lineTo(N, p); x.stroke(); }
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return TEX_HORM = t; }
 export function matSuelo(k, o = {}, escala = 1) { if (k === 'calzada' || k === 'hormigon') return piso(matTex(texHormigon(), oscuro() ? '#56606b' : '#d4d6d8', [1 / (HORM_M * escala), 1 / (HORM_M * escala)], Object.assign({ roughness: 0.93 }, o))); if (k === 'adoquin') return piso(matTex(texAdoquin(), oscuro() ? '#5a6470' : '#ffffff', [1 / (ADOQ_M * escala), 1 / (ADOQ_M * escala)], Object.assign({ roughness: 0.95 }, o))); const t = SUELO_TEX[k]; if (!t) return null; const m = METROS[t] * escala, parejo = t === 'hormigon' || t === 'asfalto' || k === 'tosca';   // la tosca es pareja: sin manchones
-  const b = matTex(texSuelo(t), oscuro() ? '#4b5866' : (TINTE[k] || '#ffffff'), [1 / m, 1 / m], Object.assign({ roughness: 0.97, macro: parejo ? 0 : macroDe(t) }, o)); return piso(parejo ? calmo(b, 0.3) : b); }
+  const b = matTex(texSuelo(t), oscuro() ? '#4b5866' : (TINTE[k] || '#ffffff'), [1 / m, 1 / m], Object.assign({ roughness: 0.97, macro: parejo ? 0 : macroDe(t) }, o)); return piso(parejo ? calmo(b, 0.3) : /pasto|monte/.test(t) ? sinRepetir(b) : b); }
+// pasto y monte sin dibujo repetido (28/11): la textura se lee dos veces, a escala y giro distintos, y un ruido grande del mundo elige cuál se ve.
+// De lejos ya no aparece la grilla de manchas cada 40 m. Vale también para el piso de fondo de la escena.
+const SIN_REP = new Map();
+function sinRepetir(base) { let m = SIN_REP.get(base.uuid); if (m) return m; m = base.clone(); const antes = base.onBeforeCompile, clave = base.customProgramCacheKey();
+  m.onBeforeCompile = (sh, r) => { if (antes) antes.call(m, sh, r);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vSrW;').replace('#include <project_vertex>', '#include <project_vertex>\nvSrW = (modelMatrix * vec4(transformed, 1.0)).xz;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vSrW;\nfloat srH(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 15731.743); }\nfloat srN(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(srH(i), srH(i + vec2(1.0, 0.0)), f.x), mix(srH(i + vec2(0.0, 1.0)), srH(i + vec2(1.0, 1.0)), f.x), f.y); }')
+      .replace('#include <map_fragment>', '#ifdef USE_MAP\n{ vec4 sA = texture2D( map, vMapUv ); vec4 sB = texture2D( map, mat2( 0.83, -0.56, 0.56, 0.83 ) * vMapUv * 1.37 + vec2( 0.37, 0.11 ) ); float sk = smoothstep( 0.32, 0.68, srN( vSrW / 53.0 ) * 0.7 + srN( vSrW / 19.0 ) * 0.3 ); diffuseColor *= mix( sA, sB, sk ); }\n#endif'); };
+  m.customProgramCacheKey = () => clave + '|sinrep'; SIN_REP.set(base.uuid, m); return m; }
 // agua de fondo (el río o el mar alrededor de un puerto): marrón del Río de la Plata o azul, con ondas chicas en relieve que se repiten cada 18 m
 const MAGUA = new Map();
 export function matAgua(k = 'rio') { const os = oscuro(), key = k + os; if (MAGUA.has(key)) return MAGUA.get(key);
@@ -275,7 +284,7 @@ export const PAREDES = [['maciza', 'Maciza (revocada y pintada)'], ['bloque', 'B
 // textura de cada material de pared: lo que mide el dibujo en metros (ancho, alto) para repetirlo a escala
 const MUROS = { bloque: { m: [2.4, 1.2], f: '#a7a9a6', j: '#7f817e', p: [0.4, 0.2], t: 1 }, bloquePintado: { m: [2.4, 1.2], f: '#f4f4f2', j: '#c9cac7', p: [0.4, 0.2], t: 1, pinta: 1 }, ladrillo: { m: [1.2, 0.6], f: '#a8553a', j: '#d9cdbd', p: [0.24, 0.075], t: 1 }, hormigon: { m: [2.4, 1.2], f: '#b8b8b2', j: '#9c9c96', p: [1.2, 0.6], t: 0 },
   panel: { m: [2, 2], f: '#eef0f0', j: '#c9cccd', p: [1, 99], t: 0 }, chapa: { m: [1, 1], f: '#d8dcdf', j: '#aeb3b7', p: [0.2, 99], t: 0 } };
-const TEX_MURO = {};
+const TEX_MURO = {}, MAT_MURETE = new Map();
 function texMuro(k) { if (TEX_MURO[k]) return TEX_MURO[k]; const D = MUROS[k], N = 512, c = document.createElement('canvas'); c.width = N; c.height = Math.round(N * D.m[1] / D.m[0]); const x = c.getContext('2d'), sx = N / D.m[0], R = azar(k.length * 31);
   x.fillStyle = D.j; x.fillRect(0, 0, c.width, c.height); const pw = D.p[0] * sx, ph = Math.min(D.p[1], D.m[1]) * sx, jn = k === 'ladrillo' ? 2 : 1.5;
   for (let j = 0; j * ph < c.height; j++) for (let i = -1; i * pw < N + pw; i++) { const x0 = i * pw + (D.t && j % 2 ? pw / 2 : 0), v = (R() - 0.5) * (k === 'ladrillo' ? 30 : D.pinta ? 4 : 12), b = new THREE.Color(D.f).offsetHSL(0, 0, v / 255); x.fillStyle = '#' + b.getHexString(); x.fillRect(x0 + jn / 2, j * ph + jn / 2, pw - jn, ph - jn); }
@@ -335,6 +344,32 @@ function losaPared(g, P, y, ancho) { const os = oscuro(), m = mat(os ? '#3a3e43'
   for (let i = 0; i < P.length - 1; i++) { const a = P[i], b = P[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 0.05) continue; const ang = Math.atan2(-(b[1] - a[1]), b[0] - a[0]), cx = (a[0] + b[0]) / 2, cz = (a[1] + b[1]) / 2;
     const k = new THREE.Mesh(CAJA, m); k.scale.set(L + ancho, 0.28, ancho); k.position.set(cx, y + 0.14, cz); k.rotation.y = ang; g.add(sombra(k));
     const l = new THREE.Mesh(CAJA, led); l.scale.set(L, 0.04, 0.05); l.position.set(cx, y - 0.03, cz); l.rotation.y = ang; g.add(l); } }
+// silla de oficina: base de cinco rayos con rueditas, pistón, asiento y respaldo tapizados y apoyabrazos. Se arma una vez y se clona.
+let SILLA0 = null; function sillaOficina() { if (!SILLA0 || SILLA0.userData.os !== oscuro()) { const h = new THREE.Group(), os = oscuro(), tap = mat(os ? '#1d2023' : '#2b2f33', { roughness: 0.85 }), pl = mat('#16181a', { roughness: 0.45, metalness: 0.2 }), cr = mat('#9aa0a6', { roughness: 0.3, metalness: 0.85 });
+    for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2, b = new THREE.Group(); b.rotation.y = a; caja(b, 0.03, 0.06, -0.02, 0.29, 0.088, 0.02, pl); caja(b, 0.272, 0.045, -0.013, 0.302, 0.088, 0.013, pl); const r = new THREE.Mesh(CIL, pl); r.scale.set(0.07, 0.045, 0.07); r.rotation.x = Math.PI / 2; r.position.set(0.287, 0.035, 0); r.castShadow = true; b.add(r); h.add(b); }   // rayos, horquilla y rueditas
+    cil(h, 0, 0.08, 0, 0.045, 0.05, pl); cil(h, 0, 0.1, 0, 0.022, 0.32, cr);   // pistón
+    caja(h, -0.12, 0.41, -0.12, 0.12, 0.44, 0.12, pl); caja(h, -0.245, 0.44, -0.23, 0.245, 0.52, 0.23, tap);   // asiento
+    caja(h, -0.04, 0.44, 0.2, 0.04, 0.62, 0.25, pl); const re = caja(h, -0.23, 0.6, 0.22, 0.23, 1.06, 0.28, tap); re.rotation.x = -0.12;   // respaldo inclinado
+    for (const sx of [-1, 1]) { caja(h, sx * 0.25 - 0.015, 0.47, -0.02, sx * 0.25 + 0.015, 0.66, 0.02, pl); caja(h, sx * 0.25 - 0.03, 0.66, -0.16, sx * 0.25 + 0.03, 0.69, 0.08, pl); }   // apoyabrazos
+    h.traverse(m => { m.userData.noChoca = true; }); h.userData.os = os; SILLA0 = h; }
+  const c = SILLA0.clone(); c.userData = { silla: true }; return c; }
+// manija de palanca con su roseta y la cerradura abajo, de los dos lados de la hoja, del lado que no tiene bisagras (x = +w/2 en el marco de la hoja)
+let MANIJA = null; function manija(G, w, y, e) { const m = MANIJA || (MANIJA = mat('#c3c7cb', { roughness: 0.28, metalness: 0.85 })), x = w / 2 - 0.075;
+  for (const s of [-1, 1]) { const add = (sx, sy, sz, px, py, pz) => { const k = new THREE.Mesh(CAJA, m); k.scale.set(sx, sy, sz); k.position.set(px, py, pz); k.userData.noChoca = true; G.add(k); };
+    add(0.05, 0.05, 0.012, x, y, s * (e / 2 + 0.006)); add(0.022, 0.022, 0.05, x, y, s * (e / 2 + 0.03)); add(0.13, 0.02, 0.022, x - 0.055, y, s * (e / 2 + 0.055));   // roseta, cuello y palanca hacia la bisagra
+    add(0.034, 0.034, 0.008, x, y - 0.13, s * (e / 2 + 0.004)); add(0.008, 0.018, 0.004, x, y - 0.13, s * (e / 2 + 0.009)); } }   // bocallave de la cerradura
+const grosorDe = (t, g) => t === 'vidrio' ? 0.07 : t === 'cortina' ? 0.1 : t === 'reja' ? 0.05 : g || 0.15;
+// dónde termina cada punta de una pared que se junta con otra: en una T llega a la cara de la otra (no se mete adentro); en una esquina entre dos piezas,
+// la más gruesa (o la primera) se estira y cubre la esquina y la otra llega a su cara. Así no quedan caras encimadas que titilan ni huecos en el encuentro.
+function puntasPared(p, ctx) { const out = [0, 0]; if (!ctx || !ctx.piezas || !p.pts || p.pts.length < 2) return out; const yo = grosorDe(p.tipo, p.grosor), nv = p.nivel || 0, P = p.pts;
+  [[P[0], P[1], 0], [P[P.length - 1], P[P.length - 2], 1]].forEach(([e, f, k]) => { const ux = e[0] - f[0], uz = e[1] - f[1], ul = Math.hypot(ux, uz) || 1;
+    for (const q of ctx.piezas()) { if (q === p || (q.t !== 'pared' && q.t !== 'recinto') || (q.nivel || 0) !== nv || q.tipo === 'sin' || !q.pts || q.pts.length < 2) continue; const Q = q.pts, n = q.t === 'recinto' ? Q.length : Q.length - 1;
+      for (let i = 0; i < n; i++) { const a = Q[i], b = Q[(i + 1) % Q.length], L = (q.lados || {})[i] || {}, tq = L.tipo || q.tipo; if (tq === 'sin') continue; const gq = grosorDe(tq, q.grosor), vx = b[0] - a[0], vz = b[1] - a[1], l = Math.hypot(vx, vz); if (l < 0.05) continue;
+        const t = ((e[0] - a[0]) * vx + (e[1] - a[1]) * vz) / l, d = Math.abs((e[0] - a[0]) * vz - (e[1] - a[1]) * vx) / l; if (d > gq / 2 + 0.03 || t < -gq / 2 - 0.03 || t > l + gq / 2 + 0.03) continue;
+        const sn = Math.max(0.3, Math.abs((ux * vz - uz * vx) / (ul * l))); if (sn < 0.31 && d < 0.02 && (t < 0.05 || t > l - 0.05)) continue;   // sigue derecho, en la misma línea: no hay encuentro
+        const esquina = t < 0.05 || t > l - 0.05, manda = !esquina || gq > yo + 0.001 || (Math.abs(gq - yo) < 0.001 && String(q.id) < String(p.id));
+        const r = manda ? (gq / 2) / sn : -yo / 2; if (Math.abs(r) > Math.abs(out[k]) || (r > 0 && out[k] < 0)) out[k] = r; } } });
+  return out; }
 // un tramo de pared de a hasta b (metros del mundo) con sus aberturas; lo macizo se anota en segs: [x0, z0, x1, z1, medio grosor, y de abajo, y de arriba]
 function tramoPared(g, a, b, o, hs, segs) { const len = Math.hypot(b[0] - a[0], b[1] - a[1]), t = o.tipo || 'maciza'; if (len < 0.05 || t === 'sin') return;
   const os = oscuro(), dx = (b[0] - a[0]) / len, dz = (b[1] - a[1]) / len, ang = Math.atan2(-dz, dx), y = o.y || 0, gr = t === 'vidrio' ? 0.07 : t === 'cortina' ? 0.1 : t === 'reja' ? 0.05 : o.grosor || 0.15, alto = t === 'media' ? Math.min(1.1, o.alto) : o.alto, real = t === 'media' ? Math.min(1.1, o.real || o.alto) : o.real || o.alto;
@@ -350,18 +385,24 @@ function tramoPared(g, a, b, o, hs, segs) { const len = Math.hypot(b[0] - a[0], 
     else if (t === 'reja') { seg(s0, s1, 0.05, alto - 0.05, mR, 0.02); seg(s0, s1, alto - 0.05, alto, mM); const n = Math.max(1, Math.round((s1 - s0) / 2.5)); for (let i = 0; i <= n; i++) { const q = s0 + (s1 - s0) * i / n; seg(q - 0.03, q + 0.03, 0, alto, mM, 0.06); } }
     else seg(s0, s1, 0, alto, mP); };
   const A = (hs || []).map(h => ({ ...(ABERTURAS[h.k] || ABERTURAS.puerta), ...h, _o: h })).map(h => { const w = Math.min(h.w, len - 0.2), a0 = Math.min(Math.max(0.1, h.a), len - 0.1 - w); return { ...h, w, a0, a1: a0 + w }; }).filter(h => h.w > 0.3).sort((m, n) => m.a0 - n.a0);
-  let s = o.e0 ? -gr / 2 : 0; for (const h of A) { if (h.a0 < s) continue; lleno(s, h.a0); s = h.a1; const y0 = Math.min(h.y || 0, alto), top = Math.min((h.y || 0) + h.h, alto);
+  let s = o.e0 ? -gr / 2 : o.t0 || 0; for (const h of A) { if (h.a0 < s) continue; lleno(s, h.a0); s = h.a1; const y0 = Math.min(h.y || 0, alto), top = Math.min((h.y || 0) + h.h, alto);
     if (y0 > 0) seg(h.a0, h.a1, 0, y0, mP); if (h.y) duro(h.a0, h.a1, 0, h.y); if (top < alto) seg(h.a0, h.a1, top, alto, t === 'vidrio' ? mV : mP, t === 'vidrio' ? 0.03 : gr);
     if (top - y0 < 0.4) continue;   // con las paredes al ras o cortadas por debajo no hay marco ni hoja
     for (const q of [h.a0, h.a1]) seg(q - 0.035, q + 0.035, y0, top, mM, gr + 0.03); seg(h.a0, h.a1, top - 0.05, top, mM, gr + 0.03);
     if (h.k === 'ventana') { seg(h.a0, h.a1, y0, y0 + 0.05, mM, gr + 0.07); seg(h.a0 + 0.035, h.a1 - 0.035, y0 + 0.05, top - 0.05, mV, 0.025); seg((h.a0 + h.a1) / 2 - 0.02, (h.a0 + h.a1) / 2 + 0.02, y0 + 0.05, top - 0.05, mM, 0.04); }
     else if (h.k === 'porton') seg(h.a0, h.a1, top - 0.4, top - 0.05, mat('#b9bec3', { metalness: 0.6, roughness: 0.4 }), gr + 0.14);   // cortina enrollada arriba: portón abierto
-    else if (h.k !== 'paso') { const ab = o.abierta ? o.abierta(h._o) : false, an = ab ? 1.25 : 0, nx = -dz * (o.dentro || 1), nz = dx * (o.dentro || 1), c = Math.cos(an), sn = Math.sin(an);   // hojas cerradas; abiertas (con E, recorriendo) giran hacia adentro del ambiente
+    else if (h.k !== 'paso') { const ab = o.abierta ? o.abierta(h._o) : false, an = ab ? Math.PI / 2 : 0, lado = typeof ab === 'number' ? ab : o.dentro || 1, nx = -dz * lado, nz = dx * lado, c = Math.cos(an), sn = Math.sin(an);   // hojas cerradas; abiertas (con E, recorriendo) giran hacia el lado contrario de quien la abre
       if (!ab && segs) segs.push([a[0] + dx * h.a0, a[1] + dz * h.a0, a[0] + dx * h.a1, a[1] + dz * h.a1, gr / 2 + 0.03, y + y0, y + top, undefined, undefined, 'puerta']);   // la puerta cerrada no se atraviesa (el camino del clic sí la cuenta como paso: la abre al llegar)
-      const hoja = (s0, w, sent) => { const ux = dx * sent * c + nx * sn, uz = dz * sent * c + nz * sn, k = new THREE.Mesh(CAJA, h.k === 'vidrio' ? mV : mH); k.scale.set(w, top - y0 - 0.07, 0.04);
-        k.position.set(a[0] + dx * s0 + ux * w / 2, y + (y0 + top - 0.07) / 2 + 0.01, a[1] + dz * s0 + uz * w / 2); k.rotation.y = Math.atan2(-uz, ux); k.castShadow = h.k !== 'vidrio'; k.receiveShadow = true; g.add(k); };
+      // la hoja: de madera, de aluminio y vidrio (marco, zócalo y paño) o de aluminio ciega, según la puerta o lo que diga la pared («hojas»)
+      const hoja = (s0, w, sent) => { const ux = dx * sent * c + nx * sn, uz = dz * sent * c + nz * sn, H = top - y0 - 0.07, G = new THREE.Group(), th = h.k === 'vidrio' ? 'vidrio' : h.hoja || o.hojas || '';
+        G.position.set(a[0] + dx * s0 + ux * w / 2, y + (y0 + top - 0.07) / 2 + 0.01, a[1] + dz * s0 + uz * w / 2); G.rotation.y = Math.atan2(-uz, ux); g.add(G);
+        if (ab && segs) segs.push([a[0] + dx * s0, a[1] + dz * s0, a[0] + dx * s0 + ux * w, a[1] + dz * s0 + uz * w, 0.03, y + y0, y + top, undefined, undefined, 'hoja']);   // la hoja abierta también se choca: no se atraviesa
+        const pz = (sx, sy, sz, px, py, m) => { const k = new THREE.Mesh(CAJA, m); k.scale.set(sx, sy, sz); k.position.set(px, py, 0); k.castShadow = !m.transparent; k.receiveShadow = true; G.add(k); };
+        if (th === 'aluminio') { const b = 0.055; pz(w - 2 * b, H - 2 * b, 0.012, 0, 0, mV); for (const q of [-1, 1]) { pz(b, H, 0.045, q * (w - b) / 2, 0, mM); pz(w - 2 * b, b, 0.045, 0, q * (H - b) / 2, mM); } pz(w - 2 * b, 0.16, 0.045, 0, -H / 2 + b + 0.08, mM); }
+        else pz(w, H, 0.04, 0, 0, th === 'vidrio' ? mV : th === 'ciega' ? mat(mix(o.aluminio || '#2a2e33', '#ffffff', 0.14), { roughness: 0.4, metalness: 0.45 }) : mH);
+        manija(G, w, (y0 + 1.0) - (y0 + top - 0.07) / 2 - 0.01, th === 'aluminio' || th === 'vidrio' ? 0.035 : 0.025); };
       if (h.k === 'doble') { hoja(h.a0 + 0.04, h.w / 2 - 0.05, 1); hoja(h.a1 - 0.04, h.w / 2 - 0.05, -1); } else hoja(h.a0 + 0.04, h.w - 0.08, 1); } }
-  lleno(s, len + (o.e1 ? gr / 2 : 0)); }
+  lleno(s, len + (o.e1 ? gr / 2 : 0) - (o.t1 || 0)); }
 
 // ---------- zona: un velo tenue del color de la app que se puede tocar ----------
 let MZONA = null, MZONA_K = ''; function matZona() { const k = acento() + oscuro(); if (MZONA && MZONA_K === k) return MZONA; MZONA_K = k;
@@ -763,12 +804,20 @@ function cercoTramo(g, p, P, h, gr) {
         g.add(new THREE.Mesh(geo, mat(os ? '#7f9aa8' : '#bcd3df', { transparent: true, opacity: os ? 0.35 : 0.28, roughness: 0.05, metalness: 0.15, side: THREE.DoubleSide, depthWrite: false })));
         g.add(sombra(new THREE.Mesh(cintaVertical(P, 0.05, h), mat(os ? '#5d646b' : '#8f979d', { roughness: 0.4, metalness: 0.55, side: THREE.DoubleSide })))); return; }
       // reja: murete bajo de hormigón o bloque y barrotes de hierro hasta arriba, con parantes cada 2,5 m y dos planchuelas (el cerco de frente de una planta sobre la vereda)
-      if (p.tipo === 'reja') { const os = oscuro(), hm = Math.min(h - 0.3, Math.max(0, p.murete ?? 0.5)), me = mat(p.color ? (os ? mix(p.color, '#000', 0.4) : p.color) : (os ? '#6a7076' : '#b9bec2'), { roughness: 0.45, metalness: 0.55 }), mu = mat(os ? '#55595d' : '#c9c8c2', { roughness: 0.95 });
+      // murete de hormigón, bloque, ladrillo visto o revocado (muroMat) y barrotes finos o forjados gruesos con planchuela y punta de lanza (barrote). Pedido del 27/11 para el muro del puerto
+      if (p.tipo === 'reja') { const os = oscuro(), hm = Math.min(h - 0.3, Math.max(0, p.murete ?? 0.5)), me = mat(p.color ? (os ? mix(p.color, '#000', 0.4) : p.color) : (os ? '#6a7076' : '#b9bec2'), { roughness: 0.45, metalness: 0.55 }), gru = p.barrote === 'grueso', mm = p.muroMat || 'hormigon';
+        const mu = (L) => { if (mm === 'revocado') return mat(os ? '#6b6e70' : '#ecebe6', { roughness: 0.95 }); if (mm !== 'ladrillo' && mm !== 'bloque') return mat(os ? '#55595d' : '#c9c8c2', { roughness: 0.95 });
+          const D = MUROS[mm], ru = Math.max(0.25, Math.round(L / D.m[0] * 4) / 4), rv = Math.max(0.25, Math.round(hm / D.m[1] * 4) / 4), k = 'murete|' + mm + '|' + ru + '|' + rv + '|' + os; let m = MAT_MURETE.get(k);
+          if (!m) { const t = texMuro(mm).clone(); t.needsUpdate = true; t.repeat.set(ru, rv); m = new THREE.MeshStandardMaterial({ map: t, color: os ? '#5c5f62' : '#ffffff', roughness: 0.93 }); MAT_MURETE.set(k, m); } return m; };
+        const cor = mat(os ? '#5a5f63' : '#d9dadb', { roughness: 0.85 });
         for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 0.05) continue; const d = Math.atan2(b[0] - a[0], b[1] - a[1]), cx = (a[0] + b[0]) / 2, cz = (a[1] + b[1]) / 2;
-          if (hm > 0.02) { const k = new THREE.Mesh(CAJA, mu); k.scale.set(0.2, hm, L); k.position.set(cx, hm / 2, cz); k.rotation.y = d; g.add(sombra(k)); }
-          for (const yy of [hm + 0.12, h - 0.1]) { const k = new THREE.Mesh(CAJA, me); k.scale.set(0.04, 0.05, L); k.position.set(cx, yy, cz); k.rotation.y = d; g.add(k); } }
-        lote(g, CAJA, me, aLoLargo(P, 0.14).map(([x, z, d]) => [x, hm + (h - hm) / 2, z, d, 0.022, h - hm, 0.022]), false);
-        lote(g, CAJA, me, aLoLargo(P, 2.5).map(([x, z, d]) => [x, h / 2 + 0.03, z, d, 0.07, h + 0.06, 0.07])); return; }
+          if (hm > 0.02) { const k = new THREE.Mesh(CAJA, mu(L)); k.scale.set(gru ? 0.3 : 0.2, hm, L); k.position.set(cx, hm / 2, cz); k.rotation.y = d; g.add(sombra(k));
+            if (mm !== 'hormigon') { const c = new THREE.Mesh(CAJA, cor); c.scale.set(gru ? 0.36 : 0.26, 0.05, L + 0.02); c.position.set(cx, hm + 0.025, cz); c.rotation.y = d; g.add(sombra(c)); } }
+          for (const yy of gru ? [hm + 0.16, h - 0.24] : [hm + 0.12, h - 0.1]) { const k = new THREE.Mesh(CAJA, me); k.scale.set(gru ? 0.06 : 0.04, gru ? 0.07 : 0.05, L); k.position.set(cx, yy, cz); k.rotation.y = d; g.add(k); } }
+        const y0 = hm + (mm !== 'hormigon' && hm > 0.02 ? 0.05 : 0), paso = gru ? 0.13 : 0.14, gb = gru ? 0.034 : 0.022;
+        lote(g, CAJA, me, aLoLargo(P, paso).map(([x, z, d]) => [x, y0 + (h - y0) / 2, z, d, gb, h - y0, gb]), false);
+        if (gru) lote(g, CONO, me, aLoLargo(P, paso).map(([x, z, d]) => [x, h + 0.07, z, d + Math.PI / 4, 0.07, 0.14, 0.07]), false);   // punta de lanza
+        lote(g, CAJA, me, aLoLargo(P, 2.5).map(([x, z, d]) => [x, h / 2 + 0.03, z, d, gru ? 0.1 : 0.07, h + 0.06, gru ? 0.1 : 0.07])); return; }
       if (p.tipo === 'muro') { for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]), k = new THREE.Mesh(CAJA, mat(oscuro() ? '#5b6166' : '#d6d8da')); k.scale.set(0.2, h, L); k.position.set((a[0] + b[0]) / 2, h / 2, (a[1] + b[1]) / 2); k.rotation.y = Math.atan2(b[0] - a[0], b[1] - a[1]); g.add(sombra(k)); } return; }
       // placas premoldeadas: postes de hormigón cada 2 m y placas de 50 cm encastradas entre ellos, con la junta de cada placa
       if (p.tipo === 'premoldeado') { const os = oscuro(), ph = mat(os ? '#676c70' : '#c3c4bf', { roughness: 0.92 }), pl = new THREE.MeshStandardMaterial({ map: placas(), color: os ? '#6f7478' : '#ffffff', roughness: 0.95, side: THREE.DoubleSide }), v = [], uv = [], ix = [];
@@ -807,7 +856,8 @@ let _placas = null; function placas() { if (_placas) return _placas; const c = d
   _placas = new THREE.CanvasTexture(c); _placas.wrapS = _placas.wrapT = THREE.RepeatWrapping; _placas.colorSpace = THREE.SRGBColorSpace; _placas.anisotropy = 8; return _placas; }
 function cordonDe(g, p) { const os = oscuro(), l = []; for (const c of [p.pts, ...(p.huecos || [])]) { if (c.length < 3) continue; const cer = [...c, c[0], c[1]]; l.push(conUV(cinta(cer, 0.16, 0.15)), conUV(cintaVertical(offset(cer, 0.08), 0.15, 0.075)), conUV(cintaVertical(offset(cer, -0.08), 0.15, 0.075))); }
   if (!l.length) return; const k = new THREE.Mesh(mergeGeometries(l), mat(os ? '#5b6066' : '#cfccc4', { roughness: 0.9, side: THREE.DoubleSide })); k.castShadow = k.receiveShadow = true; k.userData.noChoca = k.userData.noPica = true; g.add(k); }
-// manchas del pasto: zonas más secas, más oscuras y más tiernas, grandes y suaves (se repiten cada 64 m). Van adentro del material del pasto
+// manchas del pasto: zonas más secas, más oscuras y más tiernas, grandes y suaves: dos capas a escalas que no se acompasan (173 m y 61 m girada),
+// así de lejos no se ve el dibujo repetido (28/11: «hay que pulir»). Van adentro del material del pasto
 // (como las manchas de uso del hormigón de calzada) y no en una capa transparente encima: esa capa, a 3 mm del pasto, de lejos se metía sobre
 // el hormigón y la tierra de al lado, no recibía sombra y se perdía en los canteros.
 let TEX_MAN = null; const CON_MAN = new Map();
@@ -818,7 +868,7 @@ function texManchas() { if (TEX_MAN) return TEX_MAN; const N = 512, c = document
 function conManchas(base) { let m = CON_MAN.get(base.uuid); if (m) return piso(m); m = base.clone(); const antes = base.onBeforeCompile, clave = base.customProgramCacheKey();
   m.onBeforeCompile = (sh, r) => { antes.call(m, sh, r); sh.uniforms.tManchas = { value: texManchas() };
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vManW;').replace('#include <project_vertex>', '#include <project_vertex>\nvManW = (modelMatrix * vec4(transformed, 1.0)).xz;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D tManchas;\nvarying vec2 vManW;').replace('#include <map_fragment>', '#include <map_fragment>\n{ vec4 man = texture2D( tManchas, vManW / 64.0 ); diffuseColor.rgb = mix( diffuseColor.rgb, man.rgb, man.a ); }'); };
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D tManchas;\nvarying vec2 vManW;').replace('#include <map_fragment>', '#include <map_fragment>\n{ vec4 man = texture2D( tManchas, vManW / 173.0 ), man2 = texture2D( tManchas, mat2( 0.8, -0.6, 0.6, 0.8 ) * vManW / 61.0 ); diffuseColor.rgb = mix( diffuseColor.rgb, man.rgb, man.a * 0.7 ); diffuseColor.rgb = mix( diffuseColor.rgb, man2.rgb, man2.a * 0.4 ); }'); };
   m.customProgramCacheKey = () => clave + '|manchas'; CON_MAN.set(base.uuid, m); return piso(m); }
 // pasto con tierra a la vista: cada vértice dice cuánta tierra se ve (laderas empinadas, la cresta de un talud)
 const CON_TIE = new Map(), MAT_LOMA = new Map(), SOLO_SOMBRA = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: THREE.DoubleSide });
@@ -1149,7 +1199,7 @@ export const TIPOS = {
       const mb = mat('#4a5056', { roughness: 0.5, metalness: 0.7 });
       if (p.bandeja) { const bz = p.tipo === 'mesa' ? 0 : -d / 2 + 0.09; caja(g, -w / 2 + 0.06, top - 0.16, bz - 0.06, w / 2 - 0.06, top - 0.15, bz + 0.06, mb, false); for (const s of [-1, 1]) caja(g, -w / 2 + 0.06, top - 0.16, bz + s * 0.06 - 0.003, w / 2 - 0.06, top - 0.11, bz + s * 0.06 + 0.003, mb, false); }   // bandeja de alambre colgada debajo de la tapa
       if (p.columna) { const cx = p.columna === 'izq' ? -w / 2 : p.columna === 'der' ? w / 2 : 0, cz2 = p.columna === 'centro' ? cz : -d / 2; caja(g, cx - 0.045, 0, cz2 - 0.045, cx + 0.045, top - 0.025, cz2 + 0.045, mat('#30353a', { roughness: 0.5, metalness: 0.5 })); }   // columna pasacables: por acá suben los cables que vienen picados por el piso
-      const silla = (x, z, giro) => { const h = new THREE.Group(), ms = mat('#2b2f33', { roughness: 0.7 }); caja(h, -0.23, 0.42, -0.23, 0.23, 0.48, 0.23, ms); caja(h, -0.22, 0.48, 0.19, 0.22, 0.95, 0.24, ms); cil(h, 0, 0.05, 0, 0.03, 0.37, mf); cil(h, 0, 0, 0, 0.28, 0.05, mf); h.position.set(x, 0, z); h.rotation.y = giro; g.add(h); };
+      const silla = (x, z, giro) => { const h = sillaOficina(); h.position.set(x, 0, z); h.rotation.y = giro; g.add(h); };   // se empuja al caminar contra ella (recorrer.js)
       if (p.tipo === 'mesa') { const ns = Math.max(1, Math.floor(w / 0.75)); for (let i = 0; i < ns; i++) { const x = -w / 2 + (i + 0.5) * w / ns; silla(x, d / 2 + 0.35, 0); silla(x, -d / 2 - 0.35, Math.PI); } }
       else silla(0, d / 2 + 0.4, 0);
       g.userData.sinAplanar = true; return g; } },
@@ -1331,7 +1381,7 @@ export const TIPOS = {
       // la isla va por encima de las calles que cruzan por el centro (más alta y dibujada adelante)
       if (p.isla > 0) { const ad = { polygonOffset: true, polygonOffsetFactor: -14, polygonOffsetUnits: -12 }, i = new THREE.Mesh(new THREE.CylinderGeometry(p.isla, p.isla + 0.2, 0.35, 48), matSuelo('pasto', ad, 0.5)); i.position.y = 0.175; g.add(sombra(i)); const cir = r => { const l = []; for (let k = 0; k < 48; k++) l.push([r * Math.cos(k / 48 * 6.2832), -r * Math.sin(k / 48 * 6.2832)]); return l; }; try { bordeIsla(g, cir(p.isla + 0.62), cir(p.isla + 0.02), 0.058, 0.33, p.flechas === 'no' ? '' : (p.flechas || 'anti'), ad); } catch (e) { console.warn('borde', e); } g.userData.segs = []; } return g; } },
   cerco: { n: 'Cerco', g: 'Construcción', forma: 'linea', capa: 'base', def: { tipo: 'hormigon', alto: 2.4, cerrado: false },
-    campos: [F.nombre, { k: 'tipo', n: 'Tipo', t: 'sel', ops: [['hormigon', 'Postes de hormigón y malla'], ['malla', 'Malla metálica'], ['muro', 'Muro'], ['premoldeado', 'Placas de hormigón premoldeado'], ['guardarrail', 'Guardarraíl'], ['baranda', 'Baranda de caño'], ['jersey', 'Bloques de hormigón (New Jersey)'], ['vidrio', 'Paneles de vidrio'], ['reja', 'Reja de barrotes sobre murete']] }, F.alto('Alto (m)', 0.5, 6), { k: 'murete', n: 'Murete de abajo (m, reja)', t: 'num', min: 0, max: 3, paso: 0.1 }, { k: 'color', n: 'Color (baranda o bloques)', t: 'color' }, { k: 'cerrado', n: 'Cerrado (vuelve al inicio)', t: 'bool' }],
+    campos: [F.nombre, { k: 'tipo', n: 'Tipo', t: 'sel', ops: [['hormigon', 'Postes de hormigón y malla'], ['malla', 'Malla metálica'], ['muro', 'Muro'], ['premoldeado', 'Placas de hormigón premoldeado'], ['guardarrail', 'Guardarraíl'], ['baranda', 'Baranda de caño'], ['jersey', 'Bloques de hormigón (New Jersey)'], ['vidrio', 'Paneles de vidrio'], ['reja', 'Reja de barrotes sobre murete']] }, F.alto('Alto (m)', 0.5, 6), { k: 'murete', n: 'Murete de abajo (m, reja)', t: 'num', min: 0, max: 3, paso: 0.1 }, { k: 'muroMat', n: 'Murete de (reja)', t: 'sel', ops: [['hormigon', 'Hormigón'], ['bloque', 'Bloque de hormigón'], ['ladrillo', 'Ladrillo visto'], ['revocado', 'Revocado blanco']] }, { k: 'barrote', n: 'Barrotes (reja)', t: 'sel', ops: [['fino', 'Finos'], ['grueso', 'Forjados gruesos, con punta de lanza']] }, { k: 'color', n: 'Color (baranda o bloques)', t: 'color' }, { k: 'cerrado', n: 'Cerrado (vuelve al inicio)', t: 'bool' }],
     // lo que se pone sobre la línea del cerco (portón, pilar, caseta, puerta con control) le abre el paso: el cerco se corta ahí solo
     armar(p, ctx) { const g = new THREE.Group(), gr = p.tipo === 'guardarrail', h = gr ? 0.8 : p.alto, P0 = p.cerrado ? [...p.pts, p.pts[0]] : p.pts;
       for (const P of cortarLinea(P0, cortesCerco(ctx))) if (P.length > 1) cercoTramo(g, p, P, h, gr); return g; } },
@@ -1432,13 +1482,14 @@ export const TIPOS = {
   // pared suelta (uno o más tramos seguidos) y recinto (habitación: piso con sus paredes alrededor). Cada pared se edita por separado:
   // tipo, color y aberturas (puertas, ventanas, pasos, portones). Lo que no se atraviesa va en userData.segs (tramos macizos), no en cajas.
   pared: { n: 'Pared', g: 'Construcción', forma: 'linea', capa: 'base', herramienta: 'pared', def: { alto: 2.6, grosor: 0.15, tipo: 'maciza', color: '#eceeef' },
-    campos: [F.nombre, F.alto('Alto (m)', 0.3, 12), { k: 'grosor', n: 'Grosor (m)', t: 'num', min: 0.05, max: 0.6, paso: 0.05 }, { k: 'tipo', n: 'Tipo de pared', t: 'sel', ops: PAREDES.filter(q => q[0] !== 'sin') }, F.color('Color'), { k: 'aluminio', n: 'Color del aluminio (marcos, puertas y ventanas)', t: 'sel', ops: [['', 'Negro'], ['#c9ccce', 'Natural (anodizado)'], ['#f2f3f2', 'Blanco'], ['#6f5a45', 'Bronce'], ['#7d8186', 'Gris'], ['#a8794e', 'Símil madera']] }, { k: 'losa', n: 'Losa arriba con luz (fachada)', t: 'bool' }],
+    campos: [F.nombre, F.alto('Alto (m)', 0.3, 12), { k: 'grosor', n: 'Grosor (m)', t: 'num', min: 0.05, max: 0.6, paso: 0.05 }, { k: 'tipo', n: 'Tipo de pared', t: 'sel', ops: PAREDES.filter(q => q[0] !== 'sin') }, F.color('Color'), { k: 'aluminio', n: 'Color del aluminio (marcos, puertas y ventanas)', t: 'sel', ops: [['', 'Negro'], ['#c9ccce', 'Natural (anodizado)'], ['#f2f3f2', 'Blanco'], ['#6f5a45', 'Bronce'], ['#7d8186', 'Gris'], ['#a8794e', 'Símil madera']] }, { k: 'hojas', n: 'Hojas de las puertas', t: 'sel', ops: [['', 'Madera'], ['aluminio', 'Aluminio y vidrio'], ['ciega', 'Aluminio ciega']] }, { k: 'losa', n: 'Losa arriba con luz (fachada)', t: 'bool' }],
     armar(p, ctx) { const g = new THREE.Group(), segs = [], P = p.pts, alto = altoVista(p.alto, ctx, p);
-      for (let i = 0; i < P.length - 1; i++) { const L = (p.lados || {})[i] || {}; tramoPared(g, P[i], P[i + 1], { y: p.y || 0, alto, real: p.alto, grosor: p.grosor, tipo: L.tipo || p.tipo, color: L.color || p.color, aluminio: p.aluminio, dentro: 1, e0: i > 0, e1: i < P.length - 2, abierta: ctx && ctx.abierta ? h => ctx.abierta(p, h) : null }, (p.huecos || []).filter(h => h.s === i), segs); }
+      const pu = puntasPared(p, ctx), sig = i => grosorDe(((p.lados || {})[i] || {}).tipo || p.tipo, p.grosor) / 2;
+      for (let i = 0; i < P.length - 1; i++) { const L = (p.lados || {})[i] || {}; tramoPared(g, P[i], P[i + 1], { y: p.y || 0, alto, real: p.alto, grosor: p.grosor, tipo: L.tipo || p.tipo, color: L.color || p.color, aluminio: p.aluminio, hojas: p.hojas, dentro: 1, e0: i > 0 || pu[0] < 0, t0: i === 0 && pu[0] > 0 ? pu[0] : 0, e1: i === P.length - 2 && pu[1] < 0, t1: i < P.length - 2 ? sig(i + 1) : pu[1] > 0 ? pu[1] : 0, abierta: ctx && ctx.abierta ? h => ctx.abierta(p, h) : null }, (p.huecos || []).filter(h => h.s === i), segs); }
       if (p.losa && alto >= p.alto - 0.01) losaPared(g, P, (p.y || 0) + p.alto, p.losa === true ? 0.7 : +p.losa);
       g.userData.segs = segs; return g; } },
   recinto: { n: 'Recinto (habitación)', g: 'Construcción', forma: 'area', capa: 'base', herramienta: 'recinto', etiqueta: p => p.nombre, def: { alto: 2.6, grosor: 0.15, tipo: 'maciza', color: '#eceeef', piso: 'ceramica' },
-    campos: [F.nombre, F.alto('Alto de las paredes (m)', 0.3, 12), { k: 'grosor', n: 'Grosor (m)', t: 'num', min: 0.05, max: 0.6, paso: 0.05 }, { k: 'tipo', n: 'Paredes', t: 'sel', ops: PAREDES }, F.color('Color de las paredes'), { k: 'aluminio', n: 'Color del aluminio (marcos, puertas y ventanas)', t: 'sel', ops: [['', 'Negro'], ['#c9ccce', 'Natural (anodizado)'], ['#f2f3f2', 'Blanco'], ['#6f5a45', 'Bronce'], ['#7d8186', 'Gris'], ['#a8794e', 'Símil madera']] }, { k: 'piso', n: 'Piso', t: 'sel', ops: PISOS }, { k: 'colorPiso', n: 'Color del piso', t: 'color' }, { k: 'techo', n: 'Techo', t: 'sel', ops: [['', 'Sin techo (abierto arriba)'], ['losa', 'Losa de hormigón'], ['chapa', 'Chapa']] }, { k: 'luz', n: 'Luz encendida de noche', t: 'bool' }],
+    campos: [F.nombre, F.alto('Alto de las paredes (m)', 0.3, 12), { k: 'grosor', n: 'Grosor (m)', t: 'num', min: 0.05, max: 0.6, paso: 0.05 }, { k: 'tipo', n: 'Paredes', t: 'sel', ops: PAREDES }, F.color('Color de las paredes'), { k: 'aluminio', n: 'Color del aluminio (marcos, puertas y ventanas)', t: 'sel', ops: [['', 'Negro'], ['#c9ccce', 'Natural (anodizado)'], ['#f2f3f2', 'Blanco'], ['#6f5a45', 'Bronce'], ['#7d8186', 'Gris'], ['#a8794e', 'Símil madera']] }, { k: 'hojas', n: 'Hojas de las puertas', t: 'sel', ops: [['', 'Madera'], ['aluminio', 'Aluminio y vidrio'], ['ciega', 'Aluminio ciega']] }, { k: 'piso', n: 'Piso', t: 'sel', ops: PISOS }, { k: 'colorPiso', n: 'Color del piso', t: 'color' }, { k: 'techo', n: 'Techo', t: 'sel', ops: [['', 'Sin techo (abierto arriba)'], ['losa', 'Losa de hormigón'], ['chapa', 'Chapa']] }, { k: 'luz', n: 'Luz encendida de noche', t: 'bool' }],
     armar(p, ctx) { const g = new THREE.Group(), segs = [], P = p.pts, n = P.length; if (n < 3) return g; const y = p.y || 0, alto = altoVista(p.alto, ctx, p), dentro = areaSig(P) > 0 ? 1 : -1;
       if (p.piso !== 'sin') area(g, P, y + 0.045, p.colorPiso ? tenido(matPiso(p.piso), p.colorPiso) : matPiso(p.piso), nivelDe(p) > 0 ? huecosEscalera(p, ctx) : null);
       if (nivelDe(p) > 0 && p.piso !== 'sin') { const sh = new THREE.Shape(inflar(P, (+p.grosor || 0.15) / 2).map(q => new THREE.Vector2(q[0], -q[1]))), hs = huecosEscalera(p, ctx), dep = Math.max(0.25, ALTO_PLANTA - 2.55);
@@ -1458,7 +1509,7 @@ export const TIPOS = {
         for (let i = 0; i < n; i++) { const u = (i + 0.5) / n, cx = w >= d ? x0 + w * u : (x0 + x1) / 2, cz = w >= d ? (z0 + z1) / 2 : z0 + d * u, l = new THREE.SpotLight('#ffd9a8', LUZ_PISO * LUZ_H ** 1.6 * f, LUZ_H * 2.4, Math.min(1.2, Math.atan(radio / LUZ_H)), 0.45, 1.6);
           l.position.set(cx, y + LUZ_H, cz); l.target.position.set(cx, y, cz); g.add(l, l.target); } }
       else if (p.tipo === 'sin') area(g, P, y + 0.05, matZona());   // zona: sin paredes ni piso, nombra un sector (por ejemplo, sobre el plano del lugar)
-      for (let i = 0; i < n; i++) { const L = (p.lados || {})[i] || {}; tramoPared(g, P[i], P[(i + 1) % n], { y, alto, real: p.alto, grosor: p.grosor, tipo: L.tipo || p.tipo, color: L.color || p.color, aluminio: p.aluminio, dentro, e0: true, e1: true, abierta: ctx && ctx.abierta ? h => ctx.abierta(p, h) : null }, (p.huecos || []).filter(h => h.s === i), segs); }
+      for (let i = 0; i < n; i++) { const L = (p.lados || {})[i] || {}; tramoPared(g, P[i], P[(i + 1) % n], { y, alto, real: p.alto, grosor: p.grosor, tipo: L.tipo || p.tipo, color: L.color || p.color, aluminio: p.aluminio, hojas: p.hojas, dentro, e0: true, t1: grosorDe(((p.lados || {})[(i + 1) % n] || {}).tipo || p.tipo, p.grosor) / 2, abierta: ctx && ctx.abierta ? h => ctx.abierta(p, h) : null }, (p.huecos || []).filter(h => h.s === i), segs); }
       // contenedor oficina: techo de chapa, esquineros y bastidor de abajo; el techo se saca cuando las paredes se ven cortadas o con la capa de techos apagada
       if (p.estilo === 'contenedor') { const H = y + (+p.alto || 2.59), oc = oscuro(), fr = mat(oc ? '#30363c' : mix(p.color || '#e6eaed', '#000', 0.3), { roughness: 0.5, metalness: 0.45 });
         for (const [x, z] of P) caja(g, x - 0.09, y, z - 0.09, x + 0.09, H + 0.07, z + 0.09, fr);
@@ -1579,7 +1630,7 @@ export const TIPOS = {
       { n: 'Portón corredizo de chapa', o: { estilo: 'corredizo', relleno: 'chapa', ancho: 6, alto: 2.4, color: '#d9dcdf', pilares: 'hormigon' } },
       { n: 'Portón de malla', o: { estilo: 'batiente', relleno: 'malla', ancho: 4, alto: 2, color: '#5b636a' } },
       { n: 'Puerta peatonal', o: { estilo: 'peatonal', ancho: 1, alto: 2.1, color: '#2f3438', pilares: 'hormigon' } }],
-    armar(p) { return portonArmar(p); } },
+    armar(p, ctx) { const ab = p.estilo && p.estilo !== 'reja' && ctx && ctx.abiertaPorton ? ctx.abiertaPorton(p) : null; return portonArmar(ab == null ? p : { ...p, abierto: ab ? 100 : 0 }); } },
   pilar: { n: 'Pilar', g: 'Construcción', forma: 'punto', capa: 'base', def: { material: 'hormigon', lado: 0.4, alto: 2.4, farol: false },
     campos: [F.nombre, { k: 'material', n: 'Material', t: 'sel', ops: Object.entries(PILAR).map(([k, v]) => [k, v.n]) }, { k: 'lado', n: 'Lado (m)', t: 'num', min: 0.1, max: 1.5, paso: 0.05 }, F.alto('Alto (m)', 0.3, 8), { k: 'farol', n: 'Farol arriba', t: 'bool' }, F.r],
     variantes: [{ n: 'Pilar de hormigón', o: { material: 'hormigon', lado: 0.4 } }, { n: 'Pilar de ladrillo', o: { material: 'ladrillo', lado: 0.45 } }, { n: 'Pilar con farol', o: { material: 'revocado', lado: 0.5, farol: true } }],
@@ -2108,16 +2159,16 @@ function arbolado(g, lista) { const tr = [], co = [], pi = [], pa = [], ma = { c
 // y = 0: va picado en el piso, se marca la canaleta tapada con mortero y el mazo apenas asomando para que se lea el recorrido.
 // Los tramos verticales van por adentro de la pared de yeso o suben por la columna de la mesa.
 function tendido3d(p) { const g = new THREE.Group(), utp = p.tipo === 'utp', r = utp ? 0.008 + 0.004 * Math.sqrt(p.hilos || 1) : 0.03, PISO = 0.075,
-    enPiso = q => !(q.length > 2 && q[2] > 0), P = p.pts.map(q => new THREE.Vector3(q[0], enPiso(q) ? PISO + r : q[2], q[1])), L = [[], []], up = new THREE.Vector3(0, 1, 0);
-  for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], d = b.clone().sub(a), l = d.length(), k2 = enPiso(p.pts[i - 1]) && enPiso(p.pts[i]) ? 1 : 0; if (l < 0.002) continue;
+    enPiso = q => !(q.length > 2 && q[2] > 0), P = p.pts.map(q => new THREE.Vector3(q[0], enPiso(q) ? PISO + r : q[2], q[1])), L = [[], [], []], up = new THREE.Vector3(0, 1, 0);
+  for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], d = b.clone().sub(a), l = d.length(), k2 = enPiso(p.pts[i - 1]) && enPiso(p.pts[i]) ? 1 : a.y > 2.3 && b.y > 2.3 ? 2 : 0;   /* 1: por el piso; 2: por arriba del cielorraso */ if (l < 0.002) continue;
     const c = new THREE.CylinderGeometry(r, r, l, 7, 1, true); c.applyMatrix4(new THREE.Matrix4().compose(a.clone().add(b).multiplyScalar(0.5), new THREE.Quaternion().setFromUnitVectors(up, d.normalize()), new THREE.Vector3(1, 1, 1))); L[k2].push(c);
     if (i < P.length - 1) { const k = new THREE.SphereGeometry(r, 7, 5); k.translate(b.x, b.y, b.z); L[k2].push(k); } }
   /* lo que va por el piso se dibuja por encima de la canaleta y del plano; lo que va por adentro de la pared, sin empujar, para que la pared lo tape */
-  L.forEach((l, k2) => { if (!l.length) return; const k = new THREE.Mesh(mergeGeometries(l.map(q => q.index ? q.toNonIndexed() : q)), mat(p.color || '#1f6fd6', { roughness: 0.55, ...(k2 ? { polygonOffset: true, polygonOffsetFactor: -15, polygonOffsetUnits: -10 } : {}) })); k.userData.noChoca = true; g.add(k); l.forEach(q => q.dispose()); });
+  L.forEach((l, k2) => { if (!l.length) return; const k = new THREE.Mesh(mergeGeometries(l.map(q => q.index ? q.toNonIndexed() : q)), mat(p.color || '#1f6fd6', { roughness: 0.55, ...(k2 === 1 ? { polygonOffset: true, polygonOffsetFactor: -15, polygonOffsetUnits: -10 } : {}) })); k.userData.noChoca = true; if (k2) k.userData.cableOculto = k2 === 1 ? 'piso' : 'techo'; g.add(k); l.forEach(q => q.dispose()); });
   // las canaletas del piso: los tramos seguidos que van por el piso
   const tramos = []; let t = []; p.pts.forEach(q => { if (!(q.length > 2 && q[2] > 0)) t.push([q[0], q[1]]); else { if (t.length > 1) tramos.push(t); t = []; } }); if (t.length > 1) tramos.push(t);
   const mc = new THREE.MeshBasicMaterial({ color: oscuro() ? '#3b3f44' : '#a9a69d', transparent: true, opacity: 0.85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -13, polygonOffsetUnits: -8 });
-  for (const q of tramos) { const k = new THREE.Mesh(cinta(q, Math.max(0.05, r * 4), PISO + 0.004), mc); k.renderOrder = 2; k.raycast = () => {}; g.add(k); }
+  for (const q of tramos) { const k = new THREE.Mesh(cinta(q, Math.max(0.05, r * 4), PISO + 0.004), mc); k.renderOrder = 2; k.raycast = () => {}; k.userData.cableOculto = 'piso'; g.add(k); }
   g.userData.sinAplanar = true; return g; }
 // el contorno agrandado d metros para afuera (esquinas en inglete): para que una losa o un techo tapen el grosor de las paredes
 function inflar(P, d) { const n = P.length, of = k => P.map((c, i) => { const a = P[(i - 1 + n) % n], b = P[(i + 1) % n], l1 = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1, l2 = Math.hypot(b[0] - c[0], b[1] - c[1]) || 1;

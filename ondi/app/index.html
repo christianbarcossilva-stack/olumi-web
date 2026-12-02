@@ -550,6 +550,7 @@ th{font-size:12.5px}
 }
 @media (min-width:861px){.app{grid-template-columns:264px minmax(0,1fr)}html.navmini .app{grid-template-columns:104px minmax(0,1fr)}}
 .mtop .cpk-b{width:auto;max-width:48vw;height:36px;border-radius:999px;background:var(--surface2);font-weight:600;font-size:14px}.mtop .logo,.mtop .logo span{white-space:nowrap}
+.gsep{height:1px;background:var(--line,rgba(127,127,127,.25));margin:14px 0}
 </style>
 <script src="../../idiomas.js?v=2" data-app="ondi" data-v="2"></script>
 </head>
@@ -564,6 +565,10 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&a
 const CFG = window.OLUMI_CONFIG || {};
 const SB = window.supabase && CFG.supabaseUrl ? window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }) : null;
 const HERE = location.origin + location.pathname;
+/* Entrar con Google: el botón aparece solo cuando el proveedor está prendido en Supabase */
+let GOOGLE = false;
+if (SB) fetch(CFG.supabaseUrl + '/auth/v1/settings', { headers: { apikey: CFG.supabaseAnonKey } }).then(r => r.json()).then(j => { GOOGLE = !!(j.external && j.external.google); if (GOOGLE && ['login', 'signup'].includes(S.auth)) render(); }).catch(() => {});
+const gBtn = () => GOOGLE ? `<div class="gsep" aria-hidden="true"></div><button class="btn full" type="button" data-a="google">Continuar con Google</button>` : '';
 const ls = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };
 const ROLN = { owner: 'Dueño', admin: 'Administrador', encargado: 'Encargado', tecnico: 'Técnico', ventas: 'Ventas', administracion: 'Administración', subcontratista: 'Subcontratista', viewer: 'Solo lectura' };
 const IC = {
@@ -625,7 +630,7 @@ const CLOUD = BRANDS.filter(b => b.ready).map(b => b.k);
 const TIPOS = { switch: 'Switch', router: 'Router o firewall', ap: 'Access point', camara: 'Cámara', nvr: 'NVR o grabador', acceso: 'Control de acceso', ups: 'UPS', sensor_puerta: 'Sensor de puerta', sensor_mov: 'Sensor de movimiento', sensor_temp: 'Sensor de temperatura y humedad', sensor_agua: 'Sensor de agua', sensor_humo: 'Sensor de humo', enchufe: 'Enchufe o llave inteligente', otro: 'Otro' };
 const BASES = { motor: ['Maqueta en blanco', 'Terreno vacío con cuadrícula en metros. Dibujás los galpones, las calles y los equipos, todo editable, con cada equipo en su lugar y su estado en vivo.'], generica: ['Galpón genérico', 'Un galpón con calle de acceso y estacionamiento para arrancar. Después lo ajustás en el editor.'], plano: ['Desde un plano o una foto', 'Arrastrás a la maqueta un plano, una foto aérea o un dibujo a mano, le marcás la escala y dibujás encima.'], polo: ['Parque de ejemplo', 'Un parque logístico completo, inventado, para mostrar cómo queda.'], vacia: ['Maqueta en blanco', ''] };
 // La maqueta es una sola, en el motor común. La de siempre quedó archivada (ondi/archivo/): se abre tapada, una sola vez por cliente, para convertir lo que tenía cargado.
-const MOTOR = '../../motor/?app=ondi&v=101', ARCH = '../archivo/maqueta.html?v=67', ESCENAS = '../escenas/';
+const MOTOR = '../../motor/?app=ondi&v=105', ARCH = '../archivo/maqueta.html?v=67', ESCENAS = '../escenas/';
 const logo = () => `<span class="logo"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="var(--accent)"/><circle cx="16" cy="16" r="9.5" fill="none" stroke="#fff" stroke-width="2.2" opacity=".45"/><circle cx="16" cy="16" r="4.5" fill="none" stroke="#fff" stroke-width="2.2" opacity=".45"/><path d="M16 6.5A9.5 9.5 0 0 1 25.5 16H16z" fill="#fff" opacity=".28"/><path d="M16 16L22.7 9.3" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="21.6" cy="21" r="2.3" fill="#fff"/></svg><span><span class="wm">ondi</span><span class="by">by Unity Tech</span></span></span>`;
 let toastT; const toast = m => { if (!m) return; const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 3400); };
 const fmtD = d => d ? new Date(d).toLocaleString('es-UY', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
@@ -636,6 +641,10 @@ const nfmt = n => n == null ? '—' : Number(n).toLocaleString('es-UY');
 const S = { user: null, ctxs: [], ctx: null, sites: [], site: null, view: 'panel', tab: 'maqueta', atab: 'empresa', itab: 'marcas', claves: null, auth: 'login', msg: '', info: '', falta: '',
   link: {}, sitiosUI: {}, sitiosOrg: {}, rep: {}, acc: null, code: undefined, eq: {}, man: {}, maqSave: '', armed: null, test: {}, org: null, team: null, ajustes: null, modal: null, manForm: null };
 const CODE = (new URLSearchParams(location.search).get('codigo') || '').toUpperCase();
+// QR pegado en la puerta de un rack: unitytech.uy/ondi/r/?<cliente>.<rack> trae hasta acá con ?r=…; si hay que entrar primero, se recuerda mientras tanto
+const QR_BASE = 'https://unitytech.uy/ondi/r/?';
+let QR = (() => { const leer = v => { const m = /^([0-9a-f]{6,32})\.(.{1,80})$/i.exec(v || ''); return m ? { site: m[1].toLowerCase(), rack: m[2] } : null; }; let q = leer(new URLSearchParams(location.search).get('r'));
+  try { if (q) sessionStorage.setItem('ondi.qr', q.site + '.' + q.rack); else q = leer(sessionStorage.getItem('ondi.qr')); } catch (e) {} return q; })();
 window.__ondiApp = { S, render: () => render() }; // para las pruebas de pantalla
 const staff = () => S.ctx && S.ctx.kind === 'org';
 const editor = () => staff() && ['owner', 'admin', 'encargado', 'tecnico'].includes(S.ctx.role);
@@ -665,12 +674,12 @@ function authView() {
   let b = '';
   if (!SB) b = `<h1>Falta conectar el servidor</h1><p class="muted">No se encontró la configuración de Supabase.</p>`;
   else if (S.auth === 'login') b = `<div><h1>Entrar a Ondi</h1><p class="muted">Para instaladoras y para la gente de IT de sus clientes.</p></div>${i}
-    <form class="form" data-f="login">${em}<label class="fld">Contraseña<input id="a_pass" type="password" autocomplete="current-password" required></label>${m}<button class="btn pri full" type="submit">Entrar</button></form>
+    <form class="form" data-f="login">${em}<label class="fld">Contraseña<input id="a_pass" type="password" autocomplete="current-password" required></label>${m}<button class="btn pri full" type="submit">Entrar</button></form>${gBtn()}
     <div class="links"><button class="lnk" data-a="signup">Crear una cuenta</button><button class="lnk" data-a="forgot">Olvidé mi contraseña</button></div>
     <div class="demo-in"><span>¿Querés conocer Ondi primero?</span><button class="btn full" data-a="demo">${IC.sim}Ver la demostración</button><small class="muted">Parques inventados, sin cuenta y sin equipos reales.</small></div>
     ${CODE ? `<p class="muted" style="font-size:13.5px">Tenés el código <b class="mono">${esc(CODE)}</b>. Entrá o creá tu cuenta y te sumamos solo.</p>` : ''}`;
   else if (S.auth === 'signup') b = `<div><h1>Crear una cuenta</h1><p class="muted">Gratis. Después elegís si sos una instaladora o el IT de un cliente.</p></div>
-    <form class="form" data-f="signup"><label class="fld">Tu nombre<input id="a_name" autocomplete="name" required></label>${em}<label class="fld">Contraseña <small>(mínimo 6 caracteres)</small><input id="a_pass" type="password" autocomplete="new-password" minlength="6" required></label>${m}<button class="btn pri full" type="submit">Crear la cuenta</button></form>
+    <form class="form" data-f="signup"><label class="fld">Tu nombre<input id="a_name" autocomplete="name" required></label>${em}<label class="fld">Contraseña <small>(mínimo 6 caracteres)</small><input id="a_pass" type="password" autocomplete="new-password" minlength="6" required></label>${m}<button class="btn pri full" type="submit">Crear la cuenta</button></form>${gBtn()}
     <div class="links"><button class="lnk" data-a="login">Ya tengo cuenta</button></div>`;
   else if (S.auth === 'forgot') b = `<div><h1>Elegir una contraseña nueva</h1><p class="muted">Te mandamos un enlace por email.</p></div><form class="form" data-f="forgot">${em}${m}<button class="btn pri full" type="submit">Mandar el enlace</button></form><div class="links"><button class="lnk" data-a="login">Volver</button></div>`;
   else if (S.auth === 'check') b = `<h1>Revisá tu email</h1><p class="muted">Te mandamos un enlace para confirmar la cuenta. Abrilo y volvés acá solo${CODE ? ', con el código guardado' : ''}.</p><button class="btn full" data-a="login">Ya lo confirmé</button>`;
@@ -719,7 +728,9 @@ async function boot() {
     ...((accs.data) || []).map(a => ({ kind: 'acc', key: 'acc:' + a.org_id + ':' + a.site_id, org: a.org_id, site: a.site_id, name: a.site_name, sub: a.org_name }))];
   if (!S.ctxs.length) { const [ot, so] = await Promise.all([SB.rpc('ondi_otras_empresas'), SB.from('ondi_solicitudes').select('*').eq('user_id', S.user.id).eq('estado', 'nueva').order('created_at', { ascending: false }).limit(1)]);
     S.otras = ot.error ? [] : ot.data || []; S.miSol = so.error ? null : (so.data || [])[0] || null; return showAuth('start', S.msg); }
-  S.ctx = S.ctxs.find(c => c.key === ls.get('ondi.ctx')) || S.ctxs[0]; ls.set('ondi.ctx', S.ctx.key);
+  S.ctx = S.ctxs.find(c => c.key === ls.get('ondi.ctx')) || S.ctxs[0];
+  if (QR) { let c = S.ctxs.find(x => x.kind === 'acc' && x.site === QR.site); if (!c) { const r = await SB.from('ondi_sites').select('org_id').eq('id', QR.site).limit(1); c = !r.error && r.data[0] && S.ctxs.find(x => x.kind === 'org' && x.org === r.data[0].org_id); } if (c) S.ctx = c; else { QR = null; try { sessionStorage.removeItem('ondi.qr'); } catch (e) {} setTimeout(() => toast('Ese código es de un cliente al que tu usuario no tiene acceso.'), 900); } }
+  ls.set('ondi.ctx', S.ctx.key);
   S.auth = null; await loadCtx();
 }
 async function loadCtx() { S.ped = null; S.pedN = 0; S.act = undefined; S.myRol = null; S.sites = []; S.site = null; S.claves = null; S.org = null; S.team = null; S.ajustes = null; S.tab = 'maqueta'; S.view = staff() ? 'panel' : 'clientes'; S.eq = {}; S.man = {};
@@ -735,6 +746,7 @@ async function loadCtx() { S.ped = null; S.pedN = 0; S.act = undefined; S.myRol 
     // al recargar (F5) se vuelve a donde se estaba: cliente, pestaña y rack de la documentación; o la sección del menú
     if (st && m) { S.site = st; S.view = 'site'; if (m[1]) S.tab = m[1]; if (m[2]) S.docIni = decodeURIComponent(m[2]); }
     else if (mv && ['clientes', 'docs', 'integ', 'sim', 'ajustes', 'pedidos', 'ayuda', 'super'].includes(mv[1])) { S.view = mv[1]; if (mv[1] === 'ajustes' && mv[2]) S.atab = mv[2]; if (mv[1] === 'integ' && mv[2]) S.itab = mv[2]; if (mv[1] === 'ajustes' && mv[2] === 'integraciones') { S.view = 'integ'; S.itab = 'marcas'; } } }
+  if (QR) { const st = S.sites.find(x => x.id === QR.site); if (st) { S.site = st; S.view = 'site'; S.tab = 'doc'; S.docIni = QR.rack; S.qr = st.id; } QR = null; try { sessionStorage.removeItem('ondi.qr'); history.replaceState(null, '', location.pathname); } catch (e) {} }
   render(); }
 async function loadClaves() { const r = await SB.rpc('ondi_claves', { o: orgId() }); S.claves = r.error ? [] : r.data || []; render(); }
 const claveDe = (sc, k = 'unifi') => (S.claves || []).find(c => c.scope === sc && c.kind === k);
@@ -795,7 +807,7 @@ function render() {
     ${S.modal ? modalView() : ''}`;
   navPill();
   if (S.view === 'site' && S.tab === 'maqueta' && S.site && !S.falta) mountMaq();
-  if (S.view === 'site' && S.tab === 'doc' && S.site && staff() && !S.falta) mountDoc();
+  if (S.view === 'site' && S.tab === 'doc' && S.site && (staff() || S.qr === S.site.id) && !S.falta) mountDoc();
   if (S.view === 'sim' && S.sim && staff() && !S.falta) mountSim();
   if (S.view === 'integ' && staff() && !S.falta && S.itab !== 'marcas') mountHerr();
   if (S.modal === 'newsite') { const f = $('#ns_name'); if (f) f.focus(); }
@@ -906,9 +918,9 @@ async function mountSim() { const s = SIMS.find(x => x.id === S.sim), box = $('#
 function siteHead() { const st = S.site, l = linksOf(st);
   const sub = [(st.data && st.data.direccion) || '', l.length ? 'En vivo: ' + l.map(k => BR[k].n).join(', ') : ''].filter(Boolean).join(' · ');
   return `<div class="shead">${staff() ? `<button class="volver" data-nav="clientes" aria-label="Volver a Clientes" title="Volver a Clientes">${IC.volver}</button>` : ''}<div class="stit"><h1>${esc(st.name)}</h1>${sub ? `<p>${esc(sub)}</p>` : ''}</div></div>`; }
-function siteView() { const tabs = staff() ? [['maqueta', 'Maqueta'], ['equipos', 'Equipos'], ['doc', 'Documentación'], ['integ', 'Integraciones'], ['accesos', 'Accesos'], ['datos', 'Datos']] : [['maqueta', 'Maqueta'], ['equipos', 'Equipos']];
+function siteView() { const tabs = staff() ? [['maqueta', 'Maqueta'], ['equipos', 'Equipos'], ['doc', 'Documentación'], ['integ', 'Integraciones'], ['accesos', 'Accesos'], ['datos', 'Datos']] : [['maqueta', 'Maqueta'], ['equipos', 'Equipos'], ...(S.qr === S.site.id ? [['doc', 'Documentación']] : [])];
   return `<div class="wrap wide sitio"><div id="sitehead">${siteHead()}</div><div class="srow"><div class="tabs" role="tablist">${tabs.map(([k, n]) => `<button role="tab" data-tab="${k}" aria-selected="${S.tab === k}">${n}</button>`).join('')}</div>${S.tab === 'maqueta' ? `<div class="maqbar" id="maqbar">${maqBar()}</div>` : ''}</div>
-    ${S.tab === 'maqueta' ? `<div class="maq" id="maqbox"></div>` : S.tab === 'equipos' ? equiposView() : S.tab === 'doc' && staff() ? docView() : S.tab === 'integ' ? integView() : S.tab === 'accesos' ? accesosView() : datosView()}</div>`; }
+    ${S.tab === 'maqueta' ? `<div class="maq" id="maqbox"></div>` : S.tab === 'equipos' ? equiposView() : S.tab === 'doc' && (staff() || S.qr === S.site.id) ? docView() : S.tab === 'integ' ? integCliView() : S.tab === 'accesos' ? accesosView() : datosView()}</div>`; }
 
 /* maqueta */
 let MAQ = null, maqT = null;
@@ -1081,14 +1093,15 @@ function cloudBlock(st, k) { const B = BR[k], u = (st.data && st.data[k]) || {},
   const s3 = linked ? `<p><span class="pill ok">Enlazado</span> con <b>${esc(u.nombre || u.siteId)}</b>${u.at ? ' · ' + esc(fmtD(u.at)) : ''}.</p><div class="acts"><button class="btn" data-tab="equipos">Ver los equipos</button>${editor() ? `<button class="btn danger" data-unlink="${k}">Desenlazar</button>` : ''}</div>` : '<p>Cuando elijas el sitio, los equipos aparecen en la pestaña Equipos.</p>';
   return `<div class="card pad"><div class="bhead" style="margin-bottom:14px"><span class="mark" style="background:${B.c}">${B.ab}</span><div><h2 style="margin:0">${B.n}</h2><span class="muted" style="font-size:13px">${linked ? 'Enlazado' : 'Sin enlazar'}</span></div></div>
     <div class="steps">${step(1, kUse ? 'done' : 'now', 'Cuenta', s1)}${step(2, linked ? 'done' : kUse ? 'now' : '', 'Sitio', s2)}${step(3, linked ? 'done' : '', 'Listo', s3)}</div></div>`; }
-function integView() { const st = S.site, M = S.man[st.id], F = S.manForm;
+function integCliView() { const st = S.site, M = S.man[st.id], F = S.manForm;   // la pestaña Integraciones de un cliente (la de la organización es integView)
   if (M === undefined) { setTimeout(async () => { await loadMan(st); if (S.site === st && S.tab === 'integ') render(); }, 0); }
   const agentes = BRANDS.filter(b => !b.ready);
   const form = F ? `<form class="form" data-do-f="man" style="margin-top:6px"><div class="form2">
       <label class="fld">Marca<select id="mf_marca">${agentes.map(b => `<option value="${b.k}" ${F.marca === b.k ? 'selected' : ''}>${b.n}</option>`).join('')}<option value="otra" ${F.marca === 'otra' ? 'selected' : ''}>Otra marca</option></select></label>
       <label class="fld">Tipo<select id="mf_tipo">${Object.entries(TIPOS).map(([k, v]) => `<option value="${k}" ${F.tipo === k ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
       <label class="fld">Nombre<input id="mf_nombre" required maxlength="80" value="${esc(F.nombre || '')}" placeholder="Ej.: NVR portería"></label><label class="fld">Modelo <small>(opcional)</small><input id="mf_modelo" maxlength="80" value="${esc(F.modelo || '')}"></label>
-      <label class="fld">IP en la red del cliente <small>(opcional)</small><input id="mf_ip" maxlength="60" value="${esc(F.ip || '')}" placeholder="192.168.1.20"></label><label class="fld">Puerto a revisar <small>(opcional, si no responde ping)</small><input id="mf_puerto" inputmode="numeric" maxlength="5" value="${esc(F.puerto || '')}" placeholder="Ej.: 554"></label><label class="fld">Ubicación <small>(opcional)</small><input id="mf_ubic" maxlength="120" value="${esc(F.ubicacion || '')}"></label></div>
+      <label class="fld">IP en la red del cliente <small>(opcional)</small><input id="mf_ip" maxlength="60" value="${esc(F.ip || '')}" placeholder="192.168.1.20"></label><label class="fld">Puerto a revisar <small>(opcional, si no responde ping)</small><input id="mf_puerto" inputmode="numeric" maxlength="5" value="${esc(F.puerto || '')}" placeholder="Ej.: 554"></label><label class="fld">Ubicación <small>(opcional)</small><input id="mf_ubic" maxlength="120" value="${esc(F.ubicacion || '')}"></label>
+      <label class="chk" id="mf_snmpw" ${['switch', 'router'].includes(F.tipo) ? '' : 'hidden'}><input type="checkbox" id="mf_snmp" ${F.data && F.data.snmp === false ? '' : 'checked'}> Leer sus puertos por SNMP (con el integrador)</label></div>
       <div class="acts"><button class="btn pri" type="submit">${F.id ? 'Guardar' : 'Agregar el equipo'}</button><button class="btn" type="button" data-do="mancancel">Cancelar</button></div></form>` : '';
   const list = (M || []).map(d => `<div><span><b>${esc(d.nombre)}</b><br><span class="muted" style="font-size:13px">${esc([BR[d.marca] ? BR[d.marca].n : d.marca, TIPOS[d.tipo] || d.tipo, d.modelo, d.ip].filter(Boolean).join(' · '))}</span></span>
       <span class="acts">${estPill(d.estado, d.marca)}${editor() ? `<button class="btn sm" data-manedit="${esc(d.id)}">Cambiar</button><button class="btn sm danger ${S.armed === 'man:' + d.id ? 'arm' : ''}" data-mandel="${esc(d.id)}">${S.armed === 'man:' + d.id ? '¿Seguro?' : 'Borrar'}</button>` : ''}</span></div>`).join('');
@@ -1100,7 +1113,17 @@ function integView() { const st = S.site, M = S.man[st.id], F = S.manForm;
 /* integrador: el programa que corre en una máquina virtual del cliente (ondi/integrador) */
 const INT_DL = 'https://unitytech.uy/ondi/integrador/descargas/', INT_HOST = 'pgriavmcmscchxdnfglv.supabase.co';
 async function loadInt(st) { const r = await SB.from('ondi_integradores').select('id,host,so,version,ip,creado,visto,reporte').eq('org_id', st.org_id).eq('site_id', st.id).eq('estado', 'activo').maybeSingle();
-  (S.integ = S.integ || {})[st.id] = r.error ? { error: faltaSQL(r.error) ? '' : errTxt(r.error) } : { it: r.data }; if (S.site === st && S.tab === 'integ') render(); }
+  const [h, sw] = r.error ? [{}, {}] : await Promise.all([SB.rpc('ondi_snmp_hay', { o: st.org_id, s: st.id }), SB.from('ondi_snmp').select('eq_id,ok,error,sys,at').eq('org_id', st.org_id).eq('site_id', st.id)]);
+  (S.integ = S.integ || {})[st.id] = r.error ? { error: faltaSQL(r.error) ? '' : errTxt(r.error) } : { it: r.data, snmp: h.error ? undefined : h.data || null, sw: sw.error ? [] : sw.data || [] }; if (S.site === st && S.tab === 'integ') render(); }
+// puertos en vivo de los switches del cliente (lo que leyó el integrador por SNMP); se refresca cada minuto mientras se mira la documentación
+async function loadVivo(st) { const [a, b] = await Promise.all([SB.from('ondi_snmp').select('eq_id,ok,error,sys,arp,at').eq('org_id', st.org_id).eq('site_id', st.id),
+    SB.from('ondi_puertos').select('eq_id,if_index,nombre,descr,alias,fisico,adm,op,vel,in_bps,out_bps,err,poe,vlan,vlan_n,cambio,vecinos,macs,nmacs,at').eq('org_id', st.org_id).eq('site_id', st.id).order('if_index').limit(5000)]);
+  const E = {}; if (!a.error) for (const x of a.data || []) E[x.eq_id] = { ...x, eq: x.eq_id, puertos: [] };
+  if (!b.error) for (const q of b.data || []) if (E[q.eq_id]) E[q.eq_id].puertos.push(q);
+  (S.vivo = S.vivo || {})[st.id] = { t: Date.now(), E }; return E; }
+setInterval(() => { const st = S.site; if (!st || S.tab !== 'doc' || document.hidden || !S.doc || !S.vivo || !S.vivo[st.id] || Date.now() - S.vivo[st.id].t < 55e3) return;
+  const antes = JSON.stringify(S.vivo[st.id].E);
+  loadVivo(st).then(E => { const a = document.activeElement; if (S.site === st && S.tab === 'doc' && $('#docbox') && JSON.stringify(E) !== antes && !(a && a.closest && a.closest('#docbox input,#docbox select,#docbox textarea'))) docPaint(); }, () => {}); }, 15e3);
 const intVivo = it => it && it.visto && Date.now() - new Date(it.visto) < 3 * 60000;
 function intBlock(st) { const I = (S.integ = S.integ || {})[st.id], C = S.intCod && S.intCod.site === st.id ? S.intCod.code : '';
   if (I === undefined) { S.integ[st.id] = null; setTimeout(() => loadInt(st), 0); }
@@ -1119,7 +1142,16 @@ function intBlock(st) { const I = (S.integ = S.integ || {})[st.id], C = S.intCod
       ${pasos || (editor() ? `<div class="acts"><button class="btn sm" data-intref="1">${IC.ref}Actualizar</button><button class="btn sm" data-intnew="${esc(it.id)}">Pasar a otra máquina</button><button class="btn sm danger ${S.armed === 'int:' + it.id ? 'arm' : ''}" data-intbaja="${esc(it.id)}">${S.armed === 'int:' + it.id ? '¿Seguro?' : 'Dar de baja'}</button></div>` : '')}`
     : `<p class="muted" style="margin:0 0 10px">Un programa que se instala en una máquina virtual que da el cliente (Windows Server o Linux). Cada minuto revisa los equipos con IP de la lista de al lado y le avisa a Ondi. Solo sale por HTTPS: no abre puertos, no recibe órdenes y no guarda contraseñas.</p>
       ${pasos || (editor() ? '<button class="btn pri" data-intnew="1">Conectar el integrador</button>' : '<p class="muted">Lo conecta un técnico de la instaladora.</p>')}`;
-  return `<div class="card pad"><h2 style="margin:0 0 8px">Integrador en la red del cliente</h2>${body}</div>`; }
+  return `<div class="card pad"><h2 style="margin:0 0 8px">Integrador en la red del cliente</h2>${body}</div>${it ? snmpBlock(st, I) : ''}`; }
+// lectura de switches y routers por SNMP: la comunidad se guarda en el servidor y no se vuelve a mostrar
+function snmpBlock(st, I) { if (I.snmp === undefined) return ''; const man = (S.man[st.id] || []).filter(d => ['switch', 'router'].includes(d.tipo)), lee = man.filter(d => d.ip && !(d.data && d.data.snmp === false)), R = Object.fromEntries((I.sw || []).map(x => [x.eq_id, x]));
+  const filas = lee.map(d => { const x = R[d.id]; return `<div><span><b>${esc(d.nombre)}</b><br><span class="muted" style="font-size:13px">${esc(d.ip)}${x ? ' · ' + (x.ok ? esc((x.sys && x.sys.nombre) || 'leído') + ' · ' + esc(ago(x.at)) : esc(x.error || 'no responde')) : ' · todavía no se leyó'}</span></span>${x ? (x.ok ? '<span class="pill ok">Leído</span>' : '<span class="pill down">No responde</span>') : '<span class="pill">Esperando</span>'}</div>`; }).join('');
+  return `<div class="card pad"><h2 style="margin:0 0 8px">Puertos de los switches (SNMP)</h2><p class="muted" style="margin:0 0 10px">El integrador lee cada 5 minutos los switches y routers de la lista: qué puertos están arriba, el tráfico, los errores y qué equipo hay en cada uno (LLDP, CDP y MAC). Se ve en la documentación de cada rack. Solo lectura: no cambia nada en los equipos.</p>
+    ${I.snmp ? `<p style="margin:0 0 8px"><span class="pill ok">Comunidad cargada</span> <span class="muted" style="font-size:13.5px">el ${esc(fmtD(I.snmp))} · no se muestra por seguridad</span></p>` : ''}
+    ${editor() ? `<form class="form" data-do-f="snmp" style="margin:0 0 10px"><label class="fld">${I.snmp ? 'Cambiar la comunidad SNMP (v2c, de solo lectura)' : 'Comunidad SNMP (v2c, de solo lectura)'}<input id="snmp_c" type="password" autocomplete="off" maxlength="64" required placeholder="La que está configurada en los switches"></label>
+      <div class="acts"><button class="btn pri" type="submit">Guardar</button>${I.snmp ? `<button class="btn danger ${S.armed === 'snmpdel' ? 'arm' : ''}" type="button" data-snmpdel="1">${S.armed === 'snmpdel' ? '¿Seguro?' : 'Dejar de leer'}</button>` : ''}</div></form>` : ''}
+    ${lee.length ? `<div class="ppl">${filas}</div>` : `<p class="muted" style="font-size:13.5px;margin:0">Para leer un switch, cargalo en «Equipos de otras marcas» como Switch o Router, con su IP de gestión. Después, en la documentación del rack, elegilo en «Equipo real».</p>`}
+    <p class="muted" style="font-size:13px;margin:10px 0 0">En cada switch: SNMP v2c prendido, con esta comunidad y permitiendo consultas desde la IP del integrador${I.it && I.it.ip ? ` (<span class="mono">${esc(I.it.ip)}</span>)` : ''}. Para probar desde la máquina: <span class="mono" style="overflow-wrap:anywhere">ondi-integrador snmp IP COMUNIDAD</span></p></div>`; }
 
 /* accesos del IT del cliente */
 function accesosView() { const st = S.site;
@@ -1365,6 +1397,7 @@ function openSite(id, tab) { const st = S.sites.find(x => x.id === id); if (!st)
 document.addEventListener('click', e => { const a = e.target.closest('[data-a]'); if (!a || !S.auth && a.dataset.a !== 'logout') return; const k = a.dataset.a;
   if (k === 'logout') return S.demo ? demoSalir() : logout();
   if (k === 'demo') return demoEntrar();
+  if (k === 'google') { SB.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: HERE + (CODE ? '?codigo=' + encodeURIComponent(CODE) : '') } }).then(r => { if (r.error) showAuth(S.auth, errTxt(r.error)); }); return; }
   if (k === 'delacct') { if (!arm('delacct')) return; SB.rpc('delete_my_account').then(r => { if (r.error) toast('No se pudo eliminar la cuenta: ' + errTxt(r.error)); else logout(); }); return; }
   S.info = '';
   if (k === 'sumar') { SB.rpc('ondi_sumar_empresa', { o: a.dataset.o }).then(r => { if (r.error) { showAuth('start', errTxt(r.error)); return; } ls.set('ondi.ctx', 'org:' + a.dataset.o); boot(); }); return; }
@@ -1385,6 +1418,7 @@ document.addEventListener('submit', async e => { const f = e.target.closest('[da
 document.addEventListener('input', e => { if (e.target.id === 'alq') { S.alF.q = e.target.value; const pos = e.target.selectionStart; render(); const q = $('#alq'); if (q) { q.focus(); try { q.setSelectionRange(pos, pos); } catch (x) {} } return; }
   if (e.target.id === 'eqq') { S.eqQ = e.target.value; const pos = e.target.selectionStart; render(); const q = $('#eqq'); if (q) { q.focus(); try { q.setSelectionRange(pos, pos); } catch (x) {} } } });
 document.addEventListener('change', async e => {
+  if (e.target.id === 'mf_tipo') { const w = $('#mf_snmpw'); if (w) w.hidden = !['switch', 'router'].includes(e.target.value); }
   if (e.target.id === 'mf_marca') { const t = $('#mf_tipo'); if (t && e.target.value === 'sonoff' && !/^sensor_|^enchufe$/.test(t.value)) t.value = 'sensor_puerta'; return; }
   if (e.target.dataset && e.target.dataset.alf) { S.alF[e.target.dataset.alf] = e.target.dataset.alf === 'd' ? +e.target.value : e.target.value; render(); return; }
   if (e.target.id === 'ctxsel' || e.target.id === 'ctxsel2') { S.ctx = S.ctxs.find(c => c.key === e.target.value) || S.ctx; ls.set('ondi.ctx', S.ctx.key); history.replaceState(null, '', location.pathname); await loadCtx(); }
@@ -1466,6 +1500,7 @@ document.addEventListener('click', async e => { if (S.modal && e.target.matches(
     if (t.dataset.delkey) { const k = t.dataset.delkey; if (!arm('del:' + k)) return; const r = await SB.rpc(k === 'unifi' ? 'ondi_set_unifi' : 'ondi_set_clave', k === 'unifi' ? { o: orgId(), alcance: '', clave: '' } : { o: orgId(), alcance: '', marca: k, clave: '' }); if (r.error) throw r.error; S.test[k] = null; toast('Clave borrada'); await loadClaves(); return; }
     if (t.dataset.rm) { if (!arm('rm:' + t.dataset.rm)) return; const r = await SB.from('ondi_accesos').delete().eq('org_id', st.org_id).eq('site_id', st.id).eq('user_id', t.dataset.rm); if (r.error) throw r.error; S.acc.list = S.acc.list.filter(a => a.user_id !== t.dataset.rm); toast('Acceso quitado'); render(); return; }
     if (t.dataset.intref) { delete S.integ[st.id]; S.intCod = null; render(); return; }
+    if (t.dataset.snmpdel) { if (!arm('snmpdel')) return; const r = await SB.rpc('ondi_set_snmp', { o: st.org_id, s: st.id, comunidad: '' }); if (r.error) throw r.error; delete S.integ[st.id]; toast('Ya no se leen los switches por SNMP'); render(); return; }
     if (t.dataset.intnew) { const r = await SB.rpc('ondi_integrador_codigo', { o: st.org_id, s: st.id, reemplazar: t.dataset.intnew === '1' ? null : t.dataset.intnew }); if (r.error) throw r.error; S.intCod = { site: st.id, code: r.data }; render(); return; }
     if (t.dataset.intbaja) { if (!arm('int:' + t.dataset.intbaja)) return; const r = await SB.rpc('ondi_integrador_baja', { i: t.dataset.intbaja }); if (r.error) throw r.error; delete S.integ[st.id]; toast('Integrador dado de baja'); render(); return; }
     if (t.dataset.manedit) { const d = (S.man[st.id] || []).find(x => x.id === t.dataset.manedit); if (d) { S.manForm = { ...d }; render(); } return; }
@@ -1506,7 +1541,9 @@ document.addEventListener('submit', async e => { const f = e.target.closest('[da
     if (k === 'datos') { await saveSite(st, { name: v('d_name') || st.name, data: { parque: v('d_parque'), razon: v('d_rs'), direccion: v('d_dir'), contacto: v('d_cont'), notas: ($('#d_notas') || {}).value || '', ...($('#d_olumi') && S.oluCli ? { olumiCliente: $('#d_olumi').value } : {}) } }); toast('Guardado'); render(); }
     if (k === 'delsite') { if (v('del_name').toLowerCase() !== st.name.trim().toLowerCase()) throw { message: 'Escribí el nombre exacto del cliente.' };
       const r = await SB.from('ondi_sites').delete().eq('org_id', st.org_id).eq('id', st.id); if (r.error) throw r.error; S.sites = S.sites.filter(x => x !== st); S.site = null; S.view = 'clientes'; toast('Cliente borrado'); render(); }
+    if (k === 'snmp') { const c = (($('#snmp_c') || {}).value || '').trim(); if (!c) return; const r = await SB.rpc('ondi_set_snmp', { o: st.org_id, s: st.id, comunidad: c }); if (r.error) throw r.error; $('#snmp_c').value = ''; delete S.integ[st.id]; toast('Comunidad guardada: el integrador empieza a leer en unos minutos'); render(); return; }
     if (k === 'man') { const F = S.manForm, row = { marca: v('mf_marca'), tipo: v('mf_tipo'), nombre: v('mf_nombre'), modelo: v('mf_modelo') || null, ip: v('mf_ip') || null, puerto: Math.min(65535, +v('mf_puerto').replace(/\D/g, '')) || null, ubicacion: v('mf_ubic') || null };
+      if ($('#mf_snmp') && ['switch', 'router'].includes(row.tipo)) row.data = { ...(F.data || {}), snmp: $('#mf_snmp').checked };
       const r = F.id ? await SB.from('ondi_equipos').update(row).eq('org_id', st.org_id).eq('site_id', st.id).eq('id', F.id).select().single() : await SB.from('ondi_equipos').insert({ org_id: st.org_id, site_id: st.id, ...row }).select().single();
       if (r.error) throw r.error; const L = S.man[st.id] || (S.man[st.id] = []); const i = L.findIndex(x => x.id === r.data.id); if (i >= 0) L[i] = r.data; else L.push(r.data); S.manForm = null; delete S.eq[st.id]; toast(F.id ? 'Equipo guardado' : 'Equipo agregado'); render(); }
     if (k === 'avisos') { const lines = id => (($('#' + id) || {}).value || '').split(/[\n,;]+/).map(x => x.trim()).filter(Boolean);
@@ -1531,7 +1568,7 @@ boot().catch(e => showAuth('login', errTxt(e)));
 /* ---------- documentación de conexiones (racks, gabinetes, bocas, cables y fibras) ----------
    Los mismos datos y el mismo red.js que la maqueta: lo que se crea acá aparece en la maqueta («sin ubicar» hasta que lo arrastren)
    y lo que se pone en la maqueta aparece acá. Cada cambio, venga de donde venga, queda anotado en el historial (data.bita). */
-const DOCK = { pw: 'equipo enchufado', fu: 'fuente', dev: 'equipo conectado', txt: 'otro destino', cab: 'etiqueta', m: 'metros', cat: 'categoría', col: 'color', cert: 'certificación', certf: 'fecha de medición', nota: 'nota', desc: 'descripción', vlan: 'VLAN', poe: 'PoE', vel: 'velocidad', fib: 'fibra', hilo: 'hilo', name: 'nombre', modelo: 'marca y modelo', serie: 'n.º de serie', mac: 'MAC', ip: 'IP', piel: 'color del frente', ext: 'equipo real' };
+const DOCK = { pw: 'equipo enchufado', fu: 'fuente', dev: 'equipo conectado', txt: 'otro destino', cab: 'etiqueta', m: 'metros', cat: 'categoría', col: 'color', cert: 'certificación', certf: 'fecha de medición', nota: 'nota', desc: 'descripción', vlan: 'VLAN', poe: 'PoE', vel: 'velocidad', fib: 'fibra', hilo: 'hilo', name: 'nombre', modelo: 'marca y modelo', serie: 'n.º de serie', mac: 'MAC', ip: 'IP', piel: 'color del frente', ext: 'equipo real', inst: 'fecha de instalación', gar: 'garantía', auto: 'anotado por Ondi', ifn: 'interfaz en el switch', ros: 'roseta' };
 const DOCV = ['dev', 'cab', 'vlan', 'cert', 'name', 'ip', 'cat'];
 const docMotor = d => !!(d && d.motor === 1);
 const docQuien = () => (S.user && S.user.user_metadata && S.user.user_metadata.name) || ((S.user && S.user.email) || '').split('@')[0];
@@ -1595,7 +1632,7 @@ function docDiff(a, b) { const out = [], A = (a && a.cabs) || {}, B = (b && b.ca
     for (const [k, p] of qb) { const o = qa.get(k); if (!o) out.push({ r: k, m: `Puso ${p.nombre || k} en la maqueta` }); else if (o.sinUbicar && !p.sinUbicar) out.push({ r: k, m: `Ubicó ${p.nombre || k} en la maqueta` }); }
     for (const [k, p] of qa) if (!qb.has(k)) out.push({ r: k, m: `Sacó ${p.nombre || k} de la maqueta` }); }
   return out.length > 30 ? out.slice(0, 29).concat({ m: `y ${out.length - 29} cambios más` }) : out; }
-const docRed = () => window.OndiRed ? Promise.resolve() : (docRed.p = docRed.p || new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'red.js?v=27'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }));
+const docRed = () => window.OndiRed ? Promise.resolve() : (docRed.p = docRed.p || new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'red.js?v=30'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }));
 async function docLoad(st) { const D = { site: st.id, W: null, cid: null, V: { tab: 'frente', q: '' }, q: '', hist: false, histR: false, nuevo: false, idx: S.docIdx[st.id] || null };
   await docRed(); let W = S.docT[st.id] && Date.now() - S.docT[st.id] < 120000 ? docCl(S.docPrev[st.id]) : null;
   if (!W) { const r = await SB.from('ondi_maquetas').select('data').eq('org_id', st.org_id).eq('site_id', st.id).maybeSingle(); if (r.error && !faltaSQL(r.error)) throw r.error; W = r.data && r.data.data && r.data.data.v === 1 ? r.data.data : null; S.docPrev[st.id] = docCl(W); }
@@ -1605,11 +1642,19 @@ async function docLoad(st) { const D = { site: st.id, W: null, cid: null, V: { t
 function docView() { return `<div id="docbox" data-docsite="${esc(S.site.id)}"><div class="card empty">Abriendo la documentación…</div></div>`; }
 async function mountDoc() { const st = S.site, box = $('#docbox'); if (!box) return;
   if (!S.doc || S.doc.site !== st.id) { try { S.doc = await docLoad(st); if (S.docIni) { const v = S.docIni; S.docIni = null; if (v.startsWith('caja:')) S.doc.caja = v.slice(5); else S.doc.cid = v; } } catch (er) { box.innerHTML = `<div class="card empty"><b>No se pudo abrir la documentación</b><span>${esc(errTxt(er))}</span></div>`; return; } }
+  if (!String(st.id).startsWith('sim:') && !(S.vivo && S.vivo[st.id])) { (S.vivo = S.vivo || {})[st.id] = { t: Date.now(), E: {} }; Promise.all([loadVivo(st), S.man[st.id] ? 0 : loadMan(st)]).then(() => { if (S.site === st && S.tab === 'doc' && $('#docbox')) docPaint(); }, () => {}); }
   if (S.site !== st || !$('#docbox')) return; docPaint(); }
 function docH() { const D = S.doc, st = (D && D.site && String(D.site).startsWith('sim:') && S.docSt) || S.site, W = D.W, idx = D.idx || W.docidx || {};
   return { cabs: W.cabs, fibs: W.fibs, editar: () => siteEd(), aviso: m => toast(m), cliente: () => (st.data && st.data.parque) || st.name,
     devs: () => docMotor(W) ? (((W.escena || {}).piezas) || []).filter(p => ['camara', 'ap', 'wifi', 'sensor', 'nvr', 'grabador', 'router', 'switch', 'ups'].includes(p.t)).map(p => ({ id: p.id, nombre: p.nombre || '', lugar: '', estado: 'ok' })) : (idx.devs || []).map(d => ({ ...d, estado: 'ok' })),
-    reales: () => (((S.eq[st.id] || {}).list) || []).filter(x => !x.consola).map(x => ({ uid: (x.marca || 'unifi') + ':' + (x.mac || x.id), nombre: x.nombre, modelo: x.modelo, mac: x.mac, ip: x.ip, version: x.version, estado: VIVO.includes(x.estado) ? 'ok' : ['offline', 'caido'].includes(x.estado) ? 'crit' : 'warn' })),
+    reales: () => [...(((S.eq[st.id] || {}).list) || []).filter(x => !x.consola).map(x => ({ uid: (x.marca || 'unifi') + ':' + (x.mac || x.id), nombre: x.nombre, modelo: x.modelo, mac: x.mac, ip: x.ip, version: x.version, estado: VIVO.includes(x.estado) ? 'ok' : ['offline', 'caido'].includes(x.estado) ? 'crit' : 'warn' })),
+      ...(S.man[st.id] || []).map(x => ({ uid: 'man:' + x.id, nombre: x.nombre, modelo: x.modelo || '', ip: x.ip || '', estado: VIVO.includes(x.estado) ? 'ok' : ['offline', 'caido'].includes(x.estado) ? 'crit' : x.estado ? 'warn' : '' }))],
+    // en vivo: el switch del rack enlazado con un equipo que lee el integrador («Equipo real»), o con la misma IP de gestión
+    vivo: it => { const E = ((S.vivo || {})[st.id] || {}).E; if (!E || !it) return null; if (it.ext && it.ext.startsWith('man:') && E[it.ext.slice(4)]) return E[it.ext.slice(4)];
+      const ip = (it.ip || '').trim(), d = ip && (S.man[st.id] || []).find(x => x.ip === ip && E[x.id]); return d ? E[d.id] : null; },
+    vivoAyuda: (S.man[st.id] || []).some(x => ['switch', 'router'].includes(x.tipo)) ? 'Para ver sus puertos en vivo, elegí abajo en «Equipo real» el switch que lee el integrador (o poné la misma IP de gestión).' : '',
+    trafico: async (eq, ifx) => { const r = await SB.from('ondi_trafico').select('at,in_bps,out_bps,err').eq('org_id', st.org_id).eq('site_id', st.id).eq('eq_id', eq).eq('if_index', ifx).gte('at', new Date(Date.now() - 864e5).toISOString()).order('at').limit(400); if (r.error) throw r.error; return r.data; },
+    qr: String(st.id).startsWith('sim:') ? null : cid => QR_BASE + st.id + '.' + encodeURIComponent(cid),
     guardar: () => docSave(), ir: id => docIr(id), cerrar: () => { D.cid = null; docPaint(); },
     largo: F => Math.round((F.pts || []).reduce((s2, p, i, a) => i ? s2 + Math.hypot(p[0] - a[i - 1][0], p[1] - a[i - 1][1]) : 0, 0)) || +F.largo || 0,
     lugarDe: cid => (docRacks(W, D.idx).find(x => x.id === cid) || {}).lugar || '', sites: () => docRacks(W, D.idx).map(r => r.lugar).filter(Boolean),
@@ -1640,7 +1685,7 @@ const DIC = { gab: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" s
 function docListHTML() { const D = S.doc, R = docRacks(D.W, D.idx), q = D.q.trim().toLowerCase(), F = R.filter(r => !q || [r.id, r.nombre, r.lugar].join(' ').toLowerCase().includes(q)), ed = siteEd();
   const lugares = [...new Set(R.map(r => r.lugar).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
   let h = `<div class="docbar"><input id="docq" type="search" placeholder="Buscar rack o site" value="${esc(D.q)}" aria-label="Buscar rack o site">${ed ? `<button class="btn sm pri" data-dk="nuevo" aria-label="Nuevo rack o gabinete">${IC.plus}Nuevo</button>` : ''}</div>
-    <button class="btn sm" data-dk="hist" aria-pressed="${D.hist}">${DIC.hist}Historial${(D.W.bita || []).length ? ' · ' + (D.W.bita || []).length : ''}</button>`;
+    ${staff() ? `<button class="btn sm" data-dk="hist" aria-pressed="${D.hist}">${DIC.hist}Historial${(D.W.bita || []).length ? ' · ' + (D.W.bita || []).length : ''}</button>` : ''}`;
   if (D.nuevo) h += `<form class="docn" data-dk="crear"><b>Nuevo</b>
       <label>Tipo<span class="seg seg-w">${[['gab', 'Gabinete'], ['wr', 'Rack'], ...Object.entries(CAJT).map(([k, v]) => [k, v[0]])].map(([k, t]) => `<button type="button" data-dk="tipo" data-v="${k}" aria-pressed="${D.nuevo.tipo === k}">${t}</button>`).join('')}</span></label>
       ${CAJT[D.nuevo.tipo] ? `<label>Capacidad<select id="docU">${CAJT[D.nuevo.tipo][2].map(u => `<option value="${u}"${u === CAJT[D.nuevo.tipo][3] ? ' selected' : ''}>${u} ${D.nuevo.tipo === 'cr' ? 'ductos' : 'hilos'}</option>`).join('')}</select></label>`
