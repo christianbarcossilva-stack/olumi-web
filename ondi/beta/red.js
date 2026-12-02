@@ -21,6 +21,8 @@ const CAT = {
   pc48: { n: 'Patchera de cobre 48 bocas', U: 2, rj: 48, pp: true, g: 'Patcheras' },
   pp12: { n: 'Patchera de fibra 12 SC', U: 1, fo: 12, con: 'SC', g: 'Patcheras' },
   pp24: { n: 'Patchera de fibra 24 LC', U: 1, fo: 24, con: 'LC', g: 'Patcheras' },
+  ppm1: { n: 'Patchera de fibra modular 1U', U: 1, fo: 1, mod: 1, con: 'SC o LC', g: 'Patcheras' },
+  ppm2: { n: 'Patchera de fibra modular 2U', U: 2, fo: 1, mod: 1, con: 'SC o LC', g: 'Patcheras' },
   ros: { n: 'Roseta de fibra 4 SC', U: 1, fo: 4, con: 'SC', g: 'Patcheras' },
   odf: { n: 'Bandeja de empalme', U: 1, g: 'Patcheras' },
   nvr: { n: 'NVR 16 canales', U: 1, rj: 1, g: 'Equipos' },
@@ -97,7 +99,7 @@ const rkAlto = c => { const m = RKMN[rkCat(c)]; if (m && m[5]) return m[5]; cons
 // cajas de fibra para el otro extremo de una fibra (cuando no termina en un rack)
 const CAJAS = ['Caja de empalme', 'Caja FTTH 16 hilos', 'Caja FTTH 4 hilos', 'Caja FTTH 2 hilos', 'Caja FTTH 1 hilo', 'Caja exterior IP65 2 hilos', 'Caja exterior IP65 4 hilos', 'Roseta óptica', 'ODF del proveedor (UTE / Antel)', 'Cámara de registro'];
 const MARCAS = [...new Set(MOD.map(m => m[1]))];
-const modTxt = K => K.mc || K.apo ? K.desc : K.pp ? `${K.rj} bocas · ${K.cat}${K.U > 1 ? ' · ' + K.U + 'U' : ''}` : K.fo ? `${K.fo} fibras ${K.con}` : [K.rj ? K.rj + ' puertos' : '', K.sfp ? K.sfp + (K.x ? ' SFP+' : ' SFP') : '', K.poe ? (K.poe === K.rj ? 'todos PoE' : K.poe + ' PoE') + ' · ' + K.w + ' W' : K.rj ? 'sin PoE' : ''].filter(Boolean).join(' · ');
+const modTxt = K => K.mod ? `${K.U}U · ${K.U * 3} o ${K.U * 4} frentes: cuplas SC o LC, casetes o ciegos` : K.mc || K.apo ? K.desc : K.pp ? `${K.rj} bocas · ${K.cat}${K.U > 1 ? ' · ' + K.U + 'U' : ''}` : K.fo ? `${K.fo} fibras ${K.con}` : [K.rj ? K.rj + ' puertos' : '', K.sfp ? K.sfp + (K.x ? ' SFP+' : ' SFP') : '', K.poe ? (K.poe === K.rj ? 'todos PoE' : K.poe + ' PoE') + ' · ' + K.w + ' W' : K.rj ? 'sin PoE' : ''].filter(Boolean).join(' · ');
 // buscador: «cisco 24 poe», «48», «usw pro», «simple» (sin PoE), «fibra» (solo SFP)
 function modBusca(q, marca) { const w = String(q || '').toLowerCase().split(/\s+/).filter(Boolean);
   return Object.keys(CAT).filter(k => { const K = CAT[k]; if (!K.marca || K.pp || K.fo || K.mc || K.apo || (marca && K.marca !== marca)) return false; const t = (K.n + ' ' + K.rj + ' ' + (K.poe ? 'poe' : 'simple') + (K.rj ? '' : ' fibra sfp') + (K.x ? ' 10g sfp+' : '')).toLowerCase(); return w.every(x => t.includes(x)); }); }
@@ -115,7 +117,8 @@ function mini(k0) { const K = CAT[k0] || {}, k = K.base || k0, U = K.U || 1, W =
   const fila = (n, y, w, col) => { const paso = Math.min(4.2, 88 / Math.max(1, n)); for (let i = 0; i < n; i++) g += `<rect x="${22 + i * paso}" y="${y}" width="${Math.max(1.6, paso - 1)}" height="${w}" rx=".4" fill="${col}"/>`; };
   if (K.rj) { const n = Math.min(K.rj, 48), a = n > 24 ? Math.ceil(n / 2) : n; fila(a, h / 2 - (n > 24 ? 5 : 2.5), 4, tinta); if (n > 24) fila(n - a, h / 2 + 1, 4, tinta); }
   if (K.sfp) for (let i = 0; i < Math.min(K.sfp, 8); i++) g += `<rect x="${W - 22 + (i % 2) * 8}" y="${h / 2 - 5 + Math.floor(i / 2) * 5.5}" width="6" height="4" rx=".5" fill="none" stroke="${tinta}" stroke-width=".8"/>`;
-  if (K.fo) for (let i = 0; i < Math.min(K.fo, 24); i++) g += `<circle cx="${24 + i * (80 / Math.min(K.fo, 24))}" cy="${h / 2}" r="1.6" fill="${K.con === 'LC' ? '#35C2C1' : '#2F6FD6'}"/>`;
+  if (K.mod) for (let i = 0; i < 3; i++) g += `<rect x="${22 + i * 27}" y="${h / 2 - 4}" width="24" height="8" rx="1" fill="${i === 2 ? '#2A3036' : '#2F6FD6'}"/>`;
+  else if (K.fo) for (let i = 0; i < Math.min(K.fo, 24); i++) g += `<circle cx="${24 + i * (80 / Math.min(K.fo, 24))}" cy="${h / 2}" r="1.6" fill="${K.con === 'LC' ? '#35C2C1' : '#2F6FD6'}"/>`;
   if (k === 'org') for (let i = 0; i < 6; i++) g += `<path d="M${20 + i * 15} ${h / 2 - 4}v4a3 3 0 0 0 6 0v-4" fill="none" stroke="#8D979F" stroke-width="1.2"/>`;
   if (k === 'pdu') for (let i = 0; i < 8; i++) g += `<rect x="${22 + i * 11}" y="${h / 2 - 3}" width="7" height="6" rx="1.5" fill="#0d0f11" stroke="#555d64" stroke-width=".6"/>`;
   if (k === 'ups') g += `<rect x="18" y="${h / 2 - 6}" width="24" height="12" rx="1.5" fill="#0f2a1e"/><text x="30" y="${h / 2 + 2.5}" font-size="6" text-anchor="middle" fill="#3DDC84">230V</text>` + Array.from({ length: 12 }, (_, i) => `<rect x="${55 + i * 4.6}" y="${h / 2 - 9}" width="2" height="18" fill="#141719"/>`).join('');
@@ -225,7 +228,18 @@ const PIEL = { plata: 'Plata', grafito: 'Grafito', azul: 'Azul oscuro', negro: '
 const EST = { ok: 'en línea', warn: 'atención', crit: 'sin señal' };
 
 /* ---------- datos ---------- */
-const puertos = type => { const c = CAT[type] || {}, out = []; for (let i = 1; i <= (c.rj || 0); i++) out.push({ id: 'p' + i, k: 'rj', n: i }); for (let i = 1; i <= (c.sfp || 0); i++) out.push({ id: 's' + i, k: 'sfp', n: i }); for (let i = 1; i <= (c.fo || 0); i++) out.push({ id: 'f' + i, k: 'fo', n: i }); return out; };
+// frentes de las patcheras de fibra modulares (02/12): cada lugar del chasis lleva una placa de cuplas, un casete o un ciego.
+// f: conectores, por: conectores por cupla (simplex 1, dúplex 2, quad 4), apc: pulido APC (cupla verde)
+const MODF = { sc6: { n: 'Cuplas SC simplex (6)', con: 'SC', f: 6, por: 1 }, sc6a: { n: 'Cuplas SC/APC simplex (6, verdes)', con: 'SC', f: 6, por: 1, apc: 1 },
+  sc12: { n: 'Cuplas SC dúplex (12)', con: 'SC', f: 12, por: 2 }, sc12a: { n: 'Cuplas SC/APC dúplex (12, verdes)', con: 'SC', f: 12, por: 2, apc: 1 },
+  lc12: { n: 'Cuplas LC dúplex (12)', con: 'LC', f: 12, por: 2 }, lc12a: { n: 'Cuplas LC/APC dúplex (12, verdes)', con: 'LC', f: 12, por: 2, apc: 1 },
+  lc24: { n: 'Cuplas LC quad (24)', con: 'LC', f: 24, por: 4 }, lc24a: { n: 'Cuplas LC/APC quad (24, verdes)', con: 'LC', f: 24, por: 4, apc: 1 },
+  cas12: { n: 'Casete MPO de 12 (LC)', con: 'LC', f: 12, por: 2, cas: 'MPO' }, cas24: { n: 'Casete MPO de 24 (LC)', con: 'LC', f: 24, por: 2, cas: 'MPO' },
+  case12: { n: 'Casete de empalme de 12 (LC)', con: 'LC', f: 12, por: 2, cas: 'empalme' }, ciego: { n: 'Ciego', f: 0 } };
+const LETRA = 'ABCDEFGH', FPU = it => +it.fpu === 4 ? 4 : 3;
+const modsDe = it => { const K = CAT[it.type] || {}, n = (K.U || 1) * FPU(it), m = (Array.isArray(it.mods) ? it.mods : []).slice(0, n).map(x => MODF[x] ? x : 'ciego'); while (m.length < n) m.push(!Array.isArray(it.mods) && !m.length ? 'sc12' : 'ciego'); return m; };
+const puertos = (type, it) => { const c = CAT[type] || {}, out = [];
+  if (c.mod && it) { let n = 0; modsDe(it).forEach((code, s) => { const M = MODF[code]; for (let k = 1; k <= M.f; k++) out.push({ id: 'f' + (s + 1) + '.' + k, k: 'fo', n: ++n, slot: s, ix: k, con: M.con, apc: !!M.apc }); }); return out; } for (let i = 1; i <= (c.rj || 0); i++) out.push({ id: 'p' + i, k: 'rj', n: i }); for (let i = 1; i <= (c.sfp || 0); i++) out.push({ id: 's' + i, k: 'sfp', n: i }); for (let i = 1; i <= (c.fo || 0); i++) out.push({ id: 'f' + i, k: 'fo', n: i }); return out; };
 const itemDe = (c, iid) => c && c.items.find(x => x.iid === iid);
 const esPP = it => !!(it && CAT[it.type] && !CAT[it.type].mc && !CAT[it.type].apo && (CAT[it.type].pp || CAT[it.type].fo));
 const esSW = it => !!(it && CAT[it.type] && (CAT[it.type].rj || CAT[it.type].sfp) && !CAT[it.type].pp && !CAT[it.type].mc && !['nvr', 'srv', 'eqx'].includes(tb(it)));
@@ -234,10 +248,10 @@ const SOLO_RACK = ['org', 'blank'], soloRack = k => SOLO_RACK.includes((CAT[k] |
 const ACT = it => { const t = tb(it); return !!(it && !esPP(it) && !['pdu', 'org', 'blank', 'shelf', 'odf', 'term', 'born', 'din'].includes(t)); };
 const tb = it => (it && CAT[it.type] && CAT[it.type].base) || (it && it.type);
 const nomIt = it => it ? (it.name || (CAT[it.type] || {}).n || it.type) : '—';
-const nomP = (it, pid) => { const K = (it && CAT[it.type]) || {}; if (K.apo) return pid[0] === 'f' ? 'fibra (PON)' : pid[0] === 's' ? 'SFP ' + pid.slice(1) : 'LAN ' + pid.slice(1); if (K.mc) { const t = pid[0] === 'p' ? 'cobre' : pid[0] === 's' ? 'SFP' : K.fo === 2 ? (pid === 'f1' ? 'fibra TX' : 'fibra RX') : 'fibra'; return K.slots ? 'lugar ' + pid.slice(1) + ' · ' + t : 'puerto ' + t; } return (pid[0] === 's' ? 'SFP ' : esPP(it) ? 'boca ' : 'puerto ') + pid.slice(1); };
+const nomP = (it, pid) => { const K = (it && CAT[it.type]) || {}; if (K.mod && /^f\d+\./.test(pid)) { const [a, b] = pid.slice(1).split('.'); return 'frente ' + (LETRA[a - 1] || a) + ' · conector ' + b; } if (K.apo) return pid[0] === 'f' ? 'fibra (PON)' : pid[0] === 's' ? 'SFP ' + pid.slice(1) : 'LAN ' + pid.slice(1); if (K.mc) { const t = pid[0] === 'p' ? 'cobre' : pid[0] === 's' ? 'SFP' : K.fo === 2 ? (pid === 'f1' ? 'fibra TX' : 'fibra RX') : 'fibra'; return K.slots ? 'lugar ' + pid.slice(1) + ' · ' + t : 'puerto ' + t; } return (pid[0] === 's' ? 'SFP ' : esPP(it) ? 'boca ' : 'puerto ') + pid.slice(1); };
 const pd = (c, iid, pid, crear) => { if (crear) { const a = c.ports[iid] = c.ports[iid] || {}; return a[pid] = a[pid] || {}; } return ((c.ports[iid] || {})[pid]) || {}; };
 // cobre con cobre, fibra con fibra (patchera de fibra y SFP): un patch cord de cobre no entra en un puerto de fibra
-const medio = (c, iid, pid) => { const it = c.items.find(x => x.iid === iid), p = it ? puertos(it.type).find(x => x.id === pid) : null; return p ? (p.k === 'rj' ? 'cobre' : 'fibra') : ''; };
+const medio = (c, iid, pid) => { const it = c.items.find(x => x.iid === iid), p = it ? puertos(it.type, it).find(x => x.id === pid) : null; return p ? (p.k === 'rj' ? 'cobre' : 'fibra') : ''; };
 const noEntra = (c, a, b) => { const m1 = medio(c, a[0], a[1]), m2 = medio(c, b[0], b[1]); return m1 && m2 && m1 !== m2 ? (m1 === 'cobre' ? 'Ese puerto es de fibra: un patch cord de cobre no entra ahí' : 'Ese puerto es de cobre: va un patch cord de cobre, no uno de fibra') : ''; };
 const lk = (c, iid, pid) => c.links.find(l => (l[0][0] === iid && l[0][1] === pid) || (l[1][0] === iid && l[1][1] === pid));
 const otro = (l, iid, pid) => l[0][0] === iid && l[0][1] === pid ? l[1] : l[0];
@@ -259,7 +273,7 @@ const campoL = H => H.campo ? H.campo() : [];
 const mqDevs = H => { const ids = new Set(campoL(H).map(x => x.id)); return H.devs().filter(d => !ids.has(d.id)); };
 const todosDevs = H => { const est = Object.fromEntries(H.devs().map(d => [d.id, d.estado])); return [...mqDevs(H), ...campoL(H).map(x => ({ id: x.id, nombre: x.nombre || tcNom(x), lugar: x.lugar || '', estado: est[x.id] || '', campo: x }))]; };
 // todas las bocas de cobre (patcheras y switches) para conectar un equipo desde la lista
-function bocasL(H) { const out = []; for (const cid of Object.keys(H.cabs).sort()) { const c = H.cabs[cid]; for (const it of c.items) { if (!esPP(it) && !esSW(it)) continue; for (const p of puertos(it.type)) if (p.k === 'rj') out.push({ cid, v: cid + '|' + it.iid + '|' + p.id, t: corto(nomIt(it), 26) + ' · ' + nomP(it, p.id), dev: pd(c, it.iid, p.id).dev || '' }); } } return out; }
+function bocasL(H) { const out = []; for (const cid of Object.keys(H.cabs).sort()) { const c = H.cabs[cid]; for (const it of c.items) { if (!esPP(it) && !esSW(it)) continue; for (const p of puertos(it.type, it)) if (p.k === 'rj') out.push({ cid, v: cid + '|' + it.iid + '|' + p.id, t: corto(nomIt(it), 26) + ' · ' + nomP(it, p.id), dev: pd(c, it.iid, p.id).dev || '' }); } } return out; }
 // modelos a medida («Mis modelos»): switches, routers, NVR o equipos que no están en el catálogo; se guardan con el cliente
 const MBASE = { sw: 'Switch', gw: 'Router', nvr: 'NVR o DVR', srv: 'Servidor', act: 'Otro equipo activo' };
 function registrar(L) { for (const m of (L || [])) CAT['u-' + m.id] = { n: m.n || 'Equipo a medida', U: +m.U || 1, rj: +m.rj || 0, sfp: +m.sfp || 0, poe: +m.poe || 0, w: 0, g: 'Mis modelos', marca: m.marca || 'Mis modelos', modelo: m.n || '', base: m.base === 'sw' ? undefined : m.base === 'act' ? 'eqx' : m.base, mio: true }; }
@@ -305,7 +319,7 @@ function estadoP(H, devs, cid, iid, pid) { const ch = cadena(H, cid, iid, pid), 
 
 // enlaces de un switch que terminan en otro switch (por patch cord o por fibra, en este rack o en otro)
 function subidas(H, cid, iid) { const c = H.cabs[cid], it = itemDe(c, iid), out = [], mio = x => x.t === 'p' && x.cid === cid && x.iid === iid; if (!it) return out;
-  for (const p of puertos(it.type)) { let ch = cadena(H, cid, iid, p.id); if (ch.length < 3) continue; if (!mio(ch[0])) ch = ch.slice().reverse(); const fin = ch[ch.length - 1];
+  for (const p of puertos(it.type, it)) { let ch = cadena(H, cid, iid, p.id); if (ch.length < 3) continue; if (!mio(ch[0])) ch = ch.slice().reverse(); const fin = ch[ch.length - 1];
     if (!mio(ch[0]) || fin.t !== 'p' || mio(fin) || !esSW(itemDe(H.cabs[fin.cid], fin.iid))) continue; out.push({ ch, fin }); }
   return out; }
 // árbol de la red: desde el firewall, el router o el switch principal hacia abajo. Devuelve, para cada switch, por dónde sube
@@ -333,7 +347,8 @@ function sfp(x, y, o) { const w = 16, h = 10; let s = gP(o) + `<rect x="${x - 1.
 function boca(cx, cy, o) { let s = gP(o, ' fo') + `<rect x="${cx - 6}" y="${cy - 7}" width="12" height="14" class="r-hit"/>`;
   s += o.plug ? `<rect x="${cx - 3.3}" y="${cy - 3.3}" width="6.6" height="6.6" rx="1.3" fill="${o.plug}" class="r-plug"/><circle cx="${cx}" cy="${cy}" r="1.1" fill="#fff" opacity=".85"/>`
     : o.usado ? `<circle cx="${cx}" cy="${cy}" r="2.7" fill="#0d0f11"/><circle cx="${cx}" cy="${cy}" r="1" fill="#e9ecee"/>` : `<circle cx="${cx}" cy="${cy}" r="2.9" fill="#dfe3e6" opacity=".8"/>`;
-  if (o.hilo) s += `<rect x="${cx - 3}" y="${cy + 6.4}" width="6" height="1.8" rx=".6" fill="${o.hilo}"/>`;
+  if (o.hilo) { const hn = o.inf && o.inf.fib ? o.inf.fib[1] : '', cl = ['#EDEFF1', '#E6BE1E', '#35C2C1', '#E58FB1', '#E07A1F'].includes(o.hilo) ? '#15181b' : '#fff';
+    s += `<rect x="${cx - 4.4}" y="${cy + 5.4}" width="8.8" height="6" rx="1.2" fill="${o.hilo}" stroke="rgba(0,0,0,.35)" stroke-width=".4"/>${hn ? `<text x="${cx}" y="${cy + 9.9}" text-anchor="middle" style="font:700 4.8px system-ui,sans-serif" fill="${cl}">${hn}</text>` : ''}`; }
   return s + '</g>'; }
 
 const RDEFS = `<defs><linearGradient id="rg-plata" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EEF1F3"/><stop offset="1" stop-color="#CBD1D6"/></linearGradient><linearGradient id="rg-grafito" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A4148"/><stop offset="1" stop-color="#262B30"/></linearGradient><linearGradient id="rg-azul" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2C4A60"/><stop offset="1" stop-color="#1D3345"/></linearGradient><linearGradient id="rg-negro" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#23272B"/><stop offset="1" stop-color="#15181B"/></linearGradient></defs>`;
@@ -424,7 +439,7 @@ const fisDe = L => L.puertos.filter(x => x.fisico).sort((a, b) => a.if_index - b
 // la interfaz de cada boca: la que se eligió a mano o, si no, en orden (primero los de cobre, después los SFP), como numeran casi todos los switches
 function ifDe(H, c, it, pid) { const L = vivoIt(H, it); if (!L || pid[0] === 'f') return null; const p = pd(c, it.iid, pid);
   if (p.ifn) return L.puertos.find(x => x.nombre === p.ifn || String(x.if_index) === p.ifn) || null;
-  const manual = new Set(Object.values(c.ports[it.iid] || {}).map(q => q.ifn).filter(Boolean)), fis = fisDe(L).filter(x => !manual.has(x.nombre)), PS = puertos(it.type).filter(x => x.k !== 'fo' && !pd(c, it.iid, x.id).ifn);
+  const manual = new Set(Object.values(c.ports[it.iid] || {}).map(q => q.ifn).filter(Boolean)), fis = fisDe(L).filter(x => !manual.has(x.nombre)), PS = puertos(it.type, it).filter(x => x.k !== 'fo' && !pd(c, it.iid, x.id).ifn);
   const k = PS.findIndex(x => x.id === pid); return k >= 0 ? fis[k] || null : null; }
 // arriba = verde; con errores = amarillo; abajo con algo documentado = rojo; abajo sin nada o apagado = gris
 const stVivo = (q, doc) => q.op === 1 ? (q.err > 0 ? 'warn' : 'ok') : q.adm === 2 ? '' : doc ? 'crit' : '';
@@ -462,8 +477,8 @@ function choca(H, c, cid, it, pid) { const L = vivoIt(H, it), q = L && ifDe(H, c
   return (q.macs || []).includes(normMac(x.mac)) ? '' : `La documentación dice ${x.id}${x.nombre ? ' (' + x.nombre + ')' : ''}, pero el switch no ve su MAC en este puerto.`; }
 const vlanTxt = q => q.vlan + (q.vlan_n && !/^(vlan)?\s*0*\d+$/i.test(q.vlan_n) ? ' · ' + q.vlan_n : '');
 // puertos con un equipo anotado y sin VLAN, cuando el switch dice cuál tienen (los enlaces entre switches no: ahí la VLAN sin etiqueta no dice nada)
-function sinVlan(H, c, cid) { const out = []; for (const it of c.items) { if (!esSW(it) || !vivoIt(H, it)) continue; for (const p of puertos(it.type)) { if (p.k === 'fo' || pd(c, it.iid, p.id).vlan) continue; const q = ifDe(H, c, it, p.id); if (q && q.vlan && cadena(H, cid, it.iid, p.id).some(x => x.t === 'eq')) out.push([it.iid, p.id, vlanTxt(q)]); } } return out; }
-function sugerencias(H, c, cid) { const out = []; for (const it of c.items) { if (!esSW(it) || !vivoIt(H, it)) continue; for (const p of puertos(it.type)) { const s = sugerencia(H, c, cid, it, p.id); if (s) out.push({ it, pid: p.id, s }); } } return out; }
+function sinVlan(H, c, cid) { const out = []; for (const it of c.items) { if (!esSW(it) || !vivoIt(H, it)) continue; for (const p of puertos(it.type, it)) { if (p.k === 'fo' || pd(c, it.iid, p.id).vlan) continue; const q = ifDe(H, c, it, p.id); if (q && q.vlan && cadena(H, cid, it.iid, p.id).some(x => x.t === 'eq')) out.push([it.iid, p.id, vlanTxt(q)]); } } return out; }
+function sugerencias(H, c, cid) { const out = []; for (const it of c.items) { if (!esSW(it) || !vivoIt(H, it)) continue; for (const p of puertos(it.type, it)) { const s = sugerencia(H, c, cid, it, p.id); if (s) out.push({ it, pid: p.id, s }); } } return out; }
 function anotar(H, s) { if (!s || !H.cabs[s.en[0]]) return false; const p = pd(H.cabs[s.en[0]], s.en[1], s.en[2], true); if (s.vlan) pd(H.cabs[s.vlan.cid], s.vlan.iid, s.vlan.pid, true).vlan = s.vlan.txt; if (s.dev) { for (const c2 in H.cabs) for (const i2 in H.cabs[c2].ports) for (const p2 in H.cabs[c2].ports[i2]) if (H.cabs[c2].ports[i2][p2].dev === s.dev) delete H.cabs[c2].ports[i2][p2].dev; p.dev = s.dev; } else p.txt = s.otro; p.auto = new Date().toISOString().slice(0, 10); return true; }
 // bloque «En vivo» del panel de una boca de switch
 function vivoPuerto(H, V, c, it, pid) { const L0 = H.vivo ? H.vivo(it) : null; if (!esSW(it) || pid[0] === 'f' || !L0) return '';
@@ -488,7 +503,7 @@ function vivoRack(H, V, c) { const sws = c.items.filter(it => esSW(it) && H.vivo
   let h = `<div class="red-sec">En vivo</div><ul class="red-l red-vsw">`;
   for (const it of sws) { const L = H.vivo(it), ok = vivoIt(H, it);
     if (!ok) { h += `<li><a href="#" data-r="ver" data-v="${esc(V.cid + '|' + it.iid)}">${esc(nomIt(it))}</a><br><span class="t-crit">${L.ok ? 'Sin lectura ' + hace(L.at) : 'No responde por SNMP'}</span></li>`; continue; }
-    const PS = puertos(it.type).filter(p => p.k !== 'fo'), qs = PS.map(p => ifDe(H, c, it, p.id)).filter(Boolean), up = qs.filter(q => q.op === 1).length, err = qs.filter(q => q.err > 0).length;
+    const PS = puertos(it.type, it).filter(p => p.k !== 'fo'), qs = PS.map(p => ifDe(H, c, it, p.id)).filter(Boolean), up = qs.filter(q => q.op === 1).length, err = qs.filter(q => q.err > 0).length;
     const caidos = PS.filter(p => { const q = ifDe(H, c, it, p.id); return q && q.op !== 1 && q.adm !== 2 && docu(H, cadena(H, V.cid, it.iid, p.id)); }).length;
     h += `<li><a href="#" data-r="ver" data-v="${esc(V.cid + '|' + it.iid)}">${esc(nomIt(it))}</a> <span class="red-mut">· leído ${hace(L.at)}</span><br>${up} de ${PS.length} puertos arriba${caidos ? ` · <span class="t-crit">${caidos} documentado${caidos > 1 ? 's' : ''} sin enlace</span>` : ''}${err ? ` · <span class="t-warn">${err} con errores</span>` : ''}</li>`; }
   h += '</ul>';
@@ -573,6 +588,40 @@ function ctMove(e) { if (e.pointerType === 'touch' || e.buttons) { ctOff(); retu
     const L = k.split('\n'); d.innerHTML = `<b>${esc(L[0])}</b>${L.slice(1).map(x => `<span>${esc(x)}</span>`).join('')}`; document.body.appendChild(d); CT.el = d; ctPos(d, CT.x, CT.y); }, 1500); }
 const ctPos = (d, x, y) => { const w = d.offsetWidth, h = d.offsetHeight; d.style.left = Math.max(8, Math.min(innerWidth - w - 8, x + 14)) + 'px'; d.style.top = (y + 18 + h > innerHeight - 8 ? Math.max(8, y - h - 12) : y + 18) + 'px'; };
 addEventListener('scroll', ctOff, true); addEventListener('wheel', ctOff, { passive: true }); addEventListener('keydown', ctOff);
+// cables de fibra que entran a una patchera: tramos seguidos de conectores con la misma fibra (en una modular, dentro del mismo frente)
+const entradas = (H, c, it) => { const R = []; let cur = null; for (const p of puertos(it.type, it)) { if (p.k !== 'fo') continue; const f = pd(c, it.iid, p.id).fib;
+    if (f && cur && cur.id === f[0] && cur.slot === p.slot) { cur.ps.push(p); cur.h0 = Math.min(cur.h0, f[1]); cur.h1 = Math.max(cur.h1, f[1]); } else { cur = f ? { id: f[0], slot: p.slot, ps: [p], h0: f[1], h1: f[1] } : null; if (cur) R.push(cur); } } return R; };
+// en el dibujo del rack: una raya del color del cable debajo de los conectores donde entra, con su código y los hilos
+function barras(H, c, it, pos) { let s = ''; const vistos = new Set();
+  for (const e of entradas(H, c, it)) { const A = pos[it.iid + ':' + e.ps[0].id], B = pos[it.iid + ':' + e.ps[e.ps.length - 1].id]; if (!A || !B) continue;
+    const F = fibDe(H, e.id), x0 = Math.min(A[0], B[0]) - 4, x1 = Math.max(A[0], B[0]) + 4, yb = A[1] + 12.5, hh = e.h0 === e.h1 ? 'hilo ' + e.h0 : 'hilos ' + e.h0 + '–' + e.h1;
+    const ct = 'Cable de fibra que entra\n' + e.id + (F && F.nombre ? ' (' + F.nombre + ')' : '') + (F ? ' · ' + F.hilos + ' hilos · ' + (FTIPO[F.tipo] || FTIPO.os2)[0] : '') + '\n' + hh.replace('–', ' a ') + ', en ' + nomP(it, e.ps[0].id) + (e.ps.length > 1 ? ' a ' + nomP(it, e.ps[e.ps.length - 1].id) : '') + (F ? '\nDe ' + (F.from || '¿?') + ' a ' + (F.to || '¿?') : '');
+    s += `<rect x="${x0}" y="${yb}" width="${Math.max(6, x1 - x0)}" height="3" rx="1.5" fill="${F ? fibCol(F) : '#9AA3AB'}" stroke="rgba(0,0,0,.3)" stroke-width=".5" data-ct="${esc(ct)}"/>`;
+    if (!vistos.has(e.id)) s += `<text x="${x0}" y="${yb + 10}" class="r-ent-t">${esc(e.id + (F ? ' · ' + F.hilos + ' h' : '') + ' · ' + hh)}</text>`; vistos.add(e.id); } return s; }
+// pone un cable en la patchera: cada hilo en un conector, en orden, desde el conector y el hilo elegidos
+function entrar(H, V, c, it) { const E = V.ent || {}, PS = puertos(it.type, it).filter(p => p.k === 'fo'); if (!PS.length) return 'Esta patchera no tiene conectores (todos los frentes son ciegos)';
+  let F = E.fib && E.fib !== '+' ? fibDe(H, E.fib) : null; if (!F && E.fib !== '+') return 'Elegí el cable de fibra (o «Cable nuevo…»)';
+  const libre = PS.find(p => !pd(c, it.iid, p.id).fib), i0 = Math.max(0, PS.findIndex(p => p.id === (E.desde || (libre || PS[0]).id))), h0 = Math.max(1, Math.round(+E.hilo || 1)), nh = F ? F.hilos : Math.max(1, Math.min(288, +E.nh || 12));
+  if (h0 > nh) return 'El cable tiene ' + nh + ' hilos: no hay hilo ' + h0;
+  const cant = Math.max(1, Math.min(Math.round(+E.cant) || nh - h0 + 1, nh - h0 + 1, PS.length - i0)), T = PS.slice(i0, i0 + cant);
+  const ocup = T.filter(p => pd(c, it.iid, p.id).fib); if (ocup.length) return 'Ya tiene' + (ocup.length > 1 ? 'n' : '') + ' fibra: ' + ocup.slice(0, 3).map(p => nomP(it, p.id)).join(', ') + (ocup.length > 3 ? '…' : '') + '. Elegí otro conector o sacá esa fibra antes.';
+  if (F) { const usa = []; for (const o of c.items) for (const pid in c.ports[o.iid] || {}) { const f = c.ports[o.iid][pid].fib; if (f && f[0] === F.id && f[1] >= h0 && f[1] < h0 + cant) usa.push(f[1]); }
+    if (usa.length) return 'En este rack ya están puestos los hilos ' + [...new Set(usa)].sort((a, b) => a - b).slice(0, 6).join(', ') + ' de ' + F.id + '.'; }
+  if (!F) { F = { id: nuevoFO(H), from: V.cid, to: '', hilos: nh, tipo: 'os2', pts: [] }; H.fibs.push(F); }
+  else if (!F.from) F.from = V.cid; else if (F.from !== V.cid && !F.to) F.to = V.cid;
+  T.forEach((p, j) => { pd(c, it.iid, p.id, true).fib = [F.id, h0 + j]; });
+  return { ok: F.id + ': ' + (cant === 1 ? 'hilo ' + h0 : 'hilos ' + h0 + ' a ' + (h0 + cant - 1)) + ' en ' + nomP(it, T[0].id) + (cant > 1 ? ' a ' + nomP(it, T[cant - 1].id) : '') }; }
+// en la ficha de una patchera de fibra: los frentes (si es modular) y los cables que entran
+function fibPanel(H, V, c, it, K) { if (!K || !K.fo || K.mc || K.apo) return ''; let h = ''; const ed = H.editar();
+  if (K.mod) { const M = modsDe(it), ops = Object.entries(MODF).map(([k, D]) => [k, D.n]);
+    h += `<div class="red-sec">Frentes</div><div class="red-g2">${campo('Frentes por U', ed ? sel('it', 'fpu', String(FPU(it)), [['3', '3 frentes'], ['4', '4 frentes']]) : `<b class="red-fijo">${FPU(it)}</b>`)}</div><div class="red-g2">${M.map((m, k) => campo('Frente ' + LETRA[k], ed ? sel('it', 'mod:' + k, m, ops) : `<b class="red-fijo">${esc(MODF[m].n)}</b>`)).join('')}</div>${ed ? '<p class="red-ayuda">Cada frente se cambia solo. Si un cambio deja afuera conectores con fibra o patch cord, Ondi avisa y no lo hace.</p>' : ''}`; }
+  const E = entradas(H, c, it), PS = puertos(it.type, it).filter(p => p.k === 'fo'), en = V.ent && V.ent.iid === it.iid ? V.ent : (V.ent = { iid: it.iid });
+  h += `<div class="red-sec">Cables de fibra que entran</div>` + (E.length ? `<div class="red-ents">${E.map(e => { const F = fibDe(H, e.id); return `<div class="red-ent"><i style="background:${F ? fibCol(F) : '#9AA3AB'}"></i><span><b>${esc(e.id)}</b>${F ? ' · ' + F.hilos + ' hilos' : ''} · ${e.h0 === e.h1 ? 'hilo ' + e.h0 : 'hilos ' + e.h0 + ' a ' + e.h1}<small>${esc(nomP(it, e.ps[0].id))}${e.ps.length > 1 ? ' a ' + esc(nomP(it, e.ps[e.ps.length - 1].id)) : ''}</small></span>${ed ? `<button class="red-b" data-r="desent" data-v="${esc(e.id + '|' + e.ps[0].id + '|' + e.ps.length)}">Sacar</button>` : ''}</div>`; }).join('')}</div>` : `<p class="red-ayuda">Todavía no entra ningún cable${ed ? ': elegí el cable y desde qué conector va' : ''}.</p>`);
+  if (ed && PS.length) { const libre = PS.find(p => !pd(c, it.iid, p.id).fib), F = en.fib && en.fib !== '+' ? fibDe(H, en.fib) : null;
+    h += `<div class="red-g2">${campo('Cable', sel('ent', 'fib', en.fib || '', [...H.fibs.map(f => [f.id, f.id + ' · ' + f.hilos + ' hilos' + (f.nombre ? ' · ' + f.nombre : '')]), ['+', 'Cable nuevo…']], 'Elegí'))}${en.fib === '+' ? campo('Hilos del cable nuevo', sel('ent', 'nh', String(en.nh || 12), [2, 4, 6, 8, 12, 24, 36, 48, 72, 96, 144].map(n => [String(n), n + ' hilos']))) : ''}
+      ${campo('Desde el conector', sel('ent', 'desde', en.desde || (libre || PS[0]).id, PS.map(p => [p.id, nomP(it, p.id) + (pd(c, it.iid, p.id).fib ? ' (ocupado)' : '')])))}${campo('Desde el hilo', inp('ent', 'hilo', en.hilo || 1, 'inputmode="numeric" maxlength="3"'))}
+      ${campo('Cuántos hilos', inp('ent', 'cant', en.cant || '', 'inputmode="numeric" maxlength="3" placeholder="' + (F ? 'hasta ' + F.hilos : en.fib === '+' ? 'hasta ' + (en.nh || 12) : 'todos') + '"'))}</div><div class="red-g"><button class="red-b pri" data-r="entrar">Entrar el cable</button></div><p class="red-ayuda">Pone cada hilo en un conector, en orden. En cada conector queda el número del hilo en su color.</p>`; }
+  return h; }
 function frenteGab(H, V) { const c = H.cabs[V.cid], todo = V.gv === 'todo', G = gabGeo(c, todo), { al, an, fo, sc, PX, PY, HH } = G, W = 700, devs = mapaDevs(H), pos = {}, ch = V.sel && V.sel[1] ? cadena(H, V.cid, V.sel[0], V.sel[1]) : [];
   const hot = new Set(ch.filter(x => x.t === 'p' && x.cid === V.cid).map(x => x.iid + ':' + x.pid));
   for (const it of c.items) if (it.x == null) { const h = gHueco(c, it); if (h) { it.x = h[0]; it.y = h[1]; } else { it.x = 0; it.y = 0; it.fuera = 1; } }
@@ -592,7 +641,7 @@ function frenteGab(H, V) { const c = H.cabs[V.cid], todo = V.gv === 'todo', G = 
   if (!todo) { for (let k = 0; k <= an; k += 5) s += `<line x1="${PX + k * sc}" x2="${PX + k * sc}" y1="${by - 14}" y2="${by - (k % 10 ? 9 : 5)}" class="g-regla"/>${k % 10 || !k ? '' : `<text x="${PX + k * sc}" y="${by - 17}" class="g-num">${k}</text>`}`; s += `<text x="${PX}" y="${by - 17}" class="g-num" text-anchor="start">cm</text>`; }
   s += `<text x="${todo ? G.F.izq.x : bx}" y="${HH - 14}" class="g-pie">${c.mat === 'plas' ? 'Gabinete plástico' : 'Gabinete metálico'} · placa ${c.placa === 'perf' ? 'perforada' : 'lisa'} de ${an} × ${al} cm · ${fo} cm de fondo${todo ? ' · paredes desplegadas' : enOtras ? ` · ${enOtras} ${enOtras === 1 ? 'cosa' : 'cosas'} en las paredes` : ' · puerta abierta'}</text>`;
   const tom = {}, cable = [], suelto = [];
-  for (const it of c.items) { const K = CAT[it.type], f = G.F[caraDe(it)]; if (!K || !f) continue; const [w, h] = gsz(it), X = f.x + it.x * sc, Y = f.y + it.y * sc, ho = hondo(c, it), Wd = w * sc, Hd = h * sc, PS = puertos(it.type), sel = V.sel && V.sel[0] === it.iid && !V.sel[1], pl = pielDe(it), claro = pl === 'plata', tx = claro ? '#39424a' : '#d5dbe0', t = tb(it);
+  for (const it of c.items) { const K = CAT[it.type], f = G.F[caraDe(it)]; if (!K || !f) continue; const [w, h] = gsz(it), X = f.x + it.x * sc, Y = f.y + it.y * sc, ho = hondo(c, it), Wd = w * sc, Hd = h * sc, PS = puertos(it.type, it), sel = V.sel && V.sel[0] === it.iid && !V.sel[1], pl = pielDe(it), claro = pl === 'plata', tx = claro ? '#39424a' : '#d5dbe0', t = tb(it);
     const fondo = K.apo && K.color === 'blanco' ? '#F2F3F4' : K.gw && !['odf'].includes(t) ? (t === 'fte' ? '#C9CDD1' : t === 'din' ? '#B9BEC3' : '#E9EBEC') : `url(#rg-${pl})`, tinta = (K.gw && t !== 'odf') || (K.apo && K.color === 'blanco') ? '#39424a' : tx;
     const mens = it.mont === 'mens' && mensOk(it), mw = MENS * sc, fr = mens ? Math.min(3.2 * sc, Hd * 0.3) : 0;
     s += `<g data-it="${it.iid}" class="r-it${sel ? ' on' : ''}${it.fuera || ho ? ' g-fuera' : ''}"><title>${esc(nomIt(it))} · ${dec(w)} × ${dec(h)} cm, ${dec(sobre(it))} de fondo${mens ? ' · en ménsulas, los puertos miran para arriba' : ''}${it.fuera ? ' · no entra en la placa' : ho ? ' · no entra de fondo: sobresale ' + dec(ho) + ' cm' : ''}</title>`;
@@ -672,7 +721,7 @@ function frente(H, V) { if (H.cabs[V.cid] && H.cabs[V.cid].dim) return frenteGab
     if (q.de === 'pared') { const yb = top + c.cap * UH + 12, xl = X0 + 9, et = [q.tab && 'Tablero ' + q.tab, q.lin, q.llave && 'llave ' + q.llave].filter(Boolean).join(' · ') || 'Toma de pared';
       cable(`M${x0} ${y0} C ${x0} ${y0 + 30}, ${xl} ${y0 + 10}, ${xl} ${y0 + 46} L ${xl} ${yb}`, q.col, on, false); encima += `<text x="${xl + 6}" y="${yb + 12}" class="r-pwt">${esc(corto(et, 60))}</text>`; } }
   for (const it of c.items) { const K = CAT[it.type]; if (!K) continue; const y = top + (it.u - 1) * UH, h = K.U * UH - 3, pl = pielDe(it), claro = pl === 'plata', tx = claro ? '#39424a' : '#d5dbe0', tx2 = claro ? '#6b757d' : '#8f9aa3';
-    const PS = puertos(it.type), sel = V.sel && V.sel[0] === it.iid && !V.sel[1];
+    const PS = puertos(it.type, it), sel = V.sel && V.sel[0] === it.iid && !V.sel[1];
     if (modo(it) === 'oculto') continue;
     if (modo(it) === 'dorso') { // parte de atrás de un equipo de rack completo: ventiladores y entradas de energía (las UPS, sus salidas)
       s += `<g data-it="${it.iid}" class="r-it r-dorso${sel ? ' on' : ''}"><title>${esc(nomIt(it))} · parte de atrás</title><rect x="${X0}" y="${y + 1.5}" width="${X1 - X0}" height="${h}" rx="2.5" fill="url(#rg-grafito)" class="r-cara"/>`;
@@ -717,12 +766,22 @@ function frente(H, V) { if (H.cabs[V.cid] && H.cabs[V.cid].dim) return frenteGab
       PS.forEach((p, k) => { const row = Math.floor(k / 24), col = k % 24, x = F0 + 17 + col * 22 + Math.floor(col / 6) * 2.4, yy = y + row * UH + 19, o = P(it, p), et = o.inf.cab || (o.inf.dev ? o.inf.dev : '');
         s += `<text x="${x + 7.5}" y="${yy - 2.2}" class="r-num" fill="${tx2}">${p.n}</text>` + jack(x, yy, 15, true, o) + `<rect x="${x - 2.5}" y="${yy + 15}" width="20" height="9" rx="1" class="r-etq"/><text x="${x + 7.5}" y="${yy + 21.6}" class="r-et">${esc(corto(et, 7))}</text>`;
         pos[o.id] = [x + 7.5, yy + 6]; }); }
+    else if (K.mod) { const M = modsDe(it), fpu = FPU(it), xa = F0 + 118, pw = (F1 - 8 - xa - (fpu - 1) * 5) / fpu; s += nombre(F0 + 8, y + 22, 14);
+      M.forEach((code, sl) => { const D = MODF[code], x = xa + (sl % fpu) * (pw + 5), yy = y + Math.floor(sl / fpu) * UH + 5, ph = UH - 21, cas = !!D.cas;
+        s += `<rect x="${x}" y="${yy}" width="${pw}" height="${ph}" rx="2" fill="${cas ? '#2A3036' : '#C9CFD4'}" stroke="rgba(0,0,0,.35)"/><text x="${x + 4}" y="${yy + 7.5}" class="r-num" style="text-anchor:start" fill="${cas ? '#C9CFD4' : '#4a535b'}">${LETRA[sl]}${cas ? ' · casete' + (D.cas === 'MPO' ? ' MPO' : ' de empalme') : ''}</text>`;
+        if (!D.f) { s += `<circle cx="${x + 6}" cy="${yy + ph / 2 + 3}" r="1.8" class="r-tor"/><circle cx="${x + pw - 6}" cy="${yy + ph / 2 + 3}" r="1.8" class="r-tor"/><text x="${x + pw / 2}" y="${yy + ph / 2 + 5}" class="r-num" fill="#6e777f">ciego</text>`; return; }
+        const nA = D.f / D.por, aw = Math.min(D.por * 8 + 3, (pw - 10) / nA - 1.5), gx = (pw - 8 - nA * aw) / Math.max(1, nA - 1), cw = (aw - 3) / D.por, k2 = Math.min(1, cw / 8.5), cy = yy + 17.5, PSs = PS.filter(p => p.slot === sl);
+        for (let a = 0; a < nA; a++) { const ax = x + 4 + a * (aw + gx), f0 = pd(c, it.iid, PSs[a * D.por] && PSs[a * D.por].id).fib, F = f0 && fibDe(H, f0[0]);
+          s += `<rect x="${ax}" y="${yy + 10}" width="${aw}" height="15" rx="1.4" fill="${D.apc ? '#2E9E5B' : F && /^om[34]/.test(F.tipo || '') ? '#35C2C1' : F && F.tipo === 'om2' ? '#C9B79A' : '#2F6FD6'}" class="r-ada"/>`;
+          for (let j = 0; j < D.por; j++) { const p = PSs[a * D.por + j]; if (!p) continue; const o = P(it, p), cx = ax + 1.5 + cw * (j + 0.5); o.usado = !!o.inf.fib; o.hilo = o.inf.fib ? hiloCol(o.inf.fib[1])[1] : '';
+            s += k2 < 1 ? `<g transform="translate(${cx} ${cy}) scale(${k2})">${boca(0, 0, o)}</g>` : boca(cx, cy, o); pos[o.id] = [cx, cy]; } } });
+      s += barras(H, c, it, pos); }
     else if (K.fo) { const lc = K.con === 'LC', n = K.fo, pares = lc ? n / 2 : n, paso = Math.min(lc ? 40 : 36, (F1 - F0 - 150) / pares), xa = tb(it) === 'ros' ? F0 + 150 : F0 + 132;
       s += nombre(F0 + 8, y + 22, 18);
       for (let a = 0; a < pares; a++) { const x = xa + a * paso, ids = lc ? [PS[a * 2], PS[a * 2 + 1]] : [PS[a]], w = lc ? 27 : 17, f0 = pd(c, it.iid, ids[0].id).fib, F = f0 && fibDe(H, f0[0]), con = (F && F.con) || '';
         const cuerpo = /apc/.test(con) ? '#2E9E5B' : F && /^om[34]/.test(F.tipo || '') ? '#35C2C1' : F && F.tipo === 'om2' ? '#C9B79A' : '#2F6FD6';
         s += `<rect x="${x}" y="${y + 17}" width="${w}" height="17" rx="1.6" fill="${cuerpo}" class="r-ada"/><text x="${x + w / 2}" y="${y + 14}" class="r-num" fill="${tx2}">${lc ? (a * 2 + 1) + '·' + (a * 2 + 2) : a + 1}</text>`;
-        ids.forEach((p, j) => { const o = P(it, p), cx = x + (lc ? 7.5 + j * 12 : w / 2), cy = y + 25.5; o.usado = !!o.inf.fib; o.hilo = o.inf.fib ? hiloCol(o.inf.fib[1])[1] : ''; s += boca(cx, cy, o); pos[o.id] = [cx, cy]; }); } }
+        ids.forEach((p, j) => { const o = P(it, p), cx = x + (lc ? 7.5 + j * 12 : w / 2), cy = y + 25.5; o.usado = !!o.inf.fib; o.hilo = o.inf.fib ? hiloCol(o.inf.fib[1])[1] : ''; s += boca(cx, cy, o); pos[o.id] = [cx, cy]; }); } s += barras(H, c, it, pos); }
     else if (K.rj || K.sfp) { const sw = esSW(it), rj = K.rj || 0, rows = sw && rj >= 16 ? 2 : 1, cols = rj / rows, PA = rj >= 48 ? 15.5 : 17, jw = PA - 3, x0p = sw ? F0 + (rj >= 48 ? 86 : 108) : F1 - 20 - cols * PA;
       s += nombre(F0 + 8, y + 21, rj >= 48 ? 11 : 14) + `<circle cx="${F0 + 10.5}" cy="${y + 42}" r="1.9" fill="#3DDC84"/><text x="${F0 + 15.5}" y="${y + 44}" class="r-num" style="text-anchor:start" fill="${tx2}">PWR</text>`;
       if (tb(it) === 'nvr' || tb(it) === 'srv') { for (let b = 0; b < 4; b++) s += `<rect x="${F0 + 130 + b * 84}" y="${y + 10}" width="76" height="${h - 20}" rx="2" class="r-bahia"/><circle cx="${F0 + 138 + b * 84}" cy="${y + h - 16}" r="1.4" fill="#3DDC84"/>`; }
@@ -791,13 +850,13 @@ const libresDe = c => { const oc = new Set(); for (const o of c.items) if (o.lad
 function ponerPlant(c, l) { const nuevos = []; let u = 1; for (const tp of l) { const it = { type: tp }; while (u <= c.cap && !entra(c, it, u)) u++; if (u > c.cap) return null; const o = Object.assign({ iid: nuevoIid(c, tp), type: tp, u }, CAT[tp].marca ? { modelo: CAT[tp].n } : {}); c.items.push(o); nuevos.push(o); u += CAT[tp].U; }
   c.items.sort((x, y) => x.u - y.u); return nuevos; }
 // cada patchera de cobre se conecta boca a boca con el switch que tiene abajo (patch cords 1 a 1)
-function unir(c, pp, sw) { const usados = new Set(); for (const L of c.links || []) for (const [i, p] of L) usados.add(i + ':' + p); const a = puertos(pp.type).filter(q => q.k === 'rj' && !usados.has(pp.iid + ':' + q.id)), b = puertos(sw.type).filter(q => q.k === 'rj' && !usados.has(sw.iid + ':' + q.id)); c.links = c.links || [];
+function unir(c, pp, sw) { const usados = new Set(); for (const L of c.links || []) for (const [i, p] of L) usados.add(i + ':' + p); const a = puertos(pp.type, pp).filter(q => q.k === 'rj' && !usados.has(pp.iid + ':' + q.id)), b = puertos(sw.type, sw).filter(q => q.k === 'rj' && !usados.has(sw.iid + ':' + q.id)); c.links = c.links || [];
   const n = Math.min(a.length, b.length); for (let i = 0; i < n; i++) c.links.push([[pp.iid, a[i].id], [sw.iid, b[i].id]]); return n; }
 const ppCobre = o => !!(CAT[o.type] && CAT[o.type].pp), swCobre = o => !!(CAT[o.type] && /^sw/.test(o.type) && (CAT[o.type].rj || 0) > 0);
-function numerar(c, iid, pre, desde) { const it = itemDe(c, iid); if (!it) return 0; const ps = puertos(it.type).filter(q => q.k === 'rj' || q.k === 'fo'), w = String(desde + ps.length - 1).length; c.ports[iid] = c.ports[iid] || {};
+function numerar(c, iid, pre, desde) { const it = itemDe(c, iid); if (!it) return 0; const ps = puertos(it.type, it).filter(q => q.k === 'rj' || q.k === 'fo'), w = String(desde + ps.length - 1).length; c.ports[iid] = c.ports[iid] || {};
   ps.forEach((q, i) => { const n = String(desde + i).padStart(w, '0'); c.ports[iid][q.id] = { ...(c.ports[iid][q.id] || {}), cab: pre + n }; }); return ps.length; }
-function pegar(c, iid, txt, eqs) { const it = itemDe(c, iid); if (!it) return 0; const busca = t => { const k = String(t).trim().toLowerCase(); return (eqs || []).find(d => String(d.id).toLowerCase() === k || (d.nombre && String(d.nombre).trim().toLowerCase() === k)); }; const ids = new Set(puertos(it.type).map(q => q.id)); let n = 0; c.ports[iid] = c.ports[iid] || {};
-  for (const fila of String(txt || '').split(/\r?\n/)) { const col = fila.split(/\t|;/).map(x => x.trim()); const b = parseInt(col[0], 10); if (!(b > 0)) continue; const pid = (puertos(it.type)[0] || {}).k === 'fo' ? 'f' + b : 'p' + b; if (!ids.has(pid)) continue;
+function pegar(c, iid, txt, eqs) { const it = itemDe(c, iid); if (!it) return 0; const busca = t => { const k = String(t).trim().toLowerCase(); return (eqs || []).find(d => String(d.id).toLowerCase() === k || (d.nombre && String(d.nombre).trim().toLowerCase() === k)); }; const ids = new Set(puertos(it.type, it).map(q => q.id)); let n = 0; c.ports[iid] = c.ports[iid] || {};
+  for (const fila of String(txt || '').split(/\r?\n/)) { const col = fila.split(/\t|;/).map(x => x.trim()); const b = parseInt(col[0], 10); if (!(b > 0)) continue; const pid = (puertos(it.type, it)[0] || {}).k === 'fo' ? 'f' + b : 'p' + b; if (!ids.has(pid)) continue;
     const q = { ...(c.ports[iid][pid] || {}) }; if (col[1]) q.cab = col[1].slice(0, 60); if (col[2]) { const d = busca(col[2]); if (d) { q.dev = d.id; delete q.txt; } else { q.txt = col[2].slice(0, 80); delete q.dev; } } const m = parseFloat((col[3] || '').replace(',', '.')); if (m > 0) q.m = Math.round(m * 10) / 10; if (/^(pas|aprob|ok|✓)/i.test(col[4] || '')) q.cert = 'ok'; else if (/^(fail|fall|no)/i.test(col[4] || '')) q.cert = 'falla'; c.ports[iid][pid] = q; n++; }
   return n; }
 function cablesGab(c) { const sws = c.items.filter(swCobre);
@@ -852,7 +911,7 @@ function lado(H, V) { const c = H.cabs[V.cid], ed = H.editar(), devs = mapaDevs(
     if (esSW(it) && !fo) h += `<div class="red-sec">Puerto del switch</div>${campo('Descripción', inp('p', 'desc', p.desc, 'maxlength="60" placeholder="Ej.: Cámaras andén norte"'))}
       <div class="red-g2">${campo('VLAN', inp('p', 'vlan', p.vlan, 'maxlength="30" placeholder="Ej.: 20 · CCTV"'))}${pid[0] === 'p' ? campo('PoE', sel('p', 'poe', p.poe, Object.entries(POE), 'Sin PoE')) : ''}${campo('Velocidad', sel('p', 'vel', p.vel, VEL.map(x => [x, x]), 'Automática'))}</div>`;
     return h; }
-  if (V.sel) { const it = itemDe(c, V.sel[0]); if (!it) return ''; const K = CAT[it.type], PS = puertos(it.type), usados = PS.filter(p => cadena(H, V.cid, it.iid, p.id).length > 1).length, real = it.ext && H.reales ? H.reales().find(x => x.uid === it.ext) : null;
+  if (V.sel) { const it = itemDe(c, V.sel[0]); if (!it) return ''; const K = CAT[it.type], PS = puertos(it.type, it), usados = PS.filter(p => cadena(H, V.cid, it.iid, p.id).length > 1).length, real = it.ext && H.reales ? H.reales().find(x => x.uid === it.ext) : null;
     let h = `<div class="red-h"><small>Equipo en ${esc(V.cid)}</small><b>${esc(nomIt(it))}</b></div><dl class="red-rows">${fila('Tipo', K.n)}${fila('Posición', c.dim ? (caraDe(it) !== 'placa' ? { izq: 'costado izquierdo', der: 'costado derecho', techo: 'techo', piso: 'piso' }[caraDe(it)] + ' · ' : '') + (it.x != null ? dec(it.x) + ' cm de la izquierda · ' + dec(it.y) + ' cm de arriba' : 'sin lugar en la placa') + (it.mont === 'mens' && mensOk(it) ? ' · en ménsulas' : it.rot ? ' · girado' : '') : 'U' + it.u + (K.U > 1 ? '–' + (it.u + K.U - 1) : '') + ' · ' + (ladoDe(it) === 't' ? 'atrás' : 'frente') + ' · ' + (prof(it) === 'completa' ? 'rack completo' : 'medio rack'))}${PS.length ? fila('Puertos usados', usados + ' de ' + PS.length) : ''}${ACT(it) ? fila('Energía', (() => { const L = []; for (const x of c.items) if (tb(x) === 'pdu') for (const [t, q] of Object.entries(c.ports[x.iid] || {})) if (q.pw === it.iid) L.push(`<a href="#" data-r="ver" data-v="${esc(V.cid + '|' + x.iid + '|' + t)}">${q.fu ? esc(q.fu) + ': ' : ''}${esc(nomIt(x))} · toma ${t.slice(1)}</a>${cableTxt(q) ? '<br><span class="red-mut">' + esc(cableTxt(q)) + '</span>' : ''}`); if ((it.fus || 1) > 1 && L.length < 2) L.push('<span class="red-mut">falta anotar la fuente 2</span>'); return L.length ? L.join('<br>') : '<span class="red-mut">sin anotar</span>'; })()) : ''}${['pdu', 'ups'].includes(tb(it)) ? entHTML(c, it, false) : ''}
       ${real ? fila('Estado', `<span class="red-pill ${real.estado}">${EST[real.estado] || 'sin dato'}</span>`) + (real.ip ? fila('IP', esc(real.ip)) : '') + (real.version ? fila('Firmware', esc(real.version)) : '') : ''}
       ${!ed ? (it.modelo ? fila('Modelo', esc(it.modelo)) : '') + (it.serie ? fila('N.º de serie', esc(it.serie)) : '') + (it.mac ? fila('MAC', `<span class="red-mono">${esc(it.mac)}</span>`) : '') + (it.ip ? fila('IP de gestión', esc(it.ip)) : '') + (it.inst ? fila('Instalado', esc(fechaTxt(it.inst))) : '') + (it.gar ? fila('Garantía', 'hasta ' + esc(fechaTxt(it.gar)) + (garTxt(it.gar) ? ` · <span class="t-warn">${garTxt(it.gar)}</span>` : '')) : '') + (it.nota ? fila('Nota', esc(it.nota)) : '') : ''}</dl>${esSW(it) ? vivoEquipo(H, it, ed) : ''}`;
@@ -865,7 +924,7 @@ function lado(H, V) { const c = H.cabs[V.cid], ed = H.editar(), devs = mapaDevs(
     void 0;
     const elecF = esLlave(K) ? `<div class="red-sec">${K.elec === 'dif' ? 'Diferencial' : K.elec === 'sobre' ? 'Protector' : 'Llave'}</div><div class="red-g2">${campo('Polos', sel('it', 'pol', String(POLOS(it)), (K.elec === 'dif' ? [2, 4] : [1, 2, 3, 4]).map(n => [String(n), n + (n === 1 ? ' (unipolar)' : n === 2 ? ' (bipolar)' : n === 3 ? ' (tripolar)' : ' (tetrapolar)')])))}${K.elec === 'sobre' ? '' : K.elec === 'dif' ? campo('Corriente', sel('it', 'amp', it.amp || '40', ['25', '40', '63'].map(a => [a, a + ' A']))) + campo('Sensibilidad', sel('it', 'ma', it.ma || '30', [['30', '30 mA'], ['300', '300 mA']])) : campo('Corriente y curva', sel('it', 'amp', it.amp || 'C16', ['B10', 'B16', 'C6', 'C10', 'C16', 'C20', 'C25', 'C32', 'C40', 'C50', 'C63', 'D16', 'D32'].map(a => [a, a + ' A'])))}</div><p class="red-ayuda">Cada polo ocupa un módulo de 18 mm en el riel.</p>`
       : K.elec === 'tierra' ? `<div class="red-sec">Barra de tierra</div><div class="red-g2">${campo('Bornes', sel('it', 'bor', String(BORNES(it)), [4, 6, 8, 10, 12, 14, 16, 20, 24].map(n => [String(n), n + ' bornes'])))}${campo('Cables puestos', sel('it', 'bus', String(Math.min(BORNES(it), +it.bus || 0)), Array.from({ length: BORNES(it) + 1 }, (_, n) => [String(n), n ? String(n) : 'Ninguno'])))}</div>` : '';
-    return h + `${ubi}${elecF}${['pdu', 'ups'].includes(tb(it)) ? entHTML(c, it, true) : ''}${swM ? `<div class="red-sec">Modelo</div>${K.marca ? `<p class="red-mod"><b>${esc(K.n)}</b><span>${modTxt(K)}</span></p>` : '<p class="red-ayuda">Elegí la marca y el modelo: así quedan los puertos, los SFP y el PoE reales.</p>'}${V.mpick ? modPick(V, 'setm') : `<div class="red-g"><button class="red-b${K.marca ? '' : ' pri'}" data-r="mpick">${K.marca ? 'Cambiar de modelo' : 'Elegir modelo'}</button></div>`}` : ''}
+    return h + `${ubi}${elecF}${fibPanel(H, V, c, it, K)}${['pdu', 'ups'].includes(tb(it)) ? entHTML(c, it, true) : ''}${swM ? `<div class="red-sec">Modelo</div>${K.marca ? `<p class="red-mod"><b>${esc(K.n)}</b><span>${modTxt(K)}</span></p>` : '<p class="red-ayuda">Elegí la marca y el modelo: así quedan los puertos, los SFP y el PoE reales.</p>'}${V.mpick ? modPick(V, 'setm') : `<div class="red-g"><button class="red-b${K.marca ? '' : ' pri'}" data-r="mpick">${K.marca ? 'Cambiar de modelo' : 'Elegir modelo'}</button></div>`}` : ''}
       ${campo('Nombre', inp('it', 'name', it.name, 'maxlength="50" placeholder="' + esc(K.n) + '"'))}
       <div class="red-g2">${simple ? '' : campo('Marca y modelo', inp('it', 'modelo', it.modelo, 'maxlength="60" placeholder="' + (esPP(it) ? 'Ej.: Furukawa GigaLan Cat.6' : 'Ej.: USW Pro 24 PoE') + '"'))}${ACT(it) ? campo('N.º de serie', inp('it', 'serie', it.serie, 'maxlength="40"')) : ''}
       ${ACT(it) ? campo('MAC', inp('it', 'mac', it.mac, 'maxlength="17" placeholder="aa:bb:cc:dd:ee:ff"')) + campo('IP de gestión', inp('it', 'ip', it.ip, 'maxlength="40" placeholder="Ej.: 10.0.10.2"')) + campo('Instalado el', inp('it', 'inst', it.inst, 'type="date"')) + campo('Garantía hasta', inp('it', 'gar', it.gar, 'type="date"')) : ''}
@@ -875,7 +934,7 @@ function lado(H, V) { const c = H.cabs[V.cid], ed = H.editar(), devs = mapaDevs(
   // nada elegido: resumen del rack
   const occ = new Set(), oc = { f: new Set(), t: new Set() }; c.items.forEach(it => { for (let k = 0; k < (CAT[it.type] || { U: 1 }).U; k++) { occ.add(it.u + k); caras(it).forEach(x => oc[x].add(it.u + k)); } });
   let rj = 0, rjU = 0, fo = 0, foU = 0; const caidos = [];
-  for (const it of c.items) for (const p of puertos(it.type)) { const st = estadoP(H, devs, V.cid, it.iid, p.id); if (p.k === 'fo') { fo++; if (st) foU++; } else if (esSW(it)) { rj++; if (st) rjU++; }
+  for (const it of c.items) for (const p of puertos(it.type, it)) { const st = estadoP(H, devs, V.cid, it.iid, p.id); if (p.k === 'fo') { fo++; if (st) foU++; } else if (esSW(it)) { rj++; if (st) rjU++; }
     if (st === 'crit' && (esPP(it) ? !lk(c, it.iid, p.id) : true)) { const eq = cadena(H, V.cid, it.iid, p.id).find(x => x.t === 'eq'); if (eq && !caidos.some(z => z[2] === eq.dev) && esSW(it)) caidos.push([it, p.id, eq.dev]); } }
   const grupos = {}; for (const k in CAT) if (!CAT[k].marca) (grupos[CAT[k].g] = grupos[CAT[k].g] || []).push(k);
   const usoMax = c.items.reduce((m, it) => Math.max(m, it.u + ((CAT[it.type] || { U: 1 }).U) - 1), 0);
@@ -907,7 +966,7 @@ function entra(c, it, u, yo) { const U = CAT[it.type].U; if (u < 1 || u + U - 1 
 /* ---------- planilla de cables y fibras ---------- */
 function filas(H, cids) { const out = [], devs = mapaDevs(H);
   for (const cid of cids) { const c = H.cabs[cid]; if (!c) continue;
-    for (const it of c.items) for (const P of puertos(it.type)) { const p = pd(c, it.iid, P.id); if (p.fib || !(p.dev || p.txt || p.cab)) continue;
+    for (const it of c.items) for (const P of puertos(it.type, it)) { const p = pd(c, it.iid, P.id); if (p.fib || !(p.dev || p.txt || p.cab)) continue;
       const l = lk(c, it.iid, P.id), o = l ? otro(l, it.iid, P.id) : null, oi = o && itemDe(c, o[0]), sw = esPP(it) ? (oi ? [oi, o[1]] : null) : [it, P.id], sp = sw ? pd(c, sw[0].iid, sw[1]) : {}, d = p.dev && devs[p.dev];
       out.push({ cid, v: cid + '|' + it.iid + '|' + P.id, et: p.cab || '', sw: sw ? nomIt(sw[0]) + ' · ' + nomP(sw[0], sw[1]) : '', pp: esPP(it) ? nomIt(it) + ' · ' + nomP(it, P.id) : '', cat: p.cat || '', col: p.col && COL[p.col] ? COL[p.col][0] : '', m: p.m || '',
         dst: d ? nomDev(d) + (d.lugar ? ' · ' + d.lugar : '') : p.dev || p.txt || '', est: d ? d.estado || 'ok' : '', vlan: sp.vlan || '', poe: sp.poe ? POE[sp.poe] : '', cert: p.cert ? CERT[p.cert] : '', nota: p.nota || '' }); } }
@@ -923,7 +982,7 @@ function tablaCables(H, V, imp) { const R = filas(H, V.todos ? Object.keys(H.cab
 function planilla(H, V, modo) { const ed = H.editar(), cids = V.todos ? Object.keys(H.cabs) : [V.cid], devs = todosDevs(H), out = [];
   const box = (cid, it, pid, k, v, ph, w) => ed ? `<input data-r="set" data-o="pt" data-id="${esc(cid + '|' + it.iid + '|' + pid)}" data-k="${k}" value="${esc(v == null ? '' : String(v).replace('.', k === 'm' ? ',' : '.'))}" placeholder="${ph || ''}" maxlength="${w || 40}">` : esc(v == null ? '' : v);
   const lista = (cid, it, pid, k, v, ops, vacio) => ed ? `<select data-r="set" data-o="pt" data-id="${esc(cid + '|' + it.iid + '|' + pid)}" data-k="${k}">${opt('', vacio, v)}${ops.map(([a, b]) => opt(a, b, v)).join('')}</select>` : esc((ops.find(o => String(o[0]) === String(v)) || [, ''])[1]);
-  for (const cid of cids) { const c = H.cabs[cid]; for (const it of c.items) { const K = CAT[it.type] || {}, PS = puertos(it.type).filter(x => x.k !== 'fo' || modo === 'pp');
+  for (const cid of cids) { const c = H.cabs[cid]; for (const it of c.items) { const K = CAT[it.type] || {}, PS = puertos(it.type, it).filter(x => x.k !== 'fo' || modo === 'pp');
       if (!PS.length || (modo === 'pp' ? !esPP(it) : !esSW(it))) continue;
       const filas = PS.map(x => { const p = pd(c, it.iid, x.id) || {}, l = lk(c, it.iid, x.id), o = l ? otro(l, it.iid, x.id) : null, oi = o ? itemDe(c, o[0]) : null, ch = cadena(H, cid, it.iid, x.id), eq = ch.find(z => z.t === 'eq');
         const va = o && oi ? `<a href="#" data-r="ver" data-v="${esc(cid + '|' + o[0] + '|' + o[1])}">${esc(nomIt(oi))} · ${nomP(oi, o[1])}</a>` : '<span class="red-mut">—</span>';
@@ -970,7 +1029,7 @@ function tablaEquipos(H, V) { const ed = H.editar(), L = campoL(H).slice().sort(
     return `<tr><td><b>${esc(x.id)}</b>${enMq.has(x.id) ? '<br><small class="red-mut">en la maqueta</small>' : ''}</td><td>${ed ? `<select data-r="set" data-o="cq" data-id="${esc(x.id)}" data-k="t">${tcOpts(x.t)}</select>` : esc(tcNom(x))}</td><td>${cel(x, 'nombre', tcNom(x), 50, 140)}</td>
       <td class="red-eqw">${boca}${ed && w0 ? ` <a href="#" data-r="ver" data-v="${esc(cur)}" class="red-eqver">ver</a>` : ''}</td><td>${cab('cab', 'Ej.: C-045', 30, 90)}</td><td>${cab('m', 'm', 6, 56)}</td><td>${cab('ros', 'Ej.: R-12', 20, 74)}</td><td>${ed ? `<input data-r="set" data-o="cq" data-id="${esc(x.id)}" data-k="site" value="${esc(x.site || '')}" placeholder="${esc(siteEq(H, x) || 'Site')}" maxlength="50" list="red-sites" style="min-width:100px">` : esc(siteEq(H, x))}</td><td>${cel(x, 'lugar', 'Ej.: Portón 3', 60, 110)}</td><td>${cel(x, 'marca', 'Marca', 30, 100)}</td><td>${cel(x, 'modelo', 'Modelo', 60, 110)}</td><td>${cel(x, 'ip', 'IP', 40, 110)}</td><td>${cel(x, 'mac', 'MAC', 17, 130)}</td>${ed ? `<td><button class="red-b pel" data-r="cqx" data-v="${esc(x.id)}" aria-label="Borrar ${esc(x.id)}">Borrar</button></td>` : ''}</tr>`; }).join('')}</tbody></table></div>`; }
 function enlacesDe(H) { const out = [], visto = new Set();
-  for (const cid in H.cabs) { const c = H.cabs[cid]; for (const it of c.items) { if (!esSW(it)) continue; for (const p of puertos(it.type)) {
+  for (const cid in H.cabs) { const c = H.cabs[cid]; for (const it of c.items) { if (!esSW(it)) continue; for (const p of puertos(it.type, it)) {
     const ch = cadena(H, cid, it.iid, p.id), ps = ch.filter(x => x.t === 'p'), sw = ps.filter(x => esSW(itemDe(H.cabs[x.cid], x.iid)));
     if (sw.length < 2) continue; const a = sw[0], b = sw[sw.length - 1], k = [a, b].map(x => x.cid + '|' + x.iid + '|' + x.pid).sort().join('~'); if (visto.has(k)) continue; visto.add(k);
     const fo = ch.filter(x => x.t === 'fo'), pc = ch.filter(x => x.t === 'pc'), m = pc.reduce((s2, x) => s2 + (+(x.l[2] && x.l[2].m) || 0), 0) + fo.reduce((s2, x) => s2 + (x.F && H.largo ? +H.largo(x.F) || 0 : 0), 0);
@@ -1006,7 +1065,7 @@ function imprimir(H, V) { const cids = V.todos ? Object.keys(H.cabs) : [V.cid], 
   hojaImp(`<h1>Documentación de conexiones</h1><p class="sub">${esc(H.cliente ? H.cliente() : '')} · ${hoy}</p><p class="res">${cids.length === 1 ? '1 rack' : cids.length + ' racks'} · ${F.length} cables${m ? ' · ' + Math.round(m).toLocaleString('es-UY') + ' m de cable' : ''}${nF ? ' · ' + nF + (nF === 1 ? ' fibra' : ' fibras') : ''}${nE ? ' · ' + nE + (nE === 1 ? ' enlace' : ' enlaces') + ' entre switches' : ''}${R.pct == null ? '' : ' · documentación completa al ' + R.pct + ' %'}</p>` + cids.map(cid => { const T = H.titulo(cid), v = { cid, sel: null, zoom: 1, todos: false };
     return `<section><h2>${esc(T.t)}</h2><p class="sub">${esc(T.s)}</p><div class="fr">${frente(H, v)}</div><h3>Cables</h3>${tablaCables(H, v, true)}</section>`; }).join('') + (nE ? `<section><h2>Enlaces entre switches</h2>${tablaEnlaces(H, { cid: V.cid, todos: V.todos }, true)}</section>` : '') + `<section><h2>Fibras</h2>${tablaFibras(H, { cid: V.cid, todos: V.todos }, true)}</section>`); }
 function buscar(H, V) { const q = (V.q || '').trim().toLowerCase(); if (q.length < 2) return ''; const devs = mapaDevs(H), hits = [];
-  for (const cid in H.cabs) { const c = H.cabs[cid]; for (const it of c.items) for (const P of puertos(it.type)) { const p = pd(c, it.iid, P.id); if (!(p.dev || p.cab || p.txt || p.nota || p.desc || p.fib)) continue; const d = p.dev && devs[p.dev];
+  for (const cid in H.cabs) { const c = H.cabs[cid]; for (const it of c.items) for (const P of puertos(it.type, it)) { const p = pd(c, it.iid, P.id); if (!(p.dev || p.cab || p.txt || p.nota || p.desc || p.fib)) continue; const d = p.dev && devs[p.dev];
       if ([cid, nomIt(it), p.cab, p.txt, p.nota, p.desc, p.vlan, p.dev, d && d.nombre, d && d.lugar, p.fib && p.fib[0]].filter(Boolean).join(' ').toLowerCase().includes(q)) hits.push(`<li><a href="#" data-r="ver" data-v="${esc(cid + '|' + it.iid + '|' + P.id)}"><small>${esc(cid)}</small>${esc(nomIt(it))} · ${nomP(it, P.id)}${p.cab ? ' · <b>' + esc(p.cab) + '</b>' : ''}${d ? ' · ' + esc(nomDev(d)) : p.txt ? ' · ' + esc(p.txt) : ''}</a></li>`); } }
   return `<ul class="red-l pop">${hits.slice(0, 40).join('') || '<li class="red-mut">Nada con eso.</li>'}</ul>`; }
 
@@ -1043,7 +1102,7 @@ function revisar(H, cids) { const L = [], add = (k, v, t, n) => L.push({ k, v, t
   // en todo el cliente: etiquetas, IP y MAC repetidas, y a qué boca llega cada equipo
   const et = {}, ip = {}, mac = {}, boca = {}, ano = (m, k, x) => { if (k) (m[k] = m[k] || []).push(x); };
   for (const cid in H.cabs) { const c = H.cabs[cid]; for (const it of c.items) { const v = cid + '|' + it.iid; if (ACT(it)) { const o = { cid, v, n: cid + ' · ' + nomIt(it) }; ano(ip, (it.ip || '').trim(), o); ano(mac, normMac(it.mac), o); }
-      for (const P of puertos(it.type)) { const p = pd(c, it.iid, P.id); if (p.dev) boca[p.dev] = { cid, v: v + '|' + P.id }; if (p.cab && !p.fib && (p.dev || p.txt)) ano(et, p.cab.trim().toLowerCase(), { cid, v: v + '|' + P.id, n: p.cab }); } } }
+      for (const P of puertos(it.type, it)) { const p = pd(c, it.iid, P.id); if (p.dev) boca[p.dev] = { cid, v: v + '|' + P.id }; if (p.cab && !p.fib && (p.dev || p.txt)) ano(et, p.cab.trim().toLowerCase(), { cid, v: v + '|' + P.id, n: p.cab }); } } }
   for (const x of campo) { const b = boca[x.id] || { cid: '', v: 'eq' }, o = { cid: b.cid, v: b.v, n: x.id + (x.nombre ? ' · ' + x.nombre : '') }; ano(ip, (x.ip || '').trim(), o); ano(mac, normMac(x.mac), o); }
   const mio = xs => todos || xs.some(x => en.has(x.cid));
   for (const [m, k] of [[ip, 'dupip'], [mac, 'dupmac']]) for (const v in m) if (m[v].length > 1 && mio(m[v])) add(k, (m[v].find(x => en.has(x.cid)) || m[v][0]).v, v + ': ' + m[v].map(x => x.n).join(' y '));
@@ -1053,7 +1112,7 @@ function revisar(H, cids) { const L = [], add = (k, v, t, n) => L.push({ k, v, t
   const sw = []; for (const cid in H.cabs) for (const it of H.cabs[cid].items) if (esSW(it)) sw.push(cid + '|' + it.iid); const padre = sw.length > 1 ? arbol(H) : {}, raiz = sw.find(k => !padre[k] && sw.some(k2 => padre[k2] && padre[k2].de === k));
   for (const cid of cids) { const c = H.cabs[cid]; if (!c) continue; const F = { sinet: 0, sinm: 0, sincat: 0, sincert: 0, sindb: 0 }, conToma = new Set(); let nAn = 0; for (const iid in c.ports) for (const t in c.ports[iid]) if (c.ports[iid][t].pw) conToma.add(c.ports[iid][t].pw);
     const pdu = c.items.some(x => tb(x) === 'pdu'); cta(siteRack(H, cid)); if (!siteRack(H, cid)) add('rsite', cid, todos ? cid : 'Ponerle el site en «Datos del rack»');
-    for (const it of c.items) { const v = cid + '|' + it.iid, n = (todos ? cid + ' · ' : '') + nomIt(it), K = CAT[it.type] || {}, PS = puertos(it.type), vivo = esSW(it) && vivoIt(H, it);
+    for (const it of c.items) { const v = cid + '|' + it.iid, n = (todos ? cid + ' · ' : '') + nomIt(it), K = CAT[it.type] || {}, PS = puertos(it.type, it), vivo = esSW(it) && vivoIt(H, it);
       if (ACT(it)) { const mo = !!(it.modelo || K.marca); cta(mo, it.serie); if (!mo || !it.serie) add('eqdat', v, n + ': falta ' + [!mo && 'marca y modelo', !it.serie && 'n.º de serie'].filter(Boolean).join(' y '));
         if (it.ip && /^[\d.]+$/.test(it.ip.trim()) && !ipOk(it.ip.trim())) add('mal', v, n + ': la IP ' + it.ip + ' no existe'); if (it.mac && !macOk(it.mac.trim())) add('mal', v, n + ': la MAC ' + it.mac + ' está incompleta');
         if (garTxt(it.gar)) add('gar', v, n + ': garantía ' + garTxt(it.gar)); if (pdu && !K.apo && !['pdu', 'ups'].includes(tb(it)) && !conToma.has(it.iid)) add('toma', v, n); }
@@ -1214,7 +1273,7 @@ function evento(el, e) { const { H, V } = el.__red, t = e.target, c = H.cabs[V.c
     if (t.dataset.r === 'cq') { V.cq = t.value; galG = V.cg || ''; const r = el.querySelector('.red-cres'); if (r) r.innerHTML = compLista(compBusca(V.cq, !!c.dim), !!c.dim); return; }
     if (t.dataset.r === 'mq') { V.mq = t.value; const r = el.querySelector('.red-mres'); if (r) r.innerHTML = modLista(modBusca(V.mq, V.mm), r.dataset.mr); } return; }
   if (e.type === 'change') { const k = t.dataset.r; if (k === 'rack') { V.cid = t.value; V.sel = null; V.linking = false; if (H.abrir) H.abrir(V.cid); R(); return; }
-    if (k !== 'set' || !H.editar()) return; aplicar(H, V, t.dataset.o, t.dataset.k, t.value.trim(), t.dataset.id); G(); return; }
+    if (k !== 'set' || !H.editar()) return; if (t.dataset.o === 'ent') { (V.ent = V.ent || {})[t.dataset.k] = t.value.trim(); V._mismo = true; R(); return; } aplicar(H, V, t.dataset.o, t.dataset.k, t.value.trim(), t.dataset.id); G(); return; }
   const a = t.closest('[data-r]'), p = t.closest('[data-rp]'), it = t.closest('[data-it]');
   if (a && !/^(INPUT|SELECT)$/.test(a.tagName)) { const k = a.dataset.r, v = a.dataset.v || ''; e.preventDefault();
     if (k === 'blq') { const sec = a.closest('.red-blq'), b = sec && sec.lastChild, C = V.cerr || (V.cerr = blqLeer()), ab = b.hidden; C[v] = !ab; blqGuardar(C);
@@ -1226,6 +1285,10 @@ function evento(el, e) { const { H, V } = el.__red, t = e.target, c = H.cabs[V.c
     if (k === 'cg') { V.cg = v; V._mismo = true; return R(); }
     if (k === 'more') { V.more = !V.more; V._mismo = true; return R(); }
     if (k === 'undo' || k === 'redo') return volver(el, H, V, k === 'redo');
+    if (k === 'entrar' || k === 'desent') { const cc = H.cabs[V.cid], it2 = itemDe(cc, V.sel && V.sel[0]); if (!it2 || !H.editar()) return;
+      if (k === 'entrar') { const r = entrar(H, V, cc, it2); if (typeof r === 'string') return H.aviso(r); V.ent = { iid: it2.iid }; H.aviso(r.ok); return G(); }
+      const [id, p0, n] = v.split('|'), PS = puertos(it2.type, it2).filter(p => p.k === 'fo'), i0 = PS.findIndex(p => p.id === p0); if (i0 < 0) return;
+      PS.slice(i0, i0 + +n).forEach(p => { const q = pd(cc, it2.iid, p.id); if (q.fib && q.fib[0] === id) delete q.fib; }); H.aviso('Saqué ' + id + ' de esos conectores'); return G(); }
     if (k === 'v3d') { const d = gab3d(H, V.cid); if (!d) return; return H.ver3d(d, { elegir: iid => { V.sel = [iid]; V.gv = (() => { const x = (H.cabs[V.cid].items || []).find(o => o.iid === iid); return x && caraDe(x) !== 'placa' ? 'todo' : V.gv; })(); V._mismo = true; pintar(el, H, V); } }); }
     if (k === 'cv') { V.cv = v; return R(); }
     if (k === 'mm') { V.mm = v; V._mismo = true; R(); const q = el.querySelector('[data-r="mq"]'); if (q) q.focus(); return; }
@@ -1295,6 +1358,12 @@ function aplicar(H, V, o, k, v, id) { const c = H.cabs[V.cid], [iid, pid] = V.se
     if (k === 'hilo' && p.fib) p.fib[1] = +v;
     if (k === 'db' && p.fib) { const F = fibDe(H, p.fib[0]); if (F) { F.db = F.db || {}; pon(F.db, p.fib[1], num(v)); } } }
   if (o === 'it' && iid) { const it = itemDe(c, iid); if (!it) return;
+    if (k === 'fpu' || /^mod:\d+$/.test(k)) { if (!(CAT[it.type] || {}).mod) return; const antes = { fpu: it.fpu, mods: it.mods ? it.mods.slice() : undefined }, M = modsDe(it);
+      if (k === 'fpu') { if (v === '4') it.fpu = 4; else delete it.fpu; it.mods = M; it.mods = modsDe(it); } else { M[+k.slice(4)] = MODF[v] ? v : 'ciego'; it.mods = M; }
+      const vivos = new Set(puertos(it.type, it).map(p => p.id)), P0 = c.ports[it.iid] || {}, perd = Object.keys(P0).filter(id => !vivos.has(id) && Object.keys(P0[id] || {}).length).concat(c.links.filter(l => l.some(e => e[0] === it.iid && !vivos.has(e[1]))).map(l => (l[0][0] === it.iid ? l[0] : l[1])[1]));
+      if (perd.length) { if (antes.fpu == null) delete it.fpu; else it.fpu = antes.fpu; if (antes.mods) it.mods = antes.mods; else delete it.mods;
+        H.aviso('Así quedan afuera conectores con fibra o patch cord (' + [...new Set(perd)].slice(0, 3).map(id => nomP(it, id)).join(', ') + '). Sacalos antes.'); return; }
+      for (const id of Object.keys(P0)) if (!vivos.has(id)) delete P0[id]; return; }
     if (k === 'lado' || k === 'prof') { const t = Object.assign({}, it, { [k]: v }); if (!entra(c, t, it.u, it)) { const o2 = c.items.find(o => o !== it && pisa(t, o, it.u)); H.aviso(`No entra: ${o2 ? nomIt(o2) + ' ocupa ' + (k === 'lado' ? 'ese lado' : 'el otro lado') + ' en la U' + o2.u : 'ese lugar está ocupado'}. Movelo a otra U primero.`); return; }
       if (k === 'lado') { if (v === 't') it.lado = 't'; else delete it.lado; } else { if (v === PROF0(it)) delete it.prof; else it.prof = v; } return; }
     if (k === 'fus') { if (v === '2') it.fus = 2; else delete it.fus; return; }
@@ -1411,7 +1480,7 @@ function css() { if (document.getElementById('red-css')) return; const s = docum
 .red-top{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;padding:16px 18px 10px}
 .red-eb{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted,#5D6973)}
 .red-tt h3{margin:2px 0 1px;font-size:20px;line-height:1.2}.red-sub{color:var(--muted,#5D6973);font-size:13px}
-.red-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}.red-ct{position:fixed;z-index:10000;pointer-events:none;display:grid;gap:2px;max-width:320px;padding:9px 12px;border-radius:12px;border:1px solid var(--line-strong,rgba(27,36,43,.17));background:var(--menu-bg,var(--glass-strong,#fff));color:var(--ink,#1b242b);box-shadow:0 10px 28px rgba(0,0,0,.22);font-size:13px;line-height:1.35}.red-ct b{font-weight:700}.red-ct span{color:var(--muted,#5D6973)}.red-hz{display:inline-flex;gap:4px}.red-hz .red-b:disabled{opacity:.4;cursor:default}
+.red-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}.red-ct{position:fixed;z-index:10000;pointer-events:none;display:grid;gap:2px;max-width:320px;padding:9px 12px;border-radius:12px;border:1px solid var(--line-strong,rgba(27,36,43,.17));background:var(--menu-bg,var(--glass-strong,#fff));color:var(--ink,#1b242b);box-shadow:0 10px 28px rgba(0,0,0,.22);font-size:13px;line-height:1.35}.red-ct b{font-weight:700}.red-ct span{color:var(--muted,#5D6973)}.red-hz{display:inline-flex;gap:4px}.r-ent-t{font-size:7.5px;font-weight:600;fill:#8f9aa3}.red-ents{display:grid;gap:6px;margin:0 0 10px}.red-ent{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line,rgba(0,0,0,.1));border-radius:10px}.red-ent i{width:10px;height:28px;border-radius:3px;flex:none}.red-ent span{flex:1;min-width:0;font-size:13px}.red-ent small{display:block;color:var(--muted,#5D6973)}.red-hz .red-b:disabled{opacity:.4;cursor:default}
 .red select,.red input{font:inherit;color:inherit;background:var(--glass-strong,#fff);border:1px solid var(--line-strong,rgba(27,36,43,.17));border-radius:10px;padding:8px 10px;min-height:38px;max-width:100%}
 .red select:focus-visible,.red input:focus-visible,.red button:focus-visible,.red a:focus-visible{outline:2px solid var(--accent,#0E9DB3);outline-offset:1px}
 .red-q{position:relative}.red-q input{width:230px}
