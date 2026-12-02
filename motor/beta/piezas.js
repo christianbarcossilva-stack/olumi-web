@@ -1,11 +1,12 @@
 // Motor común · piezas. Cada cosa de la maqueta es una pieza en datos: { id, t: tipo, x, z, r (giro), pts (líneas y áreas), ...opciones }.
 // Cada tipo dice cómo se llama, en qué grupo del catálogo va, qué se puede editar (campos) y cómo se dibuja (armar).
 // Sumar un tipo nuevo = sumar una entrada a TIPOS. Nada de la escena queda fijo en el código.
-import { THREE } from './nucleo.js?v=20';
+import { THREE } from './nucleo.js?v=21';
 import { mergeGeometries } from 'three/addons/BufferGeometryUtils.js';
 import { chapa as chapaReal, METROS_CHAPA as MCH, sombraDeApoyo } from './materiales.js?v=16';
 import { suelo as texSuelo, METROS, chapa, frente, matTex, macroDe } from '../texturas.js?v=5';
 import { matsCuerpo, marco as marcoCont, tanque as tanqueGeo, navieraDe, navieraAlAzar, H_CONT } from './contenedor.js?v=1';
+import { gabineteDoc, rackDoc } from './interior.js?v=4';
 
 // ---------- muebles: Furniture Kit de Kenney (CC0) en muebles.json, el mismo de la oficina de Olumi ----------
 // { v, pal: [[r,g,b]…], m: { clave: { n, b: [ancho, alto, fondo], p: Int16 mm base64, q: Int8 normales base64, k: Uint8 índice de color base64 } } }
@@ -2052,9 +2053,17 @@ export const TIPOS = {
   rack: { n: 'Rack', g: 'Equipos', forma: 'punto', capa: 'equipos', ondi: 'otro', equipo: 'sw', protegido: true, etiqueta: p => p.nombre, def: { y: 0, alto: 2, clase: 'piso' },
     campos: [...NODO_CAMPOS(), { k: 'clase', n: 'Tipo de rack', t: 'sel', ops: [['piso', 'De piso'], ['pared', 'De pared'], ['abierto', 'Abierto (parantes)']] }, { k: 'u', n: 'Tamaño (U)', t: 'num', min: 4, max: 48, paso: 1 }, { k: 'ancho', n: 'Ancho (m)', t: 'num', min: 0.4, max: 1, paso: 0.05 }, { k: 'fondo', n: 'Fondo (m)', t: 'num', min: 0.3, max: 1.2, paso: 0.05 }, { k: 'base', n: 'Altura del borde de abajo (m)', t: 'num', min: 0, max: 3, paso: 0.05 }, F.r, EQ_CAMPOS[7]],
     variantes: [{ n: 'Rack de piso', o: { clase: 'piso', alto: 2 } }, { n: 'Rack de pared', o: { clase: 'pared', alto: 0.5 } }, { n: 'Rack abierto', o: { clase: 'abierto', alto: 2 } }],
-    armar: equipo((g, p, ec, mont, ctx) => { const c = p.clase || 'piso', h = altoRack(p, ctx), a = p.ancho || 0.6, f = p.fondo || (c === 'pared' ? 0.45 : c === 'abierto' ? 0.5 : 0.8), b = c === 'pared' ? (p.base ?? 1.5) : 0, ch = negro(), acero = mat('#2b3035', { roughness: 0.45, metalness: 0.5 });
+    armar: equipo((g, p, ec, mont, ctx) => { const D = ctx.doc ? ctx.doc(p) : null, c = p.clase || 'piso', h = altoRack(p, ctx), a = p.ancho || 0.6, f = p.fondo || (c === 'pared' ? 0.45 : c === 'abierto' ? 0.5 : 0.8), b = c === 'pared' ? (p.base ?? 1.5) : 0, ch = negro(), acero = mat('#2b3035', { roughness: 0.45, metalness: 0.5 });
       const frentes = z => { for (let yy = b + h - 0.16, i = 0; yy > b + 0.14 && i < 14; yy -= 0.135, i++) caja(g, -a / 2 + 0.07, yy, z, a / 2 - 0.07, yy + (i % 4 === 2 ? 0.085 : 0.04), z + 0.012, i % 3 === 1 ? gris() : mat('#3b4148', { roughness: 0.5, metalness: 0.3 }), false); };
-      if (c === 'abierto') { caja(g, -a / 2, 0, -f / 2, a / 2, 0.04, f / 2, acero); caja(g, -a / 2, h - 0.04, -0.04, a / 2, h, 0.04, acero); for (const s of [-1, 1]) caja(g, s * (a / 2 - 0.025) - 0.025, 0, -0.04, s * (a / 2 - 0.025) + 0.025, h, 0.04, acero); frentes(0.04); }
+      if (c === 'abierto') { caja(g, -a / 2, 0, -f / 2, a / 2, 0.04, f / 2, acero); caja(g, -a / 2, h - 0.04, -0.04, a / 2, h, 0.04, acero); for (const s of [-1, 1]) caja(g, s * (a / 2 - 0.025) - 0.025, 0, -0.04, s * (a / 2 - 0.025) + 0.025, h, 0.04, acero); if (D) rackDoc(g, p, D, ctx, { a, f, b: 0, h, clase: c, yTop: h - 0.07 }); else frentes(0.04); }
+      else if (D) { // hueco por dentro: costados, techo, piso y fondo de chapa; adelante el marco y la puerta de vidrio con bisagras a la izquierda
+        const t = 0.012; caja(g, -a / 2, b, -f / 2, -a / 2 + t, b + h, f / 2, ch); caja(g, a / 2 - t, b, -f / 2, a / 2, b + h, f / 2, ch); caja(g, -a / 2 + t, b + h - t, -f / 2, a / 2 - t, b + h, f / 2, ch);
+        caja(g, -a / 2 + t, b, -f / 2, a / 2 - t, b + (c === 'pared' ? t : 0.06), f / 2, ch); caja(g, -a / 2 + t, b, -f / 2, a / 2 - t, b + h, -f / 2 + t, ch);
+        for (const s of [-1, 1]) caja(g, s * (a / 2 - t) - (s > 0 ? 0.03 : 0), b, f / 2 - 0.025, s * (a / 2 - t) + (s > 0 ? 0 : 0.03), b + h, f / 2, acero);
+        const piv = new THREE.Group(); piv.position.set(-a / 2, b + h / 2, f / 2 + 0.003); g.add(piv); const vid = mat('#10151a', { roughness: 0.08, metalness: 0.5, transparent: true, opacity: 0.3 }); vid.depthWrite = false;
+        const marco = new THREE.Group(); piv.add(marco); caja(marco, 0, -h / 2, 0, a, h / 2, 0.006, vid, false); for (const [x0, x1, y0, y1] of [[0, 0.03, -h / 2, h / 2], [a - 0.03, a, -h / 2, h / 2], [0, a, h / 2 - 0.03, h / 2], [0, a, -h / 2, -h / 2 + 0.03]]) caja(marco, x0, y0, -0.002, x1, y1, 0.012, acero);
+        caja(marco, a - 0.05, -0.05, 0.012, a - 0.035, 0.05, 0.028, gris(), false); piv.rotation.y = ctx.abiertaCab && ctx.abiertaCab(p) ? -1.75 : 0; (g.parent || g).userData.hoja = { piv, ang: -1.75, eje: 'y', alto: h, lado: 1 };
+        rackDoc(g, p, D, ctx, { a, f, b, h, clase: c, yTop: b + h - (c === 'pared' ? 0.04 : 0.07) }); }
       else { caja(g, -a / 2, b, -f / 2, a / 2, b + h, f / 2 - 0.025, ch); caja(g, -a / 2, b, f / 2 - 0.025, a / 2, b + h, f / 2, acero);
         frentes(f / 2 - 0.02); caja(g, -a / 2 + 0.035, b + 0.04, f / 2 + 0.001, a / 2 - 0.035, b + h - 0.04, f / 2 + 0.006, mat('#10151a', { roughness: 0.08, metalness: 0.5, transparent: true, opacity: 0.38 }), false);
         caja(g, a / 2 - 0.03, b + h * 0.45, f / 2 + 0.004, a / 2 - 0.015, b + h * 0.55, f / 2 + 0.02, gris(), false); }
@@ -2063,8 +2072,9 @@ export const TIPOS = {
   gabinete: { n: 'Gabinete exterior', g: 'Equipos', forma: 'punto', capa: 'equipos', ondi: 'otro', equipo: 'sw', protegido: true, etiqueta: p => p.nombre, def: { y: 0, ancho: 0.6, alto: 0.8, fondo: 0.3, base: 1.0, rieles: true, color: '#D2D3CE' },
     campos: [...NODO_CAMPOS(), { k: 'ancho', n: 'Ancho (m)', t: 'num', min: 0.3, max: 1.2, paso: 0.05 }, F.alto('Alto (m)', 0.3, 1.6, 0.05), { k: 'fondo', n: 'Fondo (m)', t: 'num', min: 0.15, max: 0.6, paso: 0.05 },
       { k: 'base', n: 'Altura del borde de abajo (m)', t: 'num', min: 0, max: 2.5, paso: 0.05 }, { k: 'rieles', n: 'Perfiles hasta el piso', t: 'bool' }, F.color('Color'), F.r, EQ_CAMPOS[7]],
-    armar: equipo((g, p) => { const a = p.ancho || 0.6, h = p.alto || 0.8, f = p.fondo || 0.3, b = p.base ?? 1, z0 = p.rieles === false ? 0.01 : 0.045, chapa = mat(p.color || '#D2D3CE', { roughness: 0.55, metalness: 0.15 });
+    armar: equipo((g, p, ec, mont, ctx) => { const D = ctx.doc ? ctx.doc(p) : null, a = D ? D.an / 100 + 0.01 : p.ancho || 0.6, h = D ? D.al / 100 + 0.01 : p.alto || 0.8, f = D ? D.fo / 100 + 0.04 : p.fondo || 0.3, b = p.base ?? 1, z0 = p.rieles === false ? 0.01 : 0.045, chapa = mat(D && D.mat === 'plas' ? '#E3E4E5' : p.color || '#D2D3CE', { roughness: 0.55, metalness: 0.15 });
       const galv = mat('#A7ACAE', { roughness: 0.4, metalness: 0.75 }), pieza = mat('#C9CBC6', { roughness: 0.5, metalness: 0.15 }), traba = mat('#202326', { roughness: 0.5 });
+      if (D) { gabineteDoc(g, p, D, ctx, { b, z0, chapaM: chapa, pieza, traba }); if (p.rieles !== false) for (const s of [-1, 1]) { const x = s * a * 0.26; caja(g, x - 0.02, 0, 0, x + 0.02, b + h + 0.06, 0.04, galv); for (let yy = 0.06; yy < b - 0.02; yy += 0.06) caja(g, x - 0.006, yy, 0.04, x + 0.006, yy + 0.03, 0.041, traba, false); } return; }
       caja(g, -a / 2, b, z0, a / 2, b + h, z0 + f - 0.025, chapa);                                   // cuerpo
       caja(g, -a / 2 + 0.006, b + 0.006, z0 + f - 0.025, a / 2 - 0.006, b + h - 0.012, z0 + f, chapa); // puerta, con la luz de arriba
       caja(g, -a / 2 - 0.008, b + h - 0.004, z0 - 0.004, a / 2 + 0.008, b + h + 0.012, z0 + f + 0.012, pieza); // techito que corta el agua
