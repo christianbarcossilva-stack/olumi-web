@@ -10670,6 +10670,67 @@ async function relCopiar(){if(!RELJ)return;const t=relText(relDatos());
   try{await navigator.clipboard.writeText(t);toast('Texto copiado: pegalo en WhatsApp o en un correo.')}catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('Texto copiado')}catch(_){toast('No se pudo copiar')}ta.remove()}}
 {const _c=campoAct;campoAct=async function(k,el,arg){if(k==='relcopy'){await relCopiar();return true}return _c(k,el,arg)}}
 /* === fin 1.54b === */
+/* === 1.54c · Toda ficha se comparte en PDF (Christian 2/12: «todo se tiene que poder compartir o armar un PDF, para enviar»).
+   ⋯ › «Compartir en PDF» en oportunidades, clientes, tickets, visitas, proyectos, equipos, personal, inventario…
+   Sale lo que se ve en la ficha (cada campo con su nombre, los textos y las fotos), sin lo interno: costos, márgenes ni notas internas.
+   El proyecto suma sus visitas, el avance de obra, los materiales que quedaron y los presupuestos.
+   Las que ya tenían su PDF propio (presupuesto, factura, relevamiento, orden de compra, informe) siguen con el suyo. === */
+const FX_SI=new Set(['op','cli','tk','trab','pry','ptk','ev','act','eq','tec','per','prod','kit','her','dep','stk','mov','ing','ent','cua','tar','chk','av','obs','crmseg','gasto','fondo']);
+const FX_NO=/costo|margen|intern|contraseña|clave|token|buscar|avisar al cliente/i;
+const FX_EST={programado:'Programado',en_curso:'En curso',terminado:'Terminado',borrador:'Borrador',enviado:'Enviado',aceptado:'Aceptado',rechazado:'Rechazado',vencido:'Vencido'};
+let FX_TIT='';
+function fxLeer(sh){
+  const b=sh.querySelector('.sh-b'),out=[],vistas=new Set();let sec;const nuevo=t=>{sec={t,kv:[],txt:[],fotos:[],no:FX_NO.test(t)};out.push(sec)};nuevo('');
+  if(!b)return out;
+  for(const el of b.querySelectorAll('h3,summary,.fld,img[data-blob],img[data-fid],img[data-act^="lb:"]')){
+    if(el.closest('[hidden],template,datalist,.ao-add,.ao-madd,.rtbar,[data-avbox]'))continue;
+    if(el.matches('img')){const id=el.dataset.blob||el.dataset.fid||String(el.dataset.act||'').slice(3);if(!id||vistas.has(id)||el.closest('.planthumb')||sec.no)continue;vistas.add(id);sec.fotos.push(id);continue}
+    if(el.matches('h3,summary')){if(el.closest('.fld,button'))continue;const c=el.cloneNode(true);c.querySelectorAll('.num,.tag,.muted,.hint,small,button,svg').forEach(x=>x.remove());nuevo(c.textContent.replace(/\s+/g,' ').trim());continue}
+    if(el.closest('button,.actions,.chip')||sec.no)continue;
+    const lab=(el.querySelector(':scope > span')||{}).textContent||'';const l=lab.replace(/\s+/g,' ').trim();if(!l||FX_NO.test(l))continue;
+    let v='';
+    if(el.classList.contains('rtew')){const ed=el.querySelector('.rte');v=ed?rtePlain(ed):''}
+    else if(el.classList.contains('chk')){const i=el.querySelector('input[type=checkbox]');if(i&&i.checked)v='Sí'}
+    else{const c=el.querySelector('select,textarea,input:not([type=search]):not([type=file]):not([type=hidden]):not([type=checkbox]):not([type=button])');if(!c)continue;
+      if(c.tagName==='SELECT'){const o=c.selectedOptions&&c.selectedOptions[0];v=o&&o.value!==''?o.textContent:''}
+      else if(c.type==='date')v=c.value?fdate(c.value):'';
+      else if(c.type==='number')v=c.value!==''&&n0(c.value)!==0?String(c.value):'';
+      else v=c.value||''}
+    v=String(v).replace(/ \(vos\)$/,'');if(v===FX_TIT)continue;v=v.replace(/\n{3,}/g,'\n\n').trim();if(!v||/^(Sin asignar|Elegí|—)/.test(v))continue;
+    if(el.tagName==='TEXTAREA'||el.classList.contains('rtew')||el.querySelector('textarea')||v.length>70||v.includes('\n'))sec.txt.push([l,v]);else sec.kv.push([l,v])}
+  return out.filter(x=>x.kv.length||x.txt.length||x.fotos.length);
+}
+function fxGrilla(d,kv){const gap=18,cw=(pdfCW(d)-gap)/2;
+  for(let i=0;i<kv.length;i+=2){const fila=kv.slice(i,i+2).map(([k,v])=>({k,ls:pdfWrap(v,10.5,true,cw)}));const h=14+Math.max(...fila.map(f=>f.ls.length))*13.5+8;pdfNeed(d,h);
+    fila.forEach((f,j)=>{const x=d.m.l+j*(cw+gap);pdfText(d,x,d.y+8,f.k.toUpperCase(),{size:7.5,color:d.muted});f.ls.forEach((t,n)=>pdfText(d,x,d.y+22+n*13.5,t,{size:10.5,bold:true}))});d.y+=h}}
+async function fxPry(d,id){const p=D.proyectos[id];if(!p)return;const {jobs,qs}=pryItems(id);
+  if(jobs.length){pdfNeed(d,90);pdfH2(d,'Visitas');pdfTable(d,[{t:'Fecha',w:.2},{t:'Qué se hizo',w:.42},{t:'Quién',w:.23},{t:'Estado',w:.15}],jobs.slice().reverse().map(j=>[(j.fecha?fdate(j.fecha):'')+(j.hora?' '+j.hora:''),j.titulo||'Visita',(j.tecnicos||[]).map(avQuien).filter(Boolean).join(', '),FX_EST[j.estado]||j.estado||'']))}
+  const a=avDe(id);
+  if(a.partidas.length){pdfNeed(d,90);pdfH2(d,`Avance de obra · ${avPct(a)} %`);pdfTable(d,[{t:'Partida',w:.42},{t:'Sector',w:.26},{t:'Hecho',w:.2},{t:'',w:.12}],a.partidas.map(x=>[x.nombre||'',x.sector||'',`${r2(n0(x.hecho))} de ${r2(n0(x.total)||1)} ${x.unidad||''}`.trim(),Math.round(avPart(x)*100)+' %']))}
+  if(a.obs.trim()){pdfH2(d,'Observaciones de la obra');pdfPara(d,a.obs.trim(),{size:10})}
+  if(a.mat.length){pdfH2(d,'Materiales que quedaron en obra');pdfPara(d,a.mat.map(m=>`${r2(n0(m.cant))} ${m.unidad||''}  ${m.desc||''}`).join('\n'),{size:10})}
+  const fa=await Promise.all((a.fotos||[]).slice(0,18).map(async f=>pdfImgFrom(await dataUrlOf(f.id,1000),1000)));const fo=fa.filter(Boolean);if(fo.length){pdfNeed(d,180);pdfH2(d,'Cómo quedó');pdfPhotos(d,fo)}
+  const qv=qs.filter(q=>q.estado!=='rechazado');if(qv.length){pdfNeed(d,90);pdfH2(d,'Presupuestos');pdfTable(d,[{t:'Número',w:.22},{t:'Fecha',w:.22},{t:'Estado',w:.26},{t:'Total',w:.3,align:'right'}],qv.map(q=>[q.numero||'',q.fecha?fdate(q.fecha):'',FX_EST[q.estado]||q.estado||'',money(calcQ(q).total,q.moneda)]))}}
+async function pdfFicha(sh){
+  const t=sh.querySelector('#shTitle'),kind=(t&&t.querySelector('.kind')||{}).textContent||'Ficha';let tit=t?t.textContent.trim():'';if(tit.startsWith(kind))tit=tit.slice(kind.length).trim();
+  FX_TIT=tit;const secs=fxLeer(sh),d=pdfNew();pdfPage(d);const km=kind.match(/^(.*?)\s+([#\w.-]*\d[\w.-]*)$/);await pdfHead(d,km?km[1]:kind,km?km[2]:'',fdateL(today()),[]);
+  pdfPara(d,tit||kind,{size:16,bold:true,lh:20,gap:8});
+  for(const s of secs){if(s.t)pdfH2(d,s.t);if(s.kv.length)fxGrilla(d,s.kv);
+    for(const [k,v] of s.txt){pdfNeed(d,40);pdfK(d,k,{gap:2});pdfPara(d,v,{size:10,gap:8})}
+    if(s.fotos.length){const im=(await Promise.all(s.fotos.slice(0,24).map(async id=>pdfImgFrom(await dataUrlOf(id,1000),1000)))).filter(Boolean);if(im.length){d.y+=2;pdfPhotos(d,im)}}}
+  if(SH&&SH.type==='pry'&&SH.id)await fxPry(d,SH.id);
+  d.y+=16;pdfPara(d,'Hecho con Olumi.',{size:8.5,color:d.muted});
+  return{u8:pdfBytes(d),nombre:`${kind} - ${tit||'sin título'} - ${today()}`};
+}
+async function fxCompartir(){const sh=document.getElementById('sheet');if(!sh||!SH)return;fiMenuCierra();toast('Armando el PDF…');let r=null;
+  try{r=await pdfFicha(sh)}catch(e){console.error('pdfFicha',e)}
+  if(!r){toast('No se pudo armar el PDF.');return}await savePdf(r.nombre.replace(/[\\/:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim(),r.u8)}
+{const f0=sheetFrame;sheetFrame=function(kind,title,body,o={}){const ex=o.extra||'';
+  const si=SH&&SH.id&&FX_SI.has(SH.type)&&!/data-act="(qdl|pinf|informe|ocdoc|relshare|gpdf|shpdf)/.test(ex);
+  return f0(kind,title,body,si?{...o,extra:ex+'<button class="btn" data-act="shpdf">Compartir en PDF</button>'}:o)}}
+{const _c=campoAct;campoAct=async function(k,el,arg){if(k==='shpdf'){await fxCompartir();return true}return _c(k,el,arg)}}
+ICACT.shpdf='pdf';
+/* === fin 1.54c === */
 function relItemsToLines(r,mon,out){
   const isM=s=>/\b(m|mts?|metros?)\b/i.test(s||'');
   (r.items||[]).forEach(it=>{if(!it.desc)return;const cant=n0(it.cant)||1;const q=qn(it.desc);
