@@ -1586,6 +1586,16 @@ html .sigwrap.bv-w .sigbox,html .sigwrap.ay-w .sigbox,html .sigwrap.po-dlg .sigb
 .ed-capas{border-top:1px solid var(--line);margin-top:14px;padding-top:10px}.ed-cap{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:14px;cursor:pointer}.ed-acc{flex-wrap:wrap;gap:6px;margin-top:14px}
 .ed-cam input[type=range]{width:100%;accent-color:var(--accent)}
 @media(max-width:699px){#pv .pv-tools:has(.ed-tools) .pv-help{display:none}.ed-cols .pv-chip i{width:18px;height:18px}}
+
+/* 1.55b · viaje y observaciones */
+.jviaje{display:grid;gap:8px;margin:12px 0 2px}.jviaje .jgo{margin:0}.jgo2{display:flex;width:100%;justify-content:center;min-height:42px}
+.jv-est{display:flex;align-items:center;gap:8px;margin:0;padding:10px 12px;border-radius:12px;background:var(--accent-soft);font-size:14.5px}.jv-nota{margin:6px 0 0;font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.po-tc.viaje .po-st i{background:#2F7FD0}.po-tc.viaje .po-st{color:var(--fg)}
+.ob-fil{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 14px}.ob-fil input,.ob-fil select{min-width:0}
+.ob-tecs{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}.ob-tc{display:flex;align-items:center;gap:10px;flex:none;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:8px 14px 8px 8px;cursor:pointer;color:var(--fg)}
+.ob-tc .av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700}.ob-tc b{display:block;font-size:14px}.ob-tc small{color:var(--muted);font-size:12px}.ob-tc.on{border-color:var(--accent);background:var(--accent-soft)}
+.ob-tbl td{vertical-align:top}.obs-seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.ob-ph{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.ob-ph h3{margin:0}
+@media(max-width:699px){.ob-fil{grid-template-columns:1fr 1fr}.ob-fil input{grid-column:1/-1}.obs-seg{grid-template-columns:1fr}}
 </style>
 <script>/* === 1.52i · idiomas === */
 // 1.52i · Idiomas (Christian 16/11 23:10: «inglés, portugués, francés, alguno asiático y de la India»).
@@ -2634,6 +2644,7 @@ html[data-fondo] body::after{content:"";position:fixed;inset:0;z-index:-1;pointe
     <button data-view="proyectos" class="dsk"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6M9 11h1M14 11h1"/></svg>Proyectos</button>
     <button data-view="planos" class="dsk"><svg viewBox="0 0 24 24"><path d="M3.5 5.5 9 3.5l6 2 5.5-2v15L15 20.5l-6-2-5.5 2z"/><path d="M9 3.5v15M15 5.5v15"/></svg>Planos</button>
     <button data-view="tecnicos" class="dsk"><svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 11.5l1.6 1.6 3.4-3.4"/></svg>Técnicos</button>
+    <button data-view="observ" class="dsk"><svg viewBox="0 0 24 24"><path d="M12 3.5 21 19.5H3z"/><path d="M12 10v4.5M12 17v.5"/></svg>Observaciones<span class="pill" id="navObs" hidden></span></button>
     <span class="navsec dsk">Comercial</span>
     <button data-view="pipeline"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg>CRM</button>
     <button data-view="clientes" class="dsk"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Clientes</button>
@@ -3141,7 +3152,7 @@ function sheetTk(id,p){
     const jobs=arr('trabajos').filter(j=>j.ticketId===id).sort((a,b)=>((a.fecha||'')+(a.hora||'')).localeCompare((b.fecha||'')+(b.hora||'')));
     if((t.fotos||[]).length)body+=`<section class="rel"><h3>Fotos que mandó el cliente</h3>${photosHtmlRO(t.fotos)}</section>`;
     if((t.chat||[]).length)body+=`<section class="rel"><h3>Conversación de WhatsApp</h3>${t.chat.slice(-30).map(c=>`<div class="item"><span class="grow"><b>${c.dir==='out'?'Empresa':esc(c.name||'Cliente')}:</b> ${esc(c.text)}</span><span>${new Date(c.ts).toLocaleString('es-UY',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})}</span></div>`).join('')}</section>`;
-    body+=`<section class="rel"><h3>Visitas</h3>${jobs.map(j=>`<div class="item link" role="button" tabindex="0" data-open="trab:${j.id}"><span class="grow">${esc(j.titulo||'Visita')}</span><span>${fdate(j.fecha)} ${esc(j.hora||'')}</span><span class="tag ${j.estado==='terminado'?'t-ok':'t-acc'}">${esc(TRE.find(e=>e[0]===j.estado)?.[1]||'Programado')}</span></div>`).join('')||'<p class="muted" style="margin:0">Sin visitas agendadas.</p>'}
+    body+=`<section class="rel"><h3>Visitas</h3>${jobs.map(j=>`<div class="item link" role="button" tabindex="0" data-open="trab:${j.id}"><span class="grow">${esc(j.titulo||'Visita')}</span><span>${fdate(j.fecha)} ${esc(j.hora||'')}</span><span class="tag ${j.estado==='terminado'?'t-ok':'t-acc'}">${esc(jEstTxt(j))}</span></div>`).join('')||'<p class="muted" style="margin:0">Sin visitas agendadas.</p>'}
       ${arr('facturas').filter(f=>f.ticketId===id&&!f.anulada).map(f=>`<div class="item link" role="button" tabindex="0" data-open="fact:${f.id}"><span class="code">${esc(f.numero||'')}</span><span class="grow">${fdate(f.fecha)}</span><span class="num">${money(factCalc(f).total,f.moneda)}</span><span class="tag ${FST[factState(f)][1]}">${FST[factState(f)][0]}</span></div>`).join('')}<div class="actions"><button class="btn pri" data-new="trab" data-tk="${id}">Agendar visita</button>${has('presupuestos')&&canMoney()?'<button class="btn" data-act="tk2pres">Presupuestar</button>':''}${has('facturas')&&canMoney()&&!arr('facturas').some(f=>f.ticketId===id&&!f.anulada)?'<button class="btn" data-act="tk2fact">Facturar</button>':''}</div></section>
       <section class="rel"><h3>Avisar al cliente</h3><p class="hint">${PLAN&&PLAN.whatsapp&&has('whatsapp')?'Se envía desde el WhatsApp de la empresa ('+esc(PLAN.whatsapp)+').':'Abre WhatsApp con el mensaje ya escrito; lo revisás y lo enviás vos.'}</p><div class="actions">${waBtns(t)}</div></section>`;
   }
@@ -3337,7 +3348,7 @@ function vCalLista(){
 }
 function jobCard(j){
   const c=D.clientes[j.clienteId],t=j.ticketId&&D.tickets[j.ticketId];
-  return`<article class="job${j.estado==='terminado'?' done':''}" role="button" tabindex="0" data-open="${repTec()?'rep':'trab'}:${j.id}"><span class="hr">${esc(j.hora||'--:--')}${j.fecha&&j.fecha<today()?`<br><small class="muted">${fdate(j.fecha)}</small>`:''}</span><h3>${esc(c?.nombre||j.clienteNombre||j.titulo||'Trabajo')}</h3><span>${t?prChip(tkPrio(t)):''} ${j.tentativo?'<span class="tag t-none">Tentativo</span> ':''}<span class="tag ${j.estado==='terminado'?'t-ok':j.estado==='en_curso'?'t-warn':'t-acc'}">${esc(TRE.find(e=>e[0]===j.estado)?.[1]||'Programado')}</span></span>
+  return`<article class="job${j.estado==='terminado'?' done':''}" role="button" tabindex="0" data-open="${repTec()?'rep':'trab'}:${j.id}"><span class="hr">${esc(j.hora||'--:--')}${j.fecha&&j.fecha<today()?`<br><small class="muted">${fdate(j.fecha)}</small>`:''}</span><h3>${esc(c?.nombre||j.clienteNombre||j.titulo||'Trabajo')}</h3><span>${t?prChip(tkPrio(t)):''} ${j.tentativo?'<span class="tag t-none">Tentativo</span> ':''}<span class="tag ${j.estado==='terminado'?'t-ok':j.estado==='en_curso'?'t-warn':'t-acc'}">${esc(jEstTxt(j))}</span></span>
     <span class="sub2">${esc([j.titulo,j.obra||c?.direccion].filter(Boolean).join(' · '))}${(j.fotos||[]).length?` · ${j.fotos.length} foto${j.fotos.length>1?'s':''}`:''}</span></article>`;
 }
 function vCampo(){const t=lsGet('olumi.md')||'dia';
@@ -5344,8 +5355,8 @@ const PO_R={
     const seg=`<div class="seg po-seg" role="group" aria-label="Qué días"><button type="button" class="${PO.rango==='hoy'?'on':''}" aria-pressed="${PO.rango==='hoy'}" data-po="rango:hoy">Hoy</button><button type="button" class="${PO.rango==='semana'?'on':''}" aria-pressed="${PO.rango==='semana'}" data-po="rango:semana">7 días</button></div>`;
     PO.h=seg;return(v.length?`<div class="po-t" role="table" aria-label="Agenda">${v.map(r=>`<div class="po-tr${r.atr?' atr':''}" role="row" tabindex="0" data-open="${r.open}"><span class="po-td dia" role="cell">${esc(poDiaC(r.d))}<i>${esc(r.h)}</i></span><span class="po-td que" role="cell"><b>${esc(r.tit)}</b>${r.sub?`<small>${esc(r.sub)}</small>`:''}</span><span class="po-td qui" role="cell">${esc(r.quien)}</span><span class="po-td est" role="cell"><span class="tag ${r.est[1]}">${r.est[0]}</span></span></div>`).join('')}</div>${l.length>v.length?`<button type="button" class="btn ghost sm po-mas" data-view="calendario">Ver los ${l.length} en el Calendario</button>`:''}`:poVacio(PO.rango==='hoy'?'No hay nada agendado para hoy.':'No hay nada agendado en los próximos 7 días.'))},
   equipo(){const l=poTecs();if(!l.length)return poVacio('Todavía no hay nadie en el equipo.');
-    return`<div class="po-l">${l.map(t=>{const v=vehOf(t.id),j=t.cur||t.sig,cl=j?(jCli(j)||j.obra||j.titulo||''):'';
-      const tx=t.st==='obra'?`Instalando${cl?' en '+esc(cl):''}${j.llegada?' · desde las '+esc(j.llegada):''}`:t.st==='sigue'?`Sigue: ${esc(cl)}${j.hora?' a las '+esc(j.hora):''}`:t.st==='fin'?`Terminó ${t.total===1?'su visita':'sus '+t.total+' visitas'}`:'Sin visitas hoy';
+    return`<div class="po-l">${l.map(t=>{const v=vehOf(t.id),j=t.cur||t.via||t.sig,cl=j?(jCli(j)||j.obra||j.titulo||''):'';
+      const tx=t.st==='viaje'?`En viaje${cl?' a '+esc(cl):''} · salió a las ${esc(j.salio||'')}`:t.st==='obra'?`Instalando${cl?' en '+esc(cl):''}${j.llegada?' · desde las '+esc(j.llegada):''}`:t.st==='sigue'?`Sigue: ${esc(cl)}${j.hora?' a las '+esc(j.hora):''}`:t.st==='fin'?`Terminó ${t.total===1?'su visita':'sus '+t.total+' visitas'}`:'Sin visitas hoy';
       return`<div class="item link po-f po-tc ${t.st}" role="button" tabindex="0" data-po="tec:${t.id}"><span class="av" style="background:${techColor(t.id)}">${esc(t.n[0]||'T')}</span><span class="grow"><b>${esc(t.n)}</b>${v?` <small class="muted">${esc(v.model)}</small>`:''}<br><small class="po-st"><i></i>${tx}</small></span>${t.fresh?`<small class="muted po-geo">${ic('mapa','in')}${minAgo(t.p.ts)} min</small>`:''}</div>`}).join('')}</div>${l.every(t=>t.st==='libre')?poVacio('Hoy no hay visitas agendadas como trabajo. Quién está instalando se ve cuando la visita se empieza desde su día.'):''}${hasVivo()?`<button type="button" class="btn ghost sm po-mas" data-po="mapa">${ic('mapa')}Ver el mapa</button>`:''}`},
   obras(){let l=poObras();const sug=!l.length;if(sug)l=arr('proyectos').filter(p=>(p.estado||'activo')==='activo').sort((a,b)=>n0(b.actualizado||b.creado)-n0(a.actualizado||a.creado)).slice(0,5).map(p=>({p,s:poDias(p.id),pasa:0}));
     const v=l.slice(0,8);if(!v.length)return poVacio('No hay obras abiertas.');
@@ -8391,7 +8402,7 @@ const hhmm=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+'
 const TTIPO=[['servicio','Servicio técnico'],['reclamo','Reclamo o falla'],['instalacion','Instalación nueva'],['mantenimiento','Mantenimiento'],['relevamiento','Relevamiento']];
 const TTIPOK=Object.fromEntries(TTIPO);
 function jobItem(j){const f=j.firma&&j.firma.id;
-  return`<div class="item link" role="button" tabindex="0" data-open="trab:${j.id}"><span>${fdate(j.fecha)}</span><span class="grow">${esc(j.titulo||TTIPOK[j.tipoTrabajo]||'Visita')}</span>${f?'<span class="tag t-ok">Firmado</span>':''}<span class="tag ${j.estado==='terminado'?'t-ok':j.estado==='en_curso'?'t-warn':'t-acc'}">${esc(TRE.find(e=>e[0]===j.estado)?.[1]||'Programado')}</span></div>`}
+  return`<div class="item link" role="button" tabindex="0" data-open="trab:${j.id}"><span>${fdate(j.fecha)}</span><span class="grow">${esc(j.titulo||TTIPOK[j.tipoTrabajo]||'Visita')}</span>${f?'<span class="tag t-ok">Firmado</span>':''}<span class="tag ${j.estado==='terminado'?'t-ok':j.estado==='en_curso'?'t-warn':'t-acc'}">${esc(jEstTxt(j))}</span></div>`}
 function informeHtml(j){
   const f=j.firma;
   return`<section class="rel"><h3>Informe del trabajo</h3><div class="grid">
@@ -8511,10 +8522,10 @@ function vTrabajos(){
     <label class="fld"><span>Desde</span><input type="date" data-tf="desde" id="tf_desde" value="${esc(TF.desde)}"${TF.desde?'':' class="vacio"'}></label><label class="fld"><span>Hasta</span><input type="date" data-tf="hasta" id="tf_hasta" value="${esc(TF.hasta)}"${TF.hasta?'':' class="vacio"'}></label>
     ${Object.values(TF).some(Boolean)?'<button class="btn ghost" data-act="tfclear">Limpiar filtros</button>':''}</div></details>`;
   if(!l.length)return head+empty('Sin trabajos con esos filtros','Probá con otras fechas o sacá algún filtro.','','');
-  const est=j=>`<span class="tag ${j.estado==='terminado'?'t-ok':j.estado==='en_curso'?'t-warn':'t-acc'}">${esc(TRE.find(e=>e[0]===j.estado)?.[1]||'Programado')}</span>${j.firma&&j.firma.id?' <span class="tag t-ok">Firmado</span>':''}`;
+  const est=j=>`<span class="tag ${j.estado==='terminado'?'t-ok':j.estado==='en_curso'?'t-warn':'t-acc'}">${esc(jEstTxt(j))}</span>${j.firma&&j.firma.id?' <span class="tag t-ok">Firmado</span>':''}`;
   const mob=`<div class="list only-mob">${l.slice(0,300).map(j=>{const t=j.ticketId&&D.tickets[j.ticketId],pr=pryName(j.proyectoId||t?.proyectoId);return`<div class="row" role="button" tabindex="0" data-open="trab:${j.id}" style="grid-template-columns:minmax(0,1fr)"><div><strong>${esc(j.titulo||TTIPOK[j.tipoTrabajo]||'Visita')}</strong><span class="muted">${fdate(j.fecha)} · ${esc(jCli(j)||'—')}${pr?' · '+esc(pr):''}${(j.tecnicos||[]).length?' · '+esc(j.tecnicos.map(personName).join(', ')):''}</span><span style="display:flex;gap:6px;margin-top:4px">${est(j)}${(j.fotos||[]).length?`<span class="tag t-none">${j.fotos.length} foto${j.fotos.length>1?'s':''}</span>`:''}</span></div></div>`}).join('')}</div>`;
   return head+mob+`<div class="tablewrap only-dsk"><table><thead><tr><th>Fecha</th><th>Cliente</th><th>Proyecto</th><th>Trabajo</th><th>Técnicos</th><th>Estado</th><th class="n">Fotos</th></tr></thead><tbody>${l.slice(0,300).map(j=>{const t=j.ticketId&&D.tickets[j.ticketId];
-    return`<tr data-open="trab:${j.id}" tabindex="0"><td>${fdate(j.fecha)}</td><td>${esc(jCli(j)||'—')}</td><td>${esc(pryName(j.proyectoId||t?.proyectoId)||'—')}</td><td>${esc(j.titulo||TTIPOK[j.tipoTrabajo]||'Visita')}${j.tipoTrabajo?` <span class="muted">· ${esc(TTIPOK[j.tipoTrabajo])}</span>`:''}</td><td>${esc((j.tecnicos||[]).map(personName).join(', '))}</td><td><span class="tag ${j.estado==='terminado'?'t-ok':j.estado==='en_curso'?'t-warn':'t-acc'}">${esc(TRE.find(e=>e[0]===j.estado)?.[1]||'Programado')}</span>${j.firma&&j.firma.id?' <span class="tag t-ok">Firmado</span>':''}</td><td class="n">${(j.fotos||[]).length||''}</td></tr>`}).join('')}</tbody></table></div>${l.length>300?'<p class="hint">Se muestran los 300 más recientes: usá los filtros para ver otros.</p>':''}`;
+    return`<tr data-open="trab:${j.id}" tabindex="0"><td>${fdate(j.fecha)}</td><td>${esc(jCli(j)||'—')}</td><td>${esc(pryName(j.proyectoId||t?.proyectoId)||'—')}</td><td>${esc(j.titulo||TTIPOK[j.tipoTrabajo]||'Visita')}${j.tipoTrabajo?` <span class="muted">· ${esc(TTIPOK[j.tipoTrabajo])}</span>`:''}</td><td>${esc((j.tecnicos||[]).map(personName).join(', '))}</td><td><span class="tag ${j.estado==='terminado'?'t-ok':j.estado==='en_curso'?'t-warn':'t-acc'}">${esc(jEstTxt(j))}</span>${j.firma&&j.firma.id?' <span class="tag t-ok">Firmado</span>':''}</td><td class="n">${(j.fotos||[]).length||''}</td></tr>`}).join('')}</tbody></table></div>${l.length>300?'<p class="hint">Se muestran los 300 más recientes: usá los filtros para ver otros.</p>':''}`;
 }
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.tf==='q'){TF.q=t.value;sr()}});
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.tf&&t.dataset.tf!=='q'){TF[t.dataset.tf]=t.value;if(t.dataset.tf==='cli')TF.pry='';sr()}});
@@ -8545,7 +8556,7 @@ function vPortal(){
     body=`<div class="tools" style="margin-bottom:14px"><button class="btn pri" data-act="pnew">+ Nuevo pedido</button></div>`+(l.length?`<div class="list">${l.map(t=>{const j=tkNextJob(t.id);return`<div class="row" style="grid-template-columns:minmax(0,1fr) auto;cursor:default"><div><strong>${esc(t.titulo||'Pedido')}</strong><span class="muted"><span class="code">${esc(t.numero)}</span> · ${esc(TKTK[t.tipo]||'')} · ${fdate(localISO(new Date(n0(t.creado))))}${j?` · visita ${fdate(j.fecha)} ${esc(j.hora||'')}`:''}</span></div><span class="tk-est">${TKEK[t.estado||'nuevo']}</span></div>`}).join('')}</div>`:empty('Sin pedidos','Cuando necesites un servicio, una instalación o tengas una falla, cargalo acá con fotos y te avisamos cuándo vamos.','',''));}
   else if(PTAB==='visitas'){const l=arr('trabajos').sort((a,b)=>((b.fecha||'')+(b.hora||'')).localeCompare((a.fecha||'')+(a.hora||'')));const t=today();
     const fut=l.filter(j=>j.estado!=='terminado'&&(j.fecha||'')>=t).reverse(),pas=l.filter(j=>!(j.estado!=='terminado'&&(j.fecha||'')>=t));
-    const row=j=>`<div class="row" style="grid-template-columns:minmax(0,1fr) auto;cursor:default"><div><strong>${fdateL(j.fecha)}${j.hora?' · '+esc(j.hora):''}</strong><span class="muted">${esc(j.titulo||'Visita')}${(j.tecnicos||[]).length?' · '+esc(j.tecnicos.map(personName).filter(Boolean).join(', ')):''}${j.obra?' · '+esc(j.obra):''}</span></div><span class="tag ${j.estado==='terminado'?'t-ok':'t-acc'}">${esc(TRE.find(e=>e[0]===j.estado)?.[1]||'Programado')}</span></div>`;
+    const row=j=>`<div class="row" style="grid-template-columns:minmax(0,1fr) auto;cursor:default"><div><strong>${fdateL(j.fecha)}${j.hora?' · '+esc(j.hora):''}</strong><span class="muted">${esc(j.titulo||'Visita')}${(j.tecnicos||[]).length?' · '+esc(j.tecnicos.map(personName).filter(Boolean).join(', ')):''}${j.obra?' · '+esc(j.obra):''}</span></div><span class="tag ${j.estado==='terminado'?'t-ok':'t-acc'}">${esc(jEstTxt(j))}</span></div>`;
     body=(fut.length?`<h2 style="font-size:16px;margin:0 0 8px">Próximas</h2><div class="list">${fut.map(row).join('')}</div>`:'<p class="muted">No hay visitas agendadas.</p>')+(pas.length?`<h2 style="font-size:16px;margin:22px 0 8px">Anteriores</h2><div class="list">${pas.slice(0,30).map(row).join('')}</div>`:'');}
   else if(PTAB==='informes'){const l=arr('trabajos').filter(j=>j.estado==='terminado').sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||''));
     body=l.length?`<div class="list">${l.map(j=>`<div class="row" style="grid-template-columns:minmax(0,1fr) auto;cursor:default"><div><strong>${esc(j.titulo||'Trabajo')}</strong><span class="muted">${fdateL(j.fecha)}${j.firma&&j.firma.id?' · firmado por '+esc(j.firma.nombre||''):''}${(j.fotos||[]).length?` · ${j.fotos.length} foto${j.fotos.length>1?'s':''}`:''}</span></div><button class="btn" data-act="pinf:${j.id}">Ver informe</button></div>`).join('')}</div>`:empty('Sin informes','Cuando terminemos un trabajo, acá vas a tener el informe con fotos y tu firma.','','');}
@@ -8983,11 +8994,11 @@ function vTecnicos(){
     ${TP.per==='rango'?`<div class="mini" style="margin-top:8px"><input type="date" id="tp_desde" value="${esc(TP.desde||'')}" aria-label="Desde"><input type="date" id="tp_hasta" value="${esc(TP.hasta||'')}" aria-label="Hasta"><button class="btn" data-act="tprango">Ver</button></div>`:''}`;
   const kpi=(n,v)=>`<div class="kpi"><span class="k">${n}</span><b class="num">${v}</b></div>`;
   const mob=`<div class="list only-mob">${rows.map(({id,s,f})=>`<div class="row" role="button" tabindex="0" data-act="tec:${id}" style="grid-template-columns:minmax(0,1fr) auto"><div class="r-main"><strong>${esc(personName(id))}</strong><span class="muted">${pl(s.term,'visita cerrada','visitas cerradas')} · ${fmtH(s.horas)}${s.extra?` (${fmtH(s.extra)} extra)`:''}${s.sinFirma?` · ${s.sinFirma} sin firma`:''}</span>${vencTags(f)?`<div style="margin-top:4px">${vencTags(f)}</div>`:''}</div>${false&&s.vh?`<span class="num">${money(s.total,s.moneda)}</span>`:''}</div>`).join('')}</div>`;
-  const dsk=`<div class="tablewrap only-dsk"><table><thead><tr><th>Técnico</th><th class="n">Visitas</th><th class="n">Cerradas</th><th class="n">Días</th><th class="n">Horas</th><th class="n">Extra</th><th class="n">Prom. por visita</th><th class="n">Sin firma</th><th>Avisos</th></tr></thead>
+  const dsk=`<div class="tablewrap only-dsk"><table><thead><tr><th>Técnico</th><th class="n">Visitas</th><th class="n">Cerradas</th><th class="n">Días</th><th class="n">Horas</th><th class="n">De viaje</th><th class="n">Extra</th><th class="n">Prom. por visita</th><th class="n">Sin firma</th><th>Avisos</th></tr></thead>
     <tbody>${rows.map(({id,s,f})=>`<tr data-act="tec:${id}" tabindex="0" style="cursor:pointer"><td><b>${esc(personName(id))}</b><br><span class="muted">${esc((f.especialidades||[]).join(', ')||({owner:'Dueño',admin:'Administrador',tecnico:'Técnico',viewer:'Solo lectura'}[MEMBERS[id]?.role]||''))}</span></td>
-      <td class="n">${s.jobs.length}</td><td class="n">${s.term}</td><td class="n">${s.dias}</td><td class="n">${fmtH(s.horas)}</td><td class="n">${s.extra?fmtH(s.extra):'—'}</td><td class="n">${s.term?fmtH(s.prom):'—'}</td><td class="n">${s.sinFirma||'—'}</td>
+      <td class="n">${s.jobs.length}</td><td class="n">${s.term}</td><td class="n">${s.dias}</td><td class="n">${fmtH(s.horas)}</td><td class="n">${s.viaje?fmtH(s.viaje):'—'}</td><td class="n">${s.extra?fmtH(s.extra):'—'}</td><td class="n">${s.term?fmtH(s.prom):'—'}</td><td class="n">${s.sinFirma||'—'}</td>
       <td>${vencTags(f)}${s.sinHora?`<span class="tag t-warn">${s.sinHora} sin hora de salida</span>`:''}</td></tr>`).join('')}</tbody></table></div>`;
-  return`<div class="vhead"><div><h1>${isLead()?'Técnicos':'Mis horas'}</h1><p class="sub">${esc(rg[2])} · horas tomadas de la llegada y salida de cada visita${isBoss()?'':''}</p></div>
+  return`<div class="vhead"><div><h1>${isLead()?'Técnicos':'Mis horas'}</h1><p class="sub">${esc(rg[2])} · horas de cada visita, con el viaje de ida y vuelta${isBoss()?'':''}</p></div>
     ${isRRHH()&&viewOk('personal')?`<div class="tools"><button class="btn" data-view="personal">Personal y liquidación</button></div>`:''}</div>
     ${per}
     <div class="kpis" style="margin:14px 0">${kpi('Horas trabajadas',fmtH(tot.h))}${kpi('Horas extra',fmtH(tot.e))}${kpi('Visitas cerradas',tot.t)}</div>
@@ -11037,6 +11048,136 @@ document.addEventListener('change',e=>{const t=e.target;if(!PV||!t||!t.dataset||
   mutPlan(p=>{const q=(p.puntos||[]).find(x=>PV.sel&&x.id===PV.sel.id);if(!q)return;if(k==='dir')q.dir=v*Math.PI/180;else if(k==='fov')q.fov=v;else if(k==='alc')q.alc=v;if(q.dir==null)q.dir=0})});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-edcamx]');if(!b||!PV)return;mutPlan(p=>{const q=(p.puntos||[]).find(x=>PV.sel&&x.id===PV.sel.id);if(q){delete q.dir}})});
 /* === fin 1.55 === */
+/* === 1.55b · Viaje del técnico y seguimiento de observaciones (Christian 2/12; eligió las opciones recomendadas)
+   1) Viaje: «Salí para allá» (queda la hora de salida de la empresa) → «Llegué» (empieza el trabajo) → «Terminar» → «Volví a la empresa».
+      Las horas de viaje, de ida y de vuelta, SIEMPRE suman como trabajo; en Técnicos se ve aparte cuánto fue viaje. En el Panel: «En viaje a…».
+   2) Observaciones: de dónde vino (lo vio alguien del equipo, reclamo del cliente, nos mandaron fotos), el proyecto, y UNO a cargo de resolverla
+      (a todos los técnicos marcados les cuenta). Pantalla propia «Observaciones» en Operación: tabla con filtros y cuántas le quedan a cada uno;
+      y cada proyecto muestra las suyas. Los técnicos ven las suyas. === */
+/* ---------- 1) viaje ---------- */
+function jobViaje(j){let v=0;const s=hm(j.salio),l=hm(j.llegada),f=hm(j.salida),r=hm(j.volvio);
+  if(s!=null&&l!=null){let x=l-s;if(x<0)x+=24;if(x<=14)v+=x}if(f!=null&&r!=null){let x=r-f;if(x<0)x+=24;if(x<=14)v+=x}return v}
+jobHours=function(j){const a=hm(j.llegada),b=hm(j.salida);if(a==null||b==null)return null;let h=b-a;if(h<0)h+=24;if(h>16)return null;return h+jobViaje(j)};
+const jEnViaje=j=>(j.estado||'programado')==='programado'&&!!j.salio&&!j.llegada;
+function jEstTxt(j){return jEnViaje(j)?'En viaje':(TRE.find(e=>e[0]===j.estado)||[0,'Programado'])[1]}
+{const _ts=tecStats;tecStats=function(id,rg){const s=_ts(id,rg);try{s.viaje=s.jobs.reduce((a,j)=>a+(jobHours(j)!=null?jobViaje(j):0),0)}catch(e){s.viaje=0}return s}}
+{const _st=sheetTrab;sheetTrab=function(id,p){let h=_st(id,p);const j=id&&D.trabajos[id];if(!j||readonly)return h;
+  const B='<button class="btn pri jgo" data-act="jstate:en_curso">Empezar trabajo</button>';
+  if((j.estado||'programado')==='programado'&&h.includes(B))h=h.replace(B,j.salio
+    ?`<div class="jviaje"><p class="jv-est">${ic('camioneta','in')}<span>En viaje desde las <b>${esc(j.salio)}</b></span></p><button class="btn pri jgo" data-act="jstate:en_curso">Llegué: empezar el trabajo</button></div>`
+    :`<div class="jviaje"><button class="btn pri jgo" data-act="jsali">${ic('camioneta','in')}Salí para allá</button><button class="btn jgo2" data-act="jstate:en_curso">Ya estoy en el lugar</button><p class="jv-nota">El viaje cuenta como horas de trabajo, la ida y la vuelta.</p></div>`);
+  const T='<span class="tag t-ok">Terminado</span>';
+  if(j.estado==='terminado'&&h.includes(T)){const v=jobViaje(j),ida=j.salio&&j.llegada?`ida ${esc(j.salio)}–${esc(j.llegada)}`:'',vu=j.salida&&j.volvio?`vuelta ${esc(j.salida)}–${esc(j.volvio)}`:'';
+    h=h.replace(T,T+(v?`<p class="jv-nota">${ic('camioneta','in')}Viaje: ${fmtH(v)}${ida||vu?' · '+[ida,vu].filter(Boolean).join(' · '):''}</p>`:'')+(j.salio&&!j.volvio&&(j.tecnicos||[]).includes(ME)?`<div class="jviaje"><button class="btn jgo2" data-act="jvolvi">${ic('camioneta','in')}Volví a la empresa</button><p class="jv-nota">Si seguís a otra visita, no hace falta: la vuelta se marca en la última.</p></div>`:''))}
+  return h}}
+/* en el informe: salida de la empresa y vuelta, para corregirlas a mano */
+{const _ih=informeHtml;informeHtml=function(j){let h=_ih(j);const k=`${fld({k:'llegada',l:'Llegada',t:'time'},j.llegada)}`;
+  if(h.includes(k))h=h.replace(k,`${fld({k:'salio',l:'Salió de la empresa',t:'time'},j.salio||'')}`+k);
+  const k2=`${fld({k:'salida',l:'Salida',t:'time'},j.salida)}`;if(h.includes(k2))h=h.replace(k2,k2+`${fld({k:'volvio',l:'Volvió a la empresa',t:'time'},j.volvio||'')}`);return h}}
+{const _sv=saveTrab;saveTrab=async function(close,estado){const s=$('#f_salio'),v=$('#f_volvio'),id=SH&&SH.id,j=id&&D.trabajos[id];
+  const extra={};if(s)extra.salio=s.value;if(v)extra.volvio=v.value;
+  const r=await _sv.apply(this,arguments);
+  if(j&&Object.keys(extra).length&&D.trabajos[id]&&(D.trabajos[id].salio!==extra.salio||D.trabajos[id].volvio!==extra.volvio)){const n={...D.trabajos[id],...extra};try{await put('trabajos',id,n);D.trabajos[id]=n}catch(e){}}
+  return r}}
+async function jViajeMarca(k){const id=SH&&SH.id,j=id&&D.trabajos[id];if(!j)return;const n={...j,[k]:hhmm(),actualizado:Date.now()};
+  try{await put('trabajos',id,n)}catch(x){if(!(x&&x.code==='loading'))handleErr(x);return}D.trabajos[id]=n;try{arrDirty()}catch(e){}
+  openSheet('trab',id);sr();toast(k==='salio'?`Salida anotada a las ${n.salio}. Cuando llegues, tocá «Llegué».`:`Vuelta anotada a las ${n.volvio}. ${fmtH(jobViaje(n))} de viaje en total.`)}
+/* el Panel: quién está en viaje */
+{const _pt=poTecs;poTecs=function(){const hoy=today();return _pt().map(t=>{if(t.st!=='sigue'&&t.st!=='fin')return t;const via=arr('trabajos').find(j=>j.fecha===hoy&&!j.tentativo&&(j.tecnicos||[]).includes(t.id)&&jEnViaje(j));return via?{...t,st:'viaje',via}:t})
+  .sort((a,b)=>'obra viaje sigue fin libre'.indexOf(a.st)-'obra viaje sigue fin libre'.indexOf(b.st)||a.n.localeCompare(b.n,'es'))}}
+/* ---------- 2) observaciones ---------- */
+const OB_ORI=[['equipo','Lo vio alguien del equipo'],['cliente','Reclamo del cliente'],['otro','Nos mandaron fotos (otra persona)']];
+const obOri=k=>(OB_ORI.find(x=>x[0]===k)||OB_ORI[0])[1];
+const obCargo=o=>o.responsable||(o.tecnicos||[])[0]||'';
+const obPend=o=>(o.estado||'abierta')!=='cerrada';
+const obDias=o=>Math.max(0,Math.floor((Date.now()-n0(o.creado))/864e5));
+const obTecOpts=sel=>tecList().filter(id=>!['viewer','administracion','cliente','pendiente'].includes(MEMBERS[id]?.role)).map(id=>[id,personName(id).replace(' (vos)','')]);
+/* el formulario nuevo suma: de dónde vino, quién avisó, el proyecto y quién queda a cargo */
+{const _so=sheetObs;sheetObs=function(id,p){let h=_so(id,p);
+  if(!id){const j=p&&p.trab&&D.trabajos[p.trab],cid=(j&&j.clienteId)||(p&&p.cli)||'',pid=(j&&j.proyectoId)||(p&&p.pry)||'';
+    const K='<label class="fld full"><span>Visita</span>';
+    const add=`<label class="fld full"><span>Proyecto</span><select id="ob_pry" aria-label="Proyecto"><option value="">Sin proyecto</option>${opts(pryOpts(cid).filter(x=>x[0]),pid)}</select></label>
+      <label class="fld"><span>De dónde vino</span><select id="ob_ori">${opts(OB_ORI,'equipo')}</select></label><label class="fld" id="ob_quienf" hidden><span>Quién avisó</span><input type="text" id="ob_quien" maxlength="80" placeholder="Ej.: Laura, encargada de planta"></label>`;
+    if(h.includes(K))h=h.replace(K,add+K);
+    const S='<section class="rel"><h3>Fotos</h3>';
+    if(h.includes(S))h=h.replace(S,`<section class="rel"><h3>Quién queda a cargo</h3><p class="hint" style="margin:0 0 8px">Uno solo, para que alguien sea responsable. A los demás técnicos marcados también les cuenta.</p><select id="ob_resp" aria-label="Quién queda a cargo"><option value="">El primero de los marcados</option>${opts(obTecOpts(),'')}</select></section>`+S);
+    if(p&&p.pry&&!pid)h=h.replace('<option value="">Sin proyecto</option>','<option value="">Sin proyecto</option>');
+    return h}
+  const o=(D.obs||{})[id];if(!o)return h;const pr=o.proyectoId&&D.proyectos[o.proyectoId];
+  const meta=`${isLead()&&!readonly?'':`<span>${ic('persona')}A cargo: <b>${esc(personName(obCargo(o)).replace(' (vos)',''))}</b></span>`}${pr&&!(isLead()&&!readonly)?`<span class="link" role="button" tabindex="0" data-open="pry:${esc(o.proyectoId)}">${ic('obra')}${esc(pryLabel(pr))}</span>`:''}<span>${ic('mensaje')}${esc(obOri(o.origen))}${o.avisoDe?' · '+esc(o.avisoDe):''}</span>${obPend(o)?`<span>${obDias(o)?`Hace ${obDias(o)} día${obDias(o)===1?'':'s'}`:'De hoy'}</span>`:''}`;
+  h=h.replace('<div class="obs-m">','<div class="obs-m">'+meta);
+  if(isLead()&&!readonly)h=h.replace('<p class="obs-t">',`<div class="obs-seg"><label class="fld"><span>A cargo</span><select data-obset="responsable:${esc(id)}">${opts(obTecOpts(),obCargo(o))}</select></label><label class="fld"><span>Proyecto</span><select data-obset="proyectoId:${esc(id)}"><option value="">Sin proyecto</option>${opts(pryOpts(o.clienteId).filter(x=>x[0]),o.proyectoId||'')}</select></label></div><p class="obs-t">`);
+  return h}}
+document.addEventListener('change',e=>{const t=e.target;if(!t)return;
+  if(t.id==='ob_ori'){const f=$('#ob_quienf');if(f)f.hidden=t.value==='equipo';return}
+  if(t.id==='ob_clienteId'){const s=$('#ob_pry');if(s)s.innerHTML='<option value="">Sin proyecto</option>'+opts(pryOpts(t.value).filter(x=>x[0]),'');return}
+  if(t.id==='ob_trab'&&t.value){const j=D.trabajos[t.value],s=$('#ob_pry');if(j&&j.proyectoId&&s)s.value=j.proyectoId;return}
+  if(t.dataset&&t.dataset.obset){const [k,id]=t.dataset.obset.split(':');const o=D.obs&&D.obs[id];if(!o)return;
+    const av=k==='responsable'&&t.value&&t.value!==ME?{to:[t.value],titulo:'Observación a tu cargo · '+(cliName(o.clienteId)||'obra'),texto:obsTit(o)}:null;
+    obsSet(id,{[k]:t.value,...(k==='responsable'&&t.value&&!(o.tecnicos||[]).includes(t.value)?{tecnicos:[...(o.tecnicos||[]),t.value]}:{})},av);toast(k==='responsable'?'Quedó a cargo de '+personName(t.value).replace(' (vos)',''):'Proyecto cambiado')}});
+saveObs=async function(){
+  if(SH.id){closeSheet();return}
+  const e=$('#shErr'),cid=$('#ob_clienteId')?.value||'',texto=($('#ob_texto')?.value||'').trim(),tecs=[...document.querySelectorAll('#obTecs input:checked')].map(i=>i.value);
+  if(!texto&&!OBF.length){e.textContent='Escribí qué quedó mal o sacá una foto.';e.hidden=false;return}
+  let resp=$('#ob_resp')?.value||'';if(resp&&!tecs.includes(resp))tecs.push(resp);
+  if(!tecs.length){e.textContent='Marcá qué técnicos fueron o elegí quién queda a cargo.';e.hidden=false;return}
+  if(!resp)resp=tecs[0];const ori=$('#ob_ori')?.value||'equipo';
+  const id=uid(),o={clienteId:cid,trabajoId:$('#ob_trab')?.value||'',proyectoId:$('#ob_pry')?.value||'',origen:ori,avisoDe:ori==='equipo'?'':($('#ob_quien')?.value||'').trim().slice(0,80),tipo:$('#ob_tipo')?.value||'otro',titulo:($('#ob_titulo')?.value||'').trim().slice(0,80),texto,fotos:OBF.slice(),tecnicos:tecs,responsable:resp,estado:'abierta',por:ME||'',creado:Date.now(),actualizado:Date.now()};
+  if(!o.proyectoId&&o.trabajoId&&D.trabajos[o.trabajoId])o.proyectoId=D.trabajos[o.trabajoId].proyectoId||'';
+  try{await put('obs',id,o)}catch(x){if(!(x&&x.code==='loading'))handleErr(x);return}
+  (D.obs=D.obs||{})[id]=o;arrDirty();
+  avSend({org:ORG,to:tecs.filter(t=>t!==ME),titulo:(ori==='cliente'?'Reclamo · ':'Observación · ')+(cliName(cid)||'obra'),texto:obsTit(o)+' · a cargo de '+personName(resp).replace(' (vos)','')+(texto?' · '+texto.slice(0,100):''),ir:'obs:'+id});
+  closeSheet();toast(`Observación guardada, a cargo de ${personName(resp).replace(' (vos)','')}. Les avisé a ${tecs.length===1?'él':tecs.length+' técnicos'}.`);sr()};
+/* --- la pantalla --- */
+const OBV={est:'pend',tec:'',pry:'',ori:'',q:''};
+function obVisibles(){const lead=isLead();return arr('obs').filter(o=>lead||(o.tecnicos||[]).includes(ME)||o.responsable===ME)}
+function vObserv(){const lead=isLead(),todas=obVisibles(),q=qn(OBV.q||'');
+  const pasa=o=>(OBV.est==='todas'||(OBV.est==='pend'&&(o.estado||'abierta')==='abierta')||(OBV.est==='cerrar'&&o.estado==='arreglada')||(OBV.est==='cerradas'&&o.estado==='cerrada'))
+    &&(!OBV.tec||obCargo(o)===OBV.tec||(o.tecnicos||[]).includes(OBV.tec))&&(!OBV.pry||o.proyectoId===OBV.pry)&&(!OBV.ori||(o.origen||'equipo')===OBV.ori)
+    &&(!q||qn([obsTit(o),o.texto,cliName(o.clienteId),o.proyectoId&&pryLabel(D.proyectos[o.proyectoId]),o.avisoDe].join(' ')).includes(q));
+  const l=todas.filter(pasa).sort((a,b)=>(obPend(b)-obPend(a))||n0(a.creado)-n0(b.creado));
+  const ab=todas.filter(o=>(o.estado||'abierta')==='abierta'),ar=todas.filter(o=>o.estado==='arreglada');
+  /* cuántas le quedan a cada uno */
+  const por={};todas.filter(obPend).forEach(o=>{const c=obCargo(o);(o.tecnicos||[]).concat(c?[c]:[]).filter((x,i,a)=>a.indexOf(x)===i).forEach(t=>{por[t]=por[t]||{cargo:0,total:0};por[t].total++;if(t===c)por[t].cargo++})});
+  const tarjetas=Object.entries(por).sort((a,b)=>b[1].cargo-a[1].cargo||b[1].total-a[1].total);
+  const pryIds=[...new Set(todas.map(o=>o.proyectoId).filter(x=>x&&D.proyectos[x]))];
+  const seg=`<div class="seg" role="group" aria-label="Estado">${[['pend','Para resolver',ab.length],['cerrar','Falta cerrar',ar.length],['cerradas','Cerradas',0],['todas','Todas',0]].map(([k,n,c])=>`<button class="${OBV.est===k?'on':''}" aria-pressed="${OBV.est===k}" data-obv="est:${k}">${n}${c?` <span class="num">${c}</span>`:''}</button>`).join('')}</div>`;
+  const filtros=`<div class="ob-fil"><input type="search" id="ob_q" placeholder="Buscar por cliente, proyecto o qué quedó mal" value="${esc(OBV.q||'')}" aria-label="Buscar"><select data-obv="tec" aria-label="Técnico"><option value="">Todos los técnicos</option>${opts(obTecOpts(),OBV.tec)}</select><select data-obv="pry" aria-label="Proyecto"><option value="">Todos los proyectos</option>${opts(pryIds.map(x=>[x,pryLabel(D.proyectos[x])]),OBV.pry)}</select><select data-obv="ori" aria-label="De dónde vino"><option value="">Cualquier origen</option>${opts(OB_ORI,OBV.ori)}</select></div>`;
+  const kar=lead&&tarjetas.length?`<div class="ob-tecs">${tarjetas.map(([t,c])=>`<button type="button" class="ob-tc${OBV.tec===t?' on':''}" data-obv="tec:${esc(t)}" aria-pressed="${OBV.tec===t}"><span class="av" style="background:${techColor(t)}">${esc((personName(t)||'T')[0])}</span><span><b>${esc(personName(t).replace(' (vos)',''))}</b><small>${c.cargo} a su cargo${c.total>c.cargo?` · ${c.total} en total`:''}</small></span></button>`).join('')}</div>`:'';
+  const est=o=>{const e=OBSE[o.estado||'abierta']||OBSE.abierta;return`<span class="tag ${e[1]}">${e[0]}</span>`};
+  const dias=o=>obPend(o)?(obDias(o)>=7?`<span class="tag t-bad">${obDias(o)} días</span>`:`<span class="muted">${obDias(o)?obDias(o)+' d':'hoy'}</span>`):'';
+  const dsk=`<div class="tablewrap only-dsk"><table class="ob-tbl"><thead><tr><th>Fecha</th><th>Qué quedó mal</th><th>Cliente y proyecto</th><th>De dónde vino</th><th>A cargo</th><th>Técnicos</th><th>Estado</th><th class="n">Abierta</th></tr></thead><tbody>${l.map(o=>`<tr data-open="obs:${esc(o.id)}" tabindex="0" style="cursor:pointer">
+    <td>${fdate(localISO(new Date(n0(o.creado))))}</td><td><b>${esc(obsTit(o))}</b>${o.texto?`<br><span class="muted">${esc(o.texto.slice(0,80))}</span>`:''}${(o.fotos||[]).length?`<br><span class="muted">${ic('foto','in')} ${o.fotos.length}</span>`:''}</td>
+    <td>${esc(cliName(o.clienteId)||'—')}${o.proyectoId&&D.proyectos[o.proyectoId]?`<br><span class="muted">${esc(pryLabel(D.proyectos[o.proyectoId]))}</span>`:''}</td><td>${esc(obOri(o.origen))}${o.avisoDe?`<br><span class="muted">${esc(o.avisoDe)}</span>`:''}</td>
+    <td><b>${esc(personName(obCargo(o)).replace(' (vos)',''))}</b></td><td class="muted">${esc((o.tecnicos||[]).filter(t=>t!==obCargo(o)).map(t=>personName(t).replace(' (vos)','')).join(', ')||'—')}</td><td>${est(o)}</td><td class="n">${dias(o)}</td></tr>`).join('')}</tbody></table></div>`;
+  const mob=`<div class="list only-mob">${l.map(o=>`<div class="row" role="button" tabindex="0" data-open="obs:${esc(o.id)}" style="grid-template-columns:minmax(0,1fr) auto"><div class="r-main"><strong>${esc(obsTit(o))} · ${esc(cliName(o.clienteId)||'')}</strong><span class="muted">A cargo de ${esc(personName(obCargo(o)).replace(' (vos)',''))}${o.proyectoId&&D.proyectos[o.proyectoId]?' · '+esc(pryLabel(D.proyectos[o.proyectoId])):''} · ${esc(obOri(o.origen))}</span></div><span style="display:grid;gap:4px;justify-items:end">${est(o)}${dias(o)}</span></div>`).join('')}</div>`;
+  const vacio=`<div class="empty"><h2>${todas.length?'Nada con estos filtros':'Sin observaciones'}</h2><p>${todas.length?'Probá con otro estado o sacá un filtro.':'Cuando algo quede mal en una obra, o un cliente reclame con fotos, anotalo acá: queda a cargo de un técnico hasta que se cierre.'}</p></div>`;
+  return`<div class="vhead"><div><h1>Observaciones</h1><p class="sub">Lo que quedó mal o pendiente en las obras: quién lo resuelve y cuántas quedan</p></div>${lead&&!readonly?`<div class="tools"><button class="btn pri" data-act="obsnew:">${ic('foto')}Nueva observación</button></div>`:''}</div>
+    <div class="kpis" style="margin:4px 0 14px"><div class="kpi"><span class="k">Para resolver</span><b class="num">${ab.length}</b></div><div class="kpi"><span class="k">Arregladas, falta cerrar</span><b class="num">${ar.length}</b></div><div class="kpi"><span class="k">De hace más de 7 días</span><b class="num">${ab.filter(o=>obDias(o)>=7).length}</b></div></div>
+    ${kar}${seg}${filtros}${l.length?dsk+mob:vacio}`}
+VIEWS.observ=vObserv;NEWBY.observ=['obs','Observación'];
+try{MENUEXTRA.observ=['Observaciones','Lo que quedó mal en las obras y quién lo resuelve'];const op=MENUSEC.find(x=>x[0]==='Operación');if(op&&!op[1].includes('observ'))op[1].splice(op[1].indexOf('tecnicos')+1,0,'observ');
+  [TECV,ROLV.encargado,ROLV.viewer,ROLV.administracion].forEach(l=>{if(Array.isArray(l)&&!l.includes('observ'))l.push('observ')})}catch(e){}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[data-obv]');if(!b)return;const [k,...r]=b.dataset.obv.split(':'),v=r.join(':');
+  if(k==='est')OBV.est=v;else if(k==='tec')OBV.tec=OBV.tec===v?'':v;sr()});
+document.addEventListener('change',e=>{const s=e.target;if(!s||s.tagName!=='SELECT'||!s.dataset.obv)return;OBV[s.dataset.obv]=s.value;sr()});
+document.addEventListener('input',e=>{const s=e.target;if(!s||s.id!=='ob_q')return;OBV.q=s.value;clearTimeout(OBV.t);OBV.t=setTimeout(()=>{sr();requestAnimationFrame(()=>{const i=$('#ob_q');if(i){i.focus();const n=i.value.length;i.setSelectionRange(n,n)}})},250)});
+/* el número en el menú: las que te tocan resolver */
+function obNav(){const b=$('#navObs');if(!b)return;const n=isLead()?arr('obs').filter(o=>(o.estado||'abierta')!=='cerrada').length:arr('obs').filter(o=>(o.estado||'abierta')==='abierta'&&((o.tecnicos||[]).includes(ME)||o.responsable===ME)).length;b.hidden=!n;b.textContent=n}
+{const _r=render;render=function(){const r=_r.apply(this,arguments);try{obNav()}catch(e){}return r}}
+/* cada proyecto: sus observaciones */
+{const _sp=sheetPry;sheetPry=function(id,p){let h=_sp(id,p);if(!id||!D.proyectos[id])return h;const l=arr('obs').filter(o=>o.proyectoId===id).sort((a,b)=>(obPend(b)-obPend(a))||n0(b.creado)-n0(a.creado)),pend=l.filter(obPend);
+  const sec=`<section class="rel ob-pry"><div class="ob-ph"><h3>Observaciones${pend.length?` <span class="num">${pend.length}</span>`:''}</h3>${isLead()&&!readonly?`<button type="button" class="btn" data-act="obspry:${esc(id)}">${ic('foto','in')}Observación</button>`:''}</div>
+    ${l.length?`<div class="list">${l.slice(0,12).map(o=>{const e=OBSE[o.estado||'abierta']||OBSE.abierta;return`<div class="row" role="button" tabindex="0" data-open="obs:${esc(o.id)}" style="grid-template-columns:minmax(0,1fr) auto"><div class="r-main"><strong>${esc(obsTit(o))}</strong><span class="muted">A cargo de ${esc(personName(obCargo(o)).replace(' (vos)',''))} · ${esc(obOri(o.origen))} · ${fdate(localISO(new Date(n0(o.creado))))}</span></div><span class="tag ${e[1]}">${e[0]}</span></div>`}).join('')}</div>${l.length>12?`<button type="button" class="btn ghost" data-act="obsver:${esc(id)}">Ver las ${l.length}</button>`:''}`
+      :'<p class="muted" style="margin:0">Nada pendiente. Si el cliente reclama algo o queda una terminación, anotalo acá y queda a cargo de un técnico.</p>'}</section>`;
+  const k='<section class="rel avo';const i=h.indexOf(k);return i>=0?h.slice(0,i)+sec+h.slice(i):h.replace('</div><div class="sh-f','</div>'+sec+'<div class="sh-f')}}
+{const _c=campoAct;campoAct=async function(k,el,arg){
+  if(k==='jsali'){await jViajeMarca('salio');return true}if(k==='jvolvi'){await jViajeMarca('volvio');return true}
+  if(k==='obspry'){const pr=D.proyectos[arg];openSheet('obs',null,{cli:pr&&pr.clienteId||'',pry:arg});return true}
+  if(k==='obsver'){OBV.pry=arg;OBV.est='todas';closeSheet();go('observ');return true}
+  return _c(k,el,arg)}}
+/* === fin 1.55b === */
+
 
 function relItemsToLines(r,mon,out){
   const isM=s=>/\b(m|mts?|metros?)\b/i.test(s||'');
