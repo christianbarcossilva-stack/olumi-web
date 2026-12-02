@@ -735,11 +735,29 @@ export async function abrirMaqueta(o) {
     if (D.p && !D.p.pts && D.movido && D.mal) { const b = D.bien || [D.orig[0], D.orig[1], D.y0]; ponerEn(D, b[0], b[1], b[2]); toast(J.msj(D) + (D.bien ? ' Quedó en el último lugar libre.' : ' Volvió a su lugar.')); } J && J.limpio();
     if (D.fach) { if (D.movido && D.u != null) { const L = fachLista(SEL, D.fach.k), it = L[D.fach.i]; if (D.fach.k === 'puerta' && !Array.isArray(it)) L[D.fach.i] = D.u; else if (it) it[0] = D.u; if (D.fach.k === 'anden') L.sort((a, b) => a[0] - b[0]); rehacer(SEL); cambio(); } hint(''); puntos(); motor.dirty = true; return; }
     if (D.movido || D.v != null) { cambio(); marcar(); if (D.giro || D.giroPts || D.altura || D.medida) info(); if (D.medida) hint(''); if (D.giroPts) { hint(''); puntos(); } } else if (D.p && ED.h === 'varias') toqueEd(e); else if (D.p) info(); motor.dirty = true; };
+  // descripción de un tendido de fibra o cable: con el puntero quieto encima un momento (1,5 s) sale un cartel con qué es, cuánto mide y qué une.
+  // La app puede sumar lo que sabe de ese cable (host.descCable: hilos usados, de qué rack a qué rack según la documentación)
+  const CT = { t: 0, p: null, x: 0, y: 0, el: null }, ctOff = () => { clearTimeout(CT.t); if (CT.el) CT.el.remove(); CT.el = null; CT.p = null; };
+  const ctTexto = p => { const T = TIPOS[p.t], fo = p.tipo !== 'utp', pts = p.pts || [], n = +p.hilos || 0; let L = 0;
+    for (let i = 1; i < pts.length; i++) L += Math.hypot(pts[i][0] - pts[i - 1][0], (pts[i][2] || 0) - (pts[i - 1][2] || 0), pts[i][1] - pts[i - 1][1]);
+    const cerca = q => { if (!q) return null; let b = null, bd = 4; for (const o of E.piezas) { if (o === p || o.pts || !TIPOS[o.t] || !TIPOS[o.t].equipo) continue; const d = Math.hypot(o.x - q[0], o.z - q[1]); if (d < bd) { bd = d; b = o; } } return b; };
+    const a = cerca(pts[0]), b = cerca(pts[pts.length - 1]), nom = o => o.nombre || TIPOS[o.t].n;
+    const L1 = [p.nombre || (fo ? 'Fibra óptica' : 'Cable UTP'), `${fo ? 'Fibra óptica' : 'Cable UTP'}${n ? ' · ' + n + (fo ? ' hilos' : n === 1 ? ' cable' : ' cables') : ''}${L ? ' · ' + (L < 10 ? L.toFixed(1).replace('.', ',') : Math.round(L)) + ' m de recorrido' : ''}${p.y ? ' · aéreo a ' + String(p.y).replace('.', ',') + ' m' : pts.some(q => q.length > 2) ? '' : ' · subterráneo o por piso'}`];
+    if (a && b && a !== b) L1.push('Une ' + nom(a) + ' con ' + nom(b)); else if (a || b) L1.push('Sale de ' + nom(a || b));
+    try { const x = host && host.descCable ? host.descCable(p) : null; if (x) L1.push(...[].concat(x)); } catch (e) {}
+    if (p.notas) L1.push(String(p.notas).slice(0, 160)); return L1; };
+  const ctPos = (d, x, y) => { const w = d.offsetWidth, h = d.offsetHeight; d.style.left = Math.max(8, Math.min(innerWidth - w - 8, x + 14)) + 'px'; d.style.top = (y + 18 + h > innerHeight - 8 ? Math.max(8, y - h - 12) : y + 18) + 'px'; };
+  const fibraBajo = e => { const L = [...objs.values()].filter(g => g.visible && g.userData.pieza && g.userData.pieza.t === 'fibra'); if (!L.length) return null; const h = motor.tocar(e.clientX, e.clientY, L)[0]; return h && h.object.userData.dueño ? h.object.userData.dueño.userData.pieza : null; };
+  const cableTip = (e, h) => { const p = h && h.p && h.p.t === 'fibra' ? h.p : fibraBajo(e); if (!p) { ctOff(); return; }
+    if (CT.p === p) { if (CT.el) { ctPos(CT.el, e.clientX, e.clientY); return; } if (Math.hypot(e.clientX - CT.x, e.clientY - CT.y) < 6) return; }
+    ctOff(); Object.assign(CT, { p, x: e.clientX, y: e.clientY }); CT.t = setTimeout(() => { if (CT.p !== p) return; const d = document.createElement('div'), L = ctTexto(p); d.className = 'mcabtip vidrio'; d.setAttribute('role', 'tooltip');
+      d.innerHTML = '<b></b>' + L.slice(1).map(() => '<span></span>').join(''); d.querySelector('b').textContent = L[0]; d.querySelectorAll('span').forEach((x, i) => { x.textContent = L[i + 1]; }); document.body.appendChild(d); CT.el = d; ctPos(d, CT.x, CT.y); }, 1500); };
+  for (const t of ['pointerdown', 'pointerleave', 'wheel']) canvas.addEventListener(t, ctOff, { passive: true });
   motor.pasar = e => { if (ED.on && CON.pasar(e)) return; const p = motor.enPiso(e.clientX, e.clientY);
     if (ED.colocar && p) { cajaH.visible = false; const C = ED.colocar; if (!C.p) { C.p = { ...JSON.parse(JSON.stringify(C.tpl)), id: nuevoId(C.tpl.t), x: 0, z: 0, r: C.tpl.r || 0, _p: 1 }; E.piezas.push(C.p); rehacer(C.p); } apoyar(C, e, p); if (J) J.probar(C.p, C, { base: C.tpl.y ?? null }); return; }
     if (ED.linea && p && ED.linea.rect && ED.linea.p && ED.linea.pts.length === 1) { const L = ED.linea; L.p.pts = rect(L.pts[0], [pegar(p.x, e.altKey), pegar(p.z, e.altKey)]); rehacer(L.p); return; }
     if (ED.linea && p && ED.linea.p) { const L = ED.linea; L.p.pts = [...L.pts, [pegar(p.x, e.altKey), pegar(p.z, e.altKey)]]; if (L.p.pts.length >= 2) rehacer(L.p); return; }
-    if (e.pointerType !== 'mouse') return; const h = hallar(e), g = h && objs.get(h.p.id);
+    if (e.pointerType !== 'mouse') return; const h = hallar(e), g = h && objs.get(h.p.id); cableTip(e, h);
     if (!ED.on) { cajaH.material.color.set(0x8ecbff); cajaH.visible = !!g && h.p !== SEL && TIPOS[h.p.t].forma === 'punto' && (!motor.mirando || !!TIPOS[h.p.t].equipo); if (cajaH.visible) cajaGirada(g, cajaH, 0.1); canvas.classList.toggle('sobre', !!h && TIPOS[h.p.t].forma === 'punto'); motor.dirty = true; }
     else { cajaH.visible = motor.mirando && !!g && h.p !== SEL && h.p.t !== 'terreno' && !(h.p.fijo || h.p.candado); if (cajaH.visible) { cajaH.material.color.set(ED.h === 'maza' ? 0xff453a : ED.h === 'gotero' ? 0x30d158 : 0x8ecbff); cajaGirada(g, cajaH, 0.06); } if (motor.mirando) motor.dirty = true; canvas.classList.toggle('sobre', (!!h && ED.h === 'mano' && h.p.t !== 'terreno' && (h.p === SEL || directo(h.p))) || !!(SEL && motor.tocar(e.clientX, e.clientY, manijas.children.filter(q => q.isMesh))[0])); } };
   // con la mira, la rueda gira lo que se tiene en la mano (lo que se está ubicando o lo que se lleva agarrado): un paso, 45°
