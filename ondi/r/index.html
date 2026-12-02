@@ -8,7 +8,7 @@
 <script>
 // El QR de la puerta de cada rack apunta acá: /ondi/r/?<cliente>.<rack>.
 // Este es el único lugar que decide a qué versión de Ondi va, así los QR ya impresos sirven siempre.
-var DESTINO = '/ondi/beta/', q = location.search.slice(1);
+var DESTINO = '/ondi/app/', q = location.search.slice(1);
 try { q = decodeURIComponent(q); } catch (e) {}
 location.replace(DESTINO + (q ? '?r=' + encodeURIComponent(q) : ''));
 </script>
