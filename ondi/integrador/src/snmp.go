@@ -314,6 +314,13 @@ type SNMP struct {
 	Puerto        int
 	conn          *net.UDPConn
 	pedidos       int
+	fallas        int // pedidos seguidos sin respuesta: a los dos se da por caído y no se le pregunta más en esta lectura
+}
+
+type errEstado int
+
+func (e errEstado) Error() string {
+	return fmt.Sprintf("el equipo respondió con error SNMP %d", int(e))
 }
 
 var puertoSNMP = 161 // las pruebas lo cambian por el del switch de mentira
@@ -346,6 +353,9 @@ func (s *SNMP) Cerrar() {
 }
 
 func (s *SNMP) pedir(tipo byte, a, b int, oids []OID) ([]VB, error) {
+	if s.fallas >= 2 {
+		return nil, errSinRespuesta
+	}
 	if err := s.abrir(); err != nil {
 		return nil, err
 	}
@@ -368,12 +378,14 @@ func (s *SNMP) pedir(tipo byte, a, b int, oids []OID) ([]VB, error) {
 			if err != nil || m.id != id || m.tipo != pduResp {
 				continue // una respuesta vieja o ajena
 			}
+			s.fallas = 0
 			if m.a != 0 {
-				return m.vbs, fmt.Errorf("el equipo respondió con error SNMP %d", m.a)
+				return m.vbs, errEstado(m.a)
 			}
 			return m.vbs, nil
 		}
 	}
+	s.fallas++
 	return nil, errSinRespuesta
 }
 
@@ -397,8 +409,13 @@ func (s *SNMP) Walk(base string, tope int) ([]VB, error) {
 	b := parseOID(base)
 	var out []VB
 	cur := b
+	rep := 25
 	for len(out) < tope {
-		vbs, err := s.pedir(pduBulk, 0, 25, []OID{cur})
+		vbs, err := s.pedir(pduBulk, 0, rep, []OID{cur})
+		if e, ok := err.(errEstado); ok && e == 1 && rep > 1 { // «tooBig»: la respuesta no le entra en un paquete; se le pide de a menos
+			rep /= 2
+			continue
+		}
 		if err != nil {
 			return out, err
 		}

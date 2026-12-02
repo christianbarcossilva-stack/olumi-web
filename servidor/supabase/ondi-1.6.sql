@@ -106,4 +106,8 @@ do $$ begin
 exception when others then raise notice 'pg_cron no está: la historia de tráfico no se limpia sola';
 end $$;
 
+-- 02/12: la VLAN sin etiqueta de cada puerto (PVID) y su nombre, como los tiene el switch
+alter table public.ondi_puertos add column if not exists vlan int;
+alter table public.ondi_puertos add column if not exists vlan_n text;
+
 select 'listo' as ondi_1_6;
