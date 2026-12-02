@@ -6791,7 +6791,7 @@ const ICN={
 };
 const ic=(n,c='')=>`<svg class="ic${c?' '+c:''}" viewBox="0 0 24 24" aria-hidden="true">${ICN[n]||ICN.mas}</svg>`;
 /* qué ícono lleva cada acción conocida (data-act), para los menús «Más» y los botones de las fichas */
-const ICACT={del:'eliminar',calqdel:'eliminar',qdup:'duplicar',calqdup:'duplicar',qcopy:'copiar',qdl:'bajar',informe:'pdf',anular:'anular',rel2pres:'presupuesto',tk2pres:'presupuesto',tk2fact:'factura',j2fact:'factura',calqfull:'abrir',calqets:'etiqueta',jstate:'check',sig:'firma',close:'x',save:'check'};
+const ICACT={relcopy:'copiar',relshare:'pdf',del:'eliminar',calqdel:'eliminar',qdup:'duplicar',calqdup:'duplicar',qcopy:'copiar',qdl:'bajar',informe:'pdf',anular:'anular',rel2pres:'presupuesto',tk2pres:'presupuesto',tk2fact:'factura',j2fact:'factura',calqfull:'abrir',calqets:'etiqueta',jstate:'check',sig:'firma',close:'x',save:'check'};
 const icAct=a=>ICACT[String(a||'').split(':')[0]]||'';
 /* Fichas con íconos (12/11, Christian: «más íconos en vez de palabras»):
    arriba a la derecha quedan ⋯ (lo que no es guardar: Duplicar, Copiar texto, Descargar PDF, Eliminar…), ✓ (guardar) y ✕ (cerrar).
@@ -7486,7 +7486,7 @@ relToolsHtml=function(r){
   if(readonly)return'';
   const t=(ico,txt,attrs,pri)=>`<button type="button" class="rtt${pri?' pri':''}" ${attrs}>${ic(ico)}<span>${txt}</span></button>`,
     up=(ico,txt,attrs,pri)=>`<label class="rtt upl${pri?' pri':''}">${ic(ico)}<span>${txt}</span><input type="file" accept="image/*" ${attrs} data-up="relfoto"></label>`;
-  return`<div class="reltools rt2" role="toolbar" aria-label="Herramientas del relevamiento">${AS?up('foto','Foto','capture="environment"',1)+up('galeria','Galería','multiple'):''}${t('sumar','Ítem','data-act="riadd"')}${AS?t('editar','Croquis','data-act="croquis"'):''}<button type="button" class="rtt${r.geo?' on':''}" data-act="relgeo" id="relGeoBtn">${relGeoIn(r.geo?'Guardada':'Ubicación')}</button>${t('compartir','Compartir','data-act="relshare" title="Copiar o compartir como texto"')}</div>`;
+  return`<div class="reltools rt2" role="toolbar" aria-label="Herramientas del relevamiento">${AS?up('foto','Foto','capture="environment"',1)+up('galeria','Galería','multiple'):''}${t('sumar','Ítem','data-act="riadd"')}${AS?t('editar','Croquis','data-act="croquis"'):''}<button type="button" class="rtt${r.geo?' on':''}" data-act="relgeo" id="relGeoBtn">${relGeoIn(r.geo?'Guardada':'Ubicación')}</button>${t('compartir','Compartir','data-act="relshare" title="Compartir en PDF, con las fotos"')}</div>`;
 };
 /* === fin 1.51x === */
 /* === 1.52a · identidad Olumi === */
@@ -10590,7 +10590,7 @@ function sheetRel(id,p){
     <section class="rel"><h3>Ítems relevados <span class="muted" id="riCount">${r.items.length?'· '+r.items.length:''}</span></h3><div id="relItems">${relItemsHtml(r.items)}</div>${readonly?'':'<div class="actions"><button type="button" class="btn" data-act="riadd">+ Ítem</button><button type="button" class="btn ghost" data-act="rimat" title="Lo que se termina de definir en la oficina: grampas, caños, conectores…">+ Material</button></div>'}${prodDatalist()}<input type="file" id="riFile" accept="image/*" capture="environment" data-up="rifoto" hidden></section>
     ${relGeoHtml(r)?`<section class="rel">${relGeoHtml(r)}</section>`:''}`/* 1.53o: sin el bloque «Cantidades» (cámaras…): no se usaba; lo cargado antes queda guardado */;
   body+=relPlanosHtml(id,r);
-  return sheetFrame('Relevamiento',id?(r.titulo||'Relevamiento'):'Nuevo relevamiento',body,{del:!!id,extra:has('presupuestos')&&!readonly?'<button class="btn" data-act="rel2pres">Armar presupuesto</button>':''});
+  return sheetFrame('Relevamiento',id?(r.titulo||'Relevamiento'):'Nuevo relevamiento',body,{del:!!id,extra:(has('presupuestos')&&!readonly?'<button class="btn" data-act="rel2pres">Armar presupuesto</button>':'')+(readonly?'<button class="btn" data-act="relshare">Relevamiento en PDF</button>':'')+'<button class="btn" data-act="relcopy">Copiar texto</button>'});
 }
 async function relEnsureSaved(){if(SH&&SH.id)return SH.id;const nid=await saveRel(false);if(nid){SH.id=nid;const t=$('#shTitle');if(t)t.innerHTML=`<span class="kind">Relevamiento</span>${esc(D.relevamientos[nid].titulo||'Relevamiento')}`}return nid}
 async function campoAct(k,el,arg){
@@ -10634,6 +10634,41 @@ function relText(r){
 async function relShare(){if(!RELJ)return;const r={...RELJ,...readForm(RELF()),items:relItemsClean(relReadItems())};const t=relText(r);
   if(navigator.share){try{await navigator.share({title:r.titulo||'Relevamiento',text:t});return}catch(e){if(e&&e.name==='AbortError')return}}
   try{await navigator.clipboard.writeText(t);toast('Texto copiado: pegalo en WhatsApp o en un email.')}catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('Texto copiado')}catch(_){toast('No se pudo copiar')}ta.remove()}}
+/* === 1.54b · Compartir el relevamiento en PDF, con las fotos de cada zona (Christian 2/12: «cómo comparto estas cosas, tendría que dejar bajar un PDF»).
+   En el teléfono abre la hoja de compartir con el PDF adjunto (WhatsApp, Mail); en la compu lo baja. El texto para pegar queda en ⋯ › Copiar texto. === */
+async function pdfRel(r,id){
+  const d=pdfNew();pdfPage(d);const c=D.clientes[r.clienteId]||{},pr=pryName(r.proyectoId),quien=r.responsable?personName(r.responsable).replace(' (vos)',''):'';
+  await pdfHead(d,'Relevamiento','',fdateL(r.fecha),quien?['Relevó: '+quien]:[]);
+  pdfPara(d,r.titulo||'Relevamiento',{size:16,bold:true,lh:20,gap:8});
+  pdfBox(d,[{t:'CLIENTE',size:7.5,color:d.muted},{t:(c.nombre||'Sin cliente')+(c.rut?'  ·  RUT/CI '+c.rut:''),bold:true},{t:[r.direccion||c.direccion,r.contacto?'Contacto: '+r.contacto:''].filter(Boolean).join('  ·  ')},...(pr?[{t:'Proyecto: '+pr}]:[])].filter(l=>l.t));
+  const items=relItemsClean(r.items),cable=r2(items.reduce((a,it)=>a+ritMetros(ritDesc(it)),0)),j=n0(r.jornales),cw=pdfCW(d)/4;
+  [['Servicio',r.servicio||'—'],['Jornales estimados',j?r2(j).toLocaleString('es-UY'):'—'],['Dificultad',(r.dificultad||'Normal').replace(/ \(.*\)$/,'')],['Cable estimado',cable?cable.toLocaleString('es-UY')+' m':'—']].forEach(([k,v],i)=>{pdfText(d,d.m.l+cw*i,d.y+8,k.toUpperCase(),{size:7.5,color:d.muted});pdfText(d,d.m.l+cw*i,d.y+23,String(v),{size:11,bold:true})});d.y+=40;
+  const foto=async f=>pdfImgFrom(await dataUrlOf(f.id,1000),1000),fotos=async l=>(await Promise.all((l||[]).slice(0,24).map(foto))).filter(Boolean);
+  if(items.length){
+    const g=[];items.forEach(it=>{const k=(it.ubic||'').trim();let x=g.find(y=>y.k===k);if(!x){x={k,l:[]};g.push(x)}x.l.push(it)});
+    pdfNeed(d,60);d.y+=6;pdfPara(d,'Ítems relevados',{size:13,bold:true,lh:18,gap:2});pdfLine(d,d.m.l,d.y,d.W-d.m.r,d.y,{w:.8});d.y+=4;
+    for(const z of g){pdfNeed(d,z.l.some(it=>(it.fotos||[]).length)?190:70);pdfH2(d,z.k||'Sin zona');
+      for(const it of z.l){const t=ritDesc(it).trim(),m=ritMetros(t);if(t)pdfPara(d,t,{size:10,gap:2});if(m)pdfPara(d,`Aprox. ${m.toLocaleString('es-UY')} m de cable`,{size:8.5,color:d.muted,gap:4});
+        const im=await fotos(it.fotos);if(im.length){d.y+=2;pdfPhotos(d,im)}d.y+=4}}}
+  const obs=htmlToPlain(ritSinBloque(r.notas||'')).trim();
+  if(obs){pdfH2(d,'Observaciones');pdfPara(d,obs,{size:10})}
+  const q=(RSERV[r.servicio]||[]).filter(f=>(r.q||{})[f.k]).map(f=>f.t==='checkbox'?f.l:`${f.l}: ${(r.q||{})[f.k]}`);
+  if(q.length){pdfH2(d,'Datos del servicio');pdfPara(d,q.join('\n'),{size:10})}
+  const gen=await fotos(r.fotos);if(gen.length){pdfNeed(d,180);pdfH2(d,'Fotos');pdfPhotos(d,gen)}
+  const pls=id?relPlanos(id):[];if(pls.length){pdfH2(d,'Planos y croquis');pdfPara(d,pls.map(p=>{const s=planStats(p),mt=Object.values(s.metros).reduce((a,b)=>a+b,0);return`${p.nombre||'Plano'}${s.total?` · ${s.total} punto${s.total===1?'':'s'}`:''}${mt?' · '+fmtM(mt):''}`}).join('\n'),{size:10});pdfPara(d,'Los planos con sus marcas se ven en Olumi.',{size:8.5,color:d.muted})}
+  if(r.geo){pdfH2(d,'Ubicación');pdfPara(d,`maps.google.com/?q=${r.geo.lat},${r.geo.lng}`,{size:10})}
+  d.y+=16;pdfPara(d,'Relevamiento hecho con Olumi.',{size:8.5,color:d.muted});
+  return pdfBytes(d);
+}
+const relDatos=()=>({...RELJ,...readForm(RELF()),items:relItemsClean(relReadItems())});
+relShare=async function(){if(!RELJ)return;const r=relDatos();toast('Armando el PDF con las fotos…');let u8=null;
+  try{u8=await pdfRel(r,SH&&SH.id)}catch(e){console.error('pdfRel',e)}
+  if(!u8){toast('No se pudo armar el PDF. Probá ⋯ › Copiar texto.');return}
+  await savePdf(`Relevamiento - ${r.titulo||cliName(r.clienteId)||'sin título'} - ${String(r.fecha||today()).slice(0,10)}`,u8)};
+async function relCopiar(){if(!RELJ)return;const t=relText(relDatos());
+  try{await navigator.clipboard.writeText(t);toast('Texto copiado: pegalo en WhatsApp o en un correo.')}catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('Texto copiado')}catch(_){toast('No se pudo copiar')}ta.remove()}}
+{const _c=campoAct;campoAct=async function(k,el,arg){if(k==='relcopy'){await relCopiar();return true}return _c(k,el,arg)}}
+/* === fin 1.54b === */
 function relItemsToLines(r,mon,out){
   const isM=s=>/\b(m|mts?|metros?)\b/i.test(s||'');
   (r.items||[]).forEach(it=>{if(!it.desc)return;const cant=n0(it.cant)||1;const q=qn(it.desc);
