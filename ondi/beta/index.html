@@ -909,7 +909,7 @@ function siteHead() { const st = S.site, l = linksOf(st);
   return `<div class="shead">${staff() ? `<button class="volver" data-nav="clientes" aria-label="Volver a Clientes" title="Volver a Clientes">${IC.volver}</button>` : ''}<div class="stit"><h1>${esc(st.name)}</h1>${sub ? `<p>${esc(sub)}</p>` : ''}</div></div>`; }
 function siteView() { const tabs = staff() ? [['maqueta', 'Maqueta'], ['equipos', 'Equipos'], ['doc', 'Documentación'], ['integ', 'Integraciones'], ['accesos', 'Accesos'], ['datos', 'Datos']] : [['maqueta', 'Maqueta'], ['equipos', 'Equipos']];
   return `<div class="wrap wide sitio"><div id="sitehead">${siteHead()}</div><div class="srow"><div class="tabs" role="tablist">${tabs.map(([k, n]) => `<button role="tab" data-tab="${k}" aria-selected="${S.tab === k}">${n}</button>`).join('')}</div>${S.tab === 'maqueta' ? `<div class="maqbar" id="maqbar">${maqBar()}</div>` : ''}</div>
-    ${S.tab === 'maqueta' ? `<div class="maq" id="maqbox"></div>` : S.tab === 'equipos' ? equiposView() : S.tab === 'doc' && staff() ? docView() : S.tab === 'integ' ? integView() : S.tab === 'accesos' ? accesosView() : datosView()}</div>`; }
+    ${S.tab === 'maqueta' ? `<div class="maq" id="maqbox"></div>` : S.tab === 'equipos' ? equiposView() : S.tab === 'doc' && staff() ? docView() : S.tab === 'integ' ? integCliView() : S.tab === 'accesos' ? accesosView() : datosView()}</div>`; }
 
 /* maqueta */
 let MAQ = null, maqT = null;
@@ -1082,7 +1082,7 @@ function cloudBlock(st, k) { const B = BR[k], u = (st.data && st.data[k]) || {},
   const s3 = linked ? `<p><span class="pill ok">Enlazado</span> con <b>${esc(u.nombre || u.siteId)}</b>${u.at ? ' · ' + esc(fmtD(u.at)) : ''}.</p><div class="acts"><button class="btn" data-tab="equipos">Ver los equipos</button>${editor() ? `<button class="btn danger" data-unlink="${k}">Desenlazar</button>` : ''}</div>` : '<p>Cuando elijas el sitio, los equipos aparecen en la pestaña Equipos.</p>';
   return `<div class="card pad"><div class="bhead" style="margin-bottom:14px"><span class="mark" style="background:${B.c}">${B.ab}</span><div><h2 style="margin:0">${B.n}</h2><span class="muted" style="font-size:13px">${linked ? 'Enlazado' : 'Sin enlazar'}</span></div></div>
     <div class="steps">${step(1, kUse ? 'done' : 'now', 'Cuenta', s1)}${step(2, linked ? 'done' : kUse ? 'now' : '', 'Sitio', s2)}${step(3, linked ? 'done' : '', 'Listo', s3)}</div></div>`; }
-function integView() { const st = S.site, M = S.man[st.id], F = S.manForm;
+function integCliView() { const st = S.site, M = S.man[st.id], F = S.manForm;   // la pestaña Integraciones de un cliente (la de la organización es integView)
   if (M === undefined) { setTimeout(async () => { await loadMan(st); if (S.site === st && S.tab === 'integ') render(); }, 0); }
   const agentes = BRANDS.filter(b => !b.ready);
   const form = F ? `<form class="form" data-do-f="man" style="margin-top:6px"><div class="form2">
