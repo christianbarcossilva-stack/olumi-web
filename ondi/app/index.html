@@ -1664,10 +1664,12 @@ function docH() { const D = S.doc, st = (D && D.site && String(D.site).startsWit
     cajas: () => (W.cajas = W.cajas || {}), caja: id => { if (!(W.cajas || {})[id]) return; D.caja = id; D.cid = null; D.hist = false; docPaint(); },
     puntas: () => [...docRacks(W, D.idx).map(r => [r.id, r.id]), ...Object.entries(W.cajas || {}).map(([k, x]) => [k, k + ' · ' + CAJT[x.t][0] + (x.nombre ? ' · ' + x.nombre : '')])],
     acciones: cid => { const r = docRacks(W, D.idx).find(x => x.id === cid), full = $('#docbox') && $('#docbox').classList.contains('full');
-      return `<button class="red-b docback" data-r="acc" data-v="volver">${DIC.back}<span>Racks</span></button><button class="red-b ico" data-r="acc" data-v="full" title="${full ? 'Salir de pantalla completa (Esc)' : 'Pantalla completa'}" aria-label="${full ? 'Salir de pantalla completa' : 'Pantalla completa'}">${full ? DIC.chico : DIC.grande}</button>`
+      return `${innerWidth > 860 && docW() ? '' : `<button class="red-b docback" data-r="acc" data-v="volver" title="Ver la lista de racks">${DIC.back}<span>Racks</span></button>`}<button class="red-b ico" data-r="acc" data-v="full" title="${full ? 'Salir de pantalla completa (Esc)' : 'Pantalla completa'}" aria-label="${full ? 'Salir de pantalla completa' : 'Pantalla completa'}">${full ? DIC.chico : DIC.grande}</button>`
         + (r && r.sin ? `<button class="red-b pri" data-r="acc" data-v="ir">Ubicar en la maqueta</button>` : `<button class="red-b" data-r="acc" data-v="ir">Ver en la maqueta</button>`); },
     menu: () => siteEd() ? [['borrar', 'Sacar este rack de la documentación']] : [],
-    accion: (v, b) => { if (v === 'volver') { D.cid = null; docPaint(); } else if (v === 'ir') docIr(D.cid); else if (v === 'full') docFull(); else if (v === 'borrar') docPedirBorrar(D.cid); } }; }
+    accion: (v, b) => { if (v === 'volver') { if (innerWidth > 860) docW(S.docWant || 300); else D.cid = null; docPaint(); } else if (v === 'ir') docIr(D.cid); else if (v === 'full') docFull(); else if (v === 'borrar') docPedirBorrar(D.cid); } }; }
+// al cruzar el ancho de celular se vuelve a pintar: cambia si «Racks» hace falta
+{ let ancho = innerWidth > 860; addEventListener('resize', () => { const a = innerWidth > 860; if (a !== ancho) { ancho = a; if (S.doc && S.tab === 'doc' && $('#docbox')) docPaint(); } }); }
 // pantalla completa: la documentación ocupa toda la pantalla (sin el menú de la app); Esc vuelve
 function docFull(on) { const box = $('#docbox'); if (!box) return; on = on == null ? !box.classList.contains('full') : on; box.classList.toggle('full', on); document.documentElement.classList.toggle('docfull', on);
   try { if (on && !document.fullscreenElement && box.requestFullscreen) box.requestFullscreen().catch(() => {}); else if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch (e) {} docPaint(); }
