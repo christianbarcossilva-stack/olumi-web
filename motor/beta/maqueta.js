@@ -127,8 +127,8 @@ export async function abrirMaqueta(o) {
     const g = objs.get(p.id), h = g && g.userData.hoja; if (h) { h.obj = quiero ? h.ang : 0; HOJAS.add(h); motor.dirty = true; } return quiero; }
   // ir a verlo de cerca, de frente y un poco del lado contrario a la puerta, a la altura del medio
   function verDentro(p) { const g = objs.get(p.id), h = g && g.userData.hoja; if (!h) { elegir(p, true); return; } g.updateMatrixWorld(true);
-    const c = h.piv.parent.localToWorld(new THREE.Vector3(0, h.piv.position.y, h.piv.position.z)), tg = Math.tan(motor.cam.fov * Math.PI / 360), d = Math.max(1.1, Math.min(7, 1.7 * Math.max((h.alto || 1) / 2 / tg, (h.ancho || 0.6) * 2 / 2 / (tg * Math.max(0.3, motor.cam.aspect)))));   // entra el alto, y de ancho el gabinete con la puerta abierta
-    motor.C.min = Math.min(motor.C.min, 0.8); motor.ir({ tx: c.x, tz: c.z, ty: c.y, yaw: g.rotation.y + 0.38 * (h.lado || 1), pitch: 0.14, d }, 1.2); }
+    const c = h.piv.parent.localToWorld(new THREE.Vector3(0, h.piv.position.y, h.piv.position.z)), tg = Math.tan(motor.cam.fov * Math.PI / 360), d = Math.max(0.5, Math.min(7, 1.7 * Math.max((h.alto || 1) / 2 / tg, (h.ancho || 0.6) * 2 / 2 / (tg * Math.max(0.3, motor.cam.aspect)))));   // entra el alto, y de ancho el gabinete con la puerta abierta
+    motor.C.min = Math.min(motor.C.min, Math.min(0.8, d * 0.8)); motor.ir({ tx: c.x, tz: c.z, ty: c.y, yaw: g.rotation.y + 0.38 * (h.lado || 1), pitch: 0.14, d }, 1.2); }
   motor.cada.push(dt => { if (!HOJAS.size) return false; const q = matchMedia('(prefers-reduced-motion: reduce)').matches;
     for (const h of HOJAS) { const r = h.piv.rotation, d = h.obj - r.y; if (q || Math.abs(d) < 0.003) { r.y = h.obj; HOJAS.delete(h); } else r.y += d * Math.min(1, dt * 6); } return true; });
 
