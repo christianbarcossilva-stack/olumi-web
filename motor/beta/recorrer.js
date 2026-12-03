@@ -93,6 +93,17 @@ export function recorrer(M) {
   // choca de frente o de costado: prueba el paso girado de a 15° hacia los dos lados, con el largo que le toca (coseno), y se queda con el primero libre
   function desliza(paso) { const a0 = Math.atan2(R.vz, R.vx); for (let k = 1; k <= 5; k++) for (const s of [1, -1]) { const a = a0 + s * k * 0.2618, l = paso * Math.cos(k * 0.2618), px = R.x + Math.cos(a) * l, pz = R.z + Math.sin(a) * l; if (!choca(px, pz)) { R.x = px; R.z = pz; const v = Math.hypot(R.vx, R.vz) * Math.cos(k * 0.2618); R.vx = Math.cos(a) * v; R.vz = Math.sin(a) * v; return true; } } return false; }
   // ¿ese punto del aire queda tapado para la cámara? (no cuenta lo que está escondido arriba del piso donde uno camina)
+  // lo que se ve cerca del muñeco (se renueva cada 0,3 s): la cámara no se mete adentro de nada visible aunque no choque (escalones, zancas, barandas)
+  const RAY = new THREE.Raycaster(), RO = new THREE.Vector3(), RD = new THREE.Vector3(); let cercaT = 0, cercaL = [];
+  const visto3 = o => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; };
+  const opaco = h => { const m = Array.isArray(h.object.material) ? h.object.material[h.face ? h.face.materialIndex : 0] : h.object.material; return !(m && (m.transparent && (m.opacity ?? 1) < 0.6 || m.visible === false)) && !h.object.userData.noTapa && !(h.object.isSprite || h.object.isPoints || h.object.isLine); };
+  function cercanos(t) { if (t - cercaT < 300) return cercaL; cercaT = t; cercaL = [];
+    for (const g of objs.values()) { const p = g.userData.pieza; if (!g.visible || !p || p.t === 'persona' || p.t === 'fibra') continue; let b = g.userData._bb; if (!b || g.userData._bbM !== g.matrixWorld.elements[12] + ',' + g.matrixWorld.elements[14]) { b = g.userData._bb = new THREE.Box3().setFromObject(g); g.userData._bbM = g.matrixWorld.elements[12] + ',' + g.matrixWorld.elements[14]; }
+      if (b.isEmpty() || b.max.x - b.min.x > 600 || b.max.z - b.min.z > 600) continue; if (R.x < b.min.x - 7 || R.x > b.max.x + 7 || R.z < b.min.z - 7 || R.z > b.max.z + 7) continue; cercaL.push(g); }
+    return cercaL; }
+  function rayoCam(t, ox, oy, oz, ux, uy, uz, largo) { const L = cercanos(t); if (!L.length) return largo; RO.set(ox, oy, oz); RD.set(ux, uy, uz); RAY.set(RO, RD); RAY.near = 0.25; RAY.far = largo + 0.3;
+    for (const h of RAY.intersectObjects(L, true)) { if (h.object === R.g || (R.ob && h.object.parent && h.object.parent === R.ob) || !visto3(h.object) || !opaco(h)) continue; let av = false; for (let q = h.object; q; q = q.parent) if (q === R.g) { av = true; break; } if (av) continue; return Math.max(0.6, h.distance - 0.3); }
+    return largo; }
   function tapa(x, y, z) { const L = R.hash.get(Math.floor(x / 8) + ',' + Math.floor(z / 8));
     if (L) for (const { P, c, w } of L) { if (P.g.userData.pieOculto || y < w.y0 - 0.1 || y > w.y1 + 0.15 || x < w.x0 - 0.15 || x > w.x1 + 0.15 || z < w.z0 - 0.15 || z > w.z1 + 0.15) continue; const [lx, lz] = enMarco(P, x, z); if (enCaja(c, lx, lz, 0.15, y - P.oy, y - P.oy)) return true; }
     for (const Q of R.piezas) { if (Q.g.userData.pieOculto || x < Q.b.min.x || x > Q.b.max.x || z < Q.b.min.z || z > Q.b.max.z) continue; const oculto = Q.g === R.dentro, [lx, lz] = enMarco(Q.P, x, z), yy = y - Q.P.oy;
@@ -218,7 +229,7 @@ export function recorrer(M) {
     // cámara: sigue al muñeco a la altura del pecho (o de los ojos) y se acerca si hay algo en el medio
     const hom = motor.mirando && !R.ojos ? Math.min(0.5, C.d * 0.14) : 0, hx0 = Math.cos(C.yaw) * hom, hz0 = -Math.sin(C.yaw) * hom, hl = hom && !tapa(R.x + hx0, R.y + 1.5, R.z + hz0), hx = hl ? hx0 : 0, hz = hl ? hz0 : 0;
     const alt = R.y + (R.ojos ? 1.62 : hom ? 1.55 : 1.35), kk = Math.min(1, dt * (R.ojos ? 28 : 9)); C.tx += (R.x + hx - C.tx) * kk; C.tz += (R.z + hz - C.tz) * kk; C.ty = (C.ty || 0) + (alt - (C.ty || 0)) * Math.min(1, dt * (R.ojos ? 22 : 9));
-    let quiere = R.dist; if (!R.ojos && R.viaje <= 0) { const cp = Math.cos(C.pitch), ux = cp * Math.sin(C.yaw), uy = Math.sin(C.pitch), uz = cp * Math.cos(C.yaw); for (let s = 0.5; s <= R.dist; s += 0.25) if (tapa(R.x + hx + ux * s, alt + uy * s, R.z + hz + uz * s)) { quiere = Math.max(0.6, s - 0.35); break; } }
+    let quiere = R.dist; if (!R.ojos && R.viaje <= 0) { const cp = Math.cos(C.pitch), ux = cp * Math.sin(C.yaw), uy = Math.sin(C.pitch), uz = cp * Math.cos(C.yaw); for (let s = 0.5; s <= R.dist; s += 0.25) if (tapa(R.x + hx + ux * s, alt + uy * s, R.z + hz + uz * s)) { quiere = Math.max(0.6, s - 0.35); break; } quiere = Math.min(quiere, rayoCam(t, R.x + hx, alt, R.z + hz, ux, uy, uz, quiere)); }
     if (R.viaje <= 0) { C.d += (quiere - C.d) * Math.min(1, dt * (quiere < C.d ? 14 : 5)); R.puesta = C.d; }
     R.g.visible = !R.ojos && C.d > 0.85; R.g.position.set(R.x, R.y, R.z); R.g.rotation.y = R.rumbo;
     if (marca.visible) { marca.material.opacity = 0.55 + 0.35 * Math.sin(t * 0.008); marca.position.y = R.y + 0.12; }

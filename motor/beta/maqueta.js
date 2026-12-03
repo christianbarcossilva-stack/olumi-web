@@ -19,7 +19,7 @@ import { ve, dominio, DOMINIOS } from '../plano.js?v=3';
 import { svg } from './iconos.js?v=5';
 import { construir } from './construir.js?v=70';
 import { juego } from './juego.js?v=8';
-import { recorrer } from './recorrer.js?v=26';
+import { recorrer } from './recorrer.js?v=27';
 import { transito } from './transito.js?v=70';
 import { extras } from './extras.js?v=5';
 
@@ -253,6 +253,16 @@ export async function abrirMaqueta(o) {
     el.className = 'metq' + (T.equipo ? ' eq ' + ctx.estado(p) : ''); el.innerHTML = T.equipo ? `<i></i><span>${esc(txt || T.n)}</span>` : `<span>${esc(txt)}</span>${subt.get(p.id) ? `<small>${esc(subt.get(p.id))}</small>` : ''}`; }
   function rotulos(id) { for (const e of etq) if (e.p.puerta === id) { const T = TIPOS[e.p.t]; rotulo(e.el, e.p, T, T.etiqueta({ ...T.def, ...e.p })); e.w = 0; } motor.dirty = true; }
   let lejosAntes = null;
+  // recorriendo: un nombre que queda del otro lado de una pared, un techo o un galpón no se muestra (si no, se ven «a través» de las paredes estando adentro)
+  const TRY = new THREE.Raycaster(), TO = new THREE.Vector3(), TD = new THREE.Vector3(); let tapT = 0;
+  const cajaEtq = g => { const k = g.matrixWorld.elements[12] + ',' + g.matrixWorld.elements[14] + ',' + g.children.length; if (!g.userData._bb || g.userData._bbM !== k) { g.userData._bb = new THREE.Box3().setFromObject(g); g.userData._bbM = k; } return g.userData._bb; };
+  const opacoH = h => { const m = Array.isArray(h.object.material) ? h.object.material[h.face ? h.face.materialIndex : 0] : h.object.material; if (!m || m.visible === false || (m.transparent && (m.opacity ?? 1) < 0.6) || h.object.isSprite || h.object.isLine || h.object.isPoints) return false; for (let q = h.object; q; q = q.parent) if (!q.visible) return false; return true; };
+  function revisarTapadas(t) { if (t - tapT < 250) return; tapT = t; const R = RC.R, ox = R.x, oy = (R.y || 0) + 1.6, oz = R.z;
+    for (const e of etq) { if (e.fuera !== false) { e.oculta = false; continue; } const dx = e.v.x - ox, dy = e.v.y - oy, dz = e.v.z - oz, L = Math.hypot(dx, dy, dz); if (L < 1.2) { e.oculta = false; continue; }
+      const x0 = Math.min(ox, e.v.x), x1 = Math.max(ox, e.v.x), z0 = Math.min(oz, e.v.z), z1 = Math.max(oz, e.v.z), cand = [];
+      for (const g of objs.values()) { const q = g.userData.pieza; if (!g.visible || !q || q === e.p || q.t === 'fibra' || q.t === 'persona') continue; const b = cajaEtq(g); if (b.isEmpty() || b.max.x < x0 || b.min.x > x1 || b.max.z < z0 || b.min.z > z1) continue; cand.push(g); }
+      let tap = false; if (cand.length) { TO.set(ox, oy, oz); TD.set(dx / L, dy / L, dz / L); TRY.set(TO, TD); TRY.near = 0.3; TRY.far = L - 0.6; for (const h of TRY.intersectObjects(cand, true)) if (opacoH(h)) { tap = true; break; } }
+      if (tap !== !!e.oculta) { e.oculta = tap; motor.dirty = true; } } }
   motor.despues.push(() => { const d = motor.C.d, lejos = d > 75, w = canvas.clientWidth, h = canvas.clientHeight, pase = RC.R.on; lbl.classList.toggle('lejos', lejos); if (lejos !== lejosAntes) { lejosAntes = lejos; for (const e of etq) e.w = 0; }
     const tope = ED.on ? 0 : Math.min(PEL.max, nivelTope());   /* mirando: los nombres de un piso de abajo que queda bajo la losa de uno de arriba no se muestran (si no, se pisan con los de arriba) */
     const losas = tope ? E.piezas.filter(q => q.t === 'recinto' && q.piso !== 'sin' && q.pts && nivelDe(q) > 0 && nivelDe(q) <= tope) : [];
@@ -263,6 +273,7 @@ export async function abrirMaqueta(o) {
       if (pase && Math.hypot(e.v.x - RC.R.x, e.v.z - RC.R.z) > (e.eq ? 16 : 70)) fuera = true;
       const el = e.p === SEL; if (el !== e.el2) { e.el2 = el; e.el.classList.toggle('elegida', el); e.w = 0; }
       e.fuera = fuera; e.sx = s.x; e.sy = s.y; e.sz = s.z; }
+    if (pase) { revisarTapadas(performance.now()); for (const e of etq) if (e.oculta && e.p !== SEL) e.fuera = true; } else for (const e of etq) e.oculta = false;
     // las que se pisan con una más cercana (o con la elegida) no se muestran
     const vis = etq.filter(e => e.fuera === false).sort((a, b) => (b.p === SEL) - (a.p === SEL) || a.sz - b.sz), puestas = [];
     for (const e of vis) { if (!e.w) { e.el.style.display = ''; e.w = e.el.offsetWidth || 80; e.h = e.el.offsetHeight || 24; }
