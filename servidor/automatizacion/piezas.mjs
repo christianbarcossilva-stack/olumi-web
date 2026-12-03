@@ -32,7 +32,13 @@ function aAnthropic(L) {
   return out;
 }
 
-export function piezas(ctx, red = fetch) {
+import { lookup } from 'node:dns/promises';
+import { isIP } from 'node:net';
+// Pedidos web hechos desde un flujo o un módulo: nunca a direcciones internas (el servidor, la red de Docker, la nube).
+const interna = (ip) => /^(0\.|10\.|127\.|169\.254\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.)/.test(ip.replace(/^::ffff:/i, '')) || /^(::1?$|f[cd]|fe80)/i.test(ip);
+const resolverDNS = async (h) => (await lookup(h, { all: true })).map((x) => x.address);
+
+export function piezas(ctx, red = fetch, resolver = resolverDNS) {
   const http = async (url, { metodo = 'POST', json, form, headers = {}, tiempo = 60 } = {}) => {
     const r = await red(url, { method: metodo, headers: json ? { 'content-type': 'application/json', ...headers } : headers, body: json ? JSON.stringify(json) : form, signal: AbortSignal.timeout(tiempo * 1000) });
     const txt = await r.text();
@@ -40,10 +46,27 @@ export function piezas(ctx, red = fetch) {
     try { return JSON.parse(txt); } catch { return txt; }
   };
   const tiene = (n) => { try { return !!ctx.clave(n); } catch { return false; } };
+  const prohibido = (m) => Object.assign(new Error(m), { sinReintento: true });
+  // Pedido web genérico: GET siempre se hace (solo lee); lo demás es un efecto (en prueba se anota y no se manda).
+  async function web({ metodo = 'GET', url, cabeceras = {}, cuerpo }) {
+    let u; try { u = new URL(url); } catch { throw prohibido('la dirección no es válida: ' + String(url).slice(0, 80)); }
+    if (!/^https?:$/.test(u.protocol) || u.username || u.password || (!u.hostname.includes('.') && !isIP(u.hostname))) throw prohibido('dirección no permitida: ' + u.host);
+    const ips = isIP(u.hostname) ? [u.hostname] : await resolver(u.hostname);
+    if (!ips.length || ips.some(interna)) throw prohibido('no se permiten pedidos a direcciones internas: ' + u.host);
+    const hacer = async () => {
+      const r = await red(u.href, { method: metodo, headers: cuerpo && !Object.keys(cabeceras).some((k) => k.toLowerCase() === 'content-type') ? { 'content-type': 'application/json', ...cabeceras } : cabeceras,
+        body: metodo === 'GET' ? undefined : cuerpo, redirect: 'manual', signal: AbortSignal.timeout(30000) });
+      const txt = (await r.text()).slice(0, 200000);
+      if (r.status >= 400) throw new Error(`${u.host} respondió ${r.status}: ${txt.slice(0, 200)}`);
+      let datos; try { datos = JSON.parse(txt); } catch { datos = txt; }
+      return { estado: r.status, datos };
+    };
+    return metodo === 'GET' ? hacer() : ctx.efecto('web', hacer, { estado: 200, datos: null }, { a: u.host, texto: `${metodo} ${u.pathname}${cuerpo ? '\n' + String(cuerpo).slice(0, 300) : ''}` });
+  }
   const evo = (ruta, json) => http((ctx.ajustes.evolution || 'http://evolution:8080') + ruta, { json, headers: { apikey: ctx.clave('evolution') } });
 
   return {
-    http,
+    http, web,
     // Pide JSON a la IA: primero Gemini, si falla Groq. Si la empresa pasó su tope del mes, devuelve null (la receta sigue sin IA).
     async ia({ sistema, usuario, temperatura = 0.2 }) {
       if (!(await ctx.sumarGasto(0))) return null;

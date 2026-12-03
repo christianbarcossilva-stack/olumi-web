@@ -181,3 +181,60 @@ test('«Llega un aviso»: arranca con lo que manda la app', async () => {
   await k.correrTodo();
   assert.match(k.almacen.R[0].detalle.resumen, /Llegó un aviso: «Cámara 4 sin imagen»/); assert.equal(k.almacen.R.at(-1).detalle.salida, 'si');
 });
+
+// ── Bloques para armar a mano (sin IA) y módulos propios ──
+function aMano(nodos, enlaces, { modo = 'real', modulos = [], dns = { 'api.ejemplo.com': ['93.184.216.34'], 'interna.ejemplo.com': ['10.0.0.5'] } } = {}) {
+  let T = Date.UTC(2026, 11, 3, 12), llamadas = [];
+  const red = async (url, o = {}) => { llamadas.push({ url, o }); if (url.includes('/functions/v1/entrada')) return { ok: true, status: 200, text: async () => JSON.stringify({ ok: true, nuevo: true, ticket: 'T-0123' }) };
+    return { ok: true, status: 200, text: async () => JSON.stringify({ ok: true, eco: o.body ? JSON.parse(o.body) : null }) }; };
+  const flujo = { id: 'fm', org_id: ORG, nombre: 'A mano', prendido: true, modo, token: 'f'.repeat(32), ajustes: {}, definicion: { nodos: [{ id: 'av', bloque: 'disparo.aviso', nombre: 'Aviso', x: 0, y: 0, ajustes: {} }, ...nodos], enlaces: [{ de: 'av', a: nodos[0].id }, ...enlaces] } };
+  const almacen = memoria({ ahora: () => T, flujos: [flujo], claves: { [ORG]: { ...CLAVES, hubspot: 'hs-123' } }, modulos });
+  const motor = crearMotor({ almacen, catalogo, plantillas, ahora: () => T, red, log: () => {}, resolver: async (h) => dns[h] || [] });
+  const correr = async (b) => { await motor.webhook('f'.repeat(32), b); for (let i = 0; i < 30 && (await motor.vuelta()); i++); };
+  return { almacen, llamadas, correr };
+}
+
+test('a mano: poner datos, pedido web y crear el pedido en Olumi, sin IA', async () => {
+  const k = aMano([
+    { id: 'p', bloque: 'datos.editar', nombre: 'Datos', x: 0, y: 0, ajustes: { valores: { saludo: 'Hola {{nombre}}', __proto__x: 'no' } } },
+    { id: 'w', bloque: 'web.pedido', nombre: 'API', x: 0, y: 0, ajustes: { metodo: 'POST', url: 'https://api.ejemplo.com/v1/{{aviso.id}}', cuerpo: '{"msg":{{saludo|json}}}', conexion: 'hubspot', guardar_en: 'api' } },
+    { id: 'o', bloque: 'olumi.crear', nombre: 'Pedido', x: 0, y: 0, ajustes: { titulo: 'Alarma {{aviso.id}}', empresa: 'Doraline', urgente: true } }],
+    [{ de: 'p', a: 'w' }, { de: 'w', a: 'o' }]);
+  await k.correr({ id: 'A7', nombre: 'Ana', de: '59891111111', texto: 'Se disparó la alarma' });
+  const api = k.llamadas.find((l) => l.url.startsWith('https://api.ejemplo.com'));
+  assert.equal(api.url, 'https://api.ejemplo.com/v1/A7'); assert.equal(api.o.method, 'POST'); assert.equal(api.o.headers.authorization, 'Bearer hs-123'); assert.equal(api.o.redirect, 'manual');
+  assert.deepEqual(JSON.parse(api.o.body), { msg: 'Hola Ana' });
+  const ol = k.llamadas.find((l) => l.url.includes('/entrada')); const c = JSON.parse(ol.o.body);
+  assert.equal(c.titulo, 'Alarma A7'); assert.equal(c.destino, 'ticket'); assert.equal(c.urgente, true); assert.equal(c.de, '+59891111111');
+  assert.match(k.almacen.R.at(-1).detalle.resumen, /Ticket T-0123/);
+  assert.deepEqual(k.almacen.R.find((r) => r.nodo === 'w').detalle.datos.api, { ok: true, eco: { msg: 'Hola Ana' } });
+});
+
+test('pedido web: nunca a direcciones internas, y en prueba solo los GET', async () => {
+  for (const url of ['http://evolution:8080/x', 'https://interna.ejemplo.com/', 'http://127.0.0.1/', 'http://169.254.169.254/latest', 'file:///etc/passwd', 'https://usuario:clave@api.ejemplo.com/']) {
+    const k = aMano([{ id: 'w', bloque: 'web.pedido', nombre: 'API', x: 0, y: 0, ajustes: { url } }], []);
+    await k.correr({ texto: 'x' });
+    const e = k.almacen.R.find((r) => r.estado === 'error');
+    assert.ok(e && e.detalle.final, url); assert.equal(k.llamadas.length, 0, url);
+  }
+  const s = aMano([{ id: 'w', bloque: 'web.pedido', nombre: 'API', x: 0, y: 0, ajustes: { metodo: 'DELETE', url: 'https://api.ejemplo.com/x' } }], [], { modo: 'sombra' });
+  await s.correr({ texto: 'x' });
+  assert.equal(s.llamadas.length, 0); assert.match(s.almacen.R.at(-1).detalle.resumen, /en prueba no se manda/);
+});
+
+test('módulo propio: se arma con campos y un pedido web, y usa la clave de la empresa', async () => {
+  const modulos = [{ slug: 'hubspot', titulo: 'HubSpot · crear contacto', conexion: 'hubspot', guardar_en: 'contacto', campos: [{ k: 'correo', l: 'Correo', t: 'texto', d: '{{aviso.email}}' }],
+    pedido: { metodo: 'POST', url: 'https://api.ejemplo.com/crm/contacts', cabeceras: { 'x-origen': 'girvo' }, cuerpo: '{"email":{{correo|json}},"nombre":{{nombre|json}}}' } }];
+  const k = aMano([{ id: 'm', bloque: 'mod.hubspot', nombre: 'Crear contacto', x: 0, y: 0, ajustes: {} }], [], { modulos });
+  await k.correr({ email: 'ana@doraline.uy', nombre: 'Ana' });
+  const r = k.llamadas[0];
+  assert.equal(r.url, 'https://api.ejemplo.com/crm/contacts'); assert.equal(r.o.headers.authorization, 'Bearer hs-123'); assert.equal(r.o.headers['x-origen'], 'girvo');
+  assert.deepEqual(JSON.parse(r.o.body), { email: 'ana@doraline.uy', nombre: 'Ana' });
+  assert.match(k.almacen.R.at(-1).detalle.resumen, /HubSpot · crear contacto: respondió 200/);
+});
+
+test('mandar un WhatsApp a mano, con aprobación', async () => {
+  const k = aMano([{ id: 'wa', bloque: 'whatsapp.enviar', nombre: 'Avisar', x: 0, y: 0, ajustes: { numero: '{{aviso.tel}}', texto: 'Alarma en {{aviso.sitio}}', aprobar: true } }], []);
+  await k.correr({ tel: '+598 99 123 456', sitio: 'Galpón 3' });
+  assert.equal(k.llamadas.length, 0); assert.equal(k.almacen.A[0].resumen, 'Mandarle un WhatsApp a +59899123456'); assert.equal(k.almacen.A[0].detalle.texto, 'Alarma en Galpón 3');
+});

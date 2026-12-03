@@ -118,6 +118,44 @@ export const BLOQUES = {
     },
   },
 
+  // ── Bloques para armar a mano, sin IA ──
+  'datos.editar': {
+    async correr(ctx, d, aj) {
+      const L = Object.entries(aj.valores || {}).filter(([k]) => /^[a-zA-Z_]\w{0,40}$/.test(k) && !['__proto__', 'constructor', 'prototype'].includes(k));
+      for (const [k, v] of L) d[k] = plantilla(v, d);
+      return { resumen: L.length ? L.slice(0, 3).map(([k]) => `${k} = «${corto(d[k], 30)}»`).join(' · ') : 'No había nada para poner' };
+    },
+  },
+  'web.pedido': {
+    async correr(ctx, d, aj) {
+      const cab = Object.fromEntries(Object.entries(aj.cabeceras || {}).filter(([k]) => k).map(([k, v]) => [k, plantilla(v, d)]));
+      if (aj.conexion) cab.authorization = 'Bearer ' + ctx.clave(aj.conexion);
+      const url = plantilla(aj.url, d), r = await ctx.p.web({ metodo: aj.metodo || 'GET', url, cabeceras: cab, cuerpo: aj.cuerpo ? plantilla(aj.cuerpo, d) : undefined });
+      d[aj.guardar_en || 'web'] = r.datos;
+      return { resumen: `${aj.metodo || 'GET'} ${new URL(url).host} → ${r._sombra ? 'en prueba no se manda' : r.estado}` };
+    },
+  },
+  'whatsapp.enviar': {
+    async correr(ctx, d, aj) {
+      const numero = plantilla(aj.numero, d).replace(/\D/g, ''), texto = plantilla(aj.texto, d).trim().slice(0, 4000);
+      if (numero.length < 8 || !texto) return { salida: 'fin', resumen: 'Falta el número o el texto' };
+      if (aj.aprobar && !ctx.sombra && !ctx.aprobado) return { espera: { resumen: `Mandarle un WhatsApp a +${numero}`, detalle: { a: numero, texto } } };
+      await ctx.p.wa.enviar(aj.instancia || d.instancia, numero, texto);
+      return { resumen: `${ctx.sombra ? 'Habría mandado' : 'Mandó'} a +${numero}: «${corto(texto, 60)}»` };
+    },
+  },
+  'olumi.crear': {
+    async correr(ctx, d, aj) {
+      const de = plantilla(aj.contacto, d).replace(/[^\d@.a-z_-]/gi, ''), empresa = plantilla(aj.empresa, d).trim(), tipo = aj.tipo || 'soporte', urg = !!aj.urgente;
+      const r = (await ctx.p.olumi({ modo: 'registrar', registrar: true, autor: 'cliente', de: /^\d+$/.test(de) ? '+' + de : de, nombre: plantilla(aj.nombre, d), empresa,
+        texto: plantilla(aj.texto, d), titulo: corto(plantilla(aj.titulo, d), 60), resumen: corto(plantilla(aj.resumen, d), 400), intencion: tipo, tema: tipo, carril: tipo, tipoEntrada: TIPO[tipo],
+        tipo: urg ? 'emergencia' : 'consulta', urgente: urg, urgencia: urg ? 'alta' : 'media', destino: empresa ? 'ticket' : 'bandeja', canal: d.jid ? 'whatsapp' : 'otro', origen: aj.origen || 'Girvo' })) || {};
+      d.pedido = { nuevo: !!r.nuevo, ticket: r.ticket || '', respuesta: r.respuesta || '' };
+      if (!r.ok) return { salida: 'fin', resumen: 'Olumi no lo anotó' };
+      return { resumen: `${empresa ? 'Ticket' : 'Bandeja'} ${r.ticket || ''} (${r.nuevo ? 'nuevo' : 'sumado al abierto'})` };
+    },
+  },
+
   // Un agente piensa con sus instrucciones, su memoria y sus herramientas. Si algo necesita aprobación, el flujo espera el OK.
   'ia.agente': {
     async correr(ctx, d, aj) {
@@ -186,3 +224,18 @@ export const BLOQUES = {
     },
   },
 };
+
+// Módulos propios: integraciones que se arman desde la página (como los nodos de n8n), sin escribir código.
+// Un módulo es un pedido web con campos: los campos se completan en cada paso y entran en la dirección, las cabeceras y el cuerpo con {{campo}}.
+export function moduloImpl(m) {
+  return {
+    async correr(ctx, d, aj) {
+      const v = Object.fromEntries(Object.entries(aj).map(([k, x]) => [k, typeof x === 'string' ? plantilla(x, d) : x])), base = { ...d, ...v }, p = m.pedido || {};
+      const cab = Object.fromEntries(Object.entries(p.cabeceras || {}).filter(([k]) => k).map(([k, x]) => [k, plantilla(x, base)]));
+      if (m.conexion) cab[p.auth_cabecera || 'authorization'] = (p.auth_prefijo ?? 'Bearer ') + ctx.clave(m.conexion);
+      const r = await ctx.p.web({ metodo: p.metodo || 'POST', url: plantilla(p.url, base), cabeceras: cab, cuerpo: p.cuerpo ? plantilla(p.cuerpo, base) : undefined });
+      d[m.guardar_en || m.slug] = r.datos;
+      return { resumen: `${m.titulo}: ${r._sombra ? 'en prueba no se manda' : 'respondió ' + r.estado}` };
+    },
+  };
+}
