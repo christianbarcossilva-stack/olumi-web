@@ -567,17 +567,35 @@ function plano3d(html, HH, quitar) { const box = document.createElement('div'); 
     sv.removeAttribute('class'); sv.setAttribute('style', ''); sv.setAttribute('width', 700); sv.setAttribute('height', HH); sv.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); return new XMLSerializer().serializeToString(sv); }
   finally { box.remove(); } }
 // el gabinete para el 3D: el dibujo desplegado (placa y paredes) y dónde va cada cosa en cm; r es el recorte de su frente en el dibujo
-function gab3d(H, cid) { const c = H.cabs[cid]; if (!c || !c.dim) return null; const G = gabGeo(c, true), svg = plano3d(frenteGab(H, { cid, gv: 'todo', zoom: 1, sel: null, tab: 'frente' }), G.HH, '.g-pnom, .g-pie, .g-regla, .g-num');
+// lo que el 3D necesita para dibujar a mano el frente de cada equipo: familia, marca y modelo, y dónde está cada boca (u, v: 0 a 1 dentro de su frente)
+const fam3d = it => { const K = CAT[it.type] || {}, t = tb(it); if (it.rot || K.apo || K.mc || K.gw) return null; if (K.fo) return 'ppf'; if (K.pp) return 'ppc'; if (esSW(it)) return 'sw';
+  return { org: 'org', blank: 'tapa', ups: 'ups', pdu: 'pdu', shelf: 'band', nvr: 'nvr', srv: 'srv', odf: 'odf', fw: 'sw', gw: 'sw' }[t] || null; };
+function bocas3d(H, c, it, P0, T0, r) { const K = CAT[it.type] || {}, L = [];
+  for (const p of puertos(it.type, it)) { const q = P0[it.iid + ':' + p.id]; if (!q) continue; const inf = pd(c, it.iid, p.id), l = lk(c, it.iid, p.id);
+    const plug = l ? pcCol(H, c, l) : (inf.dev || inf.txt) && !esPP(it) ? (COL[inf.col] || COL.azul)[1] : '';
+    L.push({ pid: p.id, k: p.k, n: p.n, con: p.con || K.con || '', apc: !!p.apc, slot: p.slot, u: (q[0] - r[0]) / r[2], v: (q[1] - r[1]) / r[3], plug, hilo: inf.fib ? [inf.fib[1], hiloCol(inf.fib[1])[1]] : null, poe: !!(K.poe ? p.n <= K.poe : K.rj && /PoE/i.test(K.n || '')) && p.k === 'rj' }); }
+  for (const id in T0 || {}) if (id.startsWith(it.iid + ':')) { const q = T0[id], pid = id.slice(it.iid.length + 1); L.push({ pid, k: 'tom', n: +pid.slice(1), u: (q[0] - r[0]) / r[2], v: (q[1] - r[1]) / r[3], plug: (pd(c, it.iid, pid).pw ? (COL[pd(c, it.iid, pid).col] || COL.negro)[1] : '') }); }
+  return L; }
+const eq3d = (H, c, it, P0, T0, r) => { const K = CAT[it.type] || {}, f = fam3d(it); return { fam: f, marca: K.marca || '', modelo: K.modelo || '', etq: it.name || '', sub: f === 'sw' ? [K.rj ? K.rj + (K.poe || /PoE/i.test(K.n || '') ? ' PoE' : '') : '', K.sfp ? K.sfp + (K.x ? ' SFP+' : ' SFP') : ''].filter(Boolean).join(' · ') : f === 'ppc' ? 'Cat 6 · ' + (K.rj || '') : f === 'ppf' ? (K.mod ? 'Modular' : (K.fo || '') + ' ' + (K.con || '')) : '', bocas: bocas3d(H, c, it, P0, T0, r) }; };
+// cables del rack o gabinete: patch cords (de boca a boca), cables que salen (equipo sin patchera) y, en el gabinete, los de poder (de la toma al equipo)
+function cables3d(H, c, PW) { const L = c.links.map(l => ({ a: l[0], b: l[1], col: pcCol(H, c, l), fo: [l[0], l[1]].some(e => e[1][0] === 'f' || (e[1][0] === 's' && pd(c, e[0], e[1]).fib)) }));
+  for (const it of c.items) { if (esPP(it) || !CAT[it.type]) continue; for (const p of puertos(it.type, it)) { if (p.k !== 'rj' || lk(c, it.iid, p.id)) continue; const inf = pd(c, it.iid, p.id); if (inf.dev || inf.txt) L.push({ a: [it.iid, p.id], col: (COL[inf.col] || COL.azul)[1], sale: 1 }); } }
+  for (const [, , eq, q, , ti, tk] of PW || []) L.push({ a: [ti.iid, 't' + (tk + 1)], b: [eq.iid, null], col: (COL[q.col] || COL.negro)[1], pw: 1 });
+  return L; }
+function gab3d(H, cid) { const c = H.cabs[cid]; if (!c || !c.dim) return null; const G = gabGeo(c, true), V0 = { cid, gv: 'todo', zoom: 1, sel: null, tab: 'frente' }, svg = plano3d(frenteGab(H, V0), G.HH, '.g-pnom, .g-pie, .g-regla, .g-num');
   const items = c.items.filter(it => CAT[it.type] && it.x != null).map(it => { const [w, h] = gsz(it), K = CAT[it.type], mens = it.mont === 'mens' && mensOk(it), cara = caraDe(it), f = G.F[cara] || G.F.placa;
-    return { iid: it.iid, nom: nomIt(it), tipo: K.n, cara, x: it.x, y: it.y, w, h, d: sobre(it), mens, mw: mens ? MENS : 0, ho: hondo(c, it), fuera: !!it.fuera, plano: !!(K.canal || K.prensa || t3(it)), hoja: 0, r: [f.x + it.x * G.sc, f.y + it.y * G.sc, w * G.sc, h * G.sc] }; });
-  return { v: 2, tipo: 'gab', cid, nombre: c.nombre || '', an: G.an, al: G.al, fo: G.fo, mat: c.mat === 'plas' ? 'plas' : 'metal', placa: c.placa === 'perf' ? 'perf' : 'lisa', sc: G.sc, F: G.F, W: 700, HH: G.HH, svg, hojas: [{ svg, W: 700, HH: G.HH }], items }; }
+    return { iid: it.iid, nom: nomIt(it), tipo: K.n, cara, x: it.x, y: it.y, w, h, d: sobre(it), mens, mw: mens ? MENS : 0, ho: hondo(c, it), fuera: !!it.fuera, plano: !!(K.canal || K.prensa || t3(it)), hoja: 0, r: [f.x + it.x * G.sc, f.y + it.y * G.sc, w * G.sc, h * G.sc], eq: eq3d(H, c, it, V0._pos, V0._tom, [f.x + it.x * G.sc, f.y + it.y * G.sc, w * G.sc, h * G.sc]) }; });
+  return { v: 2, tipo: 'gab', cid, nombre: c.nombre || '', an: G.an, al: G.al, fo: G.fo, mat: c.mat === 'plas' ? 'plas' : 'metal', placa: c.placa === 'perf' ? 'perf' : 'lisa', sc: G.sc, F: G.F, W: 700, HH: G.HH, svg, hojas: [{ svg, W: 700, HH: G.HH }], items, cables: cables3d(H, c, V0._pw) }; }
 // el rack para el 3D: el frente y, si hace falta, la parte de atrás, con cada equipo en su U, de qué lado está y si es medio rack o completo
 function rack3d(H, cid) { const c = H.cabs[cid]; if (!c || c.dim) return null; const UH = 56, top = 30, X0 = 46, X1 = 654, HH = top + c.cap * UH + 30;
-  const atras = c.items.some(it => CAT[it.type] && ladoDe(it) === 't'), hojas = [{ svg: plano3d(frente(H, { cid, cara: 'f', zoom: 1, sel: null, tab: 'frente' }), HH, '.r-fant, .r-pen, .r-u'), W: 700, HH }];
-  if (atras) hojas.push({ svg: plano3d(frente(H, { cid, cara: 't', zoom: 1, sel: null, tab: 'frente' }), HH, '.r-fant, .r-pen, .r-u'), W: 700, HH });
+  const atras = c.items.some(it => CAT[it.type] && ladoDe(it) === 't'), VF = { cid, cara: 'f', zoom: 1, sel: null, tab: 'frente' }, VT = { cid, cara: 't', zoom: 1, sel: null, tab: 'frente' }, hojas = [{ svg: plano3d(frente(H, VF), HH, '.r-fant, .r-pen, .r-u'), W: 700, HH }];
+  if (atras) hojas.push({ svg: plano3d(frente(H, VT), HH, '.r-fant, .r-pen, .r-u'), W: 700, HH });
+  // tomas de las regletas (donde las dibuja el frente) y los cables de poder de cada toma a su equipo
+  const PWR = [], tomR = it => { if (tb(it) !== 'pdu') return null; const K = CAT[it.type] || {}, n = K.tom || 8, paso = Math.min(46, 380 / n), cy = top + (it.u - 1) * UH + ((K.U || 1) * UH - 3) / 2, T = {};
+    for (let k = 0; k < n; k++) { const pid = 't' + (k + 1), q = (c.ports[it.iid] || {})[pid] || {}, eq = q.pw && itemDe(c, q.pw); T[it.iid + ':' + pid] = [70 + 190 + k * paso, cy]; if (eq) PWR.push([0, 0, eq, q, 0, it, k]); } return T; };
   const items = c.items.filter(it => CAT[it.type] && it.u).map(it => { const K = CAT[it.type], lado = ladoDe(it);
-    return { iid: it.iid, nom: nomIt(it), tipo: K.n, u: it.u, U: K.U || 1, lado, prof: prof(it), apo: !!K.apo, hoja: lado === 't' ? 1 : 0, r: [X0, top + (it.u - 1) * UH, X1 - X0, (K.U || 1) * UH - 3] }; });
-  return { v: 2, tipo: 'rack', cid, nombre: c.nombre || '', cap: c.cap, hojas, items }; }
+    return { iid: it.iid, nom: nomIt(it), tipo: K.n, u: it.u, U: K.U || 1, lado, prof: prof(it), apo: !!K.apo, hoja: lado === 't' ? 1 : 0, r: [X0, top + (it.u - 1) * UH, X1 - X0, (K.U || 1) * UH - 3], eq: eq3d(H, c, it, (lado === 't' ? VT : VF)._pos || {}, tomR(it), [X0, top + (it.u - 1) * UH, X1 - X0, (K.U || 1) * UH - 3]) }; });
+  return { v: 2, tipo: 'rack', cid, nombre: c.nombre || '', cap: c.cap, hojas, items, cables: cables3d(H, c, PWR) }; }
 const t3 = it => ['din'].includes(tb(it)) && !(CAT[it.type] || {}).bat && !(CAT[it.type] || {}).vent && !(CAT[it.type] || {}).rollo && !(CAT[it.type] || {}).alarma;
 // descripción de un cable: con el puntero quieto encima un momento (1,5 s) sale un cartel con qué es, de dónde a dónde va y, si es fibra, qué hilo lleva
 const pcDesc = (H, c, l) => { const A = itemDe(c, l[0][0]), B = itemDe(c, l[1][0]), m = l[2] || {}, fib = [l[0], l[1]].map(e => pd(c, e[0], e[1]).fib).find(Boolean), F = fib && fibDe(H, fib[0]);
@@ -630,7 +648,7 @@ function fibPanel(H, V, c, it, K) { if (!K || !K.fo || K.mc || K.apo) return '';
       ${campo('Desde el conector', sel('ent', 'desde', en.desde || (libre || PS[0]).id, PS.map(p => [p.id, nomP(it, p.id) + (pd(c, it.iid, p.id).fib ? ' (ocupado)' : '')])))}${campo('Desde el hilo', inp('ent', 'hilo', en.hilo || 1, 'inputmode="numeric" maxlength="3"'))}
       ${campo('Cuántos hilos', inp('ent', 'cant', en.cant || '', 'inputmode="numeric" maxlength="3" placeholder="' + (F ? 'hasta ' + F.hilos : en.fib === '+' ? 'hasta ' + (en.nh || 12) : 'todos') + '"'))}</div><div class="red-g"><button class="red-b pri" data-r="entrar">Entrar el cable</button></div><p class="red-ayuda">Pone cada hilo en un conector, en orden. En cada conector queda el número del hilo en su color.</p>`; }
   return h; }
-function frenteGab(H, V) { const c = H.cabs[V.cid], todo = V.gv === 'todo', G = gabGeo(c, todo), { al, an, fo, sc, PX, PY, HH } = G, W = 700, devs = mapaDevs(H), pos = {}, ch = V.sel && V.sel[1] ? cadena(H, V.cid, V.sel[0], V.sel[1]) : [];
+function frenteGab(H, V) { const c = H.cabs[V.cid], todo = V.gv === 'todo', G = gabGeo(c, todo), { al, an, fo, sc, PX, PY, HH } = G, W = 700, devs = mapaDevs(H), pos = (V._pos = {}), ch = V.sel && V.sel[1] ? cadena(H, V.cid, V.sel[0], V.sel[1]) : [];
   const hot = new Set(ch.filter(x => x.t === 'p' && x.cid === V.cid).map(x => x.iid + ':' + x.pid));
   for (const it of c.items) if (it.x == null) { const h = gHueco(c, it); if (h) { it.x = h[0]; it.y = h[1]; } else { it.x = 0; it.y = 0; it.fuera = 1; } }
   const enOtras = todo ? 0 : c.items.filter(it => caraDe(it) !== 'placa').length;
@@ -648,7 +666,7 @@ function frenteGab(H, V) { const c = H.cabs[V.cid], todo = V.gv === 'todo', G = 
   for (const [hx, hy] of [[1.2, 1.2], [an - 1.2, 1.2], [1.2, al - 1.2], [an - 1.2, al - 1.2]]) s += `<circle cx="${PX + hx * sc}" cy="${PY + hy * sc}" r="${Math.max(2, 0.35 * sc)}" class="g-agu"/>`;
   if (!todo) { for (let k = 0; k <= an; k += 5) s += `<line x1="${PX + k * sc}" x2="${PX + k * sc}" y1="${by - 14}" y2="${by - (k % 10 ? 9 : 5)}" class="g-regla"/>${k % 10 || !k ? '' : `<text x="${PX + k * sc}" y="${by - 17}" class="g-num">${k}</text>`}`; s += `<text x="${PX}" y="${by - 17}" class="g-num" text-anchor="start">cm</text>`; }
   s += `<text x="${todo ? G.F.izq.x : bx}" y="${HH - 14}" class="g-pie">${c.mat === 'plas' ? 'Gabinete plástico' : 'Gabinete metálico'} · placa ${c.placa === 'perf' ? 'perforada' : 'lisa'} de ${an} × ${al} cm · ${fo} cm de fondo${todo ? ' · paredes desplegadas' : enOtras ? ` · ${enOtras} ${enOtras === 1 ? 'cosa' : 'cosas'} en las paredes` : ' · puerta abierta'}</text>`;
-  const tom = {}, cable = [], suelto = [];
+  const tom = (V._tom = {}), cable = (V._pw = []), suelto = [];
   for (const it of c.items) { const K = CAT[it.type], f = G.F[caraDe(it)]; if (!K || !f) continue; const [w, h] = gsz(it), X = f.x + it.x * sc, Y = f.y + it.y * sc, ho = hondo(c, it), Wd = w * sc, Hd = h * sc, PS = puertos(it.type, it), sel = V.sel && V.sel[0] === it.iid && !V.sel[1], pl = pielDe(it), claro = pl === 'plata', tx = claro ? '#39424a' : '#d5dbe0', t = tb(it);
     const fondo = K.apo && K.color === 'blanco' ? '#F2F3F4' : K.gw && !['odf'].includes(t) ? (t === 'fte' ? '#C9CDD1' : t === 'din' ? '#B9BEC3' : '#E9EBEC') : `url(#rg-${pl})`, tinta = (K.gw && t !== 'odf') || (K.apo && K.color === 'blanco') ? '#39424a' : tx;
     const mens = it.mont === 'mens' && mensOk(it), mw = MENS * sc, fr = mens ? Math.min(3.2 * sc, Hd * 0.3) : 0;
@@ -699,7 +717,7 @@ function frenteGab(H, V) { const c = H.cabs[V.cid], todo = V.gv === 'todo', G = 
     const ct = esc(pcDesc(H, c, l)); s += `<path d="${d}" class="r-pc0${on ? ' on' : ''}" data-li="${li}" data-ct="${ct}"/><path d="${d}" class="r-pc${on ? ' on' : ''}" data-li="${li}" data-ct="${ct}" stroke="${pcCol(H, c, l)}"/>`; });
   V._pos = pos; return s + '</svg>'; }
 function frente(H, V) { if (H.cabs[V.cid] && H.cabs[V.cid].dim) return frenteGab(H, V); const c = H.cabs[V.cid], UH = 56, W = 700, top = 30, HH = top + c.cap * UH + 30, X0 = 46, X1 = 654, F0 = 70, F1 = 630;
-  const devs = mapaDevs(H), pos = {}, ch = V.sel && V.sel[1] ? cadena(H, V.cid, V.sel[0], V.sel[1]) : [];
+  const devs = mapaDevs(H), pos = (V._pos = {}), ch = V.sel && V.sel[1] ? cadena(H, V.cid, V.sel[0], V.sel[1]) : [];
   const hot = new Set(ch.filter(x => x.t === 'p' && x.cid === V.cid).map(x => x.iid + ':' + x.pid));
   const cara = V.cara === 't' ? 't' : 'f', modo = it => ladoDe(it) === cara ? 'cara' : prof(it) === 'completa' ? 'dorso' : 'oculto';
   let s = `<svg viewBox="0 0 ${W} ${HH}" class="red-svg${ch.length > 1 ? ' sel' : ''}${H.editar() ? ' ed' : ''}" style="${V.fit ? 'height:100%;width:auto' : 'width:' + Math.round((V.zoom || 1) * 100) + '%'}" role="img" aria-label="${cara === 't' ? 'Parte de atrás' : 'Frente'} del rack ${esc(V.cid)}">
