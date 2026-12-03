@@ -558,6 +558,7 @@ begin
     'ahora', now(),
     'motor', (select row_to_json(m) from auto_motor m),
     'empresas', coalesce((select json_agg(json_build_object('id', o.id, 'nombre', o.name) order by o.name) from orgs o), '[]'),
+    'modulos', coalesce((select json_agg(row_to_json(m) order by m.titulo) from auto_modulos m), '[]'),
     'flujos', coalesce((select json_agg(json_build_object('id', f.id, 'org', f.org_id, 'empresa', coalesce(o.name, '—'), 'receta', f.receta, 'nombre', f.nombre,
         'prendido', f.prendido, 'modo', f.modo, 'actualizado', f.actualizado, 'version', f.version, 'pasos', coalesce(jsonb_array_length(f.definicion -> 'nodos'), 0),
         'fallas', coalesce((select (s.valor #>> '{}')::int from auto_estado s where s.flujo_id = f.id and s.clave = 'fallas'), 0),
@@ -669,3 +670,61 @@ begin
 end $$;
 revoke all on function auto_flujo(uuid), auto_flujo_crear(uuid, text, jsonb), auto_flujo_copiar(uuid, uuid, text), auto_clave_poner(uuid, text, text), auto_clave_borrar(uuid, text), auto_conexiones() from public, anon;
 grant execute on function auto_flujo(uuid), auto_flujo_crear(uuid, text, jsonb), auto_flujo_copiar(uuid, uuid, text), auto_clave_poner(uuid, text, text), auto_clave_borrar(uuid, text), auto_conexiones() to authenticated;
+
+-- ── Módulos propios: integraciones armadas desde la página (un pedido web con campos), para todas las empresas ──
+create table if not exists auto_modulos (
+  id uuid primary key default gen_random_uuid(),
+  slug text not null unique check (slug ~ '^[a-z]{2,30}$'),   -- en el dibujo el bloque es «mod.<slug>»; no cambia nunca
+  titulo text not null,
+  ayuda text not null default '',
+  icono text not null default 'modulo',
+  campos jsonb not null default '[]',
+  pedido jsonb not null default '{}',                           -- { metodo, url, cabeceras, cuerpo, auth_cabecera, auth_prefijo }
+  conexion text not null default '',                            -- nombre de la clave de cada empresa (Conexiones)
+  guardar_en text not null default '',
+  version int not null default 1,
+  creado timestamptz not null default now(),
+  actualizado timestamptz not null default now()
+);
+alter table auto_modulos enable row level security;
+create or replace function auto_modulo_guardar(modulo uuid, datos jsonb, base int)
+returns json language plpgsql security definer set search_path = public as $$
+declare r auto_modulos; c jsonb;
+begin
+  if not coalesce(is_platform_admin(), false) then raise exception 'sin_permiso'; end if;
+  if coalesce(datos ->> 'slug', '') !~ '^[a-z]{2,30}$' then raise exception 'modulo_invalido: el nombre corto va de 2 a 30 letras, sin espacios ni acentos'; end if;
+  if length(trim(coalesce(datos ->> 'titulo', ''))) not between 1 and 60 then raise exception 'modulo_invalido: falta el título'; end if;
+  if jsonb_typeof(datos -> 'campos') <> 'array' or jsonb_array_length(datos -> 'campos') > 20 then raise exception 'modulo_invalido: demasiados campos'; end if;
+  for c in select * from jsonb_array_elements(datos -> 'campos') loop
+    if coalesce(c ->> 'k', '') !~ '^[a-z_][a-z0-9_]{0,30}$' or coalesce(c ->> 't', '') not in ('texto', 'largo', 'numero', 'si_no') then
+      raise exception 'modulo_invalido: el campo «%» necesita un nombre en minúsculas sin espacios', coalesce(nullif(c ->> 'l', ''), c ->> 'k', '?'); end if;
+  end loop;
+  if coalesce(datos #>> '{pedido,metodo}', '') not in ('GET', 'POST', 'PUT', 'PATCH', 'DELETE') or coalesce(datos #>> '{pedido,url}', '') !~ '^https://' then
+    raise exception 'modulo_invalido: el pedido necesita método y una dirección que empiece con https://'; end if;
+  if coalesce(datos ->> 'conexion', '') !~ '^[a-z0-9_-]{0,30}$' or coalesce(datos ->> 'guardar_en', '') !~ '^[a-zA-Z_]?\w{0,40}$' or octet_length(datos::text) > 60000 then
+    raise exception 'modulo_invalido: la conexión y «guardar como» van en minúsculas sin espacios'; end if;
+  if modulo is null then
+    insert into auto_modulos (slug, titulo, ayuda, icono, campos, pedido, conexion, guardar_en)
+      values (datos ->> 'slug', trim(datos ->> 'titulo'), left(coalesce(datos ->> 'ayuda', ''), 600), left(coalesce(nullif(datos ->> 'icono', ''), 'modulo'), 30), datos -> 'campos', datos -> 'pedido', coalesce(datos ->> 'conexion', ''), coalesce(datos ->> 'guardar_en', ''))
+      returning * into r;
+  else
+    update auto_modulos m set titulo = trim(datos ->> 'titulo'), ayuda = left(coalesce(datos ->> 'ayuda', ''), 600), icono = left(coalesce(nullif(datos ->> 'icono', ''), 'modulo'), 30), campos = datos -> 'campos',
+      pedido = datos -> 'pedido', conexion = coalesce(datos ->> 'conexion', ''), guardar_en = coalesce(datos ->> 'guardar_en', ''), version = m.version + 1, actualizado = now()
+      where m.id = modulo and m.version = base returning * into r;
+    if r.id is null then raise exception 'otro_cambio'; end if;
+  end if;
+  return row_to_json(r);
+exception when unique_violation then raise exception 'modulo_invalido: ya hay un módulo con ese nombre corto';
+end $$;
+create or replace function auto_modulo_borrar(modulo uuid)
+returns boolean language plpgsql security definer set search_path = public as $$
+declare s text;
+begin
+  if not coalesce(is_platform_admin(), false) then raise exception 'sin_permiso'; end if;
+  select slug into s from auto_modulos where id = modulo;
+  if exists (select 1 from auto_flujos f, jsonb_array_elements(coalesce(f.definicion -> 'nodos', '[]')) n where n ->> 'bloque' = 'mod.' || s) then raise exception 'en_uso'; end if;
+  delete from auto_modulos where id = modulo;
+  return found;
+end $$;
+revoke all on function auto_modulo_guardar(uuid, jsonb, int), auto_modulo_borrar(uuid) from public, anon;
+grant execute on function auto_modulo_guardar(uuid, jsonb, int), auto_modulo_borrar(uuid) to authenticated;

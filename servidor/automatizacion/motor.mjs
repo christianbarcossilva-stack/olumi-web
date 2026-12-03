@@ -7,7 +7,7 @@ import { createServer } from 'node:http';
 import { readFileSync, readdirSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { piezas } from './piezas.mjs';
-import { BLOQUES, norm } from './bloques.mjs';
+import { BLOQUES, norm, moduloImpl } from './bloques.mjs';
 import { correrAgente } from './agente.mjs';
 
 export const VERSION = '0.3.0';
@@ -27,9 +27,9 @@ const foto = (d) => Object.fromEntries(Object.entries(d).filter(([k]) => k !== '
   return [k, typeof v === 'string' || s?.length > 400 ? (s?.length > 400 ? s.slice(0, 399) + '…' : s) : v];
 }));
 
-export function crearMotor({ almacen, catalogo, plantillas = {}, bloques = BLOQUES, porEmpresa = 3, ahora = Date.now, red = fetch, log = console.log, aviso = { instancia: 'christian' } }) {
+export function crearMotor({ resolver, almacen, catalogo, plantillas = {}, bloques = BLOQUES, porEmpresa = 3, ahora = Date.now, red = fetch, log = console.log, aviso = { instancia: 'christian' } }) {
   const defDe = (f) => (f.definicion?.nodos ? f.definicion : plantillas[f.receta]) || { nodos: [], enlaces: [] };
-  const ajustes = (n) => Object.assign(Object.fromEntries((catalogo.bloques[n.bloque]?.campos || []).map((c) => [c.k, structuredClone(c.d)])), n.ajustes);
+  const ajustes = (n, campos = catalogo.bloques[n.bloque]?.campos || []) => Object.assign(Object.fromEntries(campos.map((c) => [c.k, structuredClone(c.d)])), n.ajustes);
   const siguientes = (def, id, salida) => def.enlaces.filter((e) => e.de === id && (e.salida || 'sigue') === salida && def.nodos.some((n) => n.id === e.a)).map((e) => e.a);
 
   // Lo que ve un bloque: sus claves, la memoria del flujo y las piezas (IA, WhatsApp, Olumi). En prueba o en modo sombra no manda nada.
@@ -51,7 +51,7 @@ export function crearMotor({ almacen, catalogo, plantillas = {}, bloques = BLOQU
         return correrAgente({ ctx, almacen, catalogo, agente: ag, entrada: { origen: flujo.nombre, ...entrada }, estado, aviso: aviso?.instancia });
       },
     };
-    ctx.p = piezas(ctx, red);
+    ctx.p = piezas(ctx, red, resolver);
     return ctx;
   }
 
@@ -72,11 +72,12 @@ export function crearMotor({ almacen, catalogo, plantillas = {}, bloques = BLOQU
     try {
       if (t.paso === '__probar') return await probar(flujo, def, t);
       nodo = def.nodos.find((n) => n.id === t.paso);
-      const impl = nodo && bloques[nodo.bloque];
+      let impl = nodo && bloques[nodo.bloque], campos;
+      if (!impl && nodo?.bloque.startsWith('mod.')) { const m = await almacen.modulo(nodo.bloque.slice(4)); if (m) { impl = moduloImpl(m); campos = m.campos || []; } }
       if (!impl?.correr) throw Object.assign(new Error(nodo ? `bloque desconocido: ${nodo.bloque}` : `el paso «${t.paso}» ya no está en el dibujo`), { sinReintento: true });
       ctx = await contexto(flujo, datos.prueba);
       ctx.aprobado = datos.aprobado || null;
-      const r = (await impl.correr(ctx, d, ajustes(nodo))) || {}, salida = r.salida || 'sigue';
+      const r = (await impl.correr(ctx, d, ajustes(nodo, campos))) || {}, salida = r.salida || 'sigue';
       if (r.espera) {                                                // espera el OK de una persona: queda en la bandeja de aprobaciones
         const { aprobado, ...resto } = datos;
         await almacen.pedirAprobacion({ org_id: flujo.org_id, flujo_id: flujo.id, nodo: nodo.id, corrida: datos.corrida || null, resumen: String(r.espera.resumen).slice(0, 300),

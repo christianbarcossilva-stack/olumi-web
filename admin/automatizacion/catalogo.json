@@ -19,7 +19,10 @@
   "enviar": "<path d=\"M4 12l16-8-6 16-2.5-6.5z\"/>",
   "agente": "<circle cx=\"12\" cy=\"8\" r=\"3.5\"/><path d=\"M5 20c.8-3.5 3.6-5.5 7-5.5s6.2 2 7 5.5\"/><path d=\"M18.5 3.5l.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6z\"/>",
   "aviso": "<path d=\"M13 3L5 14h6l-1 7 8-11h-6z\"/>",
-  "hora": "<circle cx=\"12\" cy=\"13\" r=\"7.5\"/><path d=\"M12 9.5V13l2.5 1.5M9 3h6\"/>"
+  "hora": "<circle cx=\"12\" cy=\"13\" r=\"7.5\"/><path d=\"M12 9.5V13l2.5 1.5M9 3h6\"/>",
+  "datos": "<path d=\"M4 7h16M4 12h10M4 17h7\"/><path d=\"M17 14l3 3-3 3\"/>",
+  "web": "<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M3.5 12h17M12 3.5c2.5 2.6 3.5 5.4 3.5 8.5s-1 5.9-3.5 8.5c-2.5-2.6-3.5-5.4-3.5-8.5s1-5.9 3.5-8.5z\"/>",
+  "modulo": "<path d=\"M12 3l8 4.5v9L12 21l-8-4.5v-9z\"/><path d=\"M12 12l8-4.5M12 12v9M12 12L4 7.5\"/>"
  },
  "bloques": {
   "whatsapp.entra": {
@@ -417,6 +420,214 @@
      "d": [
       "09:00"
      ]
+    }
+   ]
+  },
+  "datos.editar": {
+   "titulo": "Poner datos",
+   "categoria": "hacer",
+   "icono": "datos",
+   "salidas": [
+    "sigue"
+   ],
+   "ayuda": "Guarda datos para los pasos siguientes: un nombre y su valor, que puede usar datos anteriores con {{ }}. Sirve para armar textos, fijar valores o renombrar lo que vino de otro paso.",
+   "campos": [
+    {
+     "k": "valores",
+     "l": "Datos",
+     "t": "pares",
+     "d": {},
+     "a": "Nombre (ej. saludo)",
+     "b": "Valor (ej. Hola {{nombre}})"
+    }
+   ]
+  },
+  "web.pedido": {
+   "titulo": "Pedido web",
+   "categoria": "hacer",
+   "icono": "web",
+   "salidas": [
+    "sigue"
+   ],
+   "ayuda": "Llama a cualquier sistema con una dirección web (API): trae datos o manda algo. La respuesta queda en {{web}} (o el nombre que elijas). Nunca llega a direcciones internas del servidor. En modo prueba solo se hacen los GET, que solo leen.",
+   "campos": [
+    {
+     "k": "metodo",
+     "l": "Método",
+     "t": "elegir",
+     "d": "GET",
+     "o": [
+      [
+       "GET",
+       "GET · traer"
+      ],
+      [
+       "POST",
+       "POST · mandar"
+      ],
+      [
+       "PUT",
+       "PUT · reemplazar"
+      ],
+      [
+       "PATCH",
+       "PATCH · cambiar"
+      ],
+      [
+       "DELETE",
+       "DELETE · borrar"
+      ]
+     ]
+    },
+    {
+     "k": "url",
+     "l": "Dirección",
+     "t": "texto",
+     "d": "https://"
+    },
+    {
+     "k": "cabeceras",
+     "l": "Cabeceras",
+     "t": "pares",
+     "d": {},
+     "a": "Nombre",
+     "b": "Valor"
+    },
+    {
+     "k": "cuerpo",
+     "l": "Cuerpo (JSON)",
+     "t": "largo",
+     "d": ""
+    },
+    {
+     "k": "conexion",
+     "l": "Conexión con la clave (opcional)",
+     "t": "texto",
+     "d": ""
+    },
+    {
+     "k": "guardar_en",
+     "l": "Guardar la respuesta como",
+     "t": "texto",
+     "d": "web"
+    }
+   ]
+  },
+  "whatsapp.enviar": {
+   "titulo": "Mandar un WhatsApp",
+   "categoria": "hacer",
+   "icono": "enviar",
+   "salidas": [
+    "sigue"
+   ],
+   "ayuda": "Manda un mensaje a cualquier número desde una instancia de WhatsApp. El número y el texto pueden usar datos anteriores con {{ }}. Si pedís aprobación, espera tu OK en Inicio.",
+   "campos": [
+    {
+     "k": "instancia",
+     "l": "Desde el número (instancia)",
+     "t": "texto",
+     "d": "christian"
+    },
+    {
+     "k": "numero",
+     "l": "A qué número",
+     "t": "texto",
+     "d": "{{de}}"
+    },
+    {
+     "k": "texto",
+     "l": "Texto",
+     "t": "largo",
+     "d": ""
+    },
+    {
+     "k": "aprobar",
+     "l": "Pedir mi aprobación antes de mandar",
+     "t": "si_no",
+     "d": false
+    }
+   ]
+  },
+  "olumi.crear": {
+   "titulo": "Crear pedido en Olumi",
+   "categoria": "hacer",
+   "icono": "olumi",
+   "salidas": [
+    "sigue"
+   ],
+   "ayuda": "Crea un pedido en Olumi con lo que escribas, sin IA. Si ponés la empresa va como ticket; si no, a la Bandeja. El número queda en {{pedido.ticket}}.",
+   "campos": [
+    {
+     "k": "titulo",
+     "l": "Título",
+     "t": "texto",
+     "d": "{{texto}}"
+    },
+    {
+     "k": "resumen",
+     "l": "Resumen",
+     "t": "largo",
+     "d": "{{texto}}"
+    },
+    {
+     "k": "tipo",
+     "l": "Tipo",
+     "t": "elegir",
+     "d": "soporte",
+     "o": [
+      [
+       "soporte",
+       "Soporte"
+      ],
+      [
+       "comercial",
+       "Comercial"
+      ],
+      [
+       "administrativo",
+       "Administrativo"
+      ],
+      [
+       "coordinar",
+       "Coordinar un trabajo"
+      ]
+     ]
+    },
+    {
+     "k": "urgente",
+     "l": "Urgente",
+     "t": "si_no",
+     "d": false
+    },
+    {
+     "k": "empresa",
+     "l": "Empresa del cliente",
+     "t": "texto",
+     "d": ""
+    },
+    {
+     "k": "contacto",
+     "l": "Quién lo pide (número o correo)",
+     "t": "texto",
+     "d": "{{de}}"
+    },
+    {
+     "k": "nombre",
+     "l": "Nombre",
+     "t": "texto",
+     "d": "{{nombre}}"
+    },
+    {
+     "k": "texto",
+     "l": "Mensaje original",
+     "t": "largo",
+     "d": "{{texto}}"
+    },
+    {
+     "k": "origen",
+     "l": "Origen que se ve en Olumi",
+     "t": "texto",
+     "d": "Girvo"
     }
    ]
   }

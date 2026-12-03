@@ -342,13 +342,18 @@ const Ag = (() => {
 // ── Conexiones: qué claves tiene cada empresa, y cargarlas cifradas desde el navegador ──
 const Cx = (() => {
   let C = null;
-  const LISTA = [
+  const BASE = [
     { k: 'anthropic', t: 'Claude (Anthropic)', d: 'Para los agentes con Claude Haiku o Sonnet.', url: 'https://console.anthropic.com/settings/keys' },
     { k: 'groq', t: 'Groq', d: 'IA rápida y barata, y audio a texto.', url: 'https://console.groq.com/keys' },
     { k: 'gemini', t: 'Gemini (Google)', d: 'IA de respaldo.', url: 'https://aistudio.google.com/apikey' },
     { k: 'evolution', t: 'WhatsApp (Evolution)', d: 'Leer charlas y mandar mensajes. La carga el instalador del servidor.' },
     { k: 'entrada', t: 'Olumi', d: 'Consultar quién escribe y crear pedidos. La carga el instalador del servidor.' }];
-  async function cargar() { const { data } = await sb.rpc('auto_conexiones'); if (data) C = data; }
+  // las fijas y las que piden los módulos propios
+  let LISTA = BASE;
+  async function cargar() {
+    const { data } = await sb.rpc('auto_conexiones'); if (data) C = data;
+    LISTA = [...BASE, ...[...new Set((S.d?.modulos || []).map(m => m.conexion).filter(k => k && !BASE.some(b => b.k === k)))].map(k => ({ k, t: k, d: 'La usan los módulos: ' + S.d.modulos.filter(m => m.conexion === k).map(m => m.titulo).join(', ') + '.' }))];
+  }
   const listo = () => !!C, tiene = (org, k) => !!C?.claves.some(c => c.org === org && c.nombre === k);
   function vista() {
     if (!C) return '<div class="empty">Cargando…</div>';
@@ -382,4 +387,78 @@ const Cx = (() => {
     }, `<label>Clave<input class="inp" id="cx-valor" type="password" autocomplete="off" spellcheck="false" placeholder="Pegá la clave acá"></label><p class="note">Se cifra antes de salir de este navegador. Nadie la va a poder ver, ni siquiera desde esta página.</p>`);
   });
   return { cargar, vista, listo, tiene };
+})();
+
+// ── Módulos propios: integraciones que se arman acá, sin código, y aparecen en la paleta de todos los flujos ──
+const Md = (() => {
+  const ICONOS = ['modulo', 'web', 'enviar', 'olumi', 'buscar', 'datos', 'aviso', 'charla', 'agente'];
+  function alCatalogo() {
+    for (const k of Object.keys(S.cat.bloques)) if (S.cat.bloques[k].modulo) delete S.cat.bloques[k];
+    for (const m of S.d?.modulos || []) S.cat.bloques['mod.' + m.slug] = { titulo: m.titulo, categoria: 'hacer', icono: S.cat.iconos[m.icono] ? m.icono : 'modulo', salidas: ['sigue'], modulo: true,
+      ayuda: (m.ayuda || 'Módulo propio.') + ` La respuesta queda en {{${m.guardar_en || m.slug}}}.`, campos: (m.campos || []).map(c => ({ ...c, d: c.d ?? (c.t === 'si_no' ? false : c.t === 'numero' ? 0 : '') })) };
+  }
+  function lista() {
+    const ms = S.d.modulos || [];
+    return `<h2 class="sec">Módulos propios <span class="seg" style="border:0;background:none;padding:0"><button class="btn chico pri" data-md="editar">${icon('mas')}Nuevo módulo</button></span></h2>
+      <p class="note" style="margin:-4px 0 14px">Un módulo conecta Girvo con otro sistema (un CRM, una planilla, un sistema de alarmas) sin escribir código: le decís a qué dirección llamar y qué campos pide. Aparece en la paleta de todos los flujos, y cada empresa usa su propia clave.</p>
+      <div class="list">${ms.length ? ms.map(m => `<div class="item"><div><h3><button data-md="editar" data-id="${m.id}">${esc(m.titulo)}</button></h3>
+          <div class="meta"><span>${esc(m.pedido?.metodo)} ${esc((m.pedido?.url || '').replace(/^https:\/\//, '').split('/')[0])}</span><span>${(m.campos || []).length} campo${(m.campos || []).length === 1 ? '' : 's'}</span>${m.conexion ? `<span>Clave: ${esc(m.conexion)}</span>` : ''}<span>versión ${m.version}</span></div>
+          ${m.ayuda ? `<p class="note" style="margin:6px 0 0">${esc(m.ayuda)}</p>` : ''}</div>
+        <div class="acts"><button class="btn" data-md="editar" data-id="${m.id}">Editar</button></div></div>`).join('')
+        : '<div class="item"><p class="note">Todavía no hay módulos. Ejemplo: «Crear contacto en HubSpot», «Agregar fila en una planilla» o «Consultar el estado de una alarma».</p></div>'}</div>`;
+  }
+  const campoFila = (c = { k: '', l: '', t: 'texto', d: '' }) => `<div class="md-campo"><input class="inp" data-mc="l" value="${esc(c.l)}" placeholder="Etiqueta (ej. Correo)"><input class="inp" data-mc="k" value="${esc(c.k)}" placeholder="nombre (ej. correo)">
+    <select class="inp" data-mc="t">${[['texto', 'Texto'], ['largo', 'Texto largo'], ['numero', 'Número'], ['si_no', 'Sí / no']].map(([v, t]) => `<option value="${v}" ${c.t === v ? 'selected' : ''}>${t}</option>`).join('')}</select>
+    <input class="inp" data-mc="d" value="${esc(c.d ?? '')}" placeholder="Por defecto (ej. {{aviso.email}})"><button type="button" class="round sm" data-md="campo-x" aria-label="Quitar campo">${icon('x')}</button></div>`;
+  const parFila = ([a, b] = ['', '']) => `<div class="par"><input class="inp" data-cab="0" value="${esc(a)}" placeholder="Nombre"><input class="inp" data-cab="1" value="${esc(b)}" placeholder="Valor"><button type="button" data-md="cab-x" aria-label="Quitar">${icon('x')}</button></div>`;
+  const slug = t => t.toLowerCase().normalize('NFD').replace(/[^a-z]/g, '').slice(0, 30);
+  function editar(id) {
+    const m = (S.d.modulos || []).find(x => x.id === id) || { titulo: '', slug: '', ayuda: '', icono: 'modulo', campos: [], pedido: { metodo: 'POST', url: 'https://', cabeceras: {}, cuerpo: '' }, conexion: '', guardar_en: '' }, p = m.pedido || {};
+    $('#sheet').innerHTML = `<div class="sheet-head"><h2>${id ? esc(m.titulo) : 'Nuevo módulo'}</h2><button class="round" data-act="cerrar" aria-label="Cerrar">${icon('cerrar')}</button></div>
+      <div class="sheet-body" id="md-form">
+        <label>Título · lo que se ve en la paleta<input class="inp" id="md-titulo" maxlength="60" value="${esc(m.titulo)}" placeholder="Ej. HubSpot · crear contacto"></label>
+        <label>Nombre corto · no cambia nunca${id ? '' : ', solo letras'}<input class="inp" id="md-slug" maxlength="30" value="${esc(m.slug)}" ${id ? 'disabled' : ''} placeholder="ej. hubspot"></label>
+        <label>Para qué sirve<input class="inp" id="md-ayuda" maxlength="600" value="${esc(m.ayuda)}"></label>
+        <div class="campo"><span>Ícono</span><div class="iconos">${ICONOS.map(i => `<label class="ico"><input type="radio" name="md-icono" value="${i}" ${m.icono === i ? 'checked' : ''}><span>${icon(i, S.cat.iconos)}</span></label>`).join('')}</div></div>
+        <div class="campo"><span>Campos · lo que se completa en cada paso (se usan con {{nombre}})</span><div id="md-campos" class="pares">${(m.campos || []).map(campoFila).join('')}</div>
+          <button type="button" class="btn chico" data-md="campo-mas" style="justify-self:start">${icon('mas')}Sumar campo</button></div>
+        <div class="fila3"><label class="campo"><span>Método</span><select class="inp" id="md-metodo">${['GET', 'POST', 'PUT', 'PATCH', 'DELETE'].map(x => `<option ${p.metodo === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>
+          <label class="campo" style="grid-column:span 2"><span>Dirección</span><input class="inp" id="md-url" value="${esc(p.url || 'https://')}" placeholder="https://api.ejemplo.com/v1/contactos"></label></div>
+        <div class="campo"><span>Cabeceras</span><div id="md-cab" class="pares">${Object.entries(p.cabeceras || {}).map(parFila).join('')}</div><button type="button" class="btn chico" data-md="cab-mas" style="justify-self:start">${icon('mas')}Sumar cabecera</button></div>
+        <label>Cuerpo (JSON) · usá {{campo|json}} para meter un texto entre comillas<textarea class="inp" id="md-cuerpo" rows="5" placeholder='{"email": {{correo|json}}}'>${esc(p.cuerpo || '')}</textarea></label>
+        <div class="fila3"><label class="campo"><span>Conexión (clave de cada empresa)</span><input class="inp" id="md-conexion" maxlength="30" value="${esc(m.conexion)}" placeholder="ej. hubspot"></label>
+          <label class="campo"><span>Va en la cabecera</span><input class="inp" id="md-authc" value="${esc(p.auth_cabecera || 'authorization')}"></label>
+          <label class="campo"><span>Antes de la clave</span><input class="inp" id="md-authp" value="${esc(p.auth_prefijo ?? 'Bearer ')}"></label></div>
+        <label>Guardar la respuesta como<input class="inp" id="md-guardar" maxlength="40" value="${esc(m.guardar_en)}" placeholder="${esc(m.slug || 'nombre corto')}"></label>
+        <p class="note">La clave se carga en Conexiones para cada empresa; nunca va escrita acá. El módulo nunca llama a direcciones internas del servidor. En modo prueba solo se hacen los GET.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" data-md="guardar" data-id="${id || ''}" data-v="${m.version || 0}">Guardar</button>${id ? `<button class="btn peligro" data-md="borrar" data-id="${id}">Borrar</button>` : ''}</div></div>`;
+    document.body.classList.add('open');
+    if (!id) $('#md-titulo').oninput = e => { $('#md-slug').value = slug(e.target.value.split(/[·:-]/)[0]); };
+  }
+  async function guardar(t) {
+    const campos = [...document.querySelectorAll('.md-campo')].map(r => Object.fromEntries([...r.querySelectorAll('[data-mc]')].map(i => [i.dataset.mc, i.value.trim()]))).filter(c => c.k || c.l)
+      .map(c => ({ ...c, d: c.t === 'si_no' ? c.d === 'true' || c.d === 'sí' : c.t === 'numero' ? Number(c.d) || 0 : c.d }));
+    const datos = { titulo: $('#md-titulo').value.trim(), slug: $('#md-slug').value.trim(), ayuda: $('#md-ayuda').value.trim(), icono: document.querySelector('[name=md-icono]:checked')?.value || 'modulo', campos,
+      pedido: { metodo: $('#md-metodo').value, url: $('#md-url').value.trim(), cuerpo: $('#md-cuerpo').value, auth_cabecera: $('#md-authc').value.trim() || 'authorization', auth_prefijo: $('#md-authp').value,
+        cabeceras: Object.fromEntries([...document.querySelectorAll('#md-cab .par')].map(r => [r.children[0].value.trim(), r.children[1].value]).filter(([k]) => k)) },
+      conexion: $('#md-conexion').value.trim(), guardar_en: $('#md-guardar').value.trim() };
+    t.disabled = true;
+    const { error } = await sb.rpc('auto_modulo_guardar', { modulo: t.dataset.id || null, datos, base: +t.dataset.v });
+    t.disabled = false;
+    if (error) return toast(/otro_cambio/.test(error.message) ? 'Alguien lo cambió mientras tanto: recargá' : error.message.replace(/.*modulo_invalido:\s*/, '') || 'No se pudo guardar');
+    document.body.classList.remove('open'); toast('Módulo guardado: ya está en la paleta de los flujos'); await cargar(true);
+  }
+  document.addEventListener('click', async ev => {
+    const t = ev.target.closest('[data-md]'); if (!t) return;
+    const a = t.dataset.md;
+    if (a === 'editar') editar(t.dataset.id);
+    if (a === 'campo-mas') $('#md-campos').insertAdjacentHTML('beforeend', campoFila());
+    if (a === 'campo-x' || a === 'cab-x') t.closest('.md-campo,.par').remove();
+    if (a === 'cab-mas') $('#md-cab').insertAdjacentHTML('beforeend', parFila());
+    if (a === 'guardar') guardar(t);
+    if (a === 'borrar') confirmar('Borrar módulo', 'Desaparece de la paleta. Si algún flujo lo usa, no se puede borrar.', 'Borrar', async () => {
+      const { error } = await sb.rpc('auto_modulo_borrar', { modulo: t.dataset.id }); if (error) { toast(/en_uso/.test(error.message) ? 'Hay flujos que lo usan: sacalo de esos flujos primero' : 'No se pudo borrar'); return false; }
+      toast('Módulo borrado'); await cargar(true); });
+  });
+  return { lista, alCatalogo };
 })();

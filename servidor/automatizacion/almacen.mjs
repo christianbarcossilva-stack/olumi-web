@@ -59,6 +59,7 @@ export function supabase(url, clave, llave) {
     // Agentes: su ficha, la memoria de cada persona, la búsqueda en sus documentos y su gasto del mes.
     flujosConHora: () => rest(`auto_flujos?prendido=is.true&definicion=cs.${encodeURIComponent(JSON.stringify({ nodos: [{ bloque: 'disparo.hora' }] }))}`),
     agente: (id) => uno(`auto_agentes?id=eq.${id}&limit=1`),
+    modulo: (slug) => uno(`auto_modulos?slug=eq.${encodeURIComponent(slug)}&limit=1`),
     memoria: (agente, contacto) => uno(`auto_memoria?agente_id=eq.${agente}&contacto=eq.${encodeURIComponent(contacto)}&select=nombre,hechos,charla,pasado&limit=1`),
     guardarMemoria: (agente, contacto, m) => rest('auto_memoria', { metodo: 'POST', cuerpo: { agente_id: agente, contacto, nombre: m.nombre || '', hechos: m.hechos, charla: m.charla, pasado: m.pasado || null, actualizado: iso(Date.now()) }, pref: 'resolution=merge-duplicates,return=minimal' }),
     buscar: (agente, consulta, n) => rest('rpc/auto_buscar', { metodo: 'POST', cuerpo: { agente, consulta, n } }),
@@ -73,7 +74,7 @@ export function supabase(url, clave, llave) {
   };
 }
 
-export function memoria({ flujos = [], claves = {}, tope = 20, ahora = Date.now, agentes = [], documentos = [] } = {}) {
+export function memoria({ flujos = [], claves = {}, tope = 20, ahora = Date.now, agentes = [], documentos = [], modulos = [] } = {}) {
   const T = [], E = new Map(), G = new Map(), R = [], M = new Map(), GA = new Map(), A = [];
   let sig = 1;
   const palabras = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').match(/[a-z0-9]{4,}/g) || [];
@@ -81,6 +82,7 @@ export function memoria({ flujos = [], claves = {}, tope = 20, ahora = Date.now,
     T, R, G, M, GA, A,
     flujosConHora: async () => flujos.filter((f) => f.prendido && f.definicion?.nodos?.some((n) => n.bloque === 'disparo.hora')),
     agente: async (id) => structuredClone(agentes.find((a) => a.id === id) || null),
+    modulo: async (slug) => structuredClone(modulos.find((m) => m.slug === slug) || null),
     memoria: async (ag, c) => structuredClone(M.get(ag + '|' + c) || null),
     guardarMemoria: async (ag, c, m) => void M.set(ag + '|' + c, structuredClone(m)),
     buscar: async (ag, q, n) => { const w = palabras(q); return documentos.filter((d) => d.agente === ag && palabras(d.texto).some((x) => w.includes(x))).slice(0, n).map((d) => ({ titulo: d.titulo, texto: d.texto })); },

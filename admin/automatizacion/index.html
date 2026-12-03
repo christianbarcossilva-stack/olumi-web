@@ -197,6 +197,9 @@ input[type=range]{accent-color:var(--acc);width:100%}
 .msg.pensando i:nth-child(2){animation-delay:.2s}.msg.pensando i:nth-child(3){animation-delay:.4s}@keyframes late{50%{opacity:.25}}
 .chat-in{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}.chat-in textarea{resize:none;min-height:42px;max-height:140px}
 .nuevo{max-width:640px}
+.md-campo{display:grid;grid-template-columns:1.2fr 1fr 0.9fr 1.3fr 36px;gap:6px;align-items:center}
+.iconos{display:flex;flex-wrap:wrap;gap:6px}.ico input{position:absolute;opacity:0}.ico span{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;border:1px solid var(--line);background:var(--field);cursor:pointer}
+.ico input:checked+span{border-color:var(--acc);color:var(--acc-ink)}.ico input:focus-visible+span{outline:2px solid var(--acc)}
 .nav{display:flex;width:max-content;max-width:100%;overflow-x:auto;margin:-6px 0 20px}
 .nav button{height:36px;padding:0 16px;font-size:14px;display:inline-flex;align-items:center;gap:6px}
 .cuenta{font-style:normal;font-size:11px;font-weight:700;min-width:18px;height:18px;padding:0 5px;border-radius:999px;display:inline-grid;place-items:center;background:var(--warn);color:#1b1300}
@@ -219,6 +222,7 @@ code.url{font:12.5px/1.4 ui-monospace,Menlo,monospace;background:var(--solid);bo
   .ag-main{grid-template-columns:minmax(0,1fr)}.solo-tel{display:inline-flex!important}
   .chat{display:none;position:static;height:calc(100vh - 230px);min-height:420px}.chat.on{display:flex}
   .herr{flex-direction:column}.herr .note{margin-left:0}
+  .md-campo{grid-template-columns:1fr 1fr 36px}.md-campo [data-mc=t],.md-campo [data-mc=d]{grid-column:span 1}
 }
 @media (max-width:720px){.stats{grid-template-columns:repeat(2,1fr)}.item{grid-template-columns:1fr}.acts{justify-content:start}.fila{grid-template-columns:52px 1fr auto}
   .sheet{top:auto;left:0;right:0;bottom:0;width:100%;height:88vh;border-radius:22px 22px 0 0;transform:translateY(100%)}h2.sec{flex-wrap:wrap}
@@ -324,7 +328,7 @@ async function ruta() {
   const h = location.hash, id = (h.match(/flujo=([0-9a-f-]{36})/) || [])[1], ag = (h.match(/agente=([0-9a-f-]{36}|nuevo)/) || [])[1];
   if (ag) { S.f = S.def = null; return Ag.abrir(ag); }
   Ag.cerrar?.();
-  if (!id) { S.f = S.def = null; S.vista = (h.match(/^#(flujos|agentes|conexiones)$/) || [, 'inicio'])[1]; document.body.classList.remove('flujo'); if (S.vista === 'conexiones') await Cx.cargar(); return dibujar(); }
+  if (!id) { S.f = S.def = null; S.vista = (h.match(/^#(flujos|agentes|modulos|conexiones)$/) || [, 'inicio'])[1]; document.body.classList.remove('flujo'); if (S.vista === 'conexiones') await Cx.cargar(); return dibujar(); }
   if (S.f?.id !== id) { S.f = null; S.sel = null; S.corrida = S.ir || null; S.tab = 'dibujo'; S.zoom = 0; }
   S.ir = null;
   await cargarFlujo();
@@ -336,11 +340,11 @@ async function cargar(callado) {
   const { data, error } = await sb.rpc('auto_panel');
   b?.classList.remove('gira');
   if (error) { if (!callado) toast('No se pudo leer el motor'); return; }
-  S.d = { empresas: [], agentes: [], aprobaciones: [], ...data }; S.reloj = Date.now();
+  S.d = { empresas: [], agentes: [], aprobaciones: [], modulos: [], ...data }; S.reloj = Date.now(); Md.alCatalogo();
   if (!S.f && !Ag.abierto()) dibujar();
 }
 
-const VISTAS = [['inicio', 'Inicio'], ['flujos', 'Flujos'], ['agentes', 'Agentes'], ['conexiones', 'Conexiones']];
+const VISTAS = [['inicio', 'Inicio'], ['flujos', 'Flujos'], ['agentes', 'Agentes'], ['modulos', 'Módulos'], ['conexiones', 'Conexiones']];
 const cabecera = () => `<header class="top"><img src="/girvo/icono.svg" alt=""><h1>Girvo<small>Automatización y agentes de Unity Tech</small></h1>
     <button class="round" data-act="recargar" aria-label="Actualizar" title="Actualizar">${icon('recargar')}</button>
     <button class="round" data-act="salir" aria-label="Salir" title="Salir">${icon('salir')}</button></header>
@@ -350,7 +354,7 @@ const estadoFlujo = f => `<span class="state" style="--c:${!f.prendido ? 'var(--
 function dibujar() {
   const d = S.d; if (!d) return;
   document.body.classList.remove('flujo');
-  const cuerpo = { inicio: vistaInicio, flujos: vistaFlujos, agentes: Ag.lista, conexiones: Cx.vista }[S.vista || 'inicio'] || vistaInicio;
+  const cuerpo = { inicio: vistaInicio, flujos: vistaFlujos, agentes: Ag.lista, modulos: Md.lista, conexiones: Cx.vista }[S.vista || 'inicio'] || vistaInicio;
   $('#app').innerHTML = cabecera() + (!vivo() ? `<div class="aviso" style="margin-bottom:18px">${icon('alerta')}<div><b>${d.motor ? 'El motor no da señal' : 'El motor todavía no está instalado en el servidor'}</b><br><span class="note">${d.motor ? `La última vez fue ${hace(d.motor.visto)}. Lo que llega queda esperando en la cola y sigue cuando vuelva.` : 'Los flujos y los agentes ya se pueden ver, armar y cambiar. Cuando se instale, empiezan a correr y lo que hagan aparece acá.'}</span></div></div>` : '') + cuerpo();
 }
 
@@ -636,7 +640,7 @@ function paleta() {
   const cats = S.cat.categorias, hay = S.def.nodos.some(n => bloque(n.bloque).categoria === 'cuando');
   $('#sheet').innerHTML = `<div class="sheet-head"><h2>Sumar un paso</h2><button class="round" data-act="cerrar" aria-label="Cerrar">${icon('cerrar')}</button></div>
     <div class="sheet-body">${S.sel ? `<p class="note" style="margin:0">Se suma después de «${esc(nodoSel()?.nombre)}» y queda unido.</p>` : ''}
-    ${Object.entries(cats).map(([c, t]) => { const bs = Object.entries(S.cat.bloques).filter(([, b]) => b.categoria === c); if (!bs.length || (c === 'cuando' && hay)) return '';
+    ${Object.entries({ ...cats, modulos: 'Módulos propios' }).map(([c, t]) => { const bs = Object.entries(S.cat.bloques).filter(([k, b]) => c === 'modulos' ? b.modulo : b.categoria === c && !b.modulo); if (!bs.length || (c === 'cuando' && hay)) return '';
       return `<h2 class="sec" style="margin:4px 0 0">${esc(t)}</h2><div class="opciones">${bs.map(([k, b]) => `<button class="opcion" data-act="sumar" data-b="${esc(k)}"><span class="ic">${icon(b.icono, S.cat.iconos)}</span><span><b>${esc(b.titulo)}</b><small>${esc(b.ayuda.split('. ')[0])}.</small></span></button>`).join('')}</div>`; }).join('')}
     ${hay ? '<p class="note">Cada flujo arranca con un solo disparador («Cuando»): ya tiene uno.</p>' : ''}</div>`;
   document.body.classList.add('open');
