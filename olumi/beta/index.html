@@ -4321,7 +4321,7 @@ const RSP_FREC={dia:['Todos los días','Una copia por día: lo máximo que podé
 const rspCfg=()=>({...RSP_DEF,...(CFG.respaldo||{})});
 const rspPuede=()=>typeof window.showDirectoryPicker==='function';
 const rspNombre=d=>`Olumi respaldo ${(CFG.nombre||'empresa').replace(/[\\/:*?"<>|]/g,'').trim()} ${d.toLocaleDateString('en-CA',{timeZone:'America/Montevideo'})} ${d.toLocaleTimeString('es-UY',{timeZone:'America/Montevideo',hour:'2-digit',minute:'2-digit',hour12:false}).replace(':','')}.json`;
-function rspDatos(){const out={app:'Olumi',version:'1.53',empresa:CFG.nombre||'',fecha:new Date().toISOString(),datos:{}};COLS.forEach(c=>out.datos[c]=D[c]||{});out.datos.config={empresa:CFG};return JSON.stringify(out)}
+function rspDatos(){const out={app:'Olumi',version:'1.55',empresa:CFG.nombre||'',fecha:new Date().toISOString(),datos:{}};COLS.forEach(c=>out.datos[c]=D[c]||{});out.datos.config={empresa:CFG};return JSON.stringify(out)}
 // la carpeta de esta compu (IndexedDB: el permiso no se puede guardar en otro lado)
 const RSPDB=()=>new Promise((ok,no)=>{const r=indexedDB.open('olumi-respaldo',1);r.onupgradeneeded=()=>r.result.createObjectStore('h');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 async function rspHandle(v){try{const db=await RSPDB(),k=String(ORG||'demo');return await new Promise((ok,no)=>{const t=db.transaction('h',v===undefined?'readonly':'readwrite'),s=t.objectStore('h'),r=v===undefined?s.get(k):(v===null?s.delete(k):s.put(v,k));r.onsuccess=()=>ok(v===undefined?r.result:v);r.onerror=()=>no(r.error)})}catch(_){return null}}
@@ -5630,7 +5630,7 @@ function emAccion(o){if(!o||o.canal!=='mail'||o.tipo==='informe')return o;const 
    1. Si a alguien le falla algo, la app lo avisa al Panel Unity Tech: qué falló, en qué pantalla, en qué versión y en qué navegador.
       Sin datos del cliente: el texto se limpia (correos, teléfonos, números largos y enlaces) antes de salir. Tope por sesión.
    2. En el calendario, los bloques de color claro (amarillo, naranja, celeste) llevan letra oscura, como Google Calendar. (prefijos err- y ec-) */
-const ERR={n:0,v:new Map(),ver:'1.53z',lista:null,cargando:false};
+const ERR={n:0,v:new Map(),ver:'1.55b',lista:null,cargando:false};
 const errLimpia=m=>String(m==null?'':m).replace(/^Uncaught (\w*Error: )?/,'').replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g,'[correo]').replace(/https?:\/\/[^\s)'"]+/g,u=>{try{const x=new URL(u);return x.origin+x.pathname}catch(e){return'[enlace]'}}).replace(/\+?\d[\d\s().-]{6,}\d/g,'[número]').replace(/\s+/g,' ').trim().slice(0,300);
 function errManda(m,d){try{if(typeof SB==='undefined'||!SB||!ORG)return;m=errLimpia(m);if(!m||/ResizeObserver|Script error|Load failed|NetworkError|Failed to fetch|AbortError|The operation was aborted|cancelled|Importing a module script failed/i.test(m))return;
   const v=String(typeof VIEW!=='undefined'?VIEW:'').slice(0,40),k=m+'|'+v;if(Date.now()-(ERR.v.get(k)||0)<10*60e3||ERR.n>=15)return;ERR.v.set(k,Date.now());ERR.n++;
