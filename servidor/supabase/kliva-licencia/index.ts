@@ -18,7 +18,7 @@ const SERVICE_KEY = pickKey('SUPABASE_SECRET_KEYS', 'SUPABASE_SERVICE_ROLE_KEY')
 const DIA = 86400e3;
 const ENLACE = (c: string) => `https://unitytech.uy/kliva/licencia/?c=${c}`;
 // Equipos que trae cada plan (cobro_planes, app kliva); los extra se suman
-const EQUIPOS: Record<string, number> = { basico: 5, pro: 15, empresa: 40, instaladora: 60 };
+const EQUIPOS: Record<string, number> = { basico: 5, pro: 15, empresa: 40, corporativo: 40, instaladora: 60 };   // instaladora: plan viejo, ya no se vende (3/12)
 
 const ORIGENES = ['https://unitytech.uy', 'https://www.unitytech.uy'];
 const cors = (req: Request) => ({

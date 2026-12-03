@@ -11,7 +11,7 @@ const s = await servir([resolve(dirname(fileURLToPath(import.meta.url)), '..', '
 const b = await chromium.launch(); const errs = [];
 const user = { id: 'u1', aud: 'authenticated', role: 'authenticated', email: 'ana@frigosur.uy', user_metadata: { name: 'Ana Pérez, Frigorífico del Sur' } };
 const sesion = { access_token: 'x.y.z', token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, refresh_token: 'r', user };
-const PLANES = [['basico', 'Básico', 39, 47.58, 1], ['pro', 'Pro', 99, 120.78, 2], ['empresa', 'Empresa', 199, 242.78, 3], ['instaladora', 'Instaladora', 299, 364.78, 4]]
+const PLANES = [['basico', 'Básico', 39, 47.58, 1], ['pro', 'Pro', 99, 120.78, 2], ['empresa', 'Empresa', 199, 242.78, 3], ['corporativo', 'Corporativo', 390, 475.8, 4]]
   .map(([id, nombre, precio_usd, monto, orden]) => ({ id, nombre, precio_usd, monto, extra_monto: 6.1, orden }));
 
 async function caso(n, { w = 1440, h = 900, movil = 0, orgs = [], estado = { etapa: 'gratis' }, url = '/kliva/cuenta/', accion }) {
