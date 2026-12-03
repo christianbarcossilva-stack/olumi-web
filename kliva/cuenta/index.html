@@ -116,6 +116,8 @@ select:focus { outline: none; box-shadow: inset 0 0 0 2px var(--accent); }
 .estado { padding: 14px 16px; border-radius: 16px; box-shadow: inset 0 0 0 1px var(--line); font-size: 15.5px; display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; }
 .estado.ok { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pass) 55%, transparent); }
 .estado.bad { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bad) 55%, transparent); }
+.otros { display: grid; gap: 10px; justify-items: start; padding: 16px; border-radius: 16px; box-shadow: inset 0 0 0 1px var(--line); color: var(--muted); font-size: 15px; }
+.otros b { color: var(--fg); }
 @media (max-width: 860px) { .planes { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ph .seg { min-width: 0; width: 100%; } .total { text-align: left; } }
 footer { padding: 28px 0 40px; color: var(--muted); font-size: 14px; }
 footer .wrap { display: flex; flex-wrap: wrap; gap: 18px; }
@@ -203,6 +205,11 @@ footer a { text-decoration: none; } footer a:hover { color: var(--fg); }
     </div>
     <div class="acts"><button class="btn pri" type="button" id="bPagar">Pagar con Mercado Pago</button></div>
     <p class="msg" id="mPago" role="status"></p>
+    <div class="otros">
+      <p><b>¿Sos instaladora?</b> Revendé Kliva a tus clientes con 30 % de descuento sobre la lista de cada uno (40 % con más de 20 clientes o 300 equipos). Te facturamos una vez por mes y vos le cobrás a tu cliente.</p>
+      <p><b>¿No tenés quién lo maneje?</b> Con Kliva Gestionado lo operamos nosotros: altas, horarios, el cierre del mes y los relojes vigilados. US$ 4 + IVA por equipo por mes además del plan, mínimo US$ 250.</p>
+      <a class="btn sm" href="mailto:ventas@unitytech.uy?subject=Kliva%20para%20instaladoras%20o%20gestionado">Escribinos</a>
+    </div>
     <p class="note">Con el primer pago te llega la licencia por correo y aparece acá. Si la tarjeta no pasa, no se activa nada y no se cobra. Al pagar aceptás los <a href="/kliva/terminos/" target="_blank" rel="noopener">términos de Kliva</a>.</p>
   </section>
 </div></main>
@@ -320,7 +327,7 @@ footer a { text-decoration: none; } footer a:hover { color: var(--fg); }
   });
 
   // ---- el plan y el pago (Mercado Pago, función mp-suscribir con app 'kliva') ----
-  var EQUIPOS = { basico: 'Hasta 5 equipos', pro: 'Hasta 15 equipos', empresa: 'Hasta 40 equipos', instaladora: 'Hasta 60 equipos, para varios clientes' };
+  var EQUIPOS = { basico: 'Hasta 5 equipos', pro: 'Hasta 15 equipos', empresa: 'Hasta 40 equipos', corporativo: '40 equipos y los que sumes, con soporte prioritario y una persona de Unity Tech', instaladora: 'Hasta 60 equipos, para varios clientes' };
   var planes = [], orgs = [], plan = 'basico', ciclo = 'mensual', extra = 0, esperando = /[?&]pago=mp/.test(location.search);
   var dinero = function (n) { var r = Math.round(n * 100) / 100, f = r % 1 ? 2 : 0; return 'US$ ' + r.toLocaleString('es-UY', { minimumFractionDigits: f, maximumFractionDigits: f }); };
   var fecha = function (t) { return new Date(t).toLocaleDateString('es-UY', { day: 'numeric', month: 'long', year: 'numeric' }); };
