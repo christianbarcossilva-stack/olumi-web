@@ -190,6 +190,7 @@ footer a { text-decoration: none; } footer a:hover { color: var(--fg); }
       </div>
     </div>
     <div class="estado" id="estado" hidden><p id="estadoT"></p><button class="link" type="button" id="bCancelar" hidden>Cancelar la suscripción</button></div>
+    <div class="estado ok" id="licBox" hidden><p id="licT"></p><span class="acts"><a class="btn sm" id="licVer" href="#">Ver la licencia</a><button class="btn sm" type="button" id="licCopiar">Copiar el enlace</button></span></div>
     <div class="empresa">
       <label for="org">Empresa<select id="org"></select></label>
       <label for="orgNom" id="lOrgNom" hidden>Nombre de la empresa<input id="orgNom" type="text" autocomplete="organization" placeholder="Frigorífico del Sur"></label>
@@ -202,7 +203,7 @@ footer a { text-decoration: none; } footer a:hover { color: var(--fg); }
     </div>
     <div class="acts"><button class="btn pri" type="button" id="bPagar">Pagar con Mercado Pago</button></div>
     <p class="msg" id="mPago" role="status"></p>
-    <p class="note">Al confirmar el primer pago te mandamos la licencia a tu email. Si la tarjeta no pasa, no se activa nada y no se cobra. Al pagar aceptás los <a href="/kliva/terminos/" target="_blank" rel="noopener">términos de Kliva</a>.</p>
+    <p class="note">Con el primer pago te llega la licencia por correo y aparece acá. Si la tarjeta no pasa, no se activa nada y no se cobra. Al pagar aceptás los <a href="/kliva/terminos/" target="_blank" rel="noopener">términos de Kliva</a>.</p>
   </section>
 </div></main>
 
@@ -373,9 +374,10 @@ footer a { text-decoration: none; } footer a:hover { color: var(--fg); }
   var intentos = 0;
   async function estado() {
     var o = orgActual(), box = $('#estado'), t = $('#estadoT'), bc = $('#bCancelar');
-    box.hidden = true; bc.hidden = true; $('#bPagar').disabled = !planes.length; $('#bPagar').textContent = 'Pagar con Mercado Pago';
+    box.hidden = true; bc.hidden = true; $('#licBox').hidden = true; $('#bPagar').disabled = !planes.length; $('#bPagar').textContent = 'Pagar con Mercado Pago';
     if (!o || o === 'nueva') { if (esperando) { box.hidden = false; box.className = 'estado'; t.textContent = 'Elegí la empresa con la que pagaste para ver si ya se confirmó.'; } return; }
     try { localStorage.setItem('kliva.org', o); } catch (e) {}
+    licencia(o);
     var r = await sb.rpc('cobro_estado', { o: o, a: 'kliva' }); if (o !== orgActual()) return;
     var e = r.data || {}, nom = e.plan ? (planes.filter(function (p) { return p.id === e.plan; })[0] || { nombre: e.plan }).nombre : '';
     var s = await sb.from('suscripciones').select('mp_status').eq('org_id', o).eq('app', 'kliva').maybeSingle();
@@ -396,6 +398,20 @@ footer a { text-decoration: none; } footer a:hover { color: var(--fg); }
       else t.textContent = 'Mercado Pago todavía no confirmó el pago. Si en Mercado Pago figura aprobado, escribinos a hola@unitytech.uy y lo revisamos.';
     }
   }
+  // La licencia de la empresa (kliva_licencias, la emite la función kliva-licencia con cada pago)
+  var enlace = '';
+  async function licencia(o) {
+    var r = await sb.from('kliva_licencias').select('plan,equipos,hasta,clave').eq('org_id', o).eq('estado', 'activa').order('creado', { ascending: false }).limit(1);
+    var l = r.data && r.data[0]; if (o !== orgActual()) return;
+    if (!l) { $('#licBox').hidden = true; return; }
+    enlace = 'https://unitytech.uy/kliva/licencia/?c=' + l.clave;
+    $('#licT').textContent = 'Licencia ' + l.plan + ': hasta ' + l.equipos + ' equipos, vale hasta el ' + fecha(l.hasta) + '. Cargá el enlace en tu Kliva (Instaladora, Licencia y usuarios) y se renueva sola con cada pago.';
+    $('#licVer').href = enlace; $('#licBox').hidden = false;
+  }
+  $('#licCopiar').addEventListener('click', function () {
+    if (!enlace) return;
+    (navigator.clipboard ? navigator.clipboard.writeText(enlace) : Promise.reject()).then(function () { msg($('#mPago'), 'Enlace de la licencia copiado.', 'ok'); }, function () { prompt('Copiá el enlace:', enlace); });
+  });
   $('#bCancelar').addEventListener('click', async function () {
     var b = this; b.disabled = true; msg($('#mPago'));
     var r = await sb.functions.invoke('mp-suscribir', { body: { app: 'kliva', org: orgActual(), accion: 'cancelar' } });

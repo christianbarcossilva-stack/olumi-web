@@ -1,4 +1,4 @@
-// Unity Tech · avisos de Mercado Pago para Olumi, Ondi y Kliva (versión 8).
+// Unity Tech · avisos de Mercado Pago para Olumi, Ondi y Kliva (versión 9: con cada cobro de Kliva se emite su licencia).
 // Una sola dirección para las tres apps: en Mercado Pago → Tus integraciones → Webhooks,
 // poné la dirección de esta función y marcá «Planes y suscripciones».
 // Secretos: MP_ACCESS_TOKEN y MP_WEBHOOK_SECRET. No pide sesión.
@@ -102,6 +102,15 @@ async function applyPayment(id) {
     plan: ref.plan, ciclo: ref.ciclo, extra: ref.extra, ...(ref.app === 'ondi' ? { cantidad: ref.cantidad } : {}),
     preId: String(pre.id), mp_status: 'authorized', hasta: later(g.hasta, hasta).toISOString(),
   }, ref.plan);
+  // Kliva: con cada cobro se emite o renueva la licencia (y la primera vez le llega por correo)
+  if (ref.app === 'kliva') {
+    try {
+      const r = await fetch(`${Deno.env.get('SUPABASE_URL')}/functions/v1/kliva-licencia`, {
+        method: 'POST', headers: { Authorization: `Bearer ${SERVICE_KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ org: ref.org }) });
+      const out = await r.text();
+      await db.from('billing_events').insert({ org_id: ref.org, app: 'kliva', kind: 'licencia', mp_id: String(id), status: r.ok ? 'ok' : `error ${r.status}`, raw: { respuesta: out.slice(0, 500) } });
+    } catch (e) { console.error('licencia de Kliva', e); }
+  }
 }
 
 Deno.serve(async (req) => {

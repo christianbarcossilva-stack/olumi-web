@@ -27,6 +27,7 @@ async function caso(n, { w = 1440, h = 900, movil = 0, orgs = [], estado = { eta
     if (/rest\/v1\/members/.test(u)) return j(orgs.map(o => ({ org_id: o.id, role: 'owner', orgs: { name: o.name } })));
     if (/rpc\/cobro_estado/.test(u)) return j(typeof estado === 'function' ? estado(JSON.parse(r.request().postData())) : estado);
     if (/rpc\/create_org/.test(u)) { mandado.push(['create_org', JSON.parse(r.request().postData())]); return j('org-nueva'); }
+    if (/kliva_licencias/.test(u)) return j(estado.etapa === 'al_dia' ? [{ plan: 'Pro', equipos: 15, hasta: '2027-01-11T10:00:00Z', clave: 'ab'.repeat(32) }] : []);
     if (/suscripciones/.test(u)) return j({ mp_status: estado.etapa === 'al_dia' ? 'authorized' : null });
     if (/mp-suscribir/.test(u)) { mandado.push(['mp-suscribir', JSON.parse(r.request().postData())]); return j({ url: s.url + '/kliva/?mp=ok' }); }
     return j({});
@@ -51,4 +52,16 @@ await caso('vuelta', { orgs: [{ id: 'o2', name: 'Frigorífico del Sur' }], url: 
   accion: async (p) => { console.log('vuelta-espera', await p.textContent('#estadoT')); await p.waitForTimeout(11000); } });
 // 5. Atrasado, en el teléfono
 await caso('atrasado-390', { w: 390, h: 844, movil: 1, orgs: [{ id: 'o2', name: 'Frigorífico del Sur' }], estado: { etapa: 'atrasado', plan: 'pro', pago_hasta: '2026-11-20T10:00:00Z', suspende_el: '2026-12-04T10:00:00Z' } });
+// 6. La página del enlace de la licencia (bueno y malo), compu y teléfono
+for (const [n, w, h, c] of [['lic-1440', 1440, 900, 'ab'.repeat(32)], ['lic-390', 390, 844, 'ab'.repeat(32)], ['lic-mal', 1440, 900, 'cd'.repeat(32)]]) {
+  const ctx = await b.newContext({ viewport: { width: w, height: h } }); const p = await ctx.newPage();
+  p.on('pageerror', e => errs.push(n + ' ' + e.message)); p.on('console', m => m.type() === 'error' && !/fonts|ERR_|status of 4/.test(m.text()) && errs.push(n + ' ' + m.text().slice(0, 160)));
+  await p.route(/supabase\.co/, r => /c=ab/.test(r.request().url())
+    ? r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ cliente: 'Frigorífico del Sur', plan: 'Pro', equipos: 15, hasta: '2027-01-11T10:00:00Z', estado: 'activa', licencia: 'eyJpZCI6ImFiYyJ9.' + 'x'.repeat(86) }) })
+    : r.fulfill({ status: 404, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"error":"Este enlace no es válido"}' }));
+  await p.goto(`${s.url}/kliva/licencia/?c=${c}`); await p.waitForTimeout(800);
+  await p.screenshot({ path: `${OUT}/${n}.png`, fullPage: true });
+  console.log(n, JSON.stringify({ sub: await p.textContent('#sub'), ok: await p.isVisible('#ok'), mal: await p.isVisible('#mal'), desborde: await p.evaluate(() => document.documentElement.scrollWidth - innerWidth) }));
+  await ctx.close();
+}
 console.log('errores', errs); await b.close(); s.cerrar();
