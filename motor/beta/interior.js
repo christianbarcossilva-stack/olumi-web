@@ -5,6 +5,7 @@
 // la pieza deja en userData.hoja = { piv, ang } y la maqueta la gira (ctx.abiertaCab dice cómo está). Estas piezas no se aplanan (sinAplanar):
 // la puerta y cada equipo siguen siendo cosas sueltas.
 import * as THREE from 'three';
+import { frente as frenteMano, tapa as tapaMano, cuerpoDe } from './frentes.js?v=3';
 
 const CUBO = new THREE.BoxGeometry(1, 1, 1);
 const sombra = m => { m.castShadow = m.receiveShadow = true; return m; };
@@ -30,6 +31,38 @@ function pintar(D, hoja, r, frente, lados, efecto, ctx) { const e = hojasDe(D), 
 const matFrente = () => new THREE.MeshStandardMaterial({ color: '#3a4046', roughness: 0.5, metalness: 0.12 });
 const matLado = () => new THREE.MeshStandardMaterial({ color: '#3a4046', roughness: 0.55, metalness: 0.2 });
 
+// ---------- frente hecho a mano (equipos conocidos) y dónde queda cada boca en 3D ----------
+const MANO = new Map();   // cid|versión|iid → { map, bump, luz } (texturas), una vez por versión
+function frenteHecho(D, it, wmm, hmm, aj) { if (!it.eq || !it.eq.fam) return null; const k = D.cid + '|' + (D.ver || '') + '|' + it.iid + '|' + Math.round(wmm) + '|' + Math.round(hmm); let T = MANO.get(k);
+  if (T === undefined) { const eq = aj ? { ...it.eq, bocas: it.eq.bocas.map(b => ({ ...b, ...aj(b) })) } : it.eq, L = frenteMano(eq, wmm, hmm);
+    if (!L) T = null; else { const tx = (c, srgb) => { const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }; T = { map: tx(L.c, true), bump: tx(L.cb, false), luz: tx(L.cl, true) }; }
+    MANO.set(k, T); }
+  if (!T) return null; return new THREE.MeshStandardMaterial({ color: '#ffffff', map: T.map, bumpMap: T.bump, bumpScale: 0.0016, emissive: '#ffffff', emissiveMap: T.luz, emissiveIntensity: 0.9, roughness: 0.48, metalness: 0.25 }); }
+// bocas en 3D: centro del frente c, ejes R, U, N (N hacia afuera), ancho y alto del frente (m); aj pasa (u, v) del dibujo a los del frente
+function anotarBocas(PT, it, c, R, U, N, W, H, aj) { if (!it.eq) return; const q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(R, U, N));
+  for (const b0 of it.eq.bocas) { const b = aj ? { ...b0, ...aj(b0) } : b0; if (b.u < -0.02 || b.u > 1.02) continue; PT.set(it.iid + ':' + b.pid, { p: c.clone().addScaledVector(R, (b.u - 0.5) * W).addScaledVector(U, (0.5 - b.v) * H), R, U, N, q, b }); } }
+function tapaHecha(D, it, wmm, hmm) { const k = D.cid + '|' + (D.ver || '') + '|' + it.iid + '|tapa|' + Math.round(wmm) + '|' + Math.round(hmm); let t = MANO.get(k);
+  if (t === undefined) { const L = tapaMano(it.eq, wmm, hmm); t = new THREE.CanvasTexture(L.c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; MANO.set(k, t); }
+  return new THREE.MeshStandardMaterial({ color: '#ffffff', map: t, roughness: 0.5, metalness: 0.25 }); }
+// en ménsulas el equipo cuelga con las bocas para arriba: las filas de bocas del dibujo pasan al frente de verdad (que mira al techo)
+const filasMens = (it) => { const vs = [...new Set(it.eq.bocas.filter(b => b.k !== 'tom').map(b => Math.round(b.v * 50)))].sort((a, b) => a - b), n = Math.max(1, vs.length);
+  return b => ({ u: (b.u * it.w - it.mw) / (it.w - 2 * it.mw), v: n === 1 ? 0.55 : 0.3 + 0.5 * vs.indexOf(Math.round(b.v * 50)) / (n - 1) }); };
+// fichas en las bocas y cables en curva: patch cords de boca a boca, los que salen del equipo y los de poder
+const MATC = new Map(), matCable = col => { if (!MATC.has(col)) MATC.set(col, new THREE.MeshStandardMaterial({ color: col, roughness: 0.55, metalness: 0.02 })); return MATC.get(col); };
+const GLC = new THREE.MeshStandardMaterial({ color: '#2F6FD6', roughness: 0.4 }), GLA = new THREE.MeshStandardMaterial({ color: '#2E9E5B', roughness: 0.4 }), NEGRO = new THREE.MeshStandardMaterial({ color: '#16181b', roughness: 0.6 });
+function ficha(g, e, col, pw) { const k = e.b.k, fo = k === 'fo', m = new THREE.Mesh(CUBO, pw ? NEGRO : fo ? (e.b.apc ? GLA : GLC) : matCable(col)), [w, h, d] = pw ? [0.034, 0.034, 0.03] : fo ? (e.b.con === 'LC' ? [0.0058, 0.0085, 0.022] : [0.0088, 0.0092, 0.026]) : k === 'sfp' ? [0.0135, 0.0085, 0.03] : [0.0122, 0.0105, 0.022];
+  m.scale.set(w, h, d); m.quaternion.copy(e.q); m.position.copy(e.p).addScaledVector(e.N, d / 2 + 0.0005); m.castShadow = true; g.add(m); return e.p.clone().addScaledVector(e.N, d + 0.001); }
+function tubo(g, pts, col, r) { const cu = new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0.5), m = new THREE.Mesh(new THREE.TubeGeometry(cu, Math.min(64, 12 + pts.length * 8), r, 6), matCable(col)); m.castShadow = true; g.add(m); return m; }
+function cablear(g, D, PT, EQ, salida) { let n = 0;
+  for (const c of D.cables || []) { if (n > 400) break; const A = PT.get(c.a[0] + ':' + c.a[1]); if (!A) continue; const r = c.pw ? 0.0034 : c.fo ? 0.0016 : 0.0029, col = c.pw ? '#1c1e21' : c.col || '#2F6FD6';
+    const sa = ficha(g, A, col, c.pw), abajo = A.U.clone().negate();
+    if (c.b && c.b[1]) { const B = PT.get(c.b[0] + ':' + c.b[1]); if (!B) continue; const sb = ficha(g, B, col, false), Nm = A.N.clone().add(B.N).normalize(), lar = sa.distanceTo(sb);
+      const m = sa.clone().add(sb).multiplyScalar(0.5).addScaledVector(Nm, 0.05 + lar * 0.12).addScaledVector(abajo, 0.02 + lar * 0.18);
+      tubo(g, [sa, sa.clone().addScaledVector(A.N, 0.03).addScaledVector(abajo, 0.006), m, sb.clone().addScaledVector(B.N, 0.03).addScaledVector(abajo, 0.006), sb], col, r); n++; continue; }
+    if (c.pw && c.b) { const E = EQ.get(c.b[0]); if (!E) continue; const fin = E.lado.clone(), m = sa.clone().add(fin).multiplyScalar(0.5).addScaledVector(A.N, 0.05).addScaledVector(abajo, 0.06);
+      tubo(g, [sa, sa.clone().addScaledVector(A.N, 0.04).addScaledVector(abajo, 0.01), m, fin.clone().addScaledVector(E.R, 0.04), fin], col, r); n++; continue; }
+    if (c.sale && salida) { const P = salida(sa, A); tubo(g, [sa, sa.clone().addScaledVector(A.N, 0.03).addScaledVector(abajo, 0.01), ...P], col, r); n++; } } }
+
 // caja orientada: centro c, ejes R (derecha), U (arriba), N (hacia afuera del frente); tamaños w, h, d
 function cajaEn(g, c, Q, w, h, d, mats) { const m = sombra(new THREE.Mesh(CUBO, mats)); m.scale.set(Math.max(0.001, w), Math.max(0.001, h), Math.max(0.001, d)); m.position.copy(c); m.quaternion.copy(Q); g.add(m); return m; }
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -54,15 +87,22 @@ export function gabineteDoc(g, p, D, ctx, o) { const { b, z0, chapaM, pieza, tra
     m.scale.set(w, h, 1); m.position.copy(punto(f, w / 2, h / 2, k === 'placa' ? 0 : 0.0015)); m.quaternion.copy(f.q); m.receiveShadow = true; g.add(m); pintar(D, 0, [F.x, F.y, F.w * D.sc, F.h * D.sc], [fr], [], false, ctx); }
   if (D.F && D.F.placa) caja(x0, y0, z0 + 0.012, x0 + an, y0 + al, zp - 0.0005, new THREE.MeshStandardMaterial({ color: '#C9CBC7', roughness: 0.5, metalness: 0.3 }));   // la placa de montaje
   // lo montado: caja a su medida con su frente; en ménsulas, el equipo entre dos escuadras
-  const metal = new THREE.MeshStandardMaterial({ color: '#B8BEC4', roughness: 0.4, metalness: 0.6 }), piezas = [];
+  const metal = new THREE.MeshStandardMaterial({ color: '#B8BEC4', roughness: 0.4, metalness: 0.6 }), piezas = [], PT = new Map(), EQ = new Map();
   for (const it of D.items) { const f = CARA[it.cara]; if (!f) continue; const mal = it.ho > 0 || it.fuera;
-    const una = (x, w, rx, rw) => { const fr = matFrente(), la = matLado(); if (mal) { la.emissive = new THREE.Color('#D2474B'); la.emissiveIntensity = 0.3; }
-      const d = Math.max(0.002, it.d / 100), m = cajaEn(g, punto(f, (x + w / 2) / 100, (it.y + it.h / 2) / 100, d / 2), f.q, w / 100, it.h / 100, d, [la, la, la, la, fr, la]);
+    const una = (x, w, rx, rw) => { const d = Math.max(0.002, it.d / 100), mensH = it.mens && it.eq && it.eq.fam, aj = mensH ? filasMens(it) : null;
+      const hecho = mensH ? frenteHecho(D, it, w * 10, Math.max(20, (it.d - 2) * 10), aj) : frenteHecho(D, it, w * 10, it.h * 10), la = matLado(); if (mal) { la.emissive = new THREE.Color('#D2474B'); la.emissiveIntensity = 0.3; }
+      // en ménsulas: arriba (mirando al techo) el frente con las bocas; hacia la puerta, la tapa del equipo
+      const fr = mensH && hecho ? tapaHecha(D, it, w * 10, it.h * 10) : hecho || matFrente(), arriba = mensH && hecho ? hecho : la, m = cajaEn(g, punto(f, (x + w / 2) / 100, (it.y + it.h / 2) / 100, d / 2), f.q, w / 100, it.h / 100, d, [la, la, arriba, la, fr, la]);
+      if (mensH && hecho) anotarBocas(PT, it, punto(f, (x + w / 2) / 100, it.y / 100, d / 2), f.R, f.N.clone().negate(), f.U, w / 100, d, aj);
+      else anotarBocas(PT, it, punto(f, (x + w / 2) / 100, (it.y + it.h / 2) / 100, d), f.R, f.U, f.N, w / 100, it.h / 100, it.mens ? b => ({ u: (b.u * it.w - it.mw) / (it.w - 2 * it.mw) }) : null);
+      EQ.set(it.iid, { lado: punto(f, (x + w) / 100, (it.y + it.h / 2) / 100, d * 0.5), R: f.R });
       m.userData.eqDoc = { cid: D.cid, iid: it.iid, nom: it.nom, tipo: it.tipo, lugar: { placa: 'En la placa', izq: 'En el costado izquierdo', der: 'En el costado derecho', techo: 'En el techo', piso: 'En el piso' }[it.cara] + (it.mens ? ', en ménsulas' : ''), medida: `${dec(it.w)} × ${dec(it.h)} cm, sobresale ${dec(it.d)} cm`, mal: mal ? (it.fuera ? 'No entra en esa cara' : `No entra de fondo: sobresale ${dec(it.ho)} cm`) : '' };
-      piezas.push(m); pintar(D, it.hoja || 0, [rx, it.r[1], rw, it.r[3]], [fr], [la], !it.plano, ctx); };
+      piezas.push(m); if (hecho) { if (!mal) la.color.set(cuerpoDe(it.eq)); } else pintar(D, it.hoja || 0, [rx, it.r[1], rw, it.r[3]], [fr], [la], !it.plano, ctx); };
     if (it.mens) { const mw = it.mw, k = it.r[2] / it.w; una(it.x + mw, it.w - 2 * mw, it.r[0] + mw * k, (it.w - 2 * mw) * k);
       for (const xm of [it.x, it.x + it.w - mw]) cajaEn(g, punto(f, (xm + mw / 2) / 100, (it.y + it.h / 2 - 0.6) / 100, (it.d + 1) / 200), f.q, (mw - 0.4) / 100, (it.h + 1.2) / 100, (it.d + 1) / 100, metal); }
     else una(it.x, it.w, it.r[0], it.r[2]); }
+  // cables: los que salen van al piso del gabinete, hacia los pasacables del medio
+  cablear(g, D, PT, EQ, (sa) => [V(sa.x * 0.7, y0 + 0.05, zp + 0.04), V(sa.x * 0.25, y0 + 0.012, zp + 0.05), V(0, y0 - 0.01, zp + 0.06)]);
   // la puerta: bisagras a la derecha, dos trabas del lado de la manija; se abre hacia afuera
   const piv = new THREE.Group(); piv.position.set(A / 2, b + HH / 2, zp + fo); g.add(piv);
   const pu = sombra(new THREE.Mesh(CUBO, chapaM)); pu.scale.set(A, HH, 0.012); pu.position.set(-A / 2, 0, 0.006); piv.add(pu);
@@ -80,14 +120,18 @@ export function rackDoc(g, p, D, ctx, o) { const { a, f, b, h, clase } = o, cap 
   const xP = 0.4826 / 2, yb = yTop - cap * U;
   for (const z of clase === 'abierto' ? [zf] : [zf, zb]) for (const s of [-1, 1]) { caja(s * xP - (s > 0 ? 0.016 : 0), yb, z - 0.012, s * xP + (s > 0 ? 0 : 0.016), yTop, z, perfo);
     caja(s * (xP - 0.016) - (s > 0 ? 0.03 : 0), yb, z - 0.03, s * (xP - 0.016) + (s > 0 ? 0 : 0.03), yTop, z - 0.012, acero); }
-  const piezas = [];
+  const piezas = [], PT = new Map(), EQ = new Map();
   for (const it of D.items) { const y1 = yTop - (it.u - 1) * U, y0 = y1 - it.U * U + 0.0008, atras = it.lado === 't', comp = it.prof === 'completa', fondoEq = comp ? (zf - zb) - 0.01 : Math.min(0.42, (zf - zb) * 0.55);
-    const fr = matFrente(), la = matLado(), ore = matLado(), zc = atras ? zb : zf, sgn = atras ? -1 : 1;
+    const zc = atras ? zb : zf, sgn = atras ? -1 : 1, hecho = frenteHecho(D, it, 482.6, (y1 - y0) * 1000), fr = hecho || matFrente(), la = matLado(), ore = matLado();
+    anotarBocas(PT, it, V(0, (y0 + y1) / 2, zc + sgn * 0.004), V(sgn, 0, 0), V(0, 1, 0), V(0, 0, sgn), 0.4826, y1 - y0);
+    EQ.set(it.iid, { lado: V(0.225, (y0 + y1) / 2, zc - sgn * Math.min(0.12, fondoEq * 0.5)), R: V(1, 0, 0) });
     // panel con orejas (19") en el plano de los parantes y el cuerpo (44 cm) para adentro
     const pan = sombra(new THREE.Mesh(CUBO, [ore, ore, ore, ore, atras ? ore : fr, atras ? fr : ore])); pan.scale.set(0.4826, y1 - y0, 0.004); pan.position.set(0, (y0 + y1) / 2, zc + sgn * 0.002); g.add(pan);
     if (!it.apo) { const cu = sombra(new THREE.Mesh(CUBO, la)); cu.scale.set(0.44, (y1 - y0) - 0.002, fondoEq); cu.position.set(0, (y0 + y1) / 2, zc - sgn * fondoEq / 2); g.add(cu); }
     else { caja(-0.22, y0, zc - sgn * 0.35, 0.22, y0 + 0.004, zc, acero); }   // bandeja fija
     pan.userData.eqDoc = { cid: D.cid, iid: it.iid, nom: it.nom, tipo: it.tipo, lugar: (it.U > 1 ? 'U' + it.u + ' a U' + (it.u + it.U - 1) : 'U' + it.u) + (atras ? ' · atrás' : '') + (comp ? ' · rack completo' : ' · medio rack'), medida: '', mal: '' };
-    piezas.push(pan); pintar(D, it.hoja || 0, it.r, [fr], [la, ore], !it.apo, ctx); }
+    piezas.push(pan); if (hecho) { la.color.set(cuerpoDe(it.eq)).multiplyScalar(0.8); ore.color.set(cuerpoDe(it.eq)); } else pintar(D, it.hoja || 0, it.r, [fr], [la, ore], !it.apo, ctx); }
+  // cables: los que salen bajan por el costado izquierdo hasta el piso del rack
+  cablear(g, D, PT, EQ, (sa, A) => [V(-0.215, sa.y - 0.02, sa.z + A.N.z * 0.05), V(-0.228, (sa.y + yb) / 2, sa.z + A.N.z * 0.04), V(-0.232, yb - 0.02, sa.z)]);
   const raiz = g.parent || g; raiz.userData.eqDoc = piezas; raiz.userData.sinAplanar = true; return g; }
 const dec = n => String(Math.round(n * 10) / 10).replace('.', ',');
