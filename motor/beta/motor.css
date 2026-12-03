@@ -229,3 +229,5 @@ html[data-tema=oscuro] #mcl .mmini{background:radial-gradient(120% 90% at 50% 10
 .mplanta{display:inline-flex;align-items:center;gap:2px}.mplanta b{min-width:86px;text-align:center;font:600 12px/1.2 inherit;white-space:nowrap;color:var(--tx,inherit)}.mplanta button{font-size:15px;line-height:1}.mplanta button:disabled{opacity:.3;cursor:default}
 .mopciones{display:grid;gap:6px;margin:10px 0 4px}.mopciones .mbtn{justify-content:flex-start;text-align:left;width:100%}
 .mcabtip{position:fixed;z-index:30;pointer-events:none;display:grid;gap:2px;max-width:320px;padding:9px 12px;border-radius:12px;font-size:12.5px;line-height:1.35}.mcabtip b{font-weight:700;font-size:13px}.mcabtip span{color:var(--muted)}
+
+#minfo .macc{margin:8px 4px 2px 0}#minfo .macc.uno{grid-template-columns:1fr}#minfo .macc .mbtn{height:36px;font-weight:600}

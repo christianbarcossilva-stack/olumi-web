@@ -340,7 +340,7 @@ html.navcambia .side .nav button span,html.navcambia .side .logo>span,html.navca
 .docu{grid-column:2/4;height:4px;border-radius:2px;background:var(--sunken);overflow:hidden}.docu i{display:block;height:100%;background:var(--accent)}
 .docsin{grid-column:2/4;display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--warn,#b7791f)}
 .docp{--glass-strong:var(--surface);--menu-bg:var(--bg,#fff);--line-strong:color-mix(in srgb,var(--ink) 18%,transparent);--accent-soft:color-mix(in srgb,var(--accent) 14%,transparent);--ok-soft:color-mix(in srgb,var(--ok,#1f9d55) 14%,transparent);--crit-soft:color-mix(in srgb,var(--crit,#d2474b) 14%,transparent);--f-ui:var(--f-body);min-height:calc(100vh - 250px);border:1px solid var(--line);border-radius:var(--r);background:var(--surface);overflow:hidden;min-width:0}
-.docp .red{height:calc(100vh - 250px);min-height:540px}.docp .red-tools select,.docp .red-x{display:none}.docp .red input,.docp .red select{color:var(--ink)}
+.docp .red{height:calc(100vh - 250px);min-height:540px}.docp .red-sw,.docp .red-x{display:none}.docp .red input,.docp .red select{color:var(--ink)}
 .docn{display:grid;gap:12px;padding:14px;border:1px solid var(--accent);border-radius:10px;background:var(--surface)}
 .docn label{display:grid;gap:4px;font-size:13px;color:var(--muted)}.docn input,.docn select{font:inherit}
 .doch{padding:18px 20px;display:grid;gap:4px}.doch h2{margin:0 0 8px}
@@ -472,7 +472,7 @@ html.navmini .side .side-foot{display:grid}html.navmini .yo{justify-content:cent
 .cpk-l{overflow:auto;overscroll-behavior:contain;padding:5px;flex:1}
 .cpk-o{display:flex;align-items:center;gap:8px;width:100%;min-height:38px;padding:8px 10px;border:0;border-radius:9px;background:none;color:var(--ink);font:inherit;font-size:14.5px;text-align:left;cursor:pointer}
 .cpk-o span{flex:1;min-width:0}.cpk-o svg{flex:none;color:var(--accent)}.cpk-o.on,.cpk-o:hover{background:var(--sunken)}.cpk-o:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}.cpk-o.sel{font-weight:600}.cpk-o.vacio{color:var(--muted)}.cpk-o:disabled{opacity:.45;cursor:default}
-.red .cpk-b{height:36px;font-size:14px;border-radius:8px}.red-te .cpk-b{height:30px;padding:0 7px;font-size:13px;border-color:transparent;background:transparent;border-radius:6px}.red-te .cpk-b:hover{border-color:var(--line)}.docp .red-tools .cpk-b{display:none}
+.red .cpk-b{height:36px;font-size:14px;border-radius:8px}.red-te .cpk-b{height:30px;padding:0 7px;font-size:13px;border-color:transparent;background:transparent;border-radius:6px}.red-te .cpk-b:hover{border-color:var(--line)}
 .cpk-g{padding:9px 10px 4px;font-size:11.5px;font-weight:650;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}.cpk-nada{margin:0;padding:12px;font-size:13.5px;color:var(--muted)}.docsbus{margin:0 0 14px}.docsbus input{width:100%;max-width:520px;height:42px;border-radius:999px;border:1px solid var(--line);background:var(--surface);padding:0 16px;font:inherit;font-size:15px;color:var(--ink)}
 .docblk{padding:14px 16px;margin-bottom:12px}.docblk-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.docblk-h b{font-size:16px}.docblk-h .muted{flex:1;font-size:13px;min-width:0}
 .docrs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin-top:12px}.dgr{display:flex;align-items:center;gap:10px;text-align:left;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;font:inherit;min-width:0}
@@ -508,6 +508,23 @@ html.navmini .side .side-foot{display:grid}html.navmini .yo{justify-content:cent
 @media (max-width:759px){.docflot-rs{display:none}.docflot{left:0!important;right:0!important;top:auto!important;bottom:0;width:auto!important;height:72%!important;min-width:0;resize:none;border-radius:20px 20px 0 0;transform-origin:50% 100%}.docflot-bar{cursor:default;justify-content:center}.docflot.min{height:38px!important}}.docflot-in>#docred{min-height:100%}.docflot-c{display:grid;place-items:center;height:100%;color:var(--muted);font-weight:600}
 @media (prefers-reduced-motion:reduce){.docflot,.docflot.saliendo{transition:opacity .15s;transform:none}}
 .maqsalir{display:none!important}.docflot .red-x{display:none}
+/* 2/12: la ventana del rack, ordenada — el nombre una sola vez, sin la lista de racks (se cambia tocando otro rack en la maqueta), comandos con palabras */
+.docflot-bar{height:34px}.docflot.min{height:34px!important}.docflot-bar b{font-size:12.5px;font-weight:700;letter-spacing:.02em;color:var(--muted)}.docflot-bar b small{display:none;font-size:inherit;font-weight:600}.docflot.min .docflot-bar b small{display:inline}
+.docflot .red-eb,.docflot .red-sw{display:none!important}.docflot .red-top{padding:10px 14px 8px;gap:8px}.docflot .red-tt h3{font-size:18px;margin:0}.docflot .red-tt{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.docflot .red-sub{font-size:13px}
+/* 2/12: mesa de trabajo — en una notebook el rack abierto ocupa toda la ventana (sin menú, sin lista, sin encabezado del cliente); «‹ Racks» vuelve a la lista */
+#docbox.trabajo{position:fixed;inset:0;z-index:55;background:var(--bg,#0d1116);padding:8px;overflow:hidden}#docbox.trabajo.full{z-index:1000;padding:8px}
+#docbox.trabajo .doc{margin:0;height:100%;grid-template-columns:minmax(0,1fr)}#docbox.trabajo .docl,#docbox.trabajo .docsplit{display:none}
+#docbox.trabajo .docp{min-height:0;height:calc(100dvh - 16px);overflow:auto}#docbox.trabajo .docp .red{height:calc(100dvh - 18px);min-height:0;max-height:none}
+#docbox.trabajo .docback{display:inline-flex}.red-tt .docback{margin:0}#docbox.trabajo .docp .red-sw{display:inline-flex}
+#docbox.trabajo .red-top{flex-wrap:nowrap;gap:10px}#docbox.trabajo .red-tt{flex-wrap:nowrap;flex:1 1 0;min-width:0}#docbox.trabajo .red-tt h3{flex:0 0 auto;max-width:34vw}#docbox.trabajo .red-tt>.docback,#docbox.trabajo .red-sw{flex:none}#docbox.trabajo .red-sub{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#docbox.trabajo .red-tools{flex-wrap:nowrap;flex:0 1 auto;min-width:0}#docbox.trabajo .red-q{flex:0 1 190px;min-width:96px}#docbox.trabajo .red-q input{width:100%}#docbox.trabajo .red-tools>.red-b,#docbox.trabajo .red-hz,#docbox.trabajo .red-more{flex:none}
+@media (max-width:1180px){#docbox.trabajo .red-top{flex-wrap:wrap}#docbox.trabajo .red-tt{flex-basis:100%}}
+.red-sw .cpk-b{width:auto;height:34px;gap:6px;padding:0 10px;border-radius:10px;background:var(--surface)}.red-sw .cpk-b span{display:none}.red-sw .cpk-b::before{content:attr(aria-label);font-weight:600;font-size:13.5px;white-space:nowrap}
+html:has(#docbox.trabajo) body{overflow:hidden}
+.doc.comp:not(.abierto){grid-template-columns:minmax(0,1fr)}.doc.comp:not(.abierto) .docsplit,.doc.comp:not(.abierto) .docp{display:none}
+.doc.comp:not(.abierto) .docl{position:static;max-height:none;overflow:visible;visibility:visible;width:auto;padding:2px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}.doc.comp:not(.abierto) .docl>:not(.docr){grid-column:1/-1}
+.doc.comp:not(.abierto) .docbar{max-width:520px}.doc.comp:not(.abierto) .docl>.btn{justify-self:start}
+.docflot .red-tools{gap:6px}.docflot .red-q{flex-basis:150px!important}.docflot .red-b{min-height:34px;padding:6px 10px}.docflot .red-q input{min-height:34px}
 
 /* ===== Identidad de la familia (Olumi · Kliva), 23/11/2026 =====
    Christian: «la estética todavía no fue mejorada como la de Kliva u Olumi, que se ven mucho mejor». Misma letra (la del sistema), misma escala de títulos,
@@ -548,7 +565,7 @@ th{font-size:12.5px}
 .gsep{height:1px;background:var(--line,rgba(127,127,127,.25));margin:14px 0}
 #g3d{position:fixed;inset:0;z-index:9000;background:rgba(10,14,18,.5);display:grid;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}#g3d iframe{width:100%;height:100%;border:0;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.4);background:#e6ebee}@media (max-width:640px){#g3d{padding:0}#g3d iframe{border-radius:0}}
 </style>
-<script src="../../idiomas.js?v=2" data-app="ondi" data-v="2"></script>
+<script src="../../idiomas.js?v=2" data-app="ondi" data-v="3"></script>
 </head>
 <body>
 <div class="beta">Versión de prueba de Ondi<span class="long"> con cuentas · lo que cargues acá queda guardado de verdad</span></div>
@@ -627,7 +644,7 @@ const CLOUD = BRANDS.filter(b => b.ready).map(b => b.k);
 const TIPOS = { switch: 'Switch', router: 'Router o firewall', ap: 'Access point', camara: 'Cámara', nvr: 'NVR o grabador', acceso: 'Control de acceso', ups: 'UPS', sensor_puerta: 'Sensor de puerta', sensor_mov: 'Sensor de movimiento', sensor_temp: 'Sensor de temperatura y humedad', sensor_agua: 'Sensor de agua', sensor_humo: 'Sensor de humo', enchufe: 'Enchufe o llave inteligente', otro: 'Otro' };
 const BASES = { motor: ['Maqueta en blanco', 'Terreno vacío con cuadrícula en metros. Dibujás los galpones, las calles y los equipos, todo editable, con cada equipo en su lugar y su estado en vivo.'], generica: ['Galpón genérico', 'Un galpón con calle de acceso y estacionamiento para arrancar. Después lo ajustás en el editor.'], plano: ['Desde un plano o una foto', 'Arrastrás a la maqueta un plano, una foto aérea o un dibujo a mano, le marcás la escala y dibujás encima.'], polo: ['Parque de ejemplo', 'Un parque logístico completo, inventado, para mostrar cómo queda.'], vacia: ['Maqueta en blanco', ''] };
 // La maqueta es una sola, en el motor común. La de siempre quedó archivada (ondi/archivo/): se abre tapada, una sola vez por cliente, para convertir lo que tenía cargado.
-const MOTOR = '../../motor/beta/?app=ondi&v=111', ARCH = '../archivo/maqueta.html?v=67', ESCENAS = '../escenas/';
+const MOTOR = '../../motor/beta/?app=ondi&v=112', ARCH = '../archivo/maqueta.html?v=67', ESCENAS = '../escenas/';
 const logo = () => `<span class="logo"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="var(--accent)"/><circle cx="16" cy="16" r="9.5" fill="none" stroke="#fff" stroke-width="2.2" opacity=".45"/><circle cx="16" cy="16" r="4.5" fill="none" stroke="#fff" stroke-width="2.2" opacity=".45"/><path d="M16 6.5A9.5 9.5 0 0 1 25.5 16H16z" fill="#fff" opacity=".28"/><path d="M16 16L22.7 9.3" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="21.6" cy="21" r="2.3" fill="#fff"/></svg><span><span class="wm">ondi</span><span class="by">by Unity Tech</span></span></span>`;
 let toastT; const toast = m => { if (!m) return; const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 3400); };
 const fmtD = d => d ? new Date(d).toLocaleString('es-UY', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
@@ -910,7 +927,7 @@ async function mountSim() { const s = SIMS.find(x => x.id === S.sim), box = $('#
   let g = null; try { g = await (await fetch(ESCENAS + 'sim-' + s.id + '.json')).json(); } catch (e) {} if (S.sim !== s.id || !$('#maqbox')) return; if (!g || !g.escena) { box.innerHTML = '<div class="empty">No se pudo abrir la simulación. Probá de nuevo.</div>'; return; }
   // la documentación de la simulación (racks con sus equipos y conexiones) viene en la misma escena; se mira y se puede tocar, pero no se guarda
   const st = { id: 'sim:' + s.id, sim: true, org_id: null, name: s.n, data: { base: 'motor' } }; S.docPrev[st.id] = docCl(g); S.docT[st.id] = Date.now() + 1e12; S.doc = null;
-  window.__ondiMaqueta = { juego: on => maqJuego(on), state: g, role: 'inst', park: s.n, installer: S.ctx.name, guarda: false, save() {}, abrirDoc: g.cabs ? p => docFlot(st, p) : null };
+  window.__ondiMaqueta = { juego: on => maqJuego(on), state: g, role: 'inst', park: s.n, installer: S.ctx.name, guarda: false, save() {}, abrirDoc: g.cabs ? p => docFlot(st, p) : null, conexion: g.cabs ? p => maqConexion(g, p) : null, editarConexion: g.cabs ? p => maqEditarConexion(st, g, p) : null };
   box.innerHTML = CARGA() + `<iframe id="maqframe" data-site="sim:${s.id}" src="${MOTOR}" aria-label="Maqueta 3D de ${esc(s.n)} (simulación)" allow="fullscreen"></iframe><button class="maqsalir" data-do="maqfull" title="Salir de pantalla completa" aria-label="Salir de pantalla completa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>`; maqListo($('#maqframe')); }
 function siteHead() { const st = S.site, l = linksOf(st);
   const sub = [(st.data && st.data.direccion) || '', l.length ? 'En vivo: ' + l.map(k => BR[k].n).join(', ') : ''].filter(Boolean).join(' · ');
@@ -955,6 +972,7 @@ async function mountMaq() { const st = S.site, box = $('#maqbox'); if (!box) ret
     ir: S.maqIr || null, indice: idx => docIndice(st, idx), presencia: maqPresencia(st), clave: o => pedirClave(o),
     papelera: (id, cab, dev) => { const P = S.docPrev[st.id] = S.docPrev[st.id] || {}; P.papelera = [{ id, cab: docCl(cab) || { items: [], links: [], ports: {} }, pieza: null, dev: docCl(dev), cuando: Date.now(), quien: myName() }, ...docPap(P)].slice(0, 20); },
     abrirDoc: staff() ? p => { S.docIni = p.id; docFlot(st, p); } : null,
+    conexion: p => maqConexion((MAQ && MAQ.state) || {}, p), editarConexion: staff() ? p => maqEditarConexion(st, (MAQ && MAQ.state) || {}, p) : null,
     // el tamaño del rack en U es uno solo: el de la documentación. La maqueta lo lee para el alto y, si se cambia en su ficha, lo cambia acá
     // lo que la documentación sabe de un tendido de fibra de la maqueta (mismo código o nombre): hilos, de qué rack a qué rack y cuántos hilos están conectados
     descCable: p => { const D0 = (MAQ && MAQ.state) || {}, F = (D0.fibs || []).find(f => p.nombre && (f.id === p.nombre || f.nombre === p.nombre)); if (!F) return null; const h = new Set();
@@ -1634,7 +1652,7 @@ function docDiff(a, b) { const out = [], A = (a && a.cabs) || {}, B = (b && b.ca
     for (const [k, p] of qb) { const o = qa.get(k); if (!o) out.push({ r: k, m: `Puso ${p.nombre || k} en la maqueta` }); else if (o.sinUbicar && !p.sinUbicar) out.push({ r: k, m: `Ubicó ${p.nombre || k} en la maqueta` }); }
     for (const [k, p] of qa) if (!qb.has(k)) out.push({ r: k, m: `Sacó ${p.nombre || k} de la maqueta` }); }
   return out.length > 30 ? out.slice(0, 29).concat({ m: `y ${out.length - 29} cambios más` }) : out; }
-const docRed = () => window.OndiRed ? Promise.resolve() : (docRed.p = docRed.p || new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'red.js?v=37'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }));
+const docRed = () => window.OndiRed ? Promise.resolve() : (docRed.p = docRed.p || new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'red.js?v=38'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }));
 async function docLoad(st) { const D = { site: st.id, W: null, cid: null, V: { tab: 'frente', q: '' }, q: '', hist: false, histR: false, nuevo: false, idx: S.docIdx[st.id] || null };
   await docRed(); let W = S.docT[st.id] && Date.now() - S.docT[st.id] < 120000 ? docCl(S.docPrev[st.id]) : null;
   if (!W) { const r = await SB.from('ondi_maquetas').select('data').eq('org_id', st.org_id).eq('site_id', st.id).maybeSingle(); if (r.error && !faltaSQL(r.error)) throw r.error; W = r.data && r.data.data && r.data.data.v === 1 ? r.data.data : null; S.docPrev[st.id] = docCl(W); }
@@ -1670,19 +1688,32 @@ function docH() { const D = S.doc, st = (D && D.site && String(D.site).startsWit
     guardar: () => docSave(), ir: id => docIr(id), cerrar: () => { D.cid = null; docPaint(); },
     largo: F => Math.round((F.pts || []).reduce((s2, p, i, a) => i ? s2 + Math.hypot(p[0] - a[i - 1][0], p[1] - a[i - 1][1]) : 0, 0)) || +F.largo || 0,
     lugarDe: cid => (docRacks(W, D.idx).find(x => x.id === cid) || {}).lugar || '', sites: () => docRacks(W, D.idx).map(r => r.lugar).filter(Boolean),
-    titulo: cid => { const r = docRacks(W, D.idx).find(x => x.id === cid) || { id: cid, tipo: 'wr' }, c = W.cabs[cid]; return { t: (r.tipo === 'gab' ? 'Gabinete ' : 'Rack ') + cid + (r.nombre ? ' · ' + r.nombre : ''), s: (c ? (c.dim ? 'Gabinete metálico ' + c.dim.replace('x', ' × ') + ' cm' : c.cap + 'U') : '') + (r.lugar ? ' · ' + r.lugar : '') + (r.sin ? ' · sin ubicar en la maqueta' : '') }; },
-    racks: () => docRacks(W, D.idx).map(r => [r.id, r.id]),
+    titulo: cid => { const r = docRacks(W, D.idx).find(x => x.id === cid) || { id: cid, tipo: 'wr' }, c = W.cabs[cid]; return { t: (r.tipo === 'gab' ? 'Gabinete ' : 'Rack ') + cid + (docNom(r) ? ' · ' + docNom(r) : ''), s: (c ? (c.dim ? 'Gabinete metálico ' + c.dim.replace('x', ' × ') + ' cm' : c.cap + 'U') : '') + (r.lugar ? ' · ' + r.lugar : '') + (r.sin ? ' · sin ubicar en la maqueta' : '') }; },
+    racks: () => docRacks(W, D.idx).map(r => [r.id, r.id + (docNom(r) ? ' · ' + docNom(r) : '') + (r.lugar ? ' — ' + r.lugar : '')]),
     campo: () => (W.campo = W.campo || []), modelos: () => (W.modelos = W.modelos || []), modelosEd: true,
     cajas: () => (W.cajas = W.cajas || {}), caja: id => { if (!(W.cajas || {})[id]) return; D.caja = id; D.cid = null; D.hist = false; docPaint(); },
     puntas: () => [...docRacks(W, D.idx).map(r => [r.id, r.id]), ...Object.entries(W.cajas || {}).map(([k, x]) => [k, k + ' · ' + CAJT[x.t][0] + (x.nombre ? ' · ' + x.nombre : '')])],
+    antes: () => innerWidth > 860 && docW() && !docCompacto() ? '' : `<button class="red-b docback" data-r="acc" data-v="volver" title="Volver a la lista de racks y gabinetes">${DIC.back}<span>Racks</span></button>`,
     acciones: cid => { const r = docRacks(W, D.idx).find(x => x.id === cid), full = $('#docbox') && $('#docbox').classList.contains('full');
-      return `${innerWidth > 860 && docW() ? '' : `<button class="red-b docback" data-r="acc" data-v="volver" title="Ver la lista de racks">${DIC.back}<span>Racks</span></button>`}<button class="red-b ico" data-r="acc" data-v="full" title="${full ? 'Salir de pantalla completa (Esc)' : 'Pantalla completa'}" aria-label="${full ? 'Salir de pantalla completa' : 'Pantalla completa'}">${full ? DIC.chico : DIC.grande}</button>`
-        + (r && r.sin ? `<button class="red-b pri" data-r="acc" data-v="ir">Ubicar en la maqueta</button>` : `<button class="red-b" data-r="acc" data-v="ir">Ver en la maqueta</button>`); },
+      return (r && r.sin ? `<button class="red-b pri" data-r="acc" data-v="ir">Ubicar en la maqueta</button>` : `<button class="red-b" data-r="acc" data-v="ir">Ver en la maqueta</button>`)
+        + `<button class="red-b ico" data-r="acc" data-v="full" title="${full ? 'Salir de pantalla completa (Esc)' : 'Pantalla completa'}" aria-label="${full ? 'Salir de pantalla completa' : 'Pantalla completa'}">${full ? DIC.chico : DIC.grande}</button>`; },
     menu: () => siteEd() ? [['borrar', 'Sacar este rack de la documentación']] : [],
-    accion: (v, b) => { if (v === 'volver') { if (innerWidth > 860) docW(S.docWant || 300); else D.cid = null; docPaint(); } else if (v === 'ir') docIr(D.cid); else if (v === 'full') docFull(); else if (v === 'borrar') docPedirBorrar(D.cid); } }; }
+    accion: (v, b) => { if (v === 'volver') { if (innerWidth > 860 && !docCompacto()) docW(S.docWant || 300); else D.cid = null; docPaint(); } else if (v === 'ir') docIr(D.cid); else if (v === 'full') docFull(); else if (v === 'borrar') docPedirBorrar(D.cid); } }; }
 // al cruzar el ancho de celular se vuelve a pintar: cambia si «Racks» hace falta
-{ let ancho = innerWidth > 860; addEventListener('resize', () => { const a = innerWidth > 860; if (a !== ancho) { ancho = a; if (S.doc && S.tab === 'doc' && $('#docbox')) docPaint(); } }); }
+{ const cual = () => (innerWidth > 860) + '|' + docCompacto(); let ancho = cual(); addEventListener('resize', () => { const a = cual(); if (a !== ancho) { ancho = a; if (S.doc && S.tab === 'doc' && $('#docbox')) docPaint(); } }); }
 // pantalla completa: la documentación ocupa toda la pantalla (sin el menú de la app); Esc vuelve
+// notebook (pantalla baja o no muy ancha): la documentación arranca en la lista de racks y el rack abierto ocupa toda la ventana, como una mesa de trabajo
+// el nombre no se repite cuando es igual al código («RK-01 · RK-01»)
+const docNom = r => r.nombre && r.nombre.trim().toLowerCase() !== String(r.id).trim().toLowerCase() ? r.nombre : '';
+// la ficha de un equipo en la maqueta: a qué rack y boca va (según la documentación) y abrir la documentación en «Equipos» para cambiarlo
+function maqConexion(W0, p) { if (!window.OndiRed) { if (W0.cabs) docRed().then(() => { try { const w = ($('#maqframe') || {}).contentWindow; if (w && w.__maqueta && w.__maqueta.sel === p) w.__maqueta.info(); } catch (e) {} }).catch(() => {}); return null; } return OndiRed.conexionDe ? OndiRed.conexionDe(W0, p.nombre) : null; }
+function maqEditarConexion(st, W0, p) { const cx = window.OndiRed && OndiRed.conexionDe ? OndiRed.conexionDe(W0, p.nombre) : null, rid = cx && cx.cid && (W0.cabs || {})[cx.cid] ? cx.cid : Object.keys(W0.cabs || {})[0];
+  if (!rid) { toast('Todavía no hay racks documentados: creá uno en Documentación y después conectás el equipo.'); return; }
+  let pz = null; try { const w = ($('#maqframe') || {}).contentWindow; pz = w && w.__maqueta && w.__maqueta.E.piezas.find(q => q.id === rid); } catch (e) {} S.docIni = rid;
+  // ya conectado: se abre el rack con esa boca elegida (ahí está «Equipo conectado»); anotado en Equipos sin boca: la pestaña Equipos; si no, el frente del rack con la indicación
+  const boca = cx && cx.cid ? [cx.iid, cx.pid] : null, tab = boca ? 'frente' : cx && cx.campo ? 'equipos' : 'frente';
+  docFlot(st, pz || { id: rid, nombre: rid, t: 'rack' }, tab, boca).then(() => { if (!boca && tab === 'frente') toast('Tocá la boca del switch o de la patchera donde va ' + (p.nombre || 'el equipo') + ' y elegilo en «Equipo conectado».'); }); }
+function docCompacto() { return innerWidth > 860 && (innerHeight < 820 || innerWidth < 1500); }
 function docFull(on) { const box = $('#docbox'); if (!box) return; on = on == null ? !box.classList.contains('full') : on; box.classList.toggle('full', on); document.documentElement.classList.toggle('docfull', on);
   try { if (on && !document.fullscreenElement && box.requestFullscreen) box.requestFullscreen().catch(() => {}); else if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch (e) {} docPaint(); }
 document.addEventListener('fullscreenchange', () => { const box = $('#docbox'); if (!document.fullscreenElement && box && box.classList.contains('full')) docFull(false); });
@@ -1722,7 +1753,7 @@ function docListHTML() { const D = S.doc, R = docRacks(D.W, D.idx), q = D.q.trim
   const listaCajas = CJ.length ? `<div class="docg">Cajas y empalmes</div>` + CJ.map(([id, c]) => { const nf = (D.W.fibs || []).filter(f => f.from === id || f.to === id).length;
     return `<button class="docr" data-dk="caja" data-v="${esc(id)}" aria-current="${D.caja === id && !D.hist}">${CAJI}<b>${esc(id)}${c.nombre ? ' · ' + esc(c.nombre) : ''}</b><span class="u">${(c.fus || []).length}/${c.cap}</span><small>${esc(CAJT[c.t][0])} · ${nf} ${nf === 1 ? 'fibra' : 'fibras'}${c.lugar ? ' · ' + esc(c.lugar) : ''}</small></button>`; }).join('') : '';
   let g = null; for (const r of F) { const lg = r.lugar || 'Sin lugar anotado'; if (lg !== g) { g = lg; h += `<div class="docg">${esc(lg)}</div>`; }
-    h += `<button class="docr" data-dk="rack" data-v="${esc(r.id)}" aria-current="${D.cid === r.id && !D.hist}">${DIC[r.tipo === 'gab' ? 'gab' : 'wr']}<b>${esc(r.id)}${r.nombre ? ' · ' + esc(r.nombre) : ''}</b><span class="u">${r.dim ? r.dim.replace('x', '×') : r.usoU + '/' + r.cap + 'U'}</span>
+    h += `<button class="docr" data-dk="rack" data-v="${esc(r.id)}" aria-current="${D.cid === r.id && !D.hist}">${DIC[r.tipo === 'gab' ? 'gab' : 'wr']}<b>${esc(r.id)}${docNom(r) ? ' · ' + esc(docNom(r)) : ''}</b><span class="u">${r.dim ? r.dim.replace('x', '×') : r.usoU + '/' + r.cap + 'U'}</span>
       <span class="docu" aria-hidden="true"><i style="width:${Math.min(100, Math.round(r.usoU / Math.max(1, r.cap) * 100))}%"></i></span><small>${r.links} ${r.links === 1 ? 'patch cord' : 'patch cords'}</small>
       ${r.sin ? `<span class="docsin">Sin ubicar en la maqueta</span>` : ''}</button>`; }
   h += listaCajas; if ((R.length || Object.keys(D.W.cajas || {}).length) && !F.length && !CJ.length) h += `<p class="muted" style="margin:6px 4px">No hay nada con «${esc(D.q)}».</p>`;
@@ -1740,10 +1771,10 @@ function docHistHTML() { const D = S.doc, all = D.W.bita || [], L = D.histR && D
   return h + '</div>'; }
 function docPaint() { const D = S.doc, box = $('#docbox'); if (!D || !box) return; if (window.OndiRed && OndiRed.registrar) OndiRed.registrar(D.W.modelos); const R = docRacks(D.W, D.idx);
   if (D.cid && !D.W.cabs[D.cid] && !R.some(r => r.id === D.cid)) D.cid = null;
-  if (!D.cid && !D.hist && !D.caja && R.length && innerWidth > 860) D.cid = R[0].id;
+  const comp = docCompacto(); if (!D.cid && !D.hist && !D.caja && R.length && innerWidth > 860 && !comp) D.cid = R[0].id;
   const r = R.find(x => x.id === D.cid);
   if (D.caja && !(D.W.cajas || {})[D.caja]) D.caja = null; if (D.caja) D.cid = null;
-  const dw = docW(); box.innerHTML = `<div class="doc ${D.cid || D.hist || D.caja ? 'abierto' : ''}${dw ? '' : ' cerrada'}" style="--dw:${dw}px"><div class="docl" id="docl">${docListHTML()}</div><div class="docsplit" role="separator" aria-orientation="vertical" aria-label="Ancho de la lista" tabindex="0" title="Arrastrá para achicar o agrandar la lista"><button data-dk="lista" aria-label="${dw ? 'Esconder la lista' : 'Mostrar la lista'}" title="${dw ? 'Esconder la lista' : 'Mostrar la lista'}"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${dw ? 'M15 6l-6 6 6 6' : 'M9 6l6 6-6 6'}"/></svg></button></div><div class="docp">${D.hist ? docHistHTML() : D.caja ? cajaHTML() : D.cid ? `<div id="docred"></div>` : '<div class="card empty" style="border:0">Elegí un rack de la lista.</div>'}</div></div>`;
+  const dw = docW(); box.classList.toggle('trabajo', comp && !!(D.cid || D.hist || D.caja)); box.innerHTML = `<div class="doc ${D.cid || D.hist || D.caja ? 'abierto' : ''}${dw ? '' : ' cerrada'}${comp ? ' comp' : ''}" style="--dw:${dw}px"><div class="docl" id="docl">${docListHTML()}</div><div class="docsplit" role="separator" aria-orientation="vertical" aria-label="Ancho de la lista" tabindex="0" title="Arrastrá para achicar o agrandar la lista"><button data-dk="lista" aria-label="${dw ? 'Esconder la lista' : 'Mostrar la lista'}" title="${dw ? 'Esconder la lista' : 'Mostrar la lista'}"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${dw ? 'M15 6l-6 6 6 6' : 'M9 6l6 6-6 6'}"/></svg></button></div><div class="docp">${D.hist ? docHistHTML() : D.caja ? cajaHTML() : D.cid ? `<div id="docred"></div>` : '<div class="card empty" style="border:0">Elegí un rack de la lista.</div>'}</div></div>`;
   if (D.cid && !D.hist) { if (!D.W.cabs[D.cid]) D.W.cabs[D.cid] = { cap: r ? r.cap : 9, items: [], links: [], ports: {} }; D.V.cid = D.cid; OndiRed.pintar($('#docred'), docH(), D.V); } }
 // ---------- adentro de un rack o un gabinete, sin salir de la maqueta: se abre encima con un acercamiento y se cierra igual ----------
 // la ventana del rack va con el tema de la maqueta (día o noche), no con el de la app
@@ -1755,11 +1786,11 @@ function docTemaCss() { if (document.getElementById('docflotTema')) return; cons
   e.textContent = `.docflot[data-tema="claro"]{${cl.join(';')};color-scheme:light;color:var(--ink)}.docflot[data-tema="oscuro"]{${cl.concat(os).join(';')};color-scheme:dark;color:var(--ink)}`; document.head.appendChild(e); }
 function docTemaMaq() { const f = $('#maqbox .docflot'); if (!f) { clearInterval(docTemaMaq.t); docTemaMaq.t = 0; return; } let t = null; try { const w = ($('#maqframe') || {}).contentWindow, M = w && w.__maqueta; t = M && M.motor && M.motor.tema; } catch (e) {}
   if (t === 'claro' || t === 'oscuro') { docTemaCss(); if (f.dataset.tema !== t) f.dataset.tema = t; } else delete f.dataset.tema; }
-async function docFlot(st, p) { const box = $('#maqbox'); if (!box) return; S.docSt = st.sim ? st : null;
+async function docFlot(st, p, tab, boca) { const box = $('#maqbox'); if (!box) return; S.docSt = st.sim ? st : null;
   let f = box.querySelector('.docflot'); if (!f) { f = document.createElement('div'); f.className = 'docflot'; f.setAttribute('role', 'dialog'); f.setAttribute('aria-label', 'Adentro de ' + (p.nombre || p.id));
-    f.innerHTML = '<div class="docflot-bar" title="Arrastrá para mover la ventana"><span class="grip" aria-hidden="true"></span><b>' + esc(p.nombre || p.id) + '</b><button class="dfb" data-df="min" aria-label="Achicar la ventana" title="Achicar"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 12h12"/></svg></button><button class="dfb" data-df="x" aria-label="Cerrar" title="Cerrar (Esc)"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="docflot-in"><div class="docflot-c">Abriendo ' + esc(p.nombre || p.id) + '…</div></div><span class="docflot-rs" title="Arrastrá para cambiar el tamaño" aria-hidden="true"></span>';
+    f.innerHTML = '<div class="docflot-bar" title="Arrastrá para mover la ventana"><span class="grip" aria-hidden="true"></span><b>Equipos y cables<small> · ' + esc(p.nombre || p.id) + '</small></b><button class="dfb" data-df="min" aria-label="Achicar la ventana" title="Achicar"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 12h12"/></svg></button><button class="dfb" data-df="x" aria-label="Cerrar" title="Cerrar (Esc)"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="docflot-in"><div class="docflot-c">Abriendo ' + esc(p.nombre || p.id) + '…</div></div><span class="docflot-rs" title="Arrastrá para cambiar el tamaño" aria-hidden="true"></span>';
     box.appendChild(f); docTemaMaq(); if (!docTemaMaq.t) docTemaMaq.t = setInterval(docTemaMaq, 700); flotLugar(f); flotMover(f); requestAnimationFrame(() => requestAnimationFrame(() => f.classList.add('abierta'))); }
-  else { f.classList.remove('min'); const b = f.querySelector('.docflot-bar b'); if (b) b.textContent = p.nombre || p.id; }
+  else { f.classList.remove('min'); const b = f.querySelector('.docflot-bar b small'); if (b) b.textContent = ' · ' + (p.nombre || p.id); }
   try { if (!S.doc || S.doc.site !== st.id) { await docRed(); S.doc = await docLoad(st); } } catch (e) { toast('No se pudo abrir la documentación: ' + errTxt(e)); docFlotCerrar(); return; }
   const D = S.doc, W = D.W, id = p.id; D.cid = id; D.hist = false; D.caja = null;
   const dimDe = () => { const a = Math.round((+p.alto || 0.8) * 100), w = Math.round((+p.ancho || 0.6) * 100); return GABD.includes(a + 'x' + w) ? a + 'x' + w : '60x40'; };
@@ -1767,11 +1798,12 @@ async function docFlot(st, p) { const box = $('#maqbox'); if (!box) return; S.do
   try { const w = ($('#maqframe') || {}).contentWindow; if (w && w.__maqueta && w.__maqueta.elegir) w.__maqueta.elegir(null); } catch (e) {} // se cierra la ficha de la maqueta: la documentación es esta ventana
   if (!W.cabs[id]) { if (p.t === 'gabinete') { const a = Math.round((+p.alto || 0.8) * 100), w = Math.round((+p.ancho || 0.6) * 100), dim = GABD.includes(a + 'x' + w) ? a + 'x' + w : '60x40', ga = +dim.split('x')[0]; W.cabs[id] = { cap: Math.max(4, Math.round((ga - 10) / 4.445)), dim, items: [], links: [], ports: {} }; }
     else W.cabs[id] = { cap: (docRacks(W, D.idx).find(x => x.id === id) || {}).cap || 9, items: [], links: [], ports: {} }; }
-  const c = f.querySelector('.docflot-in'); c.innerHTML = '<div id="docred"></div>'; D.V.cid = id; const H = docH();
-  OndiRed.pintar(c.firstChild, { ...H, acciones: () => '', menu: () => [], cerrar: () => docFlotCerrar(), ir: x => { const w = ($('#maqframe') || {}).contentWindow, M = w && w.__maqueta, pz = M && M.E.piezas.find(q => q.id === x); if (pz) { M.elegir(pz, true); $('#maqbox .docflot').classList.add('min'); } else { docFlotCerrar(); H.ir(x); } },
-    ver3dMaq: x => { const w = ($('#maqframe') || {}).contentWindow, M = w && w.__maqueta, pz = M && M.E.piezas.find(q => q.id === x); if (!pz) return false; if (M.verDentro) M.verDentro(x); else M.elegir(pz, true); $('#maqbox .docflot').classList.add('min'); return true; } }, D.V); }
+  const c = f.querySelector('.docflot-in'); c.innerHTML = '<div id="docred"></div>'; D.V.cid = id; if (tab) { D.V.tab = tab; if (tab === 'equipos') D.V.eqs = ''; D.V.sel = boca || null; D.V.linking = false; } D.V.more = false; const H = docH();
+  OndiRed.pintar(c.firstChild, { ...H, antes: () => '', acciones: () => '', menu: () => [], cerrar: () => docFlotCerrar(), ir: x => { const w = ($('#maqframe') || {}).contentWindow, M = w && w.__maqueta, pz = M && M.E.piezas.find(q => q.id === x); if (pz) { M.elegir(pz, true); $('#maqbox .docflot').classList.add('min'); } else { docFlotCerrar(); H.ir(x); } },
+    ver3dMaq: x => { const w = ($('#maqframe') || {}).contentWindow, M = w && w.__maqueta, pz = M && M.E.piezas.find(q => q.id === x); if (!pz) return false; if (M.verDentro) M.verDentro(x); else M.elegir(pz, true); $('#maqbox .docflot').classList.add('min'); return true; } }, D.V);
+  if (boca) setTimeout(() => { const l = c.querySelector('.red-lado'); if (l) l.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 120); }
 // la ventana se mueve arrastrando la barra y se acuerda dónde la dejaste (en el celular va abajo, como una hoja)
-function flotLugar(f) { if (innerWidth < 760) return; let L = null; try { L = JSON.parse(localStorage.getItem('ondi.flot') || 'null'); } catch (e) {} const B = f.parentElement.getBoundingClientRect(), w = Math.min(L && L.w || 640, B.width - 24), h = Math.min(L && L.h || B.height * 0.82, B.height - 24);
+function flotLugar(f) { if (innerWidth < 760) return; let L = null; try { L = JSON.parse(localStorage.getItem('ondi.flot') || 'null'); } catch (e) {} const B = f.parentElement.getBoundingClientRect(), w = Math.min(L && L.w || 560, B.width - 24), h = Math.min(L && L.h || B.height * 0.82, B.height - 24);
   const x = L ? Math.min(Math.max(8, L.x), B.width - w - 8) : 16, y = L ? Math.min(Math.max(8, L.y), B.height - 60) : 70; Object.assign(f.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' }); }
 function flotGuardar(f) { try { localStorage.setItem('ondi.flot', JSON.stringify({ x: f.offsetLeft, y: f.offsetTop, w: f.offsetWidth, h: f.offsetHeight })); } catch (e) {} }
 function flotMover(f) { const bar = f.querySelector('.docflot-bar'); let d = null;
