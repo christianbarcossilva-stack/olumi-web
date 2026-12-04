@@ -15,6 +15,13 @@ const wDe = q => q.info && q.info.w != null ? +q.info.w : W_FAM[q.fam] ?? 15;
 const RAMPA = [[0, [47, 127, 214]], [40, [38, 178, 160]], [120, [242, 193, 78]], [320, [229, 83, 61]]];
 const colorCalor = w => { let a = RAMPA[0], b = RAMPA[RAMPA.length - 1]; for (let i = 1; i < RAMPA.length; i++) if (w <= RAMPA[i][0]) { a = RAMPA[i - 1]; b = RAMPA[i]; break; } const t = b[0] === a[0] ? 1 : Math.max(0, Math.min(1, (w - a[0]) / (b[0] - a[0]))); return a[1].map((v, i) => Math.round(v + (b[1][i] - v) * t)); };
 const rgb = c => `rgb(${c.join(',')})`;
+// categorías con su color: etiquetas, riel y filtro («qué etiquetas prender»)
+const CATS = [['red', 'Red', '#2f7fd6'], ['acceso', 'Control de acceso', '#8b5cf6'], ['energia', 'Energía', '#e09b12'], ['grab', 'Grabación y servidores', '#0ea5a4'], ['sens', 'Sensores y domótica', '#22a06b'], ['pasivo', 'Pasivos y canalización', '#8a96a3']];
+const CATC = Object.fromEntries(CATS.map(c => [c[0], c[2]]));
+const catDe = e => { if (e._cat) return e._cat; const f = e.fam, t = ((e.tipo || '') + ' ' + (e.nom || '')).toLowerCase();
+  const k = f === 'sw' || /switch|router|gateway|\bont\b|conversor|inyector poe|access point|antena|udm|cloud gateway/.test(t) ? 'red' : ['ctrl', 'rele', 'pcb'].includes(f) || /zkteco|controladora|rel[eé]\b|inbio|cerradura|lector/.test(t) ? 'acceso'
+    : ['ups', 'pdu', 'fte', 'ftedin', 'ftec'].includes(f) || /fuente|llave|térmica|disyuntor|toma|ups|regleta|bater|contactor|diferencial|medidor|piloto|guardamotor|sobretensi|tierra|telerruptor|pulsador|selector|reloj horario|portafusible|repartidor|peine/.test(t) ? 'energia'
+    : ['nvr', 'srv'].includes(f) || /nvr|grabador|servidor|dvr|unvr/.test(t) ? 'grab' : /sonoff|sensor|alarma|sirena|termostato|ventilador|calefactor|luz led|sonda|tamper|comunicador/.test(t) ? 'sens' : 'pasivo'; e._cat = k; return k; };
 const NOMFAM = { sw: 'Switch', ppc: 'Patchera de cobre', ppf: 'Patchera de fibra', org: 'Organizador de cables', tapa: 'Tapa ciega', band: 'Bandeja', odf: 'Bandeja de empalme', ups: 'UPS', pdu: 'Regleta', nvr: 'Grabador', srv: 'Servidor' };
 const DESC = { sw: 'Reparte la red a los equipos del lugar; las bocas de cobre llegan por patch cords desde las patcheras.', ppc: 'Punto fijo donde termina el cableado horizontal: cada boca va a una toma del lugar y de acá sale un patch cord al switch.',
   ppf: 'Donde terminan los hilos de la fibra que llega; cada cupla une un hilo con su patch cord.', org: 'Ordena los patch cords: pasan por sus aros en mazo, sin colgar sobre los equipos.', ups: 'Mantiene la energía si se corta la luz y filtra la que llega.',
@@ -29,7 +36,9 @@ export function inspector(K) {
     el.innerHTML = `<svg class="ins-lin" aria-hidden="true"></svg><div class="ins-etqs" aria-hidden="true"></div>
       <header class="ins-bar ins-p"><button class="ins-ic ins-volver" data-a="cerrar" aria-label="Volver a la maqueta" title="Volver a la maqueta (Esc)">${svg('atras', 18)}</button>
         <div class="ins-tit"><b id="insNom"></b><span id="insSub"></span></div><span class="ins-pill" id="insPill"></span>
-        <div class="ins-bar-d"><button class="ins-ic" data-a="paneles" aria-pressed="true" aria-label="Mostrar u ocultar los paneles" title="Paneles">${svg('panel', 18)}</button><button class="ins-ic" data-a="cerrar" aria-label="Cerrar el inspector" title="Cerrar (Esc)">${svg('cerrar', 18)}</button></div></header>
+
+        <div class="ins-bar-d"><button class="ins-ic" data-a="tema" aria-label="Claro u oscuro" title="Claro u oscuro">${svg('tema', 18)}</button><button class="ins-ic" data-a="foto" aria-label="Bajar una imagen del 3D" title="Bajar una imagen del 3D">${svg('foto', 18)}</button><button class="ins-ic ins-full" data-a="full" aria-label="Pantalla completa" title="Pantalla completa">${svg('full', 18)}</button><i class="ins-sep"></i><button class="ins-ic" data-a="paneles" aria-pressed="true" aria-label="Mostrar u ocultar los paneles" title="Paneles">${svg('panel', 18)}</button><button class="ins-ic" data-a="cerrar" aria-label="Cerrar el inspector" title="Cerrar (Esc)">${svg('cerrar', 18)}</button></div></header>
+<nav class="ins-tabs" role="tablist" aria-label="Qué mirar">${[['equipos', 'Equipos'], ['cableado', 'Cableado'], ['energia', 'Energía'], ['materiales', 'Materiales']].map(([k, n]) => `<button role="tab" data-tab="${k}" aria-selected="${k === 'equipos'}">${n}</button>`).join('')}</nav>
       <nav class="ins-rail ins-p" aria-label="Vista rápida"><button class="ins-ic" data-a="izq" aria-label="Abrir el panel de vista" title="Abrir el panel">${svg('panel', 18)}</button><i></i>
         <button class="ins-ic" data-cam="iso" title="Cámara iso" aria-label="Cámara iso">${svg('camara3d', 18)}</button><button class="ins-ic" data-cam="frente" title="De frente" aria-label="De frente">${svg('rack', 18)}</button>
         <button class="ins-ic" data-a="modo" title="Sólido, rayos X o contorno" aria-label="Cambiar la vista">${svg('rayos', 18)}</button><button class="ins-ic" data-a="calor" aria-pressed="false" title="Calor por consumo" aria-label="Calor por consumo">${svg('calor', 18)}</button>
@@ -41,8 +50,9 @@ export function inspector(K) {
         <section><div class="ins-h"><span>Cámara</span></div><div class="ins-cams">${cam6.map(([k, n]) => `<button data-cam="${k}">${n}</button>`).join('')}</div></section>
         <section><div class="ins-h"><span>Vista</span></div><div class="ins-seg" role="group" aria-label="Cómo se ve">${[['solido', 'Sólido'], ['rayos', 'Rayos X'], ['aristas', 'Contorno']].map(([k, n]) => `<button data-modo="${k}" aria-pressed="${k === 'solido'}">${svg(k, 16)}<span>${n}</span></button>`).join('')}</div></section>
         <section id="insCerr"><div class="ins-h"><span>Puertas y chapas</span></div><div class="ins-sws"></div></section>
-        <section><div class="ins-h"><span>Capas</span></div><div class="ins-sws">${[['etq', 'Etiquetas', 'etiqueta'], ['cables', 'Cables', 'cable'], ['calor', 'Calor por consumo', 'calor'], ['aislar', 'Solo este equipo en pantalla', 'rack']].map(([k, n, ic]) => `<label class="ins-sw">${svg(ic, 16)}<span>${n}</span><input type="checkbox" data-capa="${k}"><i aria-hidden="true"></i></label>`).join('')}</div></section></aside>
-      <aside class="ins-der ins-p" aria-label="Equipos"><div class="ins-h"><span id="insEqT">Equipos</span><small id="insOc"></small></div><div class="ins-riel" id="insRiel" role="listbox" aria-label="Equipos"></div><div class="ins-ficha" id="insFicha"></div></aside>
+        <section><div class="ins-h"><span>Capas</span></div><div class="ins-sws">${[['etq', 'Etiquetas', 'etiqueta'], ['cables', 'Cables', 'cable'], ['calor', 'Calor por consumo', 'calor'], ['aislar', 'Solo este equipo en pantalla', 'rack']].map(([k, n, ic]) => `<label class="ins-sw">${svg(ic, 16)}<span>${n}</span><input type="checkbox" data-capa="${k}"><i aria-hidden="true"></i></label>`).join('')}</div>
+          <div class="ins-h ins-h3"><span>Etiquetas que se ven</span></div><div class="ins-cats" id="insCats" role="group" aria-label="Etiquetas por tipo"></div></section></aside>
+      <aside class="ins-der ins-p" aria-label="Equipos"><div class="ins-pest" data-p="equipos"><div class="ins-h"><span id="insEqT">Equipos</span><small id="insOc"></small></div><div class="ins-riel" id="insRiel" role="listbox" aria-label="Equipos"></div><div class="ins-ficha" id="insFicha"></div></div><div class="ins-pest ins-tabc" id="insTabC" hidden></div></aside>
       <div class="ins-ley ins-p" id="insLey" hidden><span>Frío</span><i></i><span>Caliente</span><small>estimado por consumo de cada equipo</small></div>
       <nav class="ins-dock ins-p" aria-label="Inspector"><button data-hoja="vista">${svg('camara3d', 18)}<span>Vista</span></button><button data-hoja="equipo">${svg('rack', 18)}<span>Equipo</span></button><button data-a="armar">${svg('play', 18)}<span>Armado</span></button></nav>`;
     document.body.appendChild(el); return el; }
@@ -90,7 +100,7 @@ export function inspector(K) {
     // puertas y chapas que tiene esta pieza
     const K = new Set(I.cerr.map(o => o.userData.cerr)), L = [['puerta', 'Puerta', 'abrir'], ['lado', 'Costados', 'pared'], ['techo', 'Techo', 'capas'], ['fondo', I.p.t === 'rack' ? 'Tapa de atrás' : 'Fondo', 'rayos']].filter(([k]) => K.has(k));
     $('#insCerr').hidden = !L.length; $('#insCerr .ins-sws').innerHTML = L.map(([k, n, ic]) => `<label class="ins-sw">${svg(ic, 16)}<span>${n}</span><input type="checkbox" data-cerr="${k}"${I.ver[k] ? ' checked' : ''}><i aria-hidden="true"></i><em>${k === 'puerta' ? (I.ver.puerta ? 'Cerrada' : 'Abierta') : I.ver[k] ? 'Puesto' : 'Sacado'}</em></label>`).join('');
-    for (const [k, v] of Object.entries(I.capas)) { const c = $(`[data-capa="${k}"]`); if (c) c.checked = v; } }
+    for (const [k, v] of Object.entries(I.capas)) { const c = $(`[data-capa="${k}"]`); if (c) c.checked = v; } chipsCat(); if (I.tab && I.tab !== 'equipos') pestana(I.tab); }
 
   // ---------- cómo se ve: sólido, rayos X o contorno; chapas, cables y calor ----------
   function guardar(m) { if (!I.orig.has(m)) I.orig.set(m, m.material); }
@@ -135,7 +145,7 @@ export function inspector(K) {
   function botonArmar() { const on = !!I.anim; for (const b of I.el.querySelectorAll('[data-a="armar"]')) { b.innerHTML = b.closest('.ins-rail') ? svg(on ? 'pausa' : 'play', 18) : b.classList.contains('ins-play') ? `${svg(on ? 'pausa' : 'play', 16)}<span>${on ? 'Pausar' : 'Ver el armado'}</span>` : `${svg(on ? 'pausa' : 'play', 18)}<span>${on ? 'Pausa' : 'Armado'}</span>`; b.setAttribute('aria-pressed', on); } }
 
   // ---------- cámara ----------
-  function vistaLibre() { const W = innerWidth, H = innerHeight, chico = W < 760 || !I.paneles, bar = I.el.querySelector('.ins-bar').getBoundingClientRect(), dock = W < 760 ? I.el.querySelector('.ins-dock').getBoundingClientRect() : null, arriba = bar.bottom, abajo = dock ? H - dock.top : 0; if (chico) return { izq: 0, der: W, arriba, abajo }; const a = $(I.izqMin ? '.ins-rail' : '.ins-izq').getBoundingClientRect(), b = $('.ins-der').getBoundingClientRect(); return { izq: a.right, der: b.left, arriba, abajo }; }
+  function vistaLibre() { const W = innerWidth, H = innerHeight, chico = W < 760 || !I.paneles, bar = I.el.querySelector('.ins-bar').getBoundingClientRect(), dock = W < 760 ? I.el.querySelector('.ins-dock').getBoundingClientRect() : null, arriba = W < 760 ? Math.max(bar.bottom, I.el.querySelector('.ins-tabs').getBoundingClientRect().bottom) : bar.bottom, abajo = dock ? H - dock.top : 0; if (chico) return { izq: 0, der: W, arriba, abajo }; const a = $(I.izqMin ? '.ins-rail' : '.ins-izq').getBoundingClientRect(), b = $('.ins-der').getBoundingClientRect(); return { izq: a.right, der: b.left, arriba, abajo }; }
   function corrimiento() { const W = innerWidth, H = innerHeight, v = vistaLibre(), s = Math.round((v.izq - (W - v.der)) / 2), y = Math.round((v.arriba - v.abajo) / 2); if (s || y) cam.setViewOffset(W, H, -s, -y, W, H); else cam.clearViewOffset(); cam.updateProjectionMatrix(); motor.dirty = true; }
   function camara(k) { const B = I.caja, c = new THREE.Vector3(); B.getCenter(c); const s = new THREE.Vector3(); B.getSize(s); const tg = Math.tan(cam.fov * Math.PI / 360), v = vistaLibre(), libreH = Math.max(200, innerHeight - v.arriba - v.abajo - 16), kH = innerHeight / libreH, asp = Math.max(0.35, (v.der - v.izq) / innerHeight);
     const ancho = Math.min(Math.max(s.x, s.z), Math.max(0.7, s.y * 0.75)), fit = Math.max(s.y / 2 / tg * kH, ancho / 2 / (tg * asp)) * 1.1; let o;
@@ -148,9 +158,9 @@ export function inspector(K) {
   function riel() { const R = $('#insRiel'), q = I.rackU; if (!I.eqs.length) { R.innerHTML = '<p class="ins-vacio">Este armado no tiene equipos documentados todavía.</p>'; return; }
     if (q) { const fil = []; const occ = new Map(); for (const m of I.eqs) { const d = doc(m); for (let u = d.u; u < d.u + (d.U || 1); u++) { const L = occ.get(u) || []; L.push(m); occ.set(u, L); } }
       for (let u = 1; u <= q.cap;) { const L = occ.get(u); if (!L) { let n = 0; while (u + n <= q.cap && !occ.get(u + n)) n++; fil.push(`<div class="ins-u libre" style="--n:${n}"><span>U${u}${n > 1 ? '–' + (u + n - 1) : ''}</span><em>${n} U ${n === 1 ? 'libre' : 'libres'}</em></div>`); u += n; continue; }
-        const m = L[0], d = doc(m), n = d.U || 1; fil.push(L.map(x => { const e = doc(x), w = wDe(e); return `<button class="ins-u" role="option" data-eq="${esc(e.iid)}" aria-selected="${e.iid === I.sel}" style="--n:${n};--cal:${rgb(colorCalor(w))}"><span>U${e.u}${n > 1 ? '–' + (e.u + n - 1) : ''}</span><b>${esc(e.nom)}</b><i class="f-${esc(e.fam || 'x')}"></i>${(e.sgn || 1) < 0 ? '<small>atrás</small>' : ''}</button>`; }).join('')); u += n; }
+        const m = L[0], d = doc(m), n = d.U || 1; fil.push(L.map(x => { const e = doc(x), w = wDe(e); return `<button class="ins-u" role="option" data-eq="${esc(e.iid)}" aria-selected="${e.iid === I.sel}" style="--n:${n};--cal:${rgb(colorCalor(w))};--cat:${CATC[catDe(e)]}"><span>U${e.u}${n > 1 ? '–' + (e.u + n - 1) : ''}</span><b>${esc(e.nom)}</b><i class="f-${esc(e.fam || 'x')}"></i>${(e.sgn || 1) < 0 ? '<small>atrás</small>' : ''}</button>`; }).join('')); u += n; }
       R.innerHTML = fil.join(''); }
-    else R.innerHTML = I.eqs.map((m, k) => { const e = doc(m); return `<button class="ins-u" role="option" data-eq="${esc(e.iid)}" aria-selected="${e.iid === I.sel}" style="--n:1;--cal:${rgb(colorCalor(wDe(e)))}"><span>${k + 1}</span><b>${esc(e.nom)}</b><i class="f-${esc(e.fam || 'x')}"></i></button>`; }).join('');
+    else R.innerHTML = I.eqs.map((m, k) => { const e = doc(m); return `<button class="ins-u" role="option" data-eq="${esc(e.iid)}" aria-selected="${e.iid === I.sel}" style="--n:1;--cal:${rgb(colorCalor(wDe(e)))};--cat:${CATC[catDe(e)]}"><span>${k + 1}</span><b>${esc(e.nom)}</b><i class="f-${esc(e.fam || 'x')}"></i></button>`; }).join('');
     const s = R.querySelector('[aria-selected="true"]'); if (s) s.scrollIntoView({ block: 'nearest' }); }
   function ficha() { const F = $('#insFicha'), pan = I.eqs.find(m => doc(m).iid === I.sel); if (!pan) { F.innerHTML = ''; return; } const e = doc(pan), inf = e.info || {}, w = wDe(e);
     const mod = [e.marca, e.modelo].filter(Boolean).join(' ') || (e.tipo !== e.nom ? e.tipo : ''), desc = inf.desc || DESC[e.fam] || '', T = [];
@@ -158,7 +168,7 @@ export function inspector(K) {
     if (inf.poe) T.push(['PoE', `${inf.poe}<small> bocas${inf.poeW ? ' · ' + inf.poeW + ' W' : ''}</small>`]);
     if (w > 0) T.push(['Consumo', `~${Math.round(w)}<small> W</small>`, null, rgb(colorCalor(w))]); if (inf.ip) T.push(['IP de gestión', `<span class="ins-mono">${esc(inf.ip)}</span>`]);
     if (e.u) T.push(['Lugar', `U${e.u}${(e.U || 1) > 1 ? '–' + (e.u + e.U - 1) : ''}<small>${(e.sgn || 1) < 0 ? ' · atrás' : ''}</small>`]); else if (e.medida) T.push(['Medida', `<small>${esc(e.medida)}</small>`]);
-    F.innerHTML = `<div class="ins-fcab"><span class="ins-badge">${e.u ? 'U' + e.u : I.num.get(e.iid) || '·'}</span><div><b>${esc(e.nom)}</b><span>${esc(mod || NOMFAM[e.fam] || e.tipo || '')}</span></div></div>
+    F.innerHTML = `<div class="ins-fcab" style="--cat:${CATC[catDe(e)]}"><span class="ins-badge">${e.u ? 'U' + e.u : I.num.get(e.iid) || '·'}</span><div><b>${esc(e.nom)}</b><span>${esc(mod || NOMFAM[e.fam] || e.tipo || '')}</span><em class="ins-catchip"><i></i>${(CATS.find(c => c[0] === catDe(e)) || [])[1] || ''}</em></div></div>
       ${e.mal ? `<p class="ins-mal">${esc(e.mal)}</p>` : ''}${desc ? `<p class="ins-desc">${esc(desc)}</p>` : ''}
       <div class="ins-h ins-h2"><span>Datos</span><small id="insFuente">Documentado</small></div><div class="ins-tiles">${T.map(([k, v, pc, col]) => `<div class="ins-tile"${col ? ` style="--cal:${col}"` : ''}><span>${k}</span><b>${v}</b>${pc != null ? `<i style="--pc:${pc}%"></i>` : ''}</div>`).join('')}</div><div class="ins-vivo" id="insVivo"></div>
       <div class="ins-acc"><button class="ins-b" data-cam="equipo">${svg('enfocar', 16)}Acercar</button>${K.host && K.host.verDoc ? `<button class="ins-b pri" data-a="doc">${svg('doc', 16)}Documentación</button>` : ''}</div>`;
@@ -171,26 +181,59 @@ export function inspector(K) {
   function elegir(iid, mover) { if (!iid) return; I.sel = iid; for (const b of I.el.querySelectorAll('.ins-u[data-eq]')) b.setAttribute('aria-selected', b.dataset.eq === iid); const s = I.el.querySelector(`.ins-u[aria-selected="true"]`); if (s) s.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     ficha(); marco(); if (mover) camara('equipo'); if (innerWidth < 760 && I.hoja !== 'equipo') hoja('equipo'); motor.dirty = true; }
 
+  // ---------- filtro de etiquetas por tipo (puntos de color) ----------
+  function chipsCat() { const n = {}; for (const m of I.eqs) { const k = catDe(doc(m)); n[k] = (n[k] || 0) + 1; }
+    $('#insCats').innerHTML = CATS.filter(c => n[c[0]]).map(([k, t, col]) => `<button data-cat="${k}" aria-pressed="${!I.sinCat.has(k)}" style="--c:${col}"><i></i><span>${t}</span><b>${n[k]}</b></button>`).join(''); }
+
+  // ---------- pestañas de arriba: equipos, cableado, energía y materiales ----------
+  const nomEq = iid => { const m = I.eqs.find(x => doc(x).iid === iid); return m ? doc(m).nom : iid; }, boca = pid => pid ? String(pid).replace(/^[a-z]+/i, '').replace('.', '·') : '';
+  const COLN = { '#2f6fd6': 'azul', '#2F6FD6': 'azul', '#1c1e21': 'negro' };
+  function pestana(k) { I.tab = k; for (const b of I.el.querySelectorAll('[data-tab]')) b.setAttribute('aria-selected', b.dataset.tab === k); const P = $('[data-p="equipos"]'), T = $('#insTabC'); P.hidden = k !== 'equipos'; T.hidden = k === 'equipos';
+    resaltar(null); if (k === 'energia' && !I.capas.calor) { I.calorPor = true; I.capas.calor = true; capas(); } else if (k !== 'energia' && I.calorPor) { I.calorPor = false; I.capas.calor = false; capas(); }
+    const c = I.el.querySelector('[data-capa="calor"]'); if (c) c.checked = I.capas.calor; I.etqK = ''; if (k === 'cableado') cableado(); if (k === 'energia') energia(); if (k === 'materiales') materiales(); if (innerWidth < 760 && I.hoja !== 'equipo') hoja('equipo'); motor.dirty = true; }
+  function cablesDoc() { return (I.g && I.g.userData.docCables) || []; }
+  function cableado() { const L = cablesDoc(), G = [['pc', 'Patch cords', c => c.b && c.b[1] && !c.fo && !c.pw], ['fo', 'Fibra', c => c.fo], ['pw', 'Energía', c => c.pw], ['sale', 'Salen del armado', c => c.sale]];
+    $('#insTabC').innerHTML = `<div class="ins-h"><span>Cableado</span><small>${L.length} ${L.length === 1 ? 'cable' : 'cables'}</small></div><p class="ins-desc ins-ayuda">Tocá un cable para verlo solo en el 3D.</p>` + (L.length ? G.map(([k, t, f]) => { const R = L.filter(f); if (!R.length) return '';
+      return `<div class="ins-grupo"><div class="ins-h ins-h2"><span>${t}</span><small>${R.length}</small></div>${R.map(c => `<button class="ins-fila" data-cable="${c._i}" aria-pressed="${I.cableSel === c._i}"><i class="ins-sw2" style="background:${esc(c.col || '#888')}"></i><span><b>${esc(nomEq(c.a[0]))}</b>${boca(c.a[1]) ? ' · ' + esc(boca(c.a[1])) : ''}</span><em>${c.b ? '→' : '↓'}</em><span>${c.b ? `<b>${esc(nomEq(c.b[0]))}</b>${boca(c.b[1]) ? ' · ' + esc(boca(c.b[1])) : ''}` : 'Sale del armado'}</span></button>`).join('')}</div>`; }).join('') : '<p class="ins-vacio">Este armado no tiene cables documentados.</p>'); }
+  function resaltar(i) { I.cableSel = i; for (const [m, mat] of I.cabOrig || []) m.material = mat; I.cabOrig = new Map(); if (i == null) { motor.dirty = true; return; }
+    I.cabGhost = I.cabGhost || new THREE.MeshStandardMaterial({ color: '#9aa6b0', transparent: true, opacity: 0.12, depthWrite: false });
+    for (const m of I.cables) { I.cabOrig.set(m, m.material); if (m.userData.cableI === i) { const c = [].concat(m.material)[0].clone(); c.emissive = c.color.clone(); c.emissiveIntensity = 0.55; m.material = c; } else m.material = I.cabGhost; } motor.dirty = true; }
+  function energia() { const L = I.eqs.map(m => doc(m)).map(e => ({ e, w: wDe(e) })).filter(q => q.w > 0).sort((a, b) => b.w - a.w), tot = L.reduce((t, q) => t + q.w, 0), max = Math.max(1, ...L.map(q => q.w));
+    const ups = I.eqs.map(m => doc(m)).find(e => /ups/i.test((e.tipo || '') + ' ' + (e.nom || ''))), kva = ups && /([\d.,]+)\s*kVA/i.exec((ups.nom || '') + ' ' + (ups.tipo || '') + ' ' + (ups.modelo || '')), cap = kva ? parseFloat(kva[1].replace(',', '.')) * 1000 * 0.9 : 0;
+    $('#insTabC').innerHTML = `<div class="ins-h"><span>Energía</span><small>estimada</small></div><div class="ins-tiles"><div class="ins-tile" style="--cal:${rgb(colorCalor(tot / Math.max(1, L.length)))}"><span>Consumo total</span><b>~${Math.round(tot)}<small> W</small></b></div>
+      ${cap ? `<div class="ins-tile"><span>Carga de la UPS</span><b>${Math.round(tot / cap * 100)}<small> %</small></b><i style="--pc:${Math.min(100, Math.round(tot / cap * 100))}%"></i></div>` : `<div class="ins-tile"><span>Equipos que consumen</span><b>${L.length}</b></div>`}</div>
+      <p class="ins-desc ins-ayuda">Estimado por tipo de equipo y por el PoE que reparte; no es una medición. El 3D muestra el calor.</p>
+      <div class="ins-barras">${L.map(q => `<button class="ins-barra" data-eq="${esc(q.e.iid)}" style="--w:${Math.max(4, q.w / max * 100)}%;--cal:${rgb(colorCalor(q.w))}"><span>${esc(q.e.nom)}</span><b>~${Math.round(q.w)} W</b><i></i></button>`).join('')}</div>`; }
+  function materiales() { const M = new Map(); for (const m of I.eqs) { const e = doc(m), k = [e.marca, e.modelo].filter(Boolean).join(' ') || e.tipo || e.nom; const q = M.get(k) || { n: 0, cat: catDe(e) }; q.n++; M.set(k, q); }
+    const C = cablesDoc(), pc = C.filter(c => c.b && c.b[1] && !c.fo && !c.pw).length, fo = C.filter(c => c.fo).length, pw = C.filter(c => c.pw).length, us = I.rackU ? I.eqs.reduce((t, m) => t + (doc(m).U || 0), 0) : 0;
+    const filas = [...M].sort((a, b) => CATS.findIndex(c => c[0] === a[1].cat) - CATS.findIndex(c => c[0] === b[1].cat) || a[0].localeCompare(b[0]));
+    I.lista = [I.p.nombre || 'Armado', ...filas.map(([k, q]) => q.n + ' × ' + k), pc ? pc + ' × patch cord' : '', fo ? fo + ' × patch cord de fibra' : '', pw ? pw + ' × cable de energía' : ''].filter(Boolean).join('\n');
+    $('#insTabC').innerHTML = `<div class="ins-h"><span>Materiales</span><small>${I.eqs.length} equipos${us ? ' · ' + us + ' U' : ''}</small></div><div class="ins-mat">${filas.map(([k, q]) => `<div class="ins-matf" style="--cat:${CATC[q.cat]}"><i></i><span>${esc(k)}</span><b>${q.n}</b></div>`).join('')}
+      ${pc ? `<div class="ins-matf" style="--cat:#2f7fd6"><i></i><span>Patch cords de cobre</span><b>${pc}</b></div>` : ''}${fo ? `<div class="ins-matf" style="--cat:#2E9E5B"><i></i><span>Patch cords de fibra</span><b>${fo}</b></div>` : ''}${pw ? `<div class="ins-matf" style="--cat:#e09b12"><i></i><span>Cables de energía</span><b>${pw}</b></div>` : ''}</div>
+      <div class="ins-acc"><button class="ins-b pri" data-a="copiar">${svg('duplicar', 16)}Copiar la lista</button></div>`; }
+  function foto() { const f = () => { motor.despues.splice(motor.despues.indexOf(f) >>> 0, 1); try { const a = document.createElement('a'); a.href = canvas.toDataURL('image/png'); a.download = (I.p.nombre || 'armado').replace(/[^\w\- áéíóúñ]/gi, '') + ' 3D.png'; document.body.appendChild(a); a.click(); a.remove(); } catch (e) {} };
+    motor.despues.push(f); motor.dirty = true; }
+
   // ---------- etiquetas con línea (las dibuja cada vez que la cámara se mueve) ----------
   const v3 = new THREE.Vector3(), dirC = new THREE.Vector3();
   function etiquetas() { if (!I || !I.g) return; const box = I.el.querySelector('.ins-etqs'), sv = I.el.querySelector('.ins-lin'), W = innerWidth, H = innerHeight, chico = W < 760, on = I.capas.etq && I.t >= 0.999;
     if (!on || !I.eqs.length) { box.innerHTML = ''; sv.innerHTML = ''; I.etqK = ''; return; }
     cam.getWorldDirection(dirC); const P = [], B = I.caja; let x0 = Infinity, x1 = -Infinity;
     for (const xx of [B.min.x, B.max.x]) for (const yy of [B.min.y, B.max.y]) for (const zz of [B.min.z, B.max.z]) { v3.set(xx, yy, zz).project(cam); const sx = (v3.x + 1) / 2 * W; x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); }
-    for (const pan of I.eqs) { if (!pan.visible && !(I.EG && I.EG.get(doc(pan).iid))) continue; const e = doc(pan), sg = e.sgn || 1; pan.updateWorldMatrix(true, false); v3.set(0.5, 0, sg * 0.5); pan.localToWorld(v3);
+    for (const pan of I.eqs) { if (!pan.visible && !(I.EG && I.EG.get(doc(pan).iid))) continue; const e = doc(pan), sg = e.sgn || 1; if (I.sinCat.has(catDe(e)) && e.iid !== I.sel) continue; pan.updateWorldMatrix(true, false); v3.set(0.5, 0, sg * 0.5); pan.localToWorld(v3);
       const n = new THREE.Vector3(0, 0, sg).transformDirection(pan.matrixWorld), mira = n.dot(dirC) < 0.15; v3.project(cam); if (v3.z > 1) continue; const q = { e, x: (v3.x + 1) / 2 * W, y: (1 - v3.y) / 2 * H, mira };
       v3.set(-0.5, 0, sg * 0.5); pan.localToWorld(v3); v3.project(cam); q.xi = (v3.x + 1) / 2 * W; q.yi = (1 - v3.y) / 2 * H; if (q.xi > q.x) { [q.xi, q.x] = [q.x, q.xi]; [q.yi, q.y] = [q.y, q.yi]; } P.push(q); }
-    const ax1 = Math.max(...P.map(q => q.x)), ax0 = Math.min(...P.map(q => q.xi)), v = vistaLibre(), der = ax1 + 240 < v.der - 12, izq = !der && ax0 - 240 > v.izq + 12, lado = chico ? 'punto' : der ? 'der' : izq ? 'izq' : 'punto';
-    const colX = lado === 'der' ? Math.min(v.der - 240, Math.max(ax1 + 46, Math.min(x1 + 24, ax1 + 120))) : Math.max(v.izq + 240, Math.min(ax0 - 46, Math.max(x0 - 24, ax0 - 120)));
+    const ax1 = Math.max(...P.map(q => q.x)), ax0 = Math.min(...P.map(q => q.xi)), v = vistaLibre(), der = ax1 + 230 < v.der - 12, izq = !der && ax0 - 230 > v.izq + 12, lado = chico ? 'punto' : der ? 'der' : izq ? 'izq' : 'punto';
+    const colX = lado === 'der' ? Math.min(v.der - 230, Math.max(ax1 + 40, Math.min(x1 + 24, ax1 + 120))) : Math.max(v.izq + 236, Math.min(ax0 - 40, Math.max(x0 - 24, ax0 - 120)));
     if (lado === 'izq') for (const q of P) { q.x = q.xi; q.y = q.yi; }
     const L = P.slice().sort((a, b) => a.y - b.y), paso = 34, top = 84, bot = H - 24; let y = -Infinity; for (const q of L) { q.ly = Math.max(q.y, y + paso, top); y = q.ly; } const sobra = y - bot; if (sobra > 0) { let lim = bot; for (let i = L.length - 1; i >= 0; i--) { L[i].ly = Math.min(L[i].ly, lim); lim = L[i].ly - paso; } }
-    const osc = motor.tema === 'oscuro', clave = L.map(q => q.e.iid + (q.e.iid === I.sel ? '*' : '') + (I.capas.calor ? 'c' : '')).join('|') + lado; if (clave !== I.etqK) { I.etqK = clave;
-      box.innerHTML = L.map(q => { const e = q.e, w = wDe(e); return `<button class="ins-etq${e.iid === I.sel ? ' sel' : ''}${lado === 'punto' ? ' punto' : ''}${lado === 'izq' ? ' izq' : ''}" data-eq="${esc(e.iid)}" tabindex="-1"><span class="ins-badge">${e.u ? 'U' + e.u : I.num.get(e.iid) || '·'}</span>${lado === 'punto' ? '' : `<b>${esc(e.nom)}</b>${I.capas.calor && w > 0 ? `<em style="--cal:${rgb(colorCalor(w))}">~${Math.round(w)} W</em>` : ''}`}</button>`; }).join(''); }
+    const osc = motor.tema === 'oscuro', clave = [...I.sinCat].join() + L.map(q => q.e.iid + (q.e.iid === I.sel ? '*' : '') + (I.capas.calor ? 'c' : '')).join('|') + lado; if (clave !== I.etqK) { I.etqK = clave;
+      box.innerHTML = L.map(q => { const e = q.e, w = wDe(e); return `<button class="ins-etq${e.iid === I.sel ? ' sel' : ''}${lado === 'punto' ? ' punto' : ''}${lado === 'izq' ? ' izq' : ''}" data-eq="${esc(e.iid)}" tabindex="-1" style="--cat:${CATC[catDe(e)]}"><span class="ins-badge">${e.u ? 'U' + e.u : I.num.get(e.iid) || '·'}</span>${lado === 'punto' ? '' : `<i class="ins-cdot"></i><b>${esc(e.nom)}</b>${I.capas.calor && w > 0 && lado === 'der' ? `<em style="--cal:${rgb(colorCalor(w))}">~${Math.round(w)} W</em>` : ''}`}</button>`; }).join(''); }
     const els = box.children; let paths = ''; L.forEach((q, i) => { const d = els[i]; if (!d) return; d.classList.toggle('lejos', !q.mira);
       if (lado === 'punto') { d.style.transform = `translate(${Math.round(q.x - 14)}px,${Math.round(q.y - 11)}px)`; return; }
       const w = d.offsetWidth, lx = lado === 'der' ? colX : colX - w; d.style.transform = `translate(${Math.round(lx)}px,${Math.round(q.ly - 15)}px)`;
       const ex = lado === 'der' ? colX - 10 : colX + 10, dy = q.ly - q.y, mx = lado === 'der' ? Math.min(ex - 6, q.x + Math.abs(dy)) : Math.max(ex + 6, q.x - Math.abs(dy));
-      paths += `<path d="M${q.x.toFixed(1)} ${q.y.toFixed(1)}L${mx.toFixed(1)} ${q.ly.toFixed(1)}L${(lado === 'der' ? colX : colX).toFixed(1)} ${q.ly.toFixed(1)}" class="${q.e.iid === I.sel ? 'sel' : ''}${q.mira ? '' : ' lejos'}"/><circle cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="4" class="${q.e.iid === I.sel ? 'sel' : ''}${q.mira ? '' : ' lejos'}"/>`; });
+      const cc = CATC[catDe(q.e)]; paths += `<path d="M${q.x.toFixed(1)} ${q.y.toFixed(1)}L${mx.toFixed(1)} ${q.ly.toFixed(1)}L${colX.toFixed(1)} ${q.ly.toFixed(1)}" style="stroke:${cc}" class="${q.e.iid === I.sel ? 'sel' : ''}${q.mira ? '' : ' lejos'}"/><circle cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="4" style="stroke:${cc}${q.e.iid === I.sel ? ';fill:' + cc : ''}" class="${q.e.iid === I.sel ? 'sel' : ''}${q.mira ? '' : ' lejos'}"/>`; });
     sv.setAttribute('viewBox', `0 0 ${W} ${H}`); sv.innerHTML = paths; }
 
   // ---------- paneles en el celular: hojas de abajo ----------
@@ -198,7 +241,7 @@ export function inspector(K) {
 
   // ---------- entrar y salir ----------
   function abrir(p, op = {}) { if (I) cerrar(true); const g = objs.get(p.id); if (!g) return false;
-    I = { p, el: armarDom(), modo: 'solido', ver: { puerta: false, lado: true, techo: true, fondo: true }, capas: { etq: true, cables: true, calor: false, aislar: true }, t: 1, sel: op.sel || null, paneles: true, C0: { ...motor.C }, bg0: scene.background, fog0: scene.fog, lineas: [], ocultos: [] };
+    I = { p, el: armarDom(), modo: 'solido', ver: { puerta: false, lado: true, techo: true, fondo: true }, capas: { etq: true, cables: true, calor: false, aislar: true }, t: 1, sel: op.sel || null, paneles: true, sinCat: new Set(), tab: 'equipos', cableSel: null, C0: { ...motor.C }, bg0: scene.background, fog0: scene.fog, lineas: [], ocultos: [] };
     if (innerWidth >= 760 && innerWidth < 1280) { I.izqMin = true; I.el.classList.add('izq-min'); }
     document.documentElement.classList.add('inspector'); I.g = g; g.updateMatrixWorld(true); I.caja = new THREE.Box3().setFromObject(g); atarBase(g); I.estudio = armarEstudio(); atar(g);
     eventos(); corrimiento(); camara(op.cam || 'iso');
@@ -219,6 +262,11 @@ export function inspector(K) {
 
   function eventos() { const el = I.el;
     el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !I) return; const a = b.dataset.a;
+      if (b.dataset.tab) { pestana(b.dataset.tab); return; } if (b.dataset.cat) { const k = b.dataset.cat; if (I.sinCat.has(k)) I.sinCat.delete(k); else I.sinCat.add(k); b.setAttribute('aria-pressed', !I.sinCat.has(k)); I.etqK = ''; motor.dirty = true; return; }
+      if (b.dataset.cable != null) { const i = +b.dataset.cable; resaltar(I.cableSel === i ? null : i); for (const x of el.querySelectorAll('[data-cable]')) x.setAttribute('aria-pressed', +x.dataset.cable === I.cableSel); return; }
+      if (a === 'tema' && motor.ponerTema) { motor.ponerTema(motor.tema === 'oscuro' ? 'claro' : 'oscuro'); return; } if (a === 'foto') { foto(); return; }
+      if (a === 'full') { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (e) {} return; }
+      if (a === 'copiar') { const t = I.lista || ''; const ok = () => { b.innerHTML = svg('check', 16) + 'Copiada'; setTimeout(() => { if (b.isConnected) b.innerHTML = svg('duplicar', 16) + 'Copiar la lista'; }, 1600); }; try { navigator.clipboard.writeText(t).then(ok, () => {}); } catch (e) {} return; }
       if (b.dataset.cam) { camara(b.dataset.cam); return; } if (b.dataset.modo) { I.modo = b.dataset.modo; for (const x of el.querySelectorAll('[data-modo]')) x.setAttribute('aria-pressed', x === b); modo(); if (I.capas.calor) calor(); marco(); return; }
       if (b.dataset.eq) { elegir(b.dataset.eq, b.classList.contains('ins-etq')); return; } if (b.dataset.hoja) { hoja(b.dataset.hoja); return; }
       if (a === 'cerrar') cerrar(); else if (a === 'armar') armar(); else if (a === 'armado-fin') { I.anim = null; botonArmar(); armadoEn(1); I.etqK = ''; }
