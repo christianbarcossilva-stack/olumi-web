@@ -100,6 +100,11 @@ export function gabineteDoc(g, p, D, ctx, o) { const { b, z0, chapaM, pieza, tra
   if (D.F && D.F.placa) caja(x0, y0, z0 + 0.012, x0 + an, y0 + al, zp - 0.0005, new THREE.MeshStandardMaterial({ color: D.placaCol || '#C9CBC7', roughness: D.placaCol ? 0.32 : 0.5, metalness: D.placaCol ? 0.05 : 0.3 }));   // la placa de montaje
   // lo montado: caja a su medida con su frente; en ménsulas, el equipo entre dos escuadras
   const metal = new THREE.MeshStandardMaterial({ color: '#B8BEC4', roughness: 0.4, metalness: 0.6 }), piezas = [], PT = new Map(), EQ = new Map();
+  // canales ranurados: el horizontal que llega a uno vertical se corta contra su costado (unión en T, como en los tableros), no se pisan
+  const VC = D.items.filter(it => it.eq && it.eq.fam === 'canal' && it.h > it.w);
+  const corte = it => { if (!(it.eq && it.eq.fam === 'canal') || it.h > it.w || it.mens) return null; let x0 = it.x, x1 = it.x + it.w, toca = false;
+    for (const v of VC) { if (v.cara !== it.cara || !(it.y < v.y + v.h && it.y + it.h > v.y && x0 < v.x + v.w && x1 > v.x)) continue; toca = true; if (v.x + v.w / 2 <= (x0 + x1) / 2) x0 = Math.max(x0, v.x + v.w); else x1 = Math.min(x1, v.x); }
+    return toca && x1 - x0 > 2 ? [x0, x1 - x0] : null; };
   for (const it of D.items) { const f = CARA[it.cara]; if (!f) continue; const mal = it.ho > 0 || it.fuera;
     const una = (x, w, rx, rw) => { const d = Math.max(0.002, it.d / 100), mensH = it.mens && it.eq && it.eq.fam, aj = mensH ? filasMens(it) : null;
       const hecho = mensH ? frenteHecho(D, it, w * 10, Math.max(20, (it.d - 2) * 10), aj) : frenteHecho(D, it, w * 10, it.h * 10), la = matLado(); if (mal) { la.emissive = new THREE.Color('#D2474B'); la.emissiveIntensity = 0.3; }
@@ -113,7 +118,7 @@ export function gabineteDoc(g, p, D, ctx, o) { const { b, z0, chapaM, pieza, tra
       piezas.push(m); if (hecho) { if (!mal) la.color.set(cuerpoDe(it.eq)); } else pintar(D, it.hoja || 0, [rx, it.r[1], rw, it.r[3]], [fr], [la], !it.plano, ctx); };
     if (it.mens) { const mw = it.mw, k = it.r[2] / it.w; una(it.x + mw, it.w - 2 * mw, it.r[0] + mw * k, (it.w - 2 * mw) * k);
       for (const xm of [it.x, it.x + it.w - mw]) cajaEn(g, punto(f, (xm + mw / 2) / 100, (it.y + it.h / 2 - 0.6) / 100, (it.d + 1) / 200), f.q, (mw - 0.4) / 100, (it.h + 1.2) / 100, (it.d + 1) / 100, metal); }
-    else una(it.x, it.w, it.r[0], it.r[2]); }
+    else { const cc = corte(it), k = it.r[2] / Math.max(0.01, it.w); if (cc) una(cc[0], cc[1], it.r[0] + (cc[0] - it.x) * k, cc[1] * k); else una(it.x, it.w, it.r[0], it.r[2]); } }
   // cables: los que salen van al piso del gabinete, hacia los pasacables del medio
   cablear(g, D, PT, EQ, (sa) => [V(sa.x * 0.7, y0 + 0.05, zp + 0.04), V(sa.x * 0.25, y0 + 0.012, zp + 0.05), V(0, y0 - 0.01, zp + 0.06)]);
   // la puerta: bisagras a la derecha, dos trabas del lado de la manija; se abre hacia afuera

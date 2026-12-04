@@ -7,7 +7,7 @@
 //   Con la mano:  tocar una pared la elige (tipo, color, aberturas, arrastrarla estira el recinto); tocar el piso elige el recinto entero,
 //                 que se mueve con todo lo que tiene adentro (Alt lo mueve solo) y gira con R , y .
 // Imán: las puntas se pegan a esquinas y paredes que ya existen y, si no, a la grilla de 25 cm (Alt: libre).
-import { THREE } from './nucleo.js?v=21';
+import { THREE } from './nucleo.js?v=22';
 import { ABERTURAS, PAREDES, areaSig, centro, cotaEn } from './piezas.js?v=100';
 
 export function construir(M) {
