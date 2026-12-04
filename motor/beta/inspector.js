@@ -170,6 +170,8 @@ export function inspector(K) {
     if (k === 'equipo') { const pan = I.eqs.find(m => doc(m).iid === I.sel); if (pan) { const p = pan.getWorldPosition(new THREE.Vector3()), at = (doc(pan).sgn || 1) < 0; o = { tx: p.x, ty: p.y, tz: p.z, yaw: I.yaw0 + (at ? Math.PI : 0) + 0.32, pitch: 0.16, d: Math.max(0.55, 0.62 / (tg * asp) * 1.1) }; } else k = 'iso'; }
     const Y = { iso: [0.46, 0.26, 1.05], frente: [0, 0.05, 1], atras: [Math.PI, 0.05, 1], arriba: [0.001, 1.38, 0.95], costado: [Math.PI / 2, 0.08, 1] }[k];
     if (!o) o = { tx: c.x, ty: c.y, tz: c.z, yaw: I.yaw0 + Y[0], pitch: Y[1], d: fit * Y[2] * (innerWidth < 760 ? 1.15 : 1) };
+    const sacar = { atras: 'fondo', costado: 'lado' }[k]; // mirando de atrás o de costado se saca esa tapa (se vuelve a poner en Capas)
+    if (sacar && I.cerr.some(m => m.userData.cerr === sacar) && I.ver[sacar] !== false) { I.ver[sacar] = false; const ch = I.el.querySelector(`[data-cerr="${sacar}"]`); if (ch) { ch.checked = false; const em = ch.parentElement.querySelector('em'); if (em) em.textContent = 'Sacado'; } cerramiento(); }
     motor.C.min = Math.min(motor.C.min, 0.3); motor.ir(o, 0.9); I.cam = k; for (const b of I.el.querySelectorAll('[data-cam]')) b.setAttribute('aria-pressed', b.dataset.cam === k); }
 
   // ---------- riel de U y ficha ----------
