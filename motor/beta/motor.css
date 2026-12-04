@@ -359,3 +359,12 @@ html[data-tema=oscuro] .ins-p{box-shadow:inset 0 1px 0 var(--ih),0 24px 60px -16
 @media (max-width:1180px){.ins-tabs{max-width:calc(100% - 420px)}}
 @media (max-width:759px){.ins-tabs{max-width:none}.minsp.der-ancho .ins-der{width:auto}}
 .ins-pill{display:none!important}
+/* inspector: mover equipos de U (mano prendida), aviso de abajo y subir o bajar desde la ficha */
+.minsp .ins-mover[aria-pressed="true"]{background:var(--acc);color:var(--acc-ink)}
+.minsp.moviendo .ins-u[data-eq]{cursor:grab;touch-action:none}.minsp .ins-u.arr{opacity:.55;outline:2px dashed var(--acc);outline-offset:-2px}
+.minsp .ins-u.dest{outline:2px solid var(--acc);outline-offset:-2px;background:color-mix(in srgb,var(--acc) 14%,transparent)}
+.minsp.arr-mal .ins-aviso{border-color:var(--crit);color:var(--crit)}
+.ins-aviso{position:absolute;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);padding:10px 16px;border-radius:14px!important;font-size:13px;font-weight:600;max-width:min(560px,calc(100vw - 32px));text-align:center;z-index:6;pointer-events:none}
+.ins-mov{margin-top:10px}.ins-mov .ins-b{height:34px}
+html.inspector canvas.lleva{cursor:grabbing}
+@media (max-width:759px){.ins-aviso{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}

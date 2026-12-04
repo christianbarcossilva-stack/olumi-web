@@ -6,7 +6,7 @@ import { mergeGeometries } from 'three/addons/BufferGeometryUtils.js';
 import { chapa as chapaReal, METROS_CHAPA as MCH, sombraDeApoyo } from './materiales.js?v=16';
 import { suelo as texSuelo, METROS, chapa, frente, matTex, macroDe } from '../texturas.js?v=5';
 import { matsCuerpo, marco as marcoCont, tanque as tanqueGeo, navieraDe, navieraAlAzar, H_CONT } from './contenedor.js?v=1';
-import { gabineteDoc, rackDoc } from './interior.js?v=12';
+import { gabineteDoc, rackDoc } from './interior.js?v=13';
 
 // ---------- muebles: Furniture Kit de Kenney (CC0) en muebles.json, el mismo de la oficina de Olumi ----------
 // { v, pal: [[r,g,b]…], m: { clave: { n, b: [ancho, alto, fondo], p: Int16 mm base64, q: Int8 normales base64, k: Uint8 índice de color base64 } } }
@@ -388,7 +388,7 @@ function tramoPared(g, a, b, o, hs, segs) { const len = Math.hypot(b[0] - a[0], 
   const A = (hs || []).map(h => ({ ...(ABERTURAS[h.k] || ABERTURAS.puerta), ...h, _o: h })).map(h => { const w = Math.min(h.w, len - 0.2), a0 = Math.min(Math.max(0.1, h.a), len - 0.1 - w); return { ...h, w, a0, a1: a0 + w }; }).filter(h => h.w > 0.3).sort((m, n) => m.a0 - n.a0);
   let s = o.e0 ? -gr / 2 : o.t0 || 0; for (const h of A) { if (h.a0 < s) continue; lleno(s, h.a0); s = h.a1; const y0 = Math.min(h.y || 0, alto), top = Math.min((h.y || 0) + h.h, alto);
     if (y0 > 0) seg(h.a0, h.a1, 0, y0, mP); if (h.y) duro(h.a0, h.a1, 0, h.y); if (top < alto) seg(h.a0, h.a1, top, alto, t === 'vidrio' ? mV : mP, t === 'vidrio' ? 0.03 : gr);
-    if (top - y0 < 0.4) continue;   // con las paredes al ras o cortadas por debajo no hay marco ni hoja
+    if (top - y0 < 0.4 || h.acc) continue;   // la puerta con control de acceso trae su marco y su hoja; con las paredes al ras o cortadas por debajo no hay marco ni hoja
     for (const q of [h.a0, h.a1]) seg(q - 0.035, q + 0.035, y0, top, mM, gr + 0.03); seg(h.a0, h.a1, top - 0.05, top, mM, gr + 0.03);
     if (h.k === 'ventana') { seg(h.a0, h.a1, y0, y0 + 0.05, mM, gr + 0.07); seg(h.a0 + 0.035, h.a1 - 0.035, y0 + 0.05, top - 0.05, mV, 0.025); seg((h.a0 + h.a1) / 2 - 0.02, (h.a0 + h.a1) / 2 + 0.02, y0 + 0.05, top - 0.05, mM, 0.04); }
     else if (h.k === 'porton') seg(h.a0, h.a1, top - 0.4, top - 0.05, mat('#b9bec3', { metalness: 0.6, roughness: 0.4 }), gr + 0.14);   // cortina enrollada arriba: portón abierto
@@ -433,10 +433,11 @@ const HOJA = {}; function hojaVacia(os) { if (HOJA[os]) return HOJA[os]; const c
 // verde cuando alguien pasa, rojo si rechaza, ámbar si la puerta quedó abierta o la forzaron, gris si el equipo no responde.
 // Lo que se mueve queda en g.userData.anima ({ o, eje, cerrado, abierto }) y lo que cambia de color en g.userData.luces: el motor lo anima sin rearmar.
 export const ACCESOS = [['puerta', 'Puerta con lector'], ['doble', 'Puerta doble con lector'], ['vidrio', 'Puerta de vidrio con lector'], ['porton', 'Portón corredizo'], ['molinete', 'Molinete'], ['barrera', 'Barrera vehicular']];
+export const CERRADURAS = [['iman', 'Electroimán'], ['electrica', 'Cerradura eléctrica'], ['pestillo', 'Pestillo eléctrico (en el marco)'], ['ninguna', 'Sin cerradura']];
 export const ACC = { puerta: { w: 0.9, h: 2.1 }, doble: { w: 1.6, h: 2.1 }, vidrio: { w: 0.9, h: 2.1 }, porton: { w: 6, h: 2.2 }, molinete: { w: 0.62, h: 1 }, barrera: { w: 4.5, h: 1.05 } };
 export const claseAcceso = n => /molinete|torniquete/i.test(n) ? 'molinete' : /barrera/i.test(n) ? 'barrera' : /port[oó]n/i.test(n) ? 'porton' : /doble/i.test(n) ? 'doble' : 'puerta';
 // color de cada estado: luz del lector y marcas del piso (de día un poco más oscuro, para leerse sobre un plano blanco)
-export function colorAcceso(est) { const os = oscuro(); return { cerrada: acento(), abierta: os ? '#3ee08f' : '#0f9d58', pasa: os ? '#3ee08f' : '#0f9d58', rechazo: os ? '#ff6b61' : '#d93025', alerta: os ? '#ffbe3d' : '#c77700', caida: os ? '#7d8592' : '#8a919c', sin: os ? '#59606b' : '#a3a9b2' }[est] || acento(); }
+export function colorAcceso(est) { const os = oscuro(); return { cerrada: acento(), abierta: os ? '#3ee08f' : '#0f9d58', pasa: os ? '#3ee08f' : '#0f9d58', rechazo: os ? '#ff6b61' : '#d93025', bloq: os ? '#ff6b61' : '#d93025', alerta: os ? '#ffbe3d' : '#c77700', caida: os ? '#7d8592' : '#8a919c', sin: os ? '#59606b' : '#a3a9b2' }[est] || acento(); }
 // trazos punteados acostados en el piso a lo largo de una línea (el giro de la hoja, el recorrido del portón)
 function punteado(pts, ancho, y, paso = 0.16, lleno = 0.09) { const v = [], ix = []; let resto = 0;
   for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 1e-4) continue; const ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L, nx = -uz * ancho / 2, nz = ux * ancho / 2;
@@ -445,12 +446,25 @@ function punteado(pts, ancho, y, paso = 0.16, lleno = 0.09) { const v = [], ix =
     resto = (paso - ((L - resto) % paso)) % paso; }
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); geo.setIndex(ix); return geo; }
 const arco = (cx, cz, r, a0, a1, n = 24) => Array.from({ length: n + 1 }, (_, i) => { const a = a0 + (a1 - a0) * i / n; return [cx + Math.cos(a) * r, cz - Math.sin(a) * r]; });
+// el kit de una puerta con control: cerradura (electroimán arriba con su contraplaca en la hoja, cerradura en la hoja o pestillo en el marco),
+// sensor magnético arriba, botón de salida y pulsador de emergencia del lado de adentro, cablecanal hasta el techo y, en una esclusa, la luz arriba del marco
+// que se pone roja mientras la otra puerta está abierta. Adentro es z < 0 (el lector va afuera, en z > 0). Las medidas son las de los equipos de catálogo.
+function kitPuerta(g, p, w, H, gr, giro, luces, luz, marco, techo) { const os = oscuro(), acero = mat('#b9bec4', { roughness: 0.3, metalness: 0.8 }), blanco = mat(os ? '#c9ccd0' : '#f3f4f2', { roughness: 0.5 }), zi = -gr / 2, cer = p.cerradura || 'iman', hoja = giro[giro.length - 1];
+  if (cer === 'iman') { caja(g, w / 2 - 0.3, H - 0.085, zi - 0.045, w / 2 - 0.04, H - 0.03, zi - 0.005, acero); caja(g, w / 2 - 0.31, H - 0.03, zi - 0.05, w / 2 - 0.03, H - 0.022, zi, mat('#8a9097', { metalness: 0.7, roughness: 0.4 }));   // electroimán de 280 kg (250 × 48 × 26 mm) con su escuadra
+    if (hoja) { const { o, s, lw } = hoja, x1 = s > 0 ? lw - 0.03 : -lw + 0.03; caja(o, Math.min(x1, x1 - s * 0.19), H - 0.14, -0.034, Math.max(x1, x1 - s * 0.19), H - 0.09, -0.022, acero); } }   // contraplaca atornillada a la hoja
+  else if (cer === 'electrica' && hoja) { const { o, s, lw } = hoja, x = s > 0 ? lw - 0.05 : -lw + 0.05; caja(o, x - 0.018, 0.92, -0.04, x + 0.018, 1.14, 0.04, mat('#2a2d31', { roughness: 0.5, metalness: 0.4 })); caja(g, w / 2 - 0.012, 0.95, -0.03, w / 2 + 0.03, 1.12, 0.03, acero); }
+  else if (cer === 'pestillo') caja(g, w / 2 + 0.005, 0.93, -0.025, w / 2 + 0.03, 1.15, 0.025, mat('#c8a24a', { metalness: 0.75, roughness: 0.35 }));   // pestillo eléctrico embutido en la jamba
+  if (p.sensor !== false) { caja(g, w / 2 - 0.16, H - 0.02, zi - 0.03, w / 2 - 0.09, H - 0.004, zi - 0.012, blanco); if (hoja) { const { o, s, lw } = hoja, x = s > 0 ? lw - 0.125 : -lw + 0.125; caja(o, x - 0.03, H - 0.07, -0.032, x + 0.03, H - 0.056, -0.022, blanco); } }   // contacto magnético: la parte fija en el marco y el imán en la hoja
+  const bx = w / 2 + 0.2, zb = zi - 0.012; if (p.boton !== false) { caja(g, bx - 0.043, 1.07, zb - 0.01, bx + 0.043, 1.156, zb + 0.004, acero); malla(g, CIL24, mat('#1f9d55', { roughness: 0.4 }), bx, 1.113, zb - 0.016, 0.026, 0.012, 0.026, false).rotation.x = Math.PI / 2; }   // botón de salida de acero inoxidable (86 × 86 mm)
+  if (p.emergencia) { caja(g, bx - 0.045, 1.36, zb - 0.045, bx + 0.045, 1.45, zb, mat('#1f9d55', { roughness: 0.45 })); caja(g, bx - 0.03, 1.375, zb - 0.047, bx + 0.03, 1.435, zb - 0.044, mat('#e9f5ee', { roughness: 0.1, transparent: true, opacity: 0.8 })); }   // pulsador de emergencia verde con su vidrio
+  if (techo) { const yb = p.emergencia ? 1.455 : 1.16; caja(g, bx - 0.011, yb, zb - 0.012, bx + 0.011, techo, zb + 0.004, blanco); caja(g, bx - 0.011, techo - 0.03, zb - 0.012, w / 2 - 0.05, techo - 0.008, zb + 0.004, blanco); }   // cablecanal blanco de 20 × 10 hasta arriba
+  if (p.esclusa) for (const z of [gr / 2 + 0.025, zi - 0.025]) { caja(g, -0.07, H + 0.03, z - 0.012, 0.07, H + 0.1, z + 0.012, mat('#202327', { roughness: 0.5 })); const m = luz(); luces.push(m); caja(g, -0.055, H + 0.045, z - 0.016, 0.055, H + 0.085, z + 0.016, m); } }   // luz de paso de la esclusa, de los dos lados
 function armarAcceso(p, ctx) { const g = new THREE.Group(), os = oscuro(), c = ACC[p.clase] ? p.clase : 'puerta', A = ACC[c], w = Math.max(0.4, p.ancho || A.w), H = A.h, v = (ctx.vivo && ctx.vivo(p)) || { estado: 'cerrada' };
   const col = colorAcceso(v.estado), luz = () => new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 1.6, roughness: 0.3 });
   const piso = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.95, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -10, polygonOffsetUnits: -10 });
   const velo = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: os ? 0.16 : 0.12, depthWrite: false, toneMapped: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -9, polygonOffsetUnits: -9 });
   const marco = mat(os ? '#17191d' : '#2b2e35', { roughness: 0.4, metalness: 0.45 }), claro = mat(os ? '#5b606b' : '#e4e6ea', { roughness: 0.55 }), vidrio = mat(os ? '#a9c7d6' : '#d6e8f1', { roughness: 0.05, metalness: 0.2, transparent: true, opacity: 0.3, depthWrite: false });
-  const luces = [], gr = 0.15, alto = altoVista(c === 'porton' ? 2.5 : 2.6, ctx), muro = p.muro !== false && c !== 'barrera', pon = (geo, m) => { const k = new THREE.Mesh(geo, m); k.renderOrder = 2; g.add(k); return k; };
+  const luces = [], gr = 0.15, alto = altoVista(c === 'porton' ? 2.5 : 2.6, ctx), muro = p.muro !== false && !p.enMuro && c !== 'barrera', pon = (geo, m) => { const k = new THREE.Mesh(geo, m); k.renderOrder = 2; g.add(k); return k; };
   // un lector: caja negra con su luz; de noche, con un halo chico
   const lector = (x, y, z, cara = 1) => { caja(g, x - 0.045, y - 0.07, z - 0.016, x + 0.045, y + 0.07, z + 0.016, negro()); const m = luz(); luces.push(m); malla(g, BOLA, m, x, y + 0.035, z + cara * 0.02, 0.026, 0.026, 0.026, false); if (os) luces.push(brillo(g, x, y + 0.035, z + cara * 0.06, 0.5, col, 0.55).material); };
   const pared = (x0, x1, m = mat(os ? '#5a5f68' : '#eceeef', { roughness: 0.92 }), a = alto) => { if (x1 - x0 > 0.02) caja(g, x0, 0, -gr / 2, x1, a, gr / 2, m); };
@@ -468,7 +482,8 @@ function armarAcceso(p, ctx) { const g = new THREE.Group(), os = oscuro(), c = A
     for (const { o, s, lw } of giro) { pon(punteado(arco(o.position.x, 0, lw, s > 0 ? 0 : Math.PI, s > 0 ? -1.4 : Math.PI + 1.4), 0.045, 0.05), piso);
       pon(new THREE.CircleGeometry(lw, 24, s > 0 ? 0 : Math.PI - 1.4, 1.4).rotateX(-Math.PI / 2).translate(o.position.x, 0.048, 0).scale(1, 1, -1), velo); }
     g.userData.anima = giro.map(({ o, s }) => ({ o, eje: 'ry', cerrado: 0, abierto: s * 1.35 }));
-    const lx = w / 2 + 0.2; lector(lx, 1.15, gr / 2 + 0.02); if (p.lector === 'ambos') lector(lx, 1.15, -gr / 2 - 0.02, -1); }
+    const lx = w / 2 + 0.2; lector(lx, 1.15, gr / 2 + 0.02); if (p.lector === 'ambos') lector(lx, 1.15, -gr / 2 - 0.02, -1);
+    if (alto > 1.6) kitPuerta(g, p, w, H, gr, giro, luces, luz, marco, (p.enMuro || muro) && alto > H + 0.2 ? alto : 0); }
   else if (c === 'porton') {
     // portón corredizo de reja: corre sobre su riel hacia la izquierda, por detrás del tramo de cerco
     if (muro) { const m = reja; caja(g, -w * 1.5 - 0.5, 0, -0.03, -w / 2 - 0.12, Math.min(alto, 2.3), 0.03, m); caja(g, w / 2 + 0.12, 0, -0.03, w / 2 + 1.4, Math.min(alto, 2.3), 0.03, m); for (const x of [-w * 1.5 - 0.5, -w / 2 - 0.12, w / 2 + 0.12, w / 2 + 1.4]) caja(g, x - 0.05, 0, -0.05, x + 0.05, Math.min(alto, 2.4), 0.05, marco); }
@@ -2124,9 +2139,9 @@ export const TIPOS = {
       const k = new THREE.Mesh(new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2), m); k.position.y = 0.075; g.add(k);   // por encima del piso de los recintos (que lo tapaba) y debajo de las paredes; el de un piso alto sube con su planta
       caja(g, -w / 2 - 0.12, 0, -d / 2 - 0.12, w / 2 + 0.12, 0.034, d / 2 + 0.12, mat(os ? '#0b0c0f' : '#c3c8cf', { roughness: 0.9 }), false);   // el canto: se lee como una hoja apoyada
       g.userData.sinAplanar = true; return g; } },
-  acceso: { n: 'Puerta con control de acceso', g: 'Control de acceso', forma: 'punto', capa: 'acceso', vivo: true, siempre: true, etiqueta: p => p.nombre, def: { clase: 'puerta', muro: true, lector: 'afuera' },
+  acceso: { n: 'Puerta con control de acceso', g: 'Control de acceso', forma: 'punto', capa: 'acceso', vivo: true, siempre: true, etiqueta: p => p.nombre, def: { clase: 'puerta', muro: true, lector: 'afuera', cerradura: 'iman', sensor: true, boton: true, emergencia: false },
     campos: [F.nombre, { k: 'clase', n: 'Tipo', t: 'sel', ops: ACCESOS }, { k: 'ancho', n: 'Ancho del paso (m)', t: 'num', min: 0.4, max: 20, paso: 0.1, ph: q => (ACC[q.clase] || ACC.puerta).w }, { k: 'muro', n: 'Con un tramo de pared o cerco a cada lado', t: 'bool' },
-      { k: 'lector', n: 'Lector', t: 'sel', ops: [['afuera', 'De un lado'], ['ambos', 'De los dos lados']] }, F.r, { k: 'notas', n: 'Notas', t: 'area' }],
+      { k: 'lector', n: 'Lector', t: 'sel', ops: [['afuera', 'De un lado'], ['ambos', 'De los dos lados']] }, { k: 'cerradura', n: 'Cerradura', t: 'sel', ops: CERRADURAS }, { k: 'sensor', n: 'Sensor de puerta', t: 'bool' }, { k: 'boton', n: 'Botón de salida', t: 'bool' }, { k: 'emergencia', n: 'Pulsador de emergencia', t: 'bool' }, F.r, { k: 'notas', n: 'Notas', t: 'area' }],
     variantes: ACCESOS.map(([clase, n]) => ({ n, o: { clase } })),
     armar: armarAcceso },
 

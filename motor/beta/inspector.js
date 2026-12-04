@@ -37,7 +37,7 @@ export function inspector(K) {
       <header class="ins-bar ins-p"><button class="ins-ic ins-volver" data-a="cerrar" aria-label="Volver a la maqueta" title="Volver a la maqueta (Esc)">${svg('atras', 18)}</button>
         <div class="ins-tit"><b id="insNom"></b><span id="insSub"></span></div><span class="ins-pill" id="insPill"></span>
 
-        <div class="ins-bar-d"><button class="ins-ic" data-a="tema" aria-label="Claro u oscuro" title="Claro u oscuro">${svg('tema', 18)}</button><button class="ins-ic" data-a="foto" aria-label="Bajar una imagen del 3D" title="Bajar una imagen del 3D">${svg('foto', 18)}</button><button class="ins-ic ins-full" data-a="full" aria-label="Pantalla completa" title="Pantalla completa">${svg('full', 18)}</button><i class="ins-sep"></i><button class="ins-ic" data-a="paneles" aria-pressed="true" aria-label="Mostrar u ocultar los paneles" title="Paneles">${svg('panel', 18)}</button><button class="ins-ic" data-a="cerrar" aria-label="Cerrar el inspector" title="Cerrar (Esc)">${svg('cerrar', 18)}</button></div></header>
+        <div class="ins-bar-d"><button class="ins-ic ins-mover" data-a="mover" aria-pressed="false" hidden aria-label="Mover equipos" title="Mover equipos: arrastralos a otra U en el 3D o en la lista">${svg('mano', 18)}</button><button class="ins-ic" data-a="deshacer" hidden aria-label="Deshacer el último movimiento" title="Deshacer (Ctrl+Z)">${svg('deshacer', 18)}</button><i class="ins-sep ins-sepm" hidden></i><button class="ins-ic" data-a="tema" aria-label="Claro u oscuro" title="Claro u oscuro">${svg('tema', 18)}</button><button class="ins-ic" data-a="foto" aria-label="Bajar una imagen del 3D" title="Bajar una imagen del 3D">${svg('foto', 18)}</button><button class="ins-ic ins-full" data-a="full" aria-label="Pantalla completa" title="Pantalla completa">${svg('full', 18)}</button><i class="ins-sep"></i><button class="ins-ic" data-a="paneles" aria-pressed="true" aria-label="Mostrar u ocultar los paneles" title="Paneles">${svg('panel', 18)}</button><button class="ins-ic" data-a="cerrar" aria-label="Cerrar el inspector" title="Cerrar (Esc)">${svg('cerrar', 18)}</button></div></header>
 <nav class="ins-tabs" role="tablist" aria-label="Qué mirar">${[['equipos', 'Equipos'], K.host && K.host.verDoc ? ['planilla', 'Planilla'] : null, ['topologia', 'Topología'], ['cableado', 'Cableado'], ['energia', 'Energía'], K.host && K.host.eqVivo ? ['vivo', 'En vivo'] : null, K.host && K.host.revision ? ['revision', 'Revisión'] : null, ['materiales', 'Materiales'], ['ayuda', 'Ayuda']].filter(Boolean).map(([k, n]) => k === 'planilla' ? `<button data-a="doc" class="ins-tabdoc" title="Abrir la planilla de este armado encima del 3D">${n}</button>` : `<button role="tab" data-tab="${k}" aria-selected="${k === 'equipos'}">${n}</button>`).join('')}</nav>
       <nav class="ins-rail ins-p" aria-label="Vista rápida"><button class="ins-ic" data-a="izq" aria-label="Abrir el panel de vista" title="Abrir el panel">${svg('panel', 18)}</button><i></i>
         <button class="ins-ic" data-cam="iso" title="Cámara iso" aria-label="Cámara iso">${svg('camara3d', 18)}</button><button class="ins-ic" data-cam="frente" title="De frente" aria-label="De frente">${svg('rack', 18)}</button>
@@ -104,6 +104,7 @@ export function inspector(K) {
     I.orig = new Map(); I.pos = new Map(); for (const m of I.eqs) I.pos.set(m, m.position.clone()); if (I.EG) for (const [, ge] of I.EG) I.pos.set(ge, ge.position.clone());
     I.num = new Map(I.eqs.map((m, k) => [m.userData.eqDoc.iid, k + 1]));
     if (!I.sel || !I.eqs.some(m => m.userData.eqDoc.iid === I.sel)) I.sel = I.eqs.length ? I.eqs[0].userData.eqDoc.iid : null;
+    { const pm = !!(K.host && K.host.moverEq && I.rackU), b = $('.ins-mover'); if (b) b.hidden = !pm; const sp = $('.ins-sepm'); if (sp) sp.hidden = !pm; if (!pm) I.mover = false; }
     aplicarTodo(); riel(); ficha(); titulo(); }
   const doc = m => m.userData.eqDoc;
   function titulo() { const p = I.p, q = I.rackU, n = I.eqs.length, us = I.eqs.reduce((s, m) => s + (doc(m).U || 0), 0), CL = { piso: 'Rack de piso', pared: 'Rack de pared', abierto: 'Rack abierto' };
@@ -177,8 +178,8 @@ export function inspector(K) {
   // ---------- riel de U y ficha ----------
   function riel() { const R = $('#insRiel'), q = I.rackU; if (!I.eqs.length) { R.innerHTML = '<p class="ins-vacio">Este armado no tiene equipos documentados todavía.</p>'; return; }
     if (q) { const fil = []; const occ = new Map(); for (const m of I.eqs) { const d = doc(m); for (let u = d.u; u < d.u + (d.U || 1); u++) { const L = occ.get(u) || []; L.push(m); occ.set(u, L); } }
-      for (let u = 1; u <= q.cap;) { const L = occ.get(u); if (!L) { let n = 0; while (u + n <= q.cap && !occ.get(u + n)) n++; fil.push(`<div class="ins-u libre" style="--n:${n}"><span>U${u}${n > 1 ? '–' + (u + n - 1) : ''}</span><em>${n} U ${n === 1 ? 'libre' : 'libres'}</em></div>`); u += n; continue; }
-        const m = L[0], d = doc(m), n = d.U || 1; fil.push(L.map(x => { const e = doc(x), w = wDe(e); return `<button class="ins-u" role="option" data-eq="${esc(e.iid)}" aria-selected="${e.iid === I.sel}" style="--n:${n};--cal:${rgb(colorCalor(w))};--cat:${CATC[catDe(e)]}"><span>U${e.u}${n > 1 ? '–' + (e.u + n - 1) : ''}</span><b>${esc(e.nom)}</b><i class="f-${esc(e.fam || 'x')}"></i>${(e.sgn || 1) < 0 ? '<small>atrás</small>' : ''}</button>`; }).join('')); u += n; }
+      for (let u = 1; u <= q.cap;) { const L = occ.get(u); if (!L) { let n = 0; while (u + n <= q.cap && !occ.get(u + n)) n++; fil.push(`<div class="ins-u libre" data-u="${u}" style="--n:${n}"><span>U${u}${n > 1 ? '–' + (u + n - 1) : ''}</span><em>${n} U ${n === 1 ? 'libre' : 'libres'}</em></div>`); u += n; continue; }
+        const m = L[0], d = doc(m), n = d.U || 1; fil.push(L.map(x => { const e = doc(x), w = wDe(e); return `<button class="ins-u" role="option" data-eq="${esc(e.iid)}" data-u="${e.u}" aria-selected="${e.iid === I.sel}" style="--n:${n};--cal:${rgb(colorCalor(w))};--cat:${CATC[catDe(e)]}"><span>U${e.u}${n > 1 ? '–' + (e.u + n - 1) : ''}</span><b>${esc(e.nom)}</b><i class="f-${esc(e.fam || 'x')}"></i>${(e.sgn || 1) < 0 ? '<small>atrás</small>' : ''}</button>`; }).join('')); u += n; }
       R.innerHTML = fil.join(''); }
     else R.innerHTML = I.eqs.map((m, k) => { const e = doc(m); return `<button class="ins-u" role="option" data-eq="${esc(e.iid)}" aria-selected="${e.iid === I.sel}" style="--n:1;--cal:${rgb(colorCalor(wDe(e)))};--cat:${CATC[catDe(e)]}"><span>${k + 1}</span><b>${esc(e.nom)}</b><i class="f-${esc(e.fam || 'x')}"></i></button>`; }).join('');
     const s = R.querySelector('[aria-selected="true"]'); if (s) s.scrollIntoView({ block: 'nearest' }); }
@@ -191,7 +192,7 @@ export function inspector(K) {
     F.innerHTML = `<div class="ins-fcab" style="--cat:${CATC[catDe(e)]}"><span class="ins-badge">${e.u ? 'U' + e.u : I.num.get(e.iid) || '·'}</span><div><b>${esc(e.nom)}</b><span>${esc(mod || NOMFAM[e.fam] || e.tipo || '')}</span><em class="ins-catchip"><i></i>${(CATS.find(c => c[0] === catDe(e)) || [])[1] || ''}</em></div></div>
       ${e.mal ? `<p class="ins-mal">${esc(e.mal)}</p>` : ''}${desc ? `<p class="ins-desc">${esc(desc)}</p>` : ''}
       <div class="ins-h ins-h2"><span>Datos</span><small id="insFuente">Documentado</small></div><div class="ins-tiles">${T.map(([k, v, pc, col]) => `<div class="ins-tile"${col ? ` style="--cal:${col}"` : ''}><span>${k}</span><b>${v}</b>${pc != null ? `<i style="--pc:${pc}%"></i>` : ''}</div>`).join('')}</div><div class="ins-vivo" id="insVivo"></div>
-      <div class="ins-acc"><button class="ins-b" data-cam="equipo">${svg('enfocar', 16)}Acercar</button>${K.host && K.host.verDoc ? `<button class="ins-b pri" data-a="doc">${svg('doc', 16)}Documentación</button>` : ''}</div>`;
+      ${e.u && I.rackU && K.host && K.host.moverEq ? `<div class="ins-acc ins-mov"><button class="ins-b" data-a="subir" aria-label="Subir una U">${svg('subir', 16)}Subir</button><button class="ins-b" data-a="bajar" aria-label="Bajar una U">${svg('abajo', 16)}Bajar</button></div>` : ''}<div class="ins-acc"><button class="ins-b" data-cam="equipo">${svg('enfocar', 16)}Acercar</button>${K.host && K.host.verDoc ? `<button class="ins-b pri" data-a="doc">${svg('doc', 16)}Documentación</button>` : ''}</div>`;
     vivo(e); }
   async function vivo(e) { const H = K.host; if (!H || !H.eqVivo) return; let v = null; try { v = await H.eqVivo(e.cid, e.iid); } catch (er) { v = null; } if (!I || I.sel !== e.iid) return; const el = $('#insVivo'), fu = $('#insFuente'); if (!el) return;
     if (!v) { el.innerHTML = ''; return; } if (fu) { fu.textContent = v.ok ? 'En vivo · ' + (v.hace || 'recién') : 'Sin lectura en vivo'; fu.className = v.ok ? 'ok' : ''; }
@@ -283,6 +284,34 @@ export function inspector(K) {
   // ---------- paneles en el celular: hojas de abajo ----------
   function hoja(k) { I.hoja = I.hoja === k ? null : k; I.el.dataset.hoja = I.hoja || ''; for (const b of I.el.querySelectorAll('[data-hoja]')) b.setAttribute('aria-pressed', b.dataset.hoja === I.hoja); setTimeout(corrimiento, 0); }
 
+  // ---------- mover equipos de U (en el 3D o en la lista) ----------
+  // La app guarda el cambio (host.moverEq) y la maqueta rearma el rack (K.rehacerDoc); acá se valida que entre y se puede deshacer.
+  function aviso(t) { let d = $('.ins-aviso'); if (!t) { if (d) d.remove(); return; } if (!d) { d = document.createElement('div'); d.className = 'ins-aviso ins-p'; d.setAttribute('role', 'status'); I.el.appendChild(d); } d.textContent = t; clearTimeout(I.avT); I.avT = setTimeout(() => { if (d.isConnected && !I.mover) d.remove(); }, 4200); }
+  function choque(e, u) { const q = I.rackU, n = e.U || 1; if (!q) return 'No es un rack'; if (u < 1) return 'Más arriba no hay lugar: está en la U1'; if (u + n - 1 > q.cap) return `No entra: el rack tiene ${q.cap} U`;
+    for (const m of I.eqs) { const d = doc(m); if (d.iid === e.iid || !d.u) continue; const dn = d.U || 1; if (u <= d.u + dn - 1 && d.u <= u + n - 1 && (d.comp || e.comp || (d.sgn || 1) === (e.sgn || 1))) return `Ahí está ${d.nom} (U${d.u}${dn > 1 ? '–' + (d.u + dn - 1) : ''})`; } return ''; }
+  function moverA(iid, u, sinHecho) { const m = I.eqs.find(x => doc(x).iid === iid); if (!m) return false; const e = doc(m); if (u === e.u) return false; const no = choque(e, u); if (no) { aviso(no); return false; }
+    let r = null; try { r = K.host.moverEq(e.cid, iid, u); } catch (er) { r = (er && er.message) || 'No se pudo mover'; } if (r !== true) { aviso(typeof r === 'string' ? r : 'No se pudo mover'); return false; }
+    if (!sinHecho) { (I.hecho = I.hecho || []).push({ iid, de: e.u, a: u }); } const bd = $('[data-a="deshacer"]'); if (bd) bd.hidden = !(I.hecho && I.hecho.length);
+    I.sel = iid; if (K.rehacerDoc) K.rehacerDoc(I.p.id); aviso(`${e.nom}: de U${e.u} a U${u}`); return true; }
+  function deshacer() { const h = I.hecho && I.hecho.pop(); if (!h) return; if (!moverA(h.iid, h.de, true)) I.hecho.push(h); const bd = $('[data-a="deshacer"]'); if (bd) bd.hidden = !(I.hecho && I.hecho.length); }
+  // en el 3D: con la mano prendida, el equipo se agarra y se corre de a una U siguiendo el puntero sobre el frente del rack
+  const RAY = new THREE.Raycaster();
+  function enPlano(ev, pl) { const r = canvas.getBoundingClientRect(); RAY.setFromCamera(new THREE.Vector2((ev.clientX - r.left) / r.width * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1), cam); const v = new THREE.Vector3(); return RAY.ray.intersectPlane(pl, v) ? v : null; }
+  function agarre(ev) { if (!I || !I.mover || ev.button > 0) return; const h = motor.tocar(ev.clientX, ev.clientY, I.eqs.concat(I.EG ? [...I.EG.values()] : []))[0]; if (!h) return;
+    let o = h.object; while (o && !o.userData.eqDoc && !o.userData.eqIid) o = o.parent; const iid = o && (o.userData.eqDoc ? o.userData.eqDoc.iid : o.userData.eqIid), m = iid && I.eqs.find(x => doc(x).iid === iid); if (!m || !doc(m).u) return;
+    ev.stopImmediatePropagation(); ev.preventDefault(); elegir(iid); const ge = (I.EG && I.EG.get(iid)) || m, c = I.caja.getCenter(new THREE.Vector3()), pl = new THREE.Plane().setFromNormalAndCoplanarPoint(I.frente, c), p0 = enPlano(ev, pl); if (!p0) return;
+    const A = { iid, ge, y0: ge.position.y, p0, du: 0, e: doc(m) }; I.arr = A; try { canvas.setPointerCapture(ev.pointerId); } catch (er) {} canvas.classList.add('lleva');
+    const mov = e2 => { const p = enPlano(e2, pl); if (!p) return; const U = I.rackU.U || 0.04445, du = Math.round(-(p.y - A.p0.y) / U); if (du === A.du) return; A.du = du; ge.position.y = A.y0 - du * U; motor.dirty = true; const u = A.e.u + du, no = du ? choque(A.e, u) : ''; aviso(du ? (no ? no : `Soltalo para dejarlo en la U${u}`) : 'Arrastralo hacia arriba o hacia abajo'); I.el.classList.toggle('arr-mal', !!no); };
+    const fin = () => { canvas.removeEventListener('pointermove', mov, true); canvas.removeEventListener('pointerup', fin, true); canvas.removeEventListener('pointercancel', fin, true); canvas.classList.remove('lleva'); I.el.classList.remove('arr-mal'); I.arr = null;
+      if (!A.du || !moverA(A.iid, A.e.u + A.du)) { ge.position.y = A.y0; motor.dirty = true; } };
+    canvas.addEventListener('pointermove', mov, true); canvas.addEventListener('pointerup', fin, true); canvas.addEventListener('pointercancel', fin, true); }
+  // en la lista: el renglón del equipo se arrastra hasta otro renglón (lugar libre u ocupado) y queda en la U donde se suelta
+  function rielArr(ev) { if (!I || !I.mover) return; const b = ev.target.closest('.ins-u[data-eq]'); if (!b || !b.dataset.u) return; ev.preventDefault(); const iid = b.dataset.eq, m = I.eqs.find(x => doc(x).iid === iid); if (!m) return; const e = doc(m), y0 = ev.clientY; let dest = null;
+    b.classList.add('arr'); try { b.setPointerCapture(ev.pointerId); } catch (er) {}
+    const mov = e2 => { const el = document.elementFromPoint(e2.clientX, e2.clientY), r = el && el.closest('.ins-u[data-u]'); for (const x of I.el.querySelectorAll('.ins-u.dest')) x.classList.remove('dest'); if (!r || Math.abs(e2.clientY - y0) < 6) { dest = null; return; }
+      const rr = r.getBoundingClientRect(), n = +getComputedStyle(r).getPropertyValue('--n') || 1, u = +r.dataset.u + Math.max(0, Math.min(n - 1, Math.floor((e2.clientY - rr.top) / rr.height * n))); dest = u; r.classList.add('dest'); const no = choque(e, u); aviso(no || `Soltalo para dejarlo en la U${u}`); };
+    const fin = () => { b.removeEventListener('pointermove', mov); b.removeEventListener('pointerup', fin); b.removeEventListener('pointercancel', fin); b.classList.remove('arr'); for (const x of I.el.querySelectorAll('.ins-u.dest')) x.classList.remove('dest'); if (dest != null) moverA(iid, dest); };
+    b.addEventListener('pointermove', mov); b.addEventListener('pointerup', fin); b.addEventListener('pointercancel', fin); }
   // ---------- entrar y salir ----------
   function abrir(p, op = {}) { if (I) cerrar(true); const g = objs.get(p.id); if (!g) return false;
     I = { p, el: armarDom(), modo: 'solido', ver: { puerta: false, lado: true, techo: true, fondo: true }, capas: { etq: true, cables: true, calor: false, aislar: true, piso: true, bandeja: true }, t: 1, sel: op.sel || null, paneles: true, sinCat: new Set(), tab: 'equipos', cableSel: null, C0: { ...motor.C }, bg0: scene.background, fog0: scene.fog, lineas: [], ocultos: [] };
@@ -305,7 +334,7 @@ export function inspector(K) {
     for (const o of J.cerr) o.visible = true; for (const m of J.cables) m.visible = true; for (const o of J.ocultos) o.visible = true; if (J.aro) J.aro.visible = true; conBruma(); scene.remove(J.estudio);
     J.estudio.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } });
     motor.despues.splice(motor.despues.indexOf(etiquetas) >>> 0, 1); motor.cada.splice(motor.cada.indexOf(J.cada) >>> 0, 1); motor.alTema.splice(motor.alTema.indexOf(J.tema) >>> 0, 1);
-    cam.clearViewOffset(); cam.updateProjectionMatrix(); removeEventListener('keydown', J.tecla, true); removeEventListener('resize', J.rs); J.el.remove(); document.documentElement.classList.remove('inspector'); I = null;
+    cam.clearViewOffset(); cam.updateProjectionMatrix(); removeEventListener('keydown', J.tecla, true); if (J.agarre) canvas.removeEventListener('pointerdown', J.agarre, true); removeEventListener('resize', J.rs); J.el.remove(); document.documentElement.classList.remove('inspector'); I = null;
     if (!sinVolver) { motor.ir({ tx: J.C0.tx, tz: J.C0.tz, ty: J.C0.ty || 0, yaw: J.C0.yaw, pitch: J.C0.pitch, d: J.C0.d }, 0.8); if (K.alCerrar) K.alCerrar(J.p); } motor.dirty = true; }
 
   function eventos() { const el = I.el;
@@ -322,6 +351,9 @@ export function inspector(K) {
       else if (a === 'modo') { const L = ['solido', 'rayos', 'aristas']; I.modo = L[(L.indexOf(I.modo) + 1) % 3]; for (const x of el.querySelectorAll('[data-modo]')) x.setAttribute('aria-pressed', x.dataset.modo === I.modo); modo(); if (I.capas.calor) calor(); marco(); b.innerHTML = svg(I.modo, 18); }
       else if (a === 'calor') { I.capas.calor = !I.capas.calor; const c = el.querySelector('[data-capa="calor"]'); if (c) c.checked = I.capas.calor; b.setAttribute('aria-pressed', I.capas.calor); capas(); I.etqK = ''; riel(); }
       else if (a === 'paneles') { I.paneles = !I.paneles; el.classList.toggle('sin-paneles', !I.paneles); b.setAttribute('aria-pressed', I.paneles); setTimeout(() => { corrimiento(); camara(I.cam || 'iso'); }, 260); }
+      else if (a === 'mover') { I.mover = !I.mover; b.setAttribute('aria-pressed', I.mover); I.el.classList.toggle('moviendo', I.mover); aviso(I.mover ? 'Arrastrá un equipo, en el 3D o en la lista, hasta otra U. Tocá la mano de nuevo para volver a girar.' : ''); }
+      else if (a === 'deshacer') deshacer();
+      else if (a === 'subir' || a === 'bajar') { const m = I.eqs.find(x => doc(x).iid === I.sel); if (m) moverA(I.sel, doc(m).u + (a === 'subir' ? -1 : 1)); }
       else if (a === 'doc') { const e2 = I.eqs.find(m => doc(m).iid === I.sel); if (K.host && K.host.verDoc) K.host.verDoc(e2 ? doc(e2).cid : I.p.id, e2 ? doc(e2).iid : null); } });
     el.addEventListener('click', e => { const g = e.target.closest && e.target.closest('.ins-tnodo'); if (g && I) { elegir(g.dataset.eq); topologia(); } });
     el.addEventListener('change', e => { const t = e.target; if (!I) return; if (t.dataset.capa) { I.capas[t.dataset.capa] = t.checked; capas(); I.etqK = ''; motor.dirty = true; }
@@ -329,7 +361,9 @@ export function inspector(K) {
     el.querySelector('#insT').addEventListener('input', e => { I.anim = null; botonArmar(); armadoEn(+e.target.value / 1000); I.etqK = ''; });
     I.tecla = e => { if (!I || e.target.closest && e.target.closest('input,textarea,select')) return; const L = I.eqs.map(m => doc(m).iid), k = L.indexOf(I.sel);
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); cerrar(); } else if (e.key === 'ArrowDown' && k < L.length - 1) { e.preventDefault(); elegir(L[k + 1]); } else if (e.key === 'ArrowUp' && k > 0) { e.preventDefault(); elegir(L[k - 1]); }
-      else if (e.key === 'f' || e.key === 'F') camara('equipo'); };
+      else if (e.key === 'f' || e.key === 'F') camara('equipo');
+      else if ((e.ctrlKey || e.metaKey) && !e.shiftKey && (e.key === 'z' || e.key === 'Z') && I.hecho && I.hecho.length) { e.preventDefault(); e.stopPropagation(); deshacer(); } };
+    I.agarre = agarre; canvas.addEventListener('pointerdown', agarre, true); el.querySelector('#insRiel').addEventListener('pointerdown', rielArr);
     addEventListener('keydown', I.tecla, true); I.rs = () => { if (I) { corrimiento(); I.etqK = ''; } }; addEventListener('resize', I.rs); botonArmar(); }
 
   // un toque en la maqueta mientras está abierto: elige el equipo que se toca (y no deja que la maqueta haga otra cosa)
