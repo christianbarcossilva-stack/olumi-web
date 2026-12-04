@@ -1,0 +1,242 @@
+// Motor común · inspector de racks y gabinetes (3/12). Sirve para cualquier app que use el motor: entra a una pieza armada por dentro
+// (rack o gabinete con userData.eqDoc) y la muestra como en un estudio: piso técnico, todo lo demás escondido, cámaras fijas, vista sólida,
+// rayos X o contorno, puertas y chapas que se sacan, etiquetas con línea a cada equipo, el riel de U con la ficha del equipo, calor por consumo
+// y el armado paso a paso. La app le pasa datos por host.eqVivo(cid, iid) (en vivo) y host.verDoc(cid, iid) (abrir la documentación).
+import * as THREE from 'three';
+import { svg } from './iconos.js?v=6';
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const dec = n => String(Math.round(n * 10) / 10).replace('.', ',');
+const CUBO_ARISTAS = new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1)), ARISTAS = new WeakMap();
+const aristasDe = geo => { let e = ARISTAS.get(geo); if (!e) { e = new THREE.EdgesGeometry(geo, 28); ARISTAS.set(geo, e); } return e; };
+// consumo estimado por familia cuando la app no dice cuánto (W)
+const W_FAM = { sw: 30, srv: 260, ups: 70, nvr: 45, pdu: 0, ppc: 0, ppf: 0, org: 0, tapa: 0, band: 0, odf: 0 };
+const wDe = q => q.info && q.info.w != null ? +q.info.w : W_FAM[q.fam] ?? 15;
+const RAMPA = [[0, [47, 127, 214]], [40, [38, 178, 160]], [120, [242, 193, 78]], [320, [229, 83, 61]]];
+const colorCalor = w => { let a = RAMPA[0], b = RAMPA[RAMPA.length - 1]; for (let i = 1; i < RAMPA.length; i++) if (w <= RAMPA[i][0]) { a = RAMPA[i - 1]; b = RAMPA[i]; break; } const t = b[0] === a[0] ? 1 : Math.max(0, Math.min(1, (w - a[0]) / (b[0] - a[0]))); return a[1].map((v, i) => Math.round(v + (b[1][i] - v) * t)); };
+const rgb = c => `rgb(${c.join(',')})`;
+const NOMFAM = { sw: 'Switch', ppc: 'Patchera de cobre', ppf: 'Patchera de fibra', org: 'Organizador de cables', tapa: 'Tapa ciega', band: 'Bandeja', odf: 'Bandeja de empalme', ups: 'UPS', pdu: 'Regleta', nvr: 'Grabador', srv: 'Servidor' };
+const DESC = { sw: 'Reparte la red a los equipos del lugar; las bocas de cobre llegan por patch cords desde las patcheras.', ppc: 'Punto fijo donde termina el cableado horizontal: cada boca va a una toma del lugar y de acá sale un patch cord al switch.',
+  ppf: 'Donde terminan los hilos de la fibra que llega; cada cupla une un hilo con su patch cord.', org: 'Ordena los patch cords: pasan por sus aros en mazo, sin colgar sobre los equipos.', ups: 'Mantiene la energía si se corta la luz y filtra la que llega.',
+  pdu: 'Reparte la energía a los equipos del rack.', nvr: 'Graba las cámaras.', srv: 'Servidor del lugar.', tapa: 'Tapa un hueco del rack para que el aire frío no se escape.', band: 'Bandeja para equipos que no son de rack.', odf: 'Caja donde se empalman los hilos de la fibra.' };
+
+export function inspector(K) {
+  const { motor, objs } = K, { scene, cam, canvas } = motor; let I = null;
+  const $ = s => I && I.el.querySelector(s);
+  // ---------- pantalla ----------
+  function armarDom() { const el = document.createElement('div'); el.className = 'minsp'; el.setAttribute('role', 'region'); el.setAttribute('aria-label', 'Inspector del rack');
+    const cam6 = [['iso', 'Iso'], ['frente', 'Frente'], ['atras', 'Atrás'], ['arriba', 'Arriba'], ['costado', 'Costado'], ['equipo', 'Equipo']];
+    el.innerHTML = `<svg class="ins-lin" aria-hidden="true"></svg><div class="ins-etqs" aria-hidden="true"></div>
+      <header class="ins-bar ins-p"><button class="ins-ic ins-volver" data-a="cerrar" aria-label="Volver a la maqueta" title="Volver a la maqueta (Esc)">${svg('atras', 18)}</button>
+        <div class="ins-tit"><b id="insNom"></b><span id="insSub"></span></div><span class="ins-pill" id="insPill"></span>
+        <div class="ins-bar-d"><button class="ins-ic" data-a="paneles" aria-pressed="true" aria-label="Mostrar u ocultar los paneles" title="Paneles">${svg('panel', 18)}</button><button class="ins-ic" data-a="cerrar" aria-label="Cerrar el inspector" title="Cerrar (Esc)">${svg('cerrar', 18)}</button></div></header>
+      <nav class="ins-rail ins-p" aria-label="Vista rápida"><button class="ins-ic" data-a="izq" aria-label="Abrir el panel de vista" title="Abrir el panel">${svg('panel', 18)}</button><i></i>
+        <button class="ins-ic" data-cam="iso" title="Cámara iso" aria-label="Cámara iso">${svg('camara3d', 18)}</button><button class="ins-ic" data-cam="frente" title="De frente" aria-label="De frente">${svg('rack', 18)}</button>
+        <button class="ins-ic" data-a="modo" title="Sólido, rayos X o contorno" aria-label="Cambiar la vista">${svg('rayos', 18)}</button><button class="ins-ic" data-a="calor" aria-pressed="false" title="Calor por consumo" aria-label="Calor por consumo">${svg('calor', 18)}</button>
+        <button class="ins-ic ins-railplay" data-a="armar" title="Ver el armado" aria-label="Ver el armado">${svg('play', 18)}</button></nav>
+      <aside class="ins-izq ins-p" aria-label="Vista"><button class="ins-ic ins-min" data-a="izq" aria-label="Achicar el panel" title="Achicar el panel">${svg('atras', 16)}</button>
+        <section class="ins-arm"><div class="ins-h"><span>Armado y cableado</span><small id="insPct">100%</small></div>
+          <div class="ins-arm-f"><button class="ins-play" data-a="armar" aria-label="Ver el armado paso a paso">${svg('play', 16)}<span>Ver el armado</span></button><button class="ins-ic" data-a="armado-fin" aria-label="Dejarlo armado" title="Dejarlo armado">${svg('restaurar', 16)}</button></div>
+          <input type="range" id="insT" min="0" max="1000" value="1000" aria-label="Avance del armado"></section>
+        <section><div class="ins-h"><span>Cámara</span></div><div class="ins-cams">${cam6.map(([k, n]) => `<button data-cam="${k}">${n}</button>`).join('')}</div></section>
+        <section><div class="ins-h"><span>Vista</span></div><div class="ins-seg" role="group" aria-label="Cómo se ve">${[['solido', 'Sólido'], ['rayos', 'Rayos X'], ['aristas', 'Contorno']].map(([k, n]) => `<button data-modo="${k}" aria-pressed="${k === 'solido'}">${svg(k, 16)}<span>${n}</span></button>`).join('')}</div></section>
+        <section id="insCerr"><div class="ins-h"><span>Puertas y chapas</span></div><div class="ins-sws"></div></section>
+        <section><div class="ins-h"><span>Capas</span></div><div class="ins-sws">${[['etq', 'Etiquetas', 'etiqueta'], ['cables', 'Cables', 'cable'], ['calor', 'Calor por consumo', 'calor'], ['aislar', 'Solo este equipo en pantalla', 'rack']].map(([k, n, ic]) => `<label class="ins-sw">${svg(ic, 16)}<span>${n}</span><input type="checkbox" data-capa="${k}"><i aria-hidden="true"></i></label>`).join('')}</div></section></aside>
+      <aside class="ins-der ins-p" aria-label="Equipos"><div class="ins-h"><span id="insEqT">Equipos</span><small id="insOc"></small></div><div class="ins-riel" id="insRiel" role="listbox" aria-label="Equipos"></div><div class="ins-ficha" id="insFicha"></div></aside>
+      <div class="ins-ley ins-p" id="insLey" hidden><span>Frío</span><i></i><span>Caliente</span><small>estimado por consumo de cada equipo</small></div>
+      <nav class="ins-dock ins-p" aria-label="Inspector"><button data-hoja="vista">${svg('camara3d', 18)}<span>Vista</span></button><button data-hoja="equipo">${svg('rack', 18)}<span>Equipo</span></button><button data-a="armar">${svg('play', 18)}<span>Armado</span></button></nav>`;
+    document.body.appendChild(el); return el; }
+
+  // ---------- estudio: piso técnico, sombra de contacto y luces ----------
+  function lienzoPiso(oscuro) { const c = document.createElement('canvas'), n = 512; c.width = c.height = n; const x = c.getContext('2d');
+    x.fillStyle = oscuro ? '#182026' : '#eef1f3'; x.fillRect(0, 0, n, n); x.strokeStyle = oscuro ? '#28323a' : '#cfd6dc'; x.lineWidth = 6; x.strokeRect(0, 0, n, n);
+    x.strokeStyle = oscuro ? 'rgba(255,255,255,.04)' : 'rgba(255,255,255,.9)'; x.lineWidth = 2; x.strokeRect(8, 8, n - 16, n - 16);
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+  function lienzoPerf(oscuro) { const c = document.createElement('canvas'), n = 512; c.width = c.height = n; const x = c.getContext('2d'); x.fillStyle = oscuro ? '#1d262d' : '#e3e8ec'; x.fillRect(0, 0, n, n);
+    x.fillStyle = oscuro ? '#0c1014' : '#9aa6af'; for (let i = 24; i < n - 16; i += 22) for (let j = 24; j < n - 16; j += 22) { x.beginPath(); x.arc(i, j, 5.5, 0, 7); x.fill(); }
+    x.strokeStyle = oscuro ? '#28323a' : '#cfd6dc'; x.lineWidth = 6; x.strokeRect(0, 0, n, n); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+  function lienzoSombra() { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'), g = x.createRadialGradient(128, 128, 10, 128, 128, 128);
+    g.addColorStop(0, 'rgba(0,0,0,.42)'); g.addColorStop(0.55, 'rgba(0,0,0,.16)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 256, 256); return new THREE.CanvasTexture(c); }
+  function armarEstudio() { const E = new THREE.Group(); E.name = 'estudio'; const B = I.caja, piso = I.piso, cx = (B.min.x + B.max.x) / 2, cz = (B.min.z + B.max.z) / 2, osc = motor.tema === 'oscuro';
+    const T = lienzoPiso(osc); T.repeat.set(24 / 0.6, 24 / 0.6); const pl = new THREE.Mesh(new THREE.PlaneGeometry(24, 24), new THREE.MeshStandardMaterial({ map: T, roughness: 0.85, metalness: 0.05 }));
+    pl.rotation.x = -Math.PI / 2; pl.position.set(cx, piso - 0.002, cz); pl.receiveShadow = true; E.add(pl);
+    // fila de baldosas perforadas adelante del rack (el pasillo frío)
+    const fr = I.frente, PT = lienzoPerf(osc), pm = new THREE.MeshStandardMaterial({ map: PT, roughness: 0.7, metalness: 0.1 });
+    for (let k = -1; k <= 1; k++) { const b = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.6), pm); b.rotation.x = -Math.PI / 2; const d = Math.max(B.max.x - B.min.x, B.max.z - B.min.z) / 2 + 0.45;
+      b.position.set(cx + fr.x * d + fr.z * k * 0.6, piso - 0.001, cz + fr.z * d - fr.x * k * 0.6); b.rotation.z = Math.atan2(fr.x, fr.z); E.add(b); }
+    const so = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: lienzoSombra(), transparent: true, depthWrite: false })); so.rotation.x = -Math.PI / 2;
+    const pie = Math.min(1.3, Math.max(B.max.x - B.min.x, B.max.z - B.min.z)); so.material.opacity = 0.7; so.scale.set(pie * 1.25 + 0.3, pie * 1.25 + 0.3, 1); so.position.set(cx, piso + 0.0005, cz); E.add(so);
+    // luz de estudio: una principal desde adelante y arriba y un contraluz atrás (sin sombra, para no ensuciar)
+    const lf = new THREE.DirectionalLight('#ffffff', osc ? 1.2 : 1.05); lf.position.set(cx + fr.x * 4, piso + 1.4, cz + fr.z * 4); lf.target.position.set(cx, piso + 0.9, cz); E.add(lf, lf.target);   // de frente, para ver los equipos
+    const lk = new THREE.DirectionalLight('#ffffff', osc ? 0.9 : 0.75); lk.position.set(cx + fr.x * 3 + fr.z * 1.5, piso + 3.2, cz + fr.z * 3 - fr.x * 1.5); lk.target.position.set(cx, piso + 1, cz); E.add(lk, lk.target);
+    const lr = new THREE.DirectionalLight(osc ? '#8fd8ff' : '#dff4ff', osc ? 0.7 : 0.45); lr.position.set(cx - fr.x * 3, piso + 2.5, cz - fr.z * 3); lr.target.position.set(cx, piso + 1, cz); E.add(lr, lr.target);
+    scene.add(E); return E; }
+
+  // ---------- la pieza: medidas, equipos, chapas y cables ----------
+  function atar(g) { I.g = g; const D = g.userData; I.eqs = (D.eqDoc || []).slice().sort((a, b) => (a.userData.eqDoc.u || 0) - (b.userData.eqDoc.u || 0)); I.EG = D.eqG || null; I.rackU = D.rackU || null;
+    g.updateMatrixWorld(true); I.caja = new THREE.Box3().setFromObject(g); const q = new THREE.Quaternion(); g.getWorldQuaternion(q); I.frente = new THREE.Vector3(0, 0, 1).applyQuaternion(q); I.frente.y = 0; I.frente.normalize();
+    I.yaw0 = Math.atan2(I.frente.x, I.frente.z); const wp = new THREE.Vector3(); g.getWorldPosition(wp); I.piso = Math.min(wp.y, I.caja.min.y);
+    const aro = g.userData.aro; if (aro) aro.visible = false; I.aro = aro;   // el aro de estado de la maqueta no va en el estudio
+    I.malla = []; I.cerr = []; I.cables = []; g.traverse(o => { if (o === aro) return; if (o.userData.cerr) I.cerr.push(o); if (o.isMesh) { if (o.userData.cable) I.cables.push(o); else I.malla.push(o); } });
+    I.orig = new Map(); I.pos = new Map(); for (const m of I.eqs) I.pos.set(m, m.position.clone()); if (I.EG) for (const [, ge] of I.EG) I.pos.set(ge, ge.position.clone());
+    I.num = new Map(I.eqs.map((m, k) => [m.userData.eqDoc.iid, k + 1]));
+    if (!I.sel || !I.eqs.some(m => m.userData.eqDoc.iid === I.sel)) I.sel = I.eqs.length ? I.eqs[0].userData.eqDoc.iid : null;
+    aplicarTodo(); riel(); ficha(); titulo(); }
+  const doc = m => m.userData.eqDoc;
+  function titulo() { const p = I.p, q = I.rackU, n = I.eqs.length, us = I.eqs.reduce((s, m) => s + (doc(m).U || 0), 0), CL = { piso: 'Rack de piso', pared: 'Rack de pared', abierto: 'Rack abierto' };
+    $('#insNom').textContent = p.nombre || (p.t === 'rack' ? 'Rack' : 'Gabinete'); $('#insSub').textContent = [p.t === 'rack' ? (CL[p.clase || 'piso'] || 'Rack') + (q ? ' · ' + q.cap + 'U' : '') : 'Gabinete', n ? n + (n === 1 ? ' equipo' : ' equipos') : 'Sin equipos documentados'].join(' · ');
+    const pill = $('#insPill'); pill.hidden = !q; if (q) { pill.innerHTML = `<b>${us}</b> de ${q.cap} U ocupadas`; pill.style.setProperty('--oc', Math.min(100, us / q.cap * 100) + '%'); }
+    $('#insEqT').textContent = 'Equipos'; $('#insOc').textContent = n ? String(n) : '';
+    // puertas y chapas que tiene esta pieza
+    const K = new Set(I.cerr.map(o => o.userData.cerr)), L = [['puerta', 'Puerta', 'abrir'], ['lado', 'Costados', 'pared'], ['techo', 'Techo', 'capas'], ['fondo', I.p.t === 'rack' ? 'Tapa de atrás' : 'Fondo', 'rayos']].filter(([k]) => K.has(k));
+    $('#insCerr').hidden = !L.length; $('#insCerr .ins-sws').innerHTML = L.map(([k, n, ic]) => `<label class="ins-sw">${svg(ic, 16)}<span>${n}</span><input type="checkbox" data-cerr="${k}"${I.ver[k] ? ' checked' : ''}><i aria-hidden="true"></i><em>${k === 'puerta' ? (I.ver.puerta ? 'Cerrada' : 'Abierta') : I.ver[k] ? 'Puesto' : 'Sacado'}</em></label>`).join('');
+    for (const [k, v] of Object.entries(I.capas)) { const c = $(`[data-capa="${k}"]`); if (c) c.checked = v; } }
+
+  // ---------- cómo se ve: sólido, rayos X o contorno; chapas, cables y calor ----------
+  function guardar(m) { if (!I.orig.has(m)) I.orig.set(m, m.material); }
+  function restaurarMat() { for (const [m, mat] of I.orig) m.material = mat; I.orig.clear(); for (const l of I.lineas || []) { l.parent && l.parent.remove(l); } I.lineas = []; for (const m of I.malla) m.visible = true; }
+  const fantasma = (op, col) => { const k = op + col; I.fm = I.fm || new Map(); if (!I.fm.has(k)) { const m = new THREE.MeshStandardMaterial({ color: col, roughness: 0.3, metalness: 0.1, transparent: true, opacity: op, depthWrite: false }); I.fm.set(k, m); } return I.fm.get(k); };
+  function modo() { restaurarMat(); const M = I.modo, osc = motor.tema === 'oscuro', acc = osc ? '#3fc6ea' : '#0a7fa3', frentes = new Set(I.eqs);
+    if (M === 'rayos') for (const m of I.malla) { if (frentes.has(m)) { guardar(m); m.material = [].concat(m.material).map(x => { const c = x.clone(); c.transparent = true; c.opacity = 0.62; c.depthWrite = false; return c; }); continue; }
+      guardar(m); const enc = !!(m.userData.cerr || (m.parent && m.parent.userData.cerr) || (m.parent && m.parent.parent && m.parent.parent.userData.cerr)); m.material = fantasma(enc ? 0.07 : 0.2, enc ? (osc ? '#9fd8ee' : '#7f97a8') : (osc ? '#7fb6cc' : '#5d7383')); }
+    if (M === 'aristas') { I.lm = I.lm || new THREE.LineBasicMaterial({ transparent: true, opacity: 0.75 }); I.lm.color.set(acc); I.lm2 = I.lm2 || new THREE.LineBasicMaterial({ transparent: true, opacity: 0.32 }); I.lm2.color.set(acc);
+      for (const m of I.malla) { if (!m.parent) continue; const enc = !!(m.userData.cerr || (m.parent.userData && m.parent.userData.cerr)), l = new THREE.LineSegments(aristasDe(m.geometry), enc ? I.lm2 : I.lm); l.position.copy(m.position); l.quaternion.copy(m.quaternion); l.scale.copy(m.scale); l.userData.linea = 1; m.parent.add(l); I.lineas.push(l); m.visible = false; } }
+    motor.dirty = true; }
+  function cerramiento() { for (const o of I.cerr) { const k = o.userData.cerr; if (k === 'puerta') continue; if (k === 'led') { o.visible = false; continue; } if (k in I.ver) o.visible = !!I.ver[k]; }
+    if (K.puerta) K.puerta(I.p, !I.ver.puerta); motor.dirty = true; }
+  function capas() { const ver = I.capas.cables; for (const m of I.cables) m.visible = ver && m.userData._arm !== false; calor(); I.el.classList.toggle('sin-etq', !I.capas.etq); aislar(I.capas.aislar); motor.dirty = true; }
+  function calor() { for (const m of I.calorM || []) m.parent && m.parent.remove(m); I.calorM = []; $('#insLey').hidden = !I.capas.calor; I.el.classList.toggle('calor-on', I.capas.calor); if (!I.capas.calor) return;
+    for (const pan of I.eqs) { const q = doc(pan), w = wDe(q), c = colorCalor(w), mat = new THREE.MeshBasicMaterial({ color: rgb(c), transparent: true, opacity: 0.18 + Math.min(0.32, w / 900), depthWrite: false, blending: THREE.AdditiveBlending });
+      const par = I.EG && I.EG.get(q.iid), m = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), mat); if (par) { const b = cajaLocal(par); m.position.copy(b.c); m.scale.copy(b.s).multiplyScalar(1.03); par.parent.add(m); } else { m.position.copy(pan.position); m.quaternion.copy(pan.quaternion); m.scale.copy(pan.scale).multiplyScalar(1.06); pan.parent.add(m); }
+      m.userData.calor = 1; I.calorM.push(m); } }
+  // caja del equipo en el sistema del rack (las cajas de la familia CUBO: panel y cuerpo)
+  function cajaLocal(ge) { const b = new THREE.Box3(); for (const m of ge.children) if (m.isMesh && m.geometry.type === 'BoxGeometry') { const h = m.scale.clone().multiplyScalar(0.5); b.expandByPoint(m.position.clone().sub(h)); b.expandByPoint(m.position.clone().add(h)); }
+    const c = new THREE.Vector3(), s = new THREE.Vector3(); b.getCenter(c); b.getSize(s); c.add(ge.position); return { c, s }; }
+  // la bruma y el cielo los maneja el clima en cada cuadro: mientras está aislado se los pisa (y al salir vuelven solos)
+  function sinBruma() { const f = scene.fog; if (!f || !I.capas.aislar) return; if (!I.fogV) I.fogV = 'near' in f ? [f.near, f.far] : [f.density]; if ('near' in f) { f.near = 400; f.far = 900; } else f.density = 0; if (I.bgEst && scene.background !== I.bgEst) scene.background = I.bgEst; }
+  function conBruma() { const f = scene.fog; if (f && I.fogV) { if ('near' in f) { f.near = I.fogV[0]; f.far = I.fogV[1]; } else f.density = I.fogV[0]; } I.fogV = null; I.bgEst = null; scene.background = I.bg0; }
+  function aislar(on) { for (const o of I.ocultos || []) o.visible = true; I.ocultos = []; if (!on) { conBruma(); return; }
+    let n = I.g; while (n && n.parent) { for (const s of n.parent.children) if (s !== n && s !== I.estudio && s.visible && !s.isLight && !s.isCamera) { s.visible = false; I.ocultos.push(s); } if (n.parent === scene) break; n = n.parent; }
+    I.bgEst = new THREE.Color(motor.tema === 'oscuro' ? '#0d1317' : '#e2e8ec'); scene.background = I.bgEst; sinBruma(); I.estudio.visible = true; }
+  function marco() { if (I.marco) { I.marco.parent && I.marco.parent.remove(I.marco); I.marco = null; } const pan = I.eqs.find(m => doc(m).iid === I.sel); if (!pan) return;
+    const mat = new THREE.LineBasicMaterial({ color: motor.tema === 'oscuro' ? '#3fc6ea' : '#0a7fa3', transparent: true, opacity: 0.95, depthTest: false }), l = new THREE.LineSegments(CUBO_ARISTAS, mat); l.renderOrder = 10;
+    const ge = I.EG && I.EG.get(doc(pan).iid); if (ge) { const b = cajaLocal(ge), sg = doc(pan).sgn || 1, fz = b.c.z + sg * b.s.z / 2; l.position.set(b.c.x, b.c.y, fz - sg * 0.02); l.scale.set(b.s.x + 0.012, b.s.y + 0.006, 0.05); ge.parent.add(l); } else { l.position.copy(pan.position); l.quaternion.copy(pan.quaternion); l.scale.copy(pan.scale).multiplyScalar(1.05); pan.parent.add(l); }
+    I.marco = l; motor.dirty = true; }
+  function aplicarTodo() { modo(); cerramiento(); capas(); marco(); armadoEn(I.t); }
+
+  // ---------- armado paso a paso: los equipos entran de abajo para arriba y después se tiran los cables ----------
+  function armadoEn(t) { I.t = t; const L = I.eqs.slice().sort((a, b) => (doc(b).u || 0) - (doc(a).u || 0)), N = Math.max(1, L.length), ease = x => 1 - Math.pow(1 - x, 3);
+    L.forEach((pan, k) => { const q = doc(pan), s0 = (k / N) * 0.68, k1 = Math.max(0, Math.min(1, (t - s0) / Math.max(0.06, 0.68 / N * 2.2))), ge = I.EG && I.EG.get(q.iid), o = ge || pan, base = I.pos.get(o) || new THREE.Vector3();
+      o.visible = k1 > 0; o.position.copy(base); if (k1 < 1) o.position.z += (q.sgn || 1) * (1 - ease(k1)) * 0.55; });
+    const C = I.cables, nC = C.length; C.forEach((m, i) => { const on = t >= 0.7 + 0.3 * (i / Math.max(1, nC)); m.userData._arm = on; m.visible = on && I.capas.cables; });
+    if (I.marco) I.marco.visible = t >= 0.999; for (const m of I.calorM || []) m.visible = t >= 0.999;
+    const r = $('#insT'); if (r && document.activeElement !== r) r.value = Math.round(t * 1000); $('#insPct').textContent = Math.round(t * 100) + '%'; motor.dirty = true; }
+  function armar() { if (I.anim) { I.anim = null; botonArmar(); return; } const dur = Math.min(16, Math.max(5, I.eqs.length * 0.55 + 3)); I.anim = { t0: performance.now(), de: I.t >= 0.999 ? 0 : I.t, dur }; if (I.anim.de === 0) armadoEn(0); camara('iso'); botonArmar(); }
+  function botonArmar() { const on = !!I.anim; for (const b of I.el.querySelectorAll('[data-a="armar"]')) { b.innerHTML = b.closest('.ins-rail') ? svg(on ? 'pausa' : 'play', 18) : b.classList.contains('ins-play') ? `${svg(on ? 'pausa' : 'play', 16)}<span>${on ? 'Pausar' : 'Ver el armado'}</span>` : `${svg(on ? 'pausa' : 'play', 18)}<span>${on ? 'Pausa' : 'Armado'}</span>`; b.setAttribute('aria-pressed', on); } }
+
+  // ---------- cámara ----------
+  function vistaLibre() { const W = innerWidth, H = innerHeight, chico = W < 760 || !I.paneles, bar = I.el.querySelector('.ins-bar').getBoundingClientRect(), dock = W < 760 ? I.el.querySelector('.ins-dock').getBoundingClientRect() : null, arriba = bar.bottom, abajo = dock ? H - dock.top : 0; if (chico) return { izq: 0, der: W, arriba, abajo }; const a = $(I.izqMin ? '.ins-rail' : '.ins-izq').getBoundingClientRect(), b = $('.ins-der').getBoundingClientRect(); return { izq: a.right, der: b.left, arriba, abajo }; }
+  function corrimiento() { const W = innerWidth, H = innerHeight, v = vistaLibre(), s = Math.round((v.izq - (W - v.der)) / 2), y = Math.round((v.arriba - v.abajo) / 2); if (s || y) cam.setViewOffset(W, H, -s, -y, W, H); else cam.clearViewOffset(); cam.updateProjectionMatrix(); motor.dirty = true; }
+  function camara(k) { const B = I.caja, c = new THREE.Vector3(); B.getCenter(c); const s = new THREE.Vector3(); B.getSize(s); const tg = Math.tan(cam.fov * Math.PI / 360), v = vistaLibre(), libreH = Math.max(200, innerHeight - v.arriba - v.abajo - 16), kH = innerHeight / libreH, asp = Math.max(0.35, (v.der - v.izq) / innerHeight);
+    const ancho = Math.min(Math.max(s.x, s.z), Math.max(0.7, s.y * 0.75)), fit = Math.max(s.y / 2 / tg * kH, ancho / 2 / (tg * asp)) * 1.1; let o;
+    if (k === 'equipo') { const pan = I.eqs.find(m => doc(m).iid === I.sel); if (pan) { const p = pan.getWorldPosition(new THREE.Vector3()), at = (doc(pan).sgn || 1) < 0; o = { tx: p.x, ty: p.y, tz: p.z, yaw: I.yaw0 + (at ? Math.PI : 0) + 0.32, pitch: 0.16, d: Math.max(0.55, 0.62 / (tg * asp) * 1.1) }; } else k = 'iso'; }
+    const Y = { iso: [0.46, 0.26, 1.05], frente: [0, 0.05, 1], atras: [Math.PI, 0.05, 1], arriba: [0.001, 1.38, 0.95], costado: [Math.PI / 2, 0.08, 1] }[k];
+    if (!o) o = { tx: c.x, ty: c.y, tz: c.z, yaw: I.yaw0 + Y[0], pitch: Y[1], d: fit * Y[2] * (innerWidth < 760 ? 1.15 : 1) };
+    motor.C.min = Math.min(motor.C.min, 0.3); motor.ir(o, 0.9); I.cam = k; for (const b of I.el.querySelectorAll('[data-cam]')) b.setAttribute('aria-pressed', b.dataset.cam === k); }
+
+  // ---------- riel de U y ficha ----------
+  function riel() { const R = $('#insRiel'), q = I.rackU; if (!I.eqs.length) { R.innerHTML = '<p class="ins-vacio">Este armado no tiene equipos documentados todavía.</p>'; return; }
+    if (q) { const fil = []; const occ = new Map(); for (const m of I.eqs) { const d = doc(m); for (let u = d.u; u < d.u + (d.U || 1); u++) { const L = occ.get(u) || []; L.push(m); occ.set(u, L); } }
+      for (let u = 1; u <= q.cap;) { const L = occ.get(u); if (!L) { let n = 0; while (u + n <= q.cap && !occ.get(u + n)) n++; fil.push(`<div class="ins-u libre" style="--n:${n}"><span>U${u}${n > 1 ? '–' + (u + n - 1) : ''}</span><em>${n} U ${n === 1 ? 'libre' : 'libres'}</em></div>`); u += n; continue; }
+        const m = L[0], d = doc(m), n = d.U || 1; fil.push(L.map(x => { const e = doc(x), w = wDe(e); return `<button class="ins-u" role="option" data-eq="${esc(e.iid)}" aria-selected="${e.iid === I.sel}" style="--n:${n};--cal:${rgb(colorCalor(w))}"><span>U${e.u}${n > 1 ? '–' + (e.u + n - 1) : ''}</span><b>${esc(e.nom)}</b><i class="f-${esc(e.fam || 'x')}"></i>${(e.sgn || 1) < 0 ? '<small>atrás</small>' : ''}</button>`; }).join('')); u += n; }
+      R.innerHTML = fil.join(''); }
+    else R.innerHTML = I.eqs.map((m, k) => { const e = doc(m); return `<button class="ins-u" role="option" data-eq="${esc(e.iid)}" aria-selected="${e.iid === I.sel}" style="--n:1;--cal:${rgb(colorCalor(wDe(e)))}"><span>${k + 1}</span><b>${esc(e.nom)}</b><i class="f-${esc(e.fam || 'x')}"></i></button>`; }).join('');
+    const s = R.querySelector('[aria-selected="true"]'); if (s) s.scrollIntoView({ block: 'nearest' }); }
+  function ficha() { const F = $('#insFicha'), pan = I.eqs.find(m => doc(m).iid === I.sel); if (!pan) { F.innerHTML = ''; return; } const e = doc(pan), inf = e.info || {}, w = wDe(e);
+    const mod = [e.marca, e.modelo].filter(Boolean).join(' ') || (e.tipo !== e.nom ? e.tipo : ''), desc = inf.desc || DESC[e.fam] || '', T = [];
+    if (inf.bocas) T.push(['Bocas en uso', `${inf.usadas || 0}<small> / ${inf.bocas}</small>`, inf.bocas ? Math.round((inf.usadas || 0) / inf.bocas * 100) : null]);
+    if (inf.poe) T.push(['PoE', `${inf.poe}<small> bocas${inf.poeW ? ' · ' + inf.poeW + ' W' : ''}</small>`]);
+    if (w > 0) T.push(['Consumo', `~${Math.round(w)}<small> W</small>`, null, rgb(colorCalor(w))]); if (inf.ip) T.push(['IP de gestión', `<span class="ins-mono">${esc(inf.ip)}</span>`]);
+    if (e.u) T.push(['Lugar', `U${e.u}${(e.U || 1) > 1 ? '–' + (e.u + e.U - 1) : ''}<small>${(e.sgn || 1) < 0 ? ' · atrás' : ''}</small>`]); else if (e.medida) T.push(['Medida', `<small>${esc(e.medida)}</small>`]);
+    F.innerHTML = `<div class="ins-fcab"><span class="ins-badge">${e.u ? 'U' + e.u : I.num.get(e.iid) || '·'}</span><div><b>${esc(e.nom)}</b><span>${esc(mod || NOMFAM[e.fam] || e.tipo || '')}</span></div></div>
+      ${e.mal ? `<p class="ins-mal">${esc(e.mal)}</p>` : ''}${desc ? `<p class="ins-desc">${esc(desc)}</p>` : ''}
+      <div class="ins-h ins-h2"><span>Datos</span><small id="insFuente">Documentado</small></div><div class="ins-tiles">${T.map(([k, v, pc, col]) => `<div class="ins-tile"${col ? ` style="--cal:${col}"` : ''}><span>${k}</span><b>${v}</b>${pc != null ? `<i style="--pc:${pc}%"></i>` : ''}</div>`).join('')}</div><div class="ins-vivo" id="insVivo"></div>
+      <div class="ins-acc"><button class="ins-b" data-cam="equipo">${svg('enfocar', 16)}Acercar</button>${K.host && K.host.verDoc ? `<button class="ins-b pri" data-a="doc">${svg('doc', 16)}Documentación</button>` : ''}</div>`;
+    vivo(e); }
+  async function vivo(e) { const H = K.host; if (!H || !H.eqVivo) return; let v = null; try { v = await H.eqVivo(e.cid, e.iid); } catch (er) { v = null; } if (!I || I.sel !== e.iid) return; const el = $('#insVivo'), fu = $('#insFuente'); if (!el) return;
+    if (!v) { el.innerHTML = ''; return; } if (fu) { fu.textContent = v.ok ? 'En vivo · ' + (v.hace || 'recién') : 'Sin lectura en vivo'; fu.className = v.ok ? 'ok' : ''; }
+    const T = []; if (v.arriba != null) T.push(['Enlaces arriba', `${v.arriba}<small> / ${v.total}</small>`, v.total ? Math.round(v.arriba / v.total * 100) : null]);
+    if (v.entra != null) T.push(['Tráfico', `<small>↓</small> ${esc(v.entra)} <small>↑</small> ${esc(v.sale)}`]); if (v.poeOn != null) T.push(['Dando PoE', `${v.poeOn}<small> bocas</small>`]); if (v.errores) T.push(['Errores', `<span class="t-warn">${v.errores}</span>`]);
+    el.innerHTML = v.ok && T.length ? `<div class="ins-tiles vivo">${T.map(([k, val, pc]) => `<div class="ins-tile"><span>${k}</span><b>${val}</b>${pc != null ? `<i style="--pc:${pc}%"></i>` : ''}</div>`).join('')}</div>` : v.msg ? `<p class="ins-desc">${esc(v.msg)}</p>` : ''; }
+  function elegir(iid, mover) { if (!iid) return; I.sel = iid; for (const b of I.el.querySelectorAll('.ins-u[data-eq]')) b.setAttribute('aria-selected', b.dataset.eq === iid); const s = I.el.querySelector(`.ins-u[aria-selected="true"]`); if (s) s.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    ficha(); marco(); if (mover) camara('equipo'); if (innerWidth < 760 && I.hoja !== 'equipo') hoja('equipo'); motor.dirty = true; }
+
+  // ---------- etiquetas con línea (las dibuja cada vez que la cámara se mueve) ----------
+  const v3 = new THREE.Vector3(), dirC = new THREE.Vector3();
+  function etiquetas() { if (!I || !I.g) return; const box = I.el.querySelector('.ins-etqs'), sv = I.el.querySelector('.ins-lin'), W = innerWidth, H = innerHeight, chico = W < 760, on = I.capas.etq && I.t >= 0.999;
+    if (!on || !I.eqs.length) { box.innerHTML = ''; sv.innerHTML = ''; I.etqK = ''; return; }
+    cam.getWorldDirection(dirC); const P = [], B = I.caja; let x0 = Infinity, x1 = -Infinity;
+    for (const xx of [B.min.x, B.max.x]) for (const yy of [B.min.y, B.max.y]) for (const zz of [B.min.z, B.max.z]) { v3.set(xx, yy, zz).project(cam); const sx = (v3.x + 1) / 2 * W; x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); }
+    for (const pan of I.eqs) { if (!pan.visible && !(I.EG && I.EG.get(doc(pan).iid))) continue; const e = doc(pan), sg = e.sgn || 1; pan.updateWorldMatrix(true, false); v3.set(0.5, 0, sg * 0.5); pan.localToWorld(v3);
+      const n = new THREE.Vector3(0, 0, sg).transformDirection(pan.matrixWorld), mira = n.dot(dirC) < 0.15; v3.project(cam); if (v3.z > 1) continue; const q = { e, x: (v3.x + 1) / 2 * W, y: (1 - v3.y) / 2 * H, mira };
+      v3.set(-0.5, 0, sg * 0.5); pan.localToWorld(v3); v3.project(cam); q.xi = (v3.x + 1) / 2 * W; q.yi = (1 - v3.y) / 2 * H; if (q.xi > q.x) { [q.xi, q.x] = [q.x, q.xi]; [q.yi, q.y] = [q.y, q.yi]; } P.push(q); }
+    const ax1 = Math.max(...P.map(q => q.x)), ax0 = Math.min(...P.map(q => q.xi)), v = vistaLibre(), der = ax1 + 240 < v.der - 12, izq = !der && ax0 - 240 > v.izq + 12, lado = chico ? 'punto' : der ? 'der' : izq ? 'izq' : 'punto';
+    const colX = lado === 'der' ? Math.min(v.der - 240, Math.max(ax1 + 46, Math.min(x1 + 24, ax1 + 120))) : Math.max(v.izq + 240, Math.min(ax0 - 46, Math.max(x0 - 24, ax0 - 120)));
+    if (lado === 'izq') for (const q of P) { q.x = q.xi; q.y = q.yi; }
+    const L = P.slice().sort((a, b) => a.y - b.y), paso = 34, top = 84, bot = H - 24; let y = -Infinity; for (const q of L) { q.ly = Math.max(q.y, y + paso, top); y = q.ly; } const sobra = y - bot; if (sobra > 0) { let lim = bot; for (let i = L.length - 1; i >= 0; i--) { L[i].ly = Math.min(L[i].ly, lim); lim = L[i].ly - paso; } }
+    const osc = motor.tema === 'oscuro', clave = L.map(q => q.e.iid + (q.e.iid === I.sel ? '*' : '') + (I.capas.calor ? 'c' : '')).join('|') + lado; if (clave !== I.etqK) { I.etqK = clave;
+      box.innerHTML = L.map(q => { const e = q.e, w = wDe(e); return `<button class="ins-etq${e.iid === I.sel ? ' sel' : ''}${lado === 'punto' ? ' punto' : ''}${lado === 'izq' ? ' izq' : ''}" data-eq="${esc(e.iid)}" tabindex="-1"><span class="ins-badge">${e.u ? 'U' + e.u : I.num.get(e.iid) || '·'}</span>${lado === 'punto' ? '' : `<b>${esc(e.nom)}</b>${I.capas.calor && w > 0 ? `<em style="--cal:${rgb(colorCalor(w))}">~${Math.round(w)} W</em>` : ''}`}</button>`; }).join(''); }
+    const els = box.children; let paths = ''; L.forEach((q, i) => { const d = els[i]; if (!d) return; d.classList.toggle('lejos', !q.mira);
+      if (lado === 'punto') { d.style.transform = `translate(${Math.round(q.x - 14)}px,${Math.round(q.y - 11)}px)`; return; }
+      const w = d.offsetWidth, lx = lado === 'der' ? colX : colX - w; d.style.transform = `translate(${Math.round(lx)}px,${Math.round(q.ly - 15)}px)`;
+      const ex = lado === 'der' ? colX - 10 : colX + 10, dy = q.ly - q.y, mx = lado === 'der' ? Math.min(ex - 6, q.x + Math.abs(dy)) : Math.max(ex + 6, q.x - Math.abs(dy));
+      paths += `<path d="M${q.x.toFixed(1)} ${q.y.toFixed(1)}L${mx.toFixed(1)} ${q.ly.toFixed(1)}L${(lado === 'der' ? colX : colX).toFixed(1)} ${q.ly.toFixed(1)}" class="${q.e.iid === I.sel ? 'sel' : ''}${q.mira ? '' : ' lejos'}"/><circle cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="4" class="${q.e.iid === I.sel ? 'sel' : ''}${q.mira ? '' : ' lejos'}"/>`; });
+    sv.setAttribute('viewBox', `0 0 ${W} ${H}`); sv.innerHTML = paths; }
+
+  // ---------- paneles en el celular: hojas de abajo ----------
+  function hoja(k) { I.hoja = I.hoja === k ? null : k; I.el.dataset.hoja = I.hoja || ''; for (const b of I.el.querySelectorAll('[data-hoja]')) b.setAttribute('aria-pressed', b.dataset.hoja === I.hoja); setTimeout(corrimiento, 0); }
+
+  // ---------- entrar y salir ----------
+  function abrir(p, op = {}) { if (I) cerrar(true); const g = objs.get(p.id); if (!g) return false;
+    I = { p, el: armarDom(), modo: 'solido', ver: { puerta: false, lado: true, techo: true, fondo: true }, capas: { etq: true, cables: true, calor: false, aislar: true }, t: 1, sel: op.sel || null, paneles: true, C0: { ...motor.C }, bg0: scene.background, fog0: scene.fog, lineas: [], ocultos: [] };
+    if (innerWidth >= 760 && innerWidth < 1280) { I.izqMin = true; I.el.classList.add('izq-min'); }
+    document.documentElement.classList.add('inspector'); I.g = g; g.updateMatrixWorld(true); I.caja = new THREE.Box3().setFromObject(g); atarBase(g); I.estudio = armarEstudio(); atar(g);
+    eventos(); corrimiento(); camara(op.cam || 'iso');
+    // si la maqueta todavía está llegando (su vuelo de entrada), se vuelve a poner la cámara, salvo que ya se haya tocado algo
+    I.toco = false; const toque = () => { if (I) I.toco = true; }; canvas.addEventListener('pointerdown', toque, { once: true }); canvas.addEventListener('wheel', toque, { once: true, passive: true });
+    for (const ms of [700, 1600, 3000]) setTimeout(() => { if (I && !I.toco && !I.anim) { corrimiento(); camara(I.cam || op.cam || 'iso'); } }, ms); motor.despues.push(etiquetas); I.cada = dt => { if (!I) return false; const gg = objs.get(I.p.id); if (gg && gg !== I.g) { restaurarMat(); atarBase(gg); atar(gg); }
+      for (const o of I.ocultos) if (o.visible) o.visible = false; if (I.capas.aislar) sinBruma();
+      if (I.anim) { const k = Math.min(1, I.anim.de + (performance.now() - I.anim.t0) / 1000 / I.anim.dur); armadoEn(k); if (k >= 1) { I.anim = null; botonArmar(); etiquetas(); } return true; } return false; };
+    motor.cada.push(I.cada); I.tema = t => { if (!I) return; aislar(false); scene.remove(I.estudio); I.estudio = armarEstudio(); aplicarTodo(); I.etqK = ''; }; motor.alTema.push(I.tema);
+    setTimeout(() => { const b = I && I.el.querySelector('.ins-volver'); if (b) b.focus({ preventScroll: true }); }, 60); if (K.alAbrir) K.alAbrir(p); return true; }
+  function atarBase(g) { const B = new THREE.Box3().setFromObject(g); I.caja = B; const q = new THREE.Quaternion(); g.getWorldQuaternion(q); I.frente = new THREE.Vector3(0, 0, 1).applyQuaternion(q); I.frente.y = 0; I.frente.normalize(); const wp = new THREE.Vector3(); g.getWorldPosition(wp); I.piso = Math.min(wp.y, B.min.y); }
+  function cerrar(sinVolver) { if (!I) return; const J = I; I.anim = null; restaurarMat(); armadoEn(1); for (const m of J.calorM || []) m.parent && m.parent.remove(m); if (J.marco) J.marco.parent && J.marco.parent.remove(J.marco);
+    for (const o of J.cerr) o.visible = true; for (const m of J.cables) m.visible = true; for (const o of J.ocultos) o.visible = true; if (J.aro) J.aro.visible = true; conBruma(); scene.remove(J.estudio);
+    J.estudio.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } });
+    motor.despues.splice(motor.despues.indexOf(etiquetas) >>> 0, 1); motor.cada.splice(motor.cada.indexOf(J.cada) >>> 0, 1); motor.alTema.splice(motor.alTema.indexOf(J.tema) >>> 0, 1);
+    cam.clearViewOffset(); cam.updateProjectionMatrix(); removeEventListener('keydown', J.tecla, true); removeEventListener('resize', J.rs); J.el.remove(); document.documentElement.classList.remove('inspector'); I = null;
+    if (!sinVolver) { motor.C.min = J.C0.min; motor.ir({ tx: J.C0.tx, tz: J.C0.tz, ty: J.C0.ty || 0, yaw: J.C0.yaw, pitch: J.C0.pitch, d: J.C0.d }, 0.8); if (K.alCerrar) K.alCerrar(J.p); } motor.dirty = true; }
+
+  function eventos() { const el = I.el;
+    el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !I) return; const a = b.dataset.a;
+      if (b.dataset.cam) { camara(b.dataset.cam); return; } if (b.dataset.modo) { I.modo = b.dataset.modo; for (const x of el.querySelectorAll('[data-modo]')) x.setAttribute('aria-pressed', x === b); modo(); if (I.capas.calor) calor(); marco(); return; }
+      if (b.dataset.eq) { elegir(b.dataset.eq, b.classList.contains('ins-etq')); return; } if (b.dataset.hoja) { hoja(b.dataset.hoja); return; }
+      if (a === 'cerrar') cerrar(); else if (a === 'armar') armar(); else if (a === 'armado-fin') { I.anim = null; botonArmar(); armadoEn(1); I.etqK = ''; }
+      else if (a === 'izq') { I.izqMin = !I.izqMin; el.classList.toggle('izq-min', I.izqMin); setTimeout(() => { corrimiento(); camara(I.cam || 'iso'); }, 280); }
+      else if (a === 'modo') { const L = ['solido', 'rayos', 'aristas']; I.modo = L[(L.indexOf(I.modo) + 1) % 3]; for (const x of el.querySelectorAll('[data-modo]')) x.setAttribute('aria-pressed', x.dataset.modo === I.modo); modo(); if (I.capas.calor) calor(); marco(); b.innerHTML = svg(I.modo, 18); }
+      else if (a === 'calor') { I.capas.calor = !I.capas.calor; const c = el.querySelector('[data-capa="calor"]'); if (c) c.checked = I.capas.calor; b.setAttribute('aria-pressed', I.capas.calor); capas(); I.etqK = ''; riel(); }
+      else if (a === 'paneles') { I.paneles = !I.paneles; el.classList.toggle('sin-paneles', !I.paneles); b.setAttribute('aria-pressed', I.paneles); setTimeout(() => { corrimiento(); camara(I.cam || 'iso'); }, 260); }
+      else if (a === 'doc') { const e2 = I.eqs.find(m => doc(m).iid === I.sel); if (e2 && K.host && K.host.verDoc) K.host.verDoc(doc(e2).cid, doc(e2).iid); } });
+    el.addEventListener('change', e => { const t = e.target; if (!I) return; if (t.dataset.capa) { I.capas[t.dataset.capa] = t.checked; capas(); I.etqK = ''; motor.dirty = true; }
+      if (t.dataset.cerr) { const k = t.dataset.cerr; I.ver[k] = k === 'puerta' ? !t.checked : t.checked; if (k === 'puerta') I.ver.puerta = t.checked; cerramiento(); const em = t.parentElement.querySelector('em'); if (em) em.textContent = k === 'puerta' ? (t.checked ? 'Cerrada' : 'Abierta') : t.checked ? 'Puesto' : 'Sacado'; } });
+    el.querySelector('#insT').addEventListener('input', e => { I.anim = null; botonArmar(); armadoEn(+e.target.value / 1000); I.etqK = ''; });
+    I.tecla = e => { if (!I || e.target.closest && e.target.closest('input,textarea,select')) return; const L = I.eqs.map(m => doc(m).iid), k = L.indexOf(I.sel);
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); cerrar(); } else if (e.key === 'ArrowDown' && k < L.length - 1) { e.preventDefault(); elegir(L[k + 1]); } else if (e.key === 'ArrowUp' && k > 0) { e.preventDefault(); elegir(L[k - 1]); }
+      else if (e.key === 'f' || e.key === 'F') camara('equipo'); };
+    addEventListener('keydown', I.tecla, true); I.rs = () => { if (I) { corrimiento(); I.etqK = ''; } }; addEventListener('resize', I.rs); botonArmar(); }
+
+  // un toque en la maqueta mientras está abierto: elige el equipo que se toca (y no deja que la maqueta haga otra cosa)
+  function tocar(e) { if (!I) return false; const h = motor.tocar(e.clientX, e.clientY, I.eqs.concat(I.EG ? [...I.EG.values()] : []))[0]; if (h) { let o = h.object; while (o && !o.userData.eqDoc && !o.userData.eqIid) o = o.parent; const iid = o && (o.userData.eqDoc ? o.userData.eqDoc.iid : o.userData.eqIid); if (iid) elegir(iid); } return true; }
+  function doble(e) { if (!I) return false; tocar(e); camara('equipo'); return true; }
+  return { abrir, cerrar: () => cerrar(), on: () => !!I, tocar, doble, pieza: () => I && I.p, _estado: () => I };
+}
