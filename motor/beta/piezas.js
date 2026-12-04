@@ -6,7 +6,7 @@ import { mergeGeometries } from 'three/addons/BufferGeometryUtils.js';
 import { chapa as chapaReal, METROS_CHAPA as MCH, sombraDeApoyo } from './materiales.js?v=16';
 import { suelo as texSuelo, METROS, chapa, frente, matTex, macroDe } from '../texturas.js?v=5';
 import { matsCuerpo, marco as marcoCont, tanque as tanqueGeo, navieraDe, navieraAlAzar, H_CONT } from './contenedor.js?v=1';
-import { gabineteDoc, rackDoc } from './interior.js?v=9';
+import { gabineteDoc, rackDoc } from './interior.js?v=10';
 
 // ---------- muebles: Furniture Kit de Kenney (CC0) en muebles.json, el mismo de la oficina de Olumi ----------
 // { v, pal: [[r,g,b]…], m: { clave: { n, b: [ancho, alto, fondo], p: Int16 mm base64, q: Int8 normales base64, k: Uint8 índice de color base64 } } }
@@ -2057,17 +2057,19 @@ export const TIPOS = {
       const frentes = z => { for (let yy = b + h - 0.16, i = 0; yy > b + 0.14 && i < 14; yy -= 0.135, i++) caja(g, -a / 2 + 0.07, yy, z, a / 2 - 0.07, yy + (i % 4 === 2 ? 0.085 : 0.04), z + 0.012, i % 3 === 1 ? gris() : mat('#3b4148', { roughness: 0.5, metalness: 0.3 }), false); };
       if (c === 'abierto') { caja(g, -a / 2, 0, -f / 2, a / 2, 0.04, f / 2, acero); caja(g, -a / 2, h - 0.04, -0.04, a / 2, h, 0.04, acero); for (const s of [-1, 1]) caja(g, s * (a / 2 - 0.025) - 0.025, 0, -0.04, s * (a / 2 - 0.025) + 0.025, h, 0.04, acero); if (D) rackDoc(g, p, D, ctx, { a, f, b: 0, h, clase: c, yTop: h - 0.07 }); else frentes(0.04); }
       else if (D) { // hueco por dentro: costados, techo, piso y fondo de chapa; adelante el marco y la puerta de vidrio con bisagras a la izquierda
-        const t = 0.012; caja(g, -a / 2, b, -f / 2, -a / 2 + t, b + h, f / 2, ch); caja(g, a / 2 - t, b, -f / 2, a / 2, b + h, f / 2, ch); caja(g, -a / 2 + t, b + h - t, -f / 2, a / 2 - t, b + h, f / 2, ch);
-        caja(g, -a / 2 + t, b, -f / 2, a / 2 - t, b + (c === 'pared' ? t : 0.06), f / 2, ch); caja(g, -a / 2 + t, b, -f / 2, a / 2 - t, b + h, -f / 2 + t, ch);
-        for (const s of [-1, 1]) caja(g, s * (a / 2 - t) - (s > 0 ? 0.03 : 0), b, f / 2 - 0.025, s * (a / 2 - t) + (s > 0 ? 0 : 0.03), b + h, f / 2, acero);
+        const t = 0.012, tag = (m, k) => { m.userData.cerr = k; return m; }; tag(caja(g, -a / 2, b, -f / 2, -a / 2 + t, b + h, f / 2, ch), 'lado'); tag(caja(g, a / 2 - t, b, -f / 2, a / 2, b + h, f / 2, ch), 'lado'); tag(caja(g, -a / 2 + t, b + h - t, -f / 2, a / 2 - t, b + h, f / 2, ch), 'techo');
+        tag(caja(g, -a / 2 + t, b, -f / 2, a / 2 - t, b + (c === 'pared' ? t : 0.06), f / 2, ch), 'piso'); tag(caja(g, -a / 2 + t, b, -f / 2, a / 2 - t, b + h, -f / 2 + t, ch), 'fondo');
+        for (const s of [-1, 1]) tag(caja(g, s * (a / 2 - t) - (s > 0 ? 0.03 : 0), b, f / 2 - 0.025, s * (a / 2 - t) + (s > 0 ? 0 : 0.03), b + h, f / 2, acero), 'marco');
+        // techo con las rejillas de los ventiladores y la entrada de cables con cepillo
+        { const neg = mat('#121417', { roughness: 0.8 }), rej = mat('#22262b', { roughness: 0.5, metalness: 0.5 }); for (const x of [-a * 0.18, a * 0.18]) tag(caja(g, x - 0.065, b + h, -0.065, x + 0.065, b + h + 0.004, 0.065, rej, false), 'techo'); tag(caja(g, -a / 2 + 0.06, b + h, -f / 2 + 0.05, a / 2 - 0.06, b + h + 0.003, -f / 2 + 0.11, neg, false), 'techo'); }
         const piv = new THREE.Group(); piv.position.set(-a / 2, b + h / 2, f / 2 + 0.003); g.add(piv); const vid = mat('#10151a', { roughness: 0.08, metalness: 0.5, transparent: true, opacity: 0.3 }); vid.depthWrite = false;
-        const marco = new THREE.Group(); piv.add(marco); caja(marco, 0, -h / 2, 0, a, h / 2, 0.006, vid, false); for (const [x0, x1, y0, y1] of [[0, 0.03, -h / 2, h / 2], [a - 0.03, a, -h / 2, h / 2], [0, a, h / 2 - 0.03, h / 2], [0, a, -h / 2, -h / 2 + 0.03]]) caja(marco, x0, y0, -0.002, x1, y1, 0.012, acero);
+        piv.userData.cerr = 'puerta'; const marco = new THREE.Group(); piv.add(marco); caja(marco, 0, -h / 2, 0, a, h / 2, 0.006, vid, false); for (const [x0, x1, y0, y1] of [[0, 0.03, -h / 2, h / 2], [a - 0.03, a, -h / 2, h / 2], [0, a, h / 2 - 0.03, h / 2], [0, a, -h / 2, -h / 2 + 0.03]]) caja(marco, x0, y0, -0.002, x1, y1, 0.012, acero);
         caja(marco, a - 0.05, -0.05, 0.012, a - 0.035, 0.05, 0.028, gris(), false); piv.rotation.y = ctx.abiertaCab && ctx.abiertaCab(p) ? -1.75 : 0; (g.parent || g).userData.hoja = { piv, ang: -1.75, eje: 'y', alto: h, ancho: a, lado: 1 };
         rackDoc(g, p, D, ctx, { a, f, b, h, clase: c, yTop: b + h - (c === 'pared' ? 0.04 : 0.07) }); }
       else { caja(g, -a / 2, b, -f / 2, a / 2, b + h, f / 2 - 0.025, ch); caja(g, -a / 2, b, f / 2 - 0.025, a / 2, b + h, f / 2, acero);
         frentes(f / 2 - 0.02); caja(g, -a / 2 + 0.035, b + 0.04, f / 2 + 0.001, a / 2 - 0.035, b + h - 0.04, f / 2 + 0.006, mat('#10151a', { roughness: 0.08, metalness: 0.5, transparent: true, opacity: 0.38 }), false);
         caja(g, a / 2 - 0.03, b + h * 0.45, f / 2 + 0.004, a / 2 - 0.015, b + h * 0.55, f / 2 + 0.02, gris(), false); }
-      caja(g, -a / 2 + 0.06, b + h - 0.07, (c === 'abierto' ? 0.04 : f / 2) + 0.008, -a / 2 + 0.2, b + h - 0.05, (c === 'abierto' ? 0.04 : f / 2) + 0.014, led(ec), false); }) },
+      caja(g, -a / 2 + 0.06, b + h - 0.07, (c === 'abierto' ? 0.04 : f / 2) + 0.008, -a / 2 + 0.2, b + h - 0.05, (c === 'abierto' ? 0.04 : f / 2) + 0.014, led(ec), false).userData.cerr = 'led'; }) },
   // gabinete exterior de chapa (tipo IP66, gris claro) sobre dos perfiles galvanizados ranurados que bajan al piso, como el de E1 (foto del 16/11)
   gabinete: { n: 'Gabinete exterior', g: 'Equipos', forma: 'punto', capa: 'equipos', ondi: 'otro', equipo: 'sw', protegido: true, etiqueta: p => p.nombre, def: { y: 0, ancho: 0.6, alto: 0.8, fondo: 0.3, base: 1.0, rieles: true, color: '#D2D3CE' },
     campos: [...NODO_CAMPOS(), { k: 'ancho', n: 'Ancho (m)', t: 'num', min: 0.3, max: 1.2, paso: 0.05 }, F.alto('Alto (m)', 0.3, 1.6, 0.05), { k: 'fondo', n: 'Fondo (m)', t: 'num', min: 0.15, max: 0.6, paso: 0.05 },

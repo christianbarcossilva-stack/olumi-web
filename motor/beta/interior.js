@@ -51,17 +51,20 @@ const filasMens = (it) => { const vs = [...new Set(it.eq.bocas.filter(b => b.k !
 const MATC = new Map(), matCable = col => { if (!MATC.has(col)) MATC.set(col, new THREE.MeshStandardMaterial({ color: col, roughness: 0.55, metalness: 0.02 })); return MATC.get(col); };
 const GLC = new THREE.MeshStandardMaterial({ color: '#2F6FD6', roughness: 0.4 }), GLA = new THREE.MeshStandardMaterial({ color: '#2E9E5B', roughness: 0.4 }), NEGRO = new THREE.MeshStandardMaterial({ color: '#16181b', roughness: 0.6 });
 function ficha(g, e, col, pw) { const k = e.b.k, fo = k === 'fo', m = new THREE.Mesh(CUBO, pw ? NEGRO : fo ? (e.b.apc ? GLA : GLC) : matCable(col)), [w, h, d] = pw ? [0.034, 0.034, 0.03] : fo ? (e.b.con === 'LC' ? [0.0058, 0.0085, 0.022] : [0.0088, 0.0092, 0.026]) : k === 'sfp' ? [0.0135, 0.0085, 0.03] : [0.0122, 0.0105, 0.022];
-  m.scale.set(w, h, d); m.quaternion.copy(e.q); m.position.copy(e.p).addScaledVector(e.N, d / 2 + 0.0005); m.castShadow = true; g.add(m); return e.p.clone().addScaledVector(e.N, d + 0.001); }
-function tubo(g, pts, col, r) { const cu = new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0.5), m = new THREE.Mesh(new THREE.TubeGeometry(cu, Math.min(64, 12 + pts.length * 8), r, 6), matCable(col)); m.castShadow = true; g.add(m); return m; }
-function cablear(g, D, PT, EQ, salida) { let n = 0;
-  for (const c of D.cables || []) { if (n > 400) break; const A = PT.get(c.a[0] + ':' + c.a[1]); if (!A) continue; const r = c.pw ? 0.0034 : c.fo ? 0.0016 : 0.0029, col = c.pw ? '#1c1e21' : c.col || '#2F6FD6';
+  m.scale.set(w, h, d); m.quaternion.copy(e.q); m.position.copy(e.p).addScaledVector(e.N, d / 2 + 0.0005); m.castShadow = true; m.userData.cable = CABLE.de || 1; g.add(m); return e.p.clone().addScaledVector(e.N, d + 0.001); }
+const CABLE = { de: null };   // a qué equipos toca el cable que se está armando (el inspector lo usa para el armado paso a paso)
+function tubo(g, pts, col, r) { const cu = new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0.5), m = new THREE.Mesh(new THREE.TubeGeometry(cu, Math.min(96, 12 + pts.length * 10), r, 6), matCable(col)); m.castShadow = true; m.userData.cable = CABLE.de || 1; g.add(m); return m; }
+function cablear(g, D, PT, EQ, salida, guia) { let n = 0;
+  for (const c of D.cables || []) { if (n > 400) break; const A = PT.get(c.a[0] + ':' + c.a[1]); if (!A) continue; CABLE.de = [c.a[0], c.b ? c.b[0] : null]; const r = c.pw ? 0.0034 : c.fo ? 0.0016 : 0.0029, col = c.pw ? '#1c1e21' : c.col || '#2F6FD6';
     const sa = ficha(g, A, col, c.pw), abajo = A.U.clone().negate();
     if (c.b && c.b[1]) { const B = PT.get(c.b[0] + ':' + c.b[1]); if (!B) continue; const sb = ficha(g, B, col, false), Nm = A.N.clone().add(B.N).normalize(), lar = sa.distanceTo(sb);
-      const m = sa.clone().add(sb).multiplyScalar(0.5).addScaledVector(Nm, 0.05 + lar * 0.12).addScaledVector(abajo, 0.02 + lar * 0.18);
+      const m = sa.clone().add(sb).multiplyScalar(0.5).addScaledVector(Nm, 0.05 + lar * 0.12).addScaledVector(abajo, 0.02 + lar * 0.18), por = guia && guia(sa, sb, A, B, n);
+      if (por) { tubo(g, [sa, sa.clone().addScaledVector(A.N, 0.022), ...por, sb.clone().addScaledVector(B.N, 0.022), sb], col, r); n++; continue; }
       tubo(g, [sa, sa.clone().addScaledVector(A.N, 0.03).addScaledVector(abajo, 0.006), m, sb.clone().addScaledVector(B.N, 0.03).addScaledVector(abajo, 0.006), sb], col, r); n++; continue; }
-    if (c.pw && c.b) { const E = EQ.get(c.b[0]); if (!E) continue; const fin = E.lado.clone(), m = sa.clone().add(fin).multiplyScalar(0.5).addScaledVector(A.N, 0.05).addScaledVector(abajo, 0.06);
+    if (c.pw && c.b) { const E = EQ.get(c.b[0]); if (!E) continue; const fin = E.lado.clone(), por = guia && guia(sa, fin, A, null, n, true); if (por) { tubo(g, [sa, sa.clone().addScaledVector(A.N, 0.025), ...por, fin], col, r); n++; continue; }
+      const m = sa.clone().add(fin).multiplyScalar(0.5).addScaledVector(A.N, 0.05).addScaledVector(abajo, 0.06);
       tubo(g, [sa, sa.clone().addScaledVector(A.N, 0.04).addScaledVector(abajo, 0.01), m, fin.clone().addScaledVector(E.R, 0.04), fin], col, r); n++; continue; }
-    if (c.sale && salida) { const P = salida(sa, A); tubo(g, [sa, sa.clone().addScaledVector(A.N, 0.03).addScaledVector(abajo, 0.01), ...P], col, r); n++; } } }
+    if (c.sale && salida) { const P = salida(sa, A); tubo(g, [sa, sa.clone().addScaledVector(A.N, 0.03).addScaledVector(abajo, 0.01), ...P], col, r); n++; } } CABLE.de = null; }
 
 // caja orientada: centro c, ejes R (derecha), U (arriba), N (hacia afuera del frente); tamaños w, h, d
 function cajaEn(g, c, Q, w, h, d, mats) { const m = sombra(new THREE.Mesh(CUBO, mats)); m.scale.set(Math.max(0.001, w), Math.max(0.001, h), Math.max(0.001, d)); m.position.copy(c); m.quaternion.copy(Q); g.add(m); return m; }
@@ -73,10 +76,10 @@ export function gabineteDoc(g, p, D, ctx, o) { const { b, z0, chapaM, pieza, tra
   const zp = z0 + 0.012 + 0.003, x0 = -an / 2, y0 = b + t;   // frente de la placa; esquina de abajo a la izquierda del hueco
   const caja = (a, bb, c, d, e, f, m) => { const k = sombra(new THREE.Mesh(CUBO, m)); k.scale.set(Math.max(0.001, d - a), Math.max(0.001, e - bb), Math.max(0.001, f - c)); k.position.set((a + d) / 2, (bb + e) / 2, (c + f) / 2); g.add(k); return k; };
   // las cinco chapas y el frente con la luz de la puerta
-  caja(-A / 2, b, z0, A / 2, b + HH, z0 + 0.012, chapaM);                                  // fondo
-  caja(-A / 2, b, z0 + 0.012, -A / 2 + t, b + HH, zp + fo, chapaM); caja(A / 2 - t, b, z0 + 0.012, A / 2, b + HH, zp + fo, chapaM); // costados
-  caja(-A / 2 + t, b + HH - t, z0 + 0.012, A / 2 - t, b + HH, zp + fo, chapaM); caja(-A / 2 + t, b, z0 + 0.012, A / 2 - t, b + t, zp + fo, chapaM); // techo y piso
-  caja(-A / 2 - 0.008, b + HH - 0.004, z0 - 0.004, A / 2 + 0.008, b + HH + 0.012, zp + fo + 0.03, pieza);   // techito que corta el agua
+  caja(-A / 2, b, z0, A / 2, b + HH, z0 + 0.012, chapaM).userData.cerr = 'fondo';
+  caja(-A / 2, b, z0 + 0.012, -A / 2 + t, b + HH, zp + fo, chapaM).userData.cerr = 'lado'; caja(A / 2 - t, b, z0 + 0.012, A / 2, b + HH, zp + fo, chapaM).userData.cerr = 'lado'; // costados
+  caja(-A / 2 + t, b + HH - t, z0 + 0.012, A / 2 - t, b + HH, zp + fo, chapaM).userData.cerr = 'techo'; caja(-A / 2 + t, b, z0 + 0.012, A / 2 - t, b + t, zp + fo, chapaM); // techo y piso
+  caja(-A / 2 - 0.008, b + HH - 0.004, z0 - 0.004, A / 2 + 0.008, b + HH + 0.012, zp + fo + 0.03, pieza).userData.cerr = 'techo';   // techito que corta el agua
   caja(-A / 2, b - 0.012, z0, A / 2, b, zp + fo + 0.02, pieza);                                                 // pie con los pasacables
   // cada cara con su dibujo (lo montado en las paredes se ve en el lugar)
   const CARA = { placa: { o: V(x0, y0 + al, zp), R: V(1, 0, 0), U: V(0, 1, 0), N: V(0, 0, 1) }, izq: { o: V(x0, y0 + al, zp + fo), R: V(0, 0, -1), U: V(0, 1, 0), N: V(1, 0, 0) },
@@ -96,7 +99,7 @@ export function gabineteDoc(g, p, D, ctx, o) { const { b, z0, chapaM, pieza, tra
       if (mensH && hecho) anotarBocas(PT, it, punto(f, (x + w / 2) / 100, it.y / 100, d / 2), f.R, f.N.clone().negate(), f.U, w / 100, d, aj);
       else anotarBocas(PT, it, punto(f, (x + w / 2) / 100, (it.y + it.h / 2) / 100, d), f.R, f.U, f.N, w / 100, it.h / 100, it.mens ? b => ({ u: (b.u * it.w - it.mw) / (it.w - 2 * it.mw) }) : null);
       EQ.set(it.iid, { lado: punto(f, (x + w) / 100, (it.y + it.h / 2) / 100, d * 0.5), R: f.R });
-      m.userData.eqDoc = { cid: D.cid, iid: it.iid, nom: it.nom, tipo: it.tipo, lugar: { placa: 'En la placa', izq: 'En el costado izquierdo', der: 'En el costado derecho', techo: 'En el techo', piso: 'En el piso' }[it.cara] + (it.mens ? ', en ménsulas' : ''), medida: `${dec(it.w)} × ${dec(it.h)} cm, sobresale ${dec(it.d)} cm`, mal: mal ? (it.fuera ? 'No entra en esa cara' : `No entra de fondo: sobresale ${dec(it.ho)} cm`) : '' };
+      m.userData.eqDoc = { cid: D.cid, iid: it.iid, nom: it.nom, tipo: it.tipo, fam: it.eq ? it.eq.fam : '', marca: it.eq ? it.eq.marca : '', modelo: it.eq ? it.eq.modelo : '', info: it.info || null, sgn: 1, cara: it.cara, lugar: { placa: 'En la placa', izq: 'En el costado izquierdo', der: 'En el costado derecho', techo: 'En el techo', piso: 'En el piso' }[it.cara] + (it.mens ? ', en ménsulas' : ''), medida: `${dec(it.w)} × ${dec(it.h)} cm, sobresale ${dec(it.d)} cm`, mal: mal ? (it.fuera ? 'No entra en esa cara' : `No entra de fondo: sobresale ${dec(it.ho)} cm`) : '' };
       piezas.push(m); if (hecho) { if (!mal) la.color.set(cuerpoDe(it.eq)); } else pintar(D, it.hoja || 0, [rx, it.r[1], rw, it.r[3]], [fr], [la], !it.plano, ctx); };
     if (it.mens) { const mw = it.mw, k = it.r[2] / it.w; una(it.x + mw, it.w - 2 * mw, it.r[0] + mw * k, (it.w - 2 * mw) * k);
       for (const xm of [it.x, it.x + it.w - mw]) cajaEn(g, punto(f, (xm + mw / 2) / 100, (it.y + it.h / 2 - 0.6) / 100, (it.d + 1) / 200), f.q, (mw - 0.4) / 100, (it.h + 1.2) / 100, (it.d + 1) / 100, metal); }
@@ -109,29 +112,63 @@ export function gabineteDoc(g, p, D, ctx, o) { const { b, z0, chapaM, pieza, tra
   for (const yy of [HH * 0.32, -HH * 0.32]) { const tr = sombra(new THREE.Mesh(CUBO, traba)); tr.scale.set(0.035, 0.06, 0.012); tr.position.set(-A + 0.05, yy, 0.018); piv.add(tr);
     const bi = sombra(new THREE.Mesh(CUBO, pieza)); bi.scale.set(0.018, 0.08, 0.03); bi.position.set(0.004, yy * 1.08, 0.0); piv.add(bi); }
   if (D.mat === 'plas') { const bu = new THREE.MeshStandardMaterial({ color: '#2b2f33', roughness: 0.85 }); for (const [x, y, w, h] of [[-A / 2, HH / 2 - 0.02, A - 0.03, 0.01], [-A / 2, -HH / 2 + 0.02, A - 0.03, 0.01], [-0.02, 0, 0.01, HH - 0.03], [-A + 0.02, 0, 0.01, HH - 0.03]]) { const j = new THREE.Mesh(CUBO, bu); j.scale.set(w, h, 0.004); j.position.set(x, y, -0.002); piv.add(j); } }
-  const ab = ctx.abiertaCab ? ctx.abiertaCab(p) : false; piv.rotation.y = ab ? 1.9 : 0; const raiz = g.parent || g; raiz.userData.hoja = { piv, ang: 1.9, eje: 'y', alto: HH, ancho: A, lado: -1 }; raiz.userData.eqDoc = piezas; raiz.userData.sinAplanar = true; return g; }
+  const ab = ctx.abiertaCab ? ctx.abiertaCab(p) : false; piv.rotation.y = ab ? 1.9 : 0; const raiz = g.parent || g; piv.userData.cerr = 'puerta'; raiz.userData.hoja = { piv, ang: 1.9, eje: 'y', alto: HH, ancho: A, lado: -1 }; raiz.userData.eqDoc = piezas; raiz.userData.sinAplanar = true; return g; }
 
 // ---------- rack ----------
 // a, f: ancho y fondo del rack (m); y0: donde empieza la U de abajo; cap: U; zf: plano de los parantes de adelante
+// detalles con forma (no solo dibujados): tornillos de las orejas, aros de los organizadores, manijas de servidores y UPS, parantes perforados con su número de U
+const TORN = new THREE.CylinderGeometry(0.0033, 0.0033, 0.0028, 14); TORN.rotateX(Math.PI / 2);
+const arco = (r, t) => { const g = new THREE.TorusGeometry(r, t, 8, 24, Math.PI); g.rotateZ(-Math.PI / 2); g.rotateY(-Math.PI / 2); return g; };   // medio aro que sale para adelante (+z)
+const AROV = (() => { const g = new THREE.TorusGeometry(0.019, 0.003, 8, 24, Math.PI); g.rotateX(Math.PI / 2); return g; })();   // aro del organizador vertical: abraza el canal de costado, abierto hacia atrás
+const ARO = arco(0.0165, 0.0026), M_TORN = new THREE.MeshStandardMaterial({ color: '#c8cdd2', roughness: 0.28, metalness: 0.9 }), M_ARO = new THREE.MeshStandardMaterial({ color: '#17191c', roughness: 0.62, metalness: 0.1 });
+const M_MAN = new THREE.MeshStandardMaterial({ color: '#b9c0c6', roughness: 0.25, metalness: 0.85 }), MANIJAS = new Map();
+const PARANTE = new Map(); function paranteTx(cap) { if (PARANTE.has(cap)) return PARANTE.get(cap); const px = 22, c = document.createElement('canvas'); c.width = 40; c.height = cap * px * 3; const x = c.getContext('2d');
+  x.fillStyle = '#4a5158'; x.fillRect(0, 0, c.width, c.height); for (let i = 0; i < cap * 3; i++) { const y = i * px + px / 2; x.fillStyle = '#0d0f11'; x.fillRect(20, y - 6, 12, 12); x.fillStyle = 'rgba(255,255,255,.18)'; x.fillRect(20, y + 6, 12, 1.5); }
+  x.fillStyle = '#e8ecef'; x.font = '600 15px Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; for (let u = 1; u <= cap; u++) x.fillText(String(cap - u + 1), 10, (u - 1) * px * 3 + px * 1.5);
+  x.fillStyle = 'rgba(255,255,255,.22)'; for (let u = 1; u < cap; u++) x.fillRect(0, u * px * 3 - 0.5, 18, 1);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; PARANTE.set(cap, t); return t; }
+function detalles(ge, it, y0, y1, zc, sgn) { const fam = it.eq && it.eq.fam, h = y1 - y0, n = Math.max(1, Math.round(h / 0.04445)), z = zc + sgn * 0.0055, rot = sgn < 0 ? Math.PI : 0;
+  const pon = (geo, mat, x, y, zz) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, zz); m.rotation.y = rot; m.castShadow = true; ge.add(m); return m; };
+  if (fam === 'srv' || fam === 'ups' || fam === 'nvr') { const r = Math.min(0.03, h * 0.3); let G = MANIJAS.get(r.toFixed(3)); if (!G) { G = arco(r, 0.0032); G.scale(1, 1, 0.55); MANIJAS.set(r.toFixed(3), G); }
+    for (const s of [-1, 1]) { pon(G, M_MAN, s * 0.2333, (y0 + y1) / 2, z); for (const yy of [y1 - 0.007, y0 + 0.007]) pon(TORN, M_TORN, s * 0.2333, yy, z - sgn * 0.002); } }
+  else if (it.eq || !it.apo) for (const s of [-1, 1]) for (let k = 0; k < n; k++) pon(TORN, M_TORN, s * 0.2333, y1 - (k + 0.5) * (h / n), z - sgn * 0.002);
+  if (fam === 'org') for (const x of [-0.176, -0.088, 0, 0.088, 0.176]) for (let k = 0; k < n; k++) pon(ARO, M_ARO, x, y1 - (k + 0.5) * (h / n), zc + sgn * 0.003); }
 export function rackDoc(g, p, D, ctx, o) { const { a, f, b, h, clase } = o, cap = D.cap, U = 0.04445, yTop = o.yTop, zf = f / 2 - (clase === 'abierto' ? f / 2 - 0.04 : 0.09), zb = clase === 'abierto' ? -0.04 : -f / 2 + 0.07;
-  const acero = new THREE.MeshStandardMaterial({ color: '#2b3035', roughness: 0.45, metalness: 0.6 }), perfo = new THREE.MeshStandardMaterial({ color: '#3a4047', roughness: 0.45, metalness: 0.55 });
-  const caja = (x0, y0, z0, x1, y1, z1, m) => { const k = sombra(new THREE.Mesh(CUBO, m)); k.scale.set(Math.max(0.001, x1 - x0), Math.max(0.001, y1 - y0), Math.max(0.001, z1 - z0)); k.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); g.add(k); return k; };
-  // parantes de 19" (adelante y, si no es abierto, atrás) con sus agujeros
+  const acero = new THREE.MeshStandardMaterial({ color: '#2b3035', roughness: 0.45, metalness: 0.6 }), perfo = new THREE.MeshStandardMaterial({ color: '#3a4047', roughness: 0.45, metalness: 0.55 }), numerado = new THREE.MeshStandardMaterial({ color: '#ffffff', map: paranteTx(cap), roughness: 0.45, metalness: 0.5 });
+  const caja = (x0, y0, z0, x1, y1, z1, m, en = g) => { const k = sombra(new THREE.Mesh(CUBO, m)); k.scale.set(Math.max(0.001, x1 - x0), Math.max(0.001, y1 - y0), Math.max(0.001, z1 - z0)); k.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); en.add(k); return k; };
+  // parantes de 19" (adelante y, si no es abierto, atrás) con sus agujeros y el número de cada U
   const xP = 0.4826 / 2, yb = yTop - cap * U;
-  for (const z of clase === 'abierto' ? [zf] : [zf, zb]) for (const s of [-1, 1]) { caja(s * xP - (s > 0 ? 0.016 : 0), yb, z - 0.012, s * xP + (s > 0 ? 0 : 0.016), yTop, z, perfo);
-    caja(s * (xP - 0.016) - (s > 0 ? 0.03 : 0), yb, z - 0.03, s * (xP - 0.016) + (s > 0 ? 0 : 0.03), yTop, z - 0.012, acero); }
-  const piezas = [], PT = new Map(), EQ = new Map();
+  for (const z of clase === 'abierto' ? [zf] : [zf, zb]) for (const s of [-1, 1]) { const fr = z === zf ? numerado : perfo; caja(s * xP - (s > 0 ? 0.016 : 0), yb, z - 0.012, s * xP + (s > 0 ? 0 : 0.016), yTop, z, [perfo, perfo, perfo, perfo, fr, z === zb ? numerado : perfo]).userData.cerr = 'parante';
+    caja(s * (xP - 0.016) - (s > 0 ? 0.03 : 0), yb, z - 0.03, s * (xP - 0.016) + (s > 0 ? 0 : 0.03), yTop, z - 0.012, acero).userData.cerr = 'parante'; }
+  // los organizadores: los patch cords que van de una boca a otra pasan por sus aros (en mazo), si hay uno cerca
+  const ORG = D.items.filter(it => it.eq && it.eq.fam === 'org').map(it => ({ y: yTop - (it.u - 1) * U - it.U * U / 2, z: (it.lado === 't' ? zb : zf), sg: it.lado === 't' ? -1 : 1 }));
+  const AROS = [-0.176, -0.088, 0, 0.088, 0.176], cerca = x => AROS.reduce((m, v) => Math.abs(v - x) < Math.abs(m - x) ? v : m, AROS[0]);
+  const guia = (sa, sb, A, B, n) => { if (!ORG.length || A.N.z * B.N.z <= 0) return null; const ym = (sa.y + sb.y) / 2, sg = Math.sign(A.N.z), O = ORG.filter(q => q.sg === sg).sort((q, r) => Math.abs(q.y - ym) - Math.abs(r.y - ym))[0];
+    if (!O || Math.abs(O.y - ym) > Math.max(0.2, Math.abs(sa.y - sb.y) / 2 + 0.12)) return null; const j = ((n * 37) % 9 - 4) * 0.0016, zr = O.z + sg * (0.012 + Math.abs(j)), yr = O.y + j * 0.8, xa = cerca(sa.x), xb = cerca(sb.x);
+    const P = [V(sa.x, sa.y + (O.y > sa.y ? 0.012 : -0.012), sa.z + sg * 0.035), V(xa, yr, zr)]; if (Math.abs(xa - xb) > 0.01) P.push(V((xa + xb) / 2, yr - 0.004, zr + sg * 0.004), V(xb, yr, zr)); P.push(V(sb.x, sb.y + (O.y > sb.y ? 0.012 : -0.012), sb.z + sg * 0.035)); return P; };
+  // organizadores verticales a los dos costados (si entra): un aro cada 2 U, los cables que salen y los patch cords largos bajan por ahí
+  const xV = xP + 0.024, hayV = a >= 0.55, M_V = new THREE.MeshStandardMaterial({ color: '#15171a', roughness: 0.6, metalness: 0.15 });
+  if (hayV) for (const s of [-1, 1]) { const tira = caja(s * xP + (s > 0 ? 0 : -0.006), yb, zf - 0.03, s * xP + (s > 0 ? 0.006 : 0), yTop, zf - 0.012, M_V); tira.userData.cerr = 'parante';
+    for (let k = 0; k < cap; k += 2) { const r = new THREE.Mesh(AROV, M_V); r.position.set(s * xV, yTop - (k + 1) * U, zf - 0.012); r.castShadow = true; r.userData.cerr = 'parante'; g.add(r); } }
+  const canal = (x, sg) => (x < 0 ? -1 : 1) * xV, zC = zf + 0.002;
+  const guiaV = (sa, sb, A, B, n) => { if (!hayV || A.N.z <= 0 || B.N.z <= 0 || Math.abs(sa.y - sb.y) < 0.16) return null; const xc = canal((sa.x + sb.x) / 2) + ((n * 13) % 7 - 3) * 0.0018, z = zC + ((n * 7) % 5 - 2) * 0.0016, su = sb.y > sa.y ? 1 : -1;
+    return [V(sa.x + (xc - sa.x) * 0.35, sa.y - 0.01, sa.z + 0.03), V(xc, sa.y + su * 0.015, z), V(xc, sb.y - su * 0.015, z), V(sb.x + (xc - sb.x) * 0.35, sb.y - 0.01, sb.z + 0.03)]; };
+  const piezas = [], PT = new Map(), EQ = new Map(), EG = new Map();
   for (const it of D.items) { const y1 = yTop - (it.u - 1) * U, y0 = y1 - it.U * U + 0.0008, atras = it.lado === 't', comp = it.prof === 'completa', fondoEq = comp ? (zf - zb) - 0.01 : Math.min(0.42, (zf - zb) * 0.55);
-    const zc = atras ? zb : zf, sgn = atras ? -1 : 1, hecho = frenteHecho(D, it, 482.6, (y1 - y0) * 1000), fr = hecho || matFrente(), la = matLado(), ore = matLado();
+    const zc = atras ? zb : zf, sgn = atras ? -1 : 1, hecho = frenteHecho(D, it, 482.6, (y1 - y0) * 1000), fr = hecho || matFrente(), la = matLado(), ore = matLado(), ge = new THREE.Group(); ge.userData.eqIid = it.iid; g.add(ge); EG.set(it.iid, ge);
     anotarBocas(PT, it, V(0, (y0 + y1) / 2, zc + sgn * 0.004), V(sgn, 0, 0), V(0, 1, 0), V(0, 0, sgn), 0.4826, y1 - y0);
     EQ.set(it.iid, { lado: V(0.225, (y0 + y1) / 2, zc - sgn * Math.min(0.12, fondoEq * 0.5)), R: V(1, 0, 0) });
     // panel con orejas (19") en el plano de los parantes y el cuerpo (44 cm) para adentro
-    const pan = sombra(new THREE.Mesh(CUBO, [ore, ore, ore, ore, atras ? ore : fr, atras ? fr : ore])); pan.scale.set(0.4826, y1 - y0, 0.004); pan.position.set(0, (y0 + y1) / 2, zc + sgn * 0.002); g.add(pan);
-    if (!it.apo) { const cu = sombra(new THREE.Mesh(CUBO, la)); cu.scale.set(0.44, (y1 - y0) - 0.002, fondoEq); cu.position.set(0, (y0 + y1) / 2, zc - sgn * fondoEq / 2); g.add(cu); }
-    else { caja(-0.22, y0, zc - sgn * 0.35, 0.22, y0 + 0.004, zc, acero); }   // bandeja fija
-    pan.userData.eqDoc = { cid: D.cid, iid: it.iid, nom: it.nom, tipo: it.tipo, lugar: (it.U > 1 ? 'U' + it.u + ' a U' + (it.u + it.U - 1) : 'U' + it.u) + (atras ? ' · atrás' : '') + (comp ? ' · rack completo' : ' · medio rack'), medida: '', mal: '' };
+    const pan = sombra(new THREE.Mesh(CUBO, [ore, ore, ore, ore, atras ? ore : fr, atras ? fr : ore])); pan.scale.set(0.4826, y1 - y0, 0.004); pan.position.set(0, (y0 + y1) / 2, zc + sgn * 0.002); ge.add(pan);
+    if (!it.apo) { const cu = sombra(new THREE.Mesh(CUBO, la)); cu.scale.set(0.44, (y1 - y0) - 0.002, fondoEq); cu.position.set(0, (y0 + y1) / 2, zc - sgn * fondoEq / 2); ge.add(cu); }
+    else { caja(-0.22, y0, zc - sgn * 0.35, 0.22, y0 + 0.004, zc, acero, ge); }   // bandeja fija
+    detalles(ge, it, y0, y1, zc, sgn);
+    pan.userData.eqDoc = { cid: D.cid, iid: it.iid, nom: it.nom, tipo: it.tipo, u: it.u, U: it.U, fam: it.eq ? it.eq.fam : '', marca: it.eq ? it.eq.marca : '', modelo: it.eq ? it.eq.modelo : '', info: it.info || null, sgn, lugar: (it.U > 1 ? 'U' + it.u + ' a U' + (it.u + it.U - 1) : 'U' + it.u) + (atras ? ' · atrás' : '') + (comp ? ' · rack completo' : ' · medio rack'), medida: '', mal: '' };
     piezas.push(pan); if (hecho) { la.color.set(cuerpoDe(it.eq)).multiplyScalar(0.8); ore.color.set(cuerpoDe(it.eq)); } else pintar(D, it.hoja || 0, it.r, [fr], [la, ore], !it.apo, ctx); }
-  // cables: los que salen bajan por el costado izquierdo hasta el piso del rack
-  cablear(g, D, PT, EQ, (sa, A) => [V(-0.215, sa.y - 0.02, sa.z + A.N.z * 0.05), V(-0.228, (sa.y + yb) / 2, sa.z + A.N.z * 0.04), V(-0.232, yb - 0.02, sa.z)]);
-  const raiz = g.parent || g; raiz.userData.eqDoc = piezas; raiz.userData.sinAplanar = true; return g; }
+  // cables: los que salen bajan por el costado izquierdo hasta el piso del rack; los de boca a boca pasan por el organizador más cercano
+  cablear(g, D, PT, EQ, (sa, A) => { if (hayV && A.N.z > 0) { const jit = k => ((Math.sin(sa.x * 91.7 + sa.y * 47.3 + k * 13.1) * 43758.5453) % 1 + 1) % 1 - 0.5, xc = canal(sa.x) + jit(1) * 0.006, z = zC + jit(2) * 0.005; return [V(sa.x + (xc - sa.x) * 0.4, sa.y - 0.012, sa.z + 0.028), V(xc, sa.y - 0.03, z), V(xc, (sa.y + yb) / 2, z), V(xc, yb + 0.02, z), V(xc * 0.96, yb - 0.04, zf - 0.08)]; }
+    return [V(-0.215, sa.y - 0.02, sa.z + A.N.z * 0.05), V(-0.228, (sa.y + yb) / 2, sa.z + A.N.z * 0.04), V(-0.232, yb - 0.02, sa.z)]; }, (sa, sb, A, B, n, pw) => { if (pw) { if (!hayV || A.N.z <= 0) return null; const xc = xV + ((n * 11) % 5 - 2) * 0.002, z = zC - 0.004 - ((n * 7) % 3) * 0.002;   // los de poder suben por el canal de la derecha y entran por el costado
+    return [V(sa.x + (xc - sa.x) * 0.5, sa.y - 0.008, sa.z + 0.02), V(xc, sa.y, z), V(xc, sb.y, z), V(xc - 0.012, sb.y, Math.min(z - 0.05, sb.z + 0.08)), V(sb.x + 0.012, sb.y, sb.z + 0.01)]; }
+    return guia(sa, sb, A, B, n) || guiaV(sa, sb, A, B, n); });
+  const raiz = g.parent || g; raiz.userData.eqDoc = piezas; raiz.userData.eqG = EG; raiz.userData.rackU = { cap, yTop, U, zf, zb }; raiz.userData.sinAplanar = true; return g; }
 const dec = n => String(Math.round(n * 10) / 10).replace('.', ',');
