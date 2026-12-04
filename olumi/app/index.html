@@ -1596,6 +1596,14 @@ html .sigwrap.bv-w .sigbox,html .sigwrap.ay-w .sigbox,html .sigwrap.po-dlg .sigb
 .ob-tc .av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700}.ob-tc b{display:block;font-size:14px}.ob-tc small{color:var(--muted);font-size:12px}.ob-tc.on{border-color:var(--accent);background:var(--accent-soft)}
 .ob-tbl td{vertical-align:top}.obs-seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.ob-ph{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.ob-ph h3{margin:0}
 @media(max-width:699px){.ob-fil{grid-template-columns:1fr 1fr}.ob-fil input{grid-column:1/-1}.obs-seg{grid-template-columns:1fr}}
+
+/* 1.55c · relevamiento → presupuesto */
+.rel-franja{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);margin:0 0 14px}
+.rel-franja>div:first-child{display:grid;gap:2px;min-width:0}.rel-franja b{display:flex;align-items:center;gap:8px;font-size:15px}.rel-franja span{color:var(--muted);font-size:13px}.rel-franja b .tag{font-size:11.5px}
+.rel-franja.on{border-color:var(--accent);background:var(--accent-soft)}.rel-franja.ok b{color:var(--ok,#2FA36B)}.rel-fb{display:flex;gap:8px;flex-wrap:wrap}
+.rel-crm,.rel-dq{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--accent);background:var(--accent-soft);color:var(--fg);border-radius:14px;padding:10px 14px;margin:0 0 14px;cursor:pointer;font:inherit}
+.rel-dq{border-color:var(--line);background:var(--surface)}.rel-crm>span:nth-child(2),.rel-dq>span:nth-child(2){display:grid;gap:2px;flex:1;min-width:0}.rel-crm small,.rel-dq small{color:var(--muted);font-size:12.5px;display:flex;align-items:center;gap:6px}
+.rel-crm-ir{font-weight:600;color:var(--accent);font-size:14px}.rel-crm .ic,.rel-dq .ic{width:22px;height:22px;flex:none}
 </style>
 <script>/* === 1.52i · idiomas === */
 // 1.52i · Idiomas (Christian 16/11 23:10: «inglés, portugués, francés, alguno asiático y de la India»).
@@ -5630,7 +5638,7 @@ function emAccion(o){if(!o||o.canal!=='mail'||o.tipo==='informe')return o;const 
    1. Si a alguien le falla algo, la app lo avisa al Panel Unity Tech: qué falló, en qué pantalla, en qué versión y en qué navegador.
       Sin datos del cliente: el texto se limpia (correos, teléfonos, números largos y enlaces) antes de salir. Tope por sesión.
    2. En el calendario, los bloques de color claro (amarillo, naranja, celeste) llevan letra oscura, como Google Calendar. (prefijos err- y ec-) */
-const ERR={n:0,v:new Map(),ver:'1.55b',lista:null,cargando:false};
+const ERR={n:0,v:new Map(),ver:'1.55c',lista:null,cargando:false};
 const errLimpia=m=>String(m==null?'':m).replace(/^Uncaught (\w*Error: )?/,'').replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g,'[correo]').replace(/https?:\/\/[^\s)'"]+/g,u=>{try{const x=new URL(u);return x.origin+x.pathname}catch(e){return'[enlace]'}}).replace(/\+?\d[\d\s().-]{6,}\d/g,'[número]').replace(/\s+/g,' ').trim().slice(0,300);
 function errManda(m,d){try{if(typeof SB==='undefined'||!SB||!ORG)return;m=errLimpia(m);if(!m||/ResizeObserver|Script error|Load failed|NetworkError|Failed to fetch|AbortError|The operation was aborted|cancelled|Importing a module script failed/i.test(m))return;
   const v=String(typeof VIEW!=='undefined'?VIEW:'').slice(0,40),k=m+'|'+v;if(Date.now()-(ERR.v.get(k)||0)<10*60e3||ERR.n>=15)return;ERR.v.set(k,Date.now());ERR.n++;
@@ -8867,14 +8875,14 @@ const RSERV={
   'Otro':[]};
 const relQHtml=(serv,q)=>{const qf=(RSERV[serv]||[]).map(f=>fld({...f,step:f.step||'any'},(q||{})[f.k],'rq_')).join('');return`<h3>Cantidades · ${esc(serv||'')}</h3>${qf?`<div class="grid">${qf}</div>`:'<p class="muted" style="margin:0">Este servicio no tiene campos de cantidad. Usá las observaciones.</p>'}`};
 document.addEventListener('change',e=>{if(SH&&SH.type==='rel'&&e.target.id==='f_servicio'){const el=$('#relQ');if(el)el.innerHTML=relQHtml(e.target.value,RELJ&&RELJ.q)}});
-const RELF=()=>[{k:'titulo',l:'Qué se releva',w:'full',ph:'Ej.: CCTV perímetro del depósito'},{k:'clienteId',l:'Cliente',t:'select',o:cliOpts()},{k:'proyectoId',l:'Proyecto',t:'select',o:pryOpts(RELJ&&RELJ.clienteId)},
+let RELF=()=>[{k:'titulo',l:'Qué se releva',w:'full',ph:'Ej.: CCTV perímetro del depósito'},{k:'clienteId',l:'Cliente',t:'select',o:cliOpts()},{k:'proyectoId',l:'Proyecto',t:'select',o:pryOpts(RELJ&&RELJ.clienteId)},
   {k:'servicio',l:'Servicio',t:'select',o:Object.keys(RSERV)},{k:'fecha',l:'Fecha',t:'date'},{k:'responsable',l:'Quién releva',t:'person'},{k:'contacto',l:'Contacto en el lugar'},{k:'direccion',l:'Dirección'},
   {k:'jornales',l:'Jornales de mano de obra estimados',t:'number',step:'0.5'},{k:'dificultad',l:'Dificultad',t:'select',o:['Normal','Media','Alta (altura, accesos, horarios)']},
   {k:'notas',l:'Observaciones',t:'rich',w:'full',ph:'Accesos, horarios, energía, permisos, lo que pidió el cliente. Usá listas y casillas ☐.'}];
 let RELJ=null;
 async function saveRel(close=true){
   const v=readForm(RELF()),e=$('#shErr');if(!v.clienteId&&!v.titulo){if(e){e.textContent='Poné qué se releva o elegí el cliente.';e.hidden=false}else toast('Poné qué se releva o elegí el cliente.');return false}
-  const base=SH.id?{...D.relevamientos[SH.id]}:{creado:Date.now(),por:ME||'',fotos:[]};const q={...(base.q||{})};
+  const base=SH.id?{...D.relevamientos[SH.id]}:{creado:Date.now(),por:ME||'',fotos:[],estado:'relevando'};const q={...(base.q||{})};
   (RSERV[v.servicio]||[]).forEach(f=>{const el=document.getElementById('rq_'+f.k);if(el)q[f.k]=el.type==='checkbox'?el.checked:(f.t==='number'?n0(el.value):el.value)});
   const id=SH.id||uid();const r={...base,...v,q,items:relItemsClean(relReadItems()),actualizado:Date.now()};if(RELJ&&RELJ.geo)r.geo=RELJ.geo;await put('relevamientos',id,r);D.relevamientos[id]=r;if(RELJ)RELJ.items=r.items.map(x=>({...x}));
   if(close){toast('Relevamiento guardado');if(!SH.id)openSheet('rel',id);else closeSheet()}return id;
@@ -8937,17 +8945,12 @@ const r2=x=>Math.round((Number(x)||0)*100)/100;
 let PRYTAB='proyectos', PRYQ='';
 function vProyectos(){
   const q=qn(PRYQ);
-  const tabs=`<div class="seg" role="tablist" style="margin-bottom:14px">${[['proyectos','Proyectos'],['tareas',isLead()?'Tareas':'Mis tareas'],['relevamientos','Relevamientos'],...(rentOn()?[['rentabilidad','Rentabilidad']]:[])].map(([k,n])=>`<button role="tab" class="${PRYTAB===k?'on':''}" aria-selected="${PRYTAB===k}" data-act="prytab:${k}">${n}</button>`).join('')}</div>`;
+  const tabs=`<div class="seg" role="tablist" style="margin-bottom:14px">${[['proyectos','Proyectos'],['tareas',isLead()?'Tareas':'Mis tareas'],['relevamientos','Relevamientos'+(relParaCotizar().length&&has('presupuestos')?` <span class="num">${relParaCotizar().length}</span>`:'')],...(rentOn()?[['rentabilidad','Rentabilidad']]:[])].map(([k,n])=>`<button role="tab" class="${PRYTAB===k?'on':''}" aria-selected="${PRYTAB===k}" data-act="prytab:${k}">${n}</button>`).join('')}</div>`;
   const search=`<input type="search" class="tfq" id="pry_q" data-pryq value="${esc(PRYQ)}" placeholder="Buscar por proyecto, cliente o dirección" aria-label="Buscar">`;
   if(PRYAJ&&isBoss()&&PRYTAB==='proyectos')return pryAjVista(tabs);
   if(PRYTAB==='tareas')return tarBoard(tabs);
   if(PRYTAB==='rentabilidad'&&rentOn())return pryRentView(tabs);
-  if(PRYTAB==='relevamientos'){
-    const l=arr('relevamientos').filter(r=>!q||qn([r.titulo,r.servicio,cliName(r.clienteId),pryName(r.proyectoId),r.direccion].join(' ')).includes(q)).sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||''));
-    return`<div class="vhead"><div><h1>Relevamientos</h1><p class="sub">${l.length} relevamiento${l.length===1?'':'s'} · lo que se midió en la obra antes de cotizar</p></div></div>${tabs}${search}
-    ${l.length?`<div class="list">${l.map(r=>`<div class="row" role="button" tabindex="0" data-open="rel:${r.id}" style="grid-template-columns:minmax(0,1fr) auto"><div class="r-main"><strong>${esc(r.titulo||r.servicio||'Relevamiento')}</strong><span class="muted">${esc([cliName(r.clienteId),pryName(r.proyectoId),r.servicio,(r.items||[]).length?r.items.length+' ítem'+(r.items.length===1?'':'s'):'',(r.fotos||[]).length?r.fotos.length+' foto'+(r.fotos.length===1?'':'s'):''].filter(Boolean).join(' · '))}</span></div><span class="muted">${fdate(r.fecha)}</span></div>`).join('')}</div>`
-      :`<div class="empty"><h2>Sin relevamientos</h2><p>Cargá lo que medís en la obra (cámaras, metros, puntos, jornales) y Olumi arma el presupuesto solo.</p>${readonly?'':'<button class="btn pri" data-new="rel">+ Relevamiento</button>'}</div>`}`;
-  }
+  if(PRYTAB==='relevamientos')return relLista(tabs,search,q);
   const nArch=arr('proyectos').filter(p=>p.estado==='perdido').length;
   const l=arr('proyectos').filter(p=>((p.estado==='perdido')===PRYARCH)&&(!q||qn([pryLabel(p),cliName(p.clienteId),p.direccion,p.estado].join(' ')).includes(q))).sort((a,b)=>pryNumN(b)-pryNumN(a)||n0(b.creado||0)-n0(a.creado||0));
   const J=arr('trabajos'),R=arr('relevamientos');const card=p=>{const pls=pryPlanos(p.id),av=pryAvance(p.id),jobs=J.filter(j=>j.proyectoId===p.id),rels=R.filter(r=>r.proyectoId===p.id).length;
@@ -11177,6 +11180,87 @@ function obNav(){const b=$('#navObs');if(!b)return;const n=isLead()?arr('obs').f
   if(k==='obsver'){OBV.pry=arg;OBV.est='todas';closeSheet();go('observ');return true}
   return _c(k,el,arg)}}
 /* === fin 1.55b === */
+/* === 1.55c · De relevamiento a presupuesto (Christian 3/12: «¿los relevamientos cómo lo ve la gente de comercial para cotizar?»; dio el OK).
+   Como lo resuelven Jobber (etapa «Assessment completed» en el embudo, con chips de frescura: verde < 1 h, rojo > 24 h) y ServiceTitan
+   (lista de seguimiento y avisos): el relevamiento tiene estado (Relevando → Para cotizar → Cotizado, o «No se cotiza»), el técnico toca
+   «Listo para cotizar» y le avisa al vendedor de la oportunidad (o a ventas), hay una lista «Para cotizar» con hace cuánto espera, se ata a la
+   oportunidad (el presupuesto sale con su número, 3665.01) y el presupuesto muestra de qué relevamiento salió. Las notas del presupuesto
+   llevan solo las observaciones, sin repetir los ítems. === */
+const relObsTxt=r=>(r.notasHtml?htmlToPlain(ritSinBloque(r.notasHtml)):String(r.notas||'').replace(/^\s*Ítems relevados\n[\s\S]*?\nObservaciones\n/,'').replace(/^\s*Ítems relevados[\s\S]*$/,'')).replace(/\n{3,}/g,'\n\n').trim();
+const relPres=r=>(r.presupuestoId&&D.presupuestos[r.presupuestoId])?{...D.presupuestos[r.presupuestoId],id:r.presupuestoId}:arr('presupuestos').filter(q=>q.relevamientoId===r.id).sort((a,b)=>n0(b.creado)-n0(a.creado))[0]||null;
+function relEstado(r){if(relPres(r))return'cotizado';if(r.estado==='cerrado')return'cerrado';if(r.estado==='relevando')return'relevando';return'listo'}
+const REL_EST={relevando:['Relevando','t-none'],listo:['Para cotizar','t-acc'],cotizado:['Cotizado','t-ok'],cerrado:['No se cotiza','t-none']};
+const relDesde=r=>n0(r.listoEn)||n0(r.actualizado)||n0(r.creado)||Date.now();
+function relEspera(r){const h=(Date.now()-relDesde(r))/36e5;if(h<1)return`<span class="tag t-ok">Recién</span>`;const t=h<24?`${Math.floor(h)} h`:`${Math.floor(h/24)} día${Math.floor(h/24)===1?'':'s'}`;return`<span class="tag ${h>72?'t-bad':h>24?'t-warn':'t-none'}">${t}</span>`}
+const relParaCotizar=()=>arr('relevamientos').filter(r=>relEstado(r)==='listo');
+const relOpLbl=o=>(o.numero?o.numero+' · ':'')+(o.titulo||'Oportunidad');
+const relOpOpts=cid=>[['','Sin oportunidad'],...arr('oportunidades').filter(o=>(!cid||o.clienteId===cid)&&o.etapa!=='per').sort((a,b)=>n0(b.creado)-n0(a.creado)).map(o=>[o.id,relOpLbl(o)])];
+/* el campo Oportunidad en el relevamiento */
+{const _f=RELF;RELF=function(){const l=_f.apply(this,arguments);const i=l.findIndex(f=>f.k==='proyectoId');if(i>=0&&!l.some(f=>f.k==='oportunidadId'))l.splice(i+1,0,{k:'oportunidadId',l:'Oportunidad del CRM',t:'select',o:relOpOpts(RELJ&&RELJ.clienteId)});return l}}
+document.addEventListener('change',e=>{const t=e.target;if(!t||t.id!=='f_clienteId'||!SH||SH.type!=='rel')return;const s=$('#f_oportunidadId');if(s){const v=s.value;s.innerHTML=relOpOpts(t.value).map(([k,n])=>`<option value="${esc(k)}"${k===v?' selected':''}>${esc(n)}</option>`).join('')}});
+/* la franja de estado arriba del relevamiento */
+function relFranja(id){const r=id&&D.relevamientos[id]?{...D.relevamientos[id],id}:null;if(!r)return'';const e=relEstado(r),q=e==='cotizado'?relPres(r):null,op=r.oportunidadId&&D.oportunidades[r.oportunidadId];
+  const quien=r.listoPor?personName(r.listoPor).replace(' (vos)',''):'';const puedeQ=has('presupuestos')&&!readonly;
+  if(e==='relevando')return readonly?'':`<div class="rel-franja"><div><b>Relevando</b><span>Cuando termines de medir y sacar fotos, avisale a ventas para que lo cotice.</span></div><button type="button" class="btn pri" data-act="rellisto">Listo para cotizar</button></div>`;
+  if(e==='listo')return`<div class="rel-franja on"><div><b>Para cotizar ${relEspera(r)}</b><span>${quien?`Lo marcó ${esc(quien)}`:'Esperando presupuesto'}${op?` · ${esc(relOpLbl(op))}`:''}${op&&op.responsable?` · vende ${esc(personName(op.responsable).replace(' (vos)',''))}`:''}</span></div>${puedeQ?`<div class="rel-fb"><button type="button" class="btn pri" data-act="rel2pres">Armar presupuesto</button><button type="button" class="btn ghost" data-act="relnocot">No se cotiza</button></div>`:''}</div>`;
+  if(e==='cotizado')return`<div class="rel-franja ok"><div><b>Cotizado</b><span>Presupuesto ${esc(q.numero||'')} · ${esc((EST.find(s=>s[0]===q.estado)||[0,q.estado||''])[1]||'')}</span></div><button type="button" class="btn" data-open="pres:${esc(q.id)}">Ver el presupuesto</button></div>`;
+  return`<div class="rel-franja"><div><b>No se cotiza</b><span>Quedó afuera de la lista para cotizar.</span></div>${readonly?'':'<button type="button" class="btn ghost" data-act="relreabrir">Volver a «Para cotizar»</button>'}</div>`}
+{const _s=sheetRel;sheetRel=function(id,p){let h=_s(id,p);const K='<section class="rel relfotos-top"';
+  if(id&&h.includes(K))h=h.replace(K,relFranja(id)+K);
+  if(!id&&p&&p.op)h=h.replace(new RegExp(`(<select[^>]*id="f_oportunidadId"[^>]*>[\\s\\S]*?<option value="${p.op.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}")`),'$1 selected');
+  return h}}
+/* armar el presupuesto: con la oportunidad (y su número) y solo las observaciones */
+{const _pa=planosAct;planosAct=async function(k,el,arg){if(k==='rel2pres')return campoAct(k,el,arg);return _pa(k,el,arg)}}
+{const _ca=campoAct;campoAct=async function(k,el,arg){
+  if(k==='rel2pres'){const id=await saveRel(false);if(!id)return true;const r={...D.relevamientos[id],id};const lines=relToLines(r);
+    const q=quoteDraft({clienteId:r.clienteId,proyectoId:r.proyectoId,lineas:lines,notas:[relObsTxt(r),ETAPAS_TXT].filter(Boolean).join('\n\n')});
+    q.relevamientoId=id;q.oportunidadId=r.oportunidadId||'';q.contactoLugar=r.contacto||'';q.obra=r.direccion||'';openSheet('pres',null,{copy:q});SH.dirty=true;
+    toast(lines.length?`Presupuesto armado con ${lines.length} línea${lines.length>1?'s':''}${q.oportunidadId?' para '+relOpLbl(D.oportunidades[q.oportunidadId]):''}. Revisá los precios.`:'Presupuesto vacío: cargá cantidades en el relevamiento.');return true}
+  if(k==='rellisto'){const id=await relEnsureSaved();if(!id)return true;const r={...D.relevamientos[id],estado:'listo',listoEn:Date.now(),listoPor:ME||'',actualizado:Date.now()};
+    try{await put('relevamientos',id,r)}catch(x){if(!(x&&x.code==='loading'))handleErr(x);return true}D.relevamientos[id]=r;
+    const op=r.oportunidadId&&D.oportunidades[r.oportunidadId];let to=op&&op.responsable?[op.responsable]:Object.keys(MEMBERS).filter(u=>MEMBERS[u].role==='ventas');
+    if(!to.length)to=Object.keys(MEMBERS).filter(u=>['owner','admin','encargado'].includes(MEMBERS[u].role));to=to.filter(u=>u!==ME);
+    if(to.length)avSend({org:ORG,to,titulo:'Para cotizar · '+(cliName(r.clienteId)||r.titulo||'relevamiento'),texto:(r.titulo||'Relevamiento')+' · relevó '+(personName(ME)||'').replace(' (vos)','')+((r.items||[]).length?` · ${r.items.length} ítem${r.items.length===1?'':'s'}`:''),ir:'rel:'+id});
+    openSheet('rel',id);sr();toast(to.length?`Listo. Le avisé a ${to.length===1?personName(to[0]).replace(' (vos)',''):to.length+' personas de ventas'} para que lo cotice.`:'Quedó en «Para cotizar».');return true}
+  if(k==='relnocot'||k==='relreabrir'){const id=SH&&SH.id;if(!id)return true;const r={...D.relevamientos[id],estado:k==='relnocot'?'cerrado':'listo',...(k==='relreabrir'?{listoEn:Date.now()}:{}),actualizado:Date.now()};
+    try{await put('relevamientos',id,r)}catch(x){handleErr(x);return true}D.relevamientos[id]=r;openSheet('rel',id);sr();toast(k==='relnocot'?'Salió de «Para cotizar».':'Volvió a «Para cotizar».');return true}
+  if(k==='relver'){RELV=arg||'cot';PRYTAB='relevamientos';go('proyectos');return true}
+  if(k==='oprel'){const o=D.oportunidades[arg];openSheet('rel',null,{cli:o&&o.clienteId||'',op:arg});return true}
+  return _ca(k,el,arg)}}
+/* la lista: Para cotizar, Relevando, Cotizados, Todos */
+let RELV='';
+function relLista(tabs,search,q){const todos=arr('relevamientos').filter(r=>!q||qn([r.titulo,r.servicio,cliName(r.clienteId),pryName(r.proyectoId),r.direccion,r.oportunidadId&&relOpLbl(D.oportunidades[r.oportunidadId]||{})].join(' ')).includes(q));
+  const por={listo:[],relevando:[],cotizado:[],cerrado:[]};todos.forEach(r=>por[relEstado(r)].push(r));
+  const v=RELV||(por.listo.length?'cot':'todos');
+  const l=v==='cot'?por.listo.sort((a,b)=>relDesde(a)-relDesde(b)):v==='rlv'?por.relevando:v==='hechos'?por.cotizado:todos.slice().sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||'')||n0(b.creado)-n0(a.creado));
+  const seg=`<div style="margin:0 0 12px"><div class="seg" role="group" aria-label="Estado de los relevamientos">${[['cot','Para cotizar',por.listo.length],['rlv','Relevando',por.relevando.length],['hechos','Cotizados',0],['todos','Todos',0]].map(([k,n,c])=>`<button class="${v===k?'on':''}" aria-pressed="${v===k}" data-act="relv:${k}">${n}${c?` <span class="num">${c}</span>`:''}</button>`).join('')}</div></div>`;
+  const fila=r=>{const e=relEstado(r),t=REL_EST[e],op=r.oportunidadId&&D.oportunidades[r.oportunidadId],qq=e==='cotizado'?relPres(r):null;
+    return`<div class="row" role="button" tabindex="0" data-open="rel:${esc(r.id)}" style="grid-template-columns:minmax(0,1fr) auto"><div class="r-main"><strong>${esc(r.titulo||r.servicio||'Relevamiento')}</strong><span class="muted">${esc([cliName(r.clienteId),op?relOpLbl(op):pryName(r.proyectoId),(r.responsable||r.por)?'relevó '+personName(r.responsable||r.por).replace(' (vos)',''):'',(r.items||[]).length?r.items.length+' ítem'+(r.items.length===1?'':'s'):'',(r.fotos||[]).length?r.fotos.length+' foto'+(r.fotos.length===1?'':'s'):''].filter(Boolean).join(' · '))}</span></div>
+      <span style="display:grid;gap:4px;justify-items:end">${e==='listo'?relEspera(r):`<span class="tag ${t[1]}">${t[0]}${qq&&qq.numero?' · '+esc(qq.numero):''}</span>`}<span class="muted" style="font-size:12px">${r.fecha?fdate(r.fecha):''}</span></span></div>`};
+  const vacio={cot:['Nada para cotizar','Cuando un técnico termine un relevamiento y toque «Listo para cotizar», aparece acá y le llega el aviso al vendedor.'],rlv:['Nadie relevando','Los relevamientos que todavía se están cargando aparecen acá.'],hechos:['Sin cotizados todavía','Al armar el presupuesto desde un relevamiento, queda acá con su número.'],todos:['Sin relevamientos','Cargá lo que medís en la obra (puntos, metros, fotos, jornales) y Olumi arma el presupuesto.']}[v];
+  return`<div class="vhead"><div><h1>Relevamientos</h1><p class="sub">${por.listo.length?`${por.listo.length} esperando presupuesto · el más viejo, primero`:'Lo que se midió en la obra antes de cotizar'}</p></div>${readonly?'':'<div class="tools"><button class="btn pri" data-new="rel">+ Relevamiento</button></div>'}</div>${tabs}${seg}${search}
+    ${l.length?`<div class="list">${l.map(fila).join('')}</div>`:`<div class="empty"><h2>${vacio[0]}</h2><p>${vacio[1]}</p></div>`}`}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act^="relv:"]');if(!b)return;e.preventDefault();e.stopPropagation();RELV=b.dataset.act.slice(5);sr()},true);
+/* en el CRM: el aviso de cuántos esperan presupuesto; y en el menú, el número */
+{const _vp=vPipeline;vPipeline=function(){let h=_vp.apply(this,arguments);try{const n=relParaCotizar().length;if(!n||!has('presupuestos'))return h;
+  const ban=`<button type="button" class="rel-crm" data-act="relver:cot">${ic('regla')}<span><b>${n} relevamiento${n===1?'':'s'} para cotizar</b><small>${relEspera(relParaCotizar().sort((a,b)=>relDesde(a)-relDesde(b))[0])} el que más espera</small></span><span class="rel-crm-ir">Ver</span></button>`;
+  const i=h.indexOf('</div></div>',h.indexOf('class="vhead"'));return i>0?h.slice(0,i+12)+ban+h.slice(i+12):ban+h}catch(e){return h}}}
+if(VIEWS.pipeline&&VIEWS.pipeline!==vPipeline)VIEWS.pipeline=vPipeline;
+function relNav(){const b=document.querySelector('.nav [data-view="pipeline"]');if(!b)return;let s=b.querySelector('#navRel');if(!s){s=document.createElement('span');s.className='pill';s.id='navRel';b.append(s)}
+  const n=has('presupuestos')&&(ROLE==='ventas'||isLead())?relParaCotizar().length:0;s.hidden=!n;s.textContent=n;s.title=n?`${n} relevamiento${n===1?'':'s'} para cotizar`:''}
+{const _r=render;render=function(){const r=_r.apply(this,arguments);try{relNav()}catch(e){}return r}}
+/* la oportunidad: sus relevamientos y «+ Relevamiento» */
+{const _so=sheetOp;sheetOp=function(id,p){let h=_so(id,p);const o=id&&D.oportunidades[id];if(!o)return h;
+  const l=arr('relevamientos').filter(r=>r.oportunidadId===id||(!r.oportunidadId&&o.clienteId&&r.clienteId===o.clienteId&&relEstado(r)!=='cotizado'&&relEstado(r)!=='cerrado'));
+  const fila=r=>{const e=relEstado(r),t=REL_EST[e];return`<div class="row" role="button" tabindex="0" data-open="rel:${esc(r.id)}" style="grid-template-columns:minmax(0,1fr) auto"><div class="r-main"><strong>${esc(r.titulo||'Relevamiento')}</strong><span class="muted">${esc([r.oportunidadId===id?'':'del cliente, sin oportunidad',r.fecha?fdate(r.fecha):'',(r.items||[]).length?r.items.length+' ítems':''].filter(Boolean).join(' · '))}</span></div>${e==='listo'?relEspera(r):`<span class="tag ${t[1]}">${t[0]}</span>`}</div>`};
+  const sec=`<section class="rel op-rel"><div class="ob-ph"><h3>Relevamientos${l.length?` <span class="num">${l.length}</span>`:''}</h3>${readonly?'':`<button type="button" class="btn" data-act="oprel:${esc(id)}">+ Relevamiento</button>`}</div>${l.length?`<div class="list">${l.map(fila).join('')}</div>`:'<p class="muted" style="margin:0">Si hay que ir a medir, cargá el relevamiento desde acá: queda atado a esta oportunidad y el presupuesto sale con su número.</p>'}</section>`;
+  const k='<div class="sh-f';const i=h.lastIndexOf(k);return i>0?h.slice(0,i)+sec+h.slice(i):h+sec}}
+/* el presupuesto: de qué relevamiento salió (como Jobber, que deja el pedido a mano al cotizar) */
+{const _sq=sheetPres;sheetPres=function(id,p){let h=_sq(id,p);try{const q=id?D.presupuestos[id]:(p&&p.copy)||null;const r=q&&q.relevamientoId&&D.relevamientos[q.relevamientoId];if(!r)return h;
+  const ban=`<button type="button" class="rel-dq" data-open="rel:${esc(q.relevamientoId)}">${ic('regla')}<span><b>Sale del relevamiento «${esc(r.titulo||'Relevamiento')}»</b><small>${esc([r.fecha?fdate(r.fecha):'',(r.responsable||r.por)?'relevó '+personName(r.responsable||r.por).replace(' (vos)',''):'',(r.fotos||[]).length?r.fotos.length+' fotos':''].filter(Boolean).join(' · '))}</small></span><span class="rel-crm-ir">Abrir</span></button>`;
+  const k='<div class="sh-b">';return h.includes(k)?h.replace(k,k+ban):h}catch(e){return h}}}
+/* === fin 1.55c === */
+
 
 
 function relItemsToLines(r,mon,out){
