@@ -154,7 +154,12 @@ export function crearMotor(canvas, o = {}) {
   // el editor puede quedarse con un arrastre devolviendo true en motor.agarrar(e)
   const dedos = new Map(); let arr = null, gesto = null, teclas = {}, largo = 0; const vuelta = a => { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; };
   const vel = { yaw: 0, pitch: 0, tx: 0, tz: 0 }, rueda = { k: 0, x: 0, y: 0 }; let tMov = 0; const frena = () => { vel.yaw = vel.pitch = vel.tx = vel.tz = 0; };
-  const zoomHacia = (k, x, y) => { const a = x != null && motor.enPiso(x, y); C.d = Math.min(C.max, Math.max(C.min, C.d * k)); if (a) { ubicarCam(); const b = motor.enPiso(x, y); if (b) { C.tx += a.x - b.x; C.tz += a.z - b.z; } } motor.dirty = true; };
+  // modo órbita (el inspector de racks): se gira alrededor de un punto fijo, se desplaza en el plano de la pantalla y se acerca al centro, sin buscar el piso
+  const panO = (dx, dy) => { const k = C.d * 2 * Math.tan(cam.fov * Math.PI / 360) / Math.max(200, canvas.clientHeight), sy = Math.sin(C.yaw), cy = Math.cos(C.yaw), sp = Math.sin(C.pitch), cp2 = Math.cos(C.pitch);
+    C.tx -= dx * k * cy; C.tz += dx * k * sy; C.tx += dy * k * -sp * sy; C.ty = (C.ty || 0) + dy * k * cp2; C.tz += dy * k * -sp * cy;
+    const O = motor.orbita; if (O && O.c) { const vx = C.tx - O.c.x, vy = (C.ty || 0) - O.c.y, vz = C.tz - O.c.z, L = Math.hypot(vx, vy, vz); if (L > O.r) { const f = O.r / L; C.tx = O.c.x + vx * f; C.ty = O.c.y + vy * f; C.tz = O.c.z + vz * f; } } motor.dirty = true; };
+  motor.panO = panO;
+  const zoomHacia = (k, x, y) => { if (motor.orbita) x = null; const a = x != null && motor.enPiso(x, y); C.d = Math.min(C.max, Math.max(C.min, C.d * k)); if (a) { ubicarCam(); const b = motor.enPiso(x, y); if (b) { C.tx += a.x - b.x; C.tz += a.z - b.z; } } motor.dirty = true; };
   motor.zoomHacia = zoomHacia;
   canvas.addEventListener('contextmenu', e => e.preventDefault());
   canvas.addEventListener('pointerdown', e => { try { canvas.setPointerCapture(e.pointerId); } catch (er) {} dedos.set(e.pointerId, { x: e.clientX, y: e.clientY }); viaje = null; frena(); rueda.k = 0;
@@ -163,8 +168,8 @@ export function crearMotor(canvas, o = {}) {
     const conShift = e.pointerType === 'mouse' && motor.pintaConShift && motor.pintaConShift();
     if (e.button === 0 && (conShift ? e.shiftKey : !e.shiftKey) && motor.agarrar && motor.agarrar(e)) { arr = { editor: true }; return; }
     // gira: clic derecho, ruedita, Ctrl o Alt + arrastrar (en la Mac, Ctrl + clic es el clic derecho); caminando, cualquier arrastre mira alrededor
-    const girar = e.button === 2 || e.button === 1 || (e.button === 0 && (e.ctrlKey || (e.altKey && !motor.editando) || motor.caminando || motor.mirando));
-    arr = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, girar, btn: e.button, p: girar ? null : motor.enPiso(e.clientX, e.clientY), mov: 0, t: performance.now() }; canvas.classList.add('arrastra');
+    const orb = !!motor.orbita, girar = orb ? e.button === 0 && !e.shiftKey : e.button === 2 || e.button === 1 || (e.button === 0 && (e.ctrlKey || (e.altKey && !motor.editando) || motor.caminando || motor.mirando));
+    arr = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, girar, panO: orb && !girar, btn: e.button, p: girar || orb ? null : motor.enPiso(e.clientX, e.clientY), mov: 0, t: performance.now() }; canvas.classList.add('arrastra');
     // con el dedo, editando: mantener apretado sobre una pieza la agarra (un arrastre corto sobre algo sin elegir mueve la vista, no la pieza)
     clearTimeout(largo); if (e.pointerType === 'touch' && motor.editando && motor.agarrarLargo) { const a0 = arr; largo = setTimeout(() => { if (arr === a0 && a0.mov < 8 && dedos.size === 1 && motor.agarrarLargo(e)) { arr = { editor: true }; frena(); canvas.classList.remove('arrastra'); try { navigator.vibrate && navigator.vibrate(12); } catch (err) {} motor.dirty = true; } }, 380); } });
   canvas.addEventListener('pointermove', e => {
@@ -178,15 +183,17 @@ export function crearMotor(canvas, o = {}) {
     if (arr.editor) { motor.mover && motor.mover(e); return; }
     const dx = e.clientX - arr.x, dy = e.clientY - arr.y; arr.x = e.clientX; arr.y = e.clientY; arr.mov += Math.abs(dx) + Math.abs(dy);
     const ahora = performance.now(), dt = Math.max(8, ahora - tMov) / 1000, mz = (v, n) => v * 0.6 + n * 0.4; tMov = ahora;
-    if (arr.girar) { const a = C.yaw, b = C.pitch; C.yaw -= dx * 0.006; C.pitch = incl(C.pitch + dy * 0.004); vel.yaw = mz(vel.yaw, (C.yaw - a) / dt); vel.pitch = mz(vel.pitch, (C.pitch - b) / dt); }
+    if (arr.girar) { const a = C.yaw, b = C.pitch, ko = motor.orbita ? 0.75 : 1; C.yaw -= dx * 0.006 * ko; C.pitch = incl(C.pitch + dy * 0.004 * ko); vel.yaw = mz(vel.yaw, (C.yaw - a) / dt); vel.pitch = mz(vel.pitch, (C.pitch - b) / dt); }
+    else if (arr.panO) panO(dx, dy);
     else if (arr.p) { ubicarCam(); const q = motor.enPiso(e.clientX, e.clientY); if (q) { const ax = arr.p.x - q.x, az = arr.p.z - q.z; C.tx += ax; C.tz += az; vel.tx = mz(vel.tx, ax / dt); vel.tz = mz(vel.tz, az / dt); } }
     motor.dirty = true; });
   function dosDedos() { if (!gesto) return; gesto.pend = false; if (dedos.size !== 2) return; { const [a, b] = [...dedos.values()], d = Math.hypot(a.x - b.x, a.y - b.y), ang = Math.atan2(b.y - a.y, b.x - a.x), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
       if (!gesto.modo) { const esc = Math.abs(d / gesto.d0 - 1), tor = Math.abs(vuelta(ang - gesto.ang0)), ax = Math.abs(mx - gesto.mx0), ay = Math.abs(my - gesto.my0);
         if (esc > 0.08 || tor > 0.16) gesto.modo = 'pellizco'; else if (Math.hypot(ax, ay) > 14) { gesto.modo = 'orbita'; gesto.eje = ax > ay * 1.6 ? 'x' : ay > ax * 1.6 ? 'y' : 'xy'; }
         Object.assign(gesto, { d, ang, mx, my }); return; }
-      if (gesto.modo === 'pellizco') { const p0 = motor.caminando ? null : motor.enPiso(gesto.mx, gesto.my); zoomHacia(gesto.d / d, motor.caminando ? null : mx, my); if (!gesto.giro && Math.abs(vuelta(ang - gesto.ang0)) > 0.2) gesto.giro = true;
+      if (gesto.modo === 'pellizco') { const p0 = motor.caminando || motor.orbita ? null : motor.enPiso(gesto.mx, gesto.my); zoomHacia(gesto.d / d, motor.caminando ? null : mx, my); if (!gesto.giro && Math.abs(vuelta(ang - gesto.ang0)) > 0.2) gesto.giro = true;
         if (gesto.giro) C.yaw -= vuelta(ang - gesto.ang); ubicarCam(); const p1 = p0 && motor.enPiso(mx, my); if (p0 && p1) { C.tx += p0.x - p1.x; C.tz += p0.z - p1.z; } }
+      else if (motor.orbita) panO(mx - gesto.mx, my - gesto.my);
       else { if (gesto.eje !== 'y') C.yaw -= (mx - gesto.mx) * 0.006; if (gesto.eje !== 'x') C.pitch = incl(C.pitch + (my - gesto.my) * 0.004); }
       Object.assign(gesto, { d, ang, mx, my }); motor.dirty = true; } }
   const fin = e => { const tenia = dedos.has(e.pointerId); dedos.delete(e.pointerId); if (dedos.size < 2) gesto = null; canvas.classList.remove('arrastra'); clearTimeout(largo);
@@ -206,8 +213,8 @@ export function crearMotor(canvas, o = {}) {
     const ya = performance.now(); if (ya - rg.t > 180) { rg.eje = null; rg.ax = rg.ay = 0; } rg.t = ya;
     if (!e.ctrlKey && !e.shiftKey && !rg.eje) { rg.ax += Math.abs(dx); rg.ay += Math.abs(dy); if (rg.ax + rg.ay >= 20 || Math.abs(dy) >= 40) rg.eje = rg.ax > rg.ay ? 'x' : 'y'; }
     if (e.shiftKey && !e.ctrlKey) C.pitch = incl(C.pitch + (dy || dx) * 0.003);
-    else if (!e.ctrlKey && rg.eje === 'x') C.yaw -= dx * 0.004;
-    else if (e.ctrlKey || rg.eje === 'y') { rueda.k += dy * (e.ctrlKey && Math.abs(dy) < 50 ? 0.009 : 0.0011); rueda.x = motor.caminando ? null : e.clientX; rueda.y = e.clientY; }
+    else if (!e.ctrlKey && rg.eje === 'x') C.yaw -= dx * (motor.orbita ? 0.003 : 0.004);
+    else if (e.ctrlKey || rg.eje === 'y') { rueda.k += dy * (e.ctrlKey && Math.abs(dy) < 50 ? (motor.orbita ? 0.006 : 0.009) : motor.orbita ? 0.0009 : 0.0011); rueda.x = motor.caminando || motor.orbita ? null : e.clientX; rueda.y = e.clientY; }
     motor.dirty = true; }, { passive: false });
   // Safari en la Mac: girar y pellizcar con dos dedos sobre el trackpad
   let gs = null; canvas.addEventListener('gesturestart', e => { e.preventDefault(); gs = { r: e.rotation, s: e.scale }; });

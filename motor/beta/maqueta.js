@@ -13,11 +13,11 @@
 //   host.tema        'claro' u 'oscuro': lo decide la app (la maqueta no muestra su propio botón de día y noche)
 //   host.alTocar(pieza, [x, z])  mirando (sin editar ni recorrer), un toque: si devuelve true, la app se queda con él y la maqueta no abre la ficha
 //   host.paredes     vista de paredes al abrir: 'alta' (si no dice), 'corte' (cortadas para ver adentro, como una maqueta de arquitecto) o 'baja'
-import { THREE, crearMotor } from './nucleo.js?v=21';
+import { THREE, crearMotor } from './nucleo.js?v=22';
 import { TIPOS, GRUPOS, armarPieza, centro, altoDe, matSuelo, matAgua, andenesDe, nivelesDe, rampasDe, ABERTURAS, areaSig, ACCESOS, claseAcceso, colorAcceso, AMB, cotaEn, cajones, ALTO_PLANTA, altoPlanta, nivelDe, NOM_PLANTA, postesDe, uRack, U_RACK } from './piezas.js?v=100';
 import { ve, dominio, DOMINIOS } from '../plano.js?v=3';
 import { svg } from './iconos.js?v=6';
-import { inspector } from './inspector.js?v=2';
+import { inspector } from './inspector.js?v=3';
 import { construir } from './construir.js?v=70';
 import { juego } from './juego.js?v=8';
 import { recorrer } from './recorrer.js?v=27';
@@ -818,7 +818,10 @@ export async function abrirMaqueta(o) {
     if (h && CON.tocar(h)) return; CON.sub = null; elegir(!h || (h.p.t === 'terreno' && SEL && SEL !== h.p) ? null : h.p); }
   // inspector de racks y gabinetes (inspector.js): la app le da datos en vivo (host.eqVivo) y abre la documentación
   const INS = inspector({ motor, objs, puerta: (p, ab) => { if (ABIERTAS.get('cab#' + p.id) > 0 !== !!ab) puertaCab(p, ab); },
-    host: host ? { eqVivo: host.eqVivo ? (cid, iid) => host.eqVivo(cid, iid) : null, verDoc: host.abrirDoc ? () => { const p = INS.pieza(); INS.cerrar(); if (p) host.abrirDoc(p); } : null } : null,
+    // la planilla se abre encima del 3D (la ventana flotante de la app), sin salir del inspector
+    host: host ? { eqVivo: host.eqVivo ? (cid, iid) => host.eqVivo(cid, iid) : null, revision: host.revision ? cid => host.revision(cid) : null, verDoc: host.abrirDoc ? () => { const p = INS.pieza(); if (p) host.abrirDoc(p); } : null } : null,
+    pelar: k => { const a = PEL.k; pelar(k, false); return a; },
+    esSala: o => { for (const [id, g] of objs) if (g === o) { const q = E.piezas.find(x => x.id === id); return !q || !['terreno', 'calle', 'arbol', 'cerco', 'vereda', 'senda', 'loma', 'agua', 'estacionamiento', 'plano', 'vehiculo', 'hilera'].includes(q.t); } return true; },
     alAbrir: () => { ctOff(); elegir(null); }, alCerrar: p => { elegir(p); } });
   motor.alTocar = e => { if (INS.on()) { INS.tocar(e); return; } const retoma = RC.R.on && !motor.mirando && e.pointerType === 'mouse' && RC.puedeMira(), h = hallar(e);
     // recorriendo en la compu, el mundo se toca con la mira y el puntero suelto es para los paneles: un clic en la maqueta con el mouse suelto lo retoma
