@@ -372,3 +372,16 @@ html.inspector canvas.lleva{cursor:grabbing}
 .ins-editar{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:12px;border:0;background:var(--acc);color:var(--acc-ink);font-weight:700;font-size:13.5px;margin-right:4px}
 .ins-editar[aria-pressed="true"]{box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 30%,transparent)}
 @media (max-width:759px){.ins-editar span{display:none}.ins-editar{padding:0 10px}}
+/* pestañas del inspector: el lugar lo calcula acomodarTabs (en el hueco entre el título y los botones) */
+@media (min-width:760px){.minsp .ins-tabs{transform:none;max-width:calc(100% - 28px);overflow-x:auto;scrollbar-width:none}
+  .minsp .ins-tabs::-webkit-scrollbar{display:none}
+  .minsp .ins-tabs.apretado button{padding:0 9px;font-size:12.5px}
+  .minsp .ins-tabs.corre{-webkit-mask:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent);mask:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent)}
+  .minsp .ins-tabs button{flex:0 0 auto}
+  .minsp .ins-tit{max-width:min(300px,24vw)}}
+.ins-mas{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;border:0;background:none;height:34px;padding:0 10px 0 12px;border-radius:10px;font:600 13px/1 "Instrument Sans",-apple-system,system-ui,sans-serif;color:var(--muted)}
+.ins-mas:hover,.ins-mas[aria-expanded=true]{color:var(--ink);background:var(--vidrio-2)}
+.ins-tabmenu{position:absolute;z-index:8;display:grid;gap:2px;padding:6px;min-width:180px;border-radius:14px!important}
+.ins-tabmenu button{border:0;background:none;text-align:left;height:36px;padding:0 12px;border-radius:9px;font:600 13.5px/1 "Instrument Sans",-apple-system,system-ui,sans-serif;color:var(--ink)}
+.ins-tabmenu button:hover{background:var(--ifill)}
+@media (max-width:759px){.ins-mas,.ins-tabmenu{display:none!important}}

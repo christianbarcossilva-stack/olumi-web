@@ -38,7 +38,7 @@ export function inspector(K) {
         <div class="ins-tit"><b id="insNom"></b><span id="insSub"></span></div><span class="ins-pill" id="insPill"></span>
 
         <div class="ins-bar-d"><button class="ins-ic" data-a="deshacer" hidden aria-label="Deshacer" title="Deshacer (Ctrl+Z)">${svg('deshacer', 18)}</button><button class="ins-ic" data-a="rehacer" hidden aria-label="Rehacer" title="Rehacer (Ctrl+Shift+Z)">${svg('rehacer', 18)}</button><button class="ins-editar ins-mover" data-a="mover" aria-pressed="false" hidden title="Editar (F): arrastrá los equipos a otra U, en el 3D o en la lista">${svg('editar', 16)}<span>Editar</span></button><i class="ins-sep ins-sepm" hidden></i><button class="ins-ic" data-a="tema" aria-label="Claro u oscuro" title="Claro u oscuro">${svg('tema', 18)}</button><button class="ins-ic" data-a="foto" aria-label="Bajar una imagen del 3D" title="Bajar una imagen del 3D">${svg('foto', 18)}</button><button class="ins-ic ins-full" data-a="full" aria-label="Pantalla completa" title="Pantalla completa">${svg('full', 18)}</button><i class="ins-sep"></i><button class="ins-ic" data-a="paneles" aria-pressed="true" aria-label="Mostrar u ocultar los paneles" title="Paneles">${svg('panel', 18)}</button><button class="ins-ic" data-a="cerrar" aria-label="Cerrar el inspector" title="Cerrar (Esc)">${svg('cerrar', 18)}</button></div></header>
-<nav class="ins-tabs" role="tablist" aria-label="Qué mirar">${[['equipos', 'Equipos'], K.host && K.host.verDoc ? ['planilla', 'Planilla'] : null, ['topologia', 'Topología'], ['cableado', 'Cableado'], ['energia', 'Energía'], K.host && K.host.eqVivo ? ['vivo', 'En vivo'] : null, K.host && K.host.revision ? ['revision', 'Revisión'] : null, ['materiales', 'Materiales'], ['ayuda', 'Ayuda']].filter(Boolean).map(([k, n]) => k === 'planilla' ? `<button data-a="doc" class="ins-tabdoc" title="Abrir la planilla de este armado encima del 3D">${n}</button>` : `<button role="tab" data-tab="${k}" aria-selected="${k === 'equipos'}">${n}</button>`).join('')}</nav>
+<nav class="ins-tabs" role="tablist" aria-label="Qué mirar">${[['equipos', 'Equipos'], K.host && K.host.verDoc ? ['planilla', 'Planilla'] : null, ['topologia', 'Topología'], ['cableado', 'Cableado'], ['energia', 'Energía'], K.host && K.host.eqVivo ? ['vivo', 'En vivo'] : null, K.host && K.host.revision ? ['revision', 'Revisión'] : null, ['materiales', 'Materiales'], ['ayuda', 'Ayuda']].filter(Boolean).map(([k, n]) => k === 'planilla' ? `<button data-a="doc" class="ins-tabdoc" title="Abrir la planilla de este armado encima del 3D">${n}</button>` : `<button role="tab" data-tab="${k}" aria-selected="${k === 'equipos'}">${n}</button>`).join('')}<button class="ins-mas" data-a="tabmas" aria-haspopup="menu" aria-expanded="false" hidden>Más${svg('abajo', 14)}</button></nav><div class="ins-tabmenu ins-p" role="menu" hidden></div>
       <nav class="ins-rail ins-p" aria-label="Vista rápida"><button class="ins-ic" data-a="izq" aria-label="Abrir el panel de vista" title="Abrir el panel">${svg('panel', 18)}</button><i></i>
         <button class="ins-ic" data-cam="iso" title="Cámara iso" aria-label="Cámara iso">${svg('camara3d', 18)}</button><button class="ins-ic" data-cam="frente" title="De frente" aria-label="De frente">${svg('rack', 18)}</button>
         <button class="ins-ic" data-a="modo" title="Sólido, rayos X o contorno" aria-label="Cambiar la vista">${svg('rayos', 18)}</button><button class="ins-ic" data-a="calor" aria-pressed="false" title="Calor por consumo" aria-label="Calor por consumo">${svg('calor', 18)}</button>
@@ -105,7 +105,7 @@ export function inspector(K) {
     I.num = new Map(I.eqs.map((m, k) => [m.userData.eqDoc.iid, k + 1]));
     if (!I.sel || !I.eqs.some(m => m.userData.eqDoc.iid === I.sel)) I.sel = I.eqs.length ? I.eqs[0].userData.eqDoc.iid : null;
     { const pm = !!(K.host && K.host.moverEq && I.rackU), b = $('.ins-mover'); if (b) b.hidden = !pm; const sp = $('.ins-sepm'); if (sp) sp.hidden = !pm; if (!pm) I.mover = false; }
-    aplicarTodo(); riel(); ficha(); titulo(); }
+    aplicarTodo(); riel(); ficha(); titulo(); requestAnimationFrame(acomodarTabs); }
   const doc = m => m.userData.eqDoc;
   function titulo() { const p = I.p, q = I.rackU, n = I.eqs.length, us = I.eqs.reduce((s, m) => s + (doc(m).U || 0), 0), CL = { piso: 'Rack de piso', pared: 'Rack de pared', abierto: 'Rack abierto' };
     $('#insNom').textContent = p.nombre || (p.t === 'rack' ? 'Rack' : 'Gabinete'); $('#insSub').textContent = [p.t === 'rack' ? (CL[p.clase || 'piso'] || 'Rack') + (q ? ' · ' + q.cap + 'U' : '') : 'Gabinete', n ? n + (n === 1 ? ' equipo' : ' equipos') : 'Sin equipos documentados'].join(' · ');
@@ -285,6 +285,19 @@ export function inspector(K) {
   // ---------- paneles en el celular: hojas de abajo ----------
   function hoja(k) { I.hoja = I.hoja === k ? null : k; I.el.dataset.hoja = I.hoja || ''; for (const b of I.el.querySelectorAll('[data-hoja]')) b.setAttribute('aria-pressed', b.dataset.hoja === I.hoja); setTimeout(corrimiento, 0); }
 
+  function acomodarTabs() { if (!I || !I.el) return; const nav = $('.ins-tabs'), tit = $('.ins-tit'), der = $('.ins-bar-d'), mas = $('.ins-mas'); if (!nav || !tit || !der) return;
+    const T = [...nav.querySelectorAll('[data-tab], [data-a="doc"]')]; for (const b of T) b.hidden = false; if (mas) mas.hidden = true; nav.classList.remove('apretado', 'corre'); nav.style.left = nav.style.maxWidth = ''; menuTabs(false);
+    if (innerWidth < 760) return;
+    const B = I.el.getBoundingClientRect(), pill = $('.ins-pill'), pr = pill && pill.offsetWidth ? pill.getBoundingClientRect().right : 0, L = Math.max(tit.getBoundingClientRect().right, pr) + 14, R = der.getBoundingClientRect().left - 14, hueco = R - L;
+    let w = nav.scrollWidth; if (w > hueco) { nav.classList.add('apretado'); w = nav.scrollWidth; }
+    // lo que no entra pasa a «Más», de atrás para adelante; la pestaña elegida queda siempre a la vista
+    if (w > hueco && mas) { mas.hidden = false; for (let k = T.length - 1; k >= 1 && nav.scrollWidth > hueco; k--) if (T[k].getAttribute('aria-selected') !== 'true') T[k].hidden = true; w = nav.scrollWidth; }
+    if (w > hueco) { nav.classList.add('corre'); nav.style.maxWidth = Math.max(140, hueco) + 'px'; w = Math.max(140, hueco); }
+    const c = B.left + B.width / 2, x = Math.min(Math.max(c - w / 2, L), R - w); nav.style.left = (x - B.left) + 'px'; }
+  function menuTabs(on) { const m = $('.ins-tabmenu'), mas = $('.ins-mas'); if (!m || !mas) return; if (!on) { m.hidden = true; mas.setAttribute('aria-expanded', 'false'); return; }
+    const ocultas = [...I.el.querySelectorAll('.ins-tabs [data-tab][hidden], .ins-tabs [data-a="doc"][hidden]')]; if (!ocultas.length) return;
+    m.innerHTML = ocultas.map(b => `<button role="menuitem" data-ir="${b.dataset.tab || b.dataset.a}">${esc(b.textContent.trim())}</button>`).join(''); m.hidden = false; mas.setAttribute('aria-expanded', 'true');
+    const r = mas.getBoundingClientRect(), B = I.el.getBoundingClientRect(); m.style.top = (r.bottom - B.top + 8) + 'px'; m.style.left = Math.max(8, Math.min(r.right - B.left - m.offsetWidth, B.width - m.offsetWidth - 8)) + 'px'; }
   // ---------- mover equipos de U (en el 3D o en la lista) ----------
   // La app guarda el cambio (host.moverEq) y la maqueta rearma el rack (K.rehacerDoc); acá se valida que entre y se puede deshacer.
   function aviso(t) { let d = $('.ins-aviso'); if (!t) { if (d) d.remove(); return; } if (!d) { d = document.createElement('div'); d.className = 'ins-aviso ins-p'; d.setAttribute('role', 'status'); I.el.appendChild(d); } d.textContent = t; clearTimeout(I.avT); I.avT = setTimeout(() => { if (d.isConnected && !I.mover) d.remove(); }, 4200); }
@@ -342,12 +355,15 @@ export function inspector(K) {
     for (const o of J.cerr) o.visible = true; for (const m of J.cables) m.visible = true; for (const o of J.ocultos) o.visible = true; if (J.aro) J.aro.visible = true; conBruma(); scene.remove(J.estudio);
     J.estudio.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } });
     motor.despues.splice(motor.despues.indexOf(etiquetas) >>> 0, 1); motor.cada.splice(motor.cada.indexOf(J.cada) >>> 0, 1); motor.alTema.splice(motor.alTema.indexOf(J.tema) >>> 0, 1);
-    cam.clearViewOffset(); cam.updateProjectionMatrix(); removeEventListener('keydown', J.tecla, true); if (J.agarre) canvas.removeEventListener('pointerdown', J.agarre, true); removeEventListener('resize', J.rs); J.el.remove(); document.documentElement.classList.remove('inspector'); I = null;
+    cam.clearViewOffset(); cam.updateProjectionMatrix(); removeEventListener('keydown', J.tecla, true); if (J.ro) J.ro.disconnect(); if (J.cierraMenu) canvas.removeEventListener('pointerdown', J.cierraMenu); if (J.agarre) canvas.removeEventListener('pointerdown', J.agarre, true); removeEventListener('resize', J.rs); J.el.remove(); document.documentElement.classList.remove('inspector'); I = null;
     if (!sinVolver) { motor.ir({ tx: J.C0.tx, tz: J.C0.tz, ty: J.C0.ty || 0, yaw: J.C0.yaw, pitch: J.C0.pitch, d: J.C0.d }, 0.8); if (K.alCerrar) K.alCerrar(J.p); } motor.dirty = true; }
 
   function eventos() { const el = I.el;
-    el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !I) return; const a = b.dataset.a;
-      if (b.dataset.tab) { pestana(b.dataset.tab); return; } if (b.dataset.cat) { const k = b.dataset.cat; if (I.sinCat.has(k)) I.sinCat.delete(k); else I.sinCat.add(k); b.setAttribute('aria-pressed', !I.sinCat.has(k)); I.etqK = ''; motor.dirty = true; return; }
+    canvas.addEventListener('pointerdown', I.cierraMenu = () => menuTabs(false));
+    el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !I) return; const a = b.dataset.a; if (!b.closest('.ins-tabmenu') && a !== 'tabmas') menuTabs(false);
+      if (b.dataset.ir) { menuTabs(false); const o = I.el.querySelector(`.ins-tabs [data-tab="${b.dataset.ir}"], .ins-tabs [data-a="${b.dataset.ir}"]`); if (o) o.click(); return; }
+      if (a === 'tabmas') { menuTabs(b.getAttribute('aria-expanded') !== 'true'); return; }
+      if (b.dataset.tab) { pestana(b.dataset.tab); acomodarTabs(); return; } if (b.dataset.cat) { const k = b.dataset.cat; if (I.sinCat.has(k)) I.sinCat.delete(k); else I.sinCat.add(k); b.setAttribute('aria-pressed', !I.sinCat.has(k)); I.etqK = ''; motor.dirty = true; return; }
       if (b.dataset.cable != null) { const i = +b.dataset.cable; resaltar(I.cableSel === i ? null : i); for (const x of el.querySelectorAll('[data-cable]')) x.setAttribute('aria-pressed', +x.dataset.cable === I.cableSel); return; }
       if (a === 'tema' && motor.ponerTema) { motor.ponerTema(motor.tema === 'oscuro' ? 'claro' : 'oscuro'); return; } if (a === 'foto') { foto(); return; }
       if (a === 'full') { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (e) {} return; }
@@ -381,7 +397,9 @@ export function inspector(K) {
       addEventListener('pointermove', mv, true); addEventListener('pointerup', up, true); addEventListener('pointercancel', up, true); });
     el.addEventListener('click', e => { if (I && I.sinClic) { e.stopPropagation(); e.preventDefault(); I.sinClic = false; } }, true);
     I.agarre = agarre; canvas.addEventListener('pointerdown', agarre, true); el.querySelector('#insRiel').addEventListener('pointerdown', rielArr);
-    addEventListener('keydown', I.tecla, true); I.rs = () => { if (I) { corrimiento(); I.etqK = ''; } }; addEventListener('resize', I.rs); botonArmar(); }
+    // las pestañas van en el hueco entre el título y los botones de la derecha: centradas si entran, más apretadas si no, y si igual no entran se corren de costado
+    I.ro = new ResizeObserver(() => acomodarTabs()); for (const x of [el.querySelector('.ins-tit'), el.querySelector('.ins-bar-d'), el]) if (x) I.ro.observe(x);
+    addEventListener('keydown', I.tecla, true); I.rs = () => { if (I) { corrimiento(); I.etqK = ''; acomodarTabs(); } }; addEventListener('resize', I.rs); botonArmar(); }
 
   // un toque en la maqueta mientras está abierto: elige el equipo que se toca (y no deja que la maqueta haga otra cosa)
   function tocar(e) { if (!I) return false; const hc = I.capas.cables && motor.tocar(e.clientX, e.clientY, I.cables.filter(m => m.visible && m.userData.cableI != null))[0], he = motor.tocar(e.clientX, e.clientY, I.eqs.concat(I.EG ? [...I.EG.values()] : []))[0];
