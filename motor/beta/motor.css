@@ -368,3 +368,7 @@ html[data-tema=oscuro] .ins-p{box-shadow:inset 0 1px 0 var(--ih),0 24px 60px -16
 .ins-mov{margin-top:10px}.ins-mov .ins-b{height:34px}
 html.inspector canvas.lleva{cursor:grabbing}
 @media (max-width:759px){.ins-aviso{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
+/* inspector: Editar igual que el de la maqueta */
+.ins-editar{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:12px;border:0;background:var(--acc);color:var(--acc-ink);font-weight:700;font-size:13.5px;margin-right:4px}
+.ins-editar[aria-pressed="true"]{box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 30%,transparent)}
+@media (max-width:759px){.ins-editar span{display:none}.ins-editar{padding:0 10px}}

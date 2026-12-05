@@ -168,7 +168,8 @@ export function crearMotor(canvas, o = {}) {
     const conShift = e.pointerType === 'mouse' && motor.pintaConShift && motor.pintaConShift();
     if (e.button === 0 && (conShift ? e.shiftKey : !e.shiftKey) && motor.agarrar && motor.agarrar(e)) { arr = { editor: true }; return; }
     // gira: clic derecho, ruedita, Ctrl o Alt + arrastrar (en la Mac, Ctrl + clic es el clic derecho); caminando, cualquier arrastre mira alrededor
-    const orb = !!motor.orbita, girar = orb ? e.button === 0 && !e.shiftKey : e.button === 2 || e.button === 1 || (e.button === 0 && (e.ctrlKey || (e.altKey && !motor.editando) || motor.caminando || motor.mirando));
+    // los mismos comandos en la maqueta y en el inspector: arrastrar mueve la vista; clic derecho, ruedita, Ctrl o Alt + arrastrar giran
+    const orb = !!motor.orbita, girar = e.button === 2 || e.button === 1 || (e.button === 0 && (e.ctrlKey || (e.altKey && !motor.editando) || motor.caminando || motor.mirando));
     arr = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, girar, panO: orb && !girar, btn: e.button, p: girar || orb ? null : motor.enPiso(e.clientX, e.clientY), mov: 0, t: performance.now() }; canvas.classList.add('arrastra');
     // con el dedo, editando: mantener apretado sobre una pieza la agarra (un arrastre corto sobre algo sin elegir mueve la vista, no la pieza)
     clearTimeout(largo); if (e.pointerType === 'touch' && motor.editando && motor.agarrarLargo) { const a0 = arr; largo = setTimeout(() => { if (arr === a0 && a0.mov < 8 && dedos.size === 1 && motor.agarrarLargo(e)) { arr = { editor: true }; frena(); canvas.classList.remove('arrastra'); try { navigator.vibrate && navigator.vibrate(12); } catch (err) {} motor.dirty = true; } }, 380); } });
@@ -193,7 +194,6 @@ export function crearMotor(canvas, o = {}) {
         Object.assign(gesto, { d, ang, mx, my }); return; }
       if (gesto.modo === 'pellizco') { const p0 = motor.caminando || motor.orbita ? null : motor.enPiso(gesto.mx, gesto.my); zoomHacia(gesto.d / d, motor.caminando ? null : mx, my); if (!gesto.giro && Math.abs(vuelta(ang - gesto.ang0)) > 0.2) gesto.giro = true;
         if (gesto.giro) C.yaw -= vuelta(ang - gesto.ang); ubicarCam(); const p1 = p0 && motor.enPiso(mx, my); if (p0 && p1) { C.tx += p0.x - p1.x; C.tz += p0.z - p1.z; } }
-      else if (motor.orbita) panO(mx - gesto.mx, my - gesto.my);
       else { if (gesto.eje !== 'y') C.yaw -= (mx - gesto.mx) * 0.006; if (gesto.eje !== 'x') C.pitch = incl(C.pitch + (my - gesto.my) * 0.004); }
       Object.assign(gesto, { d, ang, mx, my }); motor.dirty = true; } }
   const fin = e => { const tenia = dedos.has(e.pointerId); dedos.delete(e.pointerId); if (dedos.size < 2) gesto = null; canvas.classList.remove('arrastra'); clearTimeout(largo);
