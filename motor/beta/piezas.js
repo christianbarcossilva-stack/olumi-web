@@ -2297,15 +2297,20 @@ function armarPlano(g, p, M, nv, sc) { const L = p.ancho, W = p.fondo, hp = p.al
     lleno(s, len); }
   // escalera en U: primer tramo por el carril A desde la llegada hasta la meseta, meseta a media altura, segundo tramo por el carril B hasta el piso de arriba
   if (E) for (let k = 0; k < N - 1; k++) { const yb = k * hp, ym = yb + hp / 2, xm0 = X(E.meseta[0]), xm1 = X(E.meseta[1]), xl = X(E.llegada[0]), [a0, a1] = E.uA.map(Z), [b0, b1] = E.uB.map(Z), run = xl - xm1, n = Math.max(6, Math.round(hp / 2 / 0.17)), tr = run / n;
-    const it = []; for (let i = 0; i < n; i++) { const yt = (i + 1) * hp / 2 / n; it.push([xl - (i + 0.5) * tr, yb + yt / 2, (a0 + a1) / 2, 0, tr, yt, a1 - a0]); it.push([xm1 + (i + 0.5) * tr, ym + yt / 2 - hp / 4, (b0 + b1) / 2, 0, tr, yt + hp / 2, b1 - b0]); }
+    // cada tramo es una losa con escalones (abajo queda hueco, como una escalera de hormigón), no un bloque macizo hasta el piso
+    const it = [], losa = hp / 2 / n + 0.16; for (let i = 0; i < n; i++) { const yt = (i + 1) * hp / 2 / n, ha = Math.min(yt, losa), hb = Math.min(yt + hp / 2, losa); it.push([xl - (i + 0.5) * tr, yb + yt - ha / 2, (a0 + a1) / 2, 0, tr, ha, a1 - a0]); it.push([xm1 + (i + 0.5) * tr, ym + yt - hb / 2, (b0 + b1) / 2, 0, tr, hb, b1 - b0]); }
+    // pasamanos del lado de adentro de cada tramo (el hueco entre los dos carriles queda abierto, sin pared)
+    if (Math.abs((a0 < b0 ? b0 - a1 : a0 - b1)) > 0.08) { const up = new THREE.Vector3(0, 1, 0), mP = M.mBar, za = a0 < b0 ? a1 - 0.04 : a0 + 0.04, zb = a0 < b0 ? b0 + 0.04 : b1 - 0.04;
+      const caño = (P0, P1, r) => { const d = P1.clone().sub(P0), m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, d.length(), 8), mP); m.position.copy(P0).add(P1).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(up, d.normalize()); m.userData.noChoca = true; m.userData.nivel = k; g.add(m); };
+      for (const [z, x0, y0, x1, y1] of [[za, xl, yb, xm1, ym], [zb, xm1, ym, xl, yb + hp]]) { const V = (x, y) => new THREE.Vector3(x, y, z); caño(V(x0, y0 + 0.9), V(x1, y1 + 0.9), 0.022);
+        for (let t = 0; t <= 1.001; t += 1 / Math.max(1, Math.round(Math.abs(x1 - x0) / 1.1))) { const x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t; caño(V(x, y), V(x, y + 0.92), 0.016); } } }
     const Lt = lote(g, CAJA, M.mEsc, it); if (Lt) { Lt.userData.noChoca = true; Lt.userData.nivel = k; }
     sc(nv(k, caja(g, xm0, ym - 0.2, Math.min(a0, b0), xm1, ym, Math.max(a1, b1), M.mEsc)));
     suelos.push({ rampa: true, x0: xm1, x1: xl, z0: a0, z1: a1, xa: xl, xb: xm1, y0: yb, y1: ym }, { x0: xm0, x1: xm1, z0: Math.min(a0, b0), z1: Math.max(a1, b1), y: ym }, { rampa: true, x0: xm1, x1: xl, z0: b0, z1: b1, xa: xm1, xb: xl, y0: ym, y1: yb + hp });
     // baranda del piso de arriba alrededor del hueco: del lado del pasillo, sobre el carril A en la llegada, y entre carriles
     // (el carril A puede quedar de cualquiera de los dos lados: el pasillo está del lado de afuera de A y el hueco entre carriles, del lado de adentro)
     const ya = yb + hp, aMenor = a0 < b0, uP = aMenor ? a0 : a1, g0 = aMenor ? a1 : b1, g1 = aMenor ? b0 : a0; nv(k + 1, caja(g, xm0, ya, aMenor ? uP - 0.06 : uP, xl, ya + 1.0, aMenor ? uP : uP + 0.06, M.mBar, false)); nv(k + 1, caja(g, xl - 0.05, ya, a0, xl, ya + 1.0, a1, M.mBar, false));
-    nv(k + 1, caja(g, xm1, ya, g0, xl, ya + 1.0, g1, M.mBar, false));
-    nv(k, caja(g, xm1, yb, g0, xl, yb + hp / 2 + 1.0, g1, M.mEsc, false)); }
+    { const gm = (g0 + g1) / 2; nv(k + 1, caja(g, xm1, ya, gm - 0.025, xl, ya + 1.0, gm + 0.025, M.mBar, false)); } }   // entre carriles: baranda fina arriba; abajo el hueco queda abierto (sin muro)
   // techo: pretil oscuro y turbina de ventilación
   const Ht = N * hp; for (const [a, b, c, d] of [[-L / 2, -W / 2, L / 2, -W / 2 + 0.2], [-L / 2, W / 2 - 0.2, L / 2, W / 2], [-L / 2, -W / 2, -L / 2 + 0.2, W / 2], [L / 2 - 0.2, -W / 2, L / 2, W / 2]]) { nv(N, caja(g, a, Ht - 0.6, b, c, Ht + 0.05, d, M.mFr)); nv(N, caja(g, a, Ht + 0.05, b, c, Ht + 0.9, d, M.mFach)); }
   nv(N, cil(g, L / 2 - 2, Ht, -W / 2 + 1.5, 0.08, 0.7, mat('#9aa0a6', { metalness: 0.6, roughness: 0.4 }))); nv(N, cil(g, L / 2 - 2, Ht + 0.7, -W / 2 + 1.5, 0.28, 0.4, mat('#b9bec3', { metalness: 0.7, roughness: 0.35 }), BOLA));
