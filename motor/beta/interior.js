@@ -176,6 +176,16 @@ export function rackDoc(g, p, D, ctx, o) { const { a, f, b, h, clase } = o, cap 
   const canal = (x, sg) => (x < 0 ? -1 : 1) * xV, zC = zf + 0.002;
   const guiaV = (sa, sb, A, B, n) => { if (!hayV || A.N.z <= 0 || B.N.z <= 0 || Math.abs(sa.y - sb.y) < 0.16) return null; const xc = canal((sa.x + sb.x) / 2) + ((n * 13) % 7 - 3) * 0.0018, z = zC + ((n * 7) % 5 - 2) * 0.0016, su = sb.y > sa.y ? 1 : -1;
     return [V(sa.x + (xc - sa.x) * 0.35, sa.y - 0.01, sa.z + 0.03), V(xc, sa.y + su * 0.015, z), V(xc, sb.y - su * 0.015, z), V(sb.x + (xc - sb.x) * 0.35, sb.y - 0.01, sb.z + 0.03)]; };
+  // ruta prolija de un patch cord por delante: sale al organizador horizontal más cercano, va por sus aros hasta el canal vertical, baja (o sube) por adentro del canal
+  // y entra al organizador horizontal del otro equipo; nunca cruza derecho por delante de los equipos. Si los dos están junto al mismo organizador, va solo por ese.
+  const ruta = (sa, sb, A, B, n) => { if (!hayV || A.N.z <= 0 || !B || B.N.z <= 0) return null; const OF = ORG.filter(q => q.sg > 0), cerc = y => OF.slice().sort((q, r) => Math.abs(q.y - y) - Math.abs(r.y - y))[0];
+    let oa = cerc(sa.y), ob = cerc(sb.y); if (oa && Math.abs(oa.y - sa.y) > 0.16) oa = null; if (ob && Math.abs(ob.y - sb.y) > 0.16) ob = null;
+    if (Math.abs(sa.y - sb.y) < 0.03 && !oa) return null; if (oa && ob && oa === ob) return guia(sa, sb, A, B, n);
+    const j = ((n * 37) % 9 - 4) * 0.0016, xc = canal((sa.x + sb.x) / 2) + ((n * 13) % 7 - 3) * 0.0018, zc = zC + ((n * 7) % 5 - 2) * 0.0016, sx = Math.sign(xc);
+    const tramo = (s, o, ida) => { if (!o) return [V(s.x + (xc - s.x) * 0.35, s.y - 0.008, s.z + 0.03), V(xc - sx * 0.01, s.y - 0.012, zc + 0.006)];
+      const zr = o.z + (0.012 + Math.abs(j)), yr = o.y + j * 0.8, P = [V(s.x, s.y + (o.y > s.y ? 0.012 : -0.012), s.z + 0.035), V(cerca(s.x), yr, zr), V(sx * 0.2, yr, zr), V(xc - sx * 0.008, yr, zc + 0.004)]; return ida ? P : P.reverse(); };
+    const ya = oa ? oa.y + j * 0.8 : sa.y - 0.012, yb2 = ob ? ob.y + j * 0.8 : sb.y - 0.012, su = Math.sign(yb2 - ya) || -1;
+    return [...tramo(sa, oa, true), V(xc, ya + su * 0.012, zc), V(xc, yb2 - su * 0.012, zc), ...tramo(sb, ob, false)]; };
   const piezas = [], PT = new Map(), EQ = new Map(), EG = new Map();
   for (const it of D.items) { const y1 = yTop - (it.u - 1) * U, y0 = y1 - it.U * U + 0.0008, atras = it.lado === 't', comp = it.prof === 'completa', fondoEq = comp ? (zf - zb) - 0.01 : it.eq && ['ppc', 'ppf', 'org', 'tapa'].includes(it.eq.fam) ? (it.eq.fam === 'tapa' ? 0.02 : it.eq.fam === 'org' ? 0.03 : 0.11) : Math.min(0.42, (zf - zb) * 0.55);
     const zc = atras ? zb : zf, sgn = atras ? -1 : 1, hecho = frenteHecho(D, it, 482.6, (y1 - y0) * 1000), fr = hecho || matFrente(), la = matLado(), ore = matLado(), ge = new THREE.Group(); ge.userData.eqIid = it.iid; g.add(ge); EG.set(it.iid, ge);
@@ -186,13 +196,13 @@ export function rackDoc(g, p, D, ctx, o) { const { a, f, b, h, clase } = o, cap 
     if (!it.apo) { const tr = traseraHecha(D, it, 440, (y1 - y0) * 1000), cu = sombra(new THREE.Mesh(CUBO, tr ? [la, la, la, la, sgn > 0 ? la : tr, sgn > 0 ? tr : la] : la)); cu.scale.set(0.44, (y1 - y0) - 0.002, fondoEq); cu.position.set(0, (y0 + y1) / 2, zc - sgn * fondoEq / 2); ge.add(cu); }
     else { caja(-0.22, y0, zc - sgn * 0.35, 0.22, y0 + 0.004, zc, acero, ge); }   // bandeja fija
     detalles(ge, it, y0, y1, zc, sgn);
-    pan.userData.eqDoc = { cid: D.cid, iid: it.iid, nom: it.nom, tipo: it.tipo, u: it.u, U: it.U, fam: it.eq ? it.eq.fam : '', marca: it.eq ? it.eq.marca : '', modelo: it.eq ? it.eq.modelo : '', info: it.info || null, sgn, comp, lugar: (it.U > 1 ? 'U' + it.u + ' a U' + (it.u + it.U - 1) : 'U' + it.u) + (atras ? ' · atrás' : '') + (comp ? ' · rack completo' : ' · medio rack'), medida: '', mal: '' };
+    pan.userData.eqDoc = { cid: D.cid, iid: it.iid, nom: it.nom, tipo: it.tipo, u: it.u, U: it.U, fam: it.eq ? it.eq.fam : '', marca: it.eq ? it.eq.marca : '', modelo: it.eq ? it.eq.modelo : '', info: it.info || null, sgn, comp, lugar: (it.U > 1 ? 'U' + (cap - it.u - it.U + 2) + ' a U' + (cap - it.u + 1) : 'U' + (cap - it.u + 1)) + (atras ? ' · atrás' : '') + (comp ? ' · rack completo' : ' · medio rack'), medida: '', mal: '' };
     piezas.push(pan); if (hecho) { la.color.set(cuerpoDe(it.eq)).multiplyScalar(0.8); ore.color.set(cuerpoDe(it.eq)); } else pintar(D, it.hoja || 0, it.r, [fr], [la, ore], !it.apo, ctx); }
   // cables: los que salen bajan por el costado izquierdo hasta el piso del rack; los de boca a boca pasan por el organizador más cercano
   cablear(g, D, PT, EQ, (sa, A) => { if (hayV && A.N.z > 0) { const jit = k => ((Math.sin(sa.x * 91.7 + sa.y * 47.3 + k * 13.1) * 43758.5453) % 1 + 1) % 1 - 0.5, xc = canal(sa.x) + jit(1) * 0.006, z = zC + jit(2) * 0.005; return [V(sa.x + (xc - sa.x) * 0.4, sa.y - 0.012, sa.z + 0.028), V(xc, sa.y - 0.03, z), V(xc, (sa.y + yb) / 2, z), V(xc, yb + 0.02, z), V(xc * 0.96, yb - 0.04, zf - 0.08)]; }
     return [V(-0.215, sa.y - 0.02, sa.z + A.N.z * 0.05), V(-0.228, (sa.y + yb) / 2, sa.z + A.N.z * 0.04), V(-0.232, yb - 0.02, sa.z)]; }, (sa, sb, A, B, n, pw) => { if (pw) { if (!hayV || A.N.z <= 0) return null; const xc = xV + ((n * 11) % 5 - 2) * 0.002, z = zC - 0.004 - ((n * 7) % 3) * 0.002;   // los de poder suben por el canal de la derecha y entran por el costado
     return [V(sa.x + (xc - sa.x) * 0.5, sa.y - 0.008, sa.z + 0.02), V(xc, sa.y, z), V(xc, sb.y, z), V(xc - 0.012, sb.y, Math.min(z - 0.05, sb.z + 0.08)), V(sb.x + 0.012, sb.y, sb.z + 0.01)]; }
-    return guia(sa, sb, A, B, n) || guiaV(sa, sb, A, B, n); });
+    return ruta(sa, sb, A, B, n) || guia(sa, sb, A, B, n) || guiaV(sa, sb, A, B, n); });
   // cableado horizontal: de atrás de cada patchera sale un cable por boca hasta el costado de atrás, se juntan en una boa atada con abrojos y entra por el techo o por el piso (D.entrada)
   { const { b } = o, piso = D.entrada === 'piso', xs = -(xP - 0.03), zR = clase === 'abierto' ? zb - 0.04 : -f / 2 + 0.085, yE = piso ? (clase === 'pared' ? b - 0.05 : b - 0.08) : b + h + 0.18, M_UTP = new THREE.MeshStandardMaterial({ color: '#4f7cc4', roughness: 0.6 }), M_ABR = new THREE.MeshStandardMaterial({ color: '#111315', roughness: 0.9 });
     const tub = (P, r, m, seg = 24) => { const t = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P, false, 'catmullrom', 0.4), seg, r, 7), m); t.castShadow = true; t.userData.cable = 1; t.userData.boa = 1; g.add(t); return t; };
