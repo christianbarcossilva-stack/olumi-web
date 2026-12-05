@@ -8,7 +8,7 @@
 //                 que se mueve con todo lo que tiene adentro (Alt lo mueve solo) y gira con R , y .
 // Imán: las puntas se pegan a esquinas y paredes que ya existen y, si no, a la grilla de 25 cm (Alt: libre).
 import { THREE } from './nucleo.js?v=23';
-import { ABERTURAS, PAREDES, areaSig, centro, cotaEn, nivelDe } from './piezas.js?v=108';
+import { ABERTURAS, PAREDES, areaSig, centro, cotaEn, nivelDe } from './piezas.js?v=109';
 
 export function construir(M) {
   const { motor, TIPOS, objs } = M, esMuro = p => !!p && (p.t === 'pared' || p.t === 'recinto');
@@ -50,7 +50,7 @@ export function construir(M) {
   const celdaDe = (L, x, z) => { const c = L.celda || 5; return [Math.floor((x - (L.x || 0)) / c), Math.floor((z - (L.z || 0)) / c)]; };
   function losaNueva(x, z) { const b = T.base || {}, c = b.celda || 5;
     const L = { id: M.nuevoId('losas'), t: 'losas', mat: b.mat || 'hormigon', celda: c, x: 0, z: 0, celdas: [] }; M.E.piezas.push(L); return L; }
-  function losaPinta(L, cel, borra) { const k = cel.join(','), C = L.celdas, i = C.findIndex(q => q[0] === cel[0] && q[1] === cel[1]); if (borra) { if (i < 0) return false; C.splice(i, 1); return true; } if (i >= 0) return false; C.push(cel); return true; }
+  function losaPinta(L, cel, borra) { const C = L.celdas, i = C.findIndex(q => q[0] === cel[0] && q[1] === cel[1]); if (borra) { if (i < 0) return false; C.splice(i, 1); return true; } if (i >= 0) return false; C.push(cel); return true; }
   function losaPaso(e, p) { const A = T.pint; if (!A) return; const cel = celdaDe(A.L, p.x, p.z); let cambio = false;
     { A.L.celdas = A.antes.map(q => [...q]); const [i0, j0] = A.c0; for (let i = Math.min(i0, cel[0]); i <= Math.max(i0, cel[0]); i++) for (let j = Math.min(j0, cel[1]); j <= Math.max(j0, cel[1]); j++) losaPinta(A.L, [i, j], A.borra); cambio = true;
       const c = A.L.celda || 5; medir(`${Math.abs(cel[0] - i0) + 1} × ${Math.abs(cel[1] - j0) + 1} losas · ${fmt((Math.abs(cel[0] - i0) + 1) * c)} × ${fmt((Math.abs(cel[1] - j0) + 1) * c)} m`, p.x, p.z, 1); }

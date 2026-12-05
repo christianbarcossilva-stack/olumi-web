@@ -232,7 +232,7 @@ html[data-tema=oscuro] #mcl .mmini{background:radial-gradient(120% 90% at 50% 10
 
 #minfo .macc{margin:8px 4px 2px 0}#minfo .macc.uno{grid-template-columns:1fr}#minfo .macc .mbtn{height:36px;font-weight:600}
 /* ---------- Inspector de racks y gabinetes (3/12): vidrio con el acento de la app y una onda de firma ---------- */
-html.inspector .mbar,html.inspector #minfo,html.inspector #mtool,html.inspector #mlbl,html.inspector #mhint,html.inspector #mcapas,html.inspector .mjuego,html.inspector #mcat,html.inspector #meq{display:none!important}
+html.inspector .mbar,html.inspector #minfo,html.inspector #mtool,html.inspector #mlbl,html.inspector #mhint,html.inspector #mcapas,html.inspector #mcat,html.inspector #meq{display:none!important}
 .minsp{--ip:linear-gradient(160deg,rgba(255,255,255,.80),rgba(244,248,250,.62));--ib:rgba(255,255,255,.7);--ih:rgba(255,255,255,.9);--isel:color-mix(in srgb,var(--acc) 12%,transparent);--ifill:rgba(20,40,55,.05);position:fixed;inset:0;z-index:20;pointer-events:none;font:13px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
 html[data-tema=oscuro] .minsp{--ip:linear-gradient(160deg,rgba(30,39,46,.80),rgba(14,20,25,.66));--ib:rgba(255,255,255,.08);--ih:rgba(255,255,255,.07);--ifill:rgba(255,255,255,.06)}
 .minsp>*{pointer-events:auto}.minsp .ins-lin,.minsp .ins-etqs{pointer-events:none}

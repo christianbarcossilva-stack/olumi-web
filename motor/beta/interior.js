@@ -5,7 +5,7 @@
 // la pieza deja en userData.hoja = { piv, ang } y la maqueta la gira (ctx.abiertaCab dice cómo está). Estas piezas no se aplanan (sinAplanar):
 // la puerta y cada equipo siguen siendo cosas sueltas.
 import * as THREE from 'three';
-import { frente as frenteMano, tapa as tapaMano, trasera as traseraMano, cuerpoDe } from './frentes.js?v=5';
+import { frente as frenteMano, tapa as tapaMano, trasera as traseraMano, cuerpoDe } from './frentes.js?v=6';
 
 const CUBO = new THREE.BoxGeometry(1, 1, 1);
 const sombra = m => { m.castShadow = m.receiveShadow = true; return m; };
@@ -138,7 +138,7 @@ export function gabineteDoc(g, p, D, ctx, o) { const { b, z0, chapaM, pieza, tra
 const TORN = new THREE.CylinderGeometry(0.0033, 0.0033, 0.0028, 14); TORN.rotateX(Math.PI / 2);
 const arco = (r, t) => { const g = new THREE.TorusGeometry(r, t, 8, 24, Math.PI); g.rotateZ(-Math.PI / 2); g.rotateY(-Math.PI / 2); return g; };   // medio aro que sale para adelante (+z)
 const AROV = (() => { const g = new THREE.TorusGeometry(0.019, 0.003, 8, 24, Math.PI); g.rotateX(Math.PI / 2); return g; })();   // aro del organizador vertical: abraza el canal de costado, abierto hacia atrás
-const ARO = arco(0.0165, 0.0026), M_TORN = new THREE.MeshStandardMaterial({ color: '#c8cdd2', roughness: 0.28, metalness: 0.9 }), M_ARO = new THREE.MeshStandardMaterial({ color: '#17191c', roughness: 0.62, metalness: 0.1 });
+const M_TORN = new THREE.MeshStandardMaterial({ color: '#c8cdd2', roughness: 0.28, metalness: 0.9 }), M_ARO = new THREE.MeshStandardMaterial({ color: '#17191c', roughness: 0.62, metalness: 0.1 });
 const M_MAN = new THREE.MeshStandardMaterial({ color: '#b9c0c6', roughness: 0.25, metalness: 0.85 }), MANIJAS = new Map();
 const PARANTE = new Map(); function paranteTx(cap) { if (PARANTE.has(cap)) return PARANTE.get(cap); const px = 22, c = document.createElement('canvas'); c.width = 40; c.height = cap * px * 3; const x = c.getContext('2d');
   x.fillStyle = '#4a5158'; x.fillRect(0, 0, c.width, c.height); for (let i = 0; i < cap * 3; i++) { const y = i * px + px / 2; x.fillStyle = '#0d0f11'; x.fillRect(20, y - 6, 12, 12); x.fillStyle = 'rgba(255,255,255,.18)'; x.fillRect(20, y + 6, 12, 1.5); }
@@ -156,7 +156,7 @@ function detalles(ge, it, y0, y1, zc, sgn) { const fam = it.eq && it.eq.fam, h =
     IM.castShadow = true; ge.add(IM); const t = new THREE.Mesh(CUBO, M_TAPA); t.scale.set(0.438, Math.max(0.02, h - 0.012), 0.004); t.position.set(0, (y0 + y1) / 2, zc + sgn * (dz + 0.002)); t.castShadow = true; t.userData.tapaOrg = 1; ge.add(t);
     for (const s2 of [-1, 1]) { const b2 = new THREE.Mesh(CUBO, M_ARO); b2.scale.set(0.006, h - 0.004, dz); b2.position.set(s2 * 0.221, (y0 + y1) / 2, zc + sgn * dz / 2); ge.add(b2); } } }
 const DEDO = new THREE.BoxGeometry(0.011, 0.008, 0.05), M_TAPA = new THREE.MeshStandardMaterial({ color: '#1d2024', roughness: 0.55, metalness: 0.2 });
-export function rackDoc(g, p, D, ctx, o) { const { a, f, b, h, clase } = o, cap = D.cap, U = 0.04445, yTop = o.yTop, zf = f / 2 - (clase === 'abierto' ? f / 2 - 0.04 : 0.09), zb = clase === 'abierto' ? -0.04 : -f / 2 + 0.07;
+export function rackDoc(g, p, D, ctx, o) { const { a, f, h, clase } = o, cap = D.cap, U = 0.04445, yTop = o.yTop, zf = f / 2 - (clase === 'abierto' ? f / 2 - 0.04 : 0.09), zb = clase === 'abierto' ? -0.04 : -f / 2 + 0.07;
   const acero = new THREE.MeshStandardMaterial({ color: '#2b3035', roughness: 0.45, metalness: 0.6 }), perfo = new THREE.MeshStandardMaterial({ color: '#3a4047', roughness: 0.45, metalness: 0.55 }), numerado = new THREE.MeshStandardMaterial({ color: '#ffffff', map: paranteTx(cap), roughness: 0.45, metalness: 0.5 });
   const caja = (x0, y0, z0, x1, y1, z1, m, en = g) => { const k = sombra(new THREE.Mesh(CUBO, m)); k.scale.set(Math.max(0.001, x1 - x0), Math.max(0.001, y1 - y0), Math.max(0.001, z1 - z0)); k.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); en.add(k); return k; };
   // parantes de 19" (adelante y, si no es abierto, atrás) con sus agujeros y el número de cada U
