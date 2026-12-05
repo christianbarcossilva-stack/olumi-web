@@ -703,7 +703,7 @@ function camPlanta(I, c) { // de arriba: el abanico con los rangos de distancia
     <rect x="${cx - 14}" y="${cy - 6}" width="16" height="12" rx="3" fill="currentColor"/></g></svg>`; }
 function camPerfil(I, c) { // de costado: la altura, para dónde mira y la zona ciega de abajo
   const R = Math.max(c.dist * 1.35, 8), W = 360, Hh = 220, Hm = Math.max(c.alt * 1.5, 4), k = Math.min((W - 40) / R, (Hh - 30) / Hm), x0 = 24, y0 = Hh - 18, P = (x, y) => [x0 + x * k, y0 - y * k];
-  const t1 = I.tilt - I.vfr / 2, t2 = I.tilt + I.vfr / 2, lejos = t1 > .01 ? Math.min(R, c.alt / Math.tan(t1)) : R, cerca = I.ciego;
+  const t1 = I.tilt - I.vfr / 2, lejos = t1 > .01 ? Math.min(R, c.alt / Math.tan(t1)) : R, cerca = I.ciego;
   const [cxp, cyp] = P(0, c.alt), [fx, fy] = P(lejos, t1 > .01 ? 0 : Math.max(0, c.alt - R * Math.tan(t1))), [nx, ny] = P(cerca, 0), [px, py] = P(c.dist, 0), [hx, hy] = P(c.dist, 1.75);
   return `<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Vista de costado de la cámara">
     <path d="M${cxp} ${cyp}L${nx} ${ny}L${fx} ${fy}Z" fill="${DORI[1][2]}" fill-opacity=".35"/>

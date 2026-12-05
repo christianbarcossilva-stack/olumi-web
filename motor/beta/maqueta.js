@@ -14,14 +14,14 @@
 //   host.alTocar(pieza, [x, z])  mirando (sin editar ni recorrer), un toque: si devuelve true, la app se queda con él y la maqueta no abre la ficha
 //   host.paredes     vista de paredes al abrir: 'alta' (si no dice), 'corte' (cortadas para ver adentro, como una maqueta de arquitecto) o 'baja'
 import { THREE, crearMotor } from './nucleo.js?v=23';
-import { TIPOS, GRUPOS, armarPieza, centro, altoDe, matSuelo, matAgua, andenesDe, nivelesDe, rampasDe, ABERTURAS, areaSig, ACCESOS, ACC, CERRADURAS, claseAcceso, colorAcceso, AMB, cotaEn, cajones, ALTO_PLANTA, altoPlanta, nivelDe, NOM_PLANTA, postesDe, uRack, U_RACK } from './piezas.js?v=108';
+import { TIPOS, GRUPOS, armarPieza, centro, altoDe, matSuelo, matAgua, andenesDe, nivelesDe, rampasDe, ABERTURAS, areaSig, ACCESOS, ACC, CERRADURAS, claseAcceso, colorAcceso, AMB, cotaEn, cajones, ALTO_PLANTA, altoPlanta, nivelDe, NOM_PLANTA, postesDe, uRack, U_RACK } from './piezas.js?v=109';
 import { ve, dominio, DOMINIOS } from '../plano.js?v=3';
 import { svg } from './iconos.js?v=6';
-import { inspector } from './inspector.js?v=9';
-import { construir } from './construir.js?v=76';
+import { inspector } from './inspector.js?v=10';
+import { construir } from './construir.js?v=77';
 import { juego } from './juego.js?v=9';
-import { recorrer } from './recorrer.js?v=29';
-import { transito } from './transito.js?v=75';
+import { recorrer } from './recorrer.js?v=30';
+import { transito } from './transito.js?v=76';
 import { extras } from './extras.js?v=5';
 
 const $ = (s, r = document) => r.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -152,7 +152,7 @@ export async function abrirMaqueta(o) {
     if (m.estado) v.estado = m.estado; if (m.ev) { v.ev = m.ev; v.quien = m.quien || ''; v.at = Date.now(); v.hasta = v.at + (m.ev === 'pasa' ? 6000 : 4500); if (m.ev === 'pasa') v.giros = (v.giros || 0) + 1; }
     PU.vivo.set(m.puerta, v); let rot = false; for (const p of E.piezas) if (p.puerta === m.puerta && objs.has(p.id)) { mover(p); rot = true; } if (rot) rotulos(m.puerta); if (SEL && SEL.puerta === m.puerta && !ED.on) info(); }
   const mover = p => { MUEVE.add(p.id); motor.dirty = true; };
-  motor.cada.push((dt, t) => { if (!MUEVE.size) return false; const ahora = Date.now(); let sigue = false;
+  motor.cada.push((dt, t) => { if (!MUEVE.size) return false; const ahora = Date.now();
     for (const id of MUEVE) { const g = objs.get(id), p = g && g.userData.pieza; if (!p || !g.userData.anima) { MUEVE.delete(id); continue; } const v = vivoDe(p), fresco = v.hasta > ahora;
       // a dónde va cada parte: abierta si la puerta está abierta; la barrera también sube un rato cuando alguien pasa; el molinete suma un tercio de vuelta por pasada
       const abre = v.estado === 'abierta' || v.estado === 'alerta' || (fresco && v.ev === 'pasa' && p.clase === 'barrera'), pose = POSE.get(id) || {}; let quieto = true;
@@ -163,7 +163,7 @@ export async function abrirMaqueta(o) {
       // el color: lo que acaba de pasar manda; si no, el estado (lo ámbar titila)
       const titila = v.estado === 'alerta' && !fresco, est = fresco ? v.ev : v.estado, c = colorAcceso(titila && Math.sin(t * 7) < 0 ? 'sin' : est);
       if (g.userData.color !== c) { g.userData.color = c; for (const m of g.userData.luces) { m.color.set(c); if (m.emissive) m.emissive.set(c); } for (const m of g.userData.pisos) m.color.set(c); }
-      if (quieto && !fresco && !titila) { MUEVE.delete(id); if (v.ev && !fresco) { v.ev = null; rotulos(p.puerta); } } else sigue = true; }
+      if (quieto && !fresco && !titila) { MUEVE.delete(id); if (v.ev && !fresco) { v.ev = null; rotulos(p.puerta); } } }
     return true; });
   if (host && host.alVivo) host.alVivo(vivo);
   if (host && host.puertas) leerPuertas();
@@ -821,7 +821,7 @@ export async function abrirMaqueta(o) {
   // descripción de un tendido de fibra o cable: con el puntero quieto encima un momento (1,5 s) sale un cartel con qué es, cuánto mide y qué une.
   // La app puede sumar lo que sabe de ese cable (host.descCable: hilos usados, de qué rack a qué rack según la documentación)
   const CT = { t: 0, p: null, x: 0, y: 0, el: null }, ctOff = () => { clearTimeout(CT.t); if (CT.el) CT.el.remove(); CT.el = null; CT.p = null; };
-  const ctTexto = p => { const T = TIPOS[p.t], fo = p.tipo !== 'utp', pts = p.pts || [], n = +p.hilos || 0; let L = 0;
+  const ctTexto = p => { const fo = p.tipo !== 'utp', pts = p.pts || [], n = +p.hilos || 0; let L = 0;
     for (let i = 1; i < pts.length; i++) L += Math.hypot(pts[i][0] - pts[i - 1][0], (pts[i][2] || 0) - (pts[i - 1][2] || 0), pts[i][1] - pts[i - 1][1]);
     const cerca = q => { if (!q) return null; let b = null, bd = 4; for (const o of E.piezas) { if (o === p || o.pts || !TIPOS[o.t] || !TIPOS[o.t].equipo) continue; const d = Math.hypot(o.x - q[0], o.z - q[1]); if (d < bd) { bd = d; b = o; } } return b; };
     const a = cerca(pts[0]), b = cerca(pts[pts.length - 1]), nom = o => o.nombre || TIPOS[o.t].n;

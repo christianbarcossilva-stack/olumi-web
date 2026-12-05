@@ -6,7 +6,7 @@ import { mergeGeometries } from 'three/addons/BufferGeometryUtils.js';
 import { chapa as chapaReal, METROS_CHAPA as MCH, sombraDeApoyo } from './materiales.js?v=17';
 import { suelo as texSuelo, METROS, chapa, frente, matTex, macroDe } from '../texturas.js?v=5';
 import { matsCuerpo, marco as marcoCont, tanque as tanqueGeo, navieraDe, navieraAlAzar, H_CONT } from './contenedor.js?v=2';
-import { gabineteDoc, rackDoc } from './interior.js?v=14';
+import { gabineteDoc, rackDoc } from './interior.js?v=15';
 
 // ---------- muebles: Furniture Kit de Kenney (CC0) en muebles.json, el mismo de la oficina de Olumi ----------
 // { v, pal: [[r,g,b]…], m: { clave: { n, b: [ancho, alto, fondo], p: Int16 mm base64, q: Int8 normales base64, k: Uint8 índice de color base64 } } }
@@ -180,7 +180,6 @@ export const COL = {
   estado: { ok: '#21c16b', warn: '#f5a524', crit: '#ff3b30', off: '#8e99a3' }
 };
 // contenedores mezclados en una fila: otras navieras y los grises y beige de las empresas que alquilan contenedores
-const MEZCLA = ['#2f6fd6', '#c2415b', '#1e9e5a', '#e2b53a', '#d9692c', '#5b4fb3', '#2b9bb3', '#9ea2a4', '#c4b596', '#8c8f8b', '#b9bdbf', '#9ea2a4'];
 const suelo = k => (oscuro() ? COL.sueloN : COL.suelo)[k] || k;
 export const NAVIERAS = [['#2f6fd6', 'Azul'], ['#c2415b', 'Rojo'], ['#1e9e5a', 'Verde'], ['#e2b53a', 'Amarillo'], ['#d9692c', 'Naranja'], ['#5b4fb3', 'Violeta'], ['#7b8189', 'Gris'], ['#2b9bb3', 'Turquesa'], ['#8a5a3c', 'Marrón'], ['#e8ecef', 'Blanco (reefer)']];
 
@@ -1278,7 +1277,7 @@ export const TIPOS = {
     campos: [F.nombre, F.ancho('Ancho (m)', 2, 60), { k: 'tipo', n: 'Tipo', t: 'sel', ops: [['asfalto', 'Asfalto'], ['ruta', 'Ruta (con banquinas)'], ['hormigon', 'Hormigón'], ['tierra', 'Tierra o balasto']] }, { k: 'linea', n: 'Línea del medio', t: 'sel', ops: [['discontinua', 'Discontinua'], ['corta', 'Discontinua corta (calle de barrio)'], ['continua', 'Continua'], ['no', 'Sin línea']] }, { k: 'borde', n: 'Borde', t: 'sel', ops: [['auto', 'Cordón donde da al pasto'], ['cordon', 'Cordón en todo el largo'], ['vereda', 'Cordón y vereda a los dos lados'], ['vereda-izq', 'Vereda de un lado'], ['vereda-der', 'Vereda del otro lado'], ['no', 'Sin cordón']] }, { k: 'mano', n: 'Mano (para los camiones)', t: 'sel', ops: [['doble', 'Doble mano'], ['unica', 'Mano única, en el sentido en que se dibujó']] }, { k: 'entrada', n: 'Por acá entran y salen los camiones (punta suelta)', t: 'bool' }],
     // donde dos calles se pisan (un acceso que sale de una ruta, un cruce), manda la de más rango: ruta, asfalto, hormigón, tierra y, entre iguales, la más ancha.
     // Va apenas más arriba y con más corrimiento de profundidad, así no titilan; la de abajo no pinta su línea encima de la otra.
-    armar(p, ctx) { if (p.guia) return new THREE.Group(); const rk = rangoCalle(p), g = new THREE.Group(), y = 0.05 + rk * 0.0012, c = { asfalto: oscuro() ? '#2b3036' : '#7d838a', ruta: oscuro() ? '#272c31' : '#73797f', hormigon: suelo('hormigon'), tierra: suelo('ripio') }[p.tipo] || '#7d838a';
+    armar(p, ctx) { if (p.guia) return new THREE.Group(); const rk = rangoCalle(p), g = new THREE.Group(), y = 0.05 + rk * 0.0012;
       const of = -6 - rk * 0.35, tq = { asfalto: 'asfalto', ruta: 'asfalto', hormigon: 'hormigon', tierra: 'pedregullo' }[p.tipo] || 'asfalto', mt = METROS[tq], po = { roughness: 0.92, polygonOffset: true, polygonOffsetFactor: of, polygonOffsetUnits: of + 2 };
       const E0 = entorno(ctx), arriba = E0 ? E0.calles.filter(o => o.id !== p.id && o.rk > rk) : [], tapada = (x, z) => arriba.some(o => x >= o.bb[0] && x <= o.bb[2] && z >= o.bb[1] && z <= o.bb[3] && dPL(x, z, o.pts) < o.h + 0.2);
       const mc0 = matTex(texSuelo(tq), oscuro() ? '#55595c' : (p.tipo === 'ruta' ? '#e4e6e8' : '#ffffff'), [p.ancho / mt, 1 / mt], po), mc = piso(tq === 'pedregullo' ? mc0 : calmo(mc0, 0.38));
@@ -1794,7 +1793,7 @@ export const TIPOS = {
         caja(g, 1.7, H - 4, -1.3, 4.3, H - 1, 1.5, C); caja(g, 1.8, H - 3.7, -1.38, 4.2, H - 1.6, -1.3, V, false);
         const el = alta ? 1.2 : 0.72, bo = new THREE.Group(); bo.position.set(0, H + 1.5, -2); bo.rotation.x = el; g.add(bo);
         for (const s of [-1, 1]) caja(bo, s * 1.2 - 0.3, -0.9, -A, s * 1.2 + 0.3, 0.9, 0, E);
-        for (let z = -3; z > -A; z -= 3) { const k = palo(bo, [-1.2, -0.8, z], [1.2, 0.8, z - 3], 0.12, E); }
+        for (let z = -3; z > -A; z -= 3) palo(bo, [-1.2, -0.8, z], [1.2, 0.8, z - 3], 0.12, E);
         caja(bo, -1.6, -1.1, -A - 1.5, 1.6, 1.1, -A, C);
         const c = Math.cos(el), s = Math.sin(el), ty = H + 1.5 + A * s, tz = -2 - A * c; palo(g, [0, H - 2, -1.5], [0, H + 1.5 + A * 0.35 * s - 0.9 * c, -2 - A * 0.35 * c - 0.9 * s], 0.45, CAB, true);
         const hy = Math.max(8, ty - 22); palo(g, [0, ty - 1, tz], [0, hy + 1, tz], 0.06, CAB, true); caja(g, -0.7, hy, tz - 0.7, 0.7, hy + 1.2, tz + 0.7, AM);

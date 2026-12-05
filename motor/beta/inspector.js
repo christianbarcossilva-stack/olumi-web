@@ -6,7 +6,6 @@ import * as THREE from 'three';
 import { svg } from './iconos.js?v=6';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const dec = n => String(Math.round(n * 10) / 10).replace('.', ',');
 const CUBO_ARISTAS = new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1)), ARISTAS = new WeakMap();
 const aristasDe = geo => { let e = ARISTAS.get(geo); if (!e) { e = new THREE.EdgesGeometry(geo, 28); ARISTAS.set(geo, e); } return e; };
 // consumo estimado por familia cuando la app no dice cuánto (W)
@@ -210,7 +209,6 @@ export function inspector(K) {
 
   // ---------- pestañas de arriba: equipos, cableado, energía y materiales ----------
   const nomEq = iid => { const m = I.eqs.find(x => doc(x).iid === iid); return m ? doc(m).nom : iid; }, boca = pid => pid ? String(pid).replace(/^[a-z]+/i, '').replace('.', '·') : '';
-  const COLN = { '#2f6fd6': 'azul', '#2F6FD6': 'azul', '#1c1e21': 'negro' };
   function pestana(k) { I.tab = k; for (const b of I.el.querySelectorAll('[data-tab]')) b.setAttribute('aria-selected', b.dataset.tab === k); const P = $('[data-p="equipos"]'), T = $('#insTabC'); P.hidden = k !== 'equipos'; T.hidden = k === 'equipos';
     resaltar(null); if (k === 'energia' && !I.capas.calor) { I.calorPor = true; I.capas.calor = true; capas(); } else if (k !== 'energia' && I.calorPor) { I.calorPor = false; I.capas.calor = false; capas(); }
     const c = I.el.querySelector('[data-capa="calor"]'); if (c) c.checked = I.capas.calor; I.etqK = ''; if (k === 'cableado') cableado(); if (k === 'energia') energia(); if (k === 'materiales') materiales(); if (k === 'topologia') topologia(); if (k === 'vivo') enVivo(); if (k === 'revision') revision(); if (k === 'ayuda') ayuda(); I.el.classList.toggle('der-ancho', k === 'topologia'); setTimeout(() => { corrimiento(); I.etqK = ''; motor.dirty = true; }, 290); if (innerWidth < 760 && I.hoja !== 'equipo') hoja('equipo'); motor.dirty = true; }
@@ -279,7 +277,7 @@ export function inspector(K) {
     let paso = nL > 1 ? Math.min(34, esp / (nL - 1)) : 34; const dos = lado !== 'punto' && paso < 20 && (lado === 'der' ? colX + 300 < v.der : colX - 300 > v.izq), apret = lado !== 'punto' && paso < 31; const alto = apret ? 22 : 30;
     let y = -Infinity; for (const q of L) { q.ly = Math.max(q.y, y + paso, top); y = q.ly; } if (y > bot) { let lim = bot; for (let i = nL - 1; i >= 0; i--) { L[i].ly = Math.min(L[i].ly, lim); lim = L[i].ly - paso; } }
     L.forEach((q, i) => { q.col = dos && i % 2 ? 1 : 0; });
-    const osc = motor.tema === 'oscuro', clave = [...I.sinCat].join() + L.map(q => q.e.iid + (q.e.iid === I.sel ? '*' : '') + (I.capas.calor ? 'c' : '')).join('|') + lado + (apret ? 'a' : '') + (dos ? 'd' : ''); if (clave !== I.etqK) { I.etqK = clave;
+    const clave = [...I.sinCat].join() + L.map(q => q.e.iid + (q.e.iid === I.sel ? '*' : '') + (I.capas.calor ? 'c' : '')).join('|') + lado + (apret ? 'a' : '') + (dos ? 'd' : ''); if (clave !== I.etqK) { I.etqK = clave;
       box.innerHTML = L.map(q => { const e = q.e, w = wDe(e); return `<button class="ins-etq${e.iid === I.sel ? ' sel' : ''}${lado === 'punto' ? ' punto' : ''}${lado === 'izq' ? ' izq' : ''}${apret ? ' apret' : ''}${dos ? ' dos' : ''}" data-eq="${esc(e.iid)}" tabindex="-1" style="--cat:${CATC[catDe(e)]}"><span class="ins-badge">${e.u ? 'U' + uAb(e.u + (e.U || 1) - 1) : I.num.get(e.iid) || '·'}</span>${lado === 'punto' ? '' : `<i class="ins-cdot"></i><b>${esc(e.nom)}</b>${I.capas.calor && w > 0 && lado === 'der' ? `<em style="--cal:${rgb(colorCalor(w))}">~${Math.round(w)} W</em>` : ''}`}</button>`; }).join(''); }
     const els = box.children; let paths = ''; L.forEach((q, i) => { const d = els[i]; if (!d) return; d.classList.toggle('lejos', !q.mira);
       if (lado === 'punto') { d.style.transform = `translate(${Math.round(q.x - 14)}px,${Math.round(q.y - 11)}px)`; return; }
