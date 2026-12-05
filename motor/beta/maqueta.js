@@ -17,10 +17,10 @@ import { THREE, crearMotor } from './nucleo.js?v=23';
 import { TIPOS, GRUPOS, armarPieza, centro, altoDe, matSuelo, matAgua, andenesDe, nivelesDe, rampasDe, ABERTURAS, areaSig, ACCESOS, ACC, CERRADURAS, claseAcceso, colorAcceso, AMB, cotaEn, cajones, ALTO_PLANTA, altoPlanta, nivelDe, NOM_PLANTA, postesDe, uRack, U_RACK } from './piezas.js?v=108';
 import { ve, dominio, DOMINIOS } from '../plano.js?v=3';
 import { svg } from './iconos.js?v=6';
-import { inspector } from './inspector.js?v=8';
+import { inspector } from './inspector.js?v=9';
 import { construir } from './construir.js?v=76';
 import { juego } from './juego.js?v=9';
-import { recorrer } from './recorrer.js?v=28';
+import { recorrer } from './recorrer.js?v=29';
 import { transito } from './transito.js?v=75';
 import { extras } from './extras.js?v=5';
 
@@ -873,7 +873,7 @@ export async function abrirMaqueta(o) {
     host: host ? { eqVivo: host.eqVivo ? (cid, iid) => host.eqVivo(cid, iid) : null, revision: host.revision ? cid => host.revision(cid) : null, verDoc: host.abrirDoc ? () => { const p = INS.pieza(); if (p) host.abrirDoc(p); } : null, moverEq: host.moverEq ? (cid, iid, u) => host.moverEq(cid, iid, u) : null } : null, rehacerDoc: id => docCambio(id),
     pelar: k => { const a = PEL.k; pelar(k, false); return a; },
     esSala: o => { for (const [id, g] of objs) if (g === o) { const q = E.piezas.find(x => x.id === id); return !q || !['terreno', 'calle', 'arbol', 'cerco', 'vereda', 'senda', 'loma', 'agua', 'estacionamiento', 'plano', 'vehiculo', 'hilera'].includes(q.t); } return true; },
-    alAbrir: () => { ctOff(); elegir(null); }, alCerrar: p => { elegir(p); } });
+    alAbrir: () => { ctOff(); elegir(null); RC.pausa(true); }, alCerrar: p => { RC.pausa(false); if (!RC.R.on) elegir(p); } });   // si se venía caminando, el paseo queda en pausa mientras se mira el rack
   motor.alTocar = e => { if (INS.on()) { INS.tocar(e); return; } const retoma = RC.R.on && !motor.mirando && e.pointerType === 'mouse' && RC.puedeMira(), h = hallar(e);
     // recorriendo en la compu, el mundo se toca con la mira y el puntero suelto es para los paneles: un clic en la maqueta con el mouse suelto lo retoma
     // (salvo que se esté ubicando o dibujando algo con el puntero, o que se toque un equipo sin estar editando: ahí se abre su ficha)
