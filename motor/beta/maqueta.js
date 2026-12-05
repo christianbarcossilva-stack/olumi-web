@@ -14,7 +14,7 @@
 //   host.alTocar(pieza, [x, z])  mirando (sin editar ni recorrer), un toque: si devuelve true, la app se queda con él y la maqueta no abre la ficha
 //   host.paredes     vista de paredes al abrir: 'alta' (si no dice), 'corte' (cortadas para ver adentro, como una maqueta de arquitecto) o 'baja'
 import { THREE, crearMotor } from './nucleo.js?v=23';
-import { TIPOS, GRUPOS, armarPieza, centro, altoDe, matSuelo, matAgua, andenesDe, nivelesDe, rampasDe, ABERTURAS, areaSig, ACCESOS, ACC, CERRADURAS, claseAcceso, colorAcceso, AMB, cotaEn, cajones, ALTO_PLANTA, altoPlanta, nivelDe, NOM_PLANTA, postesDe, uRack, U_RACK } from './piezas.js?v=107';
+import { TIPOS, GRUPOS, armarPieza, centro, altoDe, matSuelo, matAgua, andenesDe, nivelesDe, rampasDe, ABERTURAS, areaSig, ACCESOS, ACC, CERRADURAS, claseAcceso, colorAcceso, AMB, cotaEn, cajones, ALTO_PLANTA, altoPlanta, nivelDe, NOM_PLANTA, postesDe, uRack, U_RACK } from './piezas.js?v=108';
 import { ve, dominio, DOMINIOS } from '../plano.js?v=3';
 import { svg } from './iconos.js?v=6';
 import { inspector } from './inspector.js?v=8';
@@ -101,7 +101,7 @@ export async function abrirMaqueta(o) {
     for (const p of E.piezas) if (p.uid && TIPOS[p.t] && TIPOS[p.t].equipo) { const d = EQ.porUid.get(p.uid), g = objs.get(p.id); if (d && d.nombre && p.nombre !== d.nombre) p.nombre = d.nombre; if (g && g.userData.estado !== ESTADO(d && d.estado)) rehacer(p); }
     if (!$('#meq').hidden) listaEquipos(); if (SEL) info(); }
   const ctx = { paredes: (host && host.paredes) || 'alta', estado: p => p.uid ? (EQ.porUid.has(p.uid) ? ESTADO(EQ.porUid.get(p.uid).estado) : 'off') : (p.estado || 'off'), glb: o.catalogo ? cargarGLB : null, modelo: o.catalogo ? modeloBase : null, piezas: () => E.piezas, dirty: () => { motor.dirty = true; }, vivo: p => vivoDe(p),
-    capRack: id => host && host.capRack ? host.capRack(id) : null, doc: p => docDe(p), abiertaCab: p => ABIERTAS.get('cab#' + p.id) > 0, abierta: (p, h) => ABIERTAS.get(p.id + '#' + (p.huecos || []).indexOf(h)), abiertaPorton: p => ABIERTAS.has('porton#' + p.id) ? ABIERTAS.get('porton#' + p.id) > 0 : null };
+    capRack: id => host && host.capRack ? host.capRack(id) : null, doc: p => docDe(p), abiertaCab: p => ABIERTAS.get('cab#' + p.id) > 0, abierta: (p, h) => ABIERTAS.get(p.id + '#' + (p.huecos || []).indexOf(h)), abiertaK: k => ABIERTAS.get(k), abiertaPorton: p => ABIERTAS.has('porton#' + p.id) ? ABIERTAS.get('porton#' + p.id) > 0 : null };
   // puertas: se ven cerradas; recorriendo, E abre o cierra la de adelante (no se guarda: al volver a entrar están cerradas).
   // Cada puerta abre hacia el lado contrario de quien la abre (ABIERTAS guarda hacia qué lado: 1 o -1). Los portones (corredizos o batientes) también.
   const ABIERTAS = new Map(), PUERTA = { puerta: 1, doble: 1, vidrio: 1 };
@@ -111,7 +111,11 @@ export async function abrirMaqueta(o) {
         const w = h.w || (ABERTURAS[h.k] || ABERTURAS.puerta).w, s0 = Math.min(Math.max(0.1, h.a), L - 0.1 - w) + w / 2, cx = a[0] + (b[0] - a[0]) / L * s0, cz = a[1] + (b[1] - a[1]) / L * s0, d = Math.hypot(cx - x, cz - z);
         if (d < md) { md = d; mejor = { p, i, k: p.id + '#' + i, x: cx, z: cz, nx: -(b[1] - a[1]) / L, nz: (b[0] - a[0]) / L }; } }); }
     for (const p of E.piezas) { if (p.t !== 'porton' || !p.estilo || p.estilo === 'reja' || Math.abs(nivelDe(p) * ALTO_PLANTA - y) > 1.4) continue; const d = Math.hypot((p.x || 0) - x, (p.z || 0) - z) - (p.ancho || 4) / 2; if (d < md) { md = d; mejor = { p, porton: true, k: 'porton#' + p.id, x: p.x || 0, z: p.z || 0 }; } }
+    // puertas dibujadas en el plano de un edificio (oficinas): cada una con su lugar y su normal, en el marco del edificio
+    for (const g of objs.values()) { const L = g.userData.puertasPl; if (!L || !L.length || !g.visible) continue; const p = g.userData.pieza;
+      for (const d of L) { VQ.set(d.x, d.y, d.z).applyMatrix4(g.matrixWorld); if (Math.abs(VQ.y - y) > 1.4) continue; const dd = Math.hypot(VQ.x - x, VQ.z - z); if (dd < md) { NQ.set(d.nx, 0, d.nz).transformDirection(g.matrixWorld); md = dd; mejor = { p, k: d.k, x: VQ.x, z: VQ.z, nx: NQ.x, nz: NQ.z, plano: true }; } } }
     return mejor; }
+  const VQ = new THREE.Vector3(), NQ = new THREE.Vector3();
   const abiertaQ = q => q.porton ? (ABIERTAS.has(q.k) ? ABIERTAS.get(q.k) > 0 : (+q.p.abierto || 0) > 50) : ABIERTAS.has(q.k);
   function alternarPuerta(q, x, z) { if (!q) return; if (q.porton) ABIERTAS.set(q.k, abiertaQ(q) ? -1 : 1); else if (ABIERTAS.has(q.k)) ABIERTAS.delete(q.k);
     else { const lado = q.nx != null && x != null ? Math.sign((x - q.x) * q.nx + (z - q.z) * q.nz) || 1 : 1; ABIERTAS.set(q.k, -lado); }   // la hoja se va para el otro lado
