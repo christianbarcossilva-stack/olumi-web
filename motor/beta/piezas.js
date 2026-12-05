@@ -432,9 +432,10 @@ const HOJA = {}; function hojaVacia(os) { if (HOJA[os]) return HOJA[os]; const c
 // En el piso, el giro punteado del color del estado, como en un plano de arquitectura. El lector tiene una luz: el color de la app en reposo,
 // verde cuando alguien pasa, rojo si rechaza, ámbar si la puerta quedó abierta o la forzaron, gris si el equipo no responde.
 // Lo que se mueve queda en g.userData.anima ({ o, eje, cerrado, abierto }) y lo que cambia de color en g.userData.luces: el motor lo anima sin rearmar.
-export const ACCESOS = [['puerta', 'Puerta con lector'], ['doble', 'Puerta doble con lector'], ['vidrio', 'Puerta de vidrio con lector'], ['porton', 'Portón corredizo'], ['molinete', 'Molinete'], ['barrera', 'Barrera vehicular']];
+export const ACCESOS = [['puerta', 'Puerta con lector'], ['doble', 'Puerta doble con lector'], ['vidrio', 'Puerta de vidrio con lector'], ['porton', 'Portón corredizo'], ['molinete', 'Molinete'], ['barrera', 'Barrera vehicular'], ['lector', 'Lector en la pared (la puerta ya está)']];
 export const CERRADURAS = [['iman', 'Electroimán'], ['electrica', 'Cerradura eléctrica'], ['pestillo', 'Pestillo eléctrico (en el marco)'], ['ninguna', 'Sin cerradura']];
-export const ACC = { puerta: { w: 0.9, h: 2.1 }, doble: { w: 1.6, h: 2.1 }, vidrio: { w: 0.9, h: 2.1 }, porton: { w: 6, h: 2.2 }, molinete: { w: 0.62, h: 1 }, barrera: { w: 4.5, h: 1.05 } };
+export const ACC = { puerta: { w: 0.9, h: 2.1 }, doble: { w: 1.6, h: 2.1 }, vidrio: { w: 0.9, h: 2.1 }, porton: { w: 6, h: 2.2 }, molinete: { w: 0.62, h: 1 }, barrera: { w: 4.5, h: 1.05 }, lector: { w: 0.12, h: 1.4 } };
+export const LECTORES = [['tarjeta', 'Tarjeta (con teclado)'], ['facial', 'Facial (pantalla)'], ['placa', 'Placa: lector, botón de salida y llave de luz']];
 export const claseAcceso = n => /molinete|torniquete/i.test(n) ? 'molinete' : /barrera/i.test(n) ? 'barrera' : /port[oó]n/i.test(n) ? 'porton' : /doble/i.test(n) ? 'doble' : 'puerta';
 // color de cada estado: luz del lector y marcas del piso (de día un poco más oscuro, para leerse sobre un plano blanco)
 export function colorAcceso(est) { const os = oscuro(); return { cerrada: acento(), abierta: os ? '#3ee08f' : '#0f9d58', pasa: os ? '#3ee08f' : '#0f9d58', rechazo: os ? '#ff6b61' : '#d93025', bloq: os ? '#ff6b61' : '#d93025', alerta: os ? '#ffbe3d' : '#c77700', caida: os ? '#7d8592' : '#8a919c', sin: os ? '#59606b' : '#a3a9b2' }[est] || acento(); }
@@ -484,6 +485,15 @@ function armarAcceso(p, ctx) { const g = new THREE.Group(), os = oscuro(), c = A
     g.userData.anima = giro.map(({ o, s }) => ({ o, eje: 'ry', cerrado: 0, abierto: s * 1.35 }));
     const lx = w / 2 + 0.2; lector(lx, 1.15, gr / 2 + 0.02); if (p.lector === 'ambos') lector(lx, 1.15, -gr / 2 - 0.02, -1);
     if (alto > 1.6) kitPuerta(g, p, w, H, gr, giro, luces, luz, marco, (p.enMuro || muro) && alto > H + 0.2 ? alto : 0); }
+  else if (c === 'lector') {
+    // solo el lector, pegado a la pared (la puerta es del edificio o de la pared): el frente mira hacia z+
+    const tl = p.tipoLector || 'tarjeta', acero = mat('#b9bec4', { roughness: 0.3, metalness: 0.8 }), m = luz(); luces.push(m);
+    if (tl === 'facial') { caja(g, -0.055, 1.3, 0, 0.055, 1.56, 0.03, negro()); caja(g, -0.045, 1.36, 0.03, 0.045, 1.5, 0.033, mat('#16324a', { roughness: 0.15, metalness: 0.3, emissive: '#1d4f7a', emissiveIntensity: os ? 0.8 : 0.25 }), false); malla(g, BOLA, m, 0, 1.53, 0.032, 0.012, 0.012, 0.012, false); caja(g, -0.03, 1.31, 0.03, 0.03, 1.33, 0.034, m, false); }   // terminal facial (110 × 260 mm)
+    else if (tl === 'placa') { caja(g, -0.16, 1.06, 0, 0.16, 1.2, 0.012, acero); caja(g, -0.145, 1.08, 0.012, -0.065, 1.18, 0.03, negro()); malla(g, BOLA, m, -0.105, 1.16, 0.031, 0.008, 0.008, 0.008, false);   // placa de acero: lector,
+      const bt = new THREE.Mesh(CIL24, mat('#2f6fd6', { emissive: '#2f6fd6', emissiveIntensity: os ? 1.2 : 0.5, roughness: 0.3 })); bt.scale.set(0.034, 0.01, 0.034); bt.rotation.x = Math.PI / 2; bt.position.set(-0.005, 1.13, 0.016); g.add(bt);   // botón de salida sin contacto (luz azul)
+      caja(g, 0.06, 1.075, 0.012, 0.15, 1.185, 0.022, mat(os ? '#c9ccd0' : '#f6f6f4', { roughness: 0.5 })); }   // y la llave de luz
+    else { caja(g, -0.04, 1.28, 0, 0.04, 1.47, 0.03, negro()); caja(g, -0.03, 1.3, 0.03, 0.03, 1.37, 0.032, mat('#2a2e33', { roughness: 0.3 }), false); malla(g, BOLA, m, 0, 1.43, 0.032, 0.011, 0.011, 0.011, false); }   // lector de tarjeta con teclado
+    if (os) luces.push(brillo(g, 0, 1.3, 0.08, 0.35, col, 0.45).material); g.userData.anima = []; }
   else if (c === 'porton') {
     // portón corredizo de reja: corre sobre su riel hacia la izquierda, por detrás del tramo de cerco
     if (muro) { const m = reja; caja(g, -w * 1.5 - 0.5, 0, -0.03, -w / 2 - 0.12, Math.min(alto, 2.3), 0.03, m); caja(g, w / 2 + 0.12, 0, -0.03, w / 2 + 1.4, Math.min(alto, 2.3), 0.03, m); for (const x of [-w * 1.5 - 0.5, -w / 2 - 0.12, w / 2 + 0.12, w / 2 + 1.4]) caja(g, x - 0.05, 0, -0.05, x + 0.05, Math.min(alto, 2.4), 0.05, marco); }
@@ -1595,13 +1605,14 @@ export const TIPOS = {
       const m = new THREE.MeshStandardMaterial({ map: senalTex(p.tipo, p.valor), roughness: 0.5, transparent: true, alphaTest: 0.5 }), pl = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 0.75), m); pl.position.set(0, h + 0.3, 0.05); g.add(pl);
       const dorso = new THREE.Mesh(new THREE.CircleGeometry(0.37, 24), gris); dorso.position.set(0, h + 0.3, 0.035); dorso.rotation.y = Math.PI; g.add(dorso); return g; } },
   incendio: { n: 'Seguridad e instalaciones (pared)', g: 'Construcción', forma: 'punto', capa: 'base', etiqueta: () => '', def: { tipo: 'extintor' },
-    campos: [F.nombre, { k: 'tipo', n: 'Qué es', t: 'sel', ops: [['extintor', 'Extintor con cartel'], ['manguera', 'Gabinete de incendio (manguera)'], ['central', 'Central de alarma de incendio'], ['tablero', 'Armario de tableros eléctricos'], ['felpudo', 'Felpudo de entrada']] }, F.r],
+    campos: [F.nombre, { k: 'tipo', n: 'Qué es', t: 'sel', ops: [['extintor', 'Extintor con cartel'], ['manguera', 'Gabinete de incendio (manguera)'], ['central', 'Central de alarma de incendio'], ['tablero', 'Armario de tableros eléctricos'], ['felpudo', 'Felpudo de entrada'], ['split', 'Aire acondicionado split (unidad de pared)']] }, F.r],
     armar(p) { const g = new THREE.Group(), os = oscuro(), rojo = mat(os ? '#7a1f1c' : '#C8302A', { roughness: 0.45 }), bl = mat(os ? '#8a9096' : '#f2f3f1', { roughness: 0.7 }), ne = mat('#24272b', { roughness: 0.5 }), t = p.tipo || 'extintor';
       if (t === 'extintor') { const c = new THREE.Mesh(CIL, rojo); c.scale.set(0.17, 0.55, 0.17); c.position.set(0, 0.62, 0.12); g.add(c); caja(g, -0.04, 0.9, 0.08, 0.04, 1.0, 0.16, ne); caja(g, -0.18, 1.45, 0, 0.18, 1.75, 0.02, rojo); caja(g, -0.13, 1.5, 0.021, 0.13, 1.7, 0.024, bl, false); }
       if (t === 'manguera') { caja(g, -0.4, 0.7, 0, 0.4, 1.6, 0.22, rojo); caja(g, -0.33, 0.78, 0.221, 0.33, 1.52, 0.226, mat('#cfe3ea', { roughness: 0.1, transparent: true, opacity: 0.45 }), false); const r = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.05, 8, 20), rojo); r.position.set(0, 1.15, 0.12); g.add(r); const ca = new THREE.Mesh(CIL, rojo); ca.scale.set(0.06, 2.6, 0.06); ca.position.set(0.5, 1.3, 0.06); g.add(ca); }
       if (t === 'central') { caja(g, -0.28, 1.3, 0, 0.28, 1.75, 0.1, ne); caja(g, -0.2, 1.6, 0.101, 0.2, 1.68, 0.104, mat('#9fd0a8', os ? { emissive: '#3cff7a', emissiveIntensity: 0.6 } : {}), false); for (let i = 0; i < 3; i++) caja(g, -0.2, 1.36 + i * 0.07, 0.101, 0.2, 1.4 + i * 0.07, 0.103, mat('#3a3f45'), false); }
       if (t === 'tablero') { caja(g, -0.7, 0, 0, 0.7, 2.6, 0.6, bl); caja(g, -0.005, 0.05, 0.6, 0.005, 1.95, 0.605, mat('#c9cccf'), false); caja(g, -0.7, 1.97, 0.6, 0.7, 1.99, 0.605, mat('#c9cccf'), false); for (const x of [-0.08, 0.05]) caja(g, x, 0.9, 0.6, x + 0.03, 1.15, 0.63, mat('#8d9399', { metalness: 0.6 }), false); }
       if (t === 'felpudo') caja(g, -0.75, 0, -0.45, 0.75, 0.02, 0.45, ne);
+      if (t === 'split') { caja(g, -0.42, 2.12, 0, 0.42, 2.42, 0.2, bl); caja(g, -0.38, 2.14, 0.17, 0.38, 2.17, 0.205, mat(os ? '#3a3f45' : '#8d9399', { roughness: 0.5 }), false); caja(g, 0.2, 2.33, 0.2, 0.3, 2.37, 0.203, mat('#1f2327', { emissive: '#3cff7a', emissiveIntensity: os ? 0.6 : 0.15 }), false); }   // unidad interior de pared (840 × 290 × 200 mm)
       return g; } },
   semaforo: { n: 'Semáforo', g: 'Construcción', forma: 'punto', capa: 'base', def: { alto: 2.6, poste: false, luz: 'verde' },
     campos: [F.nombre, { k: 'luz', n: 'Luz prendida', t: 'sel', ops: [['verde', 'Verde'], ['roja', 'Roja']] }, F.alto('Altura (m)', 1.5, 6, 0.05), { k: 'poste', n: 'Con poste propio', t: 'bool' }, F.r],
@@ -2141,7 +2152,7 @@ export const TIPOS = {
       g.userData.sinAplanar = true; return g; } },
   acceso: { n: 'Puerta con control de acceso', g: 'Control de acceso', forma: 'punto', capa: 'acceso', vivo: true, siempre: true, etiqueta: p => p.nombre, def: { clase: 'puerta', muro: true, lector: 'afuera', cerradura: 'iman', sensor: true, boton: true, emergencia: false },
     campos: [F.nombre, { k: 'clase', n: 'Tipo', t: 'sel', ops: ACCESOS }, { k: 'ancho', n: 'Ancho del paso (m)', t: 'num', min: 0.4, max: 20, paso: 0.1, ph: q => (ACC[q.clase] || ACC.puerta).w }, { k: 'muro', n: 'Con un tramo de pared o cerco a cada lado', t: 'bool' },
-      { k: 'lector', n: 'Lector', t: 'sel', ops: [['afuera', 'De un lado'], ['ambos', 'De los dos lados']] }, { k: 'cerradura', n: 'Cerradura', t: 'sel', ops: CERRADURAS }, { k: 'sensor', n: 'Sensor de puerta', t: 'bool' }, { k: 'boton', n: 'Botón de salida', t: 'bool' }, { k: 'emergencia', n: 'Pulsador de emergencia', t: 'bool' }, F.r, { k: 'notas', n: 'Notas', t: 'area' }],
+      { k: 'lector', n: 'Lector', t: 'sel', ops: [['afuera', 'De un lado'], ['ambos', 'De los dos lados']] }, { k: 'tipoLector', n: 'Tipo de lector (solo lector en la pared)', t: 'sel', ops: LECTORES }, { k: 'cerradura', n: 'Cerradura', t: 'sel', ops: CERRADURAS }, { k: 'sensor', n: 'Sensor de puerta', t: 'bool' }, { k: 'boton', n: 'Botón de salida', t: 'bool' }, { k: 'emergencia', n: 'Pulsador de emergencia', t: 'bool' }, F.r, { k: 'notas', n: 'Notas', t: 'area' }],
     variantes: ACCESOS.map(([clase, n]) => ({ n, o: { clase } })),
     armar: armarAcceso },
 
@@ -2228,14 +2239,14 @@ function cintaVertical(pts, alto, y) { const v = [], ix = []; for (let i = 0; i 
 const mix = (a, b, k) => '#' + new THREE.Color(a).lerp(new THREE.Color(b), k).getHexString();
 
 // ---------- edificio armado desde un plano: paredes de cada piso con puertas y ventanas, escalera en U, losas con su hueco ----------
-// p.plano = { muros: [[piso, tipo, u0, v0, u1, v1, [[desde, hasta, 'p'|'v'|'pc'], ...]]], esc: { v0, meseta, llegada, uA: [a, b], uB: [a, b] } }
+// p.plano = { muros: [[piso, tipo ('e' fachada, 'c' cortina, 'i' interior, 'g' vidriado, 'gb' vidrio con perfil blanco, 'm' móvil), u0, v0, u1, v1, [[desde, hasta, 'p'|'v'|'pc'|'pv'|'pv1'|'pa'|'pcd'|'pcd-'], ...]]], esc: { v0, meseta, llegada, uA: [a, b], uB: [a, b] } }
 // u = a lo ancho del plano (0 a fondo), v = a lo largo (0 a ancho), en metros desde la esquina de arriba a la izquierda del plano.
 // Tipos: e fachada (zócalo oscuro, franja clara en la losa, ventanas sueltas), c cortina de vidrio, i tabique, g tabique vidriado, m tabique móvil.
 // Huecos: tramo a lo largo de la pared (en u si es horizontal en el plano, en v si es vertical; en una diagonal, de 0 a 1): p puerta, v ventana, pc puerta cerrada,
 // pv puerta de entrada de vidrio de dos hojas con marco oscuro (la principal).
 function armarPlano(g, p, M, nv, sc) { const L = p.ancho, W = p.fondo, hp = p.altoPiso, N = Math.max(1, Math.round(p.pisos)), P = p.plano, os = oscuro(), suelos = [], duros = [];
   const X = v => v - L / 2, Z = u => u - W / 2, mPta = mat(os ? '#6b4e36' : '#8a6448', { roughness: 0.6 }), mMov = mat(os ? '#9aa1a8' : '#dfe2e4', { roughness: 0.8 });
-  const mVidI = mat(os ? '#a9c7d6' : '#d6e8f1', { roughness: 0.05, metalness: 0.2, transparent: true, opacity: 0.22, depthWrite: false }), mMarco = mat('#2a2e33', { roughness: 0.5, metalness: 0.3 }), mFachI = mat(os ? '#7f868c' : '#e7e9ea', { roughness: 0.9 });
+  const mVidI = mat(os ? '#a9c7d6' : '#d6e8f1', { roughness: 0.05, metalness: 0.2, transparent: true, opacity: 0.22, depthWrite: false }), mMarco = mat('#2a2e33', { roughness: 0.5, metalness: 0.3 }), mFachI = mat(os ? '#7f868c' : '#e7e9ea', { roughness: 0.9 }), mBl = mat(os ? '#c3c7cb' : '#f4f5f3', { roughness: 0.35, metalness: 0.25 }), mAcero = mat('#b9bec4', { roughness: 0.3, metalness: 0.8 });
   // el piso de planta baja queda arriba del terreno (hormigón y asfalto van a 3 o 4 cm): si no, adentro se ve el terreno de afuera
   const mPB = mat('#' + M.mPiso.color.getHexString(), { roughness: 0.55, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
   nv(0, caja(g, -L / 2, 0, -W / 2, L / 2, 0.07, W / 2, mPB)); suelos.push({ x0: -L / 2, z0: -W / 2, x1: L / 2, z1: W / 2, y: 0.07 });
@@ -2247,7 +2258,7 @@ function armarPlano(g, p, M, nv, sc) { const L = p.ancho, W = p.fondo, hp = p.al
     if (!top) suelos.push({ x0: -L / 2, z0: -W / 2, x1: L / 2, z1: W / 2, y: yb, hueco: H }); }
   // paredes
   for (const [k, t, u0, v0, u1, v1, hs] of P.muros) { if (k >= N) continue; const yb = k * hp, x0 = X(v0), z0 = Z(u0), x1 = X(v1), z1 = Z(u1), len = Math.hypot(x1 - x0, z1 - z0); if (len < 0.05) continue;
-    const ext = t === 'e' || t === 'c', gro = ext ? 0.25 : t === 'm' ? 0.06 : 0.12, alto = hp - (ext ? 0 : 0.3), dx = (x1 - x0) / len, dz = (z1 - z0) / len, ang = Math.atan2(-dz, dx);
+    const ext = t === 'e' || t === 'c', gro = ext ? 0.25 : t === 'm' || t === 'gb' ? 0.06 : 0.12, alto = hp - (ext ? 0 : 0.3), dx = (x1 - x0) / len, dz = (z1 - z0) / len, ang = Math.atan2(-dz, dx);
     const diag = Math.abs(u1 - u0) > 0.05 && Math.abs(v1 - v0) > 0.05, a0 = diag ? 0 : Math.abs(u1 - u0) > 0.05 ? Math.min(u0, u1) : Math.min(v0, v1), escH = diag ? len : 1, inv = !diag && (Math.abs(u1 - u0) > 0.05 ? u1 < u0 : v1 < v0);
     const H = (hs || []).map(([a, b, q]) => { let s0 = (a - a0) * escH, s1 = (b - a0) * escH; if (inv) [s0, s1] = [len - s1, len - s0]; return [Math.max(0, s0), Math.min(len, s1), q]; }).sort((m, n) => m[0] - n[0]);
     // un tramo de pared de s0 a s1 (metros a lo largo), de y0 a y1
@@ -2262,15 +2273,27 @@ function armarPlano(g, p, M, nv, sc) { const L = p.ancho, W = p.fondo, hp = p.al
       if (t === 'c') { seg(s0, s1, 0, 0.12, mMarco); seg(s0, s1, 0.12, alto - 0.5, M.mVid); seg(s0, s1, alto - 0.5, alto, M.mFr); for (let q = s0 + 1.2; q < s1 - 0.1; q += 1.2) seg(q - 0.03, q + 0.03, 0.12, alto - 0.5, mMarco, false, 0.03); }
       else if (t === 'e') { seg(s0, s1, 0, alto - 0.55, M.mFach); seg(s0, s1, alto - 0.55, alto, M.mFr); }
       else if (t === 'g') { seg(s0, s1, 0, 0.9, mFachI); seg(s0, s1, 0.9, alto, mVidI); for (let q = s0 + 1.2; q < s1 - 0.1; q += 1.2) seg(q - 0.025, q + 0.025, 0.9, alto, mMarco, false, 0.03); }
+      else if (t === 'gb') { seg(s0, s1, 0, 0.08, mBl); seg(s0, s1, 0.08, alto - 0.06, mVidI); seg(s0, s1, alto - 0.06, alto, mBl, false, 0.01); for (const q of [s0 + 0.025, s1 - 0.025]) seg(q - 0.025, q + 0.025, 0, alto, mBl, false, 0.02); for (let q = s0 + 1.2; q < s1 - 0.3; q += 1.2) seg(q - 0.025, q + 0.025, 0.08, alto, mBl, false, 0.02); }   // tabique de vidrio de piso a techo con perfil blanco
       else seg(s0, s1, 0, alto, t === 'm' ? mMov : mFachI); };
     let s = 0; for (const [h0, h1, q] of H) { lleno(s, h0); s = Math.max(s, h1);
       if (q === 'v') { const vb = t === 'e' ? 0.9 : 0.12; seg(h0, h1, 0, vb, t === 'e' ? M.mFach : mMarco); seg(h0, h1, vb, alto - (t === 'e' ? 0.55 : 0.5), M.mVid); seg(h0, h1, alto - (t === 'e' ? 0.55 : 0.5), alto, t === 'e' || t === 'c' ? M.mFr : mFachI);
         seg(h0 - 0.05, h0 + 0.05, vb, alto - 0.55, mMarco, false, 0.03); seg(h1 - 0.05, h1 + 0.05, vb, alto - 0.55, mMarco, false, 0.03); seg((h0 + h1) / 2 - 0.03, (h0 + h1) / 2 + 0.03, vb, alto - 0.55, mMarco, false, 0.03); }
-      else { const dintel = Math.min(2.2, alto - 0.3); seg(h0, h1, dintel, ext ? alto - 0.55 : alto, ext ? (t === 'c' ? M.mFr : M.mFach) : t === 'g' ? mVidI : mFachI); if (ext) seg(h0, h1, alto - 0.55, alto, M.mFr); // el dintel llega hasta la franja de arriba, sin pisarse con ella
-        seg(h0 - 0.04, h0 + 0.04, 0, dintel, mMarco, false, 0.03); seg(h1 - 0.04, h1 + 0.04, 0, dintel, mMarco, false, 0.03); if (q === 'pc') seg(h0 + 0.04, h1 - 0.04, 0, dintel, mPta);
+      else { const dintel = Math.min(2.2, alto - 0.3); seg(h0, h1, dintel, ext ? alto - 0.55 : alto, ext ? (t === 'c' ? M.mFr : M.mFach) : t === 'g' || t === 'gb' ? mVidI : mFachI); if (ext) seg(h0, h1, alto - 0.55, alto, M.mFr); // el dintel llega hasta la franja de arriba, sin pisarse con ella
+        if (q !== 'pcd' && q !== 'pcd-') { const mp = q === 'pa' ? mBl : mMarco; seg(h0 - 0.04, h0 + 0.04, 0, dintel, mp, false, 0.03); seg(h1 - 0.04, h1 + 0.04, 0, dintel, mp, false, 0.03); } if (q === 'pc') seg(h0 + 0.04, h1 - 0.04, 0, dintel, mPta);
         if (q === 'pv') { const br = mat(os ? '#2b2420' : '#3b2f28', { roughness: 0.45, metalness: 0.35 }), m = (h0 + h1) / 2; seg(h0 + 0.02, h1 - 0.02, 0.02, dintel - 0.03, M.mVid, false, 0.02);
           for (const [a, b] of [[h0, h0 + 0.09], [m - 0.05, m + 0.05], [h1 - 0.09, h1]]) seg(a, b, 0, dintel, br, false, 0.06); seg(h0, h1, dintel - 0.09, dintel, br, false, 0.06); seg(h0, h1, 0, 0.06, br, false, 0.06);
-          for (const c of [m - 0.16, m + 0.12]) seg(c, c + 0.04, 0.95, 1.25, br, false, 0.1); } } }
+          for (const c of [m - 0.16, m + 0.12]) seg(c, c + 0.04, 0.95, 1.25, br, false, 0.1); }
+        // pv1: puerta de vidrio de una hoja y paño fijo, perfil bronce. La hoja va del lado del primer número del hueco (en el plano)
+        if (q === 'pv1') { const br = mat(os ? '#2b2420' : '#3b2f28', { roughness: 0.45, metalness: 0.35 }), sola = h1 - h0 < 1.25, hw = sola ? h1 - h0 : Math.min(0.9, (h1 - h0) * 0.48), cx = sola ? (inv ? h0 : h1) : inv ? h1 - hw : h0 + hw; seg(h0 + 0.02, h1 - 0.02, 0.02, dintel - 0.03, M.mVid, false, 0.02);
+          for (const [a, b] of [[h0, h0 + 0.07], [h1 - 0.07, h1]].concat(sola ? [] : [[cx - 0.035, cx + 0.035]])) seg(a, b, 0, dintel, br, false, 0.06); seg(h0, h1, dintel - 0.08, dintel, br, false, 0.06); seg(h0, h1, 0, 0.07, br, false, 0.06);
+          const hx = sola ? (inv ? h0 + 0.07 : h1 - 0.1) : inv ? cx + 0.07 : cx - 0.1; seg(hx, hx + 0.03, 0.96, 1.16, br, false, 0.12); seg(inv ? hx : hx - 0.1, inv ? hx + 0.13 : hx + 0.03, 1.04, 1.07, br, false, 0.16); }   // manija de palanca y cilindro
+        // pa: puerta de aluminio blanco con vidrio, cierrapuertas arriba y electroimán del lado de la manija (va en el tabique de vidrio)
+        if (q === 'pa') { seg(h0 + 0.02, h1 - 0.02, 0.1, dintel - 0.06, mVidI, false, 0.01); for (const [a, b] of [[h0, h0 + 0.07], [h1 - 0.07, h1]]) seg(a, b, 0, dintel, mBl, false, 0.04); seg(h0, h1, 0, 0.1, mBl, false, 0.03); seg(h0, h1, dintel - 0.07, dintel + 0.02, mBl, false, 0.04);
+          const lado = inv ? -1 : 1, hb = inv ? h0 + 0.12 : h1 - 0.12; seg(hb - 0.015, hb + 0.015, 0.98, 1.12, mBl, false, 0.14); seg(Math.min(h0 + 0.08, h1 - 0.4), Math.min(h0 + 0.4, h1 - 0.1), dintel - 0.14, dintel - 0.06, mBl, false, 0.2);   // manija y cierrapuertas
+          seg(lado > 0 ? h1 - 0.34 : h0 + 0.06, lado > 0 ? h1 - 0.06 : h0 + 0.34, dintel - 0.11, dintel - 0.05, mAcero, false, 0.13); }   // electroimán
+        // pcd / pcd-: puerta corrediza de granero, hoja blanca colgada de un riel de aluminio sobre la pared (del lado de la normal o del otro), corre hacia el principio del hueco
+        if (q === 'pcd' || q === 'pcd-') { const sd = q === 'pcd' ? 1 : -1, w = h1 - h0, mH = mat(os ? '#c9ccd0' : '#f7f7f5', { roughness: 0.55 });
+          parte(h0 - 0.04, h1 + 0.04, 0.02, dintel + 0.02, mH, 0.035, sd * (gro / 2 + 0.03)); parte(h0 - w - 0.12, h1 + 0.1, dintel + 0.05, dintel + 0.1, mAcero, 0.03, sd * (gro / 2 + 0.02)); parte(h1 - 0.14, h1 - 0.1, 0.92, 1.18, mAcero, 0.012, sd * (gro / 2 + 0.05)); } } }
     lleno(s, len); }
   // escalera en U: primer tramo por el carril A desde la llegada hasta la meseta, meseta a media altura, segundo tramo por el carril B hasta el piso de arriba
   if (E) for (let k = 0; k < N - 1; k++) { const yb = k * hp, ym = yb + hp / 2, xm0 = X(E.meseta[0]), xm1 = X(E.meseta[1]), xl = X(E.llegada[0]), [a0, a1] = E.uA.map(Z), [b0, b1] = E.uB.map(Z), run = xl - xm1, n = Math.max(6, Math.round(hp / 2 / 0.17)), tr = run / n;
