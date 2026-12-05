@@ -1465,12 +1465,12 @@ export const TIPOS = {
   // los pisos y la escalera se pisan (userData.suelos, en metros del edificio). Por dentro queda vacío: las habitaciones se arman después.
   edificio: { n: 'Edificio de oficinas (por dentro)', g: 'Construcción', forma: 'punto', capa: 'base', etiqueta: p => p.nombre, def: { ancho: 36, fondo: 30, pisos: 2, altoPiso: 3.6, color: '#2D3033', franjas: '#F2F3F4', ventanas: true, corte: false },
     campos: [F.nombre, F.ancho('Largo (m)', 6, 200), F.fondo('Fondo (m)', 6, 120), { k: 'pisos', n: 'Pisos', t: 'num', min: 1, max: 6, paso: 1 }, { k: 'altoPiso', n: 'Alto de cada piso (m)', t: 'num', min: 2.6, max: 6, paso: 0.1 }, F.color('Color de la fachada'), { k: 'franjas', n: 'Color de las franjas', t: 'color' }, { k: 'ventanas', n: 'Ventanales', t: 'bool' }, { k: 'corte', n: 'Ver por dentro (sin techo ni pisos de arriba)', t: 'bool' }, F.r],
-    armar(p) { const g = new THREE.Group(); g.userData.sinAplanar = true; const w = p.ancho / 2, d = p.fondo / 2, hp = p.altoPiso, N = Math.max(1, Math.round(p.pisos)), t = 0.25, os = oscuro();
+    armar(p, ctx) { const g = new THREE.Group(); g.userData.sinAplanar = true; const w = p.ancho / 2, d = p.fondo / 2, hp = p.altoPiso, N = Math.max(1, Math.round(p.pisos)), t = 0.25, os = oscuro();
       const mFach = mat(os ? mix(p.color, '#000', 0.2) : p.color, { roughness: 0.7 }), mFr = mat(os ? mix(p.franjas, '#000', 0.35) : p.franjas, { roughness: 0.6 }), mIn = mat(os ? '#8d939a' : '#eceeef', { roughness: 0.9 });
       const mVid = mat(os ? '#9fd3f0' : '#3b5566', { roughness: 0.06, metalness: 0.5, transparent: true, opacity: 0.55, emissive: os ? '#bfe6ff' : '#000000', emissiveIntensity: os ? 0.5 : 0 });
       const mPiso = mat(os ? '#9aa0a6' : '#d9dcde', { roughness: 0.55 }), mLosa = mat(os ? '#6b7177' : '#bfc4c8', { roughness: 0.8 }), mEsc = mat(os ? '#7d848a' : '#c6cacd', { roughness: 0.7 }), mBar = mat('#454b51', { roughness: 0.4, metalness: 0.5 });
       const nv = (k, m) => { m.userData.nivel = k; return m; }, sc = m => { m.userData.noChoca = true; return m; };
-      if (p.plano && p.plano.muros) return armarPlano(g, p, { mFach, mFr, mIn, mVid, mPiso, mLosa, mEsc, mBar }, nv, sc);
+      if (p.plano && p.plano.muros) return armarPlano(g, p, { mFach, mFr, mIn, mVid, mPiso, mLosa, mEsc, mBar }, nv, sc, ctx);
       // escalera: va contra la pared de atrás; las de pisos pares suben hacia la izquierda y las impares hacia la derecha (en zigzag), con descanso de 1,5 m
       const nEsc = Math.ceil(hp / 0.18), hue = 0.28, run = nEsc * hue, an = 1.3, xs1 = w - t - 1.5, xs0 = xs1 - run, suelos = [];
       const lane = k => { const z0 = -d + t + (k % 2) * (an + 0.1); return [z0, z0 + an]; };
@@ -2246,7 +2246,9 @@ const mix = (a, b, k) => '#' + new THREE.Color(a).lerp(new THREE.Color(b), k).ge
 // Tipos: e fachada (zócalo oscuro, franja clara en la losa, ventanas sueltas), c cortina de vidrio, i tabique, g tabique vidriado, m tabique móvil.
 // Huecos: tramo a lo largo de la pared (en u si es horizontal en el plano, en v si es vertical; en una diagonal, de 0 a 1): p puerta, v ventana, pc puerta cerrada,
 // pv puerta de entrada de vidrio de dos hojas con marco oscuro (la principal).
-function armarPlano(g, p, M, nv, sc) { const L = p.ancho, W = p.fondo, hp = p.altoPiso, N = Math.max(1, Math.round(p.pisos)), P = p.plano, os = oscuro(), suelos = [], duros = [];
+// puertas del plano que tienen hoja: cerradas no se atraviesan (como las de las paredes sueltas) y E las abre recorriendo
+const PUERTA_PL = { pc: 1, pv: 1, pv1: 1, pa: 1, pcd: 1, 'pcd-': 1 };
+function armarPlano(g, p, M, nv, sc, ctx) { const PTAS = []; const L = p.ancho, W = p.fondo, hp = p.altoPiso, N = Math.max(1, Math.round(p.pisos)), P = p.plano, os = oscuro(), suelos = [], duros = [];
   const X = v => v - L / 2, Z = u => u - W / 2, mPta = mat(os ? '#6b4e36' : '#8a6448', { roughness: 0.6 }), mMov = mat(os ? '#9aa1a8' : '#dfe2e4', { roughness: 0.8 });
   const mVidI = mat(os ? '#a9c7d6' : '#d6e8f1', { roughness: 0.05, metalness: 0.2, transparent: true, opacity: 0.22, depthWrite: false }), mMarco = mat('#2a2e33', { roughness: 0.5, metalness: 0.3 }), mFachI = mat(os ? '#7f868c' : '#e7e9ea', { roughness: 0.9 }), mBl = mat(os ? '#c3c7cb' : '#f4f5f3', { roughness: 0.35, metalness: 0.25 }), mAcero = mat('#b9bec4', { roughness: 0.3, metalness: 0.8 });
   // el piso de planta baja queda arriba del terreno (hormigón y asfalto van a 3 o 4 cm): si no, adentro se ve el terreno de afuera
@@ -2259,10 +2261,10 @@ function armarPlano(g, p, M, nv, sc) { const L = p.ancho, W = p.fondo, hp = p.al
     for (const [a, b, c, d] of rects) if (c - a > 0.01 && d - b > 0.01) nv(k, caja(g, sal(a), yb - 0.3, sal(b), sal(c), yb + (top ? 0.05 : 0.03), sal(d), M.mLosa));
     if (!top) suelos.push({ x0: -L / 2, z0: -W / 2, x1: L / 2, z1: W / 2, y: yb, hueco: H }); }
   // paredes
-  for (const [k, t, u0, v0, u1, v1, hs] of P.muros) { if (k >= N) continue; const yb = k * hp, x0 = X(v0), z0 = Z(u0), x1 = X(v1), z1 = Z(u1), len = Math.hypot(x1 - x0, z1 - z0); if (len < 0.05) continue;
+  for (const [wi, [k, t, u0, v0, u1, v1, hs]] of P.muros.entries()) { if (k >= N) continue; const yb = k * hp, x0 = X(v0), z0 = Z(u0), x1 = X(v1), z1 = Z(u1), len = Math.hypot(x1 - x0, z1 - z0); if (len < 0.05) continue;
     const ext = t === 'e' || t === 'c', gro = ext ? 0.25 : t === 'm' || t === 'gb' ? 0.06 : 0.12, alto = hp - (ext ? 0 : 0.3), dx = (x1 - x0) / len, dz = (z1 - z0) / len, ang = Math.atan2(-dz, dx);
     const diag = Math.abs(u1 - u0) > 0.05 && Math.abs(v1 - v0) > 0.05, a0 = diag ? 0 : Math.abs(u1 - u0) > 0.05 ? Math.min(u0, u1) : Math.min(v0, v1), escH = diag ? len : 1, inv = !diag && (Math.abs(u1 - u0) > 0.05 ? u1 < u0 : v1 < v0);
-    const H = (hs || []).map(([a, b, q]) => { let s0 = (a - a0) * escH, s1 = (b - a0) * escH; if (inv) [s0, s1] = [len - s1, len - s0]; return [Math.max(0, s0), Math.min(len, s1), q]; }).sort((m, n) => m[0] - n[0]);
+    const H = (hs || []).map(([a, b, q], hi) => { let s0 = (a - a0) * escH, s1 = (b - a0) * escH; if (inv) [s0, s1] = [len - s1, len - s0]; return [Math.max(0, s0), Math.min(len, s1), q, hi]; }).sort((m, n) => m[0] - n[0]);
     // un tramo de pared de s0 a s1 (metros a lo largo), de y0 a y1
     // la pared de fachada va en dos capas: el color de afuera por fuera y revoque claro por dentro (si no, adentro las paredes se ven oscuras).
     // mas = cuánto más gruesa que la pared va la parte (marcos y parantes): así no quedan en el mismo plano que la pared y no titilan.
@@ -2277,25 +2279,42 @@ function armarPlano(g, p, M, nv, sc) { const L = p.ancho, W = p.fondo, hp = p.al
       else if (t === 'g') { seg(s0, s1, 0, 0.9, mFachI); seg(s0, s1, 0.9, alto, mVidI); for (let q = s0 + 1.2; q < s1 - 0.1; q += 1.2) seg(q - 0.025, q + 0.025, 0.9, alto, mMarco, false, 0.03); }
       else if (t === 'gb') { seg(s0, s1, 0, 0.08, mBl); seg(s0, s1, 0.08, alto - 0.06, mVidI); seg(s0, s1, alto - 0.06, alto, mBl, false, 0.01); for (const q of [s0 + 0.025, s1 - 0.025]) seg(q - 0.025, q + 0.025, 0, alto, mBl, false, 0.02); for (let q = s0 + 1.2; q < s1 - 0.3; q += 1.2) seg(q - 0.025, q + 0.025, 0.08, alto, mBl, false, 0.02); }   // tabique de vidrio de piso a techo con perfil blanco
       else seg(s0, s1, 0, alto, t === 'm' ? mMov : mFachI); };
-    let s = 0; for (const [h0, h1, q] of H) { lleno(s, h0); s = Math.max(s, h1);
+    let s = 0; for (const [h0, h1, q, hi] of H) { lleno(s, h0); s = Math.max(s, h1);
       if (q === 'v') { const vb = t === 'e' ? 0.9 : 0.12; seg(h0, h1, 0, vb, t === 'e' ? M.mFach : mMarco); seg(h0, h1, vb, alto - (t === 'e' ? 0.55 : 0.5), M.mVid); seg(h0, h1, alto - (t === 'e' ? 0.55 : 0.5), alto, t === 'e' || t === 'c' ? M.mFr : mFachI);
         seg(h0 - 0.05, h0 + 0.05, vb, alto - 0.55, mMarco, false, 0.03); seg(h1 - 0.05, h1 + 0.05, vb, alto - 0.55, mMarco, false, 0.03); seg((h0 + h1) / 2 - 0.03, (h0 + h1) / 2 + 0.03, vb, alto - 0.55, mMarco, false, 0.03); }
       else { const dintel = Math.min(2.2, alto - 0.3); seg(h0, h1, dintel, ext ? alto - 0.55 : alto, ext ? (t === 'c' ? M.mFr : M.mFach) : t === 'g' || t === 'gb' ? mVidI : mFachI); if (ext) seg(h0, h1, alto - 0.55, alto, M.mFr); // el dintel llega hasta la franja de arriba, sin pisarse con ella
-        if (q !== 'pcd' && q !== 'pcd-') { const mp = q === 'pa' ? mBl : mMarco; seg(h0 - 0.04, h0 + 0.04, 0, dintel, mp, false, 0.03); seg(h1 - 0.04, h1 + 0.04, 0, dintel, mp, false, 0.03); } if (q === 'pc') seg(h0 + 0.04, h1 - 0.04, 0, dintel, mPta);
-        if (q === 'pv') { const br = mat(os ? '#2b2420' : '#3b2f28', { roughness: 0.45, metalness: 0.35 }), m = (h0 + h1) / 2; seg(h0 + 0.02, h1 - 0.02, 0.02, dintel - 0.03, M.mVid, false, 0.02);
+        if (q !== 'pcd' && q !== 'pcd-') { const mp = q === 'pa' ? mBl : mMarco; seg(h0 - 0.04, h0 + 0.04, 0, dintel, mp, false, 0.03); seg(h1 - 0.04, h1 + 0.04, 0, dintel, mp, false, 0.03); }
+        // la hoja: de l0 a l1 (en pv1 con paño fijo, solo la parte que abre), con la bisagra en «bis»; ab = para qué lado está abierta (sin abrir: undefined)
+        const DK = p.id + '#m' + wi + '-' + hi, esP = !!PUERTA_PL[q], ab = esP && ctx && ctx.abiertaK ? ctx.abiertaK(DK) : undefined; let l0 = h0, l1 = h1, bis = h0;
+        if (q === 'pv1') { const sola = h1 - h0 < 1.25, hw = sola ? h1 - h0 : Math.min(0.9, (h1 - h0) * 0.48); if (!sola) { if (inv) l0 = h1 - hw; else l1 = h0 + hw; } bis = inv ? h1 : h0; }
+        if (q === 'pa') bis = inv ? h1 : h0;
+        if (esP) { PTAS.push({ k: DK, x: x0 + dx * (l0 + l1) / 2, y: yb, z: z0 + dz * (l0 + l1) / 2, nx, nz });
+          if (ab == null) duros.push([x0 + dx * l0, z0 + dz * l0, x0 + dx * l1, z0 + dz * l1, gro / 2 + 0.03, yb, yb + dintel, k, undefined, 'puerta']);   // cerrada: no se atraviesa (el camino al hacer clic sí pasa y la abre)
+          if (q === 'pv1' && (l0 > h0 + 0.01 || l1 < h1 - 0.01)) { const [f0, f1] = l0 > h0 + 0.01 ? [h0, l0] : [l1, h1]; duros.push([x0 + dx * f0, z0 + dz * f0, x0 + dx * f1, z0 + dz * f1, gro / 2 + 0.03, yb, yb + dintel, k]); } }   // el paño fijo nunca se atraviesa
+        if (q === 'pc' && ab == null) seg(h0 + 0.04, h1 - 0.04, 0, dintel, mPta, false);
+        if (esP && ab != null && q !== 'pcd' && q !== 'pcd-') { // abierta: la hoja girada 90° desde la bisagra, hacia el lado contrario de quien la abrió
+          const wl = l1 - l0, sg = ab > 0 ? 1 : -1, tow = bis === l0 ? 1 : -1, hx = x0 + dx * (bis + tow * 0.04), hz = z0 + dz * (bis + tow * 0.04), ga = gro / 2 + 0.02;
+          const bA = (t0, t1, y0, y1, m, th) => { const k2 = new THREE.Mesh(CAJA, m); k2.scale.set(t1 - t0, y1 - y0, th); const tm = ga + (t0 + t1) / 2; k2.position.set(hx + nx * sg * tm, yb + (y0 + y1) / 2, hz + nz * sg * tm); k2.rotation.y = ang + Math.PI / 2; k2.castShadow = true; nv(k, k2); k2.userData.noChoca = true; g.add(k2); };
+          if (q === 'pc') bA(0, wl, 0.01, dintel - 0.01, mPta, 0.045);
+          else { const mf = q === 'pa' ? mBl : mat(os ? '#2b2420' : '#3b2f28', { roughness: 0.45, metalness: 0.35 }); bA(0.03, wl - 0.03, 0.07, dintel - 0.07, q === 'pa' ? mVidI : M.mVid, 0.02); bA(0, 0.06, 0, dintel, mf, 0.05); bA(wl - 0.06, wl, 0, dintel, mf, 0.05); bA(0, wl, 0, 0.08, mf, 0.05); bA(0, wl, dintel - 0.08, dintel, mf, 0.05); bA(wl - 0.16, wl - 0.13, 0.95, 1.15, mf, 0.14); }
+          duros.push([hx + nx * sg * ga, hz + nz * sg * ga, hx + nx * sg * (ga + wl), hz + nz * sg * (ga + wl), 0.04, yb, yb + dintel, k, undefined, 'hoja']); }
+        if (q === 'pv1' && ab != null) { const br = mat(os ? '#2b2420' : '#3b2f28', { roughness: 0.45, metalness: 0.35 }); if (l0 > h0 + 0.01 || l1 < h1 - 0.01) { const [f0, f1] = l0 > h0 + 0.01 ? [h0, l0] : [l1, h1]; seg(f0 + 0.02, f1 - 0.02, 0.02, dintel - 0.03, M.mVid, false, 0.02); seg(f0, f1, 0, 0.07, br, false, 0.06); seg(f0, f1, dintel - 0.08, dintel, br, false, 0.06); seg(l0 > h0 + 0.01 ? l0 - 0.035 : l1 - 0.035, l0 > h0 + 0.01 ? l0 + 0.035 : l1 + 0.035, 0, dintel, br, false, 0.06); }
+          seg(h0, h0 + 0.07, 0, dintel, br, false, 0.06); seg(h1 - 0.07, h1, 0, dintel, br, false, 0.06); }
+        if (q === 'pa' && ab != null) seg(h0, h1, dintel - 0.07, dintel + 0.02, mBl, false, 0.04);
+        if (q === 'pv' && ab == null) { const br = mat(os ? '#2b2420' : '#3b2f28', { roughness: 0.45, metalness: 0.35 }), m = (h0 + h1) / 2; seg(h0 + 0.02, h1 - 0.02, 0.02, dintel - 0.03, M.mVid, false, 0.02);
           for (const [a, b] of [[h0, h0 + 0.09], [m - 0.05, m + 0.05], [h1 - 0.09, h1]]) seg(a, b, 0, dintel, br, false, 0.06); seg(h0, h1, dintel - 0.09, dintel, br, false, 0.06); seg(h0, h1, 0, 0.06, br, false, 0.06);
           for (const c of [m - 0.16, m + 0.12]) seg(c, c + 0.04, 0.95, 1.25, br, false, 0.1); }
         // pv1: puerta de vidrio de una hoja y paño fijo, perfil bronce. La hoja va del lado del primer número del hueco (en el plano)
-        if (q === 'pv1') { const br = mat(os ? '#2b2420' : '#3b2f28', { roughness: 0.45, metalness: 0.35 }), sola = h1 - h0 < 1.25, hw = sola ? h1 - h0 : Math.min(0.9, (h1 - h0) * 0.48), cx = sola ? (inv ? h0 : h1) : inv ? h1 - hw : h0 + hw; seg(h0 + 0.02, h1 - 0.02, 0.02, dintel - 0.03, M.mVid, false, 0.02);
+        if (q === 'pv1' && ab == null) { const br = mat(os ? '#2b2420' : '#3b2f28', { roughness: 0.45, metalness: 0.35 }), sola = h1 - h0 < 1.25, hw = sola ? h1 - h0 : Math.min(0.9, (h1 - h0) * 0.48), cx = sola ? (inv ? h0 : h1) : inv ? h1 - hw : h0 + hw; seg(h0 + 0.02, h1 - 0.02, 0.02, dintel - 0.03, M.mVid, false, 0.02);
           for (const [a, b] of [[h0, h0 + 0.07], [h1 - 0.07, h1]].concat(sola ? [] : [[cx - 0.035, cx + 0.035]])) seg(a, b, 0, dintel, br, false, 0.06); seg(h0, h1, dintel - 0.08, dintel, br, false, 0.06); seg(h0, h1, 0, 0.07, br, false, 0.06);
           const hx = sola ? (inv ? h0 + 0.07 : h1 - 0.1) : inv ? cx + 0.07 : cx - 0.1; seg(hx, hx + 0.03, 0.96, 1.16, br, false, 0.12); seg(inv ? hx : hx - 0.1, inv ? hx + 0.13 : hx + 0.03, 1.04, 1.07, br, false, 0.16); }   // manija de palanca y cilindro
         // pa: puerta de aluminio blanco con vidrio, cierrapuertas arriba y electroimán del lado de la manija (va en el tabique de vidrio)
-        if (q === 'pa') { seg(h0 + 0.02, h1 - 0.02, 0.1, dintel - 0.06, mVidI, false, 0.01); for (const [a, b] of [[h0, h0 + 0.07], [h1 - 0.07, h1]]) seg(a, b, 0, dintel, mBl, false, 0.04); seg(h0, h1, 0, 0.1, mBl, false, 0.03); seg(h0, h1, dintel - 0.07, dintel + 0.02, mBl, false, 0.04);
+        if (q === 'pa' && ab == null) { seg(h0 + 0.02, h1 - 0.02, 0.1, dintel - 0.06, mVidI, false, 0.01); for (const [a, b] of [[h0, h0 + 0.07], [h1 - 0.07, h1]]) seg(a, b, 0, dintel, mBl, false, 0.04); seg(h0, h1, 0, 0.1, mBl, false, 0.03); seg(h0, h1, dintel - 0.07, dintel + 0.02, mBl, false, 0.04);
           const lado = inv ? -1 : 1, hb = inv ? h0 + 0.12 : h1 - 0.12; seg(hb - 0.015, hb + 0.015, 0.98, 1.12, mBl, false, 0.14); seg(Math.min(h0 + 0.08, h1 - 0.4), Math.min(h0 + 0.4, h1 - 0.1), dintel - 0.14, dintel - 0.06, mBl, false, 0.2);   // manija y cierrapuertas
           seg(lado > 0 ? h1 - 0.34 : h0 + 0.06, lado > 0 ? h1 - 0.06 : h0 + 0.34, dintel - 0.11, dintel - 0.05, mAcero, false, 0.13); }   // electroimán
         // pcd / pcd-: puerta corrediza de granero, hoja blanca colgada de un riel de aluminio sobre la pared (del lado de la normal o del otro), corre hacia el principio del hueco
-        if (q === 'pcd' || q === 'pcd-') { const sd = q === 'pcd' ? 1 : -1, w = h1 - h0, mH = mat(os ? '#c9ccd0' : '#f7f7f5', { roughness: 0.55 });
-          parte(h0 - 0.04, h1 + 0.04, 0.02, dintel + 0.02, mH, 0.035, sd * (gro / 2 + 0.03)); parte(h0 - w - 0.12, h1 + 0.1, dintel + 0.05, dintel + 0.1, mAcero, 0.03, sd * (gro / 2 + 0.02)); parte(h1 - 0.14, h1 - 0.1, 0.92, 1.18, mAcero, 0.012, sd * (gro / 2 + 0.05)); } } }
+        if (q === 'pcd' || q === 'pcd-') { const sd = q === 'pcd' ? 1 : -1, w = h1 - h0, mH = mat(os ? '#c9ccd0' : '#f7f7f5', { roughness: 0.55 }), co = ab != null ? -w + 0.08 : 0;   // abierta: la hoja corrida sobre la pared
+          parte(h0 - 0.04 + co, h1 + 0.04 + co, 0.02, dintel + 0.02, mH, 0.035, sd * (gro / 2 + 0.03)); parte(h0 - w - 0.12, h1 + 0.1, dintel + 0.05, dintel + 0.1, mAcero, 0.03, sd * (gro / 2 + 0.02)); parte(h1 - 0.14 + co, h1 - 0.1 + co, 0.92, 1.18, mAcero, 0.012, sd * (gro / 2 + 0.05)); } } }
     lleno(s, len); }
   // escalera en U: primer tramo por el carril A desde la llegada hasta la meseta, meseta a media altura, segundo tramo por el carril B hasta el piso de arriba
   if (E) for (let k = 0; k < N - 1; k++) { const yb = k * hp, ym = yb + hp / 2, xm0 = X(E.meseta[0]), xm1 = X(E.meseta[1]), xl = X(E.llegada[0]), [a0, a1] = E.uA.map(Z), [b0, b1] = E.uB.map(Z), run = xl - xm1, n = Math.max(6, Math.round(hp / 2 / 0.17)), tr = run / n;
@@ -2332,7 +2351,7 @@ function armarPlano(g, p, M, nv, sc) { const L = p.ancho, W = p.fondo, hp = p.al
   try { for (let k = 0; k < N; k++) { const it = [], yy = k * hp + hp - 0.26; for (let x = -L / 2 + 1.5; x < L / 2 - 0.9; x += 3) for (let z = -W / 2 + 1.4; z < W / 2 - 0.9; z += 2.6) it.push([x, yy, z, 0, 1.2, 0.03, 0.3]);
       const lp = lote(g, CAJA, os ? neon('#ffe6bd') : mat('#fffdf5', { roughness: 0.3, emissive: '#ffe9c4', emissiveIntensity: 0.55 }), it, false); if (lp) sc(nv(k, lp)); if (os) for (const q of it) { const pz = pozo(g, q[0], q[2], 2.4, '#ffd9a0', 0.15); pz.position.y = k * hp + 0.1; sc(nv(k, pz)); } }
     const nA = Math.max(1, Math.round((L - 3) / 6)); for (const zz of [-W / 2 - 0.13, W / 2 + 0.13]) for (let i = 0; i <= nA; i++) { const x = -L / 2 + 1.5 + i * (L - 3) / nA, ya = Math.min(hp - 0.45, 3.1); caja(g, x - 0.16, ya, zz - 0.11, x + 0.16, ya + 0.09, zz + 0.11, mat('#2a2c31', { metalness: 0.6, roughness: 0.4 }), false); caja(g, x - 0.13, ya - 0.012, zz - 0.09, x + 0.13, ya, zz + 0.09, os ? neon('#ffe2b0') : mat('#f4f1e6', { roughness: 0.3 }), false); if (os) sc(pozo(g, x, zz + Math.sign(zz) * 1.3, 3.8, '#ffd9a0', 0.3)); } } catch (e) { console.warn('luz del edificio', e); }
-  g.userData.segs = duros; g.userData.suelos = suelos; g.userData.altoPiso = hp; g.userData.pisos = N; return g; }
+  g.userData.segs = duros; g.userData.suelos = suelos; g.userData.altoPiso = hp; g.userData.pisos = N; g.userData.puertasPl = PTAS; return g; }
 
 // ---------- nave logística: el galpón de un parque, con el frente hacia +z. Andenes numerados (portón, marco, visera y defensas), portones a nivel,
 // oficina de dos plantas en una punta, pretil, banda oscura arriba y techo liso, con claraboyas o con paneles. Las medidas son las de la maqueta de Ondi.
