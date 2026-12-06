@@ -2,6 +2,8 @@
 'use strict';
 const APP = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.ondi || null; // dentro de la app de Mac
 const TOKEN = document.querySelector('meta[name="ondi-ui"]').content;
+const CEL = (document.querySelector('meta[name="ondi-modo"]') || {}).content === 'celular';   // la pantalla abierta desde el teléfono
+if (CEL) document.documentElement.classList.add('celu');
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const api = (p, body) => fetch(p, { method: body ? 'POST' : 'GET', headers: { 'X-Ondi-UI': TOKEN, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
@@ -25,7 +27,8 @@ const ipNum = ip => ip.split('.').reduce((a, b) => a * 256 + +b, 0);
 
 async function estado() {
   try { const r = await api('/api/estado'), d = await r.json();
-    $('#codigo').textContent = d.codigo; $('#ondiweb .dot').classList.toggle('ok', d.ondi);
+    if (r.status === 403 && CEL) { location.reload(); return; }   // se apagó «Usar desde el celular» en la compu
+    if (!CEL) { $('#codigo').textContent = d.codigo; $('#ondiweb .dot').classList.toggle('ok', d.ondi); celPintar(d.cel); }
     $('#ondiest').textContent = d.ondi ? 'Ondi web está conectado ahora.' : 'Ondi web todavía no se conectó.';
     if (!estado.listo) { estado.listo = true; const R = d.redes || [];
       if (!$('#red').value && R[0]) $('#red').value = R[0].red;
@@ -56,7 +59,7 @@ function detalle() { const d = $('#detalle'), r = ST.filas.find(x => x.ip === ST
   d.innerHTML = `<button class="cerrar" data-cerrar aria-label="Cerrar">×</button><h2>${IC[r.tipo] || IC.otro}${esc(r.nombre || TIPN[r.tipo])} <small>${esc(r.ip)}</small></h2>
     <dl><dt>Qué es</dt><dd>${esc(TIPN[r.tipo])}</dd><dt>Fabricante</dt><dd>${esc(r.fab || 'No se sabe')}</dd><dt>MAC</dt><dd class="mac">${esc(r.mac || '—')}</dd>${r.web ? `<dt>Página</dt><dd>${esc(r.web)}</dd>` : ''}${r.servidor ? `<dt>Servidor</dt><dd>${esc(r.servidor)}</dd>` : ''}
       <dt>Servicios</dt><dd>${(r.puertos || []).map((p, i) => `${esc((r.que || [])[i] || '')} (${p})`).join(', ') || '—'}</dd></dl>
-    <div class="acc">${webs.map(p => `<button class="btn" data-web="${p}">Abrir página${webs.length > 1 ? ' :' + p : ''}</button>`).join('')}${(r.puertos || []).includes(3389) ? '<button class="btn" data-rdp>Escritorio remoto</button>' : ''}
+    <div class="acc">${webs.map(p => `<button class="btn" data-web="${p}">Abrir página${webs.length > 1 ? ' :' + p : ''}</button>`).join('')}${(r.puertos || []).includes(3389) && !CEL ? '<button class="btn" data-rdp>Escritorio remoto</button>' : ''}
       <button class="btn" data-copia="${esc(r.ip)}">Copiar IP</button>${r.mac ? `<button class="btn" data-copia="${esc(r.mac)}">Copiar MAC</button><button class="btn" data-wol="${esc(r.mac)}" title="Necesita Wake-on-LAN activado en la placa">Encender</button>` : ''}</div>`; }
 
 async function escanear() {
@@ -90,14 +93,29 @@ document.querySelector('thead').addEventListener('click', e => { const th = e.ta
 $('#filas').addEventListener('click', e => { const tr = e.target.closest('tr[data-ip]'); if (!tr) return; ST.sel = ST.sel === tr.dataset.ip ? null : tr.dataset.ip; pintar(); });
 $('#detalle').addEventListener('click', async e => { const b = e.target.closest('button'); if (!b) return; const r = ST.filas.find(x => x.ip === ST.sel);
   if (b.hasAttribute('data-cerrar')) { ST.sel = null; pintar(); return; }
-  if (b.dataset.web) api('/api/abrir', { que: 'web', ip: r.ip, puerto: +b.dataset.web });
+  if (b.dataset.web) { const p = +b.dataset.web; if (CEL) { window.open(((p === 443 || p === 8443) ? 'https' : 'http') + '://' + r.ip + (p !== 80 && p !== 443 ? ':' + p : '') + '/', '_blank', 'noopener'); } else api('/api/abrir', { que: 'web', ip: r.ip, puerto: p }); }
   if (b.hasAttribute('data-rdp')) api('/api/abrir', { que: 'rdp', ip: r.ip });
-  if (b.dataset.copia) { try { if (APP) APP.postMessage({ copiar: b.dataset.copia }); else await navigator.clipboard.writeText(b.dataset.copia); toast('Copiado: ' + b.dataset.copia); } catch (_) { toast(b.dataset.copia); } }
+  if (b.dataset.copia) { try { if (APP) APP.postMessage({ copiar: b.dataset.copia }); else if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(b.dataset.copia); else copiarViejo(b.dataset.copia); toast('Copiado: ' + b.dataset.copia); } catch (_) { toast(b.dataset.copia); } }
   if (b.dataset.wol) { const x = await api('/api/wol', { mac: b.dataset.wol }); toast(x.ok ? 'Señal de encendido enviada a ' + b.dataset.wol : 'No se pudo enviar'); } });
 $('#ondiweb').addEventListener('click', () => { const p = $('#pop'); p.hidden = !p.hidden; $('#ondiweb').setAttribute('aria-expanded', String(!p.hidden)); });
 document.addEventListener('click', e => { if (!$('#pop').hidden && !e.target.closest('#pop,#ondiweb')) { $('#pop').hidden = true; $('#ondiweb').setAttribute('aria-expanded', 'false'); } });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') { $('#pop').hidden = true; if (ST.sel) { ST.sel = null; pintar(); } } });
-$('#probar').addEventListener('click', () => api('/api/abrir', { que: 'ondi', ip: '127.0.0.1' }));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { $('#pop').hidden = true; $('#celpop').hidden = true; if (ST.sel) { ST.sel = null; pintar(); } } });
+$('#probar').addEventListener('click', () => { if (CEL) window.open('https://unitytech.uy/ondi/?desde=scanner', '_blank', 'noopener'); else api('/api/abrir', { que: 'ondi', ip: '127.0.0.1' }); });
+
+// en el teléfono la página no es «segura» (http en la red del lugar) y no hay portapapeles moderno
+function copiarViejo(t) { const x = document.createElement('textarea'); x.value = t; x.setAttribute('readonly', ''); x.style.cssText = 'position:fixed;opacity:0;top:0'; document.body.appendChild(x); x.select(); x.setSelectionRange(0, t.length); const ok = document.execCommand('copy'); x.remove(); if (!ok) throw new Error('no'); }
+
+// «Usar desde el celular» (solo en la compu)
+const hace = s => s < 60 ? 'recién' : s < 3600 ? 'hace ' + Math.round(s / 60) + ' min' : 'hace más de una hora';
+function celPintar(c) { if (!c) return; $('#celdot').classList.toggle('ok', !!c.on); $('#celoff').hidden = !!c.on; $('#celsi').hidden = !c.on; if (!c.on) return;
+  if (celPintar.url !== c.url) { celPintar.url = c.url; $('#celqr').innerHTML = typeof qrSvg === 'function' ? qrSvg(c.url, 200) : ''; }
+  $('#celurl').textContent = (c.corta || [])[0] || ''; $('#celcod').textContent = c.codigo || '';
+  $('#celest').textContent = (c.usado >= 0 ? 'El teléfono lo usó ' + hace(c.usado) + '. ' : 'Todavía no entró ningún teléfono. ') + 'Se apaga solo a los 30 minutos sin uso.' + ((c.corta || []).length > 1 ? ' Otras direcciones de esta compu: ' + c.corta.slice(1).join(', ') : ''); }
+async function celPedir(on) { $('#celerr').hidden = true; try { const r = await api('/api/celular', { on }), d = await r.json(); if (d.error) { $('#celerr').textContent = d.error; $('#celerr').hidden = false; } celPintar(d); } catch (e) { $('#celerr').textContent = 'No se pudo. Probá de nuevo.'; $('#celerr').hidden = false; } }
+if (!CEL) { $('#celbtn').addEventListener('click', () => { const p = $('#celpop'); p.hidden = !p.hidden; $('#celbtn').setAttribute('aria-expanded', String(!p.hidden)); $('#pop').hidden = true; });
+  $('#celon').addEventListener('click', () => celPedir(true)); $('#celoffb').addEventListener('click', () => celPedir(false));
+  document.addEventListener('click', e => { if (!$('#celpop').hidden && !e.target.closest('#celpop,#celbtn')) { $('#celpop').hidden = true; $('#celbtn').setAttribute('aria-expanded', 'false'); } }); }
+else { ['#salir', '#ondiweb', '#celbtn'].forEach(s => { const x = $(s); if (x) x.hidden = true; }); }
 $('#salir').addEventListener('click', async () => { await api('/api/salir', {}).catch(() => {}); document.body.innerHTML = '<main style="display:grid;place-content:center;text-align:center;min-height:100vh"><h1 style="font-size:22px">Ondi Scanner se cerró</h1><p class="muted">Podés cerrar esta pestaña.</p></main>'; });
 estado(); setInterval(estado, 5000);
 api('/api/ultimo').then(r => r.json()).then(d => { if (d.equipos && d.equipos.length && !ST.filas.length) { ST.filas = d.equipos; ST.fin = 'Último escaneo: ' + d.red; if (d.red) $('#red').value = d.red; pintar(); } }).catch(() => {});

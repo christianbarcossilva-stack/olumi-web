@@ -80,6 +80,7 @@ func main() {
 	go cargarOUI()
 	ultimaUI.Store(time.Now().Unix())
 	mux := http.NewServeMux()
+	mainMux = mux
 	rutas(mux)
 	if ventana { // la app de Mac muestra la pantalla y decide cuándo cerrar
 		go escucharApp()
@@ -133,6 +134,14 @@ func emparejado(r *http.Request) bool { return r.Header.Get("X-Ondi-Codigo") == 
 
 // lo que pide la pantalla propia: mismo origen y el token que solo ella tiene
 func deLaUI(w http.ResponseWriter, r *http.Request) bool {
+	if puertoLocal(r) == PUERTO_CEL { // el teléfono (ver celular.go)
+		if !delCelular(r) {
+			jsonW(w, map[string]string{"error": "no autorizado"}, 403)
+			return false
+		}
+		ultimaUI.Store(time.Now().Unix())
+		return true
+	}
 	o := r.Header.Get("Origin")
 	if (o != "" && o != fmt.Sprintf("http://127.0.0.1:%d", PUERTO)) || r.Header.Get("X-Ondi-UI") != tokenUI {
 		jsonW(w, map[string]string{"error": "no autorizado"}, 403)
@@ -147,12 +156,7 @@ func rutas(mux *http.ServeMux) {
 	archivos := http.FileServer(http.FS(sub))
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/" || r.URL.Path == "/index.html" {
-			b, _ := fs.ReadFile(sub, "index.html")
-			html := strings.Replace(string(b), "{{TOKEN}}", tokenUI, 1)
-			html = strings.Replace(html, "{{VERSION}}", VERSION, -1)
-			w.Header().Set("Content-Type", "text/html; charset=utf-8")
-			w.Header().Set("Cache-Control", "no-store")
-			w.Write([]byte(html))
+			pantalla(w, tokenUI, "pc")
 			return
 		}
 		archivos.ServeHTTP(w, r)
@@ -163,7 +167,32 @@ func rutas(mux *http.ServeMux) {
 		if !deLaUI(w, r) {
 			return
 		}
-		jsonW(w, map[string]any{"version": VERSION, "codigo": codigo, "so": runtime.GOOS, "redes": misRedes(), "ondi": time.Now().Unix()-ultimaOn.Load() < 60, "equipo": nombreEquipo()}, 200)
+		if puertoLocal(r) == PUERTO_CEL { // al teléfono no se le pasa el código de Ondi web
+			jsonW(w, map[string]any{"version": VERSION, "so": runtime.GOOS, "redes": misRedes(), "equipo": nombreEquipo(), "celular": true}, 200)
+			return
+		}
+		jsonW(w, map[string]any{"version": VERSION, "codigo": codigo, "so": runtime.GOOS, "redes": misRedes(), "ondi": time.Now().Unix()-ultimaOn.Load() < 60, "equipo": nombreEquipo(), "cel": celEstado()}, 200)
+	})
+	mux.HandleFunc("/api/celular", func(w http.ResponseWriter, r *http.Request) {
+		if puertoLocal(r) == PUERTO_CEL || !deLaUI(w, r) {
+			if puertoLocal(r) == PUERTO_CEL {
+				jsonW(w, map[string]string{"error": "no autorizado"}, 403)
+			}
+			return
+		}
+		if r.Method == http.MethodPost {
+			var d struct{ On bool }
+			json.NewDecoder(r.Body).Decode(&d)
+			if d.On {
+				if err := celPrender(); err != nil {
+					jsonW(w, estadoCel{Error: err.Error()}, 200)
+					return
+				}
+			} else {
+				celApagar()
+			}
+		}
+		jsonW(w, celEstado(), 200)
 	})
 	mux.HandleFunc("/api/escanear", func(w http.ResponseWriter, r *http.Request) {
 		if !deLaUI(w, r) {
