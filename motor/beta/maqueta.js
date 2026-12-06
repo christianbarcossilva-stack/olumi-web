@@ -119,7 +119,14 @@ export async function abrirMaqueta(o) {
   const abiertaQ = q => q.porton ? (ABIERTAS.has(q.k) ? ABIERTAS.get(q.k) > 0 : (+q.p.abierto || 0) > 50) : ABIERTAS.has(q.k);
   function alternarPuerta(q, x, z) { if (!q) return; if (q.porton) ABIERTAS.set(q.k, abiertaQ(q) ? -1 : 1); else if (ABIERTAS.has(q.k)) ABIERTAS.delete(q.k);
     else { const lado = q.nx != null && x != null ? Math.sign((x - q.x) * q.nx + (z - q.z) * q.nz) || 1 : 1; ABIERTAS.set(q.k, -lado); }   // la hoja se va para el otro lado
+    if (!q.porton) { if (ABIERTAS.has(q.k)) CIERRA.set(q.k, { q, t: 0 }); else CIERRA.delete(q.k); }
     rehacer(q.p); try { RC.obstaculos(); } catch (e) {} motor.dirty = true; return abiertaQ(q); }
+  // las puertas se cierran solas (como con cierrapuertas): cuando el muñeco quedó a más de 1,3 m durante 3 segundos. Los portones quedan como están.
+  const CIERRA = new Map();
+  setInterval(() => { if (!CIERRA.size) return; const R = RC && RC.R; if (!R || !R.on) return; let algo = false;
+    for (const [k, e] of CIERRA) { if (!ABIERTAS.has(k)) { CIERRA.delete(k); continue; } const d = Math.hypot(R.x - e.q.x, R.z - e.q.z); e.t = d > 1.3 ? e.t + 0.25 : 0;
+      if (e.t >= 3) { ABIERTAS.delete(k); CIERRA.delete(k); const p = objs.has(e.q.p.id) ? e.q.p : null; if (p) rehacer(p); algo = true; } }
+    if (algo) { try { RC.obstaculos(); } catch (e) {} motor.dirty = true; } }, 250);
   if (host && host.equipos) { leerEquipos(true); setInterval(() => leerEquipos(true), 60000); }
   // lo de adentro de racks y gabinetes: la app lo arma desde su documentación (host.docCab, puede tardar); cuando llega, se rehace la pieza
   const DOCS = new Map();
