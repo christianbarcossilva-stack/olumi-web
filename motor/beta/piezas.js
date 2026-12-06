@@ -6,7 +6,7 @@ import { mergeGeometries } from 'three/addons/BufferGeometryUtils.js';
 import { chapa as chapaReal, METROS_CHAPA as MCH, sombraDeApoyo } from './materiales.js?v=18';
 import { suelo as texSuelo, METROS, chapa, frente, matTex, macroDe } from '../texturas.js?v=5';
 import { matsCuerpo, marco as marcoCont, tanque as tanqueGeo, navieraDe, navieraAlAzar, H_CONT } from './contenedor.js?v=3';
-import { gabineteDoc, rackDoc } from './interior.js?v=16';
+import { gabineteDoc, rackDoc } from './interior.js?v=17';
 
 // ---------- muebles: Furniture Kit de Kenney (CC0) en muebles.json, el mismo de la oficina de Olumi ----------
 // { v, pal: [[r,g,b]…], m: { clave: { n, b: [ancho, alto, fondo], p: Int16 mm base64, q: Int8 normales base64, k: Uint8 índice de color base64 } } }
@@ -2460,10 +2460,16 @@ function aplanar(g) { g.updateMatrixWorld(true); _inv.copy(g.matrixWorld).invert
     for (const k of lista) k.parent.remove(k); g.add(m); } }
 
 // ---------- armar una pieza completa en su lugar ----------
+// ¿la pieza se apoya en el piso de un edificio de oficinas? Solo lo que va de pie en el suelo (rack de piso o abierto, muebles) y adentro de la planta de un edificio
+const PISO_EDI = 0.07;
+function sobrePiso(q, ctx) { if (!((q.t === 'rack' && (q.clase || 'piso') !== 'pared') || q.t === 'mueble') || (+q.y || 0) > 0.02 || !ctx.piezas) return false; const L = ctx.piezas(); if (!L) return false;
+  for (const e of L) { if (e.t !== 'edificio' || e.x == null) continue; const d = { ...TIPOS.edificio.def, ...e }, dx = (q.x || 0) - e.x, dz = (q.z || 0) - e.z, c = Math.cos(e.r || 0), s = Math.sin(e.r || 0);
+    if (Math.abs(c * dx - s * dz) < d.ancho / 2 - 0.1 && Math.abs(s * dx + c * dz) < d.fondo / 2 - 0.1) return true; } return false; }
 export function armarPieza(p, ctx = {}) { const T = TIPOS[p.t]; if (!T) return null; const q = { ...T.def, ...p };
   const g = T.armar(q, ctx) || new THREE.Group(); if (!g.userData.sinAplanar) aplanar(g); if (T.forma === 'punto') { const E = q.t !== 'playa' && q.t !== 'relieve' && entorno(ctx); g.position.set(q.x || 0, E && E.playas.length ? E.cota(q.x || 0, q.z || 0) : 0, q.z || 0); g.rotation.y = q.t === 'relieve' ? 0 : q.r || 0; if (q.t === 'relieve') entorno(ctx); } else if (q.t === 'loma' || q.t === 'playa') entorno(ctx);   // el terreno que sube también se pisa, aunque no haya otra pieza que lo calcule
   const nv = nivelDe(q); if (nv) g.position.y += nv * ALTO_PLANTA;   // los equipos guardan su altura desde el piso de su planta
-  g.userData.pieza = p; g.userData.tipo = T; g.traverse(o => { o.userData.dueño = g; }); return g; }
+  if (!nv && T.forma === 'punto' && sobrePiso(q, ctx)) g.position.y += PISO_EDI;   // un rack de piso o un mueble adentro de un edificio se apoya en su piso (0,07 m), no en el terreno
+  g.userData.pieza = p; g.userData.tipo = T; g.userData.y0 = g.position.y; g.traverse(o => { o.userData.dueño = g; }); return g; }
 // centro de una pieza (para etiquetas, enfocar y calcular el "lugar")
 export function centro(p) { if (p.pts && p.pts.length) { if (TIPOS[p.t] && TIPOS[p.t].forma === 'area') { const n = p.pts.length; return [p.pts.reduce((a, q) => a + q[0], 0) / n, p.pts.reduce((a, q) => a + q[1], 0) / n]; } const m = p.pts[Math.floor(p.pts.length / 2)]; return [m[0], m[1]]; } return [p.x || 0, p.z || 0]; }
 // rampas de un galpón con andenes: [u del portón, largo, sentido]. El campo «rampa» la pone pegada al último (o primer) andén y que no se pase de la pared

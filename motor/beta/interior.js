@@ -156,6 +156,25 @@ function detalles(ge, it, y0, y1, zc, sgn) { const fam = it.eq && it.eq.fam, h =
     IM.castShadow = true; ge.add(IM); const t = new THREE.Mesh(CUBO, M_TAPA); t.scale.set(0.438, Math.max(0.02, h - 0.012), 0.004); t.position.set(0, (y0 + y1) / 2, zc + sgn * (dz + 0.002)); t.castShadow = true; t.userData.tapaOrg = 1; ge.add(t);
     for (const s2 of [-1, 1]) { const b2 = new THREE.Mesh(CUBO, M_ARO); b2.scale.set(0.006, h - 0.004, dz); b2.position.set(s2 * 0.221, (y0 + y1) / 2, zc + sgn * dz / 2); ge.add(b2); } } }
 const DEDO = new THREE.BoxGeometry(0.011, 0.008, 0.05), M_TAPA = new THREE.MeshStandardMaterial({ color: '#1d2024', roughness: 0.55, metalness: 0.2 });
+// regletas verticales 0U: atrás, detrás del parante y pegadas al costado, con las tomas mirando a la puerta de atrás.
+// «izq» y «der» son mirando desde atrás: la izquierda queda del lado +x del rack (el frente mira a +z). Las ocupadas llevan la ficha puesta y un tramo de cable.
+const M_PDU = new THREE.MeshStandardMaterial({ color: '#16181b', roughness: 0.55, metalness: 0.35 }), M_TOMA = new THREE.MeshStandardMaterial({ color: '#8b949c', roughness: 0.6 }), M_HUECO = new THREE.MeshStandardMaterial({ color: '#0b0c0d', roughness: 0.9 }), M_LCD = new THREE.MeshStandardMaterial({ color: '#1fb6c9', emissive: '#1fb6c9', emissiveIntensity: 0.7 }), M_FICHA = new THREE.MeshStandardMaterial({ color: '#0c0d0e', roughness: 0.6 });
+const M_DUDA = new THREE.MeshStandardMaterial({ color: '#E6BE1E', roughness: 0.5, emissive: '#5a4600', emissiveIntensity: 0.4 });
+function etqPdu(txt) { const c = document.createElement('canvas'); c.width = 256; c.height = 64; const x = c.getContext('2d'); x.fillStyle = '#0f1113'; x.fillRect(0, 0, 256, 64); x.fillStyle = '#e8ecef'; x.font = '600 26px Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt.slice(0, 18), 128, 33);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return new THREE.MeshBasicMaterial({ map: t }); }
+function regletas0(g, D, caja, o) { const { a, f, xP, yb, yTop } = o, xc = Math.min(xP + 0.014, a / 2 - 0.042), zA = -f / 2 + 0.016, zB = zA + 0.04, L = Math.min(yTop - yb - 0.1, 1.8), y0 = (yb + yTop) / 2 - L / 2;
+  for (const z of D.pdu0) { const s = z.lado === 'der' ? -1 : 1, x = s * xc, G = new THREE.Group(); G.userData.pdu0 = z.iid; g.add(G);
+    caja(x - 0.026, y0, zA, x + 0.026, y0 + L, zB, M_PDU, G);
+    if (z.dudosa) caja(x - 0.027, y0 + L - 0.004, zA - 0.0005, x + 0.027, y0 + L + 0.002, zB + 0.0005, M_DUDA, G);
+    const n = Math.max(4, Math.min(48, z.tom || 24)), sp = (L - 0.16) / n, IM = new THREE.InstancedMesh(CUBO, M_TOMA, n), FI = [], M4 = new THREE.Matrix4();
+    for (let k = 0; k < n; k++) { const yy = y0 + L - 0.1 - (k + 0.5) * sp; M4.makeScale(0.026, Math.min(0.022, sp * 0.55), 0.004).setPosition(x, yy, zA - 0.002); IM.setMatrixAt(k, M4); if (z.tomas && z.tomas[k]) FI.push(yy); }
+    IM.castShadow = true; G.add(IM); const HU = new THREE.InstancedMesh(CUBO, M_HUECO, n); for (let k = 0; k < n; k++) { IM.getMatrixAt(k, M4); const e = new THREE.Vector3(); e.setFromMatrixPosition(M4); M4.makeScale(0.017, Math.min(0.012, sp * 0.3), 0.002).setPosition(e.x, e.y, zA - 0.0045); HU.setMatrixAt(k, M4); } G.add(HU);
+    caja(x - 0.016, y0 + L - 0.075, zA - 0.003, x + 0.016, y0 + L - 0.058, zA, M_LCD, G);   // el medidor de consumo de arriba
+    // fichas enchufadas: un taco negro y el cable que sube por el canal hacia los equipos
+    for (const yy of FI) { caja(x - 0.012, yy - 0.014, zA - 0.03, x + 0.012, yy + 0.014, zA - 0.004, M_FICHA, G); const cb = sombra(new THREE.Mesh(CUBO, M_FICHA)); cb.scale.set(0.007, 0.06, 0.007); cb.position.set(x - s * 0.006, yy + 0.04, zA - 0.022); cb.rotation.z = s * 0.35; G.add(cb); }
+    // etiqueta arriba (nombre y rama) y el cable de entrada que baja al piso
+    const nm = [z.nom, z.rama && 'rama ' + z.rama].filter(Boolean).join(' · '), et = new THREE.Mesh(new THREE.PlaneGeometry(0.05, 0.0125), etqPdu(nm)); et.rotation.y = Math.PI; et.position.set(x, y0 + L - 0.035, zA - 0.001); G.add(et);
+    const ent = sombra(new THREE.Mesh(CUBO, M_FICHA)); ent.scale.set(0.012, Math.max(0.02, y0 - yb), 0.012); ent.position.set(x, yb + (y0 - yb) / 2, (zA + zB) / 2); G.add(ent); } }
 export function rackDoc(g, p, D, ctx, o) { const { a, f, h, clase } = o, cap = D.cap, U = 0.04445, yTop = o.yTop, zf = f / 2 - (clase === 'abierto' ? f / 2 - 0.04 : 0.09), zb = clase === 'abierto' ? -0.04 : -f / 2 + 0.07;
   const acero = new THREE.MeshStandardMaterial({ color: '#2b3035', roughness: 0.45, metalness: 0.6 }), perfo = new THREE.MeshStandardMaterial({ color: '#3a4047', roughness: 0.45, metalness: 0.55 }), numerado = new THREE.MeshStandardMaterial({ color: '#ffffff', map: paranteTx(cap), roughness: 0.45, metalness: 0.5 });
   const caja = (x0, y0, z0, x1, y1, z1, m, en = g) => { const k = sombra(new THREE.Mesh(CUBO, m)); k.scale.set(Math.max(0.001, x1 - x0), Math.max(0.001, y1 - y0), Math.max(0.001, z1 - z0)); k.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); en.add(k); return k; };
@@ -163,6 +182,7 @@ export function rackDoc(g, p, D, ctx, o) { const { a, f, h, clase } = o, cap = D
   const xP = 0.4826 / 2, yb = yTop - cap * U;
   for (const z of clase === 'abierto' ? [zf] : [zf, zb]) for (const s of [-1, 1]) { const fr = z === zf ? numerado : perfo; caja(s * xP - (s > 0 ? 0.016 : 0), yb, z - 0.012, s * xP + (s > 0 ? 0 : 0.016), yTop, z, [perfo, perfo, perfo, perfo, fr, z === zb ? numerado : perfo]).userData.cerr = 'parante';
     caja(s * (xP - 0.016) - (s > 0 ? 0.03 : 0), yb, z - 0.03, s * (xP - 0.016) + (s > 0 ? 0 : 0.03), yTop, z - 0.012, acero).userData.cerr = 'parante'; }
+  if (clase !== 'abierto' && D.pdu0 && D.pdu0.length) regletas0(g, D, caja, { a, f, xP, yb, yTop, zb });
   // los organizadores: los patch cords que van de una boca a otra pasan por sus aros (en mazo), si hay uno cerca
   const ORG = D.items.filter(it => it.eq && it.eq.fam === 'org').map(it => ({ y: yTop - (it.u - 1) * U - it.U * U / 2, z: (it.lado === 't' ? zb : zf), sg: it.lado === 't' ? -1 : 1 }));
   const AROS = [-0.176, -0.088, 0, 0.088, 0.176], cerca = x => AROS.reduce((m, v) => Math.abs(v - x) < Math.abs(m - x) ? v : m, AROS[0]);

@@ -43,6 +43,22 @@ async function parte2d(b, base) {
   ok('Energía · la regleta guarda su rama (A/B)', rama === 'A', 'rama ' + rama);
   const de = await p.$('.red-pent select[data-k="de"]'); if (de) { await de.selectOption('pared'); await p.waitForTimeout(300); } const de2 = await p.evaluate(() => ((__W.cabs['RK-01'].ports.pdu || {}).ent || {}).de);
   ok('Energía · «Se alimenta de» se guarda', de2 === 'pared', 'de ' + de2);
+  // regletas verticales 0U: atrás se ven enteras con sus tomas; tocando una toma sale su ficha; en edición se agrega otra
+  await p.evaluate(() => { __V.sel = null; __V.cara = 't'; OndiRed.pintar(document.getElementById('box'), __H, __V); }); await p.waitForTimeout(300);
+  const z0 = await p.evaluate(() => ({ n: document.querySelectorAll('[data-z]').length, t: document.querySelectorAll('[data-rp^="pdu0-1:t"]').length, usa: !!document.querySelector('[data-rp="pdu0-1:t1"].usa'), pw: document.querySelectorAll('.r-pw').length }));
+  ok('0U · atrás se ven las dos regletas verticales con sus 24 tomas', z0.n === 2 && z0.t === 24, `${z0.n} regletas, ${z0.t} tomas`);
+  ok('0U · la toma con un equipo se ve ocupada', z0.usa);
+  await p.click('[data-rp="pdu0-1:t3"]'); await p.waitForTimeout(300); const pwSel = await p.$('select[data-o="pw"][data-k="pw"]');
+  if (pwSel) { await pwSel.selectOption('s1'); await p.waitForTimeout(300); } const t3 = await p.evaluate(() => ((__W.cabs['RK-01'].ports['pdu0-1'] || {}).t3 || {}).pw);
+  ok('0U · tocando una toma se elige el equipo enchufado y se guarda', t3 === 's1', 'toma 3 → ' + t3);
+  await p.click('[data-z="pdu0-2"] rect'); await p.waitForTimeout(300); const fz = await p.evaluate(() => document.querySelector('.red-h') ? document.querySelector('.red-h').innerText : '');
+  ok('0U · tocando la regleta sale su ficha', /Regleta vertical 0U/i.test(fz) && /PDU B/i.test(fz), fz.replace(/\s+/g, ' '));
+  await p.evaluate(() => { __V.sel = null; OndiRed.pintar(document.getElementById('box'), __H, __V); }); await p.waitForTimeout(300);
+  const add = await p.$('[data-r="z0add"][data-v="der"]'); if (add) { await add.click(); await p.waitForTimeout(300); }
+  const n3 = await p.evaluate(() => (__W.cabs['RK-01'].pdu0 || []).length); ok('0U · en edición se agrega una regleta vertical', n3 === 3, n3 + ' regletas');
+  await p.evaluate(() => { __W.cabs['RK-01'].pdu0.pop(); delete __W.cabs['RK-01'].ports['pdu0-3']; __V.sel = null; OndiRed.pintar(document.getElementById('box'), __H, __V); });
+  const rv2 = await p.evaluate(() => OndiRed.revisar(__H, ['RK-01']).L.some(x => x.k === 'fuente1')); ok('0U · la revisión sigue marcando las dos fuentes del core en una regleta', rv2);
+  await p.screenshot({ path: path.join(FOTOS, '2d-atras.png') });
   ok('Ondi 2D · sin errores en la página', !errs.length, errs.slice(0, 2).join(' | ')); await p.close(); }
 
 // el rack se ve: desde la cámara, lo primero que se toca camino al centro del rack es el rack (nada de paredes, muebles ni el muñeco en el medio)
@@ -65,6 +81,11 @@ async function parteInspector(b, base) {
     ok(nom + ' · las etiquetas no se pisan entre sí', e.pisa === 0, e.pisa + ' pares encimados');
     ok(nom + ' · el riel arranca en la U42', /^U42\b/.test(e.u0), e.u0);
     const v = await fr.evaluate(seVe); ok(nom + ' · el rack se ve (las paredes de la sala no lo tapan)', v.ok, v.det);
+    if (W === 1440) { const pz = await fr.evaluate(() => { const M = window.__maqueta.motor, T = M.THREE, I = window.__maqueta._ins._estado(), c = I.caja.getCenter(new T.Vector3()), r = new T.Raycaster(new T.Vector3(c.x, 0.5, c.z), new T.Vector3(0, -1, 0));
+        const h = r.intersectObjects(M.scene.children, true).filter(x => x.object.isMesh && x.point.y < 0.4); let deRack = false; for (let n = h[0] && h[0].object; n; n = n.parent) if (n === I.g) deRack = true;
+        let z0 = 0; I.g.traverse(o => { if (o.userData.pdu0) z0++; }); return { deRack, y: h[0] ? h[0].point.y : null, z0 }; });
+      ok(nom + ' · el piso del rack queda encima del piso del edificio', pz.deRack && pz.y > 0.1, 'primer toque a ' + (pz.y == null ? '—' : pz.y.toFixed(3)) + ' m, ' + (pz.deRack ? 'del rack' : 'no es del rack'));
+      ok(nom + ' · las regletas verticales 0U están en el 3D', pz.z0 === 2, pz.z0 + ' regletas'); }
     await p.screenshot({ path: path.join(FOTOS, `inspector-${W}-${tema}.png`) });
     ok(nom + ' · sin errores en la página', !errs.length, errs.slice(0, 2).join(' | ')); await p.close(); } }
 
