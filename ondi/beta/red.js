@@ -298,6 +298,11 @@ const medio = (c, iid, pid) => { const it = c.items.find(x => x.iid === iid), p 
 const noEntra = (c, a, b) => { const m1 = medio(c, a[0], a[1]), m2 = medio(c, b[0], b[1]); return m1 && m2 && m1 !== m2 ? (m1 === 'cobre' ? 'Ese puerto es de fibra: un patch cord de cobre no entra ahí' : 'Ese puerto es de cobre: va un patch cord de cobre, no uno de fibra') : ''; };
 const lk = (c, iid, pid) => c.links.find(l => (l[0][0] === iid && l[0][1] === pid) || (l[1][0] === iid && l[1][1] === pid));
 const otro = (l, iid, pid) => l[0][0] === iid && l[0][1] === pid ? l[1] : l[0];
+// conectar o sacar un patch cord desde afuera (el inspector 3D): devuelve los enlaces nuevos del rack o un texto con por qué no se puede
+function enlazar(c, a, b) { if (!c) return 'Ese rack no está en la documentación'; const hay = q => { const it = itemDe(c, q[0]); return !!it && puertos(it.type, it).some(x => x.id === q[1]); };
+  if (!hay(a) || !hay(b)) return 'Esa boca no está en la documentación'; if (a[0] === b[0] && a[1] === b[1]) return 'Es la misma boca'; const no = noEntra(c, a, b); if (no) return no;
+  const L = (c.links || []).filter(l => l !== lk(c, a[0], a[1]) && l !== lk(c, b[0], b[1])); L.push([[a[0], a[1]], [b[0], b[1]]]); return L; }
+function desenlazar(c, iid, pid) { if (!c) return 'Ese rack no está en la documentación'; const l = lk(c, iid, pid); if (!l) return 'Esa boca no tiene cable'; return (c.links || []).filter(x => x !== l); }
 const fibDe = (H, id) => H.fibs.find(f => f.id === id);
 const fibCol = F => COL[(FTIPO[(F && F.tipo) || 'os2'] || FTIPO.os2)[1]][1];
 const pcCol = (H, c, l) => { if (l[2] && l[2].col && COL[l[2].col]) return COL[l[2].col][1];
@@ -1724,5 +1729,5 @@ function css() { if (document.getElementById('red-css')) return; const s = docum
 function aGabinete(c, dim) { if (!c || c.dim) return false; c.dim = dim; c.items = c.items.filter(it => !soloRack(it.type)); const its = c.items.slice().sort((a, b) => (a.u || 0) - (b.u || 0)); for (const it of its) { delete it.x; delete it.y; } for (const it of its) { const h = gHueco(c, it); if (h) { it.x = h[0]; it.y = h[1]; } } return true; }
 function conexionDe(W, nombre) { const H = { cabs: W.cabs || {} }, nm = String(nombre || '').trim().toLowerCase(); if (!nm) return null; const x = (W.campo || []).find(y => [y.id, y.nombre].some(v => v && String(v).trim().toLowerCase() === nm)); const id = x ? x.id : nombre;
   const w = dondeCampo(H, id); if (!w.length && !x) return null; return { id, campo: !!x, cid: w.length ? w[0][0] : null, iid: w.length ? w[0][1].iid : null, pid: w.length ? w[0][2] : null, txt: w.length ? w.map(([cid, it, pid]) => cid + ' · ' + corto(nomIt(it), 22) + ' · ' + nomP(it, pid)).join(' / ') : 'Sin conectar' }; }
-window.OndiRed = { v: 1, CAT, GABD, CEST, gabTxt, dimLee, vivoResumen, REV, registrar, pintar, conexionDe, cadena, filas, hilos, frente, arbol, alPrincipal, aGabinete, revisar, qrSvg, gab3d, rack3d };
+window.OndiRed = { v: 1, enlazar, desenlazar, CAT, GABD, CEST, gabTxt, dimLee, vivoResumen, REV, registrar, pintar, conexionDe, cadena, filas, hilos, frente, arbol, alPrincipal, aGabinete, revisar, qrSvg, gab3d, rack3d };
 })();

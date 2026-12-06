@@ -14,14 +14,14 @@
 //   host.alTocar(pieza, [x, z])  mirando (sin editar ni recorrer), un toque: si devuelve true, la app se queda con él y la maqueta no abre la ficha
 //   host.paredes     vista de paredes al abrir: 'alta' (si no dice), 'corte' (cortadas para ver adentro, como una maqueta de arquitecto) o 'baja'
 import { THREE, crearMotor } from './nucleo.js?v=23';
-import { TIPOS, GRUPOS, armarPieza, centro, altoDe, matSuelo, matAgua, andenesDe, nivelesDe, rampasDe, ABERTURAS, areaSig, ACCESOS, ACC, CERRADURAS, claseAcceso, colorAcceso, AMB, cotaEn, cajones, ALTO_PLANTA, altoPlanta, nivelDe, NOM_PLANTA, postesDe, uRack, U_RACK } from './piezas.js?v=109';
+import { TIPOS, GRUPOS, armarPieza, centro, altoDe, matSuelo, matAgua, andenesDe, nivelesDe, rampasDe, ABERTURAS, areaSig, ACCESOS, ACC, CERRADURAS, claseAcceso, colorAcceso, AMB, cotaEn, cajones, ALTO_PLANTA, altoPlanta, nivelDe, NOM_PLANTA, postesDe, uRack, U_RACK } from './piezas.js?v=110';
 import { ve, dominio, DOMINIOS } from '../plano.js?v=3';
 import { svg } from './iconos.js?v=6';
-import { inspector } from './inspector.js?v=11';
-import { construir } from './construir.js?v=77';
+import { inspector } from './inspector.js?v=12';
+import { construir } from './construir.js?v=78';
 import { juego } from './juego.js?v=9';
 import { recorrer } from './recorrer.js?v=30';
-import { transito } from './transito.js?v=76';
+import { transito } from './transito.js?v=77';
 import { extras } from './extras.js?v=5';
 
 const $ = (s, r = document) => r.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -870,7 +870,8 @@ export async function abrirMaqueta(o) {
   // inspector de racks y gabinetes (inspector.js): la app le da datos en vivo (host.eqVivo) y abre la documentación
   const INS = inspector({ motor, objs, puerta: (p, ab) => { if (ABIERTAS.get('cab#' + p.id) > 0 !== !!ab) puertaCab(p, ab); },
     // la planilla se abre encima del 3D (la ventana flotante de la app), sin salir del inspector
-    host: host ? { eqVivo: host.eqVivo ? (cid, iid) => host.eqVivo(cid, iid) : null, revision: host.revision ? cid => host.revision(cid) : null, verDoc: host.abrirDoc ? () => { const p = INS.pieza(); if (p) host.abrirDoc(p); } : null, moverEq: host.moverEq ? (cid, iid, u) => host.moverEq(cid, iid, u) : null } : null, rehacerDoc: id => docCambio(id),
+    host: host ? { eqVivo: host.eqVivo ? (cid, iid) => host.eqVivo(cid, iid) : null, revision: host.revision ? cid => host.revision(cid) : null, verDoc: host.abrirDoc ? () => { const p = INS.pieza(); if (p) host.abrirDoc(p); } : null, moverEq: host.moverEq ? (cid, iid, u) => host.moverEq(cid, iid, u) : null,
+      enlaces: host.enlaces ? cid => host.enlaces(cid) : null, conectar: host.conectar ? (cid, a, b) => host.conectar(cid, a, b) : null, desconectar: host.desconectar ? (cid, iid, pid) => host.desconectar(cid, iid, pid) : null, ponerEnlaces: host.ponerEnlaces ? (cid, L) => host.ponerEnlaces(cid, L) : null } : null, rehacerDoc: id => docCambio(id),
     pelar: k => { const a = PEL.k; pelar(k, false); return a; },
     esSala: o => { for (const [id, g] of objs) if (g === o) { const q = E.piezas.find(x => x.id === id); return !q || !['terreno', 'calle', 'arbol', 'cerco', 'vereda', 'senda', 'loma', 'agua', 'estacionamiento', 'plano', 'vehiculo', 'hilera'].includes(q.t); } return true; },
     alAbrir: () => { ctOff(); elegir(null); RC.pausa(true); }, alCerrar: p => { RC.pausa(false); if (!RC.R.on) elegir(p); } });   // si se venía caminando, el paseo queda en pausa mientras se mira el rack

@@ -9,7 +9,7 @@ const TIPOS = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/cs
 const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]); let f = u.startsWith('/_p/') ? path.join(AQUI, u.slice(4)) : path.join(RAIZ, u);
   if (!f.startsWith(RAIZ)) { r.writeHead(403); return r.end(); } if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');
   fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': TIPOS[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-store' }); r.end(d); }); });
-const PARTES = process.argv.slice(2).length ? process.argv.slice(2) : ['2d', 'inspector', 'paseo'];
+const PARTES = process.argv.slice(2).length ? process.argv.slice(2) : ['2d', 'inspector', 'conectar', 'paseo'];
 const R = []; const ok = (nom, bien, det = '') => { R.push([bien, nom, det]); console.log((bien ? 'PASA ' : 'FALLA') + '  ' + nom + (det ? '  · ' + det : '')); };
 
 async function pagina(b, W, H, errs, tactil) {
@@ -59,6 +59,36 @@ async function parteInspector(b, base) {
     await p.screenshot({ path: path.join(FOTOS, `inspector-${W}-${tema}.png`) });
     ok(nom + ' · sin errores en la página', !errs.length, errs.slice(0, 2).join(' | ')); await p.close(); } }
 
+// conectar en el 3D: Editar → Conectar, se tocan dos bocas libres en la pantalla y queda el patch cord; deshacer lo saca; «Sacar el cable» también
+async function parteConectar(b, base) {
+  const errs = [], p = await pagina(b, 1440, 900, errs), fr = await maqueta(p, `${base}/_p/host.html?abrir=1`);
+  await fr.waitForFunction(() => window.__maqueta._ins.on(), null, { timeout: 60000 }); await p.waitForTimeout(6000);
+  await fr.evaluate(() => { const b = document.querySelector('[data-a="camara"], .ins-cams [data-cam="frente"]'); if (b) b.click(); }); await p.waitForTimeout(1500);
+  const hay = await fr.evaluate(() => { const b = document.querySelector('[data-a="conectar"]'); return !!b && !b.hidden; }); ok('Conectar · el botón está en el inspector', hay); if (!hay) { await p.close(); return; }
+  await fr.click('[data-a="conectar"]'); await p.waitForTimeout(800);
+  const pts = await fr.evaluate(() => { const I = window.__maqueta._ins._estado(), M = window.__maqueta.motor, T = M.THREE, mk = I.con.mk, m = new T.Matrix4(), v = new T.Vector3(), r = M.canvas.getBoundingClientRect();
+    const scr = k => { const i = I.con.keys.indexOf(k); if (i < 0) return null; mk.getMatrixAt(i, m); v.setFromMatrixPosition(m); mk.parent.localToWorld(v); v.project(M.cam); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; };
+    const libres = I.con.keys.filter(k => !I.con.U.has(k)); return { n: I.con.keys.length, a: 's1:p6', b: 'pa:p6', pa: scr('s1:p6'), pb: scr('pa:p6'), libres: libres.length }; });
+  ok('Conectar · se marcan las bocas', pts.n > 50 && !!pts.pa && !!pts.pb, pts.n + ' bocas, ' + pts.libres + ' libres');
+  if (!pts.pa || !pts.pb) { await p.close(); return; }
+  await p.mouse.click(pts.pa[0], pts.pa[1]); await p.waitForTimeout(500); await p.mouse.click(pts.pb[0], pts.pb[1]); await p.waitForTimeout(2500);
+  const tiene = () => p.evaluate(() => __W.cabs['RK-01'].links.some(l => (l[0][0] === 's1' && l[0][1] === 'p6' && l[1][0] === 'pa' && l[1][1] === 'p6') || (l[1][0] === 's1' && l[1][1] === 'p6' && l[0][0] === 'pa' && l[0][1] === 'p6')));
+  ok('Conectar · tocando las dos bocas queda el patch cord guardado', await tiene());
+  const verde = await fr.evaluate(() => { const I = window.__maqueta._ins._estado(); return !!(I.con && I.con.on && I.con.U && I.con.U.has('s1:p6')); });
+  ok('Conectar · el 3D se rearma y la boca queda marcada con cable', verde);
+  await p.screenshot({ path: path.join(FOTOS, 'conectar.png') });
+  await fr.evaluate(() => document.querySelector('[data-a="deshacer"]').click()); await p.waitForTimeout(1500);
+  ok('Conectar · deshacer saca el patch cord', !(await tiene()));
+  await fr.evaluate(() => document.querySelector('[data-a="rehacer"]').click()); await p.waitForTimeout(1500);
+  ok('Conectar · rehacer lo vuelve a poner', await tiene());
+  const pts2 = await fr.evaluate(() => { const I = window.__maqueta._ins._estado(), M = window.__maqueta.motor, T = M.THREE, mk = I.con.mk, m = new T.Matrix4(), v = new T.Vector3(), r = M.canvas.getBoundingClientRect(), i = I.con.keys.indexOf('s1:p6'); mk.getMatrixAt(i, m); v.setFromMatrixPosition(m); mk.parent.localToWorld(v); v.project(M.cam); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; });
+  await p.mouse.click(pts2[0], pts2[1]); await p.waitForTimeout(500);
+  const btn = await fr.$('[data-a="con-sacar"]'); ok('Conectar · una boca con cable ofrece «Sacar el cable»', !!btn);
+  if (btn) { await btn.click(); await p.waitForTimeout(2000); ok('Conectar · «Sacar el cable» lo saca', !(await tiene())); }
+  const mal = await fr.evaluate(() => { const I = window.__maqueta._ins._estado(); const f = I.con.keys.find(k => /:f\d/.test(k)), c = I.con.keys.find(k => /:p\d/.test(k) && !I.con.U.has(k)); return [f, c]; });
+  if (mal[0] && mal[1]) { const r = await fr.evaluate(([f, c]) => { const I = window.__maqueta._ins._estado(); return window.parent.__ondiMaqueta.conectar('RK-01', f.split(':'), c.split(':')); }, mal); ok('Conectar · no deja unir fibra con cobre', typeof r === 'string', String(r)); }
+  ok('Conectar · sin errores en la página', !errs.length, errs.slice(0, 2).join(' | ')); await p.close(); }
+
 async function partePaseo(b, base) {
   const errs = [], p = await pagina(b, 1440, 900, errs), fr = await maqueta(p, `${base}/_p/host.html`); await p.waitForTimeout(5000);
   const esp = ms => p.waitForTimeout(ms), cam = () => fr.evaluate(() => { const c = window.__maqueta.motor.cam.position; return [c.x, c.y, c.z]; });
@@ -82,7 +112,7 @@ async function partePaseo(b, base) {
 
 (async () => { await new Promise(r => srv.listen(0, '127.0.0.1', r)); const base = 'http://127.0.0.1:' + srv.address().port, t0 = Date.now();
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
-  try { if (PARTES.includes('2d')) await parte2d(b, base); if (PARTES.includes('inspector')) await parteInspector(b, base); if (PARTES.includes('paseo')) await partePaseo(b, base); }
+  try { if (PARTES.includes('2d')) await parte2d(b, base); if (PARTES.includes('inspector')) await parteInspector(b, base); if (PARTES.includes('conectar')) await parteConectar(b, base); if (PARTES.includes('paseo')) await partePaseo(b, base); }
   catch (e) { ok('La prueba terminó sin romperse', false, String(e).slice(0, 300)); }
   await b.close(); srv.close(); const mal = R.filter(x => !x[0]).length;
   console.log(`\n${R.length - mal} de ${R.length} pasan · ${Math.round((Date.now() - t0) / 1000)} s · capturas en ${FOTOS}`); process.exit(mal ? 1 : 0); })();
