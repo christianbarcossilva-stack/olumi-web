@@ -195,9 +195,9 @@ func celServir(w http.ResponseWriter, r *http.Request) {
 		}
 		cel.Unlock()
 		celEntrar(w, "Ese código no es. Fijate el que muestra la compu.")
-	case p == "/api/escanear" || p == "/api/ultimo" || p == "/api/wol" || p == "/api/estado":
+	case p == "/api/escanear" || p == "/api/ultimo" || p == "/api/wol" || p == "/api/estado" || p == "/api/lugares" || p == "/api/marca" || p == "/api/informe":
 		mainMux.ServeHTTP(w, r) // cada una mira la clave del teléfono (deLaUI)
-	case p == "/estilo.css" || p == "/app.js" || p == "/icono.svg" || p == "/qr.js":
+	case p == "/estilo.css" || p == "/app.js" || p == "/icono.svg" || p == "/qr.js" || p == "/informe":
 		mainMux.ServeHTTP(w, r)
 	default:
 		http.NotFound(w, r)

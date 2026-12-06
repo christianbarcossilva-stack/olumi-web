@@ -25,9 +25,9 @@ const R = []; const ok = (n, c, d = '') => { R.push(c); console.log((c ? 'PASA '
   await ph2.goto(est.url); await ph2.waitForTimeout(800); ok('celular · con el QR entra directo y la clave sale de la dirección', await ph2.isVisible('#form') && !/k=/.test(ph2.url()), ph2.url());
   // escanear desde el teléfono
   const red = await ph2.inputValue('#red'); await ph2.fill('#red', base.replace('http://', '').replace(/:\d+$/, '') + '/32'); await ph2.click('#ir');
-  await ph2.waitForFunction(() => !document.querySelector('#prog') || document.querySelector('#prog').hidden, null, { timeout: 30000 }); await ph2.waitForTimeout(500);
-  const filas = await ph2.$$eval('#filas tr[data-ip]', t => t.length); ok('celular · escanea y muestra equipos', filas >= 1, filas + ' equipos (red ' + red + ')');
-  if (filas) { await ph2.click('#filas tr[data-ip]'); await ph2.waitForTimeout(300); ok('celular · la ficha sube desde abajo sin «Escritorio remoto»', await ph2.isVisible('#detalle') && !(await ph2.isVisible('[data-rdp]'))); }
+  await ph2.waitForTimeout(300); await ph2.waitForFunction(() => document.querySelector('#ir span').textContent === 'Escanear', null, { timeout: 30000 }); await ph2.waitForTimeout(500);
+  const filas = await ph2.$$eval('#filas tr[data-k]', t => t.length); ok('celular · escanea y muestra equipos', filas >= 1, filas + ' equipos (red ' + red + ')');
+  if (filas) { await ph2.click('#filas tr[data-k]'); await ph2.waitForTimeout(300); ok('celular · la ficha sube desde abajo sin «Escritorio remoto»', await ph2.isVisible('#detalle') && !(await ph2.isVisible('[data-rdp]'))); }
   const ancho = await ph2.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1); ok('celular · sin corrimiento horizontal', ancho);
   await ph2.screenshot({ path: require('os').tmpdir() + '/scanner-cel.png' });
   // lo que no tiene que pasar por la red

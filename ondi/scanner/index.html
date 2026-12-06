@@ -35,6 +35,7 @@ h1,h2,h3{font-family:var(--fd);font-weight:700;margin:0;letter-spacing:-.005em}
 .captura{margin-top:18px;border-radius:12px;overflow:hidden;border:1px solid var(--li);box-shadow:0 30px 60px -30px rgba(0,0,0,.45);background:var(--pap)}
 .captura img{display:block;width:100%;height:auto}
 .feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:28px 36px;padding-top:70px;padding-bottom:30px}
+.feat code{font:500 13.5px var(--fm);background:var(--et2);border-radius:4px;padding:1px 5px;word-break:break-word}
 .feat h3{font-size:26px;line-height:1.05;margin-bottom:8px}.feat p{color:var(--ti2);font-size:17px}
 .feat .eti{display:block;font:500 13px var(--fm);color:var(--az);margin-bottom:10px}
 .pasos{padding-top:60px;display:grid;gap:20px}
@@ -63,7 +64,7 @@ footer a{color:var(--ti2)}
       <a class="btn" id="bwin" href="descargas/OndiScanner.exe" download><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Bajar para Windows <small>7 MB</small></a>
       <a class="btn sec" id="bmac" href="descargas/OndiScanner-Mac.zip" download><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Bajar para Mac <small>6 MB</small></a>
     </div>
-    <p class="nota">Versión <span id="ver">1.2.0</span> · Windows 10 y 11, macOS 11 o más nuevo (Intel y Apple). <a href="#celular">¿En el iPhone o Android?</a> Se usa desde el teléfono con el escáner abierto en una compu.</p>
+    <p class="nota">Versión <span id="ver">1.3.0</span> · Windows 10 y 11, macOS 11 o más nuevo (Intel y Apple). <a href="#celular">¿En el iPhone o Android?</a> Se usa desde el teléfono con el escáner abierto en una compu.</p>
     <div class="captura"><picture><source srcset="img/scanner-dark.jpg" media="(prefers-color-scheme: dark)"><img id="cap" src="img/scanner-light.jpg" width="1600" height="1000" alt="Ondi Scanner mostrando los equipos de una red: router, switch, grabador, cámaras, access points, impresora, NAS y compus, con su IP, fabricante, MAC y servicios"></picture></div>
   </section>
 
@@ -71,7 +72,11 @@ footer a{color:var(--ti2)}
     <div><span class="eti">IP · nombre · MAC</span><h3>Encuentra todo lo que responde</h3><p>Recorre la red de tu compu o la que le digas, hasta 4096 direcciones. Saca el nombre de cada equipo y el fabricante por la MAC.</p></div>
     <div><span class="eti">cámara · router · AP · NAS</span><h3>Te dice qué es cada equipo</h3><p>Reconoce grabadores y cámaras Hikvision y Dahua, routers MikroTik, access points UniFi, impresoras, NAS y compus Windows.</p></div>
     <div><span class="eti">web · RTSP · Winbox · RDP</span><h3>Muestra qué servicios tiene</h3><p>Página de administración, video RTSP, SSH, Winbox, escritorio remoto, carpetas compartidas e impresión, con el título de cada página.</p></div>
-    <div><span class="eti">abrir · encender · Excel</span><h3>Y te deja hacer algo</h3><p>Abrir la página del equipo, conectarte por escritorio remoto, encender una compu por la red y bajar la lista para Excel.</p></div>
+    <div><span class="eti">abrir · encender · Excel</span><h3>Y te deja hacer algo</h3><p>Abrir la página del equipo, conectarte por escritorio remoto, encender una compu por la red, copiar todas las IPs y bajar la lista para Excel.</p></div>
+    <div><span class="eti">SADP · ConfigTool · ONVIF</span><h3>Encuentra cámaras en otra red</h3><p>Las cámaras Hikvision, Dahua y ONVIF aparecen aunque tengan la IP de fábrica, con modelo, serie y si están sin activar. Marca las IP repetidas. En el mismo switch, como SADP, pero todas las marcas juntas.</p></div>
+    <div><span class="eti">nuevos · faltan · cambió de IP</span><h3>Te dice qué cambió</h3><p>Guardá cada cliente como un lugar, con sus notas por equipo. La próxima vez te marca los equipos nuevos, los que ya no responden y los que cambiaron de IP. También importa una lista de IPs con comentarios.</p></div>
+    <div><span class="eti">PDF · tu logo</span><h3>Un informe para el cliente</h3><p>Con tu logo y tus datos: el resumen, lo que hay que revisar y la lista de equipos, listo para guardar en PDF y mandar.</p></div>
+    <div><span class="eti">--escanear · --csv · --json</span><h3>También desde la Terminal</h3><p>Para scripts: <code>OndiScanner --escanear 192.168.1.0/24 --csv --salida red.csv</code>. Y con «Mandar a Ondi», la lista pasa a Ondi para vigilar esos equipos todo el día.</p></div>
   </section>
 
   <section class="ancho pasos" id="abrir">

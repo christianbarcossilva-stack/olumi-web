@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -32,4 +33,17 @@ func abrirVentana(u string) {
 		}
 	}
 	abrirURL(u)
+}
+
+// el programa es «de ventana» (no abre la consola negra): para el modo Terminal se pega a la consola
+// desde la que lo llamaron, así se ve lo que escribe.
+func consolaPadre() {
+	k := syscall.NewLazyDLL("kernel32.dll")
+	if r, _, _ := k.NewProc("AttachConsole").Call(uintptr(0xFFFFFFFF)); r == 0 {
+		return
+	}
+	if f, err := os.OpenFile("CONOUT$", os.O_RDWR, 0); err == nil {
+		os.Stdout, os.Stderr = f, f
+	}
+	fmt.Println()
 }

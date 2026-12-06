@@ -1,0 +1,249 @@
+// El informe para el cliente: una página lista para «Guardar como PDF», con el logo y los datos de la instaladora,
+// el resumen, lo que cambió desde la última vez y la lista de equipos. Al pie: «Hecho con Ondi Scanner».
+// Se abre en el navegador de la compu (o del teléfono) con una clave que dura 30 minutos.
+package main
+
+import (
+	"fmt"
+	"html"
+	"net/http"
+	"sort"
+	"strings"
+	"sync"
+	"time"
+)
+
+var informes struct {
+	sync.Mutex
+	m map[string]informePedido
+}
+
+type informePedido struct {
+	Cliente string
+	Vence   time.Time
+}
+
+func nuevoInforme(cliente string) string {
+	informes.Lock()
+	defer informes.Unlock()
+	if informes.m == nil {
+		informes.m = map[string]informePedido{}
+	}
+	for k, v := range informes.m {
+		if time.Now().After(v.Vence) {
+			delete(informes.m, k)
+		}
+	}
+	k := azarHex(12)
+	informes.m[k] = informePedido{Cliente: strings.TrimSpace(cliente), Vence: time.Now().Add(30 * time.Minute)}
+	return k
+}
+
+func informeHTTP(w http.ResponseWriter, r *http.Request) {
+	informes.Lock()
+	p, ok := informes.m[r.URL.Query().Get("k")]
+	informes.Unlock()
+	if !ok || time.Now().After(p.Vence) {
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.WriteHeader(403)
+		fmt.Fprint(w, `<!doctype html><meta charset="utf-8"><title>Ondi Scanner</title><p style="font:16px system-ui;padding:24px">Este informe venció. Armalo de nuevo desde Ondi Scanner.</p>`)
+		return
+	}
+	ultimo.Lock()
+	R := ultimo.Resultado
+	ultimo.Unlock()
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.Header().Set("Cache-Control", "no-store")
+	w.Write([]byte(armarInforme(R, leerMarca(), p.Cliente)))
+}
+
+var tipoNom = map[string]string{"camara": "Cámara o grabador", "router": "Router", "ap": "Access point", "switch": "Switch", "impresora": "Impresora", "pc": "Computadora", "nas": "Almacenamiento (NAS)", "iot": "Equipo IoT", "movil": "Celular o compu", "otro": "Otro"}
+var tipoPlural = map[string]string{"camara": "Cámaras y grabadores", "router": "Routers", "ap": "Access points", "switch": "Switches", "impresora": "Impresoras", "pc": "Computadoras", "nas": "NAS", "iot": "IoT", "movil": "Celulares", "otro": "Otros"}
+var ordenTipos = []string{"camara", "router", "switch", "ap", "nas", "pc", "impresora", "iot", "movil", "otro"}
+
+func fechaLarga(s string) string {
+	t, err := time.Parse(time.RFC3339, s)
+	if err != nil {
+		return s
+	}
+	m := []string{"enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"}
+	return fmt.Sprintf("%d de %s de %d, %02d:%02d", t.Day(), m[t.Month()-1], t.Year(), t.Hour(), t.Minute())
+}
+
+func armarInforme(R Resultado, M Marca, cliente string) string {
+	e := html.EscapeString
+	if cliente == "" {
+		cliente = R.Lugar
+	}
+	presentes, faltan := []Equipo{}, []Equipo{}
+	cuenta := map[string]int{}
+	for _, x := range R.Equipos {
+		if x.Falta {
+			faltan = append(faltan, x)
+			continue
+		}
+		presentes = append(presentes, x)
+		cuenta[x.Tipo]++
+	}
+	sort.SliceStable(presentes, func(i, j int) bool { return ipMenor(presentes[i].IP, presentes[j].IP) })
+	var b strings.Builder
+	b.WriteString(`<!doctype html><html lang="es-UY"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">`)
+	titulo := "Relevamiento de red"
+	if cliente != "" {
+		titulo += " · " + cliente
+	}
+	fmt.Fprintf(&b, `<title>%s</title><style>
+:root{--ink:#141a21;--muted:#5a6573;--line:#d8dee5;--acc:#0a7fa3;--soft:#eef6f9;--crit:#b42323;--warn:#8a5a00;--ok:#1d7a44}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font:13px/1.45 "IBM Plex Sans",-apple-system,"Segoe UI",system-ui,sans-serif}
+.hoja{max-width:1000px;margin:0 auto;padding:28px 32px 40px}
+.barra{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);padding:10px 32px;display:flex;gap:10px;justify-content:flex-end}
+.barra button{font:600 14px system-ui;border:0;border-radius:8px;padding:9px 16px;background:var(--acc);color:#fff;cursor:pointer}
+header{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;border-bottom:2px solid var(--ink);padding-bottom:14px}
+header img{max-height:64px;max-width:220px;object-fit:contain}
+.de{text-align:right;color:var(--muted);font-size:12.5px}.de b{display:block;color:var(--ink);font-size:15px}
+h1{font-size:24px;margin:18px 0 2px;letter-spacing:-.01em}h2{font-size:15px;margin:24px 0 8px;text-transform:none}
+.sub{color:var(--muted);margin:0}
+.res{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:14px}
+.res div{border:1px solid var(--line);border-radius:8px;padding:8px 10px}.res b{display:block;font-size:20px}.res span{color:var(--muted);font-size:12px}
+.av{border-left:4px solid var(--warn);background:#fff8e8;padding:8px 12px;margin:6px 0;border-radius:0 6px 6px 0}
+.av.crit{border-color:var(--crit);background:#fdeeee}.av.ok{border-color:var(--ok);background:#eef8f1}
+table{width:100%%;border-collapse:collapse;font-size:12px}th{text-align:left;color:var(--muted);font-weight:600;border-bottom:1px solid var(--ink);padding:6px 6px}
+td{border-bottom:1px solid var(--line);padding:6px;vertical-align:top}.mono{font-family:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;white-space:nowrap}
+.et{display:inline-block;font-size:10.5px;font-weight:600;border-radius:4px;padding:0 5px;margin:1px 3px 1px 0;border:1px solid currentColor}
+.et.n{color:var(--ok)}.et.r{color:var(--crit)}.et.a{color:var(--warn)}.et.o{color:var(--acc)}
+.nota{color:var(--muted);font-style:italic}
+footer{margin-top:28px;padding-top:10px;border-top:1px solid var(--line);color:var(--muted);font-size:11.5px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+footer b{color:var(--ink)}
+@media print{.barra{display:none}.hoja{padding:0}@page{margin:14mm}tr{break-inside:avoid}h2{break-after:avoid}}
+</style></head><body><div class="barra"><button onclick="print()">Guardar como PDF o imprimir</button></div><div class="hoja">`, e(titulo))
+	b.WriteString(`<header><div>`)
+	if M.Logo != "" {
+		fmt.Fprintf(&b, `<img src="%s" alt="%s">`, e(M.Logo), e(M.Empresa))
+	} else if M.Empresa != "" {
+		fmt.Fprintf(&b, `<b style="font-size:20px">%s</b>`, e(M.Empresa))
+	}
+	b.WriteString(`</div><div class="de">`)
+	if M.Empresa != "" {
+		fmt.Fprintf(&b, `<b>%s</b>`, e(M.Empresa))
+	}
+	if M.Contacto != "" {
+		fmt.Fprintf(&b, `%s<br>`, e(M.Contacto))
+	}
+	fmt.Fprintf(&b, `%s</div></header>`, e(fechaLarga(R.Fecha)))
+	b.WriteString(`<h1>Relevamiento de red</h1>`)
+	sub := []string{}
+	if cliente != "" {
+		sub = append(sub, cliente)
+	}
+	if R.Red != "" {
+		sub = append(sub, "red "+R.Red)
+	}
+	fmt.Fprintf(&b, `<p class="sub">%s</p>`, e(strings.Join(sub, " · ")))
+
+	fmt.Fprintf(&b, `<div class="res"><div><b>%d</b><span>equipos que responden</span></div>`, len(presentes))
+	for _, t := range ordenTipos {
+		if cuenta[t] > 0 {
+			fmt.Fprintf(&b, `<div><b>%d</b><span>%s</span></div>`, cuenta[t], e(tipoPlural[t]))
+		}
+	}
+	b.WriteString(`</div>`)
+
+	// lo que hay que mirar
+	C := R.Cambios
+	avisos := []string{}
+	if C != nil {
+		if len(C.Repetidas) > 0 {
+			avisos = append(avisos, fmt.Sprintf(`<div class="av crit"><b>IP repetida:</b> %s. Dos equipos con la misma dirección se pisan y alguno deja de andar.</div>`, e(strings.Join(C.Repetidas, ", "))))
+		}
+		if C.SinActiv > 0 {
+			avisos = append(avisos, fmt.Sprintf(`<div class="av"><b>%d cámara(s) Hikvision sin activar:</b> todavía no tienen contraseña. Hay que activarlas antes de dejarlas en la red.</div>`, C.SinActiv))
+		}
+		if C.Otra > 0 {
+			avisos = append(avisos, fmt.Sprintf(`<div class="av"><b>%d equipo(s) con una IP de otra red:</b> están conectados pero no se pueden usar hasta cambiarles la IP.</div>`, C.Otra))
+		}
+		if C.Antes != "" {
+			if C.Nuevos+C.CambioIP+C.Faltan == 0 {
+				avisos = append(avisos, fmt.Sprintf(`<div class="av ok">Sin cambios desde el relevamiento del %s.</div>`, e(fechaLarga(C.Antes))))
+			} else {
+				avisos = append(avisos, fmt.Sprintf(`<div class="av">Desde el relevamiento del %s: <b>%d nuevo(s)</b>, <b>%d que cambiaron de IP</b> y <b>%d que ya no responden</b>.</div>`, e(fechaLarga(C.Antes)), C.Nuevos, C.CambioIP, C.Faltan))
+			}
+		}
+	}
+	if len(avisos) > 0 {
+		b.WriteString(`<h2>Para revisar</h2>` + strings.Join(avisos, ""))
+	}
+
+	fila := func(x Equipo) {
+		et := ""
+		if x.Nuevo {
+			et += `<span class="et n">Nuevo</span>`
+		}
+		if x.Antes != "" {
+			et += `<span class="et a">Antes ` + e(x.Antes) + `</span>`
+		}
+		if x.Repetida {
+			et += `<span class="et r">IP repetida</span>`
+		}
+		if x.Otra {
+			et += `<span class="et o">Otra red</span>`
+		}
+		if x.Activa != nil && !*x.Activa {
+			et += `<span class="et a">Sin activar</span>`
+		}
+		nom := x.Nombre
+		if nom == "" {
+			nom = x.Web
+		}
+		mod := strings.TrimSpace(strings.Join([]string{x.Fab, x.Modelo}, " "))
+		sv := []string{}
+		for i, p := range x.Puertos {
+			q := ""
+			if i < len(x.Que) {
+				q = x.Que[i]
+			}
+			if q == "" {
+				q = fmt.Sprint(p)
+			}
+			sv = append(sv, q)
+		}
+		fmt.Fprintf(&b, `<tr><td class="mono">%s</td><td><b>%s</b>%s%s</td><td>%s</td><td>%s%s</td><td class="mono">%s</td><td>%s</td></tr>`,
+			e(x.IP), e(siVacio(nom, "—")), func() string {
+				if et != "" {
+					return "<br>" + et
+				}
+				return ""
+			}(), func() string {
+				if x.Nota != "" {
+					return `<br><span class="nota">` + e(x.Nota) + `</span>`
+				}
+				return ""
+			}(), e(tipoNom[x.Tipo]), e(siVacio(mod, "—")), func() string {
+				if x.Serie != "" {
+					return `<br><span class="mono" style="color:var(--muted)">S/N ` + e(x.Serie) + `</span>`
+				}
+				return ""
+			}(), e(siVacio(x.MAC, "—")), e(siVacio(strings.Join(sv, ", "), "—")))
+	}
+	fmt.Fprintf(&b, `<h2>Equipos (%d)</h2><table><thead><tr><th>IP</th><th>Nombre</th><th>Qué es</th><th>Marca y modelo</th><th>MAC</th><th>Servicios</th></tr></thead><tbody>`, len(presentes))
+	for _, x := range presentes {
+		fila(x)
+	}
+	b.WriteString(`</tbody></table>`)
+	if len(faltan) > 0 {
+		fmt.Fprintf(&b, `<h2>Ya no responden (%d)</h2><table><thead><tr><th>IP</th><th>Nombre</th><th>Qué es</th><th>Marca y modelo</th><th>MAC</th><th>Servicios</th></tr></thead><tbody>`, len(faltan))
+		for _, x := range faltan {
+			fila(x)
+		}
+		b.WriteString(`</tbody></table>`)
+	}
+	b.WriteString(`<footer><span>Hecho con <b>Ondi Scanner</b>, el escáner de red gratis de Ondi · unitytech.uy/ondi/scanner</span><span>¿Querés que te avisen cuando un equipo se cae? <b>Ondi</b> los vigila todo el día.</span></footer></div>`)
+	b.WriteString(`<script>if(!/noimprimir/.test(location.hash))setTimeout(function(){try{print()}catch(e){}},600)</script></body></html>`)
+	return b.String()
+}
+
+func siVacio(s, d string) string {
+	if strings.TrimSpace(s) == "" {
+		return d
+	}
+	return s
+}

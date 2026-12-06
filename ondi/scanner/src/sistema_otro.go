@@ -30,3 +30,5 @@ func abrirRDP(ip string) {
 
 // en la Mac la ventana propia la da la app (ventana.go); acá, el navegador
 func abrirVentana(u string) { abrirURL(u) }
+
+func consolaPadre() {}

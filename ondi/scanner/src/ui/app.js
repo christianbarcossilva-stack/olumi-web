@@ -20,7 +20,11 @@ const IC = {
   otro: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4M12 16h.01"/></svg>' };
 const TIPN = { camara: 'Cámara o grabador', router: 'Router', ap: 'Access point', switch: 'Switch', impresora: 'Impresora', pc: 'Computadora', nas: 'Almacenamiento (NAS)', iot: 'Equipo IoT', movil: 'Celular o compu', otro: 'Otro' };
 const TIPP = { camara: 'Cámaras', router: 'Routers', ap: 'Access points', switch: 'Switches', impresora: 'Impresoras', pc: 'Compus', nas: 'NAS', iot: 'IoT', movil: 'Celulares', otro: 'Otros' };
-const ST = { filas: [], vistos: new Set(), total: 0, hechos: 0, corre: null, filtro: '', q: '', orden: 'ip', inv: false, sel: null };
+const ST = { filas: [], vistos: new Set(), total: 0, hechos: 0, corre: null, filtro: '', q: '', orden: 'ip', inv: false, sel: null, lugar: '', lugares: [], cambios: null, est: '', anuncios: 0 };
+// estados de una fila (desde la 1.3): sirven de filtro y de etiqueta
+const EST = [['nuevo', 'Nuevos', r => r.nuevo], ['cambio', 'Cambiaron de IP', r => !!r.antes], ['falta', 'Ya no responden', r => r.falta], ['repetida', 'IP repetida', r => r.repetida], ['otra', 'En otra red', r => r.otra && !r.falta], ['sinact', 'Sin activar', r => r.activa === false]];
+const kDe = r => r.k || r.ip;
+const etiquetas = r => (r.falta ? '<span class="et gris">Ya no responde</span>' : '') + (r.nuevo ? '<span class="et nuevo">Nuevo</span>' : '') + (r.antes ? `<span class="et ama">Antes ${esc(r.antes)}</span>` : '') + (r.repetida ? '<span class="et roja">IP repetida</span>' : '') + (r.otra && !r.falta ? '<span class="et azul">Otra red</span>' : '') + (r.activa === false ? '<span class="et ama">Sin activar</span>' : '');
 
 function toast(m) { const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, 2600); }
 const ipNum = ip => ip.split('.').reduce((a, b) => a * 256 + +b, 0);
@@ -39,59 +43,83 @@ function pintar() {
   const q = ST.q.toLowerCase(), cuenta = {};
   for (const r of ST.filas) cuenta[r.tipo] = (cuenta[r.tipo] || 0) + 1;
   $('#tipos').innerHTML = `<button data-tipo="" aria-pressed="${!ST.filtro}">Todos <b>${ST.filas.length}</b></button>` + Object.keys(TIPN).filter(k => cuenta[k]).map(k => `<button data-tipo="${k}" aria-pressed="${ST.filtro === k}">${IC[k]}${TIPP[k]} <b>${cuenta[k]}</b></button>`).join('');
-  const F = ST.filas.filter(r => (!ST.filtro || r.tipo === ST.filtro) && (!q || [r.ip, r.nombre, r.web, r.fab, r.mac, TIPN[r.tipo]].join(' ').toLowerCase().includes(q)));
+  const fE = (EST.find(x => x[0] === ST.est) || [])[2];
+  const F = ST.filas.filter(r => (!ST.filtro || r.tipo === ST.filtro) && (!fE || fE(r)) && (!q || [r.ip, r.nombre, r.web, r.fab, r.mac, r.modelo, r.nota, TIPN[r.tipo]].join(' ').toLowerCase().includes(q)));
+  ST.vista = F;
+  const C = ST.cambios, nE = EST.map(([k, n, f]) => [k, n, ST.filas.filter(f).length]).filter(x => x[2]);
+  $('#cambios').hidden = !ST.filas.length || ST.corre || (!nE.length && !(C && C.antes));
+  $('#cambios').innerHTML = (C && C.antes ? `<span class="muted">${C.nuevos + C.cambioIP + C.faltan ? 'Comparado con el escaneo del ' : 'Sin cambios desde el escaneo del '}${esc(fechaC(C.antes))}${ST.lugar ? ' en «' + esc(ST.lugar) + '»' : ''}.</span>` : '')
+    + nE.map(([k, n, c]) => `<button data-est="${k}" aria-pressed="${ST.est === k}" class="e-${k}">${n} <b>${c}</b></button>`).join('')
+    + (C && C.faltan ? '<span class="upsell">¿Querés que te avise solo cuando algo se cae? <a href="#" id="upsell">Ondi lo vigila todo el día</a></span>' : '');
   const k = ST.orden, s = ST.inv ? -1 : 1;
   F.sort((a, b) => s * (k === 'ip' ? ipNum(a.ip) - ipNum(b.ip) : k === 'ms' ? (a.ms ?? 1e9) - (b.ms ?? 1e9) : String(k === 'tipo' ? TIPN[a.tipo] : a[k] || '~').localeCompare(String(k === 'tipo' ? TIPN[b.tipo] : b[k] || '~'))));
   document.querySelectorAll('th[data-o]').forEach(th => { th.classList.toggle('on', th.dataset.o === k); th.classList.toggle('inv', th.dataset.o === k && ST.inv); });
-  $('#filas').innerHTML = F.map(r => `<tr data-ip="${esc(r.ip)}" class="${ST.sel === r.ip ? 'sel' : ''}${r._nuevo ? ' nuevo' : ''}"><td class="ip">${esc(r.ip)}</td><td><b>${esc(r.nombre || r.web || '—')}</b>${r.web && r.nombre ? `<span class="sub">${esc(r.web)}</span>` : ''}</td>
-    <td><span class="tipo">${IC[r.tipo] || IC.otro}${esc(TIPN[r.tipo] || 'Otro')}</span></td><td>${esc(r.fab || '—')}</td><td class="mac">${esc(r.mac || '—')}</td>
+  $('#filas').innerHTML = F.map(r => `<tr data-k="${esc(kDe(r))}" class="${ST.sel === kDe(r) ? 'sel' : ''}${r._nuevo ? ' nuevo' : ''}${r.falta ? ' falta' : ''}"><td class="ip">${esc(r.ip)}</td><td><b>${esc(r.nombre || r.web || r.modelo || '—')}</b>${r.web && r.nombre ? `<span class="sub">${esc(r.web)}</span>` : ''}${etiquetas(r) ? `<span class="ets">${etiquetas(r)}</span>` : ''}${r.nota ? `<span class="nota">${esc(r.nota)}</span>` : ''}</td>
+    <td><span class="tipo">${IC[r.tipo] || IC.otro}${esc(TIPN[r.tipo] || 'Otro')}</span></td><td>${esc(r.fab || '—')}${r.modelo ? `<span class="sub">${esc(r.modelo)}</span>` : ''}</td><td class="mac">${esc(r.mac || '—')}</td>
     <td>${(r.puertos || []).map((p, i) => `<span class="sv" title="${esc((r.que || [])[i] || '')}">${esc((r.que || [])[i] || p)}</span>`).join('') || '<span class="muted">—</span>'}</td><td class="num">${r.ms == null ? '—' : Math.round(r.ms) + ' ms'}</td></tr>`).join('')
     || `<tr><td colspan="7" class="muted">${ST.corre ? 'Buscando…' : 'Nada con ese filtro.'}</td></tr>`;
   ST.filas.forEach(r => { r._nuevo = false; });
   $('#res').hidden = !ST.filas.length && !ST.corre; $('#vacio').hidden = !$('#res').hidden;
-  $('#pie').textContent = ST.corre ? `Recorriendo ${ST.hechos} de ${ST.total} direcciones… ${ST.vistos.size} responden` : ST.fin || '';
+  $('#pie').textContent = ST.corre ? (ST.total ? `Recorriendo ${ST.hechos} de ${ST.total} direcciones… ${ST.vistos.size} responden` : 'Buscando cámaras y equipos que se anuncian…') + (ST.anuncios ? ` · ${ST.anuncios} se anunciaron` : '') : ST.fin || '';
   $('#prog').hidden = !ST.corre; $('#prog i').style.width = (ST.total ? ST.hechos / ST.total * 100 : 0) + '%';
   const b = $('#ir'); b.classList.toggle('pri', !ST.corre); b.classList.toggle('para', !!ST.corre); b.querySelector('span').textContent = ST.corre ? 'Parar' : 'Escanear';
   detalle(); }
 
-function detalle() { const d = $('#detalle'), r = ST.filas.find(x => x.ip === ST.sel); d.hidden = !r; if (!r) return;
-  const webs = (r.puertos || []).filter(p => [80, 443, 8080, 8443, 5000, 5001, 9000].includes(p));
-  d.innerHTML = `<button class="cerrar" data-cerrar aria-label="Cerrar">×</button><h2>${IC[r.tipo] || IC.otro}${esc(r.nombre || TIPN[r.tipo])} <small>${esc(r.ip)}</small></h2>
-    <dl><dt>Qué es</dt><dd>${esc(TIPN[r.tipo])}</dd><dt>Fabricante</dt><dd>${esc(r.fab || 'No se sabe')}</dd><dt>MAC</dt><dd class="mac">${esc(r.mac || '—')}</dd>${r.web ? `<dt>Página</dt><dd>${esc(r.web)}</dd>` : ''}${r.servidor ? `<dt>Servidor</dt><dd>${esc(r.servidor)}</dd>` : ''}
-      <dt>Servicios</dt><dd>${(r.puertos || []).map((p, i) => `${esc((r.que || [])[i] || '')} (${p})`).join(', ') || '—'}</dd></dl>
+function detalle() { const d = $('#detalle'), r = ST.filas.find(x => kDe(x) === ST.sel); d.hidden = !r; if (!r) return;
+  const webs = r.otra || r.falta ? [] : (r.puertos || []).filter(p => [80, 443, 8080, 8443, 5000, 5001, 9000].includes(p));
+  const FU = { sadp: 'Hikvision SADP', dahua: 'Dahua', onvif: 'ONVIF', ssdp: 'UPnP' }, foco = document.activeElement && document.activeElement.id === 'notatxt';
+  if (foco) return;   // no se pisa la nota mientras se escribe
+  const aviso = (r.repetida ? `<p class="av roja"><b>IP repetida.</b> Otro equipo tiene ${esc(r.ip)}. Se pisan y alguno deja de andar: cambiale la IP a uno.</p>` : '')
+    + (r.otra && !r.falta ? `<p class="av azul"><b>Está en otra red.</b> Tiene ${esc(r.ip)}${r.mascara ? ' / ' + esc(r.mascara) : ''} y esta compu no está en esa red. Para entrar, cambiale la IP con la herramienta de la marca${/hikvision/i.test(r.fab) ? ' (SADP)' : /dahua/i.test(r.fab) ? ' (ConfigTool)' : ''} o poné la compu en esa red.</p>` : '')
+    + (r.activa === false ? '<p class="av ama"><b>Sin activar.</b> Esta cámara Hikvision todavía no tiene contraseña: activala desde SADP o desde su página antes de dejarla en la red.</p>' : '')
+    + (r.falta ? `<p class="av gris"><b>Ya no responde.</b> Estaba en el escaneo del ${esc(fechaC(r.visto))}.</p>` : '');
+  d.innerHTML = `<button class="cerrar" data-cerrar aria-label="Cerrar">×</button><h2>${IC[r.tipo] || IC.otro}${esc(r.nombre || r.modelo || TIPN[r.tipo])} <small>${esc(r.ip)}</small></h2>${aviso}
+    <dl><dt>Qué es</dt><dd>${esc(TIPN[r.tipo])}</dd><dt>Fabricante</dt><dd>${esc(r.fab || 'No se sabe')}</dd>${r.modelo ? `<dt>Modelo</dt><dd>${esc(r.modelo)}</dd>` : ''}${r.serie ? `<dt>Serie</dt><dd class="mac">${esc(r.serie)}</dd>` : ''}${r.version ? `<dt>Versión</dt><dd>${esc(r.version)}</dd>` : ''}
+      <dt>MAC</dt><dd class="mac">${esc(r.mac || '—')}</dd>${r.antes ? `<dt>IP anterior</dt><dd class="mac">${esc(r.antes)}</dd>` : ''}${r.web ? `<dt>Página</dt><dd>${esc(r.web)}</dd>` : ''}${r.servidor ? `<dt>Servidor</dt><dd>${esc(r.servidor)}</dd>` : ''}
+      <dt>Servicios</dt><dd>${(r.puertos || []).map((p, i) => `${esc((r.que || [])[i] || '')} (${p})`).join(', ') || '—'}</dd>${(r.fuentes || []).length ? `<dt>Se anunció por</dt><dd>${esc([...new Set(r.fuentes)].map(f => FU[f] || f).join(', '))}</dd>` : ''}</dl>
+    <label class="nota-ed"><span>Nota${ST.lugar ? ' en «' + esc(ST.lugar) + '»' : ''}</span><textarea id="notatxt" rows="2" maxlength="300" placeholder="Ej.: cámara del portón, cambiada en marzo">${esc(r.nota || '')}</textarea><button class="btn" data-nota>Guardar nota</button></label>
     <div class="acc">${webs.map(p => `<button class="btn" data-web="${p}">Abrir página${webs.length > 1 ? ' :' + p : ''}</button>`).join('')}${(r.puertos || []).includes(3389) && !CEL ? '<button class="btn" data-rdp>Escritorio remoto</button>' : ''}
-      <button class="btn" data-copia="${esc(r.ip)}">Copiar IP</button>${r.mac ? `<button class="btn" data-copia="${esc(r.mac)}">Copiar MAC</button><button class="btn" data-wol="${esc(r.mac)}" title="Necesita Wake-on-LAN activado en la placa">Encender</button>` : ''}</div>`; }
+      <button class="btn" data-copia="${esc(r.ip)}">Copiar IP</button>${r.mac ? `<button class="btn" data-copia="${esc(r.mac)}">Copiar MAC</button>${r.otra || r.tipo === 'camara' ? '' : `<button class="btn" data-wol="${esc(r.mac)}" title="Necesita Wake-on-LAN activado en la placa">Encender</button>`}` : ''}</div>`; }
+const fechaC = s => { if (!s) return ''; const d = new Date(s); return isNaN(d) ? s : d.toLocaleString('es-UY', { day: 'numeric', month: 'numeric', year: '2-digit', hour: '2-digit', minute: '2-digit' }); };
 
-async function escanear() {
+async function escanear(solo) {
   if (ST.corre) { ST.corre.abort(); return; }
-  const red = $('#red').value.trim(); if (!red) { $('#red').focus(); return; }
-  Object.assign(ST, { filas: [], vistos: new Set(), total: 0, hechos: 0, fin: '', sel: null }); const ac = new AbortController(); ST.corre = ac; pintar();
+  const red = $('#red').value.trim(); if (!red && !solo) { $('#red').focus(); return; }
+  Object.assign(ST, { filas: [], vistos: new Set(), total: 0, hechos: 0, fin: '', sel: null, cambios: null, est: '', anuncios: 0 }); const ac = new AbortController(); ST.corre = ac; pintar();
   let buf = '';
-  try { const r = await fetch('/api/escanear', { method: 'POST', headers: { 'X-Ondi-UI': TOKEN, 'Content-Type': 'application/json' }, body: JSON.stringify({ red, puertos: $('#servicios').checked }), signal: ac.signal });
+  try { const r = await fetch('/api/escanear', { method: 'POST', headers: { 'X-Ondi-UI': TOKEN, 'Content-Type': 'application/json' }, body: JSON.stringify(solo ? { solo: true, lugar: ST.lugar } : { red, puertos: $('#servicios').checked, lugar: ST.lugar }), signal: ac.signal });
     if (!r.ok) { let e = ''; try { e = (await r.json()).error; } catch (_) {} throw new Error(e || 'Error ' + r.status); }
     const rd = r.body.getReader(), td = new TextDecoder();
     for (;;) { const { value, done } = await rd.read(); if (done) break; buf += td.decode(value, { stream: true }); let i, cambio = false;
       while ((i = buf.indexOf('\n')) >= 0) { const ln = buf.slice(0, i); buf = buf.slice(i + 1); if (!ln) continue; const o = JSON.parse(ln); cambio = true;
         if (o.t === 'inicio') ST.total = o.total; else if (o.t === 'avance') ST.hechos = o.hechos; else if (o.t === 'visto') ST.vistos.add(o.ip);
-        else if (o.t === 'equipo') { o._nuevo = true; ST.filas.push(o); } else if (o.t === 'fin') ST.fin = `${o.encontrados} equipos en ${String(o.seg).replace('.', ',')} s · ${red} · ${new Date().toLocaleString('es-UY')}`; }
+        else if (o.t === 'anuncio') ST.anuncios++;
+        else if (o.t === 'equipo') { o._nuevo = true; ST.filas.push(o); } else if (o.t === 'fin') { ST.cambios = o.cambios || null; ST.fin = `${o.encontrados} equipos en ${String(o.seg).replace('.', ',')} s · ${solo ? 'cámaras y equipos que se anuncian' : red} · ${new Date().toLocaleString('es-UY')}`; } }
       if (cambio) pintar(); } }
   catch (e) { ST.fin = e.name === 'AbortError' ? 'Escaneo cortado.' : e.message; if (e.name !== 'AbortError') toast(e.message); }
   ST.corre = null; pintar(); }
 
-function csv() { const L = [['IP', 'Nombre', 'Qué es', 'Fabricante', 'MAC', 'Página', 'Servicios', 'Respuesta (ms)']].concat(ST.filas.map(r => [r.ip, r.nombre, TIPN[r.tipo], r.fab, r.mac, r.web, (r.puertos || []).join(' '), r.ms == null ? '' : Math.round(r.ms)]));
+function csv() { const estTxt = r => EST.filter(x => x[2](r)).map(x => x[1]).join(', ');
+  const L = [['IP', 'Nombre', 'Qué es', 'Fabricante', 'Modelo', 'Serie', 'MAC', 'Página', 'Servicios', 'Respuesta (ms)', 'Estado', 'Nota']].concat(ST.filas.map(r => [r.ip, r.nombre, TIPN[r.tipo], r.fab, r.modelo, r.serie, r.mac, r.web, (r.puertos || []).join(' '), r.ms == null ? '' : Math.round(r.ms), estTxt(r), r.nota]));
   const txt = '﻿' + L.map(f => f.map(x => '"' + String(x == null ? '' : x).replace(/"/g, '""') + '"').join(';')).join('\r\n'), nom = 'ondi-scanner-' + new Date().toISOString().slice(0, 16).replace(/[T:]/g, '-') + '.csv';
   if (APP) { APP.postMessage({ guardar: nom, texto: txt }); return; } // la app de Mac abre «Guardar como»
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/csv' })); a.download = nom; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); }
 
 $('#form').addEventListener('submit', e => { e.preventDefault(); escanear(); });
-$('#ir2').addEventListener('click', escanear);
+$('#cambios').addEventListener('click', e => { const b = e.target.closest('[data-est]'); if (b) { ST.est = ST.est === b.dataset.est ? '' : b.dataset.est; pintar(); return; }
+  if (e.target.id === 'upsell') { e.preventDefault(); $('#probar').click(); } });
+$('#ir2').addEventListener('click', () => escanear());
+$('#camaras').addEventListener('click', () => escanear(true));
 $('#csv').addEventListener('click', csv);
 $('#buscar').addEventListener('input', e => { ST.q = e.target.value; pintar(); });
 $('#mias').addEventListener('click', e => { const b = e.target.closest('[data-red]'); if (b) { $('#red').value = b.dataset.red; $('#red').focus(); } });
 $('#tipos').addEventListener('click', e => { const b = e.target.closest('[data-tipo]'); if (b) { ST.filtro = b.dataset.tipo; pintar(); } });
 document.querySelector('thead').addEventListener('click', e => { const th = e.target.closest('th[data-o]'); if (!th) return; if (ST.orden === th.dataset.o) ST.inv = !ST.inv; else { ST.orden = th.dataset.o; ST.inv = false; } pintar(); });
-$('#filas').addEventListener('click', e => { const tr = e.target.closest('tr[data-ip]'); if (!tr) return; ST.sel = ST.sel === tr.dataset.ip ? null : tr.dataset.ip; pintar(); });
-$('#detalle').addEventListener('click', async e => { const b = e.target.closest('button'); if (!b) return; const r = ST.filas.find(x => x.ip === ST.sel);
+$('#filas').addEventListener('click', e => { const tr = e.target.closest('tr[data-k]'); if (!tr) return; ST.sel = ST.sel === tr.dataset.k ? null : tr.dataset.k; pintar(); });
+$('#detalle').addEventListener('click', async e => { const b = e.target.closest('button'); if (!b) return; const r = ST.filas.find(x => kDe(x) === ST.sel);
+  if (b.hasAttribute('data-nota')) { e.preventDefault(); const t = $('#notatxt').value.trim(), clave = r.mac || r.ip;
+    const x = await api('/api/lugares', { accion: 'nota', lugar: ST.lugar, clave, texto: t }); if (!x.ok) { toast('No se pudo guardar la nota'); return; }
+    ST.filas.forEach(f => { if ((f.mac || f.ip) === clave) f.nota = t; }); $('#notatxt').blur(); toast(t ? 'Nota guardada' : 'Nota borrada'); pintar(); return; }
   if (b.hasAttribute('data-cerrar')) { ST.sel = null; pintar(); return; }
   if (b.dataset.web) { const p = +b.dataset.web; if (CEL) { window.open(((p === 443 || p === 8443) ? 'https' : 'http') + '://' + r.ip + (p !== 80 && p !== 443 ? ':' + p : '') + '/', '_blank', 'noopener'); } else api('/api/abrir', { que: 'web', ip: r.ip, puerto: p }); }
   if (b.hasAttribute('data-rdp')) api('/api/abrir', { que: 'rdp', ip: r.ip });
@@ -99,11 +127,66 @@ $('#detalle').addEventListener('click', async e => { const b = e.target.closest(
   if (b.dataset.wol) { const x = await api('/api/wol', { mac: b.dataset.wol }); toast(x.ok ? 'Señal de encendido enviada a ' + b.dataset.wol : 'No se pudo enviar'); } });
 $('#ondiweb').addEventListener('click', () => { const p = $('#pop'); p.hidden = !p.hidden; $('#ondiweb').setAttribute('aria-expanded', String(!p.hidden)); });
 document.addEventListener('click', e => { if (!$('#pop').hidden && !e.target.closest('#pop,#ondiweb')) { $('#pop').hidden = true; $('#ondiweb').setAttribute('aria-expanded', 'false'); } });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') { $('#pop').hidden = true; $('#celpop').hidden = true; if (ST.sel) { ST.sel = null; pintar(); } } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { $('#pop').hidden = true; $('#celpop').hidden = true; $('#lugpop').hidden = true; $('#infpop').hidden = true; if (ST.sel) { ST.sel = null; pintar(); } } });
 $('#probar').addEventListener('click', () => { if (CEL) window.open('https://unitytech.uy/ondi/?desde=scanner', '_blank', 'noopener'); else api('/api/abrir', { que: 'ondi', ip: '127.0.0.1' }); });
 
 // en el teléfono la página no es «segura» (http en la red del lugar) y no hay portapapeles moderno
 function copiarViejo(t) { const x = document.createElement('textarea'); x.value = t; x.setAttribute('readonly', ''); x.style.cssText = 'position:fixed;opacity:0;top:0'; document.body.appendChild(x); x.select(); x.setSelectionRange(0, t.length); const ok = document.execCommand('copy'); x.remove(); if (!ok) throw new Error('no'); }
+
+// ----- lugares (cliente o sitio con su red) -----
+async function cargarLugares() { try { ST.lugares = await (await api('/api/lugares')).json() || []; } catch (e) { ST.lugares = []; } lugaresPintar(); }
+function lugaresPintar() { const s = $('#lugar'), L = ST.lugares;
+  s.innerHTML = '<option value="">Sin lugar</option>' + L.map(l => `<option value="${esc(l.nombre)}">${esc(l.nombre)}</option>`).join('') + (ST.lugar && !L.some(l => l.nombre === ST.lugar) ? `<option value="${esc(ST.lugar)}">${esc(ST.lugar)}</option>` : '') + '<option value="__nuevo">Guardar esta red como lugar…</option>' + (ST.lugar ? '<option value="__editar">Cambiar o borrar este lugar…</option>' : '');
+  s.value = ST.lugar; }
+function lugPop(editar) { const p = $('#lugpop'); p.hidden = false; $('#lugtit').textContent = editar ? 'Lugar «' + ST.lugar + '»' : 'Guardar esta red como lugar'; $('#lugnom').value = editar ? ST.lugar : ''; $('#lugborrar').hidden = !editar; p.dataset.editar = editar ? '1' : ''; $('#lugnom').focus(); }
+$('#lugar').addEventListener('change', e => { const v = e.target.value;
+  if (v === '__nuevo' || v === '__editar') { e.target.value = ST.lugar; lugPop(v === '__editar'); return; }
+  ST.lugar = v; const l = ST.lugares.find(x => x.nombre === v); if (l && l.red) $('#red').value = l.red; lugaresPintar(); });
+$('#lugform').addEventListener('submit', async e => { e.preventDefault(); const nombre = $('#lugnom').value.trim(), red = $('#red').value.trim(); if (!nombre) return;
+  if (!red) { toast('Primero poné la red de este lugar'); $('#red').focus(); return; }
+  const r = await api('/api/lugares', { accion: 'guardar', nombre, red }), d = await r.json(); if (d.error) { toast(d.error); return; }
+  ST.lugar = nombre; $('#lugpop').hidden = true; await cargarLugares(); toast('Lugar guardado: ' + nombre); });
+$('#lugborrar').addEventListener('click', async () => { const b = $('#lugborrar'); if (b.dataset.ok !== '1') { b.dataset.ok = '1'; b.textContent = '¿Seguro? Se borran sus notas. Tocá de nuevo'; return; }
+  b.dataset.ok = ''; b.textContent = 'Borrar este lugar'; await api('/api/lugares', { accion: 'borrar', nombre: ST.lugar }); ST.lugar = ''; $('#lugpop').hidden = true; await cargarLugares(); toast('Lugar borrado'); });
+
+// ----- importar una lista (TXT o CSV): una IP, rango o red por línea, y lo que siga es el comentario -----
+$('#importar').addEventListener('click', () => $('#archivo').click());
+$('#archivo').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  if (f.size > 2e6) { toast('El archivo es muy grande'); return; }
+  const txt = await f.text(), dirs = [], notas = {};
+  for (const ln of txt.split(/\r?\n/)) { const m = /^\s*"?((?:\d{1,3}\.){3}\d{1,3}(?:\/\d{1,2}|-(?:(?:\d{1,3}\.){3})?\d{1,3})?)"?\s*(?:[;,\t]\s*"?(.*?)"?\s*)?$/.exec(ln); if (!m) continue;
+    dirs.push(m[1]); if (m[2] && !/[\/-]/.test(m[1])) notas[m[1]] = m[2].replace(/"\s*[;,\t]\s*"/g, ' · ').slice(0, 300); }
+  if (!dirs.length) { toast('No encontré direcciones IP en ese archivo'); return; }
+  $('#red').value = [...new Set(dirs)].join(', ');
+  const n = Object.keys(notas).length; if (n) await api('/api/lugares', { accion: 'notas', lugar: ST.lugar, notas }).catch(() => {});
+  toast(`Importadas ${dirs.length} direcciones${n ? `, ${n} con comentario` : ''}. Tocá Escanear.`); });
+
+// ----- copiar todas las IPs de lo que se ve -----
+$('#copiar').addEventListener('click', async () => { const ips = [...new Set((ST.vista || ST.filas).filter(r => !r.falta).map(r => r.ip))].join('\n'); if (!ips) return;
+  try { if (APP) APP.postMessage({ copiar: ips }); else if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(ips); else copiarViejo(ips); toast(`Copiadas ${ips.split('\n').length} IPs`); } catch (_) { toast('No se pudo copiar'); } });
+
+// ----- informe para el cliente -----
+let MARCA = null;
+async function infAbrir() { const p = $('#infpop'); p.hidden = !p.hidden; if (p.hidden) return; $('#infcli').value = ST.lugar || '';
+  try { MARCA = await (await api('/api/marca')).json(); } catch (e) { MARCA = {}; } $('#infemp').value = MARCA.empresa || ''; $('#infcon').value = MARCA.contacto || ''; infLogo(); }
+function infLogo() { const i = $('#inflogo'); i.hidden = !MARCA.logo; if (MARCA.logo) i.src = MARCA.logo; $('#inflogox').hidden = !MARCA.logo; $('#inflogob').textContent = MARCA.logo ? 'Cambiar' : 'Elegir imagen'; }
+$('#informe').addEventListener('click', infAbrir);
+$('#inflogob').addEventListener('click', () => $('#inflogof').click());
+$('#inflogox').addEventListener('click', () => { MARCA.logo = ''; infLogo(); });
+$('#inflogof').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  const img = new Image(); img.src = URL.createObjectURL(f); try { await img.decode(); } catch (_) { toast('Esa imagen no se pudo abrir'); return; }
+  const k = Math.min(1, 480 / img.width, 200 / img.height), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); MARCA.logo = c.toDataURL('image/png'); URL.revokeObjectURL(img.src); infLogo(); });
+$('#infform').addEventListener('submit', async e => { e.preventDefault(); if (!ST.filas.length) { toast('Primero escaneá una red'); return; }
+  const m = { empresa: $('#infemp').value.trim(), contacto: $('#infcon').value.trim(), logo: MARCA.logo || '' };
+  const g = await (await api('/api/marca', m)).json().catch(() => ({})); if (g.error) { toast(g.error); return; }
+  const d = await (await api('/api/informe', { cliente: $('#infcli').value.trim(), abrir: !CEL })).json();
+  $('#infpop').hidden = true; if (CEL) window.open(d.url, '_blank'); else toast('Se abrió el informe en el navegador: ahí lo guardás en PDF'); });
+
+// ----- Mandar a Ondi: Ondi web trae este escaneo (con el código de emparejado) -----
+$('#aondi').addEventListener('click', () => { if (!ST.filas.length) { toast('Primero escaneá una red'); return; } api('/api/abrir', { que: 'ondi-traer', ip: '127.0.0.1' }); toast('Se abrió Ondi: entrá a tu cuenta, poné el código de «Ondi web» si te lo pide y tocá «Traer de Ondi Scanner»'); });
+if (CEL) $('#aondi').hidden = true;
+document.addEventListener('click', e => { for (const [p, b] of [['#lugpop', '#lugar'], ['#infpop', '#informe']]) if (!$(p).hidden && !e.target.closest(p + ',' + b) && !e.target.closest('#inflogof,#archivo')) $(p).hidden = true; });
 
 // aviso de versión nueva: no baja nada solo; lleva a la página de descarga
 $('#nuevab').addEventListener('click', () => api('/api/abrir', { que: 'bajar', ip: '127.0.0.1' }));
@@ -123,5 +206,6 @@ if (!CEL) { $('#celbtn').addEventListener('click', () => { const p = $('#celpop'
 else { ['#salir', '#ondiweb', '#celbtn'].forEach(s => { const x = $(s); if (x) x.hidden = true; }); }
 $('#salir').addEventListener('click', async () => { await api('/api/salir', {}).catch(() => {}); document.body.innerHTML = '<main style="display:grid;place-content:center;text-align:center;min-height:100vh"><h1 style="font-size:22px">Ondi Scanner se cerró</h1><p class="muted">Podés cerrar esta pestaña.</p></main>'; });
 estado(); setInterval(estado, 5000);
-api('/api/ultimo').then(r => r.json()).then(d => { if (d.equipos && d.equipos.length && !ST.filas.length) { ST.filas = d.equipos; ST.fin = 'Último escaneo: ' + d.red; if (d.red) $('#red').value = d.red; pintar(); } }).catch(() => {});
+api('/api/ultimo').then(r => r.json()).then(d => { if (d.equipos && d.equipos.length && !ST.filas.length) { ST.filas = d.equipos; ST.cambios = d.cambios || null; ST.lugar = d.lugar || ''; ST.fin = 'Último escaneo: ' + (d.lugar ? d.lugar + ' · ' : '') + (d.red || 'cámaras y equipos que se anuncian') + (d.fecha ? ' · ' + fechaC(d.fecha) : ''); if (d.red) $('#red').value = d.red; lugaresPintar(); pintar(); } }).catch(() => {});
+cargarLugares();
 pintar();

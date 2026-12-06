@@ -25,7 +25,7 @@ import (
 )
 
 const (
-	VERSION = "1.2.0"
+	VERSION = "1.3.0"
 	PUERTO  = 47800
 )
 
@@ -38,7 +38,7 @@ var (
 	origenes = regexp.MustCompile(`^(https://(www\.)?unitytech\.uy|http://(127\.0\.0\.1|localhost)(:\d+)?)$`)
 	ultimaUI atomic.Int64                             // la pantalla avisa que sigue abierta
 	ultimaOn atomic.Int64                             // Ondi web pidió algo
-	ultimo   struct{ sync.Mutex; r []Equipo; red string } // el último escaneo, para la pantalla
+	ultimo   struct{ sync.Mutex; Resultado }              // el último escaneo, para la pantalla, el informe y Ondi web
 )
 
 func dirConf() string {
@@ -63,6 +63,9 @@ func cargarCodigo() {
 }
 
 func main() {
+	if esCLI() {
+		return
+	}
 	url := fmt.Sprintf("http://127.0.0.1:%d/", PUERTO)
 	ln, err := net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", PUERTO))
 	if err != nil { // ya está abierto: se muestra la pantalla del que está corriendo
@@ -79,6 +82,7 @@ func main() {
 	tokenUI = hex.EncodeToString(b)
 	go cargarOUI()
 	go buscarNovedades()
+	cargarUltimo()
 	ultimaUI.Store(time.Now().Unix())
 	mux := http.NewServeMux()
 	mainMux = mux
@@ -208,7 +212,7 @@ func rutas(mux *http.ServeMux) {
 		}
 		ultimo.Lock()
 		defer ultimo.Unlock()
-		jsonW(w, map[string]any{"red": ultimo.red, "equipos": ultimo.r}, 200)
+		jsonW(w, ultimo.Resultado, 200)
 	})
 	mux.HandleFunc("/api/abrir", func(w http.ResponseWriter, r *http.Request) {
 		if !deLaUI(w, r) {
@@ -235,6 +239,8 @@ func rutas(mux *http.ServeMux) {
 			abrirRDP(d.IP)
 		case "ondi":
 			abrirURL("https://unitytech.uy/ondi/?desde=scanner")
+		case "ondi-traer": // «Mandar a Ondi»: Ondi web trae el último escaneo (con el código de emparejado)
+			abrirURL("https://unitytech.uy/ondi/r/?scanner")
 		case "bajar":
 			abrirURL(URL_BAJAR + "?desde=aviso")
 		case "sin-avisos":
@@ -242,6 +248,32 @@ func rutas(mux *http.ServeMux) {
 		}
 		jsonW(w, map[string]bool{"ok": true}, 200)
 	})
+	mux.HandleFunc("/api/lugares", func(w http.ResponseWriter, r *http.Request) {
+		if deLaUI(w, r) {
+			lugaresHTTP(w, r)
+		}
+	})
+	mux.HandleFunc("/api/marca", func(w http.ResponseWriter, r *http.Request) {
+		if deLaUI(w, r) {
+			marcaHTTP(w, r)
+		}
+	})
+	mux.HandleFunc("/api/informe", func(w http.ResponseWriter, r *http.Request) {
+		if !deLaUI(w, r) {
+			return
+		}
+		var d struct {
+			Cliente string
+			Abrir   bool
+		}
+		json.NewDecoder(r.Body).Decode(&d)
+		k := nuevoInforme(d.Cliente)
+		if d.Abrir && puertoLocal(r) != PUERTO_CEL { // en la compu se abre en el navegador, que es el que guarda en PDF
+			abrirURL(fmt.Sprintf("http://127.0.0.1:%d/informe?k=%s", PUERTO, k))
+		}
+		jsonW(w, map[string]string{"url": "/informe?k=" + k}, 200)
+	})
+	mux.HandleFunc("/informe", informeHTTP)
 	mux.HandleFunc("/api/wol", func(w http.ResponseWriter, r *http.Request) {
 		if !deLaUI(w, r) {
 			return
@@ -280,6 +312,19 @@ func rutas(mux *http.ServeMux) {
 		}
 		ultimaOn.Store(time.Now().Unix())
 		jsonW(w, muestreo.leer(), 200)
+	})
+	mux.HandleFunc("/ultimo", func(w http.ResponseWriter, r *http.Request) { // «Mandar a Ondi»
+		if !cors(w, r) {
+			return
+		}
+		if !emparejado(r) {
+			jsonW(w, map[string]string{"error": "codigo"}, 401)
+			return
+		}
+		ultimaOn.Store(time.Now().Unix())
+		ultimo.Lock()
+		defer ultimo.Unlock()
+		jsonW(w, ultimo.Resultado, 200)
 	})
 	mux.HandleFunc("/escanear", func(w http.ResponseWriter, r *http.Request) {
 		if !cors(w, r) {
