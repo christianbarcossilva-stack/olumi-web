@@ -115,3 +115,9 @@ body.entrar input:focus{outline:2px solid var(--accent);border-color:transparent
   .promo{padding:8px 14px calc(8px + env(safe-area-inset-bottom))}.promo img{display:none}
 }
 .pop-cel .qr svg,.pop-cel .qr svg *{stroke:none}
+
+/* aviso de versión nueva */
+.nueva{position:fixed;left:20px;bottom:72px;z-index:8;width:min(560px,calc(100vw - 40px));display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:12px 14px;border:1px solid var(--accent);background:var(--surface);border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.18)}
+.nueva svg{color:var(--accent)}.nueva p{margin:0;flex:1 1 260px}
+.enlace-txt{border:0;background:none;color:var(--muted);text-decoration:underline;padding:6px 4px}
+.cerrar-n{border:0;background:none;color:var(--muted);font-size:20px;line-height:1;padding:2px 6px}

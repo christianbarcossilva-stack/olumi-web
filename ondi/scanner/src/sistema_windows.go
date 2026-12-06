@@ -1,7 +1,9 @@
 package main
 
 import (
+	"os"
 	"os/exec"
+	"path/filepath"
 	"syscall"
 )
 
@@ -12,5 +14,22 @@ func cmdOculto(n string, a ...string) *exec.Cmd {
 }
 func argsPing(ip string) []string { return []string{"-n", "1", "-w", "700", ip} }
 func decodificar(b []byte) string { return string(b) }
-func abrirURL(u string)          { cmdOculto("rundll32", "url.dll,FileProtocolHandler", u).Start() }
+func abrirURL(u string)           { cmdOculto("rundll32", "url.dll,FileProtocolHandler", u).Start() }
 func abrirRDP(ip string)          { cmdOculto("mstsc", "/v:"+ip).Start() }
+
+// la pantalla del programa en su propia ventana (Edge en modo app: sin pestañas ni barra de direcciones).
+// Edge viene en todo Windows 10 y 11; si no está, se abre en el navegador de siempre.
+func abrirVentana(u string) {
+	for _, base := range []string{os.Getenv("ProgramFiles(x86)"), os.Getenv("ProgramFiles"), os.Getenv("LOCALAPPDATA")} {
+		if base == "" {
+			continue
+		}
+		e := filepath.Join(base, "Microsoft", "Edge", "Application", "msedge.exe")
+		if _, err := os.Stat(e); err == nil {
+			if exec.Command(e, "--app="+u, "--window-size=1280,820", "--no-first-run").Start() == nil {
+				return
+			}
+		}
+	}
+	abrirURL(u)
+}
