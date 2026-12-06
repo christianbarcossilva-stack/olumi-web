@@ -14,14 +14,14 @@
 //   host.alTocar(pieza, [x, z])  mirando (sin editar ni recorrer), un toque: si devuelve true, la app se queda con él y la maqueta no abre la ficha
 //   host.paredes     vista de paredes al abrir: 'alta' (si no dice), 'corte' (cortadas para ver adentro, como una maqueta de arquitecto) o 'baja'
 import { THREE, crearMotor } from './nucleo.js?v=24';
-import { TIPOS, GRUPOS, armarPieza, centro, altoDe, matSuelo, matAgua, andenesDe, nivelesDe, rampasDe, ABERTURAS, areaSig, ACCESOS, ACC, CERRADURAS, claseAcceso, colorAcceso, AMB, cotaEn, cajones, ALTO_PLANTA, altoPlanta, nivelDe, NOM_PLANTA, postesDe, uRack, U_RACK } from './piezas.js?v=111';
+import { TIPOS, GRUPOS, armarPieza, centro, altoDe, matSuelo, matAgua, andenesDe, nivelesDe, rampasDe, ABERTURAS, areaSig, ACCESOS, ACC, CERRADURAS, claseAcceso, colorAcceso, AMB, cotaEn, cajones, ALTO_PLANTA, altoPlanta, nivelDe, NOM_PLANTA, postesDe, uRack, U_RACK } from './piezas.js?v=112';
 import { ve, dominio, DOMINIOS } from '../plano.js?v=3';
 import { svg } from './iconos.js?v=6';
 import { inspector } from './inspector.js?v=13';
-import { construir } from './construir.js?v=79';
+import { construir } from './construir.js?v=80';
 import { juego } from './juego.js?v=10';
 import { recorrer } from './recorrer.js?v=31';
-import { transito } from './transito.js?v=78';
+import { transito } from './transito.js?v=79';
 import { extras } from './extras.js?v=5';
 
 const $ = (s, r = document) => r.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -814,7 +814,7 @@ export async function abrirMaqueta(o) {
         for (const q of E.piezas) { const g = objs.get(q.id); if (!g || !g.visible || q.t === 'terreno' || q.t === 'plano' || q.fijo || q.candado || q._p) continue; const [x, z] = centro(q); if (x >= a && x <= b && z >= c && z <= d) MULTI.add(q); } marcarMulti(); if (MULTI.size) { SEL = [...MULTI][0]; marcar(); info(); hint(cuantas()); } else hint('No quedó ninguna pieza adentro del recuadro'); }
       else if (!gesto) toqueEd(e); /* fue un toque, no un recuadro */
       motor.dirty = true; return; }
-    if (MULTI.size) setTimeout(marcarMulti, 0); canvas.classList.remove('lleva'); manijas.visible = true; if (!gesto && CON.soltar(e)) return; const D = ED.drag; ED.drag = null; if (gesto || !D) return; if (D.p && !D.p.pts) { const g = objs.get(D.p.id); if (g) g.position.y = 0; }
+    if (MULTI.size) setTimeout(marcarMulti, 0); canvas.classList.remove('lleva'); manijas.visible = true; if (!gesto && CON.soltar(e)) return; const D = ED.drag; ED.drag = null; if (gesto || !D) return; if (D.p && !D.p.pts) { const g = objs.get(D.p.id); if (g) g.position.y = g.userData.y0 || 0; }
     if (D.p && !D.p.pts && D.movido && D.mal) { const b = D.bien || [D.orig[0], D.orig[1], D.y0]; ponerEn(D, b[0], b[1], b[2]); toast(J.msj(D) + (D.bien ? ' Quedó en el último lugar libre.' : ' Volvió a su lugar.')); } J && J.limpio();
     if (D.fach) { if (D.movido && D.u != null) { const L = fachLista(SEL, D.fach.k), it = L[D.fach.i]; if (D.fach.k === 'puerta' && !Array.isArray(it)) L[D.fach.i] = D.u; else if (it) it[0] = D.u; if (D.fach.k === 'anden') L.sort((a, b) => a[0] - b[0]); rehacer(SEL); cambio(); } hint(''); puntos(); motor.dirty = true; return; }
     if (D.movido || D.v != null) { cambio(); marcar(); if (D.giro || D.giroPts || D.altura || D.medida) info(); if (D.medida) hint(''); if (D.giroPts) { hint(''); puntos(); } } else if (D.p && ED.h === 'varias') toqueEd(e); else if (D.p) info(); motor.dirty = true; };

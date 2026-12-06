@@ -13,7 +13,10 @@
   const links = [[['ff', 'f1'], ['core', 's1']], [['ff', 'f3'], ['core', 's2']], [['pa', 'p1'], ['s1', 'p1']], [['pa', 'p2'], ['s1', 'p2']], [['pb', 'p1'], ['s2', 'p1']]];
   // energía: el SW-CORE tiene dos fuentes y las dos van a la misma regleta (la revisión lo tiene que marcar)
   const ports = { pdu: { t1: { pw: 'core' }, t2: { pw: 'core' }, t3: { pw: 's1' } } };
-  const W = { fibs: [], campo: [], cabs: { 'RK-01': { cap: 42, nombre: 'Rack de prueba', lugar: 'Sala técnica', items, links, ports } } };
+  // dos regletas verticales 0U atrás (rama A a la izquierda, a confirmar; rama B a la derecha)
+  const pdu0 = [{ iid: 'pdu0-1', type: 'pdu0u', lado: 'izq', tom: 24, name: 'PDU A', dudosa: true }, { iid: 'pdu0-2', type: 'pdu0u', lado: 'der', tom: 24, name: 'PDU B' }];
+  Object.assign(ports, { 'pdu0-1': { t1: { pw: 's2' }, ent: { de: 'pared', rama: 'A' } }, 'pdu0-2': { t2: { pw: 'nv' }, ent: { de: 'pared', rama: 'B' } } });
+  const W = { fibs: [], campo: [], cabs: { 'RK-01': { cap: 42, nombre: 'Rack de prueba', lugar: 'Sala técnica', items, links, ports, pdu0 } } };
   const H = { cabs: W.cabs, fibs: W.fibs, editar: () => /ed/.test(location.hash), aviso: m => { window.__aviso = m; }, cliente: () => 'Parque de prueba', devs: () => [], reales: () => [],
     guardar: () => { window.__guardado = (window.__guardado || 0) + 1; }, ir: () => {}, cerrar: () => {}, largo: F => F.largo || 0, lugarDe: () => '', sites: () => [],
     titulo: cid => ({ t: 'Rack ' + cid, s: W.cabs[cid].cap + 'U' }), racks: () => Object.keys(W.cabs).map(k => [k, k]), campo: () => W.campo, modelos: () => [], vivo: () => null, vivoAyuda: '', trafico: async () => [] };
