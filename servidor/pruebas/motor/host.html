@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="es-UY"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prueba del motor</title>
+<style>html,body{margin:0;height:100%;background:#eef1f4;font:14px system-ui,sans-serif}#box{position:fixed;inset:0;overflow:auto;background:#fff}#mf{position:fixed;inset:0;width:100%;height:100%;border:0}</style>
+</head><body>
+<div id="box"></div>
+<script src="/ondi/beta/red.js"></script>
+<script src="/_p/datos.js"></script>
+<script>
+// Página anfitriona de la prueba fija (servidor/pruebas/motor). Hace de app de Ondi con datos inventados:
+//   #2d     → el frente del rack en Ondi 2D (red.js); #2d-ed → lo mismo en edición
+//   #3d     → la maqueta del motor beta en un iframe, con el rack de prueba (?tema=oscuro para el tema oscuro, &abrir=1 abre el inspector)
+const Q = new URLSearchParams(location.search), TEMA = Q.get('tema') || 'claro';
+if (/^#2d/.test(location.hash)) { window.__V = { cid: 'RK-01' }; OndiRed.pintar(document.getElementById('box'), __H, __V); }
+else {
+  window.__ondiMaqueta = { state: { escena: __ESC }, role: 'inst', tema: TEMA, park: 'Parque de prueba', ir: Q.get('abrir') ? 'RK-01' : undefined, irAbrir: !!Q.get('abrir'), save() {}, abrirDoc: () => {},
+    docCab: id => Promise.resolve(__W.cabs[id] ? OndiRed.rack3d(__H, id) : null).then(D => { if (D) D.ver = 'prueba'; return D; }), capRack: id => __W.cabs[id] ? __W.cabs[id].cap : null,
+    revision: () => null, eqVivo: () => null, moverEq: (cid, iid, u) => { const it = __W.cabs[cid].items.find(o => o.iid === iid); it.u = u; return true; } };
+  document.getElementById('box').remove();
+  const f = document.createElement('iframe'); f.id = 'mf'; f.src = '/motor/beta/?app=ondi&v=prueba'; document.body.appendChild(f);
+}
+</script>
+</body></html>

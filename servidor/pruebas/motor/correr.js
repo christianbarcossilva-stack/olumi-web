@@ -1,0 +1,88 @@
+// Prueba fija del motor común (beta) y de Ondi beta. Se corre antes de subir cambios a /motor/beta/ u /ondi/beta/:
+//   node servidor/pruebas/motor/correr.js            (todo, unos 4 minutos)
+//   node servidor/pruebas/motor/correr.js 2d paseo   (solo esas partes: 2d, inspector, paseo)
+// Usa Playwright con el Chromium que ya está instalado. Datos inventados (datos.js). Sale con código 1 si algo falla.
+// Las capturas quedan en la carpeta temporal (se imprime dónde) para mirarlas si algo da distinto.
+const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), os = require('os');
+const RAIZ = path.resolve(__dirname, '../../..'), AQUI = __dirname, FOTOS = fs.mkdtempSync(path.join(os.tmpdir(), 'prueba-motor-'));
+const TIPOS = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.glb': 'model/gltf-binary', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
+const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]); let f = u.startsWith('/_p/') ? path.join(AQUI, u.slice(4)) : path.join(RAIZ, u);
+  if (!f.startsWith(RAIZ)) { r.writeHead(403); return r.end(); } if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');
+  fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': TIPOS[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-store' }); r.end(d); }); });
+const PARTES = process.argv.slice(2).length ? process.argv.slice(2) : ['2d', 'inspector', 'paseo'];
+const R = []; const ok = (nom, bien, det = '') => { R.push([bien, nom, det]); console.log((bien ? 'PASA ' : 'FALLA') + '  ' + nom + (det ? '  · ' + det : '')); };
+
+async function pagina(b, W, H, errs, tactil) {
+  const p = await b.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1, reducedMotion: 'reduce', isMobile: !!tactil, hasTouch: !!tactil });
+  p.on('pageerror', e => errs.push(String(e).slice(0, 300))); p.on('console', m => { if (m.type() === 'error' && !/fonts\.g|ERR_|404|favicon/.test(m.text())) errs.push(m.text().slice(0, 300)); }); return p; }
+async function maqueta(p, url) { await p.goto(url, { waitUntil: 'load' }); const fr = await (await p.waitForSelector('#mf')).contentFrame();
+  await fr.waitForFunction(() => window.__maqueta && window.__maqueta.motor, null, { timeout: 120000 }); return fr; }
+
+async function parte2d(b, base) {
+  const errs = [], p = await pagina(b, 1300, 1000, errs);
+  await p.goto(base + '/_p/host.html#2d'); await p.waitForTimeout(600);
+  const r = await p.evaluate(() => { const us = [...document.querySelectorAll('.r-u')].map(x => x.textContent); return { a: us[0], z: us[us.length - 1], cap: __W.cabs['RK-01'].cap }; });
+  ok('Ondi 2D · el riel va de 42 arriba a 01 abajo', r.a === String(r.cap) && r.z === '1', `arriba ${r.a}, abajo ${r.z}`);
+  await p.click('[data-it="nv"]'); await p.waitForTimeout(300);
+  const pos = await p.evaluate(() => { const it = __W.cabs['RK-01'].items.find(x => x.iid === 'nv'), U = (OndiRed.CAT[it.type] || {}).U || 1, c = __W.cabs['RK-01'].cap, esp = 'U' + (U > 1 ? (c - (it.u + U - 1) + 1) + '–' + (c - it.u + 1) : (c - it.u + 1));
+    const t = [...document.querySelectorAll('.red-rows')].map(x => x.innerText).join(' '); return { esp, ok: t.includes(esp) }; });
+  ok('Ondi 2D · la posición de un equipo se cuenta desde abajo', pos.ok, 'esperado ' + pos.esp);
+  await p.screenshot({ path: path.join(FOTOS, '2d.png') });
+  await p.goto(base + '/_p/host.html#2d-ed'); await p.reload(); await p.waitForTimeout(600);
+  const np = await p.evaluate(() => { const o = document.querySelector('#red-np option'), it = o && __W.cabs['RK-01'].items.find(x => x.iid === o.value), U = it ? (OndiRed.CAT[it.type] || {}).U || 1 : 1, c = __W.cabs['RK-01'].cap;
+    return { txt: o ? o.textContent : '', esp: it ? 'U' + (U > 1 ? (c - (it.u + U - 1) + 1) + '–' + (c - it.u + 1) : (c - it.u + 1)) : '(sin patcheras)' }; });
+  ok('Ondi 2D · «Numerar bocas» muestra la U contada desde abajo', np.txt.endsWith(np.esp), `${np.txt} (esperado ${np.esp})`);
+  const hay = await p.$('[data-r=cq]'); let n = 0; if (hay) { await p.fill('[data-r=cq]', 'organizador'); await p.waitForTimeout(400); n = await p.evaluate(() => document.querySelectorAll('.red-cres button, .red-cres li').length); }
+  ok('Ondi 2D · el buscador de componentes encuentra «organizador»', n > 0, n + ' resultados');
+  ok('Ondi 2D · sin errores en la página', !errs.length, errs.slice(0, 2).join(' | ')); await p.close(); }
+
+// el rack se ve: desde la cámara, lo primero que se toca camino al centro del rack es el rack (nada de paredes, muebles ni el muñeco en el medio)
+const seVe = () => { const M = window.__maqueta.motor, I = window.__maqueta._ins._estado(), T = M.THREE; if (!I) return { ok: false, det: 'sin inspector' };
+  M.cam.updateMatrixWorld(); const c = M.cam.position.clone(), t = I.caja.getCenter(new T.Vector3()), d = t.clone().sub(c), L = d.length(), r = new T.Raycaster(c, d.normalize(), 0, L + 1); r.camera = M.cam;
+  const vis = o => { for (let n = o; n; n = n.parent) if (!n.visible) return false; return true; }, de = o => { for (let n = o; n; n = n.parent) if (n === I.g) return true; return false; };
+  const h = r.intersectObjects(M.scene.children, true).find(x => x.object.isMesh && vis(x.object) && !(x.object.material && x.object.material.opacity < 0.3)); return { ok: !!h && de(h.object), det: h ? (de(h.object) ? 'el rack' : 'lo tapa ' + (h.object.name || h.object.type)) : 'nada' }; };
+
+async function parteInspector(b, base) {
+  for (const [W, H, tema, tactil] of [[1440, 900, 'claro'], [1024, 700, 'oscuro'], [390, 844, 'claro', true]]) {
+    const errs = [], p = await pagina(b, W, H, errs, tactil), nom = `Inspector ${W}×${H} ${tema}`;
+    const fr = await maqueta(p, `${base}/_p/host.html?tema=${tema}&abrir=1`);
+    await fr.waitForFunction(() => window.__maqueta._ins.on(), null, { timeout: 60000 }).catch(() => {}); await p.waitForTimeout(7000);
+    const abierto = await fr.evaluate(() => window.__maqueta._ins.on()); ok(nom + ' · se abre el rack', abierto); if (!abierto) { await p.close(); continue; }
+    const e = await fr.evaluate(() => { const n = window.__maqueta._ins._estado().eqs.length, L = [...document.querySelectorAll('.ins-etq')], fuera = L.filter(x => { const r = x.getBoundingClientRect(); return r.top < -1 || r.bottom > innerHeight + 1 || r.left < -1 || r.right > innerWidth + 1; });
+      const R = L.map(x => x.getBoundingClientRect()); let pisa = 0; for (let i = 0; i < R.length; i++) for (let j = i + 1; j < R.length; j++) { const a = R[i], c = R[j], ix = Math.min(a.right, c.right) - Math.max(a.left, c.left), iy = Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top); if (ix > 2 && iy > 2) pisa++; }
+      const u0 = document.querySelector('#insRiel .ins-u span'); return { n, et: L.length, fuera: fuera.length, pisa, u0: u0 ? u0.textContent : '' }; });
+    ok(nom + ' · una etiqueta por equipo', e.et === e.n, `${e.et} etiquetas, ${e.n} equipos`);
+    ok(nom + ' · todas las etiquetas entran en pantalla', e.fuera === 0, e.fuera + ' afuera');
+    ok(nom + ' · las etiquetas no se pisan entre sí', e.pisa === 0, e.pisa + ' pares encimados');
+    ok(nom + ' · el riel arranca en la U42', /^U42\b/.test(e.u0), e.u0);
+    const v = await fr.evaluate(seVe); ok(nom + ' · el rack se ve (las paredes de la sala no lo tapan)', v.ok, v.det);
+    await p.screenshot({ path: path.join(FOTOS, `inspector-${W}-${tema}.png`) });
+    ok(nom + ' · sin errores en la página', !errs.length, errs.slice(0, 2).join(' | ')); await p.close(); } }
+
+async function partePaseo(b, base) {
+  const errs = [], p = await pagina(b, 1440, 900, errs), fr = await maqueta(p, `${base}/_p/host.html`); await p.waitForTimeout(5000);
+  const esp = ms => p.waitForTimeout(ms), cam = () => fr.evaluate(() => { const c = window.__maqueta.motor.cam.position; return [c.x, c.y, c.z]; });
+  await fr.evaluate(() => { const L = window.parent.__LUG; window.__maqueta.paseo(true, L.adentroSala); }); await esp(3500);
+  const a = await fr.evaluate(() => { const M = window.__maqueta, R = M.PASEO, L = window.parent.__LUG; return { on: R.on, av: !!R.g, puerta: M.fisica.choca(...L.puertaSala), pl: Object.keys(M.objs.get('EDI').userData.puertasPl || {}).length }; });
+  ok('Paseo · arranca con el muñeco', a.on && a.av);
+  ok('Paseo · las puertas del plano quedan anotadas', a.pl >= 4, a.pl + ' puertas');
+  ok('Paseo · la puerta cerrada de la sala no se atraviesa', a.puerta === true);
+  await fr.evaluate(() => window.__maqueta.inspeccionar('RK-01')); await esp(2500);
+  const P = []; for (let i = 0; i < 6; i++) { P.push(await cam()); await esp(200); } const mueve = Math.max(...P.map(q => Math.hypot(q[0] - P[0][0], q[1] - P[0][1], q[2] - P[0][2])));
+  const b2 = await fr.evaluate(() => { const R = window.__maqueta.PASEO; return { pausa: !!R.pausa, oculto: !!R.g && !R.g.visible }; });
+  ok('Paseo → rack · la cámara queda quieta en el rack', mueve < 1e-3, 'se movió ' + mueve.toFixed(4) + ' m');
+  ok('Paseo → rack · el paseo queda en pausa y el muñeco escondido', b2.pausa && b2.oculto);
+  const v = await fr.evaluate(seVe); ok('Paseo → rack · el rack se ve', v.ok, v.det);
+  await p.screenshot({ path: path.join(FOTOS, 'paseo-rack.png') });
+  await fr.evaluate(() => window.__maqueta._ins.cerrar()); await esp(2500);
+  const c = await fr.evaluate(() => { const R = window.__maqueta.PASEO; return { on: R.on, pausa: !!R.pausa, ve: !!R.g && R.g.visible }; });
+  ok('Rack → paseo · se sigue caminando desde el mismo lugar', c.on && !c.pausa && c.ve);
+  await p.screenshot({ path: path.join(FOTOS, 'paseo-vuelta.png') });
+  ok('Paseo · sin errores en la página', !errs.length, errs.slice(0, 2).join(' | ')); await p.close(); }
+
+(async () => { await new Promise(r => srv.listen(0, '127.0.0.1', r)); const base = 'http://127.0.0.1:' + srv.address().port, t0 = Date.now();
+  const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+  try { if (PARTES.includes('2d')) await parte2d(b, base); if (PARTES.includes('inspector')) await parteInspector(b, base); if (PARTES.includes('paseo')) await partePaseo(b, base); }
+  catch (e) { ok('La prueba terminó sin romperse', false, String(e).slice(0, 300)); }
+  await b.close(); srv.close(); const mal = R.filter(x => !x[0]).length;
+  console.log(`\n${R.length - mal} de ${R.length} pasan · ${Math.round((Date.now() - t0) / 1000)} s · capturas en ${FOTOS}`); process.exit(mal ? 1 : 0); })();

@@ -1,0 +1,40 @@
+# Prueba fija del motor común y de Ondi (beta)
+
+Se corre **antes de subir** cualquier cambio a `/motor/beta/` o `/ondi/beta/`, desde la raíz del repositorio:
+
+```
+node servidor/pruebas/motor/correr.js                 # todo (unos 3 minutos)
+node servidor/pruebas/motor/correr.js 2d inspector    # solo esas partes: 2d, inspector, paseo
+```
+
+- Usa Playwright con el Chromium que ya está instalado. No hace falta instalar nada.
+- Imprime una línea `PASA` o `FALLA` por chequeo y sale con código 1 si algo falla.
+- Las capturas quedan en una carpeta temporal; la ruta se imprime al final.
+- `servidor/` no se publica: `servidor/actualizar.sh` la borra antes de publicar.
+
+## Datos
+Todo es **inventado** (`datos.js`): el repositorio es público y ningún cliente real puede aparecer acá.
+- Un edificio de dos plantas con hall, tabique de vidrio con puerta de aluminio, escalera de hierro abierta y fachada de vidrio.
+- Una sala técnica con puerta corrediza.
+- Un rack de 42 U adentro de la sala, con 23 equipos del catálogo apilados con su tamaño real.
+- `host.html` hace de app de Ondi:
+  - `#2d`: el frente del rack en Ondi 2D;
+  - `#2d-ed`: el mismo frente, en edición;
+  - sin hash: la maqueta del motor beta en un iframe. `?tema=oscuro` la abre en tema oscuro y `&abrir=1` abre el inspector del rack.
+
+## Qué se comprueba
+| Parte | Chequeos |
+|---|---|
+| `2d` | El riel va de 42 arriba a 01 abajo. La posición de un equipo se cuenta desde abajo. «Numerar bocas» usa la misma U. El buscador de componentes encuentra «organizador». Sin errores. |
+| `inspector` | Se corre en compu 1440 claro, tablet 1024 oscuro y celular 390 claro. Se abre el rack y hay una etiqueta por equipo. Todas entran en pantalla y no se pisan entre sí. El riel arranca en U42. **El rack se ve**: desde la cámara, lo primero que se toca camino al rack es el rack y no una pared. Sin errores. |
+| `paseo` | El muñeco camina. Las puertas del plano quedan anotadas y la puerta cerrada de la sala no se atraviesa. Al abrir el rack caminando, la cámara queda quieta, el paseo queda en pausa con el muñeco escondido y el rack se ve. Al cerrar, se sigue caminando. Sin errores. |
+
+## Probado que avisa
+El 6/12 se rompió el código a propósito dos veces y la prueba lo marcó:
+- **Sin la pausa del paseo:** marcó que la cámara se movió 1,36 m y que el muñeco no estaba escondido.
+- **Sin el corte de lo que tapa el rack:** marcó en los tres tamaños que una pared tapaba el rack.
+
+## Para sumar un chequeo
+- Cada chequeo es una llamada a `ok(nombre, condición, detalle)` dentro de su parte, en `correr.js`.
+- Lo que necesite datos nuevos se suma en `datos.js`, siempre inventado.
+- Si un cambio del motor cambia a propósito algo que esta prueba mira (una tecla, un `id`, el contrato con `host`), se actualiza la prueba en el mismo commit y se anota en `motor-unico.md`.
