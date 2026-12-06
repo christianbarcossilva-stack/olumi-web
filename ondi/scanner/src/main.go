@@ -25,7 +25,7 @@ import (
 )
 
 const (
-	VERSION = "1.1.0"
+	VERSION = "1.2.0"
 	PUERTO  = 47800
 )
 
@@ -70,7 +70,7 @@ func main() {
 			avisarApp("URL " + url)
 			escucharApp()
 		}
-		abrirURL(url)
+		abrirVentana(url)
 		return
 	}
 	cargarCodigo()
@@ -78,6 +78,7 @@ func main() {
 	rand.Read(b)
 	tokenUI = hex.EncodeToString(b)
 	go cargarOUI()
+	go buscarNovedades()
 	ultimaUI.Store(time.Now().Unix())
 	mux := http.NewServeMux()
 	mainMux = mux
@@ -90,15 +91,16 @@ func main() {
 		return
 	}
 	go func() {
-		// se cierra solo si nadie lo usa: ni la pantalla (que avisa cada 5 s) ni Ondi web
+		// se cierra solo si nadie lo usa. La pantalla avisa cada 5 s (con la ventana minimizada, el navegador lo baja
+		// a una vez por minuto): 3 minutos sin aviso es que se cerró la ventana. Si Ondi web o el celular lo usan, sigue.
 		for range time.Tick(30 * time.Second) {
 			n := time.Now().Unix()
-			if n-ultimaUI.Load() > 15*60 && n-ultimaOn.Load() > 30*60 {
+			if n-ultimaUI.Load() > 3*60 && n-ultimaOn.Load() > 30*60 && !celEstado().On {
 				os.Exit(0)
 			}
 		}
 	}()
-	go func() { time.Sleep(300 * time.Millisecond); abrirURL(url) }()
+	go func() { time.Sleep(300 * time.Millisecond); abrirVentana(url) }()
 	fmt.Printf("Ondi Scanner %s · %s\nCódigo para Ondi web: %s\n", VERSION, url, codigo)
 	http.Serve(ln, mux)
 }
@@ -171,7 +173,7 @@ func rutas(mux *http.ServeMux) {
 			jsonW(w, map[string]any{"version": VERSION, "so": runtime.GOOS, "redes": misRedes(), "equipo": nombreEquipo(), "celular": true}, 200)
 			return
 		}
-		jsonW(w, map[string]any{"version": VERSION, "codigo": codigo, "so": runtime.GOOS, "redes": misRedes(), "ondi": time.Now().Unix()-ultimaOn.Load() < 60, "equipo": nombreEquipo(), "cel": celEstado()}, 200)
+		jsonW(w, map[string]any{"version": VERSION, "codigo": codigo, "so": runtime.GOOS, "redes": misRedes(), "ondi": time.Now().Unix()-ultimaOn.Load() < 60, "equipo": nombreEquipo(), "cel": celEstado(), "nueva": versionNueva()}, 200)
 	})
 	mux.HandleFunc("/api/celular", func(w http.ResponseWriter, r *http.Request) {
 		if puertoLocal(r) == PUERTO_CEL || !deLaUI(w, r) {
@@ -233,6 +235,10 @@ func rutas(mux *http.ServeMux) {
 			abrirRDP(d.IP)
 		case "ondi":
 			abrirURL("https://unitytech.uy/ondi/?desde=scanner")
+		case "bajar":
+			abrirURL(URL_BAJAR + "?desde=aviso")
+		case "sin-avisos":
+			apagarAvisos()
 		}
 		jsonW(w, map[string]bool{"ok": true}, 200)
 	})

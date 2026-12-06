@@ -28,7 +28,7 @@ const ipNum = ip => ip.split('.').reduce((a, b) => a * 256 + +b, 0);
 async function estado() {
   try { const r = await api('/api/estado'), d = await r.json();
     if (r.status === 403 && CEL) { location.reload(); return; }   // se apagó «Usar desde el celular» en la compu
-    if (!CEL) { $('#codigo').textContent = d.codigo; $('#ondiweb .dot').classList.toggle('ok', d.ondi); celPintar(d.cel); }
+    if (!CEL) { $('#codigo').textContent = d.codigo; $('#ondiweb .dot').classList.toggle('ok', d.ondi); celPintar(d.cel); $('#nuevav').textContent = d.nueva || ''; $('#nueva').hidden = !d.nueva || estado.sinAviso; }
     $('#ondiest').textContent = d.ondi ? 'Ondi web está conectado ahora.' : 'Ondi web todavía no se conectó.';
     if (!estado.listo) { estado.listo = true; const R = d.redes || [];
       if (!$('#red').value && R[0]) $('#red').value = R[0].red;
@@ -104,6 +104,11 @@ $('#probar').addEventListener('click', () => { if (CEL) window.open('https://uni
 
 // en el teléfono la página no es «segura» (http en la red del lugar) y no hay portapapeles moderno
 function copiarViejo(t) { const x = document.createElement('textarea'); x.value = t; x.setAttribute('readonly', ''); x.style.cssText = 'position:fixed;opacity:0;top:0'; document.body.appendChild(x); x.select(); x.setSelectionRange(0, t.length); const ok = document.execCommand('copy'); x.remove(); if (!ok) throw new Error('no'); }
+
+// aviso de versión nueva: no baja nada solo; lleva a la página de descarga
+$('#nuevab').addEventListener('click', () => api('/api/abrir', { que: 'bajar', ip: '127.0.0.1' }));
+$('#nuevax').addEventListener('click', () => { estado.sinAviso = true; $('#nueva').hidden = true; });
+$('#nuevano').addEventListener('click', async () => { estado.sinAviso = true; $('#nueva').hidden = true; await api('/api/abrir', { que: 'sin-avisos', ip: '127.0.0.1' }).catch(() => {}); toast('Listo: no te avisamos más de versiones nuevas.'); });
 
 // «Usar desde el celular» (solo en la compu)
 const hace = s => s < 60 ? 'recién' : s < 3600 ? 'hace ' + Math.round(s / 60) + ' min' : 'hace más de una hora';

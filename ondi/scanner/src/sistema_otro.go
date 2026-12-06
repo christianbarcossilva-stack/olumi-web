@@ -27,3 +27,6 @@ func abrirRDP(ip string) {
 		exec.Command("open", "rdp://full%20address=s:"+ip).Start()
 	}
 }
+
+// en la Mac la ventana propia la da la app (ventana.go); acá, el navegador
+func abrirVentana(u string) { abrirURL(u) }
