@@ -159,7 +159,10 @@ export function crearMotor(canvas, o = {}) {
     C.tx -= dx * k * cy; C.tz += dx * k * sy; C.tx += dy * k * -sp * sy; C.ty = (C.ty || 0) + dy * k * cp2; C.tz += dy * k * -sp * cy;
     const O = motor.orbita; if (O && O.c) { const vx = C.tx - O.c.x, vy = (C.ty || 0) - O.c.y, vz = C.tz - O.c.z, L = Math.hypot(vx, vy, vz); if (L > O.r) { const f = O.r / L; C.tx = O.c.x + vx * f; C.ty = O.c.y + vy * f; C.tz = O.c.z + vz * f; } } motor.dirty = true; };
   motor.panO = panO;
-  const zoomHacia = (k, x, y) => { if (motor.orbita) x = null; const a = x != null && motor.enPiso(x, y); C.d = Math.min(C.max, Math.max(C.min, C.d * k)); if (a) { ubicarCam(); const b = motor.enPiso(x, y); if (b) { C.tx += a.x - b.x; C.tz += a.z - b.z; } } motor.dirty = true; };
+  // en órbita (inspector), la rueda y el pellizco acercan hacia lo que está bajo el puntero (orbita.punto lo busca): el punto queda quieto en la pantalla
+  const zoomOrb = (k, x, y) => { const O = motor.orbita, P = x != null && O.punto ? O.punto(x, y) : null, d0 = C.d; C.d = Math.min(C.max, Math.max(C.min, C.d * k)); const f = C.d / d0;
+    if (P && f !== 1) { C.tx = P.x + (C.tx - P.x) * f; C.ty = P.y + ((C.ty || 0) - P.y) * f; C.tz = P.z + (C.tz - P.z) * f; panO(0, 0); } motor.dirty = true; };
+  const zoomHacia = (k, x, y) => { if (motor.orbita) return zoomOrb(k, x, y); const a = x != null && motor.enPiso(x, y); C.d = Math.min(C.max, Math.max(C.min, C.d * k)); if (a) { ubicarCam(); const b = motor.enPiso(x, y); if (b) { C.tx += a.x - b.x; C.tz += a.z - b.z; } } motor.dirty = true; };
   motor.zoomHacia = zoomHacia;
   canvas.addEventListener('contextmenu', e => e.preventDefault());
   canvas.addEventListener('pointerdown', e => { try { canvas.setPointerCapture(e.pointerId); } catch (er) {} dedos.set(e.pointerId, { x: e.clientX, y: e.clientY }); viaje = null; frena(); rueda.k = 0;
@@ -214,7 +217,7 @@ export function crearMotor(canvas, o = {}) {
     if (!e.ctrlKey && !e.shiftKey && !rg.eje) { rg.ax += Math.abs(dx); rg.ay += Math.abs(dy); if (rg.ax + rg.ay >= 20 || Math.abs(dy) >= 40) rg.eje = rg.ax > rg.ay ? 'x' : 'y'; }
     if (e.shiftKey && !e.ctrlKey) C.pitch = incl(C.pitch + (dy || dx) * 0.003);
     else if (!e.ctrlKey && rg.eje === 'x') C.yaw -= dx * (motor.orbita ? 0.003 : 0.004);
-    else if (e.ctrlKey || rg.eje === 'y') { rueda.k += dy * (e.ctrlKey && Math.abs(dy) < 50 ? (motor.orbita ? 0.006 : 0.009) : motor.orbita ? 0.0009 : 0.0011); rueda.x = motor.caminando || motor.orbita ? null : e.clientX; rueda.y = e.clientY; }
+    else if (e.ctrlKey || rg.eje === 'y') { rueda.k += dy * (e.ctrlKey && Math.abs(dy) < 50 ? (motor.orbita ? 0.006 : 0.009) : motor.orbita ? 0.0009 : 0.0011); rueda.x = motor.caminando ? null : e.clientX; rueda.y = e.clientY; }
     motor.dirty = true; }, { passive: false });
   // Safari en la Mac: girar y pellizcar con dos dedos sobre el trackpad
   let gs = null; canvas.addEventListener('gesturestart', e => { e.preventDefault(); gs = { r: e.rotation, s: e.scale }; });

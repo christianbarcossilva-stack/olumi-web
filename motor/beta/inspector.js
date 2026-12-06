@@ -318,7 +318,7 @@ export function inspector(K) {
   const nomBoca = pid => /^p\d/.test(pid) ? 'boca ' + pid.slice(1) : /^s\d/.test(pid) ? 'SFP ' + pid.slice(1) : /^f/.test(pid) ? 'fibra ' + pid.slice(1) : pid;
   const cidIns = () => { const m = I.eqs[0]; return (m && doc(m).cid) || I.p.id; };
   function usadas() { const U = new Map(); for (const c of cablesDoc()) if (c.a && c.b && c.b[1] && !c.pw) { U.set(c.a[0] + ':' + c.a[1], c.b[0] + ':' + c.b[1]); U.set(c.b[0] + ':' + c.b[1], c.a[0] + ':' + c.a[1]); } return U; }
-  const MCON = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.92, depthWrite: false }), GCON = new THREE.PlaneGeometry(1, 1), C_LIBRE = new THREE.Color('#c9d3dc'), C_USADA = new THREE.Color('#2E9E5B'), C_ELEGIDA = new THREE.Color('#1F6FEB'), M4 = new THREE.Matrix4();
+  const MCON = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.62, depthWrite: false }), GCON = new THREE.PlaneGeometry(1, 1), C_LIBRE = new THREE.Color('#c9d3dc'), C_USADA = new THREE.Color('#2E9E5B'), C_ELEGIDA = new THREE.Color('#1F6FEB'), M4 = new THREE.Matrix4();
   function marcas() { const C = I.con; if (C.mk) { C.mk.parent && C.mk.parent.remove(C.mk); C.mk.dispose(); C.mk = null; } C.keys = []; if (!C.on) { motor.dirty = true; return; }
     const B = I.g.userData.bocas; if (!B || !B.PT) return; const L = [...B.PT.entries()].filter(([k, e]) => !/:t/.test(k) && e.b && e.b.k !== 'tom'); if (!L.length) return; C.U = usadas();
     const mk = new THREE.InstancedMesh(GCON, MCON, L.length); mk.userData.conMarcas = true; mk.renderOrder = 5;
@@ -370,7 +370,7 @@ export function inspector(K) {
     if (innerWidth >= 760 && innerWidth < 1280) { I.izqMin = true; I.el.classList.add('izq-min'); }
     document.documentElement.classList.add('inspector'); I.g = g; g.updateMatrixWorld(true); I.caja = new THREE.Box3().setFromObject(g); atarBase(g);
     if (K.pelar) I.pel0 = K.pelar(3); I.decide = new Map(); repasarSala0(); I.estudio = armarEstudio(); atar(g);
-    { const c0 = new THREE.Vector3(); I.caja.getCenter(c0); motor.orbita = { c: c0, r: Math.max(1.4, I.caja.getSize(new THREE.Vector3()).length()) }; motor.C.pmin = -0.15; motor.C.max = 14; }
+    { const c0 = new THREE.Vector3(); I.caja.getCenter(c0); motor.orbita = { c: c0, r: Math.max(1.4, I.caja.getSize(new THREE.Vector3()).length()), punto: (x, y) => { if (!I) return null; const L = [I.g]; if (I.con && I.con.mk) L.push(I.con.mk); const h = motor.tocar(x, y, L).find(q => { for (let o = q.object; o; o = o.parent) if (!o.visible) return false; return true; }); return h ? h.point : null; } }; motor.C.pmin = -0.15; motor.C.max = 14; motor.C.min = 0.16; }   // de cerca se llega a unas pocas bocas (16 cm)
     eventos(); corrimiento(); camara(op.cam || 'iso');
     // si la maqueta todavía está llegando (su vuelo de entrada), se vuelve a poner la cámara, salvo que ya se haya tocado algo
     I.toco = false; const toque = () => { if (I) I.toco = true; }; canvas.addEventListener('pointerdown', toque, { once: true }); canvas.addEventListener('wheel', toque, { once: true, passive: true });
@@ -446,6 +446,8 @@ export function inspector(K) {
     const hc = I.capas.cables && motor.tocar(e.clientX, e.clientY, I.cables.filter(m => m.visible && m.userData.cableI != null))[0], he = motor.tocar(e.clientX, e.clientY, I.eqs.concat(I.EG ? [...I.EG.values()] : []))[0];
     if (hc && (!he || hc.distance <= he.distance + 0.02)) { const i = hc.object.userData.cableI; if (I.tab !== 'cableado') pestana('cableado'); resaltar(i); for (const x of I.el.querySelectorAll('[data-cable]')) x.setAttribute('aria-pressed', +x.dataset.cable === i); const r = I.el.querySelector(`[data-cable="${i}"]`); if (r) r.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return true; }
     const h = he; if (h) { let o = h.object; while (o && !o.userData.eqDoc && !o.userData.eqIid) o = o.parent; const iid = o && (o.userData.eqDoc ? o.userData.eqDoc.iid : o.userData.eqIid); if (iid) elegir(iid); } return true; }
-  function doble(e) { if (!I) return false; tocar(e); camara('equipo'); return true; }
+  function doble(e) { if (!I) return false; if (I.con && I.con.on && I.con.mk) { const hb = motor.tocar(e.clientX, e.clientY, [I.con.mk])[0]; if (hb && hb.instanceId != null) { enfocarBoca(I.con.keys[hb.instanceId]); return true; } } tocar(e); camara('equipo'); return true; }
+  // doble toque en una boca: la cámara queda de frente a esa boca, a unos 30 cm (para conectar de cerca, como en la planilla)
+  function enfocarBoca(k) { const B = I.g.userData.bocas, e = B && B.PT.get(k); if (!e) return; const p = B.g.localToWorld(e.p.clone()), n = e.N.clone().transformDirection(B.g.matrixWorld); motor.ir({ tx: p.x, ty: p.y, tz: p.z, yaw: Math.atan2(n.x, n.z), pitch: 0.12, d: 0.32 }, 0.6); }
   return { abrir, cerrar: () => cerrar(), on: () => !!I, tocar, doble, pieza: () => I && I.p, _estado: () => I };
 }

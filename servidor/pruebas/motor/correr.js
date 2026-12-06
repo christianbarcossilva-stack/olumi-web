@@ -96,6 +96,17 @@ async function parteConectar(b, base) {
   if (btn) { await btn.click(); await p.waitForTimeout(2000); ok('Conectar · «Sacar el cable» lo saca', !(await tiene())); }
   const mal = await fr.evaluate(() => { const I = window.__maqueta._ins._estado(); const f = I.con.keys.find(k => /:f\d/.test(k)), c = I.con.keys.find(k => /:p\d/.test(k) && !I.con.U.has(k)); return [f, c]; });
   if (mal[0] && mal[1]) { const r = await fr.evaluate(([f, c]) => { const I = window.__maqueta._ins._estado(); return window.parent.__ondiMaqueta.conectar('RK-01', f.split(':'), c.split(':')); }, mal); ok('Conectar · no deja unir fibra con cobre', typeof r === 'string', String(r)); }
+  // zoom: la rueda acerca hacia la boca que está bajo el puntero y la deja en el mismo lugar de la pantalla; doble toque en una boca la encuadra de cerca
+  const scrK = k => fr.evaluate(k => { const I = window.__maqueta._ins._estado(), M = window.__maqueta.motor, T = M.THREE, mk = I.con.mk, m = new T.Matrix4(), v = new T.Vector3(), r = M.canvas.getBoundingClientRect(), i = I.con.keys.indexOf(k); mk.getMatrixAt(i, m); v.setFromMatrixPosition(m); mk.parent.localToWorld(v); M.cam.updateMatrixWorld(); v.project(M.cam); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; }, k);
+  const zb = await scrK('pb:p2'); await p.mouse.dblclick(zb[0], zb[1]); await p.waitForTimeout(1500);
+  const d3 = await fr.evaluate(() => window.__maqueta.motor.C.d); ok('Zoom · doble toque en una boca la encuadra de cerca', Math.abs(d3 - 0.32) < 0.05, d3.toFixed(2) + ' m');
+  await fr.evaluate(() => { const b = document.querySelector('.ins-cams [data-cam="frente"]'); if (b) b.click(); }); await p.waitForTimeout(1500);
+  const z0 = await scrK('s2:p3'), d0 = await fr.evaluate(() => window.__maqueta.motor.C.d); await p.mouse.move(z0[0], z0[1]);
+  for (let i = 0; i < 12; i++) { await p.mouse.wheel(0, -400); await p.waitForTimeout(120); } await p.waitForTimeout(800);
+  const z1 = await scrK('s2:p3'), d1 = await fr.evaluate(() => window.__maqueta.motor.C.d), corr = Math.hypot(z1[0] - z0[0], z1[1] - z0[1]);
+  ok('Zoom · la rueda se acerca hasta pocos centímetros', d1 < 0.25, `de ${d0.toFixed(2)} m a ${d1.toFixed(2)} m`);
+  ok('Zoom · la boca bajo el puntero queda en su lugar', corr < 40, Math.round(corr) + ' px');
+  await p.screenshot({ path: path.join(FOTOS, 'zoom-boca.png') });
   ok('Conectar · sin errores en la página', !errs.length, errs.slice(0, 2).join(' | ')); await p.close(); }
 
 async function partePaseo(b, base) {
