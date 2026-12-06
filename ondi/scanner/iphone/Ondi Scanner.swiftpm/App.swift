@@ -1,0 +1,164 @@
+// Ondi Scanner para iPhone y iPad: la pantalla.
+import SwiftUI
+import UIKit
+import UniformTypeIdentifiers
+
+@main
+struct OndiScannerApp: App {
+    var body: some Scene { WindowGroup { Inicio() } }
+}
+
+struct Inicio: View {
+    @StateObject private var E = Escaner()
+    @State private var filtro = ""
+    @State private var busca = ""
+    @State private var servicios = true
+    @State private var elegido: Equipo?
+    @State private var compartir = false
+    @Environment(\.scenePhase) private var fase
+
+    var lista: [Equipo] {
+        let q = busca.lowercased()
+        return E.equipos.filter { (filtro.isEmpty || $0.tipo == filtro) && (q.isEmpty || [$0.ip, $0.nombre, $0.web, TIPN[$0.tipo] ?? ""].joined(separator: " ").lowercased().contains(q)) }
+    }
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    TextField("192.168.1.0/24", text: $E.red)
+                        .font(.system(.title3, design: .monospaced))
+                        .keyboardType(.numbersAndPunctuation)
+                        .autocorrectionDisabled()
+                        .textInputAutocapitalization(.never)
+                    Toggle("Buscar servicios", isOn: $servicios)
+                    Button(action: { E.escanear(servicios: servicios) }) {
+                        Label(E.corriendo ? "Parar" : "Escanear", systemImage: E.corriendo ? "stop.fill" : "magnifyingglass")
+                            .frame(maxWidth: .infinity).font(.headline)
+                    }
+                    .buttonStyle(.borderedProminent).tint(E.corriendo ? .red : .accentColor)
+                    if E.corriendo { ProgressView(value: Double(E.hechos), total: Double(max(E.total, 1))) { Text("Recorriendo \(E.hechos) de \(E.total) direcciones…").font(.footnote) } }
+                    if !E.aviso.isEmpty { Text(E.aviso).font(.footnote).foregroundStyle(.secondary) }
+                } header: { Text("Red a recorrer") } footer: {
+                    if !E.yo.isEmpty { Text("Este teléfono es \(E.yo).") }
+                }
+                if !E.equipos.isEmpty {
+                    Section {
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 8) {
+                                Chip(texto: "Todos", n: E.equipos.count, on: filtro.isEmpty) { filtro = "" }
+                                ForEach(ORDEN_TIPOS, id: \.self) { k in
+                                    let n = E.equipos.filter { $0.tipo == k }.count
+                                    if n > 0 { Chip(texto: TIPP[k] ?? k, n: n, on: filtro == k) { filtro = filtro == k ? "" : k } }
+                                }
+                            }.padding(.vertical, 2)
+                        }
+                        .listRowInsets(EdgeInsets(top: 6, leading: 12, bottom: 6, trailing: 12))
+                        ForEach(lista) { e in Button { elegido = e } label: { Fila(e: e) }.buttonStyle(.plain) }
+                    } header: { Text("Equipos") }
+                }
+                Section {
+                    Link(destination: URL(string: "https://unitytech.uy/ondi/?desde=scanner-ios")!) {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("¿Se cayó una cámara a las 3 de la mañana?").font(.subheadline.weight(.semibold))
+                            Text("Ondi vigila estos equipos todo el día, te avisa al momento y te muestra el sitio en una maqueta 3D.").font(.footnote).foregroundStyle(.secondary)
+                        }
+                    }
+                } footer: {
+                    Text("El iPhone no deja que las apps vean la MAC ni el fabricante de los equipos. Para eso, Ondi Scanner para Windows o Mac.")
+                }
+            }
+            .searchable(text: $busca, prompt: "Buscar IP, nombre o tipo")
+            .navigationTitle("Ondi Scanner")
+            .toolbar {
+                if !E.equipos.isEmpty {
+                    ToolbarItem(placement: .navigationBarTrailing) {
+                        ShareLink(item: ArchivoCSV(texto: E.csv()), preview: SharePreview("Lista de equipos")) { Image(systemName: "square.and.arrow.up") }
+                    }
+                }
+            }
+            .sheet(item: $elegido) { e in Ficha(e: e).presentationDetents([.medium, .large]) }
+            .onChange(of: fase) { f in if f == .active { E.leerRed() } }
+        }
+    }
+}
+
+struct Chip: View {
+    let texto: String, n: Int, on: Bool, accion: () -> Void
+    var body: some View {
+        Button(action: accion) {
+            HStack(spacing: 4) { Text(texto); Text("\(n)").foregroundStyle(.secondary) }
+                .font(.subheadline).padding(.horizontal, 12).padding(.vertical, 6)
+                .background(Capsule().fill(on ? Color.accentColor.opacity(0.18) : Color(.secondarySystemBackground)))
+                .overlay(Capsule().stroke(on ? Color.accentColor : Color(.separator), lineWidth: 1))
+        }.buttonStyle(.plain)
+    }
+}
+
+func icono(_ t: String) -> String {
+    ["camara": "video", "router": "wifi.router", "ap": "wifi", "switch": "rectangle.connected.to.line.below", "impresora": "printer", "pc": "desktopcomputer", "nas": "externaldrive", "iot": "sensor", "movil": "iphone", "otro": "questionmark.circle"][t] ?? "questionmark.circle"
+}
+
+struct Fila: View {
+    let e: Equipo
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: icono(e.tipo)).foregroundStyle(Color.accentColor).frame(width: 26).padding(.top, 2)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(e.nombre.isEmpty ? (e.web.isEmpty ? "—" : e.web) : e.nombre).font(.body.weight(.semibold)).lineLimit(1)
+                Text(TIPN[e.tipo] ?? "Otro").font(.footnote).foregroundStyle(.secondary)
+                if !e.puertos.isEmpty { Text(e.puertos.map { QUE[$0] ?? String($0) }.joined(separator: " · ")).font(.caption).foregroundStyle(.secondary).lineLimit(2) }
+            }
+            Spacer(minLength: 8)
+            VStack(alignment: .trailing, spacing: 3) {
+                Text(e.ip).font(.system(.subheadline, design: .monospaced))
+                if let ms = e.ms { Text("\(Int(ms.rounded())) ms").font(.caption).foregroundStyle(.secondary) }
+            }
+        }.contentShape(Rectangle())
+    }
+}
+
+struct Ficha: View {
+    let e: Equipo
+    @Environment(\.openURL) private var abrir
+    @State private var copiado = ""
+    var webs: [Int] { e.puertos.filter { [80, 443, 8080, 8443, 5000, 5001, 9000].contains($0) } }
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    LabeledContent("IP", value: e.ip)
+                    LabeledContent("Qué es", value: TIPN[e.tipo] ?? "Otro")
+                    if !e.nombre.isEmpty { LabeledContent("Nombre", value: e.nombre) }
+                    if !e.web.isEmpty { LabeledContent("Página", value: e.web) }
+                    LabeledContent("Servicios", value: e.puertos.isEmpty ? "—" : e.puertos.map { "\(QUE[$0] ?? "") (\($0))" }.joined(separator: ", "))
+                    if let ms = e.ms { LabeledContent("Respuesta", value: "\(Int(ms.rounded())) ms") }
+                }
+                Section {
+                    ForEach(webs, id: \.self) { p in
+                        Button("Abrir página" + (webs.count > 1 ? " :\(p)" : "")) {
+                            let esq = (p == 443 || p == 8443 || p == 5001) ? "https" : "http"
+                            if let u = URL(string: "\(esq)://\(e.ip)" + ((p == 80 || p == 443) ? "" : ":\(p)") + "/") { abrir(u) }
+                        }
+                    }
+                    Button("Copiar IP") { UIPasteboard.general.string = e.ip; copiado = "Copiado: " + e.ip }
+                }
+                if !copiado.isEmpty { Section { Text(copiado).foregroundStyle(.secondary) } }
+            }
+            .navigationTitle(e.nombre.isEmpty ? (TIPN[e.tipo] ?? "Equipo") : e.nombre)
+            .navigationBarTitleDisplayMode(.inline)
+        }
+    }
+}
+
+// la lista como archivo .csv para compartir (Archivos, Mail, WhatsApp…)
+struct ArchivoCSV: Transferable {
+    let texto: String
+    static var transferRepresentation: some TransferRepresentation {
+        FileRepresentation(exportedContentType: .commaSeparatedText) { a in
+            let u = FileManager.default.temporaryDirectory.appendingPathComponent("ondi-scanner.csv")
+            try a.texto.data(using: .utf8)!.write(to: u)
+            return SentTransferredFile(u)
+        }
+    }
+}

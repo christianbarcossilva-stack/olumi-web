@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="ondi-ui" content="{{TOKEN}}">
+<meta name="ondi-modo" content="{{MODO}}">
 <title>Ondi Scanner</title>
 <link rel="icon" href="icono.svg" type="image/svg+xml">
 <link rel="stylesheet" href="estilo.css">
@@ -12,6 +13,7 @@
 <header class="top">
   <div class="marca"><img src="icono.svg" alt="" width="30" height="30"><div><b>Ondi <span>Scanner</span></b><small>versión {{VERSION}} · de Unity Tech</small></div></div>
   <div class="top-der">
+    <button class="enlace" id="celbtn" aria-expanded="false" aria-controls="celpop"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg><span>Celular</span><i class="dot" id="celdot"></i></button>
     <button class="enlace" id="ondiweb" aria-expanded="false"><i class="dot"></i><span>Ondi web</span></button>
     <button class="ico" id="salir" title="Cerrar Ondi Scanner" aria-label="Cerrar Ondi Scanner"><svg viewBox="0 0 24 24"><path d="M12 3v9M6.3 6.3a8 8 0 1 0 11.4 0"/></svg></button>
   </div>
@@ -21,6 +23,20 @@
   <p>En Ondi, en <em>Integraciones → Escaneo de red</em> o <em>Mapa de calor</em>, poné este código. Así Ondi usa este programa para escanear redes y medir el wifi caminando.</p>
   <div class="codigo" id="codigo">······</div>
   <p class="muted" id="ondiest"></p>
+</div>
+
+<div class="pop pop-cel" id="celpop" hidden>
+  <b>Usar desde el celular</b>
+  <p>Manejá este escáner desde el iPhone o un Android conectado al mismo wifi. No hay que instalar nada en el teléfono.</p>
+  <div id="celoff"><button class="btn pri" id="celon">Prender</button><p class="muted">Si Windows o la Mac preguntan si este programa puede recibir conexiones, tocá <em>Permitir</em> (solo redes privadas).</p></div>
+  <div id="celsi" hidden>
+    <div class="qr" id="celqr"></div>
+    <p>Escaneá el código con la cámara del teléfono. O abrí en el navegador del teléfono <b class="mono" id="celurl"></b> y poné este código:</p>
+    <div class="codigo" id="celcod">······</div>
+    <p class="muted" id="celest"></p>
+    <button class="btn" id="celoffb">Apagar</button>
+  </div>
+  <p class="err" id="celerr" hidden></p>
 </div>
 
 <main>
@@ -61,6 +77,7 @@
   <button class="btn" id="probar">Probar Ondi</button>
 </footer>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<script src="qr.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

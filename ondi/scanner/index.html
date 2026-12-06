@@ -38,6 +38,7 @@ h1,h2,h3{font-family:var(--fd);font-weight:700;margin:0;letter-spacing:-.005em}
 .feat h3{font-size:26px;line-height:1.05;margin-bottom:8px}.feat p{color:var(--ti2);font-size:17px}
 .feat .eti{display:block;font:500 13px var(--fm);color:var(--az);margin-bottom:10px}
 .pasos{padding-top:60px;display:grid;gap:20px}
+.cel-dos{align-items:center}.tel{width:min(280px,70vw);height:auto;justify-self:center;border-radius:28px;border:8px solid var(--ti);box-shadow:0 20px 50px rgba(0,0,0,.18)}
 .pasos h2,.ondi h2{font-size:clamp(34px,4.4vw,56px);line-height:.95;max-width:20ch}
 .dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
 .caja{background:var(--pap);border:1px solid var(--li);border-radius:10px;padding:20px 22px}
@@ -62,7 +63,7 @@ footer a{color:var(--ti2)}
       <a class="btn" id="bwin" href="descargas/OndiScanner.exe" download><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Bajar para Windows <small>7 MB</small></a>
       <a class="btn sec" id="bmac" href="descargas/OndiScanner-Mac.zip" download><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Bajar para Mac <small>6 MB</small></a>
     </div>
-    <p class="nota">Versión <span id="ver">1.0.0</span> · Windows 10 y 11, macOS 11 o más nuevo (Intel y Apple).</p>
+    <p class="nota">Versión <span id="ver">1.1.0</span> · Windows 10 y 11, macOS 11 o más nuevo (Intel y Apple). <a href="#celular">¿En el iPhone o Android?</a> Se usa desde el teléfono con el escáner abierto en una compu.</p>
     <div class="captura"><picture><source srcset="img/scanner-dark.jpg" media="(prefers-color-scheme: dark)"><img id="cap" src="img/scanner-light.jpg" width="1600" height="1000" alt="Ondi Scanner mostrando los equipos de una red: router, switch, grabador, cámaras, access points, impresora, NAS y compus, con su IP, fabricante, MAC y servicios"></picture></div>
   </section>
 
@@ -82,13 +83,22 @@ footer a{color:var(--ti2)}
     <p class="nota">El programa todavía no tiene firma digital de Microsoft ni de Apple; por eso la primera vez piden confirmar. El escaneo queda en tu compu: lo único que baja de internet es la lista oficial de fabricantes de placas de red (IEEE).</p>
   </section>
 
+  <section class="ancho pasos cel" id="celular">
+    <h2>Y desde el celular</h2>
+    <div class="dos cel-dos">
+      <div class="caja"><h3>iPhone o Android</h3><ol><li>Abrí Ondi Scanner en una compu conectada a la red del lugar.</li><li>Arriba, tocá <b>Celular</b> y después <b>Prender</b>.</li><li>Escaneá el código QR con la cámara del teléfono. Listo: escaneás, filtrás y abrís la página de cada equipo desde el teléfono.</li></ol>
+        <p class="nota">El teléfono tiene que estar en el mismo wifi que la compu. No hay que instalar nada en él. Si no podés escanear el QR, abrí en el navegador la dirección que muestra la compu y poné su código de 6 números. Se apaga solo a los 30 minutos sin uso.</p></div>
+      <img class="tel" src="img/scanner-telefono.jpg" width="585" height="1266" alt="Ondi Scanner en un iPhone: la lista de equipos de la red con IP, tipo, fabricante y MAC" loading="lazy">
+    </div>
+  </section>
+
   <section class="ancho ondi">
     <h2>¿Y si se cae una cámara a las 3 de la mañana?</h2>
     <p>Ondi vigila estos mismos equipos todo el día, te avisa al momento y te muestra cada predio en una maqueta 3D. Con Ondi Scanner abierto, Ondi también escanea la red del cliente y mide el wifi caminando para el mapa de calor.</p>
     <div class="bajar"><a class="btn" href="/ondi/">Conocé Ondi</a></div>
   </section>
 </main>
-<footer class="ancho"><span>Ondi Scanner es de Unity Tech · Hecho en Uruguay</span><a href="/ondi/privacidad/">Privacidad</a></footer>
+<footer class="ancho"><span>Ondi Scanner es de Unity Tech · Hecho en Uruguay</span><a href="/ondi/privacidad/#scanner">Privacidad</a></footer>
 <script>
 (() => { const P = navigator.userAgent, mac = /Mac/.test(navigator.platform || P) && !(navigator.maxTouchPoints > 1), w = document.getElementById('bwin'), m = document.getElementById('bmac');
   if (mac) { w.classList.add('sec'); m.classList.remove('sec'); w.parentNode.insertBefore(m, w); }
