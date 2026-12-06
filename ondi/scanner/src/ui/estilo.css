@@ -121,3 +121,31 @@ body.entrar input:focus{outline:2px solid var(--accent);border-color:transparent
 .nueva svg{color:var(--accent)}.nueva p{margin:0;flex:1 1 260px}
 .enlace-txt{border:0;background:none;color:var(--muted);text-decoration:underline;padding:6px 4px}
 .cerrar-n{border:0;background:none;color:var(--muted);font-size:20px;line-height:1;padding:2px 6px}
+/* 1.3: lugares, cámaras, cambios, notas, informe */
+.lug{display:grid;gap:4px;font-size:12.5px;color:var(--muted);flex:0 1 220px;min-width:150px}
+.lug select{font:inherit;font-size:14px;color:var(--ink);padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);width:100%}
+.lug select:focus{outline:2px solid var(--accent);outline-offset:1px}
+.acc-barra{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.cambios{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-size:13px}
+.cambios button{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);background:var(--surface);border-radius:18px;padding:4px 11px;font-size:13px}
+.cambios button b{font-family:var(--f-mono);font-weight:600}
+.cambios button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
+.cambios .e-nuevo b{color:var(--ok)}.cambios .e-repetida b{color:var(--crit)}.cambios .e-cambio b,.cambios .e-sinact b{color:var(--warn)}.cambios .e-otra b{color:var(--accent)}.cambios .e-falta b{color:var(--muted)}
+.upsell{margin-left:auto;color:var(--muted)}.upsell a{color:var(--accent)}
+.ets{display:block;margin-top:3px}
+.et{display:inline-block;font-size:11px;font-weight:600;border:1px solid currentColor;border-radius:5px;padding:0 5px;margin:0 4px 2px 0;white-space:nowrap}
+.et.nuevo{color:var(--ok)}.et.roja{color:var(--crit)}.et.ama{color:var(--warn)}.et.azul{color:var(--accent)}.et.gris{color:var(--muted)}
+.tabla .nota{display:block;color:var(--muted);font-size:12px;font-style:italic;max-width:320px}
+.tabla tr.falta td{color:var(--muted)}.tabla tr.falta b{font-weight:500}
+.av{margin:0;padding:8px 10px;border-radius:8px;font-size:13px;border-left:3px solid var(--muted);background:var(--sunken)}
+.av.roja{border-color:var(--crit)}.av.ama{border-color:var(--warn)}.av.azul{border-color:var(--accent)}
+.nota-ed{display:grid;gap:6px;font-size:12.5px;color:var(--muted)}
+.nota-ed textarea{font:inherit;font-size:13.5px;color:var(--ink);padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);resize:vertical}
+.nota-ed .btn{justify-self:start;padding:6px 12px}
+.pop-lug{left:20px;right:auto;top:150px}.pop-lug form{display:flex;gap:8px;margin:8px 0 4px}.pop-lug input{flex:1;min-width:0;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.pop-inf{top:120px;width:min(400px,calc(100vw - 40px))}
+.inf{display:grid;gap:10px;margin-top:8px}.inf label{display:grid;gap:4px;font-size:12.5px;color:var(--muted)}
+.inf input{font:inherit;font-size:14px;color:var(--ink);padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.fila-logo{display:flex;gap:10px;align-items:center}.fila-logo img{max-height:44px;max-width:160px;border:1px solid var(--line);border-radius:6px;background:#fff;padding:3px}
+.res-top .btn img{flex:none}
+@media (max-width:640px){.lug{flex:1 1 100%}.acc-barra{flex:1 1 100%}.acc-barra .btn.pri{flex:1;justify-content:center}.pop-lug,.pop-inf{left:12px;right:12px;width:auto;top:70px}.upsell{margin-left:0}}

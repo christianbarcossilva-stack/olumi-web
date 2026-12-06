@@ -42,19 +42,35 @@
 <main>
   <div class="nueva" id="nueva" role="status" hidden><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><p>Hay una versión nueva de Ondi Scanner: <b id="nuevav"></b>. Tenés la {{VERSION}}.</p><button class="btn pri" id="nuevab">Bajarla</button><button class="enlace-txt" id="nuevano">No avisar más</button><button class="cerrar-n" id="nuevax" aria-label="Cerrar el aviso">×</button></div>
   <form class="barra" id="form">
+    <label class="lug"><span>Lugar</span><select id="lugar" aria-label="Lugar"><option value="">Sin lugar</option></select></label>
     <label class="red"><span>Red a recorrer</span><input id="red" autocomplete="off" spellcheck="false" placeholder="192.168.1.0/24"></label>
     <div class="mias" id="mias"></div>
     <label class="chk"><input type="checkbox" id="servicios" checked> Buscar servicios</label>
-    <button class="btn pri" id="ir" type="submit"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Escanear</span></button>
+    <div class="acc-barra">
+      <button class="btn pri" id="ir" type="submit"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Escanear</span></button>
+      <button class="btn" id="camaras" type="button" title="Encuentra cámaras Hikvision, Dahua y ONVIF aunque tengan una IP de otra red"><svg viewBox="0 0 24 24"><path d="M3 7h12l4-2v10l-4-2H3z"/><path d="M7 13v5M5 18h4"/></svg><span>Buscar cámaras</span></button>
+      <button class="ico" id="importar" type="button" title="Importar una lista de IPs (TXT o CSV, con comentarios)" aria-label="Importar una lista de IPs"><svg viewBox="0 0 24 24"><path d="M12 20V9M7 14l5-5 5 5M5 4h14"/></svg></button>
+      <input type="file" id="archivo" accept=".txt,.csv,text/plain,text/csv" hidden>
+    </div>
   </form>
+  <div class="pop pop-lug" id="lugpop" hidden>
+    <b id="lugtit">Guardar esta red como lugar</b>
+    <p>Un lugar es un cliente o un sitio con su red. Al volver a escanearlo, Ondi Scanner te dice qué equipos son nuevos, cuáles cambiaron de IP y cuáles faltan. Las notas de cada equipo quedan guardadas en el lugar.</p>
+    <form id="lugform"><input id="lugnom" maxlength="80" placeholder="Ej.: Oficina central · Cliente X" aria-label="Nombre del lugar" required><button class="btn pri">Guardar</button></form>
+    <button class="enlace-txt" id="lugborrar" hidden>Borrar este lugar</button>
+  </div>
   <div class="prog" id="prog" hidden><i></i></div>
 
   <section class="res" id="res" hidden>
     <div class="res-top">
       <div class="tipos" id="tipos" role="group" aria-label="Filtrar por tipo"></div>
       <input class="buscar" id="buscar" type="search" placeholder="Buscar IP, nombre, marca o MAC" aria-label="Buscar">
+      <button class="btn" id="copiar" title="Copia las IPs de la lista (con el filtro que tengas)"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg><span>Copiar IPs</span></button>
       <button class="btn" id="csv"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Bajar lista</span></button>
+      <button class="btn" id="informe"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg><span>Informe PDF</span></button>
+      <button class="btn" id="aondi" title="Pasa esta lista a Ondi, para vigilar estos equipos todo el día"><img src="icono.svg" alt="" width="16" height="16"><span>Mandar a Ondi</span></button>
     </div>
+    <div class="cambios" id="cambios" hidden></div>
     <div class="tabla-caja"><table class="tabla">
       <thead><tr><th data-o="ip">IP</th><th data-o="nombre">Nombre</th><th data-o="tipo">Qué es</th><th data-o="fab">Fabricante</th><th data-o="mac">MAC</th><th>Servicios</th><th data-o="ms" class="num">Respuesta</th></tr></thead>
       <tbody id="filas"></tbody>
@@ -77,6 +93,18 @@
   <p><b>¿Se cayó una cámara a las 3 de la mañana?</b> Ondi vigila estos equipos todo el día, te avisa al momento y te muestra el sitio en una maqueta 3D.</p>
   <button class="btn" id="probar">Probar Ondi</button>
 </footer>
+<div class="pop pop-inf" id="infpop" hidden>
+  <b>Informe para el cliente</b>
+  <p>Una página lista para guardar en PDF, con tu logo, el resumen, lo que cambió y la lista de equipos.</p>
+  <form id="infform" class="inf">
+    <label><span>Cliente o lugar</span><input id="infcli" maxlength="80" placeholder="Ej.: Oficina central"></label>
+    <label><span>Tu empresa</span><input id="infemp" maxlength="80" placeholder="Ej.: Instalaciones del Sur"></label>
+    <label><span>Contacto</span><input id="infcon" maxlength="160" placeholder="Teléfono, mail o web"></label>
+    <label class="logo"><span>Logo</span><span class="fila-logo"><img id="inflogo" alt="" hidden><button type="button" class="btn" id="inflogob">Elegir imagen</button><button type="button" class="enlace-txt" id="inflogox" hidden>Sacar</button></span><input type="file" id="inflogof" accept="image/png,image/jpeg,image/webp" hidden></label>
+    <button class="btn pri grande">Armar el informe</button>
+  </form>
+  <p class="muted" style="font-size:12px">Tu empresa, contacto y logo quedan guardados en esta compu para la próxima.</p>
+</div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <script src="qr.js"></script>
 <script src="app.js"></script>

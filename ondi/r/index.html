@@ -7,13 +7,15 @@
 <title>Ondi</title>
 <script>
 // El QR de la puerta de cada rack apunta acá: /ondi/r/?<cliente>.<rack>.
-// Este es el único lugar que decide a qué versión de Ondi va, así los QR ya impresos sirven siempre.
-var DESTINO = '/ondi/app/', q = location.search.slice(1);
+// «Mandar a Ondi» de Ondi Scanner también: /ondi/r/?scanner (abre Integraciones → Escaneo de red y trae el último escaneo).
+// Este es el único lugar que decide a qué versión de Ondi va, así los QR ya impresos y los programas ya bajados sirven siempre.
+var DESTINO = '/ondi/app/', SCANNER = '/ondi/beta/?scanner=1#v/integ/escaneo', q = location.search.slice(1);
 try { q = decodeURIComponent(q); } catch (e) {}
-location.replace(DESTINO + (q ? '?r=' + encodeURIComponent(q) : ''));
+if (q === 'scanner') location.replace(SCANNER);
+else location.replace(DESTINO + (q ? '?r=' + encodeURIComponent(q) : ''));
 </script>
 </head>
 <body style="font:16px system-ui,sans-serif;padding:24px">
-<noscript>Abrí <a href="/ondi/app/">Ondi</a> para ver este rack.</noscript>
+<noscript>Abrí <a href="/ondi/app/">Ondi</a>.</noscript>
 </body>
 </html>

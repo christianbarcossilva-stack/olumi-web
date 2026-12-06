@@ -5,19 +5,15 @@ import (
 	"context"
 	"crypto/tls"
 	"encoding/binary"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
 	"net"
 	"net/http"
-	"os"
-	"path/filepath"
 	"regexp"
 	"sort"
 	"strings"
 	"sync"
-	"sync/atomic"
 	"syscall"
 	"time"
 )
@@ -35,6 +31,21 @@ type Equipo struct {
 	Tipo     string   `json:"tipo"`
 	Yo       bool     `json:"yo,omitempty"`
 	T        string   `json:"t,omitempty"`
+	// desde la 1.3
+	K        string   `json:"k"`                  // clave de la fila: IP|MAC (dos equipos pueden tener la misma IP)
+	Modelo   string   `json:"modelo,omitempty"`   // lo que anuncia el equipo (SADP, Dahua, ONVIF, UPnP)
+	Serie    string   `json:"serie,omitempty"`
+	Version  string   `json:"version,omitempty"`
+	Mascara  string   `json:"mascara,omitempty"`
+	Activa   *bool    `json:"activa,omitempty"`   // Hikvision: false = sin activar
+	Otra     bool     `json:"otra,omitempty"`     // su IP no es de ninguna red de esta compu
+	Repetida bool     `json:"repetida,omitempty"` // otro equipo tiene la misma IP
+	Nuevo    bool     `json:"nuevo,omitempty"`    // no estaba en el escaneo anterior de este lugar
+	Antes    string   `json:"antes,omitempty"`    // la IP que tenía en el escaneo anterior (si cambió)
+	Falta    bool     `json:"falta,omitempty"`    // estaba antes y ahora no contesta
+	Fuentes  []string `json:"fuentes,omitempty"`
+	Nota     string   `json:"nota,omitempty"`
+	Visto    string   `json:"visto,omitempty"` // cuándo se vio por última vez (para los que faltan)
 }
 
 // los puertos que se prueban y para qué sirven
@@ -417,101 +428,6 @@ func misIPs() map[string]bool {
 		r[x.IP] = true
 	}
 	return r
-}
-
-// escaneo con avance: una línea JSON por novedad (lo leen la pantalla propia y Ondi web)
-func escanearHTTP(w http.ResponseWriter, r *http.Request, propia bool) {
-	var d struct {
-		Red     string `json:"red"`
-		Puertos *bool  `json:"puertos"`
-	}
-	json.NewDecoder(r.Body).Decode(&d)
-	ips, err := direcciones(d.Red)
-	if err != nil {
-		jsonW(w, map[string]string{"error": err.Error()}, 400)
-		return
-	}
-	conP := d.Puertos == nil || *d.Puertos
-	fl, _ := w.(http.Flusher)
-	w.Header().Set("Content-Type", "application/x-ndjson")
-	w.Header().Set("Cache-Control", "no-store")
-	w.WriteHeader(200)
-	var wmu sync.Mutex
-	enviar := func(o any) bool {
-		wmu.Lock()
-		defer wmu.Unlock()
-		b, _ := json.Marshal(o)
-		if _, err := w.Write(append(b, '\n')); err != nil {
-			return false
-		}
-		if fl != nil {
-			fl.Flush()
-		}
-		return true
-	}
-	t0 := time.Now()
-	enviar(map[string]any{"t": "inicio", "total": len(ips), "red": d.Red})
-	ctx := r.Context()
-	var hechos atomic.Int64
-	res := make([]*Equipo, len(ips))
-	sem := make(chan struct{}, 96)
-	var wg sync.WaitGroup
-	for i, ip := range ips {
-		if ctx.Err() != nil {
-			break
-		}
-		wg.Add(1)
-		sem <- struct{}{}
-		go func(i int, ip string) {
-			defer func() { <-sem; wg.Done() }()
-			if ctx.Err() != nil {
-				return
-			}
-			if e := explorar(ip, conP); e != nil {
-				res[i] = e
-				if propia { // la pantalla propia los va mostrando a medida que aparecen
-					enviar(map[string]any{"t": "visto", "ip": e.IP})
-				}
-			}
-			if n := hechos.Add(1); n%8 == 0 || int(n) == len(ips) {
-				enviar(map[string]any{"t": "avance", "hechos": n})
-			}
-		}(i, ip)
-	}
-	wg.Wait()
-	if ctx.Err() != nil {
-		return
-	}
-	arp, yo := tablaARP(), misIPs()
-	lista := []Equipo{}
-	for _, e := range res {
-		if e == nil {
-			continue
-		}
-		if yo[e.IP] {
-			e.Yo, e.Fab = true, "Esta compu"
-			if e.Nombre == "" {
-				e.Nombre = nombreEquipo()
-			}
-		} else {
-			e.MAC = arp[e.IP]
-			e.Fab = fabricante(e.MAC)
-		}
-		e.Tipo = tipoDe(e)
-		e.T = "equipo"
-		enviar(e)
-		lista = append(lista, *e)
-	}
-	ultimo.Lock()
-	ultimo.r, ultimo.red = lista, d.Red
-	ultimo.Unlock()
-	guardarUltimo(lista, d.Red)
-	enviar(map[string]any{"t": "fin", "encontrados": len(lista), "seg": float64(time.Since(t0).Milliseconds()/100) / 10})
-}
-
-func guardarUltimo(l []Equipo, red string) {
-	b, _ := json.Marshal(map[string]any{"red": red, "equipos": l, "fecha": time.Now().Format(time.RFC3339)})
-	os.WriteFile(filepath.Join(dirConf(), "ultimo.json"), b, 0o600)
 }
 
 // encender una compu por la red (la placa tiene que tener Wake-on-LAN activado)
