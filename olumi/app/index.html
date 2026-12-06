@@ -1199,6 +1199,60 @@ body.portal #topLupa,body.portal #topQ,body.portal .top .ttl{display:none!import
 details.ao-vis>summary{cursor:pointer;list-style:none;display:flex;gap:8px;align-items:baseline;padding:2px 0 8px}details.ao-vis>summary::-webkit-details-marker{display:none}
 details.ao-vis .ao-h1 h3{display:none}
 @media (max-width:640px){.ao-f.ao-cuenta{grid-template-columns:1fr;gap:8px}.ao-f.ao-cuenta .ao-cnt{justify-self:end}.ao-f.ao-cuenta .ao-bar{max-width:none}.ao-ed{grid-template-columns:1fr 1fr}.ao-ed .ao-in-n{grid-column:1/-1}.ao-madd{grid-template-columns:1fr 1fr}.ao-madd input:first-child{grid-column:1/-1}.ao-li{grid-template-columns:1fr auto}.ao-li time{grid-column:1/-1}}
+/* 1.56 · cuadro de ubicaciones */
+.cu-res{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px 12px;margin:8px 0 4px}
+.cu-big{font-size:14px;color:var(--muted)}.cu-big b{font-size:22px;color:var(--fg);font-variant-numeric:tabular-nums;letter-spacing:-.01em;margin-right:2px}
+.cu-ley{display:flex;gap:4px 12px;align-items:center;font-size:12.5px;color:var(--muted);flex-wrap:wrap}.cu-ley i{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:-7px;vertical-align:-1px}
+.cu-ley .s-pronta,.cu-bar .b-ok{background:var(--ok,#1f9d55)}.cu-ley .s-encurso,.cu-bar .b-cur{background:var(--accent)}.cu-ley .s-problema,.cu-bar .b-pr{background:var(--bad,#d92d20)}.cu-ley .s-pendiente{background:color-mix(in srgb,var(--fg) 14%,transparent)}
+.cu-fil{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.cu-fil .chipb{min-height:32px;padding:4px 12px}.cu-fil .chipb b{font-weight:600;font-variant-numeric:tabular-nums;opacity:.75}
+.cu-asg,.cu-prob,.cu-tec,.cu-nota{display:grid;gap:4px;font-size:12.5px;color:var(--muted)}.cu-asg{max-width:360px;margin:4px 0 2px}.cu-asg select,.cu-tec select,.cu-prob input{height:38px;min-width:0}
+.cu-g{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.cu-gh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.cu-gh h4{margin:0;font-size:16px;letter-spacing:-.01em}
+.cu-gn{font-size:13px;color:var(--muted)}.cu-gn b{color:var(--fg);font-variant-numeric:tabular-nums}
+.cu-pr{color:var(--bad,#d92d20);font-weight:600}.cu-okt{color:var(--ok,#1f9d55);font-weight:600}
+.cu-bar{display:flex;height:6px;border-radius:999px;overflow:hidden;background:color-mix(in srgb,var(--fg) 9%,transparent);margin:8px 0 10px}.cu-bar i{display:block;height:100%;transition:width .4s}
+.cu-sc{overflow-x:auto;padding:4px 2px 6px;-webkit-overflow-scrolling:touch}
+.cu-grid{display:grid;gap:6px;align-items:center;width:max-content;max-width:100%}
+.cu-rl{font-size:12.5px;color:var(--muted);white-space:nowrap;padding-right:6px;text-align:right;font-variant-numeric:tabular-nums}
+.cu-cl{font-size:12px;color:var(--muted);text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cu-c{position:relative;height:46px;min-width:46px;border-radius:11px;border:1px solid var(--line);background:color-mix(in srgb,var(--fg) 5%,transparent);display:grid;place-items:center;cursor:pointer;color:var(--muted);padding:0;transition:transform .12s,box-shadow .15s}
+.cu-c:hover{transform:translateY(-1px)}.cu-c:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.cu-c .ic{width:19px;height:19px}
+.cu-c.s-pronta{background:color-mix(in srgb,var(--ok,#1f9d55) 20%,transparent);border-color:color-mix(in srgb,var(--ok,#1f9d55) 50%,transparent);color:var(--ok,#1f9d55)}
+.cu-c.s-encurso{background:color-mix(in srgb,var(--accent) 12%,transparent);border-color:color-mix(in srgb,var(--accent) 45%,transparent);color:var(--accent)}
+.cu-c.s-problema{background:color-mix(in srgb,var(--bad,#d92d20) 14%,transparent);border-color:color-mix(in srgb,var(--bad,#d92d20) 55%,transparent);color:var(--bad,#d92d20)}
+.cu-c.sel{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--fg)}
+.cu-c.apag{opacity:.25}
+.cu-vac{border-style:dashed;background:transparent;cursor:default;opacity:.45}.cu-vac:hover{transform:none}
+.cu-mitad{width:15px;height:15px;border-radius:50%;border:2px solid currentColor;background:linear-gradient(90deg,currentColor 50%,transparent 50%)}
+.cu-ini{position:absolute;left:5px;bottom:4px;font:600 9.5px/1 system-ui,sans-serif;font-style:normal;color:var(--muted);text-transform:uppercase;letter-spacing:.02em}
+.cu-nf{position:absolute;right:5px;top:4px;font:600 9.5px/1 system-ui,sans-serif;color:var(--muted);font-variant-numeric:tabular-nums}
+.cu-p{margin-top:10px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:0 8px 24px -16px rgba(0,0,0,.35)}
+.cu-ph{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.cu-ph h4{margin:0 0 6px;font-size:15.5px}
+.cu-tag{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600;background:color-mix(in srgb,var(--fg) 8%,transparent);color:var(--fg)}
+.cu-tag.s-pronta{background:color-mix(in srgb,var(--ok,#1f9d55) 18%,transparent)}.cu-tag.s-encurso{background:color-mix(in srgb,var(--accent) 16%,transparent)}.cu-tag.s-problema{background:color-mix(in srgb,var(--bad,#d92d20) 16%,transparent);color:var(--bad,#d92d20)}
+.cu-tab{margin:12px 0 10px;display:grid}.cu-tr{display:grid;grid-template-columns:34px minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}.cu-th{border-top:0;padding:0 0 4px;font-size:12px;color:var(--muted);font-weight:600}.cu-tr>div{min-width:0}.cu-sin{color:var(--muted)}
+.cu-col{min-width:0}.cu-col h5{margin:0 0 8px;font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.02em}
+.cu-col+.cu-col{border-left:1px solid var(--line);padding-left:14px}
+.cu-slot{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.cu-lado{font:700 11.5px/1 system-ui,sans-serif;min-width:24px;height:24px;padding:0 3px;justify-self:start;border-radius:7px;display:grid;place-items:center;background:color-mix(in srgb,var(--fg) 8%,transparent);color:var(--fg)}
+.cu-ft{position:relative;margin:0}.cu-ft img{width:96px;height:72px;object-fit:cover;border-radius:11px;display:block;cursor:zoom-in;background:color-mix(in srgb,var(--fg) 6%,transparent)}
+.cu .cu-ft button.ao-fx{position:absolute;top:4px;right:4px;width:28px;height:28px;min-width:0;min-height:0;padding:0;border:0;border-radius:50%;background:rgb(0 0 0/.55);color:#fff;box-shadow:none;display:grid;place-items:center;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}.cu .cu-ft button.ao-fx .ic{width:14px;height:14px}.cu .cu-ft button.ao-fx.arm{width:auto;padding:0 10px 0 6px;border-radius:999px;background:#d92d20;display:inline-flex;gap:4px;font:600 12px/1 inherit}
+.cu-up{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:96px;height:72px;border-radius:11px;border:1.5px dashed color-mix(in srgb,var(--fg) 25%,transparent);color:var(--muted);font-size:12px;cursor:pointer;text-align:center}
+.cu-up:hover{border-color:var(--accent);color:var(--accent)}.cu-up .ic{width:20px;height:20px}.cu-up input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.cu-up.mas{width:62px}.cu-up.busy{opacity:.5;pointer-events:none}
+.cu-acc{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:end}.cu-prob{flex:1 1 220px}.cu-tec{flex:0 1 200px}
+.cu-nota{margin-top:10px}.cu-nota textarea{width:100%;min-height:56px}
+.cu-prtx{display:flex;gap:6px;align-items:center;color:var(--bad,#d92d20);font-weight:600}.cu-prtx .ic{width:16px;height:16px}
+.cu-hi{margin-top:10px;font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:8px}.cu-hi p{margin:3px 0}.cu-hi em{font-style:normal}.cu-hi time{font-variant-numeric:tabular-nums;margin-right:4px}
+.cu-bt{margin-top:14px}
+.cu-add{margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:14px}
+.cu-imp{margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:16px}
+.cu-imp-l{max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:11px;margin:4px 0 8px}
+.cu-imp-l table{width:100%;border-collapse:collapse;font-size:13px}.cu-imp-l th,.cu-imp-l td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}.cu-imp-l td:last-child{white-space:normal;min-width:90px}
+.cu-imp-l th{position:sticky;top:0;background:var(--surface);font-size:11.5px;color:var(--muted);font-weight:600}.cu-imp-l tr:last-child td{border-bottom:0}
+@media (max-width:560px){.cu-tr{grid-template-columns:28px minmax(0,1fr) minmax(0,1fr);gap:8px}.cu-ft img{width:100%;max-width:132px;height:84px}.cu-up{width:100%;max-width:132px;height:62px}.cu-slot{display:grid;gap:6px}.cu-up.mas{height:34px;flex-direction:row;max-width:132px;width:100%}.cu-c{height:44px;min-width:44px}}
+@media (prefers-reduced-motion:reduce){.cu-c{transition:none}.cu-c:hover{transform:none}}
 /* 1.53r · quién lo hizo, gráfica, fotos de cómo quedó, obra sin avance */
 .ao-quien{display:flex;align-items:center;gap:10px;margin:2px 0 12px}
 .ao-quien span{font-size:14px;color:var(--muted);flex:none}
@@ -4760,13 +4814,13 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
 // Abajo: observaciones de la obra y los materiales que quedaron en obra. Lo guarda el proyecto (`avance`).
 const AV_U=[['u','u'],['puertos','puertos'],['jacks','jacks'],['m','m'],['puntos','puntos'],['%','%']];
 const AV_SUG=[['Piso técnico','',1,'u'],['Rack armado','',1,'u'],['Pachera','',24,'puertos'],['Jacks conectados','',0,'jacks'],['Cable tirado','',0,'m'],['Canalización','',0,'m'],['Certificación','',0,'puntos'],['Etiquetado','',1,'u'],['Equipos instalados','',0,'u']];
-function avDe(pid){const a=(D.proyectos[pid]||{}).avance||{};return{on:!!a.on||(a.partidas||[]).length>0,partidas:(a.partidas||[]).map(x=>({...x})),log:[...(a.log||[])],obs:a.obs||'',mat:(a.mat||[]).map(x=>({...x})),fotos:(a.fotos||[]).map(x=>({...x}))}}
+function avDe(pid){const a=(D.proyectos[pid]||{}).avance||{};return{on:!!a.on||(a.partidas||[]).length>0,partidas:(a.partidas||[]).map(x=>({...x})),log:[...(a.log||[])],obs:a.obs||'',mat:(a.mat||[]).map(x=>({...x})),fotos:(a.fotos||[]).map(x=>({...x})),cuadro:a.cuadro?{...a.cuadro}:null}}
 const avPart=x=>{const t=n0(x.total)||1;return Math.max(0,Math.min(1,n0(x.hecho)/t))};
 function avPct(a){const l=a.partidas||[];return l.length?Math.round(l.reduce((s,x)=>s+avPart(x),0)/l.length*100):0}
 const avPuede=()=>!readonly&&ROLE!=='subcontratista';
 // guarda sobre lo último que hay (por si otro lo cambió recién), con su línea de historial
 async function avGuarda(pid,fn,log){const a=avDe(pid);fn(a);if(log)a.log=[...a.log,...[].concat(log).map(l=>({at:Date.now(),by:ME||'',...l}))].slice(-300);
-  const vv={on:!!a.on||a.partidas.length>0,partidas:a.partidas,log:a.log,obs:a.obs,mat:a.mat,fotos:a.fotos};await patch('proyectos',pid,{avance:vv,actualizado:Date.now()});avPinta(pid)}
+  const vv={on:!!a.on||a.partidas.length>0,partidas:a.partidas,log:a.log,obs:a.obs,mat:a.mat,fotos:a.fotos,...(a.cuadro?{cuadro:a.cuadro}:{})};await patch('proyectos',pid,{avance:vv,actualizado:Date.now()});avPinta(pid)}
 function avPinta(pid){document.querySelectorAll(`[data-avbox="${pid}"]`).forEach(b=>{const t=document.createElement('template');t.innerHTML=avanceHtml(pid,{tj:b.dataset.tj||'',ab:!!(b.querySelector('details.ao-vis')||{}).open});const n=t.content.firstElementChild;if(!n){b.remove();return}if(b.id)n.id=b.id;b.replaceWith(n)});const rp=document.querySelector('.pr-res .pr-pct b');if(rp)rp.textContent=avPct(avDe(pid))+' %'}   /* 1.53r: conserva el id (la ficha del proyecto lo usa para los accesos de arriba) */
 const avHace=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'recién':m<60?`hace ${m} min`:m<1440?`hace ${Math.round(m/60)} h`:fdate(dISO(new Date(t)))};
 const avQuien=id=>id?personName(id).replace(' (vos)',''):'';
@@ -4809,18 +4863,18 @@ function avanceHtml(pid,o={}){
   a.partidas.forEach(x=>{const k=x.sector||'';let s=secs.find(z=>z.k===k);if(!s){s={k,l:[]};secs.push(s)}s.l.push(x)});
   const hz=avHizo(pid,o.tj),quien=avPuede()?`<label class="ao-quien"><span>Lo hizo</span><select data-avquien aria-label="Quién lo hizo">${opts(avGente().map(id=>[id,avQuien(id)+(id===ME?' (vos)':'')]),hz)}</select></label>`:'';
   const head=`<div class="ao-h1"><h3>Avance de obra</h3><b class="ao-pct">${a.partidas.length?pct+' %':''}</b></div>${a.partidas.length?`<div class="ao-big" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div><p class="hint ao-ult">${ul?`Último cambio ${avHace(ul.at)}${ul.by?' · '+esc(avQuienLog(ul)):''}`:''}</p>`:''}${quien}${avGrafica(a)}`;
-  const lista=a.partidas.length?secs.map(s=>`<div class="ao-sec">${s.k?`<h4 class="aj-h4">${esc(s.k)} <span class="muted">${Math.round(s.l.reduce((t,x)=>t+avPart(x),0)/s.l.length*100)} %</span></h4>`:''}${s.l.map(x=>avFila(pid,x,ed)).join('')}</div>`).join('')
+  const lista=a.cuadro&&!ed?cuHtml(pid,a,o):a.partidas.length?secs.map(s=>`<div class="ao-sec">${s.k?`<h4 class="aj-h4">${esc(s.k)} <span class="muted">${Math.round(s.l.reduce((t,x)=>t+avPart(x),0)/s.l.length*100)} %</span></h4>`:''}${s.l.map(x=>avFila(pid,x,ed)).join('')}</div>`).join('')
     :`<p class="muted" style="margin:0">Anotá lo que lleva la obra (pisos técnicos, racks, pacheras, jacks, cable…) y después marcás lo que se va haciendo.</p>`;
   const sug=`<div class="ao-sug">${AV_SUG.map(([n,,t,u])=>`<button type="button" class="chip" data-avsug="${esc(n)}|${t}|${u}">${esc(n)}</button>`).join('')}</div>`;
-  const add=avPuede()?`<div class="ao-add" hidden><div class="grid"><label class="fld"><span>Partida</span><input id="avNom" placeholder="Ej. Pachera A"></label><label class="fld"><span>Sector</span><input id="avSec" list="avSectores" placeholder="Ej. Planta baja"></label><label class="fld"><span>Cuántos</span><input id="avTot" type="number" min="1" step="any" inputmode="decimal" placeholder="1 si es una sola cosa"></label><label class="fld"><span>Unidad</span><select id="avUni">${opts(AV_U,'u')}</select></label></div>${sug}<div class="actions"><button type="button" class="btn pri" data-avadd>Agregar</button><button type="button" class="btn ghost" data-avform="0">Listo</button></div></div>
+  const add=a.cuadro&&!ed?'':avPuede()?`<div class="ao-add" hidden><div class="grid"><label class="fld"><span>Partida</span><input id="avNom" placeholder="Ej. Pachera A"></label><label class="fld"><span>Sector</span><input id="avSec" list="avSectores" placeholder="Ej. Planta baja"></label><label class="fld"><span>Cuántos</span><input id="avTot" type="number" min="1" step="any" inputmode="decimal" placeholder="1 si es una sola cosa"></label><label class="fld"><span>Unidad</span><select id="avUni">${opts(AV_U,'u')}</select></label></div>${sug}<div class="actions"><button type="button" class="btn pri" data-avadd>Agregar</button><button type="button" class="btn ghost" data-avform="0">Listo</button></div></div>
     <div class="actions ao-acc"><button type="button" class="btn" data-avform="1">+ Partida</button>${a.partidas.length&&isLead()?`<button type="button" class="btn ghost" data-avedit>${ed?'Terminar de editar':'Editar partidas'}</button>`:''}</div>`:'';
-  const hist=a.log.length?`<details class="more ao-log"><summary>Historial del avance · ${a.log.length}</summary>${a.log.slice(-40).reverse().map(l=>{const x=a.partidas.find(y=>y.id===l.p);const t=l.tipo==='mat'?`Material en obra: ${esc(l.txt||'')}`:l.tipo==='obs'?'Observación actualizada':l.tipo==='foto'?`${esc(String(l.n||1))} foto${l.n>1?'s':''} de cómo quedó`:`${esc(x?x.nombre:(l.nom||'Partida'))}${x&&x.sector?' · '+esc(x.sector):''}: ${esc(r2(n0(l.de)))} → ${esc(r2(n0(l.a)))}`;
+  const hist=a.log.length?`<details class="more ao-log"><summary>Historial del avance · ${a.log.length}</summary>${a.log.slice(-40).reverse().map(l=>{const x=a.partidas.find(y=>y.id===(l.p||l.u));const t=x&&cuEs(x)?`${esc(cuNombre(cuCfg(a),x))}: ${esc(cuLogTxt(l,x))}`:l.tipo==='mat'?`Material en obra: ${esc(l.txt||'')}`:l.tipo==='obs'?'Observación actualizada':l.tipo==='foto'?`${esc(String(l.n||1))} foto${l.n>1?'s':''} de cómo quedó`:`${esc(x?x.nombre:(l.nom||'Partida'))}${x&&x.sector?' · '+esc(x.sector):''}: ${esc(r2(n0(l.de)))} → ${esc(r2(n0(l.a)))}`;
     return`<p class="ao-li"><time>${esc(fdate(dISO(new Date(l.at))))} ${esc(new Date(l.at).toLocaleTimeString('es-UY',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'}))}</time><span>${t}${l.tj&&D.trabajos&&D.trabajos[l.tj]?` · <button type="button" class="lnk" data-open="trab:${esc(l.tj)}">en la visita</button>`:''}</span><em>${esc(avQuienLog(l))}</em></p>`}).join('')}</details>`:'';
   const mat=`<h4 class="aj-h4">Materiales que quedaron en obra</h4>${a.mat.length?`<div class="ao-mat">${a.mat.map(m=>`<div class="ao-mi"><span class="num">${esc(r2(n0(m.cant)))} ${esc(m.unidad||'')}</span><span class="grow">${esc(m.desc||'')}</span><span class="muted">${esc(avQuien(m.by))}</span>${avPuede()?`<button type="button" class="btn ghost ico" data-avmdel="${esc(m.id)}" aria-label="Quitar ${esc(m.desc||'material')}">${ic('x')}</button>`:''}</div>`).join('')}</div>`:'<p class="muted" style="margin:0 0 8px">Nada anotado.</p>'}
     ${avPuede()?`<div class="ao-madd"><input id="avMDesc" list="prodList" placeholder="Material · ej. Cable UTP cat6" aria-label="Material"><input id="avMCant" type="number" min="0" step="any" inputmode="decimal" placeholder="Cant." aria-label="Cantidad"><select id="avMUni" aria-label="Unidad">${opts([['u','u'],['m','m'],['caja','caja'],['rollo','rollo']],'u')}</select><button type="button" class="btn" data-avmadd>Anotar</button></div>`:''}`;
   const obs=`<h4 class="aj-h4">Observaciones de la obra</h4>${avPuede()?`<textarea class="ao-obs" data-avobs rows="3" placeholder="Lo que quedó pendiente, lo que hay que llevar, lo que pidió el cliente…">${esc(a.obs)}</textarea>`:`<p style="white-space:pre-wrap;margin:0">${esc(a.obs)||'<span class="muted">Sin observaciones.</span>'}</p>`}`;
   const cuerpo=`${head}<datalist id="avSectores">${[...new Set(a.partidas.map(x=>x.sector).filter(Boolean))].map(s=>`<option value="${esc(s)}"></option>`).join('')}</datalist>${lista}${add}${avFotosHtml(pid,a,o.tj)}${hist}${obs}${mat}${D.productos&&!document.getElementById('prodList')?prodDatalist():''}`;
-  if(!a.on){if(o.tj)return'';return`<section class="rel avo ao-off" data-avbox="${esc(pid)}" data-ab="1"><div class="ao-h1"><h3>Avance de obra</h3></div><p class="muted" style="margin:0 0 10px">Para las obras que lo ameritan: lo que lleva la obra, lo que marca cada instalador en su reporte (o a mano, con quién lo hizo), las fotos de cómo quedó y una gráfica de cómo viene.</p>${avPuede()?'<div class="actions"><button type="button" class="btn pri" data-avon>Llevar avance de esta obra</button></div>':''}</section>`}
+  if(!a.on){if(o.tj)return'';return`<section class="rel avo ao-off" data-avbox="${esc(pid)}" data-ab="1"><div class="ao-h1"><h3>Avance de obra</h3></div><p class="muted" style="margin:0 0 10px">Para las obras que lo ameritan: lo que lleva la obra, lo que marca cada instalador en su reporte (o a mano, con quién lo hizo), las fotos de cómo quedó y una gráfica de cómo viene.</p>${avPuede()?`<div class="actions"><button type="button" class="btn pri" data-avon>Llevar avance de esta obra</button>${isLead()?'<button type="button" class="btn" data-cuon>Llevarla por ubicaciones</button>':''}</div><p class="hint" style="margin:8px 0 0">«Por ubicaciones» es para obras con muchos puntos iguales (andenes, pisos y filas): cada uno con su foto de antes y de después, en un cuadro.</p>`:''}</section>`}
   // en la visita va plegado con su resumen (si la obra ya tiene partidas, abierto); avisa si en esta visita todavía no se marcó nada
   if(o.tj){const marcado=a.log.some(l=>l.tj===o.tj);return`<section class="rel avo" data-avbox="${esc(pid)}" data-tj="${esc(o.tj)}"><details class="ao-vis"${o.ab||a.partidas.length?' open':''}><summary><b>Avance de la obra</b>${a.partidas.length?` <span class="muted">${pct} %</span>`:''}${a.partidas.length&&!marcado?' <span class="tag t-warn">Falta marcar lo de hoy</span>':''}</summary>${cuerpo}</details></section>`}
   return`<section class="rel avo" data-avbox="${esc(pid)}" data-ab="1">${cuerpo}</section>`;
@@ -5638,7 +5692,7 @@ function emAccion(o){if(!o||o.canal!=='mail'||o.tipo==='informe')return o;const 
    1. Si a alguien le falla algo, la app lo avisa al Panel Unity Tech: qué falló, en qué pantalla, en qué versión y en qué navegador.
       Sin datos del cliente: el texto se limpia (correos, teléfonos, números largos y enlaces) antes de salir. Tope por sesión.
    2. En el calendario, los bloques de color claro (amarillo, naranja, celeste) llevan letra oscura, como Google Calendar. (prefijos err- y ec-) */
-const ERR={n:0,v:new Map(),ver:'1.55c',lista:null,cargando:false};
+const ERR={n:0,v:new Map(),ver:'1.56',lista:null,cargando:false};
 const errLimpia=m=>String(m==null?'':m).replace(/^Uncaught (\w*Error: )?/,'').replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g,'[correo]').replace(/https?:\/\/[^\s)'"]+/g,u=>{try{const x=new URL(u);return x.origin+x.pathname}catch(e){return'[enlace]'}}).replace(/\+?\d[\d\s().-]{6,}\d/g,'[número]').replace(/\s+/g,' ').trim().slice(0,300);
 function errManda(m,d){try{if(typeof SB==='undefined'||!SB||!ORG)return;m=errLimpia(m);if(!m||/ResizeObserver|Script error|Load failed|NetworkError|Failed to fetch|AbortError|The operation was aborted|cancelled|Importing a module script failed/i.test(m))return;
   const v=String(typeof VIEW!=='undefined'?VIEW:'').slice(0,40),k=m+'|'+v;if(Date.now()-(ERR.v.get(k)||0)<10*60e3||ERR.n>=15)return;ERR.v.set(k,Date.now());ERR.n++;
@@ -12961,6 +13015,240 @@ var TQTAB=(()=>{try{return localStorage.getItem('olumi.tqtab')||''}catch(_){retu
     document.querySelector(`#main [data-act="mdt:${n}"]`)?.click();setTimeout(()=>document.querySelector('.mdtabs .on')?.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'}),80)},{passive:true});
 })();
 /* === fin 1.52h === */
+/* === 1.56 · Cuadro de ubicaciones: andenes, pisos y filas con foto de antes y de después ===
+   Christian 6/12: «pasar todos los andenes con sus imágenes… ver y listar qué andenes están prontos… no una planilla de Excel, algo más dinámico:
+   ordenar el trabajo, mandar las tareas a los técnicos y que el reporte lo hagan de una sobre esa tarea completando».
+   Como CompanyCam / Fieldwire / SafetyCulture: el técnico no escribe un reporte aparte; completa la ubicación (foto de antes, foto de después) y el reporte sale de ahí.
+   La obra lleva su avance «por ubicaciones»: cada ubicación es una partida (grupo · piso · fila) con sus fotos A/B de antes y de después,
+   un problema si lo hay (caja rota) y quién la tiene a cargo. Se ve como un cuadro por grupo (pisos de arriba a abajo, filas de izquierda a derecha).
+   Lo viejo de Notas se pasa con «Traer de Notas» (exportación en Markdown de la Mac: un .zip con las notas y sus fotos). === */
+const CU_EST={pendiente:'Pendiente',encurso:'Con el antes',problema:'Con problema',pronta:'Pronta'};
+const CU_DEF={g:'Andén',f:'Piso',c:'Fila',lados:['A','B']};
+const cuNum=s=>String(s??'').trim();
+const cuCmp=(a,b)=>String(a).localeCompare(String(b),'es',{numeric:true});
+const cuCfg=a=>({...CU_DEF,...(a&&a.cuadro||{})});
+const cuEs=x=>!!x&&(x.piso!==undefined||x.fila!==undefined)&&!!x.cu;
+const cuFa=x=>({antes:[...((x.fa||{}).antes||[])],despues:[...((x.fa||{}).despues||[])]});
+function cuEstado(x){if(avPart(x)>=1)return'pronta';if((x.prob||'').trim())return'problema';const f=cuFa(x);return f.antes.length||f.despues.length?'encurso':'pendiente'}
+const cuNombre=(cfg,x)=>`${x.sector||cfg.g}${x.piso!==''?` · ${cfg.f} ${x.piso}`:''}${x.fila!==''?` · ${cfg.c} ${x.fila}`:''}`;
+const CUSEL={},CUFIL={},CUASG={},CUADD={};
+function cuGrupos(a){const g=[];a.partidas.filter(cuEs).forEach(x=>{const k=x.sector||'';let s=g.find(y=>y.k===k);if(!s){s={k,l:[]};g.push(s)}s.l.push(x)});g.sort((p,q)=>cuCmp(p.k,q.k));return g}
+function cuCuenta(l){const n={pendiente:0,encurso:0,problema:0,pronta:0};l.forEach(x=>n[cuEstado(x)]++);return n}
+function cuVe(pid,x){const f=CUFIL[pid]||'todas';if(f==='todas')return true;if(f==='mias')return x.tec===ME;return cuEstado(x)===f}
+function cuIni(id){const n=avQuien(id).trim().split(/\s+/);return((n[0]||'')[0]||'')+((n[1]||'')[0]||'')}
+function cuCelda(pid,cfg,x){const e=cuEstado(x),ve=cuVe(pid,x),sel=CUSEL[pid]===x.id,f=cuFa(x);
+  const lab=`${x.sector} ${cfg.f.toLowerCase()} ${x.piso}, ${cfg.c.toLowerCase()} ${x.fila}: ${CU_EST[e].toLowerCase()}${x.tec?', a cargo de '+avQuien(x.tec):''}`;
+  const dentro=e==='pronta'?ic('check'):e==='problema'?ic('alerta'):e==='encurso'?'<i class="cu-mitad" aria-hidden="true"></i>':'';
+  return`<button type="button" class="cu-c s-${e}${sel?' sel':''}${ve?'':' apag'}" data-cuc="${esc(x.id)}" aria-label="${esc(lab)}" aria-pressed="${sel}" title="${esc(lab)}">${dentro}${x.tec?`<em class="cu-ini">${esc(cuIni(x.tec))}</em>`:''}${f.antes.length+f.despues.length?`<b class="cu-nf">${f.antes.length+f.despues.length}</b>`:''}</button>`}
+function cuGrupoHtml(pid,cfg,s){
+  const pisos=[...new Set(s.l.map(x=>cuNum(x.piso)))].sort(cuCmp).reverse(),filas=[...new Set(s.l.map(x=>cuNum(x.fila)))].sort(cuCmp);
+  const n=cuCuenta(s.l),tot=s.l.length;
+  const filasHtml=pisos.map(p=>`<span class="cu-rl">${esc(cfg.f)} ${esc(p)}</span>${filas.map(c=>{const x=s.l.find(y=>cuNum(y.piso)===p&&cuNum(y.fila)===c);return x?cuCelda(pid,cfg,x):'<span class="cu-c cu-vac" aria-hidden="true"></span>'}).join('')}`).join('');
+  const sel=s.l.find(x=>x.id===CUSEL[pid]);
+  return`<div class="cu-g"><div class="cu-gh"><h4>${esc(s.k||'Sin '+cfg.g.toLowerCase())}</h4><span class="cu-gn"><b>${n.pronta}</b> de ${tot} pronta${tot===1?'':'s'}${n.problema?` · <span class="cu-pr">${n.problema} con problema</span>`:''}</span></div>
+    <div class="cu-bar" aria-hidden="true"><i class="b-ok" style="width:${n.pronta/tot*100}%"></i><i class="b-cur" style="width:${n.encurso/tot*100}%"></i><i class="b-pr" style="width:${n.problema/tot*100}%"></i></div>
+    <div class="cu-sc"><div class="cu-grid" style="grid-template-columns:auto repeat(${filas.length},minmax(46px,64px))" role="group" aria-label="${esc(s.k)}"><span></span>${filas.map(c=>`<span class="cu-cl">${esc(cfg.c)} ${esc(c)}</span>`).join('')}${filasHtml}</div></div>
+    ${sel?cuPanel(pid,cfg,sel):''}</div>`}
+/* filas de fotos de una ubicación: los lados de la obra (A…J) y los pares que se hayan usado («A-B» cubre A y B) */
+function cuFilas(cfg,x){const f=cuFa(x),todas=[...f.antes,...f.despues],keys=[...new Set(todas.map(p=>String(p.lado||'').toUpperCase()).filter(Boolean))];
+  const L=cfg.lados.length?cfg.lados:[''];const cub=new Set(keys.filter(k=>k.includes('-')).flatMap(k=>k.split('-')));
+  const filas=[...keys,...L.filter(l=>l&&!keys.includes(l)&&!cub.has(l))];if(!filas.length)filas.push(L[0]||'');
+  if(todas.some(p=>!p.lado)&&!filas.includes(L[0]||''))filas.unshift(L[0]||'');
+  return[...new Set(filas)].sort(cuCmp)}
+function cuFotoSlot(pid,x,m,lado,L0){const f=cuFa(x)[m].filter(p=>String(p.lado||'').toUpperCase()===lado||(!p.lado&&lado===L0));
+  return`<div class="cu-slot">${f.map(p=>`<figure class="cu-ft"><img src="${esc(blobUrl(p.id))}" alt="${esc((m==='antes'?'Antes':'Después')+(lado?' '+lado:''))}" loading="lazy" data-act="lb:${esc(p.id)}">${avPuede()&&(p.by===ME||isLead())?`<button type="button" class="rmph ao-fx" data-cufdel="${esc(x.id)}|${m}|${esc(p.id)}" aria-label="Quitar foto">${ic('x')}</button>`:''}</figure>`).join('')}
+    ${avPuede()&&AS?`<label class="cu-up${f.length?' mas':''}" title="${esc((m==='antes'?'Foto de antes':'Foto de después')+(lado?' · '+lado:''))}">${ic('foto')}<span>${f.length?'Otra':'Foto'}</span><input type="file" accept="image/*" multiple data-cufoto="${esc(x.id)}|${m}|${esc(lado)}" aria-label="${esc((m==='antes'?'Foto de antes':'Foto de después')+(lado?' '+lado:''))}"></label>`:(f.length?'':'<span class="cu-sin">—</span>')}</div>`}
+function cuPanel(pid,cfg,x){const e=cuEstado(x),filas=cuFilas(cfg,x),L0=(cfg.lados[0]||''),a=avDe(pid),ok=e==='pronta';
+  const hist=a.log.filter(l=>l.u===x.id||l.p===x.id).slice(-6).reverse();
+  return`<section class="cu-p" aria-label="${esc(cuNombre(cfg,x))}"><div class="cu-ph"><div><h4>${esc(cuNombre(cfg,x))}</h4><span class="cu-tag s-${e}">${CU_EST[e]}</span>${x.tec?` <span class="muted">· a cargo de ${esc(avQuien(x.tec))}</span>`:''}</div><button type="button" class="btn ghost ico" data-cucerrar aria-label="Cerrar la ubicación">${ic('x')}</button></div>
+    <div class="cu-tab" role="table" aria-label="Fotos de antes y después"><div class="cu-tr cu-th" role="row"><span role="columnheader"></span><span role="columnheader">Antes</span><span role="columnheader">Después</span></div>${filas.map(l=>`<div class="cu-tr" role="row"><span class="cu-lado" role="rowheader">${esc(l||'·')}</span><div role="cell">${cuFotoSlot(pid,x,'antes',l,L0)}</div><div role="cell">${cuFotoSlot(pid,x,'despues',l,L0)}</div></div>`).join('')}</div>
+    ${avPuede()?`<div class="cu-acc"><button type="button" class="ao-chk${ok?' on':''}" data-cuok="${esc(x.id)}" aria-pressed="${ok}">${ok?ic('check')+'Pronta':'Marcar pronta'}</button>
+      <label class="cu-prob"><span>Problema</span><input data-cuprob="${esc(x.id)}" value="${esc(x.prob||'')}" placeholder="Ej. caja rota, falta el poste…" aria-label="Problema en esta ubicación"></label>
+      ${isLead()?`<label class="cu-tec"><span>A cargo</span><select data-cutec="${esc(x.id)}" aria-label="Quién la tiene a cargo"><option value="">Nadie</option>${opts(avGente().map(id=>[id,avQuien(id)]),x.tec||'')}</select></label>`:''}</div>
+      <label class="cu-nota"><span>Nota</span><textarea data-cunota="${esc(x.id)}" rows="2" placeholder="Lo que haga falta saber de esta ubicación">${esc(x.nota||'')}</textarea></label>`
+      :`${x.prob?`<p class="cu-prtx">${ic('alerta')}${esc(x.prob)}</p>`:''}${x.nota?`<p style="white-space:pre-wrap">${esc(x.nota)}</p>`:''}`}
+    ${hist.length?`<div class="cu-hi">${hist.map(l=>`<p><time>${esc(fdate(dISO(new Date(l.at))))}</time> ${esc(cuLogTxt(l,x))} <em>${esc(avQuienLog(l))}</em></p>`).join('')}</div>`:''}</section>`}
+function cuLogTxt(l,x){const M={antes:'antes',despues:'después'};
+  if(l.tipo==='cufoto')return`${l.n>1?l.n+' fotos':'Foto'} de ${M[l.m]||''}${l.lado?' '+l.lado:''}`;
+  if(l.tipo==='cuprob')return l.txt?`Problema: ${l.txt}`:'Sin problema';
+  if(l.tipo==='cutec')return l.a?`A cargo de ${avQuien(l.a)}`:'Sin nadie a cargo';
+  if(l.tipo==='cunota')return'Nota actualizada';
+  if(l.tipo==='cuimp')return`Traída de Notas · ${l.n||0} foto${l.n===1?'':'s'}`;
+  if(l.p)return n0(l.a)>=1?'Marcada pronta':'Vuelta a pendiente';return''}
+function cuAddHtml(pid,cfg){if(!avPuede()||!isLead())return'';const ab=!!CUADD[pid];
+  return`<div class="cu-add"${ab?'':' hidden'}><p class="hint" style="margin:0 0 8px">Agregá de una vez todas las ubicaciones de un ${esc(cfg.g.toLowerCase())}: ${esc(cfg.f.toLowerCase())}s del primero al último y las ${esc(cfg.c.toLowerCase())}s separadas por coma.</p>
+    <div class="grid"><label class="fld"><span>${esc(cfg.g)}</span><input id="cuG" placeholder="Ej. ${esc(cfg.g)} 5"></label><label class="fld"><span>${esc(cfg.f)} desde</span><input id="cuP1" type="number" inputmode="numeric" value="1"></label><label class="fld"><span>${esc(cfg.f)} hasta</span><input id="cuP2" type="number" inputmode="numeric" value="6"></label><label class="fld"><span>${esc(cfg.c)}s</span><input id="cuC" placeholder="Ej. 38, 42"></label></div>
+    <details class="more"><summary>Cómo se llaman y qué lados se fotografían</summary><div class="grid"><label class="fld"><span>Grupo</span><input id="cuNg" value="${esc(cfg.g)}"></label><label class="fld"><span>Nivel</span><input id="cuNf" value="${esc(cfg.f)}"></label><label class="fld"><span>Columna</span><input id="cuNc" value="${esc(cfg.c)}"></label><label class="fld"><span>Lados de cada foto</span><input id="cuNl" value="${esc(cfg.lados.join(', '))}" placeholder="Ej. A, B (vacío: una sola foto)"></label></div></details>
+    <div class="actions"><button type="button" class="btn pri" data-cuaddok>Agregar ubicaciones</button><button type="button" class="btn ghost" data-cuaddtog>Listo</button></div></div>`}
+function cuHtml(pid,a,o={}){const cfg=cuCfg(a),G=cuGrupos(a),todas=G.flatMap(s=>s.l),n=cuCuenta(todas),f=CUFIL[pid]||'todas',mias=todas.filter(x=>x.tec===ME).length;
+  if(o.tj&&f==='todas'&&mias&&CUFIL[pid]===undefined)CUFIL[pid]='mias';
+  const ff=CUFIL[pid]||'todas';
+  const chip=(k,t,c)=>`<button type="button" class="chipb${ff===k?' on':''}" data-cufil="${k}" aria-pressed="${ff===k}">${t}${c!==undefined?` <b>${c}</b>`:''}</button>`;
+  const asg=isLead()&&avPuede()&&todas.length?`<label class="cu-asg"><span>Repartir</span><select data-cuasg aria-label="Repartir ubicaciones a un técnico"><option value="">Tocá una ubicación para verla</option>${opts(avGente().map(id=>[id,'Tocá para dársela a '+avQuien(id)]),CUASG[pid]||'')}<option value="-"${CUASG[pid]==='-'?' selected':''}>Tocá para sacarle el técnico</option></select></label>`:'';
+  const top=todas.length?`<div class="cu-res"><span class="cu-big"><b>${n.pronta}</b> de ${todas.length} pronta${todas.length===1?'':'s'}</span><span class="cu-ley"><i class="s-pronta"></i>Pronta <i class="s-encurso"></i>Con el antes <i class="s-problema"></i>Problema <i class="s-pendiente"></i>Pendiente</span></div>
+    <div class="cu-fil" role="group" aria-label="Mostrar">${chip('todas','Todas')}${chip('pendiente','Pendientes',n.pendiente)}${chip('encurso','Con el antes',n.encurso)}${chip('problema','Con problema',n.problema)}${chip('pronta','Prontas',n.pronta)}${mias?chip('mias','A mi cargo',mias):''}</div>${asg}`
+    :`<p class="muted" style="margin:0 0 8px">Todavía no hay ubicaciones. Agregalas por ${esc(cfg.g.toLowerCase())} o traelas de tus notas.</p>`;
+  const otros=a.partidas.filter(x=>!cuEs(x));
+  const acc=avPuede()&&isLead()?`<div class="actions cu-bt">${CUADD[pid]?'':'<button type="button" class="btn" data-cuaddtog>+ Ubicaciones</button>'}${AS?`<button type="button" class="btn ghost" data-cuimp>${ic('bajar')}Traer de Notas</button>`:''}${todas.length?`<button type="button" class="btn ghost" data-cupdf>${ic('pdf')}Informe en PDF</button><button type="button" class="btn ghost" data-avedit>Editar o quitar</button>`:''}</div>`
+    :(todas.length?`<div class="actions cu-bt"><button type="button" class="btn ghost" data-cupdf>${ic('pdf')}Informe en PDF</button></div>`:'');
+  return`<div class="cu" data-cu="${esc(pid)}">${top}${G.map(s=>cuGrupoHtml(pid,cfg,s)).join('')}${cuAddHtml(pid,cfg)}${acc}${CUIMP.pid===pid?cuImpHtml(pid):''}${otros.length?`<div class="ao-sec"><h4 class="aj-h4">Otras partidas</h4>${otros.map(x=>avFila(pid,x,false)).join('')}</div>`:''}</div>`}
+/* guarda una ubicación y repinta */
+async function cuGuardaX(pid,id,fn,log){await avGuarda(pid,a=>{const x=a.partidas.find(y=>y.id===id);if(x)fn(x,a)},log)}
+const cuLog=(pid,tj,o)=>({...o,...(tj?{tj}:{}),...avConQuien(pid,tj)});
+document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('[data-cuc],[data-cucerrar],[data-cufil],[data-cuok],[data-cufdel],[data-cuaddtog],[data-cuaddok],[data-cuon],[data-cuimp],[data-cuimpok],[data-cuimpx],[data-cupdf]');if(!t)return;
+  const pid=avPid(t),tj=avTj(t);if(!pid)return;e.preventDefault();e.stopPropagation();
+  try{
+  if(t.dataset.cuon!==undefined){await avGuarda(pid,a=>{a.on=true;a.cuadro={...CU_DEF}});CUADD[pid]=true;avPinta(pid);toast('Esta obra se lleva por ubicaciones');return}
+  if(t.dataset.cuc!==undefined){const id=t.dataset.cuc,asg=CUASG[pid];
+    if(asg){const x=avDe(pid).partidas.find(y=>y.id===id);if(!x)return;const nv=asg==='-'?'':(x.tec===asg?'':asg);await cuGuardaX(pid,id,y=>{y.tec=nv},{u:id,tipo:'cutec',a:nv});return}
+    CUSEL[pid]=CUSEL[pid]===id?'':id;avPinta(pid);const p=document.querySelector(`[data-avbox="${pid}"] .cu-p`);if(p)p.scrollIntoView({block:'nearest',behavior:'smooth'});return}
+  if(t.dataset.cucerrar!==undefined){CUSEL[pid]='';avPinta(pid);return}
+  if(t.dataset.cufil!==undefined){CUFIL[pid]=t.dataset.cufil;avPinta(pid);return}
+  if(t.dataset.cuok!==undefined){const id=t.dataset.cuok,x=avDe(pid).partidas.find(y=>y.id===id);if(!x)return;const de=n0(x.hecho),nv=avPart(x)>=1?0:1;
+    if(nv&&!cuFa(x).despues.length&&!confirm('Todavía no tiene foto de después. ¿La marcás pronta igual?'))return;
+    await cuGuardaX(pid,id,y=>{y.hecho=nv},cuLog(pid,tj,{p:id,de,a:nv}));toast(nv?`${cuNombre(cuCfg(avDe(pid)),x)}: pronta`:'Vuelta a pendiente');return}
+  if(t.dataset.cufdel!==undefined){if(armed!==t){armed=t;t.classList.add('arm');t.innerHTML=ic('x')+'<span>¿Quitar?</span>';return}armed=null;const [id,m,fid]=t.dataset.cufdel.split('|');
+    await cuGuardaX(pid,id,y=>{const f=cuFa(y);f[m]=f[m].filter(p=>p.id!==fid);y.fa=f});return}
+  if(t.dataset.cuaddtog!==undefined){CUADD[pid]=!CUADD[pid];avPinta(pid);if(CUADD[pid]){const g=document.querySelector(`[data-avbox="${pid}"] #cuG`);if(g)g.focus()}return}
+  if(t.dataset.cuaddok!==undefined){const b=t.closest('.cu-add'),v=s=>(b.querySelector(s)||{}).value||'';
+    const cfg={g:v('#cuNg').trim()||CU_DEF.g,f:v('#cuNf').trim()||CU_DEF.f,c:v('#cuNc').trim()||CU_DEF.c,lados:v('#cuNl').split(/[,;\s]+/).map(s=>s.trim().toUpperCase()).filter(Boolean).slice(0,6)};
+    let g=v('#cuG').trim();const p1=parseInt(v('#cuP1'),10),p2=parseInt(v('#cuP2'),10),cs=v('#cuC').split(/[,;\s]+/).map(s=>s.trim()).filter(Boolean);
+    if(g&&/^\d+$/.test(g))g=`${cfg.g} ${g}`;
+    const hay=g&&!isNaN(p1)&&!isNaN(p2)&&cs.length;
+    if(!hay){const a0=avDe(pid);if(JSON.stringify(cuCfg(a0))!==JSON.stringify(cfg)&&!v('#cuG').trim()){await avGuarda(pid,a=>{a.cuadro=cfg});toast('Guardado');return}
+      toast(!g?`Poné el ${cfg.g.toLowerCase()}`:!cs.length?`Poné al menos una ${cfg.c.toLowerCase()}`:`Revisá los ${cfg.f.toLowerCase()}s`);(b.querySelector(!g?'#cuG':!cs.length?'#cuC':'#cuP1')||{}).focus?.();return}
+    const lo=Math.min(p1,p2),hi=Math.max(p1,p2);if(hi-lo>60||cs.length>60){toast('Son demasiadas de una vez');return}
+    let nuevas=0;await avGuarda(pid,a=>{a.cuadro=cfg;for(let p=lo;p<=hi;p++)for(const c of cs){const ya=a.partidas.find(x=>cuEs(x)&&x.sector===g&&cuNum(x.piso)===String(p)&&cuNum(x.fila)===c);if(ya)continue;
+      a.partidas.push({id:uid(),cu:1,nombre:`${cfg.f} ${p} · ${cfg.c} ${c}`,sector:g,piso:String(p),fila:c,total:1,unidad:'u',hecho:0,fa:{antes:[],despues:[]},prob:'',tec:''});nuevas++}});
+    toast(nuevas?`${nuevas} ubicaci${nuevas===1?'ón agregada':'ones agregadas'} en ${g}`:'Esas ubicaciones ya estaban');
+    const nb=document.querySelector(`[data-avbox="${pid}"] #cuG`);if(nb){nb.value='';nb.focus()}return}
+  if(t.dataset.cuimp!==undefined){CUIMP={pid,lista:null,est:''};avPinta(pid);const i=document.querySelector(`[data-avbox="${pid}"] .cu-imp`);if(i)i.scrollIntoView({block:'nearest',behavior:'smooth'});return}
+  if(t.dataset.cuimpx!==undefined){if(CUIMP.corriendo){CUIMP.cortar=true;return}CUIMP={};avPinta(pid);return}
+  if(t.dataset.cuimpok!==undefined){await cuImporta(pid);return}
+  if(t.dataset.cupdf!==undefined){await cuInforme(pid,t);return}
+  }catch(x){handleErr(x)}},true);
+document.addEventListener('change',async e=>{const t=e.target;if(!t||!t.dataset)return;
+  const k=['cufoto','cuprob','cutec','cunota','cuasg','cuimpfile'].find(k=>t.dataset[k]!==undefined);if(!k)return;const pid=avPid(t),tj=avTj(t);if(!pid)return;e.stopPropagation();
+  try{
+  if(k==='cuasg'){CUASG[pid]=t.value;if(t.value){CUSEL[pid]='';toast(t.value==='-'?'Tocá las ubicaciones para sacarles el técnico':`Tocá las ubicaciones que le das a ${avQuien(t.value)}. Para terminar, elegí «Tocá una ubicación para verla».`)}avPinta(pid);return}
+  if(k==='cuimpfile'){await cuLee(pid,[...(t.files||[])]);t.value='';return}
+  if(k==='cufoto'){const [id,m,lado]=t.dataset.cufoto.split('|'),files=[...(t.files||[])];t.value='';if(!files.length)return;if(!AS){toast('Necesitás permiso de edición para subir fotos.');return}
+    const lab=t.closest('label');if(lab)lab.classList.add('busy');const out=[],qz=avConQuien(pid,tj);
+    for(const f of files){try{const b=await shrink(f);const up=await AS.upload(b,{type:b.type||f.type});out.push({id:up.id,at:Date.now(),by:ME||'',lado,...(tj?{tj}:{}),...qz})}catch(x){toast(upErr(x))}}
+    if(!out.length){if(lab)lab.classList.remove('busy');return}
+    let listo=false;const cfg=cuCfg(avDe(pid));
+    await cuGuardaX(pid,id,y=>{const f=cuFa(y);f[m]=[...f[m],...out];y.fa=f;
+      if(m==='despues'&&avPart(y)<1&&!(y.prob||'').trim()){const L=cfg.lados.length?cfg.lados:[''];if(L.every(l=>l===''||f.despues.some(p=>String(p.lado||L[0]).split('-').includes(l)))){y.hecho=1;listo=true}}},
+      cuLog(pid,tj,{u:id,tipo:'cufoto',m,lado,n:out.length}));
+    if(listo){await avGuarda(pid,()=>{},cuLog(pid,tj,{p:id,de:0,a:1}));toast('Tiene el antes y el después: quedó pronta')}else toast(out.length===1?'Foto guardada':`${out.length} fotos guardadas`);return}
+  if(k==='cuprob'){const id=t.dataset.cuprob,v=t.value.trim();const x=avDe(pid).partidas.find(y=>y.id===id);if(!x||(x.prob||'')===v)return;await cuGuardaX(pid,id,y=>{y.prob=v},cuLog(pid,tj,{u:id,tipo:'cuprob',txt:v}));toast(v?'Problema anotado':'Problema borrado');return}
+  if(k==='cunota'){const id=t.dataset.cunota,v=t.value.trim();const x=avDe(pid).partidas.find(y=>y.id===id);if(!x||(x.nota||'')===v)return;await cuGuardaX(pid,id,y=>{y.nota=v},cuLog(pid,tj,{u:id,tipo:'cunota'}));toast('Nota guardada');return}
+  if(k==='cutec'){const id=t.dataset.cutec,v=t.value;await cuGuardaX(pid,id,y=>{y.tec=v},{u:id,tipo:'cutec',a:v});toast(v?`A cargo de ${avQuien(v)}`:'Sin nadie a cargo');return}
+  }catch(x){handleErr(x)}},true);
+document.addEventListener('focusout',e=>{const t=e.target;if(t&&t.dataset&&(t.dataset.cuprob!==undefined||t.dataset.cunota!==undefined))t.dispatchEvent(new Event('change',{bubbles:true}))},true);
+
+/* --- informe en PDF: resumen por grupo, el cuadro como tabla y cada ubicación con su antes y su después --- */
+async function cuInforme(pid,btn){const p=D.proyectos[pid]||{},a=avDe(pid),cfg=cuCfg(a),G=cuGrupos(a);if(!G.length)return;
+  if(btn)btn.classList.add('busy');toast('Armando el informe con las fotos…');
+  try{const d=pdfNew();pdfPage(d);const c=D.clientes[p.clienteId]||{};
+    await pdfHead(d,'Informe de avance',p.numero||'',fdateL(today()),[]);
+    pdfPara(d,p.nombre||p.titulo||'Obra',{size:16,bold:true,lh:20,gap:6});
+    const todas=G.flatMap(s=>s.l),n=cuCuenta(todas);
+    pdfBox(d,[{t:'CLIENTE',size:7.5,color:d.muted},{t:c.nombre||'—',bold:true},{t:`${n.pronta} de ${todas.length} ubicaciones prontas${n.problema?` · ${n.problema} con problema`:''}${n.encurso?` · ${n.encurso} con el antes`:''}${n.pendiente?` · ${n.pendiente} pendientes`:''}`}]);
+    pdfTable(d,[{t:cfg.g,w:.34,bold:true},{t:'Prontas',w:.16,align:'right'},{t:'Con el antes',w:.18,align:'right'},{t:'Problema',w:.16,align:'right'},{t:'Pendientes',w:.16,align:'right'}],G.map(s=>{const k=cuCuenta(s.l);return[s.k,`${k.pronta} de ${s.l.length}`,String(k.encurso),String(k.problema),String(k.pendiente)]}));
+    for(const s of G){pdfNeed(d,90);pdfH2(d,s.k);const L=s.l.slice().sort((x,y)=>cuCmp(y.piso,x.piso)||cuCmp(x.fila,y.fila));
+      pdfTable(d,[{t:cfg.f,w:.14},{t:cfg.c,w:.14},{t:'Estado',w:.2,bold:true},{t:'Fotos',w:.12,align:'right'},{t:'A cargo / problema',w:.4}],L.map(x=>{const f=cuFa(x);return[x.piso,x.fila,CU_EST[cuEstado(x)],String(f.antes.length+f.despues.length),[x.tec?avQuien(x.tec):'',x.prob||''].filter(Boolean).join(' · ')]}))}
+    const conF=G.flatMap(s=>s.l.slice().sort((x,y)=>cuCmp(x.piso,y.piso)||cuCmp(x.fila,y.fila))).filter(x=>{const f=cuFa(x);return f.antes.length||f.despues.length});
+    if(conF.length){pdfPage(d);pdfPara(d,'Antes y después',{size:14,bold:true,lh:18,gap:6});
+      const gap=8,cw=pdfCW(d),col=(cw-gap)/2;let hechas=0;
+      for(const x of conF){const f=cuFa(x);const ims=async l=>(await Promise.all(l.slice(0,4).map(async q=>pdfImgFrom(await dataUrlOf(q.id,800),800)))).filter(Boolean);
+        const A=await ims(f.antes),B=await ims(f.despues);hechas++;if(hechas%8===0)toast(`Armando el informe… ${hechas} de ${conF.length}`);
+        const fila=(l)=>{const k=Math.max(1,l.length),w=(col-gap*(k-1))/k;return l.map(im=>{const sc=Math.min(w/im.w,150/im.h);return{im,w:im.w*sc,h:im.h*sc}})};
+        const RA=fila(A),RB=fila(B),h=Math.max(30,...RA.map(r=>r.h),...RB.map(r=>r.h));pdfNeed(d,h+44);
+        pdfText(d,d.m.l,d.y+11,cuNombre(cfg,x),{size:10.5,bold:true});pdfText(d,d.W-d.m.r,d.y+11,CU_EST[cuEstado(x)]+(x.prob?' · '+x.prob:''),{size:9,color:d.muted,align:'right'});d.y+=18;
+        pdfText(d,d.m.l,d.y+8,'ANTES',{size:7,color:d.muted});pdfText(d,d.m.l+col+gap,d.y+8,'DESPUÉS',{size:7,color:d.muted});d.y+=12;
+        let xx=d.m.l;RA.forEach(r=>{pdfImg(d,r.im,xx,d.y,r.w,r.h);xx+=r.w+gap});if(!RA.length)pdfText(d,d.m.l,d.y+14,'Sin foto',{size:9,color:d.muted});
+        xx=d.m.l+col+gap;RB.forEach(r=>{pdfImg(d,r.im,xx,d.y,r.w,r.h);xx+=r.w+gap});if(!RB.length)pdfText(d,d.m.l+col+gap,d.y+14,'Sin foto',{size:9,color:d.muted});
+        d.y+=h+14;pdfLine(d,d.m.l,d.y-7,d.W-d.m.r,d.y-7,{color:'#e6ebf1'})}}
+    d.y+=10;pdfPara(d,'Hecho con Olumi.',{size:8.5,color:d.muted});
+    await savePdf(`Informe ${p.nombre||'obra'} - ${today()}`,pdfBytes(d))}
+  catch(e){console.error('cuInforme',e);toast('No se pudo armar el informe.')}
+  finally{if(btn)btn.classList.remove('busy')}}
+
+/* --- traer de Notas: la Mac exporta varias notas juntas como Markdown en un .zip (cada nota, un .md con sus fotos) ---
+   Reconoce el título («Anden 5 piso 4 (42)», «Ande 5 piso 3 (38)», «Anden 1 piso 1 h (06)»), si es el Antes o el Después,
+   las letras de cada foto (A, B, «A-B») y lo que va entre paréntesis como problema («2 caja rota»). Muestra todo antes de traer nada. */
+let CUIMP={};
+async function cuZip(file){const buf=new Uint8Array(await file.arrayBuffer()),dv=new DataView(buf.buffer);let e=buf.length-22;while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error('No es un .zip');
+  const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);const out=[],td=new TextDecoder();
+  for(let i=0;i<n;i++){if(dv.getUint32(p,true)!==0x02014b50)break;const met=dv.getUint16(p+10,true),tim=dv.getUint16(p+12,true),dat=dv.getUint16(p+14,true),cs=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),off=dv.getUint32(p+42,true),fl=dv.getUint16(p+8,true);
+    const name=(fl&0x800?td:new TextDecoder('utf-8')).decode(buf.subarray(p+46,p+46+nl));p+=46+nl+xl+cl;if(name.endsWith('/')||/(^|\/)(__MACOSX|\.DS_Store)/.test(name))continue;
+    const lo=off+30+dv.getUint16(off+26,true)+dv.getUint16(off+28,true),raw=buf.subarray(lo,lo+cs);
+    const at=new Date(1980+(dat>>9),((dat>>5)&15)-1,dat&31,tim>>11,(tim>>5)&63,(tim&31)*2).getTime();
+    out.push({name,at,blob:async()=>met===0?new Blob([raw]):await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob()})}
+  return out}
+const cuTipoImg=n=>(/\.(jpe?g|png|heic|heif|webp|gif)$/i.exec(n)||[])[1];
+function cuTitulo(t,cfg){const sa=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().slice(0,3).replace(/[^a-z]/g,'');
+  const re=new RegExp(`${sa(cfg.g)}[a-z]*\\.?\\s*(\\w+)\\s*${sa(cfg.f)}[a-z]*\\.?\\s*(\\w+)\\D*?\\(\\s*(\\w+)\\s*\\)`,'i'),m=re.exec(t.normalize('NFD').replace(/[̀-ͯ]/g,''));
+  return m?{g:`${cfg.g} ${m[1]}`,piso:String(+m[2]||m[2]),fila:m[3]}:null}
+const cuParen=t=>String(t||'').replace(/\)\s*\(/g,' · ').replace(/^\s*\(|\)\s*$/g,'').replace(/[()]/g,'').replace(/\s+/g,' ').trim();
+/* lo anotado en el después: si dice que falta algo, queda como problema; si solo cuenta lo que se hizo («cambio»), va a la nota */
+const cuPendiente=t=>/para (cambiar|arreglar)|cambiar|arreglar|falta|sin |rot[ao]|suelt|floj|quemad|no se/i.test(t||'');
+async function cuLee(pid,files){const cfg=cuCfg(avDe(pid));CUIMP={pid,lista:null,est:'Leyendo…'};avPinta(pid);
+  try{let ents=[];for(const f of files){if(/\.zip$/i.test(f.name)||f.type==='application/zip')ents.push(...await cuZip(f));else ents.push({name:f.webkitRelativePath||f.name,at:f.lastModified||Date.now(),blob:async()=>f})}
+    const base=n=>decodeURIComponent(n.split('/').pop()).toLowerCase();const imgs=ents.filter(x=>cuTipoImg(x.name));const mds=ents.filter(x=>/\.(md|markdown|txt)$/i.test(x.name));
+    const notas=[],usadas=new Set();
+    for(const m of mds){const txt=await (await m.blob()).text(),dir=m.name.includes('/')?m.name.slice(0,m.name.lastIndexOf('/')+1):'';
+      const lineas=txt.split(/\r?\n/);let tit=(lineas.find(l=>/^#\s/.test(l))||'').replace(/^#+\s*/,'').trim()||decodeURIComponent(m.name.split('/').pop()).replace(/\.(md|markdown|txt)$/i,'');
+      const u=cuTitulo(tit,cfg)||cuTitulo(decodeURIComponent(m.name),cfg);let mom='',lado='',prob='';const fotos=[],resto=[];
+      for(const l0 of lineas){const l=l0.trim();if(!l||l.replace(/^#+\s*/,'').trim()===tit)continue;
+        const rx=/!\[[^\]]*\]\(\s*(<[^>]+>|(?:[^()]|\([^()]*\))+?)\s*\)|<img[^>]+src="([^"]+)"/g;let r,tuvo=false;
+        while((r=rx.exec(l))){tuvo=true;const src=(r[1]||r[2]).replace(/\s+"[^"]*"$/,'').replace(/^<|>$/g,'');const b=base(src);
+          const im=imgs.find(x=>x.name===dir+src||x.name===dir+decodeURIComponent(src)||x.name.endsWith('/'+decodeURIComponent(src)))||imgs.find(x=>base(x.name)===b);if(im&&!usadas.has(im.name)){usadas.add(im.name);fotos.push({im,lado})}}
+        if(tuvo)continue;if(/(^|\s)#[A-Za-zÁ-úñÑ0-9]/.test(l))continue;const s=l.replace(/^[#\-–—*_\s.]+|[\-–—*_\s.]+$/g,'');if(cuTitulo(s,cfg)&&u&&(t=>t&&t.g===u.g&&t.piso===u.piso&&t.fila===u.fila)(cuTitulo(s,cfg)))continue;
+        if(!mom&&/^antes\b/i.test(s)){mom='antes';continue}if(!mom&&/^despu[eé]s\b/i.test(s)){mom='despues';continue}
+        const ld=/^([A-Z])(?:\s*[-–—y,/]\s*([A-Z]))?(?:\s*(\(.*))?$/.exec(s);if(ld){lado=ld[2]?ld[1]+'-'+ld[2]:ld[1];const tx=cuParen(ld[3]);if(tx)prob=[prob,`${lado}: ${tx}`].filter(Boolean).join(' · ');continue}
+        if(!/#[^\s#]/.test(s))resto.push(s)}
+      notas.push({md:m.name,tit,u,mom,fotos,prob,nota:resto.join('\n').slice(0,400),at:m.at})}
+    /* una nota sin «Antes»/«Después»: si esa ubicación ya tiene el antes y no el después, es el después */
+    notas.forEach(n=>{if(n.u&&!n.mom){const k=x=>x.u&&x.u.g===n.u.g&&x.u.piso===n.u.piso&&x.u.fila===n.u.fila;const ot=notas.filter(x=>x!==n&&k(x));n.mom=ot.some(x=>x.mom==='antes')&&!ot.some(x=>x.mom==='despues')?'despues':'antes';n.supuesto=true}});
+    CUIMP={pid,lista:notas,est:'',sueltas:imgs.length-usadas.size}}
+  catch(e){console.error('cuLee',e);CUIMP={pid,lista:[],est:'',err:'No se pudo leer el archivo. Exportá las notas desde la Mac (Archivo › Exportar como › Archivo Markdown) y elegí el .zip.'}}
+  avPinta(pid)}
+function cuImpHtml(pid){const I=CUIMP,cfg=cuCfg(avDe(pid));
+  const pie='',elegir=`<label class="btn pri">Elegir la carpeta<input type="file" webkitdirectory directory multiple hidden data-cuimpfile></label><label class="btn">Elegir un .zip<input type="file" accept=".zip,application/zip,.md,.markdown" multiple hidden data-cuimpfile></label>`;
+  if(!I.lista)return`<div class="cu-imp"><h4 class="aj-h4">Traer de Notas</h4><p class="muted" style="margin:0 0 8px">${esc(I.est||'')||`En la Mac, en Notas: elegí las notas, Archivo › Exportar como › Archivo Markdown. Se guarda una carpeta (o un .zip) con las notas y sus fotos: elegila acá. Primero te muestro lo que encontré, sin traer nada.`}</p><div class="actions">${I.est?'':elegir}<button type="button" class="btn ghost" data-cuimpx>Cancelar</button></div></div>`;
+  const ok=I.lista.filter(n=>n.u),no=I.lista.filter(n=>!n.u),fot=ok.reduce((s,n)=>s+n.fotos.length,0);
+  const ub=new Map();ok.forEach(n=>{const k=`${n.u.g}|${n.u.piso}|${n.u.fila}`;if(!ub.has(k))ub.set(k,{...n.u,antes:0,despues:0,pa:'',pd:''});const u=ub.get(k);u[n.mom]+=n.fotos.length||0;if(n.prob){if(n.mom==='despues')u.pd=n.prob;else u.pa=n.prob}});
+  ub.forEach(u=>{u.prob=(cuPendiente(u.pd)?u.pd:'')||(!u.despues?u.pa:'');u.obs=[u.despues&&u.pa?u.pa:'',u.pd&&!cuPendiente(u.pd)?u.pd:''].filter(Boolean).join(' · ')});
+  const U=[...ub.values()].sort((a,b)=>cuCmp(a.g,b.g)||cuCmp(a.piso,b.piso)||cuCmp(a.fila,b.fila));
+  if(I.corriendo||I.fin)return`<div class="cu-imp">${pie}<h4 class="aj-h4">Traer de Notas</h4><div class="ao-big" role="progressbar" aria-valuenow="${I.hecho||0}" aria-valuemax="${I.total||1}"><i style="width:${Math.round((I.hecho||0)/(I.total||1)*100)}%"></i></div><p class="hint">${esc(I.est||'')}</p>${I.fin?'<div class="actions"><button type="button" class="btn pri" data-cuimpx>Listo</button></div>':'<div class="actions"><button type="button" class="btn ghost" data-cuimpx>Cortar</button></div>'}</div>`;
+  return`<div class="cu-imp">${pie}<h4 class="aj-h4">Traer de Notas</h4>${I.err?`<p class="err">${esc(I.err)}</p>`:''}
+    <p style="margin:0 0 8px"><b>${ok.length} nota${ok.length===1?'':'s'}</b> de <b>${U.length} ubicaci${U.length===1?'ón':'ones'}</b>, con <b>${fot} foto${fot===1?'':'s'}</b>.${no.length?` ${no.length} nota${no.length===1?'':'s'} no ${no.length===1?'es':'son'} de ${esc(cfg.g.toLowerCase())}es y no se trae${no.length===1?'':'n'}.`:''}</p>
+    ${U.length?`<div class="cu-imp-l"><table><thead><tr><th>${esc(cfg.g)}</th><th>${esc(cfg.f)}</th><th>${esc(cfg.c)}</th><th>Antes</th><th>Después</th><th></th></tr></thead><tbody>${U.map(u=>`<tr><td>${esc(u.g)}</td><td>${esc(u.piso)}</td><td>${esc(u.fila)}</td><td>${u.antes||'—'}</td><td>${u.despues||'—'}</td><td>${u.prob?`<span class="cu-pr">${esc(u.prob)}</span>`:u.despues?`<span class="cu-okt">Pronta</span>${u.obs?` <span class="muted">· al llegar: ${esc(u.obs)}</span>`:''}`:''}</td></tr>`).join('')}</tbody></table></div>`:''}
+    ${ok.some(n=>n.supuesto)?`<p class="hint">${ok.filter(n=>n.supuesto).map(n=>`«${esc(n.tit)}» no dice si es el antes o el después: la tomo como ${n.mom==='antes'?'antes':'después'}.`).join(' ')}</p>`:''}
+    ${no.length?`<details class="more"><summary>Las que no se traen · ${no.length}</summary><p class="muted">${no.map(n=>esc(n.tit)).join(' · ')}</p></details>`:''}
+    <p class="hint">Las que tienen foto de después y ningún problema quedan prontas. Las notas de la Mac no se tocan.</p>
+    <div class="actions">${ok.length?`<button type="button" class="btn pri" data-cuimpok>Traer ${U.length} ubicaci${U.length===1?'ón':'ones'}</button>`:''}<button type="button" class="btn ghost" data-cuimpx>Cancelar</button></div></div>`}
+async function cuImporta(pid){const I=CUIMP;if(!I.lista||I.corriendo)return;if(!AS){toast('Necesitás permiso de edición para subir fotos.');return}
+  const cfg=cuCfg(avDe(pid)),ok=I.lista.filter(n=>n.u);I.corriendo=true;I.total=ok.reduce((s,n)=>s+n.fotos.length,0)||1;I.hecho=0;I.est='Subiendo fotos…';avPinta(pid);
+  const grupos=new Map();ok.forEach(n=>{const k=`${n.u.g}|${n.u.piso}|${n.u.fila}`;if(!grupos.has(k))grupos.set(k,[]);grupos.get(k).push(n)});let ubs=0,fallas=0;
+  const letras=new Set(cfg.lados);ok.forEach(n=>n.fotos.forEach(f=>String(f.lado||'').split('-').forEach(l=>{if(/^[A-Z]$/.test(l))letras.add(l)})));const lados=[...letras].sort();
+  for(const [k,ns] of grupos){if(I.cortar)break;const [g,piso,fila]=k.split('|');const nuevas={antes:[],despues:[]};let prob='',nota='',sub=0;const hayDesp=ns.some(n=>n.mom==='despues'&&n.fotos.length);
+    for(const n of ns){if(n.prob){if(n.mom==='despues'?cuPendiente(n.prob):!hayDesp)prob=[prob,n.prob].filter(Boolean).join(' · ');else nota=[nota,(n.mom==='despues'?'Después: ':'Al llegar: ')+n.prob].filter(Boolean).join('\n')}if(n.nota)nota=[nota,n.nota].filter(Boolean).join('\n');
+      for(const f of n.fotos){if(I.cortar)break;try{let b=await f.im.blob();const ty=cuTipoImg(f.im.name).toLowerCase();b=new File([b],decodeURIComponent(f.im.name.split('/').pop()),{type:ty==='png'?'image/png':/hei/.test(ty)?'image/heic':'image/jpeg'});
+        const s=await shrink(b);const up=await AS.upload(s,{type:s.type||'image/jpeg'});nuevas[n.mom].push({id:up.id,at:f.im.at||n.at||Date.now(),by:ME||'',lado:f.lado||'',imp:'notas'});sub++}
+        catch(x){fallas++;console.error('cuImporta foto',x)}I.hecho++;I.est=`Subiendo fotos… ${I.hecho} de ${I.total}`;cuImpPinta(pid)}}
+    const ya=avDe(pid).partidas.find(y=>cuEs(y)&&y.sector===g&&cuNum(y.piso)===piso&&cuNum(y.fila)===fila),nid=ya?ya.id:uid();
+    await avGuarda(pid,a=>{a.on=true;a.cuadro={...(a.cuadro||cfg),lados};let x=a.partidas.find(y=>y.id===nid);
+      if(!x){x={id:nid,cu:1,nombre:`${cfg.f} ${piso} · ${cfg.c} ${fila}`,sector:g,piso,fila,total:1,unidad:'u',hecho:0,fa:{antes:[],despues:[]},prob:'',tec:''};a.partidas.push(x)}
+      const f=cuFa(x);f.antes=[...f.antes,...nuevas.antes];f.despues=[...f.despues,...nuevas.despues];x.fa=f;if(prob&&!x.prob)x.prob=prob;if(nota&&!x.nota)x.nota=nota;
+      if(f.despues.length&&!(x.prob||'').trim()&&avPart(x)<1)x.hecho=1},{u:nid,tipo:'cuimp',n:sub});ubs++}
+  I.corriendo=false;I.fin=true;I.est=I.cortar?`Cortado: se trajeron ${ubs} ubicaciones.`:`Listo: ${ubs} ubicaciones y ${I.hecho-fallas} fotos.${fallas?` ${fallas} foto${fallas===1?'':'s'} no se pudo subir.`:''}`;avPinta(pid);toast(I.est)}
+function cuImpPinta(pid){const b=document.querySelector(`[data-avbox="${pid}"] .cu-imp`);if(!b)return;const i=b.querySelector('.ao-big i'),h=b.querySelector('.hint');if(i)i.style.width=Math.round(CUIMP.hecho/CUIMP.total*100)+'%';if(h)h.textContent=CUIMP.est}
+window.__cu={estado:cuEstado,titulo:cuTitulo,zip:cuZip,lee:cuLee,imp:()=>CUIMP,cfg:cuCfg};
+/* === fin 1.56 === */
+
 boot();
 })();
 
