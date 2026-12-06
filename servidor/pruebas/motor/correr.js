@@ -34,6 +34,15 @@ async function parte2d(b, base) {
   ok('Ondi 2D · «Numerar bocas» muestra la U contada desde abajo', np.txt.endsWith(np.esp), `${np.txt} (esperado ${np.esp})`);
   const hay = await p.$('[data-r=cq]'); let n = 0; if (hay) { await p.fill('[data-r=cq]', 'organizador'); await p.waitForTimeout(400); n = await p.evaluate(() => document.querySelectorAll('.red-cres button, .red-cres li').length); }
   ok('Ondi 2D · el buscador de componentes encuentra «organizador»', n > 0, n + ' resultados');
+  const rv = await p.evaluate(() => { const R = OndiRed.revisar(__H, ['RK-01']), k = new Set(R.L.map(x => x.k)); return { k: [...k], t: R.L.filter(x => ['fuente1', 'tapas', 'pesado'].includes(x.k)).map(x => x.t) }; });
+  ok('Revisión · marca las dos fuentes del core en la misma regleta', rv.k.includes('fuente1'), rv.t.join(' | '));
+  ok('Revisión · marca los huecos sin tapa ciega', rv.k.includes('tapas'));
+  ok('Revisión · la UPS abajo no se marca como pesada arriba', !rv.k.includes('pesado'));
+  await p.evaluate(() => { __V.sel = ['pdu']; OndiRed.pintar(document.getElementById('box'), __H, __V); }); await p.waitForTimeout(300); const sr = await p.$('.red-pent select[data-k="rama"]');
+  if (sr) { await sr.selectOption('A'); await p.waitForTimeout(300); } const rama = await p.evaluate(() => ((__W.cabs['RK-01'].ports.pdu || {}).ent || {}).rama);
+  ok('Energía · la regleta guarda su rama (A/B)', rama === 'A', 'rama ' + rama);
+  const de = await p.$('.red-pent select[data-k="de"]'); if (de) { await de.selectOption('pared'); await p.waitForTimeout(300); } const de2 = await p.evaluate(() => ((__W.cabs['RK-01'].ports.pdu || {}).ent || {}).de);
+  ok('Energía · «Se alimenta de» se guarda', de2 === 'pared', 'de ' + de2);
   ok('Ondi 2D · sin errores en la página', !errs.length, errs.slice(0, 2).join(' | ')); await p.close(); }
 
 // el rack se ve: desde la cámara, lo primero que se toca camino al centro del rack es el rack (nada de paredes, muebles ni el muñeco en el medio)
