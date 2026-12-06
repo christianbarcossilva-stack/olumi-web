@@ -368,6 +368,10 @@ html[data-tema=oscuro] .ins-p{box-shadow:inset 0 1px 0 var(--ih),0 24px 60px -16
 .ins-mov{margin-top:10px}.ins-mov .ins-b{height:34px}
 html.inspector canvas.lleva{cursor:grabbing}
 @media (max-width:759px){.ins-aviso{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
+.ins-con{position:absolute;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:8px 8px 8px 14px;border-radius:14px!important;font-size:13px;line-height:1.35;max-width:min(680px,calc(100vw - 32px));z-index:7}
+.ins-con span{display:inline-flex;align-items:center;gap:8px;flex:1 1 auto;min-width:0}.ins-con span svg{flex:none;color:var(--acc)}.ins-con .ins-b{flex:none;white-space:nowrap}
+.minsp.conectando .ins-aviso{bottom:calc(84px + env(safe-area-inset-bottom,0px))}.minsp.conectando canvas,.minsp.conectando{cursor:crosshair}
+@media (max-width:759px){.ins-con{bottom:calc(84px + env(safe-area-inset-bottom,0px));flex-wrap:wrap}.minsp.conectando .ins-aviso{bottom:calc(150px + env(safe-area-inset-bottom,0px))}}
 /* inspector: Editar igual que el de la maqueta */
 .ins-editar{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:12px;border:0;background:var(--acc);color:var(--acc-ink);font-weight:700;font-size:13.5px;margin-right:4px}
 .ins-editar[aria-pressed="true"]{box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 30%,transparent)}

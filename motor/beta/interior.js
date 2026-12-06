@@ -130,7 +130,7 @@ export function gabineteDoc(g, p, D, ctx, o) { const { b, z0, chapaM, pieza, tra
   for (const yy of [HH * 0.32, -HH * 0.32]) { const tr = sombra(new THREE.Mesh(CUBO, traba)); tr.scale.set(0.035, 0.06, 0.012); tr.position.set(-A + 0.05, yy, 0.018); piv.add(tr);
     const bi = sombra(new THREE.Mesh(CUBO, pieza)); bi.scale.set(0.018, 0.08, 0.03); bi.position.set(0.004, yy * 1.08, 0.0); piv.add(bi); }
   if (D.mat === 'plas') { const bu = new THREE.MeshStandardMaterial({ color: '#2b2f33', roughness: 0.85 }); for (const [x, y, w, h] of [[-A / 2, HH / 2 - 0.02, A - 0.03, 0.01], [-A / 2, -HH / 2 + 0.02, A - 0.03, 0.01], [-0.02, 0, 0.01, HH - 0.03], [-A + 0.02, 0, 0.01, HH - 0.03]]) { const j = new THREE.Mesh(CUBO, bu); j.scale.set(w, h, 0.004); j.position.set(x, y, -0.002); piv.add(j); } }
-  const ab = ctx.abiertaCab ? ctx.abiertaCab(p) : false; piv.rotation.y = ab ? 1.9 : 0; const raiz = g.parent || g; piv.userData.cerr = 'puerta'; raiz.userData.hoja = { piv, ang: 1.9, eje: 'y', alto: HH, ancho: A, lado: -1 }; raiz.userData.eqDoc = piezas; raiz.userData.docCables = D.cables || []; raiz.userData.sinAplanar = true; return g; }
+  const ab = ctx.abiertaCab ? ctx.abiertaCab(p) : false; piv.rotation.y = ab ? 1.9 : 0; const raiz = g.parent || g; piv.userData.cerr = 'puerta'; raiz.userData.hoja = { piv, ang: 1.9, eje: 'y', alto: HH, ancho: A, lado: -1 }; raiz.userData.eqDoc = piezas; raiz.userData.docCables = D.cables || []; raiz.userData.bocas = { PT, g }; raiz.userData.sinAplanar = true; return g; }
 
 // ---------- rack ----------
 // a, f: ancho y fondo del rack (m); y0: donde empieza la U de abajo; cap: U; zf: plano de los parantes de adelante
@@ -219,5 +219,5 @@ export function rackDoc(g, p, D, ctx, o) { const { a, f, h, clase } = o, cap = D
       const y0 = Math.min(lejos, piso ? b + 0.1 : b + h - 0.1), y1 = Math.max(lejos, piso ? b + 0.1 : b + h - 0.1); for (let y = y0 + 0.08; y < y1; y += 0.2) { const ab = new THREE.Mesh(new THREE.TorusGeometry(R + 0.0015, 0.0035, 6, 18), M_ABR); ab.rotation.x = Math.PI / 2; ab.position.set(xs, y, zR); ab.userData.cable = 1; ab.userData.boa = 1; g.add(ab); } }
     // ranura con cepillo en el piso del rack (atrás), por donde entra el cableado cuando viene de abajo
     if (clase !== 'abierto') { const fl = clase === 'pared' ? b + 0.012 : b + 0.06, cep = new THREE.MeshStandardMaterial({ color: '#0c0d0f', roughness: 1 }); caja(xs - 0.06, fl, zR - 0.04, xs + 0.14, fl + 0.004, zR + 0.04, cep).userData.cerr = 'piso'; } }
-  const raiz = g.parent || g; raiz.userData.eqDoc = piezas; raiz.userData.docCables = D.cables || []; raiz.userData.eqG = EG; raiz.userData.rackU = { cap, yTop, U, zf, zb }; raiz.userData.sinAplanar = true; return g; }
+  const raiz = g.parent || g; raiz.userData.eqDoc = piezas; raiz.userData.docCables = D.cables || []; raiz.userData.bocas = { PT, g }; raiz.userData.eqG = EG; raiz.userData.rackU = { cap, yTop, U, zf, zb }; raiz.userData.sinAplanar = true; return g; }
 const dec = n => String(Math.round(n * 10) / 10).replace('.', ',');

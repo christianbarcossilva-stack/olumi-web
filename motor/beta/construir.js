@@ -8,7 +8,7 @@
 //                 que se mueve con todo lo que tiene adentro (Alt lo mueve solo) y gira con R , y .
 // Imán: las puntas se pegan a esquinas y paredes que ya existen y, si no, a la grilla de 25 cm (Alt: libre).
 import { THREE } from './nucleo.js?v=23';
-import { ABERTURAS, PAREDES, areaSig, centro, cotaEn, nivelDe } from './piezas.js?v=109';
+import { ABERTURAS, PAREDES, areaSig, centro, cotaEn, nivelDe } from './piezas.js?v=110';
 
 export function construir(M) {
   const { motor, TIPOS, objs } = M, esMuro = p => !!p && (p.t === 'pared' || p.t === 'recinto');

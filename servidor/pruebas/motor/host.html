@@ -15,7 +15,11 @@ if (/^#2d/.test(location.hash)) { window.__V = { cid: 'RK-01' }; OndiRed.pintar(
 else {
   window.__ondiMaqueta = { state: { escena: __ESC }, role: 'inst', tema: TEMA, park: 'Parque de prueba', ir: Q.get('abrir') ? 'RK-01' : undefined, irAbrir: !!Q.get('abrir'), save() {}, abrirDoc: () => {},
     docCab: id => Promise.resolve(__W.cabs[id] ? OndiRed.rack3d(__H, id) : null).then(D => { if (D) D.ver = 'prueba'; return D; }), capRack: id => __W.cabs[id] ? __W.cabs[id].cap : null,
-    revision: () => null, eqVivo: () => null, moverEq: (cid, iid, u) => { const it = __W.cabs[cid].items.find(o => o.iid === iid); it.u = u; return true; } };
+    revision: () => null, eqVivo: () => null, moverEq: (cid, iid, u) => { const it = __W.cabs[cid].items.find(o => o.iid === iid); it.u = u; return true; },
+    enlaces: cid => JSON.parse(JSON.stringify((__W.cabs[cid] || {}).links || [])),
+    conectar: (cid, a, b) => { const L = OndiRed.enlazar(__W.cabs[cid], a, b); if (!Array.isArray(L)) return L; __W.cabs[cid].links = L; return true; },
+    desconectar: (cid, iid, pid) => { const L = OndiRed.desenlazar(__W.cabs[cid], iid, pid); if (!Array.isArray(L)) return L; __W.cabs[cid].links = L; return true; },
+    ponerEnlaces: (cid, L) => { __W.cabs[cid].links = JSON.parse(JSON.stringify(L)); return true; } };
   document.getElementById('box').remove();
   const f = document.createElement('iframe'); f.id = 'mf'; f.src = '/motor/beta/?app=ondi&v=prueba'; document.body.appendChild(f);
 }
