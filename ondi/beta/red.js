@@ -956,11 +956,11 @@ const cableCampos = (o, q, a, b) => `<div class="red-sec">Cable de poder</div><d
 // de dónde se alimenta una regleta o una UPS: una salida de UPS o una toma de pared (tablero, línea, llave)
 function entHTML(c, it, ed) { const q = (c.ports[it.iid] || {}).ent || {}, ups = c.items.filter(x => tb(x) === 'ups' && x !== it), de = q.de || '';
   const txt = de === 'ups' ? (itemDe(c, q.ups) ? nomIt(itemDe(c, q.ups)) + (q.sal ? ' · salida ' + q.sal : '') : 'UPS sin elegir') : de === 'pared' ? ['Toma de pared', q.toma, q.tab && 'tablero ' + q.tab, q.lin && 'línea ' + q.lin, q.llave && 'llave ' + q.llave].filter(Boolean).join(' · ') : '';
-  if (!ed) return fila('Se alimenta de', txt ? esc(txt) + (cableTxt(q) ? '<br><span class="red-mut">' + esc(cableTxt(q)) + '</span>' : '') : '<span class="red-mut">sin anotar</span>');
-  let h = `<div class="red-sec">Se alimenta de</div>${campo('Desde', sel('ent', 'de', de, [...(ups.length ? [['ups', 'Una UPS de este rack']] : []), ['pared', 'Toma de pared o tablero']], 'Sin anotar'))}`;
-  if (de === 'ups') h += `<div class="red-g2">${campo('UPS', sel('ent', 'ups', q.ups, ups.map(x => [x.iid, nomIt(x) + ' · U' + x.u]), 'Elegí'))}${campo('Salida de la UPS', inp('ent', 'sal', q.sal, 'inputmode="numeric" maxlength="3" placeholder="Ej.: 3"'))}</div>`;
+  if (!ed) return fila('Se alimenta de', txt || q.rama ? esc([txt, q.rama && 'rama ' + q.rama].filter(Boolean).join(' · ')) + (cableTxt(q) ? '<br><span class="red-mut">' + esc(cableTxt(q)) + '</span>' : '') : '<span class="red-mut">sin anotar</span>');
+  let h = `<div class="red-sec">Se alimenta de</div>${campo('Desde', sel('ent', 'de', de, [...(ups.length ? [['ups', 'Una UPS de este rack']] : []), ['pared', 'Toma de pared o tablero']], 'Sin anotar'))}${campo('Rama de energía', sel('ent', 'rama', q.rama || '', [['A', 'Rama A'], ['B', 'Rama B']], 'Sin rama'))}`;
+  if (de === 'ups') h += `<div class="red-g2">${campo('UPS', sel('ent', 'ups', q.ups, ups.map(x => [x.iid, nomIt(x) + ' · ' + uTx(c, x.u, (CAT[x.type] || {}).U || 1)]), 'Elegí'))}${campo('Salida de la UPS', inp('ent', 'sal', q.sal, 'inputmode="numeric" maxlength="3" placeholder="Ej.: 3"'))}</div>`;
   if (de === 'pared') h += `<div class="red-g2">${campo('Tablero', inp('ent', 'tab', q.tab, 'maxlength="40" placeholder="Ej.: TG planta baja"'))}${campo('Línea o circuito', inp('ent', 'lin', q.lin, 'maxlength="30" placeholder="Ej.: L3 · fase R"'))}${campo('Llave', inp('ent', 'llave', q.llave, 'maxlength="30" placeholder="Ej.: térmica 2×16 A"'))}${campo('Toma', inp('ent', 'toma', q.toma, 'maxlength="30" placeholder="Ej.: T-12"'))}</div>`;
-  return de ? h + cableCampos('ent', q, 'Punta de la UPS o la pared', 'Punta de ' + (tb(it) === 'ups' ? 'la UPS' : 'la regleta')) : h; }
+  return '<div class="red-pent">' + (de ? h + cableCampos('ent', q, 'Punta de la UPS o la pared', 'Punta de ' + (tb(it) === 'ups' ? 'la UPS' : 'la regleta')) : h) + '</div>'; }   // red-pent: lo de la energía se guarda en el equipo (no es el formulario de entrada de fibra, que también usa «ent»)
 const opt = (v, t, cur) => `<option value="${esc(v)}" ${String(cur || '') === String(v) ? 'selected' : ''}>${esc(t)}</option>`;
 const campo = (t, h, cls) => `<label class="red-f ${cls || ''}"><span>${t}</span>${h}</label>`;
 const inp = (o, k, v, extra) => `<input data-r="set" data-o="${o}" data-k="${k}" value="${esc(v == null ? '' : v)}" ${extra || ''}>`;
@@ -1230,10 +1230,31 @@ const REV = { dupet: ['crit', 'Etiquetas repetidas en el mismo rack', 'Dos cable
   gar: ['warn', 'Garantías vencidas o por vencer', 'Para reclamar o presupuestar el recambio a tiempo.'],
   toma: ['warn', 'Equipos sin toma anotada', 'El rack tiene regleta y no dice en qué toma está enchufado.'],
   anotar: ['warn', 'Equipos que el switch ve y no están anotados', 'Hay bocas vacías en la documentación con un equipo conectado: se anotan con un toque en «Para anotar».'],
+  fuente1: ['crit', 'Fuentes redundantes en la misma rama', 'TIA-942: un equipo con dos fuentes tiene que tomar energía de dos regletas de ramas distintas (A y B, otra UPS u otra línea). Si las dos van a la misma, un solo corte lo apaga.'],
+  upscarga: ['crit', 'UPS con más carga de la que conviene', 'La carga estimada del rack pasa el 80 % de la UPS: queda sin margen para arrancar equipos y la batería dura menos.'],
+  tapas: ['warn', 'U libres sin tapa ciega entre equipos', 'TIA-942: por los huecos el aire caliente de atrás vuelve al frente y calienta los equipos. Se cierran con tapas ciegas.'],
+  sinorg: ['warn', 'Patcheras o switches sin organizador al lado', 'TIA-569 e ISO/IEC 14763-2: los patch cords van por un organizador horizontal pegado, sin colgar ni doblarse de más.'],
+  orglleno: ['warn', 'Organizadores demasiado llenos', 'TIA-569: un organizador no debería pasar del 60 % de llenado (unos 48 patch cords por U); más lleno aprieta los cables y no deja pasar el aire.'],
+  pesado: ['warn', 'UPS en la parte de arriba del rack', 'Lo pesado (UPS y baterías) va abajo: el rack queda estable y se saca sin riesgo.'],
   dupet2: ['warn', 'Etiquetas que se repiten en otro rack', 'Conviene que cada rack tenga su prefijo (por ejemplo E7-01) para que una etiqueta sea única en todo el lugar.'],
   sinet: ['falta', 'Cables sin etiqueta'], sinm: ['falta', 'Cables sin metros'], sincat: ['falta', 'Cables sin categoría'], sincert: ['falta', 'Cables sin certificar'], sindb: ['falta', 'Hilos de fibra sin pérdida medida'], eqdat: ['falta', 'Equipos sin modelo o sin número de serie'], rsite: ['falta', 'Racks sin site'] };
 // una boca está documentada cuando su recorrido termina en un equipo o destino anotado, pasa por una fibra o llega al puerto de otro equipo; un patch cord a una patchera vacía todavía no dice nada
 const docu = (H, ch) => ch.length > 1 && (ch.some(x => x.t === 'eq' || x.t === 'fo') || ch.filter(x => x.t === 'p' && !esPP(itemDe(H.cabs[x.cid], x.iid))).length > 1);
+// normas del armado del rack (TIA-942, TIA-569, ISO/IEC 14763-2): huecos sin tapa, organizadores, fuentes redundantes y la UPS
+function normas(H, c, cid, todos, add) { const UU = it => (CAT[it.type] || {}).U || 1, pre = todos ? cid + ' · ' : '', fr = c.items.filter(it => CAT[it.type] && ladoDe(it) !== 't' && it.u).sort((a, b) => a.u - b.u);
+  if (fr.length) { const occ = new Set(); for (const it of fr) for (let u = it.u; u < it.u + UU(it); u++) occ.add(u); const top = fr[0].u, bot = Math.max(...fr.map(it => it.u + UU(it) - 1)), hue = [];
+    for (let u = top; u <= bot; u++) if (!occ.has(u)) { let n = 0; while (u + n <= bot && !occ.has(u + n)) n++; hue.push([u, n]); u += n - 1; }
+    const nh = hue.reduce((s, h) => s + h[1], 0); if (nh) add('tapas', cid, pre + hue.slice(0, 4).map(h => uTx(c, h[0], h[1])).join(', ') + (hue.length > 4 ? '…' : ''), nh); }
+  const orgs = fr.filter(it => tb(it) === 'org'), pega = it => orgs.some(o => o.u <= it.u + UU(it) && o.u + UU(o) >= it.u - 0), cuantos = it => (c.links || []).filter(l => l[0][0] === it.iid || l[1][0] === it.iid).length;
+  for (const it of fr) { if (!(esPP(it) || esSW(it))) continue; const n = cuantos(it); if (n >= 6 && !pega(it)) add('sinorg', cid + '|' + it.iid, pre + nomIt(it) + ': ' + n + ' patch cords'); }
+  if (orgs.length) { const uso = new Map(); for (const l of c.links || []) { const a = itemDe(c, l[0][0]), b = itemDe(c, l[1][0]); if (!a || !b || !a.u || !b.u) continue; const m = (a.u + b.u) / 2, o = orgs.reduce((x, y) => Math.abs(y.u - m) < Math.abs(x.u - m) ? y : x, orgs[0]); uso.set(o, (uso.get(o) || 0) + 1); }
+    for (const [o, n] of uso) { const cap = 48 * UU(o); if (n > cap) add('orglleno', cid + '|' + o.iid, `${pre}${nomIt(o)} (${uTx(c, o.u, UU(o))}): ~${n} patch cords, entran ${cap}`); } }
+  const rama = p => { const e = (c.ports[p.iid] || {}).ent || {}; return e.rama ? 'r:' + e.rama : e.de === 'ups' && e.ups ? 'u:' + e.ups : e.de === 'pared' ? 'p:' + [e.tab, e.lin, e.llave].join('|') : 'x:' + p.iid; }, fuentes = new Map();
+  for (const p of c.items.filter(x => tb(x) === 'pdu')) for (const t in c.ports[p.iid] || {}) { const q = c.ports[p.iid][t]; if (t !== 'ent' && q && q.pw) { if (!fuentes.has(q.pw)) fuentes.set(q.pw, []); fuentes.get(q.pw).push(p); } }
+  for (const [iid, P] of fuentes) { if (P.length < 2 || new Set(P.map(rama)).size > 1) continue; const it = itemDe(c, iid); if (it) add('fuente1', cid + '|' + iid, `${pre}${nomIt(it)}: ${P.length} fuentes en ${new Set(P).size > 1 ? 'regletas de la misma rama' : nomIt(P[0])}`); }
+  for (const u of c.items.filter(x => tb(x) === 'ups' && x.u)) { if (u.u + UU(u) - 1 <= c.cap / 2) add('pesado', cid + '|' + u.iid, pre + nomIt(u) + ' en la ' + uTx(c, u.u, UU(u)));
+    const va = /([\d.,]+)\s*(k?)VA/i.exec([u.modelo, u.name, (CAT[u.type] || {}).n].filter(Boolean).join(' ')); if (!va) continue; const cap = parseFloat(va[1].replace(',', '.')) * (va[2] ? 1000 : 1) * 0.7, w = c.items.filter(x => x !== u).reduce((s, x) => s + (info3d(c, x).w || 0), 0);
+    if (w > cap * 0.8) add('upscarga', cid + '|' + u.iid, `${pre}${nomIt(u)}: ~${Math.round(w)} W de ~${Math.round(cap)} W (${Math.round(w / cap * 100)} %)`); } }
 function revisar(H, cids) { const L = [], add = (k, v, t, n) => L.push({ k, v, t, n: n || 1 }), en = new Set(cids), todos = cids.length >= Object.keys(H.cabs).length, campo = campoL(H); let tot = 0, ok = 0; const cta = (...xs) => xs.forEach(x => { tot++; if (x) ok++; });
   // en todo el cliente: etiquetas, IP y MAC repetidas, y a qué boca llega cada equipo
   const et = {}, ip = {}, mac = {}, boca = {}, ano = (m, k, x) => { if (k) (m[k] = m[k] || []).push(x); };
@@ -1264,6 +1285,7 @@ function revisar(H, cids) { const L = [], add = (k, v, t, n) => L.push({ k, v, t
         if (q) { const ch = cadena(H, cid, it.iid, P.id), d = docu(H, ch), x = choca(H, c, cid, it, P.id); if (x) add('choca', vp, np + ': ' + x);
           if (d && q.op !== 1 && q.adm !== 2) add('sinenl', vp, np + (q.cambio ? ' · ' + hace(q.cambio) : '')); if (q.op === 1 && q.err > 0) add('err', vp, np + ': ' + q.err + ' errores');
           if (p.vlan && q.vlan && parseInt(p.vlan, 10) > 0 && parseInt(p.vlan, 10) !== q.vlan) add('vlan', vp, `${np}: anotada ${parseInt(p.vlan, 10)}, en el switch ${q.vlan}`); if (!d && sugerencia(H, c, cid, it, P.id)) nAn++; } } }
+    if (!c.dim) normas(H, c, cid, todos, add);
     for (const k in F) if (F[k]) add(k, (k === 'sindb' ? 'fib:' : 'plan:') + cid, todos ? cid : k === 'sindb' ? 'Completar en Fibras' : 'Completar en la planilla', F[k]); if (nAn) add('anotar', cid, todos ? cid : 'Ir a «Para anotar»', nAn);
     for (const x of campo) { if (boca[x.id]) { if (boca[x.id].cid !== cid) continue; } else if (!(todos ? cid === cids[0] : x.site && x.site === siteRack(H, cid))) continue; const n = x.id + (x.nombre ? ' · ' + x.nombre : ''), v = (boca[x.id] || {}).v || 'eq';
       cta(boca[x.id]); if (!boca[x.id]) add('suelto', 'eq', n + (x.site ? ' · ' + x.site : '')); if (garTxt(x.gar)) add('gar', v, n + ': garantía ' + garTxt(x.gar));
@@ -1412,7 +1434,7 @@ function evento(el, e) { const { H, V } = el.__red, t = e.target, c = H.cabs[V.c
     if (t.dataset.r === 'cq') { V.cq = t.value; const r = el.querySelector('.red-cres'), ad = el.querySelector('.red-add'); if (ad) ad.classList.toggle('busca', !!V.cq); if (r) r.innerHTML = compLista(V.cq ? compBusca(V.cq, !!c.dim) : galCats(V, !!c.dim).L, !!c.dim); return; }
     if (t.dataset.r === 'mq') { V.mq = t.value; const r = el.querySelector('.red-mres'); const rt = !!(r && r.dataset.rt); if (r) r.innerHTML = modLista(modBusca(V.mq, V.mm, rt), r.dataset.mr, r.dataset.cur); for (const c of el.querySelectorAll('.red-mp2 .red-chips button')) { const i = c.querySelector('i'); if (i) i.textContent = modBusca(V.mq, c.dataset.v, rt).length; } } return; }
   if (e.type === 'change') { const k = t.dataset.r; if (k === 'rack') { V.cid = t.value; V.sel = null; V.linking = false; if (H.abrir) H.abrir(V.cid); R(); return; }
-    if (k !== 'set' || !H.editar()) return; if (t.dataset.o === 'ent') { (V.ent = V.ent || {})[t.dataset.k] = t.value.trim(); V._mismo = true; R(); return; } aplicar(H, V, t.dataset.o, t.dataset.k, t.value.trim(), t.dataset.id); G(); return; }
+    if (k !== 'set' || !H.editar()) return; if (t.dataset.o === 'ent' && !t.closest('.red-pent')) { (V.ent = V.ent || {})[t.dataset.k] = t.value.trim(); V._mismo = true; R(); return; } aplicar(H, V, t.dataset.o, t.dataset.k, t.value.trim(), t.dataset.id); G(); return; }
   const a = t.closest('[data-r]'), p = t.closest('[data-rp]'), it = t.closest('[data-it]');
   if (a && !/^(INPUT|SELECT)$/.test(a.tagName)) { const k = a.dataset.r, v = a.dataset.v || ''; e.preventDefault();
     if (k === 'blq') { const sec = a.closest('.red-blq'), b = sec && sec.lastChild, C = V.cerr || (V.cerr = blqLeer()), ab = b.hidden; C[v] = !ab; blqGuardar(C);

@@ -11,7 +11,9 @@
   let u = 1; const items = [];
   for (const [iid, type, name, salto] of lista) { if (!CAT[type]) continue; u += salto; items.push(Object.assign({ iid, type, u }, name ? { name } : {})); u += CAT[type].U || 1; }
   const links = [[['ff', 'f1'], ['core', 's1']], [['ff', 'f3'], ['core', 's2']], [['pa', 'p1'], ['s1', 'p1']], [['pa', 'p2'], ['s1', 'p2']], [['pb', 'p1'], ['s2', 'p1']]];
-  const W = { fibs: [], campo: [], cabs: { 'RK-01': { cap: 42, nombre: 'Rack de prueba', lugar: 'Sala técnica', items, links, ports: {} } } };
+  // energía: el SW-CORE tiene dos fuentes y las dos van a la misma regleta (la revisión lo tiene que marcar)
+  const ports = { pdu: { t1: { pw: 'core' }, t2: { pw: 'core' }, t3: { pw: 's1' } } };
+  const W = { fibs: [], campo: [], cabs: { 'RK-01': { cap: 42, nombre: 'Rack de prueba', lugar: 'Sala técnica', items, links, ports } } };
   const H = { cabs: W.cabs, fibs: W.fibs, editar: () => /ed/.test(location.hash), aviso: m => { window.__aviso = m; }, cliente: () => 'Parque de prueba', devs: () => [], reales: () => [],
     guardar: () => { window.__guardado = (window.__guardado || 0) + 1; }, ir: () => {}, cerrar: () => {}, largo: F => F.largo || 0, lugarDe: () => '', sites: () => [],
     titulo: cid => ({ t: 'Rack ' + cid, s: W.cabs[cid].cap + 'U' }), racks: () => Object.keys(W.cabs).map(k => [k, k]), campo: () => W.campo, modelos: () => [], vivo: () => null, vivoAyuda: '', trafico: async () => [] };
