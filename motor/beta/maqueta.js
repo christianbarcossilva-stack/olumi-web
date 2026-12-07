@@ -444,7 +444,15 @@ export async function abrirMaqueta(o) {
   function irLugar(L) { const q = E.piezas.find(p => p.nombre === L && ['galpon', 'modulo', 'edificio', 'alero', 'recinto'].includes(p.t)); if (!q) { motor.vista(); return; } const [x, z] = centro(q), v = { ...TIPOS[q.t].def, ...q };
     const tam = q.pts ? Math.max(...q.pts.map(k => Math.hypot(k[0] - x, k[1] - z))) * 2 : Math.max(v.ancho || 10, v.fondo || 10); motor.ir({ tx: x, tz: z, d: Math.max(18, tam * 1.3) }); }
   $('#bvista').onclick = () => motor.vista();
-  let antes = null; $('#bplano').onclick = () => { const b = $('#bplano'), on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); if (on) { antes = { pitch: motor.C.pitch, yaw: motor.C.yaw }; motor.ir({ pitch: 1.45, yaw: Math.round(motor.C.yaw / (Math.PI / 2)) * Math.PI / 2 }, 0.6); } else motor.ir(antes || { pitch: 0.7 }, 0.6); };
+  // planta 2D recta (Los Sims, tecla T): la cámara mira derecho para abajo con un lente muy cerrado desde más lejos, así las paredes no se abren en perspectiva.
+  // Se ve igual de grande; al inclinar la vista, caminar o abrir un rack vuelve sola a la vista normal.
+  const P2 = { on: false, fov0: motor.cam.fov, fov: 6 }, KF = () => Math.tan(P2.fov0 * Math.PI / 360) / Math.tan(P2.fov * Math.PI / 360);
+  function planta2d(on, volver = true) { if (on === P2.on) return; const C = motor.C, k = KF(), b = $('#bplano'); P2.on = on; P2.t = performance.now(); b.setAttribute('aria-pressed', on);
+    if (on) { P2.antes = { pitch: C.pitch, yaw: C.yaw, pmax: C.pmax, min: C.min, max: C.max }; motor.cam.fov = P2.fov; C.d *= k; C.min *= k; C.max = Math.min(C.max * k, 5000); C.pmax = 1.565; motor.cam.updateProjectionMatrix(); motor.ir({ pitch: 1.565, yaw: Math.round(C.yaw / (Math.PI / 2)) * Math.PI / 2 }, 0.5); }
+    else { const A = P2.antes || {}; motor.cam.fov = P2.fov0; C.d /= k; C.min = A.min ?? C.min / k; C.max = A.max ?? C.max / k; C.pmax = A.pmax ?? 1.45; C.pitch = Math.min(C.pitch, C.pmax); motor.cam.updateProjectionMatrix(); if (volver) motor.ir({ pitch: A.pitch ?? 0.7, yaw: A.yaw ?? C.yaw }, 0.5); }
+    motor.dirty = true; }
+  $('#bplano').onclick = () => planta2d(!P2.on);
+  motor.cada.push(() => { if (P2.on && performance.now() - P2.t > 900 && (motor.caminando || INS.on() || motor.C.pitch < 1.3)) planta2d(false, !(motor.caminando || INS.on())); return false; });
   $('#bfull').onclick = () => pantalla(!(document.fullscreenElement || document.documentElement.classList.contains('mfull')));
   function pantalla(on) { if (host && host.juego) { host.juego(on); document.documentElement.classList.toggle('mfull', on); return; } const d = document.documentElement;
     if (on && d.requestFullscreen) d.requestFullscreen().catch(() => d.classList.add('mfull')); else if (!on && document.fullscreenElement) document.exitFullscreen(); else d.classList.toggle('mfull', on); }
