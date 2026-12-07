@@ -14,14 +14,14 @@
 //   host.alTocar(pieza, [x, z])  mirando (sin editar ni recorrer), un toque: si devuelve true, la app se queda con él y la maqueta no abre la ficha
 //   host.paredes     vista de paredes al abrir: 'alta' (si no dice), 'corte' (cortadas para ver adentro, como una maqueta de arquitecto) o 'baja'
 import { THREE, crearMotor } from './nucleo.js?v=24';
-import { TIPOS, GRUPOS, armarPieza, centro, altoDe, matSuelo, matAgua, andenesDe, nivelesDe, rampasDe, ABERTURAS, areaSig, ACCESOS, ACC, CERRADURAS, claseAcceso, colorAcceso, AMB, cotaEn, cajones, ALTO_PLANTA, altoPlanta, nivelDe, NOM_PLANTA, postesDe, uRack, U_RACK, muebleCaja, MUEBLE_PARED } from './piezas.js?v=114';
+import { TIPOS, GRUPOS, armarPieza, centro, altoDe, matSuelo, matAgua, andenesDe, nivelesDe, rampasDe, ABERTURAS, areaSig, ACCESOS, ACC, CERRADURAS, claseAcceso, colorAcceso, AMB, cotaEn, cajones, ALTO_PLANTA, altoPlanta, nivelDe, NOM_PLANTA, postesDe, uRack, U_RACK, muebleCaja, MUEBLE_PARED, mueblesListos } from './piezas.js?v=115';
 import { ve, dominio, DOMINIOS } from '../plano.js?v=3';
 import { svg } from './iconos.js?v=6';
 import { inspector } from './inspector.js?v=14';
-import { construir } from './construir.js?v=82';
+import { construir } from './construir.js?v=83';
 import { juego } from './juego.js?v=10';
 import { recorrer } from './recorrer.js?v=31';
-import { transito } from './transito.js?v=81';
+import { transito } from './transito.js?v=82';
 import { extras } from './extras.js?v=5';
 
 const $ = (s, r = document) => r.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -674,6 +674,7 @@ export async function abrirMaqueta(o) {
   motor.alMenu = e => { if (cancelarAgarre()) return; if (motor.mirando) { if (!ED.on) return; if (MED.p) { finMedir(); return; } if (CON.cancelar()) return; if (ED.colocar || ED.linea) { cancelar(); return; } if (CON.sub) { CON.sub = null; info(); return; } if (SEL) { elegir(null); return; } if (ED.h !== 'mano') herramienta('mano'); return; }
     if ((RC.R.on && !ED.on) || ED.colocar || ED.linea || CON.T.h) return; const h = hallar(e), p = motor.enPiso(e.clientX, e.clientY), T = h && TIPOS[h.p.t], its = [];
     if (h) { elegir(h.p); its.push({ n: 'Enfocar', ic: 'enfocar', f: () => elegir(h.p, true) }); if (h.p.t === 'camara' && !RC.R.on) its.push({ n: 'Ver desde esta cámara', ic: 'ojo', f: () => XT.verCamara(h.p) }); if (T.protegido && host && host.abrirDoc) its.push({ n: 'Abrir documentación', ic: 'doc', f: () => host.abrirDoc(h.p) });
+      if (ED.on && h.p.t === 'recinto' && !h.p.candado) { const R = h.p, cx = e.clientX, cy = e.clientY; its.push({ n: 'Amueblar…', ic: 'catalogo', f: () => setTimeout(() => menu(AMB.map(([k, n]) => ({ n, ic: 'catalogo', f: () => amueblar(R, k) })), cx, cy), 0) }, '-'); }
       if (ED.on && h.p.t === 'columna') its.push({ n: 'Sumar una cámara a la columna', ic: 'ojo', f: () => adosar(h.p, 'camara') }, { n: 'Sumar Wi-Fi a la columna', ic: 'equipos', f: () => adosar(h.p, 'ap') }, '-');
       if (ED.on) its.push({ n: h.p.candado ? 'Sacar candado' : 'Poner candado', ic: 'candado', f: () => { if (h.p.candado) delete h.p.candado; else h.p.candado = true; cambio(); info(); puntos(); } }, { n: 'Propiedades', ic: 'ajustes', f: () => { UI.abierta = true; info(); } }, { n: 'Duplicar', ic: 'duplicar', k: 'Ctrl D', f: duplicar }, { n: 'Girar 90°', ic: 'girar', k: 'R', f: () => girarSel(Math.PI / 2) }, '-', { n: 'Sacar', ic: T.protegido ? 'candado' : 'borrar', k: 'Supr', peligro: true, f: () => sacar(h.p) }); }
     else if (ED.on) { its.push({ n: 'Catálogo', ic: 'catalogo', k: 'Tab', f: () => catalogo(true) }); if (copia) its.push({ n: 'Pegar', ic: 'duplicar', k: 'Ctrl V', f: pegarCopia });
@@ -759,6 +760,35 @@ export async function abrirMaqueta(o) {
     const k = w.s / w.len, fx = w.a[0] + (w.b[0] - w.a[0]) * k, fz = w.a[1] + (w.b[1] - w.a[1]) * k, ux = (w.b[0] - w.a[0]) / w.len, uz = (w.b[1] - w.a[1]) / w.len; let nx = x - fx, nz = z - fz; const l = Math.hypot(nx, nz);
     if (l < 0.02) { nx = -uz; nz = ux; } else { nx /= l; nz /= l; } const d = ((+w.p.grosor || 0.15) / 2) + b[2] / 2 + 0.005, m = b[0] / 2 + ((+w.p.grosor || 0.15) / 2) + 0.01, sl = w.len > 2 * m ? Math.max(m, Math.min(w.len - m, w.s)) - w.s : 0;
     return { k: 'mpared', x: Math.round((fx + ux * sl + nx * d) * 1000) / 1000, z: Math.round((fz + uz * sl + nz * d) * 1000) / 1000, r: Math.atan2(nx, nz) }; }
+  // ambientes armados (Los Sims, pedido del 21/11 y del 28/11): un recinto se amuebla de un toque como oficina, sala de reunión, cocina, baño o recepción.
+  // Los muebles de pared van contra la pared más larga o la de enfrente; sillas, mesas y monitores, en su lugar. Lo que no entra se saltea. Ctrl+Z lo deshace.
+  const AMB = [['oficina', 'Oficina'], ['reunion', 'Sala de reunión'], ['cocina', 'Cocina'], ['bano', 'Baño'], ['recepcion', 'Recepción']];
+  async function amueblar(R, tipo) { await mueblesListos(); const nv = nivelDe(R), caja = m => muebleCaja(m) || [0.8, 0.8, 0.6], hechos = [], [cx, cz] = centro(R);
+    const ed = CON.lados(R).map(([a, b, i]) => { const len = Math.hypot(b[0] - a[0], b[1] - a[1]); return { a, b, i, len, u: [(b[0] - a[0]) / (len || 1), (b[1] - a[1]) / (len || 1)] }; }).filter(e => e.len > 0.8);
+    if (!ed.length) return; const larga = ed.reduce((m, e) => e.len > m.len ? e : m), dot = (e, f) => Math.abs(e.u[0] * f.u[0] + e.u[1] * f.u[1]), mid = e => [(e.a[0] + e.b[0]) / 2, (e.a[1] + e.b[1]) / 2];
+    const lejos = e => Math.hypot(mid(e)[0] - mid(larga)[0], mid(e)[1] - mid(larga)[1]), opuesta = ed.filter(e => e !== larga && dot(e, larga) > 0.9).sort((x, y) => lejos(y) - lejos(x))[0] || null, cortas = ed.filter(e => dot(e, larga) < 0.3).sort((x, y) => y.len - x.len);
+    const nuevo = (modelo, x, z, r, y) => { const q = { id: nuevoId('mueble'), t: 'mueble', modelo, nivel: nv, x: Math.round(x * 1000) / 1000, z: Math.round(z * 1000) / 1000, r: r || 0 }; if (y) q.y = y; if (!nv) delete q.nivel; hechos.push(q); return q; };
+    // contra la pared e, con el centro a la distancia t (m) desde su punta a
+    const enPared = (e, t, modelo) => { const w = caja(modelo)[0], g = 0.075; if (e.len < w + 2 * g + 0.02) return null; t = Math.max(w / 2 + g + 0.01, Math.min(e.len - w / 2 - g - 0.01, t));
+      const px = e.a[0] + e.u[0] * t, pz = e.a[1] + e.u[1] * t; let vx = -e.u[1], vz = e.u[0]; if (vx * (cx - px) + vz * (cz - pz) < 0) { vx = -vx; vz = -vz; }
+      if (!MUEBLE_PARED.has(modelo)) { const d = g + caja(modelo)[2] / 2 + 0.05; return nuevo(modelo, px + vx * d, pz + vz * d, Math.atan2(vx, vz)); }   // una planta o una papelera: arrimada, sin apoyarse
+      const q0 = { t: 'mueble', modelo, nivel: nv }, s2 = contraPared(q0, px + vx * 0.35, pz + vz * 0.35);
+      return s2 ? nuevo(modelo, s2.x, s2.z, s2.r) : null; };
+    const delante = (q, d, modelo, gira, y, lat = 0) => { const n = [Math.sin(q.r), Math.cos(q.r)], u = [Math.cos(q.r), -Math.sin(q.r)]; return nuevo(modelo, q.x + n[0] * d + u[0] * lat, q.z + n[1] * d + u[1] * lat, q.r + (gira ? Math.PI : 0), y); };
+    const fila = (e, lista, desde = 0.1) => { let t = desde; for (const m of lista) { const w = caja(m)[0]; if (t + w > e.len - 0.1) break; enPared(e, t + w / 2, m); t += w + 0.01; } };
+    if (tipo === 'oficina') { const dw = caja('desk')[0], n = Math.max(1, Math.min(4, Math.floor((larga.len - 0.3) / (dw + 0.25))));
+      for (let k = 0; k < n; k++) { const d = enPared(larga, larga.len * (k + 0.5) / n, 'desk'); if (!d) continue; delante(d, caja('desk')[2] / 2 + 0.3, 'chairDesk', true); delante(d, -caja('desk')[2] / 2 + 0.17, 'computerScreen', false, 0.77); }
+      if (opuesta) { enPared(opuesta, opuesta.len / 2, opuesta.len > 2.2 ? 'bookcaseClosedWide' : 'bookcaseOpen'); } if (cortas[0]) enPared(cortas[0], 0.5, 'sideTableDrawers'); }
+    else if (tipo === 'reunion') { const T = caja('tableCross'), r = Math.atan2(larga.u[0], larga.u[1]) - Math.PI / 2, mesa = nuevo('tableCross', cx, cz, r), per = Math.max(1, Math.min(4, Math.floor(T[0] / 0.6)));
+      for (let k = 0; k < per; k++) { const lat = (k + 0.5 - per / 2) * (T[0] / per); delante(mesa, T[2] / 2 + 0.35, 'chairModernCushion', true, 0, lat); delante(mesa, -(T[2] / 2 + 0.35), 'chairModernCushion', false, 0, lat); }
+      if (cortas[0]) enPared(cortas[0], cortas[0].len / 2, 'televisionModern'); }
+    else if (tipo === 'cocina') { fila(larga, ['kitchenFridge', 'kitchenCabinet', 'kitchenSink', 'kitchenCabinet', 'kitchenCabinet']); const m = nuevo('tableRound', cx, cz, 0), T = caja('tableRound'); delante(m, T[2] / 2 + 0.3, 'chair', true); delante(m, -(T[2] / 2 + 0.3), 'chair', false); }
+    else if (tipo === 'bano') { const c = cortas[0] || larga; enPared(c, c.len / 2, 'toiletSquare'); enPared(c === larga ? (opuesta || larga) : larga, 0.6, 'bathroomSinkSquare'); }
+    else if (tipo === 'recepcion') { const d = enPared(larga, larga.len / 2, 'desk'); if (d) { delante(d, caja('desk')[2] / 2 + 0.3, 'chairDesk', true); delante(d, -caja('desk')[2] / 2 + 0.17, 'computerScreen', false, 0.77); }
+      const so = opuesta && enPared(opuesta, opuesta.len / 2, 'loungeSofa'); if (so) delante(so, caja('loungeSofa')[2] / 2 + 0.55, 'tableCoffee', false); if (cortas[0]) enPared(cortas[0], 0.4, 'pottedPlant'); }
+    const dentro = q => { const P = R.pts; let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > q.z) !== (P[j][1] > q.z) && q.x < (P[j][0] - P[i][0]) * (q.z - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; };
+    const ok = hechos.filter(dentro); if (!ok.length) { toast('No entra nada en este recinto: es muy chico'); return; } for (const q of ok) E.piezas.push(q); for (const q of ok) rehacer(q); cambio();
+    toast(`${R.nombre || 'Recinto'} amueblado como ${AMB.find(a => a[0] === tipo)[1].toLowerCase()}: ${ok.length} muebles. Se mueven de a uno; Ctrl+Z lo deshace`); motor.dirty = true; }
   function apoyar(C, e, p) { const P = C.p, T = TIPOS[P.t]; let s = null;
     if (T.equipo && !e.altKey) { const yo = objs.get(P.id), hit = motor.tocar(e.clientX, e.clientY, [...objs.values()].filter(g => g.visible && g !== yo && !TIPOS[g.userData.pieza.t].equipo)).find(h => h.face && !h.object.userData.campo);
       let hp = hit && hit.object; while (hp && !hp.userData.pieza) hp = hp.parent; hp = hp && hp.userData.pieza;
@@ -1010,7 +1040,7 @@ export async function abrirMaqueta(o) {
   const enc = E.inicio || encuadre(); motor.inicio(enc); if (o.intro !== false) { Object.assign(motor.C, { ...enc, d: enc.d * 1.35, yaw: enc.yaw - 0.45, pitch: Math.min(1.2, enc.pitch + 0.2) }); motor.ir(enc, 1.8); }
   // la app pidió ir a una pieza (por ejemplo «Ver en la maqueta» desde la documentación): se la elige y se la enfoca
   if (host && host.ir) { const pi = E.piezas.find(q => q.id === host.ir); if (pi) setTimeout(() => { elegir(pi, !host.irAbrir); if (host.irAbrir) { const g0 = objs.get(pi.id); if (g0 && g0.userData.eqDoc && g0.userData.eqDoc.length) INS.abrir(pi); else { puertaCab(pi, true); verDentro(pi); info(); } } }, 500); }
-  const api = { _ins: INS, inspeccionar: id => { const q = E.piezas.find(x => x.id === id); return q ? INS.abrir(q) : false; }, info: () => info(), puertaCab: (id, ab) => { const q = E.piezas.find(x => x.id === id); return q ? puertaCab(q, ab) : null; }, verDentro: id => { const q = E.piezas.find(x => x.id === id); if (q) { elegir(q); puertaCab(q, true); verDentro(q); info(); } }, docCambio, multi: () => [...MULTI].map(q => q.id), importar, vivo, leerPuertas, subirPlano, medir, lugarPuerta, motor, E, objs, TR, XT, PASEO: RC.R, enPared, paseo: RC.paseo, fisica: RC, irA: RC.irA, CON, ED, elegir, editar, herramienta, empezar, paredes, guardar, juego: J, cancelarAgarre, salir, snapshot, armarTodo, leerEquipos, lugarDe, cambio, probar, sacar, pegarAlMuro, copiarPlanta, planta, contraPared, get sel() { return SEL; }, rehacerId: id => { const p = E.piezas.find(q => q.id === id); if (p) { rehacer(p); motor.dirty = true; } }, cargar(esc2) { E = normal(esc2); api.E = E; foto = limpio(); undo.length = redo.length = 0; SEL = null; armarTodo(); info(); $('#mnom').textContent = E.nombre; motor.inicio(E.inicio || encuadre()); motor.vista(); } };
+  const api = { _ins: INS, inspeccionar: id => { const q = E.piezas.find(x => x.id === id); return q ? INS.abrir(q) : false; }, info: () => info(), puertaCab: (id, ab) => { const q = E.piezas.find(x => x.id === id); return q ? puertaCab(q, ab) : null; }, verDentro: id => { const q = E.piezas.find(x => x.id === id); if (q) { elegir(q); puertaCab(q, true); verDentro(q); info(); } }, docCambio, multi: () => [...MULTI].map(q => q.id), importar, vivo, leerPuertas, subirPlano, medir, lugarPuerta, motor, E, objs, TR, XT, PASEO: RC.R, enPared, paseo: RC.paseo, fisica: RC, irA: RC.irA, CON, ED, elegir, editar, herramienta, empezar, paredes, guardar, juego: J, cancelarAgarre, salir, snapshot, armarTodo, leerEquipos, lugarDe, cambio, probar, sacar, pegarAlMuro, copiarPlanta, planta, contraPared, amueblar, get sel() { return SEL; }, rehacerId: id => { const p = E.piezas.find(q => q.id === id); if (p) { rehacer(p); motor.dirty = true; } }, cargar(esc2) { E = normal(esc2); api.E = E; foto = limpio(); undo.length = redo.length = 0; SEL = null; armarTodo(); info(); $('#mnom').textContent = E.nombre; motor.inicio(E.inicio || encuadre()); motor.vista(); } };
   return api;
 }
 function dentroDe([x, z], P) { let d = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, zi] = P[i], [xj, zj] = P[j]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) d = !d; } return d; }
