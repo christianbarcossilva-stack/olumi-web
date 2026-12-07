@@ -142,9 +142,6 @@ main{min-width:0;padding:26px 28px 56px}
 .barra::after{content:"";position:absolute;top:0;bottom:0;left:0;width:38%;border-radius:4px;background:var(--accent);animation:barra 1.25s cubic-bezier(.45,0,.35,1) infinite}
 @keyframes barra{from{transform:translateX(-105%)}to{transform:translateX(270%)}}
 @media (prefers-reduced-motion:reduce){.barra::after{animation:barra2 1.6s ease-in-out infinite alternate;width:100%;transform:none}@keyframes barra2{from{opacity:.25}to{opacity:.9}}}
-.maqpase{position:absolute;inset:0;z-index:3;display:grid;place-content:center;gap:6px;text-align:center;padding:24px;background:var(--sunken);color:var(--ink)}
-.maqpase b{font-size:17px}
-.maqpase span{font-size:13.5px;color:var(--muted);max-width:44ch}
 .maq.full{position:fixed;inset:30px 0 0 0;height:auto;z-index:40;border-radius:0;border:0}
 .maqsalir{display:none;position:absolute;left:10px;top:46%;z-index:5;width:42px;height:42px;border-radius:13px;border:1px solid rgba(255,255,255,.22);background:rgba(16,22,30,.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;place-items:center;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.28)}.maqsalir svg{width:20px;height:20px}.maq.full:not(.juego) .maqsalir{display:grid}.maqsalir:focus-visible{outline:2px solid #6cc7ff;outline-offset:2px} .maq.juego{inset:0;height:100dvh;z-index:90}
 .maqbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -244,7 +241,6 @@ main.msitio{padding-top:14px;padding-left:20px;padding-right:20px}.wrap.sitio{ga
 .clrow .n{display:grid;gap:2px;min-width:0} .clrow .n b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .clrow .n span{font-size:12.5px;color:var(--muted)}
 .clrow .v{font-variant-numeric:tabular-nums;font-size:14px}
-.chips{display:flex;gap:6px;flex-wrap:wrap}
 .form2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .form2 .full{grid-column:1/-1}
 @media (max-width:860px){.clrow{grid-template-columns:minmax(0,1fr) auto}.clrow .v{display:none}.form2{grid-template-columns:1fr}}
@@ -345,7 +341,7 @@ html.navcambia .side .nav button span,html.navcambia .side .logo>span,html.navca
 .docu{grid-column:2/4;height:4px;border-radius:2px;background:var(--sunken);overflow:hidden}.docu i{display:block;height:100%;background:var(--accent)}
 .docsin{grid-column:2/4;display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--warn,#b7791f)}
 .docp{--glass-strong:var(--surface);--menu-bg:var(--bg,#fff);--line-strong:color-mix(in srgb,var(--ink) 18%,transparent);--accent-soft:color-mix(in srgb,var(--accent) 14%,transparent);--ok-soft:color-mix(in srgb,var(--ok,#1f9d55) 14%,transparent);--crit-soft:color-mix(in srgb,var(--crit,#d2474b) 14%,transparent);--f-ui:var(--f-body);min-height:calc(100vh - 250px);border:1px solid var(--line);border-radius:var(--r);background:var(--surface);overflow:hidden;min-width:0}
-.docp .red{height:calc(100vh - 250px);min-height:540px}.docp .red-tools select,.docp .red-x{display:none}.docp .red input,.docp .red select{color:var(--ink)}
+.docp .red{height:calc(100vh - 250px);min-height:540px}.docp .red-sw,.docp .red-x{display:none}.docp .red input,.docp .red select{color:var(--ink)}
 .docn{display:grid;gap:12px;padding:14px;border:1px solid var(--accent);border-radius:10px;background:var(--surface)}
 .docn label{display:grid;gap:4px;font-size:13px;color:var(--muted)}.docn input,.docn select{font:inherit}
 .doch{padding:18px 20px;display:grid;gap:4px}.doch h2{margin:0 0 8px}
@@ -386,7 +382,6 @@ html.docfull body{overflow:hidden}
 .cfga{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.inq{max-width:260px;padding:8px 11px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit}
 @media (prefers-reduced-motion:reduce){.brand,.chev{transition:none}.brand[open] .bbody{animation:none}}
 @media (max-width:700px){.mtab-h{flex-direction:column}.mtab-k{justify-items:start}.cfga{justify-content:flex-start}}
-.docsg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-top:16px}.docsc{display:grid;gap:4px;text-align:left;padding:18px;cursor:pointer;font:inherit;color:var(--ink);transition:border-color .2s,box-shadow .2s}.docsc:hover{border-color:var(--accent);box-shadow:0 14px 34px -22px var(--accent)}.docsc b{font-size:17px}.docsa{margin-top:8px;color:var(--accent);font-weight:600;font-size:14px}
 .brand.bfull{position:fixed;inset:16px;z-index:1000;overflow:auto;background:var(--surface);max-width:980px;margin:0 auto;box-shadow:0 30px 80px -20px rgba(0,0,0,.6)}.brand.bfull summary{cursor:default;position:sticky;top:0;z-index:2;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 html.bfullon body::after{content:"";position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:999}html.bfullon body{overflow:hidden}.brand.bfull .bbody{padding-top:16px}
 .bsum .btn svg{width:15px;height:15px}.prb{display:grid;gap:10px;padding:16px;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--surface) 70%,transparent)}.prb h4{margin:0;font-size:15px}.prb p{margin:0;font-size:13.5px}
@@ -470,14 +465,14 @@ html.navmini .side .side-foot{display:grid}html.navmini .yo{justify-content:cent
 .cpk-b{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-width:0;height:42px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px;text-align:left;cursor:pointer;transition:border-color .15s,box-shadow .15s}
 .cpk-b span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cpk-b.vacio span{color:var(--muted)}.cpk-b svg{flex:none;color:var(--muted);transition:transform .2s}
 .cpk-b:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}.cpk-b:focus-visible,.cpk-b[aria-expanded=true]{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}.cpk-b[aria-expanded=true] svg{transform:rotate(180deg)}.cpk-b:disabled{opacity:.55;cursor:default}
-.eqfil .cpk-b,.alfil .cpk-b{height:34px;font-size:13.5px;border-radius:8px;background:var(--surface);max-width:220px}.mtop .cpk-b{height:36px;max-width:46vw;border-radius:9px;font-size:14px}.orgsel .cpk-b{height:38px;border-radius:9px}
+.eqfil .cpk-b{height:34px;font-size:13.5px;border-radius:8px;background:var(--surface);max-width:220px}.mtop .cpk-b{height:36px;max-width:46vw;border-radius:9px;font-size:14px}.orgsel .cpk-b{height:38px;border-radius:9px}
 .cpk{position:fixed;z-index:1000;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;background:linear-gradient(var(--surface),var(--surface)),var(--bg);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);box-shadow:0 18px 44px -12px rgba(15,20,26,.35),0 2px 6px rgba(15,20,26,.08);overflow:hidden;animation:cpkin .14s ease-out}
 @keyframes cpkin{from{opacity:0;transform:translateY(-4px)}}@media (prefers-reduced-motion:reduce){.cpk{animation:none}}
 .cpk-q{display:flex;align-items:center;gap:8px;padding:2px 12px;border-bottom:1px solid var(--line);color:var(--muted);flex:none}.cpk-q input{flex:1;min-width:0;border:0;background:none;padding:11px 0;font:inherit;font-size:15px;color:var(--ink);outline:none}
 .cpk-l{overflow:auto;overscroll-behavior:contain;padding:5px;flex:1}
 .cpk-o{display:flex;align-items:center;gap:8px;width:100%;min-height:38px;padding:8px 10px;border:0;border-radius:9px;background:none;color:var(--ink);font:inherit;font-size:14.5px;text-align:left;cursor:pointer}
 .cpk-o span{flex:1;min-width:0}.cpk-o svg{flex:none;color:var(--accent)}.cpk-o.on,.cpk-o:hover{background:var(--sunken)}.cpk-o:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}.cpk-o.sel{font-weight:600}.cpk-o.vacio{color:var(--muted)}.cpk-o:disabled{opacity:.45;cursor:default}
-.red .cpk-b{height:36px;font-size:14px;border-radius:8px}.red-te .cpk-b{height:30px;padding:0 7px;font-size:13px;border-color:transparent;background:transparent;border-radius:6px}.red-te .cpk-b:hover{border-color:var(--line)}.docp .red-tools .cpk-b{display:none}
+.red .cpk-b{height:36px;font-size:14px;border-radius:8px}.red-te .cpk-b{height:30px;padding:0 7px;font-size:13px;border-color:transparent;background:transparent;border-radius:6px}.red-te .cpk-b:hover{border-color:var(--line)}
 .cpk-g{padding:9px 10px 4px;font-size:11.5px;font-weight:650;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}.cpk-nada{margin:0;padding:12px;font-size:13.5px;color:var(--muted)}.docsbus{margin:0 0 14px}.docsbus input{width:100%;max-width:520px;height:42px;border-radius:999px;border:1px solid var(--line);background:var(--surface);padding:0 16px;font:inherit;font-size:15px;color:var(--ink)}
 .docblk{padding:14px 16px;margin-bottom:12px}.docblk-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.docblk-h b{font-size:16px}.docblk-h .muted{flex:1;font-size:13px;min-width:0}
 .docrs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin-top:12px}.dgr{display:flex;align-items:center;gap:10px;text-align:left;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;font:inherit;min-width:0}
@@ -513,6 +508,23 @@ html.navmini .side .side-foot{display:grid}html.navmini .yo{justify-content:cent
 @media (max-width:759px){.docflot-rs{display:none}.docflot{left:0!important;right:0!important;top:auto!important;bottom:0;width:auto!important;height:72%!important;min-width:0;resize:none;border-radius:20px 20px 0 0;transform-origin:50% 100%}.docflot-bar{cursor:default;justify-content:center}.docflot.min{height:38px!important}}.docflot-in>#docred{min-height:100%}.docflot-c{display:grid;place-items:center;height:100%;color:var(--muted);font-weight:600}
 @media (prefers-reduced-motion:reduce){.docflot,.docflot.saliendo{transition:opacity .15s;transform:none}}
 .maqsalir{display:none!important}.docflot .red-x{display:none}
+/* 2/12: la ventana del rack, ordenada — el nombre una sola vez, sin la lista de racks (se cambia tocando otro rack en la maqueta), comandos con palabras */
+.docflot-bar{height:34px}.docflot.min{height:34px!important}.docflot-bar b{font-size:12.5px;font-weight:700;letter-spacing:.02em;color:var(--muted)}.docflot-bar b small{display:none;font-size:inherit;font-weight:600}.docflot.min .docflot-bar b small{display:inline}
+.docflot .red-eb,.docflot .red-sw{display:none!important}.docflot .red-top{padding:10px 14px 8px;gap:8px}.docflot .red-tt h3{font-size:18px;margin:0}.docflot .red-tt{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.docflot .red-sub{font-size:13px}
+/* 2/12: mesa de trabajo — en una notebook el rack abierto ocupa toda la ventana (sin menú, sin lista, sin encabezado del cliente); «‹ Racks» vuelve a la lista */
+#docbox.trabajo{position:fixed;inset:0;z-index:55;background:var(--bg,#0d1116);padding:8px;overflow:hidden}#docbox.trabajo.full{z-index:1000;padding:8px}
+#docbox.trabajo .doc{margin:0;height:100%;grid-template-columns:minmax(0,1fr)}#docbox.trabajo .docl,#docbox.trabajo .docsplit{display:none}
+#docbox.trabajo .docp{min-height:0;height:calc(100dvh - 16px);overflow:auto}#docbox.trabajo .docp .red{height:calc(100dvh - 18px);min-height:0;max-height:none}
+#docbox.trabajo .docback{display:inline-flex}.red-tt .docback{margin:0}#docbox.trabajo .docp .red-sw{display:inline-flex}
+#docbox.trabajo .red-top{flex-wrap:nowrap;gap:10px}#docbox.trabajo .red-tt{flex-wrap:nowrap;flex:1 1 0;min-width:0}#docbox.trabajo .red-tt h3{flex:0 0 auto;max-width:34vw}#docbox.trabajo .red-tt>.docback,#docbox.trabajo .red-sw{flex:none}#docbox.trabajo .red-sub{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#docbox.trabajo .red-tools{flex-wrap:nowrap;flex:0 1 auto;min-width:0}#docbox.trabajo .red-q{flex:0 1 190px;min-width:96px}#docbox.trabajo .red-q input{width:100%}#docbox.trabajo .red-tools>.red-b,#docbox.trabajo .red-hz,#docbox.trabajo .red-more{flex:none}
+@media (max-width:1180px){#docbox.trabajo .red-top{flex-wrap:wrap}#docbox.trabajo .red-tt{flex-basis:100%}}
+.red-sw .cpk-b{width:auto;height:34px;gap:6px;padding:0 10px;border-radius:10px;background:var(--surface)}.red-sw .cpk-b span{display:none}.red-sw .cpk-b::before{content:attr(aria-label);font-weight:600;font-size:13.5px;white-space:nowrap}
+html:has(#docbox.trabajo) body{overflow:hidden}
+.doc.comp:not(.abierto){grid-template-columns:minmax(0,1fr)}.doc.comp:not(.abierto) .docsplit,.doc.comp:not(.abierto) .docp{display:none}
+.doc.comp:not(.abierto) .docl{position:static;max-height:none;overflow:visible;visibility:visible;width:auto;padding:2px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}.doc.comp:not(.abierto) .docl>:not(.docr){grid-column:1/-1}
+.doc.comp:not(.abierto) .docbar{max-width:520px}.doc.comp:not(.abierto) .docl>.btn{justify-self:start}
+.docflot .red-tools{gap:6px}.docflot .red-q{flex-basis:150px!important}.docflot .red-b{min-height:34px;padding:6px 10px}.docflot .red-q input{min-height:34px}
 
 /* ===== Identidad de la familia (Olumi · Kliva), 23/11/2026 =====
    Christian: «la estética todavía no fue mejorada como la de Kliva u Olumi, que se ven mucho mejor». Misma letra (la del sistema), misma escala de títulos,
@@ -551,8 +563,9 @@ th{font-size:12.5px}
 @media (min-width:861px){.app{grid-template-columns:264px minmax(0,1fr)}html.navmini .app{grid-template-columns:104px minmax(0,1fr)}}
 .mtop .cpk-b{width:auto;max-width:48vw;height:36px;border-radius:999px;background:var(--surface2);font-weight:600;font-size:14px}.mtop .logo,.mtop .logo span{white-space:nowrap}
 .gsep{height:1px;background:var(--line,rgba(127,127,127,.25));margin:14px 0}
+#g3d{position:fixed;inset:0;z-index:9000;background:rgba(10,14,18,.5);display:grid;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}#g3d iframe{width:100%;height:100%;border:0;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.4);background:#e6ebee}@media (max-width:640px){#g3d{padding:0}#g3d iframe{border-radius:0}}
 </style>
-<script src="../../idiomas.js?v=2" data-app="ondi" data-v="2"></script>
+<script src="../../idiomas.js?v=2" data-app="ondi" data-v="3"></script>
 </head>
 <body>
 <div id="root"></div>
@@ -630,7 +643,7 @@ const CLOUD = BRANDS.filter(b => b.ready).map(b => b.k);
 const TIPOS = { switch: 'Switch', router: 'Router o firewall', ap: 'Access point', camara: 'Cámara', nvr: 'NVR o grabador', acceso: 'Control de acceso', ups: 'UPS', sensor_puerta: 'Sensor de puerta', sensor_mov: 'Sensor de movimiento', sensor_temp: 'Sensor de temperatura y humedad', sensor_agua: 'Sensor de agua', sensor_humo: 'Sensor de humo', enchufe: 'Enchufe o llave inteligente', otro: 'Otro' };
 const BASES = { motor: ['Maqueta en blanco', 'Terreno vacío con cuadrícula en metros. Dibujás los galpones, las calles y los equipos, todo editable, con cada equipo en su lugar y su estado en vivo.'], generica: ['Galpón genérico', 'Un galpón con calle de acceso y estacionamiento para arrancar. Después lo ajustás en el editor.'], plano: ['Desde un plano o una foto', 'Arrastrás a la maqueta un plano, una foto aérea o un dibujo a mano, le marcás la escala y dibujás encima.'], polo: ['Parque de ejemplo', 'Un parque logístico completo, inventado, para mostrar cómo queda.'], vacia: ['Maqueta en blanco', ''] };
 // La maqueta es una sola, en el motor común. La de siempre quedó archivada (ondi/archivo/): se abre tapada, una sola vez por cliente, para convertir lo que tenía cargado.
-const MOTOR = '../../motor/?app=ondi&v=105', ARCH = '../archivo/maqueta.html?v=67', ESCENAS = '../escenas/';
+const MOTOR = '../../motor/?app=ondi&v=146', ARCH = '../archivo/maqueta.html?v=67', ESCENAS = '../escenas/';
 const logo = () => `<span class="logo"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="var(--accent)"/><circle cx="16" cy="16" r="9.5" fill="none" stroke="#fff" stroke-width="2.2" opacity=".45"/><circle cx="16" cy="16" r="4.5" fill="none" stroke="#fff" stroke-width="2.2" opacity=".45"/><path d="M16 6.5A9.5 9.5 0 0 1 25.5 16H16z" fill="#fff" opacity=".28"/><path d="M16 16L22.7 9.3" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="21.6" cy="21" r="2.3" fill="#fff"/></svg><span><span class="wm">ondi</span><span class="by">by Unity Tech</span></span></span>`;
 let toastT; const toast = m => { if (!m) return; const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 3400); };
 const fmtD = d => d ? new Date(d).toLocaleString('es-UY', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
@@ -788,7 +801,7 @@ function render() {
   if (S.super) navItems.push(['super', 'Unity Tech', IC.shield]);
   if (S.demo) navItems.splice(0, navItems.length, ['sim', 'Demostración', IC.sim]);
   const cur = S.view === 'site' ? 'clientes' : S.view;
-  const btn = ([k, n, ic]) => `<button data-nav="${k}" ${cur === k ? 'aria-current="page"' : ''}>${ic}<span>${n}</span></button>`, NG = navGrupos(), por = k => navItems.find(x => x[0] === k), usados = ['panel', 'clientes', 'docs'];
+  const btn = ([k, n, ic]) => `<button data-nav="${k}" ${cur === k ? 'aria-current="page"' : ''}>${ic}<span>${n}</span></button>`, NG = navGrupos(), por = k => navItems.find(x => x[0] === k);
   const grupo = (id, t, ks) => { const its = ks.map(por).filter(Boolean); if (!its.length) return ''; const ab = S.mini || NG[id] !== false; return `<button class="navg" data-navg="${id}" aria-expanded="${ab}"><span>${t}</span><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="navgb" data-navgb="${id}"${ab ? '' : ' hidden'}>${its.map(btn).join('')}</div>`; };
   const subCli = staff() && !S.demo && S.sites && S.sites.length && !S.mini ? (() => { const F = fijGet().map(id => S.sites.find(st => st.id === id)).filter(Boolean), n = S.sites.length;
     return `<div class="navgb navcli" data-navgb="cli">${F.map(x => `<button data-site="${esc(x.id)}" class="${S.view === 'site' && S.site && S.site.id === x.id ? 'on' : ''}"><i class="dot${vigila(x) ? ' ok' : ''}"></i><span>${esc(x.name)}</span></button>`).join('')}<button data-nav="clientes" class="mas"><span>${F.length ? `Ver los ${n}` : `Fijá con ★ los que más usás`}</span></button></div>`; })() : '';
@@ -913,7 +926,7 @@ async function mountSim() { const s = SIMS.find(x => x.id === S.sim), box = $('#
   let g = null; try { g = await (await fetch(ESCENAS + 'sim-' + s.id + '.json')).json(); } catch (e) {} if (S.sim !== s.id || !$('#maqbox')) return; if (!g || !g.escena) { box.innerHTML = '<div class="empty">No se pudo abrir la simulación. Probá de nuevo.</div>'; return; }
   // la documentación de la simulación (racks con sus equipos y conexiones) viene en la misma escena; se mira y se puede tocar, pero no se guarda
   const st = { id: 'sim:' + s.id, sim: true, org_id: null, name: s.n, data: { base: 'motor' } }; S.docPrev[st.id] = docCl(g); S.docT[st.id] = Date.now() + 1e12; S.doc = null;
-  window.__ondiMaqueta = { juego: on => maqJuego(on), state: g, role: 'inst', park: s.n, installer: S.ctx.name, guarda: false, save() {}, abrirDoc: g.cabs ? p => docFlot(st, p) : null };
+  window.__ondiMaqueta = { juego: on => maqJuego(on), state: g, role: 'inst', park: s.n, installer: S.ctx.name, guarda: false, save() {}, abrirDoc: g.cabs ? p => docFlot(st, p) : null, conexion: g.cabs ? p => maqConexion(g, p) : null, editarConexion: g.cabs ? p => maqEditarConexion(st, g, p) : null };
   box.innerHTML = CARGA() + `<iframe id="maqframe" data-site="sim:${s.id}" src="${MOTOR}" aria-label="Maqueta 3D de ${esc(s.n)} (simulación)" allow="fullscreen"></iframe><button class="maqsalir" data-do="maqfull" title="Salir de pantalla completa" aria-label="Salir de pantalla completa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>`; maqListo($('#maqframe')); }
 function siteHead() { const st = S.site, l = linksOf(st);
   const sub = [(st.data && st.data.direccion) || '', l.length ? 'En vivo: ' + l.map(k => BR[k].n).join(', ') : ''].filter(Boolean).join(' · ');
@@ -958,13 +971,35 @@ async function mountMaq() { const st = S.site, box = $('#maqbox'); if (!box) ret
     ir: S.maqIr || null, indice: idx => docIndice(st, idx), presencia: maqPresencia(st), clave: o => pedirClave(o),
     papelera: (id, cab, dev) => { const P = S.docPrev[st.id] = S.docPrev[st.id] || {}; P.papelera = [{ id, cab: docCl(cab) || { items: [], links: [], ports: {} }, pieza: null, dev: docCl(dev), cuando: Date.now(), quien: myName() }, ...docPap(P)].slice(0, 20); },
     abrirDoc: staff() ? p => { S.docIni = p.id; docFlot(st, p); } : null,
+    conexion: p => maqConexion((MAQ && MAQ.state) || {}, p), editarConexion: staff() ? p => maqEditarConexion(st, (MAQ && MAQ.state) || {}, p) : null,
     // el tamaño del rack en U es uno solo: el de la documentación. La maqueta lo lee para el alto y, si se cambia en su ficha, lo cambia acá
+    // lo que la documentación sabe de un tendido de fibra de la maqueta (mismo código o nombre): hilos, de qué rack a qué rack y cuántos hilos están conectados
+    // inspector 3D: lo último leído en vivo de un equipo del rack (el mismo enlace que la documentación: «Equipo real» o la misma IP)
+    // inspector 3D: la revisión de un rack (lo mismo que la pestaña Revisión de la documentación, solo de ese rack)
+    revision: cid => { const W0 = (MAQ && MAQ.state) || {}; if (!window.OndiRed || !OndiRed.revisar || !(W0.cabs || {})[cid]) return null; const R = OndiRed.revisar(maqDocH(W0), [cid]), REV = OndiRed.REV || {};
+      return { pct: R.pct, items: R.L.map(x => ({ nivel: (REV[x.k] || [])[0] || 'falta', titulo: (REV[x.k] || [])[1] || x.k, texto: x.t || '' })) }; },
+    eqVivo: (cid, iid) => { const st = S.site, W0 = (MAQ && MAQ.state) || {}, c = (W0.cabs || {})[cid], it = c && (c.items || []).find(x => x.iid === iid), E = st && ((S.vivo || {})[st.id] || {}).E; if (!it || !E || !window.OndiRed || !OndiRed.vivoResumen) return null;
+      let L = it.ext && it.ext.startsWith('man:') ? E[it.ext.slice(4)] : null; if (!L) { const ip = (it.ip || '').trim(), d = ip && (S.man[st.id] || []).find(x => x.ip === ip && E[x.id]); L = d ? E[d.id] : null; } return OndiRed.vivoResumen(L); },
+    descCable: p => { const D0 = (MAQ && MAQ.state) || {}, F = (D0.fibs || []).find(f => p.nombre && (f.id === p.nombre || f.nombre === p.nombre)); if (!F) return null; const h = new Set();
+      for (const c of Object.values(D0.cabs || {})) for (const ps of Object.values(c.ports || {})) for (const q of Object.values(ps || {})) if (q && q.fib && q.fib[0] === F.id) h.add(q.fib[1]);
+      return ['Documentado como ' + F.id + ' · ' + F.hilos + ' hilos' + (F.tipo ? ' ' + String(F.tipo).toUpperCase() : ''), F.from || F.to ? 'De ' + (F.from || '¿?') + ' a ' + (F.to || '¿?') : '', h.size ? h.size + (h.size === 1 ? ' hilo conectado' : ' hilos conectados') + ' de ' + F.hilos : 'Ningún hilo conectado todavía'].filter(Boolean); },
+    docCab: id => maqDoc(id), irAbrir: !!S.maqAbrir,
     capRack: id => { const c = ((MAQ && MAQ.state) || {}).cabs; return c && c[id] ? c[id].cap : null; },
     ponerCapRack: siteEd() ? (id, u) => { const cur = MAQ.state || {}, c0 = (cur.cabs || {})[id] || { items: [], links: [], ports: {} }, CAT = (window.OndiRed && OndiRed.CAT) || {};
       const usada = Math.max(0, ...(c0.items || []).filter(o => o.lado !== 't' && CAT[o.type]).map(o => o.u + CAT[o.type].U - 1)); if (u < usada) return `Hay equipos hasta la U ${usada}: no se puede achicar a ${u}U`;
       queueSave(st, { ...cur, cabs: { ...(cur.cabs || {}), [id]: { ...c0, cap: u } } }, 'doc'); return true; } : null,
+    // inspector 3D: mover un equipo del rack a otra U (lo valida el inspector; acá se guarda en la documentación, igual que en la planilla)
+    moverEq: siteEd() ? (cid, iid, u) => { const cur = MAQ.state || {}, c0 = (cur.cabs || {})[cid], it = c0 && (c0.items || []).find(o => o.iid === iid); if (!it) return 'Ese equipo no está en la documentación';
+      const CAT = (window.OndiRed && OndiRed.CAT) || {}, n = (CAT[it.type] && CAT[it.type].U) || 1; if (u < 1 || (c0.cap && u + n - 1 > c0.cap)) return `No entra: el rack tiene ${c0.cap} U`;
+      const items = c0.items.map(o => o === it ? { ...o, u } : o); queueSave(st, { ...cur, cabs: { ...(cur.cabs || {}), [cid]: { ...c0, items } } }, 'doc');
+      const D = S.doc; if (D && D.site === st.id && D.W && D.W.cabs && D.W.cabs[cid] && D.W !== MAQ.state) { const j = (D.W.cabs[cid].items || []).find(o => o.iid === iid); if (j) j.u = u; if (S.docOpen || $('#docbox')) docPaint(); } return true; } : null,
+    // inspector 3D: conectar y sacar patch cords tocando las bocas (lo valida OndiRed, como en la planilla) y deshacer (volver a poner los enlaces de antes)
+    enlaces: cid => { const c0 = (((MAQ && MAQ.state) || {}).cabs || {})[cid]; return c0 ? JSON.parse(JSON.stringify(c0.links || [])) : []; },
+    conectar: siteEd() ? (cid, a, b) => maqEnlaces(st, cid, c0 => window.OndiRed && OndiRed.enlazar ? OndiRed.enlazar(c0, a, b) : 'Falta la documentación') : null,
+    desconectar: siteEd() ? (cid, iid, pid) => maqEnlaces(st, cid, c0 => window.OndiRed && OndiRed.desenlazar ? OndiRed.desenlazar(c0, iid, pid) : 'Falta la documentación') : null,
+    ponerEnlaces: siteEd() ? (cid, L) => maqEnlaces(st, cid, () => Array.isArray(L) ? JSON.parse(JSON.stringify(L)) : 'Sin enlaces') : null,
     ticket: async t => { const r = await SB.rpc('ondi_pedir', { o: st.org_id, s: st.id, tp: t.tipo || 'problema', txt: t.texto, a_unity: false }); if (r.error) throw r.error; S.ped = null; return r.data; } };
-  S.maqIr = null; window.__ondiMaqueta = MAQ;
+  S.maqIr = null; S.maqAbrir = false; window.__ondiMaqueta = MAQ;
   // siempre el motor común. Lo que un cliente tenía en el formato anterior se pasa una sola vez (maqPase) y, sin nada guardado, las bases con dibujo arrancan de una escena inventada
   if (!(base === 'motor' || (data && data.motor === 1))) { let g = null;
     if (data) g = await maqPase(st, data, base);
@@ -985,7 +1020,7 @@ async function maqPase(st, data, base) { const box = $('#maqbox'), espera = ms =
   try { f.remove(); } catch (e) {} await espera(60);
   if (S.site !== st || !$('#maqbox')) return false;
   if (!r) { box.innerHTML = '<div class="empty">No se pudo pasar la maqueta al motor nuevo. Lo que estaba cargado sigue guardado, sin cambios.<br><button class="btn sm pri" data-do="maqreintentar" style="margin-top:12px">Reintentar</button></div>'; return false; }
-  const D = st.data || {}; let np = 0; try { np = maqPlanos(r.escena, D.planos); maqAjustes(r.escena, D.ajustes); maqSuelo(r.escena, D.suelo); maqRetoques(r.escena, D.retoques, D.piezas); } catch (e) {}
+  const D = st.data || {}; try { maqPlanos(r.escena, D.planos); maqAjustes(r.escena, D.ajustes); maqSuelo(r.escena, D.suelo); maqRetoques(r.escena, D.retoques, D.piezas); } catch (e) {}
   r.escena.nombre = r.escena.nombre || st.name;
   const g = { v: 1, motor: 1, escena: r.escena }; for (const k of ['ext', 'bita', 'docidx', 'cajas', 'campo', 'modelos', 'papelera', 'cabs', 'fibs']) if (data && data[k] !== undefined) g[k] = data[k];
   if (data) g.anterior = { cuando: new Date().toISOString(), quien: myName(), base, datos: data };
@@ -1282,7 +1317,7 @@ const ITABS = [['marcas', 'Marcas'], ['escaneo', 'Escaneo de red'], ['calor', 'M
 function integView() { const t = ITABS.some(x => x[0] === S.itab) ? S.itab : (S.itab = 'marcas');
   return `<div class="wrap${t === 'marcas' ? '' : ' wide'}"><div class="head"><div><h1>Integraciones</h1><p>Las marcas que lee Ondi y las herramientas para trabajar en la red del cliente.</p></div></div>
     <div class="stabs" style="margin-bottom:16px">${ITABS.map(([k, n]) => `<button data-itab="${k}" aria-pressed="${t === k}">${n}</button>`).join('')}</div>${t === 'marcas' ? falta11() + marcasView() : `<div id="herbox" data-h="${t}"><div class="card empty">Cargando…</div></div>`}</div>`; }
-const herr = () => window.OndiHerr ? Promise.resolve() : (herr.p = herr.p || new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'herramientas.js?v=4'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }));
+const herr = () => window.OndiHerr ? Promise.resolve() : (herr.p = herr.p || new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'herramientas.js?v=7'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }));
 function mountHerr() { herr().then(() => window.OndiHerr.montar({ S, SB, orgId, toast, errTxt, render })).catch(() => { const b = $('#herbox'); if (b) b.innerHTML = '<div class="card empty"><b>No se pudo cargar</b><span>Revisá la conexión y recargá la página.</span></div>'; }); }
 function marcasView() { const filas = [...BRANDS.map(b => [b.k, b.n, b.c, b.ab]), ['otra', 'Cualquier otra marca', '#5B6670', '+']];
   const est = k => k === 'otra' ? ['info', 'Latido o chequeo'] : bEstado(BR[k]), ok = BRANDS.filter(b => bEstado(b)[1] === 'Funcionando').length;
@@ -1632,7 +1667,7 @@ function docDiff(a, b) { const out = [], A = (a && a.cabs) || {}, B = (b && b.ca
     for (const [k, p] of qb) { const o = qa.get(k); if (!o) out.push({ r: k, m: `Puso ${p.nombre || k} en la maqueta` }); else if (o.sinUbicar && !p.sinUbicar) out.push({ r: k, m: `Ubicó ${p.nombre || k} en la maqueta` }); }
     for (const [k, p] of qa) if (!qb.has(k)) out.push({ r: k, m: `Sacó ${p.nombre || k} de la maqueta` }); }
   return out.length > 30 ? out.slice(0, 29).concat({ m: `y ${out.length - 29} cambios más` }) : out; }
-const docRed = () => window.OndiRed ? Promise.resolve() : (docRed.p = docRed.p || new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'red.js?v=31'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }));
+const docRed = () => window.OndiRed ? Promise.resolve() : (docRed.p = docRed.p || new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'red.js?v=54'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }));
 async function docLoad(st) { const D = { site: st.id, W: null, cid: null, V: { tab: 'frente', q: '' }, q: '', hist: false, histR: false, nuevo: false, idx: S.docIdx[st.id] || null };
   await docRed(); let W = S.docT[st.id] && Date.now() - S.docT[st.id] < 120000 ? docCl(S.docPrev[st.id]) : null;
   if (!W) { const r = await SB.from('ondi_maquetas').select('data').eq('org_id', st.org_id).eq('site_id', st.id).maybeSingle(); if (r.error && !faltaSQL(r.error)) throw r.error; W = r.data && r.data.data && r.data.data.v === 1 ? r.data.data : null; S.docPrev[st.id] = docCl(W); }
@@ -1644,6 +1679,13 @@ async function mountDoc() { const st = S.site, box = $('#docbox'); if (!box) ret
   if (!S.doc || S.doc.site !== st.id) { try { S.doc = await docLoad(st); if (S.docIni) { const v = S.docIni; S.docIni = null; if (v.startsWith('caja:')) S.doc.caja = v.slice(5); else S.doc.cid = v; } } catch (er) { box.innerHTML = `<div class="card empty"><b>No se pudo abrir la documentación</b><span>${esc(errTxt(er))}</span></div>`; return; } }
   if (!String(st.id).startsWith('sim:') && !(S.vivo && S.vivo[st.id])) { (S.vivo = S.vivo || {})[st.id] = { t: Date.now(), E: {} }; Promise.all([loadVivo(st), S.man[st.id] ? 0 : loadMan(st)]).then(() => { if (S.site === st && S.tab === 'doc' && $('#docbox')) docPaint(); }, () => {}); }
   if (S.site !== st || !$('#docbox')) return; docPaint(); }
+// el gabinete en 3D (motor común, gabinete.html): una ventana encima de la documentación. Esc o la × la cierran; «Ver en la documentación» elige esa pieza
+function ver3d(d, op) { cerrar3d(); const t = document.documentElement.dataset.theme, osc = t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches, w = document.createElement('div');
+  w.id = 'g3d'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', 'Gabinete ' + d.cid + ' en 3D');
+  window.__ondiGab3d = { datos: d, tema: osc ? 'oscuro' : 'claro', cerrar: () => cerrar3d(), elegir: iid => { cerrar3d(); if (op && op.elegir) op.elegir(iid); } };
+  w.innerHTML = `<iframe src="${MOTOR.split('?')[0]}gabinete.html?v=1" title="Gabinete ${esc(d.cid)} en 3D"></iframe>`; document.body.appendChild(w); const f = w.querySelector('iframe'); f.addEventListener('load', () => { try { f.contentWindow.focus(); } catch (e) {} }); }
+function cerrar3d() { const w = $('#g3d'); if (!w) return; w.remove(); delete window.__ondiGab3d; const b = $('.red [data-r="v3d"]'); if (b) b.focus(); }
+addEventListener('keydown', e => { if (e.key === 'Escape' && $('#g3d')) { e.preventDefault(); cerrar3d(); } });
 function docH() { const D = S.doc, st = (D && D.site && String(D.site).startsWith('sim:') && S.docSt) || S.site, W = D.W, idx = D.idx || W.docidx || {};
   return { cabs: W.cabs, fibs: W.fibs, editar: () => siteEd(), aviso: m => toast(m), cliente: () => (st.data && st.data.parque) || st.name,
     devs: () => docMotor(W) ? (((W.escena || {}).piezas) || []).filter(p => ['camara', 'ap', 'wifi', 'sensor', 'nvr', 'grabador', 'router', 'switch', 'ups'].includes(p.t)).map(p => ({ id: p.id, nombre: p.nombre || '', lugar: '', estado: 'ok' })) : (idx.devs || []).map(d => ({ ...d, estado: 'ok' })),
@@ -1654,30 +1696,59 @@ function docH() { const D = S.doc, st = (D && D.site && String(D.site).startsWit
       const ip = (it.ip || '').trim(), d = ip && (S.man[st.id] || []).find(x => x.ip === ip && E[x.id]); return d ? E[d.id] : null; },
     vivoAyuda: (S.man[st.id] || []).some(x => ['switch', 'router'].includes(x.tipo)) ? 'Para ver sus puertos en vivo, elegí abajo en «Equipo real» el switch que lee el integrador (o poné la misma IP de gestión).' : '',
     trafico: async (eq, ifx) => { const r = await SB.from('ondi_trafico').select('at,in_bps,out_bps,err').eq('org_id', st.org_id).eq('site_id', st.id).eq('eq_id', eq).eq('if_index', ifx).gte('at', new Date(Date.now() - 864e5).toISOString()).order('at').limit(400); if (r.error) throw r.error; return r.data; },
+    ver3d: (d, op) => ver3d(d, op),
+    // «Ver en 3D»: si está ubicado en la maqueta, se abre ahí con la puerta abierta; si no, el visor suelto del gabinete
+    ver3dMaq: cid => { const r = docRacks(W, D.idx).find(x => x.id === cid); if (!r || r.sin || !docMotor(W) || String(st.id).startsWith('sim:')) return false; docIr(cid, true); return true; },
     qr: String(st.id).startsWith('sim:') ? null : cid => QR_BASE + st.id + '.' + encodeURIComponent(cid),
     guardar: () => docSave(), ir: id => docIr(id), cerrar: () => { D.cid = null; docPaint(); },
     largo: F => Math.round((F.pts || []).reduce((s2, p, i, a) => i ? s2 + Math.hypot(p[0] - a[i - 1][0], p[1] - a[i - 1][1]) : 0, 0)) || +F.largo || 0,
     lugarDe: cid => (docRacks(W, D.idx).find(x => x.id === cid) || {}).lugar || '', sites: () => docRacks(W, D.idx).map(r => r.lugar).filter(Boolean),
-    titulo: cid => { const r = docRacks(W, D.idx).find(x => x.id === cid) || { id: cid, tipo: 'wr' }, c = W.cabs[cid]; return { t: (r.tipo === 'gab' ? 'Gabinete ' : 'Rack ') + cid + (r.nombre ? ' · ' + r.nombre : ''), s: (c ? (c.dim ? 'Gabinete metálico ' + c.dim.replace('x', ' × ') + ' cm' : c.cap + 'U') : '') + (r.lugar ? ' · ' + r.lugar : '') + (r.sin ? ' · sin ubicar en la maqueta' : '') }; },
-    racks: () => docRacks(W, D.idx).map(r => [r.id, r.id]),
+    titulo: cid => { const r = docRacks(W, D.idx).find(x => x.id === cid) || { id: cid, tipo: 'wr' }, c = W.cabs[cid]; return { t: (r.tipo === 'gab' ? 'Gabinete ' : 'Rack ') + cid + (docNom(r) ? ' · ' + docNom(r) : ''), s: (c ? (c.dim ? (window.OndiRed && OndiRed.gabTxt ? OndiRed.gabTxt(c) : 'Gabinete ' + c.dim.replace('x', ' × ') + ' cm') : c.cap + 'U') : '') + (r.lugar ? ' · ' + r.lugar : '') + (r.sin ? ' · sin ubicar en la maqueta' : '') }; },
+    racks: () => docRacks(W, D.idx).map(r => [r.id, r.id + (docNom(r) ? ' · ' + docNom(r) : '') + (r.lugar ? ' — ' + r.lugar : '')]),
     campo: () => (W.campo = W.campo || []), modelos: () => (W.modelos = W.modelos || []), modelosEd: true,
     cajas: () => (W.cajas = W.cajas || {}), caja: id => { if (!(W.cajas || {})[id]) return; D.caja = id; D.cid = null; D.hist = false; docPaint(); },
     puntas: () => [...docRacks(W, D.idx).map(r => [r.id, r.id]), ...Object.entries(W.cajas || {}).map(([k, x]) => [k, k + ' · ' + CAJT[x.t][0] + (x.nombre ? ' · ' + x.nombre : '')])],
+    antes: () => innerWidth > 860 && docW() && !docCompacto() ? '' : `<button class="red-b docback" data-r="acc" data-v="volver" title="Volver a la lista de racks y gabinetes">${DIC.back}<span>Racks</span></button>`,
     acciones: cid => { const r = docRacks(W, D.idx).find(x => x.id === cid), full = $('#docbox') && $('#docbox').classList.contains('full');
-      return `${innerWidth > 860 && docW() ? '' : `<button class="red-b docback" data-r="acc" data-v="volver" title="Ver la lista de racks">${DIC.back}<span>Racks</span></button>`}<button class="red-b ico" data-r="acc" data-v="full" title="${full ? 'Salir de pantalla completa (Esc)' : 'Pantalla completa'}" aria-label="${full ? 'Salir de pantalla completa' : 'Pantalla completa'}">${full ? DIC.chico : DIC.grande}</button>`
-        + (r && r.sin ? `<button class="red-b pri" data-r="acc" data-v="ir">Ubicar en la maqueta</button>` : `<button class="red-b" data-r="acc" data-v="ir">Ver en la maqueta</button>`); },
+      return (r && r.sin ? `<button class="red-b pri" data-r="acc" data-v="ir">Ubicar en la maqueta</button>` : `<button class="red-b" data-r="acc" data-v="ir">Ver en la maqueta</button>`)
+        + `<button class="red-b ico" data-r="acc" data-v="full" title="${full ? 'Salir de pantalla completa (Esc)' : 'Pantalla completa'}" aria-label="${full ? 'Salir de pantalla completa' : 'Pantalla completa'}">${full ? DIC.chico : DIC.grande}</button>`; },
     menu: () => siteEd() ? [['borrar', 'Sacar este rack de la documentación']] : [],
-    accion: (v, b) => { if (v === 'volver') { if (innerWidth > 860) docW(S.docWant || 300); else D.cid = null; docPaint(); } else if (v === 'ir') docIr(D.cid); else if (v === 'full') docFull(); else if (v === 'borrar') docPedirBorrar(D.cid); } }; }
+    accion: (v, b) => { if (v === 'volver') { if (innerWidth > 860 && !docCompacto()) docW(S.docWant || 300); else D.cid = null; docPaint(); } else if (v === 'ir') docIr(D.cid); else if (v === 'full') docFull(); else if (v === 'borrar') docPedirBorrar(D.cid); } }; }
 // al cruzar el ancho de celular se vuelve a pintar: cambia si «Racks» hace falta
-{ let ancho = innerWidth > 860; addEventListener('resize', () => { const a = innerWidth > 860; if (a !== ancho) { ancho = a; if (S.doc && S.tab === 'doc' && $('#docbox')) docPaint(); } }); }
+{ const cual = () => (innerWidth > 860) + '|' + docCompacto(); let ancho = cual(); addEventListener('resize', () => { const a = cual(); if (a !== ancho) { ancho = a; if (S.doc && S.tab === 'doc' && $('#docbox')) docPaint(); } }); }
 // pantalla completa: la documentación ocupa toda la pantalla (sin el menú de la app); Esc vuelve
+// notebook (pantalla baja o no muy ancha): la documentación arranca en la lista de racks y el rack abierto ocupa toda la ventana, como una mesa de trabajo
+// el nombre no se repite cuando es igual al código («RK-01 · RK-01»)
+const docNom = r => r.nombre && r.nombre.trim().toLowerCase() !== String(r.id).trim().toLowerCase() ? r.nombre : '';
+// la ficha de un equipo en la maqueta: a qué rack y boca va (según la documentación) y abrir la documentación en «Equipos» para cambiarlo
+function maqConexion(W0, p) { if (!window.OndiRed) { if (W0.cabs) docRed().then(() => { try { const w = ($('#maqframe') || {}).contentWindow; if (w && w.__maqueta && w.__maqueta.sel === p) w.__maqueta.info(); } catch (e) {} }).catch(() => {}); return null; } return OndiRed.conexionDe ? OndiRed.conexionDe(W0, p.nombre) : null; }
+function maqEditarConexion(st, W0, p) { const cx = window.OndiRed && OndiRed.conexionDe ? OndiRed.conexionDe(W0, p.nombre) : null, rid = cx && cx.cid && (W0.cabs || {})[cx.cid] ? cx.cid : Object.keys(W0.cabs || {})[0];
+  if (!rid) { toast('Todavía no hay racks documentados: creá uno en Documentación y después conectás el equipo.'); return; }
+  let pz = null; try { const w = ($('#maqframe') || {}).contentWindow; pz = w && w.__maqueta && w.__maqueta.E.piezas.find(q => q.id === rid); } catch (e) {} S.docIni = rid;
+  // ya conectado: se abre el rack con esa boca elegida (ahí está «Equipo conectado»); anotado en Equipos sin boca: la pestaña Equipos; si no, el frente del rack con la indicación
+  const boca = cx && cx.cid ? [cx.iid, cx.pid] : null, tab = boca ? 'frente' : cx && cx.campo ? 'equipos' : 'frente';
+  docFlot(st, pz || { id: rid, nombre: rid, t: 'rack' }, tab, boca).then(() => { if (!boca && tab === 'frente') toast('Tocá la boca del switch o de la patchera donde va ' + (p.nombre || 'el equipo') + ' y elegilo en «Equipo conectado».'); }); }
+function docCompacto() { return innerWidth > 860 && (innerHeight < 820 || innerWidth < 1500); }
 function docFull(on) { const box = $('#docbox'); if (!box) return; on = on == null ? !box.classList.contains('full') : on; box.classList.toggle('full', on); document.documentElement.classList.toggle('docfull', on);
   try { if (on && !document.fullscreenElement && box.requestFullscreen) box.requestFullscreen().catch(() => {}); else if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch (e) {} docPaint(); }
 document.addEventListener('fullscreenchange', () => { const box = $('#docbox'); if (!document.fullscreenElement && box && box.classList.contains('full')) docFull(false); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#docbox') && $('#docbox').classList.contains('full') && !document.fullscreenElement && !e.target.closest('input,textarea,select')) docFull(false); });
 function docSave() { const D = S.doc, st = S.site; if (!D || !siteEd() || String(D.site).startsWith('sim:')) return; D.saving = true; try { queueSave(st, docCl(D.W), 'doc'); } finally { D.saving = false; } docList();
-  try { const M = ($('#maqframe') || {}).contentWindow.__maqueta; if (M && M.rehacerId) for (const p of M.E.piezas) if (p.t === 'rack' && (D.W.cabs || {})[p.id]) M.rehacerId(p.id); } catch (e) {} }   // el alto del rack sigue a su tamaño en U
-function docIr(id) { S.maqIr = id; S.tab = 'maqueta'; render(); }
+  try { const M = ($('#maqframe') || {}).contentWindow.__maqueta; if (M && M.docCambio) { for (const p of M.E.piezas) if ((p.t === 'rack' || p.t === 'gabinete') && (D.W.cabs || {})[p.id]) M.docCambio(p.id); } else if (M && M.rehacerId) for (const p of M.E.piezas) if (p.t === 'rack' && (D.W.cabs || {})[p.id]) M.rehacerId(p.id); } catch (e) {} }   // el alto del rack sigue a su tamaño en U
+// lo de adentro de cada rack o gabinete para la maqueta (motor): el dibujo de la documentación con la medida de cada equipo (OndiRed.gab3d / rack3d).
+// Se arma una vez por versión de la documentación; un rack sin equipos queda con su frente de siempre.
+const MQDOC = new Map();
+// guarda los enlaces nuevos de un rack (los arma f con el rack de la maqueta) y, si la documentación de ese sitio está abierta, la pinta de nuevo
+function maqEnlaces(st, cid, f) { const cur = (MAQ && MAQ.state) || {}, c0 = (cur.cabs || {})[cid]; if (!c0) return 'Ese rack no está en la documentación'; const L = f(c0); if (!Array.isArray(L)) return L || 'No se pudo';
+  queueSave(st, { ...cur, cabs: { ...(cur.cabs || {}), [cid]: { ...c0, links: L } } }, 'doc');
+  const D = S.doc; if (D && D.site === st.id && D.W && D.W.cabs && D.W.cabs[cid] && D.W !== MAQ.state) { D.W.cabs[cid].links = JSON.parse(JSON.stringify(L)); if (S.docOpen || $('#docbox')) docPaint(); } return true; }
+function maqDocH(W) { return { cabs: W.cabs || {}, fibs: W.fibs || [], editar: () => false, aviso: () => {}, cliente: () => '', devs: () => [], reales: () => [], vivo: () => null, largo: () => 0, lugarDe: () => '', sites: () => [],
+  titulo: cid => ({ t: cid, s: '' }), racks: () => [], campo: () => W.campo || [], modelos: () => W.modelos || [], cajas: () => W.cajas || {}, caja() {}, puntas: () => [], acciones: () => '', menu: () => [], accion() {} }; }
+function maqDoc(id) { const W = (MAQ && MAQ.state) || {}, c = (W.cabs || {})[id]; if (!c || (!c.dim && !(c.items || []).length)) return Promise.resolve(null);
+  const js = JSON.stringify([c, W.fibs || [], W.modelos || []]); let hs = 5381; for (let i = 0; i < js.length; i++) hs = (hs * 33 + js.charCodeAt(i)) | 0; const ver = (hs >>> 0).toString(36), k = id + '|' + ver; if (MQDOC.has(k)) return MQDOC.get(k);
+  const pr = docRed().then(() => new Promise(r => setTimeout(r, 0))).then(() => { if (OndiRed.registrar) OndiRed.registrar(W.modelos); const H = maqDocH(W), D = c.dim ? OndiRed.gab3d(H, id) : OndiRed.rack3d(H, id); if (D) D.ver = ver; return D; }).catch(e => { console.warn('ondi: interior de', id, e); return null; });
+  MQDOC.set(k, pr); return pr; }
+function docIr(id, abrir) { S.maqIr = id; S.maqAbrir = !!abrir; S.tab = 'maqueta'; render(); }
 const DIC = { gab: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M9 8h6M9 12h6M17 10v4"/></svg>',
   wr: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M4 8h16M4 13h16M7 5.5h2M7 10.5h2M7 15.5h2"/></svg>',
   hist: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>',
@@ -1691,7 +1762,7 @@ function docListHTML() { const D = S.doc, R = docRacks(D.W, D.idx), q = D.q.trim
   if (D.nuevo) h += `<form class="docn" data-dk="crear"><b>Nuevo</b>
       <label>Tipo<span class="seg seg-w">${[['gab', 'Gabinete'], ['wr', 'Rack'], ...Object.entries(CAJT).map(([k, v]) => [k, v[0]])].map(([k, t]) => `<button type="button" data-dk="tipo" data-v="${k}" aria-pressed="${D.nuevo.tipo === k}">${t}</button>`).join('')}</span></label>
       ${CAJT[D.nuevo.tipo] ? `<label>Capacidad<select id="docU">${CAJT[D.nuevo.tipo][2].map(u => `<option value="${u}"${u === CAJT[D.nuevo.tipo][3] ? ' selected' : ''}>${u} ${D.nuevo.tipo === 'cr' ? 'ductos' : 'hilos'}</option>`).join('')}</select></label>`
-        : D.nuevo.tipo === 'gab' ? `<label>Medida (alto × ancho)<select id="docU">${GABD.map(d => `<option value="${d}"${d === (D.nuevo.dim || '40x30') ? ' selected' : ''}>${d.replace('x', ' × ')} cm</option>`).join('')}</select></label>` : `<label>Tamaño<select id="docU">${[4, 6, 9, 12, 15, 18, 22, 24, 27, 32, 36, 42, 45].map(u => `<option value="${u}"${u === D.nuevo.u ? ' selected' : ''}>${u}U</option>`).join('')}</select></label>`}
+        : D.nuevo.tipo === 'gab' ? `<label>Medida (alto × ancho)<select id="docU"><optgroup label="Gabinetes">${GABD.map(d => `<option value="${d}"${d === (D.nuevo.dim || '40x30') ? ' selected' : ''}>${d.replace('x', ' × ')} cm</option>`).join('')}</optgroup><optgroup label="Cajas estancas IP65 (plásticas)">${CEST.map(([d, f]) => `<option value="ce:${d}"${'ce:' + d === D.nuevo.dim ? ' selected' : ''}>${(d.replace('x', ' × ') + ' × ' + f).replace(/\./g, ',')} cm</option>`).join('')}</optgroup></select></label><label>Otra medida <input id="docUx" maxlength="13" placeholder="Ej.: 45 x 35" autocomplete="off"></label>` : `<label>Tamaño<select id="docU">${[4, 6, 9, 12, 15, 18, 22, 24, 27, 32, 36, 42, 45].map(u => `<option value="${u}"${u === D.nuevo.u ? ' selected' : ''}>${u}U</option>`).join('')}</select></label>`}
       <label>Nombre <input id="docN" maxlength="50" placeholder="Ej.: Gabinete de la portería"></label>
       <label>Site <input id="docL" maxlength="50" list="docLL" placeholder="Ej.: Balanza, Galpón E3"><datalist id="docLL">${lugares.map(l => `<option value="${esc(l)}">`).join('')}</datalist></label>
       <span class="acts"><button class="btn pri" type="submit">Crear y documentar</button><button class="btn" type="button" data-dk="cancelar">Cancelar</button></span>
@@ -1701,7 +1772,7 @@ function docListHTML() { const D = S.doc, R = docRacks(D.W, D.idx), q = D.q.trim
   const listaCajas = CJ.length ? `<div class="docg">Cajas y empalmes</div>` + CJ.map(([id, c]) => { const nf = (D.W.fibs || []).filter(f => f.from === id || f.to === id).length;
     return `<button class="docr" data-dk="caja" data-v="${esc(id)}" aria-current="${D.caja === id && !D.hist}">${CAJI}<b>${esc(id)}${c.nombre ? ' · ' + esc(c.nombre) : ''}</b><span class="u">${(c.fus || []).length}/${c.cap}</span><small>${esc(CAJT[c.t][0])} · ${nf} ${nf === 1 ? 'fibra' : 'fibras'}${c.lugar ? ' · ' + esc(c.lugar) : ''}</small></button>`; }).join('') : '';
   let g = null; for (const r of F) { const lg = r.lugar || 'Sin lugar anotado'; if (lg !== g) { g = lg; h += `<div class="docg">${esc(lg)}</div>`; }
-    h += `<button class="docr" data-dk="rack" data-v="${esc(r.id)}" aria-current="${D.cid === r.id && !D.hist}">${DIC[r.tipo === 'gab' ? 'gab' : 'wr']}<b>${esc(r.id)}${r.nombre ? ' · ' + esc(r.nombre) : ''}</b><span class="u">${r.dim ? r.dim.replace('x', '×') : r.usoU + '/' + r.cap + 'U'}</span>
+    h += `<button class="docr" data-dk="rack" data-v="${esc(r.id)}" aria-current="${D.cid === r.id && !D.hist}">${DIC[r.tipo === 'gab' ? 'gab' : 'wr']}<b>${esc(r.id)}${docNom(r) ? ' · ' + esc(docNom(r)) : ''}</b><span class="u">${r.dim ? r.dim.replace('x', '×') : r.usoU + '/' + r.cap + 'U'}</span>
       <span class="docu" aria-hidden="true"><i style="width:${Math.min(100, Math.round(r.usoU / Math.max(1, r.cap) * 100))}%"></i></span><small>${r.links} ${r.links === 1 ? 'patch cord' : 'patch cords'}</small>
       ${r.sin ? `<span class="docsin">Sin ubicar en la maqueta</span>` : ''}</button>`; }
   h += listaCajas; if ((R.length || Object.keys(D.W.cajas || {}).length) && !F.length && !CJ.length) h += `<p class="muted" style="margin:6px 4px">No hay nada con «${esc(D.q)}».</p>`;
@@ -1719,10 +1790,10 @@ function docHistHTML() { const D = S.doc, all = D.W.bita || [], L = D.histR && D
   return h + '</div>'; }
 function docPaint() { const D = S.doc, box = $('#docbox'); if (!D || !box) return; if (window.OndiRed && OndiRed.registrar) OndiRed.registrar(D.W.modelos); const R = docRacks(D.W, D.idx);
   if (D.cid && !D.W.cabs[D.cid] && !R.some(r => r.id === D.cid)) D.cid = null;
-  if (!D.cid && !D.hist && !D.caja && R.length && innerWidth > 860) D.cid = R[0].id;
+  const comp = docCompacto(); if (!D.cid && !D.hist && !D.caja && R.length && innerWidth > 860 && !comp) D.cid = R[0].id;
   const r = R.find(x => x.id === D.cid);
   if (D.caja && !(D.W.cajas || {})[D.caja]) D.caja = null; if (D.caja) D.cid = null;
-  const dw = docW(); box.innerHTML = `<div class="doc ${D.cid || D.hist || D.caja ? 'abierto' : ''}${dw ? '' : ' cerrada'}" style="--dw:${dw}px"><div class="docl" id="docl">${docListHTML()}</div><div class="docsplit" role="separator" aria-orientation="vertical" aria-label="Ancho de la lista" tabindex="0" title="Arrastrá para achicar o agrandar la lista"><button data-dk="lista" aria-label="${dw ? 'Esconder la lista' : 'Mostrar la lista'}" title="${dw ? 'Esconder la lista' : 'Mostrar la lista'}"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${dw ? 'M15 6l-6 6 6 6' : 'M9 6l6 6-6 6'}"/></svg></button></div><div class="docp">${D.hist ? docHistHTML() : D.caja ? cajaHTML() : D.cid ? `<div id="docred"></div>` : '<div class="card empty" style="border:0">Elegí un rack de la lista.</div>'}</div></div>`;
+  const dw = docW(); box.classList.toggle('trabajo', comp && !!(D.cid || D.hist || D.caja)); box.innerHTML = `<div class="doc ${D.cid || D.hist || D.caja ? 'abierto' : ''}${dw ? '' : ' cerrada'}${comp ? ' comp' : ''}" style="--dw:${dw}px"><div class="docl" id="docl">${docListHTML()}</div><div class="docsplit" role="separator" aria-orientation="vertical" aria-label="Ancho de la lista" tabindex="0" title="Arrastrá para achicar o agrandar la lista"><button data-dk="lista" aria-label="${dw ? 'Esconder la lista' : 'Mostrar la lista'}" title="${dw ? 'Esconder la lista' : 'Mostrar la lista'}"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${dw ? 'M15 6l-6 6 6 6' : 'M9 6l6 6-6 6'}"/></svg></button></div><div class="docp">${D.hist ? docHistHTML() : D.caja ? cajaHTML() : D.cid ? `<div id="docred"></div>` : '<div class="card empty" style="border:0">Elegí un rack de la lista.</div>'}</div></div>`;
   if (D.cid && !D.hist) { if (!D.W.cabs[D.cid]) D.W.cabs[D.cid] = { cap: r ? r.cap : 9, items: [], links: [], ports: {} }; D.V.cid = D.cid; OndiRed.pintar($('#docred'), docH(), D.V); } }
 // ---------- adentro de un rack o un gabinete, sin salir de la maqueta: se abre encima con un acercamiento y se cierra igual ----------
 // la ventana del rack va con el tema de la maqueta (día o noche), no con el de la app
@@ -1734,22 +1805,24 @@ function docTemaCss() { if (document.getElementById('docflotTema')) return; cons
   e.textContent = `.docflot[data-tema="claro"]{${cl.join(';')};color-scheme:light;color:var(--ink)}.docflot[data-tema="oscuro"]{${cl.concat(os).join(';')};color-scheme:dark;color:var(--ink)}`; document.head.appendChild(e); }
 function docTemaMaq() { const f = $('#maqbox .docflot'); if (!f) { clearInterval(docTemaMaq.t); docTemaMaq.t = 0; return; } let t = null; try { const w = ($('#maqframe') || {}).contentWindow, M = w && w.__maqueta; t = M && M.motor && M.motor.tema; } catch (e) {}
   if (t === 'claro' || t === 'oscuro') { docTemaCss(); if (f.dataset.tema !== t) f.dataset.tema = t; } else delete f.dataset.tema; }
-async function docFlot(st, p) { const box = $('#maqbox'); if (!box) return; S.docSt = st.sim ? st : null;
+async function docFlot(st, p, tab, boca) { const box = $('#maqbox'); if (!box) return; S.docSt = st.sim ? st : null;
   let f = box.querySelector('.docflot'); if (!f) { f = document.createElement('div'); f.className = 'docflot'; f.setAttribute('role', 'dialog'); f.setAttribute('aria-label', 'Adentro de ' + (p.nombre || p.id));
-    f.innerHTML = '<div class="docflot-bar" title="Arrastrá para mover la ventana"><span class="grip" aria-hidden="true"></span><b>' + esc(p.nombre || p.id) + '</b><button class="dfb" data-df="min" aria-label="Achicar la ventana" title="Achicar"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 12h12"/></svg></button><button class="dfb" data-df="x" aria-label="Cerrar" title="Cerrar (Esc)"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="docflot-in"><div class="docflot-c">Abriendo ' + esc(p.nombre || p.id) + '…</div></div><span class="docflot-rs" title="Arrastrá para cambiar el tamaño" aria-hidden="true"></span>';
+    f.innerHTML = '<div class="docflot-bar" title="Arrastrá para mover la ventana"><span class="grip" aria-hidden="true"></span><b>Equipos y cables<small> · ' + esc(p.nombre || p.id) + '</small></b><button class="dfb" data-df="min" aria-label="Achicar la ventana" title="Achicar"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 12h12"/></svg></button><button class="dfb" data-df="x" aria-label="Cerrar" title="Cerrar (Esc)"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="docflot-in"><div class="docflot-c">Abriendo ' + esc(p.nombre || p.id) + '…</div></div><span class="docflot-rs" title="Arrastrá para cambiar el tamaño" aria-hidden="true"></span>';
     box.appendChild(f); docTemaMaq(); if (!docTemaMaq.t) docTemaMaq.t = setInterval(docTemaMaq, 700); flotLugar(f); flotMover(f); requestAnimationFrame(() => requestAnimationFrame(() => f.classList.add('abierta'))); }
-  else { f.classList.remove('min'); const b = f.querySelector('.docflot-bar b'); if (b) b.textContent = p.nombre || p.id; }
+  else { f.classList.remove('min'); const b = f.querySelector('.docflot-bar b small'); if (b) b.textContent = ' · ' + (p.nombre || p.id); }
   try { if (!S.doc || S.doc.site !== st.id) { await docRed(); S.doc = await docLoad(st); } } catch (e) { toast('No se pudo abrir la documentación: ' + errTxt(e)); docFlotCerrar(); return; }
   const D = S.doc, W = D.W, id = p.id; D.cid = id; D.hist = false; D.caja = null;
-  const dimDe = () => { const a = Math.round((+p.alto || 0.8) * 100), w = Math.round((+p.ancho || 0.6) * 100); return GABD.includes(a + 'x' + w) ? a + 'x' + w : '60x40'; };
+  const dimDe = () => gabDimDe(p);
   if (W.cabs[id] && p.t === 'gabinete' && !W.cabs[id].dim && OndiRed.aGabinete && OndiRed.aGabinete(W.cabs[id], dimDe())) docSave();
   try { const w = ($('#maqframe') || {}).contentWindow; if (w && w.__maqueta && w.__maqueta.elegir) w.__maqueta.elegir(null); } catch (e) {} // se cierra la ficha de la maqueta: la documentación es esta ventana
-  if (!W.cabs[id]) { if (p.t === 'gabinete') { const a = Math.round((+p.alto || 0.8) * 100), w = Math.round((+p.ancho || 0.6) * 100), dim = GABD.includes(a + 'x' + w) ? a + 'x' + w : '60x40', ga = +dim.split('x')[0]; W.cabs[id] = { cap: Math.max(4, Math.round((ga - 10) / 4.445)), dim, items: [], links: [], ports: {} }; }
+  if (!W.cabs[id]) { if (p.t === 'gabinete') { const dim = gabDimDe(p), ga = +dim.split('x')[0]; W.cabs[id] = { cap: Math.max(4, Math.round((ga - 10) / 4.445)), dim, items: [], links: [], ports: {} }; }
     else W.cabs[id] = { cap: (docRacks(W, D.idx).find(x => x.id === id) || {}).cap || 9, items: [], links: [], ports: {} }; }
-  const c = f.querySelector('.docflot-in'); c.innerHTML = '<div id="docred"></div>'; D.V.cid = id; const H = docH();
-  OndiRed.pintar(c.firstChild, { ...H, acciones: () => '', menu: () => [], cerrar: () => docFlotCerrar(), ir: x => { const w = ($('#maqframe') || {}).contentWindow, M = w && w.__maqueta, pz = M && M.E.piezas.find(q => q.id === x); if (pz) { M.elegir(pz, true); $('#maqbox .docflot').classList.add('min'); } else { docFlotCerrar(); H.ir(x); } } }, D.V); }
+  const c = f.querySelector('.docflot-in'); c.innerHTML = '<div id="docred"></div>'; D.V.cid = id; if (tab) { D.V.tab = tab; if (tab === 'equipos') D.V.eqs = ''; D.V.sel = boca || null; D.V.linking = false; } D.V.more = false; const H = docH();
+  OndiRed.pintar(c.firstChild, { ...H, antes: () => '', acciones: () => '', menu: () => [], cerrar: () => docFlotCerrar(), ir: x => { const w = ($('#maqframe') || {}).contentWindow, M = w && w.__maqueta, pz = M && M.E.piezas.find(q => q.id === x); if (pz) { M.elegir(pz, true); $('#maqbox .docflot').classList.add('min'); } else { docFlotCerrar(); H.ir(x); } },
+    ver3dMaq: x => { const w = ($('#maqframe') || {}).contentWindow, M = w && w.__maqueta, pz = M && M.E.piezas.find(q => q.id === x); if (!pz) return false; if (!(M.inspeccionar && M.inspeccionar(x))) { if (M.verDentro) M.verDentro(x); else M.elegir(pz, true); } $('#maqbox .docflot').classList.add('min'); return true; } }, D.V);
+  if (boca) setTimeout(() => { const l = c.querySelector('.red-lado'); if (l) l.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 120); }
 // la ventana se mueve arrastrando la barra y se acuerda dónde la dejaste (en el celular va abajo, como una hoja)
-function flotLugar(f) { if (innerWidth < 760) return; let L = null; try { L = JSON.parse(localStorage.getItem('ondi.flot') || 'null'); } catch (e) {} const B = f.parentElement.getBoundingClientRect(), w = Math.min(L && L.w || 640, B.width - 24), h = Math.min(L && L.h || B.height * 0.82, B.height - 24);
+function flotLugar(f) { if (innerWidth < 760) return; let L = null; try { L = JSON.parse(localStorage.getItem('ondi.flot') || 'null'); } catch (e) {} const B = f.parentElement.getBoundingClientRect(), w = Math.min(L && L.w || 560, B.width - 24), h = Math.min(L && L.h || B.height * 0.82, B.height - 24);
   const x = L ? Math.min(Math.max(8, L.x), B.width - w - 8) : 16, y = L ? Math.min(Math.max(8, L.y), B.height - 60) : 70; Object.assign(f.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' }); }
 function flotGuardar(f) { try { localStorage.setItem('ondi.flot', JSON.stringify({ x: f.offsetLeft, y: f.offsetTop, w: f.offsetWidth, h: f.offsetHeight })); } catch (e) {} }
 function flotMover(f) { const bar = f.querySelector('.docflot-bar'); let d = null;
@@ -1771,16 +1844,22 @@ function docFlotCerrar() { const f = $('#maqbox .docflot'); if (!f) return; f.cl
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#maqbox .docflot.abierta') && !e.defaultPrevented) docFlotCerrar(); });
 function docNid(W, D, pre) { const ids = new Set([...docRacks(W, D.idx).map(r => r.id), ...Object.keys(W.cabs), ...((D.idx || {}).devs || []).map(d => d.id)]); let n = 1, id; do id = pre + String(n++).padStart(2, '0'); while (ids.has(id)); return id; }
 const GABD = ['30x25', '40x30', '50x40', '60x40', '70x50', '80x60', '100x60', '100x80'];
-function docCrear() { if (CAJT[S.doc.nuevo.tipo]) return cajaCrear(); const D = S.doc, st = S.site, W = D.W, gv = D.nuevo.tipo === 'gab' ? (($('#docU') || {}).value || '40x30') : '', [ga, gw] = gv ? gv.split('x').map(Number) : [0, 0], u = gv ? Math.max(4, Math.round((ga - 10) / 4.445)) : +($('#docU') || {}).value || D.nuevo.u, nom = (($('#docN') || {}).value || '').trim(), lug = (($('#docL') || {}).value || '').trim(), gab = D.nuevo.tipo === 'gab';
+// cajas estancas IP65 (alto × ancho y fondo, en cm): la misma lista que en red.js
+const CEST = [['9x9', 7.5], ['11.5x11.5', 6.5], ['15x11', 7], ['16.5x16.5', 8], ['21x16.5', 11], ['21x21', 11], ['25x20', 12], ['31x31', 13.5], ['35x25', 13], ['40x30', 17], ['50x40', 20]];
+// medida del gabinete a partir de la pieza de la maqueta (alto y ancho en metros): la anotada si es una de la lista; si no, la que tiene, con un decimal
+const gabDimDe = p => { const a = Math.round((+p.alto || 0.8) * 1000) / 10, w = Math.round((+p.ancho || 0.6) * 1000) / 10, d = a + 'x' + w; return GABD.includes(d) || CEST.some(x => x[0] === d) || (a >= 8 && w >= 8 && a <= 200 && w <= 200) ? d : '60x40'; };
+function docCrear() { if (CAJT[S.doc.nuevo.tipo]) return cajaCrear(); const D = S.doc, W = D.W, gx = D.nuevo.tipo === 'gab' && (($('#docUx') || {}).value || '').trim(), gx2 = gx && window.OndiRed && OndiRed.dimLee ? OndiRed.dimLee(gx) : null;
+  if (gx && !gx2) { toast('Escribí la otra medida como alto × ancho en cm, por ejemplo 45 x 35 (de 8 a 200 cm)'); return; }
+  const g0 = D.nuevo.tipo === 'gab' ? (gx2 || ($('#docU') || {}).value || '40x30') : '', ce = /^ce:/.test(g0), gv = ce ? g0.slice(3) : g0, [ga, gw] = gv ? gv.split('x').map(Number) : [0, 0], u = gv ? Math.max(4, Math.round((ga - 10) / 4.445)) : +($('#docU') || {}).value || D.nuevo.u, nom = (($('#docN') || {}).value || '').trim(), lug = (($('#docL') || {}).value || '').trim(), gab = D.nuevo.tipo === 'gab';
   const home = ((D.idx || W.docidx || {}).home) || [0, 0], k = docRacks(W, D.idx).filter(r => r.sin).length * 2.5;
   let id;
   if (docMotor(W)) { if (!W.escena) { toast('Abrí la maqueta una vez para empezar el plano; después creá el rack acá.'); return; }
     const ini = W.escena.inicio || {}; let n = 1; do id = (gab ? 'gab' : 'rac') + (n++).toString(36); while (W.escena.piezas.some(p => p.id === id));
-    W.escena.piezas.push(gab ? { id, t: 'gabinete', nombre: nom || id, lugar: lug, x: (ini.tx || 0) + k, z: ini.tz || 0, r: 0, y: 0, ancho: gw / 100, alto: ga / 100, fondo: ga >= 80 ? 0.3 : ga >= 60 ? 0.25 : 0.2, base: 1, rieles: true, color: '#D2D3CE', sinUbicar: true }
+    W.escena.piezas.push(gab ? { id, t: 'gabinete', nombre: nom || id, lugar: lug, x: (ini.tx || 0) + k, z: ini.tz || 0, r: 0, y: 0, ancho: gw / 100, alto: ga / 100, fondo: ce ? (CEST.find(x => x[0] === gv) || [0, 15])[1] / 100 : ga >= 80 ? 0.3 : ga >= 60 ? 0.25 : 0.2, base: 1, rieles: true, color: ce ? '#C9CED2' : '#D2D3CE', sinUbicar: true }
       : { id, t: 'rack', nombre: nom || id, lugar: lug, x: (ini.tx || 0) + k, z: ini.tz || 0, r: 0, y: 0, alto: Math.min(2.4, u * 0.045 + 0.25), sinUbicar: true }); }
   else { id = docNid(W, D, gab ? 'G-' : 'RK-'); const sz = gab ? (ga <= 40 ? 'S' : ga <= 70 ? 'M' : 'L') : u <= 6 ? 'S' : u <= 9 ? 'M' : 'L';
-    W.devs = W.devs || []; W.devs.push(Object.assign({ id, type: gab ? 'gab' : 'wr', status: 'ok', custom: true, cli: 0, hoy: 0, name: nom, loc: lug, x: home[0] + k, z: home[1], y: gab ? 0 : 1.3, sinUbicar: true }, gab ? { kind: 'Gabinete metálico ' + gv.replace('x', '×') + ' cm', size: sz } : { kind: `Rack de pared ${u}U`, u })); }
-  W.cabs[id] = Object.assign({ cap: u, items: [], links: [], ports: {} }, gv ? { dim: gv } : {}); D.nuevo = false; D.cid = id; D.hist = false; docSave(); docPaint(); toast((gab ? 'Gabinete ' : 'Rack ') + id + ' creado. Queda sin ubicar en la maqueta hasta que lo arrastres.'); }
+    W.devs = W.devs || []; W.devs.push(Object.assign({ id, type: gab ? 'gab' : 'wr', status: 'ok', custom: true, cli: 0, hoy: 0, name: nom, loc: lug, x: home[0] + k, z: home[1], y: gab ? 0 : 1.3, sinUbicar: true }, gab ? { kind: (ce ? 'Caja estanca ' : 'Gabinete metálico ') + gv.replace('x', '×').replace(/\./g, ',') + ' cm', size: sz } : { kind: `Rack de pared ${u}U`, u })); }
+  W.cabs[id] = Object.assign({ cap: u, items: [], links: [], ports: {} }, gv ? { dim: gv } : {}, ce ? { mat: 'plas', fondo: (CEST.find(x => x[0] === gv) || [0, 15])[1] } : {}); D.nuevo = false; D.cid = id; D.hist = false; docSave(); docPaint(); toast((gab ? 'Gabinete ' : 'Rack ') + id + ' creado. Queda sin ubicar en la maqueta hasta que lo arrastres.'); }
 async function docPedirBorrar(id) { const W = S.doc.W, c = W.cabs[id]; if (!c || !siteEd()) return; const n = (c.items || []).length, l = (c.links || []).length;
   if (await pedirClave({ titulo: 'Sacar ' + id, detalle: (n ? `Se sacan sus ${n} equipos anotados${l ? ' y ' + l + ' patch cords' : ''}. ` : '') + 'Queda 30 días en la papelera de la documentación.' })) docBorrar(id); }
 // planos de edificios del sitio (ondi_sites.data.planos): al armar la copia en el motor nuevo, el bloque de la maqueta de siempre se cambia por el
@@ -1845,10 +1924,11 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-dk]'
     W.fibs.push({ id, from: D.caja, to: dd, hilos: n, tipo: n <= 2 ? 'drop' : X.tipo || 'os2', der: true, pts: [] });
     const en = (e, h) => e[0] === fx && +e[1] >= h0 && +e[1] < h0 + n; c.fus = (c.fus || []).filter(x => !en(x.a) && !en(x.b)); for (let k2 = 0; k2 < n; k2++) c.fus.push({ a: [fx, h0 + k2], b: [id, k2 + 1] }); const ord = x => [x.a, x.b].find(e => e[0] === fx) || [x.a[0], 0]; c.fus.sort((x, y) => { const p1 = ord(x), p2 = ord(y); return p1[0] === p2[0] ? +p1[1] - +p2[1] : (p1[0] === fx ? -1 : p2[0] === fx ? 1 : 0); });
     D.cjdf = fx; docSave(); docPaint(); toast(`${id}: ${n === 1 ? '1 hilo' : n + ' hilos'} de ${fx} (del ${h0} al ${h0 + n - 1}) hacia ${dd || 'otro lugar'}`); return; }
-  if (k === 'cjfib') { const c = D.W.cajas[D.caja], de = ($('#cj-de') || {}).value, hs = +(($('#cj-h') || {}).value) || 12; let n = 1; while (D.W.fibs.some(f => f.id === 'FO-' + String(n).padStart(2, '0'))) n++; const id = 'FO-' + String(n).padStart(2, '0');
+  if (k === 'cjfib') { const de = ($('#cj-de') || {}).value, hs = +(($('#cj-h') || {}).value) || 12; let n = 1; while (D.W.fibs.some(f => f.id === 'FO-' + String(n).padStart(2, '0'))) n++; const id = 'FO-' + String(n).padStart(2, '0');
     D.W.fibs.push({ id, from: de || '', to: D.caja, hilos: hs, tipo: 'os2', pts: [] }); docSave(); docPaint(); toast('Fibra ' + id + ' creada hasta ' + D.caja); return; }
   if (k === 'cjx') { if (b.dataset.ok !== '1') { b.dataset.ok = '1'; b.textContent = 'Tocá de nuevo para sacarla'; setTimeout(() => { if (b.isConnected) { b.dataset.ok = ''; b.textContent = 'Sacar la caja'; } }, 4000); return; } delete D.W.cajas[D.caja]; D.W.devs = (D.W.devs || []).filter(d => d.id !== D.caja); D.W.fibs.forEach(f => { if (f.to === D.caja) f.to = ''; if (f.from === D.caja) f.from = ''; }); D.caja = null; docSave(); docPaint(); return; }
-  if (k === 'rack') { D.caja = null; D.cid = v; D.hist = false; D.V = { tab: 'frente', q: '' }; docPaint(); }
+  // un rack ubicado en la maqueta se abre en 3D (el inspector, con la planilla adentro); uno sin ubicar, en la planilla
+  if (k === 'rack') { const r = docRacks(D.W, D.idx).find(x => x.id === v), st = S.site; if (r && !r.sin && docMotor(D.W) && st && !String(st.id).startsWith('sim:')) { docIr(v, true); return; } D.caja = null; D.cid = v; D.hist = false; D.V = { tab: 'frente', q: '' }; docPaint(); }
   else if (k === 'hist') { D.hist = !D.hist; docPaint(); }
   else if (k === 'histr') { D.histR = v === '1'; docPaint(); }
   else if (k === 'volver') { D.hist = false; D.cid = null; D.caja = null; docPaint(); }

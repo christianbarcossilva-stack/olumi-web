@@ -7,8 +7,8 @@
 //   Con la mano:  tocar una pared la elige (tipo, color, aberturas, arrastrarla estira el recinto); tocar el piso elige el recinto entero,
 //                 que se mueve con todo lo que tiene adentro (Alt lo mueve solo) y gira con R , y .
 // Imán: las puntas se pegan a esquinas y paredes que ya existen y, si no, a la grilla de 25 cm (Alt: libre).
-import { THREE } from './nucleo.js?v=20';
-import { ABERTURAS, PAREDES, areaSig, centro, cotaEn } from './piezas.js?v=93';
+import { THREE } from './nucleo.js?v=24';
+import { ABERTURAS, PAREDES, areaSig, centro, cotaEn, nivelDe } from './piezas.js?v=116';
 
 export function construir(M) {
   const { motor, TIPOS, objs } = M, esMuro = p => !!p && (p.t === 'pared' || p.t === 'recinto');
@@ -21,7 +21,7 @@ export function construir(M) {
   // el lado de una pieza más cercano a un punto: i (cuál), s (metros desde su inicio), d (distancia), len (largo)
   function ladoDe(p, x, z, solo) { let m = null; for (const [a, b, i] of lados(p)) { if (solo != null && i !== solo) continue; const ax = b[0] - a[0], az = b[1] - a[1], len = Math.hypot(ax, az); if (len < 0.01) continue;
       const t = Math.max(0, Math.min(1, ((x - a[0]) * ax + (z - a[1]) * az) / (len * len))), d = Math.hypot(x - a[0] - ax * t, z - a[1] - az * t); if (!m || d < m.d) m = { i, s: t * len, d, len, a, b }; } return m; }
-  function paredCerca(x, z, max, menos) { let m = null; for (const p of M.E.piezas) { if (!esMuro(p) || p === menos || !objs.has(p.id)) continue; const l = ladoDe(p, x, z); if (l && l.d < max && (!m || l.d < m.d) && ((p.lados || {})[l.i] || {}).tipo !== 'sin') m = { p, ...l }; } return m; }
+  function paredCerca(x, z, max, menos, nivel) { let m = null; for (const p of M.E.piezas) { if (!esMuro(p) || p === menos || !objs.has(p.id) || (nivel != null && nivelDe(p) !== nivel)) continue; const l = ladoDe(p, x, z); if (l && l.d < max && (!m || l.d < m.d) && ((p.lados || {})[l.i] || {}).tipo !== 'sin') m = { p, ...l }; } return m; }
   // imán: esquina que ya existe, pared que ya existe, ángulo de 45° (con Shift) o grilla
   function iman(p, e, prev) { const x = p.x, z = p.z, r = Math.max(0.3, motor.C.d * 0.012);
     if (!e.altKey) { let m = null, md = r; const prueba = q => { const d = Math.hypot(q[0] - x, q[1] - z); if (d < md) { md = d; m = q; } };
@@ -50,7 +50,7 @@ export function construir(M) {
   const celdaDe = (L, x, z) => { const c = L.celda || 5; return [Math.floor((x - (L.x || 0)) / c), Math.floor((z - (L.z || 0)) / c)]; };
   function losaNueva(x, z) { const b = T.base || {}, c = b.celda || 5;
     const L = { id: M.nuevoId('losas'), t: 'losas', mat: b.mat || 'hormigon', celda: c, x: 0, z: 0, celdas: [] }; M.E.piezas.push(L); return L; }
-  function losaPinta(L, cel, borra) { const k = cel.join(','), C = L.celdas, i = C.findIndex(q => q[0] === cel[0] && q[1] === cel[1]); if (borra) { if (i < 0) return false; C.splice(i, 1); return true; } if (i >= 0) return false; C.push(cel); return true; }
+  function losaPinta(L, cel, borra) { const C = L.celdas, i = C.findIndex(q => q[0] === cel[0] && q[1] === cel[1]); if (borra) { if (i < 0) return false; C.splice(i, 1); return true; } if (i >= 0) return false; C.push(cel); return true; }
   function losaPaso(e, p) { const A = T.pint; if (!A) return; const cel = celdaDe(A.L, p.x, p.z); let cambio = false;
     { A.L.celdas = A.antes.map(q => [...q]); const [i0, j0] = A.c0; for (let i = Math.min(i0, cel[0]); i <= Math.max(i0, cel[0]); i++) for (let j = Math.min(j0, cel[1]); j <= Math.max(j0, cel[1]); j++) losaPinta(A.L, [i, j], A.borra); cambio = true;
       const c = A.L.celda || 5; medir(`${Math.abs(cel[0] - i0) + 1} × ${Math.abs(cel[1] - j0) + 1} losas · ${fmt((Math.abs(cel[0] - i0) + 1) * c)} × ${fmt((Math.abs(cel[1] - j0) + 1) * c)} m`, p.x, p.z, 1); }
@@ -140,7 +140,7 @@ export function construir(M) {
   // ---------- lo que le llega del mouse (maqueta.js le pasa cada evento antes de usarlo) ----------
   // sobre qué pared o abertura cayó el toque (null si fue el piso de un recinto u otra cosa)
   function sobre(hit) { if (M.ED.h !== 'mano' || !hit || !esMuro(hit.p)) return null; const p = hit.p, l = ladoDe(p, hit.h.point.x, hit.h.point.z); if (!l) return null;
-    const j = (p.huecos || []).findIndex(u => u.s === l.i && l.s >= u.a - 0.05 && l.s <= u.a + anchoDe(u) + 0.05);
+    const j = (p.huecos || []).findIndex(u => !u.acc && u.s === l.i && l.s >= u.a - 0.05 && l.s <= u.a + anchoDe(u) + 0.05);   // el hueco de una puerta con control se elige tocando la puerta
     // la hoja de una puerta abierta sobresale hasta un metro de la pared: tocándola también se elige la puerta
     if (l.d > (p.grosor || 0.15) / 2 + (j >= 0 ? 1.1 : 0.22)) return null; return { p, l, j }; }
   // un toque con la mano: si cayó en una pared o una abertura, la elige
@@ -164,7 +164,12 @@ export function construir(M) {
         if (!ult || Math.hypot(A.q0[0] - ult[0], A.q0[1] - ult[1]) > 0.3) { if (T.pts.length >= 2) paredFin(); else { if (T.p) M.quitar(T.p, true); T.p = null; guias.clear(); } T.pts = [A.q0]; punto(A.q0[0], A.q0[1]); } }
       paredPasar(p, e); return true; }
     if (T.h) return true; if (!D) return false;
-    if (D.h) { const l = ladoDe(D.p, p.x, p.z, D.h.s), w = anchoDe(D.h), a = Math.max(0.1, Math.min(l.len - w - 0.1, gr(l.s - D.off, e.altKey))); if (a !== D.h.a && entra(D.p, D.h.s, a, w, D.h)) { D.h.a = a; D.mov = true; M.rehacer(D.p); marcar(); } return true; }
+    if (D.h) { const l0 = ladoDe(D.p, p.x, p.z, D.h.s), w = anchoDe(D.h);
+      // lejos de su pared, la abertura salta a la pared que se apunta (si entra): se saca de una y se pone en la otra
+      if (l0 && l0.d > 0.75) { const o = paredCerca(p.x, p.z, 0.6, null, nivelDe(D.p)); if (o && (o.p !== D.p || o.i !== D.h.s) && o.len >= w + 0.2) { const a = Math.max(0.1, Math.min(o.len - w - 0.1, gr(o.s - w / 2, e.altKey)));
+          if (entra(o.p, o.i, a, w, D.h)) { const de = D.p; de.huecos = de.huecos.filter(u => u !== D.h); if (!de.huecos.length) delete de.huecos; D.h.s = o.i; D.h.a = a; (o.p.huecos = o.p.huecos || []).push(D.h); D.p = o.p; D.off = w / 2; D.mov = true;
+            if (de !== o.p) { M.rehacer(de); M.elegir(o.p); } SUB = { id: o.p.id, hueco: o.p.huecos.indexOf(D.h) }; M.rehacer(o.p); marcar(); } } return true; }
+      const l = l0, a = Math.max(0.1, Math.min(l.len - w - 0.1, gr(l.s - D.off, e.altKey))); if (a !== D.h.a && entra(D.p, D.h.s, a, w, D.h)) { D.h.a = a; D.mov = true; M.rehacer(D.p); marcar(); } return true; }
     const P = D.orig, n = P.length, i = D.lado, a = P[i], b = P[(i + 1) % n], len = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = -(b[1] - a[1]) / len, nz = (b[0] - a[0]) / len, k = gr((p.x - D.x0) * nx + (p.z - D.z0) * nz, e.altKey);
     if (!D.mov && Math.abs(k) < 0.01) return true; D.mov = true; const pts = P.map(q => [...q]); for (const j of [i, (i + 1) % n]) pts[j] = [Math.round((P[j][0] + nx * k) * 100) / 100, Math.round((P[j][1] + nz * k) * 100) / 100];
     D.p.pts = pts; M.rehacer(D.p); marcar(); const ant = pts[(i - 1 + n) % n]; medir(fmt(Math.hypot(pts[i][0] - ant[0], pts[i][1] - ant[1])) + ' m', (pts[i][0] + ant[0]) / 2, (pts[i][1] + ant[1]) / 2, 3); return true; }
@@ -206,7 +211,7 @@ export function construir(M) {
   function ficha() { const p = SUB && pieza(SUB.id); if (!p || M.SEL !== p || !M.ED.on) return null; const L = lados(p), cerrar = `<button class="mx" data-sel="no" aria-label="Cerrar">${M.svg('cerrar', 16)}</button>`;
     if (SUB.hueco != null) { const h = (p.huecos || [])[SUB.hueco]; if (!h) return null;
       return `<div class="mhead"><div><small>Abertura en ${M.esc(nombreDe(p))}</small><b>${ABERTURAS[h.k].n}</b></div>${cerrar}</div><div class="mform dos"><label><span>Tipo</span><select data-c="k">${Object.entries(ABERTURAS).map(([k, v]) => `<option value="${k}" ${k === h.k ? 'selected' : ''}>${v.n}</option>`).join('')}</select></label><label><span>Ancho (m)</span><input type="number" data-c="w" step="0.1" min="0.4" max="12" value="${anchoDe(h)}"></label></div>
-        <div class="macts"><button class="mbtn peligro" data-c="borrar">${M.svg('borrar', 16)}Sacar</button></div><p class="mnota">Arrastrala para correrla a lo largo de la pared.</p>`; }
+        <div class="macts"><button class="mbtn peligro" data-c="borrar">${M.svg('borrar', 16)}Sacar</button></div><p class="mnota">Arrastrala para correrla por la pared o llevala a otra pared.</p>`; }
     const l = L[SUB.lado]; if (!l) return null; const o = (p.lados || {})[SUB.lado] || {}, len = Math.hypot(l[1][0] - l[0][0], l[1][1] - l[0][1]), tipo = o.tipo || p.tipo || TIPOS[p.t].def.tipo, color = o.color || p.color || TIPOS[p.t].def.color;
     return `<div class="mhead"><div><small>Pared de ${M.esc(nombreDe(p))}</small><b>${fmt(len)} m</b></div>${cerrar}</div><div class="mform dos"><label><span>Tipo</span><select data-c="tipo">${PAREDES.slice(0, p.t === 'recinto' ? 6 : 5).map(([k, n]) => `<option value="${k}" ${k === tipo ? 'selected' : ''}>${n}</option>`).join('')}</select></label><label><span>Color</span><span class="mcol"><input type="color" data-c="color" value="${color}"></span></label></div>
       <div class="macts">${['puerta', 'ventana', 'paso'].map(k => `<button class="mbtn" data-c="mas" data-k="${k}">${M.svg(k, 16)}${ABERTURAS[k].n.replace(' sin puerta', '')}</button>`).join('')}</div>
@@ -223,4 +228,4 @@ export function construir(M) {
       for (const q of [(len - w) / 2, 0.3, len - w - 0.3, ...Array.from({ length: Math.max(0, Math.floor(len / 0.5)) }, (_, n) => 0.1 + n * 0.5)]) if (q >= 0.1 && q + w <= len - 0.1 && entra(p, i, q, w)) { a = gr(q); break; }
       if (a == null) { M.toast('No entra en esta pared'); return true; } (p.huecos = p.huecos || []).push({ s: i, a, k }); SUB = { id: p.id, hueco: p.huecos.length - 1 }; M.rehacer(p); M.cambio(); marcar(); M.ficha(); }
     return true; }
-  return { T, empezar, cancelar, tocar, agarrar, mover, soltar, pasar, clic, tecla, ficha, entrada, accion, marcar, contenido, girar, insertado, quitado, esMuro, get sub() { return SUB; }, set sub(v) { SUB = v; marcar(); }, alElegir(p) { if (SUB && (!p || p.id !== SUB.id)) { SUB = null; } marcar(); } }; }
+  return { paredCerca, lados, anchoDe, T, empezar, cancelar, tocar, agarrar, mover, soltar, pasar, clic, tecla, ficha, entrada, accion, marcar, contenido, girar, insertado, quitado, esMuro, get sub() { return SUB; }, set sub(v) { SUB = v; marcar(); }, alElegir(p) { if (SUB && (!p || p.id !== SUB.id)) { SUB = null; } marcar(); } }; }
