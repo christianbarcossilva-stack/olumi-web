@@ -49,8 +49,11 @@ function partes(msg, idioma) {
     : 'Si preferís que no te escribamos más, respondé «baja» y listo.';
   return { cuerpo, baja };
 }
-const firmaTxt = (tel) => `--\nUnity Tech\nSoporte IT y software · Montevideo, Uruguay\nventas@unitytech.uy${tel ? ' · ' + tel : ''} · unitytech.uy\nKliva · Olumi · Ondi`;
-const firmaHtml = (tel) => `
+// Ondi Scanner gratis en todas las firmas (Christian, 7/12: «que el agente de venta ponga por todos lados Ondi Scanner»)
+const scannerTxt = (idioma) => idioma === 'pt' ? 'Grátis: Ondi Scanner, scanner de rede para Windows e Mac' : idioma === 'en' ? 'Free: Ondi Scanner, network scanner for Windows and Mac' : 'Gratis: Ondi Scanner, el escáner de red para Windows y Mac';
+const SCANNER_URL = 'https://unitytech.uy/ondi/scanner/?desde=firma';
+const firmaTxt = (tel, idioma) => `--\nUnity Tech\nSoporte IT y software · Montevideo, Uruguay\nventas@unitytech.uy${tel ? ' · ' + tel : ''} · unitytech.uy\nKliva · Olumi · Ondi\n${scannerTxt(idioma)}: unitytech.uy/ondi/scanner`;
+const firmaHtml = (tel, idioma) => `
 <table cellpadding="0" cellspacing="0" border="0" style="margin-top:22px;border-top:1px solid #e5e5e5;padding-top:14px;font-family:Arial,Helvetica,sans-serif">
   <tr>
     <td style="vertical-align:top;padding-right:12px"><img src="https://unitytech.uy/img/firma/unitytech.png" width="44" height="44" alt="Unity Tech" style="display:block;border-radius:9px"></td>
@@ -59,6 +62,7 @@ const firmaHtml = (tel) => `
       <div>Soporte IT y software · Montevideo, Uruguay</div>
       <div><a href="mailto:ventas@unitytech.uy" style="color:#E85D04;text-decoration:none">ventas@unitytech.uy</a>${tel ? ` · <a href="tel:${tel.replace(/\s/g, '')}" style="color:#E85D04;text-decoration:none">${tel}</a>` : ''} · <a href="https://unitytech.uy" style="color:#E85D04;text-decoration:none">unitytech.uy</a></div>
       <div style="color:#777"><a href="https://unitytech.uy/kliva" style="color:#777;text-decoration:none">Kliva</a> · <a href="https://unitytech.uy/olumi" style="color:#777;text-decoration:none">Olumi</a> · <a href="https://unitytech.uy/ondi" style="color:#777;text-decoration:none">Ondi</a></div>
+      <div style="margin-top:6px"><a href="${SCANNER_URL}" style="color:#0a7fa3;text-decoration:none;font-weight:bold">${scannerTxt(idioma)} →</a></div>
     </td>
   </tr>
 </table>`;
@@ -66,14 +70,14 @@ function armar(p, para, prueba, tel) {
   const { cuerpo, baja } = partes(p.mensaje, p.idioma);
   const html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.55;color:#222;max-width:600px">`
     + cuerpo.split(/\n{2,}/).map((par) => `<p style="margin:0 0 12px">${linkear(par).replace(/\n/g, '<br>')}</p>`).join('')
-    + firmaHtml(tel)
+    + firmaHtml(tel, p.idioma)
     + `<p style="margin:14px 0 0;font-size:11px;color:#999">${esc(baja)}</p></div>`;
   return {
     from: DE,
     to: para,
     replyTo: USER,
     subject: (prueba ? '[PRUEBA] ' : '') + String(p.asunto || 'Kliva · Unity Tech').slice(0, 150),
-    text: `${cuerpo}\n\n${firmaTxt(tel)}\n\n${baja}`,
+    text: `${cuerpo}\n\n${firmaTxt(tel, p.idioma)}\n\n${baja}`,
     html,
     headers: { 'List-Unsubscribe': `<mailto:${USER}?subject=baja>` },
   };
