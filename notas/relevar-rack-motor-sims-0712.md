@@ -89,4 +89,4 @@ La prueba fija (`servidor/pruebas/motor/correr.js`) tiene partes nuevas:
 3. Ondi:
    - «Seguir el camino» (tarea 3);
    - exportar el PDF del rack (tarea 6).
-4. Pasar todo esto a oficial necesita el «sí» de Christian.
+4. **Pase a oficial hecho el 7/12** con el «pasa a oficial si» de Christian (09:12): Ondi oficial caché v10 y motor oficial igual a la beta (commit 8a7402a). Publicado en la web a las 09:33; antes del pase la prueba fija dio 125 de 125.
