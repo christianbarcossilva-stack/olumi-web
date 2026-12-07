@@ -67,6 +67,8 @@ async function parteRelevar(b, base) {
   for (const [W, H, tactil] of [[1300, 1000], [390, 844, true]]) {
     const errs = [], p = await pagina(b, W, H, errs, tactil), nom = 'Relevar ' + W + ' · ', toca = async sel => { if (tactil) await p.tap(sel); else await p.click(sel); await p.waitForTimeout(250); };
     await p.goto(base + '/_p/host.html#2d-ed'); await p.waitForTimeout(600);
+    await toca('[data-r="relya"]'); const ya = await p.evaluate(() => __V.rel && [__V.rel.pp, __V.rel.i]); ok(nom + 'el botón «Relevar» de arriba arranca en la primera boca sin patch cord', !!ya && ya[0] === 'pa' && ya[1] === 2, JSON.stringify(ya));
+    await p.screenshot({ path: path.join(FOTOS, 'relevar-barra-' + W + '.png') }); await toca('[data-r="relfin"]');
     await p.selectOption('#red-rpp', 'pa'); await p.fill('#red-rdes', '1'); await toca('[data-r="relini"]');
     const b1 = await p.evaluate(() => { const r = document.querySelector('.red-relb'), q = r && r.getBoundingClientRect(); return { hay: !!r, t: r ? r.innerText : '', dentro: !!q && q.top >= 0 && q.bottom <= innerHeight + 1 && q.left >= 0 && q.right <= innerWidth + 1, rel: document.querySelectorAll('.r-rel').length }; });
     ok(nom + 'aparece la barra con la boca 1 y se ve entera en pantalla', b1.hay && /Boca 1/.test(b1.t) && b1.dentro && b1.rel === 1, b1.t.replace(/\s+/g, ' ').slice(0, 90));
