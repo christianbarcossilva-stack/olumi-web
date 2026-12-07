@@ -110,6 +110,9 @@ async function parteRelevar(b, base) {
       const e3 = await p.evaluate(() => ({ fin: !!document.querySelector('.red-relb.fin'), nv: (__W.cabs['RK-01'].ports['pdu0-2'].t2 || {}).pw }));
       ok(nom + 'energía: «Dejarlo así» y N llegan al final sin tocar lo que estaba', e3.fin && e3.nv === 'nv', JSON.stringify(e3));
       await toca('[data-r="releatr"]'); await toca('[data-r="relefin"]'); ok(nom + 'energía: «Atrás» y «Terminar»', !(await p.$('.red-relb')));
+      await p.evaluate(() => { window.print = () => {}; const b = document.querySelector('[data-r="imp"]'); if (b) b.click(); else { __V.more = true; OndiRed.pintar(document.getElementById('box'), __H, __V); document.querySelector('[data-r="imp"]').click(); } }); await p.waitForTimeout(400);
+      const ie = await p.evaluate(() => { const h = document.querySelector('.red-hoja'); const t = h ? h.innerText : ''; const r = /Energía[\s\S]*?SW-ACCESO-3/.test(t); if (h) h.remove(); return { r, hay: !!h }; });
+      ok(nom + 'el informe impreso trae la tabla de energía', ie.hay && ie.r, JSON.stringify(ie));
     }
     await p.screenshot({ path: path.join(FOTOS, 'relevar-' + W + '.png') });
     ok(nom + 'sin errores en la página', !errs.length, errs.slice(0, 2).join(' | ')); await p.close(); } }
