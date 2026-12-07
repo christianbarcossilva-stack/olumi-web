@@ -9,7 +9,7 @@ const TIPOS = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/cs
 const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]); let f = u.startsWith('/_p/') ? path.join(AQUI, u.slice(4)) : path.join(RAIZ, u);
   if (!f.startsWith(RAIZ)) { r.writeHead(403); return r.end(); } if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');
   fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': TIPOS[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-store' }); r.end(d); }); });
-const PARTES = process.argv.slice(2).length ? process.argv.slice(2) : ['2d', 'relevar', 'inspector', 'conectar', 'paseo'];
+const PARTES = process.argv.slice(2).length ? process.argv.slice(2) : ['2d', 'relevar', 'inspector', 'conectar', 'copiar', 'paseo'];
 const R = []; const ok = (nom, bien, det = '') => { R.push([bien, nom, det]); console.log((bien ? 'PASA ' : 'FALLA') + '  ' + nom + (det ? '  · ' + det : '')); };
 
 async function pagina(b, W, H, errs, tactil) {
@@ -100,6 +100,26 @@ async function parteRelevar(b, base) {
     }
     await p.screenshot({ path: path.join(FOTOS, 'relevar-' + W + '.png') });
     ok(nom + 'sin errores en la página', !errs.length, errs.slice(0, 2).join(' | ')); await p.close(); } }
+
+// copiar una planta entera arriba: las paredes, recintos y puertas pasan a la planta vacía con identificadores nuevos y las puertas en su pared; los equipos no
+async function parteCopiar(b, base) {
+  const errs = [], p = await pagina(b, 1440, 900, errs), fr = await maqueta(p, `${base}/_p/host.html`); await p.waitForTimeout(3000);
+  const r = await fr.evaluate(() => { const M = window.__maqueta, E = M.E, niv = q => +q.nivel || 0, top = 2, antes = E.piezas.length;
+    // una oficina inventada en la planta 2 (vacía): recinto con puerta, una pared suelta, un escritorio y una cámara (que no se tiene que copiar)
+    E.piezas.push({ id: 'prR', t: 'recinto', nivel: 2, nombre: 'Oficina', alto: 2.6, grosor: 0.15, tipo: 'maciza', color: '#eceeef', piso: 'ceramica', pts: [[20, 0], [26, 0], [26, 4], [20, 4]], huecos: [{ s: 0, a: 1, k: 'puerta' }] },
+      { id: 'prP', t: 'pared', nivel: 2, alto: 2.6, grosor: 0.15, tipo: 'maciza', color: '#eceeef', pts: [[20, 6], [26, 6]] }, { id: 'prM', t: 'mueble', nivel: 2, x: 22, z: 2, r: 0 }, { id: 'prC', t: 'camara', nivel: 2, x: 21, z: 1, y: 2.4, montaje: 'techo' });
+    M.armarTodo(); M.editar(true); M.cambio(); M.copiarPlanta(2, top + 1); const nuevas = E.piezas.filter(q => niv(q) === top + 1), ids = new Set(E.piezas.map(q => q.id));
+    const huecos = nuevas.flatMap(q => (q.huecos || []).filter(h => h && h.acc)), bien = huecos.every(h => nuevas.some(q => q.id === h.acc)), equipos = nuevas.filter(q => q.uid || q.doc || q.t === 'rack' || q.t === 'camara').length;
+    const n1 = nuevas.length; M.copiarPlanta(0, top + 1); const n2 = E.piezas.filter(q => niv(q) === top + 1).length;
+    const rc = nuevas.find(q => q.t === 'recinto'); return { top, antes, n1, n2, unicos: ids.size === E.piezas.length, huecos: rc && rc.huecos ? rc.huecos.length : 0, bien, equipos, tipos: [...new Set(nuevas.map(q => q.t))].join(',') }; });
+  ok('Copiar planta · la oficina se copia en la planta vacía de arriba (recinto, pared y mueble)', r.n1 === 3, `${r.n1} piezas en la planta ${r.top + 1} (${r.tipos})`);
+  ok('Copiar planta · identificadores sin repetir y la puerta sigue en su pared', r.unicos && r.bien && r.huecos === 1, `${r.huecos} huecos en el recinto copiado`);
+  ok('Copiar planta · no copia la cámara (los equipos van por la documentación)', r.equipos === 0);
+  ok('Copiar planta · a una planta que ya tiene cosas no copia', r.n2 === r.n1);
+  await p.waitForTimeout(1500); await p.screenshot({ path: path.join(FOTOS, 'copiar-planta.png') });
+  const u = await fr.evaluate(() => { const M = window.__maqueta, top = Math.max(...M.E.piezas.map(q => +q.nivel || 0)); document.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', ctrlKey: true, bubbles: true })); return { top, top2: Math.max(...M.E.piezas.map(q => +q.nivel || 0)) }; });
+  ok('Copiar planta · Ctrl+Z la deshace de una vez', u.top2 === u.top - 1, `de la planta ${u.top} a la ${u.top2}`);
+  ok('Copiar planta · sin errores', !errs.length, errs.slice(0, 2).join(' | ')); await p.close(); }
 
 // el rack se ve: desde la cámara, lo primero que se toca camino al centro del rack es el rack (nada de paredes, muebles ni el muñeco en el medio)
 const seVe = () => { const M = window.__maqueta.motor, I = window.__maqueta._ins._estado(), T = M.THREE; if (!I) return { ok: false, det: 'sin inspector' };
@@ -206,7 +226,7 @@ async function partePaseo(b, base) {
 
 (async () => { await new Promise(r => srv.listen(0, '127.0.0.1', r)); const base = 'http://127.0.0.1:' + srv.address().port, t0 = Date.now();
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
-  try { if (PARTES.includes('2d')) await parte2d(b, base); if (PARTES.includes('relevar')) await parteRelevar(b, base); if (PARTES.includes('inspector')) await parteInspector(b, base); if (PARTES.includes('conectar')) await parteConectar(b, base); if (PARTES.includes('paseo')) await partePaseo(b, base); }
+  try { if (PARTES.includes('2d')) await parte2d(b, base); if (PARTES.includes('relevar')) await parteRelevar(b, base); if (PARTES.includes('inspector')) await parteInspector(b, base); if (PARTES.includes('conectar')) await parteConectar(b, base); if (PARTES.includes('copiar')) await parteCopiar(b, base); if (PARTES.includes('paseo')) await partePaseo(b, base); }
   catch (e) { ok('La prueba terminó sin romperse', false, String(e).slice(0, 300)); }
   await b.close(); srv.close(); const mal = R.filter(x => !x[0]).length;
   console.log(`\n${R.length - mal} de ${R.length} pasan · ${Math.round((Date.now() - t0) / 1000)} s · capturas en ${FOTOS}`); process.exit(mal ? 1 : 0); })();
