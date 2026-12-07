@@ -9,7 +9,7 @@ const TIPOS = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/cs
 const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]); let f = u.startsWith('/_p/') ? path.join(AQUI, u.slice(4)) : path.join(RAIZ, u);
   if (!f.startsWith(RAIZ)) { r.writeHead(403); return r.end(); } if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');
   fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': TIPOS[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-store' }); r.end(d); }); });
-const PARTES = process.argv.slice(2).length ? process.argv.slice(2) : ['2d', 'relevar', 'inspector', 'conectar', 'copiar', 'muebles', 'paseo'];
+const PARTES = process.argv.slice(2).length ? process.argv.slice(2) : ['2d', 'relevar', 'inspector', 'conectar', 'copiar', 'muebles', 'ambientes', 'paseo'];
 const R = []; const ok = (nom, bien, det = '') => { R.push([bien, nom, det]); console.log((bien ? 'PASA ' : 'FALLA') + '  ' + nom + (det ? '  · ' + det : '')); };
 
 async function pagina(b, W, H, errs, tactil) {
@@ -139,6 +139,27 @@ async function parteMuebles(b, base) {
   await p.waitForTimeout(2500); await p.screenshot({ path: path.join(FOTOS, 'muebles-pared.png') });
   ok('Muebles · sin errores', !errs.length, errs.slice(0, 2).join(' | ')); await p.close(); }
 
+// ambientes armados: un recinto se amuebla de un toque (oficina, reunión, cocina, baño, recepción); todo queda adentro y Ctrl+Z lo deshace
+async function parteAmbientes(b, base) {
+  const errs = [], p = await pagina(b, 1440, 900, errs), fr = await maqueta(p, `${base}/_p/host.html`); await p.waitForTimeout(3000);
+  const r = await fr.evaluate(async () => { const M = window.__maqueta, E = M.E, salas = [['oficina', 20, 0], ['reunion', 28, 0], ['cocina', 20, 7], ['bano', 28, 7], ['recepcion', 36, 0]], out = {};
+    for (const [k, x, z] of salas) E.piezas.push({ id: 'am' + k, t: 'recinto', nombre: k, alto: 2.6, grosor: 0.15, tipo: 'maciza', color: '#eceeef', piso: 'ceramica', pts: k === 'bano' ? [[x, z], [x + 2, z], [x + 2, z + 2.5], [x, z + 2.5]] : [[x, z], [x + 7, z], [x + 7, z + 5], [x, z + 5]] });
+    M.armarTodo(); M.editar(true); M.cambio(); await new Promise(r => setTimeout(r, 1000));
+    for (const [k, x, z] of salas) { const n0 = E.piezas.length; await M.amueblar(E.piezas.find(q => q.id === 'am' + k), k); const L = E.piezas.slice(n0); const w = k === 'bano' ? 2 : 7, h = k === 'bano' ? 2.5 : 5;
+      out[k] = { n: L.length, adentro: L.every(q => q.x > x && q.x < x + w && q.z > z && q.z < z + h), modelos: [...new Set(L.map(q => q.modelo))].join(',') }; }
+    const total = E.piezas.length; document.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', ctrlKey: true, bubbles: true })); out.deshace = total - E.piezas.length;
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'y', ctrlKey: true, bubbles: true })); M.motor.ir && M.motor.ir({ tx: 28, tz: 5, d: 22, pitch: 1.15 }, 0); return out; });
+  for (const k of ['oficina', 'reunion', 'cocina', 'bano', 'recepcion']) ok('Ambientes · ' + k + ': amueblado y todo adentro', r[k].n >= (k === 'bano' ? 2 : 4) && r[k].adentro, `${r[k].n} muebles (${r[k].modelos})`);
+  ok('Ambientes · Ctrl+Z saca el último ambiente de una vez', r.deshace === r.recepcion.n, `${r.deshace} piezas`);
+  await p.waitForTimeout(2500); await p.screenshot({ path: path.join(FOTOS, 'ambientes.png') });
+  // por el menú, como lo usa la gente: clic derecho en el piso del baño → «Amueblar…» → la lista de ambientes
+  const pt = await fr.evaluate(() => { const M = window.__maqueta.motor, T = M.THREE, v = new T.Vector3(28.5, 0.05, 8.6), r = M.canvas.getBoundingClientRect(); M.cam.updateMatrixWorld(); v.project(M.cam); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; });
+  await p.mouse.click(pt[0], pt[1], { button: 'right' }); await p.waitForTimeout(600);
+  const m1 = await fr.evaluate(() => { const m = document.querySelector('#mmenu'); return m && !m.hidden ? m.innerText : ''; });
+  let m2 = ''; if (/Amueblar/.test(m1)) { await fr.evaluate(() => [...document.querySelectorAll('#mmenu button')].find(b => /Amueblar/.test(b.textContent)).click()); await p.waitForTimeout(500); m2 = await fr.evaluate(() => { const m = document.querySelector('#mmenu'); return m && !m.hidden ? m.innerText : ''; }); }
+  ok('Ambientes · clic derecho en un recinto ofrece «Amueblar…» con los cinco ambientes', /Oficina/.test(m2) && /Sala de reunión/.test(m2) && /Baño/.test(m2), (m1 + ' → ' + m2).replace(/\s+/g, ' ').slice(0, 160));
+  ok('Ambientes · sin errores', !errs.length, errs.slice(0, 2).join(' | ')); await p.close(); }
+
 // el rack se ve: desde la cámara, lo primero que se toca camino al centro del rack es el rack (nada de paredes, muebles ni el muñeco en el medio)
 const seVe = () => { const M = window.__maqueta.motor, I = window.__maqueta._ins._estado(), T = M.THREE; if (!I) return { ok: false, det: 'sin inspector' };
   M.cam.updateMatrixWorld(); const c = M.cam.position.clone(), t = I.caja.getCenter(new T.Vector3()), d = t.clone().sub(c), L = d.length(), r = new T.Raycaster(c, d.normalize(), 0, L + 1); r.camera = M.cam;
@@ -244,7 +265,7 @@ async function partePaseo(b, base) {
 
 (async () => { await new Promise(r => srv.listen(0, '127.0.0.1', r)); const base = 'http://127.0.0.1:' + srv.address().port, t0 = Date.now();
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
-  try { if (PARTES.includes('2d')) await parte2d(b, base); if (PARTES.includes('relevar')) await parteRelevar(b, base); if (PARTES.includes('inspector')) await parteInspector(b, base); if (PARTES.includes('conectar')) await parteConectar(b, base); if (PARTES.includes('copiar')) await parteCopiar(b, base); if (PARTES.includes('muebles')) await parteMuebles(b, base); if (PARTES.includes('paseo')) await partePaseo(b, base); }
+  try { if (PARTES.includes('2d')) await parte2d(b, base); if (PARTES.includes('relevar')) await parteRelevar(b, base); if (PARTES.includes('inspector')) await parteInspector(b, base); if (PARTES.includes('conectar')) await parteConectar(b, base); if (PARTES.includes('copiar')) await parteCopiar(b, base); if (PARTES.includes('muebles')) await parteMuebles(b, base); if (PARTES.includes('ambientes')) await parteAmbientes(b, base); if (PARTES.includes('paseo')) await partePaseo(b, base); }
   catch (e) { ok('La prueba terminó sin romperse', false, String(e).slice(0, 300)); }
   await b.close(); srv.close(); const mal = R.filter(x => !x[0]).length;
   console.log(`\n${R.length - mal} de ${R.length} pasan · ${Math.round((Date.now() - t0) / 1000)} s · capturas en ${FOTOS}`); process.exit(mal ? 1 : 0); })();
