@@ -9,7 +9,7 @@ const TIPOS = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/cs
 const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]); let f = u.startsWith('/_p/') ? path.join(AQUI, u.slice(4)) : path.join(RAIZ, u);
   if (!f.startsWith(RAIZ)) { r.writeHead(403); return r.end(); } if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');
   fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': TIPOS[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-store' }); r.end(d); }); });
-const PARTES = process.argv.slice(2).length ? process.argv.slice(2) : ['2d', 'relevar', 'inspector', 'conectar', 'copiar', 'muebles', 'ambientes', 'paseo'];
+const PARTES = process.argv.slice(2).length ? process.argv.slice(2) : ['2d', 'relevar', 'inspector', 'conectar', 'copiar', 'muebles', 'ambientes', 'techos', 'paseo'];
 const R = []; const ok = (nom, bien, det = '') => { R.push([bien, nom, det]); console.log((bien ? 'PASA ' : 'FALLA') + '  ' + nom + (det ? '  · ' + det : '')); };
 
 async function pagina(b, W, H, errs, tactil) {
@@ -160,6 +160,19 @@ async function parteAmbientes(b, base) {
   ok('Ambientes · clic derecho en un recinto ofrece «Amueblar…» con los cinco ambientes', /Oficina/.test(m2) && /Sala de reunión/.test(m2) && /Baño/.test(m2), (m1 + ' → ' + m2).replace(/\s+/g, ' ').slice(0, 160));
   ok('Ambientes · sin errores', !errs.length, errs.slice(0, 2).join(' | ')); await p.close(); }
 
+// techos a dos aguas y a una agua sobre recintos: se arman, tienen su faldón, cumbrera y hastiales, y se esconden con los techos
+async function parteTechos(b, base) {
+  const errs = [], p = await pagina(b, 1440, 900, errs), fr = await maqueta(p, `${base}/_p/host.html`); await p.waitForTimeout(3000);
+  const r = await fr.evaluate(async () => { const M = window.__maqueta, E = M.E, R = (id, techo, x, pend) => ({ id, t: 'recinto', nombre: id, alto: 2.6, grosor: 0.15, tipo: 'maciza', color: '#eceeef', piso: 'ceramica', techo, pend, pts: [[x, 0], [x + 8, 0], [x + 8, 5], [x, 5]] });
+    E.piezas.push(R('tDos', 'dos', 20), R('tCh', 'dosch', 30, 35), R('tUna', 'una', 40)); M.armarTodo(); await new Promise(r => setTimeout(r, 800));
+    const info = id => { const g = M.objs.get(id); let n = 0, top = 0; g.updateMatrixWorld(true); g.traverse(o => { if (o.isMesh && o.userData.techo) { n++; const bb = new M.motor.THREE.Box3().setFromObject(o); top = Math.max(top, bb.max.y); } }); return { n, top: Math.round(top * 100) / 100 }; };
+    M.motor.ir && M.motor.ir({ tx: 34, tz: 2.5, d: 30, pitch: 0.7, yaw: 0.6 }, 0); return { dos: info('tDos'), ch: info('tCh'), una: info('tUna') }; });
+  ok('Techos · a dos aguas de tejas: faldones, cumbrera y hastiales, más alto que las paredes', r.dos.n >= 5 && r.dos.top > 3.5 && r.dos.top < 4.2, JSON.stringify(r.dos));
+  ok('Techos · con más pendiente queda más alto', r.ch.top > r.dos.top + 0.5, JSON.stringify(r.ch));
+  ok('Techos · a una agua: un faldón y hastiales', r.una.n >= 3 && r.una.top > 3, JSON.stringify(r.una));
+  await p.waitForTimeout(2500); await p.screenshot({ path: path.join(FOTOS, 'techos.png') });
+  ok('Techos · sin errores', !errs.length, errs.slice(0, 2).join(' | ')); await p.close(); }
+
 // el rack se ve: desde la cámara, lo primero que se toca camino al centro del rack es el rack (nada de paredes, muebles ni el muñeco en el medio)
 const seVe = () => { const M = window.__maqueta.motor, I = window.__maqueta._ins._estado(), T = M.THREE; if (!I) return { ok: false, det: 'sin inspector' };
   M.cam.updateMatrixWorld(); const c = M.cam.position.clone(), t = I.caja.getCenter(new T.Vector3()), d = t.clone().sub(c), L = d.length(), r = new T.Raycaster(c, d.normalize(), 0, L + 1); r.camera = M.cam;
@@ -265,7 +278,7 @@ async function partePaseo(b, base) {
 
 (async () => { await new Promise(r => srv.listen(0, '127.0.0.1', r)); const base = 'http://127.0.0.1:' + srv.address().port, t0 = Date.now();
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
-  try { if (PARTES.includes('2d')) await parte2d(b, base); if (PARTES.includes('relevar')) await parteRelevar(b, base); if (PARTES.includes('inspector')) await parteInspector(b, base); if (PARTES.includes('conectar')) await parteConectar(b, base); if (PARTES.includes('copiar')) await parteCopiar(b, base); if (PARTES.includes('muebles')) await parteMuebles(b, base); if (PARTES.includes('ambientes')) await parteAmbientes(b, base); if (PARTES.includes('paseo')) await partePaseo(b, base); }
+  try { if (PARTES.includes('2d')) await parte2d(b, base); if (PARTES.includes('relevar')) await parteRelevar(b, base); if (PARTES.includes('inspector')) await parteInspector(b, base); if (PARTES.includes('conectar')) await parteConectar(b, base); if (PARTES.includes('copiar')) await parteCopiar(b, base); if (PARTES.includes('muebles')) await parteMuebles(b, base); if (PARTES.includes('ambientes')) await parteAmbientes(b, base); if (PARTES.includes('techos')) await parteTechos(b, base); if (PARTES.includes('paseo')) await partePaseo(b, base); }
   catch (e) { ok('La prueba terminó sin romperse', false, String(e).slice(0, 300)); }
   await b.close(); srv.close(); const mal = R.filter(x => !x[0]).length;
   console.log(`\n${R.length - mal} de ${R.length} pasan · ${Math.round((Date.now() - t0) / 1000)} s · capturas en ${FOTOS}`); process.exit(mal ? 1 : 0); })();
