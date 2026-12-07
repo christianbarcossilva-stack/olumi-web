@@ -99,6 +99,17 @@ async function parteRelevar(b, base) {
       await p.selectOption('#red-rpp2', 'pc'); await p.selectOption('#red-rsw2', 's3'); await p.fill('#red-rpeg', '1\t1\n2\t3\n3\tSFP 1\n4\t99\n5\t—'); await toca('[data-r="relpeg"]');
       const pg = await p.evaluate(() => ({ a: window.__aviso, n: __W.cabs['RK-01'].links.filter(l => l[0][0] === 'pc' || l[1][0] === 'pc').length }));
       ok(nom + 'pegar desde Excel carga 2 conexiones y avisa de las 2 que no entran', pg.n === 2 && /2 patch cords cargados/.test(pg.a) && /No pude con 2/.test(pg.a), pg.a);
+      // energía: equipo por equipo, en qué toma de qué regleta
+      await p.evaluate(() => { __V.rel = null; OndiRed.pintar(document.getElementById('box'), __H, __V); }); await toca('[data-r="releini"]');
+      const e1 = await p.evaluate(() => ({ eq: __V.relE && __V.relE.L[__V.relE.i], sug: (document.querySelector('[data-r="relesug"]') || {}).textContent || '', glow: !!document.querySelector('[data-it].r-releq'), t: [...document.querySelectorAll('.r-sug')].map(g => g.dataset.rp).join(',') }));
+      ok(nom + 'energía: arranca en el primer equipo sin toma y propone la primera toma libre', e1.eq === 's3' && /toma 4/.test(e1.sug) && e1.glow && e1.t === 'pdu:t4', JSON.stringify(e1));
+      await toca('[data-r="relesug"]'); await toca('[data-rp="pdu:t7"]');
+      const e2 = await p.evaluate(() => ({ t4: (__W.cabs['RK-01'].ports.pdu.t4 || {}).pw, t7: (__W.cabs['RK-01'].ports.pdu.t7 || {}).pw, eq: __V.relE.L[__V.relE.i], ok: !!document.querySelector('[data-r="releok"]') }));
+      ok(nom + 'energía: un toque a lo propuesto y otro a una toma del dibujo los anota', e2.t4 === 's3' && e2.t7 === 's4' && e2.eq === 'nv' && e2.ok, JSON.stringify(e2));
+      await toca('[data-r="releok"]'); await p.keyboard.press('n'); await p.waitForTimeout(250);
+      const e3 = await p.evaluate(() => ({ fin: !!document.querySelector('.red-relb.fin'), nv: (__W.cabs['RK-01'].ports['pdu0-2'].t2 || {}).pw }));
+      ok(nom + 'energía: «Dejarlo así» y N llegan al final sin tocar lo que estaba', e3.fin && e3.nv === 'nv', JSON.stringify(e3));
+      await toca('[data-r="releatr"]'); await toca('[data-r="relefin"]'); ok(nom + 'energía: «Atrás» y «Terminar»', !(await p.$('.red-relb')));
     }
     await p.screenshot({ path: path.join(FOTOS, 'relevar-' + W + '.png') });
     ok(nom + 'sin errores en la página', !errs.length, errs.slice(0, 2).join(' | ')); await p.close(); } }
