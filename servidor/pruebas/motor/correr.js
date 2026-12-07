@@ -9,7 +9,7 @@ const TIPOS = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/cs
 const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]); let f = u.startsWith('/_p/') ? path.join(AQUI, u.slice(4)) : path.join(RAIZ, u);
   if (!f.startsWith(RAIZ)) { r.writeHead(403); return r.end(); } if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');
   fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': TIPOS[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-store' }); r.end(d); }); });
-const PARTES = process.argv.slice(2).length ? process.argv.slice(2) : ['2d', 'relevar', 'inspector', 'conectar', 'copiar', 'muebles', 'ambientes', 'techos', 'paseo'];
+const PARTES = process.argv.slice(2).length ? process.argv.slice(2) : ['2d', 'relevar', 'inspector', 'conectar', 'copiar', 'muebles', 'ambientes', 'techos', 'pdf', 'paseo'];
 const R = []; const ok = (nom, bien, det = '') => { R.push([bien, nom, det]); console.log((bien ? 'PASA ' : 'FALLA') + '  ' + nom + (det ? '  · ' + det : '')); };
 
 async function pagina(b, W, H, errs, tactil) {
@@ -173,6 +173,20 @@ async function parteTechos(b, base) {
   await p.waitForTimeout(2500); await p.screenshot({ path: path.join(FOTOS, 'techos.png') });
   ok('Techos · sin errores', !errs.length, errs.slice(0, 2).join(' | ')); await p.close(); }
 
+// plano en PDF: se lee la primera página con pdf.js y queda como plano de la planta (antes pedía pasarlo a imagen)
+async function partePlanoPdf(b, base) {
+  const errs = [], p = await pagina(b, 1440, 900, errs), fr = await maqueta(p, `${base}/_p/host.html`); await p.waitForTimeout(3000);
+  const r = await fr.evaluate(async () => { const M = window.__maqueta;
+    // un PDF mínimo armado acá: una hoja apaisada con el contorno de un local y una pared al medio (dos páginas, para ver el aviso)
+    const pag = '0.15 w 40 40 m 800 40 l 800 550 l 40 550 l h S 420 40 m 420 550 l S', objs = ['<< /Type /Catalog /Pages 2 0 R >>', '<< /Type /Pages /Kids [3 0 R 5 0 R] /Count 2 >>', '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 842 595] /Contents 4 0 R >>', `<< /Length ${pag.length} >>\nstream\n${pag}\nendstream`, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 842 595] /Contents 4 0 R >>'];
+    let t = '%PDF-1.4\n'; const off = []; objs.forEach((o, i) => { off.push(t.length); t += `${i + 1} 0 obj\n${o}\nendobj\n`; }); const x = t.length; t += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n` + off.map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('') + `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF`;
+    const f = new File([t], 'Plano del local.pdf', { type: 'application/pdf' }), antes = M.E.piezas.filter(q => q.t === 'plano').length; M.editar(true); await M.subirPlano(f); await new Promise(r => setTimeout(r, 2500));
+    const pl = M.E.piezas.filter(q => q.t === 'plano'), q = pl[pl.length - 1]; return { n: pl.length - antes, img: q && String(q.img || '').slice(0, 15), aspecto: q && q.aspecto, nombre: q && q.nombre, toast: (document.querySelector('.mtoast, #mtoast, [role="status"]') || {}).textContent || '' }; });
+  ok('Plano PDF · un plano en PDF queda como plano de la planta', r.n === 1 && /^data:image/.test(r.img || ''), JSON.stringify(r).slice(0, 200));
+  ok('Plano PDF · respeta la hoja apaisada', r.aspecto > 0.65 && r.aspecto < 0.75, 'alto/ancho ' + r.aspecto);
+  await p.screenshot({ path: path.join(FOTOS, 'plano-pdf.png') });
+  ok('Plano PDF · sin errores', !errs.length, errs.slice(0, 2).join(' | ')); await p.close(); }
+
 // el rack se ve: desde la cámara, lo primero que se toca camino al centro del rack es el rack (nada de paredes, muebles ni el muñeco en el medio)
 const seVe = () => { const M = window.__maqueta.motor, I = window.__maqueta._ins._estado(), T = M.THREE; if (!I) return { ok: false, det: 'sin inspector' };
   M.cam.updateMatrixWorld(); const c = M.cam.position.clone(), t = I.caja.getCenter(new T.Vector3()), d = t.clone().sub(c), L = d.length(), r = new T.Raycaster(c, d.normalize(), 0, L + 1); r.camera = M.cam;
@@ -278,7 +292,7 @@ async function partePaseo(b, base) {
 
 (async () => { await new Promise(r => srv.listen(0, '127.0.0.1', r)); const base = 'http://127.0.0.1:' + srv.address().port, t0 = Date.now();
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
-  try { if (PARTES.includes('2d')) await parte2d(b, base); if (PARTES.includes('relevar')) await parteRelevar(b, base); if (PARTES.includes('inspector')) await parteInspector(b, base); if (PARTES.includes('conectar')) await parteConectar(b, base); if (PARTES.includes('copiar')) await parteCopiar(b, base); if (PARTES.includes('muebles')) await parteMuebles(b, base); if (PARTES.includes('ambientes')) await parteAmbientes(b, base); if (PARTES.includes('techos')) await parteTechos(b, base); if (PARTES.includes('paseo')) await partePaseo(b, base); }
+  try { if (PARTES.includes('2d')) await parte2d(b, base); if (PARTES.includes('relevar')) await parteRelevar(b, base); if (PARTES.includes('inspector')) await parteInspector(b, base); if (PARTES.includes('conectar')) await parteConectar(b, base); if (PARTES.includes('copiar')) await parteCopiar(b, base); if (PARTES.includes('muebles')) await parteMuebles(b, base); if (PARTES.includes('ambientes')) await parteAmbientes(b, base); if (PARTES.includes('techos')) await parteTechos(b, base); if (PARTES.includes('pdf')) await partePlanoPdf(b, base); if (PARTES.includes('paseo')) await partePaseo(b, base); }
   catch (e) { ok('La prueba terminó sin romperse', false, String(e).slice(0, 300)); }
   await b.close(); srv.close(); const mal = R.filter(x => !x[0]).length;
   console.log(`\n${R.length - mal} de ${R.length} pasan · ${Math.round((Date.now() - t0) / 1000)} s · capturas en ${FOTOS}`); process.exit(mal ? 1 : 0); })();
