@@ -9,7 +9,7 @@ const TIPOS = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/cs
 const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]); let f = u.startsWith('/_p/') ? path.join(AQUI, u.slice(4)) : path.join(RAIZ, u);
   if (!f.startsWith(RAIZ)) { r.writeHead(403); return r.end(); } if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');
   fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': TIPOS[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-store' }); r.end(d); }); });
-const PARTES = process.argv.slice(2).length ? process.argv.slice(2) : ['2d', 'inspector', 'conectar', 'paseo'];
+const PARTES = process.argv.slice(2).length ? process.argv.slice(2) : ['2d', 'relevar', 'inspector', 'conectar', 'paseo'];
 const R = []; const ok = (nom, bien, det = '') => { R.push([bien, nom, det]); console.log((bien ? 'PASA ' : 'FALLA') + '  ' + nom + (det ? '  · ' + det : '')); };
 
 async function pagina(b, W, H, errs, tactil) {
@@ -60,6 +60,46 @@ async function parte2d(b, base) {
   const rv2 = await p.evaluate(() => OndiRed.revisar(__H, ['RK-01']).L.some(x => x.k === 'fuente1')); ok('0U · la revisión sigue marcando las dos fuentes del core en una regleta', rv2);
   await p.screenshot({ path: path.join(FOTOS, '2d-atras.png') });
   ok('Ondi 2D · sin errores en la página', !errs.length, errs.slice(0, 2).join(' | ')); await p.close(); }
+
+// relevar las conexiones de un rack armado: boca por boca, con lo que propone Ondi, tocando el puerto, sin patch cord, atrás, teclas y pegado desde Excel; en compu y en celular
+async function parteRelevar(b, base) {
+  const tiene = ([a, b2]) => __W.cabs['RK-01'].links.some(l => (l[0].join(':') === a && l[1].join(':') === b2) || (l[1].join(':') === a && l[0].join(':') === b2));
+  for (const [W, H, tactil] of [[1300, 1000], [390, 844, true]]) {
+    const errs = [], p = await pagina(b, W, H, errs, tactil), nom = 'Relevar ' + W + ' · ', toca = async sel => { if (tactil) await p.tap(sel); else await p.click(sel); await p.waitForTimeout(250); };
+    await p.goto(base + '/_p/host.html#2d-ed'); await p.waitForTimeout(600);
+    await p.selectOption('#red-rpp', 'pa'); await p.fill('#red-rdes', '1'); await toca('[data-r="relini"]');
+    const b1 = await p.evaluate(() => { const r = document.querySelector('.red-relb'), q = r && r.getBoundingClientRect(); return { hay: !!r, t: r ? r.innerText : '', dentro: !!q && q.top >= 0 && q.bottom <= innerHeight + 1 && q.left >= 0 && q.right <= innerWidth + 1, rel: document.querySelectorAll('.r-rel').length }; });
+    ok(nom + 'aparece la barra con la boca 1 y se ve entera en pantalla', b1.hay && /Boca 1/.test(b1.t) && b1.dentro && b1.rel === 1, b1.t.replace(/\s+/g, ' ').slice(0, 90));
+    ok(nom + 'la boca ya conectada ofrece «Dejarla así»', !!(await p.$('[data-r="relok"]')));
+    await toca('[data-r="relok"]'); await toca('[data-r="relok"]');
+    const s3 = await p.evaluate(() => { const x = document.querySelector('[data-r="relsug"]'); return { t: x ? x.textContent : '', sug: [...document.querySelectorAll('.r-sug')].map(g => g.dataset.rp) }; });
+    ok(nom + 'en la boca 3 propone el puerto 3 del mismo switch', /puerto 3/.test(s3.t) && s3.sug[0] === 's1:p3', s3.t + ' · ' + s3.sug.join(','));
+    await p.fill('#red-rdst', 'Cámara del portón'); await toca('[data-r="relsug"]');
+    let r = await p.evaluate(tiene, ['pa:p3', 's1:p3']); const dst = await p.evaluate(() => (__W.cabs['RK-01'].ports.pa || {}).p3);
+    ok(nom + 'un toque conecta la boca 3 al puerto 3 y anota lo del otro lado', r && dst && dst.txt === 'Cámara del portón', JSON.stringify(dst));
+    await toca('[data-rp="s2:p7"]'); r = await p.evaluate(tiene, ['pa:p4', 's2:p7']);
+    ok(nom + 'tocando otro puerto en el dibujo conecta la boca 4 ahí', r);
+    const s5 = await p.evaluate(() => [...document.querySelectorAll('.r-sug')].map(g => g.dataset.rp).join(','));
+    ok(nom + 'después propone el puerto siguiente de ese switch', s5 === 's2:p8', s5);
+    if (!tactil) { await p.focus('body'); await p.keyboard.press('Enter'); await p.waitForTimeout(250); } else await toca('[data-r="relsug"]');
+    r = await p.evaluate(tiene, ['pa:p5', 's2:p8']); ok(nom + (tactil ? 'toque' : 'Enter') + ' acepta lo propuesto (boca 5)', r);
+    if (!tactil) { await p.keyboard.press('n'); await p.waitForTimeout(250); } else await toca('[data-r="relno"]');
+    const i6 = await p.evaluate(() => __V.rel && __V.rel.i); ok(nom + '«Sin patch cord» pasa a la boca 7', i6 === 6, 'i=' + i6);
+    if (!tactil) { await p.keyboard.press('Backspace'); await p.waitForTimeout(200); await p.keyboard.press('Backspace'); await p.waitForTimeout(250); } else { await toca('[data-r="relatr"]'); await toca('[data-r="relatr"]'); }
+    r = await p.evaluate(tiene, ['pa:p5', 's2:p8']); const i4 = await p.evaluate(() => __V.rel && __V.rel.i);
+    ok(nom + '«Atrás» dos veces vuelve a la boca 5 y saca su patch cord', !r && i4 === 4, 'i=' + i4);
+    await toca('[data-rp="pb:p10"]'); const jb = await p.evaluate(() => __V.rel && [__V.rel.pp, __V.rel.i]);
+    ok(nom + 'tocar una boca de otra patchera salta a esa boca', jb && jb[0] === 'pb' && jb[1] === 9, JSON.stringify(jb));
+    if (!tactil) { await p.keyboard.press('Escape'); await p.waitForTimeout(250); } else await toca('[data-r="relfin"]');
+    ok(nom + '«Terminar» cierra la barra', !(await p.$('.red-relb')) && !(await p.evaluate(() => __V.rel)));
+    if (!tactil) {
+      await p.evaluate(() => { const d = document.querySelector('.red-mas summary'); [...document.querySelectorAll('.red-mas')].forEach(x => x.open = true); });
+      await p.selectOption('#red-rpp2', 'pc'); await p.selectOption('#red-rsw2', 's3'); await p.fill('#red-rpeg', '1\t1\n2\t3\n3\tSFP 1\n4\t99\n5\t—'); await toca('[data-r="relpeg"]');
+      const pg = await p.evaluate(() => ({ a: window.__aviso, n: __W.cabs['RK-01'].links.filter(l => l[0][0] === 'pc' || l[1][0] === 'pc').length }));
+      ok(nom + 'pegar desde Excel carga 2 conexiones y avisa de las 2 que no entran', pg.n === 2 && /2 patch cords cargados/.test(pg.a) && /No pude con 2/.test(pg.a), pg.a);
+    }
+    await p.screenshot({ path: path.join(FOTOS, 'relevar-' + W + '.png') });
+    ok(nom + 'sin errores en la página', !errs.length, errs.slice(0, 2).join(' | ')); await p.close(); } }
 
 // el rack se ve: desde la cámara, lo primero que se toca camino al centro del rack es el rack (nada de paredes, muebles ni el muñeco en el medio)
 const seVe = () => { const M = window.__maqueta.motor, I = window.__maqueta._ins._estado(), T = M.THREE; if (!I) return { ok: false, det: 'sin inspector' };
@@ -117,6 +157,19 @@ async function parteConectar(b, base) {
   if (btn) { await btn.click(); await p.waitForTimeout(2000); ok('Conectar · «Sacar el cable» lo saca', !(await tiene())); }
   const mal = await fr.evaluate(() => { const I = window.__maqueta._ins._estado(); const f = I.con.keys.find(k => /:f\d/.test(k)), c = I.con.keys.find(k => /:p\d/.test(k) && !I.con.U.has(k)); return [f, c]; });
   if (mal[0] && mal[1]) { const r = await fr.evaluate(([f, c]) => { const I = window.__maqueta._ins._estado(); return window.parent.__ondiMaqueta.conectar('RK-01', f.split(':'), c.split(':')); }, mal); ok('Conectar · no deja unir fibra con cobre', typeof r === 'string', String(r)); }
+  // relevar de corrido en 3D: de una boca de patchera a un puerto del switch → queda elegida la boca siguiente y se propone el puerto siguiente
+  const pos = k => fr.evaluate(k => { const I = window.__maqueta._ins._estado(), M = window.__maqueta.motor, T = M.THREE, mk = I.con.mk, m = new T.Matrix4(), v = new T.Vector3(), r = M.canvas.getBoundingClientRect(), i = I.con.keys.indexOf(k); if (i < 0) return null; mk.getMatrixAt(i, m); v.setFromMatrixPosition(m); mk.parent.localToWorld(v); M.cam.updateMatrixWorld(); v.project(M.cam); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; }, k);
+  const tieneL = (a, b2) => p.evaluate(([a, b2]) => __W.cabs['RK-01'].links.some(l => (l[0].join(':') === a && l[1].join(':') === b2) || (l[1].join(':') === a && l[0].join(':') === b2)), [a, b2]);
+  { const A = await pos('pa:p7'), B = await pos('s1:p7'); if (A && B) { await p.mouse.click(A[0], A[1]); await p.waitForTimeout(400); await p.mouse.click(B[0], B[1]); await p.waitForTimeout(2500); }
+    const st = await fr.evaluate(() => { const C = window.__maqueta._ins._estado().con; return { A: C.A, sug: C.sug, btn: (document.querySelector('[data-a="con-sug"]') || {}).textContent || '' }; });
+    ok('Relevar 3D · después de la boca 7 queda elegida la 8 y propone el puerto 8', (await tieneL('pa:p7', 's1:p7')) && st.A === 'pa:p8' && st.sug === 's1:p8', JSON.stringify(st));
+    const sb = await fr.$('[data-a="con-sug"]'); if (sb) { await sb.click(); await p.waitForTimeout(2500); }
+    const st2 = await fr.evaluate(() => window.__maqueta._ins._estado().con.A); ok('Relevar 3D · el botón de lo propuesto conecta la 8 y pasa a la 9', (await tieneL('pa:p8', 's1:p8')) && st2 === 'pa:p9', st2);
+    const sl = await fr.$('[data-a="con-salta"]'); if (sl) { await sl.click(); await p.waitForTimeout(500); }
+    const st3 = await fr.evaluate(() => window.__maqueta._ins._estado().con.A); ok('Relevar 3D · «Sin cable» pasa a la 10 sin conectar', st3 === 'pa:p10' && !(await tieneL('pa:p9', 's1:p9')), st3);
+    await p.screenshot({ path: path.join(FOTOS, 'relevar-3d.png') });
+    ok('Relevar 3D · el botón dice «Listo» mientras se releva', !!(await fr.$('[data-a="con-fin"]')));
+    await fr.evaluate(() => { const C = window.__maqueta._ins._estado().con; C.A = null; C.sug = null; C.seguir = false; }); }
   // zoom: la rueda acerca hacia la boca que está bajo el puntero y la deja en el mismo lugar de la pantalla; doble toque en una boca la encuadra de cerca
   const scrK = k => fr.evaluate(k => { const I = window.__maqueta._ins._estado(), M = window.__maqueta.motor, T = M.THREE, mk = I.con.mk, m = new T.Matrix4(), v = new T.Vector3(), r = M.canvas.getBoundingClientRect(), i = I.con.keys.indexOf(k); mk.getMatrixAt(i, m); v.setFromMatrixPosition(m); mk.parent.localToWorld(v); M.cam.updateMatrixWorld(); v.project(M.cam); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; }, k);
   const zb = await scrK('pb:p2'); await p.mouse.dblclick(zb[0], zb[1]); await p.waitForTimeout(1500);
@@ -153,7 +206,7 @@ async function partePaseo(b, base) {
 
 (async () => { await new Promise(r => srv.listen(0, '127.0.0.1', r)); const base = 'http://127.0.0.1:' + srv.address().port, t0 = Date.now();
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
-  try { if (PARTES.includes('2d')) await parte2d(b, base); if (PARTES.includes('inspector')) await parteInspector(b, base); if (PARTES.includes('conectar')) await parteConectar(b, base); if (PARTES.includes('paseo')) await partePaseo(b, base); }
+  try { if (PARTES.includes('2d')) await parte2d(b, base); if (PARTES.includes('relevar')) await parteRelevar(b, base); if (PARTES.includes('inspector')) await parteInspector(b, base); if (PARTES.includes('conectar')) await parteConectar(b, base); if (PARTES.includes('paseo')) await partePaseo(b, base); }
   catch (e) { ok('La prueba terminó sin romperse', false, String(e).slice(0, 300)); }
   await b.close(); srv.close(); const mal = R.filter(x => !x[0]).length;
   console.log(`\n${R.length - mal} de ${R.length} pasan · ${Math.round((Date.now() - t0) / 1000)} s · capturas en ${FOTOS}`); process.exit(mal ? 1 : 0); })();
