@@ -1,0 +1,31 @@
+#!/bin/bash
+# ut · el control del servidor de Unity Tech
+#   ut estado               cómo está cada producto (sitio, datos, último respaldo, servicio)
+#   ut publicar             trae ya la última versión de las webs y las apps
+#   ut volver <producto>    vuelve ese producto a la versión de antes
+#   ut respaldar [producto] saca un respaldo ahora (de uno o de todos)
+set -euo pipefail
+RAIZ=${UT_RAIZ:-$(cd "$(dirname "$(readlink -f "$0")")/../.." && pwd)}
+productos() { for d in "$RAIZ"/*/; do a=$(basename "$d"); [ "$a" = comun ] || echo "$a"; done; }
+tam() { [ -d "$1" ] && [ -n "$(ls -A "$1" 2>/dev/null)" ] && du -sh "$1" 2>/dev/null | cut -f1 || echo -; }
+
+respaldar() { local a=$1 d="$RAIZ/$1" hoy; hoy=$(date +%Y-%m-%d_%H%M); mkdir -p "$d/respaldos"; chmod 700 "$d/respaldos"
+  if [ -x "$d/respaldar.sh" ]; then ( cd "$d" && SALIDA="$d/respaldos/$hoy" ./respaldar.sh ) && echo "$a: respaldo propio hecho" || { echo "$a: FALLÓ el respaldo"; return 1; }
+  elif [ -n "$(ls -A "$d/datos" 2>/dev/null)" ]; then tar czf "$d/respaldos/$hoy.tar.gz" -C "$d" datos && chmod 600 "$d/respaldos/$hoy.tar.gz" && echo "$a: respaldo de datos hecho"
+  else echo "$a: sin datos propios en este servidor (el sitio sale del repositorio)"; return 0; fi
+  ls -1t "$d/respaldos" | tail -n +15 | while read -r v; do rm -rf "$d/respaldos/$v"; done; }   # quedan los últimos 14
+
+case "${1:-estado}" in
+  estado)
+    echo "Servidor $(hostname) · $(date '+%d/%m/%Y %H:%M') · versión publicada: $(cut -c1-7 "$RAIZ/comun/version" 2>/dev/null || echo ninguna)"
+    free -h | awk 'NR==2{print "Memoria: " $3 " en uso de " $2}'; df -h "$RAIZ" | awk 'NR==2{print "Disco:   " $3 " en uso de " $2}'
+    printf '\n%-8s %-7s %-7s %-22s %s\n' PRODUCTO SITIO DATOS 'ÚLTIMO RESPALDO' SERVICIO
+    for a in $(productos); do d="$RAIZ/$a"; r=$(ls -1t "$d/respaldos" 2>/dev/null | head -1); sv=-
+      [ -f "$d/compose.yml" ] && sv=$(cd "$d" && docker compose ps --format '{{.Name}}: {{.State}}' 2>/dev/null | tr '\n' ' ')
+      printf '%-8s %-7s %-7s %-22s %s\n' "$a" "$(tam "$d/sitio")" "$(tam "$d/datos")" "${r:-ninguno}" "${sv:--}"; done;;
+  publicar) exec "$RAIZ/comun/bin/ut-publicar" forzar;;
+  volver) a=${2:?Decí qué producto: ut volver olumi}; d="$RAIZ/$a/sitio"; [ -d "$d.anterior" ] || { echo "No hay versión de antes de $a."; exit 1; }
+    mv "$d" "$d.cambio" && mv "$d.anterior" "$d" && mv "$d.cambio" "$d.anterior"; echo "$a volvió a la versión de antes. La próxima publicación trae otra vez la última.";;
+  respaldar) if [ -n "${2:-}" ]; then respaldar "$2"; else f=0; for a in $(productos); do respaldar "$a" || f=1; done; exit $f; fi;;
+  *) sed -n '2,6p' "$0" | sed 's/^# \{0,1\}//';;
+esac
