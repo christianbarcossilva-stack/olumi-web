@@ -12,7 +12,7 @@ paso() { printf '\n== %s\n' "$*"; }
 paso "1 de 6 · Herramientas y hora de Uruguay"
 if [ -z "$PRUEBA" ]; then
   apt-get update -qq
-  apt-get install -y -qq curl ca-certificates rsync jq fail2ban ufw python3-systemd >/dev/null
+  apt-get install -y -qq curl ca-certificates rsync jq fail2ban ufw python3-systemd dnsutils >/dev/null
   command -v nginx >/dev/null || apt-get install -y -qq nginx >/dev/null
   command -v docker >/dev/null || echo "   Aviso: este servidor no tiene Docker; hace falta para n8n, Girvo y la base (se instala cuando toque)."
   timedatectl set-timezone America/Montevideo
@@ -60,7 +60,8 @@ else
   else curl -fsSL "https://github.com/$REPO/archive/refs/heads/main.tar.gz" -o "$T/r.tgz"; fi
 fi
 mkdir "$T/p"; tar xzf "$T/r.tgz" -C "$T/p" --strip-components=3 --wildcards '*/servidor/propio/*'
-for f in ut ut-publicar; do install -m 755 "$T/p/$f" "$RAIZ/comun/bin/$f"; done
+for f in ut ut-publicar ut-nginx; do install -m 755 "$T/p/$f" "$RAIZ/comun/bin/$f"; done
+sed "s#/srv/unitytech#$RAIZ#g" "$T/p/sitio.inc" > "$RAIZ/comun/nginx/sitio.inc"; mkdir -p "$RAIZ/comun/nginx/rutas" "$RAIZ/comun/acme"
 install -m 644 "$T/p/LEEME.md" "$RAIZ/LEEME.md"
 echo "   herramientas en $RAIZ/comun/bin · versión ${V:0:7}"
 
@@ -69,13 +70,7 @@ UT_RAIZ="$RAIZ" UT_TARBALL="$T/r.tgz" UT_VERSION="$V" "$RAIZ/comun/bin/ut-public
 
 if [ -z "$PRUEBA" ]; then
   paso "5 de 6 · Puerta de entrada (nginx) y tareas automáticas"
-  F="$RAIZ/comun/nginx/unitytech"
-  if grep -q 'managed by Certbot' "$F" 2>/dev/null; then echo "   la web ya tiene su certificado: no se reescribe"
-  else sed "s#/srv/unitytech#$RAIZ#g" "$T/p/unitytech.nginx" > "$F"; fi
-  D=/etc/nginx/sites-enabled; S=unitytech; [ -d "$D" ] || { D=/etc/nginx/conf.d; S=unitytech.conf; }
-  ln -sfn "$F" "$D/$S"
-  if nginx -t >/dev/null 2>&1; then systemctl reload nginx; echo "   nginx: activa"
-  else rm -f "$D/$S"; echo "   nginx: la configuración no pasó la prueba y NO se activó (lo que ya andaba sigue igual):"; nginx -t 2>&1 | sed 's/^/     /' || true; fi
+  "$RAIZ/comun/bin/ut-nginx" | sed 's/^/   /' || true
   ln -sfn "$RAIZ/comun/bin/ut" /usr/local/bin/ut
   cat > /etc/systemd/system/ut-publicar.service <<U
 [Unit]

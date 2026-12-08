@@ -4,6 +4,8 @@
 #   ut publicar             trae ya la última versión de las webs y las apps
 #   ut volver <producto>    vuelve ese producto a la versión de antes
 #   ut respaldar [producto] saca un respaldo ahora (de uno o de todos)
+#   ut dns                  a dónde apunta hoy cada dirección de unitytech.uy
+#   ut candado              saca el certificado (https) cuando el dominio ya apunta a este servidor
 set -euo pipefail
 RAIZ=${UT_RAIZ:-$(cd "$(dirname "$(readlink -f "$0")")/../.." && pwd)}
 productos() { for d in "$RAIZ"/*/; do a=$(basename "$d"); [ "$a" = comun ] || echo "$a"; done; }
@@ -27,5 +29,11 @@ case "${1:-estado}" in
   volver) a=${2:?Decí qué producto: ut volver olumi}; d="$RAIZ/$a/sitio"; [ -d "$d.anterior" ] || { echo "No hay versión de antes de $a."; exit 1; }
     mv "$d" "$d.cambio" && mv "$d.anterior" "$d" && mv "$d.cambio" "$d.anterior"; echo "$a volvió a la versión de antes. La próxima publicación trae otra vez la última.";;
   respaldar) if [ -n "${2:-}" ]; then respaldar "$2"; else f=0; for a in $(productos); do respaldar "$a" || f=1; done; exit $f; fi;;
-  *) sed -n '2,6p' "$0" | sed 's/^# \{0,1\}//';;
+  dns) yo=$(hostname -I | awk '{print $1}'); echo "Este servidor: $yo"
+    for h in unitytech.uy www.unitytech.uy n8n.unitytech.uy; do ip=$(dig +short +time=4 @ns1.anteldata.com.uy "$h" A 2>/dev/null | tail -1); printf '%-22s %-16s %s\n' "$h" "${ip:-sin dato}" "$([ "$ip" = "$yo" ] && echo 'acá' || echo 'en otro servidor')"; done;;
+  candado) DOM=unitytech.uy; mkdir -p "$RAIZ/comun/acme"; "$RAIZ/comun/bin/ut-nginx" >/dev/null
+    certbot certonly --webroot -w "$RAIZ/comun/acme" -d "$DOM" -d "www.$DOM" --non-interactive --keep-until-expiring --deploy-hook 'systemctl reload nginx' \
+      || { echo "No se pudo sacar el certificado. Lo más común: el dominio todavía no apunta a este servidor (ver: ut dns)."; exit 1; }
+    "$RAIZ/comun/bin/ut-nginx";;
+  *) sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//';;
 esac
