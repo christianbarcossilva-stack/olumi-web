@@ -34,6 +34,8 @@ Adentro de cada producto, siempre lo mismo:
 | `ut publicar` | Trae ya la última versión (sola, llega cada 10 minutos). |
 | `ut volver olumi` | Vuelve ese producto a la versión de antes. |
 | `ut respaldar` | Respaldo de todos ahora (solo, corre todas las noches a las 3:40). `ut respaldar ondi` hace uno. |
+| `ut dns` | A dónde apunta hoy cada dirección de unitytech.uy. |
+| `ut candado` | Saca el certificado (https) cuando el dominio ya apunta a este servidor. Se renueva solo. |
 
 ## Reglas para que escale
 1. **Un producto, una carpeta.** Nada de un producto se guarda en la carpeta de otro.
@@ -49,6 +51,7 @@ Adentro de cada producto, siempre lo mismo:
 3. Levantar su servicio y apuntar su dirección al servidor nuevo.
 
 ## Qué no está acá todavía
-- El candado (https) de unitytech.uy: se saca cuando el dominio apunte a este servidor. Hasta entonces hay una vista previa en el puerto 8088.
+- El candado (https) de unitytech.uy: se saca con `ut candado` cuando el dominio apunte a este servidor. Hasta entonces hay una vista previa en el puerto 8088 (se saca creando el archivo `comun/nginx/sin-previa` y corriendo `comun/bin/ut-nginx`).
+- Rutas de un producto dentro de unitytech.uy: un archivo por producto en `comun/nginx/rutas/`.
 - n8n, Girvo, la base y el juego: se instalan de a uno, cada uno en su carpeta.
 - La copia de los respaldos fuera del servidor.

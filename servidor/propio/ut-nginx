@@ -1,0 +1,29 @@
+#!/bin/bash
+# Arma la puerta de entrada de unitytech.uy según lo que haya en el servidor:
+#   · con candado (https) si ya está el certificado; si no, por http;
+#   · con la vista previa por IP (puerto 8088) mientras no exista comun/nginx/sin-previa.
+# Prueba la configuración antes de activarla: si no pasa, queda la de antes.
+set -euo pipefail
+RAIZ=${UT_RAIZ:-$(cd "$(dirname "$(readlink -f "$0")")/../.." && pwd)}
+N="$RAIZ/comun/nginx"; DOM=unitytech.uy; CERT=/etc/letsencrypt/live/$DOM
+mkdir -p "$N/rutas" "$RAIZ/comun/acme"
+H2A=; H2B=; V=$(nginx -v 2>&1 | grep -oE '[0-9]+\.[0-9]+' | head -1)
+if awk "BEGIN{exit !(${V:-0} >= 1.25)}"; then H2B=' http2 on;'; else H2A=' http2'; fi
+{ echo "# La arma ut-nginx. No se edita a mano: los cambios van en servidor/propio del repositorio."
+  [ -e "$N/sin-previa" ] || echo "server { listen 8088; server_name _; include $N/sitio.inc; }   # vista previa por IP"
+  echo "server { listen 80; listen [::]:80; server_name $DOM www.$DOM;"
+  echo "  location ^~ /.well-known/acme-challenge/ { root $RAIZ/comun/acme; default_type text/plain; }"
+  if [ -s "$CERT/fullchain.pem" ]; then
+    echo "  location / { return 301 https://\$host\$request_uri; } }"
+    echo "server { listen 443 ssl$H2A; listen [::]:443 ssl$H2A;$H2B server_name $DOM www.$DOM;"
+    echo "  ssl_certificate $CERT/fullchain.pem; ssl_certificate_key $CERT/privkey.pem;"
+    echo "  include $N/sitio.inc; }"
+  else echo "  include $N/sitio.inc; }"; fi
+} > "$N/unitytech.nuevo"
+[ -f "$N/unitytech" ] && cp -p "$N/unitytech" "$N/unitytech.antes" || true
+mv "$N/unitytech.nuevo" "$N/unitytech"
+D=/etc/nginx/sites-enabled; S=unitytech; [ -d "$D" ] || { D=/etc/nginx/conf.d; S=unitytech.conf; }
+ln -sfn "$N/unitytech" "$D/$S"
+if nginx -t >/dev/null 2>&1; then systemctl reload nginx; echo "nginx: activa ($([ -s "$CERT/fullchain.pem" ] && echo con candado || echo sin candado todavía)$([ -e "$N/sin-previa" ] || echo ', vista previa en el 8088'))"
+else echo "nginx: la configuración nueva no pasó la prueba; queda la de antes:"; nginx -t 2>&1 | sed 's/^/  /' || true
+  if [ -f "$N/unitytech.antes" ]; then mv "$N/unitytech.antes" "$N/unitytech"; else rm -f "$D/$S"; fi; exit 1; fi
