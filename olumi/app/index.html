@@ -1253,6 +1253,39 @@ details.ao-vis .ao-h1 h3{display:none}
 .cu-imp-l th{position:sticky;top:0;background:var(--surface);font-size:11.5px;color:var(--muted);font-weight:600}.cu-imp-l tr:last-child td{border-bottom:0}
 @media (max-width:560px){.cu-tr{grid-template-columns:28px minmax(0,1fr) minmax(0,1fr);gap:8px}.cu-ft img{width:100%;max-width:132px;height:84px}.cu-up{width:100%;max-width:132px;height:62px}.cu-slot{display:grid;gap:6px}.cu-up.mas{height:34px;flex-direction:row;max-width:132px;width:100%}.cu-c{height:44px;min-width:44px}}
 @media (prefers-reduced-motion:reduce){.cu-c{transition:none}.cu-c:hover{transform:none}}
+
+/* 1.57 · página para clientes, reservas, calificaciones, automatizaciones */
+.pq-op{display:grid;gap:10px;margin-top:6px}.pq-b{display:grid;gap:3px;text-align:left;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:inherit;font:inherit;cursor:pointer;transition:border-color .15s,transform .12s}
+.pq-b:hover{border-color:var(--accent);transform:translateY(-1px)}.pq-b b{font-size:15.5px}.pq-b span{font-size:13px;color:var(--muted)}.pq-b:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#auth #authBody .pq-vol{display:inline-flex;align-self:flex-start;justify-self:start;width:auto;min-height:0;height:auto;margin:0 0 6px;padding:6px 0;background:none;border:0;box-shadow:none;color:var(--muted);font-weight:600}#auth #authBody .pq-vol:hover{color:var(--accent)}#auth a.btn{text-decoration:none}.pq-serv{margin:0;font-weight:600}
+.pq-dias{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+.pq-dia{flex:0 0 auto;width:58px;display:grid;justify-items:center;gap:1px;padding:7px 0;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:inherit;font:inherit;cursor:pointer;scroll-snap-align:start}
+.pq-dia small{font-size:11px;color:var(--muted);text-transform:capitalize}.pq-dia b{font-size:18px;font-variant-numeric:tabular-nums}
+.pq-dia.on,.pq-hora.on{background:var(--accent);border-color:var(--accent);color:#fff}.pq-dia.on small{color:rgba(255,255,255,.85)}
+.pq-horas{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px}
+.pq-hora{padding:9px 0;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:inherit;font:600 14px/1 inherit;font-variant-numeric:tabular-nums;cursor:pointer}
+.pq-dia:focus-visible,.pq-hora:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.estr{display:inline-flex;gap:1px;vertical-align:-2px;letter-spacing:0}.estr i{font-style:normal;color:color-mix(in srgb,var(--fg) 20%,transparent);font-size:15px}.estr i.on{color:#f5a524}
+.cal-st{display:flex;gap:6px;justify-content:center;margin:6px 0 2px}.cal-st button{font-size:38px;line-height:1;width:52px;height:52px;border:0;background:none;color:color-mix(in srgb,var(--fg) 18%,transparent);cursor:pointer;border-radius:12px;transition:transform .12s,color .12s}
+.cal-st button.on{color:#f5a524}.cal-st button:hover{transform:scale(1.08)}.cal-st button:focus-visible{outline:2px solid var(--accent)}
+.cal-lab{text-align:center;margin:0 0 6px;font-weight:600;color:var(--muted)}
+.pub-ln{display:grid;grid-template-columns:120px minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}.pub-ln>span{font-size:13px;color:var(--muted)}
+.pub-ln a.btn{text-decoration:none}.pub-ln code{font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pub-sec{padding:14px 0;border-top:1px solid var(--line)}.pub-sec:first-of-type{border-top:0}
+.pub-tg{display:flex;gap:12px;align-items:flex-start;cursor:pointer}.pub-tg input{width:20px;height:20px;margin-top:2px;flex:0 0 auto;accent-color:var(--accent)}.pub-tg span{display:grid;gap:2px}.pub-tg small{color:var(--muted);font-size:13px}
+.pub-in{margin:10px 0 0 32px}.pub-chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.pub-chips .chipb{cursor:pointer}
+.auto-f{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}.auto-f:last-of-type{border-bottom:0}
+.auto-d{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--muted);flex:0 0 auto}.auto-d input{width:64px;height:36px;text-align:center}
+.rsv-b{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px 14px;margin-bottom:12px;border-radius:14px;background:color-mix(in srgb,var(--accent) 12%,transparent);border:1px solid color-mix(in srgb,var(--accent) 40%,transparent)}
+.rsv-b>div:first-child{display:grid;gap:2px}.rsv-b span{font-size:13px;color:var(--muted)}.rsv-b .actions{margin:0}
+.rsv-b.ok{background:color-mix(in srgb,var(--ok,#1f9d55) 12%,transparent);border-color:color-mix(in srgb,var(--ok,#1f9d55) 40%,transparent)}
+.cal-sec{margin-bottom:14px;padding:12px 14px;border:1px solid var(--line);border-radius:14px}.cal-txt{margin:6px 0 0;font-style:italic}
+.auto-box{display:grid;gap:6px;margin-bottom:12px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--fg) 5%,transparent)}.auto-box .actions{margin:0}
+.cal-res{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:6px 0 12px}.cal-res>div{display:grid;gap:2px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.cal-res b{font-size:24px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}.cal-res span{font-size:12.5px;color:var(--muted)}
+.cal-list{display:grid;gap:8px}.cal-it{display:grid;gap:3px;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:inherit;font:inherit;cursor:pointer}
+.cal-it:hover{border-color:var(--accent)}.cal-it-h{display:flex;justify-content:space-between;gap:8px;align-items:center}.cal-it p{margin:4px 0 0;font-style:italic}
+@media (max-width:640px){.pub-ln{grid-template-columns:minmax(0,1fr) auto auto}.pub-ln>span{grid-column:1/-1}.pub-in{margin-left:0}.cal-res{grid-template-columns:repeat(2,minmax(0,1fr))}.auto-f{align-items:flex-start}}
 /* 1.53r · quién lo hizo, gráfica, fotos de cómo quedó, obra sin avance */
 .ao-quien{display:flex;align-items:center;gap:10px;margin:2px 0 12px}
 .ao-quien span{font-size:14px;color:var(--muted);flex:none}
@@ -5692,7 +5725,7 @@ function emAccion(o){if(!o||o.canal!=='mail'||o.tipo==='informe')return o;const 
    1. Si a alguien le falla algo, la app lo avisa al Panel Unity Tech: qué falló, en qué pantalla, en qué versión y en qué navegador.
       Sin datos del cliente: el texto se limpia (correos, teléfonos, números largos y enlaces) antes de salir. Tope por sesión.
    2. En el calendario, los bloques de color claro (amarillo, naranja, celeste) llevan letra oscura, como Google Calendar. (prefijos err- y ec-) */
-const ERR={n:0,v:new Map(),ver:'1.56',lista:null,cargando:false};
+const ERR={n:0,v:new Map(),ver:'1.57',lista:null,cargando:false};
 const errLimpia=m=>String(m==null?'':m).replace(/^Uncaught (\w*Error: )?/,'').replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g,'[correo]').replace(/https?:\/\/[^\s)'"]+/g,u=>{try{const x=new URL(u);return x.origin+x.pathname}catch(e){return'[enlace]'}}).replace(/\+?\d[\d\s().-]{6,}\d/g,'[número]').replace(/\s+/g,' ').trim().slice(0,300);
 function errManda(m,d){try{if(typeof SB==='undefined'||!SB||!ORG)return;m=errLimpia(m);if(!m||/ResizeObserver|Script error|Load failed|NetworkError|Failed to fetch|AbortError|The operation was aborted|cancelled|Importing a module script failed/i.test(m))return;
   const v=String(typeof VIEW!=='undefined'?VIEW:'').slice(0,40),k=m+'|'+v;if(Date.now()-(ERR.v.get(k)||0)<10*60e3||ERR.n>=15)return;ERR.v.set(k,Date.now());ERR.n++;
@@ -13248,6 +13281,276 @@ async function cuImporta(pid){const I=CUIMP;if(!I.lista||I.corriendo)return;if(!
 function cuImpPinta(pid){const b=document.querySelector(`[data-avbox="${pid}"] .cu-imp`);if(!b)return;const i=b.querySelector('.ao-big i'),h=b.querySelector('.hint');if(i)i.style.width=Math.round(CUIMP.hecho/CUIMP.total*100)+'%';if(h)h.textContent=CUIMP.est}
 window.__cu={estado:cuEstado,titulo:cuTitulo,zip:cuZip,lee:cuLee,imp:()=>CUIMP,cfg:cuCfg};
 /* === fin 1.56 === */
+
+/* === 1.57 · Lo mejor de GoHighLevel, a la manera de Olumi (Christian 8/12: «investigá este software y mejorá Olumi») ===
+   1) Pedir presupuesto desde el link público: entra como oportunidad, con su seguimiento para el vendedor que toca.
+   2) Reservar una visita: el cliente elige día y hora libres; entra como trabajo con «reserva pendiente» y alguien la confirma.
+   3) Calificación del trabajo: el cliente pone de 1 a 5; con nota alta lo mandamos a dejar la reseña en Google, con nota baja abre un reclamo.
+   4) Automatizaciones «cuando… entonces…»: seguimientos que se crean solos (presupuesto sin respuesta, oportunidad quieta,
+      pedir la calificación, recordar la visita de mañana). Nada sale al cliente sin que una persona toque «Mandar». === */
+const PUB_DEF={presupuesto:{on:true,vendedores:[]},falla:{on:true},reservas:{on:false,servicios:[{n:'Visita técnica',h:1}],dias:[1,2,3,4,5],desde:'09:00',hasta:'17:00',cupo:1,antic:24,adelante:14,aviso:''},resenas:{google:'',umbral:3}};
+const AUTO_DEF={pres:{on:true,dias:3},quieta:{on:true,dias:7},calif:{on:true},record:{on:true}};
+const pubCfg=()=>{const p=CFG.publico||{};return{presupuesto:{...PUB_DEF.presupuesto,...(p.presupuesto||{})},falla:{...PUB_DEF.falla,...(p.falla||{})},reservas:{...PUB_DEF.reservas,...(p.reservas||{})},resenas:{...PUB_DEF.resenas,...(p.resenas||{})}}};
+const autoCfg=()=>{const a=CFG.autos||{},o={};for(const k in AUTO_DEF)o[k]={...AUTO_DEF[k],...(a[k]||{})};return o};
+const DIAS_CORTO=[[1,'L'],[2,'M'],[3,'X'],[4,'J'],[5,'V'],[6,'S'],[7,'D']];
+const fechaLarga=f=>{try{return new Date(f+'T12:00:00').toLocaleDateString('es-UY',{weekday:'long',day:'numeric',month:'long'})}catch(e){return f}};
+const estrellas=n=>'<span class="estr" aria-label="'+n+' de 5">'+[1,2,3,4,5].map(i=>`<i class="${i<=n?'on':''}">★</i>`).join('')+'</span>';
+const pubTel=x=>{const c=x&&D.clientes[x.clienteId];return(c&&c.telefono)||(x&&x.contactoWeb&&x.contactoWeb.telefono)||''};
+const pubNom=x=>{const c=x&&D.clientes[x.clienteId];return String((c&&(c.contacto||c.nombre))||(x&&x.contactoWeb&&x.contactoWeb.nombre)||x?.clienteNombre||'').split(' ')[0]};
+const waTexto=(tel,txt)=>{const l=waLink(tel);return l?l+'?text='+encodeURIComponent(txt):''};
+
+/* ---------- 1) 2) 3) la página pública ---------- */
+const CALIF=(()=>{try{return new URLSearchParams(location.search).get('calificar')||''}catch(e){return''}})();
+let PEDQUE=(()=>{try{return new URLSearchParams(location.search).get('que')||''}catch(e){return''}})();
+let PSLOTS=undefined,PSERV=0,PDIA='',PHORA='',PRES=null,CALINFO=undefined,CALN=0,CALRES=null;
+async function pubSlots(){PSLOTS=null;renderAuth();try{const {data,error}=await SB.rpc('public_slots',{code:PEDIR,serv:PSERV});PSLOTS=error?[]:(data||[])}catch(e){PSLOTS=[]}
+  if(!PSLOTS.some(d=>d.fecha===PDIA))PDIA=(PSLOTS[0]||{}).fecha||'';PHORA='';renderAuth()}
+const pubOpciones=()=>[PEDINFO.presupuesto!==false&&['presupuesto','Pedir un presupuesto'],PEDINFO.reservas&&['reserva','Reservar una visita'],PEDINFO.falla!==false&&['falla','Algo no funciona']].filter(Boolean);
+function pubCampos(p){return`<label class="fld" for="${p}_nom"><span>Tu nombre o el de la empresa</span><input id="${p}_nom" type="text" autocomplete="name" required maxlength="120"></label>
+    <label class="fld" for="${p}_tel"><span>Teléfono o celular</span><input id="${p}_tel" type="tel" autocomplete="tel" inputmode="tel" required maxlength="40"></label>
+    <label class="fld" for="${p}_mail"><span>Email (opcional)</span><input id="${p}_mail" type="email" autocomplete="email" inputmode="email" maxlength="150"></label>
+    <label class="fld" for="${p}_dir"><span>Dirección del lugar</span><input id="${p}_dir" type="text" autocomplete="street-address" maxlength="300"></label>
+    <label class="fld" for="${p}_dep"><span>Departamento</span><select id="${p}_dep">${opts([['','—'],...DEPTOS],'')}</select></label>
+    <div style="position:absolute;left:-5000px" aria-hidden="true"><label for="${p}_web">Web</label><input id="${p}_web" type="text" tabindex="-1" autocomplete="off"></div>`}
+{const _ph=pedidoHtml;pedidoHtml=function(){
+  if(PEDINFO===undefined||!PEDINFO||!('presupuesto' in PEDINFO))return _ph();
+  const co=esc(PEDINFO.nombre||'la empresa'),ops=pubOpciones();
+  if(authMode==='pedidook'&&PRES)return PRES.tipo==='reserva'
+    ?`<h2>¡Listo! Pediste tu visita</h2><p class="muted">${co} recibió tu pedido para el <b>${esc(fechaLarga(PRES.fecha))}</b> a las <b>${esc(PRES.hora)}</b> (${esc(PRES.servicio||'visita')}). Te van a confirmar por teléfono o WhatsApp.</p>${PEDINFO.telefono?`<p class="muted">Si necesitás cambiarla, llamá al <b>${esc(PEDINFO.telefono)}</b>.</p>`:''}<button class="btn" data-pq="${ops.length>1?'':PEDQUE}">Volver</button>`
+    :`<h2>¡Listo! Recibimos tu consulta</h2><p class="muted">${co} ya la tiene y te va a contactar para armarte el presupuesto.</p>${PEDINFO.telefono?`<p class="muted">Si es urgente, llamá al <b>${esc(PEDINFO.telefono)}</b>.</p>`:''}<button class="btn" data-pq="${ops.length>1?'':PEDQUE}">Volver</button>`;
+  if(authMode==='pedidook')return _ph();
+  if(ops.length<2&&!PEDQUE)PEDQUE=(ops[0]||['falla'])[0];
+  if(!PEDQUE)return`<h2>${co}</h2><p class="muted">¿Qué necesitás? No hace falta crear una cuenta.</p><div class="pq-op">${ops.map(([k,n])=>`<button type="button" class="pq-b" data-pq="${k}"><b>${n}</b><span>${k==='presupuesto'?'Contanos qué querés hacer y te pasamos un precio.':k==='reserva'?'Elegí el día y la hora que te quedan cómodos.':'Una falla, algo roto o una emergencia.'}</span></button>`).join('')}</div>`;
+  const volver=ops.length>1?`<button type="button" class="btn ghost sm pq-vol" data-pq="">‹ Otra cosa</button>`:'';
+  if(PEDQUE==='falla')return volver+_ph();
+  PEDT0=PEDT0&&Date.now()-PEDT0<600000?PEDT0:Date.now();
+  if(PEDQUE==='presupuesto')return`${volver}<h2>Pedí un presupuesto a ${co}</h2><p class="muted">Contanos qué querés hacer. Te contactamos con el precio.</p>
+  <form data-form="pedlead" class="authform">
+    <label class="fld" for="pl_serv"><span>Qué servicio</span><select id="pl_serv">${opts([['','Elegí uno'],...SERV.map(s=>[s,s])],'')}</select></label>
+    <label class="fld" for="pl_msg"><span>Contanos qué necesitás</span><textarea id="pl_msg" required maxlength="3000" placeholder="Ej.: 8 cámaras para un depósito de 600 m², con grabación de 30 días"></textarea></label>
+    ${pubCampos('pl')}${authMsg?`<p class="err" role="alert">${esc(authMsg)}</p>`:''}<button class="btn pri" type="submit">Pedir presupuesto</button>
+    <p class="hint">Tus datos solo los ve ${co} para responderte.</p></form>`;
+  if(PEDQUE==='reserva'){const sv=(PEDINFO.reservas&&PEDINFO.reservas.servicios)||[{n:'Visita técnica',h:1}];if(PSERV>=sv.length)PSERV=0;
+    if(PSLOTS===undefined){pubSlots();return volver+'<p class="muted">Buscando horarios libres…</p>'}
+    const dia=(PSLOTS||[]).find(d=>d.fecha===PDIA);
+    return`${volver}<h2>Reservá una visita de ${co}</h2><p class="muted">Elegí el día y la hora. ${co} te confirma enseguida.</p>
+    <form data-form="pedbook" class="authform">
+      ${sv.length>1?`<label class="fld" for="pb_serv"><span>Qué necesitás</span><select id="pb_serv" data-pserv>${opts(sv.map((s,i)=>[i,s.n+(n0(s.h)?` · ${n0(s.h)} h`:'')]),PSERV)}</select></label>`:`<p class="pq-serv">${esc(sv[0].n)}${n0(sv[0].h)?` · ${n0(sv[0].h)} h`:''}</p>`}
+      ${PSLOTS===null?'<p class="muted">Buscando horarios libres…</p>':!PSLOTS.length?`<p class="muted">No hay horarios libres en los próximos días.${PEDINFO.telefono?` Llamá al <b>${esc(PEDINFO.telefono)}</b> y lo coordinamos.`:''}</p>`:
+      `<div class="fld"><span>Día</span><div class="pq-dias" role="group" aria-label="Día">${PSLOTS.map(d=>{const f=new Date(d.fecha+'T12:00:00');return`<button type="button" class="pq-dia${d.fecha===PDIA?' on':''}" data-pday="${d.fecha}" aria-pressed="${d.fecha===PDIA}"><small>${esc(f.toLocaleDateString('es-UY',{weekday:'short'}).replace('.',''))}</small><b>${f.getDate()}</b><small>${esc(f.toLocaleDateString('es-UY',{month:'short'}).replace('.',''))}</small></button>`}).join('')}</div></div>
+      ${dia?`<div class="fld"><span>Hora · ${esc(fechaLarga(dia.fecha))}</span><div class="pq-horas" role="group" aria-label="Hora">${dia.horas.map(h=>`<button type="button" class="pq-hora${h===PHORA?' on':''}" data-phora="${h}" aria-pressed="${h===PHORA}">${h}</button>`).join('')}</div></div>`:''}
+      ${pubCampos('pb')}<label class="fld" for="pb_nota"><span>Algo más que tengamos que saber (opcional)</span><textarea id="pb_nota" maxlength="2000" placeholder="Ej.: tocar timbre 2, hay perro"></textarea></label>
+      ${authMsg?`<p class="err" role="alert">${esc(authMsg)}</p>`:''}<button class="btn pri" type="submit"${PHORA?'':' disabled'}>${PHORA?`Reservar · ${esc(new Date(PDIA+'T12:00:00').toLocaleDateString('es-UY',{weekday:'short',day:'numeric',month:'numeric'}))} · ${PHORA}`:'Elegí día y hora'}</button>`}
+      <p class="hint">Tus datos solo los ve ${co} para tu visita.</p></form>`}
+  return volver+_ph()}}
+function pubKeep(p,ks){const keep=Object.fromEntries(ks.map(k=>[k,($('#'+p+'_'+k)?.value||'')]));return()=>{for(const k in keep){const e=$('#'+p+'_'+k);if(e)e.value=keep[k]}}}
+const pubErr=m=>/faltan_datos/.test(m)?'Completá lo que falta: tu nombre y un teléfono válido.':/demasiados/.test(m)?'Ya recibimos varios pedidos tuyos. Te vamos a contactar.':/ocupado/.test(m)?'Ese horario se acaba de ocupar. Elegí otro.':/link_invalido/.test(m)?'Este link ya no funciona.':'No se pudo mandar. Probá de nuevo en un momento.';
+async function pubLead(){const ks=['serv','msg','nom','tel','mail','dir','dep','web'],back=pubKeep('pl',ks),v=k=>($('#pl_'+k)?.value||'').trim();
+  if(Date.now()-PEDT0<2500){authMsg='Revisá los datos y tocá de nuevo.';renderAuth();back();return}
+  const {error}=await SB.rpc('public_lead',{code:PEDIR,d:{servicio:v('serv'),mensaje:v('msg'),nombre:v('nom'),telefono:v('tel'),email:v('mail'),direccion:v('dir'),departamento:v('dep'),web:v('web')}});
+  if(error){authMsg=pubErr(error.message);renderAuth();back();return}
+  PRES={tipo:'presupuesto'};authMode='pedidook';authMsg='';renderAuth()}
+async function pubBook(){const ks=['nom','tel','mail','dir','dep','web','nota'],back=pubKeep('pb',ks),v=k=>($('#pb_'+k)?.value||'').trim();
+  if(!PHORA){authMsg='Elegí el día y la hora.';renderAuth();back();return}
+  if(Date.now()-PEDT0<2500){authMsg='Revisá los datos y tocá de nuevo.';renderAuth();back();return}
+  const {data,error}=await SB.rpc('public_book',{code:PEDIR,d:{servicio:PSERV,fecha:PDIA,hora:PHORA,nombre:v('nom'),telefono:v('tel'),email:v('mail'),direccion:v('dir'),departamento:v('dep'),nota:v('nota'),web:v('web')}});
+  if(error){authMsg=pubErr(error.message);if(/ocupado/.test(error.message)){await pubSlots()}else renderAuth();back();return}
+  PRES={tipo:'reserva',...(data||{fecha:PDIA,hora:PHORA})};authMode='pedidook';authMsg='';PSLOTS=undefined;renderAuth()}
+/* calificación */
+async function calLoad(){try{const {data}=await SB.rpc('public_survey_info',{t:CALIF});CALINFO=data||null}catch(e){CALINFO=null}renderAuth()}
+function calHtml(){
+  if(CALINFO===undefined){calLoad();return'<p class="muted">Cargando…</p>'}
+  if(!CALINFO)return'<h2>Este link ya no funciona</h2><p class="muted">Pedile a la empresa el link nuevo.</p>';
+  const co=esc(CALINFO.empresa||'la empresa');
+  if(CALRES||CALINFO.nota){const n=CALRES?CALN:CALINFO.nota;
+    if(CALRES&&CALRES.google)return`<h2>¡Gracias${CALINFO.cliente?', '+esc(CALINFO.cliente.split(' ')[0]):''}!</h2><p>${estrellas(n)}</p><p class="muted">Nos ayuda muchísimo que lo cuentes en Google. Te lleva un minuto.</p><a class="btn pri" href="${esc(CALRES.google)}" target="_blank" rel="noopener">Dejar la reseña en Google</a>`;
+    return`<h2>¡Gracias${CALINFO.cliente?', '+esc(CALINFO.cliente.split(' ')[0]):''}!</h2><p>${estrellas(n)}</p><p class="muted">${n<=3?`${co} ya recibió tu comentario y te va a contactar para resolverlo.`:`${co} recibió tu calificación.`}</p>${CALINFO.telefono&&n<=3?`<p class="muted">Si querés, llamá al <b>${esc(CALINFO.telefono)}</b>.</p>`:''}`}
+  return`<h2>¿Cómo te fue con ${co}?</h2><p class="muted">${esc(CALINFO.trabajo||'El trabajo')}${CALINFO.fecha?' · '+esc(fdate(CALINFO.fecha)):''}</p>
+  <form data-form="calif" class="authform"><div class="cal-st" role="radiogroup" aria-label="Calificación de 1 a 5">${[1,2,3,4,5].map(i=>`<button type="button" role="radio" aria-checked="${CALN===i}" aria-label="${i} de 5" class="${i<=CALN?'on':''}" data-cstar="${i}">★</button>`).join('')}</div>
+  <p class="cal-lab">${['Tocá una estrella','Muy mal','Mal','Regular','Bien','Excelente'][CALN]}</p>
+  <label class="fld" for="cf_txt"><span>${CALN&&CALN<=3?'¿Qué pasó? Así lo resolvemos':'¿Algo que quieras contarnos? (opcional)'}</span><textarea id="cf_txt" maxlength="1500"></textarea></label>
+  ${authMsg?`<p class="err" role="alert">${esc(authMsg)}</p>`:''}<button class="btn pri" type="submit"${CALN?'':' disabled'}>Mandar</button></form>`}
+async function calSend(){const txt=($('#cf_txt')?.value||'').trim();if(!CALN)return;
+  const {data,error}=await SB.rpc('public_survey',{t:CALIF,n:CALN,txt});
+  if(error){authMsg=/ya/.test(error.message)?'Ya recibimos tu calificación. ¡Gracias!':'No se pudo mandar. Probá de nuevo.';renderAuth();const e=$('#cf_txt');if(e)e.value=txt;return}
+  CALRES=data||{ok:true};authMsg='';renderAuth()}
+{const _ra=renderAuth;renderAuth=function(){if(authMode==='calificar'){$('#authBody').innerHTML=calHtml();return}return _ra.apply(this,arguments)}}
+{const _b=boot;boot=async function(){if(CALIF&&SB){clearTimeout(slowT);showAuth('calificar');return}return _b.apply(this,arguments)}}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-pq],[data-pday],[data-phora],[data-cstar]');if(!t||!t.closest('#auth'))return;e.preventDefault();
+  const keepIds=['pl','pb'].flatMap(p=>['serv','msg','nom','tel','mail','dir','dep','nota'].map(k=>p+'_'+k)),keep={};keepIds.forEach(id=>{const x=$('#'+id);if(x)keep[id]=x.value});
+  if(t.dataset.pq!==undefined){PEDQUE=t.dataset.pq;authMode='pedido';authMsg='';PRES=null;if(PEDQUE==='reserva'&&PSLOTS===undefined){pubSlots();return}}
+  else if(t.dataset.pday!==undefined){PDIA=t.dataset.pday;PHORA=''}
+  else if(t.dataset.phora!==undefined){PHORA=t.dataset.phora}
+  else if(t.dataset.cstar!==undefined){CALN=+t.dataset.cstar;const x=$('#cf_txt');if(x)keep.cf_txt=x.value}
+  renderAuth();for(const id in keep){const x=$('#'+id);if(x)x.value=keep[id]}
+  if(t.dataset.phora!==undefined){const b=$('#auth form[data-form="pedbook"] button[type="submit"]');if(b)b.scrollIntoView({block:'nearest',behavior:'smooth'})}},true);
+document.addEventListener('change',e=>{const t=e.target;if(!t||t.dataset.pserv===undefined)return;PSERV=+t.value||0;pubSlots()},true);
+document.addEventListener('submit',e=>{const f=e.target;if(!f||!f.dataset)return;const k=f.dataset.form;if(!['pedlead','pedbook','calif'].includes(k))return;e.preventDefault();e.stopImmediatePropagation();
+  const b=f.querySelector('button[type="submit"]');if(b){if(b.disabled)return;b.disabled=true}
+  (k==='pedlead'?pubLead():k==='pedbook'?pubBook():calSend()).catch(()=>{authMsg='No se pudo mandar. Probá de nuevo.';renderAuth()})},true);
+
+/* ---------- Ajustes › Tu página para clientes y Automatizaciones ---------- */
+let PUBDRAFT=null,AUTODRAFT=null;
+pedidoAjustesHtml=function(){
+  if(!isBoss()||mode!=='live')return'';if(REQC===undefined){REQC=false;reqLoad(false)}
+  const P=PUBDRAFT||pubCfg(),R=P.reservas,gente=avGente().filter(id=>!['tecnico','subcontratista'].includes(MEMBERS[id]?.role)||id===ME);
+  const ln=q=>REQC?reqLink()+(q?'&que='+q:''):'';
+  const linkFila=(q,n)=>REQC?`<div class="pub-ln"><span>${n}</span><code class="num">${esc(ln(q))}</code><button class="btn sm" data-pub="copiar:${q}">Copiar</button><a class="btn sm ghost" href="${esc(ln(q))}" target="_blank" rel="noopener">Ver</a></div>`:'';
+  const tg=(k,on,t,s)=>`<label class="pub-tg"><input type="checkbox" data-pubk="${k}"${on?' checked':''}><span><b>${t}</b><small>${s}</small></span></label>`;
+  return`<div class="vhead" style="margin-top:34px"><div><h1>Tu página para clientes</h1><p class="sub">Un link para tu web, Instagram o la respuesta automática de WhatsApp. El cliente pide un presupuesto, reserva una visita o avisa una falla, sin crear cuenta.</p></div></div>
+  <div class="panel pub">
+    ${REQC?`${linkFila('','Todo junto')}${P.presupuesto.on?linkFila('presupuesto','Solo presupuesto'):''}${R.on?linkFila('reserva','Solo reservar'):''}${P.falla.on?linkFila('falla','Solo fallas'):''}<div class="actions" style="margin:6px 0 14px"><button class="btn ghost sm" data-act="reqnew">Cambiar el link</button></div>`:(REQC===null?'<p class="muted">No se pudo preparar el link. <button class="btn ghost" data-act="reqretry">Reintentar</button></p>':'<p class="muted">Preparando el link…</p>')}
+    <div class="pub-sec">${tg('presupuesto.on',P.presupuesto.on,'Pedir un presupuesto','Entra como oportunidad nueva en el CRM, con un seguimiento «Responder la consulta» para el vendedor.')}
+      ${P.presupuesto.on?`<div class="pub-in"><span class="hint">Se reparten por turno entre:</span><div class="pub-chips">${gente.map(id=>`<label class="chipb${(P.presupuesto.vendedores||[]).includes(id)?' on':''}"><input type="checkbox" hidden data-pubv="${esc(id)}"${(P.presupuesto.vendedores||[]).includes(id)?' checked':''}>${esc(personName(id))}</label>`).join('')}</div><span class="hint">${(P.presupuesto.vendedores||[]).length?'':'Sin nadie elegido: quedan sin responsable y las ve toda la oficina.'}</span></div>`:''}</div>
+    <div class="pub-sec">${tg('reservas.on',R.on,'Reservar una visita','El cliente elige día y hora libres. Entra al Calendario como «reserva pendiente» y alguien la confirma.')}
+      ${R.on?`<div class="pub-in"><div class="grid">
+        <label class="fld full"><span>Qué se puede reservar (uno por línea: nombre · horas)</span><textarea data-pubr="servicios" rows="3">${esc(R.servicios.map(s=>`${s.n} · ${n0(s.h)||1}`).join('\n'))}</textarea></label>
+        <div class="fld full"><span>Días</span><div class="pub-chips">${DIAS_CORTO.map(([d,n])=>`<label class="chipb${R.dias.includes(d)?' on':''}"><input type="checkbox" hidden data-pubd="${d}"${R.dias.includes(d)?' checked':''}>${n}</label>`).join('')}</div></div>
+        <label class="fld"><span>Desde</span><input type="time" data-pubr="desde" value="${esc(R.desde)}"></label><label class="fld"><span>Hasta</span><input type="time" data-pubr="hasta" value="${esc(R.hasta)}"></label>
+        <label class="fld"><span>Visitas a la vez</span><input type="number" min="1" max="20" data-pubr="cupo" value="${n0(R.cupo)||1}"></label>
+        <label class="fld"><span>Con cuántas horas de anticipación</span><input type="number" min="0" max="168" data-pubr="antic" value="${n0(R.antic)}"></label>
+        <label class="fld"><span>Hasta cuántos días adelante</span><input type="number" min="1" max="60" data-pubr="adelante" value="${n0(R.adelante)||14}"></label>
+        <label class="fld"><span>Quién confirma las reservas</span><select data-pubr="aviso">${opts([['','Toda la oficina'],...gente.map(id=>[id,personName(id)])],R.aviso||'')}</select></label></div>
+        <p class="hint">Se ofrecen solo los horarios donde no hay otro trabajo agendado (o hay menos de «visitas a la vez»).</p></div>`:''}</div>
+    <div class="pub-sec">${tg('falla.on',P.falla.on,'Avisar una falla','Entra como ticket nuevo con los datos de contacto, como hasta ahora.')}</div>
+    <div class="pub-sec"><b>Calificación de los trabajos</b><p class="hint" style="margin:2px 0 8px">Después de cada trabajo le pedís al cliente que lo califique de 1 a 5. Con nota alta lo invitamos a dejar la reseña en Google; con nota baja se abre un reclamo para vos.</p>
+      <div class="grid"><label class="fld full"><span>Link para dejar una reseña en Google</span><input type="url" data-pubs="google" value="${esc(P.resenas.google||'')}" placeholder="https://g.page/r/…/review"></label>
+      <label class="fld"><span>Abre reclamo con</span><select data-pubs="umbral">${opts([[2,'2 estrellas o menos'],[3,'3 estrellas o menos'],[4,'4 estrellas o menos']],n0(P.resenas.umbral)||3)}</select></label></div>
+      <p class="hint">El link de Google está en tu Perfil de empresa: «Pedir reseñas» › «Compartir formulario de reseñas».</p></div>
+    ${PUBDRAFT?'<div class="actions" style="justify-content:flex-end"><button class="btn ghost" data-pub="descartar">Descartar</button><button class="btn pri" data-pub="guardar">Guardar</button></div>':''}
+  </div>${autoAjustesHtml()}`};
+function autoAjustesHtml(){if(!isBoss())return'';const A=AUTODRAFT||autoCfg();
+  const fila=(k,t,s,dias)=>`<div class="auto-f"><label class="pub-tg"><input type="checkbox" data-autok="${k}"${A[k].on?' checked':''}><span><b>${t}</b><small>${s}</small></span></label>${dias&&A[k].on?`<label class="auto-d"><input type="number" min="1" max="60" data-autod="${k}" value="${n0(A[k].dias)}" aria-label="Días"> días</label>`:''}</div>`;
+  return`<div class="vhead" style="margin-top:34px"><div><h1>Automatizaciones</h1><p class="sub">Reglas «cuando pasa esto, entonces…». Crean seguimientos en la Agenda de quien corresponde. Nada le llega al cliente sin que alguien toque «Mandar».</p></div></div>
+  <div class="panel auto">
+    ${fila('pres','Presupuesto enviado sin respuesta','Cuando un presupuesto lleva estos días «Enviado», el vendedor tiene un seguimiento para llamar.',1)}
+    ${fila('quieta','Oportunidad quieta','Cuando una oportunidad abierta no se movió en estos días y no tiene nada agendado, se agenda «Retomar».',1)}
+    ${fila('calif','Pedir la calificación','Cuando se termina un trabajo, queda el seguimiento para mandarle al cliente el link para calificar.')}
+    ${fila('record','Recordar la visita de mañana','El día antes de cada visita, queda el seguimiento para mandarle el recordatorio por WhatsApp.')}
+    ${AUTODRAFT?'<div class="actions" style="justify-content:flex-end"><button class="btn ghost" data-pub="adescartar">Descartar</button><button class="btn pri" data-pub="aguardar">Guardar</button></div>':''}
+    <p class="hint" style="margin:10px 0 0">Cuentan desde que la regla está prendida: lo que ya estaba atrasado no se carga de golpe. Las consultas y reservas de tu página ya crean su seguimiento solas.${AUTOLAST?` Última revisión: ${new Date(AUTOLAST).toLocaleTimeString('es-UY',{hour:'2-digit',minute:'2-digit'})}.`:''}</p></div>`}
+function pubLeerDraft(){const P=PUBDRAFT||JSON.parse(JSON.stringify(pubCfg()));const r=document;
+  r.querySelectorAll('[data-pubk]').forEach(i=>{const [a,b]=i.dataset.pubk.split('.');P[a][b]=i.checked});
+  const v=[...r.querySelectorAll('[data-pubv]')];if(v.length)P.presupuesto.vendedores=v.filter(i=>i.checked).map(i=>i.dataset.pubv);
+  const d=[...r.querySelectorAll('[data-pubd]')];if(d.length)P.reservas.dias=d.filter(i=>i.checked).map(i=>+i.dataset.pubd);
+  r.querySelectorAll('[data-pubr]').forEach(i=>{const k=i.dataset.pubr;if(k==='servicios'){P.reservas.servicios=i.value.split('\n').map(l=>l.trim()).filter(Boolean).slice(0,12).map(l=>{const m=/^(.*?)(?:\s*[·|,;-]\s*(\d+(?:[.,]\d+)?)\s*(?:h|hs|horas?)?)?$/i.exec(l);return{n:(m[1]||l).trim().slice(0,60),h:Math.min(12,Math.max(.5,parseFloat((m[2]||'1').replace(',','.'))||1))}})}
+    else if(['cupo','antic','adelante'].includes(k))P.reservas[k]=Math.max(0,parseInt(i.value,10)||0);else P.reservas[k]=i.value});
+  r.querySelectorAll('[data-pubs]').forEach(i=>{P.resenas[i.dataset.pubs]=i.dataset.pubs==='umbral'?+i.value:i.value.trim()});
+  if(!P.reservas.servicios.length)P.reservas.servicios=[{n:'Visita técnica',h:1}];return P}
+function autoLeerDraft(){const A=AUTODRAFT||JSON.parse(JSON.stringify(autoCfg()));document.querySelectorAll('[data-autok]').forEach(i=>{A[i.dataset.autok].on=i.checked});document.querySelectorAll('[data-autod]').forEach(i=>{A[i.dataset.autod].dias=Math.max(1,parseInt(i.value,10)||1)});return A}
+document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset)return;
+  if(t.dataset.pubk!==undefined||t.dataset.pubv!==undefined||t.dataset.pubd!==undefined||t.dataset.pubr!==undefined||t.dataset.pubs!==undefined){PUBDRAFT=pubLeerDraft();if(t.dataset.pubk!==undefined||t.dataset.pubv!==undefined||t.dataset.pubd!==undefined)sr();else{const b=document.querySelector('.panel.pub');if(b&&!b.querySelector('[data-pub="guardar"]'))sr()}}
+  if(t.dataset.autok!==undefined||t.dataset.autod!==undefined){AUTODRAFT=autoLeerDraft();sr()}},true);
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-pub]');if(!b)return;const [k,q]=b.dataset.pub.split(':');
+  try{
+  if(k==='copiar'){const l=reqLink()+(q?'&que='+q:'');try{await navigator.clipboard.writeText(l);toast('Link copiado')}catch(x){toast(l)}return}
+  if(k==='descartar'){PUBDRAFT=null;sr();return}if(k==='adescartar'){AUTODRAFT=null;sr();return}
+  if(k==='guardar'){const P=pubLeerDraft();if(P.reservas.on&&!P.reservas.dias.length){toast('Elegí al menos un día para las reservas');return}if(P.reservas.on&&P.reservas.hasta<=P.reservas.desde){toast('«Hasta» tiene que ser después de «Desde»');return}
+    if(P.resenas.google&&!/^https:\/\//.test(P.resenas.google)){toast('El link de Google tiene que empezar con https://');return}
+    await saveCfg({...CFG,publico:P});PUBDRAFT=null;toast('Página para clientes guardada');sr();return}
+  if(k==='aguardar'){const nA=autoLeerDraft(),vA=autoCfg();for(const r in nA)if(nA[r].on&&!vA[r].on)nA[r].desde=Date.now();await saveCfg({...CFG,autos:nA});AUTODRAFT=null;toast('Automatizaciones guardadas');sr();autoCorrer(true);return}
+  }catch(x){handleErr(x)}},true);
+
+/* ---------- el trabajo: reserva por confirmar y calificación ---------- */
+const calLink=j=>j&&j.encuesta&&j.encuesta.t?PORTAL_URL+'?calificar='+j.encuesta.t:'';
+const calMsg=j=>`Hola ${pubNom(j)||''}, gracias por confiar en ${CFG.nombre||'nosotros'}. ¿Nos contás cómo te fue${j.fecha?' con el trabajo del '+fdate(j.fecha):''}? Te lleva 10 segundos: ${calLink(j)}`.replace('Hola ,','Hola,');
+const recMsg=j=>`Hola ${pubNom(j)||''}, te recordamos la visita de ${CFG.nombre||'nuestro equipo'} ${j.fecha===today()?'hoy':'mañana'}${j.hora?' a las '+j.hora:''}${j.obra?' en '+j.obra:''}. Si no podés, avisanos por acá.`.replace('Hola ,','Hola,');
+const rsvMsg=j=>`Hola ${pubNom(j)||''}, te confirmamos la visita de ${CFG.nombre||'nuestro equipo'} el ${fechaLarga(j.fecha)} a las ${j.hora}. ¡Nos vemos!`.replace('Hola ,','Hola,');
+async function calPedir(id){const j=D.trabajos[id];if(!j)return null;if(j.encuesta&&j.encuesta.t)return j;
+  const a=new Uint8Array(15);crypto.getRandomValues(a);const t=[...a].map(x=>x.toString(36).padStart(2,'0')).join('').slice(0,24);
+  const nj={...j,encuesta:{t,pedida:Date.now(),by:ME||''}};await put('trabajos',id,nj);D.trabajos[id]=nj;return nj}
+function trabExtraHtml(id){const j=D.trabajos[id];if(!j)return'';let h='';const tel=pubTel(j);
+  if(j.reserva&&j.reserva.estado==='pendiente')h+=`<div class="rsv-b"><div><b>Reserva desde tu página</b><span>${esc(j.reserva.servicio||'Visita')} · ${esc(fechaLarga(j.fecha))} a las ${esc(j.hora||'')}. Falta confirmarla y asignar el técnico.</span></div>${readonly?'':`<div class="actions"><button class="btn pri" data-rsv="ok:${id}">Confirmar</button><button class="btn ghost danger" data-rsv="no:${id}">No puedo ese día</button></div>`}</div>`;
+  else if(j.reserva&&j.reserva.estado==='confirmada'&&tel&&!j.reserva.avisada)h+=`<div class="rsv-b ok"><div><b>Reserva confirmada</b><span>Avisale al cliente por WhatsApp.</span></div><div class="actions"><a class="btn" href="${esc(waTexto(tel,rsvMsg(j)))}" target="_blank" rel="noopener" data-rsv="avisada:${id}">Mandar la confirmación</a></div></div>`;
+  if(j.contactoWeb&&!j.clienteId)h+=`<div class="panel" style="margin-bottom:12px"><b>Datos que dejó en tu página</b><p style="margin:4px 0 0">${esc(j.contactoWeb.nombre||'')} · <span class="num">${esc(j.contactoWeb.telefono||'')}</span>${j.contactoWeb.email?' · '+esc(j.contactoWeb.email):''}${j.contactoWeb.direccion?'<br>'+esc(j.contactoWeb.direccion):''}${j.contactoWeb.departamento?', '+esc(j.contactoWeb.departamento):''}</p>${readonly?'':`<div class="actions" style="margin-top:8px"><button class="btn" data-webcl="trabajos:${id}">Crear el cliente con estos datos</button></div>`}</div>`;
+  return h}
+function calSecHtml(id){const j=D.trabajos[id];if(!j||(j.estado!=='terminado'&&!j.encuesta))return'';const e=j.encuesta||{},tel=pubTel(j);
+  if(e.n)return`<section class="cal-sec"><h4 class="aj-h4">Calificación del cliente</h4><p style="margin:0">${estrellas(e.n)} <span class="muted">${esc(fdate(dISO(new Date(n0(e.at)))))}</span></p>${e.txt?`<p class="cal-txt">«${esc(e.txt)}»</p>`:''}${e.n<=(n0(pubCfg().resenas.umbral)||3)?'<p class="hint">Se abrió un reclamo con este comentario.</p>':''}</section>`;
+  if(e.t)return`<section class="cal-sec"><h4 class="aj-h4">Calificación del cliente</h4><p class="muted" style="margin:0 0 8px">Pedida el ${esc(fdate(dISO(new Date(n0(e.pedida)))))}. Todavía no contestó.</p>${readonly?'':`<div class="actions">${tel?`<a class="btn" href="${esc(waTexto(tel,calMsg(j)))}" target="_blank" rel="noopener">Mandar por WhatsApp</a>`:''}<button class="btn ghost" data-cal="copiar:${id}">Copiar el link</button></div>`}</section>`;
+  return readonly?'':`<section class="cal-sec"><h4 class="aj-h4">Calificación del cliente</h4><p class="muted" style="margin:0 0 8px">Pedile que califique el trabajo de 1 a 5. Con nota alta lo invitamos a la reseña de Google.</p><div class="actions"><button class="btn pri" data-cal="pedir:${id}">${tel?'Pedir por WhatsApp':'Pedir la calificación'}</button></div></section>`}
+{const _st=sheetTrab;sheetTrab=function(id,p){let h=_st(id,p);if(!id||!D.trabajos[id])return h;const x=trabExtraHtml(id),c=calSecHtml(id);
+  if(x||c){const i=h.indexOf('<div class="contact">');if(i>=0)h=h.slice(0,i)+x+c+h.slice(i)}
+  return h}}
+/* la oportunidad que vino de la página: los datos que dejó */
+{const _so=sheetOp;sheetOp=function(id,p){let h=_so(id,p);const o=id&&D.oportunidades[id];if(!o||!o.contactoWeb)return h;const w=o.contactoWeb;
+  const box=`<div class="panel" style="margin-bottom:12px"><b>Consulta desde tu página</b><p style="margin:4px 0 0">${esc(w.nombre||'')} · <span class="num">${esc(w.telefono||'')}</span>${w.email?' · '+esc(w.email):''}${w.direccion?'<br>'+esc(w.direccion):''}${w.departamento?', '+esc(w.departamento):''}</p><div class="actions" style="margin-top:8px">${waLink(w.telefono)?`<a class="btn" href="${esc(waLink(w.telefono))}" target="_blank" rel="noopener">WhatsApp</a>`:''}${!o.clienteId&&!readonly?`<button class="btn pri" data-webcl="oportunidades:${id}">Crear el cliente con estos datos</button>`:''}</div></div>`;
+  const i=h.indexOf('<div class="opcot">')>=0?h.indexOf('<div class="opcot">'):h.indexOf('<div class="stepper"');if(i>=0)h=h.slice(0,i)+box+h.slice(i);return h}}
+/* la actividad automática: qué tiene que hacer y el botón para hacerlo */
+{const _sa=sheetAct;sheetAct=function(id,p){let h=_sa(id,p);const a=id&&D.actividades[id];if(!a||!a.trabajoId)return h;const j=D.trabajos[a.trabajoId];if(!j)return h;const tel=pubTel(j);
+  let acc=`<button class="btn" data-open="trab:${a.trabajoId}">Abrir el trabajo</button>`;
+  if(a.auto==='record'&&tel)acc=`<a class="btn pri" href="${esc(waTexto(tel,recMsg(j)))}" target="_blank" rel="noopener" data-autoh="${id}">Mandar el recordatorio</a>`+acc;
+  if(a.auto==='calif')acc=(j.encuesta&&j.encuesta.n?`<span class="muted">Ya calificó: ${estrellas(j.encuesta.n)}</span>`:`<button class="btn pri" data-cal="pedir:${a.trabajoId}" data-autoh="${id}">${tel?'Pedir por WhatsApp':'Pedir la calificación'}</button>`)+acc;
+  const box=`<div class="auto-box"><span class="hint">Lo creó una automatización.</span><div class="actions">${acc}</div></div>`;
+  const i=h.indexOf('<div class="grid">');if(i>=0)h=h.slice(0,i)+box+h.slice(i);return h}}
+async function autoHecha(aid,nota){const a=D.actividades[aid];if(!a||a.hecha)return;await put('actividades',aid,{...a,hecha:true,hechaEn:Date.now(),...(nota?{notas:[a.notas,nota].filter(Boolean).join('\n')}:{})})}
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-rsv],[data-cal],[data-webcl],[data-autoh]');if(!b||b.closest('#auth'))return;
+  try{
+  if(b.dataset.autoh&&b.tagName==='A'){setTimeout(()=>autoHecha(b.dataset.autoh),300);return}
+  if(b.dataset.rsv){const [k,id]=b.dataset.rsv.split(':'),j=D.trabajos[id];if(!j)return;
+    if(k==='avisada'){setTimeout(async()=>{const x=D.trabajos[id];if(x)await put('trabajos',id,{...x,reserva:{...x.reserva,avisada:Date.now()}})},300);return}
+    e.preventDefault();
+    if(k==='ok'){const nj={...j,reserva:{...j.reserva,estado:'confirmada',confirmada:Date.now(),por:ME||''},actualizado:Date.now()};await put('trabajos',id,nj);D.trabajos[id]=nj;await autoHecha('au-res-'+id,'Confirmada');toast('Reserva confirmada. Asigná el técnico y avisale al cliente.');openSheet('trab',id);return}
+    if(k==='no'){if(armed!==b){armed=b;b.classList.add('arm');b.textContent='Se borra la reserva. Tocá de nuevo';return}armed=null;const tel=pubTel(j),txt=`Hola ${pubNom(j)||''}, ese horario no lo podemos cumplir. ¿Te sirve otro día? Respondé por acá y lo coordinamos.`.replace('Hola ,','Hola,');
+      await autoHecha('au-res-'+id,'No se pudo: se avisó al cliente');await remove('trabajos',id);closeSheet();toast('Reserva borrada');if(tel){const w=waTexto(tel,txt);if(w)window.open(w,'_blank','noopener')}return}}
+  if(b.dataset.cal){e.preventDefault();const [k,id]=b.dataset.cal.split(':');
+    if(k==='copiar'){const l=calLink(D.trabajos[id]);try{await navigator.clipboard.writeText(l);toast('Link copiado')}catch(x){toast(l)}return}
+    if(k==='pedir'){const w0=pubTel(D.trabajos[id])?window.open('about:blank','_blank'):null;const j=await calPedir(id);if(!j){if(w0)w0.close();return}const tel=pubTel(j);
+      if(b.dataset.autoh)await autoHecha(b.dataset.autoh,'Calificación pedida');
+      if(tel&&w0){w0.location=waTexto(tel,calMsg(j))}else{try{await navigator.clipboard.writeText(calLink(j));toast('Link para calificar copiado: mandáselo al cliente')}catch(x){toast(calLink(j))}}
+      if(SH&&SH.type==='trab')openSheet('trab',id);else sr();return}}
+  if(b.dataset.webcl){e.preventDefault();const [col,id]=b.dataset.webcl.split(':'),x=D[col][id],w=x&&x.contactoWeb;if(!w)return;const cid=uid();
+    await put('clientes',cid,{nombre:w.nombre,contacto:w.nombre,telefono:w.telefono,email:w.email||'',direccion:w.direccion||'',departamento:w.departamento||'',origen:'Web / redes',creado:Date.now()});
+    const nx={...D[col][id],clienteId:cid,actualizado:Date.now()};await put(col,id,nx);D[col][id]=nx;toast('Cliente creado');openSheet(col==='trabajos'?'trab':'op',id);return}
+  }catch(x){handleErr(x)}},true);
+
+/* ---------- 4) Automatizaciones: corren en la compu o el celular de quien administra, cada 10 minutos ---------- */
+let AUTOLAST=0,AUTORUN=false;
+const autoLedger=()=>(liveCol('config').map||{}).autos||{};
+async function autoCorrer(force){
+  if(AUTORUN||mode!=='live'||readonly||!isBoss()||!ORG)return;if(!force&&Date.now()-AUTOLAST<9*60000)return;
+  if(!['actividades','presupuestos','oportunidades','trabajos'].every(c=>liveCol(c).loaded))return;
+  AUTORUN=true;AUTOLAST=Date.now();
+  try{const A=autoCfg(),LG=autoLedger(),L={...(LG.hechos||{})},nuevos=[],hoy=today(),ahora=Date.now(),DIA=86400000;
+    /* solo lo que pasa desde que la regla está prendida: así no se llena la Agenda con lo viejo */
+    const inicio=n0(LG.inicio)||ahora,desde=k=>Math.max(inicio,n0(A[k].desde));if(!n0(LG.inicio))await put('config','autos',{...LG,inicio:ahora,hechos:L});
+    const pon=(key,aid,a)=>{if(L[key]||D.actividades[aid])return;L[key]=ahora;nuevos.push([aid,{tipo:'llamada',fecha:localISO(ahora).slice(0,16),hecha:false,creado:ahora,...a}])};
+    const tieneAgenda=opid=>arr('actividades').some(a=>a.oportunidadId===opid&&!a.hecha)||nuevos.some(([,a])=>a.oportunidadId===opid);
+    if(A.pres.on)arr('presupuestos').forEach(q=>{if(q.estado!=='enviado')return;const t=n0(q.enviado)||n0(q.actualizado)||Date.parse(q.fecha||'')||0;if(!t||ahora-t<A.pres.dias*DIA||ahora-t>45*DIA||t+A.pres.dias*DIA<desde('pres'))return;
+      const o=q.oportunidadId&&D.oportunidades[q.oportunidadId];pon('pres-'+q.id,'au-pres-'+q.id,{titulo:`Seguimiento del presupuesto ${q.numero||''}${D.clientes[q.clienteId]?' · '+D.clientes[q.clienteId].nombre:''}`.trim(),oportunidadId:q.oportunidadId||'',clienteId:q.clienteId||'',responsable:q.vendedor||(o&&o.responsable)||'',auto:'pres'})});
+    if(A.quieta.on)arr('oportunidades').forEach(o=>{if(!isOpen(o))return;const t=n0(o.actualizado)||n0(o.creado);if(!t||ahora-t<A.quieta.dias*DIA||ahora-t>90*DIA||t+A.quieta.dias*DIA<desde('quieta')||tieneAgenda(o.id))return;
+      pon('quieta-'+o.id+'-'+t,'au-q-'+o.id+'-'+t.toString(36),{titulo:`Retomar: ${o.titulo||'oportunidad'}`,oportunidadId:o.id,clienteId:o.clienteId||'',responsable:o.responsable||'',auto:'quieta'})});
+    if(A.calif.on)arr('trabajos').forEach(j=>{if(j.estado!=='terminado'||j.encuesta||!pubTel(j))return;const t=n0(j.terminadoEn)||Date.parse((j.fecha||'')+'T18:00:00')||0;if(!t||ahora-t>5*DIA||t<desde('calif'))return;
+      pon('calif-'+j.id,'au-cal-'+j.id,{tipo:'mensaje',titulo:`Pedirle la calificación a ${pubNom(j)||'el cliente'} · ${j.titulo||'trabajo'}`,trabajoId:j.id,clienteId:j.clienteId||'',responsable:ME||'',auto:'calif'})});
+    if(A.record.on){const man=dISO(new Date(ahora+DIA));arr('trabajos').forEach(j=>{if(j.estado!=='programado'||j.fecha!==man||!pubTel(j)||(j.reserva&&j.reserva.estado==='pendiente'))return;
+      pon('rec-'+j.id+'-'+j.fecha,'au-rec-'+j.id+'-'+j.fecha,{tipo:'mensaje',titulo:`Recordarle a ${pubNom(j)||'el cliente'} la visita de mañana${j.hora?' a las '+j.hora:''}`,trabajoId:j.id,clienteId:j.clienteId||'',responsable:ME||'',auto:'record'})})}
+    /* las consultas de la página llegan sin número: se lo pone Olumi */
+    for(const o of arr('oportunidades').filter(o=>o.fuente==='formulario'&&!o.numero).slice(0,20)){const x={...D.oportunidades[o.id]};delete x.id;await put('oportunidades',o.id,x)}
+    for(const [aid,a] of nuevos.slice(0,40))await put('actividades',aid,a);
+    if(nuevos.length){const lim=ahora-150*DIA;for(const k in L)if(L[k]<lim)delete L[k];await put('config','autos',{...autoLedger(),inicio,hechos:L,at:ahora})}
+  }catch(e){console.error('autoCorrer',e)}finally{AUTORUN=false}}
+setInterval(()=>{try{autoCorrer()}catch(e){}},60000);
+{const _r=render;render=function(){const r=_r.apply(this,arguments);if(!AUTOLAST&&mode==='live')setTimeout(()=>autoCorrer(),4000);return r}}
+
+/* ---------- Calificaciones: cómo te califican los clientes ---------- */
+let CALF='todas';
+function vCalif(){const L=arr('trabajos').filter(j=>j.encuesta).sort((a,b)=>n0((b.encuesta||{}).at||(b.encuesta||{}).pedida)-n0((a.encuesta||{}).at||(a.encuesta||{}).pedida));
+  const R=L.filter(j=>j.encuesta.n),pend=L.filter(j=>!j.encuesta.n),um=n0(pubCfg().resenas.umbral)||3;
+  const prom=R.length?R.reduce((s,j)=>s+j.encuesta.n,0)/R.length:0,cinco=R.filter(j=>j.encuesta.n===5).length,bajas=R.filter(j=>j.encuesta.n<=um).length;
+  const sinPedir=arr('trabajos').filter(j=>j.estado==='terminado'&&!j.encuesta&&n0(j.terminadoEn)>Date.now()-30*86400000).length;
+  const vis=CALF==='bajas'?R.filter(j=>j.encuesta.n<=um):CALF==='pend'?pend:L;
+  const chip=(k,t,n)=>`<button type="button" class="chipb${CALF===k?' on':''}" data-calf="${k}" aria-pressed="${CALF===k}">${t}${n!==undefined?` <b>${n}</b>`:''}</button>`;
+  return`<div class="vhead"><div><h1>Calificaciones</h1><p class="sub">Lo que dicen los clientes de cada trabajo terminado.</p></div></div>
+  <div class="cal-res"><div><b>${R.length?prom.toLocaleString('es-UY',{maximumFractionDigits:1}):'—'}</b><span>promedio${R.length?' · '+estrellas(Math.round(prom)):''}</span></div><div><b>${R.length}</b><span>respondieron de ${L.length} pedidas</span></div><div><b>${R.length?Math.round(cinco/R.length*100)+'%':'—'}</b><span>con 5 estrellas</span></div><div><b>${bajas}</b><span>con nota baja</span></div></div>
+  ${sinPedir?`<p class="hint">${sinPedir} trabajo${sinPedir===1?'':'s'} terminado${sinPedir===1?'':'s'} este mes sin pedir la calificación. Pedila desde cada trabajo o activá la automatización en Ajustes.</p>`:''}
+  <div class="cu-fil">${chip('todas','Todas',L.length)}${chip('bajas','Nota baja',bajas)}${chip('pend','Sin respuesta',pend.length)}</div>
+  ${vis.length?`<div class="cal-list">${vis.map(j=>{const e=j.encuesta,c=D.clientes[j.clienteId];return`<button type="button" class="cal-it" data-open="trab:${j.id}"><div class="cal-it-h"><b>${esc(c?.nombre||j.clienteNombre||'Cliente')}</b>${e.n?estrellas(e.n):'<span class="tag t-none">Sin respuesta</span>'}</div><span class="muted">${esc(j.titulo||'Trabajo')} · ${esc(fdate(j.fecha))}</span>${e.txt?`<p>«${esc(e.txt)}»</p>`:''}</button>`}).join('')}</div>`
+    :`<div class="empty"><p>${L.length?'No hay calificaciones con ese filtro.':'Todavía no pediste ninguna calificación. Cuando termines un trabajo, tocá «Pedir por WhatsApp» en el trabajo.'}</p></div>`}`}
+VIEWS.calif=vCalif;NEWBY.calif=['trab','Trabajo'];
+try{MENUEXTRA.calif=['Calificaciones','Cómo califican los clientes cada trabajo'];const co=MENUSEC.find(x=>x[0]==='Comercial');if(co&&!co[1].includes('calif'))co[1].splice(co[1].indexOf('clientes')+1,0,'calif');
+  [ROLV.encargado,ROLV.ventas,ROLV.viewer].forEach(l=>{if(Array.isArray(l)&&!l.includes('calif'))l.push('calif')})}catch(e){}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-calf]');if(!b)return;CALF=b.dataset.calf;sr()});
+window.__ghl={pubCfg,autoCfg,autoCorrer,calPedir,vCalif,trabExtraHtml,calSecHtml};
+/* === fin 1.57 === */
 
 boot();
 })();
