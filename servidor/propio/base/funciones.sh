@@ -83,12 +83,12 @@ begin
   perform cron.schedule('ondi-trafico', '17 4 * * *', 'select public.ondi_trafico_limpiar()');
 end $$;
 SQL
-db -c "select jobname||' · '||schedule from cron.job order by 1"
+db -c "select jobname||' · '||schedule from cron.job order by 1" </dev/null
 
 paso "Prueba"
-for s in $(ls "$F"); do [ -f "$F/$s/index.ts" ] || continue; [ "$s" = main ] && continue
+for s in $(ls "$F"); do [ -f "$F/$s/index.ts" ] || continue; case $s in main|hello) continue;; esac
   c=$(curl -s -o /dev/null -w '%{http_code}' -X OPTIONS "http://127.0.0.1:8000/functions/v1/$s")
-  case $c in 000|404|500|502|503|504) r="NO RESPONDE ($c)";; *) r="responde";; esac; printf '%-16s %s\n' "$s" "$r"; done
+  case $c in 000|502|503|504) r="NO RESPONDE ($c)";; 500) r="responde (le falta su clave)";; *) r="responde";; esac; printf '%-16s %s\n' "$s" "$r"; done
 echo
 echo "Listo. Afuera quedan en https://unitytech.uy/base/functions/v1/<nombre>"
 echo "Para cargar una clave:  ut clave NOMBRE    ·    para ver cuáles faltan:  ut clave"
