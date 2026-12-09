@@ -1146,7 +1146,7 @@ function integCliView() { const st = S.site, M = S.man[st.id], F = S.manForm;   
       ${editor() && !F ? `<p style="margin-top:12px"><button class="btn pri" data-do="manadd">${IC.plus}Agregar equipo</button></p>` : ''}${form}</div></div>`; }
 
 /* integrador: el programa que corre en una máquina virtual del cliente (ondi/integrador) */
-const INT_DL = 'https://unitytech.uy/ondi/integrador/descargas/', INT_HOST = 'pgriavmcmscchxdnfglv.supabase.co';
+const INT_DL = 'https://unitytech.uy/ondi/integrador/descargas/', INT_HOST = 'unitytech.uy';
 async function loadInt(st) { const r = await SB.from('ondi_integradores').select('id,host,so,version,ip,creado,visto,reporte').eq('org_id', st.org_id).eq('site_id', st.id).eq('estado', 'activo').maybeSingle();
   const [h, sw] = r.error ? [{}, {}] : await Promise.all([SB.rpc('ondi_snmp_hay', { o: st.org_id, s: st.id }), SB.from('ondi_snmp').select('eq_id,ok,error,sys,at').eq('org_id', st.org_id).eq('site_id', st.id)]);
   (S.integ = S.integ || {})[st.id] = r.error ? { error: faltaSQL(r.error) ? '' : errTxt(r.error) } : { it: r.data, snmp: h.error ? undefined : h.data || null, sw: sw.error ? [] : sw.data || [] }; if (S.site === st && S.tab === 'integ') render(); }

@@ -1,0 +1,92 @@
+#!/bin/bash
+# Funciones del servidor (avisos, Google Calendar, Mercado Pago, WhatsApp, factura…) en la base propia.
+# Copia las funciones del repositorio a stack/volumes/functions, les da sus claves y prende las tareas programadas.
+# Se puede volver a correr: no pisa claves.
+#
+#   curl -fsSL https://raw.githubusercontent.com/christianbarcossilva-stack/olumi-web/main/servidor/propio/base/funciones.sh | bash
+#
+# Las claves NO están en el repositorio: viven en base/config/funciones.env (solo root).
+# Se cargan una por una con:  ut clave NOMBRE   (pide el valor sin mostrarlo)
+set -euo pipefail
+RAIZ=${UT_RAIZ:-/srv/unitytech}
+B=$RAIZ/base
+S=$B/stack
+F=$S/volumes/functions
+CL=$B/config/funciones.env
+GIT=https://github.com/christianbarcossilva-stack/olumi-web
+paso() { printf '\n== %s\n' "$*"; }
+[ -f "$S/docker-compose.yml" ] || { echo "No está la base en $S (primero: instalar.sh)"; exit 1; }
+
+paso "Bajo las funciones del repositorio"
+t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
+git clone -q --depth 1 --filter=blob:none --sparse "$GIT" "$t/r"
+git -C "$t/r" sparse-checkout set servidor/propio/base/funciones
+n=0
+for d in "$t/r/servidor/propio/base/funciones"/*/; do
+  s=$(basename "$d"); case $s in main|hello) continue;; esac
+  rm -rf "$F/$s.nueva"; cp -r "$d" "$F/$s.nueva"
+  rm -rf "$F/$s"; mv "$F/$s.nueva" "$F/$s"; n=$((n+1))
+done
+echo "$n funciones copiadas a $F"
+
+paso "Claves de las funciones"
+if [ ! -f "$CL" ]; then
+  echo "# Claves de las funciones de la base propia. Solo root. Se cargan con: ut clave NOMBRE" > "$CL"
+fi
+chmod 600 "$CL"
+# nombres que usan las funciones (las no secretas arrancan con su valor; las secretas, vacías)
+grep -v '^#' "$t/r/servidor/propio/base/funciones/CLAVES" | while IFS='|' read -r k v _; do
+  [ -n "$k" ] || continue; grep -q "^$k=" "$CL" || printf "%s='%s'\n" "$k" "$v" >> "$CL"
+done
+cp "$t/r/servidor/propio/base/funciones/CLAVES" "$B/CLAVES"
+printf 'cargadas: '; grep -cE "^[A-Z0-9_]+='.+'" "$CL" || true
+printf 'faltan:   '; grep -E "^[A-Z0-9_]+=''" "$CL" | cut -d= -f1 | tr '\n' ' '; echo
+
+paso "Las funciones leen sus claves"
+if ! grep -q 'funciones.env' "$S/ut.yml"; then
+  cat >> "$S/ut.yml" <<EOF
+  functions:
+    env_file:
+      - $CL
+EOF
+fi
+grep -q '^FUNCTIONS_VERIFY_JWT=' "$B/config/.env" || echo 'FUNCTIONS_VERIFY_JWT=false' >> "$B/config/.env"
+sed -i 's|^FUNCTIONS_VERIFY_JWT=.*|FUNCTIONS_VERIFY_JWT=false|' "$B/config/.env"   # cada función revisa la sesión adentro, como en Supabase
+
+paso "Reinicio las funciones"
+cd "$S"; docker compose up -d --force-recreate functions >/dev/null
+for i in $(seq 1 30); do st=$(docker inspect -f '{{.State.Health.Status}}' supabase-edge-functions 2>/dev/null || echo no); [ "$st" = healthy ] && break; sleep 2; done
+echo "funciones: $st"
+
+paso "Tareas programadas (las mismas 6 que había en Supabase)"
+db() { docker exec -i supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -qAt "$@"; }
+db <<'SQL'
+create extension if not exists pg_net;
+create extension if not exists pg_cron;
+do $$
+declare g text := 'http://api-gw:8000/functions/v1/';   -- por adentro, sin salir a internet
+begin
+  perform cron.unschedule(jobname) from cron.job where jobname in ('ondi-revisar','olumi-gcal','cobro-avisos','ventas-enviar','ondi-integradores','ondi-trafico');
+  perform cron.schedule('ondi-revisar', '*/5 * * * *', format($c$select net.http_post(url := %L,
+    headers := jsonb_build_object('Content-Type','application/json','x-ondi-cron',(select v from public.ondi_config where k='cron')),
+    body := '{"accion":"revisar"}'::jsonb, timeout_milliseconds := 60000)$c$, g || 'ondi-unifi'));
+  perform cron.schedule('olumi-gcal', '*/5 * * * *', format($c$select net.http_post(url := %L,
+    headers := jsonb_build_object('Content-Type','application/json','x-gcal-cron',(select v from public.cal_google_cfg where k='cron')),
+    body := '{"accion":"todo"}'::jsonb, timeout_milliseconds := 120000)$c$, g || 'gcal'));
+  perform cron.schedule('cobro-avisos', '7 12 * * *', format($c$select net.http_post(url := %L,
+    headers := '{"content-type":"application/json"}'::jsonb, body := '{}'::jsonb)$c$, g || 'cobro-avisos'));
+  perform cron.schedule('ventas-enviar', '*/20 12-20 * * 1-5', format($c$select net.http_post(url := %L,
+    headers := '{"content-type":"application/json"}'::jsonb, body := '{}'::jsonb)$c$, g || 'ventas-enviar'));
+  perform cron.schedule('ondi-integradores', '*/5 * * * *', 'select public.ondi_integradores_revisar()');
+  perform cron.schedule('ondi-trafico', '17 4 * * *', 'select public.ondi_trafico_limpiar()');
+end $$;
+SQL
+db -c "select jobname||' · '||schedule from cron.job order by 1"
+
+paso "Prueba"
+for s in $(ls "$F"); do [ -f "$F/$s/index.ts" ] || continue; [ "$s" = main ] && continue
+  c=$(curl -s -o /dev/null -w '%{http_code}' -X OPTIONS "http://127.0.0.1:8000/functions/v1/$s")
+  case $c in 000|404|500|502|503|504) r="NO RESPONDE ($c)";; *) r="responde";; esac; printf '%-16s %s\n' "$s" "$r"; done
+echo
+echo "Listo. Afuera quedan en https://unitytech.uy/base/functions/v1/<nombre>"
+echo "Para cargar una clave:  ut clave NOMBRE    ·    para ver cuáles faltan:  ut clave"

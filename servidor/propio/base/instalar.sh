@@ -57,11 +57,14 @@ services:
       - "127.0.0.1:5433:5432"
       - "127.0.0.1:6543:6543"
 EOF
+# las funciones leen sus claves de config/funciones.env (las carga funciones.sh / ut clave)
+touch "$B/config/funciones.env"; chmod 600 "$B/config/funciones.env"
+printf '  functions:\n    env_file:\n      - %s\n' "$B/config/funciones.env" >> "$S/ut.yml"
 grep -q '^COMPOSE_FILE=docker-compose.yml:ut.yml' "$B/config/.env" || sed -i 's|^COMPOSE_FILE=.*|COMPOSE_FILE=docker-compose.yml:ut.yml|' "$B/config/.env"
 grep -q '^COMPOSE_FILE=' "$B/config/.env" || echo 'COMPOSE_FILE=docker-compose.yml:ut.yml' >> "$B/config/.env"
 
 paso "Herramientas de la base"
-for f in copiar.sh respaldar.sh; do curl -fsSL "$REPO/$f" -o "$B/$f" && chmod 700 "$B/$f" || echo "no pude bajar $f"; done
+for f in copiar.sh respaldar.sh funciones.sh archivos.sh; do curl -fsSL "$REPO/$f" -o "$B/$f" && chmod 700 "$B/$f" || echo "no pude bajar $f"; done
 
 paso "Arranca (la primera vez baja unos 3 GB, tarda unos minutos)"
 cd "$S"; docker compose pull -q; docker compose up -d

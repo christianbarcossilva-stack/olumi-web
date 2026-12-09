@@ -6,6 +6,7 @@
 #   ut respaldar [producto] saca un respaldo ahora (de uno o de todos)
 #   ut dns                  a dónde apunta hoy cada dirección de unitytech.uy
 #   ut candado              saca el certificado (https) cuando el dominio ya apunta a este servidor
+#   ut clave [NOMBRE]       carga una clave de las funciones de la base (sin mostrarla); sin nombre, dice cuáles faltan
 set -euo pipefail
 RAIZ=${UT_RAIZ:-$(cd "$(dirname "$(readlink -f "$0")")/../.." && pwd)}
 productos() { for d in "$RAIZ"/*/; do a=$(basename "$d"); [ "$a" = comun ] || echo "$a"; done; }
@@ -35,5 +36,20 @@ case "${1:-estado}" in
     certbot certonly --webroot -w "$RAIZ/comun/acme" -d "$DOM" -d "www.$DOM" --non-interactive --keep-until-expiring --deploy-hook 'systemctl reload nginx' \
       || { echo "No se pudo sacar el certificado. Lo más común: el dominio todavía no apunta a este servidor (ver: ut dns)."; exit 1; }
     "$RAIZ/comun/bin/ut-nginx";;
-  *) sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//';;
+  clave) CL="$RAIZ/base/config/funciones.env"; [ -f "$CL" ] || { echo "Primero: base/funciones.sh"; exit 1; }
+    k=${2:-}; if [ -z "$k" ]; then echo "Cargadas: $(grep -E "^[A-Z0-9_]+='.+'" "$CL" | cut -d= -f1 | tr '\n' ' ')"; echo "Faltan:"; grep -E "^[A-Z0-9_]+=''" "$CL" | cut -d= -f1 | while read -r n; do printf '  %-20s %s\n' "$n" "$(grep "^$n|" "$RAIZ/base/CLAVES" 2>/dev/null | cut -d'|' -f3)"; done; exit 0; fi
+    [[ "$k" =~ ^[A-Z][A-Z0-9_]*$ ]] || { echo "El nombre va en mayúsculas, por ejemplo: ut clave MP_ACCESS_TOKEN"; exit 1; }
+    echo "Pegá el valor de $k y apretá Enter (no se ve mientras lo pegás)."
+    echo "Si es un archivo de varias líneas (.p8 o .json), pegalo entero: termina solo al llegar al final."
+    IFS= read -rs v || true; l=$v
+    if [[ "$v" == -----BEGIN* ]]; then while [[ "$l" != -----END* ]] && IFS= read -rs l; do v="$v\n$l"; done
+    elif [[ "$v" == "{"* ]]; then a=$(tr -cd '{' <<<"$v" | wc -c); c=$(tr -cd '}' <<<"$v" | wc -c)
+      while [ "$a" -gt "$c" ] && IFS= read -rs l; do v="$v $l"; a=$((a+$(tr -cd '{' <<<"$l" | wc -c))); c=$((c+$(tr -cd '}' <<<"$l" | wc -c))); done; fi
+    v=$(printf '%s' "$v" | tr -d '\r'); echo
+    [ -n "$v" ] || { echo "No llegó nada; no cambié nada."; exit 1; }
+    [[ "$v" == *"'"* ]] && { echo "El valor tiene una comilla simple: no lo puedo guardar así."; exit 1; }
+    t=$(mktemp); grep -v "^$k=" "$CL" > "$t" || true; printf "%s='%s'\n" "$k" "$v" >> "$t"; cat "$t" > "$CL"; rm -f "$t"; chmod 600 "$CL"; unset v l
+    echo "$k guardada ($(date '+%H:%M')). Reinicio las funciones…"
+    ( cd "$RAIZ/base/stack" && docker compose up -d --force-recreate functions >/dev/null 2>&1 ) && echo "Listo." || echo "No pude reiniciar las funciones: correr base/funciones.sh";;
+  *) sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//';;
 esac

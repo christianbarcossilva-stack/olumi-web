@@ -22,7 +22,7 @@ func servidor() string {
 	if s := os.Getenv("ONDI_SERVIDOR"); s != "" {
 		return s
 	}
-	return "https://pgriavmcmscchxdnfglv.supabase.co/functions/v1/ondi-integrador"
+	return "https://unitytech.uy/base/functions/v1/ondi-integrador"
 }
 
 type Conf struct {

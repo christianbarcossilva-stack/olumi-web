@@ -240,7 +240,7 @@
   {
    "parameters": {
     "method": "POST",
-    "url": "https://pgriavmcmscchxdnfglv.supabase.co/functions/v1/entrada",
+    "url": "https://unitytech.uy/base/functions/v1/entrada",
     "options": {
      "timeout": 60000
     },
@@ -387,7 +387,7 @@
   {
    "parameters": {
     "method": "POST",
-    "url": "https://pgriavmcmscchxdnfglv.supabase.co/functions/v1/entrada",
+    "url": "https://unitytech.uy/base/functions/v1/entrada",
     "options": {
      "timeout": 60000
     },
@@ -478,7 +478,7 @@
   {
    "parameters": {
     "method": "POST",
-    "url": "https://pgriavmcmscchxdnfglv.supabase.co/functions/v1/entrada",
+    "url": "https://unitytech.uy/base/functions/v1/entrada",
     "options": {
      "timeout": 60000
     },
@@ -648,7 +648,7 @@
   {
    "parameters": {
     "method": "POST",
-    "url": "https://pgriavmcmscchxdnfglv.supabase.co/functions/v1/entrada",
+    "url": "https://unitytech.uy/base/functions/v1/entrada",
     "options": {
      "timeout": 60000
     },

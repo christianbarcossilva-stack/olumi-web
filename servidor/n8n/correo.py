@@ -19,7 +19,7 @@ def cred(k, t):
 ORG = "2c84e6c2-5507-4aa6-9f6d-3b66060739c3"
 EVO = "http://evolution:8080"
 INST = "christian"
-OLUMI = "https://pgriavmcmscchxdnfglv.supabase.co/functions/v1/entrada"
+OLUMI = "https://unitytech.uy/base/functions/v1/entrada"
 GROQ_CHAT = "https://api.groq.com/openai/v1/chat/completions"
 GROQ_AUDIO = "https://api.groq.com/openai/v1/audio/transcriptions"
 GROQ_MODEL = "openai/gpt-oss-120b"
