@@ -5,12 +5,12 @@
 #   curl -fsSL https://raw.githubusercontent.com/christianbarcossilva-stack/olumi-web/main/servidor/propio/base/instalar.sh | bash
 #
 # Este archivo no tiene claves: se generan en el servidor y quedan en base/config/.env (solo root).
-# La base escucha solo en 127.0.0.1; afuera sale por nginx en https://base.unitytech.uy
+# La base escucha solo en 127.0.0.1; afuera sale por nginx en https://unitytech.uy/base
 set -euo pipefail
 RAIZ=${UT_RAIZ:-/srv/unitytech}
 B=$RAIZ/base
 S=$B/stack                       # los archivos de Supabase (carpeta docker/ del repositorio oficial)
-DOM=${UT_BASE_DOMINIO:-base.unitytech.uy}
+URL=${UT_BASE_URL:-https://unitytech.uy/base}
 REPO=https://raw.githubusercontent.com/christianbarcossilva-stack/olumi-web/main/servidor/propio/base
 paso() { printf '\n== %s\n' "$*"; }
 
@@ -32,8 +32,8 @@ if [ ! -f "$B/config/.env" ]; then
   cd "$S"; cp .env.example .env
   sh utils/generate-keys.sh --update-env >/dev/null 2>&1
   poner() { if grep -q "^$1=" .env; then sed -i "s|^$1=.*|$1=$2|" .env; else printf '%s=%s\n' "$1" "$2" >> .env; fi; }
-  poner SUPABASE_PUBLIC_URL "https://$DOM"
-  poner API_EXTERNAL_URL "https://$DOM"
+  poner SUPABASE_PUBLIC_URL "$URL"
+  poner API_EXTERNAL_URL "$URL"
   poner SITE_URL "https://unitytech.uy"
   poner ADDITIONAL_REDIRECT_URLS "https://unitytech.uy/**,https://www.unitytech.uy/**"
   poner DASHBOARD_USERNAME unitytech
@@ -69,34 +69,27 @@ for i in $(seq 1 60); do
   st=$(docker inspect -f '{{.State.Health.Status}}' supabase-db 2>/dev/null || echo no); [ "$st" = healthy ] && break; sleep 5; done
 echo "base de datos: $st"
 
-puerta() {
-N=$RAIZ/comun/nginx/base
-{ echo "# base propia (Supabase). La arma servidor/propio/base/instalar.sh"
-  echo "server { listen 80; listen [::]:80; server_name $DOM;"
-  echo "  location /.well-known/acme-challenge/ { root $RAIZ/comun/acme; }"
-  echo '  location / { return 301 https://$host$request_uri; } }'
-  if [ -f "/etc/letsencrypt/live/$DOM/fullchain.pem" ]; then
-    echo "server { listen 443 ssl; listen [::]:443 ssl; http2 on; server_name $DOM;"
-    echo "  ssl_certificate /etc/letsencrypt/live/$DOM/fullchain.pem; ssl_certificate_key /etc/letsencrypt/live/$DOM/privkey.pem;"
-    echo '  client_max_body_size 100m;'
-    echo '  location / { proxy_pass http://127.0.0.1:8000; proxy_http_version 1.1;'
-    echo '    proxy_set_header Host $host; proxy_set_header X-Real-IP $remote_addr;'
-    echo '    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for; proxy_set_header X-Forwarded-Proto https;'
-    echo '    proxy_set_header Upgrade $http_upgrade; proxy_set_header Connection $http_connection;'
-    echo '    proxy_read_timeout 3600s; proxy_send_timeout 3600s; proxy_buffering off; } }'
-  fi; } > "$N.nuevo"
-[ -f "$N" ] && cp "$N" "$N.antes"; mv "$N.nuevo" "$N"; ln -sf "$N" /etc/nginx/sites-enabled/unitytech-base
-if nginx -t 2>/dev/null; then systemctl reload nginx; echo "nginx: activo"; else echo "nginx: ERROR, dejo la de antes"; [ -f "$N.antes" ] && mv "$N.antes" "$N" || rm -f "$N" /etc/nginx/sites-enabled/unitytech-base; systemctl reload nginx; return 1; fi
+paso "Puerta de entrada ($URL)"
+R=$RAIZ/comun/nginx/rutas/base.conf; mkdir -p "$(dirname "$R")"
+[ -f "$R" ] && cp "$R" "$R.antes"
+cat > "$R" <<'EOF2'
+# base propia (Supabase) en https://unitytech.uy/base · la arma servidor/propio/base/instalar.sh
+location = /base { return 301 /base/; }
+location /base/ {
+  proxy_pass http://127.0.0.1:8000/;
+  proxy_http_version 1.1;
+  proxy_set_header Host $host;
+  proxy_set_header X-Real-IP $remote_addr;
+  proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+  proxy_set_header X-Forwarded-Proto https;
+  proxy_set_header X-Forwarded-Prefix /base;
+  proxy_set_header Upgrade $http_upgrade;
+  proxy_set_header Connection $http_connection;
+  proxy_read_timeout 3600s; proxy_send_timeout 3600s;
+  proxy_buffering off; client_max_body_size 100m;
 }
-paso "Puerta de entrada ($DOM)"; puerta
-
-if [ ! -f "/etc/letsencrypt/live/$DOM/fullchain.pem" ]; then
-  ip=$(dig -4 +short +time=4 @ns1.anteldata.com.uy "$DOM" A 2>/dev/null | tail -1); yo=$(hostname -I | awk '{print $1}')
-  if [ "$ip" = "$yo" ]; then
-    certbot certonly --webroot -w "$RAIZ/comun/acme" -d "$DOM" --non-interactive --keep-until-expiring --deploy-hook 'systemctl reload nginx' \
-      && puerta || echo "No salió el certificado de $DOM."
-  else echo "Falta que $DOM apunte a este servidor ($yo). Hoy: ${ip:-no existe}. Después volver a correr este instalador."; fi
-fi
+EOF2
+if nginx -t 2>/dev/null; then systemctl reload nginx; echo "nginx: activo"; else echo "nginx: ERROR, dejo la de antes"; if [ -f "$R.antes" ]; then mv "$R.antes" "$R"; else rm -f "$R"; fi; systemctl reload nginx; exit 1; fi
 
 paso "Estado"
 docker compose ps --format '{{.Name}}: {{.Status}}'
