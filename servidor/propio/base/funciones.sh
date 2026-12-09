@@ -20,7 +20,7 @@ paso() { printf '\n== %s\n' "$*"; }
 paso "Bajo las funciones del repositorio"
 t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
 git clone -q --depth 1 --filter=blob:none --sparse "$GIT" "$t/r"
-git -C "$t/r" sparse-checkout set --no-cone /servidor/propio/base/funciones/ /servidor/propio/ut
+git -C "$t/r" sparse-checkout set --no-cone /servidor/propio/base/funciones/ /servidor/propio/base/archivos.sh /servidor/propio/ut
 n=0
 for d in "$t/r/servidor/propio/base/funciones"/*/; do
   s=$(basename "$d"); case $s in main|hello) continue;; esac
@@ -29,6 +29,7 @@ for d in "$t/r/servidor/propio/base/funciones"/*/; do
 done
 echo "$n funciones copiadas a $F"
 install -m 755 "$t/r/servidor/propio/ut" "$RAIZ/comun/bin/ut" && echo "ut al día (trae «ut clave»)"
+install -m 700 "$t/r/servidor/propio/base/archivos.sh" "$B/archivos.sh"   # para traer las fotos y planos el 3/1
 
 paso "Claves de las funciones"
 if [ ! -f "$CL" ]; then
