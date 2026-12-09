@@ -1,6 +1,6 @@
 # Claves que usan las funciones. Formato: NOMBRE|valor de arranque (solo si no es secreto)|para qué
 # funciones.sh agrega a config/funciones.env las que falten; las secretas las carga Christian con «ut clave NOMBRE».
-ENTRADA_KEY||WhatsApp y correo → Bandeja de Olumi (la misma que la credencial «olumi» de n8n)
+ENTRADA_KEY||WhatsApp y correo → Bandeja de Olumi. Está en el servidor viejo: ut clave ENTRADA_KEY viejo
 APNS_KEY||Avisos al iPhone: el archivo .p8 de Apple, entero
 APNS_KEY_ID||Avisos al iPhone: el «Key ID» de esa clave (10 letras)
 APNS_TEAM_ID|BK488K7F9V|Avisos al iPhone: el equipo de Apple
