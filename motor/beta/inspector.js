@@ -326,7 +326,7 @@ export function inspector(K) {
     B.g.add(mk); C.mk = mk; pintarMarcas(); }
   function pintarMarcas() { const C = I.con; if (!C.mk) return; C.keys.forEach((k, i) => C.mk.setColorAt(i, k === C.A ? C_ELEGIDA : k === C.sug ? C_SUG : C.U.has(k) ? C_USADA : C_LIBRE)); if (C.mk.instanceColor) C.mk.instanceColor.needsUpdate = true; motor.dirty = true; }
   function panelCon() { let d = $('.ins-con'); const C = I.con; if (!C.on) { if (d) d.remove(); return; } if (!d) { d = document.createElement('div'); d.className = 'ins-con ins-p'; d.setAttribute('role', 'status'); I.el.appendChild(d); }
-    if (!C.A) { d.innerHTML = `<span>${svg('cable', 16)}Tocá una boca para empezar un patch cord. Las verdes ya tienen cable.</span><button class="ins-b" data-a="con-fin">Listo</button>`; return; }
+    if (!C.A) { d.innerHTML = `<span>${svg('cable', 16)}Tocá una boca y después la otra, o arrastrá de una a la otra. Las verdes ya tienen cable: tocá una para sacarlo, o arrastrala para llevar esa punta a otra boca.</span><button class="ins-b" data-a="con-fin">Listo</button>`; return; }
     const [i, p] = C.A.split(':'), o = C.U.get(C.A), oi = o && o.split(':'), sg = C.sug && !o ? C.sug.split(':') : null;
     d.innerHTML = `<span><b>${esc(nomEq(i))} · ${esc(nomBoca(p))}</b>${o ? ` va a ${esc(nomEq(oi[0]))} · ${esc(nomBoca(oi[1]))}.` : '.'} Tocá la otra punta.</span>${sg ? `<button class="ins-b pri" data-a="con-sug">${esc(nomEq(sg[0]))} · ${esc(nomBoca(sg[1]))}</button>` : ''}${C.seguir ? `<button class="ins-b" data-a="con-salta">${o ? 'Dejarla así' : 'Sin cable'}</button>` : ''}${o ? `<button class="ins-b" data-a="con-sacar">${svg('borrar', 16)}Sacar el cable</button>` : ''}<button class="ins-b" data-a="${C.seguir ? 'con-fin' : 'con-no'}">${C.seguir ? 'Listo' : 'Cancelar'}</button>`; }
   function conectarModo(on) { if (!I || !I.con) return; if (on && !I.mover) editarIns(true); I.con.on = on; I.con.A = null; I.con.sug = null; I.con.seguir = false; const b = $('[data-a="conectar"]'); if (b) b.setAttribute('aria-pressed', on); I.el.classList.toggle('conectando', on); if (on) aviso(''); marcas(); panelCon(); }
@@ -337,8 +337,10 @@ export function inspector(K) {
   const sigLibre = k => { let s = k && sigK(k), n = 0; while (s && I.con.U.has(s) && n++ < 96) s = sigK(s); return s; };
   // solo cuando se empezó por la boca de la patchera (empezando por el switch queda como antes: se elige de nuevo)
   function seguirDe(a, b) { const C = I.con, [pa, pb] = esPatch(a.split(':')[0]) ? [a, b] : [null, null]; C.sug = null; C.seguir = false; if (!pa) return; C.U = usadas(); const nA = sigK(pa); if (!nA) return;
-    C.A = nA; C.sug = sigLibre(pb); C.seguir = true; }
-  function tocarBoca(k) { const C = I.con; if (!C.A) { C.A = k; C.sug = null; C.seguir = false; pintarMarcas(); panelCon(); return; } if (C.A === k) { C.A = null; C.sug = null; C.seguir = false; pintarMarcas(); panelCon(); return; }
+    if (pb.split(':')[0] === pa.split(':')[0]) return; C.A = nA; C.sug = sigLibre(pb); C.seguir = true; }
+  // tocar una boca verde (con cable) la elige, aunque haya otra elegida: así se ve a dónde va y se puede sacar (Christian, 9/12: «cómo borro cables»)
+  function tocarBoca(k) { const C = I.con; C.U = usadas(); if (!C.A || (C.U.has(k) && C.A !== k)) { C.A = k; C.sug = null; C.seguir = false; pintarMarcas(); panelCon(); return; } if (C.A === k) { C.A = null; C.sug = null; C.seguir = false; pintarMarcas(); panelCon(); return; }
+    if (k.split(':')[0] === C.A.split(':')[0] && esPatch(k.split(':')[0])) { aviso('Las dos puntas son de la misma patchera: tocá un puerto del switch o de otra patchera'); return; }
     const a = C.A.split(':'), b = k.split(':'), cid = cidIns(), antes = K.host.enlaces ? K.host.enlaces(cid) : null; let r = null; try { r = K.host.conectar(cid, a, b); } catch (er) { r = (er && er.message) || 'No se pudo conectar'; }
     if (r !== true) { aviso(typeof r === 'string' ? r : 'No se pudo conectar'); return; } hechoEnl(cid, antes); C.A = null; seguirDe(a.join(':'), k); panelCon(); if (K.rehacerDoc) K.rehacerDoc(I.p.id); pintarMarcas();
     aviso(`Patch cord: ${nomEq(a[0])} ${nomBoca(a[1])} ↔ ${nomEq(b[0])} ${nomBoca(b[1])}`); }
@@ -357,13 +359,33 @@ export function inspector(K) {
   // en el 3D: con la mano prendida, el equipo se agarra y se corre de a una U siguiendo el puntero sobre el frente del rack
   const RAY = new THREE.Raycaster();
   function enPlano(ev, pl) { const r = canvas.getBoundingClientRect(); RAY.setFromCamera(new THREE.Vector2((ev.clientX - r.left) / r.width * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1), cam); const v = new THREE.Vector3(); return RAY.ray.intersectPlane(pl, v) ? v : null; }
-  function agarre(ev) { if (!I || !I.mover || (I.con && I.con.on) || ev.button > 0) return; const h = motor.tocar(ev.clientX, ev.clientY, I.eqs.concat(I.EG ? [...I.EG.values()] : []))[0]; if (!h) return;
+  function agarre(ev) { if (I && I.con && I.con.on) return agarreCable(ev); if (!I || !I.mover || ev.button > 0) return; const h = motor.tocar(ev.clientX, ev.clientY, I.eqs.concat(I.EG ? [...I.EG.values()] : []))[0]; if (!h) return;
     let o = h.object; while (o && !o.userData.eqDoc && !o.userData.eqIid) o = o.parent; const iid = o && (o.userData.eqDoc ? o.userData.eqDoc.iid : o.userData.eqIid), m = iid && I.eqs.find(x => doc(x).iid === iid); if (!m || !doc(m).u) return;
     ev.stopImmediatePropagation(); ev.preventDefault(); elegir(iid); const ge = (I.EG && I.EG.get(iid)) || m, c = I.caja.getCenter(new THREE.Vector3()), pl = new THREE.Plane().setFromNormalAndCoplanarPoint(I.frente, c), p0 = enPlano(ev, pl); if (!p0) return;
     const A = { iid, ge, y0: ge.position.y, p0, du: 0, e: doc(m) }; I.arr = A; try { canvas.setPointerCapture(ev.pointerId); } catch (er) {} canvas.classList.add('lleva');
     const mov = e2 => { const p = enPlano(e2, pl); if (!p) return; const U = I.rackU.U || 0.04445, du = Math.round(-(p.y - A.p0.y) / U); if (du === A.du) return; A.du = du; ge.position.y = A.y0 - du * U; motor.dirty = true; const u = A.e.u + du, no = du ? choque(A.e, u) : ''; aviso(du ? (no ? no : `Soltalo para dejarlo en la ${uTx(u, A.e.U || 1)}`) : 'Arrastralo hacia arriba o hacia abajo'); I.el.classList.toggle('arr-mal', !!no); };
     const fin = () => { canvas.removeEventListener('pointermove', mov, true); canvas.removeEventListener('pointerup', fin, true); canvas.removeEventListener('pointercancel', fin, true); canvas.classList.remove('lleva'); I.el.classList.remove('arr-mal'); I.arr = null;
       if (!A.du || !moverA(A.iid, A.e.u + A.du)) { ge.position.y = A.y0; motor.dirty = true; } };
+    canvas.addEventListener('pointermove', mov, true); canvas.addEventListener('pointerup', fin, true); canvas.addEventListener('pointercancel', fin, true); }
+  // Conectando: se agarra una boca y se suelta en otra. Desde una boca libre tira un patch cord nuevo; desde una verde lleva esa punta del cable a la otra boca.
+  // Soltar afuera no cambia nada. Sin arrastrar es un toque común (elegir la boca). La línea punteada muestra a dónde va.
+  function bocaEn(e) { const C = I.con; if (!C.mk) return null; const h = motor.tocar(e.clientX, e.clientY, [C.mk])[0]; return h && h.instanceId != null ? C.keys[h.instanceId] : null; }
+  function agarreCable(ev) { const C = I.con; if (ev.button > 0) return; const k0 = bocaEn(ev); if (!k0) return; ev.stopImmediatePropagation(); ev.preventDefault();
+    const B = I.g.userData.bocas, w0 = B.g.localToWorld(B.PT.get(k0).p.clone()), c = I.caja.getCenter(new THREE.Vector3()), pl = new THREE.Plane().setFromNormalAndCoplanarPoint(I.frente, c), x0 = ev.clientX, y0 = ev.clientY; let ln = null, k1 = null, va = false;
+    try { canvas.setPointerCapture(ev.pointerId); } catch (er) {}
+    const mov = e2 => { if (!va && Math.hypot(e2.clientX - x0, e2.clientY - y0) < 7) return; if (!va) { va = true; canvas.classList.add('lleva'); C.U = usadas(); const o = C.U.get(k0); aviso(o ? `Llevá esta punta a otra boca (ahora va a ${nomEq(o.split(':')[0])} · ${nomBoca(o.split(':')[1])})` : 'Soltalo en la otra boca para tirar el patch cord'); }
+      const p = enPlano(e2, pl); k1 = bocaEn(e2); const w1 = k1 ? B.g.localToWorld(B.PT.get(k1).p.clone()) : p; if (!w1) return;
+      if (!ln) { ln = new THREE.Line(new THREE.BufferGeometry().setFromPoints([w0, w1]), new THREE.LineDashedMaterial({ color: 0x1F6FEB, dashSize: 0.01, gapSize: 0.006, depthTest: false })); ln.renderOrder = 9; motor.scene.add(ln); }
+      ln.geometry.setFromPoints([w0, w1]); ln.computeLineDistances(); C.sug = k1 && k1 !== k0 ? k1 : null; C.A = k0; pintarMarcas(); motor.dirty = true; };
+    const fin = () => { canvas.removeEventListener('pointermove', mov, true); canvas.removeEventListener('pointerup', fin, true); canvas.removeEventListener('pointercancel', fin, true); canvas.classList.remove('lleva');
+      if (ln) { motor.scene.remove(ln); ln.geometry.dispose(); ln.material.dispose(); motor.dirty = true; } C.sug = null;
+      if (!va) { C.A = C.A === k0 ? C.A : C.A; tocarBoca(k0); return; } if (!k1 || k1 === k0) { C.A = null; pintarMarcas(); panelCon(); aviso('No se cambió nada'); return; }
+      const cid = cidIns(), antes = K.host.enlaces ? K.host.enlaces(cid) : null, o = usadas().get(k0), b = k1.split(':');
+      if (k1.split(':')[0] === k0.split(':')[0] && esPatch(b[0]) && !o) { C.A = null; pintarMarcas(); panelCon(); aviso('Las dos puntas son de la misma patchera: soltalo en un puerto del switch o de otra patchera'); return; }
+      let r = null; try { if (o) { const [i0, p0] = k0.split(':'); r = K.host.desconectar(cid, i0, p0); if (r === true) r = K.host.conectar(cid, o.split(':'), b); } else r = K.host.conectar(cid, k0.split(':'), b); } catch (er) { r = (er && er.message) || 'No se pudo'; }
+      if (r !== true) { if (antes && K.host.ponerEnlaces) try { K.host.ponerEnlaces(cid, antes); } catch (er) {} C.A = null; pintarMarcas(); panelCon(); aviso(typeof r === 'string' ? r : 'No se pudo conectar'); if (K.rehacerDoc) K.rehacerDoc(I.p.id); return; }
+      hechoEnl(cid, antes); C.A = null; C.seguir = false; panelCon(); if (K.rehacerDoc) K.rehacerDoc(I.p.id); pintarMarcas();
+      aviso(o ? `Cable movido: ${nomEq(o.split(':')[0])} ${nomBoca(o.split(':')[1])} ↔ ${nomEq(b[0])} ${nomBoca(b[1])}` : `Patch cord: ${nomEq(k0.split(':')[0])} ${nomBoca(k0.split(':')[1])} ↔ ${nomEq(b[0])} ${nomBoca(b[1])}`); };
     canvas.addEventListener('pointermove', mov, true); canvas.addEventListener('pointerup', fin, true); canvas.addEventListener('pointercancel', fin, true); }
   // en la lista: el renglón del equipo se arrastra hasta otro renglón (lugar libre u ocupado) y queda en la U donde se suelta
   function rielArr(ev) { if (!I || !I.mover) return; const b = ev.target.closest('.ins-u[data-eq]'); if (!b || !b.dataset.u) return; ev.preventDefault(); const iid = b.dataset.eq, m = I.eqs.find(x => doc(x).iid === iid); if (!m) return; const e = doc(m), y0 = ev.clientY; let dest = null;
