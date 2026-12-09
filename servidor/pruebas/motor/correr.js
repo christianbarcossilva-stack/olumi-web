@@ -113,6 +113,12 @@ async function parteRelevar(b, base) {
       await p.evaluate(() => { window.print = () => {}; const b = document.querySelector('[data-r="imp"]'); if (b) b.click(); else { __V.more = true; OndiRed.pintar(document.getElementById('box'), __H, __V); document.querySelector('[data-r="imp"]').click(); } }); await p.waitForTimeout(400);
       const ie = await p.evaluate(() => { const h = document.querySelector('.red-hoja'); const t = h ? h.innerText : ''; const r = /Energía[\s\S]*?SW-ACCESO-3/.test(t); if (h) h.remove(); return { r, hay: !!h }; });
       ok(nom + 'el informe impreso trae la tabla de energía', ie.hay && ie.r, JSON.stringify(ie));
+      // planilla de conexiones: se baja (CSV con una fila por boca), y se sube un .xlsx que conecta por nombre de patchera y switch
+      const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 8000 }).catch(() => null), p.click('[data-r="relbaj"]')]);
+      const txt = dl ? fs.readFileSync(await dl.path(), 'utf8') : ''; ok(nom + 'planilla: se baja con títulos y una fila por boca', /Patchera;Boca;Switch;Puerto/.test(txt) && /Patchera A;3;SW-ACCESO-1;3;Cámara del portón/.test(txt), txt.split('\n').slice(0, 2).join(' / '));
+      await p.setInputFiles('input[data-r="relsub"]', path.join(__dirname, 'archivos', 'planilla-prueba.xlsx')); await p.waitForTimeout(800);
+      const ps = await p.evaluate(() => ({ a: window.__aviso, l: __W.cabs['RK-01'].links.some(l => JSON.stringify(l) === JSON.stringify([['pc', 'p5'], ['s3', 'p7']])), d: (__W.cabs['RK-01'].ports.pc || {}).p5 }));
+      ok(nom + 'planilla: el .xlsx conecta por nombre, anota lo del otro lado y avisa lo que no entra', ps.l && ps.d && ps.d.txt === 'Oficina 12' && /1 conexiones cargadas/.test(ps.a) && /No pude con 2/.test(ps.a), JSON.stringify(ps));
     }
     await p.screenshot({ path: path.join(FOTOS, 'relevar-' + W + '.png') });
     ok(nom + 'sin errores en la página', !errs.length, errs.slice(0, 2).join(' | ')); await p.close(); } }
@@ -282,6 +288,16 @@ async function parteConectar(b, base) {
     await p.screenshot({ path: path.join(FOTOS, 'relevar-3d.png') });
     ok('Relevar 3D · el botón dice «Listo» mientras se releva', !!(await fr.$('[data-a="con-fin"]')));
     await fr.evaluate(() => { const C = window.__maqueta._ins._estado().con; C.A = null; C.sug = null; C.seguir = false; }); }
+  // arrastrar (Christian, 9/12: «porque no me deja agarrar y arrastrar?»): de una boca libre a otra tira el cable; desde una verde lleva esa punta; misma patchera no
+  const arrastrar = async (k0, k1) => { const A = await pos(k0), B = await pos(k1); if (!A || !B) return false; await p.mouse.move(A[0], A[1]); await p.mouse.down(); for (let i = 1; i <= 8; i++) await p.mouse.move(A[0] + (B[0] - A[0]) * i / 8, A[1] + (B[1] - A[1]) * i / 8); await p.waitForTimeout(150); await p.mouse.up(); await p.waitForTimeout(2500); return true; };
+  await arrastrar('pa:p12', 's1:p12'); ok('Arrastrar 3D · de una boca libre a un puerto tira el patch cord', await tieneL('pa:p12', 's1:p12'));
+  await arrastrar('s1:p12', 's1:p20'); ok('Arrastrar 3D · arrastrar la punta verde la lleva a otro puerto', (await tieneL('pa:p12', 's1:p20')) && !(await tieneL('pa:p12', 's1:p12')), (await fr.evaluate(() => (document.querySelector('.ins-aviso') || {}).textContent || '')) + ' | ' + (await p.evaluate(() => JSON.stringify(__W.cabs['RK-01'].links.filter(l => JSON.stringify(l).includes('p12') || JSON.stringify(l).includes('p14'))))));
+  await arrastrar('pa:p13', 'pa:p15'); ok('Arrastrar 3D · no une dos bocas de la misma patchera', !(await tieneL('pa:p13', 'pa:p15')));
+  { const A = await pos('pa:p16'), B = await pos('pa:p12'); if (A && B) { await p.mouse.click(A[0], A[1]); await p.waitForTimeout(400); await p.mouse.click(B[0], B[1]); await p.waitForTimeout(800); }
+    const st = await fr.evaluate(() => ({ A: window.__maqueta._ins._estado().con.A, sacar: !!document.querySelector('[data-a="con-sacar"]') }));
+    ok('Borrar 3D · con una boca elegida, tocar una verde la elige y ofrece «Sacar el cable»', st.A === 'pa:p12' && st.sacar && (await tieneL('pa:p12', 's1:p20')), JSON.stringify(st));
+    const bs = await fr.$('[data-a="con-sacar"]'); if (bs) { await bs.click(); await p.waitForTimeout(2500); } ok('Borrar 3D · «Sacar el cable» lo saca', !(await tieneL('pa:p12', 's1:p20'))); }
+  await fr.evaluate(() => { const C = window.__maqueta._ins._estado().con; C.A = null; C.sug = null; C.seguir = false; });
   // zoom: la rueda acerca hacia la boca que está bajo el puntero y la deja en el mismo lugar de la pantalla; doble toque en una boca la encuadra de cerca
   const scrK = k => fr.evaluate(k => { const I = window.__maqueta._ins._estado(), M = window.__maqueta.motor, T = M.THREE, mk = I.con.mk, m = new T.Matrix4(), v = new T.Vector3(), r = M.canvas.getBoundingClientRect(), i = I.con.keys.indexOf(k); mk.getMatrixAt(i, m); v.setFromMatrixPosition(m); mk.parent.localToWorld(v); M.cam.updateMatrixWorld(); v.project(M.cam); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; }, k);
   const zb = await scrK('pb:p2'); await p.mouse.dblclick(zb[0], zb[1]); await p.waitForTimeout(1500);

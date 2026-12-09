@@ -1108,11 +1108,48 @@ function relEBarra(H, V) { const c = H.cabs[V.cid]; if (!V.relE || !H.editar() |
     <p class="red-relh">Seguí el cable de poder y tocá la toma de la regleta donde está enchufado${Z0(c).length ? ' (las verticales se ven en «Atrás»)' : ''}. ${V.relE.dos ? ' Con dos fuentes: tocá las dos tomas y después «Listo, siguiente».' : ''}</p>
     <div class="red-rela">${ya && !(V.relE.dos && C.ya.length < 2) ? `<button class="red-b pri" data-r="releok">${V.relE.dos ? 'Listo, siguiente' : 'Dejarlo así'}</button>` : ''}${sg && !(ya && !V.relE.dos) ? `<button class="red-b${ya ? '' : ' pri'}" data-r="relesug" title="Enter">${esc(corto(nomIt(sg), 22))} · toma ${C.sug[1].slice(1)}</button>` : ''}<button class="red-b" data-r="reledos" aria-pressed="${!!V.relE.dos}">${V.relE.dos ? 'Una fuente' : 'Tiene dos fuentes'}</button>
       <button class="red-b" data-r="releno" title="N">No va a una regleta</button><button class="red-b" data-r="releatr"${V.relE.hist.length ? '' : ' disabled'}>Atrás</button><button class="red-b" data-r="relefin" title="Esc">Terminar</button></div></div>`; }
+// ---------- planilla de conexiones: se baja con lo que hay, se completa en Excel y se sube (Christian, 9/12: «cómo subo una planilla y hace las conexiones») ----------
+// Columnas: Patchera · Boca · Switch · Puerto · Del otro lado. Los nombres son los del rack (no importan mayúsculas ni tildes). Puerto vacío: no se toca; «—»: sin patch cord.
+// Sirve también con dos columnas (boca y puerto) usando la patchera y el switch elegidos arriba. Lee .xlsx (sin librerías, como Olumi) y .csv.
+const qnr = x => String(x == null ? '' : x).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim();
+const nomPuerto = pid => /^s\d/.test(pid) ? 'SFP ' + pid.slice(1) : /^f\d/.test(pid) ? pid.slice(1) : pid.replace(/^\D+/, '');
+function relPlanillaBajar(c, cid) { const L = [['Patchera', 'Boca', 'Switch', 'Puerto', 'Del otro lado']];
+  for (const pp of c.items.filter(esPP)) for (const q of relPs(pp)) { const l = lk(c, pp.iid, q.id), o = l ? otro(l, pp.iid, q.id) : null, it = o && itemDe(c, o[0]), d = pd(c, pp.iid, q.id);
+    L.push([nomIt(pp), q.id.replace(/^\D+/, ''), it ? nomIt(it) : '', it ? nomPuerto(o[1]) : '', d.txt || d.dev || '']); }
+  csv('planilla-conexiones-' + cid + '.csv', L); }
+const relColIdx = s => { let n = 0; for (const ch of s) n = n * 26 + ch.charCodeAt(0) - 64; return n - 1; };
+async function relXlsx(buf) { const u8 = new Uint8Array(buf), dv = new DataView(buf), td = new TextDecoder(); let e = u8.length - 22; while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--; if (e < 0) throw new Error('zip');
+  const n = dv.getUint16(e + 10, true); let p = dv.getUint32(e + 16, true); const files = {};
+  for (let i = 0; i < n; i++) { const nl = dv.getUint16(p + 28, true), el = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true); files[td.decode(u8.subarray(p + 46, p + 46 + nl))] = { m: dv.getUint16(p + 10, true), cs: dv.getUint32(p + 20, true), off: dv.getUint32(p + 42, true) }; p += 46 + nl + el + cl; }
+  const get = async name => { const f = files[name]; if (!f) return null; const s0 = f.off + 30 + dv.getUint16(f.off + 26, true) + dv.getUint16(f.off + 28, true), data = u8.slice(s0, s0 + f.cs); if (f.m === 0) return td.decode(data); return td.decode(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()); };
+  const xml = t => new DOMParser().parseFromString(t, 'application/xml'), ss = [], sx = await get('xl/sharedStrings.xml'); if (sx) xml(sx).querySelectorAll('si').forEach(si => ss.push([...si.querySelectorAll('t')].map(t => t.textContent).join('')));
+  const sn = Object.keys(files).filter(k => /^xl\/worksheets\/sheet\d+\.xml$/.test(k)).sort((a, b) => parseInt(a.match(/\d+/)) - parseInt(b.match(/\d+/)))[0]; if (!sn) throw new Error('hoja');
+  const rows = []; xml(await get(sn)).querySelectorAll('sheetData row').forEach(r => { const row = []; r.querySelectorAll('c').forEach(c => { const ci = relColIdx((c.getAttribute('r') || 'A').replace(/\d+/g, '')), t = c.getAttribute('t'), v = c.querySelector('v');
+    row[ci] = t === 's' ? (ss[+(v ? v.textContent : 0)] || '') : t === 'inlineStr' ? [...c.querySelectorAll('is t')].map(x => x.textContent).join('') : (v ? v.textContent : ''); }); rows.push(Array.from(row, x => x == null ? '' : x)); });
+  return rows.filter(r => r.some(x => String(x).trim())); }
+function relCsv(t) { t = t.replace(/^﻿/, ''); const f0 = t.split(/\r?\n/)[0] || '', sep = [';', ',', '\t'].map(x => [x, f0.split(x).length]).sort((a, b) => b[1] - a[1])[0][0]; const rows = []; let row = [], f = '', q = false;
+  for (let i = 0; i < t.length; i++) { const ch = t[i]; if (q) { if (ch === '"') { if (t[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += ch; } else if (ch === '"') q = true; else if (ch === sep) { row.push(f); f = ''; } else if (ch === '\n' || ch === '\r') { if (ch === '\r' && t[i + 1] === '\n') i++; row.push(f); rows.push(row); row = []; f = ''; } else f += ch; }
+  if (f || row.length) { row.push(f); rows.push(row); } return rows.filter(r => r.some(x => String(x).trim())); }
+// aplica las filas: con 4 o más columnas cada fila dice su patchera y su switch; con 2, usa los elegidos
+function relFilas(H, c, rows, ppSel, swSel) { const mal = []; let n = 0, s0 = 0; const busca = (nom, f) => { const k = qnr(nom); if (!k) return null; const L = c.items.filter(f); return L.find(o => qnr(nomIt(o)) === k) || L.find(o => qnr(nomIt(o)).startsWith(k)) || L.find(o => qnr(nomIt(o)).includes(k)) || null; };
+  if (rows.length && !/\d/.test(String(rows[0][1] || ''))) rows = rows.slice(1);   // títulos
+  const largo = rows.some(r => r.length >= 4 && String(r[0]).trim() && !/^\d+$/.test(String(r[0]).trim()));
+  for (const r of rows) { const pp = largo ? busca(r[0], esPP) : itemDe(c, ppSel), b = parseInt(largo ? r[1] : r[0], 10), swN = largo ? r[2] : null, pt = String((largo ? r[3] : r[1]) || '').trim(), dst = largo ? r[4] : r[2];
+    if (!pp) { mal.push('no encuentro la patchera «' + (largo ? r[0] : '') + '»'); continue; } if (!(b > 0)) continue; const q = relPs(pp)[b - 1]; if (!q) { mal.push(nomIt(pp) + ' boca ' + b + ': no existe'); continue; }
+    if (dst != null && String(dst).trim()) relDest(H, c, [pp.iid, q.id], dst);
+    if (!pt) { s0++; continue; } if (/^(-|—|no|libre|vac[ií]a|x|sin)$/i.test(pt)) { c.links = c.links.filter(l => l !== lk(c, pp.iid, q.id)); n++; continue; }
+    const sw = largo ? busca(swN, relDestino) : itemDe(c, swSel); if (!sw) { mal.push(nomIt(pp) + ' boca ' + b + ': no encuentro el equipo «' + (swN || '') + '»'); continue; }
+    const sfp = /^s(fp)?\s*\d+/i.test(pt), num = parseInt(pt.replace(/^\D+/, ''), 10), cand = puertos(sw.type, sw), x = cand.find(z => z.id === (sfp ? 's' : 'p') + num) || (!sfp && cand.find(z => z.id === 'f' + num));
+    if (!x) { mal.push(nomIt(pp) + ' boca ' + b + ': ' + nomIt(sw) + ' no tiene el ' + (sfp ? 'SFP ' : 'puerto ') + num); continue; }
+    const no = noEntra(c, [pp.iid, q.id], [sw.iid, x.id]); if (no) { mal.push(nomIt(pp) + ' boca ' + b + ': ' + no.toLowerCase()); continue; }
+    c.links = c.links.filter(l => l !== lk(c, pp.iid, q.id) && l !== lk(c, sw.iid, x.id)); c.links.push([[pp.iid, q.id], [sw.iid, x.id]]); n++; }
+  return { n, mal }; }
 function relSeccion(c) { const pps = c.items.filter(esPP), sws = c.items.filter(relDestino); if (!pps.length) return regletas(c).length && c.items.some(ACT) ? `<div class="red-sec">Relevar la energía</div><div class="red-g"><button class="red-b" data-r="releini">Relevar la energía (equipo por equipo)</button></div>` : '';
   const so = l => l.map(o => opt(o.iid, nomIt(o) + ' · ' + uTx(c, o.u, (CAT[o.type] || {}).U || 1), '')).join(''), libre = o => relPs(o).filter(q => !lk(c, o.iid, q.id)).length;
   const prim = pps.find(o => libre(o) && relPs(o)[0].k === 'rj') || pps.find(o => libre(o)) || pps[0];
   return `<div class="red-sec">Relevar las conexiones</div><p class="red-ayuda">Para un rack que ya está armado: vas boca por boca y Ondi propone el puerto siguiente del switch. Si es ese, un toque; si no, tocás el puerto en el dibujo. Pasa sola a la boca que sigue.</p>
     ${sws.length ? `<div class="red-g2">${campo('Patchera', `<select id="red-rpp">${pps.map(o => opt(o.iid, nomIt(o) + ' · ' + libre(o) + ' sin patch cord', prim.iid)).join('')}</select>`)}${campo('Desde la boca', `<input id="red-rdes" inputmode="numeric" maxlength="3" value="1">`)}</div><div class="red-g"><button class="red-b pri" data-r="relini">Empezar a relevar</button></div>
+    <div class="red-g"><button class="red-b" data-r="relbaj">Bajar la planilla de conexiones</button><label class="red-b">Subir la planilla (.xlsx o .csv)<input type="file" data-r="relsub" accept=".xlsx,.csv,text/csv" hidden></label></div><p class="red-ayuda">La planilla trae una fila por boca de cada patchera: Patchera, Boca, Switch, Puerto y Del otro lado. Completala en Excel y subila: Ondi hace los patch cords y avisa lo que no entra.</p>
     <details class="red-mas"><summary>Pegar las conexiones desde Excel</summary><p class="red-ayuda">Una fila por boca: número de boca de la patchera y puerto del switch (para los SFP, «SFP 1»). Una fila con «—» o vacía queda sin patch cord.</p><div class="red-g2">${campo('Patchera', `<select id="red-rpp2">${so(pps)}</select>`)}${campo('Switch', `<select id="red-rsw2">${so(sws)}</select>`)}</div><div class="red-g"><textarea id="red-rpeg" rows="5" placeholder="1&#9;1&#10;2&#9;2&#10;3&#9;5"></textarea><button class="red-b" data-r="relpeg">Cargar las conexiones</button></div></details>`
     : '<p class="red-ayuda">Primero poné el switch en el rack.</p>'}${regletas(c).length && c.items.some(ACT) ? `<div class="red-g"><button class="red-b" data-r="releini">Relevar la energía (equipo por equipo)</button></div>` : ''}`; }
 function lado(H, V) { const c = H.cabs[V.cid], ed = H.editar(), devs = mapaDevs(H);
@@ -1558,6 +1595,10 @@ function evento(el, e) { const { H, V } = el.__red, t = e.target, c = H.cabs[V.c
   if (e.type === 'input') { if (t.dataset.r === 'q') { V.q = t.value; const r = el.querySelector('.red-res'); if (r) r.innerHTML = buscar(H, V); }
     if (t.dataset.r === 'cq') { V.cq = t.value; const r = el.querySelector('.red-cres'), ad = el.querySelector('.red-add'); if (ad) ad.classList.toggle('busca', !!V.cq); if (r) r.innerHTML = compLista(V.cq ? compBusca(V.cq, !!c.dim) : galCats(V, !!c.dim).L, !!c.dim); return; }
     if (t.dataset.r === 'mq') { V.mq = t.value; const r = el.querySelector('.red-mres'); const rt = !!(r && r.dataset.rt); if (r) r.innerHTML = modLista(modBusca(V.mq, V.mm, rt), r.dataset.mr, r.dataset.cur); for (const c of el.querySelectorAll('.red-mp2 .red-chips button')) { const i = c.querySelector('i'); if (i) i.textContent = modBusca(V.mq, c.dataset.v, rt).length; } } return; }
+  if (e.type === 'change' && t.dataset.r === 'relsub' && t.files && t.files[0] && H.editar()) { const f = t.files[0], c = H.cabs[V.cid]; t.value = '';
+    (async () => { let rows; try { rows = /\.xlsx$/i.test(f.name) || /spreadsheetml/.test(f.type) ? await relXlsx(await f.arrayBuffer()) : relCsv(await f.text()); } catch (er) { H.aviso(/\.xls$/i.test(f.name) ? 'Es un Excel viejo (.xls): guardalo como .xlsx o CSV' : 'No pude leer la planilla: guardala como .xlsx o CSV'); return; }
+      const r = relFilas(H, c, rows, (el.querySelector('#red-rpp2') || {}).value, (el.querySelector('#red-rsw2') || {}).value);
+      H.aviso(r.n ? r.n + ' conexiones cargadas' + (r.mal.length ? '. No pude con ' + r.mal.length + ': ' + r.mal.slice(0, 3).join('; ') : '') : r.mal.length ? r.mal.slice(0, 3).join('; ') : 'La planilla no trae puertos para conectar'); if (r.n) G(); })(); return; }
   if (e.type === 'change') { const k = t.dataset.r; if (k === 'rack') { V.cid = t.value; V.sel = null; V.linking = false; V.rel = null; V.relE = null; if (H.abrir) H.abrir(V.cid); R(); return; }
     if (k !== 'set' || !H.editar()) return; if (t.dataset.o === 'ent' && !t.closest('.red-pent')) { (V.ent = V.ent || {})[t.dataset.k] = t.value.trim(); V._mismo = true; R(); return; } aplicar(H, V, t.dataset.o, t.dataset.k, t.value.trim(), t.dataset.id); G(); return; }
   const a = t.closest('[data-r]'), p = t.closest('[data-rp]'), it = t.closest('[data-it]');
@@ -1610,6 +1651,7 @@ function evento(el, e) { const { H, V } = el.__red, t = e.target, c = H.cabs[V.c
       else if (k === 'relno') relSaltar(H, c, V, true, dest);
       else return;
       V._relVer = true; V._relFoco = true; return G(); }
+    if (k === 'relbaj') { relPlanillaBajar(c, V.cid); return; }
     if (k === 'relpeg' && H.editar()) { const r = relPegar(c, (el.querySelector('#red-rpp2') || {}).value, (el.querySelector('#red-rsw2') || {}).value, (el.querySelector('#red-rpeg') || {}).value);
       H.aviso(r.n ? r.n + ' patch cords cargados' + (r.mal.length ? '. No pude con ' + r.mal.length + ': ' + r.mal.slice(0, 3).join('; ') : '') : r.mal.length ? r.mal.slice(0, 3).join('; ') : 'No encontré filas con boca y puerto'); return r.n ? G() : undefined; }
     if (k === 'numerar') { const iid = (el.querySelector('#red-np') || {}).value, pre = ((el.querySelector('#red-npre') || {}).value || '').trim(), d = parseInt((el.querySelector('#red-ndes') || {}).value, 10) || 1, n = numerar(c, iid, pre, d); H.aviso(n ? n + ' bocas numeradas' : 'Elegí una patchera'); return n ? G() : undefined; }
