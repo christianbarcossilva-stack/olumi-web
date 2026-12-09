@@ -40,6 +40,7 @@ rest() { docker exec supabase-db pg_restore -f - "$@" /tmp/completo.dump; }
 # esquema propio de cero (se vacía public de lo nuestro y se borra respaldo)
 propia <<'EOF' >>"$L" 2>&1
 drop schema if exists respaldo cascade;
+create schema respaldo;
 do $$ declare r record; begin
   for r in select tablename from pg_tables where schemaname='public' loop execute format('drop table if exists public.%I cascade', r.tablename); end loop;
   for r in select p.oid::regprocedure f from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.prokind in ('f','p') loop execute 'drop routine if exists '||r.f||' cascade'; end loop;
@@ -61,6 +62,7 @@ docker exec supabase-db rm -f /tmp/completo.dump
 propia -c "notify pgrst, 'reload schema';" >/dev/null 2>&1
 
 echo "== Comparo filas (nube / propia)"
-while read -r t a; do b=$(propia -Atc "select count(*) from $t" 2>/dev/null); [ "$a" = "$b" ] || printf '%-40s nube %-6s propia %s\n' "$t" "$a" "${b:-?}"; done < "$D/filas-nube.txt" | tee -a "$L"
-echo "tablas comparadas: $(wc -l < "$D/filas-nube.txt") (arriba aparecen solo las distintas)" | tee -a "$L"
+while read -r t a <&3; do b=$(propia -Atc "select count(*) from $t" </dev/null 2>/dev/null); [ "$a" = "$b" ] && ok="igual" || ok="DISTINTO"; printf '%-40s nube %-6s propia %-6s %s\n' "$t" "$a" "${b:-?}" "$ok"; done 3< "$D/filas-nube.txt" | tee -a "$L" | grep DISTINTO
+echo "iguales: $(grep -c ' igual$' "$L")"
+echo "tablas comparadas: $(wc -l < "$D/filas-nube.txt") (arriba aparecen solo las distintas)"
 echo "listo: $D"
