@@ -11,7 +11,7 @@ Todo vive en `/srv/unitytech`. **Cada producto tiene su carpeta, con todo lo suy
   ondi/         Ondi
   kliva/        Kliva
   motor/        el motor 3D que usan las tres
-  girvo/        Girvo (automatizaciones propias)
+  girvo/        Girvo: flujos y agentes (el reemplazo de n8n), sobre la base propia. Se instala con servidor/propio/girvo/instalar.sh
   n8n/          n8n y el WhatsApp de los asistentes, hasta que Girvo los reemplace
   juego/        el juego nuevo
   base/         la base de datos propia (cuentas, datos y archivos de las apps)

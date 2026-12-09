@@ -34,4 +34,4 @@ clave entrada "$(getv ENTRADA_KEY /opt/evolution/.env)"
 docker exec n8n-main sh -c 'n8n export:credentials --all --decrypted --output=/tmp/c.json >/dev/null 2>&1'
 GROQ=$(docker exec n8n-main sh -c 'cat /tmp/c.json; rm -f /tmp/c.json' | python3 -c "import json,sys; print(next((c['data'].get('apiKey','') for c in json.load(sys.stdin) if c['type']=='groqApi'),''))" 2>/dev/null)
 clave groq "$GROQ"; unset GROQ
-echo "== Listo. Las claves de Claude y Gemini se cargan desde la página, en Conexiones (se cifran en el navegador): https://unitytech.uy/admin/automatizacion/#conexiones"
+echo "== Listo. Las claves de Claude y Gemini se cargan desde la página, en Conexiones (se cifran en el navegador): https://unitytech.uy/girvo/#conexiones"

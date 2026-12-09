@@ -2,7 +2,7 @@
 // Cada flujo es un dibujo de bloques guardado en la base (auto_flujos.definicion: nodos + enlaces). El motor lo recorre paso a paso:
 // cada paso es un trabajo de una cola durable, así que un reinicio en medio de una espera no pierde nada.
 // Multiempresa: cada flujo es de una org, con sus claves y su tope de gasto; una empresa no frena a las otras.
-// Qué hace cada bloque: bloques.mjs. Cómo se ve y qué ajustes tiene: admin/automatizacion/catalogo.json (lo lee también la página).
+// Qué hace cada bloque: bloques.mjs. Cómo se ve y qué ajustes tiene: girvo/catalogo.json (lo lee también la página).
 import { createServer } from 'node:http';
 import { readFileSync, readdirSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
@@ -16,9 +16,9 @@ const leerJSON = (u) => JSON.parse(readFileSync(u, 'utf8'));
 
 // El catálogo y las plantillas viven con la página (la web los sirve y la página arma flujos nuevos con ellas).
 export function cargarDefiniciones() {
-  const dir = new URL('../../admin/automatizacion/plantillas/', import.meta.url), plantillas = {};
+  const dir = new URL('../../girvo/plantillas/', import.meta.url), plantillas = {};
   for (const f of readdirSync(dir).filter((f) => f.endsWith('.json'))) plantillas[f.slice(0, -5)] = leerJSON(new URL(f, dir));
-  return { catalogo: leerJSON(new URL('../../admin/automatizacion/catalogo.json', import.meta.url)), plantillas };
+  return { catalogo: leerJSON(new URL('../../girvo/catalogo.json', import.meta.url)), plantillas };
 }
 
 // Lo que se guarda de los datos en cada paso, para verlo en la página: sin audios y con los textos largos recortados.
@@ -111,7 +111,7 @@ export function crearMotor({ resolver, almacen, catalogo, plantillas = {}, bloqu
     if (n % 3 || !aviso?.instancia) return;
     try {
       const ctx = await contexto({ ...flujo, modo: 'real' });
-      await ctx.p.wa.avisarDueno(aviso.instancia, `⚠️ Girvo: «${flujo.nombre || 'un flujo'}» falló ${n} veces seguidas${nodo ? ` en «${nodo.nombre}»` : ''}.\n${msg.slice(0, 200)}\nhttps://unitytech.uy/admin/automatizacion/`);
+      await ctx.p.wa.avisarDueno(aviso.instancia, `⚠️ Girvo: «${flujo.nombre || 'un flujo'}» falló ${n} veces seguidas${nodo ? ` en «${nodo.nombre}»` : ''}.\n${msg.slice(0, 200)}\nhttps://unitytech.uy/girvo/`);
     } catch (e) { log('aviso de falla: ' + e.message); }
   }
 
@@ -191,7 +191,7 @@ export function crearMotor({ resolver, almacen, catalogo, plantillas = {}, bloqu
 // Arranque en el servidor: node motor.mjs   ·   guardar una clave: echo -n 'valor' | node motor.mjs clave <org> <nombre>
 if (import.meta.url === `file://${process.argv[1]}`) {
   const { supabase } = await import('./almacen.mjs');
-  const { SUPABASE_URL, SUPABASE_SERVICE_KEY, MOTOR_LLAVE, PUERTO = 8080, AVISO_INSTANCIA = 'christian' } = process.env;
+  const { SUPABASE_URL, SUPABASE_SERVICE_KEY, MOTOR_LLAVE, PUERTO = 8080, ESCUCHA = '0.0.0.0', AVISO_INSTANCIA = 'christian' } = process.env;
   const llave = Buffer.from(MOTOR_LLAVE || '', 'hex');
   if (!SUPABASE_URL || !SUPABASE_SERVICE_KEY || llave.length !== 32) { console.error('Faltan SUPABASE_URL, SUPABASE_SERVICE_KEY o MOTOR_LLAVE (64 letras hex).'); process.exit(1); }
   const almacen = supabase(SUPABASE_URL, SUPABASE_SERVICE_KEY, llave);
@@ -211,7 +211,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     for await (const c of req) { if ((tam += c.length) > 25e6) { res.statusCode = 413; return res.end(); } partes.push(c); }
     try { const r = await motor.webhook(m[1], JSON.parse(Buffer.concat(partes).toString('utf8') || '{}')); res.statusCode = r.status; res.end(r.status === 200 ? 'ok' : ''); }
     catch (e) { console.error('webhook:', e.message); res.statusCode = 500; res.end(); }
-  }).listen(PUERTO, () => console.log(`Girvo ${VERSION} escuchando en ${PUERTO}`));
+  }).listen(PUERTO, ESCUCHA, () => console.log(`Girvo ${VERSION} escuchando en ${ESCUCHA}:${PUERTO}`));
   process.on('SIGTERM', () => (corriendo = false));
   while (corriendo) {
     try {

@@ -1,6 +1,8 @@
 // Piezas que usan los bloques y los agentes: IA (con respaldo y tope de gasto), charla con herramientas, audio a texto, WhatsApp (Evolution) y Olumi.
 // Las claves salen de la empresa dueña del flujo (ctx.clave), nunca del código.
-const OLUMI = 'https://pgriavmcmscchxdnfglv.supabase.co/functions/v1/entrada';
+// Dónde están Olumi y WhatsApp: se cambian con variables del servidor (la base propia y Evolution del servidor nuevo).
+const OLUMI = process.env.OLUMI_ENTRADA_URL || 'https://pgriavmcmscchxdnfglv.supabase.co/functions/v1/entrada';
+const EVOLUTION = process.env.EVOLUTION_URL || 'http://evolution:8080';
 const PRECIO = { entrada: 0.3, salida: 2.5 };   // US$ por millón de tokens, redondeado para arriba a propósito
 const IA = {
   gemini: { url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', modelo: 'gemini-3.8-flash' },
@@ -63,7 +65,7 @@ export function piezas(ctx, red = fetch, resolver = resolverDNS) {
     };
     return metodo === 'GET' ? hacer() : ctx.efecto('web', hacer, { estado: 200, datos: null }, { a: u.host, texto: `${metodo} ${u.pathname}${cuerpo ? '\n' + String(cuerpo).slice(0, 300) : ''}` });
   }
-  const evo = (ruta, json) => http((ctx.ajustes.evolution || 'http://evolution:8080') + ruta, { json, headers: { apikey: ctx.clave('evolution') } });
+  const evo = (ruta, json) => http((ctx.ajustes.evolution || EVOLUTION) + ruta, { json, headers: { apikey: ctx.clave('evolution') } });
 
   return {
     http, web,
@@ -114,7 +116,7 @@ export function piezas(ctx, red = fetch, resolver = resolverDNS) {
       enviar: (inst, number, text) => ctx.efecto('whatsapp', () => evo(`/message/sendText/${inst}`, { number, text }), {}, { a: number, texto: text.slice(0, 400) }),
       // Aviso al chat propio de esa instancia (el número le escribe a sí mismo). Lo usa el motor cuando un flujo falla seguido.
       async avisarDueno(inst, text) {
-        const r = await http((ctx.ajustes.evolution || 'http://evolution:8080') + `/instance/fetchInstances?instanceName=${encodeURIComponent(inst)}`, { metodo: 'GET', headers: { apikey: ctx.clave('evolution') }, tiempo: 15 });
+        const r = await http((ctx.ajustes.evolution || EVOLUTION) + `/instance/fetchInstances?instanceName=${encodeURIComponent(inst)}`, { metodo: 'GET', headers: { apikey: ctx.clave('evolution') }, tiempo: 15 });
         const i = (Array.isArray(r) ? r[0] : r) || {}, dueno = String(i.ownerJid || i.instance?.owner || i.owner || '').replace(/@.*/, '');
         if (!dueno) throw new Error(`la instancia «${inst}» no tiene número conectado`);
         return evo(`/message/sendText/${inst}`, { number: dueno, text });
