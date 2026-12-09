@@ -38,7 +38,7 @@ if [ ! -f "$B/config/.env" ]; then
   poner ADDITIONAL_REDIRECT_URLS "https://unitytech.uy/**,https://www.unitytech.uy/**"
   poner DASHBOARD_USERNAME unitytech
   poner POOLER_TENANT_ID unitytech
-  poner STUDIO_DEFAULT_ORGANIZATION "Unity Tech"
+  poner STUDIO_DEFAULT_ORGANIZATION UnityTech
   poner STUDIO_DEFAULT_PROJECT base
   poner COMPOSE_FILE "docker-compose.yml:ut.yml"
   mv .env "$B/config/.env"; rm -f .env.old
