@@ -1,0 +1,18 @@
+# Claves que usan las funciones. Formato: NOMBRE|valor de arranque (solo si no es secreto)|para qué
+# funciones.sh agrega a config/funciones.env las que falten; las secretas las carga Christian con «ut clave NOMBRE».
+ENTRADA_KEY||WhatsApp y correo → Bandeja de Olumi (la misma que la credencial «olumi» de n8n)
+APNS_KEY||Avisos al iPhone: el archivo .p8 de Apple, entero
+APNS_KEY_ID||Avisos al iPhone: el «Key ID» de esa clave (10 letras)
+APNS_TEAM_ID|BK488K7F9V|Avisos al iPhone: el equipo de Apple
+APNS_BUNDLE|uy.unitytech.olumi|Avisos al iPhone: la app
+FCM_SERVICE_ACCOUNT||Avisos en Android: el .json de la cuenta de servicio de Firebase
+MP_ACCESS_TOKEN||Mercado Pago: el Access token de producción (APP_USR-…)
+MP_WEBHOOK_SECRET||Mercado Pago: la «clave secreta» del webhook
+SITE_URL|https://unitytech.uy/olumi|Mercado Pago: a dónde vuelve después de pagar
+SMTP_PASS||Correo de ventas@unitytech.uy (mails de ventas y de licencias de Kliva)
+SMTP_USER|ventas@unitytech.uy|Correo que manda
+SMTP_HOST|smtp.titan.email|Servidor de correo
+SMTP_PORT|465|Puerto del correo
+AVISOS_WEBHOOK||(Opcional) avisos de cobro por Girvo; apagados mientras no se prendan
+WA_APP_SECRET||(Opcional) WhatsApp oficial de Meta, cuando se conecte
+WA_VERIFY_TOKEN||(Opcional) WhatsApp oficial de Meta, cuando se conecte

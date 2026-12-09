@@ -1,7 +1,7 @@
 // Piezas que usan los bloques y los agentes: IA (con respaldo y tope de gasto), charla con herramientas, audio a texto, WhatsApp (Evolution) y Olumi.
 // Las claves salen de la empresa dueña del flujo (ctx.clave), nunca del código.
 // Dónde están Olumi y WhatsApp: se cambian con variables del servidor (la base propia y Evolution del servidor nuevo).
-const OLUMI = process.env.OLUMI_ENTRADA_URL || 'https://pgriavmcmscchxdnfglv.supabase.co/functions/v1/entrada';
+const OLUMI = process.env.OLUMI_ENTRADA_URL || 'https://unitytech.uy/base/functions/v1/entrada';
 const EVOLUTION = process.env.EVOLUTION_URL || 'http://evolution:8080';
 const PRECIO = { entrada: 0.3, salida: 2.5 };   // US$ por millón de tokens, redondeado para arriba a propósito
 const IA = {
