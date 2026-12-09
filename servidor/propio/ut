@@ -6,7 +6,7 @@
 #   ut respaldar [producto] saca un respaldo ahora (de uno o de todos)
 #   ut dns                  a dónde apunta hoy cada dirección de unitytech.uy
 #   ut candado              saca el certificado (https) cuando el dominio ya apunta a este servidor
-#   ut clave [NOMBRE]       carga una clave de las funciones de la base (sin mostrarla); sin nombre, dice cuáles faltan
+#   ut clave [NOMBRE] [viejo] carga una clave de las funciones (sin mostrarla); «viejo» la copia del servidor viejo; sin nombre, dice cuáles faltan
 set -euo pipefail
 RAIZ=${UT_RAIZ:-$(cd "$(dirname "$(readlink -f "$0")")/../.." && pwd)}
 productos() { for d in "$RAIZ"/*/; do a=$(basename "$d"); [ "$a" = comun ] || echo "$a"; done; }
@@ -39,6 +39,12 @@ case "${1:-estado}" in
   clave) CL="$RAIZ/base/config/funciones.env"; [ -f "$CL" ] || { echo "Primero: base/funciones.sh"; exit 1; }
     k=${2:-}; if [ -z "$k" ]; then echo "Cargadas: $(grep -E "^[A-Z0-9_]+='.+'" "$CL" | cut -d= -f1 | tr '\n' ' ')"; echo "Faltan:"; grep -E "^[A-Z0-9_]+=''" "$CL" | cut -d= -f1 | while read -r n; do printf '  %-20s %s\n' "$n" "$(grep "^$n|" "$RAIZ/base/CLAVES" 2>/dev/null | cut -d'|' -f3)"; done; exit 0; fi
     [[ "$k" =~ ^[A-Z][A-Z0-9_]*$ ]] || { echo "El nombre va en mayúsculas, por ejemplo: ut clave MP_ACCESS_TOKEN"; exit 1; }
+    if [ "${3:-}" = viejo ]; then   # la copia del servidor viejo (HostGator), sin mostrarla: pide la contraseña de ese servidor
+      v=$(ssh -p 22022 -o StrictHostKeyChecking=accept-new root@129.121.60.208 "grep -hm1 '^$k=' /opt/evolution/.env /opt/*/.env 2>/dev/null | head -1 | cut -d= -f2-" | sed "s/^[\"']//; s/[\"']$//")
+      [ -n "$v" ] || { echo "No encontré $k en el servidor viejo."; exit 1; }
+      t=$(mktemp); grep -v "^$k=" "$CL" > "$t" || true; printf "%s='%s'\n" "$k" "$v" >> "$t"; cat "$t" > "$CL"; rm -f "$t"; chmod 600 "$CL"; unset v
+      echo "$k copiada del servidor viejo. Reinicio las funciones…"
+      ( cd "$RAIZ/base/stack" && docker compose up -d --force-recreate functions >/dev/null 2>&1 ) && echo "Listo."; exit 0; fi
     echo "Pegá el valor de $k y apretá Enter (no se ve mientras lo pegás)."
     echo "Si es un archivo de varias líneas (.p8 o .json), pegalo entero: termina solo al llegar al final."
     IFS= read -rs v || true; l=$v
