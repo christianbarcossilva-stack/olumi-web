@@ -398,7 +398,7 @@ returns table (titulo text, texto text, puntaje real) language sql stable securi
   select d.titulo, c.texto, ts_rank_cd(c.busqueda, q.s::tsquery)
   from q, auto_conocimiento c join auto_documentos d on d.id = c.documento_id
   where q.s is not null and c.agente_id = agente and c.busqueda @@ q.s::tsquery
-  order by 3 desc limit least(greatest(n, 1), 8);
+  order by 3 desc limit least(greatest(auto_buscar.n, 1), 8);
 $$;
 create or replace function auto_gasto_de_agente(agente uuid, usd numeric, tope numeric)
 returns boolean language sql security definer set search_path = public as $$
@@ -551,7 +551,7 @@ end $$;
 -- Panel general: suma agentes y lo que espera aprobación.
 create or replace function auto_panel()
 returns json language plpgsql stable security definer set search_path = public as $$
-declare mes text := to_char(now() at time zone 'America/Montevideo', 'YYYY-MM');
+declare mes_actual text := to_char(now() at time zone 'America/Montevideo', 'YYYY-MM');
 begin
   if not coalesce(is_platform_admin(), false) then raise exception 'sin_permiso'; end if;
   return json_build_object(
@@ -571,7 +571,7 @@ begin
         'herramientas', (select count(*) from jsonb_each(coalesce(a.config -> 'herramientas', '{}')) h where (h.value ->> 'on')::boolean),
         'personas', (select count(*) from auto_memoria m where m.agente_id = a.id and m.contacto not like 'prueba%'),
         'documentos', (select count(*) from auto_documentos d where d.agente_id = a.id),
-        'gasto', coalesce((select g.usd from auto_gasto_agente g where g.agente_id = a.id and g.mes = mes), 0)) order by o.name, a.nombre)
+        'gasto', coalesce((select g.usd from auto_gasto_agente g where g.agente_id = a.id and g.mes = mes_actual), 0)) order by o.name, a.nombre)
       from auto_agentes a left join orgs o on o.id = a.org_id), '[]'),
     'aprobaciones', coalesce((select json_agg(json_build_object('id', p.id, 'flujo_id', p.flujo_id, 'flujo', f.nombre, 'empresa', coalesce(o.name, '—'), 'nodo', p.nodo,
         'resumen', p.resumen, 'detalle', p.detalle, 'creado', p.creado) order by p.creado)
@@ -579,7 +579,7 @@ begin
     'cola', (select json_build_object('esperando', count(*) filter (where estado = 'pendiente'), 'corriendo', count(*) filter (where estado = 'corriendo'),
         'trabados', count(*) filter (where estado = 'error' and creado > now() - interval '7 days')) from auto_trabajos),
     'gasto', coalesce((select json_agg(json_build_object('org', g.org_id, 'empresa', coalesce(o.name, '—'), 'usd', g.usd, 'tope', g.tope_usd))
-      from auto_gasto g left join orgs o on o.id = g.org_id where g.mes = mes), '[]'),
+      from auto_gasto g left join orgs o on o.id = g.org_id where g.mes = mes_actual), '[]'),
     'ejecuciones', coalesce((select json_agg(x order by x.creado desc, x.id desc) from (
       select e.id, e.flujo_id, coalesce(nullif(f.nombre, ''), f.receta) flujo, coalesce(o.name, '—') empresa, e.corrida, e.nodo, e.paso, e.estado, e.ms, e.gasto_usd,
         e.detalle - 'datos' detalle, e.creado, e.trabajo_id trabajo,

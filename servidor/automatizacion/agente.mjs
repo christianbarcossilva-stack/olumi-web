@@ -3,7 +3,7 @@
 //   · Memoria de la persona: datos que el agente anota con «memoria_anotar»; se ven, se corrigen y se borran desde la página.
 //   · Conocimiento: documentos de la empresa; los más parecidos al mensaje entran solos y además los puede buscar.
 //   · Lo que actúa afuera (crear un pedido, avisar al equipo) puede pedir aprobación: el agente se pausa y sigue con el OK.
-// Qué ve la página de cada modelo y herramienta: admin/automatizacion/catalogo.json → «agentes».
+// Qué ve la página de cada modelo y herramienta: girvo/catalogo.json → «agentes».
 
 const NO_CONTESTAR = /^\(?\s*no contestar\s*\)?\.?$/i;
 const corto = (t, n = 60) => { t = String(t ?? '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; };

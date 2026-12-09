@@ -1,4 +1,4 @@
-// Lo que hace cada bloque de Girvo. Lo que se ve de cada uno (título, ayuda, campos) está en admin/automatizacion/catalogo.json,
+// Lo que hace cada bloque de Girvo. Lo que se ve de cada uno (título, ayuda, campos) está en girvo/catalogo.json,
 // que lee también la página. Un bloque recibe los datos del flujo (d) y sus ajustes (aj) y devuelve
 // { salida: 'sigue' | 'si' | 'no' | 'fin', esperar: segundos, resumen: 'lo que hizo, en palabras' }.
 // Los bloques de tipo «cuando» tienen disparo(cuerpo, aj, ahora): arman los datos iniciales o devuelven null.

@@ -4,7 +4,7 @@ Reemplazo propio de n8n. Plan completo: doc del proyecto `claude/automatizacion-
 
 ## Cómo está hecho
 - **Cada flujo es un dibujo de bloques** guardado en la base (`auto_flujos.definicion`: pasos con su posición y sus ajustes, y flechas entre ellos). Es solo datos: el motor nunca ejecuta texto que venga de ahí.
-- **Bloques**: qué hace cada uno está en `bloques.mjs`; cómo se ve, su ayuda y qué ajustes tiene, en `admin/automatizacion/catalogo.json` (lo leen el motor y la página, así no se desincronizan; una prueba lo controla).
+- **Bloques**: qué hace cada uno está en `bloques.mjs`; cómo se ve, su ayuda y qué ajustes tiene, en `girvo/catalogo.json` (lo leen el motor y la página, así no se desincronizan; una prueba lo controla).
   Entre `{{ }}` un ajuste puede usar datos de pasos anteriores (`{{charla}}`, `{{ia.respuesta}}`); solo se leen, nunca se ejecutan.
 - **Sin dependencias** (Node 22): `motor.mjs` (servidor y cola), `piezas.mjs` (IA, audio, WhatsApp, Olumi), `almacen.mjs` (Supabase o memoria).
 - **Cola durable** en Supabase (`auto_trabajos`): cada paso del dibujo es un trabajo; un reinicio en medio de una espera no pierde nada. Reintentos a los 30 s, 2 min y 10 min; lo que termina en error guarda sus datos 7 días para «Reintentar» desde la página.
@@ -28,7 +28,7 @@ Reemplazo propio de n8n. Plan completo: doc del proyecto `claude/automatizacion-
 - Claves desde la página: el navegador las cifra con la llave pública X25519 del motor (sale de `MOTOR_LLAVE`) y solo el motor las abre. Ni la base ni la página las pueden leer.
 
 ## Dónde se ve y se cambia
-**https://unitytech.uy/admin/automatizacion/** (`admin/automatizacion/index.html`), con la cuenta de Olumi, solo administradores de Unity Tech:
+**https://unitytech.uy/girvo/** (`girvo/index.html`), con la cuenta de Olumi, solo administradores de Unity Tech:
 - Panel: motor en línea o no, flujos de cada empresa (prender, apagar, pasar de prueba a funcionando), gasto de IA del mes y cada mensaje con sus pasos.
 - «Ver y cambiar» abre el flujo: el **dibujo** (tocar un paso muestra su ayuda y sus ajustes; los pasos se arrastran), por dónde pasó cada mensaje pintado encima, **Guardar** con resumen de cambios, **Mensajes**, **Versiones** (volver atrás), **Bajar** y **Cargar** el dibujo como archivo, y **Probar con un mensaje**.
 - Funciones (todas solo para `is_platform_admin()`): `auto_panel`, `auto_flujo`, `auto_paso`, `auto_guardar`, `auto_volver`, `auto_probar`, `auto_reintentar`, `auto_cambiar`, `auto_poner_tope`.
@@ -44,7 +44,14 @@ Reemplazo propio de n8n. Plan completo: doc del proyecto `claude/automatizacion-
 node --test servidor/automatizacion/prueba/*.test.mjs
 ```
 
-## Instalar o actualizar en el VPS
+## Instalar en el servidor propio (Hostinger)
+Después de la base propia y su copia (`servidor/propio/base`), como root:
+```
+curl -fsSL https://raw.githubusercontent.com/christianbarcossilva-stack/olumi-web/main/servidor/propio/girvo/instalar.sh | bash
+```
+Deja el motor en `/srv/unitytech/girvo` (127.0.0.1:5700, sobre la base propia), las tablas en la base, el respaldo nocturno con la llave del motor y las rutas `/h/` y `/girvo/config.js` en nginx. La página queda en https://unitytech.uy/girvo/.
+
+## Instalar o actualizar en el VPS viejo (HostGator)
 1. `esquema.sql` ya está aplicado en Supabase (migraciones `automatizacion_motor`, `girvo_dibujos`, `girvo_tickets_a_dibujo`, `girvo_volver_y_posiciones`).
 2. En el servidor, como root: `curl -fsSL https://raw.githubusercontent.com/christianbarcossilva-stack/olumi-web/main/servidor/automatizacion/instalar.sh | bash` (sirve también para actualizar). La primera vez pide una sola cosa, la clave secreta de Supabase, y carga solo las claves de Phitel que ya están en el servidor (Evolution, Olumi y Groq).
 3. Apuntar el webhook de la instancia de Evolution a `http://motor:8080/h/<token>` del flujo.
