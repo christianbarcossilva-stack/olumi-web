@@ -13,7 +13,10 @@ paso() { printf '\n== %s\n' "$*"; }
 
 paso "Base propia"
 [ -f "$B/config/.env" ] || { echo "Falta la base propia: correr primero servidor/propio/base/instalar.sh"; exit 1; }
-set -a; . "$B/config/.env"; set +a
+# se leen solo las variables que hacen falta (el .env de la base no es un archivo de shell)
+getv() { grep -m1 "^$1=" "$B/config/.env" | cut -d= -f2- | sed 's/^["\x27]//; s/["\x27]$//'; }
+POSTGRES_PASSWORD=$(getv POSTGRES_PASSWORD); SERVICE_ROLE_KEY=$(getv SERVICE_ROLE_KEY); ANON_KEY=$(getv ANON_KEY); SUPABASE_PUBLIC_URL=$(getv SUPABASE_PUBLIC_URL)
+[ -n "$POSTGRES_PASSWORD" ] && [ -n "$SERVICE_ROLE_KEY" ] && [ -n "$ANON_KEY" ] || { echo "Faltan claves en $B/config/.env"; exit 1; }
 [ "$(docker inspect -f '{{.State.Health.Status}}' supabase-db 2>/dev/null)" = healthy ] || { echo "La base no está andando (supabase-db). Revisar con: ut estado"; exit 1; }
 sql() { PGPASSWORD="$POSTGRES_PASSWORD" docker exec -i -e PGPASSWORD supabase-db psql -h 127.0.0.1 -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -q "$@"; }
 [ "$(sql -Atc "select to_regclass('public.orgs') is not null and to_regprocedure('public.is_platform_admin()') is not null")" = t ] \
@@ -74,7 +77,7 @@ cat > "$G/respaldar.sh" <<'EOF2'
 #!/bin/bash
 # Respaldo de Girvo: sus tablas (de la base propia) y la llave del motor, sin la cual no se abren las claves guardadas.
 set -euo pipefail
-set -a; . /srv/unitytech/base/config/.env; set +a
+POSTGRES_PASSWORD=$(grep -m1 "^POSTGRES_PASSWORD=" /srv/unitytech/base/config/.env | cut -d= -f2-)
 mkdir -p "$SALIDA"; chmod 700 "$SALIDA"
 PGPASSWORD="$POSTGRES_PASSWORD" docker exec -e PGPASSWORD supabase-db pg_dump -h 127.0.0.1 -U supabase_admin -d postgres -t 'public.auto_*' | gzip > "$SALIDA/tablas.sql.gz"
 cp /srv/unitytech/girvo/config/.env "$SALIDA/motor.env"; chmod 600 "$SALIDA"/*
