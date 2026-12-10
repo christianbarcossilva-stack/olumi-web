@@ -872,7 +872,7 @@ function enganchar(box) {
   box.addEventListener('click', async e => { const b = e.target.closest('[data-h],[data-hc],[data-hherr],[data-hband],[data-hver],[data-hz],[data-hsel],[data-hping],[data-hadd],[data-hcopia]'); if (!b || !box.contains(b)) return; const L = LZ[actual];
     if (b.dataset.hcopia) { try { await navigator.clipboard.writeText(b.dataset.hcopia); A.toast('Copiado. Pegalo en la Terminal y apretá Enter'); } catch (er) { A.toast('Seleccioná el texto y copialo a mano'); } return; }
     if (b.dataset.hc) { const i = $('#hcmd'); if (i) { i.value = b.dataset.hc; i.focus(); } return; }
-    if (b.dataset.hping) { A.S.itab = 'consola'; A.render(); setTimeout(() => coCorrer('ping ' + b.dataset.hping), 50); return; }
+    if (b.dataset.hping) { A.S.htab = 'consola'; A.render(); setTimeout(() => coCorrer('ping ' + b.dataset.hping), 50); return; }
     if (b.dataset.hadd) { esAgregar(b.dataset.hadd); return; }
     if (b.dataset.hherr) { if (CAM.activo && b.dataset.hherr !== 'caminar') camTerminar(); L.herr = b.dataset.hherr; L.trazo = null; L.escala = null; montar(); return; }
     if (b.dataset.hband) { L.banda = b.dataset.hband; L.cambio = true; montar(); return; }
