@@ -128,6 +128,26 @@ async function parteRelevar(b, base) {
       await p.selectOption('select[data-k="fon"]', '4').catch(() => {}); await p.waitForTimeout(300);
       const f2 = await p.evaluate(() => ({ fo: __W.cabs['RK-01'].items.find(x => x.iid === 'ff').fo, a: window.__aviso, l: __W.cabs['RK-01'].links.filter(l => l.some(e => e[0] === 'ff')).length }));
       ok(nom + 'patchera de fibra: achicar a 4 se deja solo si no queda afuera nada en uso', f2.fo === 4 ? f2.l > 0 && !/quedan afuera/.test(f2.a || '') : /quedan afuera/.test(f2.a || ''), JSON.stringify(f2));
+      // importar el mapeo de un rack (el molde de Excel de los técnicos: frente U por U y un bloque por patchera) en un rack vacío
+      await p.evaluate(() => { __W.cabs['RK-MAPA'] = { cap: 42, items: [], links: [], ports: {}, name: 'Rack del mapeo' }; __V.cid = 'RK-MAPA'; __V.sel = null; __V.mapa = null; __V.mapaR = null; OndiRed.pintar(document.getElementById('box'), __H, __V); }); await p.waitForTimeout(400);
+      await p.setInputFiles('input[data-r="mapasub"]', path.join(__dirname, 'archivos', 'mapeo-prueba.xlsx')); await p.waitForTimeout(900);
+      const m0 = await p.evaluate(() => (document.querySelector('.red-mapa') || {}).innerText || '');
+      ok(nom + 'mapeo: lee el frente, las patcheras y avisa la que está dos veces', /Frente de RACK PRUEBA: 10 equipos/.test(m0) && /2 patcheras: Patchera A, Patchera B/.test(m0) && /dos veces[^\n]*Patchera B/.test(m0), m0.replace(/\n+/g, ' | ').slice(0, 260));
+      await p.click('[data-r="mapaok"]'); await p.waitForTimeout(700);
+      const m1 = await p.evaluate(() => { const c = __W.cabs['RK-MAPA'], it = n => c.items.find(o => o.name === n), en = (a, b) => c.links.find(l => l[0].join(':') === a && l[1].join(':') === b), pa = it('Patchera A'), pb = it('Patchera B'), s1 = it('SW-PISO-1 48 PoE'), s2 = it('SW-PISO-2 48 PoE');
+        return { u: [pa && pa.u, pb && pb.u, s1 && s1.u, s2 && s2.u, (it('UPS de prueba') || {}).u].join(','), org: c.items.filter(o => o.type === 'org').map(o => o.u).join(','), fo: (it('Patchera F.O') || {}).type, n: c.links.length,
+          cord: pa && s2 ? JSON.stringify((en(pa.iid + ':p2', s2.iid + ':p12') || [])[2] || null) : '', casi: !!(pa && s1 && en(pa.iid + ':p6', s1.iid + ':p40')) && !it('SW-PISO-1 49 PoE'), dup: !!(pb && s2 && en(pb.iid + ':p2', s2.iid + ':p9')),
+          dst: pa ? ((c.ports[pa.iid] || {}).p3 || {}).txt : '', nuevo: (it('SW-DEPOSITO 24') || {}).type, txt: (document.querySelector('.red-mapa') || {}).innerText || '' }; });
+      ok(nom + 'mapeo: cada equipo en su U (la U 1 arriba), lo de 2U con celdas unidas y la fibra como fibra', m1.u === '6,7,3,10,12' && m1.org === '2,4,5,8,9' && m1.fo === 'pp24', JSON.stringify([m1.u, m1.org, m1.fo]));
+      ok(nom + 'mapeo: hace los patch cords con largo y color, y de la patchera repetida usa la confirmada', m1.n === 7 && m1.cord === '{"m":1.5,"col":"blanco"}' && m1.dup, JSON.stringify([m1.n, m1.cord, m1.dup]));
+      ok(nom + 'mapeo: «49» por «48» es el mismo switch, la patchera de telefonía queda como destino y el switch que falta se agrega', m1.casi && /Patchera 03/.test(m1.dst || '') && /Int\.183/.test(m1.dst || '') && m1.nuevo === 'sw24', JSON.stringify([m1.casi, m1.dst, m1.nuevo]));
+      ok(nom + 'mapeo: informa lo que hay que revisar (equipo que no conoce, puerto repetido, puerto que no existe)', /Caja rara/.test(m1.txt) && /ya tiene cable/.test(m1.txt) && /no tiene el puerto 77/.test(m1.txt) && /lo tomé como/.test(m1.txt), m1.txt.replace(/\n+/g, ' | ').slice(0, 400));
+      await p.setInputFiles('input[data-r="mapasub"]', path.join(__dirname, 'archivos', 'mapeo-prueba.xlsx')).catch(() => {}); await p.waitForTimeout(300);
+      await p.evaluate(() => { __V.mapaR = null; OndiRed.pintar(document.getElementById('box'), __H, __V); }); await p.waitForTimeout(300);
+      await p.setInputFiles('input[data-r="mapasub"]', path.join(__dirname, 'archivos', 'mapeo-prueba.xlsx')); await p.waitForTimeout(800); await p.click('[data-r="mapaok"]'); await p.waitForTimeout(600);
+      const m2 = await p.evaluate(() => ({ n: __W.cabs['RK-MAPA'].items.length, l: __W.cabs['RK-MAPA'].links.length }));
+      ok(nom + 'mapeo: subirlo dos veces no duplica equipos ni cables', m2.n === 12 && m2.l === 7, JSON.stringify(m2));
+      await p.evaluate(() => { __V.cid = 'RK-01'; __V.mapaR = null; OndiRed.pintar(document.getElementById('box'), __H, __V); }); await p.waitForTimeout(300);
     }
     await p.screenshot({ path: path.join(FOTOS, 'relevar-' + W + '.png') });
     ok(nom + 'sin errores en la página', !errs.length, errs.slice(0, 2).join(' | ')); await p.close(); } }

@@ -1033,7 +1033,7 @@ function pegar(c, iid, txt, eqs) { const it = itemDe(c, iid); if (!it) return 0;
 function cablesGab(c) { const sws = c.items.filter(swCobre);
   return `<details class="red-mas"><summary>Cargar los cables desde Excel</summary><p class="red-ayuda">Una fila por cable: puerto del switch, etiqueta, destino (código o nombre del equipo, ej.: la cámara) y metros. Si el destino coincide con un equipo, queda enlazado.</p><div class="red-g">${campo('Switch', `<select id="red-pp">${sws.map(o => opt(o.iid, nomIt(o), '')).join('')}</select>`)}<textarea id="red-pegar" rows="5" placeholder="1&#9;C-01&#9;Cámara portón&#9;35"></textarea><button class="red-b" data-r="pegar">Cargar las filas</button></div></details>`; }
 function armarRapido(c, V) { const lib = libresDe(c), pps = c.items.filter(esPP), so = l => l.map(o => opt(o.iid, nomIt(o) + ' · ' + uTx(c, o.u, (CAT[o.type] || {}).U || 1), '')).join('');
-  let h = relSeccion(c) + `<div class="red-sec">Armar rápido</div>`;
+  let h = mapaSec(V) + relSeccion(c) + `<div class="red-sec">Armar rápido</div>`;
   h += `<p class="red-ayuda">Elegí qué tiene el rack y quedan puestos los equipos en su lugar (sin cables).</p><div class="red-plant">${PLANT.map(([k, n, l]) => { const U = plantU(l), ok = U <= lib; return `<button class="red-b" data-r="plant" data-v="${k}" ${ok ? '' : 'disabled'} title="${esc(l.map(t => CAT[t].n).join(', '))}"><b>${esc(n)}</b><small>${ok ? U + ' U · ' + l.length + ' equipos' : 'no entra: necesita ' + U + ' U'}</small></button>`; }).join('')}</div>`;
   if (pps.length) h += `<div class="red-sec">Numerar bocas en serie</div><div class="red-g2">${campo('Patchera', `<select id="red-np">${so(pps)}</select>`)}${campo('Empieza con', `<input id="red-npre" maxlength="12" placeholder="Ej.: E7-">`)}${campo('Desde el número', `<input id="red-ndes" inputmode="numeric" maxlength="4" value="1">`)}</div><div class="red-g"><button class="red-b" data-r="numerar">Numerar todas las bocas</button></div>
     <details class="red-mas"><summary>Pegar desde Excel</summary><p class="red-ayuda">Una fila por boca: número de boca, etiqueta, destino, metros y, si la tenés, la certificación (Aprobado o Falló; también PASS o FAIL del certificador). Copiá las columnas de la planilla y pegalas acá.</p><div class="red-g">${campo('Patchera', `<select id="red-pp">${so(pps)}</select>`)}<textarea id="red-pegar" rows="5" placeholder="1&#9;E7-01&#9;Cámara andén 1&#9;35"></textarea><button class="red-b" data-r="pegar">Cargar las filas</button></div></details>`;
@@ -1125,15 +1125,22 @@ function relPlanillaBajar(c, cid) { const L = [['Patchera', 'Boca', 'Switch', 'P
     L.push([nomIt(pp), q.id.replace(/^\D+/, ''), it ? nomIt(it) : '', it ? nomPuerto(o[1]) : '', d.txt || d.dev || '']); }
   csv('planilla-conexiones-' + cid + '.csv', L); }
 const relColIdx = s => { let n = 0; for (const ch of s) n = n * 26 + ch.charCodeAt(0) - 64; return n - 1; };
-async function relXlsx(buf) { const u8 = new Uint8Array(buf), dv = new DataView(buf), td = new TextDecoder(); let e = u8.length - 22; while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--; if (e < 0) throw new Error('zip');
+// el libro entero: cada hoja con su nombre, sus filas en su lugar (las vacías también) y las celdas unidas [fila0, col0, fila1, col1]
+async function relLibro(buf) { const u8 = new Uint8Array(buf), dv = new DataView(buf), td = new TextDecoder(); let e = u8.length - 22; while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--; if (e < 0) throw new Error('zip');
   const n = dv.getUint16(e + 10, true); let p = dv.getUint32(e + 16, true); const files = {};
   for (let i = 0; i < n; i++) { const nl = dv.getUint16(p + 28, true), el = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true); files[td.decode(u8.subarray(p + 46, p + 46 + nl))] = { m: dv.getUint16(p + 10, true), cs: dv.getUint32(p + 20, true), off: dv.getUint32(p + 42, true) }; p += 46 + nl + el + cl; }
   const get = async name => { const f = files[name]; if (!f) return null; const s0 = f.off + 30 + dv.getUint16(f.off + 26, true) + dv.getUint16(f.off + 28, true), data = u8.slice(s0, s0 + f.cs); if (f.m === 0) return td.decode(data); return td.decode(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()); };
   const xml = t => new DOMParser().parseFromString(t, 'application/xml'), ss = [], sx = await get('xl/sharedStrings.xml'); if (sx) xml(sx).querySelectorAll('si').forEach(si => ss.push([...si.querySelectorAll('t')].map(t => t.textContent).join('')));
-  const sn = Object.keys(files).filter(k => /^xl\/worksheets\/sheet\d+\.xml$/.test(k)).sort((a, b) => parseInt(a.match(/\d+/)) - parseInt(b.match(/\d+/)))[0]; if (!sn) throw new Error('hoja');
-  const rows = []; xml(await get(sn)).querySelectorAll('sheetData row').forEach(r => { const row = []; r.querySelectorAll('c').forEach(c => { const ci = relColIdx((c.getAttribute('r') || 'A').replace(/\d+/g, '')), t = c.getAttribute('t'), v = c.querySelector('v');
-    row[ci] = t === 's' ? (ss[+(v ? v.textContent : 0)] || '') : t === 'inlineStr' ? [...c.querySelectorAll('is t')].map(x => x.textContent).join('') : (v ? v.textContent : ''); }); rows.push(Array.from(row, x => x == null ? '' : x)); });
-  return rows.filter(r => r.some(x => String(x).trim())); }
+  const ref = a => { const m = /^([A-Z]+)(\d+)$/.exec(a || ''); return m ? [+m[2] - 1, relColIdx(m[1])] : [0, 0]; };
+  let orden = Object.keys(files).filter(k => /^xl\/worksheets\/sheet\d+\.xml$/.test(k)).sort((a, b) => parseInt(a.match(/\d+/)) - parseInt(b.match(/\d+/))).map(f => ({ f, n: f.match(/sheet(\d+)/)[1] }));
+  try { const wb = xml(await get('xl/workbook.xml')), rl = xml(await get('xl/_rels/workbook.xml.rels')), T = {}; rl.querySelectorAll('Relationship').forEach(r => { T[r.getAttribute('Id')] = 'xl/' + r.getAttribute('Target').replace(/^\/?xl\//, ''); });
+    const L = [...wb.getElementsByTagName('sheet')].map(x => ({ f: T[x.getAttribute('r:id') || x.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id')], n: x.getAttribute('name') })).filter(x => x.f && files[x.f]); if (L.length) orden = L; } catch (er) {}
+  const hojas = []; for (const o of orden) { const d = xml(await get(o.f)), rows = [];
+    d.querySelectorAll('sheetData row').forEach(r => { const ri = +r.getAttribute('r') - 1, row = []; r.querySelectorAll('c').forEach(c => { const ci = relColIdx((c.getAttribute('r') || 'A').replace(/\d+/g, '')), t = c.getAttribute('t'), v = c.querySelector('v');
+      row[ci] = t === 's' ? (ss[+(v ? v.textContent : 0)] || '') : t === 'inlineStr' ? [...c.querySelectorAll('is t')].map(x => x.textContent).join('') : (v ? v.textContent.replace(/^(-?\d+)\.0+$/, '$1') : ''); }); rows[ri >= 0 ? ri : rows.length] = Array.from(row, x => x == null ? '' : x); });
+    hojas.push({ n: o.n, rows: Array.from(rows, x => x || []), m: [...d.querySelectorAll('mergeCells mergeCell')].map(x => { const [a, b] = (x.getAttribute('ref') || '').split(':'); return [...ref(a), ...ref(b || a)]; }) }); }
+  if (!hojas.length) throw new Error('hoja'); return hojas; }
+async function relXlsx(buf) { return (await relLibro(buf))[0].rows.filter(r => r.some(x => String(x).trim())); }
 function relCsv(t) { t = t.replace(/^﻿/, ''); const f0 = t.split(/\r?\n/)[0] || '', sep = [';', ',', '\t'].map(x => [x, f0.split(x).length]).sort((a, b) => b[1] - a[1])[0][0]; const rows = []; let row = [], f = '', q = false;
   for (let i = 0; i < t.length; i++) { const ch = t[i]; if (q) { if (ch === '"') { if (t[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += ch; } else if (ch === '"') q = true; else if (ch === sep) { row.push(f); f = ''; } else if (ch === '\n' || ch === '\r') { if (ch === '\r' && t[i + 1] === '\n') i++; row.push(f); rows.push(row); row = []; f = ''; } else f += ch; }
   if (f || row.length) { row.push(f); rows.push(row); } return rows.filter(r => r.some(x => String(x).trim())); }
@@ -1151,6 +1158,77 @@ function relFilas(H, c, rows, ppSel, swSel) { const mal = []; let n = 0, s0 = 0;
     const no = noEntra(c, [pp.iid, q.id], [sw.iid, x.id]); if (no) { mal.push(nomIt(pp) + ' boca ' + b + ': ' + no.toLowerCase()); continue; }
     c.links = c.links.filter(l => l !== lk(c, pp.iid, q.id) && l !== lk(c, sw.iid, x.id)); c.links.push([[pp.iid, q.id], [sw.iid, x.id]]); n++; }
   return { n, mal }; }
+// ---------- importar el mapeo de un rack hecho en Excel o Google Sheets (10/12) ----------
+// El molde que usan los técnicos: un bloque por patchera con Boca, Equipo, Conectado (puerto o «Libre»), Descripción, Confirmado y Patchcord (largo y color),
+// y, si está, el frente del rack U por U («Frente - FRAME 01», «Posterior - FRAME 01»; lo de 2U con las celdas unidas). En la planilla la U 1 es la de arriba.
+const mTxt = v => String(v == null ? '' : v).trim(), mVacio = s => /^[-—–_.\s]*$/.test(s) ? '' : s, MPP = /\bpa?t?ch?era\b|patch ?panel/i;
+const mNomPP = s => mTxt(s).replace(/^pa?t?ch?era\b/i, 'Patchera').replace(/\s*[-–]\s*/, ' ').replace(/\s+/g, ' ') || 'Patchera';
+function mCord(s) { s = mTxt(s); if (!s) return null; const m = /(\d+(?:[.,]\d+)?)\s*m\b/i.exec(s), w = qnr(s).replace(/[^a-z ]/g, ' ').split(/\s+/), col = Object.keys(COL).find(k => w.includes(k) || w.includes(qnr(COL[k][0])));
+  const o = {}; if (m) o.m = +m[1].replace(',', '.'); if (col) o.col = col; return Object.keys(o).length ? o : null; }
+// qué equipo es, por el nombre que le puso el técnico
+function mTipo(nom) { const s = qnr(nom);
+  if (MPP.test(s)) return /\bf\.? ?o\b|fibra|optica|odf/.test(s) ? 'pp24' : /\b48\b/.test(s) ? 'pc48' : 'pc24';
+  if (/organizador|ordenador|pasacable|peine/.test(s)) return 'org'; if (/bandeja/.test(s)) return 'shelf'; if (/tapa|ciega|blank/.test(s)) return 'blank';
+  if (/\bups\b|bateria/.test(s)) return 'ups'; if (/regleta|pdu|zapatilla|transfer|\bats\b/.test(s)) return 'pdu'; if (/firewall|forti|sophos|palo alto/.test(s)) return 'fw';
+  if (/router|gateway|mikrotik|\budm\b|\bucg\b/.test(s)) return 'gw'; if (/\bnvr\b|\bdvr\b|grabador/.test(s)) return 'nvr'; if (/servidor|server|\bnas\b|storage/.test(s)) return 'srv';
+  if (/\bsw\d*\b|switch|catalyst|meraki|merki|\bms\d{3}|\busw|\b9[23]00\b|\b2960|\bsg\d{3}|\bcbs/.test(s)) return /\b48\b/.test(s) ? 'sw48' : /\b24\b/.test(s) ? 'sw24' : /\b16\b/.test(s) ? 'sw16' : /\b8\b/.test(s) ? 'sw8' : 'sw48';
+  return null; }
+// lee una hoja: los frentes (racks) y los bloques de patcheras que trae
+function mapaHoja(h) { const R = h.rows, cel = (r, c) => c < 0 ? '' : mTxt((R[r] || [])[c]), M = h.m || [], out = { n: h.n, racks: [], pps: [], dup: [] };
+  const unida = (r, c) => M.find(m => r >= m[0] && r <= m[2] && c >= m[1] && c <= m[3]), num = (r, c) => /^\d{1,3}$/.test(cel(r, c));
+  for (let r = 0; r < R.length; r++) for (let c = 0; c < (R[r] || []).length; c++) { const v = cel(r, c); if (!v) continue;
+    const fe = /^(frente|frontal|posterior|atr[aá]s|trasera|trasero)\b\s*[-–:]?\s*(.*)$/i.exec(v);
+    if (fe) { let r1 = -1, uc = -1; for (let rr = r + 1; rr < Math.min(R.length, r + 4) && uc < 0; rr++) for (const cc of [c, c + 1, c - 1]) if (num(rr, cc)) { uc = cc; r1 = rr; break; }
+      if (uc < 0) continue; const L = []; let prev = null;
+      for (; r1 < R.length && num(r1, uc); r1++) { const u = +cel(r1, uc), nom = cel(r1, uc + 1), mg = unida(r1, uc + 1);
+        if (mg && mg[0] < r1) { if (prev) prev.U = u - prev.u + 1; continue; }
+        L.alto = u; if (!mVacio(nom) || /^(libre|vac[ií][oa])$/i.test(nom)) { prev = null; continue; } prev = { u, U: 1, nom }; L.push(prev); }
+      const lado = /^(posterior|atr|tras)/i.test(fe[1]) ? 'atras' : 'frente', rn = mTxt(fe[2]) || h.n; let rk = out.racks.find(x => qnr(x.n) === qnr(rn)); if (!rk) out.racks.push(rk = { n: rn, frente: [], atras: [], alto: 0 }); if (!rk[lado].length) rk[lado] = L; rk.alto = Math.max(rk.alto, L.alto || 0); continue; }
+    if (/^equipo$/i.test(v) && /^(conectado|puerto|port)/i.test(cel(r, c + 1)) && c > 0) { const bc = c - 1; let nom = cel(r, bc);
+      if (!MPP.test(nom)) for (let k = c - 1; k <= c + 4 && r > 0; k++) { const t = cel(r - 1, k); if (MPP.test(t)) { nom = t; break; } }
+      nom = mNomPP(nom); const col = { d: c + 2 }; for (let k = c + 2; k < c + 9; k++) { const t = cel(r, k); if (/^(descrip|destino|del otro)/i.test(t)) col.d = k; else if (/^confirm/i.test(t)) col.ok = k; else if (/patch ?cord|cord[oó]n/i.test(t)) col.pc = k; }
+      const B = []; for (let r1 = r + 1; r1 < R.length && num(r1, bc); r1++) B.push({ b: +cel(r1, bc), eq: mVacio(cel(r1, c)), pto: mVacio(cel(r1, c + 1)), d: mVacio(cel(r1, col.d)), ok: col.ok != null && /^(ok|si|sí|x|✓)$/i.test(cel(r1, col.ok)), pc: col.pc != null ? mCord(cel(r1, col.pc)) : null });
+      if (!B.length) continue; const pts = L => L.filter(z => z.ok || z.pc).length, ya = out.pps.find(x => qnr(x.n) === qnr(nom));
+      if (ya) { if (!out.dup.includes(nom)) out.dup.push(nom); if (pts(B) > pts(ya.b)) ya.b = B; continue; } out.pps.push({ n: nom, b: B }); } }
+  return out; }
+const mapaLeer = hojas => hojas.map(mapaHoja).filter(x => x.racks.length || x.pps.length);
+// el mismo nombre con la cantidad de puertos mal escrita («…-49» por «…-48»): cambia un solo número, el del rack es una cantidad de puertos y el de la planilla no
+const MPC = ['8', '16', '24', '48'];
+function mCasi(a, b) { const ta = qnr(a).split(/(\d+)/), tb = qnr(b).split(/(\d+)/); if (ta.length !== tb.length) return false; let d = 0, ok = true;
+  for (let i = 0; i < ta.length; i++) if (ta[i] !== tb[i]) { d++; ok = ok && i % 2 === 1 && MPC.includes(tb[i]) && !MPC.includes(ta[i]) && Math.abs(+ta[i] - +tb[i]) <= 2; } return d === 1 && ok; }
+function mBusca(c, nom, f) { const k = qnr(nom); if (!k) return null; const L = c.items.filter(f); return L.find(o => qnr(nomIt(o)) === k) || null; }
+// pone lo de la hoja en el rack: el frente (si hay) y los patch cords; lo que falta lo crea en la primera U libre y avisa
+function mapaAplicar(H, c, X) { const r = { eq: 0, n: 0, d: 0, mal: [], nuevos: [], parecidos: [], cap: 0 };
+  const alto = Math.max(0, ...X.racks.map(rk => rk.alto || 0)); if (alto > c.cap && alto <= 48 && !c.items.length && !c.modelo) { c.cap = alto; r.cap = alto; }
+  const nuevo = (tp, nombre, u, extra) => { const K = CAT[tp], it = Object.assign({ type: tp }, extra || {}); if (u == null) { u = 1; while (u <= c.cap && !entra(c, it, u)) u++; } if (u > c.cap || !entra(c, it, u)) return null;
+    let n = 1; while (c.items.some(x => x.iid === tp + n)) n++; const o = Object.assign({ iid: tp + n, type: tp, u }, extra || {}); if (nombre && qnr(nombre) !== qnr(K.n)) o.name = nombre; c.items.push(o); r.eq++; return o; };
+  for (const rk of X.racks) for (const [lado, L] of [['frente', rk.frente], ['atras', rk.atras]]) for (const x of L) { const tp = mTipo(x.nom);
+    if (!tp) { r.mal.push(`U${x.u} «${x.nom}»: no sé qué equipo es`); continue; } const gen = ['org', 'blank', 'shelf'].includes(tp);   // de estos hay varios iguales: valen por su lugar, no por su nombre
+    if (!gen && c.items.some(o => qnr(nomIt(o)) === qnr(x.nom))) continue;
+    const U = CAT[tp].U || 1, veces = U < x.U && ['org', 'blank'].includes(tp) ? Math.floor(x.U / U) : 1;
+    if (x.u + Math.max(x.U, U) - 1 > c.cap) { r.mal.push(`«${x.nom}» va en la U${x.u} y el rack tiene ${c.cap}`); continue; }
+    for (let i = 0; i < veces; i++) { const u = x.u + i * U; if (gen && c.items.some(o => o.type === tp && o.u === u)) continue; if (!nuevo(tp, x.nom, u, lado === 'atras' ? { lado: 't' } : null)) r.mal.push(`U${u} «${x.nom}»: ese lugar ya está ocupado`); } }
+  const swDe = nom => { let sw = mBusca(c, nom, relDestino); if (sw) return sw; const cerca = c.items.filter(relDestino).find(o => mCasi(nom, nomIt(o)));
+    if (cerca) { const t = `«${nom}» lo tomé como «${nomIt(cerca)}»`; if (!r.parecidos.includes(t)) r.parecidos.push(t); return cerca; }
+    sw = nuevo(mTipo(nom) || 'sw48', nom); if (sw) r.nuevos.push(nom); else r.mal.push(`«${nom}» no entra en el rack`); return sw; };
+  for (const P of X.pps) { let pp = mBusca(c, P.n, esPP);
+    if (!pp) { const mx = Math.max(...P.b.map(B => B.b)); pp = nuevo(mx > 24 ? 'pc48' : mTipo(P.n) || 'pc24', P.n); if (!pp) { r.mal.push(`«${P.n}» no entra en el rack`); continue; } r.nuevos.push(P.n); }
+    const PS = relPs(pp); for (const B of P.b) { const q = PS[B.b - 1]; if (!q) { r.mal.push(`${nomIt(pp)} boca ${B.b}: no existe`); continue; }
+      const otraPP = B.eq && MPP.test(B.eq); if (B.d || otraPP) { relDest(H, c, [pp.iid, q.id], otraPP ? B.eq + (B.pto ? ' · ' + B.pto : '') + (B.d ? ' · ' + B.d : '') : B.d); r.d++; }
+      if (!B.eq || otraPP || !B.pto || /^libre$/i.test(B.pto)) continue; const sw = swDe(B.eq); if (!sw) continue;
+      const sfp = /^s(fp)?\s*\d+/i.test(B.pto), nn = parseInt(B.pto.replace(/^\D+/, ''), 10), cand = puertos(sw.type, sw), x = cand.find(z => z.id === (sfp ? 's' : 'p') + nn);
+      if (!x) { r.mal.push(`${nomIt(pp)} boca ${B.b}: ${nomIt(sw)} no tiene el ${sfp ? 'SFP ' : 'puerto '}${B.pto}`); continue; }
+      const ya = c.links.find(l => l === lk(c, sw.iid, x.id)); if (ya && ya !== lk(c, pp.iid, q.id)) { r.mal.push(`${nomIt(pp)} boca ${B.b}: el puerto ${nn} de ${nomIt(sw)} ya tiene cable (${nomIt(itemDe(c, otro(ya, sw.iid, x.id)[0]))})`); continue; }
+      c.links = c.links.filter(l => l !== lk(c, pp.iid, q.id)); const l = [[pp.iid, q.id], [sw.iid, x.id]]; if (B.pc) l.push(B.pc); c.links.push(l); r.n++; } }
+  return r; }
+function mapaSec(V) { const M = V.mapa, Rr = V.mapaR;
+  if (!M && Rr) { const L = [...Rr.parecidos, ...(Rr.nuevos.length ? ['Agregué en la primera U libre (no estaban en el frente): ' + Rr.nuevos.join(', ')] : []), ...Rr.mal];
+    return `<div class="red-sec">Importar el mapeo de un rack</div><div class="red-mapa"><b>Cargado${Rr.cap ? ` · el rack quedó de ${Rr.cap} U` : ''}</b><ul><li>${Rr.eq} equipos puestos</li><li>${Rr.n} patch cords</li>${Rr.d ? `<li>${Rr.d} bocas con su destino</li>` : ''}</ul>${L.length ? `<p class="red-ayuda">Para revisar:</p><ul class="red-mal">${L.slice(0, 40).map(x => `<li>${esc(x)}</li>`).join('')}${L.length > 40 ? `<li>y ${L.length - 40} más</li>` : ''}</ul>` : ''}<div class="red-g"><button class="red-b" data-r="mapano">Listo</button></div></div>`; }
+  if (!M) return `<div class="red-sec">Importar el mapeo de un rack</div><p class="red-ayuda">Si ya tenés el rack mapeado en Excel o Google Sheets (un bloque por patchera con Equipo, Conectado y Descripción, y el frente U por U), subilo: Ondi pone los equipos y hace los patch cords. En Google Sheets: Archivo → Descargar → Excel.</p><div class="red-g"><label class="red-b">Subir el mapeo (.xlsx)<input type="file" data-r="mapasub" accept=".xlsx,.csv,text/csv" hidden></label></div>`;
+  const X = M.hojas[M.i] || M.hojas[0], eqs = X.racks.reduce((s2, rk) => s2 + rk.frente.length + rk.atras.length, 0), bocas = X.pps.reduce((s2, P) => s2 + P.b.filter(B => B.eq && B.pto && !/^libre$/i.test(B.pto)).length, 0);
+  return `<div class="red-sec">Importar el mapeo de un rack</div><div class="red-mapa"><b>${esc(M.f)}</b>${M.hojas.length > 1 ? `<label class="red-c"><span>Hoja</span><select data-r="mapahoja">${M.hojas.map((h, i) => `<option value="${i}"${i === M.i ? ' selected' : ''}>${esc(h.n)}</option>`).join('')}</select></label>` : ''}
+    <ul>${X.racks.map(rk => `<li>Frente de <b>${esc(rk.n)}</b>: ${rk.frente.length} equipos${rk.atras.length ? ` y ${rk.atras.length} atrás` : ''}</li>`).join('')}<li>${X.pps.length} patcheras: ${esc(X.pps.map(P => P.n).join(', '))}</li><li>${bocas} bocas con patch cord</li>${X.dup.length ? `<li>Están dos veces en la hoja (uso la que tiene más bocas confirmadas): ${esc(X.dup.join(', '))}</li>` : ''}</ul>
+    <p class="red-ayuda">Lo que ya está en el rack con el mismo nombre se usa; lo que falta se agrega en la primera U libre. En la planilla la U 1 es la de arriba.</p><div class="red-g"><button class="red-b pri" data-r="mapaok">Cargar al rack</button><button class="red-b" data-r="mapano">Cancelar</button></div></div>`; }
 function relSeccion(c) { const pps = c.items.filter(esPP), sws = c.items.filter(relDestino); if (!pps.length) return regletas(c).length && c.items.some(ACT) ? `<div class="red-sec">Relevar la energía</div><div class="red-g"><button class="red-b" data-r="releini">Relevar la energía (equipo por equipo)</button></div>` : '';
   const so = l => l.map(o => opt(o.iid, nomIt(o) + ' · ' + uTx(c, o.u, (CAT[o.type] || {}).U || 1), '')).join(''), libre = o => relPs(o).filter(q => !lk(c, o.iid, q.id)).length;
   const prim = pps.find(o => libre(o) && relPs(o)[0].k === 'rj') || pps.find(o => libre(o)) || pps[0];
@@ -1602,6 +1680,11 @@ function evento(el, e) { const { H, V } = el.__red, t = e.target, c = H.cabs[V.c
   if (e.type === 'input') { if (t.dataset.r === 'q') { V.q = t.value; const r = el.querySelector('.red-res'); if (r) r.innerHTML = buscar(H, V); }
     if (t.dataset.r === 'cq') { V.cq = t.value; const r = el.querySelector('.red-cres'), ad = el.querySelector('.red-add'); if (ad) ad.classList.toggle('busca', !!V.cq); if (r) r.innerHTML = compLista(V.cq ? compBusca(V.cq, !!c.dim) : galCats(V, !!c.dim).L, !!c.dim); return; }
     if (t.dataset.r === 'mq') { V.mq = t.value; const r = el.querySelector('.red-mres'); const rt = !!(r && r.dataset.rt); if (r) r.innerHTML = modLista(modBusca(V.mq, V.mm, rt), r.dataset.mr, r.dataset.cur); for (const c of el.querySelectorAll('.red-mp2 .red-chips button')) { const i = c.querySelector('i'); if (i) i.textContent = modBusca(V.mq, c.dataset.v, rt).length; } } return; }
+  if (e.type === 'change' && t.dataset.r === 'mapasub' && t.files && t.files[0] && H.editar()) { const f = t.files[0]; t.value = '';
+    (async () => { let hojas; try { hojas = /\.xlsx$/i.test(f.name) || /spreadsheetml/.test(f.type) ? await relLibro(await f.arrayBuffer()) : [{ n: f.name, rows: relCsv(await f.text()), m: [] }]; } catch (er) { H.aviso(/\.xls$/i.test(f.name) ? 'Es un Excel viejo (.xls): guardalo como .xlsx' : 'No pude leer la planilla: guardala como .xlsx'); return; }
+      const L = mapaLeer(hojas); if (!L.length) { H.aviso('No encontré patcheras (columnas «Equipo» y «Conectado») ni el frente del rack en esa planilla'); return; }
+      V.mapa = { f: f.name, hojas: L, i: 0 }; V.mapaR = null; R(); })(); return; }
+  if (e.type === 'change' && t.dataset.r === 'mapahoja' && V.mapa) { V.mapa.i = +t.value || 0; R(); return; }
   if (e.type === 'change' && t.dataset.r === 'relsub' && t.files && t.files[0] && H.editar()) { const f = t.files[0], c = H.cabs[V.cid]; t.value = '';
     (async () => { let rows; try { rows = /\.xlsx$/i.test(f.name) || /spreadsheetml/.test(f.type) ? await relXlsx(await f.arrayBuffer()) : relCsv(await f.text()); } catch (er) { H.aviso(/\.xls$/i.test(f.name) ? 'Es un Excel viejo (.xls): guardalo como .xlsx o CSV' : 'No pude leer la planilla: guardala como .xlsx o CSV'); return; }
       const r = relFilas(H, c, rows, (el.querySelector('#red-rpp2') || {}).value, (el.querySelector('#red-rsw2') || {}).value);
@@ -1659,6 +1742,9 @@ function evento(el, e) { const { H, V } = el.__red, t = e.target, c = H.cabs[V.c
       else return;
       V._relVer = true; V._relFoco = true; return G(); }
     if (k === 'relbaj') { relPlanillaBajar(c, V.cid); return; }
+    if (k === 'mapano') { V.mapa = null; V.mapaR = null; R(); return; }
+    if (k === 'mapaok' && V.mapa && H.editar()) { const X = V.mapa.hojas[V.mapa.i] || V.mapa.hojas[0], r = mapaAplicar(H, c, X); V.mapa = null; V.mapaR = r;
+      H.aviso([r.cap ? `El rack quedó de ${r.cap} U` : '', r.eq ? r.eq + ' equipos puestos' : '', r.n ? r.n + ' patch cords' : ''].filter(Boolean).join(', ') || 'No había nada nuevo para cargar'); G(); return; }
     if (k === 'relpeg' && H.editar()) { const r = relPegar(c, (el.querySelector('#red-rpp2') || {}).value, (el.querySelector('#red-rsw2') || {}).value, (el.querySelector('#red-rpeg') || {}).value);
       H.aviso(r.n ? r.n + ' patch cords cargados' + (r.mal.length ? '. No pude con ' + r.mal.length + ': ' + r.mal.slice(0, 3).join('; ') : '') : r.mal.length ? r.mal.slice(0, 3).join('; ') : 'No encontré filas con boca y puerto'); return r.n ? G() : undefined; }
     if (k === 'numerar') { const iid = (el.querySelector('#red-np') || {}).value, pre = ((el.querySelector('#red-npre') || {}).value || '').trim(), d = parseInt((el.querySelector('#red-ndes') || {}).value, 10) || 1, n = numerar(c, iid, pre, d); H.aviso(n ? n + ' bocas numeradas' : 'Elegí una patchera'); return n ? G() : undefined; }
@@ -1941,6 +2027,7 @@ function css() { if (document.getElementById('red-css')) return; const s = docum
 .red-chips button{flex:none;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--line-strong,#c9cfd4);border-radius:999px;background:transparent;color:inherit;font:600 13px var(--f-ui,inherit);white-space:nowrap;cursor:pointer;scroll-snap-align:start}.red-chips button i{font-style:normal;font-weight:600;font-size:11.5px;opacity:.6}
 .red-chips button:hover{border-color:var(--accent,#0B5FFF)}.red-chips button.on{background:var(--accent,#0B5FFF);border-color:var(--accent,#0B5FFF);color:#fff}.red-chips button.on i{opacity:.85}
 .red-add .red-gal{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;padding:0}.red-add .red-gal button{grid-template-rows:46px auto auto;align-content:start;min-height:108px;padding:8px 9px}.red-add .red-gal svg{max-height:40px;align-self:center}.red-add .red-ayuda{margin:0}.red-add.busca .red-chips{display:none}
+.red-mapa{display:grid;gap:6px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);margin:2px 0 10px}.red-mapa b{font-weight:600;overflow-wrap:anywhere}.red-mapa ul{margin:0;padding-left:18px;display:grid;gap:3px;font-size:13.5px}.red-mapa .red-mal{color:var(--muted);max-height:220px;overflow:auto}.red-mapa .red-c{display:grid;gap:4px}.red-mapa .red-c span{font-size:12.5px;color:var(--muted)}
 .red-lnk{border:0!important;background:none!important;color:var(--accent,#0B5FFF)!important;padding:4px 0!important;min-height:0!important}
 .red-mp2{display:grid;gap:8px;margin:2px 0 12px}.red-mph{display:flex;gap:6px}.red-mph input{flex:1;min-width:0;min-height:40px;padding:8px 12px;border:1px solid var(--line-strong,#c9cfd4);border-radius:12px;background:var(--glass-strong,#fff);color:inherit;font:inherit}.red-mph .red-b{min-height:40px;flex:none}
 .red-ml2{list-style:none;margin:0;padding:0;max-height:320px;overflow:auto;border:1px solid var(--line-strong,#c9cfd4);border-radius:12px;background:var(--glass-strong,#fff)}.red-ml2 li+li{border-top:1px solid var(--line,rgba(27,36,43,.09))}
