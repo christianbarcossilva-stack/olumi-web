@@ -90,3 +90,19 @@ La prueba fija (`servidor/pruebas/motor/correr.js`) tiene partes nuevas:
    - «Seguir el camino» (tarea 3);
    - exportar el PDF del rack (tarea 6).
 4. **Pase a oficial hecho el 7/12** con el «pasa a oficial si» de Christian (09:12): Ondi oficial caché v10 y motor oficial igual a la beta (commit 8a7402a). Publicado en la web a las 09:33; antes del pase la prueba fija dio 125 de 125.
+
+## 9/12 · Borrar, arrastrar y planilla (commit 0062ff6)
+Christian (9/12 14:25): «cómo borro cables, dónde toco? por qué no me deja agarrar y arrastrar? … cómo subo una planilla y hace las conexiones?».
+- **En el 3D (botón del cable, tecla C):**
+  - **Arrastrar** de una boca a otra tira el patch cord. Una línea punteada muestra a dónde va.
+  - Arrastrar una punta verde la lleva a otra boca; el otro extremo queda donde estaba.
+  - Soltar afuera no cambia nada.
+  - **Borrar:** tocar una boca verde la elige, aunque haya otra elegida, y aparece «Sacar el cable». Antes, durante el relevamiento, tocar una verde conectaba encima.
+  - No une dos bocas de la misma patchera. El relevamiento tampoco propone una boca de la misma patchera; ese era el error de la captura, con cables de la bandeja de fibra a sí misma.
+- **Planilla de conexiones (Planilla o Documentación, con Editar prendido):**
+  - «Bajar la planilla de conexiones» da un CSV con una fila por boca: Patchera, Boca, Switch, Puerto y Del otro lado.
+  - «Subir la planilla» acepta .xlsx o .csv y conecta por nombre de patchera y switch, sin importar mayúsculas ni tildes.
+  - En la planilla, «—» deja la boca sin patch cord y un puerto vacío no se toca.
+  - Avisa lo que no entra.
+- **Video:** «ondi-editor-3d-como-se-usa.mp4», de 2:30, con el rack de prueba inventado. Lo arma `grabar.js` (en el scratchpad de la sesión).
+- **Prueba fija:** 132 de 132.
