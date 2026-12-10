@@ -4,3 +4,4 @@ e-*.mp4
 lista.txt
 eventos-*.json
 *.wav
+__pycache__/
