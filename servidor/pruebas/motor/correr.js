@@ -119,6 +119,15 @@ async function parteRelevar(b, base) {
       await p.setInputFiles('input[data-r="relsub"]', path.join(__dirname, 'archivos', 'planilla-prueba.xlsx')); await p.waitForTimeout(800);
       const ps = await p.evaluate(() => ({ a: window.__aviso, l: __W.cabs['RK-01'].links.some(l => JSON.stringify(l) === JSON.stringify([['pc', 'p5'], ['s3', 'p7']])), d: (__W.cabs['RK-01'].ports.pc || {}).p5 }));
       ok(nom + 'planilla: el .xlsx conecta por nombre, anota lo del otro lado y avisa lo que no entra', ps.l && ps.d && ps.d.txt === 'Oficina 12' && /1 conexiones cargadas/.test(ps.a) && /No pude con 2/.test(ps.a), JSON.stringify(ps));
+      // patchera de fibra fija: pasar de LC a SC y cambiar la cantidad, sin perder lo conectado; achicar dejando afuera uno en uso no se deja
+      await p.evaluate(() => { __V.sel = ['ff']; __V.relE = null; __V.rel = null; OndiRed.pintar(document.getElementById('box'), __H, __V); }); await p.waitForTimeout(400);
+      const f0 = await p.evaluate(() => ({ hay: !!document.querySelector('select[data-k="fcon"]'), n: [...document.querySelectorAll('select[data-k="fon"] option')].map(o => o.value).join(',') }));
+      await p.selectOption('select[data-k="fcon"]', 'SC/APC'); await p.waitForTimeout(300); await p.selectOption('select[data-k="fon"]', '12'); await p.waitForTimeout(300);
+      const f1 = await p.evaluate(() => { const it = __W.cabs['RK-01'].items.find(x => x.iid === 'ff'); return { con: it.con, apc: it.apc, fo: it.fo, fib: __W.cabs['RK-01'].links.filter(l => l.some(e => e[0] === 'ff')).map(l => l.map(e => e.join(':')).join('-')).join(',') }; });
+      ok(nom + 'patchera de fibra: se pasa de LC a SC/APC y a 12 conectores sin perder las fibras', f0.hay && f1.con === 'SC' && f1.apc === 1 && f1.fo === 12 && f1.fib.length > 0, JSON.stringify([f0, f1]));
+      await p.selectOption('select[data-k="fon"]', '4').catch(() => {}); await p.waitForTimeout(300);
+      const f2 = await p.evaluate(() => ({ fo: __W.cabs['RK-01'].items.find(x => x.iid === 'ff').fo, a: window.__aviso, l: __W.cabs['RK-01'].links.filter(l => l.some(e => e[0] === 'ff')).length }));
+      ok(nom + 'patchera de fibra: achicar a 4 se deja solo si no queda afuera nada en uso', f2.fo === 4 ? f2.l > 0 && !/quedan afuera/.test(f2.a || '') : /quedan afuera/.test(f2.a || ''), JSON.stringify(f2));
     }
     await p.screenshot({ path: path.join(FOTOS, 'relevar-' + W + '.png') });
     ok(nom + 'sin errores en la página', !errs.length, errs.slice(0, 2).join(' | ')); await p.close(); } }
