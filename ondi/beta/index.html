@@ -559,6 +559,26 @@ th{font-size:12.5px}
 .mtop .cpk-b{width:auto;max-width:48vw;height:36px;border-radius:999px;background:var(--surface2);font-weight:600;font-size:14px}.mtop .logo,.mtop .logo span{white-space:nowrap}
 .gsep{height:1px;background:var(--line,rgba(127,127,127,.25));margin:14px 0}
 #g3d{position:fixed;inset:0;z-index:9000;background:rgba(10,14,18,.5);display:grid;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}#g3d iframe{width:100%;height:100%;border:0;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.4);background:#e6ebee}@media (max-width:640px){#g3d{padding:0}#g3d iframe{border-radius:0}}
+
+/* Herramientas (10/12): Ondi Scanner en grande */
+.schero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:28px;align-items:center;margin:4px 0 30px;padding:28px 0 0 30px;border:1px solid var(--line);border-radius:20px;background:var(--surface);overflow:hidden}
+.schero-t{display:grid;gap:16px;padding-bottom:28px;min-width:0}
+.schero-n{display:flex;gap:14px;align-items:center}.schero-n h2{margin:0;font-size:28px;letter-spacing:-.02em;line-height:1.1}.schero-n small{color:var(--muted);font-size:13.5px}
+.schero-ic{display:grid;place-items:center;width:52px;height:52px;border-radius:15px;background:var(--accent);color:#fff;flex:none;box-shadow:0 8px 22px rgba(11,95,255,.3)}.schero-ic svg{width:30px;height:30px}
+.schero-p{margin:0;font-size:15.5px;line-height:1.55;max-width:56ch}
+.schero-u{list-style:none;margin:0;padding:0;display:grid;gap:12px}.schero-u li{display:flex;gap:12px;align-items:flex-start}.schero-u li svg{width:22px;height:22px;flex:none;color:var(--accent);margin-top:1px}
+.schero-u span{display:grid;gap:2px;color:var(--muted);font-size:14px;line-height:1.45}.schero-u b{color:var(--ink);font-weight:600;font-size:14.5px}
+.schero-b{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}.schero-b .btn{min-height:42px;padding:0 18px;font-weight:600}
+.schero-f{align-self:end;min-width:0;padding:0 0 0 2px}.schero-f img{display:block;width:118%;max-width:none;height:auto;border-radius:12px 0 0 0;border:1px solid var(--line);border-right:0;border-bottom:0;box-shadow:0 18px 50px rgba(20,30,40,.16)}
+.schero-f .os{display:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .schero-f .cl{display:none}:root:not([data-theme="light"]) .schero-f .os{display:block}}
+:root[data-theme="dark"] .schero-f .cl{display:none}:root[data-theme="dark"] .schero-f .os{display:block}
+.hsec{display:flex;gap:10px;align-items:center}.hsec h2{margin:0;font-size:19px}.hsec-p{margin:4px 0 14px}
+.htabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.htabs button{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:9px 14px;font-weight:500;font-size:14px;color:var(--muted)}
+.htabs button svg{width:18px;height:18px}.htabs button:hover{color:var(--ink);border-color:var(--accent)}
+.htabs button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+@media (max-width:900px){.schero{grid-template-columns:minmax(0,1fr);padding:22px 0 0 20px;gap:18px}.schero-t{padding:0 20px 0 0}.schero-f img{width:100%}.schero-n h2{font-size:24px}}
 </style>
 <script src="../../idiomas.js?v=2" data-app="ondi" data-v="3"></script>
 </head>
@@ -580,20 +600,26 @@ if (SB) fetch(CFG.supabaseUrl + '/auth/v1/settings', { headers: { apikey: CFG.su
 const gBtn = () => GOOGLE ? `<div class="gsep" aria-hidden="true"></div><button class="btn full" type="button" data-a="google">Continuar con Google</button>` : '';
 const ls = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };
 const ROLN = { owner: 'Dueño', admin: 'Administrador', encargado: 'Encargado', tecnico: 'Técnico', ventas: 'Ventas', administracion: 'Administración', subcontratista: 'Subcontratista', viewer: 'Solo lectura' };
+// íconos de Ondi (10/12): dos tonos, un relleno suave del color del texto y el trazo fino encima. Dibujados para Ondi.
+const ico = (duo, l) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g fill="currentColor" stroke="none" opacity=".2">${duo}</g>${l}</svg>`;
 const IC = {
-  integ: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7V3M15 7V3M7 7h10v4a5 5 0 0 1-10 0z"/><path d="M12 16v5"/></svg>',
-  plano: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg>',
-  panel: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>',
-  sites: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V9l9-5 9 5v12"/><path d="M9 21v-6h6v6"/></svg>',
-  cog: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>',
+  panel: ico('<rect x="3.5" y="3.5" width="7.5" height="9.5" rx="2"/>', '<rect x="3.5" y="3.5" width="7.5" height="9.5" rx="2"/><rect x="13" y="3.5" width="7.5" height="6" rx="2"/><rect x="13" y="11.5" width="7.5" height="9" rx="2"/><rect x="3.5" y="15" width="7.5" height="5.5" rx="2"/>'),
+  sites: ico('<path d="M4.5 20.5V7.4a1 1 0 0 1 .7-1l7-2.3a1 1 0 0 1 1.3 1v15.4z"/>', '<path d="M4.5 20.5V7.4a1 1 0 0 1 .7-1l7-2.3a1 1 0 0 1 1.3 1v15.4"/><path d="M13.5 9.5h5a1 1 0 0 1 1 1v10"/><path d="M2.5 20.5h19M8 9h2M8 12.5h2M8 16h2M16 13h1M16 16.5h1"/>'),
+  rack: ico('<rect x="5" y="9.2" width="14" height="5.6"/>', '<rect x="5" y="3" width="14" height="18" rx="2.2"/><path d="M5 9.2h14M5 14.8h14M12 6.1h4M12 12h4M12 17.9h4"/><circle cx="8.3" cy="6.1" r=".6" fill="currentColor"/><circle cx="8.3" cy="12" r=".6" fill="currentColor"/><circle cx="8.3" cy="17.9" r=".6" fill="currentColor"/>'),
+  herr: ico('<rect x="3" y="9" width="18" height="11" rx="2.2"/>', '<rect x="3" y="9" width="18" height="11" rx="2.2"/><path d="M9 9V6.5A1.5 1.5 0 0 1 10.5 5h3A1.5 1.5 0 0 1 15 6.5V9M3 13.5h7.5M13.5 13.5H21"/><rect x="10.5" y="12" width="3" height="3.2" rx=".8"/>'),
+  integ: ico('<circle cx="6" cy="6.5" r="2.7"/><circle cx="18" cy="6.5" r="2.7"/><circle cx="12" cy="17.5" r="2.7"/>', '<circle cx="6" cy="6.5" r="2.7"/><circle cx="18" cy="6.5" r="2.7"/><circle cx="12" cy="17.5" r="2.7"/><path d="M8.7 6.5h6.6M7.4 8.9l3.2 6.2M16.6 8.9l-3.2 6.2"/>'),
+  sim: ico('<path d="M10.5 8.6v5.8l4.6-2.9z"/>', '<rect x="3" y="4" width="18" height="13.5" rx="2.4"/><path d="M8.5 21h7M12 17.5V21"/><path d="M10.5 8.6v5.8l4.6-2.9z"/>'),
+  ped: ico('<path d="M20.5 11.5a8.3 8.3 0 0 1-11.9 7.5L3.8 20.2l1.3-4.4A8.3 8.3 0 1 1 20.5 11.5z"/>', '<path d="M20.5 11.5a8.3 8.3 0 0 1-11.9 7.5L3.8 20.2l1.3-4.4A8.3 8.3 0 1 1 20.5 11.5z"/><path d="M8.5 10h7M8.5 13.5h4.5"/>'),
+  cog: ico('<circle cx="15" cy="7" r="2.4"/><circle cx="9" cy="17" r="2.4"/>', '<path d="M4 7h8.6M17.4 7H20M4 17h2.6M11.4 17H20"/><circle cx="15" cy="7" r="2.4"/><circle cx="9" cy="17" r="2.4"/>'),
+  shield: ico('<path d="M12 3.2 19.5 6v5.7c0 4.4-3.2 8-7.5 9.1-4.3-1.1-7.5-4.7-7.5-9.1V6z"/>', '<path d="M12 3.2 19.5 6v5.7c0 4.4-3.2 8-7.5 9.1-4.3-1.1-7.5-4.7-7.5-9.1V6z"/><path d="m9 12 2.1 2.1L15.2 10"/>'),
+  radar: ico('<circle cx="12" cy="12" r="4.2"/>', '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.2"/><path d="M12 12l5.6-5.6"/><circle cx="15.6" cy="15" r="1" fill="currentColor"/>'),
+  ondas: ico('<circle cx="12" cy="18" r="1.8"/>', '<path d="M3.5 9.2a12 12 0 0 1 17 0M6.6 12.4a7.6 7.6 0 0 1 10.8 0M9.6 15.4a3.4 3.4 0 0 1 4.8 0"/><circle cx="12" cy="18.6" r="1.1" fill="currentColor"/>'),
+  term: ico('<rect x="3" y="4.5" width="18" height="15" rx="2.4"/>', '<rect x="3" y="4.5" width="18" height="15" rx="2.4"/><path d="m7 10 3 2.5L7 15M12.5 15h4.5"/>'),
   back: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>',
   volver: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg>',
   plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
   full: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
-  ped: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>',
-  shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>',
-  ref: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>',
-  sim: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/></svg>'
+  ref: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>'
 };
 // Simulación: clientes inventados (no son de nadie, no usan equipos reales y no se guardan). Sus maquetas son escenas inventadas del motor (ondi/escenas/).
 const SIMS = [{ id: 'parque', n: 'Parque Logístico Norte', d: 'Ruta 1, km 24 · 8 galpones con andenes', r: 'Logística' },
@@ -647,7 +673,7 @@ const ago = d => { if (!d) return ''; const m = Math.round((Date.now() - new Dat
 const nfmt = n => n == null ? '—' : Number(n).toLocaleString('es-UY');
 
 /* ---------- estado ---------- */
-const S = { user: null, ctxs: [], ctx: null, sites: [], site: null, view: 'panel', tab: 'maqueta', atab: 'empresa', itab: 'marcas', claves: null, auth: 'login', msg: '', info: '', falta: '',
+const S = { user: null, ctxs: [], ctx: null, sites: [], site: null, view: 'panel', tab: 'maqueta', atab: 'empresa', itab: 'marcas', htab: 'escaneo', claves: null, auth: 'login', msg: '', info: '', falta: '',
   link: {}, sitiosUI: {}, sitiosOrg: {}, rep: {}, acc: null, code: undefined, eq: {}, man: {}, maqSave: '', armed: null, test: {}, org: null, team: null, ajustes: null, modal: null, manForm: null };
 const CODE = (new URLSearchParams(location.search).get('codigo') || '').toUpperCase();
 // QR pegado en la puerta de un rack: unitytech.uy/ondi/r/?<cliente>.<rack> trae hasta acá con ?r=…; si hay que entrar primero, se recuerda mientras tanto
@@ -754,7 +780,7 @@ async function loadCtx() { S.ped = null; S.pedN = 0; S.act = undefined; S.myRol 
   else { const last = ls.get('ondi.site.' + orgId()), st = S.sites.find(x => x.id === last), m = /^#c(?:\/([a-z]+))?(?:\/(.+))?$/.exec(location.hash || ''), mv = /^#v\/([a-z]+)(?:\/([a-z]+))?$/.exec(location.hash || '');
     // al recargar (F5) se vuelve a donde se estaba: cliente, pestaña y rack de la documentación; o la sección del menú
     if (st && m) { S.site = st; S.view = 'site'; if (m[1]) S.tab = m[1]; if (m[2]) S.docIni = decodeURIComponent(m[2]); }
-    else if (mv && ['clientes', 'docs', 'integ', 'sim', 'ajustes', 'pedidos', 'ayuda', 'super'].includes(mv[1])) { S.view = mv[1]; if (mv[1] === 'ajustes' && mv[2]) S.atab = mv[2]; if (mv[1] === 'integ' && mv[2]) S.itab = mv[2]; if (mv[1] === 'ajustes' && mv[2] === 'integraciones') { S.view = 'integ'; S.itab = 'marcas'; } } }
+    else if (mv && ['clientes', 'docs', 'integ', 'herr', 'sim', 'ajustes', 'pedidos', 'ayuda', 'super'].includes(mv[1])) { S.view = mv[1]; if (mv[1] === 'herr' && mv[2]) S.htab = mv[2]; if (mv[1] === 'integ' && mv[2] && mv[2] !== 'marcas') { S.view = 'herr'; S.htab = mv[2]; } if (mv[1] === 'ajustes' && mv[2]) S.atab = mv[2]; if (mv[1] === 'integ' && mv[2]) S.itab = mv[2]; if (mv[1] === 'ajustes' && mv[2] === 'integraciones') { S.view = 'integ'; S.itab = 'marcas'; } } }
   if (QR) { const st = S.sites.find(x => x.id === QR.site); if (st) { S.site = st; S.view = 'site'; S.tab = 'doc'; S.docIni = QR.rack; S.qr = st.id; } QR = null; try { sessionStorage.removeItem('ondi.qr'); history.replaceState(null, '', location.pathname); } catch (e) {} }
   render(); }
 async function loadClaves() { const r = await SB.rpc('ondi_claves', { o: orgId() }); S.claves = r.error ? [] : r.data || []; render(); }
@@ -771,7 +797,7 @@ function demoSalir() { S.demo = false; S.user = null; S.ctxs = []; S.ctx = null;
 
 /* ---------- pantallas ---------- */
 // barra de arriba (en la compu), como en Kliva y Olumi: dónde estás y un buscador de todo (clientes, racks y secciones) con Ctrl K o ⌘K
-const TITULOS = { panel: 'Panel', clientes: 'Clientes', docs: 'Documentación', integ: 'Integraciones', sim: 'Simulación', pedidos: 'Pedidos', ajustes: 'Ajustes', super: 'Unity Tech', ayuda: 'Ayuda' };
+const TITULOS = { panel: 'Panel', clientes: 'Clientes', docs: 'Documentación', integ: 'Integraciones', herr: 'Herramientas', sim: 'Simulación', pedidos: 'Pedidos', ajustes: 'Ajustes', super: 'Unity Tech', ayuda: 'Ayuda' };
 function topBar() { if (!staff() || S.demo || S.falta) return ''; const t = S.view === 'site' && S.site ? 'Clientes · ' + S.site.name : TITULOS[S.view] || '', mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
   return `<header class="topb"><b class="topt">${esc(t)}</b><label class="topq"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="topq" type="search" placeholder="Buscar cliente, rack, gabinete o sección" aria-label="Buscar en Ondi" autocomplete="off" value="${esc(S.topQ || '')}"><kbd>${mac ? '⌘' : 'Ctrl'} K</kbd></label><div class="topr" id="topr" hidden></div></header>`; }
 function topBuscar(q) { const N = v => String(v || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), ws = N(q).split(/\s+/).filter(Boolean), ok = t => ws.every(w => N(t).includes(w)), out = [];
@@ -793,7 +819,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-topi
 function render() {
   if (S.auth) { $('#root').innerHTML = authView(); return; }
   const ctxSel = `<select id="ctxsel" aria-label="Empresa o cliente">${S.ctxs.map(c => `<option value="${esc(c.key)}" ${c === S.ctx ? 'selected' : ''}>${esc(c.name)}${c.kind === 'acc' ? ' · ' + esc(c.sub) : ''}</option>`).join('')}</select>`;
-  const navItems = staff() ? [['panel', 'Panel', IC.panel], ['clientes', 'Clientes', IC.sites], ['docs', 'Documentación', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M4 8h16M4 13h16M7 5.5h2M7 10.5h2M7 15.5h2"/></svg>'], ['integ', 'Integraciones', IC.integ], ['sim', 'Simulación', IC.sim], ['pedidos', 'Pedidos' + (S.pedN ? ` <em class="nb">${S.pedN}</em>` : ''), IC.ped], ['ajustes', 'Ajustes', IC.cog]] : [['clientes', 'Mi sitio', IC.sites], ['ayuda', 'Ayuda', IC.ped]];
+  const navItems = staff() ? [['panel', 'Panel', IC.panel], ['clientes', 'Clientes', IC.sites], ['docs', 'Documentación', IC.rack], ['herr', 'Herramientas', IC.herr], ['integ', 'Integraciones', IC.integ], ['sim', 'Simulación', IC.sim], ['pedidos', 'Pedidos' + (S.pedN ? ` <em class="nb">${S.pedN}</em>` : ''), IC.ped], ['ajustes', 'Ajustes', IC.cog]] : [['clientes', 'Mi sitio', IC.sites], ['ayuda', 'Ayuda', IC.ped]];
   if (S.super) navItems.push(['super', 'Unity Tech', IC.shield]);
   if (S.demo) navItems.splice(0, navItems.length, ['sim', 'Demostración', IC.sim]);
   const cur = S.view === 'site' ? 'clientes' : S.view;
@@ -801,7 +827,7 @@ function render() {
   const grupo = (id, t, ks) => { const its = ks.map(por).filter(Boolean); if (!its.length) return ''; const ab = S.mini || NG[id] !== false; return `<button class="navg" data-navg="${id}" aria-expanded="${ab}"><span>${t}</span><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="navgb" data-navgb="${id}"${ab ? '' : ' hidden'}>${its.map(btn).join('')}</div>`; };
   const subCli = staff() && !S.demo && S.sites && S.sites.length && !S.mini ? (() => { const F = fijGet().map(id => S.sites.find(st => st.id === id)).filter(Boolean), n = S.sites.length;
     return `<div class="navgb navcli" data-navgb="cli">${F.map(x => `<button data-site="${esc(x.id)}" class="${S.view === 'site' && S.site && S.site.id === x.id ? 'on' : ''}"><i class="dot${vigila(x) ? ' ok' : ''}"></i><span>${esc(x.name)}</span></button>`).join('')}<button data-nav="clientes" class="mas"><span>${F.length ? `Ver los ${n}` : `Fijá con ★ los que más usás`}</span></button></div>`; })() : '';
-  const nav = S.demo ? navItems.map(btn).join('') : ['panel', 'clientes'].map(por).filter(Boolean).map(btn).join('') + subCli + [por('docs'), por('integ')].filter(Boolean).map(btn).join('') + grupo('her', 'Herramientas', ['sim', 'pedidos']) + grupo('adm', 'Administración', ['ajustes', 'super']);
+  const nav = S.demo ? navItems.map(btn).join('') : ['panel', 'clientes'].map(por).filter(Boolean).map(btn).join('') + subCli + [por('docs'), por('herr'), por('integ')].filter(Boolean).map(btn).join('') + grupo('mas', 'Más', ['sim', 'pedidos']) + grupo('adm', 'Administración', ['ajustes', 'super']);
   const who = S.demo ? 'Sin cuenta · nada se guarda' : staff() ? (ROLN[S.ctx.role] || S.ctx.role) + ' en ' + esc(S.ctx.name) : 'Vista del cliente · solo lectura';
   const keepMaq = S.view === 'site' && S.tab === 'maqueta' && !S.modal && $('#maqframe') && $('#maqframe').dataset.site === S.site.id;
   if (keepMaq) { $('#sitehead').innerHTML = siteHead(); $('#maqbar').innerHTML = maqBar(); return; }
@@ -812,13 +838,13 @@ function render() {
       <div class="orgsel"><label for="ctxsel">Trabajando en</label>${ctxSel}</div><nav class="nav"><span class="navpill" aria-hidden="true"></span>${nav}</nav>
       ${S.ctx.soporte ? `<div class="sopo"><b>Modo soporte</b><span>Estás ayudando a ${esc(S.ctx.name)} como Unity Tech.</span><button class="btn sm" data-do="soporteout">Salir del soporte</button></div>` : ''}<div class="side-foot">${temaBtn()}<div class="yo" title="${esc(S.user.email)} · ${who}"><span class="av" aria-hidden="true">${esc(inicial())}</span><span class="yo-t"><b>${esc(nombreYo())}</b><small>${who}</small></span><button class="salir" data-a="logout" aria-label="Salir" title="Salir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 16l-4-4 4-4"/><path d="M6 12h10"/></svg></button></div></div></aside>
     <div><div class="mtop">${logo()}${ctxSel.replace('id="ctxsel"', 'id="ctxsel2"')}</div><div class="mnav">${nav}${temaBtn()}<button data-a="logout">Salir</button></div>
-    <main id="main" class="${S.view === 'site' && S.site && !S.falta ? 'msitio' : ''}">${topBar()}${S.falta ? faltaView() : S.view === 'sim' && staff() ? simView() : S.view === 'super' ? superView() : S.view === 'docs' && staff() ? docsView() : S.view === 'integ' && staff() ? integView() : S.view === 'pedidos' ? pedidosView() : S.view === 'ayuda' ? ayudaView() : S.view === 'panel' ? panelView() : S.view === 'ajustes' ? ajustesView() : S.view === 'site' && S.site ? siteView() : sitesView()}</main></div></div>
+    <main id="main" class="${S.view === 'site' && S.site && !S.falta ? 'msitio' : ''}">${topBar()}${S.falta ? faltaView() : S.view === 'sim' && staff() ? simView() : S.view === 'super' ? superView() : S.view === 'docs' && staff() ? docsView() : S.view === 'integ' && staff() ? integView() : S.view === 'herr' && staff() ? herrView() : S.view === 'pedidos' ? pedidosView() : S.view === 'ayuda' ? ayudaView() : S.view === 'panel' ? panelView() : S.view === 'ajustes' ? ajustesView() : S.view === 'site' && S.site ? siteView() : sitesView()}</main></div></div>
     ${S.modal ? modalView() : ''}`;
   navPill();
   if (S.view === 'site' && S.tab === 'maqueta' && S.site && !S.falta) mountMaq();
   if (S.view === 'site' && S.tab === 'doc' && S.site && (staff() || S.qr === S.site.id) && !S.falta) mountDoc();
   if (S.view === 'sim' && S.sim && staff() && !S.falta) mountSim();
-  if (S.view === 'integ' && staff() && !S.falta && S.itab !== 'marcas') mountHerr();
+  if (S.view === 'herr' && staff() && !S.falta) mountHerr();
   if (S.modal === 'newsite') { const f = $('#ns_name'); if (f) f.focus(); }
 }
 function faltaView() { return `<div class="wrap"><div class="head"><div><h1>Falta preparar la base</h1><p>La cuenta funciona, pero en Supabase todavía no están las tablas de Ondi.</p></div></div>
@@ -1309,11 +1335,25 @@ document.addEventListener('toggle', e => { const d = e.target; if (d.matches && 
 function bEstado(b) { const k = claveDe('', b.k); if (b.ready) return k ? ['ok', 'Funcionando'] : ['off', 'Falta la clave']; if (b.k === 'sonoff') return ['warn', 'Falta la cuenta de eWeLink']; return ['info', 'Con el Agente Ondi']; }
 const CHEV = '<svg class="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
 /* Integraciones: las marcas y sus claves, y las herramientas para técnicos (herramientas.js) */
-const ITABS = [['marcas', 'Marcas'], ['escaneo', 'Escaneo de red'], ['calor', 'Mapa de calor'], ['wifi', 'Wifi predictivo'], ['camaras', 'Cámaras']];
-function integView() { const t = ITABS.some(x => x[0] === S.itab) ? S.itab : (S.itab = 'marcas');
-  return `<div class="wrap${t === 'marcas' ? '' : ' wide'}"><div class="head"><div><h1>Integraciones</h1><p>Las marcas que lee Ondi y las herramientas para trabajar en la red del cliente.</p></div></div>
-    <div class="stabs" style="margin-bottom:16px">${ITABS.map(([k, n]) => `<button data-itab="${k}" aria-pressed="${t === k}">${n}</button>`).join('')}</div>${t === 'marcas' ? falta11() + marcasView() : `<div id="herbox" data-h="${t}"><div class="card empty">Cargando…</div></div>`}</div>`; }
-const herr = () => window.OndiHerr ? Promise.resolve() : (herr.p = herr.p || new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'herramientas.js?v=7'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }));
+function integView() {
+  return `<div class="wrap"><div class="head"><div><h1>Integraciones</h1><p>Las marcas que lee Ondi: enlazá la controladora o la nube del cliente y Ondi trae sus equipos, con su estado en vivo.</p></div></div>${falta11() + marcasView()}</div>`; }
+// Herramientas (10/12): Ondi Scanner en grande y después las herramientas que lo usan, que todavía están en desarrollo
+const HTABS = [['escaneo', 'Escaneo de red', IC.radar], ['consola', 'Consola', IC.term], ['calor', 'Mapa de calor', IC.ondas], ['wifi', 'Wifi predictivo', IC.ondas], ['camaras', 'Cámaras', IC.sim]];
+const SCV = { v: null };
+function scannerHero() { const ua = navigator.userAgent, movil = /iPhone|iPad|iPod|Android/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), mac = !movil && /Mac/i.test(navigator.platform || ua), D = '../scanner/descargas/';
+  if (SCV.v === null) { SCV.v = ''; fetch(D + 'version.json', { cache: 'no-store' }).then(r => r.json()).then(j => { SCV.v = j.version || ''; const e = $('#scver'); if (e && SCV.v) e.textContent = 'Versión ' + SCV.v; }).catch(() => {}); }
+  const bW = `<a class="btn${!mac && !movil ? ' pri' : ''}" href="${D}OndiScanner.exe" download>Bajar para Windows</a>`, bM = `<a class="btn${mac ? ' pri' : ''}" href="${D}OndiScanner-Mac.zip" download>Bajar para Mac</a>`;
+  const usos = [[IC.radar, 'Recorre la red del cliente', 'Quién responde, la marca por la MAC y qué servicios tiene abiertos. Lo que encuentra se suma al cliente con un toque.'], [IC.ondas, 'Mide el wifi caminando', 'Toma la señal punto por punto y arma el mapa de calor sobre el plano.'], [IC.term, 'Ping y traceroute', 'Desde la laptop del técnico, sin abrir otra terminal.']];
+  return `<section class="schero"><div class="schero-t"><div class="schero-n"><span class="schero-ic">${IC.radar}</span><div><h2>Ondi Scanner</h2><small id="scver">${SCV.v ? 'Versión ' + esc(SCV.v) : 'Para Windows y Mac'}</small></div></div>
+    <p class="schero-p">El programa gratis para la laptop del técnico. El navegador solo no puede recorrer la red del cliente ni leer el wifi: Ondi Scanner sí, y le pasa todo a Ondi. Se baja una vez y no se instala nada.</p>
+    <ul class="schero-u">${usos.map(([i, t, d]) => `<li>${i}<span><b>${t}</b>${d}</span></li>`).join('')}</ul>
+    <div class="schero-b">${movil ? `<p class="muted" style="margin:0">Se usa en la laptop: abrí Ondi en una compu con Windows o Mac para bajarlo.</p>` : mac ? bM + bW : bW + bM}<a class="lnk" href="../scanner/" target="_blank" rel="noopener">Qué es y cómo se abre</a></div></div>
+    <div class="schero-f" aria-hidden="true"><img class="cl" src="../scanner/img/scanner-light.jpg" alt="" loading="lazy" width="1600" height="1000"><img class="os" src="../scanner/img/scanner-dark.jpg" alt="" loading="lazy" width="1600" height="1000"></div></section>`; }
+function herrView() { const t = HTABS.some(x => x[0] === S.htab) ? S.htab : (S.htab = 'escaneo');
+  return `<div class="wrap wide"><div class="head"><div><h1>Herramientas</h1><p>Para trabajar en la red del cliente, en el lugar.</p></div></div>${scannerHero()}
+    <div class="hsec"><h2>Las herramientas</h2><span class="pill">En desarrollo</span></div><p class="muted hsec-p">Usan Ondi Scanner para llegar a la red. Todavía les falta: si algo no anda o no está, avisanos.</p>
+    <div class="htabs" role="group" aria-label="Herramienta">${HTABS.map(([k, n, i]) => `<button data-htab="${k}" aria-pressed="${t === k}">${i}<span>${n}</span></button>`).join('')}</div><div id="herbox" data-h="${t}"><div class="card empty">Cargando…</div></div></div>`; }
+const herr = () => window.OndiHerr ? Promise.resolve() : (herr.p = herr.p || new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'herramientas.js?v=8'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }));
 function mountHerr() { herr().then(() => window.OndiHerr.montar({ S, SB, orgId, toast, errTxt, render })).catch(() => { const b = $('#herbox'); if (b) b.innerHTML = '<div class="card empty"><b>No se pudo cargar</b><span>Revisá la conexión y recargá la página.</span></div>'; }); }
 function marcasView() { const filas = [...BRANDS.map(b => [b.k, b.n, b.c, b.ab]), ['otra', 'Cualquier otra marca', '#5B6670', '+']];
   const est = k => k === 'otra' ? ['info', 'Latido o chequeo'] : bEstado(BR[k]), ok = BRANDS.filter(b => bEstado(b)[1] === 'Funcionando').length;
@@ -1469,7 +1509,7 @@ document.addEventListener('change', async e => {
 const arm = (key) => { if (S.armed === key) { S.armed = null; return true; } S.armed = key; render(); setTimeout(() => { if (S.armed === key) { S.armed = null; render(); } }, 4000); return false; };
 document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[data-fij],[data-vig]')) { e.preventDefault(); e.target.click(); } });
 document.addEventListener('click', async e => { if (S.modal && e.target.matches('[data-closemodal]')) { S.modal = null; render(); return; }
-  const t = e.target.closest('[data-fij],[data-vig],[data-docir],[data-nav],[data-sim],[data-site],[data-tab],[data-do],[data-pick],[data-rm],[data-atab],[data-itab],[data-sidetog],[data-tema],[data-navg],[data-ball],[data-bgo],[data-bfull],[data-probar],[data-goaj],[data-buscar],[data-unlink],[data-probar],[data-sorgref],[data-sorgall],[data-pickorg],[data-al],[data-alf],[data-alref],[data-clif],[data-ctdel],[data-ctav],[data-eqtab],[data-eqf],[data-delkey],[data-manedit],[data-mandel],[data-pf],[data-stab],[data-sin],[data-sout],[data-sgo],[data-sact],[data-snota],[data-srej],[data-repopen],[data-repsug],[data-repsave]'); if (!t || S.auth) return;
+  const t = e.target.closest('[data-fij],[data-vig],[data-docir],[data-nav],[data-sim],[data-site],[data-tab],[data-do],[data-pick],[data-rm],[data-atab],[data-htab],[data-sidetog],[data-tema],[data-navg],[data-ball],[data-bgo],[data-bfull],[data-probar],[data-goaj],[data-buscar],[data-unlink],[data-probar],[data-sorgref],[data-sorgall],[data-pickorg],[data-al],[data-alf],[data-alref],[data-clif],[data-ctdel],[data-ctav],[data-eqtab],[data-eqf],[data-delkey],[data-manedit],[data-mandel],[data-pf],[data-stab],[data-sin],[data-sout],[data-sgo],[data-sact],[data-snota],[data-srej],[data-repopen],[data-repsug],[data-repsave]'); if (!t || S.auth) return;
   if (t.dataset.repopen) { const h = t.dataset.repopen; S.rep[h] = 'cargando'; render(); fn({ accion: 'consola', hostId: h }).then(r => { S.rep[h] = repInit(r); render(); }).catch(er => { S.rep[h] = { error: errTxt(er) }; render(); }); return; }
   if (t.dataset.repsug) { const R = S.rep[t.dataset.repsug], cli = s => (R.sitios.find(x => x.siteId === s) || {}).cliente || ''; R.equipos.forEach(d => { R.sel[d.mac] = cli(d.sugerido); }); render(); return; }
   if (t.dataset.repsave) { const h = t.dataset.repsave, R = S.rep[h]; if (!R || R.saving) return; const asig = {}; R.clientes.forEach(c => { asig[c.id] = []; }); R.equipos.forEach(d => { const v = R.sel[d.mac]; if (v && asig[v]) asig[v].push(d.mac); }); R.saving = true; render();
@@ -1490,7 +1530,7 @@ document.addEventListener('click', async e => { if (S.modal && e.target.matches(
   if (t.dataset.site) return openSite(t.dataset.site, t.dataset.sitetab);
   if (t.dataset.tab) { S.tab = t.dataset.tab; S.manForm = null; render(); return; }
   if (t.dataset.atab) { S.atab = t.dataset.atab; render(); return; }
-  if (t.dataset.itab) { S.itab = t.dataset.itab; render(); return; }
+  if (t.dataset.htab) { S.htab = t.dataset.htab; render(); return; }
   if (t.dataset.bfull != null && t.closest('.brand, .brands')) { e.preventDefault(); S.bfull = t.dataset.bfull || null; document.documentElement.classList.toggle('bfullon', !!S.bfull); render(); return; }
   if (t.dataset.probar) { e.preventDefault(); probar(t.dataset.probar); return; }
   if (t.dataset.sidetog != null) { sideTog(); return; }
@@ -2130,7 +2170,7 @@ document.addEventListener('keydown', e => { if (!e.target.classList || !e.target
 // la dirección guarda dónde se está parado, para que F5 vuelva al mismo lugar (#c/pestaña/rack o #v/sección)
 function navHash() { if (S.auth || !S.user || /type=recovery|access_token/.test(location.hash)) return; let h = '';
   if (S.view === 'site' && S.site) { h = '#c/' + S.tab; const D = S.doc; if (S.tab === 'doc' && D && D.site === S.site.id) { if (D.cid) h += '/' + encodeURIComponent(D.cid); else if (D.caja) h += '/' + encodeURIComponent('caja:' + D.caja); } }
-  else if (S.view && S.view !== 'panel') h = '#v/' + S.view + (S.view === 'ajustes' && S.atab ? '/' + S.atab : S.view === 'integ' && S.itab ? '/' + S.itab : '');
+  else if (S.view && S.view !== 'panel') h = '#v/' + S.view + (S.view === 'ajustes' && S.atab ? '/' + S.atab : S.view === 'herr' && S.htab ? '/' + S.htab : '');
   if ((location.hash || '') !== h) try { history.replaceState(null, '', location.pathname + location.search + h); } catch (e) {} }
 render = (o => function () { const r = o.apply(this, arguments); navHash(); if (S.maqCh && !(S.view === 'site' && S.tab === 'maqueta' && S.site && S.site.id === S.maqChSite)) maqPresFin(); return r; })(render);
 docPaint = (o => function () { const r = o.apply(this, arguments); navHash(); return r; })(docPaint);
