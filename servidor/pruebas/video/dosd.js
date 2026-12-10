@@ -15,9 +15,9 @@ const cabVacio = (cid, nombre) => S.P.evaluate(([cid, nombre]) => { for (const k
     await L.hoja('', '', false); await L.pasar(600);
     await L.rotulo('En el rack vacío: «Importar el mapeo de un rack»', 'Con Editar prendido, a la derecha'); await bajarA('label:has(input[data-r="mapasub"])', 190); await L.quieto(900);
     let s = await L.cen('label:has(input[data-r="mapasub"])'); await L.clic(s[0], s[1], 200); await P.setInputFiles('input[data-r="mapasub"]', path.join(__dirname, 'mapeo-video.xlsx'));
-    for (let i = 0; i < 30 && !(await P.$('[data-r="mapaok"]')); i++) { await real(100); await P.clock.fastForward(20); }
+    for (let i = 0; i < 30 && !(await P.$('[data-r="mapaok"]')); i++) { await real(100); await P.clock.fastForward(20); } L.ev('aparece');
     await bajarA('.red-mapa', 110, 300); await L.rotulo('Ondi lee la planilla y te muestra lo que encontró', 'Equipos, patcheras y bocas con patch cord'); await L.pasar(500); await L.quieto(3400);
-    s = await L.cen('[data-r="mapaok"]'); await L.rotulo('«Cargar al rack»', ''); await L.clic(s[0], s[1], 300); await real(500);
+    s = await L.cen('[data-r="mapaok"]'); await L.rotulo('«Cargar al rack»', ''); await L.clic(s[0], s[1], 300, 'cargar'); await real(500);
     await bajarA('.red-mapa', 110, 300); await L.rotulo('Listo: cada equipo en su U y cada boca con su patch cord', 'Con el largo y el color del cable, y a dónde va cada boca'); await L.pasar(600); await L.quieto(2600);
     for (let i = 0; i < 3; i++) { s = await L.cen('[data-r="zoom"][data-v="0.3"]'); await L.clic(s[0], s[1], 250); } await L.quieto(600);
     // pasar el mouse por el rack: el dibujo resalta por dónde va
@@ -27,20 +27,20 @@ const cabVacio = (cid, nombre) => S.P.evaluate(([cid, nombre]) => { for (const k
     await L.cartel('2', 'Armar un rack desde cero', 'Elegís los equipos del catálogo y quedan en su lugar');
     await L.rotulo('Tocá un equipo del catálogo', 'Queda en la primera U libre, de arriba hacia abajo'); await L.quieto(1300);
     for (const [k, t] of [['pc24', 0], ['org', 0], ['sw24', 1], ['org', 0], ['pc24', 0], ['org', 0], ['sw24', 0], ['ups', 2]]) { if (!(await P.$(`[data-r="addc"][data-v="${k}"]`))) { console.log('no está en el catálogo a la vista:', k); continue; }
-      await bajarA(`[data-r="addc"][data-v="${k}"]`, 260, 250); const s = await L.cen(`[data-r="addc"][data-v="${k}"]`); await L.clic(s[0], s[1], 380);
+      await bajarA(`[data-r="addc"][data-v="${k}"]`, 260, 250); const s = await L.cen(`[data-r="addc"][data-v="${k}"]`); await L.clic(s[0], s[1], 380, k === 'ups' ? 'equipo-pesado' : 'equipo');
       if (t === 1) await L.rotulo('Patcheras, organizadores, switches, UPS…', 'Más de 200 equipos, con marcas y modelos reales'); if (t === 2) await L.rotulo('Lo pesado, abajo', 'Y la revisión te avisa si algo quedó mal ubicado'); }
     await L.quieto(1600);
     // elegir el switch y ponerle nombre
     const sw = await P.evaluate(() => { const e = document.querySelector('[data-it="sw241"]'); if (!e) return null; const q = e.getBoundingClientRect(); return [q.left + q.width * 0.2, q.top + q.height / 2]; });
     if (sw) { await L.rotulo('Tocá un equipo para ver y editar sus datos', 'Nombre, modelo, IP, puertos, VLAN…'); await L.clic(sw[0], sw[1], 500); const inp = 'input[data-o="it"][data-k="name"]';
-      if (await P.$(inp)) { await bajarA(inp, 200, 300); const s = await L.cen(inp); await L.clic(s[0], s[1], 200); for (const ch of 'SW-OFICINA-1') { await P.keyboard.type(ch); await L.cuadro(); await L.cuadro(); } await P.keyboard.press('Tab'); await L.pasar(500); } await L.quieto(1800); }
+      if (await P.$(inp)) { await bajarA(inp, 200, 300); const s = await L.cen(inp); await L.clic(s[0], s[1], 200); for (const ch of 'SW-OFICINA-1') { L.ev('tecla'); await P.keyboard.type(ch); await L.cuadro(); await L.cuadro(); } L.ev('ajuste'); await P.keyboard.press('Tab'); await L.pasar(500); } await L.quieto(1800); }
     await L.rotulo('', ''); await L.pasar(500); }
   if (cual === 'fibra') { await P.evaluate(() => { __V.fit = true; OndiRed.pintar(document.getElementById('box'), __H, __V); }); await real(300); await L.pausar(); await L.capa();
     await L.cartel('5', 'Editar lo que ya está', 'Cambiar conectores, mover equipos, corregir un cable');
     await L.rotulo('La patchera de fibra: de LC a SC, y cuántos conectores tiene', 'Tocás la patchera y elegís en «Conectores»'); await L.quieto(900);
     const g = await P.evaluate(() => { const e = document.querySelector('[data-it="ff"]'); const q = e.getBoundingClientRect(); return [q.left + q.width * 0.25, q.top + q.height / 2]; }); await L.clic(g[0], g[1], 500);
     if (!(await P.$('select[data-k="fcon"]'))) { await P.evaluate(() => { __V.sel = ['ff']; OndiRed.pintar(document.getElementById('box'), __H, __V); }); await L.pasar(200); }
-    await bajarA('select[data-k="fcon"]', 230); let s = await L.cen('select[data-k="fcon"]'); await L.clic(s[0], s[1], 250); await P.selectOption('select[data-k="fcon"]', 'SC/APC'); await L.pasar(500); await L.quieto(900);
-    await bajarA('select[data-k="fon"]', 230, 200); s = await L.cen('select[data-k="fon"]'); await L.clic(s[0], s[1], 250); await P.selectOption('select[data-k="fon"]', '12'); await L.pasar(500);
+    await bajarA('select[data-k="fcon"]', 230); let s = await L.cen('select[data-k="fcon"]'); await L.clic(s[0], s[1], 250); L.ev('ajuste'); await P.selectOption('select[data-k="fcon"]', 'SC/APC'); await L.pasar(500); await L.quieto(900);
+    await bajarA('select[data-k="fon"]', 230, 200); s = await L.cen('select[data-k="fon"]'); await L.clic(s[0], s[1], 250); L.ev('ajuste'); await P.selectOption('select[data-k="fon"]', '12'); await L.pasar(500);
     await L.rotulo('Los patch cords y las fibras que ya estaban, quedan', 'Y si algo quedaría afuera, Ondi no te deja y te dice qué sacar'); await L.quieto(3600); await L.rotulo('', ''); await L.pasar(500); }
   await L.cerrar(x, cual); })().catch(e => { console.error(e); process.exit(1); });
