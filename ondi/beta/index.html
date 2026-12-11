@@ -448,7 +448,7 @@ html.navmini .side{padding-left:6px;padding-right:6px}html.navmini .side .nav bu
 html.navmini .app{grid-template-columns:104px minmax(0,1fr)}
 html.navmini .side{padding:14px 8px 10px}
 html.navmini .sidehead{flex-direction:column;gap:10px;padding:0}
-html.navmini .tema{justify-content:center;padding:9px 0}html.navmini .tema span,html.navmini .tema .sw,html.navmini .yo-t,html.navmini .yo .salir{display:none}
+html.navmini .tema{justify-content:center;padding:9px 0}html.navmini .tema span,html.navmini .tema .sw,html.navmini .tema ut-riel,html.navmini .yo-t,html.navmini .yo .salir{display:none}
 html.navmini .side .side-foot{display:grid}html.navmini .yo{justify-content:center;padding:6px 0 2px}
 /* tablero de clientes: tarjetas que se acomodan arrastrando */
 .clist{position:relative;display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
@@ -581,6 +581,7 @@ th{font-size:12.5px}
 @media (max-width:900px){.schero{grid-template-columns:minmax(0,1fr);padding:22px 0 0 20px;gap:18px}.schero-t{padding:0 20px 0 0}.schero-f img{width:100%}.schero-n h2{font-size:24px}}
 </style>
 <script src="../../idiomas.js?v=2" data-app="ondi" data-v="3"></script>
+<script src="../../tema.js?v=1"></script>
 </head>
 <body>
 <div class="beta">Versión de prueba de Ondi<span class="long"> con cuentas · lo que cargues acá queda guardado de verdad</span></div>
@@ -2155,7 +2156,7 @@ function navPill() { const nav = document.querySelector('.side .nav'), pl = nav 
   pl.animate([k(a0, de[3], de[1], de[2]), { ...k(m0, m1 - m0, to[1], to[2]), offset: 0.62 }, k(b0, to[3], to[1], to[2])], { duration: 550, easing: 'cubic-bezier(.22,1,.36,1)' }); }
 // modo noche: el interruptor de abajo del menú; sin elegir, sigue a la computadora
 function temaOscuro() { const t = document.documentElement.dataset.theme; return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; }
-function temaBtn() { const on = temaOscuro(); return `<button class="tema" data-tema role="switch" aria-checked="${on}" title="Modo noche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><span>Modo noche</span><i class="sw" aria-hidden="true"></i></button>`; }
+function temaBtn() { const on = temaOscuro(); return `<button class="tema" data-tema role="switch" aria-checked="${on}" title="Modo noche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><span>Modo noche</span>${window.utTema ? utTema.riel({ chico: true }) : '<i class="sw" aria-hidden="true"></i>'}</button>`; }
 function temaPoner(t) { const R = document.documentElement; if (t) R.dataset.theme = t; else delete R.dataset.theme; try { localStorage.setItem('ondi.tema', t || ''); } catch (x) {} document.querySelectorAll('[data-tema]').forEach(b => b.setAttribute('aria-checked', String(temaOscuro()))); }
 function nombreYo() { const m = (S.user && S.user.user_metadata) || {}; return m.name || m.full_name || ((S.user && S.user.email) || '').split('@')[0]; }
 function inicial() { return (nombreYo().trim()[0] || '?').toUpperCase(); }
