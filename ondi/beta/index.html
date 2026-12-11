@@ -579,12 +579,40 @@ th{font-size:12.5px}
 .htabs button svg{width:18px;height:18px}.htabs button:hover{color:var(--ink);border-color:var(--accent)}
 .htabs button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
 @media (max-width:900px){.schero{grid-template-columns:minmax(0,1fr);padding:22px 0 0 20px;gap:18px}.schero-t{padding:0 20px 0 0}.schero-f img{width:100%}.schero-n h2{font-size:24px}}
+
+/* demostración: simulacro de caída arriba de la maqueta */
+#simc:empty{display:none}
+.simw .maq{height:calc(100vh - 330px);height:calc(100dvh - 330px)}
+@media (min-width:861px) and (max-height:900px){.simw .head{margin-bottom:10px}.simw .head p{display:none}.simw .head h1{font-size:28px}.simw .crumb{margin-bottom:2px}.simw .maq{height:calc(100dvh - 250px);min-height:340px}.simc{margin-bottom:10px;padding:10px 12px}}
+.simc{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:0 0 12px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+.simc-t{display:grid;gap:2px;flex:1 1 300px;min-width:0}.simc-t b{font-size:15px}.simc-t span{color:var(--muted);font-size:13.5px}
+.simc-f{display:flex;gap:8px;flex:1 1 340px;min-width:0}.simc-f select{flex:1;min-width:0;height:38px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 10px}.simc-f .btn{flex:none}
+.simc.on{display:grid;gap:8px;border-color:color-mix(in srgb,var(--crit) 40%,var(--line));background:linear-gradient(color-mix(in srgb,var(--crit) 6%,transparent),transparent 70%),var(--surface)}
+.simc-al{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}.simc-q{display:grid;flex:1 1 220px;min-width:0}.simc-q b{font-size:15.5px}.simc-q small{color:var(--muted);font-size:12.5px}
+.simc-a{display:flex;flex-wrap:wrap;gap:6px}.simc-c{margin:0;font-size:14px}.simc-c b{color:var(--crit)}
+.simc-l{display:flex;flex-wrap:wrap;gap:5px}.simc-l span{font:500 12px/1 var(--f-mono);padding:5px 8px;border-radius:8px;background:var(--warn-soft);color:var(--warn)}
+@media (max-width:640px){.simc{padding:10px 12px}.simc-t span{display:none}.simc-f{flex-basis:100%}.simc-a .btn{flex:1 1 auto}.simc-l{max-height:62px;overflow:auto}}
+/* informe del mes: una hoja blanca (igual de día y de noche, como va a salir impresa) */
+.modal > div.infdlg{width:min(860px,100%);padding:0;gap:0}
+.infbar{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:14px 18px;background:var(--surface);border-bottom:1px solid var(--line)}.infbar h2{font-size:19px!important}.infbar select{height:36px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 10px;max-width:100%}.infbar .grow{flex:1}.infbar .cpk-b{width:auto;flex:0 1 300px;max-width:100%;height:38px}.simc-f .cpk-b{flex:1 1 auto;width:auto;max-width:none;height:40px}
+.infprev{padding:18px;background:var(--sunken)}
+.inf{--i-ink:#141a21;--i-mut:#5a6573;--i-line:#dfe4ea;--i-ac:#0a7fa3;background:#fff;color:var(--i-ink);border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.12);padding:28px 30px;font-size:13.5px;color-scheme:light}
+.inf-h{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;border-bottom:2px solid var(--i-ink);padding-bottom:12px}.inf-h small{color:var(--i-mut);font-weight:600;letter-spacing:.02em}.inf-h h2{margin:2px 0;font-size:24px;letter-spacing:-.02em;color:var(--i-ink)}.inf-h p{margin:0;color:var(--i-mut)}
+.inf-m{font-family:var(--f-display);font-weight:800;font-size:20px;letter-spacing:-.04em;color:var(--i-ac)}
+.inf-k{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0 6px}.inf-k div{border:1px solid var(--i-line);border-radius:10px;padding:10px 12px;display:grid;gap:2px}.inf-k b{font-size:22px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.inf-k span{color:var(--i-mut);font-size:12px}.inf-k .bien b{color:#1d8a4c}.inf-k .mal b{color:#b67a00}
+.inf h3{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--i-mut);margin:18px 0 8px}
+.inf-g{width:100%;height:auto;display:block}.inf-g rect{fill:#cf3434}.inf-g rect.cero{fill:#d8dee5}.inf-g text{font:11px var(--f-body);fill:var(--i-mut)}
+.inf-t{width:100%;border-collapse:collapse;font-size:12.5px}.inf-t th{text-align:left;color:var(--i-mut);font-weight:600;border-bottom:1px solid var(--i-line);padding:5px 6px}.inf-t td{border-bottom:1px solid var(--i-line);padding:5px 6px}.inf-t .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.inf-n{color:var(--i-mut);margin:6px 0 0}.inf-f{margin-top:18px;padding-top:10px;border-top:1px solid var(--i-line);color:var(--i-mut);font-size:11.5px}
+@media (max-width:640px){.infprev{padding:8px}.inf{padding:18px 14px}.inf-k{grid-template-columns:1fr 1fr}.inf-h h2{font-size:20px}.caidas th:nth-child(3),.caidas td:nth-child(3){display:none}.inf-g text{font-size:19px}}
+#infprint{display:none}
+@media print{html.imprime body > *:not(#infprint){display:none!important}html.imprime #infprint{display:block}html.imprime,html.imprime body{background:#fff!important}html.imprime .inf{box-shadow:none;border-radius:0;padding:0}html.imprime .inf-g{max-height:45mm}html.imprime .inf-t tr{break-inside:avoid}@page{margin:14mm}}
 </style>
 <script src="../../idiomas.js?v=2" data-app="ondi" data-v="3"></script>
 <script src="../../tema.js?v=2"></script>
 </head>
 <body>
-<div class="beta">Versión de prueba de Ondi<span class="long"> con cuentas · lo que cargues acá queda guardado de verdad</span></div>
+<div class="beta" id="betab">Versión de prueba de Ondi<span class="long"> con cuentas · lo que cargues acá queda guardado de verdad</span></div>
 <div id="root"></div>
 <div class="toast" id="toast" hidden role="status"></div>
 <script>
@@ -620,7 +648,8 @@ const IC = {
   volver: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg>',
   plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
   full: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
-  ref: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>'
+  ref: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>',
+  doc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 17v-3M12 17v-6M15 17v-2"/></svg>'
 };
 // Simulación: clientes inventados (no son de nadie, no usan equipos reales y no se guardan). Sus maquetas son escenas inventadas del motor (ondi/escenas/).
 const SIMS = [{ id: 'parque', n: 'Parque Logístico Norte', d: 'Ruta 1, km 24 · 8 galpones con andenes', r: 'Logística' },
@@ -793,8 +822,8 @@ async function fn(body) { const r = await SB.functions.invoke('ondi-unifi', { bo
   if (r.data && r.data.error) throw { message: r.data.error }; return r.data; }
 
 /* ---------- demostración: sin cuenta, solo los parques inventados (lo que se cambia no se guarda) ---------- */
-function demoEntrar() { S.demo = true; S.auth = ''; S.msg = ''; S.user = { id: 'demo', email: 'demostración', user_metadata: { name: 'Demostración' } }; S.ctxs = [{ kind: 'org', role: 'owner', name: 'Instaladora de demostración', org: 'demo', key: 'demo' }]; S.ctx = S.ctxs[0]; S.sites = []; S.view = 'sim'; S.sim = ''; try { history.replaceState(null, '', location.pathname + '#demo'); } catch (e) {} render(); }
-function demoSalir() { S.demo = false; S.user = null; S.ctxs = []; S.ctx = null; try { history.replaceState(null, '', location.pathname); } catch (e) {} showAuth('login'); }
+function demoEntrar() { S.demo = true; S.auth = ''; S.msg = ''; S.user = { id: 'demo', email: 'demostración', user_metadata: { name: 'Demostración' } }; S.ctxs = [{ kind: 'org', role: 'owner', name: 'Instaladora demo', org: 'demo', key: 'demo' }]; S.ctx = S.ctxs[0]; S.sites = []; S.al = undefined; S.simC = null; S.demoAl = null; S.view = 'panel'; S.sim = ''; try { history.replaceState(null, '', location.pathname + '#demo'); } catch (e) {} render(); demoCargar(); }
+function demoSalir() { S.demo = false; S.user = null; S.ctxs = []; S.ctx = null; S.sites = []; S.al = undefined; S.simC = null; S.demoAl = null; try { history.replaceState(null, '', location.pathname); } catch (e) {} showAuth('login'); }
 
 /* ---------- pantallas ---------- */
 // barra de arriba (en la compu), como en Kliva y Olumi: dónde estás y un buscador de todo (clientes, racks y secciones) con Ctrl K o ⌘K
@@ -818,11 +847,12 @@ document.addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.ke
   else if (e.key === 'Enter') { e.preventDefault(); topIr(L[S.topI || 0]); } else if (e.key === 'Escape') { e.target.value = ''; topPintar(); e.target.blur(); } });
 document.addEventListener('click', e => { const b = e.target.closest('[data-topi]'); if (b) { topIr((S.topL || [])[+b.dataset.topi]); return; } if (!e.target.closest('.topq,.topr')) { const r = $('#topr'); if (r) r.hidden = true; } });
 function render() {
+  { const bb = $('#betab'); if (bb) bb.innerHTML = S.demo ? 'Demostración de Ondi<span class="long"> · clientes inventados: nada de lo que ves es real y nada se guarda</span>' : 'Versión de prueba de Ondi<span class="long"> con cuentas · lo que cargues acá queda guardado de verdad</span>'; }
   if (S.auth) { $('#root').innerHTML = authView(); return; }
   const ctxSel = `<select id="ctxsel" aria-label="Empresa o cliente">${S.ctxs.map(c => `<option value="${esc(c.key)}" ${c === S.ctx ? 'selected' : ''}>${esc(c.name)}${c.kind === 'acc' ? ' · ' + esc(c.sub) : ''}</option>`).join('')}</select>`;
   const navItems = staff() ? [['panel', 'Panel', IC.panel], ['clientes', 'Clientes', IC.sites], ['docs', 'Documentación', IC.rack], ['herr', 'Herramientas', IC.herr], ['integ', 'Integraciones', IC.integ], ['sim', 'Simulación', IC.sim], ['pedidos', 'Pedidos' + (S.pedN ? ` <em class="nb">${S.pedN}</em>` : ''), IC.ped], ['ajustes', 'Ajustes', IC.cog]] : [['clientes', 'Mi sitio', IC.sites], ['ayuda', 'Ayuda', IC.ped]];
   if (S.super) navItems.push(['super', 'Unity Tech', IC.shield]);
-  if (S.demo) navItems.splice(0, navItems.length, ['sim', 'Demostración', IC.sim]);
+  if (S.demo) navItems.splice(0, navItems.length, ['panel', 'Panel', IC.panel], ['sim', 'Simulación en 3D', IC.sim]);
   const cur = S.view === 'site' ? 'clientes' : S.view;
   const btn = ([k, n, ic]) => `<button data-nav="${k}" ${cur === k ? 'aria-current="page"' : ''}>${ic}<span>${n}</span></button>`, NG = navGrupos(), por = k => navItems.find(x => x[0] === k);
   const grupo = (id, t, ks) => { const its = ks.map(por).filter(Boolean); if (!its.length) return ''; const ab = S.mini || NG[id] !== false; return `<button class="navg" data-navg="${id}" aria-expanded="${ab}"><span>${t}</span><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="navgb" data-navgb="${id}"${ab ? '' : ' hidden'}>${its.map(btn).join('')}</div>`; };
@@ -858,14 +888,14 @@ const resumen = st => (st.data && st.data.resumen) || null;
 /* alertas: cada caída se registra una vez · Nueva → Notificada (ticket en Olumi) → Atendida → Cerrada */
 const AL_E = { nueva: ['Nueva', 'down'], notificada: ['Notificada', 'warn'], atendida: ['Atendida', 'info'], cerrada: ['Cerrada', 'off'] };
 const alAb = () => ((S.al && S.al.list) || []).filter(x => (x.estado === 'nueva' || x.estado === 'notificada') && (!x.site_id || !S.sites || vigila(S.sites.find(st => st.id === x.site_id) || {})));
-async function loadAlertas() { if (S.alBusy) return; S.alBusy = true; const r = await SB.rpc('ondi_alertas_lista', { o: orgId(), dias: 30 }); S.alBusy = false;
+async function loadAlertas() { if (S.demo) { S.sites = demoSitios(); S.al = { list: demoAlertas(), at: new Date() }; if (S.view === 'panel') render(); return; } if (S.alBusy) return; S.alBusy = true; const r = await SB.rpc('ondi_alertas_lista', { o: orgId(), dias: 30 }); S.alBusy = false;
   S.al = r.error ? (faltaSQL(r.error) ? { falta: true, list: [] } : { err: errTxt(r.error), list: [] }) : { list: r.data || [], at: new Date() }; if (S.view === 'panel') render(); }
-setInterval(() => { if (S.auth && S.view === 'panel' && !document.hidden && staff()) loadAlertas(); }, 60000);
+setInterval(() => { if (!S.auth && !S.demo && S.view === 'panel' && !document.hidden && staff()) loadAlertas(); }, 60000);
 const durTxt = (a, b) => { const m = Math.max(0, Math.round(((b ? new Date(b) : new Date()) - new Date(a)) / 60000)); return m < 60 ? m + ' min' : m < 1440 ? Math.floor(m / 60) + ' h ' + (m % 60) + ' min' : Math.floor(m / 1440) + ' d ' + Math.floor((m % 1440) / 60) + ' h'; };
 const hhmm = d => new Date(d).toLocaleString('es-UY', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 function alertasCard() { if (!staff()) return '';
   if (S.al === undefined) { S.al = null; setTimeout(loadAlertas, 0); }
-  const head = `<div class="pad" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-bottom:6px"><div><h2 style="margin:0">Alertas</h2><p class="muted" style="margin:2px 0 0;font-size:13px">Cada caída se registra una sola vez. Levantás el ticket en Olumi y la seguís hasta cerrarla.</p></div><span class="acts"><span class="muted" style="font-size:13px">${S.al && S.al.at ? 'Leído ' + ago(S.al.at) : ''}</span><button class="btn sm" data-alref="1">${IC.ref}Actualizar</button></span></div>`;
+  const head = `<div class="pad" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-bottom:6px"><div><h2 style="margin:0">Alertas</h2><p class="muted" style="margin:2px 0 0;font-size:13px">Cada caída se registra una sola vez. Levantás el ticket en Olumi y la seguís hasta cerrarla.</p></div><span class="acts"><span class="muted" style="font-size:13px">${S.al && S.al.at ? 'Leído ' + ago(S.al.at) : ''}</span><button class="btn sm" data-do="informe" title="Disponibilidad, caídas y tiempo de arreglo de un cliente, para imprimir o mandar en PDF">${IC.doc}Informe del mes</button>${S.demo ? '' : `<button class="btn sm" data-alref="1">${IC.ref}Actualizar</button>`}</span></div>`;
   if (!S.al) return `<div class="card" style="margin-bottom:18px">${head}<p class="pad muted">Cargando…</p></div>`;
   if (S.al.falta) return `<div class="card" style="margin-bottom:18px">${head}<div class="pad"><div class="warnbox">Las alertas se prenden con la actualización del servidor (ondi-1.3). Cuando esté, acá vas a ver cada caída con su estado.</div></div></div>`;
   if (S.al.err) return `<div class="card" style="margin-bottom:18px">${head}<div class="pad"><div class="err">${esc(S.al.err)}</div></div></div>`;
@@ -879,6 +909,7 @@ function alertasCard() { if (!staff()) return '';
   const ed = editor();
   const act = x => { const b = (k, n, cls = '') => `<button class="btn sm ${cls}" data-al="${k}" data-id="${x.id}">${n}</button>`;
     if (!ed) return '';
+    if (S.demo) return x.estado === 'nueva' && x.id === 9999 ? `<button class="btn sm pri" data-sim="${esc(String(x.site_id).slice(4))}">Ver la causa en 3D</button>` : '';
     if (x.estado === 'nueva') return b('ticket', 'Levantar ticket en Olumi', 'pri') + b('atendida', 'Atendida') + b('cerrada', 'Cerrar') + `<button class="btn sm ghost" data-al="silenciar" data-id="${x.id}" title="No registrar más caídas de este equipo">Silenciar</button>`;
     if (x.estado === 'notificada') return b('atendida', 'Atendida') + b('cerrada', 'Cerrar');
     if (x.estado === 'atendida') return b('cerrada', 'Cerrar');
@@ -887,7 +918,7 @@ function alertasCard() { if (!staff()) return '';
       <div class="alm"><b>${esc(x.equipo)}</b><small>${esc(x.cliente || '')} · ${esc(EQT[EQ_T(x)] || 'Equipo')}${x.modelo ? ' · ' + esc(x.modelo) : ''}${x.ip ? ' · <span class="mono">' + esc(x.ip) + '</span>' : ''}</small></div>
       <div class="ald"><b>${x.volvio ? 'Caído ' + durTxt(x.desde, x.volvio) : x.estado === 'nueva' || x.estado === 'notificada' ? 'Caído hace ' + durTxt(x.desde) : 'Duró ' + durTxt(x.desde, x.volvio || x.cerrada)}</b><small>desde ${hhmm(x.desde)}${x.volvio ? ' · volvió ' + hhmm(x.volvio) : ''}${x.silenciado ? ' · silenciado' : ''}</small></div>
       <div class="alt">${x.ticket_numero ? `<span class="tag">${esc(x.ticket_numero)}${x.ticket_estado ? ' · ' + esc(x.ticket_estado) : ''}</span>` : x.avisada ? '<small class="muted">avisado</small>' : ''}${x.nota ? `<small class="muted">${esc(x.nota)}</small>` : ''}</div>
-      <div class="ala">${act(x)}<button class="btn sm ghost" data-site="${esc(x.site_id)}" data-sitetab="equipos" title="Ver los equipos del cliente">Ver</button></div></div>`).join('');
+      <div class="ala">${act(x)}${S.demo ? '' : `<button class="btn sm ghost" data-site="${esc(x.site_id)}" data-sitetab="equipos" title="Ver los equipos del cliente">Ver</button>`}</div></div>`).join('');
   return `<div class="card" style="margin-bottom:18px">${head}
     <div class="pad" style="padding-top:4px;display:grid;gap:10px"><div class="eqtabs" role="tablist" aria-label="Estado de las alertas">${tabs.map(([k, n]) => `<button role="tab" aria-selected="${f.e === k}" data-alf="e" data-v="${k}">${n} <span>${porE(k).length}</span></button>`).join('')}</div>
       <div class="eqfil"><select data-alf="c" aria-label="Cliente"><option value="">Todos los clientes</option>${clis.map(([id, n]) => `<option value="${esc(id)}" ${f.c === id ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>
@@ -899,7 +930,7 @@ const EQ_T = x => x.tipo && EQT[x.tipo] ? x.tipo : 'otro';
 // elegir los clientes con monitoreo contratado, desde el Panel (la primera vez, o con «Elegir clientes»)
 function vigElegir() { return `<div class="card pad vigsel"><h2>¿A qué clientes les monitoreás la red?</h2><p class="muted">Solo esos aparecen en el Panel, con sus equipos y sus alertas. Los demás siguen en Clientes.</p>
   <div class="vigl">${ordenSitios(S.sites).map(st => `<span class="vig" role="button" tabindex="0" data-vig="${esc(st.id)}" aria-pressed="${vigila(st)}">${esc(st.name)}</span>`).join('')}</div>${S.sites.some(vigila) ? `<button class="btn pri sm" data-do="vigok">Listo</button>` : ''}</div>`; }
-function panelView() { const MS = S.sites.filter(vigila), tot = MS.length, linked = MS.filter(st => linksOf(st).length).length;
+function panelView() { const MS = S.sites.filter(vigila), tot = MS.length, linked = S.demo ? MS.filter(st => resumen(st)).length : MS.filter(st => linksOf(st).length).length;
   const eqs = MS.reduce((a, st) => { const r = resumen(st); return r ? { t: a.t + (r.total || 0), c: a.c + (r.caidos || 0), n: a.n + 1 } : a; }, { t: 0, c: 0, n: 0 });
   const marcas = CLOUD.filter(k => claveDe('', k)).map(k => BR[k].n);
   const hora = new Date().getHours(), saludo = hora < 12 ? 'Buen día' : hora < 20 ? 'Buenas tardes' : 'Buenas noches';
@@ -908,19 +939,22 @@ function panelView() { const MS = S.sites.filter(vigila), tot = MS.length, linke
     const dot = r ? (r.caidos ? 'down' : 'ok') : 'off';
     return `<button class="clrow" data-site="${esc(st.id)}"><span class="n"><b>${esc(st.name)}</b><span>${esc((st.data && st.data.direccion) || BASES[(st.data && st.data.base) || 'vacia'][0])}</span></span>
       <span class="v">${r ? nfmt(r.total) + ' equipos' : '—'}</span><span class="v" style="color:${r && r.caidos ? 'var(--crit)' : 'inherit'}">${r ? nfmt(r.caidos) + ' caídos' : '—'}</span>
-      <span class="v">${l.length ? l.map(k => BR[k].n.split(' ').pop()).join(' · ') : man ? man + ' a mano' : 'Sin enlazar'}</span><span class="pill ${r && r.aviso ? 'warn' : dot}" ${r && r.aviso ? `title="${esc(r.aviso)}"` : ''}>${r && r.aviso ? 'Revisar enlace' : r ? (r.caidos ? 'Con caídos' : 'En orden') : 'Sin datos'}</span></button>`; }).join('');
-  return `<div class="wrap"><div class="head"><div><h1>${saludo}${S.user.user_metadata && S.user.user_metadata.name ? ', ' + esc(S.user.user_metadata.name.split(' ')[0]) : ''}</h1>
-      <p>${!S.sites.length ? 'Empezá dando de alta tu primer cliente.' : tot ? `${tot} ${tot === 1 ? 'cliente' : 'clientes'} con monitoreo contratado, ${linked} en vivo. ${S.sites.length - tot ? `${S.sites.length - tot} más sin monitoreo, en Clientes.` : ''}` : `Elegí a qué clientes les monitoreás la red: solo esos aparecen acá.`}</p></div>
-      <div class="acts">${admin() ? `<button class="btn pri" data-do="newsite">${IC.plus}Nuevo cliente</button>` : ''}</div></div>
+      <span class="v">${S.demo ? 'Simulación' : l.length ? l.map(k => BR[k].n.split(' ').pop()).join(' · ') : man ? man + ' a mano' : 'Sin enlazar'}</span><span class="pill ${r && r.aviso ? 'warn' : dot}" ${r && r.aviso ? `title="${esc(r.aviso)}"` : ''}>${r && r.aviso ? 'Revisar enlace' : r ? (r.caidos ? 'Con caídos' : 'En orden') : 'Sin datos'}</span></button>`; }).join('');
+  if (S.demo && !S.sites.length) return `<div class="wrap"><div class="head"><div><h1>Panel</h1><p>Armando los clientes inventados…</p></div></div><div class="card pad muted">Cargando…</div></div>`;
+  return `<div class="wrap"><div class="head"><div><h1>${saludo}${!S.demo && S.user.user_metadata && S.user.user_metadata.name ? ', ' + esc(S.user.user_metadata.name.split(' ')[0]) : ''}</h1>
+      <p>${S.demo ? `Así ve Ondi una instaladora con ${tot} clientes. Son inventados: los equipos, las caídas y los tickets también. Probá una caída y mirá cómo te avisa.` : !S.sites.length ? 'Empezá dando de alta tu primer cliente.' : tot ? `${tot} ${tot === 1 ? 'cliente' : 'clientes'} con monitoreo contratado, ${linked} en vivo. ${S.sites.length - tot ? `${S.sites.length - tot} más sin monitoreo, en Clientes.` : ''}` : `Elegí a qué clientes les monitoreás la red: solo esos aparecen acá.`}</p></div>
+      <div class="acts">${S.demo ? `<button class="btn pri" data-sim="parque">${IC.sim}Probá una caída</button>` : admin() ? `<button class="btn pri" data-do="newsite">${IC.plus}Nuevo cliente</button>` : ''}</div></div>
     ${falta11()}
-    ${S.sites.length && (!tot || S.vigSel) && editor() ? vigElegir() : ''}
+    ${S.sites.length && (!tot || S.vigSel) && editor() && !S.demo ? vigElegir() : ''}
     <div class="kpis"><div><b>${tot}</b><span>con monitoreo contratado</span></div><div><b>${linked}</b><span>en vivo</span></div>
       <div><b>${eqs.n ? nfmt(eqs.t) : '—'}</b><span>equipos${eqs.n ? ` · <b style="font-size:inherit;color:${eqs.c ? 'var(--crit)' : 'inherit'}">${nfmt(eqs.c)} caídos</b>` : ''}</span></div>
       <div><b style="color:${alAb().filter(x => x.estado === 'nueva').length ? 'var(--crit)' : 'inherit'}">${S.al && S.al.list ? alAb().length : '—'}</b><span>alertas abiertas${S.al && S.al.list ? ' · ' + alAb().filter(x => x.estado === 'nueva').length + ' sin ticket' : ''}</span></div></div>
     ${alertasCard()}
-    <div class="grid2"><div class="card"><div class="pad" style="padding-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0">Clientes con monitoreo</h2>${editor() && tot && !S.vigSel ? '<button class="btn sm" data-do="vigsel">Elegir clientes</button>' : ''}${tot ? `<span class="seg">${[['', 'Todos'], ['caidos', 'Con caídos'], ['orden', 'En orden'], ['sin', 'Sin datos']].map(([v, n]) => `<button aria-pressed="${cf === v}" data-clif="${v}">${n}</button>`).join('')}</span>` : ''}</div>${tot && !rows ? '<p class="pad muted" style="margin:0">Ningún cliente con ese filtro.</p>' : ''}${rows || `<div class="empty"><b>Todavía no hay clientes</b><span>${admin() ? 'Creá el primero: podés arrancar con la maqueta en blanco o desde un plano.' : 'Un administrador tiene que crearlos.'}</span>${admin() ? `<button class="btn pri" data-do="newsite">${IC.plus}Nuevo cliente</button>` : ''}</div>`}</div>
+    <div class="grid2"><div class="card"><div class="pad" style="padding-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0">Clientes con monitoreo</h2>${editor() && tot && !S.vigSel && !S.demo ? '<button class="btn sm" data-do="vigsel">Elegir clientes</button>' : ''}${tot ? `<span class="seg">${[['', 'Todos'], ['caidos', 'Con caídos'], ['orden', 'En orden'], ['sin', 'Sin datos']].map(([v, n]) => `<button aria-pressed="${cf === v}" data-clif="${v}">${n}</button>`).join('')}</span>` : ''}</div>${tot && !rows ? '<p class="pad muted" style="margin:0">Ningún cliente con ese filtro.</p>' : ''}${rows || `<div class="empty"><b>Todavía no hay clientes</b><span>${admin() ? 'Creá el primero: podés arrancar con la maqueta en blanco o desde un plano.' : 'Un administrador tiene que crearlos.'}</span>${admin() ? `<button class="btn pri" data-do="newsite">${IC.plus}Nuevo cliente</button>` : ''}</div>`}</div>
+      ${S.demo ? `<div style="display:grid;gap:18px;align-content:start"><div class="card pad"><h2>Una alerta, no veinte</h2><p class="muted" style="margin:0 0 10px">Si se cae un switch, no te llegan veinte avisos sueltos: Ondi sigue los cables documentados y te dice cuál es la causa y qué quedó sin acceso.</p><button class="btn" data-sim="parque">Simular una caída en 3D</button></div>
+        <div class="card pad"><h2>Informe del mes</h2><p class="muted" style="margin:0 0 10px">Disponibilidad, caídas y tiempo de arreglo de cada cliente, en una hoja para mandarle en PDF.</p><button class="btn" data-do="informe">${IC.doc}Ver el informe</button></div></div></div></div>` : ''}${S.demo ? '' : `
       <div style="display:grid;gap:18px;align-content:start"><div class="card pad"><h2>Marcas conectadas</h2>${marcas.length ? `<p class="muted" style="margin:0 0 10px">${marcas.map(esc).join(' · ')}</p>` : '<p class="muted" style="margin:0 0 10px">Todavía ninguna. UniFi y Meraki se conectan con una clave; las demás marcas, con el agente.</p>'}<button class="btn" data-goaj="integraciones">Ver integraciones</button></div>
-        <div class="card pad"><h2>Avisos</h2><p class="muted" style="margin:0 0 10px">Elegí quién se entera cuando algo se cae.</p><button class="btn" data-goaj="avisos">Configurar avisos</button></div></div></div></div>`; }
+        <div class="card pad"><h2>Avisos</h2><p class="muted" style="margin:0 0 10px">Elegí quién se entera cuando algo se cae.</p><button class="btn" data-goaj="avisos">Configurar avisos</button></div></div></div></div>`}`; }
 
 /* clientes */
 const vigChip = st => editor() ? `<span class="vig" role="button" tabindex="0" data-vig="${esc(st.id)}" aria-pressed="${vigila(st)}" title="${vigila(st) ? 'Tiene monitoreo contratado: aparece en el Panel. Tocá para sacarlo' : 'No tiene monitoreo contratado: no aparece en el Panel. Tocá para marcarlo'}">${vigila(st) ? 'Monitoreo contratado' : 'Sin monitoreo'}</span>` : (vigila(st) ? '<span class="pill ok">Monitoreo contratado</span>' : '');
@@ -933,6 +967,7 @@ function sitesView() {
     <div class="acts">${admin() ? `<button class="btn pri" data-do="newsite">${IC.plus}Nuevo cliente</button>` : ''}</div></div>${falta11()}
     ${S.sites.length > 1 ? `<p class="ordnota" id="ordnota">Acomodá las tarjetas a tu gusto: arrastralas${matchMedia('(hover: none)').matches ? ' manteniéndolas apretadas' : ''}, o con el teclado Alt y las flechas. El orden es solo tuyo.</p>` : ''}${S.sites.length ? `<div class="clist">${list}</div>` : `<div class="card empty"><b>Todavía no hay clientes</b><span>${admin() ? 'Creá el primero con "Nuevo cliente".' : 'Un administrador de la empresa tiene que crearlos.'}</span></div>`}</div>`; }
 function modalView() {
+  if (S.modal === 'informe') return infModal();
   if (S.modal === 'newsite') return `<div class="modal" data-closemodal><div role="dialog" aria-modal="true" aria-labelledby="mt"><h2 id="mt">Nuevo cliente</h2>
     <form class="form" data-do-f="newsite"><div class="form2"><label class="fld full">Nombre del cliente<input id="ns_name" required maxlength="120" placeholder="Empresa o parque"></label>
       <label class="fld">Razón social <small>(opcional)</small><input id="ns_rs" maxlength="120"></label><label class="fld">Dirección <small>(opcional)</small><input id="ns_dir" maxlength="200"></label></div>
@@ -941,16 +976,97 @@ function modalView() {
   return ''; }
 
 function simView() { const s = SIMS.find(x => x.id === S.sim);
-  if (s) return `<div class="wrap wide"><button class="crumb" data-sim="">${IC.back}Simulación</button><div class="head"><div><h1>${esc(s.n)}</h1><p>${esc(s.d)}. <b>Cliente inventado</b>: nada de lo que ves es real y lo que cambies no se guarda.</p></div>
-    </div><div class="maq" id="maqbox"></div></div>`;
+  if (s) return `<div class="wrap wide simw"><button class="crumb" data-sim="">${IC.back}Simulación</button><div class="head"><div><h1>${esc(s.n)}</h1><p>${esc(s.d)}. <b>Cliente inventado</b>: nada de lo que ves es real y lo que cambies no se guarda.</p></div>
+    </div><div id="simc">${simcHTML()}</div><div class="maq" id="maqbox"></div></div>`;
   return `<div class="wrap"><div class="head"><div><h1>Simulación</h1><p>Clientes inventados para mostrar Ondi o practicar. No son clientes tuyos, no usan equipos reales y lo que cambies no se guarda.</p></div></div>
     <div class="clist">${SIMS.map(x => `<button class="cl" data-sim="${x.id}"><b>${esc(x.n)}</b><span class="muted" style="font-size:13.5px">${esc(x.d)}</span><span class="row"><span class="pill off">Simulación</span><span class="tag">${esc(x.r)}</span></span></button>`).join('')}</div></div>`; }
 async function mountSim() { const s = SIMS.find(x => x.id === S.sim), box = $('#maqbox'); if (!s || !box) return; box.innerHTML = CARGA();
-  let g = null; try { g = await (await fetch(ESCENAS + 'sim-' + s.id + '.json')).json(); } catch (e) {} if (S.sim !== s.id || !$('#maqbox')) return; if (!g || !g.escena) { box.innerHTML = '<div class="empty">No se pudo abrir la simulación. Probá de nuevo.</div>'; return; }
+  const g = await simEscena(s.id); if (S.sim !== s.id || !$('#maqbox')) return; if (!g || !g.escena) { box.innerHTML = '<div class="empty">No se pudo abrir la simulación. Probá de nuevo.</div>'; return; }
   // la documentación de la simulación (racks con sus equipos y conexiones) viene en la misma escena; se mira y se puede tocar, pero no se guarda
   const st = { id: 'sim:' + s.id, sim: true, org_id: null, name: s.n, data: { base: 'motor' } }; S.docPrev[st.id] = docCl(g); S.docT[st.id] = Date.now() + 1e12; S.doc = null;
-  window.__ondiMaqueta = { juego: on => maqJuego(on), state: g, role: 'inst', park: s.n, installer: S.ctx.name, guarda: false, save() {}, abrirDoc: g.cabs ? p => docFlot(st, p) : null, conexion: g.cabs ? p => maqConexion(g, p) : null, editarConexion: g.cabs ? p => maqEditarConexion(st, g, p) : null };
-  box.innerHTML = CARGA() + `<iframe id="maqframe" data-site="sim:${s.id}" src="${MOTOR}" aria-label="Maqueta 3D de ${esc(s.n)} (simulación)" allow="fullscreen"></iframe><button class="maqsalir" data-do="maqfull" title="Salir de pantalla completa" aria-label="Salir de pantalla completa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>`; maqListo($('#maqframe')); }
+  // en vivo de mentira: cada equipo de la maqueta responde (verde) salvo lo que tumba el simulacro de caída
+  for (const p of g.escena.piezas) if (SIM_EQ.includes(p.t)) p.uid = 'sim:' + p.id;
+  window.__ondiMaqueta = { juego: on => maqJuego(on), state: g, role: 'inst', park: s.n, installer: S.ctx.name, guarda: false, save() {}, abrirDoc: g.cabs ? p => docFlot(st, p) : null, conexion: g.cabs ? p => maqConexion(g, p) : null, editarConexion: g.cabs ? p => maqEditarConexion(st, g, p) : null,
+    equipos: async () => ({ at: new Date(), errs: [], list: g.escena.piezas.filter(p => p.uid).map(p => ({ uid: p.uid, marca: 'demo', nombre: p.nombre || p.id, modelo: p.modelo || '', ip: simIP(g, p), estado: simEst(s.id, p.id) })) }) };
+  box.innerHTML = CARGA() + `<iframe id="maqframe" data-site="sim:${s.id}" src="${MOTOR}" aria-label="Maqueta 3D de ${esc(s.n)} (simulación)" allow="fullscreen"></iframe><button class="maqsalir" data-do="maqfull" title="Salir de pantalla completa" aria-label="Salir de pantalla completa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>`; maqListo($('#maqframe'));
+  if (g.cabs) { try { await docRed(); } catch (e) {} } simPintar(); }
+
+/* ---------- demostración viva: clientes inventados con sus equipos en línea, 30 días de caídas inventadas y el simulacro de una caída ----------
+   Nada sale a la red ni se guarda. El simulacro usa la documentación de la escena: tumba un switch y marca «sin acceso» todo lo que cuelga de él (OndiRed.impacto). */
+const SIM_EQ = ['camara', 'ap', 'wifi', 'switch', 'rack', 'gabinete', 'nvr', 'router', 'proveedor', 'sensor', 'ups'];
+// el parque de la beta tiene su copia con las fibras documentadas hilo a hilo (del rack principal a cada galpón): así el simulacro sigue la red entera
+const ESC_SIM = id => (id === 'parque' ? 'escenas/' : ESCENAS) + 'sim-' + id + '.json?v=1';
+async function simEscena(id) { S.simG = S.simG || {}; if (S.simG[id]) return S.simG[id]; try { const g = await (await fetch(ESC_SIM(id))).json(); if (g && g.escena) S.simG[id] = g; return S.simG[id] || null; } catch (e) { return null; } }
+const simIP = (g, p) => { const i = g.escena.piezas.indexOf(p); return '10.20.' + (1 + Math.floor(i / 200)) + '.' + (10 + i % 200); };
+const simEst = (sim, id) => { const C = S.simC; return C && C.sim === sim ? (C.cid === id ? 'offline' : C.afect.has(id) ? 'alerting' : 'online') : 'online'; };
+const simNomIt = it => it.name || ((window.OndiRed && OndiRed.CAT[it.type]) || {}).n || it.type;
+function simH(g) { const P = g.escena.piezas; return { cabs: g.cabs || {}, fibs: g.fibs || [], campo: () => g.campo || [], devs: () => P.filter(p => SIM_EQ.includes(p.t) && p.t !== 'rack' && p.t !== 'gabinete').map(p => ({ id: p.id, nombre: p.nombre || '', t: p.t === 'camara' ? 'cam' : p.t, estado: 'ok' })), reales: () => [], vivo: () => null, sites: () => [] }; }
+const simLugar = (g, cid) => { const p = g.escena.piezas.find(q => q.id === cid); return (p && p.notas) || ((g.cabs || {})[cid] || {}).lugar || ''; };
+// los switches que se pueden tumbar: los que tienen algo colgado, del que más arrastra al que menos
+function simSwitches(g) { if (!window.OndiRed || !g.cabs) return []; const H = simH(g), CAT = OndiRed.CAT, out = [];
+  for (const cid of Object.keys(g.cabs)) for (const it of g.cabs[cid].items || []) { const K = CAT[it.type]; if (!K || !(K.rj || K.sfp) || K.pp || K.mc || ['nvr', 'srv', 'eqx'].includes(K.base || it.type)) continue;
+    const I = OndiRed.impacto(H, cid, it.iid); if (I.total) out.push({ cid, iid: it.iid, nom: simNomIt(it), I }); }
+  return out.sort((a, b) => a.cid.localeCompare(b.cid, 'es', { numeric: true }) || b.I.total - a.I.total); }
+function simCaer(cid, iid) { const s = SIMS.find(x => x.id === S.sim), g = s && (S.simG || {})[s.id]; if (!g || !window.OndiRed) return; const c = (g.cabs || {})[cid], it = c && (c.items || []).find(x => x.iid === iid); if (!it) return;
+  const I = OndiRed.impacto(simH(g), cid, iid), afect = new Set([...I.eq.map(d => d.id), ...I.sw.map(x => x.cid).filter(x => x !== cid)]);
+  S.simC = { sim: s.id, cid, iid, nombre: simNomIt(it) + ' · ' + cid, lugar: simLugar(g, cid), I, afect, desde: new Date() }; demoRehacer(); simVivo(true); }
+function simNormal() { S.simC = null; demoRehacer(); simVivo(false); }
+// el panel de la demostración cuenta la caída simulada (alerta abierta y equipos caídos)
+function demoRehacer() { S.demoAl = null; if (!S.demo) return; S.sites = demoSitios(); S.al = { list: demoAlertas(), at: new Date() }; }
+// la cámara va a la causa desde arriba, con el galpón entero a la vista (lo de alrededor en ámbar)
+function simMirar(M, pz) { M.elegir(pz); try { M.motor.ir({ tx: pz.x || 0, tz: pz.z || 0, d: 150 }); } catch (e) { M.elegir(pz, true); } }
+// la maqueta y la documentación abierta se enteran al momento (sin esperar el minuto de lectura)
+function simVivo(enfocar) { simPintar(); try { const M = $('#maqframe').contentWindow.__maqueta; M.leerEquipos(true); if (enfocar && S.simC) { const pz = M.E.piezas.find(q => q.id === S.simC.cid); if (pz) simMirar(M, pz); } } catch (e) {}
+  const red = $('#maqbox .docflot #docred'); if (red && S.doc && window.OndiRed) OndiRed.pintar(red, red.__red ? red.__red.H : docH(), S.doc.V); }
+function simPintar() { const b = $('#simc'); if (b) b.innerHTML = simcHTML(); }
+function simcHTML() { const s = SIMS.find(x => x.id === S.sim), g = s && (S.simG || {})[s.id]; if (!s || !g || !g.cabs) return ''; if (!window.OndiRed) return '<div class="simc"><span class="muted">Preparando el simulacro de caída…</span></div>';
+  const C = S.simC && S.simC.sim === s.id ? S.simC : null;
+  if (!C) { const L = simSwitches(g); if (!L.length) return '';
+    return `<div class="simc"><div class="simc-t"><b>Probá una caída</b><span>Elegí un equipo y mirá cómo te lo cuenta Ondi: una alerta por la causa, no una por cada equipo.</span></div>
+      <div class="simc-f"><select id="simsw" class="simsel" aria-label="Equipo que se cae">${L.map(x => `<option value="${esc(x.cid + '|' + x.iid)}">${esc(x.cid + ' · ' + x.nom + ' · ' + x.I.total + ' equipos')}</option>`).join('')}</select><button class="btn pri" data-do="simcae">Simular la caída</button></div></div>`; }
+  const I = C.I, n = I.total, ids = [...I.sw.map(x => x.cid + ' · ' + simNomIt(x.it)), ...I.eq.map(d => d.id)];
+  return `<div class="simc on" role="status"><div class="simc-al"><span class="pill down">Caído</span><div class="simc-q"><b>${esc(C.nombre)}</b><small>${esc(C.lugar || s.n)} · no responde desde las ${C.desde.toLocaleTimeString('es-UY', { hour: '2-digit', minute: '2-digit' })}</small></div>
+      <div class="simc-a"><button class="btn sm" data-do="simver">Ver en la maqueta</button><button class="btn sm" data-do="simrack">Abrir el rack</button><button class="btn sm ghost" data-do="simok">Volver a la normalidad</button></div></div>
+    <p class="simc-c"><b>1 alerta, no ${n + 1}.</b> Por esta causa quedan sin acceso ${n} ${n === 1 ? 'equipo' : 'equipos'}: ${esc(OndiRed.impTxt(I))}. En la maqueta, la causa va en rojo y lo que cuelga de ella en ámbar.</p>
+    <div class="simc-l" aria-label="Sin acceso por esta causa">${ids.slice(0, 18).map(x => `<span>${esc(x)}</span>`).join('')}${ids.length > 18 ? `<span>y ${ids.length - 18} más</span>` : ''}</div></div>`; }
+
+// el panel de la demostración: los clientes inventados como si fueran tuyos, con 30 días de caídas inventadas (siempre las mismas)
+function demoSitios() { return SIMS.map(s => { const g = (S.simG || {})[s.id], P = g ? g.escena.piezas.filter(p => SIM_EQ.includes(p.t) && p.t !== 'rack' && p.t !== 'gabinete') : [], sw = g && g.cabs ? Object.values(g.cabs).reduce((a, c) => a + (c.items || []).filter(it => /^(sw|swc|gw|fw|ros)/.test(it.type)).length, 0) : 0;
+  const C = S.simC && S.simC.sim === s.id ? S.simC : null; return { id: 'sim:' + s.id, name: s.n, sim: true, data: { monitoreo: true, direccion: s.d, resumen: g ? { total: P.length + sw, caidos: C ? 1 + C.afect.size : 0 } : null } }; }); }
+function demoAlertas() { if (S.demoAl) return S.demoAl; const L = [], T = { camara: 'cam', ap: 'ap', switch: 'sw', router: 'gw', sensor: 'sen' }; let id = 1, sd = 20261211; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647, hoy = new Date(); hoy.setSeconds(0, 0);
+  for (const s of SIMS) { const g = (S.simG || {})[s.id]; if (!g) continue; const E = g.escena.piezas.filter(p => ['camara', 'ap', 'nvr', 'router', 'sensor', 'switch'].includes(p.t)); if (!E.length) continue;
+    for (let i = 0, n = 3 + Math.floor(rnd() * 5); i < n; i++) { const p = E[Math.floor(rnd() * E.length)], desde = new Date(+hoy - (0.4 + rnd() * 29) * 864e5), dur = Math.round([7, 12, 26, 41, 95, 190][Math.floor(rnd() * 6)] * (0.7 + rnd() * 0.6)) * 60000, volvio = new Date(+desde + dur), tk = rnd() < 0.55;
+      L.push({ id: id++, site_id: 'sim:' + s.id, cliente: s.n, equipo: p.nombre || p.id, tipo: T[p.t] || 'otro', modelo: p.modelo || '', ip: simIP(g, p), estado: 'cerrada', desde: desde.toISOString(), volvio: volvio.toISOString(), cerrada: volvio.toISOString(), ticket_numero: tk ? 'T-0' + (140 + id) : null, ticket_estado: tk ? 'Resuelto' : null, avisada: true }); } }
+  const C = S.simC; if (C) L.push({ id: 9999, site_id: 'sim:' + C.sim, cliente: (SIMS.find(x => x.id === C.sim) || {}).n, equipo: C.nombre, tipo: 'sw', modelo: '', ip: '', estado: 'nueva', desde: C.desde.toISOString(), nota: 'Causa · ' + C.I.total + ' sin acceso por esta caída' });
+  return S.demoAl = L.sort((a, b) => new Date(b.desde) - new Date(a.desde)); }
+async function demoCargar() { await Promise.all(SIMS.map(x => simEscena(x.id))); if (!S.demo) return; S.sites = demoSitios(); S.al = { list: demoAlertas(), at: new Date() }; render(); }
+
+/* ---------- informe del mes por cliente: disponibilidad, caídas, tiempo de arreglo. Sale de las caídas que Ondi registró (las alertas) y se imprime o guarda en PDF ---------- */
+function infDatos(st, dias = 30) { const fin = Date.now(), ini = fin - dias * 864e5, list = ((S.al && S.al.list) || []).filter(x => x.site_id === st.id), r = resumen(st);
+  const C = list.map(x => { const a = Math.max(ini, +new Date(x.desde)), b = Math.min(fin, +new Date(x.volvio || x.cerrada || fin)); return { x, a, b, m: Math.max(0, (b - a) / 60000), abierta: !x.volvio && (x.estado === 'nueva' || x.estado === 'notificada') }; }).filter(o => o.b > ini && o.m > 0);
+  const nEq = (r && r.total) || new Set(C.map(o => o.x.equipo)).size || 0, mins = C.reduce((s2, o) => s2 + o.m, 0), cerr = C.filter(o => !o.abierta && o.x.volvio);
+  const disp = nEq ? Math.max(0, 100 - mins / (nEq * dias * 1440) * 100) : null, mttr = cerr.length ? cerr.reduce((s2, o) => s2 + (new Date(o.x.volvio) - new Date(o.x.desde)) / 60000, 0) / cerr.length : null;
+  const porDia = Array.from({ length: dias }, (_, i) => { const d0 = ini + i * 864e5, d1 = d0 + 864e5; return C.reduce((s2, o) => s2 + Math.max(0, (Math.min(o.b, d1) - Math.max(o.a, d0)) / 60000), 0); });
+  const porEq = {}; for (const o of C) { const k = o.x.equipo; (porEq[k] = porEq[k] || { n: 0, m: 0, t: o.x.tipo }); porEq[k].n++; porEq[k].m += o.m; }
+  return { st, dias, ini, fin, C, nEq, estimado: !(r && r.total), mins, disp, mttr, porDia, top: Object.entries(porEq).sort((a, b) => b[1].m - a[1].m).slice(0, 5), tickets: C.filter(o => o.x.ticket_numero).length }; }
+const minTxt = m => m == null ? '—' : m < 60 ? Math.round(m) + ' min' : m < 1440 ? Math.floor(m / 60) + ' h ' + Math.round(m % 60) + ' min' : Math.floor(m / 1440) + ' d ' + Math.floor((m % 1440) / 60) + ' h';
+const pctTxt = p => p == null ? '—' : (p >= 99.995 ? '100' : p.toLocaleString('es-UY', { minimumFractionDigits: 2, maximumFractionDigits: 2 })) + ' %';
+function infHTML(R) { const f = d => new Date(d).toLocaleDateString('es-UY', { day: 'numeric', month: 'long' }), max = Math.max(60, ...R.porDia), W = 600, HH = 120, bw = W / R.dias;
+  const barras = R.porDia.map((m, i) => m ? `<rect x="${(i * bw + 1).toFixed(1)}" y="${(HH - 16 - m / max * (HH - 26)).toFixed(1)}" width="${(bw - 2).toFixed(1)}" height="${(m / max * (HH - 26)).toFixed(1)}" rx="2"><title>${esc(new Date(R.ini + i * 864e5).toLocaleDateString('es-UY', { day: 'numeric', month: 'short' }))}: ${esc(minTxt(m))} sin servicio</title></rect>` : `<rect class="cero" x="${(i * bw + 1).toFixed(1)}" y="${HH - 18}" width="${(bw - 2).toFixed(1)}" height="2" rx="1"/>`).join('');
+  const marcas = [0, Math.floor(R.dias / 2), R.dias - 1].map(i => `<text x="${(i * bw + bw / 2).toFixed(1)}" y="${HH - 2}" text-anchor="${i ? i === R.dias - 1 ? 'end' : 'middle' : 'start'}">${esc(new Date(R.ini + i * 864e5).toLocaleDateString('es-UY', { day: 'numeric', month: 'short' }))}</text>`).join('');
+  const filas = R.C.slice().sort((a, b) => b.a - a.a).slice(0, 14).map(o => `<tr><td>${esc(new Date(o.x.desde).toLocaleString('es-UY', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }))}</td><td>${esc(o.x.equipo)}</td><td>${esc(EQT[EQ_T(o.x)] || 'Equipo')}</td><td class="num">${o.abierta ? 'sigue caído' : esc(minTxt((new Date(o.x.volvio || o.x.cerrada) - new Date(o.x.desde)) / 60000))}</td><td>${esc(o.x.ticket_numero || '—')}</td></tr>`).join('');
+  return `<article class="inf"><header class="inf-h"><div><small>${esc(S.ctx.name)} · informe de la red</small><h2>${esc(R.st.name)}</h2><p>Del ${esc(f(R.ini))} al ${esc(f(R.fin))} · últimos ${R.dias} días</p></div><span class="inf-m">ondi</span></header>
+    <div class="inf-k"><div class="${R.disp != null && R.disp < 99 ? 'mal' : 'bien'}"><b>${pctTxt(R.disp)}</b><span>disponibilidad de los equipos</span></div><div><b>${R.C.length}</b><span>${R.C.length === 1 ? 'caída registrada' : 'caídas registradas'}</span></div><div><b>${esc(minTxt(R.mttr))}</b><span>tiempo medio hasta que volvió</span></div><div><b>${nfmt(R.nEq)}</b><span>equipos ${R.estimado ? 'con caídas' : 'monitoreados'}</span></div></div>
+    <h3>Tiempo sin servicio por día</h3><svg class="inf-g" viewBox="0 0 ${W} ${HH}" role="img" aria-label="Minutos sin servicio por día, últimos ${R.dias} días">${barras}${marcas}</svg>
+    ${R.top.length ? `<h3>Los equipos que más fallaron</h3><table class="inf-t"><thead><tr><th>Equipo</th><th class="num">Caídas</th><th class="num">Tiempo caído</th></tr></thead><tbody>${R.top.map(([k, v]) => `<tr><td>${esc(k)}</td><td class="num">${v.n}</td><td class="num">${esc(minTxt(v.m))}</td></tr>`).join('')}</tbody></table>` : ''}
+    <h3>Caídas del período</h3>${filas ? `<table class="inf-t caidas"><thead><tr><th>Desde</th><th>Equipo</th><th>Tipo</th><th class="num">Duró</th><th>Ticket</th></tr></thead><tbody>${filas}</tbody></table>${R.C.length > 14 ? `<p class="inf-n">Y ${R.C.length - 14} más en Ondi.</p>` : ''}` : '<p class="inf-n">Ninguna caída en el período: todo funcionó.</p>'}
+    <footer class="inf-f">La disponibilidad sale de las caídas que Ondi registró de cada equipo${R.estimado ? ' (sin el total de equipos del cliente, se calcula sobre los que tuvieron caídas)' : ''}. ${R.tickets ? R.tickets + (R.tickets === 1 ? ' caída tuvo' : ' caídas tuvieron') + ' ticket. ' : ''}Hecho con Ondi el ${esc(new Date().toLocaleDateString('es-UY', { day: 'numeric', month: 'long', year: 'numeric' }))}.</footer></article>`; }
+function infModal() { const MS = S.sites.filter(vigila), st = MS.find(x => x.id === S.infSite) || MS[0]; if (!st) return `<div class="modal" data-closemodal><div role="dialog" aria-modal="true" aria-labelledby="mt"><h2 id="mt">Informe del mes</h2><p class="muted">Primero marcá a qué clientes les monitoreás la red.</p><div class="acts"><button class="btn" data-do="closemodal">Cerrar</button></div></div></div>`;
+  return `<div class="modal" data-closemodal><div role="dialog" aria-modal="true" aria-labelledby="mt" class="infdlg"><div class="infbar"><h2 id="mt">Informe del mes</h2><select id="infsite" class="infsel" aria-label="Cliente">${MS.map(x => `<option value="${esc(x.id)}" ${x === st ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select><span class="grow"></span><button class="btn pri" data-do="infprint">Imprimir o guardar PDF</button><button class="btn" data-do="closemodal">Cerrar</button></div>
+    <div class="infprev">${S.al && S.al.list ? infHTML(infDatos(st)) : '<p class="muted">Cargando las caídas…</p>'}</div></div></div>`; }
+document.addEventListener('change', e => { if (e.target.id !== 'infsite') return; S.infSite = e.target.value; const pv = $('.infprev'), st = S.sites.find(x => x.id === S.infSite); if (pv && st) pv.innerHTML = infHTML(infDatos(st)); });
+function infImprimir() { const a = $('.infprev .inf'); if (!a) return; let d = $('#infprint'); if (!d) { d = document.createElement('div'); d.id = 'infprint'; document.body.appendChild(d); } d.innerHTML = a.outerHTML; document.documentElement.classList.add('imprime');
+  const fin = () => { document.documentElement.classList.remove('imprime'); d.innerHTML = ''; removeEventListener('afterprint', fin); }; addEventListener('afterprint', fin); setTimeout(() => print(), 50); }
 function siteHead() { const st = S.site, l = linksOf(st);
   const sub = [(st.data && st.data.direccion) || '', l.length ? 'En vivo: ' + l.map(k => BR[k].n).join(', ') : ''].filter(Boolean).join(' · ');
   return `<div class="shead">${staff() ? `<button class="volver" data-nav="clientes" aria-label="Volver a Clientes" title="Volver a Clientes">${IC.volver}</button>` : ''}<div class="stit"><h1>${esc(st.name)}</h1>${sub ? `<p>${esc(sub)}</p>` : ''}</div></div>`; }
@@ -1465,7 +1581,7 @@ function actividadView() { if (S.act === undefined) { S.act = null; SB.from('ond
 async function saveSite(st, patch) { const cur = await SB.from('ondi_sites').select('data').eq('org_id', st.org_id).eq('id', st.id).maybeSingle(); // leer lo último del servidor para no pisar cambios hechos en otro lado
   const base = (cur && !cur.error && cur.data && cur.data.data) || st.data || {}; const data = { ...base, ...(patch.data || {}) }; const upd = { data }; if (patch.name) upd.name = patch.name;
   const r = await SB.from('ondi_sites').update(upd).eq('org_id', st.org_id).eq('id', st.id).select().single(); if (r.error) throw r.error; Object.assign(st, r.data); return st; }
-function openSite(id, tab) { const st = S.sites.find(x => x.id === id); if (!st) return; S.site = st; S.view = 'site'; S.tab = tab || 'maqueta'; S.link = {}; S.sitiosUI = {}; S.acc = null; S.manForm = null; ls.set('ondi.site.' + orgId(), id); history.replaceState(null, '', '#c'); render(); scrollTo(0, 0); }
+function openSite(id, tab) { if (S.demo) { if (String(id).startsWith('sim:')) { S.view = 'sim'; S.sim = String(id).slice(4); render(); scrollTo(0, 0); } return; } const st = S.sites.find(x => x.id === id); if (!st) return; S.site = st; S.view = 'site'; S.tab = tab || 'maqueta'; S.link = {}; S.sitiosUI = {}; S.acc = null; S.manForm = null; ls.set('ondi.site.' + orgId(), id); history.replaceState(null, '', '#c'); render(); scrollTo(0, 0); }
 document.addEventListener('click', e => { const a = e.target.closest('[data-a]'); if (!a || !S.auth && a.dataset.a !== 'logout') return; const k = a.dataset.a;
   if (k === 'logout') return S.demo ? demoSalir() : logout();
   if (k === 'demo') return demoEntrar();
@@ -1522,7 +1638,7 @@ document.addEventListener('click', async e => { if (S.modal && e.target.matches(
     if (t.dataset.sact) { const r = await SB.rpc('ondi_super_empresa', { o: t.dataset.sact, nuevo_plan: null, activa: t.dataset.v === '1', nota: null }); if (r.error) throw r.error; S.sp = null; render(); return; }
     if (t.dataset.snota) { const e2 = S.sp.empresas.find(x => x.org_id === t.dataset.snota), n = prompt('Nota interna sobre ' + (e2 ? e2.name : 'la empresa') + ':', (e2 && e2.notas) || ''); if (n === null) return; const r = await SB.rpc('ondi_super_empresa', { o: t.dataset.snota, nuevo_plan: null, activa: null, nota: n }); if (r.error) throw r.error; S.sp = null; render(); return; }
     if (t.dataset.srej) { const r = await SB.rpc('ondi_super_asignar', { sol: +t.dataset.srej, o: null, s: null, nuevo: null }); if (r.error) throw r.error; toast('Solicitud rechazada'); S.sp = null; render(); return; } } catch (er) { toast(errTxt(er)); return; }
-  if ('sim' in t.dataset) { S.sim = t.dataset.sim || null; render(); scrollTo(0, 0); return; }
+  if ('sim' in t.dataset) { S.view = 'sim'; S.site = null; S.sim = t.dataset.sim || null; S.modal = null; render(); scrollTo(0, 0); return; }
   if (t.dataset.nav) { S.view = t.dataset.nav; S.site = null; S.sim = null; if (S.view === 'super') S.sp = null; if (S.view === 'pedidos' || S.view === 'ayuda') S.ped = null; history.replaceState(null, '', location.pathname); render(); scrollTo(0, 0); return; }
   if (t.dataset.fij) { e.preventDefault(); e.stopPropagation(); fijToggle(t.dataset.fij); return; }
   if (t.dataset.vig) { e.preventDefault(); e.stopPropagation(); const st = S.sites.find(x => x.id === t.dataset.vig); if (!st || !editor()) return; const v = !vigila(st); st.data = { ...(st.data || {}), monitoreo: v }; render();
@@ -1578,6 +1694,12 @@ document.addEventListener('click', async e => { if (S.modal && e.target.matches(
     if (t.dataset.manedit) { const d = (S.man[st.id] || []).find(x => x.id === t.dataset.manedit); if (d) { S.manForm = { ...d }; render(); } return; }
     if (t.dataset.mandel) { const id = t.dataset.mandel; if (!arm('man:' + id)) return; const r = await SB.from('ondi_equipos').delete().eq('org_id', st.org_id).eq('site_id', st.id).eq('id', id); if (r.error) throw r.error; S.man[st.id] = S.man[st.id].filter(x => x.id !== id); delete S.eq[st.id]; toast('Equipo borrado'); render(); return; }
     const a = t.dataset.do;
+    if (a === 'simcae') { const v = ($('#simsw') || {}).value; if (v) { const [cid, iid] = v.split('|'); simCaer(cid, iid); } return; }
+    if (a === 'simok') { simNormal(); return; }
+    if (a === 'simver' && S.simC) { try { const M = $('#maqframe').contentWindow.__maqueta, pz = M.E.piezas.find(q => q.id === S.simC.cid); if (pz) simMirar(M, pz); $('#maqbox').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (er) {} return; }
+    if (a === 'simrack' && S.simC) { const s2 = SIMS.find(x => x.id === S.simC.sim), g = s2 && (S.simG || {})[s2.id], pz = g && g.escena.piezas.find(q => q.id === S.simC.cid); if (pz) docFlot({ id: 'sim:' + s2.id, sim: true, org_id: null, name: s2.n, data: { base: 'motor' } }, pz, 'frente', [S.simC.iid]); return; }
+    if (a === 'informe') { S.modal = 'informe'; if (S.al === undefined) loadAlertas(); render(); return; }
+    if (a === 'infprint') { infImprimir(); return; }
     if (a === 'newsite') { S.modal = 'newsite'; render(); }
     if (a === 'sref') { S.sp = null; S.spInt = null; render(); }
     if (a === 'soporteout') { const r = await SB.rpc('ondi_super_soporte', { o: orgId(), entrar: false }); if (r.error) throw r.error; ls.set('ondi.ctx', null); S.sp = null; await boot(); if (S.super) { S.view = 'super'; render(); } }
@@ -1704,7 +1826,7 @@ function docDiff(a, b) { const out = [], A = (a && a.cabs) || {}, B = (b && b.ca
     for (const [k, p] of qb) { const o = qa.get(k); if (!o) out.push({ r: k, m: `Puso ${p.nombre || k} en la maqueta` }); else if (o.sinUbicar && !p.sinUbicar) out.push({ r: k, m: `Ubicó ${p.nombre || k} en la maqueta` }); }
     for (const [k, p] of qa) if (!qb.has(k)) out.push({ r: k, m: `Sacó ${p.nombre || k} de la maqueta` }); }
   return out.length > 30 ? out.slice(0, 29).concat({ m: `y ${out.length - 29} cambios más` }) : out; }
-const docRed = () => window.OndiRed ? Promise.resolve() : (docRed.p = docRed.p || new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'red.js?v=57'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }));
+const docRed = () => window.OndiRed ? Promise.resolve() : (docRed.p = docRed.p || new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'red.js?v=58'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }));
 async function docLoad(st) { const D = { site: st.id, W: null, cid: null, V: { tab: 'frente', q: '' }, q: '', hist: false, histR: false, nuevo: false, idx: S.docIdx[st.id] || null };
   await docRed(); let W = S.docT[st.id] && Date.now() - S.docT[st.id] < 120000 ? docCl(S.docPrev[st.id]) : null;
   if (!W) { const r = await SB.from('ondi_maquetas').select('data').eq('org_id', st.org_id).eq('site_id', st.id).maybeSingle(); if (r.error && !faltaSQL(r.error)) throw r.error; W = r.data && r.data.data && r.data.data.v === 1 ? r.data.data : null; S.docPrev[st.id] = docCl(W); }
@@ -1725,7 +1847,9 @@ function cerrar3d() { const w = $('#g3d'); if (!w) return; w.remove(); delete wi
 addEventListener('keydown', e => { if (e.key === 'Escape' && $('#g3d')) { e.preventDefault(); cerrar3d(); } });
 function docH() { const D = S.doc, st = (D && D.site && String(D.site).startsWith('sim:') && S.docSt) || S.site, W = D.W, idx = D.idx || W.docidx || {};
   return { cabs: W.cabs, fibs: W.fibs, editar: () => siteEd(), aviso: m => toast(m), cliente: () => (st.data && st.data.parque) || st.name,
-    devs: () => docMotor(W) ? (((W.escena || {}).piezas) || []).filter(p => ['camara', 'ap', 'wifi', 'sensor', 'nvr', 'grabador', 'router', 'switch', 'ups'].includes(p.t)).map(p => ({ id: p.id, nombre: p.nombre || '', lugar: '', estado: 'ok' })) : (idx.devs || []).map(d => ({ ...d, estado: 'ok' })),
+    devs: () => docMotor(W) ? (((W.escena || {}).piezas) || []).filter(p => ['camara', 'ap', 'wifi', 'sensor', 'nvr', 'grabador', 'router', 'switch', 'ups'].includes(p.t)).map(p => ({ id: p.id, nombre: p.nombre || '', t: p.t === 'camara' ? 'cam' : p.t, lugar: '', estado: st.sim && S.simC && 'sim:' + S.simC.sim === st.id && S.simC.afect.has(p.id) ? 'warn' : 'ok' })) : (idx.devs || []).map(d => ({ ...d, estado: 'ok' })),
+    // en la demostración, «Simular la caída» desde la ficha de un switch
+    simular: st.sim ? (cid, iid) => simCaer(cid, iid) : null,
     reales: () => [...(((S.eq[st.id] || {}).list) || []).filter(x => !x.consola).map(x => ({ uid: (x.marca || 'unifi') + ':' + (x.mac || x.id), nombre: x.nombre, modelo: x.modelo, mac: x.mac, ip: x.ip, version: x.version, estado: VIVO.includes(x.estado) ? 'ok' : ['offline', 'caido'].includes(x.estado) ? 'crit' : 'warn' })),
       ...(S.man[st.id] || []).map(x => ({ uid: 'man:' + x.id, nombre: x.nombre, modelo: x.modelo || '', ip: x.ip || '', estado: VIVO.includes(x.estado) ? 'ok' : ['offline', 'caido'].includes(x.estado) ? 'crit' : x.estado ? 'warn' : '' }))],
     // en vivo: el switch del rack enlazado con un equipo que lee el integrador («Equipo real»), o con la misma IP de gestión
