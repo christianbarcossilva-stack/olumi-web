@@ -1286,6 +1286,54 @@ details.ao-vis .ao-h1 h3{display:none}
 .cal-list{display:grid;gap:8px}.cal-it{display:grid;gap:3px;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:inherit;font:inherit;cursor:pointer}
 .cal-it:hover{border-color:var(--accent)}.cal-it-h{display:flex;justify-content:space-between;gap:8px;align-items:center}.cal-it p{margin:4px 0 0;font-style:italic}
 @media (max-width:640px){.pub-ln{grid-template-columns:minmax(0,1fr) auto auto}.pub-ln>span{grid-column:1/-1}.pub-in{margin-left:0}.cal-res{grid-template-columns:repeat(2,minmax(0,1fr))}.auto-f{align-items:flex-start}}
+/* 1.58 · cobrar lo vencido, «voy en camino», la ruta del día */
+.cob-b,.cam-b{display:grid;gap:10px;margin:0 0 14px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--surface)}
+.cob-b.venc{background:color-mix(in srgb,var(--bad,#e5484d) 9%,var(--surface));border-color:color-mix(in srgb,var(--bad,#e5484d) 35%,transparent)}
+.cob-t,.cam-t{display:flex;gap:10px;align-items:flex-start}.cob-t>.ic,.cam-t>.ic{flex:none;width:20px;height:20px;margin-top:1px;color:var(--accent)}
+.cob-b.venc .cob-t>.ic{color:var(--bad,#e5484d)}
+.cob-t>div,.cam-t>div{display:grid;gap:2px;min-width:0}.cob-t b{font-size:15.5px;font-variant-numeric:tabular-nums}.cob-t span,.cam-t span{font-size:13px;color:var(--muted)}
+.cob-b .actions,.cam-b .actions{margin:0;flex-wrap:wrap}.cob-b .actions .btn,.cam-b .actions .btn{text-decoration:none}
+.cam-b{background:color-mix(in srgb,var(--accent) 10%,var(--surface));border-color:color-mix(in srgb,var(--accent) 38%,transparent)}
+.cam-b.ok{background:color-mix(in srgb,var(--ok,#1f9d55) 10%,var(--surface));border-color:color-mix(in srgb,var(--ok,#1f9d55) 35%,transparent)}.cam-b.ok .cam-t>.ic{color:var(--ok,#1f9d55)}
+.cam-ops{display:flex;gap:6px;flex-wrap:wrap}.cam-ops .chipb{cursor:pointer;min-height:38px;font-variant-numeric:tabular-nums}.cam-ops .chipb small{font-size:10.5px;font-weight:700;letter-spacing:.04em;opacity:.75;margin-left:3px}
+.cam-prev{margin:0;padding:9px 12px;border-radius:12px 12px 12px 4px;background:color-mix(in srgb,var(--fg) 6%,transparent);font-size:13.5px;line-height:1.45}
+.cob-l{margin:0 0 16px;padding:14px 16px;border-radius:16px;border:1px solid color-mix(in srgb,var(--bad,#e5484d) 30%,var(--line));background:color-mix(in srgb,var(--bad,#e5484d) 5%,var(--surface))}
+.cob-lh{display:grid;gap:2px;margin-bottom:10px}.cob-lh h2{margin:0;font-size:17px}.cob-lh .hint{margin:0}
+.cob-l .row.cob-r{grid-template-columns:minmax(0,1fr) auto;align-items:center}.cob-r .btn{text-decoration:none;white-space:nowrap}.cob-b a.btn:not(.pri),.cam-b a.btn:not(.pri),.cob-r a.btn:not(.pri),.ruta a.btn:not(.pri){color:var(--fg)}
+.ruta{display:grid;gap:12px;margin:0 0 18px;padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:var(--surface)}
+.ruta-h{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}.ruta-h>div:first-child{display:grid;gap:2px}
+.ruta-h h2{margin:0;font-size:17px;display:flex;align-items:center;gap:8px}.ruta-h h2 .ic{width:20px;height:20px;color:var(--accent)}.ruta-h .muted{font-size:13px}
+.ruta-h .seg b{font-weight:700;color:var(--ok,#1f9d55);margin-left:2px}
+.ruta-l{list-style:none;margin:0;padding:0;display:grid;gap:0;position:relative}
+.ruta-l li{position:relative}.ruta-l li+li::before{content:"";position:absolute;left:15px;top:-6px;height:12px;border-left:2px dotted color-mix(in srgb,var(--accent) 60%,transparent)}
+.ruta-l button{display:flex;gap:12px;align-items:center;width:100%;padding:7px 4px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;border-radius:10px}
+.ruta-l button:hover{background:var(--surface-2)}.ruta-l button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.ruta-l i{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--accent-fg,#1E1F23);font:700 13px/1 inherit;font-style:normal;font-variant-numeric:tabular-nums}
+.ruta-l span{display:grid;gap:1px;min-width:0}.ruta-l b{font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ruta-l small{font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ruta .actions{margin:0}.ruta .actions .btn{text-decoration:none}
+@media (max-width:640px){.cob-b .actions .btn,.cam-b .actions .btn.pri,.ruta .actions .btn{flex:1 1 100%;justify-content:center}.ruta-h .seg{width:100%}.ruta-h .seg button{flex:1}.cob-r .btn span{display:none}.cob-r .btn .ic{margin:0}}
+/* revisión 1.58: en celulares angostos los botones de arriba se achican un poco para que el título entre */
+@media (max-width:400px){html .top{gap:6px}html .top .tbi,html .top .bell,html .top #topNew{width:34px;height:34px;min-width:34px}html .top #topNew{font-size:20px}}
+@media (max-width:640px){
+  .tablewrap.tcw{overflow:visible}table.tcards{min-width:0}table.tcards thead{display:none}table.tcards,table.tcards tbody{display:block}
+  table.tcards tr{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;row-gap:3px;align-items:center;padding:12px 14px;border-top:1px solid var(--line-2)}
+  table.tcards tbody tr:first-child{border-top:0}table.tcards td{display:block;padding:0;border:0;min-width:0}
+  table.tcards td:nth-child(n){grid-column:auto}
+  /* Facturación: cliente y saldo arriba; número, vencimiento y estado abajo */
+  .tc-fact td:nth-child(2),.tc-fact td:nth-child(4),.tc-fact td:nth-child(6){display:none}
+  .tc-fact td:nth-child(3){grid-row:1;grid-column:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tc-fact td:nth-child(7){grid-row:1;grid-column:2;font-weight:700;text-align:right}
+  .tc-fact td:nth-child(1){grid-row:2;grid-column:1;font-size:12.5px;color:var(--muted)}
+  .tc-fact td:nth-child(5){grid-row:3;grid-column:1;font-size:12.5px;color:var(--muted)}.tc-fact td:nth-child(5)::before{content:"Vence "}
+  .tc-fact td:nth-child(8){grid-row:2/4;grid-column:2;justify-self:end}
+  /* Presupuestos: cliente y total arriba; número, oportunidad y estado abajo */
+  .tc-pres td:nth-child(2){grid-row:1;grid-column:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tc-pres td:nth-child(5){grid-row:1;grid-column:2;font-weight:700;text-align:right}
+  .tc-pres td:nth-child(1){grid-row:2;grid-column:1;font-size:12.5px;color:var(--muted)}
+  .tc-pres td:nth-child(3){grid-row:3;grid-column:1;font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tc-pres td:nth-child(4){display:none}
+  .tc-pres td:nth-child(6){grid-row:2/4;grid-column:2;justify-self:end}
+}
 /* 1.53r · quién lo hizo, gráfica, fotos de cómo quedó, obra sin avance */
 .ao-quien{display:flex;align-items:center;gap:10px;margin:2px 0 12px}
 .ao-quien span{font-size:14px;color:var(--muted);flex:none}
@@ -5730,7 +5778,7 @@ function emAccion(o){if(!o||o.canal!=='mail'||o.tipo==='informe')return o;const 
    1. Si a alguien le falla algo, la app lo avisa al Panel Unity Tech: qué falló, en qué pantalla, en qué versión y en qué navegador.
       Sin datos del cliente: el texto se limpia (correos, teléfonos, números largos y enlaces) antes de salir. Tope por sesión.
    2. En el calendario, los bloques de color claro (amarillo, naranja, celeste) llevan letra oscura, como Google Calendar. (prefijos err- y ec-) */
-const ERR={n:0,v:new Map(),ver:'1.57',lista:null,cargando:false};
+const ERR={n:0,v:new Map(),ver:'1.58',lista:null,cargando:false};
 const errLimpia=m=>String(m==null?'':m).replace(/^Uncaught (\w*Error: )?/,'').replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g,'[correo]').replace(/https?:\/\/[^\s)'"]+/g,u=>{try{const x=new URL(u);return x.origin+x.pathname}catch(e){return'[enlace]'}}).replace(/\+?\d[\d\s().-]{6,}\d/g,'[número]').replace(/\s+/g,' ').trim().slice(0,300);
 function errManda(m,d){try{if(typeof SB==='undefined'||!SB||!ORG)return;m=errLimpia(m);if(!m||/ResizeObserver|Script error|Load failed|NetworkError|Failed to fetch|AbortError|The operation was aborted|cancelled|Importing a module script failed/i.test(m))return;
   const v=String(typeof VIEW!=='undefined'?VIEW:'').slice(0,40),k=m+'|'+v;if(Date.now()-(ERR.v.get(k)||0)<10*60e3||ERR.n>=15)return;ERR.v.set(k,Date.now());ERR.n++;
@@ -13433,7 +13481,7 @@ function autoAjustesHtml(){if(!isBoss())return'';const A=AUTODRAFT||autoCfg();
     ${fila('calif','Pedir la calificación','Cuando se termina un trabajo, queda el seguimiento para mandarle al cliente el link para calificar.')}
     ${fila('record','Recordar la visita de mañana','El día antes de cada visita, queda el seguimiento para mandarle el recordatorio por WhatsApp.')}
     ${AUTODRAFT?'<div class="actions" style="justify-content:flex-end"><button class="btn ghost" data-pub="adescartar">Descartar</button><button class="btn pri" data-pub="aguardar">Guardar</button></div>':''}
-    <p class="hint" style="margin:10px 0 0">Cuentan desde que la regla está prendida: lo que ya estaba atrasado no se carga de golpe. Las consultas y reservas de tu página ya crean su seguimiento solas.${AUTOLAST?` Última revisión: ${new Date(AUTOLAST).toLocaleTimeString('es-UY',{hour:'2-digit',minute:'2-digit'})}.`:''}</p></div>`}
+    <p class="hint" style="margin:10px 0 0">Cuentan desde que la regla está prendida: lo que ya estaba atrasado no se carga de golpe. Las consultas y reservas de tu página ya crean su seguimiento solas.${AUTOLAST?` Última revisión: ${new Date(AUTOLAST).toLocaleTimeString('es-UY',{hour:'2-digit',minute:'2-digit',hour12:false})}.`:''}</p></div>`}
 function pubLeerDraft(){const P=PUBDRAFT||JSON.parse(JSON.stringify(pubCfg()));const r=document;
   r.querySelectorAll('[data-pubk]').forEach(i=>{const [a,b]=i.dataset.pubk.split('.');P[a][b]=i.checked});
   const v=[...r.querySelectorAll('[data-pubv]')];if(v.length)P.presupuesto.vendedores=v.filter(i=>i.checked).map(i=>i.dataset.pubv);
@@ -13556,6 +13604,158 @@ try{MENUEXTRA.calif=['Calificaciones','Cómo califican los clientes cada trabajo
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-calf]');if(!b)return;CALF=b.dataset.calf;sr()});
 window.__ghl={pubCfg,autoCfg,autoCorrer,calPedir,vCalif,trabExtraHtml,calSecHtml};
 /* === fin 1.57 === */
+
+/* === 1.58 · Lo que tienen los líderes del mundo (Jobber, Housecall Pro, ServiceTitan), a la manera de Olumi (Christian 11/12:
+   «fijarte cuáles son los top 3 del mundo de cada software y mejorar en base a eso»)
+   1) Cobrar lo vencido: en cada factura con saldo, «Recordar el pago» por WhatsApp o correo con el mensaje armado (número, CFE, saldo,
+      vencimiento y tus datos para pagar); en Facturación, la lista de vencidas con su botón; y la automatización «Factura vencida»
+      que le deja el seguimiento a Administración y vuelve a recordar cada 7 días mientras siga sin cobrar.
+   2) «Voy en camino»: cuando el técnico sale, le avisa al cliente por WhatsApp a qué hora llega (calculada con su ubicación y la del
+      cliente, o elegida con un toque). El portal del cliente muestra «En camino · llega 10:45».
+   3) La ruta del día en Mi día: las paradas en orden, los km, «Más corta» para ordenarlas por cercanía y un botón que abre
+      todo el recorrido en Google Maps. Nada sale al cliente sin que una persona toque «Mandar». === */
+const L58={eta:{},etaAbierto:{},ruta:(()=>{try{return localStorage.getItem('olumi.ruta')||'hora'}catch(e){return'hora'}})()};
+const durLargo=m=>m<60?m+' minutos':m===60?'una hora':m%60?Math.floor(m/60)+' h '+m%60+' min':Math.floor(m/60)+' horas';
+const durCorto=m=>m<60?m+' min':m%60?Math.floor(m/60)+' h '+m%60:Math.floor(m/60)+' h';
+const hmMas=min=>{const d=new Date(Date.now()+min*60000);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const diasEntre=(a,b)=>Math.round((Date.parse(b+'T12:00:00')-Date.parse(a+'T12:00:00'))/864e5);
+const cliTel=id=>{const c=D.clientes[id];return(c&&c.telefono)||''};
+const cliPrimer=id=>{const c=D.clientes[id];return String((c&&(c.contacto||c.nombre))||'').split(' ')[0]};
+
+/* ---------- 1) cobrar lo vencido ---------- */
+AUTO_DEF.cobro={on:false,dias:1,pago:''};
+const cobPago=()=>String((autoCfg().cobro||{}).pago||'').trim();
+function cobMsg(f){const c=factCalc(f),st=factState(f),nm=cliPrimer(f.clienteId),co=CFG.nombre||'nuestro equipo';
+  const doc=`la factura ${f.numero||''}${f.cfe?' (CFE '+f.cfe+')':''}`.replace('factura  ','factura ');
+  const dm=x=>{try{return new Date(x+'T12:00:00').toLocaleDateString('es-UY',{day:'numeric',month:'long'})}catch(e){return x}};
+  const cuando=st==='vencida'?`${doc} venció el ${dm(f.vence)}`:f.vence?`${doc} vence el ${dm(f.vence)}`:`tenemos pendiente ${doc}`;
+  const pago=cobPago();
+  return`Hola ${nm}, te escribimos de ${co}. Te recordamos que ${cuando} y tiene un saldo de ${money(c.saldo,f.moneda,2)}.${pago?' Para pagar: '+pago+'.':''} ¿Nos confirmás cuándo la podés pagar? Si ya la pagaste, avisanos y la damos por cobrada. ¡Gracias!`.replace('Hola ,','Hola,')}
+const cobUltimo=f=>(f.recordatorios||[]).reduce((m,r)=>Math.max(m,n0(r.at)),0);
+const haceTxt=ts=>{const d=Math.floor((Date.now()-ts)/864e5);return d<=0?'hoy':d===1?'ayer':`hace ${d} días`};
+function cobBox(id){const f=D.facturas[id];if(!f||f.anulada)return'';const c=factCalc(f),st=factState(f);if(c.saldo<=0.5||!['vencida','pendiente','parcial'].includes(st))return'';
+  const tel=cliTel(f.clienteId),mail=(D.clientes[f.clienteId]||{}).email||'',ult=cobUltimo(f),n=(f.recordatorios||[]).length,venc=st==='vencida';
+  const dv=venc?diasEntre(f.vence,today()):0;
+  const est=venc?`Vencida ${dv<=0?'hoy':dv===1?'hace 1 día':'hace '+dv+' días'}`:f.vence?`Vence el ${fdate(f.vence)}`:'Sin fecha de vencimiento';
+  const wa=tel?waTexto(tel,cobMsg(f)):'';
+  const ml=mail?`mailto:${encodeURIComponent(mail)}?subject=${encodeURIComponent('Recordatorio de pago · '+(f.numero||'factura')+' · '+(CFG.nombre||''))}&body=${encodeURIComponent(cobMsg(f))}`:'';
+  return`<div class="cob-b${venc?' venc':''}"><div class="cob-t">${ic('dinero','in')}<div><b>Saldo ${money(c.saldo,f.moneda,2)}</b><span>${est}${ult?` · último recordatorio ${haceTxt(ult)}${n>1?` (${n} en total)`:''}`:''}</span></div></div>
+    ${readonly?'':`<div class="actions">${wa?`<a class="btn${venc?' pri':''}" href="${esc(wa)}" target="_blank" rel="noopener" data-cob="wa:${id}">${ic('mensaje','in')}Recordar por WhatsApp</a>`:''}${ml?`<a class="btn${wa?' ghost':venc?' pri':''}" href="${esc(ml)}" data-cob="mail:${id}">${ic('correo','in')}Por correo</a>`:''}<button type="button" class="btn ghost" data-cob="copiar:${id}">${ic('copiar','in')}Copiar el mensaje</button></div>
+    ${!tel&&!mail?'<p class="hint" style="margin:0">El cliente no tiene teléfono ni correo cargado: copiá el mensaje y mandáselo por donde hablen.</p>':''}${!cobPago()&&isBoss()?'<p class="hint" style="margin:0">Tip: cargá tus datos para pagar (cuenta, transferencia) en Ajustes › Automatizaciones y van solos en el mensaje.</p>':''}`}</div>`}
+async function cobAnota(id,canal){const f=D.facturas[id];if(!f)return;const r=[...(f.recordatorios||[]),{at:Date.now(),por:ME||'',canal}].slice(-20);
+  const nf={...f,recordatorios:r};try{await put('facturas',id,nf);D.facturas[id]=nf}catch(x){return}
+  /* el seguimiento automático de esa factura queda hecho */
+  for(const a of arr('actividades'))if(a.facturaId===id&&a.auto==='cobro'&&!a.hecha)try{await autoHecha(a.id,'Recordatorio mandado ('+canal+')')}catch(e){}
+  if(SH&&SH.type==='fact'&&SH.id===id){const b=document.querySelector('.cob-b');if(b)b.outerHTML=cobBox(id)}else if(VIEW==='facturacion')sr()}
+{const _sf=sheetFact;sheetFact=function(id,p){let h=_sf(id,p);if(!id)return h;const x=cobBox(id);if(!x)return h;
+  const i=h.indexOf('<div class="grid">');return i>=0?h.slice(0,i)+x+h.slice(i):h}}
+/* Facturación: lo vencido arriba, con su botón */
+function cobLista(){const v=arr('facturas').filter(f=>!f.anulada&&factState(f)==='vencida').sort((a,b)=>(a.vence||'').localeCompare(b.vence||''));if(!v.length)return'';
+  return`<section class="cob-l"><div class="cob-lh"><h2>Para cobrar <span class="num">${v.length}</span></h2><span class="hint">Vencidas, de la más vieja a la más nueva. El recordatorio sale armado: lo mandás con un toque.</span></div>
+  <div class="list">${v.slice(0,8).map(f=>{const c=factCalc(f),tel=cliTel(f.clienteId),ult=cobUltimo(f),dv=diasEntre(f.vence,today());
+    return`<div class="row cob-r" role="button" tabindex="0" data-open="fact:${f.id}"><div class="r-main"><strong>${esc(cliName(f.clienteId)||'Sin cliente')} <span class="code">${esc(f.numero||'')}</span></strong><span class="muted">${money(c.saldo,f.moneda,2)} · vencida ${dv===1?'hace 1 día':'hace '+dv+' días'}${ult?' · avisado '+haceTxt(ult):' · sin avisar'}</span></div>
+    ${readonly?'':tel?`<a class="btn" href="${esc(waTexto(tel,cobMsg(f)))}" target="_blank" rel="noopener" data-cob="wa:${f.id}">${ic('mensaje','in')}<span>Recordar</span></a>`:`<button type="button" class="btn ghost" data-cob="copiar:${f.id}">${ic('copiar','in')}<span>Copiar</span></button>`}</div>`}).join('')}</div>
+  ${v.length>8?`<p class="hint">Y ${v.length-8} más en la tabla de abajo.</p>`:''}</section>`}
+{const _vf=VIEWS.facturacion;VIEWS.facturacion=function(){let h=_vf.apply(this,arguments);if(faTab!=='facturas')return h;const x=cobLista();if(!x)return h;
+  const i=h.indexOf('<div class="tablewrap">');return i>=0?h.slice(0,i)+x+h.slice(i):h+x}}
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-cob]');if(!b)return;e.stopPropagation();const [k,id]=b.dataset.cob.split(':'),f=D.facturas[id];if(!f)return;
+  try{if(k==='copiar'){e.preventDefault();try{await navigator.clipboard.writeText(cobMsg(f));toast('Mensaje copiado: pegalo donde hablás con el cliente')}catch(x){toast(cobMsg(f))}await cobAnota(id,'copiado');return}
+    setTimeout(()=>cobAnota(id,k==='mail'?'correo':'whatsapp'),300)}catch(x){handleErr(x)}},true);
+/* la automatización: una fila más en Ajustes › Automatizaciones */
+{const _ah=autoAjustesHtml;autoAjustesHtml=function(){let h=_ah();if(!h)return h;const A=AUTODRAFT||autoCfg(),o=A.cobro||AUTO_DEF.cobro;
+  const fila=`<div class="auto-f"><label class="pub-tg"><input type="checkbox" data-autok="cobro"${o.on?' checked':''}><span><b>Factura vencida sin cobrar</b><small>Cuando una factura lleva estos días vencida, Administración tiene un seguimiento para mandar el recordatorio. Vuelve cada 7 días mientras siga con saldo (hasta 4 veces).</small></span></label>${o.on?`<label class="auto-d"><input type="number" min="1" max="60" data-autod="cobro" value="${n0(o.dias)||1}" aria-label="Días"> días</label>`:''}</div>
+  <label class="fld full cob-pago"><span>Tus datos para pagar (van en el recordatorio)</span><input type="text" data-autot="cobro.pago" maxlength="240" value="${esc(o.pago||'')}" placeholder="Ej.: transferencia a BROU, caja de ahorro en pesos 000000000-00000, a nombre de Tu Empresa"></label>`;
+  const k=h.indexOf('<div class="actions" style="justify-content:flex-end"><button class="btn ghost" data-pub="adescartar"'),k2=h.indexOf('<p class="hint" style="margin:10px 0 0">Cuentan desde');
+  const i=k>=0?k:k2;return i>=0?h.slice(0,i)+fila+h.slice(i):h}}
+{const _al=autoLeerDraft;autoLeerDraft=function(){const A=_al();A.cobro={...AUTO_DEF.cobro,...(A.cobro||{})};document.querySelectorAll('[data-autot]').forEach(i=>{const [r,c]=i.dataset.autot.split('.');if(A[r])A[r][c]=i.value.trim().slice(0,240)});return A}}
+document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.autot!==undefined){AUTODRAFT=autoLeerDraft();sr()}},true);
+/* la regla: corre junto con las otras, en el equipo de quien administra */
+{const _ac=autoCorrer;autoCorrer=async function(force){const r=await _ac.apply(this,arguments);
+  if(L58.cobCorre||mode!=='live'||readonly||!isBoss()||!ORG||!has('facturas'))return r;if(!force&&Date.now()-n0(L58.cobLast)<9*60000)return r;
+  const A=autoCfg();if(!A.cobro||!A.cobro.on||!['actividades','facturas'].every(c=>liveCol(c).loaded))return r;
+  L58.cobCorre=true;L58.cobLast=Date.now();
+  try{const LG=autoLedger(),L={},ahora=Date.now(),DIA=864e5,desde=Math.max(n0(LG.inicio)||ahora,n0(A.cobro.desde)),nuevos=[],H=LG.hechos||{};
+    const adm=Object.keys(MEMBERS||{}).find(u=>(MEMBERS[u]||{}).role==='administracion')||ME||'';
+    arr('facturas').forEach(f=>{if(f.anulada||factState(f)!=='vencida'||!f.vence)return;const t0=Date.parse(f.vence+'T18:00:00')+n0(A.cobro.dias)*DIA;if(!t0||ahora<t0)return;
+      const k=Math.floor((ahora-t0)/(7*DIA));if(k>3)return;const tk=t0+k*7*DIA;if(tk<desde)return;
+      const key='cobro-'+f.id+'-'+k,aid='au-cob-'+f.id+'-'+k;if(H[key]||D.actividades[aid])return;if(cobUltimo(f)>tk)return;   // ya se le avisó a mano después de esa fecha
+      const c=factCalc(f);nuevos.push([key,aid,{tipo:'mensaje',fecha:localISO(ahora).slice(0,16),hecha:false,creado:ahora,titulo:`Recordar el pago de ${f.numero||'la factura'}${cliName(f.clienteId)?' · '+cliName(f.clienteId):''} (${money(c.saldo,f.moneda)})`,facturaId:f.id,clienteId:f.clienteId||'',responsable:adm,auto:'cobro'}])});
+    for(const [key,aid,a] of nuevos.slice(0,20)){await put('actividades',aid,a);L[key]=ahora}
+    if(nuevos.length){const G=autoLedger();await put('config','autos',{...G,inicio:n0(G.inicio)||ahora,hechos:{...(G.hechos||{}),...L},at:ahora})}
+  }catch(e){console.error('cobro',e)}finally{L58.cobCorre=false}return r}}
+/* el seguimiento: el botón para hacerlo */
+{const _sa=sheetAct;sheetAct=function(id,p){let h=_sa(id,p);const a=id&&D.actividades[id];if(!a||!a.facturaId)return h;const f=D.facturas[a.facturaId];if(!f)return h;
+  const c=factCalc(f),tel=cliTel(f.clienteId),cob=c.saldo<=0.5;
+  const acc=cob?`<span class="muted">Ya está cobrada.</span>`:`${tel?`<a class="btn pri" href="${esc(waTexto(tel,cobMsg(f)))}" target="_blank" rel="noopener" data-cob="wa:${f.id}" data-autoh="${id}">${ic('mensaje','in')}Mandar el recordatorio</a>`:`<button type="button" class="btn pri" data-cob="copiar:${f.id}">${ic('copiar','in')}Copiar el recordatorio</button>`}`;
+  const box=`<div class="auto-box"><span class="hint">${a.auto==='cobro'?'Lo creó la automatización «Factura vencida».':'Seguimiento de una factura.'} Saldo ${money(c.saldo,f.moneda,2)}.</span><div class="actions">${acc}<button class="btn" data-open="fact:${f.id}">Abrir la factura</button></div></div>`;
+  const i=h.indexOf('<div class="grid">');return i>=0?h.slice(0,i)+box+h.slice(i):h}}
+
+/* ---------- 2) «Voy en camino» con la hora de llegada ---------- */
+function etaSugerida(j){const c=D.clientes[j.clienteId],g=(c&&c.geo)||j.geo,p=posOf(ME);
+  if(g&&g.lat&&geoFresh(p)){const km=distKm(p,g)*1.35;return{min:Math.min(120,Math.max(10,Math.ceil((km/26*60+4)/5)*5)),km}}return null}
+function camMsg(j,min){const nm=pubNom(j),yo=myFirst(),co=CFG.nombre||'';
+  return`Hola ${nm||''}, soy ${yo}${co?' de '+co:''}. Ya salí para allá: llego a eso de las ${hmMas(min)} (en unos ${durLargo(min)}). Cualquier cosa, escribime por acá.`.replace('Hola ,','Hola,')}
+function camBox(id){const j=D.trabajos[id];if(!j||readonly||!jEnViaje(j))return'';const tel=pubTel(j),sug=etaSugerida(j),av=j.enCamino;
+  if(av&&!L58.etaAbierto[id])return`<div class="cam-b ok"><div class="cam-t">${ic('check','in')}<div><b>Le avisaste que llegás a las ${esc(av.eta)}</b><span>Mandado a las ${esc(new Date(n0(av.at)).toLocaleTimeString('es-UY',{hour:'2-digit',minute:'2-digit',hour12:false}))}. Si te atrasás, avisale la nueva hora.</span></div></div><div class="actions"><button type="button" class="btn ghost" data-cam="abrir:${id}">Avisar otra hora</button></div></div>`;
+  const sel=L58.eta[id]||(sug&&sug.min)||30,ops=[...new Set([10,15,20,30,45,60,90,sug&&sug.min].filter(Boolean))].sort((a,b)=>a-b);
+  const msg=camMsg(j,sel);
+  return`<div class="cam-b"><div class="cam-t">${ic('camioneta','in')}<div><b>Avisale que vas en camino</b><span>${sug?`Estás a unos ${sug.km<1?'menos de 1':Math.round(sug.km)} km: llegarías a las <b>${hmMas(sug.min)}</b>.`:'¿En cuánto llegás?'} Así no te espera sin saber.</span></div></div>
+    <div class="cam-ops" role="radiogroup" aria-label="En cuánto llegás">${ops.map(m=>`<button type="button" role="radio" aria-checked="${m===sel}" class="chipb${m===sel?' on':''}" data-cam="min:${id}:${m}">${durCorto(m)}${sug&&m===sug.min?' <small>GPS</small>':''}</button>`).join('')}</div>
+    <p class="cam-prev">«${esc(msg)}»</p>
+    <div class="actions">${tel?`<a class="btn pri" href="${esc(waTexto(tel,msg))}" target="_blank" rel="noopener" data-cam="wa:${id}:${sel}">${ic('mensaje','in')}Mandar por WhatsApp · llego ${hmMas(sel)}</a>`:''}<button type="button" class="btn${tel?' ghost':' pri'}" data-cam="copiar:${id}:${sel}">${ic('copiar','in')}Copiar el mensaje</button></div></div>`}
+{const _st=sheetTrab;sheetTrab=function(id,p){let h=_st(id,p);const x=id&&camBox(id);if(!x)return h;
+  const k='<div class="jviaje"><p class="jv-est">',i=h.indexOf(k);if(i<0)return h;const e=h.indexOf('</div>',h.indexOf('</button>',i));return e>=0?h.slice(0,e+6)+x+h.slice(e+6):h}}
+async function camAnota(id,min,canal,eta){const j=D.trabajos[id];if(!j)return;const nj={...j,enCamino:{at:Date.now(),eta:eta||hmMas(min),min,por:ME||'',canal},actualizado:Date.now()};
+  try{await put('trabajos',id,nj);D.trabajos[id]=nj}catch(x){return}L58.etaAbierto[id]=false;if(SH&&SH.type==='trab'&&SH.id===id)openSheet('trab',id)}
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-cam]');if(!b)return;e.stopPropagation();const [k,id,m]=b.dataset.cam.split(':');
+  try{if(k==='min'){e.preventDefault();L58.eta[id]=+m;const x=document.querySelector('.cam-b');if(x)x.outerHTML=camBox(id);return}
+    if(k==='abrir'){e.preventDefault();L58.etaAbierto[id]=true;const x=document.querySelector('.cam-b');if(x)x.outerHTML=camBox(id);return}
+    /* la hora se calcula al tocar: si el técnico tardó en mandarlo, el mensaje igual dice la hora real */
+    const eta=hmMas(+m),t=camMsg(D.trabajos[id],+m);
+    if(k==='copiar'){e.preventDefault();try{await navigator.clipboard.writeText(t);toast('Mensaje copiado')}catch(x){toast(t)}await camAnota(id,+m,'copiado',eta);return}
+    if(k==='wa'){const tel=pubTel(D.trabajos[id]);if(tel)b.href=waTexto(tel,t);setTimeout(()=>camAnota(id,+m,'whatsapp',eta),300)}}catch(x){handleErr(x)}},true);
+/* el portal del cliente: «En camino · llega 10:45» */
+{const _pi=pInicio;pInicio=function(){let h=_pi.apply(this,arguments);const hoy=today();
+  for(const j of arr('trabajos')){if(j.fecha!==hoy||!j.enCamino||j.llegada||j.estado==='terminado'||j.estado==='en_curso')continue;
+    const ini=`<strong>${fdateL(j.fecha)}${j.hora?' · '+esc(j.hora):''}</strong><span class="muted">${esc([j.titulo||'Visita'].join(''))}`,i=h.indexOf(ini);if(i<0)continue;
+    const t='<span class="tag t-acc">Visita</span>',k=h.indexOf(t,i);if(k>=0)h=h.slice(0,k)+`<span class="tag t-ok">En camino · llega ${esc(j.enCamino.eta)}</span>`+h.slice(k+t.length)}
+  return h}}
+
+/* ---------- 3) la ruta del día ---------- */
+function rutaParada(j){const c=D.clientes[j.clienteId]||{},g=(c.geo&&c.geo.lat)?c.geo:(j.geo&&j.geo.lat?j.geo:null),dir=j.obra||c.direccion||'';
+  if(!g&&!dir)return null;if(!g&&c.direccion&&!readonly&&!['tecnico','subcontratista'].includes(ROLE))try{geoQueue(j.clienteId)}catch(e){}
+  return{j,n:c.nombre||j.clienteNombre||j.titulo||'Visita',dir,g,q:g?`${g.lat},${g.lng}`:`${dir}, ${c.departamento||c.ciudad||CFG.ciudad||'Montevideo'}, Uruguay`}}
+function rutaKm(l,o){let km=0,a=o;for(const s of l){if(!s.g)return null;if(a)km+=distKm(a,s.g);a=s.g}return km*1.3}
+function rutaCorta(l,o){const con=l.filter(s=>s.g),sin=l.filter(s=>!s.g),out=[];let a=o||(con[0]&&con[0].g);const rest=[...con];
+  while(rest.length){let bi=0,bd=Infinity;rest.forEach((s,i)=>{const d=distKm(a,s.g);if(d<bd){bd=d;bi=i}});const s=rest.splice(bi,1)[0];out.push(s);a=s.g}return out.concat(sin)}
+function rutaHtml(jobs,day){const pend=jobs.filter(j=>j.estado!=='terminado'&&!j.tentativo);const st=pend.map(rutaParada).filter(Boolean);if(st.length<2)return'';
+  const p=posOf(ME),o=day===today()&&geoFresh(p)?p:null,conG=st.filter(s=>s.g).length,puede=conG>=3||(conG>=2&&o);
+  const modo=puede?L58.ruta:'hora',hora=st,corta=puede?rutaCorta(st,o):st,l=modo==='cerca'?corta:hora;
+  const kmH=rutaKm(hora,o),kmC=puede?rutaKm(corta,o):null,km=modo==='cerca'?kmC:kmH;
+  const prox=l.slice(0,4),dest=prox[prox.length-1],wp=prox.slice(0,-1);
+  const url=`https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=${encodeURIComponent(dest.q)}${wp.length?'&waypoints='+encodeURIComponent(wp.map(s=>s.q).join('|')):''}`;
+  const ahorro=kmH!=null&&kmC!=null&&kmH-kmC>=1?Math.round(kmH-kmC):0;
+  return`<section class="ruta"><div class="ruta-h"><div><h2>${ic('mapa','in')}Tu ruta ${day===today()?'de hoy':'de mañana'}</h2><span class="muted">${st.length} paradas${km!=null?` · unos ${Math.round(km)} km`:''}${modo==='cerca'&&ahorro?` · ${ahorro} km menos que por horario`:''}</span></div>
+    ${puede?`<div class="seg" role="group" aria-label="Orden de la ruta"><button class="${modo==='hora'?'on':''}" data-ruta="hora" aria-pressed="${modo==='hora'}">Por horario</button><button class="${modo==='cerca'?'on':''}" data-ruta="cerca" aria-pressed="${modo==='cerca'}">Más corta${modo!=='cerca'&&ahorro?` <b>−${ahorro} km</b>`:''}</button></div>`:''}</div>
+    <ol class="ruta-l">${l.map((s,i)=>`<li><button type="button" data-open="trab:${s.j.id}"><i>${i+1}</i><span><b>${esc(s.n)}</b><small>${esc([s.j.hora,s.dir].filter(Boolean).join(' · '))}</small></span></button></li>`).join('')}</ol>
+    <div class="actions"><a class="btn pri" href="${esc(url)}" target="_blank" rel="noopener">${ic('mapa','in')}${l.length>4?'Abrir las próximas 4 en Google Maps':'Abrir la ruta en Google Maps'}</a></div>
+    <p class="hint" style="margin:0">${modo==='cerca'?'Es una sugerencia para moverte menos: los horarios de las visitas no cambian. ':''}Arranca desde donde estés; las visitas terminadas salen solas de la ruta.</p></section>`}
+{const _vd=vCampoDia;vCampoDia=function(){const h=_vd.apply(this,arguments);try{const d=new Date();d.setDate(d.getDate()+campoDay);const day=localISO(d).slice(0,10);
+  const mineF=j=>campoAll||!ME||(j.tecnicos||[]).includes(ME);if(campoAll)return h;
+  const jobs=arr('trabajos').filter(j=>j.fecha===day&&mineF(j)).sort((a,b)=>(a.hora||'').localeCompare(b.hora||''));const x=rutaHtml(jobs,day);if(!x)return h;
+  const i=h.indexOf('<div class="jobs">');return i>=0?h.slice(0,i)+x+h.slice(i):h}catch(e){console.error('ruta',e);return h}}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ruta]');if(!b)return;L58.ruta=b.dataset.ruta;try{localStorage.setItem('olumi.ruta',L58.ruta)}catch(x){}sr()});
+/* ---------- revisión: el título de arriba en el celular entra entero («Calificaciones», «Observaciones», «Presupuestos» salían cortados) ---------- */
+{const tt=document.getElementById('topTitle'),CORTO={'Proyectos y obras':'Proyectos','Historial de trabajos':'Historial','Ajustes de la empresa':'Ajustes','Bandeja de entrada':'Bandeja'};
+  const fit=()=>{if(!tt)return;tt.style.fontSize='';if(!Object.values(CORTO).includes(tt.textContent))tt.removeAttribute('title');if(innerWidth>700||!tt.textContent)return;let f=parseFloat(getComputedStyle(tt).fontSize)||18;
+  while(tt.scrollWidth>tt.clientWidth+1&&f>15){f-=.5;tt.style.fontSize=f+'px'}
+  const c=CORTO[tt.textContent];if(c&&tt.scrollWidth>tt.clientWidth+1){tt.title=tt.textContent;tt.textContent=c}};
+  if(tt){new MutationObserver(()=>requestAnimationFrame(fit)).observe(tt,{childList:true,characterData:true,subtree:true});addEventListener('resize',()=>requestAnimationFrame(fit))}}
+/* ---------- revisión: en el celular, Facturación y Presupuestos se ven como tarjetas (antes el saldo, el total y el estado quedaban afuera, a la derecha) ---------- */
+{const tc=(v,cl)=>{const o=VIEWS[v];if(!o)return;VIEWS[v]=function(){const h=o.apply(this,arguments);return h.replace('<div class="tablewrap"><table><thead><tr><th>Nº</th>',`<div class="tablewrap tcw"><table class="tcards ${cl}"><thead><tr><th>Nº</th>`)}};tc('facturacion','tc-fact');tc('presupuestos','tc-pres')}
+window.__l58={cobMsg,cobBox,cobLista,camMsg,etaSugerida,rutaHtml,rutaCorta,correr:f=>autoCorrer(f)};   // para las pruebas
+/* === fin 1.58 === */
+
 
 boot();
 })();
