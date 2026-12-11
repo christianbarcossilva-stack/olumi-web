@@ -1,6 +1,7 @@
 ; Instalador de Windows de las apps de escritorio de Unity Tech (Olumi, Ondi).
 ; Lo arma servidor/instaladores/windows.ps1 (GitHub Actions, «Instaladores · Windows y Mac»). A mano:
-;   makensis /DAPP=Olumi /DAPPID=olumi /DVERSION=1.15.0 /DSRC=<carpeta con Olumi.exe> /DICO=olumi.ico /DOUT=Olumi-Instalador-Windows.exe instalador.nsi
+;   makensis /INPUTCHARSET UTF8 /DAPP=Olumi /DAPPID=olumi /DVERSION=1.15.0 /DSRC=<carpeta con Olumi.exe> /DICO=olumi.ico /DBMP=olumi-asistente.bmp /DOUT=Olumi-Instalador-Windows.exe instalador.nsi
+; (/INPUTCHARSET UTF8: este archivo está en UTF-8; sin eso los acentos salen mal en el asistente)
 ; Instala para el usuario que lo abre (no pide administrador): %LOCALAPPDATA%\Programs\<App>, acceso en el menú Inicio y en el escritorio,
 ; y aparece en Configuración → Aplicaciones para desinstalarla. En silencio: /S (lo usa la prueba automática).
 
@@ -29,6 +30,7 @@ VIAddVersionKey /LANG=0 "LegalCopyright" "© 2026 Unity Tech"
 !define UNINST "Software\Microsoft\Windows\CurrentVersion\Uninstall\UnityTech.${APPID}"
 !define MUI_ICON "${ICO}"
 !define MUI_UNICON "${ICO}"
+!define MUI_WELCOMEFINISHPAGE_BITMAP "${BMP}"
 !define MUI_ABORTWARNING
 !define MUI_WELCOMEPAGE_TITLE "Instalar ${APP}"
 !define MUI_WELCOMEPAGE_TEXT "Este asistente instala ${APP} ${VERSION} en esta computadora.$\r$\n$\r$\nNo hace falta ser administrador. ${APP} abre siempre la última versión de la app, así que no hay que actualizar nada a mano.$\r$\n$\r$\nTocá Siguiente para seguir."
