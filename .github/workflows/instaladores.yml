@@ -1,0 +1,66 @@
+# Arma y prueba los instaladores de verdad de Olumi y Ondi (Windows: .exe con asistente; Mac: .dmg) y los suma a sus releases.
+# No borra nada: agrega Olumi-Instalador-Windows.exe, Olumi-Mac.dmg y Olumi-Mac-Intel.dmg a la release «escritorio»,
+# y lo mismo de Ondi a «ondi-escritorio». Los .zip de siempre quedan como están. Detalle en servidor/instaladores/LEEME.md.
+name: Instaladores · Windows y Mac
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['servidor/instaladores/**', 'servidor/escritorio-olumi/**', 'servidor/escritorio-ondi/app/**', 'servidor/escritorio-ondi/ondi.icns', '.github/workflows/instaladores.yml']
+permissions:
+  contents: write
+concurrency:
+  group: instaladores
+  cancel-in-progress: false
+jobs:
+  windows:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [olumi, ondi]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Armar el instalador
+        shell: pwsh
+        run: ./servidor/instaladores/windows.ps1 -App ${{ matrix.app }}
+      - name: Probar (instalar, abrir, desinstalar)
+        shell: pwsh
+        run: ./servidor/instaladores/probar-windows.ps1 -App ${{ matrix.app }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-${{ matrix.app }}
+          path: servidor/instaladores/salida/*.exe
+          retention-days: 7
+  mac:
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [olumi, ondi]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Armar y probar los .dmg
+        run: bash servidor/instaladores/mac.sh ${{ matrix.app }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac-${{ matrix.app }}
+          path: servidor/instaladores/salida/*.dmg
+          retention-days: 7
+  publicar:
+    needs: [windows, mac]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: salida
+          merge-multiple: true
+      - name: Sumar a las releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          ls -la salida
+          (cd salida && sha256sum Olumi-* > Olumi-instaladores-sha256.txt && sha256sum Ondi-* > Ondi-instaladores-sha256.txt)
+          gh release upload escritorio salida/Olumi-Instalador-Windows.exe salida/Olumi-Mac.dmg salida/Olumi-Mac-Intel.dmg salida/Olumi-instaladores-sha256.txt --clobber
+          gh release upload ondi-escritorio salida/Ondi-Instalador-Windows.exe salida/Ondi-Mac.dmg salida/Ondi-Mac-Intel.dmg salida/Ondi-instaladores-sha256.txt --clobber

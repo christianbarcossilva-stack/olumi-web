@@ -1,0 +1,43 @@
+# Prueba el instalador de Windows como lo usaría una persona, pero en silencio: instala, revisa accesos y registro,
+# abre la app y mira que siga abierta, la cierra y desinstala. Si algo falla, el paso de GitHub Actions queda en rojo.
+# Uso: pwsh servidor/instaladores/probar-windows.ps1 -App olumi
+param([Parameter(Mandatory = $true)][ValidateSet('olumi', 'ondi')][string]$App)
+$ErrorActionPreference = 'Stop'
+$H = Split-Path -Parent $MyInvocation.MyCommand.Path
+$Nombre = (Get-Culture).TextInfo.ToTitleCase($App)
+$Inst = Resolve-Path "$H/salida/$Nombre-Instalador-Windows.exe"
+$Dir = "$env:LOCALAPPDATA\Programs\$Nombre"
+$Clave = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\UnityTech.$App"
+function Falla($m) { Write-Host "::error::$m"; exit 1 }
+
+Write-Host "== Instalar $Nombre en silencio"
+$p = Start-Process -FilePath $Inst -ArgumentList '/S' -Wait -PassThru
+if ($p.ExitCode -ne 0) { Falla "El instalador terminó con $($p.ExitCode)" }
+foreach ($f in @("$Dir\$Nombre.exe", "$Dir\resources\app\main.js", "$Dir\Desinstalar $Nombre.exe", "$Dir\$App.ico")) { if (-not (Test-Path $f)) { Falla "Falta $f" } }
+$menu = Join-Path ([Environment]::GetFolderPath('Programs')) "$Nombre.lnk"
+$esc = Join-Path ([Environment]::GetFolderPath('Desktop')) "$Nombre.lnk"
+foreach ($f in @($menu, $esc)) { if (-not (Test-Path $f)) { Falla "Falta el acceso directo $f" } }
+$r = Get-ItemProperty $Clave -ErrorAction SilentlyContinue
+if (-not $r -or $r.DisplayName -ne $Nombre -or -not $r.UninstallString) { Falla 'No quedó en Aplicaciones (registro de desinstalación)' }
+$v = (Get-Item "$Dir\$Nombre.exe").VersionInfo
+Write-Host "Instalado en $Dir · $($v.ProductName) $($v.ProductVersion) · $([math]::Round((Get-ChildItem $Dir -Recurse | Measure-Object Length -Sum).Sum / 1MB)) MB"
+if ($v.ProductName -ne $Nombre) { Falla "El .exe dice ser «$($v.ProductName)», no $Nombre" }
+
+Write-Host "== Abrir $Nombre"
+$a = Start-Process -FilePath "$Dir\$Nombre.exe" -PassThru
+Start-Sleep -Seconds 20
+$vivos = Get-Process -Name $Nombre -ErrorAction SilentlyContinue
+if (-not $vivos) { Falla "$Nombre se cerró solo al abrirlo" }
+$ventana = ($vivos | Where-Object { $_.MainWindowTitle }) | Select-Object -First 1
+Write-Host "Abierto: $($vivos.Count) procesos · ventana: «$($ventana.MainWindowTitle)»"
+$vivos | Stop-Process -Force
+Start-Sleep -Seconds 3
+
+Write-Host "== Desinstalar"
+$u = Start-Process -FilePath "$Dir\Desinstalar $Nombre.exe" -ArgumentList '/S', "_?=$Dir" -Wait -PassThru
+if ($u.ExitCode -ne 0) { Falla "El desinstalador terminó con $($u.ExitCode)" }
+Remove-Item "$Dir\Desinstalar $Nombre.exe" -ErrorAction SilentlyContinue   # con _?= el desinstalador no se borra a sí mismo
+if (Test-Path "$Dir\$Nombre.exe") { Falla 'La desinstalación dejó la app' }
+foreach ($f in @($menu, $esc)) { if (Test-Path $f) { Falla "La desinstalación dejó $f" } }
+if (Test-Path $Clave) { Falla 'La desinstalación dejó el registro' }
+Write-Host "Todo bien: $Nombre se instala, abre y se desinstala."
