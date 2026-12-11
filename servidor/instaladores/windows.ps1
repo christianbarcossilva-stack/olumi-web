@@ -36,7 +36,7 @@ $Mk = @("${env:ProgramFiles(x86)}\NSIS\makensis.exe", "$env:ProgramFiles\NSIS\ma
 if (-not $Mk) { choco install nsis -y --no-progress | Out-Null; $Mk = @("${env:ProgramFiles(x86)}\NSIS\makensis.exe", "$env:ProgramFiles\NSIS\makensis.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1 }
 if (-not $Mk) { throw 'No encuentro NSIS (makensis.exe)' }
 $Out = "$Sal/$Nombre-Instalador-Windows.exe"
-& $Mk /V2 "/DAPP=$Nombre" "/DAPPID=$App" "/DVERSION=$Version" "/DSRC=$((Resolve-Path $Dir).Path)" "/DICO=$((Resolve-Path "$H/$App.ico").Path)" "/DOUT=$Out" "$H/instalador.nsi"
+& $Mk /V2 /INPUTCHARSET UTF8 "/DBMP=$((Resolve-Path "$H/$App-asistente.bmp").Path)" "/DAPP=$Nombre" "/DAPPID=$App" "/DVERSION=$Version" "/DSRC=$((Resolve-Path $Dir).Path)" "/DICO=$((Resolve-Path "$H/$App.ico").Path)" "/DOUT=$Out" "$H/instalador.nsi"
 if ($LASTEXITCODE -ne 0) { throw "makensis falló ($LASTEXITCODE)" }
 & "$Tmp/rcedit.exe" $Out --get-version-string ProductVersion
 Get-Item $Out | Format-Table Name, Length
