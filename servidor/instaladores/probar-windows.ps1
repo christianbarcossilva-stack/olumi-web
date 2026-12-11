@@ -15,7 +15,7 @@ function Captura($que) {
     Add-Type -AssemblyName System.Windows.Forms, System.Drawing
     $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
     [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
-    $w = 960; $h = [int]($b.Height * $w / $b.Width); $chica = New-Object System.Drawing.Bitmap $bmp, $w, $h
+    $ancho = 960; $alto = [int]($b.Height * $ancho / $b.Width); $chica = New-Object System.Drawing.Bitmap $bmp, $ancho, $alto   # ojo: en PowerShell $h y $H son la misma variable
     $f = "$H/salida/captura-$App-windows-$que.jpg"; $chica.Save($f, [System.Drawing.Imaging.ImageFormat]::Jpeg)
     $s = [Convert]::ToBase64String([IO.File]::ReadAllBytes($f))
     Write-Host "CAPTURA-INICIO $App-windows-$que"; for ($i = 0; $i -lt $s.Length; $i += 4000) { Write-Host ("CAPTURA " + $s.Substring($i, [Math]::Min(4000, $s.Length - $i))) }; Write-Host 'CAPTURA-FIN'
