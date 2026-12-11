@@ -29,6 +29,12 @@ GitHub → Actions → «Instaladores · Windows y Mac» → Run workflow.
    con el atajo a Aplicaciones, lo verifica, lo monta, revisa la firma y la arquitectura y **abre la versión de chip Apple 20 segundos**.
 3. Si las cuatro pruebas pasan, `publicar` sube los archivos a las releases.
 
+Cada prueba deja en el registro del paso una foto de la pantalla (el asistente de Windows, la app abierta en Windows y en la Mac),
+entre las líneas `CAPTURA-INICIO` y `CAPTURA-FIN`, en base64.
+
+**En la web**: los botones salen de `/descargas.js` (la lista `CAT`). Si cambia el nombre de un archivo o su tamaño, se cambia ahí
+(una línea por archivo); lo de Ondi Scanner y el integrador lee la versión y el tamaño solo, del servidor.
+
 En la Mac de Christian también se puede armar a mano: `bash servidor/instaladores/mac.sh olumi` (deja los .dmg en `servidor/instaladores/salida/`).
 
 ## Lo que todavía falta (y quién)
