@@ -28,8 +28,8 @@ GEMINI_MODEL = "gemini-3.8-flash"
 
 # nunca se anotan ni se contestan (además de los que se sumen con "bloquear 09…")
 BLOQUEADOS = {
-    "59899119340": "Mamá", "59896700019": "Sofía",
-    "59899240460": "Giancarlo (Phitel)", "59892179190": "Victor (Phitel)",
+    "NUMERO_PRIVADO": "Mamá", "NUMERO_PRIVADO": "Sofía",
+    "NUMERO_PRIVADO": "Giancarlo (Phitel)", "NUMERO_PRIVADO": "Victor (Phitel)",
 }
 BLOQ_NOMBRES = r"^(sof[ií]a|sofi|mam[aá]|mami|pap[aá]|papi|amor|mi amor|bebe|hermana?o?|abuel[ao]|t[ií][ao]|prim[ao]|cu[ñn]ad[ao]|suegr[ao]|giancarlo|v[ií]ctor m[aá]rquez)\b"
 

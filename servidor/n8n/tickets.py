@@ -27,7 +27,7 @@ GROQ_AUDIO = "https://api.groq.com/openai/v1/audio/transcriptions"
 GROQ_MODEL = "openai/gpt-oss-120b"
 GEMINI_CHAT = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
 GEMINI_MODEL = "gemini-3.8-flash"
-BLOQUEADOS = {"59899119340": "Mamá", "59896700019": "Sofía", "59899240460": "Giancarlo (Phitel)", "59892179190": "Victor (Phitel)"}
+BLOQUEADOS = {"NUMERO_PRIVADO": "Mamá", "NUMERO_PRIVADO": "Sofía", "NUMERO_PRIVADO": "Giancarlo (Phitel)", "NUMERO_PRIVADO": "Victor (Phitel)"}
 
 nodes, conns, ENTRY = [], {}, {}
 def node(name, typ, ver, params, pos, **extra):

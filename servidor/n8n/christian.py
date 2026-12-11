@@ -29,8 +29,8 @@ GEMINI_MODEL = "gemini-3.8-flash"
 
 # nunca se anotan ni se contestan (además de los que se sumen con "bloquear 09…")
 BLOQUEADOS = {
-    "59899119340": "Mamá", "59896700019": "Sofía",
-    "59899240460": "Giancarlo (Phitel)", "59892179190": "Victor (Phitel)",
+    "NUMERO_PRIVADO": "Mamá", "NUMERO_PRIVADO": "Sofía",
+    "NUMERO_PRIVADO": "Giancarlo (Phitel)", "NUMERO_PRIVADO": "Victor (Phitel)",
 }
 BLOQ_NOMBRES = r"^(sof[ií]a|sofi|mam[aá]|mami|pap[aá]|papi|amor|mi amor|bebe|hermana?o?|abuel[ao]|t[ií][ao]|prim[ao]|cu[ñn]ad[ao]|suegr[ao]|giancarlo|v[ií]ctor m[aá]rquez)\b"
 
@@ -173,7 +173,7 @@ cmd = code("Comandos y prueba", (1560, 680), r"""
 const m = $json, sd = $getWorkflowStaticData('global'); sd.prueba = sd.prueba || { desde: 0, soy: '' }; sd.bloq = sd.bloq || {};
 const low = m.texto.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
 const out = t => [{ json: { ...m, respuesta: '🤖 ' + t, comando: true } }];
-if (/^(ayuda|comandos)$/.test(low)) return out('Modo prueba. Escribime como si fueras un cliente y te contesto acá. «prueba soy +598 99 123 456» hace de cuenta que escribís desde ese número (con lo que Olumi sabe de él). Comandos:\n• reiniciar prueba → empiezo una charla nueva\n• prueba soy Nombre de Empresa → hago de cuenta que escribe ese cliente de Olumi\n• bloquear 099123456 → ese número nunca se anota ni se contesta');
+if (/^(ayuda|comandos)$/.test(low)) return out('Modo prueba. Escribime como si fueras un cliente y te contesto acá. «prueba soy NUMERO_PRIVADO» hace de cuenta que escribís desde ese número (con lo que Olumi sabe de él). Comandos:\n• reiniciar prueba → empiezo una charla nueva\n• prueba soy Nombre de Empresa → hago de cuenta que escribe ese cliente de Olumi\n• bloquear NUMERO_PRIVADO → ese número nunca se anota ni se contesta');
 if (/^reiniciar( prueba)?$/.test(low)) { sd.prueba = { desde: Date.now(), soy: '' }; return out('Listo, charla nueva. Escribime como cliente.'); }
 const soy = m.texto.match(/^prueba soy (.+)$/i); if (soy) { sd.prueba.soy = soy[1].trim(); sd.prueba.desde = Date.now(); return out('Ok, ahora sos ' + sd.prueba.soy + '. Charla nueva: escribime como ese cliente.'); }
 const bl = low.match(/^bloquear\s+\+?(\d[\d ]{6,})$/); if (bl) { let n = bl[1].replace(/\D/g, ''); if (n.startsWith('0')) n = '598' + n.slice(1); sd.bloq[n] = Date.now(); return out('Bloqueado +' + n + ': nunca se anota ni se contesta.'); }
