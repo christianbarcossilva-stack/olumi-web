@@ -6,6 +6,7 @@
 //	OndiScanner --camaras                            solo lo que se anuncia (cámaras en otra red, UPnP)
 //	--lugar "Cliente X"   compara con el escaneo anterior de ese lugar (nuevos, faltan, cambió de IP)
 //	--sin-servicios       más rápido: sin probar puertos
+//	--puertos 8080,9000-9010  prueba también esos puertos (además de los de siempre)
 //	--salida archivo      guarda el resultado en un archivo en vez de mostrarlo
 package main
 
@@ -33,6 +34,7 @@ Opciones:
   --salida <archivo>    guarda el resultado en ese archivo
   --lugar <nombre>      compara con el escaneo anterior de ese lugar (nuevos, cambió de IP, faltan)
   --sin-servicios       más rápido: no prueba puertos
+  --puertos <lista>     prueba también esos puertos: 8081,9000-9010 (hasta 200)
   --sin-camaras         no pregunta quién se anuncia
   --version             muestra la versión
   --ayuda               esta ayuda
@@ -82,6 +84,14 @@ func esCLI() bool {
 	if tiene("--sin-servicios") {
 		f := false
 		o.Puertos = &f
+	}
+	if v := valor("--puertos", "-p"); v != "" {
+		L, err := leerPuertos(v)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(2)
+		}
+		o.Extra = L
 	}
 	if tiene("--sin-camaras") {
 		f := false
@@ -198,7 +208,58 @@ func estadoTxt(e Equipo) string {
 	if e.Activa != nil && !*e.Activa {
 		s = append(s, "sin activar")
 	}
+	s = append(s, inseguro(e)...)
 	return strings.Join(s, ", ")
+}
+
+// inseguro: servicios que mandan la clave sin cifrar. Con Telnet o FTP abiertos, cualquiera en la red puede leer la contraseña del equipo.
+func inseguro(e Equipo) []string {
+	s := []string{}
+	if tiene(e.Puertos, 23) {
+		s = append(s, "Telnet abierto")
+	}
+	if tiene(e.Puertos, 21) {
+		s = append(s, "FTP abierto")
+	}
+	return s
+}
+
+// leerPuertos: «8081,9000-9010» → [8081 9000 … 9010], sin repetir y como mucho 200
+func leerPuertos(v string) ([]int, error) {
+	out := []int{}
+	mal := fmt.Errorf("Puertos mal escritos: %q. Ej.: --puertos 8081,9000-9010", v)
+	for _, t := range strings.Split(v, ",") {
+		t = strings.TrimSpace(t)
+		if t == "" {
+			continue
+		}
+		a, b := t, t
+		if i := strings.Index(t, "-"); i > 0 {
+			a, b = t[:i], t[i+1:]
+		}
+		var x, y int
+		if _, err := fmt.Sscan(a, &x); err != nil {
+			return nil, mal
+		}
+		if _, err := fmt.Sscan(b, &y); err != nil {
+			return nil, mal
+		}
+		if x < 1 || y > 65535 || x > y {
+			return nil, mal
+		}
+		for p := x; p <= y; p++ {
+			if !tiene(out, p) {
+				out = append(out, p)
+			}
+			if len(out) > 200 {
+				return nil, fmt.Errorf("Son demasiados puertos (más de 200). Para un barrido grande usá nmap.")
+			}
+		}
+	}
+	if len(out) == 0 {
+		return nil, mal
+	}
+	return out, nil
 }
 
 func corto(s string, n int) string {

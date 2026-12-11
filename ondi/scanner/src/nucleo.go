@@ -24,8 +24,9 @@ type Opciones struct {
 	Red      string `json:"red"`
 	Lugar    string `json:"lugar"`
 	Puertos  *bool  `json:"puertos"`
-	Anuncios *bool  `json:"anuncios"` // buscar cámaras y equipos que se anuncian (por defecto sí)
-	Solo     bool   `json:"solo"`     // solo lo que se anuncia, sin recorrer direcciones («Buscar cámaras»)
+	Anuncios *bool  `json:"anuncios"`        // buscar cámaras y equipos que se anuncian (por defecto sí)
+	Solo     bool   `json:"solo"`            // solo lo que se anuncia, sin recorrer direcciones («Buscar cámaras»)
+	Extra    []int  `json:"extra,omitempty"` // puertos de más para probar en cada equipo (--puertos), además de los de siempre
 }
 
 type Cambios struct {
@@ -99,7 +100,7 @@ func escanearTodo(ctx context.Context, o Opciones, emitir func(any)) (*Resultado
 			if ctx.Err() != nil {
 				return
 			}
-			if e := explorar(ip, conP); e != nil {
+			if e := explorar(ip, conP, o.Extra); e != nil {
 				res[i] = e
 				emitir(map[string]any{"t": "visto", "ip": e.IP})
 			}
