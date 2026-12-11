@@ -5,7 +5,7 @@ y el selector en el pie. La llaman al final construir.py (Olumi, Ondi) y constru
 IDIOMAS: los que la página ofrece. Se suma uno recién cuando su diccionario está completo para las tres webs (si no, la página saldría mezclada)."""
 import sys
 IDIOMAS = 'es,en,pt'
-V_CAPA, V_DIC = '3', '2'   # subir V_DIC cada vez que cambia /i18n/web/*.json (el navegador guarda el diccionario)
+V_CAPA, V_DIC = '3', '3'   # subir V_DIC cada vez que cambia /i18n/web/*.json (el navegador guarda el diccionario)
 CAB = (f'<script src="/idiomas.js?v={V_CAPA}" data-app="web" data-dic="/i18n/web/" data-v="{V_DIC}" data-langs="{IDIOMAS}"></script>\n'
        '<style>.fidioma-fila{margin-top:22px;grid-column:1/-1}.fidioma{appearance:none;-webkit-appearance:none;background:transparent;color:inherit;font:inherit;font-size:13px;'
        'border:1px solid currentColor;opacity:.75;border-radius:999px;padding:5px 12px;cursor:pointer}.fidioma option{color:#1d1d1f}</style>\n')
