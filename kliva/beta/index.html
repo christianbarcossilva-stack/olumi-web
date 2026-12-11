@@ -158,6 +158,20 @@ kbd { font: 600 11.5px var(--text); padding: 3px 7px; border-radius: 8px; backgr
 .tally span { color: var(--muted); font-size: 13.5px; }
 .tally [data-tone="warn"] strong { color: var(--warn); }
 .tally [data-tone="deny"] strong { color: var(--deny); }
+.lost-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0 -20px; }
+.lost-grid > * { display: flex; flex-direction: column; gap: 6px; padding: 2px 20px; min-width: 0; }
+.lost-grid > * + * { box-shadow: inset 1px 0 0 var(--line); }
+.lost-grid strong { font-size: 26px; font-weight: 700; letter-spacing: -.03em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.lost-grid span, .lost-top { color: var(--muted); font-size: 13.5px; }
+.lost-cost .money { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px; border-radius: 12px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); color: var(--fg); }
+.lost-cost .money:focus-within { box-shadow: inset 0 0 0 2px var(--accent-ink); }
+.lost-cost .money input[type="number"] { flex: 1; min-width: 0; min-height: 0; height: auto; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--fg); font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; outline: none; -moz-appearance: textfield; }
+.lost-cost input::-webkit-inner-spin-button { display: none; }
+.lost-top { margin: 0; }
+.lost-top span, .lost-grid b { color: var(--fg); font-weight: 600; }
+.marcas-muestra { display: flex; flex-direction: column; gap: 6px; }
+.marcas-muestra > span { color: var(--muted); font-size: 13.5px; }
+.marcas-muestra pre { margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); font: 12.5px/1.6 var(--mono); white-space: pre; overflow-x: auto; color: var(--fg); }
 .days { display: flex; gap: 8px; flex-wrap: wrap; }
 .days label { position: relative; cursor: pointer; }
 .days input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
@@ -407,8 +421,11 @@ button.row:hover { background: var(--surface-2); }
 @media (max-width: 560px) {
   .row { flex-wrap: wrap; gap: 8px 12px; }
   .row-main { flex-basis: 0; }
-  .row-side { flex: 1 1 100%; max-width: none; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-start; text-align: left; padding-left: 54px; }
+  .row-side { order: 2; flex: 1 1 100%; max-width: none; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-start; text-align: left; padding-left: 54px; }
   .row.flat .row-side { padding-left: 0; }
+  .lost-grid { grid-template-columns: 1fr; margin: 0 -16px; }
+  .lost-grid > * { padding: 12px 16px; }
+  .lost-grid > * + * { box-shadow: inset 0 1px 0 var(--line); }
   .form-row { grid-template-columns: 1fr; }
   .card { padding: 16px 16px 18px; }
 }
@@ -445,10 +462,10 @@ button.row:hover { background: var(--surface-2); }
 .hours .deny { fill: var(--deny); }
 .hours .base { stroke: var(--line); stroke-width: 1; }
 .hours-cap { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; color: var(--muted); }
-.ev { display: grid; grid-template-columns: 42px 12px minmax(0, 1fr); gap: 0 10px; align-items: baseline; padding: 10px 2px; }
+.ev { display: grid; grid-template-columns: minmax(42px, max-content) 12px minmax(0, 1fr); gap: 0 10px; align-items: baseline; padding: 10px 2px; }
 .events > li + li { border-top: 1px solid var(--line); }
 .ev time { color: var(--muted); font-size: 13px; white-space: nowrap; }
-.ev.long { grid-template-columns: 94px 12px minmax(0, 1fr); }
+.ev.long { grid-template-columns: minmax(94px, max-content) 12px minmax(0, 1fr); }
 .ev strong { font-weight: 600; }
 .ev em { font-style: normal; color: var(--deny); margin-left: 8px; }
 .ev-where { display: block; color: var(--muted); font-size: 13.5px; }
@@ -611,7 +628,7 @@ details.creds[open] { display: grid; gap: 14px; }
 .pcard .chip { white-space: normal; text-align: left; }
 
 </style>
-<script src="../../idiomas.js?v=2" data-app="kliva" data-v="2"></script>
+<script src="../../idiomas.js?v=2" data-app="kliva" data-v="3"></script>
 <script src="../../tema.js?v=2"></script>
 </head>
 <body>
@@ -737,6 +754,52 @@ const filasHorario = ({ days, people }) => {
 const TIPOS = { staff: 'Personal fijo', temp: 'Temporal', contractor: 'Contratista', supplier_monthly: 'Proveedor mensual', supplier_casual: 'Proveedor casual', visit: 'Invitado' };
 const PLANILLA_ADENTRO = ['Persona', 'Legajo', 'Documento', 'Lugar', 'Entró', 'Por', 'Tipo', 'Visita a', 'Empresa'];
 const filasAdentro = (lista, sitios) => lista.map(p => [p.name, p.ref, p.document, sitios.get(p.site_id) ?? '', hora(p.since), p.door, TIPOS[p.kind] ?? 'Personal fijo', p.host, p.company]);
+
+// Marcas para el sistema de sueldos: una línea por pasada por una puerta que marca horario, en el formato que lee ese sistema
+// (lo que piden los pliegos: reloj, identificación, fecha, hora y tipo de marca). Lo usan el servidor (/api/marks.txt) y la beta.
+const MARCAS_FMT = { id: 'ref', sep: ';', fecha: 'dd/mm/aaaa', hora: 'hh:mm', tipo: 'ES', orden: 'ifhtr', titulos: true };
+const MARCAS_OPC = { id: ['ref', 'document'], sep: [';', ',', 'tab', 'fijo'], fecha: ['dd/mm/aaaa', 'aaaa-mm-dd', 'aaaammdd', 'ddmmaaaa'], hora: ['hh:mm', 'hh:mm:ss', 'hhmm'], tipo: ['ES', '01', 'IO'], orden: ['ifhtr', 'rifht', 'ifht'] };
+/** Lo que llega de afuera (la pantalla o la dirección) queda dentro de las opciones conocidas. */
+const marcasFmt = f => Object.fromEntries(Object.entries(MARCAS_FMT).map(([k, v]) => [k, k === 'titulos' ? (f?.[k] ?? v) !== false && f?.[k] !== '0' : MARCAS_OPC[k].includes(f?.[k]) ? f[k] : v]));
+/** passes: [{ person_id, ref, document, ts, door_name, dir }] ordenadas por hora. La puerta dice si es entrada o salida; si sirve para
+ *  las dos, cada pasada da vuelta lo anterior (con 16 horas sin pasar, vuelve a ser entrada), así un turno de noche queda bien. */
+function marcasDe(passes) {
+  const last = new Map();
+  return passes.map(p => {
+    const prev = last.get(p.person_id);
+    const tipo = p.dir === 'in' ? 'E' : p.dir === 'out' ? 'S' : prev && p.ts - prev.ts < 16 * HORARIO_HORA && prev.tipo === 'E' ? 'S' : 'E';
+    last.set(p.person_id, { ts: p.ts, tipo });
+    return { ...p, tipo };
+  });
+}
+function marcasTexto(marcas, formato) {
+  const f = marcasFmt(formato), two = n => String(n).padStart(2, '0'), fijo = f.sep === 'fijo', sep = { tab: '\t', fijo: '' }[f.sep] ?? f.sep;
+  const fecha = d => { const a = d.getFullYear(), m = two(d.getMonth() + 1), dd = two(d.getDate()); return { 'dd/mm/aaaa': `${dd}/${m}/${a}`, 'aaaa-mm-dd': `${a}-${m}-${dd}`, aaaammdd: `${a}${m}${dd}`, ddmmaaaa: `${dd}${m}${a}` }[f.fecha]; };
+  const hora = d => ({ 'hh:mm': `${two(d.getHours())}:${two(d.getMinutes())}`, 'hh:mm:ss': `${two(d.getHours())}:${two(d.getMinutes())}:${two(d.getSeconds())}`, hhmm: `${two(d.getHours())}${two(d.getMinutes())}` }[f.hora]);
+  const tipo = { ES: { E: 'E', S: 'S' }, '01': { E: '0', S: '1' }, IO: { E: 'I', S: 'O' } }[f.tipo];
+  const COL = { i: [f.id === 'document' ? 'Documento' : 'Legajo', 12, m => String((f.id === 'document' ? m.document : m.ref) ?? '')], f: ['Fecha', f.fecha.length, m => fecha(new Date(m.ts))],
+    h: ['Hora', f.hora.length, m => hora(new Date(m.ts))], t: ['Tipo', 1, m => tipo[m.tipo]], r: ['Reloj', 24, m => String(m.door_name ?? '')] };
+  const cols = [...f.orden].map(k => COL[k]);
+  // ancho fijo: cada columna ocupa siempre lo mismo (el número de legajo con ceros adelante); separado: entre comillas solo si hace falta
+  const cell = (v, w, num) => fijo ? (num && /^\d+$/.test(v) ? v.padStart(w, '0') : v.padEnd(w)).slice(0, w)
+    : v.includes(sep) || /["\r\n]/.test(v) ? `"${v.replaceAll('"', '""')}"` : v;
+  const lines = marcas.map(m => cols.map(([, w, get], i) => cell(get(m).replace(/[\t\r\n]/g, ' '), w, f.orden[i] === 'i')).join(sep));
+  if (f.titulos && !fijo) lines.unshift(cols.map(([t]) => t).join(sep));
+  return lines.map(l => l + '\r\n').join('');
+}
+
+/** Horario de apertura de una puerta: { days: [0..6], start_min, end_min, holidays (abre también los feriados) }.
+ *  ¿Tiene que estar abierta en el momento t? Devuelve hasta cuándo (ms), o 0. Si cierra más temprano de lo que abre, cruza la medianoche. */
+function horarioPuerta(h, t, feriados = new Set()) {
+  if (!h?.days?.length) return 0;
+  for (const back of [0, 1]) {
+    const day = new Date(t); day.setHours(0, 0, 0, 0); day.setDate(day.getDate() - back);
+    if (!h.days.includes(day.getDay()) || (!h.holidays && feriados.has(dateKey(day.getTime())))) continue;
+    const start = atMinute(day.getTime(), h.start_min), end = h.end_min > h.start_min ? atMinute(day.getTime(), h.end_min) : atMinute(nextDay(day.getTime()), h.end_min);
+    if (t >= start && t < end) return end;
+  }
+  return 0;
+}
 
 // Utilidades de la interfaz.
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -986,6 +1049,8 @@ function demoApi() {
     addDevice('s3', 'controlid', 'Facial del vestuario', '10.40.0.33', 'iDFace', 'V6.21.4', ['Vestuario de faena']);
   }
 
+  // la expedición del frigorífico queda abierta en el horario de carga (lunes a sábado, de 6 a 14)
+  if (!cine) db.doors.find(p => p.name === 'Expedición').hours = { days: [1, 2, 3, 4, 5, 6], start_min: 360, end_min: 840, holidays: 0 };
   const doorId = name => db.doors.find(p => p.name === name).id;
   const addLevel = (company_id, name, ...doors) => db.levels.push({ id: newId('l'), company_id, name, doors: doors.map(doorId) });
   addLevel('c1', 'Operarios de planta', 'Portería peatonal', 'Molinete de entrada', 'Molinete de salida', 'Vestuarios');
@@ -1098,10 +1163,32 @@ function demoApi() {
     door.state = 'open'; door.state_at = now();
     emit('door', { id: door.id, state: 'open', state_at: door.state_at });
     setTimeout(() => {
-      if (site(device(door.device_id).site_id).mode === 'open') return; // en una evacuación quedan abiertas
+      if (site(device(door.device_id).site_id).mode === 'open' || door.held) return; // en una evacuación o en su horario quedan abiertas
       door.state = 'closed'; door.state_at = now();
       emit('door', { id: door.id, state: 'closed', state_at: door.state_at });
     }, ms);
+  }
+
+  // Puertas abiertas por horario (como en el servidor): en su horario Kliva le pide al equipo que la deje abierta y al terminar la cierra.
+  // Una emergencia manda sobre el horario; un equipo sin conexión lo recibe cuando vuelve. Lo revisa cada 20 segundos.
+  let hoursTimer = null;
+  function doorHours() {
+    clearTimeout(hoursTimer);
+    if (cine) return;
+    hoursTimer = setTimeout(doorHours, 20_000);
+    const t = now(), free = new Map();
+    for (const h of db.holidays) (free.get(h.company_id) ?? free.set(h.company_id, new Set()).get(h.company_id)).add(h.day);
+    for (const door of db.doors) {
+      const d = device(door.device_id), s = site(d.site_id);
+      if (d.status !== 'online' || (s.mode && s.mode !== 'normal')) continue;
+      const until = horarioPuerta(door.hours, t, free.get(s.company_id));
+      if (Boolean(until) === Boolean(door.held)) continue;
+      door.held = until ? 'horario' : null;
+      door.state = until ? 'open' : 'closed'; door.state_at = t;
+      emit('door', { id: door.id, state: door.state, state_at: t, held: door.held });
+      const e = event(t, until ? 'door_opened' : 'door_closed', door, null, { detail: until ? 'Abierta por horario' : 'Cerrada al terminar su horario', actor: 'Horario de la puerta' });
+      db.events.unshift(e); emit('event', e);
+    }
   }
 
   /** Una pasada verosímil: casi siempre alguien con permiso, a veces un rechazo. */
@@ -1292,8 +1379,8 @@ function demoApi() {
       if (d.status !== 'online') { if (mode !== 'normal') failed.push({ device: d.name, why: 'Sin conexión: se aplica sola cuando vuelva' }); continue; }
       if (mode === 'locked' && d.brand === 'zkteco') { failed.push({ device: d.name, why: 'Este equipo no admite esa orden a distancia: hay que hacerlo en el lugar' }); continue; }
       for (const p of db.doors.filter(x => x.device_id === d.id)) {
-        p.state = mode === 'open' ? 'open' : 'closed'; p.state_at = now();
-        emit('door', { id: p.id, state: p.state, state_at: p.state_at });
+        p.state = mode === 'open' ? 'open' : 'closed'; p.state_at = now(); p.held = null;
+        emit('door', { id: p.id, state: p.state, state_at: p.state_at, held: null });
       }
     }
     const e = { id: newId('e'), ts: now(), kind: 'emergency', device_id: null, door_id: null, person_id: null, site_id: s.id, site_name: s.name, door_name: '', person_name: '', card: '', method: '', detail: MODES[mode], actor: me.name };
@@ -1301,6 +1388,7 @@ function demoApi() {
     emit('event', e);
     emit('site', { id: s.id, mode, mode_at: s.mode_at, mode_by: s.mode_by });
     log(MODES[mode], s.name);
+    if (mode === 'normal') doorHours();   // de vuelta a la normalidad, las puertas con horario vuelven a su horario
     return { id: s.id, name: s.name, mode, mode_at: s.mode_at, mode_by: s.mode_by, failed };
   });
   function presence() {
@@ -1362,6 +1450,15 @@ function demoApi() {
     if (!door) throw fail(404, 'Esa puerta ya no existe');
     if (body.clock !== undefined) door.clock = Number(Boolean(body.clock));
     if (['in', 'out', 'both'].includes(body.dir)) door.dir = body.dir;
+    if (body.hours !== undefined) {
+      const h = body.hours;
+      if (h && !brandOf(device(door.device_id).brand).capabilities.hold) throw fail(400, 'Este equipo no deja una puerta abierta a distancia');
+      if (h && !(Array.isArray(h.days) && h.days.length && h.days.every(d => Number.isInteger(d) && d >= 0 && d <= 6))) throw fail(400, 'Elegí al menos un día');
+      if (h && !(h.start_min >= 0 && h.start_min < 1440 && h.end_min >= 0 && h.end_min < 1440 && h.start_min !== h.end_min)) throw fail(400, 'Revisá la hora de abrir y la de cerrar');
+      door.hours = h ? { days: [...new Set(h.days)], start_min: h.start_min, end_min: h.end_min, holidays: Number(Boolean(h.holidays)) } : null;
+      log(h ? 'Horario de puerta' : 'Puerta sin horario', door.name);
+      doorHours();
+    }
     if (body.name === undefined) return;
     if (!String(body.name ?? '').trim()) throw fail(400, 'Falta el nombre de la puerta');
     door.name = body.name.trim();
@@ -1594,6 +1691,16 @@ function demoApi() {
         people: db.people.map(({ face, hasFace, ...p }) => ({ ...p, has_face: hasFace, ...(q.get('fotos') === '1' && face && { face }) })), operators: db.users, events: db.events.length };
       return saveBlob(new Blob([JSON.stringify(copy, null, 2)], { type: 'application/json' }), filename);
     }
+    if (route === '/api/marks.txt') {
+      // las mismas pasadas que cuenta el horario: por puertas que marcan horario, de las personas que se ven, en el período
+      const from = Number(q.get('from')) || 0, to = Math.min(Number(q.get('to')) || now() + 1, now() + 1), sc = scope();
+      if (to - from > 93 * 24 * H) throw fail(400, 'El período máximo es de tres meses');
+      const doors = new Map(db.doors.filter(p => p.clock).map(p => [p.id, p])), people = new Map(db.people.filter(p => personIn(sc, p)).map(p => [p.id, p]));
+      let f = {}; try { f = JSON.parse(q.get('f') || '{}'); } catch { /* el formato de siempre */ }
+      const passes = db.events.filter(e => e.kind === 'access_granted' && doors.has(e.door_id) && people.has(e.person_id) && e.ts >= from && e.ts < to && sc.sites.has(e.site_id))
+        .sort((a, b) => a.ts - b.ts).map(e => ({ person_id: e.person_id, ref: people.get(e.person_id).ref, document: people.get(e.person_id).document, ts: e.ts, door_name: e.door_name, dir: doors.get(e.door_id).dir }));
+      return saveBlob(new Blob([marcasTexto(marcasDe(passes), f)], { type: 'text/plain' }), filename);
+    }
     const text = route === '/api/presence.csv' ? planilla(PLANILLA_ADENTRO, filasAdentro(presence(), new Map(db.sites.map(s => [s.id, s.name]))))
       : route === '/api/attendance.csv' ? planilla(PLANILLA_HORARIO, filasHorario(attendance(q)))
       : planilla(PLANILLA_EVENTOS, db.events.filter(e => e.ts >= (Number(q.get('from')) || 0) && e.ts < (Number(q.get('to')) || now()) && scope().sites.has(e.site_id) && inGroup(e, q.get('group') ?? 'all')).map(filaEvento));
@@ -1610,7 +1717,7 @@ function demoApi() {
   function setDevice(d, status, detail = '') {
     if (d.status === status) return;
     Object.assign(d, { status, status_detail: detail, ...(status === 'online' && { last_seen: now() }) });
-    for (const p of db.doors) if (p.device_id === d.id) Object.assign(p, { state: status === 'online' ? 'closed' : 'unknown', state_at: now() });
+    for (const p of db.doors) if (p.device_id === d.id) Object.assign(p, { state: status === 'online' ? 'closed' : 'unknown', state_at: now(), held: null });
     emit('device', { id: d.id, status, status_detail: detail });
   }
   function told(live, kind, doorName, person, extra, open = 0) {
@@ -1685,7 +1792,7 @@ function demoApi() {
     setView(value) { view = { ...value }; },
     stream(onMessage) {
       listeners.add(onMessage);
-      if (!ticker && !cine) ticker = setTimeout(tick, 1800); // en modo cine las escenas las pide la página
+      if (!ticker && !cine) { ticker = setTimeout(tick, 1800); doorHours(); } // en modo cine las escenas las pide la página
       return () => { listeners.delete(onMessage); if (!listeners.size) { clearTimeout(ticker); ticker = null; } };
     },
   };
@@ -2122,6 +2229,7 @@ function doorLook(d) {
   const mode = !off && S.sites.find(s => s.id === d.site_id)?.mode;   // el lugar está en emergencia: manda sobre lo demás
   if (mode === 'open') return { state: 'open', alert: false, sub: 'Abierta por evacuación' };
   if (mode === 'locked') return { state: 'closed', alert: false, sub: 'Bloqueada' };
+  if (!off && d.held === 'horario' && d.state === 'open' && d.hours) return { state: 'open', alert: false, sub: `Abierta hasta las ${hhmmText(d.hours.end_min)}` };
   const sub = off ? 'Sin conexión' : alert ? KIND[alert]
     : d.state === 'open' ? (last && Date.now() - last.at < 15_000 && last.name) || 'Abierta'
     : d.state === 'closed' ? 'Cerrada' : 'Sin sensor';
@@ -2375,12 +2483,13 @@ actions.door = async el => {
   sheet.open(d.name, html`
     ${canOperate() ? html`<button class="btn go wide" type="button" data-action="door-open" data-id="${d.id}" ${off ? raw('disabled') : ''}>Abrir puerta</button>` : ''}
     ${off ? html`<p class="hint">El equipo está sin conexión. Hasta que vuelva no se puede abrir desde acá.</p>` : ''}
-    <dl class="facts"><dt>Lugar</dt><dd>${d.site_name}</dd>${S.places?.[d.id] && S.places[d.id] !== d.site_name ? html`<dt>Lugar</dt><dd>${S.places[d.id]}</dd>` : ''}<dt>Equipo</dt><dd>${d.device_name}, puerta ${d.number}</dd><dt>Estado</dt><dd>${doorLook(d).sub}</dd></dl>
+    <dl class="facts"><dt>Lugar</dt><dd>${d.site_name}</dd>${S.places?.[d.id] && S.places[d.id] !== d.site_name ? html`<dt>Lugar</dt><dd>${S.places[d.id]}</dd>` : ''}<dt>Equipo</dt><dd>${d.device_name}, puerta ${d.number}</dd><dt>Estado</dt><dd>${doorLook(d).sub}</dd>${d.hours ? html`<dt>Horario</dt><dd>${hoursText2(d.hours)}</dd>` : ''}</dl>
     <button class="btn wide" type="button" data-action="door-plan" data-id="${d.id}">${icon('plano')}<span>Ver en el plano</span></button>
     <h3>Últimos movimientos</h3>
     ${recent.length ? html`<ol class="events">${recent.map(e => eventRow(e))}</ol>` : html`<p class="empty">Sin movimientos registrados.</p>`}
     ${isAdmin() ? html`<ul class="rows" style="margin-top:6px"><li>${toggle('door-clock', d.clock, 'Marca horario', 'Pasar por esta puerta cuenta como entrada o salida: para el control de horario y para saber quién está adentro.')}</li></ul>
-      <div id="door-dir" ${d.clock ? '' : raw('hidden')}>${seg('door-dir', [['both', 'Entrada y salida'], ['in', 'Solo entrada'], ['out', 'Solo salida']], d.dir ?? 'both', 'Sentido de la puerta')}</div>` : ''}
+      <div id="door-dir" ${d.clock ? '' : raw('hidden')}>${seg('door-dir', [['both', 'Entrada y salida'], ['in', 'Solo entrada'], ['out', 'Solo salida']], d.dir ?? 'both', 'Sentido de la puerta')}</div>
+      ${doorHoursBlock(d)}` : ''}
     ${isAdmin() ? html`<form class="form" data-form="door-name" data-id="${d.id}">
       <label class="field"><span>Nombre de la puerta</span><input type="text" name="name" value="${d.name}" maxlength="60" required></label>
       <p class="form-error" role="alert"></p><div class="form-actions"><button class="btn" type="submit">Guardar nombre</button></div></form>` : ''}`);
@@ -2397,6 +2506,39 @@ actions['door-clock'] = async el => {
   el.setAttribute('aria-checked', String(on));
   try { await S.api.patch(`/api/doors/${d.id}`, { clock: on }); d.clock = Number(on); $('#door-dir').hidden = !on; toast(on ? 'Esta puerta marca horario' : 'Esta puerta deja de marcar horario'); refreshSoon('presence'); }
   catch (e) { el.setAttribute('aria-checked', String(!on)); toast(failText(e), 'deny'); }
+};
+// Abierta por horario: la portería en horario de atención, un portón en horas de carga. El servidor se la pide al equipo
+// al empezar y la cierra al terminar; los feriados cargados en Horario queda cerrada, salvo que se marque lo contrario.
+const hoursText2 = h => `${daysText(h.days)}, de ${hhmmText(h.start_min)} a ${hhmmText(h.end_min)}${h.end_min <= h.start_min ? ' del día siguiente' : ''}${h.holidays ? '' : ', menos los feriados'}`;
+function doorHoursBlock(d) {
+  const hold = S.brands?.find(b => b.brand === d.brand)?.capabilities?.hold, h = d.hours, on = new Set(h?.days ?? [1, 2, 3, 4, 5]);
+  return html`<ul class="rows"><li><button class="row flat" type="button" role="switch" aria-checked="${String(Boolean(h))}" data-action="door-hours" ${hold || h ? '' : raw('disabled')}>
+      <span class="row-main"><strong>Abierta por horario</strong><span>${hold ? 'Kliva la deja abierta en ese horario y la cierra al terminar. Para la portería en horario de atención o un portón en horas de carga.' : 'Este equipo no deja una puerta abierta a distancia.'}</span></span><span class="switch"></span></button></li></ul>
+    <form class="form" data-form="door-hours" data-id="${d.id}" ${h ? '' : raw('hidden')}>
+      <fieldset><legend>Días</legend><div class="days">${WEEK.map(([n, letter, name]) => html`<label title="${name}">
+        <input type="checkbox" name="days" data-list value="${n}" ${on.has(n) ? raw('checked') : ''} aria-label="${name}"><span aria-hidden="true">${letter}</span></label>`)}</div></fieldset>
+      <div class="form-row"><label class="field"><span>Abre</span><input type="time" name="start" value="${h ? hhmmText(h.start_min) : '08:00'}" required></label>
+        <label class="field"><span>Cierra</span><input type="time" name="end" value="${h ? hhmmText(h.end_min) : '18:00'}" required></label></div>
+      <label class="check"><input type="checkbox" name="holidays" ${h?.holidays ? raw('checked') : ''}><span>También los feriados<small>Si no, en los feriados cargados en Horario queda cerrada.</small></span></label>
+      <p class="hint">Si cierra más temprano de lo que abre, queda abierta de noche hasta el día siguiente. Una evacuación o un bloqueo mandan sobre el horario.</p>
+      <p class="form-error" role="alert"></p><div class="form-actions"><button class="btn pri" type="submit">Guardar horario</button></div></form>`;
+}
+actions['door-hours'] = async el => {
+  const form = $('#sheet [data-form="door-hours"]'), d = still(S.doors.find(p => p.id === form?.dataset.id), 'Esa puerta'), on = el.getAttribute('aria-checked') !== 'true';
+  el.setAttribute('aria-checked', String(on)); form.hidden = !on;
+  if (on) return $('input[name="start"]', form).focus();
+  if (!d.hours) return;
+  try { await S.api.patch(`/api/doors/${d.id}`, { hours: null }); d.hours = null; toast('La puerta ya no abre por horario'); refreshSoon('doors'); }
+  catch (e) { el.setAttribute('aria-checked', 'true'); form.hidden = false; toast(failText(e), 'deny'); }
+};
+forms['door-hours'] = async (form, v) => {
+  const min = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+  const hours = { days: (v.days ?? []).map(Number), start_min: min(v.start), end_min: min(v.end), holidays: v.holidays };
+  if (!hours.days.length) throw new Error('Elegí al menos un día');
+  await S.api.patch(`/api/doors/${form.dataset.id}`, { hours });
+  const d = S.doors.find(p => p.id === form.dataset.id);
+  if (d) d.hours = hours;
+  await load('doors'); sheet.close(); render(); toast('Horario guardado');
 };
 forms['door-name'] = async (form, v) => {
   await S.api.patch(`/api/doors/${form.dataset.id}`, { name: v.name });
@@ -3571,6 +3713,7 @@ views.horario = () => {
       <div data-tone="${sum('late') ? 'warn' : ''}"><strong>${sum('late')}</strong><span>Llegadas tarde</span></div>
       <div data-tone="${sum('absent') ? 'deny' : ''}"><strong>${sum('absent')}</strong><span>Faltas</span></div>
       <div><strong>${Math.round(sum('minutes') / 60)}</strong><span>Horas trabajadas</span></div></section>
+    ${lostCard(A, people, period)}
     <section class="card flush"><div class="card-head"><h2>Personas<small>${count(people.length, 'persona con turno o con pasadas', 'personas con turno o con pasadas')} ${period}</small></h2></div>
       <ul class="rows">${people.length ? people.map(p => html`<li><button class="row" type="button" data-action="horario-person" data-id="${p.id}">
         <span class="avatar">${initials(p.name)}</span>
@@ -3592,6 +3735,26 @@ views.horario = () => {
       ${canHR() ? html`<button class="btn sm" type="button" data-action="holiday-delete" data-id="${h.id}">Quitar</button>` : ''}</li>`)
       : html`<li class="empty">Sin feriados cargados de acá en adelante.</li>`}</ul></section>`;
 };
+// Lo que se mide en plata: el tiempo de turno que no se trabajó (llegadas tarde y salidas antes que pasan la tolerancia),
+// con el costo de una hora que pone la empresa. Ese costo queda guardado en este dispositivo, uno por empresa.
+const costKey = () => `kliva.costoHora.${viewCompany()?.id ?? 'todas'}`;
+const moneyText = n => `$ ${new Intl.NumberFormat('es-UY', { maximumFractionDigits: 0 }).format(Math.round(n))}`;
+const lostMoney = (minutes, cost) => cost > 0 ? html`<strong>${moneyText(minutes / 60 * cost)}</strong><span>Si la jornada se paga completa, es lo que se pagó sin trabajar</span>`
+  : html`<strong>—</strong><span>Poné el costo de una hora para verlo en plata</span>`;
+function lostCard(A, people, period) {
+  const ids = new Set(people.map(p => p.id)), days = A.days.filter(d => ids.has(d.person_id) && (d.late || d.early));
+  // en la demostración ya viene un costo de ejemplo, para que se vea en plata sin tener que escribir nada
+  const late = days.reduce((n, d) => n + d.late, 0), early = days.reduce((n, d) => n + d.early, 0), total = late + early, cost = Number(saved.get(costKey()) ?? (S.api?.demo ? 300 : 0)) || 0;
+  const by = new Map(); for (const d of days) by.set(d.person_id, (by.get(d.person_id) ?? 0) + d.late + d.early);
+  const top = [...by].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([id, m]) => `${people.find(p => p.id === id)?.name}, ${hoursText(m)}`);
+  return html`<section class="card lost" aria-label="Tiempo de turno sin trabajar"><div class="card-head"><h2>Tiempo de turno sin trabajar<small>Llegadas tarde y salidas antes ${period}, las que pasan la tolerancia</small></h2></div>
+    <div class="lost-grid" data-minutes="${total}">
+      <div><strong>${total ? hoursText(total) : '0 min'}</strong><span>${total ? html`Llegadas tarde: <b>${hoursText(late)}</b><br>Salidas antes: <b>${hoursText(early)}</b>` : `Nadie llegó tarde ni se fue antes ${period}`}</span></div>
+      <label class="lost-cost"><span>Costo de una hora</span><span class="money"><b>$</b><input type="number" id="cost-hour" min="0" step="1" inputmode="decimal" value="${cost || ''}" placeholder="0" aria-label="Costo de una hora de trabajo"></span></label>
+      <div id="lost-money">${lostMoney(total, cost)}</div>
+    </div>
+    ${top.length ? html`<p class="lost-top"><span>Suman más:</span> ${top.join(' · ')}</p>` : ''}</section>`;
+}
 const dayLong = day => new Date(`${day}T12:00`).toLocaleDateString('es-UY', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 /** Los feriados que importan: los del mes en curso en adelante. */
 const holidaysAhead = () => { const from = toLocalInput(Date.now()).slice(0, 8) + '01'; return S.holidays.filter(h => h.day >= from); };
@@ -3636,19 +3799,55 @@ actions['horario-person'] = el => {
 };
 const clockText = ts => hourFormat.format(ts);
 
-actions['horario-download'] = () => {
-  const { from } = periodRange();
-  sheet.open('Descargar horario', html`<form class="form" data-form="horario-csv">
-    <p class="hint">Una planilla para Excel o Numbers con cada persona y cada día: entrada, salida, horas, llegadas tarde y faltas. Sirve para liquidar sueldos.</p>
-    <div class="form-row"><label class="field"><span>Desde</span><input type="date" name="from" value="${toLocalInput(from).slice(0, 10)}" required></label>
-      <label class="field"><span>Hasta</span><input type="date" name="to" value="${toLocalInput(Date.now()).slice(0, 10)}" required></label></div>
-    <p class="hint">Hasta tres meses por planilla.</p>
-    <p class="form-error" role="alert"></p><div class="form-actions"><button class="btn pri" type="submit">${icon('download')}Descargar planilla</button></div></form>`);
+// Dos descargas: la planilla por día (para mirar en Excel) y las marcas una por una, en el formato que lee el sistema de sueldos.
+// El formato elegido queda guardado en este dispositivo.
+const marcasGuardado = () => { try { return marcasFmt(JSON.parse(saved.get('kliva.marcas') || '{}')); } catch { return marcasFmt({}); } };
+const MARCAS_UI = {
+  id: ['Identifica a la persona por', [['ref', 'Legajo'], ['document', 'Documento']]],
+  sep: ['Separador', [[';', 'Punto y coma ( ; )'], [',', 'Coma ( , )'], ['tab', 'Tabulación'], ['fijo', 'Ancho fijo, sin separador']]],
+  fecha: ['Fecha', [['dd/mm/aaaa', '31/12/2026'], ['aaaa-mm-dd', '2026-12-31'], ['aaaammdd', '20261231'], ['ddmmaaaa', '31122026']]],
+  hora: ['Hora', [['hh:mm', '07:52'], ['hh:mm:ss', '07:52:30'], ['hhmm', '0752']]],
+  tipo: ['Entrada y salida', [['ES', 'E y S'], ['01', '0 y 1'], ['IO', 'I y O']]],
+  orden: ['Columnas', [['ifhtr', 'Persona, fecha, hora, tipo, reloj'], ['rifht', 'Reloj, persona, fecha, hora, tipo'], ['ifht', 'Persona, fecha, hora, tipo']]],
+};
+/** Cómo quedan las primeras líneas con el formato del formulario: dos marcas de ejemplo de un mismo día. */
+function marcasMuestra(form) {
+  const v = values(form), f = marcasFmt({ ...v, titulos: v.titulos }), d = new Date(); d.setHours(7, 52, 30, 0);
+  const pre = $('#marcas-muestra', form); if (!pre) return;
+  pre.textContent = marcasTexto([{ ref: '1001', document: '1.234.567-8', ts: d.getTime(), door_name: 'Molinete de entrada', tipo: 'E' },
+    { ref: '1001', document: '1.234.567-8', ts: d.getTime() + 9 * HORARIO_HORA + 14 * HORARIO_MIN, door_name: 'Molinete de salida', tipo: 'S' }], f).replaceAll('\t', '→');
+}
+actions['horario-download'] = el => {
+  const kind = el?.dataset?.id ?? S.horarioDl ?? 'dia', { from } = periodRange(), f = marcasGuardado();
+  S.horarioDl = kind;
+  const range = html`<div class="form-row"><label class="field"><span>Desde</span><input type="date" name="from" value="${toLocalInput(from).slice(0, 10)}" required></label>
+      <label class="field"><span>Hasta</span><input type="date" name="to" value="${toLocalInput(Date.now()).slice(0, 10)}" required></label></div>`;
+  sheet.open('Descargar horario', html`${seg('horario-download', [['dia', 'Planilla por día'], ['marcas', 'Marcas para sueldos']], kind, 'Qué descargar')}
+    ${kind === 'dia' ? html`<form class="form" data-form="horario-csv">
+    <p class="hint">Una planilla para Excel o Numbers con cada persona y cada día: entrada, salida, horas, llegadas tarde y faltas.</p>
+    ${range}<p class="hint">Hasta tres meses por planilla.</p>
+    <p class="form-error" role="alert"></p><div class="form-actions"><button class="btn pri" type="submit">${icon('download')}Descargar planilla</button></div></form>`
+    : html`<form class="form" data-form="horario-marcas" data-muestra>
+    <p class="hint">Cada pasada por una puerta que marca horario, una por línea, en el formato que lee tu sistema de sueldos: legajo, fecha, hora, si es entrada o salida y por qué reloj. El formato queda guardado.</p>
+    ${range}
+    <div class="form-row">${Object.entries(MARCAS_UI).map(([k, [title, opts]]) => html`<label class="field"><span>${title}</span><select name="${k}">${opts.map(([id, text]) => html`<option value="${id}" ${f[k] === id ? raw('selected') : ''}>${text}</option>`)}</select></label>`)}</div>
+    <label class="check"><input type="checkbox" name="titulos" ${f.titulos ? raw('checked') : ''}><span>Primera línea con los títulos<small>Algunos sistemas la piden y otros no la aceptan. Con ancho fijo no va.</small></span></label>
+    <div class="marcas-muestra"><span>Así quedan las primeras líneas</span><pre id="marcas-muestra" data-noi18n></pre></div>
+    <p class="form-error" role="alert"></p><div class="form-actions"><button class="btn pri" type="submit">${icon('download')}Descargar marcas</button></div></form>`}`);
+  const form = $('#sheet [data-form="horario-marcas"]'); if (form) marcasMuestra(form);
 };
 forms['horario-csv'] = async (_form, v) => {
   const from = new Date(`${v.from}T00:00`).getTime(), to = Math.min(new Date(`${v.to}T00:00`).getTime() + 86_400_000, Date.now() + 1);
   await S.api.download(`/api/attendance.csv?from=${from}&to=${to}`, `kliva-horario-${v.from}-a-${v.to}.csv`);
   sheet.close(); toast('Planilla descargada');
+};
+forms['horario-marcas'] = async (_form, v) => {
+  const from = new Date(`${v.from}T00:00`).getTime(), to = Math.min(new Date(`${v.to}T00:00`).getTime() + 86_400_000, Date.now() + 1);
+  if (!(to > from)) throw new Error('La fecha «hasta» tiene que ser después de «desde»');
+  const f = marcasFmt(v);
+  saved.set('kliva.marcas', JSON.stringify(f));
+  await S.api.download(`/api/marks.txt?from=${from}&to=${to}&f=${encodeURIComponent(JSON.stringify(f))}`, `kliva-marcas-${v.from}-a-${v.to}.${[';', ','].includes(f.sep) ? 'csv' : 'txt'}`);
+  sheet.close(); toast('Marcas descargadas');
 };
 
 function scheduleSheet(x) {
@@ -4266,7 +4465,9 @@ document.addEventListener('click', e => {
   const el = e.target.closest('[data-action]'), fn = el && actions[el.dataset.action];
   if (!fn) return;
   if (el.tagName !== 'A') e.preventDefault();
-  if (el.dataset.working != null) return;                       // un segundo toque mientras el primero todavía trabaja no repite la acción
+  if (el.dataset.working != null) return;
+  const segIn = el.parentElement?.classList.contains('seg-in') ? el.parentElement : null;   // la pastilla va adonde se tocó, también en una ficha
+  if (segIn) { for (const b of $$(':scope > button', segIn)) b.setAttribute('aria-pressed', String(b === el)); movePill(segIn, 'x'); }                       // un segundo toque mientras el primero todavía trabaja no repite la acción
   el.dataset.working = '';
   const free = () => { clearTimeout(guard); delete el.dataset.working; }, guard = setTimeout(free, 8000);
   (async () => fn(el, e))().catch(error => toast(failText(error), 'deny')).finally(free);
@@ -4310,6 +4511,11 @@ document.addEventListener('input', e => {
   if (e.target.id === 'palette-q') return palette.render();
   if (e.target.closest('.picker-q')) return pickerDraw(e.target.closest('[data-picker]'));
   if (e.target.id === 'look-custom') { const c = e.target.value.toUpperCase(); return look.set({ accent: c, fg: look.ink(c) }); }
+  if (e.target.id === 'cost-hour') {
+    const cost = Math.max(0, Number(e.target.value) || 0), box = e.target.closest('.lost-grid');
+    saved.set(costKey(), cost ? String(cost) : null);
+    return setHTML($('#lost-money'), lostMoney(Number(box.dataset.minutes), cost));
+  }
   if (e.target.id !== 'people-q') return;
   S.peopleQ = e.target.value;
   drawTopQuery();
@@ -4322,6 +4528,7 @@ document.addEventListener('change', async e => {
   if (el.name === 'engine') $('#pg-url').hidden = el.value !== 'postgres';
   if (el.dataset.redraw) redrawForCompany(el);
   if (el.name === 'sheet' && el.form?.dataset.form === 'import') importPreview(el);
+  if (el.form?.dataset.muestra != null) marcasMuestra(el.form);
   if (el.name === 'brand') {
     const b = S.brands.find(x => x.brand === el.value);
     if (b && el.form) {
