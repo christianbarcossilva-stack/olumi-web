@@ -176,7 +176,7 @@ kbd { font: 600 11.5px var(--text); padding: 3px 7px; border-radius: 8px; backgr
 [aria-checked="true"] > .switch::after, [aria-pressed="true"] > .switch::after { transform: translateX(16px); }
 
 .app[data-nav="mini"] .side { width: 68px; padding-inline: 10px; }
-.app[data-nav="mini"] :is(.brand > span:not(.mark), kbd, .nav > span, .menu-label, .me > span:nth-child(2), .me > .i, .nav .switch) { display: none; }
+.app[data-nav="mini"] :is(.brand > span:not(.mark), kbd, .nav > span, .menu-label, .me > span:nth-child(2), .me > .i, .nav .switch, .nav ut-riel) { display: none; }
 .app[data-nav="mini"] .side-head { flex-direction: column; gap: 10px; padding: 0; }
 /* Plegado, el logo de Kliva se queda arriba, como en Olumi */
 .app[data-nav="mini"] .side-head .brand { flex: none; gap: 0; }
@@ -612,6 +612,7 @@ details.creds[open] { display: grid; gap: 14px; }
 
 </style>
 <script src="../../idiomas.js?v=2" data-app="kliva" data-v="2"></script>
+<script src="../../tema.js?v=1"></script>
 </head>
 <body>
 <div id="root"></div>
@@ -744,6 +745,8 @@ const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 // html`…` escapa todo lo que se interpola; solo lo ya armado con html`…` o raw() entra tal cual.
 class Raw { constructor(s) { this.s = s; } toString() { return this.s; } }
 const raw = s => new Raw(s);
+/** Interruptor de día y noche común (../../tema.js); si no cargó, el de antes. */
+const riel = () => raw(window.utTema ? utTema.riel({ chico: true }) : '<span class="switch"></span>');
 const idiomaSel = () => window.idiomas ? raw('<div class="idiomas-gate" style="margin-top:16px">' + idiomas.selector() + '</div>') : '';   // idiomas (idiomas.js): mismo selector en Conectar, Ingresar y Apariencia
 const ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ESCAPES[c]);
@@ -2930,7 +2933,7 @@ const settings = {
       <ul class="rows" id="backup-list">${S.security.backups ? html`<li class="empty">Cargando…</li>` : html`<li class="empty">Pedile a quien administra la base que confirme que se están haciendo y que probó restaurar una.</li>`}</ul></section>`,
 
   apariencia: () => { const l = look.get(), current = (l.accent ?? ACCENTS[0][0]).toUpperCase(); return html`
-    <section class="card"><div class="card-head"><h2>Día o noche</h2></div>${seg('look-mode', [['', 'Automático'], ['light', 'Día'], ['dark', 'Noche']], l.mode ?? '', 'Día o noche')}</section>
+    <section class="card"><div class="card-head"><h2>Día o noche</h2></div>${window.utTema ? html`<div class="ut-tema-par">${raw(utTema.boton({ oscuro: root.dataset.mode === 'dark', attrs: `data-action="look-mode" data-id="${root.dataset.mode === 'dark' ? 'light' : 'dark'}"` }))}${raw(utTema.auto({ activo: !l.mode, texto: 'Automático', title: 'Automático: como la computadora o el teléfono', attrs: 'data-action="look-mode" data-id=""' }))}</div>` : seg('look-mode', [['', 'Automático'], ['light', 'Día'], ['dark', 'Noche']], l.mode ?? '', 'Día o noche')}</section>
     <section class="card"><div class="card-head"><h2>Color<small>Marca dónde estás y la acción principal de cada pantalla</small></h2></div>
       <div class="swatches">${ACCENTS.map(([c, name]) => html`<button class="swatch" type="button" style="--c:${c}" data-action="look-accent" data-color="${c}" aria-pressed="${String(current === c)}" aria-label="${name}" title="${name}"></button>`)}
         <label class="swatch custom" title="Otro color" style="${ACCENTS.some(a => a[0] === current) ? '' : `--c:${current};background:${current}`}">${icon('plus')}<input type="color" id="look-custom" value="${current}" aria-label="Elegir otro color"></label></div></section>
@@ -3934,7 +3937,7 @@ function shell() {
       <nav class="menu" id="menu" aria-label="Secciones"><span class="pill"></span>
         ${navItems().map(n => n.group ? html`<p class="menu-label">${n.group}</p>` : html`<a class="nav" href="#${n.id}" data-nav="${n.id}" title="${n.label}">${icon(n.id)}<span>${n.label}</span></a>`)}</nav>
       <div class="side-foot">
-        <button class="nav" type="button" role="switch" data-action="night" aria-checked="false" title="Modo noche">${icon('moon')}<span>Modo noche</span><span class="switch"></span></button>
+        <button class="nav" type="button" role="switch" data-action="night" aria-checked="false" title="Modo noche">${icon('moon')}<span>Modo noche</span>${riel()}</button>
         <button class="me" type="button" data-action="account" title="Mi cuenta" aria-label="Mi cuenta"><span class="avatar">${initials(S.me.name)}</span><span><b>${S.me.name}</b><small>${S.me.email}</small></span>${icon('updown')}</button>
       </div>
     </aside>
@@ -4024,7 +4027,7 @@ actions.more = () => sheet.open('Más', html`<ul class="rows">
   ${canSwitch() ? html`<li><button class="row" type="button" data-action="scope"><span class="badge">${icon('empresa')}</span><span class="row-main"><strong>${scopeTitle()}</strong><span>${scopeSub()}</span></span>${icon('updown')}</button></li>` : ''}
   ${navItems().filter(n => n.id && !DOCK.includes(n.id)).map(n => html`<li><a class="row" href="#${n.id}" data-action="go" data-id="${n.id}" style="text-decoration:none"><span class="badge">${icon(n.id)}</span><span class="row-main"><strong>${n.label}</strong></span>${icon('right')}</a></li>`)}
   <li><button class="row" type="button" data-action="account"><span class="avatar">${initials(S.me.name)}</span><span class="row-main"><strong>Mi cuenta</strong><span>${S.me.email}</span></span>${icon('right')}</button></li>
-  <li><button class="row flat" type="button" role="switch" aria-checked="${String(root.dataset.mode === 'dark')}" data-action="night-more"><span class="badge">${icon('moon')}</span><span class="row-main"><strong>Modo noche</strong></span><span class="switch"></span></button></li></ul>`);
+  <li><button class="row flat" type="button" role="switch" aria-checked="${String(root.dataset.mode === 'dark')}" data-action="night-more"><span class="badge">${icon('moon')}</span><span class="row-main"><strong>Modo noche</strong></span>${riel()}</button></li></ul>`);
 actions.go = el => { sheet.close(); location.hash = el.dataset.id; };
 actions['night-more'] = el => { actions.night(); el.setAttribute('aria-checked', String(root.dataset.mode === 'dark')); };
 
