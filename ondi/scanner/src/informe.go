@@ -169,6 +169,16 @@ footer b{color:var(--ink)}
 			}
 		}
 	}
+	// Telnet o FTP abiertos: mandan la contraseña sin cifrar
+	ins := []string{}
+	for _, x := range R.Equipos {
+		if len(inseguro(x)) > 0 && !x.Falta {
+			ins = append(ins, x.IP)
+		}
+	}
+	if len(ins) > 0 {
+		avisos = append(avisos, fmt.Sprintf(`<div class="av crit"><b>%d equipo(s) con Telnet o FTP abierto:</b> %s. Mandan la contraseña sin cifrar: cualquiera en la red la puede leer. Apagá ese servicio en el equipo.</div>`, len(ins), e(strings.Join(ins, ", "))))
+	}
 	if len(avisos) > 0 {
 		b.WriteString(`<h2>Para revisar</h2>` + strings.Join(avisos, ""))
 	}
@@ -189,6 +199,9 @@ footer b{color:var(--ink)}
 		}
 		if x.Activa != nil && !*x.Activa {
 			et += `<span class="et a">Sin activar</span>`
+		}
+		for _, t := range inseguro(x) {
+			et += `<span class="et r">` + e(t) + `</span>`
 		}
 		nom := x.Nombre
 		if nom == "" {

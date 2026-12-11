@@ -336,7 +336,7 @@ func tipoDe(e *Equipo) string {
 	return "otro"
 }
 
-func explorar(ip string, conPuertos bool) *Equipo {
+func explorar(ip string, conPuertos bool, extra []int) *Equipo {
 	vivo, ms := ping1(ip)
 	var mu sync.Mutex
 	abiertos := []int{}
@@ -359,7 +359,13 @@ func explorar(ip string, conPuertos bool) *Equipo {
 		return nil
 	}
 	if conPuertos {
-		for _, p := range PUERTOS {
+		lista := append([]int{}, PUERTOS...)
+		for _, p := range extra { // los de más (--puertos), sin repetir
+			if p > 0 && p < 65536 && !tiene(lista, p) {
+				lista = append(lista, p)
+			}
+		}
+		for _, p := range lista {
 			if tiene([]int{80, 443, 554, 445, 22}, p) {
 				continue
 			}

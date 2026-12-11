@@ -22,9 +22,11 @@ const TIPN = { camara: 'Cámara o grabador', router: 'Router', ap: 'Access point
 const TIPP = { camara: 'Cámaras', router: 'Routers', ap: 'Access points', switch: 'Switches', impresora: 'Impresoras', pc: 'Compus', nas: 'NAS', iot: 'IoT', movil: 'Celulares', otro: 'Otros' };
 const ST = { filas: [], vistos: new Set(), total: 0, hechos: 0, corre: null, filtro: '', q: '', orden: 'ip', inv: false, sel: null, lugar: '', lugares: [], cambios: null, est: '', anuncios: 0 };
 // estados de una fila (desde la 1.3): sirven de filtro y de etiqueta
-const EST = [['nuevo', 'Nuevos', r => r.nuevo], ['cambio', 'Cambiaron de IP', r => !!r.antes], ['falta', 'Ya no responden', r => r.falta], ['repetida', 'IP repetida', r => r.repetida], ['otra', 'En otra red', r => r.otra && !r.falta], ['sinact', 'Sin activar', r => r.activa === false]];
+const EST = [['nuevo', 'Nuevos', r => r.nuevo], ['cambio', 'Cambiaron de IP', r => !!r.antes], ['falta', 'Ya no responden', r => r.falta], ['repetida', 'IP repetida', r => r.repetida], ['otra', 'En otra red', r => r.otra && !r.falta], ['sinact', 'Sin activar', r => r.activa === false], ['inseguro', 'Telnet o FTP abierto', r => inseguro(r).length > 0]];
+// servicios que mandan la clave sin cifrar: con Telnet (23) o FTP (21) abiertos, cualquiera en la red puede leer la contraseña del equipo
+const inseguro = r => [[23, 'Telnet abierto'], [21, 'FTP abierto']].filter(([p]) => (r.puertos || []).includes(p)).map(x => x[1]);
 const kDe = r => r.k || r.ip;
-const etiquetas = r => (r.falta ? '<span class="et gris">Ya no responde</span>' : '') + (r.nuevo ? '<span class="et nuevo">Nuevo</span>' : '') + (r.antes ? `<span class="et ama">Antes ${esc(r.antes)}</span>` : '') + (r.repetida ? '<span class="et roja">IP repetida</span>' : '') + (r.otra && !r.falta ? '<span class="et azul">Otra red</span>' : '') + (r.activa === false ? '<span class="et ama">Sin activar</span>' : '');
+const etiquetas = r => (r.falta ? '<span class="et gris">Ya no responde</span>' : '') + (r.nuevo ? '<span class="et nuevo">Nuevo</span>' : '') + (r.antes ? `<span class="et ama">Antes ${esc(r.antes)}</span>` : '') + (r.repetida ? '<span class="et roja">IP repetida</span>' : '') + (r.otra && !r.falta ? '<span class="et azul">Otra red</span>' : '') + (r.activa === false ? '<span class="et ama">Sin activar</span>' : '') + (r.falta ? '' : inseguro(r).map(t => `<span class="et roja" title="Manda la contraseña sin cifrar: apagá ese servicio en el equipo">${t}</span>`).join(''));
 
 function toast(m) { const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, 2600); }
 const ipNum = ip => ip.split('.').reduce((a, b) => a * 256 + +b, 0);
@@ -48,7 +50,7 @@ function pintar() {
   ST.vista = F;
   const C = ST.cambios, nE = EST.map(([k, n, f]) => [k, n, ST.filas.filter(f).length]).filter(x => x[2]);
   $('#cambios').hidden = !ST.filas.length || ST.corre || (!nE.length && !(C && C.antes));
-  $('#cambios').innerHTML = (C && C.antes ? `<span class="muted">${C.nuevos + C.cambioIP + C.faltan ? 'Comparado con el escaneo del ' : 'Sin cambios desde el escaneo del '}${esc(fechaC(C.antes))}${ST.lugar ? ' en «' + esc(ST.lugar) + '»' : ''}.</span>` : '')
+  $('#cambios').innerHTML = (C && C.antes ? `<span class="muted">${C.nuevos + C.cambioIP + C.faltan ? 'Comparado con el escaneo del ' : 'Sin cambios desde el escaneo del '}${esc(fechaC(C.antes))}${ST.lugar ? ' en «' + esc(ST.lugar) + '»' : ''}${!ST.lugar && /\.$/.test(fechaC(C.antes)) ? '' : '.'}</span>` : '')
     + nE.map(([k, n, c]) => `<button data-est="${k}" aria-pressed="${ST.est === k}" class="e-${k}">${n} <b>${c}</b></button>`).join('')
     + (C && C.faltan ? '<span class="upsell">¿Querés que te avise solo cuando algo se cae? <a href="#" id="upsell">Ondi lo vigila todo el día</a></span>' : '');
   const k = ST.orden, s = ST.inv ? -1 : 1;
