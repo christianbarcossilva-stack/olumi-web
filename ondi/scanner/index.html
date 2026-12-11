@@ -107,6 +107,6 @@ footer a{color:var(--ti2)}
   const b = document.getElementById('tema'), root = document.documentElement, pinta = () => { b.textContent = root.dataset.tema === 'noche' ? 'Día' : 'Noche'; const c = document.getElementById('cap'), s = c.previousElementSibling; s.media = root.dataset.tema === 'noche' ? 'all' : 'not all'; };
   b.addEventListener('click', () => { root.dataset.tema = root.dataset.tema === 'noche' ? 'dia' : 'noche'; try { localStorage.setItem('ondi.web.tema', root.dataset.tema); } catch (e) {} pinta(); }); pinta(); })();
 </script>
-<script src="/descargas.js?v=1" defer></script>
+<script src="/descargas.js?v=2" defer></script>
 </body>
 </html>
