@@ -28,7 +28,7 @@
         { so: 'mac', chip: 'apple', alt: true, tipo: 'zip', url: GH + 'escritorio/Olumi-Mac.zip', mb: 109.6 },
         { so: 'mac', chip: 'intel', alt: true, tipo: 'zip', url: GH + 'escritorio/Olumi-Mac-Intel.zip', mb: 114.8 },
       ],
-      requisitos: { win: 'Windows 10 y 11 · 64 bits', mac: 'macOS 12 o más nuevo' },
+      requisitos: { win: { es: 'Windows 10 y 11 · 64 bits', en: 'Windows 10 and 11 · 64-bit', pt: 'Windows 10 e 11 · 64 bits' }, mac: { es: 'macOS 12 o más nuevo', en: 'macOS 12 or newer', pt: 'macOS 12 ou mais novo' } },
       celular: { es: 'En el iPhone, Olumi está en el App Store. En Android, abrí la versión web y tocá «Instalar aplicación».', en: 'On iPhone, Olumi is on the App Store. On Android, open the web version and tap “Install app”.', pt: 'No iPhone, o Olumi está na App Store. No Android, abra a versão web e toque em “Instalar aplicativo”.' },
     },
     ondi: {
@@ -42,7 +42,7 @@
         { so: 'mac', chip: 'apple', alt: true, tipo: 'zip', url: GH + 'ondi-escritorio/Ondi-Mac.zip', mb: 109.7 },
         { so: 'mac', chip: 'intel', alt: true, tipo: 'zip', url: GH + 'ondi-escritorio/Ondi-Mac-Intel.zip', mb: 114.9 },
       ],
-      requisitos: { win: 'Windows 10 y 11 · 64 bits', mac: 'macOS 12 o más nuevo' },
+      requisitos: { win: { es: 'Windows 10 y 11 · 64 bits', en: 'Windows 10 and 11 · 64-bit', pt: 'Windows 10 e 11 · 64 bits' }, mac: { es: 'macOS 12 o más nuevo', en: 'macOS 12 or newer', pt: 'macOS 12 ou mais novo' } },
       celular: { es: 'En el celular, Ondi se usa desde el navegador: abrilo y agregalo a la pantalla de inicio.', en: 'On your phone, use Ondi in the browser: open it and add it to your home screen.', pt: 'No celular, use o Ondi pelo navegador: abra e adicione à tela de início.' },
     },
     scanner: {
@@ -52,7 +52,7 @@
         { so: 'win', tipo: 'exe', url: SCN + 'OndiScanner.exe', mb: 7.5 },
         { so: 'mac', chip: 'ambos', tipo: 'app', url: SCN + 'OndiScanner-Mac.zip', mb: 6.3 },
       ],
-      requisitos: { win: 'Windows 10 y 11 · 64 bits', mac: 'macOS 11 o más nuevo · chip Apple e Intel' },
+      requisitos: { win: { es: 'Windows 10 y 11 · 64 bits', en: 'Windows 10 and 11 · 64-bit', pt: 'Windows 10 e 11 · 64 bits' }, mac: { es: 'macOS 11 o más nuevo · chip Apple e Intel', en: 'macOS 11 or newer · Apple chip and Intel', pt: 'macOS 11 ou mais novo · chip Apple e Intel' } },
       celular: { es: 'Ondi Scanner corre en una compu de la red. Desde el teléfono lo manejás escaneando el QR que muestra la compu.', en: 'Ondi Scanner runs on a computer on the network. From your phone you control it by scanning the QR code the computer shows.', pt: 'O Ondi Scanner roda num computador da rede. Pelo celular você o controla escaneando o QR que o computador mostra.' },
       celularEnlace: '/ondi/scanner/#celular',
     },
@@ -65,7 +65,7 @@
         { so: 'linux', arq: 'arm64', tipo: 'tgz', url: INT + 'ondi-integrador-linux-arm64.tar.gz', mb: 2.4 },
         { so: 'mac', chip: 'ambos', pronto: true },
       ],
-      requisitos: { win: 'Windows 10, 11 o Server 2016 en adelante · 64 bits', linux: 'Linux con systemd · 64 bits (x86 o ARM)' }, pasos: { win: 'p_int_win' },
+      requisitos: { win: { es: 'Windows 10, 11 o Server 2016 en adelante · 64 bits', en: 'Windows 10, 11 or Server 2016 and later · 64-bit', pt: 'Windows 10, 11 ou Server 2016 em diante · 64 bits' }, linux: { es: 'Linux con systemd · 64 bits (x86 o ARM)', en: 'Linux with systemd · 64-bit (x86 or ARM)', pt: 'Linux com systemd · 64 bits (x86 ou ARM)' } }, pasos: { win: 'p_int_win' },
       celular: { es: 'El integrador se instala en una máquina (o máquina virtual) de la red del cliente, no en el teléfono.', en: 'The integrator is installed on a machine (or virtual machine) on the customer’s network, not on a phone.', pt: 'O integrador é instalado numa máquina (ou máquina virtual) da rede do cliente, não no celular.' },
     },
     kliva: {
@@ -304,7 +304,7 @@
     if (alt.length) h += `<p class="utdl-alt">${esc(tx('alt'))}${alt.map(a => `<a href="${esc(a.url)}">${esc(nombreSO(a))} · ${tx('mb', { n: num(a.mb) })}</a>`).join('')}</p>`;
     const notas = [];
     if (pri && pri.so === 'mac' && pri.chip !== 'ambos' && p.archivos.some(a => a.so === 'mac' && a.chip === 'intel')) notas.push(esc(s.seguro ? tx('cualMac') : tx('macDetectada') + ' ' + tx('cualMac')));
-    const req = p.requisitos && (pri ? p.requisitos[pri.so] : null); if (req) notas.unshift(esc(req));
+    const req = p.requisitos && (pri ? p.requisitos[pri.so] : null); if (req) notas.unshift(esc(loc(req)));
     if (pri && pri.so !== 'linux') notas.push(esc(tx('firma')));
     if (notas.length) h += `<p class="utdl-nota">${notas.map(x => /[.!?…]$/.test(x) ? x : x + '.').join(' ')}</p>`;
     if (pri && el.dataset.pasos !== 'no') h += pasos(p, pri);
