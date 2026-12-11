@@ -332,7 +332,10 @@
   // la versión publicada de los programas que viven en el sitio (Ondi Scanner, el integrador): la lee de su version.json
   function versiones() {
     Object.keys(CAT).forEach(k => { const p = CAT[k]; if (!p.verJson || !document.querySelector(`[data-descargas="${k}"]`)) return;
-      fetch(p.verJson, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(v => { if (v && v.version && v.version !== p.version) { p.version = v.version; repintar(); } }).catch(() => {}); });
+      fetch(p.verJson, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(v => { if (v && v.version && v.version !== p.version) { p.version = v.version; repintar(); } }).catch(() => {});
+      // el tamaño de lo que vive en este sitio se pregunta al servidor (si alguien vuelve a armar el programa, el número no queda viejo)
+      p.archivos.forEach(a => { if (!a.url || a.url.charAt(0) !== '/') return;
+        fetch(a.url, { method: 'HEAD', cache: 'no-store' }).then(r => { const n = r.ok && +r.headers.get('content-length'); if (n > 1e5) { const mb = Math.round(n / 1e5) / 10; if (mb !== a.mb) { a.mb = mb; repintar(); } } }).catch(() => {}); }); });
   }
   function iniciar() {
     if (!document.getElementById('dl-css')) { const st = document.createElement('style'); st.id = 'dl-css'; st.textContent = CSS; document.head.appendChild(st); }
