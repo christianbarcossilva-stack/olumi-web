@@ -382,7 +382,7 @@ footer .uno{flex:1 1 280px;max-width:380px}
   <div class="cab"><h2>En la oficina, en la calle y en la tele.</h2><p class="lede">Todas las versiones abren la misma app y se actualizan solas.</p></div>
   <div class="tres">
     <div class="caja"><h3>Navegador</h3><p>Chrome, Safari o Edge, sin instalar nada. También para la tele de la sala técnica.</p><div class="acc"><a class="btn" href="/ondi/app/">Abrir Ondi</a></div></div>
-    <div class="caja"><h3>Windows y Mac</h3><p>Descargá el ZIP y abrí Ondi como una app más.</p><div class="acc"><a class="btn sec" href="https://github.com/christianbarcossilva-stack/olumi-web/releases/download/ondi-escritorio/Ondi-Windows.zip">Windows</a><a class="btn sec" href="https://github.com/christianbarcossilva-stack/olumi-web/releases/download/ondi-escritorio/Ondi-Mac.zip">Mac</a></div><small>Mac Intel: <a href="https://github.com/christianbarcossilva-stack/olumi-web/releases/download/ondi-escritorio/Ondi-Mac-Intel.zip">esta versión</a>.</small></div>
+    <div class="caja"><h3>Windows y Mac</h3><p>Se instala como una app más y abre siempre la última versión.</p><div data-descargas="ondi" data-titulo="no" data-acento="var(--az)" data-radio="6" data-tinta="#fff"></div></div>
     <div class="caja"><h3>iPhone y Android</h3><p>Pronto en las tiendas. Mientras tanto, abrí unitytech.uy/ondi/app y agregala al inicio.</p><div class="acc"><a class="btn sec" href="/ondi/app/">Abrir en el celular</a></div></div>
   </div>
 </div></section>
@@ -498,5 +498,6 @@ import('./rack3d.js?v=1').then(function (R) { return R.montar($('fibra'), { ev: 
   .then(function () { var g = $('globo'); if (g) setTimeout(function () { g.classList.add('on'); }, 1200); }).catch(function (e) { console.warn(e); });
 })();
 </script>
+<script src="/descargas.js?v=1" defer></script>
 </body>
 </html>

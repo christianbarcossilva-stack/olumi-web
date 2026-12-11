@@ -539,7 +539,7 @@ html.js .fin .finc[data-a="solo"].vio .marca .pto{transform:none}
   <div class="cab" data-a><h2>En la oficina, en la calle y en la tele.</h2><p class="lede">Todas las versiones abren la misma app y se actualizan solas.</p></div>
   <div class="tres" data-a>
     <div class="caja"><h3>Navegador</h3><p>Chrome, Safari o Edge, sin instalar nada. También para la tele de la sala técnica.</p><div class="acc"><a class="btn" href="/ondi/app/">Abrir Ondi</a></div></div>
-    <div class="caja"><h3>Windows y Mac</h3><p>Descargá el ZIP y abrí Ondi como una app más.</p><div class="acc"><a class="btn sec" href="https://github.com/christianbarcossilva-stack/olumi-web/releases/download/ondi-escritorio/Ondi-Windows.zip">Windows</a><a class="btn sec" href="https://github.com/christianbarcossilva-stack/olumi-web/releases/download/ondi-escritorio/Ondi-Mac.zip">Mac</a></div><small>Mac Intel: <a href="https://github.com/christianbarcossilva-stack/olumi-web/releases/download/ondi-escritorio/Ondi-Mac-Intel.zip">esta versión</a>.</small></div>
+    <div class="caja"><h3>Windows y Mac</h3><p>Se instala como una app más y abre siempre la última versión.</p><div data-descargas="ondi" data-titulo="no" data-acento="var(--az)" data-radio="6" data-tinta="#fff"></div></div>
     <div class="caja"><h3>iPhone y Android</h3><p>Pronto en las tiendas. Mientras tanto, abrí unitytech.uy/ondi/app y agregala al inicio.</p><div class="acc"><a class="btn sec" href="/ondi/app/">Abrir en el celular</a></div></div>
   </div>
 </div></section>
@@ -823,5 +823,6 @@ import('/ondi/rack3d.js?v=1').then(function (R) { return R.montar($('fibra'), { 
 })();
 </script>
 <script>/* idioma: el selector del pie se arma con los idiomas que ofrece la página */(function(){var s=document.querySelector('.fidioma'),I=window.idiomas;if(!s||!I){if(s)s.parentNode.remove();return}s.innerHTML=I.lista.map(function(x){return '<option value="'+x[0]+'" lang="'+x[0]+'">'+x[1]+'</option>'}).join('');s.value=I.actual();s.onchange=function(){I.cambiar(s.value)}})()</script>
+<script src="/descargas.js?v=1" defer></script>
 </body>
 </html>

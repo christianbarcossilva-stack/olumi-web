@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="es-UY" data-tema="noche">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>try{var t=localStorage.getItem('ondi.web.tema');if(t==='dia'||t==='noche')document.documentElement.dataset.tema=t;}catch(e){}</script>
+<title>Ondi Integrador · Ondi adentro de la red del cliente</title>
+<meta name="description" content="Ondi Integrador se instala en una máquina de la red del cliente, revisa sus equipos y le reporta a Ondi. Para Windows y Linux; solo sale por HTTPS.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/ondi/icono.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--et:#F4F5F2;--et2:#E9ECE8;--pap:#fff;--ti:#101317;--ti2:#4E565C;--ti3:#7E878D;--li:rgba(16,19,23,.13);--li2:rgba(16,19,23,.24);--az:#0B5FFF;--az2:#0A4FD6;--ve:#18A957;
+  --fd:"Barlow Condensed","Arial Narrow",sans-serif;--ft:"Barlow",system-ui,sans-serif;--fm:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+:root[data-tema=noche]{--et:#14171A;--et2:#1A1E22;--pap:#1E2226;--ti:#fff;--ti2:#A3ACB3;--ti3:#6F7980;--li:rgba(255,255,255,.12);--li2:rgba(255,255,255,.22);--az:#3B7BFF;--az2:#5A90FF;color-scheme:dark}
+*{box-sizing:border-box}html{background:var(--et)}
+body{margin:0;background:var(--et);color:var(--ti);font:400 18px/1.5 var(--ft);-webkit-font-smoothing:antialiased}
+a{color:inherit}:focus-visible{outline:3px solid var(--az);outline-offset:3px}
+.ancho{max-width:1160px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
+h1,h2,h3{font-family:var(--fd);font-weight:700;margin:0;letter-spacing:-.005em}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:18px;padding-bottom:18px}
+.marca{display:flex;align-items:center;gap:10px;text-decoration:none;font:700 24px var(--fd)}.marca img{width:32px;height:32px}.marca span{color:var(--az)}
+.top nav{display:flex;gap:18px;align-items:center;font-size:16px;white-space:nowrap}.top nav a{text-decoration:none;color:var(--ti2)}.top nav a:hover{color:var(--ti)}
+.tema{border:1.5px solid var(--li2);background:none;color:var(--ti);border-radius:4px;padding:6px 10px;font:600 14px var(--fd);cursor:pointer}
+.hero{padding-top:40px;padding-bottom:30px;display:grid;gap:22px}
+.hero h1{font-size:clamp(48px,7vw,92px);line-height:.92;max-width:13ch;text-wrap:balance}
+.hero p{font-size:clamp(18px,1.7vw,22px);color:var(--ti2);max-width:50ch}
+.bajar{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:10px;font:600 20px/1 var(--fd);text-decoration:none;color:#fff;background:var(--az);border-radius:4px;padding:16px 22px}
+.btn:hover{background:var(--az2)}.btn.sec{background:transparent;color:var(--ti);box-shadow:inset 0 0 0 1.5px var(--li2)}.btn.sec:hover{box-shadow:inset 0 0 0 1.5px var(--ti)}
+.btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn small{font:500 14px var(--ft);opacity:.75}
+.nota{font-size:14px;color:var(--ti3)}
+.bajar-dl{max-width:760px;font-size:16px}
+.captura{margin-top:18px;border-radius:12px;overflow:hidden;border:1px solid var(--li);box-shadow:0 30px 60px -30px rgba(0,0,0,.45);background:var(--pap)}
+.captura img{display:block;width:100%;height:auto}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:28px 36px;padding-top:70px;padding-bottom:30px}
+.feat code{font:500 13.5px var(--fm);background:var(--et2);border-radius:4px;padding:1px 5px;word-break:break-word}
+.feat h3{font-size:26px;line-height:1.05;margin-bottom:8px}.feat p{color:var(--ti2);font-size:17px}
+.feat .eti{display:block;font:500 13px var(--fm);color:var(--az);margin-bottom:10px}
+.pasos{padding-top:60px;display:grid;gap:20px}
+.cel-dos{align-items:center}.tel{width:min(280px,70vw);height:auto;justify-self:center;border-radius:28px;border:8px solid var(--ti);box-shadow:0 20px 50px rgba(0,0,0,.18)}
+.pasos h2,.ondi h2{font-size:clamp(34px,4.4vw,56px);line-height:.95;max-width:20ch}
+.dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.caja{background:var(--pap);border:1px solid var(--li);border-radius:10px;padding:20px 22px}
+.caja h3{font-size:24px;margin-bottom:8px}.caja ol{margin:0;padding-left:20px;color:var(--ti2);font-size:16.5px}.caja li{margin:6px 0}.caja b{color:var(--ti)}
+.ondi{margin-top:80px;padding-top:50px;padding-bottom:60px;border-top:1px solid var(--li);display:grid;gap:18px}
+.ondi p{color:var(--ti2);max-width:56ch;font-size:19px}
+footer{border-top:1px solid var(--li);padding-top:22px;padding-bottom:30px;color:var(--ti3);font-size:14px;display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between}
+footer a{color:var(--ti2)}
+@media (max-width:600px){.top nav a.oc{display:none}.marca{font-size:21px}.top nav{gap:12px;font-size:15px}.btn{width:100%;justify-content:center}}
+.cmd{display:block;font:500 14px/1.5 var(--fm);background:var(--et2);border-radius:6px;padding:10px 12px;margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ti)}
+.caja p{color:var(--ti2);font-size:16px;margin:8px 0 0}
+.req{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:28px 36px;padding-top:60px}
+.req h3{font-size:24px;margin-bottom:6px}.req p{color:var(--ti2);font-size:16.5px;margin:0}
+</style>
+</head>
+<body>
+<header class="ancho top">
+  <a class="marca" href="/ondi/"><img src="/ondi/icono.svg" alt="">Ondi <span>Integrador</span></a>
+  <nav><a class="oc" href="#como">Cómo se instala</a><a class="oc" href="/descargas/">Descargas</a><a href="/ondi/">Conocé Ondi</a><button class="tema" id="tema" type="button" aria-label="Cambiar entre día y noche">Día</button></nav>
+</header>
+<main>
+  <section class="ancho hero">
+    <h1>Ondi, adentro de la red del cliente</h1>
+    <p>Ondi Integrador se instala en una máquina (o máquina virtual) de la red del cliente, revisa los equipos que cargaste en Ondi y le cuenta qué está caído, cada minuto. Si se corta internet, guarda lo que vio y lo manda al volver.</p>
+    <div class="bajar-dl" data-descargas="integrador" data-titulo="no" data-pasos="no" data-acento="var(--az)" data-radio="6" data-tinta="#fff"></div>
+  </section>
+
+  <section class="ancho pasos" id="como">
+    <h2>Cómo se instala</h2>
+    <div class="dos">
+      <div class="caja"><h3>1 · El código</h3><ol><li>En Ondi, en el cliente, tocá <b>Conectar el integrador</b>.</li><li>Te da un <b>código para enlazar</b>: sirve una sola vez y vence en 24 horas.</li></ol></div>
+      <div class="caja"><h3>2 · Windows</h3><ol><li>Bajá <b>ondi-integrador.exe</b> en la máquina del cliente.</li><li>Clic derecho → <b>Ejecutar como administrador</b> y pegá el código.</li><li>Queda corriendo siempre, también después de reiniciar. Si Windows avisa «Windows protegió su PC», tocá <b>Más información</b> → <b>Ejecutar de todas formas</b>.</li></ol></div>
+      <div class="caja"><h3>2 · Linux</h3><ol><li>En la máquina del cliente (64 bits, con systemd):</li></ol>
+        <code class="cmd">curl -fsSLO https://unitytech.uy/ondi/integrador/descargas/ondi-integrador-linux-amd64.tar.gz
+tar xzf ondi-integrador-linux-amd64.tar.gz
+sudo ./ondi-integrador enlazar CÓDIGO
+sudo ./ondi-integrador instalar</code>
+        <p>En un equipo ARM (Raspberry Pi 4 o 5 con sistema de 64 bits), lo mismo con <b>ondi-integrador-linux-arm64.tar.gz</b>.</p></div>
+      <div class="caja"><h3>Mac</h3><p>Próximamente. Hoy el integrador va en Windows o Linux: si el cliente solo tiene Mac, una máquina virtual con Linux alcanza.</p></div>
+    </div>
+  </section>
+
+  <section class="ancho req">
+    <div><h3>Solo sale, no entra</h3><p>El IT del cliente solo habilita la salida HTTPS (443) hacia <b>unitytech.uy</b>. No hay que abrir ningún puerto de entrada.</p></div>
+    <div><h3>No guarda contraseñas</h3><p>La lista de equipos vive en Ondi. En la máquina queda solo el enlace, que se da de baja desde Ondi.</p></div>
+    <div><h3>Para saber cómo está</h3><p><code class="cmd" style="display:inline;padding:2px 6px">ondi-integrador estado</code> muestra el enlace, el último reporte y lo que guardó sin internet.</p></div>
+  </section>
+
+  <section class="ancho ondi">
+    <h2>¿Buscás el escáner de red?</h2>
+    <p>Ondi Scanner es otro programa: va en la laptop del técnico y encuentra en segundos todos los equipos de una red.</p>
+    <div class="bajar"><a class="btn" href="/ondi/scanner/">Ondi Scanner</a><a class="btn sec" href="/descargas/">Todas las descargas</a></div>
+  </section>
+</main>
+<footer class="ancho"><span>Ondi Integrador es de Unity Tech · Hecho en Uruguay</span><a href="/ondi/privacidad/">Privacidad</a></footer>
+<script>
+(() => { const b = document.getElementById('tema'), root = document.documentElement, pinta = () => { b.textContent = root.dataset.tema === 'noche' ? 'Día' : 'Noche'; };
+  b.addEventListener('click', () => { root.dataset.tema = root.dataset.tema === 'noche' ? 'dia' : 'noche'; try { localStorage.setItem('ondi.web.tema', root.dataset.tema); } catch (e) {} pinta(); }); pinta(); })();
+</script>
+<script src="/descargas.js?v=1" defer></script>
+</body>
+</html>

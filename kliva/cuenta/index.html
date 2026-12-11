@@ -88,6 +88,8 @@ form { display: grid; gap: 14px; }
 .state { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 16px; box-shadow: inset 0 0 0 1px var(--line); font-size: 15.5px; }
 .state .i { color: var(--pass); margin-top: 2px; }
 .acts { display: flex; flex-wrap: wrap; gap: 10px; }
+.instalar { margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--line); display: grid; gap: 12px; }
+.instalar h2 { font-size: 19px; }
 /* planes y pago (28/11): Mercado Pago, la misma cuenta de Olumi y Ondi */
 #planes { margin-top: 22px; }
 .ph { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; }
@@ -176,8 +178,11 @@ footer a { text-decoration: none; } footer a:hover { color: var(--fg); }
         <div class="state"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><p>Sin licencia, Kliva funciona con hasta 2 equipos. Para conectar más equipos, pedí tu licencia: te llega a este email.</p></div>
         <div class="acts">
           <a class="btn pri" id="bLic" href="#planes">Elegir un plan</a>
-          <a class="btn" id="bIns" href="#">Pedir la instalación</a>
+          <a class="btn" id="bIns" href="#" hidden>Pedir la instalación</a>
         </div>
+        <!-- Instalar Kliva: hoy no hay instalador para bajar y se pide la instalación. Cuando exista, los botones de Windows, Mac y Linux
+             aparecen solos acá (se cargan en /descargas.js, programa «kliva»). -->
+        <div class="instalar"><h2>Instalar Kliva</h2><div id="klivaDl" data-descargas="kliva" data-titulo="no" data-radio="999" data-acento="#9D7CFF" data-tinta="#140c2e"></div></div>
         <button class="link" type="button" id="bSalir">Salir</button>
       </div>
     </section>
@@ -287,6 +292,7 @@ footer a { text-decoration: none; } footer a:hover { color: var(--fg); }
     $('#yoNom').textContent = nom; $('#yoMail').textContent = user.email; $('#av').textContent = nom.trim().charAt(0).toUpperCase();
     var cuerpo = 'Cuenta: ' + user.email + '\nNombre y empresa: ' + nom + '\nCuántos equipos y de qué marcas: \nPaís: ';
     $('#bIns').href = 'mailto:hola@unitytech.uy?subject=' + encodeURIComponent('Instalación de Kliva') + '&body=' + encodeURIComponent(cuerpo + '\nDónde lo instalamos (servidor de la empresa o una computadora): ');
+    var dl = $('#klivaDl'); if (dl) { dl.dataset.pedir = $('#bIns').href; if (window.utDescargas) window.utDescargas.pintar(dl); }   // el pedido sale con la cuenta ya escrita
   }
   if (!sb) { msg($('#mCta'), 'La cuenta no está disponible en este momento. Probá de nuevo en un rato.', 'bad'); $('#bCta').disabled = true; }
   else {
@@ -452,5 +458,6 @@ footer a { text-decoration: none; } footer a:hover { color: var(--fg); }
   window.__klivaCuenta = { armar: armar };   // para las pruebas
 })();
 </script>
+<script src="/descargas.js?v=1" defer></script>
 </body>
 </html>
