@@ -27,7 +27,8 @@ HAY=()
 for a in $PRODUCTOS; do [ -d "$T/r/$a" ] || continue; mv "$T/r/$a" "$T/$a"; HAY+=("$a"); done
 # la web lleva un enlace a cada producto: la dirección de siempre no cambia (unitytech.uy/olumi/, /ondi/, …)
 for a in "${HAY[@]}"; do ln -s "$RAIZ/$a/sitio" "$T/r/$a"; done
-mkdir -p "$RAIZ/web/descargas"; ln -s "$RAIZ/web/descargas" "$T/r/descargas"   # instaladores de escritorio: viven en el servidor
+# archivos grandes que viven solo en el servidor: /descargas/archivos/ (la página /descargas/ sale del repositorio)
+mkdir -p "$RAIZ/web/descargas" "$T/r/descargas"; ln -sfn "$RAIZ/web/descargas" "$T/r/descargas/archivos"
 for a in "${HAY[@]}"; do mkdir -p "$RAIZ/$a"; cambiar "$T/$a" "$RAIZ/$a/sitio"; done
 mkdir -p "$RAIZ/web"; cambiar "$T/r" "$RAIZ/web/sitio"
 [ -n "$N" ] && echo "$N" > "$RAIZ/comun/version"
