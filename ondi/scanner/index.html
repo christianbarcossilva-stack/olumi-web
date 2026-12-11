@@ -32,6 +32,7 @@ h1,h2,h3{font-family:var(--fd);font-weight:700;margin:0;letter-spacing:-.005em}
 .btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .btn small{font:500 14px var(--ft);opacity:.75}
 .nota{font-size:14px;color:var(--ti3)}
+.bajar-dl{max-width:760px;font-size:16px}
 .captura{margin-top:18px;border-radius:12px;overflow:hidden;border:1px solid var(--li);box-shadow:0 30px 60px -30px rgba(0,0,0,.45);background:var(--pap)}
 .captura img{display:block;width:100%;height:auto}
 .feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:28px 36px;padding-top:70px;padding-bottom:30px}
@@ -60,11 +61,8 @@ footer a{color:var(--ti2)}
   <section class="ancho hero">
     <h1>Todos los equipos de la red, en segundos</h1>
     <p>Ondi Scanner es el escáner de red gratis de Ondi. Encuentra cámaras, grabadores, routers, access points, impresoras y compus, con su IP, nombre, fabricante, MAC y qué servicios tienen. Sin instalar nada.</p>
-    <div class="bajar">
-      <a class="btn" id="bwin" href="descargas/OndiScanner.exe" download><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Bajar para Windows <small>7 MB</small></a>
-      <a class="btn sec" id="bmac" href="descargas/OndiScanner-Mac.zip" download><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Bajar para Mac <small>6 MB</small></a>
-    </div>
-    <p class="nota">Versión <span id="ver">1.3.0</span> · Windows 10 y 11, macOS 11 o más nuevo (Intel y Apple). <a href="#celular">¿En el iPhone o Android?</a> Se usa desde el teléfono con el escáner abierto en una compu.</p>
+    <div class="bajar-dl" data-descargas="scanner" data-titulo="no" data-pasos="no" data-acento="var(--az)" data-radio="6" data-tinta="#fff"></div>
+    <p class="nota"><a href="#celular">¿En el iPhone o Android?</a> Se usa desde el teléfono con el escáner abierto en una compu.</p>
     <div class="captura"><picture><source srcset="img/scanner-dark.jpg" media="(prefers-color-scheme: dark)"><img id="cap" src="img/scanner-light.jpg" width="1600" height="1000" alt="Ondi Scanner mostrando los equipos de una red: router, switch, grabador, cámaras, access points, impresora, NAS y compus, con su IP, fabricante, MAC y servicios"></picture></div>
   </section>
 
@@ -105,11 +103,10 @@ footer a{color:var(--ti2)}
 </main>
 <footer class="ancho"><span>Ondi Scanner es de Unity Tech · Hecho en Uruguay</span><a href="/ondi/privacidad/#scanner">Privacidad</a></footer>
 <script>
-(() => { const P = navigator.userAgent, mac = /Mac/.test(navigator.platform || P) && !(navigator.maxTouchPoints > 1), w = document.getElementById('bwin'), m = document.getElementById('bmac');
-  if (mac) { w.classList.add('sec'); m.classList.remove('sec'); w.parentNode.insertBefore(m, w); }
-  fetch('descargas/version.json', { cache: 'no-store' }).then(r => r.json()).then(v => { document.getElementById('ver').textContent = v.version; }).catch(() => {});
+(() => {   // los botones de descarga los arma /descargas.js (el de esta compu primero; la versión sale de descargas/version.json)
   const b = document.getElementById('tema'), root = document.documentElement, pinta = () => { b.textContent = root.dataset.tema === 'noche' ? 'Día' : 'Noche'; const c = document.getElementById('cap'), s = c.previousElementSibling; s.media = root.dataset.tema === 'noche' ? 'all' : 'not all'; };
   b.addEventListener('click', () => { root.dataset.tema = root.dataset.tema === 'noche' ? 'dia' : 'noche'; try { localStorage.setItem('ondi.web.tema', root.dataset.tema); } catch (e) {} pinta(); }); pinta(); })();
 </script>
+<script src="/descargas.js?v=1" defer></script>
 </body>
 </html>

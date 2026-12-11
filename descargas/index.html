@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="es-UY" data-theme="dark">
+<head>
+<script>if(location.protocol==='http:'&&/(^|\.)unitytech\.uy$/.test(location.hostname))location.replace('https:'+location.href.slice(5))</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Descargas · Unity Tech</title>
+<meta name="description" content="Bajá Olumi, Ondi, Ondi Scanner y el integrador de Ondi para Windows, Mac y Linux. Cada programa con su botón para tu sistema, su tamaño y su versión.">
+<link rel="canonical" href="https://unitytech.uy/descargas/">
+<link rel="icon" href="/icono.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/olumi/app/icono-180.png">
+<meta property="og:title" content="Descargas · Unity Tech">
+<meta property="og:description" content="Olumi, Ondi, Ondi Scanner y el integrador de Ondi, para Windows, Mac y Linux.">
+<meta property="og:image" content="https://unitytech.uy/og.png">
+<meta name="theme-color" content="#000000">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/familia.css?v=5">
+<script src="/idiomas.js?v=3" data-app="web" data-dic="/i18n/web/" data-v="2" data-langs="es,en,pt"></script>
+<style>
+:root{--acc:#ff6a13;--acc-ink:#fff;--acc-t:#ff8a45}
+main>section{padding-block:clamp(40px,6vw,84px)}
+.dtop{padding-block:clamp(48px,8vw,104px) clamp(24px,4vw,44px)!important;position:relative;overflow:hidden}
+.dtop::before{content:"";position:absolute;width:900px;height:900px;right:-320px;top:-520px;border-radius:50%;background:radial-gradient(rgba(255,106,19,.32),transparent 66%);pointer-events:none}
+.dtop h1{font:600 clamp(48px,8.4vw,112px)/.92 var(--fd);letter-spacing:-.055em;margin:0 0 22px}
+.dtop h1 span{display:block;background:linear-gradient(90deg,#ffb37a,#ff6a13 55%,#ff3d00);-webkit-background-clip:text;background-clip:text;color:transparent}
+.dtop .sub{margin-bottom:26px}
+.tuyo{display:inline-flex;align-items:center;gap:10px;padding:8px 16px 8px 12px;border-radius:999px;background:var(--fill);font-size:14.5px;color:var(--ink);margin:0 0 26px}
+.tuyo svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tuyo b{font-weight:600}
+.indice a.chip b{font-weight:600}
+.prog{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(22px,4vw,56px);align-items:start;padding:clamp(26px,4vw,52px);border-radius:var(--r-xl);background:linear-gradient(160deg,#1c1c1e,#0b0b0d);border:1px solid rgba(255,255,255,.08);position:relative;overflow:hidden;color:#f5f5f7}
+.prog::before{content:"";position:absolute;width:520px;height:520px;left:-220px;top:-300px;border-radius:50%;background:radial-gradient(var(--g),transparent 68%);opacity:.26;pointer-events:none}
+.prog+.prog{margin-top:22px}
+.prog .hd{display:flex;align-items:center;gap:16px;margin-bottom:18px;position:relative}
+.prog .hd img{width:64px;height:64px;border-radius:22.5%;flex:none;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.prog .hd b{font:700 clamp(28px,3vw,36px)/1 var(--fd);letter-spacing:-.04em;display:block}
+.prog .hd span{font-size:14.5px;color:#a1a1a6}
+.prog p{color:#a1a1a6;margin:0 0 16px;font-size:16.5px;max-width:34em;position:relative}
+.prog .chips{position:relative;margin-bottom:6px}
+.prog .chip{background:rgba(255,255,255,.08);color:#e5e5ea;font-size:13.5px;min-height:30px}
+.prog .more{color:#2997ff;position:relative}
+.prog .dl{position:relative}
+.prog .lado{display:grid;gap:8px;align-content:start}
+@media (max-width:900px){.prog{grid-template-columns:minmax(0,1fr)}}
+.grupo{font:600 13px var(--fb);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 14px}
+/* todos los archivos */
+.tabla{width:100%;border-collapse:collapse;font-size:14.5px}
+.tabla th{text-align:left;font:600 12.5px var(--fb);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding:0 12px 10px;border-bottom:1px solid var(--line)}
+.tabla td{padding:12px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tabla td:first-child,.tabla th:first-child{padding-left:0}
+.tabla a{color:var(--link);text-decoration:none;font-weight:500;overflow-wrap:anywhere}.tabla a:hover{text-decoration:underline}
+.tabla .n{white-space:nowrap;color:var(--muted);font-variant-numeric:tabular-nums}
+.tabla tr.tuyo-f td{background:color-mix(in srgb,var(--acc) 9%,transparent)}
+.tabla .tn{color:var(--faint);font-size:13px}
+@media (max-width:720px){.tabla thead{display:none}.tabla,.tabla tbody,.tabla tr,.tabla td{display:block;width:100%}.tabla tr{padding:12px 0;border-bottom:1px solid var(--line)}.tabla td{border:0;padding:2px 0}.tabla td.n{display:inline-block;width:auto;margin-right:14px}}
+.ayuda{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.ayuda article{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px 24px}
+.ayuda h3{font-size:20px;margin-bottom:8px}.ayuda p{margin:0;color:var(--muted);font-size:15.5px}
+@media (max-width:860px){.ayuda{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<nav class="gnav" aria-label="Unity Tech"><div class="wrap">
+  <a class="mark" href="/"><i></i>Unity Tech</a>
+  <a href="/olumi/">Olumi</a><a href="/ondi/">Ondi</a><a href="/kliva/">Kliva</a><a class="on" href="/descargas/">Descargas</a>
+  <span class="sp"></span><a href="/#contacto">Contacto</a>
+</div></nav>
+
+<main>
+<section class="dtop"><div class="wrap">
+  <p class="eyebrow"><i></i>Unity Tech · Descargas</p>
+  <h1>Todo para bajar,<span>en un lugar.</span></h1>
+  <p class="sub">Cada programa con su botón para tu sistema, su tamaño y su versión. Primero te mostramos el de tu compu; al lado están los demás.</p>
+  <p class="tuyo" id="tuyo" hidden></p>
+  <div class="chips indice" aria-label="Programas">
+    <a class="chip" href="#olumi"><b>Olumi</b></a><a class="chip" href="#ondi"><b>Ondi</b></a><a class="chip" href="#scanner"><b>Ondi Scanner</b></a><a class="chip" href="#integrador"><b>Ondi Integrador</b></a><a class="chip" href="#kliva"><b>Kliva</b></a><a class="chip" href="#todo">Todos los archivos</a>
+  </div>
+</div></section>
+
+<section style="padding-top:0"><div class="wrap">
+  <p class="grupo">Apps</p>
+  <article class="prog" id="olumi" style="--g:#ffc93c">
+    <div class="lado">
+      <div class="hd"><img src="/olumi/app/icono-180.png" alt="" width="64" height="64"><div><b>Olumi</b><span>Gestión para instaladores y servicio técnico</span></div></div>
+      <p>Tickets, visitas, presupuestos, stock y tu oficina en 3D. La app de la compu abre siempre la última versión: no hay que actualizar nada.</p>
+      <div class="chips"><span class="chip">Windows</span><span class="chip">Mac</span><a class="chip" href="/olumi/app/">Navegador</a><span class="chip">iPhone</span></div>
+      <a class="more" href="/olumi/">Conocer Olumi</a>
+    </div>
+    <div data-descargas="olumi" data-titulo="no" data-acento="#ffc93c" data-tinta="#1d1d1f"></div>
+  </article>
+
+  <article class="prog" id="ondi" style="--g:#3fc6ea">
+    <div class="lado">
+      <div class="hd"><img src="/ondi/icono.svg" alt="" width="64" height="64"><div><b>Ondi</b><span>Monitoreo de cámaras, switches y Wi-Fi</span></div></div>
+      <p>Los equipos de todos tus clientes en una pantalla, con avisos al momento y cada predio en 3D. También para la tele de la sala técnica.</p>
+      <div class="chips"><span class="chip">Windows</span><span class="chip">Mac</span><a class="chip" href="/ondi/app/">Navegador</a></div>
+      <a class="more" href="/ondi/">Conocer Ondi</a>
+    </div>
+    <div data-descargas="ondi" data-titulo="no" data-acento="#3fc6ea" data-tinta="#00151d"></div>
+  </article>
+</div></section>
+
+<section style="padding-top:0"><div class="wrap">
+  <p class="grupo">Herramientas para técnicos</p>
+  <article class="prog" id="scanner" style="--g:#0b5fff">
+    <div class="lado">
+      <div class="hd"><img src="/ondi/icono.svg" alt="" width="64" height="64"><div><b>Ondi Scanner</b><span>Escáner de red gratis</span></div></div>
+      <p>Encuentra en segundos todos los equipos de la red: cámaras, grabadores, routers, access points, impresoras y compus, con su IP, fabricante y servicios. No se instala nada.</p>
+      <a class="more" href="/ondi/scanner/">Qué hace Ondi Scanner</a>
+    </div>
+    <div data-descargas="scanner" data-titulo="no" data-acento="#3b7bff" data-tinta="#fff"></div>
+  </article>
+
+  <article class="prog" id="integrador" style="--g:#3fc6ea">
+    <div class="lado">
+      <div class="hd"><img src="/ondi/icono.svg" alt="" width="64" height="64"><div><b>Ondi Integrador</b><span>Para la red del cliente</span></div></div>
+      <p>Se instala en una máquina (o máquina virtual) de la red del cliente, revisa sus equipos y le cuenta a Ondi qué está caído. Solo necesita salida a internet por HTTPS.</p>
+      <a class="more" href="/ondi/integrador/">Cómo se instala</a>
+    </div>
+    <div data-descargas="integrador" data-titulo="no" data-acento="#3fc6ea" data-tinta="#00151d"></div>
+  </article>
+
+  <article class="prog" id="kliva" style="--g:#9d7cff">
+    <div class="lado">
+      <div class="hd"><img src="/kliva/icono.svg" alt="" width="64" height="64"><div><b>Kliva</b><span>Control de acceso multimarca</span></div></div>
+      <p>ZKTeco, Hikvision, Dahua e Intelbras en una sola app. Kliva vive en un servidor de la empresa o de la instaladora.</p>
+      <a class="more" href="/kliva/">Conocer Kliva</a>
+    </div>
+    <div data-descargas="kliva" data-titulo="no" data-acento="#9d7cff" data-tinta="#140c2e" data-pedir="/kliva/cuenta/"></div>
+  </article>
+</div></section>
+
+<section class="alt" id="todo"><div class="wrap">
+  <h2>Todos los archivos.</h2>
+  <p class="sub">La lista completa, por si necesitás la de otro sistema o bajarla para otra compu.</p>
+  <table class="tabla" id="tabla" aria-label="Todos los archivos"><thead><tr><th>Programa</th><th>Sistema</th><th>Archivo</th><th>Tamaño</th><th>Versión</th></tr></thead><tbody></tbody></table>
+  <noscript><p>Para ver la lista hace falta JavaScript. Los archivos de Olumi y Ondi están en <a href="https://github.com/christianbarcossilva-stack/olumi-web/releases">GitHub</a>.</p></noscript>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Si algo no abre.</h2>
+  <div class="ayuda">
+    <article><h3>Windows avisa «protegió su PC»</h3><p>Los programas todavía no tienen la firma digital de Microsoft. Tocá «Más información» y después «Ejecutar de todas formas». Es una sola vez.</p></article>
+    <article><h3>La Mac dice que no puede comprobarlo</h3><p>Tocá «Listo» (no lo mandes a la papelera). En Configuración del Sistema → Privacidad y seguridad, abajo de todo, tocá «Abrir igual». Es una sola vez.</p></article>
+    <article><h3>¿Mac con chip Apple o Intel?</h3><p>Menú Apple → «Acerca de esta Mac». Si dice «Chip Apple M…», es la de chip Apple; si dice «Procesador Intel», la de Intel.</p></article>
+  </div>
+  <p class="sub" style="margin-top:30px">¿Otra duda? Escribinos a <a class="more" href="mailto:hola@unitytech.uy?subject=Descargas">hola@unitytech.uy</a></p>
+</div></section>
+</main>
+
+<footer class="ffoot"><div class="wrap">
+  <div class="fcols">
+    <div><a class="mark" href="/"><i></i>Unity Tech</a><p>Software hecho en Montevideo por gente que instala fibra, cámaras y redes todos los días.</p></div>
+    <div><b>Apps</b><a href="/olumi/">Olumi</a><a href="/ondi/">Ondi</a><a href="/kliva/">Kliva</a></div>
+    <div><b>Entrar</b><a href="/olumi/app/">Olumi</a><a href="/ondi/app/">Ondi</a><a href="/kliva/beta/">Kliva (beta)</a></div>
+    <div><b>Contacto</b><a href="mailto:hola@unitytech.uy">hola@unitytech.uy</a><a href="https://www.instagram.com/unitytech.uy/" target="_blank" rel="noopener">Instagram</a></div>
+  </div>
+  <div class="fbase"><span>© 2026 Unity Tech · Montevideo, Uruguay</span><span class="sp"></span><select class="fidioma" aria-label="Idioma" data-noi18n></select><a href="/olumi/privacidad.html">Privacidad</a><a href="/olumi/terminos.html">Términos</a></div>
+</div></footer>
+<script src="/familia.js?v=3" defer></script>
+<script src="/descargas.js?v=1" defer></script>
+<script>/* la línea «tu compu» y la tabla con todos los archivos, armadas con la misma lista que los botones */
+addEventListener('DOMContentLoaded', function () {
+  var D = window.utDescargas; if (!D) return;
+  var s = D.detectar(), L = (window.idiomas && idiomas.actual && idiomas.actual()) || 'es';
+  var W = { es: ['Estás en', 'Mac con chip Apple', 'Mac con Intel', 'un teléfono o tablet: los programas son para la compu', 'Linux', 'Windows', 'Mac', 'próximamente', 'portátil, sin instalar', 'Instalador', 'Imagen de disco', 'Programa', 'App en .zip', '.zip', '.tar.gz', 'Linux ARM'],
+            en: ['You are on', 'Mac with Apple chip', 'Mac with Intel', 'a phone or tablet: the programs are for the computer', 'Linux', 'Windows', 'Mac', 'coming soon', 'portable, no install', 'Installer', 'Disk image', 'Program', 'App in .zip', '.zip', '.tar.gz', 'Linux ARM'],
+            pt: ['Você está em', 'Mac com chip Apple', 'Mac com Intel', 'um celular ou tablet: os programas são para o computador', 'Linux', 'Windows', 'Mac', 'em breve', 'portátil, sem instalar', 'Instalador', 'Imagem de disco', 'Programa', 'App em .zip', '.zip', '.tar.gz', 'Linux ARM'] }[L] || null;
+  W = W || ['Estás en'];
+  var ic = { win: '<svg viewBox="0 0 24 24"><path d="M3 5.5l7.5-1v7H3zM12 4.3L21 3v8.5h-9zM3 12.5h7.5v7L3 18.5zM12 12.5h9V21l-9-1.3z" fill="currentColor" stroke="none"/></svg>', mac: '<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M2.5 19h19"/></svg>', linux: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7 9.5l3 2.5-3 2.5M12.5 15H17"/></svg>', movil: '<svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/></svg>' };
+  function pintaTuyo() {
+    var t = document.getElementById('tuyo'), n = s.movil ? W[3] : s.so === 'win' ? W[5] : s.so === 'mac' ? (s.seguro ? (s.chip === 'intel' ? W[2] : W[1]) : W[6]) : s.so === 'linux' ? W[4] : '';
+    if (!n) return; t.innerHTML = (ic[s.movil ? 'movil' : s.so] || '') + '<span>' + W[0] + ' <b>' + n + '</b></span>'; t.hidden = false; t.setAttribute('data-noi18n', '');
+  }
+  function nomSO(a) { return a.so === 'win' ? W[5] : a.so === 'linux' ? (a.arq === 'arm64' ? W[15] : W[4]) : a.chip === 'intel' ? W[2] : a.chip === 'apple' ? W[1] : W[6]; }
+  var TIPO = { instalador: W[9], dmg: W[10], exe: W[11], prog: W[11], app: W[12], zip: W[13], tgz: W[14] };
+  function esTuyo(a) { return !s.movil && a.so === s.so && (a.so !== 'mac' || a.chip === s.chip || a.chip === 'ambos') && (a.so !== 'linux' || a.arq === s.arq); }
+  function pintaTabla() {
+    var C = D.catalogo, h = '', esc = function (x) { return String(x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+    ['olumi', 'ondi', 'scanner', 'integrador'].forEach(function (k) {
+      var p = C[k];
+      p.archivos.forEach(function (a) {
+        var f = a.url ? decodeURIComponent(a.url.split('/').pop()) : '';
+        h += '<tr' + (esTuyo(a) && !a.alt && !a.pronto ? ' class="tuyo-f"' : '') + '><td><b>' + esc(p.nombre) + '</b></td><td>' + esc(nomSO(a)) + (a.alt ? ' · <span class="tn">' + W[8] + '</span>' : '') + '</td>'
+          + (a.pronto ? '<td class="tn">' + W[7] + '</td><td class="n">—</td><td class="n">—</td>'
+            : '<td><a href="' + esc(a.url) + '"' + (a.url.charAt(0) === '/' ? ' download="' + esc(f) + '"' : '') + '>' + esc(f) + '</a> <span class="tn">· ' + esc(TIPO[a.tipo] || '') + '</span></td><td class="n">' + (a.mb ? a.mb.toLocaleString(L === 'en' ? 'en-US' : 'es-UY', { maximumFractionDigits: a.mb < 10 ? 1 : 0 }) + ' MB' : '') + '</td><td class="n">' + esc(p.version || '') + '</td>') + '</tr>';
+      });
+    });
+    var tb = document.querySelector('#tabla tbody'); tb.innerHTML = h; tb.setAttribute('data-noi18n', '');
+  }
+  pintaTuyo(); pintaTabla();
+  // si el navegador después confirma Apple o Intel (Chrome y Edge), se vuelve a pintar
+  setTimeout(function () { pintaTuyo(); pintaTabla(); }, 1200);
+});
+</script>
+<script>/* idioma: el selector del pie */(function(){var s=document.querySelector('.fidioma'),I=window.idiomas;if(!s||!I){if(s)s.remove();return}s.innerHTML=I.lista.map(function(x){return '<option value="'+x[0]+'" lang="'+x[0]+'">'+x[1]+'</option>'}).join('');s.value=I.actual();s.onchange=function(){I.cambiar(s.value)}})()</script>
+</body>
+</html>

@@ -9,6 +9,25 @@ $Inst = Resolve-Path "$H/salida/$Nombre-Instalador-Windows.exe"
 $Dir = "$env:LOCALAPPDATA\Programs\$Nombre"
 $Clave = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\UnityTech.$App"
 function Falla($m) { Write-Host "::error::$m"; exit 1 }
+# foto de la pantalla (para ver el asistente y la app sin estar ahí): queda en salida/ y, achicada, en el registro del paso
+function Captura($que) {
+  try {
+    Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+    $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+    [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+    $w = 960; $h = [int]($b.Height * $w / $b.Width); $chica = New-Object System.Drawing.Bitmap $bmp, $w, $h
+    $f = "$H/salida/captura-$App-windows-$que.jpg"; $chica.Save($f, [System.Drawing.Imaging.ImageFormat]::Jpeg)
+    $s = [Convert]::ToBase64String([IO.File]::ReadAllBytes($f))
+    Write-Host "CAPTURA-INICIO $App-windows-$que"; for ($i = 0; $i -lt $s.Length; $i += 4000) { Write-Host ("CAPTURA " + $s.Substring($i, [Math]::Min(4000, $s.Length - $i))) }; Write-Host 'CAPTURA-FIN'
+  } catch { Write-Host "(no se pudo sacar la captura: $_)" }
+}
+
+Write-Host "== El asistente, como lo ve la persona"
+$w = Start-Process -FilePath $Inst -PassThru
+Start-Sleep -Seconds 6
+Captura 'asistente'
+Stop-Process -Id $w.Id -Force -ErrorAction SilentlyContinue
+Start-Sleep -Seconds 2
 
 Write-Host "== Instalar $Nombre en silencio"
 $p = Start-Process -FilePath $Inst -ArgumentList '/S' -Wait -PassThru
@@ -30,6 +49,7 @@ $vivos = Get-Process -Name $Nombre -ErrorAction SilentlyContinue
 if (-not $vivos) { Falla "$Nombre se cerró solo al abrirlo" }
 $ventana = ($vivos | Where-Object { $_.MainWindowTitle }) | Select-Object -First 1
 Write-Host "Abierto: $($vivos.Count) procesos · ventana: «$($ventana.MainWindowTitle)»"
+Captura 'app'
 $vivos | Stop-Process -Force
 Start-Sleep -Seconds 3
 

@@ -777,7 +777,7 @@ html.js .finc[data-a="solo"].vio .marca .pto{transform:none;animation:latef 2.6s
   <div class="head" data-a><h2>La misma app<span class="two">en todos lados.</span></h2><p class="lede">Lo que cargás desde el celular lo ves al instante en la computadora.</p></div>
   <div class="grid3" data-a>
     <article class="card gl"><div class="row"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 3.6 5.4 3.6 8.5s-1.1 5.9-3.6 8.5c-2.5-2.6-3.6-5.4-3.6-8.5S9.5 6.1 12 3.5z"/></svg></span></div><h3>Navegador</h3><p>Chrome, Safari o Edge, sin instalar nada.</p><p><a class="btn pri" href="/olumi/app/">Abrir Olumi</a></p></article>
-    <article class="card gl"><div class="row"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="12" rx="2"/><path d="M8 20h8M12 16.5V20"/></svg></span></div><h3>Windows y Mac</h3><p>Descargá el ZIP y abrí Olumi como una app más. Mac Intel: <a href="https://github.com/christianbarcossilva-stack/olumi-web/releases/download/escritorio/Olumi-Mac-Intel.zip">esta versión</a>.</p><p style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="https://github.com/christianbarcossilva-stack/olumi-web/releases/download/escritorio/Olumi-Windows.zip">Windows</a><a class="btn" href="https://github.com/christianbarcossilva-stack/olumi-web/releases/download/escritorio/Olumi-Mac.zip">Mac</a></p></article>
+    <article class="card gl"><div class="row"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="12" rx="2"/><path d="M8 20h8M12 16.5V20"/></svg></span></div><h3>Windows y Mac</h3><p>Se instala como una app más y abre siempre la última versión.</p><div data-descargas="olumi" data-titulo="no" data-acento="#FF7A1A" data-tinta="#fff"></div></article>
     <article class="card gl dest"><div class="row"><span class="ic"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/></svg></span><span class="tag">En el App Store</span></div><h3>iPhone y Android</h3><p>En el iPhone, buscá «Olumi» en el App Store. En Android, desde Chrome con «Instalar aplicación».</p><p><a class="btn" href="/olumi/app/">Abrir Olumi</a></p></article>
   </div>
 </div></section>
@@ -1019,6 +1019,7 @@ html.js .finc[data-a="solo"].vio .marca .pto{transform:none;animation:latef 2.6s
   window.__olumiOk=1;
 })();
 </script>
+<script src="/descargas.js?v=1" defer></script>
 <script>/* idioma: el selector del pie se arma con los idiomas que ofrece la página */(function(){var s=document.querySelector('.fidioma'),I=window.idiomas;if(!s||!I){if(s)s.parentNode.remove();return}s.innerHTML=I.lista.map(function(x){return '<option value="'+x[0]+'" lang="'+x[0]+'">'+x[1]+'</option>'}).join('');s.value=I.actual();s.onchange=function(){I.cambiar(s.value)}})()</script>
 </body>
 </html>

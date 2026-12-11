@@ -55,6 +55,9 @@ PY
     rm -rf "$T/abrir" && mkdir "$T/abrir" && ditto "$m/$N.app" "$T/abrir/$N.app"
     open -n "$T/abrir/$N.app"; sleep 20
     pgrep -x "$N" >/dev/null || { echo "::error::$N no quedó abierto"; exit 1; }
+    # foto de la pantalla (si la Mac lo permite): achicada, va al registro del paso
+    if screencapture -x "$T/c.png" 2>/dev/null && sips -Z 960 -s format jpeg "$T/c.png" --out "$S/captura-$APP-mac.jpg" >/dev/null 2>&1; then
+      echo "CAPTURA-INICIO $APP-mac"; base64 -i "$S/captura-$APP-mac.jpg" | tr -d '\n' | fold -w 4000 | sed 's/^/CAPTURA /'; echo; echo CAPTURA-FIN; fi
     echo "$N abrió y sigue abierto"; pkill -x "$N" || true; sleep 2
   else echo "(esta Mac es $(uname -m): no se abre la de $a)"; fi
   hdiutil detach -quiet "$m"

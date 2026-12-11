@@ -1304,8 +1304,8 @@ function intBlock(st) { const I = (S.integ = S.integ || {})[st.id], C = S.intCod
   if (I && I.error === '') return '';
   const it = I && I.it, R = (it && it.reporte) || {}, vivo = intVivo(it), lin = (k, v) => v ? `<dt>${k}</dt><dd>${esc(v)}</dd>` : '';
   const pasos = C ? `<p style="margin:4px 0 8px">Código para enlazar: <span class="code">${esc(C)}</span></p><p class="muted" style="margin:0 0 10px;font-size:13.5px">Sirve una sola vez y vence en 24 horas.</p>
-      <ol class="how"><li>En la máquina virtual del cliente, bajá el integrador: <a href="${INT_DL}ondi-integrador.exe">Windows</a> · <a href="${INT_DL}ondi-integrador-linux">Linux</a>.</li>
-      <li><b>Windows:</b> clic derecho → Ejecutar como administrador, y pegá el código.<br><b>Linux:</b> <span class="mono" style="overflow-wrap:anywhere">sudo ./ondi-integrador-linux enlazar ${esc(C)} && sudo ./ondi-integrador-linux instalar</span></li>
+      <ol class="how"><li>En la máquina virtual del cliente, bajá el integrador: <a href="${INT_DL}ondi-integrador.exe" download>Windows</a> · <a href="${INT_DL}ondi-integrador-linux-amd64.tar.gz" download>Linux</a> (<a href="https://unitytech.uy/ondi/integrador/" target="_blank" rel="noopener">todas las opciones y los pasos</a>).</li>
+      <li><b>Windows:</b> clic derecho → Ejecutar como administrador, y pegá el código.<br><b>Linux:</b> <span class="mono" style="overflow-wrap:anywhere">tar xzf ondi-integrador-linux-amd64.tar.gz && sudo ./ondi-integrador enlazar ${esc(C)} && sudo ./ondi-integrador instalar</span></li>
       <li>El IT del cliente solo habilita la salida HTTPS (443) hacia <span class="mono">${INT_HOST}</span>. No hay que abrir ningún puerto de entrada.</li></ol>
       <div class="acts" style="margin-top:12px"><button class="btn" data-intref="1">${IC.ref}Ya lo instalé</button></div>` : '';
   const body = !I ? '<p class="muted">Cargando…</p>' : I.error ? `<div class="err">${esc(I.error)}</div>` : it
