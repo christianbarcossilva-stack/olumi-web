@@ -39,6 +39,13 @@ Reemplazo propio de n8n. Plan completo: doc del proyecto `claude/automatizacion-
 | Tickets · WhatsApp de soporte (Phitel) | `plantillas/tickets.json` | `servidor/n8n/tickets.py` | Dibujado y probado (34 pruebas del motor en total). Falta el número de WhatsApp de tickets para usarlo de verdad. |
 | Prueba del motor (Phitel) | `plantillas/tickets.json` | — | Para probar con el WhatsApp de Christian, en modo prueba. |
 
+## Beta 0.4 (`beta/`, no está en producción)
+Lo que falta para apagar n8n, armado aparte: el motor publicado no importa esta carpeta.
+- `beta/bloques.mjs` + `beta/catalogo-extra.json`: Elegir camino (varias salidas), Para cada uno, Solo lo nuevo, Calcular (fórmulas sin código), Leer y guardar en la memoria, Avisarme por WhatsApp, Comandos del chat propio, Leer RSS o JSON, Escribir con IA (Claude, Gemini o Groq), Llega un pedido y espera respuesta, Responder al pedido, Cuando un flujo falla y Detener con error. «Llega un WhatsApp» puede tomar lo que escribe el propio número y «Filtrar contactos» protege también por nombre (la familia nunca se anota ni se contesta).
+- `beta/motor.mjs`: «Si falla» paso por paso (reintentar, seguir o salida propia), flujo de errores, pedidos que esperan respuesta (en línea, hasta 25 s) y probar desde un paso con datos fijados. Pasa también las pruebas de comportamiento del motor 0.3.
+- `beta/importar-n8n.mjs`: dice, nodo por nodo, con qué bloque se hace cada flujo de n8n y arma un borrador del dibujo (`node servidor/automatizacion/beta/importar-n8n.mjs servidor/n8n/*.json`).
+- `beta/propuesta.sql`: lo que necesita la base (salidas nuevas en `auto_validar`, `auto_probar_desde`, `auto_flujo_errores`). **Sin aplicar**: revisarlo primero.
+
 ## Probar
 ```
 node --test servidor/automatizacion/prueba/*.test.mjs
