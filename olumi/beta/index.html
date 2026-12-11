@@ -1741,6 +1741,7 @@ var OLUMI_IDIOMAS=[['es','Español'],['en','English'],['pt','Português'],['fr',
     return `<div class="panel ap idioma" data-noi18n><h3>${T[0]}</h3><div class="seg idsel" role="group" aria-label="${T[0]}">${OLUMI_IDIOMAS.map(([k,n])=>`<button type="button" aria-pressed="${k===L}" class="${k===L?'on':''}" lang="${k}" onclick="olumiCambiarIdioma('${k}')">${n}</button>`).join('')}</div><p class="hint" style="margin:6px 0 0">${T[1]}</p></div>`};
 })();
 /* === fin 1.52i === */</script>
+<script src="../../tema.js?v=1"></script>
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
 <script>/* 1.53a */(function(){var W='https://unitytech.uy/olumi/app/',f='';
@@ -2572,6 +2573,7 @@ html.d2 body{font-size:14.5px;letter-spacing:-.006em}
   html.d2 .d2night .sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgb(0 0 0 / .3);transition:transform .35s var(--d2-ease)}
   html.d2 .d2night[aria-checked="true"] .sw{background:#34c759}
   html.d2 .d2night[aria-checked="true"] .sw::after{transform:translateX(14px)}
+  html.d2 .d2night ut-riel{margin-left:auto}
   html.d2 .d2me{padding:6px 8px!important;border-radius:16px!important;gap:10px!important}
   html.d2 .d2me:hover{background:var(--d2-hov)!important}
   html.d2 .d2av{position:relative;width:32px;height:32px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;color:#1d1d1f}
@@ -2591,7 +2593,7 @@ html.d2 body{font-size:14.5px;letter-spacing:-.006em}
   /* columna de íconos */
   html.d2.d2rail .nav{padding-inline:10px}
   html.d2.d2rail .nav button{justify-content:center;padding-inline:0}
-  html.d2.d2rail .nav .lbl,html.d2.d2rail .brand>div,html.d2.d2rail .d2k kbd,html.d2.d2rail .d2me .who,html.d2.d2rail .d2me>svg:last-child,html.d2.d2rail .d2night .sw{display:none}
+  html.d2.d2rail .nav .lbl,html.d2.d2rail .brand>div,html.d2.d2rail .d2k kbd,html.d2.d2rail .d2me .who,html.d2.d2rail .d2me>svg:last-child,html.d2.d2rail .d2night .sw,html.d2.d2rail .d2night ut-riel{display:none}
   html.d2.d2rail .brand{justify-content:center;padding-inline:0}
   html.d2.d2rail .navsec{font-size:0;padding:0;height:1px;margin:9px 14px;background:var(--d2-rim)}
   html.d2.d2rail .nav .pill{position:absolute;top:5px;left:calc(50% + 5px);margin:0;min-width:9px;height:9px;padding:0;font-size:0;line-height:0;box-shadow:0 0 0 2px rgb(30 30 34 / .9)}
@@ -2816,7 +2818,8 @@ let VIEW=lsGet('crm.view')||'tickets';
 let repMon=lsGet('crm.mon')||'UYU';
 let pView=lsGet('crm.pview')||'board';
 let themePref=lsGet('crm.theme')||'auto';
-function applyTheme(){const h=new Date().getHours();const m=themePref==='auto'?(h>=7&&h<19?'light':'dark'):themePref;if(document.documentElement.dataset.mode!==m){document.documentElement.dataset.mode=m;const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=m==='dark'?'#1E1F23':'#FFFFFF'}}
+function applyTheme(){const h=new Date().getHours();const m=themePref==='auto'?(h>=7&&h<19?'light':'dark'):themePref;if(document.documentElement.dataset.mode!==m){document.documentElement.dataset.mode=m;const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=m==='dark'?'#1E1F23':'#FFFFFF'}
+  document.querySelectorAll('.ut-tema-btn[data-act^="theme:"]').forEach(b=>{b.setAttribute('aria-checked',String(m==='dark'));b.dataset.act='theme:'+(m==='dark'?'light':'dark')});document.querySelectorAll('.ut-tema-auto[data-act="theme:auto"]').forEach(b=>b.setAttribute('aria-pressed',String(themePref==='auto')))}
 applyTheme();setInterval(()=>{applyTheme();if(typeof ofiPost==='function')ofiPost()},60000);
 const PRODUCT='Olumi';
 let logoData=null,logoLoading=false;
@@ -2832,7 +2835,9 @@ function applyBrand(){
   if(id&&!logoData)loadLogoData();
   const sh=document.querySelector('.shell');const fid=has('marca')&&CFG.fondo?.id;if(sh){if(fid){const u='url("'+blobUrl(fid)+'")';if(sh.style.getPropertyValue('--fondo')!==u)sh.style.setProperty('--fondo',u);sh.classList.add('fondo')}else{sh.classList.remove('fondo');sh.style.removeProperty('--fondo')}}
 }
-function themeSeg(){return`<div class="seg" role="group" aria-label="Apariencia">${[['light','Claro'],['dark','Oscuro'],['auto','Automático']].map(([k,n])=>`<button class="${themePref===k?'on':''}" data-act="theme:${k}" aria-pressed="${themePref===k}">${n}</button>`).join('')}</div>`}
+// interruptor común (/tema.js): prendido = noche; al lado, Automático (claro de 7 a 19 h). Sin tema.js, los tres botones de antes.
+function themeSeg(){if(window.utTema){const os=document.documentElement.dataset.mode==='dark';return`<div class="ut-tema-par" role="group" aria-label="Apariencia">${utTema.boton({oscuro:os,attrs:`data-act="theme:${os?'light':'dark'}"`})}${utTema.auto({activo:themePref==='auto',texto:'Automático',title:'Automático: claro de 7 a 19 h, oscuro el resto',attrs:'data-act="theme:auto"'})}</div>`}
+  return`<div class="seg" role="group" aria-label="Apariencia">${[['light','Claro'],['dark','Oscuro'],['auto','Automático']].map(([k,n])=>`<button class="${themePref===k?'on':''}" data-act="theme:${k}" aria-pressed="${themePref===k}">${n}</button>`).join('')}</div>`}
 const NEWBY={bandeja:['ent','Pedido'],hoy:['tk','Ticket'],inicio:['cli','Cliente'],inventario:['mov','Movimiento'],proyectos:['pry','Proyecto'],tecnicos:['trab','Trabajo'],tickets:['tk','Ticket'],calendario:['trab','Trabajo'],campo:['trab','Trabajo'],facturacion:['fact','Factura'],menu:['tk','Ticket'],pipeline:['op','Oportunidad'],clientes:['cli','Cliente'],agenda:['act','Actividad'],presupuestos:['pres','Presupuesto'],reportes:['op','Oportunidad'],mas:['prod','Producto'],ajustes:['cli','Cliente'],vivo:['tk','Ticket'],oficina:['tk','Ticket'],gastos:['gasto','Factura'],personal:['gasto','Factura'],agentes:['tk','Ticket'],plan:['tk','Ticket'],admin:['tk','Ticket'],trabajos:['trab','Trabajo']};
 let SH=null, QE=null, armed=null;
 
@@ -13574,7 +13579,7 @@ const k=document.createElement('button');k.type='button';k.className='d2k';k.inn
 brand.after(k);
 // pie: modo noche + tu tarjeta
 const foot=document.createElement('div');foot.className='d2foot';
-foot.innerHTML=`<button type="button" class="d2night" role="switch">${SV('<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>')}<span class="lbl">Modo noche</span><span class="sw"></span></button>
+foot.innerHTML=`<button type="button" class="d2night" role="switch">${SV('<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>')}<span class="lbl">Modo noche</span>${window.utTema?utTema.riel({chico:true}):'<span class="sw"></span>'}</button>
 <button type="button" class="d2me" aria-haspopup="menu"><span class="d2av"></span><span class="who"><b></b><small></small></span>${SV('<path d="M8 9l4-4 4 4M8 15l4 4 4-4"/>')}</button>`;
 const mas=nav.querySelector('[data-view="menu"]');nav.insertBefore(foot,mas||null);
 const night=foot.querySelector('.d2night'),me=foot.querySelector('.d2me');
