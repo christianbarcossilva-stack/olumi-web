@@ -102,7 +102,7 @@ ut-riel{display:inline-block;flex:none}
     connectedCallback() {
       if (!this.shadowRoot) { const r = this.attachShadow({ mode: 'open' }); r.innerHTML = `<style>${RIEL_CSS}</style>${CIELO}${PERILLA}`; }
       if (this.hasAttribute('fijo')) return;
-      const sw = this.parentElement && this.parentElement.closest('[aria-checked]'); if (!sw) return;
+      const pa = this.parentElement, sw = pa && (pa.closest('[role="switch"]') || pa.closest('[aria-checked]')); if (!sw) return;   // el botón puede recibir aria-checked después
       const ver = () => this.toggleAttribute('on', sw.getAttribute('aria-checked') === 'true');
       ver(); this.obs = new MutationObserver(ver); this.obs.observe(sw, { attributes: true, attributeFilter: ['aria-checked'] });
     }
