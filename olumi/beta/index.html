@@ -2128,6 +2128,8 @@ details.more[open] summary{margin-bottom:12px}
 
 /* ingreso */
 #auth{min-height:100%;display:flex;align-items:center;justify-content:center;padding-block:32px;padding-left:var(--gl);padding-right:var(--gr);box-sizing:border-box;background:var(--bg)}
+/* 1.58a: si la sesión vence con una ficha, una foto o un menú abiertos, quedan guardados debajo (no tapan «Entrar») y vuelven al entrar */
+html.ses-fin body>:not(#auth):not(#toast):not(script):not(style):not(datalist){display:none!important}
 .authbox{width:min(400px,100%);display:flex;flex-direction:column;gap:14px}
 .authbox .brandrow{display:flex;align-items:center;gap:14px;margin-bottom:8px}
 .authbox .brandrow b{display:block;font-family:Nunito,var(--f-head);font-size:34px;font-weight:800;line-height:1}
@@ -5778,7 +5780,7 @@ function emAccion(o){if(!o||o.canal!=='mail'||o.tipo==='informe')return o;const 
    1. Si a alguien le falla algo, la app lo avisa al Panel Unity Tech: qué falló, en qué pantalla, en qué versión y en qué navegador.
       Sin datos del cliente: el texto se limpia (correos, teléfonos, números largos y enlaces) antes de salir. Tope por sesión.
    2. En el calendario, los bloques de color claro (amarillo, naranja, celeste) llevan letra oscura, como Google Calendar. (prefijos err- y ec-) */
-const ERR={n:0,v:new Map(),ver:'1.58',lista:null,cargando:false};
+const ERR={n:0,v:new Map(),ver:'1.58a',lista:null,cargando:false};
 const errLimpia=m=>String(m==null?'':m).replace(/^Uncaught (\w*Error: )?/,'').replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g,'[correo]').replace(/https?:\/\/[^\s)'"]+/g,u=>{try{const x=new URL(u);return x.origin+x.pathname}catch(e){return'[enlace]'}}).replace(/\+?\d[\d\s().-]{6,}\d/g,'[número]').replace(/\s+/g,' ').trim().slice(0,300);
 function errManda(m,d){try{if(typeof SB==='undefined'||!SB||!ORG)return;m=errLimpia(m);if(!m||/ResizeObserver|Script error|Load failed|NetworkError|Failed to fetch|AbortError|The operation was aborted|cancelled|Importing a module script failed/i.test(m))return;
   const v=String(typeof VIEW!=='undefined'?VIEW:'').slice(0,40),k=m+'|'+v;if(Date.now()-(ERR.v.get(k)||0)<10*60e3||ERR.n>=15)return;ERR.v.set(k,Date.now());ERR.n++;
@@ -10177,6 +10179,49 @@ document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.datas
 /* ---------- 1.8: seguir trabajando sin señal ---------- */
 const OFF={q:[],busy:false,stale:false,subidos:0};
 const netErr=e=>!navigator.onLine||/fetch|network|load failed|NetworkError|offline|timed? ?out|ERR_INTERNET/i.test(String((e&&(e.message||e.error_description||e))||''));
+/* === 1.58a · la sesión y la base propia (auditoría del 12/12) ===
+   La base contesta 401 cuando la sesión venció o ya no vale, 429 cuando hay demasiados pedidos seguidos y 5xx mientras se reinicia.
+   Antes: con un 401 la app seguía pidiendo los datos cada 15 segundos para siempre (se vieron 16 pedidos seguidos en el servidor), mostraba
+   «JWT expired» y, al volver la señal, tiraba los cambios hechos sin conexión. Ahora renueva la sesión una vez y repite el pedido; si no se
+   puede, cierra la sesión en este equipo y muestra «Entrar» con un mensaje claro, sin recargar (lo que estaba escrito no se pierde) y con lo
+   cargado guardado para subir al volver a entrar. Un 429 o un 5xx no tiran nada: se espera y se vuelve a probar. */
+const SES={fin:false,rev:null,ult:0,me:null,saliendo:false};
+const errTxt=e=>String((e&&(e.message||e.msg||e.error_description||e.error))||'');
+const esSesion=(e,st)=>!!e&&(st===401||/^PGRST30[123]$/.test(String(e.code||''))||/\bjwt\b|token is expired|bad_jwt|session_not_found|invalid claim/i.test(errTxt(e)));
+const esEspera=(e,st)=>!!e&&(st===429||st===408||(st>=500&&st<600)||String(e.error_code||'')==='over_request_rate_limit');
+const authRed=e=>!!e&&(e.name==='AuthRetryableFetchError'||netErr(e)||(e.status>=500&&e.status<600));
+function sesionGuardada(){try{const k=SB&&(SB.auth.storageKey||SB.storageKey);const g=k&&JSON.parse(localStorage.getItem(k)||'null');return g&&g.refresh_token&&g.user&&g.user.id?g:null}catch(e){return null}}
+// true: hay sesión · false: no hay · null: no se pudo saber (sin conexión para renovarla)
+async function sesionViva(){try{const {data,error}=await SB.auth.getSession();if(data&&data.session)return true;return authRed(error)?null:false}catch(e){return authRed(e)?null:false}}
+// La base rechazó la sesión del pedido que salió en t0. true: ya hay una sesión nueva, repetí el pedido · false: se cerró y se muestra «Entrar» · null: sin conexión para renovar
+function sesionRevisar(t0){
+  if(SES.fin)return Promise.resolve(false);
+  if(t0&&SES.ult&&t0<SES.ult)return Promise.resolve(true);
+  if(SES.rev)return SES.rev;
+  if(SES.ult&&Date.now()-SES.ult<60000)return sesionFin().then(()=>false);   // recién renovada y la base la sigue rechazando: no se insiste
+  SES.rev=(async()=>{try{const {data,error}=await SB.auth.refreshSession();
+      if(data&&data.session&&!error){SES.ult=Date.now();return true}
+      if(authRed(error))return null;
+      await sesionFin();return false}
+    catch(e){if(authRed(e))return null;await sesionFin();return false}
+    finally{SES.rev=null}})();
+  return SES.rev}
+// un pedido a la base que, si la sesión fue rechazada, la renueva y se repite (dos veces como mucho)
+async function conSesion(fn){let t0=Date.now(),r=await fn();
+  for(let i=0;i<2&&r&&r.error&&!netErr(r.error)&&esSesion(r.error,r.status);i++){const v=await sesionRevisar(t0);if(v!==true){r={...r,sinSesion:v===false,sinRed:v===null};break}t0=Date.now();r=await fn()}
+  return r}
+const sesionTexto=()=>{const n=OFF.q.length;return(SES.msg||'')+(n?` Lo que cargaste (${n} cambio${n===1?'':'s'}) queda guardado en este equipo y se sube al entrar.`:'')};
+async function sesionFin(msg){
+  if(SES.fin)return;SES.fin=true;SES.me=ME;clearTimeout(loadT);clearTimeout(slowT);
+  try{if(chan){SB.removeChannel(chan);chan=null}}catch(e){}
+  const mail=(MEMBERS[ME]||{}).email||'';SES.msg=msg||'Tu sesión venció. Entrá de nuevo para seguir.';
+  document.documentElement.classList.add('ses-fin');showAuth('login',sesionTexto());
+  {const ae=$('#a_email');if(ae&&mail&&!ae.value){ae.value=mail;const p=$('#a_pass');if(p)p.focus()}}
+  try{if(sesionGuardada())SB.auth.signOut({scope:'local'}).catch(()=>{})}catch(e){}   // se borra de este equipo; al servidor ya no le sirve
+}
+// volvió a entrar la misma persona con la app abierta: sigue donde estaba
+async function sesionVuelve(){SES.fin=false;SES.ult=0;hideAuth();await offLoadQ();subscribeLive();loadAll().catch(()=>{});loadPlan().catch(()=>{});sr()}
+/* === fin 1.58a (sesión) === */
 let IDBP=null;
 const idb=()=>IDBP||(IDBP=new Promise((res,rej)=>{try{const r=indexedDB.open('olumi',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}));
 async function kvGet(k){try{const d=await idb();return await new Promise(res=>{const t=d.transaction('kv').objectStore('kv').get(k);t.onsuccess=()=>res(t.result);t.onerror=()=>res(undefined)})}catch(e){return undefined}}
@@ -10191,44 +10236,74 @@ async function offRestore(quiet){
   if(!ORG)return false;const s=await kvGet('snap-'+ORG);if(!s||!s.by)return false;
   const by=s.by;offApplyQ(by);
   [...COLS,'config'].forEach(c=>{const L=liveCol(c);L.map=by[c]||{};L.loaded=true;emit(c)});
-  OFF.snapAt=s.at||0;OFF.stale=quiet?false:(s.at||true);sr();return true;
+  OFF.snapAt=s.at||0;OFF.stale=quiet&&!OFF.stale?false:(s.at||true);sr();return true;   // 1.58a: si ya se sabe que no hay conexión, el cartel «Sin señal» sale enseguida
 }
 /* el snapshot se vuelve a guardar unos segundos después de cada cambio, así lo que se trabajó hoy también queda en el equipo */
 let snapLT=null;function offSnapLive(){if(!ORG||mode!=='live'||OFF.stale||OFF.loading||!navigator.onLine)return;clearTimeout(snapLT);snapLT=setTimeout(()=>{if(OFF.stale||OFF.loading)return;const by={};[...COLS,'config'].forEach(c=>{const L=liveCol(c);if(L.loaded)by[c]=L.map});kvSet('snap-'+ORG,{at:Date.now(),by})},6000)}
-async function loadAll(){
+/* 1.58a: una carga por vez. Si llega otro pedido mientras tanto, corre una más cuando termina la actual (antes se pisaban: la primera en
+   terminar soltaba el «cargando» de la otra y un guardado de ese momento podía quedar tapado por datos de antes). */
+let loadCur=null,loadSig=null,loadT=null,loadN=0;
+function loadAll(){
+  if(SES.fin)return Promise.reject({code:'sesion',message:'sesion_vencida'});
+  if(!loadCur){loadCur=loadAll0().finally(()=>{loadCur=null});return loadCur}
+  return loadSig||(loadSig=loadCur.catch(()=>{}).then(()=>{loadSig=null;return loadAll()}));
+}
+// la base no contestó bien (429, 5xx, corte con internet): se vuelve a probar sola, cada vez más espaciado (15 s, 30 s, 1 min, 2 min)
+function loadLuego(){clearTimeout(loadT);if(SES.fin)return;const d=[15,30,60,120][Math.min(loadN++,3)]*1000;
+  loadT=setTimeout(()=>{if(SES.fin||!ORG||!SB)return;if(!navigator.onLine){loadN=0;return}loadAll().catch(()=>{})},d)}
+async function loadAll0(){
   const had=(mode==='live'&&liveCol('clientes').loaded)?true:await offRestore(true);   // pinta enseguida lo último guardado; mientras tanto baja lo nuevo
-  OFF.loading=true;
-  try{await loadAllNet();OFF.stale=false;if(OFF.q.length)offFlush()}
-  catch(e){if(netErr(e)){if(had){OFF.stale=OFF.snapAt||true;sr();return}if(await offRestore())return}throw e}
-  finally{OFF.loading=false}
+  OFF.loading=true;let bien=false;
+  try{await loadAllNet();OFF.stale=false;loadN=0;clearTimeout(loadT);bien=true}
+  catch(e){
+    if(e&&e.code==='sesion')throw e;
+    const red=netErr(e),esp=!red&&esEspera(e,e&&e.httpStatus);
+    if(!red||navigator.onLine)loadLuego();
+    if(red||esp){if(had){OFF.stale=OFF.snapAt||true;sr();return}if(await offRestore())return}
+    throw e}
+  finally{OFF.loading=false;if(bien&&OFF.q.length)setTimeout(offFlush,0)}   // lo guardado mientras cargaba sube enseguida (antes esperaba hasta 30 s con el cartel «Sin señal»)
 }
 
 /* cambios hechos sin señal: se guardan en orden y se suben solos cuando vuelve */
-async function offLoadQ(){OFF.q=(ORG&&await kvGet('cola-'+ORG))||[];if(OFF.q.length)setTimeout(offFlush,1500)}
+async function offLoadQ(){OFF.q=((ORG&&await kvGet('cola-'+ORG))||[]).map(x=>{if(!x.w)return x;const y={...x};delete y.w;return y});if(OFF.q.length)setTimeout(offFlush,1500)}
+// «w»: el cambio se encoló solo porque la app estaba trayendo datos (hay conexión): sube enseguida y no cuenta como «sin señal»
+const colaW=()=>navigator.onLine&&!SES.fin&&!OFF.stale&&OFF.q.every(x=>x.w)?{w:1}:{};
 async function offSaveQ(){if(ORG)await kvSet('cola-'+ORG,OFF.q)}
-async function offQueue(it){if(it.op!=='up'){const head=OFF.busy?OFF.q[0]:null;OFF.q=OFF.q.filter(x=>x===head||!(x.op!=='up'&&x.col===it.col&&x.id===it.id))}OFF.q.push(it);await offSaveQ();sr()}
-async function offPhoto(path,blob,type){await kvSet('foto-'+path,blob);await offQueue({op:'up',path,type});const url=URL.createObjectURL(blob);URLS[path]={url,exp:Date.now()+864e5};return{id:path,url,contentType:type,sizeBytes:blob.size,pendiente:true}}
+async function offQueue(it){if(it.op!=='up'){const head=OFF.busy?OFF.q[0]:null;OFF.q=OFF.q.filter(x=>x===head||!(x.op!=='up'&&x.col===it.col&&x.id===it.id))}OFF.q.push(it);await offSaveQ();if(SES.fin&&authMode==='login'&&authMsg){authMsg=sesionTexto();const p=$('#authBody .err');if(p)p.textContent=authMsg}sr()}
+async function offPhoto(path,blob,type){const w=colaW();await kvSet('foto-'+path,blob);await offQueue({op:'up',path,type,...w});const url=URL.createObjectURL(blob);URLS[path]={url,exp:Date.now()+864e5};return{id:path,url,contentType:type,sizeBytes:blob.size,pendiente:true}}
+/* 1.58a: un cambio solo se da por perdido cuando la base lo rechaza a él (sin permiso, dato inválido). Si lo que falla es la sesión (401),
+   el tope de pedidos (429) o el servidor (5xx), la cola queda entera y se vuelve a probar; antes esos casos la vaciaban. */
 async function offFlush(){
-  if(OFF.busy||!OFF.q.length||!navigator.onLine||OFF.loading||!SB||!ORG)return;OFF.busy=true;let fail=0,ok=0;
-  try{while(OFF.q.length){const it=OFF.q[0];let error=null;
-      if(it.op==='set')({error}=await SB.from('docs').upsert({org_id:ORG,col:it.col,id:it.id,data:it.data,updated_at:new Date().toISOString()}));
-      else if(it.op==='del')({error}=await SB.from('docs').delete().match({org_id:ORG,col:it.col,id:it.id}));
-      else if(it.op==='up'){const b=await kvGet('foto-'+it.path);if(b){({error}=await SB.storage.from(BUCKET).upload(it.path,b,{contentType:it.type,upsert:true}));if(!error)await kvDel('foto-'+it.path)}}
-      if(error&&netErr(error))break;
-      if(error){fail++;console.error('cola',error)}else ok++;
+  if(OFF.busy||!OFF.q.length||!navigator.onLine||OFF.loading||!SB||!ORG||SES.fin||n0(OFF.espera)>Date.now())return;OFF.busy=true;let fail=0,ok=0,real=0,corte='';
+  try{const viva=await sesionViva();
+    if(viva!==true)corte=viva===false?'sesion':'red';
+    else while(OFF.q.length){const it=OFF.q[0],t0=Date.now();let error=null,status=0;
+      if(it.op==='set')({error,status}=await SB.from('docs').upsert({org_id:ORG,col:it.col,id:it.id,data:it.data,updated_at:new Date().toISOString()}));
+      else if(it.op==='del')({error,status}=await SB.from('docs').delete().match({org_id:ORG,col:it.col,id:it.id}));
+      else if(it.op==='up'){const b=await kvGet('foto-'+it.path);if(b){({error}=await SB.storage.from(BUCKET).upload(it.path,b,{contentType:it.type,upsert:true}));status=error?n0(error.status):200;if(!error)await kvDel('foto-'+it.path)}}
+      if(error){
+        if(netErr(error)){corte='red';break}
+        if(esSesion(error,status)){const v=await sesionRevisar(t0);if(v===true)continue;corte=v===false?'sesion':'red';break}
+        if(esEspera(error,status)){corte='espera';const ms=status===429?60000:15000;OFF.espera=Date.now()+ms;clearTimeout(OFF.t);OFF.t=setTimeout(offFlush,ms+400);break}   // se vuelve a probar sola: al minuto si fue el tope de pedidos, a los 15 s si fue el servidor
+        {const v2=await sesionViva();if(v2!==true){corte=v2===false?'sesion':'red';break}}   // sin sesión, un rechazo no dice nada del cambio
+        fail++;console.error('cola',error)}
+      else{ok++;if(!it.w)real++}
       OFF.q.shift();await offSaveQ()}}
   finally{OFF.busy=false}
+  if(corte&&OFF.q.some(x=>x.w)){OFF.q.forEach(x=>{delete x.w});offSaveQ()}
+  if(corte==='sesion'&&!SES.fin)sesionFin();
   if(fail)toast(`${fail} cambio${fail>1?'s':''} hecho${fail>1?'s':''} sin señal no se pudo subir.`);
-  else if(ok&&!OFF.q.length)toast('Volvió la señal: se subió todo lo que hiciste sin conexión ✓');
-  if(!OFF.q.length)loadAllNet().then(()=>{OFF.stale=false;sr()}).catch(()=>{});
+  else if(real&&!OFF.q.length)toast('Volvió la señal: se subió todo lo que hiciste sin conexión ✓');
+  if(!OFF.q.length&&(real||fail))loadAll().catch(()=>{});
   sr();
 }
 function offBanner(){
-  if(OFF.q.length)return`<p class="note">${ic('senal','in')}Sin señal: ${OFF.q.length} cambio${OFF.q.length===1?'':'s'} guardado${OFF.q.length===1?'':'s'} en este equipo. Se suben solos cuando vuelva la conexión.${navigator.onLine?' <button class="btn ghost" data-act="offsync">Subir ahora</button>':''}</p>`;
+  const nq=OFF.q.filter(x=>!x.w).length;
+  if(nq)return`<p class="note">${ic('senal','in')}Sin señal: ${nq} cambio${nq===1?'':'s'} guardado${nq===1?'':'s'} en este equipo. Se suben solos cuando vuelva la conexión.${navigator.onLine?' <button class="btn ghost" data-act="offsync">Subir ahora</button>':''}</p>`;
   if(OFF.stale||!navigator.onLine)return`<p class="note">${ic('senal','in')}Sin señal: estás viendo lo último guardado en este equipo${typeof OFF.stale==='number'?` (${new Date(OFF.stale).toLocaleString('es-UY',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})})`:''}. Podés seguir trabajando: lo que cargues se sube después.</p>`;
   return'';
 }
-async function offAct(k){if(k==='offsync'){await offFlush();return true}return false}
+async function offAct(k){if(k==='offsync'){OFF.espera=0;await offFlush();return true}return false}
 window.addEventListener('online',()=>{offFlush();if(ORG&&SB)loadAll().catch(()=>{})});
 window.addEventListener('offline',()=>sr());
 setInterval(()=>{if(OFF.q.length&&navigator.onLine)offFlush()},30000);
@@ -12678,26 +12753,33 @@ const SBDB={
   }},
   doc(path){const [col,id]=path.split('/');const L=liveCol(col);return{
     async set(data){L.map[id]=data;emit(col);
-      if(OFF.q.length||!navigator.onLine||OFF.loading){await offQueue({op:'set',col,id,data});return}
-      const {error}=await SB.from('docs').upsert({org_id:ORG,col,id,data,updated_at:new Date().toISOString()});
-      if(error&&netErr(error)){await offQueue({op:'set',col,id,data});return}
+      if(OFF.q.length||!navigator.onLine||OFF.loading||SES.fin){await offQueue({op:'set',col,id,data,...colaW()});return}
+      const {error,sinSesion,sinRed}=await conSesion(()=>SB.from('docs').upsert({org_id:ORG,col,id,data,updated_at:new Date().toISOString()}));
+      if(error&&(sinSesion||sinRed||netErr(error))){await offQueue({op:'set',col,id,data});return}   // sin red o con la sesión vencida: queda en el equipo y sube después
       if(error){loadAll().catch(()=>{});throw sbErr(error)}},
     async update(f){const cur=L.map[id];if(!cur)throw{code:'not_found',message:'No existe'};return this.set({...cur,...f})},
     async delete(){delete L.map[id];emit(col);
-      if(OFF.q.length||!navigator.onLine||OFF.loading){await offQueue({op:'del',col,id});return}
-      const {error}=await SB.from('docs').delete().match({org_id:ORG,col,id});
-      if(error&&netErr(error)){await offQueue({op:'del',col,id});return}
+      if(OFF.q.length||!navigator.onLine||OFF.loading||SES.fin){await offQueue({op:'del',col,id,...colaW()});return}
+      const {error,sinSesion,sinRed}=await conSesion(()=>SB.from('docs').delete().match({org_id:ORG,col,id}));
+      if(error&&(sinSesion||sinRed||netErr(error))){await offQueue({op:'del',col,id});return}
       if(error){loadAll().catch(()=>{});throw sbErr(error)}},
     onSnapshot(next){const w=()=>{const d=L.map[id];next({id,exists:!!d,data:()=>d,metadata:{fromCache:false,hasPendingWrites:false}})};
       L.cbs.push(w);if(L.loaded)setTimeout(w);return()=>{L.cbs=L.cbs.filter(x=>x!==w)}}
   }}
 };
 async function loadAllNet(){
+  // 1.58a: sin sesión no se piden datos. Con la clave pública sola la base contesta una lista vacía, y la app la tomaba por «la empresa no tiene nada».
+  {const viva=await sesionViva();if(viva===false){sesionFin();throw{code:'sesion',message:'sesion_vencida'}}if(viva===null)throw{message:'network: sin conexión para renovar la sesión'}}
+  const pide=from=>SB.from('docs').select('col,id,data').eq('org_id',ORG).order('col').order('id').range(from,from+999);
   const all=[];for(let from=0;;from+=1000){
-    let {data,error}=PORTAL()?await SB.rpc('portal_docs',{o:ORG}).range(from,from+999):await SB.from('docs').select('col,id,data').eq('org_id',ORG).order('col').order('id').range(from,from+999);
-    if(error&&PORTAL()&&!netErr(error))({data,error}=await SB.from('docs').select('col,id,data').eq('org_id',ORG).order('col').order('id').range(from,from+999));
-    if(error)throw error;all.push(...data);if(data.length<1000)break}
-  if(!all.length&&Object.keys(liveCol('config').map).length&&!PORTAL()){const {data:mm}=await SB.from('members').select('role').eq('org_id',ORG).eq('user_id',ME).maybeSingle();if(!mm){lsSet('olumi.org','');location.reload();return}}
+    const {data,error,status,sinSesion,sinRed}=await conSesion(async()=>{
+      let r=PORTAL()?await SB.rpc('portal_docs',{o:ORG}).range(from,from+999):await pide(from);
+      if(r.error&&PORTAL()&&!netErr(r.error)&&!esSesion(r.error,r.status)&&!esEspera(r.error,r.status))r=await pide(from);
+      return r});
+    if(sinSesion)throw{code:'sesion',message:'sesion_vencida'};
+    if(sinRed)throw{message:'network: sin conexión para renovar la sesión'};
+    if(error)throw Object.assign(error,{httpStatus:status});all.push(...data);if(data.length<1000)break}
+  if(!all.length&&Object.keys(liveCol('config').map).length&&!PORTAL()){const {data:mm,error:em,status:sm}=await SB.from('members').select('role').eq('org_id',ORG).eq('user_id',ME).maybeSingle();if(em)throw Object.assign(em,{httpStatus:sm});if(!mm){lsSet('olumi.org','');location.reload();return}}
   const by={};all.forEach(r=>{(by[r.col]=by[r.col]||{})[r.id]=r.data});
   offSnap(by);offApplyQ(by);
   [...COLS,'config'].forEach(c=>{const L=liveCol(c);L.map=by[c]||{};L.loaded=true;emit(c)});
@@ -12738,9 +12820,9 @@ const SBAS={
     const type=(opts&&opts.type)||blob.type||'application/octet-stream';
     const ext=({'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif','image/svg+xml':'svg','application/pdf':'pdf'})[type]||'bin';
     const path=`${ORG}/${uid()}.${ext}`;
-    const {error}=OFF.q.length||!navigator.onLine?{error:{message:'offline'}}:await SB.storage.from(BUCKET).upload(path,blob,{contentType:type,upsert:false});
-    if(error&&netErr(error))return offPhoto(path,blob,type);
-    if(error)throw{code:/size|large|exceed/i.test(error.message||'')?'too_large':(/mime|type/i.test(error.message||'')?'unsupported_type':'upstream_error'),message:error.message};
+    let {error,sinSesion,sinRed}=OFF.q.length||!navigator.onLine||SES.fin?{error:{message:'offline'}}:await conSesion(async()=>{const r=await SB.storage.from(BUCKET).upload(path,blob,{contentType:type,upsert:false});return{...r,status:r.error?n0(r.error.status):200}});
+    if(error&&(sinSesion||sinRed||netErr(error)))return offPhoto(path,blob,type);   // sin red o con la sesión vencida: la foto queda en el equipo y sube después
+    if(error)throw{code:n0(error.status)===429?'rate_limited':/size|large|exceed/i.test(error.message||'')?'too_large':(/mime|type/i.test(error.message||'')?'unsupported_type':'upstream_error'),message:error.message};
     const {data}=await SB.storage.from(BUCKET).createSignedUrl(path,URL_TTL);
     if(data&&data.signedUrl)URLS[path]={url:data.signedUrl,exp:Date.now()+(URL_TTL-3600)*1000};
     return {id:path,url:(data&&data.signedUrl)||'',contentType:type,sizeBytes:blob.size};
@@ -12765,7 +12847,7 @@ const SBDL={
 /* ---------- ingreso: cuenta y empresa ---------- */
 let authMode='login', authMsg='';
 function showAuth(m,msg){authMode=m;authMsg=msg||'';$('.app').hidden=true;$('#auth').hidden=false;renderAuth()}
-function hideAuth(){$('#auth').hidden=true;$('.app').hidden=false}
+function hideAuth(){$('#auth').hidden=true;$('.app').hidden=false;document.documentElement.classList.remove('ses-fin')}
 function renderAuth(){
   const err=authMsg?`<p class="err" role="alert">${esc(authMsg)}</p>`:'';
   let body='';
@@ -12866,7 +12948,7 @@ function equipoHtml(){
   <div class="actions" style="margin-top:16px"><button class="btn" data-act="logout">Cerrar sesión</button><button class="btn ghost danger" data-act="delacct">Eliminar mi cuenta</button></div></div>`;
 }
 async function teamAct(k,el){
-  if(k==='logout'){await pushOff();try{await kvDel('snap-'+ORG);if(!OFF.q.length)await kvDel('cola-'+ORG);['olumi.members.'+ORG,'olumi.mems.'+ME,'olumi.plan.'+ORG,'olumi.org'].forEach(k=>localStorage.removeItem(k))}catch(e){}await SB.auth.signOut();location.reload();return true}
+  if(k==='logout'){await pushOff();try{await kvDel('snap-'+ORG);if(!OFF.q.length)await kvDel('cola-'+ORG);['olumi.members.'+ORG,'olumi.mems.'+ME,'olumi.plan.'+ORG,'olumi.org'].forEach(k=>localStorage.removeItem(k))}catch(e){}SES.saliendo=true;await SB.auth.signOut();location.reload();return true}
   if(k==='sopdar'){const d=Number(String(el.dataset.act||'').slice(7))||7;const {data,error}=await SB.rpc('soporte_permitir',{o:ORG,dias:d});if(error){toast('No se pudo habilitar. ¿Está corrido soporte-1.20.sql?');return true}toast('Soporte habilitado hasta '+sopHasta(data));await loadSoporte();return true}
   if(k==='sopcortar'){if(armed!==el){armed=el;el.dataset.orig=el.textContent;el.classList.add('arm');el.textContent='¿Cortar? Tocá de nuevo';return true}armed=null;const {error}=await SB.rpc('soporte_cortar',{o:ORG});if(error){toast('No se pudo cortar.');return true}toast('Acceso cortado');await loadSoporte();return true}
   if(k==='sopsalir'){localStorage.removeItem('olumi.soporte');const real=(MEMS||[]).find(m=>!m.soporte);if(real)lsSet('olumi.org',real.org_id);else localStorage.removeItem('olumi.org');location.reload();return true}
@@ -12888,7 +12970,7 @@ async function teamAct(k,el){
   if(k==='delacct'){
     if(armed!==el){armed=el;el.dataset.orig=el.textContent;el.classList.add('arm');el.textContent='Se borra tu cuenta para siempre. Tocá de nuevo';return true}
     const {error}=await SB.rpc('delete_my_account');if(error){toast('No se pudo eliminar la cuenta.');return true}
-    await SB.auth.signOut();location.reload();return true}
+    SES.saliendo=true;await SB.auth.signOut();location.reload();return true}
   return false;
 }
 document.addEventListener('change',async e=>{const t=e.target;if(t.dataset&&t.dataset.orgsel!=null){lsSet('olumi.org',t.value);location.reload();return}if(!t.dataset||!t.dataset.role)return;
@@ -12902,19 +12984,39 @@ let booted=false;
 async function boot(){
   if(!SB){clearTimeout(slowT);showAuth('config');return}
   if(PEDIR){clearTimeout(slowT);showAuth('pedido');return}
-  const {data:{session}}=await SB.auth.getSession();
-  if(!session){clearTimeout(slowT);showAuth('login');return}
-  ME=session.user.id;
-  if(/type=(invite|recovery)/.test(AUTHHASH)&&!PASSDONE){clearTimeout(slowT);showAuth('setpass');return}
+  /* 1.58a: sin conexión y con la sesión para renovar (pasó más de una hora), la librería tarda medio minuto en contestar y después decía
+     «no hay sesión»: la app quedaba en «Cargando» y terminaba en «Entrar», sin mostrar lo guardado en el equipo. Con una sesión guardada
+     no se la espera más que unos segundos: se abre con lo último guardado y la sesión se renueva sola cuando vuelve la conexión. */
+  const guard=sesionGuardada();let session=null,sinRed=false;
+  {const r=await Promise.race([SB.auth.getSession().catch(e=>({data:{session:null},error:e})),new Promise(ok=>setTimeout(()=>ok({lento:true}),guard?(navigator.onLine?7000:1500):45000))]);
+    if(r.lento)sinRed=true;else{session=(r.data&&r.data.session)||null;if(!session&&authRed(r.error))sinRed=true}}
+  const elige=/type=(invite|recovery)/.test(AUTHHASH)&&!PASSDONE;
+  // quien tiene doble verificación y todavía no pasó el código no entra por este camino
+  const falta2=g=>{try{const p=JSON.parse(atob(String(g.access_token).split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));return p.aal!=='aal2'&&((g.user&&g.user.factors)||[]).some(f=>f.status==='verified')}catch(e){return false}};
+  const offl=!session&&sinRed&&!!guard&&!elige&&!falta2(guard);
+  if(!session&&!offl){clearTimeout(slowT);showAuth('login',sinRed?'Sin conexión con el servidor. Revisá internet y probá de nuevo.':guard&&!sesionGuardada()?'Tu sesión venció. Entrá de nuevo para seguir.':'');return}
+  ME=session?session.user.id:guard.user.id;
+  let mems=null,error=null;
+  if(offl){mems=lsJ('olumi.mems.'+ME)||[];OFF.stale=true;
+    if(!mems.length){clearTimeout(slowT);showAuth('login','Sin conexión con el servidor. Revisá internet y probá de nuevo.');return}}
+  else{
+  if(elige){clearTimeout(slowT);showAuth('setpass');return}
   if(!await mfaPaso()){clearTimeout(slowT);return}
+  if(SES.fin){   // estaba el cartel de «Tu sesión venció» y volvieron a entrar
+    if(ORG&&SES.me&&SES.me!==ME){location.reload();return}   // otra persona, con la app ya abierta: se empieza de cero
+    if(ORG&&booted){await sesionVuelve();return}
+    SES.fin=false}
   try{const {data:nc}=await SB.rpc('claim_invites');if(nc>0){const r=await SB.from('members').select('org_id,created_at').eq('user_id',ME).order('created_at',{ascending:false}).limit(1);const nw=(r.data||[])[0];if(nw)lsSet('olumi.org',nw.org_id)}}catch(e){}
-  let {data:mems,error}=await SB.from('members').select('org_id,role,orgs(name,join_code)').eq('user_id',ME);
-  if(error&&netErr(error)){const c=lsJ('olumi.mems.'+ME);if(c&&c.length){mems=c;error=null;OFF.stale=true}}
-  if(error){showAuth('login',authErrText(error));return}
+  let status=0,sinSesion=false,sinRed2=false;
+  ({data:mems,error,status,sinSesion,sinRed:sinRed2}=await conSesion(()=>SB.from('members').select('org_id,role,orgs(name,join_code)').eq('user_id',ME)));
+  if(sinSesion)return;   // la base no aceptó la sesión ni renovada: ya está «Entrar» con su mensaje
+  if(error&&(sinRed2||netErr(error)||esEspera(error,status))){const c=lsJ('olumi.mems.'+ME);if(c&&c.length){mems=c;error=null;OFF.stale=true}}
+  if(error){clearTimeout(slowT);showAuth('login',authErrText(sinRed2?{message:'network'}:Object.assign(error,{status:error.status||status})));return}
   if(!OFF.stale)lsSetJ('olumi.mems.'+ME,mems);
   /* 1.20: soporte Unity Tech */
-  {const sop=lsGet('olumi.soporte');if(sop&&!mems.some(m=>m.org_id===sop)){let og=null;try{const r=await SB.from('orgs').select('id,name,join_code').eq('id',sop);og=(r.data||[])[0]||null}catch(e){}
+  {const sop=lsGet('olumi.soporte');if(sop&&!OFF.stale&&!mems.some(m=>m.org_id===sop)){let og=null;try{const r=await SB.from('orgs').select('id,name,join_code').eq('id',sop);og=(r.data||[])[0]||null}catch(e){}
     if(og){mems=[...mems,{org_id:sop,role:'admin',soporte:true,orgs:{name:og.name,join_code:og.join_code}}];lsSet('olumi.org',sop)}else{localStorage.removeItem('olumi.soporte');if(lsGet('olumi.org')===sop)localStorage.removeItem('olumi.org')}}}
+  }
   if(!mems.length){clearTimeout(slowT);showAuth('org');return}
   MEMS=mems;const pick=mems.find(m=>m.org_id===lsGet('olumi.org'))||mems[0];SOPORTE=!!pick.soporte;
   try{if(lsGet('olumi.geo')==='1'||/[?&]geo=1/.test(location.search)){VIVO.geoOn=true;lsSet('olumi.geo','1');setTimeout(geoStart,3000)}}catch(e){}
@@ -12925,6 +13027,7 @@ async function boot(){
   DB=SBDB;USER=SBUSER;AS=(readonly&&ROLE!=='cliente')?null:SBAS;DL=SBDL;SAMPLE=null;
   hideAuth();mode='live';await offLoadQ();
   {const cp=lsJ('olumi.plan.'+ORG);if(cp)PLAN=cp}
+  if(!Object.keys(MEMBERS).length){const cm=lsJ('olumi.members.'+ORG);if(cm){MEMBERS=cm;Object.keys(MEMBERS).filter(id=>!['cliente','pendiente'].includes(MEMBERS[id].role)).forEach(id=>{const p=profOf(id);NAMES[id]={name:p.name,av:p.avatarUrl}})}}
   const pre=Promise.allSettled([loadMembers(),loadPlan(),loadInvites()]).then(()=>{
     if(Object.keys(MEMBERS).length)lsSetJ('olumi.members.'+ORG,MEMBERS);else{const c=lsJ('olumi.members.'+ORG);if(c)MEMBERS=c}
     if(PLAN)lsSetJ('olumi.plan.'+ORG,PLAN);refreshNames();sr()});
@@ -12934,12 +13037,13 @@ async function boot(){
     DB.doc('config/empresa').onSnapshot(s=>{CFG=s.exists?{...s.data()}:{};done('cfg');sr()});
   }
   subscribeLive();
-  const dataP=loadAll().catch(e=>{toast('No se pudieron cargar los datos. Revisá la conexión.');const re=()=>loadAll().then(()=>sr()).catch(()=>setTimeout(re,15000));setTimeout(re,15000)});
+  const dataP=loadAll().catch(e=>{if(SES.fin||(e&&e.code==='sesion'))return;toast('No se pudieron cargar los datos. Revisá la conexión.')});   // 1.58a: el reintento (espaciado, y nunca con la sesión cerrada) lo hace loadLuego
   await pre;if(PORTAL())await loadStaff();await dataP;
   sr();refreshNames();afterPayment();setTimeout(onbCheck,1200);
   if(!['cliente','pendiente'].includes(ROLE))setTimeout(pushInit,2000);
 }
-if(SB)SB.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&ORG)location.reload()});
+// 1.58a: si la sesión se cierra sola (no se pudo renovar, o se cerró desde otra pestaña) se muestra «Entrar» con su mensaje, sin recargar: lo escrito no se pierde
+if(SB)SB.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&ORG&&!SES.fin&&!SES.saliendo)setTimeout(()=>{if(!SES.saliendo)sesionFin('Se cerró la sesión en este equipo. Entrá de nuevo para seguir.')},0)});
 /*d2*/window.__olumiMe=()=>{const m=MEMBERS[ME]||{};return{name:String((NAMES[ME]&&NAMES[ME].name)||m.display_name||'').replace(/ \(vos\)$/,''),email:m.email||'',rol:(typeof ROLEN!=='undefined'&&ROLEN[m.role])||''}};
 window.__olumiSr=()=>sr();window.__olumiImgs=()=>({logo:has('marca')&&CFG.logo?.id?blobUrl(CFG.logo.id):'',empresa:has('marca')&&CFG.fondo?.id?blobUrl(CFG.fondo.id):''});
 function apHtml(){const g=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}},ac=g('olumi.acento'),fo=g('olumi.fondo')||'auto',so=g('olumi.solido')==='1',im=window.__olumiImgs();
