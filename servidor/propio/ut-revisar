@@ -158,6 +158,7 @@ select 'pol|'||count(*)||'|'||coalesce(string_agg(policyname,',' order by policy
 select 'pub|'||coalesce(string_agg(schemaname||'.'||tablename,','),'') from pg_publication_tables where pubname='supabase_realtime';
 select 'ext|'||string_agg(extname,',' order by extname) from pg_extension;
 select 'bov|'||coalesce(string_agg(name||' (creada '||to_char(created_at at time zone 'America/Montevideo','DD/MM HH24:MI')||')',','),'') from vault.secrets;
+select 'bvh|'||coalesce((select left(encode(sha256(convert_to(case when decrypted_secret ~ '^\s*\{' then decrypted_secret::jsonb->>'spki' else '' end,'utf8')),'hex'),16) from vault.decrypted_secrets where name='kliva_clave_firma'),'');
 select 'usr|'||count(*)||'|'||coalesce(to_char(max(last_sign_in_at) at time zone 'America/Montevideo','DD/MM HH24:MI'),'nadie todavía')||'|'||count(*) filter (where last_sign_in_at > '2026-12-09 12:00+00') from auth.users;
 select 'ses|'||count(*) from auth.sessions;
 select 'doc|'||count(*)||'|'||to_char(max(updated_at) at time zone 'America/Montevideo','DD/MM HH24:MI') from public.docs;
@@ -181,7 +182,11 @@ SQL
   [ "$(v pol | cut -d'|' -f1)" -ge 3 ] 2>/dev/null && ok "permisos de los archivos: $(v pol | cut -d'|' -f2)" || mal "faltan los permisos de los archivos subidos (hay $(v pol | cut -d'|' -f1) de 3): nadie puede subir ni abrir archivos"
   echo "$(v pub)" | grep -q 'public.docs' && ok "tiempo real publica los cambios de: $(v pub)" || mal "tiempo real no publica public.docs: los cambios no llegan en vivo a las otras pantallas"
   local x; for x in pg_cron pg_net pgcrypto supabase_vault uuid-ossp; do echo ",$(v ext)," | grep -q ",$x," || mal "falta la extensión $x"; done; ok "extensiones: $(v ext)"
-  echo "$(v bov)" | grep -q 'kliva_clave_firma' && ok "bóveda: $(v bov)" || mal "bóveda: falta la clave que firma las licencias de Kliva (quedó en Supabase)"
+  local bh; bh=$(grep -m1 '^kliva_clave_firma=' "$B/boveda.huella" 2>/dev/null | cut -d= -f2)
+  if ! echo "$(v bov)" | grep -q 'kliva_clave_firma'; then mal "bóveda: falta la clave que firma las licencias de Kliva (quedó en Supabase; se trae con: ut boveda). Hasta traerla, no emitir licencias ni abrir …/kliva-licencia?pub=1: la base inventaría una clave nueva"
+  elif [ -n "$bh" ] && [ "$(v bvh)" != "$bh" ]; then mal "bóveda: la clave de las licencias de Kliva NO es la de Supabase (la base inventó una nueva): no emitir licencias y correr «ut boveda», que deja la buena"
+  elif [ -n "$bh" ]; then ok "bóveda: $(v bov), la misma que estaba en Supabase"
+  else ok "bóveda: $(v bov)"; ojo "no tengo con qué comparar la clave de las licencias (falta base/boveda.huella: ut actualizar)"; fi
   ok "usuarios: $(v usr | cut -d'|' -f1); último ingreso: $(v usr | cut -d'|' -f2); entraron desde la mudanza: $(v usr | cut -d'|' -f3); sesiones abiertas: $(v ses)"
   ok "documentos: $(v doc | cut -d'|' -f1); último cambio: $(v doc | cut -d'|' -f2)"
   [ -z "$(v rls)" ] && ok "todas las tablas tienen control de acceso por fila" || mal "tablas sin control de acceso por fila: $(v rls)"

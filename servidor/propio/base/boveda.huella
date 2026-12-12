@@ -1,0 +1,4 @@
+# La clave que firma las licencias de Kliva, como estaba en la bóveda de Supabase (creada el 3/12/2026).
+# Es la huella de su parte PÚBLICA (sha256 del texto «spki», primeras 16 letras): no sirve para firmar nada.
+# ut revisar la compara con la de la base propia: si no coinciden, la base inventó una clave nueva y hay que correr «ut boveda».
+kliva_clave_firma=a3bb2c1f455ef2f8
