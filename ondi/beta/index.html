@@ -716,28 +716,50 @@ const editor = () => staff() && ['owner', 'admin', 'encargado', 'tecnico'].inclu
 const siteEd = () => editor() || (S.ctx && S.ctx.kind === 'acc' && S.myRol === 'editar');
 const admin = () => staff() && ['owner', 'admin'].includes(S.ctx.role);
 const orgId = () => S.ctx && S.ctx.org;
-const faltaSQL = e => e && /ondi_|relation .* does not exist|Could not find the (function|table)|schema cache/i.test(e.message || '');
-function errTxt(e) { const m = (e && (e.message || e.error)) || String(e || '');
+// Mensajes para el cliente: el detalle técnico de un error va a la consola (para soporte), nunca a la pantalla
+const NO_CONECTA = 'Ondi no pudo conectarse. Probá de nuevo en un minuto; si sigue, escribinos a soporte@unitytech.uy.';
+const tecnico = (donde, e) => { try { console.warn('[ondi] ' + donde, e); } catch (x) {} };
+// a la base le falta una tabla o una función (una parte todavía no instalada). Un permiso denegado (42501), una sesión vencida (401) o un tope de pedidos (429) no son eso
+const faltaSQL = e => !!e && e.code !== '42501' && (['42P01', '42883', 'PGRST202', 'PGRST205'].includes(e.code) || /relation .* does not exist|function .* does not exist|Could not find the (function|table)|schema cache/i.test(e.message || ''));
+// la sesión venció o el servidor ya no la acepta
+const sesMala = e => !!e && (e.status === 401 || /^PGRST30[123]$/.test(e.code || '') || /JWT|sin_sesion|session_not_found|Auth session missing|Refresh Token|refresh_token_not_found|bad_jwt|no_authorization/i.test((e.message || '') + ' ' + (e.code || '')));
+function errTxt(e) { const m = String((e && (e.message || e.msg || e.error_description || e.error)) || (typeof e === 'string' ? e : '') || ''), cod = String((e && (e.code || e.error_code)) || ''), st = (e && e.status) || 0;
+  if (e && e.propio) return m;   // mensajes de la app o de las funciones del servidor: ya vienen en castellano
   if (/Invalid login/i.test(m)) return 'Email o contraseña incorrectos.';
   if (/already registered|already exists/i.test(m)) return 'Ese email ya tiene cuenta: entrá con tu contraseña.';
   if (/Email not confirmed/i.test(m)) return 'Falta confirmar el email: revisá tu casilla (y el correo no deseado).';
-  if (/Password should|at least 6/i.test(m)) return 'La contraseña tiene que tener al menos 6 caracteres.';
+  if (/different from the old|same_password/i.test(m + cod)) return 'La contraseña nueva tiene que ser distinta de la anterior.';
+  if (/Password should|at least 6|weak_password/i.test(m + cod)) return 'La contraseña tiene que tener al menos 6 caracteres.';
+  if (/invalid format|validate email|email_address_invalid/i.test(m + cod)) return 'Ese email no parece válido. Revisalo.';
+  if (/Signups not allowed|signup_disabled/i.test(m + cod)) return 'Por ahora no se pueden crear cuentas nuevas. Escribinos a soporte@unitytech.uy.';
   if (/codigo_invalido/.test(m)) return 'Ese código no existe. Revisalo con quien te lo pasó.';
   if (/demasiados_intentos/.test(m)) return 'Demasiados intentos con códigos. Esperá una hora.';
-  if (/sin_permiso|row-level security/.test(m)) return 'No tenés permiso para hacer eso en esta empresa.';
+  if (/sin_permiso|row-level security|permission denied/.test(m) || cod === '42501') return 'No tenés permiso para hacer eso en esta empresa.';
   if (/clave_invalida/.test(m)) return 'Esa clave no parece válida. Copiala de nuevo.';
   if (/rol_invalido/.test(m)) return 'Ese permiso no existe.'; if (/nombre_invalido/.test(m)) return 'El nombre tiene que tener entre 2 y 80 letras.';
-  if (/rate limit/i.test(m)) return 'Se mandaron demasiados emails. Probá en una hora.';
-  if (/fetch|network|Failed to send/i.test(m)) return 'Sin conexión con el servidor. Revisá internet y probá de nuevo.';
-  if (faltaSQL(e)) return 'Falta preparar la base de Ondi en Supabase.';
-  return m || 'Algo salió mal. Probá de nuevo.'; }
+  if (/comunidad_invalida/.test(m)) return 'Esa comunidad no sirve: hasta 64 letras o números, sin espacios raros.';
+  if (/sin_cliente|sin_integrador|no_existe/.test(m)) return 'Eso ya no existe. Recargá la página y probá de nuevo.';
+  if (/marca_invalida|estado_invalido/.test(m)) return 'Esa opción no está disponible.';
+  if (/email rate limit/i.test(m)) return 'Se mandaron demasiados emails. Probá en una hora.';
+  if (/security purposes/i.test(m)) return 'Recién te mandamos un email. Esperá un minuto antes de pedir otro.';
+  if (st === 429 || /rate limit|Demasiados intentos seguidos/i.test(cod + ' ' + m)) return 'Demasiados intentos seguidos. Esperá un minuto y probá de nuevo.';
+  if (sesMala(e)) return 'Tu sesión venció. Entrá de nuevo.';
+  if (/fetch|network|Failed to send|Load failed|offline|ERR_/i.test(m)) return 'Sin conexión con el servidor. Revisá internet y probá de nuevo.';
+  tecnico('error', e);   // lo que no se reconoce suele ser texto técnico (o una página de error del servidor): no se le muestra al cliente
+  if (st >= 500 || /^\s*<|Bad Gateway|Gateway Time-?out|Service Unavailable|Internal Server Error/i.test(m) || faltaSQL(e)) return NO_CONECTA;
+  return 'Algo salió mal. Probá de nuevo; si sigue, escribinos a soporte@unitytech.uy.'; }
+// lo que contestó una función del servidor cuando falló: su propio mensaje (ya viene en castellano) o uno nuestro según el caso
+async function fnError(nombre, err, noEsta) { const c = err && err.context, st = (c && c.status) || 0; let m = '';
+  if (c && typeof c.json === 'function') { try { const j = await c.json(); m = j && typeof j.error === 'string' ? j.error : ''; } catch (e) {} }
+  if (m) return m; tecnico(nombre + ' · ' + (st || 'sin respuesta'), err);
+  return !st ? 'No se pudo llegar al servidor de Ondi. Revisá la conexión y probá de nuevo.' : st === 401 ? 'Tu sesión venció. Entrá de nuevo.' : st === 429 ? 'Demasiados pedidos seguidos. Esperá un minuto y probá de nuevo.' : st === 404 && noEsta ? noEsta : NO_CONECTA; }
 
 /* ---------- entrada ---------- */
 function authView() {
   const m = S.msg ? `<div class="err" role="alert">${esc(S.msg)}</div>` : '', i = S.info ? `<div class="okmsg">${esc(S.info)}</div>` : '';
   const em = `<label class="fld">Email<input id="a_email" type="email" autocomplete="email" required></label>`;
   let b = '';
-  if (!SB) b = `<h1>Falta conectar el servidor</h1><p class="muted">No se encontró la configuración de Supabase.</p>`;
+  if (!SB) b = `<div><h1>Ondi no pudo abrirse</h1><p class="muted">No terminó de cargar. Revisá tu conexión y probá de nuevo; si sigue, escribinos a soporte@unitytech.uy.</p></div><a class="btn pri full" href="${esc(location.pathname + location.search)}">Probar de nuevo</a>`;
   else if (S.auth === 'login') b = `<div><h1>Entrar a Ondi</h1><p class="muted">Para instaladoras y para la gente de IT de sus clientes.</p></div>${i}
     <form class="form" data-f="login">${em}<label class="fld">Contraseña<input id="a_pass" type="password" autocomplete="current-password" required></label>${m}<button class="btn pri full" type="submit">Entrar</button></form>${gBtn()}
     <div class="links"><button class="lnk" data-a="signup">Crear una cuenta</button><button class="lnk" data-a="forgot">Olvidé mi contraseña</button></div>
@@ -818,8 +840,8 @@ const claveDe = (sc, k = 'unifi') => (S.claves || []).find(c => c.scope === sc &
 
 /* ---------- función del servidor ---------- */
 async function fn(body) { const r = await SB.functions.invoke('ondi-unifi', { body: { org: orgId(), ...body } });
-  if (r.error) { let m = ''; try { const j = await r.error.context.json(); m = j && j.error; } catch (e) {} if (!m && /not found|404/i.test(r.error.message || '')) m = 'Falta publicar la función ondi-unifi en Supabase.'; if (!m && /Failed to send|Failed to fetch|network/i.test(r.error.message || '')) m = 'No se pudo llegar al servidor de Ondi. Revisá la conexión; se vuelve a intentar solo.'; throw { message: m || r.error.message }; }
-  if (r.data && r.data.error) throw { message: r.data.error }; return r.data; }
+  if (r.error) throw { message: await fnError('ondi-unifi', r.error), propio: true };
+  if (r.data && r.data.error) throw { message: String(r.data.error), propio: true }; return r.data; }
 
 /* ---------- demostración: sin cuenta, solo los parques inventados (lo que se cambia no se guarda) ---------- */
 function demoEntrar() { S.demo = true; S.auth = ''; S.msg = ''; S.user = { id: 'demo', email: 'demostración', user_metadata: { name: 'Demostración' } }; S.ctxs = [{ kind: 'org', role: 'owner', name: 'Instaladora demo', org: 'demo', key: 'demo' }]; S.ctx = S.ctxs[0]; S.sites = []; S.al = undefined; S.simC = null; S.demoAl = null; S.view = 'panel'; S.sim = ''; try { history.replaceState(null, '', location.pathname + '#demo'); } catch (e) {} render(); demoCargar(); }
@@ -878,9 +900,8 @@ function render() {
   if (S.view === 'herr' && staff() && !S.falta) mountHerr();
   if (S.modal === 'newsite') { const f = $('#ns_name'); if (f) f.focus(); }
 }
-function faltaView() { return `<div class="wrap"><div class="head"><div><h1>Falta preparar la base</h1><p>La cuenta funciona, pero en Supabase todavía no están las tablas de Ondi.</p></div></div>
-  <div class="card pad"><ol class="how"><li>Entrá a <b>supabase.com</b> → el proyecto de Ondi → <b>SQL Editor</b>.</li><li>Pegá <b>servidor/supabase/ondi-1.0.sql</b>, después <b>ondi-1.1.sql</b> y <b>ondi-1.2.sql</b>, y tocá <b>Run</b> en cada uno.</li><li>Volvé acá y recargá la página.</li></ol></div></div>`; }
-const falta11 = () => S.falta11 ? `<div class="card pad"><div class="err">Falta correr <b>ondi-1.1.sql</b> en Supabase para guardar ajustes, planos y equipos cargados a mano.</div></div>` : '';
+function faltaView() { return `<div class="wrap"><div class="card empty"><b>Ondi no pudo abrir tus datos</b><span>${esc(S.faltaMsg || NO_CONECTA)}</span><button class="btn pri" data-do="reabrir">Probar de nuevo</button></div></div>`; }
+const falta11 = () => S.falta11 ? `<div class="card pad"><div class="err">Por ahora no se pueden guardar ajustes, planos ni equipos cargados a mano. Probá de nuevo en un minuto; si sigue, escribinos a soporte@unitytech.uy.</div></div>` : '';
 const linksOf = st => CLOUD.filter(k => st.data && st.data[k] && st.data[k].hostId);
 const resumen = st => (st.data && st.data.resumen) || null;
 
@@ -897,7 +918,7 @@ function alertasCard() { if (!staff()) return '';
   if (S.al === undefined) { S.al = null; setTimeout(loadAlertas, 0); }
   const head = `<div class="pad" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-bottom:6px"><div><h2 style="margin:0">Alertas</h2><p class="muted" style="margin:2px 0 0;font-size:13px">Cada caída se registra una sola vez. Levantás el ticket en Olumi y la seguís hasta cerrarla.</p></div><span class="acts"><span class="muted" style="font-size:13px">${S.al && S.al.at ? 'Leído ' + ago(S.al.at) : ''}</span><button class="btn sm" data-do="informe" title="Disponibilidad, caídas y tiempo de arreglo de un cliente, para imprimir o mandar en PDF">${IC.doc}Informe del mes</button>${S.demo ? '' : `<button class="btn sm" data-alref="1">${IC.ref}Actualizar</button>`}</span></div>`;
   if (!S.al) return `<div class="card" style="margin-bottom:18px">${head}<p class="pad muted">Cargando…</p></div>`;
-  if (S.al.falta) return `<div class="card" style="margin-bottom:18px">${head}<div class="pad"><div class="warnbox">Las alertas se prenden con la actualización del servidor (ondi-1.3). Cuando esté, acá vas a ver cada caída con su estado.</div></div></div>`;
+  if (S.al.falta) return `<div class="card" style="margin-bottom:18px">${head}<div class="pad"><div class="warnbox">Las alertas todavía no están disponibles en esta cuenta. Cuando estén, acá vas a ver cada caída con su estado. Si ya las usabas, escribinos a soporte@unitytech.uy.</div></div></div>`;
   if (S.al.err) return `<div class="card" style="margin-bottom:18px">${head}<div class="pad"><div class="err">${esc(S.al.err)}</div></div></div>`;
   const L = S.al.list.filter(x => !x.site_id || vigila(S.sites.find(st => st.id === x.site_id) || {})), f = S.alF || (S.alF = { e: 'abiertas', c: '', t: '', d: 7, q: '' });
   const enRango = x => x.estado === 'nueva' || x.estado === 'notificada' || (Date.now() - new Date(x.desde)) < f.d * 86400000;
@@ -1181,10 +1202,9 @@ function queueSave(st, data, parte = 'maq') { if (!siteEd()) return; if (data &&
     if (!r.error && !(st.data && st.data.maqueta)) { st.data = { ...(st.data || {}), maqueta: true }; SB.from('ondi_sites').update({ data: st.data }).eq('org_id', st.org_id).eq('id', st.id).then(() => {}); } }, 1200); }
 // leer el plano con IA (función ondi-plano-ia): devuelve galpones y calles propuestos; la maqueta los muestra y se eligen
 async function leerPlano(st, img) { try { const r = await SB.functions.invoke('ondi-plano-ia', { body: { org: st.org_id, imagen: img } });
-    if (!r.error) return r.data || { error: 'La IA no devolvió nada.' }; const ctx = r.error.context; let m = '';
-    if (ctx && typeof ctx.json === 'function') { try { m = ((await ctx.json()) || {}).error || ''; } catch (e) {} }
-    if (!m && (/not found|404|Failed to send/i.test(String(r.error.message || r.error)) || (ctx && ctx.status === 404))) m = 'La lectura con IA todavía no está publicada en el servidor.';
-    return { error: m || 'No se pudo leer el plano: ' + (r.error.message || r.error) }; }
+    if (!r.error) return r.data || { error: 'La IA no devolvió nada.' }; let m = await fnError('ondi-plano-ia', r.error, 'La lectura con IA todavía no está disponible.');
+    if (/API_KEY|clave de la IA/i.test(m)) { tecnico('ondi-plano-ia', m); m = 'La lectura con IA todavía no está disponible.'; }   // un aviso para quien instala el servidor, no para el cliente
+    return { error: m }; }
   catch (e) { return { error: 'No se pudo leer el plano: ' + errTxt(e) }; } }
 async function savePlano(st, url) { if (!siteEd()) return; MAQ.plano = url; setSave('Guardando el plano…');
   const r = url ? await SB.from('ondi_planos').upsert({ org_id: st.org_id, site_id: st.id, data: url }, { onConflict: 'org_id,site_id' }) : await SB.from('ondi_planos').delete().eq('org_id', st.org_id).eq('site_id', st.id);
@@ -1356,7 +1376,7 @@ function datosView() { const st = S.site, d = st.data || {}, dis = editor() ? ''
     <label class="fld full">Notas<textarea id="d_notas" maxlength="2000" ${dis}>${esc(d.notas || '')}</textarea></label></div>
     ${editor() ? '<div><button class="btn pri" type="submit">Guardar</button></div>' : ''}</form></div>
     <div class="card pad"><h2>Contactos de aviso</h2><p class="muted" style="margin-top:0;font-size:13.5px">Cuando un equipo de este cliente se cae, además de tu equipo (Ajustes → Avisos) se avisa a estos contactos por email y WhatsApp.</p>
-      ${S.cts === 'falta' ? '<div class="warnbox">Se prende con la actualización del servidor (ondi-1.3).</div>' : !S.cts ? '<p class="muted">Cargando…</p>' : `<div class="ctlist">${S.cts.map(c => `<div class="ctrow"><div><b>${esc(c.nombre || 'Sin nombre')}</b><small>${[c.email, c.whatsapp ? 'WhatsApp ' + c.whatsapp : ''].filter(Boolean).map(esc).join(' · ') || 'Sin datos'}</small></div>${editor() ? `<label class="chk"><input type="checkbox" data-ctav="${c.id}" ${c.avisar ? 'checked' : ''}>Avisar</label><button class="btn sm ghost" data-ctdel="${c.id}" aria-label="Borrar contacto">Borrar</button>` : `<span class="tag">${c.avisar ? 'Recibe avisos' : 'Sin avisos'}</span>`}</div>`).join('') || '<p class="muted" style="margin:0">Todavía no hay contactos.</p>'}</div>
+      ${S.cts === 'falta' ? '<div class="warnbox">Los contactos de aviso todavía no están disponibles en esta cuenta. Si ya los usabas, escribinos a soporte@unitytech.uy.</div>' : !S.cts ? '<p class="muted">Cargando…</p>' : `<div class="ctlist">${S.cts.map(c => `<div class="ctrow"><div><b>${esc(c.nombre || 'Sin nombre')}</b><small>${[c.email, c.whatsapp ? 'WhatsApp ' + c.whatsapp : ''].filter(Boolean).map(esc).join(' · ') || 'Sin datos'}</small></div>${editor() ? `<label class="chk"><input type="checkbox" data-ctav="${c.id}" ${c.avisar ? 'checked' : ''}>Avisar</label><button class="btn sm ghost" data-ctdel="${c.id}" aria-label="Borrar contacto">Borrar</button>` : `<span class="tag">${c.avisar ? 'Recibe avisos' : 'Sin avisos'}</span>`}</div>`).join('') || '<p class="muted" style="margin:0">Todavía no hay contactos.</p>'}</div>
       ${editor() ? `<form class="form" data-do-f="contacto" style="margin-top:12px"><div class="form2"><label class="fld">Nombre<input id="ct_n" maxlength="80" placeholder="Ej.: Juan, jefe de depósito"></label><label class="fld">Email<input id="ct_e" type="email" maxlength="120"></label><label class="fld">WhatsApp <small>(con código de país)</small><input id="ct_w" inputmode="tel" maxlength="20" placeholder="59899123456"></label></div><div><button class="btn" type="submit">${IC.plus}Agregar contacto</button></div></form>` : ''}`}</div>
     ${admin() ? `<div class="card pad"><h2>Borrar el cliente</h2><p class="muted">Se borran su maqueta, el plano, los equipos cargados, el enlace con las marcas y los accesos de su gente. No se puede deshacer.</p>
       <form class="form" data-do-f="delsite"><label class="fld">Escribí el nombre para confirmar<input id="del_name" autocomplete="off" placeholder="${esc(st.name)}"></label><div><button class="btn danger" type="submit">Borrar ${esc(st.name)}</button></div></form></div>` : ''}</div>`; }
@@ -1471,7 +1491,7 @@ function herrView() { const t = HTABS.some(x => x[0] === S.htab) ? S.htab : (S.h
   return `<div class="wrap wide"><div class="head"><div><h1>Herramientas</h1><p>Para trabajar en la red del cliente, en el lugar.</p></div></div>${scannerHero()}
     <div class="hsec"><h2>Las herramientas</h2><span class="pill">En desarrollo</span></div><p class="muted hsec-p">Usan Ondi Scanner para llegar a la red. Todavía les falta: si algo no anda o no está, avisanos.</p>
     <div class="htabs" role="group" aria-label="Herramienta">${HTABS.map(([k, n, i]) => `<button data-htab="${k}" aria-pressed="${t === k}">${i}<span>${n}</span></button>`).join('')}</div><div id="herbox" data-h="${t}"><div class="card empty">Cargando…</div></div></div>`; }
-const herr = () => window.OndiHerr ? Promise.resolve() : (herr.p = herr.p || new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'herramientas.js?v=9'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }));
+const herr = () => window.OndiHerr ? Promise.resolve() : (herr.p = herr.p || new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'herramientas.js?v=10'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }));
 function mountHerr() { herr().then(() => window.OndiHerr.montar({ S, SB, orgId, toast, errTxt, render })).catch(() => { const b = $('#herbox'); if (b) b.innerHTML = '<div class="card empty"><b>No se pudo cargar</b><span>Revisá la conexión y recargá la página.</span></div>'; }); }
 function marcasView() { const filas = [...BRANDS.map(b => [b.k, b.n, b.c, b.ab]), ['otra', 'Cualquier otra marca', '#5B6670', '+']];
   const est = k => k === 'otra' ? ['info', 'Latido o chequeo'] : bEstado(BR[k]), ok = BRANDS.filter(b => bEstado(b)[1] === 'Funcionando').length;
@@ -1524,7 +1544,7 @@ const PEST = { abierto: ['warn', 'Abierto'], en_curso: ['info', 'En curso'], res
 const pestPill = e => `<span class="pill ${(PEST[e] || PEST.abierto)[0]}">${(PEST[e] || PEST.abierto)[1]}</span>`;
 const PROL = { ver: 'Solo ver', pedir: 'Ver y pedir cambios', editar: 'Ver y editar su maqueta' };
 const tipoSel = n => `<select name="${n}">${Object.entries(PTIPO).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select>`;
-const falta12 = () => S.falta12 ? `<div class="card pad"><div class="err">Falta correr <b>ondi-1.2.sql</b> en Supabase para pedidos, permisos del cliente y el panel de control.</div></div>` : '';
+const falta12 = () => S.falta12 ? `<div class="card pad"><div class="err">Por ahora no están disponibles los pedidos, los permisos del cliente ni el panel de control. Probá de nuevo en un minuto; si sigue, escribinos a soporte@unitytech.uy.</div></div>` : '';
 function pedCard(p, mode) { const siteN = id => (S.sites.find(x => x.id === id) || {}).name || p.cliente || '';
   const head = `<div class="pedh"><div><b>${esc(PTIPO[p.tipo] || p.tipo)}${p.site_id ? ' · ' + esc(siteN(p.site_id)) : ''}${mode === 'super' ? ' · ' + esc(p.empresa || '') : ''}</b><span class="muted">${esc(p.nombre || p.email || '')} · ${esc(fmtD(p.created_at))}${p.para === 'unity' ? ' · para Unity Tech' : ''}</span></div>${pestPill(p.estado)}</div><p class="pedt">${esc(p.texto)}</p>`;
   const form = kind => `<form class="form" data-do-f="${kind}" data-id="${p.id}"><label class="fld">Respuesta<textarea name="r" maxlength="2000" placeholder="Lo que le contestás">${esc(p.respuesta || '')}</textarea></label><div class="acts"><select name="e">${Object.entries(PEST).map(([k, v]) => `<option value="${k}" ${p.estado === k ? 'selected' : ''}>${v[1]}</option>`).join('')}</select><button class="btn pri" type="submit">Guardar</button></div></form>`;
@@ -1702,6 +1722,7 @@ document.addEventListener('click', async e => { if (S.modal && e.target.matches(
     if (a === 'simrack' && S.simC) { const s2 = SIMS.find(x => x.id === S.simC.sim), g = s2 && (S.simG || {})[s2.id], pz = g && g.escena.piezas.find(q => q.id === S.simC.cid); if (pz) docFlot({ id: 'sim:' + s2.id, sim: true, org_id: null, name: s2.n, data: { base: 'motor' } }, pz, 'frente', [S.simC.iid]); return; }
     if (a === 'informe') { S.modal = 'informe'; if (S.al === undefined) loadAlertas(); render(); return; }
     if (a === 'infprint') { infImprimir(); return; }
+    if (a === 'reabrir') { location.reload(); return; }
     if (a === 'newsite') { S.modal = 'newsite'; render(); }
     if (a === 'sref') { S.sp = null; S.spInt = null; render(); }
     if (a === 'soporteout') { const r = await SB.rpc('ondi_super_soporte', { o: orgId(), entrar: false }); if (r.error) throw r.error; ls.set('ondi.ctx', null); S.sp = null; await boot(); if (S.super) { S.view = 'super'; render(); } }
@@ -1735,7 +1756,7 @@ document.addEventListener('submit', async e => { const f = e.target.closest('[da
     if (k === 'contacto') { const e1 = v('ct_e'), w1 = v('ct_w').replace(/\D/g, ''); if (!e1 && !w1) { toast('Poné un email o un WhatsApp'); return; }
       const r = await SB.from('ondi_contactos').insert({ org_id: st.org_id, site_id: st.id, nombre: v('ct_n'), email: e1 || null, whatsapp: w1 || null }); if (r.error) { toast(errTxt(r.error)); return; } S.cts = null; toast('Contacto agregado'); render(); return; }
     if (k === 'datos') { await saveSite(st, { name: v('d_name') || st.name, data: { parque: v('d_parque'), razon: v('d_rs'), direccion: v('d_dir'), contacto: v('d_cont'), notas: ($('#d_notas') || {}).value || '', ...($('#d_olumi') && S.oluCli ? { olumiCliente: $('#d_olumi').value } : {}) } }); toast('Guardado'); render(); }
-    if (k === 'delsite') { if (v('del_name').toLowerCase() !== st.name.trim().toLowerCase()) throw { message: 'Escribí el nombre exacto del cliente.' };
+    if (k === 'delsite') { if (v('del_name').toLowerCase() !== st.name.trim().toLowerCase()) throw { message: 'Escribí el nombre exacto del cliente.', propio: true };
       const r = await SB.from('ondi_sites').delete().eq('org_id', st.org_id).eq('id', st.id); if (r.error) throw r.error; S.sites = S.sites.filter(x => x !== st); S.site = null; S.view = 'clientes'; toast('Cliente borrado'); render(); }
     if (k === 'snmp') { const c = (($('#snmp_c') || {}).value || '').trim(); if (!c) return; const r = await SB.rpc('ondi_set_snmp', { o: st.org_id, s: st.id, comunidad: c }); if (r.error) throw r.error; $('#snmp_c').value = ''; delete S.integ[st.id]; toast('Comunidad guardada: el integrador empieza a leer en unos minutos'); render(); return; }
     if (k === 'man') { const F = S.manForm, row = { marca: v('mf_marca'), tipo: v('mf_tipo'), nombre: v('mf_nombre'), modelo: v('mf_modelo') || null, ip: v('mf_ip') || null, puerto: Math.min(65535, +v('mf_puerto').replace(/\D/g, '')) || null, ubicacion: v('mf_ubic') || null };
@@ -2169,7 +2190,7 @@ function probarHtml(k) { const R = S.prb && S.prb.k === k ? S.prb : null;
 async function probar(k) { const host = (($('#prb-h') || {}).value || '').trim(), puertos = String(($('#prb-p') || {}).value || '').split(/[\s,;]+/).map(Number).filter(n => n > 0 && n < 65536).slice(0, 6);
   if (!host) { toast('Escribí la IP pública o el DDNS'); return; } S.prb = { k, host, puertos, cargando: true }; render();
   try { const r = await SB.functions.invoke('ondi-probar', { body: { org: orgId(), host, puertos } }); const d = r.data || {};
-    S.prb = Object.assign({ k, host, puertos }, r.error ? { error: (/not found|404|Failed to send/i.test(String(r.error.message || r.error)) || (r.error.context && r.error.context.status === 404)) ? 'La prueba desde afuera todavía no está publicada en el servidor.' : 'No se pudo probar: ' + (r.error.message || r.error) } : d); }
+    S.prb = Object.assign({ k, host, puertos }, r.error ? { error: await fnError('ondi-probar', r.error, 'La prueba desde afuera todavía no está disponible.') } : d); }
   catch (er) { S.prb = { k, host, puertos, error: 'No se pudo probar: ' + errTxt(er) }; } render(); }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.bfull) { S.bfull = null; document.documentElement.classList.remove('bfullon'); render(); } });
 
