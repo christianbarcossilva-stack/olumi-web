@@ -4,6 +4,7 @@ import { DORI, RAD, resumen as resumenCam, FORMATOS } from './optica.js';
 import { CATALOGO, MARCAS, FORMAS, RESOLUCIONES, GENERICA, modelo } from './catalogo.js';
 import * as E from './estado.js';
 import { crearPlano } from './plano.js';
+import { bordes } from './cobertura.js';
 
 inyectar();
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -14,7 +15,7 @@ const sonar = n => { try { window.UTsonido && UTsonido.tocar(n); } catch (e) {} 
 const esMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent), CTRL = esMac ? '⌘' : 'Ctrl';
 
 /* ---------- estado ---------- */
-let P = null, imagen = null, sel = new Set(), tab = 'prop', capas = { cobertura: true, ciegos: false, nombres: true }, resumenArea = null, objetivo = null, vistaModo = { cuerpo: false };
+let P = null, imagen = null, sel = new Set(), tab = 'prop', capas = { cobertura: true, ciegos: false, nombres: true }, resumenArea = null, objetivo = null, objetivoCam = null, vistaModo = { cuerpo: false };   // objetivoCam: la cámara para la que se eligió lo que se mira
 const ultimos = {};
 const H = E.historial(() => P, v => { P = v; sel = new Set([...sel].filter(id => existe(id))); plano.invalidar('*'); pintarTodo(); guardarLuego(); });
 const existe = id => ['camaras', 'paredes', 'obstaculos', 'personas', 'vehiculos'].some(k => P[k].some(o => o.id === id));
@@ -334,15 +335,24 @@ const TV = [];   // lo que tardó cada foto 3D (para medir)
 const vista = (() => {
   let V3 = null, cargando = null, ultimo = null, pendiente = false, rapidoPend = false, tPed = 0, ocupado = false, progreso = '';
   const esVeh = () => P.vehiculos.some(v => v.id === objetivo), modos = () => esVeh() ? ['Patente', 'Vehículo'] : ['Cara', 'Cuerpo'];
-  const html = () => { const c = camaraElegida(); if (!c) return ''; const ops = objetivos(c); if (ops.length && (!objetivo || !ops.some(o => o[0] === objetivo))) objetivo = ops[0][0]; const [m0, m1] = modos();
+  const html = () => { const c = camaraElegida(); if (!c) return ''; const ops = elegirObjetivo(c), [m0, m1] = modos();
     return `<h3>Vista de la cámara <span class="seg" role="group" aria-label="Recorte"><button data-a="cuerpo" data-v="0" aria-pressed="${!vistaModo.cuerpo}">${m0}</button><button data-a="cuerpo" data-v="1" aria-pressed="${vistaModo.cuerpo}">${m1}</button></span></h3>
       <div class="ver" id="ver"><canvas id="verC" width="640" height="360" aria-label="Lo que ve ${esc(c.nombre)}"></canvas><div class="carga" id="verCarga"><i></i><span>${progreso || 'Armando la escena 3D…'}</span></div><button class="ampliar" data-a="ampliar" data-tip="Ver en grande" aria-label="Ver en grande">${ico('ampliar')}</button></div>
       <div class="recorte"><div class="zc"><canvas id="zcC" width="96" height="128"></canvas></div><div class="zt" id="zt"><span class="nota">Recorte con los píxeles de la cámara</span></div></div>
-      ${selectorObjetivo(c)}`; };
-  function selectorObjetivo(c) { const ops = objetivos(c); if (!ops.length) return '<p class="nota">Poné una persona o un vehículo frente a la cámara para ver si se reconoce.</p>';
-    if (!objetivo || !ops.some(o => o[0] === objetivo)) objetivo = ops[0][0];
-    return `<div class="f"><span>Mirar a</span><select class="sel" data-k="objetivo" aria-label="Qué mirar">${ops.map(o => `<option value="${o[0]}"${o[0] === objetivo ? ' selected' : ''}>${esc(o[1])}</option>`).join('')}</select></div>`; }
-  function objetivos(c) { const d = (o) => Math.hypot(o.x - c.x, o.y - c.y); return [...P.personas.map(o => [o.id, `${o.nombre} · ${m(d(o), 1)}`, d(o)]), ...P.vehiculos.map(o => [o.id, `Patente ${o.patente} · ${m(d(o), 1)}`, d(o)])].sort((a, b) => a[2] - b[2]); }
+      ${selectorObjetivo(ops)}`; };
+  function selectorObjetivo(ops) { if (!ops.length) return '<p class="nota">Poné una persona o un vehículo frente a la cámara para ver si se reconoce.</p>';
+    return `<div class="f"><span>Mirar a</span><select class="sel" data-k="objetivo" aria-label="Qué mirar">${opciones(ops)}</select></div>`; }
+  // lo que se puede mirar: personas y vehículos, primero los que se ven desde esta cámara (entran en su imagen, nada los tapa y,
+  // si es una patente, da a la cámara) y cada grupo del más cercano al más lejano → [id, nombre, distancia, se ve]
+  function objetivos(c) { const B = bordes(P.paredes, P.obstaculos), d = o => Math.hypot(o.x - c.x, o.y - c.y);
+    return [...P.personas.map(o => [o.id, `${o.nombre} · ${m(d(o), 1)}`, d(o)]), ...P.vehiculos.map(o => [o.id, `Patente ${o.patente} · ${m(d(o), 1)}`, d(o)])]
+      .map(o => [...o, E.seVe(P, c, o[0], vistaModo.cuerpo, B)]).sort((a, b) => (b[3] - a[3]) || (a[2] - b[2])); }
+  // al pasar a otra cámara, si lo que se miraba no se ve desde ella, se mira lo más cercano que sí se vea
+  function elegirObjetivo(c) { const ops = objetivos(c), a = ops.find(o => o[0] === objetivo);
+    if (!a || (objetivoCam !== c.id && !a[3])) objetivo = ops.length ? (ops.find(o => o[3]) || ops[0])[0] : null;
+    objetivoCam = c.id; return ops; }
+  function opciones(ops) { const op = o => `<option value="${o[0]}"${o[0] === objetivo ? ' selected' : ''}>${esc(o[1])}</option>`, si = ops.filter(o => o[3]), no = ops.filter(o => !o[3]);
+    return si.length && no.length ? `<optgroup label="Se ven desde esta cámara">${si.map(op).join('')}</optgroup><optgroup label="No se ven desde esta cámara">${no.map(op).join('')}</optgroup>` : ops.map(op).join(''); }
   async function cargar() { if (V3) return V3; if (!cargando) cargando = import('./vista3d.js?v=1').then(async mod => { await mod.preparar({ base: '../../../olumi/beta/3d/', progreso: t => { progreso = t; const el = $('#verCarga span'); if (el) el.textContent = t; } }); V3 = mod; return mod; });
     return cargando; }
   function montar() { const c = camaraElegida(); if (!c) return; if (ultimo && ultimo.id === c.id) pintar(ultimo); pedir(); }
@@ -363,11 +373,11 @@ const vista = (() => {
     if (zt) zt.innerHTML = r.info ? infoObjetivo(r.info) : '<span class="nota">Elegí a quién mirar.</span>'; }
   function infoObjetivo(i) { if (!i.visible) return `<b>${esc(i.nombre)}</b><span class="nota">${esc(i.motivo || 'No está a la vista de esta cámara.')}</span>`; const lv = DORI[i.nivel];
     return `<b>${esc(i.nombre)}</b><span class="nivel">${lv ? `<i style="background:${lv.c}"></i>${lv.n}` : 'Ni siquiera se detecta'}</span><span class="num">${n1(i.ppm, 0)} px/m a ${m(i.dist, 1)} en línea recta</span><span class="nota num">Recorte de ${i.px[0]} × ${i.px[1]} píxeles de la cámara${i.oscuro ? ' · más lejos que la luz de la cámara' : ''}</span>${i.espaldas ? '<span class="nota">Está de espaldas a esta cámara: hay píxeles, pero la cara no se ve.</span>' : i.perfil ? '<span class="nota">Se ve de costado: para identificar conviene de frente.</span>' : ''}`; }
-  async function grande() { const c = camaraElegida(); if (!c) return; const dlg = $('#dlgVista');
+  async function grande() { const c = camaraElegida(); if (!c) return; const dlg = $('#dlgVista'), ops = elegirObjetivo(c);
     dlg.innerHTML = `<div class="dc"><h2>${esc(c.nombre)} <span class="nota" style="font-weight:500">· ${esc(E.datosCam(c).M.marca === 'gen' ? 'Genérica' : MARCAS[E.datosCam(c).M.marca] + ' ' + E.datosCam(c).M.modelo)}</span></h2><button class="btn-ico" data-c aria-label="Cerrar">${ico('cerrar')}</button></div>
       <div class="vbarra"><div class="seg" role="group" aria-label="Momento"><button data-gm="dia" aria-pressed="${P.momento !== 'noche'}">${ico('sol')}<span>Día</span></button><button data-gm="noche" aria-pressed="${P.momento === 'noche'}">${ico('luna')}<span>Noche</span></button></div>
       <div class="seg" role="group" aria-label="Recorte" id="gModo"><button data-gc="0" aria-pressed="${!vistaModo.cuerpo}">${modos()[0]}</button><button data-gc="1" aria-pressed="${vistaModo.cuerpo}">${modos()[1]}</button></div>
-      ${objetivos(c).length ? `<select class="sel" id="gObj" aria-label="Qué mirar">${objetivos(c).map(o => `<option value="${o[0]}"${o[0] === objetivo ? ' selected' : ''}>${esc(o[1])}</option>`).join('')}</select>` : ''}
+      ${ops.length ? `<select class="sel" id="gObj" aria-label="Qué mirar">${opciones(ops)}</select>` : ''}
       <button class="btn sm" id="gPng" style="margin-left:auto">${ico('bajar')}Guardar la imagen</button></div>
       <div class="vgrid"><div class="ver" id="gVer"><canvas id="gC" width="1280" height="720"></canvas><div class="carga" id="gCarga"><i></i><span>Sacando la foto con los píxeles de la cámara…</span></div></div>
       <div class="vlado"><div class="zc"><canvas id="gZ" width="300" height="400"></canvas><span class="px" id="gPx"></span></div><div class="zt" id="gT"></div>
@@ -411,7 +421,7 @@ async function guardarYa() { if (guardando) { guardarLuego(); return; } guardand
   try { await E.guardar(JSON.parse(JSON.stringify(P)), imagen, plano.miniatura()); try { localStorage.setItem('ondi.camaras.ultimo', P.id); } catch (e) {} g.textContent = 'Guardado'; g.classList.remove('cambia'); }
   catch (e) { g.textContent = 'Sin guardar en este navegador'; g.classList.add('cambia'); }
   guardando = false; }
-function abrirProyecto(p, img, nuevo) { P = p; imagen = img || null; sel = new Set(); objetivo = null; H.limpiar(); plano.invalidar('*'); plano.setHerr('sel'); pintarTodo(); requestAnimationFrame(() => plano.ajustar()); if (nuevo) guardarLuego(); else { $('#guardado').textContent = 'Guardado'; $('#guardado').classList.remove('cambia'); try { localStorage.setItem('ondi.camaras.ultimo', P.id); } catch (e) {} } }
+function abrirProyecto(p, img, nuevo) { P = p; imagen = img || null; sel = new Set(); objetivo = null; objetivoCam = null; H.limpiar(); plano.invalidar('*'); plano.setHerr('sel'); pintarTodo(); requestAnimationFrame(() => plano.ajustar()); if (nuevo) guardarLuego(); else { $('#guardado').textContent = 'Guardado'; $('#guardado').classList.remove('cambia'); try { localStorage.setItem('ondi.camaras.ultimo', P.id); } catch (e) {} } }
 function exportar() { const txt = E.exportar(P, imagen), u = URL.createObjectURL(new Blob([txt], { type: 'application/json' })); bajarArchivo(u, E.nombreArchivo(P.nombre) + '.ondicam'); setTimeout(() => URL.revokeObjectURL(u), 4000); sonar('listo'); avisar('Proyecto exportado como .ondicam'); }
 function bajarArchivo(url, nom) { const a = document.createElement('a'); a.href = url; a.download = nom; document.body.appendChild(a); a.click(); a.remove(); }
 $('#fProyecto').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { const { P: p, imagen: im } = E.importar(await f.text()); p.id = E.nid('p'); abrirProyecto(p, im, true); sonar('listo'); avisar(`Proyecto «${p.nombre}» importado.`); } catch (err) { sonar('no'); avisar(err.message, 4000); } };

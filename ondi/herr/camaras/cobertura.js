@@ -34,6 +34,12 @@ function cruce(x, y, dx, dy, b) {
   const wx = b.ax - x, wy = b.ay - y, r = (wx * ey - wy * ex) / den, t = (wx * dy - wy * dx) / den;
   return t >= -1e-9 && t <= 1 + 1e-9 && r > 0 ? r : -1;
 }
+// ¿una pared u obstáculo tapa la línea recta de a a b? (cada uno [x, y, altura]): tapa si donde la cruza es más alto que la línea
+export function tapado(B, a, b) {
+  const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy); if (L < 1e-6) return false;
+  for (const w of B) { const r = cruce(a[0], a[1], dx / L, dy / L, w); if (r < 0 || r > L - 0.02) continue; if (w.alto > a[2] + (b[2] - a[2]) * r / L) return true; }
+  return false;
+}
 const restar = (segs, a, b) => { const o = []; for (const s of segs) { if (b <= s[0] || a >= s[1]) { o.push(s); continue; } if (a > s[0]) o.push([s[0], a, s[2]]); if (b < s[1]) o.push([b, s[1], s[2]]); } return o; };
 
 /* cobertura de una cámara.

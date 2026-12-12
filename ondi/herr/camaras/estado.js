@@ -1,7 +1,8 @@
 /* Ondi Cámaras · el proyecto: qué se guarda, deshacer y rehacer, la lista de proyectos (en el navegador) y el archivo .ondicam.
    Todo en metros. El plano: x hacia la derecha, y hacia abajo; rumbo en grados desde +x hacia +y (sentido de las agujas). */
 import { CATALOGO, GENERICA, modelo } from './catalogo.js';
-import { lente, datosLente, datosGenerica, RAD } from './optica.js';
+import { lente, datosLente, datosGenerica, RAD, pose, pixel } from './optica.js';
+import { bordes, tapado } from './cobertura.js';
 
 export const nid = p => p + Math.random().toString(36).slice(2, 9);
 export const COLORES = ['#0B5FFF', '#FF7A1A', '#18A957', '#7A4FE0', '#E5383B', '#19C6C1', '#F58FB6', '#8A5A3C', '#F7C600', '#3B4148'];
@@ -67,6 +68,25 @@ export function lenteDe(c) {
   const { M, D } = datosCam(c), k = JSON.stringify([c.modelo, c.f, c.gen]);
   let L = MEMO.get(k); if (!L) { L = lente({ W: M.W, H: M.H, fc: D.fc, h: D.h, v: D.v, d: D.d, rect: D.rect }); MEMO.set(k, L); if (MEMO.size > 300) MEMO.delete(MEMO.keys().next().value); }
   return L;
+}
+
+/* ---------- lo que mira una cámara ---------- */
+// el punto que mira la vista 3D, [x, y, altura]: la cara (o el medio del cuerpo) de una persona; de un vehículo, la patente
+// que da a la cámara (la de adelante o la de atrás, en los paragolpes) o el medio del vehículo. frente: false si ninguna patente la mira
+export function puntoObjetivo(P, id, cam, cuerpo) {
+  const h = P.personas.find(o => o.id === id);
+  if (h) { const alto = (PERSONAS.find(q => q.id === h.modelo) || PERSONAS[0]).alto; return { p: [h.x, h.y, cuerpo ? alto / 2 : alto - 0.08], frente: true }; }
+  const v = P.vehiculos.find(o => o.id === id); if (!v) return null;
+  if (cuerpo) return { p: [v.x, v.y, 0.85], frente: true };
+  const M = VEHICULOS.find(q => q.id === v.modelo) || VEHICULOS[0], a = (v.rumbo || 0) * RAD, ux = Math.cos(a), uy = Math.sin(a); let mejor = null;
+  for (const s of [1, -1]) { const q = [v.x + s * ux * M.largo / 2, v.y + s * uy * M.largo / 2, 0.5], d = [cam.x - q[0], cam.y - q[1], cam.alto - q[2]], n = Math.hypot(d[0], d[1], d[2]) || 1;
+    if ((d[0] * s * ux + d[1] * s * uy) / n > 0.08 && (!mejor || n < mejor.n)) mejor = { p: q, n }; }
+  return mejor ? { p: mejor.p, frente: true } : { p: [v.x + ux * M.largo / 2, v.y + uy * M.largo / 2, 0.5], frente: false };
+}
+// ¿se ve desde la cámara? entra en su imagen, no lo tapa una pared ni un obstáculo y, si es una patente, la mira de frente
+export function seVe(P, cam, id, cuerpo, B = bordes(P.paredes, P.obstaculos)) {
+  const t = puntoObjetivo(P, id, cam, cuerpo); if (!t || !t.frente) return false;
+  return !!pixel(lenteDe(cam), pose(cam), [t.p[0], t.p[2], t.p[1]]) && !tapado(B, [cam.x, cam.y, cam.alto], t.p);
 }
 
 /* ---------- deshacer y rehacer ---------- */
