@@ -1359,7 +1359,7 @@ function demoApi() {
   on('POST', '/api/companies', ({ body }) => { const c = saveCompany({ id: newId('c'), active: 1, created_at: now() }, body); db.companies.push(c); log('Alta de empresa', c.name); return { id: c.id }; });
   on('PATCH', '/api/companies/:id', ({ params, body }) => { const c = saveCompany(db.companies.find(x => x.id === params.id), body); log('Cambio en empresa', c.name); return { id: c.id }; });
   on('DELETE', '/api/companies/:id', ({ params }) => {
-    if (db.sites.some(x => x.company_id === params.id) || db.people.some(p => p.company_id === params.id)) throw fail(400, 'La empresa todavía tiene lugares o personas. Quitalas antes de eliminarla.');
+    if (db.sites.some(x => x.company_id === params.id) || db.people.some(p => p.company_id === params.id)) throw fail(400, 'La empresa todavía tiene lugares o personas. Quitalos antes de eliminarla.');
     db.companies = db.companies.filter(c => c.id !== params.id);
     db.users = db.users.filter(u => u.company_id !== params.id);
   });
@@ -1420,7 +1420,7 @@ function demoApi() {
   });
   on('GET', '/api/places', () => Object.fromEntries(db.sites.filter(x => scope().sites.has(x.id)).flatMap(s => (planoDe(s.id)?.puertas ?? []).map(x => [x.puerta, x.lugar]))));
   on('DELETE', '/api/sites/:id', ({ params }) => {
-    if (db.devices.some(d => d.site_id === params.id)) throw fail(400, 'El lugar todavía tiene equipos. Quitalos o movelos antes de borrarla.');
+    if (db.devices.some(d => d.site_id === params.id)) throw fail(400, 'El lugar todavía tiene equipos. Quitalos o movelos antes de borrarlo.');
     db.people.forEach(p => { if (p.site_id === params.id) p.site_id = null; });
     db.sites = db.sites.filter(s => s.id !== params.id);
   });
@@ -2446,7 +2446,7 @@ views.panel = () => html`
     <p class="lede" id="status">${statusText()}</p></div>${demoNote()}</header>
   ${areaBar()}
   <div class="panel-grid">
-    <div class="stack" style="gap:20px">${clientMode() ? S.companies.map(clientCard) : S.sites.length ? S.sites.map(siteCard) : html`<section class="card"><p class="empty">${viewCompany() ? `${viewCompany().name} todavía no tiene lugares. Se agregan en Ajustes, en la ficha de la empresa.` : 'Todavía no hay empresas. Se agregan en Ajustes, con sus lugares y sus usuarios.'}</p></section>`}</div>
+    <div class="stack" style="gap:20px">${clientMode() ? S.companies.map(clientCard) : S.sites.length ? S.sites.map(siteCard) : html`<section class="card"><p class="empty">${viewCompany() ? `${viewCompany().name} todavía no tiene lugares. Se agregan en Mi empresa.` : 'Todavía no hay empresas. Se agregan en Instaladora, en Clientes, con sus lugares y sus usuarios.'}</p></section>`}</div>
     <section class="card flush" aria-label="Movimientos en vivo">
       <div class="card-head"><h2>Ahora</h2></div>${hoursChart(S.overview.hours)}
       <ol class="events" id="feed">${S.feed.filter(e => inGroup(e, 'main')).slice(0, 40).map(e => eventRow(e))}</ol>
@@ -2504,7 +2504,7 @@ actions.door = async el => {
   sheet.open(d.name, html`
     ${canOperate() ? html`<button class="btn go wide" type="button" data-action="door-open" data-id="${d.id}" ${off ? raw('disabled') : ''}>Abrir puerta</button>` : ''}
     ${off ? html`<p class="hint">El equipo está sin conexión. Hasta que vuelva no se puede abrir desde acá.</p>` : ''}
-    <dl class="facts"><dt>Lugar</dt><dd>${d.site_name}</dd>${S.places?.[d.id] && S.places[d.id] !== d.site_name ? html`<dt>Lugar</dt><dd>${S.places[d.id]}</dd>` : ''}<dt>Equipo</dt><dd>${d.device_name}, puerta ${d.number}</dd><dt>Estado</dt><dd>${doorLook(d).sub}</dd>${d.hours ? html`<dt>Horario</dt><dd>${hoursText2(d.hours)}</dd>` : ''}</dl>
+    <dl class="facts"><dt>Lugar</dt><dd>${d.site_name}</dd>${S.places?.[d.id] && S.places[d.id] !== d.site_name ? html`<dt>Sector</dt><dd>${S.places[d.id]}</dd>` : ''}<dt>Equipo</dt><dd>${d.device_name}, puerta ${d.number}</dd><dt>Estado</dt><dd>${doorLook(d).sub}</dd>${d.hours ? html`<dt>Horario</dt><dd>${hoursText2(d.hours)}</dd>` : ''}</dl>
     <button class="btn wide" type="button" data-action="door-plan" data-id="${d.id}">${icon('plano')}<span>Ver en el plano</span></button>
     <h3>Últimos movimientos</h3>
     ${recent.length ? html`<ol class="events">${recent.map(e => eventRow(e))}</ol>` : html`<p class="empty">Sin movimientos registrados.</p>`}
@@ -2815,7 +2815,7 @@ views.niveles = () => html`
     <span class="badge">${icon('niveles')}</span>
     <span class="row-main"><strong>${l.name}</strong><span>${[!viewCompany() && companyById(l.company_id)?.name, l.doors.map(id => S.doors.find(d => d.id === id)?.name).filter(Boolean).join(', ') || 'Sin puertas'].filter(Boolean).join(': ')}</span></span>
     <span class="row-side"><span class="chip plain">${count(l.members, 'persona', 'personas')}</span><span>${count(l.doors.length, 'puerta', 'puertas')}</span></span></button></li>`)
-    : html`<li class="empty">Todavía no hay zonas. Creá uno, elegí sus puertas y asignalo a las personas.</li>`}</ul></section>`;
+    : html`<li class="empty">Todavía no hay zonas. Creá una, elegí sus puertas y asignala a las personas.</li>`}</ul></section>`;
 
 function levelSheet(level) {
   sheet.open(level ? level.name : 'Agregar zona', html`<form class="form" data-form="level" data-id="${level?.id ?? ''}">
@@ -2873,7 +2873,7 @@ views.equipos = () => html`
         <span class="row-side">${deviceChip(d)}<span>${d.status === 'offline' ? d.status_detail : count(d.doors, 'puerta', 'puertas')}${d.sync_errors ? `, ${count(d.sync_errors, 'alta con error', 'altas con error')}` : ''}</span></span></button></li>`)
         : html`<li class="empty">Este lugar no tiene equipos todavía.</li>`}</ul></section>`;
   })}
-  ${S.sites.length ? '' : html`<section class="card"><p class="empty">Antes de agregar equipos creá un lugar en Ajustes, en la ficha de la empresa: es el lugar donde están instalados.</p></section>`}`;
+  ${S.sites.length ? '' : html`<section class="card"><p class="empty">Antes de agregar equipos creá un lugar en Mi empresa: es donde están instalados.</p></section>`}`;
 
 /** Qué puede hacer Kliva con un equipo, dicho sin vueltas: es lo que mira el instalador antes de prometer algo. */
 function klivaPuede(c) {
@@ -3241,7 +3241,7 @@ function planLive(type, data) {
 
 views.plano = () => {
   const site = planoSite();
-  if (!site) return html`${head('Plano')}<section class="card"><p class="empty">Todavía no hay lugares. Se crean en Ajustes, en la ficha de la empresa, y después se les suman sus equipos.</p></section>`;
+  if (!site) return html`${head('Plano')}<section class="card"><p class="empty">Todavía no hay lugares. Se crean en Mi empresa y después se les suman sus equipos.</p></section>`;
   const lede = isAdmin() ? 'Tocá Editar para subir el plano del lugar, ubicar cada puerta y nombrar los sectores.' : 'Cada puerta, en su lugar y en vivo.';
   return html`
     <header class="view-head"><div><h1>Plano</h1><p class="lede">${lede}</p></div>
@@ -3384,7 +3384,7 @@ const drawScope = () => { setHTML($('#scope'), scopeSwitch()); };
 function areaBar() {
   const c = viewCompany();
   if (!c || c.areas.length < 2) return '';
-  return seg('scope-area', [['', 'Todas'], ...c.areas.map(a => [a.id, a.name])], S.vista.area, 'Lugar');
+  return seg('scope-area', [['', 'Todos'], ...c.areas.map(a => [a.id, a.name])], S.vista.area, 'Lugar');
 }
 /** Debajo del nombre de un lugar: de qué empresa es (si se miran todas) y dónde queda. */
 const areaSub = site => [!viewCompany() && companyById(site.company_id)?.name, site.address].filter(Boolean).join(', ');
@@ -3454,7 +3454,7 @@ function companyDetail(c, back) {
       <ul class="rows">${c.areas.length ? c.areas.map(a => html`<li><button class="row" type="button" data-action="site-edit" data-id="${a.id}">
         <span class="badge">${icon('site')}</span><span class="row-main"><strong>${a.name}</strong><span>${a.address || 'Sin dirección'}</span></span>
         <span class="row-side">${count(a.devices, 'equipo', 'equipos')}</span></button></li>`)
-        : html`<li class="empty">Sin lugares todavía. Agregá la primera: después se le suman sus equipos y su plano.</li>`}</ul></section>
+        : html`<li class="empty">Sin lugares todavía. Agregá el primero: después se le suman sus equipos y su plano.</li>`}</ul></section>
     <section class="card flush"><div class="card-head"><h2>Usuarios<small>Quién de ${c.name} entra a Kliva, con qué permisos y a qué lugares</small></h2>
       ${isAdmin() ? html`<button class="btn sm" type="button" data-action="user-new" data-company="${c.id}">Agregar usuario</button>` : ''}</div>
       <ul class="rows" id="user-list" data-company="${c.id}">${userRows(c.id)}</ul></section>`;
@@ -3566,7 +3566,7 @@ function userSheet(u, companyId) {
       <small>${c ? ROLE_HINT : 'Administrador: todo, en todas las empresas. Operador: visitas, personas y apertura de puertas. Solo lectura: mirar.'}</small></label>
     ${c && c.areas.length > 1 ? html`<fieldset><legend>Lugares que ve</legend>
       ${c.areas.map(a => html`<label class="check"><input type="checkbox" name="areas" data-list value="${a.id}" ${mine.includes(a.id) ? raw('checked') : ''}><span>${a.name}<small>${a.address || count(a.devices, 'equipo', 'equipos')}</small></span></label>`)}
-      <p class="hint">Sin marcar ninguna, ve todos los lugares de ${c.name}. Un guardia de una planta, por ejemplo, ve solo esa.</p></fieldset>` : ''}
+      <p class="hint">Sin marcar ninguno, ve todos los lugares de ${c.name}. Un guardia de una planta, por ejemplo, ve solo esa.</p></fieldset>` : ''}
     <label class="field"><span>${u ? 'Nueva contraseña' : 'Contraseña'}</span><input type="password" name="password" autocomplete="new-password" ${u ? '' : raw('required')} minlength="10">
       <small>${u ? 'Dejala vacía para no cambiarla. ' : ''}Al menos 10 caracteres. Se la pasás en persona, nunca por un chat.</small></label>
     ${u ? html`<label class="check"><input type="checkbox" name="active" ${u.active ? raw('checked') : ''}><span>Habilitado</span></label>` : ''}
@@ -3638,9 +3638,9 @@ const canCreateArea = () => isAdmin() && !S.me.areas;
 function areaPicker(name, current) {
   const s = S.sites.find(x => x.id === current);
   return html`<div class="field picker" data-picker><span id="${name}-label">Lugar</span>
-    <input type="hidden" name="${name}" value="${s?.id ?? ''}" data-required="Elegí el lugar${canCreateArea() ? ' o creá una' : ''}">
+    <input type="hidden" name="${name}" value="${s?.id ?? ''}" data-required="Elegí el lugar${canCreateArea() ? ' o creá uno' : ''}">
     <button class="picker-btn" type="button" data-action="picker-toggle" aria-expanded="false" aria-labelledby="${name}-label">
-      <span class="${s ? '' : 'faint'}">${s ? areaLabel(s) : (S.sites.length ? 'Elegí un lugar' : 'Todavía no hay lugares: creá la primera')}</span>${icon('updown')}</button>
+      <span class="${s ? '' : 'faint'}">${s ? areaLabel(s) : (S.sites.length ? 'Elegí un lugar' : 'Todavía no hay lugares: creá el primero')}</span>${icon('updown')}</button>
     <div class="picker-pop" hidden>
       <label class="picker-q">${icon('search')}<input type="search" autocomplete="off" spellcheck="false" aria-label="Buscar un lugar"
         placeholder="${S.sites.length ? (canCreateArea() ? 'Buscar o crear un lugar' : 'Buscar un lugar') : 'Nombre del lugar, por ejemplo Planta B'}"></label>
@@ -3662,7 +3662,7 @@ function pickerDraw(box) {
   // Crear: con lo que se escribió, en la empresa que se está mirando (o en cada una, si se miran todas)
   if (canCreateArea() && typed && !S.sites.some(s => fold(s.name) === q)) {
     const targets = viewCompany() ? [viewCompany()] : S.companies.length ? S.companies.slice(0, 6) : [null];
-    out += html`<li class="group" role="presentation">Nueva</li>${targets.map(c => html`<li role="presentation"><button class="opt" type="button" data-action="picker-new" data-company="${c?.id ?? ''}">
+    out += html`<li class="group" role="presentation">Nuevo</li>${targets.map(c => html`<li role="presentation"><button class="opt" type="button" data-action="picker-new" data-company="${c?.id ?? ''}">
       ${icon('plus')}<span><b>Crear «${typed}»</b>${c && (manyCompanies() || S.companies.length > 1) ? html`<small>en ${c.name}</small>` : ''}</span></button></li>`)}`;
   }
   if (!out) out = html`<li class="empty">${S.sites.length ? 'Ningún lugar coincide.' : canCreateArea() ? 'Escribí el nombre del lugar: una planta, un depósito, una oficina.' : 'Pedile a un administrador que cree el lugar.'}</li>`;
@@ -3893,7 +3893,7 @@ function scheduleSheet(x) {
     <p class="form-error" role="alert"></p>
     ${canHR() ? html`<div class="form-actions"><button class="btn pri" type="submit">Guardar</button>
       ${x ? html`<button class="btn danger push" type="button" data-action="schedule-delete" data-id="${x.id}">Eliminar</button>` : ''}</div>` : ''}
-    ${x?.people ? html`<p class="hint">Al eliminarlo, ${count(x.people, 'la persona que lo tiene queda', 'las personas que lo tienen quedan')} sin control de horario.</p>` : ''}</form>`);
+    ${x?.people ? html`<p class="hint">Al eliminarlo, ${x.people === 1 ? 'la persona que lo tiene queda' : `las ${x.people} personas que lo tienen quedan`} sin control de horario.</p>` : ''}</form>`);
 }
 actions['schedule-new'] = () => scheduleSheet(null);
 actions['schedule-edit'] = el => scheduleSheet(S.schedules.find(x => x.id === el.dataset.id));
@@ -3979,12 +3979,12 @@ async function shareFile(blob, filename) {
   await Share.share({ title: filename, url: uri });
 }
 
-// Emergencias y quién está adentro. Un lugar entera queda con las puertas abiertas (evacuación) o cerradas (bloqueo)
-// hasta que alguien la vuelve a la normalidad; mientras tanto se ve arriba en toda la app. Y la lista de quién está
+// Emergencias y quién está adentro. Un lugar entero queda con las puertas abiertas (evacuación) o cerradas (bloqueo)
+// hasta que alguien lo vuelve a la normalidad; mientras tanto se ve arriba en toda la app. Y la lista de quién está
 // adentro, que es lo primero que se pregunta en una evacuación.
 const MODE = { open: ['Evacuación', 'puertas abiertas'], locked: ['Bloqueo', 'puertas cerradas'] };
 
-/** La franja de arriba: una por cada lugar en emergencia de las que se están mirando. */
+/** La franja de arriba: una por cada lugar en emergencia de los que se están mirando. */
 function drawAlarm() {
   const box = $('#alarm');
   if (box) setHTML(box, S.sites.filter(s => MODE[s.mode]).map(s => html`<button class="alarm" type="button" data-mode="${s.mode}" data-action="emergency" data-id="${s.id}" role="alert">${icon(s.mode === 'open' ? 'alert' : 'candado')}
@@ -4381,7 +4381,7 @@ async function signIn(credentials) {
       <label class="field"><span>Código de verificación</span><input type="text" name="code" class="code-input" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required autofocus></label>
       <p class="form-error" role="alert"></p><button class="btn pri wide" type="submit">Entrar</button>
       <div class="form-actions"><button class="btn sm" type="button" data-action="login-back">Volver</button></div>
-      <p class="hint">¿Perdiste el teléfono? Un administrador puede quitártelos desde Ajustes, en la ficha de tu empresa.</p></form></div>`);
+      <p class="hint">¿Perdiste el teléfono? Un administrador puede quitártelos desde tu ficha, en la lista de usuarios.</p></form></div>`);
   }
   S.api.setSession(out.token);
   await enter();
@@ -4418,7 +4418,7 @@ function drawSetup() {
       <label class="field"><span>Correo</span><input type="email" name="email" value="${W.email}" autocomplete="username" required></label>
       <label class="field"><span>Contraseña</span><input type="password" name="password" autocomplete="new-password" minlength="10" required><small>Al menos 10 caracteres. Después conviene activar los dos pasos en Mi cuenta.</small></label>`
     : html`<h1>Licencia</h1>
-      <p class="muted">Sin licencia, Kliva funciona en modo evaluación con hasta 2 equipos. También se puede cargar más adelante, desde Ajustes.</p>
+      <p class="muted">Sin licencia, Kliva funciona en modo evaluación con hasta 2 equipos. También se puede cargar más adelante, desde Instaladora, en Licencia y usuarios.</p>
       <label class="field"><span>Clave de licencia (opcional)</span><textarea name="license" class="mono" placeholder="Pegá acá la clave">${W.license}</textarea></label>`;
 
   $('#root').innerHTML = html`<div class="gate"><form class="gate-card form" data-form="setup">${brand('Kliva', 'Primera instalación')}
