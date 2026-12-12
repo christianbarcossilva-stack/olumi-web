@@ -4024,7 +4024,7 @@ actions['visit-out'] = async el => {
 };
 
 // ── Muchas personas desde una planilla ───────────────────────────────────────
-const IMPORT_COLS = [['name', 'Nombre', /^(nombre|apellido|persona)/], ['document', 'Documento', /^(documento|cedula|ci\b)/], ['cards', 'Tarjetas', /^tarjeta/], ['area', 'Lugar', /^area/],
+const IMPORT_COLS = [['name', 'Nombre', /^(nombre|apellido|persona)/], ['document', 'Documento', /^(documento|cedula|ci\b)/], ['cards', 'Tarjetas', /^tarjeta/], ['area', 'Lugar', /^(lugar|area)/],   // «Lugar» es el título de la planilla modelo; «Área», el de las planillas de antes
   ['schedule', 'Turno', /^(turno|horario)/], ['level', 'Zona', /^(zona|nivel)/], ['employer', 'Empleador', /^(empleador|contratista|empresa)/]];
 function cellsOf(line, sep) {
   const out = []; let cur = '', quoted = false;
