@@ -1317,7 +1317,10 @@ function equiposView() { const st = S.site, l = linksOf(st), E = S.eq[st.id], M 
     </tbody></table></div></div>`; }
 function sorted(rows) { const w = d => ['offline', 'caido'].includes(d.estado) ? 0 : ['alerting', 'atencion'].includes(d.estado) ? 1 : 2; rows.sort((a, b) => w(a) - w(b) || String(a.nombre).localeCompare(String(b.nombre), 'es')); }
 async function loadMan(st) { const r = await SB.from('ondi_equipos').select('*').eq('org_id', st.org_id).eq('site_id', st.id).order('nombre'); if (r.error) { if (faltaSQL(r.error)) S.falta11 = true; S.man[st.id] = []; } else S.man[st.id] = r.data || []; return S.man[st.id]; }
-async function loadEq(st) { const l = linksOf(st), out = { list: [], errs: [], wifi: null, at: new Date().toISOString() };
+// una sola lectura de equipos por cliente a la vez: mientras cargaba, cada vez que la pantalla se volvía a dibujar arrancaba otra (y otra llamada a la nube de la marca)
+const eqCurso = {};
+function loadEq(st) { return eqCurso[st.id] || (eqCurso[st.id] = loadEq0(st).finally(() => { delete eqCurso[st.id]; })); }
+async function loadEq0(st) { const l = linksOf(st), out = { list: [], errs: [], wifi: null, at: new Date().toISOString() };
   SB.from('ondi_maquetas').select('data').eq('org_id', st.org_id).eq('site_id', st.id).maybeSingle().then(r => { const x = r && r.data && r.data.data && r.data.data.ext; S.maqExt = S.maqExt || {}; S.maqExt[st.id] = Array.isArray(x) ? x : []; if (S.site === st && S.tab === 'equipos') render(); }, () => {});
   await Promise.all([loadMan(st), ...l.map(async k => { try { const r = await fn({ accion: 'equipos', site: st.id, marca: k });
       if (r.aviso) out.avisos = [...(out.avisos || []), BR[k].n.split(' ').pop() + ': ' + r.aviso];
