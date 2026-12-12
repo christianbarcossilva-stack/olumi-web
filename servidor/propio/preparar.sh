@@ -60,7 +60,7 @@ else
   else curl -fsSL "https://github.com/$REPO/archive/refs/heads/main.tar.gz" -o "$T/r.tgz"; fi
 fi
 mkdir "$T/p"; tar xzf "$T/r.tgz" -C "$T/p" --strip-components=3 --wildcards '*/servidor/propio/*'
-for f in ut ut-publicar ut-nginx ut-revisar ut-salud ut-respaldo-fuera; do install -m 755 "$T/p/$f" "$RAIZ/comun/bin/$f"; done
+for f in ut ut-publicar ut-nginx ut-revisar ut-salud ut-respaldo-fuera ut-vigia; do install -m 755 "$T/p/$f" "$RAIZ/comun/bin/$f"; done
 sed "s#/srv/unitytech#$RAIZ#g" "$T/p/sitio.inc" > "$RAIZ/comun/nginx/sitio.inc"; mkdir -p "$RAIZ/comun/nginx/rutas" "$RAIZ/comun/acme"
 install -m 644 "$T/p/LEEME.md" "$RAIZ/LEEME.md"
 echo "   herramientas en $RAIZ/comun/bin · versión ${V:0:7}"
@@ -124,6 +124,7 @@ J
   ss -tlnH | awk '$4 !~ /^(127\.|\[::1\])/ {n=split($4,a,":"); print a[n]}' | sort -un | while read -r p; do
     case "$p" in "$SSHP"|80|443|8088|25|53|5355) ;; *) ufw allow "$p/tcp" >/dev/null; echo "   se deja abierto el puerto $p (ya estaba en uso)";; esac; done
   "$RAIZ/comun/bin/ut-salud" | sed 's/^/ /'
+  "$RAIZ/comun/bin/ut-vigia" instalar | sed 's/^/   /'
   ufw --force enable >/dev/null && echo "   cortafuegos: activo ($(ufw status | awk '/ALLOW/{print $1}' | sort -u | tr '\n' ' '))"
 
   paso "Prueba"

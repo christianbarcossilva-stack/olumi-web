@@ -1,0 +1,165 @@
+#!/bin/bash
+# ut vigia · mira cada 5 minutos que lo importante ande, lo anota, y avisa por correo cuando algo se cae y cuando vuelve.
+#   ut vigia                  mira ahora y muestra cómo está cada cosa (no cambia nada)
+#   ut vigia instalar         deja el reloj andando (cada 5 minutos)
+#   ut vigia avisar <correo>  a quién avisar (varios, separados por coma); manda un correo de prueba
+#   ut vigia callar           deja de mandar correos (sigue mirando y anotando)
+#   ut vigia historia         lo último que pasó
+# Con qué manda: la casilla de las funciones (base/config/funciones.env: SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS).
+#   Sin SMTP_PASS o sin un correo cargado con «avisar» no manda nada: mira y anota («ut revisar sistema» lo muestra).
+# Cuándo avisa: cuando algo falla dos vueltas seguidas (10 minutos), cuando anda dos vueltas seguidas otra vez,
+#   y cada 6 horas mientras siga caído. Un correo que no pudo salir queda en cola y se reintenta hasta 24 horas.
+# Límite que hay que saber: corre en este mismo servidor. Si el servidor entero se apaga o queda sin red, no puede avisar;
+#   para eso hace falta además un vigía de afuera.
+set -uo pipefail
+RAIZ=${UT_RAIZ:-/srv/unitytech}; B=$RAIZ/base; D=$RAIZ/comun/vigia; E=$D/estado; CFG=$RAIZ/comun/config/vigia.env
+DOM=${UT_DOMINIO:-unitytech.uy}; CERT=${UT_CERT:-/etc/letsencrypt/live/$DOM/fullchain.pem}
+mkdir -p "$D/cola" "$RAIZ/comun/config"; chmod 700 "$D"; touch "$E"
+fenv() { grep -m1 "^$1=" "$B/config/funciones.env" 2>/dev/null | cut -d= -f2- | sed "s/^'//; s/'$//"; }
+benv() { grep -m1 "^$1=" "$B/config/.env" 2>/dev/null | cut -d= -f2- | sed 's/^["\x27]//; s/["\x27]$//'; }
+cod()  { curl -s -o /dev/null -m 10 -w '%{http_code}' "$@" 2>/dev/null; }
+PARA=$(grep -m1 '^PARA=' "$CFG" 2>/dev/null | cut -d= -f2- | sed 's/^["\x27]//; s/["\x27]$//')
+A=$(benv ANON_KEY)
+puede() { [ -n "${UT_VIGIA_MANDAR:-}" ] || { [ -n "$PARA" ] && [ -n "$(fenv SMTP_PASS)" ]; }; }
+anotar() { echo "$(date '+%d/%m %H:%M') $*" >> "$D/historia.log"; }
+
+# manda un correo: asunto en $1, cuerpo por la entrada. Devuelve 0 solo si salió.
+mandar() {
+  if [ -n "${UT_VIGIA_MANDAR:-}" ]; then "$UT_VIGIA_MANDAR" "$1"; return; fi          # para las pruebas
+  puede || return 1
+  command -v python3 >/dev/null || { echo "$(date '+%d/%m %H:%M') falta python3 para mandar correos" >> "$D/correo.err"; return 1; }
+  SMTP_HOST=$(fenv SMTP_HOST) SMTP_PORT=$(fenv SMTP_PORT) SMTP_USER=$(fenv SMTP_USER) SMTP_PASS=$(fenv SMTP_PASS) PARA="$PARA" ASUNTO="$1" python3 -I -c '
+import os, smtplib, ssl, sys
+from email.message import EmailMessage
+m = EmailMessage(); m["Subject"] = os.environ["ASUNTO"]; m["From"] = "Vigía de Unity Tech <%s>" % os.environ["SMTP_USER"]
+para = [x.strip() for x in os.environ["PARA"].split(",") if x.strip()]; m["To"] = ", ".join(para); m.set_content(sys.stdin.read())
+puerto = int(os.environ.get("SMTP_PORT") or 465)
+try:
+    if puerto == 465: s = smtplib.SMTP_SSL(os.environ.get("SMTP_HOST") or "smtp.titan.email", puerto, timeout=25, context=ssl.create_default_context())
+    else:
+        s = smtplib.SMTP(os.environ.get("SMTP_HOST") or "smtp.titan.email", puerto, timeout=25); s.starttls(context=ssl.create_default_context())
+    s.login(os.environ["SMTP_USER"], os.environ["SMTP_PASS"]); s.send_message(m, to_addrs=para); s.quit()
+except Exception as e:
+    sys.stderr.write("%s %s: %s\n" % (__import__("time").strftime("%d/%m %H:%M"), type(e).__name__, str(e)[:200])); sys.exit(1)' 2>>"$D/correo.err"
+}
+# manda, y si no sale lo deja en cola para la próxima vuelta
+mandar_o_cola() { local t; t=$(mktemp "$D/cola/XXXXXX"); { echo "$1"; cat; } > "$t"
+  if tail -n +2 "$t" | mandar "$1"; then rm -f "$t"; anotar "correo mandado a ${PARA:-prueba}: $1"; else anotar "no salió el correo ($1); queda en cola"; fi; }
+vaciar_cola() { local f a
+  for f in "$D"/cola/*; do [ -f "$f" ] || continue
+    if [ -n "$(find "$f" -mmin +1440 2>/dev/null)" ]; then rm -f "$f"; anotar "correo sin salir después de 24 horas; lo descarto"; continue; fi
+    a=$(head -1 "$f"); if tail -n +2 "$f" | mandar "$a"; then rm -f "$f"; anotar "correo que estaba en cola, mandado a ${PARA:-prueba}: $a"; else break; fi; done; }
+
+# ---- las pruebas: cada una devuelve 0 si anda
+c_web()      { [ "$(cod "https://$DOM/")" = 200 ]; }
+c_olumi()    { [ "$(cod "https://$DOM/olumi/app/")" = 200 ]; }
+c_ondi()     { [ "$(cod "https://$DOM/ondi/app/")" = 200 ]; }
+c_kliva()    { [ "$(cod "https://$DOM/kliva/")" = 200 ]; }
+c_cuentas()  { [ "$(cod -H "apikey: $A" "https://$DOM/base/auth/v1/settings")" = 200 ]; }
+c_datos()    { [ "$(cod -H "apikey: $A" "https://$DOM/base/rest/v1/plans?select=id")" = 200 ]; }
+c_archivos() { [ "$(cod -H "apikey: $A" "https://$DOM/base/storage/v1/version")" = 200 ]; }
+c_funcion()  { curl -s -m 10 "https://$DOM/base/functions/v1/agenda" 2>/dev/null | grep -q 'No encontrado'; }
+c_servicios() { local m; docker info >/dev/null 2>&1 || return 1
+  m=$(docker ps -a --filter health=unhealthy --format '{{.Names}}'; docker ps -a --filter status=restarting --format '{{.Names}}'
+      docker ps -aq --filter status=exited --filter status=dead | xargs -r docker inspect -f '{{.Name}}={{.HostConfig.RestartPolicy.Name}}' 2>/dev/null | grep -E '=(always|unless-stopped)$')
+  [ -z "$m" ]; }
+c_disco()    { [ "$(df -P "$RAIZ" | awk 'NR==2{gsub("%","",$5); print $5}')" -lt 88 ]; }
+c_candado()  { [ ! -f "$CERT" ] || openssl x509 -checkend 1036800 -noout -in "$CERT" >/dev/null 2>&1; }
+c_respaldo() { [ -n "$(find "$B/respaldos" -maxdepth 2 -name base.sql.gz -mmin -1800 2>/dev/null | head -1)" ]; }
+c_fuera()    { [ ! -s "$RAIZ/comun/config/respaldo-fuera.env" ] || [ ! -s "$RAIZ/comun/respaldo-fuera/.ultimo" ] || [ $(( $(date +%s) - $(cat "$RAIZ/comun/respaldo-fuera/.ultimo") )) -lt 108000 ]; }
+c_tareas()   { local n; n=$(PGPASSWORD="$(benv POSTGRES_PASSWORD)" docker exec -e PGPASSWORD supabase-db psql -h 127.0.0.1 -U supabase_admin -d postgres -qAt \
+                 -c "select count(*) from pg_stat_activity where application_name ilike 'pg_cron%' or backend_type ilike 'pg_cron%'" 2>/dev/null </dev/null); [ "${n:-0}" -ge 1 ]; }
+c_relojes()  { [ "$(systemctl is-active ut-publicar.timer 2>/dev/null)" = active ] && [ "$(systemctl is-active ut-respaldo.timer 2>/dev/null)" = active ]; }
+# clave | qué es | qué pasa cuando falla
+PRUEBAS=(
+  "web|La web (unitytech.uy)|no abre"
+  "olumi|La app de Olumi|no abre"
+  "ondi|La app de Ondi|no abre"
+  "kliva|La web de Kliva|no abre"
+  "cuentas|Las cuentas|no responden: nadie puede entrar a las apps"
+  "datos|Los datos de las apps|no responden: las apps no pueden leer ni guardar"
+  "archivos|Las fotos y archivos|no responden"
+  "funcion|Las funciones del servidor (cobros, WhatsApp, invitaciones)|no responden"
+  "servicios|Los servicios del servidor|hay alguno caído o enfermo"
+  "disco|El disco|se está llenando (más del 88 %)"
+  "candado|El candado (https)|vence en menos de 12 días y no se renovó solo"
+  "respaldo|El respaldo de la base|no salió en las últimas 30 horas"
+  "fuera|La copia de los respaldos fuera del servidor|no salió en las últimas 30 horas"
+  "tareas|Las tareas automáticas de la base|están paradas"
+  "relojes|La publicación automática y el respaldo de cada noche|alguno de los dos relojes está parado"
+)
+
+ver() { local n=0 linea k que falla
+  for linea in "${PRUEBAS[@]}"; do IFS='|' read -r k que falla <<< "$linea"
+    if "c_$k"; then printf '  bien   %s\n' "$que"; else printf '  FALLA  %s: %s\n' "$que" "$falla"; n=$((n+1)); fi; done
+  [ "$n" = 0 ] && echo "Todo anda." || echo "Fallando: $n."
+  if [ "$(systemctl is-active ut-vigia.timer 2>/dev/null)" = active ]; then echo "Reloj: mirando cada 5 minutos (última vuelta: $([ -s "$D/ultima" ] && date -d "@$(cat "$D/ultima")" '+%d/%m %H:%M' || echo 'todavía ninguna'))"; else echo "Reloj: apagado (se prende con: ut vigia instalar)"; fi
+  if [ -z "$PARA" ]; then echo "Avisos por correo: apagados (se prenden con: ut vigia avisar tu@correo.com)"
+  elif [ -z "$(fenv SMTP_PASS)" ]; then echo "Avisos por correo: a $PARA, pero todavía no pueden salir (falta: ut clave SMTP_PASS)"
+  else echo "Avisos por correo: a $PARA"; fi
+  [ "$n" = 0 ]; }
+
+# estado por prueba:  clave=fallas seguidas|desde cuándo está caída (0 = no)|último aviso|veces seguidas que anduvo estando caída
+vuelta() {
+  local ahora n=0 linea k que falla f visto rec b nuevo="" cayo="" volvio="" sigue="" asunto cuerpo
+  ahora=$(date +%s); puede && vaciar_cola
+  for linea in "${PRUEBAS[@]}"; do IFS='|' read -r k que falla <<< "$linea"
+    IFS='|' read -r f visto rec b <<< "$(grep -m1 "^$k=" "$E" | cut -d= -f2-)"; f=${f:-0}; visto=${visto:-0}; rec=${rec:-0}; b=${b:-0}
+    if "c_$k"; then f=0
+      if [ "$visto" != 0 ]; then b=$((b+1)); if [ "$b" -ge 2 ]; then volvio="$volvio  · $que (estuvo sin andar desde $(date -d "@$visto" '+%d/%m %H:%M'))\n"; anotar "volvió: $que"; visto=0; rec=0; b=0; else n=$((n+1)); fi; fi
+    else f=$((f+1)); b=0; n=$((n+1))
+      if [ "$visto" = 0 ] && [ "$f" -ge 2 ]; then cayo="$cayo  · $que: $falla\n"; anotar "cayó: $que: $falla"; visto=$ahora; rec=$ahora
+      elif [ "$visto" != 0 ] && [ $((ahora - rec)) -ge 21600 ]; then sigue="$sigue  · $que: $falla (desde $(date -d "@$visto" '+%d/%m %H:%M'))\n"; rec=$ahora; fi
+    fi
+    nuevo="$nuevo$k=$f|$visto|$rec|$b\n"
+  done
+  printf '%b' "$nuevo" > "$E.nuevo" && mv "$E.nuevo" "$E"; echo "$ahora" > "$D/ultima"; echo "$n" > "$D/fallando"
+  if [ -n "$cayo$volvio$sigue" ] && puede; then
+    if [ -n "$cayo" ]; then asunto="[Unity Tech] Algo se cayó en el servidor"; elif [ -n "$sigue" ]; then asunto="[Unity Tech] Sigue sin andar"; else asunto="[Unity Tech] Ya volvió a andar"; fi
+    cuerpo="Aviso del servidor de Unity Tech, $(date '+%d/%m/%Y %H:%M').\n\n"
+    [ -n "$cayo" ] && cuerpo="${cuerpo}DEJÓ DE ANDAR:\n$cayo\n"
+    [ -n "$sigue" ] && cuerpo="${cuerpo}SIGUE SIN ANDAR:\n$sigue\n"
+    [ -n "$volvio" ] && cuerpo="${cuerpo}VOLVIÓ A ANDAR:\n$volvio\n"
+    [ -n "$cayo$sigue" ] && cuerpo="${cuerpo}Qué hacer: entrar a la consola del servidor (Hostinger, «Consola web») y escribir:  ut revisar\nAhí dice qué falta. Si no se entiende, pasarle ese resultado a Claude.\n"
+    printf '%b' "$cuerpo" | mandar_o_cola "$asunto"
+  fi
+  [ -f "$D/historia.log" ] && [ "$(wc -l < "$D/historia.log")" -gt 600 ] && { tail -400 "$D/historia.log" > "$D/historia.tmp" && mv "$D/historia.tmp" "$D/historia.log"; }
+  [ -f "$D/correo.err" ] && [ "$(wc -l < "$D/correo.err")" -gt 200 ] && { tail -100 "$D/correo.err" > "$D/correo.tmp" && mv "$D/correo.tmp" "$D/correo.err"; }
+  return 0
+}
+
+case "${1:-ver}" in
+  ver) ver;;
+  vuelta) vuelta;;
+  avisar) c=${2:-}; [ -n "$c" ] || { echo "Decí a qué correo: ut vigia avisar tu@correo.com"; exit 1; }
+    c=$(printf '%s' "$c" | tr -d ' '); IFS=, read -ra L <<< "$c"
+    for x in "${L[@]}"; do [[ "$x" =~ ^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$ ]] || { echo "«$x» no parece un correo. No cambié nada."; exit 1; }; done
+    printf "PARA='%s'\n" "$c" > "$CFG"; chmod 600 "$CFG"; PARA=$c; echo "Avisos por correo: a $PARA"
+    if ! puede; then echo "Todavía no pueden salir: falta cargar la contraseña del correo (ut clave SMTP_PASS). Cuando esté, repetí: ut vigia avisar $c"; exit 0; fi
+    if printf 'Este es un correo de prueba del vigía del servidor de Unity Tech.\nSi lo estás leyendo, los avisos de caídas van a llegar a esta casilla.\n\nMira cada 5 minutos que anden la web, las apps, las cuentas, los datos, los respaldos y el candado.\nAvisa cuando algo falla 10 minutos seguidos y cuando vuelve.\n' | mandar "[Unity Tech] Prueba del vigía"
+    then anotar "correo de prueba mandado a $PARA"; echo "Correo de prueba mandado. Fijate que haya llegado (mirá también en «no deseado»)."
+    else echo "No pude mandar el correo de prueba: $(tail -1 "$D/correo.err" 2>/dev/null | cut -c1-160)"; exit 1; fi;;
+  callar) rm -f "$CFG" "$D"/cola/* 2>/dev/null; echo "Avisos por correo: apagados. El vigía sigue mirando y anotando.";;
+  historia) [ -s "$D/historia.log" ] && tail -40 "$D/historia.log" || echo "Todavía no pasó nada.";;
+  instalar)
+    cat > /etc/systemd/system/ut-vigia.service <<U
+[Unit]
+Description=Unity Tech: vigía (mira que todo ande y avisa por correo)
+[Service]
+Type=oneshot
+ExecStart=$RAIZ/comun/bin/ut-vigia vuelta
+TimeoutStartSec=240
+U
+    cat > /etc/systemd/system/ut-vigia.timer <<'U'
+[Unit]
+Description=Unity Tech: vigía cada 5 minutos
+[Timer]
+OnBootSec=4min
+OnUnitActiveSec=5min
+AccuracySec=20s
+[Install]
+WantedBy=timers.target
+U
+    systemctl daemon-reload; systemctl enable --now ut-vigia.timer >/dev/null 2>&1 && echo "vigía: mirando cada 5 minutos" || { echo "vigía: no pude prender el reloj"; exit 1; };;
+  *) sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//';;
+esac

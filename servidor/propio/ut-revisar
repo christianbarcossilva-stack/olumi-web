@@ -44,6 +44,19 @@ sistema() { tit "Sistema"
   dato "Docker ocupa: $(docker system df --format '{{.Type}} {{.Size}} (recuperable {{.Reclaimable}})' 2>/dev/null | tr '\n' ';')"
   for t in ut-publicar.timer ut-respaldo.timer; do [ "$(systemctl is-active $t 2>/dev/null)" = active ] && ok "$t activo (próxima: $(systemctl show $t -p NextElapseUSecRealtime --value | cut -d' ' -f2-3))" || mal "$t no está activo"; done
   local fr; fr=$(systemctl --failed --no-legend --plain 2>/dev/null | awk '{print $1}' | tr '\n' ' '); [ -z "$fr" ] && ok "ningún servicio del sistema fallado" || ojo "servicios fallados: $fr"
+  local vg=$RAIZ/comun/vigia vu vf vp
+  if [ "$(systemctl is-active ut-vigia.timer 2>/dev/null)" = active ]; then
+    vu=$(cat "$vg/ultima" 2>/dev/null || echo 0); vf=$(cat "$vg/fallando" 2>/dev/null || echo 0); vp=$(grep -m1 '^PARA=' "$RAIZ/comun/config/vigia.env" 2>/dev/null | cut -d= -f2- | tr -d "'")
+    if [ "$vu" = 0 ]; then ojo "el vigía está prendido pero todavía no dio la primera vuelta"
+    elif [ $(( $(date +%s) - vu )) -lt 900 ]; then ok "vigía: mira cada 5 minutos (última vuelta hace $(( ($(date +%s) - vu) / 60 )) min)"
+    else mal "el vigía no da una vuelta hace $(( ($(date +%s) - vu) / 60 )) minutos"; fi
+    [ "$vf" = 0 ] || ojo "el vigía ve algo fallando ahora ($vf; cuáles: ut vigia)"
+    if [ -z "$vp" ]; then ojo "el vigía mira y anota pero no avisa a nadie: falta decirle a qué correo (ut vigia avisar tu@correo.com)"
+    elif ! grep -qE "^SMTP_PASS='.+'" "$B/config/funciones.env" 2>/dev/null; then ojo "el vigía tiene a quién avisar ($vp) pero no puede mandar correos: falta ut clave SMTP_PASS"
+    else ok "el vigía avisa por correo a $vp"; fi
+    [ -z "$(ls -A "$vg/cola" 2>/dev/null)" ] || ojo "el vigía tiene $(ls "$vg/cola" | wc -l) avisos sin poder mandar (por qué: tail -3 $vg/correo.err)"
+    command -v python3 >/dev/null || mal "falta python3: el vigía no puede mandar correos (apt-get install -y python3-minimal)"
+  else ojo "nadie avisa si algo se cae: el vigía no está prendido (ut vigia instalar)"; fi
 }
 
 red() { tit "Red y seguridad"
