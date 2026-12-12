@@ -31,6 +31,22 @@ docker run -d --name "$N" --network none --memory 2g "${M[@]}" \
   -e PGDATABASE=postgres -e POSTGRES_DB=postgres -e JWT_SECRET="$(head -c 40 /dev/urandom | base64 | tr -dc A-Za-z0-9)" -e JWT_EXP=3600 \
   "$IMG" postgres -c config_file=/etc/postgresql/postgresql.conf -c log_min_messages=fatal >/dev/null || { echo "No pude levantar la base de prueba."; exit 1; }
 pp() { docker exec -i "$N" psql -h 127.0.0.1 -U supabase_admin -d postgres -qAt "$@"; }
+# Lo que hay que hacerle a una base recién creada ANTES de cargarle un respaldo: está explicado en antes-de-restaurar.sql
+PRE=$B/antes-de-restaurar.sql; [ -s "$PRE" ] || { echo "Falta $PRE (se baja con: ut actualizar)"; exit 1; }
+preparar_destino() { cat "$PRE"; }
+IMG=$(docker inspect -f '{{.Config.Image}}' supabase-db 2>/dev/null) || { echo "No encuentro la base (supabase-db)."; exit 1; }
+docker rm -f -v "$N" >/dev/null 2>&1
+CL=$(head -c 48 /dev/urandom | base64 | tr -dc A-Za-z0-9 | head -c 28)
+M=(); while read -r o d; do [ -n "$o" ] && M+=(-v "$o:$d:ro"); done < <(docker inspect -f '{{range .Mounts}}{{if eq .Type "bind"}}{{.Source}} {{.Destination}}{{"\n"}}{{end}}{{end}}' supabase-db | grep ' /docker-entrypoint-initdb.d/')
+# la llave de la bóveda que viaja en el respaldo: sin ella la bóveda restaurada no se puede leer
+if [ -s "$R/llave-boveda.tar.gz" ]; then mkdir -p "$T/custom"; tar xzf "$R/llave-boveda.tar.gz" -C "$T/custom" --strip-components=1 && M+=(-v "$T/custom:/etc/postgresql-custom"); fi
+
+echo "== Levanto una base de prueba aparte (sin red, se borra al terminar)"
+docker run -d --name "$N" --network none --memory 2g "${M[@]}" \
+  -e POSTGRES_HOST=/var/run/postgresql -e PGPORT=5432 -e POSTGRES_PORT=5432 -e PGPASSWORD="$CL" -e POSTGRES_PASSWORD="$CL" \
+  -e PGDATABASE=postgres -e POSTGRES_DB=postgres -e JWT_SECRET="$(head -c 40 /dev/urandom | base64 | tr -dc A-Za-z0-9)" -e JWT_EXP=3600 \
+  "$IMG" postgres -c config_file=/etc/postgresql/postgresql.conf -c log_min_messages=fatal >/dev/null || { echo "No pude levantar la base de prueba."; exit 1; }
+pp() { docker exec -i "$N" psql -h 127.0.0.1 -U supabase_admin -d postgres -qAt "$@"; }
 # Lo que hay que hacerle a una base recién creada ANTES de cargarle un respaldo (lo mismo hace restaurar.sh):
 #  1. La imagen trae tablas viejas de cuentas (auth) y de archivos (storage): con ellas puestas, los usuarios del respaldo
 #     no entran (les faltan columnas). Se sacan esos dos esquemas enteros y el respaldo los crea como estaban.
@@ -63,7 +79,7 @@ t0=$(date +%s)
 zcat "$R/base.sql.gz" | pp -v ON_ERROR_STOP=0 > "$T/carga.log" 2>&1
 echo "   cargado en $(( $(date +%s) - t0 )) s"
 # lo que ya trae una base recién creada (roles, esquemas, extensiones) da «ya existe»: es esperable. Lo demás, no.
-grep -E '^(ERROR|FATAL|psql:.*(ERROR|FATAL))' "$T/carga.log" | grep -viE 'already exists|ya existe|cannot be dropped|current user cannot|role ".*" does not exist, skipping|must be (owner|superuser)|permission denied to (alter|create) (role|database)|is reserved|Non-superusers|multiple primary keys' > "$T/errores.txt" || true
+grep -E '^(ERROR|FATAL|psql:.*(ERROR|FATAL))' "$T/carga.log" | grep -viE 'already exists|ya existe|cannot be dropped|current user cannot|role ".*" does not exist, skipping|must be (owner|superuser)|permission denied to (alter|create) (role|database)|is reserved|Non-superusers|multiple primary keys|unique constraint "migrations_pkey"' > "$T/errores.txt" || true   # migrations_pkey: filas de fábrica de supabase_functions que ya estaban, iguales
 E=$(wc -l < "$T/errores.txt")
 [ "$E" = 0 ] && echo "   sin errores de carga (fuera de los «ya existe» esperables: $(grep -ciE 'already exists' "$T/carga.log"))" || { echo "   $E errores de carga para mirar:"; sed -E 's/^psql:[^:]*:[0-9]+: //' "$T/errores.txt" | sort | uniq -c | sort -rn | head -8 | cut -c1-170 | sed 's/^/     /'; }
 
@@ -88,6 +104,6 @@ pe=0; if [ "$pv" = "$pr" ] && [ "$tv" = "$tr_" ]; then echo "   permisos: iguale
 else pe=1; echo "   PERMISOS DISTINTOS: funciones para el visitante $pr (viva: $pv) · tablas $tr_ (viva: $tv)"; fi
 V=$(pp </dev/null -c "select count(*)||' secretos, '||count(*) filter (where decrypted_secret is not null)||' se pueden leer' from vault.decrypted_secrets" 2>&1 | tail -1)
 echo "   bóveda restaurada: $V"
-echo "   tareas programadas restauradas: $(pp </dev/null -c "select count(*) from cron.job" 2>/dev/null || echo 0) (si da 0: después de restaurar hay que correr funciones.sh y ajustar.sh, que las crean)"
+echo "   tareas programadas restauradas: $(pp </dev/null -c "select count(*) from cron.job" 2>/dev/null || echo 0)"
 if [ "$E" = 0 ] && [ "$di" = 0 ] && [ "$fa" = 0 ] && [ "$pe" = 0 ]; then echo "ENSAYO BIEN: el respaldo se puede restaurar entero."; exit 0
 else echo "ENSAYO CON OBSERVACIONES: mirar arriba."; exit 1; fi

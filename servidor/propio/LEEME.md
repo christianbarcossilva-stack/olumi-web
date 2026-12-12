@@ -60,7 +60,21 @@ Adentro de cada producto, siempre lo mismo:
 | `endurecer.sh` | La puerta de entrada (`/base`): panel cerrado, topes por IP, archivos subidos sin ejecutar código. |
 | `funciones.sh` + `funciones/` | Las funciones del servidor y las tareas programadas. |
 | `archivos.sh` | Trae los archivos subidos que quedaron en Supabase (cuando se destrabe, el 3/1). |
-| `respaldar.sh` | El respaldo de cada noche: base, archivos, claves y la llave de la bóveda. |
+| `respaldar.sh` | El respaldo de cada noche: base, archivos, claves, la llave de la bóveda y cuántas filas tenía cada tabla. |
+| `probar-respaldo.sh` | **Ensayo de restauración**: carga un respaldo en una base de prueba aparte, compara tabla por tabla y permisos, y la borra. Correrlo cada tanto. |
+| `antes-de-restaurar.sql` | Los dos pasos previos sin los que una restauración sale mal (ver abajo). |
+
+## Restaurar la base desde un respaldo (ensayado el 12/12/2026 con `probar-respaldo.sh`)
+El respaldo (`base/respaldos/FECHA/`) trae `base.sql.gz`, `archivos.tar.gz`, `config.tar.gz`, `llave-boveda.tar.gz` y `filas.txt`.
+1. Servidor con `preparar.sh` corrido y los archivos de la base bajados (`base/instalar.sh` los baja), **sin arrancar los servicios**.
+2. Poner las claves del respaldo: `tar xzf config.tar.gz -C /srv/unitytech/base` (son las de siempre: las apps no cambian).
+3. Poner la llave de la bóveda en `/etc/postgresql-custom` de la base (`llave-boveda.tar.gz`) **antes** del primer arranque.
+4. Arrancar **solo la base** (`docker compose up -d db`).
+5. Correrle `antes-de-restaurar.sql`. Sin esto: los usuarios no se restauran y todo queda abierto para el visitante.
+6. Cargar `base.sql.gz` (los «ya existe» son esperables) y comparar con `filas.txt`.
+7. Descomprimir `archivos.tar.gz` en `stack/volumes/`.
+8. Arrancar todo, y correr `endurecer.sh`, `funciones.sh` y `ajustar.sh`. Terminar con `ut revisar` (0 FALTA).
+Lo que el ensayo comprueba: pasos 5 y 6 (datos, usuarios, permisos, tareas programadas). Los demás pasos **no se ensayaron en otro servidor**.
 
 ## Llevar un producto a otro servidor
 1. En el servidor nuevo: `curl -fsSL https://raw.githubusercontent.com/christianbarcossilva-stack/olumi-web/main/servidor/propio/preparar.sh | bash`.
