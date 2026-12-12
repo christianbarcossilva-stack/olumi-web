@@ -622,6 +622,14 @@ th{font-size:12.5px}
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const CFG = window.OLUMI_CONFIG || {};
+// Vuelta de un correo de la cuenta (confirmar, recuperar la contraseña): se mira acá, antes de que la librería de la base lea y limpie la dirección.
+// tipo: «recovery», «signup», «invite»… cuando trae la sesión · mal: el enlace venció o ya se usó (#error=… o ?error=…)
+const VUELTA = (() => { const v = { tipo: '', mal: '' }; try { const h = new URLSearchParams((location.hash || '').replace(/^#/, '')), q = new URLSearchParams(location.search), de = k => h.get(k) || q.get(k) || '';
+    if (de('error') || de('error_code') || de('error_description')) { v.mal = [de('error_code') || de('error'), de('error_description')].join(' ').trim() || 'error';
+      for (const k of ['error', 'error_code', 'error_description']) q.delete(k); const s = q.toString(); history.replaceState(null, '', location.pathname + (s ? '?' + s : '')); }   // se saca de la dirección: recargar no lo vuelve a mostrar
+    else if (h.get('access_token')) v.tipo = h.get('type') || ''; } catch (e) {} return v; })();
+// con un enlace de «recuperar la contraseña» (o una invitación) hay que elegir la contraseña antes de entrar
+let RECUP = VUELTA.tipo === 'recovery' || VUELTA.tipo === 'invite';
 const SB = window.supabase && CFG.supabaseUrl ? window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }) : null;
 const HERE = location.origin + location.pathname;
 /* Entrar con Google: el botón aparece solo cuando el proveedor está prendido en Supabase */
@@ -754,6 +762,8 @@ async function fnError(nombre, err, noEsta) { const c = err && err.context, st =
   if (m) return m; tecnico(nombre + ' · ' + (st || 'sin respuesta'), err);
   return !st ? 'No se pudo llegar al servidor de Ondi. Revisá la conexión y probá de nuevo.' : st === 401 ? 'Tu sesión venció. Entrá de nuevo.' : st === 429 ? 'Demasiados pedidos seguidos. Esperá un minuto y probá de nuevo.' : st === 404 && noEsta ? noEsta : NO_CONECTA; }
 
+if (VUELTA.mal) { tecnico('enlace del correo', VUELTA.mal); S.msg = /expired|invalid|otp|denied/i.test(VUELTA.mal) ? 'Ese enlace ya venció o ya se usó. Pedí uno nuevo con «Olvidé mi contraseña».' : 'No se pudo entrar con ese enlace. Probá de nuevo.'; }
+
 /* ---------- entrada ---------- */
 function authView() {
   const m = S.msg ? `<div class="err" role="alert">${esc(S.msg)}</div>` : '', i = S.info ? `<div class="okmsg">${esc(S.info)}</div>` : '';
@@ -771,7 +781,7 @@ function authView() {
   else if (S.auth === 'forgot') b = `<div><h1>Elegir una contraseña nueva</h1><p class="muted">Te mandamos un enlace por email.</p></div><form class="form" data-f="forgot">${em}${m}<button class="btn pri full" type="submit">Mandar el enlace</button></form><div class="links"><button class="lnk" data-a="login">Volver</button></div>`;
   else if (S.auth === 'check') b = `<h1>Revisá tu email</h1><p class="muted">Te mandamos un enlace para confirmar la cuenta. Abrilo y volvés acá solo${CODE ? ', con el código guardado' : ''}.</p><button class="btn full" data-a="login">Ya lo confirmé</button>`;
   else if (S.auth === 'sent') b = `<h1>Revisá tu email</h1><p class="muted">Si ese email tiene cuenta, te llegó un enlace para elegir la contraseña nueva.</p><button class="btn full" data-a="login">Volver a entrar</button>`;
-  else if (S.auth === 'setpass') b = `<h1>Elegí tu contraseña</h1><form class="form" data-f="setpass"><label class="fld">Contraseña nueva<input id="a_pass" type="password" autocomplete="new-password" minlength="6" required></label>${m}<button class="btn pri full" type="submit">Guardar y entrar</button></form>`;
+  else if (S.auth === 'setpass') b = `<h1>Elegí tu contraseña</h1><form class="form" data-f="setpass"><label class="fld">Contraseña nueva<input id="a_pass" type="password" autocomplete="new-password" minlength="6" required></label>${m}<button class="btn pri full" type="submit">Guardar y entrar</button></form><div class="links"><button class="lnk" data-a="logout">Salir</button></div>`;
   else if (S.auth === 'start') b = `<div><h1>¿Cómo vas a usar Ondi?</h1><p class="muted">Entraste como ${esc(S.user.email)}.</p></div>${m}
     ${S.miSol ? `<div class="okmsg"><b>Tu pedido de acceso está en revisión.</b> Lo mandaste ${esc(fmtD(S.miSol.created_at))}. Cuando te den acceso, entrás directo con esta cuenta.</div>` : ''}
     <div class="choice">${(S.otras || []).map(o => `<button data-a="sumar" data-o="${esc(o.org_id)}"><b>Usar ${esc(o.name)} en Ondi</b><span>Tu empresa ya existe: la sumás con un clic.</span></button>`).join('')}<button data-a="neworg"><b>Soy una empresa instaladora</b><span>Doy de alta a mis clientes, armo sus maquetas y los monitoreo.</span></button>
@@ -801,9 +811,11 @@ async function boot() {
   if (!SB) return showAuth('login');
   const { data: { session } } = await SB.auth.getSession();
   if (!session && location.hash === '#demo') return demoEntrar();
+  if (!session && VUELTA.tipo && !S.msg) { const ini = await SB.auth.initialize(); VUELTA.tipo = ''; RECUP = false;   // el enlace traía una sesión y no se pudo abrir
+    S.msg = ini && ini.error && /fetch|network|Load failed/i.test(ini.error.message || '') ? errTxt(ini.error) : 'Ese enlace ya venció o ya se usó. Pedí uno nuevo con «Olvidé mi contraseña».'; if (ini && ini.error) tecnico('enlace del correo', ini.error); }
   if (!session) return showAuth(S.auth === 'check' ? 'check' : 'login', S.msg);
   S.user = session.user;
-  if (/type=recovery/.test(location.hash)) return showAuth('setpass');
+  if (RECUP) return showAuth('setpass');   // se queda acá hasta guardar la contraseña nueva (la librería ya limpió la dirección, por eso no se mira ahí)
   if (CODE && !ls.get('ondi.used.' + CODE)) { try { await joinCode(CODE); ls.set('ondi.used.' + CODE, '1'); toast('Listo: te sumamos con el código ' + CODE); } catch (e) { S.msg = errTxt(e); } history.replaceState(null, '', location.pathname); }
   const [emp, accs, sup] = await Promise.all([SB.rpc('ondi_mis_empresas'), SB.rpc('ondi_mis_accesos'), SB.rpc('ondi_soy_super')]);
   S.falta = accs.error && faltaSQL(accs.error) ? '1.0' : ''; S.falta12 = !!(emp.error && faltaSQL(emp.error)); S.super = !sup.error && !!sup.data;
@@ -819,6 +831,7 @@ async function boot() {
   if (QR) { let c = S.ctxs.find(x => x.kind === 'acc' && x.site === QR.site); if (!c) { const r = await SB.from('ondi_sites').select('org_id').eq('id', QR.site).limit(1); c = !r.error && r.data[0] && S.ctxs.find(x => x.kind === 'org' && x.org === r.data[0].org_id); } if (c) S.ctx = c; else { QR = null; try { sessionStorage.removeItem('ondi.qr'); } catch (e) {} setTimeout(() => toast('Ese código es de un cliente al que tu usuario no tiene acceso.'), 900); } }
   ls.set('ondi.ctx', S.ctx.key);
   S.auth = null; await loadCtx();
+  if (S.msg) { const m = S.msg; S.msg = ''; setTimeout(() => toast(m), 600); }   // lo que quedó para avisar y no tuvo pantalla (un código que no sirvió, un enlace vencido con la sesión abierta)
 }
 async function loadCtx() { S.ped = null; S.pedN = 0; S.act = undefined; S.myRol = null; S.sites = []; S.site = null; S.claves = null; S.org = null; S.team = null; S.ajustes = null; S.tab = 'maqueta'; S.view = staff() ? 'panel' : 'clientes'; S.eq = {}; S.man = {};
   if (S.falta) return render();
@@ -1620,7 +1633,7 @@ document.addEventListener('submit', async e => { const f = e.target.closest('[da
       if (data.user && Array.isArray(data.user.identities) && !data.user.identities.length) { S.info = 'Ese email ya tiene cuenta: entrá con tu contraseña o usá "Olvidé mi contraseña".'; return showAuth('login'); }
       if (!data.session) return showAuth('check'); await boot(); }
     if (k === 'forgot') { const { error } = await SB.auth.resetPasswordForEmail(v('a_email'), { redirectTo: HERE }); if (error) throw error; showAuth('sent'); }
-    if (k === 'setpass') { const { error } = await SB.auth.updateUser({ password: $('#a_pass').value }); if (error) throw error; history.replaceState(null, '', location.pathname + location.search); S.auth = 'login'; await boot(); }
+    if (k === 'setpass') { const { error } = await SB.auth.updateUser({ password: $('#a_pass').value }); if (error) throw error; RECUP = false; history.replaceState(null, '', location.pathname + location.search); S.auth = 'login'; await boot(); toast('Contraseña nueva guardada'); }
     if (k === 'neworg') { let r = await SB.rpc('ondi_crear_empresa', { nombre: v('a_org'), my_name: myName() }); if (r.error && faltaSQL(r.error)) r = await SB.rpc('create_org', { org_name: v('a_org'), my_name: myName() }); if (r.error) throw r.error; ls.set('ondi.ctx', 'org:' + r.data); await boot(); }
     if (k === 'join') { await joinCode(v('a_code')); await boot(); }
     if (k === 'solic') { const r = await SB.from('ondi_solicitudes').insert({ email: S.user.email, nombre: v('s_nom'), empresa: v('s_emp'), instaladora: v('s_ins') || null, telefono: v('s_tel') || null, mensaje: v('s_msg') || null }); if (r.error) throw r.error; showAuth('solsent'); }
@@ -1779,7 +1792,7 @@ document.addEventListener('submit', async e => { const f = e.target.closest('[da
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.modal) { S.modal = null; render(); } });
 document.addEventListener('input', e => { if (e.target.id === 'sq') { S.sq = e.target.value; const pos = e.target.selectionStart; render(); const n = $('#sq'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } } });
 
-if (SB) SB.auth.onAuthStateChange(ev => { if (ev === 'PASSWORD_RECOVERY') showAuth('setpass'); if (ev === 'SIGNED_OUT' && !S.auth) location.reload(); });
+if (SB) SB.auth.onAuthStateChange(ev => { if (ev === 'PASSWORD_RECOVERY') { RECUP = true; if (S.auth !== 'setpass') showAuth('setpass'); } if (ev === 'SIGNED_OUT' && !S.auth) location.reload(); });
 boot().catch(e => showAuth('login', errTxt(e)));
 
 /* ---------- documentación de conexiones (racks, gabinetes, bocas, cables y fibras) ----------
