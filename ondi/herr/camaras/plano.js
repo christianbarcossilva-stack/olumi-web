@@ -1,9 +1,9 @@
 /* Ondi Cámaras · el plano: dibujo, herramientas y arrastres. Todo en metros; la vista pasa de metros a píxeles de pantalla.
    Convenciones de los editores conocidos: rueda = zoom, espacio o botón del medio = mover la vista, dos dedos = zoom y
    mover, Mayús = suma a la selección y endereza ángulos, Alt = sin imán. */
-import { DORI, RAD, ppmEn, pose as poseDe } from './optica.js';
-import { cobertura, bordes, esquinas, dentro, resumenArea, nivelEn as nivelCob } from './cobertura.js';
-import { camaraNueva, lenteDe, datosCam, nid, TIPOS_OBST, PERSONAS, VEHICULOS, patente, grados } from './estado.js';
+import { DORI, RAD, ppmEn, pose as poseDe } from './optica.js?v=3';
+import { cobertura, bordes, esquinas, dentro, resumenArea, nivelEn as nivelCob } from './cobertura.js?v=3';
+import { camaraNueva, lenteDe, datosCam, nid, TIPOS_OBST, PERSONAS, VEHICULOS, patente, grados } from './estado.js?v=3';
 
 const TAU = Math.PI * 2;
 const COLN = DORI.map(d => d.c);
