@@ -194,6 +194,8 @@ union all select 'fn_aut|'||count(*) from f where u
 union all select 'fn_public|'||count(*) from f where pub
 union all select 'fn_duenos|'||string_agg(distinct dueno, ',') from f
 union all select 'fn_huella|'||md5(string_agg(nombre||':'||a||u||s||pub, '|' order by nombre)) from f
+union all select 'fn_huella_n|'||md5(string_agg(nombre||':'||a||u||s||pub, '|' order by nombre)) from f where nombre not like 'auto\_%'
+union all select 'tb_huella_n|'||md5(string_agg(relname||':'||coalesce(a,'-')||':'||coalesce(u,'-')||':'||coalesce(col,'-'), '|' order by relname)) from t where relname not like 'auto\_%'
 union all select 'fn_anon_lista|'||coalesce(string_agg(nombre, '; ' order by nombre) filter (where a and nombre not like 'public\_%'),'') from f
 union all select 'tb_total|'||count(*) from t
 union all select 'tb_anon|'||count(*) from t where a is not null
@@ -222,8 +224,8 @@ SQL
   [ -z "$(v col_abierta)" ] && [ "$(v tb_col)" -ge 2 ] 2>/dev/null && ok "las columnas protegidas de empresas y miembros (plan, pago, rol) siguen protegidas" || mal "columnas protegidas abiertas en: $(v col_abierta) (un usuario podría cambiarse el plan o la fecha de pago de su empresa)"
   local hf=$B/permisos.huella
   if [ -f "$hf" ]; then
-    if [ "$(v fn_huella)" = "$(grep -m1 '^fn_huella=' "$hf" | cut -d= -f2)" ] && [ "$(v tb_huella)" = "$(grep -m1 '^tb_huella=' "$hf" | cut -d= -f2)" ]; then ok "los permisos son idénticos a la foto del $(grep -m1 '^fecha=' "$hf" | cut -d= -f2)"
-    else ojo "los permisos no son iguales a la foto del $(grep -m1 '^fecha=' "$hf" | cut -d= -f2): si no se cambiaron a propósito, correr base/permisos.sh"; fi; fi
+    if [ "$(v fn_huella_n)" = "$(grep -m1 '^fn_huella=' "$hf" | cut -d= -f2)" ] && [ "$(v tb_huella_n)" = "$(grep -m1 '^tb_huella=' "$hf" | cut -d= -f2)" ]; then ok "los permisos de las apps son idénticos a la foto del $(grep -m1 '^fecha=' "$hf" | cut -d= -f2)"
+    else ojo "los permisos de las apps no son iguales a la foto del $(grep -m1 '^fecha=' "$hf" | cut -d= -f2): si alguien agregó o cambió tablas o funciones a propósito, hay que actualizar la foto; si no, correr base/permisos.sh"; fi; fi
   dato "permisos por defecto de las funciones nuevas: $(v defp)"
 }
 
