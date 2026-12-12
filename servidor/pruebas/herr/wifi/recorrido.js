@@ -18,13 +18,17 @@ const SC = 'http://127.0.0.1:47800', post = (p, d) => fetch(SC + p, { method: 'P
   const geo = await p.evaluate(() => { const pi = OW.pisoActual(); return { paredes: pi.paredes, aberturas: pi.aberturas, aps: pi.aps.map(OW.apCalc) }; });
   await post('/_verdad', geo);
   // ---- conectar ----
+  // el botón de arriba: amarillo «Conectar» si el programa está abierto sin código, rojo solo si algo falla, verde conectado
+  const chip = () => p.evaluate(() => document.querySelector('#scannerPunto').className.replace('punto', '').trim() + ' · ' + document.querySelector('#scannerTxt').textContent);
+  await p.waitForFunction(() => /Conectar/.test(document.querySelector('#scannerTxt').textContent), null, { timeout: 8000 }).catch(() => {});
+  ok('arriba: con el programa abierto y sin código pide conectar (sin rojo)', /^warn · Conectar Ondi Scanner$/.test(await chip()), await chip());
   await p.keyboard.press('m'); await p.waitForSelector('#codigo', { timeout: 10000 });
   await p.fill('#codigo', '000000'); await p.click('form.codigo button'); await espera(600);
-  ok('un código equivocado no conecta', !(await p.evaluate(() => OW.scannerListo())));
+  ok('un código equivocado no conecta y arriba lo dice en rojo', !(await p.evaluate(() => OW.scannerListo())) && /^no · Código incorrecto$/.test(await chip()), await chip());
   await p.fill('#codigo', '123456'); await p.click('form.codigo button');
   await p.waitForFunction(() => OW.scannerListo(), null, { timeout: 8000 });
   await p.waitForFunction(() => /Intel/.test(document.querySelector('#panel').textContent), null, { timeout: 8000 });
-  ok('con el código conecta y muestra la placa wifi', true, await p.evaluate(() => OW.S.est.programa));
+  ok('con el código conecta, muestra la placa wifi y arriba queda en verde', /^ok · Ondi Scanner$/.test(await chip()), await p.evaluate(() => OW.S.est.programa) + ' · ' + await chip());
   // ---- caminar ----
   const camino = [[3, 8], [12, 8], [20, 9], [21, 5.1], [26, 3], [30, 5], [24, 6], [21, 5.1], [20, 10], [28, 11], [19, 15], [10, 11.5], [10, 13.5], [10, 16], [10, 12], [4, 10]], vel = 2.5;
   const t0 = Date.now() + 1500; let t = t0; const plan = camino.map(([x, y], i) => { if (i) t += Math.hypot(x - camino[i - 1][0], y - camino[i - 1][1]) / vel * 1000; return { x, y, t: Math.round(t) }; });
@@ -73,6 +77,7 @@ const SC = 'http://127.0.0.1:47800', post = (p, d) => fetch(SC + p, { method: 'P
   await p.keyboard.press('m');
   const aviso = async (modo, re) => { await post('/_modo', modo); return p.waitForFunction(r => new RegExp(r).test(document.querySelector('#panel').textContent), re, { timeout: 12000 }).then(() => true, () => false); };
   ok('Windows 11 sin ubicación: lo dice y explica cómo activarla', await aviso({ permiso: 'ubicacion' }, 'Windows no deja leer las redes.*Permitir que las aplicaciones de escritorio'));
+  ok('sin permiso, arriba queda en rojo', await p.waitForFunction(() => /punto no/.test(document.querySelector('#scannerPunto').className) && /Falta permiso/.test(document.querySelector('#scannerTxt').textContent), null, { timeout: 8000 }).then(() => true, () => false), await chip());
   ok('Mac sin Localización: lo dice y explica cómo darla', await aviso({ fuente: 'Mac', permiso: 'ubicacion' }, 'La Mac no deja ver las redes.*Localización'));
   ok('Mac que esconde los nombres (macOS 15.1): lo dice, cómo probar y qué se puede medir igual', await aviso({ fuente: 'Mac', permiso: 'oculto', sinNombres: true }, 'La Mac esconde los nombres.*macOS 15.1.*red conectada'));
   ok('Ondi Scanner viejo (sin la hora de cada red): avisa', await aviso({ viejo: true }, 'versión anterior'));

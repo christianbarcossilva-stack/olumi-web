@@ -21,6 +21,10 @@ im.save(${JSON.stringify(png)}); im.save(${JSON.stringify(pdf)})`]);
   await p.goto('http://127.0.0.1:8123/ondi/herr/wifi/'); await p.waitForFunction(() => window.OW && OW.E.p);
   await p.evaluate(() => OW.nuevoProyecto(false)); await espera(300);
   ok('proyecto nuevo: muestra cómo empezar', await p.isVisible('#vacio [data-a="subirPlano"]'));
+  // sin Ondi Scanner abierto no es un error: para predecir no hace falta (punto gris, no rojo)
+  await p.waitForFunction(() => /Medir con Ondi Scanner/.test(document.querySelector('#scannerTxt').textContent), null, { timeout: 8000 }).catch(() => {});
+  ok('arriba, sin Ondi Scanner abierto: «Medir con Ondi Scanner» con punto gris', await p.evaluate(() => document.querySelector('#scannerPunto').className.trim() === 'punto' && document.querySelector('#scannerTxt').textContent === 'Medir con Ondi Scanner'));
+  ok('el tema de arriba no tiene «Auto» y «Usala sin internet» va a la página de Ondi Wifi', await p.evaluate(() => !document.querySelector('.temas .ut-tema-auto') && !!document.querySelector('.temas ut-tema') && /\/ondi\/wifi\/#bajar$/.test(document.querySelector('#bajarApp').href) && !document.querySelector('#bajarApp').hidden));
   const caja = async () => p.locator('#cv').boundingBox();
   const clic = async (x, y, opc) => { const c = await caja(), [px, py] = await p.evaluate(([x, y]) => OW.aPantalla(x, y), [x, y]); await p.mouse.click(c.x + px, c.y + py, opc); };
   // ---- plano y escala ----

@@ -64,6 +64,16 @@ ok('SNR 5 dB: no alcanza ni el MCS 0', M.tasa(5, 20, 2).mbps === 0);
 // ---- isolínea ----
 { const rej = { x0: 0, y0: 0, nx: 3, ny: 2, res: 1 }, S = M.isolinea(rej, Float32Array.from([-60, -66, -72, -60, -66, -72]), -67);
   ok('isolínea de −67 entre las columnas de −66 y −72 (en x = 1,67 m)', S.length === 1 && cerca(S[0][0][0], 1.5 + 1 / 6, .001)); }
+// la curva que se dibuja: tramos unidos en líneas y sin la escalera de la grilla, sin correrse más de media celda
+{ const nx = 41, ny = 41, res = .25, rej = { x0: 0, y0: 0, nx, ny, res }, c = 5.2, desv = [];
+  for (const r of [4, 1, .6, .4]) { const V = new Float32Array(nx * ny); for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) V[j * nx + i] = -50 - 4 * Math.hypot((i + .5) * res - c, (j + .5) * res - c);
+    const L = M.isolineas(rej, V, -50 - 4 * r), cerr = L.length === 1 && L[0][0] + '' === L[0][L[0].length - 1] + ''; desv.push(cerr ? Math.max(...L[0].map(p => Math.abs(Math.hypot(p[0] - c, p[1] - c) - r))) : 9); }
+  ok('curva del requisito: un círculo sale en una sola línea cerrada y no se corre más de media celda', Math.max(...desv) < res / 2, desv.map(d => Math.round(d * 1000) + ' mm').join(', '));
+  const largo = l => l.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - l[i][0], p[1] - l[i][1]), 0), V = new Float32Array(48 * 32), rej2 = { x0: 0, y0: 0, nx: 48, ny: 32, res };
+  for (let j = 0; j < 32; j++) for (let i = 0; i < 48; i++) V[j * 48 + i] = (i + .5) > 1.6 * (j + .5) ? -60 : -80; // la sombra de una pared en diagonal: la señal cambia de golpe
+  const crudo = M.isolineas(rej2, V, -70, 0), suave = M.isolineas(rej2, V, -70), a = crudo[0], b = suave[0], recta = Math.hypot(a[a.length - 1][0] - a[0][0], a[a.length - 1][1] - a[0][1]);
+  ok('la sombra de una pared en diagonal ya no sale en escalera (mismas puntas)', crudo.length === 1 && suave.length === 1 && largo(a) / recta > 1.05 && largo(b) / recta < 1.01 && a[0] + '' === b[0] + '' && a[a.length - 1] + '' === b[b.length - 1] + '',
+    'escalera ' + Math.round((largo(a) / recta - 1) * 1000) / 10 + ' % más larga que la recta → ' + Math.round((largo(b) / recta - 1) * 1000) / 10 + ' %'); }
 
 // ---- lo medido ----
 ok('misma radio: UniFi cambia el primer byte, Meraki los últimos bits', M.claveRadio('74:83:C2:AA:BB:CC', '5', 36) === M.claveRadio('7A:83:C2:AA:BB:CC', '5', 36) && M.claveRadio('E0:55:3D:11:22:A0', '5', 36) === M.claveRadio('E0:55:3D:11:22:A3', '5', 36));

@@ -203,6 +203,43 @@ M.isolinea = function (rej, v, u) {
   }
   return S;
 };
+// la misma curva, pero en líneas seguidas y sin los escalones de la grilla (Chaikin): donde la señal cambia de golpe (la
+// sombra de una pared) la curva seguía las celdas en escalera. Se corre menos de media celda, muy por debajo del margen
+// del modelo. Cada punto de corte se nombra por el lado de la grilla donde cae, así unir los tramos es directo.
+// Devuelve líneas [[x, y], …] en metros; las cerradas terminan en su primer punto.
+M.isolineas = function (rej, v, u, pasadas = 2) {
+  const { nx, ny, res, x0, y0 } = rej, NH = nx * ny, px = new Float64Array(4 * NH), a1 = new Int32Array(2 * NH).fill(-1), a2 = new Int32Array(2 * NH).fill(-1), sa = [], sb = [];
+  // lados: horizontal j*nx+i entre los nodos (i,j) y (i+1,j); vertical NH+j*nx+i entre (i,j) y (i,j+1)
+  const corte = (id, i, j, di, dj, va, vb) => { const t = (u - va) / (vb - va); px[2 * id] = x0 + (i + .5 + di * t) * res; px[2 * id + 1] = y0 + (j + .5 + dj * t) * res; return id; };
+  const tramo = (p, q) => { const s = sa.length; sa.push(p); sb.push(q); if (a1[p] < 0) a1[p] = s; else a2[p] = s; if (a1[q] < 0) a1[q] = s; else a2[q] = s; };
+  for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
+    const a = v[j * nx + i], b = v[j * nx + i + 1], d = v[(j + 1) * nx + i], e = v[(j + 1) * nx + i + 1];
+    if (a !== a || b !== b || d !== d || e !== e) continue;
+    const k = (a >= u ? 8 : 0) | (b >= u ? 4 : 0) | (e >= u ? 2 : 0) | (d >= u ? 1 : 0); if (k === 0 || k === 15) continue;
+    const ar = () => corte(j * nx + i, i, j, 1, 0, a, b), ab = () => corte((j + 1) * nx + i, i, j + 1, 1, 0, d, e), iz = () => corte(NH + j * nx + i, i, j, 0, 1, a, d), de = () => corte(NH + j * nx + i + 1, i + 1, j, 0, 1, b, e);
+    if (k === 5) { tramo(iz(), ar()); tramo(ab(), de()); } else if (k === 10) { tramo(iz(), ab()); tramo(ar(), de()); }
+    else { const T = { 1: [iz, ab], 2: [ab, de], 3: [iz, de], 4: [ar, de], 6: [ar, ab], 7: [iz, ar], 8: [iz, ar], 9: [ar, ab], 11: [ar, de], 12: [iz, de], 13: [ab, de], 14: [iz, ab] }[k]; tramo(T[0](), T[1]()); }
+  }
+  const usado = new Uint8Array(sa.length), L = [], otro = (s, id) => sa[s] === id ? sb[s] : sa[s], sig = (id, s) => a1[id] === s ? a2[id] : a1[id];
+  for (let s0 = 0; s0 < sa.length; s0++) { if (usado[s0]) continue; usado[s0] = 1;
+    let id = sb[s0], s = s0, cerrada = false; const ade = [id];
+    for (;;) { const n = sig(id, s); if (n < 0) break; if (usado[n]) { cerrada = n === s0; break; } usado[n] = 1; id = otro(n, id); s = n; ade.push(id); }
+    let ids = ade;
+    if (cerrada) ids.pop(); // el último corte es el primero del tramo s0: ya está
+    else { const atr = [sa[s0]]; id = sa[s0]; s = s0; for (;;) { const n = sig(id, s); if (n < 0 || usado[n]) break; usado[n] = 1; id = otro(n, id); s = n; atr.push(id); } ids = atr.reverse().concat(ade); }
+    if (cerrada) ids.unshift(sa[s0]);
+    let p = ids.map(c => [px[2 * c], px[2 * c + 1]]);
+    // primero un promedio corto (±2 cortes, menos en las puntas; las curvas chicas no, para que no se achiquen): saca la
+    // escalera; después Chaikin redondea
+    const w0 = !pasadas ? 0 : p.length >= 40 ? 2 : p.length >= 16 ? 1 : 0;
+    if (w0 > 0) { const m = p.length; p = p.map((q, i) => { const w = cerrada ? w0 : Math.min(w0, i, m - 1 - i); if (!w) return q; let x = 0, y = 0;
+      for (let k = -w; k <= w; k++) { const r = p[(i + k + m) % m]; x += r[0]; y += r[1]; } return [x / (2 * w + 1), y / (2 * w + 1)]; }); }
+    for (let n = 0; n < pasadas && p.length > 2; n++) { const m = p.length, q = cerrada ? [] : [p[0]];
+      for (let i = 0; i < (cerrada ? m : m - 1); i++) { const A = p[i], B = p[(i + 1) % m]; q.push([A[0] * .75 + B[0] * .25, A[1] * .75 + B[1] * .25], [A[0] * .25 + B[0] * .75, A[1] * .25 + B[1] * .75]); }
+      if (!cerrada) q.push(p[m - 1]); p = q; }
+    L.push(cerrada ? p.concat([p[0]]) : p); }
+  return L;
+};
 
 /* ======================================================================
    Lo medido

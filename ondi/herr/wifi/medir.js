@@ -13,13 +13,17 @@ OW.puente = () => window.OndiPuente || null;
 OW.chequearScanner = async function () {
   const P = OW.puente(); if (!P) { S.est = { abierto: false, sinPuente: true }; OW.pintarScanner && OW.pintarScanner(); return S.est; }
   try { S.est = await P.estado(); } catch (e) { S.est = { abierto: false }; }
+  if (S.est && S.est.emparejado) S.codigoMal = S.codigoProbado = false;
   OW.pintarScanner && OW.pintarScanner(); return S.est;
 };
 OW.scannerListo = () => !!(S.est && S.est.abierto && S.est.emparejado);
+// el programa está abierto pero no acepta el código: el que estaba guardado ya no sirve (Ondi Scanner se abrió de nuevo
+// con otro) o el que se acaba de poner está mal. Eso sí es un error; no haber puesto nunca un código, no.
+OW.codigoCambio = () => { if (S.codigoMal) return true; try { return !!localStorage.getItem('ondi.tec.cod'); } catch (e) { return false; } };
 // una lectura suelta para mostrar cómo está (señal de ahora, permisos del sistema) antes de medir
 OW.probarLectura = async function () {
   if (!OW.scannerListo() || C.activo) return; const P = OW.puente();
-  try { const L = OW.normalizar(await P.wifi()); if (L) { S.ult = L; S.err = 0; } } catch (e) { S.err++; if (e && e.codigo) S.est = Object.assign({}, S.est, { emparejado: false }); }
+  try { const L = OW.normalizar(await P.wifi()); if (L) { S.ult = L; S.err = 0; } } catch (e) { S.err++; if (e && e.codigo) { S.est = Object.assign({}, S.est, { emparejado: false }); S.codigoMal = true; } }
   OW.pintarScanner && OW.pintarScanner();
 };
 
@@ -62,7 +66,7 @@ async function bucle() {
   if (!C.activo) return;
   const t0 = ahora();
   try { const L = await leerUna(); if (L && L.seq !== C.seq) { C.seq = L.seq; C.ult = L; C.err = 0; C.n++; S.ult = L; if (!C.pausa) guardarLectura(L); } }
-  catch (e) { C.err++; if (e && e.codigo) { S.est = Object.assign({}, S.est, { emparejado: false }); } }
+  catch (e) { C.err++; if (e && e.codigo) { S.est = Object.assign({}, S.est, { emparejado: false }); S.codigoMal = true; OW.pintarScanner && OW.pintarScanner(); } }
   OW.pintarMedicion && OW.pintarMedicion(); OW.redibujar && OW.redibujar();
   if (C.activo) C.tm = setTimeout(bucle, Math.max(120, 350 - (ahora() - t0)));
 }

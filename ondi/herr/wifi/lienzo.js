@@ -72,7 +72,7 @@ function dibujar() {
   if (C && C.img && C.piso === pi.id && E.capas.calor) { const [cx, cy] = P(C.rej.x0, C.rej.y0); g.save(); g.beginPath(); g.rect(ax, ay, bx - ax, by - ay); g.clip();
     g.globalAlpha = E.capas.opCalor; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(C.img, cx, cy, C.rej.nx * C.rej.res * v.z, C.rej.ny * C.rej.res * v.z); g.restore(); g.globalAlpha = 1;
     if (C.iso && C.iso.length && E.capas.requisito) { g.save(); g.beginPath();
-      for (const [a, b] of C.iso) { const [x1, y1] = P(a[0], a[1]), [x2, y2] = P(b[0], b[1]); g.moveTo(x1, y1); g.lineTo(x2, y2); }
+      for (const l of C.iso) { const [x0, y0] = P(l[0][0], l[0][1]); g.moveTo(x0, y0); for (let i = 1; i < l.length; i++) { const [x, y] = P(l[i][0], l[i][1]); g.lineTo(x, y); } }
       g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 3.4; g.stroke(); g.strokeStyle = '#14171A'; g.lineWidth = 1.6; g.setLineDash([6, 4]); g.stroke(); g.restore(); } }
   // zonas
   const rotulosZona = []; // los nombres de las zonas van después de paredes y recorridos, para que nada los cruce
