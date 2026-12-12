@@ -1,0 +1,131 @@
+{
+ "video": "olumi-2min-horizontal.mp4",
+ "ancho": 1920,
+ "alto": 1080,
+ "compases": 60,
+ "escenas": [
+  {
+   "nombre": "h-apertura",
+   "compases": 3
+  },
+  {
+   "nombre": "h-bandeja",
+   "compases": 4
+  },
+  {
+   "nombre": "h-asignar",
+   "compases": 3
+  },
+  {
+   "nombre": "h-oficina",
+   "compases": 5
+  },
+  {
+   "nombre": "h-tecnico",
+   "compases": 9
+  },
+  {
+   "nombre": "h-presupuesto",
+   "compases": 4
+  },
+  {
+   "nombre": "h-cobro",
+   "compases": 4
+  },
+  {
+   "nombre": "h-pagina",
+   "compases": 7
+  },
+  {
+   "nombre": "h-calif",
+   "compases": 7
+  },
+  {
+   "nombre": "h-autos",
+   "compases": 6
+  },
+  {
+   "nombre": "h-montaje",
+   "compases": 3
+  },
+  {
+   "nombre": "h-cierre",
+   "compases": 5
+  }
+ ],
+ "energia": [
+  1,
+  1,
+  2,
+  3,
+  3,
+  3,
+  3,
+  3,
+  3,
+  3,
+  2,
+  2,
+  3,
+  3,
+  3,
+  4,
+  4,
+  4,
+  4,
+  4,
+  4,
+  4,
+  4,
+  4,
+  4,
+  4,
+  4,
+  4,
+  4,
+  4,
+  4,
+  4,
+  3,
+  3,
+  3,
+  3,
+  3,
+  3,
+  3,
+  4,
+  4,
+  4,
+  4,
+  4,
+  4,
+  4,
+  3,
+  3,
+  3,
+  3,
+  3,
+  3,
+  4,
+  4,
+  4,
+  1,
+  1,
+  1,
+  1,
+  1
+ ],
+ "golpes": [
+  3,
+  15,
+  52
+ ],
+ "subidas": [
+  3,
+  15,
+  52
+ ],
+ "corte": 55,
+ "musica": 1.0,
+ "interfaz": 1.15
+}
