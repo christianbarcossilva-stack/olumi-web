@@ -1,7 +1,6 @@
 package main
 
 import (
-	"encoding/binary"
 	"regexp"
 	"strconv"
 	"strings"
@@ -11,22 +10,33 @@ import (
 	"unsafe"
 )
 
-// Windows: la API nativa de wifi (wlanapi.dll). Da cada access point con su señal en dBm reales.
-// Desde Windows 11 24H2 hace falta tener activada la ubicación para que devuelva las redes.
+// Windows: la API nativa de wifi (wlanapi.dll). Da cada access point con su señal en dBm reales, la hora en que
+// se oyó cada uno (para ubicar bien las lecturas al caminar) y los elementos del beacon (ancho, generación, carga).
+// Desde Windows 11 24H2, sin permiso de ubicación WlanScan, WlanGetNetworkBssList y la conexión actual
+// devuelven ERROR_ACCESS_DENIED (5): se avisa con permiso «ubicacion». La señal de la red conectada se sigue leyendo.
 var (
-	wlan            = syscall.NewLazyDLL("wlanapi.dll")
-	pOpen           = wlan.NewProc("WlanOpenHandle")
-	pEnum           = wlan.NewProc("WlanEnumInterfaces")
-	pScan           = wlan.NewProc("WlanScan")
-	pBss            = wlan.NewProc("WlanGetNetworkBssList")
-	pQuery          = wlan.NewProc("WlanQueryInterface")
-	pFree           = wlan.NewProc("WlanFreeMemory")
-	wlanH           uintptr
-	wlanOnce        sync.Once
-	ultimoEscaneo   time.Time
+	wlan     = syscall.NewLazyDLL("wlanapi.dll")
+	pOpen    = wlan.NewProc("WlanOpenHandle")
+	pEnum    = wlan.NewProc("WlanEnumInterfaces")
+	pScan    = wlan.NewProc("WlanScan")
+	pBss     = wlan.NewProc("WlanGetNetworkBssList")
+	pQuery   = wlan.NewProc("WlanQueryInterface")
+	pFree    = wlan.NewProc("WlanFreeMemory")
+	wlanH    uintptr
+	wlanOnce sync.Once
+	// el último pedido de escaneo: Windows tarda de 2 a 4 segundos en recorrer todos los canales y los
+	// controladores no aceptan uno nuevo antes de terminar, así que se pide cada 4 s y entre medio se lee la lista
+	ultimoEscaneo time.Time
 )
 
-func mem(p uintptr, n int) []byte { return unsafe.Slice((*byte)(unsafe.Pointer(p)), n) }
+const (
+	pausaWifi       = 500 * time.Millisecond
+	errAccesoNegado = 5
+	opConexion      = 7          // wlan_intf_opcode_current_connection
+	opRSSI          = 0x10000102 // wlan_intf_opcode_rssi
+)
+
+func bytesDe(p unsafe.Pointer, n int) []byte { return unsafe.Slice((*byte)(p), n) }
 
 func leerWifi() *Lectura {
 	if l := wifiAPI(); l != nil {
@@ -54,92 +64,72 @@ func wifiAPI() (l *Lectura) {
 	if wlanH == 0 {
 		return nil
 	}
-	var lista uintptr
-	if r, _, _ := pEnum.Call(wlanH, 0, uintptr(unsafe.Pointer(&lista))); r != 0 || lista == 0 {
+	var lista unsafe.Pointer
+	if r, _, _ := pEnum.Call(wlanH, 0, uintptr(unsafe.Pointer(&lista))); r != 0 || lista == nil {
 		return nil
 	}
-	n := binary.LittleEndian.Uint32(mem(lista, 8)[0:4])
-	if n == 0 {
-		pFree.Call(lista)
+	n := min(int(le32(bytesDe(lista, 4))), 16)
+	ifs := leerInterfaces(bytesDe(lista, 8+n*tamInterfaz))
+	pFree.Call(uintptr(lista))
+	it, ok := elegirInterfaz(ifs)
+	if !ok {
 		return nil
 	}
-	var guid [16]byte
-	copy(guid[:], mem(lista+8, 16))
-	pFree.Call(lista)
+	guid := it.guid
 	g := uintptr(unsafe.Pointer(&guid[0]))
-	if time.Since(ultimoEscaneo) > 3500*time.Millisecond { // Windows tarda unos 3 segundos en escanear: se pide cada 4
-		pScan.Call(wlanH, g, 0, 0, 0)
-		ultimoEscaneo = time.Now()
+	ahora := time.Now()
+	l = &Lectura{Fuente: "Windows", Exacto: true, Redes: []RedWifi{}, Adaptador: it.desc, T: float64(ahora.UnixMilli()) / 1000}
+	if time.Since(ultimoEscaneo) >= 4*time.Second {
+		if r, _, _ := pScan.Call(wlanH, g, 0, 0, 0); r == errAccesoNegado {
+			l.Permiso = "ubicacion"
+		}
+		ultimoEscaneo = ahora
 	}
-	l = &Lectura{Fuente: "Windows", Exacto: true, Redes: []RedWifi{}}
-	var bss uintptr
-	r, _, _ := pBss.Call(wlanH, g, 0, 3, 0, 0, uintptr(unsafe.Pointer(&bss)))
-	if r == 5 {
+	var bss unsafe.Pointer
+	r, _, _ := pBss.Call(wlanH, g, 0, 3, 0, 0, uintptr(unsafe.Pointer(&bss))) // dot11_BSS_type_any, sin filtro de seguridad
+	if r == errAccesoNegado {
 		l.Permiso = "ubicacion"
 	}
-	if r == 0 && bss != 0 {
-		cant := int(binary.LittleEndian.Uint32(mem(bss, 8)[4:8]))
-		const tam = 360 // WLAN_BSS_ENTRY
-		for i := 0; i < cant && i < 512; i++ {
-			e := mem(bss+8+uintptr(i*tam), tam)
-			sl := int(binary.LittleEndian.Uint32(e[0:4]))
-			if sl > 32 {
-				sl = 32
-			}
-			mhz := int(binary.LittleEndian.Uint32(e[92:96])) / 1000
-			canal := 0
-			switch {
-			case mhz > 0 && mhz < 3000:
-				canal = (mhz - 2407) / 5
-			case mhz >= 5955:
-				canal = (mhz - 5950) / 5
-			case mhz > 0:
-				canal = (mhz - 5000) / 5
-			}
-			b := e[40:46]
-			l.Redes = append(l.Redes, RedWifi{SSID: string(e[4 : 4+sl]), BSSID: strings.ToUpper(hexMAC(b)), RSSI: int(int32(binary.LittleEndian.Uint32(e[56:60]))), Canal: canal, Banda: bandaDe(mhz, canal)})
+	if r == 0 && bss != nil {
+		total := int(le32(bytesDe(bss, 4)))
+		if total >= 8 && total < 64<<20 {
+			l.Redes = leerListaBSS(bytesDe(bss, total), ahora)
 		}
-		pFree.Call(bss)
+		pFree.Call(uintptr(bss))
 	}
-	// la conexión actual: red, access point y señal al momento
+	// la conexión actual: red, access point, generación y la velocidad del enlace
 	var sz uint32
-	var p uintptr
-	if r, _, _ := pQuery.Call(wlanH, g, 7, 0, uintptr(unsafe.Pointer(&sz)), uintptr(unsafe.Pointer(&p)), 0); r == 0 && p != 0 && sz >= 580 {
-		c := mem(p, int(sz))
-		if binary.LittleEndian.Uint32(c[0:4]) == 1 { // conectado
-			sl := int(binary.LittleEndian.Uint32(c[520:524]))
-			if sl > 32 {
-				sl = 32
-			}
-			a := &RedWifi{SSID: string(c[524 : 524+sl]), BSSID: strings.ToUpper(hexMAC(c[560:566]))}
-			for _, x := range l.Redes {
-				if x.BSSID == a.BSSID {
-					a.Canal, a.Banda, a.RSSI = x.Canal, x.Banda, x.RSSI
-				}
-			}
-			l.Actual = a
-		}
-		pFree.Call(p)
+	var p unsafe.Pointer
+	r, _, _ = pQuery.Call(wlanH, g, opConexion, 0, uintptr(unsafe.Pointer(&sz)), uintptr(unsafe.Pointer(&p)), 0)
+	if r == errAccesoNegado {
+		l.Permiso = "ubicacion"
 	}
-	if l.Actual != nil {
-		if r, _, _ := pQuery.Call(wlanH, g, 0x10000102, 0, uintptr(unsafe.Pointer(&sz)), uintptr(unsafe.Pointer(&p)), 0); r == 0 && p != 0 {
-			l.Actual.RSSI = int(int32(binary.LittleEndian.Uint32(mem(p, 4))))
-			pFree.Call(p)
+	if r == 0 && p != nil {
+		if a, ok := leerConexion(bytesDe(p, int(sz))); ok {
+			l.Actual = &a
+		}
+		pFree.Call(uintptr(p))
+	}
+	// la señal de la red conectada en este momento (no necesita permiso de ubicación)
+	var q unsafe.Pointer
+	if r, _, _ := pQuery.Call(wlanH, g, opRSSI, 0, uintptr(unsafe.Pointer(&sz)), uintptr(unsafe.Pointer(&q)), 0); r == 0 && q != nil {
+		if v := int(int32(le32(bytesDe(q, 4)))); v < 0 && v > -120 {
+			if l.Actual == nil {
+				l.Actual = &RedWifi{}
+			}
+			l.Actual.RSSI = v
+			l.Actual.Edad = intp(0)
+		}
+		pFree.Call(uintptr(q))
+	}
+	if l.Actual != nil && l.Actual.RSSI == 0 {
+		for _, x := range l.Redes {
+			if x.BSSID == l.Actual.BSSID {
+				l.Actual.RSSI = x.RSSI
+			}
 		}
 	}
 	return l
-}
-
-func hexMAC(b []byte) string {
-	const h = "0123456789ABCDEF"
-	s := make([]byte, 0, 17)
-	for i, x := range b {
-		if i > 0 {
-			s = append(s, ':')
-		}
-		s = append(s, h[x>>4], h[x&15])
-	}
-	return string(s)
 }
 
 // sin la API: lo que muestra netsh (la señal viene en %, se pasa a dBm como hace Windows)
@@ -160,7 +150,7 @@ func wifiNetsh() *Lectura {
 			continue
 		}
 		if m := reB.FindStringSubmatch(t); m != nil {
-			l.Redes = append(l.Redes, RedWifi{SSID: ssid, BSSID: strings.ToUpper(strings.ReplaceAll(m[1], "-", ":")), RSSI: -200})
+			l.Redes = append(l.Redes, RedWifi{SSID: ssid, BSSID: strings.ToUpper(strings.ReplaceAll(m[1], "-", ":")), RSSI: -200, Aprox: true})
 			continue
 		}
 		if len(l.Redes) == 0 {
@@ -183,7 +173,7 @@ func wifiNetsh() *Lectura {
 		}
 	}
 	l.Redes = ok
-	act := &RedWifi{}
+	act := &RedWifi{Aprox: true}
 	if m := regexp.MustCompile(`(?m)^\s*SSID\s*:\s*(.+)$`).FindStringSubmatch(a); m != nil {
 		act.SSID = strings.TrimSpace(m[1])
 	}
