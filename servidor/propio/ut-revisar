@@ -27,6 +27,7 @@ sistema() { tit "Sistema"
   [ "${p:-0}" -lt 80 ] && ok "disco: ${p}% usado ($(df -h "$RAIZ" | awk 'NR==2{print $4}') libres)" || ojo "disco: ${p}% usado"
   ok "memoria: $(free -h | awk 'NR==2{print $3 " en uso de " $2 ", disponible " $7}') · intercambio: $(free -h | awk 'NR==3{print $2}') · carga $(cut -d' ' -f1-3 /proc/loadavg) · prendido hace $(uptime -p | sed 's/^up //')"
   dato "$(. /etc/os-release; echo "$PRETTY_NAME") · núcleo $(uname -r) · $(nproc) núcleos · Docker $(docker version -f '{{.Server.Version}}' 2>/dev/null)"
+  [ "$(swapon --noheadings 2>/dev/null | wc -l)" -ge 1 ] && ok "memoria de reserva: $(free -h | awk 'NR==3{print $2 ", en uso " $3}')" || ojo "sin memoria de reserva: si falta memoria, el sistema mata procesos (se arregla con: ut salud)"
   [ "$(timedatectl show -p NTPSynchronized --value 2>/dev/null)" = yes ] && ok "hora sincronizada ($(timedatectl show -p Timezone --value))" || ojo "la hora no está sincronizada"
   local n ns; n=$(apt-get -s upgrade 2>/dev/null | grep -c '^Inst'); ns=$(apt-get -s upgrade 2>/dev/null | grep -ci '^Inst.*security')
   [ "$ns" = 0 ] && ok "sin actualizaciones de seguridad pendientes ($n de otras)" || ojo "$ns actualizaciones de seguridad pendientes (de $n)"
@@ -39,7 +40,7 @@ sistema() { tit "Sistema"
   sr=$(docker ps -q | xargs -r docker inspect -f '{{.Name}}={{.HostConfig.RestartPolicy.Name}}' 2>/dev/null | grep -E '=(no|)$' | cut -d= -f1 | tr -d / | tr '\n' ' ')
   [ -z "$sr" ] && ok "todos los contenedores vuelven solos después de un reinicio" || ojo "no vuelven solos tras un reinicio: $sr"
   lg=$(du -ch /var/lib/docker/containers/*/*-json.log 2>/dev/null | tail -1 | cut -f1)
-  if grep -qs '"max-size"' /etc/docker/daemon.json; then ok "registros de Docker con tope de tamaño (hoy ${lg:-0})"; else ojo "los registros de Docker no tienen tope y pueden llenar el disco (hoy ${lg:-0})"; fi
+  if grep -qs '"max-size"' /etc/docker/daemon.json && [ -f /etc/logrotate.d/unitytech-docker ]; then ok "registros de Docker con tope de tamaño (hoy ${lg:-0})"; else ojo "los registros de Docker no tienen tope y pueden llenar el disco (hoy ${lg:-0}; se arregla con: ut salud)"; fi
   dato "Docker ocupa: $(docker system df --format '{{.Type}} {{.Size}} (recuperable {{.Reclaimable}})' 2>/dev/null | tr '\n' ';')"
   for t in ut-publicar.timer ut-respaldo.timer; do [ "$(systemctl is-active $t 2>/dev/null)" = active ] && ok "$t activo (próxima: $(systemctl show $t -p NextElapseUSecRealtime --value | cut -d' ' -f2-3))" || mal "$t no está activo"; done
   local fr; fr=$(systemctl --failed --no-legend --plain 2>/dev/null | awk '{print $1}' | tr '\n' ' '); [ -z "$fr" ] && ok "ningún servicio del sistema fallado" || ojo "servicios fallados: $fr"

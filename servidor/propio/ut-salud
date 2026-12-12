@@ -1,0 +1,72 @@
+#!/bin/bash
+# ut salud · cuidados del sistema que no vienen de fábrica. Se puede repetir: solo cambia lo que falta y dice qué hizo.
+#   1. Memoria de reserva (4 GB en disco): si un día falta memoria, el servidor se pone lento en vez de matar la base.
+#   2. Tope a los registros de Docker y del sistema: no pueden llenar el disco.
+#   3. ssh solo con llave (sin contraseñas), únicamente si ya se está entrando con llave: la consola de Hostinger entra así.
+# No reinicia nada ni corta a nadie.
+set -euo pipefail
+[ "$(id -u)" = 0 ] || { echo "Hay que correrlo como root."; exit 1; }
+hecho() { printf '  hecho  %s\n' "$*"; }
+ya()    { printf '  ya     %s\n' "$*"; }
+ojo()   { printf '  OJO    %s\n' "$*"; }
+
+# 1 · memoria de reserva
+if [ "$(swapon --noheadings 2>/dev/null | wc -l)" = 0 ]; then
+  L=$(df -BG --output=avail / | tail -1 | tr -dc 0-9)
+  if [ "${L:-0}" -lt 20 ]; then ojo "quedan ${L} GB libres: no creo la memoria de reserva"
+  else
+    rm -f /swapfile
+    if [ "$(findmnt -no FSTYPE /)" = ext4 ]; then fallocate -l 4G /swapfile; else dd if=/dev/zero of=/swapfile bs=1M count=4096 status=none; fi
+    chmod 600 /swapfile; mkswap /swapfile >/dev/null; swapon /swapfile
+    grep -q '^/swapfile ' /etc/fstab || echo '/swapfile none swap sw 0 0' >> /etc/fstab
+    hecho "memoria de reserva de 4 GB (queda también después de reiniciar)"
+  fi
+else ya "memoria de reserva: $(free -h | awk 'NR==3{print $2}')"; fi
+if [ "$(cat /etc/sysctl.d/90-unitytech.conf 2>/dev/null)" != "vm.swappiness=10" ]; then
+  echo 'vm.swappiness=10' > /etc/sysctl.d/90-unitytech.conf; sysctl -q -p /etc/sysctl.d/90-unitytech.conf; hecho "la reserva se usa solo cuando hace falta (swappiness 10)"; fi
+
+# 2 · registros
+D=/etc/docker/daemon.json
+if command -v docker >/dev/null; then
+  if [ ! -s "$D" ]; then mkdir -p /etc/docker; printf '{\n  "log-driver": "json-file",\n  "log-opts": { "max-size": "20m", "max-file": "3" }\n}\n' > "$D"; hecho "tope de registros para los contenedores nuevos (20 MB × 3); vale desde el próximo reinicio de Docker"
+  elif ! grep -q '"max-size"' "$D"; then
+    if command -v jq >/dev/null && jq '. + {"log-driver":"json-file","log-opts":((."log-opts" // {}) + {"max-size":"20m","max-file":"3"})}' "$D" > "$D.nuevo" && [ -s "$D.nuevo" ]; then cp -p "$D" "$D.antes"; mv "$D.nuevo" "$D"; hecho "tope de registros agregado a $D (vale desde el próximo reinicio de Docker)"
+    else rm -f "$D.nuevo"; ojo "no pude agregar el tope a $D: revisarlo a mano"; fi
+  else ya "tope de registros de Docker"; fi
+  command -v logrotate >/dev/null || { DEBIAN_FRONTEND=noninteractive apt-get install -y -qq logrotate >/dev/null 2>&1 && hecho "instalado logrotate (corta los registros)"; }
+  R=/etc/logrotate.d/unitytech-docker
+  if [ ! -f "$R" ]; then cat > "$R" <<'L'
+# Unity Tech · los contenedores que ya están andando no toman el tope nuevo hasta que se los crea de nuevo:
+# mientras tanto, esto corta sus registros cuando pasan de 50 MB (sin reiniciarlos).
+/var/lib/docker/containers/*/*-json.log {
+  daily
+  size 50M
+  rotate 2
+  missingok
+  notifempty
+  compress
+  delaycompress
+  copytruncate
+}
+L
+    hecho "los registros de los contenedores que ya andan se cortan al pasar de 50 MB"
+  else ya "corte de registros de los contenedores"; fi
+fi
+J=/etc/systemd/journald.conf.d/unitytech.conf
+if [ ! -f "$J" ]; then mkdir -p "$(dirname "$J")"; printf '[Journal]\nSystemMaxUse=500M\nMaxRetentionSec=3month\n' > "$J"; systemctl kill -s USR1 systemd-journald 2>/dev/null || true; systemctl restart systemd-journald; hecho "el diario del sistema ocupa 500 MB como mucho"
+else ya "tope del diario del sistema"; fi
+
+# 3 · ssh solo con llave
+S=/etc/ssh/sshd_config.d/00-unitytech.conf
+if [ "$(sshd -T 2>/dev/null | awk '$1=="passwordauthentication"{print $2}')" = no ]; then ya "ssh no acepta contraseñas"
+else
+  LL=$(grep -cvE '^\s*(#|$)' /root/.ssh/authorized_keys 2>/dev/null || true)
+  CON=$(journalctl -u ssh -u sshd --since '30 days ago' 2>/dev/null | grep -c 'Accepted password' || true)
+  PUB=$(journalctl -u ssh -u sshd --since '30 days ago' 2>/dev/null | grep -c 'Accepted publickey' || true)
+  if [ "${LL:-0}" -ge 1 ] && [ "${PUB:-0}" -ge 1 ] && [ "${CON:-0}" = 0 ]; then
+    printf '# Unity Tech · solo con llave (la consola de Hostinger entra con llave). Va antes que 50-cloud-init.conf: gana el primero.\nPasswordAuthentication no\nKbdInteractiveAuthentication no\nPermitRootLogin prohibit-password\n' > "$S"
+    if sshd -t 2>/dev/null; then systemctl reload ssh 2>/dev/null || systemctl reload sshd; hecho "ssh ya no acepta contraseñas (se entra con llave, como hace la consola de Hostinger). Para volver atrás: borrar $S y «systemctl reload ssh»"
+    else rm -f "$S"; ojo "la configuración de ssh no pasó la prueba: no cambié nada"; fi
+  else ojo "ssh sigue aceptando contraseñas: en el último mes hubo $CON ingresos con contraseña y $PUB con llave (lo cierro solo cuando todos entran con llave)"; fi
+fi
+echo "Listo."

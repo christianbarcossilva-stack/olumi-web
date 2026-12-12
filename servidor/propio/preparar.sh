@@ -60,7 +60,7 @@ else
   else curl -fsSL "https://github.com/$REPO/archive/refs/heads/main.tar.gz" -o "$T/r.tgz"; fi
 fi
 mkdir "$T/p"; tar xzf "$T/r.tgz" -C "$T/p" --strip-components=3 --wildcards '*/servidor/propio/*'
-for f in ut ut-publicar ut-nginx ut-revisar; do install -m 755 "$T/p/$f" "$RAIZ/comun/bin/$f"; done
+for f in ut ut-publicar ut-nginx ut-revisar ut-salud; do install -m 755 "$T/p/$f" "$RAIZ/comun/bin/$f"; done
 sed "s#/srv/unitytech#$RAIZ#g" "$T/p/sitio.inc" > "$RAIZ/comun/nginx/sitio.inc"; mkdir -p "$RAIZ/comun/nginx/rutas" "$RAIZ/comun/acme"
 install -m 644 "$T/p/LEEME.md" "$RAIZ/LEEME.md"
 echo "   herramientas en $RAIZ/comun/bin · versión ${V:0:7}"
@@ -118,15 +118,17 @@ bantime = 1h
 J
   systemctl enable fail2ban >/dev/null 2>&1; systemctl restart fail2ban && echo "   bloqueo de 1 hora al que erra 5 contraseñas: activo"
   SSHP=$(sshd -T 2>/dev/null | awk '/^port /{print $2}' | head -1); SSHP=${SSHP:-22}
-  for p in "$SSHP" 80 443 8088; do ufw allow "$p/tcp" >/dev/null; done
+  for p in "$SSHP" 80 443; do ufw allow "$p/tcp" >/dev/null; done
+  [ -e "$RAIZ/comun/nginx/sin-previa" ] || ufw allow 8088/tcp >/dev/null   # la vista previa por IP, solo mientras exista
   # lo que el servidor ya tenía abierto hacia afuera por otros programas (por ejemplo el panel de juegos) se respeta
   ss -tlnH | awk '$4 !~ /^(127\.|\[::1\])/ {n=split($4,a,":"); print a[n]}' | sort -un | while read -r p; do
     case "$p" in "$SSHP"|80|443|8088|25|53|5355) ;; *) ufw allow "$p/tcp" >/dev/null; echo "   se deja abierto el puerto $p (ya estaba en uso)";; esac; done
+  "$RAIZ/comun/bin/ut-salud" | sed 's/^/ /'
   ufw --force enable >/dev/null && echo "   cortafuegos: activo ($(ufw status | awk '/ALLOW/{print $1}' | sort -u | tr '\n' ' '))"
 
   paso "Prueba"
   for u in / /olumi/ /olumi/app/ /ondi/ /ondi/app/ /ondi/beta/ /kliva/ /motor/beta/ /ventas/; do
-    printf '   %-14s %s\n' "$u" "$(curl -s -o /dev/null -w '%{http_code}' -H 'Host: unitytech.uy' "http://127.0.0.1$u")"; done
+    printf '   %-14s %s\n' "$u" "$(curl -sk -o /dev/null -w '%{http_code}' --resolve unitytech.uy:443:127.0.0.1 --resolve unitytech.uy:80:127.0.0.1 "$([ -s /etc/letsencrypt/live/unitytech.uy/fullchain.pem ] && echo https || echo http)://unitytech.uy$u")"; done
   echo; "$RAIZ/comun/bin/ut" estado
 fi
 echo; echo "Listo. El mapa de todo está en $RAIZ/LEEME.md"

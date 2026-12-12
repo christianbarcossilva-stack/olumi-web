@@ -7,6 +7,7 @@
 #   ut dns                  a dónde apunta hoy cada dirección de unitytech.uy
 #   ut candado              saca el certificado (https) cuando el dominio ya apunta a este servidor
 #   ut revisar [parte]      revisa que todo esté completo y sano, sin cambiar nada (sistema, red, web, base, permisos, funciones, correo, pedidos, respaldos, viejo)
+#   ut salud                cuidados del sistema: memoria de reserva, tope a los registros y ssh solo con llave (se puede repetir)
 #   ut actualizar           trae las herramientas del servidor (ut, ut-publicar, ut-nginx, ut-revisar y las de la base) de la última versión
 #   ut clave [NOMBRE] [viejo] carga una clave de las funciones (sin mostrarla); «viejo» la copia del servidor viejo; sin nombre, dice cuáles faltan
 set -euo pipefail
@@ -30,13 +31,14 @@ case "${1:-estado}" in
       printf '%-8s %-7s %-7s %-22s %s\n' "$a" "$(tam "$d/sitio")" "$(tam "$d/datos")" "${r:-ninguno}" "${sv:--}"; done;;
   publicar) exec "$RAIZ/comun/bin/ut-publicar" forzar;;
   revisar) exec "$RAIZ/comun/bin/ut-revisar" "${2:-todo}";;
+  salud) exec "$RAIZ/comun/bin/ut-salud";;
   actualizar) T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
     curl -fsSL "https://github.com/christianbarcossilva-stack/olumi-web/archive/refs/heads/main.tar.gz" | tar xz -C "$T" --strip-components=3 --wildcards '*/servidor/propio/*' \
       || { echo "No pude bajar la última versión; no cambié nada."; exit 1; }
-    for f in ut ut-publicar ut-nginx ut-revisar; do [ -s "$T/$f" ] && bash -n "$T/$f" || { echo "$f vino mal; no cambié nada."; exit 1; }; done
+    for f in ut ut-publicar ut-nginx ut-revisar ut-salud; do [ -s "$T/$f" ] && bash -n "$T/$f" || { echo "$f vino mal; no cambié nada."; exit 1; }; done
     n=0
     poner() { cmp -s "$1" "$2" && return 0; install -m "$3" "$1" "$2.nuevo" && mv "$2.nuevo" "$2" && echo "actualizada: ${2#$RAIZ/}" && n=$((n+1)); }
-    for f in ut ut-publicar ut-nginx ut-revisar; do poner "$T/$f" "$RAIZ/comun/bin/$f" 755; done
+    for f in ut ut-publicar ut-nginx ut-revisar ut-salud; do poner "$T/$f" "$RAIZ/comun/bin/$f" 755; done
     if [ -d "$RAIZ/base/stack" ]; then
       for f in "$T"/base/*.sh; do if [ -f "$f" ] && bash -n "$f" 2>/dev/null; then poner "$f" "$RAIZ/base/$(basename "$f")" 700; fi; done
       for f in "$T"/base/*.sql "$T"/base/*.huella "$T"/base/*.yml; do if [ -f "$f" ]; then poner "$f" "$RAIZ/base/$(basename "$f")" 600; fi; done
@@ -84,5 +86,5 @@ case "${1:-estado}" in
     unset v l
     echo "$k guardada ($(date '+%H:%M')). Reinicio las funciones…"
     ( cd "$RAIZ/base/stack" && docker compose up -d --force-recreate functions >/dev/null 2>&1 ) && echo "Listo." || echo "No pude reiniciar las funciones: correr base/funciones.sh";;
-  *) sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//';;
+  *) sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//';;
 esac
