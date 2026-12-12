@@ -22,7 +22,7 @@ func env(k, d string) string {
 var (
 	nombre = env("RSRC_NOMBRE", "Ondi Scanner")
 	desc   = env("RSRC_DESC", "Ondi Scanner: escáner de red gratuito de Ondi")
-	sin    = strings.ReplaceAll(nombre, " ", "")
+	sin    = env("RSRC_ARCHIVO", strings.ReplaceAll(nombre, " ", "")) // sin espacios ni tildes: va en el manifiesto y en OriginalFilename
 	nivel  = map[bool]string{true: "requireAdministrator", false: "asInvoker"}[os.Getenv("RSRC_ADMIN") == "1"]
 )
 

@@ -1,21 +1,32 @@
 #!/bin/sh
-# Arma Ondi Scanner para Windows y Mac desde cualquier compu con Go, Node (Playwright) y Python (Pillow).
-# Uso: sh ondi/scanner/armar/armar.sh   (deja los archivos en ondi/scanner/descargas)
+# Arma Ondi Scanner y sus puertas, Ondi Cámaras y Ondi Wifi, para Windows y Mac, desde cualquier compu con Go, Node
+# (Playwright) y Python (Pillow). Por dentro es el mismo programa: cada puerta abre su herramienta según el nombre con el
+# que se bajó (ver puerta() en src/main.go) y lleva su propio nombre, ícono e identificador.
+# Uso: sh ondi/scanner/armar/armar.sh [carpeta]   (por defecto deja los archivos en ondi/scanner/descargas)
 set -e
 cd "$(dirname "$0")/.."
+SAL=${1:-descargas}
 V=$(grep -o 'VERSION = "[^"]*"' src/main.go | cut -d'"' -f2)
 T=$(mktemp -d)
-node armar/iconos.js ../icono.svg "$T" && python3 armar/iconos.py "$T"
-mkdir -p descargas
+mkdir -p "$SAL"; SAL=$(cd "$SAL" && pwd)
 # las herramientas (Ondi Cámaras, Ondi Wifi) van adentro del programa, con la misma ruta que en la web
 python3 armar/herramientas.py poner
-trap 'python3 armar/herramientas.py sacar' EXIT
-go run armar/rsrc/main.go "$T/ondi.ico" "$V" src/rsrc_windows_amd64.syso
-(cd src && GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -H windowsgui" -o ../descargas/OndiScanner.exe .)
-rm -f src/rsrc_windows_amd64.syso
+trap 'python3 armar/herramientas.py sacar; rm -f src/rsrc_windows_amd64.syso; rm -rf "$T"' EXIT
+# el motor de la Mac (Apple e Intel juntos) es el mismo para las tres puertas
 (cd src && GOOS=darwin GOARCH=arm64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o "$T/os-arm64" . && GOOS=darwin GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o "$T/os-amd64" .)
 python3 armar/lipo.py "$T/ondi-scanner" "$T/os-arm64" "$T/os-amd64"
-python3 armar/app.py "$T/ondi-scanner" "$T/ondi.icns" "$V" descargas/OndiScanner-Mac.zip
-printf '{"version":"%s","fecha":"%s"}\n' "$V" "$(date +%Y-%m-%d)" > descargas/version.json
-ls -la descargas
-rm -rf "$T"
+puerta() { # clave, nombre, archivo, ícono, identificador de la Mac, descripción
+  [ "$1" = scanner ] || [ -f "src/ui/ondi/herr/$1/index.html" ] || { echo "sin $2 (falta ondi/herr/$1)"; return 0; }
+  mkdir -p "$T/$1"
+  node armar/iconos.js "$4" "$T/$1" && python3 armar/iconos.py "$T/$1"
+  # Windows: el ícono, el nombre y la versión van pegados al .exe, así que se compila una vez por puerta
+  RSRC_NOMBRE="$2" RSRC_ARCHIVO="$3" RSRC_DESC="$6" go run armar/rsrc/main.go "$T/$1/ondi.ico" "$V" src/rsrc_windows_amd64.syso
+  (cd src && GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -H windowsgui" -o "$SAL/$3.exe" .)
+  rm -f src/rsrc_windows_amd64.syso
+  python3 armar/app.py "$T/ondi-scanner" "$T/$1/ondi.icns" "$V" "$SAL/$3-Mac.zip" "$2" "$5"
+}
+puerta scanner "Ondi Scanner" OndiScanner ../icono.svg uy.unitytech.ondiscanner "Ondi Scanner: escáner de red gratuito de Ondi"
+puerta camaras "Ondi Cámaras" OndiCamaras ../herr/camaras/icono.svg uy.unitytech.ondicamaras "Ondi Cámaras: diseño de CCTV con cobertura DORI y vista 3D"
+puerta wifi "Ondi Wifi" OndiWifi ../herr/wifi/icono.svg uy.unitytech.ondiwifi "Ondi Wifi: predecir y medir el wifi sobre el plano"
+printf '{"version":"%s","fecha":"%s"}\n' "$V" "$(date +%Y-%m-%d)" > "$SAL/version.json"
+ls -la "$SAL"
