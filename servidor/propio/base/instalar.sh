@@ -34,7 +34,7 @@ if [ ! -f "$B/config/.env" ]; then
   poner() { if grep -q "^$1=" .env; then sed -i "s|^$1=.*|$1=$2|" .env; else printf '%s=%s\n' "$1" "$2" >> .env; fi; }
   poner SUPABASE_PUBLIC_URL "$URL"
   poner API_EXTERNAL_URL "$URL"
-  poner SITE_URL "https://unitytech.uy"
+  poner SITE_URL "https://unitytech.uy/olumi/app/"   # a dónde vuelve un correo de cuenta que no trae destino (igual que en Supabase)
   poner ADDITIONAL_REDIRECT_URLS "https://unitytech.uy/**,https://www.unitytech.uy/**"
   poner DASHBOARD_USERNAME unitytech
   poner POOLER_TENANT_ID unitytech

@@ -271,7 +271,11 @@ correo() { tit "Correo de las cuentas (confirmar, recuperar contraseña)"
   dato "servidor de correo: ${h:-ninguno}:$(getv SMTP_PORT) · usuario: $(getv SMTP_USER) · remitente: $(getv SMTP_ADMIN_EMAIL) ($(getv SMTP_SENDER_NAME))"
   case "$h" in ''|supabase-mail|mail|inbucket) mal "la base no tiene un servidor de correo real: no salen los mails de confirmar cuenta ni de recuperar contraseña";; *) [ -n "$p" ] && [ "$p" != fake_mail_password ] && ok "correo configurado" || mal "falta la contraseña del correo";; esac
   [ "$ac" = true ] && ojo "las cuentas nuevas quedan activas sin confirmar el mail" || ok "las cuentas nuevas tienen que confirmar el mail"
-  dato "vuelve a: $(getv SITE_URL) · permitidas: $(getv ADDITIONAL_REDIRECT_URLS) · dirección pública: $(getv API_EXTERNAL_URL)"
+  local cae; cae=$(curl -s -o /dev/null -m 8 -w '%{redirect_url}' 'http://127.0.0.1:8000/auth/v1/verify?token=prueba&type=signup' 2>/dev/null | cut -d'#' -f1 | cut -d'?' -f1)
+  case "$cae" in https://$DOM/olumi/app/) ok "un correo de cuenta sin destino vuelve a la app de Olumi (como en Supabase)";; '') mal "los enlaces de los correos de cuenta no responden (auth/v1/verify)";; *) mal "un correo de cuenta sin destino vuelve a $cae, que no sabe recibirlo (se arregla con: bash $B/ajustar.sh)";; esac
+  cae=$(curl -s -o /dev/null -m 8 -w '%{redirect_url}' "http://127.0.0.1:8000/auth/v1/verify?token=prueba&type=signup&redirect_to=https://ejemplo-de-afuera.com/x" 2>/dev/null | cut -d'#' -f1 | cut -d'?' -f1)
+  case "$cae" in https://$DOM/*) ok "un enlace de correo no puede mandar a nadie a un sitio de afuera";; *) mal "un enlace de correo puede mandar a un sitio de afuera ($cae)";; esac
+  dato "permitidas: $(getv ADDITIONAL_REDIRECT_URLS) · dirección pública: $(getv API_EXTERNAL_URL)"
   dato "altas: $([ "$(getv DISABLE_SIGNUP)" = true ] && echo cerradas || echo abiertas) · sesión dura $(getv JWT_EXPIRY) s"
   dato "auth: $(entorno supabase-auth 'GOTRUE_MAILER_[A-Z_]+|GOTRUE_MFA_[A-Z_]+|GOTRUE_RATE_LIMIT_[A-Z_]+|GOTRUE_PASSWORD_[A-Z_]+|GOTRUE_EXTERNAL_[A-Z]+_ENABLED|GOTRUE_SMS_AUTOCONFIRM' | tr '\n' ' ')"
   local e; e=$(docker logs --since 96h supabase-auth 2>&1 | grep -iE 'mail|smtp' | grep -iE 'error|fail' | grep -oE '"(msg|error)":"[^"]{0,90}' | sort | uniq -c | sort -rn | head -4)
