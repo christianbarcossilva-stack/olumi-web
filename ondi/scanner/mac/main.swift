@@ -196,33 +196,74 @@ final class Delegado: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavig
         }
     }
 
+    // ancho del canal en MHz (CWChannelWidth: 1 = 20, 2 = 40, 3 = 80, 4 = 160)
+    nonisolated func ancho(_ w: CWChannelWidth?) -> Int {
+        guard let w = w else { return 0 }
+        switch w.rawValue {
+        case 1: return 20
+        case 2: return 40
+        case 3: return 80
+        case 4: return 160
+        default: return 0
+        }
+    }
+
+    // generación de wifi de la conexión (CWPHYMode: 4 = n, 5 = ac, 6 = ax, 7 = be)
+    nonisolated func generacion(_ m: CWPHYMode) -> Int {
+        let v = m.rawValue
+        return v >= 4 && v <= 7 ? v : 0
+    }
+
+    // Una lectura: la red conectada (señal, ruido y velocidad del enlace al momento) y un escaneo de todas las
+    // redes, también las ocultas, con canal, ancho y los elementos del beacon en base64 (el motor saca de ahí la
+    // generación de wifi, la carga del canal y los clientes; ver wifi_ies.go).
+    // «edad»: hace cuántos ms se oyó cada red. El escaneo recorre los canales durante un rato: se toma la mitad.
     nonisolated func lecturaWifi(permitido: Bool) -> String {
         var redes: [[String: Any]] = []
         var actual: [String: Any]? = nil
+        var adaptador = ""
         if let i = CWWiFiClient.shared().interface() {
+            adaptador = i.interfaceName ?? ""
+            let t0 = Date()
+            var lista: Set<CWNetwork>? = try? i.scanForNetworks(withName: nil, includeHidden: true)
+            var edad = Int(Date().timeIntervalSince(t0) * 500)
+            if lista == nil {
+                // la Mac estaba ocupada (otro escaneo en curso): lo último que escaneó, que puede tener unos segundos
+                lista = i.cachedScanResults()
+                edad = 3000
+            }
             if let ch = i.wlanChannel(), i.rssiValue() != 0 {
                 var a: [String: Any] = [
                     "ssid": i.ssid() ?? "",
-                    "bssid": (i.bssid() ?? "").lowercased(),
+                    "bssid": (i.bssid() ?? "").uppercased(),
                     "rssi": i.rssiValue(),
                     "canal": ch.channelNumber,
                     "banda": banda(ch.channelBand),
+                    "edad": 0,
                 ]
+                let w = ancho(ch.channelWidth)
+                if w > 0 { a["ancho"] = w }
                 if i.noiseMeasurement() != 0 { a["ruido"] = i.noiseMeasurement() }
+                let tasa = Int(i.transmitRate().rounded())
+                if tasa > 0 { a["tasa"] = tasa }
+                let g = generacion(i.activePHYMode())
+                if g > 0 { a["gen"] = g }
                 actual = a
             }
-            if let lista = try? i.scanForNetworks(withName: nil) {
-                for n in lista {
-                    var x: [String: Any] = [
-                        "ssid": n.ssid ?? "",
-                        "bssid": (n.bssid ?? "").lowercased(),
-                        "rssi": n.rssiValue,
-                        "canal": n.wlanChannel?.channelNumber ?? 0,
-                        "banda": banda(n.wlanChannel?.channelBand),
-                    ]
-                    if n.noiseMeasurement != 0 { x["ruido"] = n.noiseMeasurement }
-                    redes.append(x)
-                }
+            for n in lista ?? [] {
+                var x: [String: Any] = [
+                    "ssid": n.ssid ?? "",
+                    "bssid": (n.bssid ?? "").uppercased(),
+                    "rssi": n.rssiValue,
+                    "canal": n.wlanChannel?.channelNumber ?? 0,
+                    "banda": banda(n.wlanChannel?.channelBand),
+                    "edad": edad,
+                ]
+                let w = ancho(n.wlanChannel?.channelWidth)
+                if w > 0 { x["ancho"] = w }
+                if n.noiseMeasurement != 0 { x["ruido"] = n.noiseMeasurement }
+                if let ie = n.informationElementData, !ie.isEmpty { x["ies"] = ie.base64EncodedString() }
+                redes.append(x)
             }
             // la red conectada también va en la lista, aunque el escaneo no la haya traído
             if let a = actual {
@@ -232,8 +273,12 @@ final class Delegado: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavig
             }
         }
         var l: [String: Any] = ["fuente": "Mac", "exacto": true, "redes": redes]
+        if !adaptador.isEmpty { l["adaptador"] = adaptador }
         if let a = actual { l["actual"] = a }
-        if !permitido { l["permiso"] = "ubicacion" }
+        // sin Localización la Mac no da nombres ni MAC. Con permiso, macOS 15.1 o más nuevo a veces igual los
+        // esconde: se avisa distinto, porque se arregla de otra forma (ver la herramienta Ondi Wifi)
+        let sinNombres = !redes.isEmpty && redes.allSatisfy { ($0["ssid"] as? String ?? "").isEmpty && ($0["bssid"] as? String ?? "").isEmpty }
+        if !permitido { l["permiso"] = "ubicacion" } else if sinNombres { l["permiso"] = "oculto" }
         guard let d = try? JSONSerialization.data(withJSONObject: l),
               let s = String(data: d, encoding: .utf8) else { return "{\"redes\":[]}" }
         return s

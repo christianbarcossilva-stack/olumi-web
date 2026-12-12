@@ -1,30 +1,38 @@
 package main
 
 import (
-	"regexp"
-	"strconv"
-	"strings"
+	"os"
+	"sync"
 	"time"
 )
 
+// Linux: nmcli lista lo último que escaneó NetworkManager (sin esperar); cada 8 segundos se le pide un escaneo
+// nuevo en segundo plano. La red conectada se lee en dBm reales de /proc/net/wireless.
+const pausaWifi = time.Second
+
+var (
+	escaneoNM   time.Time
+	escaneoNMmu sync.Mutex
+)
+
 func leerWifi() *Lectura {
-	out, _ := salida(cmdOculto("nmcli", "-t", "-f", "IN-USE,SSID,BSSID,SIGNAL,CHAN,FREQ", "dev", "wifi", "list", "--rescan", "auto"), 10*time.Second)
-	l := &Lectura{Fuente: "Linux (nmcli)", Exacto: false, Redes: []RedWifi{}}
-	sep := regexp.MustCompile(`(^|[^\\]):`)
-	for _, ln := range strings.Split(out, "\n") {
-		ln = sep.ReplaceAllString(ln, "$1\x00")
-		p := strings.Split(strings.ReplaceAll(ln, `\:`, ":"), "\x00")
-		if len(p) < 6 {
-			continue
-		}
-		s, _ := strconv.Atoi(p[3])
-		c, _ := strconv.Atoi(p[4])
-		mhz, _ := strconv.Atoi(regexp.MustCompile(`\D`).ReplaceAllString(p[5], ""))
-		r := RedWifi{SSID: p[1], BSSID: strings.ToUpper(p[2]), RSSI: s/2 - 100, Canal: c, Banda: bandaDe(mhz, c)}
-		l.Redes = append(l.Redes, r)
-		if p[0] == "*" {
-			a := r
-			l.Actual = &a
+	escaneoNMmu.Lock()
+	if time.Since(escaneoNM) > 8*time.Second {
+		escaneoNM = time.Now()
+		go salida(cmdOculto("nmcli", "dev", "wifi", "rescan"), 15*time.Second)
+	}
+	escaneoNMmu.Unlock()
+	out, _ := salida(cmdOculto("nmcli", "-t", "-f", "IN-USE,SSID,BSSID,SIGNAL,CHAN,FREQ", "dev", "wifi", "list", "--rescan", "no"), 10*time.Second)
+	l := &Lectura{Fuente: "Linux (nmcli)", Exacto: false}
+	l.Redes, l.Actual = leerNmcli(out)
+	if b, err := os.ReadFile("/proc/net/wireless"); err == nil {
+		if intf, rssi, ruido, ok := leerProcWireless(string(b)); ok {
+			l.Adaptador = intf
+			if l.Actual == nil {
+				l.Actual = &RedWifi{}
+			}
+			l.Actual.RSSI, l.Actual.Ruido, l.Actual.Aprox = rssi, ruido, false
+			l.Actual.Edad = intp(0)
 		}
 	}
 	return l
