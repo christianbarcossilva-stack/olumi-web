@@ -658,7 +658,9 @@ function abrirMenu(boton, items) {
   const cerrar = e => { if (e && m.contains(e.target) && e.type !== 'keydown') return; if (e && e.type === 'keydown' && e.key !== 'Escape') return; m.hidden = true; boton.setAttribute('aria-expanded', 'false'); removeEventListener('pointerdown', cerrar, true); removeEventListener('keydown', cerrar, true); };
   setTimeout(() => { addEventListener('pointerdown', cerrar, true); addEventListener('keydown', cerrar, true); }, 0); m._cerrar = () => cerrar();
 }
-const MENU_PROY = () => [['proyectos', 'carpeta', 'Mis proyectos…'], ['nuevo', 'nuevo', 'Proyecto nuevo'], ['abrirArchivo', 'subir', 'Abrir un archivo .ondiwifi…'], '-', ['exportar', 'bajar', 'Bajar el proyecto (.ondiwifi)', OW.mac ? '⌘S' : 'Ctrl+S'], ['png', 'imagen', 'Bajar la imagen del mapa (PNG)'], '-', ['subirPlano', 'plano', 'Subir o cambiar el plano…'], ['ejemplo', 'ejemplo', 'Abrir el ejemplo'], '-', ['fuentes', 'libro', 'De dónde salen los números'], ['atajos', 'teclado', 'Atajos de teclado', '?']];
+const MENU_PROY = () => [['proyectos', 'carpeta', 'Mis proyectos…'], ['nuevo', 'nuevo', 'Proyecto nuevo'], ['abrirArchivo', 'subir', 'Abrir un archivo .ondiwifi…'], '-', ['exportar', 'bajar', 'Bajar el proyecto (.ondiwifi)', OW.mac ? '⌘S' : 'Ctrl+S'], ['png', 'imagen', 'Bajar la imagen del mapa (PNG)'], '-', ['subirPlano', 'plano', 'Subir o cambiar el plano…'], ['ejemplo', 'ejemplo', 'Abrir el ejemplo'], '-', ['fuentes', 'libro', 'De dónde salen los números'], ['atajos', 'teclado', 'Atajos de teclado', '?']].concat(EN_PROGRAMA ? [] : ['-', ['bajarApp', 'bajar', 'Usala sin internet: bajar Ondi Wifi']]);
+// adentro del programa no se ofrece bajarlo; la página de descarga de Ondi Wifi la arma el comando (igual que la de Ondi Cámaras)
+const EN_PROGRAMA = !!window.__ondiUI, URL_BAJAR_APP = '../../wifi/#bajar';
 OW.mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 
 /* ---------- diálogos ---------- */
@@ -697,6 +699,7 @@ function acciones(a, el) {
     case 'subirPlano': $('#archPlano').click(); break;
     case 'dibujar': setHerr('pared'); pintarVacio(); break;
     case 'fuentes': dlgFuentes(); break;
+    case 'bajarApp': window.open(URL_BAJAR_APP, '_blank', 'noopener'); break;
     case 'atajos': dlgAtajos(); break;
     case 'escala': setHerr('escala'); break;
     case 'escalaNo': E.dib = null; setHerr('sel'); pintarCartel(); break;
@@ -840,6 +843,7 @@ let tToast = 0; OW.toast = function (t) { let el = $('.toast'); if (!el) { el = 
 async function arrancar() {
   // el interruptor de día y noche va solo afuera de Ondi web (adentro manda el tema de Ondi)
   if (!EMBEBIDO) $('.temas').innerHTML = '<ut-tema clave="ondi.herr.tema" auto chico></ut-tema>';
+  $('#bajarApp').hidden = EMBEBIDO || EN_PROGRAMA; // en Ondi web va en el menú del proyecto
   E.mat = ls.get('ondi.wifi.mat') || 'ladrillo'; E.modelo = D.MODELOS[ls.get('ondi.wifi.modelo')] ? ls.get('ondi.wifi.modelo') : D.MODELO_INICIAL;
   iniciarMotor(); OW.lienzoIniciar(); iniciarEventos();
   await OW.BD.probar();

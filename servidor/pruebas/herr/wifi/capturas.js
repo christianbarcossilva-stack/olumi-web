@@ -47,6 +47,16 @@ const R = []; const ok = (n, c, d = '') => { R.push(!!c); console.log((c ? 'PASA
   await p.keyboard.press('m'); await espera(800); const t0 = Date.now() + 600; await fetch('http://127.0.0.1:47800/_camino', { method: 'POST', body: JSON.stringify([{ x: 4, y: 8, t: t0 }, { x: 14, y: 8, t: t0 + 4000 }, { x: 20, y: 10, t: t0 + 7000 }]) });
   const caja = await p.locator('#cv').boundingBox(), clic = async (x, y) => { const [px, py] = await p.evaluate(([x, y]) => OW.aPantalla(x, y), [x, y]); await p.mouse.click(caja.x + px, caja.y + py); };
   await espera(600); await clic(4, 8); await espera(4000); await clic(14, 8); await espera(2500); hechas.push(await foto(p, 'compu-noche-caminando'));
+  await p.context().close();
+  // la barra de arriba, en muchos anchos (sola y adentro de Ondi web): nada encimado, nada afuera, el nombre del proyecto se lee
+  const malos = [];
+  for (const consulta of ['?ejemplo', '?en=ondi&ejemplo']) for (const w of [1920, 1600, 1599, 1440, 1439, 1366, 1300, 1280, 1241, 1240, 1200, 1180, 1101, 1100, 1024, 901, 900, 861, 860, 800, 768, 761, 760, 600, 390]) {
+    const q = await abrir(w, 800, 'light', consulta); await q.waitForFunction(() => OW.calor && OW.calor.listo, null, { timeout: 20000 });
+    const r = await q.evaluate(() => { document.querySelector('#scannerTxt').textContent = 'Ondi Scanner: falta permiso'; /* el texto más largo que puede tener */ const R = [...document.querySelectorAll('#barra > *, #barra .fila-2 > *')].filter(e => e.offsetParent && e.getBoundingClientRect().width > 0 && !e.classList.contains('flex') && !e.classList.contains('fila-2')).map(e => ({ n: e.id || e.className, r: e.getBoundingClientRect() }));
+      const mal = []; for (let i = 0; i < R.length; i++) { if (R[i].r.right > innerWidth + 1) mal.push(R[i].n + ' afuera'); for (let j = i + 1; j < R.length; j++) { const a = R[i].r, c = R[j].r; if (a.left < c.right - 1 && c.left < a.right - 1 && a.top < c.bottom - 1 && c.top < a.bottom - 1) mal.push(R[i].n + ' sobre ' + R[j].n); } }
+      if (document.querySelector('#proyBtn').getBoundingClientRect().width < 110) mal.push('nombre del proyecto muy angosto'); if (document.documentElement.scrollWidth > innerWidth + 1) mal.push('corrimiento horizontal'); return mal; });
+    if (r.length) malos.push(w + (consulta.includes('en=ondi') ? ' (en Ondi web)' : '') + ': ' + r.join(', ')); await q.context().close(); }
+  ok('la barra de arriba entra en 25 anchos, sola y adentro de Ondi web', !malos.length, malos.slice(0, 4).join(' | '));
   ok('capturas sin errores de la página', !errs.length, errs.slice(0, 3).join(' | '));
   await b.close(); web.close(); sc.cerrar();
   console.log(hechas.length + ' capturas en ' + SAL); console.log(R.filter(x => x).length + ' de ' + R.length + ' pasan'); process.exit(R.every(x => x) ? 0 : 1);
