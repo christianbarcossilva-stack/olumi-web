@@ -790,7 +790,7 @@ async function fnError(nombre, err, noEsta) { const c = err && err.context, st =
   if (m) return m; tecnico(nombre + ' · ' + (st || 'sin respuesta'), err);
   return !st ? 'No se pudo llegar al servidor de Ondi. Revisá la conexión y probá de nuevo.' : st === 401 ? 'Tu sesión venció. Entrá de nuevo.' : st === 429 ? 'Demasiados pedidos seguidos. Esperá un minuto y probá de nuevo.' : st === 404 && noEsta ? noEsta : NO_CONECTA; }
 
-if (VUELTA.mal) { tecnico('enlace del correo', VUELTA.mal); S.msg = /expired|invalid|otp|denied/i.test(VUELTA.mal) ? 'Ese enlace ya venció o ya se usó. Pedí uno nuevo con «Olvidé mi contraseña».' : 'No se pudo entrar con ese enlace. Probá de nuevo.'; }
+if (VUELTA.mal) { tecnico('enlace del correo', VUELTA.mal); S.msg = /expired|invalid|otp/i.test(VUELTA.mal) ? 'Ese enlace ya venció o ya se usó. Pedí uno nuevo con «Olvidé mi contraseña».' : 'No se pudo entrar. Probá de nuevo.'; }   // lo segundo: volver de «Continuar con Google» sin haber entrado (se canceló, o Google no contestó)
 
 /* ---------- entrada ---------- */
 function authView() {
