@@ -103,8 +103,9 @@ export function crearPlano(canvas, api) {
       oc.setTransform(1, 0, 0, 1, 0, 0); oc.clearRect(0, 0, off.width, off.height); oc.setTransform(dpr * V.s, 0, 0, dpr * V.s, dpr * V.tx, dpr * V.ty);
       const tope = performance.now() + 40, cs = p.camaras.map(q => cobDe(q, !!arrastrando, tope));
       for (let lv = 3; lv >= 0; lv--) { oc.fillStyle = COLN[lv]; for (const v of cs) oc.fill(v.caminos.niveles[lv]); }
-      c.save(); c.globalAlpha = K.cob; c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(off, 0, 0); c.restore();
-      c.save(); c.setTransform(dpr * V.s, 0, 0, dpr * V.s, dpr * V.tx, dpr * V.ty);
+      // todo lo de la cobertura queda adentro de la hoja del plano (el área cubierta se cuenta sobre la hoja)
+      c.save(); c.beginPath(); c.rect(x0, y0, pw, ph); c.clip(); c.globalAlpha = K.cob; c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(off, 0, 0); c.restore();
+      c.save(); c.beginPath(); c.rect(x0, y0, pw, ph); c.clip(); c.setTransform(dpr * V.s, 0, 0, dpr * V.s, dpr * V.tx, dpr * V.ty);
       if (!patron) patron = rayado(); const pt = c.createPattern(patron, 'repeat'); pt.setTransform(new DOMMatrix().scale(1 / V.s));
       for (const q of p.camaras) { if (!api.capa('ciegos') && q !== camSel) continue; const v = COB.get(q.id); if (!v) continue; c.fillStyle = pt; c.fill(v.caminos.ciego); }
       if (camSel) { const v = COB.get(camSel.id); if (v) { c.lineWidth = 1.5 / V.s; c.setLineDash([6 / V.s, 4 / V.s]); c.strokeStyle = camSel.color; c.stroke(v.caminos.borde); c.setLineDash([]); } }
