@@ -2221,7 +2221,15 @@ const look = {
     return .2126 * r + .7152 * g + .0722 * b > .3 ? '#1E1F23' : '#FFFFFF';
   },
 };
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => look.apply());
+// En «Automático», cuando la computadora o el teléfono pasan de día a noche, Kliva pasa con ellos: también los interruptores
+// (el del menú, el de «Más» y el de Apariencia) y el plano, que antes quedaban mostrando lo de antes.
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+  look.apply();
+  if (!$('#view')) return;
+  drawChrome(); planTheme();
+  $('[data-action="night-more"]')?.setAttribute('aria-checked', String(root.dataset.mode === 'dark'));
+  if (S.view === 'ajustes') render();
+});
 
 // ── Puertas ──────────────────────────────────────────────────────────────────
 function doorLook(d) {
