@@ -856,7 +856,7 @@ async function boot() {
 // el arranque no pudo leer de la base: con la sesión vencida se vuelve a «Entrar»; sin conexión o con el servidor caído, una pantalla para reintentar (la sesión se conserva)
 async function bootFalla(e) { tecnico('arranque', e); if (sesMala(e)) { try { await SB.auth.signOut({ scope: 'local' }); } catch (x) {} S.user = null; return showAuth('login', 'Tu sesión venció. Entrá de nuevo.'); } return showAuth('sinred', errTxt(e)); }
 function abrirYa() { S.auth = 'abriendo'; render(); setTimeout(() => { const p = $('#abrelento'); if (p) p.hidden = false; }, 7000); }
-async function loadCtx() { S.ped = null; S.pedN = 0; S.act = undefined; S.myRol = null; S.sites = []; S.site = null; S.claves = null; S.org = null; S.team = null; S.ajustes = null; S.tab = 'maqueta'; S.view = staff() ? 'panel' : 'clientes'; S.eq = {}; S.man = {};
+async function loadCtx() { S.ped = null; S.pedN = 0; S.act = undefined; S.myRol = null; S.sites = []; S.site = null; S.claves = null; S.org = null; S.team = null; S.ajustes = null; S.ajustesMal = ''; S.pedErr = ''; S.tab = 'maqueta'; S.view = staff() ? 'panel' : 'clientes'; S.eq = {}; S.man = {};
   S.falta = S.faltaBase || ''; S.faltaMsg = '';
   if (S.falta) return render();
   const q = SB.from('ondi_sites').select('*').eq('org_id', orgId()); const r = S.ctx.kind === 'acc' ? await q.eq('id', S.ctx.site) : await q.order('name');
@@ -1429,10 +1429,11 @@ function datosView() { const st = S.site, d = st.data || {}, dis = editor() ? ''
 const CLV = { fallos: 0, hasta: 0, abierta: false };
 const b64 = u => btoa(String.fromCharCode(...u)), deB64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
 async function claveHuella(pin, sal, iter) { const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveBits']); return b64(new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: deB64(sal), iterations: iter }, k, 256))); }
-async function claveGuardar(pin) { const sal = b64(crypto.getRandomValues(new Uint8Array(16))), clave = { sal, iter: 150000, hash: await claveHuella(pin, sal, 150000), por: myName(), cuando: new Date().toISOString() };
+async function claveGuardar(pin) { await ajustesListos(); const sal = b64(crypto.getRandomValues(new Uint8Array(16))), clave = { sal, iter: 150000, hash: await claveHuella(pin, sal, 150000), por: myName(), cuando: new Date().toISOString() };
   const data = { ...(S.ajustes || {}), clave }, r = await SB.from('ondi_ajustes').upsert({ org_id: orgId(), data }, { onConflict: 'org_id' }); if (r.error) throw r.error; S.ajustes = data; }
 // pide la clave y devuelve true si es la correcta. o: { titulo, detalle, boton, crear (definir una nueva) }
-async function pedirClave(o = {}) { if (CLV.abierta) return false; if (staff() && S.ajustes === null) { try { await loadAjustes(); } catch (e) {} }
+async function pedirClave(o = {}) { if (CLV.abierta) return false; if (staff() && (S.ajustes === null || S.ajustesMal)) { try { await loadAjustes(); } catch (e) {} }
+  if (S.ajustesMal) { toast('No se pudo leer la clave de borrado. ' + S.ajustesMal); return false; }   // sin leerla no se puede comprobar (ni se ofrece definir una nueva encima)
   const C = (S.ajustes || {}).clave, crear = o.crear || (!C && admin()), candado = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></svg>';
   if (!C && !crear) { toast(staff() ? 'Todavía no hay clave de borrado: un administrador la define en Ajustes → Empresa y equipo.' : 'Solo la instaladora puede sacar racks y gabinetes.'); return false; }
   return new Promise(listo => { CLV.abierta = true; const m = document.createElement('div'); m.className = 'modal clv'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-label', 'Clave de borrado');
@@ -1453,7 +1454,7 @@ async function pedirClave(o = {}) { if (CLV.abierta) return false; if (staff() &
 // cambiarla (Ajustes): pide la actual y después la nueva
 async function claveCambiar() { if (!admin()) return; if ((S.ajustes || {}).clave && !(await pedirClave({ titulo: 'Cambiar la clave de borrado', detalle: 'Primero escribí la clave actual.', boton: 'Seguir' }))) return;
   if (await pedirClave({ crear: true, titulo: 'Clave de borrado nueva', detalle: 'De 4 a 8 números. Se pide para sacar un rack o un gabinete.' })) render(); }
-function claveCard() { if (S.ajustes === null) { setTimeout(loadAjustes, 0); return ''; } const C = S.ajustes.clave;
+function claveCard() { if (S.ajustes === null) { setTimeout(loadAjustes, 0); return ''; } if (S.ajustesMal) return ajustesMalHtml(); const C = S.ajustes.clave;
   return `<div class="card pad" style="grid-column:1/-1"><h2>Clave de borrado</h2><p class="muted" style="margin:6px 0 12px;font-size:14px">Para sacar un rack o un gabinete, de la documentación o de la maqueta, se pide esta clave. Lo que se saca queda 30 días en la papelera de la documentación.</p>
     <p style="margin:0 0 12px">${C ? `Definida${C.por ? ' por ' + esc(C.por) : ''}${C.cuando ? ' el ' + new Date(C.cuando).toLocaleDateString('es-UY') : ''}.` : '<b>Todavía no está definida.</b>'}</p>${admin() ? `<button class="btn" data-clave="cambiar">${C ? 'Cambiar la clave' : 'Definir la clave'}</button>` : '<p class="muted" style="font-size:13px;margin:0">La cambia un administrador.</p>'}</div>`; }
 document.addEventListener('click', e => { if (e.target.closest('[data-clave=cambiar]')) claveCambiar(); });
@@ -1558,7 +1559,7 @@ function marcasView() { const filas = [...BRANDS.map(b => [b.k, b.n, b.c, b.ab])
       <div class="bbody"><p>Un programa chico que va en una Raspberry Pi o una mini PC en el rack del cliente. Lee los equipos de la red local (SNMP, ONVIF, ISAPI, API de MikroTik y Dahua) y manda el estado a Ondi cada minuto. Solo sale hacia Ondi: no se abre ningún puerto en el cliente. Es el camino principal de Hikvision, Dahua, Intelbras, Honeywell, MikroTik, Cisco y TP-Link.</p>
         <ol class="how"><li>Phitel deja el equipo configurado en el rack del cliente, con su clave de sitio.</li><li>El cliente solo da acceso a la red; las claves de las cámaras y grabadores las carga la instaladora en el agente y no salen de ahí.</li><li>En Ondi aparece cada equipo con su estado, y las cámaras con su video en la maqueta.</li></ol></div></details></div>`; }
 
-function avisosView() { if (S.ajustes === null) { setTimeout(loadAjustes, 0); return '<div class="card empty">Cargando…</div>'; }
+function avisosView() { if (S.ajustes === null) { setTimeout(loadAjustes, 0); return '<div class="card empty">Cargando…</div>'; } if (S.ajustesMal) return ajustesMalHtml();
   const A = (S.ajustes.avisos) || {}, ev = A.eventos || { caido: true, recupera: true, grabacion: true, firmware: false }, dis = admin() ? '' : 'disabled';
   return `<div class="grid2"><div class="card pad"><h2>Quién recibe los avisos</h2><p class="muted" style="margin-top:0">Por ahora los avisos son solo para tu empresa, no para el cliente.</p>
     <form class="form" data-do-f="avisos"><label class="fld">Emails <small>(uno por línea)</small><textarea id="av_mail" ${dis}>${esc((A.emails || []).join('\n'))}</textarea></label>
@@ -1568,7 +1569,13 @@ function avisosView() { if (S.ajustes === null) { setTimeout(loadAjustes, 0); re
       ${admin() ? '<div><button class="btn pri" type="submit">Guardar</button></div>' : ''}</form></div>
     <div class="card pad"><h2>Cómo funciona</h2><ol class="how"><li>Ondi revisa los equipos de cada cliente cada minuto.</li><li>Si uno sigue caído pasado el tiempo de espera, avisa por email y WhatsApp a los de esta lista.</li><li>Cuando vuelve, avisa que se recuperó.</li></ol>
       <p class="muted" style="font-size:13.5px">El envío automático se prende con el monitoreo continuo, que es el próximo paso. Lo que guardes acá queda listo para ese momento.</p></div></div>`; }
-async function loadAjustes() { const r = await SB.from('ondi_ajustes').select('data').eq('org_id', orgId()).maybeSingle(); if (r.error && faltaSQL(r.error)) S.falta11 = true; S.ajustes = (r.data && r.data.data) || {}; if (S.view === 'ajustes') render(); }
+async function loadAjustes() { const r = await SB.from('ondi_ajustes').select('data').eq('org_id', orgId()).maybeSingle(); if (r.error && faltaSQL(r.error)) S.falta11 = true;
+  // si no se pudieron leer no valen como «vacíos»: guardar encima pisaría la clave de borrado y los avisos que ya estaban guardados
+  S.ajustesMal = r.error && !faltaSQL(r.error) ? errTxt(r.error) : ''; if (S.ajustesMal) tecnico('ajustes de la empresa', r.error);
+  S.ajustes = (r.data && r.data.data) || {}; if (S.view === 'ajustes') render(); }
+// antes de guardar en los ajustes de la empresa tienen que haberse leído bien (si no, se prueba leerlos una vez más)
+async function ajustesListos() { if (S.ajustes === null || S.ajustesMal) await loadAjustes(); if (S.ajustesMal) throw { message: 'No se guardó: primero hay que poder leer los ajustes de la empresa. ' + S.ajustesMal, propio: true }; }
+const ajustesMalHtml = () => `<div class="card empty" style="grid-column:1/-1"><b>No se pudieron leer los ajustes de la empresa</b><span>${esc(S.ajustesMal)}</span><button class="btn sm pri" data-do="ajustesre">Reintentar</button></div>`;
 function cuentaView() { const u = S.user;
   return `<div class="grid2"><div class="card pad"><h2>Mi cuenta</h2><form class="form" data-do-f="perfil"><label class="fld">Nombre<input id="pf_name" value="${esc((u.user_metadata && u.user_metadata.name) || '')}" maxlength="80"></label><label class="fld">Email<input value="${esc(u.email)}" disabled></label><div><button class="btn pri" type="submit">Guardar</button></div></form></div>
     <div class="card pad"><h2>Contraseña</h2><form class="form" data-do-f="pass"><label class="fld">Contraseña nueva<input id="pf_pass" type="password" minlength="6" autocomplete="new-password" required></label><div><button class="btn" type="submit">Cambiar la contraseña</button></div></form>
@@ -1596,18 +1603,19 @@ function pedidosView() { if (S.ped === null) { setTimeout(loadPed, 0); return '<
   const L = S.ped.filter(p => S.pf === 'todos' || p.estado !== 'resuelto');
   return `<div class="wrap"><div class="head"><div><h1>Pedidos</h1><p>Lo que piden tus clientes desde Ondi y lo que le pedís a Unity Tech.</p></div></div>${falta12()}
     <div class="stabs"><button data-pf="abiertos" aria-pressed="${S.pf !== 'todos'}">Abiertos</button><button data-pf="todos" aria-pressed="${S.pf === 'todos'}">Todos</button></div>
-    <div class="grid2" style="align-items:start"><div style="display:grid;gap:12px">${L.length ? L.map(p => pedCard(p, 'org')).join('') : `<div class="card empty"><b>No hay pedidos${S.pf === 'todos' ? '' : ' abiertos'}</b><span>Cuando un cliente pida algo desde Ondi, aparece acá.</span></div>`}</div>
+    <div class="grid2" style="align-items:start"><div style="display:grid;gap:12px">${S.pedErr ? pedErrHtml('pedidos') : L.length ? L.map(p => pedCard(p, 'org')).join('') : `<div class="card empty"><b>No hay pedidos${S.pf === 'todos' ? '' : ' abiertos'}</b><span>Cuando un cliente pida algo desde Ondi, aparece acá.</span></div>`}</div>
     <div class="card pad"><h2>Pedir ayuda a Unity Tech</h2><p class="muted" style="margin-top:0">Si algo de Ondi no anda, se trancó o querés algo nuevo, escribinos.</p>
       <form class="form" data-do-f="pedunity"><label class="fld">Qué pasa${tipoSel('t')}</label><label class="fld">Contanos<textarea name="x" required maxlength="4000"></textarea></label><div><button class="btn pri" type="submit">Mandar</button></div></form></div></div></div>`; }
-async function loadPed() { try { await loadPed0(); } catch (e) { S.ped = S.ped || []; render(); } }
+async function loadPed() { try { await loadPed0(); } catch (e) { S.ped = S.ped || []; S.pedErr = errTxt(e); render(); } }
+const pedErrHtml = k => `<div class="card empty"><b>No se pudieron leer los pedidos</b><span>${esc(S.pedErr)}</span><button class="btn sm pri" data-nav="${k}">Reintentar</button></div>`;
 async function loadPed0() { const q = SB.from('ondi_pedidos').select('*').eq('org_id', orgId()).order('created_at', { ascending: false }).limit(200);
-  const r = S.ctx.kind === 'acc' ? await q.eq('user_id', S.user.id) : await q; if (r.error && faltaSQL(r.error)) S.falta12 = true; S.ped = r.data || [];
+  const r = S.ctx.kind === 'acc' ? await q.eq('user_id', S.user.id) : await q; if (r.error && faltaSQL(r.error)) S.falta12 = true; S.pedErr = r.error && !faltaSQL(r.error) ? errTxt(r.error) : ''; S.ped = r.data || [];
   S.pedN = S.ctx.kind === 'acc' ? 0 : S.ped.filter(p => p.estado !== 'resuelto' && p.para === 'instaladora').length; render(); }
 function ayudaView() { if (S.ped === null) { setTimeout(loadPed, 0); return '<div class="wrap"><div class="card empty">Cargando…</div></div>'; } const puede = ['pedir', 'editar'].includes(S.myRol);
   return `<div class="wrap"><div class="head"><div><h1>Ayuda</h1><p>Pedile a ${esc(S.ctx.sub || 'la instaladora')} que agregue algo, cambie la maqueta o revise algo que no anda.</p></div></div>
     <div class="grid2" style="align-items:start"><div class="card pad">${puede ? `<h2>Nuevo pedido</h2><form class="form" data-do-f="pedcli"><label class="fld">Qué necesitás${tipoSel('t')}</label><label class="fld">Contanos<textarea name="x" required maxlength="4000" placeholder="Por ejemplo: la cámara del andén 4 no se ve desde ayer"></textarea></label><div><button class="btn pri" type="submit">Mandar el pedido</button></div></form>`
       : `<h2>Tu acceso es de solo lectura</h2><p class="muted">Para hacer pedidos desde acá, ${esc(S.ctx.sub || 'la instaladora')} te tiene que dar el permiso "Ver y pedir cambios".</p>`}</div>
-    <div style="display:grid;gap:12px"><h2 style="margin:0">Mis pedidos</h2>${S.ped.length ? S.ped.map(p => pedCard(p, 'cli')).join('') : '<div class="card empty"><span>Todavía no hiciste pedidos.</span></div>'}</div></div></div>`; }
+    <div style="display:grid;gap:12px"><h2 style="margin:0">Mis pedidos</h2>${S.pedErr ? pedErrHtml('ayuda') : S.ped.length ? S.ped.map(p => pedCard(p, 'cli')).join('') : '<div class="card empty"><span>Todavía no hiciste pedidos.</span></div>'}</div></div></div>`; }
 /* ---------- panel de control de Unity Tech ---------- */
 const STABS = [['resumen', 'Resumen'], ['empresas', 'Empresas'], ['clientes', 'Clientes'], ['usuarios', 'Usuarios'], ['solicitudes', 'Solicitudes'], ['pedidos', 'Pedidos'], ['integradores', 'Integradores'], ['actividad', 'Actividad']];
 function superView() { if (!S.sp) { setTimeout(loadSuper, 0); return '<div class="wrap"><div class="card empty">Cargando el panel…</div></div>'; } const D = S.sp, t = S.stab || 'resumen', q = (S.sq || '').toLowerCase();
@@ -1765,6 +1773,7 @@ document.addEventListener('click', async e => { if (S.modal && e.target.matches(
     if (a === 'informe') { S.modal = 'informe'; if (S.al === undefined) loadAlertas(); render(); return; }
     if (a === 'infprint') { infImprimir(); return; }
     if (a === 'reabrir') { location.reload(); return; }
+    if (a === 'ajustesre') { S.ajustes = null; S.ajustesMal = ''; render(); return; }
     if (a === 'newsite') { S.modal = 'newsite'; render(); }
     if (a === 'sref') { S.sp = null; S.spInt = null; render(); }
     if (a === 'soporteout') { const r = await SB.rpc('ondi_super_soporte', { o: orgId(), entrar: false }); if (r.error) throw r.error; ls.set('ondi.ctx', null); S.sp = null; await boot(); if (S.super) { S.view = 'super'; render(); } }
@@ -1808,7 +1817,7 @@ document.addEventListener('submit', async e => { const f = e.target.closest('[da
     if (k === 'avisos') { const lines = id => (($('#' + id) || {}).value || '').split(/[\n,;]+/).map(x => x.trim()).filter(Boolean);
       const wa = lines('av_wa').map(x => x.replace(/[^\d]/g, '')).filter(x => x.length >= 8), mails = lines('av_mail').filter(x => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x));
       const avisos = { emails: mails, whatsapp: wa, eventos: Object.fromEntries(['caido', 'recupera', 'grabacion', 'firmware'].map(x => [x, !!($('#av_' + x) || {}).checked])), espera: +v('av_espera') || 5 };
-      const data = { ...(S.ajustes || {}), avisos }; const r = await SB.from('ondi_ajustes').upsert({ org_id: orgId(), data }, { onConflict: 'org_id' }); if (r.error) throw r.error; S.ajustes = data; toast('Avisos guardados'); render(); }
+      await ajustesListos(); const data = { ...(S.ajustes || {}), avisos }; const r = await SB.from('ondi_ajustes').upsert({ org_id: orgId(), data }, { onConflict: 'org_id' }); if (r.error) throw r.error; S.ajustes = data; toast('Avisos guardados'); render(); }
     if (k === 'perfil') { const r = await SB.auth.updateUser({ data: { name: v('pf_name') } }); if (r.error) throw r.error; S.user = r.data.user; toast('Guardado'); render(); }
     if (k === 'pedunity' || k === 'pedcli') { const fd = new FormData(f), r = await SB.rpc('ondi_pedir', { o: orgId(), s: k === 'pedcli' ? S.ctx.site : '', tp: fd.get('t'), txt: fd.get('x'), a_unity: k === 'pedunity' }); if (r.error) throw r.error; toast(k === 'pedunity' ? 'Pedido mandado a Unity Tech' : 'Pedido mandado'); S.ped = null; render(); }
     if (k === 'pedresp') { const fd = new FormData(f), r = await SB.from('ondi_pedidos').update({ estado: fd.get('e'), respuesta: fd.get('r') || null }).eq('id', +f.dataset.id); if (r.error) throw r.error; toast('Pedido guardado'); S.ped = null; render(); }
