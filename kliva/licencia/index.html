@@ -147,6 +147,7 @@ footer a { text-decoration: none; } footer a:hover { color: var(--fg); }
   <section class="card glass solo" id="ok" hidden aria-labelledby="t-lic">
     <h2 id="t-lic">Licencia vigente</h2>
     <dl class="facts"><dt>Empresa</dt><dd id="fCli"></dd><dt>Plan</dt><dd id="fPlan"></dd><dt>Equipos</dt><dd id="fEq"></dd><dt>Vale hasta</dt><dd id="fHasta"></dd></dl>
+    <p class="msg bad" id="vencida" hidden>Esta licencia venció. Con el próximo pago se renueva sola: revisá el cobro en <a href="/kliva/cuenta/">tu cuenta</a>.</p>
     <h2 style="font-size:19px">Cómo cargarla</h2>
     <ol class="pasos">
       <li>Entrá a tu Kliva con el usuario de la instaladora.</li>
@@ -154,13 +155,18 @@ footer a { text-decoration: none; } footer a:hover { color: var(--fg); }
       <li>Pegá <b>este enlace</b>. Si tu Kliva tiene internet, desde ahí toma sola la licencia renovada con cada pago. Si no tiene internet, pegá la licencia de abajo y repetilo después de cada pago.</li>
     </ol>
     <div class="acts"><button class="btn pri" type="button" id="bEnlace">Copiar el enlace</button><button class="btn" type="button" id="bLic">Copiar la licencia</button></div>
-    <label for="lic">Licencia<textarea class="lic" id="lic" readonly spellcheck="false"></textarea></label>
     <p class="msg" id="msg" role="status"></p>
+    <label for="lic">Licencia<textarea class="lic" id="lic" readonly spellcheck="false"></textarea></label>
     <p class="note">Este enlace es solo para tu empresa: no lo publiques. ¿Dudas? Escribinos a <a href="mailto:soporte@unitytech.uy">soporte@unitytech.uy</a>.</p>
   </section>
   <section class="card glass solo" id="mal" hidden>
     <h2>Este enlace no es válido</h2>
     <p class="note">Puede estar incompleto o ser de una licencia anterior. Copialo entero desde el correo, o entrá a <a href="/kliva/cuenta/">tu cuenta</a> para ver tu licencia vigente.</p>
+  </section>
+  <section class="card glass solo" id="falla" hidden aria-labelledby="fallaT">
+    <h2 id="fallaT"></h2>
+    <p class="note" id="fallaP"></p>
+    <div class="acts"><button class="btn pri" type="button" id="bOtra">Probar de nuevo</button></div>
   </section>
 </div></main>
 
@@ -170,25 +176,66 @@ footer a { text-decoration: none; } footer a:hover { color: var(--fg); }
 <script>
 (function () {
   var D = document, H = D.documentElement, $ = function (q) { return D.querySelector(q); };
-  $('#modo').addEventListener('click', function () { H.dataset.mode = H.dataset.mode === 'light' ? 'dark' : 'light'; try { localStorage.setItem('kliva.web', H.dataset.mode); } catch (e) {} });
-  var c = (new URLSearchParams(location.search).get('c') || '').toLowerCase();
+  function barra() { $('meta[name="theme-color"]').content = H.dataset.mode === 'light' ? '#E3E6EA' : '#030304'; }   // la barra del navegador del celular acompaña al día o la noche
+  barra();
+  $('#modo').addEventListener('click', function () { H.dataset.mode = H.dataset.mode === 'light' ? 'dark' : 'light'; try { localStorage.setItem('kliva.web', H.dataset.mode); } catch (e) {} barra(); });
+  var CFG = window.OLUMI_CONFIG, c = (new URLSearchParams(location.search).get('c') || '').trim().toLowerCase();   // sin los espacios que a veces quedan al copiar el enlace
   var fecha = function (t) { return new Date(t).toLocaleDateString('es-UY', { day: 'numeric', month: 'long', year: 'numeric' }); };
   function mal() { $('#sub').textContent = 'No encontramos una licencia con este enlace.'; $('#mal').hidden = false; }
-  if (!/^[a-f0-9]{64}$/.test(c)) return mal();
-  fetch(window.OLUMI_CONFIG.supabaseUrl + '/functions/v1/kliva-licencia?c=' + c).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
-    if (!d || !d.licencia) return mal();
-    $('#sub').textContent = 'Para cargar en el Kliva de ' + d.cliente + '.';
-    $('#fCli').textContent = d.cliente; $('#fPlan').textContent = d.plan; $('#fEq').textContent = 'Hasta ' + d.equipos + ', personas sin límite';
-    $('#fHasta').textContent = d.hasta ? fecha(d.hasta) + (Date.parse(d.hasta) < Date.now() ? ' (vencida)' : '') : 'Sin vencimiento';
-    $('#lic').value = d.licencia; $('#ok').hidden = false;
-  }).catch(function () { $('#sub').textContent = 'No hay conexión. Revisá internet y recargá la página.'; });
-  function copiar(t, que) {
-    var ok = function () { $('#msg').textContent = que + '.'; $('#msg').className = 'msg ok'; };
-    if (navigator.clipboard) navigator.clipboard.writeText(t).then(ok, function () { $('#lic').select(); });
-    else { $('#lic').select(); D.execCommand('copy'); ok(); }
+  // El enlace puede estar bien y fallar el servidor o la red: se dice eso (no «enlace no válido») y se deja probar de nuevo.
+  function falla(titulo, texto, correo) {
+    $('#sub').textContent = 'No pudimos buscar tu licencia.'; $('#fallaT').textContent = titulo;
+    var p = $('#fallaP'); p.textContent = texto;
+    if (correo) { var a = D.createElement('a'); a.href = 'mailto:' + correo; a.textContent = correo; p.append(' Si sigue igual, escribinos a ', a, '. Tu enlace sigue siendo el mismo.'); }
+    $('#falla').hidden = false;
   }
-  $('#bEnlace').addEventListener('click', function () { copiar('https://unitytech.uy/kliva/licencia/?c=' + c, 'Enlace copiado'); });
-  $('#bLic').addEventListener('click', function () { copiar($('#lic').value, 'Licencia copiada'); });
+  function pintar(d) {
+    var vencio = d.hasta && Date.parse(d.hasta) < Date.now();
+    $('#sub').textContent = 'Para cargar en el Kliva de ' + d.cliente + '.';
+    $('#t-lic').textContent = vencio ? 'Licencia vencida' : 'Licencia vigente'; $('#vencida').hidden = !vencio;
+    $('#fCli').textContent = d.cliente; $('#fPlan').textContent = d.plan; $('#fEq').textContent = 'Hasta ' + d.equipos + ', personas sin límite';
+    $('#fHasta').textContent = d.hasta ? fecha(d.hasta) + (vencio ? ' (vencida)' : '') : 'Sin vencimiento';
+    $('#lic').value = d.licencia; $('#ok').hidden = false;
+  }
+  function buscar() {
+    $('#ok').hidden = $('#mal').hidden = $('#falla').hidden = true; $('#msg').textContent = ''; $('#sub').textContent = 'Buscando tu licencia…';
+    if (!/^[a-f0-9]{64}$/.test(c)) return mal();
+    if (!CFG || !window.fetch) return falla('No pudimos abrir la página completa', 'Revisá internet y probá de nuevo.');
+    var ctl = window.AbortController ? new AbortController() : null, corte = setTimeout(function () { if (ctl) ctl.abort(); }, 15000);   // si el servidor no contesta, no queda «Buscando…» para siempre
+    fetch(CFG.supabaseUrl + '/functions/v1/kliva-licencia?c=' + c, ctl ? { signal: ctl.signal } : undefined).then(function (r) {
+      return r.status === 404 ? { no: 1 } : r.status === 429 ? { tope: 1 } : r.ok ? r.json() : { roto: 1 };
+    }).then(function (d) {
+      clearTimeout(corte);
+      if (!d || d.roto) return falla('No pudimos consultar tu licencia', 'El servidor no respondió bien. Probá de nuevo en un rato.', 'soporte@unitytech.uy');
+      if (d.tope) return falla('Demasiados intentos seguidos', 'Esperá un minuto y probá de nuevo.');
+      if (d.no || !d.licencia) return mal();
+      pintar(d);
+    }, function (e) {
+      clearTimeout(corte);
+      if (e && e.name === 'SyntaxError') falla('No pudimos consultar tu licencia', 'El servidor no respondió bien. Probá de nuevo en un rato.', 'soporte@unitytech.uy');   // contestó algo que no es una licencia
+      else if (e && e.name === 'AbortError') falla('El servidor tarda en contestar', 'Probá de nuevo en un momento.');
+      else falla('No hay conexión', 'Revisá internet y probá de nuevo.');
+    });
+  }
+  $('#bOtra').addEventListener('click', function () { if (CFG) buscar(); else location.reload(); });   // si faltó cargar parte de la página, se vuelve a cargar entera
+  buscar();
+  // Copiar: con el portapapeles del navegador y, si no deja o no existe (página sin https, navegador viejo), a la antigua.
+  // Siempre se copia lo que dice el botón y siempre se avisa cómo salió.
+  function copiar(t, que, esLicencia) {
+    var m = $('#msg'), ver = function () { try { m.scrollIntoView({ block: 'nearest' }); } catch (e) {} };   // en el celular el aviso puede quedar justo debajo del borde
+    var ok = function () { m.textContent = que + '.'; m.className = 'msg ok'; ver(); };
+    var antigua = function () {
+      var a = D.createElement('textarea'), hecho = false; a.value = t; a.setAttribute('readonly', ''); a.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0';
+      D.body.appendChild(a); a.focus(); a.select(); try { a.setSelectionRange(0, t.length); hecho = D.execCommand('copy'); } catch (e) {} a.remove();
+      if (hecho) return ok();
+      m.className = 'msg bad';
+      if (esLicencia) { m.textContent = 'No se pudo copiar sola. Quedó seleccionada abajo: copiala a mano.'; var l = $('#lic'); l.focus(); l.select(); try { l.setSelectionRange(0, l.value.length); } catch (e) {} }
+      else { m.textContent = 'No se pudo copiar solo. Copiá la dirección de esta página desde la barra del navegador: es el mismo enlace.'; ver(); }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, antigua); else antigua();
+  }
+  $('#bEnlace').addEventListener('click', function () { copiar('https://unitytech.uy/kliva/licencia/?c=' + c, 'Enlace copiado', false); });
+  $('#bLic').addEventListener('click', function () { copiar($('#lic').value, 'Licencia copiada', true); });
 })();
 </script>
 </body>
