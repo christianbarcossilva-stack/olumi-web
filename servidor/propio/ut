@@ -9,6 +9,8 @@
 #   ut revisar [parte]      revisa que todo esté completo y sano, sin cambiar nada (sistema, red, web, base, permisos, funciones, correo, pedidos, respaldos, viejo)
 #   ut salud                cuidados del sistema: memoria de reserva, tope a los registros y ssh solo con llave (se puede repetir)
 #   ut actualizar           trae las herramientas del servidor (ut, ut-publicar, ut-nginx, ut-revisar y las de la base) de la última versión
+#   ut viejo                abre la conexión con el servidor viejo (HostGator): pide su contraseña una vez y dura 8 horas
+#   ut boveda               trae de Supabase la clave que firma las licencias de Kliva (pide la clave de la base de Supabase)
 #   ut clave [NOMBRE] [viejo] carga una clave de las funciones (sin mostrarla); «viejo» la copia del servidor viejo; sin nombre, dice cuáles faltan
 set -euo pipefail
 RAIZ=${UT_RAIZ:-$(cd "$(dirname "$(readlink -f "$0")")/../.." && pwd)}
@@ -32,6 +34,15 @@ case "${1:-estado}" in
   publicar) exec "$RAIZ/comun/bin/ut-publicar" forzar;;
   revisar) exec "$RAIZ/comun/bin/ut-revisar" "${2:-todo}";;
   salud) exec "$RAIZ/comun/bin/ut-salud";;
+  boveda) exec bash "$RAIZ/base/boveda.sh";;
+  viejo) S=/root/.ssh/viejo.sock; V=root@129.121.60.208; mkdir -p /root/.ssh; chmod 700 /root/.ssh
+    if ssh -S "$S" -O check -p 22022 "$V" 2>/dev/null; then echo "La conexión con el servidor viejo ya está abierta."; exit 0; fi
+    rm -f "$S"
+    echo "Escribí la contraseña de root del servidor de HostGator y apretá Enter (no se ve al escribir)."
+    echo "Ojo: un solo intento por vez; 5 errores seguidos lo bloquean una hora."
+    if ssh -M -S "$S" -o ControlPersist=8h -o StrictHostKeyChecking=accept-new -o NumberOfPasswordPrompts=1 -o PreferredAuthentications=password,keyboard-interactive -o PubkeyAuthentication=no -o ConnectTimeout=15 -fN -p 22022 "$V"; then
+      echo "CONECTADO con el servidor viejo (dura 8 horas; se corta antes con: ssh -S $S -O exit -p 22022 $V)."
+    else echo "No entró. Revisá la contraseña y probá de nuevo con: ut viejo"; exit 1; fi;;
   actualizar) T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
     curl -fsSL "https://github.com/christianbarcossilva-stack/olumi-web/archive/refs/heads/main.tar.gz" | tar xz -C "$T" --strip-components=3 --wildcards '*/servidor/propio/*' \
       || { echo "No pude bajar la última versión; no cambié nada."; exit 1; }
@@ -89,5 +100,5 @@ case "${1:-estado}" in
     unset v l
     echo "$k guardada ($(date '+%H:%M')). Reinicio las funciones…"
     ( cd "$RAIZ/base/stack" && docker compose up -d --force-recreate functions >/dev/null 2>&1 ) && echo "Listo." || echo "No pude reiniciar las funciones: correr base/funciones.sh";;
-  *) sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//';;
+  *) sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//';;
 esac
