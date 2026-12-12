@@ -1170,7 +1170,8 @@ async function mountMaq() { const st = S.site, box = $('#maqbox'); if (!box) ret
       return { at: E.at, errs: E.errs.map(x => BR[x.k].n + ': ' + x.m), list: [
         ...E.list.map(d => ({ uid: (d.marca || 'unifi') + ':' + (d.mac || d.id), marca: d.marca || 'unifi', nombre: d.nombre, modelo: d.modelo, linea: d.linea, ip: d.ip, mac: d.mac, estado: d.estado, version: d.version, consola: d.consola, actualizar: d.actualizar })),
         ...man.map(d => ({ uid: 'man:' + d.id, marca: d.marca, nombre: d.nombre, modelo: d.modelo, tipo: d.tipo, ip: d.ip, estado: d.estado }))] }; },
-    crearEquipo: siteEd() ? async row => { const r = await SB.from('ondi_equipos').insert({ org_id: st.org_id, site_id: st.id, ...row }).select().single(); if (r.error) throw r.error; (S.man[st.id] = S.man[st.id] || []).push(r.data); delete S.eq[st.id]; return r.data; } : null,
+    crearEquipo: siteEd() ? async row => { const r = await SB.from('ondi_equipos').insert({ org_id: st.org_id, site_id: st.id, ...row }).select().single(); if (r.error) throw { message: errTxt(r.error) };   // la maqueta muestra este mensaje tal cual («No se pudo: …»): va en castellano
+      (S.man[st.id] = S.man[st.id] || []).push(r.data); delete S.eq[st.id]; return r.data; } : null,
     ir: S.maqIr || null, indice: idx => docIndice(st, idx), presencia: maqPresencia(st), clave: o => pedirClave(o),
     papelera: (id, cab, dev) => { const P = S.docPrev[st.id] = S.docPrev[st.id] || {}; P.papelera = [{ id, cab: docCl(cab) || { items: [], links: [], ports: {} }, pieza: null, dev: docCl(dev), cuando: Date.now(), quien: myName() }, ...docPap(P)].slice(0, 20); },
     abrirDoc: staff() ? p => { S.docIni = p.id; docFlot(st, p); } : null,
@@ -1534,7 +1535,7 @@ function herrView() { const t = HTABS.some(x => x[0] === S.htab) ? S.htab : (S.h
   return `<div class="wrap wide"><div class="head"><div><h1>Herramientas</h1><p>Para trabajar en la red del cliente, en el lugar.</p></div></div>${scannerHero()}
     <div class="hsec"><h2>Las herramientas</h2><span class="pill">En desarrollo</span></div><p class="muted hsec-p">Usan Ondi Scanner para llegar a la red. Todavía les falta: si algo no anda o no está, avisanos.</p>
     <div class="htabs" role="group" aria-label="Herramienta">${HTABS.map(([k, n, i]) => `<button data-htab="${k}" aria-pressed="${t === k}">${i}<span>${n}</span></button>`).join('')}</div><div id="herbox" data-h="${t}"><div class="card empty">Cargando…</div></div></div>`; }
-const herr = () => window.OndiHerr ? Promise.resolve() : (herr.p = herr.p || new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'herramientas.js?v=10'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }));
+const herr = () => window.OndiHerr ? Promise.resolve() : (herr.p = herr.p || new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'herramientas.js?v=11'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }));
 function mountHerr() { herr().then(() => window.OndiHerr.montar({ S, SB, orgId, toast, errTxt, render })).catch(() => { const b = $('#herbox'); if (b) b.innerHTML = '<div class="card empty"><b>No se pudo cargar</b><span>Revisá la conexión y recargá la página.</span></div>'; }); }
 function marcasView() { const filas = [...BRANDS.map(b => [b.k, b.n, b.c, b.ab]), ['otra', 'Cualquier otra marca', '#5B6670', '+']];
   const est = k => k === 'otra' ? ['info', 'Latido o chequeo'] : bEstado(BR[k]), ok = BRANDS.filter(b => bEstado(b)[1] === 'Funcionando').length;
