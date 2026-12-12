@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="es-UY" data-tema="noche">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>try{var t=localStorage.getItem('ondi.web.tema');if(t==='dia'||t==='noche')document.documentElement.dataset.tema=t;}catch(e){}</script>
+<title>Ondi Wifi · Predecir y medir el wifi sobre el plano</title>
+<meta name="description" content="Ondi Wifi predice cómo llega el wifi con las paredes y los access points de verdad, y lo compara con lo que medís caminando, sobre el mismo plano: por banda, canal, interferencia y qué access point atiende cada lugar. En español, en el navegador o en la compu.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../herr/wifi/icono.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* la misma familia que la página de Ondi Scanner (/ondi/scanner/) */
+:root{--et:#F4F5F2;--et2:#E9ECE8;--pap:#fff;--ti:#101317;--ti2:#4E565C;--ti3:#7E878D;--li:rgba(16,19,23,.13);--li2:rgba(16,19,23,.24);--az:#0B5FFF;--az2:#0A4FD6;--ve:#18A957;
+  --fd:"Barlow Condensed","Arial Narrow",sans-serif;--ft:"Barlow",system-ui,sans-serif;--fm:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+:root[data-tema=noche]{--et:#14171A;--et2:#1A1E22;--pap:#1E2226;--ti:#fff;--ti2:#A3ACB3;--ti3:#6F7980;--li:rgba(255,255,255,.12);--li2:rgba(255,255,255,.22);--az:#3B7BFF;--az2:#5A90FF;color-scheme:dark}
+*{box-sizing:border-box}html{background:var(--et)}
+body{margin:0;background:var(--et);color:var(--ti);font:400 18px/1.5 var(--ft);-webkit-font-smoothing:antialiased}
+a{color:inherit}:focus-visible{outline:3px solid var(--az);outline-offset:3px}
+.ancho{max-width:1160px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
+h1,h2,h3{font-family:var(--fd);font-weight:700;margin:0;letter-spacing:-.005em}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:18px;padding-bottom:18px}
+.marca{display:flex;align-items:center;gap:10px;text-decoration:none;font:700 24px var(--fd)}.marca img{width:32px;height:32px;border-radius:8px}.marca span{color:var(--az)}
+.top nav{display:flex;gap:18px;align-items:center;font-size:16px;white-space:nowrap}.top nav a{text-decoration:none;color:var(--ti2)}.top nav a:hover{color:var(--ti)}
+.tema{border:1.5px solid var(--li2);background:none;color:var(--ti);border-radius:4px;padding:6px 10px;font:600 14px var(--fd);cursor:pointer}
+.hero{padding-top:40px;padding-bottom:30px;display:grid;gap:22px}
+.hero h1{font-size:clamp(46px,6.6vw,88px);line-height:.92;max-width:14ch;text-wrap:balance}
+.hero p{font-size:clamp(18px,1.7vw,22px);color:var(--ti2);max-width:52ch;margin:0}
+.bajar{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:10px;font:600 20px/1 var(--fd);text-decoration:none;color:#fff;background:var(--az);border-radius:4px;padding:16px 22px}
+.btn:hover{background:var(--az2)}.btn.sec{background:transparent;color:var(--ti);box-shadow:inset 0 0 0 1.5px var(--li2)}.btn.sec:hover{box-shadow:inset 0 0 0 1.5px var(--ti)}
+.btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nota{font-size:14px;color:var(--ti3);margin:0}
+.captura{margin-top:18px;border-radius:12px;overflow:hidden;border:1px solid var(--li);box-shadow:0 30px 60px -30px rgba(0,0,0,.45);background:var(--pap)}
+.captura img{display:block;width:100%;height:auto}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:28px 36px;padding-top:70px;padding-bottom:30px}
+.feat h3{font-size:26px;line-height:1.05;margin-bottom:8px}.feat p{color:var(--ti2);font-size:17px;margin:0}
+.feat .eti{display:block;font:500 13px var(--fm);color:var(--az);margin-bottom:10px}
+.sec2{padding-top:70px;display:grid;gap:20px}
+.sec2 h2,.ondi h2{font-size:clamp(34px,4.4vw,56px);line-height:.95;max-width:22ch;text-wrap:balance}
+.sec2>p{color:var(--ti2);max-width:62ch;font-size:19px;margin:0}
+/* predicho, medido y la diferencia, lado a lado */
+.fotos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.fotos figure{margin:0;display:grid;gap:8px}.fotos img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--li)}
+.fotos figcaption{font:500 13px/1.45 var(--fm);color:var(--ti3)}
+.dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.caja{background:var(--pap);border:1px solid var(--li);border-radius:10px;padding:20px 22px}
+.caja h3{font-size:24px;margin-bottom:8px}.caja ul{margin:8px 0 0;padding-left:20px;color:var(--ti2);font-size:16px}.caja p{margin:0;color:var(--ti2);font-size:16.5px}.caja ol{margin:0;padding-left:20px;color:var(--ti2);font-size:16.5px}.caja li{margin:6px 0}.caja b{color:var(--ti)}
+.pronto{display:grid;gap:14px;justify-items:start}
+.ondi{margin-top:80px;padding-top:50px;padding-bottom:60px;border-top:1px solid var(--li);display:grid;gap:18px}
+.ondi p{color:var(--ti2);max-width:58ch;font-size:19px;margin:0}
+footer{border-top:1px solid var(--li);padding-top:22px;padding-bottom:30px;color:var(--ti3);font-size:14px;display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between}
+footer a{color:var(--ti2)}
+@media (max-width:900px){.fotos{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){.top nav a.oc{display:none}.marca{font-size:21px}.top nav{gap:12px;font-size:15px}.btn{width:100%;justify-content:center}}
+@media (max-width:440px){.top{gap:10px;flex-wrap:wrap}.marca{font-size:19px;gap:8px;white-space:nowrap}.marca img{width:28px;height:28px}.top nav{gap:10px;font-size:14.5px;margin-left:auto}.tema{padding:6px 8px;font-size:13.5px}}
+</style>
+</head>
+<body>
+<header class="ancho top">
+  <a class="marca" href="./"><img src="../herr/wifi/icono.svg" alt="">Ondi <span>Wifi</span></a>
+  <nav><a class="oc" href="#que">Qué hace</a><a class="oc" href="#bajar">Sin internet</a><a href="/ondi/">Conocé Ondi</a><button class="tema" id="tema" type="button" aria-label="Cambiar entre día y noche">Día</button></nav>
+</header>
+<main>
+  <section class="ancho hero">
+    <h1>El wifi del lugar, antes y después de instalarlo</h1>
+    <p>Ondi Wifi predice la señal con las paredes y los access points de verdad, y la compara con lo que medís caminando con la laptop, sobre el mismo plano: por banda, canal, interferencia y qué access point atiende cada lugar.</p>
+    <div class="bajar"><a class="btn" href="../herr/wifi/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>Abrir Ondi Wifi</a><p class="nota">Para predecir alcanza el navegador. Para medir caminando, el programa en la laptop.</p></div>
+    <div class="captura"><picture><source srcset="img/wifi-oscuro.jpg" media="(prefers-color-scheme: dark)"><img id="cap" src="img/wifi-claro.jpg" width="1600" height="1000" alt="Ondi Wifi con el plano de una oficina: tres access points con su canal, la señal predicha en 5 GHz por color, las zonas con lo que pide cada una y al costado cuánto cumple cada zona"></picture></div>
+  </section>
+
+  <section class="ancho feat" id="que">
+    <div><span class="eti">imagen · PDF · escala · pisos</span><h3>Sobre el plano de verdad</h3><p>Subí el plano en imagen o PDF y marcá la escala con una medida que conozcas. Varios pisos, con lo que pierde la señal al atravesar la losa.</p></div>
+    <div><span class="eti">14 materiales · ITU-R P.2040</span><h3>Paredes de lo que son</h3><p>Ladrillo, hormigón, yeso, vidrio, metal y más, cada uno con lo que atenúa en 2,4, 5 y 6 GHz. Puertas y ventanas aparte. Y de dónde sale cada número.</p></div>
+    <div><span class="eti">15 modelos · 8 marcas</span><h3>Access points de verdad</h3><p>UniFi, Omada, Instant On, Aruba, Ruckus, Meraki, Cisco y Grandstream, con la potencia y las bandas de su hoja de datos. Los ubica solo y arma el plan de canales.</p></div>
+    <div><span class="eti">voz −67 · datos −72 dBm</span><h3>Lo que pide cada lugar</h3><p>Marcá zonas con lo que necesitan (voz y video, escáneres de depósito, datos o lo básico) y mirá qué parte de cada una cumple.</p></div>
+    <div><span class="eti">caminar · cada AP · cada banda</span><h3>Medí caminando</h3><p>Con la laptop, caminá tocando el plano cada vez que doblás: mide cada access point en cada banda y pone cada lectura en su lugar.</p></div>
+    <div><span class="eti">predicho · medido · diferencia</span><h3>Lo predicho contra lo medido</h3><p>Señal, segunda señal, SNR, interferencia, qué AP atiende, velocidad y si cumple, para los dos. «Calibrar» ajusta lo predicho con lo medido y dice cuánto erraba antes y después.</p></div>
+    <div><span class="eti">PNG · .ondiwifi · deshacer</span><h3>Listo para entregar</h3><p>La imagen con su leyenda para el informe, el proyecto como archivo para seguirlo en otra compu, deshacer y atajos de teclado.</p></div>
+    <div><span class="eti">Windows · Mac · sin internet</span><h3>También en la obra</h3><p>El mismo Ondi Wifi en un programa para la laptop: lee el wifi directo, sin código de emparejado y sin conexión.</p></div>
+  </section>
+
+  <section class="ancho sec2" id="medir">
+    <h2>Lo que dijiste que iba a pasar, contra lo que pasó</h2>
+    <p>Primero se predice con las paredes y los access points. Después se camina el lugar con la laptop. La diferencia muestra dónde llega menos de lo previsto, y «Calibrar» corrige lo predicho para lo que falta medir.</p>
+    <div class="fotos">
+      <figure><img src="img/predicho.jpg" width="1004" height="570" loading="lazy" alt="La señal predicha de una oficina con tres access points"><figcaption>Predicho · con las paredes y los APs</figcaption></figure>
+      <figure><img src="img/medido.jpg" width="1004" height="570" loading="lazy" alt="La señal medida caminando la misma oficina, con el recorrido punteado"><figcaption>Medido · caminando con la laptop</figcaption></figure>
+      <figure><img src="img/diferencia.jpg" width="1004" height="570" loading="lazy" alt="La diferencia entre lo medido y lo predicho: rojo donde llega menos, azul donde llega más"><figcaption>Diferencia · rojo, llega menos; azul, más</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="ancho sec2" id="bajar">
+    <h2>Sin internet, en Windows y Mac</h2>
+    <p>El mismo Ondi Wifi en un programa para la laptop: se abre con doble clic, no se instala nada, lee el wifi directo y anda sin conexión. Los proyectos quedan en la compu.</p>
+    <div class="caja pronto"><p><b>Sale en estos días.</b> Mientras tanto, usalo en el navegador: para medir caminando, abrí Ondi Scanner en la laptop y conectalo con su código de 6 números.</p><a class="btn sec" href="../herr/wifi/">Abrir Ondi Wifi</a></div>
+    <p class="nota">Para leer las redes, Windows 11 pide tener la Ubicación prendida y la Mac pide el permiso de Localización. Ondi Wifi avisa y dice dónde se prende.</p>
+  </section>
+
+  <section class="ancho ondi">
+    <h2>¿Y después de instalarlo?</h2>
+    <p>Ondi vigila esos access points todo el día, te avisa al momento si se cae uno y te muestra cada predio en una maqueta 3D. Y tiene más herramientas para el lugar: <a href="/ondi/scanner/">Ondi Scanner</a> encuentra todo lo que hay en la red y <a href="/ondi/camaras/">Ondi Cámaras</a> diseña el CCTV con la cobertura de cada cámara.</p>
+    <div class="bajar"><a class="btn" href="/ondi/">Conocé Ondi</a></div>
+  </section>
+</main>
+<footer class="ancho"><span>Ondi Wifi es de Unity Tech · Hecho en Uruguay</span><a href="/ondi/privacidad/">Privacidad</a></footer>
+<script>
+(() => {   // día y noche, como en las otras páginas de Ondi
+  const b = document.getElementById('tema'), root = document.documentElement, pinta = () => { b.textContent = root.dataset.tema === 'noche' ? 'Día' : 'Noche'; const c = document.getElementById('cap'), s = c.previousElementSibling; s.media = root.dataset.tema === 'noche' ? 'all' : 'not all'; };
+  b.addEventListener('click', () => { root.dataset.tema = root.dataset.tema === 'noche' ? 'dia' : 'noche'; try { localStorage.setItem('ondi.web.tema', root.dataset.tema); } catch (e) {} pinta(); }); pinta(); })();
+</script>
+</body>
+</html>
