@@ -56,8 +56,12 @@ export function supabase(url, clave, llave) {
     ponerClave: (org, nombre, valor) => rest('auto_claves', { metodo: 'POST', cuerpo: { org_id: org, nombre, valor: cifrar(valor, llave) }, pref: 'resolution=merge-duplicates,return=minimal' }),
     sumarGasto: (org, usd) => rest('rpc/auto_sumar_gasto', { metodo: 'POST', cuerpo: { org, usd } }),
     latido: (version) => rest('auto_motor', { metodo: 'POST', cuerpo: { id: 1, visto: iso(Date.now()), version, publica: x.publica }, pref: 'resolution=merge-duplicates,return=minimal' }),
+    // Conexiones: el resultado de la última prueba queda al lado de la clave (lo muestra la página).
+    clavesLista: () => rest('auto_claves?select=org_id,nombre,ok'),
+    claveProbada: (org, nombre, ok, detalle) => rest(`auto_claves?org_id=eq.${org}&nombre=eq.${encodeURIComponent(nombre)}`, { metodo: 'PATCH', cuerpo: { ok, detalle: String(detalle || '').slice(0, 300), probada: iso(Date.now()) }, pref: 'return=minimal' }),
+    // Los flujos prendidos que arrancan con ese disparador (los que dispara el reloj).
+    flujosCon: (bloque) => rest(`auto_flujos?prendido=is.true&definicion=cs.${encodeURIComponent(JSON.stringify({ nodos: [{ bloque }] }))}`),
     // Agentes: su ficha, la memoria de cada persona, la búsqueda en sus documentos y su gasto del mes.
-    flujosConHora: () => rest(`auto_flujos?prendido=is.true&definicion=cs.${encodeURIComponent(JSON.stringify({ nodos: [{ bloque: 'disparo.hora' }] }))}`),
     agente: (id) => uno(`auto_agentes?id=eq.${id}&limit=1`),
     modulo: (slug) => uno(`auto_modulos?slug=eq.${encodeURIComponent(slug)}&limit=1`),
     memoria: (agente, contacto) => uno(`auto_memoria?agente_id=eq.${agente}&contacto=eq.${encodeURIComponent(contacto)}&select=nombre,hechos,charla,pasado&limit=1`),
@@ -75,12 +79,14 @@ export function supabase(url, clave, llave) {
 }
 
 export function memoria({ flujos = [], claves = {}, tope = 20, ahora = Date.now, agentes = [], documentos = [], modulos = [] } = {}) {
-  const T = [], E = new Map(), G = new Map(), R = [], M = new Map(), GA = new Map(), A = [];
+  const T = [], E = new Map(), G = new Map(), R = [], M = new Map(), GA = new Map(), A = [], P = new Map();
   let sig = 1;
   const palabras = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').match(/[a-z0-9]{4,}/g) || [];
   return {
-    T, R, G, M, GA, A,
-    flujosConHora: async () => flujos.filter((f) => f.prendido && f.definicion?.nodos?.some((n) => n.bloque === 'disparo.hora')),
+    T, R, G, M, GA, A, P,
+    flujosCon: async (bloque) => flujos.filter((f) => f.prendido && f.definicion?.nodos?.some((n) => n.bloque === bloque)),
+    clavesLista: async () => Object.entries(claves).flatMap(([org_id, c]) => Object.keys(c).map((nombre) => ({ org_id, nombre, ok: P.get(org_id + '|' + nombre)?.ok ?? null }))),
+    claveProbada: async (org, nombre, ok, detalle) => void P.set(org + '|' + nombre, { ok, detalle }),
     agente: async (id) => structuredClone(agentes.find((a) => a.id === id) || null),
     modulo: async (slug) => structuredClone(modulos.find((m) => m.slug === slug) || null),
     memoria: async (ag, c) => structuredClone(M.get(ag + '|' + c) || null),

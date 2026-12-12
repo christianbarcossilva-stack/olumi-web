@@ -37,8 +37,8 @@ function aAnthropic(L) {
 import { lookup } from 'node:dns/promises';
 import { isIP } from 'node:net';
 // Pedidos web hechos desde un flujo o un módulo: nunca a direcciones internas (el servidor, la red de Docker, la nube).
-const interna = (ip) => /^(0\.|10\.|127\.|169\.254\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.)/.test(ip.replace(/^::ffff:/i, '')) || /^(::1?$|f[cd]|fe80)/i.test(ip);
-const resolverDNS = async (h) => (await lookup(h, { all: true })).map((x) => x.address);
+export const interna = (ip) => /^(0\.|10\.|127\.|169\.254\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.)/.test(ip.replace(/^::ffff:/i, '')) || /^(::1?$|f[cd]|fe80)/i.test(ip);
+export const resolverDNS = async (h) => (await lookup(h, { all: true })).map((x) => x.address);
 
 export function piezas(ctx, red = fetch, resolver = resolverDNS) {
   const http = async (url, { metodo = 'POST', json, form, headers = {}, tiempo = 60 } = {}) => {
@@ -114,10 +114,14 @@ export function piezas(ctx, red = fetch, resolver = resolverDNS) {
     wa: {
       charla: (inst, jid) => evo(`/chat/findMessages/${inst}`, { where: { key: { remoteJid: jid } }, page: 1, offset: 60, limit: 60 }),
       enviar: (inst, number, text) => ctx.efecto('whatsapp', () => evo(`/message/sendText/${inst}`, { number, text }), {}, { a: number, texto: text.slice(0, 400) }),
+      // Los números cargados en Evolution y si están conectados (sirve para probar la conexión y avisar cuando uno se cae).
+      async instancias(nombre) {
+        const r = await http((ctx.ajustes.evolution || EVOLUTION) + '/instance/fetchInstances' + (nombre ? `?instanceName=${encodeURIComponent(nombre)}` : ''), { metodo: 'GET', headers: { apikey: ctx.clave('evolution') }, tiempo: 15 });
+        return (Array.isArray(r) ? r : r ? [r] : []).map((x) => { const i = x.instance || x; return { nombre: i.name || i.instanceName || '', conectada: (i.connectionStatus || i.status || i.state) === 'open', dueno: String(i.ownerJid || i.owner || '').replace(/@.*/, '') }; });
+      },
       // Aviso al chat propio de esa instancia (el número le escribe a sí mismo). Lo usa el motor cuando un flujo falla seguido.
       async avisarDueno(inst, text) {
-        const r = await http((ctx.ajustes.evolution || EVOLUTION) + `/instance/fetchInstances?instanceName=${encodeURIComponent(inst)}`, { metodo: 'GET', headers: { apikey: ctx.clave('evolution') }, tiempo: 15 });
-        const i = (Array.isArray(r) ? r[0] : r) || {}, dueno = String(i.ownerJid || i.instance?.owner || i.owner || '').replace(/@.*/, '');
+        const dueno = (await this.instancias(inst))[0]?.dueno;
         if (!dueno) throw new Error(`la instancia «${inst}» no tiene número conectado`);
         return evo(`/message/sendText/${inst}`, { number: dueno, text });
       },

@@ -14,8 +14,7 @@ const Ag = (() => {
   // ── Lista ──
   function lista() {
     const ags = S.d.agentes || [];
-    return `<h2 class="sec">Agentes <span class="seg" style="border:0;background:none;padding:0"><a class="btn chico pri" href="#agente=nuevo">${icon('mas')}Nuevo agente</a></span></h2>
-      <p class="note" style="margin:-4px 0 14px">Un agente piensa con sus instrucciones, recuerda a cada persona, busca en los documentos de su empresa y usa herramientas. Se pone a trabajar desde un flujo con el paso «Agente».</p>
+    return titulo('Agentes', 'Un agente piensa con sus instrucciones, recuerda a cada persona, busca en los documentos de su empresa y usa herramientas. Se pone a trabajar desde un flujo con el paso «Agente».', `<a class="btn pri" href="#agente=nuevo">${icon('mas')}Nuevo agente</a>`) + `
       <div class="list">${ags.length ? ags.map(a => { const p = Math.min(100, a.gasto / (a.tope || 10) * 100);
         return `<div class="item"><div><h3><a class="titulo" href="#agente=${a.id}">${esc(a.nombre)}</a></h3>
           <div class="meta"><span>${esc(a.empresa)}</span><span>${esc(nombreModelo(a.modelo))}</span><span class="state" style="--c:${a.prendido ? 'var(--pass)' : 'var(--muted)'}">${a.prendido ? 'Prendido' : 'Apagado'}</span></div>
@@ -81,8 +80,8 @@ const Ag = (() => {
   }
   function pintarCabeza() {
     const a = A.a, c = sucio();
-    $('#ag-cabeza').innerHTML = `<div class="fhead" style="position:static;padding:0 0 14px;border:0;background:none"><div class="miga"><a class="round sm" href="#agentes" aria-label="Volver a los agentes">${icon('atras')}</a><img src="/girvo/icono.svg" alt="">
-        <span class="ruta"><span>Girvo</span><i>/</i><span>${esc(a.empresa)}</span><i>/</i><b>${esc(A.e.nombre || a.nombre)}</b></span>
+    $('#ag-cabeza').innerHTML = `<div class="fhead" style="position:static;padding:0 0 14px;border:0;background:none"><div class="miga"><a class="round sm" href="#agentes" aria-label="Volver a los agentes">${icon('atras')}</a>
+        <span class="ruta"><span>${esc(a.empresa)}</span><i>/</i><b>${esc(A.e.nombre || a.nombre)}</b></span>
         <span class="state" style="--c:${a.prendido ? 'var(--pass)' : 'var(--muted)'}">${a.prendido ? 'Prendido' : 'Apagado'}</span></div>
       <button class="btn ${a.prendido ? 'peligro' : ''}" data-ag="prender">${a.prendido ? 'Apagar' : 'Prender'}</button>
       <button class="btn pri" data-ag="guardar" ${c ? '' : 'disabled'}>${icon('guardar')}${c ? 'Guardar' : 'Guardado'}</button></div>`;
@@ -118,7 +117,7 @@ const Ag = (() => {
           <label class="campo" style="margin-top:6px"><span>Mensajes de charla que recuerda (si el flujo no le pasa la charla real)</span><span class="unidad"><input class="inp" type="number" min="0" max="40" data-c="memoria.charla" data-tipo="num" value="${c.memoria.charla ?? 12}"></span></label></div>
         ${a.flujos.length ? `<p class="note">Lo usa${a.flujos.length > 1 ? 'n' : ''}: ${a.flujos.map(f => `<a href="#flujo=${f.id}">${esc(f.nombre)}</a>`).join(', ')}.</p>` : `<p class="note">Todavía ningún flujo lo usa. En un flujo, sumá el paso «Agente» y elegilo.</p>`}</div>`,
       herramientas: () => `<div class="panel"><p class="note" style="margin:0">Lo que el agente puede hacer. Las que actúan afuera pueden pedir tu aprobación: el flujo se pausa y el pedido aparece en Inicio para que lo apruebes. En las pruebas nunca se pausa porque no sale nada.</p>
-        ${Object.entries(cat().herramientas).map(([k, h]) => { const v = c.herramientas[k] || {};
+        ${[...Object.entries(cat().herramientas), ...(S.d.modulos || []).map(m => ['mod_' + m.slug, { titulo: 'Módulo · ' + m.titulo, ayuda: m.ayuda || 'Integración armada en «Módulos»: el agente completa sus campos.', efecto: (m.pedido?.metodo || 'POST') !== 'GET' }])].map(([k, h]) => { const v = c.herramientas[k] || {};
           return `<div class="herr"><div>${sw(`herramientas.${k}.on`, v.on, `<b>${esc(h.titulo)}</b>`)}<p class="note">${esc(h.ayuda)}${h.efecto ? ' · Actúa afuera.' : ' · Solo lee.'}</p></div>
             ${h.efecto ? `<div class="aprob ${v.on ? '' : 'apagada'}">${sw(`herramientas.${k}.aprobar`, v.aprobar, 'Pedir mi aprobación antes')}</div>` : ''}</div>`; }).join('')}</div>`,
       memoria: () => { const L = a.memoria.filter(m => (A.verPruebas || !m.contacto.startsWith('prueba')) && (!A.buscar || (m.nombre + ' ' + m.contacto + ' ' + m.hechos.map(h => h.t).join(' ')).toLowerCase().includes(A.buscar.toLowerCase())));
@@ -339,31 +338,38 @@ const Ag = (() => {
   return { lista, abrir, cerrar, abierto, refrescar, sucio };
 })();
 
-// ── Conexiones: qué claves tiene cada empresa, y cargarlas cifradas desde el navegador ──
+// ── Conexiones: las claves de cada empresa. Se cargan cifradas desde el navegador, se prueban solas y avisan cuando dejan de andar ──
 const Cx = (() => {
-  let C = null;
+  let C = null, mirando = null;
   const BASE = [
-    { k: 'anthropic', t: 'Claude (Anthropic)', d: 'Para los agentes con Claude Haiku o Sonnet.', url: 'https://console.anthropic.com/settings/keys' },
-    { k: 'groq', t: 'Groq', d: 'IA rápida y barata, y audio a texto.', url: 'https://console.groq.com/keys' },
-    { k: 'gemini', t: 'Gemini (Google)', d: 'IA de respaldo.', url: 'https://aistudio.google.com/apikey' },
-    { k: 'evolution', t: 'WhatsApp (Evolution)', d: 'Leer charlas y mandar mensajes. La carga el instalador del servidor.' },
-    { k: 'entrada', t: 'Olumi', d: 'Consultar quién escribe y crear pedidos. La carga el instalador del servidor.' }];
-  // las fijas y las que piden los módulos propios
-  let LISTA = BASE;
-  async function cargar() {
-    const { data } = await sb.rpc('auto_conexiones'); if (data) C = data;
-    LISTA = [...BASE, ...[...new Set((S.d?.modulos || []).map(m => m.conexion).filter(k => k && !BASE.some(b => b.k === k)))].map(k => ({ k, t: k, d: 'La usan los módulos: ' + S.d.modulos.filter(m => m.conexion === k).map(m => m.titulo).join(', ') + '.' }))];
-  }
+    { k: 'anthropic', t: 'Claude (Anthropic)', d: 'Para los agentes con Claude y para «Escribir con IA».', url: 'https://console.anthropic.com/settings/keys', b: 'ia.agente' },
+    { k: 'groq', t: 'Groq', d: 'IA rápida y barata, y pasar audios a texto.', url: 'https://console.groq.com/keys', b: 'ia.pensar' },
+    { k: 'gemini', t: 'Gemini (Google)', d: 'IA de respaldo.', url: 'https://aistudio.google.com/apikey', b: 'ia.pensar' },
+    { k: 'evolution', t: 'WhatsApp (Evolution)', d: 'Leer charlas y mandar mensajes desde los números conectados.', b: 'whatsapp.entra' },
+    { k: 'entrada', t: 'Olumi', d: 'Consultar quién escribe y crear pedidos.', b: 'olumi.crear' },
+    { k: 'correo', t: 'Correo', d: 'La clave de la casilla que lee «Llega un correo».', b: 'correo.entra' }];
+  // las fijas, las que piden los módulos propios y cualquier otra que ya esté cargada
+  const lista = org => { const mods = [...new Set((S.d?.modulos || []).map(m => m.conexion).filter(Boolean))];
+    const L = [...BASE, ...mods.filter(k => !BASE.some(b => b.k === k)).map(k => ({ k, t: k, d: 'La usan los módulos: ' + S.d.modulos.filter(m => m.conexion === k).map(m => m.titulo).join(', ') + '.', b: 'web.pedido' }))];
+    return [...L, ...(C?.claves || []).filter(c => c.org === org && !L.some(l => l.k === c.nombre)).map(c => ({ k: c.nombre, t: c.nombre, d: 'Clave cargada a mano, para un «Pedido web» o un correo.', b: 'web.pedido' }))]; };
+  async function cargar() { const { data } = await sb.rpc('auto_conexiones'); if (data) C = data; }
   const listo = () => !!C, tiene = (org, k) => !!C?.claves.some(c => c.org === org && c.nombre === k);
+  // después de cargar o probar una clave se mira cada 2 s hasta que el motor deje el resultado (como mucho 30 s)
+  function mirar(org, k) { clearInterval(mirando); const t0 = Date.now(), antes = C?.claves.find(c => c.org === org && c.nombre === k)?.probada;
+    mirando = setInterval(async () => { await cargar(); const c = C?.claves.find(x => x.org === org && x.nombre === k);
+      if ((c?.probada && c.probada !== antes) || Date.now() - t0 > 30e3) { clearInterval(mirando); mirando = null; window.cargar(true); }
+      if (S.vista === 'conexiones' && !document.body.classList.contains('open')) dibujar(); }, 2000); }
   function vista() {
-    if (!C) return '<div class="empty">Cargando…</div>';
+    if (!C) return titulo('Conexiones', '') + '<div class="empty">Cargando…</div>';
     const x25519 = !!globalThis.crypto?.subtle;
-    return `<h2 class="sec">Conexiones</h2><p class="note" style="margin:-4px 0 14px">Las claves de cada empresa. Se cifran en este navegador con la llave del motor antes de salir: ni la base de datos ni esta página las pueden volver a leer, solo el motor.</p>
-      ${!C.publica ? `<div class="aviso" style="margin-bottom:16px">${icon('alerta')}<span>Para cargar claves desde acá, el motor tiene que estar instalado: él da la llave con la que se cifran. Mientras tanto se ve qué hay cargado.</span></div>` : ''}
-      ${S.d.empresas.map(e => `<h2 class="sec" style="margin-top:18px">${esc(e.nombre)}</h2><div class="log">${LISTA.map(l => { const c = C.claves.find(x => x.org === e.id && x.nombre === l.k);
-        return `<div class="fila" style="cursor:default;grid-template-columns:1fr auto"><span class="q"><b>${esc(l.t)}</b><span>${esc(l.d)}${c ? ' · cargada ' + hace(c.actualizado) : ''}</span></span>
-          <span class="acts" style="align-items:center"><span class="state" style="--c:${c ? 'var(--pass)' : 'var(--muted)'}">${c ? 'Conectada' : 'Sin cargar'}</span>
-          ${C.publica && x25519 ? `<button class="btn chico" data-cx="poner" data-org="${e.id}" data-k="${l.k}">${c ? 'Cambiar' : 'Cargar'}</button>` : ''}${c ? `<button class="round sm" data-cx="quitar" data-org="${e.id}" data-k="${l.k}" aria-label="Quitar">${icon('x')}</button>` : ''}</span></div>`; }).join('')}</div>`).join('')}`;
+    return titulo('Conexiones', 'Las claves de cada empresa. Se cifran en este navegador con la llave del motor antes de salir: ni la base ni esta página las pueden volver a leer, solo el motor. Se prueban solas al cargarlas y una vez por día; si una deja de andar, llega un aviso por WhatsApp.')
+      + `${!C.publica ? `<div class="aviso" style="margin-bottom:16px">${icon('alerta')}<span>Para cargar claves desde acá, el motor tiene que estar instalado: él da la llave con la que se cifran. Mientras tanto se ve qué hay cargado.</span></div>` : ''}
+      ${S.d.empresas.map(e => `<h2 class="sec" style="margin-top:22px">${esc(e.nombre)}${C.publica && x25519 ? `<span class="der"><button class="btn chico" data-cx="otra" data-org="${e.id}">${icon('mas')}Otra conexión</button></span>` : ''}</h2><div class="log">${lista(e.id).map(l => { const c = C.claves.find(x => x.org === e.id && x.nombre === l.k);
+        const col = !c ? 'var(--muted)' : c.ok === false ? 'var(--deny)' : c.ok ? 'var(--pass)' : 'var(--warn)';
+        const res = !c ? 'Sin cargar' : c.ok === false ? 'No anda: ' + (c.detalle || 'sin detalle') : c.ok ? `Anda${c.detalle ? ' · ' + c.detalle : ''} · probada ${hace(c.probada)}` : vivo() ? 'Probando…' : 'Cargada. Se prueba cuando el motor esté en línea.';
+        return `<div class="cx"><span class="teja" style="--g:${c ? col : colorDe(l.b)}">${icon(bloque(l.b).icono, S.cat.iconos)}</span><span><b>${esc(l.t)}</b><span class="d">${esc(l.d)}</span><span class="res" style="--c:${col}">${esc(res)}</span></span>
+          <span class="acts" style="align-items:center">${c && vivo() ? `<button class="btn chico" data-cx="probar" data-org="${e.id}" data-k="${esc(l.k)}">Probar</button>` : ''}
+          ${C.publica && x25519 ? `<button class="btn chico" data-cx="poner" data-org="${e.id}" data-k="${esc(l.k)}">${c ? 'Cambiar' : 'Cargar'}</button>` : ''}${c ? `<button class="round sm" data-cx="quitar" data-org="${e.id}" data-k="${esc(l.k)}" aria-label="Quitar ${esc(l.t)}">${icon('x')}</button>` : ''}</span></div>`; }).join('')}</div>`).join('')}`;
   }
   const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b)));
   async function cifrar(valor) {
@@ -375,16 +381,20 @@ const Cx = (() => {
   }
   document.addEventListener('click', async ev => {
     const t = ev.target.closest('[data-cx]'); if (!t) return;
-    const l = LISTA.find(x => x.k === t.dataset.k), emp = S.d.empresas.find(e => e.id === t.dataset.org)?.nombre;
+    const org = t.dataset.org, otra = t.dataset.cx === 'otra', l = otra ? { k: '', t: 'Otra conexión', d: 'Una clave con el nombre que elijas, para usarla en un «Pedido web», un módulo o un correo.' } : lista(org).find(x => x.k === t.dataset.k), emp = S.d.empresas.find(e => e.id === org)?.nombre;
+    if (t.dataset.cx === 'probar') { t.disabled = true; t.textContent = 'Probando…'; const { data, error } = await sb.rpc('auto_clave_probar', { org, nombre: l.k }); if (error || !data) { toast('No se pudo pedir la prueba'); return dibujar(); } return mirar(org, l.k); }
     if (t.dataset.cx === 'quitar') return confirmar(`Quitar ${l.t}`, `Lo que use esta conexión en ${esc(emp)} deja de andar hasta que se cargue otra clave.`, 'Quitar', async () => {
-      const { error } = await sb.rpc('auto_clave_borrar', { org: t.dataset.org, nombre: l.k }); if (error) { toast('No se pudo'); return false; } await cargar(); dibujar(); toast('Conexión quitada'); });
+      const { error } = await sb.rpc('auto_clave_borrar', { org, nombre: l.k }); if (error) { toast('No se pudo'); return false; } await cargar(); dibujar(); toast('Conexión quitada'); });
     confirmar(`${l.t} · ${emp}`, `${esc(l.d)}${l.url ? ` La clave se crea en <a href="${l.url}" target="_blank" rel="noopener">${new URL(l.url).host}</a>.` : ''}`, 'Guardar cifrada', async () => {
-      const v = $('#cx-valor').value.trim(); if (v.length < 8) { toast('Esa clave es muy corta'); return false; }
+      const v = $('#cx-valor').value.trim(), k = otra ? $('#cx-nombre').value.trim().toLowerCase() : l.k;
+      if (!/^[a-z0-9_-]{2,30}$/.test(k)) { toast('El nombre va en minúsculas, sin espacios (letras, números, guion)'); return false; }
+      if (v.length < 6) { toast('Esa clave es muy corta'); return false; }
       let cif; try { cif = await cifrar(v); } catch { toast('Este navegador no puede cifrar la clave: usá Chrome o Safari actualizados'); return false; }
       $('#cx-valor').value = '';
-      const { error } = await sb.rpc('auto_clave_poner', { org: t.dataset.org, nombre: l.k, cifrada: cif }); if (error) { toast('No se pudo guardar'); return false; }
-      await cargar(); dibujar(); toast('Clave guardada cifrada');
-    }, `<label>Clave<input class="inp" id="cx-valor" type="password" autocomplete="off" spellcheck="false" placeholder="Pegá la clave acá"></label><p class="note">Se cifra antes de salir de este navegador. Nadie la va a poder ver, ni siquiera desde esta página.</p>`);
+      const { error } = await sb.rpc('auto_clave_poner', { org, nombre: k, cifrada: cif }); if (error) { toast('No se pudo guardar'); return false; }
+      await cargar(); dibujar(); toast(vivo() ? 'Clave guardada cifrada: el motor la está probando' : 'Clave guardada cifrada'); if (vivo()) mirar(org, k);
+    }, `${otra ? '<label>Nombre (el que vas a escribir en «Conexión» del paso)<input class="inp" id="cx-nombre" maxlength="30" placeholder="Ej. hubspot" autocomplete="off" spellcheck="false"></label>' : ''}
+      <label>Clave<input class="inp" id="cx-valor" type="password" autocomplete="off" spellcheck="false" placeholder="Pegá la clave acá"></label><p class="note">Se cifra antes de salir de este navegador. Nadie la va a poder ver, ni siquiera desde esta página.</p>`);
   });
   return { cargar, vista, listo, tiene };
 })();
@@ -394,13 +404,12 @@ const Md = (() => {
   const ICONOS = ['modulo', 'web', 'enviar', 'olumi', 'buscar', 'datos', 'aviso', 'charla', 'agente'];
   function alCatalogo() {
     for (const k of Object.keys(S.cat.bloques)) if (S.cat.bloques[k].modulo) delete S.cat.bloques[k];
-    for (const m of S.d?.modulos || []) S.cat.bloques['mod.' + m.slug] = { titulo: m.titulo, categoria: 'hacer', icono: S.cat.iconos[m.icono] ? m.icono : 'modulo', salidas: ['sigue'], modulo: true,
+    for (const m of S.d?.modulos || []) S.cat.bloques['mod.' + m.slug] = { titulo: m.titulo, categoria: 'hacer', icono: S.cat.iconos[m.icono] ? m.icono : 'modulo', salidas: ['sigue'], modulo: true, grupo: 'modulos', da: [m.guardar_en || m.slug],
       ayuda: (m.ayuda || 'Módulo propio.') + ` La respuesta queda en {{${m.guardar_en || m.slug}}}.`, campos: (m.campos || []).map(c => ({ ...c, d: c.d ?? (c.t === 'si_no' ? false : c.t === 'numero' ? 0 : '') })) };
   }
   function lista() {
     const ms = S.d.modulos || [];
-    return `<h2 class="sec">Módulos propios <span class="seg" style="border:0;background:none;padding:0"><button class="btn chico pri" data-md="editar">${icon('mas')}Nuevo módulo</button></span></h2>
-      <p class="note" style="margin:-4px 0 14px">Un módulo conecta Girvo con otro sistema (un CRM, una planilla, un sistema de alarmas) sin escribir código: le decís a qué dirección llamar y qué campos pide. Aparece en la paleta de todos los flujos, y cada empresa usa su propia clave.</p>
+    return titulo('Módulos', 'Un módulo conecta Girvo con otro sistema (un CRM, una planilla, un sistema de alarmas) sin escribir código: le decís a qué dirección llamar y qué campos pide. Aparece en la paleta de todos los flujos, lo pueden usar los agentes como herramienta, y cada empresa usa su propia clave.', `<button class="btn pri" data-md="editar">${icon('mas')}Nuevo módulo</button>`) + `
       <div class="list">${ms.length ? ms.map(m => `<div class="item"><div><h3><button data-md="editar" data-id="${m.id}">${esc(m.titulo)}</button></h3>
           <div class="meta"><span>${esc(m.pedido?.metodo)} ${esc((m.pedido?.url || '').replace(/^https:\/\//, '').split('/')[0])}</span><span>${(m.campos || []).length} campo${(m.campos || []).length === 1 ? '' : 's'}</span>${m.conexion ? `<span>Clave: ${esc(m.conexion)}</span>` : ''}<span>versión ${m.version}</span></div>
           ${m.ayuda ? `<p class="note" style="margin:6px 0 0">${esc(m.ayuda)}</p>` : ''}</div>

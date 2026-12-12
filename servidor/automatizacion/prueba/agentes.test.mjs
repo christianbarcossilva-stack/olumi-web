@@ -22,7 +22,7 @@ function armar({ turnos = [], claude = [], agentes, documentos = [], flujo, clav
     llamadas.push({ url, cuerpo, headers: o.headers });
     if (url.includes('api.groq.com/openai/v1/chat')) { if (sinGroq) return { ok: false, status: 503, text: async () => 'caído' }; return oa(turnos.shift() || turno('Listo.')); }
     if (url.includes('api.anthropic.com')) return oa(claude.shift() || { content: [{ type: 'text', text: 'Listo.' }], usage: { input_tokens: 1000, output_tokens: 100 } });
-    if (url.includes('/functions/v1/entrada')) return cuerpo.modo === 'contexto' ? oa({ quienEs: { nombre: 'Ana', cliente: 'Doraline' } }) : oa({ ok: true, nuevo: true, ticket: 'T-0099' });
+    if (url.includes('/functions/v1/entrada')) return cuerpo.modo === 'contexto' ? oa({ quienEs: { nombre: 'Ana', cliente: 'Galponia' } }) : oa({ ok: true, nuevo: true, ticket: 'T-0099' });
     if (url.includes('/instance/fetchInstances')) return oa([{ ownerJid: '59812345678@s.whatsapp.net' }]);
     if (url.includes('/message/sendText/')) return oa({ ok: true });
     if (url.includes('/chat/findMessages/')) return oa({ messages: { records: [] } });
@@ -38,19 +38,19 @@ function armar({ turnos = [], claude = [], agentes, documentos = [], flujo, clav
 }
 
 test('charla de prueba: usa una herramienta, contesta y recuerda a la persona', async () => {
-  const k = armar({ turnos: [turno('', [['memoria_anotar', { dato: 'Trabaja en Doraline, galpón 3' }]]), turno('¡Listo Ana! Ya lo tengo anotado.')] });
-  const r = await k.charla('Hola, soy Ana de Doraline, galpón 3');
+  const k = armar({ turnos: [turno('', [['memoria_anotar', { dato: 'Trabaja en Galponia, galpón 3' }]]), turno('¡Listo Ana! Ya lo tengo anotado.')] });
+  const r = await k.charla('Hola, soy Ana de Galponia, galpón 3');
   assert.equal(r.estado, 'fin'); assert.equal(r.agente_id, AG); assert.equal(r.flujo_id, null);
   assert.equal(r.detalle.respuesta, '¡Listo Ana! Ya lo tengo anotado.');
-  assert.deepEqual(r.detalle.usadas.map((u) => u.resumen), ['Anotó: «Trabaja en Doraline, galpón 3»']);
+  assert.deepEqual(r.detalle.usadas.map((u) => u.resumen), ['Anotó: «Trabaja en Galponia, galpón 3»']);
   const m = k.almacen.M.get(AG + '|prueba');
-  assert.equal(m.hechos[0].t, 'Trabaja en Doraline, galpón 3');
+  assert.equal(m.hechos[0].t, 'Trabaja en Galponia, galpón 3');
   assert.deepEqual(m.charla.map((x) => x.r), ['u', 'a']);
   assert.ok(k.almacen.GA.get(AG) > 0, 'cuenta el gasto del agente');
   // la segunda vez ya sabe quién es y tiene la charla anterior
   await k.charla('¿Me recordás?');
   const pedido = k.modelo().at(-1).cuerpo;
-  assert.match(pedido.messages[0].content, /## Lo que sabés de esta persona\n- Trabaja en Doraline, galpón 3/);
+  assert.match(pedido.messages[0].content, /## Lo que sabés de esta persona\n- Trabaja en Galponia, galpón 3/);
   assert.deepEqual(pedido.messages.slice(1).map((m) => m.role), ['user', 'assistant', 'user']);
   assert.ok(pedido.tools.some((t) => t.function.name === 'conocimiento_buscar'));
 });
@@ -108,14 +108,14 @@ const aprobar = async (k, n = 0) => { const a = k.almacen.A[n]; a.estado = 'apro
 
 test('aprobación: crear el pedido espera tu OK, y con el OK sigue donde estaba', async () => {
   const agentes = [{ id: AG, org_id: ORG, nombre: 'Asistente', prendido: true, config: config({ herramientas: { olumi_pedido: { on: true, aprobar: true } } }) }];
-  const k = armar({ agentes, flujo: flujo(), turnos: [turno('', [['olumi_pedido', { titulo: 'Cámara caída', resumen: 'Galpón 3', tipo: 'soporte', empresa: 'Doraline' }]]), turno('Listo Ana, es el pedido T-0099.')] });
+  const k = armar({ agentes, flujo: flujo(), turnos: [turno('', [['olumi_pedido', { titulo: 'Cámara caída', resumen: 'Galpón 3', tipo: 'soporte', empresa: 'Galponia' }]]), turno('Listo Ana, es el pedido T-0099.')] });
   await llega(k, 'Se cayó la cámara del galpón 3'); await k.correrTodo();
   const registros = () => k.llamadas.filter((l) => l.url.includes('/entrada') && l.cuerpo.modo === 'registrar');
   assert.equal(k.almacen.A.length, 1); assert.match(k.almacen.A[0].resumen, /quiere crear o sumar un pedido en Olumi · Cámara caída/);
   assert.equal(registros().length, 0, 'sin el OK no se crea nada');
   assert.equal(k.almacen.R.at(-1).estado, 'espera');
   await aprobar(k);
-  assert.equal(registros().length, 1); assert.equal(registros()[0].cuerpo.empresa, 'Doraline');
+  assert.equal(registros().length, 1); assert.equal(registros()[0].cuerpo.empresa, 'Galponia');
   const enviados = k.llamadas.filter((l) => l.url.includes('/message/sendText/'));
   assert.equal(enviados.length, 1); assert.equal(enviados[0].cuerpo.text, 'Listo Ana, es el pedido T-0099.');
   assert.equal(k.modelo().length, 2, 'no vuelve a pensar lo que ya había pensado');
@@ -198,7 +198,7 @@ test('a mano: poner datos, pedido web y crear el pedido en Olumi, sin IA', async
   const k = aMano([
     { id: 'p', bloque: 'datos.editar', nombre: 'Datos', x: 0, y: 0, ajustes: { valores: { saludo: 'Hola {{nombre}}', __proto__x: 'no' } } },
     { id: 'w', bloque: 'web.pedido', nombre: 'API', x: 0, y: 0, ajustes: { metodo: 'POST', url: 'https://api.ejemplo.com/v1/{{aviso.id}}', cuerpo: '{"msg":{{saludo|json}}}', conexion: 'hubspot', guardar_en: 'api' } },
-    { id: 'o', bloque: 'olumi.crear', nombre: 'Pedido', x: 0, y: 0, ajustes: { titulo: 'Alarma {{aviso.id}}', empresa: 'Doraline', urgente: true } }],
+    { id: 'o', bloque: 'olumi.crear', nombre: 'Pedido', x: 0, y: 0, ajustes: { titulo: 'Alarma {{aviso.id}}', empresa: 'Galponia', urgente: true } }],
     [{ de: 'p', a: 'w' }, { de: 'w', a: 'o' }]);
   await k.correr({ id: 'A7', nombre: 'Ana', de: '59891111111', texto: 'Se disparó la alarma' });
   const api = k.llamadas.find((l) => l.url.startsWith('https://api.ejemplo.com'));
@@ -226,10 +226,10 @@ test('módulo propio: se arma con campos y un pedido web, y usa la clave de la e
   const modulos = [{ slug: 'hubspot', titulo: 'HubSpot · crear contacto', conexion: 'hubspot', guardar_en: 'contacto', campos: [{ k: 'correo', l: 'Correo', t: 'texto', d: '{{aviso.email}}' }],
     pedido: { metodo: 'POST', url: 'https://api.ejemplo.com/crm/contacts', cabeceras: { 'x-origen': 'girvo' }, cuerpo: '{"email":{{correo|json}},"nombre":{{nombre|json}}}' } }];
   const k = aMano([{ id: 'm', bloque: 'mod.hubspot', nombre: 'Crear contacto', x: 0, y: 0, ajustes: {} }], [], { modulos });
-  await k.correr({ email: 'ana@doraline.uy', nombre: 'Ana' });
+  await k.correr({ email: 'ana@galponia.uy', nombre: 'Ana' });
   const r = k.llamadas[0];
   assert.equal(r.url, 'https://api.ejemplo.com/crm/contacts'); assert.equal(r.o.headers.authorization, 'Bearer hs-123'); assert.equal(r.o.headers['x-origen'], 'girvo');
-  assert.deepEqual(JSON.parse(r.o.body), { email: 'ana@doraline.uy', nombre: 'Ana' });
+  assert.deepEqual(JSON.parse(r.o.body), { email: 'ana@galponia.uy', nombre: 'Ana' });
   assert.match(k.almacen.R.at(-1).detalle.resumen, /HubSpot · crear contacto: respondió 200/);
 });
 

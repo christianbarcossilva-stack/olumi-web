@@ -1,5 +1,5 @@
 {
- "v": 1,
+ "v": 4,
  "categorias": {
   "cuando": "Cuando",
   "hacer": "Hacer",
@@ -22,7 +22,18 @@
   "hora": "<circle cx=\"12\" cy=\"13\" r=\"7.5\"/><path d=\"M12 9.5V13l2.5 1.5M9 3h6\"/>",
   "datos": "<path d=\"M4 7h16M4 12h10M4 17h7\"/><path d=\"M17 14l3 3-3 3\"/>",
   "web": "<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M3.5 12h17M12 3.5c2.5 2.6 3.5 5.4 3.5 8.5s-1 5.9-3.5 8.5c-2.5-2.6-3.5-5.4-3.5-8.5s1-5.9 3.5-8.5z\"/>",
-  "modulo": "<path d=\"M12 3l8 4.5v9L12 21l-8-4.5v-9z\"/><path d=\"M12 12l8-4.5M12 12v9M12 12L4 7.5\"/>"
+  "modulo": "<path d=\"M12 3l8 4.5v9L12 21l-8-4.5v-9z\"/><path d=\"M12 12l8-4.5M12 12v9M12 12L4 7.5\"/>",
+  "bucle": "<path d=\"M17 4l3 3-3 3\"/><path d=\"M20 7H8a4 4 0 0 0-4 4v1M7 20l-3-3 3-3\"/><path d=\"M4 17h12a4 4 0 0 0 4-4v-1\"/>",
+  "memoria": "<ellipse cx=\"12\" cy=\"6\" rx=\"7\" ry=\"2.5\"/><path d=\"M5 6v12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5\"/>",
+  "alto": "<path d=\"M8.5 3h7L21 8.5v7L15.5 21h-7L3 15.5v-7z\"/><path d=\"M12 8v5M12 16v.5\"/>",
+  "falla": "<path d=\"M12 3.5l9 16H3z\"/><path d=\"M12 10v4M12 17v.5\"/>",
+  "responder": "<path d=\"M10 8L4 13l6 5\"/><path d=\"M4 13h10a6 6 0 0 1 6 6\"/>",
+  "nuevo": "<path d=\"M12 3l2.4 5.6L20 9.2l-4.3 3.9 1.3 5.9L12 16l-5 3 1.3-5.9L4 9.2l5.6-.6z\"/>",
+  "correo": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"3\"/><path d=\"M4 8.5l8 5.5 8-5.5\"/>",
+  "cada": "<path d=\"M19.5 9A8 8 0 0 0 5 8.5M4.5 15A8 8 0 0 0 19 15.5\"/><path d=\"M20 4.5V9h-4.5M4 19.5V15h4.5\"/>",
+  "flujo": "<rect x=\"3\" y=\"3.5\" width=\"9\" height=\"6\" rx=\"2\"/><rect x=\"12\" y=\"14.5\" width=\"9\" height=\"6\" rx=\"2\"/><path d=\"M7.5 9.5V14a3.5 3.5 0 0 0 3.5 3.5h1\"/>",
+  "llamada": "<path d=\"M3 12h10M9.5 8.5L13 12l-3.5 3.5\"/><rect x=\"14\" y=\"5\" width=\"7\" height=\"14\" rx=\"2.5\"/>",
+  "nota": "<path d=\"M5 4h14v10l-5 6H5z\"/><path d=\"M19 14h-5v6\"/>"
  },
  "bloques": {
   "whatsapp.entra": {
@@ -32,14 +43,28 @@
    "salidas": [
     "sigue"
    ],
-   "ayuda": "Arranca el flujo cada vez que alguien le escribe a ese número. No toma grupos, estados ni lo que manda el propio número. Toma texto, audios, fotos y archivos.",
+   "ayuda": "Arranca el flujo cada vez que alguien le escribe a ese número. No toma grupos ni estados. Si prendés «También lo que escribo yo», toma lo que mandás vos ({{tipo}} = mio) y tu chat contigo mismo ({{tipo}} = propio, para comandos y pruebas); lo que escribe el asistente (empieza con 🤖, 🚨…) no se toma.",
    "campos": [
     {
      "k": "instancia",
      "l": "Número de WhatsApp (nombre de la instancia)",
      "t": "texto",
      "d": "tickets"
+    },
+    {
+     "k": "mios",
+     "l": "También lo que escribo yo",
+     "t": "si_no",
+     "d": false
     }
+   ],
+   "grupo": "disparadores",
+   "da": [
+    "texto",
+    "de",
+    "nombre",
+    "instancia",
+    "tipo"
    ]
   },
   "contactos.filtrar": {
@@ -49,17 +74,31 @@
    "salidas": [
     "sigue"
    ],
-   "ayuda": "Corta el flujo si escribe un número bloqueado: los de esta lista y los que se bloquean desde el chat propio. De esos mensajes no se guarda nada.",
+   "ayuda": "Corta el flujo si escribe alguien protegido: los números de la lista, los bloqueados desde el chat propio y los nombres que empiezan con una de las palabras (mamá, amor, abuela… y los que agregues). De esos mensajes no se guarda nada, ni en el registro.",
    "campos": [
     {
      "k": "bloqueados",
-     "l": "Números bloqueados",
+     "l": "Números protegidos",
      "t": "pares",
      "d": {},
-     "a": "Número (598…)",
-     "b": "Quién es"
+     "a": "Número (598… o 09…)",
+     "b": "Quién es",
+     "num": true
+    },
+    {
+     "k": "nombres",
+     "l": "Nombres protegidos (como están agendados)",
+     "t": "lista",
+     "d": []
+    },
+    {
+     "k": "familia",
+     "l": "Proteger también mamá, papá, amor, abuela, tío…",
+     "t": "si_no",
+     "d": true
     }
-   ]
+   ],
+   "grupo": "whatsapp"
   },
   "audio.texto": {
    "titulo": "Audio a texto",
@@ -90,6 +129,11 @@
       ]
      ]
     }
+   ],
+   "grupo": "whatsapp",
+   "da": [
+    "texto",
+    "esAudio"
    ]
   },
   "esperar": {
@@ -137,6 +181,10 @@
       "ya mismo"
      ]
     }
+   ],
+   "grupo": "whatsapp",
+   "da": [
+    "urgente"
    ]
   },
   "whatsapp.charla": {
@@ -155,6 +203,11 @@
      "d": 40,
      "u": "mensajes"
     }
+   ],
+   "grupo": "whatsapp",
+   "da": [
+    "charla",
+    "nuevos"
    ]
   },
   "olumi.consultar": {
@@ -165,7 +218,14 @@
     "sigue"
    ],
    "ayuda": "Busca en Olumi quién es esa persona: su nombre, su empresa, si es cliente, sus pedidos abiertos y su historial. Solo lee, no cambia nada.",
-   "campos": []
+   "campos": [],
+   "grupo": "olumi",
+   "da": [
+    "olumi.quienEs.nombre",
+    "olumi.quienEs.cliente",
+    "olumi.clientes",
+    "olumi.resumen"
+   ]
   },
   "ia.pensar": {
    "titulo": "Pensar con IA",
@@ -194,6 +254,10 @@
      "t": "texto",
      "d": "ia"
     }
+   ],
+   "grupo": "ia",
+   "da": [
+    "{guardar_en}"
    ]
   },
   "si": {
@@ -250,7 +314,8 @@
      "t": "texto",
      "d": ""
     }
-   ]
+   ],
+   "grupo": "logica"
   },
   "olumi.pedido": {
    "titulo": "Crear o sumar el pedido en Olumi",
@@ -267,6 +332,14 @@
      "t": "texto",
      "d": "WhatsApp de soporte"
     }
+   ],
+   "grupo": "olumi",
+   "da": [
+    "pedido.ticket",
+    "pedido.nuevo",
+    "pedido.respuesta",
+    "cliente",
+    "falta"
    ]
   },
   "whatsapp.frenos": {
@@ -292,7 +365,8 @@
      "t": "si_no",
      "d": true
     }
-   ]
+   ],
+   "grupo": "whatsapp"
   },
   "whatsapp.responder": {
    "titulo": "Responder por WhatsApp",
@@ -333,7 +407,8 @@
      "t": "si_no",
      "d": false
     }
-   ]
+   ],
+   "grupo": "whatsapp"
   },
   "ia.agente": {
    "titulo": "Agente",
@@ -380,6 +455,11 @@
      "t": "texto",
      "d": "agente"
     }
+   ],
+   "grupo": "ia",
+   "da": [
+    "{guardar_en}.respuesta",
+    "{guardar_en}.pasado"
    ]
   },
   "disparo.aviso": {
@@ -390,7 +470,14 @@
     "sigue"
    ],
    "campos": [],
-   "ayuda": "Arranca cuando una app (Olumi, Ondi, Kliva u otra) manda un aviso a la dirección de este flujo. Lo que manda queda en {{aviso}}: por ejemplo {{aviso.texto}} o {{aviso.cliente}}. Si trae «texto», «de» o «nombre», también quedan en {{texto}}, {{de}} y {{nombre}}."
+   "ayuda": "Arranca cuando una app (Olumi, Ondi, Kliva u otra) manda un aviso a la dirección de este flujo. Lo que manda queda en {{aviso}}: por ejemplo {{aviso.texto}} o {{aviso.cliente}}. Si trae «texto», «de» o «nombre», también quedan en {{texto}}, {{de}} y {{nombre}}.",
+   "grupo": "disparadores",
+   "da": [
+    "aviso",
+    "texto",
+    "de",
+    "nombre"
+   ]
   },
   "disparo.hora": {
    "titulo": "A una hora",
@@ -421,6 +508,12 @@
       "09:00"
      ]
     }
+   ],
+   "grupo": "disparadores",
+   "da": [
+    "hora",
+    "dia",
+    "fecha"
    ]
   },
   "datos.editar": {
@@ -440,6 +533,10 @@
      "a": "Nombre (ej. saludo)",
      "b": "Valor (ej. Hola {{nombre}})"
     }
+   ],
+   "grupo": "datos",
+   "da": [
+    "{valores}"
    ]
   },
   "web.pedido": {
@@ -511,6 +608,10 @@
      "t": "texto",
      "d": "web"
     }
+   ],
+   "grupo": "conectar",
+   "da": [
+    "{guardar_en}"
    ]
   },
   "whatsapp.enviar": {
@@ -546,7 +647,8 @@
      "t": "si_no",
      "d": false
     }
-   ]
+   ],
+   "grupo": "whatsapp"
   },
   "olumi.crear": {
    "titulo": "Crear pedido en Olumi",
@@ -555,7 +657,7 @@
    "salidas": [
     "sigue"
    ],
-   "ayuda": "Crea un pedido en Olumi con lo que escribas, sin IA. Si ponés la empresa va como ticket; si no, a la Bandeja. El número queda en {{pedido.ticket}}.",
+   "ayuda": "Crea un pedido en Olumi con lo que escribas, sin IA. Si ponés la empresa va como ticket; si no, a la Bandeja. El número queda en {{pedido.ticket}}. Con «Solo guardar en la charla» el mensaje queda en la conversación de ese contacto y no se crea nada.",
    "campos": [
     {
      "k": "titulo",
@@ -628,8 +730,647 @@
      "l": "Origen que se ve en Olumi",
      "t": "texto",
      "d": "Girvo"
+    },
+    {
+     "k": "solo_guardar",
+     "l": "Solo guardar en la charla (no crea pedido)",
+     "t": "si_no",
+     "d": false
+    },
+    {
+     "k": "autor",
+     "l": "Quién lo escribió",
+     "t": "elegir",
+     "d": "cliente",
+     "o": [
+      [
+       "cliente",
+       "El cliente"
+      ],
+      [
+       "christian",
+       "Yo"
+      ],
+      [
+       "interno",
+       "Es una nota interna"
+      ]
+     ]
     }
+   ],
+   "grupo": "olumi",
+   "da": [
+    "pedido.ticket",
+    "pedido.nuevo",
+    "pedido.respuesta"
    ]
+  },
+  "elegir": {
+   "titulo": "Elegir camino",
+   "categoria": "decidir",
+   "icono": "rama",
+   "salidas": [
+    "a",
+    "b",
+    "c",
+    "d",
+    "otro"
+   ],
+   "ayuda": "Como «Si / si no» pero con varios caminos: compara un dato con hasta cuatro valores y sigue por el primero que coincide; si ninguno, por «Otro». Sin importar mayúsculas ni tildes.",
+   "campos": [
+    {
+     "k": "campo",
+     "l": "Dato",
+     "t": "texto",
+     "d": "tipo"
+    },
+    {
+     "k": "condicion",
+     "l": "Cómo comparar",
+     "t": "elegir",
+     "d": "es",
+     "o": [
+      [
+       "es",
+       "es igual a"
+      ],
+      [
+       "contiene",
+       "contiene"
+      ],
+      [
+       "empieza",
+       "empieza con"
+      ]
+     ]
+    },
+    {
+     "k": "a",
+     "l": "Camino 1",
+     "t": "texto",
+     "d": ""
+    },
+    {
+     "k": "b",
+     "l": "Camino 2",
+     "t": "texto",
+     "d": ""
+    },
+    {
+     "k": "c",
+     "l": "Camino 3",
+     "t": "texto",
+     "d": ""
+    },
+    {
+     "k": "d",
+     "l": "Camino 4",
+     "t": "texto",
+     "d": ""
+    }
+   ],
+   "grupo": "logica"
+  },
+  "para.cada": {
+   "titulo": "Para cada uno",
+   "categoria": "decidir",
+   "icono": "bucle",
+   "salidas": [
+    "sigue",
+    "vacio"
+   ],
+   "ayuda": "Toma una lista (por ejemplo los llamados nuevos) y sigue el resto del flujo una vez por cada elemento, que queda en {{item}} (o el nombre que elijas), con {{indice}} y {{total}}. Tiene un tope para no inundar la cola.",
+   "campos": [
+    {
+     "k": "lista",
+     "l": "Lista",
+     "t": "texto",
+     "d": "nuevos"
+    },
+    {
+     "k": "como",
+     "l": "Cada elemento se llama",
+     "t": "texto",
+     "d": "item"
+    },
+    {
+     "k": "maximo",
+     "l": "Como mucho",
+     "t": "numero",
+     "d": 50
+    }
+   ],
+   "grupo": "logica",
+   "da": [
+    "{como}",
+    "indice",
+    "total"
+   ]
+  },
+  "solo.nuevos": {
+   "titulo": "Solo lo nuevo",
+   "categoria": "decidir",
+   "icono": "nuevo",
+   "salidas": [
+    "si",
+    "no"
+   ],
+   "ayuda": "Deja en la lista solo lo que este flujo no vio antes (compara por un campo, como el id) y lo recuerda por unos días. «Sí» si quedó algo nuevo, «No» si no.",
+   "campos": [
+    {
+     "k": "lista",
+     "l": "Lista",
+     "t": "texto",
+     "d": "lista"
+    },
+    {
+     "k": "campo",
+     "l": "Campo que identifica cada uno",
+     "t": "texto",
+     "d": "id"
+    },
+    {
+     "k": "dias",
+     "l": "Recordar por (días)",
+     "t": "numero",
+     "d": 60
+    },
+    {
+     "k": "guardar_en",
+     "l": "Guardar lo nuevo como",
+     "t": "texto",
+     "d": "nuevos"
+    }
+   ],
+   "grupo": "logica",
+   "da": [
+    "{guardar_en}"
+   ]
+  },
+  "calcular": {
+   "titulo": "Calcular",
+   "categoria": "hacer",
+   "icono": "datos",
+   "salidas": [
+    "sigue"
+   ],
+   "ayuda": "Hace una cuenta o una comparación con datos de pasos anteriores, sin escribir código: «gasto + costo», «gasto >= 20 o pausa», «largo(nuevos) > 0», «redondear(total * 1.22, 2)». Los textos van entre comillas. El resultado queda en {{resultado}} y se puede usar con «Si / si no» (es verdadero).",
+   "campos": [
+    {
+     "k": "formula",
+     "l": "Fórmula",
+     "t": "largo",
+     "d": ""
+    },
+    {
+     "k": "guardar_en",
+     "l": "Guardar como",
+     "t": "texto",
+     "d": "resultado"
+    }
+   ],
+   "grupo": "datos",
+   "da": [
+    "{guardar_en}"
+   ]
+  },
+  "memoria.leer": {
+   "titulo": "Leer de la memoria",
+   "categoria": "hacer",
+   "icono": "memoria",
+   "salidas": [
+    "sigue"
+   ],
+   "ayuda": "Lee un valor que el flujo guardó antes (estado, contadores, gasto del mes). La clave puede usar datos: «gasto:{{mes}}». Queda en {{memoria}} (o el nombre que elijas).",
+   "campos": [
+    {
+     "k": "clave",
+     "l": "Clave",
+     "t": "texto",
+     "d": ""
+    },
+    {
+     "k": "si_no_hay",
+     "l": "Si no hay nada, usar",
+     "t": "texto",
+     "d": ""
+    },
+    {
+     "k": "guardar_en",
+     "l": "Guardar como",
+     "t": "texto",
+     "d": "memoria"
+    }
+   ],
+   "grupo": "datos",
+   "da": [
+    "{guardar_en}"
+   ]
+  },
+  "memoria.guardar": {
+   "titulo": "Guardar en la memoria",
+   "categoria": "hacer",
+   "icono": "memoria",
+   "salidas": [
+    "sigue"
+   ],
+   "ayuda": "Guarda un valor para la próxima vez: ponerlo, sumarlo (contadores y gasto), agregarlo a una lista o borrarlo. La clave puede usar {{hoy}} y {{mes}}.",
+   "campos": [
+    {
+     "k": "clave",
+     "l": "Clave",
+     "t": "texto",
+     "d": ""
+    },
+    {
+     "k": "modo",
+     "l": "Qué hacer",
+     "t": "elegir",
+     "d": "poner",
+     "o": [
+      [
+       "poner",
+       "Poner"
+      ],
+      [
+       "sumar",
+       "Sumar"
+      ],
+      [
+       "agregar",
+       "Agregar a la lista"
+      ],
+      [
+       "borrar",
+       "Borrar"
+      ]
+     ]
+    },
+    {
+     "k": "valor",
+     "l": "Valor",
+     "t": "largo",
+     "d": ""
+    }
+   ],
+   "grupo": "datos"
+  },
+  "whatsapp.avisarme": {
+   "titulo": "Avisarme por WhatsApp",
+   "categoria": "hacer",
+   "icono": "enviar",
+   "salidas": [
+    "sigue"
+   ],
+   "ayuda": "Te manda un mensaje a tu propio chat de ese número (el número se escribe a sí mismo). Siempre empieza con 🤖, así el flujo no se contesta a sí mismo. En modo prueba no se manda.",
+   "campos": [
+    {
+     "k": "instancia",
+     "l": "Número (instancia)",
+     "t": "texto",
+     "d": "christian"
+    },
+    {
+     "k": "texto",
+     "l": "Texto",
+     "t": "largo",
+     "d": ""
+    }
+   ],
+   "grupo": "whatsapp"
+  },
+  "whatsapp.comandos": {
+   "titulo": "Comandos del chat propio",
+   "categoria": "decidir",
+   "icono": "charla",
+   "salidas": [
+    "sigue",
+    "comando"
+   ],
+   "ayuda": "En tu chat contigo mismo entiende: «ayuda», «bloquear 099…», «desbloquear 099…», «pausar» y «seguir». Si fue un comando sale por «Comando» con la respuesta en {{respuesta}}; si no, sigue.",
+   "campos": [],
+   "grupo": "whatsapp",
+   "da": [
+    "respuesta"
+   ]
+  },
+  "texto.leer": {
+   "titulo": "Leer RSS o JSON",
+   "categoria": "hacer",
+   "icono": "datos",
+   "salidas": [
+    "sigue"
+   ],
+   "ayuda": "Convierte un texto en datos: un RSS o Atom en una lista de entradas (titulo, enlace, descripcion, fecha, id, categoria), un JSON en datos, o un texto en una lista de líneas.",
+   "campos": [
+    {
+     "k": "campo",
+     "l": "Texto",
+     "t": "texto",
+     "d": "web"
+    },
+    {
+     "k": "formato",
+     "l": "Formato",
+     "t": "elegir",
+     "d": "rss",
+     "o": [
+      [
+       "rss",
+       "RSS o Atom"
+      ],
+      [
+       "json",
+       "JSON"
+      ],
+      [
+       "lineas",
+       "Líneas"
+      ]
+     ]
+    },
+    {
+     "k": "guardar_en",
+     "l": "Guardar como",
+     "t": "texto",
+     "d": "lista"
+    }
+   ],
+   "grupo": "datos",
+   "da": [
+    "{guardar_en}"
+   ]
+  },
+  "ia.escribir": {
+   "titulo": "Escribir con IA",
+   "categoria": "hacer",
+   "icono": "ia",
+   "salidas": [
+    "sigue"
+   ],
+   "ayuda": "Le pide a la IA un texto (un resumen, una respuesta). Prueba los modelos en orden: si uno no tiene clave o falla, usa el siguiente. Respeta el tope de gasto del mes. Queda en {{texto}}.",
+   "campos": [
+    {
+     "k": "modelos",
+     "l": "Modelos, en orden",
+     "t": "lista",
+     "d": [
+      "claude:claude-haiku-5-5",
+      "gemini:gemini-3.8-flash",
+      "groq:openai/gpt-oss-120b"
+     ]
+    },
+    {
+     "k": "instrucciones",
+     "l": "Instrucciones",
+     "t": "largo",
+     "d": ""
+    },
+    {
+     "k": "mensaje",
+     "l": "Qué le pasa",
+     "t": "largo",
+     "d": ""
+    },
+    {
+     "k": "guardar_en",
+     "l": "Guardar como",
+     "t": "texto",
+     "d": "texto"
+    }
+   ],
+   "grupo": "ia",
+   "da": [
+    "{guardar_en}"
+   ]
+  },
+  "disparo.pedido": {
+   "titulo": "Llega un pedido y espera respuesta",
+   "categoria": "cuando",
+   "icono": "aviso",
+   "salidas": [
+    "sigue"
+   ],
+   "ayuda": "Como «Llega un aviso», pero la app que llama espera la respuesta (hasta 25 segundos): el flujo corre enseguida y contesta en el paso «Responder al pedido». Lo que llega queda en {{pedido}}.",
+   "campos": [],
+   "grupo": "disparadores",
+   "da": [
+    "pedido",
+    "texto",
+    "autorizacion"
+   ]
+  },
+  "webhook.responder": {
+   "titulo": "Responder al pedido",
+   "categoria": "hacer",
+   "icono": "responder",
+   "salidas": [
+    "sigue"
+   ],
+   "ayuda": "Le contesta a la app que espera (flujos que arrancan con «Llega un pedido y espera respuesta»). Estado 200 si salió bien, 401 o 403 si no tiene permiso. El cuerpo es JSON y puede usar {{ }}.",
+   "campos": [
+    {
+     "k": "estado",
+     "l": "Estado",
+     "t": "texto",
+     "d": "200"
+    },
+    {
+     "k": "cuerpo",
+     "l": "Cuerpo (JSON)",
+     "t": "largo",
+     "d": "{\"respuesta\": {{texto|json}}}"
+    }
+   ],
+   "grupo": "conectar"
+  },
+  "disparo.falla": {
+   "titulo": "Cuando un flujo falla",
+   "categoria": "cuando",
+   "icono": "falla",
+   "salidas": [
+    "sigue"
+   ],
+   "ayuda": "Arranca cuando otro flujo de la misma empresa termina en error (después de los reintentos). En {{error}} están el flujo, el paso, el mensaje y la corrida. Se elige en los ajustes del otro flujo.",
+   "campos": [],
+   "grupo": "disparadores",
+   "da": [
+    "error.flujo",
+    "error.paso",
+    "error.mensaje",
+    "error.pista"
+   ]
+  },
+  "detener": {
+   "titulo": "Detener con error",
+   "categoria": "hacer",
+   "icono": "alto",
+   "salidas": [],
+   "ayuda": "Corta la corrida a propósito y la marca como falla (cuenta para el aviso y dispara el flujo de errores). Sirve para cuando algo no debería pasar.",
+   "campos": [
+    {
+     "k": "motivo",
+     "l": "Motivo",
+     "t": "texto",
+     "d": ""
+    }
+   ],
+   "grupo": "logica"
+  },
+  "disparo.cada": {
+   "titulo": "Cada tanto",
+   "categoria": "cuando",
+   "icono": "cada",
+   "salidas": [
+    "sigue"
+   ],
+   "ayuda": "Arranca solo cada tantos minutos u horas, todos los días. Sirve para revisar algo seguido: un listado, un servicio, una planilla.",
+   "campos": [
+    {
+     "k": "cada",
+     "l": "Cada",
+     "t": "numero",
+     "d": 15
+    },
+    {
+     "k": "unidad",
+     "l": "Unidad",
+     "t": "elegir",
+     "d": "minutos",
+     "o": [
+      [
+       "minutos",
+       "minutos"
+      ],
+      [
+       "horas",
+       "horas"
+      ]
+     ]
+    }
+   ],
+   "grupo": "disparadores",
+   "da": [
+    "hora",
+    "dia",
+    "fecha"
+   ]
+  },
+  "correo.entra": {
+   "titulo": "Llega un correo",
+   "categoria": "cuando",
+   "icono": "correo",
+   "salidas": [
+    "sigue"
+   ],
+   "ayuda": "Mira una casilla de correo cada pocos minutos y arranca una vez por cada correo nuevo. Solo lee: no marca como leído, no mueve ni borra nada. La clave de la casilla se carga en Conexiones, con el nombre que pongas en «Conexión».",
+   "campos": [
+    {
+     "k": "servidor",
+     "l": "Servidor de entrada (IMAP)",
+     "t": "texto",
+     "d": "imap.titan.email"
+    },
+    {
+     "k": "puerto",
+     "l": "Puerto",
+     "t": "numero",
+     "d": 993
+    },
+    {
+     "k": "usuario",
+     "l": "Usuario (la dirección de correo)",
+     "t": "texto",
+     "d": ""
+    },
+    {
+     "k": "conexion",
+     "l": "Conexión con la clave",
+     "t": "texto",
+     "d": "correo"
+    },
+    {
+     "k": "carpeta",
+     "l": "Carpeta",
+     "t": "texto",
+     "d": "INBOX"
+    },
+    {
+     "k": "cada",
+     "l": "Mirar cada",
+     "t": "numero",
+     "d": 2,
+     "u": "minutos"
+    },
+    {
+     "k": "maximo",
+     "l": "Como mucho",
+     "t": "numero",
+     "d": 10,
+     "u": "correos por vuelta"
+    },
+    {
+     "k": "saltar_automaticos",
+     "l": "Saltar los automáticos (boletines, avisos, «no responder»)",
+     "t": "si_no",
+     "d": true
+    }
+   ],
+   "grupo": "disparadores",
+   "da": [
+    "asunto",
+    "texto",
+    "de",
+    "nombre",
+    "correo.para",
+    "correo.copia",
+    "correo.completo",
+    "correo.adjuntos"
+   ]
+  },
+  "disparo.flujo": {
+   "titulo": "Cuando lo llama otro flujo",
+   "categoria": "cuando",
+   "icono": "llamada",
+   "salidas": [
+    "sigue"
+   ],
+   "ayuda": "Arranca cuando otro flujo de la misma empresa lo llama con «Correr otro flujo», con los datos que ese flujo le pase. Sirve para armar una sola vez algo que usan varios flujos.",
+   "campos": [],
+   "grupo": "disparadores",
+   "da": []
+  },
+  "flujo.llamar": {
+   "titulo": "Correr otro flujo",
+   "categoria": "hacer",
+   "icono": "flujo",
+   "salidas": [
+    "sigue"
+   ],
+   "ayuda": "Arranca otro flujo de la misma empresa (uno que empiece con «Cuando lo llama otro flujo») y sigue sin esperarlo. Si este flujo está en prueba, el otro tampoco manda nada.",
+   "campos": [
+    {
+     "k": "flujo",
+     "l": "Flujo",
+     "t": "flujo",
+     "d": ""
+    },
+    {
+     "k": "pasar_todo",
+     "l": "Pasarle todos los datos de este flujo",
+     "t": "si_no",
+     "d": true
+    },
+    {
+     "k": "datos",
+     "l": "Datos de más",
+     "t": "pares",
+     "d": {},
+     "a": "nombre",
+     "b": "valor o {{dato}}"
+    }
+   ],
+   "grupo": "logica"
   }
  },
  "agentes": {
@@ -831,22 +1572,124 @@
   {
    "id": "whatsapp-agente",
    "nombre": "WhatsApp con agente",
-   "descripcion": "Un agente contesta los WhatsApp de un número: espera que terminen de escribir, lee la charla, piensa y responde. Cada respuesta espera tu aprobación hasta que confíes en él."
+   "descripcion": "Un agente contesta los WhatsApp de un número: espera que terminen de escribir, lee la charla, piensa y responde. Cada respuesta espera tu aprobación hasta que confíes en él.",
+   "b": "ia.agente"
   },
   {
    "id": "tickets",
    "nombre": "Tickets por WhatsApp",
-   "descripcion": "El de soporte de Phitel: entiende el pedido, lo crea en Olumi y le contesta al cliente con el número."
+   "descripcion": "El de soporte de Phitel: entiende el pedido, lo crea en Olumi y le contesta al cliente con el número.",
+   "b": "whatsapp.entra"
   },
   {
    "id": "aviso",
    "nombre": "Aviso de una app",
-   "descripcion": "Arranca cuando Olumi, Ondi, Kliva u otra app manda un aviso a su dirección, y se lo pasa a un agente."
+   "descripcion": "Arranca cuando Olumi, Ondi, Kliva u otra app manda un aviso a su dirección, y se lo pasa a un agente.",
+   "b": "disparo.aviso"
   },
   {
    "id": "hora",
    "nombre": "Tarea programada",
-   "descripcion": "Arranca solo los días y horas que elijas. Sumale los pasos que hagan falta."
+   "descripcion": "Arranca solo los días y horas que elijas. Sumale los pasos que hagan falta.",
+   "b": "disparo.hora"
+  },
+  {
+   "id": "correo",
+   "nombre": "Correo a la bandeja",
+   "descripcion": "Lee una casilla, entiende cada correo, lo anota en Olumi y te avisa por WhatsApp si hace falta que lo veas hoy.",
+   "b": "correo.entra"
+  },
+  {
+   "id": "novedades",
+   "nombre": "Llamados y novedades",
+   "descripcion": "Cada dos horas mira un listado (RSS), se queda con lo nuevo, lo resume con IA y te lo manda. Sirve para licitaciones.",
+   "b": "texto.leer"
+  },
+  {
+   "id": "app",
+   "nombre": "Asistente de una app",
+   "descripcion": "La app pregunta y espera: un agente contesta en el momento. Para los asistentes de Olumi, Ondi o Kliva.",
+   "b": "disparo.pedido"
+  },
+  {
+   "id": "errores",
+   "nombre": "Avisarme cuando un flujo falla",
+   "descripcion": "Se elige como flujo de errores de los demás: te llega qué falló, en qué paso y qué hacer.",
+   "b": "disparo.falla"
   }
- ]
+ ],
+ "salidas": {
+  "si": "Sí",
+  "no": "No",
+  "a": "1",
+  "b": "2",
+  "c": "3",
+  "d": "4",
+  "otro": "Otro",
+  "vacio": "Vacía",
+  "error": "Si falla",
+  "comando": "Comando"
+ },
+ "comunes": [
+  {
+   "k": "si_falla",
+   "l": "Si falla",
+   "t": "elegir",
+   "d": "reintentar",
+   "o": [
+    [
+     "reintentar",
+     "Reintentar y avisar (30 s, 2 min, 10 min)"
+    ],
+    [
+     "seguir",
+     "Seguir igual con el error en {{error}}"
+    ],
+    [
+     "error",
+     "Ir por la salida «Si falla»"
+    ]
+   ]
+  },
+  {
+   "k": "reintentos",
+   "l": "Cuántas veces reintentar antes (0 a 3)",
+   "t": "numero",
+   "d": 3
+  }
+ ],
+ "grupos": {
+  "disparadores": {
+   "t": "Cuándo arranca",
+   "c": "#1FD1B2"
+  },
+  "whatsapp": {
+   "t": "WhatsApp",
+   "c": "#4ADE80"
+  },
+  "ia": {
+   "t": "IA y agentes",
+   "c": "#A78BFA"
+  },
+  "olumi": {
+   "t": "Olumi",
+   "c": "#FF8A3D"
+  },
+  "logica": {
+   "t": "Lógica",
+   "c": "#F0BE62"
+  },
+  "datos": {
+   "t": "Datos y memoria",
+   "c": "#6AA8FF"
+  },
+  "conectar": {
+   "t": "Conectar con otros",
+   "c": "#F28DB2"
+  },
+  "modulos": {
+   "t": "Módulos propios",
+   "c": "#F28DB2"
+  }
+ }
 }

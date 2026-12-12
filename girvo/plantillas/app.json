@@ -1,0 +1,79 @@
+{
+ "v": 1,
+ "nombre": "Asistente de una app",
+ "nodos": [
+  {
+   "id": "pide",
+   "bloque": "disparo.pedido",
+   "nombre": "La app pregunta y espera",
+   "x": 0,
+   "y": 0,
+   "ajustes": {}
+  },
+  {
+   "id": "agente",
+   "bloque": "ia.agente",
+   "nombre": "Agente",
+   "x": 300,
+   "y": 0,
+   "ajustes": {
+    "agente": "",
+    "mensaje": "{{texto}}",
+    "contexto": "",
+    "contacto": "app",
+    "nombre": "",
+    "guardar_en": "agente",
+    "si_falla": "error",
+    "reintentos": 0
+   }
+  },
+  {
+   "id": "responder",
+   "bloque": "webhook.responder",
+   "nombre": "Responderle a la app",
+   "x": 600,
+   "y": 0,
+   "ajustes": {
+    "estado": "200",
+    "cuerpo": "{\"respuesta\": {{agente.respuesta|json}}}"
+   }
+  },
+  {
+   "id": "disculpa",
+   "bloque": "webhook.responder",
+   "nombre": "Si algo falla, decirlo",
+   "x": 600,
+   "y": 140,
+   "ajustes": {
+    "estado": "503",
+    "cuerpo": "{\"error\": \"No pude contestar ahora. Probá de nuevo en un momento.\"}"
+   }
+  }
+ ],
+ "enlaces": [
+  {
+   "de": "pide",
+   "a": "agente"
+  },
+  {
+   "de": "agente",
+   "a": "responder"
+  },
+  {
+   "de": "agente",
+   "a": "disculpa",
+   "salida": "error"
+  }
+ ],
+ "notas": [
+  {
+   "id": "n1",
+   "x": 0,
+   "y": 140,
+   "w": 280,
+   "h": 130,
+   "color": "#A78BFA",
+   "texto": "La app manda {\"mensaje\": \"…\"} a la dirección de este flujo y recibe {\"respuesta\": \"…\"} en el momento (hasta 25 segundos). Elegí el agente en el paso «Agente»."
+  }
+ ]
+}

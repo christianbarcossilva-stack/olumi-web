@@ -1,0 +1,44 @@
+// Probar una conexión (una clave de una empresa) y decir en palabras qué hacer cuando algo falla.
+// Lo que más se queja la gente de las otras plataformas: claves que vencen sin avisar y errores que no explican nada.
+
+// Cada conexión conocida se prueba con un pedido que solo lee. Las demás (las de módulos propios) solo se abren: sirve para saber
+// que la llave del motor las puede leer (por ejemplo, después de mudar el servidor).
+const PRUEBAS = {
+  groq: (p, k) => p.http('https://api.groq.com/openai/v1/models', { metodo: 'GET', headers: { authorization: 'Bearer ' + k }, tiempo: 15 }).then((r) => `Responde · ${r?.data?.length ?? '?'} modelos`),
+  gemini: (p, k) => p.http('https://generativelanguage.googleapis.com/v1beta/openai/models', { metodo: 'GET', headers: { authorization: 'Bearer ' + k }, tiempo: 15 }).then(() => 'Responde'),
+  anthropic: (p, k) => p.http('https://api.anthropic.com/v1/models?limit=1', { metodo: 'GET', headers: { 'x-api-key': k, 'anthropic-version': '2023-06-01' }, tiempo: 15 }).then(() => 'Responde'),
+  evolution: async (p) => { const L = await p.wa.instancias(); return L.length ? L.map((i) => `${i.nombre}: ${i.conectada ? 'conectado' : 'DESCONECTADO'}`).join(' · ') : 'Responde, sin números cargados'; },
+  entrada: (p) => p.olumi({ modo: 'contexto', de: '+59800000000', nombre: 'Prueba de conexión' }).then(() => 'Olumi responde'),
+};
+
+export async function probarConexion(ctx, nombre) {
+  let clave; try { clave = ctx.clave(nombre); } catch { return { ok: false, detalle: 'No se puede abrir: fue cargada con otra llave del motor. Cargala de nuevo.' }; }
+  const prueba = PRUEBAS[nombre];
+  if (!prueba) return { ok: true, detalle: 'Guardada y legible por el motor' };
+  try {
+    const detalle = String(await prueba(ctx.p, clave)).slice(0, 300);
+    return { ok: !/DESCONECTADO/.test(detalle), detalle };
+  } catch (e) { const m = String(e?.message || e).slice(0, 200); return { ok: false, detalle: pista(m) || m }; }
+}
+
+// De un mensaje de error técnico a «qué hacer», en palabras. Sin IA: es una tabla, así que es instantáneo y siempre dice lo mismo.
+const PISTAS = [
+  [/falta la clave «([^»]+)»/, (m) => `Falta cargar la clave «${m[1]}» de esta empresa: entrá a Conexiones y cargala.`],
+  [/no aceptó el usuario o la clave/, () => 'La casilla de correo no aceptó el usuario o la clave: revisá el usuario del paso y cargá de nuevo la clave en Conexiones.'],
+  [/respondió 40[13]|invalid.{0,12}(api.?key|token)|unauthorized|authentication/i, () => 'El otro servicio rechazó la clave: venció o está mal. Cargala de nuevo en Conexiones y tocá «Probar».'],
+  [/respondió 404/, () => 'La dirección a la que se llamó no existe: revisá la dirección del paso (o el nombre del número de WhatsApp).'],
+  [/respondió 429|rate.?limit|quota|insufficient/i, () => 'El otro servicio dice que son demasiados pedidos o que se acabó el cupo. Girvo reintenta solo; si se repite, revisá el plan de ese servicio.'],
+  [/respondió 5\d\d/, () => 'El otro servicio está con problemas. Girvo reintenta solo; acá no hay nada que cambiar.'],
+  [/timeout|timed out|aborted|tardó demasiado/i, () => 'El otro servicio tardó demasiado en contestar. Girvo reintenta solo.'],
+  [/ENOTFOUND|EAI_AGAIN|ECONNREFUSED|ECONNRESET|fetch failed|cortó la conexión/i, () => 'No se pudo llegar al servicio: la dirección está mal escrita o el servicio está apagado.'],
+  [/direcciones internas|dirección no permitida|la dirección no es válida/, () => 'Esa dirección no se puede usar: tiene que ser una dirección pública que empiece con https://.'],
+  [/no tiene número conectado|DESCONECTADO/, () => 'Ese WhatsApp está desconectado: hay que volver a escanear el código QR.'],
+  [/el agente elegido no existe/, () => 'El paso «Agente» no tiene un agente elegido (o se borró): abrí el paso y elegí uno.'],
+  [/el flujo elegido no existe|no empieza con «Cuando lo llama otro flujo»/, () => 'Revisá el paso «Correr otro flujo»: el flujo elegido tiene que ser de la misma empresa y empezar con «Cuando lo llama otro flujo».'],
+  [/fórmula:/, () => 'La fórmula del paso «Calcular» tiene algo mal escrito: revisala (se pueden usar + - * / y los nombres de los datos).'],
+  [/no es un JSON válido/, () => 'Lo que llegó no tenía el formato esperado. Mirá «Datos» del paso anterior para ver qué llegó de verdad.'],
+  [/bloque desconocido|ya no está en el dibujo/, () => 'El dibujo cambió mientras este mensaje estaba en camino. Probá de nuevo con el dibujo actual.'],
+  [/ningún modelo respondió/, () => 'Ninguna IA contestó: revisá en Conexiones que las claves de IA estén en verde.'],
+  [/acá no se puede esperar una aprobación/, () => 'Este flujo contesta en el momento, así que no puede esperar una aprobación: sacale «Esperar mi aprobación» a ese paso.'],
+];
+export const pista = (mensaje) => { for (const [re, f] of PISTAS) { const m = String(mensaje || '').match(re); if (m) return f(m); } return ''; };

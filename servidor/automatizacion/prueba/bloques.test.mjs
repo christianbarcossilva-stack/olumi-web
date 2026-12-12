@@ -1,12 +1,12 @@
-// Pruebas de Girvo BETA (servidor/automatizacion/beta): bloques nuevos, fallas paso a paso, flujo de errores,
+// Pruebas de los bloques y del motor 0.4: bloques de lógica y memoria, fallas paso a paso, flujo de errores,
 // pedidos que esperan respuesta, probar desde un paso, contactos protegidos e importador de n8n. Sin red: todo simulado.
 // Correr: node --test servidor/automatizacion/prueba/
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { crearMotor, cargarDefiniciones } from '../beta/motor.mjs';
-import { BLOQUES_BETA, calcular, leerRSS, numeroUY, protegido } from '../beta/bloques.mjs';
-import { importar, cronAHora } from '../beta/importar-n8n.mjs';
+import { crearMotor, cargarDefiniciones } from '../motor.mjs';
+import { BLOQUES as BLOQUES_BETA, calcular, leerRSS, numeroUY, protegido } from '../bloques.mjs';
+import { importar, cronAHora } from '../../../girvo/importar-n8n.js';
 import { memoria } from '../almacen.mjs';
 
 const { catalogo, plantillas } = cargarDefiniciones();
@@ -41,12 +41,12 @@ const nodo = (id, bloque, ajustes = {}) => ({ id, bloque, nombre: id, x: 0, y: 0
 const wa = (texto, { de = '59891111111', fromMe = false, pushName = 'Ana', sender = DUENO + '@s.whatsapp.net', id = 'm1' } = {}) =>
   ({ event: 'messages.upsert', sender, data: { key: { id, fromMe, remoteJid: de + '@s.whatsapp.net' }, pushName, message: { conversation: texto } } });
 
-test('catálogo beta: cada bloque tiene su ficha y cada ficha su bloque; las salidas existen', () => {
+test('catálogo: cada bloque tiene su ficha y cada ficha su bloque; las salidas existen', () => {
   for (const k of Object.keys(BLOQUES_BETA)) assert.ok(catalogo.bloques[k], `falta en el catálogo: ${k}`);
   for (const k of Object.keys(catalogo.bloques)) assert.ok(BLOQUES_BETA[k], `el catálogo tiene un bloque que el motor no conoce: ${k}`);
   for (const [k, b] of Object.entries(catalogo.bloques)) {
-    for (const s of b.salidas) assert.ok(s === 'sigue' || catalogo.salidas_nombres[s], `${k}: la salida «${s}» no tiene nombre`);
-    assert.ok(b.titulo && b.ayuda && catalogo.categorias[b.categoria] && catalogo.iconos[b.icono], `${k}: ficha incompleta`);
+    for (const s of b.salidas) assert.ok(s === 'sigue' || catalogo.salidas[s], `${k}: la salida «${s}» no tiene nombre`);
+    assert.ok(b.titulo && b.ayuda && catalogo.categorias[b.categoria] && catalogo.iconos[b.icono] && catalogo.grupos[b.grupo], `${k}: ficha incompleta`);
     assert.equal(!!BLOQUES_BETA[k].disparo, b.categoria === 'cuando', `${k}: solo los «cuando» arrancan flujos`);
   }
 });
@@ -207,5 +207,6 @@ test('importar de n8n: todos los flujos guardados se leen, el dibujo usa solo bl
   assert.equal(tic.filas.filter((x) => x.bloque === 'ia.pensar').length, 1, 'Gemini + ¿respondió? + Groq + juntar = un solo paso');
   assert.ok(!tic.filas.some((x) => x.estado === 'falta'), 'tickets: no le falta nada a Girvo');
   const correo = importar(JSON.parse(readFileSync(new URL('correo.json', dir), 'utf8')));
-  assert.equal(correo.filas.find((x) => x.tipo === 'emailReadImap').estado, 'falta', 'el correo (IMAP) todavía falta');
+  assert.equal(correo.filas.find((x) => x.tipo === 'emailReadImap').bloque, 'correo.entra', 'el correo se lee con «Llega un correo»');
+  assert.ok(!correo.filas.some((x) => x.estado === 'falta'), 'correo: no le falta nada a Girvo');
 });

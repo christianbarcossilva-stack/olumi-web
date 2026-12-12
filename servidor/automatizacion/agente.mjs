@@ -3,7 +3,9 @@
 //   · Memoria de la persona: datos que el agente anota con «memoria_anotar»; se ven, se corrigen y se borran desde la página.
 //   · Conocimiento: documentos de la empresa; los más parecidos al mensaje entran solos y además los puede buscar.
 //   · Lo que actúa afuera (crear un pedido, avisar al equipo) puede pedir aprobación: el agente se pausa y sigue con el OK.
+//   · Los módulos propios de la empresa (integraciones armadas sin código) también pueden ser herramientas del agente.
 // Qué ve la página de cada modelo y herramienta: girvo/catalogo.json → «agentes».
+import { moduloImpl } from './bloques.mjs';
 
 const NO_CONTESTAR = /^\(?\s*no contestar\s*\)?\.?$/i;
 const corto = (t, n = 60) => { t = String(t ?? '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
@@ -67,14 +69,34 @@ export const HERRAMIENTAS = {
   },
 };
 
+// Un módulo propio como herramienta: la IA completa sus campos. Si el módulo cambia algo afuera (no es un GET) cuenta como efecto:
+// en prueba no se manda y puede pedir aprobación.
+const deModulo = (m, aprobar) => ({
+  titulo: m.titulo, descripcion: `${m.titulo}. ${m.ayuda || ''}`.trim().slice(0, 600), aprobar, efecto: (m.pedido?.metodo || 'POST') !== 'GET',
+  parametros: { type: 'object', properties: Object.fromEntries((m.campos || []).map((f) => [f.k, { type: 'string', description: String(f.l || f.k).slice(0, 200) }])) },
+  async hacer(c, a) {
+    const d = {}, aj = { ...Object.fromEntries((m.campos || []).map((f) => [f.k, f.d ?? ''])), ...Object.fromEntries(Object.entries(a).map(([k, v]) => [k, typeof v === 'string' ? v : JSON.stringify(v)])) };
+    await moduloImpl(m).correr(c.ctx, d, aj);
+    const r = d[m.guardar_en || m.slug], s = typeof r === 'string' ? r : JSON.stringify(r ?? null);
+    return s.length > 6000 ? { recortado: s.slice(0, 6000) } : r ?? { ok: true };
+  },
+  resumen: () => `Usó «${m.titulo}»`,
+});
+
 // Corre el agente con un mensaje. estado = lo que quedó de una pausa por aprobación (si viene con ctx.aprobado, se aprobó).
 export async function correrAgente({ ctx, almacen, catalogo, agente, entrada, estado, aviso = 'christian' }) {
   const cfg = agente.config || {}, cat = catalogo.agentes, contactoReal = String(entrada.contacto || 'anonimo').replace(/^\+/, '').slice(0, 60);
   const contacto = ctx.prueba && !contactoReal.startsWith('prueba') ? 'prueba:' + contactoReal : contactoReal;   // la memoria de las pruebas va aparte
   const mem = { hechos: [], charla: [], nombre: '', pasado: null, ...((await almacen.memoria(agente.id, contacto)) || {}) };
   const c = { ctx, almacen, agente, contacto: contactoReal, nombre: entrada.nombre || mem.nombre, mensaje: String(entrada.mensaje || ''), mem, salida: {}, aviso, canal: entrada.canal, origen: entrada.origen };
-  const activas = Object.entries(cfg.herramientas || {}).filter(([n, h]) => h?.on && HERRAMIENTAS[n] && cat.herramientas[n]).map(([n]) => n);
-  const herramientas = activas.map((n) => ({ nombre: n, descripcion: cat.herramientas[n].descripcion, parametros: HERRAMIENTAS[n].parametros }));
+  // Las herramientas prendidas: las de Girvo y los módulos propios («mod_<slug>»).
+  const H = {};
+  for (const [n, h] of Object.entries(cfg.herramientas || {})) {
+    if (!h?.on) continue;
+    if (HERRAMIENTAS[n] && cat.herramientas[n]) H[n] = { ...HERRAMIENTAS[n], titulo: cat.herramientas[n].titulo, descripcion: cat.herramientas[n].descripcion, aprobar: !!h.aprobar };
+    else if (n.startsWith('mod_')) { const m = await almacen.modulo(n.slice(4)); if (m) H[n] = deModulo(m, !!h.aprobar); }
+  }
+  const activas = Object.keys(H), herramientas = activas.map((n) => ({ nombre: n, descripcion: H[n].descripcion, parametros: H[n].parametros }));
   const modelos = (cfg.modelos || []).filter((m) => cat.modelos[m]);
   if (!modelos.length) modelos.push(Object.keys(cat.modelos)[0]);
   const tope = Number(cfg.tope_usd ?? 10), max = Math.min(Math.max(Number(cfg.pasos) || 5, 1), 10);
@@ -121,16 +143,16 @@ export async function correrAgente({ ctx, almacen, catalogo, agente, entrada, es
   // Usa las herramientas que pidió. Si una actúa afuera y pide aprobación (y no es una prueba), se pausa acá.
   async function usar(llamadas, aprobada) {
     for (let i = 0; i < llamadas.length; i++) {
-      const l = llamadas[i], h = HERRAMIENTAS[l.nombre], ok = activas.includes(l.nombre);
-      if (ok && h.efecto && cfg.herramientas[l.nombre].aprobar && !ctx.sombra && aprobada !== l.id) {
-        const titulo = cat.herramientas[l.nombre].titulo;
+      const l = llamadas[i], h = H[l.nombre], ok = !!h;
+      if (ok && h.efecto && h.aprobar && !ctx.sombra && aprobada !== l.id) {
+        const titulo = h.titulo;
         return { resumen: `${agente.nombre} quiere ${titulo[0].toLowerCase() + titulo.slice(1)}${l.args?.titulo || l.args?.motivo ? ' · ' + corto(l.args.titulo || l.args.motivo, 80) : ''}`,
           detalle: { bloque: 'ia.agente', herramienta: l.nombre, titulo, args: l.args, contacto: contactoReal, mensaje: corto(c.mensaje, 300) },
           estado: { T, pasos, usadas, pendientes: llamadas.slice(i), aprobar: l.id } };
       }
       let res;
       try { res = ok ? await h.hacer(c, l.args || {}) : { error: 'Esa herramienta no está disponible.' }; } catch (e) { res = { error: corto(e.message, 200) }; }
-      if (ok) usadas.push({ herramienta: l.nombre, resumen: res?.error ? `${cat.herramientas[l.nombre].titulo}: falló` : h.resumen(l.args || {}, res), ok: !res?.error });
+      if (ok) usadas.push({ herramienta: l.nombre, resumen: res?.error ? `${h.titulo}: falló` : h.resumen(l.args || {}, res), ok: !res?.error });
       T.push({ rol: 'herramienta', id: l.id, nombre: l.nombre, resultado: res });
     }
     return null;
