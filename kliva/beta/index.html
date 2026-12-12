@@ -933,7 +933,12 @@ function liveApi(base = '') {
     /** Baja un archivo que necesita la sesión (la copia de datos, la planilla de eventos). */
     async download(path, filename) {
       const res = await fetch(base + path, { headers: auth() });
-      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || 'No se pudo descargar');
+      if (!res.ok) {
+        // igual que en los demás pedidos: sesión vencida → a «Ingresar»; un tope o un error del servidor se dicen en palabras de todos los días
+        if (res.status === 401 && token) api.expired?.();
+        const why = (await res.json().catch(() => ({}))).error;
+        throw Object.assign(new Error(why || ([401, 429].includes(res.status) || res.status >= 500 ? sinExplicar(res.status) : 'No se pudo descargar')), { status: res.status });
+      }
       await saveBlob(await res.blob(), filename);
     },
     hasSession: () => Boolean(token),
