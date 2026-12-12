@@ -203,7 +203,10 @@ footer a { text-decoration: none; } footer a:hover { color: var(--fg); }
     if (!CFG || !window.fetch) return falla('No pudimos abrir la página completa', 'Revisá internet y probá de nuevo.');
     var ctl = window.AbortController ? new AbortController() : null, corte = setTimeout(function () { if (ctl) ctl.abort(); }, 15000);   // si el servidor no contesta, no queda «Buscando…» para siempre
     fetch(CFG.supabaseUrl + '/functions/v1/kliva-licencia?c=' + c, ctl ? { signal: ctl.signal } : undefined).then(function (r) {
-      return r.status === 404 ? { no: 1 } : r.status === 429 ? { tope: 1 } : r.ok ? r.json() : { roto: 1 };
+      // «No existe» solo vale como «enlace no válido» si lo dice la función de las licencias (su 404 trae la explicación);
+      // cualquier otro 404 es que el servidor no la encontró a ella: es una falla del servidor, no del enlace.
+      if (r.status === 404) return r.json().then(function (j) { return j && j.error ? { no: 1 } : { roto: 1 }; }, function () { return { roto: 1 }; });
+      return r.status === 429 ? { tope: 1 } : r.ok ? r.json() : { roto: 1 };
     }).then(function (d) {
       clearTimeout(corte);
       if (!d || d.roto) return falla('No pudimos consultar tu licencia', 'El servidor no respondió bien. Probá de nuevo en un rato.', 'soporte@unitytech.uy');
