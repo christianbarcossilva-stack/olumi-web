@@ -1,0 +1,5 @@
+ondi/herr/puente.js
+tema.js
+sonido.js
+olumi/app/vendor/pdfjs/pdf.min.js
+olumi/app/vendor/pdfjs/pdf.worker.min.js
