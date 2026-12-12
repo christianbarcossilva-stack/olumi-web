@@ -9,7 +9,7 @@ const TIPOS = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/cs
 const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]); let f = u.startsWith('/_p/') ? path.join(AQUI, u.slice(4)) : path.join(RAIZ, u);
   if (!f.startsWith(RAIZ)) { r.writeHead(403); return r.end(); } if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');
   fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': TIPOS[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-store' }); r.end(d); }); });
-const PARTES = process.argv.slice(2).length ? process.argv.slice(2) : ['2d', 'relevar', 'inspector', 'conectar', 'copiar', 'muebles', 'ambientes', 'techos', 'pdf', 'planta2d', 'paseo'];
+const PARTES = process.argv.slice(2).length ? process.argv.slice(2) : ['2d', 'relevar', 'inspector', 'conectar', 'copiar', 'muebles', 'ambientes', 'techos', 'pdf', 'planta2d', 'paseo', 'herr'];
 const R = []; const ok = (nom, bien, det = '') => { R.push([bien, nom, det]); console.log((bien ? 'PASA ' : 'FALLA') + '  ' + nom + (det ? '  · ' + det : '')); };
 
 async function pagina(b, W, H, errs, tactil) {
@@ -347,6 +347,44 @@ async function parteConectar(b, base) {
   await p.screenshot({ path: path.join(FOTOS, 'zoom-boca.png') });
   ok('Conectar · sin errores en la página', !errs.length, errs.slice(0, 2).join(' | ')); await p.close(); }
 
+// Herramientas de Ondi beta (12/12): Ondi Wifi y Ondi Cámaras van adentro en un iframe que no se recarga cuando Ondi se vuelve a dibujar
+async function parteHerr(b, base) {
+  const errs = [], p = await b.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, reducedMotion: 'reduce', locale: 'es-UY' });
+  p.on('pageerror', e => errs.push(String(e).slice(0, 300))); p.on('console', m => { if (m.type() === 'error' && !/fonts\.g|ERR_|404|favicon|loopback|127\.0\.0\.1:4780/.test(m.text())) errs.push(m.text().slice(0, 300)); });   // Ondi Scanner no está abierto en la prueba
+  await p.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort());
+  await p.route(/\/ondi\/beta\/(index\.html)?(\?.*)?$/, async r => { const res = await r.fetch(), L = (await res.text()).split('\n'), i = L.findIndex((x, j) => j > 2000 && x.startsWith('})();'));   // deja tocar S y render desde la prueba
+    L.splice(i, 0, 'window.__S = S; window.__render = render;'); r.fulfill({ response: res, body: L.join('\n') }); });
+  await p.goto(base + '/ondi/beta/'); await p.waitForFunction(() => window.__S && window.__render, null, { timeout: 20000 });
+  const ver = t => p.evaluate(t => { const S = window.__S, ctx = { key: 'o1', kind: 'org', role: 'owner', name: 'Unity Tech', id: 'o1' }; S.auth = null; S.user = { id: 'u1', email: 'demo@ejemplo.com' }; S.ctxs = [ctx]; S.ctx = ctx; S.sites = []; S.falta = ''; S.modal = null; S.view = 'herr'; S.htab = t; window.__render(); }, t);
+  await ver('camaras'); await p.waitForTimeout(300);
+  const f0 = await p.evaluate(() => { const f = document.querySelector('#hfr'); return f && { src: f.getAttribute('src'), h: f.getBoundingClientRect().height, t: f.title, d: f.dataset.h, tabs: [...document.querySelectorAll('[data-htab]')].map(x => x.textContent.trim()).join(',') }; });
+  ok('Herramientas · Ondi Cámaras va adentro con ?en=ondi y el tema, y ocupa el alto', !!f0 && /^\.\.\/herr\/camaras\/\?en=ondi&tema=(claro|oscuro)$/.test(f0.src) && f0.h > 450 && f0.t === 'Ondi Cámaras' && f0.tabs === 'Escaneo de red,Wifi,Cámaras', JSON.stringify(f0));
+  const fr = await (await p.waitForSelector('#hfr')).contentFrame(); await fr.waitForFunction(() => window.__camaras && window.__camaras.P, null, { timeout: 30000 }).catch(() => {});
+  await fr.evaluate(() => { window.__sigue = 1; }).catch(() => {});
+  await p.evaluate(() => window.__render()); await p.evaluate(() => window.__render()); await p.waitForTimeout(300);
+  const fr2 = await (await p.$('#hfr')).contentFrame(), sigue = fr2 && await fr2.evaluate(() => window.__sigue === 1 && !!(window.__camaras && window.__camaras.P)).catch(() => false);
+  ok('Herramientas · cuando Ondi se vuelve a dibujar, la herramienta no se recarga', !!sigue);
+  await p.evaluate(() => { document.documentElement.dataset.theme = 'dark'; }); await p.waitForTimeout(400);
+  const tema = fr2 && await fr2.evaluate(() => document.documentElement.getAttribute('data-theme')).catch(() => null);
+  ok('Herramientas · el modo noche de Ondi pasa a la herramienta', tema === 'dark', String(tema));
+  await p.screenshot({ path: path.join(FOTOS, 'herramientas-camaras.png') });
+  await ver('calor'); await p.waitForTimeout(300);
+  const w = await p.evaluate(() => ({ d: (document.querySelector('#hfr') || {}).dataset ? document.querySelector('#hfr').dataset.h : null, src: document.querySelector('#hfr') && document.querySelector('#hfr').getAttribute('src'), t: window.__S.htab }));
+  ok('Herramientas · el mapa de calor de antes (#v/herr/calor) abre Ondi Wifi', w.d === 'wifi' && w.t === 'wifi' && /^\.\.\/herr\/wifi\/\?en=ondi&tema=oscuro$/.test(w.src || ''), JSON.stringify(w));
+  await ver('escaneo'); await p.waitForTimeout(600);
+  const e = await p.evaluate(() => ({ box: !!document.querySelector('#herbox'), fr: !!document.querySelector('#hfr'), hero: !!document.querySelector('.schero'), mherr: document.querySelector('#main').classList.contains('mherr') }));
+  ok('Herramientas · Escaneo de red sigue con Ondi Scanner (sin iframe)', e.box && !e.fr && e.hero && !e.mherr, JSON.stringify(e));
+  ok('Herramientas · sin errores en la página', !errs.length, errs.slice(0, 3).join(' | '));
+  await p.close();
+  // en inglés: las pestañas y la franja de la herramienta salen traducidas (diccionario de Ondi beta)
+  const p2 = await b.newPage({ viewport: { width: 1440, height: 900 }, locale: 'en-US' }); await p2.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort());
+  await p2.route(/\/ondi\/beta\/(index\.html)?(\?.*)?$/, async r => { const res = await r.fetch(), L = (await res.text()).split('\n'), i = L.findIndex((x, j) => j > 2000 && x.startsWith('})();')); L.splice(i, 0, 'window.__S = S; window.__render = render;'); r.fulfill({ response: res, body: L.join('\n') }); });
+  await p2.goto(base + '/ondi/beta/'); await p2.waitForFunction(() => window.__S && window.__render, null, { timeout: 20000 });
+  await p2.evaluate(() => { const S = window.__S, ctx = { key: 'o1', kind: 'org', role: 'owner', name: 'Unity Tech', id: 'o1' }; S.auth = null; S.user = { id: 'u1', email: 'demo@ejemplo.com' }; S.ctxs = [ctx]; S.ctx = ctx; S.sites = []; S.falta = ''; S.view = 'herr'; S.htab = 'camaras'; window.__render(); }); await p2.waitForTimeout(800);
+  const en = await p2.evaluate(() => ({ tabs: [...document.querySelectorAll('[data-htab]')].map(x => x.textContent.trim()).join(','), d: (document.querySelector('.hprod-t p') || {}).textContent || '', b: (document.querySelector('.hprod-baj') || {}).textContent || '' }));
+  ok('Herramientas · en inglés las pestañas y la franja salen traducidas', en.tabs === 'Network scan,Wi-Fi,Cameras' && /^Design the CCTV/.test(en.d) && /Use it offline/.test(en.b), JSON.stringify(en).slice(0, 200));
+  await p2.close(); }
+
 async function partePaseo(b, base) {
   const errs = [], p = await pagina(b, 1440, 900, errs), fr = await maqueta(p, `${base}/_p/host.html`); await p.waitForTimeout(5000);
   const esp = ms => p.waitForTimeout(ms), cam = () => fr.evaluate(() => { const c = window.__maqueta.motor.cam.position; return [c.x, c.y, c.z]; });
@@ -370,7 +408,7 @@ async function partePaseo(b, base) {
 
 (async () => { await new Promise(r => srv.listen(0, '127.0.0.1', r)); const base = 'http://127.0.0.1:' + srv.address().port, t0 = Date.now();
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
-  try { if (PARTES.includes('2d')) await parte2d(b, base); if (PARTES.includes('relevar')) await parteRelevar(b, base); if (PARTES.includes('inspector')) await parteInspector(b, base); if (PARTES.includes('conectar')) await parteConectar(b, base); if (PARTES.includes('copiar')) await parteCopiar(b, base); if (PARTES.includes('muebles')) await parteMuebles(b, base); if (PARTES.includes('ambientes')) await parteAmbientes(b, base); if (PARTES.includes('techos')) await parteTechos(b, base); if (PARTES.includes('pdf')) await partePlanoPdf(b, base); if (PARTES.includes('planta2d')) await partePlanta2d(b, base); if (PARTES.includes('paseo')) await partePaseo(b, base); }
+  try { if (PARTES.includes('2d')) await parte2d(b, base); if (PARTES.includes('relevar')) await parteRelevar(b, base); if (PARTES.includes('inspector')) await parteInspector(b, base); if (PARTES.includes('conectar')) await parteConectar(b, base); if (PARTES.includes('copiar')) await parteCopiar(b, base); if (PARTES.includes('muebles')) await parteMuebles(b, base); if (PARTES.includes('ambientes')) await parteAmbientes(b, base); if (PARTES.includes('techos')) await parteTechos(b, base); if (PARTES.includes('pdf')) await partePlanoPdf(b, base); if (PARTES.includes('planta2d')) await partePlanta2d(b, base); if (PARTES.includes('paseo')) await partePaseo(b, base); if (PARTES.includes('herr')) await parteHerr(b, base); }
   catch (e) { ok('La prueba terminó sin romperse', false, String(e).slice(0, 300)); }
   await b.close(); srv.close(); const mal = R.filter(x => !x[0]).length;
   console.log(`\n${R.length - mal} de ${R.length} pasan · ${Math.round((Date.now() - t0) / 1000)} s · capturas en ${FOTOS}`); process.exit(mal ? 1 : 0); })();
