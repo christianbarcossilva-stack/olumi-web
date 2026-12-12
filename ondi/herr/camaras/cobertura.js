@@ -41,7 +41,7 @@ const restar = (segs, a, b) => { const o = []; for (const s of segs) { if (b <= 
    (distancia en línea recta) o Infinity de día; B: bordes(); op.n = rayos (720 quieto, menos mientras se arrastra). */
 export function cobertura(cam, L, h, sLuz, B, op = {}) {
   const p = poseDe(cam), n = op.n || 720, H = cam.alto, dz = H - h;
-  const sMax = Math.min(sLuz, L.fc / DORI[3].ppm * 2.4, 900), rMax = Math.sqrt(Math.max(0.01, sMax * sMax - dz * dz)) + 0.5, r0 = 0.02, N = op.muestras || 56;
+  const sMax = Math.min(sLuz, L.fc / DORI[3].ppm * 2.4, 900), rMax = Math.sqrt(Math.max(0.01, sMax * sMax - dz * dz)) + 0.5, r0 = 0.02, N = op.muestras || 42;
   const est = (ca, sa, r) => {   // −2 fuera de la imagen · −1 en la imagen pero sin alcanzar Detectar o sin luz · 0..3 nivel
     const P = [cam.x + r * ca, h, cam.y + r * sa], c = aCamara(P, p); if (c[2] <= 1e-6) return -2;
     const q = L.proyectar(c[0], c[1], c[2]); if (!q || Math.abs(q[0]) > L.W / 2 || Math.abs(q[1]) > L.H / 2) return -2;
@@ -52,7 +52,7 @@ export function cobertura(cam, L, h, sLuz, B, op = {}) {
     let ra = 0, ea = est(ca, sa, 0.001), entra = ea >= -1 ? 0 : -1;
     for (let j = 0; j < N; j++) { const rb = r0 * Math.pow(k, j), eb = est(ca, sa, rb);
       if (eb !== ea) { let lo = ra, hi = rb, el = ea;   // dónde cambia; si cambia más de una vez en el intervalo, se sigue buscando
-        for (let g = 0; g < 4 && el !== eb; g++) { let a0 = lo, b0 = hi; for (let i = 0; i < 13; i++) { const m = (a0 + b0) / 2; if (est(ca, sa, m) === el) a0 = m; else b0 = m; }
+        for (let g = 0; g < 4 && el !== eb; g++) { let a0 = lo, b0 = hi; for (let i = 0; i < 12; i++) { const m = (a0 + b0) / 2; if (est(ca, sa, m) === el) a0 = m; else b0 = m; }
           R.push([b0, est(ca, sa, b0 + 1e-6)]); lo = b0; el = R[R.length - 1][1]; if (entra < 0 && el >= -1) entra = b0; } }
       else if (entra < 0 && eb >= -1) entra = rb;
       ra = rb; ea = eb; }

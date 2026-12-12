@@ -53,14 +53,22 @@ $('#bAyuda').onclick = () => dlgAyuda();
 const menu = $('#menuArchivo');
 const ITEMS = [['nuevo', 'mas', 'Nuevo proyecto…', ''], ['abrir', 'carpeta', 'Abrir un proyecto…', CTRL + ' O'], ['-'], ['plano', 'imagen', 'Subir el plano (imagen o PDF)…', ''], ['escala', 'escala', 'Marcar la escala del plano', 'E'], ['-'],
   ['importar', 'subir', 'Importar un archivo .ondicam…', ''], ['exportar', 'bajar', 'Exportar como .ondicam', CTRL + ' E'], ['png', 'foto', 'Guardar el plano como imagen (PNG)', ''], ['-'], ['ejemplo', 'cubo', 'Abrir el ejemplo', '']];
-menu.innerHTML = ITEMS.map(([k, i, t, tec]) => k === '-' ? '<hr>' : `<button role="menuitem" data-a="${k}">${ico(i)}<span>${esc(t)}</span>${tec ? `<kbd>${esc(tec)}</kbd>` : ''}</button>`).join('');
-$('#bArchivo').onclick = e => { e.stopPropagation(); if (!menu.hidden) { cerrarMenu(); return; } const r = $('#bArchivo').getBoundingClientRect(); menu.hidden = false; const w = menu.offsetWidth;
+const CEL = [['momento', 'luna', 'Ver de noche', 'N'], ['tema', 'sol', 'Modo oscuro', ''], ['ayuda', 'ayuda', 'Atajos y cómo se calcula', '?'], ['-']];
+menu.innerHTML = CEL.map(([k, i, t, tec]) => k === '-' ? '<hr class="solo-cel">' : `<button role="menuitem" class="solo-cel" data-a="${k}">${ico(i)}<span>${esc(t)}</span>${tec ? `<kbd>${esc(tec)}</kbd>` : ''}</button>`).join('')
+  + ITEMS.map(([k, i, t, tec]) => k === '-' ? '<hr>' : `<button role="menuitem" data-a="${k}">${ico(i)}<span>${esc(t)}</span>${tec ? `<kbd>${esc(tec)}</kbd>` : ''}</button>`).join('');
+$('#bArchivo').onclick = e => { e.stopPropagation(); if (!menu.hidden) { cerrarMenu(); return; } const r = $('#bArchivo').getBoundingClientRect();
+  const bm = menu.querySelector('[data-a="momento"]'); bm.innerHTML = `${ico(P.momento === 'noche' ? 'sol' : 'luna')}<span>${P.momento === 'noche' ? 'Ver de día' : 'Ver de noche'}</span><kbd>N</kbd>`;
+  const bt = menu.querySelector('[data-a="tema"]'), osc = R.getAttribute('data-theme') === 'dark' || (!R.getAttribute('data-theme') && matchMedia('(prefers-color-scheme: dark)').matches); bt.innerHTML = `${ico(osc ? 'sol' : 'luna')}<span>${osc ? 'Modo claro' : 'Modo oscuro'}</span>`; bt.hidden = enOndi;
+  menu.hidden = false; const w = menu.offsetWidth;
   menu.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.right - w)) + 'px'; menu.style.top = (r.bottom + 6) + 'px'; $('#bArchivo').setAttribute('aria-expanded', 'true'); menu.querySelector('button').focus(); };
 function cerrarMenu() { menu.hidden = true; $('#bArchivo').setAttribute('aria-expanded', 'false'); }
 document.addEventListener('click', e => { if (!menu.hidden && !menu.contains(e.target)) cerrarMenu(); });
 menu.addEventListener('keydown', e => { const b = [...menu.querySelectorAll('button')], i = b.indexOf(document.activeElement); if (e.key === 'ArrowDown') { e.preventDefault(); b[(i + 1) % b.length].focus(); } if (e.key === 'ArrowUp') { e.preventDefault(); b[(i - 1 + b.length) % b.length].focus(); } if (e.key === 'Escape') { cerrarMenu(); $('#bArchivo').focus(); } });
 menu.onclick = e => { const b = e.target.closest('button'); if (!b) return; cerrarMenu(); accion(b.dataset.a); };
 function accion(a) {
+  if (a === 'momento') ponerMomento(P.momento === 'noche' ? 'dia' : 'noche');
+  if (a === 'ayuda') dlgAyuda();
+  if (a === 'tema') { const osc = R.getAttribute('data-theme') === 'dark' || (!R.getAttribute('data-theme') && matchMedia('(prefers-color-scheme: dark)').matches), v = osc ? 'light' : 'dark'; try { localStorage.setItem('ondi.camaras.tema', v); } catch (e) {} const ut = document.querySelector('ut-tema'); if (ut && ut.poner) ut.poner(v); else aplicarTema(v); setTimeout(() => plano.tema(), 0); }
   if (a === 'nuevo') dlgNuevo();
   if (a === 'abrir') dlgProyectos();
   if (a === 'plano') $('#fPlano').click();
@@ -104,7 +112,7 @@ zoom.innerHTML = `<button class="btn-ico" data-z="menos" data-tip="Alejar" data-
 zoom.onclick = e => { const b = e.target.closest('[data-z]'); if (!b) return; const z = b.dataset.z; if (z === 'mas') plano.zoomEn(1.25); if (z === 'menos') plano.zoomEn(0.8); if (z === 'ajustar' || z === 'pct') plano.verTodo(); };
 function pintarZoom() { const v = plano.vista, el = zoom.querySelector('.pct'); if (el) el.textContent = Math.round(v.s / 20 * 100) + ' %';
   const pasos = [0.5, 1, 2, 5, 10, 20, 50, 100, 200], q = pasos.find(x => x * v.s >= 60) || 200, r = $('#regla'); r.querySelector('i').style.width = q * v.s + 'px'; r.querySelector('span').textContent = n1(q) + ' m'; }
-const leyenda = $('#leyenda'); leyenda.classList.add('flot');
+const leyenda = $('#leyenda'); leyenda.classList.add('flot'); if (innerWidth <= 560) leyenda.classList.add('min');
 function pintarLeyenda() { const r = resumenArea, tot = r ? r.total : 0;
   leyenda.innerHTML = `<div class="lh"><span>DORI · a ${n1(P.analisis, 2)} m</span><button aria-label="${leyenda.classList.contains('min') ? 'Mostrar' : 'Ocultar'} la leyenda" data-tip="${leyenda.classList.contains('min') ? 'Mostrar' : 'Ocultar'}">${ico(leyenda.classList.contains('min') ? 'abajo' : 'menos')}</button></div>`
     + DORI.map((d, i) => `<div class="fila"><i style="background:${d.c}"></i><span>${d.n}</span><small>${n1(d.ppm)} px/m${tot ? ' · ' + n1(r.niveles[i] / tot * 100, 0) + ' %' : ''}</small></div>`).join(''); }
@@ -138,12 +146,12 @@ const campo = (et, k, v, u, o = {}) => `<div class="f"><span class="arr" data-sc
 const rango = (k, v, min, max, paso, et) => `<input class="rango" type="range" data-k="${k}" min="${min}" max="${max}" step="${paso}" value="${v}" aria-label="${esc(et)}">`;
 const selector = (et, k, opciones, v) => `<div class="f"><span>${esc(et)}</span><select class="sel" data-k="${k}" aria-label="${esc(et)}">${opciones.map(o => Array.isArray(o.g) ? `<optgroup label="${esc(o.n)}">${o.g.map(q => `<option value="${esc(q[0])}"${String(q[0]) === String(v) ? ' selected' : ''}>${esc(q[1])}</option>`).join('')}</optgroup>` : `<option value="${esc(o[0])}"${String(o[0]) === String(v) ? ' selected' : ''}>${esc(o[1])}</option>`).join('')}</select></div>`;
 function fmtK(k, v) { if (typeof v !== 'number') return v; const d = /rumbo|incl|rot|giro/.test(k) ? 1 : 2; return n1(v, d).replace(/\./g, ''); }
-function leerK(k) { const [a, b] = k.split('.'), o = a === 'P' ? P : a === 'plano' ? P.plano : a === 'fondo' ? P.plano.fondo : (buscar([...sel][0]) || {}).o; if (!o) return null;
+function leerK(k) { const [a, b] = k.split('.'); if (!b) return null; const o = a === 'P' ? P : a === 'plano' ? P.plano : a === 'fondo' ? P.plano.fondo : (buscar([...sel][0]) || {}).o; if (!o) return null;
   if (b === 'largo') return Math.hypot(o.b[0] - o.a[0], o.b[1] - o.a[1]); if (b.startsWith('g_')) return (o.gen || {})[b.slice(2)]; return o[b]; }
 const num = s => { const v = parseFloat(String(s).replace(/\s/g, '').replace(',', '.')); return isFinite(v) ? v : null; };
 const LIM = { alto: [0.3, 40], incl: [0, 90], rumbo: [-180, 180], rot: [-180, 180], w: [0.1, 200], l: [0.1, 200], grosor: [0.02, 2], largo: [0.05, 500], ancho: [1, 2000], analisis: [0, 5], g_f: [0.8, 300], g_h: [5, 180], g_ir: [0, 500], opac: [0, 1] };
 function escribirK(k, v, enVivo) {
-  const [a, b] = k.split('.'), sObj = buscar([...sel][0]), o = a === 'P' ? P : a === 'plano' ? P.plano : a === 'fondo' ? P.plano.fondo : sObj && sObj.o; if (!o) return;
+  const [a, b] = k.split('.'), sObj = buscar([...sel][0]), o = !b ? null : a === 'P' ? P : a === 'plano' ? P.plano : a === 'fondo' ? P.plano.fondo : sObj && sObj.o; if (!o) return;
   if (typeof v === 'number') { const l = LIM[b] || (b === 'alto' && a === 'plano' ? [1, 2000] : null); if (l) v = Math.max(l[0], Math.min(l[1], v)); if (b === 'rumbo' || b === 'rot') v = E.grados(v); }
   if (b === 'largo') { const dx = o.b[0] - o.a[0], dy = o.b[1] - o.a[1], L = Math.hypot(dx, dy) || 1; o.b = [o.a[0] + dx / L * v, o.a[1] + dy / L * v]; }
   else if (b.startsWith('g_')) { o.gen = Object.assign({}, GENERICA, o.gen || {}); o.gen[b.slice(2)] = v; if (b === 'g_res') { const r = RESOLUCIONES[+v] || RESOLUCIONES[2]; o.gen.W = r[0]; o.gen.H = r[1]; delete o.gen.res; } }
@@ -241,7 +249,7 @@ function formCamara(c, acc) {
   if (gen) { const g = Object.assign({}, GENERICA, c.gen), ri = RESOLUCIONES.findIndex(r => r[0] === g.W && r[1] === g.H);
     lente = `${selector('Resolución', 'cam.g_res', RESOLUCIONES.map((r, i) => [i, r[2]]), ri < 0 ? 2 : ri)}${selector('Sensor', 'cam.g_sensor', FORMATOS.map(f => [f[0], f[0] + ' (' + n1(f[1], 2) + ' mm de diagonal)']), g.sensor)}
       ${campo('Focal', 'cam.g_f', g.f, 'mm', { paso: .1 })}${campo('Ángulo (hoja)', 'cam.g_h', g.h ?? '', '°', { paso: .5 })}
-      ${selector('Luz de noche', 'cam.g_luz', [['ir', 'Infrarrojo (blanco y negro)'], ['blanca', 'Luz blanca (color)']], g.luz)}${campo('Alcance de la luz', 'cam.g_ir', g.ir, 'm', { paso: 1 })}
+      ${selector('Luz de noche', 'cam.g_luz', [['ir', 'Infrarrojo (blanco y negro)'], ['blanca', 'Luz blanca (color)']], g.luz)}${campo('Alcance', 'cam.g_ir', g.ir, 'm', { paso: 1 })}
       <p class="nota">Sin el ángulo de la hoja, se calcula con el ancho del sensor y la focal, como una lente sin deformación. Si lo sabés, ponelo: las gran angular deforman y abren más.</p>`; }
   else if (M.vari) { const a = M.lentes[0].f, b = M.lentes[M.lentes.length - 1].f;
     lente = `<div class="f"><span class="arr" data-scrub="cam.f" data-paso="0.05">Focal</span><div class="ctl">${rango('cam.f', c.f, a, b, 0.1, 'Focal')}<label class="campo corto"><input data-k="cam.f" inputmode="decimal" value="${fmtK('cam.f', c.f)}" aria-label="Focal"><small>mm</small></label></div></div>`; }
@@ -297,6 +305,7 @@ function panelPlano() {
     <div class="sec"><h3>Ver en el plano</h3><div class="chips">${[['cobertura', 'Cobertura'], ['ciegos', 'Zonas ciegas de todas'], ['nombres', 'Nombres'], ['grilla', 'Grilla']].map(([k, t]) => `<button class="chipb" data-a="capa" data-v="${k}" aria-pressed="${k === 'grilla' ? pl.grilla !== false : !!capas[k]}">${t}</button>`).join('')}</div></div>`; }
 
 /* ---------- la vista de la cámara (3D) ---------- */
+const TV = [];   // lo que tardó cada foto 3D (para medir)
 const vista = (() => {
   let V3 = null, cargando = null, ultimo = null, pendiente = false, rapidoPend = false, tPed = 0, ocupado = false, progreso = '';
   const html = () => { const c = camaraElegida(); if (!c) return '';
@@ -307,15 +316,15 @@ const vista = (() => {
   function selectorObjetivo(c) { const ops = objetivos(c); if (!ops.length) return '<p class="nota">Poné una persona o un vehículo frente a la cámara para ver si se reconoce.</p>';
     if (!objetivo || !ops.some(o => o[0] === objetivo)) objetivo = ops[0][0];
     return `<div class="f"><span>Mirar a</span><select class="sel" data-k="objetivo" aria-label="Qué mirar">${ops.map(o => `<option value="${o[0]}"${o[0] === objetivo ? ' selected' : ''}>${esc(o[1])}</option>`).join('')}</select></div>`; }
-  function objetivos(c) { const d = (o) => Math.hypot(o.x - c.x, o.y - c.y); return [...P.personas.map(o => [o.id, `${o.nombre} · a ${m(d(o), 1)}`, d(o)]), ...P.vehiculos.map(o => [o.id, `Patente de ${o.nombre} · a ${m(d(o), 1)}`, d(o)])].sort((a, b) => a[2] - b[2]); }
+  function objetivos(c) { const d = (o) => Math.hypot(o.x - c.x, o.y - c.y); return [...P.personas.map(o => [o.id, `${o.nombre} · ${m(d(o), 1)}`, d(o)]), ...P.vehiculos.map(o => [o.id, `Patente ${o.patente} · ${m(d(o), 1)}`, d(o)])].sort((a, b) => a[2] - b[2]); }
   async function cargar() { if (V3) return V3; if (!cargando) cargando = import('./vista3d.js?v=1').then(async mod => { await mod.preparar({ base: '../../../olumi/beta/3d/', progreso: t => { progreso = t; const el = $('#verCarga span'); if (el) el.textContent = t; } }); V3 = mod; return mod; });
     return cargando; }
   function montar() { const c = camaraElegida(); if (!c) return; if (ultimo && ultimo.id === c.id) pintar(ultimo); pedir(); }
   function pedir(rapido) { clearTimeout(tPed); rapidoPend = rapidoPend || !!rapido; tPed = setTimeout(sacar, rapido ? 60 : 30); }
   async function sacar() { if (ocupado) { pendiente = true; return; } const c = camaraElegida(), cv = $('#verC'); if (!c || !cv) return; ocupado = true; const rapido = rapidoPend; rapidoPend = false;
     try { const mod = await cargar(); const d = E.datosCam(c), L = E.lenteDe(c), ancho = Math.round(Math.min(d.M.W, (cv.clientWidth || 320) * Math.min(2, devicePixelRatio || 1) * (rapido ? 0.6 : 1)));
-      const r = await mod.foto({ P, cam: c, L, datos: d, ancho, noche: P.momento === 'noche', objetivo, cuerpo: vistaModo.cuerpo, rapido });
-      ultimo = Object.assign(r, { id: c.id }); pintar(r); $('#verCarga') && ($('#verCarga').hidden = true); }
+      const r = await mod.foto({ P, cam: c, L, datos: d, ancho, noche: P.momento === 'noche', objetivo, cuerpo: vistaModo.cuerpo, rapido, osd: false });
+      ultimo = Object.assign(r, { id: c.id }); TV.push({ ms: r.ms, mpx: r.mpx, rapido: !!rapido, ancho }); if (TV.length > 100) TV.shift(); pintar(r); $('#verCarga') && ($('#verCarga').hidden = true); }
     catch (e) { console.error(e); const el = $('#verCarga'); if (el) { el.hidden = false; el.innerHTML = `<span>No se pudo armar la vista 3D en este equipo (${esc(e.message || 'WebGL')}).</span>`; } }
     ocupado = false; if (pendiente) { pendiente = false; pedir(); } else if (rapido) pedir(); }
   function pintar(r) { const cv = $('#verC'), zc = $('#zcC'), zt = $('#zt'); if (!cv) return;
@@ -511,5 +520,5 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => plan
   if (!abierto) { try { const L = await E.lista(); if (L.length) { const x = await E.leer(L[0].id); abrirProyecto(x.datos, x.imagen); abierto = true; } } catch (e) {} }
   if (!abierto) abrirProyecto(E.proyectoEjemplo(), null, true);
   pintarZoom();
-  window.__camaras = { get P() { return P; }, plano, vista, sel: () => sel, E };   // para las pruebas
+  window.__camaras = { get P() { return P; }, plano, vista, sel: () => sel, E, H, tiempos: { cobertura: plano.tiempos, vista: TV } };   // para las pruebas
 })();

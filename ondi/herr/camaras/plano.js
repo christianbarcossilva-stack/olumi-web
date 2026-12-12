@@ -12,7 +12,7 @@ export function crearPlano(canvas, api) {
   const cx2 = canvas.getContext('2d');
   let W = 0, H = 0, dpr = 1, V = { s: 20, tx: 40, ty: 40 }, K = {}, herr = 'sel', drag = null, hover = null, borrador = null, medida = null, espacio = false, pedido = false;
   let firmaB = '', B = [], ultimoCursor = null, toques = new Map(), pinza = null, img = null, imgSrc = '', patron = null;
-  const COB = new Map();   // id de cámara → { clave, cob, cam, caminos }
+  const COB = new Map(), TIEMPOS = [];   // id de cámara → { clave, cob, cam, caminos } · lo que tardó cada cobertura (para medir)
   const off = document.createElement('canvas'), oc = off.getContext('2d');
   const P = () => api.P();
 
@@ -38,7 +38,7 @@ export function crearPlano(canvas, api) {
     const osc = g('--papel').toLowerCase() !== '#ffffff';
     K = { osc, lienzo: g('--lienzo'), papel: g('--papel'), grilla: g('--grilla'), grilla2: g('--grilla2'), ink: g('--ink'), ink2: g('--ink2'), muted: g('--muted'), acento: g('--accent'), linea: g('--line2'),
       pared: osc ? '#C9D0D5' : '#2C3238', paredBaja: osc ? '#7D878F' : '#8D979F', obst: osc ? 'rgba(141,151,159,.22)' : 'rgba(59,65,72,.10)', obstB: osc ? 'rgba(201,208,213,.55)' : 'rgba(44,50,56,.55)',
-      persona: osc ? '#EEF1F3' : '#1B2026', auto: osc ? '#9AA4AC' : '#4E565C', cob: osc ? 0.5 : 0.42, ciego: osc ? 'rgba(255,255,255,.22)' : 'rgba(14,17,20,.22)', fuente: getComputedStyle(document.body).fontFamily };
+      persona: osc ? '#EEF1F3' : '#1B2026', auto: osc ? '#9AA4AC' : '#4E565C', cob: osc ? 0.44 : 0.42, ciego: osc ? 'rgba(255,255,255,.22)' : 'rgba(14,17,20,.22)', fuente: getComputedStyle(document.body).fontFamily };
     patron = null; pedir(); }
 
   /* ---------- coberturas ---------- */
@@ -48,7 +48,8 @@ export function crearPlano(canvas, api) {
     const p = P(), noche = p.momento === 'noche', d = datosCam(c), L = lenteDe(c), Bo = bordesAhora();
     const clave = JSON.stringify([c.x, c.y, c.alto, c.rumbo, c.incl, c.modelo, c.f, c.gen, p.analisis, noche, firmaB]);
     const v = COB.get(c.id); if (v && v.clave === clave && (!v.rapido || rapido)) return v;
-    const cob = cobertura(c, L, p.analisis, noche ? d.ir : Infinity, Bo, rapido ? { n: 240, muestras: 36, rapido: true } : { n: 720 });
+    const t0 = performance.now(), cob = cobertura(c, L, p.analisis, noche ? d.ir : Infinity, Bo, rapido ? { n: 240, muestras: 36, rapido: true } : { n: 720 }), ms = performance.now() - t0;
+    TIEMPOS.push({ ms, rapido: !!rapido }); if (TIEMPOS.length > 200) TIEMPOS.shift();
     const nv = { clave, cob, rapido: !!rapido, caminos: caminos(cob) }; COB.set(c.id, nv); return nv;
   }
   function caminos(cob) {
@@ -93,7 +94,7 @@ export function crearPlano(canvas, api) {
     if (pl.grilla !== false) grilla(c, pl);
     c.save(); c.strokeStyle = K.linea; c.lineWidth = 1; c.strokeRect(Math.round(x0) + 0.5, Math.round(y0) + 0.5, Math.round(pw), Math.round(ph)); c.restore();
     // coberturas: la mejor de todas en cada punto (sin sumar transparencias), y la elegida más marcada
-    const sel = api.sel(), camSel = p.camaras.find(q => sel.has(q.id)), arrastrando = drag && drag.mueve;
+    const sel = api.sel(), camSel = p.camaras.find(q => sel.has(q.id)), arrastrando = drag && drag.mueve; rotulos.length = 0;
     if (api.capa('cobertura') && p.camaras.length) {
       oc.setTransform(1, 0, 0, 1, 0, 0); oc.clearRect(0, 0, off.width, off.height); oc.setTransform(dpr * V.s, 0, 0, dpr * V.s, dpr * V.tx, dpr * V.ty);
       const cs = p.camaras.map(q => cobDe(q, !!arrastrando));
@@ -113,6 +114,7 @@ export function crearPlano(canvas, api) {
     for (const h of p.personas) persona(c, h, sel.has(h.id), hover && hover.id === h.id);
     for (const q of p.camaras) camara(c, q, sel.has(q.id), hover && hover.id === q.id);
     for (const id of sel) { const o = buscar(id); if (o) manijas(c, o); }
+    ubicarRotulos(c);
     // lo que se está dibujando
     if (borrador) { c.save(); c.strokeStyle = K.acento; c.lineWidth = Math.max(2, 0.2 * V.s); c.lineCap = 'round'; c.beginPath(); borrador.pts.forEach((q, i) => i ? c.lineTo(X(q[0]), Y(q[1])) : c.moveTo(X(q[0]), Y(q[1])));
       if (borrador.cur) c.lineTo(X(borrador.cur[0]), Y(borrador.cur[1])); c.globalAlpha = .9; c.setLineDash([8, 6]); c.stroke(); c.setLineDash([]);
@@ -124,6 +126,18 @@ export function crearPlano(canvas, api) {
     if (drag && drag.tipo === 'marco') { const [a, b] = [drag.a0, drag.b0]; c.save(); c.fillStyle = K.acento + '14'; c.strokeStyle = K.acento; c.lineWidth = 1; c.fillRect(Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1])); c.strokeRect(Math.min(a[0], b[0]) + .5, Math.min(a[1], b[1]) + .5, Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1])); c.restore(); }
     if (medida) cota(c, medida.a, medida.b, medida.escala);
   }
+  // rótulos sin pisarse: primero lo elegido, después cámaras, vehículos y personas; si no entra, el nombre corto o nada
+  const rotulos = [];
+  function ubicarRotulos(c) {
+    c.save(); c.font = `600 11.5px ${K.fuente}`; const usados = [], choca = r => usados.some(u => r.x < u.x + u.w + 3 && r.x + r.w + 3 > u.x && r.y < u.y + u.h + 2 && r.y + r.h + 2 > u.y) || r.x < 4 || r.y < 4 || r.x + r.w > W - 4 || r.y + r.h > H - 4;
+    for (const q of P().camaras) usados.push({ x: X(q.x) - 12, y: Y(q.y) - 12, w: 24, h: 24 });   // los íconos de las cámaras no se tapan
+    rotulos.sort((a, b) => a.prio - b.prio);
+    for (const q of rotulos) { let puesto = false;
+      for (const txt of q.corto && q.corto !== q.txt ? [q.txt, q.corto] : [q.txt]) { const w = c.measureText(txt).width + 12, h = 18, cand = q.arriba ? [[0, -q.d], [0, q.d], [w / 2 + q.d * .8, 0], [-w / 2 - q.d * .8, 0]] : [[0, q.d], [0, -q.d], [w / 2 + q.d * .8, 0], [-w / 2 - q.d * .8, 0]];
+        for (const [dx, dy] of cand) { const r = { x: q.x + dx - w / 2, y: q.y + dy - h / 2, w, h }; if (!choca(r) || (q.prio === 0 && txt === q.txt && dx === cand[0][0] && dy === cand[0][1] && false)) { usados.push(r); etiqueta(c, r.x + w / 2, r.y + h / 2, txt, q.fuerte, q.color); puesto = true; break; } }
+        if (puesto) break; }
+      if (!puesto && q.prio === 0) { const w = c.measureText(q.txt).width + 12, r = { x: Math.max(4, Math.min(W - w - 4, q.x - w / 2)), y: Math.max(4, Math.min(H - 22, q.y - (q.arriba ? q.d : -q.d) - 9)), w, h: 18 }; usados.push(r); etiqueta(c, r.x + w / 2, r.y + 9, q.txt, q.fuerte, q.color); } }
+    c.restore(); }
   function grilla(c, pl) {
     const pasos = [0.5, 1, 2, 5, 10, 20, 50, 100], fino = pasos.find(q => q * V.s >= 9) || 100, grueso = pasos.find(q => q >= fino * 5 && q * V.s >= 50) || fino * 5;
     c.save(); c.beginPath(); c.rect(X(0), Y(0), pl.ancho * V.s, pl.alto * V.s); c.clip(); c.lineWidth = 1;
@@ -140,8 +154,9 @@ export function crearPlano(canvas, api) {
   const m2 = v => (Math.round(v * 100) / 100).toLocaleString('es-UY', { maximumFractionDigits: v < 10 ? 2 : 1 });
   function obstaculo(c, o, sel, hov) {
     const P4 = esquinas(o).map(q => [X(q[0]), Y(q[1])]); c.save();
-    if (o.tipo === 'techo') { c.beginPath(); P4.forEach((q, i) => i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.closePath(); c.setLineDash([10, 6]); c.lineWidth = sel ? 2 : 1.3; c.strokeStyle = sel ? K.acento : hov ? K.ink2 : K.obstB; c.stroke(); c.setLineDash([]);
-      if (sel || hov) { c.fillStyle = K.acento + '0d'; c.fill(); } const top = P4.reduce((a, q) => q[1] < a[1] ? q : a); c.fillStyle = K.muted; c.font = `500 11px ${K.fuente}`; c.textAlign = 'left'; c.textBaseline = 'bottom'; c.fillText(`${o.nombre || 'Techo'} · ${m2(o.alto)} m`, Math.min(...P4.map(q => q[0])) + 4, Math.min(...P4.map(q => q[1])) - 3); c.restore(); return; } c.beginPath(); P4.forEach((q, i) => i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.closePath();
+    if (o.tipo === 'techo') { c.beginPath(); P4.forEach((q, i) => i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.closePath(); c.fillStyle = sel || hov ? K.acento + '12' : (K.osc ? 'rgba(255,255,255,.025)' : 'rgba(14,17,20,.025)'); c.fill();
+      if (sel || hov) { c.setLineDash([10, 6]); c.lineWidth = sel ? 2 : 1.3; c.strokeStyle = sel ? K.acento : K.ink2; c.stroke(); c.setLineDash([]); const cx = P4.reduce((a, q) => a + q[0], 0) / 4, cy = P4.reduce((a, q) => a + q[1], 0) / 4; rotulos.push({ x: cx, y: cy, d: 0, txt: `${o.nombre || 'Techo'} · ${m2(o.alto)} m`, prio: 0 }); }
+      c.restore(); return; } c.beginPath(); P4.forEach((q, i) => i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.closePath();
     c.fillStyle = K.obst; c.fill(); c.save(); c.clip();
     if (o.tipo === 'estanteria' || o.tipo === 'caja' || o.tipo === 'contenedor') { c.strokeStyle = K.obstB; c.globalAlpha = .35; c.lineWidth = 1; const paso = o.tipo === 'contenedor' ? 0.5 : 0.9, ang = (o.rot || 0) * RAD, cx = X(o.x), cy = Y(o.y), L = Math.hypot(o.w, o.l) * V.s;
       c.translate(cx, cy); c.rotate(ang); c.beginPath(); for (let t = -L; t < L; t += paso * V.s) { if (o.tipo === 'contenedor') { c.moveTo(t, -L); c.lineTo(t, L); } else { c.moveTo(t, -L); c.lineTo(t + L, L); } } c.stroke(); }
@@ -157,7 +172,7 @@ export function crearPlano(canvas, api) {
     c.beginPath(); c.moveTo(r * 0.55, -r * 0.45); c.lineTo(r * 1.25, 0); c.lineTo(r * 0.55, r * 0.45); c.closePath(); c.fill();
     c.fillStyle = K.papel; c.beginPath(); c.arc(0, 0, r * 0.38, 0, TAU); c.fill(); c.fillStyle = K.persona; c.beginPath(); c.arc(0, 0, r * 0.26, 0, TAU); c.fill();
     if (sel || hov) { c.strokeStyle = sel ? K.acento : K.ink2; c.lineWidth = 2; c.beginPath(); c.arc(0, 0, r * 1.45, 0, TAU); c.stroke(); }
-    c.restore(); if (V.s > 14 || sel) etiqueta(c, x, y + r + 13, h.nombre); }
+    c.restore(); if (V.s > 14 || sel || hov) rotulos.push({ x, y, d: r + 13, txt: h.nombre, prio: sel ? 0 : hov ? 1 : 4 }); }
   function vehiculo(c, v, sel, hov) { const M = VEHICULOS.find(q => q.id === v.modelo) || VEHICULOS[0], L = M.largo * V.s, A = M.ancho * V.s, a = (v.rumbo || 0) * RAD; c.save();
     c.translate(X(v.x), Y(v.y)); c.rotate(a); c.fillStyle = v.color || K.auto; c.strokeStyle = K.osc ? 'rgba(0,0,0,.6)' : 'rgba(14,17,20,.45)'; c.lineWidth = 1;
     c.beginPath(); c.roundRect(-L / 2, -A / 2, L, A, Math.min(A * 0.32, L * 0.12)); c.fill(); c.stroke();
@@ -165,7 +180,7 @@ export function crearPlano(canvas, api) {
     c.fillStyle = 'rgba(255,255,255,.28)'; c.fillRect(-L * 0.16, -A * 0.4, L * 0.24, A * 0.8);
     c.fillStyle = '#fff'; c.fillRect(L / 2 - 1.5, -0.2 * V.s, 2.5, 0.4 * V.s); c.fillRect(-L / 2 - 1, -0.2 * V.s, 2.5, 0.4 * V.s);
     if (sel || hov) { c.strokeStyle = sel ? K.acento : K.ink2; c.lineWidth = 2; c.beginPath(); c.roundRect(-L / 2 - 4, -A / 2 - 4, L + 8, A + 8, 6); c.stroke(); }
-    c.restore(); if (V.s > 10 || sel) etiqueta(c, X(v.x), Y(v.y) + A / 2 + 14, v.patente || v.nombre); }
+    c.restore(); if (V.s > 8 || sel || hov) rotulos.push({ x: X(v.x), y: Y(v.y), d: Math.max(A, L) / 2 + 12, txt: v.patente || v.nombre, prio: sel ? 0 : hov ? 1 : 3 }); }
   function camara(c, q, sel, hov) { const x = X(q.x), y = Y(q.y), a = (q.rumbo || 0) * RAD, d = datosCam(q); c.save(); c.translate(x, y);
     c.shadowColor = 'rgba(0,0,0,.35)'; c.shadowBlur = 6; c.shadowOffsetY = 1.5;
     c.rotate(a); c.fillStyle = q.color; c.strokeStyle = '#fff'; c.lineWidth = 2;
@@ -173,7 +188,7 @@ export function crearPlano(canvas, api) {
     else { c.beginPath(); c.roundRect(-11, -6.5, 20, 13, 3.5); c.fill(); c.stroke(); c.shadowColor = 'transparent'; c.fillStyle = '#fff'; c.beginPath(); c.moveTo(9, -4); c.lineTo(14, -6.5); c.lineTo(14, 6.5); c.lineTo(9, 4); c.closePath(); c.fill(); c.fillRect(-7, -1.2, 9, 2.4); }
     c.restore();
     if (sel || hov) { c.save(); c.strokeStyle = sel ? K.acento : K.ink2; c.lineWidth = 2; c.beginPath(); c.arc(x, y, 16, 0, TAU); c.stroke(); c.restore(); }
-    if (api.capa('nombres') || sel || hov) etiqueta(c, x, y - 25, q.nombre, sel, q.color); }
+    if (api.capa('nombres') || sel || hov) rotulos.push({ x, y, d: 27, txt: q.nombre, corto: q.nombre.split(' · ')[0], fuerte: sel, color: q.color, prio: sel ? 0 : hov ? 1 : 2, arriba: true }); }
   function manijas(c, o) {
     c.save();
     if (o.t === 'cam') { const q = o.o, m = mira(q); c.strokeStyle = q.color; c.lineWidth = 1.5; c.setLineDash([4, 4]); c.beginPath(); c.moveTo(X(q.x), Y(q.y)); c.lineTo(X(m[0]), Y(m[1])); c.stroke(); c.setLineDash([]);
@@ -359,5 +374,5 @@ export function crearPlano(canvas, api) {
   tema();
   return { pedir, ajustar, zoomEn, invalidar, setHerr, get herr() { return herr; }, get vista() { return V; }, set vista(v) { V = v; pedir(); }, tema, borrarSel, empujar, girar, duplicar, escapar, terminarPared,
     set espacio(v) { espacio = v; canvas.className = v ? 'c-mano' : herr === 'sel' ? '' : herr === 'mano' ? 'c-mano' : 'c-cruz'; }, get medida() { return medida; }, set medida(v) { medida = v; pedir(); },
-    cobDe, centrarEn, verTodo, imagenPNG, miniatura, programarResumen, aM, X, Y, mira, get ancho() { return W; }, get alto() { return H; } };
+    cobDe, centrarEn, verTodo, tiempos: TIEMPOS, imagenPNG, miniatura, programarResumen, aM, X, Y, mira, get ancho() { return W; }, get alto() { return H; } };
 }

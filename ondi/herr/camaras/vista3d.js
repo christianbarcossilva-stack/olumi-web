@@ -19,7 +19,7 @@ const GLB = {}, TEX = {};
 let escena = null, firma = '', S = null;   // S: lo armado (luces, personas, vehículos, sólidos)
 const cam3 = new THREE.PerspectiveCamera(50, 1, 0.05, 2000);
 let rtSrc = null, rtProbe = null, quad = null, matSensor = null, escenaQuad = null, camQuad = null;
-let expoUlt = { dia: null, noche: null };
+let expoUlt = { dia: null, noche: null }, MPX = 0;
 
 export async function preparar({ base: b, progreso = () => {} }) {
   if (R) return; base = b;
@@ -276,7 +276,7 @@ function luces(P, cam, L, datos, noche, k = 1) {
 function sacar(L, reg, sw, sh, op) {
   const fwx = reg.w / sw, fwy = reg.h / sh, b = limites(L, reg, fwx, fwy), q = op.calidad || 1.6;
   let ww = Math.ceil((b.tr - b.tl) / b.dmin * q), hh = Math.ceil((b.tt - b.tb) / b.dmin * q); const tope = Math.min(maxTex, op.tope || 4096), esc = Math.min(1, tope / ww, tope / hh); ww = Math.max(8, Math.round(ww * esc)); hh = Math.max(8, Math.round(hh * esc));
-  frustum(b.tl, b.tr, b.tb, b.tt); rtSrc.setSize(ww, hh); R.setRenderTarget(rtSrc); R.setClearColor(0x000000, 1); R.clear(); R.render(escena, cam3); R.setRenderTarget(null);
+  frustum(b.tl, b.tr, b.tb, b.tt); rtSrc.setSize(ww, hh); MPX += ww * hh + sw * sh; R.setRenderTarget(rtSrc); R.setClearColor(0x000000, 1); R.clear(); R.render(escena, cam3); R.setRenderTarget(null);
   const U = matSensor.uniforms; U.tSrc.value = rtSrc.texture; U.tb.value.set(b.tl, b.tr, b.tb, b.tt); U.reg.value.set(reg.x, reg.y, reg.w, reg.h); U.sal.value.set(sw, sh); U.sen.value.set(L.W, L.H);
   U.fc.value = L.fc; U.k.value = L.k; U.ue.value = L.ue; U.ve.value = L.ve; U.cxp.value.set(L.Px.m, L.Px.a || 1, L.Px.s || 1); U.cyp.value.set(L.Py.m, L.Py.a || 1, L.Py.s || 1);
   U.nm.value = Math.max(2, Math.min(6, Math.ceil(Math.max(fwx, fwy) * (op.mpp || 2)))); U.borde.value = fwx <= 1.01 ? 1.25 : 1.05;
@@ -287,7 +287,7 @@ function sacar(L, reg, sw, sh, op) {
 let cola = Promise.resolve();
 export function foto(op) { const p = cola.then(() => fotoYa(op)); cola = p.catch(() => {}); return p; }
 async function fotoYa({ P, cam, L, datos, ancho, noche, objetivo, cuerpo, rapido, osd = true }) {
-  armar(P); const p = ponerCamara(cam), U = matSensor.uniforms;
+  const t0 = performance.now(); MPX = 0; armar(P); const p = ponerCamara(cam), U = matSensor.uniforms;
   // 1) exposición (como la cámara): se mide con las luces a escala 1 y después se escalan las luces
   luces(P, cam, L, datos, noche, 1);
   const clave = noche ? 'noche' : 'dia', med = rapido && expoUlt[clave + cam.id] ? expoUlt[clave + cam.id] : medirLuz(L); expoUlt[clave + cam.id] = med;
@@ -319,7 +319,8 @@ async function fotoYa({ P, cam, L, datos, ancho, noche, objetivo, cuerpo, rapido
         const k2 = Math.min(1, 900 / Math.max(w, h)); zoom = sacar(L, recuadro, Math.max(2, Math.round(w * k2)), Math.max(2, Math.round(h * k2)), { calidad: 2.2, mpp: 4, tope: 2048 }); }
       const ppm = ppmEn(L, p, t.centro); Object.assign(info, { visible: !golpes.length && !t.sinPlaca, ppm, nivel: nivelDe(ppm), dist, px: recuadro ? [recuadro.w, recuadro.h] : [0, 0], oscuro: noche && dist > datos.ir });
       if (noche && dist > datos.ir && !golpes.length) info.motivo = null; } } }
-  return { imagen, zoom, recuadro, info, W: L.W, H: L.H };
+  R.getContext().finish && R.getContext().finish();
+  return { imagen, zoom, recuadro, info, W: L.W, H: L.H, ms: performance.now() - t0, mpx: MPX / 1e6 };
 }
 function pxDe(L, p, P, libre) { const c = aCamara(P, p); if (c[2] <= 1e-6) return null; const q = L.proyectar(c[0], c[1], c[2]); if (!q) return null; if (!libre && (Math.abs(q[0]) > L.W / 2 || Math.abs(q[1]) > L.H / 2)) return null; return [L.W / 2 + q[0], L.H / 2 - q[1]]; }
 function objetivoDe(id, cuerpo, P, cam) {
