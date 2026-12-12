@@ -44,11 +44,15 @@ export function crearPlano(canvas, api) {
   /* ---------- coberturas ---------- */
   function bordesAhora() { const p = P(), f = JSON.stringify([p.paredes.map(w => [w.a, w.b, w.alto]), p.obstaculos.map(o => [o.x, o.y, o.w, o.l, o.rot, o.alto])]);
     if (f !== firmaB) { firmaB = f; B = bordes(p.paredes, p.obstaculos); } return B; }
-  function cobDe(c, rapido) {
-    const p = P(), noche = p.momento === 'noche', d = datosCam(c), L = lenteDe(c), Bo = bordesAhora();
-    const clave = JSON.stringify([c.x, c.y, c.alto, c.rumbo, c.incl, c.modelo, c.f, c.gen, p.analisis, noche, firmaB]);
+  // solo cuentan las paredes que la cámara alcanza: mover una pared lejos no rehace las coberturas de todas
+  const dPS = (x, y, b) => { const ex = b.bx - b.ax, ey = b.by - b.ay, l2 = ex * ex + ey * ey || 1e-9, t = Math.max(0, Math.min(1, ((x - b.ax) * ex + (y - b.ay) * ey) / l2)); return Math.hypot(b.ax + ex * t - x, b.ay + ey * t - y); };
+  function cobDe(c, rapido, presupuesto) {
+    const p = P(), noche = p.momento === 'noche', d = datosCam(c), L = lenteDe(c), Bo = bordesAhora(), alcance = Math.min(L.fc / 25 * 2.4, 900) + 1;
+    const Bc = Bo.filter(b => dPS(c.x, c.y, b) < alcance), fB = Bc.map(b => [b.ax, b.ay, b.bx, b.by, b.alto].map(v => Math.round(v * 1000)).join(',')).join(';');
+    const clave = JSON.stringify([c.x, c.y, c.alto, c.rumbo, c.incl, c.modelo, c.f, c.gen, p.analisis, noche, fB]);
     const v = COB.get(c.id); if (v && v.clave === clave && (!v.rapido || rapido)) return v;
-    const t0 = performance.now(), cob = cobertura(c, L, p.analisis, noche ? d.ir : Infinity, Bo, rapido ? { n: 180, muestras: 32, rapido: true } : { n: 720 }), ms = performance.now() - t0;
+    if (presupuesto && v && performance.now() > presupuesto) { pedir(); return v; }   // se termina en el cuadro siguiente: la pantalla no se traba
+    const t0 = performance.now(), cob = cobertura(c, L, p.analisis, noche ? d.ir : Infinity, Bc, rapido ? { n: 180, muestras: 32, rapido: true } : { n: 720 }), ms = performance.now() - t0;
     TIEMPOS.push({ ms, rapido: !!rapido }); if (TIEMPOS.length > 200) TIEMPOS.shift();
     const nv = { clave, cob, rapido: !!rapido, caminos: caminos(cob) }; COB.set(c.id, nv); return nv;
   }
@@ -76,7 +80,7 @@ export function crearPlano(canvas, api) {
   function invalidar(id) { if (id === '*' || !id) COB.clear(); else COB.delete(id); pedir(); programarResumen(); }
   let tRes = 0;
   function programarResumen() { clearTimeout(tRes); tRes = setTimeout(() => { const p = P(); if (!p) return; const cobs = p.camaras.map(c => cobDe(c, false).cob);
-      const r = resumenArea(cobs, { x0: 0, y0: 0, x1: p.plano.ancho, y1: p.plano.alto }, p.obstaculos.filter(o => o.tipo !== 'techo'), 30000); api.resumen && api.resumen(r); pedir(); }, 260); }
+      const r = resumenArea(cobs, { x0: 0, y0: 0, x1: p.plano.ancho, y1: p.plano.alto }, p.obstaculos.filter(o => o.tipo !== 'techo'), 16000); api.resumen && api.resumen(r); pedir(); }, 260); }
 
   /* ---------- dibujo ---------- */
   function dibujar() {
@@ -97,7 +101,7 @@ export function crearPlano(canvas, api) {
     const sel = api.sel(), camSel = p.camaras.find(q => sel.has(q.id)), arrastrando = drag && drag.mueve; rotulos.length = 0;
     if (api.capa('cobertura') && p.camaras.length) {
       oc.setTransform(1, 0, 0, 1, 0, 0); oc.clearRect(0, 0, off.width, off.height); oc.setTransform(dpr * V.s, 0, 0, dpr * V.s, dpr * V.tx, dpr * V.ty);
-      const cs = p.camaras.map(q => cobDe(q, !!arrastrando));
+      const tope = performance.now() + 40, cs = p.camaras.map(q => cobDe(q, !!arrastrando, tope));
       for (let lv = 3; lv >= 0; lv--) { oc.fillStyle = COLN[lv]; for (const v of cs) oc.fill(v.caminos.niveles[lv]); }
       c.save(); c.globalAlpha = K.cob; c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(off, 0, 0); c.restore();
       c.save(); c.setTransform(dpr * V.s, 0, 0, dpr * V.s, dpr * V.tx, dpr * V.ty);
