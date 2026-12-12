@@ -54,6 +54,7 @@ export const IC = {
   rack: '<rect x="5" y="3" width="14" height="18" rx="1.6"/><path d="M8 7h8M8 10.5h8M8 14h8"/><path d="M8 17.5h3"/>',
   calor: '<path d="M10 14.8V5a2 2 0 1 1 4 0v9.8a3.6 3.6 0 1 1-4 0z"/><path d="M12 9v7"/>',
   play: '<path d="M8 5.5v13l10.5-6.5z"/>',
+  sonido: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.6 7.6 0 0 1 0 11"/>',
   pausa: '<path d="M8.5 5.5v13M15.5 5.5v13"/>',
   cable: '<path d="M6 3v4M10 3v4M5 7h6v3a3 3 0 0 1-6 0z"/><path d="M8 13v2a5 5 0 0 0 5 5h1a4 4 0 0 0 4-4V8"/><path d="M16 4.5h4V8h-4z"/>',
   etiqueta: '<path d="M4 12V5a1 1 0 0 1 1-1h7l8 8-8 8z"/><circle cx="8.5" cy="8.5" r="1.3"/>',

@@ -198,10 +198,12 @@ function compPick(V, c) { const gab = !!(c && c.dim), G = galCats(V, gab);
 // poner un componente en una U (o en la más cercana libre)
 function poner(H, V, tp, u0) { const c = H.cabs[V.cid], K = CAT[tp]; if (!c || !K) return false; let u = 0;
   if (c.dim) { const it = { type: tp }, h = gHueco(c, it); if (!h) { const [w, hh] = gsz(it); H.aviso(`No entra: ${K.n} mide ${w} × ${hh} cm y no hay ese lugar libre en la placa`); return false; }
-    let n = 1; while (c.items.some(x => x.iid === tp + n)) n++; c.items.push(Object.assign({ iid: tp + n, type: tp, u: 1, x: h[0], y: h[1] }, K.marca ? { modelo: K.n } : {})); V.sel = null; V.mpick = false; H.aviso(K.n + ' en la placa. Arrastralo a su lugar.'); return true; }
+    let n = 1; while (c.items.some(x => x.iid === tp + n)) n++; c.items.push(Object.assign({ iid: tp + n, type: tp, u: 1, x: h[0], y: h[1] }, K.marca ? { modelo: K.n } : {})); V.sel = null; V.mpick = false; snd('equipo'); H.aviso(K.n + ' en la placa. Arrastralo a su lugar.'); return true; }
   const prueba = x => x >= 1 && entra(c, { type: tp, lado: V.cara }, x); if (u0 && prueba(u0)) u = u0; else if (u0) { for (let d = 1; d <= c.cap && !u; d++) { if (prueba(u0 - d)) u = u0 - d; else if (prueba(u0 + d)) u = u0 + d; } } else for (let x = 1; x + K.U - 1 <= c.cap && !u; x++) if (prueba(x)) u = x;
-  if (!u) { H.aviso('No hay lugar: quitá un equipo o usá un rack más grande'); return false; }
-  let n = 1; while (c.items.some(x => x.iid === tp + n)) n++; c.items.push(Object.assign({ iid: tp + n, type: tp, u }, K.marca ? { modelo: K.n } : {}, V.cara === 't' ? { lado: 't' } : {})); c.items.sort((x, y) => x.u - y.u); V.sel = null; V.mpick = false; H.aviso(K.n + ' en la U' + u + '. Tocalo para ponerle nombre, modelo y serie.'); return true; }
+  if (!u) { snd('no'); H.aviso('No hay lugar: quitá un equipo o usá un rack más grande'); return false; }
+  let n = 1; while (c.items.some(x => x.iid === tp + n)) n++; c.items.push(Object.assign({ iid: tp + n, type: tp, u }, K.marca ? { modelo: K.n } : {}, V.cara === 't' ? { lado: 't' } : {})); c.items.sort((x, y) => x.u - y.u); V.sel = null; V.mpick = false; snd('equipo', K.U > 2 || tp === 'ups' ? 0.78 : 1); H.aviso(K.n + ' en la U' + u + '. Tocalo para ponerle nombre, modelo y serie.'); return true; }
+// sonidos al editar (sonido.js común); si no está cargado, no hace nada
+const snd = (n, k) => { try { if (window.UTsonido) window.UTsonido.tocar(n, k); } catch (e) {} };
 // cambiar el nombre en el mismo lugar: rack (título) o equipo (en el dibujo)
 function renombrar(el, v) { const { H, V } = el.__red, c = H.cabs[V.cid]; if (!c || !H.editar()) return; const esR = v === 'rack', it = esR ? null : itemDe(c, v.slice(3)); if (!esR && !it) return;
   const ref = esR ? el.querySelector('.red-tt h3 span') : el.querySelector(`[data-nm="${CSS.escape(it.iid)}"]`); if (!ref) return; const r = ref.getBoundingClientRect(), base = el.getBoundingClientRect();
@@ -1075,7 +1077,7 @@ function relCur(c, V) { const R = V.rel, pp = R && itemDe(c, R.pp); if (!pp) ret
 function relConectar(H, c, V, dst, dest) { const C = relCur(c, V); if (!C || C.fin) return 'Ya no quedan bocas'; const a = [C.pp.iid, C.q.id];
   const it = itemDe(c, dst[0]); if (!it) return 'Ese puerto no está'; if (esPP(it)) return 'Es una boca de patchera: tocá el puerto del switch'; const no = noEntra(c, a, dst); if (no) return no;
   V.rel.hist.push({ i: V.rel.i, links: c.links.slice(), port: JSON.stringify(pd(c, a[0], a[1])), sw: V.rel.sw, j: V.rel.j });
-  c.links = c.links.filter(l => l !== lk(c, a[0], a[1]) && l !== lk(c, dst[0], dst[1])); c.links.push([a, [dst[0], dst[1]]]); relDest(H, c, a, dest);
+  c.links = c.links.filter(l => l !== lk(c, a[0], a[1]) && l !== lk(c, dst[0], dst[1])); c.links.push([a, [dst[0], dst[1]]]); relDest(H, c, a, dest); snd('cable');
   const SL = relSwPs(it, C.med); V.rel.sw = it.iid; V.rel.j = SL.findIndex(x => x.id === dst[1]) + 1; V.rel.i++; V.rel.n = (V.rel.n || 0) + 1; return ''; }
 function relDest(H, c, a, dest) { dest = String(dest || '').trim(); if (!dest) return; const q = pd(c, a[0], a[1], true), k = dest.toLowerCase(), d = todosDevs(H).find(x => String(x.id).toLowerCase() === k || (x.nombre && String(x.nombre).trim().toLowerCase() === k));
   if (d) { q.dev = d.id; delete q.txt; } else { q.txt = dest.slice(0, 80); delete q.dev; } }
@@ -1773,7 +1775,7 @@ function evento(el, e) { const { H, V } = el.__red, t = e.target, c = H.cabs[V.c
       V._relVer = true; V._relFoco = true; return G(); }
     if (k === 'relbaj') { relPlanillaBajar(c, V.cid); return; }
     if (k === 'mapano') { V.mapa = null; V.mapaR = null; R(); return; }
-    if (k === 'mapaok' && V.mapa && H.editar()) { const X = V.mapa.hojas[V.mapa.i] || V.mapa.hojas[0], r = mapaAplicar(H, c, X); V.mapa = null; V.mapaR = r;
+    if (k === 'mapaok' && V.mapa && H.editar()) { const X = V.mapa.hojas[V.mapa.i] || V.mapa.hojas[0], r = mapaAplicar(H, c, X); V.mapa = null; V.mapaR = r; snd(r.eq || r.n ? 'listo' : 'no');
       H.aviso([r.cap ? `El rack quedó de ${r.cap} U` : '', r.eq ? r.eq + ' equipos puestos' : '', r.n ? r.n + ' patch cords' : ''].filter(Boolean).join(', ') || 'No había nada nuevo para cargar'); G(); return; }
     if (k === 'relpeg' && H.editar()) { const r = relPegar(c, (el.querySelector('#red-rpp2') || {}).value, (el.querySelector('#red-rsw2') || {}).value, (el.querySelector('#red-rpeg') || {}).value);
       H.aviso(r.n ? r.n + ' patch cords cargados' + (r.mal.length ? '. No pude con ' + r.mal.length + ': ' + r.mal.slice(0, 3).join('; ') : '') : r.mal.length ? r.mal.slice(0, 3).join('; ') : 'No encontré filas con boca y puerto'); return r.n ? G() : undefined; }
@@ -1810,14 +1812,14 @@ function evento(el, e) { const { H, V } = el.__red, t = e.target, c = H.cabs[V.c
       if (c.ports[iid]) for (const q in c.ports[iid]) if (!quedan.has(q)) delete c.ports[iid][q];
       item.type = v; item.modelo = K.n; V.mpick = false; V.mq = ''; H.aviso(fuera ? `Modelo cambiado. Se quitaron ${fuera} patch cords de puertos que este modelo no tiene.` : 'Modelo: ' + K.n); return G(); }
     if (k === 'link') { V.linking = true; V._mismo = true; return R(); } if (k === 'nolink') { V.linking = false; V._mismo = true; return R(); }
-    if (k === 'unlink' && pid) { c.links = c.links.filter(l => l !== lk(c, iid, pid)); return G(); }
+    if (k === 'unlink' && pid) { c.links = c.links.filter(l => l !== lk(c, iid, pid)); snd('saca'); return G(); }
     if (k === 'addc') { if (c.dim && soloRack(v)) { H.aviso(CAT[v].n + ': va atornillado a un rack. En un gabinete la placa es lisa.'); return; } if (poner(H, V, v, 0)) { usado(v); return G(); } return; }
     if (k === 'lado') { V.sinLado = !V.sinLado; lsP('ondi.red.sinlado', V.sinLado); V._mismo = true; return R(); }
     if (k === 'gcat') { V.cat = v; lsP('ondi.red.cat', v); V._mismo = true; return R(); }
     if (k === 'iradd') { if (V.sinLado) { V.sinLado = false; lsP('ondi.red.sinlado', false); V.sel = null; V._mismo = true; R(); } const a = el.querySelector('.red-add'); if (a) { const sec = a.closest('.red-blq'); if (sec && sec.classList.contains('cerr')) { const h = sec.querySelector('.red-blqh'); if (h) h.click(); } a.scrollIntoView({ behavior: 'smooth', block: 'start' }); setTimeout(() => { const i = el.querySelector('.red-add input'); if (i) i.focus({ preventScroll: true }); }, 350); } return; }
     const item = itemDe(c, iid);
     if ((k === 'up' || k === 'dn') && item) { let u = item.u + (k === 'dn' ? 1 : -1); while (u >= 1 && u <= c.cap && !entra(c, item, u)) u += k === 'dn' ? 1 : -1; if (entra(c, item, u)) { item.u = u; c.items.sort((x, y) => x.u - y.u); return G(); } return; }
-    if (k === 'rm' && item) { if (a.dataset.ok !== '1') { a.dataset.ok = '1'; a.textContent = '¿Seguro? Tocá de nuevo'; return; } c.items = c.items.filter(x => x.iid !== iid); delete c.ports[iid]; c.links = c.links.filter(l => l[0][0] !== iid && l[1][0] !== iid); V.sel = null; return G(); }
+    if (k === 'rm' && item) { if (a.dataset.ok !== '1') { a.dataset.ok = '1'; a.textContent = '¿Seguro? Tocá de nuevo'; return; } snd('saca'); c.items = c.items.filter(x => x.iid !== iid); delete c.ports[iid]; c.links = c.links.filter(l => l[0][0] !== iid && l[1][0] !== iid); V.sel = null; return G(); }
     return; }
   if (e.type !== 'click' || V.tab !== 'frente' || V._arr) { V._arr = false; return; }
   if (p) { const [iid, pid] = p.dataset.rp.split(':');
@@ -1825,7 +1827,7 @@ function evento(el, e) { const { H, V } = el.__red, t = e.target, c = H.cabs[V.c
     if (V.rel && H.editar() && pid[0] !== 't') { const it2 = itemDe(c, iid); if (!it2) return; const dest = (el.querySelector('#red-rdst') || {}).value;
       if (esPP(it2)) { const i = relPs(it2).findIndex(q => q.id === pid); if (i < 0) return; V.rel.pp = iid; V.rel.i = i; V._relVer = true; V._mismo = true; return R(); }   // otra boca: salta a esa
       const no = relConectar(H, c, V, [iid, pid], dest); if (no) { H.aviso(no); return; } V._relVer = true; V._relFoco = true; return G(); }
-    if (V.linking && V.sel && V.sel[1] && H.editar() && pid[0] !== 't' && V.sel[1][0] !== 't') { const s0 = V.sel; const no = noEntra(c, s0, [iid, pid]); if (no) { H.aviso(no); return; } V.linking = false; if (!(s0[0] === iid && s0[1] === pid)) { c.links = c.links.filter(l => l !== lk(c, s0[0], s0[1]) && l !== lk(c, iid, pid)); c.links.push([[s0[0], s0[1]], [iid, pid]]); V.sel = [iid, pid]; H.aviso('Patch cord conectado'); return G(); } }
+    if (V.linking && V.sel && V.sel[1] && H.editar() && pid[0] !== 't' && V.sel[1][0] !== 't') { const s0 = V.sel; const no = noEntra(c, s0, [iid, pid]); if (no) { snd('no'); H.aviso(no); return; } V.linking = false; if (!(s0[0] === iid && s0[1] === pid)) { snd('cable'); c.links = c.links.filter(l => l !== lk(c, s0[0], s0[1]) && l !== lk(c, iid, pid)); c.links.push([[s0[0], s0[1]], [iid, pid]]); V.sel = [iid, pid]; H.aviso('Patch cord conectado'); return G(); } }
     V.sel = [iid, pid]; return R(); }
   if (it) { V.sel = [it.dataset.it]; V.linking = false; V.mpick = false; return R(); }
   { const z = t.closest('[data-z]'); if (z) { V.sel = [z.dataset.z]; V.linking = false; V.mpick = false; return R(); } }
@@ -1909,9 +1911,9 @@ function arrastrarCable(el, e) { const { H, V } = el.__red || {}; if (!H || !H.e
     const q = enSvg(ev), B = dest ? V._pos[dest.dataset.rp] : [q.x, q.y], d = curva(A, B); t0.setAttribute('d', d); t1.setAttribute('d', d); };
   const fin = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', fin); removeEventListener('pointercancel', fin); if (!movio) return;
     V._arr = true; setTimeout(() => { V._arr = false; }, 60);
-    if (dest && dest.classList.contains('r-no')) { dest.classList.remove('r-no'); H.aviso(noEntra(c, fijo, dest.dataset.rp.split(':'))); }
+    if (dest && dest.classList.contains('r-no')) { dest.classList.remove('r-no'); snd('no'); H.aviso(noEntra(c, fijo, dest.dataset.rp.split(':'))); }
     else if (dest) { const [i2, p2] = dest.dataset.rp.split(':'), viejo = lk(c, i2, p2); c.links = c.links.filter(x => x !== l && x !== viejo); const nuevo = [fijo.slice(), [i2, p2]]; if (l && l[2]) nuevo.push(l[2]); c.links.push(nuevo);
-      V.sel = [i2, p2]; V.linking = false; guarda(H); H.aviso(l ? 'Patch cord movido al puerto ' + p2.replace(/^p/, '') : 'Patch cord conectado'); }
+      V.sel = [i2, p2]; V.linking = false; guarda(H); snd('cable'); H.aviso(l ? 'Patch cord movido al puerto ' + p2.replace(/^p/, '') : 'Patch cord conectado'); }
     pintar(el, H, V); };
   addEventListener('pointermove', mv, { passive: false }); addEventListener('pointerup', fin); addEventListener('pointercancel', fin); return true; }
 
@@ -1924,11 +1926,11 @@ function arrastrar(el, e) { const { H, V } = el.__red || {}; if (!H || !H.editar
     const mv = ev => { if (Math.abs(ev.clientX - x0) + Math.abs(ev.clientY - y0) < 4) return; const px = (ev.clientX - r.left) * k, py = (ev.clientY - r.top) * k, cc = enCara(px, py) || nc, f = G.F[cc], rd = v => Math.round(v * 2) / 2;
       const tx0 = rd((px - f.x) / G.sc - ox), ty0 = rd((py - f.y) / G.sc - oy), [tx, ty] = gLibre(c, it, tx0, ty0, cc) ? [tx0, ty0] : cc === nc && gLibre(c, it, tx0, ny, cc) ? [tx0, ny] : cc === nc && gLibre(c, it, nx, ty0, cc) ? [nx, ty0] : [nx, ny];
       if (tx !== nx || ty !== ny || (cc !== nc && gLibre(c, it, tx, ty, cc))) { nx = tx; ny = ty; if (gLibre(c, it, tx, ty, cc)) nc = cc; mov = true; const fn = G.F[nc]; g.setAttribute('transform', `translate(${fn.x + nx * G.sc - (f0.x + it.x * G.sc)} ${fn.y + ny * G.sc - (f0.y + it.y * G.sc)})`); g.classList.add('mov'); } };
-    const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); if (mov && (nx !== it.x || ny !== it.y || nc !== c0)) { it.x = nx; it.y = ny; if (nc === 'placa') delete it.cara; else it.cara = nc; delete it.fuera; V._arr = true; V.sel = [it.iid]; guarda(H); pintar(el, H, V); const ho = hondo(c, it); if (ho) H.aviso(nomIt(it) + ' no entra de fondo ahí: sobresale ' + dec(ho) + ' cm.'); setTimeout(() => { V._arr = false; }, 50); } };
+    const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); if (mov && (nx !== it.x || ny !== it.y || nc !== c0)) { it.x = nx; it.y = ny; if (nc === 'placa') delete it.cara; else it.cara = nc; delete it.fuera; V._arr = true; V.sel = [it.iid]; snd('equipo', 0.92); guarda(H); pintar(el, H, V); const ho = hondo(c, it); if (ho) H.aviso(nomIt(it) + ' no entra de fondo ahí: sobresale ' + dec(ho) + ' cm.'); setTimeout(() => { V._arr = false; }, 50); } };
     addEventListener('pointermove', mv); addEventListener('pointerup', up); return; }
   const c = H.cabs[V.cid], it = itemDe(c, g.dataset.it); if (!it) return; const y0 = e.clientY, esc0 = (30 + c.cap * 56 + 30) / svg.getBoundingClientRect().height; let du = 0;
   const mv = ev => { const d = Math.round((ev.clientY - y0) * esc0 / 56); if (d === du) return; if (entra(c, it, it.u + d)) { du = d; g.setAttribute('transform', `translate(0 ${d * 56})`); g.classList.add('mov'); } };
-  const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); if (du) { it.u += du; c.items.sort((x, y) => x.u - y.u); V._arr = true; V.sel = [it.iid]; guarda(H); pintar(el, H, V); setTimeout(() => { V._arr = false; }, 50); } };
+  const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); if (du) { it.u += du; c.items.sort((x, y) => x.u - y.u); V._arr = true; V.sel = [it.iid]; snd('equipo', 0.92); guarda(H); pintar(el, H, V); setTimeout(() => { V._arr = false; }, 50); } };
   window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); }
 
 function css() { if (document.getElementById('red-css')) return; const s = document.createElement('style'); s.id = 'red-css'; s.textContent = `.r-pw{fill:none;stroke:#6b737b;stroke-width:3.2;stroke-linecap:round;opacity:.85;pointer-events:none}.r-sue{fill:none;stroke-width:2.6;stroke-linecap:round;opacity:.8}.r-gab.sel .r-sue:not(.on){opacity:.25}.r-sue.on{stroke-width:3.6;opacity:1}.r-tp{cursor:pointer}.r-tp.on .r-toma{stroke:#0B5FFF;stroke-width:2.5}.r-tp:hover .r-toma{stroke:#0B5FFF}

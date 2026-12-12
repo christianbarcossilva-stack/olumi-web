@@ -130,10 +130,14 @@ async function parteRelevar(b, base) {
       ok(nom + 'patchera de fibra: achicar a 4 se deja solo si no queda afuera nada en uso', f2.fo === 4 ? f2.l > 0 && !/quedan afuera/.test(f2.a || '') : /quedan afuera/.test(f2.a || ''), JSON.stringify(f2));
       // importar el mapeo de un rack (el molde de Excel de los técnicos: frente U por U y un bloque por patchera) en un rack vacío
       await p.evaluate(() => { __W.cabs['RK-MAPA'] = { cap: 42, items: [], links: [], ports: {}, name: 'Rack del mapeo' }; __V.cid = 'RK-MAPA'; __V.sel = null; __V.mapa = null; __V.mapaR = null; OndiRed.pintar(document.getElementById('box'), __H, __V); }); await p.waitForTimeout(400);
+      await p.evaluate(() => { window.__snd = []; window.UTsonido = { tocar: n => window.__snd.push(n), on: () => true }; });
+      { const b = await p.$('[data-r="addc"][data-v="org"]'); if (b) { await b.click(); await p.waitForTimeout(300); } const L = await p.evaluate(() => window.__snd.slice()); await p.evaluate(() => { const c = __W.cabs['RK-MAPA']; c.items = []; c.links = []; OndiRed.pintar(document.getElementById('box'), __H, __V); });
+        ok(nom + 'sonido 2D · poner un equipo en el rack suena', !!b && L.includes('equipo'), JSON.stringify([!!b, L])); }
       await p.setInputFiles('input[data-r="mapasub"]', path.join(__dirname, 'archivos', 'mapeo-prueba.xlsx')); await p.waitForTimeout(900);
       const m0 = await p.evaluate(() => (document.querySelector('.red-mapa') || {}).innerText || '');
       ok(nom + 'mapeo: lee el frente, las patcheras y avisa la que está dos veces', /Frente de RACK PRUEBA: 10 equipos/.test(m0) && /2 patcheras: Patchera A, Patchera B/.test(m0) && /dos veces[^\n]*Patchera B/.test(m0), m0.replace(/\n+/g, ' | ').slice(0, 260));
       await p.click('[data-r="mapaok"]'); await p.waitForTimeout(700);
+      ok(nom + 'sonido 2D · cargar el mapeo termina con «listo»', (await p.evaluate(() => window.__snd || [])).includes('listo'));
       const m1 = await p.evaluate(() => { const c = __W.cabs['RK-MAPA'], it = n => c.items.find(o => o.name === n), en = (a, b) => c.links.find(l => l[0].join(':') === a && l[1].join(':') === b), pa = it('Patchera A'), pb = it('Patchera B'), s1 = it('SW-PISO-1 48 PoE'), s2 = it('SW-PISO-2 48 PoE');
         return { u: [pa && pa.u, pb && pb.u, s1 && s1.u, s2 && s2.u, (it('UPS de prueba') || {}).u].join(','), org: c.items.filter(o => o.type === 'org').map(o => o.u).join(','), fo: (it('Patchera F.O') || {}).type, n: c.links.length,
           cord: pa && s2 ? JSON.stringify((en(pa.iid + ':p2', s2.iid + ':p12') || [])[2] || null) : '', casi: !!(pa && s1 && en(pa.iid + ':p6', s1.iid + ':p40')) && !it('SW-PISO-1 49 PoE'), dup: !!(pb && s2 && en(pb.iid + ':p2', s2.iid + ':p9')),
@@ -319,6 +323,8 @@ async function parteConectar(b, base) {
     await fr.evaluate(() => { const C = window.__maqueta._ins._estado().con; C.A = null; C.sug = null; C.seguir = false; }); }
   // arrastrar (Christian, 9/12: «porque no me deja agarrar y arrastrar?»): de una boca libre a otra tira el cable; desde una verde lleva esa punta; misma patchera no
   const arrastrar = async (k0, k1) => { const A = await pos(k0), B = await pos(k1); if (!A || !B) return false; await p.mouse.move(A[0], A[1]); await p.mouse.down(); for (let i = 1; i <= 8; i++) await p.mouse.move(A[0] + (B[0] - A[0]) * i / 8, A[1] + (B[1] - A[1]) * i / 8); await p.waitForTimeout(150); await p.mouse.up(); await p.waitForTimeout(2500); return true; };
+  // sonidos al editar (Christian, 12/12): se anota qué suena sin dejar de sonar
+  const snd0 = await fr.evaluate(() => { if (!window.UTsonido) return false; const t = window.UTsonido.tocar; window.__snd = []; window.UTsonido.tocar = (n, k) => { window.__snd.push(n); t(n, k); }; return true; });
   await arrastrar('pa:p12', 's1:p12'); ok('Arrastrar 3D · de una boca libre a un puerto tira el patch cord', await tieneL('pa:p12', 's1:p12'));
   await arrastrar('s1:p12', 's1:p20'); ok('Arrastrar 3D · arrastrar la punta verde la lleva a otro puerto', (await tieneL('pa:p12', 's1:p20')) && !(await tieneL('pa:p12', 's1:p12')), (await fr.evaluate(() => (document.querySelector('.ins-aviso') || {}).textContent || '')) + ' | ' + (await p.evaluate(() => JSON.stringify(__W.cabs['RK-01'].links.filter(l => JSON.stringify(l).includes('p12') || JSON.stringify(l).includes('p14'))))));
   await arrastrar('pa:p13', 'pa:p15'); ok('Arrastrar 3D · no une dos bocas de la misma patchera', !(await tieneL('pa:p13', 'pa:p15')));
@@ -326,6 +332,7 @@ async function parteConectar(b, base) {
     const st = await fr.evaluate(() => ({ A: window.__maqueta._ins._estado().con.A, sacar: !!document.querySelector('[data-a="con-sacar"]') }));
     ok('Borrar 3D · con una boca elegida, tocar una verde la elige y ofrece «Sacar el cable»', st.A === 'pa:p12' && st.sacar && (await tieneL('pa:p12', 's1:p20')), JSON.stringify(st));
     const bs = await fr.$('[data-a="con-sacar"]'); if (bs) { await bs.click(); await p.waitForTimeout(2500); } ok('Borrar 3D · «Sacar el cable» lo saca', !(await tieneL('pa:p12', 's1:p20'))); }
+  { const L = await fr.evaluate(() => window.__snd || []); ok('Sonido 3D · suena al enchufar, al rechazar y al sacar un patch cord, y hay interruptor', snd0 && L.includes('cable') && L.includes('no') && L.includes('saca') && !!(await fr.$('input[data-snd]')), JSON.stringify(L)); }
   await fr.evaluate(() => { const C = window.__maqueta._ins._estado().con; C.A = null; C.sug = null; C.seguir = false; });
   // zoom: la rueda acerca hacia la boca que está bajo el puntero y la deja en el mismo lugar de la pantalla; doble toque en una boca la encuadra de cerca
   const scrK = k => fr.evaluate(k => { const I = window.__maqueta._ins._estado(), M = window.__maqueta.motor, T = M.THREE, mk = I.con.mk, m = new T.Matrix4(), v = new T.Vector3(), r = M.canvas.getBoundingClientRect(), i = I.con.keys.indexOf(k); mk.getMatrixAt(i, m); v.setFromMatrixPosition(m); mk.parent.localToWorld(v); M.cam.updateMatrixWorld(); v.project(M.cam); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; }, k);
