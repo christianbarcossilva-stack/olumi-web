@@ -60,6 +60,10 @@ echo "errores en los datos: $(grep -c ERROR "$D/datos.salida")" | tee -a "$L"
 grep ERROR "$D/datos.salida" | sort | uniq -c | sort -rn | head -12 | tee -a "$L"
 docker exec supabase-db rm -f /tmp/completo.dump
 propia -c "notify pgrst, 'reload schema';" >/dev/null 2>&1
+# Lo que la copia no trae: una copia deja las tablas y funciones abiertas «por defecto» y no trae los permisos de los
+# archivos ni el tiempo real. Estos dos pasos lo dejan igual que en Supabase (y fallan a la vista si algo no queda bien).
+if [ -x "$B/ajustar.sh" ] && [ -x "$B/permisos.sh" ]; then bash "$B/ajustar.sh" 2>&1 | tee -a "$L"; bash "$B/permisos.sh" 2>&1 | tee -a "$L"
+else echo "FALTAN ajustar.sh y permisos.sh (correr «ut actualizar» y después los dos): sin eso la base queda ABIERTA" | tee -a "$L"; fi
 
 echo "== Comparo filas (nube / propia)"
 while read -r t a <&3; do b=$(propia -Atc "select count(*) from $t" </dev/null 2>/dev/null); [ "$a" = "$b" ] && ok="igual" || ok="DISTINTO"; printf '%-40s nube %-6s propia %-6s %s\n' "$t" "$a" "${b:-?}" "$ok"; done 3< "$D/filas-nube.txt" | tee -a "$L" | grep DISTINTO

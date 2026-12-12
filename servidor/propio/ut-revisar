@@ -230,7 +230,9 @@ SQL
 funciones() { tit "Funciones del servidor y tareas programadas"
   local F=$S/volumes/functions CL=$B/config/funciones.env s c n=0 m=""
   for s in $(ls "$F" 2>/dev/null); do [ -f "$F/$s/index.ts" ] || continue; case $s in main|hello) continue;; esac; n=$((n+1))
-    c=$(cod -X OPTIONS "http://127.0.0.1:8000/functions/v1/$s"); case $c in 000|404|502|503|504) m="$m $s($c)";; esac; done
+    c=$(cod -X OPTIONS "http://127.0.0.1:8000/functions/v1/$s")
+    [ "$s" = agenda ] && [ "$c" = 404 ] && curl -s -m 12 "http://127.0.0.1:8000/functions/v1/agenda" 2>/dev/null | grep -q 'No encontrado' && c=200   # sin llave contesta «No encontrado» a propósito
+    case $c in 000|404|502|503|504) m="$m $s($c)";; esac; done
   [ -z "$m" ] && ok "$n funciones instaladas y respondiendo" || mal "funciones que no responden:$m"
   local dif; dif=$(for s in $(ls "$F" 2>/dev/null); do [ -f "$F/$s/index.ts" ] || continue; case $s in main|hello) continue;; esac
     curl -fsS -m 10 "https://raw.githubusercontent.com/christianbarcossilva-stack/olumi-web/main/servidor/propio/base/funciones/$s/index.ts" 2>/dev/null | cmp -s - "$F/$s/index.ts" || printf '%s ' "$s"; done)

@@ -36,6 +36,9 @@ Adentro de cada producto, siempre lo mismo:
 | `ut respaldar` | Respaldo de todos ahora (solo, corre todas las noches a las 3:40). `ut respaldar ondi` hace uno. |
 | `ut dns` | A dónde apunta hoy cada dirección de unitytech.uy. |
 | `ut candado` | Saca el certificado (https) cuando el dominio ya apunta a este servidor. Se renueva solo. |
+| `ut revisar` | Revisa que todo esté completo y sano, sin cambiar nada: una línea por punto (bien / OJO / FALTA). `ut revisar base`, `permisos`, `funciones`, `correo`, `pedidos`, `respaldos`, `red`, `sistema`, `web` o `viejo` revisa una sola parte. |
+| `ut actualizar` | Trae las herramientas (`ut`, `ut-publicar`, `ut-nginx`, `ut-revisar`, `sitio.inc` y las de la base) de la última versión. |
+| `ut clave NOMBRE` | Carga una clave de las funciones sin mostrarla. `ut clave` dice cuáles faltan. `SMTP_PASS` prende también los correos de las cuentas. |
 
 ## Reglas para que escale
 1. **Un producto, una carpeta.** Nada de un producto se guarda en la carpeta de otro.
@@ -43,7 +46,21 @@ Adentro de cada producto, siempre lo mismo:
 3. **Las claves viven en `config/`** de cada producto, escritas en el servidor por Christian.
 4. **Cada producto se respalda por separado.** El que tiene base de datos lleva su `respaldar.sh` (saca la copia bien hecha, no los archivos en caliente).
 5. **Las direcciones no cambian:** unitytech.uy/olumi/, /ondi/, /kliva/, /motor/. La web enlaza la carpeta de cada producto.
-6. **Las herramientas (`comun/bin`) no se actualizan solas:** cambian solo cuando alguien vuelve a correr `preparar.sh`.
+6. **Las herramientas (`comun/bin`) no se actualizan solas** (corren como administrador: no tiene que alcanzar con subir un cambio al repositorio). Se ponen al día con `ut actualizar`.
+7. **Después de tocar el servidor, `ut revisar`.** Tiene que dar 0 FALTA.
+
+## La base propia (`base/`)
+| Archivo | Para qué |
+|---|---|
+| `instalar.sh` | Instala la base (Supabase en Docker) y genera sus claves. |
+| `copiar.sh` | Trae los datos de Supabase (nube). Al terminar corre `ajustar.sh` y `permisos.sh`. |
+| `ajustar.sh` + `extras.sql` + `correo.yml` | Lo que una copia no trae: permisos de los archivos subidos, tiempo real, limpieza, ajustes iguales a Supabase y correos en castellano. |
+| `permisos.sh` + `permisos.sql` + `permisos.huella` | Los permisos de tablas y funciones, idénticos a los de Supabase. **Una copia deja todo abierto por defecto: sin este paso un visitante puede llamar a todas las funciones.** |
+| `boveda.sh` | Trae los secretos de la bóveda de Supabase (la clave que firma las licencias de Kliva), sin mostrarlos. |
+| `endurecer.sh` | La puerta de entrada (`/base`): panel cerrado, topes por IP, archivos subidos sin ejecutar código. |
+| `funciones.sh` + `funciones/` | Las funciones del servidor y las tareas programadas. |
+| `archivos.sh` | Trae los archivos subidos que quedaron en Supabase (cuando se destrabe, el 3/1). |
+| `respaldar.sh` | El respaldo de cada noche: base, archivos, claves y la llave de la bóveda. |
 
 ## Llevar un producto a otro servidor
 1. En el servidor nuevo: `curl -fsSL https://raw.githubusercontent.com/christianbarcossilva-stack/olumi-web/main/servidor/propio/preparar.sh | bash`.

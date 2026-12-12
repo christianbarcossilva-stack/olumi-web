@@ -1,0 +1,19 @@
+# Unity Tech · correos de las cuentas en castellano (confirmar, recuperar contraseña, invitar, cambiar el correo).
+# Lo suma ajustar.sh a la base: COMPOSE_FILE=docker-compose.yml:ut.yml:correo.yml
+# Los textos son las páginas de /correo/ del repositorio (se publican con la web); acá van los asuntos y dónde está cada uno.
+# Si una plantilla no se puede leer, el correo sale igual con el texto de fábrica (en inglés).
+services:
+  auth:
+    environment:
+      GOTRUE_MAILER_SUBJECTS_CONFIRMATION: "Confirmá tu correo para entrar a Unity Tech"
+      GOTRUE_MAILER_SUBJECTS_RECOVERY: "Cambiá tu contraseña de Unity Tech"
+      GOTRUE_MAILER_SUBJECTS_INVITE: "Te invitaron a sumarte a un equipo en Olumi"
+      GOTRUE_MAILER_SUBJECTS_EMAIL_CHANGE: "Confirmá tu correo nuevo en Unity Tech"
+      GOTRUE_MAILER_SUBJECTS_MAGIC_LINK: "Tu enlace para entrar a Unity Tech"
+      GOTRUE_MAILER_SUBJECTS_REAUTHENTICATION: "Tu código de Unity Tech"
+      GOTRUE_MAILER_TEMPLATES_CONFIRMATION: "https://unitytech.uy/correo/confirmar.html"
+      GOTRUE_MAILER_TEMPLATES_RECOVERY: "https://unitytech.uy/correo/recuperar.html"
+      GOTRUE_MAILER_TEMPLATES_INVITE: "https://unitytech.uy/correo/invitar.html"
+      GOTRUE_MAILER_TEMPLATES_EMAIL_CHANGE: "https://unitytech.uy/correo/cambio.html"
+      GOTRUE_MAILER_TEMPLATES_MAGIC_LINK: "https://unitytech.uy/correo/enlace.html"
+      GOTRUE_MAILER_TEMPLATES_REAUTHENTICATION: "https://unitytech.uy/correo/codigo.html"

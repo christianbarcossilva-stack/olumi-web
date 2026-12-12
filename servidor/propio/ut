@@ -73,7 +73,15 @@ case "${1:-estado}" in
     v=$(printf '%s' "$v" | tr -d '\r'); echo
     [ -n "$v" ] || { echo "No llegó nada; no cambié nada."; exit 1; }
     [[ "$v" == *"'"* ]] && { echo "El valor tiene una comilla simple: no lo puedo guardar así."; exit 1; }
-    t=$(mktemp); grep -v "^$k=" "$CL" > "$t" || true; printf "%s='%s'\n" "$k" "$v" >> "$t"; cat "$t" > "$CL"; rm -f "$t"; chmod 600 "$CL"; unset v l
+    t=$(mktemp); grep -v "^$k=" "$CL" > "$t" || true; printf "%s='%s'\n" "$k" "$v" >> "$t"; cat "$t" > "$CL"; rm -f "$t"; chmod 600 "$CL"
+    if [ "$k" = SMTP_PASS ]; then   # la misma casilla manda los correos de las cuentas: confirmar, recuperar contraseña, invitar
+      BE="$RAIZ/base/config/.env"; g() { grep -m1 "^$1=" "$CL" | cut -d= -f2- | sed "s/^'//; s/'$//"; }
+      pb() { t=$(mktemp); grep -v "^$1=" "$BE" > "$t" || true; printf "%s='%s'\n" "$1" "$2" >> "$t"; cat "$t" > "$BE"; rm -f "$t"; }
+      pb SMTP_HOST "$(g SMTP_HOST)"; pb SMTP_PORT "$(g SMTP_PORT)"; pb SMTP_USER "$(g SMTP_USER)"; pb SMTP_PASS "$v"
+      pb SMTP_ADMIN_EMAIL "$(g SMTP_USER)"; pb SMTP_SENDER_NAME "Unity Tech"; chmod 600 "$BE"
+      ( cd "$RAIZ/base/stack" && docker compose up -d auth >/dev/null 2>&1 ) && echo "Los correos de las cuentas (confirmar, recuperar contraseña, invitar) ya salen por $(g SMTP_USER)." || echo "No pude reiniciar las cuentas: correr base/ajustar.sh"
+    fi
+    unset v l
     echo "$k guardada ($(date '+%H:%M')). Reinicio las funciones…"
     ( cd "$RAIZ/base/stack" && docker compose up -d --force-recreate functions >/dev/null 2>&1 ) && echo "Listo." || echo "No pude reiniciar las funciones: correr base/funciones.sh";;
   *) sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//';;
