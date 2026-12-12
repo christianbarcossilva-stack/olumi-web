@@ -18,20 +18,30 @@ export function crearPlano(canvas, api) {
 
   /* ---------- vista ---------- */
   const X = x => x * V.s + V.tx, Y = y => y * V.s + V.ty, aM = (sx, sy) => [(sx - V.tx) / V.s, (sy - V.ty) / V.s];
-  function medir() { const r = canvas.getBoundingClientRect(); dpr = Math.min(2.5, window.devicePixelRatio || 1); W = r.width; H = r.height;
-    const w = Math.max(1, Math.round(W * dpr)), h = Math.max(1, Math.round(H * dpr)); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; off.width = w; off.height = h; } pedir(); }
+  let tocada = false, porAjustar = false;   // tocada: la persona movió o acercó la vista · porAjustar: se pidió encuadrar con el lienzo sin tamaño
+  function medir(sinAjustar) { const r = canvas.getBoundingClientRect(), W0 = W, H0 = H; dpr = Math.min(2.5, window.devicePixelRatio || 1); W = r.width; H = r.height;
+    const w = Math.max(1, Math.round(W * dpr)), h = Math.max(1, Math.round(H * dpr)); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; off.width = w; off.height = h; }
+    // mientras la persona no movió ni acercó la vista, cada vez que el lienzo cambia de tamaño (también de 0 a algo: adentro de
+    // Ondi web antes de mostrarse, o si el primer encuadre llegó antes que la primera medida) el plano se vuelve a encuadrar
+    if (!sinAjustar && (W !== W0 || H !== H0) && (porAjustar || !tocada)) ajustar(false);
+    pedir(); }
   // encuadra el plano entero en lo que se ve del lienzo (en el celular, entre la barra de arriba y la hoja con las herramientas)
   function ajustar(anim) {
+    if (!P()) return; tocada = false; medir(true);   // la medida de ahora, no la del último aviso de tamaño
+    if (W < 40 || H < 40) { porAjustar = true; return; }   // el lienzo todavía no tiene tamaño: se encuadra cuando lo tenga
+    porAjustar = false;
     const p = P().plano, ins = api.libre ? api.libre() : { arriba: 0, abajo: 0 }, chico = Math.min(W, H) < 560, mx = chico ? 12 : 56, my = chico ? 14 : 56;
     const Hv = Math.max(80, H - ins.arriba - ins.abajo), s = Math.max(0.3, Math.min((W - 2 * mx) / p.ancho, (Hv - 2 * my) / p.alto));
     const nv = { s, tx: (W - p.ancho * s) / 2, ty: ins.arriba + (Hv - p.alto * s) / 2 };
-    if (anim) animar(nv); else { V = nv; pedir(); api.vista && api.vista(V); }
+    if (anim) animar(nv); else { cancelAnimationFrame(animT); V = nv; pedir(); api.vista && api.vista(V); }
   }
+  // la persona movió o acercó la vista: desde ahora se respeta (hasta que pida «ver todo» o abra otro proyecto)
+  function vistaMovida() { tocada = true; porAjustar = false; cancelAnimationFrame(animT); }
   let animT = 0;
   function animar(nv) { const v0 = { ...V }, t0 = performance.now(), d = 260; cancelAnimationFrame(animT);
     const paso = t => { const k = Math.min(1, (t - t0) / d), e = 1 - Math.pow(1 - k, 3); V = { s: v0.s + (nv.s - v0.s) * e, tx: v0.tx + (nv.tx - v0.tx) * e, ty: v0.ty + (nv.ty - v0.ty) * e }; pedir(); api.vista && api.vista(V); if (k < 1) animT = requestAnimationFrame(paso); };
     animT = requestAnimationFrame(paso); }
-  function zoomEn(f, sx = W / 2, sy = H / 2) { const s = Math.max(0.3, Math.min(600, V.s * f)), k = s / V.s; V = { s, tx: sx - (sx - V.tx) * k, ty: sy - (sy - V.ty) * k }; pedir(); api.vista && api.vista(V); }
+  function zoomEn(f, sx = W / 2, sy = H / 2) { vistaMovida(); const s = Math.max(0.3, Math.min(600, V.s * f)), k = s / V.s; V = { s, tx: sx - (sx - V.tx) * k, ty: sy - (sy - V.ty) * k }; pedir(); api.vista && api.vista(V); }
   function pedir() { if (pedido) return; pedido = true; requestAnimationFrame(() => { pedido = false; dibujar(); }); }
 
   /* ---------- colores del tema ---------- */
@@ -297,7 +307,7 @@ export function crearPlano(canvas, api) {
         canvas.className = !h ? '' : h.t === 'manija' ? (h.k === 'mira' || h.k === 'giro' ? 'c-gira' : h.k.startsWith('esq') ? 'c-nwse' : 'c-mueve') : 'c-mano-punto'; }
       return; }
     const dx = sx - drag.sx, dy = sy - drag.sy; if (!drag.mueve && Math.hypot(dx, dy) > 3) drag.mueve = true;
-    if (drag.tipo === 'pan') { V = { ...drag.V0, tx: drag.V0.tx + dx, ty: drag.V0.ty + dy }; pedir(); api.vista && api.vista(V); return; }
+    if (drag.tipo === 'pan') { if (Math.abs(dx) + Math.abs(dy) > 2) vistaMovida(); V = { ...drag.V0, tx: drag.V0.tx + dx, ty: drag.V0.ty + dy }; pedir(); api.vista && api.vista(V); return; }
     if (drag.tipo === 'marco') { drag.b0 = [sx, sy]; const a = aM(...drag.a0), b = m, x0 = Math.min(a[0], b[0]), x1 = Math.max(a[0], b[0]), y0 = Math.min(a[1], b[1]), y1 = Math.max(a[1], b[1]), p = P(), en = (x, y) => x >= x0 && x <= x1 && y >= y0 && y <= y1, ids = new Set(drag.previo);
       for (const q of [...p.camaras, ...p.personas, ...p.vehiculos, ...p.obstaculos]) if (en(q.x, q.y)) ids.add(q.id); for (const w of p.paredes) if (en(...w.a) && en(...w.b)) ids.add(w.id);
       api.seleccionar([...ids], 'poner', true); pedir(); return; }
@@ -346,13 +356,13 @@ export function crearPlano(canvas, api) {
   function rueda(e) { e.preventDefault(); const sx = e.offsetX, sy = e.offsetY;
     const raton = e.deltaMode === 1 || (e.deltaX === 0 && e.wheelDeltaY && Math.abs(e.wheelDeltaY) % 120 === 0) || (e.deltaX === 0 && Number.isInteger(e.deltaY) && Math.abs(e.deltaY) >= 50), zoom = e.ctrlKey || e.metaKey || raton;
     if (zoom) { const k = Math.exp(-e.deltaY * (e.ctrlKey && !Number.isInteger(e.deltaY) ? 0.012 : e.deltaMode === 1 ? 0.06 : 0.0018)); zoomEn(k, sx, sy); }
-    else { V.tx -= e.deltaX; V.ty -= e.deltaY; pedir(); api.vista && api.vista(V); } }
+    else { vistaMovida(); V.tx -= e.deltaX; V.ty -= e.deltaY; pedir(); api.vista && api.vista(V); } }
 
   canvas.addEventListener('pointerdown', abajo); canvas.addEventListener('pointermove', mueve); canvas.addEventListener('pointerup', arriba); canvas.addEventListener('pointercancel', arriba);
   canvas.addEventListener('pointerleave', () => { if (hover) { hover = null; pedir(); } api.cursor && api.cursor(null); });
   canvas.addEventListener('dblclick', doble); canvas.addEventListener('wheel', rueda, { passive: false });
   canvas.addEventListener('contextmenu', e => { e.preventDefault(); if (drag) return; const h = tocar(e.offsetX, e.offsetY); api.menu && api.menu(e.clientX, e.clientY, h && h.t !== 'manija' ? h.o.id : null, aM(e.offsetX, e.offsetY)); });
-  new ResizeObserver(medir).observe(canvas);
+  new ResizeObserver(() => medir()).observe(canvas);
 
   /* ---------- lo que usa la app ---------- */
   function borrarSel() { const p = P(), sel = api.sel(); if (!sel.size) return false; api.marcar();
@@ -374,7 +384,7 @@ export function crearPlano(canvas, api) {
     if (tipo === 'per') { const cam = camaraCercana(m[0], m[1]), h = { id: nid('h'), nombre: 'Persona ' + p.sig.per++, x: redondo(m[0]), y: redondo(m[1]), rumbo: cam ? Math.round(Math.atan2(cam.y - m[1], cam.x - m[0]) / RAD) : -90, modelo: PERSONAS[(p.sig.per - 2) % PERSONAS.length].id, pose: 'parado' }; p.personas.push(h); api.seleccionar([h.id]); api.cambio('personas'); }
     api.sonido('equipo'); pedir(); }
   function escapar() { if (borrador) { terminarPared(); return true; } if (medida) { medida = null; pedir(); return true; } if (herr !== 'sel') { setHerr('sel'); return true; } if (api.sel().size) { api.seleccionar([]); pedir(); return true; } return false; }
-  function centrarEn(x, y) { V = { ...V, tx: W / 2 - x * V.s, ty: H / 2 - y * V.s }; pedir(); }
+  function centrarEn(x, y) { vistaMovida(); V = { ...V, tx: W / 2 - x * V.s, ty: H / 2 - y * V.s }; pedir(); }
   function verTodo() { ajustar(true); }
   function imagenPNG(escala = 2) { // el plano tal cual se ve, para guardar
     return canvas.toDataURL('image/png'); }
