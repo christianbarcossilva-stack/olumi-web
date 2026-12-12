@@ -43,6 +43,7 @@ select{height:44px;border-radius:12px;border:1px solid var(--line);background:va
 .dots{display:inline-flex;gap:3px}.dots i{width:6px;height:6px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--acc)}
 .empty{padding:48px 20px;text-align:center;color:var(--muted);background:var(--card);border:1px dashed var(--line);border-radius:16px}
 .empty svg{width:32px;height:32px;margin-bottom:8px;color:var(--acc)}
+.empty .btn svg{width:20px;height:20px;margin:0;color:inherit}
 .gate{max-width:380px;margin:12vh auto 0;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:var(--shadow);display:grid;gap:12px}
 .gate h1{margin:0;font-size:22px}.gate p{margin:0;color:var(--muted)}
 label{display:grid;gap:6px;font-size:13px;color:var(--muted)}
@@ -52,6 +53,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--acc)}
 .btn{height:44px;border-radius:12px;border:1px solid var(--line);background:var(--field);padding:0 16px;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;font-weight:600;text-decoration:none;transition:transform .25s var(--mo)}
 .btn:active{transform:scale(.97)}
 .btn.pri{background:var(--acc);border-color:transparent;color:#120B26}
+.btn:disabled{opacity:.6;cursor:default}
 .err{color:var(--deny);font-size:14px;min-height:1em;margin:0}
 .scrim{position:fixed;inset:0;background:rgb(0 0 0/.45);opacity:0;pointer-events:none;transition:opacity .3s var(--mo);z-index:10}
 .sheet{position:fixed;top:12px;right:12px;bottom:12px;width:min(480px,calc(100vw - 24px));background:var(--bg);border:1px solid var(--line);border-radius:22px;box-shadow:0 30px 80px -20px rgb(0 0 0/.6);transform:translateX(calc(100% + 24px));transition:transform .42s var(--mo);z-index:11;display:flex;flex-direction:column;overflow:hidden}
@@ -101,30 +103,57 @@ const $ = s => document.querySelector(s);
 
 function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2600); }
 
-function gate(msg = '') {
+function gate(msg = '', email = '') {
   $('#app').innerHTML = `<form class="gate" id="login"><img src="/kliva/icono-180.png" alt="" width="44" height="44" style="border-radius:12px">
     <h1>Ventas</h1><p>Entrá con tu cuenta de Olumi. Este panel lo ven solo los administradores de Unity Tech.</p>
-    <label>Email<input type="email" name="email" autocomplete="username" required></label>
+    <label>Email<input type="email" name="email" autocomplete="username" required value="${esc(email)}"></label>
     <label>Contraseña<input type="password" name="password" autocomplete="current-password" required></label>
     <p class="err" role="alert">${esc(msg)}</p><button class="btn pri" type="submit">Entrar</button></form>`;
+  if (email) $('#login [name=password]').focus();
+}
+
+// Lo que contestó el servidor, dicho en castellano (nunca el texto técnico). st es el código de la respuesta; 0 = no hubo respuesta.
+const VENCIDA = 'Tu sesión venció. Entrá de nuevo.';
+const porque = st => st === 429 ? 'Demasiados intentos seguidos. Esperá un minuto y probá de nuevo.'
+  : st ? 'El servidor no pudo contestar. Probá de nuevo en un rato.' : 'No hay conexión con el servidor. Revisá tu internet y probá de nuevo.';
+// Si el servidor no contesta en 20 segundos se corta el pedido: mejor el aviso con «Reintentar» que quedar esperando.
+const tope = q => AbortSignal.timeout ? q.abortSignal(AbortSignal.timeout(20000)) : q;
+// En lugar de la pantalla vacía: «Cargando…» mientras espera y, si algo falla, el motivo con «Reintentar».
+function aviso(t, reintentar = true) {
+  $('#app').innerHTML = `<div class="empty" role="${reintentar ? 'alert' : 'status'}">${icon('radar')}<div>${esc(t)}</div>${reintentar ? `<button class="btn" data-act="start" style="margin-top:16px">${icon('reload')}Reintentar</button>` : ''}</div>`;
+}
+// La sesión ya no vale (venció o es de antes de la mudanza): se olvida y vuelve a «Entrar».
+async function salir(msg) {
+  document.body.classList.remove('open'); S.open = null; S.rows = [];
+  try { await sb.auth.signOut({ scope: 'local' }); } catch (_) {}
+  gate(msg);
 }
 
 async function start() {
-  const { data: { session } } = await sb.auth.getSession();
+  aviso('Cargando…', false);
+  let session = null;
+  try { session = (await sb.auth.getSession()).data.session; } catch (_) {}
   if (!session) return gate();
-  const { data: admin } = await sb.rpc('is_platform_admin');
+  const { data: admin, error, status } = await tope(sb.rpc('is_platform_admin'));
+  if (error) return status === 401 ? salir(VENCIDA) : aviso(porque(status));
   if (!admin) return gate('Tu cuenta no es de administración de Unity Tech.');
   await load();
 }
+const arrancar = () => start().catch(() => aviso('No se pudo abrir el panel. Probá de nuevo.'));
 
 async function load() {
-  const { data, error } = await sb.from('ventas_prospectos').select('*').order('creado', { ascending: false }).limit(2000);
-  if (error) { toast('No se pudo leer el panel'); return; }
+  const { data, error, status } = await tope(sb.from('ventas_prospectos').select('*').order('creado', { ascending: false }).limit(2000));
+  if (error) {
+    if (status === 401) return salir(VENCIDA);
+    if ($('.stats')) toast('No se pudo actualizar'); else aviso(porque(status));   // con la lista a la vista, queda la lista
+    return;
+  }
   S.rows = data;
   draw();
 }
 
 const fold = t => String(t ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+const marcas = r => r.marcas || [];   // una empresa sin marcas cargadas no puede dejar el panel sin dibujar
 const dots = n => `<span class="dots" title="Puntaje ${n ?? 0} de 5">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= (n ?? 0) ? 'on' : ''}"></i>`).join('')}</span>`;
 const when = iso => new Date(iso).toLocaleDateString('es-UY', { day: 'numeric', month: 'short' });
 
@@ -133,7 +162,7 @@ function draw() {
   const paises = [...new Set(S.rows.map(r => r.pais))].sort();
   const q = fold(S.q);
   const rows = S.rows.filter(r => r.estado === S.estado && (!S.pais || r.pais === S.pais) && (!S.prod || r.producto === S.prod)
-    && (!q || fold([r.empresa, r.ciudad, r.pais, r.dominio, r.email, r.marcas.join(' ')].join(' ')).includes(q)));
+    && (!q || fold([r.empresa, r.ciudad, r.pais, r.dominio, r.email, marcas(r).join(' ')].join(' ')).includes(q)));
   $('#app').innerHTML = `<header><img src="/kliva/icono-180.png" alt=""><h1>Ventas<small>Kliva, Olumi y Ondi · lo que va encontrando el agente</small></h1>
       <button class="round" data-act="reload" aria-label="Actualizar" title="Actualizar">${icon('reload')}</button></header>
     <div class="stats">${ESTADOS.map(([id, plural]) => `<button class="stat" data-estado="${id}" aria-pressed="${S.estado === id}"><b>${count(id)}</b><span>${plural}</span></button>`).join('')}</div>
@@ -146,11 +175,12 @@ function draw() {
           <div class="meta">${PROD[r.producto] ?? ''} · ${esc([r.ciudad, r.pais].filter(Boolean).join(', '))} · ${TIPO[r.tipo] ?? ''} · ${dots(r.puntaje)} · ${when(r.creado)}</div></div>
         <span class="state" style="--c:${st[3]}">${st[2]}</span>
         ${r.porque ? `<p class="why">${esc(r.porque)}</p>` : ''}
-        ${r.marcas.length ? `<div class="chips">${r.marcas.map(m => `<span class="chip">${esc(m)}</span>`).join('')}</div>` : ''}</button>`;
+        ${marcas(r).length ? `<div class="chips">${marcas(r).map(m => `<span class="chip">${esc(m)}</span>`).join('')}</div>` : ''}</button>`;
     }).join('') : `<div class="empty">${icon('radar')}<div>${S.rows.length ? 'Nada en esta lista.' : 'El agente todavía no cargó a nadie. Busca de lunes a viernes, dos veces por día.'}</div></div>`}</div>`;
 }
 
 function sheet(r) {
+  if (!r) return;
   S.open = r.id;
   const st = r.estado, mail = r.email ? `mailto:${encodeURIComponent(r.email)}?subject=${encodeURIComponent(r.asunto ?? '')}&body=${encodeURIComponent(r.mensaje ?? '')}` : '';
   const wa = (r.telefono ?? '').replace(/\D/g, '');
@@ -179,8 +209,12 @@ function sheet(r) {
 async function save(id, patch, msg) {
   const r = S.rows.find(x => x.id === id), before = { ...r };
   Object.assign(r, patch);
-  const { error } = await sb.from('ventas_prospectos').update(patch).eq('id', id);
-  if (error) { Object.assign(r, before); toast('No se pudo guardar'); return false; }
+  const { error, status } = await tope(sb.from('ventas_prospectos').update(patch).eq('id', id));
+  if (error) {
+    Object.assign(r, before);
+    if (status === 401) salir(VENCIDA); else toast(status ? 'No se pudo guardar' : 'Sin conexión: no se guardó');
+    return false;
+  }
   if (msg) toast(msg);
   return true;
 }
@@ -188,9 +222,12 @@ async function save(id, patch, msg) {
 document.addEventListener('submit', async e => {
   if (e.target.id !== 'login') return;
   e.preventDefault();
-  const f = new FormData(e.target), { error } = await sb.auth.signInWithPassword({ email: f.get('email'), password: f.get('password') });
-  if (error) return gate('El email o la contraseña no coinciden.');
-  start();
+  const f = new FormData(e.target), email = f.get('email'), b = e.target.querySelector('button');
+  b.disabled = true; b.textContent = 'Entrando…';
+  const { error } = await sb.auth.signInWithPassword({ email, password: f.get('password') }).catch(() => ({ error: { status: 0 } }));
+  // solo un 400 es «la clave está mal»; pasarse de intentos (429), un error del servidor o no tener red se dicen como lo que son
+  if (error) return gate(error.status === 400 ? 'El email o la contraseña no coinciden.' : porque(error.status || 0), email);
+  arrancar();
 });
 document.addEventListener('click', async e => {
   const t = e.target.closest('[data-act],[data-estado],[data-id],[data-set]');
@@ -202,8 +239,9 @@ document.addEventListener('click', async e => {
   switch (t.dataset.act) {
     case 'close': document.body.classList.remove('open'); S.open = null; return draw();
     case 'reload': return load();
-    case 'copy': await navigator.clipboard.writeText(`${$('#asunto').value}\n\n${$('#mensaje').value}`).catch(() => {}); return toast('Copiado');
-    case 'sent': if (r && r.estado === 'nuevo') { await save(r.id, { estado: 'contactado' }, 'Quedó como contactado'); sheet(r); } return;
+    case 'start': return arrancar();
+    case 'copy': try { await navigator.clipboard.writeText(`${$('#asunto').value}\n\n${$('#mensaje').value}`); toast('Copiado'); } catch (_) { toast('No se pudo copiar'); } return;
+    case 'sent': if (r && r.estado === 'nuevo' && await save(r.id, { estado: 'contactado' }, 'Quedó como contactado')) sheet(r); return;
   }
 });
 document.addEventListener('input', e => {
@@ -216,7 +254,7 @@ document.addEventListener('change', e => {
   if (field && S.open) save(S.open, { [field]: e.target.value }, 'Guardado');
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('open')) { document.body.classList.remove('open'); S.open = null; draw(); } });
-start();
+arrancar();
 </script>
 </body>
 </html>
