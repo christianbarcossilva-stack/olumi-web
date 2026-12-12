@@ -17,11 +17,11 @@ import (
 )
 
 var (
-	ventana   = len(os.Args) > 1 && os.Args[1] == "--ventana"
-	salidaMu  sync.Mutex
-	wifiMu    sync.Mutex
-	wifiResp  = make(chan *Lectura, 1)
-	sinNativo bool // la app no contestó: se usa system_profiler
+	ventana        = len(os.Args) > 1 && os.Args[1] == "--ventana"
+	salidaMu       sync.Mutex
+	wifiMu         sync.Mutex
+	wifiResp       = make(chan *Lectura, 1)
+	sinNativoHasta time.Time // la app no contestó: hasta esa hora se usa system_profiler y después se le vuelve a pedir
 )
 
 func avisarApp(s string) {
@@ -51,11 +51,14 @@ func escucharApp() {
 
 // le pide la lectura del wifi a la app; nil si no está en modo ventana o no contesta
 func wifiNativo() *Lectura {
-	if !ventana || sinNativo {
+	if !ventana {
 		return nil
 	}
 	wifiMu.Lock()
 	defer wifiMu.Unlock()
+	if time.Now().Before(sinNativoHasta) {
+		return nil
+	}
 	select { // descarta una respuesta vieja
 	case <-wifiResp:
 	default:
@@ -65,7 +68,8 @@ func wifiNativo() *Lectura {
 	case l := <-wifiResp:
 		return l
 	case <-time.After(12 * time.Second):
-		sinNativo = true
+		// el primer escaneo después de dar el permiso de Localización puede tardar: se vuelve a probar en un minuto
+		sinNativoHasta = time.Now().Add(time.Minute)
 		return nil
 	}
 }
