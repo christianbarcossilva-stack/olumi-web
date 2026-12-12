@@ -1671,7 +1671,7 @@ document.addEventListener('click', async e => { if (S.modal && e.target.matches(
   if (t.dataset.atab) { S.atab = t.dataset.atab; render(); return; }
   if (t.dataset.htab) { S.htab = t.dataset.htab; render(); return; }
   if (t.dataset.bfull != null && t.closest('.brand, .brands')) { e.preventDefault(); S.bfull = t.dataset.bfull || null; document.documentElement.classList.toggle('bfullon', !!S.bfull); render(); return; }
-  if (t.dataset.probar) { e.preventDefault(); probar(t.dataset.probar); return; }
+  if (t.dataset.probar && t.closest('.prb')) { e.preventDefault(); probar(t.dataset.probar); return; }   // «Probar» de la prueba desde afuera; el «Probar la conexión» de la clave sigue más abajo
   if (t.dataset.sidetog != null) { sideTog(); return; }
   if (t.dataset.navg) { navGrupo(t.dataset.navg); return; }
   if (t.dataset.tema != null) { temaPoner(temaOscuro() ? 'light' : 'dark'); return; }
