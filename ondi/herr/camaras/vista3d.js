@@ -318,7 +318,7 @@ async function fotoYa({ P, cam, L, datos, ancho, noche, objetivo, cuerpo, rapido
         recuadro = { x: x0, y: y0, w, h };
         // a la resolución exacta del sensor: un píxel de salida = un píxel de la cámara (si el recorte es muy grande, se achica)
         const k2 = Math.min(1, 900 / Math.max(w, h)); zoom = sacar(L, recuadro, Math.max(2, Math.round(w * k2)), Math.max(2, Math.round(h * k2)), { calidad: 2.2, mpp: 4, tope: 2048 }); }
-      const ppm = ppmEn(L, p, t.centro); Object.assign(info, { visible: !golpes.length && !t.sinPlaca, ppm, nivel: nivelDe(ppm), dist, px: recuadro ? [recuadro.w, recuadro.h] : [0, 0], oscuro: noche && dist > datos.ir });
+      const ppm = ppmEn(L, p, t.centro); Object.assign(info, { espaldas: !!t.espaldas, perfil: !!t.perfil, visible: !golpes.length && !t.sinPlaca, ppm, nivel: nivelDe(ppm), dist, px: recuadro ? [recuadro.w, recuadro.h] : [0, 0], oscuro: noche && dist > datos.ir });
       if (noche && dist > datos.ir && !golpes.length) info.motivo = null; } } }
   R.getContext().finish && R.getContext().finish();
   return { imagen, zoom, recuadro, info, W: L.W, H: L.H, ms: performance.now() - t0, mpx: MPX / 1e6 };
@@ -328,7 +328,9 @@ function objetivoDe(id, cuerpo, P, cam) {
   const h = S.personas.get(id);
   if (h) { if (cuerpo) return { nombre: h.h.nombre, centro: [h.h.x, h.alto / 2 + 0.05, h.h.y], w: 1.0, h: h.alto + 0.35 };
     let c = [h.h.x, h.alto - 0.12, h.h.y]; if (h.cabeza) { const v = new THREE.Vector3(); h.cabeza.getWorldPosition(v); c = [v.x, v.y + 0.09 * h.alto / 1.75, v.z]; }
-    return { nombre: 'Cara de ' + h.h.nombre, centro: c, w: 0.34, h: 0.44 }; }
+    // ¿le ve la cara? si está de espaldas, los píxeles están pero la cara no
+    const a = (h.h.rumbo || 0) * RAD, dx = cam.x - h.h.x, dy = cam.y - h.h.y, cos = (Math.cos(a) * dx + Math.sin(a) * dy) / (Math.hypot(dx, dy) || 1);
+    return { nombre: 'Cara de ' + h.h.nombre, centro: c, w: 0.34, h: 0.44, espaldas: cos < -0.17, perfil: cos >= -0.17 && cos < 0.5 }; }
   const v = S.vehiculos.get(id);
   if (v) { if (cuerpo) return { nombre: v.v.nombre, centro: [v.v.x, 0.85, v.v.y], w: v.M.largo * 0.75, h: 2.0, excluir: v.g };
     // la patente que mira a la cámara (la de adelante o la de atrás); si ninguna la mira, no se puede leer

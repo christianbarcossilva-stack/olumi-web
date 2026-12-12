@@ -99,7 +99,8 @@ const plano = crearPlano($('#plano'), {
   cambio(tipo, ids, enVivo) { if (['camaras', 'mover', 'mira', 'girar', 'fin'].includes(tipo) && ids) for (const id of ids) plano.invalidar(id); else if (tipo !== 'mover' || !enVivo) plano.invalidar('*');
     if (enVivo) { refrescarPanel(); vista.pedir(true); } else { pintarTodo(); guardarLuego(); } recordar(); },
   ultimo: k => ultimos[k], sonido: sonar, herramienta(h) { $$('#rail .h').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.h === h))); pista(PISTAS[h] || null); },
-  pista, cursor(p) { const el = $('#pos'); if (el) el.textContent = p ? `x ${n1(p[0], 2)} · y ${n1(p[1], 2)} m` : ''; },
+  pista, cursor(p) { const el = $('#pos'); if (!el) return; if (!p) { el.textContent = ''; return; } let t = `x ${n1(p[0], 2)} · y ${n1(p[1], 2)} m`; const c = camaraElegida();
+    if (c) { const v = plano.cobDe ? plano.nivelEn(c, p[0], p[1]) : null; if (v) t += ` · ${c.nombre.split(' · ')[0]}: ${v.nivel >= 0 ? n1(v.ppm, 0) + ' px/m, ' + DORI[v.nivel].n.toLowerCase() : 'no lo ve'}`; } el.textContent = t; },
   resumen(r) { resumenArea = r; pintarEstado(); if (tab === 'cams') pintarPanel(); },
   vista() { pintarZoom(); }, medida() {}, pedirEscala, abrirPropiedades(id) { sel = new Set([id]); tab = 'prop'; pintarPanel(); if (innerWidth <= 820) $('#panel').classList.add('abierto'); },
   margenAbajo: () => innerWidth <= 820 ? 70 : 0, menu: menuContexto
@@ -290,6 +291,7 @@ function calculos(c) {
       <span>Ángulo horizontal × vertical</span><b>${n1(L.hfov, 1)}° × ${n1(L.vfov, 1)}°</b>
       <span>Resolución</span><b>${M.W} × ${M.H}</b>
       <span>Densidad en el centro</span><b>${n1(L.fc, 0)} px/m a 1 m</b>
+      <span>Píxeles por metro a 5 · 10 · 20 · 40 m</span><b>${[5, 10, 20, 40].map(s => n1(L.fc / s, 0)).join(' · ')}</b>
       <span>Zona ciega (a ${n1(h, 2)} m)</span><b>${R2.ciego > 0.05 ? 'hasta ' + m(R2.ciego) : 'no tiene'}</b>
       <span>El centro de la imagen</span><b>${isFinite(R2.mira) ? 'a ' + m(R2.mira) + ' del pie' : 'mira al horizonte'}</b>
       <span>${d.luz === 'blanca' ? 'Luz blanca' : 'Infrarrojo'} de noche</span><b>${n1(d.ir, 0)} m${noche && R2.luz != null ? ' · ' + m(R2.luz) + ' del pie' : ''}</b>
@@ -350,7 +352,7 @@ const vista = (() => {
     else if (zc) { const z = zc.getContext('2d'); z.fillStyle = '#0b0d10'; z.fillRect(0, 0, zc.width, zc.height); }
     if (zt) zt.innerHTML = r.info ? infoObjetivo(r.info) : '<span class="nota">Elegí a quién mirar.</span>'; }
   function infoObjetivo(i) { if (!i.visible) return `<b>${esc(i.nombre)}</b><span class="nota">${esc(i.motivo || 'No está a la vista de esta cámara.')}</span>`; const lv = DORI[i.nivel];
-    return `<b>${esc(i.nombre)}</b><span class="nivel">${lv ? `<i style="background:${lv.c}"></i>${lv.n}` : 'Ni siquiera se detecta'}</span><span class="num">${n1(i.ppm, 0)} px/m a ${m(i.dist, 1)} en línea recta</span><span class="nota num">Recorte de ${i.px[0]} × ${i.px[1]} píxeles de la cámara${i.oscuro ? ' · sin luz suficiente' : ''}</span>`; }
+    return `<b>${esc(i.nombre)}</b><span class="nivel">${lv ? `<i style="background:${lv.c}"></i>${lv.n}` : 'Ni siquiera se detecta'}</span><span class="num">${n1(i.ppm, 0)} px/m a ${m(i.dist, 1)} en línea recta</span><span class="nota num">Recorte de ${i.px[0]} × ${i.px[1]} píxeles de la cámara${i.oscuro ? ' · más lejos que la luz de la cámara' : ''}</span>${i.espaldas ? '<span class="nota">Está de espaldas a esta cámara: hay píxeles, pero la cara no se ve.</span>' : i.perfil ? '<span class="nota">Se ve de costado: para identificar conviene de frente.</span>' : ''}`; }
   async function grande() { const c = camaraElegida(); if (!c) return; const dlg = $('#dlgVista');
     dlg.innerHTML = `<div class="dc"><h2>${esc(c.nombre)} <span class="nota" style="font-weight:500">· ${esc(E.datosCam(c).M.marca === 'gen' ? 'Genérica' : MARCAS[E.datosCam(c).M.marca] + ' ' + E.datosCam(c).M.modelo)}</span></h2><button class="btn-ico" data-c aria-label="Cerrar">${ico('cerrar')}</button></div>
       <div class="vbarra"><div class="seg" role="group" aria-label="Momento"><button data-gm="dia" aria-pressed="${P.momento !== 'noche'}">${ico('sol')}<span>Día</span></button><button data-gm="noche" aria-pressed="${P.momento === 'noche'}">${ico('luna')}<span>Noche</span></button></div>
