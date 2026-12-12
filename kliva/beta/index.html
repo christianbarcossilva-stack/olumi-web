@@ -628,7 +628,7 @@ details.creds[open] { display: grid; gap: 14px; }
 .pcard .chip { white-space: normal; text-align: left; }
 
 </style>
-<script src="../../idiomas.js?v=2" data-app="kliva" data-v="3"></script>
+<script src="../../idiomas.js?v=2" data-app="kliva" data-v="4"></script>
 <script src="../../tema.js?v=2"></script>
 </head>
 <body>
@@ -899,6 +899,10 @@ const GLYPH = raw('<svg class="glyph" viewBox="0 0 64 64" aria-hidden="true"><pa
 
 // Acceso al servidor real. La demostración (03-demo.js) ofrece exactamente esta misma interfaz.
 /** base: la dirección del servidor cuando la página no la sirve él mismo (la app del teléfono). */
+/** Cuando el servidor (o lo que tenga adelante) contesta con un error y no explica cuál: se dice en palabras de todos los días. */
+const sinExplicar = status => status === 429 ? 'Demasiados intentos seguidos. Esperá un minuto y probá de nuevo.'
+  : status === 401 ? 'La sesión se cerró. Ingresá de nuevo.'
+  : status >= 500 ? 'El servidor no pudo responder. Probá de nuevo en un rato.' : 'No se pudo completar. Probá de nuevo.';
 function liveApi(base = '') {
   let token = saved.get('kliva.token'), view = {};
   // Qué empresa y qué lugar se está mirando: el servidor recorta todo a eso (y nunca deja ver más de lo que el usuario puede).
@@ -911,11 +915,15 @@ function liveApi(base = '') {
       body: body && JSON.stringify(body),
     });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw Object.assign(new Error(data.error || `El servidor respondió ${res.status}`), { status: res.status });
+    if (!res.ok) {
+      // el servidor ya no acepta la sesión: se avisa a la app, que lleva a «Ingresar» (entrar con la clave mal también da 401, y eso no es una sesión vencida)
+      if (res.status === 401 && token && !/^\/api\/(login|setup)/.test(path)) api.expired?.();
+      throw Object.assign(new Error(data.error || sinExplicar(res.status)), { status: res.status });
+    }
     return data;
   }
 
-  return {
+  const api = {
     demo: false,
     get: path => call('GET', path),
     post: (path, body = {}) => call('POST', path, body),
@@ -936,10 +944,12 @@ function liveApi(base = '') {
     stream(onMessage) {
       const abort = new AbortController();
       (async () => {
-        while (!abort.signal.aborted) {
+        for (let fails = 0; !abort.signal.aborted;) {
+          const since = Date.now();
           try {
             const res = await fetch(base + '/api/stream', { headers: auth(), signal: abort.signal });
             if (res.status === 401) return onMessage('expired', {});
+            if (!res.ok || !res.body) throw new Error(`stream ${res.status}`);   // un error del servidor (429, 500) no es «volvió la conexión»: no se vuelve a pedir todo
             onMessage('online', {});
             const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
             for (let buffer = ''; ;) {
@@ -954,12 +964,15 @@ function liveApi(base = '') {
           } catch { /* se reintenta abajo */ }
           if (abort.signal.aborted) return;
           onMessage('offline', {});
-          await wait(3000);
+          // reintenta a los 3 segundos; si sigue sin poder (o se corta enseguida), espera cada vez más, hasta 30: no apura a un servidor que está frenando
+          fails = Date.now() - since > 10_000 ? 1 : fails + 1;
+          await wait(Math.min(30_000, 1500 * 2 ** Math.min(fails, 5)));
         }
       })();
       return () => abort.abort();
     },
   };
+  return api;
 }
 
 // Demostración: un servidor de mentira dentro de la página, con la misma interfaz que el real.
@@ -4340,6 +4353,7 @@ function handleLive(type, data) {
     status();
   } else if (type === 'online' && S.linkDown) {
     S.linkDown = false;
+    status();   // el aviso «Sin conexión con el servidor» se va en el momento (si los datos no cambiaron, el panel no se vuelve a dibujar y quedaba puesto)
     refreshSoon('overview', 'sites', 'devices', 'doors', 'levels', 'people', 'feed', 'notices');
   } else if (type === 'expired') {
     S.api.setSession(null);
@@ -4440,8 +4454,8 @@ async function enter() {
     Object.assign(S, { me: me.user, org: me.org, license: me.license, engine: me.engine, security: me.security, companies: me.companies ?? [] });
   } catch (e) {
     if (e.status !== 401) throw e;
-    S.api.setSession(null);
-    return showLogin();
+    if (S.api.hasSession()) { S.api.setSession(null); showLogin(); }   // si no, ya la cerró el aviso de sesión vencida, con su mensaje
+    return;
   }
   try { S.vista = JSON.parse(saved.get('kliva.vista') || '{}'); } catch { S.vista = {}; }
   fixVista();
@@ -4458,6 +4472,8 @@ async function boot() {
   S.api = apiForMode();
   look.apply();
   if (!S.api) return showConnect();
+  // La sesión venció con la app abierta (cualquier pedido contestó 401): se cierra y se lleva a «Ingresar», con el motivo a la vista.
+  S.api.expired = () => { if (!S.api.hasSession()) return; S.api.setSession(null); showLogin('La sesión se cerró. Ingresá de nuevo.'); };
   try {
     const state = await S.api.get('/api/state');
     Object.assign(S, { brands: state.brands, version: state.version, org: state.org });
@@ -4465,6 +4481,7 @@ async function boot() {
     else if (!S.api.hasSession()) showLogin();
     else await enter();
   } catch (e) {
+    if (e?.status === 401 && !S.api.hasSession()) return;   // ya está en «Ingresar»
     $('#root').innerHTML = html`<div class="gate"><div class="gate-card">${brand('Kliva')}<h1>No se pudo conectar</h1>
       <p class="muted">${isApp() ? `No se llega a ${serverHost()}. Revisá que el teléfono tenga red; si es una dirección de la empresa, conectate a su Wi-Fi.` : failText(e)}</p>
       <div class="form-actions"><button class="btn pri" type="button" data-action="retry">Reintentar</button>${isApp() ? html`<button class="btn" type="button" data-action="server-change">Cambiar de servidor</button>` : ''}</div></div></div>`;
