@@ -3,17 +3,35 @@
 const I = { cerrar: '<path d="M18 6 6 18M6 6l12 12"/>', recargar: '<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/>', salir: '<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H3"/>',
   atras: '<path d="M15 18l-6-6 6-6"/>', sig: '<path d="M9 18l6-6-6-6"/>', ok: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', x: '<path d="M18 6 6 18M6 6l12 12"/>', alerta: '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.5v.5"/>',
   probar: '<path d="M8 5v14l11-7z"/>', guardar: '<path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/>', mas: '<path d="M12 5v14M5 12h14"/>', menos: '<path d="M5 12h14"/>',
-  ajustar: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>', mano: '<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11m0-5.5a1.5 1.5 0 0 1 3 0V11m0-4a1.5 1.5 0 0 1 3 0v6.5a6.5 6.5 0 0 1-6.5 6.5H10a5 5 0 0 1-4-2l-2.6-3.6a1.5 1.5 0 0 1 2.3-1.9L8 15"/>',
+  mano: '<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11m0-5.5a1.5 1.5 0 0 1 3 0V11m0-4a1.5 1.5 0 0 1 3 0v6.5a6.5 6.5 0 0 1-6.5 6.5H10a5 5 0 0 1-4-2l-2.6-3.6a1.5 1.5 0 0 1 2.3-1.9L8 15"/>',
   bajar: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>', subir: '<path d="M12 15V4M7 9l5-5 5 5M5 20h14"/>', reloj: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
   copiar: '<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>', dibujo: '<rect x="3" y="4" width="7" height="6" rx="2"/><rect x="14" y="14" width="7" height="6" rx="2"/><path d="M10 7h3a2 2 0 0 1 2 2v5"/>',
-  inicio: '<path d="M4 11.5 12 5l8 6.5"/><path d="M6.5 10v9h11v-9"/>', pulso: '<path d="M3 12h4l2.5-6 4 12 2.5-6H21"/>', enchufe: '<path d="M9 3v5M15 3v5M6.5 8h11v3a5.5 5.5 0 0 1-11 0zM12 16.5V21"/>',
+  enchufe: '<path d="M9 3v5M15 3v5M6.5 8h11v3a5.5 5.5 0 0 1-11 0zM12 16.5V21"/>',
   base: '<ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8"/>', lupa: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
   puntos: '<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/>', deshacer: '<path d="M8 8h7a5 5 0 0 1 0 10H9"/><path d="M11.5 4.5 8 8l3.5 3.5"/>', rehacer: '<path d="M16 8H9a5 5 0 0 0 0 10h6"/><path d="M12.5 4.5 16 8l-3.5 3.5"/>',
   ordenar: '<rect x="3" y="9" width="6" height="6" rx="1.5"/><rect x="15" y="3.5" width="6" height="6" rx="1.5"/><rect x="15" y="14.5" width="6" height="6" rx="1.5"/><path d="M9 12h3M12 6.5v11M12 6.5h3M12 17.5h3"/>',
   nota: '<path d="M5 4h14v10l-5 6H5z"/><path d="M19 14h-5v6"/>', archivo: '<rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4"/>',
   ajustes: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>', idea: '<path d="M9 18h6M10 21h4M8.5 14.5a6 6 0 1 1 7 0c-.6.5-1 1.2-1 2H9.5c0-.8-.4-1.5-1-2z"/>',
-  agente: '<rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4M9 13v1.5M15 13v1.5M3 13v2M21 13v2"/>', modulo: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>', menu: '<path d="M4 7h16M4 12h16M4 17h16"/>' };
+  agente: '<rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4M9 13v1.5M15 13v1.5M3 13v2M21 13v2"/>' };
 const icon = (n, p = I) => `<svg viewBox="0 0 24 24" aria-hidden="true">${p[n] || ''}</svg>`;
+// Los dibujos del riel: en pixeles sobre una grilla de 12, de la misma familia que el sol y la luna del interruptor de día y noche (/tema.js).
+// Cada uno se pinta dos veces: el canto, un pixel más abajo y más oscuro, y la cara encima. Eso y la tecla donde va apoyado le dan el relieve.
+const PIX = {
+  inicio: ['.....##.....', '....####....', '...######...', '..########..', '.##########.', '############', '..########..', '..###..###..', '..###..###..', '..###..###..', '..###..###..'],
+  flujos: ['.........###', '.....#######', '.....#...###', '.....#......', '###..#......', '######......', '###..#......', '.....#......', '.....#...###', '.....#######', '.........###'],
+  ejecuciones: ['......####..', '.....####...', '....####....', '...####.....', '..#########.', '.#########..', '.....####...', '....####....', '...####.....', '..####......', '.###........'],
+  agentes: ['.....##.....', '.....##.....', '.##########.', '############', '###..##..###', '###..##..###', '############', '############', '###......###', '############', '.##########.'],
+  modulos: ['....###.....', '....###.....', '.#########..', '.#########..', '.#########..', '.###########', '.###########', '.#########..', '.#########..', '.###...###..', '.###...###..'],
+  conexiones: ['...##..##...', '...##..##...', '...##..##...', '.##########.', '.##########.', '.##########.', '..########..', '...######...', '.....##.....', '.....##.....', '.....##.....'],
+  base: ['.##########.', '############', '.##########.', '............', '.##########.', '############', '.##########.', '............', '.##########.', '############', '.##########.'],
+  mas: ['#####..#####', '#####..#####', '#####..#####', '#####..#####', '............', '............', '#####..#####', '#####..#####', '#####..#####', '#####..#####', '............'],
+  salir: ['#######.....', '##..........', '##.....#....', '##.....##...', '##..#######.', '##..########', '##..#######.', '##.....##...', '##.....#....', '##..........', '#######.....'] };
+const pix = n => pix[n] ||= (() => { let d = ''; PIX[n].forEach((r, y) => { for (let x = 0; x < r.length; x++) if (r[x] === '#') { let w = 1; while (r[x + w] === '#') w++; d += `M${x} ${y}h${w}v1h-${w}z`; x += w - 1; } });
+  return `<svg class="pix" viewBox="0 0 12 12" aria-hidden="true" shape-rendering="crispEdges"><path class="canto" d="${d}" transform="translate(0 1)"/><path d="${d}"/></svg>`; })();
+// La tecla: el dibujo apoyado en una pieza con relieve. --c es su color de noche y --cd el de día; sin color queda gris (Más, Salir).
+const tinta = v => v?.[3] ? `--c:${v[3]};--cd:${v[4]}` : '';
+const tecla = (n, v, cl = '') => `<span class="tecla${cl ? ' ' + cl : ''}"${tinta(v) ? ` style="${tinta(v)}"` : ''}>${pix(n)}</span>`;
+const MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent), ATAJO = (MAC ? '⌘' : 'Ctrl ') + 'K';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const CFG = window.OLUMI_CONFIG, sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true } });
 const S = { d: null, vista: 'inicio', filtro: 'todo', cat: null, f: null, def: null, pub: null, sel: null, corrida: null, tab: 'dibujo', zoom: 1, mover: false, siguiendo: null, fq: '', fe: '', farch: false };
@@ -80,7 +98,9 @@ async function start() {
 }
 
 // Rutas: #flujos, #ejecuciones, #agentes, #modulos, #conexiones, #base, #flujo=<id>, #agente=<id|nuevo>. Sin nada: Inicio.
-const VISTAS = [['inicio', 'Inicio', 'inicio'], ['flujos', 'Flujos', 'dibujo'], ['ejecuciones', 'Ejecuciones', 'pulso'], ['agentes', 'Agentes', 'agente'], ['modulos', 'Módulos', 'modulo'], ['conexiones', 'Conexiones', 'enchufe'], ['base', 'Base', 'base']];
+// Cada sección: ruta, nombre, dibujo y su color (de noche y de día). Los colores son los de los grupos de bloques del editor, más el ámbar del sol.
+const VISTAS = [['inicio', 'Inicio', 'inicio', '#F0BE62', '#F59E0B'], ['flujos', 'Flujos', 'flujos', '#1FD1B2', '#0CB096'], ['ejecuciones', 'Ejecuciones', 'ejecuciones', '#FF8A3D', '#F2701D'], ['agentes', 'Agentes', 'agentes', '#A78BFA', '#8463EE'],
+  ['modulos', 'Módulos', 'modulos', '#F28DB2', '#E25C93'], ['conexiones', 'Conexiones', 'conexiones', '#4ADE80', '#1FAE5B'], ['base', 'Base', 'base', '#6AA8FF', '#3B82F0']];
 async function ruta() {
   const h = location.hash, id = (h.match(/flujo=([0-9a-f-]{36})/) || [])[1], ag = (h.match(/agente=([0-9a-f-]{36}|nuevo)/) || [])[1];
   document.body.classList.remove('open');
@@ -110,19 +130,20 @@ async function cargar(callado) {
   if (!S.f && !Ag.abierto() && !['ejecuciones', 'base'].includes(S.vista) && !document.querySelector('.menu-pop') && !document.activeElement?.closest('.filtros')) dibujar(); else pintarRiel();
 }
 
-// El riel de la izquierda (abajo en el teléfono): las secciones, la señal del motor, día o noche y salir.
+// El riel de la izquierda (abajo en el teléfono): las secciones como teclas, la señal del motor, día o noche y salir. Buscar va arriba, en cada pantalla.
 function pintarRiel() {
   const n = S.d?.aprobaciones?.length || 0, on = vivo(), rotas = S.d?.conexiones_rotas || 0;
-  $('#riel').innerHTML = `<a href="#" aria-label="Girvo, inicio" class="solo-compu" style="padding:0;width:auto;background:none"><img class="marca" src="/girvo/icono.svg" alt=""></a>
-    ${VISTAS.map(([k, t, ic], i) => `<a href="#${k === 'inicio' ? '' : k}" ${S.vista === k ? 'aria-current="page"' : ''} class="${i > 3 ? 'solo-compu' : ''}">${icon(ic)}${t}${k === 'inicio' && n ? `<i class="globo">${n}</i>` : k === 'conexiones' && rotas ? `<i class="globo" style="background:var(--deny);color:#fff">${rotas}</i>` : ''}</a>`).join('')}
-    <button class="item-riel solo-tel" data-act="mas-menu">${icon('menu')}Más</button>
-    <div class="abajo"><button class="item-riel" data-act="buscar-todo" title="Buscar (Ctrl o ⌘ + K)">${icon('lupa')}Buscar</button>
-      <span class="senal" title="${S.d?.motor ? 'Motor ' + esc(S.d.motor.version) + ' · ' + hace(S.d.motor.visto) : 'El motor no está instalado'}"><i class="luz${on ? ' late' : ''}" style="--c:${on ? 'var(--pass)' : 'var(--deny)'}"></i>${on ? 'Motor en línea' : 'Motor sin señal'}</span>
+  $('#riel').innerHTML = `<a href="#" aria-label="Girvo, inicio" class="marca-a solo-compu"><img class="marca" src="/girvo/icono.svg" alt=""></a>
+    ${VISTAS.map((v, i) => `<a href="#${v[0] === 'inicio' ? '' : v[0]}" ${S.vista === v[0] ? 'aria-current="page"' : ''} class="${i > 3 ? 'solo-compu' : ''}" style="${tinta(v)}">${tecla(v[2])}${v[1]}${v[0] === 'inicio' && n ? `<i class="globo">${n}</i>` : v[0] === 'conexiones' && rotas ? `<i class="globo rojo">${rotas}</i>` : ''}</a>`).join('')}
+    <button class="item-riel solo-tel" data-act="mas-menu" aria-haspopup="menu">${tecla('mas')}Más</button>
+    <div class="abajo"><span class="senal" title="${S.d?.motor ? 'Motor ' + esc(S.d.motor.version) + ' · ' + hace(S.d.motor.visto) : 'El motor no está instalado'}"><i class="luz${on ? ' late' : ''}" style="--c:${on ? 'var(--pass)' : 'var(--deny)'}"></i>${on ? 'Motor en línea' : 'Motor sin señal'}</span>
       <ut-tema clave="girvo.tema" auto chico></ut-tema>
-      <button class="item-riel" data-act="salir" style="padding:6px 0">${icon('salir')}Salir</button></div>`;
+      <button class="item-riel" data-act="salir">${tecla('salir', null, 'ch')}Salir</button></div>`;
 }
 const cabecera = () => '';   // (la usan las pantallas de agentes y módulos: el encabezado común ahora es el riel)
-const titulo = (t, sub, der = '') => `<header class="cab"><div><h1>${t}</h1>${sub ? `<p>${sub}</p>` : ''}</div><div class="der">${der}</div></header>`;
+// El buscador de arriba: la misma pieza que en Olumi (pastilla al centro con su atajo; en el teléfono, la lupa sola). Abre el buscador general.
+const buscador = () => `<button type="button" class="buscador" data-act="buscar-todo" aria-label="Buscar en Girvo" title="Buscar (${ATAJO} o /)">${icon('lupa')}<span>Buscar flujos, agentes, secciones…</span><kbd>${ATAJO}</kbd></button>`;
+const titulo = (t, sub, der = '') => `<header class="cab"><h1>${t}</h1>${buscador()}<div class="der">${der}</div>${sub ? `<p>${sub}</p>` : ''}</header>`;
 const estadoFlujo = f => `<span class="state" style="--c:${f.archivado ? 'var(--muted)' : !f.prendido ? 'var(--muted)' : f.modo === 'real' ? 'var(--pass)' : 'var(--warn)'}">${f.archivado ? 'Archivado' : !f.prendido ? 'Apagado' : f.modo === 'real' ? 'Funcionando' : 'En prueba'}</span>`;
 const avisoMotor = () => { const d = S.d; return vivo() ? '' : `<div class="aviso" style="margin-bottom:18px">${icon('alerta')}<div><b>${d.motor ? 'El motor no da señal' : 'El motor todavía no está instalado en el servidor'}</b><br><span class="note">${d.motor ? `La última vez fue ${hace(d.motor.visto)}. Lo que llega queda esperando en la cola y sigue cuando vuelva.` : 'Los flujos y los agentes ya se pueden ver, armar y cambiar. Cuando se instale, empiezan a correr y lo que hagan aparece acá.'}</span></div></div>`; };
 
@@ -191,9 +212,10 @@ function vistaFlujos() {
 function menu(boton, items) {
   document.querySelector('.menu-pop')?.remove();
   const m = document.createElement('div'); m.className = 'menu-pop'; m.setAttribute('role', 'menu');
-  m.innerHTML = items.filter(Boolean).map(x => x === '-' ? '<hr>' : `<button role="menuitem" class="${x.peligro ? 'peligro' : ''}" data-i="${items.indexOf(x)}">${icon(x.icono || 'sig')}${esc(x.t)}</button>`).join('');
+  m.innerHTML = items.filter(Boolean).map(x => x === '-' ? '<hr>' : `<button role="menuitem" class="${x.peligro ? 'peligro' : ''}" data-i="${items.indexOf(x)}">${x.tecla || icon(x.icono || 'sig')}${esc(x.t)}</button>`).join('');
   document.body.append(m);
-  const r = boton.getBoundingClientRect(); m.style.top = Math.min(innerHeight - m.offsetHeight - 10, r.bottom + 6) + scrollY + 'px'; m.style.left = Math.max(10, Math.min(innerWidth - m.offsetWidth - 10, r.right - m.offsetWidth)) + scrollX + 'px';
+  const r = boton.getBoundingClientRect(), abajo = r.bottom + 6 + m.offsetHeight <= innerHeight - 10;   // si abajo no entra, se abre hacia arriba (no tapa la barra del teléfono)
+  m.style.top = Math.max(10, abajo ? r.bottom + 6 : r.top - m.offsetHeight - 8) + scrollY + 'px'; m.style.left = Math.max(10, Math.min(innerWidth - m.offsetWidth - 10, r.right - m.offsetWidth)) + scrollX + 'px';
   m.onclick = ev => { const b = ev.target.closest('[data-i]'); if (!b) return; m.remove(); items[Number(b.dataset.i)].f(); };
   setTimeout(() => addEventListener('pointerdown', function f(ev) { if (!m.contains(ev.target)) { m.remove(); removeEventListener('pointerdown', f, true); } }, true), 0);
 }
@@ -368,16 +390,16 @@ const Ej = (() => {
 
 // ── Buscador general: Ctrl o ⌘ + K. Secciones, flujos, agentes y acciones ──
 const Cmd = (() => {
-  let L = [], i = 0;
-  const cosas = () => [...VISTAS.map(([k, t, ic]) => ({ t, ic, s: 'Sección', f: () => (location.hash = k === 'inicio' ? '' : k) })),
+  const cosas = () => [...VISTAS.map(v => ({ t: v[1], tecla: tecla(v[2], v, 'mini'), s: 'Sección', f: () => (location.hash = v[0] === 'inicio' ? '' : v[0]) })),
     { t: 'Nuevo flujo', ic: 'mas', s: 'Acción', f: () => { location.hash = 'flujos'; setTimeout(() => flujoNuevo(), 60); } }, { t: 'Nuevo agente', ic: 'mas', s: 'Acción', f: () => (location.hash = 'agente=nuevo') },
     ...(S.d?.flujos || []).filter(f => !f.archivado).map(f => ({ t: f.nombre, ic: 'dibujo', s: 'Flujo · ' + f.empresa, f: () => (location.hash = 'flujo=' + f.id) })),
     ...(S.d?.agentes || []).map(a => ({ t: a.nombre, ic: 'agente', s: 'Agente · ' + a.empresa, f: () => (location.hash = 'agente=' + a.id) }))];
   function pintar() { const q = sinTildes($('#cmd-q').value); L = cosas().filter(x => !q || sinTildes(x.t + ' ' + x.s).includes(q)).slice(0, 40); i = Math.min(i, Math.max(0, L.length - 1));
-    $('#cmd-l').innerHTML = L.map((x, k) => `<li role="option" data-k="${k}" aria-selected="${k === i}">${icon(x.ic)}${esc(x.t)}<small>${esc(x.s)}</small></li>`).join('') || '<li style="color:var(--muted);cursor:default">Nada con ese nombre</li>';
+    $('#cmd-l').innerHTML = L.map((x, k) => `<li role="option" data-k="${k}" aria-selected="${k === i}">${x.tecla || icon(x.ic)}<span>${esc(x.t)}</span><small>${esc(x.s)}</small></li>`).join('') || '<li class="vacio">Nada con ese nombre</li>';
     $('#cmd-l [aria-selected=true]')?.scrollIntoView({ block: 'nearest' }); }
-  const cerrar = () => $('#cmd').classList.remove('on');
-  function abrir() { if (!S.d) return; $('#cmd').classList.add('on'); $('#cmd-q').value = ''; i = 0; pintar(); $('#cmd-q').focus(); }
+  let L = [], i = 0, antes = null;   // antes: dónde estaba el foco, para devolverlo al cerrar
+  const cerrar = () => { $('#cmd').classList.remove('on'); if (antes?.isConnected) antes.focus({ preventScroll: true }); else $('#cmd-q').blur(); antes = null; };
+  function abrir() { if (!S.d) return; antes = document.activeElement; $('#cmd').classList.add('on'); $('#cmd-q').value = ''; i = 0; pintar(); $('#cmd-q').focus(); }
   const ir = k => { const x = L[k]; if (!x) return; cerrar(); x.f(); };
   addEventListener('DOMContentLoaded', () => {
     $('#cmd-q').addEventListener('input', () => { i = 0; pintar(); });
@@ -405,7 +427,7 @@ document.addEventListener('click', async ev => {
   if (a === 'recargar') cargar();
   if (a === 'salir') sb.auth.signOut().then(() => { S.d = null; gate(); });
   if (a === 'buscar-todo') Cmd.abrir();
-  if (a === 'mas-menu') menu(t, [...VISTAS.slice(4).map(([k, tt, ic]) => ({ t: tt, icono: ic, f: () => (location.hash = k) })), { t: 'Buscar', icono: 'lupa', f: Cmd.abrir }, '-',
+  if (a === 'mas-menu') menu(t, [...VISTAS.slice(4).map(v => ({ t: v[1], tecla: tecla(v[2], v, 'mini'), f: () => (location.hash = v[0]) })), '-',
     { t: document.documentElement.dataset.theme === 'light' ? 'Pasar a noche' : 'Pasar a día', icono: 'reloj', f: () => { const m = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'; try { localStorage.setItem('girvo.tema', m); } catch { /* sin permiso */ } document.documentElement.dataset.theme = m; } },
     { t: 'Salir', icono: 'salir', f: () => sb.auth.signOut().then(() => gate()) }]);
   if (a === 'menu-flujo' && f) menuFlujo(t, f);
@@ -422,6 +444,7 @@ document.addEventListener('click', async ev => {
 document.addEventListener('keydown', ev => {
   if ((ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === 'k') { ev.preventDefault(); Cmd.abierto() ? Cmd.cerrar() : Cmd.abrir(); }
   if (ev.key === 'Escape' && Cmd.abierto()) { ev.stopImmediatePropagation(); Cmd.cerrar(); }
+  if (ev.key === '/' && !ev.metaKey && !ev.ctrlKey && !ev.altKey && !Cmd.abierto() && !ev.target.closest?.('input,textarea,select,[contenteditable]') && !document.body.classList.contains('open')) { ev.preventDefault(); Cmd.abrir(); }
   if (ev.key === 'Enter' && ev.target.matches?.('[data-act=corrida-abrir]')) Ej.abrir(ev.target.dataset.id);
 }, true);
 addEventListener('hashchange', () => { if (S.f && typeof hayCambiosSinGuardar === 'function' && hayCambiosSinGuardar() && !location.hash.includes(S.f.id)) { /* el borrador ya está guardado o se guarda al salir */ guardarBorrador(true); } ruta(); });
