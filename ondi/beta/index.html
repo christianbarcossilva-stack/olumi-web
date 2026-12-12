@@ -620,7 +620,7 @@ main.mherr{padding-bottom:16px}main.mherr .wrap{gap:12px}
 #infprint{display:none}
 @media print{html.imprime body > *:not(#infprint){display:none!important}html.imprime #infprint{display:block}html.imprime,html.imprime body{background:#fff!important}html.imprime .inf{box-shadow:none;border-radius:0;padding:0}html.imprime .inf-g{max-height:45mm}html.imprime .inf-t tr{break-inside:avoid}@page{margin:14mm}}
 </style>
-<script src="../../idiomas.js?v=2" data-app="ondi" data-v="4"></script>
+<script src="../../idiomas.js?v=2" data-app="ondi" data-v="5"></script>
 <script src="../../tema.js?v=2"></script>
 <script src="../../sonido.js?v=1"></script>
 </head>
@@ -1545,7 +1545,7 @@ const SCV = { v: null };
 function scannerHero() { const ua = navigator.userAgent, movil = /iPhone|iPad|iPod|Android/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), mac = !movil && /Mac/i.test(navigator.platform || ua), D = '../scanner/descargas/';
   if (SCV.v === null) { SCV.v = ''; fetch(D + 'version.json', { cache: 'no-store' }).then(r => r.json()).then(j => { SCV.v = j.version || ''; const e = $('#scver'); if (e && SCV.v) e.textContent = 'Versión ' + SCV.v; }).catch(() => {}); }
   const bW = `<a class="btn${!mac && !movil ? ' pri' : ''}" href="${D}OndiScanner.exe" download>Bajar para Windows</a>`, bM = `<a class="btn${mac ? ' pri' : ''}" href="${D}OndiScanner-Mac.zip" download>Bajar para Mac</a>`;
-  const usos = [[IC.radar, 'Recorre la red del cliente', 'Quién responde, la marca por la MAC y qué servicios tiene abiertos. Lo que encuentra se suma al cliente con un toque.'], [IC.ondas, 'Mide el wifi caminando', 'Toma la señal punto por punto y arma el mapa de calor sobre el plano.']];
+  const usos = [[IC.radar, 'Recorre la red del cliente', 'Quién responde, la marca por la MAC y qué servicios tiene abiertos. Lo que encuentra se suma al cliente con un toque.'], [IC.ondas, 'Mide el wifi caminando', 'Le pasa la señal a Ondi Wifi punto por punto, para ver lo medido sobre el plano.']];
   return `<section class="schero"><div class="schero-t"><div class="schero-n"><span class="schero-ic">${IC.radar}</span><div><h2>Ondi Scanner</h2><small id="scver">${SCV.v ? 'Versión ' + esc(SCV.v) : 'Para Windows y Mac'}</small></div></div>
     <p class="schero-p">El programa gratis para la laptop del técnico. El navegador solo no puede recorrer la red del cliente ni leer el wifi: Ondi Scanner sí, y le pasa todo a Ondi. Se baja una vez y no se instala nada.</p>
     <ul class="schero-u">${usos.map(([i, t, d]) => `<li>${i}<span><b>${t}</b>${d}</span></li>`).join('')}</ul>
