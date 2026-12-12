@@ -1,8 +1,8 @@
 /* Ondi Cámaras · el plano: dibujo, herramientas y arrastres. Todo en metros; la vista pasa de metros a píxeles de pantalla.
    Convenciones de los editores conocidos: rueda = zoom, espacio o botón del medio = mover la vista, dos dedos = zoom y
    mover, Mayús = suma a la selección y endereza ángulos, Alt = sin imán. */
-import { DORI, RAD } from './optica.js';
-import { cobertura, bordes, esquinas, dentro, resumenArea } from './cobertura.js';
+import { DORI, RAD, ppmEn, pose as poseDe } from './optica.js';
+import { cobertura, bordes, esquinas, dentro, resumenArea, nivelEn as nivelCob } from './cobertura.js';
 import { camaraNueva, lenteDe, datosCam, nid, TIPOS_OBST, PERSONAS, VEHICULOS, patente, grados } from './estado.js';
 
 const TAU = Math.PI * 2;
@@ -383,5 +383,6 @@ export function crearPlano(canvas, api) {
   tema();
   return { pedir, ajustar, zoomEn, invalidar, setHerr, get herr() { return herr; }, get vista() { return V; }, set vista(v) { V = v; pedir(); }, tema, borrarSel, empujar, girar, duplicar, escapar, terminarPared,
     set espacio(v) { espacio = v; canvas.className = v ? 'c-mano' : herr === 'sel' ? '' : herr === 'mano' ? 'c-mano' : 'c-cruz'; }, get medida() { return medida; }, set medida(v) { medida = v; pedir(); },
-    cobDe, centrarEn, verTodo, tiempos: TIEMPOS, ponerEn, imagenPNG, miniatura, programarResumen, aM, X, Y, mira, get ancho() { return W; }, get alto() { return H; } };
+    cobDe, centrarEn, verTodo, tiempos: TIEMPOS, ponerEn,
+    nivelEn(c, x, y) { const v = COB.get(c.id); if (!v) return null; const nv = nivelCob(v.cob, x, y), q = [x, P().analisis, y]; return { nivel: nv, ppm: ppmEn(lenteDe(c), poseDe(c), q) }; }, imagenPNG, miniatura, programarResumen, aM, X, Y, mira, get ancho() { return W; }, get alto() { return H; } };
 }

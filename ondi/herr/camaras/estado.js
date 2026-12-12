@@ -49,7 +49,7 @@ export function proyectoEjemplo() {
   C({ nombre: 'CAM 5 · Oficina', x: 4.5, y: 20.6, alto: 2.7, rumbo: -38, incl: 25, modelo: 'unv-3614sb-adf-km-i0', f: 2.8 });
   P.sig.cam = 6;
   const Pe = (x, y, rumbo, modelo, pose) => P.personas.push({ id: nid('h'), nombre: 'Persona ' + P.sig.per++, x, y, rumbo, modelo, pose });
-  Pe(19.2, 26.5, -88, 'of-m5', 'camina'); Pe(12.5, 11.3, 200, 'tec-h', 'parado'); Pe(31.5, 25.5, -150, 'of-h7', 'parado');
+  Pe(19.2, 26.5, -88, 'of-m5', 'camina'); Pe(12.5, 11.3, 200, 'tec-h', 'parado'); Pe(31.5, 25.5, -44, 'of-h7', 'parado');
   const V = (x, y, rumbo, modelo, color) => P.vehiculos.push({ id: nid('v'), nombre: 'Vehículo ' + P.sig.veh++, x, y, rumbo, modelo, patente: patente(), color });
   V(26, 26.3, -90, 'eq7', '#c8ccd2'); V(40.5, 27.2, -64, 'suv', '#2b3440');
   P.vehiculos[0].patente = 'SBT 4827'; P.vehiculos[1].patente = 'SCA 3051';
