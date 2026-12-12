@@ -16,8 +16,8 @@
 import { THREE, crearMotor } from './nucleo.js?v=24';
 import { TIPOS, GRUPOS, armarPieza, centro, altoDe, matSuelo, matAgua, andenesDe, nivelesDe, rampasDe, ABERTURAS, areaSig, ACCESOS, ACC, CERRADURAS, claseAcceso, colorAcceso, AMB, cotaEn, cajones, ALTO_PLANTA, altoPlanta, nivelDe, NOM_PLANTA, postesDe, uRack, U_RACK, muebleCaja, MUEBLE_PARED, mueblesListos } from './piezas.js?v=116';
 import { ve, dominio, DOMINIOS } from '../plano.js?v=3';
-import { svg } from './iconos.js?v=6';
-import { inspector } from './inspector.js?v=15';
+import { svg } from './iconos.js?v=7';
+import { inspector } from './inspector.js?v=16';
 import { construir } from './construir.js?v=84';
 import { juego } from './juego.js?v=10';
 import { recorrer } from './recorrer.js?v=31';

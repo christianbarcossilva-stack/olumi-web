@@ -20,9 +20,6 @@ const css = `
 .hay{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
 .hay b{font-weight:600}.hay .dot{width:9px;height:9px;border-radius:50%;background:var(--muted)}.hay .dot.ok{background:var(--ok)}.hay .dot.no{background:var(--crit)}
 .hay form{display:flex;gap:8px;align-items:center}.hay input{width:110px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-family:var(--f-mono);letter-spacing:.12em}
-.hterm{background:#0e1418;color:#d5e6dc;font-family:var(--f-mono);font-size:13px;line-height:1.5;border-radius:12px;padding:12px 14px;height:min(52vh,440px);overflow:auto;white-space:pre-wrap;word-break:break-word}
-.hterm .ok{color:#7fe0a5}.hterm .no{color:#ff8f8f}.hterm .yo{color:#7fd3ef}.hterm .tn{color:#8a9aa5}
-.hin{display:flex;gap:8px;margin-top:8px}.hin input{flex:1;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-family:var(--f-mono)}
 .hchips{display:flex;flex-wrap:wrap;gap:6px}.hchips button{border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:5px 11px;font-size:13px;font-family:var(--f-mono);color:var(--muted)}
 .hchips button:hover{color:var(--ink);border-color:var(--accent)}
 .hprog{height:6px;border-radius:3px;background:var(--sunken);overflow:hidden}.hprog i{display:block;height:100%;background:var(--accent);transition:width .2s}
@@ -98,52 +95,6 @@ function ayHtml(para) {
     <form data-hf="aycod"><input id="aycod" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="000000" aria-label="Código de emparejado"><button class="btn sm pri" type="submit">Conectar</button></form></div>`;
   const R = AY.est.redes && AY.est.redes[0];
   return `<div class="hay"><span class="dot ok"></span><b>Ondi Scanner conectado</b><span class="muted">${esc(AY.est.equipo || '')} · ${esc(AY.est.so || '')}${R ? ' · ' + esc(R.ip) : ''}</span><span class="grow" style="flex:1"></span><button class="btn sm" data-h="ayoff">Desconectar</button></div>`; }
-
-/* ======================================================================
-   Consola
-   ====================================================================== */
-const CO = { lineas: [{ c: 'tn', t: 'Consola de Ondi. Escribí «ayuda» para ver los comandos.\n' }], hist: JSON.parse(ls.get('ondi.tec.hist') || '[]'), hi: -1, corre: null };
-const ALIAS = { ping: 'ping', traza: 'traza', tracert: 'traza', traceroute: 'traza', dns: 'dns', nslookup: 'dns', ip: 'ip', ipconfig: 'ip', ifconfig: 'ip', arp: 'arp', puerto: 'puerto', telnet: 'puerto', wifi: 'wifi' };
-const AYUDA = `Comandos:
-  ping <dirección> [cantidad]   ej. ping 8.8.8.8 10 (con -t, 100 veces)
-  traza <dirección>   el camino hasta un equipo (tracert)
-  dns <nombre>   a qué IP apunta un nombre (nslookup)
-  puerto <dirección> <número>   si un puerto responde
-  ip   las placas de red de esta compu
-  arp   los equipos que esta compu vio en la red
-  wifi   la señal del wifi de esta compu
-  limpiar   borra la pantalla
-Flechas ↑ ↓: comandos anteriores. Parar (o Ctrl+C) corta el comando.
-`;
-function colorDe(t) { return /TTL=|tiempo=|time=|bytes from|abierto|Respuesta desde/i.test(t) ? 'ok' : /agotado|timed out|inaccesible|unreachable|no se pudo|could not|desconocido|100% (packet )?loss|cerrado|sin respuesta|Error/i.test(t) ? 'no' : ''; }
-function coPintar() { const el = $('#hterm'); if (!el) return;
-  el.innerHTML = CO.lineas.map(l => `<span class="${l.c || colorDe(l.t)}">${esc(l.t)}</span>`).join(''); el.scrollTop = el.scrollHeight;
-  const b = $('#hcorrer'); if (b) { b.textContent = CO.corre ? 'Parar' : 'Correr'; b.classList.toggle('danger', !!CO.corre); } }
-function coAgregar(t, c) { const L = CO.lineas, partes = t.split(/(?<=\n)/);
-  for (const p of partes) { const u = L[L.length - 1]; if (u && !c && !u.c && !u.t.endsWith('\n')) u.t += p; else L.push({ t: p, c }); }
-  if (L.length > 2000) L.splice(0, L.length - 2000); coPintar(); }
-async function coCorrer(txt) {
-  txt = txt.trim(); if (!txt) return;
-  CO.hist = [txt, ...CO.hist.filter(x => x !== txt)].slice(0, 40); CO.hi = -1; ls.set('ondi.tec.hist', JSON.stringify(CO.hist));
-  coAgregar('ondi> ' + txt + '\n', 'yo');
-  const [w, ...resto] = txt.split(/\s+/), cm = w.toLowerCase();
-  if (cm === 'limpiar' || cm === 'cls' || cm === 'clear') { CO.lineas = []; coPintar(); return; }
-  if (cm === 'ayuda' || cm === 'help' || cm === '?') { coAgregar(AYUDA, 'tn'); return; }
-  const c = ALIAS[cm]; if (!c) { coAgregar('No conozco «' + w + '». Escribí ayuda.\n', 'no'); return; }
-  if (!ayListo()) { coAgregar('Falta Ondi Scanner abierto y emparejado en esta compu (arriba están los pasos).\n', 'no'); return; }
-  let a = resto.filter(x => !/^-/.test(x)).join(' '), n = 4; const nn = txt.match(/\s(?:-n|-c)\s*(\d+)/) || (c === 'ping' && resto[1] && /^\d+$/.test(resto[1]) ? [0, resto[1]] : null);
-  if (c === 'ping') { if (nn) n = +nn[1]; if (/\s-t\b/.test(txt)) n = 100; a = resto[0] || ''; }
-  if (['ping', 'traza', 'dns', 'puerto'].includes(c) && !a) { coAgregar('Falta la dirección. Ej.: ' + c + ' 8.8.8.8' + (c === 'puerto' ? ' 443' : '') + '\n', 'no'); return; }
-  const ac = new AbortController(); CO.corre = ac; coPintar();
-  try { await ayPost('/cmd', { c, a, n }, t => coAgregar(t), ac.signal); }
-  catch (e) { if (e.name !== 'AbortError') coAgregar((/Failed to fetch|NetworkError|Load failed/.test(e.message) ? 'Se cortó la conexión con Ondi Scanner. ¿Sigue abierta su ventana?' : e.message) + '\n', 'no'); else coAgregar('^C cortado\n', 'tn'); }
-  CO.corre = null; coPintar(); if (AY.est && !AY.est.emparejado) montar(); }
-function consolaHtml() {
-  const ch = ['ping 8.8.8.8', 'ping 192.168.1.1', 'traza google.com', 'dns unitytech.uy', 'puerto 192.168.1.64 554', 'ip', 'arp', 'wifi'];
-  return `<div class="hwrap">${ayHtml('La consola')}
-    <div class="card pad"><div class="hchips" style="margin-bottom:10px">${ch.map(x => `<button data-hc="${esc(x)}">${esc(x)}</button>`).join('')}</div>
-      <div class="hterm" id="hterm" role="log" aria-live="polite"></div>
-      <form class="hin" data-hf="cmd"><input id="hcmd" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ping 8.8.8.8" aria-label="Comando"><button class="btn pri" id="hcorrer" type="submit">Correr</button></form></div></div>`; }
 
 /* ======================================================================
    Escaneo de red
@@ -855,12 +806,11 @@ function montar(app) { if (app) A = app;
   const box = $('#herbox'); if (!box) return; const t = box.dataset.h; actual = t;
   if (t === 'escaneo' && traerPend && ayListo() && !ES.corre) { traerPend = false; esTraer(); return; }
   if (t !== 'calor' && CAM.activo) camTerminar();
-  if ((t === 'consola' || t === 'escaneo' || t === 'calor') && AY.est === undefined) ayHola().then(() => montar());
+  if ((t === 'escaneo' || t === 'calor') && AY.est === undefined) ayHola().then(() => montar());
   if ((t === 'wifi' || t === 'calor') && EST[t].lista === null && A.SB) { EST[t].lista = []; estListar(t); }
   if (t === 'calor' && EST.wifi.lista === null && A.SB) { EST.wifi.lista = []; estListar('wifi'); }
   const ae = document.activeElement, foco = ae && box.contains(ae) && ae.id ? [ae.id, ae.selectionStart, ae.selectionEnd] : null;
-  box.innerHTML = t === 'consola' ? consolaHtml() : t === 'escaneo' ? escaneoHtml() : t === 'wifi' || t === 'calor' ? lienzoHtml(LZ[t]) : t === 'camaras' ? camHtml() : '';
-  if (t === 'consola') coPintar();
+  box.innerHTML = t === 'escaneo' ? escaneoHtml() : t === 'wifi' || t === 'calor' ? lienzoHtml(LZ[t]) : t === 'camaras' ? camHtml() : '';
   if (t === 'wifi' || t === 'calor') { lienzoEventos(LZ[t]); dibujar(LZ[t], true); if (CAM.activo) camEstado(); }
   if (t === 'camaras') CA.lista.slice(0, CA.comparar ? 2 : 1).forEach((_, i) => camPintar(i));
   if (foco) { const e = document.getElementById(foco[0]); if (e) { e.focus(); try { if (foco[1] != null) e.setSelectionRange(foco[1], foco[2]); } catch (_) {} } }
@@ -869,10 +819,8 @@ let tml = 0; function montarLuego() { clearTimeout(tml); tml = setTimeout(montar
 const escalar = (L, f2) => { const sc = q => { q.x *= f2; q.y *= f2; }; L.aps.forEach(sc); L.puntos.forEach(sc); L.paredes.forEach(w => { w.a = [w.a[0] * f2, w.a[1] * f2]; w.b = [w.b[0] * f2, w.b[1] * f2]; }); };
 
 function enganchar(box) {
-  box.addEventListener('click', async e => { const b = e.target.closest('[data-h],[data-hc],[data-hherr],[data-hband],[data-hver],[data-hz],[data-hsel],[data-hping],[data-hadd],[data-hcopia]'); if (!b || !box.contains(b)) return; const L = LZ[actual];
+  box.addEventListener('click', async e => { const b = e.target.closest('[data-h],[data-hherr],[data-hband],[data-hver],[data-hz],[data-hsel],[data-hadd],[data-hcopia]'); if (!b || !box.contains(b)) return; const L = LZ[actual];
     if (b.dataset.hcopia) { try { await navigator.clipboard.writeText(b.dataset.hcopia); A.toast('Copiado. Pegalo en la Terminal y apretá Enter'); } catch (er) { A.toast('Seleccioná el texto y copialo a mano'); } return; }
-    if (b.dataset.hc) { const i = $('#hcmd'); if (i) { i.value = b.dataset.hc; i.focus(); } return; }
-    if (b.dataset.hping) { A.S.htab = 'consola'; A.render(); setTimeout(() => coCorrer('ping ' + b.dataset.hping), 50); return; }
     if (b.dataset.hadd) { esAgregar(b.dataset.hadd); return; }
     if (b.dataset.hherr) { if (CAM.activo && b.dataset.hherr !== 'caminar') camTerminar(); L.herr = b.dataset.hherr; L.trazo = null; L.escala = null; montar(); return; }
     if (b.dataset.hband) { L.banda = b.dataset.hband; L.cambio = true; montar(); return; }
@@ -902,15 +850,11 @@ function enganchar(box) {
     if (h === 'medirv' && L.sel && !L.midiendo) { const p = L.sel.o; L.midiendo = true; ladoPintar(L); try { const r = await medirVel(); p.mbps = Math.round(r.mbps * 10) / 10; p.ms = Math.round(r.ms); } catch (er) { A.toast('No se pudo medir: ¿hay conexión?'); } L.midiendo = false; L.cambio = true; dibujar(L, true); return; }
   });
   box.addEventListener('submit', async e => { const f = e.target.closest('[data-hf]'); if (!f) return; e.preventDefault(); const k = f.dataset.hf;
-    if (k === 'cmd') { const i = $('#hcmd'); if (CO.corre) { CO.corre.abort(); return; } const v = i.value; i.value = ''; coCorrer(v); return; }
     if (k === 'aycod') { const v = ($('#aycod').value || '').replace(/\D/g, ''); if (v.length !== 6) { A.toast('Son 6 números'); return; } AY.cod = v; ls.set('ondi.tec.cod', v); await ayHola(); if (!AY.est || !AY.est.emparejado) A.toast('Ese código no coincide con el de la ventana de Ondi Scanner'); montar(); return; }
     if (k === 'scan') { esCorrer(); return; }
     if (k === 'escala') { const L = LZ[actual], v = parseFloat(String($('#hlesc').value).replace(',', '.')); if (!(v > 0) || !L.escala) return; const f2 = v / L.escala;
       L.anchoM *= f2; L.altoM *= f2; escalar(L, f2);
       L.escala = null; L.trazo = null; L.herr = L.tipo === 'wifi' ? 'pared' : ayListo() ? 'caminar' : 'medir'; L.cambio = true; L.z = 1; L.ox = L.oy = null; montar(); A.toast(`Listo: el plano mide ${dec(L.anchoM)} × ${dec(L.altoM)} m`); } });
-  box.addEventListener('keydown', e => { if (e.target.id !== 'hcmd') return;
-    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); CO.hi = clamp(CO.hi + (e.key === 'ArrowUp' ? 1 : -1), -1, CO.hist.length - 1); e.target.value = CO.hi < 0 ? '' : CO.hist[CO.hi]; }
-    else if (e.key === 'c' && e.ctrlKey && CO.corre) { e.preventDefault(); CO.corre.abort(); } });
   box.addEventListener('input', e => { const t = e.target, L = LZ[actual];
     if (t.id === 'hesq') { ES.q = t.value; montarLuego(); return; }
     if (t.dataset.cc) { const w = t.closest('[data-hcam]'), i = +w.dataset.hcam, c = CA.lista[i], k = t.dataset.cc; if (t.type === 'range') { c[k] = +t.value; const lab = t.parentElement; lab.firstChild.textContent = { alt: 'Altura de la cámara · ', dist: 'Distancia a la persona · ', f: 'Lente · ' }[k] + dec(c[k]) + (k === 'f' ? ' mm' : ' m'); camPintar(i); } return; }

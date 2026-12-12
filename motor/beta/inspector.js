@@ -3,7 +3,7 @@
 // rayos X o contorno, puertas y chapas que se sacan, etiquetas con línea a cada equipo, el riel de U con la ficha del equipo, calor por consumo
 // y el armado paso a paso. La app le pasa datos por host.eqVivo(cid, iid) (en vivo) y host.verDoc(cid, iid) (abrir la documentación).
 import * as THREE from 'three';
-import { svg } from './iconos.js?v=6';
+import { svg } from './iconos.js?v=7';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const CUBO_ARISTAS = new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1)), ARISTAS = new WeakMap();
@@ -49,7 +49,7 @@ export function inspector(K) {
         <section><div class="ins-h"><span>Cámara</span></div><div class="ins-cams">${cam6.map(([k, n]) => `<button data-cam="${k}">${n}</button>`).join('')}</div></section>
         <section><div class="ins-h"><span>Vista</span></div><div class="ins-seg" role="group" aria-label="Cómo se ve">${[['solido', 'Sólido'], ['rayos', 'Rayos X'], ['aristas', 'Contorno']].map(([k, n]) => `<button data-modo="${k}" aria-pressed="${k === 'solido'}">${svg(k, 16)}<span>${n}</span></button>`).join('')}</div></section>
         <section id="insCerr"><div class="ins-h"><span>Puertas y chapas</span></div><div class="ins-sws"></div></section>
-        <section><div class="ins-h"><span>Capas</span></div><div class="ins-sws">${[['etq', 'Etiquetas', 'etiqueta'], ['cables', 'Cables', 'cable'], ['calor', 'Calor por consumo', 'calor'], ['piso', 'Piso técnico', 'capas'], ['bandeja', 'Bandeja portacables', 'cable'], ['aislar', 'Solo la sala del rack', 'rack']].map(([k, n, ic]) => `<label class="ins-sw">${svg(ic, 16)}<span>${n}</span><input type="checkbox" data-capa="${k}"><i aria-hidden="true"></i></label>`).join('')}</div>
+        <section><div class="ins-h"><span>Capas</span></div><div class="ins-sws">${[['etq', 'Etiquetas', 'etiqueta'], ['cables', 'Cables', 'cable'], ['calor', 'Calor por consumo', 'calor'], ['piso', 'Piso técnico', 'capas'], ['bandeja', 'Bandeja portacables', 'cable'], ['aislar', 'Solo la sala del rack', 'rack']].map(([k, n, ic]) => `<label class="ins-sw">${svg(ic, 16)}<span>${n}</span><input type="checkbox" data-capa="${k}"><i aria-hidden="true"></i></label>`).join('')}${window.UTsonido ? `<label class="ins-sw">${svg('sonido', 16)}<span>Sonidos al editar</span><input type="checkbox" data-snd${window.UTsonido.on() ? ' checked' : ''}><i aria-hidden="true"></i></label>` : ''}</div>
           <div class="ins-h ins-h3"><span>Etiquetas que se ven</span></div><div class="ins-cats" id="insCats" role="group" aria-label="Etiquetas por tipo"></div></section></aside>
       <aside class="ins-der ins-p" aria-label="Equipos"><div class="ins-pest" data-p="equipos"><div class="ins-h"><span id="insEqT">Equipos</span><small id="insOc"></small></div><div class="ins-riel" id="insRiel" role="listbox" aria-label="Equipos"></div><div class="ins-ficha" id="insFicha"></div></div><div class="ins-pest ins-tabc" id="insTabC" hidden></div></aside>
       <div class="ins-ley ins-p" id="insLey" hidden><span>Frío</span><i></i><span>Caliente</span><small>estimado por consumo de cada equipo</small></div>
@@ -155,8 +155,9 @@ export function inspector(K) {
   // ---------- armado paso a paso: los equipos entran de abajo para arriba y después se tiran los cables ----------
   function armadoEn(t) { I.t = t; const L = I.eqs.slice().sort((a, b) => (doc(b).u || 0) - (doc(a).u || 0)), N = Math.max(1, L.length), ease = x => 1 - Math.pow(1 - x, 3);
     L.forEach((pan, k) => { const q = doc(pan), s0 = (k / N) * 0.68, k1 = Math.max(0, Math.min(1, (t - s0) / Math.max(0.06, 0.68 / N * 2.2))), ge = I.EG && I.EG.get(q.iid), o = ge || pan, base = I.pos.get(o) || new THREE.Vector3();
-      o.visible = k1 > 0; o.position.copy(base); if (k1 < 1) o.position.z += (q.sgn || 1) * (1 - ease(k1)) * 0.55; });
-    const C = I.cables, nC = C.length; C.forEach((m, i) => { const on = t >= 0.7 + 0.3 * (i / Math.max(1, nC)); m.userData._arm = on; m.visible = on && I.capas.cables; });
+      o.visible = k1 > 0; o.position.copy(base); if (k1 < 1) o.position.z += (q.sgn || 1) * (1 - ease(k1)) * 0.55;
+      const S = I.armS || (I.armS = new Set()); if (k1 < 1) S.delete(q.iid); else if (!S.has(q.iid)) { S.add(q.iid); if (I.anim) snd('equipo', (q.U || 1) > 2 ? 0.8 : 0.95 + (k % 3) * 0.06); } });
+    const C = I.cables, nC = C.length; C.forEach((m, i) => { const on = t >= 0.7 + 0.3 * (i / Math.max(1, nC)); if (on && !m.userData._arm && I.anim && i % 2 === 0) snd('cable'); m.userData._arm = on; m.visible = on && I.capas.cables; });
     if (I.marco) I.marco.visible = t >= 0.999; for (const m of I.calorM || []) m.visible = t >= 0.999;
     const r = $('#insT'); if (r && document.activeElement !== r) r.value = Math.round(t * 1000); $('#insPct').textContent = Math.round(t * 100) + '%'; motor.dirty = true; }
   function armar() { if (I.anim) { I.anim = null; botonArmar(); return; } const dur = Math.min(16, Math.max(5, I.eqs.length * 0.55 + 3)); I.anim = { t0: performance.now(), de: I.t >= 0.999 ? 0 : I.t, dur }; if (I.anim.de === 0) armadoEn(0); camara('iso'); botonArmar(); }
@@ -305,11 +306,12 @@ export function inspector(K) {
     const r = mas.getBoundingClientRect(), B = I.el.getBoundingClientRect(); m.style.top = (r.bottom - B.top + 8) + 'px'; m.style.left = Math.max(8, Math.min(r.right - B.left - m.offsetWidth, B.width - m.offsetWidth - 8)) + 'px'; }
   // ---------- mover equipos de U (en el 3D o en la lista) ----------
   // La app guarda el cambio (host.moverEq) y la maqueta rearma el rack (K.rehacerDoc); acá se valida que entre y se puede deshacer.
+  const snd = (n, k) => { try { if (window.UTsonido) window.UTsonido.tocar(n, k); } catch (er) {} };
   function aviso(t) { let d = $('.ins-aviso'); if (!t) { if (d) d.remove(); return; } if (!d) { d = document.createElement('div'); d.className = 'ins-aviso ins-p'; d.setAttribute('role', 'status'); I.el.appendChild(d); } d.textContent = t; clearTimeout(I.avT); I.avT = setTimeout(() => { if (d.isConnected && !I.mover) d.remove(); }, 4200); }
   function choque(e, u) { const q = I.rackU, n = e.U || 1; if (!q) return 'No es un rack'; if (u < 1) return `Más arriba no hay lugar: está en la U${q.cap}`; if (u + n - 1 > q.cap) return `No entra: el rack tiene ${q.cap} U`;
     for (const m of I.eqs) { const d = doc(m); if (d.iid === e.iid || !d.u) continue; const dn = d.U || 1; if (u <= d.u + dn - 1 && d.u <= u + n - 1 && (d.comp || e.comp || (d.sgn || 1) === (e.sgn || 1))) return `Ahí está ${d.nom} (${uTx(d.u, dn)})`; } return ''; }
-  function moverA(iid, u, sinHecho) { const m = I.eqs.find(x => doc(x).iid === iid); if (!m) return false; const e = doc(m); if (u === e.u) return false; const no = choque(e, u); if (no) { aviso(no); return false; }
-    let r = null; try { r = K.host.moverEq(e.cid, iid, u); } catch (er) { r = (er && er.message) || 'No se pudo mover'; } if (r !== true) { aviso(typeof r === 'string' ? r : 'No se pudo mover'); return false; }
+  function moverA(iid, u, sinHecho) { const m = I.eqs.find(x => doc(x).iid === iid); if (!m) return false; const e = doc(m); if (u === e.u) return false; const no = choque(e, u); if (no) { snd('no'); aviso(no); return false; }
+    let r = null; try { r = K.host.moverEq(e.cid, iid, u); } catch (er) { r = (er && er.message) || 'No se pudo mover'; } if (r !== true) { snd('no'); aviso(typeof r === 'string' ? r : 'No se pudo mover'); return false; } snd('equipo', (e.U || 1) > 2 ? 0.8 : 1);
     if (!sinHecho) { (I.hecho = I.hecho || []).push({ iid, de: e.u, a: u }); I.rehecho = []; } pilas();
     I.sel = iid; if (K.rehacerDoc) K.rehacerDoc(I.p.id); aviso(`${e.nom}: de ${uTx(e.u, e.U || 1)} a ${uTx(u, e.U || 1)}`); return true; }
 
@@ -340,12 +342,12 @@ export function inspector(K) {
     if (pb.split(':')[0] === pa.split(':')[0]) return; C.A = nA; C.sug = sigLibre(pb); C.seguir = true; }
   // tocar una boca verde (con cable) la elige, aunque haya otra elegida: así se ve a dónde va y se puede sacar (Christian, 9/12: «cómo borro cables»)
   function tocarBoca(k) { const C = I.con; C.U = usadas(); if (!C.A || (C.U.has(k) && C.A !== k)) { C.A = k; C.sug = null; C.seguir = false; pintarMarcas(); panelCon(); return; } if (C.A === k) { C.A = null; C.sug = null; C.seguir = false; pintarMarcas(); panelCon(); return; }
-    if (k.split(':')[0] === C.A.split(':')[0] && esPatch(k.split(':')[0])) { aviso('Las dos puntas son de la misma patchera: tocá un puerto del switch o de otra patchera'); return; }
+    if (k.split(':')[0] === C.A.split(':')[0] && esPatch(k.split(':')[0])) { snd('no'); aviso('Las dos puntas son de la misma patchera: tocá un puerto del switch o de otra patchera'); return; }
     const a = C.A.split(':'), b = k.split(':'), cid = cidIns(), antes = K.host.enlaces ? K.host.enlaces(cid) : null; let r = null; try { r = K.host.conectar(cid, a, b); } catch (er) { r = (er && er.message) || 'No se pudo conectar'; }
-    if (r !== true) { aviso(typeof r === 'string' ? r : 'No se pudo conectar'); return; } hechoEnl(cid, antes); C.A = null; seguirDe(a.join(':'), k); panelCon(); if (K.rehacerDoc) K.rehacerDoc(I.p.id); pintarMarcas();
+    if (r !== true) { snd('no'); aviso(typeof r === 'string' ? r : 'No se pudo conectar'); return; } snd('cable'); hechoEnl(cid, antes); C.A = null; seguirDe(a.join(':'), k); panelCon(); if (K.rehacerDoc) K.rehacerDoc(I.p.id); pintarMarcas();
     aviso(`Patch cord: ${nomEq(a[0])} ${nomBoca(a[1])} ↔ ${nomEq(b[0])} ${nomBoca(b[1])}`); }
   function sacarCable() { const C = I.con; if (!C.A) return; const [iid, pid] = C.A.split(':'), cid = cidIns(), antes = K.host.enlaces ? K.host.enlaces(cid) : null; let r = null; try { r = K.host.desconectar(cid, iid, pid); } catch (er) { r = (er && er.message) || 'No se pudo sacar'; }
-    if (r !== true) { aviso(typeof r === 'string' ? r : 'No se pudo sacar'); return; } hechoEnl(cid, antes); C.A = null; panelCon(); if (K.rehacerDoc) K.rehacerDoc(I.p.id); aviso(`Cable sacado de ${nomEq(iid)} ${nomBoca(pid)}`); }
+    if (r !== true) { snd('no'); aviso(typeof r === 'string' ? r : 'No se pudo sacar'); return; } snd('saca'); hechoEnl(cid, antes); C.A = null; panelCon(); if (K.rehacerDoc) K.rehacerDoc(I.p.id); aviso(`Cable sacado de ${nomEq(iid)} ${nomBoca(pid)}`); }
   function hechoEnl(cid, antes) { if (!antes || !K.host.ponerEnlaces) return; (I.hecho = I.hecho || []).push({ tipo: 'enl', cid, antes, despues: K.host.enlaces(cid) }); I.rehecho = []; pilas(); }
   function enlacesA(h, L) { let r = null; try { r = K.host.ponerEnlaces(h.cid, L); } catch (er) { r = false; } if (r !== true) { aviso('No se pudo deshacer'); return false; } if (K.rehacerDoc) K.rehacerDoc(I.p.id); aviso(L === h.antes ? 'Cables como estaban antes' : 'Cables otra vez como quedaron'); return true; }
   function pilas() { const bd = $('[data-a="deshacer"]'), br = $('[data-a="rehacer"]'); if (bd) bd.hidden = !(I.hecho && I.hecho.length); if (br) br.hidden = !(I.rehecho && I.rehecho.length); }
@@ -381,10 +383,10 @@ export function inspector(K) {
       if (ln) { motor.scene.remove(ln); ln.geometry.dispose(); ln.material.dispose(); motor.dirty = true; } C.sug = null;
       if (!va) { C.A = C.A === k0 ? C.A : C.A; tocarBoca(k0); return; } if (!k1 || k1 === k0) { C.A = null; pintarMarcas(); panelCon(); aviso('No se cambió nada'); return; }
       const cid = cidIns(), antes = K.host.enlaces ? K.host.enlaces(cid) : null, o = usadas().get(k0), b = k1.split(':');
-      if (k1.split(':')[0] === k0.split(':')[0] && esPatch(b[0]) && !o) { C.A = null; pintarMarcas(); panelCon(); aviso('Las dos puntas son de la misma patchera: soltalo en un puerto del switch o de otra patchera'); return; }
+      if (k1.split(':')[0] === k0.split(':')[0] && esPatch(b[0]) && !o) { snd('no'); C.A = null; pintarMarcas(); panelCon(); aviso('Las dos puntas son de la misma patchera: soltalo en un puerto del switch o de otra patchera'); return; }
       let r = null; try { if (o) { const [i0, p0] = k0.split(':'); r = K.host.desconectar(cid, i0, p0); if (r === true) r = K.host.conectar(cid, o.split(':'), b); } else r = K.host.conectar(cid, k0.split(':'), b); } catch (er) { r = (er && er.message) || 'No se pudo'; }
-      if (r !== true) { if (antes && K.host.ponerEnlaces) try { K.host.ponerEnlaces(cid, antes); } catch (er) {} C.A = null; pintarMarcas(); panelCon(); aviso(typeof r === 'string' ? r : 'No se pudo conectar'); if (K.rehacerDoc) K.rehacerDoc(I.p.id); return; }
-      hechoEnl(cid, antes); C.A = null; C.seguir = false; panelCon(); if (K.rehacerDoc) K.rehacerDoc(I.p.id); pintarMarcas();
+      if (r !== true) { snd('no'); if (antes && K.host.ponerEnlaces) try { K.host.ponerEnlaces(cid, antes); } catch (er) {} C.A = null; pintarMarcas(); panelCon(); aviso(typeof r === 'string' ? r : 'No se pudo conectar'); if (K.rehacerDoc) K.rehacerDoc(I.p.id); return; }
+      snd('cable'); hechoEnl(cid, antes); C.A = null; C.seguir = false; panelCon(); if (K.rehacerDoc) K.rehacerDoc(I.p.id); pintarMarcas();
       aviso(o ? `Cable movido: ${nomEq(o.split(':')[0])} ${nomBoca(o.split(':')[1])} ↔ ${nomEq(b[0])} ${nomBoca(b[1])}` : `Patch cord: ${nomEq(k0.split(':')[0])} ${nomBoca(k0.split(':')[1])} ↔ ${nomEq(b[0])} ${nomBoca(b[1])}`); };
     canvas.addEventListener('pointermove', mov, true); canvas.addEventListener('pointerup', fin, true); canvas.addEventListener('pointercancel', fin, true); }
   // en la lista: el renglón del equipo se arrastra hasta otro renglón (lugar libre u ocupado) y queda en la U donde se suelta
@@ -406,7 +408,7 @@ export function inspector(K) {
     I.toco = false; const toque = () => { if (I) I.toco = true; }; canvas.addEventListener('pointerdown', toque, { once: true }); canvas.addEventListener('wheel', toque, { once: true, passive: true });
     for (const ms of [700, 1600, 3000]) setTimeout(() => { if (I && !I.toco && !I.anim) { corrimiento(); camara(I.cam || op.cam || 'iso'); } }, ms); motor.despues.push(etiquetas); I.cada = dt => { if (!I) return false; const gg = objs.get(I.p.id); if (gg && gg !== I.g) { restaurarMat(); atarBase(gg); atar(gg); }
       for (const o of I.ocultos) if (o.visible) o.visible = false; corte(); if (I.capas.aislar) { sinBruma(); if ((I.rep = (I.rep || 0) + 1) % 30 === 0) repasar(); }
-      if (I.anim) { const k = Math.min(1, I.anim.de + (performance.now() - I.anim.t0) / 1000 / I.anim.dur); armadoEn(k); if (k >= 1) { I.anim = null; botonArmar(); etiquetas(); } return true; } return false; };
+      if (I.anim) { const k = Math.min(1, I.anim.de + (performance.now() - I.anim.t0) / 1000 / I.anim.dur); armadoEn(k); if (k >= 1) { I.anim = null; botonArmar(); etiquetas(); snd('listo'); } return true; } return false; };
     motor.cada.push(I.cada); I.tema = t => { if (!I) return; aislar(false); scene.remove(I.estudio); I.estudio = armarEstudio(); aplicarTodo(); I.etqK = ''; }; motor.alTema.push(I.tema);
     setTimeout(() => { const b = I && I.el.querySelector('.ins-volver'); if (b) b.focus({ preventScroll: true }); }, 60); if (K.alAbrir) K.alAbrir(p); return true; }
   // la caja de la sala, antes de armar el estudio (para el piso técnico y la altura de la bandeja)
@@ -450,7 +452,7 @@ export function inspector(K) {
       else if (a === 'subir' || a === 'bajar') { const m = I.eqs.find(x => doc(x).iid === I.sel); if (m) moverA(I.sel, doc(m).u + (a === 'subir' ? -1 : 1)); }
       else if (a === 'doc') { const e2 = I.eqs.find(m => doc(m).iid === I.sel); if (K.host && K.host.verDoc) K.host.verDoc(e2 ? doc(e2).cid : I.p.id, e2 ? doc(e2).iid : null); } });
     el.addEventListener('click', e => { const g = e.target.closest && e.target.closest('.ins-tnodo'); if (g && I) { elegir(g.dataset.eq); topologia(); } });
-    el.addEventListener('change', e => { const t = e.target; if (!I) return; if (t.dataset.capa) { I.capas[t.dataset.capa] = t.checked; capas(); I.etqK = ''; motor.dirty = true; }
+    el.addEventListener('change', e => { const t = e.target; if (!I) return; if ('snd' in t.dataset && window.UTsonido) { window.UTsonido.poner(t.checked); return; } if (t.dataset.capa) { I.capas[t.dataset.capa] = t.checked; capas(); I.etqK = ''; motor.dirty = true; }
       if (t.dataset.cerr) { const k = t.dataset.cerr; I.ver[k] = k === 'puerta' ? !t.checked : t.checked; if (k === 'puerta') I.ver.puerta = t.checked; cerramiento(); const em = t.parentElement.querySelector('em'); if (em) em.textContent = k === 'puerta' ? (t.checked ? 'Cerrada' : 'Abierta') : t.checked ? 'Puesto' : 'Sacado'; } });
     el.querySelector('#insT').addEventListener('input', e => { I.anim = null; botonArmar(); armadoEn(+e.target.value / 1000); I.etqK = ''; });
     // las mismas teclas que en la maqueta: F edita, Ctrl+Z deshace (Mayúscula o Ctrl+Y rehace), U vista general, T desde arriba, X saca chapas, J paneles, L tema, O pantalla completa, Esc sale
