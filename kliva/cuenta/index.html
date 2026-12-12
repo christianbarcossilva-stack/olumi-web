@@ -173,8 +173,15 @@ footer a { text-decoration: none; } footer a:hover { color: var(--fg); }
           <p class="note">Es la misma cuenta de Olumi: si ya la tenés, entrá con ella.</p>
         </form>
       </div>
+      <form id="fNueva" novalidate hidden>
+        <p class="note">Elegí la contraseña nueva de <b id="nuevaMail"></b>.</p>
+        <label>Contraseña nueva<input id="passN" type="password" autocomplete="new-password" minlength="8" required></label>
+        <button class="btn pri" type="submit" id="bNueva">Guardar la contraseña</button>
+        <p class="msg" id="mNueva" role="status"></p>
+      </form>
       <div id="in" hidden>
         <div class="me"><span class="av" id="av"></span><div><b id="yoNom"></b><small id="yoMail"></small></div></div>
+        <p class="msg" id="mIn" role="status"></p>
         <div class="state"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><p>Sin licencia, Kliva funciona con hasta 2 equipos. Para conectar más equipos, pedí tu licencia: te llega a este email.</p></div>
         <div class="acts">
           <a class="btn pri" id="bLic" href="#planes">Elegir un plan</a>
@@ -210,6 +217,7 @@ footer a { text-decoration: none; } footer a:hover { color: var(--fg); }
     </div>
     <div class="acts"><button class="btn pri" type="button" id="bPagar">Pagar con Mercado Pago</button></div>
     <p class="msg" id="mPago" role="status"></p>
+    <button class="link" type="button" id="bOtra" hidden>Probar de nuevo</button>
     <div class="otros">
       <p><b>¿Sos instaladora?</b> Revendé Kliva a tus clientes con 30 % de descuento sobre la lista de cada uno (40 % con más de 20 clientes o 300 equipos). Te facturamos una vez por mes y vos le cobrás a tu cliente.</p>
       <p><b>¿No tenés quién lo maneje?</b> Con Kliva Gestionado lo operamos nosotros: altas, horarios, el cierre del mes y los relojes vigilados. US$ 4 + IVA por equipo por mes además del plan, mínimo US$ 250.</p>
@@ -226,8 +234,17 @@ footer a { text-decoration: none; } footer a:hover { color: var(--fg); }
 <script>
 (function () {
   var D = document, H = D.documentElement, $ = function (q) { return D.querySelector(q); };
-  $('#modo').addEventListener('click', function () { H.dataset.mode = H.dataset.mode === 'light' ? 'dark' : 'light'; try { localStorage.setItem('kliva.web', H.dataset.mode); } catch (e) {} $('meta[name="theme-color"]').content = H.dataset.mode === 'light' ? '#E3E6EA' : '#030304'; });
-  function msg(el, t, tono) { el.textContent = t || ''; el.className = 'msg' + (tono ? ' ' + tono : ''); }
+  function barra() { $('meta[name="theme-color"]').content = H.dataset.mode === 'light' ? '#E3E6EA' : '#030304'; }   // la barra del navegador del celular acompaña al día o la noche
+  barra();
+  $('#modo').addEventListener('click', function () { H.dataset.mode = H.dataset.mode === 'light' ? 'dark' : 'light'; try { localStorage.setItem('kliva.web', H.dataset.mode); } catch (e) {} barra(); });
+  /** Un aviso. Si nombra un correo de Unity Tech, queda como enlace para escribir. */
+  function msg(el, t, tono) {
+    el.className = 'msg' + (tono ? ' ' + tono : ''); el.textContent = '';
+    String(t || '').split(/([\w.+-]+@unitytech\.uy)/).forEach(function (parte, i) {
+      if (!parte) return;
+      if (i % 2) { var a = D.createElement('a'); a.href = 'mailto:' + parte; a.textContent = parte; el.appendChild(a); } else el.appendChild(D.createTextNode(parte));
+    });
+  }
 
   // ---- entrar al Kliva de la empresa: se arma la dirección y se va ahí; las usadas quedan en este equipo ----
   var CLAVE = 'kliva.servidores';
@@ -264,6 +281,15 @@ footer a { text-decoration: none; } footer a:hover { color: var(--fg); }
 
   // ---- la cuenta Unity Tech (la misma de Olumi) ----
   var CFG = window.OLUMI_CONFIG, sb = null, modo = 'nueva', yo = null;
+  // Volver de un correo de la cuenta: el enlace trae la sesión (#access_token…&type=signup|recovery|invite) o, si venció, el motivo
+  // (#error=…&error_description=…). Se lee acá, antes de armar el cliente, que después limpia la dirección.
+  var vuelta = (function () {
+    var h = new URLSearchParams(location.hash.replace(/^#/, '')), q = new URLSearchParams(location.search);
+    return { tipo: h.get('access_token') ? h.get('type') || 'entra' : '', error: h.get('error_code') || h.get('error') || q.get('error_code') || q.get('error') || '' };
+  })();
+  var recuperando = vuelta.tipo === 'recovery';   // vino del correo «Cambiá tu contraseña»: antes que nada, elegir la nueva
+  // ¿Había una sesión guardada en este equipo? (el cliente la guarda con este nombre.) Si al abrir ya no sirve, se avisa en vez de mostrar el alta sin decir nada.
+  var guardada = function () { try { return !!localStorage.getItem('sb-' + new URL(CFG.supabaseUrl).hostname.split('.')[0] + '-auth-token'); } catch (e) { return false; } }, habia = guardada();
   try { sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true } }); } catch (e) {}
   function ponModo(m) {
     modo = m; var nueva = m === 'nueva';
@@ -275,29 +301,55 @@ footer a { text-decoration: none; } footer a:hover { color: var(--fg); }
   $('#tabNueva').addEventListener('click', function () { ponModo('nueva'); });
   $('#tabEntra').addEventListener('click', function () { ponModo('entra'); });
   if (location.hash === '#cuenta') ponModo('entra');
+  /** Lo que se le dice a la persona cuando algo falla: en castellano y sin el texto técnico del servidor (ese queda en la consola). */
   function claro(err) {
-    var m = String(err && err.message || err || '');
-    if (/invalid login/i.test(m)) return 'El email o la contraseña no coinciden.';
-    if (/already registered|already exists/i.test(m)) return 'Ya hay una cuenta con ese email. Entrá con tu contraseña.';
-    if (/not confirmed/i.test(m)) return 'Falta confirmar tu email: abrí el enlace que te mandamos.';
-    if (/password/i.test(m) && /least|short|characters/i.test(m)) return 'La contraseña tiene que tener al menos 8 caracteres.';
-    if (/rate|too many/i.test(m)) return 'Demasiados intentos seguidos. Probá de nuevo en un minuto.';
-    if (/fetch|network/i.test(m)) return 'No hay conexión. Revisá internet y probá de nuevo.';
-    return 'No se pudo: ' + m;
+    var m = String(err && err.message || err || ''), st = err && err.status, cod = String(err && (err.code || err.error_code) || ''), t = m + ' ' + cod;
+    if (st === 429 || /rate.?limit|too many/i.test(t)) return 'Demasiados intentos seguidos. Esperá un minuto y probá de nuevo.';
+    if (/invalid login|invalid_credentials/i.test(t)) return 'El email o la contraseña no coinciden.';
+    if (/already registered|already exists|user_already_exists|email_exists/i.test(t)) return 'Ya hay una cuenta con ese email. Entrá con tu contraseña.';
+    if (/not confirmed/i.test(t)) return 'Falta confirmar tu email: abrí el enlace que te mandamos.';
+    if (/same_password|different from the old/i.test(t)) return 'Esa es la contraseña que ya tenías. Elegí otra.';
+    if (/weak_password/i.test(t) || (/password/i.test(m) && /least|short|characters/i.test(m))) return 'La contraseña tiene que tener al menos 8 caracteres.';
+    if (/signup_disabled|signups? not allowed|signups? (is|are) disabled/i.test(t)) return 'Por ahora no se pueden crear cuentas desde acá. Escribinos a hola@unitytech.uy.';
+    if (/sending .*e?mail|smtp/i.test(m)) return 'No pudimos mandarte el email. Probá de nuevo en un rato o escribinos a hola@unitytech.uy.';
+    if (/email_address_invalid|invalid.*email|email.*invalid/i.test(t)) return 'Revisá el email.';
+    if (/otp_expired|link is invalid/i.test(t)) return 'Ese enlace venció o ya se usó. Pedí uno nuevo.';
+    if ((err && err.name === 'AuthRetryableFetchError' && !st) || /failed to fetch|load failed|networkerror|network request failed/i.test(m)) return 'No hay conexión. Revisá internet y probá de nuevo.';
+    if (m) try { console.warn('Kliva cuenta:', st || '', m); } catch (e) {}
+    return 'No se pudo completar en este momento. Probá de nuevo en un rato.';
+  }
+  /** El servidor ya no acepta la sesión (venció, o es de antes): se cierra acá y se lleva a «Ya tengo cuenta», con el motivo a la vista. */
+  function sesionVencida(texto) {
+    yo = null; recuperando = false;
+    if (sb) sb.auth.signOut({ scope: 'local' }).catch(function () {});
+    mostrar(null); ponModo('entra'); msg($('#mCta'), texto || 'Tu sesión venció. Entrá de nuevo con tu email y tu contraseña.', 'bad');
+    try { $('#crear').scrollIntoView({ block: 'nearest' }); } catch (e) {}
   }
   function mostrar(user) {
-    $('#out').hidden = !!user; $('#in').hidden = !user; $('#planes').hidden = !user; if (!user) return;
+    var cambia = !!user && recuperando, correo = user && user.email || '';
+    $('#out').hidden = !!user; $('#fNueva').hidden = !cambia; $('#in').hidden = !user || cambia; $('#planes').hidden = !user || cambia; if (!user) return;
+    if (cambia) { $('#nuevaMail').textContent = correo || 'tu cuenta'; return; }
     if (!yo || yo.id !== user.id) { yo = user; cargar(); }
-    var nom = (user.user_metadata && user.user_metadata.name) || user.email.split('@')[0];
-    $('#yoNom').textContent = nom; $('#yoMail').textContent = user.email; $('#av').textContent = nom.trim().charAt(0).toUpperCase();
-    var cuerpo = 'Cuenta: ' + user.email + '\nNombre y empresa: ' + nom + '\nCuántos equipos y de qué marcas: \nPaís: ';
+    var nom = (user.user_metadata && user.user_metadata.name) || correo.split('@')[0] || 'Tu cuenta';
+    $('#yoNom').textContent = nom; $('#yoMail').textContent = correo; $('#av').textContent = nom.trim().charAt(0).toUpperCase();
+    var cuerpo = 'Cuenta: ' + correo + '\nNombre y empresa: ' + nom + '\nCuántos equipos y de qué marcas: \nPaís: ';
     $('#bIns').href = 'mailto:hola@unitytech.uy?subject=' + encodeURIComponent('Instalación de Kliva') + '&body=' + encodeURIComponent(cuerpo + '\nDónde lo instalamos (servidor de la empresa o una computadora): ');
     var dl = $('#klivaDl'); if (dl) { dl.dataset.pedir = $('#bIns').href; if (window.utDescargas) window.utDescargas.pintar(dl); }   // el pedido sale con la cuenta ya escrita
   }
   if (!sb) { msg($('#mCta'), 'La cuenta no está disponible en este momento. Probá de nuevo en un rato.', 'bad'); $('#bCta').disabled = true; }
   else {
-    sb.auth.getSession().then(function (r) { mostrar(r.data.session && r.data.session.user); });
-    sb.auth.onAuthStateChange(function (ev, s) { mostrar(s && s.user); });
+    sb.auth.getSession().then(function (r) {
+      var s = r.data && r.data.session; mostrar(s && s.user);
+      // lo que pasó con el enlace del correo
+      if (vuelta.error || (vuelta.tipo && !s)) {
+        ponModo('entra');
+        msg($('#mCta'), 'Ese enlace venció o ya se usó. Entrá con tu contraseña o tocá «Olvidé mi contraseña» y te mandamos uno nuevo.', 'bad');
+        msg($('#mIn'), 'Ese enlace venció o ya se usó. Tu cuenta sigue igual.', 'bad');   // por si ya estaba adentro
+      } else if (vuelta.tipo === 'signup' && s) msg($('#mIn'), 'Listo: tu email quedó confirmado.', 'ok');
+      else if (habia && !s) { ponModo('entra'); msg($('#mCta'), guardada() ? 'No hay conexión. Revisá internet y recargá la página.' : 'Tu sesión venció. Entrá de nuevo con tu email y tu contraseña.', 'bad'); }
+      if (vuelta.error || vuelta.tipo) try { history.replaceState(null, '', location.pathname + (esperando ? '?pago=mp' : '')); } catch (e) {}   // la dirección queda limpia
+    });
+    sb.auth.onAuthStateChange(function (ev, s) { if (ev === 'PASSWORD_RECOVERY') recuperando = true; mostrar(s && s.user); });
   }
   $('#fCta').addEventListener('submit', async function (e) {
     e.preventDefault(); if (!sb) return;
@@ -318,10 +370,30 @@ footer a { text-decoration: none; } footer a:hover { color: var(--fg); }
     b.disabled = false;
   });
   $('#bOlvido').addEventListener('click', async function () {
-    var mail = $('#mail').value.trim();
+    var mail = $('#mail').value.trim(), b = this; if (!sb) return;
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) { msg($('#mCta'), 'Escribí tu email y tocá de nuevo «Olvidé mi contraseña».', 'bad'); $('#mail').focus(); return; }
-    var r = await sb.auth.resetPasswordForEmail(mail, { redirectTo: 'https://unitytech.uy/olumi/app/' });
-    msg($('#mCta'), r.error ? claro(r.error) : 'Te mandamos un email a ' + mail + ' para elegir una contraseña nueva.', r.error ? 'bad' : 'ok');
+    b.disabled = true; msg($('#mCta'));
+    try {
+      var r = await sb.auth.resetPasswordForEmail(mail, { redirectTo: 'https://unitytech.uy/kliva/cuenta/' });   // el enlace del correo vuelve acá, a elegir la contraseña nueva
+      msg($('#mCta'), r.error ? claro(r.error) : 'Te mandamos un email a ' + mail + ' para elegir una contraseña nueva.', r.error ? 'bad' : 'ok');
+    } catch (err) { msg($('#mCta'), claro(err), 'bad'); }
+    b.disabled = false;
+  });
+  // La contraseña nueva, al volver del correo
+  $('#fNueva').addEventListener('submit', async function (e) {
+    e.preventDefault(); if (!sb) return;
+    var clave = $('#passN').value, b = $('#bNueva');
+    if (clave.length < 8) { msg($('#mNueva'), 'La contraseña tiene que tener al menos 8 caracteres.', 'bad'); return; }
+    b.disabled = true; msg($('#mNueva'));
+    try {
+      var r = await sb.auth.updateUser({ password: clave });
+      if (r.error) throw r.error;
+      recuperando = false; $('#passN').value = ''; mostrar(r.data.user); msg($('#mIn'), 'Listo: tu contraseña nueva quedó guardada.', 'ok');
+    } catch (err) {
+      if (err && (err.status === 401 || err.status === 403)) sesionVencida('Ese enlace venció. Tocá «Olvidé mi contraseña» y te mandamos uno nuevo.');
+      else msg($('#mNueva'), claro(err), 'bad');
+    }
+    b.disabled = false;
   });
   $('#bSalir').addEventListener('click', function () { yo = null; sb && sb.auth.signOut(); });
   // «Continuar con Google»: aparece solo cuando Google está prendido en Supabase (Authentication → Providers)
@@ -367,12 +439,22 @@ footer a { text-decoration: none; } footer a:hover { color: var(--fg); }
   }
   function orgActual() { return $('#org').value; }
   $('#org').addEventListener('change', function () { $('#lOrgNom').hidden = orgActual() !== 'nueva'; estado(); });
+  var carga = 0;
   async function cargar() {
-    msg($('#mPago'));
+    var turno = ++carga, quien = yo, viejo = function () { return turno !== carga || yo !== quien; };   // si mientras tanto salió o entró otra cuenta, esto ya no va
+    $('#bOtra').hidden = true; $('#bPagar').disabled = true; msg($('#mPago'), 'Cargando los planes…');
     var r = await sb.from('cobro_planes').select('id,nombre,precio_usd,monto,extra_monto,orden').eq('app', 'kliva').order('orden');
-    planes = r.data || [];
-    if (!planes.length) { msg($('#mPago'), 'Los planes no se pudieron cargar. Probá de nuevo en un rato.', 'bad'); $('#bPagar').disabled = true; }
-    var m = await sb.from('members').select('org_id,role,orgs(name)').eq('user_id', yo.id).in('role', ['owner', 'admin']);
+    if (viejo()) return;
+    if (r.status === 401) return sesionVencida();
+    var m = await sb.from('members').select('org_id,role,orgs(name)').eq('user_id', quien.id).in('role', ['owner', 'admin']);
+    if (viejo()) return;
+    if (m.status === 401) return sesionVencida();
+    // Sin los planes no hay qué pagar; y sin saber qué empresas tiene la cuenta no se deja pagar, para no crearle una empresa repetida.
+    var falla = r.error || m.error || !(r.data && r.data.length);
+    planes = falla ? [] : r.data;
+    msg($('#mPago'), !falla ? '' : r.status === 429 || m.status === 429 ? 'Demasiados intentos seguidos. Esperá un minuto y probá de nuevo.'
+      : (r.error && !r.status) || (m.error && !m.status) ? 'No hay conexión. Revisá internet y probá de nuevo.' : 'Los planes no se pudieron cargar. Probá de nuevo en un rato.', falla ? 'bad' : '');
+    $('#bOtra').hidden = !falla;
     orgs = (m.data || []).map(function (x) { return { id: x.org_id, name: x.orgs ? x.orgs.name : 'Empresa' }; });
     var sel = $('#org'), guardada = null; try { guardada = localStorage.getItem('kliva.org'); } catch (e) {}
     sel.replaceChildren();
@@ -381,7 +463,7 @@ footer a { text-decoration: none; } footer a:hover { color: var(--fg); }
     if (guardada && orgs.some(function (o) { return o.id === guardada; })) sel.value = guardada;
     if (!orgs.length) { var nom = (yo.user_metadata && yo.user_metadata.name) || ''; $('#orgNom').value = nom.indexOf(',') > 0 ? nom.split(',').slice(1).join(',').trim() : ''; }
     $('#lOrgNom').hidden = orgActual() !== 'nueva';
-    if (!$('#mpMail').value) $('#mpMail').value = yo.email;
+    if (!$('#mpMail').value) $('#mpMail').value = yo.email || '';
     pintarPlanes(); estado();
   }
   var intentos = 0;
@@ -391,7 +473,8 @@ footer a { text-decoration: none; } footer a:hover { color: var(--fg); }
     if (!o || o === 'nueva') { if (esperando) { box.hidden = false; box.className = 'estado'; t.textContent = 'Elegí la empresa con la que pagaste para ver si ya se confirmó.'; } return; }
     try { localStorage.setItem('kliva.org', o); } catch (e) {}
     licencia(o);
-    var r = await sb.rpc('cobro_estado', { o: o, a: 'kliva' }); if (o !== orgActual()) return;
+    var r = await sb.rpc('cobro_estado', { o: o, a: 'kliva' }); if (o !== orgActual() || !yo) return;
+    if (r.status === 401) return sesionVencida();
     var e = r.data || {}, nom = e.plan ? (planes.filter(function (p) { return p.id === e.plan; })[0] || { nombre: e.plan }).nombre : '';
     var s = await sb.from('suscripciones').select('mp_status').eq('org_id', o).eq('app', 'kliva').maybeSingle();
     var mp = s.data && s.data.mp_status;
@@ -429,12 +512,20 @@ footer a { text-decoration: none; } footer a:hover { color: var(--fg); }
     var b = this; b.disabled = true; msg($('#mPago'));
     var r = await sb.functions.invoke('mp-suscribir', { body: { app: 'kliva', org: orgActual(), accion: 'cancelar' } });
     var d = await leerRespuesta(r); b.disabled = false;
+    if (d.sesion) return sesionVencida();
     if (d.error) msg($('#mPago'), d.error, 'bad'); else { msg($('#mPago'), 'Listo, la suscripción quedó cancelada. El plan sigue hasta la fecha pagada.', 'ok'); estado(); }
   });
+  /** Lo que contestó la función del cobro. Lo que ella explica (el plan, el permiso, Mercado Pago) se muestra tal cual; un error del
+   *  servidor (por ejemplo, que falte cargarle la clave de Mercado Pago) se dice en palabras de todos los días, con a quién escribirle. */
   async function leerRespuesta(r) {
     if (!r.error) return r.data || {};
-    try { var j = await r.error.context.json(); if (j && j.error) return j; } catch (e) {}
-    return { error: 'No se pudo conectar con Mercado Pago. Probá de nuevo.' };
+    var c = r.error.context, st = c && c.status, j = null;
+    try { j = await c.json(); } catch (e) {}
+    if (st === 401) return { error: 'Tu sesión venció. Entrá de nuevo con tu email y tu contraseña.', sesion: true };
+    if (st === 429) return { error: 'Demasiados intentos seguidos. Esperá un minuto y probá de nuevo.' };
+    if (!st) return { error: 'No hay conexión. Revisá internet y probá de nuevo.' };   // el pedido no llegó al servidor
+    if (j && j.error && st !== 500 && st !== 404) return j;
+    return { error: 'El cobro en línea no está disponible en este momento. Escribinos a ventas@unitytech.uy.' };
   }
   $('#bPagar').addEventListener('click', async function () {
     var b = this, o = orgActual(); msg($('#mPago'));
@@ -445,16 +536,21 @@ footer a { text-decoration: none; } footer a:hover { color: var(--fg); }
         var nom = $('#orgNom').value.trim();
         if (!nom) { msg($('#mPago'), 'Escribí el nombre de la empresa.', 'bad'); $('#orgNom').focus(); b.disabled = false; return; }
         var c = await sb.rpc('create_org', { org_name: nom, my_name: ((yo.user_metadata && yo.user_metadata.name) || '').split(',')[0].trim() });
+        if (c.status === 401) { b.disabled = false; return sesionVencida(); }
         if (c.error) throw c.error;
         o = c.data; try { localStorage.setItem('kliva.org', o); } catch (e) {}
       }
       msg($('#mPago'), 'Abriendo Mercado Pago…');
       var r = await sb.functions.invoke('mp-suscribir', { body: { app: 'kliva', org: o, plan: plan, ciclo: ciclo, extra: extra, email: $('#mpMail').value.trim() || yo.email } });
       var d = await leerRespuesta(r);
+      if (d.sesion) { b.disabled = false; return sesionVencida(); }
       if (d.error || !d.url) { msg($('#mPago'), d.error || 'Mercado Pago no devolvió el enlace de pago. Probá de nuevo.', 'bad'); if (o !== orgActual()) cargar(); b.disabled = false; return; }
       location.href = d.url;
     } catch (err) { msg($('#mPago'), claro(err), 'bad'); b.disabled = false; }
   });
+  $('#bOtra').addEventListener('click', function () { if (yo) cargar(); });
+  // Volver con «atrás» desde Mercado Pago: el navegador muestra la página como la dejó (con «Abriendo Mercado Pago…» y el botón apagado).
+  addEventListener('pageshow', function (e) { if (!e.persisted || !yo) return; msg($('#mPago')); $('#bPagar').disabled = !planes.length; estado(); });
   window.__klivaCuenta = { armar: armar };   // para las pruebas
 })();
 </script>
