@@ -26,9 +26,10 @@ for f in "$R" "$P" "$L"; do if [ -f "$f" ]; then cp -a "$f" "$f.antes"; else rm 
 cat > "$L" <<'EOF'
 # Unity Tech · topes por IP (los usa comun/nginx/rutas/base.conf) · servidor/propio/base/endurecer.sh
 # renovar la sesión no cuenta como «entrar»: la app lo hace sola, por cada pestaña y cada usuario
+# (ojo: a una zona que ya está andando no se le puede cambiar la clave; si hace falta, se le pone otro nombre)
 map $arg_grant_type $ut_ip_entrar  { default $binary_remote_addr; refresh_token ""; }
 map $arg_grant_type $ut_ip_renovar { default ""; refresh_token $binary_remote_addr; }
-limit_req_zone $ut_ip_entrar       zone=ut_entrar:10m  rate=12r/m;
+limit_req_zone $ut_ip_entrar       zone=ut_ingreso:10m rate=12r/m;
 limit_req_zone $ut_ip_renovar      zone=ut_renovar:10m rate=60r/m;
 limit_req_zone $binary_remote_addr zone=ut_correo:10m  rate=6r/m;
 limit_req_zone $binary_remote_addr zone=ut_api:20m     rate=100r/s;
@@ -71,7 +72,7 @@ location @ut_tope {
 }
 # entrar con contraseña, códigos y segundo paso (renovar la sesión tiene su propio tope, más ancho)
 location ~ ^/base/auth/v1/(token|verify|factors/[^/]+/(verify|challenge))\$ {
-  limit_req zone=ut_entrar burst=30 nodelay;
+  limit_req zone=ut_ingreso burst=30 nodelay;
   limit_req zone=ut_renovar burst=150 nodelay;
   rewrite ^/base/(.*)\$ /\$1 break;
   include $P;
@@ -102,11 +103,15 @@ location /base/ { return 404; }
 EOF
 
 volver() { for f in "$R" "$P" "$L"; do if [ -f "$f.antes" ]; then mv "$f.antes" "$f"; else rm -f "$f"; fi; done; }
-if nginx -t 2>/tmp/nginx.err; then
-  systemctl reload nginx; sleep 3; echo "nginx: activo con los cambios"   # la espera: nginx tarda un instante en pasar a los procesos nuevos
+# recarga nginx y comprueba que la haya tomado: «nginx -t» puede pasar y la recarga igual ser rechazada
+# (por ejemplo, al cambiarle la clave a una zona de topes); en ese caso nginx sigue con lo de antes sin avisar.
+EL=/var/log/nginx/error.log
+recargar() { local n; n=$(wc -l < "$EL" 2>/dev/null || echo 0); systemctl reload nginx; sleep 3
+  if tail -n +"$((n+1))" "$EL" 2>/dev/null | grep -q '\[emerg\]'; then tail -n +"$((n+1))" "$EL" | grep '\[emerg\]' | tail -2 | cut -c1-220; return 1; fi; }
+if nginx -t 2>/tmp/nginx.err && recargar; then echo "nginx: activo con los cambios"
 else
-  echo "nginx: ERROR, vuelvo a lo de antes"; tail -3 /tmp/nginx.err; volver
-  nginx -t >/dev/null 2>&1 && systemctl reload nginx; exit 1
+  echo "nginx: no tomó los cambios, vuelvo a lo de antes"; tail -3 /tmp/nginx.err; volver
+  nginx -t >/dev/null 2>&1 && recargar || true; exit 1
 fi
 
 # vista previa del 8088: ya no hace falta
@@ -126,9 +131,12 @@ p /olumi/app/ 200
 p /ondi/app/ 200
 r=$(for i in $(seq 1 40); do curl -s -o /dev/null -m 10 -w '%{http_code}\n' -X POST -H "apikey: $A" -H 'Content-Type: application/json' -d '{"refresh_token":"prueba-de-tope"}' 'https://unitytech.uy/base/auth/v1/token?grant_type=refresh_token'; done | sort | uniq -c | tr '\n' ' ')
 echo "  40 renovaciones de sesión seguidas (ninguna debería dar 429): $r"
+case "$r" in *429*) echo "  FALLA  renovar la sesión está chocando con un tope"; F=1;; esac
 r=$(for i in $(seq 1 40); do curl -s -o /dev/null -m 10 -w '%{http_code}\n' -X POST -H "apikey: $A" -H 'Content-Type: application/json' -d '{"email":"prueba-tope@unitytech.uy","password":"no"}' 'https://unitytech.uy/base/auth/v1/token?grant_type=password'; done | sort | uniq -c | tr '\n' ' ')
 echo "  40 intentos de entrar seguidos (unos 30 pasan y dan 400; el resto, 429): $r"
-echo "  mensaje del tope: $(curl -s -m 10 -X POST -H "apikey: $A" -H 'Content-Type: application/json' -d '{"email":"prueba-tope@unitytech.uy","password":"no"}' 'https://unitytech.uy/base/auth/v1/token?grant_type=password' | cut -c1-120)"
-if [ "$F" = 1 ]; then echo "ALGO NO RESPONDE COMO DEBE: vuelvo a lo de antes"; volver; nginx -t >/dev/null 2>&1 && systemctl reload nginx; exit 1; fi
+m=$(curl -s -m 10 -X POST -H "apikey: $A" -H 'Content-Type: application/json' -d '{"email":"prueba-tope@unitytech.uy","password":"no"}' 'https://unitytech.uy/base/auth/v1/token?grant_type=password' | tr -d '\n' | cut -c1-120)
+echo "  mensaje del tope: $m"
+case "$m" in *over_request_rate_limit*) ;; *) echo "  FALLA  el tope no contesta con el mensaje para las apps"; F=1;; esac
+if [ "$F" = 1 ]; then echo "ALGO NO RESPONDE COMO DEBE: vuelvo a lo de antes"; volver; nginx -t >/dev/null 2>&1 && recargar || true; exit 1; fi
 rm -f "$R.antes" "$P.antes" "$L.antes"
 echo "Listo."

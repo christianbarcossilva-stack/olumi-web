@@ -30,6 +30,10 @@ if awk "BEGIN{exit !(${V:-0} >= 1.25)}"; then H2B=' http2 on;'; else H2A=' http2
 mv "$N/unitytech.nuevo" "$N/unitytech"
 D=/etc/nginx/sites-enabled; S=unitytech; [ -d "$D" ] || { D=/etc/nginx/conf.d; S=unitytech.conf; }
 ln -sfn "$N/unitytech" "$D/$S"
-if nginx -t >/dev/null 2>&1; then systemctl reload nginx; echo "nginx: activa ($([ -s "$CERT/fullchain.pem" ] && echo con candado || echo sin candado todavía)$([ -e "$N/sin-previa" ] || echo ', vista previa en el 8088'))"
-else echo "nginx: la configuración nueva no pasó la prueba; queda la de antes:"; nginx -t 2>&1 | sed 's/^/  /' || true
+# «nginx -t» puede pasar y la recarga igual ser rechazada: se mira el registro para saber si la tomó
+EL=/var/log/nginx/error.log
+recargar() { local n; n=$(wc -l < "$EL" 2>/dev/null || echo 0); systemctl reload nginx; sleep 2
+  if tail -n +"$((n+1))" "$EL" 2>/dev/null | grep -q '\[emerg\]'; then tail -n +"$((n+1))" "$EL" | grep '\[emerg\]' | tail -2 | cut -c1-220 | sed 's/^/  /'; return 1; fi; }
+if nginx -t >/dev/null 2>&1 && recargar; then echo "nginx: activa ($([ -s "$CERT/fullchain.pem" ] && echo con candado || echo sin candado todavía)$([ -e "$N/sin-previa" ] || echo ', vista previa en el 8088'))"
+else echo "nginx: la configuración nueva no pasó la prueba o no fue tomada; queda la de antes:"; nginx -t 2>&1 | sed 's/^/  /' || true
   if [ -f "$N/unitytech.antes" ]; then mv "$N/unitytech.antes" "$N/unitytech"; else rm -f "$D/$S"; fi; exit 1; fi
