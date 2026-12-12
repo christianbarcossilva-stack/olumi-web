@@ -34,7 +34,7 @@ export async function preparar({ base: b, progreso = () => {} }) {
   armarSensor();
   const todos = [...PERSONAS, ...VEHICULOS], loader = new GLTFLoader(); let n = 0;
   progreso(`Cargando personas y vehículos 3D (0 de ${todos.length})…`);
-  await Promise.all(todos.map(async q => { try { const g = await loader.loadAsync(base + q.archivo); GLB[q.id] = g.scene; } catch (e) { GLB[q.id] = null; } n++; progreso(`Cargando personas y vehículos 3D (${n} de ${todos.length})…`); }));
+  await Promise.all(todos.map(async q => { try { const g = await loader.loadAsync(base + q.archivo); g.scene.traverse(o => { for (const m of [].concat(o.material || [])) for (const k in m) if (m[k] && m[k].isTexture) m[k].userData.glb = true; }); GLB[q.id] = g.scene; } catch (e) { GLB[q.id] = null; } n++; progreso(`Cargando personas y vehículos 3D (${n} de ${todos.length})…`); }));
   try { AV = await import('../../../motor/avatar.js?v=1'); } catch (e) { AV = null; }
   progreso('Armando la escena…');
 }
@@ -94,7 +94,8 @@ const hash = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.char
 function armar(P) {
   const f = JSON.stringify([P.plano.ancho, P.plano.alto, P.plano.lugar, P.plano.piso, P.paredes, P.obstaculos, P.personas, P.vehiculos]);
   if (f === firma && escena) return; firma = f;
-  if (escena) escena.traverse(o => { if (o.geometry && !o.isSkinnedMesh) o.geometry.dispose(); });
+  if (escena) { const fijas = new Set(Object.values(TEX)); escena.traverse(o => { if (o.geometry && !o.isSkinnedMesh) o.geometry.dispose();   // lo de la escena anterior se suelta de la placa de video
+    for (const m of [].concat(o.material || [])) { for (const k of ['map', 'emissiveMap']) if (m[k] && !fijas.has(m[k]) && !(m[k].userData && m[k].userData.glb)) m[k].dispose(); if (m.userData && m.userData.propio) m.dispose(); } }); }
   escena = new THREE.Scene(); escena.environment = ENV; S = { solidos: [], personas: new Map(), vehiculos: new Map(), placas: [] };
   const pl = P.plano, adentro = pl.lugar === 'interior', A = pl.ancho, B = pl.alto;
   // piso del plano y terreno alrededor

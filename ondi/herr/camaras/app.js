@@ -136,7 +136,7 @@ leyenda.onclick = e => { if (e.target.closest('button')) { leyenda.classList.tog
 function pintarEstado() { const r = resumenArea, el = $('#estado');
   let cob = '<span>Calculando la cobertura…</span>';
   if (r && r.total > 0) { const pct = r.niveles.map(v => v / r.total * 100), vis = pct.reduce((a, b) => a + b, 0);
-    cob = `<div class="barra-cob" aria-hidden="true">${DORI.map((d, i) => `<i style="width:${pct[i]}%;background:${d.c}"></i>`).join('')}</div><span>Cubierto <b>${n1(vis, 0)} %</b> de ${n1(r.total, 0)} m² · ${DORI.map((d, i) => `${d.n} ${n1(pct[i], 0)} %`).join(' · ')}</span>`; }
+    cob = `<div class="barra-cob" aria-hidden="true">${DORI.map((d, i) => `<i style="width:${pct[i]}%;background:${d.c}"></i>`).join('')}</div><span>Cubierto <b>${n1(vis, 0)} %</b> de ${n1(r.total, 0)} m²<span class="det"> · ${DORI.map((d, i) => `${d.n} ${n1(pct[i], 0)} %`).join(' · ')}</span></span>`; }
   el.innerHTML = `<div class="cob">${cob}</div><i class="sepv"></i><span>${P.camaras.length} ${P.camaras.length === 1 ? 'cámara' : 'cámaras'}</span><i class="sepv"></i><span class="pos num" id="pos"></span>`;
   pintarLeyenda(); }
 
@@ -357,12 +357,14 @@ const vista = (() => {
       <div class="seg" role="group"><button data-gc="0" aria-pressed="${!vistaModo.cuerpo}">Cara</button><button data-gc="1" aria-pressed="${vistaModo.cuerpo}">Cuerpo</button></div>
       ${objetivos(c).length ? `<select class="sel" id="gObj" aria-label="Qué mirar">${objetivos(c).map(o => `<option value="${o[0]}"${o[0] === objetivo ? ' selected' : ''}>${esc(o[1])}</option>`).join('')}</select>` : ''}
       <button class="btn sm" id="gPng" style="margin-left:auto">${ico('bajar')}Guardar la imagen</button></div>
-      <div class="vgrid"><div class="ver" id="gVer"><canvas id="gC" width="1280" height="720"></canvas><div class="carga" id="gCarga"><i></i><span>Sacando la foto a la resolución de la cámara…</span></div></div>
+      <div class="vgrid"><div class="ver" id="gVer"><canvas id="gC" width="1280" height="720"></canvas><div class="carga" id="gCarga"><i></i><span>Sacando la foto con los píxeles de la cámara…</span></div></div>
       <div class="vlado"><div class="zc"><canvas id="gZ" width="300" height="400"></canvas><span class="px" id="gPx"></span></div><div class="zt" id="gT"></div>
       <p class="nota">Cada cuadradito del recorte es un píxel de la cámara: la cara o la patente se distinguen o no por las cuentas, no por un dibujo. La lente deforma los bordes como la de verdad.</p></div></div>`;
     if (!dlg.open) dlg.showModal();
-    const sacarG = async () => { const carga = $('#gCarga'); carga.hidden = false; const mod = await cargar(), d = E.datosCam(c), L = E.lenteDe(c);
-      const r = await mod.foto({ P, cam: c, L, datos: d, ancho: Math.min(d.M.W, 1920), noche: P.momento === 'noche', objetivo, cuerpo: vistaModo.cuerpo, osd: true });
+    // se saca al tamaño con que se ve (más no se nota en la pantalla y cuesta más); para guardar, a la resolución de la cámara
+    const sacarG = async (completa) => { const carga = $('#gCarga'); carga.hidden = false; const mod = await cargar(), d = E.datosCam(c), L = E.lenteDe(c), cv0 = $('#gC');
+      const ancho = completa ? Math.min(d.M.W, 3840) : Math.min(d.M.W, Math.max(640, Math.round((cv0 ? cv0.clientWidth : 960) * Math.min(2, devicePixelRatio || 1))));
+      const r = await mod.foto({ P, cam: c, L, datos: d, ancho, noche: P.momento === 'noche', objetivo, cuerpo: vistaModo.cuerpo, osd: true });
       const cv = $('#gC'); if (!cv) return; cv.width = r.imagen.width; cv.height = r.imagen.height; const g = cv.getContext('2d'); g.drawImage(r.imagen, 0, 0);
       if (r.recuadro) { const k = cv.width / r.W; g.strokeStyle = '#fff'; g.lineWidth = 2; g.strokeRect(r.recuadro.x * k, r.recuadro.y * k, r.recuadro.w * k, r.recuadro.h * k); }
       const zc = $('#gZ'), z = zc.getContext('2d'); zc.width = zc.clientWidth * 2; zc.height = zc.clientHeight * 2; z.imageSmoothingEnabled = false; z.fillStyle = '#0b0d10'; z.fillRect(0, 0, zc.width, zc.height);
@@ -373,7 +375,7 @@ const vista = (() => {
     dlg.onclick = async e => { if (e.target === dlg || e.target.closest('[data-c]')) { dlg.close(); return; }
       const gm = e.target.closest('[data-gm]'); if (gm) { ponerMomento(gm.dataset.gm); dlg.querySelectorAll('[data-gm]').forEach(b => b.setAttribute('aria-pressed', String(b === gm))); await sacarG(); }
       const gc = e.target.closest('[data-gc]'); if (gc) { vistaModo.cuerpo = gc.dataset.gc === '1'; dlg.querySelectorAll('[data-gc]').forEach(b => b.setAttribute('aria-pressed', String(b === gc))); await sacarG(); pintarPanel(); }
-      if (e.target.closest('#gPng')) { const cv = $('#gC'); bajarArchivo(cv.toDataURL('image/png'), E.nombreArchivo(c.nombre) + (P.momento === 'noche' ? '-noche' : '-dia') + '.png'); } };
+      if (e.target.closest('#gPng')) { await sacarG(true); const cv = $('#gC'); bajarArchivo(cv.toDataURL('image/png'), E.nombreArchivo(c.nombre) + (P.momento === 'noche' ? '-noche' : '-dia') + '.png'); sonar('listo'); avisar(`Imagen guardada a ${cv.width} × ${cv.height} px, como la saca la cámara.`); } };
     const so = $('#gObj'); if (so) so.onchange = async () => { objetivo = so.value; await sacarG(); pintarPanel(); };
     dlg.onclose = () => { pintarPanel(); }; }
   return { html, montar, pedir, grande, cargar };
