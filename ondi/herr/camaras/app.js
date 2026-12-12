@@ -36,7 +36,7 @@ $('#bProyectos').innerHTML = ico('carpeta'); $('#bProyectos').dataset.tip = 'Pro
 $('#bDeshacer').innerHTML = ico('deshacer'); $('#bRehacer').innerHTML = ico('rehacer');
 $('#momento').innerHTML = `<button data-m="dia" aria-pressed="true" data-tip="Cobertura y vista de día" data-tecla="N">${ico('sol')}<span>Día</span></button><button data-m="noche" aria-pressed="false" data-tip="De noche: hasta donde llega la luz de cada cámara" data-tecla="N">${ico('luna')}<span>Noche</span></button>`;
 $('#bArchivo').innerHTML = `${ico('archivo')}<span>Archivo</span>`; $('#bAyuda').innerHTML = ico('ayuda');
-if (!enOndi) $('#temaSw').innerHTML = '<ut-tema clave="ondi.camaras.tema" chico></ut-tema>';
+if (!enOndi) $('#temaSw').innerHTML = '<ut-tema clave="ondi.herr.tema" chico></ut-tema>';   // la misma clave que Ondi Wifi: el tema es uno para las herramientas
 const nombre = $('#nombre');
 const anchoNombre = () => { const c = document.createElement('canvas').getContext('2d'); c.font = '600 13.5px ' + getComputedStyle(document.body).fontFamily; nombre.style.setProperty('--w', Math.ceil(c.measureText(nombre.value || 'Proyecto').width + 22) + 'px'); };
 nombre.addEventListener('focus', () => H.abrir());
@@ -68,7 +68,7 @@ menu.onclick = e => { const b = e.target.closest('button'); if (!b) return; cerr
 function accion(a) {
   if (a === 'momento') ponerMomento(P.momento === 'noche' ? 'dia' : 'noche');
   if (a === 'ayuda') dlgAyuda();
-  if (a === 'tema') { const osc = R.getAttribute('data-theme') === 'dark' || (!R.getAttribute('data-theme') && matchMedia('(prefers-color-scheme: dark)').matches), v = osc ? 'light' : 'dark'; try { localStorage.setItem('ondi.camaras.tema', v); } catch (e) {} const ut = document.querySelector('ut-tema'); if (ut && ut.poner) ut.poner(v); else aplicarTema(v); setTimeout(() => plano.tema(), 0); }
+  if (a === 'tema') { const osc = R.getAttribute('data-theme') === 'dark' || (!R.getAttribute('data-theme') && matchMedia('(prefers-color-scheme: dark)').matches), v = osc ? 'light' : 'dark'; try { localStorage.setItem('ondi.herr.tema', v); } catch (e) {} const ut = document.querySelector('ut-tema'); if (ut && ut.poner) ut.poner(v); else aplicarTema(v); setTimeout(() => plano.tema(), 0); }
   if (a === 'nuevo') dlgNuevo();
   if (a === 'abrir') dlgProyectos();
   if (a === 'plano') $('#fPlano').click();
@@ -102,8 +102,22 @@ const plano = crearPlano($('#plano'), {
   pista, cursor(p) { const el = $('#pos'); if (el) el.textContent = p ? `x ${n1(p[0], 2)} · y ${n1(p[1], 2)} m` : ''; },
   resumen(r) { resumenArea = r; pintarEstado(); if (tab === 'cams') pintarPanel(); },
   vista() { pintarZoom(); }, medida() {}, pedirEscala, abrirPropiedades(id) { sel = new Set([id]); tab = 'prop'; pintarPanel(); if (innerWidth <= 820) $('#panel').classList.add('abierto'); },
-  margenAbajo: () => innerWidth <= 820 ? 70 : 0
+  margenAbajo: () => innerWidth <= 820 ? 70 : 0, menu: menuContexto
 });
+/* menú del botón derecho, como en los editores conocidos */
+const ctx = document.createElement('div'); ctx.className = 'menu'; ctx.setAttribute('role', 'menu'); ctx.hidden = true; document.body.appendChild(ctx);
+function menuContexto(x, y, id, m) {
+  if (id && !sel.has(id)) { sel = new Set([id]); tab = 'prop'; pintarPanel(); plano.pedir(); }
+  if (!id && sel.size) { sel = new Set(); pintarPanel(); plano.pedir(); }
+  const s = [...sel].map(buscar).filter(Boolean), item = (a, i, t, k) => `<button role="menuitem" data-c="${a}">${ico(i)}<span>${esc(t)}</span>${k ? `<kbd>${esc(k)}</kbd>` : ''}</button>`;
+  ctx.innerHTML = s.length ? (s.length === 1 && s[0].t === 'cam' ? item('ver', 'ojo', 'Ver lo que ve', 'Enter') + '<hr>' : '') + item('dup', 'duplicar', 'Duplicar', CTRL + ' D') + (s.some(q => q.t !== 'pared') ? item('girar', 'girar', 'Girar 15°', 'R') : '') + '<hr>' + item('borrar', 'borrar', 'Borrar', 'Supr')
+    : item('cam', 'camara', 'Poner una cámara acá', '') + item('per', 'persona', 'Poner una persona acá', '') + '<hr>' + item('todo', 'ajustar', 'Ver todo el plano', 'Mayús 1');
+  ctx.hidden = false; const w = ctx.offsetWidth, h = ctx.offsetHeight; ctx.style.left = Math.min(innerWidth - w - 8, x) + 'px'; ctx.style.top = Math.min(innerHeight - h - 8, y) + 'px';
+  ctx.onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; ctx.hidden = true; const a = b.dataset.c;
+    if (a === 'ver') vista.grande(); if (a === 'dup') plano.duplicar(); if (a === 'girar') plano.girar(15); if (a === 'borrar') plano.borrarSel(); if (a === 'todo') plano.verTodo(); if (a === 'cam' || a === 'per') plano.ponerEn(a, m); };
+  ctx.querySelector('button').focus(); }
+document.addEventListener('pointerdown', e => { if (!ctx.hidden && !ctx.contains(e.target)) ctx.hidden = true; });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !ctx.hidden) { ctx.hidden = true; e.stopPropagation(); } }, true);
 function recordar() { const s = [...sel].map(buscar).filter(Boolean); for (const o of s) { if (o.t === 'cam') ultimos.cam = { alto: o.o.alto, incl: o.o.incl, modelo: o.o.modelo, f: o.o.f, gen: o.o.gen }; if (o.t === 'pared') ultimos.pared = { alto: o.o.alto, grosor: o.o.grosor }; if (o.t === 'obs') ultimos.obs = { tipo: o.o.tipo, alto: o.o.alto }; if (o.t === 'per') ultimos.per = { modelo: o.o.modelo, pose: o.o.pose }; } }
 
 /* zoom y leyenda */

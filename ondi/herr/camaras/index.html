@@ -8,7 +8,7 @@
 <meta name="description" content="Ondi Cámaras: diseñá un sistema de CCTV sobre el plano real, con la cobertura de cada cámara según la norma DORI, las paredes que tapan y la vista 3D de cada cámara con sus píxeles de verdad. Gratis, en español.">
 <meta name="theme-color" content="#F3F5F7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0E1013" media="(prefers-color-scheme: dark)">
-<link rel="icon" href="../../icono.svg">
+<link rel="icon" href="icono.svg" type="image/svg+xml">
 <script>
 /* modo (sola o adentro de Ondi web) y tema antes de pintar, así no parpadea */
 (function () {
@@ -16,7 +16,7 @@
   if (q.get('en') === 'ondi') R.classList.add('en-ondi');
   var t = q.get('tema'), v = null;
   if (t === 'oscuro' || t === 'dark' || t === 'noche') v = 'dark'; else if (t === 'claro' || t === 'light' || t === 'dia') v = 'light';
-  if (!v && !R.classList.contains('en-ondi')) { try { var g = localStorage.getItem('ondi.camaras.tema'); if (g === 'dark' || g === 'light') v = g; } catch (e) {} }
+  if (!v && !R.classList.contains('en-ondi')) { try { var g = localStorage.getItem('ondi.herr.tema'); if (g === 'dark' || g === 'light') v = g; } catch (e) {} }
   if (v) R.setAttribute('data-theme', v);
 })();
 </script>
@@ -27,7 +27,7 @@
 <div class="app" id="app">
   <header class="top" id="top">
     <a class="marca" href="./" title="Ondi Cámaras">
-      <img src="../../icono.svg" alt="" width="24" height="24">
+      <img src="icono.svg" alt="" width="24" height="24">
       <span>Ondi <b>Cámaras</b></span>
     </a>
     <div class="proy">
