@@ -3,7 +3,9 @@
 // Levanta un servidor local de la raíz del repositorio, abre la herramienta como la abriría alguien y hace lo que haría:
 // proyecto nuevo, paredes, cámara apuntada con el mouse, deshacer y rehacer, girar, borrar, persona, vehículo, noche,
 // exportar e importar .ondicam, subir un plano (imagen y PDF) y marcar la escala, la vista 3D de día y de noche, adentro
-// de Ondi web (?en=ondi, tema por mensaje), y saca capturas en compu, tablet y celular, claro y oscuro. Sale con 1 si algo falla.
+// de Ondi web (?en=ondi, tema por mensaje), que la cobertura no salga de la hoja, el encuadre en el celular con la hoja abierta
+// y cerrada, «Patente | Vehículo», el botón para bajarla (y que no esté adentro del programa), y saca capturas en compu, tablet
+// y celular, claro y oscuro. Sale con 1 si algo falla.
 import { createRequire } from 'module'; import http from 'http'; import fs from 'fs'; import path from 'path'; import os from 'os'; import { execFileSync } from 'child_process';
 const require = createRequire(import.meta.url), { chromium } = require('playwright');
 const RAIZ = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../../../..'), CAPS = path.resolve(process.argv[2] || path.join(os.tmpdir(), 'ondi-camaras-capturas')); fs.mkdirSync(CAPS, { recursive: true });
@@ -13,7 +15,7 @@ await new Promise(ok => srv.listen(0, '127.0.0.1', ok)); const URL0 = `http://12
 let fallas = 0; const ok = (c, m) => { console.log((c ? '  bien  ' : '  FALLA ') + m); if (!c) fallas++; };
 const b = await chromium.launch({ executablePath: fs.existsSync('/usr/bin/google-chrome') ? '/usr/bin/google-chrome' : undefined, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const errores = [];
-async function pagina(w = 1440, h = 900, esquema = 'light', url = URL0) { const ctx = await b.newContext({ viewport: { width: w, height: h }, colorScheme: esquema, acceptDownloads: true }); const p = await ctx.newPage();
+async function pagina(w = 1440, h = 900, esquema = 'light', url = URL0, antes = null) { const ctx = await b.newContext({ viewport: { width: w, height: h }, colorScheme: esquema, acceptDownloads: true }); if (antes) await ctx.addInitScript(antes); const p = await ctx.newPage();
   p.on('pageerror', e => errores.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/favicon|ERR_TUNNEL|ERR_PROXY|accounts\.google/.test(m.text())) errores.push(m.text()); });
   await p.goto(url); await p.waitForFunction(() => window.__camaras && window.__camaras.P, null, { timeout: 20000 }); await p.waitForTimeout(400); return p; }
 const P = p => p.evaluate(() => JSON.parse(JSON.stringify(window.__camaras.P)));
@@ -75,9 +77,43 @@ p = await pagina(1200, 800, 'light', URL0 + '?en=ondi&tema=oscuro');
 ok(await p.evaluate(() => document.documentElement.classList.contains('en-ondi') && document.documentElement.dataset.theme === 'dark'), 'compacta y en oscuro por ?tema=oscuro');
 ok(!(await p.isVisible('.marca')), 'sin la marca propia arriba');
 await p.evaluate(() => window.postMessage({ tema: 'claro' }, '*')); await p.waitForTimeout(150); ok(await p.evaluate(() => document.documentElement.dataset.theme === 'light'), 'postMessage({tema:"claro"}) la pasa a claro');
-await p.screenshot({ path: path.join(CAPS, 'en-ondi.png') }); await p.close();
+await p.screenshot({ path: path.join(CAPS, 'en-ondi.png') });
+{ const est = await p.evaluate(() => { const sp = document.querySelector('#estado .cob > span'); return { t: sp.innerText.trim(), cortado: sp.scrollWidth > sp.clientWidth + 1 }; }); ok(!est.cortado, `a 1200 px la barra de abajo entra entera: «${est.t}»`); }
+ok(await p.evaluate(() => { document.querySelector('#bArchivo').click(); const o = document.querySelector('#menuArchivo [data-a="bajar"]'); return !document.querySelector('#bBajar').offsetParent && !!(o && o.offsetParent); }), 'sin el botón «Usala sin internet» arriba: queda como opción del menú Archivo');
+await p.close();
 
-console.log('\n9) Capturas (compu, tablet y celular; claro y oscuro) con una cámara elegida y su vista 3D');
+console.log('\n9) La cobertura no sale de la hoja, el celular encuadra el plano, el recorte de una patente y el botón para bajarla');
+p = await pagina(1440, 900); await p.waitForFunction(() => /Cubierto/.test(document.querySelector('#estado').textContent), null, { timeout: 20000 }).catch(() => {}); await p.waitForTimeout(300);
+{ // puntos a 2,5 m de la hoja (más allá de la sombra del papel) que alguna cámara alcanza: tienen que quedar del color de la mesa
+  const r = await p.evaluate(() => { const C = window.__camaras, cv = document.querySelector('#plano'), g = cv.getContext('2d'), k = cv.width / cv.getBoundingClientRect().width, pl = C.P.plano, W = cv.width / k, H = cv.height / k;
+    const px = (sx, sy) => g.getImageData(Math.round(sx * k), Math.round(sy * k), 1, 1).data, mesa = px(4, 4), ptos = [];
+    for (let t = 0.5; t < Math.max(pl.ancho, pl.alto); t += 1) ptos.push([t, -2.5], [t, pl.alto + 2.5], [-2.5, t], [pl.ancho + 2.5, t]);
+    let alcanzados = 0, pintados = 0;
+    for (const [x, y] of ptos) { const sx = C.plano.X(x), sy = C.plano.Y(y); if (sx < 8 || sy < 8 || sx > W - 8 || sy > H - 8) continue;
+      if (!C.P.camaras.some(c => { const v = C.plano.nivelEn(c, x, y); return v && v.nivel >= 0; })) continue;
+      alcanzados++; const q = px(sx, sy); if (Math.abs(q[0] - mesa[0]) + Math.abs(q[1] - mesa[1]) + Math.abs(q[2] - mesa[2]) + Math.abs(q[3] - mesa[3]) > 6) pintados++; }
+    return { alcanzados, pintados }; });
+  ok(r.alcanzados > 5 && r.pintados === 0, `afuera de la hoja no se pinta cobertura (${r.alcanzados} puntos afuera que las cámaras alcanzan, ${r.pintados} pintados)`); }
+{ const q = await enPlano(p, 46.5, 22); await p.mouse.click(q[0], q[1]); } await p.waitForTimeout(300);
+const modos = () => p.evaluate(() => [...document.querySelectorAll('#pcuerpo [data-a="cuerpo"]')].map(b => b.textContent.trim()).join(' | '));
+ok(await modos() === 'Patente | Vehículo', `CAM 4 mirando la patente: el recorte dice «${await modos()}»`);
+await p.selectOption('#pcuerpo select[data-k="objetivo"]', await p.evaluate(() => window.__camaras.P.personas[0].id)); await p.waitForTimeout(300);
+ok(await modos() === 'Cara | Cuerpo', `y mirando a una persona vuelve a «${await modos()}»`);
+ok(await p.evaluate(() => { const a = document.querySelector('#bBajar'); return !!a.offsetParent && a.getAttribute('href') === '../../camaras/#bajar' && new URL(a.href).pathname === '/ondi/camaras/' && /sin internet/.test(a.textContent); }), 'botón «Usala sin internet» arriba, lleva a /ondi/camaras/#bajar');
+await p.close();
+p = await pagina(1440, 900, 'light', URL0, () => { window.__ondiUI = 'prueba'; });
+ok(await p.evaluate(() => !document.querySelector('#bBajar').offsetParent && !document.querySelector('#menuArchivo [data-a="bajar"]')), 'adentro del programa no aparece ni el botón ni la opción para bajarlo'); await p.close();
+p = await pagina(390, 844);
+const caja = () => p.evaluate(() => { const C = window.__camaras, cv = document.querySelector('#plano').getBoundingClientRect(), pl = C.P.plano;
+  return { arriba: cv.top + C.plano.Y(0), abajo: cv.top + C.plano.Y(pl.alto), izq: cv.left + C.plano.X(0), der: cv.left + C.plano.X(pl.ancho), techo: document.querySelector('#leyenda').getBoundingClientRect().bottom, piso: document.querySelector('#rail').getBoundingClientRect().top }; });
+{ const k = await caja(); ok(k.arriba >= k.techo && k.abajo <= k.piso && k.izq >= 0 && k.der <= 390 && Math.abs((k.arriba + k.abajo) / 2 - (k.techo + k.piso) / 2) < 8, `celular: el plano entero y centrado entre la barra de arriba y las herramientas (${Math.round(k.arriba)}–${Math.round(k.abajo)} px, lugar libre ${Math.round(k.techo)}–${Math.round(k.piso)} px)`); }
+await p.click('#asa'); await p.waitForTimeout(700);
+{ const k = await caja(); ok(k.arriba >= k.techo - 1 && k.abajo <= k.piso + 1 && k.izq >= 0 && k.der <= 390, `con la hoja abierta el plano se vuelve a encuadrar arriba (${Math.round(k.arriba)}–${Math.round(k.abajo)} px, herramientas en ${Math.round(k.piso)} px)`); }
+await p.click('#asa'); await p.waitForTimeout(700);
+{ const k = await caja(); ok(Math.abs((k.arriba + k.abajo) / 2 - (k.techo + k.piso) / 2) < 8, 'y al cerrarla vuelve a usar todo el alto'); }
+await p.close();
+
+console.log('\n10) Capturas (compu, tablet y celular; claro y oscuro) con una cámara elegida y su vista 3D');
 for (const [w, h, esq] of [[1440, 900, 'light'], [1440, 900, 'dark'], [1024, 768, 'light'], [1024, 768, 'dark'], [390, 844, 'light'], [390, 844, 'dark']]) {
   p = await pagina(w, h, esq); await p.waitForTimeout(600); await p.screenshot({ path: path.join(CAPS, `plano-${w}-${esq}.png`) });
   const anchoDoc = await p.evaluate(() => document.documentElement.scrollWidth); ok(anchoDoc <= w, `${w} px ${esq}: sin desborde horizontal (${anchoDoc} px)`);
