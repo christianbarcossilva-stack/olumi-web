@@ -1,0 +1,22 @@
+# Ondi Cámaras: archivos de afuera de ondi/herr/camaras/ que usa la herramienta (una ruta por línea, desde la raíz).
+# El armado de Ondi Scanner los mete adentro del programa con la misma ruta (ondi/scanner/armar/herramientas.py).
+ondi/icono.svg
+tema.js
+sonido.js
+# 3D (three.js r169 y sus agregados)
+olumi/beta/lib/three.module.min.js
+olumi/beta/lib/GLTFLoader.js
+olumi/beta/lib/BufferGeometryUtils.js
+olumi/beta/lib/SkeletonUtils.js
+olumi/beta/lib/RoomEnvironment.js
+# personas con esqueleto (reposo y caminar del motor común) y vehículos
+motor/avatar.js
+motor/nucleo.js
+olumi/beta/3d/of-h7.glb
+olumi/beta/3d/of-m5.glb
+olumi/beta/3d/tec-h.glb
+olumi/beta/3d/eq7.glb
+olumi/beta/3d/suv.glb
+# planos en PDF (se carga solo si se sube un PDF)
+olumi/beta/vendor/pdfjs/pdf.min.js
+olumi/beta/vendor/pdfjs/pdf.worker.min.js

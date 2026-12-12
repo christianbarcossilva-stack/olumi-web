@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="es-UY">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Ondi Cámaras · diseño de CCTV</title>
+<meta name="description" content="Ondi Cámaras: diseñá un sistema de CCTV sobre el plano real, con la cobertura de cada cámara según la norma DORI, las paredes que tapan y la vista 3D de cada cámara con sus píxeles de verdad. Gratis, en español.">
+<meta name="theme-color" content="#F3F5F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E1013" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../../icono.svg">
+<script>
+/* modo (sola o adentro de Ondi web) y tema antes de pintar, así no parpadea */
+(function () {
+  var q = new URLSearchParams(location.search), R = document.documentElement;
+  if (q.get('en') === 'ondi') R.classList.add('en-ondi');
+  var t = q.get('tema'), v = null;
+  if (t === 'oscuro' || t === 'dark' || t === 'noche') v = 'dark'; else if (t === 'claro' || t === 'light' || t === 'dia') v = 'light';
+  if (!v && !R.classList.contains('en-ondi')) { try { var g = localStorage.getItem('ondi.camaras.tema'); if (g === 'dark' || g === 'light') v = g; } catch (e) {} }
+  if (v) R.setAttribute('data-theme', v);
+})();
+</script>
+<script type="importmap">{"imports":{"three":"../../../olumi/beta/lib/three.module.min.js","three/addons/":"../../../olumi/beta/lib/"}}</script>
+<link rel="stylesheet" href="camaras.css?v=1">
+</head>
+<body>
+<div class="app" id="app">
+  <header class="top" id="top">
+    <a class="marca" href="./" title="Ondi Cámaras">
+      <img src="../../icono.svg" alt="" width="24" height="24">
+      <span>Ondi <b>Cámaras</b></span>
+    </a>
+    <div class="proy">
+      <button class="proy-lista btn-ico" id="bProyectos" title="Proyectos" aria-label="Proyectos"></button>
+      <label class="proy-nombre"><span class="sr">Nombre del proyecto</span><input id="nombre" value="" spellcheck="false" autocomplete="off"></label>
+      <span class="guardado" id="guardado" role="status" aria-live="polite"></span>
+    </div>
+    <div class="top-acc">
+      <div class="grupo" role="group" aria-label="Deshacer y rehacer">
+        <button class="btn-ico" id="bDeshacer" data-tip="Deshacer" data-tecla="Ctrl Z" aria-label="Deshacer"></button>
+        <button class="btn-ico" id="bRehacer" data-tip="Rehacer" data-tecla="Ctrl Mayús Z" aria-label="Rehacer"></button>
+      </div>
+      <div class="seg" id="momento" role="group" aria-label="Momento del día">
+        <button data-m="dia" aria-pressed="true"></button><button data-m="noche" aria-pressed="false"></button>
+      </div>
+      <button class="btn" id="bArchivo" aria-haspopup="menu" aria-expanded="false"></button>
+      <span class="tema-sw" id="temaSw"></span>
+      <button class="btn-ico" id="bAyuda" data-tip="Atajos y cómo se calcula" data-tecla="?" aria-label="Ayuda"></button>
+    </div>
+  </header>
+
+  <nav class="rail" id="rail" aria-label="Herramientas"></nav>
+
+  <main class="lienzo" id="lienzo">
+    <canvas id="plano" tabindex="0" aria-label="Plano: usá las herramientas de la izquierda para poner cámaras, paredes y obstáculos"></canvas>
+    <div class="pista" id="pista" hidden></div>
+    <div class="leyenda" id="leyenda"></div>
+    <div class="zoom" id="zoom"></div>
+    <div class="regla" id="regla"><i></i><span></span></div>
+    <div class="soltar" id="soltar" hidden><div></div></div>
+    <div class="vacio" id="vacio" hidden></div>
+  </main>
+
+  <aside class="panel" id="panel" aria-label="Propiedades">
+    <div class="hoja-asa" id="asa" aria-hidden="true"><i></i></div>
+    <div class="ptabs" role="tablist" id="ptabs"></div>
+    <div class="pcuerpo" id="pcuerpo"></div>
+  </aside>
+
+  <footer class="estado" id="estado"></footer>
+</div>
+
+<div class="menu" id="menuArchivo" role="menu" hidden></div>
+<div class="tip" id="tip" role="tooltip" hidden></div>
+<div class="aviso" id="aviso" role="status" aria-live="polite"></div>
+<dialog class="dlg" id="dlg"></dialog>
+<dialog class="dlg vista" id="dlgVista"></dialog>
+<input type="file" id="fPlano" accept="image/png,image/jpeg,image/webp,application/pdf,.pdf" hidden>
+<input type="file" id="fProyecto" accept=".ondicam,application/json" hidden>
+
+<script src="../../../tema.js?v=1"></script>
+<script src="../../../sonido.js?v=1"></script>
+<script src="../puente.js?v=1"></script>
+<script type="module" src="app.js?v=1"></script>
+</body>
+</html>
