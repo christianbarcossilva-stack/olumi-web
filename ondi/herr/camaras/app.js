@@ -141,7 +141,9 @@ function pintarEstado() { const r = resumenArea, el = $('#estado');
   if (r && r.total > 0) { const pct = r.niveles.map(v => v / r.total * 100), vis = pct.reduce((a, b) => a + b, 0);
     cob = `<div class="barra-cob" aria-hidden="true">${DORI.map((d, i) => `<i style="width:${pct[i]}%;background:${d.c}"></i>`).join('')}</div><span>Cubierto <b>${n1(vis, 0)} %</b> de ${n1(r.total, 0)} m²<span class="det"> · ${DORI.map((d, i) => `${d.n} ${n1(pct[i], 0)} %`).join(' · ')}</span></span>`; }
   el.innerHTML = `<div class="cob">${cob}</div><i class="sepv"></i><span>${P.camaras.length} ${P.camaras.length === 1 ? 'cámara' : 'cámaras'}</span><i class="sepv"></i><span class="pos num" id="pos"></span>`;
-  pintarLeyenda(); }
+  ajustarEstado(); pintarLeyenda(); }
+function ajustarEstado() { const el = $('#estado'), sp = el.querySelector('.cob > span'), det = el.querySelector('.det'); if (!sp || !det) return; det.hidden = false; if (sp.scrollWidth > sp.clientWidth + 1) det.hidden = true; }
+new ResizeObserver(() => ajustarEstado()).observe($('#estado'));
 
 /* ---------- panel ---------- */
 const pc = $('#pcuerpo');
