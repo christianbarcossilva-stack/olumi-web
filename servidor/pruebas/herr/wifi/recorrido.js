@@ -39,6 +39,10 @@ const SC = 'http://127.0.0.1:47800', post = (p, d) => fetch(SC + p, { method: 'P
   await p.waitForFunction(() => OW.calor && OW.calor.fuente === 'med' && OW.calor.V && OW.calor.med.length >= 3, null, { timeout: 20000 });
   const med = await p.evaluate(() => ({ radios: OW.calor.med.length, red: OW.E.p.ajustes.red === '' ? 'auto' : OW.E.p.ajustes.red, total: (OW.calor.med.reduce((s, m) => s + m.g.n, 0)) }));
   ok('lo medido: tres radios de la red «Oficina» en 5 GHz (las dos redes de cada AP juntas)', med.radios === 3, JSON.stringify(med));
+  // cada radio medida se reconoce como el AP del plano que es (el falso pone el canal 36 al 1.º, 149 al 2.º y 44 al 3.º)
+  const asoc = await p.evaluate(() => OW.medGrupos.map(m => [m.canal, m.ap && m.ap.nombre]));
+  const esperado = { 36: 'Recepción', 149: 'Sala de reuniones', 44: 'Planta libre' };
+  ok('cada radio medida se reconoce como su AP del plano (nombre y color)', asoc.length === 3 && asoc.every(([c, n]) => esperado[c] === n), asoc.map(x => x.join(' → ')).join(', '));
   // lo medido contra la verdad, en lugares del recorrido
   const muestras = []; for (let i = 1; i < plan.length; i++) for (const f of [.25, .5, .75]) muestras.push([plan[i - 1].x + (plan[i].x - plan[i - 1].x) * f, plan[i - 1].y + (plan[i].y - plan[i - 1].y) * f]);
   let sErr = 0, n = 0; for (const [x, y] of muestras) { const v = await p.evaluate(([x, y]) => { const o = OW.valorEn(x, y); return o ? o.v : null; }, [x, y]); const vd = (await (await fetch(`${SC}/_senal?x=${x}&y=${y}`)).json()).senal; if (v === null || v !== v) continue; sErr += Math.abs(v - vd); n++; }

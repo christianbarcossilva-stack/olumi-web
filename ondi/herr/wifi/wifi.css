@@ -110,6 +110,7 @@ a { color: var(--accent-ink) }
 .zoom button:hover { background: var(--hover); color: var(--ink) }
 /* leyenda flotante */
 .leyenda { position: absolute; left: 12px; bottom: 12px; z-index: 3; width: min(340px, calc(100% - 70px)); padding: 9px 11px 8px; border-radius: 8px; background: var(--panel); box-shadow: var(--sombra) }
+.leyenda.tapada { display: none }
 .leyenda .t { display: flex; justify-content: space-between; gap: 8px; font-weight: 600; margin-bottom: 6px }
 .leyenda .t span:last-child { font-weight: 500; color: var(--muted); white-space: nowrap }
 .barra-col { position: relative; height: 10px; border-radius: 5px }
@@ -160,7 +161,7 @@ a { color: var(--accent-ink) }
 .sec h3 small { margin-left: auto; font-weight: 500; color: var(--muted); font-size: 12px }
 .sec p { margin: 0 0 8px; color: var(--ink2); line-height: 1.45 }
 .sec p.nota, .nota { font-size: 12px; color: var(--muted); line-height: 1.4; margin: 6px 0 0 }
-.fila { display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: center; gap: 8px; margin-bottom: 7px; min-height: 30px }
+.fila { display: grid; grid-template-columns: 104px minmax(0, 1fr); align-items: center; gap: 8px; margin-bottom: 7px; min-height: 30px }
 .fila > span { color: var(--muted) }
 .fila input, .fila select, .campo { width: 100%; min-width: 0; height: 30px; padding: 0 8px; border: 1px solid var(--line2); border-radius: 6px; background: var(--campo); color: var(--ink) }
 .fila input:focus, .fila select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft) }
@@ -260,9 +261,12 @@ dialog.dlg::backdrop { background: rgba(8,10,12,.45) }
 .en-ondi .barra { padding-left: 6px }
 
 /* ---------- tableta ---------- */
+@media (max-width: 1280px) { #scannerTxt { display: none } .chip { padding: 0 10px } }
+@media (max-width: 1180px) { .seg button { padding: 0 8px } .ghz { display: none } .proy { max-width: 180px } }
 @media (max-width: 1100px) {
-  .ocultable { display: none }
-  .selv select { max-width: 150px }
+  .ocultable, .marca b, .marca + .div, .temas .ut-tema-auto { display: none }
+  .proy { max-width: 150px }
+  .selv select { max-width: 132px }
 }
 /* ---------- celular: herramientas abajo, detalles en una hoja que sube ---------- */
 @media (max-width: 760px) {
@@ -270,7 +274,8 @@ dialog.dlg::backdrop { background: rgba(8,10,12,.45) }
   .barra { flex-wrap: wrap; row-gap: 6px; padding: 9px 8px 7px; height: auto }
   .barra .marca b { display: none }
   .proy { max-width: none; flex: 1 }
-  .guardado, .barra .div, .solo-pc { display: none }
+  .guardado, .barra .div, .solo-pc, .temas, .chip { display: none }
+  .selv select { max-width: 150px }
   .fila-2 { order: 10; width: 100%; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 1px }
   .fila-2::-webkit-scrollbar { display: none }
   .herr { flex-direction: row; justify-content: flex-start; padding: 0 8px calc(env(safe-area-inset-bottom)); gap: 4px; border-right: 0; border-top: 1px solid var(--line); overflow-x: auto; overflow-y: hidden }
@@ -278,7 +283,10 @@ dialog.dlg::backdrop { background: rgba(8,10,12,.45) }
   .herr button { width: 44px; height: 44px }
   .herr .solo-cel { display: grid !important; margin-left: auto }
   .estado { display: none }
-  .lado { position: fixed; left: 0; right: 0; bottom: 58px; max-height: 62vh; border: 0; border-top: 1px solid var(--line); border-radius: 14px 14px 0 0; box-shadow: 0 -10px 30px rgba(0,0,0,.18); transform: translateY(105%); transition: transform .22s ease; z-index: 20 }
+  .lado { position: fixed; left: 0; right: 0; bottom: 58px; max-height: 62vh; border: 0; border-top: 1px solid var(--line); border-radius: 14px 14px 0 0; box-shadow: 0 -10px 30px rgba(0,0,0,.18); transform: translateY(calc(100% + 80px)); visibility: hidden; transition: transform .22s ease, visibility 0s .22s; z-index: 20 }
+  .lado.abierto { visibility: visible; transition: transform .22s ease }
+  .toast { bottom: 72px }
+  .fuente-txt { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden }
   .lado.abierto { transform: none }
   .pestanas .cerrar { display: grid }
   .leyenda { left: 8px; bottom: 8px; width: calc(100% - 64px); padding: 7px 9px }

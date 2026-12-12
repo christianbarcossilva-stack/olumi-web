@@ -91,10 +91,10 @@ D.ABERTURAS = { puerta: { n: 'Puerta', mat: 'madera', ancho: 0.9 }, ventana: { n
    σ: desvío típico del modelo (dB). Los de ITU-R P.1238-12 son los de «línea de vista» (Tabla 2): el resto de la pérdida
    la ponen las paredes que se dibujan. «General» es el espacio libre (ITU-R P.525) + paredes: el modelo multipared de COST 231. */
 D.AMBIENTES = {
-  general: { n: 'General (espacio libre + paredes)', alfa: 2, beta: 32.45, gamma: 2, sigma: 4, f: 'cost231', nota: 'COST 231 multipared: espacio libre (ITU-R P.525) más cada pared. Es el más prudente.' },
+  general: { n: 'General', alfa: 2, beta: 32.45, gamma: 2, sigma: 4, f: 'cost231', nota: 'COST 231 multipared: espacio libre (ITU-R P.525) más cada pared. Es el más prudente.' },
   oficina: { n: 'Oficina abierta', alfa: 1.46, beta: 34.62, gamma: 2.03, sigma: 3.76, f: 'p1238', nota: 'ITU-R P.1238-12, oficina con línea de vista (medido de 2 a 27 m).' },
   pasillo: { n: 'Pasillo largo', alfa: 1.63, beta: 28.12, gamma: 2.25, sigma: 4.07, f: 'p1238', nota: 'ITU-R P.1238-12, pasillo con línea de vista (de 2 a 160 m).' },
-  deposito: { n: 'Depósito, galpón o fábrica', alfa: 2.34, beta: 24.26, gamma: 2.06, sigma: 2.67, f: 'p1238', nota: 'ITU-R P.1238-12, industrial con línea de vista (de 2 a 102 m).' },
+  deposito: { n: 'Depósito o galpón', alfa: 2.34, beta: 24.26, gamma: 2.06, sigma: 2.67, f: 'p1238', nota: 'ITU-R P.1238-12, industrial con línea de vista (de 2 a 102 m).' },
   salon: { n: 'Salón o auditorio', alfa: 1.61, beta: 28.82, gamma: 2.37, sigma: 3.28, f: 'p1238', nota: 'ITU-R P.1238-12, sala de conferencias con línea de vista (de 2 a 21 m).' }
 };
 D.ORDEN_AMB = ['general', 'oficina', 'pasillo', 'deposito', 'salon'];
@@ -117,18 +117,18 @@ D.losa = function (fMHz, pisos, tipo) {
    dB respecto del máximo según el ángulo de elevación (positivo = hacia abajo). No son los de cada fabricante:
    «techo» es el típico de un AP de techo (omni inclinada hacia abajo), «omni» el de uno de pared o exterior. */
 D.DIAGRAMAS = {
-  techo: { n: 'Techo (omni hacia abajo)', p: [[-90, -10], [-30, -6], [0, -4], [20, -1.5], [35, 0], [70, 0], [90, -3]] },
-  omni: { n: 'Pared o exterior (omni)', p: [[-90, -15], [-70, -10], [-35, -3], [0, 0], [35, -3], [70, -10], [90, -15]] }
+  techo: { n: 'De techo', p: [[-90, -10], [-30, -6], [0, -4], [20, -1.5], [35, 0], [70, 0], [90, -3]] },
+  omni: { n: 'De pared o exterior', p: [[-90, -15], [-70, -10], [-35, -3], [0, 0], [35, -3], [70, -10], [90, -15]] }
 };
 
 /* ---------- access points ----------
    pot: potencia máxima de la hoja de datos (dBm; en algunos es la total de todas las cadenas); gan: ganancia (dBi);
    ss: flujos (cadenas). Se configura cada radio con su potencia: por defecto, 6 dB menos que el máximo. */
 D.MODELOS = {
-  'u6plus': { marca: 'Ubiquiti UniFi', n: 'U6+', b: { '2.4': { pot: 23, gan: 3, ss: 2 }, '5': { pot: 23, gan: 5.4, ss: 2 } }, diag: 'techo', f: 'ui', nota: 'techspecs.ui.com/unifi/wifi/u6-plus' },
-  'u6pro': { marca: 'Ubiquiti UniFi', n: 'U6 Pro', b: { '2.4': { pot: 22, gan: 4, ss: 2 }, '5': { pot: 26, gan: 6, ss: 4 } }, diag: 'techo', f: 'ui', nota: 'techspecs.ui.com/unifi/wifi/u6-pro' },
-  'u6lr': { marca: 'Ubiquiti UniFi', n: 'U6 LR', b: { '2.4': { pot: 26, gan: 4, ss: 4 }, '5': { pot: 26, gan: 5.5, ss: 4 } }, diag: 'techo', f: 'ui', nota: 'techspecs.ui.com/unifi/wifi/u6-lr' },
-  'u7pro': { marca: 'Ubiquiti UniFi', n: 'U7 Pro', b: { '2.4': { pot: 22, gan: 4, ss: 2 }, '5': { pot: 26, gan: 6, ss: 2 }, '6': { pot: 23, gan: 5.8, ss: 2 } }, diag: 'techo', f: 'ui', nota: 'Hoja de datos U7 Pro' },
+  'u6plus': { marca: 'Ubiquiti UniFi', n: 'U6+', b: { '2.4': { pot: 23, gan: 3, ss: 2 }, '5': { pot: 23, gan: 5.4, ss: 2 } }, diag: 'techo', f: 'ui', url: 'https://techspecs.ui.com/unifi/wifi/u6-plus' },
+  'u6pro': { marca: 'Ubiquiti UniFi', n: 'U6 Pro', b: { '2.4': { pot: 22, gan: 4, ss: 2 }, '5': { pot: 26, gan: 6, ss: 4 } }, diag: 'techo', f: 'ui', url: 'https://techspecs.ui.com/unifi/wifi/u6-pro' },
+  'u6lr': { marca: 'Ubiquiti UniFi', n: 'U6 LR', b: { '2.4': { pot: 26, gan: 4, ss: 4 }, '5': { pot: 26, gan: 5.5, ss: 4 } }, diag: 'techo', f: 'ui', url: 'https://techspecs.ui.com/unifi/wifi/u6-lr' },
+  'u7pro': { marca: 'Ubiquiti UniFi', n: 'U7 Pro', b: { '2.4': { pot: 22, gan: 4, ss: 2 }, '5': { pot: 26, gan: 6, ss: 2 }, '6': { pot: 23, gan: 5.8, ss: 2 } }, diag: 'techo', f: 'ui', url: 'https://netxl.com/ubiquiti/docs/u7-pro-max-data-sheet.pdf', nota: 'Hoja de datos del U7 Pro' },
   'eap650': { marca: 'TP-Link Omada', n: 'EAP650', b: { '2.4': { pot: 25, gan: 4, ss: 2 }, '5': { pot: 25, gan: 5, ss: 2 } }, diag: 'techo', f: 'tplink', nota: 'Potencia FCC (en Europa CE: 20 y 23 dBm)' },
   'ap22': { marca: 'HPE Aruba Instant On', n: 'AP22', b: { '2.4': { pot: 21, gan: 4.3, ss: 2 }, '5': { pot: 21, gan: 5.6, ss: 2 } }, diag: 'techo', f: 'aruba22', nota: 'Potencia total de las dos cadenas (18 dBm cada una + 3 dB)' },
   'ap32': { marca: 'HPE Aruba Instant On', n: 'AP32 (6E)', b: { '2.4': { pot: 21, gan: 2.8, ss: 2 }, '5': { pot: 21, gan: 4.5, ss: 2 }, '6': { pot: 21, gan: 4.5, ss: 2 } }, diag: 'techo', f: 'aruba32', nota: 'Potencia total de las dos cadenas' },
