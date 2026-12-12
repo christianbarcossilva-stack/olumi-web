@@ -204,7 +204,7 @@ function cambioSelect(k, v) { const o = buscar([...sel][0]);
   else if (k === 'obs.tipo') { const T = E.TIPOS_OBST[v]; Object.assign(o.o, { tipo: v, nombre: T.n, alto: T.alto }); }
   else if (k === 'per.modelo') o.o.modelo = v; else if (k === 'veh.modelo') o.o.modelo = v;
   else if (k === 'plano.piso') P.plano.piso = v;
-  else if (k === 'objetivo') { objetivo = v; vista.pedir(); return; }
+  else if (k === 'objetivo') { objetivo = v; pintarPanel(); return; }
   plano.invalidar(o ? o.o.id : '*'); if (k.startsWith('plano')) plano.invalidar('*'); pintarTodo(); guardarLuego(); recordar(); sonar('clic'); }
 pc.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a, o = buscar([...sel][0]);
   if (a === 'borrar') { plano.borrarSel(); }
@@ -326,8 +326,9 @@ function panelPlano() {
 const TV = [];   // lo que tardó cada foto 3D (para medir)
 const vista = (() => {
   let V3 = null, cargando = null, ultimo = null, pendiente = false, rapidoPend = false, tPed = 0, ocupado = false, progreso = '';
-  const html = () => { const c = camaraElegida(); if (!c) return '';
-    return `<h3>Vista de la cámara <span class="seg" role="group" aria-label="Recorte"><button data-a="cuerpo" data-v="0" aria-pressed="${!vistaModo.cuerpo}">Cara</button><button data-a="cuerpo" data-v="1" aria-pressed="${vistaModo.cuerpo}">Cuerpo</button></span></h3>
+  const esVeh = () => P.vehiculos.some(v => v.id === objetivo), modos = () => esVeh() ? ['Patente', 'Vehículo'] : ['Cara', 'Cuerpo'];
+  const html = () => { const c = camaraElegida(); if (!c) return ''; const ops = objetivos(c); if (ops.length && (!objetivo || !ops.some(o => o[0] === objetivo))) objetivo = ops[0][0]; const [m0, m1] = modos();
+    return `<h3>Vista de la cámara <span class="seg" role="group" aria-label="Recorte"><button data-a="cuerpo" data-v="0" aria-pressed="${!vistaModo.cuerpo}">${m0}</button><button data-a="cuerpo" data-v="1" aria-pressed="${vistaModo.cuerpo}">${m1}</button></span></h3>
       <div class="ver" id="ver"><canvas id="verC" width="640" height="360" aria-label="Lo que ve ${esc(c.nombre)}"></canvas><div class="carga" id="verCarga"><i></i><span>${progreso || 'Armando la escena 3D…'}</span></div><button class="ampliar" data-a="ampliar" data-tip="Ver en grande" aria-label="Ver en grande">${ico('ampliar')}</button></div>
       <div class="recorte"><div class="zc"><canvas id="zcC" width="96" height="128"></canvas></div><div class="zt" id="zt"><span class="nota">Recorte con los píxeles de la cámara</span></div></div>
       ${selectorObjetivo(c)}`; };
@@ -358,7 +359,7 @@ const vista = (() => {
   async function grande() { const c = camaraElegida(); if (!c) return; const dlg = $('#dlgVista');
     dlg.innerHTML = `<div class="dc"><h2>${esc(c.nombre)} <span class="nota" style="font-weight:500">· ${esc(E.datosCam(c).M.marca === 'gen' ? 'Genérica' : MARCAS[E.datosCam(c).M.marca] + ' ' + E.datosCam(c).M.modelo)}</span></h2><button class="btn-ico" data-c aria-label="Cerrar">${ico('cerrar')}</button></div>
       <div class="vbarra"><div class="seg" role="group" aria-label="Momento"><button data-gm="dia" aria-pressed="${P.momento !== 'noche'}">${ico('sol')}<span>Día</span></button><button data-gm="noche" aria-pressed="${P.momento === 'noche'}">${ico('luna')}<span>Noche</span></button></div>
-      <div class="seg" role="group"><button data-gc="0" aria-pressed="${!vistaModo.cuerpo}">Cara</button><button data-gc="1" aria-pressed="${vistaModo.cuerpo}">Cuerpo</button></div>
+      <div class="seg" role="group" aria-label="Recorte" id="gModo"><button data-gc="0" aria-pressed="${!vistaModo.cuerpo}">${modos()[0]}</button><button data-gc="1" aria-pressed="${vistaModo.cuerpo}">${modos()[1]}</button></div>
       ${objetivos(c).length ? `<select class="sel" id="gObj" aria-label="Qué mirar">${objetivos(c).map(o => `<option value="${o[0]}"${o[0] === objetivo ? ' selected' : ''}>${esc(o[1])}</option>`).join('')}</select>` : ''}
       <button class="btn sm" id="gPng" style="margin-left:auto">${ico('bajar')}Guardar la imagen</button></div>
       <div class="vgrid"><div class="ver" id="gVer"><canvas id="gC" width="1280" height="720"></canvas><div class="carga" id="gCarga"><i></i><span>Sacando la foto con los píxeles de la cámara…</span></div></div>
@@ -380,7 +381,7 @@ const vista = (() => {
       const gm = e.target.closest('[data-gm]'); if (gm) { ponerMomento(gm.dataset.gm); dlg.querySelectorAll('[data-gm]').forEach(b => b.setAttribute('aria-pressed', String(b === gm))); await sacarG(); }
       const gc = e.target.closest('[data-gc]'); if (gc) { vistaModo.cuerpo = gc.dataset.gc === '1'; dlg.querySelectorAll('[data-gc]').forEach(b => b.setAttribute('aria-pressed', String(b === gc))); await sacarG(); pintarPanel(); }
       if (e.target.closest('#gPng')) { await sacarG(true); const cv = $('#gC'); bajarArchivo(cv.toDataURL('image/png'), E.nombreArchivo(c.nombre) + (P.momento === 'noche' ? '-noche' : '-dia') + '.png'); sonar('listo'); avisar(`Imagen guardada a ${cv.width} × ${cv.height} px, como la saca la cámara.`); } };
-    const so = $('#gObj'); if (so) so.onchange = async () => { objetivo = so.value; await sacarG(); pintarPanel(); };
+    const so = $('#gObj'); if (so) so.onchange = async () => { objetivo = so.value; const [m0, m1] = modos(), bs = dlg.querySelectorAll('#gModo button'); bs[0].textContent = m0; bs[1].textContent = m1; await sacarG(); pintarPanel(); };
     dlg.onclose = () => { pintarPanel(); }; }
   return { html, montar, pedir, grande, cargar };
 })();
