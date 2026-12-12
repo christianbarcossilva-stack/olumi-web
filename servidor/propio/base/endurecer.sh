@@ -57,7 +57,7 @@ location ~ ^/base/(auth|rest|functions|realtime|graphql)/v1/ {
   include /srv/unitytech/comun/nginx/base-proxy.inc;
 }
 # todo lo demás (panel Studio, /pg, /analytics…) queda cerrado desde afuera
-location ^~ /base/ { return 404; }
+location /base/ { return 404; }
 EOF
 
 cat > "$N/base-proxy.inc" <<'EOF'
