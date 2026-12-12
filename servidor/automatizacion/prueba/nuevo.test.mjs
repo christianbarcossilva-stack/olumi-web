@@ -269,3 +269,36 @@ test('plantilla «Asistente de una app»: contesta en el momento lo que dice el 
   const r2 = await motor.webhook(f.token, { mensaje: '¿Y mañana?' });
   assert.equal(r2.status, 503); assert.match(r2.cuerpo.error, /No pude contestar/);
 });
+
+// El almacén de verdad habla con la base por HTTP (PostgREST). Acá se simula cómo contesta: guardar sin pedir la fila de vuelta
+// devuelve 201 o 204 SIN cuerpo, y eso no puede tomarse como un error (pasó el 12/12 al instalar en el servidor).
+test('almacén de la base: respuestas sin cuerpo (201, 204) no son errores; los errores dicen qué pasó; las claves se abren', async () => {
+  const { supabase, cifrar } = await import('../almacen.mjs');
+  const llave = Buffer.alloc(32, 7), pedidos = [];
+  const red = async (url, o) => {
+    const ruta = url.split('/rest/v1/')[1]; pedidos.push([o.method, ruta.split('?')[0], o.headers.prefer || '', o.body ? JSON.parse(o.body) : null]);
+    const r = (status, txt = '') => ({ ok: status < 400, status, text: async () => txt });
+    if (o.method === 'POST' && ruta === 'rpc/auto_tomar') return r(200, JSON.stringify([{ id: 5, paso: 'a', flujo_id: 'f', org_id: 'o', intentos: 1, datos: {} }]));
+    if (o.method === 'POST' && ruta === 'rpc/auto_sumar_gasto') return r(200, 'true');
+    if (o.method === 'POST') return r(201);
+    if (o.method === 'PATCH' || o.method === 'DELETE') return r(204);
+    if (ruta.startsWith('auto_estado')) return r(200, JSON.stringify([{ valor: { n: 3 } }]));
+    if (ruta.startsWith('auto_claves')) return r(200, JSON.stringify([{ nombre: 'groq', valor: cifrar('gsk-123', llave) }, { nombre: 'rota', valor: 'no-se-puede-abrir' }]));
+    if (ruta.startsWith('auto_flujos?id=eq.nohay')) return r(200, '[]');
+    if (ruta.startsWith('auto_flujos?id=eq.mal')) return r(500, '{"message":"se cayó"}');
+    return r(200, JSON.stringify([{ id: 'f', nombre: 'Flujo' }]));
+  };
+  const a = supabase('http://base', 'clave-de-servicio', llave, red);
+  assert.equal(await a.encolar({ flujo: 'f', org: 'o', paso: 'a', datos: {}, en: 0 }), null);
+  assert.equal(await a.registrar({ flujo_id: 'f', estado: 'ok' }), null);
+  assert.equal(await a.guardar('f', 'k', 1), null); assert.equal(await a.guardar('f', 'bloq:598', null), null); assert.deepEqual(pedidos.at(-1).slice(0, 2), ['DELETE', 'auto_estado'], 'guardar «nada» borra la fila');
+  assert.equal(await a.cerrar(5, 'listo'), null); assert.equal(await a.reintentar(5, 0, 'x'), null);
+  assert.equal(await a.latido('0.4.0'), null); assert.equal(await a.claveProbada('o', 'groq', true, 'Responde'), null); assert.equal(await a.pedirAprobacion({ resumen: 'x' }), null);
+  await a.limpiar();
+  assert.equal((await a.tomar(10, 3))[0].id, 5); assert.equal(await a.sumarGasto('o', 0), true);
+  assert.deepEqual(await a.leer('f', 'k'), { n: 3 }); assert.equal((await a.flujo('f')).nombre, 'Flujo'); assert.equal(await a.flujo('nohay'), null);
+  assert.deepEqual(await a.claves('o'), { groq: 'gsk-123' }, 'la que no se puede abrir se saltea');
+  await assert.rejects(a.flujo('mal'), /la base respondió 500 en GET auto_flujos: .*se cayó/);
+  assert.ok(pedidos.every(([, , , c]) => !JSON.stringify(c || '').includes('gsk-123')), 'la clave abierta nunca vuelve a la base');
+  assert.equal(pedidos.find(([m, r]) => m === 'POST' && r === 'auto_trabajos')[2], 'return=minimal');
+});

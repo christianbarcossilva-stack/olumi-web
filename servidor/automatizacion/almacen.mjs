@@ -30,13 +30,14 @@ export function abrirV2(texto, priv) {
 }
 const iso = (ms) => new Date(ms).toISOString();
 
-export function supabase(url, clave, llave) {
+export function supabase(url, clave, llave, red = fetch) {
   const x = llavesX(llave);
   const h = { apikey: clave, authorization: 'Bearer ' + clave, 'content-type': 'application/json' };
   const rest = async (ruta, { metodo = 'GET', cuerpo, pref } = {}) => {
-    const r = await fetch(url + '/rest/v1/' + ruta, { method: metodo, headers: pref ? { ...h, prefer: pref } : h, body: cuerpo && JSON.stringify(cuerpo), signal: AbortSignal.timeout(15000) });
-    if (!r.ok) throw new Error(`supabase ${metodo} ${ruta.split('?')[0]}: ${r.status} ${(await r.text()).slice(0, 200)}`);
-    return r.status === 204 ? null : r.json();
+    const r = await red(url + '/rest/v1/' + ruta, { method: metodo, headers: pref ? { ...h, prefer: pref } : h, body: cuerpo && JSON.stringify(cuerpo), signal: AbortSignal.timeout(15000) });
+    const txt = await r.text();
+    if (!r.ok) throw new Error(`la base respondió ${r.status} en ${metodo} ${ruta.split('?')[0]}: ${txt.slice(0, 200)}`);
+    return txt ? JSON.parse(txt) : null;                            // guardar sin pedir la fila de vuelta contesta 201 o 204 sin cuerpo
   };
   const uno = async (ruta) => (await rest(ruta))[0] || null;
   return {
@@ -49,7 +50,9 @@ export function supabase(url, clave, llave) {
     cerrar: (id, estado, error = null) => rest(`auto_trabajos?id=eq.${id}`, { metodo: 'PATCH', cuerpo: estado === 'listo' ? { estado, error, datos: {} } : { estado, error }, pref: 'return=minimal' }),
     reintentar: (id, en, error) => rest(`auto_trabajos?id=eq.${id}`, { metodo: 'PATCH', cuerpo: { estado: 'pendiente', correr_en: iso(en), error }, pref: 'return=minimal' }),
     leer: async (flujo, k) => (await uno(`auto_estado?flujo_id=eq.${flujo}&clave=eq.${encodeURIComponent(k)}&select=valor`))?.valor,
-    guardar: (flujo, k, valor) => rest('auto_estado', { metodo: 'POST', cuerpo: { flujo_id: flujo, clave: k, valor, actualizado: iso(Date.now()) }, pref: 'resolution=merge-duplicates,return=minimal' }),
+    // guardar «nada» es olvidar: se borra la fila (la columna no acepta vacío)
+    guardar: (flujo, k, valor) => (valor == null ? rest(`auto_estado?flujo_id=eq.${flujo}&clave=eq.${encodeURIComponent(k)}`, { metodo: 'DELETE', pref: 'return=minimal' })
+      : rest('auto_estado', { metodo: 'POST', cuerpo: { flujo_id: flujo, clave: k, valor, actualizado: iso(Date.now()) }, pref: 'resolution=merge-duplicates,return=minimal' })),
     registrar: (e) => rest('auto_ejecuciones', { metodo: 'POST', cuerpo: e, pref: 'return=minimal' }),
     // una clave que no se puede abrir (cargada con otra llave) se ignora: el bloque avisa «falta la clave»
     claves: async (org) => Object.fromEntries((await rest(`auto_claves?org_id=eq.${org}&select=nombre,valor`)).flatMap((c) => { try { return [[c.nombre, c.valor.startsWith('v2:') ? abrirV2(c.valor, x.priv) : descifrar(c.valor, llave)]]; } catch { return []; } })),
