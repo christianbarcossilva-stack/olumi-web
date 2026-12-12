@@ -547,8 +547,6 @@ let y0 = null, arrastro = false;
 asa.addEventListener('pointerdown', e => { y0 = e.clientY; arrastro = false; asa.setPointerCapture(e.pointerId); });
 asa.addEventListener('pointerup', e => { if (y0 == null) return; const d = e.clientY - y0; y0 = null; if (Math.abs(d) > 30) { arrastro = true; hoja(d < 0); } });
 asa.addEventListener('click', () => { if (arrastro) { arrastro = false; return; } hoja(!panel.classList.contains('abierto')); });
-// si cambia el alto de la pantalla (girar el teléfono, la barra del navegador), se vuelve a encuadrar
-let altoAntes = innerHeight; addEventListener('resize', () => { if (innerWidth <= 820 && Math.abs(innerHeight - altoAntes) > 60) requestAnimationFrame(() => plano.ajustar(true)); altoAntes = innerHeight; });
 
 /* ---------- tema ---------- */
 function aplicarTema(t) { const v = /oscuro|dark|noche/.test(t) ? 'dark' : /claro|light|dia/.test(t) ? 'light' : null; if (v) R.setAttribute('data-theme', v); else R.removeAttribute('data-theme'); plano.tema(); }
