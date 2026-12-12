@@ -2,7 +2,7 @@
 # Girvo (flujos y agentes de Unity Tech, el reemplazo de n8n) en /srv/unitytech/girvo, sobre la base propia.
 # Se puede volver a correr: actualiza el código y el esquema, no pisa claves ni datos.
 #
-#   curl -fsSL https://raw.githubusercontent.com/christianbarcossilva-stack/olumi-web/main/servidor/propio/girvo/instalar.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/christianbarcossilva-stack/olumi-web/main/servidor/propio/girvo/instalar.sh -o /tmp/girvo.sh && bash /tmp/girvo.sh
 #
 # Necesita la base propia instalada y con la copia de Supabase hecha (servidor/propio/base). No tiene claves:
 # la llave del motor se genera acá y queda en girvo/config/.env (solo root). Las claves de IA se cargan desde la página.
@@ -18,7 +18,9 @@ getv() { grep -m1 "^$1=" "$B/config/.env" | cut -d= -f2- | sed 's/^["\x27]//; s/
 POSTGRES_PASSWORD=$(getv POSTGRES_PASSWORD); SERVICE_ROLE_KEY=$(getv SERVICE_ROLE_KEY); ANON_KEY=$(getv ANON_KEY); SUPABASE_PUBLIC_URL=$(getv SUPABASE_PUBLIC_URL)
 [ -n "$POSTGRES_PASSWORD" ] && [ -n "$SERVICE_ROLE_KEY" ] && [ -n "$ANON_KEY" ] || { echo "Faltan claves en $B/config/.env"; exit 1; }
 [ "$(docker inspect -f '{{.State.Health.Status}}' supabase-db 2>/dev/null)" = healthy ] || { echo "La base no está andando (supabase-db). Revisar con: ut estado"; exit 1; }
-sql() { PGPASSWORD="$POSTGRES_PASSWORD" docker exec -i -e PGPASSWORD supabase-db psql -h 127.0.0.1 -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -q "$@"; }
+# sql: una consulta suelta (sin tocar la entrada, que si no se come el resto de este script); sqlf: un archivo entero, todo o nada
+sql() { PGPASSWORD="$POSTGRES_PASSWORD" docker exec -e PGPASSWORD supabase-db psql -h 127.0.0.1 -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -q "$@" </dev/null; }
+sqlf() { PGPASSWORD="$POSTGRES_PASSWORD" docker exec -i -e PGPASSWORD supabase-db psql -h 127.0.0.1 -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -q -1 < "$1"; }
 [ "$(sql -Atc "select to_regclass('public.orgs') is not null and to_regprocedure('public.is_platform_admin()') is not null")" = t ] \
   || { echo "La base todavía no tiene los datos de las apps: correr primero $B/copiar.sh"; exit 1; }
 echo "lista"
@@ -32,7 +34,12 @@ mv "$t/servidor" "$t/girvo" "$G/codigo/"; rm -rf "$t"; chmod -R a+rX "$G/codigo"
 echo "versión del $(date '+%d/%m %H:%M')"
 
 paso "Tablas de Girvo en la base propia"
-sql < "$G/codigo/servidor/automatizacion/esquema.sql" 2>&1 | grep -v NOTICE || true
+if ! sqlf "$G/codigo/servidor/automatizacion/esquema.sql" > "$G/datos/esquema.log" 2>&1; then
+  echo "El esquema dio un error y no se aplicó nada (el motor que estaba sigue igual):"; grep -v NOTICE "$G/datos/esquema.log" | tail -12
+  [ -d "$G/codigo.anterior" ] && { rm -rf "$G/codigo"; mv "$G/codigo.anterior" "$G/codigo"; }
+  exit 1
+fi
+sql -c "notify pgrst, 'reload schema'"        # que la puerta de la base vea las funciones nuevas sin reiniciarla
 echo "$(sql -Atc "select count(*) from information_schema.tables where table_schema='public' and table_name like 'auto\_%'") tablas de Girvo"
 
 paso "Llaves (se generan una vez, no se muestran)"
@@ -68,9 +75,10 @@ services:
     mem_limit: 256m
     healthcheck: { test: ["CMD", "wget", "-qO-", "http://127.0.0.1:5700/salud"], interval: 30s }
 EOF2
-cd "$G"; docker compose up -d --force-recreate 2>&1 | tail -2
+cd "$G"; docker compose up -d --force-recreate </dev/null 2>&1 | tail -2
 for i in $(seq 1 20); do sleep 2; curl -fs http://127.0.0.1:5700/salud >/dev/null && break; done
-curl -fs http://127.0.0.1:5700/salud >/dev/null && echo "motor: en línea" || { echo "motor: no arrancó"; docker logs --tail 20 girvo; exit 1; }
+curl -fs http://127.0.0.1:5700/salud >/dev/null && echo "motor: en línea" || { echo "motor: no arrancó"; docker logs --tail 20 girvo </dev/null; exit 1; }
+sleep 4; echo "latido en la base: $(sql -Atc "select version || ' · ' || to_char(visto at time zone 'America/Montevideo', 'HH24:MI:SS') from auto_motor where id = 1")"
 
 paso "Respaldo"
 cat > "$G/respaldar.sh" <<'EOF2'
@@ -95,4 +103,5 @@ if nginx -t 2>/dev/null; then systemctl reload nginx; echo "nginx: activo"; else
 
 paso "Listo"
 echo "Página: https://unitytech.uy/girvo/  ·  webhooks: https://unitytech.uy/h/<token>"
-echo "Las claves de IA (Claude, Groq, Gemini) y de WhatsApp se cargan en la página → Conexiones: se cifran en el navegador."
+echo "Las claves (Claude, Groq, Gemini, WhatsApp, Olumi, correo) se cargan en la página → Conexiones: se cifran en el navegador"
+echo "y el motor las prueba solo. Después de cambiar bloques o el motor en el repositorio, volver a correr este instalador."

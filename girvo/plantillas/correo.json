@@ -1,0 +1,95 @@
+{
+ "v": 1,
+ "nombre": "Correo a la bandeja",
+ "nodos": [
+  {
+   "id": "correo",
+   "bloque": "correo.entra",
+   "nombre": "Llega un correo",
+   "x": 0,
+   "y": 0,
+   "ajustes": {}
+  },
+  {
+   "id": "entender",
+   "bloque": "ia.pensar",
+   "nombre": "Entender el correo",
+   "x": 300,
+   "y": 0,
+   "ajustes": {
+    "guardar_en": "ia",
+    "mensaje": "DE: {{nombre}} <{{de}}>\nASUNTO: {{asunto}}\n\n{{texto}}",
+    "instrucciones": "Leés un correo que llegó a la empresa. No inventes nada. Devolvé SOLO JSON: {\"titulo\": \"de qué se trata, máximo 60 letras\", \"resumen\": \"1 o 2 frases con lo que pide y los datos que da\", \"avisarme\": true si hoy hace falta que lo vea una persona (pide algo, reclama o es urgente), false si es solo informativo}"
+   }
+  },
+  {
+   "id": "pedido",
+   "bloque": "olumi.crear",
+   "nombre": "Anotarlo en Olumi",
+   "x": 600,
+   "y": 0,
+   "ajustes": {
+    "titulo": "{{ia.titulo}}",
+    "resumen": "{{ia.resumen}}",
+    "tipo": "comercial",
+    "contacto": "{{de}}",
+    "nombre": "{{nombre}}",
+    "texto": "Asunto: {{asunto}}\n\n{{texto}}",
+    "origen": "Correo"
+   }
+  },
+  {
+   "id": "hace-falta",
+   "bloque": "si",
+   "nombre": "¿Hace falta que lo vea hoy?",
+   "x": 900,
+   "y": 0,
+   "ajustes": {
+    "campo": "ia.avisarme",
+    "condicion": "verdadero",
+    "valor": ""
+   }
+  },
+  {
+   "id": "avisarme",
+   "bloque": "whatsapp.avisarme",
+   "nombre": "Avisarme por WhatsApp",
+   "x": 1200,
+   "y": 0,
+   "ajustes": {
+    "instancia": "christian",
+    "texto": "📥 Correo de {{nombre}}: {{asunto}}\n{{ia.resumen}}"
+   }
+  }
+ ],
+ "enlaces": [
+  {
+   "de": "correo",
+   "a": "entender"
+  },
+  {
+   "de": "entender",
+   "a": "pedido"
+  },
+  {
+   "de": "pedido",
+   "a": "hace-falta"
+  },
+  {
+   "de": "hace-falta",
+   "a": "avisarme",
+   "salida": "si"
+  }
+ ],
+ "notas": [
+  {
+   "id": "n1",
+   "x": 0,
+   "y": 140,
+   "w": 280,
+   "h": 120,
+   "color": "#F0BE62",
+   "texto": "Antes de prender: poné la dirección de correo en «Llega un correo» y cargá la clave de esa casilla en Conexiones, con el nombre «correo»."
+  }
+ ]
+}

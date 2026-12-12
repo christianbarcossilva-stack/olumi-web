@@ -1,0 +1,42 @@
+{
+ "v": 1,
+ "nombre": "Avisarme cuando un flujo falla",
+ "nodos": [
+  {
+   "id": "falla",
+   "bloque": "disparo.falla",
+   "nombre": "Cuando un flujo falla",
+   "x": 0,
+   "y": 0,
+   "ajustes": {}
+  },
+  {
+   "id": "avisarme",
+   "bloque": "whatsapp.avisarme",
+   "nombre": "Avisarme por WhatsApp",
+   "x": 300,
+   "y": 0,
+   "ajustes": {
+    "instancia": "christian",
+    "texto": "🚨 Falló «{{error.flujo}}» en «{{error.paso}}»\n{{error.mensaje}}\n👉 {{error.pista}}"
+   }
+  }
+ ],
+ "enlaces": [
+  {
+   "de": "falla",
+   "a": "avisarme"
+  }
+ ],
+ "notas": [
+  {
+   "id": "n1",
+   "x": 0,
+   "y": 130,
+   "w": 280,
+   "h": 110,
+   "color": "#FF7A7A",
+   "texto": "Para usarlo: en cada flujo, tocá su nombre → «Si este flujo falla, arrancar» y elegí este."
+  }
+ ]
+}

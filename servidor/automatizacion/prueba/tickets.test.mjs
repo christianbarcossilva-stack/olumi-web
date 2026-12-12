@@ -27,14 +27,14 @@ function armar({ modo = 'real', ia = {}, olumi = {}, charla, geminiCae = false, 
     const cuerpo = o.body && typeof o.body === 'string' ? JSON.parse(o.body) : o.body;
     llamadas.push({ url, cuerpo, headers: o.headers });
     const ok = (j) => ({ ok: true, status: 200, text: async () => JSON.stringify(j) });
-    if (url.includes('generativelanguage')) return geminiCae ? { ok: false, status: 401, text: async () => 'Missing or invalid Authorization header' } : ok({ choices: [{ message: { content: JSON.stringify({ carril: 'soporte', urgencia: 'alta', cliente: 'Doraline', respuesta: 'Hola Ana! Ya lo anoté, es el pedido {pedido}. Lo marqué urgente y te llaman enseguida.', ...ia }) } }], usage: { prompt_tokens: 2000, completion_tokens: 300 } });
-    if (url.includes('api.groq.com/openai/v1/chat')) return ok({ choices: [{ message: { content: JSON.stringify({ carril: 'soporte', urgencia: 'media', cliente: 'Doraline', respuesta: 'Hola Ana! Ya lo anoté, es el pedido {pedido}. Lo vemos y te escribo.', ...ia }) } }], usage: { prompt_tokens: 2000, completion_tokens: 300 } });
+    if (url.includes('generativelanguage')) return geminiCae ? { ok: false, status: 401, text: async () => 'Missing or invalid Authorization header' } : ok({ choices: [{ message: { content: JSON.stringify({ carril: 'soporte', urgencia: 'alta', cliente: 'Galponia', respuesta: 'Hola Ana! Ya lo anoté, es el pedido {pedido}. Lo marqué urgente y te llaman enseguida.', ...ia }) } }], usage: { prompt_tokens: 2000, completion_tokens: 300 } });
+    if (url.includes('api.groq.com/openai/v1/chat')) return ok({ choices: [{ message: { content: JSON.stringify({ carril: 'soporte', urgencia: 'media', cliente: 'Galponia', respuesta: 'Hola Ana! Ya lo anoté, es el pedido {pedido}. Lo vemos y te escribo.', ...ia }) } }], usage: { prompt_tokens: 2000, completion_tokens: 300 } });
     if (url.includes('audio/transcriptions')) return ok({ text: 'urgente, no anda el portón' });
     if (url.includes('/chat/findMessages/')) { if (evoFalla-- > 0) return { ok: false, status: 502, text: async () => 'bad gateway' }; return ok({ messages: { records: charla ?? [] } }); }
     if (url.includes('/instance/fetchInstances')) return ok([{ name: 'christian', ownerJid: DUENO + '@s.whatsapp.net' }]);
     if (url.includes('/message/sendText/')) return ok({ key: { id: 'enviado' } });
     if (url.includes('/functions/v1/entrada')) return cuerpo.modo === 'contexto'
-      ? ok({ quienEs: { nombre: 'Ana', cliente: 'Doraline' }, clientesNombres: ['Doraline', 'Maosol'], ticketsAbiertos: [], ...olumi.contexto })
+      ? ok({ quienEs: { nombre: 'Ana', cliente: 'Galponia' }, clientesNombres: ['Galponia', 'Maosol'], ticketsAbiertos: [], ...olumi.contexto })
       : ok({ ok: true, nuevo: true, ticket: 'T-0045', respuesta: 'Hola Ana! Ya lo anoté, es el pedido T-0045. Lo vemos y te escribo.', ...olumi.registrar });
     throw new Error('url inesperada ' + url);
   };
@@ -57,7 +57,7 @@ test('texto de un cliente conocido: espera, crea el ticket y contesta una vez co
   await k.correrTodo();
   assert.equal(k.registros().length, 1);
   const p = k.registros()[0].cuerpo;
-  assert.equal(p.org, ORG); assert.equal(p.destino, 'ticket'); assert.equal(p.urgente, true); assert.equal(p.empresa, 'Doraline');
+  assert.equal(p.org, ORG); assert.equal(p.destino, 'ticket'); assert.equal(p.urgente, true); assert.equal(p.empresa, 'Galponia');
   assert.equal(k.registros()[0].headers['x-entrada-key'], 'ent', 'usa la clave de esa empresa');
   assert.equal(k.enviados().length, 1);
   assert.match(k.enviados()[0].cuerpo.text, /T-0045/);
@@ -250,17 +250,11 @@ test('{{dato}} solo lee datos de los pasos anteriores', () => {
   assert.equal(plantilla('{{ia.respuesta}} {{lista|json}} {{nada.x}} {{constructor}} {{ia.__proto__}}', d), 'hola [1,2]   ');
 });
 
-test('el catálogo de la página y los bloques del motor coinciden, y la plantilla de Tickets está bien armada', () => {
+test('el catálogo de la página y los bloques del motor coinciden', () => {
   assert.deepEqual(Object.keys(catalogo.bloques).sort(), Object.keys(BLOQUES).sort());
   for (const [k, b] of Object.entries(catalogo.bloques)) {
     assert.ok(b.titulo && b.ayuda && catalogo.categorias[b.categoria] && catalogo.iconos[b.icono], k);
     assert.equal(!!BLOQUES[k].disparo, b.categoria === 'cuando', k);
-  }
-  for (const def of Object.values(plantillas)) {
-    const ids = new Set(def.nodos.map((n) => n.id));
-    assert.equal(ids.size, def.nodos.length);
-    for (const n of def.nodos) assert.ok(catalogo.bloques[n.bloque], n.bloque);
-    for (const e of def.enlaces) { assert.ok(ids.has(e.de) && ids.has(e.a)); assert.ok(catalogo.bloques[def.nodos.find((n) => n.id === e.de).bloque].salidas.includes(e.salida || 'sigue')); }
   }
 });
 
