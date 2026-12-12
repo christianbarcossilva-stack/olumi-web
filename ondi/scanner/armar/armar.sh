@@ -7,6 +7,9 @@ V=$(grep -o 'VERSION = "[^"]*"' src/main.go | cut -d'"' -f2)
 T=$(mktemp -d)
 node armar/iconos.js ../icono.svg "$T" && python3 armar/iconos.py "$T"
 mkdir -p descargas
+# las herramientas (Ondi Cámaras, Ondi Wifi) van adentro del programa, con la misma ruta que en la web
+python3 armar/herramientas.py poner
+trap 'python3 armar/herramientas.py sacar' EXIT
 go run armar/rsrc/main.go "$T/ondi.ico" "$V" src/rsrc_windows_amd64.syso
 (cd src && GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -H windowsgui" -o ../descargas/OndiScanner.exe .)
 rm -f src/rsrc_windows_amd64.syso

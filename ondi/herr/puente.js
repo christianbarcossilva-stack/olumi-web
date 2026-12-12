@@ -49,5 +49,8 @@
   const DESC = '/ondi/scanner/descargas/';
   const bajar = s => (s || so) === 'mac' ? DESC + 'OndiScanner-Mac.zip' : DESC + 'OndiScanner.exe';
 
+  // adentro del programa la página avisa que sigue abierta (si no, el programa se cierra solo a los 3 minutos)
+  if (esc) { const latir = () => fetch('/api/estado', { headers: { 'X-Ondi-UI': window.__ondiUI } }).catch(() => {}); latir(); setInterval(latir, 5000); }
+
   window.OndiPuente = { get modo() { return esc ? 'escritorio' : 'web'; }, so, safari, movil, estado, emparejar, olvidar, wifi, bajar, get ultimo() { return est; } };
 })();
