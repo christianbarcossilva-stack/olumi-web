@@ -581,7 +581,7 @@ async function estGuardar(L, callado) {
   if (!L.nombre) { const s = (A.S.sites || []).find(x => x.id === L.site); L.nombre = (L.tipo === 'wifi' ? 'Wifi' : 'Medición') + (s ? ' · ' + s.name : '') + ' · ' + new Date().toLocaleDateString('es-UY'); }
   const row = { org_id: A.orgId(), site_id: L.site || null, tipo: L.tipo, nombre: L.nombre, data: aDatos(L), updated_at: new Date().toISOString() };
   const r = L.id ? await A.SB.from('ondi_estudios').update(row).eq('org_id', A.orgId()).eq('id', L.id).select('id').single() : await A.SB.from('ondi_estudios').insert(row).select('id').single();
-  if (r.error) { A.toast(faltaTabla(r.error) ? 'Falta preparar la base para guardar estudios (ondi-1.4.sql)' : A.errTxt(r.error)); return false; }
+  if (r.error) { A.toast(faltaTabla(r.error) ? 'Por ahora no se pueden guardar los estudios. Probá de nuevo en un minuto; si sigue, escribinos a soporte@unitytech.uy.' : A.errTxt(r.error)); return false; }
   L.id = r.data.id; L.cambio = false; if (!callado) A.toast('Estudio guardado'); estListar(L.tipo); return true; }
 async function estTraer(tipo, id) { const r = await A.SB.from('ondi_estudios').select('*').eq('org_id', A.orgId()).eq('id', id).single(); if (r.error) { A.toast(r.error.message); return null; }
   const d = r.data.data || {}, L = Object.assign(nuevo(tipo), d, { id: r.data.id, nombre: r.data.nombre, site: r.data.site_id || '', herr: 'mover' });
