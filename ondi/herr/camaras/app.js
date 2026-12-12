@@ -36,6 +36,8 @@ $('#bProyectos').innerHTML = ico('carpeta'); $('#bProyectos').dataset.tip = 'Pro
 $('#bDeshacer').innerHTML = ico('deshacer'); $('#bRehacer').innerHTML = ico('rehacer');
 $('#momento').innerHTML = `<button data-m="dia" aria-pressed="true" data-tip="Cobertura y vista de día" data-tecla="N">${ico('sol')}<span>Día</span></button><button data-m="noche" aria-pressed="false" data-tip="De noche: hasta donde llega la luz de cada cámara" data-tecla="N">${ico('luna')}<span>Noche</span></button>`;
 $('#bArchivo').innerHTML = `${ico('archivo')}<span>Archivo</span>`; $('#bAyuda').innerHTML = ico('ayuda');
+const enPrograma = !!window.__ondiUI, URL_BAJAR = '../../camaras/#bajar';
+$('#bBajar').innerHTML = `${ico('bajar')}<span>Usala sin internet</span>`; $('#bBajar').hidden = enPrograma || enOndi;
 if (!enOndi) $('#temaSw').innerHTML = '<ut-tema clave="ondi.herr.tema" chico></ut-tema>';   // la misma clave que Ondi Wifi: el tema es uno para las herramientas
 const nombre = $('#nombre');
 const anchoNombre = () => { const c = document.createElement('canvas').getContext('2d'); c.font = '600 13.5px ' + getComputedStyle(document.body).fontFamily; nombre.style.setProperty('--w', Math.ceil(c.measureText(nombre.value || 'Proyecto').width + 22) + 'px'); };
@@ -54,8 +56,10 @@ const menu = $('#menuArchivo');
 const ITEMS = [['nuevo', 'mas', 'Nuevo proyecto…', ''], ['abrir', 'carpeta', 'Abrir un proyecto…', CTRL + ' O'], ['-'], ['plano', 'imagen', 'Subir el plano (imagen o PDF)…', ''], ['escala', 'escala', 'Marcar la escala del plano', 'E'], ['-'],
   ['importar', 'subir', 'Importar un archivo .ondicam…', ''], ['exportar', 'bajar', 'Exportar como .ondicam', CTRL + ' E'], ['png', 'foto', 'Guardar el plano como imagen (PNG)', ''], ['-'], ['ejemplo', 'cubo', 'Abrir el ejemplo', '']];
 const CEL = [['momento', 'luna', 'Ver de noche', 'N'], ['tema', 'sol', 'Modo oscuro', ''], ['ayuda', 'ayuda', 'Atajos y cómo se calcula', '?'], ['-']];
+// bajar el programa: en el celular y adentro de Ondi web va en este menú (adentro del programa no va)
+if (!enPrograma) ITEMS.push(['-'], ['bajar', 'bajar', 'Usala sin internet: bajar Ondi Cámaras', '']);
 menu.innerHTML = CEL.map(([k, i, t, tec]) => k === '-' ? '<hr class="solo-cel">' : `<button role="menuitem" class="solo-cel" data-a="${k}">${ico(i)}<span>${esc(t)}</span>${tec ? `<kbd>${esc(tec)}</kbd>` : ''}</button>`).join('')
-  + ITEMS.map(([k, i, t, tec]) => k === '-' ? '<hr>' : `<button role="menuitem" data-a="${k}">${ico(i)}<span>${esc(t)}</span>${tec ? `<kbd>${esc(tec)}</kbd>` : ''}</button>`).join('');
+  + ITEMS.map(([k, i, t, tec], j) => k === '-' ? `<hr${ITEMS[j + 1] && ITEMS[j + 1][0] === 'bajar' && !enOndi ? ' class="solo-cel"' : ''}>` : `<button role="menuitem" data-a="${k}"${k === 'bajar' && !enOndi ? ' class="solo-cel"' : ''}>${ico(i)}<span>${esc(t)}</span>${tec ? `<kbd>${esc(tec)}</kbd>` : ''}</button>`).join('');
 $('#bArchivo').onclick = e => { e.stopPropagation(); if (!menu.hidden) { cerrarMenu(); return; } const r = $('#bArchivo').getBoundingClientRect();
   const bm = menu.querySelector('[data-a="momento"]'); bm.innerHTML = `${ico(P.momento === 'noche' ? 'sol' : 'luna')}<span>${P.momento === 'noche' ? 'Ver de día' : 'Ver de noche'}</span><kbd>N</kbd>`;
   const bt = menu.querySelector('[data-a="tema"]'), osc = R.getAttribute('data-theme') === 'dark' || (!R.getAttribute('data-theme') && matchMedia('(prefers-color-scheme: dark)').matches); bt.innerHTML = `${ico(osc ? 'sol' : 'luna')}<span>${osc ? 'Modo claro' : 'Modo oscuro'}</span>`; bt.hidden = enOndi;
@@ -66,6 +70,7 @@ document.addEventListener('click', e => { if (!menu.hidden && !menu.contains(e.t
 menu.addEventListener('keydown', e => { const b = [...menu.querySelectorAll('button')], i = b.indexOf(document.activeElement); if (e.key === 'ArrowDown') { e.preventDefault(); b[(i + 1) % b.length].focus(); } if (e.key === 'ArrowUp') { e.preventDefault(); b[(i - 1 + b.length) % b.length].focus(); } if (e.key === 'Escape') { cerrarMenu(); $('#bArchivo').focus(); } });
 menu.onclick = e => { const b = e.target.closest('button'); if (!b) return; cerrarMenu(); accion(b.dataset.a); };
 function accion(a) {
+  if (a === 'bajar') { window.open(URL_BAJAR, '_blank', 'noopener'); return; }
   if (a === 'momento') ponerMomento(P.momento === 'noche' ? 'dia' : 'noche');
   if (a === 'ayuda') dlgAyuda();
   if (a === 'tema') { const osc = R.getAttribute('data-theme') === 'dark' || (!R.getAttribute('data-theme') && matchMedia('(prefers-color-scheme: dark)').matches), v = osc ? 'light' : 'dark'; try { localStorage.setItem('ondi.herr.tema', v); } catch (e) {} const ut = document.querySelector('ut-tema'); if (ut && ut.poner) ut.poner(v); else aplicarTema(v); setTimeout(() => plano.tema(), 0); }
