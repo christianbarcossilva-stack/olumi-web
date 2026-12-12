@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="es-UY" data-tema="noche">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>try{var t=localStorage.getItem('ondi.web.tema');if(t==='dia'||t==='noche')document.documentElement.dataset.tema=t;}catch(e){}</script>
+<title>Ondi Cámaras · Diseño de CCTV con cobertura DORI y vista 3D</title>
+<meta name="description" content="Diseñá el CCTV sobre el plano del lugar: la cobertura de cada cámara según la norma DORI, las paredes que tapan y la imagen de cada cámara en 3D, con los píxeles de su sensor. En español, en el navegador o en la compu.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../herr/camaras/icono.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* la misma familia que la página de Ondi Scanner (/ondi/scanner/) */
+:root{--et:#F4F5F2;--et2:#E9ECE8;--pap:#fff;--ti:#101317;--ti2:#4E565C;--ti3:#7E878D;--li:rgba(16,19,23,.13);--li2:rgba(16,19,23,.24);--az:#0B5FFF;--az2:#0A4FD6;--ve:#18A957;
+  --fd:"Barlow Condensed","Arial Narrow",sans-serif;--ft:"Barlow",system-ui,sans-serif;--fm:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+:root[data-tema=noche]{--et:#14171A;--et2:#1A1E22;--pap:#1E2226;--ti:#fff;--ti2:#A3ACB3;--ti3:#6F7980;--li:rgba(255,255,255,.12);--li2:rgba(255,255,255,.22);--az:#3B7BFF;--az2:#5A90FF;color-scheme:dark}
+*{box-sizing:border-box}html{background:var(--et)}
+body{margin:0;background:var(--et);color:var(--ti);font:400 18px/1.5 var(--ft);-webkit-font-smoothing:antialiased}
+a{color:inherit}:focus-visible{outline:3px solid var(--az);outline-offset:3px}
+.ancho{max-width:1160px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
+h1,h2,h3{font-family:var(--fd);font-weight:700;margin:0;letter-spacing:-.005em}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:18px;padding-bottom:18px}
+.marca{display:flex;align-items:center;gap:10px;text-decoration:none;font:700 24px var(--fd)}.marca img{width:32px;height:32px;border-radius:8px}.marca span{color:var(--az)}
+.top nav{display:flex;gap:18px;align-items:center;font-size:16px;white-space:nowrap}.top nav a{text-decoration:none;color:var(--ti2)}.top nav a:hover{color:var(--ti)}
+.tema{border:1.5px solid var(--li2);background:none;color:var(--ti);border-radius:4px;padding:6px 10px;font:600 14px var(--fd);cursor:pointer}
+.hero{padding-top:40px;padding-bottom:30px;display:grid;gap:22px}
+.hero h1{font-size:clamp(46px,6.6vw,88px);line-height:.92;max-width:14ch;text-wrap:balance}
+.hero p{font-size:clamp(18px,1.7vw,22px);color:var(--ti2);max-width:52ch;margin:0}
+.bajar{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:10px;font:600 20px/1 var(--fd);text-decoration:none;color:#fff;background:var(--az);border-radius:4px;padding:16px 22px}
+.btn:hover{background:var(--az2)}.btn.sec{background:transparent;color:var(--ti);box-shadow:inset 0 0 0 1.5px var(--li2)}.btn.sec:hover{box-shadow:inset 0 0 0 1.5px var(--ti)}
+.btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nota{font-size:14px;color:var(--ti3);margin:0}
+.captura{margin-top:18px;border-radius:12px;overflow:hidden;border:1px solid var(--li);box-shadow:0 30px 60px -30px rgba(0,0,0,.45);background:var(--pap)}
+.captura img{display:block;width:100%;height:auto}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:28px 36px;padding-top:70px;padding-bottom:30px}
+.feat h3{font-size:26px;line-height:1.05;margin-bottom:8px}.feat p{color:var(--ti2);font-size:17px;margin:0}
+.feat .eti{display:block;font:500 13px var(--fm);color:var(--az);margin-bottom:10px}
+.sec2{padding-top:70px;display:grid;gap:20px}
+.sec2 h2,.ondi h2{font-size:clamp(34px,4.4vw,56px);line-height:.95;max-width:22ch;text-wrap:balance}
+.sec2>p{color:var(--ti2);max-width:62ch;font-size:19px;margin:0}
+/* la imagen de cada cámara: de día, de noche y el recorte de la patente con sus píxeles */
+.fotos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.fotos figure{margin:0;display:grid;gap:8px}.fotos img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--li)}
+.fotos figcaption,.recorte figcaption{font:500 13px/1.45 var(--fm);color:var(--ti3)}
+.recorte{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:20px;align-items:center;margin:0}
+.recorte img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--li);image-rendering:pixelated}
+.recorte p{margin:0 0 8px;color:var(--ti2);font:400 17px/1.5 var(--ft);max-width:54ch}
+.dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.caja{background:var(--pap);border:1px solid var(--li);border-radius:10px;padding:20px 22px}
+.caja h3{font-size:24px;margin-bottom:8px}.caja p{margin:0;color:var(--ti2);font-size:16.5px}.caja ol{margin:0;padding-left:20px;color:var(--ti2);font-size:16.5px}.caja li{margin:6px 0}.caja b{color:var(--ti)}
+.pronto{display:grid;gap:14px;justify-items:start}
+.ondi{margin-top:80px;padding-top:50px;padding-bottom:60px;border-top:1px solid var(--li);display:grid;gap:18px}
+.ondi p{color:var(--ti2);max-width:58ch;font-size:19px;margin:0}
+footer{border-top:1px solid var(--li);padding-top:22px;padding-bottom:30px;color:var(--ti3);font-size:14px;display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between}
+footer a{color:var(--ti2)}
+@media (max-width:760px){.fotos{grid-template-columns:minmax(0,1fr)}.recorte{grid-template-columns:minmax(0,1fr)}.recorte img{max-width:320px}}
+@media (max-width:600px){.top nav a.oc{display:none}.marca{font-size:21px}.top nav{gap:12px;font-size:15px}.btn{width:100%;justify-content:center}}
+@media (max-width:440px){.top{gap:10px;flex-wrap:wrap}.marca{font-size:19px;gap:8px;white-space:nowrap}.marca img{width:28px;height:28px}.top nav{gap:10px;font-size:14.5px;margin-left:auto}.tema{padding:6px 8px;font-size:13.5px}}
+</style>
+</head>
+<body>
+<header class="ancho top">
+  <a class="marca" href="./"><img src="../herr/camaras/icono.svg" alt="">Ondi <span>Cámaras</span></a>
+  <nav><a class="oc" href="#que">Qué hace</a><a class="oc" href="#bajar">Sin internet</a><a href="/ondi/">Conocé Ondi</a><button class="tema" id="tema" type="button" aria-label="Cambiar entre día y noche">Día</button></nav>
+</header>
+<main>
+  <section class="ancho hero">
+    <h1>Qué va a ver cada cámara, antes de instalarla</h1>
+    <p>Ondi Cámaras diseña el CCTV sobre el plano del lugar: la cobertura de cada cámara según la norma DORI, las paredes que tapan y la imagen que va a dar, en 3D y con los píxeles de su sensor.</p>
+    <div class="bajar"><a class="btn" href="../herr/camaras/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>Abrir Ondi Cámaras</a><p class="nota">En el navegador, sin cuenta. Lo que dibujás queda en tu compu.</p></div>
+    <div class="captura"><picture><source srcset="img/camaras-oscuro.jpg" media="(prefers-color-scheme: dark)"><img id="cap" src="img/camaras-claro.jpg" width="1600" height="1000" alt="Ondi Cámaras con el plano de un depósito: cinco cámaras con su cobertura por nivel DORI, las paredes y estanterías que tapan, y al costado la vista 3D de la cámara del portón con el recorte de la cara de una persona"></picture></div>
+  </section>
+
+  <section class="ancho feat" id="que">
+    <div><span class="eti">imagen · PDF · escala</span><h3>Sobre el plano de verdad</h3><p>Subí el plano en imagen o PDF y marcá la escala con una medida que conozcas. O dibujalo de cero: paredes, estanterías, contenedores, columnas y techos, cada uno con su altura.</p></div>
+    <div><span class="eti">DORI · IEC 62676-4</span><h3>La cobertura que pide la norma</h3><p>Cada cámara pinta dónde se identifica, se reconoce, se observa o se detecta (250, 125, 62,5 y 25 píxeles por metro), su zona ciega abajo y cuánto del lugar queda cubierto.</p></div>
+    <div><span class="eti">paredes · alturas</span><h3>Las paredes tapan</h3><p>Una pared corta la vista según su altura: si es más baja que la cámara, deja ver por encima desde cierta distancia. Lo que queda detrás de una estantería no cuenta como visto.</p></div>
+    <div><span class="eti">19 modelos · 6 marcas</span><h3>Cámaras de verdad</h3><p>Hikvision, Dahua, Uniview, Ubiquiti, Axis e Intelbras, con su lente, su sensor y el enlace a la hoja de datos. Para las demás, una genérica: resolución, sensor y lente.</p></div>
+    <div><span class="eti">3D · día · noche</span><h3>Lo que ve cada cámara</h3><p>Personas y autos en el lugar, vistos como los ve la cámara: con la deformación de su lente, de noche con infrarrojo hasta donde llega su luz, y con aviso si la persona está de espaldas o algo la tapa.</p></div>
+    <div><span class="eti">px/m · 5 · 10 · 20 · 40 m</span><h3>Las cuentas a la vista</h3><p>Los píxeles por metro donde está el mouse y a 5, 10, 20 y 40 metros. Las distancias de cada nivel dan las de las tablas de los fabricantes.</p></div>
+    <div><span class="eti">deshacer · atajos · .ondicam</span><h3>Se usa como un programa de dibujo</h3><p>Deshacer y rehacer, atajos de teclado, el botón derecho y la rueda del mouse para acercar. El proyecto se guarda solo y se pasa a otra compu como archivo.</p></div>
+    <div><span class="eti">Windows · Mac · sin internet</span><h3>También en la obra</h3><p>El mismo Ondi Cámaras en un programa para la compu, para trabajar donde no hay conexión.</p></div>
+  </section>
+
+  <section class="ancho sec2" id="imagen">
+    <h2>La patente se lee si los píxeles alcanzan</h2>
+    <p>La vista 3D saca la foto con la resolución, el sensor y la lente de la cámara elegida. Así se ve, antes de comprar nada, si esa cámara en ese lugar sirve para lo que el cliente necesita.</p>
+    <div class="fotos">
+      <figure><img src="img/vista-dia.jpg" width="1280" height="720" loading="lazy" alt="Imagen simulada de la cámara de la entrada de vehículos, de día: un auto de frente con la patente recuadrada"><figcaption>De día · bala de 4 MP con lente de 6 mm</figcaption></figure>
+      <figure><img src="img/vista-noche.jpg" width="1280" height="720" loading="lazy" alt="La misma cámara de noche, en blanco y negro con infrarrojo: la patente sigue recuadrada"><figcaption>De noche · con su infrarrojo</figcaption></figure>
+    </div>
+    <figure class="recorte"><img src="img/patente.jpg" width="450" height="344" loading="lazy" alt="Recorte de la patente SCA 3051 con los píxeles de la cámara: se lee">
+      <figcaption><p>El recorte de la cara o de la patente sale con los píxeles que le tocan en el sensor: se distinguen o no por las cuentas, no por un dibujo. Acá, 221 × 166 píxeles: la patente se lee.</p>438 px/m a 6,6 m · nivel Identificar</figcaption></figure>
+  </section>
+
+  <section class="ancho sec2" id="bajar">
+    <h2>Sin internet, en Windows y Mac</h2>
+    <p>El mismo Ondi Cámaras en un programa para la compu: se abre con doble clic, no se instala nada, anda sin conexión y los proyectos quedan en la compu.</p>
+    <div class="caja pronto"><p><b>Sale en estos días.</b> Mientras tanto, usala en el navegador: es la misma herramienta.</p><a class="btn sec" href="../herr/camaras/">Abrir Ondi Cámaras</a></div>
+  </section>
+
+  <section class="ancho ondi">
+    <h2>¿Y después de instalarlas?</h2>
+    <p>Ondi vigila esas cámaras todo el día, te avisa al momento si se cae una y te muestra cada predio en una maqueta 3D. Y tiene más herramientas para el lugar: <a href="/ondi/scanner/">Ondi Scanner</a> encuentra todo lo que hay en la red y Ondi Wifi predice y mide el wifi sobre el plano.</p>
+    <div class="bajar"><a class="btn" href="/ondi/">Conocé Ondi</a></div>
+  </section>
+</main>
+<footer class="ancho"><span>Ondi Cámaras es de Unity Tech · Hecho en Uruguay</span><a href="/ondi/privacidad/">Privacidad</a></footer>
+<script>
+(() => {   // día y noche, como en las otras páginas de Ondi
+  const b = document.getElementById('tema'), root = document.documentElement, pinta = () => { b.textContent = root.dataset.tema === 'noche' ? 'Día' : 'Noche'; const c = document.getElementById('cap'), s = c.previousElementSibling; s.media = root.dataset.tema === 'noche' ? 'all' : 'not all'; };
+  b.addEventListener('click', () => { root.dataset.tema = root.dataset.tema === 'noche' ? 'dia' : 'noche'; try { localStorage.setItem('ondi.web.tema', root.dataset.tema); } catch (e) {} pinta(); }); pinta(); })();
+</script>
+</body>
+</html>
