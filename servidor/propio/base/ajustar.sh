@@ -8,6 +8,7 @@
 #        · un correo de cuenta que no dice a dónde volver (el alta de Olumi) vuelve a la app de Olumi, como en Supabase
 #          (la copia lo había dejado en la portada, que no sabe recibir ese enlace).
 #   3. Asuntos y textos de los correos de las cuentas en castellano (los arma correo.yml; salen cuando esté SMTP_PASS).
+#      En el mismo archivo va el ajuste de sesiones de Supabase: el pase de renovar sirve 10 segundos.
 # No toca datos. Si cambia un ajuste, reinicia solo ese servicio (unos segundos).
 set -euo pipefail
 RAIZ=${UT_RAIZ:-/srv/unitytech}; B=$RAIZ/base; S=$B/stack; E=$B/config/.env
