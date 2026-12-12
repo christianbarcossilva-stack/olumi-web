@@ -1,6 +1,5 @@
 # Ondi Cámaras: archivos de afuera de ondi/herr/camaras/ que usa la herramienta (una ruta por línea, desde la raíz).
 # El armado de Ondi Scanner los mete adentro del programa con la misma ruta (ondi/scanner/armar/herramientas.py).
-ondi/icono.svg
 tema.js
 sonido.js
 # 3D (three.js r169 y sus agregados)

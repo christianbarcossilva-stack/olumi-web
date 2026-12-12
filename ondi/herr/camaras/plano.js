@@ -338,13 +338,14 @@ export function crearPlano(canvas, api) {
   function doble(e) { if (herr === 'pared' && borrador) { terminarPared(); return; }
     if (herr === 'sel') { const h = tocar(e.offsetX, e.offsetY); if (h && h.t !== 'manija') api.abrirPropiedades && api.abrirPropiedades(h.o.id); } }
   function rueda(e) { e.preventDefault(); const sx = e.offsetX, sy = e.offsetY;
-    const zoom = e.ctrlKey || e.metaKey || e.deltaMode === 1 || (e.deltaX === 0 && Number.isInteger(e.deltaY) && Math.abs(e.deltaY) >= 50);
+    const raton = e.deltaMode === 1 || (e.deltaX === 0 && e.wheelDeltaY && Math.abs(e.wheelDeltaY) % 120 === 0) || (e.deltaX === 0 && Number.isInteger(e.deltaY) && Math.abs(e.deltaY) >= 50), zoom = e.ctrlKey || e.metaKey || raton;
     if (zoom) { const k = Math.exp(-e.deltaY * (e.ctrlKey && !Number.isInteger(e.deltaY) ? 0.012 : e.deltaMode === 1 ? 0.06 : 0.0018)); zoomEn(k, sx, sy); }
     else { V.tx -= e.deltaX; V.ty -= e.deltaY; pedir(); api.vista && api.vista(V); } }
 
   canvas.addEventListener('pointerdown', abajo); canvas.addEventListener('pointermove', mueve); canvas.addEventListener('pointerup', arriba); canvas.addEventListener('pointercancel', arriba);
   canvas.addEventListener('pointerleave', () => { if (hover) { hover = null; pedir(); } api.cursor && api.cursor(null); });
-  canvas.addEventListener('dblclick', doble); canvas.addEventListener('wheel', rueda, { passive: false }); canvas.addEventListener('contextmenu', e => e.preventDefault());
+  canvas.addEventListener('dblclick', doble); canvas.addEventListener('wheel', rueda, { passive: false });
+  canvas.addEventListener('contextmenu', e => { e.preventDefault(); if (drag) return; const h = tocar(e.offsetX, e.offsetY); api.menu && api.menu(e.clientX, e.clientY, h && h.t !== 'manija' ? h.o.id : null, aM(e.offsetX, e.offsetY)); });
   new ResizeObserver(medir).observe(canvas);
 
   /* ---------- lo que usa la app ---------- */
@@ -362,6 +363,10 @@ export function crearPlano(canvas, api) {
       if (o.t === 'per') c.nombre = 'Persona ' + p.sig.per++; if (o.t === 'veh') { c.nombre = 'Vehículo ' + p.sig.veh++; c.patente = patente(); }
       o.L.push(c); nuevos.push(c.id); }
     api.seleccionar(nuevos); COB.clear(); api.cambio('duplicar'); api.sonido('equipo'); }
+  function ponerEn(tipo, m) { const p = P(); api.marcar();
+    if (tipo === 'cam') { const pg = pegarAPared(m), pos = pg ? pg.pos : [redondo(m[0]), redondo(m[1])], c = camaraNueva(p, pos[0], pos[1], api.ultimo('cam')); c.rumbo = pg ? Math.round(pg.rumbo) : Math.round(Math.atan2(p.plano.alto / 2 - c.y, p.plano.ancho / 2 - c.x) / RAD); p.camaras.push(c); api.seleccionar([c.id]); api.cambio('camaras', [c.id]); }
+    if (tipo === 'per') { const cam = camaraCercana(m[0], m[1]), h = { id: nid('h'), nombre: 'Persona ' + p.sig.per++, x: redondo(m[0]), y: redondo(m[1]), rumbo: cam ? Math.round(Math.atan2(cam.y - m[1], cam.x - m[0]) / RAD) : -90, modelo: PERSONAS[(p.sig.per - 2) % PERSONAS.length].id, pose: 'parado' }; p.personas.push(h); api.seleccionar([h.id]); api.cambio('personas'); }
+    api.sonido('equipo'); pedir(); }
   function escapar() { if (borrador) { terminarPared(); return true; } if (medida) { medida = null; pedir(); return true; } if (herr !== 'sel') { setHerr('sel'); return true; } if (api.sel().size) { api.seleccionar([]); pedir(); return true; } return false; }
   function centrarEn(x, y) { V = { ...V, tx: W / 2 - x * V.s, ty: H / 2 - y * V.s }; pedir(); }
   function verTodo() { ajustar(true); }
@@ -374,5 +379,5 @@ export function crearPlano(canvas, api) {
   tema();
   return { pedir, ajustar, zoomEn, invalidar, setHerr, get herr() { return herr; }, get vista() { return V; }, set vista(v) { V = v; pedir(); }, tema, borrarSel, empujar, girar, duplicar, escapar, terminarPared,
     set espacio(v) { espacio = v; canvas.className = v ? 'c-mano' : herr === 'sel' ? '' : herr === 'mano' ? 'c-mano' : 'c-cruz'; }, get medida() { return medida; }, set medida(v) { medida = v; pedir(); },
-    cobDe, centrarEn, verTodo, tiempos: TIEMPOS, imagenPNG, miniatura, programarResumen, aM, X, Y, mira, get ancho() { return W; }, get alto() { return H; } };
+    cobDe, centrarEn, verTodo, tiempos: TIEMPOS, ponerEn, imagenPNG, miniatura, programarResumen, aM, X, Y, mira, get ancho() { return W; }, get alto() { return H; } };
 }
