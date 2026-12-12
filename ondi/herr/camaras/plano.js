@@ -48,7 +48,7 @@ export function crearPlano(canvas, api) {
     const p = P(), noche = p.momento === 'noche', d = datosCam(c), L = lenteDe(c), Bo = bordesAhora();
     const clave = JSON.stringify([c.x, c.y, c.alto, c.rumbo, c.incl, c.modelo, c.f, c.gen, p.analisis, noche, firmaB]);
     const v = COB.get(c.id); if (v && v.clave === clave && (!v.rapido || rapido)) return v;
-    const t0 = performance.now(), cob = cobertura(c, L, p.analisis, noche ? d.ir : Infinity, Bo, rapido ? { n: 240, muestras: 36, rapido: true } : { n: 720 }), ms = performance.now() - t0;
+    const t0 = performance.now(), cob = cobertura(c, L, p.analisis, noche ? d.ir : Infinity, Bo, rapido ? { n: 180, muestras: 32, rapido: true } : { n: 720 }), ms = performance.now() - t0;
     TIEMPOS.push({ ms, rapido: !!rapido }); if (TIEMPOS.length > 200) TIEMPOS.shift();
     const nv = { clave, cob, rapido: !!rapido, caminos: caminos(cob) }; COB.set(c.id, nv); return nv;
   }
@@ -88,7 +88,7 @@ export function crearPlano(canvas, api) {
     const f = pl.fondo, src = f && api.imagen ? api.imagen() : null;
     if (f && src) { if (imgSrc !== src) { imgSrc = src; img = new Image(); img.onload = pedir; img.src = src; }
       if (img && img.complete && img.naturalWidth) { c.save(); c.beginPath(); c.rect(x0, y0, pw, ph); c.clip(); c.globalAlpha = f.opac ?? 0.85; if (f.gris) c.filter = 'grayscale(1)';
-        if (K.osc && f.invertir !== false) c.filter = (f.gris ? 'grayscale(1) ' : '') + 'invert(1) hue-rotate(180deg) brightness(.85) contrast(.9)';
+        if (f.negativo) c.filter = (f.gris ? 'grayscale(1) ' : '') + 'invert(1) hue-rotate(180deg) brightness(.9)';
         c.drawImage(img, X(f.x || 0), Y(f.y || 0), f.w / f.ppm * V.s, f.h / f.ppm * V.s); c.restore(); } }
     else { imgSrc = ''; img = null; }
     if (pl.grilla !== false) grilla(c, pl);
