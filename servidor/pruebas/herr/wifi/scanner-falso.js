@@ -5,7 +5,8 @@
 // Imita a Windows: escanea cada 1,5 s (recorre los canales en 1,2 s), entre escaneos repite la lista con «edad» que
 // crece, y la red conectada se lee al momento. Dos redes (SSID) por radio con MAC tipo UniFi.
 // Control (solo para la prueba): POST /_verdad {paredes, aberturas, aps, banda...} · POST /_camino [{x,y,t}] · POST /_modo {permiso, fuente, sinNombres}
-const http = require('http');
+const http = require('http'), fs = require('fs'), path = require('path');
+const RAIZ = path.resolve(__dirname, '../../../..'), TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json' };
 const D = require('../../../../ondi/herr/wifi/datos.js'), M = require('../../../../ondi/herr/wifi/modelo.js');
 module.exports = function scannerFalso(opc = {}) {
   const CODIGO = opc.codigo || '123456', PUERTO = opc.puerto || 47800, ESCANEO = opc.escaneo || 1500, BARRIDO = 1200;
@@ -65,6 +66,12 @@ module.exports = function scannerFalso(opc = {}) {
     if (u.pathname === '/_camino') { S.camino = await cuerpo(q); S.escaneo = null; return js({ ok: true }); }
     if (u.pathname === '/_modo') { S.modo = (await cuerpo(q)) || {}; S.escaneo = null; return js({ ok: true }); }
     if (u.pathname === '/_estado') return js({ lecturas: S.lecturas, seq: S.seq });
+    // como el programa: la pantalla propia (y las herramientas) hablan con /api/… con su clave
+    if (opc.ui && u.pathname.startsWith('/api/')) { if (q.headers['x-ondi-ui'] !== opc.ui) return js({ error: 'no autorizado' }, 403);
+      if (u.pathname === '/api/estado') return js({ version: '1.4.0', so: 'windows', equipo: 'LAPTOP-PRUEBA', redes: [{ ip: '192.168.1.50', red: '192.168.1.0/24' }] });
+      if (u.pathname === '/api/wifi') return js(lectura()); }
+    if (opc.ui && q.method === 'GET') { let f = decodeURIComponent(u.pathname); if (f.endsWith('/')) f += 'index.html'; const a = path.join(RAIZ, f);
+      if (a.startsWith(RAIZ) && fs.existsSync(a) && fs.statSync(a).isFile()) { r.writeHead(200, { 'Content-Type': TIPOS[path.extname(a)] || 'application/octet-stream' }); r.end(fs.readFileSync(a)); return; } }
     if (u.pathname === '/_senal') { const x = +u.searchParams.get('x'), y = +u.searchParams.get('y'), b = u.searchParams.get('banda') || '5'; let m = -200; for (const rr of radios()) if (!rr.vecino && rr.banda === b) m = Math.max(m, senal(rr, x, y)); return js({ senal: m }); }
     r.writeHead(404); r.end();
   });

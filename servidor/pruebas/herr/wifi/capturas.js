@@ -25,7 +25,12 @@ const R = []; const ok = (n, c, d = '') => { R.push(!!c); console.log((c ? 'PASA
     if (tema === 'light') { for (const v of ['ap', 'snr', 'inter', 'vel', 'cumple']) { await ver(p, v === 'cumple' ? 'pred' : 'med', v); hechas.push(await foto(p, `compu-dia-med-${v}`)); }
       await ver(p, 'pred', 'senal'); await p.evaluate(() => { const a = OW.pisoActual().aps[0]; OW.elegir({ k: 'ap', id: a.id }); }); await espera(300); hechas.push(await foto(p, 'compu-dia-ap'));
       await p.evaluate(() => { const w = OW.pisoActual().paredes.find(w => w.m === 'vidrio'); OW.elegir({ k: 'pared', id: w.id }); }); await espera(300); hechas.push(await foto(p, 'compu-dia-pared'));
-      await p.evaluate(() => { OW.elegir(null); OW.E.tab = 'aps'; OW.pintarTodo(); }); await espera(300); hechas.push(await foto(p, 'compu-dia-lista-aps')); }
+      await p.evaluate(() => { OW.elegir(null); OW.E.tab = 'aps'; OW.pintarTodo(); }); await espera(300); hechas.push(await foto(p, 'compu-dia-lista-aps'));
+      await p.click('#proyBtn'); await espera(200); hechas.push(await foto(p, 'compu-dia-menu')); await p.click('#menu [data-a="proyectos"]'); await espera(400); hechas.push(await foto(p, 'compu-dia-proyectos')); await p.click('#dlgCerrar');
+      await p.keyboard.press('?'); await espera(300); hechas.push(await foto(p, 'compu-dia-atajos')); await p.click('#dlgCerrar'); }
+    else { await ver(p, 'pred', 'senal'); await p.evaluate(() => { const a = OW.pisoActual().aps[1]; OW.elegir({ k: 'ap', id: a.id }); }); await espera(300); hechas.push(await foto(p, 'compu-noche-ap'));
+      await p.evaluate(() => { OW.elegir(null); OW.E.tab = 'capas'; OW.pintarTodo(); }); await espera(300); hechas.push(await foto(p, 'compu-noche-capas'));
+      await p.evaluate(() => document.querySelector('[data-a="fuentes"]') ? 0 : 0); await p.evaluate(() => { OW.E.tab = 'detalles'; OW.pintarTodo(); }); await p.click('[data-a="fuentes"]'); await espera(400); hechas.push(await foto(p, 'compu-noche-fuentes')); await p.click('#dlgCerrar'); }
     await p.context().close();
     // tableta
     p = await abrir(1024, 768, tema); await cargar(p); await ver(p, 'pred', 'senal'); hechas.push(await foto(p, `tableta-${t}-pred`)); await ver(p, 'med', 'senal'); hechas.push(await foto(p, `tableta-${t}-med`)); await p.context().close();

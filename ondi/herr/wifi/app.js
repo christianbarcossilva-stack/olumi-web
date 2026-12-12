@@ -114,10 +114,12 @@ OW.recalcular = () => { clearTimeout(tCalc); tCalc = setTimeout(calcular, 40); }
 function calcular() {
   if (!E.p || !motor) return; const pi = OW.pisoActual(), banda = aj().banda, rej = rejilla(pi), ctx = contexto(pi, banda);
   const base = hash(JSON.stringify([pi.paredes, pi.aberturas, ctx.amb, ctx.hRx, ctx.gRx, ctx.losa, ctx.cal, rej, banda]));
-  const aps = apsQueLlegan(pi, banda); for (const a of aps) a.clave = base + ':' + hash(JSON.stringify([a.id, a.x, a.y, a.z, a.modelo, a.diag, a.radios[banda], a.zPiso, a.nPisos]));
-  E.calc = { piso: pi.id, banda, rej, aps };
+  // la señal se calcula en la frecuencia de referencia de la banda: el canal solo cambia el término de la frecuencia
+  // (10·γ·log f y la losa), que se suma después como un corrimiento exacto. Así cambiar canales no recalcula todo.
+  const aps = apsQueLlegan(pi, banda); for (const a of aps) { const r = Object.assign({}, a.radios[banda], { canal: 0 }); a.clave = base + ':' + hash(JSON.stringify([a.id, a.x, a.y, a.z, a.modelo, a.diag, r.on, r.pot, r.gan, a.zPiso, a.nPisos])); a.ref = Object.assign({}, a, { radios: Object.assign({}, a.radios, { [banda]: r }) }); }
+  E.calc = { piso: pi.id, banda, rej, aps, ctx };
   const faltan = aps.filter(a => !CAMPOS.has(a.clave));
-  if (faltan.length) { pedidoPred++; esperando.pred = faltan.length; motor.recibir({ tipo: 'campos', grupo: 'pred', id: pedidoPred, banda, rej, ctx, aps: faltan }); }
+  if (faltan.length) { pedidoPred++; esperando.pred = faltan.length; motor.recibir({ tipo: 'campos', grupo: 'pred', id: pedidoPred, banda, rej, ctx, aps: faltan.map(a => Object.assign({}, a.ref, { clave: a.clave })) }); }
   // lo medido
   const red = aj().red === '' ? OW.redDefecto(pi) : aj().red, med = OW.medidos(pi, banda, red, +aj().corr || 0), R = +aj().radioMed || 5;
   MED.grupos = med.grupos; MED.info = med; MED.red = red;
@@ -128,7 +130,8 @@ function calcular() {
 function pintarCalculando() { $('#calculando').hidden = !(esperando.pred || esperando.med); }
 
 /* ---------- juntar los campos en el mapa que se ve ---------- */
-let tComp = 0; function componerLuego() { if (!tComp) tComp = requestAnimationFrame(() => { tComp = 0; componer(); }); }
+// mientras van llegando los campos se junta cada 220 ms (así la página no se traba); al final, enseguida
+let tComp = 0, tCompT = 0; function componerLuego() { if (tComp || tCompT) return; if (esperando.pred || esperando.med) tCompT = setTimeout(() => { tCompT = 0; componer(); }, 220); else tComp = requestAnimationFrame(() => { tComp = 0; componer(); }); }
 const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 const ESC_S = D.ESCALA_SENAL.map(([v, c]) => [v, hex(c)]), ESC_D = D.ESCALA_DIF.map(([v, c]) => [v, hex(c)]), HILOS = D.HILOS_MAPA.map(hex);
 function interp(esc, v) { if (v >= esc[0][0]) return esc[0][1]; for (let i = 1; i < esc.length; i++) if (v >= esc[i][0]) { const [a, ca] = esc[i - 1], [b, cb] = esc[i], k = (v - b) / (a - b); return [0, 1, 2].map(j => cb[j] + (ca[j] - cb[j]) * k); } return esc[esc.length - 1][1]; }
@@ -146,7 +149,10 @@ function componer() {
   if (!E.p || !E.calc) return; const pi = OW.pisoActual(), a = aj(), banda = a.banda, vista = a.vista, fuente = a.fuente, rej = E.calc.rej, n = rej.nx * rej.ny;
   if (E.calc.piso !== pi.id || E.calc.banda !== banda) return;
   const req = D.REQUISITOS[a.req] || D.REQUISITOS.datos, ssEq = (D.EQUIPOS[a.equipo] || D.EQUIPOS.notebook).ss;
-  const pred = E.calc.aps.map(x => { const F = CAMPOS.get(x.clave), R = M.radio(x, banda); return F && { r: F.r, v: F.v, bloque: R.bloque, ancho: R.ancho, ss: R.ss, ap: x }; });
+  const amb = E.calc.ctx.amb, fRef = D.BANDAS[banda].f;
+  const pred = E.calc.aps.map(x => { const F = CAMPOS.get(x.clave), R = M.radio(x, banda); if (!F) return null;
+    const off = -10 * amb.gamma * Math.log10(R.f / fRef) - (D.losa(R.f, x.nPisos, E.calc.ctx.losa) - D.losa(fRef, x.nPisos, E.calc.ctx.losa));
+    return { r: corrido(x.clave, F.r, off), v: F.v, bloque: R.bloque, ancho: R.ancho, ss: R.ss, ap: x }; });
   const predListo = pred.every(Boolean), predC = pred.filter(Boolean);
   const med = MED.grupos.map(g => { const F = MED.campos.get(g.clave); return F && { r: F.r, dmin: F.dmin, nodos: F.nodos, bloque: g.bloque, ancho: g.ancho, ss: 2, g }; }), medC = med.filter(Boolean);
   // cada radio medida se junta con el AP predicho que mejor explica lo que se midió: el que tiene la misma forma
@@ -181,11 +187,20 @@ function componer() {
   OW.calor = { piso: pi.id, img, rej, iso: V && (tipo === 'senal' || tipo === 'segunda') ? M.isolinea(rej, V, req.senal) : null, V, tipo, fuente, pred: predC, med: medC, listo: predListo };
   // cuánto de cada zona cumple lo que pide (con lo que se está viendo: predicho o medido)
   OW.cumplimiento = {}; const src = fuente === 'med' ? medC : predC;
-  if (src.length) for (const z of pi.zonas) { if (z.pts.length < 3) continue; const rq = D.REQUISITOS[z.req] || req, C2 = M.componer(src, 'cumple', Object.assign({}, op, { req: rq })).v; let s = 0, t = 0;
-    for (let j = 0; j < rej.ny; j++) for (let i = 0; i < rej.nx; i++) { const x = rej.x0 + (i + .5) * rej.res, y = rej.y0 + (j + .5) * rej.res; if (!M.dentro(z.pts, x, y)) continue; const v = C2[j * rej.nx + i]; if (fuente === 'med' && v !== v) continue; t++; if (v === 1) s++; }
-    OW.cumplimiento[z.id] = t ? s / t : null; }
+  if (src.length && pi.zonas.length) { const porReq = {}; // un «cumple» por requisito, no por zona
+    for (const z of pi.zonas) { if (z.pts.length < 3) continue; const rk = D.REQUISITOS[z.req] ? z.req : a.req, C2 = porReq[rk] || (porReq[rk] = M.componer(src, 'cumple', Object.assign({}, op, { req: D.REQUISITOS[rk] || req })).v); let s = 0, t = 0;
+      for (const k of mascara(z, rej)) { const v = C2[k]; if (fuente === 'med' && v !== v) continue; t++; if (v === 1) s++; }
+      OW.cumplimiento[z.id] = t ? s / t : null; } }
   pintarLeyenda(); OW.redibujar(); pintarPanelLuego();
 }
+// el campo con el corrimiento de su canal (se guarda: se recalcula solo si cambia el canal)
+const CORR = new Map(); function corrido(clave, r, off) { if (Math.abs(off) < 1e-6) return r; const k = clave + '@' + off.toFixed(4); let c = CORR.get(k); if (!c) { c = new Float32Array(r.length); for (let i = 0; i < r.length; i++) c[i] = r[i] + off; CORR.set(k, c); if (CORR.size > 300) CORR.delete(CORR.keys().next().value); } return c; }
+// qué celdas caen adentro de cada zona (se guarda mientras no cambien la zona ni la rejilla)
+const MASC = new Map(); function mascara(z, rej) { const k = z.id + JSON.stringify(z.pts) + JSON.stringify(rej); let m = MASC.get(k); if (m) return m; m = [];
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; for (const [x, y] of z.pts) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+  const i0 = Math.max(0, Math.floor((x0 - rej.x0) / rej.res)), i1 = Math.min(rej.nx - 1, Math.ceil((x1 - rej.x0) / rej.res)), j0 = Math.max(0, Math.floor((y0 - rej.y0) / rej.res)), j1 = Math.min(rej.ny - 1, Math.ceil((y1 - rej.y0) / rej.res));
+  for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) if (M.dentro(z.pts, rej.x0 + (i + .5) * rej.res, rej.y0 + (j + .5) * rej.res)) m.push(j * rej.nx + i);
+  m = Int32Array.from(m); MASC.set(k, m); if (MASC.size > 200) MASC.delete(MASC.keys().next().value); return m; }
 // lo medido se desvanece en el borde (hasta R metros de la lectura más cercana)
 function bordeMedido(medC, n, R) { const a = new Float32Array(n); for (let k = 0; k < n; k++) { let dm = Infinity; for (const m of medC) if (m.dmin[k] < dm) dm = m.dmin[k]; a[k] = clamp((R - dm) / (R * .35), 0, 1); } return a; }
 
