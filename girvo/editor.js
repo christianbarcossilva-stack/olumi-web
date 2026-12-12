@@ -77,6 +77,7 @@ function pintarCabeza() {
     <span class="seg" role="tablist">${[['dibujo', 'Dibujo'], ['corridas', 'Ejecuciones'], ['versiones', 'Versiones']].map(([k, t]) => `<button data-tab="${k}" role="tab" aria-pressed="${S.tab === k}">${t}</button>`).join('')}</span>
     <button class="btn" data-ed="probar">${icon('probar')}<span class="lbl">Probar</span></button>
     <button class="btn pri" data-ed="publicar" ${c ? '' : 'disabled'} title="${c ? 'Pasar el borrador a lo que funciona' : 'No hay cambios para publicar'}">${icon('subir')}<span class="lbl">Publicar</span></button>
+    <button class="round sm lupa-ed" data-act="buscar-todo" aria-label="Buscar en Girvo" title="Buscar (${ATAJO} o /)">${icon('lupa')}</button>
     <button class="round sm" data-ed="menu" aria-label="Más opciones" aria-haspopup="menu">${icon('puntos')}</button>`;
 }
 
