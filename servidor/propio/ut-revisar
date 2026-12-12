@@ -1,0 +1,296 @@
+#!/bin/bash
+# ut revisar · revisa que el servidor y la mudanza estén completos. NO cambia nada.
+#   ut revisar              todas las partes, una línea por punto (bien / OJO / FALTA)
+#   ut revisar <parte>      una sola: sistema | red | web | base | permisos | funciones | correo | pedidos | respaldos | viejo
+# Sale con 1 si hay algún FALTA. No muestra ninguna clave.
+set -uo pipefail
+RAIZ=${UT_RAIZ:-/srv/unitytech}; B=$RAIZ/base; S=$B/stack; E=$B/config/.env
+REPO=https://github.com/christianbarcossilva-stack/olumi-web
+DOM=unitytech.uy; VIEJO=129.121.60.208
+N_OJO=0; N_MAL=0
+ok()  { printf '  bien   %s\n' "$*"; }
+ojo() { printf '  OJO    %s\n' "$*"; N_OJO=$((N_OJO+1)); }
+mal() { printf '  FALTA  %s\n' "$*"; N_MAL=$((N_MAL+1)); }
+dato() { printf '         %s\n' "$*"; }
+tit() { printf '\n== %s\n' "$*"; }
+getv() { grep -m1 "^$1=" "$E" 2>/dev/null | cut -d= -f2- | sed 's/^["\x27]//; s/["\x27]$//'; }
+# consultas a la base propia como administrador (por adentro); dbq lee la consulta de la entrada
+PGP=$(getv POSTGRES_PASSWORD)
+db()  { PGPASSWORD="$PGP" docker exec -e PGPASSWORD supabase-db psql -h 127.0.0.1 -U supabase_admin -d postgres -qAt "$@" 2>/dev/null </dev/null; }
+dbq() { PGPASSWORD="$PGP" docker exec -i -e PGPASSWORD supabase-db psql -h 127.0.0.1 -U supabase_admin -d postgres -qAt -v ON_ERROR_STOP=0 2>/dev/null; }
+cod() { curl -s -o /dev/null -m 12 -w '%{http_code}' "$@" 2>/dev/null; }
+entorno() { docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' "$1" 2>/dev/null | grep -E "^($2)=" | sort; }   # solo los nombres pedidos, nunca claves
+registros() { for f in /var/log/nginx/access.log /var/log/nginx/access.log.1; do [ -f "$f" ] && cat "$f"; done; }
+
+sistema() { tit "Sistema"
+  local p; p=$(df -P "$RAIZ" | awk 'NR==2{gsub("%","",$5); print $5}')
+  [ "${p:-0}" -lt 80 ] && ok "disco: ${p}% usado ($(df -h "$RAIZ" | awk 'NR==2{print $4}') libres)" || ojo "disco: ${p}% usado"
+  ok "memoria: $(free -h | awk 'NR==2{print $3 " en uso de " $2 ", disponible " $7}') · intercambio: $(free -h | awk 'NR==3{print $2}') · carga $(cut -d' ' -f1-3 /proc/loadavg) · prendido hace $(uptime -p | sed 's/^up //')"
+  dato "$(. /etc/os-release; echo "$PRETTY_NAME") · núcleo $(uname -r) · $(nproc) núcleos · Docker $(docker version -f '{{.Server.Version}}' 2>/dev/null)"
+  [ "$(timedatectl show -p NTPSynchronized --value 2>/dev/null)" = yes ] && ok "hora sincronizada ($(timedatectl show -p Timezone --value))" || ojo "la hora no está sincronizada"
+  local n ns; n=$(apt-get -s upgrade 2>/dev/null | grep -c '^Inst'); ns=$(apt-get -s upgrade 2>/dev/null | grep -ci '^Inst.*security')
+  [ "$ns" = 0 ] && ok "sin actualizaciones de seguridad pendientes ($n de otras)" || ojo "$ns actualizaciones de seguridad pendientes (de $n)"
+  if dpkg -s unattended-upgrades >/dev/null 2>&1 && grep -qs 'Unattended-Upgrade "1"' /etc/apt/apt.conf.d/20auto-upgrades; then ok "actualizaciones de seguridad automáticas: activas"; else mal "actualizaciones de seguridad automáticas: no están"; fi
+  [ -f /var/run/reboot-required ] && ojo "el sistema pide reiniciar para terminar una actualización" || ok "no hace falta reiniciar"
+  local u x sr lg
+  u=$(docker ps -a --filter health=unhealthy --format '{{.Names}}' | tr '\n' ' ')$(docker ps -a --filter status=restarting --format '{{.Names}}' | tr '\n' ' '); x=$(docker ps -a --filter status=exited --format '{{.Names}}' | tr '\n' ' ')
+  [ -z "$u" ] && ok "contenedores: $(docker ps -q | wc -l) andando, ninguno con problemas" || mal "contenedores con problemas: $u"
+  [ -z "$x" ] || ojo "contenedores apagados: $x"
+  sr=$(docker ps -q | xargs -r docker inspect -f '{{.Name}}={{.HostConfig.RestartPolicy.Name}}' 2>/dev/null | grep -E '=(no|)$' | cut -d= -f1 | tr -d / | tr '\n' ' ')
+  [ -z "$sr" ] && ok "todos los contenedores vuelven solos después de un reinicio" || ojo "no vuelven solos tras un reinicio: $sr"
+  lg=$(du -ch /var/lib/docker/containers/*/*-json.log 2>/dev/null | tail -1 | cut -f1)
+  if grep -qs '"max-size"' /etc/docker/daemon.json; then ok "registros de Docker con tope de tamaño (hoy ${lg:-0})"; else ojo "los registros de Docker no tienen tope y pueden llenar el disco (hoy ${lg:-0})"; fi
+  dato "Docker ocupa: $(docker system df --format '{{.Type}} {{.Size}} (recuperable {{.Reclaimable}})' 2>/dev/null | tr '\n' ';')"
+  for t in ut-publicar.timer ut-respaldo.timer; do [ "$(systemctl is-active $t 2>/dev/null)" = active ] && ok "$t activo (próxima: $(systemctl show $t -p NextElapseUSecRealtime --value | cut -d' ' -f2-3))" || mal "$t no está activo"; done
+  local fr; fr=$(systemctl --failed --no-legend --plain 2>/dev/null | awk '{print $1}' | tr '\n' ' '); [ -z "$fr" ] && ok "ningún servicio del sistema fallado" || ojo "servicios fallados: $fr"
+}
+
+red() { tit "Red y seguridad"
+  local ab; ab=$(ufw status 2>/dev/null | awk '/ALLOW/{print $1}' | sort -u | tr '\n' ' ')
+  ufw status 2>/dev/null | grep -q '^Status: active' && ok "cortafuegos activo; abiertos: $ab" || mal "el cortafuegos no está activo"
+  echo "$ab" | grep -q '8088' && ojo "el puerto 8088 (vista previa sin candado) sigue abierto"
+  local pub; pub=$(docker ps --format '{{.Names}} {{.Ports}}' | grep -E '0\.0\.0\.0|\[::\]' | awk '{print $1}' | tr '\n' ' ')
+  [ -z "$pub" ] && ok "ningún contenedor publica puertos a internet (todo sale por nginx)" || ojo "contenedores con puertos abiertos a internet (Docker saltea el cortafuegos): $pub"
+  dato "escuchan hacia afuera: $(ss -ltnpH 2>/dev/null | awk '$4 !~ /^127\.|^\[::1\]|^\[::ffff:127/ {n=split($4,a,":"); pr=$6; sub(/.*\(\("/,"",pr); sub(/".*/,"",pr); print a[n] "(" pr ")"}' | sort -u | tr '\n' ' ')"
+  local t pa pr po; t=$(sshd -T 2>/dev/null)
+  pa=$(echo "$t" | awk '$1=="passwordauthentication"{print $2}'); pr=$(echo "$t" | awk '$1=="permitrootlogin"{print $2}'); po=$(echo "$t" | awk '$1=="port"{print $2}' | tr '\n' ' ')
+  [ "$pa" = no ] && ok "ssh: no acepta contraseñas (solo llave), puerto $po" || ojo "ssh: acepta contraseñas (puerto $po, root: $pr); conviene solo llave"
+  dato "llaves autorizadas para root: $(grep -cvE '^\s*(#|$)' /root/.ssh/authorized_keys 2>/dev/null || true) · usuarios con consola: $(awk -F: '$7 ~ /(bash|sh|zsh)$/ {print $1}' /etc/passwd | tr '\n' ' ')"
+  local fb; fb=$(fail2ban-client status sshd 2>/dev/null | awk -F: '/Currently banned|Total banned/{gsub(/[ \t]/,"",$2); printf "%s ", $2}')
+  [ -n "$fb" ] && ok "bloqueo por contraseñas erradas activo (bloqueados ahora / en total: $fb)" || mal "fail2ban no responde"
+  dato "intentos de entrar por ssh con contraseña errada (24 h): $(journalctl -u ssh -u sshd --since '24 hours ago' 2>/dev/null | grep -c 'Failed password') · ingresos aceptados (7 días): $(journalctl -u ssh -u sshd --since '7 days ago' 2>/dev/null | grep 'Accepted' | awk '{print $9"@"$11}' | sort | uniq -c | tr '\n' ';')"
+  local c=/etc/letsencrypt/live/$DOM/fullchain.pem
+  if [ -f "$c" ]; then local f d; f=$(openssl x509 -enddate -noout -in "$c" | cut -d= -f2); d=$(( ($(date -d "$f" +%s) - $(date +%s)) / 86400 ))
+    [ "$d" -gt 20 ] && ok "candado de $DOM: vence en $d días" || mal "candado de $DOM: vence en $d días"
+    systemctl is-active certbot.timer >/dev/null 2>&1 && ok "renovación automática del candado: activa" || mal "la renovación automática del candado no está activa"
+  else mal "no hay candado para $DOM"; fi
+  nginx -t >/dev/null 2>&1 && ok "configuración de nginx sin errores" || mal "nginx -t da error"
+  local h k v; h=$(curl -sI -m 10 https://$DOM/ | tr -d '\r' | tr 'A-Z' 'a-z'); v=0
+  for k in strict-transport-security x-content-type-options content-security-policy referrer-policy; do
+    case "$(echo "$h" | grep -c "^$k:")" in 0) ojo "falta el encabezado $k"; v=1;; 1) ;; *) ojo "el encabezado $k sale repetido"; v=1;; esac; done
+  [ "$v" = 0 ] && ok "encabezados de seguridad presentes, una vez cada uno"
+  [ "$(cod http://$DOM/)" = 301 ] && ok "http pasa solo a https" || ojo "http no redirige a https"
+  dato "www.$DOM responde $(cod -I https://www.$DOM/) $(curl -sI -m 10 https://www.$DOM/ | tr -d '\r' | awk 'tolower($1)=="location:"{print "→ " $2}')"
+  [ "$(cod https://$DOM/base/)" = 404 ] && ok "panel interno de la base: cerrado desde afuera" || mal "el panel interno de la base responde desde afuera"
+  [ "$(cod https://$DOM/.git/config)" != 200 ] && [ "$(cod https://$DOM/servidor/propio/ut)" != 200 ] && ok "no se sirven .git ni la carpeta servidor/" || ojo "se sirve .git o servidor/ por la web"
+  local pl; pl=$(grep -cE "^[A-Z_]+=.*(your-super-secret|this_password_is_insecure|your-encryption-key|your-32-character|super-secret-jwt|example-)" "$E" 2>/dev/null)
+  [ "${pl:-0}" = 0 ] && ok "la base no usa ninguna clave de ejemplo" || mal "la base tiene $pl claves de ejemplo sin cambiar"
+  [ "$(stat -c %a "$E" 2>/dev/null)" = 600 ] && [ "$(stat -c %a "$B/config" 2>/dev/null)" = 700 ] && ok "las claves de la base solo las lee root" || ojo "permisos flojos en $B/config"
+  dato "topes de pedidos: $(grep -hoE 'zone=[a-z_]+:[0-9a-z]+ rate=[0-9a-z/]+' /etc/nginx/conf.d/ut-limites.conf 2>/dev/null | tr '\n' ';')"
+}
+
+web() { tit "Webs y apps publicadas"
+  local v r; v=$(cut -c1-7 "$RAIZ/comun/version" 2>/dev/null); r=$(git ls-remote "$REPO" refs/heads/main 2>/dev/null | cut -c1-7)
+  [ -n "$v" ] && [ "$v" = "$r" ] && ok "publicada la última versión ($v)" || ojo "publicada $v; en el repositorio está $r (se pone al día sola cada 10 min)"
+  local m=0 n=0 u c e
+  while read -r e u; do [ -n "$u" ] || continue; n=$((n+1)); c=$(cod -I "https://$DOM$u"); [ "$c" = "$e" ] || { mal "$u responde $c (se esperaba $e)"; m=1; }; done <<'L'
+200 /
+200 /olumi/
+200 /olumi/app/
+200 /olumi/app/config.js
+200 /olumi/beta/
+200 /ondi/
+200 /ondi/app/
+200 /ondi/beta/
+200 /ondi/scanner/
+200 /ondi/scanner/descargas/OndiScanner.exe
+200 /ondi/scanner/descargas/OndiScanner-Mac.zip
+200 /ondi/integrador/
+200 /ondi/integrador/descargas/ondi-integrador.exe
+200 /ondi/integrador/descargas/ondi-integrador-linux-amd64.tar.gz
+200 /kliva/
+200 /kliva/beta/
+200 /kliva/cuenta/
+200 /kliva/licencia/
+200 /motor/maqueta.js
+200 /motor/beta/maqueta.js
+200 /girvo/
+200 /ventas/
+200 /descargas/
+200 /descargas.js
+200 /tema.js
+200 /idiomas.js
+200 /aventura/
+404 /noexiste
+L
+  [ "$m" = 0 ] && ok "$n direcciones principales responden como corresponde"
+  local cfg ak; cfg=$(curl -s -m 10 https://$DOM/olumi/app/config.js)
+  echo "$cfg" | grep -q "supabaseUrl: *'https://$DOM/base'" && ok "las apps apuntan a la base propia" || mal "config.js no apunta a la base propia"
+  ak=$(echo "$cfg" | grep -o "supabaseAnonKey: *'[^']*'" | cut -d"'" -f2)
+  [ -n "$ak" ] && [ "$ak" = "$(getv ANON_KEY)" ] && ok "la clave pública de las apps es la de esta base" || mal "la clave pública de config.js no coincide con la de la base"
+  local viejas; viejas=$(grep -rIl "pgriavmcmscchxdnfglv" "$RAIZ"/*/sitio 2>/dev/null | wc -l)
+  [ "$viejas" = 0 ] && ok "ningún archivo publicado nombra el proyecto viejo de Supabase" || ojo "$viejas archivos publicados todavía nombran el proyecto viejo de Supabase: $(grep -rIl "pgriavmcmscchxdnfglv" "$RAIZ"/*/sitio 2>/dev/null | sed "s|$RAIZ/||" | head -5 | tr '\n' ' ')"
+}
+
+base() { tit "Base propia (datos, cuentas, archivos, tiempo real)"
+  local a ns nt; nt=$(docker ps -a --filter label=com.docker.compose.project.working_dir="$S" --format '{{.Names}}' | wc -l)
+  ns=$(docker ps -a --filter label=com.docker.compose.project.working_dir="$S" --format '{{.Names}} {{.Status}}' | grep -vE '^[^ ]+ Up [^(]*(\(healthy\))?$' | tr '\n' ';')
+  [ -z "$ns" ] && [ "$nt" -gt 8 ] && ok "los $nt servicios de la base están andando y sanos" || mal "servicios de la base caídos o enfermos ($nt en total): $ns"
+  a=$(getv ANON_KEY)
+  [ "$(cod -H "apikey: $a" https://$DOM/base/auth/v1/settings)" = 200 ] && ok "cuentas (auth) responde desde afuera" || mal "auth no responde desde afuera"
+  [ "$(cod -H "apikey: $a" "https://$DOM/base/rest/v1/plans?select=id")" = 200 ] && ok "datos (rest) responde desde afuera" || mal "rest no responde desde afuera"
+  [ "$(cod -H "apikey: $a" https://$DOM/base/storage/v1/version)" = 200 ] && ok "archivos (storage) responde desde afuera" || mal "storage no responde desde afuera"
+  local w; w=$(curl -s -o /dev/null -m 6 --http1.1 -w '%{http_code}' -H 'Connection: Upgrade' -H 'Upgrade: websocket' -H 'Sec-WebSocket-Version: 13' -H 'Sec-WebSocket-Key: dGVzdGluZzEyMzQ1Njc4OQ==' "https://$DOM/base/realtime/v1/websocket?apikey=$a&vsn=1.0.0" 2>/dev/null)
+  [ "$w" = 101 ] && ok "tiempo real: acepta la conexión" || ojo "tiempo real: la conexión respondió $w (se esperaba 101)"
+  dato "api: $(entorno supabase-rest 'PGRST_DB_SCHEMAS|PGRST_DB_EXTRA_SEARCH_PATH|PGRST_DB_MAX_ROWS|PGRST_DB_ANON_ROLE' | tr '\n' ' ')"
+  dato "imágenes: $(docker ps --filter label=com.docker.compose.project.working_dir="$S" --format '{{.Image}}' | sed 's|.*/||' | sort | tr '\n' ' ')"
+  local q; q=$(dbq <<'SQL'
+select 'ver|'||current_setting('server_version');
+select 'pol|'||count(*)||'|'||coalesce(string_agg(policyname,',' order by policyname),'') from pg_policies where schemaname='storage' and tablename='objects';
+select 'pub|'||coalesce(string_agg(schemaname||'.'||tablename,','),'') from pg_publication_tables where pubname='supabase_realtime';
+select 'ext|'||string_agg(extname,',' order by extname) from pg_extension;
+select 'bov|'||coalesce(string_agg(name||' (creada '||to_char(created_at at time zone 'America/Montevideo','DD/MM HH24:MI')||')',','),'') from vault.secrets;
+select 'usr|'||count(*)||'|'||coalesce(to_char(max(last_sign_in_at) at time zone 'America/Montevideo','DD/MM HH24:MI'),'nadie todavía')||'|'||count(*) filter (where last_sign_in_at > '2026-12-09 12:00+00') from auth.users;
+select 'ses|'||count(*) from auth.sessions;
+select 'doc|'||count(*)||'|'||to_char(max(updated_at) at time zone 'America/Montevideo','DD/MM HH24:MI') from public.docs;
+select 'rls|'||coalesce(string_agg(c.relname,','),'') from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r' and not c.relrowsecurity;
+select 'def|'||count(*) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.prosecdef and not exists (select 1 from unnest(coalesce(p.proconfig,'{}')) x where x like 'search_path=%');
+select 'tmo|'||coalesce(string_agg(r.rolname||' '||array_to_string(s.setconfig,' '),'; ' order by r.rolname),'') from pg_db_role_setting s join pg_roles r on r.oid=s.setrole where r.rolname in ('anon','authenticated','authenticator');
+select 'obj|'||count(*) from storage.objects;
+select 'tam|'||(select string_agg(datname||' '||pg_size_pretty(pg_database_size(datname)),', ' order by datname) from pg_database where not datistemplate)||'|'||pg_size_pretty(pg_total_relation_size('cron.job_run_details'));
+select 'seq|'||coalesce(string_agg(format('%s va por %s y la tabla llega a %s', seq, lv, mx), '; ') filter (where mx > lv), '') from (
+  select s.relname seq, coalesce((select last_value from pg_sequences ps where ps.schemaname=n.nspname and ps.sequencename=s.relname),0) lv,
+         coalesce((xpath('/row/m/text()', query_to_xml(format('select max(%I) m from %I.%I', a.attname, n.nspname, t.relname), false, true, '')))[1]::text::bigint,0) mx
+  from pg_class s join pg_depend d on d.objid=s.oid and d.deptype in ('a','i') join pg_class t on t.oid=d.refobjid join pg_attribute a on a.attrelid=t.oid and a.attnum=d.refobjsubid join pg_namespace n on n.oid=s.relnamespace
+  where s.relkind='S' and n.nspname in ('public','respaldo')) z;
+select 'inv|'||count(*) from pg_index i join pg_class c on c.oid=i.indexrelid where not i.indisvalid;
+select 'con|'||count(*)||' de '||current_setting('max_connections') from pg_stat_activity;
+SQL
+)
+  v() { echo "$q" | grep "^$1|" | head -1 | cut -d'|' -f2-; }
+  [ -n "$q" ] || { mal "no pude consultar la base"; return; }
+  dato "Postgres $(v ver) · bases: $(v tam | cut -d'|' -f1) · historial de tareas: $(v tam | cut -d'|' -f2) · conexiones: $(v con)"
+  [ "$(v pol | cut -d'|' -f1)" -ge 3 ] 2>/dev/null && ok "permisos de los archivos: $(v pol | cut -d'|' -f2)" || mal "faltan los permisos de los archivos subidos (hay $(v pol | cut -d'|' -f1) de 3): nadie puede subir ni abrir archivos"
+  echo "$(v pub)" | grep -q 'public.docs' && ok "tiempo real publica los cambios de: $(v pub)" || mal "tiempo real no publica public.docs: los cambios no llegan en vivo a las otras pantallas"
+  local x; for x in pg_cron pg_net pgcrypto supabase_vault uuid-ossp; do echo ",$(v ext)," | grep -q ",$x," || mal "falta la extensión $x"; done; ok "extensiones: $(v ext)"
+  echo "$(v bov)" | grep -q 'kliva_clave_firma' && ok "bóveda: $(v bov)" || mal "bóveda: falta la clave que firma las licencias de Kliva (quedó en Supabase)"
+  ok "usuarios: $(v usr | cut -d'|' -f1); último ingreso: $(v usr | cut -d'|' -f2); entraron desde la mudanza: $(v usr | cut -d'|' -f3); sesiones abiertas: $(v ses)"
+  ok "documentos: $(v doc | cut -d'|' -f1); último cambio: $(v doc | cut -d'|' -f2)"
+  [ -z "$(v rls)" ] && ok "todas las tablas tienen control de acceso por fila" || mal "tablas sin control de acceso por fila: $(v rls)"
+  [ "$(v def)" = 0 ] && ok "funciones con privilegios: todas con ruta de búsqueda fija" || ojo "$(v def) funciones con privilegios sin search_path fijo"
+  [ -z "$(v seq)" ] && ok "contadores de las tablas al día (ninguno atrasado)" || mal "contadores atrasados (las altas nuevas chocarían): $(v seq)"
+  [ "$(v inv)" = 0 ] && ok "ningún índice dañado" || mal "$(v inv) índices inválidos"
+  echo "$(v tmo)" | grep -q 'anon statement_timeout' && ok "tope de tiempo de consultas: $(v tmo)" || ojo "sin tope de tiempo para las consultas de las apps (en Supabase eran 3 s el visitante y 8 s el usuario): $(v tmo)"
+  local f; f=$(find "$S/volumes/storage" -type f 2>/dev/null | wc -l)
+  [ "$f" -ge "$(v obj)" ] 2>/dev/null && ok "archivos: $(v obj) registrados, $f en disco" || ojo "archivos: $(v obj) registrados y solo $f en disco (los viejos siguen en Supabase hasta el 3/1)"
+  local c e; for c in supabase-auth supabase-rest supabase-storage realtime-dev.supabase-realtime supabase-pooler; do
+    e=$(docker logs --since 48h "$c" 2>&1 | grep -ciE '"level":"(error|fatal)"|\[error\]|level=error|severity":"error')
+    [ "$e" -lt 20 ] && ok "$c: $e errores en 48 h" || ojo "$c: $e errores en 48 h → $(docker logs --since 48h "$c" 2>&1 | grep -iE '"level":"(error|fatal)"|\[error\]|level=error|severity":"error' | grep -oE '"(msg|error)":"[^"]{0,70}|\[error\][^"]{0,70}' | sort | uniq -c | sort -rn | head -3 | tr '\n' ';' | cut -c1-240)"
+  done
+}
+
+permisos() { tit "Permisos de tablas y funciones (lo que puede hacer un visitante sin cuenta)"
+  local q; q=$(dbq <<'SQL'
+with f as (select p.oid, p.oid::regprocedure::text nombre, p.prosecdef, has_function_privilege('anon',p.oid,'execute') a, has_function_privilege('authenticated',p.oid,'execute') u, has_function_privilege('service_role',p.oid,'execute') s, exists(select 1 from aclexplode(coalesce(p.proacl, acldefault('f',p.proowner))) x where x.grantee=0) pub, pg_get_userbyid(p.proowner) dueno from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public'),
+t as (select c.oid, c.relname, pg_get_userbyid(c.relowner) dueno,
+  (select string_agg(x.privilege_type, ',' order by x.privilege_type) from aclexplode(coalesce(c.relacl, acldefault('r',c.relowner))) x join pg_roles r on r.oid=x.grantee where r.rolname='anon' and x.privilege_type<>'MAINTAIN') a,
+  (select string_agg(x.privilege_type, ',' order by x.privilege_type) from aclexplode(coalesce(c.relacl, acldefault('r',c.relowner))) x join pg_roles r on r.oid=x.grantee where r.rolname='authenticated' and x.privilege_type<>'MAINTAIN') u,
+  (select string_agg(a.attname||'>'||r.rolname||'>'||x.privilege_type, ',' order by a.attname, r.rolname, x.privilege_type) from pg_attribute a, aclexplode(a.attacl) x join pg_roles r on r.oid=x.grantee where a.attrelid=c.oid and a.attacl is not null and not a.attisdropped) col
+  from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind in ('r','p'))
+select 'fn_total|'||count(*) from f
+union all select 'fn_anon|'||count(*) from f where a
+union all select 'fn_aut|'||count(*) from f where u
+union all select 'fn_public|'||count(*) from f where pub
+union all select 'fn_duenos|'||string_agg(distinct dueno, ',') from f
+union all select 'fn_huella|'||md5(string_agg(nombre||':'||a||u||s||pub, '|' order by nombre)) from f
+union all select 'fn_anon_lista|'||coalesce(string_agg(nombre, '; ' order by nombre) filter (where a and nombre not like 'public\_%'),'') from f
+union all select 'tb_total|'||count(*) from t
+union all select 'tb_anon|'||count(*) from t where a is not null
+union all select 'tb_aut_completo|'||count(*) from t where u = 'DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE'
+union all select 'tb_col|'||count(*) from t where col is not null
+union all select 'tb_duenos|'||string_agg(distinct dueno, ',') from t
+union all select 'tb_huella|'||md5(string_agg(relname||':'||coalesce(a,'-')||':'||coalesce(u,'-')||':'||coalesce(col,'-'), '|' order by relname)) from t
+union all select 'pol|'||count(*) from pg_policies where schemaname='public'
+union all select 'idx|'||count(*) from pg_indexes where schemaname='public'
+union all select 'trg|'||count(*) from pg_trigger g join pg_class c on c.oid=g.tgrelid join pg_namespace n on n.oid=c.relnamespace where not g.tgisinternal and n.nspname='public'
+union all select 'pol_huella|'||md5(string_agg(tablename||'.'||policyname||':'||cmd||':'||array_to_string(roles,',')||':'||coalesce(qual,'')||':'||coalesce(with_check,''), '|' order by tablename, policyname)) from pg_policies where schemaname='public'
+union all select 'fn_cuerpo_huella|'||md5(string_agg(p.oid::regprocedure::text||':'||md5(p.prosrc)||':'||p.prosecdef||':'||coalesce(array_to_string(p.proconfig,','),''), '|' order by p.oid::regprocedure::text)) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public'
+union all select 'col_huella|'||md5(string_agg(table_name||'.'||column_name||':'||data_type||':'||is_nullable||':'||coalesce(column_default,''), '|' order by table_name, ordinal_position)) from information_schema.columns where table_schema='public'
+union all select 'defp|'||coalesce(string_agg(pg_get_userbyid(d.defaclrole)||'/'||coalesce(n.nspname,'*')||'/'||d.defaclobjtype::text||'='||array_to_string(d.defaclacl,' '), ' ; ' order by 1),'') from pg_default_acl d left join pg_namespace n on n.oid=d.defaclnamespace where d.defaclobjtype='f' and coalesce(n.nspname,'public')='public';
+SQL
+)
+  v() { echo "$q" | grep "^$1|" | head -1 | cut -d'|' -f2-; }
+  [ -n "$q" ] || { mal "no pude consultar la base"; return; }
+  # En Supabase (12/12/2026): 149 funciones, 7 para el visitante (las public_*), 0 abiertas a todos; 60 tablas, 17 con algún permiso para el visitante, 34 completas para el usuario, 2 con permisos por columna
+  dato "funciones: $(v fn_total) · las puede llamar un visitante: $(v fn_anon) · un usuario: $(v fn_aut) · abiertas a todos: $(v fn_public) · dueño: $(v fn_duenos)"
+  dato "tablas: $(v tb_total) · con algún permiso para el visitante: $(v tb_anon) · completas para el usuario: $(v tb_aut_completo) · con permisos por columna: $(v tb_col) · dueño: $(v tb_duenos)"
+  dato "reglas por fila: $(v pol) · índices: $(v idx) · disparadores: $(v trg)"
+  dato "huellas: funciones $(v fn_huella) · tablas $(v tb_huella) · reglas $(v pol_huella) · código $(v fn_cuerpo_huella) · columnas $(v col_huella)"
+  [ -z "$(v fn_anon_lista)" ] && [ "$(v fn_public)" = 0 ] && ok "un visitante sin cuenta solo puede llamar a las funciones públicas (public_*)" || mal "un visitante sin cuenta puede llamar funciones que no son públicas: $(v fn_anon_lista | cut -c1-400)"
+  [ "$(v tb_col)" -ge 2 ] 2>/dev/null && ok "las columnas protegidas de empresas y miembros (plan, pago, rol) siguen protegidas" || mal "se perdieron los permisos por columna: un usuario podría cambiarse el plan o la fecha de pago de su empresa"
+  dato "permisos por defecto de las funciones nuevas: $(v defp)"
+}
+
+funciones() { tit "Funciones del servidor y tareas programadas"
+  local F=$S/volumes/functions CL=$B/config/funciones.env s c n=0 m=""
+  for s in $(ls "$F" 2>/dev/null); do [ -f "$F/$s/index.ts" ] || continue; case $s in main|hello) continue;; esac; n=$((n+1))
+    c=$(cod -X OPTIONS "http://127.0.0.1:8000/functions/v1/$s"); case $c in 000|404|502|503|504) m="$m $s($c)";; esac; done
+  [ -z "$m" ] && ok "$n funciones instaladas y respondiendo" || mal "funciones que no responden:$m"
+  local dif; dif=$(for s in $(ls "$F" 2>/dev/null); do [ -f "$F/$s/index.ts" ] || continue; case $s in main|hello) continue;; esac
+    curl -fsS -m 10 "https://raw.githubusercontent.com/christianbarcossilva-stack/olumi-web/main/servidor/propio/base/funciones/$s/index.ts" 2>/dev/null | cmp -s - "$F/$s/index.ts" || printf '%s ' "$s"; done)
+  [ -z "$dif" ] && ok "el código de las funciones es el del repositorio" || ojo "funciones distintas a las del repositorio (falta volver a correr base/funciones.sh): $dif"
+  if [ -f "$CL" ]; then ok "claves cargadas: $(grep -E "^[A-Z0-9_]+='.+'" "$CL" | cut -d= -f1 | tr '\n' ' ')"
+    local f; f=$(grep -E "^[A-Z0-9_]+=''" "$CL" | cut -d= -f1 | tr '\n' ' '); [ -z "$f" ] || ojo "claves sin cargar: $f"
+  else mal "no existe $CL"; fi
+  dato "entorno de las funciones: $(entorno supabase-edge-functions 'SUPABASE_URL|VERIFY_JWT|SITE_URL|SMTP_HOST|SMTP_USER|SMTP_PORT|APNS_BUNDLE|APNS_TEAM_ID' | tr '\n' ' ')"
+  local e; e=$(docker logs --since 48h supabase-edge-functions 2>&1 | grep -iE 'error|exception|falta |timeout|memory limit|wall clock' | grep -viE 'no error|errores: 0' | sed -E 's/[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z?//g; s/\x1b\[[0-9;]*m//g; s/[0-9a-f]{8}-[0-9a-f-]{27}/<id>/g' | cut -c1-120 | sort | uniq -c | sort -rn | head -8)
+  [ -z "$e" ] && ok "sin errores de funciones en 48 h" || { ojo "errores de funciones en 48 h:"; echo "$e" | sed 's/^/         /'; }
+  local j; j=$(db -c "select jobname||'|'||schedule||'|'||case when active then '' else 'PAUSADA ' end||coalesce((select d.status||' '||to_char(d.start_time at time zone 'America/Montevideo','DD/MM HH24:MI')||' '||left(coalesce(d.return_message,''),40) from cron.job_run_details d where d.jobid=j.jobid order by d.start_time desc limit 1),'sin correr') from cron.job j order by 1")
+  [ -n "$j" ] || mal "no hay tareas programadas"
+  echo "$j" | while IFS='|' read -r a b c; do [ -n "$a" ] || continue; case "$c" in succeeded*) printf '  bien   tarea %-18s %-18s %s\n' "$a" "$b" "$c";; *) printf '  OJO    tarea %-18s %-18s %s\n' "$a" "$b" "$c";; esac; done
+  local r; r=$(db -c "select coalesce(status_code::text,'sin respuesta')||' x'||count(*)||coalesce(' ('||left(max(error_msg),50)||')','') from net._http_response group by status_code order by 1" | tr '\n' ';')
+  dato "respuestas de las llamadas programadas (últimas 6 h): ${r:-ninguna}"
+}
+
+correo() { tit "Correo de las cuentas (confirmar, recuperar contraseña)"
+  local h p ac; h=$(getv SMTP_HOST); p=$(getv SMTP_PASS); ac=$(getv ENABLE_EMAIL_AUTOCONFIRM)
+  dato "servidor de correo: ${h:-ninguno}:$(getv SMTP_PORT) · usuario: $(getv SMTP_USER) · remitente: $(getv SMTP_ADMIN_EMAIL) ($(getv SMTP_SENDER_NAME))"
+  case "$h" in ''|supabase-mail|mail|inbucket) mal "la base no tiene un servidor de correo real: no salen los mails de confirmar cuenta ni de recuperar contraseña";; *) [ -n "$p" ] && [ "$p" != fake_mail_password ] && ok "correo configurado" || mal "falta la contraseña del correo";; esac
+  [ "$ac" = true ] && ojo "las cuentas nuevas quedan activas sin confirmar el mail" || ok "las cuentas nuevas tienen que confirmar el mail"
+  dato "vuelve a: $(getv SITE_URL) · permitidas: $(getv ADDITIONAL_REDIRECT_URLS) · dirección pública: $(getv API_EXTERNAL_URL)"
+  dato "altas: $([ "$(getv DISABLE_SIGNUP)" = true ] && echo cerradas || echo abiertas) · sesión dura $(getv JWT_EXPIRY) s"
+  dato "auth: $(entorno supabase-auth 'GOTRUE_MAILER_[A-Z_]+|GOTRUE_MFA_[A-Z_]+|GOTRUE_RATE_LIMIT_[A-Z_]+|GOTRUE_PASSWORD_[A-Z_]+|GOTRUE_EXTERNAL_[A-Z]+_ENABLED|GOTRUE_SMS_AUTOCONFIRM' | tr '\n' ' ')"
+  local e; e=$(docker logs --since 96h supabase-auth 2>&1 | grep -iE 'mail|smtp' | grep -iE 'error|fail' | grep -oE '"(msg|error)":"[^"]{0,90}' | sort | uniq -c | sort -rn | head -4)
+  [ -z "$e" ] && ok "sin errores de correo en 4 días" || { ojo "errores de correo en 4 días:"; echo "$e" | sed 's/^/         /'; }
+}
+
+pedidos() { tit "Pedidos con error en las últimas horas (lo que ven fallar las apps)"
+  dato "$(registros | wc -l) pedidos en el registro de nginx (desde $(registros | head -1 | grep -oE '\[[^]]+\]' | head -1))"
+  dato "pedidos hechos desde páginas de www.$DOM: $(registros | awk -F'"' '$4 ~ /^https:\/\/www\./' | wc -l) · desde $DOM: $(registros | awk -F'"' '$4 ~ /^https:\/\/unitytech\./' | wc -l) · rechazados por tope (429): $(registros | awk -F'"' '{split($3,a," "); if (a[1]==429) n++} END{print n+0}')"
+  echo "  -- lo que piden nuestras propias páginas y no existe o falla (cantidad, código, dirección):"
+  registros | awk -F'"' '$4 ~ /unitytech\.uy/ { split($3,a," "); if (a[1] ~ /^(4|5)/ && a[1] != 401) { split($2,r," "); u=r[2]; sub(/\?.*/,"",u); gsub(/[0-9a-f]{8}-[0-9a-f-]{27}/,"<id>",u); print a[1], r[1], u } }' | sort | uniq -c | sort -rn | head -30 | sed 's/^/    /'
+  echo "  -- pedidos a la base con error (cualquier origen):"
+  registros | awk -F'"' '{ split($3,a," "); split($2,r," "); u=r[2]; if (u ~ /^\/base\// && a[1] ~ /^(4|5)/) { sub(/\?.*/,"",u); gsub(/[0-9a-f]{8}-[0-9a-f-]{27}/,"<id>",u); print a[1], r[1], u } }' | sort | uniq -c | sort -rn | head -20 | sed 's/^/    /'
+  echo "  -- errores del propio nginx (hoy): $(grep -c "^$(date '+%Y/%m/%d')" /var/log/nginx/error.log 2>/dev/null || true)"
+  grep "^$(date '+%Y/%m/%d')" /var/log/nginx/error.log 2>/dev/null | sed -E 's/^[0-9/]+ [0-9:]+ //; s/client: [0-9a-f.:]+, //; s/[0-9]+#[0-9]+: \*?[0-9]* ?//; s/[0-9a-f]{8}-[0-9a-f-]{27}/<id>/g' | cut -c1-160 | sort | uniq -c | sort -rn | head -8 | sed 's/^/    /'
+}
+
+respaldos() { tit "Respaldos"
+  local a d r h
+  for d in "$RAIZ"/*/; do a=$(basename "$d"); [ "$a" = comun ] && continue; r=$(ls -1t "$d/respaldos" 2>/dev/null | head -1)
+    if [ -n "$r" ]; then h=$(( ($(date +%s) - $(stat -c %Y "$d/respaldos/$r")) / 3600 )); if [ "$h" -lt 30 ]; then ok "$a: último respaldo hace $h h ($(du -sh "$d/respaldos/$r" | cut -f1)), guardados $(ls -1 "$d/respaldos" | wc -l)"; else ojo "$a: el último respaldo tiene $h horas"; fi
+    elif [ -n "$(ls -A "$d/datos" 2>/dev/null)" ] || [ -x "$d/respaldar.sh" ]; then mal "$a: tiene datos y ningún respaldo"; fi; done
+  r=$(ls -1dt "$B"/respaldos/*/ 2>/dev/null | head -1)
+  if [ -n "$r" ] && [ -f "$r/base.sql.gz" ]; then gzip -t "$r/base.sql.gz" 2>/dev/null && ok "el respaldo de la base se puede leer ($(du -h "$r/base.sql.gz" | cut -f1), $(zcat "$r/base.sql.gz" | grep -c '^COPY ') tablas; trae: $(ls "$r" | tr '\n' ' '))" || mal "el último respaldo de la base está dañado"
+  else ojo "no encuentro el respaldo de la base (base.sql.gz) en ${r:-base/respaldos}"; fi
+  dato "último respaldo automático: $(systemctl show ut-respaldo.service -p ExecMainStatus --value 2>/dev/null | sed 's/^0$/terminó bien/; s/^[1-9].*/terminó con error &/') · $(systemctl show ut-respaldo.service -p ExecMainExitTimestamp --value 2>/dev/null)"
+  [ -f "$RAIZ/comun/config/respaldo-fuera.env" ] && ok "copia fuera del servidor: configurada" || ojo "los respaldos están solo en este servidor: falta la copia fuera (si se rompe el disco, se pierde todo)"
+}
+
+viejo() { tit "Lo que todavía depende del servidor viejo (HostGator)"
+  grep -qs "$VIEJO" "$RAIZ"/comun/nginx/rutas/*.conf && ojo "unitytech.uy/aventura todavía se sirve desde el servidor viejo (falta traer el juego)" || ok "ninguna dirección de la web pasa por el servidor viejo"
+  local ip; ip=$(dig -4 +short +time=4 "n8n.$DOM" A 2>/dev/null | tail -1)
+  [ "$ip" = "$VIEJO" ] && ojo "n8n.$DOM sigue en el servidor viejo ($ip): se apaga cuando Girvo lo reemplace" || ok "n8n.$DOM ya no apunta al servidor viejo (${ip:-sin dirección})"
+  [ -n "$(ls -A "$RAIZ/juego/datos" 2>/dev/null)$(ls -A "$RAIZ/juego/sitio" 2>/dev/null)" ] && ok "el juego ya tiene archivos en este servidor" || ojo "la carpeta juego/ está vacía"
+  [ -f "$RAIZ/girvo/compose.yml" ] && ok "Girvo instalado: $(docker ps -a --filter label=com.docker.compose.project.working_dir="$RAIZ/girvo" --format '{{.Names}} {{.Status}}' | tr '\n' ';')" || ojo "Girvo todavía no está instalado en este servidor"
+  ls "$RAIZ"/n8n/respaldos/hostgator-* >/dev/null 2>&1 && ok "hay una copia completa del servidor viejo guardada acá" || ojo "todavía no hay una copia del servidor viejo guardada acá (hace falta antes de apagarlo)"
+  [ -S /root/.ssh/viejo.sock ] && ssh -S /root/.ssh/viejo.sock -O check -p 22022 root@$VIEJO >/dev/null 2>&1 && dato "conexión con el servidor viejo: abierta" || dato "conexión con el servidor viejo: cerrada (la abre Christian con su contraseña)"
+}
+
+case "${1:-todo}" in
+  sistema|red|web|base|permisos|funciones|correo|pedidos|respaldos|viejo) "$1";;
+  todo) sistema; red; web; base; permisos; funciones; correo; respaldos; viejo;;
+  *) sed -n '2,5p' "$0" | sed 's/^# \{0,1\}//'; exit 0;;
+esac
+printf '\n%s FALTA · %s OJO\n' "$N_MAL" "$N_OJO"
+[ "$N_MAL" = 0 ]

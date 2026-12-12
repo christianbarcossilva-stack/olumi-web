@@ -60,7 +60,7 @@ else
   else curl -fsSL "https://github.com/$REPO/archive/refs/heads/main.tar.gz" -o "$T/r.tgz"; fi
 fi
 mkdir "$T/p"; tar xzf "$T/r.tgz" -C "$T/p" --strip-components=3 --wildcards '*/servidor/propio/*'
-for f in ut ut-publicar ut-nginx; do install -m 755 "$T/p/$f" "$RAIZ/comun/bin/$f"; done
+for f in ut ut-publicar ut-nginx ut-revisar; do install -m 755 "$T/p/$f" "$RAIZ/comun/bin/$f"; done
 sed "s#/srv/unitytech#$RAIZ#g" "$T/p/sitio.inc" > "$RAIZ/comun/nginx/sitio.inc"; mkdir -p "$RAIZ/comun/nginx/rutas" "$RAIZ/comun/acme"
 install -m 644 "$T/p/LEEME.md" "$RAIZ/LEEME.md"
 echo "   herramientas en $RAIZ/comun/bin · versión ${V:0:7}"
