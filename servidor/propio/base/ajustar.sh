@@ -4,7 +4,9 @@
 #   1. Permisos de los archivos subidos, tiempo real de los documentos y limpieza del historial (extras.sql).
 #   2. Ajustes de las cuentas y de la API iguales a los de Supabase:
 #        · no se puede crear una cuenta con un número de teléfono (venía prendido de fábrica y sin verificar);
-#        · la API busca también en «extensions», como en Supabase.
+#        · la API busca también en «extensions», como en Supabase;
+#        · un correo de cuenta que no dice a dónde volver (el alta de Olumi) vuelve a la app de Olumi, como en Supabase
+#          (la copia lo había dejado en la portada, que no sabe recibir ese enlace).
 #   3. Asuntos y textos de los correos de las cuentas en castellano (los arma correo.yml; salen cuando esté SMTP_PASS).
 # No toca datos. Si cambia un ajuste, reinicia solo ese servicio (unos segundos).
 set -euo pipefail
@@ -30,6 +32,7 @@ poner ENABLE_PHONE_SIGNUP false auth
 poner ENABLE_PHONE_AUTOCONFIRM false auth
 poner ENABLE_ANONYMOUS_USERS false auth
 poner PGRST_DB_EXTRA_SEARCH_PATH public,extensions rest
+poner SITE_URL https://unitytech.uy/olumi/app/ auth
 
 paso "Correos de las cuentas en castellano"
 # correo.yml se suma a la base (como ut.yml): asuntos y plantillas. Las plantillas se publican con la web, en /correo/.
@@ -49,4 +52,8 @@ if [ -n "$CAMBIO" ]; then
   echo "   cuentas: $(pide /auth/v1/settings) · api: $(pide '/rest/v1/plans?select=id&limit=1')"
   [ "$(pide /auth/v1/settings)" = 200 ] || { echo "LAS CUENTAS NO VOLVIERON: mirar «docker logs supabase-auth | tail»"; exit 1; }
 else echo "   ya estaba todo igual"; fi
+# a dónde cae un enlace de correo que no trae destino (se prueba con un enlace inválido: no toca ninguna cuenta)
+cae=$(curl -s -o /dev/null -m 8 -w '%{redirect_url}' 'http://127.0.0.1:8000/auth/v1/verify?token=prueba&type=signup' | cut -d'#' -f1 | cut -d'?' -f1)
+echo "   un correo de cuenta sin destino vuelve a: ${cae:-no contestó}"
+[ "$cae" = "https://unitytech.uy/olumi/app/" ] || { echo "TENÍA QUE VOLVER A https://unitytech.uy/olumi/app/"; exit 1; }
 echo; echo "Listo."
