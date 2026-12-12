@@ -9,7 +9,7 @@
 //  5) zona ciega, alcance de la luz y paredes (alta, baja y más baja que lo que se mira) con escenas armadas a mano.
 import { DORI, lente, datosLente, datosGenerica, pose, pixel, ppmEn, resumen, RAD, pixelDe } from '../../../../ondi/herr/camaras/optica.js';
 import { CATALOGO, MARCAS } from '../../../../ondi/herr/camaras/catalogo.js';
-import { cobertura, bordes, nivelEn, resumenArea } from '../../../../ondi/herr/camaras/cobertura.js';
+import { cobertura, bordes, nivelEn, resumenArea, tapado } from '../../../../ondi/herr/camaras/cobertura.js';
 
 let fallas = 0; const mal = m => { fallas++; console.log('  FALLA: ' + m); };
 const f1 = (x, n = 1) => x == null ? '—' : x.toFixed(n).replace('.', ',');
@@ -83,7 +83,10 @@ console.log('\n5) Escenas armadas a mano\n');
     console.log(`   Pared de ${f1(alto)} m a 10 m: ${tap ? `tapa de ${f1(tap[0], 2)} a ${f1(tap[1], 2)} m` : (e2.segs.length && ult < 12 ? `tapa desde ${f1(ult, 2)} m` : 'no tapa')}`);
     if (desde == null) { if (tap && tap[1] - tap[0] > 0.01) mal('una pared más baja que lo que se mira no debería tapar'); }
     else if (hasta === Infinity) { if (Math.abs(ult - 10) > 0.01 || tap) mal('la pared alta tendría que tapar todo desde 10 m'); }
-    else if (!tap || Math.abs(tap[0] - desde) > 0.02 || Math.abs(tap[1] - hasta) > 0.05) mal('sombra de la pared baja'); }
+    else if (!tap || Math.abs(tap[0] - desde) > 0.02 || Math.abs(tap[1] - hasta) > 0.05) mal('sombra de la pared baja');
+    // la línea de la cámara a lo que se mira (la que usa «Mirar a» para elegir) dice lo mismo que la sombra de la cobertura
+    for (const d of [8, 12, 20]) { const enSombra = desde != null && d > desde && d < hasta; if (tapado(B, [0, 0, cam.alto], [d, 0, h]) !== enSombra) mal(`pared de ${f1(alto)} m: la línea a ${d} m`); } }
+  console.log('   La línea de la cámara a lo que se mira (para «Mirar a») coincide con la sombra de cada pared a 8, 12 y 20 m');
   // la vista 3D y el plano dicen lo mismo: px/m de una persona parada sobre el eje, por la proyección
   const P = [8, h, 0], p = pose(cam), v = ppmEn(L, p, P), s = Math.hypot(8, 1.4);
   console.log(`   Persona a 8 m sobre el eje: ${f1(v)} px/m por la proyección · fc/s = ${f1(L.fc / s)} px/m · nivel en el plano: ${DORI[nivelEn(cob, 8, 0)].n}`);

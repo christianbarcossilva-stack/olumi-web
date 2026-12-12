@@ -10,13 +10,17 @@ import { createRequire } from 'module'; import http from 'http'; import fs from 
 const require = createRequire(import.meta.url), { chromium } = require('playwright');
 const RAIZ = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../../../..'), CAPS = path.resolve(process.argv[2] || path.join(os.tmpdir(), 'ondi-camaras-capturas')); fs.mkdirSync(CAPS, { recursive: true });
 const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.glb': 'model/gltf-binary', '.json': 'application/json' };
-// /api/... lo contesta el programa: la página que hace de programa (window.__ondiUI) late contra /api/estado, y acá alcanza con un «ok»
-const srv = http.createServer((q, r) => { let f = decodeURIComponent(q.url.split('?')[0]); if (f.startsWith('/api/')) { r.writeHead(200, { 'Content-Type': 'application/json' }); r.end('{"ok":true}'); return; } if (f.endsWith('/')) f += 'index.html'; const p = path.join(RAIZ, f); if (!p.startsWith(RAIZ) || !fs.existsSync(p)) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': TIPOS[path.extname(p)] || 'application/octet-stream' }); fs.createReadStream(p).pipe(r); });
+// /api/... lo contesta el programa: la página que hace de programa (window.__ondiUI) late contra /api/estado, y acá alcanza con un «ok».
+// /__marco/ hace de Ondi web: la herramienta en un iframe del mismo origen que arranca escondido
+const MARCO = '<!doctype html><meta charset="utf-8"><title>Ondi web</title><body style="margin:0"><iframe id="f" style="border:0;display:none;width:100vw;height:100vh" src="/ondi/herr/camaras/?en=ondi&tema=claro"></iframe></body>';
+const srv = http.createServer((q, r) => { let f = decodeURIComponent(q.url.split('?')[0]); if (f.startsWith('/api/')) { r.writeHead(200, { 'Content-Type': 'application/json' }); r.end('{"ok":true}'); return; }
+  if (f === '/__marco/') { r.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); r.end(MARCO); return; } if (f.endsWith('/')) f += 'index.html'; const p = path.join(RAIZ, f); if (!p.startsWith(RAIZ) || !fs.existsSync(p)) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': TIPOS[path.extname(p)] || 'application/octet-stream' }); fs.createReadStream(p).pipe(r); });
 await new Promise(ok => srv.listen(0, '127.0.0.1', ok)); const URL0 = `http://127.0.0.1:${srv.address().port}/ondi/herr/camaras/`;
 let fallas = 0; const ok = (c, m) => { console.log((c ? '  bien  ' : '  FALLA ') + m); if (!c) fallas++; };
 const b = await chromium.launch({ executablePath: fs.existsSync('/usr/bin/google-chrome') ? '/usr/bin/google-chrome' : undefined, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-const errores = [];
-async function pagina(w = 1440, h = 900, esquema = 'light', url = URL0, antes = null) { const ctx = await b.newContext({ viewport: { width: w, height: h }, colorScheme: esquema, acceptDownloads: true }); if (antes) await ctx.addInitScript(antes); const p = await ctx.newPage();
+const errores = [], afuera = new Set();   // afuera: lo que la página pide a otro servidor (no debería: ni CDN ni Google Fonts)
+const mirarAfuera = ctx => ctx.on('request', q => { const u = q.url(); if (!u.startsWith(URL0.slice(0, URL0.indexOf('/ondi/'))) && !/^(data|blob|about):/.test(u)) afuera.add(u); });
+async function pagina(w = 1440, h = 900, esquema = 'light', url = URL0, antes = null) { const ctx = await b.newContext({ viewport: { width: w, height: h }, colorScheme: esquema, acceptDownloads: true }); if (antes) await ctx.addInitScript(antes); mirarAfuera(ctx); const p = await ctx.newPage();
   p.on('pageerror', e => errores.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/favicon|ERR_TUNNEL|ERR_PROXY|accounts\.google/.test(m.text())) errores.push(m.text()); });
   await p.goto(url); await p.waitForFunction(() => window.__camaras && window.__camaras.P, null, { timeout: 20000 }); await p.waitForTimeout(400); return p; }
 const P = p => p.evaluate(() => JSON.parse(JSON.stringify(window.__camaras.P)));
@@ -114,7 +118,39 @@ await p.click('#asa'); await p.waitForTimeout(700);
 { const k = await caja(); ok(Math.abs((k.arriba + k.abajo) / 2 - (k.techo + k.piso) / 2) < 8, 'y al cerrarla vuelve a usar todo el alto'); }
 await p.close();
 
-console.log('\n10) Capturas (compu, tablet y celular; claro y oscuro) con una cámara elegida y su vista 3D');
+console.log('\n10) «Mirar a» al pasar de una cámara a otra, y el encuadre cuando el lienzo cambia de tamaño');
+p = await pagina(1440, 900);
+const idDe = n => p.evaluate(n => { const P = window.__camaras.P; return ([...P.personas, ...P.vehiculos].find(o => o.nombre === n || o.patente === n) || {}).id; }, n);
+const mira = () => p.inputValue('#pcuerpo select[data-k="objetivo"]'), clicEn = async (x, y) => { const q = await enPlano(p, x, y); await p.mouse.click(q[0], q[1]); await p.waitForTimeout(300); };
+await clicEn(18.5, 21.3); ok(await mira() === await idDe('Persona 1'), 'CAM 1 mira a Persona 1');
+await clicEn(46.5, 22); const sca = await idDe('SCA 3051');
+ok(await mira() === sca, 'al pasar a la CAM 4, donde Persona 1 queda fuera de la imagen, «Mirar a» pasa a la patente SCA 3051 (lo más cercano que se ve)');
+{ const g = await p.evaluate(() => [...document.querySelectorAll('#pcuerpo select[data-k="objetivo"] optgroup')].map(x => x.label + ': ' + [...x.querySelectorAll('option')].map(o => o.textContent.split(' · ')[0]).join(', ')).join(' | '));
+  ok(/^Se ven desde esta cámara: Patente SCA 3051, Persona 3 \| No se ven desde esta cámara: /.test(g), 'la lista separa lo que se ve de lo que no: ' + g); }
+await p.keyboard.press('Enter'); await esperar3D(p, '#gCarga').catch(() => {}); await p.waitForTimeout(200);
+{ const t = await p.textContent('#gT'); ok(await p.inputValue('#gObj') === sca && /SCA 3051/.test(t) && !/fuera de la imagen/i.test(t), 'y la vista grande también: la patente adentro de la imagen (' + t.replace(/\s+/g, ' ').slice(0, 60) + '…)'); }
+await p.click('#dlgVista [data-c]'); await p.waitForTimeout(200);
+await p.selectOption('#pcuerpo select[data-k="objetivo"]', await idDe('Persona 3')); await p.waitForTimeout(200);
+await clicEn(35.5, 21.6); ok(await mira() === await idDe('Persona 3'), 'si lo que se mira también se ve desde la otra cámara (Persona 3 desde la CAM 2), queda');
+await p.evaluate(() => window.__camaras.plano.zoomEn(1.6)); { const s1 = await p.evaluate(() => window.__camaras.plano.vista.s);
+  await p.setViewportSize({ width: 1280, height: 860 }); await p.waitForTimeout(400); ok(Math.abs(await p.evaluate(() => window.__camaras.plano.vista.s) - s1) < 1e-6, 'si la persona acercó la vista, cambiar el tamaño de la ventana no se la toca'); }
+await p.click('#zoom [data-z="ajustar"]'); await p.waitForTimeout(400); { const s2 = await p.evaluate(() => window.__camaras.plano.vista.s);
+  await p.setViewportSize({ width: 1440, height: 900 }); await p.waitForTimeout(400); const s3 = await p.evaluate(() => window.__camaras.plano.vista.s); ok(s3 > s2 * 1.05, `con la vista sin tocar, al agrandar la ventana el plano se vuelve a encuadrar (${s2.toFixed(1)} → ${s3.toFixed(1)} px/m)`); }
+await p.close();
+p = await pagina(390, 844, 'light', URL0 + '?en=ondi&tema=claro');
+await p.evaluate(() => { document.querySelector('#lienzo').style.display = 'none'; }); await p.waitForTimeout(250);
+await p.evaluate(() => { const C = window.__camaras; C.plano.vista = { s: 20, tx: 40, ty: 40 }; C.plano.ajustar(); });   // como al abrir: la vista de arranque y el encuadre antes de la primera medida
+await p.evaluate(() => { document.querySelector('#lienzo').style.display = ''; }); await p.waitForTimeout(600);
+{ const k = await caja(); ok(k.izq >= 0 && k.der <= 390 && k.der - k.izq > 300 && Math.abs((k.arriba + k.abajo) / 2 - (k.techo + k.piso) / 2) < 8, `si el primer encuadre llegó con el lienzo sin medir, se encuadra cuando lo mide (${Math.round(k.der - k.izq)} px de ancho)`); }
+await p.close();
+{ const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }); mirarAfuera(ctx); const q = await ctx.newPage(); q.on('pageerror', e => errores.push(e.message));
+  await q.goto(URL0.replace('/ondi/herr/camaras/', '/__marco/')); const fr = await (await q.$('#f')).contentFrame();
+  await fr.waitForFunction(() => window.__camaras && window.__camaras.P, null, { timeout: 20000 }); await q.waitForTimeout(800);
+  await q.evaluate(() => { document.getElementById('f').style.display = 'block'; }); await q.waitForTimeout(800);
+  const k = await fr.evaluate(() => { const C = window.__camaras, pl = C.P.plano; return { izq: C.plano.X(0), der: C.plano.X(pl.ancho), W: C.plano.ancho, regla: document.querySelector('#regla').textContent.trim() }; });
+  ok(k.izq >= 0 && k.der <= k.W && k.der - k.izq > 300, `adentro de Ondi web, escondida al abrir y mostrada después en 390 px: el plano entero (${Math.round(k.der - k.izq)} px de ancho, regla de ${k.regla})`); await ctx.close(); }
+
+console.log('\n11) Capturas (compu, tablet y celular; claro y oscuro) con una cámara elegida y su vista 3D');
 for (const [w, h, esq] of [[1440, 900, 'light'], [1440, 900, 'dark'], [1024, 768, 'light'], [1024, 768, 'dark'], [390, 844, 'light'], [390, 844, 'dark']]) {
   p = await pagina(w, h, esq); await p.waitForTimeout(600); await p.screenshot({ path: path.join(CAPS, `plano-${w}-${esq}.png`) });
   const anchoDoc = await p.evaluate(() => document.documentElement.scrollWidth); ok(anchoDoc <= w, `${w} px ${esq}: sin desborde horizontal (${anchoDoc} px)`);
@@ -126,5 +162,6 @@ for (const [w, h, esq] of [[1440, 900, 'light'], [1440, 900, 'dark'], [1024, 768
     await p.click('[data-gm="noche"]'); await p.waitForTimeout(200); await esperar3D(p, '#gCarga').catch(() => {}); await p.waitForTimeout(300); await p.screenshot({ path: path.join(CAPS, 'vista-grande-noche.png') }); }
   await p.close(); }
 
+ok(!afuera.size, 'no pide nada a otro servidor (ni CDN ni Google Fonts)' + (afuera.size ? ': ' + [...afuera].slice(0, 4).join(' | ') : ''));
 ok(!errores.length, 'sin errores en la consola' + (errores.length ? ': ' + [...new Set(errores)].slice(0, 4).join(' | ') : ''));
 await b.close(); srv.close(); console.log(`\nCapturas en ${CAPS}`); console.log(fallas ? `\n${fallas} cosas fallaron.\n` : '\nTodo bien.\n'); process.exit(fallas ? 1 : 0);
