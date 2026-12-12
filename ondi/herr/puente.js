@@ -1,6 +1,7 @@
 /* Puente entre las herramientas de Ondi (Ondi Cámaras, Ondi Wifi…) y Ondi Scanner, el programa de la compu.
    La misma herramienta corre en dos lugares y este archivo esconde la diferencia:
-   - escritorio: la página la sirve el propio programa (http://127.0.0.1:47800/ondi/herr/<herramienta>/) y trae su clave
+   - escritorio: la página la sirve el propio programa (http://127.0.0.1:47800/ondi/herr/<herramienta>/, o 47802 a 47809
+     si ya había abierto un Ondi Scanner de antes, sin esta herramienta) y trae su clave
      en window.__ondiUI. Habla con /api/... sin emparejar.
    - web: la página está en unitytech.uy y habla con el programa abierto en la misma compu (127.0.0.1:47800) con el código
      de 6 números de su botón «Ondi web». Safari no deja: hace falta Chrome, Edge o Firefox.
@@ -9,7 +10,7 @@
   if (window.OndiPuente) return;
   const URL0 = 'http://127.0.0.1:47800', LS = 'ondi.tec.cod';
   const ls = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };
-  const esc = !!window.__ondiUI && location.port === '47800';
+  const esc = !!window.__ondiUI && /^(127\.0\.0\.1|localhost)$/.test(location.hostname);   // el puerto suele ser 47800; si hay un Ondi Scanner viejo abierto, otro
   const ua = navigator.userAgent, movil = /iPhone|iPad|iPod|Android/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const so = movil ? 'movil' : /Win/i.test(navigator.platform || ua) ? 'win' : /Mac/i.test(navigator.platform || ua) ? 'mac' : 'otro';
   const safari = /Safari/.test(ua) && !/Chrome|Chromium|Edg|Firefox/.test(ua);

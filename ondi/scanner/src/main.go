@@ -39,6 +39,7 @@ var (
 	ultimaUI atomic.Int64                             // la pantalla avisa que sigue abierta
 	ultimaOn atomic.Int64                             // Ondi web pidió algo
 	ultimo   struct{ sync.Mutex; Resultado }              // el último escaneo, para la pantalla, el informe y Ondi web
+	puertoUI = PUERTO                                     // el de la pantalla propia (otro si ya hay un Ondi Scanner de antes abierto, ver main)
 )
 
 func dirConf() string {
@@ -92,15 +93,28 @@ func main() {
 		return
 	}
 	exe, _ := os.Executable()
-	url := fmt.Sprintf("http://127.0.0.1:%d%s", PUERTO, puerta(exe))
+	camino := puerta(exe)
+	url := fmt.Sprintf("http://127.0.0.1:%d%s", PUERTO, camino)
 	ln, err := net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", PUERTO))
-	if err != nil { // ya está abierto: se muestra la pantalla del que está corriendo
+	if err != nil && (ventana || camino == "/" || sirve(url)) { // ya está abierto y tiene esta herramienta: se muestra su pantalla
 		if ventana {
 			avisarApp("URL " + url)
 			escucharApp()
 		}
 		abrirVentana(url)
 		return
+	}
+	if err != nil { // el que está abierto es un Ondi Scanner de antes, sin esta herramienta: esta puerta abre la suya en otro puerto
+		for p := PUERTO + 2; p < PUERTO+10 && err != nil; p++ {
+			if ln, err = net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", p)); err == nil {
+				puertoUI = p
+			}
+		}
+		if err != nil {
+			abrirVentana(url)
+			return
+		}
+		url = fmt.Sprintf("http://127.0.0.1:%d%s", puertoUI, camino)
 	}
 	cargarCodigo()
 	b := make([]byte, 16)
@@ -159,6 +173,17 @@ func herramienta(w http.ResponseWriter, ruta string) bool {
 	return true
 }
 
+// ¿el Ondi Scanner que ya está abierto sirve esta página? (uno de antes de las herramientas contesta 404)
+func sirve(u string) bool {
+	c := http.Client{Timeout: 2 * time.Second}
+	r, err := c.Get(u)
+	if err != nil {
+		return false
+	}
+	r.Body.Close()
+	return r.StatusCode == http.StatusOK
+}
+
 func jsonW(w http.ResponseWriter, v any, cod int) {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(cod)
@@ -199,7 +224,7 @@ func deLaUI(w http.ResponseWriter, r *http.Request) bool {
 		return true
 	}
 	o := r.Header.Get("Origin")
-	if (o != "" && o != fmt.Sprintf("http://127.0.0.1:%d", PUERTO)) || r.Header.Get("X-Ondi-UI") != tokenUI {
+	if (o != "" && o != fmt.Sprintf("http://127.0.0.1:%d", puertoUI)) || r.Header.Get("X-Ondi-UI") != tokenUI {
 		jsonW(w, map[string]string{"error": "no autorizado"}, 403)
 		return false
 	}
@@ -215,7 +240,7 @@ func rutas(mux *http.ServeMux) {
 			pantalla(w, tokenUI, "pc")
 			return
 		}
-		if strings.HasPrefix(r.URL.Path, "/ondi/herr/") && (strings.HasSuffix(r.URL.Path, "/") || strings.HasSuffix(r.URL.Path, "/index.html")) && puertoLocal(r) == PUERTO {
+		if strings.HasPrefix(r.URL.Path, "/ondi/herr/") && (strings.HasSuffix(r.URL.Path, "/") || strings.HasSuffix(r.URL.Path, "/index.html")) && puertoLocal(r) == puertoUI {
 			if herramienta(w, r.URL.Path) {
 				return
 			}
@@ -333,7 +358,7 @@ func rutas(mux *http.ServeMux) {
 		json.NewDecoder(r.Body).Decode(&d)
 		k := nuevoInforme(d.Cliente)
 		if d.Abrir && puertoLocal(r) != PUERTO_CEL { // en la compu se abre en el navegador, que es el que guarda en PDF
-			abrirURL(fmt.Sprintf("http://127.0.0.1:%d/informe?k=%s", PUERTO, k))
+			abrirURL(fmt.Sprintf("http://127.0.0.1:%d/informe?k=%s", puertoUI, k))
 		}
 		jsonW(w, map[string]string{"url": "/informe?k=" + k}, 200)
 	})
