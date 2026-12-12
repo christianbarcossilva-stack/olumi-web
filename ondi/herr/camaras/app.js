@@ -410,7 +410,7 @@ $('#fProyecto').onchange = async e => { const f = e.target.files[0]; e.target.va
 $('#fPlano').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) subirPlano(f); };
 async function subirPlano(f) {
   try { let url, w, h; avisar('Leyendo el plano…', 1500);
-    if (/pdf/i.test(f.type) || /\.pdf$/i.test(f.name)) { const pdf = await import('../../../olumi/beta/vendor/pdfjs/pdf.min.js'); pdf.GlobalWorkerOptions.workerSrc = new URL('../../../olumi/beta/vendor/pdfjs/pdf.worker.min.js', location.href).href;
+    if (/pdf/i.test(f.type) || /\.pdf$/i.test(f.name)) { const pdf = await import('../../../olumi/app/vendor/pdfjs/pdf.min.js'); pdf.GlobalWorkerOptions.workerSrc = new URL('../../../olumi/app/vendor/pdfjs/pdf.worker.min.js', location.href).href;
       const doc = await pdf.getDocument({ data: new Uint8Array(await f.arrayBuffer()) }).promise, pg = await doc.getPage(1), v0 = pg.getViewport({ scale: 1 }), k = Math.min(4, 3200 / Math.max(v0.width, v0.height)), vp = pg.getViewport({ scale: k });
       const cv = document.createElement('canvas'); cv.width = Math.round(vp.width); cv.height = Math.round(vp.height); const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height);
       await pg.render({ canvasContext: g, viewport: vp }).promise; url = cv.toDataURL('image/jpeg', 0.86); w = cv.width; h = cv.height; if (doc.numPages > 1) avisar(`El PDF tiene ${doc.numPages} páginas: se usó la primera.`, 3500); }
