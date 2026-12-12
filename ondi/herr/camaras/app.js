@@ -102,8 +102,10 @@ const plano = crearPlano($('#plano'), {
   pista, cursor(p) { const el = $('#pos'); if (!el) return; if (!p) { el.textContent = ''; return; } let t = `x ${n1(p[0], 2)} · y ${n1(p[1], 2)} m`; const c = camaraElegida();
     if (c) { const v = plano.cobDe ? plano.nivelEn(c, p[0], p[1]) : null; if (v) t += ` · ${c.nombre.split(' · ')[0]}: ${v.nivel >= 0 ? n1(v.ppm, 0) + ' px/m, ' + DORI[v.nivel].n.toLowerCase() : 'no lo ve'}`; } el.textContent = t; },
   resumen(r) { resumenArea = r; pintarEstado(); if (tab === 'cams') pintarPanel(); },
-  vista() { pintarZoom(); }, medida() {}, pedirEscala, abrirPropiedades(id) { sel = new Set([id]); tab = 'prop'; pintarPanel(); if (innerWidth <= 820) $('#panel').classList.add('abierto'); },
-  margenAbajo: () => innerWidth <= 820 ? 70 : 0, menu: menuContexto
+  vista() { pintarZoom(); }, medida() {}, pedirEscala, abrirPropiedades(id) { sel = new Set([id]); tab = 'prop'; pintarPanel(); hoja(true); },
+  libre: () => { if (innerWidth > 820) return { arriba: 0, abajo: 0 }; const cv = $('#plano').getBoundingClientRect(), r = $('#rail').getBoundingClientRect(), lg = $('#leyenda').getBoundingClientRect();
+    return { arriba: Math.max(0, lg.bottom - cv.top + 6), abajo: Math.max(0, cv.bottom - r.top + 10) }; },
+  menu: menuContexto
 });
 /* menú del botón derecho, como en los editores conocidos */
 const ctx = document.createElement('div'); ctx.className = 'menu'; ctx.setAttribute('role', 'menu'); ctx.hidden = true; document.body.appendChild(ctx);
@@ -145,7 +147,7 @@ function pintarEstado() { const r = resumenArea, el = $('#estado');
 const pc = $('#pcuerpo');
 function pintarTabs() { const s = [...sel].map(buscar).filter(Boolean), nom = s.length === 1 ? { cam: 'Cámara', pared: 'Pared', obs: 'Obstáculo', per: 'Persona', veh: 'Vehículo' }[s[0].t] : s.length > 1 ? 'Selección' : 'Propiedades';
   $('#ptabs').innerHTML = [['prop', nom, s.length > 1 ? s.length : ''], ['cams', 'Cámaras', P.camaras.length], ['plano', 'Plano', '']].map(([k, t, n]) => `<button role="tab" data-t="${k}" aria-selected="${tab === k}">${esc(t)}${n !== '' ? `<span class="n">${n}</span>` : ''}</button>`).join(''); }
-$('#ptabs').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; tab = b.dataset.t; pintarPanel(); if (innerWidth <= 820) $('#panel').classList.add('abierto'); };
+$('#ptabs').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; tab = b.dataset.t; pintarPanel(); hoja(true); };
 function pintarPanel() { pintarTabs(); const s = [...sel].map(buscar).filter(Boolean);
   if (tab === 'prop') pc.innerHTML = s.length === 1 ? formulario(s[0]) : s.length > 1 ? multiple(s) : sinSeleccion();
   if (tab === 'cams') pc.innerHTML = panelCamaras();
@@ -505,7 +507,7 @@ document.addEventListener('keydown', e => {
   if (mod || e.altKey) return;
   if (e.key === ' ') { e.preventDefault(); if (!e.repeat) plano.espacio = true; return; }
   if (e.key === 'Delete' || e.key === 'Backspace') { if (plano.borrarSel()) e.preventDefault(); return; }
-  if (e.key === 'Escape') { if (!menu.hidden) { cerrarMenu(); return; } if ($('#panel').classList.contains('abierto')) { $('#panel').classList.remove('abierto'); return; } if (plano.escapar()) { pintarPanel(); } return; }
+  if (e.key === 'Escape') { if (!menu.hidden) { cerrarMenu(); return; } if (innerWidth <= 820 && $('#panel').classList.contains('abierto')) { hoja(false); return; } if (plano.escapar()) { pintarPanel(); } return; }
   if (e.key === 'Enter') { if (plano.herr === 'pared') { plano.terminarPared(); return; } if (camaraElegida()) { e.preventDefault(); vista.grande(); } return; }
   if (e.key.startsWith('Arrow')) { if (!sel.size) return; e.preventDefault(); const p = e.shiftKey ? 1 : 0.1, d = { ArrowLeft: [-p, 0], ArrowRight: [p, 0], ArrowUp: [0, -p], ArrowDown: [0, p] }[e.key]; plano.empujar(d[0], d[1]); return; }
   if (e.shiftKey && (e.key === '!' || e.code === 'Digit1')) { plano.verTodo(); return; }
@@ -521,9 +523,14 @@ window.addEventListener('blur', () => { plano.espacio = false; });
 
 /* ---------- celular: el panel es una hoja que sube ---------- */
 const panel = $('#panel'), asa = $('#asa');
-asa.addEventListener('click', () => panel.classList.toggle('abierto'));
-let y0 = null; asa.addEventListener('pointerdown', e => { y0 = e.clientY; asa.setPointerCapture(e.pointerId); });
-asa.addEventListener('pointerup', e => { if (y0 == null) return; const d = e.clientY - y0; y0 = null; if (d < -30) panel.classList.add('abierto'); else if (d > 30) panel.classList.remove('abierto'); });
+function hoja(abrir) { if (innerWidth > 820) return; if (abrir === panel.classList.contains('abierto')) return; panel.classList.toggle('abierto', abrir); $('#app').classList.toggle('hoja-abierta', abrir);
+  requestAnimationFrame(() => plano.ajustar(true)); }
+let y0 = null, arrastro = false;
+asa.addEventListener('pointerdown', e => { y0 = e.clientY; arrastro = false; asa.setPointerCapture(e.pointerId); });
+asa.addEventListener('pointerup', e => { if (y0 == null) return; const d = e.clientY - y0; y0 = null; if (Math.abs(d) > 30) { arrastro = true; hoja(d < 0); } });
+asa.addEventListener('click', () => { if (arrastro) { arrastro = false; return; } hoja(!panel.classList.contains('abierto')); });
+// si cambia el alto de la pantalla (girar el teléfono, la barra del navegador), se vuelve a encuadrar
+let altoAntes = innerHeight; addEventListener('resize', () => { if (innerWidth <= 820 && Math.abs(innerHeight - altoAntes) > 60) requestAnimationFrame(() => plano.ajustar(true)); altoAntes = innerHeight; });
 
 /* ---------- tema ---------- */
 function aplicarTema(t) { const v = /oscuro|dark|noche/.test(t) ? 'dark' : /claro|light|dia/.test(t) ? 'light' : null; if (v) R.setAttribute('data-theme', v); else R.removeAttribute('data-theme'); plano.tema(); }

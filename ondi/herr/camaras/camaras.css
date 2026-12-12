@@ -314,7 +314,8 @@ input[type=range].rango::-moz-range-thumb{width:12px;height:12px;border-radius:5
   .rail .h{width:40px;height:40px}
   .rail .h .k{display:none}
   .panel{position:fixed;left:0;right:0;bottom:0;height:var(--hoja,62px);max-height:calc(100dvh - var(--top) - 70px);border-left:0;border-top:1px solid var(--line);border-radius:16px 16px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.18);z-index:40;transition:height .28s cubic-bezier(.22,1,.36,1);padding-bottom:env(safe-area-inset-bottom)}
-  .panel.abierto{--hoja:56dvh}
+  .app.hoja-abierta{--hoja:56dvh}
+  .app.hoja-abierta .zoom,.app.hoja-abierta .regla{display:none}   /* con la hoja abierta el plano usa todo el lugar de arriba: se acerca con dos dedos */
   .hoja-asa{display:grid!important;place-items:center;height:18px;flex:none;cursor:grab;touch-action:none}
   .hoja-asa i{display:block;width:38px;height:4px;border-radius:2px;background:var(--line2)}
   .ptabs{padding-top:0}

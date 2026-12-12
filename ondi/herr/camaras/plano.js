@@ -20,10 +20,11 @@ export function crearPlano(canvas, api) {
   const X = x => x * V.s + V.tx, Y = y => y * V.s + V.ty, aM = (sx, sy) => [(sx - V.tx) / V.s, (sy - V.ty) / V.s];
   function medir() { const r = canvas.getBoundingClientRect(); dpr = Math.min(2.5, window.devicePixelRatio || 1); W = r.width; H = r.height;
     const w = Math.max(1, Math.round(W * dpr)), h = Math.max(1, Math.round(H * dpr)); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; off.width = w; off.height = h; } pedir(); }
+  // encuadra el plano entero en lo que se ve del lienzo (en el celular, entre la barra de arriba y la hoja con las herramientas)
   function ajustar(anim) {
-    const p = P().plano, m = Math.min(W, H) < 500 ? 24 : 56, abajo = api.margenAbajo ? api.margenAbajo() : 0;
-    const s = Math.max(0.5, Math.min((W - 2 * m) / p.ancho, (H - 2 * m - abajo) / p.alto));
-    const nv = { s, tx: (W - p.ancho * s) / 2, ty: (H - abajo - p.alto * s) / 2 };
+    const p = P().plano, ins = api.libre ? api.libre() : { arriba: 0, abajo: 0 }, chico = Math.min(W, H) < 560, mx = chico ? 12 : 56, my = chico ? 14 : 56;
+    const Hv = Math.max(80, H - ins.arriba - ins.abajo), s = Math.max(0.3, Math.min((W - 2 * mx) / p.ancho, (Hv - 2 * my) / p.alto));
+    const nv = { s, tx: (W - p.ancho * s) / 2, ty: ins.arriba + (Hv - p.alto * s) / 2 };
     if (anim) animar(nv); else { V = nv; pedir(); api.vista && api.vista(V); }
   }
   let animT = 0;
