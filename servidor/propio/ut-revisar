@@ -206,6 +206,7 @@ union all select 'trg|'||count(*) from pg_trigger g join pg_class c on c.oid=g.t
 union all select 'pol_huella|'||md5(string_agg(tablename||'.'||policyname||':'||cmd||':'||array_to_string(roles,',')||':'||coalesce(qual,'')||':'||coalesce(with_check,''), '|' order by tablename, policyname)) from pg_policies where schemaname='public'
 union all select 'fn_cuerpo_huella|'||md5(string_agg(p.oid::regprocedure::text||':'||md5(p.prosrc)||':'||p.prosecdef||':'||coalesce(array_to_string(p.proconfig,','),''), '|' order by p.oid::regprocedure::text)) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public'
 union all select 'col_huella|'||md5(string_agg(table_name||'.'||column_name||':'||data_type||':'||is_nullable||':'||coalesce(column_default,''), '|' order by table_name, ordinal_position)) from information_schema.columns where table_schema='public'
+union all select 'col_abierta|'||coalesce(string_agg(t,','),'') from (values ('orgs'),('members')) x(t) where to_regclass('public.'||t) is not null and has_table_privilege('authenticated', ('public.'||t)::regclass, 'UPDATE')
 union all select 'defp|'||coalesce(string_agg(pg_get_userbyid(d.defaclrole)||'/'||coalesce(n.nspname,'*')||'/'||d.defaclobjtype::text||'='||array_to_string(d.defaclacl,' '), ' ; ' order by 1),'') from pg_default_acl d left join pg_namespace n on n.oid=d.defaclnamespace where d.defaclobjtype='f' and coalesce(n.nspname,'public')='public';
 SQL
 )
@@ -217,7 +218,11 @@ SQL
   dato "reglas por fila: $(v pol) · índices: $(v idx) · disparadores: $(v trg)"
   dato "huellas: funciones $(v fn_huella) · tablas $(v tb_huella) · reglas $(v pol_huella) · código $(v fn_cuerpo_huella) · columnas $(v col_huella)"
   [ -z "$(v fn_anon_lista)" ] && [ "$(v fn_public)" = 0 ] && ok "un visitante sin cuenta solo puede llamar a las funciones públicas (public_*)" || mal "un visitante sin cuenta puede llamar funciones que no son públicas: $(v fn_anon_lista | cut -c1-400)"
-  [ "$(v tb_col)" -ge 2 ] 2>/dev/null && ok "las columnas protegidas de empresas y miembros (plan, pago, rol) siguen protegidas" || mal "se perdieron los permisos por columna: un usuario podría cambiarse el plan o la fecha de pago de su empresa"
+  [ -z "$(v col_abierta)" ] && [ "$(v tb_col)" -ge 2 ] 2>/dev/null && ok "las columnas protegidas de empresas y miembros (plan, pago, rol) siguen protegidas" || mal "columnas protegidas abiertas en: $(v col_abierta) (un usuario podría cambiarse el plan o la fecha de pago de su empresa)"
+  local hf=$B/permisos.huella
+  if [ -f "$hf" ]; then
+    if [ "$(v fn_huella)" = "$(grep -m1 '^fn_huella=' "$hf" | cut -d= -f2)" ] && [ "$(v tb_huella)" = "$(grep -m1 '^tb_huella=' "$hf" | cut -d= -f2)" ]; then ok "los permisos son idénticos a la foto del $(grep -m1 '^fecha=' "$hf" | cut -d= -f2)"
+    else ojo "los permisos no son iguales a la foto del $(grep -m1 '^fecha=' "$hf" | cut -d= -f2): si no se cambiaron a propósito, correr base/permisos.sh"; fi; fi
   dato "permisos por defecto de las funciones nuevas: $(v defp)"
 }
 
