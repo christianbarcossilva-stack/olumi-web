@@ -1,0 +1,58 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Fotos de obra (inventadas)</title>
+<style>html,body{margin:0;background:#000}canvas{display:block}</style></head>
+<body>
+<script type="module">
+// «Fotos» del trabajo para el video: escenas armadas con three.js (no son fotos de ningún cliente). ?n=1 cámara domo, ?n=2 gabinete de red, ?n=3 cámara del portón.
+import * as THREE from '/olumi/beta/lib/three.module.min.js';
+import { RoomEnvironment } from '/olumi/beta/lib/RoomEnvironment.js';
+import { RoundedBoxGeometry } from '/olumi/beta/lib/RoundedBoxGeometry.js';
+const n = +(new URLSearchParams(location.search).get('n') || 1), W = 1200, H = 900;
+const R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); R.setSize(W, H); R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
+R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; document.body.appendChild(R.domElement);
+const S = new THREE.Scene(); const pm = new THREE.PMREMGenerator(R); S.environment = pm.fromScene(new RoomEnvironment(), .04).texture;
+const tex = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
+let seed = 7 + n; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const revoque = (base) => tex(512, 512, (g, w, h) => { g.fillStyle = base; g.fillRect(0, 0, w, h); for (let i = 0; i < 14000; i++) { const a = rnd() * .06; g.fillStyle = rnd() > .5 ? `rgba(0,0,0,${a})` : `rgba(255,255,255,${a})`; g.fillRect(rnd() * w, rnd() * h, 1 + rnd() * 2, 1 + rnd() * 2); } });
+const mat = (c, r = .6, m = 0, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: r, metalness: m }, o));
+const sol = new THREE.DirectionalLight(0xfff1dc, 2.2); sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048); sol.shadow.radius = 6; Object.assign(sol.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3 }); S.add(sol);
+S.add(new THREE.HemisphereLight(0xe8eef7, 0x6b5d4f, .55));
+const cam = new THREE.PerspectiveCamera(42, W / H, .05, 50);
+const caja = (w, h, d, m, r = .01) => { const g = new RoundedBoxGeometry(w, h, d, 3, r); const o = new THREE.Mesh(g, m); o.castShadow = o.receiveShadow = true; return o; };
+const tubo = (pts, r, m) => { const c = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))); const o = new THREE.Mesh(new THREE.TubeGeometry(c, 64, r, 12), m); o.castShadow = o.receiveShadow = true; return o; };
+function domo(x, y, z, rot = 0) { const g = new THREE.Group(); const blanco = mat(0xf2f2f0, .35);
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(.075, .08, .03, 48), blanco); base.castShadow = true; g.add(base);
+  const cu = new THREE.Mesh(new THREE.SphereGeometry(.068, 48, 24, 0, Math.PI * 2, 0, Math.PI / 2), mat(0x15171a, .05, 0, { transparent: true, opacity: .92 })); cu.rotation.x = Math.PI; cu.position.y = -.015; g.add(cu);
+  const lente = new THREE.Mesh(new THREE.SphereGeometry(.03, 32, 16), mat(0x050608, .2, .4)); lente.position.set(0, -.045, .02); g.add(lente);
+  const aro = new THREE.Mesh(new THREE.TorusGeometry(.07, .006, 12, 48), blanco); aro.rotation.x = Math.PI / 2; aro.position.y = -.016; g.add(aro);
+  g.position.set(x, y, z); g.rotation.y = rot; return g; }
+if (n === 1 || n === 3) {
+  // rincón de pared y techo: la cámara domo recién puesta, con su caño
+  const pared = new THREE.Mesh(new THREE.PlaneGeometry(6, 4), mat(0xffffff, .95, 0, { map: revoque(n === 3 ? '#cfc6b8' : '#e9e4dc') })); pared.receiveShadow = true; pared.position.set(0, 1.5, -1); S.add(pared);
+  const lat = new THREE.Mesh(new THREE.PlaneGeometry(4, 4), mat(0xffffff, .95, 0, { map: revoque(n === 3 ? '#c6bdae' : '#e2ddd4') })); lat.receiveShadow = true; lat.rotation.y = Math.PI / 2; lat.position.set(-1.2, 1.5, 1); S.add(lat);
+  const techo = new THREE.Mesh(new THREE.PlaneGeometry(6, 6), mat(0xf4f2ee, .95)); techo.rotation.x = Math.PI / 2; techo.position.set(0, 2.6, 1); techo.receiveShadow = true; S.add(techo);
+  const d = domo(-.55, 2.585, -.55); S.add(d);
+  const cano = mat(0xf0f0ee, .45); S.add(tubo([[-1.19, 2.3, -.98], [-1.19, 2.55, -.98], [-1.17, 2.58, -.9], [-.9, 2.58, -.65], [-.62, 2.585, -.56]], .012, cano));
+  const caja2 = caja(.11, .11, .06, mat(0xf4f4f2, .5), .008); caja2.position.set(-1.17, 2.25, -.95); caja2.rotation.y = Math.PI / 2; S.add(caja2);
+  sol.position.set(1.5, 2.0, 2.5); cam.position.set(.35, 1.75, .7); cam.lookAt(-.55, 2.45, -.6);
+  if (n === 3) { cam.position.set(.6, 1.6, 1.0); cam.lookAt(-.5, 2.4, -.6); sol.color.set(0xffe2c2); }
+} else {
+  // gabinete de red abierto con el switch, la patchera y los cables
+  const pared = new THREE.Mesh(new THREE.PlaneGeometry(6, 4), mat(0xffffff, .95, 0, { map: revoque('#dcd6cc') })); pared.receiveShadow = true; pared.position.set(0, 1.5, -.3); S.add(pared);
+  const neg = mat(0x1b1c1f, .55, .3), gris = mat(0x2a2c30, .4, .5);
+  const gab = new THREE.Group(); const lado = (x) => { const l = caja(.02, .62, .45, neg); l.position.set(x, 0, 0); gab.add(l); }; lado(-.29); lado(.29);
+  const tapa = caja(.6, .02, .45, neg); tapa.position.y = .31; gab.add(tapa); const piso = tapa.clone(); piso.position.y = -.31; gab.add(piso); const fondo = caja(.6, .62, .02, neg); fondo.position.z = -.22; gab.add(fondo);
+  const sw = caja(.52, .045, .3, gris, .004); sw.position.set(0, .14, -.04); gab.add(sw);
+  const pp = caja(.52, .045, .06, mat(0x111214, .5, .2), .004); pp.position.set(0, .04, .12); gab.add(pp);
+  const nvr = caja(.44, .06, .32, mat(0x202226, .45, .4), .006); nvr.position.set(0, -.18, -.04); gab.add(nvr);
+  for (let i = 0; i < 16; i++) { const px = -.23 + i * .0305; const p = new THREE.Mesh(new THREE.BoxGeometry(.018, .014, .01), mat(0x050505, .9)); p.position.set(px, .14, .112); gab.add(p);
+    const led = new THREE.Mesh(new THREE.BoxGeometry(.004, .004, .004), mat(0x33ff66, .3, 0, { emissive: 0x22ff55, emissiveIntensity: i % 3 ? 2 : 0 })); led.position.set(px + .006, .152, .114); gab.add(led);
+    const cols = [0x2f80ed, 0xf2c94c, 0x27ae60, 0xeb5757, 0x9b51e0, 0xf2994a]; const c = mat(cols[i % 6], .45);
+    gab.add(tubo([[px, .14, .12], [px, .12, .17], [px * .9 + (i % 2 ? .01 : -.01), .06, .17], [-.23 + i * .0305, .04, .155]], .0045, c)); }
+  gab.position.set(0, 1.4, 0); S.add(gab);
+  const luz = new THREE.PointLight(0xffffff, 1.2, 3); luz.position.set(.4, 1.9, .9); S.add(luz);
+  sol.position.set(-1.2, 2.5, 2.2); cam.position.set(.22, 1.52, .62); cam.lookAt(0, 1.42, 0);
+}
+R.render(S, cam); window.LISTO = R.domElement.toDataURL('image/jpeg', .92);
+</script>
+</body></html>

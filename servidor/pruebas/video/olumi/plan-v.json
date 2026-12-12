@@ -1,0 +1,23 @@
+{
+ "video": "olumi-30s-vertical.mp4",
+ "ancho": 1080, "alto": 1920,
+ "compases": 15,
+ "escenas": [
+  {"nombre": "v-apertura", "pulsos": 4},
+  {"nombre": "v-bandeja", "pulsos": 7},
+  {"nombre": "v-asignar", "pulsos": 6},
+  {"nombre": "v-oficina", "pulsos": 8},
+  {"nombre": "v-tecnico", "pulsos": 9},
+  {"nombre": "v-cobro", "pulsos": 5},
+  {"nombre": "v-reserva", "pulsos": 6},
+  {"nombre": "v-estrellas", "pulsos": 4},
+  {"nombre": "v-autos", "pulsos": 4},
+  {"nombre": "v-cierre", "pulsos": 7}
+ ],
+ "energia": [2, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 1, 1],
+ "golpes": [1],
+ "subidas": [1],
+ "corte": 13.25,
+ "musica": 1.0,
+ "interfaz": 1.2
+}

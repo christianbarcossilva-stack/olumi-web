@@ -1,0 +1,6 @@
+# cuadros sueltos y tramos intermedios: se rearman con grabar.sh y armar.sh
+cuadros/
+tramos/
+cola.txt
+salida/muestras/
+salida/*.mp4
