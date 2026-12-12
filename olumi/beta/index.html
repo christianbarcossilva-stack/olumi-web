@@ -2873,17 +2873,17 @@ function applyTheme(){const h=new Date().getHours();const m=themePref==='auto'?(
 applyTheme();setInterval(()=>{applyTheme();if(typeof ofiPost==='function')ofiPost()},60000);
 const PRODUCT='Olumi';
 let logoData=null,logoLoading=false;
-async function loadLogoData(){if(!has('marca')||!CFG.logo?.id||logoData||logoLoading)return;logoLoading=true;try{const lu=blobUrl(CFG.logo.id);if(lu===PIXEL){logoLoading=false;return}const r=await fetch(lu);if(r.ok){const b=await r.blob();logoData=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=()=>res(null);fr.readAsDataURL(b)})}}catch(e){}logoLoading=false}
+async function loadLogoData(){if(!has('marca')||!CFG.logo?.id||logoData||logoLoading)return;logoLoading=true;try{const lu=blobUrl(CFG.logo.id);if(sinFoto(lu)){logoLoading=false;return}const r=await fetch(lu);if(r.ok){const b=await r.blob();logoData=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=()=>res(null);fr.readAsDataURL(b)})}}catch(e){}logoLoading=false}
 function applyBrand(){
   $('#coName').textContent=CFG.nombre||'Olumi';$('#coSub').textContent=CFG.nombre?'con Olumi':'by Unity Tech';
   document.title=CFG.nombre?CFG.nombre+' · '+PRODUCT:PRODUCT;
-  const id=has('marca')?CFG.logo?.id:null;[['#brandLogo','#brandMark'],['#mLogo','#mMark']].forEach(([l,m])=>{const img=$(l);if(id){const bu=blobUrl(id);if(img.getAttribute('src')!==bu)img.src=bu;img.hidden=false;$(m).style.display='none'}else{img.hidden=true;$(m).style.display=''}});
+  const id=has('marca')?CFG.logo?.id:null;const lbu=id?blobUrl(id):'';[['#brandLogo','#brandMark'],['#mLogo','#mMark']].forEach(([l,m])=>{const img=$(l);if(id&&lbu!==NOFOTO){const bu=lbu;if(img.getAttribute('src')!==bu)img.src=bu;img.hidden=false;$(m).style.display='none'}else{img.hidden=true;$(m).style.display=''}});
   const c=has('marca')&&/^#[0-9a-f]{6}$/i.test(CFG.color||'')?CFG.color:'';let st=document.getElementById('brandStyle');
   if(!st){st=document.createElement('style');st.id='brandStyle';document.body.appendChild(st)}
   const css=c?`:root[data-mode="light"]{--accent:${c};--accent-soft:color-mix(in srgb,${c} 13%,#ffffff)}:root[data-mode="dark"]{--accent:color-mix(in srgb,${c} 62%,#ffffff);--accent-soft:color-mix(in srgb,${c} 26%,#161d27)}`:'';
   if(st.textContent!==css)st.textContent=css;
   if(id&&!logoData)loadLogoData();
-  const sh=document.querySelector('.shell');const fid=has('marca')&&CFG.fondo?.id;if(sh){if(fid){const u='url("'+blobUrl(fid)+'")';if(sh.style.getPropertyValue('--fondo')!==u)sh.style.setProperty('--fondo',u);sh.classList.add('fondo')}else{sh.classList.remove('fondo');sh.style.removeProperty('--fondo')}}
+  const sh=document.querySelector('.shell');const fid=has('marca')&&CFG.fondo?.id&&blobUrl(CFG.fondo.id)!==NOFOTO&&CFG.fondo.id;if(sh){if(fid){const u='url("'+blobUrl(fid)+'")';if(sh.style.getPropertyValue('--fondo')!==u)sh.style.setProperty('--fondo',u);sh.classList.add('fondo')}else{sh.classList.remove('fondo');sh.style.removeProperty('--fondo')}}
 }
 // interruptor común (/tema.js): prendido = noche; al lado, Automático (claro de 7 a 19 h). Sin tema.js, los tres botones de antes.
 function themeSeg(){if(window.utTema){const os=document.documentElement.dataset.mode==='dark';return`<div class="ut-tema-par" role="group" aria-label="Apariencia">${utTema.boton({oscuro:os,attrs:`data-act="theme:${os?'light':'dark'}"`})}${utTema.auto({activo:themePref==='auto',texto:'Automático',title:'Automático: claro de 7 a 19 h, oscuro el resto',attrs:'data-act="theme:auto"'})}</div>`}
@@ -7465,7 +7465,7 @@ function gPagoProvHtml(id,g){const pp=g.pagoProv,medioN=k=>(GMEDIO.find(x=>x[0]=
   return`<section class="rel"><h3>Pago al proveedor</h3>${cab}<p class="hint" style="margin:0 0 8px">A crédito: se paga el ${fdate(g.vence||finMes(g.fecha))}. Cuando se pague, anotalo acá.</p>
     <div class="grid">${fld({k:'fecha',l:'Se pagó el',t:'date'},today(),'gp_')}${fld({k:'medio',l:'Cómo',t:'select',o:GMEDIO},'transferencia','gp_')}${fld({k:'ref',l:'Referencia',ph:'N.º de transferencia o cheque',w:'full'},'','gp_')}</div>
     <div class="actions"><button type="button" class="btn pri" data-act="gpagoprov:${esc(id)}">${ic('check')}Anotar el pago</button></div></section>`}
-async function gBlobData(id){try{const r=await fetch(blobUrl(id));const b=await r.blob();if(!/^image\//.test(b.type))return null;return await new Promise(ok=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.onerror=()=>ok(null);fr.readAsDataURL(b)})}catch(_){return null}}
+async function gBlobData(id){try{const bu=blobUrl(id);if(bu===NOFOTO)return null;const r=await fetch(bu);const b=await r.blob();if(!/^image\//.test(b.type))return null;return await new Promise(ok=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.onerror=()=>ok(null);fr.readAsDataURL(b)})}catch(_){return null}}
 async function gPdf(id){const g=D.gastos[id];if(!g)return;toast('Armando el PDF…');
   const d=pdfNew();pdfPage(d);const st=GEST[g.estado||'pendiente']||GEST.pendiente,t=g.trabajoId&&D.trabajos[g.trabajoId],pp=g.pagoProv;
   await pdfHead(d,'Gasto',g.numero||'',fdate(g.fecha),[st[0]]);
@@ -8606,6 +8606,7 @@ async function saveSig(el){
 }
 async function dataUrlOf(id,max=1100){
   try{let u=URLS[id]&&URLS[id].url;
+    if(!u&&FALTA[id]&&FALTA[id].no&&FALTA[id].t>Date.now())return'';   // ya se sabe que no está: no se vuelve a pedir
     if(!u&&SB){const {data}=await SB.storage.from(BUCKET).createSignedUrl(id,600);u=data&&data.signedUrl}
     if(!u)return'';const b=await (await fetch(u)).blob();
     if(b.type==='image/png'&&max>=1100)return await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.onerror=()=>r('');f.readAsDataURL(b)});
@@ -8844,7 +8845,7 @@ function pryPlanosHtml(pid){
 }
 
 // cuando llegan las URLs firmadas, completar las imágenes que todavía muestran el píxel vacío
-function planUrlsSigned(){document.querySelectorAll('img[data-blob],img[data-act^="lb:"]').forEach(im=>{const id=im.dataset.blob||(im.dataset.act||'').slice(3);if(id&&im.getAttribute('src')===PIXEL){const u=blobUrl(id);if(u!==PIXEL)im.src=u}})}
+function planUrlsSigned(){document.querySelectorAll('img[data-blob],img[data-act^="lb:"]').forEach(im=>{const id=im.dataset.blob||(im.dataset.act||'').slice(3);if(id&&esPixel(im.getAttribute('src'))){const u=blobUrl(id);if(!esPixel(u))im.src=u}})}
 /* --- subir plano: imágenes directo; PDF: cada hoja se convierte en imagen --- */
 let PDFJS=null;
 async function loadPdfJs(){
@@ -10196,11 +10197,11 @@ function sesionGuardada(){try{const k=SB&&(SB.auth.storageKey||SB.storageKey);co
 // true: hay sesión · false: no hay · null: no se pudo saber (sin conexión para renovarla)
 async function sesionViva(){try{const {data,error}=await SB.auth.getSession();if(data&&data.session)return true;return authRed(error)?null:false}catch(e){return authRed(e)?null:false}}
 // La base rechazó la sesión del pedido que salió en t0. true: ya hay una sesión nueva, repetí el pedido · false: se cerró y se muestra «Entrar» · null: sin conexión para renovar
-function sesionRevisar(t0){
+function sesionRevisar(t0,suave){
   if(SES.fin)return Promise.resolve(false);
   if(t0&&SES.ult&&t0<SES.ult)return Promise.resolve(true);
   if(SES.rev)return SES.rev;
-  if(SES.ult&&Date.now()-SES.ult<60000)return sesionFin().then(()=>false);   // recién renovada y la base la sigue rechazando: no se insiste
+  if(SES.ult&&Date.now()-SES.ult<60000)return suave?Promise.resolve('sigue'):sesionFin().then(()=>false);   // recién renovada y la base la sigue rechazando: no se insiste. «suave» (subir un archivo): eso solo no cierra la sesión
   SES.rev=(async()=>{try{const {data,error}=await SB.auth.refreshSession();
       if(data&&data.session&&!error){SES.ult=Date.now();return true}
       if(authRed(error))return null;
@@ -10209,8 +10210,8 @@ function sesionRevisar(t0){
     finally{SES.rev=null}})();
   return SES.rev}
 // un pedido a la base que, si la sesión fue rechazada, la renueva y se repite (dos veces como mucho)
-async function conSesion(fn){let t0=Date.now(),r=await fn();
-  for(let i=0;i<2&&r&&r.error&&!netErr(r.error)&&esSesion(r.error,r.status);i++){const v=await sesionRevisar(t0);if(v!==true){r={...r,sinSesion:v===false,sinRed:v===null};break}t0=Date.now();r=await fn()}
+async function conSesion(fn,suave){let t0=Date.now(),r=await fn();
+  for(let i=0;i<2&&r&&r.error&&!netErr(r.error)&&esSesion(r.error,r.status);i++){const v=await sesionRevisar(t0,suave);if(v!==true){r={...r,sinSesion:v===false,sinRed:v===null};break}t0=Date.now();r=await fn()}
   return r}
 const sesionTexto=()=>{const n=OFF.q.length;return(SES.msg||'')+(n?` Lo que cargaste (${n} cambio${n===1?'':'s'}) queda guardado en este equipo y se sube al entrar.`:'')};
 async function sesionFin(msg){
@@ -12724,18 +12725,50 @@ async function planAct(k,el,arg){
 const BUCKET='archivos', URL_TTL=7*24*3600;
 const PIXEL='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
 const URLS={}; let urlPend=new Set(), urlT=null;
+/* === 1.58a · fotos que no están (auditoría del 12/12) ===
+   Después de la mudanza hay fotos viejas que todavía no están en el servidor: pedir su dirección da error. Antes la app las volvía a pedir
+   cada vez que redibujaba la pantalla (sin fin) y dejaba un cuadro vacío, como si estuviera cargando. Ahora recuerda cuáles faltan (10 minutos)
+   y muestra «Foto no disponible». Si lo que falló fue el servidor o la conexión, espera 45 segundos antes de volver a pedir.
+   De paso: una foto que se pidió con una ficha ya abierta ahora aparece en esa ficha apenas llega (antes quedaba en blanco hasta reabrirla). */
+const FALTA={}, FALTA_MS=10*60e3, REINT_MS=45e3; let urlRT=null;
+const NOFOTO='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" fill="#808691" fill-opacity=".14"/><g fill="none" stroke="#808691" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="41" y="27" width="38" height="31" rx="5"/><circle cx="52.5" cy="38" r="3.4"/><path d="M43 54l10.5-9.5 7.5 6.5 6-5 10 8.5M37 23l46 39"/></g><text x="60" y="80" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif" font-size="12" font-weight="600" fill="#808691">Foto no</text><text x="60" y="95" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif" font-size="12" font-weight="600" fill="#808691">disponible</text></svg>');
+const esPixel=u=>typeof u==='string'&&u.startsWith(PIXEL);            // el hueco de «todavía no llegó» (lleva atrás de qué foto es)
+const sinFoto=u=>!u||u===NOFOTO||esPixel(u);                            // no hay una imagen de verdad para usar
+const espera=id=>PIXEL+'#'+encodeURIComponent(id);
 function blobUrl(id){
   if(!id)return PIXEL;
   const u=URLS[id];if(u&&u.exp>Date.now())return u.url;
-  if(OFF.q.some(x=>x.op==='up'&&x.path===id)){kvGet('foto-'+id).then(b=>{if(b){URLS[id]={url:URL.createObjectURL(b),exp:Date.now()+864e5};sr()}});return PIXEL}if(SB&&ORG){urlPend.add(id);clearTimeout(urlT);urlT=setTimeout(signPending,30)}
-  return PIXEL;
+  const f=FALTA[id];if(f&&f.t>Date.now())return f.no?NOFOTO:espera(id);
+  if(OFF.q.some(x=>x.op==='up'&&x.path===id)){kvGet('foto-'+id).then(b=>{if(b){URLS[id]={url:URL.createObjectURL(b),exp:Date.now()+864e5};sr();fotosAlDia()}});return espera(id)}
+  if(SB&&ORG&&!SES.fin){urlPend.add(id);clearTimeout(urlT);urlT=setTimeout(signPending,30)}
+  return espera(id);
 }
 async function signPending(){
-  const ids=[...urlPend];urlPend=new Set();if(!ids.length)return;
-  let any=false;for(let i=0;i<ids.length;i+=100){const {data}=await SB.storage.from(BUCKET).createSignedUrls(ids.slice(i,i+100),URL_TTL).catch(()=>({}));
-    (data||[]).forEach(r=>{if(r.signedUrl&&r.path){URLS[r.path]={url:r.signedUrl,exp:Date.now()+(URL_TTL-3600)*1000};any=true}})}
-  if(any){sr();refreshFidImgs();if(SH&&(SH.type==='trab'||SH.type==='rep'))refreshJob();if(SH&&SH.type==='cli'){const e=$('#cliFiles');if(e)e.innerHTML=cliFilesHtml(SH.id)}planUrlsSigned();applyBrand()}
+  const ids=[...urlPend];urlPend=new Set();if(!ids.length||SES.fin)return;
+  let cambio=false,reint=false;
+  const bien=(id,u)=>{URLS[id]={url:u,exp:Date.now()+(URL_TTL-3600)*1000};delete FALTA[id];cambio=true};
+  const mal=(id,no)=>{FALTA[id]={t:Date.now()+(no?FALTA_MS:REINT_MS),no};if(no)cambio=true;else reint=true};
+  const noEsta=e=>{const st=n0(e&&e.status);return!!e&&(st===400||st===404)&&!netErr(e)&&!esSesion(e,0)};   // el servidor contestó «no existe» (y no es por la sesión)
+  for(let i=0;i<ids.length;i+=100){const lote=ids.slice(i,i+100);let data=null,error=null;
+    try{({data,error}=await SB.storage.from(BUCKET).createSignedUrls(lote,URL_TTL))}catch(e){error=e}
+    if(error&&noEsta(error)&&lote.length>1){   // rebotó el pedido entero: se averigua de a una cuál es la que falta
+      await Promise.all(lote.map(async id=>{let r;try{r=await SB.storage.from(BUCKET).createSignedUrl(id,URL_TTL)}catch(e){r={error:e}}
+        if(r.data&&r.data.signedUrl)bien(id,r.data.signedUrl);else mal(id,noEsta(r.error))}));continue}
+    const vino=new Set();(data||[]).forEach(r=>{if(r.signedUrl&&r.path){bien(r.path,r.signedUrl);vino.add(r.path)}});
+    const no=!error||noEsta(error);lote.forEach(id=>{if(!vino.has(id))mal(id,no)})}   // si fue por la sesión o por el servidor, se vuelve a pedir más tarde; de la sesión se ocupan los datos, no las fotos
+  if(reint){clearTimeout(urlRT);urlRT=setTimeout(fotosReintenta,REINT_MS+500)}
+  if(cambio)fotosListas();
 }
+function fotosListas(){sr();refreshFidImgs();if(SH&&(SH.type==='trab'||SH.type==='rep'))refreshJob();if(SH&&SH.type==='cli'){const e=$('#cliFiles');if(e)e.innerHTML=cliFilesHtml(SH.id)}planUrlsSigned();fotosAlDia();applyBrand()}
+// lo que quedó con el hueco porque el servidor no contestó se vuelve a pedir solo (también en una ficha abierta)
+function fotosReintenta(){if(SES.fin||document.visibilityState!=='visible')return;document.querySelectorAll('img[src^="'+PIXEL+'#"],a[href^="'+PIXEL+'#"]').forEach(el=>blobUrl(decodeURIComponent(el.getAttribute(el.tagName==='A'?'href':'src').slice(PIXEL.length+1))));sr()}
+// todo lo que quedó dibujado con el hueco de espera (en la pantalla, en una ficha, en la foto grande) pasa a su foto o a «Foto no disponible»
+function fotosAlDia(){document.querySelectorAll('img[src^="'+PIXEL+'#"],a[href^="'+PIXEL+'#"]').forEach(el=>{const at=el.tagName==='A'?'href':'src',id=decodeURIComponent(el.getAttribute(at).slice(PIXEL.length+1)),u=URLS[id],f=FALTA[id];
+  const v=u&&u.exp>Date.now()?u.url:f&&f.no&&f.t>Date.now()?NOFOTO:'';if(v){el.setAttribute(at,v);if(v===NOFOTO&&at==='src'&&!el.getAttribute('alt'))el.setAttribute('alt','Foto no disponible')}})}
+// un enlace a un archivo que no está, o que todavía no llegó, no abre una pestaña en blanco: avisa
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="data:image/"]');if(!a)return;const h=a.getAttribute('href');
+  if(h===NOFOTO){e.preventDefault();toast('Este archivo todavía no está disponible.')}else if(esPixel(h)){e.preventDefault();toast('El archivo se está preparando. Tocá de nuevo en un momento.')}},true);
+/* === fin 1.58a (fotos) === */
 function prefetchUrls(){
   const ids=[];
   const lim=addDays(today(),-90);Object.values(D.trabajos).forEach(j=>{if((j.fecha||'')<lim)return;[...(j.fotos||[]),...(j.planos||[])].forEach(f=>f&&f.id&&ids.push(f.id))});
@@ -12829,7 +12862,7 @@ const SBAS={
     const type=(opts&&opts.type)||blob.type||'application/octet-stream';
     const ext=({'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif','image/svg+xml':'svg','application/pdf':'pdf'})[type]||'bin';
     const path=`${ORG}/${uid()}.${ext}`;
-    let {error,sinSesion,sinRed}=OFF.q.length||!navigator.onLine||SES.fin?{error:{message:'offline'}}:await conSesion(async()=>{const r=await SB.storage.from(BUCKET).upload(path,blob,{contentType:type,upsert:false});return{...r,status:r.error?n0(r.error.status):200}});
+    let {error,sinSesion,sinRed}=OFF.q.length||!navigator.onLine||SES.fin?{error:{message:'offline'}}:await conSesion(async()=>{const r=await SB.storage.from(BUCKET).upload(path,blob,{contentType:type,upsert:false});return{...r,status:r.error?n0(r.error.status):200}},true);
     if(error&&(sinSesion||sinRed||netErr(error)))return offPhoto(path,blob,type);   // sin red o con la sesión vencida: la foto queda en el equipo y sube después
     if(error)throw{code:n0(error.status)===429?'rate_limited':/size|large|exceed/i.test(error.message||'')?'too_large':(/mime|type/i.test(error.message||'')?'unsupported_type':'upstream_error'),message:error.message};
     const {data}=await SB.storage.from(BUCKET).createSignedUrl(path,URL_TTL);
@@ -13073,7 +13106,7 @@ async function boot(){
 // 1.58a: si la sesión se cierra sola (no se pudo renovar, o se cerró desde otra pestaña) se muestra «Entrar» con su mensaje, sin recargar: lo escrito no se pierde
 if(SB)SB.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&ORG&&!SES.fin&&!SES.saliendo)setTimeout(()=>{if(!SES.saliendo)sesionFin('Se cerró la sesión en este equipo. Entrá de nuevo para seguir.')},0)});
 /*d2*/window.__olumiMe=()=>{const m=MEMBERS[ME]||{};return{name:String((NAMES[ME]&&NAMES[ME].name)||m.display_name||'').replace(/ \(vos\)$/,''),email:m.email||'',rol:(typeof ROLEN!=='undefined'&&ROLEN[m.role])||''}};
-window.__olumiSr=()=>sr();window.__olumiImgs=()=>({logo:has('marca')&&CFG.logo?.id?blobUrl(CFG.logo.id):'',empresa:has('marca')&&CFG.fondo?.id?blobUrl(CFG.fondo.id):''});
+window.__olumiSr=()=>sr();window.__olumiImgs=()=>{const u=id=>{const x=blobUrl(id);return x===NOFOTO?'':x};return{logo:has('marca')&&CFG.logo?.id?u(CFG.logo.id):'',empresa:has('marca')&&CFG.fondo?.id?u(CFG.fondo.id):''}};
 function apHtml(){const g=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}},ac=g('olumi.acento'),fo=g('olumi.fondo')||'auto',so=g('olumi.solido')==='1',im=window.__olumiImgs();
   const SW=[['','De la empresa'],['#ffc93c','Ámbar'],['#ff9f0a','Naranja'],['#ff453a','Rojo'],['#ff375f','Rosa'],['#bf5af2','Violeta'],['#5e5ce6','Índigo'],['#0a84ff','Azul'],['#64d2ff','Celeste'],['#30d158','Verde'],['#8e8e93','Grafito']];
   const FO=[['auto','Del diseño'],['liso','Liso'],['maqueta','Tu oficina'],...(im.logo?[['logo','Logo de la empresa']]:[]),...(im.empresa?[['empresa','Foto de la empresa']]:[]),...(g('olumi.fondo.foto')?[['foto','Tu foto']]:[])];
