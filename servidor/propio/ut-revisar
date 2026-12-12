@@ -144,6 +144,10 @@ base() { tit "Base propia (datos, cuentas, archivos, tiempo real)"
   [ "$(cod -H "apikey: $a" https://$DOM/base/auth/v1/settings)" = 200 ] && ok "cuentas (auth) responde desde afuera" || mal "auth no responde desde afuera"
   [ "$(cod -H "apikey: $a" "https://$DOM/base/rest/v1/plans?select=id")" = 200 ] && ok "datos (rest) responde desde afuera" || mal "rest no responde desde afuera"
   [ "$(cod -H "apikey: $a" https://$DOM/base/storage/v1/version)" = 200 ] && ok "archivos (storage) responde desde afuera" || mal "storage no responde desde afuera"
+  # las apps del celular (iPhone: capacitor://localhost · Android: https://localhost) llaman desde otro origen: las webs no, así que esto no se nota probando en la web
+  local o u sin=""; for o in capacitor://localhost https://localhost; do for u in 'auth/v1/token?grant_type=password' 'rest/v1/docs?select=id' 'storage/v1/object/archivos/x' 'functions/v1/avisar'; do
+    curl -s -o /dev/null -m 8 -D - -X OPTIONS -H "Origin: $o" -H 'Access-Control-Request-Method: POST' -H 'Access-Control-Request-Headers: authorization,apikey,content-type,x-client-info' "https://$DOM/base/$u" 2>/dev/null | tr -d '\r' | grep -qiE "^access-control-allow-origin: (\*|$o)\$" || sin="$sin $o→${u%%\?*}"; done; done
+  [ -z "$sin" ] && ok "las apps del celular pueden llamar a la base (permiso de origen para iPhone y Android)" || mal "las apps del celular no pueden llamar a la base (falta el permiso de origen):$sin"
   local w; w=$(curl -s -o /dev/null -m 6 --http1.1 -w '%{http_code}' -H 'Connection: Upgrade' -H 'Upgrade: websocket' -H 'Sec-WebSocket-Version: 13' -H 'Sec-WebSocket-Key: dGVzdGluZzEyMzQ1Njc4OQ==' "https://$DOM/base/realtime/v1/websocket?apikey=$a&vsn=1.0.0" 2>/dev/null)
   [ "$w" = 101 ] && ok "tiempo real: acepta la conexión" || ojo "tiempo real: la conexión respondió $w (se esperaba 101)"
   dato "api: $(entorno supabase-rest 'PGRST_DB_SCHEMAS|PGRST_DB_EXTRA_SEARCH_PATH|PGRST_DB_MAX_ROWS|PGRST_DB_ANON_ROLE' | tr '\n' ' ')"
