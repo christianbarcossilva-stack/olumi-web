@@ -4732,7 +4732,7 @@ function gvHtml(){
   const h='<h3 class="calh" style="margin-top:18px">Google Calendar en vivo</h3>';
   if(GV.l===null)return h+'<p class="hint">Cargando…</p>';
   if(GV.demo)return h+'<p class="hint">Esto se prende cuando entrás con tu cuenta.</p>';
-  if(GV.err)return h+'<p class="note">Todavía no está prendido en el servidor: falta correr la actualización «calendario-1.53i» en Supabase.</p>';
+  if(GV.err)return h+'<p class="note">No pudimos traer tus calendarios de Google en este momento. Revisá la conexión y probá de nuevo; si sigue igual, escribinos a hola@unitytech.uy.</p>';
   const filas=GV.l.map(r=>{const mal=/^error/.test(r.estado||'');return`<div class="gv-r${mal?' mal':''}"><div class="gv-t"><b>${esc(r.nombre)}</b><span class="muted">${mal?esc(String(r.estado).replace(/^error:\s*/,'')):`${gvHace(r.ultimo)}${r.n!=null?' · '+pl(r.n,'evento','eventos'):''}`}</span></div>
     <select data-gvag="${esc(r.id)}" aria-label="Calendario de Olumi para ${esc(r.nombre)}">${gvAgOpts(r.agenda)}</select>
     <button type="button" class="icb" data-gvleer="${esc(r.id)}" aria-label="Leer ahora" title="Leer ahora"${GV.ocupado?' disabled':''}><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg></button>
@@ -6496,7 +6496,7 @@ async function feedCarga(){
 function feedHtml(){
   if(!FEED.listo)return'<p class="hint">Cargando…</p>';
   if(FEED.demo)return'<p class="hint">Esto se prende cuando entrás con tu cuenta.</p>';
-  if(FEED.falta)return'<p class="note">Todavía no está prendido en el servidor: falta correr la actualización «calendario-1.51» en Supabase.</p>';
+  if(FEED.falta)return'<p class="note">No pudimos preparar el enlace de tu calendario en este momento. Revisá la conexión y probá de nuevo; si sigue igual, escribinos a hola@unitytech.uy.</p>';
   if(!FEED.tok)return`<p class="hint" style="margin:0 0 12px">Tus trabajos, seguimientos y eventos de Olumi aparecen en el calendario de tu teléfono, al lado de tu Google Calendar, y se actualizan solos.</p><div class="actions"><button class="btn pri" data-act="feedon">Crear mi dirección</button></div>`;
   const d=feedDir(),w=d.replace(/^https?:/,'webcal:');
   return`<div class="actions"><a class="btn pri" href="${esc(w)}">Agregar al calendario del iPhone</a><button class="btn" data-act="feedcopy">Copiar la dirección</button></div>
@@ -6914,7 +6914,7 @@ async function mfaReset(el){const uid_=(document.getElementById('mfa_quien')||{}
   try{const tk=await agToken();const r=await fetch(CFGX.supabaseUrl+'/functions/v1/mfa-reset',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tk},body:JSON.stringify({org:ORG,user:uid_})});
     if(r.status===404)throw new Error('Falta prender esta función en el servidor.');const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'No se pudo.');
     toast(j.quitados?`Listo: ${personName(uid_)} ya puede entrar solo con su contraseña`:`${personName(uid_)} no tenía doble verificación`)}
-  catch(e){toast(e.message||'No se pudo.')}finally{el.disabled=false;el.textContent=el.dataset.orig||'Quitarle la doble verificación';el.classList.remove('arm')}}
+  catch(e){toast(e instanceof TypeError||netErr(e)?'Sin conexión con el servidor. Probá de nuevo.':(e.message||'No se pudo.'))}finally{el.disabled=false;el.textContent=el.dataset.orig||'Quitarle la doble verificación';el.classList.remove('arm')}}
 async function mfaPedir(chk){try{await saveCfg({...CFG,mfaJefes:!!chk.checked});toast(chk.checked?'Se la va a pedir a dueños y administradores':'Ya no se la pide')}catch(e){chk.checked=!chk.checked;handleErr(e)}}
 let MFA_OBL_T=0;
 async function mfaRevisaObligatoria(){if(!mfaPide()||document.getElementById('mfaObl')||!mfaApi()||mode!=='live')return;
@@ -7162,7 +7162,7 @@ function pCuenta(){const m=MEMBERS[ME]||{};
 const PPN=[['facturas','Ve facturas'],['presupuestos','Acepta presupuestos'],['admin','Administra permisos']];
 let PPL={};
 async function pPeople(cid){const r=await SB.rpc('portal_people',cid?{o:ORG,cid}:{o:ORG});
-  if(r.error){PPL[cid||'yo']={err:/sin_permiso/.test(r.error.message||'')?'Sin permiso.':'Falta activar los permisos en el servidor (portal-1.51.sql).'};}else PPL[cid||'yo']={l:r.data||[]};
+  if(r.error){PPL[cid||'yo']={err:/sin_permiso/.test(r.error.message||'')?'Sin permiso.':'No pudimos traer los permisos en este momento. Probá de nuevo.'};}else PPL[cid||'yo']={l:r.data||[]};
   const el=document.getElementById('pperm');if(el)el.innerHTML=pPeopleHtml(cid);else sr()}
 function pPeopleHtml(cid){const x=PPL[cid||'yo'];if(!x)return`<button class="btn" data-pact="ppl:${esc(cid||'')}">${ic('persona')}Ver permisos de cada persona</button>`;
   if(x.err)return`<p class="hint" style="margin:0">${esc(x.err)}</p>`;if(!x.l.length)return'<p class="muted" style="margin:0">Todavía nadie entró con el código.</p>';
@@ -12117,7 +12117,7 @@ window.addEventListener('message',ofiMsg);
 
 
 /* ---------- 1.34: empresas (borrar, salir, cambiar) ---------- */
-const empErr=e=>{const m=String((e&&e.message)||'');return /nombre_no_coincide/.test(m)?'El nombre no coincide.':/sin_permiso/.test(m)?'No tenés permiso para eso.':/es_dueno/.test(m)?'Sos el dueño: no podés salir, podés borrar la empresa.':/no_existe/.test(m)?'Esa empresa ya no existe.':/function|schema cache|does not exist/.test(m)?'Falta correr supabase/empresas-1.34.sql en Supabase.':'No se pudo. Probá de nuevo.'};
+const empErr=e=>{const m=String((e&&e.message)||'');return /nombre_no_coincide/.test(m)?'El nombre no coincide.':/sin_permiso/.test(m)?'No tenés permiso para eso.':/es_dueno/.test(m)?'Sos el dueño: no podés salir, podés borrar la empresa.':/no_existe/.test(m)?'Esa empresa ya no existe.':/function|schema cache|does not exist/.test(m)?'Esto todavía no está disponible. Escribinos a hola@unitytech.uy.':'No se pudo. Probá de nuevo.'};
 const realMems=()=>(MEMS||[]).filter(m=>!m.soporte);
 function orgSwitchHtml(){const ms=realMems();if(ms.length<2)return'';
   return`<div class="panel" style="margin-bottom:12px"><label class="fld" for="orgsel2" style="max-width:420px"><span>Estás en</span><select id="orgsel2" data-orgsel>${opts(ms.map(m=>[m.org_id,(m.orgs&&m.orgs.name)||m.org_id]),ORG)}</select></label><p class="hint" style="margin:6px 0 0">Tenés acceso a ${ms.length} empresas. Elegí con cuál trabajar.</p></div>`}
@@ -12257,7 +12257,7 @@ const PER_ALL=()=>[...PER_DAT,...PER_LAB,...PER_VEN,...PER_VEH];
 async function savePer(){const id=SH.id;if(!isRRHH()||readonly){closeSheet();return}
   const v=readForm(PER_ALL());const old=tecFicha(id);const doc={...old,...v,docs:PERDOC,completada:true,actualizado:Date.now()};delete doc.valorHora;delete doc.valorExtra;delete doc.moneda;
   try{await put('tecnicos',id,doc);const p=readForm(PER_PAY,'pg_');await put('sueldos',id,{...((D.sueldos&&D.sueldos[id])||{}),...p,actualizado:Date.now()})}
-  catch(e){const er=$('#shErr');if(er){er.textContent=/row-level|policy|permission/i.test(String(e&&e.message||e))?'Falta correr supabase/personal-1.38.sql en Supabase.':'No se pudo guardar.';er.hidden=false}return}
+  catch(e){const er=$('#shErr');if(er){er.textContent=/row-level|policy|permission/i.test(String(e&&e.message||e))?'No se pudo guardar: tu usuario no tiene permiso para las fichas del personal.':'No se pudo guardar.';er.hidden=false}return}
   if((v.vehiculo||v.matricula)&&typeof crearVanTec==='function'&&!tecVan(id))await crearVanTec(id,v);
   toast('Ficha guardada');closeSheet()}
 function vPersonal(){const ids=perList(),rr=isRRHH(),rg=tpRange();
@@ -12282,7 +12282,7 @@ function sheetOnb(){const f={...tecFicha(ME)};PERDOC=[...(f.docs||[])];
 async function saveOnb(){const v=readForm([...PER_DAT,...PER_VEN,...PER_VEH]);const e=$('#shErr');
   if(!v.nombreCompleto||!v.documento||!v.telefono){e.textContent='Completá al menos nombre y apellido, cédula y celular.';e.hidden=false;return}
   try{await put('tecnicos',ME,{...tecFicha(ME),...v,docs:PERDOC,completada:true,completadaEn:Date.now()})}
-  catch(err){e.textContent=/row-level|policy|permission/i.test(String(err&&err.message||err))?'Todavía no se puede guardar: Administración tiene que activar las fichas (personal-1.38.sql).':'No se pudo guardar. Probá de nuevo.';e.hidden=false;return}
+  catch(err){e.textContent=/row-level|policy|permission/i.test(String(err&&err.message||err))?'Todavía no se puede guardar tu ficha. Avisale a quien administra Olumi en tu empresa.':'No se pudo guardar. Probá de nuevo.';e.hidden=false;return}
   if((v.vehiculo||v.matricula)&&typeof crearVanTec==='function'&&!tecVan(ME)){try{await crearVanTec(ME,v)}catch(_){}}
   toast('¡Gracias! Tu ficha quedó guardada.');closeSheet()}
 function onbCheck(){if(SH||!onbNeeded())return;openSheet('onb',ME)}
@@ -12605,7 +12605,14 @@ function afterPayment(){
   let n=0;const t=setInterval(async()=>{await loadPlan().catch(()=>{});n++;
     const ok=PLAN&&PLAN.mp_status==='authorized'&&PLAN.paid_until&&new Date(PLAN.paid_until)>Date.now()&&PLAN.efectivo!=='gratis';if(ok||n>=12){clearInterval(t);toast(ok?`Listo: plan ${PLAN.nombre} activo`:'Mercado Pago todavía no confirmó el cobro. Puede tardar unos minutos: el plan se activa apenas entra.')}},5000);
 }
-async function fnData(r){if(!r.error)return r.data||{};try{return await r.error.context.json()}catch(e){return{error:'No se pudo conectar con el servidor.'}}}
+/* 1.58a: si la función contesta con error pero sin decir cuál (un 401, un 429 o un 500 del servidor), antes se tomaba como «salió bien»:
+   «Suscripción cancelada» o «Invitación enviada» sin que fuera cierto. Ahora siempre vuelve con un error en castellano. */
+async function fnData(r){if(!r.error)return r.data||{};
+  let j=null;try{j=await r.error.context.json()}catch(e){}
+  if(j&&typeof j==='object'&&typeof j.error==='string'&&j.error)return j;
+  const st=n0(r.error.context&&r.error.context.status),m=j&&typeof j==='object'?errTxt(j):'';
+  const tx=netErr(r.error)&&!st?'No se pudo conectar con el servidor.':st===429?(/^Demasiados/.test(m)?m:'Demasiados pedidos seguidos. Esperá un minuto y probá de nuevo.'):st===401||st===403?'No se pudo completar: tu sesión venció o no tenés permiso. Entrá de nuevo y probá otra vez.':'El servidor no pudo completar el pedido. Probá de nuevo en un momento.';
+  return{...(j&&typeof j==='object'&&!Array.isArray(j)?j:{}),ok:false,error:tx}}
 
 /* Panel Unity Tech: todas las empresas que usan Olumi */
 async function loadAdmin(){ADM_LOADING=true;const {data,error}=await SB.rpc('admin_orgs');ADM_LOADING=false;if(error){ADM=[];toast('No se pudo cargar el panel.')}else ADM=data;sr()}
@@ -12945,7 +12952,7 @@ async function loadSoporte(){if(!ORG||!SB)return;try{const {data}=await SB.rpc('
 function soporteHtml(){
   if(SOPORTE)return'';const e=SOPEST;if(!e){setTimeout(loadSoporte,0);return`<section class="rel"><h3>Soporte de Unity Tech</h3><p class="muted" style="margin:0">Cargando…</p></section>`}
   return`<section class="rel"><h3>Soporte de Unity Tech</h3><p class="hint">Si necesitás que Unity Tech entre a tu empresa a arreglar algo, habilitalo acá por unos días. Entran con su propio usuario, con una marca visible, y todo lo que toquen queda en esta lista. Lo podés cortar cuando quieras.</p>
-    <p style="margin:0 0 10px">${e.error?'<span class="tag t-warn">Falta correr soporte-1.20.sql en Supabase</span>':e.activo?`<span class="tag t-ok">Habilitado hasta ${sopHasta(e.hasta)}</span>`:'<span class="tag t-none">Sin acceso</span>'}</p>
+    <p style="margin:0 0 10px">${e.error?'<span class="tag t-warn">No se pudo consultar en este momento</span>':e.activo?`<span class="tag t-ok">Habilitado hasta ${sopHasta(e.hasta)}</span>`:'<span class="tag t-none">Sin acceso</span>'}</p>
     <div class="actions">${e.activo?'<button class="btn ghost danger" data-act="sopcortar">Cortar el acceso</button><button class="btn" data-act="sopdar:7">Extender 7 días</button>':'<button class="btn pri" data-act="sopdar:7">Permitir 7 días</button><button class="btn" data-act="sopdar:1">Solo por hoy</button>'}</div>
     ${(e.log||[]).length?`<h3 style="margin-top:14px">Registro</h3><div class="list">${soporteLogHtml(e.log,15)}</div>`:''}</section>`;
 }
@@ -12965,7 +12972,7 @@ function equipoHtml(){
 }
 async function teamAct(k,el){
   if(k==='logout'){await pushOff();try{await kvDel('snap-'+ORG);if(!OFF.q.length)await kvDel('cola-'+ORG);['olumi.members.'+ORG,'olumi.mems.'+ME,'olumi.plan.'+ORG,'olumi.org'].forEach(k=>localStorage.removeItem(k))}catch(e){}SES.saliendo=true;await SB.auth.signOut();location.reload();return true}
-  if(k==='sopdar'){const d=Number(String(el.dataset.act||'').slice(7))||7;const {data,error}=await SB.rpc('soporte_permitir',{o:ORG,dias:d});if(error){toast('No se pudo habilitar. ¿Está corrido soporte-1.20.sql?');return true}toast('Soporte habilitado hasta '+sopHasta(data));await loadSoporte();return true}
+  if(k==='sopdar'){const d=Number(String(el.dataset.act||'').slice(7))||7;const {data,error}=await SB.rpc('soporte_permitir',{o:ORG,dias:d});if(error){toast('No se pudo habilitar. Probá de nuevo en un momento.');return true}toast('Soporte habilitado hasta '+sopHasta(data));await loadSoporte();return true}
   if(k==='sopcortar'){if(armed!==el){armed=el;el.dataset.orig=el.textContent;el.classList.add('arm');el.textContent='¿Cortar? Tocá de nuevo';return true}armed=null;const {error}=await SB.rpc('soporte_cortar',{o:ORG});if(error){toast('No se pudo cortar.');return true}toast('Acceso cortado');await loadSoporte();return true}
   if(k==='sopsalir'){localStorage.removeItem('olumi.soporte');const real=(MEMS||[]).find(m=>!m.soporte);if(real)lsSet('olumi.org',real.org_id);else localStorage.removeItem('olumi.org');location.reload();return true}
   if(k==='sopentrar'){const id=String(el.dataset.act||'').slice(10);if(!id)return true;lsSet('olumi.soporte',id);lsSet('olumi.org',id);lsSet('crm.view','hoy');location.reload();return true}
