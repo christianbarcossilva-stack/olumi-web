@@ -261,7 +261,14 @@ funciones() { tit "Funciones del servidor y tareas programadas"
   [ -z "$e" ] && ok "sin errores de funciones en 48 h" || { ojo "errores de funciones en 48 h:"; echo "$e" | sed 's/^/         /'; }
   local j; j=$(db -c "select jobname||'|'||schedule||'|'||case when active then '' else 'PAUSADA ' end||coalesce((select d.status||' '||to_char(d.start_time at time zone 'America/Montevideo','DD/MM HH24:MI')||' '||left(coalesce(d.return_message,''),40) from cron.job_run_details d where d.jobid=j.jobid order by d.start_time desc limit 1),'sin correr') from cron.job j order by 1")
   [ -n "$j" ] || mal "no hay tareas programadas"
-  echo "$j" | while IFS='|' read -r a b c; do [ -n "$a" ] || continue; case "$c" in succeeded*) printf '  bien   tarea %-18s %-18s %s\n' "$a" "$b" "$c";; *) printf '  OJO    tarea %-18s %-18s %s\n' "$a" "$b" "$c";; esac; done
+  # (sin tubería: así los OJO y FALTA de acá adentro entran en la cuenta del final)
+  local a b c; while IFS='|' read -r a b c; do [ -n "$a" ] || continue
+    case "$c" in
+      succeeded*)   ok   "$(printf 'tarea %-18s %-18s %s' "$a" "$b" "$c")";;
+      'sin correr') dato "$(printf 'tarea %-18s %-18s %s' "$a" "$b" 'todavía no le tocó correr desde que se programó')";;
+      failed*)      mal  "$(printf 'tarea %-18s %-18s %s' "$a" "$b" "$c")";;
+      *)            ojo  "$(printf 'tarea %-18s %-18s %s' "$a" "$b" "$c")";;
+    esac; done <<< "$j"
   local r; r=$(db -c "select coalesce(status_code::text,'sin respuesta')||' x'||count(*)||coalesce(' ('||left(max(error_msg),50)||')','') from net._http_response group by status_code order by 1" | tr '\n' ';')
   dato "respuestas de las llamadas programadas (últimas 6 h): ${r:-ninguna}"
 }
