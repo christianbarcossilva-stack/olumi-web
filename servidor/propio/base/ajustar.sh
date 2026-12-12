@@ -42,8 +42,11 @@ if [ -n "$CAMBIO" ]; then
   servicios=$(echo $CAMBIO | tr ' ' '\n' | sort -u | tr '\n' ' ')
   paso "Reinicio de: $servicios"
   ( cd "$S" && docker compose config -q && docker compose up -d $servicios >/dev/null 2>&1 ) || { echo "No pude reiniciar: revisar con «cd $S && docker compose config»"; exit 1; }
-  for i in $(seq 1 30); do [ "$(curl -s -o /dev/null -m 5 -w '%{http_code}' http://127.0.0.1:8000/auth/v1/health)" = 200 ] && break; sleep 2; done
+  AK=$(grep -m1 '^ANON_KEY=' "$E" | cut -d= -f2- | sed 's/^["\x27]//; s/["\x27]$//')
+  pide() { curl -s -o /dev/null -m 5 -w '%{http_code}' -H "apikey: $AK" "http://127.0.0.1:8000$1"; }
+  for i in $(seq 1 30); do [ "$(pide /auth/v1/settings)" = 200 ] && [ "$(pide '/rest/v1/plans?select=id&limit=1')" = 200 ] && break; sleep 2; done
   sql -c "notify pgrst, 'reload schema'" </dev/null
-  echo "   cuentas: $(curl -s -o /dev/null -m 5 -w '%{http_code}' http://127.0.0.1:8000/auth/v1/health) · api: $(curl -s -o /dev/null -m 5 -w '%{http_code}' -H "apikey: $(grep -m1 '^ANON_KEY=' "$E" | cut -d= -f2-)" 'http://127.0.0.1:8000/rest/v1/plans?select=id&limit=1')"
+  echo "   cuentas: $(pide /auth/v1/settings) · api: $(pide '/rest/v1/plans?select=id&limit=1')"
+  [ "$(pide /auth/v1/settings)" = 200 ] || { echo "LAS CUENTAS NO VOLVIERON: mirar «docker logs supabase-auth | tail»"; exit 1; }
 else echo "   ya estaba todo igual"; fi
 echo; echo "Listo."
