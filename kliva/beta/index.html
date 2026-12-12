@@ -737,7 +737,7 @@ const planilla = (titulos, lista) => '\ufeff' + titulos.join(';') + '\r\n' + fil
 const PLANILLA_EVENTOS = ['Fecha', 'Hora', 'Tipo', 'Persona', 'Tarjeta', 'Método', 'Puerta', 'Lugar', 'Detalle', 'Operador'];
 const filaEvento = e => {
   const d = new Date(e.ts);
-  return [d.toLocaleDateString('es-UY'), d.toLocaleTimeString('es-UY', { hour12: false }), KIND[e.kind] ?? e.kind, e.person_name, e.card, e.method, e.door_name, e.site_name, e.detail, e.actor];
+  return [d.toLocaleDateString('es-UY'), d.toLocaleTimeString('es-UY', { hour12: false }), KIND[e.kind] ?? e.kind, e.person_name, e.card, METHOD[e.method] ?? e.method, e.door_name, e.site_name, e.detail, e.actor];
 };
 const PLANILLA_HORARIO = ['Fecha', 'Legajo', 'Persona', 'Documento', 'Turno', 'Entrada esperada', 'Salida esperada', 'Entrada', 'Salida', 'Horas', 'Llegó tarde (min)', 'Salió antes (min)', 'Estado'];
 /** report: lo que devuelve attendanceReport (horario.js). */
@@ -2575,6 +2575,7 @@ actions['events-download'] = () => sheet.open('Descargar eventos', html`<form cl
   <p class="form-error" role="alert"></p><div class="form-actions"><button class="btn pri" type="submit">Descargar planilla</button></div></form>`);
 forms['events-csv'] = async (_form, v) => {
   const from = new Date(`${v.from}T00:00`).getTime(), to = new Date(`${v.to}T00:00`).getTime() + 86_400_000;
+  if (!(to > from)) throw new Error('La fecha «hasta» tiene que ser después de «desde»');
   await S.api.download(`/api/events.csv?group=${S.eventGroup}&from=${from}&to=${to}`, `kliva-eventos-${v.from}-a-${v.to}.csv`);
   sheet.close(); toast('Planilla descargada');
 };
@@ -3849,6 +3850,7 @@ actions['horario-download'] = el => {
 };
 forms['horario-csv'] = async (_form, v) => {
   const from = new Date(`${v.from}T00:00`).getTime(), to = Math.min(new Date(`${v.to}T00:00`).getTime() + 86_400_000, Date.now() + 1);
+  if (!(to > from)) throw new Error('La fecha «hasta» tiene que ser después de «desde»');
   await S.api.download(`/api/attendance.csv?from=${from}&to=${to}`, `kliva-horario-${v.from}-a-${v.to}.csv`);
   sheet.close(); toast('Planilla descargada');
 };
