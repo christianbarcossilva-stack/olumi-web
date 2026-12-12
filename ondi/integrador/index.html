@@ -50,6 +50,8 @@ h1,h2,h3{font-family:var(--fd);font-weight:700;margin:0;letter-spacing:-.005em}
 footer{border-top:1px solid var(--li);padding-top:22px;padding-bottom:30px;color:var(--ti3);font-size:14px;display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between}
 footer a{color:var(--ti2)}
 @media (max-width:600px){.top nav a.oc{display:none}.marca{font-size:21px}.top nav{gap:12px;font-size:15px}.btn{width:100%;justify-content:center}}
+/* teléfono: la barra de arriba tiene que entrar en la pantalla (con «Noche» en el botón medía hasta 409 px y la página entera se corría de costado) */
+@media (max-width:440px){.top{gap:10px;flex-wrap:wrap}.marca{font-size:19px;gap:8px;white-space:nowrap}.marca img{width:28px;height:28px}.top nav{gap:10px;font-size:14.5px;margin-left:auto}.tema{padding:6px 8px;font-size:13.5px}}
 .cmd{display:block;font:500 14px/1.5 var(--fm);background:var(--et2);border-radius:6px;padding:10px 12px;margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ti)}
 .caja p{color:var(--ti2);font-size:16px;margin:8px 0 0}
 .req{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:28px 36px;padding-top:60px}
