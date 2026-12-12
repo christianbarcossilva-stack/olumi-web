@@ -383,6 +383,9 @@ async function parteHerr(b, base) {
   await p2.evaluate(() => { const S = window.__S, ctx = { key: 'o1', kind: 'org', role: 'owner', name: 'Unity Tech', id: 'o1' }; S.auth = null; S.user = { id: 'u1', email: 'demo@ejemplo.com' }; S.ctxs = [ctx]; S.ctx = ctx; S.sites = []; S.falta = ''; S.view = 'herr'; S.htab = 'camaras'; window.__render(); }); await p2.waitForTimeout(800);
   const en = await p2.evaluate(() => ({ tabs: [...document.querySelectorAll('[data-htab]')].map(x => x.textContent.trim()).join(','), d: (document.querySelector('.hprod-t p') || {}).textContent || '', b: (document.querySelector('.hprod-baj') || {}).textContent || '' }));
   ok('Herramientas · en inglés las pestañas y la franja salen traducidas', en.tabs === 'Network scan,Wi-Fi,Cameras' && /^Design the CCTV/.test(en.d) && /Use it offline/.test(en.b), JSON.stringify(en).slice(0, 200));
+  await p2.evaluate(() => { window.__S.htab = 'escaneo'; window.__render(); }); await p2.waitForTimeout(800);
+  const en2 = await p2.evaluate(() => ((document.querySelector('.schero') || {}).innerText || '').replace(/\s+/g, ' '));
+  ok('Herramientas · en inglés Ondi Scanner también sale traducido', /Download for (Windows|Mac)/.test(en2) && /Scans the customer's network/.test(en2) && !/Bajar para|Recorre la red/.test(en2), en2.slice(0, 160));
   await p2.close(); }
 
 async function partePaseo(b, base) {
