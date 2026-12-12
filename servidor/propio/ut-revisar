@@ -181,6 +181,7 @@ SQL
 
 permisos() { tit "Permisos de tablas y funciones (lo que puede hacer un visitante sin cuenta)"
   local q; q=$(dbq <<'SQL'
+set search_path = "$user", public, extensions;
 with f as (select p.oid, p.oid::regprocedure::text nombre, p.prosecdef, has_function_privilege('anon',p.oid,'execute') a, has_function_privilege('authenticated',p.oid,'execute') u, has_function_privilege('service_role',p.oid,'execute') s, exists(select 1 from aclexplode(coalesce(p.proacl, acldefault('f',p.proowner))) x where x.grantee=0) pub, pg_get_userbyid(p.proowner) dueno from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public'),
 t as (select c.oid, c.relname, pg_get_userbyid(c.relowner) dueno,
   (select string_agg(x.privilege_type, ',' order by x.privilege_type) from aclexplode(coalesce(c.relacl, acldefault('r',c.relowner))) x join pg_roles r on r.oid=x.grantee where r.rolname='anon' and x.privilege_type<>'MAINTAIN') a,
