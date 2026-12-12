@@ -1,10 +1,10 @@
 /* Ondi Cámaras · la herramienta: arma la pantalla y une el plano, el panel, la vista 3D, el guardado y los atajos. */
-import { inyectar, ico } from './iconos.js';
-import { DORI, RAD, resumen as resumenCam, FORMATOS } from './optica.js';
-import { CATALOGO, MARCAS, FORMAS, RESOLUCIONES, GENERICA, modelo } from './catalogo.js';
-import * as E from './estado.js';
-import { crearPlano } from './plano.js';
-import { bordes } from './cobertura.js';
+import { inyectar, ico } from './iconos.js?v=3';
+import { DORI, RAD, resumen as resumenCam, FORMATOS } from './optica.js?v=3';
+import { CATALOGO, MARCAS, FORMAS, RESOLUCIONES, GENERICA, modelo } from './catalogo.js?v=3';
+import * as E from './estado.js?v=3';
+import { crearPlano } from './plano.js?v=3';
+import { bordes } from './cobertura.js?v=3';
 
 inyectar();
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -353,7 +353,7 @@ const vista = (() => {
     objetivoCam = c.id; return ops; }
   function opciones(ops) { const op = o => `<option value="${o[0]}"${o[0] === objetivo ? ' selected' : ''}>${esc(o[1])}</option>`, si = ops.filter(o => o[3]), no = ops.filter(o => !o[3]);
     return si.length && no.length ? `<optgroup label="Se ven desde esta cámara">${si.map(op).join('')}</optgroup><optgroup label="No se ven desde esta cámara">${no.map(op).join('')}</optgroup>` : ops.map(op).join(''); }
-  async function cargar() { if (V3) return V3; if (!cargando) cargando = import('./vista3d.js?v=1').then(async mod => { await mod.preparar({ base: '../../../olumi/beta/3d/', progreso: t => { progreso = t; const el = $('#verCarga span'); if (el) el.textContent = t; } }); V3 = mod; return mod; });
+  async function cargar() { if (V3) return V3; if (!cargando) cargando = import('./vista3d.js?v=3').then(async mod => { await mod.preparar({ base: '../../../olumi/beta/3d/', progreso: t => { progreso = t; const el = $('#verCarga span'); if (el) el.textContent = t; } }); V3 = mod; return mod; });
     return cargando; }
   function montar() { const c = camaraElegida(); if (!c) return; if (ultimo && ultimo.id === c.id) pintar(ultimo); pedir(); }
   function pedir(rapido) { clearTimeout(tPed); rapidoPend = rapidoPend || !!rapido; tPed = setTimeout(sacar, rapido ? 60 : 30); }

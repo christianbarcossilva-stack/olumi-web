@@ -1,8 +1,8 @@
 /* Ondi Cámaras · el proyecto: qué se guarda, deshacer y rehacer, la lista de proyectos (en el navegador) y el archivo .ondicam.
    Todo en metros. El plano: x hacia la derecha, y hacia abajo; rumbo en grados desde +x hacia +y (sentido de las agujas). */
-import { CATALOGO, GENERICA, modelo } from './catalogo.js';
-import { lente, datosLente, datosGenerica, RAD, pose, pixel } from './optica.js';
-import { bordes, tapado } from './cobertura.js';
+import { CATALOGO, GENERICA, modelo } from './catalogo.js?v=3';
+import { lente, datosLente, datosGenerica, RAD, pose, pixel } from './optica.js?v=3';
+import { bordes, tapado } from './cobertura.js?v=3';
 
 export const nid = p => p + Math.random().toString(36).slice(2, 9);
 export const COLORES = ['#0B5FFF', '#FF7A1A', '#18A957', '#7A4FE0', '#E5383B', '#19C6C1', '#F58FB6', '#8A5A3C', '#F7C600', '#3B4148'];
