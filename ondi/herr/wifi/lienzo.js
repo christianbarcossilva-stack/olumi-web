@@ -22,7 +22,7 @@ OW.limites = function (pi) { // lo que ocupa el piso: el plano (o el tamaño ele
 OW.ajustarVista = function (v) {
   const E = OW.E; v = v || E.vistas[E.pisoId] || (E.vistas[E.pisoId] = {}); if (!W) medir();
   const L = OW.limites(), w = Math.max(1, L.x1 - L.x0), h = Math.max(1, L.y1 - L.y0), movil = W < 600;
-  const izq = 16, der = movil ? 56 : 60, arr = movil ? 54 : 18, aba = movil ? 76 : 96;
+  const izq = 16, der = movil ? 56 : 60, arr = movil ? 54 : 18, aba = movil ? 80 : 140; // abajo queda lugar para la leyenda
   v.z = Math.min((W - izq - der) / w, (H - arr - aba) / h); if (!(v.z > 0)) v.z = 10;
   v.ox = izq + ((W - izq - der) - w * v.z) / 2 - L.x0 * v.z; v.oy = arr + ((H - arr - aba) - h * v.z) / 2 - L.y0 * v.z;
   OW.redibujar(); return v;

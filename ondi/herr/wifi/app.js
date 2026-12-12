@@ -206,7 +206,7 @@ function bordeMedido(medC, n, R) { const a = new Float32Array(n); for (let k = 0
 
 /* ---------- el valor en un lugar (para el puntero) ---------- */
 OW.valorEn = function (x, y) {
-  const C = OW.calor; if (!C || !C.V) return null; const r = C.rej, i = Math.floor((x - r.x0) / r.res), j = Math.floor((y - r.y0) / r.res); if (i < 0 || j < 0 || i >= r.nx || j >= r.ny) return null;
+  const C = OW.calor; if (!C || !C.V || C.piso !== E.pisoId) return null; const r = C.rej, i = Math.floor((x - r.x0) / r.res), j = Math.floor((y - r.y0) / r.res); if (i < 0 || j < 0 || i >= r.nx || j >= r.ny) return null;
   const k = j * r.nx + i, v = C.V[k], out = { v, k, tipo: C.tipo, fuente: C.fuente };
   const top = (lista, nom) => lista.map(c => ({ n: nom(c), r: c.r[k], sd: c.v ? Math.sqrt(c.v[k]) : null })).filter(t => t.r === t.r).sort((a, b) => b.r - a.r).slice(0, 3);
   out.pred = top(C.pred, c => c.ap.nombre + (c.ap.propio ? '' : ' (otro piso)')); out.med = top(C.med, c => [...c.g.ssids][0] + ' · c' + c.g.canal);
@@ -243,7 +243,9 @@ function pintarLeyenda() {
   let titulo = C.tipo === 'dif' ? 'Medido − predicho (señal)' : nomV, cuerpo = '', fuente = '';
   const calOK = a.usarCal && a.cal && a.cal.banda === a.banda && a.cal.piso === E.pisoId;
   const amb = D.AMBIENTES[a.amb] || D.AMBIENTES.general;
-  if (C.fuente === 'pred') fuente = calOK ? `<b>Predicho y calibrado</b> con ${a.cal.n} lugares medidos: erra ±${fmt(a.cal.cv ?? a.cal.e1, 1)} dB en lugares no medidos.` : `<b>Predicho</b> con el modelo multipared, ambiente ${esc(amb.n.replace(/ \(.*\)/, '').toLowerCase())}. Margen ±${fmt(amb.sigma, 0)} dB en línea de vista; más detrás de cada pared. Para que sea exacto, medí y calibrá.`;
+  const sinParedes = C.fuente !== 'med' && OW.pisoActual().plano && !OW.pisoActual().paredes.length;
+  if (sinParedes) fuente = '<b>El plano es solo una imagen:</b> dibujá las paredes encima (herramienta Pared, W) para que lo predicho las tenga en cuenta. Ahora se calcula como si no hubiera ninguna.';
+  else if (C.fuente === 'pred') fuente = calOK ? `<b>Predicho y calibrado</b> con ${a.cal.n} lugares medidos: erra ±${fmt(a.cal.cv ?? a.cal.e1, 1)} dB en lugares no medidos.` : `<b>Predicho</b> con el modelo multipared, ambiente ${esc(amb.n.replace(/ \(.*\)/, '').toLowerCase())}. Margen ±${fmt(amb.sigma, 0)} dB en línea de vista; más detrás de cada pared. Para que sea exacto, medí y calibrá.`;
   else if (C.fuente === 'med') { const i = MED.info || {}; fuente = `<b>Medido</b> con Ondi Scanner${i.total ? ` (${i.total} lecturas)` : ''}, hasta ${fmt(+a.radioMed || 5, 0)} m de cada lectura; las paredes de 6 dB o más la cortan.${i.aprox ? ' Parte de la señal vino en % (aproximada).' : ' La placa wifi tiene su error (IEEE 802.11 acepta ±5 dB).'}${+a.corr ? ` Corregido ${a.corr > 0 ? '+' : ''}${fmt(+a.corr, 0)} dB por el equipo.` : ''}`; }
   else fuente = `<b>Diferencia</b>: rojo, llega menos de lo previsto; azul, más. Menos de ±5 dB está dentro del margen de la placa wifi.`;
   if (!C.V) { const hayAPs = OW.pisoActual().aps.length > 0, con6 = Object.entries(D.MODELOS).filter(([, m]) => m.b[a.banda]).map(([, m]) => m.n).slice(0, 3).join(', ');
@@ -359,7 +361,7 @@ function ubicarSolos() {
     hacer('Ubicar APs solos', () => { for (const [x, y] of r.puntos) pi.aps.push(OW.apNuevo(x, y, E.modelo, pi.aps.length + 1)); });
     planCanalesLuego(); sonar('listo'); OW.toast(`Puse ${r.puntos.length} AP${r.puntos.length > 1 ? 's' : ''}: cubren el ${Math.round(r.cubierto * 100)} % de lo que pide. Movelos adonde se puedan colgar de verdad.`); });
 }
-OW.valorEnPred = function (x, y) { const C = OW.calor; if (!C || !C.pred || !C.pred.length) return -200; const r = C.rej, i = Math.floor((x - r.x0) / r.res), j = Math.floor((y - r.y0) / r.res); if (i < 0 || j < 0 || i >= r.nx || j >= r.ny) return -200; let b = -200; for (const c of C.pred) { const v = c.r[j * r.nx + i]; if (v > b) b = v; } return b; };
+OW.valorEnPred = function (x, y) { const C = OW.calor; if (!C || !C.pred || !C.pred.length || C.piso !== E.pisoId) return -200; const r = C.rej, i = Math.floor((x - r.x0) / r.res), j = Math.floor((y - r.y0) / r.res); if (i < 0 || j < 0 || i >= r.nx || j >= r.ny) return -200; let b = -200; for (const c of C.pred) { const v = c.r[j * r.nx + i]; if (v > b) b = v; } return b; };
 let tCanales = 0; function planCanalesLuego() { clearTimeout(tCanales); tCanales = setTimeout(() => planCanales(false), 300); }
 // el plan de canales: los radios en automático (canal 0) reciben el que menos se pisa con los vecinos
 function planCanales(avisar) {
@@ -469,8 +471,8 @@ function panelProyecto() {
   const a = aj();
   return `<div class="sec"><h3>Proyecto</h3>
     ${fila('Nombre', `<input data-c="nombre" value="${esc(E.p.nombre)}" maxlength="80">`)}
-    ${fila('Lo que pide', `<select data-c="req">${opts(D.ORDEN_REQ.map(k => [k, D.REQUISITOS[k].n + ' · ' + D.REQUISITOS[k].senal]), a.req)}</select>`)}
-    ${fila('Equipo del cliente', `<select data-c="equipo">${opts(Object.entries(D.EQUIPOS).map(([k, e]) => [k, e.n]), a.equipo)}</select>`)}
+    ${fila('Lo que pide', `<select data-c="req" title="Lo que necesita el cliente donde no hay una zona con otro pedido">${opts(D.ORDEN_REQ.map(k => [k, D.REQUISITOS[k].n.split(' ')[0] + ' · ' + D.REQUISITOS[k].senal + ' dBm']), a.req)}</select>`)}
+    ${fila('Equipo', `<select data-c="equipo" title="El equipo que va a usar la red: recibe distinto y se usa a otra altura">${opts(Object.entries(D.EQUIPOS).map(([k, e]) => [k, e.n]), a.equipo)}</select>`)}
     ${fila('Ambiente', `<select data-c="amb">${opts(D.ORDEN_AMB.map(k => [k, D.AMBIENTES[k].n]), a.amb)}</select>`)}
     <p class="nota">${esc((D.AMBIENTES[a.amb] || D.AMBIENTES.general).nota)}</p>
     <div class="sub">Ancho de canal</div><div class="tres">${D.ORDEN_BANDAS.map(b => `<label>${esc(D.BANDAS[b].n)}<select data-c="anchoBanda" data-b="${b}">${opts(D.BANDAS[b].anchos.map(w => [w, w + ' MHz']), a.anchos[b] || D.BANDAS[b].ancho)}</select></label>`).join('')}</div>
@@ -536,7 +538,7 @@ function panelAPs() {
   if (MED.grupos.length) { const redes = OW.redesVistas(pi), red = aj().red;
     h += `<div class="sec"><h3>Medidos <small>${MED.grupos.length} radios en ${esc(D.BANDAS[banda].n)}</small></h3>
       ${fila('Red', `<select data-c="red"><option value=""${red === '' ? ' selected' : ''}>La conectada (${esc(MED.red || '—')})</option><option value="*"${red === '*' ? ' selected' : ''}>Todas las redes</option>${redes.map(s => `<option value="${esc(s)}"${red === s ? ' selected' : ''}>${esc(s)}</option>`).join('')}</select>`)}
-      <div class="lista">${MED.grupos.map((g, i) => { const m = G.find(x => x.g.clave === g.clave); return `<button data-ir="${m && m.pos ? m.pos.join(',') : ''}"><span class="sw" style="background:${m ? m.color : '#8D979F'}"></span><span class="nom"><b>${esc([...g.ssids].join(', '))}</b><small>${m && m.ap ? 'es ' + esc(m.ap.nombre) + ' · ' : ''}${g.soloConectada ? 'la red conectada (sin MAC)' : esc([...g.bssids][0] || '')}${g.bssids.size > 1 ? ' +' + (g.bssids.size - 1) : ''}</small></span><span class="val">c${g.canal}${g.ancho && !g.anchoSupuesto ? ' · ' + g.ancho : ''} · ${fmt(g.max, 0)} dBm${g.uso != null ? ' · ' + g.uso + ' % uso' : ''}</span></button>`; }).join('')}</div>
+      <div class="lista">${MED.grupos.map((g, i) => { const m = G.find(x => x.g.clave === g.clave); return `<button data-ir="${m && m.pos ? m.pos.join(',') : ''}"><span class="sw" style="background:${m ? m.color : '#8D979F'}"></span><span class="nom"><b>${m && m.ap ? esc(m.ap.nombre) : esc([...g.ssids].join(', '))}</b><small title="${esc([...g.bssids].join(' · '))}">${esc([...g.ssids].join(', '))} · ${g.soloConectada ? 'red conectada (sin MAC)' : esc([...g.bssids][0] || '')}${g.bssids.size > 1 ? ' +' + (g.bssids.size - 1) : ''}</small></span><span class="val" title="${g.ancho && !g.anchoSupuesto ? g.ancho + ' MHz' : 'ancho desconocido'}${g.uso != null ? ' · el AP dice que el canal está ocupado ' + g.uso + ' % del tiempo' : ''}">c${g.canal} · ${fmt(g.max, 0)}</span></button>`; }).join('')}</div>
       <p class="nota">Cada radio junta las redes (BSSID) que emite el mismo access point en ese canal. Si lo medido tiene la forma de un AP del plano, lleva su nombre y su color. El rombo en el plano (capa «APs medidos») marca dónde se oyó más fuerte.</p></div>`; }
   return h;
 }
