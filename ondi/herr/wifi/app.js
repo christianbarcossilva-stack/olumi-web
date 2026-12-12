@@ -240,14 +240,19 @@ OW.ocultarPuntero = () => { $('#puntero').hidden = true; };
 function pintarLeyenda() {
   const el = $('#leyenda'), C = OW.calor, a = aj(); if (!C) { el.hidden = true; return; }
   const req = D.REQUISITOS[a.req] || D.REQUISITOS.datos, nomV = { senal: 'Señal', segunda: 'Segunda señal', snr: 'Señal sobre ruido (SNR)', inter: 'APs en el mismo canal', ap: 'AP que atiende', vel: 'Velocidad esperada', cumple: 'Cumple: ' + req.n.toLowerCase() }[a.vista];
-  let titulo = C.tipo === 'dif' ? 'Medido − predicho (señal)' : nomV, cuerpo = '', fuente = '';
+  let titulo = C.tipo === 'dif' ? 'Medido − predicho (señal)' : nomV, cuerpo = '', fuente = '', corta = '';
   const calOK = a.usarCal && a.cal && a.cal.banda === a.banda && a.cal.piso === E.pisoId;
   const amb = D.AMBIENTES[a.amb] || D.AMBIENTES.general;
   const sinParedes = C.fuente !== 'med' && OW.pisoActual().plano && !OW.pisoActual().paredes.length;
-  if (sinParedes) fuente = '<b>El plano es solo una imagen:</b> dibujá las paredes encima (herramienta Pared, W) para que lo predicho las tenga en cuenta. Ahora se calcula como si no hubiera ninguna.';
-  else if (C.fuente === 'pred') fuente = calOK ? `<b>Predicho y calibrado</b> con ${a.cal.n} lugares medidos: erra ±${fmt(a.cal.cv ?? a.cal.e1, 1)} dB en lugares no medidos.` : `<b>Predicho</b> con el modelo multipared, ambiente ${esc(amb.n.replace(/ \(.*\)/, '').toLowerCase())}. Margen ±${fmt(amb.sigma, 0)} dB en línea de vista; más detrás de cada pared. Para que sea exacto, medí y calibrá.`;
-  else if (C.fuente === 'med') { const i = MED.info || {}; fuente = `<b>Medido</b> con Ondi Scanner${i.total ? ` (${i.total} lecturas)` : ''}, hasta ${fmt(+a.radioMed || 5, 0)} m de cada lectura; las paredes de 6 dB o más la cortan.${i.aprox ? ' Parte de la señal vino en % (aproximada).' : ' La placa wifi tiene su error (IEEE 802.11 acepta ±5 dB).'}${+a.corr ? ` Corregido ${a.corr > 0 ? '+' : ''}${fmt(+a.corr, 0)} dB por el equipo.` : ''}`; }
-  else fuente = `<b>Diferencia</b>: rojo, llega menos de lo previsto; azul, más. Menos de ±5 dB está dentro del margen de la placa wifi.`;
+  // «corta» es la misma idea en pocas palabras, para el celular (ahí la leyenda no tiene lugar y no se corta con «…»)
+  if (sinParedes) { fuente = '<b>El plano es solo una imagen:</b> dibujá las paredes encima (herramienta Pared, W) para que lo predicho las tenga en cuenta. Ahora se calcula como si no hubiera ninguna.'; corta = '<b>Sin paredes dibujadas:</b> se calcula como si no hubiera ninguna.'; }
+  else if (C.fuente === 'pred') { const e = fmt(a.cal ? a.cal.cv ?? a.cal.e1 : 0, 1), s = fmt(amb.sigma, 0);
+    fuente = calOK ? `<b>Predicho y calibrado</b> con ${a.cal.n} lugares medidos: erra ±${e} dB en lugares no medidos.` : `<b>Predicho</b> con el modelo multipared, ambiente ${esc(amb.n.replace(/ \(.*\)/, '').toLowerCase())}. Margen ±${s} dB en línea de vista; más detrás de cada pared. Para que sea exacto, medí y calibrá.`;
+    corta = calOK ? `<b>Predicho y calibrado:</b> erra ±${e} dB donde no se midió.` : `<b>Predicho:</b> ±${s} dB en línea de vista, más detrás de cada pared.`; }
+  else if (C.fuente === 'med') { const i = MED.info || {}, r = fmt(+a.radioMed || 5, 0); fuente = `<b>Medido</b> con Ondi Scanner${i.total ? ` (${i.total} lecturas)` : ''}, hasta ${r} m de cada lectura; las paredes de 6 dB o más la cortan.${i.aprox ? ' Parte de la señal vino en % (aproximada).' : ' La placa wifi tiene su error (IEEE 802.11 acepta ±5 dB).'}${+a.corr ? ` Corregido ${a.corr > 0 ? '+' : ''}${fmt(+a.corr, 0)} dB por el equipo.` : ''}`;
+    corta = `<b>Medido</b> con Ondi Scanner, hasta ${r} m de cada lectura.${i.aprox ? ' Parte vino en % (aproximada).' : ''}`; }
+  else { fuente = `<b>Diferencia</b>: rojo, llega menos de lo previsto; azul, más. Menos de ±5 dB está dentro del margen de la placa wifi.`; corta = 'Rojo, llega menos de lo previsto; azul, más. ±5 dB es el margen de la placa.'; }
+  fuente = `<span class="largo">${fuente}</span><span class="corto">${corta}</span>`;
   if (!C.V) { const hayAPs = OW.pisoActual().aps.length > 0, con6 = Object.entries(D.MODELOS).filter(([, m]) => m.b[a.banda]).map(([, m]) => m.n).slice(0, 3).join(', ');
     const vacio = C.fuente === 'pred' ? (hayAPs ? `Ningún AP de este piso tiene ${esc(D.BANDAS[a.banda].n)} (o está apagada). Modelos con esa banda: ${esc(con6)}.` : 'Poné access points en el plano (herramienta Access point o «Ubicar APs solos»).') : C.fuente === 'med' ? 'Todavía no hay mediciones en esta banda: medí caminando con Ondi Scanner.' : 'Para comparar hacen falta APs predichos y mediciones en esta banda.';
     el.innerHTML = `<div class="t"><span>${esc(titulo)}</span><span>${esc(D.BANDAS[a.banda].n)}</span></div><div class="fuente-txt">${vacio}</div>`; el.hidden = false; return; }
@@ -260,7 +265,7 @@ function pintarLeyenda() {
     const grad = 'linear-gradient(90deg,' + Array.from({ length: 11 }, (_, i) => { const v = E2.log ? 8 * Math.pow(150, i / 10) : E2.min + (E2.max - E2.min) * i / 10; return 'rgb(' + interp(ESC_S, E2.a(v)).map(Math.round).join(',') + ')'; }).join(',') + ')';
     const um = C.tipo === 'senal' || C.tipo === 'segunda' ? `<i style="left:${pos(req.senal)}%" title="Lo que pide: ${req.senal} dBm"></i>` : C.tipo === 'snr' ? `<i style="left:${pos(req.snr)}%"></i>` : '';
     cuerpo = `<div class="barra-col" style="background:${grad}">${um}</div><div class="marcas">${E2.marcas.map(([v, t], i) => `<span class="${i === 0 ? 'ini' : i === E2.marcas.length - 1 ? 'fin' : ''}" style="left:${pos(v)}%">${t}</span>`).join('')}</div>`; }
-  el.innerHTML = `<div class="t"><span>${esc(titulo)}</span><span>${esc(D.BANDAS[a.banda].n)}</span></div>${cuerpo}<div class="fuente-txt">${fuente}</div>`; el.hidden = false;
+  el.innerHTML = `<div class="t"><span>${esc(titulo)}</span><span>${esc(D.BANDAS[a.banda].n)}</span></div>${cuerpo}<div class="fuente-txt">${fuente}</div>`; el.hidden = false; ubicarToast();
 }
 
 /* ======================================================================
@@ -323,7 +328,7 @@ async function exportar() { const b = await OW.exportar(E.p, E.rutas, E.blobs); 
 function bajarPNG() {
   const a = aj(), C = OW.calor, req = D.REQUISITOS[a.req] || D.REQUISITOS.datos, pi = OW.pisoActual(), ley = $('#leyenda');
   const pie = [`${E.p.nombre} · ${pi.nombre} · ${D.BANDAS[a.banda].n} · ${$('#vistaSel').selectedOptions[0].textContent}${C && C.tipo === 'dif' ? ' (medido − predicho)' : ''} · lo que pide: ${req.n.toLowerCase()} (${req.senal} dBm)`,
-    ley && ley.querySelector('.fuente-txt') ? ley.querySelector('.fuente-txt').textContent : '', 'Hecho con Ondi Wifi (Unity Tech) · ' + new Date().toLocaleDateString('es-UY')];
+    ley && ley.querySelector('.fuente-txt') ? (ley.querySelector('.fuente-txt .largo') || ley.querySelector('.fuente-txt')).textContent : '', 'Hecho con Ondi Wifi (Unity Tech) · ' + new Date().toLocaleDateString('es-UY')];
   const r = OW.imagenPNG(E.p.nombre + ' · ' + pi.nombre, pie); leyendaPNG(r.g, r.x, r.y, Math.min(900, r.ancho));
   r.c.toBlob(b => OW.bajar(b, OW.nombreArchivo(E.p.nombre + '-' + pi.nombre, '.png')));
 }
@@ -824,7 +829,10 @@ function iniciarEventos() {
 }
 
 /* ---------- avisos ---------- */
-let tToast = 0; OW.toast = function (t) { let el = $('.toast'); if (!el) { el = document.createElement('div'); el.className = 'toast'; el.setAttribute('role', 'status'); document.body.appendChild(el); } el.textContent = t; el.hidden = false; clearTimeout(tToast); tToast = setTimeout(() => { el.hidden = true; }, Math.max(3200, t.length * 55)); };
+// en el celular el aviso va arriba de la leyenda (si no, la tapa); se vuelve a ubicar si la leyenda cambia de alto
+function ubicarToast() { const el = $('.toast'); if (!el || el.hidden) return;
+  const ley = $('#leyenda'), r = innerWidth <= 760 && ley && !ley.hidden && ley.offsetParent ? ley.getBoundingClientRect() : null; el.style.bottom = r && r.height ? Math.round(innerHeight - r.top + 8) + 'px' : ''; }
+let tToast = 0; OW.toast = function (t) { let el = $('.toast'); if (!el) { el = document.createElement('div'); el.className = 'toast'; el.setAttribute('role', 'status'); document.body.appendChild(el); } el.textContent = t; el.hidden = false; clearTimeout(tToast); ubicarToast(); tToast = setTimeout(() => { el.hidden = true; }, Math.max(3200, t.length * 55)); };
 
 /* ======================================================================
    Arranque
