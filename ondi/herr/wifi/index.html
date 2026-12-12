@@ -77,13 +77,13 @@
         <button data-fuente="dif" aria-pressed="false" title="Medido menos predicho">Diferencia</button>
       </div>
       <div class="seg" id="banda" role="group" aria-label="Banda">
-        <button data-banda="2.4" aria-pressed="false">2,4</button><button data-banda="5" aria-pressed="true">5</button><button data-banda="6" aria-pressed="false">6 GHz</button>
+        <button data-banda="2.4" aria-pressed="false">2,4</button><button data-banda="5" aria-pressed="true">5</button><button data-banda="6" aria-pressed="false">6<span class="ghz"> GHz</span></button>
       </div>
+    </div>
       <label class="selv" title="Qué mapa mostrar"><select id="vistaSel" aria-label="Mapa">
         <option value="senal">Señal</option><option value="segunda">Segunda señal</option><option value="snr">Relación señal/ruido</option>
         <option value="inter">Interferencia (mismo canal)</option><option value="ap">AP que atiende</option><option value="vel">Velocidad esperada</option><option value="cumple">Cumple lo que pide</option>
       </select></label>
-    </div>
     <span class="flex solo-pc"></span>
     <button class="chip" id="scannerChip" title="Ondi Scanner: el programa que lee el wifi de esta compu"><span class="punto" id="scannerPunto"></span><span id="scannerTxt">Ondi Scanner</span></button>
     <span class="temas"></span>
@@ -103,6 +103,7 @@
     <button data-herr="punto" aria-pressed="false" aria-label="Medir en un punto" data-globo="Medir en un punto|P"><svg class="i"><use href="#i-punto"/></svg></button>
     <hr>
     <button data-herr="escala" aria-pressed="false" aria-label="Escala" data-globo="Medir la escala del plano|S"><svg class="i"><use href="#i-escala"/></svg></button>
+    <button id="deshacerCel" class="solo-cel" aria-label="Deshacer"><svg class="i"><use href="#i-deshacer"/></svg></button>
     <button id="detallesBtn" class="solo-cel" aria-label="Detalles" data-globo="Detalles"><svg class="i"><use href="#i-detalles"/></svg></button>
   </nav>
 
