@@ -14,8 +14,14 @@ if awk "BEGIN{exit !(${V:-0} >= 1.25)}"; then H2B=' http2 on;'; else H2A=' http2
   echo "server { listen 80; listen [::]:80; server_name $DOM www.$DOM;"
   echo "  location ^~ /.well-known/acme-challenge/ { root $RAIZ/comun/acme; default_type text/plain; }"
   if [ -s "$CERT/fullchain.pem" ]; then
-    echo "  location / { return 301 https://\$host\$request_uri; } }"
-    echo "server { listen 443 ssl$H2A; listen [::]:443 ssl$H2A;$H2B server_name $DOM www.$DOM;"
+    echo "  location / { return 301 https://$DOM\$request_uri; } }"
+    # una sola dirección para todo: www pasa a $DOM (así la sesión, la app instalada y los archivos son siempre del mismo sitio)
+    echo "server { listen 443 ssl$H2A; listen [::]:443 ssl$H2A;$H2B server_name www.$DOM;"
+    echo "  ssl_certificate $CERT/fullchain.pem; ssl_certificate_key $CERT/privkey.pem;"
+    echo "  add_header Strict-Transport-Security \"max-age=31536000\" always;"
+    echo "  if (\$request_method !~ ^(GET|HEAD)\$) { return 308 https://$DOM\$request_uri; }"
+    echo "  return 301 https://$DOM\$request_uri; }"
+    echo "server { listen 443 ssl$H2A; listen [::]:443 ssl$H2A;$H2B server_name $DOM;"
     echo "  ssl_certificate $CERT/fullchain.pem; ssl_certificate_key $CERT/privkey.pem;"
     echo "  include $N/sitio.inc; }"
   else echo "  include $N/sitio.inc; }"; fi

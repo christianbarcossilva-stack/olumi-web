@@ -73,26 +73,8 @@ for i in $(seq 1 60); do
 echo "base de datos: $st"
 
 paso "Puerta de entrada ($URL)"
-R=$RAIZ/comun/nginx/rutas/base.conf; mkdir -p "$(dirname "$R")"
-[ -f "$R" ] && cp "$R" "$R.antes"
-cat > "$R" <<'EOF2'
-# base propia (Supabase) en https://unitytech.uy/base · la arma servidor/propio/base/instalar.sh
-location = /base { return 301 /base/; }
-location /base/ {
-  proxy_pass http://127.0.0.1:8000/;
-  proxy_http_version 1.1;
-  proxy_set_header Host $host;
-  proxy_set_header X-Real-IP $remote_addr;
-  proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-  proxy_set_header X-Forwarded-Proto https;
-  proxy_set_header X-Forwarded-Prefix /base;
-  proxy_set_header Upgrade $http_upgrade;
-  proxy_set_header Connection $http_connection;
-  proxy_read_timeout 3600s; proxy_send_timeout 3600s;
-  proxy_buffering off; client_max_body_size 100m;
-}
-EOF2
-if nginx -t 2>/dev/null; then systemctl reload nginx; echo "nginx: activo"; else echo "nginx: ERROR, dejo la de antes"; if [ -f "$R.antes" ]; then mv "$R.antes" "$R"; else rm -f "$R"; fi; systemctl reload nginx; exit 1; fi
+# la arma endurecer.sh (panel cerrado, topes por IP, archivos sin ejecutar): es el único que escribe rutas/base.conf
+curl -fsSL "$REPO/endurecer.sh" -o "$B/endurecer.sh" && chmod 700 "$B/endurecer.sh" && bash "$B/endurecer.sh" | sed 's/^/   /'
 
 paso "Estado"
 docker compose ps --format '{{.Name}}: {{.Status}}'

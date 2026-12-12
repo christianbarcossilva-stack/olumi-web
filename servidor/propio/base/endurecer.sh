@@ -1,29 +1,39 @@
 #!/bin/bash
-# Seguridad de la base propia y de la puerta de entrada (auditoría del 10/12).
-#   bash endurecer.sh           aplica los cambios (prueba nginx antes; si falla, deja lo de antes)
-# Qué hace:
+# La puerta de entrada de la base propia: es el ÚNICO lugar que arma /base en nginx (instalar.sh lo llama al final).
+#   bash /srv/unitytech/base/endurecer.sh     aplica (prueba nginx antes; si falla, deja lo de antes). Se puede repetir.
+# Qué deja:
 #   1. Desde internet solo se llega a lo que usan las apps: /base/auth, rest, storage, functions, realtime y graphql.
 #      El panel de Supabase (Studio), /pg y /analytics quedan cerrados (se usan desde adentro del servidor).
-#   2. Freno a la fuerza bruta: entrar, códigos de verificación, crear cuenta y recuperar contraseña
-#      tienen un tope por dirección IP.
-#   3. Los archivos subidos (fotos, planos, PDF) se sirven sin poder ejecutar código: si alguien sube un .html
-#      o un .svg con código, el navegador no lo corre (antes la base estaba en otro dominio; ahora es unitytech.uy).
-#   4. Encabezados de seguridad en toda la web (HTTPS siempre, sin adivinar tipos, sin meterla en marcos ajenos).
-#   5. Cierra la vista previa del puerto 8088.
+#   2. Topes por dirección IP, pensados para que una oficina entera detrás de la misma IP trabaje sin notarlos:
+#        entrar con contraseña, códigos y segundo paso   12 por minuto, con 30 de golpe (lo mismo que trae Supabase)
+#        lo que manda un correo (alta, recuperar…)        6 por minuto, con 10 de golpe
+#        renovar la sesión (lo hace la app sola)          60 por minuto, con 150 de golpe
+#        todo lo demás                                    100 por segundo; el exceso espera en fila, no se rechaza
+#      El que se pasa recibe un 429 con un mensaje en castellano que las apps pueden mostrar.
+#   3. Los archivos subidos (fotos, planos, PDF) nunca ejecutan código en unitytech.uy: un .html o .svg subido
+#      se muestra «en caja». Se pueden ver desde las apps del celular (por eso no llevan «same-origin»).
+#   4. Cierra la vista previa del puerto 8088.
+# Los encabezados de seguridad de toda la web están en servidor/propio/sitio.inc (los instala «ut actualizar»).
 set -euo pipefail
-RAIZ=/srv/unitytech
+RAIZ=${UT_RAIZ:-/srv/unitytech}
 N=$RAIZ/comun/nginx
 R=$N/rutas/base.conf
+P=$N/base-proxy.inc
 L=/etc/nginx/conf.d/ut-limites.conf
-cp -a "$R" "$R.antes" 2>/dev/null || true
-cp -a "$N/sitio.inc" "$N/sitio.inc.antes"
-[ -f "$L" ] && cp -a "$L" "$L.antes"
+mkdir -p "$N/rutas"
+for f in "$R" "$P" "$L"; do if [ -f "$f" ]; then cp -a "$f" "$f.antes"; else rm -f "$f.antes"; fi; done
 
 cat > "$L" <<'EOF'
-# Unity Tech · topes por IP (los usa comun/nginx/rutas/base.conf)
-limit_req_zone $binary_remote_addr zone=ut_entrar:10m rate=10r/m;
-limit_req_zone $binary_remote_addr zone=ut_api:20m rate=20r/s;
+# Unity Tech · topes por IP (los usa comun/nginx/rutas/base.conf) · servidor/propio/base/endurecer.sh
+# renovar la sesión no cuenta como «entrar»: la app lo hace sola, por cada pestaña y cada usuario
+map $arg_grant_type $ut_ip_entrar  { default $binary_remote_addr; refresh_token ""; }
+map $arg_grant_type $ut_ip_renovar { default ""; refresh_token $binary_remote_addr; }
+limit_req_zone $ut_ip_entrar       zone=ut_entrar:10m  rate=12r/m;
+limit_req_zone $ut_ip_renovar      zone=ut_renovar:10m rate=60r/m;
+limit_req_zone $binary_remote_addr zone=ut_correo:10m  rate=6r/m;
+limit_req_zone $binary_remote_addr zone=ut_api:20m     rate=100r/s;
 limit_req_status 429;
+limit_req_log_level warn;
 # archivos subidos que podrían traer código (html, svg, xml, js): se muestran «en caja», sin ejecutar nada
 map $upstream_http_content_type $ut_csp_archivo {
   ~*(html|svg|xml|javascript|ecmascript) "sandbox; default-src 'none'; style-src 'unsafe-inline'";
@@ -31,36 +41,8 @@ map $upstream_http_content_type $ut_csp_archivo {
 }
 EOF
 
-cat > "$R" <<'EOF'
-# base propia (Supabase) en https://unitytech.uy/base · servidor/propio/base/endurecer.sh
-location = /base { return 404; }
-location = /base/ { return 404; }
-# entrar, códigos, alta y recuperar: tope por IP contra la fuerza bruta
-location ~ ^/base/auth/v1/(token|verify|otp|signup|recover|magiclink|factors/.*/verify|factors/.*/challenge)$ {
-  limit_req zone=ut_entrar burst=10 nodelay;
-  rewrite ^/base/(.*)$ /$1 break;
-  include /srv/unitytech/comun/nginx/base-proxy.inc;
-}
-# archivos subidos: nunca se ejecutan en unitytech.uy
-location ^~ /base/storage/ {
-  limit_req zone=ut_api burst=80 nodelay;
-  rewrite ^/base/(.*)$ /$1 break;
-  include /srv/unitytech/comun/nginx/base-proxy.inc;
-    add_header Content-Security-Policy $ut_csp_archivo always;
-  add_header X-Content-Type-Options nosniff always;
-  add_header Cross-Origin-Resource-Policy same-origin always;
-}
-# lo que usan las apps
-location ~ ^/base/(auth|rest|functions|realtime|graphql)/v1/ {
-  limit_req zone=ut_api burst=80 nodelay;
-  rewrite ^/base/(.*)$ /$1 break;
-  include /srv/unitytech/comun/nginx/base-proxy.inc;
-}
-# todo lo demás (panel Studio, /pg, /analytics…) queda cerrado desde afuera
-location /base/ { return 404; }
-EOF
-
-cat > "$N/base-proxy.inc" <<'EOF'
+cat > "$P" <<'EOF'
+# cómo se pasa un pedido a la base (127.0.0.1:8000) · servidor/propio/base/endurecer.sh
 proxy_pass http://127.0.0.1:8000;
 proxy_http_version 1.1;
 proxy_set_header Host $host;
@@ -72,44 +54,81 @@ proxy_set_header Upgrade $http_upgrade;
 proxy_set_header Connection $http_connection;
 proxy_read_timeout 3600s; proxy_send_timeout 3600s;
 proxy_buffering off; client_max_body_size 25m;
+error_page 429 = @ut_tope;
 EOF
 
-# encabezados para toda la web (una sola vez)
-if ! grep -q 'ut-seguridad' "$N/sitio.inc"; then
-  cat >> "$N/sitio.inc" <<'EOF'
-# ut-seguridad (10/12)
-add_header Strict-Transport-Security "max-age=31536000" always;
-add_header X-Content-Type-Options nosniff always;
-add_header Referrer-Policy strict-origin-when-cross-origin always;
-add_header Content-Security-Policy "frame-ancestors 'self'" always;
-add_header Permissions-Policy "camera=(self), microphone=(self), geolocation=(self)" always;
+cat > "$R" <<EOF
+# base propia (Supabase) en https://unitytech.uy/base · la arma servidor/propio/base/endurecer.sh (no se edita a mano)
+location = /base { return 404; }
+location = /base/ { return 404; }
+# el que se pasa de un tope recibe esto (las apps muestran el mensaje)
+location @ut_tope {
+  default_type application/json;
+  add_header Retry-After 60 always;
+  add_header Access-Control-Allow-Origin * always;
+  add_header Cache-Control no-store always;
+  return 429 '{"code":429,"error_code":"over_request_rate_limit","msg":"Demasiados intentos seguidos. Esperá un minuto y probá de nuevo.","message":"Demasiados intentos seguidos. Esperá un minuto y probá de nuevo."}';
+}
+# entrar con contraseña, códigos y segundo paso (renovar la sesión tiene su propio tope, más ancho)
+location ~ ^/base/auth/v1/(token|verify|factors/[^/]+/(verify|challenge))\$ {
+  limit_req zone=ut_entrar burst=30 nodelay;
+  limit_req zone=ut_renovar burst=150 nodelay;
+  rewrite ^/base/(.*)\$ /\$1 break;
+  include $P;
+}
+# lo que manda un correo: alta, recuperar contraseña, enlace o código para entrar, reenviar
+location ~ ^/base/auth/v1/(signup|recover|magiclink|otp|resend)\$ {
+  limit_req zone=ut_correo burst=10 nodelay;
+  rewrite ^/base/(.*)\$ /\$1 break;
+  include $P;
+}
+# archivos subidos: nunca se ejecutan en unitytech.uy
+location ^~ /base/storage/ {
+  limit_req zone=ut_api burst=1000 delay=400;
+  rewrite ^/base/(.*)\$ /\$1 break;
+  include $P;
+  add_header Content-Security-Policy \$ut_csp_archivo always;
+  add_header X-Content-Type-Options nosniff always;
+  add_header Strict-Transport-Security "max-age=31536000" always;
+}
+# lo que usan las apps
+location ~ ^/base/(auth|rest|functions|realtime|graphql)/v1/ {
+  limit_req zone=ut_api burst=1000 delay=400;
+  rewrite ^/base/(.*)\$ /\$1 break;
+  include $P;
+}
+# todo lo demás (panel Studio, /pg, /analytics…) queda cerrado desde afuera
+location /base/ { return 404; }
 EOF
+
+volver() { for f in "$R" "$P" "$L"; do if [ -f "$f.antes" ]; then mv "$f.antes" "$f"; else rm -f "$f"; fi; done; }
+if nginx -t 2>/tmp/nginx.err; then
+  systemctl reload nginx; sleep 3; echo "nginx: activo con los cambios"   # la espera: nginx tarda un instante en pasar a los procesos nuevos
+else
+  echo "nginx: ERROR, vuelvo a lo de antes"; tail -3 /tmp/nginx.err; volver
+  nginx -t >/dev/null 2>&1 && systemctl reload nginx; exit 1
 fi
 
 # vista previa del 8088: ya no hace falta
-touch "$N/sin-previa"
-"$RAIZ/comun/bin/ut-nginx" >/dev/null 2>&1 || true
-
-if nginx -t 2>/tmp/nginx.err; then
-  systemctl reload nginx; echo "nginx: activo con los cambios"
-else
-  echo "nginx: ERROR, vuelvo a lo de antes"; cat /tmp/nginx.err | tail -3
-  [ -f "$R.antes" ] && mv "$R.antes" "$R"; mv "$N/sitio.inc.antes" "$N/sitio.inc"
-  if [ -f "$L.antes" ]; then mv "$L.antes" "$L"; else rm -f "$L"; fi
-  rm -f "$N/sin-previa"; "$RAIZ/comun/bin/ut-nginx" >/dev/null 2>&1 || true; systemctl reload nginx; exit 1
-fi
-ufw status | grep -q '8088' && ufw delete allow 8088/tcp >/dev/null 2>&1 || true
+if [ ! -e "$N/sin-previa" ]; then touch "$N/sin-previa"; "$RAIZ/comun/bin/ut-nginx" >/dev/null 2>&1 || true; fi
+if ufw status 2>/dev/null | grep -q '8088'; then ufw delete allow 8088/tcp >/dev/null 2>&1 || true; fi
 
 echo "== Pruebas"
-A=$(grep '^ANON_KEY=' $RAIZ/base/config/.env | cut -d= -f2-)
-p() { printf '%-34s %s\n' "$1" "$(curl -s -o /dev/null -w '%{http_code}' -H "apikey: $A" "https://unitytech.uy$1")"; }
-p /base/                     # 404 = panel cerrado
-p /base/pg/tables            # 404
-p /base/auth/v1/settings     # 200
-p /base/rest/v1/plans?select=id   # 200
-p /base/storage/v1/version   # 200
-p /olumi/app/                # 200
-p /ondi/app/                 # 200
-curl -sI https://unitytech.uy/ | grep -iE 'strict-transport|x-content-type|content-security' || true
-echo "Muchos intentos de entrar seguidos (deberían aparecer 429):"
-for i in $(seq 1 14); do curl -s -o /dev/null -w '%{http_code} ' -X POST -H "apikey: $A" -H 'Content-Type: application/json' -d '{"email":"prueba-tope@unitytech.uy","password":"no"}' 'https://unitytech.uy/base/auth/v1/token?grant_type=password'; done; echo
+A=$(grep -m1 '^ANON_KEY=' "$RAIZ/base/config/.env" | cut -d= -f2-)
+F=0
+p() { local c; c=$(curl -s -o /dev/null -m 15 -w '%{http_code}' -H "apikey: $A" "https://unitytech.uy$1"); if [ "$c" = "$2" ]; then printf '  bien   %-36s %s\n' "$1" "$c"; else printf '  FALLA  %-36s %s (se esperaba %s)\n' "$1" "$c" "$2"; F=1; fi; }
+p /base/ 404                           # panel cerrado
+p /base/pg/tables 404
+p /base/auth/v1/settings 200
+p '/base/rest/v1/plans?select=id' 200
+p /base/storage/v1/version 200
+p /olumi/app/ 200
+p /ondi/app/ 200
+r=$(for i in $(seq 1 40); do curl -s -o /dev/null -m 10 -w '%{http_code}\n' -X POST -H "apikey: $A" -H 'Content-Type: application/json' -d '{"refresh_token":"prueba-de-tope"}' 'https://unitytech.uy/base/auth/v1/token?grant_type=refresh_token'; done | sort | uniq -c | tr '\n' ' ')
+echo "  40 renovaciones de sesión seguidas (ninguna debería dar 429): $r"
+r=$(for i in $(seq 1 40); do curl -s -o /dev/null -m 10 -w '%{http_code}\n' -X POST -H "apikey: $A" -H 'Content-Type: application/json' -d '{"email":"prueba-tope@unitytech.uy","password":"no"}' 'https://unitytech.uy/base/auth/v1/token?grant_type=password'; done | sort | uniq -c | tr '\n' ' ')
+echo "  40 intentos de entrar seguidos (unos 30 pasan y dan 400; el resto, 429): $r"
+echo "  mensaje del tope: $(curl -s -m 10 -X POST -H "apikey: $A" -H 'Content-Type: application/json' -d '{"email":"prueba-tope@unitytech.uy","password":"no"}' 'https://unitytech.uy/base/auth/v1/token?grant_type=password' | cut -c1-120)"
+if [ "$F" = 1 ]; then echo "ALGO NO RESPONDE COMO DEBE: vuelvo a lo de antes"; volver; nginx -t >/dev/null 2>&1 && systemctl reload nginx; exit 1; fi
+rm -f "$R.antes" "$P.antes" "$L.antes"
+echo "Listo."
