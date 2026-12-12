@@ -39,7 +39,7 @@ case "${1:-estado}" in
     for f in ut ut-publicar ut-nginx ut-revisar; do poner "$T/$f" "$RAIZ/comun/bin/$f" 755; done
     if [ -d "$RAIZ/base/stack" ]; then
       for f in "$T"/base/*.sh; do if [ -f "$f" ] && bash -n "$f" 2>/dev/null; then poner "$f" "$RAIZ/base/$(basename "$f")" 700; fi; done
-      for f in "$T"/base/*.sql "$T"/base/*.huella; do if [ -f "$f" ]; then poner "$f" "$RAIZ/base/$(basename "$f")" 600; fi; done
+      for f in "$T"/base/*.sql "$T"/base/*.huella "$T"/base/*.yml; do if [ -f "$f" ]; then poner "$f" "$RAIZ/base/$(basename "$f")" 600; fi; done
       [ -f "$T/base/funciones/CLAVES" ] && poner "$T/base/funciones/CLAVES" "$RAIZ/base/CLAVES" 600
     fi
     sed "s#/srv/unitytech#$RAIZ#g" "$T/sitio.inc" > "$T/sitio.listo"
