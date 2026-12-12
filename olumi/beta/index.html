@@ -8491,6 +8491,9 @@ async function personSearch(inp){
 
 /* ---------- proyectos, informes con firma, parte diario, historial y portal (1.1) ---------- */
 const PORTAL_URL='https://unitytech.uy/olumi/app/';
+// 1.58a: adónde vuelve el enlace del correo de confirmar la cuenta. Antes el alta no lo decía y dependía del valor por defecto de la base, que comparten
+// tres apps (después de la mudanza había quedado en la portada de Unity Tech). La beta de la web vuelve a la beta; la oficial, el celular y el escritorio, a la app oficial.
+const VUELTA=(()=>{try{return location.protocol==='https:'&&location.hostname==='unitytech.uy'&&/\/olumi\/beta\/(index\.html)?$/.test(location.pathname)?location.origin+location.pathname.replace(/index\.html$/,''):PORTAL_URL}catch(e){return PORTAL_URL}})();
 const AUTHHASH=location.hash||'';
 // 1.58a: cuando el enlace de un correo venció o ya se usó, vuelve con #error=…&error_description=… (o ?error=…): antes la app mostraba «Entrar» sin decir nada
 const AUTHERR=(()=>{try{const h=new URLSearchParams(AUTHHASH.replace(/^#/,'')),q=new URLSearchParams(location.search),g=k=>h.get(k)||q.get(k)||'';const d=g('error_description'),c=g('error_code')||g('error');return d||c?{d,c,visto:false}:null}catch(e){return null}})();
@@ -12965,7 +12968,7 @@ document.addEventListener('submit',async e=>{
     if(k==='forgot'){const {error}=await SB.auth.resetPasswordForEmail($('#a_email').value.trim(),{redirectTo:PORTAL_URL});if(error)throw error;authMode='sent';renderAuth();return}
     if(k==='setpass'){const {error}=await SB.auth.updateUser({password:$('#a_pass').value});if(error)throw error;PASSDONE=true;history.replaceState(null,'',location.pathname);await boot();return}
     if(k==='login'){const {error}=await SB.auth.signInWithPassword({email:$('#a_email').value.trim(),password:$('#a_pass').value});if(error)throw error;await boot()}
-    else if(k==='signup'){const name=$('#a_name').value.trim();const {data,error}=await SB.auth.signUp({email:$('#a_email').value.trim(),password:$('#a_pass').value,options:{data:{name}}});if(error)throw error;
+    else if(k==='signup'){const name=$('#a_name').value.trim();const {data,error}=await SB.auth.signUp({email:$('#a_email').value.trim(),password:$('#a_pass').value,options:{data:{name},emailRedirectTo:VUELTA}});if(error)throw error;
       if(data.user&&Array.isArray(data.user.identities)&&!data.user.identities.length){authMode='login';authMsg='Si ese email ya tiene cuenta, entrá con tu contraseña o usá "Olvidé mi contraseña".';renderAuth();return}if(!data.session){authMode='check';renderAuth();return}await boot()}
     else if(k==='neworg'||k==='join'){const {data:{user}}=await SB.auth.getUser();const my=(user&&user.user_metadata&&user.user_metadata.name)||(user&&user.email)||'';
       const r=k==='neworg'?await SB.rpc('create_org',{org_name:$('#a_org').value.trim(),my_name:my}):await ($('#a_code').value.trim().length>=8?SB.rpc('join_as_client',{code:$('#a_code').value.trim(),my_name:my}):SB.rpc('join_org',{code:$('#a_code').value.trim(),my_name:my}));
