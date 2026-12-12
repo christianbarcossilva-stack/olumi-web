@@ -62,11 +62,37 @@ func cargarCodigo() {
 	os.WriteFile(f, []byte(codigo), 0o600)
 }
 
+// una puerta por herramienta (Christian, 12/12): el mismo programa se baja como «Ondi Scanner», «Ondi Cámaras» u
+// «Ondi Wifi» y abre la herramienta según el nombre del archivo (Windows) o de la app (Mac). En la Mac los nombres de
+// archivo vienen descompuestos (la «á» es «a» + tilde), por eso se busca «c…maras» y no «cámaras».
+var rePuerta = []struct {
+	re  *regexp.Regexp
+	url string
+}{{regexp.MustCompile(`(?i)c[^/\\]{0,3}maras`), "/ondi/herr/camaras/"}, {regexp.MustCompile(`(?i)wi-?fi`), "/ondi/herr/wifi/"}}
+
+func puerta(ruta string) string {
+	return puertaDe(ruta, func(u string) bool { _, err := fs.Stat(uiFS, "ui"+u+"index.html"); return err == nil })
+}
+
+func puertaDe(ruta string, existe func(string) bool) string {
+	base := filepath.Base(ruta)
+	if i := strings.LastIndex(ruta, ".app"); i > 0 { // Mac: el nombre de la app, no el del ejecutable de adentro
+		base = filepath.Base(ruta[:i])
+	}
+	for _, p := range rePuerta {
+		if p.re.MatchString(base) && existe(p.url) {
+			return p.url
+		}
+	}
+	return "/"
+}
+
 func main() {
 	if esCLI() {
 		return
 	}
-	url := fmt.Sprintf("http://127.0.0.1:%d/", PUERTO)
+	exe, _ := os.Executable()
+	url := fmt.Sprintf("http://127.0.0.1:%d%s", PUERTO, puerta(exe))
 	ln, err := net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", PUERTO))
 	if err != nil { // ya está abierto: se muestra la pantalla del que está corriendo
 		if ventana {
@@ -107,6 +133,30 @@ func main() {
 	go func() { time.Sleep(300 * time.Millisecond); abrirVentana(url) }()
 	fmt.Printf("Ondi Scanner %s · %s\nCódigo para Ondi web: %s\n", VERSION, url, codigo)
 	http.Serve(ln, mux)
+}
+
+// la página de una herramienta (Ondi Cámaras, Ondi Wifi) con la clave de la pantalla propia: así habla con /api/...
+// sin emparejar. Solo se sirve en el puerto de la compu, nunca en el del celular.
+func herramienta(w http.ResponseWriter, ruta string) bool {
+	f := strings.TrimPrefix(ruta, "/")
+	if strings.HasSuffix(f, "/") {
+		f += "index.html"
+	}
+	b, err := fs.ReadFile(uiFS, "ui/"+f)
+	if err != nil {
+		return false
+	}
+	clave := fmt.Sprintf("<script>window.__ondiUI=%q;window.__ondiVersion=%q</script>", tokenUI, VERSION)
+	html := string(b)
+	if i := strings.Index(html, "</head>"); i >= 0 {
+		html = html[:i] + clave + html[i:]
+	} else {
+		html = clave + html
+	}
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.Header().Set("Cache-Control", "no-store")
+	w.Write([]byte(html))
+	return true
 }
 
 func jsonW(w http.ResponseWriter, v any, cod int) {
@@ -165,10 +215,24 @@ func rutas(mux *http.ServeMux) {
 			pantalla(w, tokenUI, "pc")
 			return
 		}
+		if strings.HasPrefix(r.URL.Path, "/ondi/herr/") && (strings.HasSuffix(r.URL.Path, "/") || strings.HasSuffix(r.URL.Path, "/index.html")) && puertoLocal(r) == PUERTO {
+			if herramienta(w, r.URL.Path) {
+				return
+			}
+		}
 		archivos.ServeHTTP(w, r)
 	})
 
 	// ----- para la pantalla propia -----
+	mux.HandleFunc("/api/wifi", func(w http.ResponseWriter, r *http.Request) { // Ondi Wifi adentro del programa
+		if puertoLocal(r) == PUERTO_CEL || !deLaUI(w, r) {
+			if puertoLocal(r) == PUERTO_CEL {
+				jsonW(w, map[string]string{"error": "no autorizado"}, 403)
+			}
+			return
+		}
+		jsonW(w, muestreo.leer(), 200)
+	})
 	mux.HandleFunc("/api/estado", func(w http.ResponseWriter, r *http.Request) {
 		if !deLaUI(w, r) {
 			return
