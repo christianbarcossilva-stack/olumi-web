@@ -123,6 +123,7 @@ a { color: var(--accent-ink) }
 .cats i, .sw { width: 11px; height: 11px; border-radius: 3px; flex: none; box-shadow: inset 0 0 0 1px rgba(0,0,0,.18) }
 .fuente-txt { margin-top: 5px; font-size: 11.5px; color: var(--muted); line-height: 1.35 }
 .fuente-txt b { color: var(--ink2); font-weight: 600 }
+.fuente-txt .corto { display: none }
 /* aviso arriba del plano (escala, caminar, calculando) */
 .cartel { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); z-index: 4; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center;
   max-width: calc(100% - 90px); padding: 8px 10px 8px 14px; border-radius: 10px; background: var(--panel); box-shadow: var(--sombra); font-weight: 500 }
@@ -165,6 +166,9 @@ a { color: var(--accent-ink) }
 .fila > span { color: var(--muted) }
 .fila input, .fila select, .campo { width: 100%; min-width: 0; height: 30px; padding: 0 8px; border: 1px solid var(--line2); border-radius: 6px; background: var(--campo); color: var(--ink) }
 .fila input:focus, .fila select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft) }
+/* números sin las flechitas del navegador: en los campos angostos tapaban el valor (las flechas del teclado siguen andando) */
+.fila input[type=number] { appearance: textfield; -moz-appearance: textfield }
+.fila input[type=number]::-webkit-inner-spin-button, .fila input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0 }
 .fila .con { display: flex; align-items: center; gap: 6px } .fila .con input { flex: 1 } .fila .con small { color: var(--muted); white-space: nowrap }
 .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px }
 .dos .fila { grid-template-columns: 42px minmax(0, 1fr) }
@@ -286,7 +290,7 @@ dialog.dlg::backdrop { background: rgba(8,10,12,.45) }
   .lado { position: fixed; left: 0; right: 0; bottom: 58px; max-height: 62vh; border: 0; border-top: 1px solid var(--line); border-radius: 14px 14px 0 0; box-shadow: 0 -10px 30px rgba(0,0,0,.18); transform: translateY(calc(100% + 80px)); visibility: hidden; transition: transform .22s ease, visibility 0s .22s; z-index: 20 }
   .lado.abierto { visibility: visible; transition: transform .22s ease }
   .toast { bottom: 72px }
-  .fuente-txt { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden }
+  .fuente-txt .largo { display: none } .fuente-txt .corto { display: inline }
   .lado.abierto { transform: none }
   .pestanas .cerrar { display: grid }
   .leyenda { left: 8px; bottom: 8px; width: calc(100% - 64px); padding: 7px 9px }

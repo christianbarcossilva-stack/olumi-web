@@ -75,17 +75,18 @@ function dibujar() {
       for (const [a, b] of C.iso) { const [x1, y1] = P(a[0], a[1]), [x2, y2] = P(b[0], b[1]); g.moveTo(x1, y1); g.lineTo(x2, y2); }
       g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 3.4; g.stroke(); g.strokeStyle = '#14171A'; g.lineWidth = 1.6; g.setLineDash([6, 4]); g.stroke(); g.restore(); } }
   // zonas
+  const rotulosZona = []; // los nombres de las zonas van después de paredes y recorridos, para que nada los cruce
   if (E.capas.zonas) for (const z of pi.zonas) { if (z.pts.length < 2) continue; const sel = E.sel && E.sel.k === 'zona' && E.sel.id === z.id;
     g.beginPath(); z.pts.forEach((p, i) => { const [x, y] = P(p[0], p[1]); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.closePath();
     g.fillStyle = 'rgba(11,95,255,.05)'; g.fill(); g.save(); g.setLineDash(sel ? [] : [7, 5]); g.strokeStyle = sel ? '#0B5FFF' : (colores.oscuro ? 'rgba(141,178,255,.7)' : 'rgba(11,95,255,.6)'); g.lineWidth = sel ? 2.2 : 1.6; g.stroke(); g.restore();
-    if (E.capas.etiquetas) { // arriba a la izquierda de la zona, adentro (el centro suele tener un AP)
+    if (E.capas.etiquetas) rotulosZona.push(() => { // arriba a la izquierda de la zona, adentro (el centro suele tener un AP)
       let q = z.pts[0]; for (const p of z.pts) if (p[1] < q[1] - .01 || (Math.abs(p[1] - q[1]) < .01 && p[0] < q[0])) q = p; const [lx, ly] = P(q[0], q[1]);
       const cu = OW.cumplimiento && OW.cumplimiento[z.id], req = D.REQUISITOS[z.req] || D.REQUISITOS.datos, pc = cu != null ? Math.round(cu * 100) + ' %' : ''; let txt = z.nombre + ' · ' + req.n.toLowerCase();
       g.font = '600 11.5px ' + fuente(); let tw = g.measureText(txt).width; const pw = pc ? g.measureText(pc).width + 12 : 0, x0 = lx + 6, y0 = ly + 6;
       let zx1 = -Infinity; for (const p of z.pts) zx1 = Math.max(zx1, p[0] * v.z + v.ox); if (x0 + tw + 14 + pw > zx1 - 4) { txt = z.nombre; tw = g.measureText(txt).width; } const entra = x0 + tw + 14 + pw <= zx1 - 4;
       if (entra) { g.fillStyle = colores.oscuro ? 'rgba(20,23,26,.88)' : 'rgba(255,255,255,.92)'; g.beginPath(); g.roundRect(x0, y0, tw + 14 + pw, 21, 4); g.fill();
       g.fillStyle = colores.ink; g.textBaseline = 'middle'; g.fillText(txt, x0 + 7, y0 + 11); }
-      if (pc && entra) { const c = cu >= .95 ? '#18A957' : cu >= .8 ? '#E0A800' : '#E5383B'; g.fillStyle = c; g.beginPath(); g.roundRect(x0 + tw + 12, y0 + 3, pw - 2, 15, 3); g.fill(); g.fillStyle = cu >= .8 && cu < .95 ? '#14171A' : '#FFFFFF'; g.fillText(pc, x0 + tw + 17, y0 + 11); } }
+      if (pc && entra) { const c = cu >= .95 ? '#18A957' : cu >= .8 ? '#E0A800' : '#E5383B'; g.fillStyle = c; g.beginPath(); g.roundRect(x0 + tw + 12, y0 + 3, pw - 2, 15, 3); g.fill(); g.fillStyle = cu >= .8 && cu < .95 ? '#14171A' : '#FFFFFF'; g.fillText(pc, x0 + tw + 17, y0 + 11); } });
     if (sel) for (const p of z.pts) { const [x, y] = P(p[0], p[1]); manija(x, y); } }
   // paredes
   g.lineCap = 'round'; g.lineJoin = 'round';
@@ -104,6 +105,7 @@ function dibujar() {
   if (E.sel && E.sel.k === 'pared') { const w = pi.paredes.find(x => x.id === E.sel.id); if (w) { manija(...P(...w.a)); manija(...P(...w.b)); } }
   // recorridos medidos
   if (E.capas.rutas) { for (const ru of pi.rutas) dibujarRuta(ru, P, E.sel && E.sel.k === 'ruta' && E.sel.id === ru.id); if (OW.C.activo && OW.C.ruta) dibujarRuta(OW.C.ruta, P, true, true); }
+  rotulosZona.forEach(f => f());
   // los APs que se oyeron al medir, donde se oyeron más fuerte
   if (E.capas.medidos && OW.medGrupos) for (const gr of OW.medGrupos) { if (!gr.pos) continue; const [x, y] = P(gr.pos[0], gr.pos[1]);
     g.save(); g.translate(x, y); g.rotate(Math.PI / 4); g.fillStyle = colores.papel; g.strokeStyle = gr.color || colores.ink; g.lineWidth = 2.5; g.beginPath(); g.rect(-6, -6, 12, 12); g.fill(); g.stroke(); g.restore();
@@ -127,7 +129,9 @@ function dibujar() {
     if (dib.cursor && dib.pts.length) { const a = dib.pts[dib.pts.length - 1], b = dib.cursor, m = Math.hypot(b[0] - a[0], b[1] - a[1]); if (m > .05 && dib.tipo !== 'zona') { const [x, y] = P(b[0], b[1]); etiqueta(x + 12, y - 24, OW.fmt(m, m < 10 ? 2 : 1) + ' m', null, { izq: true, fondo: '#16191C', tinta: '#F1F3F4' }); } } }
   if (E.iman) { const [x, y] = P(E.iman[0], E.iman[1]); g.strokeStyle = '#0B5FFF'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 7, 0, 7); g.stroke(); }
   // escala gráfica
-  const pasos = [.5, 1, 2, 5, 10, 20, 50, 100, 200], m = pasos.find(s => s * v.z >= 70) || 200, sx = W - 18 - m * v.z, sy = H - (W < 600 ? 22 : 22);
+  // en el celular la leyenda ocupa casi todo el ancho de abajo: la escala va justo arriba de ella
+  const ley = W < 600 && cv.isConnected && document.getElementById('leyenda'), hLey = ley && !ley.hidden && !ley.classList.contains('tapada') ? ley.offsetHeight + 8 : 0;
+  const pasos = [.5, 1, 2, 5, 10, 20, 50, 100, 200], m = pasos.find(s => s * v.z >= 70) || 200, sx = W - 18 - m * v.z, sy = H - (hLey ? hLey + 14 : 22);
   g.strokeStyle = colores.ink; g.fillStyle = colores.ink; g.lineWidth = 2; g.beginPath(); g.moveTo(sx, sy - 5); g.lineTo(sx, sy); g.lineTo(sx + m * v.z, sy); g.lineTo(sx + m * v.z, sy - 5); g.stroke();
   g.font = '600 11.5px ' + fuente(); g.textAlign = 'right'; g.textBaseline = 'alphabetic'; g.fillText(OW.fmt(m, m < 1 ? 1 : 0) + ' m', sx - 6, sy + 1); g.textAlign = 'start';
 }
