@@ -152,7 +152,7 @@ const num = s => { const v = parseFloat(String(s).replace(/\s/g, '').replace(','
 const LIM = { alto: [0.3, 40], incl: [0, 90], rumbo: [-180, 180], rot: [-180, 180], w: [0.1, 200], l: [0.1, 200], grosor: [0.02, 2], largo: [0.05, 500], ancho: [1, 2000], analisis: [0, 5], g_f: [0.8, 300], g_h: [5, 180], g_ir: [0, 500], opac: [0, 1] };
 function escribirK(k, v, enVivo) {
   const [a, b] = k.split('.'), sObj = buscar([...sel][0]), o = !b ? null : a === 'P' ? P : a === 'plano' ? P.plano : a === 'fondo' ? P.plano.fondo : sObj && sObj.o; if (!o) return;
-  if (typeof v === 'number') { const l = LIM[b] || (b === 'alto' && a === 'plano' ? [1, 2000] : null); if (l) v = Math.max(l[0], Math.min(l[1], v)); if (b === 'rumbo' || b === 'rot') v = E.grados(v); }
+  if (typeof v === 'number') { const l = a === 'plano' ? [1, 2000] : LIM[b]; if (l) v = Math.max(l[0], Math.min(l[1], v)); if (b === 'rumbo' || b === 'rot') v = E.grados(v); }
   if (b === 'largo') { const dx = o.b[0] - o.a[0], dy = o.b[1] - o.a[1], L = Math.hypot(dx, dy) || 1; o.b = [o.a[0] + dx / L * v, o.a[1] + dy / L * v]; }
   else if (b.startsWith('g_')) { o.gen = Object.assign({}, GENERICA, o.gen || {}); o.gen[b.slice(2)] = v; if (b === 'g_res') { const r = RESOLUCIONES[+v] || RESOLUCIONES[2]; o.gen.W = r[0]; o.gen.H = r[1]; delete o.gen.res; } }
   else o[b] = v;
@@ -184,7 +184,7 @@ function cambioSelect(k, v) { const o = buscar([...sel][0]);
   else if (k === 'cam.g_res') { o.o.gen = Object.assign({}, GENERICA, o.o.gen); const r = RESOLUCIONES[+v]; o.o.gen.W = r[0]; o.o.gen.H = r[1]; }
   else if (k === 'cam.g_sensor') { o.o.gen = Object.assign({}, GENERICA, o.o.gen); o.o.gen.sensor = v; }
   else if (k === 'cam.g_luz') { o.o.gen = Object.assign({}, GENERICA, o.o.gen); o.o.gen.luz = v; }
-  else if (k === 'obs.tipo') { const T = E.TIPOS_OBST[v]; Object.assign(o.o, { tipo: v, nombre: T.n }); if (o.o.alto === E.TIPOS_OBST[o.o.tipo]?.alto || true) o.o.alto = T.alto; }
+  else if (k === 'obs.tipo') { const T = E.TIPOS_OBST[v]; Object.assign(o.o, { tipo: v, nombre: T.n, alto: T.alto }); }
   else if (k === 'per.modelo') o.o.modelo = v; else if (k === 'veh.modelo') o.o.modelo = v;
   else if (k === 'plano.piso') P.plano.piso = v;
   else if (k === 'objetivo') { objetivo = v; vista.pedir(); return; }
@@ -203,7 +203,7 @@ pc.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (
   if (a === 'subirPlano') $('#fPlano').click();
   if (a === 'quitarPlano') { H.marcar(); P.plano.fondo = null; imagen = null; pintarTodo(); guardarLuego(); }
   if (a === 'escala') elegirHerr('escala');
-  if (a === 'gris') { H.marcar(); P.plano.fondo.gris = !P.plano.fondo.gris; pintarTodo(); guardarLuego(); }
+  if (a === 'colorPlano') { H.marcar(); const v = b.dataset.v; P.plano.fondo.gris = v === 'gris'; P.plano.fondo.negativo = v === 'negativo'; pintarTodo(); guardarLuego(); }
   if (a === 'herr') elegirHerr(b.dataset.v);
   if (a === 'nuevo') dlgNuevo(); if (a === 'ejemplo') accion('ejemplo');
   if (a === 'ampliar') vista.grande();
@@ -292,11 +292,11 @@ function panelCamaras() {
     <div class="sec"><h3>Cámaras <button class="btn-ico" data-a="herr" data-v="cam" data-tip="Poner otra cámara" data-tecla="C" aria-label="Poner otra cámara">${ico('mas')}</button></h3>${P.camaras.length ? `<div class="lista">${filas}</div>` : '<p class="nota">Todavía no hay cámaras. Con la herramienta Cámara (C) hacé clic en el plano.</p>'}</div>`; }
 function panelPlano() {
   const f = P.plano.fondo, pl = P.plano;
-  return `<div class="sec"><h3>Plano</h3>${campo('Ancho', 'plano.ancho', pl.ancho, 'm', { paso: .5 })}${campo('Largo', 'plano.alto', pl.alto, 'm', { paso: .5 })}
+  return `<div class="sec"><h3>Plano</h3>${f ? `<div class="dato"><span>Medidas (salen de la escala)</span><b>${m(pl.ancho, 1)} × ${m(pl.alto, 1)}</b></div>` : campo('Ancho', 'plano.ancho', pl.ancho, 'm', { paso: .5 }) + campo('Largo', 'plano.alto', pl.alto, 'm', { paso: .5 })}
     ${f ? `<div class="f"><span>Imagen</span><div class="ctl"><button class="btn sm" data-a="subirPlano">${ico('imagen')}Cambiar</button><button class="btn sm fant" data-a="quitarPlano">Quitar</button></div></div>
       <div class="f"><span>Escala</span><div class="ctl"><span class="nota num">1 m = ${n1(f.ppm, 1)} px</span><button class="btn sm" data-a="escala" style="margin-left:auto">${ico('escala')}Marcar</button></div></div>
       <div class="f"><span>Opacidad</span><div class="ctl">${rango('fondo.opac', f.opac ?? .85, 0.1, 1, 0.05, 'Opacidad')}</div></div>
-      <div class="f"><span>Color</span><div class="seg llena"><button data-a="gris" aria-pressed="${!f.gris}">Original</button><button data-a="gris" aria-pressed="${!!f.gris}">Gris</button></div></div>`
+      <div class="f"><span>Color</span><div class="seg llena"><button data-a="colorPlano" data-v="original" aria-pressed="${!f.gris && !f.negativo}">Original</button><button data-a="colorPlano" data-v="gris" aria-pressed="${!!f.gris && !f.negativo}">Gris</button><button data-a="colorPlano" data-v="negativo" aria-pressed="${!!f.negativo}" title="Para ver un plano de líneas en modo oscuro">Negativo</button></div></div>`
       : `<button class="btn sm" data-a="subirPlano">${ico('subir')}Subir el plano (imagen o PDF)</button><p class="nota">También podés arrastrar la imagen o el PDF arriba del plano. Después marcás la escala sobre algo que sepas cuánto mide.</p>`}</div>
     <div class="sec"><h3>Lo que se mira</h3><div class="chips">${[[1.6, 'Caras · 1,6 m'], [0.5, 'Patentes · 0,5 m'], [0, 'Piso']].map(([v, t]) => `<button class="chipb" data-a="analisis" data-v="${v}" aria-pressed="${P.analisis === v}">${t}</button>`).join('')}</div>
       ${campo('Altura', 'P.analisis', P.analisis, 'm')}<p class="nota">La cobertura, la zona ciega y las paredes que tapan se calculan a esta altura.</p></div>
