@@ -620,7 +620,7 @@ main.mherr{padding-bottom:16px}main.mherr .wrap{gap:12px}
 #infprint{display:none}
 @media print{html.imprime body > *:not(#infprint){display:none!important}html.imprime #infprint{display:block}html.imprime,html.imprime body{background:#fff!important}html.imprime .inf{box-shadow:none;border-radius:0;padding:0}html.imprime .inf-g{max-height:45mm}html.imprime .inf-t tr{break-inside:avoid}@page{margin:14mm}}
 </style>
-<script src="../../idiomas.js?v=2" data-app="ondi" data-v="3"></script>
+<script src="../../idiomas.js?v=2" data-app="ondi" data-v="4"></script>
 <script src="../../tema.js?v=2"></script>
 <script src="../../sonido.js?v=1"></script>
 </head>
@@ -1557,7 +1557,7 @@ function herrView() { if (S.htab === 'calor') S.htab = 'wifi';   // el mapa de c
   const tabs = `<div class="htabs" role="group" aria-label="Herramienta">${HTABS.map(([k, n, i]) => `<button data-htab="${k}" aria-pressed="${t === k}">${i}<span>${n}</span></button>`).join('')}</div>`;
   if (!P) return `<div class="wrap wide">${cab}${tabs}${scannerHero()}<div id="herbox" data-h="${t}"><div class="card empty">Cargando…</div></div></div>`;
   return `<div class="wrap wide">${cab}${tabs}<section class="hprod"><img src="../herr/${t}/icono.svg" alt="" width="44" height="44"><div class="hprod-t"><h2>${P.n}</h2><p>${P.d}</p></div>
-    <div class="hprod-b"><a class="btn hprod-baj" href="../${t}/" target="_blank" rel="noopener">${IC.bajar}<span>Usala sin internet</span></a><a class="btn ico" href="../herr/${t}/" target="_blank" rel="noopener" title="Abrir en una pestaña aparte" aria-label="Abrir ${P.n} en una pestaña aparte">${IC.afuera}</a></div></section>
+    <div class="hprod-b"><a class="btn hprod-baj" href="../${t}/" target="_blank" rel="noopener">${IC.bajar}<span>Usala sin internet</span></a><a class="btn ico" href="../herr/${t}/" target="_blank" rel="noopener" title="Abrir en una pestaña aparte" aria-label="Abrir en una pestaña aparte">${IC.afuera}</a></div></section>
     <iframe id="hfr" data-h="${t}" src="../herr/${t}/?en=ondi&amp;tema=${temaOscuro() ? 'oscuro' : 'claro'}" title="${P.n}" allow="fullscreen; clipboard-write"></iframe></div>`; }
 const herr = () => window.OndiHerr ? Promise.resolve() : (herr.p = herr.p || new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'herramientas.js?v=12'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }));
 function mountHerr() { if ($('#hfr')) { $('#main').classList.add('mherr'); herrAlto(); herrTema(); return; }
