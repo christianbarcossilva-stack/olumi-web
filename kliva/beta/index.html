@@ -2769,7 +2769,7 @@ forms.person = async (form, v) => {
   };
   const id = form.dataset.id;
   if (id) await S.api.patch(`/api/people/${id}`, body); else S.fresh = (await S.api.post('/api/people', body)).id;
-  await load('people', 'overview', 'schedules');
+  await load('people', 'overview', 'schedules', 'companies');
   sheet.close(); render(); toast(id ? 'Cambios guardados' : `${kindName(kind)}: agregado`);
 };
 
@@ -2783,7 +2783,7 @@ actions['face-clear'] = () => {
 actions['person-delete'] = async el => {
   if (!confirmed(el, 'Tocá de nuevo para eliminar')) return;
   await S.api.del(`/api/people/${el.dataset.id}`);
-  await load('people', 'overview');
+  await load('people', 'overview', 'companies');
   sheet.close(); render(); toast('Persona eliminada');
 };
 // ── Zonas ────────────────────────────────────────────────────────
@@ -2915,7 +2915,7 @@ actions['device-test'] = async el => {
 actions['device-delete'] = async el => {
   if (!confirmed(el, 'Tocá de nuevo para eliminar')) return;
   await S.api.del(`/api/devices/${el.dataset.id}`);
-  await load('devices', 'doors', 'levels', 'people', 'overview', 'notices');
+  await load('devices', 'doors', 'levels', 'people', 'overview', 'notices', 'companies');
   sheet.close(); render(); toast('Equipo eliminado');
 };
 actions['device-resync'] = async el => { await S.api.post(`/api/devices/${el.dataset.id}/resync`); toast('Reenvío en marcha'); };
@@ -2924,7 +2924,7 @@ forms.device = async (form, v) => {
   const body = { name: v.name, site_id: v.site_id, host: v.host, port: Number(v.port), username: v.username, ...(v.password && { password: v.password }) };
   if (id) await S.api.patch(`/api/devices/${id}`, { ...body, enabled: v.enabled });
   else await S.api.post('/api/devices', { ...body, brand: v.brand });
-  await load('devices', 'doors', 'overview');
+  await load('devices', 'doors', 'overview', 'companies');
   sheet.close(); render(); toast(id ? 'Cambios guardados' : 'Equipo agregado: conectando');
 };
 
@@ -3456,11 +3456,13 @@ settings.empresa = () => {
     <ul class="rows">${S.companies.map(c => html`<li><button class="row" type="button" data-action="client-open" data-id="${c.id}">
       <span class="badge">${icon('empresa')}</span><span class="row-main"><strong>${c.name}</strong><span>${count(c.areas.length, 'lugar', 'lugares')}, ${count(c.people, 'persona', 'personas')}</span></span>${icon('right')}</button></li>`)}</ul></section>`;
 };
+/** Los equipos de toda la instalación (la licencia es por instalación): no depende de qué empresa o lugar se esté mirando. */
+const allDevices = () => S.companies.reduce((n, c) => n + c.areas.reduce((m, a) => m + (a.devices ?? 0), 0), 0);
 settings.instalacion = () => { const l = S.license; return html`
   <section class="card flush"><div class="card-head"><h2>Usuarios de ${S.org}<small>La instaladora: ven todas las empresas</small></h2><button class="btn sm" type="button" data-action="user-new" data-company="">Agregar usuario</button></div>
     <ul class="rows" id="user-list" data-company="">${userRows(null)}</ul></section>
   <section class="card"><div class="card-head"><h2>Licencia</h2>${l.valid ? html`<span class="chip" data-tone="pass">${l.plan}</span>` : html`<span class="chip" data-tone="warn">${l.plan}</span>`}</div>
-    <dl class="facts">${l.customer ? html`<dt>Cliente</dt><dd>${l.customer}</dd>` : ''}<dt>Equipos</dt><dd>${S.devices.length} en uso de ${l.maxDevices} permitidos</dd>
+    <dl class="facts">${l.customer ? html`<dt>Cliente</dt><dd>${l.customer}</dd>` : ''}<dt>Equipos</dt><dd>${allDevices()} en uso de ${l.maxDevices} permitidos</dd>
       ${l.expires ? html`<dt>Vence</dt><dd>${dateFormat.format(l.expires)}</dd>` : ''}${l.valid ? '' : html`<dt>Estado</dt><dd>${l.note}</dd>`}</dl>
     ${isApp() ? '' : html`<form class="form" data-form="license"><label class="field"><span>Cargar una licencia</span><textarea name="key" class="mono" placeholder="Pegá acá la clave que recibiste" required></textarea></label>
       <p class="form-error" role="alert"></p><div class="form-actions"><button class="btn" type="submit">Cargar licencia</button></div></form>`}</section>`; };
@@ -3557,6 +3559,7 @@ actions['user-edit'] = el => userSheet(S.users.find(u => u.id === el.dataset.id)
 actions['user-delete'] = async el => {
   if (!confirmed(el, 'Tocá de nuevo para eliminar')) return;
   try { await S.api.del(`/api/users/${el.dataset.id}`); } catch (e) { disarm(el); return toast(failText(e), 'deny'); }
+  await load('companies').catch(() => {});
   sheet.close(); fillSettings(); toast('Usuario eliminado');
 };
 actions['user-reset2fa'] = async el => {
@@ -4019,7 +4022,7 @@ const visitEnd = () => { const d = new Date(); d.setHours(18, 0, 0, 0); return d
 actions['pin-new'] = () => { $('#sheet input[name="pin"]').value = String(100000 + crypto.getRandomValues(new Uint32Array(1))[0] % 900000); };
 actions['visit-out'] = async el => {
   try { await S.api.patch(`/api/people/${el.dataset.id}`, { active: false }); } catch (e) { return toast(failText(e), 'deny'); }
-  await load('people', 'overview');
+  await load('people', 'overview', 'companies');
   sheet.close(); render(); toast('Salida registrada: se da de baja en los equipos');
 };
 
@@ -4079,7 +4082,7 @@ async function importPreview(input) {
 }
 forms.import = async (form, v) => {
   const r = await S.api.post('/api/people/import', { rows: S.importRows, company_id: v.company_id || viewCompany()?.id });
-  await load('people', 'overview');
+  await load('people', 'overview', 'companies');
   render();
   if (!r.errors.length) { sheet.close(); return toast(`${count(r.added, 'persona cargada', 'personas cargadas')}`); }
   S.importRows = null; $('#import-go').hidden = true; // lo que entró ya está; para el resto hay que corregir la planilla y elegirla de nuevo
@@ -4107,7 +4110,7 @@ actions['device-people'] = async el => {
 forms['device-people'] = async (form, v) => {
   if (!v.refs?.length) throw new Error('Marcá al menos una persona');
   const r = await S.api.post(`/api/devices/${form.dataset.id}/people`, { refs: v.refs });
-  await load('people', 'levels', 'overview');
+  await load('people', 'levels', 'overview', 'companies');
   sheet.close(); render();
   toast(r.skipped.length ? `${count(r.added, 'persona traída', 'personas traídas')}; ${r.skipped.length} no: ${r.skipped[0].why}` : count(r.added, 'persona traída', 'personas traídas'), r.skipped.length ? 'deny' : undefined);
 };
