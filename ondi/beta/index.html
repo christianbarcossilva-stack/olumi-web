@@ -1041,7 +1041,7 @@ function simView() { const s = SIMS.find(x => x.id === S.sim);
   return `<div class="wrap"><div class="head"><div><h1>Simulación</h1><p>Clientes inventados para mostrar Ondi o practicar. No son clientes tuyos, no usan equipos reales y lo que cambies no se guarda.</p></div></div>
     <div class="clist">${SIMS.map(x => `<button class="cl" data-sim="${x.id}"><b>${esc(x.n)}</b><span class="muted" style="font-size:13.5px">${esc(x.d)}</span><span class="row"><span class="pill off">Simulación</span><span class="tag">${esc(x.r)}</span></span></button>`).join('')}</div></div>`; }
 async function mountSim() { const s = SIMS.find(x => x.id === S.sim), box = $('#maqbox'); if (!s || !box) return; box.innerHTML = CARGA();
-  const g = await simEscena(s.id); if (S.sim !== s.id || !$('#maqbox')) return; if (!g || !g.escena) { box.innerHTML = '<div class="empty">No se pudo abrir la simulación. Probá de nuevo.</div>'; return; }
+  const g = await simEscena(s.id); if (S.sim !== s.id || $('#maqbox') !== box) return;   // la pantalla se volvió a armar mientras tanto: sigue la pasada nueva, esta se deja if (!g || !g.escena) { box.innerHTML = '<div class="empty">No se pudo abrir la simulación. Probá de nuevo.</div>'; return; }
   // la documentación de la simulación (racks con sus equipos y conexiones) viene en la misma escena; se mira y se puede tocar, pero no se guarda
   const st = { id: 'sim:' + s.id, sim: true, org_id: null, name: s.n, data: { base: 'motor' } }; S.docPrev[st.id] = docCl(g); S.docT[st.id] = Date.now() + 1e12; S.doc = null;
   // en vivo de mentira: cada equipo de la maqueta responde (verde) salvo lo que tumba el simulacro de caída
@@ -1151,12 +1151,12 @@ function maqPresencia(st) { maqPresFin(); if (!SB.channel || !S.user) return nul
 function maqPresFin() { if (S.maqCh) { try { SB.removeChannel(S.maqCh); } catch (e) {} } S.maqCh = null; S.maqChSite = null; }
 const CARGA = (t = 'Cargando la maqueta', d = '') => `<div class="maqcarga" role="status" aria-live="polite"><b>${t}</b><div class="barra" aria-hidden="true"></div>${d ? `<small>${d}</small>` : ''}</div>`;
 // la barra de carga se va recién cuando el motor terminó de armar la escena (window.__maqueta), con un fundido
-function maqListo(f) { let n = 0; const mira = () => { const c = $('#maqbox .maqcarga'); if (!c || !f.isConnected) return; let ok = false; try { ok = !!(f.contentWindow && f.contentWindow.__maqueta); } catch (e) {} if (ok || ++n > 600) { requestAnimationFrame(() => requestAnimationFrame(() => { c.classList.add('fuera'); setTimeout(() => c.remove(), 400); })); return; } setTimeout(mira, 150); }; mira(); }
+function maqListo(f) { if (!f) return; let n = 0; const mira = () => { const c = $('#maqbox .maqcarga'); if (!c || !f.isConnected) return; let ok = false; try { ok = !!(f.contentWindow && f.contentWindow.__maqueta); } catch (e) {} if (ok || ++n > 600) { requestAnimationFrame(() => requestAnimationFrame(() => { c.classList.add('fuera'); setTimeout(() => c.remove(), 400); })); return; } setTimeout(mira, 150); }; mira(); }
 async function mountMaq() { const st = S.site, box = $('#maqbox'); if (!box) return; box.innerHTML = CARGA();
   const base = (st.data && st.data.base) || 'vacia';
   const [r, pl] = await Promise.all([SB.from('ondi_maquetas').select('data,updated_at').eq('org_id', st.org_id).eq('site_id', st.id).maybeSingle(),
     base === 'polo' ? Promise.resolve({ data: null }) : SB.from('ondi_planos').select('data').eq('org_id', st.org_id).eq('site_id', st.id).maybeSingle()]);
-  if (S.site !== st || !$('#maqbox')) return;
+  if (S.site !== st || $('#maqbox') !== box) return;   // la pantalla se volvió a armar mientras se leía (pasa al recargar): la maqueta la monta la pasada nueva, una sola vez
   // Si lo guardado no se pudo leer, el editor NO se abre: abrirlo vacío invita a dibujar encima, y al guardar eso pisaría la maqueta del cliente
   { const mal = [r.error, pl && pl.error].find(e => e && !faltaSQL(e));
     if (mal) { tecnico('maqueta', mal); MAQ = null; window.__ondiMaqueta = null; S.maqSave = 'No se pudo abrir la maqueta.'; const mb = $('#maqbar'); if (mb) mb.innerHTML = maqBar();
@@ -1207,7 +1207,7 @@ async function mountMaq() { const st = S.site, box = $('#maqbox'); if (!box) ret
   if (!(base === 'motor' || (data && data.motor === 1))) { let g = null;
     if (data) g = await maqPase(st, data, base);
     else if (base === 'generica' || base === 'polo') { try { g = await (await fetch(ESCENAS + (base === 'polo' ? 'sim-parque' : 'generica') + '.json')).json(); if (g && g.escena) g.escena.nombre = st.name; } catch (e) { g = null; } }
-    if (S.site !== st || !$('#maqbox')) return; window.__ondiMaqueta = MAQ; if (g === false) return; if (g && g.escena) { data = g; MAQ.state = g; } }
+    if (S.site !== st || $('#maqbox') !== box) return; window.__ondiMaqueta = MAQ; if (g === false) return; if (g && g.escena) { data = g; MAQ.state = g; } }
   { const mb = $('#maqbar'); if (mb) mb.innerHTML = maqBar(); }
   box.innerHTML = CARGA() + `<iframe id="maqframe" data-site="${esc(st.id)}" src="${MOTOR}" aria-label="Maqueta 3D de ${esc(st.name)}" allow="fullscreen"></iframe><button class="maqsalir" data-do="maqfull" title="Salir de pantalla completa" aria-label="Salir de pantalla completa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>`;
   maqListo($('#maqframe')); const s = $('#savest'); if (s) s.textContent = S.maqSave || 'Solo lectura.'; }
