@@ -285,7 +285,13 @@ respaldos() { tit "Respaldos"
   if [ -n "$r" ] && [ -f "$r/base.sql.gz" ]; then gzip -t "$r/base.sql.gz" 2>/dev/null && ok "el respaldo de la base se puede leer ($(du -h "$r/base.sql.gz" | cut -f1), $(zcat "$r/base.sql.gz" | grep -c '^COPY ') tablas; trae: $(ls "$r" | tr '\n' ' '))" || mal "el último respaldo de la base está dañado"
   else ojo "no encuentro el respaldo de la base (base.sql.gz) en ${r:-base/respaldos}"; fi
   dato "último respaldo automático: $(systemctl show ut-respaldo.service -p ExecMainStatus --value 2>/dev/null | sed 's/^0$/terminó bien/; s/^[1-9].*/terminó con error &/') · $(systemctl show ut-respaldo.service -p ExecMainExitTimestamp --value 2>/dev/null)"
-  [ -f "$RAIZ/comun/config/respaldo-fuera.env" ] && ok "copia fuera del servidor: configurada" || ojo "los respaldos están solo en este servidor: falta la copia fuera (si se rompe el disco, se pierde todo)"
+  local W=$RAIZ/comun/respaldo-fuera C=$RAIZ/comun/config
+  if [ -s "$C/respaldo-fuera.env" ]; then
+    if [ -s "$W/.ultimo" ]; then h=$(( ($(date +%s) - $(cat "$W/.ultimo")) / 3600 )); [ "$h" -lt 30 ] && ok "copia fuera del servidor (GitHub, cifrada): hace $h h, $(ls "$W"/20*.tar.age 2>/dev/null | wc -l) días guardados" || mal "la copia fuera del servidor no sale hace $h horas (probar: ut respaldo-fuera)"
+    else mal "la copia fuera del servidor está preparada pero todavía no salió ninguna (falta cargar la llave pública en GitHub; después: ut respaldo-fuera)"; fi
+    [ -f "$W/.sin-archivos" ] && ojo "las fotos y archivos subidos ya no entran en la copia de GitHub: hay que elegir otro destino para ellos"
+    [ -f "$C/respaldo-fuera.guardada" ] && ok "la llave que abre esos respaldos la tiene guardada el dueño" || ojo "falta que Christian guarde la llave que abre los respaldos de GitHub (ut respaldo-fuera llave): si el servidor se pierde, sin ella no se pueden leer"
+  else ojo "los respaldos están solo en este servidor: falta la copia fuera (si se rompe el disco, se pierde todo)"; fi
 }
 
 viejo() { tit "Lo que todavía depende del servidor viejo (HostGator)"

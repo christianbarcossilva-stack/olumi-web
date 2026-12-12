@@ -1,0 +1,83 @@
+#!/bin/bash
+# ut respaldo-fuera · la copia de los respaldos FUERA del servidor: cada noche, lo de ese día va cifrado a un depósito
+# privado de GitHub. Si el servidor se rompe o se pierde la cuenta de Hostinger, los datos siguen estando.
+#   ut respaldo-fuera preparar   instala lo necesario y crea las llaves. Muestra la llave PÚBLICA de acceso para cargarla en GitHub.
+#   ut respaldo-fuera            manda el respaldo de hoy (lo llama solo el respaldo de cada noche)
+#   ut respaldo-fuera probar     baja el último del depósito, lo abre y lo compara con el de acá
+#   ut respaldo-fuera llave      muestra la llave que ABRE los respaldos para que el dueño la guarde fuera del servidor
+# Dos llaves distintas:
+#   · la de acceso (respaldo-fuera.acceso): deja escribir SOLO en ese depósito. Vive acá. Su mitad pública se carga en GitHub.
+#   · la que abre (respaldo-fuera.abrir): sin ella nadie puede leer lo que hay en GitHub. Queda acá (para probar y restaurar)
+#     y una copia la guarda el dueño; si el servidor desaparece, esa copia es la única forma de abrir los respaldos.
+# En GitHub quedan los últimos 30 días y el del día 1 de cada mes (12 meses).
+set -euo pipefail
+RAIZ=${UT_RAIZ:-/srv/unitytech}; C=$RAIZ/comun/config; W=$RAIZ/comun/respaldo-fuera
+E=$C/respaldo-fuera.env; ACC=$C/respaldo-fuera.acceso; ABR=$C/respaldo-fuera.abrir; KH=$C/respaldo-fuera.github
+DEPOSITO=${UT_DEPOSITO:-git@github.com:christianbarcossilva-stack/unitytech-respaldos.git}
+export GIT_SSH_COMMAND="ssh -i $ACC -o IdentitiesOnly=yes -o UserKnownHostsFile=$KH -o StrictHostKeyChecking=yes -o ConnectTimeout=20"
+g() { git -C "$W" -c user.name="Servidor Unity Tech" -c user.email="servidor@unitytech.uy" "$@"; }
+listo() { [ -s "$E" ] && [ -s "$ACC" ] && [ -s "$ABR" ]; }
+
+preparar() {
+  mkdir -p "$C" "$W"; chmod 700 "$C" "$W"
+  command -v age >/dev/null || { DEBIAN_FRONTEND=noninteractive apt-get install -y -qq age >/dev/null 2>&1 || { echo "No pude instalar «age» (el cifrado)."; exit 1; }; }
+  command -v git >/dev/null || DEBIAN_FRONTEND=noninteractive apt-get install -y -qq git >/dev/null 2>&1
+  # la llave del propio GitHub, fija: así nadie puede hacerse pasar por GitHub en el camino
+  echo 'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl' > "$KH"
+  [ -s "$ACC" ] || { ssh-keygen -q -t ed25519 -N '' -C "respaldos de unitytech.uy ($(hostname))" -f "$ACC"; chmod 600 "$ACC"; }
+  [ -s "$ABR" ] || { age-keygen -o "$ABR" 2>/dev/null; chmod 600 "$ABR"; }
+  printf 'DEPOSITO=%s\nAGE_PUBLICA=%s\n' "$DEPOSITO" "$(age-keygen -y "$ABR")" > "$E"; chmod 600 "$E"
+  [ -d "$W/.git" ] || { git -C "$W" init -q -b main; g remote add origin "$DEPOSITO"; }
+  g remote set-url origin "$DEPOSITO"
+  echo "Listo en el servidor. Falta cargar esta llave PÚBLICA en GitHub, en el depósito, como «Deploy key» con permiso de escritura:"
+  echo; cat "$ACC.pub"; echo
+  echo "Después: ut respaldo-fuera   (manda el primero)   y   ut respaldo-fuera llave   (para que el dueño guarde la que abre)"
+}
+
+mandar() {
+  listo || { echo "La copia fuera del servidor no está preparada (ut respaldo-fuera preparar)."; exit 1; }
+  . "$E"
+  local hoy f t=$T n=0; hoy=$(date +%Y-%m-%d); f=$W/$hoy.tar.age
+  # lo último de cada producto que tenga respaldo
+  : > "$t/lista"
+  for d in "$RAIZ"/*/; do a=$(basename "$d"); [ "$a" = comun ] && continue; u=$(ls -1t "$d/respaldos" 2>/dev/null | head -1); [ -n "$u" ] && { echo "$a/respaldos/$u" >> "$t/lista"; n=$((n+1)); }; done
+  [ "$n" -gt 0 ] || { echo "No hay ningún respaldo para mandar."; exit 1; }
+  tar cf - -C "$RAIZ" -T "$t/lista" | age -r "$AGE_PUBLICA" -o "$t/paquete"
+  # GitHub no acepta archivos de más de 100 MB: si los archivos subidos (fotos) ya no entran, va todo menos ellos y se avisa
+  if [ "$(stat -c %s "$t/paquete")" -gt 90000000 ]; then
+    tar cf - -C "$RAIZ" --exclude='archivos.tar.gz' -T "$t/lista" | age -r "$AGE_PUBLICA" -o "$t/paquete"; date > "$W/.sin-archivos"
+    echo "OJO: las fotos y archivos subidos ya no entran en GitHub (más de 90 MB). Va todo lo demás; para los archivos hay que elegir otro destino."
+  else rm -f "$W/.sin-archivos"; fi
+  [ "$(stat -c %s "$t/paquete")" -gt 90000000 ] && { echo "El respaldo sin archivos también pasa los 90 MB: no entra en GitHub."; exit 1; }
+  # el día 1 de cada mes se empieza de cero (así el depósito no crece sin fin): quedan 30 días y los del día 1 de 12 meses
+  if [ "$(date +%d)" = 01 ] && [ -z "$(ls "$W"/"$hoy".tar.age 2>/dev/null)" ] && g rev-parse -q --verify HEAD >/dev/null 2>&1; then g checkout -q --orphan nuevo; g branch -D main >/dev/null 2>&1 || true; g branch -m main; fi
+  mv "$t/paquete" "$f"; sha256sum "$f" | cut -d' ' -f1 > "$W/$hoy.sha256"
+  find "$W" -maxdepth 1 -name '20??-??-??.*' ! -name '20??-??-01.*' -mtime +30 -delete
+  find "$W" -maxdepth 1 -name '20??-??-01.*' -mtime +370 -delete
+  printf '# Respaldos de Unity Tech\n\nCopia cifrada de cada noche del servidor de unitytech.uy. La escribe el servidor (`ut respaldo-fuera`); no tocar a mano.\nPara abrirlos hace falta la llave que guarda el dueño. Cómo restaurar: `servidor/propio/LEEME.md` del repositorio de las apps.\n\nÚltimo: %s\n' "$(date '+%d/%m/%Y %H:%M')" > "$W/LEEME.md"
+  g add -A; g commit -q -m "Respaldo del $hoy" || true
+  if g push -q -f origin main 2>"$t/err"; then date +%s > "$W/.ultimo"; echo "copia fuera del servidor: mandada ($(du -h "$f" | cut -f1), $n productos, quedan $(ls "$W"/20*.tar.age | wc -l) días en GitHub)"
+  else echo "NO pude mandar la copia a GitHub:"; tail -2 "$t/err" | cut -c1-200; exit 1; fi
+}
+
+probar() {
+  listo || { echo "No está preparada."; exit 1; }
+  local t=$T u
+  git clone -q --depth 1 "$(. "$E"; echo "$DEPOSITO")" "$t/r" 2>"$t/err" || { echo "No pude bajar el depósito:"; tail -2 "$t/err"; exit 1; }
+  u=$(ls -1 "$t/r"/20*.tar.age 2>/dev/null | sort | tail -1); [ -n "$u" ] || { echo "El depósito está vacío."; exit 1; }
+  echo "Último en GitHub: $(basename "$u") · $(du -h "$u" | cut -f1)"
+  [ "$(sha256sum "$u" | cut -d' ' -f1)" = "$(cat "${u%.tar.age}.sha256")" ] && echo "  bien   llegó entero (la suma coincide)" || { echo "  FALLA  la suma no coincide"; exit 1; }
+  age -d -i "$ABR" "$u" | tar tf - > "$t/adentro" 2>/dev/null && echo "  bien   se abre con la llave: $(wc -l < "$t/adentro") archivos adentro ($(grep -c 'base.sql.gz$' "$t/adentro") copia de la base)" || { echo "  FALLA  no se pudo abrir"; exit 1; }
+}
+
+llave() {
+  [ -s "$ABR" ] || { echo "No hay llave (ut respaldo-fuera preparar)."; exit 1; }
+  echo "Esta es la llave que ABRE los respaldos que están en GitHub. Guardala en tu gestor de contraseñas (o en un lugar seguro fuera"
+  echo "de este servidor). Si el servidor se pierde, sin esta llave los respaldos de GitHub no se pueden leer. No se la pases a nadie."
+  echo; grep -v '^#' "$ABR"; echo
+  read -r -p "Cuando la tengas guardada, escribí GUARDADA y Enter: " r || true
+  if [ "${r:-}" = GUARDADA ]; then date > "$C/respaldo-fuera.guardada"; clear 2>/dev/null || true; echo "Anotado: el dueño guardó la llave el $(date '+%d/%m/%Y')."; else echo "No quedó anotado. Cuando la guardes: ut respaldo-fuera llave"; fi
+}
+
+mkdir -p "$RAIZ/comun/tmp"; T=$(mktemp -d -p "$RAIZ/comun/tmp" fuera-XXXXXX); trap 'rm -rf "$T"' EXIT
+case "${1:-mandar}" in preparar) preparar;; mandar) mandar;; probar) probar;; llave) llave;; *) sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//';; esac

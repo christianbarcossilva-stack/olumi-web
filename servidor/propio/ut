@@ -4,6 +4,7 @@
 #   ut publicar             trae ya la última versión de las webs y las apps
 #   ut volver <producto>    vuelve ese producto a la versión de antes
 #   ut respaldar [producto] saca un respaldo ahora (de uno o de todos)
+#   ut respaldo-fuera [preparar|probar|llave]  la copia de los respaldos fuera del servidor (cifrada, a un depósito privado de GitHub)
 #   ut dns                  a dónde apunta hoy cada dirección de unitytech.uy
 #   ut candado              saca el certificado (https) cuando el dominio ya apunta a este servidor
 #   ut revisar [parte]      revisa que todo esté completo y sano, sin cambiar nada (sistema, red, web, base, permisos, funciones, correo, pedidos, respaldos, viejo)
@@ -46,10 +47,10 @@ case "${1:-estado}" in
   actualizar) T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
     curl -fsSL "https://github.com/christianbarcossilva-stack/olumi-web/archive/refs/heads/main.tar.gz" | tar xz -C "$T" --strip-components=3 --wildcards '*/servidor/propio/*' \
       || { echo "No pude bajar la última versión; no cambié nada."; exit 1; }
-    for f in ut ut-publicar ut-nginx ut-revisar ut-salud; do [ -s "$T/$f" ] && bash -n "$T/$f" || { echo "$f vino mal; no cambié nada."; exit 1; }; done
+    for f in ut ut-publicar ut-nginx ut-revisar ut-salud ut-respaldo-fuera; do [ -s "$T/$f" ] && bash -n "$T/$f" || { echo "$f vino mal; no cambié nada."; exit 1; }; done
     n=0; YO=0; cmp -s "$T/ut" "$RAIZ/comun/bin/ut" || YO=1
     poner() { cmp -s "$1" "$2" && return 0; install -m "$3" "$1" "$2.nuevo" && mv "$2.nuevo" "$2" && echo "actualizada: ${2#$RAIZ/}" && n=$((n+1)); }
-    for f in ut ut-publicar ut-nginx ut-revisar ut-salud; do poner "$T/$f" "$RAIZ/comun/bin/$f" 755; done
+    for f in ut ut-publicar ut-nginx ut-revisar ut-salud ut-respaldo-fuera; do poner "$T/$f" "$RAIZ/comun/bin/$f" 755; done
     if [ -d "$RAIZ/base/stack" ]; then
       for f in "$T"/base/*.sh; do if [ -f "$f" ] && bash -n "$f" 2>/dev/null; then poner "$f" "$RAIZ/base/$(basename "$f")" 700; fi; done
       for f in "$T"/base/*.sql "$T"/base/*.huella "$T"/base/*.yml; do if [ -f "$f" ]; then poner "$f" "$RAIZ/base/$(basename "$f")" 600; fi; done
@@ -63,7 +64,11 @@ case "${1:-estado}" in
     [ "$n" = 0 ] && echo "Ya estaba todo al día." || echo "Listo: $n archivos al día. Las funciones de la base se actualizan aparte: base/funciones.sh";;
   volver) a=${2:?Decí qué producto: ut volver olumi}; d="$RAIZ/$a/sitio"; [ -d "$d.anterior" ] || { echo "No hay versión de antes de $a."; exit 1; }
     mv "$d" "$d.cambio" && mv "$d.anterior" "$d" && mv "$d.cambio" "$d.anterior"; echo "$a volvió a la versión de antes. La próxima publicación trae otra vez la última.";;
-  respaldar) if [ -n "${2:-}" ]; then respaldar "$2"; else f=0; for a in $(productos); do respaldar "$a" || f=1; done; exit $f; fi;;
+  respaldar) if [ -n "${2:-}" ]; then respaldar "$2"; else f=0; for a in $(productos); do respaldar "$a" || f=1; done
+      # la copia fuera del servidor, si está preparada (ut respaldo-fuera preparar)
+      if [ -s "$RAIZ/comun/config/respaldo-fuera.env" ]; then "$RAIZ/comun/bin/ut-respaldo-fuera" || f=1; fi
+      exit $f; fi;;
+  respaldo-fuera) exec "$RAIZ/comun/bin/ut-respaldo-fuera" "${2:-mandar}";;
   dns) yo=$(hostname -I | awk '{print $1}'); echo "Este servidor: $yo"
     for h in unitytech.uy www.unitytech.uy n8n.unitytech.uy; do ip=$(dig +short +time=4 @ns1.anteldata.com.uy "$h" A 2>/dev/null | tail -1); printf '%-22s %-16s %s\n' "$h" "${ip:-sin dato}" "$([ "$ip" = "$yo" ] && echo 'acá' || echo 'en otro servidor')"; done;;
   candado) DOM=unitytech.uy; mkdir -p "$RAIZ/comun/acme"; "$RAIZ/comun/bin/ut-nginx" >/dev/null
@@ -100,5 +105,5 @@ case "${1:-estado}" in
     unset v l
     echo "$k guardada ($(date '+%H:%M')). Reinicio las funciones…"
     ( cd "$RAIZ/base/stack" && docker compose up -d --force-recreate functions >/dev/null 2>&1 ) && echo "Listo." || echo "No pude reiniciar las funciones: correr base/funciones.sh";;
-  *) sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//';;
+  *) sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//';;
 esac

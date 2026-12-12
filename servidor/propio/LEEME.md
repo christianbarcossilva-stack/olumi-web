@@ -38,6 +38,9 @@ Adentro de cada producto, siempre lo mismo:
 | `ut candado` | Saca el certificado (https) cuando el dominio ya apunta a este servidor. Se renueva solo. |
 | `ut revisar` | Revisa que todo esté completo y sano, sin cambiar nada: una línea por punto (bien / OJO / FALTA). `ut revisar base`, `permisos`, `funciones`, `correo`, `pedidos`, `respaldos`, `red`, `sistema`, `web` o `viejo` revisa una sola parte. |
 | `ut actualizar` | Trae las herramientas (`ut`, `ut-publicar`, `ut-nginx`, `ut-revisar`, `sitio.inc` y las de la base) de la última versión. |
+| `ut salud` | Cuidados del sistema: memoria de reserva, tope a los registros, ssh solo con llave. Se puede repetir. |
+| `ut respaldo-fuera` | La copia de los respaldos **fuera del servidor**: cifrada, a un depósito privado de GitHub (sale sola después del respaldo de cada noche). `preparar` la instala, `probar` baja la última y la abre, `llave` muestra la llave que abre los respaldos para que el dueño la guarde. |
+| `ut viejo` | Abre la conexión con el servidor viejo (HostGator) con su contraseña, una vez; dura 8 horas. |
 | `ut clave NOMBRE` | Carga una clave de las funciones sin mostrarla. `ut clave` dice cuáles faltan. `SMTP_PASS` prende también los correos de las cuentas. |
 
 ## Reglas para que escale
