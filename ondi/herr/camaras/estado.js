@@ -44,8 +44,8 @@ export function proyectoEjemplo() {
   const C = (o) => { const c = camaraNueva(P, o.x, o.y); Object.assign(c, o); P.camaras.push(c); return c; };
   C({ nombre: 'CAM 1 · Portón', x: 18.5, y: 21.3, alto: 3.2, rumbo: 90, incl: 24, modelo: 'hik-2043g2-i', f: 4 });
   C({ nombre: 'CAM 2 · Estacionamiento', x: 35.5, y: 21.6, alto: 4.5, rumbo: 160, incl: 17, modelo: 'dahua-hfw2441s-s', f: 2.8 });
-  C({ nombre: 'CAM 3 · Pasillo', x: 4.4, y: 3.4, alto: 4.2, rumbo: 22, incl: 18, modelo: 'hik-2386g2-iu', f: 2.8 });
-  C({ nombre: 'CAM 4 · Entrada de vehículos', x: 46.5, y: 22, alto: 3.5, rumbo: 139, incl: 14, modelo: 'hik-2643g2-izs', f: 6 });
+  C({ nombre: 'CAM 3 · Pasillo', x: 4.4, y: 3.4, alto: 4.2, rumbo: 45, incl: 15, modelo: 'hik-2386g2-iu', f: 4 });   // en la esquina, a lo largo de la diagonal: las paredes de al lado quedan afuera
+  C({ nombre: 'CAM 4 · Entrada de vehículos', x: 46.5, y: 22, alto: 3.5, rumbo: 146, incl: 22, modelo: 'hik-2643g2-izs', f: 6 });   // la patente de la camioneta, bien adentro de la imagen
   C({ nombre: 'CAM 5 · Oficina', x: 4.5, y: 20.6, alto: 2.7, rumbo: -38, incl: 25, modelo: 'unv-3614sb-adf-km-i0', f: 2.8 });
   P.sig.cam = 6;
   const Pe = (x, y, rumbo, modelo, pose) => P.personas.push({ id: nid('h'), nombre: 'Persona ' + P.sig.per++, x, y, rumbo, modelo, pose });
