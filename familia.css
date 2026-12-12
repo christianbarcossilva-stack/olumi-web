@@ -266,14 +266,18 @@ a.chip:hover{background:var(--fill-2)}
   .lnav .wrap{height:50px}
   .gnav .wrap{gap:18px}
 }
+/* la barra global en pantallas angostas lleva las páginas; los atajos a secciones de la portada salen cuando ya no entran, así ninguno
+   queda cortado contra el borde (con «Descargas» en la barra, «Contacto» se cortaba en el teléfono). Contacto sigue en el pie. */
+@media (max-width:600px){.gnav a[href="#nosotros"]{display:none}}
+@media (max-width:460px){.gnav a[href$="#contacto"],.gnav .sp{display:none}}
 @media (max-width:430px){
   .gnav .wrap{gap:15px}
-  .gnav a[href="#nosotros"]{display:none}
   .stage{border-radius:var(--r)}
   .facts{grid-template-columns:minmax(0,1fr)}
   .mac{padding:5px;border-radius:12px}.mac .bar{height:18px;gap:5px;padding:0 6px 2px}.mac .bar i{width:7px;height:7px}.mac img{border-radius:7px}
   .hero .cta .btn{width:100%}
 }
+@media (max-width:340px){.gnav .wrap{gap:11px}}
 
 /* selector de idioma del pie (webs) */
 .fidioma{appearance:none;-webkit-appearance:none;background:transparent;color:inherit;font:inherit;font-size:13px;border:1px solid var(--line);border-radius:999px;padding:5px 12px;cursor:pointer}
