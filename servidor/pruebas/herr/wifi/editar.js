@@ -71,10 +71,12 @@ im.save(${JSON.stringify(png)}); im.save(${JSON.stringify(pdf)})`]);
   // ---- otro piso ----
   const abajo = await p.evaluate(() => OW.valorEnPred(6, 15));
   await p.click('[data-a="piso+"]'); await espera(300); await p.keyboard.press('a'); await clic(6, 15); await p.keyboard.press('v');
-  await p.click('#pisos button[data-piso]'); await p.waitForFunction(() => OW.E.calc && OW.E.calc.aps.some(a => !a.propio), null, { timeout: 10000 });
-  await p.waitForFunction(() => OW.calor && OW.calor.listo && OW.calor.pred.some(c => !c.ap.propio), null, { timeout: 15000 });
+  ok('agregar un AP en el piso nuevo', await p.evaluate(() => OW.pisoActual().aps.length === 1 && OW.E.p.pisos.length === 2));
+  await p.click('#pisos button[data-piso]'); await p.waitForFunction(() => OW.E.calc && OW.E.calc.piso === OW.pisoActual().id && OW.E.calc.aps.some(a => !a.propio), null, { timeout: 10000 });
+  await p.waitForFunction(() => OW.calor && OW.calor.piso === OW.pisoActual().id && OW.calor.listo && OW.calor.pred.some(c => !c.ap.propio), null, { timeout: 15000 });
   const conArriba = await p.evaluate(() => OW.valorEnPred(6, 15)), llega = await p.evaluate(() => { const c = OW.calor.pred.find(c => !c.ap.propio), r = OW.calor.rej, i = Math.floor((6 - r.x0) / r.res), j = Math.floor((15 - r.y0) / r.res); return c.r[j * r.nx + i]; });
-  ok('un AP en el piso de arriba llega con la pérdida de la losa (ITU-R P.1238: 14 dB en 2,4 GHz)', conArriba >= abajo && llega < -30 && llega > -80, `abajo ${abajo.toFixed(1)} dBm; el de arriba llega con ${llega.toFixed(1)} dBm`);
+  // (el plan de canales puede cambiar el canal de los de abajo al sumar el de arriba: eso mueve unas décimas de dB)
+  ok('un AP en el piso de arriba llega con la pérdida de la losa (ITU-R P.1238: 14 dB en 2,4 GHz)', conArriba >= abajo - .5 && llega < -45 && llega > -70, `abajo ${abajo.toFixed(2)} → ${conArriba.toFixed(2)} dBm; el de arriba llega con ${llega.toFixed(1)} dBm`);
   // ---- PDF ----
   await p.click('#pisos button[data-piso]:nth-child(2)'); await espera(200);
   await p.setInputFiles('#archPlano', pdf); await p.waitForFunction(() => { const pi = OW.pisoActual(); return pi.plano && OW.E.imgs[pi.plano.img]; }, null, { timeout: 20000 });
