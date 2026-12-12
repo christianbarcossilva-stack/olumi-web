@@ -89,7 +89,7 @@ export function crearMotor(canvas, o = {}) {
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(38, 1, 0.5, 6000);
   // el resplandor va en la compu; en el celular queda apagado por ahora (pesa), y ?post=0 o ?post=1 lo fuerzan
   const qp = new URLSearchParams(location.search).get('post'), post = qp === '0' || o.captura ? null : (qp === '1' || !tactil) ? crearPost(renderer) : null;
-  const pmrem = new THREE.PMREMGenerator(renderer); const envSala = scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture; let envCielo = null;
+  let pmrem = new THREE.PMREMGenerator(renderer), envSala = scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture, envCielo = null;
   const hemi = new THREE.HemisphereLight(), sol = new THREE.DirectionalLight(); scene.add(hemi, sol, sol.target);
   sol.castShadow = true; { const s = o.sombra || (tactil ? 2048 : 4096); sol.shadow.mapSize.set(s, s); } sol.shadow.bias = -0.0004; sol.shadow.normalBias = 0.05;
   scene.background = new THREE.Color(); scene.fog = new THREE.Fog(0, 900, 3200);
@@ -141,6 +141,12 @@ export function crearMotor(canvas, o = {}) {
     // de día el reflejo de chapas y vidrios es el del cielo de la maqueta (no el de una sala de estudio); de noche queda el reflejo tenue de antes
     if (t === 'claro') { const uu = THREE.UniformsUtils.clone(cieloU); uu.alto.value.lerp(uu.hor.value, 0.72); /* cielo más pálido para alumbrar: si no, las sombras quedan azules */ const s = new THREE.Scene(), c2 = new THREE.Mesh(cielo.geometry, new THREE.ShaderMaterial({ uniforms: uu, vertexShader: CIELO_VS, fragmentShader: CIELO_FS, side: THREE.BackSide, depthWrite: false, depthTest: false, fog: false })), ps = new THREE.Mesh(new THREE.CircleGeometry(90, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xa9a59b })); c2.scale.setScalar(60); c2.renderOrder = -10; ps.position.y = -2; s.add(c2, ps); if (envCielo) envCielo.dispose(); envCielo = pmrem.fromScene(s, 0.035, 0.1, 400).texture; scene.environment = envCielo; ps.geometry.dispose(); ps.material.dispose(); c2.material.dispose(); } else scene.environment = envSala;
     document.documentElement.dataset.tema = t; motor.dirty = true; if (!soloLuz) motor.alTema.forEach(f => f(t)); };
+  // Si el navegador le saca el contexto WebGL a la pestaña y después se lo devuelve (pasa en celulares al cambiar de app, o con poca memoria), three vuelve a subir
+  // solo las geometrías y las texturas, pero el reflejo del ambiente —que se había dibujado en la placa de video— queda vacío y las chapas y los vidrios se ven negros:
+  // se arma de nuevo (el de la sala y, con ponerTema, el del cielo de día) y se vuelve a dibujar.
+  canvas.addEventListener('webglcontextrestored', () => { try { pmrem.dispose(); } catch (e) {}
+    try { pmrem = new THREE.PMREMGenerator(renderer); envSala = pmrem.fromScene(new RoomEnvironment(), 0.04).texture; envCielo = null; motor.ponerTema(motor.tema, true); } catch (e) { console.warn('[motor] no se pudo rearmar el reflejo del ambiente', e); }
+    motor.dirty = true; });
 
   // rayos: punto del piso bajo el mouse y piezas tocadas
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), piso = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
