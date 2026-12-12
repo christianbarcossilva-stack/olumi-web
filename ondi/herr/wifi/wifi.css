@@ -76,7 +76,9 @@ a { color: var(--accent-ink) }
 .selv::after { content: ""; position: absolute; right: 11px; top: 13px; width: 6px; height: 6px; border-right: 1.6px solid var(--muted); border-bottom: 1.6px solid var(--muted); transform: rotate(45deg); pointer-events: none }
 .chip { display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 11px; border: 1px solid var(--line); border-radius: 15px; background: var(--campo); color: var(--ink2); font-weight: 600; white-space: nowrap; flex: none }
 .chip:hover { border-color: var(--line2) }
-a.chip { text-decoration: none } .chip .i { width: 16px; height: 16px }
+/* «Usala sin internet»: el mismo botón que en Ondi Cámaras */
+.btn.bajar-app { height: 32px; padding: 0 12px; border-color: color-mix(in srgb, var(--accent) 45%, var(--line2)); color: var(--accent-ink); font-weight: 500; text-decoration: none; flex: none }
+.btn.bajar-app:hover { border-color: var(--accent); background: var(--accent-soft) }
 .punto { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex: none }
 .punto.ok { background: var(--ok) } .punto.warn { background: #E0A800 } .punto.no { background: var(--crit) }
 .temas { display: flex; align-items: center; flex: none }
@@ -268,10 +270,11 @@ dialog.dlg::backdrop { background: rgba(8,10,12,.45) }
 /* ---------- tableta ---------- */
 /* la barra de arriba no se encima ni se sale en ningún ancho: lo que sobra se va achicando de a poco
    (lo que se esconde sigue a mano: «Usala sin internet» en el menú del proyecto, Ondi Scanner en la herramienta Medir) */
-@media (max-width: 1599px) { .bajar-app span { display: none } .bajar-app { padding: 0 8px } }
+@media (max-width: 1599px) { .barra { gap: 6px } }
+@media (max-width: 1379px) { .btn.bajar-app span { display: none } .btn.bajar-app { padding: 0 8px } }
 @media (max-width: 1439px) { #scannerTxt { display: none } .chip { padding: 0 10px } }
 @media (min-width: 761px) { .proy { min-width: 120px } }
-@media (max-width: 1240px) { .seg button { padding: 0 8px } .ghz { display: none } .proy { max-width: 180px } .ocultable, .temas .ut-tema-auto { display: none } }
+@media (max-width: 1240px) { .seg button { padding: 0 8px } .ghz { display: none } .proy { max-width: 180px } .ocultable { display: none } }
 @media (max-width: 1100px) {
   .marca b, .marca + .div { display: none }
   .proy { max-width: 150px }

@@ -184,7 +184,7 @@ function componer() {
       let al = 255; if ((tipo === 'senal' || tipo === 'segunda') && v < -85) al = Math.round(255 * clamp((v + 95) / 10, 0, 1)); if (alfa) al = Math.round(al * alfa[k]);
       d[4 * k] = c[0]; d[4 * k + 1] = c[1]; d[4 * k + 2] = c[2]; d[4 * k + 3] = al; }
     x.putImageData(id, 0, 0); }
-  OW.calor = { piso: pi.id, img, rej, iso: V && (tipo === 'senal' || tipo === 'segunda') ? M.isolinea(rej, V, req.senal) : null, V, tipo, fuente, pred: predC, med: medC, listo: predListo };
+  OW.calor = { piso: pi.id, img, rej, iso: V && (tipo === 'senal' || tipo === 'segunda') ? M.isolineas(rej, V, req.senal) : null, V, tipo, fuente, pred: predC, med: medC, listo: predListo };
   // cuánto de cada zona cumple lo que pide (con lo que se está viendo: predicho o medido)
   OW.cumplimiento = {}; const src = fuente === 'med' ? medC : predC;
   if (src.length && pi.zonas.length) { const porReq = {}; // un «cumple» por requisito, no por zona
@@ -573,7 +573,7 @@ function panelMedir() {
       <li>${so === 'mac' ? 'Abrí el zip y después Ondi Scanner. Si la Mac dice que no se puede abrir, andá a Configuración del Sistema › Privacidad y seguridad y tocá «Abrir igual».' : 'Abrilo. Si Windows avisa, tocá «Más información» › «Ejecutar de todas formas».'}</li>
       <li>Arriba a la derecha de Ondi Scanner tocá «Ondi web» y poné acá el código de 6 números.</li></ol>
       <div class="btns"><button class="btn" data-a="buscarScanner">Ya lo abrí, buscar de nuevo</button></div></div>`; }
-  if (!st.emparejado) return h + `<p>Ondi Scanner está abierto en esta compu. Poné el código de 6 números que aparece en su botón «Ondi web».</p>
+  if (!st.emparejado) return h + `<p>${OW.codigoCambio() && !OW.S.codigoProbado ? 'El código de Ondi Scanner cambió. Poné el que aparece ahora en su botón «Ondi web».' : 'Ondi Scanner está abierto en esta compu. Poné el código de 6 números que aparece en su botón «Ondi web».'}</p>
     <form class="codigo" data-f="codigo"><input id="codigo" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="000000" aria-label="Código de Ondi Scanner"><button class="btn pri">Conectar</button></form></div>`;
   // conectado
   h += `<div class="datos"><span>Programa</span><b>${esc(st.programa || 'Ondi Scanner')}</b><span>Compu</span><b>${esc([st.equipo, st.so].filter(Boolean).join(' · '))}</b>${L && L.adaptador ? `<span>Placa wifi</span><b title="${esc(L.adaptador)}">${esc(L.adaptador.length > 28 ? L.adaptador.slice(0, 27) + '…' : L.adaptador)}</b>` : ''}</div>`;
@@ -601,8 +601,13 @@ function avisosLectura(L) {
 OW.pintarMedicion = () => { pintarPanelLuego(); pintarCartel(); pintarHerr(); };
 OW.pintarScanner = function () {
   const st = OW.S.est, p = $('#scannerPunto'), t = $('#scannerTxt'), L = OW.S.ult;
-  const estado = !st ? ['', 'Ondi Scanner'] : !st.abierto ? ['no', 'Sin Ondi Scanner'] : !st.emparejado ? ['warn', 'Conectar Ondi Scanner'] : L && L.permiso ? ['warn', 'Ondi Scanner: falta permiso'] : ['ok', 'Ondi Scanner'];
-  p.className = 'punto ' + estado[0]; t.textContent = estado[1]; pintarPanelLuego();
+  // sin el programa abierto no es un error (para predecir no hace falta): punto gris. Rojo solo si algo falla de verdad.
+  const estado = !st || !st.abierto ? ['', 'Medir con Ondi Scanner', 'Ondi Scanner lee el wifi de esta compu para medir caminando. Para predecir no hace falta.']
+    : !st.emparejado ? (OW.S.codigoProbado ? ['no', 'Código incorrecto', 'Ese código no es: miralo en el botón «Ondi web» de Ondi Scanner.'] : OW.codigoCambio() ? ['no', 'El código cambió', 'El código de Ondi Scanner cambió: ponelo de nuevo para medir.'] : ['warn', 'Conectar Ondi Scanner', 'Ondi Scanner está abierto: poné su código de 6 números para medir.'])
+    : L && L.permiso === 'ubicacion' ? ['no', 'Falta permiso', 'El sistema no deja que Ondi Scanner vea las redes: tocá para ver cómo darle permiso.']
+    : L && (L.permiso === 'oculto' || L.sinNombres) ? ['no', 'Redes ocultas', 'La Mac esconde los nombres de las redes: tocá para ver qué hacer.']
+    : ['ok', 'Ondi Scanner', 'Ondi Scanner conectado: listo para medir.'];
+  p.className = 'punto ' + estado[0]; t.textContent = estado[1]; $('#scannerChip').title = estado[2]; pintarPanelLuego();
 };
 
 /* ======================================================================
@@ -660,7 +665,7 @@ function abrirMenu(boton, items) {
 }
 const MENU_PROY = () => [['proyectos', 'carpeta', 'Mis proyectos…'], ['nuevo', 'nuevo', 'Proyecto nuevo'], ['abrirArchivo', 'subir', 'Abrir un archivo .ondiwifi…'], '-', ['exportar', 'bajar', 'Bajar el proyecto (.ondiwifi)', OW.mac ? '⌘S' : 'Ctrl+S'], ['png', 'imagen', 'Bajar la imagen del mapa (PNG)'], '-', ['subirPlano', 'plano', 'Subir o cambiar el plano…'], ['ejemplo', 'ejemplo', 'Abrir el ejemplo'], '-', ['fuentes', 'libro', 'De dónde salen los números'], ['atajos', 'teclado', 'Atajos de teclado', '?']].concat(EN_PROGRAMA ? [] : ['-', ['bajarApp', 'bajar', 'Usala sin internet: bajar Ondi Wifi']]);
 // adentro del programa no se ofrece bajarlo; la página de descarga de Ondi Wifi la arma el comando (igual que la de Ondi Cámaras)
-const EN_PROGRAMA = !!window.__ondiUI; let URL_BAJAR_APP = '../../wifi/#bajar';
+const EN_PROGRAMA = !!window.__ondiUI, URL_BAJAR_APP = '../../wifi/#bajar';
 OW.mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 
 /* ---------- diálogos ---------- */
@@ -801,7 +806,7 @@ function iniciarEventos() {
     else if (b.dataset.ir) { const [x, y] = b.dataset.ir.split(',').map(Number); if (x === x) { const v = OW.vista(), [px, py] = OW.aPantalla(x, y); const r = $('#cv').getBoundingClientRect(); v.ox += r.width / 2 - px; v.oy += r.height / 2 - py; E.capas.medidos = true; OW.redibujar(); } } });
   panel.addEventListener('change', e => { const el = e.target; if (el.dataset.c) controles(el); else if (el.dataset.capa) { E.capas[el.dataset.capa] = el.checked; ls.set('ondi.wifi.capas', JSON.stringify(E.capas)); OW.redibujar(); } });
   panel.addEventListener('input', e => { const el = e.target; if (el.dataset.opac) { E.capas[el.dataset.opac] = +el.value; ls.set('ondi.wifi.capas', JSON.stringify(E.capas)); OW.redibujar(); } });
-  panel.addEventListener('submit', async e => { e.preventDefault(); if (e.target.dataset.f === 'codigo') { const c = $('#codigo').value; const st = await OW.puente().emparejar(c); OW.S.est = st; OW.pintarScanner(); if (st.emparejado) { sonar('listo'); OW.toast('Ondi Scanner conectado.'); OW.probarLectura(); } else { sonar('no'); OW.toast('Ese código no es: miralo en el botón «Ondi web» de Ondi Scanner.'); } } });
+  panel.addEventListener('submit', async e => { e.preventDefault(); if (e.target.dataset.f === 'codigo') { const c = $('#codigo').value; const st = await OW.puente().emparejar(c); OW.S.est = st; OW.S.codigoProbado = !!st.abierto && !st.emparejado; if (st.emparejado) OW.S.codigoMal = false; OW.pintarScanner(); if (st.emparejado) { sonar('listo'); OW.toast('Ondi Scanner conectado.'); OW.probarLectura(); } else { sonar('no'); OW.toast('Ese código no es: miralo en el botón «Ondi web» de Ondi Scanner.'); } } });
   $('#cartel').addEventListener('submit', e => { e.preventDefault(); aplicarEscala(parseFloat(String($('#escalaM').value).replace(',', '.'))); });
   $('#cartel').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) acciones(b.dataset.a, b); });
   $('#vacio').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) acciones(b.dataset.a, b); });
@@ -842,10 +847,8 @@ let tToast = 0; OW.toast = function (t) { let el = $('.toast'); if (!el) { el = 
    ====================================================================== */
 async function arrancar() {
   // el interruptor de día y noche va solo afuera de Ondi web (adentro manda el tema de Ondi)
-  if (!EMBEBIDO) $('.temas').innerHTML = '<ut-tema clave="ondi.herr.tema" auto chico></ut-tema>';
+  if (!EMBEBIDO) $('.temas').innerHTML = '<ut-tema clave="ondi.herr.tema" chico></ut-tema>'; // sin «Auto»: la misma clave que Ondi Cámaras
   $('#bajarApp').hidden = EMBEBIDO || EN_PROGRAMA; // en Ondi web va en el menú del proyecto
-  // mientras no esté la página de Ondi Wifi, la de Ondi Scanner (es el mismo programa y trae Ondi Wifi adentro)
-  if (!EN_PROGRAMA) fetch(URL_BAJAR_APP.split('#')[0], { method: 'HEAD', cache: 'no-store' }).then(r => { if (!r.ok) { URL_BAJAR_APP = '../../scanner/'; $('#bajarApp').href = URL_BAJAR_APP; } }).catch(() => {});
   E.mat = ls.get('ondi.wifi.mat') || 'ladrillo'; E.modelo = D.MODELOS[ls.get('ondi.wifi.modelo')] ? ls.get('ondi.wifi.modelo') : D.MODELO_INICIAL;
   iniciarMotor(); OW.lienzoIniciar(); iniciarEventos();
   await OW.BD.probar();
