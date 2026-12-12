@@ -562,7 +562,7 @@ th{font-size:12.5px}
 #g3d{position:fixed;inset:0;z-index:9000;background:rgba(10,14,18,.5);display:grid;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}#g3d iframe{width:100%;height:100%;border:0;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.4);background:#e6ebee}@media (max-width:640px){#g3d{padding:0}#g3d iframe{border-radius:0}}
 
 /* Herramientas (10/12): Ondi Scanner en grande */
-.schero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:28px;align-items:center;margin:4px 0 30px;padding:28px 0 0 30px;border:1px solid var(--line);border-radius:20px;background:var(--surface);overflow:hidden}
+.schero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:28px;align-items:center;margin:0 0 6px;padding:28px 0 0 30px;border:1px solid var(--line);border-radius:20px;background:var(--surface);overflow:hidden}
 .schero-t{display:grid;gap:16px;padding-bottom:28px;min-width:0}
 .schero-n{display:flex;gap:14px;align-items:center}.schero-n h2{margin:0;font-size:28px;letter-spacing:-.02em;line-height:1.1}.schero-n small{color:var(--muted);font-size:13.5px}
 .schero-ic{display:grid;place-items:center;width:52px;height:52px;border-radius:15px;background:var(--accent);color:#fff;flex:none;box-shadow:0 8px 22px rgba(11,95,255,.3)}.schero-ic svg{width:30px;height:30px}
@@ -574,8 +574,19 @@ th{font-size:12.5px}
 .schero-f .os{display:none}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .schero-f .cl{display:none}:root:not([data-theme="light"]) .schero-f .os{display:block}}
 :root[data-theme="dark"] .schero-f .cl{display:none}:root[data-theme="dark"] .schero-f .os{display:block}
-.hsec{display:flex;gap:10px;align-items:center}.hsec h2{margin:0;font-size:19px}.hsec-p{margin:4px 0 14px}
-.htabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+/* Herramientas (12/12): Ondi Wifi y Ondi Cámaras van adentro, con su franja (nombre, qué hace, bajar, abrir aparte) y la herramienta debajo */
+.hprod{display:flex;align-items:center;gap:14px;padding:12px 14px 12px 12px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+.hprod>img{flex:none;width:44px;height:44px;border-radius:11px;box-shadow:0 6px 16px rgba(10,20,30,.16)}
+.hprod-t{flex:1;min-width:0;display:grid;gap:3px}.hprod-t h2{margin:0;font-size:17px;letter-spacing:-.01em}.hprod-t p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.45;max-width:96ch}
+.hprod-b{display:flex;gap:8px;flex:none}.hprod-b svg{width:17px;height:17px;flex:none}.hprod-b .btn.ico{padding:9px 10px}
+#hfr{display:block;width:100%;height:640px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+.hsr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+main.mherr{padding-bottom:16px}main.mherr .wrap{gap:12px}
+.hprod>img{box-shadow:0 0 0 1px var(--line),0 6px 16px rgba(10,20,30,.16)}
+@media (max-height:820px){.hprod{padding-block:8px}.hprod-t p{display:none}}
+@media (max-width:860px){.hprod{padding:10px;gap:12px}.hprod>img{width:38px;height:38px;border-radius:10px}.hprod-t p,.hprod-baj{display:none}#hfr{border-radius:12px}
+  .wrap .htabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px;margin-inline:-16px;padding-inline:16px}.wrap .htabs::-webkit-scrollbar{display:none}.wrap .htabs button{flex:none;padding:8px 12px}}
+.htabs{display:flex;gap:6px;flex-wrap:wrap;margin:0}
 .htabs button{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:9px 14px;font-weight:500;font-size:14px;color:var(--muted)}
 .htabs button svg{width:18px;height:18px}.htabs button:hover{color:var(--ink);border-color:var(--accent)}
 .htabs button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
@@ -665,6 +676,9 @@ const IC = {
   cog: ico('<circle cx="15" cy="7" r="2.4"/><circle cx="9" cy="17" r="2.4"/>', '<path d="M4 7h8.6M17.4 7H20M4 17h2.6M11.4 17H20"/><circle cx="15" cy="7" r="2.4"/><circle cx="9" cy="17" r="2.4"/>'),
   shield: ico('<path d="M12 3.2 19.5 6v5.7c0 4.4-3.2 8-7.5 9.1-4.3-1.1-7.5-4.7-7.5-9.1V6z"/>', '<path d="M12 3.2 19.5 6v5.7c0 4.4-3.2 8-7.5 9.1-4.3-1.1-7.5-4.7-7.5-9.1V6z"/><path d="m9 12 2.1 2.1L15.2 10"/>'),
   radar: ico('<circle cx="12" cy="12" r="4.2"/>', '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.2"/><path d="M12 12l5.6-5.6"/><circle cx="15.6" cy="15" r="1" fill="currentColor"/>'),
+  cam: ico('<path d="M4.6 6.2l10 1.8a1.9 1.9 0 0 1 1.5 2.2l-.6 3.3a1.9 1.9 0 0 1-2.2 1.5l-10-1.8A1.9 1.9 0 0 1 1.8 11l.6-3.3a1.9 1.9 0 0 1 2.2-1.5z"/>', '<path d="M4.6 6.2l10 1.8a1.9 1.9 0 0 1 1.5 2.2l-.6 3.3a1.9 1.9 0 0 1-2.2 1.5l-10-1.8A1.9 1.9 0 0 1 1.8 11l.6-3.3a1.9 1.9 0 0 1 2.2-1.5z"/><path d="M16.3 9.9l2.6.5-.7 3.8-2.6-.5M7.6 14.6 6.8 19H3M19.6 10.4l2.3-1.2M18.9 14.2l2.1 1.5"/>'),
+  bajar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/></svg>',
+  afuera: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-8.5 8.5M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/></svg>',
   ondas: ico('<circle cx="12" cy="18" r="1.8"/>', '<path d="M3.5 9.2a12 12 0 0 1 17 0M6.6 12.4a7.6 7.6 0 0 1 10.8 0M9.6 15.4a3.4 3.4 0 0 1 4.8 0"/><circle cx="12" cy="18.6" r="1.1" fill="currentColor"/>'),
   back: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>',
   volver: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg>',
@@ -926,6 +940,7 @@ function render() {
   if (S.view === 'site' && S.tab === 'doc' && !S.modal && !S.docRe && $('#docbox') && $('#docbox').dataset.docsite === S.site.id) { $('#sitehead').innerHTML = siteHead(); return; }
   S.docRe = false;
   if (S.view === 'sim' && S.sim && !S.modal && !S.falta && $('#maqframe') && $('#maqframe').dataset.site === 'sim:' + S.sim) return;
+  if (S.view === 'herr' && !S.modal && !S.falta && $('#hfr') && $('#hfr').dataset.h === S.htab) return;   // Ondi Wifi o Ondi Cámaras abierta: no se recarga
   $('#root').innerHTML = `<div class="app"><aside class="side"><div class="sidehead">${logo()}<button class="sidetog" data-sidetog aria-expanded="${!S.mini}" aria-label="${S.mini ? 'Agrandar el menú' : 'Achicar el menú'}" title="${S.mini ? 'Agrandar el menú' : 'Achicar el menú'}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${S.mini ? 'M10 7l5 5-5 5' : 'M14 7l-5 5 5 5'}"/></svg></button></div>
       <div class="orgsel"><label for="ctxsel">Trabajando en</label>${ctxSel}</div><nav class="nav"><span class="navpill" aria-hidden="true"></span>${nav}</nav>
       ${S.ctx.soporte ? `<div class="sopo"><b>Modo soporte</b><span>Estás ayudando a ${esc(S.ctx.name)} como Unity Tech.</span><button class="btn sm" data-do="soporteout">Salir del soporte</button></div>` : ''}<div class="side-foot">${temaBtn()}<div class="yo" title="${esc(S.user.email)} · ${who}"><span class="av" aria-hidden="true">${esc(inicial())}</span><span class="yo-t"><b>${esc(nombreYo())}</b><small>${who}</small></span><button class="salir" data-a="logout" aria-label="Salir" title="Salir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 16l-4-4 4-4"/><path d="M6 12h10"/></svg></button></div></div></aside>
@@ -1519,8 +1534,13 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24" width="18" height="18" fill=
 /* Integraciones: las marcas y sus claves, y las herramientas para técnicos (herramientas.js) */
 function integView() {
   return `<div class="wrap"><div class="head"><div><h1>Integraciones</h1><p>Las marcas que lee Ondi: enlazá la controladora o la nube del cliente y Ondi trae sus equipos, con su estado en vivo.</p></div></div>${falta11() + marcasView()}</div>`; }
-// Herramientas (10/12): Ondi Scanner en grande y después las herramientas que lo usan, que todavía están en desarrollo
-const HTABS = [['escaneo', 'Escaneo de red', IC.radar], ['calor', 'Mapa de calor', IC.ondas], ['wifi', 'Wifi predictivo', IC.ondas], ['camaras', 'Cámaras', IC.sim]];
+// Herramientas (12/12): tres programas con su nombre, su página y su descarga. «Escaneo de red» usa Ondi Scanner (herramientas.js);
+// Ondi Wifi y Ondi Cámaras son páginas propias (ondi/herr/<herramienta>/) que se muestran acá adentro con ?en=ondi y el tema de Ondi.
+const HTABS = [['escaneo', 'Escaneo de red', IC.radar], ['wifi', 'Wifi', IC.ondas], ['camaras', 'Cámaras', IC.cam]];
+const HPROD = {
+  wifi: { n: 'Ondi Wifi', d: 'Predecí la señal antes de instalar y medila caminando, sobre el mismo plano: por banda, canal, interferencia y qué access point atiende cada lugar.' },
+  camaras: { n: 'Ondi Cámaras', d: 'Diseñá el CCTV sobre el plano del lugar: qué se ve en cada metro según la norma DORI, las paredes que tapan y la imagen de cada cámara en 3D, con sus píxeles de verdad.' },
+};
 const SCV = { v: null };
 function scannerHero() { const ua = navigator.userAgent, movil = /iPhone|iPad|iPod|Android/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), mac = !movil && /Mac/i.test(navigator.platform || ua), D = '../scanner/descargas/';
   if (SCV.v === null) { SCV.v = ''; fetch(D + 'version.json', { cache: 'no-store' }).then(r => r.json()).then(j => { SCV.v = j.version || ''; const e = $('#scver'); if (e && SCV.v) e.textContent = 'Versión ' + SCV.v; }).catch(() => {}); }
@@ -1531,12 +1551,25 @@ function scannerHero() { const ua = navigator.userAgent, movil = /iPhone|iPad|iP
     <ul class="schero-u">${usos.map(([i, t, d]) => `<li>${i}<span><b>${t}</b>${d}</span></li>`).join('')}</ul>
     <div class="schero-b">${movil ? `<p class="muted" style="margin:0">Se usa en la laptop: abrí Ondi en una compu con Windows o Mac para bajarlo.</p>` : mac ? bM + bW : bW + bM}<a class="lnk" href="../scanner/" target="_blank" rel="noopener">Qué es y cómo se abre</a></div></div>
     <div class="schero-f" aria-hidden="true"><img class="cl" src="../scanner/img/scanner-light.jpg" alt="" loading="lazy" width="1600" height="1000"><img class="os" src="../scanner/img/scanner-dark.jpg" alt="" loading="lazy" width="1600" height="1000"></div></section>`; }
-function herrView() { const t = HTABS.some(x => x[0] === S.htab) ? S.htab : (S.htab = 'escaneo');
-  return `<div class="wrap wide"><div class="head"><div><h1>Herramientas</h1><p>Para trabajar en la red del cliente, en el lugar.</p></div></div>${scannerHero()}
-    <div class="hsec"><h2>Las herramientas</h2><span class="pill">En desarrollo</span></div><p class="muted hsec-p">Usan Ondi Scanner para llegar a la red. Todavía les falta: si algo no anda o no está, avisanos.</p>
-    <div class="htabs" role="group" aria-label="Herramienta">${HTABS.map(([k, n, i]) => `<button data-htab="${k}" aria-pressed="${t === k}">${i}<span>${n}</span></button>`).join('')}</div><div id="herbox" data-h="${t}"><div class="card empty">Cargando…</div></div></div>`; }
-const herr = () => window.OndiHerr ? Promise.resolve() : (herr.p = herr.p || new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'herramientas.js?v=11'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }));
-function mountHerr() { herr().then(() => window.OndiHerr.montar({ S, SB, orgId, toast, errTxt, render })).catch(() => { const b = $('#herbox'); if (b) b.innerHTML = '<div class="card empty"><b>No se pudo cargar</b><span>Revisá la conexión y recargá la página.</span></div>'; }); }
+function herrView() { if (S.htab === 'calor') S.htab = 'wifi';   // el mapa de calor ahora es parte de Ondi Wifi
+  const t = HTABS.some(x => x[0] === S.htab) ? S.htab : (S.htab = 'escaneo'), P = HPROD[t];
+  const cab = `<h1 class="hsr">Herramientas</h1>`;   // arriba ya dice «Herramientas» y las herramientas necesitan el alto
+  const tabs = `<div class="htabs" role="group" aria-label="Herramienta">${HTABS.map(([k, n, i]) => `<button data-htab="${k}" aria-pressed="${t === k}">${i}<span>${n}</span></button>`).join('')}</div>`;
+  if (!P) return `<div class="wrap wide">${cab}${tabs}${scannerHero()}<div id="herbox" data-h="${t}"><div class="card empty">Cargando…</div></div></div>`;
+  return `<div class="wrap wide">${cab}${tabs}<section class="hprod"><img src="../herr/${t}/icono.svg" alt="" width="44" height="44"><div class="hprod-t"><h2>${P.n}</h2><p>${P.d}</p></div>
+    <div class="hprod-b"><a class="btn hprod-baj" href="../${t}/" target="_blank" rel="noopener">${IC.bajar}<span>Usala sin internet</span></a><a class="btn ico" href="../herr/${t}/" target="_blank" rel="noopener" title="Abrir en una pestaña aparte" aria-label="Abrir ${P.n} en una pestaña aparte">${IC.afuera}</a></div></section>
+    <iframe id="hfr" data-h="${t}" src="../herr/${t}/?en=ondi&amp;tema=${temaOscuro() ? 'oscuro' : 'claro'}" title="${P.n}" allow="fullscreen; clipboard-write"></iframe></div>`; }
+const herr = () => window.OndiHerr ? Promise.resolve() : (herr.p = herr.p || new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'herramientas.js?v=12'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }));
+function mountHerr() { if ($('#hfr')) { $('#main').classList.add('mherr'); herrAlto(); herrTema(); return; }
+  herr().then(() => window.OndiHerr.montar({ S, SB, orgId, toast, errTxt, render })).catch(() => { const b = $('#herbox'); if (b) b.innerHTML = '<div class="card empty"><b>No se pudo cargar</b><span>Revisá la conexión y recargá la página.</span></div>'; }); }
+// la herramienta ocupa lo que queda de la pantalla, sin que la página se desplace
+function herrAlto() { const f = $('#hfr'); if (!f) return; f.style.height = Math.max(480, innerHeight - (f.getBoundingClientRect().top + scrollY) - 16) + 'px'; }
+addEventListener('resize', () => { if ($('#hfr')) herrAlto(); });
+// el tema de Ondi pasa a la herramienta cuando cambia (el interruptor o el modo noche de la compu)
+function herrTema() { if (herrTema.ok) return; herrTema.ok = 1;
+  const mandar = () => { const f = $('#hfr'); if (f && f.contentWindow) f.contentWindow.postMessage({ tema: temaOscuro() ? 'oscuro' : 'claro' }, location.origin); };
+  new MutationObserver(mandar).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', mandar); }
 function marcasView() { const filas = [...BRANDS.map(b => [b.k, b.n, b.c, b.ab]), ['otra', 'Cualquier otra marca', '#5B6670', '+']];
   const est = k => k === 'otra' ? ['info', 'Latido o chequeo'] : bEstado(BR[k]), ok = BRANDS.filter(b => bEstado(b)[1] === 'Funcionando').length;
   return `<div class="card pad mtab"><div class="mtab-h"><div><h2>Así monitorea Ondi cada marca</h2><p class="muted">Cada marca tiene un camino principal y uno de respaldo; siempre hay uno que no instala nada en el cliente. Las claves quedan guardadas en el servidor: nadie las puede ver después. Cada cliente se enlaza en su ficha, pestaña Integraciones.</p></div>
