@@ -21,7 +21,7 @@
 :root{--acc:#ff6a13;--acc-ink:#1d1d1f;--acc-t:#ff8a45}
 .lnav,.gnav{background:rgba(0,0,0,.55)}
 /* portada: la oficina 3D de Olumi girando despacio de noche, detrás del título */
-.top{position:relative;margin-top:-45px;height:100vh;height:100svh;min-height:560px;overflow:hidden;background:#000;display:flex;align-items:flex-end}
+.top{position:relative;margin-top:-45px;min-height:560px;min-height:max(560px,100vh);min-height:max(560px,100svh);overflow:hidden;background:#000;display:flex;align-items:flex-end}   /* alto mínimo y no fijo: en una pantalla baja (un teléfono con las barras del navegador, una notebook) el texto no entraba y se metía debajo de la barra de arriba; ahora la portada crece lo que haga falta */
 .top iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;opacity:0;transition:opacity 1.8s var(--ease)}
 .top.ready iframe{opacity:1}
 .top::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.5) 38%,rgba(0,0,0,0) 66%),linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,0) 25%,rgba(0,0,0,.1) 60%,#000 100%)}
