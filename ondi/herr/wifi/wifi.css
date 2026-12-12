@@ -54,7 +54,7 @@ a { color: var(--accent-ink) }
 .marca b { font: 700 19px/1 var(--f-marca); letter-spacing: -.01em }
 .marca b span { color: var(--accent-ink); font-weight: 600 }
 .div { width: 1px; height: 22px; background: var(--line); flex: none }
-.fila-2 { display: flex; align-items: center; gap: 8px; min-width: 0 }
+.fila-2 { display: flex; align-items: center; gap: 8px; flex: none } /* no se achica: si no, la banda queda abajo del mapa elegido */
 .flex { flex: 1; min-width: 0 }
 .proy { display: flex; align-items: center; gap: 6px; max-width: 260px; min-width: 0; height: 32px; padding: 0 8px 0 10px; border: 1px solid transparent; border-radius: var(--r); background: none; font-weight: 600 }
 .proy span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
@@ -76,6 +76,7 @@ a { color: var(--accent-ink) }
 .selv::after { content: ""; position: absolute; right: 11px; top: 13px; width: 6px; height: 6px; border-right: 1.6px solid var(--muted); border-bottom: 1.6px solid var(--muted); transform: rotate(45deg); pointer-events: none }
 .chip { display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 11px; border: 1px solid var(--line); border-radius: 15px; background: var(--campo); color: var(--ink2); font-weight: 600; white-space: nowrap; flex: none }
 .chip:hover { border-color: var(--line2) }
+a.chip { text-decoration: none } .chip .i { width: 16px; height: 16px }
 .punto { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex: none }
 .punto.ok { background: var(--ok) } .punto.warn { background: #E0A800 } .punto.no { background: var(--crit) }
 .temas { display: flex; align-items: center; flex: none }
@@ -265,13 +266,19 @@ dialog.dlg::backdrop { background: rgba(8,10,12,.45) }
 .en-ondi .barra { padding-left: 6px }
 
 /* ---------- tableta ---------- */
-@media (max-width: 1280px) { #scannerTxt { display: none } .chip { padding: 0 10px } }
-@media (max-width: 1180px) { .seg button { padding: 0 8px } .ghz { display: none } .proy { max-width: 180px } }
+/* la barra de arriba no se encima ni se sale en ningún ancho: lo que sobra se va achicando de a poco
+   (lo que se esconde sigue a mano: «Usala sin internet» en el menú del proyecto, Ondi Scanner en la herramienta Medir) */
+@media (max-width: 1599px) { .bajar-app span { display: none } .bajar-app { padding: 0 8px } }
+@media (max-width: 1439px) { #scannerTxt { display: none } .chip { padding: 0 10px } }
+@media (min-width: 761px) { .proy { min-width: 120px } }
+@media (max-width: 1240px) { .seg button { padding: 0 8px } .ghz { display: none } .proy { max-width: 180px } .ocultable, .temas .ut-tema-auto { display: none } }
 @media (max-width: 1100px) {
-  .ocultable, .marca b, .marca + .div, .temas .ut-tema-auto { display: none }
+  .marca b, .marca + .div { display: none }
   .proy { max-width: 150px }
   .selv select { max-width: 132px }
 }
+@media (max-width: 900px) and (min-width: 761px) { .bajar-app { display: none } .barra { gap: 6px } }
+@media (max-width: 860px) and (min-width: 761px) { #scannerChip { display: none } .barra { gap: 4px; padding: 0 6px 0 8px } .seg button { padding: 0 7px } .selv select { max-width: 112px } }
 /* ---------- celular: herramientas abajo, detalles en una hoja que sube ---------- */
 @media (max-width: 760px) {
   .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) 58px; grid-template-areas: "barra" "lienzo" "herr" }
