@@ -36,7 +36,7 @@ case "${1:-estado}" in
     curl -fsSL "https://github.com/christianbarcossilva-stack/olumi-web/archive/refs/heads/main.tar.gz" | tar xz -C "$T" --strip-components=3 --wildcards '*/servidor/propio/*' \
       || { echo "No pude bajar la última versión; no cambié nada."; exit 1; }
     for f in ut ut-publicar ut-nginx ut-revisar ut-salud; do [ -s "$T/$f" ] && bash -n "$T/$f" || { echo "$f vino mal; no cambié nada."; exit 1; }; done
-    n=0
+    n=0; YO=0; cmp -s "$T/ut" "$RAIZ/comun/bin/ut" || YO=1
     poner() { cmp -s "$1" "$2" && return 0; install -m "$3" "$1" "$2.nuevo" && mv "$2.nuevo" "$2" && echo "actualizada: ${2#$RAIZ/}" && n=$((n+1)); }
     for f in ut ut-publicar ut-nginx ut-revisar ut-salud; do poner "$T/$f" "$RAIZ/comun/bin/$f" 755; done
     if [ -d "$RAIZ/base/stack" ]; then
@@ -45,8 +45,10 @@ case "${1:-estado}" in
       [ -f "$T/base/funciones/CLAVES" ] && poner "$T/base/funciones/CLAVES" "$RAIZ/base/CLAVES" 600
     fi
     sed "s#/srv/unitytech#$RAIZ#g" "$T/sitio.inc" > "$T/sitio.listo"
-    if ! cmp -s "$T/sitio.listo" "$RAIZ/comun/nginx/sitio.inc"; then cp -p "$RAIZ/comun/nginx/sitio.inc" "$RAIZ/comun/nginx/sitio.inc.antes"; cat "$T/sitio.listo" > "$RAIZ/comun/nginx/sitio.inc"
-      if "$RAIZ/comun/bin/ut-nginx" >/dev/null 2>&1; then echo "actualizada: comun/nginx/sitio.inc"; n=$((n+1)); else cat "$RAIZ/comun/nginx/sitio.inc.antes" > "$RAIZ/comun/nginx/sitio.inc"; "$RAIZ/comun/bin/ut-nginx" >/dev/null 2>&1 || true; echo "sitio.inc nuevo no pasó la prueba de nginx: quedó el de antes"; fi; fi
+    if ! cmp -s "$T/sitio.listo" "$RAIZ/comun/nginx/sitio.inc"; then [ -f "$RAIZ/comun/nginx/sitio.inc" ] && cp -p "$RAIZ/comun/nginx/sitio.inc" "$RAIZ/comun/nginx/sitio.inc.antes"; cat "$T/sitio.listo" > "$RAIZ/comun/nginx/sitio.inc"
+      if "$RAIZ/comun/bin/ut-nginx" >/dev/null 2>&1; then echo "actualizada: comun/nginx/sitio.inc"; n=$((n+1)); else [ -f "$RAIZ/comun/nginx/sitio.inc.antes" ] && cat "$RAIZ/comun/nginx/sitio.inc.antes" > "$RAIZ/comun/nginx/sitio.inc"; "$RAIZ/comun/bin/ut-nginx" >/dev/null 2>&1 || true; echo "sitio.inc nuevo no pasó la prueba de nginx: quedó el de antes"; fi; fi
+    # si «ut» mismo cambió, se corre una vez más con la versión nueva (puede traer herramientas que la vieja no conocía)
+    if [ "$YO" = 1 ] && [ -z "${UT_OTRA_VEZ:-}" ]; then UT_OTRA_VEZ=1 exec "$RAIZ/comun/bin/ut" actualizar; fi
     [ "$n" = 0 ] && echo "Ya estaba todo al día." || echo "Listo: $n archivos al día. Las funciones de la base se actualizan aparte: base/funciones.sh";;
   volver) a=${2:?Decí qué producto: ut volver olumi}; d="$RAIZ/$a/sitio"; [ -d "$d.anterior" ] || { echo "No hay versión de antes de $a."; exit 1; }
     mv "$d" "$d.cambio" && mv "$d.anterior" "$d" && mv "$d.cambio" "$d.anterior"; echo "$a volvió a la versión de antes. La próxima publicación trae otra vez la última.";;
@@ -61,7 +63,8 @@ case "${1:-estado}" in
     k=${2:-}; if [ -z "$k" ]; then echo "Cargadas: $(grep -E "^[A-Z0-9_]+='.+'" "$CL" | cut -d= -f1 | tr '\n' ' ')"; echo "Faltan:"; grep -E "^[A-Z0-9_]+=''" "$CL" | cut -d= -f1 | while read -r n; do printf '  %-20s %s\n' "$n" "$(grep "^$n|" "$RAIZ/base/CLAVES" 2>/dev/null | cut -d'|' -f3)"; done; exit 0; fi
     [[ "$k" =~ ^[A-Z][A-Z0-9_]*$ ]] || { echo "El nombre va en mayúsculas, por ejemplo: ut clave MP_ACCESS_TOKEN"; exit 1; }
     if [ "${3:-}" = viejo ]; then   # la copia del servidor viejo (HostGator), sin mostrarla: pide la contraseña de ese servidor
-      v=$(ssh -p 22022 -o StrictHostKeyChecking=accept-new root@129.121.60.208 "grep -hm1 '^$k=' /opt/evolution/.env /opt/*/.env 2>/dev/null | head -1 | cut -d= -f2-" | sed "s/^[\"']//; s/[\"']$//")
+      SV=(); [ -S /root/.ssh/viejo.sock ] && SV=(-S /root/.ssh/viejo.sock)
+      v=$(ssh "${SV[@]}" -p 22022 -o StrictHostKeyChecking=accept-new root@129.121.60.208 "grep -hm1 '^$k=' /opt/evolution/.env /opt/*/.env 2>/dev/null | head -1 | cut -d= -f2-" | sed "s/^[\"']//; s/[\"']$//")
       [ -n "$v" ] || { echo "No encontré $k en el servidor viejo."; exit 1; }
       t=$(mktemp); grep -v "^$k=" "$CL" > "$t" || true; printf "%s='%s'\n" "$k" "$v" >> "$t"; cat "$t" > "$CL"; rm -f "$t"; chmod 600 "$CL"; unset v
       echo "$k copiada del servidor viejo. Reinicio las funciones…"
