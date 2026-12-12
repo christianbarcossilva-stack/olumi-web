@@ -147,7 +147,7 @@ async function leerEquipos(db: Db, org: string, s: any, marca: string, cache: Ma
 }
 
 // propuesta de reparto de los equipos de una consola entre sus sitios: por nombre, por el gateway de cada sitio, por red y por cantidad
-const sinAcento = (t: string) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const sinAcento = (t: string) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 function proponer(devs: any[], sitios: any[]) {
   const red = (ip: string) => { const m = /^(\d+)\.(\d+)\.(\d+)\.\d+$/.exec(String(ip || '')); return m ? `${m[1]}.${m[2]}.${m[3]}` : ''; };
   const on = (d: any) => d.estado === 'online';
