@@ -31,11 +31,33 @@ docker run -d --name "$N" --network none --memory 2g "${M[@]}" \
   -e PGDATABASE=postgres -e POSTGRES_DB=postgres -e JWT_SECRET="$(head -c 40 /dev/urandom | base64 | tr -dc A-Za-z0-9)" -e JWT_EXP=3600 \
   "$IMG" postgres -c config_file=/etc/postgresql/postgresql.conf -c log_min_messages=fatal >/dev/null || { echo "No pude levantar la base de prueba."; exit 1; }
 pp() { docker exec -i "$N" psql -h 127.0.0.1 -U supabase_admin -d postgres -qAt "$@"; }
+# Lo que hay que hacerle a una base recién creada ANTES de cargarle un respaldo (lo mismo hace restaurar.sh):
+#  1. La imagen trae tablas viejas de cuentas (auth) y de archivos (storage): con ellas puestas, los usuarios del respaldo
+#     no entran (les faltan columnas). Se sacan esos dos esquemas enteros y el respaldo los crea como estaban.
+#  2. La imagen da permisos «por defecto» a todo lo que se crea en public (al visitante, al usuario…). Con eso puesto,
+#     todo lo restaurado queda abierto. Se ponen en cero; el respaldo trae los suyos y los repone al final.
+preparar_destino() { cat <<'SQL'
+drop schema if exists auth cascade;
+drop schema if exists storage cascade;
+do $$ declare r record; begin
+  for r in select pg_get_userbyid(d.defaclrole) rol, n.nspname esquema, d.defaclobjtype tipo, x.grantee g
+           from pg_default_acl d join pg_namespace n on n.oid = d.defaclnamespace, aclexplode(d.defaclacl) x
+           where x.grantee <> d.defaclrole loop
+    execute format('alter default privileges for role %I in schema %I revoke all on %s from %s', r.rol, r.esquema,
+      case r.tipo when 'r' then 'tables' when 'S' then 'sequences' when 'f' then 'functions' when 'T' then 'types' else 'schemas' end,
+      case when r.g = 0 then 'public' else quote_ident(pg_get_userbyid(r.g)) end);
+  end loop;
+end $$;
+SQL
+}
 for i in $(seq 1 90); do [ "$(pp -c 'select 1' 2>/dev/null </dev/null)" = 1 ] && break; sleep 2; done
 [ "$(pp -c 'select 1' 2>/dev/null </dev/null)" = 1 ] || { echo "La base de prueba no arrancó:"; docker logs "$N" 2>&1 | tail -5; exit 1; }
 sleep 3
 echo "   lista ($(pp -c "select 'Postgres '||current_setting('server_version')" </dev/null))"
 
+echo "== Preparo la base de prueba como hay que preparar una base nueva antes de restaurar"
+preparar_destino | pp -v ON_ERROR_STOP=1 >/dev/null 2>"$T/preparar.err" || { echo "   no pude prepararla:"; tail -3 "$T/preparar.err"; exit 1; }
+echo "   cuentas y archivos de fábrica afuera, permisos por defecto en cero"
 echo "== Cargo el respaldo"
 t0=$(date +%s)
 zcat "$R/base.sql.gz" | pp -v ON_ERROR_STOP=0 > "$T/carga.log" 2>&1
@@ -59,9 +81,13 @@ while read -r t a <&3; do [ -n "$t" ] || continue
 done 3< "$T/esperado.txt"
 echo "   $ig tablas iguales · $di distintas · $fa que faltan (de $(wc -l < "$T/esperado.txt"))"
 pp </dev/null -c "select '   usuarios: '||(select count(*) from auth.users)||' · empresas: '||(select count(*) from public.orgs)||' · documentos: '||(select count(*) from public.docs)||' · reglas por fila: '||(select count(*) from pg_policies where schemaname in ('public','storage'))||' · funciones: '||(select count(*) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public')" 2>/dev/null
-pp </dev/null -c "select '   visitante: puede llamar '||count(*) filter (where has_function_privilege('anon',p.oid,'execute'))||' funciones de '||count(*)||' (los permisos viajan bien en el respaldo si son pocas)' from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public'" 2>/dev/null
+QP="select count(*) filter (where has_function_privilege('anon',p.oid,'execute'))||' de '||count(*) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public'"
+QT="select count(*) filter (where has_table_privilege('anon',c.oid,'select,insert,update,delete'))||' de '||count(*) from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind in ('r','p')"
+pv=$(viva -c "$QP" </dev/null); pr=$(pp -c "$QP" </dev/null 2>/dev/null); tv=$(viva -c "$QT" </dev/null); tr_=$(pp -c "$QT" </dev/null 2>/dev/null)
+pe=0; if [ "$pv" = "$pr" ] && [ "$tv" = "$tr_" ]; then echo "   permisos: iguales a la base viva (el visitante puede llamar $pr funciones y tocar $tr_ tablas)"
+else pe=1; echo "   PERMISOS DISTINTOS: funciones para el visitante $pr (viva: $pv) · tablas $tr_ (viva: $tv)"; fi
 V=$(pp </dev/null -c "select count(*)||' secretos, '||count(*) filter (where decrypted_secret is not null)||' se pueden leer' from vault.decrypted_secrets" 2>&1 | tail -1)
 echo "   bóveda restaurada: $V"
 echo "   tareas programadas restauradas: $(pp </dev/null -c "select count(*) from cron.job" 2>/dev/null || echo 0) (si da 0: después de restaurar hay que correr funciones.sh y ajustar.sh, que las crean)"
-if [ "$E" = 0 ] && [ "$di" = 0 ] && [ "$fa" = 0 ]; then echo "ENSAYO BIEN: el respaldo se puede restaurar entero."; exit 0
+if [ "$E" = 0 ] && [ "$di" = 0 ] && [ "$fa" = 0 ] && [ "$pe" = 0 ]; then echo "ENSAYO BIEN: el respaldo se puede restaurar entero."; exit 0
 else echo "ENSAYO CON OBSERVACIONES: mirar arriba."; exit 1; fi
