@@ -653,7 +653,7 @@ const pedir = async (u, o) => { const r = await fetch(u, o);
   if (r.status !== 401 || typeof u !== 'string' || !/\/(rest|functions|storage)\/v1\//.test(u) || !S.user || S.demo) return r;
   const h = new Headers((o && o.headers) || {}), vieja = llave && Date.now() - renovT < 30000 && h.get('Authorization') !== 'Bearer ' + llave;   // este pedido salió con la llave de antes de renovar: alcanza con repetirlo
   const tok = vieja ? llave : await renovar();
-  if (!tok) { if (tok === null && !S.auth) SB.auth.signOut({ scope: 'local' }).catch(() => {}); return r; }
+  if (!tok) { if (tok === null && !S.auth && /\/rest\/v1\//.test(u)) SB.auth.signOut({ scope: 'local' }).catch(() => {}); return r; }   // solo la base decide que la sesión ya no vale: una función puede contestar 401 por lo suyo y eso no saca a nadie de la app
   h.set('Authorization', 'Bearer ' + tok); return fetch(u, { ...(o || {}), headers: h }); };
 const SB = window.supabase && CFG.supabaseUrl ? window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }, global: { fetch: pedir } }) : null;
 const HERE = location.origin + location.pathname;
