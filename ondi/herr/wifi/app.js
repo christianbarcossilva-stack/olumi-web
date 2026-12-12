@@ -660,7 +660,7 @@ function abrirMenu(boton, items) {
 }
 const MENU_PROY = () => [['proyectos', 'carpeta', 'Mis proyectos…'], ['nuevo', 'nuevo', 'Proyecto nuevo'], ['abrirArchivo', 'subir', 'Abrir un archivo .ondiwifi…'], '-', ['exportar', 'bajar', 'Bajar el proyecto (.ondiwifi)', OW.mac ? '⌘S' : 'Ctrl+S'], ['png', 'imagen', 'Bajar la imagen del mapa (PNG)'], '-', ['subirPlano', 'plano', 'Subir o cambiar el plano…'], ['ejemplo', 'ejemplo', 'Abrir el ejemplo'], '-', ['fuentes', 'libro', 'De dónde salen los números'], ['atajos', 'teclado', 'Atajos de teclado', '?']].concat(EN_PROGRAMA ? [] : ['-', ['bajarApp', 'bajar', 'Usala sin internet: bajar Ondi Wifi']]);
 // adentro del programa no se ofrece bajarlo; la página de descarga de Ondi Wifi la arma el comando (igual que la de Ondi Cámaras)
-const EN_PROGRAMA = !!window.__ondiUI, URL_BAJAR_APP = '../../wifi/#bajar';
+const EN_PROGRAMA = !!window.__ondiUI; let URL_BAJAR_APP = '../../wifi/#bajar';
 OW.mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 
 /* ---------- diálogos ---------- */
@@ -844,6 +844,8 @@ async function arrancar() {
   // el interruptor de día y noche va solo afuera de Ondi web (adentro manda el tema de Ondi)
   if (!EMBEBIDO) $('.temas').innerHTML = '<ut-tema clave="ondi.herr.tema" auto chico></ut-tema>';
   $('#bajarApp').hidden = EMBEBIDO || EN_PROGRAMA; // en Ondi web va en el menú del proyecto
+  // mientras no esté la página de Ondi Wifi, la de Ondi Scanner (es el mismo programa y trae Ondi Wifi adentro)
+  if (!EN_PROGRAMA) fetch(URL_BAJAR_APP.split('#')[0], { method: 'HEAD', cache: 'no-store' }).then(r => { if (!r.ok) { URL_BAJAR_APP = '../../scanner/'; $('#bajarApp').href = URL_BAJAR_APP; } }).catch(() => {});
   E.mat = ls.get('ondi.wifi.mat') || 'ladrillo'; E.modelo = D.MODELOS[ls.get('ondi.wifi.modelo')] ? ls.get('ondi.wifi.modelo') : D.MODELO_INICIAL;
   iniciarMotor(); OW.lienzoIniciar(); iniciarEventos();
   await OW.BD.probar();
