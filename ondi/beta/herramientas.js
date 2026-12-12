@@ -571,19 +571,21 @@ async function medirPunto(L, p) {
 
 // guardar y abrir estudios
 const EST = { wifi: { lista: null }, calor: { lista: null } };
-const faltaTabla = e => /ondi_estudios|relation .* does not exist|schema cache/i.test((e && (e.message || e.details)) || '');
+// a la base le falta la tabla de estudios (no instalada todavía). Un permiso denegado o un corte de red no son eso: esos se avisan con su mensaje
+const faltaTabla = e => !!e && e.code !== '42501' && (['42P01', 'PGRST205'].includes(e.code) || /relation .* does not exist|Could not find the table|schema cache/i.test((e.message || '') + ' ' + (e.details || '')));
+const SIN_ESTUDIOS = 'Por ahora no se pueden guardar los estudios. Probá de nuevo en un minuto; si sigue, escribinos a soporte@unitytech.uy.';
 async function estListar(tipo) { const r = await A.SB.from('ondi_estudios').select('id,nombre,site_id,updated_at').eq('org_id', A.orgId()).eq('tipo', tipo).order('updated_at', { ascending: false }).limit(200);
   EST[tipo].lista = r.error ? [] : r.data; EST[tipo].falta = r.error && faltaTabla(r.error); montar(); }
 function aDatos(L) { return { fondo: L.fondo && L.fondo.src === 'img' ? L.fondo : L.fondo ? { src: L.fondo.src, w: L.fondo.w, h: L.fondo.h } : null, anchoM: L.anchoM, altoM: L.altoM, paredes: L.paredes, aps: L.aps, puntos: L.puntos,
   amb: L.amb, banda: L.banda, umbral: L.umbral, equipo: L.equipo, altAP: L.altAP, cal: L.cal, ssid: L.ssid, corr: L.corr, ref: L.ref }; }
 async function estGuardar(L, callado) {
-  if (EST[L.tipo].falta) { A.toast('Falta preparar la base para guardar estudios (ondi-1.4.sql)'); return false; }
+  if (EST[L.tipo].falta) { A.toast(SIN_ESTUDIOS); return false; }
   if (!L.nombre) { const s = (A.S.sites || []).find(x => x.id === L.site); L.nombre = (L.tipo === 'wifi' ? 'Wifi' : 'Medición') + (s ? ' · ' + s.name : '') + ' · ' + new Date().toLocaleDateString('es-UY'); }
   const row = { org_id: A.orgId(), site_id: L.site || null, tipo: L.tipo, nombre: L.nombre, data: aDatos(L), updated_at: new Date().toISOString() };
   const r = L.id ? await A.SB.from('ondi_estudios').update(row).eq('org_id', A.orgId()).eq('id', L.id).select('id').single() : await A.SB.from('ondi_estudios').insert(row).select('id').single();
-  if (r.error) { A.toast(faltaTabla(r.error) ? 'Por ahora no se pueden guardar los estudios. Probá de nuevo en un minuto; si sigue, escribinos a soporte@unitytech.uy.' : A.errTxt(r.error)); return false; }
+  if (r.error) { A.toast(faltaTabla(r.error) ? SIN_ESTUDIOS : A.errTxt(r.error)); return false; }
   L.id = r.data.id; L.cambio = false; if (!callado) A.toast('Estudio guardado'); estListar(L.tipo); return true; }
-async function estTraer(tipo, id) { const r = await A.SB.from('ondi_estudios').select('*').eq('org_id', A.orgId()).eq('id', id).single(); if (r.error) { A.toast(r.error.message); return null; }
+async function estTraer(tipo, id) { const r = await A.SB.from('ondi_estudios').select('*').eq('org_id', A.orgId()).eq('id', id).single(); if (r.error) { A.toast('No se pudo abrir el estudio. ' + A.errTxt(r.error)); return null; }
   const d = r.data.data || {}, L = Object.assign(nuevo(tipo), d, { id: r.data.id, nombre: r.data.nombre, site: r.data.site_id || '', herr: 'mover' });
   L.aps.forEach(a => { if (!a.id) a.id = nid(); }); if (L.fondo && L.fondo.src === 'plano' && L.site) await planoCliente(L, true); return L; }
 async function estAbrir(tipo, id) { const L = await estTraer(tipo, id); if (!L) return; LZ[tipo] = L; L.cambio = false; if (tipo === 'calor' && L.ref) await refPoner(L, L.ref.id, true); montar(); }
