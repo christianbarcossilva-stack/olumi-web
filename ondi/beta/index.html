@@ -837,7 +837,7 @@ async function boot() {
   if (RECUP) return showAuth('setpass');   // se queda acá hasta guardar la contraseña nueva (la librería ya limpió la dirección, por eso no se mira ahí)
   if (CODE && !ls.get('ondi.used.' + CODE)) { try { await joinCode(CODE); ls.set('ondi.used.' + CODE, '1'); toast('Listo: te sumamos con el código ' + CODE); } catch (e) { S.msg = errTxt(e); } history.replaceState(null, '', location.pathname); }
   const [emp, accs, sup] = await Promise.all([SB.rpc('ondi_mis_empresas'), SB.rpc('ondi_mis_accesos'), SB.rpc('ondi_soy_super')]);
-  S.falta = accs.error && faltaSQL(accs.error) ? '1.0' : ''; S.falta12 = !!(emp.error && faltaSQL(emp.error)); S.super = !sup.error && !!sup.data;
+  S.faltaBase = S.falta = accs.error && faltaSQL(accs.error) ? '1.0' : ''; S.falta12 = !!(emp.error && faltaSQL(emp.error)); S.super = !sup.error && !!sup.data;
   let orgs = [];
   if (emp.error) { const mems = await SB.from('members').select('org_id,role,orgs(name)').eq('user_id', S.user.id); if (mems.error) return bootFalla(mems.error);
     orgs = (mems.data || []).filter(m => !['cliente', 'pendiente'].includes(m.role)).map(m => ({ kind: 'org', key: 'org:' + m.org_id, org: m.org_id, role: m.role, name: (m.orgs && m.orgs.name) || 'Empresa' })); }
@@ -857,9 +857,11 @@ async function boot() {
 async function bootFalla(e) { tecnico('arranque', e); if (sesMala(e)) { try { await SB.auth.signOut({ scope: 'local' }); } catch (x) {} S.user = null; return showAuth('login', 'Tu sesión venció. Entrá de nuevo.'); } return showAuth('sinred', errTxt(e)); }
 function abrirYa() { S.auth = 'abriendo'; render(); setTimeout(() => { const p = $('#abrelento'); if (p) p.hidden = false; }, 7000); }
 async function loadCtx() { S.ped = null; S.pedN = 0; S.act = undefined; S.myRol = null; S.sites = []; S.site = null; S.claves = null; S.org = null; S.team = null; S.ajustes = null; S.tab = 'maqueta'; S.view = staff() ? 'panel' : 'clientes'; S.eq = {}; S.man = {};
+  S.falta = S.faltaBase || ''; S.faltaMsg = '';
   if (S.falta) return render();
   const q = SB.from('ondi_sites').select('*').eq('org_id', orgId()); const r = S.ctx.kind === 'acc' ? await q.eq('id', S.ctx.site) : await q.order('name');
-  if (r.error) { if (faltaSQL(r.error)) S.falta = '1.0'; else toast(errTxt(r.error)); }
+  // si los clientes no se pudieron leer no se muestra la cuenta como vacía («Empezá dando de alta tu primer cliente»): se avisa y se puede reintentar
+  if (r.error) { tecnico('clientes', r.error); S.falta = '1'; S.faltaMsg = faltaSQL(r.error) ? '' : errTxt(r.error); return render(); }
   S.sites = r.data || [];
   if (staff()) { loadClaves(); SB.from('ondi_equipos').select('org_id').limit(1).then(x => { if (x.error && faltaSQL(x.error)) { S.falta11 = true; render(); } }); }
   if (S.ctx.kind === 'acc') { const mr = await SB.from('ondi_accesos').select('rol').eq('org_id', orgId()).eq('site_id', S.ctx.site).eq('user_id', S.user.id).maybeSingle(); S.myRol = (mr.data && mr.data.rol) || 'ver'; }
@@ -1135,7 +1137,7 @@ function siteView() { const tabs = staff() ? [['maqueta', 'Maqueta'], ['equipos'
 /* maqueta */
 let MAQ = null, maqT = null;
 function maqBar() { return `<span class="save" id="savest">${siteEd() ? esc(S.maqSave || 'Los cambios se guardan solos.') : 'Solo lectura.'}</span><span class="grow"></span>
-  ${admin() ? `<button class="btn sm" data-do="maqimport" title="Un armado (.json) o la imagen de un plano (PNG o JPG) para calcar">Importar armado o plano</button><button class="btn sm" data-do="maqexport">Exportar</button>` : ''}`; }
+  ${admin() && MAQ && S.site && MAQ.site === S.site.id ? `<button class="btn sm" data-do="maqimport" title="Un armado (.json) o la imagen de un plano (PNG o JPG) para calcar">Importar armado o plano</button><button class="btn sm" data-do="maqexport">Exportar</button>` : ''}`; }   // importar y exportar, recién con la maqueta abierta: importar sobre una que no se pudo leer pisaría lo guardado
 // varios en la misma maqueta: canal en tiempo real por cliente (Realtime de Supabase, sin tablas). Cada uno manda su posición
 // mientras camina y recibe la de los otros; la lista de conectados sale de la presencia del canal.
 function maqPresencia(st) { maqPresFin(); if (!SB.channel || !S.user) return null; const yo = S.user.id, nombre = docQuien() || 'Alguien', subs = new Set();
@@ -1154,7 +1156,10 @@ async function mountMaq() { const st = S.site, box = $('#maqbox'); if (!box) ret
   const [r, pl] = await Promise.all([SB.from('ondi_maquetas').select('data,updated_at').eq('org_id', st.org_id).eq('site_id', st.id).maybeSingle(),
     base === 'polo' ? Promise.resolve({ data: null }) : SB.from('ondi_planos').select('data').eq('org_id', st.org_id).eq('site_id', st.id).maybeSingle()]);
   if (S.site !== st || !$('#maqbox')) return;
-  if (r.error && !faltaSQL(r.error)) toast(errTxt(r.error));
+  // Si lo guardado no se pudo leer, el editor NO se abre: abrirlo vacío invita a dibujar encima, y al guardar eso pisaría la maqueta del cliente
+  { const mal = [r.error, pl && pl.error].find(e => e && !faltaSQL(e));
+    if (mal) { tecnico('maqueta', mal); MAQ = null; window.__ondiMaqueta = null; S.maqSave = 'No se pudo abrir la maqueta.'; const mb = $('#maqbar'); if (mb) mb.innerHTML = maqBar();
+      box.innerHTML = `<div class="empty"><b>No se pudo abrir la maqueta</b><span>${esc(errTxt(mal))} Lo que estaba guardado no se tocó.</span><button class="btn sm pri" data-do="maqreintentar" style="margin-top:12px">Reintentar</button></div>`; return; } }
   let data = r.data && r.data.data && r.data.data.v === 1 ? r.data.data : null; data = docBase(st, data);
   S.maqSave = r.data ? 'Guardado ' + ago(r.data.updated_at) : (editor() ? 'Tocá el lápiz de la maqueta para empezar a armarla.' : '');
   MAQ = { juego: on => maqJuego(on), site: st.id, org: st.org_id, state: data, role: siteEd() ? 'inst' : 'cli', park: (st.data && st.data.parque) || st.name, installer: staff() ? S.ctx.name : (S.ctx.sub || ''), base: base === 'polo' ? 'polo' : 'vacia', generica: base === 'generica',
