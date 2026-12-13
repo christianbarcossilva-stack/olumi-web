@@ -1,4 +1,4 @@
-//go:build !windows
+//go:build !windows && !darwin
 
 package main
 
@@ -16,12 +16,7 @@ var reNombreSO = regexp.MustCompile(`(?m)^PRETTY_NAME="?([^"\n]+)`)
 const unidad = "/etc/systemd/system/ondi-integrador.service"
 
 func cmdOculto(n string, a ...string) *exec.Cmd { return exec.Command(n, a...) }
-func argsPing(ip string) []string {
-	if runtime.GOOS == "darwin" {
-		return []string{"-c", "1", "-W", "1500", ip}
-	}
-	return []string{"-c", "1", "-W", "2", ip}
-}
+func argsPing(ip string) []string               { return []string{"-c", "1", "-W", "2", ip} }
 func soNombre() string {
 	if b, err := os.ReadFile("/etc/os-release"); err == nil {
 		if m := reNombreSO.FindSubmatch(b); m != nil {
@@ -118,3 +113,6 @@ func desinstalar() error {
 	exec.Command("systemctl", "daemon-reload").Run()
 	return nil
 }
+
+// en Linux el dueño de los datos lo deja «instalar»
+func aDueno(string) {}

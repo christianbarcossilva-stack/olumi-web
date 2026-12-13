@@ -4,7 +4,7 @@
 //
 //	ondi-integrador                 primera vez: pide el código, se enlaza, se instala y arranca
 //	ondi-integrador enlazar CODIGO  se enlaza con el código que da Ondi (Cliente → Integraciones)
-//	ondi-integrador instalar        queda corriendo siempre (Windows: tarea del sistema · Linux: systemd)
+//	ondi-integrador instalar        queda corriendo siempre (Windows: tarea del sistema · Mac: launchd · Linux: systemd)
 //	ondi-integrador desinstalar     lo saca del arranque (el enlace queda, se da de baja desde Ondi)
 //	ondi-integrador estado          enlace, último reporte y reportes guardados sin internet
 //	ondi-integrador correr          lo que corre el servicio
@@ -18,7 +18,7 @@ import (
 	"strings"
 )
 
-const VERSION = "1.2.1"
+const VERSION = "1.3.0"
 
 func main() {
 	arg := func(i int) string {
@@ -68,7 +68,7 @@ func guiado() error {
 		return nil
 	}
 	if !esAdmin() {
-		return fmt.Errorf("hay que abrirlo como administrador (Windows: clic derecho → Ejecutar como administrador · Linux: sudo)")
+		return fmt.Errorf("hay que abrirlo como administrador (Windows: clic derecho → Ejecutar como administrador · Mac: «Instalar Integrador» · Linux: sudo)")
 	}
 	fmt.Print("Código de Ondi (Cliente → Integraciones → Conectar el integrador): ")
 	cod, _ := bufio.NewReader(os.Stdin).ReadString('\n')
