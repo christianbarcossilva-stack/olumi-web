@@ -152,6 +152,10 @@ Section "Uninstall"
     MessageBox MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2 "¿Borrar también los datos de Kliva (personas, eventos, equipos y copias)?$\r$\n$\r$\nSi elegís No, quedan en ${DATOS} y vuelven si instalás Kliva de nuevo." IDNO +2
       StrCpy $5 1
   ${EndIf}
+  ; queda anotado qué pidió y qué hizo (sirve para revisar una desinstalación que no anduvo)
+  FileOpen $4 "$TEMP\kliva-desinstalar.txt" w
+  FileWrite $4 "linea=$CMDLINE$\r$\nborrar=$5$\r$\ndatos=${DATOS}$\r$\n"
+  FileClose $4
   ${If} $5 == 1
     RMDir /r "${DATOS}"
     IfFileExists "${DATOS}\*.*" 0 +3

@@ -71,5 +71,9 @@ if ($e -eq 503) { Falla 'Al reinstalar perdió la instalación inicial' }
 $p = Start-Process -FilePath "$Dir\Desinstalar Kliva.exe" -ArgumentList "/S /BORRARDATOS _?=$Dir" -Wait -PassThru
 Remove-Item -Recurse -Force $Dir -ErrorAction SilentlyContinue
 Start-Sleep -Seconds 2
-if (Test-Path $Datos) { Falla 'Con /BORRARDATOS los datos quedaron' }
+if (Test-Path $Datos) {
+  Get-Content "$env:TEMP\kliva-desinstalar.txt" -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "desinstalar: $_" }
+  icacls $Datos; Get-ChildItem -Recurse $Datos | Select-Object FullName, Length | Format-Table -AutoSize | Out-String | Write-Host
+  Falla 'Con /BORRARDATOS los datos quedaron'
+}
 Write-Host 'Kliva en Windows: todo bien'
