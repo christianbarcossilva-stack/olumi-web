@@ -1,7 +1,7 @@
-# Arma y prueba los instaladores de verdad de Olumi y Ondi (Windows: .exe con asistente; Mac: .dmg) y los suma a sus releases.
+# Arma y prueba los instaladores de verdad de Olumi y Ondi (Windows: .exe con asistente; Mac: .dmg; Linux: .deb y .tar.gz) y los suma a sus releases.
 # No borra nada: agrega Olumi-Instalador-Windows.exe, Olumi-Mac.dmg y Olumi-Mac-Intel.dmg a la release «escritorio»,
 # y lo mismo de Ondi a «ondi-escritorio». Los .zip de siempre quedan como están. Detalle en servidor/instaladores/LEEME.md.
-name: Instaladores · Windows y Mac
+name: Instaladores · Windows, Mac y Linux
 on:
   workflow_dispatch:
   push:
@@ -47,8 +47,27 @@ jobs:
           name: mac-${{ matrix.app }}
           path: servidor/instaladores/salida/*.dmg
           retention-days: 7
+  linux:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [olumi, ondi]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Herramientas para probar (pantalla virtual y fotos)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb imagemagick >/dev/null
+      - name: Armar y probar el .deb y el .tar.gz (instala, abre 20 s, desinstala)
+        run: PROBAR=1 bash servidor/instaladores/linux.sh ${{ matrix.app }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-${{ matrix.app }}
+          path: |
+            servidor/instaladores/salida/*.deb
+            servidor/instaladores/salida/*.tar.gz
+          retention-days: 7
   publicar:
-    needs: [windows, mac]
+    needs: [windows, mac, linux]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -62,5 +81,5 @@ jobs:
         run: |
           ls -la salida
           (cd salida && sha256sum Olumi-* > Olumi-instaladores-sha256.txt && sha256sum Ondi-* > Ondi-instaladores-sha256.txt)
-          gh release upload escritorio salida/Olumi-Instalador-Windows.exe salida/Olumi-Mac.dmg salida/Olumi-Mac-Intel.dmg salida/Olumi-instaladores-sha256.txt --clobber
-          gh release upload ondi-escritorio salida/Ondi-Instalador-Windows.exe salida/Ondi-Mac.dmg salida/Ondi-Mac-Intel.dmg salida/Ondi-instaladores-sha256.txt --clobber
+          gh release upload escritorio salida/Olumi-Instalador-Windows.exe salida/Olumi-Mac.dmg salida/Olumi-Mac-Intel.dmg salida/Olumi-Linux.deb salida/Olumi-Linux-ARM.deb salida/Olumi-Linux.tar.gz salida/Olumi-Linux-ARM.tar.gz salida/Olumi-instaladores-sha256.txt --clobber
+          gh release upload ondi-escritorio salida/Ondi-Instalador-Windows.exe salida/Ondi-Mac.dmg salida/Ondi-Mac-Intel.dmg salida/Ondi-Linux.deb salida/Ondi-Linux-ARM.deb salida/Ondi-Linux.tar.gz salida/Ondi-Linux-ARM.tar.gz salida/Ondi-instaladores-sha256.txt --clobber
