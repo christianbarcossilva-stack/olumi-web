@@ -72,7 +72,11 @@ func guardar(n string, v any) error {
 	if err := os.WriteFile(t, b, 0o600); err != nil {
 		return err
 	}
-	return os.Rename(t, archivo(n))
+	if err := os.Rename(t, archivo(n)); err != nil {
+		return err
+	}
+	aDueno(archivo(n))
+	return nil
 }
 
 var cliente = &http.Client{Timeout: 25 * time.Second}

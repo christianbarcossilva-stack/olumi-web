@@ -100,3 +100,5 @@ func desinstalar() error {
 	}
 	return nil
 }
+
+func aDueno(string) {}

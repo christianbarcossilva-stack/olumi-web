@@ -1,0 +1,14 @@
+Ondi Integrador para Mac (Unity Tech)
+
+Revisa los equipos del cliente que cargaste en Ondi y reporta su estado. Solo sale por HTTPS (443) hacia Ondi:
+no abre puertos, no recibe órdenes y no guarda contraseñas. Anda en Mac con chip Apple y con Intel (macOS 11 o más nuevo).
+
+Instalar
+1. En Ondi: Cliente → Integraciones → Conectar el integrador. Copiá el código (8 letras y números).
+2. Doble clic en «Instalar Integrador».
+   La primera vez macOS avisa que no puede verificar al desarrollador: tocá «Aceptar», andá a
+   Configuración del Sistema → Privacidad y seguridad → abajo, «Abrir igual», y volvé a abrirlo.
+3. Escribí la contraseña de la Mac y el código de Ondi. Queda andando solo, también después de reiniciar.
+
+Ver cómo está: en la Terminal, «sudo ondi-integrador estado». Registro: /Library/Logs/ondi-integrador.log
+Desinstalar: doble clic en «Desinstalar Integrador».
