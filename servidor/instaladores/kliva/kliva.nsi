@@ -139,7 +139,7 @@ Section "Uninstall"
   StrLen $2 $0
   StrCpy $1 0
   buscar:
-    IntCmp $1 $2 visto visto
+    IntCmp $1 $2 visto 0 visto   ; sólo termina al llegar al final (antes salía en la primera vuelta)
     StrCpy $3 $0 12 $1
     StrCmp $3 "/BORRARDATOS" 0 +3
       StrCpy $5 1
