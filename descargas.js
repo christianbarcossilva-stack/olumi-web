@@ -79,12 +79,21 @@
       celular: { es: 'El integrador se instala en una máquina (o máquina virtual) de la red del cliente, no en el teléfono.', en: 'The integrator is installed on a machine (or virtual machine) on the customer’s network, not on a phone.', pt: 'O integrador é instalado numa máquina (ou máquina virtual) da rede do cliente, não no celular.' },
     },
     kliva: {
-      nombre: 'Kliva', icono: '/kliva/icono.svg', pagina: '/kliva/', web: '/kliva/beta/', webTxt: 'demo',
+      nombre: 'Kliva', icono: '/kliva/icono.svg', version: '0.6.0', pagina: '/kliva/', web: '/kliva/beta/', webTxt: 'demo',
       que: { es: 'Control de acceso multimarca', en: 'Multi-brand access control', pt: 'Controle de acesso multimarca' },
-      // Kliva se instala en un servidor de la empresa o de la instaladora. Hoy no hay instalador para bajar: lo instalamos nosotros.
-      // Cuando exista, va acá ({ so: 'win', tipo: 'instalador', … }, { so: 'mac', … }, { so: 'linux', … }) y los botones aparecen solos.
-      archivos: [],
-      pedir: 'mailto:hola@unitytech.uy?subject=' + encodeURIComponent('Instalación de Kliva') + '&body=' + encodeURIComponent('Hola, quiero instalar Kliva.\nEmpresa:\nCuántas puertas o equipos:\nDónde lo instalamos (servidor de la empresa o una computadora, y su sistema):\n'),
+      // Kliva es un servidor: se instala en la compu o el servidor de la empresa que queda prendido, y queda como servicio.
+      // Los arma y prueba GitHub Actions («Kliva · instaladores»); viven en la release «kliva».
+      archivos: [
+        { so: 'win', tipo: 'instalador', url: GH + 'kliva/Kliva-Instalador-Windows.exe', mb: 27.7 },
+        { so: 'mac', chip: 'apple', tipo: 'pkg', url: GH + 'kliva/Kliva-Mac.pkg', mb: 35.8 },
+        { so: 'mac', chip: 'intel', tipo: 'pkg', url: GH + 'kliva/Kliva-Mac-Intel.pkg', mb: 37.6 },
+        { so: 'linux', arq: 'x64', tipo: 'tgz', url: GH + 'kliva/kliva-linux-x64.tar.gz', mb: 42.9 },
+        { so: 'linux', arq: 'arm64', tipo: 'tgz', url: GH + 'kliva/kliva-linux-arm64.tar.gz', mb: 42.7 },
+      ],
+      requisitos: { win: { es: 'Windows 10, 11 o Server 2016 en adelante · 64 bits', en: 'Windows 10, 11 or Server 2016 and later · 64-bit', pt: 'Windows 10, 11 ou Server 2016 em diante · 64 bits' }, mac: { es: 'macOS 12 o más nuevo · chip Apple e Intel', en: 'macOS 12 or newer · Apple chip and Intel', pt: 'macOS 12 ou mais novo · chip Apple e Intel' }, linux: { es: 'Linux con systemd · 64 bits (x86 o ARM, también Raspberry Pi)', en: 'Linux with systemd · 64-bit (x86 or ARM, Raspberry Pi too)', pt: 'Linux com systemd · 64 bits (x86 ou ARM, também Raspberry Pi)' } },
+      pasos: { win: 'p_kl_win', mac: 'p_kl_mac', linux: 'p_kl_linux' },
+      celular: { es: 'Kliva se instala en la compu o el servidor que queda prendido en la empresa. Desde el teléfono se entra con su dirección, o con la app de iPhone.', en: 'Kliva is installed on the computer or server that stays on at the company. From your phone you open it with its address, or with the iPhone app.', pt: 'O Kliva é instalado no computador ou servidor que fica ligado na empresa. Pelo celular você entra com o endereço dele, ou com o app de iPhone.' },
+      pedir: 'mailto:hola@unitytech.uy?subject=' + encodeURIComponent('Instalación de Kliva') + '&body=' + encodeURIComponent('Hola, quiero que instalen Kliva.\nEmpresa:\nCuántas puertas o equipos:\nDónde lo instalamos (servidor de la empresa o una computadora, y su sistema):\n'),
     },
   };
 
@@ -107,6 +116,10 @@
       p_mac_zip: ['Abrí el .zip y adentro, <b>Instalar {p}</b>: la pasa a Aplicaciones y la abre.', 'Si la Mac no deja abrir el instalador: clic derecho → <b>Abrir</b>, o Configuración del Sistema → <b>Privacidad y seguridad</b> → <b>Abrir igual</b>.'],
       p_mac_app: ['Abrí el .zip y pasá <b>{p}</b> a Aplicaciones.', 'Si la Mac dice «No se abrió», tocá <b>Listo</b> (no lo mandes a la papelera).', 'Configuración del Sistema → <b>Privacidad y seguridad</b>, abajo de todo, <b>Abrir igual</b>. Es una sola vez.'],
       p_int_win: ['Pedí el código en Ondi: en el cliente, <b>Conectar el integrador</b>.', 'Clic derecho en <b>ondi-integrador.exe</b> → <b>Ejecutar como administrador</b> y pegá el código. Queda corriendo siempre, también después de reiniciar.', 'Si Windows avisa «Windows protegió su PC», tocá <b>Más información</b> → <b>Ejecutar de todas formas</b>.'],
+      t_pkg: 'Instalador (.pkg)', pedirAlt: '¿Preferís que lo instalemos nosotros?',
+      p_kl_win: ['Abrí el instalador en la compu o el servidor que queda siempre prendido. Si Windows avisa «Windows protegió su PC», tocá <b>Más información</b> → <b>Ejecutar de todas formas</b>.', 'Aceptá el permiso de administrador: Kliva queda como servicio y arranca solo con la compu.', 'Al terminar se abre Kliva en el navegador para crear la cuenta de la instaladora. Desde otras compus de la red: <code>http://&lt;dirección de esa compu&gt;:8088</code>.'],
+      p_kl_mac: ['Abrí el .pkg. Si la Mac dice que no puede comprobarlo, tocá <b>Listo</b> y andá a Configuración del Sistema → <b>Privacidad y seguridad</b> → <b>Abrir igual</b>.', 'Seguí el instalador y poné la contraseña de la Mac: Kliva queda como servicio y arranca solo.', 'Se abre Kliva en el navegador para crear la cuenta de la instaladora. También está en Aplicaciones → Kliva.'],
+      p_kl_linux: ['En el servidor: <code>tar xzf {f}</code> y <code>cd kliva</code>.', '<code>sudo ./instalar.sh</code>: queda como servicio (systemd) y arranca solo.', 'Abrí <code>http://&lt;dirección del servidor&gt;:8088</code> y creá la cuenta de la instaladora.'],
       p_int_mac: ['Pedí el código en Ondi: en el cliente, <b>Conectar el integrador</b>.', 'Abrí el .zip y, adentro de la carpeta, doble clic en <b>Instalar Integrador</b>. Pide la contraseña de la Mac y el código, y queda corriendo siempre, también después de reiniciar.', 'La primera vez, si la Mac dice que no puede comprobarlo, tocá <b>Listo</b> y andá a Configuración del Sistema → <b>Privacidad y seguridad</b>, abajo de todo, <b>Abrir igual</b>.'],
       p_linux_deb: ['Abrí el .deb con doble clic y tocá <b>Instalar</b> (o en la terminal: <code>sudo apt install ./{f}</code>).', '{p} queda en el menú de aplicaciones. Se desinstala desde el centro de software.'],
       p_linux_tgz: ['Descomprimí el archivo (doble clic, o en la terminal <code>tar xzf {f}</code>).', 'Entrá a la carpeta y abrí el programa. Sin instalar nada.'],
@@ -132,6 +145,10 @@
       p_mac_zip: ['Open the .zip and, inside it, <b>Instalar {p}</b>: it moves the app to Applications and opens it.', 'If the Mac won’t open the installer: right-click → <b>Open</b>, or System Settings → <b>Privacy & Security</b> → <b>Open Anyway</b>.'],
       p_mac_app: ['Open the .zip and move <b>{p}</b> to Applications.', 'If the Mac says it was not opened, click <b>Done</b> (don’t move it to the Trash).', 'System Settings → <b>Privacy & Security</b>, at the bottom, <b>Open Anyway</b>. Only once.'],
       p_int_win: ['Get the code in Ondi: in the customer, <b>Conectar el integrador</b>.', 'Right-click <b>ondi-integrador.exe</b> → <b>Run as administrator</b> and paste the code. It keeps running, also after restarts.', 'If Windows says “Windows protected your PC”, click <b>More info</b> → <b>Run anyway</b>.'],
+      t_pkg: 'Installer (.pkg)', pedirAlt: 'Would you rather we install it for you?',
+      p_kl_win: ['Open the installer on the computer or server that is always on. If Windows says «Windows protected your PC», tap <b>More info</b> → <b>Run anyway</b>.', 'Accept the administrator prompt: Kliva runs as a service and starts with the computer.', 'When it finishes, Kliva opens in the browser to create the installer account. From other computers on the network: <code>http://&lt;that computer’s address&gt;:8088</code>.'],
+      p_kl_mac: ['Open the .pkg. If the Mac says it can’t verify it, tap <b>Done</b> and go to System Settings → <b>Privacy & Security</b> → <b>Open Anyway</b>.', 'Follow the installer and enter the Mac password: Kliva runs as a service and starts on its own.', 'Kliva opens in the browser to create the installer account. It is also in Applications → Kliva.'],
+      p_kl_linux: ['On the server: <code>tar xzf {f}</code> and <code>cd kliva</code>.', '<code>sudo ./instalar.sh</code>: it runs as a service (systemd) and starts on its own.', 'Open <code>http://&lt;server address&gt;:8088</code> and create the installer account.'],
       p_int_mac: ['Get the code in Ondi: in the customer, <b>Conectar el integrador</b>.', 'Open the .zip and, inside the folder, double-click <b>Instalar Integrador</b>. It asks for the Mac’s password and the code, and keeps running, also after restarts.', 'The first time, if the Mac says it can’t verify it, click <b>Done</b> and go to System Settings → <b>Privacy & Security</b>, at the bottom, <b>Open Anyway</b>.'],
       p_linux_deb: ['Open the .deb with a double click and click <b>Install</b> (or in a terminal: <code>sudo apt install ./{f}</code>).', '{p} goes to the applications menu. Uninstall it from the software center.'],
       p_linux_tgz: ['Extract the file (double click, or <code>tar xzf {f}</code> in a terminal).', 'Open the folder and run the program. Nothing gets installed.'],
@@ -157,6 +174,10 @@
       p_mac_zip: ['Abra o .zip e, dentro, <b>Instalar {p}</b>: ele leva o app para Aplicativos e abre.', 'Se o Mac não deixar abrir o instalador: clique direito → <b>Abrir</b>, ou Ajustes do Sistema → <b>Privacidade e Segurança</b> → <b>Abrir Mesmo Assim</b>.'],
       p_mac_app: ['Abra o .zip e mova <b>{p}</b> para Aplicativos.', 'Se o Mac disser que não foi aberto, clique em <b>OK</b> (não mande para o Lixo).', 'Ajustes do Sistema → <b>Privacidade e Segurança</b>, lá embaixo, <b>Abrir Mesmo Assim</b>. Só uma vez.'],
       p_int_win: ['Pegue o código no Ondi: no cliente, <b>Conectar el integrador</b>.', 'Clique direito em <b>ondi-integrador.exe</b> → <b>Executar como administrador</b> e cole o código. Fica rodando sempre, também depois de reiniciar.', 'Se o Windows avisar “O Windows protegeu o computador”, clique em <b>Mais informações</b> → <b>Executar assim mesmo</b>.'],
+      t_pkg: 'Instalador (.pkg)', pedirAlt: 'Prefere que a gente instale?',
+      p_kl_win: ['Abra o instalador no computador ou servidor que fica sempre ligado. Se o Windows avisar «O Windows protegeu o computador», toque em <b>Mais informações</b> → <b>Executar assim mesmo</b>.', 'Aceite a permissão de administrador: o Kliva fica como serviço e inicia com o computador.', 'Ao terminar, o Kliva abre no navegador para criar a conta da instaladora. De outros computadores da rede: <code>http://&lt;endereço desse computador&gt;:8088</code>.'],
+      p_kl_mac: ['Abra o .pkg. Se o Mac disser que não pode verificá-lo, toque em <b>OK</b> e vá em Ajustes do Sistema → <b>Privacidade e Segurança</b> → <b>Abrir Mesmo Assim</b>.', 'Siga o instalador e digite a senha do Mac: o Kliva fica como serviço e inicia sozinho.', 'O Kliva abre no navegador para criar a conta da instaladora. Também fica em Aplicativos → Kliva.'],
+      p_kl_linux: ['No servidor: <code>tar xzf {f}</code> e <code>cd kliva</code>.', '<code>sudo ./instalar.sh</code>: fica como serviço (systemd) e inicia sozinho.', 'Abra <code>http://&lt;endereço do servidor&gt;:8088</code> e crie a conta da instaladora.'],
       p_int_mac: ['Pegue o código no Ondi: no cliente, <b>Conectar el integrador</b>.', 'Abra o .zip e, dentro da pasta, clique duas vezes em <b>Instalar Integrador</b>. Ele pede a senha do Mac e o código, e fica rodando sempre, também depois de reiniciar.', 'Na primeira vez, se o Mac disser que não pode verificar, clique em <b>OK</b> e vá em Ajustes do Sistema → <b>Privacidade e Segurança</b>, lá embaixo, <b>Abrir Mesmo Assim</b>.'],
       p_linux_deb: ['Abra o .deb com dois cliques e toque em <b>Instalar</b> (ou no terminal: <code>sudo apt install ./{f}</code>).', '{p} fica no menu de aplicativos. Desinstala-se pela central de programas.'],
       p_linux_tgz: ['Descompacte o arquivo (dois cliques, ou no terminal <code>tar xzf {f}</code>).', 'Entre na pasta e abra o programa. Nada é instalado.'],
@@ -312,7 +333,7 @@
     }
     if (s.movil && !verTodo) {                                           // teléfono o tablet: es para la compu
       h += `<div class="utdl-aviso"><b>${esc(tx('movilT', { p: p.nombre }))}</b><p>${esc(tx('movilP', { sis: [...new Set(hay.map(a => a.so))].map(x => tx(x === 'mac' ? 'macAmbos' : x)).join(tx('o')) }))} ${esc(loc(p.celular))}${p.celularEnlace ? ` <a class="utdl-link" href="${esc(p.celularEnlace)}">→</a>` : ''}</p></div>`
-        + `<div class="utdl-fila">${p.web ? `<a class="utdl-btn pri" href="${esc(p.web)}">${SVG.web}<span><b>${esc(tx('usaWeb'))}</b></span></a>` : ''}`
+        + `<div class="utdl-fila">${p.web ? `<a class="utdl-btn pri" href="${esc(p.web)}">${SVG.web}<span><b>${esc(tx(p.webTxt === 'demo' ? 'usaWebKliva' : 'usaWeb'))}</b></span></a>` : ''}`
         + `<button type="button" class="utdl-btn${p.web ? ' chico' : ' pri'}" data-dl-mandar>${SVG.mandar}<span><b>${esc(tx('mandar'))}</b></span></button></div>`
         + `<div class="utdl-menu" hidden></div><button type="button" class="utdl-link" data-dl-todo>${esc(tx('verTodo'))}</button>`;
       el.innerHTML = h; return;
@@ -322,6 +343,8 @@
     else if (p.archivos.some(a => a.pronto && a.so === s.so)) h += `<div class="utdl-aviso"><b>${esc(tx('prontoSO', { p: p.nombre, so: nombreSO(p.archivos.find(a => a.pronto && a.so === s.so)) }))}</b><p>${esc(tx('prontoSOp'))}</p></div>`;
     else if (s.so === 'linux') h += `<div class="utdl-aviso"><b>${esc(tx('sinWebLinux', { p: p.nombre }))}</b>${p.web ? `<p><a class="utdl-link" href="${esc(p.web)}">${esc(tx('usaWeb'))}</a></p>` : ''}</div>`;
     if (resto.length) h += `<div><span class="utdl-et">${esc(pri ? tx('otros') : tx('elegi'))}</span><div class="utdl-fila">${resto.map(a => boton(p, a, false)).join('')}</div></div>`;
+    const pedirOtra = el.dataset.pedir || p.pedir;
+    if (pedirOtra) h += `<p class="utdl-alt">${esc(tx('pedirAlt'))} <a href="${esc(pedirOtra)}">${esc(tx('pedir'))}</a></p>`;
     const alt = p.archivos.filter(a => a.alt);
     if (alt.length) h += `<p class="utdl-alt">${esc(tx('alt'))}${alt.map(a => `<a href="${esc(a.url)}">${esc(nombreSO(a))} · ${tx('mb', { n: num(a.mb) })}</a>`).join('')}</p>`;
     const notas = [];
