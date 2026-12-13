@@ -1,0 +1,92 @@
+# Arma y prueba los instaladores de Kliva (Windows: .exe con servicio; Mac Apple e Intel: .pkg con LaunchDaemon; Linux x64 y ARM: .tar.gz con systemd)
+# y los publica en la release «kliva». Cada uno se instala de verdad en su sistema, se comprueba que Kliva contesta y que vuelve si se cae,
+# y se desinstala. Lo que llevan adentro (servidor/instaladores/kliva/app) sale de `npm run paquete` en el código de Kliva.
+name: Kliva · instaladores
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['servidor/instaladores/kliva/**', 'servidor/instaladores/kliva.ico', 'servidor/instaladores/kliva-asistente.bmp', '.github/workflows/kliva-instaladores.yml']
+permissions:
+  contents: write
+concurrency:
+  group: kliva-instaladores
+  cancel-in-progress: false
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Armar el instalador
+        shell: pwsh
+        run: ./servidor/instaladores/kliva/windows.ps1
+      - name: Probar (instalar, servicio, caída, desinstalar)
+        shell: pwsh
+        run: ./servidor/instaladores/kliva/probar-windows.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kliva-windows
+          path: servidor/instaladores/salida/
+          if-no-files-found: ignore
+  mac:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arq: arm64, runner: macos-latest }
+          - { arq: x64, runner: macos-15-intel }
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Armar el paquete
+        run: bash servidor/instaladores/kliva/mac.sh ${{ matrix.arq }}
+      - name: Probar (instalar, servicio, caída, desinstalar)
+        run: bash servidor/instaladores/kliva/probar-mac.sh ${{ matrix.arq }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kliva-mac-${{ matrix.arq }}
+          path: servidor/instaladores/salida/
+          if-no-files-found: ignore
+  linux:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arq: x64, runner: ubuntu-latest }
+          - { arq: arm64, runner: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Armar
+        run: bash servidor/instaladores/kliva/linux.sh ${{ matrix.arq }}
+      - name: Probar (instalar, servicio, caída, desinstalar)
+        run: bash servidor/instaladores/kliva/probar-linux.sh ${{ matrix.arq }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kliva-linux-${{ matrix.arq }}
+          path: servidor/instaladores/salida/
+          if-no-files-found: ignore
+  publicar:
+    needs: [windows, mac, linux]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: kliva-*
+          path: salida
+          merge-multiple: true
+      - name: Publicar en la release «kliva»
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          cd salida && ls -la
+          V=$(python3 -c "import json;print(json.load(open('../servidor/instaladores/kliva/app/package.json'))['version'])")
+          sha256sum Kliva-Instalador-Windows.exe Kliva-Mac.pkg Kliva-Mac-Intel.pkg kliva-linux-x64.tar.gz kliva-linux-arm64.tar.gz > Kliva-instaladores-sha256.txt
+          gh release view kliva >/dev/null 2>&1 || gh release create kliva --title "Kliva · instaladores" --notes "Instaladores de Kliva para Windows, Mac y Linux. Se bajan desde https://unitytech.uy/descargas/"
+          gh release edit kliva --notes "Kliva $V · instaladores para Windows, Mac (Apple e Intel) y Linux (x64 y ARM). Se bajan desde https://unitytech.uy/descargas/ · SHA-256 en Kliva-instaladores-sha256.txt"
+          gh release upload kliva Kliva-Instalador-Windows.exe Kliva-Mac.pkg Kliva-Mac-Intel.pkg kliva-linux-x64.tar.gz kliva-linux-arm64.tar.gz Kliva-instaladores-sha256.txt --clobber

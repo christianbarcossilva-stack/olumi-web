@@ -1,0 +1,23 @@
+<!-- El servicio de Windows de Kliva (WinSW 2.12, licencia MIT: https://github.com/winsw/winsw). Lo instala kliva.nsi. -->
+<service>
+  <id>Kliva</id>
+  <name>Kliva</name>
+  <description>Kliva · control de acceso multimarca de Unity Tech. Se abre en http://localhost:8088</description>
+  <executable>%BASE%\node.exe</executable>
+  <arguments>--disable-warning=ExperimentalWarning "%BASE%\app\server\kliva.mjs"</arguments>
+  <env name="KLIVA_DATA" value="%ProgramData%\Kliva" />
+  <env name="PORT" value="8088" />
+  <env name="NODE_ENV" value="production" />
+  <startmode>Automatic</startmode>
+  <delayedAutoStart>false</delayedAutoStart>
+  <onfailure action="restart" delay="5 sec" />
+  <onfailure action="restart" delay="10 sec" />
+  <onfailure action="restart" delay="30 sec" />
+  <resetfailure>1 hour</resetfailure>
+  <stoptimeout>15 sec</stoptimeout>
+  <logpath>%ProgramData%\Kliva\registro</logpath>
+  <log mode="roll-by-size">
+    <sizeThreshold>10240</sizeThreshold>
+    <keepFiles>5</keepFiles>
+  </log>
+</service>

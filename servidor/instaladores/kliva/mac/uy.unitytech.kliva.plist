@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Kliva como servicio de la Mac: arranca con la compu (aunque nadie inicie sesión), vuelve solo si se cae y no corre como administrador. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>uy.unitytech.kliva</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/Library/Kliva/node</string>
+    <string>--disable-warning=ExperimentalWarning</string>
+    <string>/Library/Kliva/app/server/kliva.mjs</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>KLIVA_DATA</key><string>/Library/Application Support/Kliva</string>
+    <key>PORT</key><string>8088</string>
+    <key>NODE_ENV</key><string>production</string>
+  </dict>
+  <key>WorkingDirectory</key><string>/Library/Application Support/Kliva</string>
+  <key>UserName</key><string>_kliva</string>
+  <key>GroupName</key><string>_kliva</string>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>ThrottleInterval</key><integer>5</integer>
+  <key>StandardOutPath</key><string>/Library/Logs/Kliva/kliva.log</string>
+  <key>StandardErrorPath</key><string>/Library/Logs/Kliva/kliva.log</string>
+</dict>
+</plist>

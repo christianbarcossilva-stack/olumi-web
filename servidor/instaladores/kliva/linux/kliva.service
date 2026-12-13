@@ -1,0 +1,25 @@
+# Kliva como servicio de systemd: arranca con el equipo, vuelve solo si se cae y corre con su propio usuario, sin permisos de más.
+[Unit]
+Description=Kliva · control de acceso multimarca (Unity Tech)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=kliva
+Group=kliva
+Environment=KLIVA_DATA=/var/lib/kliva
+Environment=PORT=8088
+Environment=NODE_ENV=production
+WorkingDirectory=/var/lib/kliva
+ExecStart=/opt/kliva/node --disable-warning=ExperimentalWarning /opt/kliva/app/server/kliva.mjs
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=full
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/kliva
+
+[Install]
+WantedBy=multi-user.target

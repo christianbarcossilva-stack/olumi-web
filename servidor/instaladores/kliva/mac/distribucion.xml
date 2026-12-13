@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<installer-gui-script minSpecVersion="2">
+  <title>Kliva</title>
+  <organization>uy.unitytech</organization>
+  <welcome file="bienvenida.html" mime-type="text/html"/>
+  <conclusion file="listo.html" mime-type="text/html"/>
+  <options customize="never" require-scripts="true" hostArchitectures="@ARQ@"/>
+  <volume-check><allowed-os-versions><os-version min="12.0"/></allowed-os-versions></volume-check>
+  <domains enable_anywhere="false" enable_currentUserHome="false" enable_localSystem="true"/>
+  <choices-outline><line choice="kliva"/></choices-outline>
+  <choice id="kliva" title="Kliva" visible="false"><pkg-ref id="uy.unitytech.kliva"/></choice>
+  <pkg-ref id="uy.unitytech.kliva" version="@VER@" onConclusion="none">kliva.pkg</pkg-ref>
+</installer-gui-script>
