@@ -17,7 +17,7 @@ ManifestDPIAware true
 
 !define APP "Kliva"
 !define PUERTO 8088
-!define DATOS "$COMMONAPPDATA\Kliva"
+!define DATOS "$APPDATA\Kliva"   ; con SetShellVarContext all, $APPDATA es C:\ProgramData (NSIS no tiene $COMMONAPPDATA)
 !define UNINST "Software\Microsoft\Windows\CurrentVersion\Uninstall\UnityTech.kliva"
 
 Name "${APP}"
