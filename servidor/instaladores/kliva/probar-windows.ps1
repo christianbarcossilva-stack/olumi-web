@@ -54,7 +54,9 @@ Espera 'Kliva vuelve después de caerse' { Contesta }
 Start-Process 'http://localhost:8088/'; Start-Sleep -Seconds 8; Captura 'kliva'
 
 Write-Host '== Desinstalar dejando los datos'
-$p = Start-Process -FilePath "$Dir\Desinstalar Kliva.exe" -ArgumentList '/S', "_?=$Dir" -Wait -PassThru
+# en una sola cadena: con un arreglo, PowerShell pone «_?=…» entre comillas (la carpeta tiene un espacio), NSIS no lo reconoce,
+# se copia a Temp y -Wait vuelve antes de que termine
+$p = Start-Process -FilePath "$Dir\Desinstalar Kliva.exe" -ArgumentList "/S _?=$Dir" -Wait -PassThru
 Remove-Item -Recurse -Force $Dir -ErrorAction SilentlyContinue
 Start-Sleep -Seconds 3
 if (Get-Service Kliva -ErrorAction SilentlyContinue) { Falla 'El servicio quedó después de desinstalar' }
@@ -66,7 +68,7 @@ $p = Start-Process -FilePath $Inst -ArgumentList '/S' -Wait -PassThru
 Espera 'Kliva contesta después de reinstalar' { Contesta }
 $e = (Invoke-WebRequest 'http://localhost:8088/api/me' -UseBasicParsing -SkipHttpErrorCheck).StatusCode
 if ($e -eq 503) { Falla 'Al reinstalar perdió la instalación inicial' }
-$p = Start-Process -FilePath "$Dir\Desinstalar Kliva.exe" -ArgumentList '/S', '/BORRARDATOS', "_?=$Dir" -Wait -PassThru
+$p = Start-Process -FilePath "$Dir\Desinstalar Kliva.exe" -ArgumentList "/S /BORRARDATOS _?=$Dir" -Wait -PassThru
 Remove-Item -Recurse -Force $Dir -ErrorAction SilentlyContinue
 Start-Sleep -Seconds 2
 if (Test-Path $Datos) { Falla 'Con /BORRARDATOS los datos quedaron' }
