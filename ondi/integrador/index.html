@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <script>try{var t=localStorage.getItem('ondi.web.tema');if(t==='dia'||t==='noche')document.documentElement.dataset.tema=t;}catch(e){}</script>
 <title>Ondi Integrador · Ondi adentro de la red del cliente</title>
-<meta name="description" content="Ondi Integrador se instala en una máquina de la red del cliente, revisa sus equipos y le reporta a Ondi. Para Windows y Linux; solo sale por HTTPS.">
+<meta name="description" content="Ondi Integrador se instala en una máquina de la red del cliente, revisa sus equipos y le reporta a Ondi. Para Windows, Mac y Linux; solo sale por HTTPS.">
 <meta name="robots" content="noindex">
 <link rel="icon" href="/ondi/icono.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -81,7 +81,7 @@ tar xzf ondi-integrador-linux-amd64.tar.gz
 sudo ./ondi-integrador enlazar CÓDIGO
 sudo ./ondi-integrador instalar</code>
         <p>En un equipo ARM (Raspberry Pi 4 o 5 con sistema de 64 bits), lo mismo con <b>ondi-integrador-linux-arm64.tar.gz</b>.</p></div>
-      <div class="caja"><h3>Mac</h3><p>Próximamente. Hoy el integrador va en Windows o Linux: si el cliente solo tiene Mac, una máquina virtual con Linux alcanza.</p></div>
+      <div class="caja"><h3>2 · Mac</h3><ol><li>Bajá <b>ondi-integrador-mac.zip</b> (anda en Mac con chip Apple y con Intel, macOS 11 o más nuevo).</li><li>Abrí el .zip y, adentro de la carpeta, doble clic en <b>Instalar Integrador</b>: pide la contraseña de la Mac y el código.</li><li>Queda corriendo siempre, también después de reiniciar y aunque nadie inicie sesión. La primera vez, si la Mac dice que no puede comprobarlo, tocá <b>Listo</b> y andá a Configuración del Sistema → <b>Privacidad y seguridad</b> → <b>Abrir igual</b>.</li></ol></div>
     </div>
   </section>
 
@@ -102,6 +102,6 @@ sudo ./ondi-integrador instalar</code>
 (() => { const b = document.getElementById('tema'), root = document.documentElement, pinta = () => { b.textContent = root.dataset.tema === 'noche' ? 'Día' : 'Noche'; };
   b.addEventListener('click', () => { root.dataset.tema = root.dataset.tema === 'noche' ? 'dia' : 'noche'; try { localStorage.setItem('ondi.web.tema', root.dataset.tema); } catch (e) {} pinta(); }); pinta(); })();
 </script>
-<script src="/descargas.js?v=2" defer></script>
+<script src="/descargas.js?v=3" defer></script>
 </body>
 </html>
