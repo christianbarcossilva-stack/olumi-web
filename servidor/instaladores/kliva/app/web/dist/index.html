@@ -723,6 +723,8 @@ const KIND = {
   door_opened: 'Puerta abierta', door_closed: 'Puerta cerrada', door_forced: 'Puerta forzada', door_held: 'Puerta retenida',
   duress: 'Aviso de coacción', tamper: 'Equipo manipulado', alarm: 'Alarma', emergency: 'Emergencia', other: 'Otro',
 };
+/** Cómo pasó cada persona (va en la pantalla y en la planilla de eventos). */
+const METHOD = { card: 'tarjeta', face: 'rostro', fingerprint: 'huella', pin: 'clave', qr: 'código QR', remote: 'remoto', button: 'botón', mixed: 'doble factor' };
 const ESTADO = {
   ok: 'Bien', tarde: 'Llegó tarde', salio_antes: 'Salió antes', ausente: 'Faltó', en_curso: 'Adentro', sin_salida: 'Sin marca de salida',
   pendiente: 'Todavía no empezó', extra: 'Fuera de turno', sin_turno: 'Sin turno',
@@ -842,7 +844,6 @@ const initials = name => String(name).trim().split(/\s+/).slice(0, 2).map(w => w
 const toLocalInput = ms => { if (!ms) return ''; const d = new Date(ms - new Date(ms).getTimezoneOffset() * 60000); return d.toISOString().slice(0, 16); };
 const fromLocalInput = text => text ? new Date(text).getTime() : null;
 
-const METHOD = { card: 'tarjeta', face: 'rostro', fingerprint: 'huella', pin: 'clave', qr: 'código QR', remote: 'remoto', button: 'botón', mixed: 'doble factor' };
 const ROLE = { admin: 'Administrador', hr: 'Recursos humanos', operator: 'Operador', viewer: 'Solo lectura' };
 const ALERT_KINDS = ['door_forced', 'door_held', 'duress', 'tamper', 'alarm'];
 /** Los tipos de persona, en el orden de las columnas del tablero (los nombres salen de TIPOS, el mismo archivo que el servidor). */

@@ -8,7 +8,7 @@ PKG=$SAL/Kliva-Mac.pkg; [ "$ARQ" = x64 ] && PKG=$SAL/Kliva-Mac-Intel.pkg
 DATOS="/Library/Application Support/Kliva"
 falla() { echo "::error::$1"; sudo tail -40 /Library/Logs/Kliva/kliva.log 2>/dev/null; exit 1; }
 espera() { for _ in $(seq 1 60); do eval "$2" >/dev/null 2>&1 && return 0; sleep 1; done; falla "No pasó: $1"; }
-contesta() { curl -fsS --max-time 3 http://localhost:8088/ | grep -qi kliva; }
+contesta() { curl -fsS --max-time 3 http://localhost:8088/ 2>/dev/null | grep -i kliva >/dev/null; }   # sin grep -q: cortaría el curl y con pipefail daría error
 
 echo "== El paquete: arquitectura y contenido"
 pkgutil --check-signature "$PKG" || true
@@ -23,7 +23,7 @@ espera "Kliva contesta en http://localhost:8088" contesta
 [ "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8088/i18n/en.json)" = 200 ] || falla "No sirve los idiomas"
 USR=$(ps -o user= -p "$(pgrep -f /Library/Kliva/app/server/kliva.mjs | head -1)"); [ "$USR" = _kliva ] || falla "Kliva corre como $USR, no como _kliva"
 echo "== La primera instalación"
-curl -fsS -X POST -H 'content-type: application/json' http://localhost:8088/api/setup -d '{"db":{"engine":"sqlite"},"org":"Prueba","admin":{"name":"Ana","email":"ana@ejemplo.uy","password":"una-clave-larga-1"}}' | grep -q token || falla "La instalación inicial no devolvió sesión"
+curl -fsS -X POST -H 'content-type: application/json' http://localhost:8088/api/setup -d '{"db":{"engine":"sqlite"},"org":"Prueba","admin":{"name":"Ana","email":"ana@ejemplo.uy","password":"una-clave-larga-1"}}' | grep token >/dev/null || falla "La instalación inicial no devolvió sesión"
 sudo test -f "$DATOS/config.json" || falla "La configuración no quedó en $DATOS"
 echo "== Si se cae, vuelve solo"
 sudo pkill -9 -f /Library/Kliva/app/server/kliva.mjs; sleep 2

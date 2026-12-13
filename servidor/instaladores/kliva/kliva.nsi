@@ -134,6 +134,7 @@ Section "Uninstall"
   DeleteRegKey HKLM "Software\Unity Tech\${APP}"
   ; los datos del personal y los equipos quedan, salvo que se pida lo contrario: se puede volver a instalar y sigue todo
   ${GetParameters} $0
+  ClearErrors   ; lo de arriba puede dejar la marca de error (el desinstalador no se borra a sí mismo)
   ${GetOptions} $0 "/BORRARDATOS" $1
   ${IfNot} ${Errors}
     RMDir /r "${DATOS}"
