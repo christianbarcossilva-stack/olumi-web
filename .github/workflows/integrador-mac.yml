@@ -1,0 +1,51 @@
+# Prueba de verdad Ondi Integrador para Mac (Apple e Intel): las pruebas de Go en macOS y el .zip que se publica
+# (ondi/integrador/descargas/ondi-integrador-mac.zip): instala el servicio, comprueba que arranca solo como «nobody»
+# y que escribe su registro, lo desinstala y revisa que no quede nada. No publica nada: el .zip lo arma armar.sh.
+name: Ondi Integrador · Mac
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['ondi/integrador/**', '.github/workflows/integrador-mac.yml']
+permissions:
+  contents: read
+jobs:
+  mac:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-latest, macos-15-intel]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: ondi/integrador/src/go.mod
+          cache: false
+      - name: Pruebas de Go en macOS
+        run: cd ondi/integrador/src && go vet ./... && go test ./...
+      - name: Instalar, revisar y desinstalar el .zip publicado
+        run: |
+          set -eu
+          L=uy.unitytech.ondi-integrador
+          cd "$RUNNER_TEMP" && unzip -q "$GITHUB_WORKSPACE/ondi/integrador/descargas/ondi-integrador-mac.zip"
+          cd "Ondi Integrador" && ls -la
+          test -x "Instalar Integrador.command" && test -x "Desinstalar Integrador.command" && test -x ondi-integrador
+          A=$(lipo -archs ondi-integrador); echo "$A"; case "$A" in *arm64*x86_64*|*x86_64*arm64*) ;; *) exit 1;; esac
+          codesign -v ondi-integrador 2>&1 || echo "sin firma de Developer ID (esperado por ahora)"
+          ./ondi-integrador version
+          sudo ./ondi-integrador instalar
+          sleep 8
+          sudo launchctl print system/$L | grep -E "state|pid|path" | head -5
+          sudo launchctl print system/$L | grep -q "state = running"
+          PID=$(sudo launchctl print system/$L | awk '/pid =/{print $3; exit}')
+          test "$(ps -o user= -p "$PID" | tr -d ' ')" = nobody
+          sudo grep -q "arranca" "/Library/Application Support/Ondi Integrador/registro.log"
+          sudo /usr/local/bin/ondi-integrador estado || true
+          # sigue andando si se cae: se mata el proceso y launchd lo vuelve a levantar
+          sudo kill "$PID"; sleep 15
+          sudo launchctl print system/$L | grep -q "state = running"
+          sudo /usr/local/bin/ondi-integrador desinstalar
+          if sudo launchctl print system/$L >/dev/null 2>&1; then echo "el servicio sigue cargado"; exit 1; fi
+          test ! -e /Library/LaunchDaemons/$L.plist && test ! -e /usr/local/bin/ondi-integrador
+          echo "Ondi Integrador para Mac: instala, arranca solo, se recupera y se desinstala bien en ${{ matrix.runner }}"
