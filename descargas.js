@@ -15,7 +15,7 @@
   const GH = 'https://github.com/christianbarcossilva-stack/olumi-web/releases/download/';   // con el repositorio privado: '/descargas/' (servidor/privado.sh)
   const INT = '/ondi/integrador/descargas/', SCN = '/ondi/scanner/descargas/';
 
-  // so: win · mac (chip: apple | intel) · linux (arq: x64 | arm64). tipo: instalador | dmg | zip | exe | app | tgz. alt: versión portátil, va aparte.
+  // so: win · mac (chip: apple | intel) · linux (arq: x64 | arm64). tipo: instalador | dmg | zip | exe | app | deb | tgz. alt: versión portátil, va aparte.
   const CAT = {
     olumi: {
       nombre: 'Olumi', icono: '/olumi/app/icono-180.png', version: '1.15.0', pagina: '/olumi/#descargas', web: '/olumi/app/',
@@ -27,8 +27,12 @@
         { so: 'win', alt: true, tipo: 'zip', url: GH + 'escritorio/Olumi-Windows.zip', mb: 114.0 },
         { so: 'mac', chip: 'apple', alt: true, tipo: 'zip', url: GH + 'escritorio/Olumi-Mac.zip', mb: 109.6 },
         { so: 'mac', chip: 'intel', alt: true, tipo: 'zip', url: GH + 'escritorio/Olumi-Mac-Intel.zip', mb: 114.8 },
+        { so: 'linux', arq: 'x64', tipo: 'deb', url: GH + 'escritorio/Olumi-Linux.deb', mb: 76.1 },
+        { so: 'linux', arq: 'arm64', tipo: 'deb', url: GH + 'escritorio/Olumi-Linux-ARM.deb', mb: 70.7 },
+        { so: 'linux', arq: 'x64', alt: true, tipo: 'tgz', url: GH + 'escritorio/Olumi-Linux.tar.gz', mb: 104.1 },
+        { so: 'linux', arq: 'arm64', alt: true, tipo: 'tgz', url: GH + 'escritorio/Olumi-Linux-ARM.tar.gz', mb: 104.3 },
       ],
-      requisitos: { win: { es: 'Windows 10 y 11 · 64 bits', en: 'Windows 10 and 11 · 64-bit', pt: 'Windows 10 e 11 · 64 bits' }, mac: { es: 'macOS 12 o más nuevo', en: 'macOS 12 or newer', pt: 'macOS 12 ou mais novo' } },
+      requisitos: { win: { es: 'Windows 10 y 11 · 64 bits', en: 'Windows 10 and 11 · 64-bit', pt: 'Windows 10 e 11 · 64 bits' }, mac: { es: 'macOS 12 o más nuevo', en: 'macOS 12 or newer', pt: 'macOS 12 ou mais novo' }, linux: { es: 'Ubuntu 22.04, Debian 12, Mint 21 o más nuevos (y sus parecidos) · 64 bits, x86 o ARM', en: 'Ubuntu 22.04, Debian 12, Mint 21 or newer (and similar) · 64-bit, x86 or ARM', pt: 'Ubuntu 22.04, Debian 12, Mint 21 ou mais novos (e parecidos) · 64 bits, x86 ou ARM' } },
       celular: { es: 'En el iPhone, Olumi está en el App Store. En Android, abrí la versión web y tocá «Instalar aplicación».', en: 'On iPhone, Olumi is on the App Store. On Android, open the web version and tap “Install app”.', pt: 'No iPhone, o Olumi está na App Store. No Android, abra a versão web e toque em “Instalar aplicativo”.' },
     },
     ondi: {
@@ -41,8 +45,12 @@
         { so: 'win', alt: true, tipo: 'zip', url: GH + 'ondi-escritorio/Ondi-Windows.zip', mb: 114.0 },
         { so: 'mac', chip: 'apple', alt: true, tipo: 'zip', url: GH + 'ondi-escritorio/Ondi-Mac.zip', mb: 109.7 },
         { so: 'mac', chip: 'intel', alt: true, tipo: 'zip', url: GH + 'ondi-escritorio/Ondi-Mac-Intel.zip', mb: 114.9 },
+        { so: 'linux', arq: 'x64', tipo: 'deb', url: GH + 'ondi-escritorio/Ondi-Linux.deb', mb: 76.1 },
+        { so: 'linux', arq: 'arm64', tipo: 'deb', url: GH + 'ondi-escritorio/Ondi-Linux-ARM.deb', mb: 70.7 },
+        { so: 'linux', arq: 'x64', alt: true, tipo: 'tgz', url: GH + 'ondi-escritorio/Ondi-Linux.tar.gz', mb: 104.1 },
+        { so: 'linux', arq: 'arm64', alt: true, tipo: 'tgz', url: GH + 'ondi-escritorio/Ondi-Linux-ARM.tar.gz', mb: 104.3 },
       ],
-      requisitos: { win: { es: 'Windows 10 y 11 · 64 bits', en: 'Windows 10 and 11 · 64-bit', pt: 'Windows 10 e 11 · 64 bits' }, mac: { es: 'macOS 12 o más nuevo', en: 'macOS 12 or newer', pt: 'macOS 12 ou mais novo' } },
+      requisitos: { win: { es: 'Windows 10 y 11 · 64 bits', en: 'Windows 10 and 11 · 64-bit', pt: 'Windows 10 e 11 · 64 bits' }, mac: { es: 'macOS 12 o más nuevo', en: 'macOS 12 or newer', pt: 'macOS 12 ou mais novo' }, linux: { es: 'Ubuntu 22.04, Debian 12, Mint 21 o más nuevos (y sus parecidos) · 64 bits, x86 o ARM', en: 'Ubuntu 22.04, Debian 12, Mint 21 or newer (and similar) · 64-bit, x86 or ARM', pt: 'Ubuntu 22.04, Debian 12, Mint 21 ou mais novos (e parecidos) · 64 bits, x86 ou ARM' } },
       celular: { es: 'En el celular, Ondi se usa desde el navegador: abrilo y agregalo a la pantalla de inicio.', en: 'On your phone, use Ondi in the browser: open it and add it to your home screen.', pt: 'No celular, use o Ondi pelo navegador: abra e adicione à tela de início.' },
     },
     scanner: {
@@ -51,8 +59,10 @@
       archivos: [
         { so: 'win', tipo: 'exe', url: SCN + 'OndiScanner.exe', mb: 7.5 },
         { so: 'mac', chip: 'ambos', tipo: 'app', url: SCN + 'OndiScanner-Mac.zip', mb: 6.3 },
+        { so: 'linux', arq: 'x64', tipo: 'tgz', url: SCN + 'OndiScanner-Linux.tar.gz', mb: 8.2 },
+        { so: 'linux', arq: 'arm64', tipo: 'tgz', url: SCN + 'OndiScanner-Linux-ARM.tar.gz', mb: 7.9 },
       ],
-      requisitos: { win: { es: 'Windows 10 y 11 · 64 bits', en: 'Windows 10 and 11 · 64-bit', pt: 'Windows 10 e 11 · 64 bits' }, mac: { es: 'macOS 11 o más nuevo · chip Apple e Intel', en: 'macOS 11 or newer · Apple chip and Intel', pt: 'macOS 11 ou mais novo · chip Apple e Intel' } },
+      requisitos: { win: { es: 'Windows 10 y 11 · 64 bits', en: 'Windows 10 and 11 · 64-bit', pt: 'Windows 10 e 11 · 64 bits' }, mac: { es: 'macOS 11 o más nuevo · chip Apple e Intel', en: 'macOS 11 or newer · Apple chip and Intel', pt: 'macOS 11 ou mais novo · chip Apple e Intel' }, linux: { es: 'Linux de 64 bits (x86 o ARM) · para medir el wifi, NetworkManager', en: '64-bit Linux (x86 or ARM) · NetworkManager to measure Wi-Fi', pt: 'Linux de 64 bits (x86 ou ARM) · para medir o Wi-Fi, NetworkManager' } }, pasos: { linux: 'p_scn_linux' },
       celular: { es: 'Ondi Scanner corre en una compu de la red. Desde el teléfono lo manejás escaneando el QR que muestra la compu.', en: 'Ondi Scanner runs on a computer on the network. From your phone you control it by scanning the QR code the computer shows.', pt: 'O Ondi Scanner roda num computador da rede. Pelo celular você o controla escaneando o QR que o computador mostra.' },
       celularEnlace: '/ondi/scanner/#celular',
     },
@@ -65,7 +75,7 @@
         { so: 'linux', arq: 'arm64', tipo: 'tgz', url: INT + 'ondi-integrador-linux-arm64.tar.gz', mb: 2.4 },
         { so: 'mac', chip: 'ambos', tipo: 'zip', url: INT + 'ondi-integrador-mac.zip', mb: 5.3 },
       ],
-      requisitos: { win: { es: 'Windows 10, 11 o Server 2016 en adelante · 64 bits', en: 'Windows 10, 11 or Server 2016 and later · 64-bit', pt: 'Windows 10, 11 ou Server 2016 em diante · 64 bits' }, mac: { es: 'macOS 11 o más nuevo · chip Apple e Intel', en: 'macOS 11 or newer · Apple chip and Intel', pt: 'macOS 11 ou mais novo · chip Apple e Intel' }, linux: { es: 'Linux con systemd · 64 bits (x86 o ARM)', en: 'Linux with systemd · 64-bit (x86 or ARM)', pt: 'Linux com systemd · 64 bits (x86 ou ARM)' } }, pasos: { win: 'p_int_win', mac: 'p_int_mac' },
+      requisitos: { win: { es: 'Windows 10, 11 o Server 2016 en adelante · 64 bits', en: 'Windows 10, 11 or Server 2016 and later · 64-bit', pt: 'Windows 10, 11 ou Server 2016 em diante · 64 bits' }, mac: { es: 'macOS 11 o más nuevo · chip Apple e Intel', en: 'macOS 11 or newer · Apple chip and Intel', pt: 'macOS 11 ou mais novo · chip Apple e Intel' }, linux: { es: 'Linux con systemd · 64 bits (x86 o ARM)', en: 'Linux with systemd · 64-bit (x86 or ARM)', pt: 'Linux com systemd · 64 bits (x86 ou ARM)' } }, pasos: { win: 'p_int_win', mac: 'p_int_mac', linux: 'p_int_linux' },
       celular: { es: 'El integrador se instala en una máquina (o máquina virtual) de la red del cliente, no en el teléfono.', en: 'The integrator is installed on a machine (or virtual machine) on the customer’s network, not on a phone.', pt: 'O integrador é instalado numa máquina (ou máquina virtual) da rede do cliente, não no celular.' },
     },
     kliva: {
@@ -83,8 +93,8 @@
     es: {
       bajar: 'Descargar para {so}', otros: 'Otros sistemas', elegi: 'Elegí tu sistema', version: 'versión {v}', mb: '{n} MB', pronto: 'próximamente',
       win: 'Windows', mac: 'Mac', macApple: 'Mac con chip Apple', macIntel: 'Mac con Intel', macAmbos: 'Mac', linux: 'Linux', linuxArm: 'Linux ARM',
-      t_instalador: 'Instalador', t_dmg: 'Imagen de disco (.dmg)', t_zip: 'ZIP', t_exe: 'Programa (.exe), sin instalar', t_prog: 'Programa (.exe)', t_app: 'App en .zip', t_tgz: '.tar.gz',
-      alt: 'Sin instalar (portátil, .zip):', cualMac: '¿Cuál es tu Mac? Menú Apple → «Acerca de esta Mac»: si dice «Chip Apple M…» es la de chip Apple; si dice «Procesador Intel», la de Intel.',
+      t_instalador: 'Instalador', t_dmg: 'Imagen de disco (.dmg)', t_zip: 'ZIP', t_exe: 'Programa (.exe), sin instalar', t_prog: 'Programa (.exe)', t_app: 'App en .zip', t_tgz: '.tar.gz', t_deb: 'Paquete .deb',
+      alt: 'Sin instalar (portátil: .zip en Windows y Mac, .tar.gz en Linux):', cualMac: '¿Cuál es tu Mac? Menú Apple → «Acerca de esta Mac»: si dice «Chip Apple M…» es la de chip Apple; si dice «Procesador Intel», la de Intel.',
       macDetectada: 'Elegimos la versión para chip Apple. Si tu Mac es Intel, usá la de al lado.',
       sinWebLinux: 'Todavía no hay versión de {p} para Linux.', prontoSO: '{p} para {so}: próximamente.', prontoSOp: 'Mientras tanto va en las otras opciones de abajo.', usaWeb: 'Abrir la versión web', usaWebKliva: 'Probar la demo en el navegador',
       movilT: '{p} se baja desde la computadora', movilP: 'Estás en un teléfono o una tablet: este programa es para {sis}.', o: ' o ',
@@ -98,15 +108,18 @@
       p_mac_app: ['Abrí el .zip y pasá <b>{p}</b> a Aplicaciones.', 'Si la Mac dice «No se abrió», tocá <b>Listo</b> (no lo mandes a la papelera).', 'Configuración del Sistema → <b>Privacidad y seguridad</b>, abajo de todo, <b>Abrir igual</b>. Es una sola vez.'],
       p_int_win: ['Pedí el código en Ondi: en el cliente, <b>Conectar el integrador</b>.', 'Clic derecho en <b>ondi-integrador.exe</b> → <b>Ejecutar como administrador</b> y pegá el código. Queda corriendo siempre, también después de reiniciar.', 'Si Windows avisa «Windows protegió su PC», tocá <b>Más información</b> → <b>Ejecutar de todas formas</b>.'],
       p_int_mac: ['Pedí el código en Ondi: en el cliente, <b>Conectar el integrador</b>.', 'Abrí el .zip y, adentro de la carpeta, doble clic en <b>Instalar Integrador</b>. Pide la contraseña de la Mac y el código, y queda corriendo siempre, también después de reiniciar.', 'La primera vez, si la Mac dice que no puede comprobarlo, tocá <b>Listo</b> y andá a Configuración del Sistema → <b>Privacidad y seguridad</b>, abajo de todo, <b>Abrir igual</b>.'],
-      p_linux_tgz: ['En la máquina: <code>tar xzf {f}</code>', '<code>sudo ./ondi-integrador enlazar CÓDIGO</code> y después <code>sudo ./ondi-integrador instalar</code> (el código lo da Ondi, en el predio → Integrador).'],
+      p_linux_deb: ['Abrí el .deb con doble clic y tocá <b>Instalar</b> (o en la terminal: <code>sudo apt install ./{f}</code>).', '{p} queda en el menú de aplicaciones. Se desinstala desde el centro de software.'],
+      p_linux_tgz: ['Descomprimí el archivo (doble clic, o en la terminal <code>tar xzf {f}</code>).', 'Entrá a la carpeta y abrí el programa. Sin instalar nada.'],
+      p_scn_linux: ['Descomprimí el archivo (doble clic, o en la terminal <code>tar xzf {f}</code>).', 'Entrá a la carpeta <b>OndiScanner</b> y abrí <b>OndiScanner</b>: se abre en el navegador.', 'Para tenerlo en el menú de aplicaciones: <code>./agregar-al-menu.sh</code> (sin administrador).'],
+      p_int_linux: ['En la máquina: <code>tar xzf {f}</code>', '<code>sudo ./ondi-integrador enlazar CÓDIGO</code> y después <code>sudo ./ondi-integrador instalar</code> (el código lo da Ondi, en el predio → Integrador).'],
       pedirT: 'Hoy no hay un instalador para bajar', pedirP: '{p} se instala en un servidor de tu empresa o de tu instaladora, y la instalación la hacemos nosotros. Pedila y coordinamos.',
       pedir: 'Pedir la instalación', firma: 'Todavía sin firma digital de Microsoft ni de Apple: la primera vez piden confirmar.',
     },
     en: {
       bajar: 'Download for {so}', otros: 'Other systems', elegi: 'Choose your system', version: 'version {v}', mb: '{n} MB', pronto: 'coming soon',
       win: 'Windows', mac: 'Mac', macApple: 'Mac with Apple chip', macIntel: 'Mac with Intel', macAmbos: 'Mac', linux: 'Linux', linuxArm: 'Linux ARM',
-      t_instalador: 'Installer', t_dmg: 'Disk image (.dmg)', t_zip: 'ZIP', t_exe: 'Program (.exe), no install', t_prog: 'Program (.exe)', t_app: 'App in .zip', t_tgz: '.tar.gz',
-      alt: 'No install (portable, .zip):', cualMac: 'Which Mac do you have? Apple menu → “About This Mac”: “Chip Apple M…” means Apple chip; “Processor Intel” means Intel.',
+      t_instalador: 'Installer', t_dmg: 'Disk image (.dmg)', t_zip: 'ZIP', t_exe: 'Program (.exe), no install', t_prog: 'Program (.exe)', t_app: 'App in .zip', t_tgz: '.tar.gz', t_deb: '.deb package',
+      alt: 'No install (portable: .zip on Windows and Mac, .tar.gz on Linux):', cualMac: 'Which Mac do you have? Apple menu → “About This Mac”: “Chip Apple M…” means Apple chip; “Processor Intel” means Intel.',
       macDetectada: 'We picked the Apple chip version. If your Mac is Intel, use the one next to it.',
       sinWebLinux: 'There is no {p} for Linux yet.', prontoSO: '{p} for {so}: coming soon.', prontoSOp: 'Meanwhile, use one of the options below.', usaWeb: 'Open the web version', usaWebKliva: 'Try the demo in the browser',
       movilT: '{p} is downloaded on a computer', movilP: 'You are on a phone or tablet: this program is for {sis}.', o: ' or ',
@@ -120,15 +133,18 @@
       p_mac_app: ['Open the .zip and move <b>{p}</b> to Applications.', 'If the Mac says it was not opened, click <b>Done</b> (don’t move it to the Trash).', 'System Settings → <b>Privacy & Security</b>, at the bottom, <b>Open Anyway</b>. Only once.'],
       p_int_win: ['Get the code in Ondi: in the customer, <b>Conectar el integrador</b>.', 'Right-click <b>ondi-integrador.exe</b> → <b>Run as administrator</b> and paste the code. It keeps running, also after restarts.', 'If Windows says “Windows protected your PC”, click <b>More info</b> → <b>Run anyway</b>.'],
       p_int_mac: ['Get the code in Ondi: in the customer, <b>Conectar el integrador</b>.', 'Open the .zip and, inside the folder, double-click <b>Instalar Integrador</b>. It asks for the Mac’s password and the code, and keeps running, also after restarts.', 'The first time, if the Mac says it can’t verify it, click <b>Done</b> and go to System Settings → <b>Privacy & Security</b>, at the bottom, <b>Open Anyway</b>.'],
-      p_linux_tgz: ['On the machine: <code>tar xzf {f}</code>', '<code>sudo ./ondi-integrador enlazar CODE</code> and then <code>sudo ./ondi-integrador instalar</code> (Ondi gives you the code, in the site → Integrator).'],
+      p_linux_deb: ['Open the .deb with a double click and click <b>Install</b> (or in a terminal: <code>sudo apt install ./{f}</code>).', '{p} goes to the applications menu. Uninstall it from the software center.'],
+      p_linux_tgz: ['Extract the file (double click, or <code>tar xzf {f}</code> in a terminal).', 'Open the folder and run the program. Nothing gets installed.'],
+      p_scn_linux: ['Extract the file (double click, or <code>tar xzf {f}</code> in a terminal).', 'Open the <b>OndiScanner</b> folder and run <b>OndiScanner</b>: it opens in your browser.', 'To add it to the applications menu: <code>./agregar-al-menu.sh</code> (no administrator needed).'],
+      p_int_linux: ['On the machine: <code>tar xzf {f}</code>', '<code>sudo ./ondi-integrador enlazar CODE</code> and then <code>sudo ./ondi-integrador instalar</code> (Ondi gives you the code, in the site → Integrator).'],
       pedirT: 'There is no installer to download yet', pedirP: '{p} is installed on a server of your company or your installer, and we do the installation. Ask for it and we’ll set it up.',
       pedir: 'Request the installation', firma: 'Not digitally signed by Microsoft or Apple yet: the first time they ask you to confirm.',
     },
     pt: {
       bajar: 'Baixar para {so}', otros: 'Outros sistemas', elegi: 'Escolha o seu sistema', version: 'versão {v}', mb: '{n} MB', pronto: 'em breve',
       win: 'Windows', mac: 'Mac', macApple: 'Mac com chip Apple', macIntel: 'Mac com Intel', macAmbos: 'Mac', linux: 'Linux', linuxArm: 'Linux ARM',
-      t_instalador: 'Instalador', t_dmg: 'Imagem de disco (.dmg)', t_zip: 'ZIP', t_exe: 'Programa (.exe), sem instalar', t_prog: 'Programa (.exe)', t_app: 'App em .zip', t_tgz: '.tar.gz',
-      alt: 'Sem instalar (portátil, .zip):', cualMac: 'Qual é o seu Mac? Menu Apple → “Sobre Este Mac”: “Chip Apple M…” é chip Apple; “Processador Intel” é Intel.',
+      t_instalador: 'Instalador', t_dmg: 'Imagem de disco (.dmg)', t_zip: 'ZIP', t_exe: 'Programa (.exe), sem instalar', t_prog: 'Programa (.exe)', t_app: 'App em .zip', t_tgz: '.tar.gz', t_deb: 'Pacote .deb',
+      alt: 'Sem instalar (portátil: .zip no Windows e Mac, .tar.gz no Linux):', cualMac: 'Qual é o seu Mac? Menu Apple → “Sobre Este Mac”: “Chip Apple M…” é chip Apple; “Processador Intel” é Intel.',
       macDetectada: 'Escolhemos a versão para chip Apple. Se o seu Mac é Intel, use a do lado.',
       sinWebLinux: 'Ainda não há {p} para Linux.', prontoSO: '{p} para {so}: em breve.', prontoSOp: 'Enquanto isso, use uma das opções abaixo.', usaWeb: 'Abrir a versão web', usaWebKliva: 'Testar a demo no navegador',
       movilT: '{p} se baixa no computador', movilP: 'Você está num celular ou tablet: este programa é para {sis}.', o: ' ou ',
@@ -142,7 +158,10 @@
       p_mac_app: ['Abra o .zip e mova <b>{p}</b> para Aplicativos.', 'Se o Mac disser que não foi aberto, clique em <b>OK</b> (não mande para o Lixo).', 'Ajustes do Sistema → <b>Privacidade e Segurança</b>, lá embaixo, <b>Abrir Mesmo Assim</b>. Só uma vez.'],
       p_int_win: ['Pegue o código no Ondi: no cliente, <b>Conectar el integrador</b>.', 'Clique direito em <b>ondi-integrador.exe</b> → <b>Executar como administrador</b> e cole o código. Fica rodando sempre, também depois de reiniciar.', 'Se o Windows avisar “O Windows protegeu o computador”, clique em <b>Mais informações</b> → <b>Executar assim mesmo</b>.'],
       p_int_mac: ['Pegue o código no Ondi: no cliente, <b>Conectar el integrador</b>.', 'Abra o .zip e, dentro da pasta, clique duas vezes em <b>Instalar Integrador</b>. Ele pede a senha do Mac e o código, e fica rodando sempre, também depois de reiniciar.', 'Na primeira vez, se o Mac disser que não pode verificar, clique em <b>OK</b> e vá em Ajustes do Sistema → <b>Privacidade e Segurança</b>, lá embaixo, <b>Abrir Mesmo Assim</b>.'],
-      p_linux_tgz: ['Na máquina: <code>tar xzf {f}</code>', '<code>sudo ./ondi-integrador enlazar CÓDIGO</code> e depois <code>sudo ./ondi-integrador instalar</code> (o código está no Ondi, no local → Integrador).'],
+      p_linux_deb: ['Abra o .deb com dois cliques e toque em <b>Instalar</b> (ou no terminal: <code>sudo apt install ./{f}</code>).', '{p} fica no menu de aplicativos. Desinstala-se pela central de programas.'],
+      p_linux_tgz: ['Descompacte o arquivo (dois cliques, ou no terminal <code>tar xzf {f}</code>).', 'Entre na pasta e abra o programa. Nada é instalado.'],
+      p_scn_linux: ['Descompacte o arquivo (dois cliques, ou no terminal <code>tar xzf {f}</code>).', 'Entre na pasta <b>OndiScanner</b> e abra <b>OndiScanner</b>: ele abre no navegador.', 'Para tê-lo no menu de aplicativos: <code>./agregar-al-menu.sh</code> (sem administrador).'],
+      p_int_linux: ['Na máquina: <code>tar xzf {f}</code>', '<code>sudo ./ondi-integrador enlazar CÓDIGO</code> e depois <code>sudo ./ondi-integrador instalar</code> (o código está no Ondi, no local → Integrador).'],
       pedirT: 'Ainda não há instalador para baixar', pedirP: '{p} é instalado num servidor da sua empresa ou da sua instaladora, e a instalação fazemos nós. Peça e combinamos.',
       pedir: 'Pedir a instalação', firma: 'Ainda sem assinatura digital da Microsoft ou da Apple: na primeira vez pedem confirmação.',
     },
@@ -265,7 +284,7 @@
   }
   function pasos(p, a) {
     const k = (p.pasos && p.pasos[a.so]) || (a.so === 'win' ? (a.tipo === 'instalador' ? 'p_win_inst' : a.tipo === 'zip' ? 'p_win_zip' : 'p_win_exe')
-      : a.so === 'mac' ? (a.tipo === 'dmg' ? 'p_mac_dmg' : a.tipo === 'app' ? 'p_mac_app' : 'p_mac_zip') : a.so === 'linux' ? 'p_linux_tgz' : '');
+      : a.so === 'mac' ? (a.tipo === 'dmg' ? 'p_mac_dmg' : a.tipo === 'app' ? 'p_mac_app' : 'p_mac_zip') : a.so === 'linux' ? (a.tipo === 'deb' ? 'p_linux_deb' : 'p_linux_tgz') : '');
     const L = k && tx(k); if (!L) return '';
     return `<details class="utdl-pasos"><summary>${esc(tx('pasos'))} · ${esc(nombreSO(a))}</summary><ol>${L.map(x => `<li>${fill(x, { p: esc(p.nombre), f: esc(nombreArchivo(a.url || '')) })}</li>`).join('')}</ol></details>`;
   }
