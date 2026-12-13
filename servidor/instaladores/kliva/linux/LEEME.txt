@@ -1,0 +1,17 @@
+Kliva · control de acceso multimarca (Unity Tech)
+
+Instalar (Ubuntu, Debian, Raspberry Pi OS de 64 bits y cualquier Linux con systemd):
+  tar xzf kliva-linux-x64.tar.gz      (o kliva-linux-arm64.tar.gz)
+  cd kliva
+  sudo ./instalar.sh
+
+Queda como servicio: arranca con el equipo y vuelve solo si se cae.
+Se entra con http://localhost:8088, o desde otra compu de la red con http://<la dirección de este equipo>:8088.
+La primera vez pide crear la cuenta de la instaladora y elegir dónde guardar los datos.
+
+  Programa: /opt/kliva · Datos: /var/lib/kliva · Estado: systemctl status kliva · Registro: journalctl -u kliva
+
+Actualizar: bajar la versión nueva y volver a correr sudo ./instalar.sh (los datos no se tocan).
+Desinstalar: sudo /opt/kliva/desinstalar.sh   (los datos quedan; con --borrar-datos se borran también)
+
+Ayuda: soporte@unitytech.uy · https://unitytech.uy/kliva/

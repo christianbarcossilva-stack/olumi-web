@@ -1,0 +1,22 @@
+Kliva · control de acceso multimarca (Unity Tech)
+
+Kliva quedó instalado como servicio de la Mac: arranca con la computadora, aunque nadie inicie sesión,
+y se vuelve a levantar solo si se cae.
+
+Para entrar
+  - En esta Mac: «Kliva» (en esta carpeta), o http://localhost:8088
+  - Desde otra computadora o un celular de la misma red: http://<la dirección de esta Mac>:8088
+    Si el firewall de la Mac está prendido, la primera vez puede preguntar si deja entrar conexiones a «node»: Permitir.
+
+La primera vez Kliva pide crear la cuenta de la instaladora y elegir dónde guardar los datos.
+
+Dónde queda cada cosa
+  - El programa: /Library/Kliva
+  - Los datos (base, configuración y copias): /Library/Application Support/Kliva (solo los lee el servicio)
+  - El registro: /Library/Logs/Kliva/kliva.log
+
+Desinstalar
+  «Desinstalar Kliva» en esta carpeta (pide la contraseña de la Mac). Los datos quedan y vuelven al reinstalar.
+  Para borrar también los datos: en la Terminal, sudo /Library/Kliva/desinstalar.sh --borrar-datos
+
+Ayuda: soporte@unitytech.uy · https://unitytech.uy/kliva/

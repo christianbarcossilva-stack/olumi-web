@@ -1,0 +1,21 @@
+#!/bin/bash
+# Después de copiar: el usuario del servicio (_kliva, sin inicio de sesión), la carpeta de datos solo para él, el registro y arrancar.
+set -e
+if ! dscl . -read /Users/_kliva >/dev/null 2>&1; then
+  for id in $(seq 420 499); do
+    if ! dscl . -list /Users UniqueID | awk '{print $2}' | grep -qx $id && ! dscl . -list /Groups PrimaryGroupID | awk '{print $2}' | grep -qx $id; then break; fi
+  done
+  dscl . -create /Groups/_kliva; dscl . -create /Groups/_kliva PrimaryGroupID $id; dscl . -create /Groups/_kliva RealName "Kliva"
+  dscl . -create /Users/_kliva; dscl . -create /Users/_kliva UniqueID $id; dscl . -create /Users/_kliva PrimaryGroupID $id
+  dscl . -create /Users/_kliva UserShell /usr/bin/false; dscl . -create /Users/_kliva NFSHomeDirectory /var/empty
+  dscl . -create /Users/_kliva RealName "Kliva"; dscl . -create /Users/_kliva IsHidden 1
+fi
+mkdir -p "/Library/Application Support/Kliva" /Library/Logs/Kliva
+chown -R _kliva:_kliva "/Library/Application Support/Kliva" /Library/Logs/Kliva
+chmod 700 "/Library/Application Support/Kliva"
+chown root:wheel /Library/LaunchDaemons/uy.unitytech.kliva.plist; chmod 644 /Library/LaunchDaemons/uy.unitytech.kliva.plist
+launchctl bootstrap system /Library/LaunchDaemons/uy.unitytech.kliva.plist 2>/dev/null || launchctl kickstart -k system/uy.unitytech.kliva
+# la persona que instaló ve Kliva en el navegador (si hay alguien con sesión abierta)
+U=$(stat -f %Su /dev/console 2>/dev/null || true)
+if [ -n "$U" ] && [ "$U" != root ] && [ -z "${KLIVA_SIN_ABRIR:-}" ]; then (sleep 3; sudo -u "$U" open "http://localhost:8088/") >/dev/null 2>&1 & fi
+exit 0

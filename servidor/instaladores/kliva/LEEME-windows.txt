@@ -1,0 +1,22 @@
+Kliva · control de acceso multimarca (Unity Tech)
+
+Kliva quedó instalado como servicio de Windows: arranca con la computadora, aunque nadie inicie sesión,
+y se vuelve a levantar solo si se cae.
+
+Para entrar
+  - En esta computadora: «Abrir Kliva» (menú Inicio o escritorio), o http://localhost:8088
+  - Desde otra computadora o un celular de la misma red: http://<la dirección de esta compu>:8088
+    (por ejemplo http://192.168.1.20:8088). El instalador ya abrió ese puerto en el firewall para redes privadas.
+
+La primera vez Kliva pide crear la cuenta de la instaladora y elegir dónde guardar los datos.
+
+Dónde queda cada cosa
+  - El programa: C:\Program Files\Kliva
+  - Los datos (base, configuración, copias y registro): C:\ProgramData\Kliva
+    Solo el sistema y los administradores de la computadora pueden abrir esa carpeta.
+
+Desinstalar
+  Configuración → Aplicaciones → Kliva → Desinstalar (o «Desinstalar Kliva» en el menú Inicio).
+  Pregunta si borrar también los datos; si decís que no, quedan y vuelven al reinstalar.
+
+Ayuda: soporte@unitytech.uy · https://unitytech.uy/kliva/
