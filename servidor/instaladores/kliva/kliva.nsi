@@ -132,16 +132,30 @@ Section "Uninstall"
   RMDir /r "$INSTDIR"
   DeleteRegKey HKLM "${UNINST}"
   DeleteRegKey HKLM "Software\Unity Tech\${APP}"
-  ; los datos del personal y los equipos quedan, salvo que se pida lo contrario: se puede volver a instalar y sigue todo
-  ${GetParameters} $0
-  ClearErrors   ; lo de arriba puede dejar la marca de error (el desinstalador no se borra a sí mismo)
-  ${GetOptions} $0 "/BORRARDATOS" $1
-  ${IfNot} ${Errors}
-    RMDir /r "${DATOS}"
-  ${ElseIf} ${Silent}
-    ; en silencio y sin /BORRARDATOS, los datos quedan
-  ${Else}
+  ; los datos del personal y los equipos quedan, salvo que se pida lo contrario: se puede volver a instalar y sigue todo.
+  ; /BORRARDATOS (en silencio) los borra; si no está en silencio, se pregunta.
+  StrCpy $0 $CMDLINE   ; la línea de comando entera (sin depender de GetParameters en el desinstalador)
+  StrCpy $5 0
+  StrLen $2 $0
+  StrCpy $1 0
+  buscar:
+    IntCmp $1 $2 visto visto
+    StrCpy $3 $0 12 $1
+    StrCmp $3 "/BORRARDATOS" 0 +3
+      StrCpy $5 1
+      Goto visto
+    IntOp $1 $1 + 1
+    Goto buscar
+  visto:
+  ${If} $5 == 0
+  ${AndIfNot} ${Silent}
     MessageBox MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2 "¿Borrar también los datos de Kliva (personas, eventos, equipos y copias)?$\r$\n$\r$\nSi elegís No, quedan en ${DATOS} y vuelven si instalás Kliva de nuevo." IDNO +2
+      StrCpy $5 1
+  ${EndIf}
+  ${If} $5 == 1
+    RMDir /r "${DATOS}"
+    IfFileExists "${DATOS}\*.*" 0 +3
+      Sleep 2000
       RMDir /r "${DATOS}"
   ${EndIf}
 SectionEnd
