@@ -1564,12 +1564,12 @@ function herrMensajes() { if (herrMensajes.ok) return; herrMensajes.ok = 1;
         if (!['wifi', 'camaras'].includes(m.tipo)) throw new Error('No se puede guardar eso.');
         const datos = { v: 1, datos: m.datos, mini: typeof m.mini === 'string' && m.mini.length < 90000 ? m.mini : null };
         if (JSON.stringify(datos).length > 5500000) throw new Error('El proyecto pesa demasiado para guardarlo en Ondi: achicá el plano.');
-        let [org, id] = String(m.id || '').split(':'); let site;
-        if (id && org === orgId()) { const q = await SB.from('ondi_estudios').update({ nombre: (m.nombre || '').slice(0, 120), data: datos, updated_at: new Date().toISOString() }).eq('org_id', org).eq('id', id).select('site_id').maybeSingle(); if (q.error) throw q.error; if (!q.data) id = ''; else site = q.data.site_id; }
+        let [org, id] = String(m.id || '').split(':'); let site, nom = (m.nombre || '').slice(0, 120);
+        if (id && org === orgId()) { const q = await SB.from('ondi_estudios').update({ nombre: nom, data: datos, updated_at: new Date().toISOString() }).eq('org_id', org).eq('id', id).select('site_id').maybeSingle(); if (q.error) throw q.error; if (!q.data) id = ''; else site = q.data.site_id; }
         if (!id || org !== orgId()) { const v = await herrElegir('Guardar en Ondi', m.nombre || '', 'Guardar'); if (!v) return resp({ ondi: 'error', texto: '', cancelado: true });
-          const q = await SB.from('ondi_estudios').insert({ org_id: orgId(), site_id: v.site || null, tipo: m.tipo, nombre: v.nombre.slice(0, 120), data: datos }).select('id,site_id').single(); if (q.error) throw q.error; id = q.data.id; site = q.data.site_id; org = orgId(); }
+          const q = await SB.from('ondi_estudios').insert({ org_id: orgId(), site_id: v.site || null, tipo: m.tipo, nombre: (nom = v.nombre.slice(0, 120)), data: datos }).select('id,site_id').single(); if (q.error) throw q.error; id = q.data.id; site = q.data.site_id; org = orgId(); }
         if (window.UTsonido) UTsonido.tocar('listo');
-        return resp({ ondi: 'guardado', id: org + ':' + id, cliente: cliN(site) }); }
+        return resp({ ondi: 'guardado', id: org + ':' + id, nombre: nom, cliente: cliN(site) }); }
       if (m.ondi === 'lista') { const q = await SB.from('ondi_estudios').select('id,nombre,site_id,updated_at,mini:data->>mini').eq('org_id', orgId()).eq('tipo', m.tipo).order('updated_at', { ascending: false }).limit(200); if (q.error) throw q.error;
         return resp({ ondi: 'lista', items: (q.data || []).map(r => ({ id: orgId() + ':' + r.id, nombre: r.nombre, cliente: cliN(r.site_id), fecha: r.updated_at, mini: r.mini || null })) }); }
       if (m.ondi === 'abrir') { const [org, id] = String(m.id || '').split(':'); const q = await SB.from('ondi_estudios').select('id,nombre,data').eq('org_id', org).eq('id', id).maybeSingle(); if (q.error) throw q.error; if (!q.data) throw new Error('Ese proyecto ya no está.');
