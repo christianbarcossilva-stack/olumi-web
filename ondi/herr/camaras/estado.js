@@ -1,8 +1,9 @@
 /* Ondi Cámaras · el proyecto: qué se guarda, deshacer y rehacer, la lista de proyectos (en el navegador) y el archivo .ondicam.
    Todo en metros. El plano: x hacia la derecha, y hacia abajo; rumbo en grados desde +x hacia +y (sentido de las agujas). */
-import { CATALOGO, GENERICA, modelo } from './catalogo.js?v=3';
-import { lente, datosLente, datosGenerica, RAD, pose, pixel } from './optica.js?v=3';
-import { bordes, tapado } from './cobertura.js?v=3';
+import { CATALOGO, GENERICA, modelo } from './catalogo.js?v=4';
+import { lente, datosLente, datosGenerica, RAD, pose, pixel } from './optica.js?v=4';
+import { bordes, tapado } from './cobertura.js?v=4';
+import { grabacionVacia } from './grabacion.js?v=4';
 
 export const nid = p => p + Math.random().toString(36).slice(2, 9);
 export const COLORES = ['#0B5FFF', '#FF7A1A', '#18A957', '#7A4FE0', '#E5383B', '#19C6C1', '#F58FB6', '#8A5A3C', '#F7C600', '#3B4148'];
@@ -26,8 +27,21 @@ export function proyectoVacio(nombre = 'Proyecto sin nombre', ancho = 40, alto =
   const t = Date.now();
   return { formato: 'ondicam', v: 1, id: nid('p'), nombre, creado: t, actualizado: t,
     plano: { ancho, alto, fondo: null, lugar: 'exterior', piso: 'hormigon', grilla: true },
-    analisis: 1.6, momento: 'dia', camaras: [], paredes: [], obstaculos: [], personas: [], vehiculos: [], sig: { cam: 1, per: 1, veh: 1 } };
+    analisis: 1.6, momento: 'dia', camaras: [], paredes: [], obstaculos: [], personas: [], vehiculos: [], zonas: [], rack: null, grab: grabacionVacia(),
+    cliente: '', autor: '', sig: { cam: 1, per: 1, veh: 1, zona: 1 } };
 }
+// lo que se sumó después (zonas, rack, grabación, cliente) a un proyecto viejo, sin tocar lo que ya tenía
+export function normalizar(P) {
+  const V = proyectoVacio(); for (const k of ['camaras', 'paredes', 'obstaculos', 'personas', 'vehiculos', 'zonas']) if (!Array.isArray(P[k])) P[k] = [];
+  P.plano = Object.assign(V.plano, P.plano || {}); P.sig = Object.assign(V.sig, P.sig || {}); if (typeof P.analisis !== 'number') P.analisis = 1.6;
+  P.grab = Object.assign(grabacionVacia(), P.grab || {}); P.grab.consumos = Object.assign({}, P.grab.consumos); P.grab.bitrates = Object.assign({}, P.grab.bitrates);
+  if (P.rack && !(isFinite(P.rack.x) && isFinite(P.rack.y))) P.rack = null; if (P.rack) P.rack.id = 'rack'; if (P.rack === undefined) P.rack = null;
+  if (typeof P.cliente !== 'string') P.cliente = ''; if (typeof P.autor !== 'string') P.autor = '';
+  for (const z of P.zonas) { if (!(z.nivel >= 0 && z.nivel <= 3)) z.nivel = 0; if (!(z.alto >= 0)) z.alto = P.analisis; if (!z.rot) z.rot = 0; }
+  for (const c of P.camaras) { if (!c.gen && !modelo(c.modelo)) { c.modelo = CATALOGO[0].id; c.f = CATALOGO[0].lentes[0].f; } }
+  return P;
+}
+export const NIVELES_ZONA = ['Identificar', 'Reconocer', 'Observar', 'Detectar'];
 
 /* El ejemplo con el que abre la primera vez: un depósito con su playa de estacionamiento (datos inventados). */
 export function proyectoEjemplo() {
@@ -54,6 +68,10 @@ export function proyectoEjemplo() {
   const V = (x, y, rumbo, modelo, color) => P.vehiculos.push({ id: nid('v'), nombre: 'Vehículo ' + P.sig.veh++, x, y, rumbo, modelo, patente: patente(), color });
   V(26, 26.3, -90, 'eq7', '#c8ccd2'); V(40.5, 27.2, -64, 'suv', '#2b3440');
   P.vehiculos[0].patente = 'SBT 4827'; P.vehiculos[1].patente = 'SCA 3051';
+  // lo que pide el cliente (inventado): ver las caras en el portón, leer las patentes de la entrada y reconocer quién entra a la oficina
+  const Z = (nombre, x, y, w, l, nivel, alto, rot = 0) => P.zonas.push({ id: nid('z'), nombre, x, y, w, l, rot, nivel, alto });
+  Z('Portón', 19.5, 23.2, 5, 2.2, 0, 1.6); Z('Entrada de vehículos', 40.5, 27.5, 4, 3, 0, 0.5); Z('Puerta de la oficina', 10, 16.2, 2, 1.6, 1, 1.6);
+  P.sig.zona = 4; P.rack = { id: 'rack', x: 5, y: 16 };
   return P;
 }
 
@@ -87,6 +105,12 @@ export function puntoObjetivo(P, id, cam, cuerpo) {
 export function seVe(P, cam, id, cuerpo, B = bordes(P.paredes, P.obstaculos)) {
   const t = puntoObjetivo(P, id, cam, cuerpo); if (!t || !t.frente) return false;
   return !!pixel(lenteDe(cam), pose(cam), [t.p[0], t.p[2], t.p[1]]) && !tapado(B, [cam.x, cam.y, cam.alto], t.p);
+}
+
+// lo que conviene mirar desde una cámara (para el informe): lo más cercano que se ve; si nada se ve, lo más cercano
+export function mejorObjetivo(P, cam, B = bordes(P.paredes, P.obstaculos)) {
+  const d = o => Math.hypot(o.x - cam.x, o.y - cam.y), L = [...P.personas, ...P.vehiculos].map(o => ({ id: o.id, d: d(o), ve: seVe(P, cam, o.id, false, B) }));
+  L.sort((a, b) => (b.ve - a.ve) || (a.d - b.d)); return L.length ? L[0].id : null;
 }
 
 /* ---------- deshacer y rehacer ---------- */
@@ -125,13 +149,11 @@ export const lista = () => tx('readonly', s => req(s.getAll())).then(a => a.map(
 /* ---------- el archivo .ondicam (JSON) ---------- */
 export function exportar(P, imagen) { return JSON.stringify({ formato: 'ondicam', v: 1, programa: 'Ondi Cámaras', exportado: new Date().toISOString(), proyecto: P, imagen: imagen || null }); }
 export function importar(texto) {
-  let o; try { o = JSON.parse(texto); } catch (e) { throw new Error('El archivo no es un proyecto de Ondi Cámaras (no se pudo leer).'); }
+  let o; try { o = typeof texto === 'string' ? JSON.parse(texto) : JSON.parse(JSON.stringify(texto)); } catch (e) { throw new Error('El archivo no es un proyecto de Ondi Cámaras (no se pudo leer).'); }
   const P = o && (o.proyecto || o);
   if (!P || P.formato !== 'ondicam' || !P.plano || !Array.isArray(P.camaras)) throw new Error('El archivo no es un proyecto de Ondi Cámaras.');
   if ((P.v || 1) > 1) throw new Error('El proyecto es de una versión más nueva de Ondi Cámaras: actualizá la herramienta.');
-  const V = proyectoVacio(); for (const k of ['paredes', 'obstaculos', 'personas', 'vehiculos']) if (!Array.isArray(P[k])) P[k] = [];
-  P.plano = Object.assign(V.plano, P.plano); P.sig = Object.assign(V.sig, P.sig || {}); if (typeof P.analisis !== 'number') P.analisis = 1.6;
-  for (const c of P.camaras) { if (!c.gen && !modelo(c.modelo)) { c.modelo = CATALOGO[0].id; c.f = CATALOGO[0].lentes[0].f; } }
+  normalizar(P); delete P.ondi;
   return { P, imagen: o.imagen || null };
 }
 

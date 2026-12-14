@@ -18,9 +18,11 @@ const srv = http.createServer((q, r) => { let f = decodeURIComponent(q.url.split
 await new Promise(ok => srv.listen(0, '127.0.0.1', ok)); const URL0 = `http://127.0.0.1:${srv.address().port}/ondi/herr/camaras/`;
 let fallas = 0; const ok = (c, m) => { console.log((c ? '  bien  ' : '  FALLA ') + m); if (!c) fallas++; };
 const b = await chromium.launch({ executablePath: fs.existsSync('/usr/bin/google-chrome') ? '/usr/bin/google-chrome' : undefined, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-const errores = [], afuera = new Set();   // afuera: lo que la página pide a otro servidor (no debería: ni CDN ni Google Fonts)
+const errores = [], afuera = new Set();
+// la guía de la primera vez se prueba en flujo.mjs: acá se abre como alguien que ya la vio
+const SIN_GUIA = () => { try { localStorage.setItem('ondi.camaras.guia', '1'); } catch (e) {} };   // afuera: lo que la página pide a otro servidor (no debería: ni CDN ni Google Fonts)
 const mirarAfuera = ctx => ctx.on('request', q => { const u = q.url(); if (!u.startsWith(URL0.slice(0, URL0.indexOf('/ondi/'))) && !/^(data|blob|about):/.test(u)) afuera.add(u); });
-async function pagina(w = 1440, h = 900, esquema = 'light', url = URL0, antes = null) { const ctx = await b.newContext({ viewport: { width: w, height: h }, colorScheme: esquema, acceptDownloads: true }); if (antes) await ctx.addInitScript(antes); mirarAfuera(ctx); const p = await ctx.newPage();
+async function pagina(w = 1440, h = 900, esquema = 'light', url = URL0, antes = null) { const ctx = await b.newContext({ viewport: { width: w, height: h }, colorScheme: esquema, acceptDownloads: true }); await ctx.addInitScript(SIN_GUIA); if (antes) await ctx.addInitScript(antes); mirarAfuera(ctx); const p = await ctx.newPage();
   p.on('pageerror', e => errores.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/favicon|ERR_TUNNEL|ERR_PROXY|accounts\.google/.test(m.text())) errores.push(m.text()); });
   await p.goto(url); await p.waitForFunction(() => window.__camaras && window.__camaras.P, null, { timeout: 20000 }); await p.waitForTimeout(400); return p; }
 const P = p => p.evaluate(() => JSON.parse(JSON.stringify(window.__camaras.P)));
@@ -143,7 +145,7 @@ await p.evaluate(() => { const C = window.__camaras; C.plano.vista = { s: 20, tx
 await p.evaluate(() => { document.querySelector('#lienzo').style.display = ''; }); await p.waitForTimeout(600);
 { const k = await caja(); ok(k.izq >= 0 && k.der <= 390 && k.der - k.izq > 300 && Math.abs((k.arriba + k.abajo) / 2 - (k.techo + k.piso) / 2) < 8, `si el primer encuadre llegó con el lienzo sin medir, se encuadra cuando lo mide (${Math.round(k.der - k.izq)} px de ancho)`); }
 await p.close();
-{ const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }); mirarAfuera(ctx); const q = await ctx.newPage(); q.on('pageerror', e => errores.push(e.message));
+{ const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }); await ctx.addInitScript(SIN_GUIA); mirarAfuera(ctx); const q = await ctx.newPage(); q.on('pageerror', e => errores.push(e.message));
   await q.goto(URL0.replace('/ondi/herr/camaras/', '/__marco/')); const fr = await (await q.$('#f')).contentFrame();
   await fr.waitForFunction(() => window.__camaras && window.__camaras.P, null, { timeout: 20000 }); await q.waitForTimeout(800);
   await q.evaluate(() => { document.getElementById('f').style.display = 'block'; }); await q.waitForTimeout(800);

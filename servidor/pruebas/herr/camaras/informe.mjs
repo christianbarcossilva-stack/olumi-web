@@ -39,7 +39,7 @@ const f = path.join(CAPS, 'informe-modulo.pdf'); fs.writeFileSync(f, b1);
 console.log('\n3) Con las herramientas de la compu');
 if (hay('qpdf')) { let s = ''; try { s = execFileSync('qpdf', ['--check', f]).toString(); } catch (e) { s = String(e.stdout || e); } ok(/No syntax or stream encoding errors/.test(s), 'qpdf --check: sin errores'); } else console.log('        (sin qpdf)');
 if (hay('pdftotext')) { const t = execFileSync('pdftotext', ['-layout', f, '-']).toString();
-  ok(t.includes('Á é í ó ú ü ñ ¿? ¡! 12 × 3 m · 45° — «comillas» “otras” … 2,5 m²'), 'el texto se lee tal cual, con tildes, eñe y comillas');
+  ok(/Á é í ó ú ü ñ ¿\? ¡! 12 × 3 m · 45° — «comillas» “otras” … 2,5 m ?2/.test(t), 'el texto se lee tal cual, con tildes, eñe y comillas (el ² va como un 2 chico y subido)');
   ok(t.includes('Hecho con Ondi · unitytech.uy') && new RegExp(`Página ${pags} de ${pags}`).test(t), `pie «Hecho con Ondi · unitytech.uy» y «Página ${pags} de ${pags}»`);
   ok((t.match(/Modelo\s+Cant\.\s+W/g) || []).length >= 2, 'la tabla repite el encabezado en la hoja siguiente'); } else console.log('        (sin pdftotext)');
 if (hay('pdftoppm')) { execFileSync('pdftoppm', ['-r', '50', '-png', f, path.join(CAPS, 'informe-modulo')]); ok(fs.existsSync(path.join(CAPS, 'informe-modulo-1.png')), 'pdftoppm lo dibuja (informe-modulo-1.png …)'); } else console.log('        (sin pdftoppm)');

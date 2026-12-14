@@ -1,10 +1,12 @@
 /* Ondi Cámaras · la herramienta: arma la pantalla y une el plano, el panel, la vista 3D, el guardado y los atajos. */
-import { inyectar, ico } from './iconos.js?v=3';
-import { DORI, RAD, resumen as resumenCam, FORMATOS } from './optica.js?v=3';
-import { CATALOGO, MARCAS, FORMAS, RESOLUCIONES, GENERICA, modelo } from './catalogo.js?v=3';
-import * as E from './estado.js?v=3';
-import { crearPlano } from './plano.js?v=3';
-import { bordes } from './cobertura.js?v=3';
+import { inyectar, ico } from './iconos.js?v=4';
+import { DORI, RAD, resumen as resumenCam, FORMATOS } from './optica.js?v=4';
+import { CATALOGO, MARCAS, FORMAS, RESOLUCIONES, GENERICA, modelo } from './catalogo.js?v=4';
+import * as E from './estado.js?v=4';
+import { crearPlano } from './plano.js?v=4';
+import { bordes } from './cobertura.js?v=4';
+import { calcular as calcGrab, CODECS, MOVIMIENTO, consumoEstimado, bitrateEstimado, MAX_TRAMO } from './grabacion.js?v=4';
+import { CUMPLE, CASI, ALTURAS } from './zonas.js?v=4';
 
 inyectar();
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -15,15 +17,16 @@ const sonar = n => { try { window.UTsonido && UTsonido.tocar(n); } catch (e) {} 
 const esMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent), CTRL = esMac ? '⌘' : 'Ctrl';
 
 /* ---------- estado ---------- */
-let P = null, imagen = null, sel = new Set(), tab = 'prop', capas = { cobertura: true, ciegos: false, nombres: true }, resumenArea = null, objetivo = null, objetivoCam = null, vistaModo = { cuerpo: false };   // objetivoCam: la cámara para la que se eligió lo que se mira
+let P = null, imagen = null, sel = new Set(), tab = 'prop', capas = { cobertura: true, ciegos: false, nombres: true, zonas: true }, resumenArea = null, objetivo = null, objetivoCam = null, vistaModo = { cuerpo: false };   // objetivoCam: la cámara para la que se eligió lo que se mira
 const ultimos = {};
 const H = E.historial(() => P, v => { P = v; sel = new Set([...sel].filter(id => existe(id))); plano.invalidar('*'); pintarTodo(); guardarLuego(); });
-const existe = id => ['camaras', 'paredes', 'obstaculos', 'personas', 'vehiculos'].some(k => P[k].some(o => o.id === id));
-const buscar = id => { for (const [t, k] of [['cam', 'camaras'], ['pared', 'paredes'], ['obs', 'obstaculos'], ['per', 'personas'], ['veh', 'vehiculos']]) { const o = P[k].find(q => q.id === id); if (o) return { t, o, k }; } return null; };
+const existe = id => id === 'rack' ? !!P.rack : ['camaras', 'paredes', 'obstaculos', 'personas', 'vehiculos', 'zonas'].some(k => P[k].some(o => o.id === id));
+const buscar = id => { if (id === 'rack') return P.rack ? { t: 'rack', o: P.rack, k: 'rack' } : null;
+  for (const [t, k] of [['cam', 'camaras'], ['pared', 'paredes'], ['obs', 'obstaculos'], ['per', 'personas'], ['veh', 'vehiculos'], ['zona', 'zonas']]) { const o = P[k].find(q => q.id === id); if (o) return { t, o, k }; } return null; };
 
 /* ---------- avisos y ayudas ---------- */
 let tAviso = 0;
-function avisar(t, ms = 2600) { const a = $('#aviso'); a.textContent = t; a.classList.add('ver'); clearTimeout(tAviso); tAviso = setTimeout(() => a.classList.remove('ver'), ms); }
+function avisar(t, ms = 2600) { const a = $('#aviso'); a.textContent = t; a.classList.add('mostrar'); clearTimeout(tAviso); tAviso = setTimeout(() => a.classList.remove('mostrar'), ms); }
 const tip = $('#tip'); let tipEl = null;
 document.addEventListener('pointerover', e => { const el = e.target.closest('[data-tip]'); if (el === tipEl) return; tipEl = el; if (!el || e.pointerType === 'touch') { tip.hidden = true; return; }
   tip.innerHTML = esc(el.dataset.tip) + (el.dataset.tecla ? ' ' + el.dataset.tecla.split(' ').map(k => `<kbd>${esc(k === 'Ctrl' ? CTRL : k)}</kbd>`).join('') : ''); tip.hidden = false;
@@ -54,7 +57,8 @@ $('#bAyuda').onclick = () => dlgAyuda();
 
 /* menú Archivo */
 const menu = $('#menuArchivo');
-const ITEMS = [['nuevo', 'mas', 'Nuevo proyecto…', ''], ['abrir', 'carpeta', 'Abrir un proyecto…', CTRL + ' O'], ['-'], ['plano', 'imagen', 'Subir el plano (imagen o PDF)…', ''], ['escala', 'escala', 'Marcar la escala del plano', 'E'], ['-'],
+const ITEMS = [['nuevo', 'mas', 'Nuevo proyecto…', ''], ['abrir', 'carpeta', 'Abrir un proyecto…', CTRL + ' O'], ...(enOndi ? [['-'], ['ondiGuardar', 'nube', 'Guardar en Ondi', ''], ['ondiAbrir', 'nubeAbrir', 'Abrir de Ondi…', '']] : []), ['-'],
+  ['informe', 'informe', 'Informe para el cliente (PDF)…', CTRL + ' P'], ['-'], ['plano', 'imagen', 'Subir el plano (imagen o PDF)…', ''], ['escala', 'escala', 'Marcar la escala del plano', 'E'], ['-'],
   ['importar', 'subir', 'Importar un archivo .ondicam…', ''], ['exportar', 'bajar', 'Exportar como .ondicam', CTRL + ' E'], ['png', 'foto', 'Guardar el plano como imagen (PNG)', ''], ['-'], ['ejemplo', 'cubo', 'Abrir el ejemplo', '']];
 const CEL = [['momento', 'luna', 'Ver de noche', 'N'], ['tema', 'sol', 'Modo oscuro', ''], ['ayuda', 'ayuda', 'Atajos y cómo se calcula', '?'], ['-']];
 // bajar el programa: en el celular y adentro de Ondi web va en este menú (adentro del programa no va)
@@ -83,15 +87,19 @@ function accion(a) {
   if (a === 'exportar') exportar();
   if (a === 'png') { const u = plano.imagenPNG(); bajarArchivo(u, E.nombreArchivo(P.nombre) + '-plano.png'); }
   if (a === 'ejemplo') { abrirProyecto(E.proyectoEjemplo(), null, true); avisar('Ejemplo abierto: es un depósito inventado, con datos de ejemplo.'); }
+  if (a === 'informe') dlgInforme();
+  if (a === 'ondiGuardar') ondiGuardar();
+  if (a === 'ondiAbrir') ondiLista();
 }
 
 /* ---------- herramientas ---------- */
 const HERR = [['sel', 'seleccionar', 'Seleccionar y mover', 'V'], ['mano', 'mano', 'Mover la vista', 'H'], '-', ['cam', 'camara', 'Cámara', 'C'], ['pared', 'pared', 'Pared', 'W'], ['obs', 'obstaculo', 'Obstáculo (estantería, contenedor…)', 'O'], '-',
+  ['zona', 'zona', 'Zona a cubrir (puerta, caja, portón) con el nivel que se pide', 'Z'], ['rack', 'rack', 'Rack o grabador (de ahí salen los cables)', 'G'], '-',
   ['per', 'persona', 'Persona', 'P'], ['veh', 'vehiculo', 'Vehículo', 'A'], '-', ['medir', 'medir', 'Medir', 'M'], ['escala', 'escala', 'Marcar la escala del plano', 'E']];
 const TECLAS = Object.fromEntries(HERR.filter(h => h !== '-').map(h => [h[3].toLowerCase(), h[0]]));
 const PISTAS = { cam: '<b>Cámara</b> · hacé clic donde va · arrastrá para apuntarla · cerca de una pared se pega', pared: '<b>Pared</b> · hacé clic en cada esquina · doble clic, Enter o Esc para terminar · Mayús endereza',
   obs: '<b>Obstáculo</b> · arrastrá para dibujarlo o hacé clic para uno estándar', per: '<b>Persona</b> · hacé clic donde está parada (mira a la cámara más cercana)', veh: '<b>Vehículo</b> · hacé clic donde está (de frente a la cámara más cercana)',
-  medir: '<b>Medir</b> · arrastrá de un punto a otro', escala: '<b>Escala</b> · arrastrá sobre algo del plano que sepas cuánto mide', mano: '<b>Mover la vista</b> · arrastrá (también con la barra espaciadora apretada)' };
+  medir: '<b>Medir</b> · arrastrá de un punto a otro', zona: '<b>Zona a cubrir</b> · arrastrá sobre la puerta, la caja o el portón · después elegí qué nivel pedís', rack: '<b>Rack</b> · hacé clic donde va el rack o el grabador: de ahí se miden los cables', escala: '<b>Escala</b> · arrastrá sobre algo del plano que sepas cuánto mide', mano: '<b>Mover la vista</b> · arrastrá (también con la barra espaciadora apretada)' };
 $('#rail').innerHTML = HERR.map(h => h === '-' ? '<i class="sep"></i>' : `<button class="h" data-h="${h[0]}" aria-pressed="${h[0] === 'sel'}" data-tip="${esc(h[2])}" data-tecla="${h[3]}" aria-label="${esc(h[2])}">${ico(h[1])}<span class="k">${h[3]}</span></button>`).join('');
 $('#rail').onclick = e => { const b = e.target.closest('[data-h]'); if (b) elegirHerr(b.dataset.h); };
 function elegirHerr(h) { if (h === 'escala' && !P.plano.fondo) { avisar('Primero subí el plano: la escala se marca sobre la imagen.'); return; } plano.setHerr(h); }
@@ -107,9 +115,10 @@ const plano = crearPlano($('#plano'), {
   ultimo: k => ultimos[k], sonido: sonar, herramienta(h) { $$('#rail .h').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.h === h))); pista(PISTAS[h] || null); },
   pista, cursor(p) { const el = $('#pos'); if (!el) return; if (!p) { el.textContent = ''; return; } let t = `x ${n1(p[0], 2)} · y ${n1(p[1], 2)} m`; const c = camaraElegida();
     if (c) { const v = plano.cobDe ? plano.nivelEn(c, p[0], p[1]) : null; if (v) t += ` · ${c.nombre.split(' · ')[0]}: ${v.nivel >= 0 ? n1(v.ppm, 0) + ' px/m, ' + DORI[v.nivel].n.toLowerCase() : 'no lo ve'}`; } el.textContent = t; },
-  resumen(r) { resumenArea = r; pintarEstado(); if (tab === 'cams') pintarPanel(); },
+  resumen(r) { resumenArea = r; pintarEstado(); if (tab === 'cams' && !pc.contains(document.activeElement)) pintarPanel(); else { const s0 = [...sel].map(buscar).filter(Boolean); if (s0.length === 1 && s0[0].t === 'zona') { const el = pc.querySelector('#zonaRes'); if (el) el.innerHTML = resultadoZona(s0[0].o); } } },
   vista() { pintarZoom(); }, medida() {}, pedirEscala, abrirPropiedades(id) { sel = new Set([id]); tab = 'prop'; pintarPanel(); hoja(true); },
-  libre: () => { if (innerWidth > 820) return { arriba: 0, abajo: 0 }; const cv = $('#plano').getBoundingClientRect(), r = $('#rail').getBoundingClientRect(), lg = $('#leyenda').getBoundingClientRect();
+  // en la compu, la leyenda (arriba a la derecha) no tapa el plano: se encuadra a su izquierda (así se puede poner una cámara en esa esquina)
+  libre: () => { if (innerWidth > 820) { const lg = $('#leyenda'); return { arriba: 0, abajo: 0, der: lg && !lg.classList.contains('min') ? lg.offsetWidth + 16 : 0 }; } const cv = $('#plano').getBoundingClientRect(), r = $('#rail').getBoundingClientRect(), lg = $('#leyenda').getBoundingClientRect();
     return { arriba: Math.max(0, lg.bottom - cv.top + 6), abajo: Math.max(0, cv.bottom - r.top + 10) }; },
   menu: menuContexto
 });
@@ -127,7 +136,7 @@ function menuContexto(x, y, id, m) {
   ctx.querySelector('button').focus(); }
 document.addEventListener('pointerdown', e => { if (!ctx.hidden && !ctx.contains(e.target)) ctx.hidden = true; });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !ctx.hidden) { ctx.hidden = true; e.stopPropagation(); } }, true);
-function recordar() { const s = [...sel].map(buscar).filter(Boolean); for (const o of s) { if (o.t === 'cam') ultimos.cam = { alto: o.o.alto, incl: o.o.incl, modelo: o.o.modelo, f: o.o.f, gen: o.o.gen }; if (o.t === 'pared') ultimos.pared = { alto: o.o.alto, grosor: o.o.grosor }; if (o.t === 'obs') ultimos.obs = { tipo: o.o.tipo, alto: o.o.alto }; if (o.t === 'per') ultimos.per = { modelo: o.o.modelo, pose: o.o.pose }; } }
+function recordar() { const s = [...sel].map(buscar).filter(Boolean); for (const o of s) { if (o.t === 'cam') ultimos.cam = { alto: o.o.alto, incl: o.o.incl, modelo: o.o.modelo, f: o.o.f, gen: o.o.gen }; if (o.t === 'pared') ultimos.pared = { alto: o.o.alto, grosor: o.o.grosor }; if (o.t === 'obs') ultimos.obs = { tipo: o.o.tipo, alto: o.o.alto }; if (o.t === 'per') ultimos.per = { modelo: o.o.modelo, pose: o.o.pose }; if (o.t === 'zona') ultimos.zona = { nivel: o.o.nivel, alto: o.o.alto }; } }
 
 /* zoom y leyenda */
 const zoom = $('#zoom'); zoom.classList.add('flot');
@@ -153,13 +162,14 @@ new ResizeObserver(() => ajustarEstado()).observe($('#estado'));
 
 /* ---------- panel ---------- */
 const pc = $('#pcuerpo');
-function pintarTabs() { const s = [...sel].map(buscar).filter(Boolean), nom = s.length === 1 ? { cam: 'Cámara', pared: 'Pared', obs: 'Obstáculo', per: 'Persona', veh: 'Vehículo' }[s[0].t] : s.length > 1 ? 'Selección' : 'Propiedades';
-  $('#ptabs').innerHTML = [['prop', nom, s.length > 1 ? s.length : ''], ['cams', 'Cámaras', P.camaras.length], ['plano', 'Plano', '']].map(([k, t, n]) => `<button role="tab" data-t="${k}" aria-selected="${tab === k}">${esc(t)}${n !== '' ? `<span class="n">${n}</span>` : ''}</button>`).join(''); }
+function pintarTabs() { const s = [...sel].map(buscar).filter(Boolean), nom = s.length === 1 ? { cam: 'Cámara', pared: 'Pared', obs: 'Obstáculo', per: 'Persona', veh: 'Vehículo', zona: 'Zona', rack: 'Rack' }[s[0].t] : s.length > 1 ? 'Selección' : 'Propiedades';
+  $('#ptabs').innerHTML = [['prop', nom, s.length > 1 ? s.length : ''], ['cams', 'Cámaras', P.camaras.length], ['grab', 'Grabación', ''], ['plano', 'Plano', '']].map(([k, t, n]) => `<button role="tab" data-t="${k}" aria-selected="${tab === k}">${esc(t)}${n !== '' ? `<span class="n">${n}</span>` : ''}</button>`).join(''); }
 $('#ptabs').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; tab = b.dataset.t; pintarPanel(); hoja(true); };
 function pintarPanel() { pintarTabs(); const s = [...sel].map(buscar).filter(Boolean);
   if (tab === 'prop') pc.innerHTML = s.length === 1 ? formulario(s[0]) : s.length > 1 ? multiple(s) : sinSeleccion();
   if (tab === 'cams') pc.innerHTML = panelCamaras();
   if (tab === 'plano') pc.innerHTML = panelPlano();
+  if (tab === 'grab') pc.innerHTML = panelGrab();
   pc.querySelectorAll('input[type=range].rango').forEach(pintarRango);
   vista.montar(); }
 function refrescarPanel() { // valores en vivo mientras se arrastra en el plano, sin rehacer el panel
@@ -233,20 +243,36 @@ pc.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (
   if (a === 'nuevo') dlgNuevo(); if (a === 'ejemplo') accion('ejemplo');
   if (a === 'ampliar') vista.grande();
   if (a === 'cuerpo') { vistaModo.cuerpo = b.dataset.v === '1'; vista.pedir(); pintarPanel(); }
+  if (a === 'nivelZona' || a === 'altoZona') { H.marcar(); if (a === 'nivelZona') o.o.nivel = +b.dataset.v; else o.o.alto = +b.dataset.v; recordar(); plano.invalidar(o.o.id); pintarTodo(); guardarLuego(); sonar('clic'); }
+  if (a === 'codec' || a === 'modo' || a === 'mov') { H.marcar(); P.grab[{ codec: 'codec', modo: 'modo', mov: 'movimiento' }[a]] = b.dataset.v; pintarPanel(); guardarLuego(); sonar('clic'); }
+  if (a === 'tab') { tab = b.dataset.v; pintarPanel(); }
+  if (a === 'ayuda') dlgAyuda();
 });
+// los números de la grabación: se escriben y valen al salir del campo (o con Enter)
+pc.addEventListener('change', e => { const el = e.target, k = el.dataset.g; if (!k) return; const v = num(el.value), G = P.grab; H.marcar();
+  if (k === 'dias') G.dias = Math.max(1, Math.min(3650, Math.round(v || 30)));
+  else if (k === 'horasMov') G.horasMov = Math.max(0, Math.min(24, v ?? 6));
+  else if (k === 'fps') G.fps = +el.value;
+  else if (k.startsWith('br:')) { const id = k.slice(3); if (v > 0) G.bitrates[id] = Math.min(200, v); else delete G.bitrates[id]; }
+  else if (k.startsWith('w:')) { const id = k.slice(2); if (v > 0) G.consumos[id] = Math.min(100, v); else delete G.consumos[id]; }
+  pintarPanel(); guardarLuego(); });
 const camaraElegida = () => { const o = [...sel].map(buscar).find(q => q && q.t === 'cam'); return o ? o.o : null; };
 
 function sinSeleccion() {
   return `<div class="vacia"><b>Elegí algo en el plano para ver sus datos</b><span class="nota">O empezá poniendo una cámara: con la herramienta Cámara hacé clic donde va y arrastrá para apuntarla.</span>
     <div class="chips"><button class="btn sm pri" data-a="herr" data-v="cam">${ico('camara')}Poner una cámara</button><button class="btn sm" data-a="herr" data-v="pared">${ico('pared')}Dibujar paredes</button></div>
     <span class="nota">Con <kbd>${CTRL}</kbd> <kbd>Z</kbd> deshacés, con <kbd>Supr</kbd> borrás lo elegido y con <kbd>?</kbd> ves todos los atajos.</span></div>`; }
-function multiple(s) { const c = {}; for (const o of s) c[o.t] = (c[o.t] || 0) + 1; const N = { cam: ['cámara', 'cámaras'], pared: ['pared', 'paredes'], obs: ['obstáculo', 'obstáculos'], per: ['persona', 'personas'], veh: ['vehículo', 'vehículos'] };
+function multiple(s) { const c = {}; for (const o of s) c[o.t] = (c[o.t] || 0) + 1; const N = { cam: ['cámara', 'cámaras'], pared: ['pared', 'paredes'], obs: ['obstáculo', 'obstáculos'], per: ['persona', 'personas'], veh: ['vehículo', 'vehículos'], zona: ['zona', 'zonas'], rack: ['rack', 'racks'] };
   return `<div class="sec"><h3>${s.length} elementos elegidos</h3><p class="nota">${Object.entries(c).map(([t, n]) => `${n} ${N[t][n === 1 ? 0 : 1]}`).join(', ')}. Arrastralos juntos en el plano, o movelos con las flechas (con Mayús, de a un metro).</p>
     <div class="chips"><button class="btn sm" data-a="duplicar">${ico('duplicar')}Duplicar</button><button class="btn sm peligro" data-a="borrar">${ico('borrar')}Borrar</button></div></div>`; }
 
 function formulario({ t, o }) {
   const acc = `<button class="btn-ico" data-a="duplicar" data-tip="Duplicar" data-tecla="Ctrl D" aria-label="Duplicar">${ico('duplicar')}</button><button class="btn-ico" data-a="borrar" data-tip="Borrar" data-tecla="Supr" aria-label="Borrar">${ico('borrar')}</button>`;
   if (t === 'cam') return formCamara(o, acc);
+  if (t === 'zona') return formZona(o, acc);
+  if (t === 'rack') return `<div class="sec"><div class="cab"><span class="chip" style="background:var(--ink2)"></span><input value="Rack o grabador" disabled aria-label="Rack"><button class="btn-ico" data-a="borrar" data-tip="Quitar" data-tecla="Supr" aria-label="Quitar">${ico('borrar')}</button></div></div>
+    <div class="sec"><h3>Rack</h3><p class="nota">De acá salen los cables de las cámaras. El largo de cada uno se estima con un recorrido en L (como va por bandeja o caño), la subida a la cámara y 1,5 m de puntas, con 10 % de reserva: lo ves en la pestaña Grabación y, con una cámara elegida, en el plano.</p>
+    <button class="btn sm" data-a="tab" data-v="grab">${ico('disco')}Ver la grabación y el cable</button></div>`;
   if (t === 'pared') return `<div class="sec"><div class="cab"><span class="chip" style="background:var(--ink2)"></span><input value="Pared" disabled aria-label="Pared">${acc}</div></div>
     <div class="sec"><h3>Medidas</h3>${campo('Largo', 'pared.largo', Math.hypot(o.b[0] - o.a[0], o.b[1] - o.a[1]), 'm')}${campo('Alto', 'pared.alto', o.alto, 'm')}${campo('Espesor', 'pared.grosor', o.grosor || .2, 'm', { paso: .01 })}
     <p class="nota">Una pared más baja que la cámara deja ver por encima a partir de cierta distancia; una más baja que lo que se mira (${n1(P.analisis, 2)} m) no tapa nada. Con la herramienta Pared seguís dibujando.</p></div>`;
@@ -265,6 +291,22 @@ function formulario({ t, o }) {
     ${campo('Mira hacia', 'veh.rumbo', o.rumbo || 0, '°', { paso: 1 })}<button class="btn sm" data-a="mirar">${ico('objetivo')}De frente a la cámara${camaraElegida() ? '' : ' más cercana'}</button>
     <p class="nota">Patente uruguaya del Mercosur, inventada, de 40 × 13 cm como la real: en la vista de la cámara se lee o no según los píxeles.</p></div>`;
   return '';
+}
+const EST_ZONA = { cumple: ['Cumple', 'var(--ok)'], casi: ['Casi', 'var(--warn)'], no: ['No cumple', 'var(--crit)'] };
+function resultadoZona(z) { const r = plano.zonas().get(z.id); if (!r) return '<p class="nota">Calculando…</p>';
+  const [t, col] = EST_ZONA[r.estado], c = r.mejor && P.camaras.find(q => q.id === r.mejor.id), tot = r.total || 1;
+  return `<div class="zres"><b class="pct" style="color:${col}">${n1(Math.floor(r.pct))} %</b><span><b style="color:${col}">${t}</b><small>${n1(Math.floor(r.pct))} % de la zona llega a ${DORI[z.nivel].n.toLowerCase()}${P.momento === 'noche' ? ', de noche' : ''}</small></span></div>
+    <div class="barra-cob">${DORI.map((d, i) => `<i style="width:${r.niveles[i] / tot * 100}%;background:${d.c}"></i>`).join('')}</div>
+    <p class="nota">${c ? `La cubre mejor ${esc(c.nombre)} (${n1(r.mejor.pct, 0)} %). ` : P.camaras.length ? 'Ninguna cámara llega a ese nivel acá. ' : 'Todavía no hay cámaras. '}Cumple con el ${CUMPLE} % o más; «casi» desde el ${CASI} %.${r.estado !== 'cumple' && P.camaras.length ? ' Acercá una cámara, usá una lente más larga o bajá la cámara.' : ''}</p>`; }
+function formZona(z, acc) {
+  const r = plano.zonas().get(z.id), col = r ? EST_ZONA[r.estado][1] : 'var(--muted)';
+  return `<div class="sec"><div class="cab"><span class="chip" style="background:${col}"></span><input data-k="zona.nombre" data-texto value="${esc(z.nombre || '')}" aria-label="Nombre de la zona">${acc}</div></div>
+    <div class="sec"><h3>Lo que se pide</h3><div class="niveles" role="group" aria-label="Nivel que se pide">${DORI.map((d, i) => `<button data-a="nivelZona" data-v="${i}" aria-pressed="${z.nivel === i}" data-tip="${esc(d.t)}"><i style="background:${d.c}"></i>${d.n}</button>`).join('')}</div>
+      <div class="f"><span>A la altura de</span><div class="chips">${ALTURAS.map(([v, t]) => `<button class="chipb" data-a="altoZona" data-v="${v}" aria-pressed="${z.alto === v}">${t}</button>`).join('')}</div></div>
+      <p class="nota">${esc(DORI[z.nivel].t)} Hacen falta ${n1(DORI[z.nivel].ppm)} píxeles por metro.</p></div>
+    <div class="sec" id="zonaRes">${resultadoZona(z)}</div>
+    <div class="sec"><h3>Medidas</h3>${campo('Ancho', 'zona.w', z.w, 'm')}${campo('Largo', 'zona.l', z.l, 'm')}${campo('Giro', 'zona.rot', z.rot || 0, '°', { paso: 1 })}${campo('Altura', 'zona.alto', z.alto, 'm')}
+      <p class="nota">Arrastrá las esquinas en el plano para cambiar el tamaño. Con <kbd>R</kbd> gira de a 15°.</p></div>`;
 }
 function formCamara(c, acc) {
   const d = E.datosCam(c), M = d.M, gen = !!c.gen, marca = gen ? 'gen' : M.marca;
@@ -315,7 +357,40 @@ function panelCamaras() {
     ${r && tot ? `<div class="barra-cob">${DORI.map((d, i) => `<i style="width:${r.niveles[i] / tot * 100}%;background:${d.c}"></i>`).join('')}</div>
     <div class="dori">${DORI.map((d, i) => `<div><i style="background:${d.c}"></i><span>${d.n}</span><b>${n1(r.niveles[i] / tot * 100, 1)} %</b><small>${n1(r.niveles[i], 0)} m²</small></div>`).join('')}<div><i style="background:var(--sunken);box-shadow:inset 0 0 0 1px var(--line2)"></i><span>Sin ver</span><b>${n1(r.nada / tot * 100, 1)} %</b><small>${n1(r.nada, 0)} m²</small></div></div>
     <p class="nota">Se cuenta el mejor nivel en cada punto del plano (${n1(tot, 0)} m² libres, sin lo que ocupan los obstáculos)${P.momento === 'noche' ? ', de noche: solo hasta donde llega la luz de cada cámara' : ''}.</p>` : '<p class="nota">Calculando…</p>'}</div>
+    <div class="sec"><h3>Zonas pedidas <button class="btn-ico" data-a="herr" data-v="zona" data-tip="Marcar una zona a cubrir" data-tecla="Z" aria-label="Marcar una zona">${ico('mas')}</button></h3>${P.zonas.length ? `<div class="lista">${P.zonas.map(z => { const q = plano.zonas().get(z.id), e = q ? EST_ZONA[q.estado] : ['…', 'var(--muted)'];
+      return `<button class="item" data-a="elegir" data-id="${z.id}" aria-current="${sel.has(z.id)}"><span class="chip" style="background:${DORI[z.nivel].c}"></span><span><b>${esc(z.nombre || 'Zona')}</b><small>${DORI[z.nivel].n} · a ${n1(z.alto, 2)} m</small></span><span class="tag" style="background:${e[1]}">${q ? n1(Math.floor(q.pct)) + ' %' : '…'}</span></button>`; }).join('')}</div>`
+      : '<p class="nota">Marcá dónde el cliente pide algo (la puerta para ver caras, la caja, el portón para leer patentes) y Ondi te dice si se cumple y cuánto.</p>'}</div>
     <div class="sec"><h3>Cámaras <button class="btn-ico" data-a="herr" data-v="cam" data-tip="Poner otra cámara" data-tecla="C" aria-label="Poner otra cámara">${ico('mas')}</button></h3>${P.camaras.length ? `<div class="lista">${filas}</div>` : '<p class="nota">Todavía no hay cámaras. Con la herramienta Cámara (C) hacé clic en el plano.</p>'}</div>`; }
+function datosGrab() { return calcGrab(P.camaras.map(c => { const d = E.datosCam(c); return { id: c.id, nombre: c.nombre, modelo: c.gen ? 'gen' : c.modelo, W: d.M.W, H: d.M.H, M: c.gen ? null : d.M, x: c.x, y: c.y, alto: c.alto }; }), P.grab, P.rack); }
+function panelGrab() {
+  const G = P.grab, R = datosGrab(), seg = (a, ops, v) => `<div class="seg llena" role="group">${ops.map(([k, t, tip]) => `<button data-a="${a}" data-v="${k}" aria-pressed="${v === k}"${tip ? ` data-tip="${esc(tip)}"` : ''}>${t}</button>`).join('')}</div>`;
+  const campoG = (et, k, v, u, ph) => `<div class="f"><span>${esc(et)}</span><div class="ctl"><label class="campo"><input data-g="${k}" inputmode="decimal" value="${v == null ? '' : esc(String(v).replace('.', ','))}"${ph ? ` placeholder="${esc(ph)}"` : ''} aria-label="${esc(et)}"><small>${u}</small></label></div></div>`;
+  const est = '<span class="est" data-tip="Estimado: poné el de la hoja de datos">estimado</span>';
+  const porModelo = new Map(); for (const c of P.camaras) { const k = c.gen ? 'gen' : c.modelo; if (!porModelo.has(k)) porModelo.set(k, { n: 0, M: c.gen ? null : E.datosCam(c).M }); porModelo.get(k).n++; }
+  const kpi = (t, v, sub, aviso) => `<div class="kpi${aviso ? ' aviso' : ''}"><small>${t}</small><b>${v}</b><span>${sub}</span></div>`;
+  return `<div class="sec"><h3>Cómo graba</h3>${campoG('Se guarda', 'dias', G.dias, 'días')}
+      <div class="f"><span>Códec</span>${seg('codec', [['h264', 'H.264'], ['h265', 'H.265'], ['h265p', 'H.265+', 'Códecs inteligentes: H.265+, Smart H.265, U-Code']], G.codec)}</div>
+      <div class="f"><span>Graba</span>${seg('modo', [['continua', 'Siempre'], ['evento', 'Con movimiento']], G.modo)}</div>
+      ${G.modo === 'evento' ? campoG('Horas por día', 'horasMov', G.horasMov, 'h') : ''}
+      <div class="f"><span>Cuadros (fps)</span><select class="sel" data-g="fps" aria-label="Cuadros por segundo">${[6, 8, 10, 12, 15, 20, 25, 30].map(v => `<option${v === G.fps ? ' selected' : ''}>${v}</option>`).join('')}</select></div>
+      <div class="f"><span>Movimiento</span>${seg('mov', Object.entries(MOVIMIENTO).map(([k, v]) => [k, v.n, v.t]), G.movimiento)}</div></div>
+    <div class="sec"><h3>Resultado</h3>${P.camaras.length ? `<div class="kpis">
+      ${kpi('Espacio', n1(R.necesario, R.necesario < 10 ? 2 : 1) + ' TB', `${G.dias} días · con 10 % de margen`)}
+      ${kpi('Discos', R.disco ? `${R.disco.n} × ${R.disco.tb} TB` : '—', R.disco && R.disco.falta ? 'no alcanza: menos días u otro grabador' : `grabador de ${R.bahias} ${R.bahias === 1 ? 'bahía' : 'bahías'} o más`, R.disco && R.disco.falta)}
+      ${kpi('Grabador', `${R.canales} canales`, `${n1(R.mbps, 1)} Mbps de entrada`)}
+      ${kpi('PoE', n1(R.w, 1) + ' W', `switch de ${R.puertos} puertos, ${Math.ceil(R.presupuesto)} W o más${R.at ? ' (PoE+)' : ''}`)}
+      ${R.cable != null ? kpi('Cable', `${R.cable} m`, `${R.cajas} ${R.cajas === 1 ? 'caja' : 'cajas'} de 305 m · estimado`, R.largos) : `<div class="kpi"><small>Cable</small><button class="btn sm" data-a="herr" data-v="rack">${ico('rack')}Marcar el rack</button><span>para estimar los metros</span></div>`}</div>
+      ${R.largos ? `<p class="aviso-c">${R.largos} ${R.largos === 1 ? 'cámara queda' : 'cámaras quedan'} a más de ${MAX_TRAMO} m de cable del rack: hace falta un switch en el camino o fibra.</p>` : ''}
+      ${R.estimadoBitrate || R.estimadoW ? `<p class="nota">${R.estimadoBitrate && R.estimadoW ? 'El bitrate y el consumo son <b>estimados</b>' : R.estimadoBitrate ? 'El bitrate es <b>estimado</b>' : 'El consumo es <b>estimado</b>'}: si sabés el de la cámara o el de la hoja de datos, escribilo abajo. Si el switch reserva por clase, contá 15,4 W por puerto (${n1(R.porClase, 1)} W).</p>` : ''}`
+      : '<p class="nota">Poné cámaras en el plano y acá sale cuánto disco, qué grabador y qué switch hacen falta.</p>'}</div>
+    ${P.camaras.length ? `<div class="sec"><h3>Por cámara</h3><div class="tabla-g" role="table"><div class="tg-c" role="row"><span>Cámara</span><span>Mbps</span><span>TB</span><span>Cable</span></div>
+      ${R.filas.map((f, i) => { const c = P.camaras[i]; return `<div role="row"><span class="tg-n" title="${esc(f.nombre)}"><i style="background:${esc(c.color)}"></i>${esc(f.nombre)}</span><label class="campo mini"><input data-g="br:${c.id}" inputmode="decimal" value="${f.estimado ? '' : String(f.mbps).replace('.', ',')}" placeholder="${n1(f.mbpsEst, 1)}" aria-label="Mbps de ${esc(f.nombre)}"></label><span class="num">${n1(f.tb, 2)}</span><span class="num${f.largo ? ' mal' : ''}">${f.cable ? f.cable.total + ' m' : '—'}</span></div>`; }).join('')}</div>
+      <p class="nota">Mbps en gris: estimado con la resolución, los cuadros, el movimiento y el códec. Si conocés el de la cámara (en su página, «Bitrate»), escribilo.</p></div>
+    <div class="sec"><h3>Consumo por modelo</h3><div class="tabla-g w" role="table">${[...porModelo.entries()].map(([k, q]) => { const w = G.consumos[k];
+      return `<div role="row"><span class="tg-n" title="${esc(k === 'gen' ? 'Genérica' : MARCAS[q.M.marca] + ' ' + q.M.modelo)} × ${q.n}">${esc(k === 'gen' ? 'Genérica' : q.M.modelo)} <small>× ${q.n}</small></span><label class="campo mini"><input data-g="w:${k}" inputmode="decimal" value="${w > 0 ? String(w).replace('.', ',') : ''}" placeholder="${n1(consumoEstimado(q.M), 1)}" aria-label="Consumo de ${esc(k)}"><small>W</small></label>${w > 0 ? '<span class="ok-h">de la hoja</span>' : est}</div>`; }).join('')}</div>
+      <p class="nota">El consumo máximo está en la hoja de datos (renglón «Power» o «Consumo»): el de PoE. Lo que escribas vale para todas las cámaras de ese modelo.</p></div>` : ''}
+    <div class="sec"><p class="nota">Bitrate estimado: regla de Kush (ancho × alto × cuadros × movimiento × 0,07 bits) para H.264; H.265 la mitad; H.265+ el 60 % de H.265. Espacio en TB decimales, como se venden los discos. <button class="lnk" data-a="ayuda">Cómo se calcula</button></p></div>`;
+}
 function panelPlano() {
   const f = P.plano.fondo, pl = P.plano;
   return `<div class="sec"><h3>Plano</h3>${f ? `<div class="dato"><span>Medidas (salen de la escala)</span><b>${m(pl.ancho, 1)} × ${m(pl.alto, 1)}</b></div>` : campo('Ancho', 'plano.ancho', pl.ancho, 'm', { paso: .5 }) + campo('Largo', 'plano.alto', pl.alto, 'm', { paso: .5 })}
@@ -328,7 +403,7 @@ function panelPlano() {
       ${campo('Altura', 'P.analisis', P.analisis, 'm')}<p class="nota">La cobertura, la zona ciega y las paredes que tapan se calculan a esta altura.</p></div>
     <div class="sec"><h3>Lugar</h3><div class="seg llena"><button data-a="lugar" data-v="exterior" aria-pressed="${pl.lugar !== 'interior'}">Al aire libre</button><button data-a="lugar" data-v="interior" aria-pressed="${pl.lugar === 'interior'}">Bajo techo</button></div>
       ${selector('Piso', 'plano.piso', Object.entries(E.PISOS), pl.piso)}<p class="nota">Cambia la luz y el piso de la vista 3D de cada cámara.</p></div>
-    <div class="sec"><h3>Ver en el plano</h3><div class="chips">${[['cobertura', 'Cobertura'], ['ciegos', 'Zonas ciegas de todas'], ['nombres', 'Nombres'], ['grilla', 'Grilla']].map(([k, t]) => `<button class="chipb" data-a="capa" data-v="${k}" aria-pressed="${k === 'grilla' ? pl.grilla !== false : !!capas[k]}">${t}</button>`).join('')}</div></div>`; }
+    <div class="sec"><h3>Ver en el plano</h3><div class="chips">${[['cobertura', 'Cobertura'], ['zonas', 'Zonas pedidas'], ['ciegos', 'Zonas ciegas de todas'], ['nombres', 'Nombres'], ['grilla', 'Grilla']].map(([k, t]) => `<button class="chipb" data-a="capa" data-v="${k}" aria-pressed="${k === 'grilla' ? pl.grilla !== false : !!capas[k]}">${t}</button>`).join('')}</div></div>`; }
 
 /* ---------- la vista de la cámara (3D) ---------- */
 const TV = [];   // lo que tardó cada foto 3D (para medir)
@@ -353,7 +428,7 @@ const vista = (() => {
     objetivoCam = c.id; return ops; }
   function opciones(ops) { const op = o => `<option value="${o[0]}"${o[0] === objetivo ? ' selected' : ''}>${esc(o[1])}</option>`, si = ops.filter(o => o[3]), no = ops.filter(o => !o[3]);
     return si.length && no.length ? `<optgroup label="Se ven desde esta cámara">${si.map(op).join('')}</optgroup><optgroup label="No se ven desde esta cámara">${no.map(op).join('')}</optgroup>` : ops.map(op).join(''); }
-  async function cargar() { if (V3) return V3; if (!cargando) cargando = import('./vista3d.js?v=3').then(async mod => { await mod.preparar({ base: '../../../olumi/beta/3d/', progreso: t => { progreso = t; const el = $('#verCarga span'); if (el) el.textContent = t; } }); V3 = mod; return mod; });
+  async function cargar() { if (V3) return V3; if (!cargando) cargando = import('./vista3d.js?v=4').then(async mod => { await mod.preparar({ base: '../../../olumi/beta/3d/', progreso: t => { progreso = t; const el = $('#verCarga span'); if (el) el.textContent = t; } }); V3 = mod; return mod; });
     return cargando; }
   function montar() { const c = camaraElegida(); if (!c) return; if (ultimo && ultimo.id === c.id) pintar(ultimo); pedir(); }
   function pedir(rapido) { clearTimeout(tPed); rapidoPend = rapidoPend || !!rapido; tPed = setTimeout(sacar, rapido ? 60 : 30); }
@@ -421,7 +496,7 @@ async function guardarYa() { if (guardando) { guardarLuego(); return; } guardand
   try { await E.guardar(JSON.parse(JSON.stringify(P)), imagen, plano.miniatura()); try { localStorage.setItem('ondi.camaras.ultimo', P.id); } catch (e) {} g.textContent = 'Guardado'; g.classList.remove('cambia'); }
   catch (e) { g.textContent = 'Sin guardar en este navegador'; g.classList.add('cambia'); }
   guardando = false; }
-function abrirProyecto(p, img, nuevo) { P = p; imagen = img || null; sel = new Set(); objetivo = null; objetivoCam = null; H.limpiar(); plano.invalidar('*'); plano.setHerr('sel'); pintarTodo(); requestAnimationFrame(() => plano.ajustar()); if (nuevo) guardarLuego(); else { $('#guardado').textContent = 'Guardado'; $('#guardado').classList.remove('cambia'); try { localStorage.setItem('ondi.camaras.ultimo', P.id); } catch (e) {} } }
+function abrirProyecto(p, img, nuevo) { P = E.normalizar(p); imagen = img || null; sel = new Set(); objetivo = null; objetivoCam = null; H.limpiar(); plano.invalidar('*'); plano.setHerr('sel'); pintarTodo(); requestAnimationFrame(() => plano.ajustar()); if (nuevo) guardarLuego(); else { $('#guardado').textContent = 'Guardado'; $('#guardado').classList.remove('cambia'); try { localStorage.setItem('ondi.camaras.ultimo', P.id); } catch (e) {} } }
 function exportar() { const txt = E.exportar(P, imagen), u = URL.createObjectURL(new Blob([txt], { type: 'application/json' })); bajarArchivo(u, E.nombreArchivo(P.nombre) + '.ondicam'); setTimeout(() => URL.revokeObjectURL(u), 4000); sonar('listo'); avisar('Proyecto exportado como .ondicam'); }
 function bajarArchivo(url, nom) { const a = document.createElement('a'); a.href = url; a.download = nom; document.body.appendChild(a); a.click(); a.remove(); }
 $('#fProyecto').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { const { P: p, imagen: im } = E.importar(await f.text()); p.id = E.nid('p'); abrirProyecto(p, im, true); sonar('listo'); avisar(`Proyecto «${p.nombre}» importado.`); } catch (err) { sonar('no'); avisar(err.message, 4000); } };
@@ -461,7 +536,7 @@ function pedirEscala(L, med) {
     if (dlg.returnValue !== 'si' || !real || real <= 0) return; const k = real / L, mover = ($('#eMover') || {}).checked; H.marcar(); const f = P.plano.fondo;
     if (f) { f.ppm = f.ppm / k; f.x = (f.x || 0) * k; f.y = (f.y || 0) * k; P.plano.ancho = Math.round(f.w / f.ppm * 100) / 100; P.plano.alto = Math.round(f.h / f.ppm * 100) / 100; }
     if (mover) { const e2 = q => [q[0] * k, q[1] * k]; for (const o of [...P.camaras, ...P.personas, ...P.vehiculos, ...P.obstaculos]) { o.x *= k; o.y *= k; } for (const o of P.obstaculos) { o.w *= k; o.l *= k; } for (const w of P.paredes) { w.a = e2(w.a); w.b = e2(w.b); } }
-    plano.invalidar('*'); pintarTodo(); plano.ajustar(true); guardarLuego(); sonar('listo'); avisar(`Escala marcada: el plano mide ${m(P.plano.ancho, 1)} × ${m(P.plano.alto, 1)}.`); };
+    plano.invalidar('*'); pintarTodo(); plano.ajustar(true); guardarLuego(); sonar('listo'); avisar(`Escala marcada: el plano mide ${m(P.plano.ancho, 1)} × ${m(P.plano.alto, 1)}.${P.paredes.length ? '' : ' Repasá con Pared (W) las paredes que tapan: las del plano son solo una imagen.'}`, P.paredes.length ? 2600 : 6000); };
 }
 
 /* ---------- diálogos ---------- */
@@ -477,7 +552,7 @@ async function dlgProyectos() {
   dlg.onclick = async e => { if (e.target === dlg || e.target.closest('[data-c]')) { dlg.close(); return; }
     const del = e.target.closest('[data-del]'), dup = e.target.closest('[data-dup]'), ab = e.target.closest('[data-abrir]');
     if (del) { e.stopPropagation(); const id = del.dataset.del; if (!confirm('¿Borrar este proyecto de este navegador? No se puede deshacer.')) return; await E.borrar(id); if (id === P.id) { const r = await E.lista(); if (r.length) { const x = await E.leer(r[0].id); abrirProyecto(x.datos, x.imagen); } else abrirProyecto(E.proyectoEjemplo(), null, true); } dlgProyectos(); return; }
-    if (dup) { e.stopPropagation(); const x = await E.leer(dup.dataset.dup); const p = x.datos; p.id = E.nid('p'); p.nombre += ' (copia)'; p.actualizado = Date.now(); await E.guardar(p, x.imagen, x.mini); dlgProyectos(); return; }
+    if (dup) { e.stopPropagation(); const x = await E.leer(dup.dataset.dup); const p = x.datos; p.id = E.nid('p'); delete p.ondi; p.nombre += ' (copia)'; p.actualizado = Date.now(); await E.guardar(p, x.imagen, x.mini); dlgProyectos(); return; }
     if (ab) { const x = await E.leer(ab.dataset.abrir); if (x) { dlg.close(); abrirProyecto(x.datos, x.imagen); } return; }
     if (e.target.closest('[data-imp]')) { dlg.close(); $('#fProyecto').click(); }
     if (e.target.closest('[data-nuevo]')) dlgNuevo(); };
@@ -495,7 +570,7 @@ function dlgNuevo() {
     const p = E.proyectoVacio(nom, num($('#nW').value) || 40, num($('#nH').value) || 25); dlg.close(); abrirProyecto(p, null, true); if (o.dataset.o === 'plano') $('#fPlano').click(); }; dlg.onkeydown = null; }
 function dlgAyuda() {
   const A = [['Seleccionar', 'V'], ['Mover la vista', 'H · Espacio'], ['Cámara', 'C'], ['Pared', 'W'], ['Obstáculo', 'O'], ['Persona', 'P'], ['Vehículo', 'A'], ['Medir', 'M'], ['Escala del plano', 'E'],
-    ['Deshacer', CTRL + ' Z'], ['Rehacer', CTRL + ' Mayús Z'], ['Duplicar', CTRL + ' D'], ['Borrar', 'Supr'], ['Girar 15°', 'R · Mayús R'], ['Mover de a 10 cm', '← ↑ → ↓'], ['Mover de a 1 m', 'Mayús ←'], ['Elegir todo', CTRL + ' A'],
+    ['Zona a cubrir', 'Z'], ['Rack o grabador', 'G'], ['Informe en PDF', CTRL + ' P'], ['Deshacer', CTRL + ' Z'], ['Rehacer', CTRL + ' Mayús Z'], ['Duplicar', CTRL + ' D'], ['Borrar', 'Supr'], ['Girar 15°', 'R · Mayús R'], ['Mover de a 10 cm', '← ↑ → ↓'], ['Mover de a 1 m', 'Mayús ←'], ['Elegir todo', CTRL + ' A'],
     ['Acercar y alejar', 'Rueda · + −'], ['Ver todo el plano', 'Mayús 1'], ['Día o noche', 'N'], ['Vista grande de la cámara', 'Enter'], ['Exportar .ondicam', CTRL + ' E'], ['Cancelar', 'Esc']];
   const dlg = $('#dlg'); dlg.innerHTML = `<div class="dc"><h2>Atajos y cómo se calcula</h2><button class="btn-ico" data-c aria-label="Cerrar">${ico('cerrar')}</button></div>
     <div class="dcu"><div class="atajos">${A.map(([t, k]) => `<div><span>${esc(t)}</span><span>${k.split(' · ').map(x => x.split(' ').map(y => `<kbd>${esc(y)}</kbd>`).join(' ')).join(' o ')}</span></div>`).join('')}</div>
@@ -503,19 +578,129 @@ function dlgAyuda() {
     <p><b>DORI (IEC 62676-4)</b>: Identificar 250 px/m, Reconocer 125, Observar 62,5 y Detectar 25 píxeles por metro en lo que se mira. La distancia de cada nivel es la densidad del centro de la imagen dividida por ese número: con la tabla DORI del fabricante da exactamente sus distancias.</p>
     <p><b>La lente</b>: se arma con los tres ángulos de la hoja (horizontal, vertical y diagonal) y la densidad del centro, así una gran angular deforma los bordes como la de verdad. En el plano, cada punto toma los píxeles por metro que le da esa lente, y la vista 3D usa la misma proyección.</p>
     <p><b>Paredes y obstáculos</b> tapan según su altura: una pared más baja que la cámara deja ver por encima a partir de cierta distancia. <b>De noche</b> se ve hasta el alcance de la luz de la hoja de datos, con ruido y en blanco y negro si es infrarrojo.</p>
-    <p class="nota">Ondi Cámaras es para diseñar. Antes de instalar, confirmá con la hoja de datos del modelo exacto: los fabricantes cambian las lentes sin cambiar el nombre.</p></div></div>`;
-  if (!dlg.open) dlg.showModal(); dlg.onclick = e => { if (e.target === dlg || e.target.closest('[data-c]')) dlg.close(); }; dlg.onkeydown = null; }
+    <p><b>Zonas</b>: se recorre la zona en una grilla y en cada punto se toma la mejor cámara, a la altura de la zona. Cumple si el nivel pedido llega al ${CUMPLE} % o más del área.</p>
+    <p><b>Grabación (estimada)</b>: si no ponés el bitrate de la cámara, se estima con la regla de Kush (Adobe, «H.264 Primer»): ancho × alto × cuadros × movimiento (1, 2 o 4) × 0,07 bits por segundo, en H.264. H.265 usa la mitad (la meta del estándar HEVC) y H.265+ el 60 % de H.265 (los fabricantes prometen hasta la mitad en escenas quietas). Espacio = Mbps ÷ 8 × 3600 × horas × días, en TB decimales, más 10 % de margen. El consumo es el de la hoja de datos de cada modelo (o uno típico, marcado como estimado); el switch, con 25 % de margen. Cable: recorrido en L desde el rack + la subida a la cámara + 1,5 m, con 10 % de reserva; más de 90 m pasa el límite de TIA-568.</p>
+    <p class="nota">Ondi Cámaras es para diseñar. Antes de instalar, confirmá con la hoja de datos del modelo exacto: los fabricantes cambian las lentes sin cambiar el nombre.</p></div>
+    <button class="btn sm" data-guia>${ico('info')}Ver la guía de los primeros pasos</button></div>`;
+  if (!dlg.open) dlg.showModal(); dlg.onclick = e => { if (e.target === dlg || e.target.closest('[data-c]')) dlg.close(); if (e.target.closest('[data-guia]')) { dlg.close(); guia.abrir(); } }; dlg.onkeydown = null; }
+
+/* ---------- informe para el cliente (PDF) ---------- */
+let ultimoInforme = null;
+function dlgInforme() {
+  const dlg = $('#dlg'); let autor0 = P.autor; if (!autor0) { try { autor0 = localStorage.getItem('ondi.camaras.autor') || ''; } catch (e) {} }
+  dlg.innerHTML = `<div class="dc"><h2>Informe para el cliente</h2><button class="btn-ico" data-c aria-label="Cerrar">${ico('cerrar')}</button></div>
+    <div class="dcu"><p class="nota">Un PDF para mandarle al cliente: portada, plano con la cobertura de día y de noche, una ficha por cámara con lo que ve, ${P.zonas.length ? 'las zonas pedidas, ' : ''}la grabación y la lista de materiales. Sin precios.</p>
+    <label class="f col"><span>Proyecto</span><label class="campo grande"><input id="iNom" value="${esc(P.nombre)}" maxlength="80" aria-label="Proyecto"></label></label>
+    <div class="dos"><label class="f col"><span>Cliente</span><label class="campo grande"><input id="iCli" value="${esc(P.cliente)}" maxlength="80" placeholder="Nombre del cliente" aria-label="Cliente"></label></label>
+      <label class="f col"><span>Hecho por</span><label class="campo grande"><input id="iAut" value="${esc(autor0)}" maxlength="80" placeholder="Tu nombre o el de tu empresa" aria-label="Hecho por"></label></label></div>
+    <label class="f col"><span>Notas para el cliente (si querés)</span><textarea id="iNot" rows="3" maxlength="1500" aria-label="Notas">${esc(P.notas || '')}</textarea></label>
+    <label class="chk"><input type="checkbox" id="iFot" checked> Fotos 3D de cada cámara, de día y de noche, con el recorte de la cara o la patente</label>
+    <div class="progreso" id="iProg" hidden><i><b></b></i><span>Preparando…</span></div></div>
+    <div class="dpie"><button class="btn" data-c>Cancelar</button><button class="btn pri" id="iOk">${ico('informe')}Armar el PDF</button></div>`;
+  if (!dlg.open) dlg.showModal(); setTimeout(() => { const i = $('#iCli'); if (i && !i.value) i.focus(); }, 30);
+  let armando = false;
+  dlg.oncancel = e => { if (armando) e.preventDefault(); };
+  dlg.onkeydown = null;
+  dlg.onclick = async e => { if (armando) return; if (e.target === dlg || e.target.closest('[data-c]')) { dlg.close(); return; }
+    if (!e.target.closest('#iOk')) return;
+    const nom = $('#iNom').value.trim(), cli = $('#iCli').value.trim(), aut = $('#iAut').value.trim(), not = $('#iNot').value.trim(), fotos = $('#iFot').checked;
+    if (nom !== P.nombre || cli !== P.cliente || aut !== P.autor || not !== (P.notas || '')) { H.marcar(); P.nombre = nom || P.nombre; P.cliente = cli; P.autor = aut; P.notas = not; guardarLuego(); pintarTodo(); }
+    try { localStorage.setItem('ondi.camaras.autor', aut); } catch (er) {}
+    armando = true; $('#iOk').disabled = true; const pr = $('#iProg'); pr.hidden = false; sonar('clic');
+    try {
+      const mod = await import('./informe-cam.js?v=4'), logo = await logoOndi();
+      const r = await mod.armar({ P, imagen, plano, cargar3D: () => vista.cargar(), fotos, logo,
+        progreso: (t, k, n) => { pr.querySelector('span').textContent = t; pr.querySelector('b').style.width = Math.round(k / n * 100) + '%'; } });
+      ultimoInforme = r; const u = URL.createObjectURL(new Blob([r.bytes], { type: 'application/pdf' })); bajarArchivo(u, E.nombreArchivo(P.nombre) + '-informe.pdf'); setTimeout(() => URL.revokeObjectURL(u), 8000);
+      armando = false; dlg.close(); sonar('listo'); avisar(`Informe listo: ${r.paginas} páginas, ${n1(r.bytes.length / 1048576, 1)} MB.`, 3500);
+    } catch (er) { console.error(er); armando = false; $('#iOk').disabled = false; pr.querySelector('span').textContent = 'No se pudo armar el PDF: ' + (er.message || er); sonar('no'); }
+    vista.pedir(); };
+}
+let logoP = null;
+function logoOndi() { return logoP = logoP || window.OndiInforme.cargarImagen('icono.svg').then(im => { const c = document.createElement('canvas'); c.width = c.height = 256; c.getContext('2d').drawImage(im, 0, 0, 256, 256); return c; }).catch(() => null); }
+
+/* ---------- Guardar en Ondi (solo adentro de Ondi web, ?en=ondi) ----------
+   La herramienta no toca la base: le pide a Ondi (la página de arriba, del mismo origen) por postMessage y Ondi contesta.
+   listo → (abrir) · guardar → guardado | error · lista → lista · abrir → abrir. Solo se escucha a la página de arriba. */
+const ondi = { espera: null };
+const aOndi = m => { try { if (window.parent !== window) window.parent.postMessage(m, location.origin); } catch (e) {} };
+function esperarOndi(tipo, ms) { if (ondi.espera) ondi.espera.no(Object.assign(new Error(''), { cancelado: true }));
+  return new Promise((ok, no) => { const t = setTimeout(() => { ondi.espera = null; no(new Error('Ondi no contestó: probá de nuevo en un rato.')); }, ms);
+    ondi.espera = { tipo, ok: v => { clearTimeout(t); ondi.espera = null; ok(v); }, no: er => { clearTimeout(t); ondi.espera = null; no(er); } }; }); }
+addEventListener('message', e => {
+  if (!enOndi || window.parent === window || e.source !== window.parent || e.origin !== location.origin) return;
+  const d = e.data; if (!d || typeof d !== 'object' || typeof d.ondi !== 'string') return;
+  if (d.ondi === 'abrir' && d.datos) { const w = ondi.espera && ondi.espera.tipo === 'abrir' ? ondi.espera : null; try { abrirDeOndi(d); if (w) w.ok(d); } catch (er) { if (w) w.no(er); else { sonar('no'); avisar(er.message, 4500); } } return; }
+  if (!ondi.espera) return;
+  if (d.ondi === 'error') ondi.espera.no(Object.assign(new Error(String(d.texto || '')), { cancelado: !!d.cancelado || !d.texto }));
+  else if (d.ondi === ondi.espera.tipo) ondi.espera.ok(d);
+});
+function abrirDeOndi(d) { const { P: p, imagen: im } = E.importar(d.datos); p.ondi = { id: String(d.id || ''), cliente: '' }; if (d.nombre) p.nombre = String(d.nombre).slice(0, 80);
+  $('#dlg').open && $('#dlg').close(); abrirProyecto(p, im, true); sonar('listo'); avisar(`Abierto de Ondi: «${p.nombre}».`); }
+// el mismo JSON del .ondicam; si con el plano pasa de 4,8 MB, el plano se achica (JPEG más chico) hasta que entre
+async function datosParaOndi() {
+  const o = JSON.parse(E.exportar(P, imagen)); delete o.proyecto.ondi; let txt = JSON.stringify(o);
+  for (let i = 0, k = 0.8; txt.length > 4.8e6 && o.imagen && i < 6; i++, k *= 0.8) {
+    const im = await new Promise((ok, no) => { const q = new Image(); q.onload = () => ok(q); q.onerror = no; q.src = imagen; }), cv = document.createElement('canvas');
+    cv.width = Math.round(im.naturalWidth * k); cv.height = Math.round(im.naturalHeight * k); const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(im, 0, 0, cv.width, cv.height);
+    const sx = cv.width / P.plano.fondo.w; o.imagen = cv.toDataURL('image/jpeg', 0.72); o.proyecto.plano.fondo = Object.assign({}, P.plano.fondo, { w: cv.width, h: cv.height, ppm: P.plano.fondo.ppm * sx }); txt = JSON.stringify(o); }
+  if (txt.length > 4.8e6) throw new Error('El proyecto pesa demasiado para guardarlo en Ondi: achicá el plano.');
+  return o;
+}
+async function ondiGuardar() {
+  if (!enOndi) return;
+  try { avisar('Guardando en Ondi…', 1800); const datos = await datosParaOndi(), mini = plano.miniPNG(60000);
+    const espera = esperarOndi('guardado', 10 * 60000);   // si es nuevo, en Ondi se elige el cliente: puede tardar
+    aOndi({ ondi: 'guardar', tipo: 'camaras', id: (P.ondi && P.ondi.id) || null, nombre: P.nombre, datos, mini });
+    const r = await espera; P.ondi = { id: String(r.id), cliente: r.cliente ? String(r.cliente) : '' }; if (r.cliente && !P.cliente) P.cliente = String(r.cliente);
+    guardarLuego(); sonar('listo'); avisar(r.cliente ? `Guardado en Ondi, en ${r.cliente}.` : 'Guardado en Ondi.');
+  } catch (er) { if (er.cancelado) { $('#aviso').classList.remove('mostrar'); return; } sonar('no'); avisar(er.message || 'No se pudo guardar en Ondi.', 4500); } }
+async function ondiLista() {
+  if (!enOndi) return; const dlg = $('#dlg'); const fecha = t => { const d = new Date(t); return isNaN(d) ? '' : d.toLocaleString('es-UY', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); };
+  dlg.innerHTML = `<div class="dc"><h2>Abrir de Ondi</h2><button class="btn-ico" data-c aria-label="Cerrar">${ico('cerrar')}</button></div><div class="dcu"><p class="nota" id="oEst">Buscando los proyectos guardados en Ondi…</p><div class="proyectos" id="oLista"></div></div>`;
+  if (!dlg.open) dlg.showModal(); dlg.onkeydown = null;
+  dlg.onclick = async e => { if (e.target === dlg || e.target.closest('[data-c]')) { dlg.close(); return; } const ab = e.target.closest('[data-ondi]'); if (!ab) return;
+    $('#oEst').textContent = 'Abriendo…'; const espera = esperarOndi('abrir', 30000); aOndi({ ondi: 'abrir', id: ab.dataset.ondi });
+    try { await espera; } catch (er) { if (!er.cancelado) { $('#oEst').textContent = er.message || 'No se pudo abrir.'; sonar('no'); } } };
+  try { const espera = esperarOndi('lista', 20000); aOndi({ ondi: 'lista', tipo: 'camaras' }); const r = await espera, L = Array.isArray(r.items) ? r.items : [];
+    if (!dlg.open) return; $('#oEst').textContent = L.length ? 'Guardados en tu cuenta de Ondi, con su cliente.' : 'Todavía no guardaste proyectos de cámaras en Ondi. Usá Archivo › Guardar en Ondi.';
+    $('#oLista').innerHTML = L.map(x => `<div class="pcard" role="button" tabindex="0" data-ondi="${esc(x.id)}"><div class="min" style="${typeof x.mini === 'string' && /^data:image\/(png|jpeg);base64,/.test(x.mini) ? `background-image:url('${x.mini}')` : ''}"></div><b>${esc(x.nombre || 'Sin nombre')}</b><small>${esc(x.cliente || 'Sin cliente')}${x.fecha ? ' · ' + esc(fecha(x.fecha)) : ''}</small></div>`).join('');
+    dlg.onkeydown = e => { const ab = e.target.closest && e.target.closest('[data-ondi]'); if (ab && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); ab.click(); } };
+  } catch (er) { if (!er.cancelado && dlg.open) { $('#oEst').textContent = er.message || 'No se pudo leer la lista de Ondi.'; sonar('no'); } }
+}
+
+/* ---------- la primera vez: una guía corta (cuatro pasos, se puede saltear, no vuelve a salir) ---------- */
+const guia = (() => {
+  const CLAVE = 'ondi.camaras.guia'; let i = 0, el = null, foco = null;
+  const PASOS = [
+    ['Subí el plano', 'Arrastrá la imagen o el PDF del lugar arriba del plano (o Archivo › Subir el plano) y marcá la escala sobre algo que sepas cuánto mide. Las paredes del plano son solo una imagen: repasá con Pared (W) las que tapan la vista.', '#bArchivo'],
+    ['Poné las cámaras', 'Con Cámara (C) hacé clic donde va y arrastrá hacia donde mira; cerca de una pared se pega sola. El color dice qué se ve: verde oscuro identifica, naranja apenas detecta.', '[data-h="cam"]'],
+    ['Pedí lo que quiere el cliente', 'Con Zona (Z) marcá la puerta, la caja o el portón y elegí «Identificar» o «Reconocer»: Ondi te dice si se cumple y cuánto. Tocá una cámara para ver lo que ve, con sus píxeles de verdad.', '[data-h="zona"]'],
+    ['Grabación e informe', 'En la pestaña Grabación salen los discos, el grabador, el PoE y el cable. En Archivo › Informe para el cliente armás el PDF para mandarle.', '[data-t="grab"]']];
+  const visto = () => { try { return localStorage.getItem(CLAVE) === '1'; } catch (e) { return false; } };
+  function pintar() { if (foco) foco.classList.remove('guia-foco'); const [t, x, sel] = PASOS[i]; foco = document.querySelector(sel); if (foco && foco.offsetParent) foco.classList.add('guia-foco'); else foco = null;
+    el.innerHTML = `<div class="gh"><span>${i + 1} de ${PASOS.length}</span><button class="btn-ico" data-g="no" aria-label="Cerrar la guía">${ico('cerrar')}</button></div><h3>${t}</h3><p>${x}</p>
+      <div class="gp"><span class="puntos">${PASOS.map((_, k) => `<i${k === i ? ' class="si"' : ''}></i>`).join('')}</span><button class="btn sm fant" data-g="no">Saltear</button>${i ? '<button class="btn sm" data-g="atras">Atrás</button>' : ''}<button class="btn sm pri" data-g="si">${i < PASOS.length - 1 ? 'Siguiente' : 'Listo'}</button></div>`;
+    el.querySelector('[data-g="si"]').focus({ preventScroll: true }); }
+  function abrir() { if (!el) { el = document.createElement('div'); el.className = 'guia flot'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Primeros pasos'); $('#lienzo').appendChild(el);
+      el.onclick = e => { const b = e.target.closest('[data-g]'); if (!b) return; const g = b.dataset.g; if (g === 'no') cerrar(); else if (g === 'atras') { i = Math.max(0, i - 1); pintar(); } else if (i < PASOS.length - 1) { i++; pintar(); sonar('clic'); } else { cerrar(); sonar('listo'); } }; }
+    i = 0; pintar(); }
+  function cerrar() { if (foco) foco.classList.remove('guia-foco'); foco = null; if (el) { el.remove(); el = null; } try { localStorage.setItem(CLAVE, '1'); } catch (e) {} }
+  return { abrir, cerrar, get abierta() { return !!el; }, get paso() { return i; }, siPrimera() { if (!visto()) abrir(); } };
+})();
 
 /* ---------- atajos ---------- */
 const enCampo = e => e.target.closest && e.target.closest('input,select,textarea,[contenteditable]') && !(e.target.type === 'range' && /^[vhcwopamern?]$/i.test(e.key));
 document.addEventListener('keydown', e => {
   if ($('#dlg').open || $('#dlgVista').open) return;
+  if (guia.abierta && e.key === 'Escape') { guia.cerrar(); return; }
   const mod = e.metaKey || e.ctrlKey, k = e.key.toLowerCase();
   if (mod && k === 'z') { if (enCampo(e) && e.target.type !== 'range') return; e.preventDefault(); e.shiftKey ? rehacer() : deshacer(); return; }
   if (mod && k === 'y') { e.preventDefault(); rehacer(); return; }
   if (enCampo(e)) return;
   if (mod && k === 'd') { e.preventDefault(); plano.duplicar(); return; }
-  if (mod && k === 'a') { e.preventDefault(); sel = new Set(['camaras', 'paredes', 'obstaculos', 'personas', 'vehiculos'].flatMap(q => P[q].map(o => o.id))); pintarPanel(); plano.pedir(); return; }
+  if (mod && k === 'a') { e.preventDefault(); sel = new Set(['camaras', 'paredes', 'obstaculos', 'personas', 'vehiculos', 'zonas'].flatMap(q => P[q].map(o => o.id))); pintarPanel(); plano.pedir(); return; }
+  if (mod && k === 'p') { e.preventDefault(); dlgInforme(); return; }
   if (mod && k === 'e') { e.preventDefault(); exportar(); return; }
   if (mod && k === 'o') { e.preventDefault(); dlgProyectos(); return; }
   if (mod && k === 's') { e.preventDefault(); guardarYa(); sonar('listo'); avisar('Guardado en este navegador. Para llevarlo a otra compu: Archivo › Exportar.'); return; }
@@ -560,6 +745,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => plan
   try { const id = localStorage.getItem('ondi.camaras.ultimo'); if (id) { const x = await E.leer(id); if (x && x.datos) { abrirProyecto(x.datos, x.imagen); abierto = true; } } } catch (e) {}
   if (!abierto) { try { const L = await E.lista(); if (L.length) { const x = await E.leer(L[0].id); abrirProyecto(x.datos, x.imagen); abierto = true; } } catch (e) {} }
   if (!abierto) abrirProyecto(E.proyectoEjemplo(), null, true);
-  pintarZoom();
-  window.__camaras = { get P() { return P; }, plano, vista, sel: () => sel, E, H, tiempos: { cobertura: plano.tiempos, vista: TV } };   // para las pruebas
+  pintarZoom(); guia.siPrimera();
+  window.__camaras = { get P() { return P; }, plano, vista, sel: () => sel, E, H, tiempos: { cobertura: plano.tiempos, vista: TV }, guia, datosGrab, get informe() { return ultimoInforme; }, ondiGuardar, ondiLista, dlgInforme };   // para las pruebas
+  if (enOndi) aOndi({ ondi: 'listo', tipo: 'camaras' });
 })();

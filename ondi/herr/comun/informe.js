@@ -51,7 +51,7 @@
     }
     return out.filter(c => c >= 0);
   }
-  const anchoCod = (c, negrita) => (negrita ? W_B : W_R)[c - 32] || 556;
+  const anchoCod = (c, negrita) => c === 178 || c === 179 ? 556 * 0.6 : (negrita ? W_B : W_R)[c - 32] || 556;   // ² y ³: un 2 o un 3 al 60 %
   const medir = (s, tam, negrita) => codigos(s).reduce((a, c) => a + anchoCod(c, negrita), 0) * tam / 1000;
   const cadenaPDF = cods => '(' + cods.map(c => c === 40 || c === 41 || c === 92 ? '\\' + String.fromCharCode(c) : c < 32 || c > 126 ? '\\' + c.toString(8).padStart(3, '0') : String.fromCharCode(c)).join('') + ')';
   // texto del diccionario de información (título, autor): UTF-16 con BOM, así se ve bien en cualquier lector
@@ -139,7 +139,11 @@
     function escribir(x, base, s, tam, { negrita = false, color = TINTA, alinear = 'izq', ancho = 0 } = {}) {
       const cods = codigos(s); if (!cods.length) return; const w = cods.reduce((a, c) => a + anchoCod(c, negrita), 0) * tam / 1000;
       const xx = alinear === 'der' ? x + ancho - w : alinear === 'centro' ? x + (ancho - w) / 2 : x;
-      op_(`BT /${negrita ? 'F2' : 'F1'} ${n2(tam)} Tf ${colorOp(color)} ${n2(xx)} ${Y(base)} Td ${cadenaPDF(cods)} Tj ET`);
+      // ² y ³ van como un 2 o un 3 chico y subido (no todas las letras de reemplazo de los lectores traen esos signos)
+      const F = negrita ? 'F2' : 'F1'; let t = `BT ${colorOp(color)} ${n2(xx)} ${Y(base)} Td`, run = [];
+      const sale = () => { if (run.length) t += ` /${F} ${n2(tam)} Tf ${cadenaPDF(run)} Tj`; run = []; };
+      for (const c of cods) { if (c === 178 || c === 179) { sale(); t += ` /${F} ${n2(tam * 0.6)} Tf ${n2(tam * 0.38)} Ts ${cadenaPDF([c === 178 ? 50 : 51])} Tj 0 Ts`; } else run.push(c); }
+      sale(); op_(t + ' ET');
     }
     function encabezado() {
       const b = ARR - 26;
@@ -185,11 +189,11 @@
         if (o.subtitulo) { yy += 2; for (const r of renglones(o.subtitulo, 13, anchoUtil)) { escribir(M, yy + 13, r, 13, { color: TINTA2 }); yy += 18; } }
         yy += 18;
         if (o.datos && o.datos.length) {
-          const col = Math.min(3, o.datos.length), w = anchoUtil / col;
-          o.datos.forEach(([k, v], i) => { const cx = M + (i % col) * w, cy = yy + Math.floor(i / col) * 42;
+          const col = Math.min(3, o.datos.length), w = anchoUtil / col, dos = o.datos.some(([, v]) => renglones(v || '—', 11.5, w - 12, true).length > 1), paso = dos ? 56 : 42;
+          o.datos.forEach(([k, v], i) => { const cx = M + (i % col) * w, cy = yy + Math.floor(i / col) * paso;
             escribir(cx, cy + 9, String(k).toUpperCase(), 7.5, { negrita: true, color: GRIS });
-            const rs = renglones(v || '—', 11.5, w - 12, true); escribir(cx, cy + 25, rs[0] + (rs.length > 1 ? '…' : ''), 11.5, { negrita: true, color: TINTA }); });
-          yy += Math.ceil(o.datos.length / col) * 42 + 8;
+            const rs = renglones(v || '—', 11.5, w - 12, true); rs.slice(0, 2).forEach((r, k) => escribir(cx, cy + 25 + k * 14, r + (k === 1 && rs.length > 2 ? '…' : ''), 11.5, { negrita: true, color: TINTA })); });
+          yy += Math.ceil(o.datos.length / col) * paso + 8;
         }
         if (o.imagen) {
           const d = medidasDe(o.imagen, { maxPx: 2400 }), maxH = PH - ABA - 30 - yy, k = Math.min(anchoUtil / d.ancho, maxH / d.alto), w = d.ancho * k, h = d.alto * k;
