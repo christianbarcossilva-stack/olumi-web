@@ -39,7 +39,8 @@ a{color:var(--acc-ink)}
   box-shadow:inset 0 1px 0 var(--tk-hi),inset 0 -3px 0 color-mix(in srgb,var(--k) 38%,transparent),inset 0 -4px 3px -2px rgb(0 0 0/.35),var(--tk-som);
   transition:scale .2s,translate .45s cubic-bezier(.7,-.02,.2,1.18),box-shadow .35s}
 .tecla.ch{--t:32px;--p:18px}.tecla.mini{--t:26px;--p:18px;box-shadow:inset 0 1px 0 var(--tk-hi),inset 0 -1px 0 color-mix(in srgb,var(--k) 60%,transparent),0 1px 3px rgb(0 0 0/.35)}
-.tecla .pix{width:var(--p,24px);height:var(--p,24px);display:block;stroke:none;overflow:visible;transition:filter .35s}
+.pix{stroke:none;overflow:visible;display:block}
+.tecla .pix{width:var(--p,24px);height:var(--p,24px);transition:filter .35s}
 .tecla::before{content:"";position:absolute;inset:1px 1px 45% 1px;border-radius:inherit;border-bottom-left-radius:40% 30%;border-bottom-right-radius:40% 30%;background:linear-gradient(180deg,rgb(255 255 255/var(--tk-brillo,.16)),rgb(255 255 255/0));pointer-events:none;z-index:-1}
 .tecla .pix{filter:drop-shadow(0 1.5px 1px rgb(0 0 0/var(--tk-pso,.5)))}
 .pix .cara{fill:var(--k)}
@@ -186,9 +187,15 @@ a.btn{text-decoration:none;color:inherit}a.btn.pri{color:var(--on-acc)}a.titulo{
 .teja{position:relative;isolation:isolate;background:linear-gradient(180deg,color-mix(in srgb,var(--g,var(--acc)) 26%,transparent),color-mix(in srgb,var(--g,var(--acc)) 10%,transparent));
   box-shadow:inset 0 1px 0 rgb(255 255 255/var(--teja-hi,.14)),inset 0 -3px 0 color-mix(in srgb,var(--g,var(--acc)) 34%,transparent),0 3px 8px -3px rgb(0 0 0/var(--teja-som,.55))}
 .teja::before{content:"";position:absolute;inset:1px 1px 50% 1px;border-radius:inherit;border-bottom-left-radius:40% 30%;border-bottom-right-radius:40% 30%;background:linear-gradient(180deg,rgb(255 255 255/var(--teja-brillo,.12)),rgb(255 255 255/0));pointer-events:none;z-index:-1}
-.teja svg{filter:drop-shadow(0 1.5px 0 color-mix(in srgb,var(--g,var(--acc)) 45%,#000)) drop-shadow(0 2px 2px rgb(0 0 0/.35))}
+.teja svg:not(.pix){filter:drop-shadow(0 1.5px 0 color-mix(in srgb,var(--g,var(--acc)) 45%,#000)) drop-shadow(0 2px 2px rgb(0 0 0/.35))}
+.teja,.nodo .lomo,.ico span{--k:var(--g,var(--acc))}
+:root[data-theme=light] :is(.teja,.nodo .lomo,.ico span){--k:color-mix(in srgb,var(--g,var(--acc)) 84%,#000)}
+@media (prefers-color-scheme:light){:root:not([data-theme]) :is(.teja,.nodo .lomo,.ico span){--k:color-mix(in srgb,var(--g,var(--acc)) 84%,#000)}}
+.teja .pix{width:24px;height:24px;filter:drop-shadow(0 1.5px 1px rgb(0 0 0/var(--tk-pso,.5)))}.teja.ch .pix{width:18px;height:18px}
+.ico span .pix{width:20px;height:20px}.ico span{--g:var(--acc)}
 .nodo .lomo{background-image:linear-gradient(180deg,rgb(255 255 255/var(--teja-brillo,.12)),rgb(255 255 255/0) 55%);box-shadow:inset 0 1px 0 rgb(255 255 255/var(--teja-hi,.14)),inset 0 -2px 0 color-mix(in srgb,var(--g,var(--acc)) 30%,transparent)}
-.nodo .lomo svg{filter:drop-shadow(0 1.5px 0 color-mix(in srgb,var(--g,var(--acc)) 45%,#000)) drop-shadow(0 2px 2px rgb(0 0 0/.3))}
+.nodo .lomo .pix{width:18px;height:18px;filter:drop-shadow(0 1px 1px rgb(0 0 0/var(--tk-pso,.5)))}
+.nodo .lomo svg:not(.pix){filter:drop-shadow(0 1.5px 0 color-mix(in srgb,var(--g,var(--acc)) 45%,#000)) drop-shadow(0 2px 2px rgb(0 0 0/.3))}
 .fl h3{margin:0;font-size:15.5px;letter-spacing:-.01em;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .fl h3 a{color:inherit;text-decoration:none}.fl h3 a::after{content:"";position:absolute;inset:0}
 .fl .meta{margin-top:3px}.fl .acts{position:relative;z-index:1;align-items:center}
@@ -433,3 +440,41 @@ table.rejilla{border-collapse:collapse;font-size:12.5px;width:max-content;min-wi
   .miga .ruta span,.miga .ruta i,.miga img{display:none}.vrow{grid-template-columns:40px 1fr}.vrow .acts{grid-column:2}
   .cx{grid-template-columns:38px minmax(0,1fr)}.cx .acts{grid-column:2;justify-content:start}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ── La barra, donde cada uno quiera (compu y tablet grande; en el teléfono va siempre abajo).
+   Se arrastra hasta un borde o se elige con clic derecho. Arriba y abajo queda flotante, como un dock. ── */
+.riel{-webkit-user-select:none;user-select:none;touch-action:none}
+.riel-fantasma{position:fixed;z-index:60;pointer-events:none;border:2px dashed var(--acc);border-radius:22px;background:color-mix(in srgb,var(--acc) 14%,transparent);
+  box-shadow:0 0 0 6px color-mix(in srgb,var(--acc) 8%,transparent);transition:inset .22s var(--mo),width .22s var(--mo),height .22s var(--mo)}
+.riel-fantasma[data-p=izq]{left:8px;top:8px;bottom:8px;width:76px}.riel-fantasma[data-p=der]{right:8px;top:8px;bottom:8px;width:76px}
+.riel-fantasma[data-p=abajo]{left:calc(50% - 380px);right:calc(50% - 380px);bottom:12px;height:80px}.riel-fantasma[data-p=arriba]{left:calc(50% - 380px);right:calc(50% - 380px);top:12px;height:80px}
+body.moviendo-riel{cursor:grabbing}body.moviendo-riel .riel{opacity:.45;transition:opacity .2s}
+@media (min-width:861px){
+  body.riel-der{grid-template-columns:minmax(0,1fr) var(--riel)}
+  body.riel-der .riel{order:2;border-right:0;border-left:1px solid var(--line)}
+  body.riel-der .riel a[aria-current=page]::before{left:auto;right:0;border-radius:3px 0 0 3px}
+  body:is(.riel-abajo,.riel-arriba){display:block}
+  body:is(.riel-abajo,.riel-arriba) .riel{position:fixed;left:50%;translate:-50% 0;top:auto;bottom:14px;height:auto;width:max-content;max-width:calc(100vw - 24px);flex-direction:row;align-items:center;gap:2px;
+    padding:9px 12px 7px;border:0;border-radius:26px;background:var(--vidrio);-webkit-backdrop-filter:blur(34px) saturate(180%);backdrop-filter:blur(34px) saturate(180%);
+    box-shadow:inset 0 0 0 1px var(--line),inset 0 1px 0 var(--vidrio-luz),0 22px 50px -14px rgb(0 0 0/.55);overflow:visible;z-index:20;transition:translate .35s var(--mo)}
+  body.riel-arriba .riel{top:12px;bottom:auto}
+  body:is(.riel-abajo,.riel-arriba) .riel .marca-a{margin:0 8px 0 2px}
+  body:is(.riel-abajo,.riel-arriba) .riel .marca{width:40px;height:40px}
+  body:is(.riel-abajo,.riel-arriba) .riel a:not(.marca-a),body:is(.riel-abajo,.riel-arriba) .riel button.item-riel{width:70px;padding:0}
+  body:is(.riel-abajo,.riel-arriba) .riel a[aria-current=page]::before{left:calc(50% - 11px);top:auto;bottom:-7px;width:22px;height:3px;border-radius:3px 3px 0 0}
+  body.riel-arriba .riel a[aria-current=page]::before{top:-9px;bottom:auto;border-radius:0 0 3px 3px}
+  body:is(.riel-abajo,.riel-arriba) .riel .abajo{margin:0 0 0 8px;padding:0 0 0 12px;border-left:1px solid var(--line);display:flex;align-items:center;gap:12px;align-self:stretch}
+  body:is(.riel-abajo,.riel-arriba) .riel ut-tema{flex-direction:column;gap:5px}
+  body:is(.riel-abajo,.riel-arriba) .riel .tecla:not(.ch){--t:40px}
+  body.riel-abajo #app{padding-bottom:124px}
+  body.riel-abajo:not(.flujo) .toast{bottom:112px}
+  body.riel-arriba #app{padding-top:118px}
+  /* En el editor el dibujo necesita toda la pantalla: el dock se guarda y asoma al acercar el mouse al borde. */
+  body.flujo.riel-abajo #app,body.flujo.riel-arriba #app{padding:0}
+  body.flujo.riel-abajo .riel{translate:-50% calc(100% + 8px)}body.flujo.riel-arriba .riel{translate:-50% calc(-100% - 6px)}
+  body.flujo:is(.riel-abajo,.riel-arriba) .riel::before,body.flujo:is(.riel-abajo,.riel-arriba) .riel::after{content:"";position:absolute;left:0;right:0;height:28px}
+  body.flujo:is(.riel-abajo,.riel-arriba) .riel::before{top:-28px}body.flujo:is(.riel-abajo,.riel-arriba) .riel::after{bottom:-28px}
+  body.flujo:is(.riel-abajo,.riel-arriba) .riel:is(:hover,:focus-within){translate:-50% 0}
+}
+@media (min-width:861px) and (max-width:1100px){body:is(.riel-abajo,.riel-arriba) .riel .senal{display:none}body:is(.riel-abajo,.riel-arriba) .riel a:not(.marca-a){width:62px}}
+@media (prefers-reduced-motion:reduce){.riel-fantasma,body:is(.riel-abajo,.riel-arriba) .riel{transition:none}}

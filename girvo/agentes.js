@@ -367,7 +367,7 @@ const Cx = (() => {
       ${S.d.empresas.map(e => `<h2 class="sec" style="margin-top:22px">${esc(e.nombre)}${C.publica && x25519 ? `<span class="der"><button class="btn chico" data-cx="otra" data-org="${e.id}">${icon('mas')}Otra conexión</button></span>` : ''}</h2><div class="log">${lista(e.id).map(l => { const c = C.claves.find(x => x.org === e.id && x.nombre === l.k);
         const col = !c ? 'var(--muted)' : c.ok === false ? 'var(--deny)' : c.ok ? 'var(--pass)' : 'var(--warn)';
         const res = !c ? 'Sin cargar' : c.ok === false ? 'No anda: ' + (c.detalle || 'sin detalle') : c.ok ? `Anda${c.detalle ? ' · ' + c.detalle : ''} · probada ${hace(c.probada)}` : vivo() ? 'Probando…' : 'Cargada. Se prueba cuando el motor esté en línea.';
-        return `<div class="cx"><span class="teja" style="--g:${c ? col : colorDe(l.b)}">${icon(bloque(l.b).icono, S.cat.iconos)}</span><span><b>${esc(l.t)}</b><span class="d">${esc(l.d)}</span><span class="res" style="--c:${col}">${esc(res)}</span></span>
+        return `<div class="cx"><span class="teja" style="--g:${c ? col : colorDe(l.b)}">${glifo(bloque(l.b).icono)}</span><span><b>${esc(l.t)}</b><span class="d">${esc(l.d)}</span><span class="res" style="--c:${col}">${esc(res)}</span></span>
           <span class="acts" style="align-items:center">${c && vivo() ? `<button class="btn chico" data-cx="probar" data-org="${e.id}" data-k="${esc(l.k)}">Probar</button>` : ''}
           ${C.publica && x25519 ? `<button class="btn chico" data-cx="poner" data-org="${e.id}" data-k="${esc(l.k)}">${c ? 'Cambiar' : 'Cargar'}</button>` : ''}${c ? `<button class="round sm" data-cx="quitar" data-org="${e.id}" data-k="${esc(l.k)}" aria-label="Quitar ${esc(l.t)}">${icon('x')}</button>` : ''}</span></div>`; }).join('')}</div>`).join('')}`;
   }
@@ -428,7 +428,7 @@ const Md = (() => {
         <label>Título · lo que se ve en la paleta<input class="inp" id="md-titulo" maxlength="60" value="${esc(m.titulo)}" placeholder="Ej. HubSpot · crear contacto"></label>
         <label>Nombre corto · no cambia nunca${id ? '' : ', solo letras'}<input class="inp" id="md-slug" maxlength="30" value="${esc(m.slug)}" ${id ? 'disabled' : ''} placeholder="ej. hubspot"></label>
         <label>Para qué sirve<input class="inp" id="md-ayuda" maxlength="600" value="${esc(m.ayuda)}"></label>
-        <div class="campo"><span>Ícono</span><div class="iconos">${ICONOS.map(i => `<label class="ico"><input type="radio" name="md-icono" value="${i}" ${m.icono === i ? 'checked' : ''}><span>${icon(i, S.cat.iconos)}</span></label>`).join('')}</div></div>
+        <div class="campo"><span>Ícono</span><div class="iconos">${ICONOS.map(i => `<label class="ico"><input type="radio" name="md-icono" value="${i}" ${m.icono === i ? 'checked' : ''}><span>${glifo(i)}</span></label>`).join('')}</div></div>
         <div class="campo"><span>Campos · lo que se completa en cada paso (se usan con {{nombre}})</span><div id="md-campos" class="pares">${(m.campos || []).map(campoFila).join('')}</div>
           <button type="button" class="btn chico" data-md="campo-mas" style="justify-self:start">${icon('mas')}Sumar campo</button></div>
         <div class="fila3"><label class="campo"><span>Método</span><select class="inp" id="md-metodo">${['GET', 'POST', 'PUT', 'PATCH', 'DELETE'].map(x => `<option ${p.metodo === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>

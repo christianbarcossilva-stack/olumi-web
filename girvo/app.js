@@ -26,13 +26,45 @@ const PIX = {
   conexiones: ['...##..##...', '...##..##...', '...##..##...', '.##########.', '.##########.', '.##########.', '..########..', '...######...', '.....##.....', '.....##.....', '.....##.....'],
   base: ['.##########.', '############', '.##########.', '............', '.##########.', '############', '.##########.', '............', '.##########.', '############', '.##########.'],
   mas: ['#####..#####', '#####..#####', '#####..#####', '#####..#####', '............', '............', '#####..#####', '#####..#####', '#####..#####', '#####..#####', '............'],
-  salir: ['#######.....', '##..........', '##.....#....', '##.....##...', '##..#######.', '##..########', '##..#######.', '##.....##...', '##.....#....', '##..........', '#######.....'] };
+  salir: ['#######.....', '##..........', '##.....#....', '##.....##...', '##..#######.', '##..########', '##..#######.', '##.....##...', '##.....#....', '##..........', '#######.....'] ,
+  // Los de adentro: bloques del editor, flujos, plantillas, conexiones y módulos (mismos nombres que «iconos» de catalogo.json).
+  wa:       ['..#######...', '.#########..', '###########.', '###########.', '##.##.##.##.', '###########.', '###########.', '.#########..', '.########...', '##..........', '#...........'],
+  charla:   ['.##########.', '############', '##.......###', '############', '##.....#####', '############', '.##########.', '..###.......', '..##........', '..#.........', '............'],
+  filtro:   ['############', '############', '.##########.', '..########..', '...######...', '....####....', '....####....', '....####....', '....####....', '....###.....', '....##......'],
+  mic:      ['....####....', '...######...', '...######...', '...######...', '.#.######.#.', '.#.######.#.', '.#..####..#.', '..#......#..', '...######...', '.....##.....', '...######...'],
+  reloj:    ['...######...', '.##########.', '.#####.####.', '######.#####', '######.#####', '######...###', '############', '.##########.', '.##########.', '...######...', '............'],
+  hora:     ['...######...', '............', '...######...', '.##########.', '.#####.####.', '######.#####', '######...###', '############', '.##########.', '.##########.', '...######...'],
+  buscar:   ['..#####.....', '.#######....', '###...###...', '##.....##...', '##.....##...', '###...###...', '.########...', '..#########.', '.......####.', '........####', '.........##.'],
+  ia:       ['.....##.....', '.....##.....', '....####....', '.##########.', '.##########.', '....####....', '.....##..#..', '.....##.###.', '.......#####', '........###.', '.........#..'],
+  rama:     ['.##.........', '.##.........', '.##.........', '.##.....#...', '.##.....##..', '.##########.', '..#########.', '........##..', '........#...', '............', '............'],
+  olumi:    ['.##########.', '############', '############', '##........##', '############', '##......####', '############', '############', '.##########.', '............', '............'],
+  freno:    ['.....##.....', '...######...', '.##########.', '############', '############', '##........##', '############', '############', '.##########.', '...######...', '.....##.....'],
+  enviar:   ['..........##', '........####', '......######', '....########', '..#########.', '##########..', '..#######...', '....####....', '....###.....', '....##......', '....#.......'],
+  agente:   ['....####..#.', '...######.##', '...######...', '...######...', '....####....', '............', '..########..', '.##########.', '############', '############', '############'],
+  aviso:    ['.......###..', '......###...', '.....###....', '....###.....', '...########.', '..########..', '.....###....', '....###.....', '...###......', '..###.......', '..#.........'],
+  datos:    ['############', '............', '########....', '............', '#####...#...', '........##..', '#########...', '........##..', '........#...', '............', '............'],
+  web:      ['...######...', '.###.##.###.', '.##..##..##.', '############', '##...##...##', '##...##...##', '############', '.##..##..##.', '.###.##.###.', '...######...', '............'],
+  modulo:   ['....###.....', '....###.....', '.#########..', '.#########..', '.#########..', '.###########', '.###########', '.#########..', '.#########..', '.###...###..', '.###...###..'],
+  bucle:    ['........#...', '........##..', '.##########.', '.##.....##..', '.##.....#...', '............', '...#.....##.', '..##.....##.', '.##########.', '..##........', '...#........'],
+  memoria:  ['..########..', '.##########.', '############', '.##########.', '#..........#', '############', '.##########.', '#..........#', '############', '.##########.', '..########..'],
+  alto:     ['...######...', '..########..', '.#####.####.', '######.#####', '######.#####', '######.#####', '############', '######.#####', '.##########.', '..########..', '...######...'],
+  falla:    ['.....##.....', '....####....', '....####....', '...##..##...', '...##..##...', '..###..###..', '..###..###..', '.##########.', '.####..####.', '############', '############'],
+  responder:['...#........', '..##........', '.#########..', '##########..', '.##########.', '..##....###.', '...#.....##.', '..........##', '..........##', '............', '............'],
+  nuevo:    ['.....##.....', '.....##.....', '....####....', '############', '.##########.', '..########..', '...######...', '...######...', '..###..###..', '..##....##..', '.#........#.'],
+  correo:   ['############', '##........##', '###......###', '#.##....##.#', '#..##..##..#', '#...####...#', '#..........#', '#..........#', '############', '............', '............'],
+  cada:     ['...#######.#', '..##.....###', '.##......###', '.##.....####', '............', '............', '####.....##.', '###......##.', '###.....##..', '#.#######...', '............'],
+  flujo:    ['#####.......', '#####.......', '#####.......', '..#.........', '..#.........', '..#....#####', '..######...#', '.......#####', '............', '............', '............'],
+  llamada:  ['.......#####', '.......#####', '...#...##.##', '...##..##.##', '#######.#.##', '#######.#.##', '...##..##.##', '...#...##.##', '.......#####', '.......#####', '............'],
+  nota:     ['##########..', '##########..', '##.......##.', '##########..', '##.....###..', '##########..', '##########..', '##....######', '#######..##.', '#######.##..', '#######.#...']
+};
 const pix = n => pix[n] ||= (() => {
   const g = PIX[n], hay = (x, y) => g[y]?.[x] === '#', tiras = (y, si, dy, h) => { let d = ''; for (let x = 0; x < 12; x++) if (si(x)) { let w = 1; while (x + w < 12 && si(x + w)) w++; d += `M${x} ${y + dy}h${w}v${h}h-${w}z`; x += w - 1; } return d; };
   let cara = '', luz = '', sombra = '';
   g.forEach((r, y) => { cara += tiras(y, x => hay(x, y), 0, 1); luz += tiras(y, x => hay(x, y) && !hay(x, y - 1), 0, .5); sombra += tiras(y, x => hay(x, y) && !hay(x, y + 1), .5, .5); });
   return `<svg class="pix" viewBox="0 0 12 12" aria-hidden="true" shape-rendering="crispEdges"><path class="canto2" d="${cara}" transform="translate(0 1)"/><path class="canto" d="${cara}" transform="translate(0 .5)"/><path class="cara" d="${cara}"/><path class="luz" d="${luz}"/><path class="sombra" d="${sombra}"/></svg>`; })();
 // La tecla: el dibujo apoyado en una pieza con relieve. --c es su color de noche y --cd el de día; sin color queda gris (Más, Salir).
+// El símbolo de un bloque: en pixeles si tiene dibujo; si no (un ícono nuevo del catálogo), el de línea.
+const glifo = n => PIX[n] ? pix(n) : icon(n, S.cat.iconos);
 const tinta = v => v?.[3] ? `--c:${v[3]};--cd:${v[4]}` : '';
 const tecla = (n, v, cl = '') => `<span class="tecla${cl ? ' ' + cl : ''}"${tinta(v) ? ` style="${tinta(v)}"` : ''}>${pix(n)}</span>`;
 const MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent), ATAJO = (MAC ? '⌘' : 'Ctrl ') + 'K';
@@ -59,7 +91,7 @@ const bloque = k => S.cat.bloques[k] || { titulo: k, categoria: 'hacer', grupo: 
 const colorDe = k => S.cat.grupos[bloque(k).grupo]?.c || 'var(--acc)';
 const ajustesDe = n => Object.assign(Object.fromEntries(bloque(n.bloque).campos.map(c => [c.k, structuredClone(c.d)])), structuredClone(n.ajustes || {}));
 const igual = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-const teja = (k, ch) => `<span class="teja${ch ? ' ch' : ''}" style="--g:${colorDe(k)}">${icon(bloque(k).icono, S.cat.iconos)}</span>`;
+const teja = (k, ch) => `<span class="teja${ch ? ' ch' : ''}" style="--g:${colorDe(k)}">${glifo(bloque(k).icono)}</span>`;
 const disparoDe = bs => (bs || []).find(k => S.cat.bloques[k]?.categoria === 'cuando') || 'disparo.aviso';
 
 // Las corridas: todos los pasos que dio un mismo mensaje, de principio a fin.
@@ -93,7 +125,7 @@ async function start() {
   const { data: admin } = await sb.rpc('is_platform_admin');
   if (!admin) return gate('Tu cuenta no es de administración de Unity Tech.');
   try { S.cat = await (await fetch('catalogo.json?v=4', { cache: 'no-cache' })).json(); } catch { return gate('No se pudo leer el catálogo de bloques. Recargá la página.'); }
-  document.body.classList.remove('fuera');
+  document.body.classList.remove('fuera'); if (!Barra.listo) { Barra.listo = true; Barra.iniciar(); }
   await cargar(true);
   if (!S.d) return gate('No se pudo leer Girvo en la base. Probá de nuevo en un momento.');
   await ruta();
@@ -134,11 +166,51 @@ async function cargar(callado) {
   if (!S.f && !Ag.abierto() && !['ejecuciones', 'base'].includes(S.vista) && !document.querySelector('.menu-pop') && !document.activeElement?.closest('.filtros')) dibujar(); else pintarRiel();
 }
 
+// La barra se puede poner a la izquierda, a la derecha, arriba o abajo (estas dos, flotante, como un dock), como la barra de tareas de Windows:
+// se arrastra hasta el borde que uno quiera, o se elige con clic derecho o desde el buscador («barra»). Se acuerda en este navegador. En el teléfono va siempre abajo.
+const Barra = (() => {
+  const LUGARES = [['izq', 'a la izquierda'], ['der', 'a la derecha'], ['arriba', 'arriba'], ['abajo', 'abajo']], CL = ['riel-der', 'riel-arriba', 'riel-abajo'];
+  let lugar = 'izq';
+  try { const g = localStorage.getItem('girvo.riel'); if (LUGARES.some(([p]) => p === g)) lugar = g; } catch {}
+  const telefono = () => matchMedia('(max-width:860px)').matches;
+  function poner(p, guardar) {
+    lugar = p; document.body.classList.remove(...CL); if (p !== 'izq') document.body.classList.add('riel-' + p);
+    if (guardar) { try { localStorage.setItem('girvo.riel', p); } catch {} toast('Barra ' + LUGARES.find(l => l[0] === p)[1] + '. Arrastrala a otro borde cuando quieras.'); }
+  }
+  const borde = (x, y) => { const d = { izq: x, der: innerWidth - x, arriba: y, abajo: innerHeight - y }; return Object.keys(d).reduce((a, b) => d[b] < d[a] ? b : a); };
+  function iniciar() {
+    poner(lugar);
+    const r = $('#riel');
+    r.addEventListener('dragstart', e => e.preventDefault());
+    r.addEventListener('contextmenu', e => { if (telefono()) return; e.preventDefault();
+      menu(e.target.closest('a,button') || r.querySelector('.marca-a'), LUGARES.map(([p, n]) => ({ t: 'Barra ' + n, icono: p === lugar ? 'ok' : 'nada', f: () => poner(p, true) }))); });
+    r.addEventListener('pointerdown', e => {
+      if (e.button !== 0 || telefono() || e.target.closest('ut-tema')) return;
+      const x0 = e.clientX, y0 = e.clientY; let fantasma = null;
+      const mover = ev => {
+        if (!fantasma) { if (Math.hypot(ev.clientX - x0, ev.clientY - y0) < 24) return;
+          fantasma = document.createElement('div'); fantasma.className = 'riel-fantasma'; fantasma.setAttribute('aria-hidden', 'true'); document.body.append(fantasma); document.body.classList.add('moviendo-riel'); }
+        fantasma.dataset.p = borde(ev.clientX, ev.clientY);
+      };
+      const soltar = ev => {
+        removeEventListener('pointermove', mover); removeEventListener('pointerup', soltar); removeEventListener('pointercancel', soltar);
+        if (!fantasma) return;
+        const p = fantasma.dataset.p; fantasma.remove(); document.body.classList.remove('moviendo-riel');
+        if (ev.type === 'pointerup') { if (p !== lugar) poner(p, true);
+          const tragar = c => { c.preventDefault(); c.stopPropagation(); };   // lo que se soltó no cuenta como clic
+          addEventListener('click', tragar, { capture: true, once: true }); setTimeout(() => removeEventListener('click', tragar, { capture: true }), 80); }
+      };
+      addEventListener('pointermove', mover); addEventListener('pointerup', soltar); addEventListener('pointercancel', soltar);
+    });
+  }
+  return { LUGARES, poner, iniciar, lugar: () => lugar };
+})();
+
 // El riel de la izquierda (abajo en el teléfono): las secciones como teclas, la señal del motor, día o noche y salir. Buscar va arriba, en cada pantalla.
 function pintarRiel() {
   const n = S.d?.aprobaciones?.length || 0, on = vivo(), rotas = S.d?.conexiones_rotas || 0;
-  $('#riel').innerHTML = `<a href="#" aria-label="Girvo, inicio" class="marca-a solo-compu"><img class="marca" src="/girvo/icono.svg" alt=""></a>
-    ${VISTAS.map((v, i) => `<a href="#${v[0] === 'inicio' ? '' : v[0]}" ${S.vista === v[0] ? 'aria-current="page"' : ''} class="${i > 3 ? 'solo-compu' : ''}" style="${tinta(v)}">${tecla(v[2])}${v[1]}${v[0] === 'inicio' && n ? `<i class="globo">${n}</i>` : v[0] === 'conexiones' && rotas ? `<i class="globo rojo">${rotas}</i>` : ''}</a>`).join('')}
+  $('#riel').innerHTML = `<a href="#" draggable="false" aria-label="Girvo, inicio" class="marca-a solo-compu" title="Arrastrá la barra a cualquier borde, o clic derecho para elegir dónde va"><img class="marca" src="/girvo/icono.svg" alt="" draggable="false"></a>
+    ${VISTAS.map((v, i) => `<a draggable="false" href="#${v[0] === 'inicio' ? '' : v[0]}" ${S.vista === v[0] ? 'aria-current="page"' : ''} class="${i > 3 ? 'solo-compu' : ''}" style="${tinta(v)}">${tecla(v[2])}${v[1]}${v[0] === 'inicio' && n ? `<i class="globo">${n}</i>` : v[0] === 'conexiones' && rotas ? `<i class="globo rojo">${rotas}</i>` : ''}</a>`).join('')}
     <button class="item-riel solo-tel" data-act="mas-menu" aria-haspopup="menu">${tecla('mas')}Más</button>
     <div class="abajo"><span class="senal" title="${S.d?.motor ? 'Motor ' + esc(S.d.motor.version) + ' · ' + hace(S.d.motor.visto) : 'El motor no está instalado'}"><i class="luz${on ? ' late' : ''}" style="--c:${on ? 'var(--pass)' : 'var(--deny)'}"></i>${on ? 'Motor en línea' : 'Motor sin señal'}</span>
       <ut-tema clave="girvo.tema" auto chico></ut-tema>
@@ -396,9 +468,10 @@ const Ej = (() => {
 const Cmd = (() => {
   const cosas = () => [...VISTAS.map(v => ({ t: v[1], tecla: tecla(v[2], v, 'mini'), s: 'Sección', f: () => (location.hash = v[0] === 'inicio' ? '' : v[0]) })),
     { t: 'Nuevo flujo', ic: 'mas', s: 'Acción', f: () => { location.hash = 'flujos'; setTimeout(() => flujoNuevo(), 60); } }, { t: 'Nuevo agente', ic: 'mas', s: 'Acción', f: () => (location.hash = 'agente=nuevo') },
-    ...(S.d?.flujos || []).filter(f => !f.archivado).map(f => ({ t: f.nombre, ic: 'dibujo', s: 'Flujo · ' + f.empresa, f: () => (location.hash = 'flujo=' + f.id) })),
-    ...(S.d?.agentes || []).map(a => ({ t: a.nombre, ic: 'agente', s: 'Agente · ' + a.empresa, f: () => (location.hash = 'agente=' + a.id) }))];
-  function pintar() { const q = sinTildes($('#cmd-q').value); L = cosas().filter(x => !q || sinTildes(x.t + ' ' + x.s).includes(q)).slice(0, 40); i = Math.min(i, Math.max(0, L.length - 1));
+    ...(S.d?.flujos || []).filter(f => !f.archivado).map(f => ({ t: f.nombre, tecla: teja(disparoDe(f.bloques), true), s: 'Flujo · ' + f.empresa, f: () => (location.hash = 'flujo=' + f.id) })),
+    ...(S.d?.agentes || []).map(a => ({ t: a.nombre, tecla: `<span class="teja ch" style="--g:#A78BFA">${glifo('agente')}</span>`, s: 'Agente · ' + a.empresa, f: () => (location.hash = 'agente=' + a.id) })),
+    ...(matchMedia('(max-width:860px)').matches ? [] : Barra.LUGARES.filter(([p]) => p !== Barra.lugar()).map(([p, nombre]) => ({ t: 'Poner la barra ' + nombre, ic: 'sig', s: 'Barra', f: () => Barra.poner(p, true) })))];
+  function pintar() { const q = sinTildes($('#cmd-q').value); L = cosas().filter(x => { const h = sinTildes(x.t + ' ' + x.s); return q.split(/\s+/).every(w => h.includes(w)); }).slice(0, 40); i = Math.min(i, Math.max(0, L.length - 1));
     $('#cmd-l').innerHTML = L.map((x, k) => `<li role="option" data-k="${k}" aria-selected="${k === i}">${x.tecla || icon(x.ic)}<span>${esc(x.t)}</span><small>${esc(x.s)}</small></li>`).join('') || '<li class="vacio">Nada con ese nombre</li>';
     $('#cmd-l [aria-selected=true]')?.scrollIntoView({ block: 'nearest' }); }
   let L = [], i = 0, antes = null;   // antes: dónde estaba el foco, para devolverlo al cerrar
