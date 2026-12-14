@@ -1,0 +1,5 @@
+# Ondi Escaneo: archivos de afuera de ondi/herr/escaneo/ que usa la herramienta (una ruta por línea, desde la raíz).
+# El armado de Ondi Scanner los mete adentro del programa con la misma ruta (ondi/scanner/armar/herramientas.py).
+ondi/herr/puente.js
+tema.js
+sonido.js

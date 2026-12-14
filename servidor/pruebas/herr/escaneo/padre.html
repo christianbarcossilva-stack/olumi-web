@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="es-UY"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Ondi web falsa (prueba de Ondi Escaneo)</title>
+<style>html,body{margin:0;height:100%;background:#0E1013}iframe{border:0;width:100%;height:100%;display:block}</style></head>
+<body>
+<!-- Un Ondi web de mentira para probar Ondi Escaneo adentro (?en=ondi): guarda los mensajes que recibe y contesta «sumado»
+     (o «error» si window.respuesta = 'error'), como va a hacer el comando del lado de Ondi web. -->
+<iframe id="h" src="/ondi/herr/escaneo/?en=ondi&tema=oscuro" title="Escaneo de red"></iframe>
+<script>
+window.recibidos = []; window.respuesta = 'sumado';
+const h = document.getElementById('h');
+addEventListener('message', e => {
+  if (e.origin !== location.origin || e.source !== h.contentWindow) return;
+  recibidos.push(e.data);
+  if (e.data && e.data.ondi === 'sumar') setTimeout(() => h.contentWindow.postMessage(window.respuesta === 'error' ? { ondi: 'error', texto: 'No hay un cliente elegido.' } : { ondi: 'sumado', ips: e.data.equipos.map(x => x.ip), cliente: 'Cliente de prueba' }, location.origin), 150);
+});
+</script>
+</body></html>
