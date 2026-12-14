@@ -15,7 +15,8 @@ const I = { cerrar: '<path d="M18 6 6 18M6 6l12 12"/>', recargar: '<path d="M20 
   agente: '<rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4M9 13v1.5M15 13v1.5M3 13v2M21 13v2"/>' };
 const icon = (n, p = I) => `<svg viewBox="0 0 24 24" aria-hidden="true">${p[n] || ''}</svg>`;
 // Los dibujos del riel: en pixeles sobre una grilla de 12, de la misma familia que el sol y la luna del interruptor de día y noche (/tema.js).
-// Cada uno se pinta dos veces: el canto, un pixel más abajo y más oscuro, y la cara encima. Eso y la tecla donde va apoyado le dan el relieve.
+// Para el relieve, cada dibujo se arma en capas: dos cantos (el dibujo corrido medio y un cuadrito hacia abajo, cada vez más oscuros),
+// la cara, una franja de luz en cada borde de arriba y una de sombra en cada borde de abajo. La tecla donde va apoyado suma el resto.
 const PIX = {
   inicio: ['.....##.....', '....####....', '...######...', '..########..', '.##########.', '############', '..########..', '..###..###..', '..###..###..', '..###..###..', '..###..###..'],
   flujos: ['.........###', '.....#######', '.....#...###', '.....#......', '###..#......', '######......', '###..#......', '.....#......', '.....#...###', '.....#######', '.........###'],
@@ -26,8 +27,11 @@ const PIX = {
   base: ['.##########.', '############', '.##########.', '............', '.##########.', '############', '.##########.', '............', '.##########.', '############', '.##########.'],
   mas: ['#####..#####', '#####..#####', '#####..#####', '#####..#####', '............', '............', '#####..#####', '#####..#####', '#####..#####', '#####..#####', '............'],
   salir: ['#######.....', '##..........', '##.....#....', '##.....##...', '##..#######.', '##..########', '##..#######.', '##.....##...', '##.....#....', '##..........', '#######.....'] };
-const pix = n => pix[n] ||= (() => { let d = ''; PIX[n].forEach((r, y) => { for (let x = 0; x < r.length; x++) if (r[x] === '#') { let w = 1; while (r[x + w] === '#') w++; d += `M${x} ${y}h${w}v1h-${w}z`; x += w - 1; } });
-  return `<svg class="pix" viewBox="0 0 12 12" aria-hidden="true" shape-rendering="crispEdges"><path class="canto" d="${d}" transform="translate(0 1)"/><path d="${d}"/></svg>`; })();
+const pix = n => pix[n] ||= (() => {
+  const g = PIX[n], hay = (x, y) => g[y]?.[x] === '#', tiras = (y, si, dy, h) => { let d = ''; for (let x = 0; x < 12; x++) if (si(x)) { let w = 1; while (x + w < 12 && si(x + w)) w++; d += `M${x} ${y + dy}h${w}v${h}h-${w}z`; x += w - 1; } return d; };
+  let cara = '', luz = '', sombra = '';
+  g.forEach((r, y) => { cara += tiras(y, x => hay(x, y), 0, 1); luz += tiras(y, x => hay(x, y) && !hay(x, y - 1), 0, .5); sombra += tiras(y, x => hay(x, y) && !hay(x, y + 1), .5, .5); });
+  return `<svg class="pix" viewBox="0 0 12 12" aria-hidden="true" shape-rendering="crispEdges"><path class="canto2" d="${cara}" transform="translate(0 1)"/><path class="canto" d="${cara}" transform="translate(0 .5)"/><path class="cara" d="${cara}"/><path class="luz" d="${luz}"/><path class="sombra" d="${sombra}"/></svg>`; })();
 // La tecla: el dibujo apoyado en una pieza con relieve. --c es su color de noche y --cd el de día; sin color queda gris (Más, Salir).
 const tinta = v => v?.[3] ? `--c:${v[3]};--cd:${v[4]}` : '';
 const tecla = (n, v, cl = '') => `<span class="tecla${cl ? ' ' + cl : ''}"${tinta(v) ? ` style="${tinta(v)}"` : ''}>${pix(n)}</span>`;
