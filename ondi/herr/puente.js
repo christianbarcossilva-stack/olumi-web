@@ -17,13 +17,17 @@
   const tiempo = ms => (AbortSignal.timeout ? AbortSignal.timeout(ms) : undefined);
   let cod = ls.get(LS) || '', est;
 
+  // el programa explica lo que no le gustó (por ejemplo, una red mal escrita): se muestra eso y no solo el número
+  async function textoError(r) { let t = ''; try { t = (await r.text()).trim(); const j = JSON.parse(t); t = j.error || j.texto || j.mensaje || t; } catch (e) {}
+    return t && t.length < 300 && !/^</.test(t) ? t : 'Ondi Scanner contestó con un error (' + r.status + ').'; }
+
   async function pedir(ruta, op = {}) {
     const h = Object.assign({}, op.headers || {}); let url;
     if (esc) { url = ruta.replace(/^\//, '/api/'); h['X-Ondi-UI'] = window.__ondiUI; }
     else { url = URL0 + ruta; if (cod) h['X-Ondi-Codigo'] = cod; }
     const r = await fetch(url, Object.assign({}, op, { headers: h, signal: op.signal || tiempo(op.ms || 4000) }));
     if (r.status === 401 || r.status === 403) { const e = new Error(esc ? 'El programa no reconoció esta pantalla: cerrala y abrila de nuevo.' : 'El código de Ondi Scanner cambió: ponelo de nuevo.'); e.codigo = true; if (!esc) est = Object.assign({}, est, { emparejado: false }); throw e; }
-    if (!r.ok) throw new Error('Ondi Scanner contestó con un error (' + r.status + ').');
+    if (!r.ok) throw new Error(await textoError(r));
     return r.json();
   }
 
@@ -33,7 +37,7 @@
     if (esc) { url = ruta.replace(/^\//, '/api/'); h['X-Ondi-UI'] = window.__ondiUI; } else { url = URL0 + ruta; if (cod) h['X-Ondi-Codigo'] = cod; }
     const r = await fetch(url, { method: 'POST', headers: h, body: JSON.stringify(cuerpo || {}), signal });
     if (r.status === 401 || r.status === 403) { const e = new Error(esc ? 'El programa no reconoció esta pantalla: cerrala y abrila de nuevo.' : 'El código de Ondi Scanner cambió: ponelo de nuevo.'); e.codigo = true; if (!esc) est = Object.assign({}, est, { emparejado: false }); throw e; }
-    if (!r.ok || !r.body) throw new Error('Ondi Scanner contestó con un error (' + r.status + ').');
+    if (!r.ok || !r.body) throw new Error(await textoError(r));
     const lec = r.body.getReader(), dec = new TextDecoder(); let buf = '';
     for (;;) { const { value, done } = await lec.read(); if (done) break; buf += dec.decode(value, { stream: true }); let i;
       while ((i = buf.indexOf('\n')) >= 0) { const ln = buf.slice(0, i).trim(); buf = buf.slice(i + 1); if (ln) alLinea(JSON.parse(ln)); } }

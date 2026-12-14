@@ -25,10 +25,14 @@ rep('</body>', "<script>if('serviceWorker' in navigator && location.protocol==='
 if '/beta/' in s.replace('../../olumi/beta/', ''): sys.exit('Quedó una ruta a una beta')
 (R / 'app/index.html').write_text(s, encoding='utf8')
 for f in ('red.js', 'elegir.js'): shutil.copyfile(R / 'beta' / f, R / 'app' / f)
-# herramientas de Integraciones (escaneo, mapa de calor, wifi, cámaras): con el motor oficial
-h = (R / 'beta/herramientas.js').read_text(encoding='utf8').replace('../../motor/beta/', '../../motor/')
-if '/beta/' in h.replace('../../olumi/beta/', ''): sys.exit('Quedó una ruta a una beta en herramientas.js')
-(R / 'app/herramientas.js').write_text(h, encoding='utf8')
+# las herramientas (Ondi Scanner, Wifi, Cámaras) desde el 14/12 son páginas propias en ondi/herr/ y van en un iframe:
+# el herramientas.js viejo ya no existe en la beta, así que se saca de la oficial
+if (R / 'beta/herramientas.js').exists():
+    h = (R / 'beta/herramientas.js').read_text(encoding='utf8').replace('../../motor/beta/', '../../motor/')
+    if '/beta/' in h.replace('../../olumi/beta/', ''): sys.exit('Quedó una ruta a una beta en herramientas.js')
+    (R / 'app/herramientas.js').write_text(h, encoding='utf8')
+elif (R / 'app/herramientas.js').exists():
+    (R / 'app/herramientas.js').unlink()
 shutil.copytree(R / 'beta/i18n', R / 'app/i18n', dirs_exist_ok=True)  # diccionarios de idiomas.js
 sw = (R / 'app/sw.js').read_text(encoding='utf8'); sw, k = re.subn(r"const CACHE = 'ondi-app-v\d+'", "const CACHE = 'ondi-app-v%d'" % n, sw)
 if k != 1: sys.exit('No encontré la caché en sw.js')

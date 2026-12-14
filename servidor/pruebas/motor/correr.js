@@ -395,8 +395,9 @@ async function parteHerr(b, base) {
   const w = await p.evaluate(() => ({ d: (document.querySelector('#hfr') || {}).dataset ? document.querySelector('#hfr').dataset.h : null, src: document.querySelector('#hfr') && document.querySelector('#hfr').getAttribute('src'), t: window.__S.htab }));
   ok('Herramientas · el mapa de calor de antes (#v/herr/calor) abre Ondi Wifi', w.d === 'wifi' && w.t === 'wifi' && /^\.\.\/herr\/wifi\/\?en=ondi&tema=oscuro$/.test(w.src || ''), JSON.stringify(w));
   await ver('escaneo'); await p.waitForTimeout(600);
-  const e = await p.evaluate(() => ({ box: !!document.querySelector('#herbox'), fr: !!document.querySelector('#hfr'), hero: !!document.querySelector('.schero'), mherr: document.querySelector('#main').classList.contains('mherr') }));
-  ok('Herramientas · Escaneo de red sigue con Ondi Scanner (sin iframe)', e.box && !e.fr && e.hero && !e.mherr, JSON.stringify(e));
+  const e = await p.evaluate(() => { const f = document.querySelector('#hfr'); return { src: f && f.getAttribute('src'), t: f && f.title, baj: (document.querySelector('.hprod-baj') || {}).getAttribute && document.querySelector('.hprod-baj').getAttribute('href'), mherr: document.querySelector('#main').classList.contains('mherr') }; });
+  const fe = await (await p.waitForSelector('#hfr')).contentFrame(); const listo = fe && await fe.waitForFunction(() => document.querySelector('#tabla, table, .tabla, main'), null, { timeout: 15000 }).then(() => true).catch(() => false);
+  ok('Herramientas · Escaneo de red es la herramienta nueva de Ondi Scanner adentro, y «Usala sin internet» lleva a su descarga', /^\.\.\/herr\/escaneo\/\?en=ondi&tema=(claro|oscuro)$/.test(e.src || '') && e.t === 'Ondi Scanner' && e.baj === '../scanner/#bajar' && e.mherr && listo, JSON.stringify(e));
   ok('Herramientas · sin errores en la página', !errs.length, errs.slice(0, 3).join(' | '));
   await p.close();
   // en inglés: las pestañas y la franja de la herramienta salen traducidas (diccionario de Ondi beta)
@@ -407,8 +408,8 @@ async function parteHerr(b, base) {
   const en = await p2.evaluate(() => ({ tabs: [...document.querySelectorAll('[data-htab]')].map(x => x.textContent.trim()).join(','), d: (document.querySelector('.hprod-t p') || {}).textContent || '', b: (document.querySelector('.hprod-baj') || {}).textContent || '' }));
   ok('Herramientas · en inglés las pestañas y la franja salen traducidas', en.tabs === 'Network scan,Wi-Fi,Cameras' && /^Design the CCTV/.test(en.d) && /Use it offline/.test(en.b), JSON.stringify(en).slice(0, 200));
   await p2.evaluate(() => { window.__S.htab = 'escaneo'; window.__render(); }); await p2.waitForTimeout(800);
-  const en2 = await p2.evaluate(() => ((document.querySelector('.schero') || {}).innerText || '').replace(/\s+/g, ' '));
-  ok('Herramientas · en inglés Ondi Scanner también sale traducido', /Download for (Windows|Mac)/.test(en2) && /Scans the customer's network/.test(en2) && !/Bajar para|Recorre la red/.test(en2), en2.slice(0, 160));
+  const en2 = await p2.evaluate(() => ((document.querySelector('.hprod-t p') || {}).textContent || '').replace(/\s+/g, ' '));
+  ok('Herramientas · en inglés Ondi Scanner también sale traducido', /^Scan the customer's network/.test(en2) && !/Recorré/.test(en2), en2.slice(0, 160));
   await p2.close(); }
 
 async function partePaseo(b, base) {
