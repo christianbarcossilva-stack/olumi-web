@@ -4,13 +4,13 @@
    web, adentro de Ondi web y adentro de Ondi Scanner.
 
    Se carga como script común o como import (no exporta nada: deja window.OndiInforme):
-     <script src="../comun/informe.js?v=1"></script>        ·   import '../comun/informe.js?v=1';
+     <script src="../comun/informe.js?v=2"></script>        ·   import '../comun/informe.js?v=2';
    y se usa:
      const inf = OndiInforme.crear({ titulo: 'Depósito Norte', marca: 'Ondi Cámaras', color: '#0B5FFF', autor: 'Ana' });
      inf.portada({ logo, herramienta: 'Ondi Cámaras', titulo: 'Depósito Norte', subtitulo: 'Diseño de CCTV',
                    datos: [['Cliente', 'Logística del Sur'], ['Fecha', '13 de diciembre de 2026'], ['Hecho por', 'Ana']], imagen });
-     inf.seccion('Cobertura');                       // título grande; { nueva: true } empieza en una hoja nueva
-     inf.subtitulo('CAM 1 · Portón');                // título chico
+     inf.seccion('Cobertura');                       // título grande; { nueva: true } empieza en una hoja nueva (o en la actual, si está vacía)
+     inf.subtitulo('CAM 1 · Portón');                // título chico; asegura 120 pt (él y lo que sigue), o { conLugar }
      inf.texto('Un párrafo, con saltos de línea.');  // { tam, color, negrita, gris, alinear: 'centro' }
      inf.nota('Texto chico y gris (fuentes, aclaraciones).');
      inf.datos([['Altura', '3,2 m'], ['Rumbo', '90°']], { columnas: 2 });   // pares nombre y valor en columnas
@@ -127,7 +127,10 @@
     const hojas = [], imagenes = []; let hoja = null, y = 0, enPortada = false;
     const anchoUtil = PW - 2 * M;
 
-    function nuevaHoja(portada) { hoja = { ops: [], links: [], portada: !!portada }; hojas.push(hoja); enPortada = !!portada; y = portada ? M : ARR; if (!portada) encabezado(); }
+    function nuevaHoja(portada) { hoja = { ops: [], links: [], portada: !!portada }; hojas.push(hoja); enPortada = !!portada; y = portada ? M : ARR; if (!portada) encabezado(); hoja.n0 = hoja.ops.length; }
+    // la hoja actual no tiene nada más que el encabezado: una sección nueva o un salto la usan en vez de dejarla en blanco
+    const vacia = () => !!hoja && !hoja.portada && hoja.ops.length === hoja.n0;
+    function hojaNueva() { if (vacia()) y = ARR; else nuevaHoja(false); }
     const op_ = s => { if (!hoja) nuevaHoja(false); hoja.ops.push(s); };
     const Y = v => n2(PH - v);   // de «desde arriba» a las coordenadas del PDF (desde abajo)
     function rect(x, yy, w, h, relleno, trazo, grosor = 0.6) {
@@ -203,10 +206,11 @@
         nuevaHoja(false);
         return api;
       },
-      seccion(t, o = {}) { if (o.nueva || !hoja || enPortada) nuevaHoja(false); else { if (y > ARR + 4) y += 10; asegurar(70); }
+      seccion(t, o = {}) { if (o.nueva || !hoja || enPortada) hojaNueva(); else { if (y > ARR + 4) y += 10; asegurar(70); }
         escribir(M, y + 17, t, 17, { negrita: true, color: TINTA }); y += 24; rect(M, y, 28, 2.4, ACENTO); y += 12;
         if (o.texto) parrafo(o.texto, { tam: 10 }); return api; },
-      subtitulo(t, o = {}) { asegurar(o.conLugar || 40); y += 4; if (o.color) rect(M, y + 2, 9, 9, o.color);
+      // el subtítulo no queda solo al pie: se asegura lugar para él y el primer bloque que le sigue (una tabla con su cabecera y una fila)
+      subtitulo(t, o = {}) { asegurar(o.conLugar || 120); y += 4; if (o.color) rect(M, y + 2, 9, 9, o.color);
         escribir(M + (o.color ? 15 : 0), y + 11, t, 12, { negrita: true, color: TINTA }); y += 19; return api; },
       texto(t, o = {}) { parrafo(t, { tam: o.tam || 10, color: o.gris ? GRIS : o.color || TINTA2, negrita: !!o.negrita, alinear: o.alinear === 'centro' ? 'centro' : o.alinear === 'der' ? 'der' : 'izq' }); return api; },
       nota(t, o = {}) { parrafo(t, { tam: o.tam || 8.5, color: GRIS, despues: o.despues ?? 6 }); return api; },
@@ -214,7 +218,7 @@
         rect(M, y, anchoUtil, h, o.fondo || SUAVE); rect(M, y, 3, h, o.color || ACENTO);
         rs.forEach((r, i) => escribir(M + 13, y + 7 + tam * 0.95 + i * tam * 1.38, r, tam, { color: TINTA2, negrita: !!o.negrita })); y += h + 8; return api; },
       espacio(h) { espacio(h); return api; },
-      salto() { nuevaHoja(false); return api; },
+      salto() { hojaNueva(); return api; },
       asegurar(h) { asegurar(h); return api; },
       datos(pares, o = {}) {
         const col = o.columnas || 2, gap = 14, w = (anchoUtil - gap * (col - 1)) / col, tam = o.tam || 9.5, lh = tam * 1.9;
@@ -318,5 +322,5 @@
     return api;
   }
 
-  G.OndiInforme = { crear, cargarImagen, medir, renglones, codigos, version: 1 };
+  G.OndiInforme = { crear, cargarImagen, medir, renglones, codigos, version: 2 };   // v2: ² y ³ chicos y subidos; los datos de la portada en dos renglones si no entran
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -2,13 +2,13 @@
    Portada con el plano · resumen · plano con la cobertura de día y de noche · una ficha por cámara (datos, distancias DORI,
    la vista 3D de día y de noche con el recorte de la cara o la patente) · zonas pedidas · grabación · lista de materiales ·
    de dónde sale cada dato. Las cuentas son las mismas de la pantalla; lo estimado dice que es estimado. Sin precios. */
-import '../comun/informe.js?v=1';
-import { DORI, RAD, resumen as resumenCam } from './optica.js?v=4';
-import { MARCAS } from './catalogo.js?v=4';
-import { resumenArea } from './cobertura.js?v=4';
-import { calcular, materiales, CODECS, MOVIMIENTO, fmt } from './grabacion.js?v=4';
-import { CUMPLE, CASI } from './zonas.js?v=4';
-import * as E from './estado.js?v=4';
+import '../comun/informe.js?v=2';
+import { DORI, RAD, resumen as resumenCam } from './optica.js?v=5';
+import { MARCAS } from './catalogo.js?v=5';
+import { resumenArea } from './cobertura.js?v=5';
+import { calcular, materiales, CODECS, MOVIMIENTO, fmt } from './grabacion.js?v=5';
+import { CUMPLE, CASI } from './zonas.js?v=5';
+import * as E from './estado.js?v=5';
 
 const n1 = (v, d = 1) => fmt(v, d), m = (v, d) => v == null || !isFinite(v) ? '—' : fmt(v, d ?? (v < 10 ? 2 : 1)) + ' m';
 const pct = v => fmt(v, v < 10 ? 1 : 0) + ' %';

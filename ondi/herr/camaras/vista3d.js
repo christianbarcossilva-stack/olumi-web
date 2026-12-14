@@ -11,8 +11,8 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/GLTFLoader.js';
 import { clone as clonar } from 'three/addons/SkeletonUtils.js';
 import { RoomEnvironment } from 'three/addons/RoomEnvironment.js';
-import { pose as poseDe, aCamara, ppmEn, nivelDe, RAD } from './optica.js?v=4';
-import { PERSONAS, VEHICULOS, TIPOS_OBST } from './estado.js?v=4';
+import { pose as poseDe, aCamara, ppmEn, nivelDe, RAD } from './optica.js?v=5';
+import { PERSONAS, VEHICULOS, TIPOS_OBST } from './estado.js?v=5';
 
 let R = null, AV = null, ENV = null, flota = false, maxTex = 4096, base = '';
 const GLB = {}, TEX = {};

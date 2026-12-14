@@ -13,7 +13,7 @@ const PADRE = `<!doctype html><meta charset="utf-8"><title>Ondi web de prueba</t
 window.recibidos = []; window.guardados = {}; window.modo = 'ok'; let n = 0; const f = document.getElementById('f');
 addEventListener('message', e => { if (e.source !== f.contentWindow || e.origin !== location.origin) return; const m = e.data; recibidos.push(m); const r = o => f.contentWindow.postMessage(o, location.origin);
   if (m.ondi === 'guardar') { if (modo === 'error') return r({ ondi: 'error', texto: 'No hay conexión con Ondi (prueba).' }); if (modo === 'cancelar') return r({ ondi: 'error', texto: '', cancelado: true });
-    const id = m.id || ('org:' + (++n)); guardados[id] = m; r({ ondi: 'guardado', id, cliente: 'Cliente de prueba' }); }
+    const id = m.id || ('org:' + (++n)); guardados[id] = m; r({ ondi: 'guardado', id, cliente: 'Cliente de prueba', nombre: window.nombreOndi || m.nombre }); }
   if (m.ondi === 'lista') r({ ondi: 'lista', items: Object.entries(guardados).map(([id, g]) => ({ id, nombre: g.nombre, cliente: 'Cliente de prueba', fecha: new Date().toISOString(), mini: g.mini })) });
   if (m.ondi === 'abrir') { const g = guardados[m.id]; r(g ? { ondi: 'abrir', id: m.id, nombre: g.nombre, datos: g.datos } : { ondi: 'error', texto: 'Ese proyecto ya no está.' }); } });
 </script>`;
@@ -106,7 +106,10 @@ ok(!cortes.length, 'sin texto cortado en el panel de grabación (lo largo termin
 await ctx.close();
 for (const [w, h, esq] of [[1024, 768, 'dark'], [390, 844, 'light']]) { ctx = await b.newContext({ viewport: { width: w, height: h }, colorScheme: esq }); await ctx.addInitScript(SIN_GUIA); p = await abrir(ctx); await listo(p); await p.waitForTimeout(400);
   if (w <= 820) await p.click('#asa'); await p.click('[data-t="grab"]'); await p.waitForTimeout(500); await p.screenshot({ path: path.join(CAPS, `grabacion-${w}-${esq}.png`) });
-  ok(await p.evaluate(() => document.documentElement.scrollWidth) <= w, `grabación en ${w} px ${esq}: sin desborde`); await ctx.close(); }
+  ok(await p.evaluate(() => document.documentElement.scrollWidth) <= w, `grabación en ${w} px ${esq}: sin desborde`);
+  { const r = await p.evaluate(() => { const P = document.querySelector('#pcuerpo').getBoundingClientRect(); return [...document.querySelectorAll('#pcuerpo .seg button, #pcuerpo .kpi')].filter(e => e.getBoundingClientRect().right > P.right + 0.5).map(e => e.textContent.trim()); });
+    ok(!r.length, `grabación en ${w} px ${esq}: los botones y los recuadros entran en el panel${r.length ? ' (se salen: ' + r.join(' | ') + ')' : ''}`); }
+  await ctx.close(); }
 
 console.log('\n4) La vista grande en una ventana baja (1470 × 727)');
 ctx = await contexto(1470, 727, SIN_GUIA); p = await abrir(ctx); await listo(p); await p.waitForTimeout(300);
@@ -146,7 +149,9 @@ await fr.click('[data-a="ondiGuardar"]'); await fr.waitForFunction(() => window.
   const mi = await q.evaluate(() => new Promise(r => { const g = recibidos.find(x => x.ondi === 'guardar'), i = new Image(); i.onload = () => r([i.width, i.height]); i.src = g.mini; })); ok(mi[0] === 320 && mi[1] === 200, `miniatura de ${mi.join(' × ')}`); }
 d = await fr.evaluate(() => JSON.parse(JSON.stringify(window.__camaras.P))); ok(d.ondi && d.ondi.id === 'org:1' && d.cliente === 'Cliente de prueba', 'con la respuesta {ondi:"guardado", id, cliente} el proyecto queda atado a ese id y toma el cliente');
 ok(/Guardado en Ondi, en Cliente de prueba/.test(await fr.textContent('#aviso')), 'y avisa: ' + await fr.textContent('#aviso'));
-await fr.evaluate(() => window.__camaras.ondiGuardar()); await q.waitForTimeout(500); ok(await q.evaluate(() => recibidos.filter(x => x.ondi === 'guardar').pop().id === 'org:1'), 'guardar otra vez manda el mismo id (guarda encima)');
+await q.evaluate(() => { window.nombreOndi = 'Depósito Norte'; }); await fr.evaluate(() => window.__camaras.ondiGuardar()); await q.waitForTimeout(500); ok(await q.evaluate(() => recibidos.filter(x => x.ondi === 'guardar').pop().id === 'org:1'), 'guardar otra vez manda el mismo id (guarda encima)');
+ok((await fr.evaluate(() => [window.__camaras.P.nombre, document.querySelector('#nombre').value])).join() === 'Depósito Norte,Depósito Norte', 'si en Ondi le cambiaron el nombre ({ondi:"guardado", nombre}), la herramienta lo toma');
+await q.evaluate(() => { window.nombreOndi = null; }); await fr.evaluate(() => { window.__camaras.P.nombre = 'Depósito de ejemplo'; });
 await q.evaluate(() => { modo = 'error'; }); await fr.evaluate(() => window.__camaras.ondiGuardar()); await q.waitForTimeout(500); ok(/No hay conexión con Ondi/.test(await fr.textContent('#aviso')), 'si Ondi contesta un error, lo muestra');
 await q.evaluate(() => { modo = 'cancelar'; }); await fr.evaluate(() => window.__camaras.ondiGuardar()); await q.waitForTimeout(500); ok(!(await fr.evaluate(() => document.querySelector('#aviso').classList.contains('mostrar'))), 'si la persona cancela en Ondi, no queda ningún aviso');
 await q.evaluate(() => { modo = 'ok'; });

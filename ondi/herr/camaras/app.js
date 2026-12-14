@@ -1,12 +1,12 @@
 /* Ondi Cámaras · la herramienta: arma la pantalla y une el plano, el panel, la vista 3D, el guardado y los atajos. */
-import { inyectar, ico } from './iconos.js?v=4';
-import { DORI, RAD, resumen as resumenCam, FORMATOS } from './optica.js?v=4';
-import { CATALOGO, MARCAS, FORMAS, RESOLUCIONES, GENERICA, modelo } from './catalogo.js?v=4';
-import * as E from './estado.js?v=4';
-import { crearPlano } from './plano.js?v=4';
-import { bordes } from './cobertura.js?v=4';
-import { calcular as calcGrab, CODECS, MOVIMIENTO, consumoEstimado, bitrateEstimado, MAX_TRAMO } from './grabacion.js?v=4';
-import { CUMPLE, CASI, ALTURAS } from './zonas.js?v=4';
+import { inyectar, ico } from './iconos.js?v=5';
+import { DORI, RAD, resumen as resumenCam, FORMATOS } from './optica.js?v=5';
+import { CATALOGO, MARCAS, FORMAS, RESOLUCIONES, GENERICA, modelo } from './catalogo.js?v=5';
+import * as E from './estado.js?v=5';
+import { crearPlano } from './plano.js?v=5';
+import { bordes } from './cobertura.js?v=5';
+import { calcular as calcGrab, CODECS, MOVIMIENTO, consumoEstimado, bitrateEstimado, MAX_TRAMO } from './grabacion.js?v=5';
+import { CUMPLE, CASI, ALTURAS } from './zonas.js?v=5';
 
 inyectar();
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -163,7 +163,10 @@ new ResizeObserver(() => ajustarEstado()).observe($('#estado'));
 /* ---------- panel ---------- */
 const pc = $('#pcuerpo');
 function pintarTabs() { const s = [...sel].map(buscar).filter(Boolean), nom = s.length === 1 ? { cam: 'Cámara', pared: 'Pared', obs: 'Obstáculo', per: 'Persona', veh: 'Vehículo', zona: 'Zona', rack: 'Rack' }[s[0].t] : s.length > 1 ? 'Selección' : 'Propiedades';
-  $('#ptabs').innerHTML = [['prop', nom, s.length > 1 ? s.length : ''], ['cams', 'Cámaras', P.camaras.length], ['grab', 'Grabación', ''], ['plano', 'Plano', '']].map(([k, t, n]) => `<button role="tab" data-t="${k}" aria-selected="${tab === k}">${esc(t)}${n !== '' ? `<span class="n">${n}</span>` : ''}</button>`).join(''); }
+  $('#ptabs').innerHTML = [['prop', nom, s.length > 1 ? s.length : ''], ['cams', 'Cámaras', P.camaras.length], ['grab', 'Grabación', ''], ['plano', 'Plano', '']].map(([k, t, n]) => `<button role="tab" data-t="${k}" aria-selected="${tab === k}">${esc(t)}${n !== '' ? `<span class="n">${n}</span>` : ''}</button>`).join(''); } const ta = $('#ptabs [aria-selected="true"]'); if (ta) ta.scrollIntoView({ block: 'nearest', inline: 'nearest' }); bordeTabs();
+// si las pestañas no entran (tablet), el borde que corta se difumina: se ve que hay más y se desplazan
+function bordeTabs() { const t = $('#ptabs'), mas = t.scrollWidth > t.clientWidth + 1; t.classList.toggle('mas-der', mas && t.scrollLeft + t.clientWidth < t.scrollWidth - 2); t.classList.toggle('mas-izq', mas && t.scrollLeft > 2); }
+$('#ptabs').addEventListener('scroll', bordeTabs, { passive: true }); new ResizeObserver(bordeTabs).observe($('#ptabs'));
 $('#ptabs').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; tab = b.dataset.t; pintarPanel(); hoja(true); };
 function pintarPanel() { pintarTabs(); const s = [...sel].map(buscar).filter(Boolean);
   if (tab === 'prop') pc.innerHTML = s.length === 1 ? formulario(s[0]) : s.length > 1 ? multiple(s) : sinSeleccion();
@@ -370,7 +373,7 @@ function panelGrab() {
   const kpi = (t, v, sub, aviso) => `<div class="kpi${aviso ? ' aviso' : ''}"><small>${t}</small><b>${v}</b><span>${sub}</span></div>`;
   return `<div class="sec"><h3>Cómo graba</h3>${campoG('Se guarda', 'dias', G.dias, 'días')}
       <div class="f"><span>Códec</span>${seg('codec', [['h264', 'H.264'], ['h265', 'H.265'], ['h265p', 'H.265+', 'Códecs inteligentes: H.265+, Smart H.265, U-Code']], G.codec)}</div>
-      <div class="f"><span>Graba</span>${seg('modo', [['continua', 'Siempre'], ['evento', 'Con movimiento']], G.modo)}</div>
+      <div class="f col"><span>Graba</span>${seg('modo', [['continua', 'Todo el día'], ['evento', 'Solo con movimiento']], G.modo)}</div>
       ${G.modo === 'evento' ? campoG('Horas por día', 'horasMov', G.horasMov, 'h') : ''}
       <div class="f"><span>Cuadros (fps)</span><select class="sel" data-g="fps" aria-label="Cuadros por segundo">${[6, 8, 10, 12, 15, 20, 25, 30].map(v => `<option${v === G.fps ? ' selected' : ''}>${v}</option>`).join('')}</select></div>
       <div class="f"><span>Movimiento</span>${seg('mov', Object.entries(MOVIMIENTO).map(([k, v]) => [k, v.n, v.t]), G.movimiento)}</div></div>
@@ -428,7 +431,7 @@ const vista = (() => {
     objetivoCam = c.id; return ops; }
   function opciones(ops) { const op = o => `<option value="${o[0]}"${o[0] === objetivo ? ' selected' : ''}>${esc(o[1])}</option>`, si = ops.filter(o => o[3]), no = ops.filter(o => !o[3]);
     return si.length && no.length ? `<optgroup label="Se ven desde esta cámara">${si.map(op).join('')}</optgroup><optgroup label="No se ven desde esta cámara">${no.map(op).join('')}</optgroup>` : ops.map(op).join(''); }
-  async function cargar() { if (V3) return V3; if (!cargando) cargando = import('./vista3d.js?v=4').then(async mod => { await mod.preparar({ base: '../../../olumi/beta/3d/', progreso: t => { progreso = t; const el = $('#verCarga span'); if (el) el.textContent = t; } }); V3 = mod; return mod; });
+  async function cargar() { if (V3) return V3; if (!cargando) cargando = import('./vista3d.js?v=5').then(async mod => { await mod.preparar({ base: '../../../olumi/beta/3d/', progreso: t => { progreso = t; const el = $('#verCarga span'); if (el) el.textContent = t; } }); V3 = mod; return mod; });
     return cargando; }
   function montar() { const c = camaraElegida(); if (!c) return; if (ultimo && ultimo.id === c.id) pintar(ultimo); pedir(); }
   function pedir(rapido) { clearTimeout(tPed); rapidoPend = rapidoPend || !!rapido; tPed = setTimeout(sacar, rapido ? 60 : 30); }
@@ -608,7 +611,7 @@ function dlgInforme() {
     try { localStorage.setItem('ondi.camaras.autor', aut); } catch (er) {}
     armando = true; $('#iOk').disabled = true; const pr = $('#iProg'); pr.hidden = false; sonar('clic');
     try {
-      const mod = await import('./informe-cam.js?v=4'), logo = await logoOndi();
+      const mod = await import('./informe-cam.js?v=5'), logo = await logoOndi();
       const r = await mod.armar({ P, imagen, plano, cargar3D: () => vista.cargar(), fotos, logo,
         progreso: (t, k, n) => { pr.querySelector('span').textContent = t; pr.querySelector('b').style.width = Math.round(k / n * 100) + '%'; } });
       ultimoInforme = r; const u = URL.createObjectURL(new Blob([r.bytes], { type: 'application/pdf' })); bajarArchivo(u, E.nombreArchivo(P.nombre) + '-informe.pdf'); setTimeout(() => URL.revokeObjectURL(u), 8000);
@@ -653,6 +656,7 @@ async function ondiGuardar() {
     const espera = esperarOndi('guardado', 10 * 60000);   // si es nuevo, en Ondi se elige el cliente: puede tardar
     aOndi({ ondi: 'guardar', tipo: 'camaras', id: (P.ondi && P.ondi.id) || null, nombre: P.nombre, datos, mini });
     const r = await espera; P.ondi = { id: String(r.id), cliente: r.cliente ? String(r.cliente) : '' }; if (r.cliente && !P.cliente) P.cliente = String(r.cliente);
+    if (typeof r.nombre === 'string' && r.nombre.trim() && r.nombre.trim() !== P.nombre) { P.nombre = r.nombre.trim().slice(0, 80); pintarTodo(); }   // el nombre que quedó en Ondi (se puede cambiar en su diálogo)
     guardarLuego(); sonar('listo'); avisar(r.cliente ? `Guardado en Ondi, en ${r.cliente}.` : 'Guardado en Ondi.');
   } catch (er) { if (er.cancelado) { $('#aviso').classList.remove('mostrar'); return; } sonar('no'); avisar(er.message || 'No se pudo guardar en Ondi.', 4500); } }
 async function ondiLista() {

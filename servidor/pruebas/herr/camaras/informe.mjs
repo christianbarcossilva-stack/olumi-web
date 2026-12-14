@@ -36,7 +36,17 @@ const f = path.join(CAPS, 'informe-modulo.pdf'); fs.writeFileSync(f, b1);
 // el xref apunta a cada objeto
 { const sx = +/startxref\n(\d+)/.exec(txt)[1], xr = txt.slice(sx).split('\n'), n = +xr[1].split(' ')[1]; let bien = 0; for (let i = 1; i < n; i++) { const o = +xr[2 + i].slice(0, 10); if (txt.slice(o, o + 12).startsWith(i + ' 0 obj')) bien++; } ok(bien === n - 1, `la tabla xref apunta bien a los ${n - 1} objetos`); }
 
-console.log('\n3) Con las herramientas de la compu');
+console.log('\n3) Sin hojas en blanco ni subtítulos solos al pie');
+{ const pags = b => (Buffer.from(b).toString('latin1').match(/\/Type \/Page\b/g) || []).length;
+  const a = I.crear({ titulo: 'x' }); a.portada({ titulo: 'Portada' }); a.seccion('Primera', { nueva: true }); a.texto('hola');
+  ok(pags(a.bytes()) === 2, `portada() y después seccion({ nueva: true }): ${pags(a.bytes())} hojas (la sección usa la hoja vacía)`);
+  const c = I.crear({ titulo: 'x' }); c.seccion('Una'); c.salto(); c.salto(); c.seccion('Otra', { nueva: true }); c.texto('hola');
+  ok(pags(c.bytes()) === 2, `dos saltos seguidos y una sección nueva no dejan hojas en blanco (${pags(c.bytes())} hojas)`);
+  const d = I.crear({ titulo: 'x' }); d.seccion('Relleno'); while (d.y < 842 - 54 - 90) d.texto('renglón de relleno');
+  const h0 = d.pagina; d.subtitulo('Al pie'); d.tabla({ columnas: ['A', 'B'], filas: [['1', '2']] });
+  ok(d.pagina === h0 + 1, `un subtítulo a 90 pt del pie pasa a la hoja siguiente con su tabla (hoja ${d.pagina})`); }
+
+console.log('\n4) Con las herramientas de la compu');
 if (hay('qpdf')) { let s = ''; try { s = execFileSync('qpdf', ['--check', f]).toString(); } catch (e) { s = String(e.stdout || e); } ok(/No syntax or stream encoding errors/.test(s), 'qpdf --check: sin errores'); } else console.log('        (sin qpdf)');
 if (hay('pdftotext')) { const t = execFileSync('pdftotext', ['-layout', f, '-']).toString();
   ok(/Á é í ó ú ü ñ ¿\? ¡! 12 × 3 m · 45° — «comillas» “otras” … 2,5 m ?2/.test(t), 'el texto se lee tal cual, con tildes, eñe y comillas (el ² va como un 2 chico y subido)');

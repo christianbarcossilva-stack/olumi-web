@@ -5,7 +5,7 @@
    cámara (la misma cuenta que la cobertura del plano, con paredes, obstáculos y, de noche, la luz de cada cámara).
    «Cumple» cuando el nivel pedido llega al 95 % o más del área (la grilla y los bordes de la zona hacen que el 100 % justo
    sea poco práctico); «casi» desde el 70 %. Lo ocupado por obstáculos no cuenta. */
-import { esquinas, dentro, nivelEn } from './cobertura.js?v=4';
+import { esquinas, dentro, nivelEn } from './cobertura.js?v=5';
 
 export const CUMPLE = 95, CASI = 70;
 export const ALTURAS = [[1.6, 'Caras · 1,6 m'], [0.5, 'Patentes · 0,5 m']];
