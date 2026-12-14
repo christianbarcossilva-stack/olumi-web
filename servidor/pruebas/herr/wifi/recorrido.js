@@ -9,10 +9,10 @@ const R = []; const ok = (n, c, d = '') => { R.push(!!c); console.log((c ? 'PASA
 const espera = ms => new Promise(r => setTimeout(r, ms));
 const SC = 'http://127.0.0.1:47800', post = (p, d) => fetch(SC + p, { method: 'POST', body: JSON.stringify(d) }).then(r => r.json());
 (async () => {
-  const web = await servir(8123), sc = await falso({ escaneo: 1500 }); const b = await chromium.launch(); const errs = [];
+  const web = await servir(8131), sc = await falso({ escaneo: 1500 }); const b = await chromium.launch(); const errs = [];
   const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true }); const p = await ctx.newPage();
   p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/ERR_CONNECTION_REFUSED|Failed to load resource/.test(m.text())) errs.push(m.text()); });
-  await p.goto('http://127.0.0.1:8123/ondi/herr/wifi/?ejemplo');
+  await p.goto('http://127.0.0.1:8131/ondi/herr/wifi/?ejemplo');
   await p.waitForFunction(() => window.OW && OW.calor && OW.calor.V && OW.calor.listo, null, { timeout: 20000 });
   ok('abre el ejemplo y calcula el predictivo', await p.evaluate(() => OW.calor.pred.length === 3 && OW.pisoActual().paredes.length > 20));
   const geo = await p.evaluate(() => { const pi = OW.pisoActual(); return { paredes: pi.paredes, aberturas: pi.aberturas, aps: pi.aps.map(OW.apCalc) }; });
@@ -52,6 +52,13 @@ const SC = 'http://127.0.0.1:47800', post = (p, d) => fetch(SC + p, { method: 'P
   let sErr = 0, n = 0; for (const [x, y] of muestras) { const v = await p.evaluate(([x, y]) => { const o = OW.valorEn(x, y); return o ? o.v : null; }, [x, y]); const vd = (await (await fetch(`${SC}/_senal?x=${x}&y=${y}`)).json()).senal; if (v === null || v !== v) continue; sErr += Math.abs(v - vd); n++; }
   ok('lo medido coincide con la señal verdadera sobre el recorrido (error medio ≤ 3,5 dB)', n > 20 && sErr / n <= 3.5, `±${(sErr / n).toFixed(1)} dB en ${n} lugares`);
   ok('lejos del recorrido no hay dato medido (no se inventa)', await p.evaluate(() => { const o = OW.valorEn(31, 16.5); return !o || o.v !== o.v; }));
+  // ---- corrección por placa automática (el falso lee unos 4 dB menos que el modelo: −4 dB general y otra caída) ----
+  await p.click('[data-tab="capas"]'); await p.click('[data-a="estimarPlaca"]'); await p.waitForFunction(() => /Corrección sugerida|Faltan lecturas/.test(document.querySelector('#panel').textContent), null, { timeout: 5000 });
+  const placa = await p.evaluate(() => OW.E.placa);
+  ok('placa automática: estima el desvío con las lecturas cerca de los APs y avisa que junta placa y potencia real', !placa.error && placa.corr >= 3 && placa.corr <= 7 && placa.aps >= 2 && await p.evaluate(() => /potencia cargada en el plano/.test(document.querySelector('#panel').textContent)), JSON.stringify(placa));
+  await p.click('[data-a="aplicarPlaca"]'); const corr = await p.evaluate(() => OW.E.p.ajustes.corr); await p.keyboard.press('Control+z');
+  ok('aplicar la corrección pone ese valor en «Corrección del equipo» (y se deshace)', corr === placa.corr && await p.evaluate(() => OW.E.p.ajustes.corr === 0), corr + ' dB');
+  await p.click('[data-tab="detalles"]');
   // ---- diferencia y calibrar ----
   await p.click('#fuente [data-fuente="dif"]'); await p.waitForFunction(() => OW.calor && OW.calor.tipo === 'dif' && OW.calor.V);
   const dif = await p.evaluate(() => document.querySelector('#panel').textContent);
@@ -108,7 +115,7 @@ const SC = 'http://127.0.0.1:47800', post = (p, d) => fetch(SC + p, { method: 'P
   ok('abre un estudio de la herramienta anterior', await p.evaluate(() => OW.pisoActual().aps[0].nombre === 'Living' && OW.pisoActual().aps[0].modelo === 'u6pro' && OW.E.p.ajustes.req === 'voz'));
   // ---- adentro de Ondi web ----
   const p2 = await ctx.newPage(); p2.on('pageerror', e => errs.push('embebida: ' + e.message));
-  await p2.goto('http://127.0.0.1:8123/ondi/herr/wifi/?en=ondi&tema=oscuro'); await p2.waitForFunction(() => window.OW && OW.E.p);
+  await p2.goto('http://127.0.0.1:8131/ondi/herr/wifi/?en=ondi&tema=oscuro'); await p2.waitForFunction(() => window.OW && OW.E.p);
   const emb = await p2.evaluate(() => ({ marca: getComputedStyle(document.querySelector('.marca')).display, tema: document.documentElement.getAttribute('data-theme') }));
   await p2.evaluate(() => window.postMessage({ tema: 'claro' }, '*')); await espera(200);
   ok('con ?en=ondi: sin marca propia y con el tema de Ondi', emb.marca === 'none' && emb.tema === 'dark', JSON.stringify(emb));

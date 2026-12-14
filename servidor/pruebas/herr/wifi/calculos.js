@@ -133,4 +133,13 @@ const mat = require('./materiales.js');
 const malos = mat.revisar(D.MATERIALES);
 ok('los valores de pared marcados «P.2040» coinciden con la cuenta (± 0,6 dB)', !malos.length, malos.join(' · ') || D.ORDEN_MAT.filter(k => D.MATERIALES[k].f === 'p2040').length + ' materiales');
 
+// ---- corrección por placa automática ----
+{ const ap0 = { id: 'p', modelo: 'u6plus', x: 0, y: 0, z: 2.7, radios: { '5': { on: true, pot: 17, canal: 36, ancho: 40 } } }, pw = [{ id: 'w', a: [-10, 3.2], b: [10, 3.2], m: 'ladrillo' }];
+  const cx = { P: M.prepararParedes(pw, [], '5'), amb: D.AMBIENTES.general, hRx: 1, gRx: 0, paredesCrudas: pw };
+  let sem = 7; const az = () => { sem = (sem * 16807) % 2147483647; return sem / 2147483647 - .5; };
+  const obs = []; for (let i = 0; i < 60; i++) { const ang = i * .7, d = 1 + (i % 7) * .7, x = Math.cos(ang) * d, y = Math.sin(ang) * d; obs.push({ x, y, r: M.senalEn(cx, ap0, '5', x, y) - 4 + az() * 3 }); }
+  const est = M.desvioPlaca([{ ap: ap0, obs }], cx, '5');
+  ok('placa automática: una placa que lee 4 dB de menos da corrección +4 dB (solo lecturas a 1,5–5 m y sin cruzar la pared)', est.corr === 4 && Math.abs(est.mediana + 4) < .6 && est.n >= 10 && est.n < 60, JSON.stringify(est));
+  ok('placa automática: con menos de 10 lecturas cerca no estima', M.desvioPlaca([{ ap: ap0, obs: obs.slice(0, 6) }], cx, '5').error === true); }
+
 console.log(R.filter(x => x).length + ' de ' + R.length + ' pasan'); process.exit(R.every(x => x) ? 0 : 1);

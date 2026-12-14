@@ -41,7 +41,7 @@ OW.normalizar = function (w) {
 };
 
 /* ---------- medir ---------- */
-const C = OW.C = { activo: false, tipo: '', pausa: false, ruta: null, datos: null, seq: -1, ultObs: new Map(), tm: 0, err: 0, ult: null, n: 0, punto: null };
+const C = OW.C = { activo: false, tipo: '', pausa: false, sonido: 0, ruta: null, datos: null, seq: -1, ultObs: new Map(), tm: 0, err: 0, ult: null, n: 0, punto: null };
 const ahora = () => Date.now();
 
 async function leerUna() {
@@ -65,8 +65,11 @@ function guardarLectura(L) {
 async function bucle() {
   if (!C.activo) return;
   const t0 = ahora();
-  try { const L = await leerUna(); if (L && L.seq !== C.seq) { C.seq = L.seq; C.ult = L; C.err = 0; C.n++; S.ult = L; if (!C.pausa) guardarLectura(L); } }
-  catch (e) { C.err++; if (e && e.codigo) { S.est = Object.assign({}, S.est, { emparejado: false }); S.codigoMal = true; OW.pintarScanner && OW.pintarScanner(); } }
+  try { const L = await leerUna(); if (L && L.seq !== C.seq) { C.seq = L.seq; C.ult = L; C.err = 0; C.n++; S.ult = L;
+      if (!C.pausa) { const n0 = C.datos.obs.length; guardarLectura(L);
+        // caminando, un clic suave con cada escaneo nuevo (no con cada red): se oye que sigue midiendo sin mirar la pantalla
+        if (C.tipo === 'caminar' && C.datos.obs.length > n0 && ahora() - C.sonido > 800) { C.sonido = ahora(); UTsonidoTocar('clic'); } } } }
+  catch (e) { C.err++; if (C.err === 3) UTsonidoTocar('no'); if (e && e.codigo) { S.est = Object.assign({}, S.est, { emparejado: false }); S.codigoMal = true; OW.pintarScanner && OW.pintarScanner(); } }
   OW.pintarMedicion && OW.pintarMedicion(); OW.redibujar && OW.redibujar();
   if (C.activo) C.tm = setTimeout(bucle, Math.max(120, 350 - (ahora() - t0)));
 }
@@ -76,7 +79,7 @@ function base(tipo, x, y) {
     equipo: { fuente: (S.ult && S.ult.fuente) || (S.est && S.est.so) || '', adaptador: (S.ult && S.ult.adaptador) || '', exacto: S.ult ? S.ult.exacto : true } };
 }
 OW.empezarCaminar = function (x, y) {
-  if (!OW.scannerListo()) { OW.toast('Para medir caminando hace falta Ondi Scanner abierto y conectado: mirá el panel de la derecha.'); OW.mostrarTab('detalles'); return false; }
+  if (!OW.scannerListo()) { UTsonidoTocar('no'); OW.toast('Para medir caminando hace falta Ondi Scanner abierto y conectado: mirá el panel de la derecha.'); OW.mostrarTab('detalles'); return false; }
   Object.assign(C, { activo: true, tipo: 'caminar', pausa: false, ruta: base('caminar', x, y), datos: { obs: [], enlace: [] }, seq: -1, ultObs: new Map(), err: 0, n: 0 });
   UTsonidoTocar('equipo'); bucle(); OW.pintarMedicion(); return true;
 };
@@ -90,7 +93,7 @@ OW.deshacerMarca = function () { if (!C.activo || C.ruta.marcas.length < 2) retu
 OW.terminarMedicion = function (descartar) {
   if (!C.activo) return; clearTimeout(C.tm); C.activo = false;
   const r = C.ruta, d = C.datos; r.fin = ahora();
-  if (descartar || !d.obs.length && !d.enlace.length) { C.ruta = null; OW.pintarMedicion(); OW.redibujar(); if (!descartar) OW.toast('No llegó ninguna lectura de Ondi Scanner: no se guardó nada.'); return; }
+  if (descartar || !d.obs.length && !d.enlace.length) { C.ruta = null; OW.pintarMedicion(); OW.redibujar(); if (!descartar) { UTsonidoTocar('no'); OW.toast('No llegó ninguna lectura de Ondi Scanner: no se guardó nada.'); } return; }
   if (C.tipo === 'caminar' && !C.pausa) r.marcas.push(Object.assign({}, r.marcas[r.marcas.length - 1], { t: r.fin }));
   r.n = d.obs.length;
   OW.agregarRuta(r, d);
@@ -101,7 +104,7 @@ OW.terminarMedicion = function (descartar) {
 // parado: junta lecturas unos segundos (al menos dos escaneos nuevos) y guarda el promedio de cada red en ese lugar
 OW.medirPunto = function (x, y) {
   if (C.activo) return;
-  if (!OW.scannerListo()) { OW.toast('Para medir hace falta Ondi Scanner abierto y conectado: mirá el panel de la derecha.'); OW.mostrarTab('detalles'); return; }
+  if (!OW.scannerListo()) { UTsonidoTocar('no'); OW.toast('Para medir hace falta Ondi Scanner abierto y conectado: mirá el panel de la derecha.'); OW.mostrarTab('detalles'); return; }
   const r = base('punto', x, y), t0 = ahora(); r.marcas[0].t = t0;
   Object.assign(C, { activo: true, tipo: 'punto', pausa: false, ruta: r, datos: { obs: [], enlace: [] }, seq: -1, ultObs: new Map(), err: 0, n: 0, punto: { t0, x, y } });
   const vigilar = () => { if (!C.activo || C.tipo !== 'punto') return;

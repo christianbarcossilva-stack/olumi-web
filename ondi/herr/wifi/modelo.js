@@ -452,6 +452,24 @@ M.desdeViejo = function (d, nid) {
     pisos: [piso] }, rutas, cambios };
 };
 
+/* ---------- el desvío de la placa wifi que mide ----------
+   Cerca de un AP (de 1,5 a 5 m, sin paredes en el medio) lo predicho depende casi solo de la potencia y la ganancia de
+   la hoja de datos y del espacio libre (ITU-R P.525): ahí el modelo erra poco y lo que sobra es, sobre todo, cuánto lee
+   de más o de menos la placa. Se toma la mediana de (medido − predicho) de esas lecturas. No separa la placa de un AP
+   configurado con otra potencia: por eso se muestra y se aplica solo si la persona quiere.
+   grupos: [{ ap (como lo calcula el motor), obs: [{x, y, r}] }] · ctx: contexto sin calibrar (con P) */
+M.desvioPlaca = function (grupos, ctx, banda, opc = {}) {
+  const dmin = opc.dmin ?? 1.5, dmax = opc.dmax ?? 5, difs = [], porAP = {};
+  for (const { ap, obs } of grupos) { const R = M.radio(ap, banda); if (!R) continue;
+    for (const o of obs) { const d = Math.hypot(o.x - ap.x, o.y - ap.y); if (d < dmin || d > dmax) continue;
+      let pared = false; for (const w of ctx.paredesCrudas || []) if (cruce(ap.x, ap.y, o.x, o.y, w.a[0], w.a[1], w.b[0], w.b[1]) >= 0) { pared = true; break; } if (pared) continue;
+      const p = M.senalEn(ctx, ap, banda, o.x, o.y); if (!(p > -120)) continue; difs.push(o.r - p); porAP[ap.id] = (porAP[ap.id] || 0) + 1; } }
+  if (difs.length < (opc.min || 10)) return { n: difs.length, aps: Object.keys(porAP).length, error: true };
+  const ord = difs.slice().sort((a, b) => a - b), med = ord.length % 2 ? ord[(ord.length - 1) / 2] : (ord[ord.length / 2 - 1] + ord[ord.length / 2]) / 2;
+  const mu = difs.reduce((s, x) => s + x, 0) / difs.length, sd = Math.sqrt(difs.reduce((s, x) => s + (x - mu) * (x - mu), 0) / difs.length);
+  return { n: difs.length, aps: Object.keys(porAP).length, mediana: Math.round(med * 10) / 10, sd: Math.round(sd * 10) / 10, corr: -Math.round(med) };
+};
+
 if (typeof module !== 'undefined' && module.exports) module.exports = M;
 raiz.OndiModelo = M;
 })(typeof self !== 'undefined' ? self : this);

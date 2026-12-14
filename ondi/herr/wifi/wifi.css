@@ -313,3 +313,71 @@ dialog.dlg::backdrop { background: rgba(8,10,12,.45) }
   .puntero { display: none }
 }
 @media (prefers-reduced-motion: reduce) { .herr .grabando::after, .cartel .rec, .calculando i { animation: none } .lado { transition: none } }
+
+/* ---------- requisitos ---------- */
+.reqs { display: grid; gap: 4px; margin-bottom: 6px }
+.req { display: grid; grid-template-columns: minmax(0, 1.1fr) auto; gap: 2px 12px; padding: 8px 10px; border-radius: 8px; background: var(--campo); border: 1px solid var(--line) }
+.req span { font-variant-numeric: tabular-nums; color: var(--ink2); text-align: right }
+.req small { grid-column: 1 / -1; color: var(--muted); font-size: 11.5px }
+.dlg-sub { display: flex; align-items: baseline; gap: 8px; margin: 16px 0 8px; font-size: 14px } .dlg-sub small { font-weight: 500; color: var(--muted); font-size: 12px }
+.req-form { display: grid; grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr)) auto; align-items: end; gap: 8px; padding: 8px 10px; margin-bottom: 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--campo) }
+.req-form.nuevo { border-style: dashed; background: none }
+.req-form label { display: grid; gap: 3px; font-size: 11.5px; color: var(--muted); min-width: 0 } .req-form label i { font-style: normal; opacity: .8 }
+.req-form input { width: 100%; min-width: 0; height: 30px; padding: 0 8px; border: 1px solid var(--line2); border-radius: 6px; background: var(--panel); color: var(--ink) }
+.req-form input[type=number] { appearance: textfield; -moz-appearance: textfield; text-align: right }
+.req-form .con { display: flex; align-items: center; gap: 4px } .req-form .con small { color: var(--muted) }
+.req-error { margin: 4px 0 0; color: var(--crit); font-weight: 600 }
+@media (max-width: 640px) { .req-form { grid-template-columns: 1fr 1fr } .req-form label:first-child { grid-column: 1 / -1 } }
+.seg.trazo { display: flex; margin: 0 0 9px } .seg.trazo button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px } .seg.trazo svg.i { width: 15px; height: 15px }
+.sec p kbd, .cartel kbd { font: 600 11px var(--f); color: var(--ink2); background: var(--hover); border-radius: 4px; padding: 0 5px }
+
+/* ---------- primeros pasos ---------- */
+.guia { position: absolute; left: 12px; top: 12px; z-index: 3; width: 272px; padding: 10px 12px 12px; border-radius: 12px; background: var(--panel); box-shadow: var(--sombra) }
+.guia header { display: flex; align-items: flex-start; gap: 6px; margin: -2px -4px 6px 0 }
+.guia-tit { display: grid; gap: 1px; flex: 1; min-width: 0; padding: 0; border: 0; background: none; text-align: left; color: var(--ink) }
+.guia-tit span { font-size: 11.5px; font-weight: 600; color: var(--accent-ink); text-transform: none }
+.guia-tit b { font: 700 18px/1.1 var(--f-marca) }
+.guia header .ib { width: 28px; height: 28px }
+.guia ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px }
+.guia li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; align-items: start; padding: 3px 0; color: var(--muted) }
+.guia li i { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--line2); font: 600 11.5px/1 var(--f); font-style: normal }
+.guia li i svg.i { width: 13px; height: 13px; stroke-width: 2.6 }
+.guia li span { padding-top: 2px; line-height: 1.3 } .guia li small { display: block; margin-top: 2px; font-size: 12px; color: var(--ink2) }
+.guia li.hecho { color: var(--ink2) } .guia li.hecho span { text-decoration: line-through; text-decoration-color: var(--line2) }
+.guia li.hecho i { background: var(--ok); border-color: var(--ok); color: #fff }
+.guia li.ahora { color: var(--ink); font-weight: 600 } .guia li.ahora i { background: var(--accent); border-color: var(--accent); color: #fff }
+.guia .btns { margin-top: 10px }
+.guia.plegada ol, .guia.plegada .btns .btn:not(.pri) { display: none } .guia.plegada .btns { margin-top: 6px }
+.guia-fin { display: flex; align-items: flex-start; gap: 10px } .guia-fin > svg.i { width: 22px; height: 22px; padding: 3px; border-radius: 50%; background: var(--ok); color: #fff; stroke-width: 2.6; flex: none }
+.guia-fin div { display: grid; gap: 3px; flex: 1 } .guia-fin span { font-size: 12px; color: var(--ink2) }
+.camino { list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 14px 0 0; padding: 10px 0 0; border-top: 1px solid var(--line); font-size: 12px; color: var(--ink2) }
+.camino li { display: inline-flex; align-items: center; gap: 5px } .camino li + li::before { content: ""; width: 12px; height: 1.5px; background: var(--line2); margin-right: 1px }
+.camino i { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--accent-soft); color: var(--accent-ink); font: 700 11px/1 var(--f); font-style: normal }
+@media (max-width: 760px) {
+  .guia { left: 8px; top: 8px; width: calc(100% - 62px); padding: 8px 10px }
+  .guia ol { display: none } .guia .btns .btn:not(.pri) { display: none } .guia .btns { margin-top: 6px }
+  .guia-tit b { font-size: 16px }
+}
+.leyenda.por-guia { display: none }
+
+/* ---------- Ondi web: abrir un estudio guardado ---------- */
+.guardado.pendiente { color: var(--warn) }
+.de-ondi { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px }
+.de-ondi button { display: grid; gap: 8px; padding: 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--campo); text-align: left; color: var(--ink) }
+.de-ondi button:hover { border-color: var(--accent) }
+.de-ondi img, .de-ondi .sin-mini { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; border-radius: 6px; background: var(--hover); object-fit: cover }
+.de-ondi span { display: grid; gap: 2px; min-width: 0 } .de-ondi b, .de-ondi small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .de-ondi small { color: var(--muted) }
+
+/* ---------- informe ---------- */
+.inf-form { display: grid; gap: 12px }
+.inf-dos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px }
+.inf-form label > span:first-child { display: block; font-size: 12px; color: var(--muted); margin-bottom: 3px }
+.inf-form input:not([type=checkbox]) { width: 100%; min-width: 0; height: 32px; padding: 0 9px; border: 1px solid var(--line2); border-radius: 6px; background: var(--campo); color: var(--ink) }
+.inf-form fieldset { margin: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px }
+.inf-form legend { padding: 0 4px; font-weight: 650 }
+.inf-form .chk { display: inline-flex; align-items: center; gap: 7px; margin-right: 16px; cursor: pointer } .inf-form .chk input { accent-color: var(--accent); width: 15px; height: 15px; margin: 0 }
+.inf-poe { display: grid; gap: 6px } .inf-poe label { display: grid; grid-template-columns: minmax(0, 1fr) 120px; align-items: center; gap: 10px } .inf-poe label > span:first-child { margin: 0; color: var(--ink2); font-size: 13px } .inf-poe small { color: var(--muted) }
+.inf-poe .con { display: flex; align-items: center; gap: 5px } .inf-poe input { text-align: right; appearance: textfield; -moz-appearance: textfield }
+.inf-rack { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); color: var(--ink2) }
+.inf-prog p { color: var(--ink2) }
+@media (max-width: 560px) { .inf-dos { grid-template-columns: 1fr } .inf-rack { flex-direction: column; align-items: stretch } }

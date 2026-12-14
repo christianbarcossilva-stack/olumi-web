@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es-UY"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ondi web de mentira</title>
+<style>html,body{margin:0;height:100%;background:#E6E9EC}iframe{border:0;width:100%;height:100%;display:block}</style></head>
+<body>
+<!-- Ondi web de mentira para probar «Guardar en Ondi» y «Abrir de Ondi» de Ondi Wifi (oficina-ondi.js / ondi-web.js).
+     Contesta el mismo protocolo que ondi/beta/index.html, con los estudios en memoria. Para la prueba:
+     window.__log (lo que llegó), __cliente (el que «elige» la persona), __cancelar (simula Cancelar), __abrirAlCargar (id). -->
+<iframe id="hfr" src="/ondi/herr/wifi/?en=ondi"></iframe>
+<script>
+window.__log = []; window.__estudios = {}; window.__cliente = 'Cliente de prueba'; window.__cancelar = false; window.__abrirAlCargar = null; let n = 0;
+addEventListener('message', e => {
+  const f = document.getElementById('hfr'); if (e.source !== f.contentWindow || e.origin !== location.origin) return; const m = e.data || {}; if (!m.ondi) return;
+  __log.push({ ondi: m.ondi, tipo: m.tipo, id: m.id, nombre: m.nombre, bytes: m.datos ? JSON.stringify(m.datos).length : 0, mini: m.mini ? m.mini.length : 0 });
+  const resp = o => f.contentWindow.postMessage(o, location.origin);
+  if (m.ondi === 'listo') { if (__abrirAlCargar && __estudios[__abrirAlCargar]) { const x = __estudios[__abrirAlCargar]; resp({ ondi: 'abrir', id: __abrirAlCargar, nombre: x.nombre, datos: x.datos }); } return; }
+  if (m.ondi === 'guardar') { setTimeout(() => {
+      if (__cancelar) return resp({ ondi: 'error', texto: '', cancelado: true });
+      const id = m.id && __estudios[m.id] ? m.id : 'org:' + (++n);
+      __estudios[id] = { nombre: m.nombre, datos: m.datos, mini: m.mini, cliente: (__estudios[id] || {}).cliente || __cliente, fecha: new Date().toISOString() };
+      resp({ ondi: 'guardado', id, cliente: __estudios[id].cliente }); }, 300); return; }
+  if (m.ondi === 'lista') return resp({ ondi: 'lista', items: Object.entries(__estudios).map(([id, x]) => ({ id, nombre: x.nombre, cliente: x.cliente, fecha: x.fecha, mini: x.mini })) });
+  if (m.ondi === 'abrir') { const x = __estudios[m.id]; if (!x) return resp({ ondi: 'error', texto: 'Ese proyecto ya no está.' }); return resp({ ondi: 'abrir', id: m.id, nombre: x.nombre, datos: x.datos }); }
+});
+</script>
+</body></html>

@@ -11,4 +11,4 @@ module.exports = function servir(puerto) {
   });
   return new Promise(ok => s.listen(puerto, '127.0.0.1', () => ok(s)));
 };
-if (require.main === module) module.exports(+process.argv[2] || 8123).then(() => console.log('http://127.0.0.1:' + (+process.argv[2] || 8123) + '/ondi/herr/wifi/'));
+if (require.main === module) module.exports(+process.argv[2] || 8131).then(() => console.log('http://127.0.0.1:' + (+process.argv[2] || 8131) + '/ondi/herr/wifi/'));

@@ -18,6 +18,7 @@ D.F = {
   ieee: { n: 'IEEE 802.11ax-2021, sensibilidad mínima por MCS (−82 dBm en MCS 0 a 20 MHz) y tasas de datos', url: null },
   ui: { n: 'Ubiquiti, especificaciones técnicas (techspecs.ui.com)', url: 'https://techspecs.ui.com/unifi/wifi/u6-plus' },
   practica: { n: 'Valor habitual de diseño (no hay una norma): cambialo si el cliente pide otro', url: null },
+  propio: { n: 'Requisito del proyecto (lo armó quien hizo el estudio)', url: null },
   estimado: { n: 'Estimado: no hay una medición publicada para este caso', url: null },
   tplink: { n: 'TP-Link, hoja de datos EAP650', url: 'https://static.tp-link.com/upload/product-overview/2025/202512/20251230/DATASHEET_EAP650.pdf' },
   aruba22: { n: 'HPE Aruba Instant On AP22, hoja de datos', url: 'https://securewirelessworks.com/datasheets/DS_AIO_AP22-new.pdf' },

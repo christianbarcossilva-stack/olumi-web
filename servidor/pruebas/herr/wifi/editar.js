@@ -15,10 +15,10 @@ im = Image.new('RGB', (1500, 900), 'white'); d = ImageDraw.Draw(im)
 d.rectangle([50, 50, 1450, 850], outline='black', width=8); d.line([700, 50, 700, 850], fill='black', width=6)
 d.line([100, 880, 700, 880], fill='red', width=3); d.text((360, 860), '12 m', fill='red')
 im.save(${JSON.stringify(png)}); im.save(${JSON.stringify(pdf)})`]);
-  const web = await servir(8123); const b = await chromium.launch(); const errs = [];
+  const web = await servir(8131); const b = await chromium.launch(); const errs = [];
   const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true }); const p = await ctx.newPage();
   p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/ERR_CONNECTION_REFUSED|Failed to load resource/.test(m.text())) errs.push(m.text()); });
-  await p.goto('http://127.0.0.1:8123/ondi/herr/wifi/'); await p.waitForFunction(() => window.OW && OW.E.p);
+  await p.goto('http://127.0.0.1:8131/ondi/herr/wifi/'); await p.waitForFunction(() => window.OW && OW.E.p);
   await p.evaluate(() => OW.nuevoProyecto(false)); await espera(300);
   ok('proyecto nuevo: muestra cómo empezar', await p.isVisible('#vacio [data-a="subirPlano"]'));
   // sin Ondi Scanner abierto no es un error: para predecir no hace falta (punto gris, no rojo)

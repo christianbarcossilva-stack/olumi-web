@@ -70,7 +70,7 @@ OW.ejemplo = function () {
   pi.zonas.push({ id: nid(), nombre: 'Oficinas', req: 'datos', pts: [[.2, 12.2], [11.8, 12.2], [11.8, 17.8], [.2, 17.8]] });
   pi.zonas.push({ id: nid(), nombre: 'Planta libre', req: 'datos', pts: [[6.2, 5.2], [20.8, 5.2], [20.8, 7.2], [31.8, 7.2], [31.8, 12.8], [25.8, 12.8], [25.8, 17.8], [12.2, 17.8], [12.2, 11.8], [.2, 11.8], [.2, 4.8], [6.2, 4.8]] });
   [[9, 8, 'Recepción'], [26.5, 3.6, 'Sala de reuniones'], [19, 12, 'Planta libre']].forEach(([x, y, n], i) => { const a = OW.apNuevo(x, y, 'u6plus', i + 1); a.nombre = n; pi.aps.push(a); });
-  p.ajustes.req = 'datos';
+  p.ajustes.req = 'datos'; p.ejemplo = true;
   return p;
 };
 
@@ -105,17 +105,27 @@ async function pdfAImagen(f) {
 /* ---------- archivo .ondiwifi ---------- */
 const aDataURL = b => new Promise((ok, mal) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => mal(r.error); r.readAsDataURL(b); });
 const deDataURL = async u => (await fetch(u)).blob();
-OW.exportar = async function (p, rutas, imagenes) {
-  const img = {}; for (const pi of p.pisos) if (pi.plano && pi.plano.img && imagenes[pi.plano.img]) img[pi.plano.img] = await aDataURL(imagenes[pi.plano.img]);
+// el proyecto entero como objeto (lo que va adentro del .ondiwifi). Con jpeg: { calidad, lado } los planos van como JPEG
+// (más livianos: para guardarlos en Ondi web, que acepta hasta 5 MB)
+OW.exportarObj = async function (p, rutas, imagenes, jpeg) {
+  const img = {}; for (const pi of p.pisos) if (pi.plano && pi.plano.img && imagenes[pi.plano.img]) img[pi.plano.img] = jpeg ? await aJPEG(imagenes[pi.plano.img], jpeg.calidad, jpeg.lado) : await aDataURL(imagenes[pi.plano.img]);
   const r = {}; for (const pi of p.pisos) for (const ru of pi.rutas) if (rutas[ru.id]) r[ru.id] = rutas[ru.id];
-  return new Blob([JSON.stringify({ formato: 'ondi-wifi', v: 1, programa: 'Ondi Wifi', exportado: new Date().toISOString(), proyecto: p, rutas: r, imagenes: img })], { type: 'application/json' });
+  return { formato: 'ondi-wifi', v: 1, programa: 'Ondi Wifi', exportado: new Date().toISOString(), proyecto: p, rutas: r, imagenes: img };
 };
+OW.exportar = async (p, rutas, imagenes) => new Blob([JSON.stringify(await OW.exportarObj(p, rutas, imagenes))], { type: 'application/json' });
+async function aJPEG(blob, calidad, lado) {
+  const url = URL.createObjectURL(blob);
+  try { const im = await new Promise((ok, mal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = mal; i.src = url; });
+    const k = Math.min(1, (lado || 99999) / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k));
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', calidad || .82); }
+  finally { URL.revokeObjectURL(url); }
+}
 // lee un .ondiwifi, o lo guardado por la herramienta anterior; devuelve { proyecto, rutas, imagenes (blobs), aviso }
 OW.importar = async function (texto) {
   let d; try { d = JSON.parse(texto); } catch (e) { throw new Error('Ese archivo no es un proyecto de Ondi Wifi.'); }
   if (d && d.formato === 'ondi-wifi' && d.proyecto && Array.isArray(d.proyecto.pisos)) {
     const imagenes = {}; for (const [id, u] of Object.entries(d.imagenes || {})) imagenes[id] = await deDataURL(u);
-    const p = d.proyecto; p.id = nid(); for (const pi of p.pisos) for (const k of ['paredes', 'aberturas', 'zonas', 'aps', 'rutas']) pi[k] = Array.isArray(pi[k]) ? pi[k] : [];
+    const p = d.proyecto; p.id = nid(); delete p.ondi; // un archivo no queda atado al estudio de Ondi de donde salió for (const pi of p.pisos) for (const k of ['paredes', 'aberturas', 'zonas', 'aps', 'rutas']) pi[k] = Array.isArray(pi[k]) ? pi[k] : [];
     return { proyecto: p, rutas: d.rutas || {}, imagenes };
   }
   const v = M.desdeViejo(d, nid);

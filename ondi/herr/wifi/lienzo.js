@@ -22,7 +22,7 @@ OW.limites = function (pi) { // lo que ocupa el piso: el plano (o el tamaño ele
 OW.ajustarVista = function (v) {
   const E = OW.E; v = v || E.vistas[E.pisoId] || (E.vistas[E.pisoId] = {}); if (!W) medir();
   const L = OW.limites(), w = Math.max(1, L.x1 - L.x0), h = Math.max(1, L.y1 - L.y0), movil = W < 600;
-  const izq = 16, der = movil ? 56 : 60, arr = movil ? 54 : 18, aba = movil ? 80 : 140; // abajo queda lugar para la leyenda
+  const gu = document.getElementById('guia'), izq = 16 + (gu && !gu.hidden && W > 900 ? 292 : 0), der = movil ? 56 : 60, arr = movil ? 54 : 18, aba = movil ? 80 : 140; // abajo queda lugar para la leyenda
   v.z = Math.min((W - izq - der) / w, (H - arr - aba) / h); if (!(v.z > 0)) v.z = 10;
   v.ox = izq + ((W - izq - der) - w * v.z) / 2 - L.x0 * v.z; v.oy = arr + ((H - arr - aba) - h * v.z) / 2 - L.y0 * v.z;
   OW.redibujar(); return v;
@@ -81,7 +81,7 @@ function dibujar() {
     g.fillStyle = 'rgba(11,95,255,.05)'; g.fill(); g.save(); g.setLineDash(sel ? [] : [7, 5]); g.strokeStyle = sel ? '#0B5FFF' : (colores.oscuro ? 'rgba(141,178,255,.7)' : 'rgba(11,95,255,.6)'); g.lineWidth = sel ? 2.2 : 1.6; g.stroke(); g.restore();
     if (E.capas.etiquetas) rotulosZona.push(() => { // arriba a la izquierda de la zona, adentro (el centro suele tener un AP)
       let q = z.pts[0]; for (const p of z.pts) if (p[1] < q[1] - .01 || (Math.abs(p[1] - q[1]) < .01 && p[0] < q[0])) q = p; const [lx, ly] = P(q[0], q[1]);
-      const cu = OW.cumplimiento && OW.cumplimiento[z.id], req = D.REQUISITOS[z.req] || D.REQUISITOS.datos, pc = cu != null ? Math.round(cu * 100) + ' %' : ''; let txt = z.nombre + ' · ' + req.n.toLowerCase();
+      const cu = OW.cumplimiento && OW.cumplimiento[z.id], req = OW.req(z.req), pc = cu != null ? Math.round(cu * 100) + ' %' : ''; let txt = z.nombre + ' · ' + OW.reqNombre(req);
       g.font = '600 11.5px ' + fuente(); let tw = g.measureText(txt).width; const pw = pc ? g.measureText(pc).width + 12 : 0, x0 = lx + 6, y0 = ly + 6;
       let zx1 = -Infinity; for (const p of z.pts) zx1 = Math.max(zx1, p[0] * v.z + v.ox); if (x0 + tw + 14 + pw > zx1 - 4) { txt = z.nombre; tw = g.measureText(txt).width; } const entra = x0 + tw + 14 + pw <= zx1 - 4;
       if (entra) { g.fillStyle = colores.oscuro ? 'rgba(20,23,26,.88)' : 'rgba(255,255,255,.92)'; g.beginPath(); g.roundRect(x0, y0, tw + 14 + pw, 21, 4); g.fill();
@@ -90,7 +90,7 @@ function dibujar() {
     if (sel) for (const p of z.pts) { const [x, y] = P(p[0], p[1]); manija(x, y); } }
   // paredes
   g.lineCap = 'round'; g.lineJoin = 'round';
-  if (E.capas.paredes) for (const w of pi.paredes) { const [x1, y1] = P(...w.a), [x2, y2] = P(...w.b), m = D.MATERIALES[w.m] || D.MATERIALES.ladrillo, sel = E.sel && E.sel.k === 'pared' && E.sel.id === w.id, ancho = clamp((ESP[w.m] || .15) * v.z, 2, 12);
+  if (E.capas.paredes) for (const w of pi.paredes) { const [x1, y1] = P(...w.a), [x2, y2] = P(...w.b), m = D.MATERIALES[w.m] || D.MATERIALES.ladrillo, sel = OW.paredElegida(w.id), ancho = clamp((ESP[w.m] || .15) * v.z, 2, 12);
     if (sel) { g.strokeStyle = 'rgba(11,95,255,.35)'; g.lineWidth = ancho + 8; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); }
     g.strokeStyle = m.c; g.lineWidth = ancho; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
     if (w.m === 'estanteria' && ancho > 6) { g.save(); g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 1; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); g.restore(); } }
@@ -120,18 +120,30 @@ function dibujar() {
       if (sel) { g.strokeStyle = '#0B5FFF'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 14, 0, 7); g.stroke(); }
       if (E.capas.etiquetas) { const c = R && R.canal ? ' · ' + R.canal : R ? '' : ' · sin ' + D.BANDAS[banda].corto, chico = v.z < 14 || W < 600;
         etiqueta(x, y + 15, (chico ? String(i + 1) : (a.nombre || 'AP ' + (i + 1))) + (chico ? '' : c), col); } }); }
+  // el rack o switch de donde salen los cables (para la lista de materiales)
+  if (E.p.rack && E.p.rack.piso === pi.id) { const [x, y] = P(E.p.rack.x, E.p.rack.y); g.save(); g.fillStyle = '#2B3036'; g.strokeStyle = '#FFFFFF'; g.lineWidth = 2; g.beginPath(); g.roundRect(x - 9, y - 11, 18, 22, 3); g.fill(); g.stroke();
+    g.strokeStyle = '#8DB2FF'; g.lineWidth = 1.5; for (const dy of [-5, 0, 5]) { g.beginPath(); g.moveTo(x - 5, y + dy); g.lineTo(x + 5, y + dy); g.stroke(); } g.restore();
+    if (E.capas.etiquetas) etiqueta(x, y + 15, 'Rack', '#2B3036'); }
   // lo que se está dibujando
   const dib = E.dib;
   if (dib && dib.pts.length) { const pts = dib.cursor ? dib.pts.concat([dib.cursor]) : dib.pts; g.save(); g.setLineDash([6, 4]); g.lineWidth = dib.tipo === 'pared' ? 3 : 2;
     g.strokeStyle = dib.tipo === 'pared' ? ((D.MATERIALES[E.mat] || {}).c || '#0B5FFF') : '#0B5FFF'; g.beginPath(); pts.forEach((p, i) => { const [x, y] = P(p[0], p[1]); i ? g.lineTo(x, y) : g.moveTo(x, y); });
-    if (dib.tipo === 'zona' && dib.rect) g.closePath(); g.stroke(); g.restore();
+    if ((dib.tipo === 'zona' || dib.tipo === 'pared') && dib.rect) g.closePath(); g.stroke(); g.restore();
     for (const p of dib.pts) { const [x, y] = P(p[0], p[1]); g.fillStyle = '#0B5FFF'; g.beginPath(); g.arc(x, y, 3.5, 0, 7); g.fill(); }
-    if (dib.cursor && dib.pts.length) { const a = dib.pts[dib.pts.length - 1], b = dib.cursor, m = Math.hypot(b[0] - a[0], b[1] - a[1]); if (m > .05 && dib.tipo !== 'zona') { const [x, y] = P(b[0], b[1]); etiqueta(x + 12, y - 24, OW.fmt(m, m < 10 ? 2 : 1) + ' m', null, { izq: true, fondo: '#16191C', tinta: '#F1F3F4' }); } } }
+    if (dib.cursor && dib.pts.length) { const a = dib.pts[dib.pts.length - 1], b = dib.cursor, m = Math.hypot(b[0] - a[0], b[1] - a[1]); if (m > .05 && dib.tipo !== 'zona') { const [x, y] = P(b[0], b[1]); etiqueta(x + 12, y - 24, (dib.largo ? dib.largo.replace('.', ',') + '▏ m' : OW.fmt(m, m < 10 ? 2 : 1) + ' m'), null, { izq: true, fondo: '#16191C', tinta: '#F1F3F4' }); } }
+    if (dib.tipo === 'pared' && dib.rect && dib.pts.length === 4) { const [p0, , p2] = dib.pts, [x, y] = P(p2[0], p2[1]); etiqueta(x + 12, y - 24, OW.fmt(Math.abs(p2[0] - p0[0]), 2) + ' × ' + OW.fmt(Math.abs(p2[1] - p0[1]), 2) + ' m', null, { izq: true, fondo: '#16191C', tinta: '#F1F3F4' }); } }
   if (E.iman) { const [x, y] = P(E.iman[0], E.iman[1]); g.strokeStyle = '#0B5FFF'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 7, 0, 7); g.stroke(); }
+  // guías: alineado con la punta de otra pared (en horizontal o vertical)
+  if (E.guias && E.guias.length && E.dib) { g.save(); g.strokeStyle = 'rgba(11,95,255,.7)'; g.lineWidth = 1; g.setLineDash([4, 4]);
+    for (const [a, b] of E.guias) { const [x1, y1] = P(a[0], a[1]), [x2, y2] = P(b[0], b[1]); g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); } g.restore(); }
+  // la caja para elegir varias paredes (Mayús + arrastrar)
+  if (E.caja) { const [x1, y1] = P(E.caja[0][0], E.caja[0][1]), [x2, y2] = P(E.caja[1][0], E.caja[1][1]); g.save(); g.fillStyle = 'rgba(11,95,255,.08)'; g.strokeStyle = '#0B5FFF'; g.lineWidth = 1; g.setLineDash([5, 3]);
+    g.fillRect(Math.min(x1, x2), Math.min(y1, y2), Math.abs(x2 - x1), Math.abs(y2 - y1)); g.strokeRect(Math.min(x1, x2) + .5, Math.min(y1, y2) + .5, Math.abs(x2 - x1), Math.abs(y2 - y1)); g.restore(); }
   // escala gráfica
   // en el celular la leyenda ocupa casi todo el ancho de abajo: la escala va justo arriba de ella
   const ley = W < 600 && cv.isConnected && document.getElementById('leyenda'), hLey = ley && !ley.hidden && !ley.classList.contains('tapada') ? ley.offsetHeight + 8 : 0;
   const pasos = [.5, 1, 2, 5, 10, 20, 50, 100, 200], m = pasos.find(s => s * v.z >= 70) || 200, sx = W - 18 - m * v.z, sy = H - (hLey ? hLey + 14 : 22);
+  if (OW._sinEscala) return;
   g.strokeStyle = colores.ink; g.fillStyle = colores.ink; g.lineWidth = 2; g.beginPath(); g.moveTo(sx, sy - 5); g.lineTo(sx, sy); g.lineTo(sx + m * v.z, sy); g.lineTo(sx + m * v.z, sy - 5); g.stroke();
   g.font = '600 11.5px ' + fuente(); g.textAlign = 'right'; g.textBaseline = 'alphabetic'; g.fillText(OW.fmt(m, m < 1 ? 1 : 0) + ' m', sx - 6, sy + 1); g.textAlign = 'start';
 }
@@ -169,14 +181,23 @@ OW.tocar = tocar;
 
 /* ---------- imán: puntas de paredes, la línea de una pared y ángulos de 45° ---------- */
 function iman(p, desde, forzar, ign) {
-  const E = OW.E, pi = OW.pisoActual(), v = OW.vista(), tol = 10 / v.z; let mej = null, md = tol;
+  const E = OW.E, pi = OW.pisoActual(), v = OW.vista(), tol = 10 / v.z; let mej = null, md = tol; E.guias = null;
   const salta = q => ign && ign.punto && Math.hypot(q[0] - ign.punto[0], q[1] - ign.punto[1]) < .01;
   for (const w of pi.paredes) for (const q of [w.a, w.b]) { if (salta(q)) continue; const d = Math.hypot(q[0] - p[0], q[1] - p[1]); if (d < md) { md = d; mej = [q[0], q[1]]; } }
   for (const o of pi.aberturas) for (const q of [o.a, o.b]) { const d = Math.hypot(q[0] - p[0], q[1] - p[1]); if (d < md) { md = d; mej = [q[0], q[1]]; } }
+  // el primer punto del trazo que se está dibujando (para cerrar la habitación)
+  const d0 = E.dib && E.dib.tipo === 'pared' && E.dib.pts.length > 2 ? E.dib.pts[0] : null; if (d0 && Math.hypot(d0[0] - p[0], d0[1] - p[1]) < md) mej = [d0[0], d0[1]];
   if (mej) { E.iman = mej; return mej; }
-  let x = p[0], y = p[1];
+  let x = p[0], y = p[1], recto = 0; // recto: 1 si quedó horizontal, 2 si vertical
   if (desde) { const dx = x - desde[0], dy = y - desde[1], r = Math.hypot(dx, dy), ang = Math.atan2(dy, dx), s = Math.round(ang / (Math.PI / 4)) * Math.PI / 4;
-    if (forzar || Math.abs(ang - s) < .07) { x = desde[0] + Math.cos(s) * r; y = desde[1] + Math.sin(s) * r; } }
+    if (forzar || Math.abs(ang - s) < .1) { x = desde[0] + Math.cos(s) * r; y = desde[1] + Math.sin(s) * r; const k = ((Math.round(s / (Math.PI / 4)) % 4) + 4) % 4; recto = k === 0 ? 1 : k === 2 ? 2 : 3; } }
+  // alineado con la punta de otra pared: en horizontal se ajusta el largo (x), en vertical el alto (y)
+  if (desde && recto !== 3 || !desde) { const ptas = []; for (const w of pi.paredes) ptas.push(w.a, w.b); if (E.dib && E.dib.pts) ptas.push(...E.dib.pts.slice(0, -1));
+    let bx = null, by = null, mx = 8 / v.z, my = 8 / v.z;
+    for (const q of ptas) { if (salta(q)) continue; if (recto !== 2 && Math.abs(q[0] - x) < mx) { mx = Math.abs(q[0] - x); bx = q; } if (recto !== 1 && Math.abs(q[1] - y) < my) { my = Math.abs(q[1] - y); by = q; } }
+    if (bx && !(recto === 1 && Math.abs(bx[0] - (desde ? desde[0] : x)) < 1e-6)) { x = bx[0]; (E.guias = E.guias || []).push([bx, [x, y]]); }
+    if (by && !(recto === 2 && Math.abs(by[1] - (desde ? desde[1] : y)) < 1e-6)) { y = by[1]; (E.guias = E.guias || []).push([by, [x, y]]); }
+    if (E.guias) for (const gq of E.guias) gq[1] = [x, y]; }
   // sobre la línea de una pared (una T)
   for (const w of pi.paredes) { if (ign && ign.pared === w.id) continue; const dx = w.b[0] - w.a[0], dy = w.b[1] - w.a[1], l2 = dx * dx + dy * dy; if (!l2) continue; const t = ((x - w.a[0]) * dx + (y - w.a[1]) * dy) / l2; if (t <= 0 || t >= 1) continue;
     const qx = w.a[0] + t * dx, qy = w.a[1] + t * dy; if (Math.hypot(qx - x, qy - y) < 6 / v.z) { E.iman = [qx, qy]; return [qx, qy]; } }
@@ -197,10 +218,16 @@ OW.lienzoIniciar = function () {
     const E = OW.E, [px, py] = pos(e), w = OW.aMundo(px, py), herr = E.herr, v = OW.vista();
     const doble = Date.now() - ultimoClic < 350 && ultimoPunto && Math.hypot(ultimoPunto[0] - px, ultimoPunto[1] - py) < 8; ultimoClic = Date.now(); ultimoPunto = [px, py];
     if (e.button === 1 || espacio || herr === 'mano') { arr = { k: 'mover', d0: [px, py], o0: [v.ox, v.oy] }; cursor('arrastra'); return; }
+    if (herr === 'pared' && E.trazo === 'rect') { // habitación: dos esquinas (clic y clic, o arrastrar)
+      const p = iman(w, null, false);
+      if (E.dib && E.dib.rect && E.dib.p0) { OW.agregarRect(E.dib.p0, p); E.dib = null; E.iman = null; OW.redibujar(); OW.pintarCartel(); return; }
+      E.dib = { tipo: 'pared', rect: true, p0: p, pts: [p, p, p, p] }; arr = { k: 'paredRect', d0: [px, py], p0: p }; OW.redibujar(); OW.pintarCartel(); return; }
     if (herr === 'pared') { const p = iman(w, E.dib && E.dib.pts.length ? E.dib.pts[E.dib.pts.length - 1] : null, e.shiftKey);
       if (doble && E.dib) { OW.terminarDibujo(); return; }
-      if (!E.dib) E.dib = { tipo: 'pared', pts: [p], cursor: p }; else { const a = E.dib.pts[E.dib.pts.length - 1]; if (Math.hypot(p[0] - a[0], p[1] - a[1]) > .05) { OW.agregarPared(a, p); E.dib.pts.push(p); } }
-      arr = { k: 'pared', d0: [px, py] }; OW.redibujar(); return; }
+      if (!E.dib) E.dib = { tipo: 'pared', pts: [p], cursor: p }; else { const a = E.dib.pts[E.dib.pts.length - 1]; if (Math.hypot(p[0] - a[0], p[1] - a[1]) > .05) { OW.agregarPared(a, p); E.dib.pts.push(p); E.dib.largo = '';
+        // tocar el punto donde empezó cierra la habitación y termina el trazo
+        const p0 = E.dib.pts[0]; if (E.dib.pts.length > 3 && Math.hypot(p[0] - p0[0], p[1] - p0[1]) < 1e-6) { OW.terminarDibujo(); OW.toast('Habitación cerrada.'); return; } } }
+      arr = { k: 'pared', d0: [px, py] }; OW.redibujar(); OW.pintarCartel(); return; }
     if (herr === 'zona') { const p = iman(w, null, false);
       if (E.dib && E.dib.pts.length >= 3) { const [fx, fy] = OW.aPantalla(...E.dib.pts[0]); if (Math.hypot(fx - px, fy - py) < 10 || doble) { OW.terminarDibujo(); return; } }
       if (!E.dib) E.dib = { tipo: 'zona', pts: [p], cursor: p }; else E.dib.pts.push(p);
@@ -209,9 +236,15 @@ OW.lienzoIniciar = function () {
     if (herr === 'puerta' || herr === 'ventana') { if (OW.ponerAbertura(herr, w)) return; arr = { k: 'abertura', p0: iman(w), tipo: herr }; E.dib = { tipo: 'abertura', pts: [arr.p0], cursor: arr.p0 }; return; }
     if (herr === 'caminar') { if (OW.C.activo && OW.C.tipo === 'caminar') OW.marcarCamino(...dentro(w)); else OW.empezarCaminar(...dentro(w)); return; }
     if (herr === 'punto') { OW.medirPunto(...dentro(w)); return; }
+    if (herr === 'rack') { OW.ponerRack(...dentro(w)); return; }
     const t = tocar(px, py);
     if (herr === 'ap' && (!t || t.k !== 'ap')) { OW.agregarAP(...dentro(w)); return; }
+    // Mayús + clic en una pared: la suma o la saca de las elegidas (para cambiarles el material a todas juntas)
+    if (t && t.k === 'pared' && !t.punta && e.shiftKey) { OW.sumarPared(t.id); return; }
+    if (t && E.sel && E.sel.k === 'varias' && t.k === 'pared' && E.sel.ids.includes(t.id)) { arr = { k: 'arrastrar', t: { k: 'varias', ids: E.sel.ids.slice() }, d0: [px, py], w0: w, movio: false, foto: null }; return; }
     if (t) { OW.elegir({ k: t.k, id: t.id }); arr = { k: 'arrastrar', t, d0: [px, py], w0: w, movio: false, foto: null }; return; }
+    // Mayús + arrastrar en un lugar vacío: una caja que elige las paredes que quedan adentro
+    if (e.shiftKey) { arr = { k: 'caja', d0: [px, py], w0: w }; E.caja = [w, w]; return; }
     OW.elegir(null); arr = { k: 'mover', d0: [px, py], o0: [v.ox, v.oy], vacio: true }; cursor('arrastra');
   });
   cv.addEventListener('pointermove', e => {
@@ -226,19 +259,24 @@ OW.lienzoIniciar = function () {
       E.dib.pts = [p0, [p1[0], p0[1]], p1, [p0[0], p1[1]]]; arr.k = 'rect'; OW.redibujar(); return; }
     if (arr && arr.k === 'rect') { const p0 = arr.p0, p1 = iman(w); E.dib.pts = [p0, [p1[0], p0[1]], p1, [p0[0], p1[1]]]; OW.redibujar(); return; }
     if (arr && arr.k === 'abertura') { E.dib.cursor = iman(w, arr.p0, e.shiftKey); OW.redibujar(); return; }
+    if (arr && arr.k === 'caja') { E.caja = [arr.w0, w]; OW.redibujar(); return; }
+    if (E.dib && E.dib.rect && E.dib.tipo === 'pared' && E.dib.p0) { const p0 = E.dib.p0, p1 = iman(w); E.dib.pts = [p0, [p1[0], p0[1]], p1, [p0[0], p1[1]]]; if (arr && arr.k === 'paredRect' && Math.hypot(px - arr.d0[0], py - arr.d0[1]) > 8) arr.movio = true; OW.redibujar(); return; }
     if (E.dib && !E.dib.rect) { E.dib.cursor = iman(w, E.dib.pts[E.dib.pts.length - 1], e.shiftKey); OW.redibujar(); }
     // el cursor y el valor bajo el puntero
-    if (!arr) { const herr = E.herr; if (espacio || herr === 'mano') cursor('mano'); else if (['pared', 'zona', 'escala', 'puerta', 'ventana', 'ap', 'caminar', 'punto'].includes(herr)) cursor('cruz'); else cursor(tocar(px, py) ? 'punta' : '');
+    if (!arr) { const herr = E.herr; if (espacio || herr === 'mano') cursor('mano'); else if (['pared', 'zona', 'escala', 'puerta', 'ventana', 'ap', 'caminar', 'punto', 'rack'].includes(herr)) cursor('cruz'); else cursor(tocar(px, py) ? 'punta' : '');
       if (e.pointerType === 'mouse') OW.mostrarPuntero && OW.mostrarPuntero(px, py, w); }
   });
   const soltar = e => {
     ptr.delete(e.pointerId); if (ptr.size < 2) pinza = null; const E = OW.E;
     if (arr && arr.k === 'arrastrar' && arr.movio) { OW.registrar(arr.foto, 'Mover'); OW.cambio(true); }
     if (arr && arr.k === 'rect') { OW.terminarDibujo(); }
+    if (arr && arr.k === 'paredRect' && arr.movio && E.dib && E.dib.p0) { OW.agregarRect(E.dib.p0, E.dib.pts[2]); E.dib = null; E.iman = null; }
+    if (arr && arr.k === 'caja') { const [a, b] = E.caja, x0 = Math.min(a[0], b[0]), x1 = Math.max(a[0], b[0]), y0 = Math.min(a[1], b[1]), y1 = Math.max(a[1], b[1]), en = q => q[0] >= x0 && q[0] <= x1 && q[1] >= y0 && q[1] <= y1;
+      E.caja = null; OW.elegirParedes(OW.pisoActual().paredes.filter(w => en(w.a) && en(w.b)).map(w => w.id), true); }
     if (arr && arr.k === 'abertura' && E.dib) { const [a, b] = [E.dib.pts[0], E.dib.cursor]; E.dib = null; if (b && Math.hypot(b[0] - a[0], b[1] - a[1]) > .2) OW.agregarAbertura(arr.tipo, a, b); OW.redibujar(); }
     if (arr && arr.k === 'pared' && E.dib && E.dib.pts.length === 1) { const [px, py] = pos(e); if (Math.hypot(px - arr.d0[0], py - arr.d0[1]) > 8) { const p = iman(OW.aMundo(px, py), E.dib.pts[0], e.shiftKey); OW.agregarPared(E.dib.pts[0], p); E.dib.pts.push(p); } }
     if (arr && arr.k === 'mover' && arr.vacio && Math.hypot(pos(e)[0] - arr.d0[0], pos(e)[1] - arr.d0[1]) < 3) OW.elegir(null);
-    arr = null; cursor(''); OW.redibujar();
+    arr = null; cursor(''); OW.redibujar(); OW.pintarCartel();
   };
   cv.addEventListener('pointerup', soltar); cv.addEventListener('pointercancel', soltar);
   cv.addEventListener('pointerleave', () => OW.ocultarPuntero && OW.ocultarPuntero());
@@ -263,8 +301,26 @@ OW.arrastrar = function (t, w0, w, forzar) {
     else { p.a = [p.a[0] + dx, p.a[1] + dy]; p.b = [p.b[0] + dx, p.b[1] + dy]; } }
   else if (t.k === 'abertura') { const o = pi.aberturas.find(x => x.id === t.id); if (!o) return; if (t.punta) o[t.punta] = [o[t.punta][0] + dx, o[t.punta][1] + dy]; else { o.a = [o.a[0] + dx, o.a[1] + dy]; o.b = [o.b[0] + dx, o.b[1] + dy]; } }
   else if (t.k === 'zona') { const z = pi.zonas.find(x => x.id === t.id); if (!z) return; if (t.vert != null) z.pts[t.vert] = [z.pts[t.vert][0] + dx, z.pts[t.vert][1] + dy]; else z.pts = z.pts.map(p => [p[0] + dx, p[1] + dy]); }
+  else if (t.k === 'varias') { for (const p of pi.paredes) if (t.ids.includes(p.id)) { p.a = [p.a[0] + dx, p.a[1] + dy]; p.b = [p.b[0] + dx, p.b[1] + dy]; } }
   else if (t.k === 'ruta' && t.marca != null) { const r = pi.rutas.find(x => x.id === t.id); if (r) { const q = r.marcas[t.marca]; q.x += dx; q.y += dy; r.v = (r.v || 0) + 1; } }
   OW.cambio(true); OW.redibujar();
+};
+
+/* ---------- el piso actual dibujado en un canvas aparte (miniatura para Ondi, mapas del informe) ----------
+   ancho × alto en pixeles; el piso entra entero y centrado, sin nada elegido ni a medio dibujar, en colores de día.
+   opc: { etiquetas (true), fondo ('#FFFFFF'), escala (1: pixeles por unidad de dibujo; 2 = letras más chicas y nítidas), margen (8), capas: {…} } */
+OW.lamina = function (ancho, alto, opc = {}) {
+  const E = OW.E, pi = OW.pisoActual(), L = OW.limites(pi), w = Math.max(1, L.x1 - L.x0), h = Math.max(1, L.y1 - L.y0), k = opc.escala || 1, mg = opc.margen == null ? 8 : opc.margen;
+  const c = document.createElement('canvas'); c.width = Math.round(ancho * k); c.height = Math.round(alto * k);
+  const Wd = ancho, Hd = alto, z = Math.min((Wd - 2 * mg) / w, (Hd - 2 * mg) / h), v = { z, ox: (Wd - w * z) / 2 - L.x0 * z, oy: (Hd - h * z) / 2 - L.y0 * z };
+  const viejo = [cv, g, W, H, dpr], vg = E.vistas[E.pisoId], col0 = colores, capas0 = E.capas, sel0 = E.sel, dib0 = E.dib, iman0 = E.iman, caja0 = E.caja;
+  E.vistas[E.pisoId] = v; E.sel = null; E.dib = null; E.iman = null; E.caja = null;
+  E.capas = Object.assign({}, capas0, { etiquetas: opc.etiquetas !== false, plano: true, negativo: false }, opc.capas || {});
+  colores = Object.assign({}, colores, { mesa: opc.fondo || '#FFFFFF', papel: '#FFFFFF', ink: '#14171A', muted: '#4E565C', line: 'rgba(20,23,26,.22)', oscuro: false });
+  cv = c; W = Wd; H = Hd; dpr = k; const med = medir, esc0 = OW._sinEscala; OW._sinEscala = opc.sinEscala;
+  try { medir = () => {}; dibujar(); }
+  finally { medir = med; OW._sinEscala = esc0; [cv, g, W, H, dpr] = viejo; colores = col0; E.capas = capas0; E.vistas[E.pisoId] = vg; E.sel = sel0; E.dib = dib0; E.iman = iman0; E.caja = caja0; OW.redibujar(); }
+  return c;
 };
 
 /* ---------- imagen para bajar (PNG) ---------- */
