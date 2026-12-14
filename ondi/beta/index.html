@@ -584,6 +584,7 @@ th{font-size:12.5px}
 main.mherr{padding-bottom:16px}main.mherr .wrap{gap:12px}
 .hprod>img{box-shadow:0 0 0 1px var(--line),0 6px 16px rgba(10,20,30,.16)}
 @media (max-height:820px){.hprod{padding-block:8px}.hprod-t p{display:none}}
+.hdlg{border:1px solid var(--line);border-radius:16px;background:var(--solid);box-shadow:0 24px 60px rgba(0,0,0,.35);color:var(--ink);padding:20px;width:min(420px,calc(100vw - 32px))}.hdlg::backdrop{background:rgba(10,14,18,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}.hdlg form{display:grid;gap:14px}.hdlg h3{margin:0;font-size:18px}.hdlg label{display:grid;gap:6px;font-size:13.5px;color:var(--muted)}.hdlg input,.hdlg select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}.hdlg-b{display:flex;justify-content:flex-end;gap:8px}
 @media (max-width:860px){.hprod{padding:10px;gap:12px}.hprod>img{width:38px;height:38px;border-radius:10px}.hprod-t p,.hprod-baj{display:none}#hfr{border-radius:12px}
   .wrap .htabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px;margin-inline:-16px;padding-inline:16px}.wrap .htabs::-webkit-scrollbar{display:none}.wrap .htabs button{flex:none;padding:8px 12px}}
 .htabs{display:flex;gap:6px;flex-wrap:wrap;margin:0}
@@ -620,7 +621,7 @@ main.mherr{padding-bottom:16px}main.mherr .wrap{gap:12px}
 #infprint{display:none}
 @media print{html.imprime body > *:not(#infprint){display:none!important}html.imprime #infprint{display:block}html.imprime,html.imprime body{background:#fff!important}html.imprime .inf{box-shadow:none;border-radius:0;padding:0}html.imprime .inf-g{max-height:45mm}html.imprime .inf-t tr{break-inside:avoid}@page{margin:14mm}}
 </style>
-<script src="../../idiomas.js?v=2" data-app="ondi" data-v="5"></script>
+<script src="../../idiomas.js?v=2" data-app="ondi" data-v="6"></script>
 <script src="../../tema.js?v=2"></script>
 <script src="../../sonido.js?v=1"></script>
 </head>
@@ -1563,8 +1564,52 @@ function herrView() { if (S.htab === 'calor') S.htab = 'wifi';   // el mapa de c
     <div class="hprod-b"><a class="btn hprod-baj" href="../${t}/" target="_blank" rel="noopener">${IC.bajar}<span>Usala sin internet</span></a><a class="btn ico" href="../herr/${t}/" target="_blank" rel="noopener" title="Abrir en una pestaña aparte" aria-label="Abrir en una pestaña aparte">${IC.afuera}</a></div></section>
     <iframe id="hfr" data-h="${t}" src="../herr/${t}/?en=ondi&amp;tema=${temaOscuro() ? 'oscuro' : 'claro'}" title="${P.n}" allow="fullscreen; clipboard-write"></iframe></div>`; }
 const herr = () => window.OndiHerr ? Promise.resolve() : (herr.p = herr.p || new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'herramientas.js?v=12'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }));
-function mountHerr() { if ($('#hfr')) { $('#main').classList.add('mherr'); herrAlto(); herrTema(); return; }
+function mountHerr() { if ($('#hfr')) { $('#main').classList.add('mherr'); herrAlto(); herrTema(); herrMensajes(); return; }
   herr().then(() => window.OndiHerr.montar({ S, SB, orgId, toast, errTxt, render })).catch(() => { const b = $('#herbox'); if (b) b.innerHTML = '<div class="card empty"><b>No se pudo cargar</b><span>Revisá la conexión y recargá la página.</span></div>'; }); }
+// Herramientas adentro de Ondi (13/12): guardan y abren sus proyectos en la cuenta (ondi_estudios, con el cliente) y el escaneo suma
+// equipos al cliente. Las herramientas no tocan la base: piden por postMessage y Ondi contesta (ver ondi/herr/*/: {ondi:'…'}).
+const HMARCA = f => /hikvision/i.test(f) ? 'hikvision' : /dahua/i.test(f) ? 'dahua' : /ubiquiti/i.test(f) ? 'unifi' : /mikrotik|routerboard/i.test(f) ? 'mikrotik' : /tp-?link/i.test(f) ? 'tplink' : /intelbras/i.test(f) ? 'intelbras' : /espressif|sonoff|itead/i.test(f) ? 'sonoff' : /cisco|meraki/i.test(f) ? 'cisco' : 'otra';
+const HER = { cli: '' };   // el último cliente elegido para guardar o sumar
+function herrElegir(titulo, nombre, boton) {   // diálogo propio (no S.modal: rehacer la página recargaría la herramienta)
+  return new Promise(res => { const d = document.createElement('dialog'); d.className = 'hdlg';
+    const ops = (S.sites || []).slice().sort((a, b) => (a.name || '').localeCompare(b.name || '', 'es')).map(x => `<option value="${esc(x.id)}"${x.id === HER.cli ? ' selected' : ''}>${esc(x.name)}</option>`).join('');
+    d.innerHTML = `<form method="dialog"><h3>${esc(titulo)}</h3>${nombre != null ? `<label>Nombre<input name="n" value="${esc(nombre)}" maxlength="120" required></label>` : ''}
+      <label>Cliente<select name="c">${nombre != null ? '<option value="">Sin cliente</option>' : ''}${ops}</select></label>
+      <div class="hdlg-b"><button class="btn ghost" value="no" type="submit" formnovalidate>Cancelar</button><button class="btn" value="si" type="submit">${esc(boton)}</button></div></form>`;
+    document.body.appendChild(d); d.addEventListener('close', () => { const f = d.querySelector('form'); const v = d.returnValue === 'si' ? { nombre: f.n ? f.n.value.trim() : '', site: f.c.value } : null; d.remove(); if (v && v.site) HER.cli = v.site; res(v); });
+    if (nombre == null && !ops) { d.remove(); toast('Primero da de alta un cliente'); return res(null); }
+    d.showModal(); const i = d.querySelector('input,select'); if (i) i.focus(); }); }
+function herrMensajes() { if (herrMensajes.ok) return; herrMensajes.ok = 1;
+  addEventListener('message', async e => { const f = $('#hfr'); if (!f || e.source !== f.contentWindow || e.origin !== location.origin) return; const m = e.data || {}; if (!m.ondi) return;
+    const resp = o => { try { f.contentWindow.postMessage(o, location.origin); } catch (er) {} }, cliN = id => { const x = (S.sites || []).find(z => z.id === id); return x ? x.name : ''; };
+    if (S.demo || !SB) { if (m.ondi !== 'listo') resp({ ondi: 'error', texto: 'En la demostración no se guarda nada.' }); return; }
+    try {
+      if (m.ondi === 'listo') { const k = sessionStorage.getItem('ondi.herr.abrir'); if (k) { sessionStorage.removeItem('ondi.herr.abrir'); m.ondi = 'abrir'; m.id = k; } else return; }
+      if (m.ondi === 'guardar') {
+        if (!['wifi', 'camaras'].includes(m.tipo)) throw new Error('No se puede guardar eso.');
+        const datos = { v: 1, datos: m.datos, mini: typeof m.mini === 'string' && m.mini.length < 90000 ? m.mini : null };
+        if (JSON.stringify(datos).length > 5500000) throw new Error('El proyecto pesa demasiado para guardarlo en Ondi: achicá el plano.');
+        let [org, id] = String(m.id || '').split(':'); let site;
+        if (id && org === orgId()) { const q = await SB.from('ondi_estudios').update({ nombre: (m.nombre || '').slice(0, 120), data: datos, updated_at: new Date().toISOString() }).eq('org_id', org).eq('id', id).select('site_id').maybeSingle(); if (q.error) throw q.error; if (!q.data) id = ''; else site = q.data.site_id; }
+        if (!id || org !== orgId()) { const v = await herrElegir('Guardar en Ondi', m.nombre || '', 'Guardar'); if (!v) return resp({ ondi: 'error', texto: '', cancelado: true });
+          const q = await SB.from('ondi_estudios').insert({ org_id: orgId(), site_id: v.site || null, tipo: m.tipo, nombre: v.nombre.slice(0, 120), data: datos }).select('id,site_id').single(); if (q.error) throw q.error; id = q.data.id; site = q.data.site_id; org = orgId(); }
+        if (window.UTsonido) UTsonido.tocar('listo');
+        return resp({ ondi: 'guardado', id: org + ':' + id, cliente: cliN(site) }); }
+      if (m.ondi === 'lista') { const q = await SB.from('ondi_estudios').select('id,nombre,site_id,updated_at,mini:data->>mini').eq('org_id', orgId()).eq('tipo', m.tipo).order('updated_at', { ascending: false }).limit(200); if (q.error) throw q.error;
+        return resp({ ondi: 'lista', items: (q.data || []).map(r => ({ id: orgId() + ':' + r.id, nombre: r.nombre, cliente: cliN(r.site_id), fecha: r.updated_at, mini: r.mini || null })) }); }
+      if (m.ondi === 'abrir') { const [org, id] = String(m.id || '').split(':'); const q = await SB.from('ondi_estudios').select('id,nombre,data').eq('org_id', org).eq('id', id).maybeSingle(); if (q.error) throw q.error; if (!q.data) throw new Error('Ese proyecto ya no está.');
+        return resp({ ondi: 'abrir', id: org + ':' + q.data.id, nombre: q.data.nombre, datos: (q.data.data || {}).datos }); }
+      if (m.ondi === 'sumar') { const L = (Array.isArray(m.equipos) ? m.equipos : []).slice(0, 500); if (!L.length) return;
+        const v = await herrElegir(L.length === 1 ? 'Agregar el equipo a un cliente' : `Agregar ${L.length} equipos a un cliente`, null, 'Agregar'); if (!v) return resp({ ondi: 'error', texto: '', cancelado: true });
+        const st = (S.sites || []).find(x => x.id === v.site); const ips = [];
+        for (const r of L) { const ip = String(r.ip || '').slice(0, 45); if (!ip) continue; const fab = String(r.fab || ''), web = String(r.web || '');
+          const row = { org_id: st.org_id, site_id: st.id, marca: HMARCA(fab + ' ' + web), tipo: ['camara', 'router', 'ap', 'switch'].includes(r.tipo) ? r.tipo : 'otro', nombre: String(r.nombre || web || ((fab && !/privada/.test(fab) ? fab.split(/[ ,]/)[0] + ' ' : '') + ip)).slice(0, 80), ip, modelo: r.modelo ? String(r.modelo).slice(0, 80) : null,
+            notas: [r.mac ? 'MAC ' + r.mac : '', r.serie ? 'Serie ' + r.serie : ''].filter(Boolean).join(' · ').slice(0, 300) || null };
+          const q = await SB.from('ondi_equipos').insert(row).select().single(); if (q.error) throw q.error; ips.push(ip); if (S.man && S.man[st.id]) S.man[st.id].push(q.data); }
+        if (S.eq) delete S.eq[st.id]; if (window.UTsonido) UTsonido.tocar('equipo');
+        toast(`Agregados ${ips.length} a ${st.name}: aparecen en Equipos y en la maqueta «sin ubicar»`);
+        return resp({ ondi: 'sumado', ips, cliente: st.name }); }
+    } catch (er) { resp({ ondi: 'error', texto: er && er.message && !er.code ? er.message : errTxt(er) }); } }); }
 // la herramienta ocupa lo que queda de la pantalla, sin que la página se desplace
 function herrAlto() { const f = $('#hfr'); if (!f) return; f.style.height = Math.max(480, innerHeight - (f.getBoundingClientRect().top + scrollY) - 16) + 'px'; }
 addEventListener('resize', () => { if ($('#hfr')) herrAlto(); });

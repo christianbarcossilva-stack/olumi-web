@@ -353,7 +353,7 @@ async function parteHerr(b, base) {
   p.on('pageerror', e => errs.push(String(e).slice(0, 300))); p.on('console', m => { if (m.type() === 'error' && !/fonts\.g|ERR_|404|favicon|loopback|127\.0\.0\.1:4780/.test(m.text())) errs.push(m.text().slice(0, 300)); });   // Ondi Scanner no está abierto en la prueba
   await p.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort());
   await p.route(/\/ondi\/beta\/(index\.html)?(\?.*)?$/, async r => { const res = await r.fetch(), L = (await res.text()).split('\n'), i = L.findIndex((x, j) => j > 2000 && x.startsWith('})();'));   // deja tocar S y render desde la prueba
-    L.splice(i, 0, 'window.__S = S; window.__render = render;'); r.fulfill({ response: res, body: L.join('\n') }); });
+    L.splice(i, 0, 'window.__S = S; window.__render = render; window.__SB = SB;'); r.fulfill({ response: res, body: L.join('\n') }); });
   await p.goto(base + '/ondi/beta/'); await p.waitForFunction(() => window.__S && window.__render, null, { timeout: 20000 });
   const ver = t => p.evaluate(t => { const S = window.__S, ctx = { key: 'o1', kind: 'org', role: 'owner', name: 'Unity Tech', id: 'o1' }; S.auth = null; S.user = { id: 'u1', email: 'demo@ejemplo.com' }; S.ctxs = [ctx]; S.ctx = ctx; S.sites = []; S.falta = ''; S.modal = null; S.view = 'herr'; S.htab = t; window.__render(); }, t);
   await ver('camaras'); await p.waitForTimeout(300);
@@ -368,6 +368,29 @@ async function parteHerr(b, base) {
   const tema = fr2 && await fr2.evaluate(() => document.documentElement.getAttribute('data-theme')).catch(() => null);
   ok('Herramientas · el modo noche de Ondi pasa a la herramienta', tema === 'dark', String(tema));
   await p.screenshot({ path: path.join(FOTOS, 'herramientas-camaras.png') });
+  // guardar, listar y abrir en Ondi, y sumar equipos al cliente: la herramienta pide por postMessage y Ondi contesta (base de mentira en memoria)
+  await p.evaluate(() => { const S = window.__S; S.ctx.org = 'o1'; S.sites = [{ id: 's1', org_id: 'o1', name: 'Depósito Norte' }, { id: 's2', org_id: 'o1', name: 'Oficina Centro' }];
+    const T = window.__T = { ondi_estudios: [], ondi_equipos: [] }; let n = 0;
+    window.__SB.from = tabla => { const q = { t: tabla, f: [], op: 'sel', row: null };
+      const fin = () => { let L = T[q.t].filter(r => q.f.every(([k, v]) => r[k] === v));
+        if (q.op === 'ins') { const r = Object.assign({ id: 'e' + (++n), updated_at: new Date().toISOString() }, q.row); T[q.t].push(r); L = [r]; }
+        if (q.op === 'upd') { L.forEach(r => Object.assign(r, q.row)); }
+        return L.map(r => Object.assign({}, r, { mini: r.data && r.data.mini })); };
+      const api = { insert: r => { q.op = 'ins'; q.row = r; return api; }, update: r => { q.op = 'upd'; q.row = r; return api; }, select: () => api, eq: (k, v) => { q.f.push([k, v]); return api; }, order: () => api, limit: () => api,
+        single: async () => ({ data: fin()[0], error: null }), maybeSingle: async () => ({ data: fin()[0] || null, error: null }), then: (ok, mal) => Promise.resolve({ data: fin(), error: null }).then(ok, mal) };
+      return api; }; });
+  const pedir = async (m, alDialogo) => { const r = fr2.evaluate(m => new Promise(res => { const f = e => { if (e.data && e.data.ondi && e.data.ondi !== m.ondi + '_') { removeEventListener('message', f); res(e.data); } }; addEventListener('message', f); parent.postMessage(m, location.origin); setTimeout(() => res({ ondi: 'sin respuesta' }), 8000); }), m);
+    if (alDialogo) { await p.waitForSelector('dialog.hdlg[open]', { timeout: 5000 }).catch(() => {}); await alDialogo(); } return r; };
+  const g1 = await pedir({ ondi: 'guardar', tipo: 'camaras', id: null, nombre: 'Depósito, primera versión', datos: { camaras: [1, 2] }, mini: null }, async () => { await p.selectOption('dialog.hdlg select', 's1', { force: true }); await p.click('dialog.hdlg button[value="si"]'); });
+  const ls = await pedir({ ondi: 'lista', tipo: 'camaras' });
+  const ab = await pedir({ ondi: 'abrir', id: g1.id });
+  const g2 = await pedir({ ondi: 'guardar', tipo: 'camaras', id: g1.id, nombre: 'Depósito, segunda versión', datos: { camaras: [1, 2, 3] }, mini: null });
+  const cant = await p.evaluate(() => window.__T.ondi_estudios.length);
+  ok('Herramientas · guardar en Ondi con el cliente, listar, abrir y volver a guardar encima', g1.ondi === 'guardado' && g1.cliente === 'Depósito Norte' && ls.items && ls.items.length === 1 && ab.ondi === 'abrir' && ab.datos && ab.datos.camaras.length === 2 && g2.ondi === 'guardado' && g2.id === g1.id && cant === 1, JSON.stringify({ g1, n: ls.items && ls.items.length, g2, cant }).slice(0, 220));
+  const cn = await pedir({ ondi: 'guardar', tipo: 'camaras', id: null, nombre: 'otro', datos: {}, mini: null }, async () => { await p.click('dialog.hdlg button[value="no"]'); });
+  const sm = await pedir({ ondi: 'sumar', equipos: [{ ip: '10.0.0.21', mac: '00:11:22:33:44:55', fab: 'Hikvision', tipo: 'camara', nombre: 'Cámara portón' }, { ip: '10.0.0.1', fab: 'MikroTik', tipo: 'router' }] }, async () => { await p.selectOption('dialog.hdlg select', 's2', { force: true }); await p.click('dialog.hdlg button[value="si"]'); });
+  const eqs = await p.evaluate(() => window.__T.ondi_equipos.map(r => [r.site_id, r.marca, r.tipo, r.ip].join('|')));
+  ok('Herramientas · cancelar no guarda, y sumar equipos los agrega al cliente elegido con marca y tipo', cn.cancelado === true && sm.ondi === 'sumado' && sm.cliente === 'Oficina Centro' && eqs.join(',') === 's2|hikvision|camara|10.0.0.21,s2|mikrotik|router|10.0.0.1', JSON.stringify({ cn, sm, eqs }).slice(0, 220));
   await ver('calor'); await p.waitForTimeout(300);
   const w = await p.evaluate(() => ({ d: (document.querySelector('#hfr') || {}).dataset ? document.querySelector('#hfr').dataset.h : null, src: document.querySelector('#hfr') && document.querySelector('#hfr').getAttribute('src'), t: window.__S.htab }));
   ok('Herramientas · el mapa de calor de antes (#v/herr/calor) abre Ondi Wifi', w.d === 'wifi' && w.t === 'wifi' && /^\.\.\/herr\/wifi\/\?en=ondi&tema=oscuro$/.test(w.src || ''), JSON.stringify(w));
