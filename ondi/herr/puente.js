@@ -27,6 +27,19 @@
     return r.json();
   }
 
+  // pedidos que contestan de a una línea JSON por vez (el escaneo): llama alLinea(objeto) con cada una, sin tiempo límite
+  async function flujo(ruta, cuerpo, alLinea, signal) {
+    const h = { 'Content-Type': 'application/json' }; let url;
+    if (esc) { url = ruta.replace(/^\//, '/api/'); h['X-Ondi-UI'] = window.__ondiUI; } else { url = URL0 + ruta; if (cod) h['X-Ondi-Codigo'] = cod; }
+    const r = await fetch(url, { method: 'POST', headers: h, body: JSON.stringify(cuerpo || {}), signal });
+    if (r.status === 401 || r.status === 403) { const e = new Error(esc ? 'El programa no reconoció esta pantalla: cerrala y abrila de nuevo.' : 'El código de Ondi Scanner cambió: ponelo de nuevo.'); e.codigo = true; if (!esc) est = Object.assign({}, est, { emparejado: false }); throw e; }
+    if (!r.ok || !r.body) throw new Error('Ondi Scanner contestó con un error (' + r.status + ').');
+    const lec = r.body.getReader(), dec = new TextDecoder(); let buf = '';
+    for (;;) { const { value, done } = await lec.read(); if (done) break; buf += dec.decode(value, { stream: true }); let i;
+      while ((i = buf.indexOf('\n')) >= 0) { const ln = buf.slice(0, i).trim(); buf = buf.slice(i + 1); if (ln) alLinea(JSON.parse(ln)); } }
+    if (buf.trim()) alLinea(JSON.parse(buf.trim()));
+  }
+
   // ¿está abierto el programa y se puede usar? → { abierto, emparejado, version, so, equipo, redes, safari }
   async function estado() {
     try {
@@ -53,5 +66,5 @@
   // adentro del programa la página avisa que sigue abierta (si no, el programa se cierra solo a los 3 minutos)
   if (esc) { const latir = () => fetch('/api/estado', { headers: { 'X-Ondi-UI': window.__ondiUI } }).catch(() => {}); latir(); setInterval(latir, 5000); }
 
-  window.OndiPuente = { get modo() { return esc ? 'escritorio' : 'web'; }, so, safari, movil, estado, emparejar, olvidar, wifi, bajar, get ultimo() { return est; } };
+  window.OndiPuente = { get modo() { return esc ? 'escritorio' : 'web'; }, so, safari, movil, estado, emparejar, olvidar, wifi, bajar, pedir, flujo, get ultimo() { return est; } };
 })();
