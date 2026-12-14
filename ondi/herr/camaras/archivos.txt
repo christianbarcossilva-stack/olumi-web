@@ -19,3 +19,5 @@ olumi/beta/3d/suv.glb
 # planos en PDF (se carga solo si se sube un PDF; la misma copia que usa Ondi Wifi)
 olumi/app/vendor/pdfjs/pdf.min.js
 olumi/app/vendor/pdfjs/pdf.worker.min.js
+# informe en PDF (módulo común con Ondi Wifi)
+ondi/herr/comun/informe.js
