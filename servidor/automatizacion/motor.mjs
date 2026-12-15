@@ -26,7 +26,7 @@ const leerJSON = (u) => JSON.parse(readFileSync(u, 'utf8'));
 export function cargarDefiniciones() {
   const dir = new URL('../../girvo/plantillas/', import.meta.url), plantillas = {};
   for (const f of readdirSync(dir).filter((f) => f.endsWith('.json'))) plantillas[f.slice(0, -5)] = leerJSON(new URL(f, dir));
-  return { catalogo: sumarCatalogo(leerJSON(new URL('../../girvo/catalogo.json', import.meta.url)), leerJSON(new URL('../../girvo/catalogo-nuevo.json', import.meta.url))), plantillas };
+  return { catalogo: sumarCatalogo(leerJSON(new URL('../../girvo/catalogo.json', import.meta.url)), (() => { try { return leerJSON(new URL('../../girvo/catalogo-nuevo.json', import.meta.url)); } catch { return {}; } })()), plantillas };
 }
 // Lo nuevo (girvo/catalogo-nuevo.json: bloques, herramientas y plantillas que la página muestra solo con «Probar lo nuevo» prendido).
 // El motor los conoce siempre: no cambian nada de lo que ya funciona hasta que un flujo o un agente los usa.
