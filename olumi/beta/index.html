@@ -2794,6 +2794,37 @@ html[data-fondo] body::after{content:"";position:fixed;inset:0;z-index:-1;pointe
 .tm-op{display:flex;gap:6px;flex-wrap:wrap}.tm-op .tgl{min-height:34px}
 .tmc{display:inline-grid;place-items:center;min-width:28px;height:20px;padding:0 7px;border-radius:99px;font-size:11.5px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--tmc);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--tmc) 60%,transparent);background:color-mix(in srgb,var(--tmc) 10%,transparent)}
 .ctop .tmc-top{order:9;margin-left:auto}
+/* semana del equipo */
+.vhead .seg .ic{width:15px;height:15px;margin:-2px 5px 0 0}
+.sem-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px}.sem-nav b{font-size:15px;min-width:0}.sem-nav .sem-tot{margin-left:auto;font-size:13px}.sem-rojo{color:var(--bad)}
+.sem-grid.panel{display:grid;grid-template-columns:minmax(190px,1.25fr) repeat(var(--nd),minmax(0,1fr));padding:0;overflow:hidden}
+.sem-row{display:contents}
+.sem-c0,.sem-dh{padding:10px 8px;border-bottom:1px solid var(--line-2)}
+.sem-dh{display:flex;align-items:baseline;justify-content:center;gap:6px;font-size:12px;color:var(--muted);text-transform:capitalize}.sem-dh b{font-size:17px;font-weight:600;color:var(--fg);font-variant-numeric:tabular-nums}
+.sem-dh.hoy b{display:inline-grid;place-items:center;min-width:30px;height:30px;border-radius:99px;background:var(--fg);color:var(--bg)}.sem-dh.hoy span{color:var(--fg);font-weight:600}
+.sem-p{display:flex;align-items:center;gap:10px;padding:10px 12px;min-width:0;border-bottom:1px solid var(--line-2)}.sem-p span{display:grid;min-width:0}.sem-p b{font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sem-p small{font-size:12px;color:var(--muted)}
+.sem-av{width:30px;height:30px;border-radius:50%;flex:none;object-fit:cover;display:grid;place-items:center;background:var(--surface-2);font-size:12px;font-weight:700;color:var(--muted)}
+.sem-c{display:flex;flex-direction:column;gap:6px;padding:6px;min-width:0;min-height:64px;border-bottom:1px solid var(--line-2);border-left:1px solid var(--line-2);transition:background .15s}
+.sem-c.hoy{background:color-mix(in srgb,var(--fg) 3.5%,transparent)}.sem-c.over{background:color-mix(in srgb,var(--fg) 8%,transparent);box-shadow:inset 0 0 0 1.5px var(--fg)}
+.sem-b{display:grid;gap:1px;text-align:left;width:100%;min-width:0;padding:6px 8px 7px 10px;border:0;border-radius:8px;overflow:hidden;font:inherit;color:var(--fg);cursor:pointer;
+  background:color-mix(in srgb,var(--pc) 13%,var(--surface-2));box-shadow:inset 3px 0 0 var(--pc);transition:transform .34s cubic-bezier(.22,1,.36,1),box-shadow .34s cubic-bezier(.22,1,.36,1)}
+.sem-b:hover{transform:translateY(-1px)}@media (prefers-reduced-motion:reduce){.sem-b,.sem-c{transition:none}.sem-b:hover{transform:none}}.sem-b:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.sem-b b{font-size:12.5px;font-weight:600;line-height:1.25;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.sem-b small{font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sem-hr{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.sem-b.venc{box-shadow:inset 3px 0 0 var(--bad),inset 0 0 0 1px color-mix(in srgb,var(--bad) 50%,transparent)}.sem-b.venc .sem-hr{color:var(--bad)}
+.sem-b.hecha{opacity:.5}.sem-b.hecha b{text-decoration:line-through}.sem-b.arr{opacity:.4}
+.sem-atr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;margin:0 0 12px;border-radius:16px;background:color-mix(in srgb,var(--bad) 7%,var(--surface));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--bad) 30%,transparent)}
+.sem-atr>b{font-size:13px;color:var(--bad);margin-right:4px}.sem-atr-i{display:flex;align-items:center;gap:6px;min-width:0;max-width:280px}.sem-atr-i .sem-av{width:24px;height:24px;font-size:10.5px}.sem-atr-i .sem-b{min-width:0}
+.sem-m{display:none}
+.sem-ley{display:flex;gap:6px 14px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:var(--muted)}.sem-ley .sem-ley-t::before{display:none}.sem-ley-t{margin-left:auto}.sem-ley span{display:inline-flex;align-items:center;gap:6px}.sem-ley span::before{content:"";width:10px;height:10px;border-radius:99px;background:var(--pc)}
+@media (max-width:860px){.sem-grid.panel{display:none}.sem-m{display:grid;gap:10px}
+  .sem-chips.panel{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:4px;padding:4px}
+  .sem-chips button{display:grid;justify-items:center;gap:0;padding:6px 0;border:0;border-radius:16px;background:transparent;color:var(--muted);font:inherit;font-size:11.5px;text-transform:capitalize;cursor:pointer;min-height:52px;transition:background .34s cubic-bezier(.22,1,.36,1)}
+  .sem-chips b{font-size:17px;font-weight:600;color:var(--fg);font-variant-numeric:tabular-nums}.sem-chips i{font-style:normal;font-size:10.5px;min-height:13px;color:var(--muted)}
+  .sem-chips button.hoy span{color:var(--fg);font-weight:600}.sem-chips button.on{background:var(--fg);color:var(--bg)}.sem-chips button.on b,.sem-chips button.on i{color:inherit}
+  .sem-mp.panel{padding:0;overflow:hidden}.sem-mp .sem-p{border-bottom:1px solid var(--line-2)}
+  .sem-ml{display:grid;gap:6px;padding:8px}.sem-libre{font-size:13px;color:var(--muted);padding:4px 4px 6px}
+  .sem-nav .sem-tot{margin-left:0;flex-basis:100%}.sem-atr-i{max-width:100%;flex:1 1 100%}}
 </style>
 </head>
 <body>
@@ -14038,6 +14069,48 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
   if(v.term){const t=termCard(o);h=h.replace('<div class="ctop">','<div class="ctop">'+t.replace('class="tmc','class="tmc tmc-top'))}
   if(v.sigue){const s=qsCard(o);if(s){const i=h.lastIndexOf('<div class="cbot">');if(i>=0)h=h.slice(0,i)+s+h.slice(i)}}
   return h}}
+
+/* --- Seguimientos → Semana del equipo --- */
+let AGV=lsGet('olumi.agv')==='semana'?'semana':'lista',AGW=0,AGD=-1,AGDRAG=null;
+const lunes=w=>{const d=new Date();d.setHours(12,0,0,0);const dw=(d.getDay()+6)%7;d.setDate(d.getDate()-dw+w*7);return d};
+const diaISO=(w,i)=>{const d=lunes(w);d.setDate(d.getDate()+i);return localISO(d).slice(0,10)};
+function semGente(acts){const ids=new Set(),vend=['owner','admin','encargado','ventas'];Object.keys(MEMBERS||{}).forEach(id=>{if(vend.includes(MEMBERS[id]&&MEMBERS[id].role))ids.add(id)});
+  acts.forEach(a=>ids.add(a.responsable||''));if(ME)ids.add(ME);
+  return[...ids].sort((a,b)=>(a===ME?-1:b===ME?1:0)||(!a?1:!b?-1:0)||sinVos(a).localeCompare(sinVos(b),'es'))}
+const semAv=id=>{if(!id)return`<span class="sem-av sem-av0" aria-hidden="true">?</span>`;const p=NAMES[id];return p&&p.av?`<img class="sem-av" src="${esc(p.av)}" alt="">`:`<span class="sem-av" aria-hidden="true">${esc(sinVos(id).slice(0,1))}</span>`};
+const semCol=a=>{const o=a&&opp(a.oportunidadId);return o&&EK[o.etapa||'nuevo']?`var(--s-${o.etapa||'nuevo'})`:'var(--muted)'};
+function semBloque(a){const o=opp(a.oportunidadId),cl=cliName(a.clienteId||o?.clienteId),st=a.hecha?'hecha':actState(a)==='t-bad'?'venc':'';
+  return`<button type="button" class="sem-b ${st}" data-open="act:${a.id}" draggable="${!readonly&&!a.hecha}" data-semact="${a.id}" style="--pc:${semCol(a)}" title="${esc([TK[a.tipo],a.titulo,cl].filter(Boolean).join(' · '))}">
+    <span class="sem-hr">${esc((a.fecha||'').slice(11,16)||'—')}${st==='venc'?' · vencida':''}</span><b>${esc(a.titulo||TK[a.tipo]||'Actividad')}</b>${cl?`<small>${esc(cl)}</small>`:''}</button>`}
+function vSemana(head){const all=arr('actividades').filter(a=>a.fecha&&(!a.hecha||n0(a.hechaEn)>Date.now()-30*864e5)),t=today();
+  let nd=6;if(all.some(a=>a.fecha.slice(0,10)===diaISO(AGW,6)))nd=7;const dias=[...Array(nd)].map((_,i)=>diaISO(AGW,i));
+  const sem=all.filter(a=>a.fecha.slice(0,10)>=dias[0]&&a.fecha.slice(0,10)<=dias[nd-1]&&(!mine||a.responsable===ME)),venc=AGW===0?all.filter(a=>!a.hecha&&a.fecha.slice(0,10)<dias[0]&&(!mine||a.responsable===ME)):[];
+  const gente=semGente(sem).filter(id=>!mine||id===ME),de=(id,d)=>sem.filter(a=>(a.responsable||'')===id&&a.fecha.slice(0,10)===d).sort((x,y)=>x.fecha.localeCompare(y.fecha));
+  if(AGD<0||AGD>=nd){const i=dias.indexOf(t);AGD=i>=0?i:0}
+  const fd=d=>{const x=new Date(d+'T12:00');return{w:x.toLocaleDateString('es-UY',{weekday:'short'}).replace('.',''),n:x.getDate()}};
+  const f0=new Date(dias[0]+'T12:00'),f1=new Date(dias[nd-1]+'T12:00'),rango=f0.getMonth()===f1.getMonth()?`${f0.getDate()} al ${f1.toLocaleDateString('es-UY',{day:'numeric',month:'long'})}`:`${f0.toLocaleDateString('es-UY',{day:'numeric',month:'long'})} al ${f1.toLocaleDateString('es-UY',{day:'numeric',month:'long'})}`;
+  const ley=`<div class="sem-ley" aria-hidden="true">${ETAPAS.filter(e=>!e.c).map(e=>`<span style="--pc:var(--s-${e.k})">${esc(e.n)}</span>`).join('')}<span style="--pc:var(--muted)">Sin oportunidad</span><span class="sem-ley-t">El color es la etapa de la oportunidad</span></div>`;
+  const carga=id=>sem.filter(a=>(a.responsable||'')===id&&!a.hecha).length;
+  const nav=`<div class="sem-nav"><button type="button" class="icb" data-sem="w:-1" aria-label="Semana anterior"><svg class="ic" viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6"/></svg></button><b>${rango}</b><button type="button" class="icb" data-sem="w:1" aria-label="Semana siguiente"><svg class="ic" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></svg></button>${AGW?'<button type="button" class="tgl" data-sem="w:0">Esta semana</button>':''}<span class="muted sem-tot">${pl(sem.filter(a=>!a.hecha).length,'pendiente','pendientes')}${venc.length?` · <span class="sem-rojo">${pl(venc.length,'atrasada de antes','atrasadas de antes')}</span>`:''}</span></div>`;
+  const persona=id=>`<div class="sem-p">${semAv(id)}<span><b>${esc(id?sinVos(id):'Sin responsable')}</b><small>${pl(carga(id),'pendiente','pendientes')}</small></span></div>`;
+  const grid=`<div class="sem-grid panel" style="--nd:${nd}" role="grid" aria-label="Semana del equipo"><div class="sem-c0"></div>${dias.map(d=>{const f=fd(d);return`<div class="sem-dh${d===t?' hoy':''}" role="columnheader"><span>${f.w}</span><b>${f.n}</b></div>`}).join('')}
+    ${gente.map(id=>`<div class="sem-row" role="row">${persona(id)}${dias.map(d=>`<div class="sem-c${d===t?' hoy':''}" role="gridcell" data-semd="${d}" data-semp="${esc(id)}">${de(id,d).map(semBloque).join('')}</div>`).join('')}</div>`).join('')}</div>`;
+  const movil=`<div class="sem-m"><div class="sem-chips panel" role="tablist">${dias.map((d,i)=>{const f=fd(d),n=sem.filter(a=>a.fecha.slice(0,10)===d&&!a.hecha).length;return`<button type="button" role="tab" class="${i===AGD?'on':''}${d===t?' hoy':''}" aria-selected="${i===AGD}" data-sem="d:${i}"><span>${f.w}</span><b>${f.n}</b><i>${n||''}</i></button>`}).join('')}</div>
+    ${gente.map(id=>{const l=de(id,dias[AGD]);return`<div class="sem-mp panel">${persona(id)}<div class="sem-ml">${l.map(semBloque).join('')||'<span class="sem-libre">Libre</span>'}</div></div>`}).join('')}</div>`;
+  return head+nav+(venc.length?`<div class="sem-atr"><b>Atrasadas de antes</b>${venc.sort((x,y)=>x.fecha.localeCompare(y.fecha)).slice(0,8).map(a=>`<span class="sem-atr-i">${semAv(a.responsable)}${semBloque(a)}</span>`).join('')}</div>`:'')+(gente.length?grid+movil:'<p class="muted">Nada agendado esta semana.</p>')+
+    ley+`<p class="hint" style="margin-top:10px">${readonly?'':'Arrastrá una actividad a otro día para cambiarla de fecha, o a la fila de otra persona para pasársela. '}Tocála para abrirla.</p>`}
+{const _va=VIEWS.agenda;VIEWS.agenda=function(){let h=_va.apply(this,arguments);if(!arr('actividades').length)return h;
+  const seg=`<div class="seg" role="group" aria-label="Vista"><button type="button" class="${AGV==='lista'?'on':''}" data-sem="v:lista" aria-pressed="${AGV==='lista'}">Lista</button><button type="button" class="${AGV==='semana'?'on':''}" data-sem="v:semana" aria-pressed="${AGV==='semana'}">${ic('equipo')}Semana del equipo</button></div>`;
+  h=h.replace('<div class="tools">','<div class="tools">'+seg);if(AGV!=='semana')return h;
+  const i=h.indexOf('<section class="group">');return vSemana(i>=0?h.slice(0,i):h)}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-sem]');if(!b)return;e.preventDefault();const [k,v]=b.dataset.sem.split(':');
+  if(k==='v'){AGV=v;lsSet('olumi.agv',v)}else if(k==='w'){AGW=v==='0'?0:AGW+Number(v);AGD=-1}else if(k==='d')AGD=Number(v);sr()});
+document.addEventListener('dragstart',e=>{const b=e.target.closest&&e.target.closest('[data-semact]');if(!b||readonly)return;AGDRAG=b.dataset.semact;try{e.dataTransfer.setData('text/plain',AGDRAG);e.dataTransfer.effectAllowed='move'}catch(x){}b.classList.add('arr')});
+document.addEventListener('dragend',()=>{AGDRAG=null;document.querySelectorAll('.sem-c.over,.sem-b.arr').forEach(x=>x.classList.remove('over','arr'))});
+document.addEventListener('dragover',e=>{const c=AGDRAG&&e.target.closest&&e.target.closest('.sem-c');if(!c)return;e.preventDefault();document.querySelectorAll('.sem-c.over').forEach(x=>x!==c&&x.classList.remove('over'));c.classList.add('over')});
+document.addEventListener('drop',async e=>{const c=AGDRAG&&e.target.closest&&e.target.closest('.sem-c');if(!c)return;e.preventDefault();const id=AGDRAG;AGDRAG=null;c.classList.remove('over');const a=D.actividades[id];if(!a||readonly)return;
+  const d=c.dataset.semd,p=c.dataset.semp||'',n={...a,fecha:d+'T'+((a.fecha||'').slice(11,16)||'09:00'),responsable:p||a.responsable||''};if(n.fecha===a.fecha&&n.responsable===(a.responsable||''))return;
+  try{await put('actividades',id,n);D.actividades[id]=n;arrDirty();const cam=[];if(n.fecha.slice(0,10)!==(a.fecha||'').slice(0,10))cam.push('al '+cuandoTxt(n.fecha).replace(/ \d\d:\d\d$/,''));if(n.responsable!==(a.responsable||''))cam.push('a '+sinVos(n.responsable));toast('Pasada '+cam.join(' y '));sr()}catch(x){if(x&&x.code!=='loading')handleErr(x)}});
 
 window.__l59={opQueSigue,opTermo};   // para las pruebas
 /* === fin 1.59 === */
