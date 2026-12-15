@@ -89,6 +89,9 @@ const Ag = (() => {
     $('#ag-tabs').innerHTML = TABS.map(([k, t]) => `<button data-agtab="${k}" class="${k === 'probar' ? 'solo-tel' : ''}" aria-pressed="${A.tab === k}">${t}${n[k] ? ` <small>${n[k]}</small>` : ''}</button>`).join('');
   }
   const temp = t => t <= 0.2 ? 'preciso' : t >= 0.7 ? 'creativo' : 'equilibrado';
+  // De dónde lee una herramienta del sistema de gestión (catálogo, pedidos): la tienda de ejemplo o el sistema de la empresa (solo con «Probar lo nuevo»).
+  const fuente = (k, v) => `<div class="fuente"><label class="campo"><span>De dónde lee</span><select class="inp chico" data-c="herramientas.${k}.fuente">${[['ejemplo', 'Tienda de ejemplo (datos inventados)'], ['api', 'Sistema de gestión de la empresa']].map(([x, t]) => `<option value="${x}" ${(v.fuente || 'ejemplo') === x ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+    ${v.fuente === 'api' ? `<label class="campo"><span>Dirección (https://…)</span><input class="inp chico" data-c="herramientas.${k}.url" value="${esc(v.url || '')}" placeholder="https://sistema.empresa.com/api"></label><label class="campo"><span>Clave en Conexiones</span><input class="inp chico" data-c="herramientas.${k}.conexion" value="${esc(v.conexion || '')}" placeholder="Ej. erp"></label>` : ''}</div>`;
   const sw = (path, on, txt) => `<label class="switch"><input type="checkbox" role="switch" data-c="${path}" data-tipo="bool" ${on ? 'checked' : ''}>${txt}</label>`;
   function pintarCuerpo() {
     const c = A.e.config, a = A.a, box = $('#ag-cuerpo');
@@ -119,7 +122,7 @@ const Ag = (() => {
       herramientas: () => `<div class="panel"><p class="note" style="margin:0">Lo que el agente puede hacer. Las que actúan afuera pueden pedir tu aprobación: el flujo se pausa y el pedido aparece en Inicio para que lo apruebes. En las pruebas nunca se pausa porque no sale nada.</p>
         ${[...Object.entries(cat().herramientas), ...(S.d.modulos || []).map(m => ['mod_' + m.slug, { titulo: 'Módulo · ' + m.titulo, ayuda: m.ayuda || 'Integración armada en «Módulos»: el agente completa sus campos.', efecto: (m.pedido?.metodo || 'POST') !== 'GET' }])].map(([k, h]) => { const v = c.herramientas[k] || {};
           return `<div class="herr"><div>${sw(`herramientas.${k}.on`, v.on, `<b>${esc(h.titulo)}</b>`)}<p class="note">${esc(h.ayuda)}${h.efecto ? ' · Actúa afuera.' : ' · Solo lee.'}</p></div>
-            ${h.efecto ? `<div class="aprob ${v.on ? '' : 'apagada'}">${sw(`herramientas.${k}.aprobar`, v.aprobar, 'Pedir mi aprobación antes')}</div>` : ''}</div>`; }).join('')}</div>`,
+            ${h.efecto ? `<div class="aprob ${v.on ? '' : 'apagada'}">${sw(`herramientas.${k}.aprobar`, v.aprobar, 'Pedir mi aprobación antes')}</div>` : ''}${h.fuente && v.on ? fuente(k, v) : ''}</div>`; }).join('')}</div>`,
       memoria: () => { const L = a.memoria.filter(m => (A.verPruebas || !m.contacto.startsWith('prueba')) && (!A.buscar || (m.nombre + ' ' + m.contacto + ' ' + m.hechos.map(h => h.t).join(' ')).toLowerCase().includes(A.buscar.toLowerCase())));
         return `<div class="panel"><p class="note" style="margin:0">Lo que el agente sabe de cada persona: lo anota solo cuando le dan un dato útil y lo usa la próxima vez. Tocá una persona para corregir o borrar lo que sabe.</p>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input class="inp" style="max-width:280px" data-agbuscar placeholder="Buscar persona o dato" value="${esc(A.buscar)}">${sw('__verPruebas', A.verPruebas, 'Ver las de prueba')}</div>
@@ -290,7 +293,7 @@ const Ag = (() => {
     o[k] = el.dataset.tipo === 'bool' ? el.checked : el.dataset.tipo === 'num' ? (el.value === '' ? 0 : Number(el.value)) : el.value;
     if (el.dataset.c === 'instrucciones') $('#cl').textContent = el.value.length.toLocaleString('es-UY') + ' letras';
     if (el.type === 'range') $('#temp-l').textContent = 'Cómo piensa: ' + temp(o[k]);
-    if (/\.on$/.test(el.dataset.c)) pintarCuerpo();
+    if (/\.(on|fuente)$/.test(el.dataset.c)) pintarCuerpo();
     pintarCabeza();
   });
   document.addEventListener('change', ev => {

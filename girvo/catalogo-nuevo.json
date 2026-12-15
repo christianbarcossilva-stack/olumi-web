@@ -43,11 +43,11 @@
      "o": [
       [
        "ejemplo",
-       "Tienda de ejemplo (datos inventados, para probar)"
+       "Tienda de ejemplo (datos inventados)"
       ],
       [
        "api",
-       "El sistema de gestión de la empresa (por internet, solo lee)"
+       "Sistema de gestión de la empresa (solo lee)"
       ]
      ]
     },
@@ -100,11 +100,11 @@
      "o": [
       [
        "ejemplo",
-       "Tienda de ejemplo (datos inventados, para probar)"
+       "Tienda de ejemplo (datos inventados)"
       ],
       [
        "api",
-       "El sistema de gestión de la empresa (por internet, solo lee)"
+       "Sistema de gestión de la empresa (solo lee)"
       ]
      ]
     },
@@ -160,11 +160,11 @@
      "o": [
       [
        "ejemplo",
-       "Tienda de ejemplo (datos inventados, para probar)"
+       "Tienda de ejemplo (datos inventados)"
       ],
       [
        "api",
-       "El sistema de gestión de la empresa (por internet, solo lee)"
+       "Sistema de gestión de la empresa (solo lee)"
       ]
      ]
     },
