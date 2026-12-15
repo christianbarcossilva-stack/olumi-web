@@ -32,7 +32,12 @@ async function arrancar() {
   // ---------- escena ----------
   R.setPixelRatio(Math.min(2, devicePixelRatio || 1)); R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.NeutralToneMapping; R.toneMappingExposure = 0.95; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
   const S = new THREE.Scene(); S.background = new THREE.Color(oscuro ? '#121820' : '#e6ebee');
-  const pm = new THREE.PMREMGenerator(R); S.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; if ('environmentIntensity' in S) S.environmentIntensity = 0.6;
+  let pm = new THREE.PMREMGenerator(R); S.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; if ('environmentIntensity' in S) S.environmentIntensity = 0.6;
+  // si el navegador saca el contexto WebGL y lo devuelve (celulares al cambiar de app), three vuelve a subir geometrías y texturas, pero el reflejo
+  // del ambiente se había dibujado en la placa de video y queda vacío: la chapa y la puerta se ven oscuras. Se arma de nuevo y se dibuja (igual que en nucleo.js).
+  $('#gcv').addEventListener('webglcontextrestored', () => { try { pm.dispose(); } catch (e) {}
+    try { const viejo = S.environment; pm = new THREE.PMREMGenerator(R); S.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; if (viejo) viejo.dispose(); } catch (e) { console.warn('[gabinete 3D] no se pudo rearmar el reflejo', e); }
+    pedir(); });
   S.add(new THREE.HemisphereLight('#ffffff', oscuro ? '#30363c' : '#9aa1a7', 0.55));
   const sol = new THREE.DirectionalLight('#ffffff', 1.15), tam = Math.max(an, al, fo) * 0.01; sol.position.set(-0.6 * tam, 1.6 * tam, 2.2 * tam); sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048);
   Object.assign(sol.shadow.camera, { left: -tam, right: tam, top: tam, bottom: -tam, near: 0.01, far: tam * 6 }); sol.shadow.bias = -0.0004; sol.shadow.normalBias = 0.01; S.add(sol);

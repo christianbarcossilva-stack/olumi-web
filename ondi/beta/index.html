@@ -1977,7 +1977,7 @@ async function mountDoc() { const st = S.site, box = $('#docbox'); if (!box) ret
 function ver3d(d, op) { cerrar3d(); const t = document.documentElement.dataset.theme, osc = t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches, w = document.createElement('div');
   w.id = 'g3d'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', 'Gabinete ' + d.cid + ' en 3D');
   window.__ondiGab3d = { datos: d, tema: osc ? 'oscuro' : 'claro', cerrar: () => cerrar3d(), elegir: iid => { cerrar3d(); if (op && op.elegir) op.elegir(iid); } };
-  w.innerHTML = `<iframe src="${MOTOR.split('?')[0]}gabinete.html?v=1" title="Gabinete ${esc(d.cid)} en 3D"></iframe>`; document.body.appendChild(w); const f = w.querySelector('iframe'); f.addEventListener('load', () => { try { f.contentWindow.focus(); } catch (e) {} }); }
+  w.innerHTML = `<iframe src="${MOTOR.split('?')[0]}gabinete.html?v=2" title="Gabinete ${esc(d.cid)} en 3D"></iframe>`; document.body.appendChild(w); const f = w.querySelector('iframe'); f.addEventListener('load', () => { try { f.contentWindow.focus(); } catch (e) {} }); }
 function cerrar3d() { const w = $('#g3d'); if (!w) return; w.remove(); delete window.__ondiGab3d; const b = $('.red [data-r="v3d"]'); if (b) b.focus(); }
 addEventListener('keydown', e => { if (e.key === 'Escape' && $('#g3d')) { e.preventDefault(); cerrar3d(); } });
 function docH() { const D = S.doc, st = (D && D.site && String(D.site).startsWith('sim:') && S.docSt) || S.site, W = D.W, idx = D.idx || W.docidx || {};
