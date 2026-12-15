@@ -2769,6 +2769,32 @@ html[data-fondo] body::after{content:"";position:fixed;inset:0;z-index:-1;pointe
 .apsw input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--accent)}
 .apsw span{display:flex;flex-direction:column}.apsw small{color:var(--muted)}
 </style>
+<style id="crm159">/* 1.59 · CRM: qué sigue, termómetro, semana del equipo y resumen de ventas. Identidad Olumi: vidrio, naranja solo en lo principal, esquinas 20 / 14 / pastilla */
+/* qué sigue (ficha) */
+.qs{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px;margin:0 0 12px;border-radius:16px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line)}
+.qs-h{display:flex;gap:10px;align-items:flex-start;flex:1 1 240px;min-width:0}.qs-h>.ic{flex:none;width:20px;height:20px;margin-top:2px;color:var(--fg)}
+.qs-h>div{display:grid;gap:1px;min-width:0}.qs-h b{font-size:15px;line-height:1.3}.qs-h small{font-size:12.5px;color:var(--muted)}
+.qs-l{font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);display:inline-flex;align-items:center;gap:5px}.qs-l .ic{width:14px;height:14px}
+.qs-a{display:flex;gap:8px;flex-wrap:wrap}.qs-a .btn{min-height:36px}@media (pointer:coarse){.qs-a .btn,.tm-h .btn,.tm-op .tgl{min-height:44px}}
+.qs.qs-bad{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--bad) 45%,transparent);background:color-mix(in srgb,var(--bad) 8%,var(--surface-2))}.qs.qs-bad .qs-h>.ic{color:var(--bad)}
+.qs.qs-ok .qs-h>.ic{color:var(--muted)}.qs.qs-hoy .qs-h>.ic,.qs.qs-warn .qs-h>.ic{color:var(--warn)}
+/* qué sigue (tarjeta, si se prende en Tu vista) */
+.csig{display:flex;align-items:center;gap:6px;margin:1px 0 0;font-size:12.5px;color:var(--muted);min-width:0}.csig span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.csig .ic{width:14px;height:14px;flex:none}.csig.qs-bad{color:var(--bad)}.csig.qs-hoy .ic,.csig.qs-warn .ic{color:var(--warn)}
+.board.v-compacta .card .csig{display:none}
+/* termómetro */
+.tm{display:grid;gap:10px;padding:12px 14px;margin:0 0 12px;border-radius:16px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line)}
+.tm-h{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.tm-t{display:grid;gap:1px;flex:1 1 160px;min-width:0}.tm-t b{font-size:16px}.tm-t small{font-size:12.5px;color:var(--muted)}
+.tm-r{display:flex;gap:6px;flex-wrap:wrap}
+.tma{position:relative;width:46px;height:46px;flex:none;display:grid;place-items:center}.tma svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.tma circle{fill:none;stroke:var(--line);stroke-width:3.2}.tma circle.v{stroke:var(--tmc);stroke-linecap:round;transition:stroke-dasharray .52s cubic-bezier(.22,1,.36,1)}@media (prefers-reduced-motion:reduce){.tma circle.v{transition:none}}
+.tma b{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.tm-cal,.tmc.tm-cal{--tmc:var(--ok)}.tm-tib,.tmc.tm-tib{--tmc:var(--warn)}.tm-fri,.tmc.tm-fri{--tmc:var(--muted)}
+.tm-q{display:grid;gap:10px;padding-top:4px;border-top:1px solid var(--line-2)}.tm-qi{display:grid;gap:6px}.tm-qi>span{font-size:13.5px;font-weight:600}
+.tm-op{display:flex;gap:6px;flex-wrap:wrap}.tm-op .tgl{min-height:34px}
+.tmc{display:inline-grid;place-items:center;min-width:28px;height:20px;padding:0 7px;border-radius:99px;font-size:11.5px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--tmc);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--tmc) 60%,transparent);background:color-mix(in srgb,var(--tmc) 10%,transparent)}
+.ctop .tmc-top{order:9;margin-left:auto}
+</style>
 </head>
 <body>
 
@@ -5780,7 +5806,7 @@ function emAccion(o){if(!o||o.canal!=='mail'||o.tipo==='informe')return o;const 
    1. Si a alguien le falla algo, la app lo avisa al Panel Unity Tech: qué falló, en qué pantalla, en qué versión y en qué navegador.
       Sin datos del cliente: el texto se limpia (correos, teléfonos, números largos y enlaces) antes de salir. Tope por sesión.
    2. En el calendario, los bloques de color claro (amarillo, naranja, celeste) llevan letra oscura, como Google Calendar. (prefijos err- y ec-) */
-const ERR={n:0,v:new Map(),ver:'1.58a',lista:null,cargando:false};
+const ERR={n:0,v:new Map(),ver:'1.59a',lista:null,cargando:false};
 const errLimpia=m=>String(m==null?'':m).replace(/^Uncaught (\w*Error: )?/,'').replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g,'[correo]').replace(/https?:\/\/[^\s)'"]+/g,u=>{try{const x=new URL(u);return x.origin+x.pathname}catch(e){return'[enlace]'}}).replace(/\+?\d[\d\s().-]{6,}\d/g,'[número]').replace(/\s+/g,' ').trim().slice(0,300);
 function errManda(m,d){try{if(typeof SB==='undefined'||!SB||!ORG)return;m=errLimpia(m);if(!m||/ResizeObserver|Script error|Load failed|NetworkError|Failed to fetch|AbortError|The operation was aborted|cancelled|Importing a module script failed/i.test(m))return;
   const v=String(typeof VIEW!=='undefined'?VIEW:'').slice(0,40),k=m+'|'+v;if(Date.now()-(ERR.v.get(k)||0)<10*60e3||ERR.n>=15)return;ERR.v.set(k,Date.now());ERR.n++;
@@ -13923,6 +13949,98 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 {const tc=(v,cl)=>{const o=VIEWS[v];if(!o)return;VIEWS[v]=function(){const h=o.apply(this,arguments);return h.replace('<div class="tablewrap"><table><thead><tr><th>Nº</th>',`<div class="tablewrap tcw"><table class="tcards ${cl}"><thead><tr><th>Nº</th>`)}};tc('facturacion','tc-fact');tc('presupuestos','tc-pres')}
 window.__l58={cobMsg,cobBox,cobLista,camMsg,etaSugerida,rutaHtml,rutaCorta,correr:f=>autoCorrer(f)};   // para las pruebas
 /* === fin 1.58 === */
+
+/* === 1.59 · CRM: qué sigue, termómetro, semana del equipo y resumen de ventas (Christian 15/12: «para mejorar el CRM necesito mejorar el producto») ===
+   Sale de comparar con los mejores CRM y con el video del CRM oscuro (calendario del equipo, embudo con montos, resumen con el monto grande y el anillo de la meta).
+   - Qué sigue: cada oportunidad abierta dice cuál es el próximo paso y se resuelve con un toque (en la ficha; en la tarjeta, si cada uno lo prende en «Tu vista»).
+   - Termómetro: qué tan lista está para cerrar (fría, tibia, caliente), con las razones a la vista y 4 preguntas para calificarla. Lo puede llenar el asistente
+     (o.calif.por='agente'): queda escrito quién la calificó.
+   - Seguimientos → Semana del equipo: una fila por vendedor con su avatar y sus actividades por día; se arrastran para cambiar el día o pasárselas a otro.
+   - Reportes → Resumen de ventas: el ganado del mes en grande, la evolución de 12 meses, el anillo de la meta y cada vendedor con el suyo.
+   Nada cambia cómo se ven las tarjetas si nadie lo prende: «Qué sigue» y «Termómetro» en las tarjetas vienen apagados (CRM → Tu vista). */
+Object.assign(ICN,{
+  sigue:'<path d="M4 12h12M12 6.5l5.5 5.5-5.5 5.5"/><path d="M20 5v14"/>',
+  termo:'<path d="M10 14.2V5a2 2 0 0 1 4 0v9.2a4 4 0 1 1-4 0z"/><path d="M12 9v7"/>',
+  equipo:'<circle cx="9" cy="8.5" r="3"/><path d="M3.5 19.5c.6-3 2.8-4.8 5.5-4.8s4.9 1.8 5.5 4.8"/><circle cx="16.5" cy="9.5" r="2.4"/><path d="M15.5 14.8c2.4-.3 4.4 1.2 5 4.2"/>',
+  subir:'<path d="M5 15.5l5-5 3.5 3.5L19 8.5M14.5 8.5H19V13"/>'});
+CAMPOS.push(['sigue','Qué sigue (el próximo paso)'],['term','Termómetro (fría, tibia, caliente)']);
+VISTA_DEF.campos.sigue=0;VISTA_DEF.campos.term=0;
+// ?diseno=crm159 prende las dos en este equipo (para mostrarlas); ?diseno=0 las vuelve a apagar
+try{const q=new URLSearchParams(location.search).get('diseno');if(q==='crm159'||q==='0'){const v=crmVista(),on=q==='crm159'?1:0;v.campos.sigue=on;v.campos.term=on;lsSet('crm.vista',JSON.stringify(v))}}catch(e){}
+const cuandoTxt=f=>{if(!f)return'sin fecha';const d=f.slice(0,10),h=f.slice(11,16),n=diasEntre(today(),d);const l=n===0?'hoy':n===1?'mañana':n>1&&n<7?new Date(d+'T12:00').toLocaleDateString('es-UY',{weekday:'long'}):fdate(d);return h?`${l} ${h}`:l};
+
+/* --- Qué sigue --- */
+const QS_DEF={nuevo:['llamada','Llamar para coordinar la visita'],relev:['visita','Hacer el relevamiento'],pres:['llamada','Llamar por el presupuesto'],neg:['llamada','Cerrar condiciones y fecha de inicio']};
+function opQueSigue(id,o){if(!o||!isOpen(o))return null;const t=today(),k=o.etapa||'nuevo',a=pendingActs(id)[0],c=D.clientes[o.clienteId]||{},qs=arr('presupuestos').filter(x=>x.oportunidadId===id);
+  if(a&&actState(a)==='t-bad'){const d=diasEntre(a.fecha.slice(0,10),t);return{k:'venc',tono:'bad',txt:a.titulo||TK[a.tipo]||'Actividad',sub:`${TK[a.tipo]||'Actividad'} · vencida hace ${d===1?'1 día':d+' días'}`,aid:a.id}}
+  if(a)return{k:'prox',tono:actState(a)==='t-warn'?'hoy':'ok',txt:a.titulo||TK[a.tipo]||'Actividad',sub:`${TK[a.tipo]||'Actividad'} · ${cuandoTxt(a.fecha)}${a.responsable&&a.responsable!==o.responsable?' · '+esc(sinVos(a.responsable)):''}`,aid:a.id};
+  if(o.clienteId&&!c.telefono&&!c.email)return{k:'cont',tono:'warn',txt:'Conseguir un teléfono o email',sub:'Sin contacto no se puede seguir',accion:'cli'};
+  if(['pres','neg'].includes(k)&&!qs.length&&has('presupuestos')&&canMoney())return{k:'cot',tono:'warn',txt:'Armar el presupuesto',sub:'Está en '+EK[k].n.toLowerCase()+' y no tiene ninguno',accion:'cot'};
+  const env=qs.filter(x=>x.estado==='enviado').sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||''))[0];
+  if(env&&diasEntre(env.fecha||t,t)>=3)return{k:'prog',tono:'warn',txt:'Preguntar por el presupuesto '+(env.numero||''),sub:`Se mandó hace ${diasEntre(env.fecha||t,t)} días y no hay nada programado`,tipo:'llamada',titulo:'Seguimiento del presupuesto '+(env.numero||'')};
+  const p=segPlan(k),d=QS_DEF[k]||['tarea','Definir el próximo paso'];
+  return{k:'prog',tono:'warn',txt:p?p.txt:d[1],sub:'Sin nada programado'+(o.cierre&&o.cierre<t?' · la fecha de cierre ya pasó':''),tipo:p?p.t:d[0],titulo:p?p.txt:d[1],dias:p?p.d:1}}
+function qsBtns(id,s){if(readonly)return'';
+  if(s.k==='venc')return`<button type="button" class="btn pri" data-qs="hecho:${id}:${s.aid}">Hecho</button><button type="button" class="btn" data-qs="manana:${id}:${s.aid}">Pasar a mañana</button>`;
+  if(s.k==='prox')return`<button type="button" class="btn" data-qs="hecho:${id}:${s.aid}">Hecho</button>`;
+  if(s.k==='cot')return`<button type="button" class="btn" data-new="pres" data-op="${id}">Armar presupuesto</button>`;
+  if(s.k==='cont')return`<button type="button" class="btn" data-open="cli:${esc((D.oportunidades[id]||{}).clienteId||'')}">Abrir el cliente</button>`;
+  return`<button type="button" class="btn" data-qs="prog:${id}">Programar para ${esc(cuandoTxt(segFecha(s.dias===undefined?1:s.dias)).replace(/ \d\d:\d\d$/,''))}</button>`}
+function qsHtml(id,o){const s=opQueSigue(id,o);if(!s)return'';
+  return`<section class="qs qs-${s.tono}" id="opQs" aria-label="Qué sigue"><div class="qs-h">${ic('sigue')}<div><span class="qs-l">Qué sigue</span><b>${esc(s.txt)}</b><small>${s.sub}</small></div></div><div class="qs-a">${qsBtns(id,s)}</div></section>`}
+const qsCard=o=>{const s=opQueSigue(o.id,o);return s?`<p class="csig qs-${s.tono}" title="Qué sigue: ${esc(s.txt)}">${ic('sigue')}<span>${esc(s.txt)}</span></p>`:''};
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-qs]');if(!b)return;e.preventDefault();e.stopPropagation();if(readonly)return;
+  const [q,id,aid]=b.dataset.qs.split(':'),o=D.oportunidades[id];if(!o)return;b.disabled=true;
+  try{if(q==='hecho'){const x=D.actividades[aid];if(x){const n={...x,hecha:true,hechaEn:Date.now()};await put('actividades',aid,n);D.actividades[aid]=n;arrDirty();await opAddLog(id,{tipo:'sys',text:'Hecho: '+(x.titulo||TK[x.tipo]||'actividad')});await segTrasHecha(n,aid);toast('Hecho')}}
+    else if(q==='manana'){const x=D.actividades[aid];if(x){const n={...x,fecha:segFecha(1).slice(0,10)+'T'+((x.fecha||'').slice(11,16)||'09:00')};await put('actividades',aid,n);D.actividades[aid]=n;arrDirty();toast('Pasada a '+cuandoTxt(n.fecha))}}
+    else if(q==='prog'){const s=opQueSigue(id,o);if(s&&s.k==='prog'){const a={tipo:s.tipo,fecha:segFecha(s.dias===undefined?1:s.dias),titulo:s.titulo,oportunidadId:id,clienteId:o.clienteId||'',responsable:o.responsable||ME||'',hecha:false,creado:Date.now()},nid=uid();await put('actividades',nid,a);D.actividades[nid]=a;arrDirty();toast(`Programé “${a.titulo}” para ${cuandoTxt(a.fecha)}`)}}
+  }catch(x){if(x&&x.code!=='loading')handleErr(x)}
+  const box=document.getElementById('opQs');if(box&&SH&&SH.type==='op'&&SH.id===id){const h=qsHtml(id,D.oportunidades[id]);if(h)box.outerHTML=h;else box.remove();const l=document.getElementById('opActs');if(l)l.innerHTML=opActsHtml(id)}sr()},true);
+
+/* --- Termómetro: qué tan lista está para cerrar --- */
+const TERM_Q=[['pres','¿Tiene plata para hacerlo?',[['si','Sí'],['ver','Lo está viendo'],['no','No']]],['decide','¿Hablamos con quien decide?',[['si','Sí'],['no','Con otra persona']]],
+  ['cuando','¿Para cuándo lo necesita?',[['ya','Este mes'],['pronto','En 1 a 3 meses'],['sin','Sin apuro']]],['nec','¿Sabe lo que necesita?',[['si','Sí, lo tiene claro'],['mas','Más o menos'],['no','Todavía no']]]];
+const TERM_P={pres:{si:12,ver:4,no:-12},decide:{si:8,no:-5},cuando:{ya:12,pronto:5,sin:-6},nec:{si:8,mas:2,no:-5}};
+function opTermo(id,o){if(!o||!isOpen(o))return null;let p=16;const r=[],add=(n,t)=>{p+=n;r.push([n,t])},c=D.clientes[o.clienteId]||{},k=o.etapa||'nuevo',a=pendingActs(id)[0],q=opQuieta(o),qs=arr('presupuestos').filter(x=>x.oportunidadId===id),cf=o.calif||{};
+  if(c.telefono||c.email)add(6,'Tiene cómo contactarlo');else add(-8,'Sin teléfono ni email');
+  const og=o.origen||'';if(/Referido|Cliente existente/.test(og))add(10,og==='Referido'?'Vino recomendado':'Ya es cliente');else if(/WhatsApp|Llamada/.test(og))add(6,'Nos escribió él');else if(/Web/.test(og))add(3,'Llegó por la web');
+  if(o.clienteId&&arr('oportunidades').some(x=>x.id!==id&&x.clienteId===o.clienteId&&esGan(x)))add(10,'Ya nos compró');
+  if(isAbo(o.clienteId))add(5,'Abonado');
+  if(n0(o.monto)>0)add(3,'Monto estimado');else add(-3,'Sin monto');
+  const ek={nuevo:0,relev:7,pres:13,neg:20}[k]||0;if(ek)add(ek,'En '+EK[k].n.toLowerCase());
+  if(qs.some(x=>x.estado==='aceptado'))add(15,'Presupuesto aceptado');else if(qs.some(x=>x.estado==='enviado'))add(7,'Presupuesto enviado');
+  if(q>21)add(-12,`${q} días quieta`);else if(q>14)add(-7,`${q} días quieta`);else if(q<=5)add(5,'Se movió esta semana');
+  if(!a)add(-6,'Nada programado');else if(actState(a)==='t-bad')add(-8,'Actividad vencida');else add(4,'Seguimiento al día');
+  if(o.cierre&&o.cierre<today())add(-5,'Cierre vencido');
+  const qr=new Set();TERM_Q.forEach(([key,,ops])=>{const v=cf[key];if(v&&TERM_P[key]&&TERM_P[key][v]!==undefined){const op=ops.find(x=>x[0]===v);qr.add(TERM_Q.find(x=>x[0]===key)[1].replace(/[¿?]/g,'')+': '+(op?op[1].toLowerCase():v));add(TERM_P[key][v],TERM_Q.find(x=>x[0]===key)[1].replace(/[¿?]/g,'')+': '+(op?op[1].toLowerCase():v))}});
+  p=Math.max(0,Math.min(100,Math.round(p)));const nv=p>=70?['cal','Caliente']:p>=42?['tib','Tibia']:['fri','Fría'];
+  return{p,nv:nv[0],n:nv[1],r:r.sort((x,y)=>Math.abs(y[0])-Math.abs(x[0])),qr,hechas:TERM_Q.filter(([key])=>cf[key]).length,cf}}
+const termAro=(p,cls='')=>`<span class="tma ${cls}" style="--p:${p}" aria-hidden="true"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5"/><circle class="v" cx="18" cy="18" r="15.5" pathLength="100" stroke-dasharray="${p} 100"/></svg><b>${p}</b></span>`;
+function termHtml(id,o,abierto){const t=opTermo(id,o);if(!t)return'';const cf=t.cf,por=cf.por==='agente'?(cf.agente||'el asistente'):cf.por?sinVos(cf.por):'';
+  return`<section class="tm tm-${t.nv}" id="opTm" aria-label="Termómetro"><div class="tm-h">${termAro(t.p)}<div class="tm-t"><span class="qs-l">${ic('termo')}Termómetro</span><b>${t.n}</b><small>${t.hechas?`Calificada${por?' por '+esc(por):''}${cf.en?' · '+fdtMs(cf.en):''}`:'Calculado con lo que ya está cargado'}</small></div>
+    ${readonly?'':`<button type="button" class="btn" data-tm="abrir:${id}" aria-expanded="${!!abierto}">${t.hechas?'Revisar':'Calificar'}</button>`}</div>
+    <div class="tm-r">${t.r.filter(([n,x])=>n>0||t.qr.has(x)).slice(0,6).map(([n,x])=>`<span class="tag ${n>0?'t-ok':'t-warn'}">${n>0?'+':'−'} ${esc(x)}</span>`).join('')}</div>
+    ${abierto?`<div class="tm-q">${TERM_Q.map(([key,txt,ops])=>`<div class="tm-qi"><span>${txt}</span><div class="tm-op" role="group" aria-label="${esc(txt)}">${ops.map(([v,l])=>`<button type="button" class="tgl${cf[key]===v?' on':''}" aria-pressed="${cf[key]===v}" data-tm="r:${id}:${key}:${v}">${esc(l)}</button>`).join('')}</div></div>`).join('')}<p class="hint" style="margin:0">Cada respuesta se guarda al tocarla y queda en el historial. Si la calificó el asistente por WhatsApp, acá se ve lo que contestó el cliente.</p></div>`:''}</section>`}
+const termCard=o=>{const t=opTermo(o.id,o);return t?`<span class="tmc tm-${t.nv}" title="Termómetro: ${t.n} (${t.p} de 100)">${t.p}</span>`:''};
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-tm]');if(!b)return;e.preventDefault();e.stopPropagation();
+  const [q,id,key,v]=b.dataset.tm.split(':'),o=D.oportunidades[id],box=document.getElementById('opTm');if(!o||!box)return;
+  if(q==='abrir'){box.outerHTML=termHtml(id,o,b.getAttribute('aria-expanded')!=='true');return}
+  if(q==='r'&&!readonly){const cf={...(o.calif||{})};cf[key]=cf[key]===v?'':v;if(!cf[key])delete cf[key];cf.por=ME||'';cf.en=Date.now();delete cf.agente;
+    const t0=opTermo(id,o),q0=TERM_Q.find(x=>x[0]===key),op=q0[2].find(x=>x[0]===v);
+    try{const n=await opSet(id,{calif:cf},null);if(n){const t1=opTermo(id,n);await opAddLog(id,{tipo:'sys',text:`Calificación: ${q0[1].replace(/[¿?]/g,'')}: ${cf[key]&&op?op[1].toLowerCase():'sin respuesta'} · ${t1.n} (${t1.p})`});
+      if(t0&&t1&&t0.nv!==t1.nv)toast(`Ahora está ${t1.n.toLowerCase()} (${t1.p} de 100)`)}}catch(x){if(x&&x.code!=='loading')handleErr(x);return}
+    const bx=document.getElementById('opTm');if(bx)bx.outerHTML=termHtml(id,D.oportunidades[id],true);sr()}},true);
+
+/* --- la ficha y la tarjeta --- */
+{const _so=sheetOp;sheetOp=function(id,p){let h=_so(id,p);const o=id&&D.oportunidades[id];if(!o||!isOpen(o))return h;
+  const x=qsHtml(id,o)+termHtml(id,o,false),i=h.indexOf('<div class="smart">');return i>=0?h.slice(0,i)+x+h.slice(i):h}}
+{const _cd=card;card=function(o){let h=_cd(o);if(!isOpen(o))return h;const v=crmVista().campos;
+  if(v.term){const t=termCard(o);h=h.replace('<div class="ctop">','<div class="ctop">'+t.replace('class="tmc','class="tmc tmc-top'))}
+  if(v.sigue){const s=qsCard(o);if(s){const i=h.lastIndexOf('<div class="cbot">');if(i>=0)h=h.slice(0,i)+s+h.slice(i)}}
+  return h}}
+
+window.__l59={opQueSigue,opTermo};   // para las pruebas
+/* === fin 1.59 === */
 
 
 boot();
