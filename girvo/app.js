@@ -72,6 +72,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const CFG = window.OLUMI_CONFIG, sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true } });
 const S = { d: null, vista: 'inicio', filtro: 'todo', cat: null, f: null, def: null, pub: null, sel: null, corrida: null, tab: 'dibujo', zoom: 1, mover: false, siguiendo: null, fq: '', fe: '', farch: false };
 const $ = s => document.querySelector(s);
+const nuevo = () => (typeof Nuevo === 'object' ? Nuevo : null);   // lo nuevo detrás del interruptor (nuevo.js), si está cargado
 const sinTildes = t => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const CORR = { listo: ['Terminó', 'var(--pass)'], curso: ['En curso', 'var(--acc-ink)'], espera: ['Espera tu aprobación', 'var(--warn)'], reintenta: ['Reintentando', 'var(--warn)'], error: ['Error', 'var(--deny)'] };
 const EFECTO = { whatsapp: 'Mandar un WhatsApp', 'whatsapp:aviso': 'Avisarle al equipo por WhatsApp', 'olumi:registrar': 'Crear o sumar el pedido en Olumi', web: 'Pedido web', flujo: 'Arrancar otro flujo' };
@@ -125,12 +126,13 @@ async function start() {
   const { data: admin } = await sb.rpc('is_platform_admin');
   if (!admin) return gate('Tu cuenta no es de administración de Unity Tech.');
   try { S.cat = await (await fetch('catalogo.json?v=4', { cache: 'no-cache' })).json(); } catch { return gate('No se pudo leer el catálogo de bloques. Recargá la página.'); }
+  if (nuevo()?.on) { S.cat = await Nuevo.catalogo(S.cat); Nuevo.montar(); }   // lo nuevo, solo con el interruptor (nuevo.js)
   document.body.classList.remove('fuera'); if (!Barra.listo) { Barra.listo = true; Barra.iniciar(); }
   await cargar(true);
   if (!S.d) return gate('No se pudo leer Girvo en la base. Probá de nuevo en un momento.');
   await ruta();
   setInterval(() => { if (document.visibilityState !== 'visible' || document.body.classList.contains('open') || S.siguiendo) return;
-    S.f ? cargarFlujo(true) : Ag.abierto() ? Ag.refrescar() : S.vista === 'ejecuciones' ? (Ej.quieto() && Ej.cargar()) : S.vista === 'base' ? null : cargar(true); }, 15000);
+    S.f ? cargarFlujo(true) : Ag.abierto() ? Ag.refrescar() : S.vista === 'ejecuciones' ? (Ej.quieto() && Ej.cargar()) : ['base', 'tablero'].includes(S.vista) ? null : cargar(true); }, 15000);
 }
 
 // Rutas: #flujos, #ejecuciones, #agentes, #modulos, #conexiones, #base, #flujo=<id>, #agente=<id|nuevo>. Sin nada: Inicio.
@@ -143,12 +145,13 @@ async function ruta() {
   if (ag) { S.f = S.def = null; S.vista = 'agentes'; document.body.classList.remove('flujo'); pintarRiel(); return Ag.abrir(ag); }
   Ag.cerrar?.();
   if (!id) {
-    S.f = S.def = null; S.vista = (h.match(/^#(flujos|ejecuciones|agentes|modulos|conexiones|base)/) || [, 'inicio'])[1]; document.body.classList.remove('flujo');
+    S.f = S.def = null; S.vista = (h.match(new RegExp('^#(' + VISTAS.slice(1).map(v => v[0]).join('|') + ')')) || [, 'inicio'])[1]; document.body.classList.remove('flujo');
     const solo = (h.match(/solo=(\w+)/) || [])[1]; if (solo && S.vista === 'ejecuciones') Ej.filtro({ solo });
     dibujar();
     if (S.vista === 'conexiones') { await Cx.cargar(); dibujar(); }
     if (S.vista === 'ejecuciones') Ej.cargar();
     if (S.vista === 'base') Base.cargar();
+    nuevo()?.alEntrar(S.vista);
     return;
   }
   S.vista = 'flujos'; pintarRiel();
@@ -163,7 +166,7 @@ async function cargar(callado) {
   b?.classList.remove('gira');
   if (error) { if (!callado) toast('No se pudo leer el motor'); return; }
   S.d = { empresas: [], agentes: [], aprobaciones: [], modulos: [], serie: [], ...data }; S.reloj = Date.now(); Md.alCatalogo();
-  if (!S.f && !Ag.abierto() && !['ejecuciones', 'base'].includes(S.vista) && !document.querySelector('.menu-pop') && !document.activeElement?.closest('.filtros')) dibujar(); else pintarRiel();
+  if (!S.f && !Ag.abierto() && !['ejecuciones', 'base', 'tablero'].includes(S.vista) && !document.querySelector('.menu-pop') && !document.activeElement?.closest('.filtros')) dibujar(); else pintarRiel();
 }
 
 // La barra se puede poner a la izquierda, a la derecha, arriba o abajo (estas dos, flotante, como un dock), como la barra de tareas de Windows:
@@ -226,7 +229,7 @@ const avisoMotor = () => { const d = S.d; return vivo() ? '' : `<div class="avis
 function dibujar() {
   if (!S.d) return;
   document.body.classList.remove('flujo'); pintarRiel();
-  const cuerpo = { inicio: vistaInicio, flujos: vistaFlujos, ejecuciones: Ej.vista, agentes: Ag.lista, modulos: Md.lista, conexiones: Cx.vista, base: Base.vista }[S.vista] || vistaInicio;
+  const cuerpo = { inicio: vistaInicio, flujos: vistaFlujos, ejecuciones: Ej.vista, agentes: Ag.lista, modulos: Md.lista, conexiones: Cx.vista, base: Base.vista, ...nuevo()?.vistas }[S.vista] || vistaInicio;
   const foco = document.activeElement?.id, pos = document.activeElement?.selectionStart;
   $('#app').innerHTML = avisoMotor() + cuerpo();
   if (foco && $('#' + foco)) { $('#' + foco).focus(); try { $('#' + foco).setSelectionRange(pos, pos); } catch { /* no es de texto */ } }
