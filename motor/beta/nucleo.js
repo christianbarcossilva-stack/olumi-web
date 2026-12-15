@@ -271,6 +271,22 @@ export function crearMotor(canvas, o = {}) {
     if (e.key === ',' && !motor.editando) motor.ir({ yaw: C.yaw - Math.PI / 4 }, 0.4); if (e.key === '.' && !motor.editando) motor.ir({ yaw: C.yaw + Math.PI / 4 }, 0.4); });
   addEventListener('keyup', e => { teclas[e.key.toLowerCase()] = 0; }); addEventListener('blur', () => { teclas = {}; });
 
+  // ---------- calidad de imagen (Ajustes › Imagen): automática (de fábrica), alta o liviana ----------
+  // Automática: en el celular, mientras la vista se mueve (arrastrar, pellizcar, viajar, caminar) se dibuja con menos puntos y al quedarse
+  // quieta vuelve la imagen nítida: fluye sin perder nitidez en la foto final. En la compu pasa lo mismo solo si los cuadros tardan (una compu lenta).
+  // Alta: siempre nítida. Liviana: menos puntos, sombras más chicas y sin el resplandor ni las sombras de contacto (para equipos viejos).
+  const PR = { full: Math.min(devicePixelRatio || 1, 2), quieto: -1e9, pose: '', lentoT: 0, lento: false, ema: 16 };
+  if (!['auto', 'alta', 'liviana'].includes(AJ.calidad)) AJ.calidad = 'auto';
+  function sombraCalidad() { const s = AJ.calidad === 'liviana' ? (tactil ? 1024 : 2048) : (o.sombra || (tactil ? 2048 : 4096)); if (sol.shadow.mapSize.x !== s) { sol.shadow.mapSize.set(s, s); if (sol.shadow.map) { sol.shadow.map.dispose(); sol.shadow.map = null; } } }
+  sombraCalidad();
+  motor.calidades = [['auto', 'Automática'], ['alta', 'Alta'], ['liviana', 'Liviana']];
+  motor.calidad = q => { if (q === undefined) return AJ.calidad; if (!['auto', 'alta', 'liviana'].includes(q)) return; AJ.calidad = q; PR.lento = false; sombraCalidad(); motor.guardarAj(); motor.dirty = true; };
+  function calidadCuadro(t, dt) { const pose = [C.tx, C.tz, C.ty || 0, C.yaw, C.pitch, C.d].map(v => v.toFixed(3)).join(), mueve = pose !== PR.pose || !!(arr && !arr.editor) || !!gesto; PR.pose = pose;
+    if (mueve) { PR.quieto = t; PR.ema = PR.ema * 0.9 + dt * 1000 * 0.1;   // en la compu, más de unos 40 ms por cuadro mientras se mueve durante un segundo: es una compu lenta
+      if (!tactil && AJ.calidad === 'auto' && !PR.lento) { if (PR.ema > 40) { if (!PR.lentoT) PR.lentoT = t; else if (t - PR.lentoT > 1000) PR.lento = true; } else PR.lentoT = 0; } }
+    const q = AJ.calidad, rapido = mueve || t - PR.quieto < 180, quiere = q === 'liviana' ? Math.min(PR.full, 1) : q === 'alta' || !rapido || !(tactil || PR.lento) ? PR.full : Math.max(1, Math.round(PR.full * 0.6 * 4) / 4);
+    if (Math.abs(renderer.getPixelRatio() - quiere) > 0.01) { renderer.setPixelRatio(quiere); motor.dirty = true; } }
+
   // lazo de dibujo: solo dibuja cuando algo cambió o hay animación (ahorra batería en el celular)
   let prev = performance.now(), n = 0, t0 = prev, acc = 0; motor.stats = { fps: 0, ms: 0, dibujos: 0, triangulos: 0 };
   function cuadro(t) { requestAnimationFrame(cuadro); const dt = Math.min(0.05, (t - prev) / 1000); prev = t;
@@ -287,8 +303,9 @@ export function crearMotor(canvas, o = {}) {
     if (viaje) { viaje.t += dt / viaje.dur; const k = viaje.t >= 1 ? 1 : 1 - Math.pow(1 - viaje.t, 3); for (const q of ['tx', 'tz', 'yaw', 'pitch', 'd', 'ty']) C[q] = viaje.de[q] + (viaje.a[q] - viaje.de[q]) * k; if (viaje.t >= 1) viaje = null; motor.dirty = true; }
     if (motor.mirando) miraGira(dt);
     for (const f of motor.cada) if (f(dt, t)) motor.dirty = true;
-    if (!motor.dirty) return; motor.dirty = false; ubicarCam(); const a = performance.now(); if (post) post.dibujar(scene, cam); else renderer.render(scene, cam); acc += performance.now() - a; n++; for (const f of motor.despues) f(); if (motor.mirando) miraApunta();
-    if (t - t0 > 600) { Object.assign(motor.stats, { fps: Math.round(n * 1000 / (t - t0)), ms: +(acc / Math.max(1, n)).toFixed(1), dibujos: renderer.info.render.calls, triangulos: renderer.info.render.triangles }); n = 0; acc = 0; t0 = t; } }
+    calidadCuadro(t, dt);
+    if (!motor.dirty) return; motor.dirty = false; ubicarCam(); const a = performance.now(); if (post && AJ.calidad !== 'liviana') post.dibujar(scene, cam); else renderer.render(scene, cam); acc += performance.now() - a; n++; for (const f of motor.despues) f(); if (motor.mirando) miraApunta();
+    if (t - t0 > 600) { Object.assign(motor.stats, { fps: Math.round(n * 1000 / (t - t0)), ms: +(acc / Math.max(1, n)).toFixed(1), dibujos: renderer.info.render.calls, triangulos: renderer.info.render.triangles, pr: renderer.getPixelRatio() }); n = 0; acc = 0; t0 = t; } }
   let guardado = null; try { guardado = localStorage.getItem('motor.tema'); } catch (e) {}
   { const t0 = o.tema || guardado || (matchMedia('(prefers-color-scheme: dark)').matches ? 'oscuro' : 'claro'); let h0 = null; try { h0 = localStorage.getItem('motor.hora'); } catch (e) {} if (!o.tema && HORAS[h0] && HORAS[h0].base === (t0 === 'oscuro' ? 'oscuro' : 'claro')) motor.hora = h0; motor.ponerTema(t0); }
   requestAnimationFrame(cuadro);

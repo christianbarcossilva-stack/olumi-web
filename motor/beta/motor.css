@@ -181,6 +181,7 @@ html.marrastra,html.marrastra *{cursor:grabbing!important;user-select:none;-webk
 .mpb.pri{background:var(--acc);color:var(--acc-ink);border-color:transparent}.mpb.pri:hover{background:var(--acc);filter:brightness(1.06)}.mpb.sal{background:none;color:var(--muted)}.mpb.chico{height:34px;font-size:12.5px;font-weight:600;margin-top:6px;align-self:flex-start;padding:0 12px}
 .mpb:focus-visible,.mkbd:focus-visible,.msw2:focus-visible{outline:2px solid var(--acc);outline-offset:2px}#mpausa .mpie{margin:6px 0 0;text-align:center;font-size:11.5px;color:var(--muted)}
 .mph{display:flex;align-items:center;gap:10px;margin-bottom:2px}.mph h2{margin:0!important}.mpsc{overflow:auto;margin:0 -8px;padding:0 8px 4px;display:flex;flex-direction:column}
+.mpsc>*{flex-shrink:0}
 .mpsc h4{margin:16px 0 4px;font-size:11.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}.mpsc h4:first-child{margin-top:6px}
 .mpf{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:40px;padding:3px 0;font-size:13.5px;border-bottom:1px solid var(--line)}.mpf>span{min-width:0}.mpf small{display:block;font-size:11.5px;color:var(--muted);margin-top:1px;font-weight:400}
 .mpf input[type=range]{flex:1;min-width:90px;max-width:170px;accent-color:var(--acc)}.mpf output{font:600 12px/1 ui-monospace,SFMono-Regular,Menlo,monospace;min-width:52px;text-align:right}.mpf select{height:34px;border-radius:9px;border:1px solid var(--line);background:var(--vidrio-2);color:var(--ink);padding:0 8px;max-width:190px;font:inherit;font-size:13px}
