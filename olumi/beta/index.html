@@ -2825,6 +2825,27 @@ html[data-fondo] body::after{content:"";position:fixed;inset:0;z-index:-1;pointe
   .sem-mp.panel{padding:0;overflow:hidden}.sem-mp .sem-p{border-bottom:1px solid var(--line-2)}
   .sem-ml{display:grid;gap:6px;padding:8px}.sem-libre{font-size:13px;color:var(--muted);padding:4px 4px 6px}
   .sem-nav .sem-tot{margin-left:0;flex-basis:100%}.sem-atr-i{max-width:100%;flex:1 1 100%}}
+/* resumen de ventas (Reportes) */
+.vres{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:12px;margin:0 0 12px}
+.vres>.panel{padding:18px 20px;min-width:0;margin:0}
+.vx-l{font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.vx-main{display:grid;gap:2px;align-content:start}
+.vx-n{font-family:var(--f-mono);font-weight:400;font-size:clamp(34px,4.2vw,54px);line-height:1.05;letter-spacing:-.05em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.vx-d{font-size:13px;color:var(--muted)}.vx-up{color:var(--ok);font-weight:600}.vx-down{color:var(--bad);font-weight:600}
+.vx-graf{position:relative;margin-top:12px;color:var(--s-gan)}.vx-graf svg{display:block;width:100%;height:130px;overflow:visible}
+.vx-pt{position:absolute;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;background:var(--s-gan);box-shadow:0 0 0 4px color-mix(in srgb,var(--s-gan) 25%,transparent)}
+.vx-ms{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));margin-top:6px;font-size:11px;color:var(--muted);text-transform:capitalize}.vx-ms span{text-align:center}.vx-ms span:first-child{text-align:left}.vx-ms span:last-child{text-align:right}.vx-ms span.on{color:var(--fg);font-weight:600}
+.vx-meta{display:grid;gap:14px;align-content:start}
+.vx-ring{display:flex;align-items:center;gap:16px}.vx-ring>div{display:grid}.vx-ring b{font-family:var(--f-mono);font-size:32px;font-weight:400;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.1}.vx-ring span{font-size:13px;color:var(--muted)}
+.vx-aro{width:30px;height:30px;transform:rotate(-90deg);flex:none}.vx-aro.big{width:104px;height:104px}
+.vx-aro circle{fill:none;stroke:var(--line);stroke-width:12}.vx-aro.big circle{stroke-width:10}.vx-aro circle.v{stroke:var(--s-gan);stroke-linecap:round}
+.vx-meta dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;margin:0}.vx-meta dt{font-size:12px;color:var(--muted)}.vx-meta dd{margin:0;font-family:var(--f-mono);font-size:15px;font-weight:500;font-variant-numeric:tabular-nums}
+.vx-eq{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:8px 16px;align-items:center}
+.vx-eq>.vx-l{grid-column:1/-1}
+.vx-v{display:flex;align-items:center;gap:10px;min-width:0;padding:8px 0}.vx-vn{display:grid;min-width:0;flex:1}.vx-vn b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vx-vn small,.vx-vm small{font-size:12px;color:var(--muted)}
+.vx-vm{display:grid;justify-items:end;font-variant-numeric:tabular-nums}.vx-vm b{font-family:var(--f-mono);font-size:14px;font-weight:500}
+.vx-mini .vx-aro circle.v{stroke:var(--fg);opacity:.85}
+@media (max-width:860px){.vres{grid-template-columns:minmax(0,1fr)}.vres>.panel{padding:16px}.vx-graf svg{height:96px}.vx-ms span:nth-child(odd):not(:last-child){visibility:hidden}.vx-aro.big{width:84px;height:84px}.vx-eq.panel{grid-template-columns:minmax(0,1fr)}.vx-vn small{white-space:normal}.vx-mini{display:none}.vx-ring b{font-size:28px}}
 </style>
 </head>
 <body>
@@ -14112,7 +14133,31 @@ document.addEventListener('drop',async e=>{const c=AGDRAG&&e.target.closest&&e.t
   const d=c.dataset.semd,p=c.dataset.semp||'',n={...a,fecha:d+'T'+((a.fecha||'').slice(11,16)||'09:00'),responsable:p||a.responsable||''};if(n.fecha===a.fecha&&n.responsable===(a.responsable||''))return;
   try{await put('actividades',id,n);D.actividades[id]=n;arrDirty();const cam=[];if(n.fecha.slice(0,10)!==(a.fecha||'').slice(0,10))cam.push('al '+cuandoTxt(n.fecha).replace(/ \d\d:\d\d$/,''));if(n.responsable!==(a.responsable||''))cam.push('a '+sinVos(n.responsable));toast('Pasada '+cam.join(' y '));sr()}catch(x){if(x&&x.code!=='loading')handleErr(x)}});
 
-window.__l59={opQueSigue,opTermo};   // para las pruebas
+/* --- Reportes → Resumen de ventas --- */
+function ventasRes(){const ops=arr('oportunidades'),C=o=>conv(o.monto,o.moneda,repMon),won=ops.filter(o=>esGan(o)&&o.ganadoEn);
+  const meses=[...Array(12)].map((_,i)=>{const k=ymAdd(i-11),l=won.filter(o=>o.ganadoEn.startsWith(k));return{k,v:sum(l,C),n:l.length}});
+  const m0=meses[11],m1=meses[10],meta=crmMeta(''),pc=meta?Math.round(m0.v*100/meta):null,open=ops.filter(isOpen);
+  const mes=open.filter(o=>(o.cierre||'').slice(0,7)===m0.k),pron=m0.v+sum(mes,o=>C(o)*n0(o.prob)/100);
+  const dif=m1.v?Math.round((m0.v-m1.v)*100/m1.v):null,dia=new Date().getDate(),ult=new Date(new Date().getFullYear(),new Date().getMonth()+1,0).getDate();
+  const max=Math.max(1,...meses.map(m=>m.v)),W=600,H=150,px=i=>Math.round(i*W/11*10)/10,py=v=>Math.round((H-8-(v/max)*(H-24))*10)/10;
+  const pts=meses.map((m,i)=>`${px(i)},${py(m.v)}`).join(' '),area=`M0,${H} L${pts.replace(/ /g,' L')} L${W},${H} Z`;
+  const vend=[...new Set(ops.map(o=>o.responsable).filter(Boolean))].map(u=>{const g=sum(won.filter(o=>o.responsable===u&&o.ganadoEn.startsWith(m0.k)),C),mt=crmMeta(u),ab=open.filter(o=>o.responsable===u);return{u,g,mt,pc:mt?Math.round(g*100/mt):null,ab:ab.length,abm:sum(ab,C)}}).sort((a,b)=>b.g-a.g||b.abm-a.abm);
+  const aro=(p,big)=>`<svg class="vx-aro${big?' big':''}" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50"/><circle class="v" cx="60" cy="60" r="50" pathLength="100" stroke-dasharray="${Math.min(100,Math.max(0,p))} 100"/></svg>`;
+  const mn=k=>mesNom(k).slice(0,3);
+  return`<section class="vres" aria-label="Resumen de ventas">
+  <div class="vx-main panel"><span class="vx-l">Ganado en ${mesNom(m0.k).toLowerCase()}</span><b class="vx-n">${money(m0.v,repMon)}</b>
+    <span class="vx-d">${dif===null?pl(m0.n,'venta cerrada','ventas cerradas'):`<span class="${dif>=0?'vx-up':'vx-down'}">${dif>=0?'▲':'▼'} ${Math.abs(dif)} %</span> contra ${mesNom(m1.k).toLowerCase()} · ${pl(m0.n,'venta','ventas')}`}</span>
+    <div class="vx-graf"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="vxg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".22"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs>
+      <path d="${area}" fill="url(#vxg)"/><polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/></svg>
+      <i class="vx-pt" style="left:${(px(11)/W*100).toFixed(2)}%;top:${(py(m0.v)/H*100).toFixed(2)}%"></i>
+      <div class="vx-ms">${meses.map((m,i)=>`<span class="${i===11?'on':''}" title="${esc(mesNom(m.k))}: ${money(m.v,repMon)} · ${pl(m.n,'venta','ventas')}">${mn(m.k)}</span>`).join('')}</div></div></div>
+  <div class="vx-meta panel">${meta?`<div class="vx-ring">${aro(pc,1)}<div><b>${pc} %</b><span>de la meta</span></div></div>
+    <dl><div><dt>Meta del mes</dt><dd>${money(meta,repMon)}</dd></div><div><dt>${m0.v>=meta?'Pasada por':'Faltan'}</dt><dd>${money(Math.abs(meta-m0.v),repMon)}</dd></div><div><dt>Pronóstico</dt><dd title="Lo ganado más lo que se espera cerrar este mes, por su probabilidad">${money(pron,repMon)}</dd></div><div><dt>Quedan</dt><dd>${pl(ult-dia,'día','días')}</dd></div></dl>`
+    :`<div class="vx-ring">${aro(0,1)}<div><b>—</b><span>sin meta</span></div></div><p class="hint" style="margin:0">Poné la meta del mes y la de cada vendedor para ver cuánto falta.</p>${isBoss()?'<button type="button" class="btn" data-act="crmaj:1">Poner la meta</button>':''}`}</div>
+  ${vend.length?`<div class="vx-eq panel"><span class="vx-l">El equipo en ${mesNom(m0.k).toLowerCase()}</span>${vend.slice(0,6).map(x=>`<div class="vx-v">${semAv(x.u)}<span class="vx-vn"><b>${esc(sinVos(x.u))}</b><small>${pl(x.ab,'abierta','abiertas')} · ${money(x.abm,repMon)} en juego</small></span><span class="vx-vm"><b>${money(x.g,repMon)}</b>${x.pc!==null?`<small>${x.pc} % de ${money(x.mt,repMon)}</small>`:''}</span>${x.pc!==null?`<span class="vx-mini">${aro(x.pc)}</span>`:''}</div>`).join('')}</div>`:''}
+  </section>`}
+{const _vr=VIEWS.reportes;VIEWS.reportes=function(){const h=_vr.apply(this,arguments);if(!arr('oportunidades').length||!canMoney())return h;const i=h.indexOf('<div class="kpis">');return i>=0?h.slice(0,i)+ventasRes()+h.slice(i):h}}
+window.__l59={opQueSigue,opTermo,ventasRes};   // para las pruebas
 /* === fin 1.59 === */
 
 
