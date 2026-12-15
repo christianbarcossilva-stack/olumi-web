@@ -1,0 +1,120 @@
+{
+ "v": 1,
+ "nombre": "Avisar cuando sale el pedido",
+ "nodos": [
+  {
+   "id": "cada",
+   "bloque": "disparo.cada",
+   "nombre": "Cada 15 minutos",
+   "x": 0,
+   "y": 0,
+   "ajustes": {
+    "cada": 15,
+    "unidad": "minutos"
+   }
+  },
+  {
+   "id": "cambios",
+   "bloque": "tienda.cambios",
+   "nombre": "Pedidos que cambiaron",
+   "x": 280,
+   "y": 0,
+   "ajustes": {
+    "estados": "enviado, listo para retirar",
+    "fuente": "ejemplo",
+    "url": "",
+    "conexion": "",
+    "guardar_en": "cambios"
+   }
+  },
+  {
+   "id": "uno",
+   "bloque": "para.cada",
+   "nombre": "Uno por uno",
+   "x": 560,
+   "y": 0,
+   "ajustes": {
+    "lista": "cambios",
+    "como": "pedido",
+    "maximo": 50
+   }
+  },
+  {
+   "id": "estado",
+   "bloque": "elegir",
+   "nombre": "¿Salió o se retira?",
+   "x": 840,
+   "y": 0,
+   "ajustes": {
+    "campo": "pedido.estado",
+    "condicion": "es",
+    "a": "enviado",
+    "b": "listo para retirar",
+    "c": "",
+    "d": ""
+   }
+  },
+  {
+   "id": "salio",
+   "bloque": "whatsapp.enviar",
+   "nombre": "Avisar que salió",
+   "x": 560,
+   "y": 200,
+   "ajustes": {
+    "instancia": "tienda",
+    "numero": "{{pedido.telefono}}",
+    "texto": "Hola {{pedido.nombre}}, tu pedido {{pedido.numero}} ya salió con {{pedido.transportista}}. Lo podés seguir acá: {{pedido.link}}",
+    "aprobar": true
+   }
+  },
+  {
+   "id": "retira",
+   "bloque": "whatsapp.enviar",
+   "nombre": "Avisar que está para retirar",
+   "x": 840,
+   "y": 200,
+   "ajustes": {
+    "instancia": "tienda",
+    "numero": "{{pedido.telefono}}",
+    "texto": "Hola {{pedido.nombre}}, tu pedido {{pedido.numero}} ya está listo para retirar en {{pedido.retiro}}.",
+    "aprobar": true
+   }
+  }
+ ],
+ "enlaces": [
+  {
+   "de": "cada",
+   "a": "cambios"
+  },
+  {
+   "de": "cambios",
+   "a": "uno",
+   "salida": "si"
+  },
+  {
+   "de": "uno",
+   "a": "estado"
+  },
+  {
+   "de": "estado",
+   "a": "salio",
+   "salida": "a"
+  },
+  {
+   "de": "estado",
+   "a": "retira",
+   "salida": "b"
+  }
+ ],
+ "notas": [
+  {
+   "id": "n1",
+   "x": 0,
+   "y": 200,
+   "texto": "Lee de la tienda de ejemplo hasta que se cargue la dirección del sistema de gestión de la empresa en «Pedidos que cambiaron». La primera vuelta solo anota los pedidos. Los avisos piden tu aprobación hasta que confíes: sacale «Pedir mi aprobación» a los dos «Avisar».",
+   "w": 420,
+   "h": 150,
+   "color": "#F0BE62"
+  }
+ ]
+}

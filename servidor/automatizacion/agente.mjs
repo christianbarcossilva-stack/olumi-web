@@ -6,6 +6,7 @@
 //   · Los módulos propios de la empresa (integraciones armadas sin código) también pueden ser herramientas del agente.
 // Qué ve la página de cada modelo y herramienta: girvo/catalogo.json → «agentes».
 import { moduloImpl } from './bloques.mjs';
+import { HERRAMIENTAS_TIENDA } from './tienda.mjs';
 
 const NO_CONTESTAR = /^\(?\s*no contestar\s*\)?\.?$/i;
 const corto = (t, n = 60) => { t = String(t ?? '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
@@ -67,6 +68,8 @@ export const HERRAMIENTAS = {
     },
     resumen: (a) => `Se lo pasó al equipo: ${corto(a.motivo, 70)}`,
   },
+  // Catálogo, precios, stock y estado de pedidos del sistema de gestión de la empresa (tienda.mjs). Solo leen.
+  ...HERRAMIENTAS_TIENDA,
 };
 
 // Un módulo propio como herramienta: la IA completa sus campos. Si el módulo cambia algo afuera (no es un GET) cuenta como efecto:
@@ -93,7 +96,7 @@ export async function correrAgente({ ctx, almacen, catalogo, agente, entrada, es
   const H = {};
   for (const [n, h] of Object.entries(cfg.herramientas || {})) {
     if (!h?.on) continue;
-    if (HERRAMIENTAS[n] && cat.herramientas[n]) H[n] = { ...HERRAMIENTAS[n], titulo: cat.herramientas[n].titulo, descripcion: cat.herramientas[n].descripcion, aprobar: !!h.aprobar };
+    if (HERRAMIENTAS[n] && cat.herramientas[n]) H[n] = { ...HERRAMIENTAS[n], titulo: cat.herramientas[n].titulo, descripcion: cat.herramientas[n].descripcion, aprobar: !!h.aprobar, ajustes: h };
     else if (n.startsWith('mod_')) { const m = await almacen.modulo(n.slice(4)); if (m) H[n] = deModulo(m, !!h.aprobar); }
   }
   const activas = Object.keys(H), herramientas = activas.map((n) => ({ nombre: n, descripcion: H[n].descripcion, parametros: H[n].parametros }));
@@ -118,6 +121,8 @@ export async function correrAgente({ ctx, almacen, catalogo, agente, entrada, es
     activas.includes('memoria_anotar') && '- Si la persona te da un dato que sirve para la próxima vez (nombre, empresa, dirección, equipos, cómo prefiere que le hablen), anotalo con memoria_anotar. Nunca anotes datos de salud, documentos, tarjetas ni contraseñas.',
     activas.includes('conocimiento_buscar') && '- Si te preguntan algo que puede estar en los documentos de la empresa, buscalo con conocimiento_buscar antes de contestar. Si no está, no lo inventes.',
     activas.includes('persona_pasar') && '- Si no podés resolverlo, es urgente o pide hablar con una persona, usá persona_pasar.',
+    activas.includes('catalogo_buscar') && '- Antes de dar un precio o decir si hay stock, buscalo con catalogo_buscar y usá exactamente lo que devuelve. Nunca inventes precios, stock ni plazos de entrega.',
+    activas.includes('pedido_estado') && '- Si preguntan por un pedido, pedí el número si no lo dio y miralo con pedido_estado. Si el pedido no es de quien escribe, decí solo el estado.',
     '- Tu respuesta final es el texto exacto que le llega a la persona. Si no conviene contestar, respondé solo: (no contestar)',
   ].filter(Boolean).join('\n\n');
 
@@ -151,7 +156,7 @@ export async function correrAgente({ ctx, almacen, catalogo, agente, entrada, es
           estado: { T, pasos, usadas, pendientes: llamadas.slice(i), aprobar: l.id } };
       }
       let res;
-      try { res = ok ? await h.hacer(c, l.args || {}) : { error: 'Esa herramienta no está disponible.' }; } catch (e) { res = { error: corto(e.message, 200) }; }
+      try { res = ok ? await h.hacer(c, l.args || {}, h.ajustes) : { error: 'Esa herramienta no está disponible.' }; } catch (e) { res = { error: corto(e.message, 200) }; }
       if (ok) usadas.push({ herramienta: l.nombre, resumen: res?.error ? `${h.titulo}: falló` : h.resumen(l.args || {}, res), ok: !res?.error });
       T.push({ rol: 'herramienta', id: l.id, nombre: l.nombre, resultado: res });
     }

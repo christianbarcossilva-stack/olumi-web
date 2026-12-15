@@ -4,6 +4,8 @@
 // Los bloques «cuando» tienen disparo(cuerpo, aj, ahora, cabeceras): arman los datos iniciales o devuelven null.
 // Los que arranca el motor por su cuenta llevan una marca: hora (a una hora), cada (cada tanto), correo (casilla), falla (otro flujo falló), flujo (lo llama otro flujo).
 
+import { BLOQUES_TIENDA } from './tienda.mjs';
+
 export const norm = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 export const dato = (d, ruta) => String(ruta || '').split('.').reduce((o, k) => (o == null || !Object.hasOwn(Object(o), k) ? undefined : o[k]), d);
 // {{a.b}} toma un dato de pasos anteriores; {{a.b|json}} lo escribe como JSON. Solo se leen datos: nunca se ejecuta nada.
@@ -491,6 +493,8 @@ export const BLOQUES = {
   'detener': {
     async correr(ctx, d, aj) { throw Object.assign(new Error(plantilla(aj.motivo, d).trim().slice(0, 300) || 'se detuvo a propósito'), { sinReintento: true }); },
   },
+  // Catálogo, pedidos y avisos de envío desde el sistema de gestión de la empresa (tienda.mjs).
+  ...BLOQUES_TIENDA,
 };
 
 // Módulos propios: integraciones que se arman desde la página (como los nodos de n8n), sin escribir código.

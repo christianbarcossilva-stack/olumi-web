@@ -26,7 +26,13 @@ const leerJSON = (u) => JSON.parse(readFileSync(u, 'utf8'));
 export function cargarDefiniciones() {
   const dir = new URL('../../girvo/plantillas/', import.meta.url), plantillas = {};
   for (const f of readdirSync(dir).filter((f) => f.endsWith('.json'))) plantillas[f.slice(0, -5)] = leerJSON(new URL(f, dir));
-  return { catalogo: leerJSON(new URL('../../girvo/catalogo.json', import.meta.url)), plantillas };
+  return { catalogo: sumarCatalogo(leerJSON(new URL('../../girvo/catalogo.json', import.meta.url)), leerJSON(new URL('../../girvo/catalogo-nuevo.json', import.meta.url))), plantillas };
+}
+// Lo nuevo (girvo/catalogo-nuevo.json: bloques, herramientas y plantillas que la página muestra solo con «Probar lo nuevo» prendido).
+// El motor los conoce siempre: no cambian nada de lo que ya funciona hasta que un flujo o un agente los usa.
+export function sumarCatalogo(c, n = {}) {
+  return { ...c, bloques: { ...c.bloques, ...n.bloques }, iconos: { ...c.iconos, ...n.iconos }, grupos: { ...c.grupos, ...n.grupos }, plantillas: [...(c.plantillas || []), ...(n.plantillas || [])],
+    agentes: { ...c.agentes, herramientas: { ...c.agentes?.herramientas, ...n.agentes?.herramientas }, plantillas: [...(c.agentes?.plantillas || []), ...(n.agentes?.plantillas || [])] } };
 }
 
 // Lo que se guarda de los datos en cada paso, para verlo en la página: sin audios y con los textos largos recortados.

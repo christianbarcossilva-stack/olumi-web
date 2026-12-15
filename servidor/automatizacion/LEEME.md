@@ -12,11 +12,12 @@ todo se guarda en la base propia (tablas `auto_*`). Multiempresa: cada flujo, ag
 | `agente.mjs` | Agentes: instrucciones, modelos con respaldo, herramientas (también los módulos propios), memoria por persona, conocimiento, aprobaciones. |
 | `piezas.mjs` | IA, audio a texto, WhatsApp (Evolution), Olumi y pedidos web (nunca a direcciones internas). |
 | `correo.mjs` | Leer una casilla (IMAP con TLS). Solo lee: no marca, no mueve, no borra. |
+| `tienda.mjs` | El sistema de gestión de la empresa (ERP, tienda en línea): catálogo con precio y stock, estado de un pedido y pedidos que cambiaron. Solo lee (GET). Trae una tienda de ejemplo inventada para probar sin conectar nada. Bloques `tienda.*` y herramientas `catalogo_buscar` y `pedido_estado`. |
 | `conexiones.mjs` | Probar cada conexión y decir en palabras qué hacer cuando algo falla. |
 | `almacen.mjs` | Dónde guarda: la base (producción) o memoria (pruebas). Cifrado de claves. |
 | `esquema.sql` | Tablas y funciones. Se puede aplicar las veces que haga falta; los permisos van todos juntos al final. |
 | `importar-n8n.mjs` | Informe para pasar un flujo de n8n (la lógica está en `girvo/importar-n8n.js`, que también usa la página). |
-| `prueba/` | 61 pruebas sin red: `node --test servidor/automatizacion/prueba/*.test.mjs` |
+| `prueba/` | 68 pruebas sin red: `node --test servidor/automatizacion/prueba/*.test.mjs` |
 
 ## Cómo funciona
 
@@ -39,6 +40,12 @@ curl -fsSL https://raw.githubusercontent.com/christianbarcossilva-stack/olumi-we
 
 Aplica el esquema (todo o nada), baja el código, arranca el contenedor `girvo` en 127.0.0.1:5700 y deja el respaldo de cada noche.
 No pisa claves ni datos. Hay que volver a correrlo cuando cambian el motor o los bloques.
+
+## Lo nuevo (15/12), detrás de «Probar lo nuevo»
+
+Lo que suma `girvo/catalogo-nuevo.json` (bloques del sistema de gestión, herramientas de catálogo y pedidos, plantillas «Atención con catálogo»,
+«Avisar cuando sale el pedido» y el agente «Atención y ventas») el motor lo conoce siempre; la página lo muestra solo con `?nuevo=1`.
+No cambia nada de lo que ya funciona hasta que un flujo o un agente lo usa.
 
 ## Lo que todavía no hace
 

@@ -1,0 +1,137 @@
+{
+ "v": 1,
+ "nombre": "Atención con catálogo por WhatsApp",
+ "nodos": [
+  {
+   "id": "entra",
+   "bloque": "whatsapp.entra",
+   "nombre": "Llega un WhatsApp",
+   "x": 0,
+   "y": 0,
+   "ajustes": {
+    "instancia": "tienda"
+   }
+  },
+  {
+   "id": "filtro",
+   "bloque": "contactos.filtrar",
+   "nombre": "Filtrar contactos",
+   "x": 280,
+   "y": 0,
+   "ajustes": {
+    "bloqueados": {},
+    "familia": true
+   }
+  },
+  {
+   "id": "audio",
+   "bloque": "audio.texto",
+   "nombre": "Audio a texto",
+   "x": 560,
+   "y": 0,
+   "ajustes": {
+    "idioma": "es"
+   }
+  },
+  {
+   "id": "esperar",
+   "bloque": "esperar",
+   "nombre": "Esperar que termine de escribir",
+   "x": 840,
+   "y": 0,
+   "ajustes": {}
+  },
+  {
+   "id": "charla",
+   "bloque": "whatsapp.charla",
+   "nombre": "Leer la charla",
+   "x": 0,
+   "y": 200,
+   "ajustes": {
+    "mensajes": 40
+   }
+  },
+  {
+   "id": "agente",
+   "bloque": "ia.agente",
+   "nombre": "Agente de atención",
+   "x": 280,
+   "y": 200,
+   "ajustes": {
+    "agente": "",
+    "mensaje": "{{nuevos}}",
+    "contexto": "CHARLA DE WHATSAPP:\n{{charla}}",
+    "contacto": "{{de}}",
+    "nombre": "{{nombre}}",
+    "guardar_en": "agente"
+   }
+  },
+  {
+   "id": "frenos",
+   "bloque": "whatsapp.frenos",
+   "nombre": "¿Le contestamos?",
+   "x": 560,
+   "y": 200,
+   "ajustes": {
+    "horas": 0,
+    "respetar_parar": true
+   }
+  },
+  {
+   "id": "responder",
+   "bloque": "whatsapp.responder",
+   "nombre": "Responder",
+   "x": 840,
+   "y": 200,
+   "ajustes": {
+    "texto": "{{agente.respuesta}}",
+    "respaldo": "",
+    "preguntar_falta": false,
+    "preguntar_empresa": false,
+    "aprobar": true
+   }
+  }
+ ],
+ "enlaces": [
+  {
+   "de": "entra",
+   "a": "filtro"
+  },
+  {
+   "de": "filtro",
+   "a": "audio"
+  },
+  {
+   "de": "audio",
+   "a": "esperar"
+  },
+  {
+   "de": "esperar",
+   "a": "charla"
+  },
+  {
+   "de": "charla",
+   "a": "agente"
+  },
+  {
+   "de": "agente",
+   "a": "frenos"
+  },
+  {
+   "de": "frenos",
+   "a": "responder",
+   "salida": "si"
+  }
+ ],
+ "notas": [
+  {
+   "id": "n1",
+   "x": 1120,
+   "y": 0,
+   "texto": "Elegí en «Agente de atención» un agente creado desde «Atención y ventas de una tienda»: busca precio y stock en el catálogo y mira pedidos. «Filtrar contactos» corta antes a la familia y a los números protegidos: de esos no se guarda nada. Instagram entra por el mismo camino cuando se conecte la cuenta de Meta (falta).",
+   "w": 300,
+   "h": 190,
+   "color": "#5EEAD4"
+  }
+ ]
+}

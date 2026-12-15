@@ -1,0 +1,290 @@
+{
+ "v": 1,
+ "nota": "Lo nuevo del 15/12. La página lo muestra solo con «Probar lo nuevo» prendido (?nuevo=1). El motor lo conoce siempre (motor.mjs → sumarCatalogo).",
+ "grupos": {
+  "tienda": {
+   "t": "Sistema de gestión",
+   "c": "#5EEAD4"
+  }
+ },
+ "iconos": {
+  "caja": "<path d=\"M4 8l8-4 8 4v8l-8 4-8-4z\"/><path d=\"M4 8l8 4 8-4M12 12v8\"/>",
+  "camion": "<path d=\"M3 7h11v9H3zM14 10h4l3 3v3h-7\"/><circle cx=\"7\" cy=\"17.5\" r=\"1.8\"/><circle cx=\"17\" cy=\"17.5\" r=\"1.8\"/>"
+ },
+ "bloques": {
+  "tienda.buscar": {
+   "titulo": "Buscar en el catálogo",
+   "categoria": "hacer",
+   "grupo": "tienda",
+   "icono": "caja",
+   "salidas": [
+    "si",
+    "no"
+   ],
+   "ayuda": "Busca productos en el sistema de gestión de la empresa (ERP, tienda en línea) con su precio y su stock. Deja la lista en {{catalogo}} y un texto listo para pasarle al agente en {{catalogo_texto}}. «Sí» si encontró algo. Solo lee.",
+   "campos": [
+    {
+     "k": "buscar",
+     "l": "Qué buscar",
+     "t": "texto",
+     "d": "{{nuevos}}"
+    },
+    {
+     "k": "maximo",
+     "l": "Como mucho (productos)",
+     "t": "numero",
+     "d": 5
+    },
+    {
+     "k": "fuente",
+     "l": "De dónde lee",
+     "t": "elegir",
+     "d": "ejemplo",
+     "o": [
+      [
+       "ejemplo",
+       "Tienda de ejemplo (datos inventados, para probar)"
+      ],
+      [
+       "api",
+       "El sistema de gestión de la empresa (por internet, solo lee)"
+      ]
+     ]
+    },
+    {
+     "k": "url",
+     "l": "Dirección del sistema (https://…), si lee del sistema",
+     "t": "texto",
+     "d": ""
+    },
+    {
+     "k": "conexion",
+     "l": "Clave en Conexiones (si el sistema la pide)",
+     "t": "texto",
+     "d": ""
+    },
+    {
+     "k": "guardar_en",
+     "l": "Guardar como",
+     "t": "texto",
+     "d": "catalogo"
+    }
+   ],
+   "da": [
+    "{guardar_en}",
+    "{guardar_en}_texto"
+   ]
+  },
+  "tienda.pedido": {
+   "titulo": "Estado de un pedido",
+   "categoria": "hacer",
+   "grupo": "tienda",
+   "icono": "caja",
+   "salidas": [
+    "si",
+    "no"
+   ],
+   "ayuda": "Mira en el sistema de gestión cómo está un pedido: estado, envío y seguimiento. Queda en {{pedido}} ({{pedido.estado}}, {{pedido.seguimiento}}…). «Sí» si lo encontró. Solo lee.",
+   "campos": [
+    {
+     "k": "numero",
+     "l": "Número de pedido",
+     "t": "texto",
+     "d": "{{numero}}"
+    },
+    {
+     "k": "fuente",
+     "l": "De dónde lee",
+     "t": "elegir",
+     "d": "ejemplo",
+     "o": [
+      [
+       "ejemplo",
+       "Tienda de ejemplo (datos inventados, para probar)"
+      ],
+      [
+       "api",
+       "El sistema de gestión de la empresa (por internet, solo lee)"
+      ]
+     ]
+    },
+    {
+     "k": "url",
+     "l": "Dirección del sistema (https://…), si lee del sistema",
+     "t": "texto",
+     "d": ""
+    },
+    {
+     "k": "conexion",
+     "l": "Clave en Conexiones (si el sistema la pide)",
+     "t": "texto",
+     "d": ""
+    },
+    {
+     "k": "guardar_en",
+     "l": "Guardar como",
+     "t": "texto",
+     "d": "pedido"
+    }
+   ],
+   "da": [
+    "{guardar_en}.estado",
+    "{guardar_en}.cliente",
+    "{guardar_en}.telefono",
+    "{guardar_en}.seguimiento",
+    "{guardar_en}.link"
+   ]
+  },
+  "tienda.cambios": {
+   "titulo": "Pedidos que cambiaron",
+   "categoria": "decidir",
+   "grupo": "tienda",
+   "icono": "camion",
+   "salidas": [
+    "si",
+    "no"
+   ],
+   "ayuda": "Mira los pedidos del sistema de gestión y deja en {{cambios}} los que pasaron a uno de los estados que elijas desde la vuelta anterior (por ejemplo «enviado»). La primera vez solo anota, así no le avisa de golpe a todos los clientes. Va bien después de «Cada tanto» y antes de «Para cada uno».",
+   "campos": [
+    {
+     "k": "estados",
+     "l": "Avisar cuando pasan a (separados por coma; vacío = cualquier cambio)",
+     "t": "texto",
+     "d": "enviado, listo para retirar"
+    },
+    {
+     "k": "fuente",
+     "l": "De dónde lee",
+     "t": "elegir",
+     "d": "ejemplo",
+     "o": [
+      [
+       "ejemplo",
+       "Tienda de ejemplo (datos inventados, para probar)"
+      ],
+      [
+       "api",
+       "El sistema de gestión de la empresa (por internet, solo lee)"
+      ]
+     ]
+    },
+    {
+     "k": "url",
+     "l": "Dirección del sistema (https://…), si lee del sistema",
+     "t": "texto",
+     "d": ""
+    },
+    {
+     "k": "conexion",
+     "l": "Clave en Conexiones (si el sistema la pide)",
+     "t": "texto",
+     "d": ""
+    },
+    {
+     "k": "guardar_en",
+     "l": "Guardar la lista como",
+     "t": "texto",
+     "d": "cambios"
+    }
+   ],
+   "da": [
+    "{guardar_en}"
+   ]
+  }
+ },
+ "plantillas": [
+  {
+   "id": "atencion-tienda",
+   "nombre": "Atención con catálogo por WhatsApp",
+   "descripcion": "Un agente contesta consultas de productos con el precio y el stock del sistema de gestión, mira pedidos y pasa a una persona lo que no puede resolver. La familia nunca la contesta. Cada respuesta espera tu aprobación hasta que confíes en él.",
+   "b": "tienda.buscar"
+  },
+  {
+   "id": "avisos-envio",
+   "nombre": "Avisar cuando sale el pedido",
+   "descripcion": "Cada 15 minutos mira los pedidos del sistema de gestión y le escribe al cliente cuando su pedido sale o está listo para retirar, con el seguimiento.",
+   "b": "tienda.cambios"
+  }
+ ],
+ "agentes": {
+  "herramientas": {
+   "catalogo_buscar": {
+    "titulo": "Buscar en el catálogo",
+    "efecto": false,
+    "fuente": true,
+    "descripcion": "Busca productos en el catálogo de la empresa con su precio y su stock. Usala siempre antes de dar un precio o decir si hay.",
+    "ayuda": "Productos, precios y stock del sistema de gestión de la empresa (o de la tienda de ejemplo)."
+   },
+   "pedido_estado": {
+    "titulo": "Ver cómo está un pedido",
+    "efecto": false,
+    "fuente": true,
+    "descripcion": "Busca un pedido por su número en el sistema de gestión: estado, envío y seguimiento.",
+    "ayuda": "Si el pedido no es del número que escribe, solo dice el estado."
+   }
+  },
+  "plantillas": [
+   {
+    "id": "atencion",
+    "nombre": "Atención y ventas de una tienda",
+    "descripcion": "Contesta consultas de productos con precio y stock reales, dice cómo va un pedido y pasa a una persona lo que no puede resolver.",
+    "config": {
+     "instrucciones": "Sos quien atiende los mensajes de la tienda. Contestás consultas de productos, precios, stock y pedidos.\n\nCómo escribís:\n- Como una persona en WhatsApp: 1 o 2 renglones, voseo y el tono del cliente. Si escribe corto, contestá corto.\n- Sin listas largas, sin menús, sin firma y sin frases de folleto («a la brevedad», «estimado», «su solicitud», «gracias por comunicarte»).\n- Una sola pregunta por mensaje como mucho.\n\nQué hacés:\n- Antes de dar un precio o decir si hay stock, buscalo en el catálogo. Decí el precio tal cual lo devuelve, con su moneda. Si no hay stock y se sabe cuándo llega, decilo.\n- Si preguntan por un pedido, pedí el número si no lo dio y miralo.\n- Si quiere comprar, reservar, pagar, pide un descuento o algo que el catálogo no tiene, pasáselo al equipo y decile que lo contactan enseguida, sin prometer hora.\n- Nunca inventes precios, stock, plazos ni promociones.\n- Si te preguntan si sos un bot, decí la verdad: sos el asistente de la tienda y, si quiere, lo atiende una persona.\n- Si lo último es «ok», «gracias», «dale» o un saludo de cierre, no contestes.\n- Si es algo personal o no es de la tienda, no contestes y pasáselo al equipo.",
+     "modelos": [
+      "claude:claude-haiku-5-5",
+      "groq:openai/gpt-oss-120b"
+     ],
+     "temperatura": 0.3,
+     "pasos": 5,
+     "tope_usd": 10,
+     "memoria": {
+      "charla": 12,
+      "persona": true,
+      "conocimiento": true
+     },
+     "herramientas": {
+      "catalogo_buscar": {
+       "on": true,
+       "fuente": "ejemplo"
+      },
+      "pedido_estado": {
+       "on": true,
+       "fuente": "ejemplo"
+      },
+      "memoria_anotar": {
+       "on": true
+      },
+      "conocimiento_buscar": {
+       "on": true
+      },
+      "persona_pasar": {
+       "on": true
+      }
+     },
+     "pruebas": [
+      {
+       "mensaje": "Hola, ¿tienen generador de 2200?",
+       "contesta": "si",
+       "contiene": "18.990",
+       "herramienta": "catalogo_buscar"
+      },
+      {
+       "mensaje": "¿Cómo va mi pedido 10422?",
+       "contesta": "si",
+       "herramienta": "pedido_estado"
+      },
+      {
+       "mensaje": "Quiero comprar la carpa de techo para 4, ¿me la reservan?",
+       "contesta": "si",
+       "herramienta": "persona_pasar"
+      },
+      {
+       "mensaje": "gracias!",
+       "contesta": "no"
+      }
+     ]
+    }
+   }
+  ]
+ }
+}
