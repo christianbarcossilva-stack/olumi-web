@@ -393,3 +393,7 @@ html.inspector canvas.lleva{cursor:grabbing}
 .ins-tabmenu button:hover{background:var(--ifill)}
 @media (max-width:759px){.ins-mas,.ins-tabmenu{display:none!important}}
 .msw.mlimp{gap:10px;padding-bottom:6px;margin-bottom:4px;border-bottom:1px solid var(--line)}.msw.mlimp>span{min-width:0;line-height:1.25}.msw.mlimp small{display:block;font-size:11px;font-weight:400;color:var(--muted);margin-top:2px}
+#musarb{position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:7;display:inline-flex;align-items:center;gap:8px;min-height:52px;max-width:min(62vw,260px);padding:0 18px 0 14px;border-radius:999px;border:1px solid var(--line);font:600 15px/1.2 inherit;color:var(--ink);touch-action:manipulation;box-shadow:0 6px 22px rgba(0,0,0,.18)}
+#musarb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#musarb svg{flex:none}
+#musarb:active{transform:scale(.97)}
+body.paseo-pausa #musarb,html.editando body.paseando #musarb,body:not(.paseando) #musarb{display:none!important}
