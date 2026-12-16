@@ -637,7 +637,8 @@ export async function abrirMaqueta(o) {
   // equipo adosado a una columna de luz: va sin poste propio, mirando hacia afuera; cada uno nuevo queda un cuarto de vuelta más allá, y se mueve con la columna
   function adosar(col, t) { const ya = E.piezas.filter(q => !q.pts && TIPOS[q.t] && TIPOS[q.t].equipo && Math.hypot((q.x || 0) - (col.x || 0), (q.z || 0) - (col.z || 0)) < 1.6).length, r = (col.r || 0) + ya * Math.PI / 2, H = { ...TIPOS.columna.def, ...col }.alto;
     const c = { ...TIPOS[t].def, t, id: nuevoId(t), x: Math.round(((col.x || 0) + Math.sin(r) * 0.3) * 100) / 100, z: Math.round(((col.z || 0) + Math.cos(r) * 0.3) * 100) / 100, r, montaje: 'pared', y: Math.max(3, Math.round((Math.min(H - 1.5, t === 'camara' ? 8 : 7) - ya * 0.6) * 10) / 10) }; E.piezas.push(c); rehacer(c); elegir(c); cambio(); toast('Quedó adosado a la columna. Se gira con la manija celeste.'); }
-  function duplicar() { if (!SEL) return; const c = JSON.parse(JSON.stringify(SEL)); c.id = nuevoId(c.t); delete c.uid; delete c.doc; if (c.pts) c.pts = c.pts.map(q => [q[0] + 4, q[1] + 4, ...q.slice(2)]); else { c.x = (c.x || 0) + 4; c.z = (c.z || 0) + 4; } E.piezas.push(c); rehacer(c); elegir(c); cambio(); }
+  // (16/12) duplicar una pieza sola hace lo mismo que con un grupo: busca lugar libre al lado y mira «No entra ahí» (Ctrl+Alt+D la pone igual, encimada)
+  function duplicar(forzar) { if (!SEL) return; const r = duplicarGrupo([SEL], !!forzar, true); if (Array.isArray(r) && r.length === 1) { soltarMulti(); elegir(r[0]); } }
   // copiar una planta entera a otra vacía (Los Sims, pedido del 21/11 y del 28/11): paredes, recintos, puertas, ventanas, escaleras y muebles, con las puertas otra vez en su pared.
   // No copia equipos, racks ni nada que esté en la documentación, ni el plano de esa planta.
   // solo lo que es de una planta: un galpón o un edificio entero no se copia (son el edificio), las puertas con control de acceso tampoco (son equipos)
@@ -694,12 +695,12 @@ export async function abrirMaqueta(o) {
     tRojo = setTimeout(() => { rojoG.visible = false; canvas.classList.remove('noentra'); motor.dirty = true; }, 1800); }
   const avisoNoEntra = (mal, que, t) => toast(`${J.msj(mal)} ${que}${motor.tactil ? ' (Ajustes › «Dejar encimar cosas» lo permite)' : `, o Ctrl+Alt+${t} lo ubica igual`}.`, 5000);
   // duplicar: al lado (4 m en diagonal, como siempre); si ahí no entra, prueba pegado a la derecha, adelante, a la izquierda y atrás del grupo (y un poco más lejos)
-  function duplicarGrupo(L, forzar) { let a = Infinity, b = -Infinity, c = Infinity, d = -Infinity; for (const q of L) for (const k of (q.pts || [[q.x || 0, q.z || 0]])) { a = Math.min(a, k[0]); b = Math.max(b, k[0]); c = Math.min(c, k[1]); d = Math.max(d, k[1]); }
+  function duplicarGrupo(L, forzar, uno) { let a = Infinity, b = -Infinity, c = Infinity, d = -Infinity; for (const q of L) for (const k of (q.pts || [[q.x || 0, q.z || 0]])) { a = Math.min(a, k[0]); b = Math.max(b, k[0]); c = Math.min(c, k[1]); d = Math.max(d, k[1]); }
     const B0 = new THREE.Box3(); for (const q of L) { const g = objs.get(q.id); if (g) B0.expandByObject(g); } if (!B0.isEmpty()) { a = Math.min(a, B0.min.x); b = Math.max(b, B0.max.x); c = Math.min(c, B0.min.z); d = Math.max(d, B0.max.z); }   // lo que ocupa de verdad (un semirremolque es un punto de 12 m)
     const w = Math.ceil(b - a + 1), f = Math.ceil(d - c + 1), lados = [[4, 4], [w, 0], [0, f], [-w, 0], [0, -f], [2 * w, 0], [0, 2 * f], [-2 * w, 0], [0, -2 * f]]; let r = null;
     for (const [dx, dz] of forzar ? [lados[0]] : lados) { r = clonarGrupo(L, dx, dz, { forzar, prueba: true }); if (Array.isArray(r)) break; }
-    if (!Array.isArray(r)) { rojoGrupo(new THREE.Box3(new THREE.Vector3(a + 4, 0, c + 4), new THREE.Vector3(b + 4, 2.5, d + 4))); avisoNoEntra(r.mal, 'No hay lugar libre al lado del grupo', 'D'); return; }
-    toast(`${r.length} piezas duplicadas al lado${forzar && chocaGrupo(r) ? ', encimadas (Alt)' : ''} · Ctrl+Z para volver`); }
+    if (!Array.isArray(r)) { rojoGrupo(new THREE.Box3(new THREE.Vector3(a + 4, 0, c + 4), new THREE.Vector3(b + 4, 2.5, d + 4))); avisoNoEntra(r.mal, uno ? 'No hay lugar libre al lado' : 'No hay lugar libre al lado del grupo', 'D'); return r; }
+    toast(uno ? `Duplicada al lado${forzar && chocaGrupo(r) ? ', encimada (Alt)' : ''} · Ctrl+Z para volver` : `${r.length} piezas duplicadas al lado${forzar && chocaGrupo(r) ? ', encimadas (Alt)' : ''} · Ctrl+Z para volver`); return r; }
   let copiaG = null;
   function copiarGrupo(L) { copiaG = JSON.stringify({ c: cajaGrupo(L), L }); copia = null; toast(`${L.length} piezas copiadas · Ctrl+V las pega donde está el puntero`); }
   // pegar: el centro del grupo va al punto del piso bajo el puntero (o al lado del original, si el puntero no está en la maqueta)
@@ -1094,7 +1095,7 @@ export async function abrirMaqueta(o) {
     { const G = grupo(); if (G && !ED.colocar && !ED.linea) { if (mod && kc === 'd') { e.preventDefault(); duplicarGrupo(G, e.altKey); return; } if (mod && k === 'c') { e.preventDefault(); copiarGrupo(G); return; }
       if (!mod && (k === 'delete' || k === 'backspace')) { e.preventDefault(); sacarGrupo(G); return; } const gg = mod ? 0 : k === ',' ? -Math.PI / 4 : k === '.' ? Math.PI / 4 : k === 'r' ? Math.PI / 2 : 0; if (gg) { girarGrupo(G, gg); return; } } }
     if (mod && kc === 'v' && copiaG && !ED.colocar && !ED.linea) { e.preventDefault(); pegarGrupo(puntoPtr.x, puntoPtr.y, e.altKey); return; }
-    if (mod && k === 'z') { e.preventDefault(); volver(e.shiftKey ? redo : undo, e.shiftKey ? undo : redo); return; } if (mod && k === 'y') { e.preventDefault(); volver(redo, undo); return; } if (mod && k === 'd') { e.preventDefault(); duplicar(); return; }
+    if (mod && k === 'z') { e.preventDefault(); volver(e.shiftKey ? redo : undo, e.shiftKey ? undo : redo); return; } if (mod && k === 'y') { e.preventDefault(); volver(redo, undo); return; } if (mod && kc === 'd') { e.preventDefault(); duplicar(e.altKey); return; }
     if (mod && k === 'c' && SEL) { copia = JSON.stringify(SEL); copiaG = null; toast('Copiado · Ctrl+V lo ubica'); return; } if (mod && k === 'v' && copia) { e.preventDefault(); pegarCopia(); return; }
     if (mod) return; if (CON.tecla(e, k)) return;
     if (k === 'tab' || k === 'i') { e.preventDefault(); catalogo($('#mcat').hidden); return; }
