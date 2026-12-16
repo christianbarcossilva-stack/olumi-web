@@ -50,6 +50,11 @@ body.qs-on .qs{transform:none;visibility:visible;box-shadow:0 30px 80px -20px rg
 .qs-yo{align-self:flex-end;max-width:85%;padding:8px 12px;border-radius:14px 14px 4px 14px;background:color-mix(in srgb,var(--acc) 18%,transparent);font-size:14px}
 .qs-items{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .qs-items a{display:grid;grid-template-columns:8px 1fr 16px;gap:10px;align-items:center;padding:10px 10px 10px 12px;border-radius:12px;background:var(--field);border:1px solid var(--line);text-decoration:none;color:inherit;font-size:13.5px;line-height:1.35}
+.qs-items button,.qs-items .qs-dato{display:grid;grid-template-columns:8px 1fr 16px;gap:10px;align-items:center;width:100%;padding:10px 10px 10px 12px;border-radius:12px;background:var(--field);border:1px solid var(--line);color:inherit;font:inherit;font-size:13.5px;line-height:1.35;text-align:left;cursor:pointer}
+.qs-items .qs-dato{grid-template-columns:8px 1fr;cursor:default}
+.qs-items button:hover{border-color:color-mix(in srgb,var(--c) 45%,transparent)}
+.qs-el .qs-pie2{margin:8px 0 0;font-size:12.5px;color:var(--muted);line-height:1.45}
+.qs-el .qs-pie2 small{font-size:11.5px}
 .qs-items a:hover{border-color:color-mix(in srgb,var(--c) 45%,transparent)}
 .qs-items i{width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 22%,transparent)}
 .qs-items svg{width:16px;height:16px;fill:none;stroke:var(--muted);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}

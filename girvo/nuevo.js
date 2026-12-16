@@ -144,9 +144,29 @@ const Nuevo = (() => {
   // Un panel escondido al costado derecho (como el asistente del panel de Hostinger). Arma la lista de lo que conviene hacer ahora con lo que
   // ya sabe la página, y entiende órdenes cortas. No usa IA: no gasta y no se equivoca de flujo; lo que cambia algo pide confirmación.
   const Q = { msgs: [], abierto: false };
+  // Los avisos del vigía del servidor (ut-vigia: la web, las apps, la base, los respaldos, el candado). Los deja en la base después de cada
+  // vuelta (propuesta vigia-1612.sql). Sin esa función, o si no hay nada caído, el panel no dice nada del servidor.
+  const V = { d: null, t: 0 };
+  async function cargarVigia() {
+    if (Date.now() - V.t < 60e3) return;
+    V.t = Date.now();
+    try { const r = await Promise.race([sb.rpc('auto_vigia_ver'), new Promise(ok => setTimeout(() => ok({ error: 'tarda' }), 4000))]); V.d = r.error ? null : r.data || null; } catch { V.d = null; }
+  }
+  const diaUY = ms => new Date(ms).toLocaleDateString('en-CA', { timeZone: 'America/Montevideo' });
+  const horaDe = s => { const ms = s * 1000, h = new Date(ms).toLocaleTimeString('es-UY', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Montevideo' });
+    return diaUY(ms) === diaUY(Date.now()) ? 'las ' + h : diaUY(ms) === diaUY(Date.now() - 864e5) ? 'ayer ' + h : new Date(ms).toLocaleDateString('es-UY', { day: 'numeric', month: 'numeric', timeZone: 'America/Montevideo' }) + ' ' + h; };
+  const vigiaCallado = () => V.d?.visto && Date.now() - Date.parse(V.d.visto) > 20 * 60e3;
+  function avisosVigia() {
+    const L = [];
+    if (!V.d) return L;
+    for (const f of (V.d.fallando || []).slice(0, 6)) L.push({ t: `Servidor · ${f.que}: ${f.falla}${f.desde ? ` (desde ${horaDe(f.desde)})` : ''}`, c: 'var(--deny)', chip: 'servidor' });
+    if (vigiaCallado()) L.push({ t: `El vigía del servidor no mira desde hace ${hace(V.d.visto).replace(/^hace /, '')}`, c: 'var(--warn)', chip: 'servidor' });
+    return L;
+  }
   function pendientes() {
     const d = S.d, L = [];
     if (!d) return L;
+    L.push(...avisosVigia());
     if (!vivo()) L.push({ t: d.motor ? 'El motor no da señal: revisá el servidor' : 'Falta instalar el motor en el servidor', c: 'var(--deny)', ir: '#' });
     if (d.aprobaciones?.length) L.push({ t: `${d.aprobaciones.length === 1 ? 'Hay algo que espera' : `Hay ${d.aprobaciones.length} cosas que esperan`} tu aprobación`, c: 'var(--warn)', ir: '#' });
     if (d.conexiones_rotas) L.push({ t: d.conexiones_rotas === 1 ? 'Una conexión dejó de andar' : `${d.conexiones_rotas} conexiones dejaron de andar`, c: 'var(--deny)', ir: '#conexiones' });
@@ -158,7 +178,46 @@ const Nuevo = (() => {
     for (const f of d.flujos.filter(f => f.prendido && f.modo !== 'real' && !f.archivado && f.hoy >= 3 && !f.errores).slice(0, 3)) L.push({ t: `«${f.nombre}» anduvo bien en prueba (${f.hoy} en 24 h): mirá qué habría hecho y pasalo a funcionando`, c: 'var(--pass)', ir: '#flujo=' + f.id });
     return L;
   }
-  const AYUDA = ['qué sigue', 'errores', 'horas ahorradas', 'aprobaciones', 'abrí <flujo o agente>', 'apagá <flujo>', 'prendé <flujo>', 'nuevo flujo', 'nuevo agente'];
+  const AYUDA = ['qué sigue', 'errores', 'horas ahorradas', 'aprobaciones', 'servidor', 'gasto de IA', 'qué está apagado', 'qué está en prueba', 'sin publicar', 'cola', 'motor', 'conexiones',
+    'abrí <flujo o agente>', 'apagá <flujo>', 'prendé <flujo>', 'pasá <flujo> a funcionando', 'pasá <flujo> a prueba', 'nuevo flujo', 'nuevo agente'];
+  const vivos = () => (S.d.flujos || []).filter(f => !f.archivado);
+  const lista = (L, max = 6) => L.slice(0, max);
+  // Órdenes cortas que solo cuentan cómo está algo (no cambian nada).
+  function consulta(t) {
+    const d = S.d;
+    if (/servidor|vigia|esta todo (andando|bien)|anda todo|se cayo algo/.test(t)) {
+      if (!V.d) return { t: 'Todavía no tengo los avisos del vigía del servidor (falta conectarlo con la base: propuesta vigia-1612.sql). Para mirarlo a mano: consola del servidor → <b>ut vigia</b>.' };
+      const F = V.d.fallando || [], h = (V.d.historia || []).slice(-3).reverse();
+      const pie = h.length ? `<br><small>Lo último: ${h.map(esc).join(' · ')}</small>` : '';
+      if (vigiaCallado()) return { t: `El vigía no mira desde hace ${esc(hace(V.d.visto).replace(/^hace /, ''))}: puede que el servidor esté apagado o que se haya parado su reloj. En la consola del servidor: <b>ut vigia instalar</b>.${pie}` };
+      if (!F.length) return { t: `El vigía miró ${esc(hace(V.d.visto))}: todo anda (la web, las apps, la base, los respaldos y el candado).${pie}` };
+      return { t: `El vigía dice que ${F.length === 1 ? 'hay algo caído' : `hay ${F.length} cosas caídas`}:`, items: F.map(f => ({ t: `${f.que}: ${f.falla}${f.desde ? ` (desde ${horaDe(f.desde)})` : ''}`, c: 'var(--deny)' })),
+        pie: `Qué hacer: entrá a la consola del servidor (Hostinger, «Consola web») y escribí <b>ut revisar</b>. Ahí dice qué falta.${pie}` };
+    }
+    if (/gast|plata de (la )?ia|cuanto (va|vamos|llevamos)/.test(t)) {
+      const G = (d.gasto || []).filter(g => g.usd > 0 || g.tope).sort((a, b) => b.usd - a.usd);
+      if (!G.length) return { t: 'Este mes todavía no se gastó nada de IA.' };
+      const tot = G.reduce((a, g) => a + Number(g.usd || 0), 0);
+      return { t: `Este mes van ${usd(tot)} de IA:`, items: lista(G).map(g => ({ t: `${g.empresa}: ${usd(g.usd)}${g.tope ? ` de ${usd(g.tope)} (${Math.round(g.usd / g.tope * 100)} %)` : ''}`, c: g.tope && g.usd / g.tope >= 0.75 ? 'var(--warn)' : 'var(--pass)' })) };
+    }
+    if (/apagad/.test(t)) {
+      const L = vivos().filter(f => !f.prendido);
+      return L.length ? { t: `${L.length === 1 ? 'Hay un flujo apagado' : `Hay ${L.length} flujos apagados`}. ¿Prendo alguno?`, chips: lista(L, 5).map(f => 'prendé ' + f.nombre) } : { t: 'No hay flujos apagados.' };
+    }
+    if (/en prueba|sombra/.test(t)) {
+      const L = vivos().filter(f => f.prendido && f.modo !== 'real');
+      return L.length ? { t: `${L.length === 1 ? 'Un flujo está' : `${L.length} flujos están`} en prueba (${L.length === 1 ? 'hace' : 'hacen'} todo menos mandar). Antes de pasarlos, mirá qué habrían hecho:`, chips: lista(L, 5).map(f => 'abrí ' + f.nombre) } : { t: 'No hay flujos prendidos en prueba.' };
+    }
+    if (/sin publicar|borrador/.test(t)) {
+      const L = vivos().filter(f => f.borrador);
+      return L.length ? { t: `${L.length === 1 ? 'Un flujo tiene' : `${L.length} flujos tienen`} cambios sin publicar:`, chips: lista(L, 5).map(f => 'abrí ' + f.nombre) } : { t: 'No hay cambios sin publicar.' };
+    }
+    if (/^cola|trabad/.test(t)) { const c = d.cola || {}; return { t: c.trabados ? `En la cola hay ${c.esperando || 0} esperando y ${c.trabados} trabado${c.trabados > 1 ? 's' : ''}.` : `En la cola hay ${c.esperando || 0} esperando y nada trabado.`, chips: c.trabados ? ['errores'] : undefined }; }
+    if (/^motor|version|esta (prendido|andando) el motor/.test(t)) return { t: vivo() ? `El motor está en línea (versión ${esc(d.motor.version)}, dio señal ${esc(hace(d.motor.visto))}).` : d.motor ? `El motor no da señal desde ${esc(hace(d.motor.visto))}. En la consola del servidor: <b>ut revisar</b>.` : 'El motor todavía no está instalado en el servidor.' };
+    if (/conexion|clave/.test(t)) { location.hash = 'conexiones'; return { t: d.conexiones_rotas ? `${d.conexiones_rotas === 1 ? 'Una conexión dejó' : `${d.conexiones_rotas} conexiones dejaron`} de andar. Te abro Conexiones.` : 'Las conexiones andan. Te abro Conexiones.' }; }
+    if (/^(gracias|ok|dale|listo|joya|buenisimo)\b/.test(t)) return { t: 'De nada. Acá estoy si necesitás algo.' };
+    return null;
+  }
   const buscarCosa = q => { const w = sinTildes(q).split(/\s+/).filter(x => x.length > 1); if (!w.length) return [];
     const L = [...(S.d.flujos || []).filter(f => !f.archivado).map(f => ({ tipo: 'flujo', x: f, h: sinTildes(f.nombre + ' ' + f.empresa) })), ...(S.d.agentes || []).map(a => ({ tipo: 'agente', x: a, h: sinTildes(a.nombre + ' ' + a.empresa) })),
       ...VISTAS.map(v => ({ tipo: 'seccion', x: v, h: sinTildes(v[1]) }))];
@@ -167,6 +226,17 @@ const Nuevo = (() => {
     const t = sinTildes(texto).replace(/[¿?¡!.]/g, ' ').replace(/\s+/g, ' ').trim();
     if (!t || /^(que sigue|q sigue|pendientes?|que hay|que hago|resumen|hola|buenas)/.test(t)) return resumen();
     if (/^(ayuda|que (sabes|entendes|podes))/.test(t)) return { t: 'Por ahora entiendo órdenes cortas. Probá con:', chips: AYUDA.filter(x => !x.includes('<')) };
+    const pasa = t.match(/^(pasa|pasar|pone|poner)\s+(el |la )?(flujo )?(.+?)\s+(a|en)\s+(funcionando|real|prueba|sombra)$/);
+    if (pasa) {
+      const fl = buscarCosa(pasa[4]).filter(c => c.tipo === 'flujo'), real = /funcionando|real/.test(pasa[6]), verbo = real ? 'funcionando' : 'prueba';
+      if (!fl.length) return { t: `No encontré un flujo que se llame «${esc(pasa[4])}».` };
+      if (fl.length > 1) return { t: `Encontré ${fl.length}. ¿Cuál?`, chips: fl.slice(0, 5).map(x => `pasá ${x.x.nombre} a ${verbo}`) };
+      const f = fl[0].x;
+      if (!f.prendido) return { t: `«${esc(f.nombre)}» está apagado: primero prendelo.`, chips: ['prendé ' + f.nombre] };
+      if ((f.modo === 'real') === real) return { t: `«${esc(f.nombre)}» ya está en ${verbo}.` };
+      modoFlujo(f);   // de app.js: pasar a funcionando pide confirmación
+      return { t: real ? `Para pasar «${esc(f.nombre)}» a funcionando confirmá en la ventana.` : `«${esc(f.nombre)}» vuelve a prueba: no manda nada.` };
+    }
     if (/error|falla|fallo/.test(t)) { location.hash = 'ejecuciones&solo=error'; return { t: 'Te abro las ejecuciones con error.' }; }
     if (/aprob|espera/.test(t)) { const n = S.d.aprobaciones.length; if (n) location.hash = ''; return { t: n ? `Hay ${n} esperando tu OK: están arriba de todo en Inicio.` : 'No hay nada esperando tu aprobación.' }; }
     if (/hora|ahorr|tablero|cuanto (hizo|hicieron)/.test(t)) { location.hash = 'tablero'; const e = T.d || (S.d && estimar()), m = e ? totalMin((e.serie || []).reduce((a, s) => sumar(a, s.acciones), {})) : 0; return { t: `En los últimos ${T.dias} días los agentes y los flujos ahorraron unas ${horas(m)}. Te abro el tablero con el detalle.` }; }
@@ -175,7 +245,7 @@ const Nuevo = (() => {
     const orden = t.match(/^(apaga|apagar|prende|prender|abri|abrir|ir a|anda a|mostrame|mostra|ver)\s+(el |la |los |las |a )?(flujo |agente |seccion )?(.*)$/);
     if (orden) {
       const [, v, , , q] = orden, L = buscarCosa(q), apagar = /^apaga/.test(v), prender = /^prende/.test(v);
-      if (!L.length) return { t: `No encontré nada que se llame «${q}». Probá con una parte del nombre.` };
+      if (!L.length) return (!apagar && !prender && consulta(q)) || { t: `No encontré nada que se llame «${esc(q)}». Probá con una parte del nombre.` };
       const fl = L.filter(c => c.tipo === 'flujo'), c = (apagar || prender ? fl : L)[0];
       if ((apagar || prender) && !c) return { t: 'Solo se pueden prender o apagar flujos.' };
       if ((apagar || prender ? fl : L).length > 1) return { t: `Encontré ${(apagar || prender ? fl : L).length}. ¿Cuál?`, chips: (apagar || prender ? fl : L).slice(0, 5).map(x => `${apagar ? 'apagá ' : prender ? 'prendé ' : 'abrí '}${x.tipo === 'seccion' ? x.x[1] : x.x.nombre}`) };
@@ -189,6 +259,7 @@ const Nuevo = (() => {
       location.hash = c.tipo === 'flujo' ? 'flujo=' + c.x.id : c.tipo === 'agente' ? 'agente=' + c.x.id : c.x[0] === 'inicio' ? '' : c.x[0];
       return { t: `Abro ${c.tipo === 'seccion' ? 'la sección' : c.tipo === 'flujo' ? 'el flujo' : 'el agente'} «${c.tipo === 'seccion' ? c.x[1] : c.x.nombre}».` };
     }
+    const c0 = consulta(t); if (c0) return c0;
     const L = buscarCosa(t);
     if (L.length === 1) { const c = L[0]; location.hash = c.tipo === 'flujo' ? 'flujo=' + c.x.id : c.tipo === 'agente' ? 'agente=' + c.x.id : c.x[0] === 'inicio' ? '' : c.x[0]; return { t: `Abro «${c.tipo === 'seccion' ? c.x[1] : c.x.nombre}».` }; }
     return { t: 'Eso todavía no lo entiendo. Probá con alguna de estas:', chips: AYUDA.filter(x => !x.includes('<')) };
@@ -198,16 +269,20 @@ const Nuevo = (() => {
     return L.length ? { t: `${saludo}. Esto es lo que sigue, en orden:`, items: L } : { t: `${saludo}. Todo en orden: nada espera tu OK, no hay errores y las conexiones andan. ¿Qué querés hacer?`, chips: ['horas ahorradas', 'nuevo flujo', 'nuevo agente'] };
   }
   const prenderFlujo = f => prender(f);
+  const modoFlujo = f => modo(f);
   function pintarQS() {
     const box = $('#qs-l'); if (!box) return;
-    box.innerHTML = Q.msgs.map(m => m.yo ? `<div class="qs-yo">${esc(m.t)}</div>` : `<div class="qs-el"><p>${m.t}</p>${m.items ? `<ol class="qs-items">${m.items.map(x => `<li><a href="${esc(x.ir)}" data-qs-ir style="--c:${x.c}"><i></i><span>${esc(x.t)}</span>${icon('sig')}</a></li>`).join('')}</ol>` : ''}
+    const item = x => x.ir ? `<a href="${esc(x.ir)}" data-qs-ir style="--c:${x.c}"><i></i><span>${esc(x.t)}</span>${icon('sig')}</a>`
+      : x.chip ? `<button type="button" data-qs-chip="${esc(x.chip)}" style="--c:${x.c}"><i></i><span>${esc(x.t)}</span>${icon('sig')}</button>` : `<span class="qs-dato" style="--c:${x.c}"><i></i><span>${esc(x.t)}</span></span>`;
+    box.innerHTML = Q.msgs.map(m => m.yo ? `<div class="qs-yo">${esc(m.t)}</div>` : `<div class="qs-el"><p>${m.t}</p>${m.items ? `<ol class="qs-items">${m.items.map(x => `<li>${item(x)}</li>`).join('')}</ol>` : ''}${m.pie ? `<p class="qs-pie2">${m.pie}</p>` : ''}
       ${m.chips ? `<div class="qs-chips">${m.chips.map(c => `<button type="button" data-qs-chip="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}</div>`).join('');
     box.scrollTop = box.scrollHeight;
   }
   function decir(texto) { Q.msgs.push({ yo: true, t: texto }); Q.msgs.push(entender(texto)); Q.msgs = Q.msgs.slice(-30); pintarQS(); }
-  function abrirQS() {
+  async function abrirQS() {
     if (!S.d) return;
     Q.abierto = true; document.body.classList.add('qs-on'); $('#qs').setAttribute('aria-hidden', 'false'); $('#qs-tab').setAttribute('aria-expanded', 'true');
+    await cargarVigia();
     Q.msgs.push(resumen()); Q.msgs = Q.msgs.slice(-30); pintarQS();
     setTimeout(() => $('#qs-q')?.focus({ preventScroll: true }), 60);
   }
@@ -232,5 +307,5 @@ const Nuevo = (() => {
     });
   }
 
-  return { on, catalogo, montar: () => montarQS(), vistas: on ? { tablero } : {}, alEntrar: v => { if (v === 'tablero') { T.d = null; cargarTablero(); } }, _entender: entender, _estimar: estimar };
+  return { on, catalogo, montar: () => montarQS(), vistas: on ? { tablero } : {}, alEntrar: v => { if (v === 'tablero') { T.d = null; cargarTablero(); } }, _entender: entender, _estimar: estimar, _vigia: V };
 })();
