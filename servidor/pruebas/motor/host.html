@@ -20,6 +20,9 @@ else {
     conectar: (cid, a, b) => { const L = OndiRed.enlazar(__W.cabs[cid], a, b); if (!Array.isArray(L)) return L; __W.cabs[cid].links = L; return true; },
     desconectar: (cid, iid, pid) => { const L = OndiRed.desenlazar(__W.cabs[cid], iid, pid); if (!Array.isArray(L)) return L; __W.cabs[cid].links = L; return true; },
     ponerEnlaces: (cid, L) => { __W.cabs[cid].links = JSON.parse(JSON.stringify(L)); return true; } };
+  // ?prefs=1: la cuenta de la persona trae ajustes y barra guardados en otra compu; lo que la maqueta guarda queda en __PREFS_OUT
+  if (Q.get('prefs')) { window.__PREFS_OUT = []; window.__ondiMaqueta.prefs = { leer: () => ({ v: 1, ajustes: { sens: 2.2, invY: true, personaje: 'tec-m', teclas: { adelante: 'i' }, calidad: 'liviana' }, barra: { ondi: [{ h: 'pared' }, { h: 'mano' }, null, null, null, null, null, null, null, { h: 'maza' }], kliva: [{ h: 'puerta' }] } }),
+    guardar: o => { window.__PREFS_OUT.push(JSON.parse(JSON.stringify(o))); } }; }
   document.getElementById('box').remove();
   const f = document.createElement('iframe'); f.id = 'mf'; f.src = '/motor/beta/?app=ondi&v=prueba'; document.body.appendChild(f);
 }

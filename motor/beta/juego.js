@@ -1,12 +1,13 @@
 // Motor común · la capa de juego (19/11/2026). Christian: «estamos construyendo un motor potente, como si fuera un juego de computadora».
 //  1. Barra rápida: diez casilleros (teclas 1 a 9 y 0). En cada uno va una herramienta o una cosa del inventario. Se cambian arrastrando: del
-//     inventario (Tab) a la barra, de un casillero a otro (se cruzan) o afuera de la barra (se vacía). Se guarda en el equipo, una barra por app.
+//     inventario (Tab) a la barra, de un casillero a otro (se cruzan) o afuera de la barra (se vacía). Se guarda en el equipo, una barra por app,
+//     y en la cuenta de la persona si la app tiene host.prefs (16/12): así la encuentra igual en otra compu o en el celular.
 //  2. Menú de pausa (Esc): Volver, Ajustes, Terminar de editar, Dejar de recorrer, Salir de la maqueta.
 //  3. Ajustes: sensibilidad del mouse, eje invertido, una tecla por acción, calidad de imagen, personaje, dejar encimar.
 //  4. Reglas de ubicar: una cosa no entra adentro de otra ni atraviesa una pared («No entra ahí»), y lo que va arriba de una mesa se apoya en la mesa.
 // Este módulo no guarda nada del jugador: los ajustes cuelgan de `motor` (motor.aj, motor.canon), porque un módulo importado con dos direcciones
 // distintas se carga dos veces. Los paneles se arman acá adentro, sin depender de quién los abre, para poder dibujarlos mañana en un plano 3D (VR).
-import { THREE } from './nucleo.js?v=27';
+import { THREE } from './nucleo.js?v=28';
 
 export function juego(M) {
   const { motor, objs, TIPOS, svg, esc, raiz, app, host, toast, canvas } = M, $ = (s, r = document) => r.querySelector(s);
@@ -72,9 +73,9 @@ export function juego(M) {
     for (const o of O) { if (sug.length >= 2) break; if (o.t && o.T && o.T.forma === 'punto' && !o.T.archivo && !sug.includes(o)) sug.push(o); }
     const it = o => (o ? { of: o.key, n: o.n } : null); return [{ h: 'mano' }, { h: 'varias' }, { h: 'pared' }, { h: 'recinto' }, { h: 'puerta' }, { h: 'ventana' }, it(sug[0]), { h: 'gotero' }, { h: 'maza' }, it(sug[1])]; }
   let B = null, enMano = null;
-  function leer() { let g = null; try { g = JSON.parse(localStorage.getItem(CLAVE)); } catch (er) {} const O = new Map(M.ofertas().map(o => [o.key, o]));
+  function leer() { let g = Array.isArray(M.barraCuenta) ? M.barraCuenta : null; if (!g) try { g = JSON.parse(localStorage.getItem(CLAVE)); } catch (er) {} const O = new Map(M.ofertas().map(o => [o.key, o]));
     B = Array.isArray(g) && g.length === 10 ? g.map(c => (c && c.h && HN.has(c.h) && c.h !== 'catalogo' ? { h: c.h } : c && c.of && O.has(c.of) ? { of: c.of, n: O.get(c.of).n } : null)) : deFabrica(); }
-  const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(B)); } catch (er) {} };
+  const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(B)); } catch (er) {} M.alGuardarBarra && M.alGuardarBarra(); };   // y en la cuenta, si la app la guarda (host.prefs)
   function pintar() { const box = $('#mbarra'); if (!box) return; if (!B) leer();
     box.innerHTML = B.map((c, i) => { const n = NUM(i); if (!c) return `<button class="mslot vacio" data-slot="${i}" title="Casillero ${n} vacío: arrastrá acá algo del inventario" aria-label="Casillero ${n}, vacío"><sup>${n}</sup></button>`;
       if (c.h) { const [nom, t] = HN.get(c.h); return `<button class="mslot" data-slot="${i}" data-h="${c.h}" aria-pressed="false" title="${esc(nom)} (${n}${t ? ' o ' + t : ''})" aria-label="${esc(nom)}">${svg(c.h)}<sup>${n}</sup></button>`; }

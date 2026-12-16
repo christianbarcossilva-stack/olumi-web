@@ -723,7 +723,7 @@ const CLOUD = BRANDS.filter(b => b.ready).map(b => b.k);
 const TIPOS = { switch: 'Switch', router: 'Router o firewall', ap: 'Access point', camara: 'Cámara', nvr: 'NVR o grabador', acceso: 'Control de acceso', ups: 'UPS', sensor_puerta: 'Sensor de puerta', sensor_mov: 'Sensor de movimiento', sensor_temp: 'Sensor de temperatura y humedad', sensor_agua: 'Sensor de agua', sensor_humo: 'Sensor de humo', enchufe: 'Enchufe o llave inteligente', otro: 'Otro' };
 const BASES = { motor: ['Maqueta en blanco', 'Terreno vacío con cuadrícula en metros. Dibujás los galpones, las calles y los equipos, todo editable, con cada equipo en su lugar y su estado en vivo.'], generica: ['Galpón genérico', 'Un galpón con calle de acceso y estacionamiento para arrancar. Después lo ajustás en el editor.'], plano: ['Desde un plano o una foto', 'Arrastrás a la maqueta un plano, una foto aérea o un dibujo a mano, le marcás la escala y dibujás encima.'], polo: ['Parque de ejemplo', 'Un parque logístico completo, inventado, para mostrar cómo queda.'], vacia: ['Maqueta en blanco', ''] };
 // La maqueta es una sola, en el motor común. La de siempre quedó archivada (ondi/archivo/): se abre tapada, una sola vez por cliente, para convertir lo que tenía cargado.
-const MOTOR = '../../motor/beta/?app=ondi&v=156', ARCH = '../archivo/maqueta.html?v=67', ESCENAS = '../escenas/';
+const MOTOR = '../../motor/beta/?app=ondi&v=157', ARCH = '../archivo/maqueta.html?v=67', ESCENAS = '../escenas/';
 const logo = () => `<span class="logo"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="var(--accent)"/><circle cx="16" cy="16" r="9.5" fill="none" stroke="#fff" stroke-width="2.2" opacity=".45"/><circle cx="16" cy="16" r="4.5" fill="none" stroke="#fff" stroke-width="2.2" opacity=".45"/><path d="M16 6.5A9.5 9.5 0 0 1 25.5 16H16z" fill="#fff" opacity=".28"/><path d="M16 16L22.7 9.3" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="21.6" cy="21" r="2.3" fill="#fff"/></svg><span><span class="wm">ondi</span><span class="by">by Unity Tech</span></span></span>`;
 let toastT; const toast = m => { if (!m) return; const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 3400); };
 const fmtD = d => d ? new Date(d).toLocaleString('es-UY', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
@@ -1053,7 +1053,7 @@ async function mountSim() { const s = SIMS.find(x => x.id === S.sim), box = $('#
   const st = { id: 'sim:' + s.id, sim: true, org_id: null, name: s.n, data: { base: 'motor' } }; S.docPrev[st.id] = docCl(g); S.docT[st.id] = Date.now() + 1e12; S.doc = null;
   // en vivo de mentira: cada equipo de la maqueta responde (verde) salvo lo que tumba el simulacro de caída
   for (const p of g.escena.piezas) if (SIM_EQ.includes(p.t)) p.uid = 'sim:' + p.id;
-  window.__ondiMaqueta = { juego: on => maqJuego(on), state: g, role: 'inst', park: s.n, installer: S.ctx.name, guarda: false, save() {}, abrirDoc: g.cabs ? p => docFlot(st, p) : null, conexion: g.cabs ? p => maqConexion(g, p) : null, editarConexion: g.cabs ? p => maqEditarConexion(st, g, p) : null,
+  window.__ondiMaqueta = { juego: on => maqJuego(on), prefs: maqPrefs(), state: g, role: 'inst', park: s.n, installer: S.ctx.name, guarda: false, save() {}, abrirDoc: g.cabs ? p => docFlot(st, p) : null, conexion: g.cabs ? p => maqConexion(g, p) : null, editarConexion: g.cabs ? p => maqEditarConexion(st, g, p) : null,
     equipos: async () => ({ at: new Date(), errs: [], list: g.escena.piezas.filter(p => p.uid).map(p => ({ uid: p.uid, marca: 'demo', nombre: p.nombre || p.id, modelo: p.modelo || '', ip: simIP(g, p), estado: simEst(s.id, p.id) })) }) };
   box.innerHTML = CARGA() + `<iframe id="maqframe" data-site="sim:${s.id}" src="${MOTOR}" aria-label="Maqueta 3D de ${esc(s.n)} (simulación)" allow="fullscreen"></iframe><button class="maqsalir" data-do="maqfull" title="Salir de pantalla completa" aria-label="Salir de pantalla completa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>`; maqListo($('#maqframe'));
   if (g.cabs) { try { await docRed(); } catch (e) {} } simPintar(); }
@@ -1148,6 +1148,13 @@ function maqBar() { return `<span class="save" id="savest">${siteEd() ? esc(S.ma
   ${admin() && MAQ && S.site && MAQ.site === S.site.id ? `<button class="btn sm" data-do="maqimport" title="Un armado (.json) o la imagen de un plano (PNG o JPG) para calcar">Importar armado o plano</button><button class="btn sm" data-do="maqexport">Exportar</button>` : ''}`; }   // importar y exportar, recién con la maqueta abierta: importar sobre una que no se pudo leer pisaría lo guardado
 // varios en la misma maqueta: canal en tiempo real por cliente (Realtime de Supabase, sin tablas). Cada uno manda su posición
 // mientras camina y recibe la de los otros; la lista de conectados sale de la presencia del canal.
+// los ajustes del motor y la barra rápida de cada persona, en su cuenta (16/12): los encuentra igual en otra compu o en el celular.
+// En la demostración no hay cuenta: quedan en el equipo, como antes.
+let mprefT = 0;
+function maqPrefs() { if (S.demo || !S.user || !SB) return null;
+  return { leer: () => (S.user.user_metadata && S.user.user_metadata.motor_prefs) || null,
+    guardar: o => { const md = S.user.user_metadata = S.user.user_metadata || {}; md.motor_prefs = o; clearTimeout(mprefT);
+      mprefT = setTimeout(async () => { try { const r = await SB.auth.updateUser({ data: { motor_prefs: o } }); if (r.error) throw r.error; } catch (e) { tecnico && tecnico('prefs', e); } }, 400); } }; }
 function maqPresencia(st) { maqPresFin(); if (!SB.channel || !S.user) return null; const yo = S.user.id, nombre = docQuien() || 'Alguien', subs = new Set();
   const ch = SB.channel('ondi-maq-' + st.id, { config: { presence: { key: yo }, broadcast: { self: false } } });
   ch.on('broadcast', { event: 'pos' }, m => { const p = m && m.payload; if (p && p.id !== yo) for (const f of subs) f({ t: 'pos', ...p }); });
@@ -1179,7 +1186,7 @@ async function mountMaq() { const st = S.site, box = $('#maqbox'); if (!box) ret
         ...man.map(d => ({ uid: 'man:' + d.id, marca: d.marca, nombre: d.nombre, modelo: d.modelo, tipo: d.tipo, ip: d.ip, estado: d.estado }))] }; },
     crearEquipo: siteEd() ? async row => { const r = await SB.from('ondi_equipos').insert({ org_id: st.org_id, site_id: st.id, ...row }).select().single(); if (r.error) throw { message: errTxt(r.error) };   // la maqueta muestra este mensaje tal cual («No se pudo: …»): va en castellano
       (S.man[st.id] = S.man[st.id] || []).push(r.data); delete S.eq[st.id]; return r.data; } : null,
-    ir: S.maqIr || null, indice: idx => docIndice(st, idx), presencia: maqPresencia(st), clave: o => pedirClave(o),
+    ir: S.maqIr || null, indice: idx => docIndice(st, idx), presencia: maqPresencia(st), prefs: maqPrefs(), clave: o => pedirClave(o),
     papelera: (id, cab, dev) => { const P = S.docPrev[st.id] = S.docPrev[st.id] || {}; P.papelera = [{ id, cab: docCl(cab) || { items: [], links: [], ports: {} }, pieza: null, dev: docCl(dev), cuando: Date.now(), quien: myName() }, ...docPap(P)].slice(0, 20); },
     abrirDoc: staff() ? p => { S.docIni = p.id; docFlot(st, p); } : null,
     conexion: p => maqConexion((MAQ && MAQ.state) || {}, p), editarConexion: staff() ? p => maqEditarConexion(st, (MAQ && MAQ.state) || {}, p) : null,

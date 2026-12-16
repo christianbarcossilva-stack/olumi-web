@@ -13,13 +13,15 @@
 //   host.tema        'claro' u 'oscuro': lo decide la app (la maqueta no muestra su propio botón de día y noche)
 //   host.alTocar(pieza, [x, z])  mirando (sin editar ni recorrer), un toque: si devuelve true, la app se queda con él y la maqueta no abre la ficha
 //   host.paredes     vista de paredes al abrir: 'alta' (si no dice), 'corte' (cortadas para ver adentro, como una maqueta de arquitecto) o 'baja'
-import { THREE, crearMotor } from './nucleo.js?v=27';
+//   host.prefs       lo de cada persona guardado en su cuenta (16/12): leer() → { ajustes, barra: { <app>: [...] } } o null; guardar(o)
+//                    (la maqueta llama guardar un segundo después del último cambio). Sin esto, ajustes y barra quedan solo en el equipo.
+import { THREE, crearMotor } from './nucleo.js?v=28';
 import { TIPOS, GRUPOS, armarPieza, centro, altoDe, matSuelo, matAgua, andenesDe, nivelesDe, rampasDe, ABERTURAS, areaSig, ACCESOS, ACC, CERRADURAS, claseAcceso, colorAcceso, AMB, cotaEn, cajones, ALTO_PLANTA, altoPlanta, nivelDe, NOM_PLANTA, postesDe, uRack, U_RACK, muebleCaja, MUEBLE_PARED, mueblesListos } from './piezas.js?v=121';
 import { ve, dominio, DOMINIOS } from '../plano.js?v=3';
 import { svg } from './iconos.js?v=7';
 import { inspector } from './inspector.js?v=16';
 import { construir } from './construir.js?v=89';
-import { juego } from './juego.js?v=13';
+import { juego } from './juego.js?v=14';
 import { recorrer } from './recorrer.js?v=35';
 import { transito } from './transito.js?v=88';
 import { extras } from './extras.js?v=5';
@@ -73,7 +75,9 @@ export async function abrirMaqueta(o) {
   <div id="mmenu" class="vidrio" hidden role="menu"></div><div id="mconf" hidden></div>
   <div id="mhint" class="vidrio" hidden></div><div id="mtoast" class="vidrio" hidden role="status"></div>
   <div id="mstats" hidden></div>`);
-  const canvas = $('#m3d'), motor = crearMotor(canvas, { tema: o.tema, ruedaConCtrl: o.ruedaConCtrl }), mundo = new THREE.Group(); motor.scene.add(mundo); motor.cota = cotaEn;
+  // lo de la persona guardado en su cuenta (ajustes, barra rápida): la app lo da ya leído; si falla, queda lo de este equipo
+  const PREFS = (() => { try { const g = host && host.prefs && host.prefs.leer && host.prefs.leer(); return g && typeof g === 'object' ? g : null; } catch (e) { return null; } })();
+  const canvas = $('#m3d'), motor = crearMotor(canvas, { tema: o.tema, ruedaConCtrl: o.ruedaConCtrl, ajustes: PREFS && PREFS.ajustes }), mundo = new THREE.Group(); motor.scene.add(mundo); motor.cota = cotaEn;
   let J = null;   // la capa de juego (juego.js): barra rápida, pausa, ajustes y reglas de ubicar; se arma más abajo, cuando ya está todo lo demás
   const objs = new Map(), lbl = $('#mlbl');
   let tostT; const toast = (m, ms = 2800) => { const t = $('#mtoast'); t.textContent = m; t.hidden = false; clearTimeout(tostT); tostT = setTimeout(() => t.hidden = true, ms); };
@@ -1071,7 +1075,13 @@ export async function abrirMaqueta(o) {
     if (host && host.salir) { try { host.salir(); } catch (er) {} } else $('#bvista').click(); }
   J = juego({ motor, objs, TIPOS, svg, esc, raiz, app, host, toast, canvas, HERR, puede, rehacer, ofertas, elegirOferta, herramienta, editar, minis, salir, cancelarAgarre, get E() { return E; }, get ED() { return ED; }, get RC() { return RC; },
     iconoOferta: k => { const of = CATO.get(k) || ofertas().find(x => x.key === k); return of ? iconoOf(of) : ''; }, construyendo: () => !!CON.T.h, panelAbierto: () => !$('#mconf').hidden, alternarPaseo: () => $('#bpaseo').click(),
-    personajes: ((TIPOS.persona && TIPOS.persona.campos.find(c => c.k === 'modelo')) || { ops: [] }).ops });
+    personajes: ((TIPOS.persona && TIPOS.persona.campos.find(c => c.k === 'modelo')) || { ops: [] }).ops,
+    barraCuenta: PREFS && PREFS.barra && PREFS.barra[app], alGuardarBarra: () => guardarPrefs() });
+  // ajustes y barra a la cuenta: uno solo, un segundo después del último cambio (sin la calidad de imagen, que es de cada equipo)
+  let prefsT = 0; function guardarPrefs() { if (!host || !host.prefs || !host.prefs.guardar) return; clearTimeout(prefsT); prefsT = setTimeout(() => {
+    const { calidad, ...aj } = motor.aj, prev = PREFS || {}, o2 = { v: 1, ajustes: JSON.parse(JSON.stringify(aj)), barra: { ...(prev.barra || {}), [app]: J.barra ? JSON.parse(JSON.stringify(J.barra)) : null } };
+    try { Promise.resolve(host.prefs.guardar(o2)).catch(() => {}); } catch (e) {} if (PREFS) Object.assign(PREFS, o2); }, 1000); }
+  motor.alGuardarPrefs = guardarPrefs;
   // recorrido de presentación, vista desde una cámara y hora real (extras.js)
   // el pulso de luz de las fibras: se corre la textura; solo pide dibujar si hay fibras a la vista
   let hayFibra = 0, tFib = 0; motor.cada.push(dt => { if (!AMB.flujo) return false; tFib -= dt; if (tFib <= 0) { tFib = 1.5; hayFibra = capas.fibra !== false && E.piezas.some(q => q.t === 'fibra' && !(q.y > 0)); } if (!hayFibra) return false; AMB.flujo.offset.y -= dt * 0.42; return true; });

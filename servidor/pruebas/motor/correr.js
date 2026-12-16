@@ -9,7 +9,7 @@ const TIPOS = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/cs
 const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]); let f = u.startsWith('/_p/') ? path.join(AQUI, u.slice(4)) : path.join(RAIZ, u);
   if (!f.startsWith(RAIZ)) { r.writeHead(403); return r.end(); } if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');
   fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': TIPOS[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-store' }); r.end(d); }); });
-const PARTES = process.argv.slice(2).length ? process.argv.slice(2) : ['2d', 'relevar', 'inspector', 'conectar', 'copiar', 'muebles', 'ambientes', 'techos', 'pdf', 'planta2d', 'paseo', 'herr'];
+const PARTES = process.argv.slice(2).length ? process.argv.slice(2) : ['2d', 'relevar', 'inspector', 'conectar', 'copiar', 'muebles', 'ambientes', 'techos', 'pdf', 'planta2d', 'paseo', 'prefs', 'herr'];
 const R = []; const ok = (nom, bien, det = '') => { R.push([bien, nom, det]); console.log((bien ? 'PASA ' : 'FALLA') + '  ' + nom + (det ? '  · ' + det : '')); };
 
 async function pagina(b, W, H, errs, tactil) {
@@ -175,6 +175,26 @@ async function parteCopiar(b, base) {
   const u = await fr.evaluate(() => { const M = window.__maqueta, top = Math.max(...M.E.piezas.map(q => +q.nivel || 0)); document.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', ctrlKey: true, bubbles: true })); return { top, top2: Math.max(...M.E.piezas.map(q => +q.nivel || 0)) }; });
   ok('Copiar planta · Ctrl+Z la deshace de una vez', u.top2 === u.top - 1, `de la planta ${u.top} a la ${u.top2}`);
   ok('Copiar planta · sin errores', !errs.length, errs.slice(0, 2).join(' | ')); await p.close(); }
+
+// ajustes y barra rápida en la cuenta (16/12): lo que trae la app (host.prefs) gana sobre lo del equipo, salvo la calidad de imagen;
+// un cambio se manda a la cuenta una sola vez, un segundo después, con la barra de esta app y sin tocar la de las otras
+async function partePrefs(b, base) {
+  const errs = [], p = await pagina(b, 1440, 900, errs);
+  await p.addInitScript(() => { try { localStorage.setItem('motor.ajustes', JSON.stringify({ sens: 0.7, calidad: 'alta', teclas: {} })); localStorage.setItem('motor.barra.ondi', JSON.stringify([{ h: 'mano' }, null, null, null, null, null, null, null, null, null])); } catch (e) {} });
+  const fr = await maqueta(p, `${base}/_p/host.html?prefs=1`); await p.waitForTimeout(2500);
+  const a = await fr.evaluate(() => { const M = window.__maqueta, m = M.motor, B = M.juego.barra; return { sens: m.aj.sens, invY: m.aj.invY, per: m.aj.personaje, tecla: m.teclaDe('adelante'), cal: m.calidad(), b0: B[0] && B[0].h, b9: B[9] && B[9].h }; });
+  ok('Cuenta · los ajustes de la cuenta ganan sobre los del equipo (sensibilidad, eje, personaje, tecla)', a.sens === 2.2 && a.invY === true && a.per === 'tec-m' && a.tecla === 'i', JSON.stringify(a));
+  ok('Cuenta · la calidad de imagen queda la de este equipo', a.cal === 'alta', a.cal);
+  ok('Cuenta · la barra rápida es la de la cuenta', a.b0 === 'pared' && a.b9 === 'maza', `${a.b0} … ${a.b9}`);
+  const n0 = await p.evaluate(() => window.__PREFS_OUT.length);
+  await fr.evaluate(() => { const M = window.__maqueta, m = M.motor; m.aj.sens = 1.5; m.guardarAj(); m.aj.invY = false; m.guardarAj(); M.juego.poner(2, { h: 'ventana' }); });
+  await p.waitForTimeout(1600); const o = await p.evaluate(() => window.__PREFS_OUT);
+  const ult = o[o.length - 1] || {};
+  ok('Cuenta · al abrir no se guarda nada', n0 === 0, n0 + ' guardados');
+  ok('Cuenta · tres cambios seguidos se mandan una sola vez', o.length === 1, o.length + ' veces');
+  ok('Cuenta · se manda lo nuevo: ajustes y la barra de esta app, sin la calidad', ult.ajustes && ult.ajustes.sens === 1.5 && ult.ajustes.invY === false && !('calidad' in ult.ajustes) && ult.barra && ult.barra.ondi && ult.barra.ondi[2] && ult.barra.ondi[2].h === 'ventana', JSON.stringify(ult).slice(0, 160));
+  ok('Cuenta · no toca la barra de las otras apps', ult.barra && Array.isArray(ult.barra.kliva) && ult.barra.kliva[0].h === 'puerta');
+  ok('Cuenta · sin errores', !errs.length, errs.slice(0, 2).join(' | ')); await p.close(); }
 
 // muebles de pared: cerca de una pared se apoyan de espaldas contra ella, sin salirse del tramo; una silla queda suelta; Alt los deja sueltos
 async function parteMuebles(b, base) {
@@ -353,7 +373,7 @@ async function parteHerr(b, base) {
   p.on('pageerror', e => errs.push(String(e).slice(0, 300))); p.on('console', m => { if (m.type() === 'error' && !/fonts\.g|ERR_|404|favicon|loopback|127\.0\.0\.1:4780/.test(m.text())) errs.push(m.text().slice(0, 300)); });   // Ondi Scanner no está abierto en la prueba
   await p.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort());
   await p.route(/\/ondi\/beta\/(index\.html)?(\?.*)?$/, async r => { const res = await r.fetch(), L = (await res.text()).split('\n'), i = L.findIndex((x, j) => j > 2000 && x.startsWith('})();'));   // deja tocar S y render desde la prueba
-    L.splice(i, 0, 'window.__S = S; window.__render = render; window.__SB = SB;'); r.fulfill({ response: res, body: L.join('\n') }); });
+    L.splice(i, 0, 'window.__S = S; window.__render = render; window.__SB = SB; window.__maqPrefs = maqPrefs;'); r.fulfill({ response: res, body: L.join('\n') }); });
   await p.goto(base + '/ondi/beta/'); await p.waitForFunction(() => window.__S && window.__render, null, { timeout: 20000 });
   const ver = t => p.evaluate(t => { const S = window.__S, ctx = { key: 'o1', kind: 'org', role: 'owner', name: 'Unity Tech', id: 'o1' }; S.auth = null; S.user = { id: 'u1', email: 'demo@ejemplo.com' }; S.ctxs = [ctx]; S.ctx = ctx; S.sites = []; S.falta = ''; S.modal = null; S.view = 'herr'; S.htab = t; window.__render(); }, t);
   await ver('camaras'); await p.waitForTimeout(300);
@@ -398,6 +418,14 @@ async function parteHerr(b, base) {
   const e = await p.evaluate(() => { const f = document.querySelector('#hfr'); return { src: f && f.getAttribute('src'), t: f && f.title, baj: (document.querySelector('.hprod-baj') || {}).getAttribute && document.querySelector('.hprod-baj').getAttribute('href'), mherr: document.querySelector('#main').classList.contains('mherr') }; });
   const fe = await (await p.waitForSelector('#hfr')).contentFrame(); const listo = fe && await fe.waitForFunction(() => document.querySelector('#tabla, table, .tabla, main'), null, { timeout: 15000 }).then(() => true).catch(() => false);
   ok('Herramientas · Escaneo de red es la herramienta nueva de Ondi Scanner adentro, y «Usala sin internet» lleva a su descarga', /^\.\.\/herr\/escaneo\/\?en=ondi&tema=(claro|oscuro)$/.test(e.src || '') && e.t === 'Ondi Scanner' && e.baj === '../scanner/#bajar' && e.mherr && listo, JSON.stringify(e));
+  // la maqueta guarda los ajustes y la barra en la cuenta (user_metadata.motor_prefs); en la demostración, no
+  { const r = await p.evaluate(async () => { const S = window.__S, SB = window.__SB, va = [], orig = SB.auth.updateUser; SB.auth.updateUser = async d => { va.push(d); return { data: { user: S.user }, error: null }; };
+      S.demo = false; S.user = { id: 'u1', email: 'demo@ejemplo.com', user_metadata: { name: 'Prueba', motor_prefs: { v: 1, ajustes: { sens: 1.8 } } } };
+      const P = window.__maqPrefs(), leido = P && P.leer(); P.guardar({ v: 1, ajustes: { sens: 1.1 } }); P.guardar({ v: 1, ajustes: { sens: 1.3 } }); await new Promise(r => setTimeout(r, 700));
+      S.demo = true; const enDemo = window.__maqPrefs(); S.demo = false; SB.auth.updateUser = orig;
+      return { leido: leido && leido.ajustes.sens, n: va.length, dato: va[0] && va[0].data && va[0].data.motor_prefs && va[0].data.motor_prefs.ajustes.sens, local: S.user.user_metadata.motor_prefs.ajustes.sens, enDemo }; });
+    ok('Herramientas · la maqueta lee los ajustes de la cuenta y los guarda una vez en user_metadata', r.leido === 1.8 && r.n === 1 && r.dato === 1.3 && r.local === 1.3, JSON.stringify(r));
+    ok('Herramientas · en la demostración no hay cuenta: no guarda', r.enDemo === null); }
   ok('Herramientas · sin errores en la página', !errs.length, errs.slice(0, 3).join(' | '));
   await p.close();
   // en inglés: las pestañas y la franja de la herramienta salen traducidas (diccionario de Ondi beta)
@@ -435,7 +463,7 @@ async function partePaseo(b, base) {
 
 (async () => { await new Promise(r => srv.listen(0, '127.0.0.1', r)); const base = 'http://127.0.0.1:' + srv.address().port, t0 = Date.now();
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
-  try { if (PARTES.includes('2d')) await parte2d(b, base); if (PARTES.includes('relevar')) await parteRelevar(b, base); if (PARTES.includes('inspector')) await parteInspector(b, base); if (PARTES.includes('conectar')) await parteConectar(b, base); if (PARTES.includes('copiar')) await parteCopiar(b, base); if (PARTES.includes('muebles')) await parteMuebles(b, base); if (PARTES.includes('ambientes')) await parteAmbientes(b, base); if (PARTES.includes('techos')) await parteTechos(b, base); if (PARTES.includes('pdf')) await partePlanoPdf(b, base); if (PARTES.includes('planta2d')) await partePlanta2d(b, base); if (PARTES.includes('paseo')) await partePaseo(b, base); if (PARTES.includes('herr')) await parteHerr(b, base); }
+  try { if (PARTES.includes('2d')) await parte2d(b, base); if (PARTES.includes('prefs')) await partePrefs(b, base); if (PARTES.includes('relevar')) await parteRelevar(b, base); if (PARTES.includes('inspector')) await parteInspector(b, base); if (PARTES.includes('conectar')) await parteConectar(b, base); if (PARTES.includes('copiar')) await parteCopiar(b, base); if (PARTES.includes('muebles')) await parteMuebles(b, base); if (PARTES.includes('ambientes')) await parteAmbientes(b, base); if (PARTES.includes('techos')) await parteTechos(b, base); if (PARTES.includes('pdf')) await partePlanoPdf(b, base); if (PARTES.includes('planta2d')) await partePlanta2d(b, base); if (PARTES.includes('paseo')) await partePaseo(b, base); if (PARTES.includes('herr')) await parteHerr(b, base); }
   catch (e) { ok('La prueba terminó sin romperse', false, String(e).slice(0, 300)); }
   await b.close(); srv.close(); const mal = R.filter(x => !x[0]).length;
   console.log(`\n${R.length - mal} de ${R.length} pasan · ${Math.round((Date.now() - t0) / 1000)} s · capturas en ${FOTOS}`); process.exit(mal ? 1 : 0); })();
