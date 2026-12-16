@@ -611,6 +611,10 @@ main.mherr{padding-bottom:16px}main.mherr .wrap{gap:12px}
 <script src="../../idiomas.js?v=2" data-app="ondi" data-v="7"></script>
 <script src="../../tema.js?v=2"></script>
 <script src="../../sonido.js?v=1"></script>
+<!-- diseño «hilo» (15/12): apagado de fábrica; se prende con ?diseno=hilo o en Ajustes › Apariencia (hilo.js). La clase se pone acá para que no parpadee el menú viejo -->
+<script>try{(function(){var q=new URLSearchParams(location.search).get('diseno'),v=q!=null&&/hilo|todo|normal|asistente|futuro/.test(q)?q:(localStorage.getItem('ondi.diseno')||''),t=String(v).toLowerCase().split(/[,\s+]+/);if(t.indexOf('hilo')>=0||t.indexOf('todo')>=0)document.documentElement.classList.add('d-hilo');})()}catch(e){}</script>
+<link rel="stylesheet" href="hilo.css?v=1">
+<script type="module" src="hilo.js?v=1"></script>
 </head>
 <body>
 <div class="beta" id="betab">Versión de prueba de Ondi<span class="long"> con cuentas · lo que cargues acá queda guardado de verdad</span></div>
@@ -1468,10 +1472,10 @@ function claveCard() { if (S.ajustes === null) { setTimeout(loadAjustes, 0); ret
 document.addEventListener('click', e => { if (e.target.closest('[data-clave=cambiar]')) claveCambiar(); });
 
 function ajustesView() { if (S.atab === 'integraciones') S.atab = 'empresa'; const t = S.atab;
-  const tabs = [['empresa', 'Empresa y equipo'], ['roles', 'Roles y permisos'], ['clientes', 'Clientes'], ['avisos', 'Avisos'], ...(admin() ? [['actividad', 'Actividad']] : []), ['cuenta', 'Mi cuenta']];
+  const tabs = [['empresa', 'Empresa y equipo'], ['roles', 'Roles y permisos'], ['clientes', 'Clientes'], ['avisos', 'Avisos'], ...(admin() ? [['actividad', 'Actividad']] : []), ['cuenta', 'Mi cuenta'], ['apariencia', 'Apariencia']];
   return `<div class="wrap"><div class="head"><div><h1>Ajustes</h1><p>${esc(S.ctx.name)} · ${esc(ROLN[S.ctx.role] || S.ctx.role)}</p></div></div>
     <div class="stabs">${tabs.map(([k, n]) => `<button data-atab="${k}" aria-pressed="${t === k}">${n}</button>`).join('')}</div>${falta11()}
-    ${t === 'empresa' ? empresaView() : t === 'roles' ? rolesView() : t === 'clientes' ? clientesCfgView() : t === 'avisos' ? avisosView() : t === 'actividad' ? actividadView() : cuentaView()}</div>`; }
+    ${t === 'empresa' ? empresaView() : t === 'roles' ? rolesView() : t === 'clientes' ? clientesCfgView() : t === 'avisos' ? avisosView() : t === 'actividad' ? actividadView() : t === 'apariencia' ? (window.ondiHilo ? window.ondiHilo.apariencia() : '<div class="card empty">Cargando…</div>') : cuentaView()}</div>`; }
 function empresaView() { if (!S.org) { setTimeout(loadOrg, 0); return '<div class="card empty">Cargando…</div>'; }
   const o = S.org, T = S.team || [];
   return `<div class="grid2"><div class="card pad"><h2>${esc(o.name)}</h2><dl class="rows" style="display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:8px 0 0;font-size:14px"><dt class="muted">Plan de Ondi</dt><dd style="margin:0">${esc(S.ctx.plan || o.plan || '—')}</dd><dt class="muted">Clientes en Ondi</dt><dd style="margin:0">${S.sites.length}</dd><dt class="muted">Tu rol</dt><dd style="margin:0">${esc(ROLN[S.ctx.role] || S.ctx.role)}</dd></dl>
@@ -2435,6 +2439,9 @@ function navHash() { if (S.auth || !S.user || /type=recovery|access_token/.test(
   if ((location.hash || '') !== h) try { history.replaceState(null, '', location.pathname + location.search + h); } catch (e) {} }
 render = (o => function () { const r = o.apply(this, arguments); navHash(); if (S.maqCh && !(S.view === 'site' && S.tab === 'maqueta' && S.site && S.site.id === S.maqChSite)) maqPresFin(); return r; })(render);
 docPaint = (o => function () { const r = o.apply(this, arguments); navHash(); return r; })(docPaint);
+// diseño «hilo» (hilo.js, apagado de fábrica): lo que necesita leer de la app, y un aviso después de cada pintada
+Object.assign(window.__ondiApp, { staff, editor, admin, vigila, linksOf, resumen, alAb, claveDe, CLOUD, BR, SIMS, HTABS, ROLN, openSite, topBuscar, topIr, docsCargar, temaPoner, temaOscuro, fijGet, ordenSitios, nombreYo, inicial, toast });
+render = (o => function () { const r = o.apply(this, arguments); try { if (window.ondiHilo) window.ondiHilo.pintado(); } catch (e) { tecnico('hilo', e); } return r; })(render);
 })();
 </script>
 </body>

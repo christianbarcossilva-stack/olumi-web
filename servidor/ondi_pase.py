@@ -25,6 +25,9 @@ rep('</body>', "<script>if('serviceWorker' in navigator && location.protocol==='
 if '/beta/' in s.replace('../../olumi/beta/', ''): sys.exit('Quedó una ruta a una beta')
 (R / 'app/index.html').write_text(s, encoding='utf8')
 for f in ('red.js', 'elegir.js'): shutil.copyfile(R / 'beta' / f, R / 'app' / f)
+# diseño «hilo» (15/12, apagado de fábrica): index.html los pide aunque esté apagado. hilo.js toma los íconos de motor/beta/iconos.js y el asistente de /asistente.js
+for f in ('hilo.js', 'hilo.css'):
+    if (R / 'beta' / f).exists(): shutil.copyfile(R / 'beta' / f, R / 'app' / f)
 # las herramientas (Ondi Scanner, Wifi, Cámaras) desde el 14/12 son páginas propias en ondi/herr/ y van en un iframe:
 # el herramientas.js viejo ya no existe en la beta, así que se saca de la oficial
 if (R / 'beta/herramientas.js').exists():
