@@ -13,9 +13,7 @@ import { gabineteDoc, rackDoc } from './interior.js?v=18';
 const MUEB = { data: null, prom: null, geo: new Map(), mat: null };
 // de noche los muebles van un poco más oscuros: son casi blancos y con la luz de la sala encendida quedaban quemados y con resplandor
 // (con los materiales de verdad del 16/12 ya no son casi blancos: de noche bajan menos)
-// ?muebles=juguete: los colores de antes (para comparar). Las maquetas de las webs públicas (escena …-web…) siguen con los de antes
-// hasta que Christian apruebe los muebles nuevos (regla: lo estético va detrás de un interruptor); ?muebles=real las muestra con los nuevos
-const JUGUETE = /[?&]muebles=juguete\b/.test(location.search) || (/[?&]escena=[^&]*-web/.test(location.search) && !/[?&]muebles=real\b/.test(location.search));
+const JUGUETE = /[?&]muebles=juguete\b/.test(location.search);   // ?muebles=juguete: los colores de antes (para comparar). Las webs también usan los nuevos (Christian, 16/12 14:19)
 const NOCHE_MUEBLE = JUGUETE ? 0.72 : 0.86, LUZ_PISO = 1.95, tonoMueble = () => { const m = JUGUETE ? MUEB.mat : MUEB.real; if (m) { m.color.setScalar(oscuro() ? NOCHE_MUEBLE : 1); if (m.userData.noche) m.userData.noche.value = oscuro() ? 1 : 0; } };
 const MUEB_URL = new URL('../../olumi/beta/3d/muebles.json', import.meta.url).href;
 export // cada mueble con su sección del catálogo (Oficina, Cocina, Baño, Living y descanso)
