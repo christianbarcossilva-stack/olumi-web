@@ -279,7 +279,7 @@ footer .uno{flex:1 1 280px;max-width:380px}
 /* sin maqueta (teléfono con poca memoria o no cargó): una foto del parque en su lugar */
 .cine.sin3d .bg::before{content:"";position:absolute;inset:0 0 auto;height:var(--win);z-index:0;background:url(/ondi/img/parque-noche.webp) 50% 50%/cover no-repeat}
 :root[data-tema=dia] .cine.sin3d .bg::before{background-image:url(/ondi/img/parque-dia.webp)}
-@media (max-width:900px){.cine.sin3d .bg::before{background-image:url(/ondi/img/parque-noche-m.webp)}:root[data-tema=dia] .cine.sin3d .bg::before{background-image:url(/ondi/img/parque-dia-m.webp)}}
+@media (max-width:900px){.cine.sin3d .bg::before{background-image:url(/ondi/img/parque-noche-m.webp?v=2)}:root[data-tema=dia] .cine.sin3d .bg::before{background-image:url(/ondi/img/parque-dia-m.webp?v=2)}}
 @media (min-width:901px){
   .cine .bg::after,.cine[data-ch] .bg::after{background:linear-gradient(90deg,var(--et) 0%,color-mix(in srgb,var(--et) 88%,transparent) 18%,color-mix(in srgb,var(--et) 70%,transparent) 32%,color-mix(in srgb,var(--et) 30%,transparent) 46%,transparent 62%),linear-gradient(180deg,color-mix(in srgb,var(--et) 50%,transparent) 0%,transparent 14%,transparent 82%,var(--et) 100%)}
   .ch .txt h2,.ch .txt .lede,.ch .txt .hora,.ch .txt .kick,.tapa h1{text-shadow:0 0 26px var(--et),0 0 10px color-mix(in srgb,var(--et) 72%,transparent)}
