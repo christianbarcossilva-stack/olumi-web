@@ -11,10 +11,11 @@ import { writeFileSync, mkdirSync } from 'node:fs';
 const dest = process.argv[2]; mkdirSync(dest, { recursive: true });
 const s = await servir(RAICES);
 const b = await chromium.launch({ args: GL });
-for (const [nombre, w, h, dsf, tema] of [['planta-noche', 1600, 1000, 1, ''], ['planta-dia', 1600, 1000, 1, 'dia'], ['planta-noche-m', 430, 932, 2, ''], ['planta-dia-m', 430, 932, 2, 'dia']]) {
-  const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: dsf, reducedMotion: 'reduce' });
+for (const [nombre, w, h, dsf, tema] of [['planta-noche', 1600, 1000, 1, ''], ['planta-dia', 1600, 1000, 1, 'dia'], ['planta-noche-m', 390, 844, 2, ''], ['planta-dia-m', 390, 844, 2, 'dia']]) {
+  const m = nombre.endsWith('-m'), ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: dsf, isMobile: m, hasTouch: m, reducedMotion: 'reduce' });
   if (tema) await ctx.addInitScript(() => { try { localStorage.setItem('kliva.web', 'light'); } catch (e) {} });
   const p = await ctx.newPage(); await p.goto(s.url + PAG, { waitUntil: 'domcontentloaded' });
+  if (m) await p.tap('#historia .ver3d');   // en el teléfono la maqueta se abre al tocar «Ver en 3D»: la foto sale con esa toma y ese tamaño (16/12: a 430 × 932 el 3D entraba con otro encuadre)
   await p.waitForFunction("document.querySelector('#historia').classList.contains('ready')", null, { timeout: 150000 });
   await p.waitForTimeout(5000); await p.waitForFunction('!window.__klivaHist.anda', null, { timeout: 30000 }).catch(() => {}); await p.waitForTimeout(2500);
   const u = await p.evaluate(() => { const M = document.querySelector('#pla').contentWindow.__maqueta.motor; if (M.post) M.post.dibujar(M.scene, M.cam); else M.renderer.render(M.scene, M.cam); return [M.canvas.toDataURL('image/webp', .84), M.canvas.width, M.canvas.height]; });
