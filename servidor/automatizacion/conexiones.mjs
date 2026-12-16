@@ -1,3 +1,4 @@
+import { probarInstagram } from './instagram.mjs';
 // Probar una conexión (una clave de una empresa) y decir en palabras qué hacer cuando algo falla.
 // Lo que más se queja la gente de las otras plataformas: claves que vencen sin avisar y errores que no explican nada.
 
@@ -9,6 +10,7 @@ const PRUEBAS = {
   anthropic: (p, k) => p.http('https://api.anthropic.com/v1/models?limit=1', { metodo: 'GET', headers: { 'x-api-key': k, 'anthropic-version': '2023-06-01' }, tiempo: 15 }).then(() => 'Responde'),
   evolution: async (p) => { const L = await p.wa.instancias(); return L.length ? L.map((i) => `${i.nombre}: ${i.conectada ? 'conectado' : 'DESCONECTADO'}`).join(' · ') : 'Responde, sin números cargados'; },
   entrada: (p) => p.olumi({ modo: 'contexto', de: '+59800000000', nombre: 'Prueba de conexión' }).then(() => 'Olumi responde'),
+  instagram: probarInstagram,
 };
 
 export async function probarConexion(ctx, nombre) {

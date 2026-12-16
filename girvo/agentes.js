@@ -361,9 +361,13 @@ const Cx = (() => {
     { k: 'evolution', t: 'WhatsApp (Evolution)', d: 'Leer charlas y mandar mensajes desde los números conectados.', b: 'whatsapp.entra' },
     { k: 'entrada', t: 'Olumi', d: 'Consultar quién escribe y crear pedidos.', b: 'olumi.crear' },
     { k: 'correo', t: 'Correo', d: 'La clave de la casilla que lee «Llega un correo».', b: 'correo.entra' }];
+  // Instagram, listo para conectar (solo con «Probar lo nuevo»): falta la cuenta de Meta del negocio.
+  const IG = [
+      { k: 'instagram', t: 'Instagram (Meta)', d: 'Contestar los mensajes directos de la cuenta del negocio. Es el token de la cuenta («API de Instagram con inicio de sesión de Instagram»). Falta abrir la cuenta de Meta.', url: 'https://developers.facebook.com/apps/', b: 'instagram.responder' },
+      { k: 'instagram_secreto', t: 'Instagram · secreto de la app', d: 'Para comprobar que los mensajes que llegan son de Meta. Sin él, «Llega un mensaje de Instagram» no toma nada.', url: 'https://developers.facebook.com/apps/', b: 'instagram.entra' }];
   // las fijas, las que piden los módulos propios y cualquier otra que ya esté cargada
-  const lista = org => { const mods = [...new Set((S.d?.modulos || []).map(m => m.conexion).filter(Boolean))];
-    const L = [...BASE, ...mods.filter(k => !BASE.some(b => b.k === k)).map(k => ({ k, t: k, d: 'La usan los módulos: ' + S.d.modulos.filter(m => m.conexion === k).map(m => m.titulo).join(', ') + '.', b: 'web.pedido' }))];
+  const lista = org => { const mods = [...new Set((S.d?.modulos || []).map(m => m.conexion).filter(Boolean))], BASE2 = [...BASE, ...(typeof Nuevo === 'object' && Nuevo.on ? IG : [])];
+    const L = [...BASE2, ...mods.filter(k => !BASE2.some(b => b.k === k)).map(k => ({ k, t: k, d: 'La usan los módulos: ' + S.d.modulos.filter(m => m.conexion === k).map(m => m.titulo).join(', ') + '.', b: 'web.pedido' }))];
     return [...L, ...(C?.claves || []).filter(c => c.org === org && !L.some(l => l.k === c.nombre)).map(c => ({ k: c.nombre, t: c.nombre, d: 'Clave cargada a mano, para un «Pedido web» o un correo.', b: 'web.pedido' }))]; };
   async function cargar() { const { data } = await sb.rpc('auto_conexiones'); if (data) C = data; }
   const listo = () => !!C, tiene = (org, k) => !!C?.claves.some(c => c.org === org && c.nombre === k);

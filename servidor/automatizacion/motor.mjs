@@ -16,6 +16,7 @@ import { BLOQUES, norm, protegido, moduloImpl, dato } from './bloques.mjs';
 import { correrAgente } from './agente.mjs';
 import { leerCorreo } from './correo.mjs';
 import { probarConexion, pista } from './conexiones.mjs';
+import { firmaValida } from './instagram.mjs';
 
 export const VERSION = '0.4.0';
 const REINTENTOS = [30e3, 120e3, 600e3];   // 30 s, 2 min, 10 min; después queda en error y se puede reintentar desde la página
@@ -278,6 +279,7 @@ export function crearMotor({ resolver = resolverDNS, almacen, catalogo, plantill
       : impl?.hora || impl?.cada ? { hora: f.hhmm, dia: f.dia, fecha: f.fecha }
       : impl?.falla ? { error: { flujo: 'Flujo de prueba', paso: 'Un paso', mensaje: texto, pista: pista(texto) } }
       : impl?.flujo ? json || { texto }
+      : impl?.meta && !json ? { canal: 'instagram', cuenta: '17840000000000000', de: '17841400000000001', nombre: '', tipo: 'cliente', texto, msgId: 'prueba-' + t.id, llego: ahora(), esAudio: false }
       : trig && trig.bloque !== 'whatsapp.entra' ? impl.disparo(json || { texto }, aj, ahora(), {}) || { texto }
       : { instancia: aj.instancia || 'tickets', jid: de + '@s.whatsapp.net', de, nombre: 'Prueba', tipo: 'cliente', texto, msgId: 'prueba-' + t.id, llego: ahora(), esAudio: false };
     const datos = { corrida: t.datos?.corrida || randomUUID(), d, prueba: true, ...(t.datos?.borrador ? { borrador: true } : {}) };
@@ -386,7 +388,10 @@ export function crearMotor({ resolver = resolverDNS, almacen, catalogo, plantill
     if (!flujo) return { status: 404 };
     const def = defDe(flujo), trig = def.nodos.find((n) => bloques[n.bloque]?.disparo);
     if (!trig) return { status: 404 };
-    const impl = bloques[trig.bloque], d = impl.disparo(cuerpo, ajustes(trig), ahora(), cabeceras);
+    const impl = bloques[trig.bloque];
+    // Los avisos de Meta (Instagram) vienen firmados con el secreto de la app: sin firma válida no se toma nada.
+    if (impl.meta && !firmaValida(cabeceras.crudo, cabeceras.firma, (await almacen.claves(flujo.org_id))[ajustes(trig).secreto || 'instagram_secreto'])) return { status: 401 };
+    const d = impl.disparo(cuerpo, ajustes(trig), ahora(), cabeceras);
     if (!d) return { status: 200, tomado: false };
     for (const n of def.nodos.filter((n) => n.bloque === 'contactos.filtrar'))   // de un contacto protegido no se anota nada
       if (await protegido(d, ajustes(n), (k) => almacen.leer(flujo.id, k))) return { status: 200, tomado: false };
@@ -398,6 +403,14 @@ export function crearMotor({ resolver = resolverDNS, almacen, catalogo, plantill
     }
     await seguir(flujo, def, trig.id, 'sigue', { corrida, d });
     return { status: 200, tomado: true };
+  }
+
+  // Meta (Instagram) verifica la dirección antes de mandar nada: GET con hub.mode=subscribe, hub.verify_token y hub.challenge.
+  // La palabra de verificación es el token del flujo (ya va en la dirección, así que no hay otro secreto que cuidar).
+  async function verificar(token, q = {}) {
+    const flujo = await almacen.flujoPorToken(token), def = flujo && defDe(flujo), trig = def?.nodos.find((n) => bloques[n.bloque]?.meta);
+    if (!trig || q['hub.mode'] !== 'subscribe' || q['hub.verify_token'] !== token || !/^[\w-]{1,200}$/.test(String(q['hub.challenge'] || ''))) return { status: 403 };
+    return { status: 200, texto: String(q['hub.challenge']) };
   }
 
   // Fecha y hora de Uruguay, para el reloj y las pruebas.
@@ -490,7 +503,7 @@ export function crearMotor({ resolver = resolverDNS, almacen, catalogo, plantill
     return rotas.length;
   }
 
-  return { vuelta, webhook, correr, reloj, enLinea, correo, revisarConexiones, fondo: () => Promise.all([...deFondo]) };
+  return { vuelta, webhook, verificar, correr, reloj, enLinea, correo, revisarConexiones, fondo: () => Promise.all([...deFondo]) };
 }
 
 // Arranque en el servidor: node motor.mjs   ·   guardar una clave: echo -n 'valor' | node motor.mjs clave <org> <nombre>
@@ -509,13 +522,17 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   let corriendo = true, ultimaLimpieza = 0, ultimoLatido = 0, despertar = null;
   const dormir = (ms) => new Promise((r) => { const t = setTimeout(r, ms); despertar = () => { clearTimeout(t); r(); }; });   // un webhook corta la siesta: el mensaje se toma enseguida
   createServer(async (req, res) => {
-    const m = req.url.match(/^\/h\/([a-f0-9]{32})$/);
+    const u = new URL(req.url, 'http://motor'), m = u.pathname.match(/^\/h\/([a-f0-9]{32})$/);
     if (req.method === 'GET' && req.url === '/salud') return res.end('ok');
+    if (req.method === 'GET' && m && u.searchParams.has('hub.challenge')) {                     // Meta verifica la dirección (Instagram)
+      try { const r = await motor.verificar(m[1], Object.fromEntries(u.searchParams)); res.statusCode = r.status; return res.end(r.texto || ''); } catch { res.statusCode = 500; return res.end(); }
+    }
     if (req.method !== 'POST' || !m) { res.statusCode = 404; return res.end(); }
     const partes = []; let tam = 0;
     for await (const c of req) { if ((tam += c.length) > 25e6) { res.statusCode = 413; return res.end(); } partes.push(c); }
     try {
-      const r = await motor.webhook(m[1], JSON.parse(Buffer.concat(partes).toString('utf8') || '{}'), { authorization: req.headers.authorization || '' });
+      const crudo = Buffer.concat(partes).toString('utf8');
+      const r = await motor.webhook(m[1], JSON.parse(crudo || '{}'), { authorization: req.headers.authorization || '', firma: req.headers['x-hub-signature-256'] || '', crudo });
       res.statusCode = r.status; despertar?.();
       if (r.cuerpo !== undefined) { res.setHeader('content-type', 'application/json; charset=utf-8'); return res.end(JSON.stringify(r.cuerpo)); }
       res.end(r.status === 200 ? 'ok' : '');

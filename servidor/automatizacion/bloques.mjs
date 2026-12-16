@@ -5,6 +5,7 @@
 // Los que arranca el motor por su cuenta llevan una marca: hora (a una hora), cada (cada tanto), correo (casilla), falla (otro flujo falló), flujo (lo llama otro flujo).
 
 import { BLOQUES_TIENDA } from './tienda.mjs';
+import { BLOQUES_INSTAGRAM } from './instagram.mjs';
 
 export const norm = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 export const dato = (d, ruta) => String(ruta || '').split('.').reduce((o, k) => (o == null || !Object.hasOwn(Object(o), k) ? undefined : o[k]), d);
@@ -502,6 +503,8 @@ export const BLOQUES = {
   },
   // Catálogo, pedidos y avisos de envío desde el sistema de gestión de la empresa (tienda.mjs).
   ...BLOQUES_TIENDA,
+  // Mensajes directos de Instagram (instagram.mjs): listo para conectar cuando esté la cuenta de Meta.
+  ...BLOQUES_INSTAGRAM,
 };
 
 // Módulos propios: integraciones que se arman desde la página (como los nodos de n8n), sin escribir código.

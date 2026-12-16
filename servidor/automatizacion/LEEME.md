@@ -14,6 +14,7 @@ todo se guarda en la base propia (tablas `auto_*`). Multiempresa: cada flujo, ag
 | `correo.mjs` | Leer una casilla (IMAP con TLS). Solo lee: no marca, no mueve, no borra. |
 | `tienda.mjs` | El sistema de gestión de la empresa (ERP, tienda en línea): catálogo con precio y stock, estado de un pedido y pedidos que cambiaron. Solo lee (GET). Trae una tienda de ejemplo inventada para probar sin conectar nada. Bloques `tienda.*` y herramientas `catalogo_buscar` y `pedido_estado`. |
 | `crm.mjs` | El CRM de Olumi para los agentes: ver la oportunidad de quien escribe y calificarla (las 4 preguntas del termómetro) con el próximo paso. Las reglas viven en `propuestas/calificar-1512.sql` (SIN APLICAR). |
+| `instagram.mjs` | Mensajes directos de Instagram (API de Instagram con inicio de sesión de Instagram), listo para conectar: «Llega un mensaje de Instagram» (firmado por Meta, `X-Hub-Signature-256` con `instagram_secreto`; la dirección se verifica con el token del flujo) y «Responder por Instagram» (con aprobación de fábrica). Sin cuentas ni claves. |
 | `conexiones.mjs` | Probar cada conexión y decir en palabras qué hacer cuando algo falla. |
 | `almacen.mjs` | Dónde guarda: la base (producción) o memoria (pruebas). Cifrado de claves. |
 | `esquema.sql` | Tablas y funciones. Se puede aplicar las veces que haga falta; los permisos van todos juntos al final. |

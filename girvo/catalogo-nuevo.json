@@ -5,12 +5,17 @@
   "tienda": {
    "t": "Sistema de gestión",
    "c": "#5EEAD4"
+  },
+  "instagram": {
+   "t": "Instagram",
+   "c": "#F58FB6"
   }
  },
  "iconos": {
   "caja": "<path d=\"M4 8l8-4 8 4v8l-8 4-8-4z\"/><path d=\"M4 8l8 4 8-4M12 12v8\"/>",
   "camion": "<path d=\"M3 7h11v9H3zM14 10h4l3 3v3h-7\"/><circle cx=\"7\" cy=\"17.5\" r=\"1.8\"/><circle cx=\"17\" cy=\"17.5\" r=\"1.8\"/>",
-  "juntar": "<path d=\"M4 5c0 5 4 7 8 7M4 19c0-5 4-7 8-7M12 12h8\"/><path d=\"M17 9l3 3-3 3\"/>"
+  "juntar": "<path d=\"M4 5c0 5 4 7 8 7M4 19c0-5 4-7 8-7M12 12h8\"/><path d=\"M17 9l3 3-3 3\"/>",
+  "instagram": "<rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"5\"/><circle cx=\"12\" cy=\"12\" r=\"3.6\"/><path d=\"M16.6 7.4h.01\"/>"
  },
  "bloques": {
   "tienda.buscar": {
@@ -227,6 +232,66 @@
     "{guardar_en}_cuantos",
     "{guardar_en}_faltaron"
    ]
+  },
+  "instagram.entra": {
+   "titulo": "Llega un mensaje de Instagram",
+   "categoria": "cuando",
+   "grupo": "disparadores",
+   "icono": "instagram",
+   "salidas": [
+    "sigue"
+   ],
+   "ayuda": "Arranca el flujo cada vez que alguien le escribe por mensaje directo a la cuenta de Instagram del negocio. Queda en {{texto}}; quién escribe en {{de}} (su número de Instagram, no un teléfono). Lo que manda la propia cuenta no se toma. Para conectarlo: en la app de Meta, la dirección es la de este flujo y la palabra de verificación es su token; el secreto de la app va en Conexiones («instagram_secreto»): sin él no entra nada.",
+   "campos": [
+    {
+     "k": "secreto",
+     "l": "Secreto de la app en Conexiones",
+     "t": "texto",
+     "d": "instagram_secreto"
+    }
+   ],
+   "da": [
+    "texto",
+    "de",
+    "msgId",
+    "cuenta"
+   ]
+  },
+  "instagram.responder": {
+   "titulo": "Responder por Instagram",
+   "categoria": "hacer",
+   "grupo": "instagram",
+   "icono": "instagram",
+   "salidas": [
+    "sigue"
+   ],
+   "ayuda": "Le contesta por Instagram a quien escribió. Antes de mandar controla el texto como «Responder por WhatsApp» (sin frases de robot, sin listas, una pregunta como mucho, corto): si no pasa, no manda. Meta solo deja contestar dentro de las 24 horas del último mensaje de la persona. Con «Pedir mi aprobación» (prendido de fábrica) espera tu OK.",
+   "campos": [
+    {
+     "k": "texto",
+     "l": "Texto",
+     "t": "largo",
+     "d": "{{agente.respuesta}}"
+    },
+    {
+     "k": "aprobar",
+     "l": "Pedir mi aprobación antes de mandar",
+     "t": "si_no",
+     "d": true
+    },
+    {
+     "k": "conexion",
+     "l": "Token de la cuenta en Conexiones",
+     "t": "texto",
+     "d": "instagram"
+    },
+    {
+     "k": "version",
+     "l": "Versión de la API de Meta",
+     "t": "texto",
+     "d": "v26.0"
+    }
+   ]
   }
  },
  "plantillas": [
@@ -247,6 +312,12 @@
    "nombre": "Calificar prospectos y actualizar el CRM",
    "descripcion": "Después de cada charla de WhatsApp con un posible cliente, un agente completa la calificación de su oportunidad en Olumi y le deja el próximo paso al vendedor. No le escribe nada al cliente; si quedó caliente, te avisa. La familia nunca pasa.",
    "b": "ia.agente"
+  },
+  {
+   "id": "atencion-instagram",
+   "nombre": "Atención por Instagram",
+   "descripcion": "Un agente contesta los mensajes directos de Instagram con el catálogo y pasa a una persona lo que no puede resolver. Espera a que la persona termine de escribir y cada respuesta pide tu aprobación. Lista para conectar cuando esté la cuenta de Meta.",
+   "b": "instagram.entra"
   }
  ],
  "agentes": {

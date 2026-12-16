@@ -1,0 +1,155 @@
+{
+ "v": 1,
+ "nombre": "Atención por Instagram",
+ "nodos": [
+  {
+   "id": "entra",
+   "bloque": "instagram.entra",
+   "nombre": "Llega un mensaje de Instagram",
+   "x": 0,
+   "y": 0,
+   "ajustes": {
+    "secreto": "instagram_secreto"
+   }
+  },
+  {
+   "id": "filtro",
+   "bloque": "contactos.filtrar",
+   "nombre": "Filtrar contactos",
+   "x": 280,
+   "y": 0,
+   "ajustes": {
+    "bloqueados": {},
+    "familia": true
+   }
+  },
+  {
+   "id": "marcar",
+   "bloque": "memoria.guardar",
+   "nombre": "Anotar su último mensaje",
+   "x": 560,
+   "y": 0,
+   "ajustes": {
+    "clave": "ig:ult:{{de}}",
+    "valor": "{{msgId}}",
+    "modo": "poner"
+   }
+  },
+  {
+   "id": "esperar",
+   "bloque": "esperar",
+   "nombre": "Esperar que termine de escribir",
+   "x": 840,
+   "y": 0,
+   "ajustes": {}
+  },
+  {
+   "id": "leer",
+   "bloque": "memoria.leer",
+   "nombre": "¿Escribió algo más?",
+   "x": 0,
+   "y": 200,
+   "ajustes": {
+    "clave": "ig:ult:{{de}}",
+    "guardar_en": "ultimo"
+   }
+  },
+  {
+   "id": "mismo",
+   "bloque": "calcular",
+   "nombre": "¿Es el último?",
+   "x": 280,
+   "y": 200,
+   "ajustes": {
+    "formula": "ultimo == msgId",
+    "guardar_en": "es_ultimo"
+   }
+  },
+  {
+   "id": "si",
+   "bloque": "si",
+   "nombre": "Si es el último",
+   "x": 560,
+   "y": 200,
+   "ajustes": {
+    "campo": "es_ultimo",
+    "condicion": "verdadero",
+    "valor": ""
+   }
+  },
+  {
+   "id": "agente",
+   "bloque": "ia.agente",
+   "nombre": "Agente de atención",
+   "x": 840,
+   "y": 200,
+   "ajustes": {
+    "agente": "",
+    "mensaje": "{{texto}}",
+    "contexto": "",
+    "contacto": "ig:{{de}}",
+    "nombre": "",
+    "guardar_en": "agente"
+   }
+  },
+  {
+   "id": "responder",
+   "bloque": "instagram.responder",
+   "nombre": "Responder por Instagram",
+   "x": 1120,
+   "y": 200,
+   "ajustes": {
+    "texto": "{{agente.respuesta}}",
+    "aprobar": true,
+    "conexion": "instagram",
+    "version": "v26.0"
+   }
+  }
+ ],
+ "enlaces": [
+  {
+   "de": "entra",
+   "a": "filtro"
+  },
+  {
+   "de": "filtro",
+   "a": "marcar"
+  },
+  {
+   "de": "marcar",
+   "a": "esperar"
+  },
+  {
+   "de": "esperar",
+   "a": "leer"
+  },
+  {
+   "de": "leer",
+   "a": "mismo"
+  },
+  {
+   "de": "mismo",
+   "a": "si"
+  },
+  {
+   "de": "si",
+   "a": "agente",
+   "salida": "si"
+  },
+  {
+   "de": "agente",
+   "a": "responder"
+  }
+ ],
+ "notas": [
+  {
+   "id": "n1",
+   "x": 1120,
+   "y": 0,
+   "texto": "Lista para conectar: falta la cuenta de Meta. En Conexiones van «instagram» (el token de la cuenta) e «instagram_secreto» (el secreto de la app). En la app de Meta, la dirección del webhook es la de este flujo y la palabra de verificación es su token. Si la persona manda varios mensajes seguidos, contesta una sola vez al último. Instagram no dice el nombre: para que la familia nunca pase, cargá su número de Instagram en «Bloqueados» de «Filtrar contactos».",
+   "w": 320,
+   "h": 230,
+   "color": "#F58FB6"
+  }
+ ]
+}
