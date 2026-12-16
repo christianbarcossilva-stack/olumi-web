@@ -10828,7 +10828,7 @@ function opLogHtml(o){
   if(o.ganadoEn&&!l.some(x=>/Ganad/.test(x.text||'')))l.push({ts:new Date(o.ganadoEn+'T12:00').getTime(),text:'Marcada como ganada',tipo:'sys'});
   l.sort((a,b)=>n0(b.ts)-n0(a.ts));
   if(!l.length)return'<p class="muted" style="margin:0">Sin notas todavía.</p>';
-  return`<div class="log">${l.map(x=>`<div class="logi ${esc(x.tipo||'nota')}"><div class="logh"><b>${esc(x.tipo==='sys'&&!x.by?'Olumi':personName(x.by).replace(' (vos)',''))}</b><span class="muted">${fdtMs(x.ts)}</span>${x.tipo==='msg'?`<span class="tag t-none">${esc(x.via||'mensaje')}</span>`:''}</div>${x.text?`<div class="logt">${esc(x.text).replace(/\n/g,'<br>')}</div>`:''}</div>`).join('')}</div>`;
+  return`<div class="log">${l.map(x=>`<div class="logi ${esc(x.tipo||'nota')}"><div class="logh"><b>${esc(x.tipo==='sys'&&!x.by?'Olumi':x.by&&!NAMES[x.by]&&!/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(x.by)?x.by:personName(x.by).replace(' (vos)',''))}</b><span class="muted">${fdtMs(x.ts)}</span>${x.tipo==='msg'?`<span class="tag t-none">${esc(x.via||'mensaje')}</span>`:''}</div>${x.text?`<div class="logt">${esc(x.text).replace(/\n/g,'<br>')}</div>`:''}</div>`).join('')}</div>`;
 }
 function opLogSection(id){
   const o=D.oportunidades[id]||{},cl=D.clientes[o.clienteId]||{};
@@ -14123,7 +14123,7 @@ function opTermo(id,o){if(!o||!isOpen(o))return null;let p=16;const r=[],add=(n,
   return{p,nv:nv[0],n:nv[1],r:r.sort((x,y)=>Math.abs(y[0])-Math.abs(x[0])),qr,hechas:TERM_Q.filter(([key])=>cf[key]).length,cf}}
 const termAro=(p,cls='')=>`<span class="tma ${cls}" style="--p:${p}" aria-hidden="true"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5"/><circle class="v" cx="18" cy="18" r="15.5" pathLength="100" stroke-dasharray="${p} 100"/></svg><b>${p}</b></span>`;
 function termHtml(id,o,abierto){const t=opTermo(id,o);if(!t)return'';const cf=t.cf,por=cf.por==='agente'?(cf.agente||'el asistente'):cf.por?sinVos(cf.por):'';
-  return`<section class="tm tm-${t.nv}" id="opTm" aria-label="Termómetro"><div class="tm-h">${termAro(t.p)}<div class="tm-t"><span class="qs-l">${ic('termo')}Termómetro</span><b>${t.n}</b><small>${t.hechas?`Calificada${por?' por '+esc(por):''}${cf.en?' · '+fdtMs(cf.en):''}`:'Calculado con lo que ya está cargado'}</small></div>
+  return`<section class="tm tm-${t.nv}" id="opTm" aria-label="Termómetro"><div class="tm-h">${termAro(t.p)}<div class="tm-t"><span class="qs-l">${ic('termo')}Termómetro</span><b>${t.n}</b><small>${t.hechas?`Calificada${por?' por '+esc(por):''}${cf.en?' · '+fdtMs(cf.en):''}`:'Calculado con lo que ya está cargado'}</small>${t.hechas&&cf.nota?`<small class="tm-nota">«${esc(cf.nota)}»</small>`:''}</div>
     ${readonly?'':`<button type="button" class="btn" data-tm="abrir:${id}" aria-expanded="${!!abierto}">${t.hechas?'Revisar':'Calificar'}</button>`}</div>
     <div class="tm-r">${t.r.filter(([n,x])=>n>0||t.qr.has(x)).slice(0,6).map(([n,x])=>`<span class="tag ${n>0?'t-ok':'t-warn'}">${n>0?'+':'−'} ${esc(x)}</span>`).join('')}</div>
     ${abierto?`<div class="tm-q">${TERM_Q.map(([key,txt,ops])=>`<div class="tm-qi"><span>${txt}</span><div class="tm-op" role="group" aria-label="${esc(txt)}">${ops.map(([v,l])=>`<button type="button" class="tgl${cf[key]===v?' on':''}" aria-pressed="${cf[key]===v}" data-tm="r:${id}:${key}:${v}">${esc(l)}</button>`).join('')}</div></div>`).join('')}<p class="hint" style="margin:0">Cada respuesta se guarda al tocarla y queda en el historial. Si la calificó el asistente por WhatsApp, acá se ve lo que contestó el cliente.</p></div>`:''}</section>`}
