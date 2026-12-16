@@ -116,7 +116,7 @@ export function crearAsistente(op = {}) {
     const m = LLEVAR.exec(n), q = m ? m[3] : n;
     const D = destinos(q), B = await buscar(q);
     const todos = [...D.map(d => ({ ...d, grupo: 'Pantallas' })), ...B];
-    if (m && todos.length && (todos.length === 1 || (D[0] && D[0].p >= 6 && (!D[1] || D[0].p > D[1].p)))) { const a = todos[0]; decir(`<p>Listo, te llevo a <b>${esc(a.t)}</b>.</p>`); llamar(a.ir); return; }
+    if (m && todos.length && (todos.length === 1 || (D[0] && D[0].p >= 6 && (!D[1] || D[0].p > D[1].p)))) { const a = todos[0]; decir(`<p>Listo, te llevo a <b>${esc(a.t)}</b>.</p>`); llamar(a.ir); if (matchMedia('(max-width:640px)').matches) setTimeout(() => cerrarP(), 700); return; }   // en el celular el panel tapa todo: se cierra para ver a dónde fue
     if (todos.length) { decir(`<p>${m ? 'Encontré varias. ¿A cuál vamos?' : `Esto es lo que encontré con «${esc(q)}»:`}</p>${lista(todos.slice(0, 8), true)}`); return; }
     if (conector) { const p = decir('<span class="pen" aria-label="Pensando"><i></i><i></i><i></i></span>');
       try { const r = await conector({ texto, pantalla: llamar(op.pantalla), historial: historial.slice(-12) }); p.remove(); decir(`<p>${esc((r && r.texto) || '')}</p>${lista(r && r.acciones)}`); historial.push({ de: 'asistente', texto: (r && r.texto) || '' }); }
