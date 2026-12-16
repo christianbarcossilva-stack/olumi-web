@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/familia.css?v=6">
-<script src="/idiomas.js?v=3" data-app="web" data-dic="/i18n/web/" data-v="5" data-langs="es,en,pt"></script>
+<script src="/idiomas.js?v=3" data-app="web" data-dic="/i18n/web/" data-v="6" data-langs="es,en,pt"></script>
 <style>
 :root{--acc:#ff6a13;--acc-ink:#fff;--acc-t:#ff8a45}
 main>section{padding-block:clamp(40px,6vw,84px)}
@@ -74,7 +74,7 @@ main>section{padding-block:clamp(40px,6vw,84px)}
   <p class="sub">Cada programa con su botón para tu sistema, su tamaño y su versión. Primero te mostramos el de tu compu; al lado están los demás.</p>
   <p class="tuyo" id="tuyo" hidden></p>
   <div class="chips indice" aria-label="Programas">
-    <a class="chip" href="#olumi"><b>Olumi</b></a><a class="chip" href="#ondi"><b>Ondi</b></a><a class="chip" href="#scanner"><b>Ondi Scanner</b></a><a class="chip" href="#integrador"><b>Ondi Integrador</b></a><a class="chip" href="#kliva"><b>Kliva</b></a><a class="chip" href="#todo">Todos los archivos</a>
+    <a class="chip" href="#olumi"><b>Olumi</b></a><a class="chip" href="#ondi"><b>Ondi</b></a><a class="chip" href="#scanner"><b>Ondi Scanner</b></a><a class="chip" href="#camaras"><b>Ondi Cámaras</b></a><a class="chip" href="#wifi"><b>Ondi Wifi</b></a><a class="chip" href="#integrador"><b>Ondi Integrador</b></a><a class="chip" href="#kliva"><b>Kliva</b></a><a class="chip" href="#todo">Todos los archivos</a>
   </div>
 </div></section>
 
@@ -110,6 +110,24 @@ main>section{padding-block:clamp(40px,6vw,84px)}
       <a class="more" href="/ondi/scanner/">Qué hace Ondi Scanner</a>
     </div>
     <div data-descargas="scanner" data-titulo="no" data-acento="#3b7bff" data-tinta="#fff"></div>
+  </article>
+
+  <article class="prog" id="camaras" style="--g:#0b5fff">
+    <div class="lado">
+      <div class="hd"><img src="/ondi/herr/camaras/icono.svg" alt="" width="64" height="64"><div><b>Ondi Cámaras</b><span>Diseño de CCTV con cobertura DORI y vista 3D</span></div></div>
+      <p>Ubicá las cámaras sobre el plano del cliente y mirá qué se ve en cada metro: caras, patentes, paredes que tapan y la vista 3D de día y de noche. Arma el informe en PDF y lo que hace falta para grabar.</p>
+      <a class="more" href="/ondi/camaras/">Qué hace Ondi Cámaras</a>
+    </div>
+    <div data-descargas="camaras" data-titulo="no" data-acento="#3b7bff" data-tinta="#fff"></div>
+  </article>
+
+  <article class="prog" id="wifi" style="--g:#0b5fff">
+    <div class="lado">
+      <div class="hd"><img src="/ondi/herr/wifi/icono.svg" alt="" width="64" height="64"><div><b>Ondi Wifi</b><span>Predecir y medir el wifi sobre el plano</span></div></div>
+      <p>Dibujá las paredes, poné los access points y mirá la señal en cada rincón antes de instalar. Después caminá con la laptop midiendo y compará con lo predicho.</p>
+      <a class="more" href="/ondi/wifi/">Qué hace Ondi Wifi</a>
+    </div>
+    <div data-descargas="wifi" data-titulo="no" data-acento="#3b7bff" data-tinta="#fff"></div>
   </article>
 
   <article class="prog" id="integrador" style="--g:#3fc6ea">
@@ -159,7 +177,7 @@ main>section{padding-block:clamp(40px,6vw,84px)}
   <div class="fbase"><span>© 2026 Unity Tech · Montevideo, Uruguay</span><span class="sp"></span><select class="fidioma" aria-label="Idioma" data-noi18n></select><a href="/olumi/privacidad.html">Privacidad</a><a href="/olumi/terminos.html">Términos</a></div>
 </div></footer>
 <script src="/familia.js?v=3" defer></script>
-<script src="/descargas.js?v=5" defer></script>
+<script src="/descargas.js?v=6" defer></script>
 <script>/* la línea «tu compu» y la tabla con todos los archivos, armadas con la misma lista que los botones */
 addEventListener('DOMContentLoaded', function () {
   var D = window.utDescargas; if (!D) return;
@@ -178,7 +196,7 @@ addEventListener('DOMContentLoaded', function () {
   function esTuyo(a) { return !s.movil && a.so === s.so && (a.so !== 'mac' || a.chip === s.chip || a.chip === 'ambos') && (a.so !== 'linux' || a.arq === s.arq); }
   function pintaTabla() {
     var C = D.catalogo, h = '', esc = function (x) { return String(x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-    ['olumi', 'ondi', 'scanner', 'integrador'].forEach(function (k) {
+    ['olumi', 'ondi', 'scanner', 'camaras', 'wifi', 'integrador'].forEach(function (k) {
       var p = C[k];
       p.archivos.forEach(function (a) {
         var f = a.url ? decodeURIComponent(a.url.split('/').pop()) : '';

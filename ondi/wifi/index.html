@@ -48,6 +48,7 @@ h1,h2,h3{font-family:var(--fd);font-weight:700;margin:0;letter-spacing:-.005em}
 .caja{background:var(--pap);border:1px solid var(--li);border-radius:10px;padding:20px 22px}
 .caja h3{font-size:24px;margin-bottom:8px}.caja ul{margin:8px 0 0;padding-left:20px;color:var(--ti2);font-size:16px}.caja p{margin:0;color:var(--ti2);font-size:16.5px}.caja ol{margin:0;padding-left:20px;color:var(--ti2);font-size:16.5px}.caja li{margin:6px 0}.caja b{color:var(--ti)}
 .pronto{display:grid;gap:14px;justify-items:start}
+.bajar-dl{max-width:760px;font-size:16px;margin-top:6px}
 .ondi{margin-top:80px;padding-top:50px;padding-bottom:60px;border-top:1px solid var(--li);display:grid;gap:18px}
 .ondi p{color:var(--ti2);max-width:58ch;font-size:19px;margin:0}
 footer{border-top:1px solid var(--li);padding-top:22px;padding-bottom:30px;color:var(--ti3);font-size:14px;display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between}
@@ -92,9 +93,10 @@ footer a{color:var(--ti2)}
   </section>
 
   <section class="ancho sec2" id="bajar">
-    <h2>Sin internet, en Windows y Mac</h2>
+    <h2>Sin internet, en Windows, Mac y Linux</h2>
     <p>El mismo Ondi Wifi en un programa para la laptop: se abre con doble clic, no se instala nada, lee el wifi directo y anda sin conexión. Los proyectos quedan en la compu.</p>
-    <div class="caja pronto"><p><b>Sale en estos días.</b> Mientras tanto, usalo en el navegador: para medir caminando, abrí Ondi Scanner en la laptop y conectalo con su código de 6 números.</p><a class="btn sec" href="../herr/wifi/">Abrir Ondi Wifi</a></div>
+    <div class="bajar-dl" data-descargas="wifi" data-titulo="no" data-acento="var(--az)" data-radio="4" data-tinta="#fff"></div>
+    <p class="nota">¿Preferís el navegador? <a href="../herr/wifi/">Abrí Ondi Wifi en la web</a>: para medir caminando, abrí Ondi Scanner en la laptop y conectalo con su código de 6 números.</p>
     <p class="nota">Para leer las redes, Windows 11 pide tener la Ubicación prendida y la Mac pide el permiso de Localización. Ondi Wifi avisa y dice dónde se prende.</p>
   </section>
 
@@ -110,5 +112,6 @@ footer a{color:var(--ti2)}
   const b = document.getElementById('tema'), root = document.documentElement, pinta = () => { b.textContent = root.dataset.tema === 'noche' ? 'Día' : 'Noche'; const c = document.getElementById('cap'), s = c.previousElementSibling; s.media = root.dataset.tema === 'noche' ? 'all' : 'not all'; };
   b.addEventListener('click', () => { root.dataset.tema = root.dataset.tema === 'noche' ? 'dia' : 'noche'; try { localStorage.setItem('ondi.web.tema', root.dataset.tema); } catch (e) {} pinta(); }); pinta(); })();
 </script>
+<script src="/descargas.js?v=6" defer></script>
 </body>
 </html>
