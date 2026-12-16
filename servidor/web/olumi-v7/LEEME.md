@@ -93,3 +93,11 @@ OUT=/tmp/w7 W=1440 H=900 MID=4.45 SECC='#crm,#probar' node web.js     # una pasa
 
 ## Idiomas (28/11)
 Al armar, `construir` suma los idiomas con `servidor/web/idiomas_web.py`: la capa común `/idiomas.js` con el diccionario de las webs (`/i18n/web/<idioma>.json`, compartido por Unity Tech, Olumi, Ondi y Kliva) y el selector en el pie. Hoy las tres webs ofrecen español, inglés y portugués (`IDIOMAS` en ese archivo); francés, chino e hindi se suman cuando su diccionario esté completo. **Texto nuevo en la web = sumarlo al diccionario** (en la consola: `localStorage.setItem('web.i18n.juntar','1')`, recargar con `?idioma=en`, recorrer y `idiomas.faltan()`), y subir `V_DIC`.
+
+## Velocidad (16/12)
+Christian: «las web noto que cargan un poco lento». La maqueta pesa ~2,5 MB y su guion corre en el mismo hilo que la página, así que ahora:
+- **La foto de la maqueta se ve desde el primer momento** (`sin3d` arranca puesto); la maqueta entra encima cuando está lista y la foto se va, como antes.
+  Las fotos se achican con `python3 servidor/web/aliviar-fotos.py` (correrlo después de volver a sacarlas con `prueba/fotos.js`).
+- **En la compu** la maqueta se abre sola cuando la página terminó de cargar y el navegador está libre (`despues()` en `v7.js`).
+- **En el teléfono** (hasta 860 px y dedo) se abre al tocar «Ver en 3D» (`.ver3d`, en el lugar del cartel «Armando…»): medido con CPU de celular, la maqueta dejaba la página trabada unos 8 s de los primeros 15.
+- Las letras salen de `/letras/` (ya no de Google), declaradas en la misma página.

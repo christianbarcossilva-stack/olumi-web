@@ -214,9 +214,16 @@
   var src='/motor/beta/index.html?app=kliva&escena='+ESC+'&nuevo=1&ver=1&embebida=1&tema='+(noche()?'oscuro':'claro')+(/[?&]post=0/.test(location.search)?'&post=0':'');
   var lento=matchMedia('(max-width:700px)').matches&&(navigator.deviceMemory||4)<4;
   function abrir(){if(f.getAttribute('src'))return;f.src=src;setTimeout(function(){if(!M)cine.classList.add('sin3d')},14000)}   // si a los 14 s no hay maqueta, queda la foto (si llega después, entra igual)
-  if(lento)cine.classList.add('sin3d');   // sin maqueta (teléfono con poca memoria, o no cargó): en su lugar va una foto de la planta
+  // 16/12 (Christian: «las web noto que cargan un poco lento»): la maqueta pesa ~2,5 MB y su guion corre en el mismo hilo que la página: si arranca enseguida, la página tarda en dibujarse.
+  // Ahora la foto de la maqueta se ve desde el primer momento (liviana: servidor/web/aliviar-fotos.py) y la maqueta se abre recién cuando la página terminó de cargar y el navegador está libre; entra encima y la foto se va.
+  function despues(fn){var ya=0,ir=function(){if(ya)return;ya=1;var ric=window.requestIdleCallback||function(g){setTimeout(g,200)};setTimeout(function(){ric(fn,{timeout:2500})},400)};if(D.readyState==='complete')ir();else addEventListener('load',ir,{once:true});setTimeout(ir,6000)}
+  cine.classList.add('sin3d');   // la foto de la planta desde el primer momento (y para siempre si no hay maqueta: teléfono con poca memoria, o no cargó)
   // la escena se revalida antes de abrir la maqueta: el motor la pide sin versión y el navegador podía quedarse horas con la de antes
-  if(!lento){setTimeout(abrir,1200);try{fetch('/motor/escenas/'+ESC+'.json',{cache:'no-cache'}).then(abrir,abrir)}catch(e){abrir()}}
+  // en el teléfono la maqueta trababa la página varios segundos al llegar (medido el 16/12: 8 s de tareas largas en los primeros 15 s, con CPU de celular): ahí se abre al tocar «Ver en 3D»; mientras, la foto
+  var celu=matchMedia('(max-width:860px) and (pointer:coarse)').matches;
+  function pedir(){try{fetch('/motor/escenas/'+ESC+'.json',{cache:'no-cache'}).then(abrir,abrir)}catch(e){abrir()}}
+  if(!lento){if(celu){var b3=D.createElement('button');b3.type='button';b3.className='btn sm ver3d';b3.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg><span>Ver en 3D</span>';
+    b3.addEventListener('click',function(){b3.remove();cine.classList.add('arma');pedir()});cine.querySelector('.bg').appendChild(b3)}else despues(pedir)}   // en la compu, sola cuando la página ya cargó
   f.addEventListener('load',function(){var n=0,t=setInterval(function(){var mq=null;try{mq=f.contentWindow.__maqueta}catch(e){}if(mq&&mq.motor){clearInterval(t);listo(mq)}else if(++n>240)clearInterval(t)},250)});
   function listo(mq){MQ=mq;M=mq.motor;try{var d=f.contentDocument,s=d.createElement('style');s.textContent='body>*:not(#m3d){display:none!important}html,body{cursor:default!important;background:transparent!important}';d.head.appendChild(s)}catch(e){}
     try{mq.XT&&mq.XT.presentar&&mq.XT.presentar(false)}catch(e){}

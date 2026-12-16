@@ -166,6 +166,7 @@ p{margin:0}.lede{font-size:clamp(18px,1.6vw,21px);color:var(--ti2);max-width:46c
 .rackvivo .red{max-height:none}
 .rackvivo .red-on{width:100%!important}
 .rackvivo .red-body{min-height:520px}
+.rackvivo:empty{min-height:830px}   /* (16/12) red.js llega cuando el rack se acerca: mientras, su lugar queda guardado y la página no salta */
 .rackvivo .red-tt h3{font-family:var(--fd);font-size:28px}
 .pista{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px;color:var(--ti2);font-size:16px}
 .pista .btn{margin-left:auto}
@@ -247,6 +248,7 @@ footer .uno{flex:1 1 280px;max-width:380px}
   .func{grid-template-columns:1fr 1fr}
   .marcas thead{display:none}.marcas tr{display:block;border-bottom:1px solid var(--li);padding:12px 0}.marcas td{display:block;border:0;padding:4px 0}
   .rackvivo .red-body{min-height:0}
+  .rackvivo:empty{min-height:1590px}
 }
 @media (max-width:600px){.marca small{display:none}.top .ancho{gap:12px}.func{grid-template-columns:1fr}.hora b{font-size:52px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01ms!important}.ch .txt>*,.ch .dev{opacity:1;transform:none}}
@@ -263,6 +265,8 @@ footer .uno{flex:1 1 280px;max-width:380px}
 .cine .carga{position:absolute;right:max(24px,env(safe-area-inset-right));bottom:30px;z-index:2;display:flex;align-items:center;gap:10px;font:500 13px var(--fm);color:var(--ti2);transition:opacity .6s}
 .cine .carga i{width:14px;height:14px;border-radius:50%;border:2px solid var(--li2);border-top-color:var(--az);animation:gira .9s linear infinite}@keyframes gira{to{transform:rotate(360deg)}}
 .cine.ready .carga,.cine.sin3d .carga{opacity:0;pointer-events:none}
+.cine .ver3d{position:absolute;right:16px;bottom:calc(9svh + 32px);z-index:3;background:var(--vidrio);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.cine.sin3d.arma:not(.ready) .carga{opacity:1}
 /* sin maqueta (teléfono con poca memoria o no cargó): una foto del parque en su lugar */
 .cine.sin3d .bg::before{content:"";position:absolute;inset:0 0 auto;height:var(--win);z-index:0;background:url(/ondi/img/parque-noche.webp) 50% 50%/cover no-repeat}
 :root[data-tema=dia] .cine.sin3d .bg::before{background-image:url(/ondi/img/parque-dia.webp)}
@@ -575,7 +579,6 @@ html.js .fin .finc[data-a="solo"].vio .marca .pto{transform:none}
 <div class="fidioma-fila"><select class="fidioma" aria-label="Idioma" data-noi18n></select></div>
 </div></footer>
 
-<script src="/ondi/app/red.js?v=30"></script>
 <script>
 (function () {
 'use strict';
@@ -623,8 +626,8 @@ $('tmarcas').innerHTML = M.map(function (m) { return '<tr><td>' + m[0] + '</td><
   $('trazaSvg').innerHTML = s + '<path class="ln" d="' + p + '"/>' + ev;
   if ('IntersectionObserver' in window) new IntersectionObserver(function (e, o) { if (e[0].isIntersecting) { $('traza').classList.add('on'); o.disconnect(); } }, { threshold: .4 }).observe($('traza')); else $('traza').classList.add('on'); })();
 
-/* el rack que se puede tocar (el mismo módulo que usa la app) */
-if (window.OndiRed) { var mk = function (cap, items) { return { cap: cap, items: items, links: [], ports: {} }; };
+/* el rack que se puede tocar (el mismo módulo que usa la app). red.js pesa 400 KB: se baja recién cuando el rack se acerca a la pantalla (16/12) */
+function rackVivo() { var mk = function (cap, items) { return { cap: cap, items: items, links: [], ports: {} }; };
   var CABS = { 'RK-N1': mk(9, [{ iid: 'pp', type: 'pp12', u: 1, name: 'Patchera de fibra' }, { iid: 'sw', type: 'sw24', u: 2, name: 'Switch N1', modelo: 'USW Pro 24 PoE' }, { iid: 'pc', type: 'pc24', u: 3, name: 'Patchera N1' }, { iid: 'org', type: 'org', u: 4 }, { iid: 'sw2', type: 'sw8', u: 5, name: 'Switch cámaras' }, { iid: 'ups', type: 'ups', u: 8 }]),
     'RK-01': mk(12, [{ iid: 'odf', type: 'pp24', u: 1, name: 'Troncales' }, { iid: 'core', type: 'swc', u: 2, name: 'Core de fibra' }, { iid: 'org', type: 'org', u: 3 }, { iid: 'fw', type: 'fw', u: 4, name: 'Firewall' }, { iid: 'adm', type: 'sw24', u: 5, name: 'Switch oficinas' }, { iid: 'nvr', type: 'nvr', u: 6, name: 'Grabador' }, { iid: 'pdu', type: 'pdu', u: 9 }, { iid: 'ups', type: 'ups', u: 11 }]) };
   var FIBS = [{ id: 'FO-01', hilos: 12, from: 'RK-01', to: 'RK-N1', tipo: 'os2', con: 'lc-upc', tend: 'Ducto', nombre: 'Troncal norte', db: { 1: 0.31, 2: 0.36 }, m: 315 }];
@@ -639,11 +642,16 @@ if (window.OndiRed) { var mk = function (cap, items) { return { cap: cap, items:
     titulo: function (cid) { return cid === 'RK-01' ? { t: 'Rack principal RK-01', s: 'Rack de piso 12U, sala técnica' } : { t: 'Rack RK-N1', s: 'Rack de pared 9U, galpón N1' }; }, racks: function () { return [['RK-N1', 'RK-N1, galpón N1'], ['RK-01', 'RK-01, sala técnica']]; } };
   OndiRed.pintar(el, H, V);
   $('editar').addEventListener('click', function () { editar = !editar; this.textContent = editar ? 'Volver a solo mirar' : 'Probar a editarlo'; OndiRed.pintar(el, H, V); }); }
-else $('conexiones').hidden = true;
+(function () { var el = $('rackvivo'), ya = false; if (!el) return;
+  function cargar() { if (ya) return; ya = true; var sc = document.createElement('script'); sc.src = '/ondi/app/red.js?v=30';
+    sc.onload = function () { if (window.OndiRed) rackVivo(); else $('conexiones').hidden = true; }; sc.onerror = function () { $('conexiones').hidden = true; }; document.head.appendChild(sc); }
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (e, o) { if (e[0].isIntersecting) { o.disconnect(); cargar(); } }, { rootMargin: '900px 0px' }).observe(el); else cargar(); })();
 
 /* la tapa en 3D: un gabinete de pared de 9U, cerrado y con la puerta de vidrio abierta, de costado sobre la maqueta (rack3d.js) */
-import('/ondi/rack3d.js?v=1').then(function (R) { return R.montar($('fibra'), { ev: function () { return EV; }, reducir: reducir, globo: $('globo') }); })
-  .then(function () { var g = $('globo'); if (g) setTimeout(function () { g.classList.add('on'); }, 1200); }).catch(function (e) { console.warn(e); });
+/* (16/12) arranca cuando la página ya se dibujó: three.js pesa 670 KB y corre en el mismo hilo que la página */
+function tapa() { import('/ondi/rack3d.js?v=1').then(function (R) { return R.montar($('fibra'), { ev: function () { return EV; }, reducir: reducir, globo: $('globo') }); })
+  .then(function () { var g = $('globo'); if (g) setTimeout(function () { g.classList.add('on'); }, 1200); }).catch(function (e) { console.warn(e); }); }
+if (document.readyState === 'complete') setTimeout(tapa, 50); else addEventListener('load', function () { setTimeout(tapa, 50); }, { once: true });
 })();
 </script>
 <script src="/descargas.js?v=6" defer></script>
@@ -795,8 +803,15 @@ import('/ondi/rack3d.js?v=1').then(function (R) { return R.montar($('fibra'), { 
   var src='/motor/beta/index.html?app=ondi&escena='+ESC+'&nuevo=1&ver=1&embebida=1&solo=1&tema=claro'+(/[?&]post=0/.test(location.search)?'&post=0':'');
   var lento=matchMedia('(max-width:700px)').matches&&(navigator.deviceMemory||4)<4;
   function abrir(){if(f.getAttribute('src'))return;f.src=src;setTimeout(function(){if(!M)cine.classList.add('sin3d')},14000)}
-  if(lento)cine.classList.add('sin3d');
-  if(!lento){setTimeout(abrir,1200);try{fetch('/motor/escenas/'+ESC+'.json',{cache:'no-cache'}).then(abrir,abrir)}catch(e){abrir()}}   // la escena se revalida: el motor la pide sin versión
+  // 16/12 (Christian: «las web noto que cargan un poco lento»): la maqueta pesa ~2,5 MB y su guion corre en el mismo hilo que la página: si arranca enseguida, la página tarda en dibujarse.
+  // Ahora la foto de la maqueta se ve desde el primer momento (liviana: servidor/web/aliviar-fotos.py) y la maqueta se abre recién cuando la página terminó de cargar y el navegador está libre; entra encima y la foto se va.
+  function despues(fn){var ya=0,ir=function(){if(ya)return;ya=1;var ric=window.requestIdleCallback||function(g){setTimeout(g,200)};setTimeout(function(){ric(fn,{timeout:2500})},400)};if(D.readyState==='complete')ir();else addEventListener('load',ir,{once:true});setTimeout(ir,6000)}
+  cine.classList.add('sin3d');   // la foto del parque desde el primer momento (y para siempre si no hay maqueta)
+  // en el teléfono la maqueta trababa la página varios segundos al llegar (medido el 16/12: 8 s de tareas largas en los primeros 15 s, con CPU de celular): ahí se abre al tocar «Ver en 3D»; mientras, la foto
+  var celu=matchMedia('(max-width:860px) and (pointer:coarse)').matches;
+  function pedir(){try{fetch('/motor/escenas/'+ESC+'.json',{cache:'no-cache'}).then(abrir,abrir)}catch(e){abrir()}}
+  if(!lento){if(celu){var b3=D.createElement('button');b3.type='button';b3.className='btn sec chico ver3d';b3.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg><span>Ver en 3D</span>';
+    b3.addEventListener('click',function(){b3.remove();cine.classList.add('arma');pedir()});cine.querySelector('.bg').appendChild(b3)}else despues(pedir)}   // la escena se revalida: el motor la pide sin versión
   f.addEventListener('load',function(){var n=0,tk=setInterval(function(){var mq=null;try{mq=f.contentWindow.__maqueta}catch(e){}if(mq&&mq.motor){clearInterval(tk);listo(mq)}else if(++n>240)clearInterval(tk)},250)});
   function listo(mq){MQ=mq;M=mq.motor;try{var d=f.contentDocument,s=d.createElement('style');s.textContent='body>*:not(#m3d){display:none!important}html,body{cursor:default!important;background:transparent!important}';d.head.appendChild(s)}catch(e){}
     try{mq.XT&&mq.XT.presentar&&mq.XT.presentar(false)}catch(e){}

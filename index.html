@@ -27,6 +27,10 @@
 .top{position:relative;margin-top:-45px;min-height:560px;min-height:max(560px,100vh);min-height:max(560px,100svh);overflow:hidden;background:#000;display:flex;align-items:flex-end}   /* alto mínimo y no fijo: en una pantalla baja (un teléfono con las barras del navegador, una notebook) el texto no entraba y se metía debajo de la barra de arriba; ahora la portada crece lo que haga falta */
 .top iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;opacity:0;transition:opacity 1.8s var(--ease)}
 .top.ready iframe{opacity:1}
+/* (16/12) la foto de la misma oficina se ve desde el primer momento; la maqueta llega después (cuando la página ya cargó) y entra encima. Liviana: 77 KB en la compu, 41 en el teléfono */
+.top::before{content:"";position:absolute;inset:0;background:#000 url(/img/portada-oficina.webp) 50% 50%/cover no-repeat;transition:opacity .3s 2s}
+.top.ready::before{opacity:0}
+@media (max-width:760px){.top::before{background-image:url(/img/portada-oficina-m.webp)}}
 .top::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.5) 38%,rgba(0,0,0,0) 66%),linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,0) 25%,rgba(0,0,0,.1) 60%,#000 100%)}
 .top .wrap>*{text-shadow:0 2px 24px rgba(0,0,0,.45)}
 @media (max-width:760px){.top::after{background:linear-gradient(180deg,rgba(0,0,0,.5),rgba(0,0,0,.1) 30%,rgba(0,0,0,.7) 62%,#000 100%)}}
@@ -182,9 +186,12 @@ main>section.alt{background:#0b0b0d}
 <script src="familia.js?v=3" defer></script>
 <script>/* la oficina de fondo arranca justo debajo de la barra, mida lo que mida */(function(){var t=document.getElementById('top'),g=document.querySelector('.gnav');function f(){if(t&&g)t.style.marginTop=-g.offsetHeight+'px'}f();addEventListener('resize',f);})()</script>
 <script>/* la oficina de ejemplo en el motor común (la misma de la web de Olumi), girando despacio; en hora azul (la portada es oscura). Se detiene fuera de la pantalla. */
-(function(){var t=document.getElementById('top'),f=document.getElementById('ofi');if(!t||!f||matchMedia('(max-width:700px)').matches&&(navigator.deviceMemory||4)<4)return;
+/* (16/12) en el teléfono queda la foto: la maqueta trababa la página varios segundos al llegar y acá es solo el fondo (gira tan despacio que la foto se ve igual) */
+(function(){var t=document.getElementById('top'),f=document.getElementById('ofi');if(!t||!f||matchMedia('(max-width:860px) and (pointer:coarse)').matches||matchMedia('(max-width:700px)').matches&&(navigator.deviceMemory||4)<4)return;
   var M=null,vis=true,raf=0,y0=.2,last=0,quieto=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  f.src='/motor/beta/index.html?app=olumi&escena=olumi-web-v7&nuevo=1&ver=1&embebida=1&tema=claro';
+  /* (16/12) la maqueta pesa ~2,5 MB y su guion corre en el mismo hilo que la página: se abre cuando la página terminó de cargar y el navegador está libre (mientras, la foto) */
+  var ya=0,abrir=function(){if(ya)return;ya=1;var ric=window.requestIdleCallback||function(g){setTimeout(g,200)};setTimeout(function(){ric(function(){f.src='/motor/beta/index.html?app=olumi&escena=olumi-web-v7&nuevo=1&ver=1&embebida=1&tema=claro'},{timeout:2500})},400)};
+  if(document.readyState==='complete')abrir();else addEventListener('load',abrir,{once:true});setTimeout(abrir,6000);
   f.addEventListener('load',function(){var n=0,k=setInterval(function(){var q=null;try{q=f.contentWindow.__maqueta}catch(e){}if(q&&q.motor){clearInterval(k);listo(q)}else if(++n>120)clearInterval(k)},250)});
   function listo(q){M=q.motor;try{var s=f.contentDocument.createElement('style');s.textContent='body>*:not(#m3d){display:none!important}html,body{background:transparent!important}';f.contentDocument.head.appendChild(s)}catch(e){}
     M.ir({tx:13,tz:16,yaw:y0,pitch:.92,d:96},0.01);try{M.ponerHora('azul')}catch(e){}

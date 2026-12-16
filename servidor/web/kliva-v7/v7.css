@@ -20,6 +20,8 @@
 .cine .carga { position: absolute; right: 28px; bottom: 26px; z-index: 2; display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 13px; font-weight: 600; transition: opacity .6s; }
 .cine .carga i { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); animation: late 1.4s var(--mo) infinite; }
 .cine.ready .carga, .cine.sin3d .carga { opacity: 0; }
+.cine .ver3d { position: absolute; right: 16px; bottom: calc(9svh + 32px); z-index: 3; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.cine.sin3d.arma:not(.ready) .carga { opacity: 1; }
 @keyframes late { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent); } 70%, 100% { box-shadow: 0 0 0 12px color-mix(in srgb, var(--accent) 0%, transparent); } }
 /* sin maqueta (teléfono con poca memoria, navegador sin 3D o no cargó): queda una foto de la planta en su lugar */
 .cine.sin3d .bg::before { content: ''; position: absolute; inset: 0 0 auto; height: var(--win, 100%); background: url(/kliva/img/planta-noche.webp) 50% 50% / cover no-repeat; }

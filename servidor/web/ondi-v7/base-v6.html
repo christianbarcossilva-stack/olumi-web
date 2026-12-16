@@ -164,6 +164,7 @@ p{margin:0}.lede{font-size:clamp(18px,1.6vw,21px);color:var(--ti2);max-width:46c
 .rackvivo .red{max-height:none}
 .rackvivo .red-on{width:100%!important}
 .rackvivo .red-body{min-height:520px}
+.rackvivo:empty{min-height:830px}   /* (16/12) red.js llega cuando el rack se acerca: mientras, su lugar queda guardado y la página no salta */
 .rackvivo .red-tt h3{font-family:var(--fd);font-size:28px}
 .pista{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px;color:var(--ti2);font-size:16px}
 .pista .btn{margin-left:auto}
@@ -245,6 +246,7 @@ footer .uno{flex:1 1 280px;max-width:380px}
   .func{grid-template-columns:1fr 1fr}
   .marcas thead{display:none}.marcas tr{display:block;border-bottom:1px solid var(--li);padding:12px 0}.marcas td{display:block;border:0;padding:4px 0}
   .rackvivo .red-body{min-height:0}
+  .rackvivo:empty{min-height:1590px}
 }
 @media (max-width:600px){.marca small{display:none}.top .ancho{gap:12px}.func{grid-template-columns:1fr}.hora b{font-size:52px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01ms!important}.ch .txt>*,.ch .dev{opacity:1;transform:none}}
@@ -414,7 +416,6 @@ footer .uno{flex:1 1 280px;max-width:380px}
   <div><b>Legal</b><a href="/ondi/privacidad/">Privacidad de Ondi</a><a href="/olumi/terminos.html">Términos</a></div>
 </div></footer>
 
-<script src="/ondi/app/red.js?v=30"></script>
 <script>
 (function () {
 'use strict';
@@ -477,8 +478,8 @@ $('tmarcas').innerHTML = M.map(function (m) { return '<tr><td>' + m[0] + '</td><
   $('trazaSvg').innerHTML = s + '<path class="ln" d="' + p + '"/>' + ev;
   if ('IntersectionObserver' in window) new IntersectionObserver(function (e, o) { if (e[0].isIntersecting) { $('traza').classList.add('on'); o.disconnect(); } }, { threshold: .4 }).observe($('traza')); else $('traza').classList.add('on'); })();
 
-/* el rack que se puede tocar (el mismo módulo que usa la app) */
-if (window.OndiRed) { var mk = function (cap, items) { return { cap: cap, items: items, links: [], ports: {} }; };
+/* el rack que se puede tocar (el mismo módulo que usa la app). red.js pesa 400 KB: se baja recién cuando el rack se acerca a la pantalla (16/12) */
+function rackVivo() { var mk = function (cap, items) { return { cap: cap, items: items, links: [], ports: {} }; };
   var CABS = { 'RK-N1': mk(9, [{ iid: 'pp', type: 'pp12', u: 1, name: 'Patchera de fibra' }, { iid: 'sw', type: 'sw24', u: 2, name: 'Switch N1', modelo: 'USW Pro 24 PoE' }, { iid: 'pc', type: 'pc24', u: 3, name: 'Patchera N1' }, { iid: 'org', type: 'org', u: 4 }, { iid: 'sw2', type: 'sw8', u: 5, name: 'Switch cámaras' }, { iid: 'ups', type: 'ups', u: 8 }]),
     'RK-01': mk(12, [{ iid: 'odf', type: 'pp24', u: 1, name: 'Troncales' }, { iid: 'core', type: 'swc', u: 2, name: 'Core de fibra' }, { iid: 'org', type: 'org', u: 3 }, { iid: 'fw', type: 'fw', u: 4, name: 'Firewall' }, { iid: 'adm', type: 'sw24', u: 5, name: 'Switch oficinas' }, { iid: 'nvr', type: 'nvr', u: 6, name: 'Grabador' }, { iid: 'pdu', type: 'pdu', u: 9 }, { iid: 'ups', type: 'ups', u: 11 }]) };
   var FIBS = [{ id: 'FO-01', hilos: 12, from: 'RK-01', to: 'RK-N1', tipo: 'os2', con: 'lc-upc', tend: 'Ducto', nombre: 'Troncal norte', db: { 1: 0.31, 2: 0.36 }, m: 315 }];
@@ -493,11 +494,16 @@ if (window.OndiRed) { var mk = function (cap, items) { return { cap: cap, items:
     titulo: function (cid) { return cid === 'RK-01' ? { t: 'Rack principal RK-01', s: 'Rack de piso 12U, sala técnica' } : { t: 'Rack RK-N1', s: 'Rack de pared 9U, galpón N1' }; }, racks: function () { return [['RK-N1', 'RK-N1, galpón N1'], ['RK-01', 'RK-01, sala técnica']]; } };
   OndiRed.pintar(el, H, V);
   $('editar').addEventListener('click', function () { editar = !editar; this.textContent = editar ? 'Volver a solo mirar' : 'Probar a editarlo'; OndiRed.pintar(el, H, V); }); }
-else $('conexiones').hidden = true;
+(function () { var el = $('rackvivo'), ya = false; if (!el) return;
+  function cargar() { if (ya) return; ya = true; var sc = document.createElement('script'); sc.src = '/ondi/app/red.js?v=30';
+    sc.onload = function () { if (window.OndiRed) rackVivo(); else $('conexiones').hidden = true; }; sc.onerror = function () { $('conexiones').hidden = true; }; document.head.appendChild(sc); }
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (e, o) { if (e[0].isIntersecting) { o.disconnect(); cargar(); } }, { rootMargin: '900px 0px' }).observe(el); else cargar(); })();
 
 /* la tapa en 3D: un gabinete de pared de 9U, cerrado y con la puerta de vidrio abierta, de costado sobre la maqueta (rack3d.js) */
-import('./rack3d.js?v=1').then(function (R) { return R.montar($('fibra'), { ev: function () { return EV; }, reducir: reducir, globo: $('globo') }); })
-  .then(function () { var g = $('globo'); if (g) setTimeout(function () { g.classList.add('on'); }, 1200); }).catch(function (e) { console.warn(e); });
+/* (16/12) arranca cuando la página ya se dibujó: three.js pesa 670 KB y corre en el mismo hilo que la página */
+function tapa() { import('./rack3d.js?v=1').then(function (R) { return R.montar($('fibra'), { ev: function () { return EV; }, reducir: reducir, globo: $('globo') }); })
+  .then(function () { var g = $('globo'); if (g) setTimeout(function () { g.classList.add('on'); }, 1200); }).catch(function (e) { console.warn(e); }); }
+if (document.readyState === 'complete') setTimeout(tapa, 50); else addEventListener('load', function () { setTimeout(tapa, 50); }, { once: true });
 })();
 </script>
 <script src="/descargas.js?v=6" defer></script>

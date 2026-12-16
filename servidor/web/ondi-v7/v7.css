@@ -11,6 +11,8 @@
 .cine .carga{position:absolute;right:max(24px,env(safe-area-inset-right));bottom:30px;z-index:2;display:flex;align-items:center;gap:10px;font:500 13px var(--fm);color:var(--ti2);transition:opacity .6s}
 .cine .carga i{width:14px;height:14px;border-radius:50%;border:2px solid var(--li2);border-top-color:var(--az);animation:gira .9s linear infinite}@keyframes gira{to{transform:rotate(360deg)}}
 .cine.ready .carga,.cine.sin3d .carga{opacity:0;pointer-events:none}
+.cine .ver3d{position:absolute;right:16px;bottom:calc(9svh + 32px);z-index:3;background:var(--vidrio);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.cine.sin3d.arma:not(.ready) .carga{opacity:1}
 /* sin maqueta (teléfono con poca memoria o no cargó): una foto del parque en su lugar */
 .cine.sin3d .bg::before{content:"";position:absolute;inset:0 0 auto;height:var(--win);z-index:0;background:url(/ondi/img/parque-noche.webp) 50% 50%/cover no-repeat}
 :root[data-tema=dia] .cine.sin3d .bg::before{background-image:url(/ondi/img/parque-dia.webp)}
