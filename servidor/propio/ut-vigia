@@ -89,6 +89,22 @@ PRUEBAS=(
   "relojes|La publicación automática y el respaldo de cada noche|alguno de los dos relojes está parado"
 )
 
+# deja en la base lo que está caído y lo último que pasó, para que Girvo lo muestre en «¿Qué sigue?» (propuesta vigia-1612.sql).
+# Solo los textos fijos de arriba y la historia (sin los correos): nada de claves ni direcciones. Si la función no está en la base, no pasa nada.
+jtxt() { local s=$1; s=${s//\\/\\\\}; s=${s//\"/\\\"}; s=$(printf '%s' "$s" | tr -d '\000-\037'); printf '"%s"' "$s"; }
+a_la_base() { local linea k que falla f visto rec b j="" h="" l
+  [ -n "${UT_VIGIA_BASE:-}" ] || docker info >/dev/null 2>&1 || return 0
+  for linea in "${PRUEBAS[@]}"; do IFS='|' read -r k que falla <<< "$linea"
+    IFS='|' read -r f visto rec b <<< "$(grep -m1 "^$k=" "$E" | cut -d= -f2-)"
+    [ "${visto:-0}" != 0 ] && j="$j${j:+,}{\"que\":$(jtxt "$que"),\"falla\":$(jtxt "$falla"),\"desde\":$visto}"
+  done
+  if [ -s "$D/historia.log" ]; then while IFS= read -r l; do h="$h${h:+,}$(jtxt "$l")"; done < <(tail -12 "$D/historia.log" | sed -E 's/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}(, *[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})*/la casilla de avisos/g'); fi
+  j="{\"fallando\":[$j],\"historia\":[$h]}"
+  if [ -n "${UT_VIGIA_BASE:-}" ]; then printf '%s' "$j" | "$UT_VIGIA_BASE"; return 0; fi          # para las pruebas
+  printf '%s\n' "select auto_vigia_anotar(:'j'::jsonb);" | PGPASSWORD="$(benv POSTGRES_PASSWORD)" timeout 20 \
+    docker exec -i -e PGPASSWORD supabase-db psql -h 127.0.0.1 -U supabase_admin -d postgres -qAt -v j="$j" >/dev/null 2>&1 || true
+}
+
 ver() { local n=0 linea k que falla
   for linea in "${PRUEBAS[@]}"; do IFS='|' read -r k que falla <<< "$linea"
     if "c_$k"; then printf '  bien   %s\n' "$que"; else printf '  FALLA  %s: %s\n' "$que" "$falla"; n=$((n+1)); fi; done
@@ -114,6 +130,7 @@ vuelta() {
     nuevo="$nuevo$k=$f|$visto|$rec|$b\n"
   done
   printf '%b' "$nuevo" > "$E.nuevo" && mv "$E.nuevo" "$E"; echo "$ahora" > "$D/ultima"; echo "$n" > "$D/fallando"
+  a_la_base
   if [ -n "$cayo$volvio$sigue" ] && puede; then
     if [ -n "$cayo" ]; then asunto="[Unity Tech] Algo se cayó en el servidor"; elif [ -n "$sigue" ]; then asunto="[Unity Tech] Sigue sin andar"; else asunto="[Unity Tech] Ya volvió a andar"; fi
     cuerpo="Aviso del servidor de Unity Tech, $(date '+%d/%m/%Y %H:%M').\n\n"
