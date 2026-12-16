@@ -645,18 +645,43 @@ export async function abrirMaqueta(o) {
     for (const q of todo) { rehacer(q); if (q.t === 'acceso' && q.enMuro && pegarAlMuro(q)) rehacer(q); }
     marcarMulti(); marcar(); cambio(); info(); motor.dirty = true; toast(`${L.length} piezas giradas ${Math.round(Math.abs(giro) * 180 / Math.PI)}° · Ctrl+Z para volver`); }
   // copias del grupo con identificadores nuevos: lo que una pieza nombra de otra del grupo (una puerta en su pared, la esclusa) apunta a la copia
-  function clonarGrupo(L, dx, dz) { const M = new Map(L.map(q => [q.id, nuevoId(q.t)])), nuevos = new Set(M.values()), re = v => Array.isArray(v) ? v.map(re) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, re(x)])) : typeof v === 'string' && M.has(v) ? M.get(v) : v;
+  function clonarGrupo(L, dx, dz, o = {}) { const M = new Map(L.map(q => [q.id, nuevoId(q.t)])), nuevos = new Set(M.values()), re = v => Array.isArray(v) ? v.map(re) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, re(x)])) : typeof v === 'string' && M.has(v) ? M.get(v) : v;
     const hechos = L.map(q0 => { const q = re(JSON.parse(JSON.stringify(q0))); q.id = M.get(q0.id); delete q.uid; delete q.doc; delete q.candado; delete q.fijo; delete q._p; if (q.esclusa && !nuevos.has(q.esclusa)) delete q.esclusa;
       if (Array.isArray(q.huecos)) for (const h of q.huecos) if (h && h.acc && !nuevos.has(h.acc)) delete h.acc;
       if (q.pts) q.pts = q.pts.map(k => [Math.round((k[0] + dx) * 100) / 100, Math.round((k[1] + dz) * 100) / 100, ...k.slice(2)]); else { q.x = Math.round(((q.x || 0) + dx) * 100) / 100; q.z = Math.round(((q.z || 0) + dz) * 100) / 100; } return q; });
-    for (const q of hechos) E.piezas.push(q); for (const q of hechos) rehacer(q); elegirGrupo(hechos); cambio(); return hechos; }
-  function duplicarGrupo(L) { const h = clonarGrupo(L, 4, 4); toast(`${h.length} piezas duplicadas al lado · Ctrl+Z para volver`); }
+    for (const q of hechos) E.piezas.push(q); for (const q of hechos) rehacer(q);
+    if (!o.forzar) { const mal = chocaGrupo(hechos); if (mal) { const B = new THREE.Box3(); for (const q of hechos) { const g = objs.get(q.id); if (g) B.expandByObject(g); }
+        for (const q of hechos) quitar(q, true); if (!o.prueba) rojoGrupo(B); return { mal }; } }
+    elegirGrupo(hechos); cambio(); return hechos; }
+  // «No entra ahí» también para un grupo, como para una pieza sola: cada pieza del grupo contra lo que no es del grupo, y lo que ya estaba contra las
+  // paredes nuevas (un recinto pegado encima de un escritorio). Con «Dejar encimar cosas» (Ajustes) o con Alt, se ubica igual.
+  const vGr = new THREE.Vector3();
+  function chocaGrupo(h) { if (!J || motor.aj.encimar) return null; const ign = new Set(h);
+    for (const q of h) { const r = J.entra(q, { ign }); if (!r.ok) return { q, por: r.por }; }
+    const muros = h.filter(q => { const g = objs.get(q.id); return g && g.userData.segs && g.userData.segs.length; }); if (!muros.length) return null;
+    const B = new THREE.Box3(); for (const q of muros) B.expandByObject(objs.get(q.id)); B.expandByScalar(0.5);
+    for (const q of E.piezas) { if (ign.has(q) || q._p || q.pts || !J.SOLIDO.has(q.t)) continue; const g = objs.get(q.id); if (!g || !g.visible || !B.containsPoint(vGr.set(g.position.x, (B.min.y + B.max.y) / 2, g.position.z))) continue;
+      if (!J.entra(q).ok && J.entra(q, { ign }).ok) return { q, por: J.nombreDe(q) }; }   // ya estaba bien y la pared del grupo lo atraviesa
+    return null; }
+  // donde iba el grupo queda un rato la caja roja (y el puntero de «no»), como con una pieza sola
+  let rojoG = null, tRojo = 0; function rojoGrupo(B) { if (!rojoG) { rojoG = new THREE.Box3Helper(new THREE.Box3(), 0xff453a); rojoG.renderOrder = 10; rojoG.material.depthTest = false; motor.scene.add(rojoG); }
+    rojoG.box.copy(B).expandByScalar(0.05); rojoG.visible = true; canvas.classList.add('noentra'); motor.dirty = true; clearTimeout(tRojo);
+    tRojo = setTimeout(() => { rojoG.visible = false; canvas.classList.remove('noentra'); motor.dirty = true; }, 1800); }
+  const avisoNoEntra = (mal, que, t) => toast(`${J.msj(mal)} ${que}${motor.tactil ? ' (Ajustes › «Dejar encimar cosas» lo permite)' : `, o Ctrl+Alt+${t} lo ubica igual`}.`, 5000);
+  // duplicar: al lado (4 m en diagonal, como siempre); si ahí no entra, prueba pegado a la derecha, adelante, a la izquierda y atrás del grupo (y un poco más lejos)
+  function duplicarGrupo(L, forzar) { let a = Infinity, b = -Infinity, c = Infinity, d = -Infinity; for (const q of L) for (const k of (q.pts || [[q.x || 0, q.z || 0]])) { a = Math.min(a, k[0]); b = Math.max(b, k[0]); c = Math.min(c, k[1]); d = Math.max(d, k[1]); }
+    const B0 = new THREE.Box3(); for (const q of L) { const g = objs.get(q.id); if (g) B0.expandByObject(g); } if (!B0.isEmpty()) { a = Math.min(a, B0.min.x); b = Math.max(b, B0.max.x); c = Math.min(c, B0.min.z); d = Math.max(d, B0.max.z); }   // lo que ocupa de verdad (un semirremolque es un punto de 12 m)
+    const w = Math.ceil(b - a + 1), f = Math.ceil(d - c + 1), lados = [[4, 4], [w, 0], [0, f], [-w, 0], [0, -f], [2 * w, 0], [0, 2 * f], [-2 * w, 0], [0, -2 * f]]; let r = null;
+    for (const [dx, dz] of forzar ? [lados[0]] : lados) { r = clonarGrupo(L, dx, dz, { forzar, prueba: true }); if (Array.isArray(r)) break; }
+    if (!Array.isArray(r)) { rojoGrupo(new THREE.Box3(new THREE.Vector3(a + 4, 0, c + 4), new THREE.Vector3(b + 4, 2.5, d + 4))); avisoNoEntra(r.mal, 'No hay lugar libre al lado del grupo', 'D'); return; }
+    toast(`${r.length} piezas duplicadas al lado${forzar && chocaGrupo(r) ? ', encimadas (Alt)' : ''} · Ctrl+Z para volver`); }
   let copiaG = null;
   function copiarGrupo(L) { copiaG = JSON.stringify({ c: cajaGrupo(L), L }); copia = null; toast(`${L.length} piezas copiadas · Ctrl+V las pega donde está el puntero`); }
   // pegar: el centro del grupo va al punto del piso bajo el puntero (o al lado del original, si el puntero no está en la maqueta)
-  function pegarGrupo(x, y) { if (!copiaG) return; const { c, L } = JSON.parse(copiaG), p = x != null ? motor.enPiso(x, y) : null; let dx = 4, dz = 4;
+  function pegarGrupo(x, y, forzar) { if (!copiaG) return; const { c, L } = JSON.parse(copiaG), p = x != null ? motor.enPiso(x, y) : null; let dx = 4, dz = 4;
     if (p) { dx = Math.round((p.x - c[0]) * 2) / 2; dz = Math.round((p.z - c[1]) * 2) / 2; } if (!dx && !dz) { dx = dz = 4; }
-    const h = clonarGrupo(L, dx, dz); toast(`${h.length} piezas pegadas · Ctrl+Z para volver`); }
+    const h = clonarGrupo(L, dx, dz, { forzar }); if (!Array.isArray(h)) { avisoNoEntra(h.mal, 'Llevá el puntero a un lugar libre y pegá de nuevo', 'V'); return; }
+    toast(`${h.length} piezas pegadas${forzar && chocaGrupo(h) ? ', encimadas (Alt)' : ''} · Ctrl+Z para volver`); }
   async function sacarGrupo(L) { const prot = L.filter(q => TIPOS[q.t] && TIPOS[q.t].protegido), n = L.length;
     if (prot.length) { const tit = `Sacar ${n} piezas (${prot.length} ${prot.length === 1 ? 'es rack o gabinete' : 'son racks o gabinetes'})`, det = 'Se sacan de la maqueta. Quedan en la papelera.';
       const ok = host && host.clave ? await host.clave({ titulo: tit, detalle: det + ' Hace falta la clave de borrado de la empresa.' }) : await confirma(tit + '?', 'Para que no se borre por error, mantené apretado el botón.'); if (!ok) return; }
@@ -726,15 +751,16 @@ export async function abrirMaqueta(o) {
   function menu(items, x, y, arriba) { const m = $('#mmenu'); if (!items || !items.length) { m.hidden = true; return; }
     m.innerHTML = items.map((it, i) => it === '-' ? '<hr>' : `<button role="menuitem" data-i="${i}" class="${it.peligro ? 'peligro' : ''}">${svg(it.ic, 16)}<span>${it.n}</span>${it.k ? `<kbd>${it.k}</kbd>` : ''}</button>`).join(''); m._it = items; m.hidden = false;
     const w = m.offsetWidth, h = m.offsetHeight; m.style.left = Math.max(8, Math.min(innerWidth - w - 8, x)) + 'px'; m.style.top = Math.max(8, Math.min(innerHeight - h - 8, arriba ? y - h : y)) + 'px'; }
-  $('#mmenu').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const it = $('#mmenu')._it[+b.dataset.i]; menu(null); it.f(); });
+  $('#mmenu').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const it = $('#mmenu')._it[+b.dataset.i]; menu(null); it.f(e); });
   motor.alMenu = e => { if (cancelarAgarre()) return; if (motor.mirando) { if (!ED.on) return; if (MED.p) { finMedir(); return; } if (CON.cancelar()) return; if (ED.colocar || ED.linea) { cancelar(); return; } if (CON.sub) { CON.sub = null; info(); return; } if (SEL) { elegir(null); return; } if (ED.h !== 'mano') herramienta('mano'); return; }
     if ((RC.R.on && !ED.on) || ED.colocar || ED.linea || CON.T.h) return; const h = hallar(e), p = motor.enPiso(e.clientX, e.clientY), T = h && TIPOS[h.p.t], its = [];
-    { const G = ED.on && h && MULTI.has(h.p) && grupo(); if (G) { const n = G.length; menu([{ n: `Girar las ${n} 90°`, ic: 'girar', k: 'R', f: () => girarGrupo(G, Math.PI / 2) }, { n: `Duplicar las ${n}`, ic: 'duplicar', k: 'Ctrl D', f: () => duplicarGrupo(G) }, { n: `Copiar las ${n}`, ic: 'duplicar', k: 'Ctrl C', f: () => copiarGrupo(G) }, '-', { n: `Sacar las ${n}`, ic: 'borrar', k: 'Supr', peligro: true, f: () => sacarGrupo(G) }], e.clientX, e.clientY); return; } }
+    { const G = ED.on && h && MULTI.has(h.p) && grupo(); if (G) { const n = G.length; menu([{ n: `Girar las ${n} 90°`, ic: 'girar', k: 'R', f: () => girarGrupo(G, Math.PI / 2) }, { n: `Duplicar las ${n}`, ic: 'duplicar', k: 'Ctrl D', f: ev => duplicarGrupo(G, !!(ev && ev.altKey)) }, { n: `Copiar las ${n}`, ic: 'duplicar', k: 'Ctrl C', f: () => copiarGrupo(G) }, '-', { n: `Sacar las ${n}`, ic: 'borrar', k: 'Supr', peligro: true, f: () => sacarGrupo(G) }], e.clientX, e.clientY); return; } }
     if (h) { elegir(h.p); its.push({ n: 'Enfocar', ic: 'enfocar', f: () => elegir(h.p, true) }); if (h.p.t === 'camara' && !RC.R.on) its.push({ n: 'Ver desde esta cámara', ic: 'ojo', f: () => XT.verCamara(h.p) }); if (T.protegido && host && host.abrirDoc) its.push({ n: 'Abrir documentación', ic: 'doc', f: () => host.abrirDoc(h.p) });
       if (ED.on && h.p.t === 'recinto' && !h.p.candado) { const R = h.p, cx = e.clientX, cy = e.clientY; its.push({ n: 'Amueblar…', ic: 'catalogo', f: () => setTimeout(() => menu(AMB.map(([k, n]) => ({ n, ic: 'catalogo', f: () => amueblar(R, k) })), cx, cy), 0) }, '-'); }
       if (ED.on && h.p.t === 'columna') its.push({ n: 'Sumar una cámara a la columna', ic: 'ojo', f: () => adosar(h.p, 'camara') }, { n: 'Sumar Wi-Fi a la columna', ic: 'equipos', f: () => adosar(h.p, 'ap') }, '-');
-      if (ED.on) its.push({ n: h.p.candado ? 'Sacar candado' : 'Poner candado', ic: 'candado', f: () => { if (h.p.candado) delete h.p.candado; else h.p.candado = true; cambio(); info(); puntos(); } }, { n: 'Propiedades', ic: 'ajustes', f: () => { UI.abierta = true; info(); } }, { n: 'Duplicar', ic: 'duplicar', k: 'Ctrl D', f: duplicar }, { n: 'Girar 90°', ic: 'girar', k: 'R', f: () => girarSel(Math.PI / 2) }, '-', { n: 'Sacar', ic: T.protegido ? 'candado' : 'borrar', k: 'Supr', peligro: true, f: () => sacar(h.p) }); }
-    else if (ED.on) { its.push({ n: 'Catálogo', ic: 'catalogo', k: 'Tab', f: () => catalogo(true) }); if (copia) its.push({ n: 'Pegar', ic: 'duplicar', k: 'Ctrl V', f: pegarCopia }); if (copiaG) { const cx = e.clientX, cy = e.clientY; its.push({ n: `Pegar acá las ${JSON.parse(copiaG).L.length} copiadas`, ic: 'duplicar', k: 'Ctrl V', f: () => pegarGrupo(cx, cy) }); }
+      if (ED.on) its.push({ n: h.p.candado ? 'Sacar candado' : 'Poner candado', ic: 'candado', f: () => { if (h.p.candado) delete h.p.candado; else h.p.candado = true; cambio(); info(); puntos(); } }, { n: 'Propiedades', ic: 'ajustes', f: () => { UI.abierta = true; info(); } }, { n: 'Duplicar', ic: 'duplicar', k: 'Ctrl D', f: duplicar }, { n: 'Girar 90°', ic: 'girar', k: 'R', f: () => girarSel(Math.PI / 2) }, '-', { n: 'Sacar', ic: T.protegido ? 'candado' : 'borrar', k: 'Supr', peligro: true, f: () => sacar(h.p) });
+      if (ED.on && copiaG && (T.forma === 'area' || T.g === 'Terreno')) { const cx = e.clientX, cy = e.clientY; its.splice(its.lastIndexOf('-'), 0, { n: `Pegar acá las ${JSON.parse(copiaG).L.length} copiadas`, ic: 'duplicar', k: 'Ctrl V', f: ev => pegarGrupo(cx, cy, !!(ev && ev.altKey)) }); } }   // sobre un patio, un piso o un recinto también se pega (antes el menú del piso no aparecía si había un terreno)
+    else if (ED.on) { its.push({ n: 'Catálogo', ic: 'catalogo', k: 'Tab', f: () => catalogo(true) }); if (copia) its.push({ n: 'Pegar', ic: 'duplicar', k: 'Ctrl V', f: pegarCopia }); if (copiaG) { const cx = e.clientX, cy = e.clientY; its.push({ n: `Pegar acá las ${JSON.parse(copiaG).L.length} copiadas`, ic: 'duplicar', k: 'Ctrl V', f: ev => pegarGrupo(cx, cy, !!(ev && ev.altKey)) }); }
       const n = PL.act; if (n < 5 && E.piezas.some(q => copiable(q, n)) && !plantaOcupada(n + 1)) its.push({ n: 'Copiar esta planta arriba', ic: 'duplicar', f: () => copiarPlanta(n, n + 1) });
       if (n > 0 && !plantaOcupada(n) && E.piezas.some(q => copiable(q, n - 1))) its.push({ n: 'Copiar acá la planta de abajo', ic: 'duplicar', f: () => copiarPlanta(n - 1, n) }); }
     if (p) its.push(...(its.length ? ['-'] : []), { n: 'Recorrer desde acá', ic: 'caminar', f: () => RC.paseo(true, [p.x, p.z]) });
@@ -1039,9 +1065,10 @@ export async function abrirMaqueta(o) {
       if (k === 'x' && !ED.linea) { pelar(PEL.k + (e.shiftKey ? -1 : 1)); return; }
       const bk = { l: 'btema', j: 'bcapas', u: 'bvista', c: 'bpaseo', o: 'bfull', t: !ED.linea && !ED.colocar && !CON.T.h ? 'bplano' : '' }[k], bb = bk && $('#' + bk); if (bb) { bb.click(); return; } }
     if (!ED.on) return;
-    { const G = grupo(); if (G && !ED.colocar && !ED.linea) { if (mod && k === 'd') { e.preventDefault(); duplicarGrupo(G); return; } if (mod && k === 'c') { e.preventDefault(); copiarGrupo(G); return; }
+    const kc = mod && e.altKey && /^Key[A-Z]$/.test(e.code) ? e.code.slice(3).toLowerCase() : k;   // con Alt (Opción en la Mac) la tecla cambia de letra: se lee por su lugar
+    { const G = grupo(); if (G && !ED.colocar && !ED.linea) { if (mod && kc === 'd') { e.preventDefault(); duplicarGrupo(G, e.altKey); return; } if (mod && k === 'c') { e.preventDefault(); copiarGrupo(G); return; }
       if (!mod && (k === 'delete' || k === 'backspace')) { e.preventDefault(); sacarGrupo(G); return; } const gg = mod ? 0 : k === ',' ? -Math.PI / 4 : k === '.' ? Math.PI / 4 : k === 'r' ? Math.PI / 2 : 0; if (gg) { girarGrupo(G, gg); return; } } }
-    if (mod && k === 'v' && copiaG && !ED.colocar && !ED.linea) { e.preventDefault(); pegarGrupo(puntoPtr.x, puntoPtr.y); return; }
+    if (mod && kc === 'v' && copiaG && !ED.colocar && !ED.linea) { e.preventDefault(); pegarGrupo(puntoPtr.x, puntoPtr.y, e.altKey); return; }
     if (mod && k === 'z') { e.preventDefault(); volver(e.shiftKey ? redo : undo, e.shiftKey ? undo : redo); return; } if (mod && k === 'y') { e.preventDefault(); volver(redo, undo); return; } if (mod && k === 'd') { e.preventDefault(); duplicar(); return; }
     if (mod && k === 'c' && SEL) { copia = JSON.stringify(SEL); copiaG = null; toast('Copiado · Ctrl+V lo ubica'); return; } if (mod && k === 'v' && copia) { e.preventDefault(); pegarCopia(); return; }
     if (mod) return; if (CON.tecla(e, k)) return;

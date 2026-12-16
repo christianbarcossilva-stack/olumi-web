@@ -23,7 +23,7 @@ export function juego(M) {
   function huella(g) { let f = 0; g.traverse(k => { if (k.isMesh) f += 1 + (k.geometry.attributes.position ? k.geometry.attributes.position.count : 0); }); const ud = g.userData; if (ud._hu && ud._hu.f === f) return ud._hu;
     g.updateMatrixWorld(true); inv.copy(g.matrixWorld).invert(); bx.makeEmpty(); let alto = 0;
     g.traverse(k => { if (!k.isMesh || !k.visible || k.userData.campo || k.userData.noChoca) return; if (!k.geometry.boundingBox) k.geometry.computeBoundingBox(); m4.multiplyMatrices(inv, k.matrixWorld);
-      const suma = () => { if (b2.max.y - b2.min.y < 0.03 && b2.max.y < 0.08) return; if (b2.min.y > 2.5) { alto = Math.max(alto, b2.max.y); return; } bx.union(b2); };   // lo chato pegado al piso no ocupa lugar; lo que está arriba de 2,5 m (brazos y focos de una columna, una copa) no ocupa lugar en el piso
+      const suma = () => { if (b2.max.y - b2.min.y < 0.03 && (b2.max.y < 0.08 || (k.material && k.material.transparent))) return; if (b2.min.y > 2.5) { alto = Math.max(alto, b2.max.y); return; } bx.union(b2); };   // lo chato pegado al piso no ocupa lugar (ni una mancha de luz chata y transparente, aunque esté un poco más alta: la de una columna de 25 m medía 52 m y no dejaba poner nada cerca); lo que está arriba de 2,5 m (brazos y focos de una columna, una copa) no ocupa lugar en el piso
       if (k.isInstancedMesh) { for (let i = 0; i < Math.min(k.count, 400); i++) { k.getMatrixAt(i, mi); b2.copy(k.geometry.boundingBox).applyMatrix4(mi.premultiply(m4)); suma(); } }
       else { b2.copy(k.geometry.boundingBox).applyMatrix4(m4); suma(); } });
     return ud._hu = bx.isEmpty() ? { f, vacia: true } : { f, cx: (bx.min.x + bx.max.x) / 2, cz: (bx.min.z + bx.max.z) / 2, hx: (bx.max.x - bx.min.x) / 2, hz: (bx.max.z - bx.min.z) / 2, y0: bx.min.y, y1: Math.max(bx.max.y, alto) }; }
@@ -159,5 +159,5 @@ export function juego(M) {
   motor.alRetomar = () => { if (!PA.hidden) pausa(false); };   // se volvió a tomar el mouse (un clic en la maqueta): la pausa terminó
 
   leer(); pintar();
-  return { entra, probar, limpio, msj, apoyada, huella, pintar, marcar, usar, pausa, get pausada() { return !PA.hidden; }, get barra() { return B; }, set mano(k) { enMano = k; }, poner, SOLIDO };
+  return { entra, probar, limpio, msj, nombreDe, apoyada, huella, pintar, marcar, usar, pausa, get pausada() { return !PA.hidden; }, get barra() { return B; }, set mano(k) { enMano = k; }, poner, SOLIDO };
 }
