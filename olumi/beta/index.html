@@ -2847,6 +2847,43 @@ html[data-fondo] body::after{content:"";position:fixed;inset:0;z-index:-1;pointe
 .vx-mini .vx-aro circle.v{stroke:var(--fg);opacity:.85}
 @media (max-width:860px){.vres{grid-template-columns:minmax(0,1fr)}.vres>.panel{padding:16px}.vx-graf svg{height:96px}.vx-ms span:nth-child(odd):not(:last-child){visibility:hidden}.vx-aro.big{width:84px;height:84px}.vx-eq.panel{grid-template-columns:minmax(0,1fr)}.vx-vn small{white-space:normal}.vx-mini{display:none}.vx-ring b{font-size:28px}}
 </style>
+<style id="crm160">/* 1.60 · Presupuesto con opciones (Buena / Mejor / Óptima). Identidad Olumi: vidrio, naranja solo para «dónde estás» (la opción que se edita) y la acción principal, esquinas 12 / 16 / pastilla, un solo movimiento */
+.qop-off{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line)}
+.qop-off>span{flex:1 1 240px;min-width:0;font-size:13px;line-height:1.4;color:var(--muted)}
+.qop-off .btn .ic,.pqo-sheet .sh-f .btn .ic{width:16px;height:16px;margin:-2px 6px 0 0}
+.qop{display:grid;gap:10px;padding:12px;border-radius:16px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line)}
+.qop-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.qop-h .tag{white-space:normal}
+.qop-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:6px}
+.qop-t{display:grid;gap:2px;min-width:0;text-align:left;padding:8px 12px;border:0;border-radius:12px;background:var(--surface);color:var(--fg);font:inherit;cursor:pointer;box-shadow:inset 0 0 0 1px var(--line);transition:box-shadow .34s cubic-bezier(.22,1,.36,1)}
+.qop-t.on{box-shadow:inset 0 0 0 2px var(--accent)}
+.qop-t:focus-visible,.qop-add:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.qop-tn{display:flex;align-items:baseline;gap:2px 6px;flex-wrap:wrap;min-width:0;font-size:13px;font-weight:600}
+.qop-tn i{font-style:normal;font-size:11px;font-weight:600;color:var(--muted)}
+.qop-t b{font-family:var(--f-mono);font-size:15px;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qop-add{min-height:52px;border:1px dashed var(--line);border-radius:12px;background:transparent;color:var(--muted);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.qop-ed{margin:0}.qop .hint{margin:0}
+.qop-acc{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap}.qop-acc .chk{flex:1 1 220px;margin:0}
+@media (pointer:coarse){.qop-t,.qop-add{min-height:52px}.qop-acc .btn{min-height:44px}}
+@media (max-width:520px){.qop-tabs{grid-template-columns:repeat(auto-fit,minmax(86px,1fr))}.qop-t{padding:8px 10px}.qop-t b{font-size:14px}}
+@media (prefers-reduced-motion:reduce){.qop-t{transition:none}}
+td.qop-m{white-space:normal;font-size:13px}
+/* portal: elegir una opción */
+#sheet.pqo-sheet{width:min(940px,100%)}
+.pqo-i{margin:0 0 12px;font-size:14px;color:var(--muted)}
+.pqo-g{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:12px;align-items:stretch}
+.pqo{position:relative;display:flex;flex-direction:column;gap:8px;min-width:0;padding:16px;border-radius:16px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
+.pqo.rec{box-shadow:inset 0 0 0 2px var(--fg)}.pqo.el{box-shadow:inset 0 0 0 2px var(--ok)}
+.pqo-rk{align-self:flex-start;padding:3px 10px;border-radius:99px;background:var(--fg);color:var(--bg);font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+.pqo.el .pqo-rk{background:transparent;color:var(--fg);box-shadow:inset 0 0 0 1.5px var(--ok)}
+.pqo h3{margin:0;font-size:18px;line-height:1.25}
+.pqo-d{margin:0;font-size:13.5px;line-height:1.4;color:var(--muted)}
+.pqo-t{display:grid;gap:1px}.pqo-t b{font-family:var(--f-mono);font-size:clamp(22px,2.2vw,28px);font-weight:400;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}.pqo-t small{font-size:12px;color:var(--muted)}
+.pqo-l{flex:1;display:grid;align-content:start;gap:5px;margin:0;padding:10px 0 0;border-top:1px solid var(--line-2);list-style:none;font-size:13px}
+.pqo-l li{display:flex;justify-content:space-between;gap:10px;min-width:0}.pqo-l li>span:first-child{min-width:0;hyphens:none}.pqo-l .num{flex:none;white-space:nowrap;color:var(--muted)}
+.pqo>.btn{width:100%;margin-top:4px;white-space:normal}
+@media (pointer:coarse){.pqo>.btn{min-height:48px}}
+@media (max-width:860px){.pqo-g{grid-template-columns:minmax(0,1fr)}.pqo-t b{font-size:26px}}
+</style>
 </head>
 <body>
 
@@ -5858,7 +5895,7 @@ function emAccion(o){if(!o||o.canal!=='mail'||o.tipo==='informe')return o;const 
    1. Si a alguien le falla algo, la app lo avisa al Panel Unity Tech: qué falló, en qué pantalla, en qué versión y en qué navegador.
       Sin datos del cliente: el texto se limpia (correos, teléfonos, números largos y enlaces) antes de salir. Tope por sesión.
    2. En el calendario, los bloques de color claro (amarillo, naranja, celeste) llevan letra oscura, como Google Calendar. (prefijos err- y ec-) */
-const ERR={n:0,v:new Map(),ver:'1.59a',lista:null,cargando:false};
+const ERR={n:0,v:new Map(),ver:'1.60a',lista:null,cargando:false};
 const errLimpia=m=>String(m==null?'':m).replace(/^Uncaught (\w*Error: )?/,'').replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g,'[correo]').replace(/https?:\/\/[^\s)'"]+/g,u=>{try{const x=new URL(u);return x.origin+x.pathname}catch(e){return'[enlace]'}}).replace(/\+?\d[\d\s().-]{6,}\d/g,'[número]').replace(/\s+/g,' ').trim().slice(0,300);
 function errManda(m,d){try{if(typeof SB==='undefined'||!SB||!ORG)return;m=errLimpia(m);if(!m||/ResizeObserver|Script error|Load failed|NetworkError|Failed to fetch|AbortError|The operation was aborted|cancelled|Importing a module script failed/i.test(m))return;
   const v=String(typeof VIEW!=='undefined'?VIEW:'').slice(0,40),k=m+'|'+v;if(Date.now()-(ERR.v.get(k)||0)<10*60e3||ERR.n>=15)return;ERR.v.set(k,Date.now());ERR.n++;
@@ -14159,6 +14196,153 @@ function ventasRes(){const ops=arr('oportunidades'),C=o=>conv(o.monto,o.moneda,r
 {const _vr=VIEWS.reportes;VIEWS.reportes=function(){const h=_vr.apply(this,arguments);if(!arr('oportunidades').length||!canMoney())return h;const i=h.indexOf('<div class="kpis">');return i>=0?h.slice(0,i)+ventasRes()+h.slice(i):h}}
 window.__l59={opQueSigue,opTermo,ventasRes};   // para las pruebas
 /* === fin 1.59 === */
+/* === 1.60 · Presupuesto con opciones (Buena / Mejor / Óptima) (Christian 15/12: «hay que seguir mejorando todo») ===
+   Lo que tienen ServiceTitan, Jobber y Housecall Pro y Olumi no (comparación del 11/12): el mismo trabajo cotizado de dos o tres maneras,
+   y el cliente elige una en el portal. La oportunidad toma el monto de la elegida.
+   Cómo se guarda (dentro del presupuesto, sin tabla nueva):
+     opciones: [{id, nombre:'Buena', desc:'lo que la diferencia', lineas:[…]}, …]  (2 o 3)
+     opRec: id de la recomendada (se destaca en el portal) · opElegida: id de la que eligió el cliente · opPor/opEn: quién y cuándo
+     lineas: SIEMPRE las de la opción que vale (la elegida; si no hay, la recomendada; si no, la primera). Así el total, los reportes,
+     las facturas, la obra y la app oficial siguen andando igual sin saber nada de opciones.
+   En el portal: «Elegir una opción» → las opciones una al lado de la otra → «Elegir» (dos toques). Lo guarda la función
+   portal_quote_opcion (servidor/supabase/presupuesto-opciones-1.60.sql, SIN APLICAR): hasta que se aplique, el cliente ve las opciones
+   y el aviso de que lo diga por WhatsApp. */
+Object.assign(ICN,{opciones:'<rect x="3" y="9" width="5" height="10" rx="1.5"/><rect x="9.5" y="5" width="5" height="14" rx="1.5"/><rect x="16" y="11" width="5" height="8" rx="1.5"/>'});
+const QOP_N=['Buena','Mejor','Óptima'];
+let QOP=0;
+const qOps=q=>q&&Array.isArray(q.opciones)&&q.opciones.length>=2?q.opciones:null;
+function qOpEf(q){const l=qOps(q);if(!l)return-1;let i=l.findIndex(o=>o.id===q.opElegida);if(i<0)i=l.findIndex(o=>o.id===q.opRec);return i<0?0:i}
+const qOpNom=(o,i)=>String((o&&o.nombre)||'').trim()||QOP_N[i]||'Opción '+(i+1);
+const qOpTot=(q,o)=>calcQ({...q,lineas:(o&&o.lineas)||[]}).total;
+// con una elegida, lo que se manda lleva sus líneas (aunque en el editor se esté mirando otra opción)
+function qOpLaElegida(q){const l=qOps(q),i=l?l.findIndex(o=>o.id===q.opElegida):-1;return i<0?q:{...q,lineas:l[i].lineas||[]}}
+function qOpRango(q){const l=qOps(q);if(!l)return null;const t=l.map(o=>qOpTot(q,o));return{min:Math.min(...t),max:Math.max(...t),n:l.length}}
+const qOpId=()=>'op'+Math.random().toString(36).slice(2,8);
+function qOpSync(){if(QE&&qOps(QE)&&QE.opciones[QOP])QE.opciones[QOP].lineas=QE.lineas}
+const qOpRo=()=>readonly||!canMoney()||(SH&&SH.type==='fact');
+function qOpElegTxt(q){const l=qOps(q),i=l?l.findIndex(o=>o.id===q.opElegida):-1;if(i<0)return'';
+  return`Eligió «${esc(qOpNom(l[i],i))}»${q.opPor==='portal'?' en el portal':q.opPor?' · lo anotó '+esc(sinVos(q.opPor)):''}${q.opEn?' · '+fdtMs(q.opEn):''}`}
+function qOpHtml(){if(!QE||(SH&&SH.type!=='pres'))return'';const l=qOps(QE),ro=qOpRo();
+  if(!l)return ro?'':`<div class="qop-off" id="qop"><button type="button" class="btn" data-qop="on">${ic('opciones')}Ofrecer opciones</button><span>El mismo trabajo de dos o tres maneras (por ejemplo Buena, Mejor y Óptima). El cliente elige una en el portal.</span></div>`;
+  if(QOP>=l.length)QOP=0;const o=l[QOP],el=qOpElegTxt(QE);
+  return`<div class="qop" id="qop">
+    <div class="qop-h"><span class="qs-l">${ic('opciones')}Opciones para el cliente</span>${el?`<span class="tag t-ok">${el}</span>`:''}</div>
+    <div class="qop-tabs" role="tablist" aria-label="Opciones para el cliente">${l.map((x,i)=>`<button type="button" role="tab" class="qop-t${i===QOP?' on':''}" aria-selected="${i===QOP}" data-qop="t:${i}"><span class="qop-tn"><span id="qop_nom_${i}">${esc(qOpNom(x,i))}</span>${x.id===QE.opElegida?'<i>elegida</i>':x.id===QE.opRec?'<i>recomendada</i>':''}</span><b id="qop_tot_${i}">${money(qOpTot(QE,x),QE.moneda)}</b></button>`).join('')}${!ro&&l.length<3?`<button type="button" class="qop-add" data-qop="add" title="Empieza como copia de la opción que estás viendo">+ Opción</button>`:''}</div>
+    <div class="grid qop-ed">
+      <label class="fld" for="qop_n"><span>Nombre de la opción</span><input id="qop_n" type="text" maxlength="40" data-qopf="nombre" value="${esc(o.nombre||'')}" placeholder="${esc(QOP_N[QOP]||'Opción')}"${ro?' readonly':''}></label>
+      <label class="fld" for="qop_d"><span>Qué la diferencia (lo ve el cliente)</span><input id="qop_d" type="text" maxlength="160" data-qopf="desc" value="${esc(o.desc||'')}" placeholder="Ej.: cámaras de más resolución y 30 días de grabación"${ro?' readonly':''}></label>
+    </div>
+    ${ro?'':`<div class="qop-acc"><label class="fld chk"><input type="checkbox" id="qop_r" data-qopf="rec"${o.id===QE.opRec?' checked':''}><span>Recomendada: se destaca en el portal</span></label><button type="button" class="btn ghost danger" data-qop="rm">Quitar esta opción</button></div>`}
+    <p class="hint">Las líneas de abajo son las de «<span id="qop_nom_h">${esc(qOpNom(o,QOP))}</span>». Descuento, IVA, moneda y condiciones valen para todas. El total del presupuesto y el monto de la oportunidad son los de la ${QE.opElegida?'elegida':'recomendada (o la primera)'}.</p>
+  </div>`}
+function qOpAccTxt(){const l=qOps(QE);if(!l)return null;const o=l[QOP]||l[0];return`Cliente eligió «${qOpNom(o,QOP)}»: crear la obra${QE.oportunidadId?' y ganar la oportunidad':''}`}
+function qOpPinta(){const b=document.getElementById('qop');if(b)b.outerHTML=qOpHtml();const ql=document.getElementById('qlines');if(ql)ql.innerHTML=qLinesHtml();qRefresh();
+  const a=document.querySelector('#sheet [data-act="qaccept"]'),t=qOpAccTxt();if(a&&t&&!a.classList.contains('arm'))a.textContent=t}
+{const _sp=sheetPres;sheetPres=function(id,p){QOP=0;let h=_sp.apply(this,arguments);try{if(!QE)return h;
+    if(!id&&p&&p.copy){delete QE.opElegida;delete QE.opPor;delete QE.opEn}
+    const l=qOps(QE);if(l){QOP=qOpEf(QE);QE.lineas=l[QOP].lineas=Array.isArray(l[QOP].lineas)&&l[QOP].lineas.length?l[QOP].lineas:[{desc:'',cant:1,unidad:'unidad',precio:0}];
+      const k=`<div class="qlines" id="qlines">`,i=h.indexOf(k),j=i<0?-1:h.indexOf('</div><div class="actions">',i);if(i>=0&&j>=0)h=h.slice(0,i)+k+qLinesHtml()+h.slice(j);
+      const t=qOpAccTxt();if(t)h=h.replace(/(data-act="qaccept"[^>]*>)[^<]*/,'$1'+esc(t))}
+    else if(Array.isArray(QE.opciones))delete QE.opciones;
+    const m='<section class="rel"><h3>Líneas</h3>';if(h.includes(m))h=h.replace(m,'<section class="rel"><h3>Líneas</h3>'+qOpHtml())}catch(e){console.error('opciones',e)}
+  return h}}
+{const _qr=qRefresh;qRefresh=function(){_qr.apply(this,arguments);const l=qOps(QE);if(!l||(SH&&SH.type!=='pres'))return;qOpSync();l.forEach((o,i)=>{const e=document.getElementById('qop_tot_'+i);if(e)e.textContent=money(qOpTot(QE,o),QE.moneda)})}}
+{const _sv=saveQ;saveQ=async function(close=true){const l=qOps(QE);if(!l)return _sv.apply(this,arguments);qOpSync();
+  for(let i=0;i<l.length;i++){const o=l[i];o.lineas=(o.lineas||[]).filter(x=>x.desc||n0(x.precio));if(!o.nombre||!String(o.nombre).trim())o.nombre=QOP_N[i]||'Opción '+(i+1);
+    if(!o.lineas.some(x=>x.desc)){QOP=i;o.lineas=o.lineas.length?o.lineas:[{desc:'',cant:1,unidad:'unidad',precio:0}];QE.lineas=o.lineas;qOpPinta();const e=$('#shErr');if(e){e.textContent=`La opción «${qOpNom(o,i)}» no tiene líneas. Agregale al menos una o quitala.`;e.hidden=false}return null}}
+  if(QE.opRec&&!l.some(o=>o.id===QE.opRec))delete QE.opRec;if(QE.opElegida&&!l.some(o=>o.id===QE.opElegida)){delete QE.opElegida;delete QE.opPor;delete QE.opEn}
+  const act=QOP;QE.lineas=clean(l[qOpEf(QE)].lineas);let r=null;
+  try{r=await _sv.call(this,close)}finally{if(QE&&qOps(QE)&&SH&&SH.type==='pres'){QOP=Math.min(act,QE.opciones.length-1);QE.lineas=QE.opciones[QOP].lineas;if(!close){const ql=$('#qlines');if(ql)ql.innerHTML=qLinesHtml();const b=document.getElementById('qop');if(b)b.outerHTML=qOpHtml()}}}
+  return r}}
+// el equipo anota la que eligió el cliente (por teléfono, por WhatsApp): «Cliente eligió …: crear la obra» toma la opción que se está viendo
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#sheet [data-act="qaccept"]');if(!b||!QE||!qOps(QE)||armed===b)return;qOpSync();
+  const o=QE.opciones[QOP];if(!o)return;QE.opElegida=o.id;QE.opPor=ME||'';QE.opEn=Date.now()},true);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-qop]');if(!b||!QE)return;e.preventDefault();const [k,v]=b.dataset.qop.split(':');
+  if(k==='t'){qOpSync();QOP=Math.max(0,Math.min(+v,QE.opciones.length-1));QE.lineas=QE.opciones[QOP].lineas;qOpPinta();const t=document.querySelector('#qop .qop-t.on');if(t)t.focus();return}
+  if(qOpRo())return;
+  if(k==='on'){const a=QE.lineas,b2=clean(a);QE.opciones=[{id:qOpId(),nombre:QOP_N[0],desc:'',lineas:a},{id:qOpId(),nombre:QOP_N[1],desc:'',lineas:b2}];QE.opRec=QE.opciones[1].id;QOP=1;QE.lineas=b2;SH.dirty=true;qOpPinta();
+    toast('Armá «Mejor»: empieza como copia de «Buena». Cambiá lo que la hace distinta.');const n=$('#qop_d');if(n)n.focus();return}
+  if(k==='add'){qOpSync();if(QE.opciones.length>=3)return;const src=QE.opciones[QOP],n=QE.opciones.length;QE.opciones.push({id:qOpId(),nombre:QOP_N[n]||'Opción '+(n+1),desc:'',lineas:clean(src.lineas||[])});QOP=n;QE.lineas=QE.opciones[n].lineas;SH.dirty=true;qOpPinta();
+    toast(`«${qOpNom(QE.opciones[n],n)}» empieza como copia de «${qOpNom(src,n-1>=0?QE.opciones.indexOf(src):0)}»`);return}
+  if(k==='rm'){if(armed!==b){if(armed){armed.classList.remove('arm');armed.textContent=armed.dataset.orig||''}armed=b;b.dataset.orig=b.textContent;b.classList.add('arm');b.textContent=`¿Quitar «${qOpNom(QE.opciones[QOP],QOP)}»? Tocá de nuevo`;return}
+    armed=null;const fu=QE.opciones.splice(QOP,1)[0];if(fu&&fu.id===QE.opRec)delete QE.opRec;if(fu&&fu.id===QE.opElegida){delete QE.opElegida;delete QE.opPor;delete QE.opEn}
+    if(QE.opciones.length<2){const r=QE.opciones[0];QE.lineas=r?r.lineas:QE.lineas;delete QE.opciones;delete QE.opRec;delete QE.opElegida;delete QE.opPor;delete QE.opEn;QOP=0;toast('Volvió a ser un presupuesto de una sola opción')}
+    else{QOP=Math.max(0,QOP-1);QE.lineas=QE.opciones[QOP].lineas}SH.dirty=true;qOpPinta();return}},true);
+document.addEventListener('input',e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.qopf||!QE||!qOps(QE)||qOpRo())return;const o=QE.opciones[QOP];if(!o)return;const f=t.dataset.qopf;
+  if(f==='rec'){QE.opRec=t.checked?o.id:'';if(!QE.opRec)delete QE.opRec;SH.dirty=true;qOpPinta();return}
+  o[f]=t.value;SH.dirty=true;if(f==='nombre'){const n=qOpNom(o,QOP);['qop_nom_'+QOP,'qop_nom_h'].forEach(i=>{const x=document.getElementById(i);if(x)x.textContent=n});const a=document.querySelector('#sheet [data-act="qaccept"]');if(a&&!a.classList.contains('arm'))a.textContent=qOpAccTxt()}},true);
+document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.qopf==='rec')t.dispatchEvent(new Event('input',{bubbles:true}))});
+
+/* --- lo que se manda: texto para WhatsApp, el documento y el PDF --- */
+{const _qt=quoteText;quoteText=function(q,isF){const l=!isF&&qOps(q);if(!l)return _qt.apply(this,arguments);if(q.opElegida)return _qt.call(this,qOpLaElegida(q),isF);const m=q.moneda;
+  const cab=_qt.call(this,{...q,lineas:[]},false).split('\n'),fin=cab.findIndex(x=>/^Subtotal:/.test(x)),pie=cab.slice(cab.findIndex(x=>/^Válido por/.test(x)));
+  const ops=l.map((o,i)=>{const t=calcQ({...q,lineas:o.lineas||[]});return[`*${qOpNom(o,i)}*${o.id===q.opRec?' (la que recomendamos)':''}`,o.desc||'',...(o.lineas||[]).filter(x=>x.desc).map(x=>`• ${x.desc}: ${qty(x.cant)} ${x.unidad||''}`.trim()),
+    `Total: ${money(t.total,m,2)}${t.desc?` (con ${qty(q.descuento)} % de descuento)`:''}${q.iva?', IVA incluido':', sin IVA'}`,''].filter((x,j)=>x!==''||j>1).join('\n')});
+  return[...cab.slice(0,fin<0?3:fin).filter((x,i,a)=>x!==''||a[i-1]!==''),`Te ofrecemos ${l.length} opciones. Decinos cuál preferís${has('portal')?' o elegila en el portal':''}.`,'',...ops,...pie].join('\n').replace(/\n{3,}/g,'\n\n').trim()}}
+{const _qd=quoteDoc;quoteDoc=function(q,isF){const l=!isF&&qOps(q);if(!l)return _qd.apply(this,arguments);
+  if(q.opElegida){const i=l.findIndex(o=>o.id===q.opElegida),h=_qd.call(this,qOpLaElegida(q),isF);return i<0?h:h.replace('<table>',`<p class="opel">Opción elegida: <b>${esc(qOpNom(l[i],i))}</b>${l[i].desc?' · '+esc(l[i].desc):''}</p><table>`).replace('</style>','.opel{margin:0 0 12px;font-size:14px}</style>')}
+  const pz=l.map(o=>_qd.call(this,{...q,lineas:o.lineas||[]},false).split('\n')),base=pz[0],ti=base.findIndex(x=>x.startsWith('<table>'));if(ti<0||!pz.every(x=>(x[ti]||'').startsWith('<table>')&&(x[ti+1]||'').startsWith('<div class="tot">')))return _qd.apply(this,arguments);
+  const sec=l.map((o,i)=>`<section class="opc${o.id===q.opRec?' rec':''}"><h2>${esc(qOpNom(o,i))}${o.id===q.opRec?' <span class="rk">Recomendada</span>':''}</h2>${o.desc?`<p class="od">${esc(o.desc)}</p>`:''}${pz[i][ti]}\n${pz[i][ti+1]}</section>`).join('\n');
+  const css='.opi{margin:0 0 14px;color:#323c4b}.opc{border:1px solid #cfd6e0;border-radius:12px;padding:14px 16px 16px;margin:0 0 16px;break-inside:avoid}.opc.rec{border:2px solid #18202c}.opc h2{font-size:17px;margin:0 0 4px;display:flex;align-items:center;gap:10px}.opc .od{margin:0 0 8px;color:#323c4b}.rk{font-size:11px;text-transform:uppercase;letter-spacing:.06em;border:1px solid #18202c;border-radius:99px;padding:2px 8px}';
+  return[...base.slice(0,ti),`<p class="opi">Te ofrecemos ${l.length} opciones para el mismo trabajo. Elegí la que prefieras.</p>`,sec,...base.slice(ti+2)].join('\n').replace('</style>',css+'</style>')}}
+{const _pq=pdfQuote;pdfQuote=async function(q,isF){const l=!isF&&qOps(q);if(!l||typeof pdfH2!=='function')return _pq.apply(this,arguments);if(q.opElegida)return _pq.call(this,qOpLaElegida(q),isF);
+  const d=pdfNew();pdfPage(d);const c=D.clientes[q.clienteId]||{},m=q.moneda;
+  await pdfHead(d,'Presupuesto',q.numero,fdateL(q.fecha),[`Válido por ${n0(q.validez)} días`]);const ob=opp(q.oportunidadId)?.obra;
+  pdfBox(d,[{t:'CLIENTE',size:7.5,color:d.muted},{t:(c.nombre||'')+(c.rut?'  ·  RUT/CI '+c.rut:''),bold:true},{t:[c.contacto,c.telefono,c.email,c.direccion,c.departamento].filter(Boolean).join('  ·  ')},...(ob?[{t:'Obra: '+ob}]:[])].filter(x=>x.t));
+  pdfPara(d,`Te ofrecemos ${l.length} opciones para el mismo trabajo. Elegí la que prefieras.`,{size:10,color:'#323c4b'});
+  for(let i=0;i<l.length;i++){const o=l[i],t=calcQ({...q,lineas:o.lineas||[]});pdfNeed(d,90);d.y+=8;pdfH2(d,qOpNom(o,i)+(o.id===q.opRec?'  ·  Recomendada':''));if(o.desc)pdfPara(d,o.desc,{size:9.5,color:'#323c4b'});
+    pdfTable(d,[{t:'Descripción',w:0.52},{t:'Cantidad',w:0.14,align:'right'},{t:'Precio unitario',w:0.17,align:'right'},{t:'Importe',w:0.17,align:'right'}],(o.lineas||[]).filter(x=>x.desc).map(x=>[x.desc,`${qty(x.cant)} ${x.unidad||''}`.trim(),money(x.precio,m,2),money(n0(x.cant)*n0(x.precio),m,2)]));
+    const tx=d.W-d.m.r,lx=tx-230,tot=[['Subtotal',money(t.sub,m,2)]];if(t.desc)tot.push([`Descuento ${qty(q.descuento)} %`,'- '+money(t.desc,m,2)]);if(q.iva)tot.push(['IVA 22 %',money(t.iva,m,2)]);
+    pdfNeed(d,tot.length*15+40);tot.forEach(([k,v])=>{pdfText(d,lx,d.y+10,k,{size:10});pdfText(d,tx,d.y+10,v,{size:10,align:'right'});d.y+=15});
+    d.y+=4;pdfLine(d,lx,d.y,tx,d.y,{w:1.4,color:d.color});d.y+=6;pdfText(d,lx,d.y+13,'Total '+qOpNom(o,i),{size:12,bold:true});pdfText(d,tx,d.y+13,money(t.total,m,2),{size:12,bold:true,align:'right'});d.y+=24}
+  if(Array.isArray(q.bloques)&&q.bloques.length){d.y+=6;for(const b of q.bloques){if(!(b.t||'').trim()&&!(b.x||'').trim())continue;d.y+=8;if((b.t||'').trim()){pdfNeed(d,30);pdfPara(d,b.t.trim(),{size:10,bold:true,lh:14})}if((b.x||'').trim())pdfPara(d,b.x.trim(),{size:9.5,color:'#323c4b'})}}
+  else if(q.condiciones){d.y+=14;pdfK(d,'Condiciones');pdfPara(d,q.condiciones,{size:9.5,color:'#323c4b'})}
+  if(q.firma&&(q.firma.img||q.firma.nombre)){d.y+=22;const im=q.firma.img?await pdfImgFrom(q.firma.img,600):null;const cx=(d.m.l+d.W-d.m.r)/2;
+    if(im){const s=Math.min(54/im.h,170/im.w,1),w=im.w*s,h=im.h*s;pdfNeed(d,h+30);pdfImg(d,im,cx-w/2,d.y,w,h);d.y+=h+4}if(q.firma.nombre){pdfNeed(d,16);pdfText(d,cx,d.y+10,q.firma.nombre,{size:10,align:'center'});d.y+=16}}
+  d.y+=18;pdfPara(d,`Importes en ${m==='USD'?'dólares estadounidenses':'pesos uruguayos'}${q.iva?', IVA incluido en el total':', sin IVA'}.`,{size:8.5,color:d.muted});
+  return pdfBytes(d)}}
+
+/* --- en las listas del equipo: «3 opciones» y el rango --- */
+const qOpMonto=q=>{const r=qOpRango(q);if(!r)return null;if(q.opElegida){const l=q.opciones,i=l.findIndex(o=>o.id===q.opElegida);return i<0?null:`${money(calcQ(q).total,q.moneda)} · ${qOpNom(l[i],i)}`}
+  return r.min===r.max?`${r.n} opciones · ${money(r.min,q.moneda)}`:`${r.n} opciones · ${money(r.min,q.moneda)} a ${money(r.max,q.moneda)}`};
+function qOpLista(h){for(const q of arr('presupuestos')){const t=qOpMonto(q);if(!t)continue;const a=`<td class="code">${esc(q.numero)}</td>`,i=h.indexOf(a);if(i<0)continue;
+  const k=`<td class="n">${money(calcQ(q).total,q.moneda)}</td>`,j=h.indexOf(k,i);if(j>=0&&j-i<1500)h=h.slice(0,j)+`<td class="n qop-m">${esc(t)}</td>`+h.slice(j+k.length)}return h}
+{const _v=VIEWS.presupuestos;if(_v)VIEWS.presupuestos=function(){return qOpLista(_v.apply(this,arguments))}}
+{const _so=sheetOp;sheetOp=function(id){let h=_so.apply(this,arguments);if(!id)return h;for(const q of arr('presupuestos').filter(x=>x.oportunidadId===id)){const t=qOpMonto(q);if(!t)continue;
+  const a=`data-open="pres:${q.id}"`,i=h.indexOf(a),k=`<span class="num">${money(calcQ(q).total,q.moneda)}</span>`,j=i<0?-1:h.indexOf(k,i);if(j>=0&&j-i<600)h=h.slice(0,j)+`<span class="num">${esc(t)}</span>`+h.slice(j+k.length)}return h}}
+
+/* --- portal del cliente: elegir una opción --- */
+function pqOpFila(h,q){const r=qOpRango(q);if(!r)return h;
+  const a=`<span class="code">${esc(q.numero)}</span> · ${money(calcQ(q).total,q.moneda)}`;if(h.includes(a))h=h.split(a).join(`<span class="code">${esc(q.numero)}</span> · ${esc(qOpMonto(q))}`);
+  if(q.estado==='enviado'&&!q.opElegida)h=h.split(`<button class="btn pri" data-act="pqok:${q.id}">Aceptar</button>`).join(`<button class="btn pri" data-pqop="${esc(q.id)}">Elegir una opción</button>`);
+  return h}
+{const _vp=vPortal;vPortal=function(){let h=_vp.apply(this,arguments);try{for(const q of arr('presupuestos'))if(qOps(q))h=pqOpFila(h,q)}catch(e){console.error('opciones',e)}return h}}
+function sheetPqOp(id){const q=D.presupuestos[id],l=qOps(q);if(!q||!l)return'';const puede=pPuede()&&q.estado==='enviado'&&!q.opElegida;
+  const card=(o,i)=>{const t=calcQ({...q,lineas:o.lineas||[]}),rec=o.id===q.opRec,lin=(o.lineas||[]).filter(x=>x.desc);
+    return`<article class="pqo${rec?' rec':''}${o.id===q.opElegida?' el':''}" aria-label="${esc(qOpNom(o,i))}">${rec?'<span class="pqo-rk">Recomendada</span>':o.id===q.opElegida?'<span class="pqo-rk">Elegida</span>':''}
+      <h3>${esc(qOpNom(o,i))}</h3>${o.desc?`<p class="pqo-d">${esc(o.desc)}</p>`:''}
+      <div class="pqo-t"><b>${money(t.total,q.moneda)}</b><small>${q.iva?'IVA incluido':'sin IVA'}${t.desc?` · ${qty(q.descuento)} % de descuento`:''}</small></div>
+      <ul class="pqo-l">${lin.slice(0,8).map(x=>`<li><span>${esc(x.desc)}</span><span class="num">${qty(x.cant)} ${esc(x.unidad||'')}</span></li>`).join('')}${lin.length>8?`<li class="muted">y ${lin.length-8} más</li>`:''}</ul>
+      ${puede?`<button type="button" class="btn${rec?' pri':''}" data-pqel="${esc(id)}:${esc(o.id)}">Elegir ${esc(qOpNom(o,i))}</button>`:''}</article>`};
+  return`<header class="sh-h"><h2 id="shTitle"><span class="kind">Presupuesto ${esc(q.numero||'')}</span>${puede?'Elegí una opción':'Las opciones'}</h2><button class="x" data-act="close" aria-label="Cerrar">${ic('x')}</button></header>
+  <div class="sh-b"><p class="pqo-i">${q.opElegida?qOpElegTxt(q)+'.':`El mismo trabajo de ${l.length} maneras. Válido por ${n0(q.validez)} días desde el ${fdateL(q.fecha)}.`}</p>
+    <div class="pqo-g" style="--n:${l.length}">${l.map(card).join('')}</div>
+    ${puede?'<p class="hint">Al elegir, el presupuesto queda aceptado con esa opción y te contactamos para coordinar. Si querés algo distinto, escribinos antes de elegir.</p>':''}</div>
+  <footer class="sh-f"><button class="btn ghost" data-act="pq:${esc(id)}">${ic('pdf')}Ver el presupuesto completo</button><span class="sp"></span><button class="btn" data-act="close">Cerrar</button></footer>`}
+{const _os=openSheet;openSheet=function(type,id){const sh=$('#sheet');if(sh)sh.classList.toggle('pqo-sheet',type==='pqop');if(type!=='pqop')return _os.apply(this,arguments);const h=sheetPqOp(id);if(!h)return;
+  SH={type,id:id||null,preset:{}};armed=null;$('#sheet').innerHTML=h;$('#sheetWrap').hidden=false;document.body.style.overflow='hidden';const x=$('#sheet .x');if(x)x.focus()}}
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-pqop],[data-pqel]');if(!b)return;e.preventDefault();e.stopPropagation();
+  if(b.dataset.pqop){openSheet('pqop',b.dataset.pqop);return}
+  const [qid,oid]=b.dataset.pqel.split(':'),q=D.presupuestos[qid],l=qOps(q),i=l?l.findIndex(o=>o.id===oid):-1;if(i<0||!pPuede())return;const nom=qOpNom(l[i],i);
+  if(armed!==b){if(armed){armed.classList.remove('arm');armed.textContent=armed.dataset.orig||''}armed=b;b.dataset.orig=b.textContent;b.classList.add('arm');b.textContent=`¿Elegir «${nom}»? Tocá de nuevo`;return}
+  armed=null;b.disabled=true;const nm=(MEMBERS[ME]&&MEMBERS[ME].display_name)||'';
+  try{const {error}=await SB.rpc('portal_quote_opcion',{o:ORG,qid,opcion:oid,nombre:nm});
+    if(error){const falta=error.code==='PGRST202'||/could not find the function|does not exist/i.test(error.message||'');b.disabled=false;b.classList.remove('arm');b.textContent=b.dataset.orig;
+      toast(falta?'Todavía no se puede elegir desde acá. Escribinos por WhatsApp qué opción querés y lo anotamos.':'No se pudo guardar tu elección. Probá de nuevo en un rato.');return}
+    closeSheet();await loadAll().catch(()=>{});sr();toast(`Elegiste «${nom}». ¡Gracias! Te contactamos para coordinar.`)}
+  catch(x){b.disabled=false;toast('No se pudo guardar tu elección. Probá de nuevo en un rato.')}},true);
+window.__l60={qOps,qOpEf,qOpRango,quoteText:id=>quoteText(D.presupuestos[id],false),quoteDoc:id=>quoteDoc(D.presupuestos[id],false)};   // para las pruebas
+/* === fin 1.60 === */
 
 
 boot();
