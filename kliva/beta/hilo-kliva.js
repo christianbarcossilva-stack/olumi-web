@@ -43,7 +43,7 @@ const OP = (() => { const o = { hilo: false, asistente: false, futuro: false }; 
 const guardar = () => { try { localStorage.setItem('kliva.diseno', LLAVES.filter(k => OP[k]).join(',')); } catch (e) {} };
 let css = false;
 function aplicar() {
-  if ((OP.hilo || OP.asistente) && !css) { css = true; const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('hilo-kliva.css?v=1', import.meta.url).href; document.head.appendChild(l); }
+  if ((OP.hilo || OP.asistente) && !css) { css = true; const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('hilo-kliva.css?v=2', import.meta.url).href; document.head.appendChild(l); }
   D.classList.toggle('d-hilo', OP.hilo); D.classList.toggle('d-futuro', OP.hilo && OP.futuro); D.classList.toggle('d-asis', OP.asistente);
   pintar(); asis();
 }
@@ -190,7 +190,7 @@ function diasTexto(l) { const d = dias(l); if (d == null) return ''; return d < 
 { const orig = K.settings.instalacion; if (orig) K.settings.instalacion = () => { const out = orig(); if (!OP.hilo) return out; const l = S().license, d = dias(l); if (d == null) return out;
   const total = 365, tono = d < 0 ? 'deny' : d <= 30 ? 'warn' : 'pass', usados = (S().devices || []).length;
   const card = fila([
-    medida({ t: 'Licencia', n: d < 0 ? 0 : d, s: d < 0 ? 'Venció: los equipos siguen, pero no se suman nuevos' : `${d === 1 ? 'día queda' : 'días quedan'} · vence el ${K.dateFormat.format(l.expires)}`, tono, ic: 'licencia', dato: 'data-hk-nada' }),
+    medida({ t: 'Licencia', n: d < 0 ? 0 : d, s: d < 0 ? 'Venció: los equipos siguen, pero no se suman nuevos' : `Vence el ${K.dateFormat.format(l.expires)}`, tono, ic: 'licencia', dato: 'data-hk-nada' }),
     ...(l.maxDevices ? [medida({ t: 'Equipos', n: usados, de: l.maxDevices, s: `Plan ${l.plan}`, tono: usados >= l.maxDevices ? 'deny' : '', ir: 'equipos', ic: 'equipos' })] : []),
   ]).replace('<b>' + (d < 0 ? 0 : d) + '</b>', `<b>${d < 0 ? 0 : d}</b><small>${d === 1 ? 'día' : 'días'}</small>`);
   void total; return K.raw(card + String(out)); }; }
@@ -206,7 +206,7 @@ const VIS = [
   { id: 'v5', nombre: 'Carla Duarte', empresa: 'Particular', a: 'Recursos humanos', cuando: hoy(16, 0, -1), hasta: hoy(17, 0, -1), motivo: 'Entrevista', estado: 'vencio', cod: 'C5W1NE' },
 ];
 const enlace = v => `https://unitytech.uy/kliva/visita/?c=DEMO-${v.cod}`;
-const hora = t => new Date(t).toLocaleTimeString('es-UY', { hour: '2-digit', minute: '2-digit' });
+const hora = t => new Date(t).toLocaleTimeString('es-UY', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 const dia = t => { const d = new Date(t), h = new Date(); const dd = Math.round((new Date(d).setHours(0, 0, 0, 0) - new Date(h).setHours(0, 0, 0, 0)) / 864e5);
   return dd === 0 ? 'Hoy' : dd === 1 ? 'Mañana' : dd === -1 ? 'Ayer' : d.toLocaleDateString('es-UY', { weekday: 'long', day: 'numeric', month: 'short' }); };
 const ESTV = { espera: ['Esperando', 'accent'], llego: ['Llegó', 'pass'], vencio: ['No vino', ''] };

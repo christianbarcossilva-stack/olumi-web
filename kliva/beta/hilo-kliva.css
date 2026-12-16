@@ -97,6 +97,9 @@
 @media (min-width: 900px) and (max-width: 1600px) { .d-hilo .board { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .d-hilo .col-head b { overflow-wrap: anywhere; }
 
+/* Mi empresa e Instaladora: sus pestañas ya están en el menú (compu) y en la fila de opciones (celular); las de la página se esconden */
+.d-hilo #view .seg:has([data-action="settings-tab"]) { display: none; }
+
 /* ── Tarjetas de medida ───────────────────────────────────────────────── */
 .hk-meds { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
 @media (max-width: 560px) { .hk-meds { grid-template-columns: 1fr 1fr; gap: 10px; } }
