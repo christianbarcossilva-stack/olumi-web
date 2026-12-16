@@ -8,7 +8,7 @@
 // En la compu se maneja como un juego: al entrar se toma el mouse (mover el mouse mira, sin arrastrar) y la mira del centro apunta. Espacio salta
 // (se puede subir a lo bajo: un escritorio, un cantero) y dos veces seguidas pasa al vuelo o vuelve. Esc suelta el mouse; un clic en la maqueta lo retoma.
 // No atraviesa nada: cajas de lo que ocupa lugar y tramos macizos de las paredes (userData.segs, que valen aunque la pieza esté girada).
-import { THREE } from './nucleo.js?v=24';
+import { THREE } from './nucleo.js?v=27';
 
 export function recorrer(M) {
   const { motor, mundo, objs, TIPOS } = M, C = motor.C, $ = s => document.querySelector(s);
@@ -154,7 +154,7 @@ export function recorrer(M) {
   async function paseo(on, donde) { if (on === R.on) { if (on && donde) irA(donde[0], donde[1]); return; } R.on = on; motor.caminando = on; if (on) { if (puedeMira()) { motor.mira(true); R.llena = !!M.completa && !M.llena(); if (R.llena) M.completa(true); } } else { motor.mira(false); if (R.llena) { R.llena = false; M.completa(false); } } const b = $('#bpaseo'); if (b) b.setAttribute('aria-pressed', on);
     mundo.traverse(m => { if (m.userData.cableOculto) m.visible = !on; });   // a pie no se ven los cables del piso técnico ni los de arriba del cielorraso
     document.body.classList.toggle('paseando', on); document.body.classList.toggle('tactil', !!motor.tactil || matchMedia('(pointer: coarse)').matches); R.joy = { x: 0, y: 0 }; R.k = {}; R.ruta = null; marca.visible = false; joyKnob();
-    if (!on) { if (R.g) mundo.remove(R.g); R.g = R.ob = null; R.vuelo = false; adentro(null); if (M.pieEn) M.pieEn(0, 0, 0, true); R.afuera = null; R.y = 0; motor.piso = 0; R.ojos = false; Object.assign(C, R.antes.lim); C.ty = 0; R.incl = R.cerca = null; $('#musar').hidden = true; motor.ir(R.antes.cam, 0.6); M.alSalir && M.alSalir(); return; }
+    if (!on) { $('#musarb').hidden = true; if (R.g) mundo.remove(R.g); R.g = R.ob = null; R.vuelo = false; adentro(null); if (M.pieEn) M.pieEn(0, 0, 0, true); R.afuera = null; R.y = 0; motor.piso = 0; R.ojos = false; Object.assign(C, R.antes.lim); C.ty = 0; R.incl = R.cerca = null; $('#musar').hidden = true; motor.ir(R.antes.cam, 0.6); M.alSalir && M.alSalir(); return; }
     R.antes = { cam: { tx: C.tx, tz: C.tz, d: Math.max(30, C.d), pitch: Math.max(0.3, C.pitch) }, lim: { min: C.min, max: C.max, pmin: C.pmin } }; Object.assign(C, { min: 0.05, max: 60, pmin: PM3 });
     R.y = 0; R.vx = R.vz = 0; R.vy = 0; R.ojos = false; R.vuelo = false; R.dist = motor.mirando || puedeMira() ? 4.2 : 7; obstaculos(); vistaTxt(); ayudaTxt(); [R.x, R.z] = libre(donde ? donde[0] : C.tx, donde ? donde[1] : C.tz); R.rumbo = C.yaw + Math.PI; R.puesta = null; motor.ir({ tx: R.x, tz: R.z, d: R.dist, pitch: 0.36 }, 0.7); R.viaje = 0.75;
     const g = new THREE.Group(); g.position.set(R.x, 0, R.z); mundo.add(g); R.g = g; ayuda(true); R.ob = await M.avatar(g); motor.dirty = true; }
@@ -168,7 +168,7 @@ export function recorrer(M) {
   function vistaTxt() { const b = $('#mpojos'); if (!b) return; const n = R.vuelo ? 'Vuelo' : R.dist < 0.9 ? 'Ojos' : '3.ª persona'; b.querySelector('span').textContent = n; b.setAttribute('aria-pressed', n !== '3.ª persona'); b.title = `Vista: ${n}. Cambiar (V)`; }
 
   // ---------- teclas, palanca y ayuda ----------
-  document.body.insertAdjacentHTML('beforeend', `<div id="mmira" aria-hidden="true"></div><div id="mpaseo" role="status"><span class="tec"></span><button type="button" id="mpojos" aria-label="Cambiar la vista" title="Vista (V)">${M.svg('ojo', 16)}<span>3.ª persona</span></button><button type="button" id="mpsalir">Salir</button></div><div id="mjoy" aria-hidden="true"><i></i></div><div id="musar" class="vidrio" hidden></div>`);
+  document.body.insertAdjacentHTML('beforeend', `<div id="mmira" aria-hidden="true"></div><div id="mpaseo" role="status"><span class="tec"></span><button type="button" id="mpojos" aria-label="Cambiar la vista" title="Vista (V)">${M.svg('ojo', 16)}<span>3.ª persona</span></button><button type="button" id="mpsalir">Salir</button></div><div id="mjoy" aria-hidden="true"><i></i></div><div id="musar" class="vidrio" hidden></div><button type="button" id="musarb" class="vidrio" hidden></button>`);
   // la ayuda de abajo: lo más importante primero; entra lo que da el ancho (la maqueta puede estar en un recuadro angosto dentro de la app)
   const P = ' <i></i> ', largo = h => h.replace(/<[^>]+>/g, '').length + 3 + 1.5 * (h.match(/<kbd>/g) || []).length;
   function ayudaTxt() { const el = $('#mpaseo .tec'); if (!el) return;
@@ -182,6 +182,8 @@ export function recorrer(M) {
   ayudaTxt(); motor.alAjustes = () => { R.k = {}; ayudaTxt(); }; motor.alMira = () => { if (!R.on) return; if (!motor.mirando) R.k = {}; ayudaTxt(); ayuda(true); }; motor.alEditar = () => { if (R.on) { ayudaTxt(); ayuda(true); } };
   let ayT; function ayuda(ver) { const el = $('#mpaseo'); el.classList.toggle('corta', !ver); clearTimeout(ayT); if (ver) ayT = setTimeout(() => el.classList.add('corta'), 9000); }
   $('#mpsalir').onclick = () => paseo(false); $('#mpojos').onclick = vista; $('#mpaseo').addEventListener('pointerenter', () => ayuda(true));
+  $('#musarb').addEventListener('click', e => { e.stopPropagation(); if (R.vuelo || motor.editando) return;
+    if (R.puerta) { M.alternarPuerta(R.puerta, R.x, R.z); R.cerca = undefined; tCerca = 0; R.txt = null; return; } if (R.cerca) M.elegir(R.cerca); });
   const joy = $('#mjoy'); function joyKnob() { const j = R.joy || { x: 0, y: 0 }; joy.firstChild.style.transform = `translate(${j.x * 36}px,${j.y * 36}px)`; }
   const mueveJoy = e => { if (R.jp !== e.pointerId) return; const r = joy.getBoundingClientRect(); let x = (e.clientX - r.left - r.width / 2) / 40, y = (e.clientY - r.top - r.height / 2) / 40; const m = Math.hypot(x, y); if (m > 1) { x /= m; y /= m; } R.joy = { x, y }; R.ruta = null; marca.visible = false; joyKnob(); };
   joy.addEventListener('pointerdown', e => { joy.setPointerCapture(e.pointerId); R.jp = e.pointerId; mueveJoy(e); e.stopPropagation(); }); joy.addEventListener('pointermove', mueveJoy);
@@ -240,7 +242,9 @@ export function recorrer(M) {
       // una puerta a mano manda sobre el equipo: E la abre o la cierra
       const pu = M.puertaCerca ? M.puertaCerca(R.x, R.z, R.y) : null, txt = pu ? `<kbd>E</kbd> ${M.puertaAbierta(pu) ? 'Cerrar' : 'Abrir'} ${pu.porton ? 'el portón' : 'la puerta'}` : mejor ? `<kbd>E</kbd> ${M.esc(mejor.nombre || TIPOS[mejor.t].n)}` : '';
       if (pu && R.ruta && R.ruta.length && !M.puertaAbierta(pu) && Math.hypot(pu.x - R.x, pu.z - R.z) < 1.4) M.alternarPuerta(pu, R.x, R.z);   // yendo a donde se hizo clic, la puerta del camino se abre sola
-      if (mejor !== R.cerca || (pu && pu.k) !== (R.puerta && R.puerta.k) || txt !== R.txt) { R.cerca = mejor; R.puerta = pu; R.txt = txt; const el = $('#musar'); el.hidden = !txt || motor.tactil; if (txt) el.innerHTML = txt; } }
+      if (mejor !== R.cerca || (pu && pu.k) !== (R.puerta && R.puerta.k) || txt !== R.txt) { R.cerca = mejor; R.puerta = pu; R.txt = txt; const el = $('#musar'); el.hidden = !txt || motor.tactil; if (txt) el.innerHTML = txt;
+        // en el celular no hay E: el mismo aviso es un botón grande abajo a la derecha, a mano del pulgar (la palanca está a la izquierda)
+        const bt = $('#musarb'); bt.hidden = !txt || !motor.tactil; if (txt) { const n = pu ? `${M.puertaAbierta(pu) ? 'Cerrar' : 'Abrir'} ${pu.porton ? 'el portón' : 'la puerta'}` : `Ver ${mejor.nombre || TIPOS[mejor.t].n}`; bt.innerHTML = `${M.svg(pu ? 'puerta' : 'ojo', 18)}<span>${M.esc(n)}</span>`; bt.setAttribute('aria-label', n); } } }
     return true; });
   // en pausa (mientras se mira un rack en el inspector): el muñeco se queda donde estaba, escondido, y la cámara queda libre para el inspector; al volver sigue desde ahí
   function pausa(on) { if (!R.on || !!R.pausa === !!on) return; R.pausa = !!on; R.k = {}; R.ruta = null; R.vx = R.vz = 0; marca.visible = false; if (R.g) R.g.visible = !on; document.body.classList.toggle('paseo-pausa', !!on);

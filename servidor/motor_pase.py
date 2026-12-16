@@ -9,7 +9,8 @@ import re, sys, pathlib
 R = pathlib.Path(__file__).resolve().parent.parent / 'motor'
 B = R / 'beta'
 CAMBIOS = [("'../texturas.js", "'./texturas.js"), ("'../plano.js", "'./plano.js"), ("'../avatar.js", "'./avatar.js"),
-           ('../../olumi/beta/', '../olumi/beta/'), ("'../escenas/'", "'escenas/'")]
+           ('../../olumi/beta/', '../olumi/beta/'), ("'../escenas/'", "'escenas/'"),
+           ('"../../sonido.js', '"/sonido.js'), ("'../../sonido.js", "'/sonido.js")]   # sonido.js vive en la raíz del sitio (12/12)
 n = 0
 for f in sorted(B.iterdir()):
     if f.suffix not in ('.js', '.html', '.css'): continue

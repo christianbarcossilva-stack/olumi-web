@@ -16,7 +16,7 @@ def rep(a, b):
 rep('<meta name="robots" content="noindex">\n', '')
 rep('<title>Ondi · versión de prueba</title>', '<meta name="description" content="Ondi by Unity Tech: monitoreo multicliente de redes, cámaras y sensores, con la maqueta 3D de cada predio.">\n<meta name="mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">\n<meta name="apple-mobile-web-app-title" content="Ondi">\n<link rel="manifest" href="manifest.webmanifest">\n<title>Ondi</title>')
 rep('href="../app/icono-192.png"', 'href="icono-192.png"'); rep('href="../app/icono-180.png"', 'href="icono-180.png"')
-s, k = re.subn(r'<div class="beta">.*?</div>\n', '', s, count=1)
+s, k = re.subn(r'<div class="beta"[^>]*>.*?</div>\n', '', s, count=1)   # desde el 13/12 lleva id="betab"; el código que lo busca se fija si está
 if k != 1: sys.exit('No encontré el cartel de prueba')
 m = re.search(r"const MOTOR = '\.\./\.\./motor/beta/\?app=ondi&v=(\d+)'", s)
 if not m: sys.exit('No encontré la ruta del motor')
@@ -27,7 +27,10 @@ if '/beta/' in s.replace('../../olumi/beta/', ''): sys.exit('Quedó una ruta a u
 for f in ('red.js', 'elegir.js'): shutil.copyfile(R / 'beta' / f, R / 'app' / f)
 # diseño «hilo» (15/12, apagado de fábrica): index.html los pide aunque esté apagado. hilo.js toma los íconos de motor/beta/iconos.js y el asistente de /asistente.js
 for f in ('hilo.js', 'hilo.css'):
-    if (R / 'beta' / f).exists(): shutil.copyfile(R / 'beta' / f, R / 'app' / f)
+    if (R / 'beta' / f).exists():
+        h = (R / 'beta' / f).read_text(encoding='utf8').replace('../../motor/beta/', '../../motor/')   # la oficial usa los íconos del motor oficial
+        if '/beta/' in h.replace('../../olumi/beta/', ''): sys.exit('Quedó una ruta a una beta en ' + f)
+        (R / 'app' / f).write_text(h, encoding='utf8')
 # las herramientas (Ondi Scanner, Wifi, Cámaras) desde el 14/12 son páginas propias en ondi/herr/ y van en un iframe:
 # el herramientas.js viejo ya no existe en la beta, así que se saca de la oficial
 if (R / 'beta/herramientas.js').exists():

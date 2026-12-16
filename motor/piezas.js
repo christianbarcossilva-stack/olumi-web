@@ -1,11 +1,11 @@
 // Motor común · piezas. Cada cosa de la maqueta es una pieza en datos: { id, t: tipo, x, z, r (giro), pts (líneas y áreas), ...opciones }.
 // Cada tipo dice cómo se llama, en qué grupo del catálogo va, qué se puede editar (campos) y cómo se dibuja (armar).
 // Sumar un tipo nuevo = sumar una entrada a TIPOS. Nada de la escena queda fijo en el código.
-import { THREE } from './nucleo.js?v=24';
+import { THREE } from './nucleo.js?v=27';
 import { mergeGeometries } from 'three/addons/BufferGeometryUtils.js';
-import { chapa as chapaReal, METROS_CHAPA as MCH, sombraDeApoyo } from './materiales.js?v=18';
+import { chapa as chapaReal, METROS_CHAPA as MCH, sombraDeApoyo } from './materiales.js?v=21';
 import { suelo as texSuelo, METROS, chapa, frente, matTex, macroDe } from './texturas.js?v=5';
-import { matsCuerpo, marco as marcoCont, tanque as tanqueGeo, navieraDe, navieraAlAzar, H_CONT } from './contenedor.js?v=3';
+import { matsCuerpo, marco as marcoCont, tanque as tanqueGeo, navieraDe, navieraAlAzar, H_CONT } from './contenedor.js?v=6';
 import { gabineteDoc, rackDoc } from './interior.js?v=18';
 
 // ---------- muebles: Furniture Kit de Kenney (CC0) en muebles.json, el mismo de la oficina de Olumi ----------
@@ -1514,7 +1514,7 @@ export const TIPOS = {
       if (p.losa && alto >= p.alto - 0.01) losaPared(g, P, (p.y || 0) + p.alto, p.losa === true ? 0.7 : +p.losa);
       g.userData.segs = segs; return g; } },
   recinto: { n: 'Recinto (habitación)', g: 'Construcción', forma: 'area', capa: 'base', herramienta: 'recinto', etiqueta: p => p.nombre, def: { alto: 2.6, grosor: 0.15, tipo: 'maciza', color: '#eceeef', piso: 'ceramica' },
-    campos: [F.nombre, F.alto('Alto de las paredes (m)', 0.3, 12), { k: 'grosor', n: 'Grosor (m)', t: 'num', min: 0.05, max: 0.6, paso: 0.05 }, { k: 'tipo', n: 'Paredes', t: 'sel', ops: PAREDES }, F.color('Color de las paredes'), { k: 'aluminio', n: 'Color del aluminio (marcos, puertas y ventanas)', t: 'sel', ops: [['', 'Negro'], ['#c9ccce', 'Natural (anodizado)'], ['#f2f3f2', 'Blanco'], ['#6f5a45', 'Bronce'], ['#7d8186', 'Gris'], ['#a8794e', 'Símil madera']] }, { k: 'hojas', n: 'Hojas de las puertas', t: 'sel', ops: [['', 'Madera'], ['aluminio', 'Aluminio y vidrio'], ['ciega', 'Aluminio ciega']] }, { k: 'piso', n: 'Piso', t: 'sel', ops: PISOS }, { k: 'colorPiso', n: 'Color del piso', t: 'color' }, { k: 'techo', n: 'Techo', t: 'sel', ops: [['', 'Sin techo (abierto arriba)'], ['losa', 'Losa de hormigón'], ['chapa', 'Chapa (plano)'], ['dos', 'A dos aguas, de tejas'], ['dosch', 'A dos aguas, de chapa'], ['una', 'A una agua, de chapa']] }, { k: 'pend', n: 'Pendiente del techo (°)', t: 'num', min: 5, max: 45, paso: 1, si: p => ['dos', 'dosch', 'una'].includes(p.techo) }, { k: 'luz', n: 'Luz encendida de noche', t: 'bool' }],
+    campos: [F.nombre, F.alto('Alto de las paredes (m)', 0.3, 12), { k: 'grosor', n: 'Grosor (m)', t: 'num', min: 0.05, max: 0.6, paso: 0.05 }, { k: 'tipo', n: 'Paredes', t: 'sel', ops: PAREDES }, F.color('Color de las paredes'), { k: 'aluminio', n: 'Color del aluminio (marcos, puertas y ventanas)', t: 'sel', ops: [['', 'Negro'], ['#c9ccce', 'Natural (anodizado)'], ['#f2f3f2', 'Blanco'], ['#6f5a45', 'Bronce'], ['#7d8186', 'Gris'], ['#a8794e', 'Símil madera']] }, { k: 'hojas', n: 'Hojas de las puertas', t: 'sel', ops: [['', 'Madera'], ['aluminio', 'Aluminio y vidrio'], ['ciega', 'Aluminio ciega']] }, { k: 'piso', n: 'Piso', t: 'sel', ops: PISOS }, { k: 'colorPiso', n: 'Color del piso', t: 'color' }, { k: 'techo', n: 'Techo', t: 'sel', ops: [['', 'Sin techo (abierto arriba)'], ['losa', 'Losa de hormigón'], ['chapa', 'Chapa (plano)'], ['dos', 'A dos aguas, de tejas'], ['dosch', 'A dos aguas, de chapa'], ['una', 'A una agua, de chapa']] }, { k: 'pend', n: 'Pendiente del techo (°)', t: 'num', min: 5, max: 45, paso: 1, si: p => ['dos', 'dosch', 'una'].includes(p.techo) }, { k: 'claraboyas', n: 'Claraboyas en el techo', t: 'num', min: 0, max: 24, paso: 1, si: p => ['losa', 'chapa'].includes(p.techo) }, { k: 'luz', n: 'Luz encendida de noche', t: 'bool' }],
     armar(p, ctx) { const g = new THREE.Group(), segs = [], P = p.pts, n = P.length; if (n < 3) return g; const y = p.y || 0, alto = altoVista(p.alto, ctx, p), dentro = areaSig(P) > 0 ? 1 : -1;
       if (p.piso !== 'sin') area(g, P, y + 0.045, p.colorPiso ? tenido(matPiso(p.piso), p.colorPiso) : matPiso(p.piso), nivelDe(p) > 0 ? huecosEscalera(p, ctx) : null);
       if (nivelDe(p) > 0 && p.piso !== 'sin') { const sh = new THREE.Shape(inflar(P, (+p.grosor || 0.15) / 2).map(q => new THREE.Vector2(q[0], -q[1]))), hs = huecosEscalera(p, ctx), dep = Math.max(0.25, ALTO_PLANTA - 2.55);
@@ -1530,9 +1530,13 @@ export const TIPOS = {
         // (la tapa de un escritorio) recibía mucha más luz que el piso y quedaba quemado. Con cono, para que no se sume la luz de las salas vecinas
         // (las luces no hacen sombra: una lámpara sin cono atravesaba las paredes y en el medio de la oficina se juntaban cuatro o cinco).
         // En una sala alargada van dos o tres focos a lo largo. LUZ_H ** 1.6 pasa de «cuánta luz llega al piso» a la fuerza del foco.
-        const w = x1 - x0, d = z1 - z0, lg = Math.max(w, d), ch = Math.max(0.5, Math.min(w, d)), n = Math.max(1, Math.min(3, Math.round(lg / ch / 1.6))), LUZ_H = 5.2, radio = 0.5 * Math.max(ch, lg / n) * 1.45, f = +p.luz > 0 && p.luz !== true ? +p.luz : 1;
-        for (let i = 0; i < n; i++) { const u = (i + 0.5) / n, cx = w >= d ? x0 + w * u : (x0 + x1) / 2, cz = w >= d ? (z0 + z1) / 2 : z0 + d * u, l = new THREE.SpotLight('#ffd9a8', LUZ_PISO * LUZ_H ** 1.6 * f, LUZ_H * 2.4, Math.min(1.2, Math.atan(radio / LUZ_H)), 0.45, 1.6);
-          l.position.set(cx, y + LUZ_H, cz); l.target.position.set(cx, y, cz); g.add(l, l.target); } }
+        // Con techo (el propio, o la losa de la planta de arriba) el foco va justo debajo del cielorraso: si no, quedaba a 5,2 m, arriba del techo de 2,6 m,
+        // y de noche alumbraba el techo desde afuera y no el ambiente. Bajo, cae más rápido con la distancia (lo cercano se quema): por eso ahí la luz se
+        // apaga más despacio (como la de un plafón que rebota en el cielorraso) y abre más el cono.
+        const cielo = cielorraso(p, ctx), bajo = cielo != null && cielo - 0.12 < 5.2, LUZ_H = bajo ? Math.max(1.6, cielo - 0.12) : 5.2, dec = bajo ? 1 : 1.6;
+        const w = x1 - x0, d = z1 - z0, lg = Math.max(w, d), ch = Math.max(0.5, Math.min(w, d)), n = Math.max(1, Math.min(3, Math.round(lg / ch / 1.6))), radio = 0.5 * Math.max(ch, lg / n) * 1.45, f = +p.luz > 0 && p.luz !== true ? +p.luz : 1;
+        for (let i = 0; i < n; i++) { const u = (i + 0.5) / n, cx = w >= d ? x0 + w * u : (x0 + x1) / 2, cz = w >= d ? (z0 + z1) / 2 : z0 + d * u, l = new THREE.SpotLight('#ffd9a8', LUZ_PISO * LUZ_H ** dec * f * (bajo ? 1.15 : 1), bajo ? Math.max(LUZ_H * 4, radio * 2.2) : LUZ_H * 2.4, bajo ? 1.45 : Math.min(1.2, Math.atan(radio / LUZ_H)), bajo ? 0.5 : 0.45, dec);
+          l.position.set(cx, y + LUZ_H, cz); l.target.position.set(cx, y, cz); l.userData.luzAmbiente = true; g.add(l, l.target); } }
       else if (p.tipo === 'sin') area(g, P, y + 0.05, matZona());   // zona: sin paredes ni piso, nombra un sector (por ejemplo, sobre el plano del lugar)
       for (let i = 0; i < n; i++) { const L = (p.lados || {})[i] || {}; tramoPared(g, P[i], P[(i + 1) % n], { y, alto, real: p.alto, grosor: p.grosor, tipo: L.tipo || p.tipo, color: L.color || p.color, aluminio: p.aluminio, hojas: p.hojas, dentro, e0: true, t1: grosorDe(((p.lados || {})[(i + 1) % n] || {}).tipo || p.tipo, p.grosor) / 2, abierta: ctx && ctx.abierta ? h => ctx.abierta(p, h) : null }, (p.huecos || []).filter(h => h.s === i), segs); }
       // contenedor oficina: techo de chapa, esquineros y bastidor de abajo; el techo se saca cuando las paredes se ven cortadas o con la capa de techos apagada
@@ -1542,8 +1546,9 @@ export const TIPOS = {
         area(g, P, y + 0.012, mat(oc ? '#1b1f23' : '#5b6167', { roughness: 0.9 })); }
       if (['dos', 'dosch', 'una'].includes(p.techo) && alto >= p.alto - 0.01) techoAguas(g, p, P);
       else if (p.techo && alto >= p.alto - 0.01) { const H = (p.y || 0) + (+p.alto || 2.6), sh = new THREE.Shape(inflar(P, (+p.grosor || 0.15) / 2 + (p.techo === 'chapa' ? 0.15 : 0)).map(q => new THREE.Vector2(q[0], -q[1]))), ch = p.techo === 'chapa', e = ch ? 0.06 : 0.2;
+        const cl = claraboyas(P, +p.claraboyas || 0); for (const c of cl) sh.holes.push(new THREE.Path(c.pts.map(q => new THREE.Vector2(q[0], -q[1]))));   // el techo queda abierto donde va cada claraboya
         const t = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: e, bevelEnabled: false }).rotateX(-Math.PI / 2), mat(ch ? (oscuro() ? '#5b636b' : '#b9c0c6') : '#c3c5c7', { roughness: ch ? 0.45 : 0.92, metalness: ch ? 0.5 : 0 }));
-        t.position.y = H - 0.01; t.castShadow = t.receiveShadow = true; t.userData.techo = true; g.add(t); }   // techo del recinto: se saca con la capa «Techos» o al pelar la maqueta
+        t.position.y = H - 0.01; t.castShadow = t.receiveShadow = true; t.userData.techo = true; g.add(t); if (cl.length) ponerClaraboyas(g, cl, H - 0.01 + e, !!p.luz); }   // techo del recinto: se saca con la capa «Techos» o al pelar la maqueta
       g.userData.segs = segs; return g; } },
   tanque: { n: 'Tanque o silo', g: 'Construcción', forma: 'punto', capa: 'base', etiqueta: p => p.nombre, def: { radio: 6, alto: 10, color: '#d9dde0' },
     campos: [F.nombre, { k: 'radio', n: 'Radio (m)', t: 'num', min: 0.5, max: 60, paso: 0.5 }, F.alto('Alto (m)', 1, 60, 0.5), F.color('Color'), F.r],
@@ -2485,6 +2490,31 @@ export function rampasDe(p, AN, L) { const R = (p.rampaEn || []).slice(); if (p.
     if (p.rampa === 'izq' || p.rampa === 'ambas') { const u = Math.min(...us) - 5; R.push([u, Math.max(3, Math.min(lg, u - 2.4)), -1]); } }
   return R; }
 export function altoDe(p) { const q = { ...(TIPOS[p.t] || {}).def, ...p }; return { galpon: q.alto, bovedas: q.alto + (q.flecha || 2), modulo: (q.pisos || 1) * 3.1, edificio: (q.pisos || 1) * (q.altoPiso || 3.6) + 0.8, columna: q.alto, fila: (q.alto || 1) * 2.59, alero: q.alto, maquina: 6, tanque: q.alto, cartel: (q.altura || 0) + (q.alto || 0), recinto: 0.2, pared: q.alto - 1.4, rack: (q.clase === 'pared' ? (q.base ?? 1.5) : 0) + (+q.u > 0 ? q.u * U_RACK + 0.17 : (q.alto || 2)), gabinete: (q.base ?? 1) + (q.alto || 0.8), plano: 0.1, acceso: (ACC[q.clase] || ACC.puerta).h + 0.5, porton: q.alto + 0.3, pilar: q.alto + 0.1, caseta: q.alto + 0.2, grua: (q.alto || 40) + (q.tipo === 'movil' ? 12 : q.tipo === 'rtg' ? 3 : 20), volumen: q.alto, buque: 12, muelle: 0.8 }[p.t] ?? (q.y != null ? q.y + 0.4 : 2); }
+// alto del cielorraso de un recinto, medido desde su piso: su techo propio (plano o inclinado: los aleros arrancan arriba de las paredes) o, si no tiene,
+// la losa de un recinto de la planta de arriba que le cae encima. Sin nada arriba, null (abierto al cielo).
+function cielorraso(p, ctx) { if (p.techo || p.estilo === 'contenedor') return +p.alto || 2.6; const n = nivelDe(p), L = ctx && ctx.piezas ? ctx.piezas() : [], P = p.pts || [];
+  if (!P.length) return null; const cx = P.reduce((a, q) => a + q[0], 0) / P.length, cz = P.reduce((a, q) => a + q[1], 0) / P.length;
+  for (const q of L) if (q !== p && q.t === 'recinto' && q.piso !== 'sin' && q.pts && q.pts.length > 2 && nivelDe(q) === n + 1 && (enPoli(cx, cz, q.pts) || P.some(v => enPoli(v[0], v[1], q.pts))))
+    return ALTO_PLANTA + (+q.y || 0) - (p.y || 0) + 0.04 - Math.max(0.25, ALTO_PLANTA - 2.55);
+  return null; }
+// claraboyas en el techo plano de un recinto (la prueba de la hora, punto 2): n claraboyas de 1,2 × 1,2 m repartidas en filas a lo largo del lado
+// más largo, a 1 m o más de las paredes; las que caerían afuera (recintos en L) no se ponen. Devuelve el contorno de cada una (para abrir el techo) y su centro.
+function claraboyas(P, n) { n = Math.max(0, Math.min(24, Math.round(n || 0))); if (!n || !P || P.length < 3) return [];
+  let la = null; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (!la || l > la.l) la = { a, b, l }; }
+  const ux = (la.b[0] - la.a[0]) / la.l, uz = (la.b[1] - la.a[1]) / la.l, vx = -uz, vz = ux; let u0 = Infinity, u1 = -Infinity, v0 = Infinity, v1 = -Infinity;
+  for (const q of P) { const pu = q[0] * ux + q[1] * uz, pv = q[0] * vx + q[1] * vz; u0 = Math.min(u0, pu); u1 = Math.max(u1, pu); v0 = Math.min(v0, pv); v1 = Math.max(v1, pv); }
+  const L = u1 - u0 - 2, W = v1 - v0 - 2; if (L < 1.2 || W < 1.2) return [];
+  const dentro = (x, z) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[i], b = P[j]; if ((a[1] > z) !== (b[1] > z) && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
+  let fil = Math.max(1, Math.min(n, Math.round(Math.sqrt(n * W / L)))); const col = Math.ceil(n / fil); fil = Math.ceil(n / col); const out = [], s = 0.6;
+  for (let f = 0; f < fil && out.length < n; f++) for (let c = 0; c < col && out.length < n; c++) { const cu = u0 + 1 + L * (c + 0.5) / col, cv = v0 + 1 + W * (f + 0.5) / fil, x = cu * ux + cv * vx, z = cu * uz + cv * vz;
+    const pts = [[-s, -s], [s, -s], [s, s], [-s, s]].map(([a, b]) => [x + a * ux + b * vx, z + a * uz + b * vz]); if (!pts.every(q => dentro(q[0], q[1])) || !dentro(x, z)) continue;
+    out.push({ x, z, ang: Math.atan2(-uz, ux), pts: areaSig(pts) > 0 ? pts : pts.reverse() }); }
+  return out; }
+// cada claraboya: un marco de aluminio que sobresale del techo y un vidrio translúcido; de noche, con la luz del ambiente prendida, brilla desde adentro
+function ponerClaraboyas(g, L, y, luz) { const os = oscuro(), marco = mat(os ? '#5e666e' : '#c9ccce', { roughness: 0.4, metalness: 0.6 }), vid = new THREE.MeshStandardMaterial({ color: os ? '#3a5563' : '#cfe3ec', roughness: 0.15, metalness: 0.1, transparent: true, opacity: 0.55, side: THREE.DoubleSide, ...(os && luz ? { emissive: new THREE.Color('#ffd9a0'), emissiveIntensity: 0.9 } : {}) });
+  for (const c of L) { const k = new THREE.Group(); k.position.set(c.x, y, c.z); k.rotation.y = c.ang; k.userData.techo = true;
+    for (const [px, pz, sx, sz] of [[0, -0.63, 1.32, 0.06], [0, 0.63, 1.32, 0.06], [-0.63, 0, 0.06, 1.2], [0.63, 0, 0.06, 1.2]]) { const m = new THREE.Mesh(CAJA, marco); m.scale.set(sx, 0.2, sz); m.position.set(px, 0.1, pz); m.castShadow = true; m.userData.techo = true; k.add(m); }
+    const v = new THREE.Mesh(CAJA, vid); v.scale.set(1.22, 0.03, 1.22); v.position.y = 0.17; v.userData.techo = true; k.add(v); g.add(k); } }
 // techo a dos aguas o a una agua sobre un recinto (Los Sims, pedido del 21/11 y del 28/11): la cumbrera va a lo largo del lado más largo,
 // con alero de 30 cm y los hastiales (los triángulos de pared de las puntas) del color de las paredes. En recintos que no son rectángulos cubre su rectángulo.
 function techoAguas(g, p, P) { if (!P || P.length < 3) return; let la = null; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (!la || l > la.l) la = { a, b, l }; }
