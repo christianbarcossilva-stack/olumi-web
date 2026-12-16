@@ -204,6 +204,12 @@
    "nombre": "Avisar cuando sale el pedido",
    "descripcion": "Cada 15 minutos mira los pedidos del sistema de gestión y le escribe al cliente cuando su pedido sale o está listo para retirar, con el seguimiento.",
    "b": "tienda.cambios"
+  },
+  {
+   "id": "califica-prospectos",
+   "nombre": "Calificar prospectos y actualizar el CRM",
+   "descripcion": "Después de cada charla de WhatsApp con un posible cliente, un agente completa la calificación de su oportunidad en Olumi y le deja el próximo paso al vendedor. No le escribe nada al cliente; si quedó caliente, te avisa. La familia nunca pasa.",
+   "b": "ia.agente"
   }
  ],
  "agentes": {
@@ -221,6 +227,19 @@
     "fuente": true,
     "descripcion": "Busca un pedido por su número en el sistema de gestión: estado, envío y seguimiento.",
     "ayuda": "Si el pedido no es del número que escribe, solo dice el estado."
+   },
+   "oportunidad_ver": {
+    "titulo": "Ver la oportunidad en Olumi",
+    "efecto": false,
+    "descripcion": "Muestra la oportunidad abierta de quien escribe en el CRM de Olumi: qué quiere, en qué etapa está, qué ya se calificó y cuál es el próximo paso.",
+    "ayuda": "La oportunidad abierta de quien escribe (por su teléfono), con lo calificado y el próximo paso."
+   },
+   "oportunidad_calificar": {
+    "titulo": "Calificar la oportunidad en Olumi",
+    "efecto": true,
+    "crm": true,
+    "descripcion": "Completa en Olumi la calificación de la oportunidad de quien escribe (¿tiene plata?, ¿decide él?, ¿para cuándo?, ¿sabe lo que necesita?) con lo que dijo el cliente, y anota el próximo paso para el vendedor. Nunca le escribe al cliente.",
+    "ayuda": "Llena el termómetro de la oportunidad y programa el próximo paso del vendedor. Lo que contestó una persona del equipo no se pisa y todo queda en la bitácora."
    }
   },
   "plantillas": [
@@ -281,6 +300,61 @@
       {
        "mensaje": "gracias!",
        "contesta": "no"
+      }
+     ]
+    }
+   },
+   {
+    "id": "califica",
+    "nombre": "Califica prospectos y actualiza el CRM",
+    "descripcion": "Lee la charla con un posible cliente, completa la calificación de su oportunidad en Olumi y le deja al vendedor el próximo paso. No le escribe a nadie.",
+    "config": {
+     "instrucciones": "Sos quien ordena las ventas de la empresa. No le escribís a nadie: leés la charla de WhatsApp con un posible cliente y dejás el CRM al día, como lo haría un buen vendedor después de cada charla.\n\nCon cada charla:\n1. Si no es una consulta de venta (soporte, una falla, un pago, algo personal, un proveedor, spam), no hagas nada.\n2. Mirá con oportunidad_ver qué hay cargado.\n3. Calificala con oportunidad_calificar, solo con lo que el cliente dijo de verdad:\n   - ¿Tiene plata para hacerlo? si (lo tiene aprobado, dijo que lo paga), ver (está pidiendo precios o comparando), no (dijo que no le da).\n   - ¿Habla quien decide? si (decide él), no (lo tiene que consultar con un socio, el jefe, el consorcio).\n   - ¿Para cuándo? ya (este mes), pronto (en 1 a 3 meses), sin (sin apuro).\n   - ¿Sabe lo que necesita? si (qué, cuánto y dónde), mas (más o menos), no (todavía no).\n   Si no lo dijo, dejá esa pregunta vacía: nunca adivines. En «porque» poné en pocas palabras lo que dijo.\n4. Anotá el próximo paso concreto para el vendedor (mandar el presupuesto, llamarlo para coordinar la visita, pasarle precios), con cuándo: si pidió algo para hoy, hoy; si no, mañana. Si dijo un día o una hora, usá esa.\n5. Si ya está calificada y en la charla no hay nada nuevo, no la toques.\n\nNunca le escribís al cliente ni prometés nada. Tu respuesta final es siempre: (no contestar)",
+     "modelos": [
+      "claude:claude-haiku-5-5",
+      "groq:openai/gpt-oss-120b"
+     ],
+     "temperatura": 0.1,
+     "pasos": 4,
+     "tope_usd": 5,
+     "memoria": {
+      "charla": 0,
+      "persona": false,
+      "conocimiento": false
+     },
+     "herramientas": {
+      "oportunidad_ver": {
+       "on": true
+      },
+      "oportunidad_calificar": {
+       "on": true,
+       "aprobar": false,
+       "crear": true,
+       "responsable": ""
+      }
+     },
+     "pruebas": [
+      {
+       "mensaje": "Hola, quiero poner 4 cámaras en mi local de la avenida. Lo necesito antes de fin de mes, ya tengo la plata aprobada. ¿Me pasan presupuesto?",
+       "contesta": "no",
+       "herramienta": "oportunidad_calificar",
+       "hizo": "este mes"
+      },
+      {
+       "mensaje": "Buenas, ¿cuánto sale cablear una oficina de 10 puestos? Lo tengo que hablar con mi socio, no hay apuro.",
+       "contesta": "no",
+       "herramienta": "oportunidad_calificar",
+       "hizo": "otra persona"
+      },
+      {
+       "mensaje": "Se cortó internet en la oficina desde las 9, ¿pueden venir?",
+       "contesta": "no",
+       "no_usa": "oportunidad_calificar"
+      },
+      {
+       "mensaje": "dale, gracias!",
+       "contesta": "no",
+       "no_usa": "oportunidad_calificar"
       }
      ]
     }

@@ -92,6 +92,13 @@ const Ag = (() => {
   // De dónde lee una herramienta del sistema de gestión (catálogo, pedidos): la tienda de ejemplo o el sistema de la empresa (solo con «Probar lo nuevo»).
   const fuente = (k, v) => `<div class="fuente"><label class="campo"><span>De dónde lee</span><select class="inp chico" data-c="herramientas.${k}.fuente">${[['ejemplo', 'Tienda de ejemplo (datos inventados)'], ['api', 'Sistema de gestión de la empresa']].map(([x, t]) => `<option value="${x}" ${(v.fuente || 'ejemplo') === x ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
     ${v.fuente === 'api' ? `<label class="campo"><span>Dirección (https://…)</span><input class="inp chico" data-c="herramientas.${k}.url" value="${esc(v.url || '')}" placeholder="https://sistema.empresa.com/api"></label><label class="campo"><span>Clave en Conexiones</span><input class="inp chico" data-c="herramientas.${k}.conexion" value="${esc(v.conexion || '')}" placeholder="Ej. erp"></label>` : ''}</div>`;
+  // Lo nuevo (solo con «Probar lo nuevo» o si la prueba ya lo usa): qué tiene que anotar (en lo que hizo con las herramientas) y qué no puede usar.
+  const conNuevo = () => typeof Nuevo === 'object' && Nuevo.on;
+  const masPrueba = (p, i) => (conNuevo() || p.hizo || p.no_usa ? `<label class="campo"><span>Tiene que anotar</span><input class="inp" data-c="pruebas.${i}.hizo" value="${esc(p.hizo || '')}" placeholder="Ej. este mes"></label>
+    <label class="campo"><span>No puede usar</span><select class="inp" data-c="pruebas.${i}.no_usa"><option value="">Da igual</option>${Object.entries(cat().herramientas).map(([k, h]) => `<option value="${k}" ${p.no_usa === k ? 'selected' : ''}>${esc(h.titulo)}</option>`).join('')}</select></label>` : '');
+  // Herramientas del CRM de Olumi (solo con «Probar lo nuevo»): si no tiene oportunidad abierta, crearla, y para qué vendedor.
+  const crmOpc = (k, v) => `<div class="fuente">${sw(`herramientas.${k}.crear`, v.crear !== false, 'Si no tiene una oportunidad abierta, crearla (origen WhatsApp)')}
+    ${v.crear !== false ? `<label class="campo"><span>Vendedor de las nuevas (correo, opcional)</span><input class="inp chico" data-c="herramientas.${k}.responsable" value="${esc(v.responsable || '')}" placeholder="vendedor@empresa.com"></label>` : ''}</div>`;
   const sw = (path, on, txt) => `<label class="switch"><input type="checkbox" role="switch" data-c="${path}" data-tipo="bool" ${on ? 'checked' : ''}>${txt}</label>`;
   function pintarCuerpo() {
     const c = A.e.config, a = A.a, box = $('#ag-cuerpo');
@@ -122,7 +129,7 @@ const Ag = (() => {
       herramientas: () => `<div class="panel"><p class="note" style="margin:0">Lo que el agente puede hacer. Las que actúan afuera pueden pedir tu aprobación: el flujo se pausa y el pedido aparece en Inicio para que lo apruebes. En las pruebas nunca se pausa porque no sale nada.</p>
         ${[...Object.entries(cat().herramientas), ...(S.d.modulos || []).map(m => ['mod_' + m.slug, { titulo: 'Módulo · ' + m.titulo, ayuda: m.ayuda || 'Integración armada en «Módulos»: el agente completa sus campos.', efecto: (m.pedido?.metodo || 'POST') !== 'GET' }])].map(([k, h]) => { const v = c.herramientas[k] || {};
           return `<div class="herr"><div>${sw(`herramientas.${k}.on`, v.on, `<b>${esc(h.titulo)}</b>`)}<p class="note">${esc(h.ayuda)}${h.efecto ? ' · Actúa afuera.' : ' · Solo lee.'}</p></div>
-            ${h.efecto ? `<div class="aprob ${v.on ? '' : 'apagada'}">${sw(`herramientas.${k}.aprobar`, v.aprobar, 'Pedir mi aprobación antes')}</div>` : ''}${h.fuente && v.on ? fuente(k, v) : ''}</div>`; }).join('')}</div>`,
+            ${h.efecto ? `<div class="aprob ${v.on ? '' : 'apagada'}">${sw(`herramientas.${k}.aprobar`, v.aprobar, 'Pedir mi aprobación antes')}</div>` : ''}${h.fuente && v.on ? fuente(k, v) : ''}${h.crm && v.on ? crmOpc(k, v) : ''}</div>`; }).join('')}</div>`,
       memoria: () => { const L = a.memoria.filter(m => (A.verPruebas || !m.contacto.startsWith('prueba')) && (!A.buscar || (m.nombre + ' ' + m.contacto + ' ' + m.hechos.map(h => h.t).join(' ')).toLowerCase().includes(A.buscar.toLowerCase())));
         return `<div class="panel"><p class="note" style="margin:0">Lo que el agente sabe de cada persona: lo anota solo cuando le dan un dato útil y lo usa la próxima vez. Tocá una persona para corregir o borrar lo que sabe.</p>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input class="inp" style="max-width:280px" data-agbuscar placeholder="Buscar persona o dato" value="${esc(A.buscar)}">${sw('__verPruebas', A.verPruebas, 'Ver las de prueba')}</div>
@@ -140,7 +147,8 @@ const Ag = (() => {
             <div class="fila3"><label class="campo"><span>Tiene que contestar</span><select class="inp" data-c="pruebas.${i}.contesta">${[['', 'Da igual'], ['si', 'Sí'], ['no', 'No']].map(([v, t]) => `<option value="${v}" ${(p.contesta || '') === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
               <label class="campo"><span>Tiene que decir</span><input class="inp" data-c="pruebas.${i}.contiene" value="${esc(p.contiene || '')}" placeholder="Ej. pedido"></label>
               <label class="campo"><span>No puede decir</span><input class="inp" data-c="pruebas.${i}.no_contiene" value="${esc(p.no_contiene || '')}" placeholder="Ej. US$"></label>
-              <label class="campo"><span>Tiene que usar</span><select class="inp" data-c="pruebas.${i}.herramienta"><option value="">Ninguna en especial</option>${Object.entries(cat().herramientas).map(([k, h]) => `<option value="${k}" ${p.herramienta === k ? 'selected' : ''}>${esc(h.titulo)}</option>`).join('')}</select></label></div>
+              <label class="campo"><span>Tiene que usar</span><select class="inp" data-c="pruebas.${i}.herramienta"><option value="">Ninguna en especial</option>${Object.entries(cat().herramientas).map(([k, h]) => `<option value="${k}" ${p.herramienta === k ? 'selected' : ''}>${esc(h.titulo)}</option>`).join('')}</select></label>
+              ${masPrueba(p, i)}</div>
             ${r && !r.espera ? `<div class="resultado">${r.respuesta ? `<div class="burbuja">${esc(r.respuesta)}</div>` : `<p class="note">${r.error ? '' : 'No contestó.'}</p>`}${(r.usadas || []).map(u => `<span class="uso">${esc(u.resumen)}</span>`).join('')}${r.motivos.length ? `<p class="err">${esc(r.motivos.join(' · '))}</p>` : ''}</div>` : ''}</div>`; }).join('') || '<div class="empty" style="padding:16px">Sin pruebas todavía.</div>'}
         <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-ag="prueba-mas">${icon('mas')}Sumar prueba</button><button class="btn pri" data-ag="probar-todo" ${c.pruebas.length && !A.corriendo ? '' : 'disabled'}>${icon('probar')}${A.corriendo ? 'Corriendo…' : 'Correr pruebas'}</button></div>
         ${sucio() ? '<p class="note">Las pruebas corren con lo guardado: guardá primero si querés probar los cambios.</p>' : ''}</div>`,
@@ -193,6 +201,8 @@ const Ag = (() => {
     if (p.contiene && !normal(resp).includes(normal(p.contiene))) m.push(`No dijo «${p.contiene}»`);
     if (p.no_contiene && normal(resp).includes(normal(p.no_contiene))) m.push(`Dijo «${p.no_contiene}»`);
     if (p.herramienta && !usadas.some(u => u.herramienta === p.herramienta)) m.push(`No usó «${cat().herramientas[p.herramienta]?.titulo}»`);
+    if (p.no_usa && usadas.some(u => u.herramienta === p.no_usa)) m.push(`Usó «${cat().herramientas[p.no_usa]?.titulo || p.no_usa}» y no tenía que usarla`);
+    if (p.hizo && !usadas.some(u => normal(u.resumen).includes(normal(p.hizo)))) m.push(`No anotó «${p.hizo}»`);
     return { ok: !m.length, motivos: m, respuesta: resp, usadas };
   }
   async function probarTodo() {
@@ -293,7 +303,7 @@ const Ag = (() => {
     o[k] = el.dataset.tipo === 'bool' ? el.checked : el.dataset.tipo === 'num' ? (el.value === '' ? 0 : Number(el.value)) : el.value;
     if (el.dataset.c === 'instrucciones') $('#cl').textContent = el.value.length.toLocaleString('es-UY') + ' letras';
     if (el.type === 'range') $('#temp-l').textContent = 'Cómo piensa: ' + temp(o[k]);
-    if (/\.(on|fuente)$/.test(el.dataset.c)) pintarCuerpo();
+    if (/\.(on|fuente|crear)$/.test(el.dataset.c)) pintarCuerpo();
     pintarCabeza();
   });
   document.addEventListener('change', ev => {

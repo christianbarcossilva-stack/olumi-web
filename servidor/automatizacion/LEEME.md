@@ -13,11 +13,12 @@ todo se guarda en la base propia (tablas `auto_*`). Multiempresa: cada flujo, ag
 | `piezas.mjs` | IA, audio a texto, WhatsApp (Evolution), Olumi y pedidos web (nunca a direcciones internas). |
 | `correo.mjs` | Leer una casilla (IMAP con TLS). Solo lee: no marca, no mueve, no borra. |
 | `tienda.mjs` | El sistema de gestión de la empresa (ERP, tienda en línea): catálogo con precio y stock, estado de un pedido y pedidos que cambiaron. Solo lee (GET). Trae una tienda de ejemplo inventada para probar sin conectar nada. Bloques `tienda.*` y herramientas `catalogo_buscar` y `pedido_estado`. |
+| `crm.mjs` | El CRM de Olumi para los agentes: ver la oportunidad de quien escribe y calificarla (las 4 preguntas del termómetro) con el próximo paso. Las reglas viven en `propuestas/calificar-1512.sql` (SIN APLICAR). |
 | `conexiones.mjs` | Probar cada conexión y decir en palabras qué hacer cuando algo falla. |
 | `almacen.mjs` | Dónde guarda: la base (producción) o memoria (pruebas). Cifrado de claves. |
 | `esquema.sql` | Tablas y funciones. Se puede aplicar las veces que haga falta; los permisos van todos juntos al final. |
 | `importar-n8n.mjs` | Informe para pasar un flujo de n8n (la lógica está en `girvo/importar-n8n.js`, que también usa la página). |
-| `prueba/` | 68 pruebas sin red: `node --test servidor/automatizacion/prueba/*.test.mjs` |
+| `prueba/` | Pruebas sin red: `node --test servidor/automatizacion/prueba/*.test.mjs` |
 
 ## Cómo funciona
 

@@ -1,0 +1,137 @@
+{
+ "v": 1,
+ "nombre": "Calificar prospectos y actualizar el CRM",
+ "nodos": [
+  {
+   "id": "entra",
+   "bloque": "whatsapp.entra",
+   "nombre": "Llega un WhatsApp",
+   "x": 0,
+   "y": 0,
+   "ajustes": {
+    "instancia": "ventas"
+   }
+  },
+  {
+   "id": "filtro",
+   "bloque": "contactos.filtrar",
+   "nombre": "Filtrar contactos",
+   "x": 280,
+   "y": 0,
+   "ajustes": {
+    "bloqueados": {},
+    "familia": true
+   }
+  },
+  {
+   "id": "audio",
+   "bloque": "audio.texto",
+   "nombre": "Audio a texto",
+   "x": 560,
+   "y": 0,
+   "ajustes": {
+    "idioma": "es"
+   }
+  },
+  {
+   "id": "esperar",
+   "bloque": "esperar",
+   "nombre": "Esperar que termine de escribir",
+   "x": 840,
+   "y": 0,
+   "ajustes": {
+    "minutos": 6,
+    "urgente_minutos": 6
+   }
+  },
+  {
+   "id": "charla",
+   "bloque": "whatsapp.charla",
+   "nombre": "Leer la charla",
+   "x": 0,
+   "y": 200,
+   "ajustes": {
+    "mensajes": 40
+   }
+  },
+  {
+   "id": "agente",
+   "bloque": "ia.agente",
+   "nombre": "Calificar en Olumi",
+   "x": 280,
+   "y": 200,
+   "ajustes": {
+    "agente": "",
+    "mensaje": "{{nuevos}}",
+    "contexto": "CHARLA DE WHATSAPP:\n{{charla}}",
+    "contacto": "{{de}}",
+    "nombre": "{{nombre}}",
+    "guardar_en": "agente"
+   }
+  },
+  {
+   "id": "caliente",
+   "bloque": "si",
+   "nombre": "¿Recién quedó caliente?",
+   "x": 560,
+   "y": 200,
+   "ajustes": {
+    "campo": "agente.calificado.avisar",
+    "condicion": "verdadero",
+    "valor": ""
+   }
+  },
+  {
+   "id": "avisar",
+   "bloque": "whatsapp.avisarme",
+   "nombre": "Avisarme",
+   "x": 840,
+   "y": 200,
+   "ajustes": {
+    "texto": "🤖 Prospecto caliente: {{nombre}} (+{{de}}) lo necesita este mes. Próximo paso: {{agente.calificado.paso.titulo}}"
+   }
+  }
+ ],
+ "enlaces": [
+  {
+   "de": "entra",
+   "a": "filtro"
+  },
+  {
+   "de": "filtro",
+   "a": "audio"
+  },
+  {
+   "de": "audio",
+   "a": "esperar"
+  },
+  {
+   "de": "esperar",
+   "a": "charla"
+  },
+  {
+   "de": "charla",
+   "a": "agente"
+  },
+  {
+   "de": "agente",
+   "a": "caliente"
+  },
+  {
+   "de": "caliente",
+   "a": "avisar",
+   "salida": "si"
+  }
+ ],
+ "notas": [
+  {
+   "id": "n1",
+   "x": 1120,
+   "y": 0,
+   "texto": "Elegí en «Calificar en Olumi» un agente creado desde «Califica prospectos y actualiza el CRM». No le contesta al cliente: solo completa el termómetro de la oportunidad y le deja el próximo paso al vendedor (lo que puso una persona no se pisa). «Filtrar contactos» corta antes a la familia. Si el número ya tiene un flujo que contesta, este corre aparte y no se pisan. Necesita calificar-1512.sql aplicada en la base.",
+   "w": 300,
+   "h": 210,
+   "color": "#5EEAD4"
+  }
+ ]
+}

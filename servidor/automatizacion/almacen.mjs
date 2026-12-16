@@ -72,6 +72,9 @@ export function supabase(url, clave, llave, red = fetch) {
     buscar: (agente, consulta, n) => rest('rpc/auto_buscar', { metodo: 'POST', cuerpo: { agente, consulta, n } }),
     gastoAgente: (agente, usd, tope) => rest('rpc/auto_gasto_de_agente', { metodo: 'POST', cuerpo: { agente, usd, tope } }),
     pedirAprobacion: (a) => rest('auto_aprobaciones', { metodo: 'POST', cuerpo: a, pref: 'return=minimal' }),
+    // Olumi · la oportunidad de quien escribe y su calificación (funciones de propuestas/calificar-1512.sql; ahí están las reglas).
+    oportunidad: (org, tel) => rest('rpc/auto_oportunidad_ver', { metodo: 'POST', cuerpo: { org, tel } }),
+    calificar: (p) => rest('rpc/auto_oportunidad_calificar', { metodo: 'POST', cuerpo: { org: p.org, tel: p.tel, agente: p.agente, calif: p.calif, paso: p.paso, nota: p.nota || '', crear: p.crear } }),
     limpiar: async () => {
       await rest(`auto_ejecuciones?creado=lt.${iso(Date.now() - 30 * 864e5)}`, { metodo: 'DELETE', pref: 'return=minimal' });
       await rest(`auto_trabajos?estado=in.(listo,error)&creado=lt.${iso(Date.now() - 7 * 864e5)}`, { metodo: 'DELETE', pref: 'return=minimal' });
@@ -81,7 +84,7 @@ export function supabase(url, clave, llave, red = fetch) {
   };
 }
 
-export function memoria({ flujos = [], claves = {}, tope = 20, ahora = Date.now, agentes = [], documentos = [], modulos = [] } = {}) {
+export function memoria({ flujos = [], claves = {}, tope = 20, ahora = Date.now, agentes = [], documentos = [], modulos = [], oportunidades = null } = {}) {
   const T = [], E = new Map(), G = new Map(), R = [], M = new Map(), GA = new Map(), A = [], P = new Map();
   let sig = 1;
   const palabras = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').match(/[a-z0-9]{4,}/g) || [];
@@ -119,5 +122,32 @@ export function memoria({ flujos = [], claves = {}, tope = 20, ahora = Date.now,
     sumarGasto: async (org, usd) => { const v = (G.get(org) || 0) + usd; G.set(org, v); return v < tope; },
     latido: async () => {},
     limpiar: async () => {},
+    // Olumi de mentira para las pruebas: las mismas reglas que calificar-1512.sql, en corto. Sin «oportunidades» hace como si la función no existiera.
+    O: oportunidades,
+    oportunidad: async (org, tel) => {
+      if (!oportunidades) throw new Error('la base respondió 404 en POST rpc/auto_oportunidad_ver: Could not find the function');
+      const o = oportunidades.find((x) => x.org_id === org && x.tel.slice(-8) === String(tel).slice(-8) && !['gan', 'per'].includes(x.etapa));
+      const a = o?.actividades?.find((x) => !x.hecha);
+      return { oportunidad: o ? { id: o.id, titulo: o.titulo, etapa: o.etapa, calif: o.calif || {}, proximo: a ? { titulo: a.titulo, fecha: a.fecha, del_agente: a.auto === 'agente' } : null } : null };
+    },
+    calificar: async (p) => {
+      if (!oportunidades) throw new Error('la base respondió 404 en POST rpc/auto_oportunidad_calificar: Could not find the function');
+      let o = oportunidades.find((x) => x.org_id === p.org && x.tel.slice(-8) === String(p.tel).slice(-8) && !['gan', 'per'].includes(x.etapa)), creada = false;
+      if (!o && !p.crear) return { ok: false, motivo: 'sin_oportunidad' };
+      if (!o) { o = { id: 'op' + (oportunidades.length + 1), org_id: p.org, tel: p.tel, titulo: p.crear.titulo || 'Consulta por WhatsApp', etapa: 'nuevo', origen: 'WhatsApp', calif: {}, actividades: [], bitacora: [] }; oportunidades.push(o); creada = true; }
+      const cf = o.calif || {}, persona = cf.por && cf.por !== 'agente', puestos = [], respetados = [];
+      for (const k of ['pres', 'decide', 'cuando', 'nec']) { const v = p.calif?.[k]; if (!v) continue; if (cf[k] && persona) { if (cf[k] !== v) respetados.push(k); continue; } if (cf[k] !== v) { cf[k] = v; puestos.push(k); } }
+      if (puestos.length) Object.assign(cf, { en: ahora() }, persona ? {} : { por: 'agente', agente: p.agente }, p.nota ? { nota: p.nota } : {});
+      o.calif = cf; o.actividades ||= [];
+      let paso = null;
+      if (p.paso) {
+        const a = o.actividades.find((x) => !x.hecha && x.auto !== 'agente') || o.actividades.find((x) => !x.hecha);
+        if (a && a.auto !== 'agente') paso = { estado: 'ya_habia', titulo: a.titulo, fecha: a.fecha };
+        else if (a) { Object.assign(a, p.paso); paso = { estado: 'movido', ...p.paso }; }
+        else { o.actividades.push({ ...p.paso, hecha: false, auto: 'agente' }); paso = { estado: 'nuevo', ...p.paso }; }
+      }
+      if (puestos.length || ['nuevo', 'movido'].includes(paso?.estado)) (o.bitacora ||= []).push({ by: p.agente, texto: 'Calificación de ' + p.agente });
+      return { ok: true, oportunidad: o.id, titulo: o.titulo, creada, puestos, respetados, paso, calif: { ...cf } };
+    },
   };
 }

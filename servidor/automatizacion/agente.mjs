@@ -7,6 +7,7 @@
 // Qué ve la página de cada modelo y herramienta: girvo/catalogo.json → «agentes».
 import { moduloImpl } from './bloques.mjs';
 import { HERRAMIENTAS_TIENDA } from './tienda.mjs';
+import { HERRAMIENTAS_CRM } from './crm.mjs';
 
 const NO_CONTESTAR = /^\(?\s*no contestar\s*\)?\.?$/i;
 const corto = (t, n = 60) => { t = String(t ?? '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
@@ -70,6 +71,8 @@ export const HERRAMIENTAS = {
   },
   // Catálogo, precios, stock y estado de pedidos del sistema de gestión de la empresa (tienda.mjs). Solo leen.
   ...HERRAMIENTAS_TIENDA,
+  // La oportunidad de Olumi de quien escribe: verla y calificarla con el próximo paso (crm.mjs).
+  ...HERRAMIENTAS_CRM,
 };
 
 // Un módulo propio como herramienta: la IA completa sus campos. Si el módulo cambia algo afuera (no es un GET) cuenta como efecto:
@@ -123,6 +126,7 @@ export async function correrAgente({ ctx, almacen, catalogo, agente, entrada, es
     activas.includes('persona_pasar') && '- Si no podés resolverlo, es urgente o pide hablar con una persona, usá persona_pasar.',
     activas.includes('catalogo_buscar') && '- Antes de dar un precio o decir si hay stock, buscalo con catalogo_buscar y usá exactamente lo que devuelve. Nunca inventes precios, stock ni plazos de entrega.',
     activas.includes('pedido_estado') && '- Si preguntan por un pedido, pedí el número si no lo dio y miralo con pedido_estado. Si el pedido no es de quien escribe, decí solo el estado.',
+    ...activas.map((n) => H[n].regla),                                 // reglas que trae cada herramienta (las del CRM)
     '- Tu respuesta final es el texto exacto que le llega a la persona. Si no conviene contestar, respondé solo: (no contestar)',
   ].filter(Boolean).join('\n\n');
 
@@ -181,6 +185,6 @@ export async function correrAgente({ ctx, almacen, catalogo, agente, entrada, es
   if (entrada.nombre) mem.nombre = corto(entrada.nombre, 120);
   await almacen.guardarMemoria(agente.id, contacto, mem);
 
-  return { respuesta, usadas, pasado: !!c.salida.pasado, pedido: c.salida.pedido || null, modelo: modeloUsado, gasto, pasos,
+  return { respuesta, usadas, pasado: !!c.salida.pasado, pedido: c.salida.pedido || null, calificado: c.salida.calificado || null, modelo: modeloUsado, gasto, pasos,
     resumen: (respuesta ? `Contestó: «${corto(respuesta, 70)}»` : 'Decidió no contestar') + (usadas.length ? ` · ${usadas.length} herramienta${usadas.length > 1 ? 's' : ''}` : '') };
 }

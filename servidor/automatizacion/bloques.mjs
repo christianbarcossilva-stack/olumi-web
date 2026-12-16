@@ -265,7 +265,7 @@ export const BLOQUES = {
       const r = await ctx.correrAgente(aj.agente, entrada, d.__agente);
       if (r.espera) { d.__agente = r.espera.estado; return { espera: { resumen: r.espera.resumen, detalle: r.espera.detalle } }; }
       delete d.__agente;
-      d[aj.guardar_en || 'agente'] = { respuesta: r.respuesta, pasado: !!r.pasado, pedido: r.pedido || null };
+      d[aj.guardar_en || 'agente'] = { respuesta: r.respuesta, pasado: !!r.pasado, pedido: r.pedido || null, ...(r.calificado ? { calificado: r.calificado } : {}) };
       return { resumen: r.resumen, usadas: r.usadas };
     },
   },

@@ -35,7 +35,7 @@ const Nuevo = (() => {
   // Cuánto tarda una persona en cada cosa que hace un agente (minutos). Se cambia desde el tablero y se recuerda en este navegador.
   const TAREAS = [['respuesta', 'Contestar un mensaje', 3], ['catalogo_buscar', 'Buscar precio y stock', 2], ['pedido_estado', 'Fijarse cómo va un pedido', 3],
     ['olumi_pedido', 'Cargar un pedido en Olumi', 5], ['olumi_consultar', 'Buscar al cliente en Olumi', 1], ['conocimiento_buscar', 'Buscar en los documentos', 1],
-    ['persona_pasar', 'Pasarle la charla a alguien', 1], ['aviso', 'Avisarle a un cliente (envío, recordatorio)', 2], ['memoria_anotar', 'Anotar un dato del cliente', 0]];
+    ['persona_pasar', 'Pasarle la charla a alguien', 1], ['oportunidad_calificar', 'Calificar una oportunidad y anotar el próximo paso', 4], ['oportunidad_ver', 'Buscar la oportunidad en el CRM', 1], ['aviso', 'Avisarle a un cliente (envío, recordatorio)', 2], ['memoria_anotar', 'Anotar un dato del cliente', 0]];
   let minutos = Object.fromEntries(TAREAS.map(([k, , m]) => [k, m]));
   try { Object.assign(minutos, JSON.parse(localStorage.getItem('girvo.minutos') || '{}')); } catch { /* queda lo de fábrica */ }
   const T = { dias: 7, prueba: false, d: null, estimado: false, cargando: false };
