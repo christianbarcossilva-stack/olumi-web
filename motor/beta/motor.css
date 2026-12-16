@@ -397,3 +397,12 @@ html.inspector canvas.lleva{cursor:grabbing}
 #musarb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#musarb svg{flex:none}
 #musarb:active{transform:scale(.97)}
 body.paseo-pausa #musarb,html.editando body.paseando #musarb,body:not(.paseando) #musarb{display:none!important}
+.mped{margin-top:10px}
+/* varios conectados a la vez (16/12): quién más está en la maqueta, arriba a la izquierda, y el nombre arriba de cada uno que recorre */
+#motros{position:fixed;left:12px;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px;border-radius:14px;max-width:min(420px,calc(100vw - 24px));font-size:12px}
+#motros .mot{display:inline-flex;align-items:center;gap:6px;padding:0 6px;color:var(--muted)}
+#motros button{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:var(--vidrio-2);color:var(--ink);font:600 12px inherit;cursor:pointer}
+#motros button i{width:8px;height:8px;border-radius:50%;background:var(--muted)}#motros button i.anda{background:#22c55e}
+#motros button small{font-weight:400;color:var(--muted)}
+#motrol{position:fixed;inset:0;pointer-events:none;z-index:2;overflow:hidden}
+.metq.motro{pointer-events:none;border-color:#22c55e;cursor:default}

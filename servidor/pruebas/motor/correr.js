@@ -9,7 +9,7 @@ const TIPOS = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/cs
 const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]); let f = u.startsWith('/_p/') ? path.join(AQUI, u.slice(4)) : path.join(RAIZ, u);
   if (!f.startsWith(RAIZ)) { r.writeHead(403); return r.end(); } if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');
   fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': TIPOS[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-store' }); r.end(d); }); });
-const PARTES = process.argv.slice(2).length ? process.argv.slice(2) : ['2d', 'relevar', 'inspector', 'conectar', 'copiar', 'muebles', 'ambientes', 'techos', 'pdf', 'planta2d', 'paseo', 'prefs', 'herr'];
+const PARTES = process.argv.slice(2).length ? process.argv.slice(2) : ['2d', 'relevar', 'inspector', 'conectar', 'copiar', 'muebles', 'ambientes', 'techos', 'pdf', 'planta2d', 'paseo', 'prefs', 'pedir', 'presencia', 'herr'];
 const R = []; const ok = (nom, bien, det = '') => { R.push([bien, nom, det]); console.log((bien ? 'PASA ' : 'FALLA') + '  ' + nom + (det ? '  · ' + det : '')); };
 
 async function pagina(b, W, H, errs, tactil) {
@@ -175,6 +175,62 @@ async function parteCopiar(b, base) {
   const u = await fr.evaluate(() => { const M = window.__maqueta, top = Math.max(...M.E.piezas.map(q => +q.nivel || 0)); document.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', ctrlKey: true, bubbles: true })); return { top, top2: Math.max(...M.E.piezas.map(q => +q.nivel || 0)) }; });
   ok('Copiar planta · Ctrl+Z la deshace de una vez', u.top2 === u.top - 1, `de la planta ${u.top} a la ${u.top2}`);
   ok('Copiar planta · sin errores', !errs.length, errs.slice(0, 2).join(' | ')); await p.close(); }
+
+// varios conectados a la vez (16/12, se había perdido el 19/11): quién más está, la otra persona con su nombre mientras recorre,
+// lo mío se manda solo mientras recorro (y «fuera» al dejar), tocar su nombre me lleva caminando al lado
+async function partePresencia(b, base) {
+  const errs = [], p = await pagina(b, 1440, 900, errs), fr = await maqueta(p, `${base}/_p/host.html?pres=1`); await p.waitForTimeout(2500);
+  const manda = m => p.evaluate(m => window.__PRES_F(m), m);
+  await manda({ t: 'lista', L: [{ id: 'u2', nombre: 'Ana' }] }); await p.waitForTimeout(150);
+  const a = await fr.evaluate(() => { const c = document.querySelector('#motros'); return { vis: c && !c.hidden, txt: c && c.textContent }; });
+  ok('Presencia · arriba dice quién más está mirando', a.vis && /También está acá/.test(a.txt) && /Ana/.test(a.txt) && !/recorriendo/.test(a.txt), a.txt);
+  await manda({ t: 'pos', id: 'u2', nombre: 'Ana', x: 3, z: 3, y: 0, h: 1, sp: 1.2, per: 'no-existe' }); await p.waitForTimeout(2500);
+  const b2 = await fr.evaluate(() => { const M = window.__maqueta, g = M.motor.scene.getObjectByProperty ? null : null, n = document.querySelector('#motrol .motro'), c = document.querySelector('#motros');
+    let grupo = null; M.motor.scene.traverse(o => { if (o.userData && o.userData.otro === 'u2') grupo = o; }); let mallas = 0; if (grupo) grupo.traverse(k => { if (k.isMesh) mallas++; }); return { g: !!grupo && grupo.visible, hijos: mallas, x: grupo && +grupo.position.x.toFixed(1), n: n && n.textContent, nvis: n && !n.hidden, rec: /recorriendo/.test(c.textContent) }; });
+  ok('Presencia · la otra persona aparece donde está, con su personaje (el de fábrica si no existe) y su nombre arriba', b2.g && b2.hijos > 0 && Math.abs(b2.x - 3) < 0.3 && b2.n === 'Ana' && b2.nvis && b2.rec, JSON.stringify(b2));
+  const n0 = await p.evaluate(() => window.__PRES_OUT.length); await fr.evaluate(() => window.__maqueta.paseo(true)); await p.waitForTimeout(1500);
+  const enviado = await p.evaluate(() => window.__PRES_OUT.slice(-1)[0]); await fr.evaluate(() => window.__maqueta.paseo(false)); await p.waitForTimeout(400);
+  const ult = await p.evaluate(() => window.__PRES_OUT.slice(-1)[0]);
+  ok('Presencia · mirando no se manda nada; recorriendo se manda dónde estoy y al dejar, que me fui', n0 === 0 && enviado && typeof enviado.x === 'number' && enviado.per && ult && ult.fuera === 1, JSON.stringify({ n0, enviado, ult }));
+  await manda({ t: 'pos', id: 'u2', nombre: 'Ana', x: 3, z: 3, y: 0, h: 1, sp: 0 }); await p.waitForTimeout(200);
+  await fr.click('#motros [data-otro="u2"]'); await p.waitForTimeout(1500);
+  const c = await fr.evaluate(() => { const R = window.__maqueta.PASEO; return { on: R.on, d: Math.hypot(R.x - 3, R.z - 3) }; });
+  ok('Presencia · tocar su nombre te lleva caminando al lado', c.on && c.d < 4, JSON.stringify(c)); await fr.evaluate(() => window.__maqueta.paseo(false));
+  await manda({ t: 'pos', id: 'u2', fuera: 1 }); await manda({ t: 'lista', L: [] }); await p.waitForTimeout(300);
+  const d = await fr.evaluate(() => { let g = 0; window.__maqueta.motor.scene.traverse(o => { if (o.userData && o.userData.otro) g++; }); return { g, chip: document.querySelector('#motros').hidden, n: document.querySelectorAll('#motrol .motro').length }; });
+  ok('Presencia · cuando se va, desaparece', d.g === 0 && d.chip && d.n === 0, JSON.stringify(d));
+  await p.screenshot({ path: path.join(FOTOS, 'presencia.png') });
+  const p2 = await pagina(b, 1440, 900, errs), fr2 = await maqueta(p2, `${base}/_p/host.html`); await p2.waitForTimeout(2000);
+  ok('Presencia · sin host.presencia no hay nada de esto', !(await fr2.$('#motros'))); await p2.close();
+  ok('Presencia · sin errores', !errs.length, errs.slice(0, 2).join(' | ')); await p.close(); }
+
+// pedir servicio desde la maqueta (16/12, se había perdido el 19/11): botón en la ficha de equipos y racks, el pedido con lo que se sabe ya escrito,
+// un borrador que no se pierde si la ficha se redibuja, y sin host.ticket no hay botón
+async function partePedir(b, base) {
+  const errs = [], p = await pagina(b, 1440, 900, errs), fr = await maqueta(p, `${base}/_p/host.html?ticket=1`); await p.waitForTimeout(2500);
+  await fr.evaluate(() => { const M = window.__maqueta; M.E.piezas.push({ id: 'cPed', t: 'camara', nombre: 'Cámara portón', x: 4, z: 4, y: 2.6, ip: '10.0.0.31' }); M.armarTodo(); M.elegir(M.E.piezas.find(q => q.id === 'cPed')); });
+  await p.waitForTimeout(300); const hay = await fr.$('#minfo [data-acc="pedir"]'); ok('Pedir servicio · el botón está en la ficha de un equipo', !!hay);
+  if (hay) await hay.click(); await p.waitForTimeout(200);
+  const f = await fr.evaluate(() => { const t = document.querySelector('#f_ptxt'); return t && { v: t.value, foco: document.activeElement === t }; });
+  ok('Pedir servicio · el pedido arranca con el nombre, el tipo y la IP del equipo, y con el cursor para escribir', !!f && /^Cámara portón \(Cámara · 10\.0\.0\.31/.test(f.v) && f.foco, f && f.v);
+  await p.screenshot({ path: path.join(FOTOS, 'pedir-1440.png') });
+  await fr.type('#f_ptxt', 'no se ve de noche'); await fr.evaluate(() => window.__maqueta.rehacerId('cPed')); await fr.evaluate(() => { const M = window.__maqueta; M.elegir(M.E.piezas.find(q => q.id === 'cPed')); });
+  const g = await fr.evaluate(() => { const t = document.querySelector('#f_ptxt'); return t && t.value; });
+  ok('Pedir servicio · si la ficha se redibuja, lo escrito sigue ahí', !!g && /no se ve de noche$/.test(g), g);
+  await fr.selectOption('#f_ptipo', 'problema'); await fr.click('#minfo [type=submit]'); await p.waitForTimeout(300);
+  const T = await p.evaluate(() => window.__TICKETS), form = await fr.$('#f_ptxt');
+  ok('Pedir servicio · se manda con el tipo, el texto y la pieza, y se cierra', T.length === 1 && T[0].tipo === 'problema' && /no se ve de noche$/.test(T[0].texto) && T[0].pieza === 'cPed' && !form, JSON.stringify(T));
+  // corto o con error: no se cierra; el rack también tiene el botón
+  await fr.click('#minfo [data-acc="pedir"]'); await fr.fill('#f_ptxt', 'mal'); await fr.click('#minfo [type=submit]'); await p.waitForTimeout(150);
+  const corto = await p.evaluate(() => window.__TICKETS.length); await fr.fill('#f_ptxt', 'esto falla a propósito'); await fr.click('#minfo [type=submit]'); await p.waitForTimeout(250);
+  const sigue = await fr.evaluate(() => !!document.querySelector('#f_ptxt') && !document.querySelector('#minfo [type=submit]').disabled);
+  ok('Pedir servicio · un texto muy corto no se manda y un error deja el pedido abierto para reintentar', corto === 1 && sigue);
+  const rk = await fr.evaluate(() => { const M = window.__maqueta; M.elegir(M.E.piezas.find(q => q.t === 'rack')); return !!document.querySelector('#minfo [data-acc="pedir"]') && !document.querySelector('#f_ptxt'); });
+  ok('Pedir servicio · también en un rack, y al cambiar de pieza el pedido abierto se cierra', rk);
+  const p2 = await pagina(b, 1440, 900, errs), fr2 = await maqueta(p2, `${base}/_p/host.html`); await p2.waitForTimeout(2500);
+  const sin = await fr2.evaluate(() => { const M = window.__maqueta; M.elegir(M.E.piezas.find(q => q.t === 'rack')); return !document.querySelector('#minfo [data-acc="pedir"]'); });
+  ok('Pedir servicio · sin host.ticket no aparece', sin); await p2.close();
+  ok('Pedir servicio · sin errores', !errs.length, errs.slice(0, 2).join(' | ')); await p.close(); }
 
 // ajustes y barra rápida en la cuenta (16/12): lo que trae la app (host.prefs) gana sobre lo del equipo, salvo la calidad de imagen;
 // un cambio se manda a la cuenta una sola vez, un segundo después, con la barra de esta app y sin tocar la de las otras
@@ -418,6 +474,14 @@ async function parteHerr(b, base) {
   const e = await p.evaluate(() => { const f = document.querySelector('#hfr'); return { src: f && f.getAttribute('src'), t: f && f.title, baj: (document.querySelector('.hprod-baj') || {}).getAttribute && document.querySelector('.hprod-baj').getAttribute('href'), mherr: document.querySelector('#main').classList.contains('mherr') }; });
   const fe = await (await p.waitForSelector('#hfr')).contentFrame(); const listo = fe && await fe.waitForFunction(() => document.querySelector('#tabla, table, .tabla, main'), null, { timeout: 15000 }).then(() => true).catch(() => false);
   ok('Herramientas · Escaneo de red es la herramienta nueva de Ondi Scanner adentro, y «Usala sin internet» lleva a su descarga', /^\.\.\/herr\/escaneo\/\?en=ondi&tema=(claro|oscuro)$/.test(e.src || '') && e.t === 'Ondi Scanner' && e.baj === '../scanner/#bajar' && e.mherr && listo, JSON.stringify(e));
+  // Equipos → el lugar del equipo lleva a la maqueta con el equipo elegido (16/12; se había perdido con el pase del 19/11)
+  { const r = await p.evaluate(async () => { const S = window.__S, st = { id: 's1', org_id: 'o1', name: 'Depósito Norte', data: {} }; S.sites = [st]; window.__T = window.__T || {}; window.__T.ondi_maquetas = []; window.__T.ondi_sites = []; window.__T.ondi_equipos = window.__T.ondi_equipos || []; const ch0 = window.__SB.channel; window.__SB.channel = undefined; const f0 = window.__SB.from; window.__SB.from = t => { if (!window.__T[t]) window.__T[t] = []; return f0(t); };
+      S.eq = S.eq || {}; S.man = S.man || {}; S.maqExt = S.maqExt || {}; S.eq[st.id] = { list: [{ id: 'd1', mac: 'aa:bb', marca: 'unifi', nombre: 'Switch core', estado: 'online', tipo: 'switch' }, { id: 'd2', mac: 'cc:dd', marca: 'unifi', nombre: 'AP pasillo', estado: 'online', tipo: 'ap' }], errs: [], at: new Date().toISOString() };
+      S.man[st.id] = []; S.maqExt[st.id] = [{ uid: 'unifi:aa:bb', id: 'sw1', lugar: 'Sala técnica' }]; S.view = 'site'; S.site = st; S.tab = 'equipos'; window.__render(); await new Promise(r => setTimeout(r, 200));
+      const bs = [...document.querySelectorAll('[data-do="eqver"]')]; const out = { n: bs.length, id: bs[0] && bs[0].dataset.id, txt: bs[0] && bs[0].textContent.trim(), sin: [...document.querySelectorAll('td .muted')].some(x => x.textContent === 'Sin ubicar') };
+      if (bs[0]) bs[0].click(); await new Promise(r => setTimeout(r, 1500)); out.tab = S.tab; out.ir = window.__ondiMaqueta && window.__ondiMaqueta.ir; out.frame = !!document.querySelector('#maqframe');
+      S.view = 'herr'; S.site = null; window.__SB.channel = ch0; window.__render(); return out; });
+    ok('Herramientas · en Equipos, el lugar de un equipo ubicado lleva a la maqueta con ese equipo elegido', r.n === 1 && r.id === 'sw1' && r.txt === 'Sala técnica' && r.sin && r.tab === 'maqueta' && r.ir === 'sw1' && r.frame, JSON.stringify(r)); }
   // la maqueta guarda los ajustes y la barra en la cuenta (user_metadata.motor_prefs); en la demostración, no
   { const r = await p.evaluate(async () => { const S = window.__S, SB = window.__SB, va = [], orig = SB.auth.updateUser; SB.auth.updateUser = async d => { va.push(d); return { data: { user: S.user }, error: null }; };
       S.demo = false; S.user = { id: 'u1', email: 'demo@ejemplo.com', user_metadata: { name: 'Prueba', motor_prefs: { v: 1, ajustes: { sens: 1.8 } } } };
@@ -463,7 +527,7 @@ async function partePaseo(b, base) {
 
 (async () => { await new Promise(r => srv.listen(0, '127.0.0.1', r)); const base = 'http://127.0.0.1:' + srv.address().port, t0 = Date.now();
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
-  try { if (PARTES.includes('2d')) await parte2d(b, base); if (PARTES.includes('prefs')) await partePrefs(b, base); if (PARTES.includes('relevar')) await parteRelevar(b, base); if (PARTES.includes('inspector')) await parteInspector(b, base); if (PARTES.includes('conectar')) await parteConectar(b, base); if (PARTES.includes('copiar')) await parteCopiar(b, base); if (PARTES.includes('muebles')) await parteMuebles(b, base); if (PARTES.includes('ambientes')) await parteAmbientes(b, base); if (PARTES.includes('techos')) await parteTechos(b, base); if (PARTES.includes('pdf')) await partePlanoPdf(b, base); if (PARTES.includes('planta2d')) await partePlanta2d(b, base); if (PARTES.includes('paseo')) await partePaseo(b, base); if (PARTES.includes('herr')) await parteHerr(b, base); }
+  try { if (PARTES.includes('2d')) await parte2d(b, base); if (PARTES.includes('prefs')) await partePrefs(b, base); if (PARTES.includes('pedir')) await partePedir(b, base); if (PARTES.includes('presencia')) await partePresencia(b, base); if (PARTES.includes('relevar')) await parteRelevar(b, base); if (PARTES.includes('inspector')) await parteInspector(b, base); if (PARTES.includes('conectar')) await parteConectar(b, base); if (PARTES.includes('copiar')) await parteCopiar(b, base); if (PARTES.includes('muebles')) await parteMuebles(b, base); if (PARTES.includes('ambientes')) await parteAmbientes(b, base); if (PARTES.includes('techos')) await parteTechos(b, base); if (PARTES.includes('pdf')) await partePlanoPdf(b, base); if (PARTES.includes('planta2d')) await partePlanta2d(b, base); if (PARTES.includes('paseo')) await partePaseo(b, base); if (PARTES.includes('herr')) await parteHerr(b, base); }
   catch (e) { ok('La prueba terminó sin romperse', false, String(e).slice(0, 300)); }
   await b.close(); srv.close(); const mal = R.filter(x => !x[0]).length;
   console.log(`\n${R.length - mal} de ${R.length} pasan · ${Math.round((Date.now() - t0) / 1000)} s · capturas en ${FOTOS}`); process.exit(mal ? 1 : 0); })();

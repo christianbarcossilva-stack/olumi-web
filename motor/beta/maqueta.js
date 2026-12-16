@@ -13,6 +13,10 @@
 //   host.tema        'claro' u 'oscuro': lo decide la app (la maqueta no muestra su propio botón de día y noche)
 //   host.alTocar(pieza, [x, z])  mirando (sin editar ni recorrer), un toque: si devuelve true, la app se queda con él y la maqueta no abre la ficha
 //   host.paredes     vista de paredes al abrir: 'alta' (si no dice), 'corte' (cortadas para ver adentro, como una maqueta de arquitecto) o 'baja'
+//   host.ticket(o)   pedir servicio desde la ficha de un equipo, rack o gabinete (16/12): o = { tipo, texto, pieza, uid } → número del pedido (promesa).
+//                    Sin esto no aparece el botón. Lo vuelve a tener la maqueta: se había perdido con el pase del 19/11.
+//   host.presencia  ver a los demás que están en la misma maqueta (16/12; se había perdido el 19/11): { yo, al(fn), enviar(pos, ya) }.
+//                    fn recibe { t: 'lista', L: [{ id, nombre }] } y { t: 'pos', id, nombre, x, y, z, h, sp, per, fuera }. Recorriendo, la maqueta manda lo suyo.
 //   host.prefs       lo de cada persona guardado en su cuenta (16/12): leer() → { ajustes, barra: { <app>: [...] } } o null; guardar(o)
 //                    (la maqueta llama guardar un segundo después del último cambio). Sin esto, ajustes y barra quedan solo en el equipo.
 import { THREE, crearMotor } from './nucleo.js?v=28';
@@ -331,7 +335,8 @@ export async function abrirMaqueta(o) {
   function marcarMulti() { while (cajasM.children.length) cajasM.remove(cajasM.children[0]); for (const q of [...MULTI]) { const g = objs.get(q.id); if (!g || !E.piezas.includes(q)) { MULTI.delete(q); continue; } cajasM.add(new THREE.Box3Helper(cajaDe(g, new THREE.Box3()).expandByScalar(0.12), 0xf5a524)); } cajasM.visible = true; motor.dirty = true; }
   const soltarMulti = () => { if (MULTI.size) { MULTI.clear(); marcarMulti(); } }, cuantas = () => MULTI.size + (MULTI.size === 1 ? ' pieza elegida' : ' piezas elegidas') + ' · arrastrá una para moverlas juntas' + (MULTI.size > 1 ? ' · <kbd>R</kbd> gira · <kbd>Ctrl D</kbd> duplica · <kbd>Ctrl C</kbd> copia · <kbd>Supr</kbd> saca' : '');
   let SEL = null; const caja = new THREE.Box3Helper(new THREE.Box3(), 0x1d9bf0), cajaH = new THREE.Box3Helper(new THREE.Box3(), 0x8ecbff); caja.visible = cajaH.visible = false; motor.scene.add(caja, cajaH);
-  const UI = { abierta: false }; try { UI.abierta = localStorage.getItem('motor.ficha') === '1'; } catch (e) {}
+  const PEDT = [['problema', 'Algo no anda'], ['cambio', 'Hay que cambiar o mover algo'], ['agregar', 'Agregar algo'], ['otro', 'Otra cosa']];   // los tipos de pedido de Ondi
+  const UI = { abierta: false, ped: null }; try { UI.abierta = localStorage.getItem('motor.ficha') === '1'; } catch (e) {}
   // la caja de lo elegido no cuenta el campo de visión ni el aro del piso (si no, una cámara queda adentro de una caja enorme)
   const cajaDe = (g, b) => { b.makeEmpty(); g.updateMatrixWorld(true); g.traverse(m => { if (m.isMesh && m.visible && !m.userData.campo && !m.userData.noPica && m !== g.userData.aro) b.expandByObject(m); }); return b; };
   // la caja de una pieza girada se mide en el marco de la pieza y se dibuja girada con ella (si no, a un bloque en diagonal le queda una caja enorme que cruza a los vecinos)
@@ -344,7 +349,7 @@ export async function abrirMaqueta(o) {
       if (ok && !_bl.isEmpty()) { _bl.expandByScalar(margen); _bl.getCenter(_vc).applyMatrix4(g.matrixWorld); _bl.getSize(_vs).multiplyScalar(0.5); H.box.min.copy(_vc).sub(_vs); H.box.max.copy(_vc).add(_vs); H.rotation.set(0, r, 0); return H.box; } }
     return cajaDe(g, H.box).expandByScalar(margen); };
   function marcar() { const g = SEL && objs.get(SEL.id); caja.visible = !!g && !(TIPOS[SEL.t].forma !== 'punto' && ED.on); if (g) cajaGirada(g, caja, 0.15); puntos(); motor.dirty = true; }
-  function elegir(p, enfocar) { if (!p) soltarMulti(); SEL = p; CON.alElegir(p); marcar(); info(); if (enfocar && p) { const [x, z] = centro(p); motor.ir({ tx: x, tz: z, d: Math.min(motor.C.d, TIPOS[p.t].equipo ? 45 : 140) }); } }
+  function elegir(p, enfocar) { if (!p) soltarMulti(); if (!p || !SEL || p.id !== SEL.id) { UI.ped = null; UI.pedTxt = UI.pedTp = null; } SEL = p; CON.alElegir(p); marcar(); info(); if (enfocar && p) { const [x, z] = centro(p); motor.ir({ tx: x, tz: z, d: Math.min(motor.C.d, TIPOS[p.t].equipo ? 45 : 140) }); } }
   // un equipo chico y lejos (un AP en el techo de un galpón) casi no tiene superficie para el rayo: se acepta el equipo cuyo centro cae cerca del toque en pantalla
   const _v = new THREE.Vector3(), _bb = new THREE.Box3();
   function equipoCerca(cx, cy, px = 34) { const r = canvas.getBoundingClientRect(); let mejor = null, md = px;
@@ -355,7 +360,7 @@ export async function abrirMaqueta(o) {
   function accEnMuro(w, pt) { if (!w.huecos || !CON.esMuro(w)) return null; const L = CON.lados(w); for (const u of w.huecos) { if (!u.acc) continue; const l = L[u.s]; if (!l) continue; const ax = l[1][0] - l[0][0], az = l[1][1] - l[0][1], len = Math.hypot(ax, az); if (len < 0.01) continue;
       const t = ((pt.x - l[0][0]) * ax + (pt.z - l[0][1]) * az) / len, d = Math.abs((pt.x - l[0][0]) * az - (pt.z - l[0][1]) * ax) / len; if (t >= u.a - 0.02 && t <= u.a + u.w + 0.02 && d < 0.4) { const q = E.piezas.find(x => x.id === u.acc); if (q && objs.has(q.id)) return q; } } return null; }
   function hallar(e) { const hit = motor.tocar(e.clientX, e.clientY, [...objs.values()].filter(g => g.visible && elegible(g.userData.pieza))); for (const h of hit) { const g = h.object.userData.dueño; if (g && g.visible) { if (h.object.userData.campo || g.userData.pieza._p || (!ED.on && g.userData.tipo.fondo)) continue; const pu = accEnMuro(g.userData.pieza, h.point); return { p: pu || g.userData.pieza, h }; } } return null; }
-  function info() { const box = $('#minfo'); if (!SEL) { box.hidden = true; return; } const T = TIPOS[SEL.t], q = { ...T.def, ...SEL, ...(SEL.t === 'rack' ? { u: uRack(SEL, ctx) || Math.max(4, Math.round(((+SEL.alto || 2) - 0.17) / U_RACK)) } : {}) }, cerrar = `<button class="mx" data-sel="no" aria-label="Cerrar">${svg('cerrar', 16)}</button>`;
+  function info() { const box = $('#minfo'); if (!SEL) { box.hidden = true; return; } const fPed = document.activeElement && document.activeElement.id === 'f_ptxt' ? document.activeElement.selectionStart : null; const T = TIPOS[SEL.t], q = { ...T.def, ...SEL, ...(SEL.t === 'rack' ? { u: uRack(SEL, ctx) || Math.max(4, Math.round(((+SEL.alto || 2) - 0.17) / U_RACK)) } : {}) }, cerrar = `<button class="mx" data-sel="no" aria-label="Cerrar">${svg('cerrar', 16)}</button>`;
     box.hidden = false; box.classList.toggle('abierta', UI.abierta); const propia = ED.on && puede && CON.ficha(); if (propia) { box.classList.add('abierta'); box.innerHTML = propia; return; }
     const d = SEL.uid && EQ.porUid.get(SEL.uid), est = T.equipo ? ctx.estado(SEL) : null, g = objs.get(SEL.id);
     const gh = objs.get(SEL.id), ptaAb = ABIERTAS.get('cab#' + SEL.id) > 0, pta = gh && gh.userData.hoja ? `<button class="mic" data-acc="puerta" aria-pressed="${ptaAb}" title="${ptaAb ? 'Cerrar la puerta' : 'Abrir la puerta y ver lo de adentro'}" aria-label="${ptaAb ? 'Cerrar la puerta' : 'Abrir la puerta'}">${svg('abrir')}</button>` : '';
@@ -374,13 +379,19 @@ export async function abrirMaqueta(o) {
       box.innerHTML = `<div class="mfila"><i class="mest ${cl}" title="${tx}"></i><div class="mtit"><b>${esc(q.nombre || T.n)}</b><small>${esc((ACCESOS.find(a => a[0] === q.clase) || ACCESOS[0])[1])}</small></div>${puede2 ? `<button class="mic abre${ARMA.id === SEL.id && ARMA.hasta > Date.now() ? ' arma' : ''}" data-acc="abrir" title="${ARMA.id === SEL.id && ARMA.hasta > Date.now() ? 'Tocá de nuevo para abrir' : 'Abrir a distancia'}" aria-label="Abrir a distancia">${svg('abrir')}</button>` : ''}${EN_MURO.has(q.clase || 'puerta') ? `<button class="mic" data-acc="probar" title="${par ? 'Probar la esclusa (no toca la puerta real)' : 'Probar la puerta (no toca la puerta real)'}" aria-label="Probar">${svg('play')}</button>` : ''}<button class="mic" data-acc="enfocar" title="Enfocar" aria-label="Enfocar">${svg('enfocar')}</button>${mas('Más datos')}${cerrar}</div>
         <div class="mmas"><dl class="mdl">${filas2.map(([k, v2]) => `<div><dt>${k}</dt><dd>${v2}</dd></div>`).join('')}</dl></div>`; return; }
     const cx = T.equipo && host && host.conexion ? host.conexion(SEL) : null;
+    // pedir servicio (host.ticket): un botón en la ficha y, al tocarlo, el pedido ahí mismo con lo que se sabe del equipo ya escrito
+    const accPedir = () => { if (!host || !host.ticket || !(T.equipo || T.protegido)) return ''; if (UI.ped !== SEL.id) return `<div class="mfila2 macc uno"><button class="mbtn" data-acc="pedir">${svg('doc', 16)}Pedir servicio</button></div>`;
+      const nom = q.nombre || (d && d.nombre) || T.n, lugar = lugarDe(SEL), pre = `${nom} (${[T.n.replace(/ \(.*/, ''), (d && d.ip) || q.ip, lugar].filter(Boolean).join(' · ')}): `;
+      return `<form class="mform mped" data-ped="${esc(SEL.id)}"><label><span>Qué pasa</span><select id="f_ptipo">${PEDT.map(([k, n]) => `<option value="${k}"${UI.pedTp === k ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
+        <label><span>Contanos (lo lee la instaladora)</span><textarea id="f_ptxt" rows="3" maxlength="4000">${esc(UI.pedTxt != null ? UI.pedTxt : pre)}</textarea></label><div class="mfila2 macc"><button type="button" class="mbtn" data-acc="pedirno">Cancelar</button><button type="submit" class="mbtn pri">Mandar el pedido</button></div></form>`; };
     const accEq = () => { if (!T.equipo || !puede || T.protegido) return ''; const a = `<button class="mbtn" data-acc="renombrar">Cambiar el nombre</button>`, b = host && host.editarConexion ? `<button class="mbtn" data-acc="conexion">${cx && cx.cid ? 'Cambiar la conexión' : 'Conectarlo a un rack'}</button>` : ''; return `<div class="mfila2 macc${b ? '' : ' uno'}">${a}${b}</div>`; };
     const filas = (T.equipo ? [['Estado', `<span class="mpill ${est}">${ESTX[est]}</span>`], ['Conectado a', cx ? esc(cx.txt) : ''], ['Modelo', esc((d && d.modelo) || q.modelo)], ['IP', esc((d && d.ip) || q.ip)], ['MAC', esc((d && d.mac) || q.mac)], ['Altura', q.y != null ? q.y + ' m' : ''], ['Dónde', esc(lugarDe(SEL))], ['Notas', esc(q.notas)]]
       : SEL.t === 'fila' ? [['Contenedores', g && g.userData.cuenta], ['Tipo', q.carga === 'reefer' ? 'Refrigerados' : 'Secos'], ['Medida', q.pies + ' pies'], ['Ancho', q.ancho + ' contenedores'], ['Alto máximo', q.alto], ['Largo', q.largo + ' m']]
       : [...(SEL.t === 'recinto' ? [['Superficie', fmt(Math.abs(areaSig(SEL.pts))) + ' m²']] : []), ...T.campos.filter(c => !['nombre', 'x', 'z', 'r'].includes(c.k) && q[c.k] !== undefined && q[c.k] !== '' && c.t !== 'color').map(c => [c.n, c.t === 'sel' ? esc((c.ops.find(z => z[0] == q[c.k]) || [, q[c.k]])[1]) : c.t === 'bool' ? (q[c.k] ? 'Sí' : 'No') : esc(q[c.k])])]).filter(f => f[1] !== undefined && f[1] !== '' && f[1] !== null);
     const sub = T.equipo ? [T.n.replace(/ \(.*/, ''), (d && d.modelo) || q.modelo, (d && d.ip) || q.ip].filter(Boolean).join(' · ') : T.n;
-    box.innerHTML = `<div class="mfila">${T.equipo ? `<i class="mest ${est}" title="${ESTX[est]}"></i>` : ''}<div class="mtit"><b>${esc(q.nombre || (d && d.nombre) || T.n)}</b><small>${esc(sub)}</small></div>${SEL.t === 'camara' ? `<button class="mic" data-acc="ver" title="Ver desde esta cámara" aria-label="Ver desde esta cámara">${svg('ojo')}</button>` : ''}<button class="mic" data-acc="enfocar" title="Enfocar" aria-label="Enfocar">${svg('enfocar')}</button>${filas.length ? mas('Más datos') : ''}${cerrar}</div>${accRack()}${accEq()}
-      <div class="mmas"><dl class="mdl">${filas.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></div>`; }
+    box.innerHTML = `<div class="mfila">${T.equipo ? `<i class="mest ${est}" title="${ESTX[est]}"></i>` : ''}<div class="mtit"><b>${esc(q.nombre || (d && d.nombre) || T.n)}</b><small>${esc(sub)}</small></div>${SEL.t === 'camara' ? `<button class="mic" data-acc="ver" title="Ver desde esta cámara" aria-label="Ver desde esta cámara">${svg('ojo')}</button>` : ''}<button class="mic" data-acc="enfocar" title="Enfocar" aria-label="Enfocar">${svg('enfocar')}</button>${filas.length ? mas('Más datos') : ''}${cerrar}</div>${accRack()}${accEq()}${accPedir()}
+      <div class="mmas"><dl class="mdl">${filas.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></div>`;
+    if (fPed != null) { const t = $('#f_ptxt'); if (t) { t.focus(); t.setSelectionRange(fPed, fPed); } } }   // si se redibuja mientras escribe el pedido, sigue escribiendo
   function campo(c, q) { const v = q[c.k] ?? '', id = 'f_' + c.k;
     if (c.t === 'sel') return `<label><span>${c.n}</span><select id="${id}" data-k="${c.k}">${c.ops.map(([a, b]) => `<option value="${esc(a)}" ${String(a) === String(v) ? 'selected' : ''}>${esc(b)}</option>`).join('')}</select></label>`;
     if (c.t === 'bool') return `<label class="msw"><span>${c.n}</span><input id="${id}" type="checkbox" data-k="${c.k}" ${v ? 'checked' : ''}><i></i></label>`;
@@ -412,6 +423,11 @@ export async function abrirMaqueta(o) {
     box.addEventListener('pointermove', e => { if (!D) return; const x = Math.max(4, Math.min(innerWidth - 120, e.clientX - D.dx)), y = Math.max(4, Math.min(innerHeight - 80, e.clientY - D.dy)); box.style.left = x + 'px'; box.style.top = y + 'px'; box.style.right = 'auto'; });
     box.addEventListener('pointerup', () => { if (!D) return; D = null; box.classList.remove('llevando'); try { localStorage.setItem('motor.ficha.pos', JSON.stringify([parseInt(box.style.left), parseInt(box.style.top)])); } catch (e) {} });
     box.addEventListener('dblclick', e => { if (!e.target.closest('.mfila') || e.target.closest('button,input')) return; box.style.left = box.style.top = box.style.right = ''; try { localStorage.removeItem('motor.ficha.pos'); } catch (er) {} }); })();
+  $('#minfo').addEventListener('submit', async e => { const f = e.target.closest('form[data-ped]'); if (!f) return; e.preventDefault(); const p = E.piezas.find(x => x.id === f.dataset.ped), txt = ($('#f_ptxt').value || '').trim(), tp = $('#f_ptipo').value;
+    if (!p) return; if (txt.length < 8) { toast('Contá qué pasa, así la instaladora sabe qué llevar'); $('#f_ptxt').focus(); return; } const bt = f.querySelector('[type=submit]'); bt.disabled = true;
+    try { const n = await host.ticket({ tipo: tp, texto: txt, pieza: p.id, uid: p.uid || null }); UI.ped = null; UI.pedTxt = UI.pedTp = null; info(); toast(n ? `Pedido ${n} mandado` : 'Pedido mandado'); }
+    catch (er) { bt.disabled = false; const m = String((er && er.message) || er || ''); toast(/sin_permiso/.test(m) ? 'Tu usuario no puede hacer pedidos en este lugar' : 'No se pudo mandar el pedido: ' + m); } });
+  $('#minfo').addEventListener('input', e => { if (e.target.id === 'f_ptxt') UI.pedTxt = e.target.value; if (e.target.id === 'f_ptipo') UI.pedTp = e.target.value; });   // el borrador del pedido
   $('#minfo').addEventListener('input', e => { if (CON.entrada(e.target)) return; const el = e.target.closest('[data-k]'); if (!el || !SEL || SEL.candado) return; let v = el.type === 'checkbox' ? el.checked : el.type === 'number' ? (el.value === '' ? null : +el.value) : el.value; if (el.dataset.ang) v = (+el.value || 0) * Math.PI / 180;
     if (el.dataset.k === 'uid') { const d = EQ.porUid.get(v); if (d) Object.assign(SEL, { nombre: d.nombre, modelo: d.modelo || SEL.modelo, ip: d.ip || SEL.ip, mac: d.mac || SEL.mac }); }
     if (el.dataset.k === 'puerta') { const d = PU.porId.get(v); if (d) SEL.nombre = d.nombre; }
@@ -424,6 +440,7 @@ export async function abrirMaqueta(o) {
     if (MEDIDAS.includes(el.dataset.k) && typeof v === 'number') { try { const M2 = JSON.parse(localStorage.getItem('motor.medidas') || '{}'), k = SEL.t + (SEL.estilo ? ':' + SEL.estilo : ''); M2[k] = { ...(M2[k] || {}), [el.dataset.k]: v }; localStorage.setItem('motor.medidas', JSON.stringify(M2)); } catch (er) {} } rehacer(SEL); cambio(true, el.type === 'text' || el.tagName === 'TEXTAREA'); if (el.dataset.k === 'uid' || el.dataset.k === 'puerta' || el.tagName === 'SELECT') info(); if (el.dataset.k === 'puerta') { capasLugar(); if (!$('#meq').hidden) listaPuertas(); } });
   $('#minfo').addEventListener('click', async e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.sel === 'no') { CON.sub = null; elegir(null); return; } if (b.dataset.c) { CON.accion(b); return; } if (b.dataset.sin) { delete SEL[b.dataset.sin]; SEL[b.dataset.sin] = ''; rehacer(SEL); cambio(); info(); return; }
     const a = b.dataset.acc; if (a === 'ver') { if (RC.R.on) RC.paseo(false); XT.verCamara(SEL); return; }
+    if (a === 'pedir' || a === 'pedirno') { UI.ped = a === 'pedir' && SEL ? SEL.id : null; if (!UI.ped) UI.pedTxt = UI.pedTp = null; info(); if (UI.ped) { const t = $('#f_ptxt'); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } } return; }
     if (a === 'mas') { UI.abierta = !UI.abierta; try { localStorage.setItem('motor.ficha', UI.abierta ? '1' : '0'); } catch (er) {} $('#minfo').classList.toggle('abierta', UI.abierta); b.setAttribute('aria-expanded', UI.abierta); return; }
     if (a === 'alta') { const T = TIPOS[SEL.t], p = SEL; if (!p.nombre) { toast('Ponele un nombre primero'); return; } b.disabled = true;
       try { const r = await host.crearEquipo({ marca: p.marca || 'otra', tipo: T.ondi || 'otro', nombre: p.nombre, modelo: p.modelo || null, ip: p.ip || null, ubicacion: lugarDe(p), notas: p.notas || null });
@@ -1091,6 +1108,43 @@ export async function abrirMaqueta(o) {
       if (host && host.save) { host.save(s); if (host) host.state = s; estado('Guardado ' + new Date().toLocaleTimeString('es-UY', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })); }
       else { try { localStorage.setItem(o.clave || 'motor.escena', JSON.stringify(s)); estado('Guardado en este navegador'); } catch (er) { estado('No se pudo guardar'); } }
       o.alGuardar && o.alGuardar(s); }, 900); }
+
+  // ---------- varios conectados a la vez (host.presencia) ----------
+  // Quien recorre a pie se ve en la maqueta de los demás con su personaje y su nombre arriba; arriba a la izquierda dice quién más está mirando.
+  // Tocar un nombre: si esa persona está recorriendo, te lleva caminando al lado suyo.
+  const PRE = host && host.presencia && host.presencia.al ? host.presencia : null, OTR = new Map(); let OTRL = [];
+  if (PRE) {
+    raiz.insertAdjacentHTML('beforeend', '<div id="motros" class="vidrio" hidden role="status" aria-live="polite"></div><div id="motrol" aria-hidden="true"></div>');
+    const caja = $('#motros'), capaN = $('#motrol'), v0 = new THREE.Vector3();
+    const chip = () => { const L = OTRL.filter(x => x && x.id && x.id !== PRE.yo); caja.hidden = !L.length; if (!L.length) { caja.innerHTML = ''; return; }
+      const bar = $('.mbar'); caja.style.top = ((bar ? bar.getBoundingClientRect().bottom : 60) + 8) + 'px';
+      caja.innerHTML = `<span class="mot">${svg('persona', 14)}${L.length === 1 ? 'También está acá' : `También están acá (${L.length})`}</span>` + L.map(x => { const R = OTR.get(x.id), anda = R && R.g.visible;
+        return `<button data-otro="${esc(x.id)}" title="${anda ? 'Ir caminando al lado' : 'Está mirando la maqueta'}"><i class="${anda ? 'anda' : ''}"></i>${esc(x.nombre || 'Alguien')}${anda ? '<small>recorriendo</small>' : ''}</button>`; }).join(''); };
+    const quitar = id => { const R = OTR.get(id); if (!R) return; mundo.remove(R.g); R.el.remove(); OTR.delete(id); motor.dirty = true; };
+    caja.addEventListener('click', e => { const b = e.target.closest('[data-otro]'); if (!b) return; const R = OTR.get(b.dataset.otro);
+      if (!R || !R.g.visible) { toast((b.firstChild && b.textContent.replace('recorriendo', '').trim() || 'Esa persona') + ' está mirando la maqueta, no recorriendo'); return; }
+      if (ED.on) editar(false); RC.paseo(true, [R.x + 1.6, R.z + 1.6]); });
+    PRE.al(m => { if (!m) return; if (m.t === 'lista') { OTRL = Array.isArray(m.L) ? m.L : []; const ids = new Set(OTRL.map(x => x && x.id)); for (const id of [...OTR.keys()]) if (!ids.has(id)) quitar(id); chip(); return; }
+      if (m.t !== 'pos' || !m.id || m.id === PRE.yo) return; if (m.fuera) { quitar(m.id); chip(); return; } let R = OTR.get(m.id);
+      if (!R) { const g = new THREE.Group(); g.userData.otro = m.id; mundo.add(g); const el = document.createElement('span'); el.className = 'metq motro'; capaN.appendChild(el);
+        R = { id: m.id, g, el, x: +m.x || 0, y: +m.y || 0, z: +m.z || 0, h: +m.h || 0, w: 0 }; OTR.set(m.id, R); const per = /^[\w-]{1,40}$/.test(m.per || '') ? m.per : 'tec-h'; cargarGLB('avatares', per, g, null, 'otro-' + m.id).then(() => { if (!g.children.length && per !== 'tec-h') cargarGLB('avatares', 'tec-h', g, null, 'otro-' + m.id); }); }   // un personaje que este catálogo no tiene: el de fábrica
+      if (R.el.textContent !== (m.nombre || 'Alguien')) { R.el.textContent = m.nombre || 'Alguien'; R.w = 0; }
+      const nuevo = !R.visto; Object.assign(R, { tx: +m.x || 0, ty: +m.y || 0, tz: +m.z || 0, th: +m.h || 0, sp: +m.sp || 0, visto: Date.now() }); if (nuevo) chip(); motor.dirty = true; });
+    let fuera = true, ultChip = 0;
+    motor.cada.push(dt => { const R0 = RC.R;
+      if (R0.on && !R0.vuelo) { fuera = false; PRE.enviar({ x: +R0.x.toFixed(2), z: +R0.z.toFixed(2), y: +(R0.y || 0).toFixed(2), h: +(R0.rumbo || 0).toFixed(3), sp: +Math.hypot(R0.vx || 0, R0.vz || 0).toFixed(2), per: (host && host.personaje) || motor.aj.personaje || 'tec-h' }); }
+      else if (!fuera) { fuera = true; PRE.enviar({ fuera: 1 }, true); }
+      if (!OTR.size) return false; const ahora = Date.now(), k = Math.min(1, dt * 8); let mueve = false, cambio2 = false;
+      for (const R of OTR.values()) { const vivo = ahora - R.visto < 15000; if (R.g.visible !== vivo) { R.g.visible = vivo; cambio2 = true; } if (!vivo) continue;
+        const dx = R.tx - R.x, dz = R.tz - R.z; R.x += dx * k; R.y += (R.ty - R.y) * k; R.z += dz * k; let d = R.th - R.h; d = Math.atan2(Math.sin(d), Math.cos(d)); R.h += d * Math.min(1, dt * 10);
+        R.g.position.set(R.x, R.y, R.z); R.g.rotation.y = R.h; R.g.userData.anda = R.sp > 0.3; if (Math.abs(dx) + Math.abs(dz) > 0.005 || Math.abs(d) > 0.01) mueve = true; }
+      if (cambio2 && ahora - ultChip > 500) { ultChip = ahora; chip(); } return mueve; });
+    motor.despues.push(() => { if (!OTR.size) return; const w = canvas.clientWidth, h = canvas.clientHeight;
+      for (const R of OTR.values()) { if (!R.g.visible || !capas.etiquetas) { R.el.hidden = true; continue; } v0.set(R.x, R.y + 1.8, R.z); const s = motor.aPantalla(v0);
+        if (s.z > 1 || s.x < -60 || s.x > w + 60 || s.y < -30 || s.y > h + 30) { R.el.hidden = true; continue; } R.el.hidden = false; if (!R.w) R.w = R.el.offsetWidth || 60;
+        R.el.style.transform = `translate(${Math.round(s.x - R.w / 2)}px,${Math.round(s.y - 22)}px)`; } });
+    addEventListener('resize', chip);
+  }
 
   // ---------- animación de equipos caídos y medición ----------
   // recorrer a pie con el avatar (recorrer.js). Se puede editar mientras se recorre: V cambia entre tercera persona, ojos y vuelo.

@@ -20,6 +20,10 @@ else {
     conectar: (cid, a, b) => { const L = OndiRed.enlazar(__W.cabs[cid], a, b); if (!Array.isArray(L)) return L; __W.cabs[cid].links = L; return true; },
     desconectar: (cid, iid, pid) => { const L = OndiRed.desenlazar(__W.cabs[cid], iid, pid); if (!Array.isArray(L)) return L; __W.cabs[cid].links = L; return true; },
     ponerEnlaces: (cid, L) => { __W.cabs[cid].links = JSON.parse(JSON.stringify(L)); return true; } };
+  // ?ticket=1: la app deja pedir servicio desde la maqueta; los pedidos quedan en __TICKETS (y el número que devuelve es 7001, 7002…)
+  if (Q.get('ticket')) { window.__TICKETS = []; window.__ondiMaqueta.ticket = async o => { if (/falla/.test(o.texto)) throw new Error('sin_permiso'); window.__TICKETS.push(o); return 7000 + window.__TICKETS.length; }; }
+  // ?pres=1: otra persona en la misma maqueta (host.presencia de mentira): la prueba manda con __PRES_F lo que llegaría y lee en __PRES_OUT lo que se manda
+  if (Q.get('pres')) { window.__PRES_OUT = []; window.__ondiMaqueta.presencia = { yo: 'u-yo', nombre: 'Yo', al: f => { window.__PRES_F = f; return () => {}; }, enviar: (p, ya) => { window.__PRES_OUT.push(p); } }; }
   // ?prefs=1: la cuenta de la persona trae ajustes y barra guardados en otra compu; lo que la maqueta guarda queda en __PREFS_OUT
   if (Q.get('prefs')) { window.__PREFS_OUT = []; window.__ondiMaqueta.prefs = { leer: () => ({ v: 1, ajustes: { sens: 2.2, invY: true, personaje: 'tec-m', teclas: { adelante: 'i' }, calidad: 'liviana' }, barra: { ondi: [{ h: 'pared' }, { h: 'mano' }, null, null, null, null, null, null, null, { h: 'maza' }], kliva: [{ h: 'puerta' }] } }),
     guardar: o => { window.__PREFS_OUT.push(JSON.parse(JSON.stringify(o))); } }; }
