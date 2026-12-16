@@ -118,7 +118,7 @@ function pintar() {
     const cur = $('[aria-current="page"]', ops); if (cur && celu()) cur.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     // dónde estás, arriba (compu)
     let miga = $('#hk-miga'); if (!miga) { miga = document.createElement('span'); miga.id = 'hk-miga'; miga.className = 'hk-miga'; $('#top-title')?.before(miga); }
-    const m = `${esc(a.t)} <span aria-hidden="true">›</span>`; if (miga.__h !== m) { miga.__h = m; miga.innerHTML = m; }
+    const m = a.t === K.label(actual()) ? '' : `${esc(a.t)} <span aria-hidden="true">›</span>`;   // «Instaladora › Instaladora» no if (miga.__h !== m) { miga.__h = m; miga.innerHTML = m; }
     if (actual() === 'visitas') { const t = $('#top-title'), n = nombre('visitas'), tr = window.idiomas ? idiomas.traducir(n) : n; if (t && t.textContent !== n && t.textContent !== tr) t.textContent = n; }   // idiomas.js lo traduce después: no pelear con eso
   }
   botonPrincipal();
