@@ -1,0 +1,18 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>prueba oficina</title>
+<style>body{margin:0;background:#f5f5f7}iframe{width:100%;border:0;height:1000px;display:block}</style></head><body>
+<iframe id="ofiFrame" src="../../../olumi/beta/oficina.html?embed=1&app=1&estilo=estudio"></iframe>
+<script>
+// Página de prueba (no se publica): hace de Olumi para la oficina. Manda la maqueta guardada y los datos; anota lo que la oficina guarda.
+const P=new URLSearchParams(location.search),f=document.getElementById('ofiFrame');
+window.GUARDADO=null;window.MSG=[];try{window.GUARDADO=JSON.parse(sessionStorage.getItem('maq')||'null')}catch(e){}
+const gente=[{id:'u1',n:'Lucía',role:'recepcion',out:false},{id:'u2',n:'Ana',role:'admin',out:false},{id:'u3',n:'Pablo',role:'ventas',out:false,st:'llamada'},
+  {id:'u4',n:'Marcela',role:'gerencia',out:false},{id:'u5',n:'Martín',role:'tecnico',out:false},{id:'u6',n:'Diego',role:'tecnico',out:true}];
+window.D={nombre:'Instalaciones Aurora',me:'u4',editaOficina:P.get('edita')!=='0',lay:null,munecos:{u4:{skin:'#dca681',hair:'#c99a5b',top:'#0a84ff'}},
+  people:gente,prods:[{id:'cable',n:'Cable UTP Cat6',u:'m',q:850,min:300,step:10}],
+  vans:[{id:'v1',n:'Fiorino',plate:'AUR 1024',model:'Fiorino',col:'#2f6fd0',driver:'u5',stock:{}},{id:'v2',n:'Toro',plate:'AUR 2048',model:'Toro',col:'#8e9197',driver:'u6',stock:{}}],
+  feed:[],counts:{wa:3,mail:2,tk:4,pres:1},hoy:[],peds:[]};
+window.mandar=()=>{f.contentWindow.postMessage({olumiMotor:window.GUARDADO},'*');f.contentWindow.postMessage({tema:P.get('tema')||'light',olumiDatos:JSON.parse(JSON.stringify(window.D))},'*')};
+addEventListener('message',e=>{if(e.source!==f.contentWindow)return;const d=e.data||{};MSG.push(Object.keys(d).join(','));
+  if(d.ovListo)mandar();if(d.ovAlto)f.style.height=Math.ceil(d.ovAlto)+'px';
+  if(d.ovMotor){GUARDADO=d.ovMotor;try{sessionStorage.setItem('maq',JSON.stringify(d.ovMotor))}catch(x){}}});
+</script></body></html>

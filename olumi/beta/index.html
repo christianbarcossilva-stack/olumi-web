@@ -12218,7 +12218,10 @@ function ofiData0(){
     .map(x=>({id:'PM',tec:(D.depositos[x.hacia]||{}).tecnicoId||'',van:x.hacia,items:{[x.prodId]:n0(x.cant)},st:'cargado'}));
   return{nombre:CFG.nombre||(ORGINFO&&ORGINFO.name)||'Mi empresa',people,prods,vans:vs,feed,counts,hoy:hoyL,peds,depId:dep?dep.id:''};
 }
+// 16/12: la maqueta de la oficina (motor común) se guarda para toda la empresa en config/oficina; se le manda aparte y solo cuando cambia
+const ofiMaq=()=>mode==='live'?(liveCol('config').map.oficina||null):(OFI.mLocal||null);
 function ofiPost(){const f=$('#ofiFrame');if(!f||!OFI.ready)return;const tema=document.documentElement.dataset.mode==='dark'?'dark':'light';
+  {const m=ofiMaq(),at=m&&m.at||0;if(!OFI.mEnv||at!==OFI.mAt){OFI.mEnv=1;OFI.mAt=at;try{f.contentWindow.postMessage({olumiMotor:m},'*')}catch(e){}}}
   let d;try{d=ofiData()}catch(e){console.warn('oficina',e);return}const key=JSON.stringify(d)+tema;if(key===OFI.last)return;OFI.last=key;
   try{f.contentWindow.postMessage({tema,olumiDatos:d},'*')}catch(e){}}
 /* 1.36: inicio oficina */
@@ -12230,7 +12233,8 @@ function vOficina(){OFI.ready=false;OFI.last='';
 function saludo(){const h=new Date().getHours(),n=String((NAMES[ME]&&NAMES[ME].name)||'').split(' ')[0];return(h<12?'Buen día':h<20?'Buenas tardes':'Buenas noches')+(n?', '+n:'')}
 async function ofiMsg(e){const f=$('#ofiFrame');if(!f||e.source!==f.contentWindow)return;const d=e.data||{};if('ovFull' in d){f.classList.toggle('ofiFull',!!d.ovFull);document.documentElement.style.overflow=d.ovFull?'hidden':''}
   if(d.ovAlto){f.style.height=Math.ceil(d.ovAlto)+'px';return}
-  if(d.ovListo){f.classList.remove('ofiFull');document.documentElement.style.overflow='';OFI.ready=true;OFI.last='';ofiPost();return}
+  if(d.ovListo){f.classList.remove('ofiFull');document.documentElement.style.overflow='';OFI.ready=true;OFI.last='';OFI.mEnv=0;ofiPost();return}
+  if(d.ovMotor&&typeof d.ovMotor==='object'&&d.ovMotor.escena){if(!isLead())return;const s=d.ovMotor;OFI.mAt=s.at||0;clearTimeout(OFI.mT);OFI.mT=setTimeout(()=>{if(mode==='live')DB.doc('config/oficina').set(clean(s)).catch(()=>toast('No se pudo guardar la oficina. Revisá la conexión.'));else OFI.mLocal=clean(s)},1200);return}
   if(Array.isArray(d.ovLayout)){if(!isLead())return;clearTimeout(OFI.layT);const lay=d.ovLayout;OFI.layT=setTimeout(()=>{if(JSON.stringify(lay)!==JSON.stringify(CFG.oficina&&CFG.oficina.lay))saveCfg({...CFG,oficina:{lay,at:Date.now(),by:ME||''}}).catch(()=>toast('No se pudo guardar la oficina. Revisá la conexión.'))},1500);return}
   if(d.olumiAvatar&&ME){const a=d.olumiAvatar,ok=x=>typeof x==='string'&&/^#[0-9a-f]{6}$/i.test(x);put('munecos',ME,{skin:ok(a.skin)?a.skin:'',hair:ok(a.hair)?a.hair:'',top:ok(a.top)?a.top:'',style:[0,1,2].includes(a.style)?a.style:0,at:Date.now()}).catch(()=>{});return}
   if(d.olumiAbrir&&/^agentes:/.test(String(d.olumiAbrir))){AGT=String(d.olumiAbrir).split(':')[1];lsSet('olumi.ag',AGT);if(viewOk('agentes')){if(typeof ofiPanel==='function'&&VIEW==='oficina')ofiPanel('agentes');else{VIEW='agentes';lsSet('crm.view',VIEW);sr()}}return}
