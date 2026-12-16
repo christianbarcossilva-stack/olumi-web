@@ -324,9 +324,9 @@ export const nivelDe = q => q.nivel != null ? +q.nivel || 0 : q.t === 'plano' ? 
 export const NOM_PLANTA = n => n === 0 ? 'Planta baja' : ['', 'Primer piso', 'Segundo piso', 'Tercer piso', 'Cuarto piso', 'Quinto piso'][n] || n + '.º piso';
 export const PLANTAS = [0, 1, 2, 3, 4, 5].map(n => [n, NOM_PLANTA(n)]);
 // tono de la luz de cada recinto (16/12): lo elige la ficha («Tono de la luz») o sale del nombre y del piso
-export const TONOS_LUZ = { calida: '#ffd3a3', neutra: '#ffe4c6', fria: '#f2f1ee' };
-export const TONOS_NOM = [['', 'Según el lugar'], ['calida', 'Cálida (casa, 2700 K)'], ['neutra', 'Neutra (oficina, 3500 K)'], ['fria', 'Blanca (sala técnica o depósito, 5000 K)']];
-export const tonoDe = p => p.tono || (/servidor|data ?center|rack|t[eé]cnic|dep[oó]sito|galp[oó]n|taller|archivo/i.test(p.nombre || '') || ['tecnico', 'epoxi'].includes(p.piso) ? 'fria'
+export const TONOS_LUZ = { calida: '#ffd3a3', neutra: '#ffdcb2', fria: '#f2f1ee' };   // neutra: casi la de antes (#ffd9a8), para que las maquetas de las webs no cambien de noche
+export const TONOS_NOM = [['', 'Según el lugar'], ['calida', 'Cálida (casa, 2700 K)'], ['neutra', 'Neutra (oficina, 3200 K)'], ['fria', 'Blanca (sala técnica o depósito, 5000 K)']];
+export const tonoDe = p => p.tono || (/servidor|data ?center|\brack/i.test(p.nombre || '') || ['tecnico', 'epoxi'].includes(p.piso) ? 'fria'
   : /cocina|living|estar|comedor|dormitorio|cuarto|ba[nñ]o|casa|quincho|hall/i.test(p.nombre || '') ? 'calida' : 'neutra');
 export const PISOS = [['ceramica', 'Cerámica'], ['porcelanato', 'Porcelanato gris'], ['madera', 'Madera'], ['alfombra', 'Alfombra'], ['hormigon', 'Hormigón alisado'], ['goma', 'Goma técnica'], ['sin', 'Sin piso']];
 export const areaSig = P => { let a = 0; for (let i = 0, n = P.length; i < n; i++) { const p = P[i], q = P[(i + 1) % n]; a += p[0] * q[1] - q[0] * p[1]; } return a / 2; };
