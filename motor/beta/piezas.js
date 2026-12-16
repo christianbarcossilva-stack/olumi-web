@@ -1530,9 +1530,13 @@ export const TIPOS = {
         // (la tapa de un escritorio) recibía mucha más luz que el piso y quedaba quemado. Con cono, para que no se sume la luz de las salas vecinas
         // (las luces no hacen sombra: una lámpara sin cono atravesaba las paredes y en el medio de la oficina se juntaban cuatro o cinco).
         // En una sala alargada van dos o tres focos a lo largo. LUZ_H ** 1.6 pasa de «cuánta luz llega al piso» a la fuerza del foco.
-        const w = x1 - x0, d = z1 - z0, lg = Math.max(w, d), ch = Math.max(0.5, Math.min(w, d)), n = Math.max(1, Math.min(3, Math.round(lg / ch / 1.6))), LUZ_H = 5.2, radio = 0.5 * Math.max(ch, lg / n) * 1.45, f = +p.luz > 0 && p.luz !== true ? +p.luz : 1;
-        for (let i = 0; i < n; i++) { const u = (i + 0.5) / n, cx = w >= d ? x0 + w * u : (x0 + x1) / 2, cz = w >= d ? (z0 + z1) / 2 : z0 + d * u, l = new THREE.SpotLight('#ffd9a8', LUZ_PISO * LUZ_H ** 1.6 * f, LUZ_H * 2.4, Math.min(1.2, Math.atan(radio / LUZ_H)), 0.45, 1.6);
-          l.position.set(cx, y + LUZ_H, cz); l.target.position.set(cx, y, cz); g.add(l, l.target); } }
+        // Con techo (el propio, o la losa de la planta de arriba) el foco va justo debajo del cielorraso: si no, quedaba a 5,2 m, arriba del techo de 2,6 m,
+        // y de noche alumbraba el techo desde afuera y no el ambiente. Bajo, cae más rápido con la distancia (lo cercano se quema): por eso ahí la luz se
+        // apaga más despacio (como la de un plafón que rebota en el cielorraso) y abre más el cono.
+        const cielo = cielorraso(p, ctx), bajo = cielo != null && cielo - 0.12 < 5.2, LUZ_H = bajo ? Math.max(1.6, cielo - 0.12) : 5.2, dec = bajo ? 1 : 1.6;
+        const w = x1 - x0, d = z1 - z0, lg = Math.max(w, d), ch = Math.max(0.5, Math.min(w, d)), n = Math.max(1, Math.min(3, Math.round(lg / ch / 1.6))), radio = 0.5 * Math.max(ch, lg / n) * 1.45, f = +p.luz > 0 && p.luz !== true ? +p.luz : 1;
+        for (let i = 0; i < n; i++) { const u = (i + 0.5) / n, cx = w >= d ? x0 + w * u : (x0 + x1) / 2, cz = w >= d ? (z0 + z1) / 2 : z0 + d * u, l = new THREE.SpotLight('#ffd9a8', LUZ_PISO * LUZ_H ** dec * f * (bajo ? 1.15 : 1), bajo ? Math.max(LUZ_H * 4, radio * 2.2) : LUZ_H * 2.4, bajo ? 1.45 : Math.min(1.2, Math.atan(radio / LUZ_H)), bajo ? 0.5 : 0.45, dec);
+          l.position.set(cx, y + LUZ_H, cz); l.target.position.set(cx, y, cz); l.userData.luzAmbiente = true; g.add(l, l.target); } }
       else if (p.tipo === 'sin') area(g, P, y + 0.05, matZona());   // zona: sin paredes ni piso, nombra un sector (por ejemplo, sobre el plano del lugar)
       for (let i = 0; i < n; i++) { const L = (p.lados || {})[i] || {}; tramoPared(g, P[i], P[(i + 1) % n], { y, alto, real: p.alto, grosor: p.grosor, tipo: L.tipo || p.tipo, color: L.color || p.color, aluminio: p.aluminio, hojas: p.hojas, dentro, e0: true, t1: grosorDe(((p.lados || {})[(i + 1) % n] || {}).tipo || p.tipo, p.grosor) / 2, abierta: ctx && ctx.abierta ? h => ctx.abierta(p, h) : null }, (p.huecos || []).filter(h => h.s === i), segs); }
       // contenedor oficina: techo de chapa, esquineros y bastidor de abajo; el techo se saca cuando las paredes se ven cortadas o con la capa de techos apagada
@@ -2486,6 +2490,13 @@ export function rampasDe(p, AN, L) { const R = (p.rampaEn || []).slice(); if (p.
     if (p.rampa === 'izq' || p.rampa === 'ambas') { const u = Math.min(...us) - 5; R.push([u, Math.max(3, Math.min(lg, u - 2.4)), -1]); } }
   return R; }
 export function altoDe(p) { const q = { ...(TIPOS[p.t] || {}).def, ...p }; return { galpon: q.alto, bovedas: q.alto + (q.flecha || 2), modulo: (q.pisos || 1) * 3.1, edificio: (q.pisos || 1) * (q.altoPiso || 3.6) + 0.8, columna: q.alto, fila: (q.alto || 1) * 2.59, alero: q.alto, maquina: 6, tanque: q.alto, cartel: (q.altura || 0) + (q.alto || 0), recinto: 0.2, pared: q.alto - 1.4, rack: (q.clase === 'pared' ? (q.base ?? 1.5) : 0) + (+q.u > 0 ? q.u * U_RACK + 0.17 : (q.alto || 2)), gabinete: (q.base ?? 1) + (q.alto || 0.8), plano: 0.1, acceso: (ACC[q.clase] || ACC.puerta).h + 0.5, porton: q.alto + 0.3, pilar: q.alto + 0.1, caseta: q.alto + 0.2, grua: (q.alto || 40) + (q.tipo === 'movil' ? 12 : q.tipo === 'rtg' ? 3 : 20), volumen: q.alto, buque: 12, muelle: 0.8 }[p.t] ?? (q.y != null ? q.y + 0.4 : 2); }
+// alto del cielorraso de un recinto, medido desde su piso: su techo propio (plano o inclinado: los aleros arrancan arriba de las paredes) o, si no tiene,
+// la losa de un recinto de la planta de arriba que le cae encima. Sin nada arriba, null (abierto al cielo).
+function cielorraso(p, ctx) { if (p.techo || p.estilo === 'contenedor') return +p.alto || 2.6; const n = nivelDe(p), L = ctx && ctx.piezas ? ctx.piezas() : [], P = p.pts || [];
+  if (!P.length) return null; const cx = P.reduce((a, q) => a + q[0], 0) / P.length, cz = P.reduce((a, q) => a + q[1], 0) / P.length;
+  for (const q of L) if (q !== p && q.t === 'recinto' && q.piso !== 'sin' && q.pts && q.pts.length > 2 && nivelDe(q) === n + 1 && (enPoli(cx, cz, q.pts) || P.some(v => enPoli(v[0], v[1], q.pts))))
+    return ALTO_PLANTA + (+q.y || 0) - (p.y || 0) + 0.04 - Math.max(0.25, ALTO_PLANTA - 2.55);
+  return null; }
 // claraboyas en el techo plano de un recinto (la prueba de la hora, punto 2): n claraboyas de 1,2 × 1,2 m repartidas en filas a lo largo del lado
 // más largo, a 1 m o más de las paredes; las que caerían afuera (recintos en L) no se ponen. Devuelve el contorno de cada una (para abrir el techo) y su centro.
 function claraboyas(P, n) { n = Math.max(0, Math.min(24, Math.round(n || 0))); if (!n || !P || P.length < 3) return [];

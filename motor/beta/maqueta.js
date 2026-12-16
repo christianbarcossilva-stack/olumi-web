@@ -14,14 +14,14 @@
 //   host.alTocar(pieza, [x, z])  mirando (sin editar ni recorrer), un toque: si devuelve true, la app se queda con él y la maqueta no abre la ficha
 //   host.paredes     vista de paredes al abrir: 'alta' (si no dice), 'corte' (cortadas para ver adentro, como una maqueta de arquitecto) o 'baja'
 import { THREE, crearMotor } from './nucleo.js?v=27';
-import { TIPOS, GRUPOS, armarPieza, centro, altoDe, matSuelo, matAgua, andenesDe, nivelesDe, rampasDe, ABERTURAS, areaSig, ACCESOS, ACC, CERRADURAS, claseAcceso, colorAcceso, AMB, cotaEn, cajones, ALTO_PLANTA, altoPlanta, nivelDe, NOM_PLANTA, postesDe, uRack, U_RACK, muebleCaja, MUEBLE_PARED, mueblesListos } from './piezas.js?v=120';
+import { TIPOS, GRUPOS, armarPieza, centro, altoDe, matSuelo, matAgua, andenesDe, nivelesDe, rampasDe, ABERTURAS, areaSig, ACCESOS, ACC, CERRADURAS, claseAcceso, colorAcceso, AMB, cotaEn, cajones, ALTO_PLANTA, altoPlanta, nivelDe, NOM_PLANTA, postesDe, uRack, U_RACK, muebleCaja, MUEBLE_PARED, mueblesListos } from './piezas.js?v=121';
 import { ve, dominio, DOMINIOS } from '../plano.js?v=3';
 import { svg } from './iconos.js?v=7';
 import { inspector } from './inspector.js?v=16';
-import { construir } from './construir.js?v=88';
+import { construir } from './construir.js?v=89';
 import { juego } from './juego.js?v=13';
 import { recorrer } from './recorrer.js?v=35';
-import { transito } from './transito.js?v=87';
+import { transito } from './transito.js?v=88';
 import { extras } from './extras.js?v=5';
 import { limpia } from './limpia.js?v=1';
 
@@ -241,9 +241,11 @@ export async function abrirMaqueta(o) {
     if (cerrar) { w.huecos = w.huecos.filter(h => !h._fuera); if (!w.huecos.length) delete w.huecos; rehacer(w); } }
   function rehacer(p) { if (p.t === 'plano' && p.y != null && p.nivel == null) { p.nivel = Math.round((+p.y || 0) / 3); delete p.y; }
     if (NACEN.has(p.id)) { NACEN.delete(p.id); if (PL.act && p.nivel == null && conPlanta(p.t)) p.nivel = PL.act; }
-    const v = objs.get(p.id); if (v) { mundo.remove(v); limpiar(v); } const g = armarPieza(p, ctx); if (!g) return; objs.set(p.id, g); mundo.add(g); aplicarCapas(g); if (g.userData.anima) { POSE.delete(p.id); mover(p); } motor.dirty = true; if (SEL === p) marcar(); if (TIPOS[p.t].etiqueta) etiquetas(); if (!rehVec && /^(calle|rotonda|terreno|estacionamiento|galpon|edificio|modulo|recinto)$/.test(p.t)) vecinos(); if (!rehVec && p.t === 'escaleraInt') losaArriba(p); if (!rehVec && CORTAN.test(p.t)) cercos(); if (p.huecos && !p._sigue && CON.esMuro(p)) { p._sigue = 1; try { seguirPuertas(p); } finally { delete p._sigue; } } }
+    const v = objs.get(p.id); if (v) { mundo.remove(v); limpiar(v); } const g = armarPieza(p, ctx); if (!g) return; objs.set(p.id, g); mundo.add(g); aplicarCapas(g); if (g.userData.anima) { POSE.delete(p.id); mover(p); } motor.dirty = true; if (SEL === p) marcar(); if (TIPOS[p.t].etiqueta) etiquetas(); if (!rehVec && /^(calle|rotonda|terreno|estacionamiento|galpon|edificio|modulo|recinto)$/.test(p.t)) vecinos(); if (!rehVec && p.t === 'escaleraInt') losaArriba(p); if (!rehVec && p.t === 'recinto' && nivelDe(p) > 0) luzAbajo(p); if (!rehVec && CORTAN.test(p.t)) cercos(); if (p.huecos && !p._sigue && CON.esMuro(p)) { p._sigue = 1; try { seguirPuertas(p); } finally { delete p._sigue; } } }
   /* la losa de arriba se abre donde llega la escalera: al ponerla, moverla o cambiarla, se rehace el piso de la planta de arriba */
   let tEsc = 0; function losaArriba(p) { clearTimeout(tEsc); tEsc = setTimeout(() => { rehVec = true; try { for (const q of E.piezas) if (q.t === 'recinto' && objs.has(q.id) && nivelDe(q) === nivelDe(p) + 1) rehacer(q); } finally { rehVec = false; } }, 250); }
+  /* la luz de noche de un recinto sin techo propio va debajo de la losa de la planta de arriba: al poner o cambiar un recinto arriba, se rehacen los de abajo con luz */
+  let tLuz = 0; function luzAbajo(p) { clearTimeout(tLuz); tLuz = setTimeout(() => { rehVec = true; try { for (const q of E.piezas) if (q.t === 'recinto' && q.luz && !q.techo && objs.has(q.id) && nivelDe(q) === nivelDe(p) - 1) rehacer(q); } finally { rehVec = false; } }, 250); }
   // cordones, veredas, esquinas y matas de pasto dependen de lo que tienen al lado: un rato después de un cambio se rehacen calles y pastos
   let rehVec = false, tVec = 0; function vecinos() { clearTimeout(tVec); tVec = setTimeout(() => { rehVec = true; try { for (const q of E.piezas) if (objs.has(q.id) && (q.t === 'calle' || (q.t === 'terreno' && /pasto|monte/.test(q.mat || '')))) rehacer(q); } finally { rehVec = false; } }, 900); }
   // cada app muestra su parte del plano; lo que no muestra queda guardado tal cual para la app que lo usa
