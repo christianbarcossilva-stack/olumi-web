@@ -1,0 +1,181 @@
+/* Kliva beta · diseño «hilo» (16/12/2026). Solo actúa con html.d-hilo / .d-futuro / .d-asis (apagado de fábrica). Lo carga hilo-kliva.js.
+   Identidad de Kliva intacta: violeta del punto, vidrio, cápsulas, Hanken Grotesk. Lo nuevo es la estructura (como el panel de Hostinger):
+   barra de áreas oscura + opciones al costado, tarjetas de medida, botones con su palabra y vacíos que dicen qué hacer.
+   Escala: alturas 40 (compu) y 44 (celular) en botones; 36/40 en opciones; espacios 4 · 8 · 12 · 16 · 24 · 32; esquinas 12 · 16 · 20 · cápsula. */
+
+/* ── Menú en dos niveles (compu) ─────────────────────────────────────── */
+.d-hilo .app > .side, .d-hilo .app > .dock { display: none !important; }
+.hk-nav, .hk-bar, .hk-opsc { display: none; }
+.d-hilo .hk-nav { display: flex; margin: 14px 0 14px 14px; min-height: 0; gap: 0; }
+.hk-rail { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 84px; padding: 12px 7px; border-radius: 26px 0 0 26px; overflow: hidden auto; scrollbar-width: none;
+  background: #17181C; color: #C9CDD6; box-shadow: inset 0 1px 0 rgb(255 255 255 / .08), 0 0 0 .5px rgb(0 0 0 / .4), 0 22px 44px -18px rgb(20 24 32 / .45); }
+:root[data-mode="dark"] .hk-rail { background: #0B0B0E; box-shadow: inset 0 1px 0 rgb(255 255 255 / .07), inset -1px 0 0 rgb(255 255 255 / .06); }
+.hk-logo { display: grid; place-items: center; margin: 0 0 10px; border-radius: 12px; }
+.hk-logo .mark { box-shadow: inset 0 1px 0 rgb(255 255 255 / .14), 0 0 0 1px rgb(255 255 255 / .08); }
+.hk-area { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 70px; min-height: 58px; padding: 6px 2px; border: 0; border-radius: 16px;
+  background: none; color: inherit; font: 600 11px/1.1 var(--text); letter-spacing: 0; transition: background var(--t2), color var(--t2), transform var(--t1) var(--mo); }
+.hk-area span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hk-area:hover { background: rgb(255 255 255 / .07); color: #fff; }
+.hk-area:active { transform: scale(.96); }
+.hk-area[aria-current="true"] { color: #fff; background: color-mix(in srgb, var(--accent) 26%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent); }
+.hk-area[aria-current="true"] .i { color: color-mix(in srgb, var(--accent) 55%, #fff); }
+.hk-rail .hk-chico { min-height: 50px; font-weight: 500; }
+.hk-rail .hk-chico .i { width: 20px; height: 20px; }
+.hk-area:focus-visible, .hk-yo:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.hk-sp { flex: 1 1 auto; min-height: 12px; }
+.hk-yo { display: grid; place-items: center; width: 48px; height: 48px; margin-top: 4px; border: 0; border-radius: 50%; background: none; }
+.hk-yo .avatar { width: 34px; height: 34px; font-size: 12.5px; background: color-mix(in srgb, var(--accent) 30%, #2A2B31); color: #fff; }
+.hk-yo:hover .avatar { box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 60%, transparent); }
+
+.hk-sub { display: flex; flex-direction: column; gap: 12px; width: 236px; padding: 18px 12px 14px; border-radius: 0 26px 26px 0; overflow: hidden auto; scrollbar-width: none;
+  border: 1px solid transparent; border-left: 0;
+  background: linear-gradient(180deg, var(--sheen), transparent 40%) padding-box, linear-gradient(var(--bar), var(--bar)) padding-box, var(--rim) border-box;
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(var(--sat)); backdrop-filter: blur(var(--blur)) saturate(var(--sat)); box-shadow: var(--gl-shadow);
+  transition: width var(--t3) var(--mo), padding var(--t3) var(--mo), opacity var(--t2); }
+:root[data-solido] .hk-sub { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--pop) padding-box, var(--rim) border-box; }
+.hk-nav[data-mini="1"] .hk-sub { width: 0; padding-inline: 0; opacity: 0; pointer-events: none; border: 0; }
+.hk-nav[data-mini="1"] .hk-rail { border-radius: 26px; }
+.hk-sub-cab { display: flex; align-items: flex-start; gap: 8px; padding: 0 4px 0 8px; }
+.hk-sub-cab > div { flex: 1 1 auto; min-width: 0; }
+.hk-sub-cab b { display: block; font-size: 20px; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; }
+.hk-sub-cab small { display: block; margin-top: 2px; color: var(--muted); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hk-plegar { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 50%; background: var(--surface-2); color: var(--muted); }
+.hk-plegar:hover { color: var(--fg); }
+.hk-lugar { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border: 0; border-radius: 16px; background: none; text-align: left; box-shadow: inset 0 0 0 1px var(--line); color: var(--fg); }
+.hk-lugar:hover { background: var(--surface-2); }
+.hk-lugar > span { flex: 1 1 auto; min-width: 0; }
+.hk-lugar b, .hk-lugar small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hk-lugar b { font-size: 14px; } .hk-lugar small { color: var(--muted); font-size: 12px; }
+.hk-lugar > .i:first-child { color: var(--accent-ink); }
+.hk-ops-l { display: flex; flex-direction: column; gap: 2px; }
+.hk-op { display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 0 12px; border: 0; border-radius: 999px; background: none; color: var(--fg); font: 500 15px/1.2 var(--text); text-align: left; white-space: nowrap;
+  transition: background var(--t2), color var(--t2); }
+.hk-op span { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.hk-op:hover { background: var(--surface-2); }
+.hk-op[aria-current="page"] { background: var(--accent-soft); color: var(--accent-ink); font-weight: 650; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent); }
+.hk-op .i { color: var(--muted); } .hk-op[aria-current="page"] .i { color: var(--accent-ink); }
+.hk-subops { display: flex; flex-direction: column; gap: 2px; margin: 2px 0 4px 22px; padding-left: 10px; box-shadow: inset 1px 0 0 var(--line); }
+.hk-op.hk-tab { min-height: 36px; font-size: 14px; padding-left: 12px; }
+.hk-pista { margin-top: auto; padding: 10px 8px 0; border-top: 1px solid var(--line); color: var(--muted); font-size: 12.5px; line-height: 1.4; }
+
+/* arriba: dónde estás y el botón principal con su palabra */
+.hk-miga { display: none; }
+@media (min-width: 900px) {
+  .d-hilo .hk-miga { display: inline-flex; gap: 6px; align-items: baseline; flex: none; padding-left: 8px; color: var(--muted); font-size: 15px; font-weight: 500; white-space: nowrap; }
+  .d-hilo .hk-miga + .top-title { padding-left: 6px; }
+  .d-hilo .top .round.pri { width: auto; height: 44px; display: inline-flex; gap: 8px; padding: 0 18px 0 14px; border-radius: 999px; font-weight: 650; font-size: 14.5px; }
+  .d-hilo .top .round.pri .i { width: 20px; height: 20px; }
+  .d-hilo .top .top-lupa { width: clamp(220px, 26vw, 400px); }
+}
+.hk-pri-t { display: none; }
+@media (min-width: 900px) { .d-hilo .hk-pri-t { display: inline; white-space: nowrap; } }
+@media (min-width: 900px) and (max-width: 1240px) { .d-hilo .hk-pri-t { display: none; } .d-hilo .top .round.pri { width: 44px; padding: 0; } }
+
+/* ── Celular: barra de áreas abajo y las opciones del área arriba ─────── */
+@media (max-width: 899px) {
+  .d-hilo .hk-nav { display: none; }
+  .d-hilo .hk-bar { position: fixed; z-index: 10; left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom)); display: flex; gap: 2px; padding: 6px; border-radius: 30px;
+    border: 1px solid transparent; background: linear-gradient(180deg, var(--sheen), transparent 40%) padding-box, linear-gradient(color-mix(in srgb, var(--pop) 90%, transparent), color-mix(in srgb, var(--pop) 90%, transparent)) padding-box, var(--rim) border-box;
+    -webkit-backdrop-filter: blur(var(--blur)) saturate(var(--sat)); backdrop-filter: blur(var(--blur)) saturate(var(--sat)); box-shadow: var(--gl-shadow); }
+  .d-hilo .hk-bar .hk-area { flex: 1 1 0; width: auto; min-width: 0; min-height: 54px; border-radius: 24px; color: var(--fg); font-size: 11.5px; }
+  .d-hilo .hk-bar .hk-area:hover { background: none; color: var(--fg); }
+  .d-hilo .hk-bar .hk-area[aria-current="true"] { color: var(--accent-fg); background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 80%, #fff) 0%, var(--accent) 52%, color-mix(in srgb, var(--accent) 91%, #000) 100%);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .5), 0 6px 18px var(--glow); }
+  .d-hilo .hk-bar .hk-area[aria-current="true"] .i { color: inherit; }
+  .d-hilo .hk-opsc { flex: none; display: flex; gap: 6px; padding: 8px 14px; overflow-x: auto; scrollbar-width: none; background: var(--bar); border-bottom: 1px solid var(--line); scroll-padding-inline: 14px;
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
+  .d-hilo .hk-opsc[hidden] { display: none; }
+  .d-hilo .hk-opsc::-webkit-scrollbar { display: none; }
+  .d-hilo .hk-opsc .hk-op { flex: none; min-height: 40px; padding: 0 14px; gap: 8px; font-size: 14.5px; box-shadow: inset 0 0 0 1px var(--line); }
+  .d-hilo .hk-opsc .hk-op[aria-current="page"] { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent); }
+  .d-hilo .hk-opsc .hk-op:last-child { margin-right: 22px; }
+  .d-hilo .view { padding-bottom: 132px; }
+  .d-hilo .btn { min-height: 44px; }
+}
+
+/* el tablero de personas: con el menú nuevo queda menos ancho; en 3 columnas hasta 1600 px (antes los títulos se pisaban con el número) */
+@media (min-width: 900px) and (max-width: 1600px) { .d-hilo .board { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.d-hilo .col-head b { overflow-wrap: anywhere; }
+
+/* ── Tarjetas de medida ───────────────────────────────────────────────── */
+.hk-meds { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+@media (max-width: 560px) { .hk-meds { grid-template-columns: 1fr 1fr; gap: 10px; } }
+.hk-med { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 6px; min-width: 0; padding: 14px 16px 14px; border-radius: 20px; text-align: left; color: var(--fg); font: inherit; cursor: pointer;
+  border: 1px solid transparent; background: linear-gradient(180deg, var(--sheen), transparent 46%) padding-box, linear-gradient(var(--surface), var(--surface)) padding-box, var(--rim) border-box;
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(var(--sat)); backdrop-filter: blur(var(--blur)) saturate(var(--sat)); box-shadow: var(--gl-shadow); transition: transform var(--t1) var(--mo), box-shadow var(--t2); }
+:root[data-solido] .hk-med { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--pop) padding-box, var(--rim) border-box; }
+.hk-med:hover { box-shadow: var(--gl-shadow), inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent); }
+.hk-med:active { transform: scale(.985); }
+.hk-med[data-hk-nada] { cursor: default; } .hk-med[data-hk-nada]:active { transform: none; } .hk-med[data-hk-nada] .hk-med-ir { display: none; }
+.hk-med-t { display: flex; align-items: center; gap: 6px; padding-right: 22px; color: var(--muted); font-size: 13px; font-weight: 600; min-width: 0; }
+.hk-med-t .i { width: 16px; height: 16px; color: var(--accent-ink); flex: none; }
+.hk-med-n { display: flex; align-items: baseline; gap: 6px; }
+.hk-med-n b { font-size: 30px; font-weight: 700; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+.hk-med-n small { color: var(--muted); font-size: 14px; font-weight: 500; }
+.hk-med[data-tono="deny"] .hk-med-n b { color: var(--deny); }
+.hk-med[data-tono="warn"] .hk-med-n b { color: var(--warn); }
+.hk-med-barra { display: block; height: 4px; border-radius: 4px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
+.hk-med-barra i { display: block; height: 100%; border-radius: 4px; background: var(--accent); }
+.hk-med[data-tono="pass"] .hk-med-barra i { background: var(--pass); }
+.hk-med[data-tono="deny"] .hk-med-barra i { background: var(--deny); }
+.hk-med[data-tono="warn"] .hk-med-barra i { background: var(--warn); }
+.hk-med-s { color: var(--muted); font-size: 12.5px; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hk-med-ir { position: absolute; top: 12px; right: 12px; color: var(--muted); transition: transform var(--t2) var(--mo), color var(--t2); }
+.hk-med:hover .hk-med-ir { transform: translateX(2px); color: var(--accent-ink); }
+@media (max-width: 560px) { .hk-med { padding: 12px; border-radius: 16px; } .hk-med-n b { font-size: 26px; } .hk-med-s { white-space: normal; } }
+
+/* ── Botones: una escala ──────────────────────────────────────────────── */
+@media (min-width: 900px) { .d-hilo .btn { min-height: 40px; padding: 0 18px; } .d-hilo .sheet .btn { min-height: 44px; } }
+.d-hilo .btn.ter { background: none; box-shadow: none; color: var(--accent-ink); padding-inline: 10px; }
+.d-hilo .btn.peligro { color: var(--deny); }
+.d-hilo button.row, .d-hilo a.row { min-height: 52px; }
+
+/* ── Vacíos que dicen qué hacer ───────────────────────────────────────── */
+.d-hilo .hk-vacio-t:not(.col-empty) { display: flex; flex-direction: column; align-items: center; gap: 10px; max-width: none; margin: 0 auto; padding: 28px 16px 14px; text-align: center; color: var(--muted); font-size: 14.5px; }
+.d-hilo li.hk-vacio-t { list-style: none; }
+.d-hilo .hk-vacio-t:not(.col-empty) > .i:first-child { width: 48px; height: 48px; padding: 11px; border-radius: 16px; background: var(--accent-soft); color: var(--accent-ink); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent); }
+.d-hilo .col-empty.hk-vacio-t { display: flex; align-items: flex-start; gap: 8px; color: var(--muted); }
+.d-hilo .col-empty.hk-vacio-t > .i:first-child { width: 18px; height: 18px; color: var(--accent-ink); margin-top: 1px; }
+.d-hilo .sheet .hk-vacio-t > .i:first-child, .d-hilo .picker-list .hk-vacio-t > .i:first-child { width: 36px; height: 36px; padding: 8px; }
+.hk-vacio-b { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 2px 16px 24px; }
+.hk-vacio { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 32px 16px 28px; text-align: center; color: var(--muted); }
+.hk-vacio b { color: var(--fg); font-size: 16px; }
+.hk-vacio-ic { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 16px; background: var(--accent-soft); color: var(--accent-ink); }
+
+/* ── Personas deshabilitadas y visitas que se fueron: «apagadas» sin perder lectura (contraste 4,5 o más) ── */
+.d-hilo .pcard.idle { opacity: 1; padding: 9px; background: color-mix(in srgb, var(--surface) 55%, transparent); border: 1px dashed color-mix(in srgb, var(--fg) 32%, transparent); box-shadow: none; }
+.d-hilo .pcard.idle .pcard-top strong { color: var(--muted); font-weight: 600; }
+.d-hilo .pcard.idle .pcard-line, .d-hilo .pcard.idle .pcard-foot small { color: var(--muted); }
+.d-hilo .avatar.idle { background-color: transparent; color: var(--muted); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--fg) 30%, transparent); }
+.d-hilo .pcard.idle .chip { background: transparent; color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); }
+
+/* ── Visitas registradas ──────────────────────────────────────────────── */
+.hk-muestra { display: flex; align-items: center; gap: 8px; }
+.hk-muestra .i { width: 16px; height: 16px; color: var(--accent-ink); flex: none; }
+.hk-qr { display: grid; place-items: center; padding: 14px; border-radius: 16px; background: #fff; width: min(220px, 100%); margin: 0 auto; }
+.hk-qr svg { width: 100%; height: auto; display: block; }
+.hk-enlace { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 10px 12px; border-radius: 16px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); }
+.hk-enlace .mono { flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere; font-size: 12.5px; }
+
+/* ── Noche futurista (solo de noche, con el menú nuevo) ───────────────── */
+:root.d-futuro[data-mode="dark"] {
+  --bg: #05040A; --line: rgb(176 156 255 / .14); --surface: rgb(30 26 48 / .42); --bar: rgb(12 10 22 / .72); --pop: rgb(20 17 34 / .95);
+  --glow: color-mix(in srgb, var(--accent) 48%, transparent);
+  --rim: linear-gradient(135deg, color-mix(in srgb, var(--accent) 60%, #fff) 0%, rgb(255 255 255 / .06) 30%, rgb(255 255 255 / .02) 55%, color-mix(in srgb, var(--accent) 30%, transparent) 100%);
+  --atmos: radial-gradient(46vmax 34vmax at 88% 104%, color-mix(in srgb, var(--accent) 42%, transparent), transparent 70%),
+    radial-gradient(40vmax 30vmax at 2% -6%, color-mix(in srgb, #4B6BFF 22%, transparent), transparent 70%),
+    linear-gradient(rgb(176 156 255 / .035) 1px, transparent 1px) 0 0 / 48px 48px, linear-gradient(90deg, rgb(176 156 255 / .035) 1px, transparent 1px) 0 0 / 48px 48px, #05040A;
+}
+:root.d-futuro[data-mode="dark"] :is(.card, .hk-med, .top, .hk-sub, .hk-bar) { box-shadow: 0 0 0 .5px rgb(0 0 0 / .6), 0 0 36px -14px var(--glow), 0 24px 48px -16px rgb(0 0 0 / .8), inset 0 1px 0 rgb(255 255 255 / .08); }
+:root.d-futuro[data-mode="dark"] .hk-rail { background: #07060D; box-shadow: inset -1px 0 0 color-mix(in srgb, var(--accent) 24%, transparent), 0 0 40px -16px var(--glow); }
+:root.d-futuro[data-mode="dark"] .hk-area[aria-current="true"] { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 70%, transparent), 0 0 22px -4px var(--glow); }
+:root.d-futuro[data-mode="dark"] .hk-med-n b { font-weight: 300; font-size: 38px; letter-spacing: -.045em; text-shadow: 0 0 22px var(--glow); }
+:root.d-futuro[data-mode="dark"] .hk-med-barra i { box-shadow: 0 0 10px currentColor; color: var(--accent); }
+:root.d-futuro[data-mode="dark"] :is(.round.pri, .btn.pri) { box-shadow: inset 0 1px 0 rgb(255 255 255 / .5), 0 0 0 1px color-mix(in srgb, var(--accent) 60%, transparent), 0 0 28px -2px var(--glow); }
+:root.d-futuro[data-mode="dark"] .view-head h1 { font-weight: 600; letter-spacing: -.035em; }
+@media (max-width: 560px) { :root.d-futuro[data-mode="dark"] .hk-med-n b { font-size: 30px; } }
+
+/* ── Asistente común, con los colores de Kliva ────────────────────────── */
+:root.d-asis { --ut-as-acento: var(--accent); --ut-as-sobre-acento: var(--accent-fg); --ut-as-fondo: var(--pop); --ut-as-tinta: var(--fg); --ut-as-suave: var(--muted); --ut-as-linea: var(--line);
+  --ut-as-hundido: var(--surface-2); --ut-as-r: 12px; --ut-as-r2: 24px; --ut-as-r-burbuja: 50%; --ut-as-letra: var(--text); --ut-as-titulo: var(--text); --ut-as-abajo: 20px; --ut-as-arriba: 14px; }
+@media (max-width: 899px) { :root.d-asis { --ut-as-abajo: 96px; } }

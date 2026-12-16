@@ -21,6 +21,7 @@
   if (new URLSearchParams(location.search).has('cine')) root.dataset.cine = '';
 })();
 </script>
+<script>/* diseño «hilo» (16/12, hilo-kliva.js): apagado de fábrica; se prende con ?diseno=hilo|asistente|futuro|todo o en Mi empresa › Apariencia. La clase va acá para que no parpadee el menú viejo */try{(function(){var q=new URLSearchParams(location.search).get('diseno'),v=q!=null&&/hilo|todo|normal|asistente|futuro/.test(q)?q:(localStorage.getItem('kliva.diseno')||''),t=String(v).toLowerCase().split(/[,\s+]+/);if(t.indexOf('hilo')>=0||t.indexOf('todo')>=0)document.documentElement.classList.add('d-hilo');})()}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -4608,9 +4609,13 @@ window.addEventListener('message', async e => {
   if (look) { await wait(150); bringIn($(look)); }
 });
 
+// Para hilo-kliva.js (diseño nuevo, apagado de fábrica): lo que necesita de la app. No cambia nada si no se usa.
+window.__klivaApp = { S, views, settings, actions, forms, palette, PRIMARY, render, route, load, toast, sheet, icon, html, raw, esc, qrSvg, navItems, label, isInstaller, isAdmin, canOperate, canPeople, isGlobal, viewCompany, look, drawChrome, settingsTabs, scopeTitle, scopeSub, canSwitch, initials, TIPOS, dateFormat, count, failText };
+
 boot();
 
 })();
 </script>
+<script type="module" src="hilo-kliva.js?v=1"></script>
 </body>
 </html>
