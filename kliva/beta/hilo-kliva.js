@@ -119,7 +119,7 @@ function pintar() {
     // dónde estás, arriba (compu)
     let miga = $('#hk-miga'); if (!miga) { miga = document.createElement('span'); miga.id = 'hk-miga'; miga.className = 'hk-miga'; $('#top-title')?.before(miga); }
     const m = `${esc(a.t)} <span aria-hidden="true">›</span>`; if (miga.__h !== m) { miga.__h = m; miga.innerHTML = m; }
-    if (actual() === 'visitas') { const t = $('#top-title'); if (t && t.textContent !== nombre('visitas')) t.textContent = nombre('visitas'); }
+    if (actual() === 'visitas') { const t = $('#top-title'), n = nombre('visitas'), tr = window.idiomas ? idiomas.traducir(n) : n; if (t && t.textContent !== n && t.textContent !== tr) t.textContent = n; }   // idiomas.js lo traduce después: no pelear con eso
   }
   botonPrincipal();
 }
@@ -345,7 +345,7 @@ const sw = (k, t, s, dis) => `<li><button class="row flat" type="button" role="s
   ${sw('hilo', 'Menú y botones nuevos', 'Menú en dos niveles, buscador de comandos, tarjetas de resumen y botones con su palabra.')}
   ${sw('asistente', 'Asistente', 'Una burbuja abajo a la derecha que busca, explica la pantalla y te lleva.')}
   ${sw('futuro', 'Noche futurista', 'Solo de noche y con el menú nuevo: más profundo, con brillo violeta.', !OP.hilo)}</ul>
-  <p class="hint" style="padding:0 2px 12px">Para mostrarlo sin tocar nada: agregá <span class="mono" data-noi18n>?diseno=todo</span> a la dirección. <span class="mono" data-noi18n>?diseno=normal</span> lo apaga.</p></section>`); }
+  <p class="hint" style="padding:0 2px 12px"><span>Para mostrarlo sin tocar nada, agregá esto a la dirección:</span> <span class="mono" data-noi18n>?diseno=todo</span><br><span>Para apagarlo:</span> <span class="mono" data-noi18n>?diseno=normal</span></p></section>`); }
 document.addEventListener('click', e => { const b = e.target.closest('[data-hk-op]'); if (!b) return; e.preventDefault(); const k = b.dataset.hkOp; OP[k] = !OP[k]; guardar(); aplicar(); K.render(); pintar(); vacios(); });
 
 /* ---------- el asistente común, con lo que hay en Kliva ---------- */
