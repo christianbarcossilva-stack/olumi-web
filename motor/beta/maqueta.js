@@ -109,7 +109,7 @@ export async function abrirMaqueta(o) {
     EQ.porUid = new Map(EQ.lista.map(d => [d.uid, d]));
     for (const p of E.piezas) if (p.uid && TIPOS[p.t] && TIPOS[p.t].equipo) { const d = EQ.porUid.get(p.uid), g = objs.get(p.id); if (d && d.nombre && p.nombre !== d.nombre) p.nombre = d.nombre; if (g && g.userData.estado !== ESTADO(d && d.estado)) rehacer(p); }
     if (!$('#meq').hidden) listaEquipos(); if (SEL) info(); }
-  const ctx = { paredes: (host && host.paredes) || 'alta', estado: p => p.uid ? (EQ.porUid.has(p.uid) ? ESTADO(EQ.porUid.get(p.uid).estado) : 'off') : (p.estado || 'off'), glb: o.catalogo ? cargarGLB : null, modelo: o.catalogo ? modeloBase : null, piezas: () => E.piezas, dirty: () => { motor.dirty = true; }, vivo: p => vivoDe(p),
+  const ctx = { paredes: (host && host.paredes) || 'alta', estado: p => p.uid ? (EQ.porUid.has(p.uid) ? ESTADO(EQ.porUid.get(p.uid).estado) : 'off') : (p.estado || 'off'), glb: o.catalogo ? cargarGLB : null, modelo: o.catalogo ? modeloBase : null, piezas: () => E.piezas, liviana: () => !!(motor.calidad && motor.calidad() === 'liviana'), dirty: () => { motor.dirty = true; }, vivo: p => vivoDe(p),
     capRack: id => host && host.capRack ? host.capRack(id) : null, doc: p => docDe(p), abiertaCab: p => ABIERTAS.get('cab#' + p.id) > 0, abierta: (p, h) => ABIERTAS.get(p.id + '#' + (p.huecos || []).indexOf(h)), abiertaK: k => ABIERTAS.get(k), abiertaPorton: p => ABIERTAS.has('porton#' + p.id) ? ABIERTAS.get('porton#' + p.id) > 0 : null };
   // puertas: se ven cerradas; recorriendo, E abre o cierra la de adelante (no se guarda: al volver a entrar están cerradas).
   // Cada puerta abre hacia el lado contrario de quien la abre (ABIERTAS guarda hacia qué lado: 1 o -1). Los portones (corredizos o batientes) también.
@@ -531,6 +531,14 @@ export async function abrirMaqueta(o) {
   function planta(n, aviso = true) { n = Math.max(0, Math.min(5, n)); if (n === PL.act) return; PL.act = n; CON.cancelar(); cancelar(true); if (SEL && !elegible(SEL)) elegir(null); verPlantas(); motor.ir({ ty: n * ALTO_PLANTA }, 0.35);
     if (aviso) { const hay = E.piezas.some(q => q.t !== 'plano' && conPlanta(q.t) && nivelDe(q) === n), pl = E.piezas.some(q => q.t === 'plano' && nivelDe(q) === n); toast(NOM_PLANTA(n) + (hay ? '' : pl ? ': vacía. Dibujá encima del plano: el contorno con Pared (B), cerrando en la primera esquina' : n > 0 && E.piezas.some(q => copiable(q, n - 1)) ? ': vacía. Clic derecho en el piso → «Copiar acá la planta de abajo», o subí su plano desde el inventario' : ': vacía. Podés subir su plano desde el inventario (Plano del lugar)')); } }
   motor.cada.push(() => { if (!!motor.caminando !== !!PL.vista && objs.size) verPlantas(); return false; });
+  // (16/12) sombras suaves de las luces de adentro, solo con «Calidad alta» y de noche: las tres más cercanas a lo que se mira hacen sombra (siempre la misma
+  // cantidad, para que la placa no tenga que rearmar los dibujos al moverse). Con otra calidad ninguna hace sombra, como antes.
+  let tSomb = 0; motor.cada.push((dt, t) => { if (t - tSomb < 600) return false; tSomb = t; const alta = motor.calidad && motor.calidad() === 'alta' && document.documentElement.dataset.tema === 'oscuro', L = [];
+    for (const g of objs.values()) if (g.userData.luces && g.visible) for (const l of g.userData.luces) L.push(l);
+    if (!L.length) return false; const C = motor.C, d = l => { l.getWorldPosition(V3S); return Math.hypot(V3S.x - C.tx, V3S.z - C.tz) + Math.abs(V3S.y - (motor.piso || 0) - 1.5) * 0.5; };
+    const elegidas = new Set(alta ? L.map(l => [l, d(l)]).sort((a, b) => a[1] - b[1]).slice(0, 3).map(q => q[0]) : []); let cambio = false;
+    for (const l of L) { const on = elegidas.has(l); if (l.castShadow !== on) { l.castShadow = on; cambio = true; } } return cambio; });
+  const V3S = new THREE.Vector3();
   $('#bplsube').onclick = () => planta(PL.act + 1); $('#bplbaja').onclick = () => planta(PL.act - 1);
   // vistas de pared, como en Los Sims: altas, cortadas (se ve adentro) o al ras del piso
   function pelar(k, aviso = true) { const top = nivelTope(), N = PELAR.length; k = ((k % N) + N) % N; if (k === 2 && top === 0) k = PEL.k < 2 ? 3 : 1;   // sin pisos de arriba, ese paso se saltea
