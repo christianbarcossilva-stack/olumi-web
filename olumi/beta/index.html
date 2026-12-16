@@ -2883,6 +2883,23 @@ td.qop-m{white-space:normal;font-size:13px}
 .pqo>.btn{width:100%;margin-top:4px;white-space:normal}
 @media (pointer:coarse){.pqo>.btn{min-height:48px}}
 @media (max-width:860px){.pqo-g{grid-template-columns:minmax(0,1fr)}.pqo-t b{font-size:26px}}
+/* 1.60 · el nombre corto de cada vendedor solo se ve en tableta */
+.sem-p .sem-nc{display:none}
+/* 1.60 · arreglos de la semana del equipo: arrastrar con el dedo, anchos de tableta (861 a 1100 px) y «Reducir movimiento» */
+@media (pointer:coarse){.sem-grid .sem-b{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}}
+html.sem-dedo,html.sem-dedo *{-webkit-user-select:none;user-select:none}
+.sem-fantasma{position:fixed;z-index:9999;margin:0;pointer-events:none;opacity:.94;transform:scale(1.04);box-shadow:inset 3px 0 0 var(--pc),0 12px 30px rgb(0 0 0 / .28)}
+@media (min-width:861px) and (max-width:1100px){
+  .sem-grid.panel{grid-template-columns:84px repeat(var(--nd),minmax(104px,1fr));overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin}
+  .sem-p{flex-direction:column;justify-content:center;align-items:center;gap:4px;padding:8px 4px;text-align:center}.sem-p span{justify-items:center;max-width:100%}
+  .sem-p b{font-size:12px;max-width:76px}.sem-p small{font-size:11px}.sem-p .sem-nl{display:none}.sem-p .sem-nc{display:inline}
+  .sem-b{padding:5px 6px 6px 8px}.sem-b b{font-size:12px}.sem-dh{gap:4px;padding:10px 4px}}
+@media (prefers-reduced-motion:reduce){.sem-chips button{transition:none}.sem-fantasma{transform:none}}
+/* 1.60 · resumen de ventas entre 861 y 1100 px: la meta pasa abajo, a lo ancho (antes «36 %» y «$ 420.000» se partían en dos renglones) */
+.vx-meta dd,.vx-ring b{white-space:nowrap}
+@media (min-width:861px) and (max-width:1100px){.vres{grid-template-columns:minmax(0,1fr)}
+  .vx-meta{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px 28px}.vx-meta dl{grid-template-columns:repeat(auto-fit,minmax(118px,1fr))}.vx-meta>.hint,.vx-meta>.btn{grid-column:2}
+  .vx-eq.panel{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -14130,6 +14147,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
 
 /* --- Seguimientos → Semana del equipo --- */
 let AGV=lsGet('olumi.agv')==='semana'?'semana':'lista',AGW=0,AGD=-1,AGDRAG=null;
+// 1.60: en pantallas táctiles (tabletas) se arrastra con el dedo (tocar y mantener); el arrastre del navegador queda solo para el mouse
+const SEM_DEDO=()=>matchMedia('(pointer:coarse)').matches;
 const lunes=w=>{const d=new Date();d.setHours(12,0,0,0);const dw=(d.getDay()+6)%7;d.setDate(d.getDate()-dw+w*7);return d};
 const diaISO=(w,i)=>{const d=lunes(w);d.setDate(d.getDate()+i);return localISO(d).slice(0,10)};
 function semGente(acts){const ids=new Set(),vend=['owner','admin','encargado','ventas'];Object.keys(MEMBERS||{}).forEach(id=>{if(vend.includes(MEMBERS[id]&&MEMBERS[id].role))ids.add(id)});
@@ -14138,7 +14157,7 @@ function semGente(acts){const ids=new Set(),vend=['owner','admin','encargado','v
 const semAv=id=>{if(!id)return`<span class="sem-av sem-av0" aria-hidden="true">?</span>`;const p=NAMES[id];return p&&p.av?`<img class="sem-av" src="${esc(p.av)}" alt="">`:`<span class="sem-av" aria-hidden="true">${esc(sinVos(id).slice(0,1))}</span>`};
 const semCol=a=>{const o=a&&opp(a.oportunidadId);return o&&EK[o.etapa||'nuevo']?`var(--s-${o.etapa||'nuevo'})`:'var(--muted)'};
 function semBloque(a){const o=opp(a.oportunidadId),cl=cliName(a.clienteId||o?.clienteId),st=a.hecha?'hecha':actState(a)==='t-bad'?'venc':'';
-  return`<button type="button" class="sem-b ${st}" data-open="act:${a.id}" draggable="${!readonly&&!a.hecha}" data-semact="${a.id}" style="--pc:${semCol(a)}" title="${esc([TK[a.tipo],a.titulo,cl].filter(Boolean).join(' · '))}">
+  return`<button type="button" class="sem-b ${st}" data-open="act:${a.id}" draggable="${!readonly&&!a.hecha&&!SEM_DEDO()}" data-semact="${a.id}" style="--pc:${semCol(a)}" title="${esc([TK[a.tipo],a.titulo,cl].filter(Boolean).join(' · '))}">
     <span class="sem-hr">${esc((a.fecha||'').slice(11,16)||'—')}${st==='venc'?' · vencida':''}</span><b>${esc(a.titulo||TK[a.tipo]||'Actividad')}</b>${cl?`<small>${esc(cl)}</small>`:''}</button>`}
 function vSemana(head){const all=arr('actividades').filter(a=>a.fecha&&(!a.hecha||n0(a.hechaEn)>Date.now()-30*864e5)),t=today();
   let nd=6;if(all.some(a=>a.fecha.slice(0,10)===diaISO(AGW,6)))nd=7;const dias=[...Array(nd)].map((_,i)=>diaISO(AGW,i));
@@ -14150,13 +14169,13 @@ function vSemana(head){const all=arr('actividades').filter(a=>a.fecha&&(!a.hecha
   const ley=`<div class="sem-ley" aria-hidden="true">${ETAPAS.filter(e=>!e.c).map(e=>`<span style="--pc:var(--s-${e.k})">${esc(e.n)}</span>`).join('')}<span style="--pc:var(--muted)">Sin oportunidad</span><span class="sem-ley-t">El color es la etapa de la oportunidad</span></div>`;
   const carga=id=>sem.filter(a=>(a.responsable||'')===id&&!a.hecha).length;
   const nav=`<div class="sem-nav"><button type="button" class="icb" data-sem="w:-1" aria-label="Semana anterior"><svg class="ic" viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6"/></svg></button><b>${rango}</b><button type="button" class="icb" data-sem="w:1" aria-label="Semana siguiente"><svg class="ic" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></svg></button>${AGW?'<button type="button" class="tgl" data-sem="w:0">Esta semana</button>':''}<span class="muted sem-tot">${pl(sem.filter(a=>!a.hecha).length,'pendiente','pendientes')}${venc.length?` · <span class="sem-rojo">${pl(venc.length,'atrasada de antes','atrasadas de antes')}</span>`:''}</span></div>`;
-  const persona=id=>`<div class="sem-p">${semAv(id)}<span><b>${esc(id?sinVos(id):'Sin responsable')}</b><small>${pl(carga(id),'pendiente','pendientes')}</small></span></div>`;
+  const persona=id=>`<div class="sem-p" title="${esc(id?sinVos(id):'Sin responsable')}">${semAv(id)}<span><b><span class="sem-nl">${esc(id?sinVos(id):'Sin responsable')}</span><span class="sem-nc">${esc(id?sinVos(id).replace(/ \(vos\)$/,'').split(' ')[0]:'Sin responsable')}</span></b><small>${pl(carga(id),'pendiente','pendientes')}</small></span></div>`;
   const grid=`<div class="sem-grid panel" style="--nd:${nd}" role="grid" aria-label="Semana del equipo"><div class="sem-c0"></div>${dias.map(d=>{const f=fd(d);return`<div class="sem-dh${d===t?' hoy':''}" role="columnheader"><span>${f.w}</span><b>${f.n}</b></div>`}).join('')}
     ${gente.map(id=>`<div class="sem-row" role="row">${persona(id)}${dias.map(d=>`<div class="sem-c${d===t?' hoy':''}" role="gridcell" data-semd="${d}" data-semp="${esc(id)}">${de(id,d).map(semBloque).join('')}</div>`).join('')}</div>`).join('')}</div>`;
   const movil=`<div class="sem-m"><div class="sem-chips panel" role="tablist">${dias.map((d,i)=>{const f=fd(d),n=sem.filter(a=>a.fecha.slice(0,10)===d&&!a.hecha).length;return`<button type="button" role="tab" class="${i===AGD?'on':''}${d===t?' hoy':''}" aria-selected="${i===AGD}" data-sem="d:${i}"><span>${f.w}</span><b>${f.n}</b><i>${n||''}</i></button>`}).join('')}</div>
     ${gente.map(id=>{const l=de(id,dias[AGD]);return`<div class="sem-mp panel">${persona(id)}<div class="sem-ml">${l.map(semBloque).join('')||'<span class="sem-libre">Libre</span>'}</div></div>`}).join('')}</div>`;
   return head+nav+(venc.length?`<div class="sem-atr"><b>Atrasadas de antes</b>${venc.sort((x,y)=>x.fecha.localeCompare(y.fecha)).slice(0,8).map(a=>`<span class="sem-atr-i">${semAv(a.responsable)}${semBloque(a)}</span>`).join('')}</div>`:'')+(gente.length?grid+movil:'<p class="muted">Nada agendado esta semana.</p>')+
-    ley+`<p class="hint" style="margin-top:10px">${readonly?'':'Arrastrá una actividad a otro día para cambiarla de fecha, o a la fila de otra persona para pasársela. '}Tocála para abrirla.</p>`}
+    ley+`<p class="hint" style="margin-top:10px">${readonly?'':SEM_DEDO()?'Tocá y mantené una actividad para llevarla a otro día o a la fila de otra persona. ':'Arrastrá una actividad a otro día para cambiarla de fecha, o a la fila de otra persona para pasársela. '}Tocála para abrirla.</p>`}
 {const _va=VIEWS.agenda;VIEWS.agenda=function(){let h=_va.apply(this,arguments);if(!arr('actividades').length)return h;
   const seg=`<div class="seg" role="group" aria-label="Vista"><button type="button" class="${AGV==='lista'?'on':''}" data-sem="v:lista" aria-pressed="${AGV==='lista'}">Lista</button><button type="button" class="${AGV==='semana'?'on':''}" data-sem="v:semana" aria-pressed="${AGV==='semana'}">${ic('equipo')}Semana del equipo</button></div>`;
   h=h.replace('<div class="tools">','<div class="tools">'+seg);if(AGV!=='semana')return h;
@@ -14166,9 +14185,11 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 document.addEventListener('dragstart',e=>{const b=e.target.closest&&e.target.closest('[data-semact]');if(!b||readonly)return;AGDRAG=b.dataset.semact;try{e.dataTransfer.setData('text/plain',AGDRAG);e.dataTransfer.effectAllowed='move'}catch(x){}b.classList.add('arr')});
 document.addEventListener('dragend',()=>{AGDRAG=null;document.querySelectorAll('.sem-c.over,.sem-b.arr').forEach(x=>x.classList.remove('over','arr'))});
 document.addEventListener('dragover',e=>{const c=AGDRAG&&e.target.closest&&e.target.closest('.sem-c');if(!c)return;e.preventDefault();document.querySelectorAll('.sem-c.over').forEach(x=>x!==c&&x.classList.remove('over'));c.classList.add('over')});
-document.addEventListener('drop',async e=>{const c=AGDRAG&&e.target.closest&&e.target.closest('.sem-c');if(!c)return;e.preventDefault();const id=AGDRAG;AGDRAG=null;c.classList.remove('over');const a=D.actividades[id];if(!a||readonly)return;
-  const d=c.dataset.semd,p=c.dataset.semp||'',n={...a,fecha:d+'T'+((a.fecha||'').slice(11,16)||'09:00'),responsable:p||a.responsable||''};if(n.fecha===a.fecha&&n.responsable===(a.responsable||''))return;
-  try{await put('actividades',id,n);D.actividades[id]=n;arrDirty();const cam=[];if(n.fecha.slice(0,10)!==(a.fecha||'').slice(0,10))cam.push('al '+cuandoTxt(n.fecha).replace(/ \d\d:\d\d$/,''));if(n.responsable!==(a.responsable||''))cam.push('a '+sinVos(n.responsable));toast('Pasada '+cam.join(' y '));sr()}catch(x){if(x&&x.code!=='loading')handleErr(x)}});
+// mover una actividad a otro día o a otra persona: lo usan el mouse (arrastrar y soltar) y el dedo (tocar y mantener, en tabletas)
+async function semMover(id,d,p){const a=D.actividades[id];if(!a||readonly||!d)return;
+  const n={...a,fecha:d+'T'+((a.fecha||'').slice(11,16)||'09:00'),responsable:p||a.responsable||''};if(n.fecha===a.fecha&&n.responsable===(a.responsable||''))return;
+  try{await put('actividades',id,n);D.actividades[id]=n;arrDirty();const cam=[];if(n.fecha.slice(0,10)!==(a.fecha||'').slice(0,10))cam.push('al '+cuandoTxt(n.fecha).replace(/ \d\d:\d\d$/,''));if(n.responsable!==(a.responsable||''))cam.push('a '+sinVos(n.responsable));toast('Pasada '+cam.join(' y '));sr()}catch(x){if(x&&x.code!=='loading')handleErr(x)}}
+document.addEventListener('drop',e=>{const c=AGDRAG&&e.target.closest&&e.target.closest('.sem-c');if(!c)return;e.preventDefault();const id=AGDRAG;AGDRAG=null;c.classList.remove('over');semMover(id,c.dataset.semd,c.dataset.semp||'')});
 
 /* --- Reportes → Resumen de ventas --- */
 function ventasRes(){const ops=arr('oportunidades'),C=o=>conv(o.monto,o.moneda,repMon),won=ops.filter(o=>esGan(o)&&o.ganadoEn);
@@ -14341,6 +14362,22 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
       toast(falta?'Todavía no se puede elegir desde acá. Escribinos por WhatsApp qué opción querés y lo anotamos.':'No se pudo guardar tu elección. Probá de nuevo en un rato.');return}
     closeSheet();await loadAll().catch(()=>{});sr();toast(`Elegiste «${nom}». ¡Gracias! Te contactamos para coordinar.`)}
   catch(x){b.disabled=false;toast('No se pudo guardar tu elección. Probá de nuevo en un rato.')}},true);
+/* --- 1.60 · Semana del equipo: arrastrar con el dedo en tabletas (la primera vuelta dejó solo el mouse) ---
+   Tocar y mantener (0,38 s) una actividad la levanta; se lleva con el dedo a otro día o a la fila de otra persona y se suelta.
+   Si el dedo se mueve antes, es un desplazamiento normal de la pantalla. Usa lo mismo que el mouse (semMover). */
+{let T=null;const LP=380,MV=10;
+  const fin=()=>{if(!T)return;clearTimeout(T.tm);if(T.g)T.g.remove();if(T.b)T.b.classList.remove('arr');document.querySelectorAll('.sem-c.over').forEach(x=>x.classList.remove('over'));document.documentElement.classList.remove('sem-dedo');T=null};
+  document.addEventListener('touchstart',e=>{if(T)fin();const b=e.target.closest&&e.target.closest('.sem-grid [data-semact]');if(!b||readonly||e.touches.length!==1||b.classList.contains('hecha'))return;const t=e.touches[0];
+    T={id:b.dataset.semact,b,x:t.clientX,y:t.clientY,on:false,c:null};
+    T.tm=setTimeout(()=>{if(!T||T.b!==b)return;T.on=true;const r=b.getBoundingClientRect(),g=b.cloneNode(true);['data-open','data-semact','draggable','id'].forEach(k=>g.removeAttribute(k));g.setAttribute('aria-hidden','true');g.classList.add('sem-fantasma');
+      g.style.width=r.width+'px';g.style.left=r.left+'px';g.style.top=r.top+'px';T.dx=T.x-r.left;T.dy=T.y-r.top;document.body.appendChild(g);T.g=g;b.classList.add('arr');document.documentElement.classList.add('sem-dedo');try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}},LP)},{passive:true});
+  document.addEventListener('touchmove',e=>{if(!T)return;const t=e.touches[0];if(!T.on){if(Math.hypot(t.clientX-T.x,t.clientY-T.y)>MV){clearTimeout(T.tm);T=null}return}
+    if(e.cancelable)e.preventDefault();T.g.style.left=(t.clientX-T.dx)+'px';T.g.style.top=(t.clientY-T.dy)+'px';
+    const el=document.elementFromPoint(t.clientX,t.clientY),c=el&&el.closest&&el.closest('.sem-grid .sem-c');document.querySelectorAll('.sem-c.over').forEach(x=>x!==c&&x.classList.remove('over'));if(c)c.classList.add('over');T.c=c},{passive:false});
+  document.addEventListener('touchend',e=>{if(!T)return;if(!T.on){clearTimeout(T.tm);T=null;return}if(e.cancelable)e.preventDefault();const id=T.id,c=T.c;fin();if(c)semMover(id,c.dataset.semd,c.dataset.semp||'')},{passive:false});
+  document.addEventListener('touchcancel',fin);
+  // el menú del toque largo (copiar, abrir en pestaña nueva) no aparece sobre una actividad que se puede mover
+  document.addEventListener('contextmenu',e=>{if(T||(SEM_DEDO()&&!readonly&&e.target.closest&&e.target.closest('.sem-grid [data-semact]')))e.preventDefault()})}
 window.__l60={qOps,qOpEf,qOpRango,quoteText:id=>quoteText(D.presupuestos[id],false),quoteDoc:id=>quoteDoc(D.presupuestos[id],false)};   // para las pruebas
 /* === fin 1.60 === */
 
