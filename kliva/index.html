@@ -97,9 +97,9 @@ a { color: inherit; }
 .cine.sin3d.arma:not(.ready) .carga { opacity: 1; }
 @keyframes late { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent); } 70%, 100% { box-shadow: 0 0 0 12px color-mix(in srgb, var(--accent) 0%, transparent); } }
 /* sin maqueta (teléfono con poca memoria, navegador sin 3D o no cargó): queda una foto de la planta en su lugar */
-.cine.sin3d .bg::before { content: ''; position: absolute; inset: 0 0 auto; height: var(--win, 100%); background: url(/kliva/img/planta-noche.webp) 50% 50% / cover no-repeat; }
-:root[data-mode="light"] .cine.sin3d .bg::before { background-image: url(/kliva/img/planta-dia.webp); }
-@media (max-width: 860px) { .cine.sin3d .bg::before { background-image: url(/kliva/img/planta-noche-m.webp); } :root[data-mode="light"] .cine.sin3d .bg::before { background-image: url(/kliva/img/planta-dia-m.webp); } }
+.cine.sin3d .bg::before { content: ''; position: absolute; inset: 0 0 auto; height: var(--win, 100%); background: url(/kliva/img/planta-noche.webp?v=2) 50% 50% / cover no-repeat; }
+:root[data-mode="light"] .cine.sin3d .bg::before { background-image: url(/kliva/img/planta-dia.webp?v=2); }
+@media (max-width: 860px) { .cine.sin3d .bg::before { background-image: url(/kliva/img/planta-noche-m.webp?v=2); } :root[data-mode="light"] .cine.sin3d .bg::before { background-image: url(/kliva/img/planta-dia-m.webp?v=2); } }
 
 /* ---------- lo que va encima de la maqueta: las chapitas de cada equipo y lo que pasa en una puerta ---------- */
 .pins { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }

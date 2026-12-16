@@ -32,9 +32,9 @@
 .cine .ver3d{position:absolute;right:16px;bottom:calc(9svh + 32px);z-index:3;height:40px;padding:0 16px;font-size:15px;gap:8px}
 .cine.sin3d.arma:not(.ready) .carga{display:flex}
 /* sin maqueta (teléfono con poca memoria, navegador sin 3D o no cargó): queda una foto de la oficina en su lugar (en el teléfono, solo en la ventana) */
-.cine.sin3d .bg::before{content:"";position:absolute;inset:0 0 auto;height:var(--win,100%);background:url(/olumi/img/oficina-noche.webp) 50% 50%/cover no-repeat}
-html:not(.n) .cine.sin3d .bg::before{background-image:url(/olumi/img/oficina-dia.webp)}
-@media (max-width:860px){.cine.sin3d .bg::before{background-image:url(/olumi/img/oficina-noche-m.webp)}html:not(.n) .cine.sin3d .bg::before{background-image:url(/olumi/img/oficina-dia-m.webp)}}
+.cine.sin3d .bg::before{content:"";position:absolute;inset:0 0 auto;height:var(--win,100%);background:url(/olumi/img/oficina-noche.webp?v=2) 50% 50%/cover no-repeat}
+html:not(.n) .cine.sin3d .bg::before{background-image:url(/olumi/img/oficina-dia.webp?v=2)}
+@media (max-width:860px){.cine.sin3d .bg::before{background-image:url(/olumi/img/oficina-noche-m.webp?v=2)}html:not(.n) .cine.sin3d .bg::before{background-image:url(/olumi/img/oficina-dia-m.webp?v=2)}}
 .pins{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
 .pin,.tk3{position:absolute;left:0;top:0;will-change:transform;opacity:0;transition:opacity .45s var(--e)}
 .pin.v,.tk3.v{opacity:1}
