@@ -4,7 +4,7 @@
 import { THREE } from './nucleo.js?v=28';
 import { mergeGeometries } from 'three/addons/BufferGeometryUtils.js';
 import { chapa as chapaReal, METROS_CHAPA as MCH, sombraDeApoyo } from './materiales.js?v=21';
-import { suelo as texSuelo, METROS, chapa, frente, matTex, macroDe } from '../texturas.js?v=5';
+import { suelo as texSuelo, METROS, chapa, frente, matTex, macroDe } from './texturas.js?v=1';
 import { matsCuerpo, marco as marcoCont, tanque as tanqueGeo, navieraDe, navieraAlAzar, H_CONT } from './contenedor.js?v=6';
 import { gabineteDoc, rackDoc } from './interior.js?v=18';
 

@@ -17,7 +17,7 @@ CAMBIOS = [("'../texturas.js", "'./texturas.js"), ("'../plano.js", "'./plano.js"
 archivos = {}
 for f in sorted(B.rglob('*')):
     if f.is_file() and f.suffix in ('.js', '.html', '.css', '.json'): archivos[f.relative_to(B).as_posix()] = f.read_text(encoding='utf8')
-for f in SUELTOS: archivos[f.name] = f.read_text(encoding='utf8')
+for f in SUELTOS: archivos.setdefault(f.name, f.read_text(encoding='utf8'))   # si la beta tiene su propia copia (texturas.js desde el 16/12), manda la de la beta
 ver = hashlib.sha1(''.join(k + v for k, v in sorted(archivos.items())).encode()).hexdigest()[:8]
 
 if D.exists(): shutil.rmtree(D)
