@@ -21,7 +21,7 @@ if previa: rep('</style>', 'p.vprev.gl{left:24px;transform:none}@media (max-widt
 # la historia
 a = s.index('<section class="cine" id="cine"'); b = s.index('<section id="crm" class="crm">'); s = s[:a] + rd('historia.html').strip() + '\n\n' + s[b:]
 # lo que aterriza: cabezas de sección, grillas, capturas
-s, n = re.subn(r'<div class="head">', '<div class="head" data-a>', s); assert n == 6, n
+s, n = re.subn(r'<div class="head">', '<div class="head" data-a>', s); assert n == 7, n   # 7 desde el 16/12 (lo nuevo)
 rep('<div class="grid">\n    <article class="big gl">', '<div class="grid" data-a>\n    <article class="big gl">')
 rep('<img src="/olumi/img/escritorio-crm.webp" data-claro="/olumi/img/escritorio-crm-claro.webp" width="1280" height="800" loading="lazy" alt="El CRM en tablero: oportunidades con número, servicio, prioridad, cliente, obra, monto y próxima actividad, en columnas por etapa">',
     '<span class="shot"><img src="/olumi/img/escritorio-crm.webp" data-claro="/olumi/img/escritorio-crm-claro.webp" width="1280" height="800" loading="lazy" alt="El CRM en tablero: oportunidades con número, servicio, prioridad, cliente, obra, monto y próxima actividad, en columnas por etapa"></span>')

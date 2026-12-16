@@ -179,6 +179,14 @@ html:not(.n) .crm .big img{box-shadow:0 20px 50px -24px rgba(20,24,32,.35)}
 .crm .big ul{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:8px}.crm .big li{display:flex;gap:10px;font-size:15px}.crm .big li::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--acc);margin-top:8px;flex:none}
 .fx{padding:14px 14px 20px;display:flex;flex-direction:column;gap:14px}
 .fx .tx{padding:0 6px}.fx h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.fx p{color:var(--ink2);margin:6px 0 0;font-size:15px}
+/* lo nuevo (16/12): lo que se sumó en la beta, con capturas de verdad (datos inventados) */
+.nuevo{padding-top:0}
+.nuevo .nv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.nuevo .nv article{padding:clamp(14px,1.6vw,20px);display:flex;flex-direction:column;gap:18px}
+.nuevo .nv img{width:100%;height:auto;aspect-ratio:auto;border-radius:12px;display:block;box-shadow:0 18px 44px -26px rgba(0,0,0,.6)}
+.nuevo .nv h3{font-size:clamp(19px,1.7vw,23px);letter-spacing:-.02em;margin:0}
+.nuevo .nv p{color:var(--ink2);margin:8px 0 0;font-size:15.5px;line-height:1.5}
+@media (max-width:860px){.nuevo .nv{grid-template-columns:1fr}}
 .rec{font:700 10.5px/1 var(--f);letter-spacing:.05em;text-transform:uppercase;color:var(--acc-ink);border:1px solid color-mix(in srgb,var(--acc) 45%,transparent);border-radius:999px;padding:4px 8px}
 @media (max-width:980px){.crm .grid{grid-template-columns:1fr 1fr}.crm .big{grid-template-columns:1fr}}
 @media (max-width:640px){.crm .grid{grid-template-columns:1fr}}
@@ -521,7 +529,7 @@ html.js .finc[data-a="solo"].vio .marca .pto{transform:none;animation:latef 2.6s
 @media (max-width:1420px){.tkt{right:-16px}}
 .vprev{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:40;font:600 12.5px var(--f);padding:8px 14px;border-radius:999px;color:var(--ink2)}
 </style>
-<script src="/idiomas.js?v=3" data-app="web" data-dic="/i18n/web/" data-v="5" data-langs="es,en,pt"></script>
+<script src="/idiomas.js?v=3" data-app="web" data-dic="/i18n/web/" data-v="7" data-langs="es,en,pt"></script>
 <style>.fidioma-fila{margin-top:22px;grid-column:1/-1}.fidioma{appearance:none;-webkit-appearance:none;background:transparent;color:inherit;font:inherit;font-size:13px;border:1px solid currentColor;opacity:.75;border-radius:999px;padding:5px 12px;cursor:pointer}.fidioma option{color:#1d1d1f}</style>
 </head>
 <body>
@@ -679,6 +687,21 @@ html.js .finc[data-a="solo"].vio .marca .pto{transform:none;animation:latef 2.6s
       <div class="tx"><h3>Todos los tableros, iguales</h3><p>CRM, Bandeja, Tickets y Proyectos se manejan igual: lo terminado plegado, los mismos ajustes, el mismo botón.</p></div></article>
     <article class="fx gl"><div class="pv" aria-hidden="true"><b class="dir"></b><s class="hoja"></s><u class="nube"><svg viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 0 1-.6-9 6 6 0 0 1 11.5 1.6A3.7 3.7 0 0 1 17.5 18z"/><path d="m9.5 13.5 2 2 3.5-3.5"/></svg></u></div>
       <div class="tx"><h3>Tu copia, sola</h3><p>Respaldo automático en tu Google Drive, OneDrive, Dropbox o tu compu, todos los días. O lo bajás cuando quieras.</p></div></article>
+  </div>
+</div></section>
+
+<section id="nuevo" class="nuevo"><div class="wrap">
+  <div class="head" data-a><p class="kick"><i></i>Lo nuevo</p><h2>Lo último que sumamos.<span class="two">Ya se puede probar en la beta.</span></h2>
+    <p class="lede">Pensado para un equipo que vende y cotiza todos los días. Está en la beta de Olumi, para probarlo antes de que pase a la app de todos.</p></div>
+  <div class="nv" data-a>
+    <article class="gl"><img src="/olumi/img/nuevo-opciones.webp" data-claro="/olumi/img/nuevo-opciones-claro.webp" width="930" height="540" loading="lazy" decoding="async" alt="Un presupuesto con tres opciones del mismo trabajo, Buena, Mejor y Óptima, cada una con su total y la recomendada marcada">
+      <div><h3>Presupuesto con opciones</h3><p>El mismo trabajo de dos o tres maneras (Buena, Mejor, Óptima), cada una con su total y una recomendada. El cliente las ve una al lado de la otra en su portal, y salen en el PDF y en el WhatsApp.</p></div></article>
+    <article class="gl"><img src="/olumi/img/nuevo-que-sigue.webp" data-claro="/olumi/img/nuevo-que-sigue-claro.webp" width="610" height="275" loading="lazy" decoding="async" alt="En la ficha de una oportunidad: qué sigue (relevar las puertas, el jueves) y el termómetro en 39, fría">
+      <div><h3>Qué sigue y termómetro</h3><p>Cada oportunidad dice cuál es el próximo paso, con el botón para hacerlo ahí mismo. El termómetro la marca fría, tibia o caliente con lo que ya está cargado, y con cuatro preguntas la calificás.</p></div></article>
+    <article class="gl"><img src="/olumi/img/nuevo-semana.webp" data-claro="/olumi/img/nuevo-semana-claro.webp" width="960" height="476" loading="lazy" decoding="async" alt="La semana del equipo: una fila por vendedor y una columna por día, con cada actividad del color de su etapa">
+      <div><h3>La semana del equipo</h3><p>Una fila por vendedor y una columna por día, cada actividad del color de su etapa. La arrastrás a otro día o se la pasás a un compañero.</p></div></article>
+    <article class="gl"><img src="/olumi/img/nuevo-resumen.webp" data-claro="/olumi/img/nuevo-resumen-claro.webp" width="960" height="473" loading="lazy" decoding="async" alt="Resumen de ventas: lo ganado en el mes en grande, la línea de los últimos meses, el anillo de la meta y cada vendedor">
+      <div><h3>Resumen de ventas con meta</h3><p>Lo ganado en el mes en grande, contra el mes anterior y los últimos doce. El anillo de la meta con lo que falta y el pronóstico, y cada vendedor con lo suyo.</p></div></article>
   </div>
 </div></section>
 

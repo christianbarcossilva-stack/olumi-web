@@ -157,6 +157,15 @@ p{margin:0}.lede{font-size:clamp(18px,1.6vw,21px);color:var(--ti2);max-width:46c
 .cab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,5vw,72px);align-items:end;margin-bottom:40px}
 .cab .lede{margin-top:0}
 
+/* lo nuevo (16/12): el diseño nuevo de la app, que viene apagado (Ajustes › Apariencia) */
+.nuevo .nv{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:16px;align-items:start}
+.nuevo .nv article{background:var(--pap);box-shadow:0 0 0 1px var(--li);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:16px}
+.nuevo .nv img{width:100%;height:auto;display:block;border-radius:4px;box-shadow:0 0 0 1px var(--li)}
+.nuevo .nv h3{font:600 clamp(22px,2vw,27px)/1.05 var(--fd);margin:10px 0 0}
+.nuevo .nv p{margin:8px 0 0;color:var(--ti2);font-size:16px;line-height:1.5}
+.nuevo .nv .etqs{margin:0}
+@media (max-width:900px){.nuevo .nv{grid-template-columns:1fr}}
+:root[data-tema=dia] .nuevo img.tn,:root:not([data-tema=dia]) .nuevo img.td{display:none}   /* la captura de noche o la de día, según el tema (la oculta no se baja) */
 /* rack en vivo (red.js) */
 .rackvivo{position:relative;background:var(--pap);box-shadow:0 0 0 1px var(--li),var(--sombra);border-radius:6px;overflow:hidden;
   --ink:var(--ti);--muted:var(--ti2);--glass-strong:var(--pap);--line:var(--li);--line-strong:var(--li2);--accent:var(--az);--accent-ink:var(--az);--accent-soft:color-mix(in srgb,var(--az) 14%,transparent);--ok:var(--ve);--warn:#C99A00;--crit:var(--ro);--f-ui:var(--ft);--f-mono:var(--fm)}
@@ -362,6 +371,17 @@ footer .uno{flex:1 1 280px;max-width:380px}
     <li style="--c:#8D979F"><b>El acceso del cliente, por persona</b><span>Su gente de sistemas entra con su cuenta: solo ver, pedir cambios o editar su maqueta.</span></li>
     <li style="--c:#E5383B"><b>Pedidos desde el lugar</b><span>Apuntás al equipo en la maqueta y sale el pedido con la ubicación exacta.</span></li>
   </ul>
+</div></section>
+
+<section class="bloque nuevo" id="nuevo"><div class="ancho">
+  <div class="cab"><h2>Un diseño nuevo, para probar.</h2>
+    <p class="lede">Para encontrar todo más rápido, en la compu y en el celular. Viene apagado: se prende en Ajustes › Apariencia y queda en ese navegador.</p></div>
+  <div class="nv" data-a>
+    <article><img class="tn" src="/ondi/img/nuevo-menu.webp" width="960" height="573" loading="lazy" decoding="async" alt="Ondi con el menú en dos niveles: a la izquierda las áreas, al lado sus opciones; arriba, tarjetas de medida con número grande y su avance"><img class="td" src="/ondi/img/nuevo-menu-claro.webp" width="960" height="573" loading="lazy" decoding="async" alt="Ondi con el menú en dos niveles: a la izquierda las áreas, al lado sus opciones; arriba, tarjetas de medida con número grande y su avance">
+      <div><p class="etqs"><span class="etq" style="--c:#F7C600">Para probar</span></p><h3>Menú en dos niveles y tarjetas de medida</h3><p>Las áreas a la izquierda y sus opciones al lado; en el celular, abajo. Arriba de cada pantalla, el número que importa con su avance, y un toque te lleva al detalle. El buscador abre con Ctrl K (o la lupa) y encuentra clientes, racks y pantallas.</p></div></article>
+    <article><img src="/ondi/img/nuevo-asistente.webp" width="540" height="645" loading="lazy" decoding="async" alt="El asistente de Ondi abierto al costado de Ajustes, contestando «quiero ver los avisos»">
+      <div><p class="etqs"><span class="etq" style="--c:#F7C600">Para probar</span></p><h3>Un asistente al costado</h3><p>Le escribís «llevame a los avisos» o «¿qué es esta pantalla?» y te lleva o te lo explica, sin sacarte de donde estás. Busca en tus datos; todavía no usa inteligencia artificial.</p></div></article>
+  </div>
 </div></section>
 
 <section class="bloque" id="planes"><div class="ancho">
