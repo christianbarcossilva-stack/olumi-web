@@ -13,6 +13,7 @@
 //     destinos: () => [{ t, s, claves: ['…'], ir }],                                    // a dónde puede llevarte
 //     comandos: () => [{ t, claves: ['modo noche'], hacer }],                           // cosas que hace con una frase
 //     sugerencias: () => ['¿Qué es esta pantalla?', …],
+//     textoHola: '¡Hola! …', textoNada: q => `No encontré «${q}»…`,   // opcionales (16/12, Kliva): el saludo y el «no encontré» de cada app
 //   });
 //   A.abrir(); A.cerrar(); A.preguntar('llevame a integraciones'); A.mostrar(false); A.destruir();
 //
@@ -109,11 +110,11 @@ export function crearAsistente(op = {}) {
   async function responder(texto) {
     const n = normal(texto); if (!n) return;
     decir(esc(texto), 'yo'); historial.push({ de: 'persona', texto });
-    if (SALUDO.test(n) && n.split(' ').length <= 3) { decir(`<p>¡Hola! Decime un cliente, un rack o una pantalla y te llevo. También te explico la pantalla en la que estás.</p>`); return; }
+    if (SALUDO.test(n) && n.split(' ').length <= 3) { decir(`<p>${esc(op.textoHola || '¡Hola! Decime un cliente, un rack o una pantalla y te llevo. También te explico la pantalla en la que estás.')}</p>`); return; }
     if (GRACIAS.test(n) && n.split(' ').length <= 3) { decir('<p>De nada. Acá estoy si necesitás algo más.</p>'); return; }
     if (EXPLICAR.test(n)) { explicar(); return; }
     for (const c of llamar(op.comandos) || []) if ((c.claves || []).some(k => n.includes(normal(k)))) { const r = llamar(c.hacer); decir(`<p>${esc(typeof r === 'string' ? r : 'Listo: ' + c.t.toLowerCase() + '.')}</p>`); return; }
-    const m = LLEVAR.exec(n), q = m ? m[3] : n;
+    const m = LLEVAR.exec(n), q = (m ? m[3] : n).replace(/^((el|la|los|las|lo|al|a|un|una|mi|mis) )+(?=\S)/, '') || n;   // «llevame a los equipos» → «equipos» (16/12)
     const D = destinos(q), B = await buscar(q);
     const todos = [...D.map(d => ({ ...d, grupo: 'Pantallas' })), ...B];
     if (m && todos.length && (todos.length === 1 || (D[0] && D[0].p >= 6 && (!D[1] || D[0].p > D[1].p)))) { const a = todos[0]; decir(`<p>Listo, te llevo a <b>${esc(a.t)}</b>.</p>`); llamar(a.ir); if (matchMedia('(max-width:640px)').matches) setTimeout(() => cerrarP(), 700); return; }   // en el celular el panel tapa todo: se cierra para ver a dónde fue
@@ -121,7 +122,7 @@ export function crearAsistente(op = {}) {
     if (conector) { const p = decir('<span class="pen" aria-label="Pensando"><i></i><i></i><i></i></span>');
       try { const r = await conector({ texto, pantalla: llamar(op.pantalla), historial: historial.slice(-12) }); p.remove(); decir(`<p>${esc((r && r.texto) || '')}</p>${lista(r && r.acciones)}`); historial.push({ de: 'asistente', texto: (r && r.texto) || '' }); }
       catch (e) { p.remove(); decir('<p>No me pude conectar. Probá de nuevo en un rato.</p>'); console.warn('[asistente] conector', e); } return; }
-    decir(`<p>No encontré nada con «${esc(q)}». Probá con el nombre de un cliente, de un rack o de una pantalla (por ejemplo «integraciones»), o preguntame «¿qué es esta pantalla?».</p>`);
+    decir(`<p>${op.textoNada ? esc(typeof op.textoNada === 'function' ? op.textoNada(q) : op.textoNada) : `No encontré nada con «${esc(q)}». Probá con el nombre de un cliente, de un rack o de una pantalla (por ejemplo «integraciones»), o preguntame «¿qué es esta pantalla?».`}</p>`);
   }
   R.addEventListener('click', e => { const t = e.target.closest('button'); if (!t) return;
     if (t === bur) return abrirP(); if (t.hasAttribute('data-x')) return cerrarP(true);
