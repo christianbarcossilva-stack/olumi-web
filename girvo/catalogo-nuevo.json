@@ -9,7 +9,8 @@
  },
  "iconos": {
   "caja": "<path d=\"M4 8l8-4 8 4v8l-8 4-8-4z\"/><path d=\"M4 8l8 4 8-4M12 12v8\"/>",
-  "camion": "<path d=\"M3 7h11v9H3zM14 10h4l3 3v3h-7\"/><circle cx=\"7\" cy=\"17.5\" r=\"1.8\"/><circle cx=\"17\" cy=\"17.5\" r=\"1.8\"/>"
+  "camion": "<path d=\"M3 7h11v9H3zM14 10h4l3 3v3h-7\"/><circle cx=\"7\" cy=\"17.5\" r=\"1.8\"/><circle cx=\"17\" cy=\"17.5\" r=\"1.8\"/>",
+  "juntar": "<path d=\"M4 5c0 5 4 7 8 7M4 19c0-5 4-7 8-7M12 12h8\"/><path d=\"M17 9l3 3-3 3\"/>"
  },
  "bloques": {
   "tienda.buscar": {
@@ -189,6 +190,42 @@
    ],
    "da": [
     "{guardar_en}"
+   ]
+  },
+  "juntar": {
+   "titulo": "Juntar",
+   "categoria": "decidir",
+   "grupo": "logica",
+   "icono": "juntar",
+   "salidas": [
+    "sigue"
+   ],
+   "ayuda": "Va después de «Para cada uno»: espera a que terminen todos los elementos y sigue una sola vez, con lo de cada uno en {{juntos}} (una lista en el orden de la original), cuántos llegaron en {{juntos_cuantos}} y cuántos no en {{juntos_faltaron}}. Los que se cortaron en el camino no se esperan; si alguno tarda más que «Esperar como mucho», sigue con los que llegaron. Es el «Merge» o «Aggregate» de n8n.",
+   "campos": [
+    {
+     "k": "tomar",
+     "l": "Qué juntar de cada uno (vacío: lo que cada uno sumó o cambió)",
+     "t": "texto",
+     "d": ""
+    },
+    {
+     "k": "guardar_en",
+     "l": "Guardar la lista como",
+     "t": "texto",
+     "d": "juntos"
+    },
+    {
+     "k": "esperar_max",
+     "l": "Esperar como mucho",
+     "t": "numero",
+     "d": 15,
+     "u": "minutos"
+    }
+   ],
+   "da": [
+    "{guardar_en}",
+    "{guardar_en}_cuantos",
+    "{guardar_en}_faltaron"
    ]
   }
  },

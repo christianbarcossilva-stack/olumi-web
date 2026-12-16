@@ -339,7 +339,9 @@ export const BLOQUES = {
   },
 
   // Para cada elemento de una lista sigue una corrida aparte (n8n lo hace con «items»). Con tope, para no inundar la cola.
+  // Si más adelante hay un «Juntar», el motor espera a todos y sigue una sola vez con la lista (motor.mjs → repartir).
   'para.cada': {
+    reparte: true,
     async correr(ctx, d, aj) {
       let L = dato(d, aj.lista);
       if (typeof L === 'string') { const j = comoJSON(L); L = Array.isArray(j) ? j : L.split('\n').map((x) => x.trim()).filter(Boolean); }
@@ -487,6 +489,11 @@ export const BLOQUES = {
       const extra = Object.fromEntries(Object.entries(aj.datos || {}).filter(([k]) => nombreSeguro(k, '')).map(([k, v]) => [k, comoJSON(plantilla(v, d))])), { __agente, ...todo } = d;
       return { llamar: { flujo: aj.flujo, d: aj.pasar_todo === false ? extra : { ...todo, ...extra } } };
     },
+  },
+
+  // Juntar los caminos de «Para cada uno»: lo hace el motor (espera a todos y sigue una vez). Si llega sin venir de un «Para cada uno», sigue igual.
+  'juntar': {
+    async correr() { return { resumen: 'No venía de «Para cada uno»: sigue igual' }; },
   },
 
   // Corta la corrida con un error a propósito (el «Stop and Error» de n8n): cuenta como falla y dispara el flujo de errores.

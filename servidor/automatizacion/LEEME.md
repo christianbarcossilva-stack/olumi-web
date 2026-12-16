@@ -48,8 +48,19 @@ Lo que suma `girvo/catalogo-nuevo.json` (bloques del sistema de gestión, herram
 «Avisar cuando sale el pedido» y el agente «Atención y ventas») el motor lo conoce siempre; la página lo muestra solo con `?nuevo=1`.
 No cambia nada de lo que ya funciona hasta que un flujo o un agente lo usa.
 
+## Juntar los caminos después de «Para cada uno» (16/12)
+
+El bloque **«Juntar»** (en la página, con «Probar lo nuevo») va después de un «Para cada uno»: espera a que terminen todos los elementos y sigue
+**una sola vez** con lo de cada uno en `{{juntos}}` (en el orden de la lista original), `{{juntos_cuantos}}` y `{{juntos_faltaron}}`.
+- Cómo: al repartir, si más adelante hay un «Juntar», cada elemento lleva su marca (`datos.lotes`, una por nivel: se pueden anidar) y en
+  `auto_estado` quedan `j:<lote>:base`, `j:<lote>:e:<i>` (lo que trajo cada uno), `j:<lote>:x:<i>` (uno que se cortó en el camino) y
+  `j:<lote>:listo`. Cuando llegados + cortados = total, uno solo reclama `listo` (insert sin pisar: si llegan dos a la vez, gana uno) y sigue.
+- Si alguno tarda más que «Esperar como mucho» (15 min de fábrica), un trabajo `__juntar` sigue con los que llegaron; el que llega tarde no
+  arranca nada. En línea (pedido que espera respuesta) hace lo mismo en memoria.
+- **Un flujo sin «Juntar» no cambia en nada**: no se marca ni se guarda nada de más (hay una prueba que lo controla).
+- Si un elemento se abre en dos caminos y los dos llegan al «Juntar», cuenta uno (el primero que termina).
+
 ## Lo que todavía no hace
 
-- Juntar los caminos después de «Para cada uno» (cada elemento sigue su propia ejecución).
 - Entrar con Google o Microsoft (OAuth) desde la página: hoy las conexiones son por clave.
 - Acceso por cliente: la página la ven solo los administradores de Unity Tech.

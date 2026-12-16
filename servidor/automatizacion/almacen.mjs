@@ -54,6 +54,11 @@ export function supabase(url, clave, llave, red = fetch) {
     guardar: (flujo, k, valor) => (valor == null ? rest(`auto_estado?flujo_id=eq.${flujo}&clave=eq.${encodeURIComponent(k)}`, { metodo: 'DELETE', pref: 'return=minimal' })
       : rest('auto_estado', { metodo: 'POST', cuerpo: { flujo_id: flujo, clave: k, valor, actualizado: iso(Date.now()) }, pref: 'resolution=merge-duplicates,return=minimal' })),
     registrar: (e) => rest('auto_ejecuciones', { metodo: 'POST', cuerpo: e, pref: 'return=minimal' }),
+    // «Juntar»: todo lo que empieza igual (las claves no llevan % ni _, así que «like» no confunde nada), quedarse con una clave solo si nadie
+    // la tenía (insert … on conflict do nothing: si dos llegan a la vez, uno solo recibe la fila) y borrar lo de un lote ya juntado.
+    leerPrefijo: (flujo, pre) => rest(`auto_estado?flujo_id=eq.${flujo}&clave=like.${encodeURIComponent(pre + '*')}&select=clave,valor&limit=2000`),
+    reclamar: async (flujo, k, valor) => ((await rest('auto_estado', { metodo: 'POST', cuerpo: { flujo_id: flujo, clave: k, valor, actualizado: iso(Date.now()) }, pref: 'resolution=ignore-duplicates,return=representation' })) || []).length > 0,
+    borrarPrefijo: (flujo, pre) => rest(`auto_estado?flujo_id=eq.${flujo}&clave=like.${encodeURIComponent(pre + '*')}`, { metodo: 'DELETE', pref: 'return=minimal' }),
     // una clave que no se puede abrir (cargada con otra llave) se ignora: el bloque avisa «falta la clave»
     claves: async (org) => Object.fromEntries((await rest(`auto_claves?org_id=eq.${org}&select=nombre,valor`)).flatMap((c) => { try { return [[c.nombre, c.valor.startsWith('v2:') ? abrirV2(c.valor, x.priv) : descifrar(c.valor, llave)]]; } catch { return []; } })),
     ponerClave: (org, nombre, valor) => rest('auto_claves', { metodo: 'POST', cuerpo: { org_id: org, nombre, valor: cifrar(valor, llave) }, pref: 'resolution=merge-duplicates,return=minimal' }),
@@ -78,6 +83,8 @@ export function supabase(url, clave, llave, red = fetch) {
     limpiar: async () => {
       await rest(`auto_ejecuciones?creado=lt.${iso(Date.now() - 30 * 864e5)}`, { metodo: 'DELETE', pref: 'return=minimal' });
       await rest(`auto_trabajos?estado=in.(listo,error)&creado=lt.${iso(Date.now() - 7 * 864e5)}`, { metodo: 'DELETE', pref: 'return=minimal' });
+      // restos de un «Juntar» que no terminó (el flujo se borró a mitad, un elemento llegó dos veces): a los 8 días
+      await rest(`auto_estado?clave=like.j:*&actualizado=lt.${iso(Date.now() - 8 * 864e5)}`, { metodo: 'DELETE', pref: 'return=minimal' });
       // lo que nadie aprobó en 7 días vence, y se borra con qué seguía (mensajes de clientes)
       await rest(`auto_aprobaciones?estado=eq.pendiente&creado=lt.${iso(Date.now() - 7 * 864e5)}`, { metodo: 'PATCH', cuerpo: { estado: 'vencida', datos: {} }, pref: 'return=minimal' });
     },
@@ -116,7 +123,10 @@ export function memoria({ flujos = [], claves = {}, tope = 20, ahora = Date.now,
     cerrar: async (id, estado, error = null) => Object.assign(T.find((t) => t.id === id), estado === 'listo' ? { estado, error, datos: {} } : { estado, error }),
     reintentar: async (id, en, error) => Object.assign(T.find((t) => t.id === id), { estado: 'pendiente', correr_en: en, error }),
     leer: async (f, k) => structuredClone(E.get(f + '|' + k)),
-    guardar: async (f, k, v) => void E.set(f + '|' + k, structuredClone(v)),
+    guardar: async (f, k, v) => void (v == null ? E.delete(f + '|' + k) : E.set(f + '|' + k, structuredClone(v))),
+    leerPrefijo: async (f, pre) => [...E.entries()].filter(([k]) => k.startsWith(f + '|' + pre)).map(([k, valor]) => ({ clave: k.slice(String(f).length + 1), valor: structuredClone(valor) })),
+    reclamar: async (f, k, v) => { if (E.has(f + '|' + k)) return false; E.set(f + '|' + k, structuredClone(v)); return true; },
+    borrarPrefijo: async (f, pre) => { for (const k of [...E.keys()]) if (k.startsWith(f + '|' + pre)) E.delete(k); },
     registrar: async (e) => void R.push(e),
     claves: async (org) => ({ ...(claves[org] || {}) }),
     sumarGasto: async (org, usd) => { const v = (G.get(org) || 0) + usd; G.set(org, v); return v < tope; },

@@ -12,7 +12,7 @@ import { createServer } from 'node:http';
 import { readFileSync, readdirSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { piezas, interna, resolverDNS } from './piezas.mjs';
-import { BLOQUES, norm, protegido, moduloImpl } from './bloques.mjs';
+import { BLOQUES, norm, protegido, moduloImpl, dato } from './bloques.mjs';
 import { correrAgente } from './agente.mjs';
 import { leerCorreo } from './correo.mjs';
 import { probarConexion, pista } from './conexiones.mjs';
@@ -74,6 +74,84 @@ export function crearMotor({ resolver = resolverDNS, almacen, catalogo, plantill
   const fila = (flujo, t, nodo, extra) => ({ flujo_id: flujo.id, org_id: flujo.org_id, trabajo_id: t?.id ?? null, corrida: t?.datos?.corrida ?? extra.corrida ?? null, nodo: nodo?.id ?? null, paso: nodo?.bloque ?? '', ms: 0, gasto_usd: 0, ...extra });
   // Qué datos siguen: uno solo, o uno por elemento si el paso devolvió «varios».
   const lotes = (datos, d, r) => (Array.isArray(r.varios) && r.varios.length ? r.varios.map((x) => ({ ...datos, d: { ...d, ...x } })) : [{ ...datos, d }]);
+
+  // ── Juntar los caminos después de «Para cada uno» (el «Merge» / «Aggregate» de n8n) ──
+  // Si después de un paso que reparte en varios hay un «Juntar», cada elemento lleva una marca (datos.lotes: [{ id, n, i }], una por nivel)
+  // y lo que hay que recordar va en auto_estado con claves «j:<lote>:…»: base (los datos de antes de repartir), e:<i> (lo que trajo cada uno),
+  // x:<i> (un elemento que se cortó en el camino) y listo (quién lo juntó: lo reclama uno solo, aunque lleguen dos a la vez).
+  // Cuando están todos (llegados + cortados) sigue UNA corrida con la lista. Si alguno tarda más de «Esperar como mucho», sigue con los que hay.
+  // Un flujo sin «Juntar» no cambia en nada: no se marca ni se guarda nada de más.
+  const JUNTAR = 'juntar';
+  const nombreOk = (k, def) => (/^[a-zA-Z_]\w{0,40}$/.test(String(k || '')) && !['__proto__', 'constructor', 'prototype'].includes(k) ? k : def);
+  // El «Juntar» que le toca a un reparto: el primero del camino que no sea de un «Para cada uno» de adentro.
+  function juntaDe(def, desde) {
+    const vistos = new Set(), cola = siguientesTodos(def, desde).map((a) => [a, 0]);
+    while (cola.length) {
+      const [id, prof] = cola.shift(), k = id + '|' + prof, n = def.nodos.find((x) => x.id === id);
+      if (!n || vistos.has(k) || vistos.size > 500) continue;
+      vistos.add(k);
+      if (n.bloque === JUNTAR && prof === 0) return n;
+      const p2 = n.bloque === JUNTAR ? prof - 1 : bloques[n.bloque]?.reparte ? prof + 1 : prof;
+      for (const a of siguientesTodos(def, id)) cola.push([a, p2]);
+    }
+    return null;
+  }
+  const siguientesTodos = (def, id) => def.enlaces.filter((e) => e.de === id && (e.salida || 'sigue') !== 'vacio').map((e) => e.a);
+  const esperaJunta = (n) => Math.max(1, Math.min(Number(ajustes(n).esperar_max) || 15, 1440)) * 60e3;
+  // Lo que se guarda de cada elemento: el dato elegido, o lo que ese elemento sumó o cambió respecto de antes de repartir.
+  function valorDe(base, d, aj) {
+    if (String(aj.tomar || '').trim()) return dato(d, String(aj.tomar).trim()) ?? null;
+    return Object.fromEntries(Object.entries(d).filter(([k, v]) => !['indice', 'total', '__agente'].includes(k) && JSON.stringify(v) !== JSON.stringify(base[k])));
+  }
+  function juntado(junta, base, llegadas, vencido) {
+    const aj = ajustes(junta), g = nombreOk(aj.guardar_en, 'juntos'), lista = [...llegadas.entries()].sort((a, b) => a[0] - b[0]).map(([, v]) => v), faltan = base.n - lista.length;
+    return { d: { ...base.d, [g]: lista, [g + '_cuantos']: lista.length, [g + '_faltaron']: faltan },
+      resumen: `Juntó ${lista.length} de ${base.n}${faltan ? ` (${faltan === 1 ? (vencido ? '1 no llegó a tiempo' : '1 se cortó en el camino') : `${faltan} ${vencido ? 'no llegaron a tiempo' : 'se cortaron en el camino'}`})` : ''}` };
+  }
+  // Al repartir: si hay un «Juntar» más adelante, marca cada elemento y deja anotado lo de antes y el vencimiento.
+  async function repartir(flujo, def, nodo, datos, d, r) {
+    const L = lotes(datos, d, r), junta = Array.isArray(r.varios) && r.varios.length ? juntaDe(def, nodo.id) : null;
+    if (!junta) return L;
+    const id = randomUUID(), { d: _d, lotes: lt = [], ...marcas } = datos;
+    await almacen.guardar(flujo.id, `j:${id}:base`, { d, n: L.length, junta: junta.id, lotes: lt, marcas });
+    await almacen.encolar({ flujo: flujo.id, org: flujo.org_id, paso: '__juntar', datos: { lote: id, corrida: datos.corrida || null, ...(datos.prueba ? { prueba: true } : {}), ...(datos.borrador ? { borrador: true } : {}) }, en: ahora() + esperaJunta(junta) });
+    return L.map((x, i) => ({ ...x, lotes: [...lt, { id, n: L.length, i }] }));
+  }
+  // ¿Están todos? Si sí (o si se venció la espera), lo reclama uno solo y sigue una corrida con la lista.
+  async function intentarJuntar(flujo, def, id, base, vencido) {
+    const pre = `j:${id}:`, llegadas = new Map(), cortados = new Set();
+    for (const f of await almacen.leerPrefijo(flujo.id, pre)) {
+      let m = f.clave.slice(pre.length).match(/^e:(\d+)$/);
+      if (m) llegadas.set(Number(m[1]), f.valor); else if ((m = f.clave.slice(pre.length).match(/^x:(\d+)$/))) cortados.add(Number(m[1]));
+    }
+    if (!vencido && new Set([...llegadas.keys(), ...cortados]).size < base.n) return false;
+    if (!(await almacen.reclamar(flujo.id, pre + 'listo', ahora()))) return 'otro';        // llegaron dos juntos: lo junta el otro
+    const junta = def.nodos.find((n) => n.id === base.junta), t0 = ahora();
+    if (!junta) { await almacen.borrarPrefijo(flujo.id, pre); return true; }
+    const j = juntado(junta, base, llegadas, vencido), datos = { ...base.marcas, d: j.d, ...(base.lotes.length ? { lotes: base.lotes } : {}) };
+    const n = await seguir(flujo, def, junta.id, 'sigue', datos);
+    await almacen.borrarPrefijo(flujo.id, pre);
+    await almacen.registrar(fila(flujo, null, junta, { corrida: base.marcas.corrida || null, estado: n ? 'ok' : 'fin', ms: ahora() - t0,
+      detalle: { resumen: j.resumen, salida: 'sigue', sombra: flujo.modo !== 'real' || !!base.marcas.prueba || !!base.marcas.sombra, prueba: !!base.marcas.prueba, datos: foto(j.d) } }));
+    if (!n) await terminoRama(flujo, def, datos);
+    return true;
+  }
+  // Un elemento que se cortó (filtro, «fin», falla que sigue sin camino): cuenta como hecho, para no esperarlo de balde.
+  async function terminoRama(flujo, def, datos) {
+    const top = datos?.lotes?.at(-1); if (!top) return;
+    const base = await almacen.leer(flujo.id, `j:${top.id}:base`); if (!base) return;
+    await almacen.guardar(flujo.id, `j:${top.id}:x:${top.i}`, 1);
+    await intentarJuntar(flujo, def, top.id, base, false);
+  }
+  async function llegaAJuntar(flujo, def, t, nodo, datos, d, t0) {
+    const top = datos.lotes.at(-1), base = await almacen.leer(flujo.id, `j:${top.id}:base`);
+    await almacen.cerrar(t.id, 'listo');
+    const reg = (resumen) => almacen.registrar(fila(flujo, t, nodo, { estado: 'ok', ms: ahora() - t0, detalle: { resumen, salida: 'espera', sombra: flujo.modo !== 'real' || !!datos.prueba || !!datos.sombra, prueba: !!datos.prueba, datos: foto(d) } }));
+    if (!base || base.junta !== nodo.id) return reg('Llegó tarde: ya se había juntado sin este');
+    await almacen.guardar(flujo.id, `j:${top.id}:e:${top.i}`, valorDe(base.d, d, ajustes(nodo)));
+    const r = await intentarJuntar(flujo, def, top.id, base, false);
+    if (r !== true) await reg(`Llegó el ${top.i + 1} de ${top.n}${r ? '' : ': espera a los demás'}`);
+  }
   async function seguir(flujo, def, desde, salida, lista, esperar = 0) {
     const sig = siguientes(def, desde, salida);
     for (const datos of Array.isArray(lista) ? lista : [lista]) for (const a of sig) await almacen.encolar({ flujo: flujo.id, org: flujo.org_id, paso: a, datos, en: ahora() + (datos.prueba ? 0 : esperar) * 1000 });
@@ -96,7 +174,13 @@ export function crearMotor({ resolver = resolverDNS, almacen, catalogo, plantill
     try {
       if (t.paso === '__probar') return await probar(flujo, def, t);
       if (t.paso === '__desde') return await probarDesde(flujo, def, t);
+      if (t.paso === '__juntar') {                                   // venció la espera de un «Juntar»: sigue con los que llegaron
+        const base = await almacen.leer(flujo.id, `j:${datos.lote}:base`);
+        if (base) await intentarJuntar(flujo, def, datos.lote, base, true);
+        return almacen.cerrar(t.id, 'listo');
+      }
       nodo = def.nodos.find((n) => n.id === t.paso);
+      if (nodo?.bloque === JUNTAR && datos.lotes?.length) return await llegaAJuntar(flujo, def, t, nodo, datos, d, t0);
       const { impl, campos } = await implDe(nodo);
       if (!impl?.correr) throw falla(nodo ? `bloque desconocido: ${nodo.bloque}` : `el paso «${t.paso}» ya no está en el dibujo`);
       ctx = await contexto(flujo, datos.prueba, datos.sombra);
@@ -113,8 +197,9 @@ export function crearMotor({ resolver = resolverDNS, almacen, catalogo, plantill
       }
       if (datos.prueba && r.esperar) r.resumen += ' · en la prueba no espera';
       const { aprobado, ...resto } = datos;
-      const n = salida === 'fin' ? 0 : await seguir(flujo, def, nodo.id, salida, lotes(resto, d, r), r.esperar);
+      const n = salida === 'fin' ? 0 : await seguir(flujo, def, nodo.id, salida, await repartir(flujo, def, nodo, resto, d, r), r.esperar);
       await almacen.cerrar(t.id, 'listo');
+      if (!n && resto.lotes?.length) await terminoRama(flujo, def, resto);
       if (r.privado) return;
       await almacen.registrar(fila(flujo, t, nodo, { estado: n ? 'ok' : 'fin', ms: ahora() - t0, gasto_usd: ctx.gasto,
         detalle: { resumen: r.resumen || '', salida, efectos: ctx.efectos, sombra: ctx.sombra, prueba: ctx.prueba, ...(r.usadas ? { usadas: r.usadas } : {}), ...(aprobado ? { aprobado: true } : {}), datos: foto(d) } }));
@@ -126,6 +211,7 @@ export function crearMotor({ resolver = resolverDNS, almacen, catalogo, plantill
         const err = { paso: nodo.nombre || nodo.id, mensaje: msg }, { aprobado, ...resto } = datos;
         const n = await seguir(flujo, def, nodo.id, pol.si === 'error' ? 'error' : 'sigue', { ...resto, d: { ...d, error: err } });
         await almacen.cerrar(t.id, 'listo', msg);
+        if (!n && resto.lotes?.length) await terminoRama(flujo, def, resto);
         return almacen.registrar(fila(flujo, t, nodo, { estado: n ? 'ok' : 'fin', ms: ahora() - t0, gasto_usd: ctx?.gasto || 0,
           detalle: { resumen: `Falló («${msg.slice(0, 120)}») y sigue ${pol.si === 'error' ? 'por «Si falla»' : 'igual'}`, salida: pol.si === 'error' ? 'error' : 'sigue', fallo: true, intento: t.intentos, sombra: ctx?.sombra, prueba: !!datos.prueba, efectos: ctx?.efectos, datos: foto(d) } }));
       }
@@ -134,6 +220,7 @@ export function crearMotor({ resolver = resolverDNS, almacen, catalogo, plantill
         detalle: { error: msg, pista: pista(msg), intento: t.intentos, de: pol.esperas.length + 1, final, sombra: ctx?.sombra, prueba: !!datos.prueba, datos: foto(d) } }));
       log(`[${flujo.nombre || flujo.id}/${t.paso}] error (intento ${t.intentos}): ${msg}`);
       if (final && !datos.prueba) await fallo(flujo, def, nodo, msg, datos.corrida);
+      if (final && datos.lotes?.length) await terminoRama(flujo, def, datos).catch((e2) => log('juntar: ' + e2.message));
     }
   }
 
@@ -223,11 +310,28 @@ export function crearMotor({ resolver = resolverDNS, almacen, catalogo, plantill
   // Corre el dibujo en línea, sin cola: para los pedidos que esperan respuesta y para probar desde un paso.
   // No espera (las esperas se saltean) ni pide aprobaciones (eso es un error acá). Las fallas siguen la política de cada paso.
   async function enLinea(flujo, def, inicio, { prueba = false, corrida = randomUUID(), trabajo = null, nivel = 0 } = {}) {
-    const t0 = ahora(), cola = [...inicio], hechos = [];
+    const t0 = ahora(), cola = [...inicio], hechos = [], J = new Map();
     let respuesta = null, ctx = null, pasos = 0;
-    while (cola.length) {
-      const { paso, d } = cola.shift(), nodo = def.nodos.find((n) => n.id === paso), t1 = ahora();
+    // «Juntar» en línea: lo mismo que con la cola, pero en memoria (todo corre acá, uno detrás de otro).
+    const juntarAca = async (id, vencido) => {
+      const x = J.get(id); if (!x || x.listo || (!vencido && new Set([...x.e.keys(), ...x.x]).size < x.base.n)) return;
+      x.listo = true;
+      const junta = def.nodos.find((n) => n.id === x.base.junta), j = juntado(junta, x.base, x.e, vencido), sig = siguientes(def, junta.id, 'sigue');
+      for (const a of sig) cola.push({ paso: a, d: structuredClone(j.d), lotes: x.base.lotes });
+      hechos.push({ nodo: junta.id, salida: 'sigue' });
+      await almacen.registrar(fila(flujo, trabajo, junta, { corrida, estado: sig.length ? 'ok' : 'fin', detalle: { resumen: j.resumen, salida: 'sigue', sombra: flujo.modo !== 'real' || prueba, prueba, enLinea: true, datos: foto(j.d) } }));
+      if (!sig.length) await cortadoAca(x.base.lotes);
+    };
+    const cortadoAca = async (lt) => { const top = lt?.at(-1); if (top && J.has(top.id)) { J.get(top.id).x.add(top.i); await juntarAca(top.id, false); } };
+    while (cola.length || [...J.values()].some((x) => !x.listo)) {
+      if (!cola.length) { await juntarAca([...J.entries()].find(([, x]) => !x.listo)[0], true); continue; }   // se cortó alguno sin avisar: sigue con lo que hay
+      const { paso, d, lotes: lt } = cola.shift(), nodo = def.nodos.find((n) => n.id === paso), t1 = ahora();
       if (++pasos > EN_LINEA.pasos || ahora() - t0 > EN_LINEA.ms) { hechos.push({ nodo: paso, error: 'se pasó del tope de pasos o de tiempo' }); break; }
+      if (nodo?.bloque === JUNTAR && lt?.length && J.has(lt.at(-1).id)) {
+        const top = lt.at(-1), x = J.get(top.id);
+        if (!x.listo) { x.e.set(top.i, valorDe(x.base.d, d, ajustes(nodo))); hechos.push({ nodo: nodo.id, salida: 'espera' }); await juntarAca(top.id, false); }
+        continue;
+      }
       ctx = await contexto(flujo, prueba);
       if (!respuesta) ctx.responder = (x) => { respuesta ??= x; };
       try {
@@ -236,9 +340,11 @@ export function crearMotor({ resolver = resolverDNS, almacen, catalogo, plantill
         const r = (await impl.correr(ctx, d, ajustes(nodo, campos))) || {}, salida = r.salida || 'sigue';
         if (r.espera) throw falla('acá no se puede esperar una aprobación: la app está esperando la respuesta');
         if (r.llamar) r.resumen = await llamar(flujo, ctx, r.llamar, { prueba, nivel });
-        const sig = salida === 'fin' ? [] : siguientes(def, nodo.id, salida);
-        for (const lote of lotes({}, d, r)) for (const a of sig) cola.push({ paso: a, d: structuredClone(lote.d) });
+        const sig = salida === 'fin' ? [] : siguientes(def, nodo.id, salida), L = lotes({}, d, r), junta = sig.length && Array.isArray(r.varios) && r.varios.length ? juntaDe(def, nodo.id) : null;
+        if (junta) { const id = randomUUID(); J.set(id, { base: { d: structuredClone(d), n: L.length, junta: junta.id, lotes: lt || [] }, e: new Map(), x: new Set(), listo: false }); L.forEach((x, i) => (x.lotes = [...(lt || []), { id, n: L.length, i }])); }
+        for (const lote of L) for (const a of sig) cola.push({ paso: a, d: structuredClone(lote.d), lotes: lote.lotes || lt });
         hechos.push({ nodo: nodo.id, salida });
+        if (!sig.length) await cortadoAca(lt);
         if (!r.privado) await almacen.registrar(fila(flujo, trabajo, nodo, { corrida, estado: sig.length ? 'ok' : 'fin', ms: ahora() - t1, gasto_usd: ctx.gasto,
           detalle: { resumen: (r.resumen || '') + (r.esperar ? ' · en línea no espera' : ''), salida, efectos: ctx.efectos, sombra: ctx.sombra, prueba, enLinea: true, datos: foto(d) } }));
       } catch (e) {
@@ -247,7 +353,9 @@ export function crearMotor({ resolver = resolverDNS, almacen, catalogo, plantill
         await almacen.registrar(fila(flujo, trabajo, nodo, { corrida, estado: pol.si === 'reintentar' ? 'error' : 'ok', ms: ahora() - t1, gasto_usd: ctx?.gasto || 0,
           detalle: { ...(pol.si === 'reintentar' ? { error: msg, pista: pista(msg), final: true } : { resumen: `Falló («${msg.slice(0, 120)}») y sigue`, fallo: true }), sombra: ctx?.sombra, prueba, enLinea: true, datos: foto(d) } }));
         if (pol.si === 'reintentar' || !nodo) { if (!prueba) await fallo(flujo, def, nodo, msg, corrida); break; }
-        for (const a of siguientes(def, nodo.id, pol.si === 'error' ? 'error' : 'sigue')) cola.push({ paso: a, d: { ...d, error: { paso: nodo.nombre || nodo.id, mensaje: msg } } });
+        const sig2 = siguientes(def, nodo.id, pol.si === 'error' ? 'error' : 'sigue');
+        for (const a of sig2) cola.push({ paso: a, d: { ...d, error: { paso: nodo.nombre || nodo.id, mensaje: msg } }, lotes: lt });
+        if (!sig2.length) await cortadoAca(lt);
       }
     }
     return { respuesta, hechos, corrida };
