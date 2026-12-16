@@ -644,6 +644,7 @@ import('/ondi/rack3d.js?v=1').then(function (R) { return R.montar($('fibra'), { 
   .then(function () { var g = $('globo'); if (g) setTimeout(function () { g.classList.add('on'); }, 1200); }).catch(function (e) { console.warn(e); });
 })();
 </script>
+<script src="/descargas.js?v=6" defer></script>
 <script>
 (function(){
   // Ondi web v7: la historia sobre el motor común (escena «ondi-web», un parque inventado). Reemplaza al guion de la maqueta vieja; el resto de la página
@@ -823,6 +824,5 @@ import('/ondi/rack3d.js?v=1').then(function (R) { return R.montar($('fibra'), { 
 })();
 </script>
 <script>/* idioma: el selector del pie se arma con los idiomas que ofrece la página */(function(){var s=document.querySelector('.fidioma'),I=window.idiomas;if(!s||!I){if(s)s.parentNode.remove();return}s.innerHTML=I.lista.map(function(x){return '<option value="'+x[0]+'" lang="'+x[0]+'">'+x[1]+'</option>'}).join('');s.value=I.actual();s.onchange=function(){I.cambiar(s.value)}})()</script>
-<script src="/descargas.js?v=6" defer></script>
 </body>
 </html>
