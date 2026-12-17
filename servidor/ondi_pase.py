@@ -24,7 +24,7 @@ s = s.replace(m.group(0), "const MOTOR = '../../motor/?app=ondi&v=" + m.group(1)
 rep('</body>', "<script>if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});</script>\n</body>")
 if '/beta/' in s.replace('../../olumi/beta/', ''): sys.exit('Quedó una ruta a una beta')
 (R / 'app/index.html').write_text(s, encoding='utf8')
-for f in ('red.js', 'elegir.js'): shutil.copyfile(R / 'beta' / f, R / 'app' / f)
+for f in ('red.js', 'elegir.js', 'nativo.js'): shutil.copyfile(R / 'beta' / f, R / 'app' / f)   # nativo.js: el puente con el widget del iPhone (16/12); en el navegador no hace nada
 # diseño «hilo» (15/12, apagado de fábrica): index.html los pide aunque esté apagado. hilo.js toma los íconos de motor/beta/iconos.js y el asistente de /asistente.js
 for f in ('hilo.js', 'hilo.css'):
     if (R / 'beta' / f).exists():
@@ -40,6 +40,7 @@ if (R / 'beta/herramientas.js').exists():
 elif (R / 'app/herramientas.js').exists():
     (R / 'app/herramientas.js').unlink()
 shutil.copytree(R / 'beta/i18n', R / 'app/i18n', dirs_exist_ok=True)  # diccionarios de idiomas.js
+shutil.copytree(R / 'beta/escenas', R / 'app/escenas', dirs_exist_ok=True)  # la demostración del parque lee escenas/sim-parque.json al lado de la app (faltaba: en la oficial la simulación del parque fallaba)
 sw = (R / 'app/sw.js').read_text(encoding='utf8'); sw, k = re.subn(r"const CACHE = 'ondi-app-v\d+'", "const CACHE = 'ondi-app-v%d'" % n, sw)
 if k != 1: sys.exit('No encontré la caché en sw.js')
 (R / 'app/sw.js').write_text(sw, encoding='utf8')

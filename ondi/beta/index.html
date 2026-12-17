@@ -2452,5 +2452,6 @@ Object.assign(window.__ondiApp, { staff, editor, admin, vigila, linksOf, resumen
 render = (o => function () { const r = o.apply(this, arguments); try { if (window.ondiHilo) window.ondiHilo.pintado(); } catch (e) { tecnico('hilo', e); } return r; })(render);
 })();
 </script>
+<script src="nativo.js?v=1"></script>
 </body>
 </html>
