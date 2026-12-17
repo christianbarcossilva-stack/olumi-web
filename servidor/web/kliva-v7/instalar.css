@@ -41,4 +41,3 @@
 @media (max-width: 1239px) { .tabs { gap: 0; } .tabs a { padding: 8px 10px; font-size: 14.5px; } }
 @media (max-width: 1079px) { .tabs { display: none; } .top .right { margin-left: auto; } }
 /* placas en una columna (hasta 600 px): el nombre del sistema siempre al lado de su logo, aunque los requisitos sean largos (el de Windows bajaba abajo del logo) */
-@media (max-width: 600px) { .inst-dl.utdl .utdl-nom { flex: 1 1 0; min-width: 0; } }

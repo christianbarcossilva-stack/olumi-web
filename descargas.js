@@ -341,7 +341,7 @@
 .utdl.utdl-claro .utdl-placa.esta .utdl-acc a{background:var(--a);color:var(--ai)}
 .utdl.utdl-claro .utdl-proc{background:rgba(16,19,23,.05);box-shadow:inset 0 0 0 1px rgba(16,19,23,.12)}.utdl.utdl-claro .utdl-proc button[aria-checked=true]{background:#fff;box-shadow:0 1px 3px rgba(16,19,23,.18)}
 @media (max-width:1100px) and (min-width:601px){.utdl .utdl-placas{gap:10px}.utdl .utdl-placa{padding:16px 14px 14px}}
-@media (max-width:600px){.utdl .utdl-placas{grid-template-columns:1fr;gap:12px}.utdl .utdl-placa{min-height:0;flex-direction:row;flex-wrap:wrap;align-items:center}.utdl .utdl-acc{width:100%}}
+@media (max-width:600px){.utdl .utdl-placas{grid-template-columns:1fr;gap:12px}.utdl .utdl-placa{min-height:0;flex-direction:row;flex-wrap:wrap;align-items:center}.utdl .utdl-nom{flex:1 1 0;min-width:0}.utdl .utdl-acc{width:100%}}
 @media (prefers-reduced-motion:reduce){.utdl .utdl-placa{transform:none!important;transition:none}}
 
 `;
@@ -482,7 +482,7 @@
     repintar(); versiones();
     // claro u oscuro: cuando la página cambia de tema (atributo o clase en <html>/<body>, o el del sistema)
     if (document.querySelector('[data-placas]')) { const mo = new MutationObserver(() => { tono(); setTimeout(tono, 450); });
-      [document.documentElement, document.body].forEach(n => n && mo.observe(n, { attributes: true, attributeFilter: ['class', 'data-tema', 'data-theme', 'style'] }));
+      [document.documentElement, document.body].forEach(n => n && mo.observe(n, { attributes: true, attributeFilter: ['class', 'data-tema', 'data-theme', 'data-mode', 'style'] }));
       matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => setTimeout(tono, 50)); }
   }
   window.utDescargas = { catalogo: CAT, detectar, pintar, repintar, tono };

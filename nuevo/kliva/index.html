@@ -322,7 +322,6 @@ footer { border-top: 1px solid var(--line); padding: 44px 0 56px; color: var(--m
 @media (max-width: 1239px) { .tabs { gap: 0; } .tabs a { padding: 8px 10px; font-size: 14.5px; } }
 @media (max-width: 1079px) { .tabs { display: none; } .top .right { margin-left: auto; } }
 /* placas en una columna (hasta 600 px): el nombre del sistema siempre al lado de su logo, aunque los requisitos sean largos (el de Windows bajaba abajo del logo) */
-@media (max-width: 600px) { .inst-dl.utdl .utdl-nom { flex: 1 1 0; min-width: 0; } }
 
 @media (max-width: 899px) {
   body { font-size: 16px; }
@@ -882,7 +881,7 @@ footer { border-top: 1px solid var(--line); padding: 44px 0 56px; color: var(--m
   else { t = 99; dibujar(); }
   if ('ResizeObserver' in window) new ResizeObserver(re).observe(sec); else addEventListener('resize', re);
   // día o noche: se vuelve a dibujar el plano y las placas de descarga cambian de vidrio (descargas.js mira data-tema y data-theme; Kliva usa data-mode)
-  new MutationObserver(() => { if (!raf) dibujar(); if (window.utDescargas) utDescargas.tono(); }).observe(R, { attributes: true, attributeFilter: ['data-mode'] });
+  new MutationObserver(() => { if (!raf) dibujar(); }).observe(R, { attributes: true, attributeFilter: ['data-mode'] });
 })();
 </script>
 <script src="/descargas.js?v=7" defer></script>

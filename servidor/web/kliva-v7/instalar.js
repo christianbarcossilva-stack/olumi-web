@@ -96,5 +96,5 @@
   else { t = 99; dibujar(); }
   if ('ResizeObserver' in window) new ResizeObserver(re).observe(sec); else addEventListener('resize', re);
   // día o noche: se vuelve a dibujar el plano y las placas de descarga cambian de vidrio (descargas.js mira data-tema y data-theme; Kliva usa data-mode)
-  new MutationObserver(() => { if (!raf) dibujar(); if (window.utDescargas) utDescargas.tono(); }).observe(R, { attributes: true, attributeFilter: ['data-mode'] });
+  new MutationObserver(() => { if (!raf) dibujar(); }).observe(R, { attributes: true, attributeFilter: ['data-mode'] });
 })();
