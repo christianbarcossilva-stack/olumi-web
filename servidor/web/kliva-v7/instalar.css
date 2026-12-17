@@ -1,0 +1,44 @@
+/* ===== Instalar (vista previa 17/12) · las placas de descarga y la planta en plano =====
+   Christian 17/12 08:55, después del rediseño de Ondi Scanner: «pasar el diseño al resto de apps, con el diseño de cada página».
+   Detrás de las placas, la planta dibujada en plano (paredes, puertas con su lector). Cuando la sección entra a la pantalla, el alta de Lucía sale del
+   servidor por los cables, llega a cada lector, el lector se pone verde y la puerta se abre: «una ficha, todas las puertas», lo mismo que cuenta la
+   historia de arriba. Nada pasa por encima del texto; con «reducir movimiento» queda el plano ya habilitado, quieto. */
+.inst { position: relative; overflow: hidden; isolation: isolate; }
+.inst::before { content: ''; position: absolute; inset: 0; z-index: -2; pointer-events: none;
+  background: radial-gradient(44% 56% at 80% 48%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 70%), radial-gradient(36% 46% at 8% 96%, color-mix(in srgb, var(--pass) 9%, transparent), transparent 70%); }
+.inst .plano { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(180deg, transparent, #000 14%, #000 86%, transparent); }
+.inst-g { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 340px); gap: clamp(40px, 6vw, 96px); align-items: center; }
+.inst .head { margin-bottom: 30px; }
+.inst-dl { --dl-fd: var(--text); max-width: 640px; }
+.inst-dl.utdl .utdl-alt a { color: var(--accent-ink); text-decoration-color: color-mix(in srgb, var(--accent-ink) 40%, transparent); }
+/* el servidor: la misma tarjeta de vidrio que la de «Pasadas de hoy» de la portada */
+.srv { padding: 20px 22px 18px; display: grid; gap: 14px; }
+.srv-cab { display: flex; align-items: center; gap: 12px; }
+.srv-cab img { width: 40px; height: 40px; border-radius: 22%; flex: none; }
+.srv-cab span { min-width: 0; flex: 1; }
+.srv-cab b { display: block; font-size: 17px; letter-spacing: -.01em; line-height: 1.2; }
+.srv-cab small { display: block; color: var(--muted); font-size: 13px; line-height: 1.3; }
+.srv-cab em { display: inline-flex; align-items: center; gap: 6px; font-style: normal; font-size: 12.5px; font-weight: 600; color: var(--pass); white-space: nowrap; }
+.srv-cab em i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 3px color-mix(in srgb, var(--pass) 22%, transparent); }
+.srv-que { color: var(--muted); font-size: 13px; font-weight: 500; border-top: 1px solid var(--line); padding-top: 14px; }
+.srv-n { display: flex; align-items: baseline; gap: 10px; margin-top: -8px; }
+.srv-n b { font-size: 54px; font-weight: 300; letter-spacing: -.04em; line-height: 1.05; font-variant-numeric: tabular-nums; min-width: 1.3ch; }
+.srv-n span { color: var(--muted); font-size: 15px; }
+.srv-m { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.srv-m li { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 7px 0; border-top: 1px solid var(--line); font-size: 14.5px; }
+.srv-m li b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.srv-m li small { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.srv-m li i { width: 16px; height: 16px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--muted) 55%, transparent); display: grid; place-items: center; transition: background .3s, box-shadow .3s; }
+.srv-m li i svg { width: 11px; height: 11px; fill: none; stroke: var(--bg); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transform: scale(.4); transition: opacity .25s, transform .35s cubic-bezier(.2, 1.6, .4, 1); }
+.srv-m li.ok i { background: var(--pass); box-shadow: none; }
+.srv-m li.ok i svg { opacity: 1; transform: none; }
+@media (max-width: 980px) { .inst-g { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 980px) and (min-width: 640px) { .srv { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 36px; grid-template-rows: auto auto 1fr; align-items: start; } .srv-m { grid-column: 2; grid-row: 1 / span 3; } .srv-que { border-top: 0; padding-top: 4px; } }
+@media (prefers-reduced-motion: reduce) { .srv-m li i, .srv-m li i svg { transition: none; } }
+/* la barra con «Descargar»: las secciones no se parten en dos renglones (ya pasaba en la pública entre 900 y 1099 px); si no entran, se esconden como en la tablet */
+.tabs a { white-space: nowrap; }
+@media (max-width: 1239px) { .tabs { gap: 0; } .tabs a { padding: 8px 10px; font-size: 14.5px; } }
+@media (max-width: 1079px) { .tabs { display: none; } .top .right { margin-left: auto; } }
+/* placas en una columna (hasta 600 px): el nombre del sistema siempre al lado de su logo, aunque los requisitos sean largos (el de Windows bajaba abajo del logo) */
+@media (max-width: 600px) { .inst-dl.utdl .utdl-nom { flex: 1 1 0; min-width: 0; } }

@@ -8,7 +8,7 @@ escena en escena con el scroll, la hora del día funde de una a otra y abajo va 
 un teléfono) muestra lo mismo que pasa en la planta: es la misma historia que ya contaba la web anterior, capítulo por capítulo, con los mismos textos.
 
 **Es la página pública desde el 26/11** (`unitytech.uy/kliva/`): Christian la vio en la vista previa y dio el OK («ya podés pasar todo a la página oficial»).
-`/nuevo/kliva/` quedó redirigiendo a la pública.
+`/nuevo/kliva/` quedó redirigiendo a la pública hasta el 17/12; desde ese día vuelve a tener la vista previa (la sección «Instalar», ver abajo).
 
 ## Piezas
 
@@ -19,6 +19,7 @@ un teléfono) muestra lo mismo que pasa en la planta: es la misma historia que y
 | `v7.js` | El guion: cámara, camino de Lucía, puertas, camión, horas, chapitas, riel, teléfono |
 | `escena.mjs` | Escribe la planta: `motor/escenas/kliva-web-v7.json` (edificio de 30 × 15 m con sus puertas con control de acceso) |
 | `construir.mjs` | Arma la página a partir de la pública (v6) y de estas piezas |
+| `instalar.html`, `instalar.css`, `instalar.js` | **Vista previa (17/12)**: la sección «Instalala en tu servidor» con las placas de descarga de vidrio (`/descargas.js`, `data-placas`) y la planta en plano detrás (ver abajo) |
 | `base-v6.html` | Copia de la página pública del 26/11 (la v6). Se usa de base cuando la pública ya sea la v7 |
 | `prueba/` | `web.mjs` (recorre y saca fotos), `tanda.sh` (todas las plataformas), `resto.mjs` (sin 3D, secciones, reducir movimiento), `toma.mjs` (probar tomas de cámara), `foto.mjs` (las fotos de respaldo) |
 
@@ -86,3 +87,16 @@ Christian: «las web noto que cargan un poco lento». La maqueta pesa ~2,5 MB y 
 - **En la compu** la maqueta se abre sola cuando la página terminó de cargar y el navegador está libre (`despues()` en `v7.js`).
 - **En el teléfono** (hasta 860 px y dedo) se abre al tocar «Ver en 3D» (`.ver3d`, en el lugar del cartel «Armando…»): medido con CPU de celular, la maqueta dejaba la página trabada unos 8 s de los primeros 15.
 - Las letras salen de `/letras/` (ya no de Google), declaradas en la misma página.
+
+## Instalar: placas de descarga y la planta en plano (17/12, vista previa)
+Christian, 17/12 08:55, después del rediseño de Ondi Scanner: «si podés pasar el diseño al resto de apps para que las armen con el diseño de cada página».
+- Sección nueva `#instalar` entre «Tus datos» y «Preguntas», con «Descargar» en la barra y en el pie. Las placas son las del componente común
+  (`data-placas`, violeta de Kliva con letra `#1E1F23`, `?v=7`); como Kliva ya tiene instaladores (0.6.0), cada placa baja el suyo y queda a mano
+  «¿Preferís que lo instalemos nosotros? Pedir la instalación».
+- **El fondo** es la planta dibujada en plano (paredes, puertas y su lector). Al llegar a la sección, el alta de Lucía sale del servidor (la tarjeta de
+  vidrio de la derecha) por los cables, cada lector se pone verde y su puerta se abre; la tarjeta cuenta los equipos y tilda cada marca. Las marcas son
+  las que hoy reciben personas (Hikvision, Dahua, Intelbras, Control iD y los relojes ZKTeco). Nada encima del texto, DPR ≤ 2, una sola vez; con
+  «reducir movimiento», la planta ya habilitada y quieta.
+- Kliva usa `data-mode` para día y noche y `descargas.js` mira `data-tema`/`data-theme`: `instalar.js` le avisa (`utDescargas.tono()`) al cambiar.
+- **Solo se arma en la vista previa** (`construir.mjs … previa`). Cuando Christian dé el OK: `INSTALAR=1 node construir.mjs ../../../kliva/index.html`
+  (y después sacar la condición en `construir.mjs`).
