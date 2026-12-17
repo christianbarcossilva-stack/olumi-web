@@ -56,18 +56,36 @@ main>section{padding-block:clamp(40px,6vw,84px)}
 .tabla tr.tuyo-f td{background:color-mix(in srgb,var(--acc) 9%,transparent)}
 .tabla .tn{color:var(--faint);font-size:13px}
 @media (max-width:720px){.tabla thead{display:none}.tabla,.tabla tbody,.tabla tr,.tabla td{display:block;width:100%}.tabla tr{padding:12px 0;border-bottom:1px solid var(--line)}.tabla td{border:0;padding:2px 0}.tabla td.n{display:inline-block;width:auto;margin-right:14px}}
-/* beta 17/12: la fibra de la familia detrás del título (ver su guion, abajo) y las placas de vidrio en cada programa, como en Ondi Scanner */
+/* 17/12: la fibra de la familia detrás del título (ver su guion, abajo) y las placas de vidrio en cada programa, como en Ondi Scanner */
 .dtop{isolation:isolate}
 .dtop::before{z-index:-2}
 .dtop .fibra{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 @media (max-width:900px){.dtop{padding-bottom:136px!important}}
 .prog [data-descargas]{--dl-fd:var(--fd);position:relative}
-.vprev{position:fixed;z-index:60;left:20px;bottom:calc(20px + env(safe-area-inset-bottom,0px));margin:0;padding:7px 13px;border-radius:999px;background:rgba(10,10,12,.78);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.12);color:#a1a1a6;font:600 12.5px var(--fb);pointer-events:none}
-@media (max-width:760px){.vprev{position:absolute;top:58px;bottom:auto;left:auto;right:14px;font-size:11.5px;padding:6px 11px}}
 .ayuda{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
 .ayuda article{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px 24px}
 .ayuda h3{font-size:20px;margin-bottom:8px}.ayuda p{margin:0;color:var(--muted);font-size:15.5px}
 @media (max-width:860px){.ayuda{grid-template-columns:minmax(0,1fr)}}
+/* beta 17/12 noche («que cada una le ponga su toque de marca, quiero que me sorprendan»): cada programa con su fibra hasta su placa (ver «el tendido»,
+   en el guion de la fibra). El vidrio de cada placa toma un tinte de su programa; al tocar «Descargar», la luz baja por la fibra de ese programa desde
+   arriba (el distribuidor del título), llega a su placa, llena el borde por los dos lados y la placa queda conectada, con la fibra tendida. */
+.prog .tendido{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#olumi .utdl-placa{--b:255,228,168}
+#ondi .utdl-placa,#integrador .utdl-placa{--b:178,234,248}
+#scanner .utdl-placa,#camaras .utdl-placa,#wifi .utdl-placa{--b:182,204,255}
+#kliva .utdl-placa{--b:214,202,255}
+@property --dl-p{syntax:'<angle>';inherits:false;initial-value:180deg}
+.prog .utdl-placa.dl-luz::after{padding:1.5px;--dl-o:0deg;background:conic-gradient(from var(--dl-o),var(--fc) 0 var(--dl-p),transparent var(--dl-p) calc(360deg - var(--dl-p)),var(--fc) calc(360deg - var(--dl-p)));animation:dl-llena .75s cubic-bezier(.3,0,.2,1) both,dl-asienta 1.2s 1.1s ease both}
+.prog .utdl-placa.dl-luz.dl-der::after{--dl-o:90deg}
+@keyframes dl-llena{from{--dl-p:0deg}to{--dl-p:180deg}}
+@keyframes dl-asienta{to{opacity:.5}}
+.prog .utdl .utdl-placa.dl-luz{box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -12px 24px -18px rgba(0,0,0,.6),0 0 0 1px color-mix(in srgb,var(--fc) 30%,transparent),0 30px 60px -26px color-mix(in srgb,var(--fc) 60%,transparent),0 0 46px -14px color-mix(in srgb,var(--fc) 70%,transparent)}
+@media (prefers-reduced-motion:reduce){.prog .utdl-placa.dl-luz::after{animation:none;opacity:.5}
+  /* con «reducir movimiento» la placa no se inclina pero quedaba en 3D a medias (perspectiva del grupo, hijos con translateZ y el vidrio): Chrome le
+     daba el toque a la placa y no al botón, y «Descargar» no respondía (pasa también en la pública). Sin perspectiva, el botón recibe el toque. */
+  .prog .utdl .utdl-placas{perspective:none}}
+.vprev{position:fixed;z-index:60;left:20px;bottom:calc(20px + env(safe-area-inset-bottom,0px));margin:0;padding:7px 13px;border-radius:999px;background:rgba(10,10,12,.78);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.12);color:#a1a1a6;font:600 12.5px var(--fb);pointer-events:none}
+@media (max-width:760px){.vprev{position:absolute;top:58px;bottom:auto;left:auto;right:14px;font-size:11.5px;padding:6px 11px}}
 </style>
 </head>
 <body>
@@ -224,7 +242,7 @@ addEventListener('DOMContentLoaded', function () {
 });
 </script>
 <script>
-/* la fibra de la familia (beta 17/12). «Del cable al software»: un cable de doce pelos entra por la derecha, se abre y cada pelo llega a su puerto
+/* la fibra de la familia (17/12). «Del cable al software»: un cable de doce pelos entra por la derecha, se abre y cada pelo llega a su puerto
    del distribuidor, como en una obra de Phitel. Los colores son los del código de la fibra (TIA-598): el naranja de Unity Tech, el amarillo de Olumi,
    el aqua de Ondi, el azul de las herramientas y el violeta de Kliva ya son cinco de esos doce, y esos cinco quedan prendidos. Al abrir la página la luz
    recorre el cable una vez; al pasar por el nombre de un programa (los botones de abajo del título), vuelve a pasar por el suyo.
@@ -312,6 +330,67 @@ addEventListener('DOMContentLoaded', function () {
   var rT = 0, re = function () { clearTimeout(rT); rT = setTimeout(function () { sembrar(); if (!raf) dibujar(T); }, 120); };
   if ('ResizeObserver' in window) new ResizeObserver(re).observe(top); else addEventListener('resize', re);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(re);
+
+  /* el tendido (beta 17/12 noche): al tocar «Descargar», la luz baja por la fibra de ese programa hasta su placa. La fibra entra por arriba de la
+     tarjeta (de donde viene el distribuidor), baja por el margen derecho y llega a la placa por arriba (o por el costado, si las placas van una
+     abajo de otra). Llega, llena el borde de la placa por los dos lados y la fibra queda tendida. Va detrás de todo: nunca pisa letras. */
+  var TEN = {};
+  function ruta(art, so) {
+    var pl = art.querySelector('.utdl-placa[data-so="' + so + '"]') || art.querySelector('.utdl-placa'); if (!pl) return null;
+    var a = art.getBoundingClientRect(), b = pl.getBoundingClientRect(), d = pl.parentNode.getBoundingClientRect(), pad = parseFloat(getComputedStyle(art).paddingRight) || 26;
+    var x = function (v) { return v - a.left; }, y = function (v) { return v - a.top; }, xg = a.width - pad / 2, V;
+    var pila = b.width > d.width * .8;   // las placas una abajo de otra: entra por el costado
+    if (pila) { var yc = y(b.top + b.height / 2); V = [[xg, 0], [xg, yc], [x(b.right), yc]]; }
+    else { var xc = x(b.left + b.width / 2), yh = y(b.top) - (y(b.top) > 90 ? 22 : Math.max(14, y(b.top) / 2)); V = [[xg, 0], [xg, yh], [xc, yh], [xc, y(b.top)]]; }
+    // las curvas de la fibra: cada codo es un cuarto de círculo (la fibra no se dobla en ángulo)
+    var P = [V[0]];
+    for (var j = 1; j < V.length - 1; j++) {
+      var A = V[j - 1], B = V[j], C = V[j + 1], la = Math.hypot(B[0] - A[0], B[1] - A[1]), lc = Math.hypot(C[0] - B[0], C[1] - B[1]), r = Math.min(14, la / 2, lc / 2);
+      var u1 = [(A[0] - B[0]) / la, (A[1] - B[1]) / la], u2 = [(C[0] - B[0]) / lc, (C[1] - B[1]) / lc];
+      for (var n = 0; n <= 8; n++) { var tt = n / 8, s1 = [B[0] + u1[0] * r, B[1] + u1[1] * r], s2 = [B[0] + u2[0] * r, B[1] + u2[1] * r];
+        P.push([(1 - tt) * (1 - tt) * s1[0] + 2 * (1 - tt) * tt * B[0] + tt * tt * s2[0], (1 - tt) * (1 - tt) * s1[1] + 2 * (1 - tt) * tt * B[1] + tt * tt * s2[1]]); }
+    }
+    P.push(V[V.length - 1]);
+    var L = [0]; for (var k = 1; k < P.length; k++) L.push(L[k - 1] + Math.hypot(P[k][0] - P[k - 1][0], P[k][1] - P[k - 1][1]));
+    return { P: P, L: L, pl: pl, pila: pila, w: a.width, h: a.height };
+  }
+  function punto(R, l) { for (var k = 1; k < R.P.length; k++) if (R.L[k] >= l || k === R.P.length - 1) { var a = R.P[k - 1], b = R.P[k], q = Math.min(1, (l - R.L[k - 1]) / (R.L[k] - R.L[k - 1] || 1)); return [a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q]; } }
+  function trecho(g2, R, desde, hasta) {   // como prefijo(), sobre la ruta de una tarjeta y entre dos largos; devuelve la punta
+    var p = punto(R, desde); g2.moveTo(p[0], p[1]);
+    for (var k = 1; k < R.P.length; k++) if (R.L[k] > desde && R.L[k] < hasta) g2.lineTo(R.P[k][0], R.P[k][1]);
+    p = punto(R, hasta); g2.lineTo(p[0], p[1]); return p;
+  }
+  function pintar(T, u) {   // u: cuánto recorrió la luz (0 a 1); 1 = tendida
+    var R = T.R, g2 = T.g, total = R.L[R.L.length - 1], hasta = total * u, dpr = Math.min(2, devicePixelRatio || 1);
+    if (T.cv.width !== Math.round(R.w * dpr) || T.cv.height !== Math.round(R.h * dpr)) { T.cv.width = Math.round(R.w * dpr); T.cv.height = Math.round(R.h * dpr); }
+    g2.setTransform(dpr, 0, 0, dpr, 0, 0); g2.clearRect(0, 0, R.w, R.h); g2.lineCap = 'round'; g2.lineJoin = 'round';
+    g2.strokeStyle = T.col; g2.lineWidth = 1.6; g2.globalAlpha = u < 1 ? .7 : .42; g2.shadowColor = T.col; g2.shadowBlur = 8; g2.beginPath(); var p = trecho(g2, R, 0, hasta); g2.stroke();
+    if (u < 1) {   // la cola de la luz y la punta
+      g2.globalAlpha = 1; g2.lineWidth = 2.4; g2.shadowBlur = 16; g2.beginPath(); trecho(g2, R, Math.max(0, hasta - 90), hasta); g2.stroke();
+      var grd = g2.createRadialGradient(p[0], p[1], 0, p[0], p[1], 26); grd.addColorStop(0, '#fff'); grd.addColorStop(.18, T.col); grd.addColorStop(1, 'rgba(0,0,0,0)');
+      g2.shadowBlur = 0; g2.fillStyle = grd; g2.fillRect(p[0] - 26, p[1] - 26, 52, 52);
+    }
+    g2.globalAlpha = 1; g2.shadowBlur = 0;
+  }
+  function tender(art, so, animar) {
+    var k = art.id, i = PROG[k]; if (i == null) return;
+    var T = TEN[k]; if (!T) { var cv2 = document.createElement('canvas'); cv2.className = 'tendido'; cv2.setAttribute('aria-hidden', 'true'); art.prepend(cv2); T = TEN[k] = { cv: cv2, g: cv2.getContext('2d'), col: COL[i] }; art.style.setProperty('--fc', COL[i]); }
+    T.so = so; T.R = ruta(art, so); if (!T.R) return;
+    var pl = T.R.pl; [].forEach.call(art.querySelectorAll('.dl-luz'), function (o) { if (o !== pl) o.classList.remove('dl-luz', 'dl-der'); });   // una sola placa conectada por programa
+    var llega = function () { pl.classList.remove('dl-luz'); void pl.offsetWidth; pl.classList.toggle('dl-der', T.R.pila); pl.classList.add('dl-luz'); };
+    cancelAnimationFrame(T.raf);
+    if (!animar || quieto) { pintar(T, 1); if (animar) llega(); return; }
+    var dur = Math.max(.9, Math.min(1.4, T.R.L[T.R.L.length - 1] / 700)) * 1000, ini = performance.now();
+    T.raf = requestAnimationFrame(function va(a) { var u = Math.min(1, (a - ini) / dur); pintar(T, u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2); if (u < 1) T.raf = requestAnimationFrame(va); else llega(); });
+  }
+  document.addEventListener('utdl:descarga', function (e) {
+    var art = e.target.closest && e.target.closest('.prog'); if (!art) return;
+    var so = e.detail.placa ? e.detail.placa.dataset.so : (e.detail.so || '').split('-')[0];
+    tender(art, so, true);
+    var i = PROG[art.id]; if (i != null && !quieto && EXTRA[i] == null) { EXTRA[i] = performance.now(); mover(); }   // y en el distribuidor, si está a la vista
+  });
+  // si cambia el ancho, las fibras tendidas se vuelven a tender (sin luz) hasta su placa
+  addEventListener('resize', function () { clearTimeout(TEN._t); TEN._t = setTimeout(function () { Object.keys(TEN).forEach(function (k) { if (k !== '_t' && TEN[k].R) { var art = document.getElementById(k); tender(art, TEN[k].so, false); var pl = TEN[k].R.pl; pl.classList.add('dl-luz'); pl.classList.toggle('dl-der', TEN[k].R.pila); } }); }, 150); });
 })();
 </script>
 <script>/* idioma: el selector del pie */(function(){var s=document.querySelector('.fidioma'),I=window.idiomas;if(!s||!I){if(s)s.remove();return}s.innerHTML=I.lista.map(function(x){return '<option value="'+x[0]+'" lang="'+x[0]+'">'+x[1]+'</option>'}).join('');s.value=I.actual();s.onchange=function(){I.cambiar(s.value)}})()</script>
