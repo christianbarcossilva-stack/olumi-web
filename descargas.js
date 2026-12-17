@@ -387,7 +387,7 @@
     const so = ['win', 'mac', 'linux'].filter(x => p.archivos.some(a => a.so === x && !a.alt));
     return `<div class="utdl-placas" style="--n:${so.length}">` + so.map(x => {
       const A = p.archivos.filter(a => a.so === x && !a.alt && !a.pronto), d = pri && pri.so === x ? pri : A[0], esta = pri && pri.so === x;
-      const req = p.requisitos && p.requisitos[x] ? loc(p.requisitos[x]).split(' · ').filter(t => !/chip Apple|Apple chip/i.test(t) || A.length < 2).map(t => A.length > 1 ? t.replace(/\s*\((x86|ARM)[^)]*\)/, '') : t) : [];
+      const req = p.requisitos && p.requisitos[x] ? loc(p.requisitos[x]).split(' · ').filter(t => !/chip Apple|Apple chip/i.test(t) || A.length < 2).map(t => A.length > 1 ? t.replace(/,?\s*\(?(x86|ARM) (o|or|ou|y|and|e) (x86|ARM)\)?/i, '') : t) : [];
       const acc = !d ? `<span aria-disabled="true">${esc(tx('pronto'))}</span>`
         : (A.length > 1 ? `<span class="utdl-proc" role="radiogroup" aria-label="${esc(tx(x === 'mac' ? 'chip' : 'procesador'))}">${A.map(a => `<button type="button" role="radio" aria-checked="${a === d}" data-dl-var="${esc(a.url)}" data-mb="${a.mb ? esc(tx('mb', { n: num(a.mb) })) : ''}">${variante(a)}</button>`).join('')}</span>` : '')
           + `<a ${enlace(d)} data-dl-so="${x}">${SVG.bajar}${esc(tx('descargar'))}</a>`;
