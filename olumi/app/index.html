@@ -700,6 +700,24 @@ html.ofipan .btmenu{z-index:10005}
 :is(#banner,#pie) .beta-note.chip.abre .mas{display:inline}
 :is(#banner,#pie) .beta-note.chip .med{display:block;margin-top:4px;font:11px/1.4 ui-monospace,Menlo,monospace;color:var(--muted)}
 #banner:has(> .beta-note.chip:only-child){padding-block:8px 0}
+/* 1.62 · sin señal: una etiqueta chica y tranquila (no un cartel). Tocándola se ve qué falta subir */
+#banner .senal{display:flex;align-items:center;gap:7px;width:fit-content;max-width:100%;margin:0 0 6px;padding:5px 12px 5px 9px;border:0;border-radius:999px;font:inherit;font-size:12.5px;line-height:1.3;color:var(--fg);cursor:pointer;
+  background:color-mix(in srgb,var(--fg) 6%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--fg) 10%,transparent);-webkit-tap-highlight-color:transparent;white-space:nowrap;min-width:0}
+#banner .senal:only-child{margin:0}
+#banner .senal b{font-weight:600}
+#banner .senal .ic{width:15px;height:15px;flex:none;color:var(--muted)}
+#banner .senal .sn-s{color:var(--muted);overflow:hidden;text-overflow:ellipsis;min-width:0}
+#banner .senal.s-ok .ic{color:var(--ok)}
+#banner .senal.s-choque{background:color-mix(in srgb,var(--warn) 10%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--warn) 26%,transparent)}
+#banner .senal.s-choque .ic{color:var(--warn)}
+#banner .senal:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sn-gira{width:12px;height:12px;flex:none;border-radius:50%;border:2px solid color-mix(in srgb,var(--accent) 25%,transparent);border-top-color:var(--accent);animation:sn-g .8s linear infinite}
+@keyframes sn-g{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.sn-gira{animation:none;border-color:var(--accent)}}
+.sn-l .item{display:flex;align-items:center;gap:10px}
+.sn-i{display:grid;place-items:center;width:32px;height:32px;flex:none;border-radius:10px;background:color-mix(in srgb,var(--fg) 6%,transparent);color:var(--muted)}
+.sn-i .ic{width:17px;height:17px}
+.sn-b>p:first-child{margin-top:0}
 /* textos largos: barrita de edición (aparece al escribir) y cuadro que crece */
 .ted{display:none;align-items:center;gap:4px;margin:2px 0 6px}
 .ted.on{display:flex}
@@ -3319,7 +3337,6 @@ function render(){
   if(aid){const el=document.getElementById(aid);if(el){el.focus();if(sel)try{el.setSelectionRange(sel[0],sel[1])}catch(e){}}}
 }
 function bannerHtml(){
-  if(mode==='local')return'<p class="note">Sin conexión con el servidor: lo que cargues ahora no se guarda.</p>';
   if(slow&&loaded.size<NEED)return'<p class="note">Todavía no se pudo conectar con la base de datos. Lo que ves puede estar incompleto.</p>';
   if(PLAN&&PLAN.users>PLAN.max_users)return`<p class="note">${esc((ORGINFO&&ORGINFO.name)||'Tu empresa')} tiene ${PLAN.users} usuarios y el plan ${esc(PLAN.nombre)} incluye ${PLAN.max_users}, así que quedó en solo lectura. Los datos están todos guardados.${NATIVE?'':' <button class="btn ghost" data-view="plan">Ver plan</button>'}</p>`;
   if(readonly)return'<p class="note">Tenés acceso de solo lectura. Pedile al administrador de tu empresa que te cambie el rol a Técnico.</p>';
@@ -3565,7 +3582,7 @@ function tkRow(t){
     <div class="tk-side"><span class="tk-est">${TKEK[t.estado||'nuevo']}</span>${j?`<span class="tag t-acc">${fdate(j.fecha)} ${esc(j.hora||'')}</span>`:(tkOpen(t)?'<span class="tag t-none">Sin agendar</span>':'')}</div></div>`;
 }
 const TKF=()=>[{k:'titulo',l:'Qué pasa o qué pide',w:'full',ph:'Ej.: Cámara del portón sin imagen'},
-  {k:'clienteId',l:'Cliente',t:'select',o:cliOpts()},{k:'tipo',l:'Tipo',t:'select',o:TKT},
+  {k:'clienteId',l:'Cliente',t:'select',o:cliOpts()},{k:'tipo',l:'Tipo',t:'select',o:TKT},{k:'listaId',l:'Lista de control de las visitas',t:'select',o:[['','La elige sola (tipo y rubro)'],...chks().filter(c=>!c.off&&c.items.length).map(c=>[c.id,c.nombre])]},
   {k:'estado',l:'Estado',t:'select',o:TKE},{k:'origen',l:'Entró por',t:'select',o:['WhatsApp','Web','Portal','Llamada','Email','En persona','Otro']},{k:'proyectoId',l:'Proyecto',t:'select',o:pryOpts(SH&&SH.type==='tk'&&SH.id?D.tickets[SH.id]?.clienteId:(SH&&SH.preset&&SH.preset.cli))},
   {k:'obra',l:'Lugar',w:'full',ph:'Dirección o sector donde hay que ir'},
   {k:'responsable',l:'Responsable',t:'person'},
@@ -3644,7 +3661,8 @@ function filesHtml(j){
   const a=(D.clientes[j.clienteId]?.archivos||[]).map(f=>fileItem(f,'ro')),b=(j.planos||[]).map((f,i)=>fileItem(f,'job',i));
   return a.concat(b).join('')||'<p class="muted" style="margin:0">Sin planos cargados.</p>';
 }
-function photosHtml(list){list=list||[];return list.length?`<div class="photos">${list.map((f,i)=>`<div class="ph"><img src="${esc(blobUrl(f.id))}" alt="${esc(f.name||'Foto de la obra')}" loading="lazy" data-act="lb:${esc(f.id)}">${AS?`<button class="rmph" data-act="rmfoto:${i}" aria-label="Quitar foto">${ic('x')}</button>`:''}</div>`).join('')}</div>`:'<p class="muted" style="margin:0">Sin fotos todavía.</p>'}
+function photosHtml(list){list=list||[];const ks=ckDeEsta(),n=ks?list.filter(f=>f.ck&&ks.has(f.ck)).length:0;if(n&&n===list.length)return`<p class="hint ck-enlista">${n===1?'La foto está':`Las ${n} fotos están`} en la lista de control, junto a cada control.</p>`;
+  return list.length?`<div class="photos">${list.map((f,i)=>f.ck&&ks&&ks.has(f.ck)?'':`<div class="ph"><img src="${esc(blobUrl(f.id))}" alt="${esc(f.name||'Foto de la obra')}" loading="lazy" data-act="lb:${esc(f.id)}">${phmHtml(f,AS&&!readonly&&!PORTAL())}${AS?`<button class="rmph" data-act="rmfoto:${i}" aria-label="Quitar foto">${ic('x')}</button>`:''}</div>`).join('')}</div>`:'<p class="muted" style="margin:0">Sin fotos todavía.</p>'}
 function upBtns(kind){
   return kind==='foto'?`<div class="actions fotos2"><label class="jbi pri upl" aria-label="Sacar foto" title="Sacar foto">${ic('foto')}<input type="file" accept="image/*" capture="environment" data-up="foto"></label><label class="jbi upl" aria-label="Subir de la galería" title="Subir de la galería">${ic('galeria')}<input type="file" accept="image/*" multiple data-up="foto"></label></div>`
     :`<div class="actions"><label class="btn upl">Subir plano (PDF o imagen)<input type="file" accept="image/*,application/pdf" multiple data-up="plano"></label></div>`;
@@ -3677,7 +3695,7 @@ async function saveTrab(close=true,estado){
   else if(!v.titulo&&!v.clienteId){err.textContent='Poné qué trabajo es o elegí el cliente.';err.hidden=false;return}
   v.duracion=n0(v.duracion)||n0(SH.id&&D.trabajos[SH.id]?.duracion)||1;
   if($('#techs'))v.tecnicos=[...document.querySelectorAll('#techs input[name=tec]:checked')].map(i=>i.value);
-  const inf=$('#f_informe'),mat=$('#f_materiales');if(inf)v.informe=inf.value;if(mat)v.materiales=mat.value;if(TJ&&TJ._ms)v.matStock=msClean(TJ._ms);if(TJ&&TJ._ck)v.checklist=TJ._ck.map(x=>({t:x.t,ok:!!x.ok}));
+  const inf=$('#f_informe'),mat=$('#f_materiales');if(inf)v.informe=inf.value;if(mat)v.materiales=mat.value;if(TJ&&TJ._ms)v.matStock=msClean(TJ._ms);if(TJ&&TJ._ck){v.checklist=ckLimpia(TJ._ck);v.lista=TJ._lista?{id:TJ._lista.id,n:TJ._lista.n,...(TJ._lista.auto?{auto:1}:{})}:null;if(TJ.listaId!=null)v.listaId=TJ.listaId}
   ['tipoTrabajo','llegada','salida','pendientes','cargo','pedidoPor','autorizo'].forEach(k=>{const e=$('#f_'+k);if(e)v[k]=e.value});{const e=$('#f_horasMO');if(e)v.horasMO=n0(String(e.value).replace(',','.'))}
   if(estado)v.estado=estado;
   if(estado==='en_curso'&&!v.llegada)v.llegada=hhmm();
@@ -3738,7 +3756,7 @@ async function onUpload(inp){
     else if(kind==='prodfoto'){PRODFOTO={id:out[0].id,type:out[0].type};const box=$('#prodFoto');if(box)box.outerHTML=prodFotoHtml(SH.id?D.productos[SH.id]:null);SH.dirty=true}
     else if(kind==='cliplano'){const c=D.clientes[SH.id];if(!c)return;await patch('clientes',SH.id,{archivos:[...(c.archivos||[]),...out]});const el=$('#cliFiles');if(el)el.innerHTML=cliFilesHtml(SH.id)}
     else{const j=D.trabajos[SH.id];if(!j)return;const key=kind==='foto'?'fotos':'planos';await patch('trabajos',SH.id,{[key]:[...(j[key]||[]),...out]});refreshJob()}
-    toast(out.length>1?`${out.length} archivos subidos`:'Archivo subido');
+    toast(offEspera()?`${out.length>1?out.length+' guardados':'Guardado'} en el equipo: se sube${out.length>1?'n':''} cuando vuelva la señal`:out.length>1?`${out.length} archivos subidos`:'Archivo subido');
   }catch(e){handleErr(e)}
 }
 function monday(d){const x=new Date(d);x.setHours(12,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
@@ -4613,7 +4631,7 @@ function qbList(){const bs=qbNorm(QE);return`<div id="qbloques">${bs.map((b,i)=>
 const qbHtml=(como)=>qbList()+`<div class="actions"><button type="button" class="btn" data-qp="qbadd">+ Bloque de texto</button>${como?'<button type="button" class="btn ghost" data-qp="tplcomo">Guardar como plantilla</button>':''}</div>
   ${como?'<div class="qtplcomo" id="qtplcomo" hidden><input type="text" id="qtplcomo_n" placeholder="Nombre de la plantilla (ej.: Servicios)" aria-label="Nombre de la plantilla"><button type="button" class="btn pri" data-qp="tplcomook">Guardar plantilla</button></div>':''}`;
 function qfHtml(){const f=QE.firma;return`<div id="qfirma">${f&&(f.img||f.nombre)?`<div class="qf">${f.img?`<img src="${esc(f.img)}" alt="Firma">`:'<span class="muted">Sin imagen de la firma</span>'}
-  <input type="text" data-qf="nombre" value="${esc(f.nombre||'')}" placeholder="Debajo de la firma (ej.: Ing. Giancarlo Federico)" aria-label="Nombre debajo de la firma"></div>
+  <input type="text" data-qf="nombre" value="${esc(f.nombre||'')}" placeholder="Debajo de la firma (ej.: Ing. Ana Pérez)" aria-label="Nombre debajo de la firma"></div>
   <div class="actions"><label class="btn">${f.img?'Cambiar la imagen':'Subir la imagen de la firma'}<input type="file" accept="image/*" data-qfimg hidden></label><button type="button" class="btn ghost" data-qp="qfdel">Quitar la firma</button></div>`
   :`<p class="muted" style="margin:0">Sin firma.</p><div class="actions"><label class="btn">Agregar una firma<input type="file" accept="image/*" data-qfimg hidden></label></div>`}</div>`}
 // la parte de abajo del presupuesto (y de la plantilla): bloques de texto y firma
@@ -6061,7 +6079,7 @@ function emAccion(o){if(!o||o.canal!=='mail'||o.tipo==='informe')return o;const 
    1. Si a alguien le falla algo, la app lo avisa al Panel Unity Tech: qué falló, en qué pantalla, en qué versión y en qué navegador.
       Sin datos del cliente: el texto se limpia (correos, teléfonos, números largos y enlaces) antes de salir. Tope por sesión.
    2. En el calendario, los bloques de color claro (amarillo, naranja, celeste) llevan letra oscura, como Google Calendar. (prefijos err- y ec-) */
-const ERR={n:0,v:new Map(),ver:'1.61',lista:null,cargando:false};
+const ERR={n:0,v:new Map(),ver:'1.62',lista:null,cargando:false};
 const errLimpia=m=>String(m==null?'':m).replace(/^Uncaught (\w*Error: )?/,'').replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g,'[correo]').replace(/https?:\/\/[^\s)'"]+/g,u=>{try{const x=new URL(u);return x.origin+x.pathname}catch(e){return'[enlace]'}}).replace(/\+?\d[\d\s().-]{6,}\d/g,'[número]').replace(/\s+/g,' ').trim().slice(0,300);
 function errManda(m,d){try{if(typeof SB==='undefined'||!SB||!ORG)return;m=errLimpia(m);if(!m||/ResizeObserver|Script error|Load failed|NetworkError|Failed to fetch|AbortError|The operation was aborted|cancelled|Importing a module script failed/i.test(m))return;
   const v=String(typeof VIEW!=='undefined'?VIEW:'').slice(0,40),k=m+'|'+v;if(Date.now()-(ERR.v.get(k)||0)<10*60e3||ERR.n>=15)return;ERR.v.set(k,Date.now());ERR.n++;
@@ -6096,7 +6114,7 @@ new MutationObserver(()=>{if(!EC.raf)EC.raf=requestAnimationFrame(ecPinta)}).obs
    «Para crear al principio y comprar la primera cuota, el registro tiene que ser más extenso.»
    «Un pequeño tutorial de cuando entrás por primera vez, cinco pasos; el que quiera se los salta.»
    «Un botón de ayuda en el panel, en algún lado escondido.» */
-const AY={ver:'1.61',bv:null};
+const AY={ver:'1.62',bv:null};
 /* --- solo lectura: sin botones de crear (el servidor igual no deja guardar) --- */
 {const r1=render;render=function(){document.body.classList.toggle('ro',!!readonly&&!PORTAL());const r=r1.apply(this,arguments);try{ayTop();altaPend();bvQuiza()}catch(e){}return r}}
 
@@ -8885,7 +8903,7 @@ async function saveSig(el){
     await patch('trabajos',id,{firma,numero:j.numero||nextCode('trabajos','I')});
     closeSig();
     await saveTrab(false,'terminado');
-    toast(wasRep?'Reporte firmado: les llegó a operaciones y a Administración':'Firma guardada. Trabajo terminado.');avReporte(id);
+    toast(offEspera()?'Firmado y terminado. Les llega a operaciones cuando vuelva la señal.':wasRep?'Reporte firmado: les llegó a operaciones y a Administración':'Firma guardada. Trabajo terminado.');avReporte(id);
   }catch(x){el.disabled=false;toast(upErr(x))}
 }
 async function dataUrlOf(id,max=1100){
@@ -9962,6 +9980,7 @@ function sheetTar(id,p){
     <label class="fld" for="tr_hora"><span>Hora</span><input id="tr_hora" type="time" value="${esc(t.hora||'')}"${lead?'':' readonly'}></label>
     <label class="fld" for="tr_dur"><span>Duración (horas)</span><input id="tr_dur" type="number" step="0.5" min="0" inputmode="decimal" value="${esc(String(t.duracion??2))}"${lead?'':' readonly'}></label>
     <label class="fld" for="tr_cua"><span>Cuadrilla</span><select id="tr_cua"${lead?'':' disabled'}>${opts([['','—'],...cuas().map(c=>[c.id,c.nombre])],t.cuadrillaId)}</select></label>
+    <label class="fld" for="tr_lis"><span>Lista de control de la visita</span><select id="tr_lis"${lead?'':' disabled'}>${opts([['','La elige sola (tipo y rubro)'],...chks().filter(c=>!c.off&&c.items.length).map(c=>[c.id,c.nombre])],t.listaId||'')}</select></label>
     <div class="fld full"><span>Responsables</span><div class="techs">${staffOpts().map(u=>`<label><input type="checkbox" name="tr_asg" value="${esc(u)}"${asg.has(u)?' checked':''}${lead?'':' disabled'}>${esc(personName(u))}</label>`).join('')||'<span class="hint">Invitá a tu equipo desde Catálogo y ajustes.</span>'}</div></div>
     <label class="fld full" for="tr_not"><span>Instrucciones</span><textarea id="tr_not" placeholder="Qué hay que hacer, materiales, cuidado especial"${lead?'':' readonly'}>${esc(t.notas||'')}</textarea></label>
   </div>
@@ -9975,7 +9994,7 @@ function trChkHtml(can,lead){return(TT.checklist||[]).map((x,i)=>`<div class="it
 function tarRead(){
   const v={...TT};const g=k=>$('#'+k);
   if(g('tr_tit'))v.titulo=g('tr_tit').value.trim();if(g('tr_eta'))v.etapaId=g('tr_eta').value;if(g('tr_est'))v.estado=g('tr_est').value;
-  if(g('tr_fec'))v.fecha=g('tr_fec').value;if(g('tr_hora'))v.hora=g('tr_hora').value;if(g('tr_dur'))v.duracion=n0(g('tr_dur').value);if(g('tr_cua'))v.cuadrillaId=g('tr_cua').value;if(g('tr_not'))v.notas=g('tr_not').value;
+  if(g('tr_fec'))v.fecha=g('tr_fec').value;if(g('tr_hora'))v.hora=g('tr_hora').value;if(g('tr_dur'))v.duracion=n0(g('tr_dur').value);if(g('tr_cua'))v.cuadrillaId=g('tr_cua').value;if(g('tr_lis'))v.listaId=g('tr_lis').value;if(g('tr_not'))v.notas=g('tr_not').value;
   if(isLead())v.asignados=[...document.querySelectorAll('input[name=tr_asg]:checked')].map(i=>i.value);
   return v;
 }
@@ -10156,24 +10175,277 @@ async function saveKit(){const n=$('#kt_n').value.trim(),e=$('#shErr');if(!n){e.
   const items=KE.items.filter(x=>(x.desc||'').trim()).map(x=>({desc:x.desc.trim(),cant:n0(x.cant)||1,unidad:x.unidad||'unidad'}));if(!items.length){e.textContent='Agregá al menos una línea.';e.hidden=false;return}
   const id=SH.id||uid();await put('kits',id,{...(SH.id?D.kits[SH.id]:{creado:Date.now()}),nombre:n,items});toast('Kit guardado');closeSheet()}
 
-/* --- listas de control por tipo de trabajo --- */
-const chks=()=>arr('checklists').sort((a,b)=>(a.nombre||'').localeCompare(b.nombre||'','es'));
-function sheetChk(id){const c=id?D.checklists[id]:{tipo:'instalacion',items:[]};
-  return sheetFrame('Lista de control',id?c.nombre:'Nueva lista',`<div class="grid"><label class="fld full" for="ck_n"><span>Nombre</span><input id="ck_n" type="text" value="${esc(c.nombre||'')}" placeholder="Ej.: Instalación de CCTV"></label>
-    <label class="fld" for="ck_t"><span>Tipo de trabajo</span><select id="ck_t">${opts([['','Cualquiera'],...TTIPO],c.tipo||'')}</select></label>
-    <label class="fld full" for="ck_i"><span>Controles (uno por renglón)</span><textarea id="ck_i" rows="8" placeholder="Cámaras enfocadas&#10;Grabador grabando">${esc((c.items||[]).join('\n'))}</textarea></label></div><p class="err" id="shErr" hidden></p>`,{del:!!id})}
-async function saveChk(){const n=$('#ck_n').value.trim(),items=$('#ck_i').value.split('\n').map(x=>x.trim()).filter(Boolean),e=$('#shErr');
+/* --- listas de control por tipo de trabajo ---
+   1.62 (Christian 17/12 08:50: «listas de control por tipo de trabajo (cámara, fibra, control de acceso), con fotos obligatorias marcadas como
+   antes o después al sacarlas, así cada informe sale completo y parejo, lo haga quien lo haga, propio o tercerizado»).
+   Vienen armadas de fábrica por oficio y se editan en Catálogo › Listas de control. La visita la carga sola según el tipo de trabajo y el rubro
+   (o la que se eligió en el ticket o la tarea); cada ítem puede pedir foto de antes o de después, un dato (número, medida en dB o metros, varias
+   medidas —una por hilo—, sí o no, texto) y ser obligatorio. Con obligatorios sin completar no se termina ni se firma: dice qué falta y lleva al
+   ítem; el encargado puede autorizar «Terminar igual» con el motivo, que queda anotado. Igual para técnicos propios y tercerizadas.
+   Datos (los leen los informes; no cambiar los nombres):
+   · checklists: {nombre,rubro,tipo,off,items:[{k,t,obl,foto:''|'antes'|'despues',dato:''|'numero'|'medida'|'medidas'|'sino'|'texto',unidad,por}]}
+     las de fábrica (id «fab-…») no se guardan hasta que alguien las cambia; los ítems viejos (texto suelto) siguen andando.
+   · trabajos.checklist: [{…ítem, ok, v}] (en «medidas», v es una lista) · trabajos.lista: {id,n} · trabajos.ckExc: {por,at,motivo,faltan}
+   · trabajos.fotos[]: momento 'antes'|'despues' y ck (la clave del ítem) · tickets.listaId y tareas.listaId: la lista de sus visitas */
+document.head.insertAdjacentHTML('beforeend',`<style id="ck162">/* 1.62 · listas de control: misma identidad (esquinas 8/12/16/pastilla, naranja solo para la acción principal) */
+.ck-h{display:flex;align-items:baseline;justify-content:space-between;gap:4px 12px;flex-wrap:wrap}.ck-h h3{margin:0}
+.ck-sum{font-size:12.5px;font-weight:600;color:var(--bad)}.ck-sum.ok{color:var(--ok)}
+.ck-bar{height:4px;border-radius:99px;background:var(--line-2);overflow:hidden;margin:8px 0 12px}.ck-bar i{display:block;height:100%;background:var(--ok);border-radius:inherit;transition:width .3s}
+.ck .ck-pick{margin:0 0 4px}.ck .ck-auto{margin:0 0 10px;font-size:12.5px}
+#ckList{display:grid;gap:8px;margin-top:8px}
+.ck-it{display:grid;gap:8px;padding:10px 12px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--line-2);scroll-margin:96px;transition:box-shadow .3s,background .3s}
+.ck-it.ok{background:color-mix(in srgb,var(--ok-soft) 45%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ok) 30%,transparent)}
+.ck-r{display:flex;align-items:flex-start;gap:10px;margin:0}label.ck-r{cursor:pointer}
+.ck-cb{appearance:none;-webkit-appearance:none;width:22px;height:22px;margin:1px 0 0;flex:none;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--line);cursor:pointer;background:center/14px no-repeat}
+.ck-cb:checked{background-color:var(--ok);box-shadow:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")}.ck-cb:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ck-st{width:22px;height:22px;border-radius:50%;flex:none;display:grid;place-items:center;box-shadow:inset 0 0 0 1.5px var(--line);margin-top:1px}
+.ck-it.ok .ck-st{background:var(--ok);box-shadow:none;color:var(--surface)}.ck-st .ic{width:14px;height:14px;stroke-width:2.8}
+.ck-tx{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;min-width:0;flex:1}.ck-t{flex:1 1 100%;font-size:14.5px;line-height:1.35}
+.ck-ob{font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}.ck-need{font-size:12px;color:var(--bad)}
+.ck-d,.ck-fs{padding-left:32px}
+.ck-1{display:inline-flex;align-items:center;gap:6px;margin:0}.ck-1 input{width:150px}.ck-u{font-size:13px;color:var(--muted)}
+.ck-ms{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px;align-items:end}.ck-m{display:grid;gap:3px;margin:0;min-width:0}.ck-m>span{font-size:12px;color:var(--muted)}.ck-m input{width:100%;min-width:0}.ck-mas{min-height:40px}
+.jarch:has(.ck-enlista) .jvacio{display:none!important}.ck-enlista{margin:0}
+.ck-in{width:100%;min-height:58px}.ck-sn{display:inline-flex}.ck-sn button{min-width:68px}
+.ck-fs{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.ck-fs:empty{display:none}
+.ph.ck-ph{width:84px;height:84px;flex:none}
+.ck-fb{display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:0 16px;border-radius:999px;font-size:13.5px;font-weight:600;cursor:pointer;background:var(--surface);color:var(--fg);box-shadow:inset 0 0 0 1px var(--line)}
+.ck-fb .ic{width:18px;height:18px}.ck-fb.busy{opacity:.55;pointer-events:none}.ck-fb:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.phm{position:absolute;left:4px;bottom:4px;border:0;border-radius:999px;padding:2px 8px;font:inherit;font-size:11px;font-weight:600;line-height:18px;color:#fff;background:rgb(20 20 24 / .66);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+button.phm{cursor:pointer}.phm.despues{background:color-mix(in srgb,#16794a 88%,black)}.phm.no{font-weight:500;background:rgb(20 20 24 / .45)}
+@media (pointer:coarse){button.phm{padding:5px 10px}}
+.ck-flash{animation:ckfl 1.6s ease}@keyframes ckfl{0%,45%{box-shadow:inset 0 0 0 2px var(--accent),0 0 0 4px color-mix(in srgb,var(--accent) 22%,transparent)}}
+.ck-exc{display:flex;gap:10px;align-items:flex-start;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--warn-soft);color:var(--fg)}.ck-exc>div{flex:1;display:grid;gap:2px}.ck-exc span{font-size:12.5px;color:var(--muted)}.ck-exc .ic{flex:none;width:18px;height:18px;margin-top:2px;color:var(--warn)}
+.ck-aut{margin-top:10px}.ck-aut summary{cursor:pointer;font-size:13.5px;color:var(--muted);min-height:32px;display:flex;align-items:center;gap:8px;list-style:none}.ck-aut summary::-webkit-details-marker{display:none}
+.ck-aut summary::after{content:'';width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg) translateY(-2px);transition:transform .2s}.ck-aut[open] summary::after{transform:rotate(225deg)}
+.ck-ph .rmph,#jFotos .ph .rmph{color:#fff;background:rgb(20 20 24 / .55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}.ck-aut .fld{margin:6px 0}
+.ck-dlg .sigbox{width:min(520px,100%);gap:12px}
+.ck-fl{display:grid;gap:6px;max-height:min(46vh,380px);overflow:auto}.ck-fl button{display:grid;gap:2px;text-align:left;padding:10px 12px;border:0;border-radius:12px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line-2);color:inherit;font:inherit;cursor:pointer}
+.ck-fl b{font-size:14px;font-weight:600}.ck-fl span{font-size:12.5px;color:var(--bad)}.ck-dlg .actions .btn.pri{flex:1;justify-content:center}
+#ckeL{display:grid;gap:10px}
+.cke{display:grid;gap:8px;padding:10px 12px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--line-2)}
+.cke-a{display:flex;align-items:center;gap:8px}.cke-a input{flex:1;min-width:0}.cke-n{font-size:12px;font-weight:600;color:var(--muted);min-width:16px;text-align:right;font-variant-numeric:tabular-nums}
+.cke-mv{display:flex;gap:2px}.cke-mv .btn{min-width:36px;padding:0 8px;justify-content:center}
+.cke-b{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end;padding-left:24px}
+.cke-b>label{display:grid;gap:3px;margin:0}.cke-b>label>span{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}.cke-u input{width:104px}
+.cke-b>label.cke-o{display:flex;align-items:center;gap:8px;min-height:40px;cursor:pointer}.cke-o input{width:18px;height:18px;margin:0;accent-color:var(--accent)}.cke-b>label.cke-o>span{font-size:13.5px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--fg)}
+@media (max-width:560px){.cke-b{padding-left:0}.cke-b>label:not(.cke-o){flex:1 1 calc(50% - 6px)}.cke-b select,.cke-u input{width:100%}.ck-d,.ck-fs{padding-left:0}.ck-1 input{width:130px}.cke-a{flex-wrap:wrap}.cke-a input{flex:1 1 calc(100% - 30px)}.cke-mv{margin-left:auto}}
+</style>`);
+const CKDATO=[['','Nada'],['numero','Un número'],['medida','Una medida'],['medidas','Varias medidas'],['sino','Sí o no'],['texto','Un texto']];
+const CKFOTO=[['','Sin foto'],['antes','Foto de antes'],['despues','Foto de después']];
+const CKRUB=[['cctv','Cámaras (CCTV)'],['fibra','Fibra óptica'],['cableado','Cableado estructurado'],['accesos','Control de acceso'],['alarmas','Alarmas']];
+const CKRUBK=Object.fromEntries(CKRUB);
+/* [texto, obligatorio, foto, dato, unidad, por] */
+const CKFAB={
+  'fab-cctv':['Cámaras (CCTV)','cctv','',[['Foto del lugar antes de empezar',1,'antes'],['Cámaras instaladas o revisadas',1,'','numero','cámaras'],['Foto del encuadre de las cámaras en el grabador',1,'despues'],
+    ['Imagen de noche (infrarrojo) probada',0],['Foto del grabador grabando, con fecha y hora correctas',1,'despues'],['Días de grabación disponibles',1,'','numero','días'],['Contraseña de fábrica cambiada',1,'','sino'],
+    ['Acceso desde el celular del cliente probado',1],['Foto del rack o grabador cerrado y los cables rotulados',0,'despues']]],
+  'fab-fibra':['Fibra óptica','fibra','',[['Foto de la caja de empalme abierta, antes de fusionar',1,'antes'],['Fusiones hechas',1,'','numero','fusiones'],['Pérdida por empalme, una por hilo',1,'','medidas','dB','Hilo'],
+    ['Potencia recibida en la punta',0,'','medida','dBm'],['Foto o captura de la traza del OTDR',0,'despues'],['Foto de la bandeja con las fusiones ordenadas',1,'despues'],['Foto de la caja de empalme cerrada y sellada',1,'despues'],
+    ['Metros de cable tendido',0,'','medida','m'],['Hilos rotulados en las dos puntas',1],['Reserva de cable dejada y amarrada',0]]],
+  'fab-cableado':['Cableado estructurado','cableado','',[['Foto del rack antes de empezar',1,'antes'],['Puntos instalados',1,'','numero','puntos'],['Todos los puntos probados con tester o certificados',1],
+    ['Metros de cable usados',0,'','medida','m'],['Puntos y patch panel rotulados',1],['Foto del rack ordenado y peinado',1,'despues'],['Foto de una boca terminada',0,'despues'],['Planilla de puntos entregada al cliente',0]]],
+  'fab-accesos':['Control de acceso','accesos','',[['Foto de la puerta, barrera o molinete antes',1,'antes'],['Foto del lector o molinete instalado',1,'despues'],['Apertura probada con tarjeta, huella o código',1],
+    ['Botón de salida y apertura de emergencia probados',1],['Usuarios dados de alta',1,'','numero','usuarios'],['Batería de respaldo probada cortando la luz',1,'','sino'],['Horarios y permisos configurados',0],['Contraseña del equipo cambiada y entregada',0,'','sino']]],
+  'fab-alarma':['Alarma','alarmas','',[['Foto del panel antes de empezar',0,'antes'],['Zonas probadas una por una',1,'','numero','zonas'],['Sirena probada',1],['Aviso al celular o al monitoreo probado',1,'','sino'],
+    ['Tensión de la batería de respaldo',0,'','medida','V'],['Foto del panel cerrado',1,'despues'],['Códigos de usuario entregados',0]]],
+  'fab-preventivo':['Mantenimiento preventivo','','mantenimiento',[['Foto del estado al llegar',1,'antes'],['Equipos revisados',1,'','numero','equipos'],['Limpieza de cámaras, lectores y gabinetes',1],['Fuentes, UPS y baterías revisadas',1],
+    ['Tensión de la batería o de la UPS',0,'','medida','V'],['Grabaciones o registros de los últimos días revisados',1],['Firmware actualizado',0,'','sino'],['Foto del estado al irse',1,'despues'],['Lo que conviene cambiar pronto',0,'','texto']]],
+  'fab-reclamo':['Reclamo o falla','','reclamo',[['Foto de la falla al llegar',1,'antes'],['Qué se encontró (la causa)',1,'','texto'],['Equipo o pieza cambiada',0,'','texto'],['Probado junto con el cliente',1],
+    ['Foto funcionando al irse',1,'despues'],['Quedó resuelto del todo',1,'','sino']]]};
+const ckFab=id=>{const f=CKFAB[id];return f?{id,fab:1,nombre:f[0],rubro:f[1],tipo:f[2],items:f[3].map(([t,o,foto,dato,unidad,por],i)=>({k:id.slice(4,7)+i,t,obl:!!o,foto:foto||'',dato:dato||'',unidad:unidad||'',por:por||''}))}:null};
+const ckItem=(x,i)=>typeof x==='string'?{k:'i'+i,t:x,obl:false,foto:'',dato:'',unidad:'',por:''}:{k:x.k||'i'+i,t:x.t||'',obl:!!x.obl,foto:x.foto||'',dato:x.dato||'',unidad:x.unidad||'',por:x.por||''};
+/* todas las listas: las de fábrica (con lo que se les cambió) y las propias */
+function ckTodas(){const own=D.checklists||{},o=Object.keys(CKFAB).map(id=>own[id]?{...ckFab(id),...own[id],id,fab:1}:ckFab(id));
+  return[...o,...arr('checklists').filter(c=>!CKFAB[c.id])].map(c=>({...c,items:(c.items||[]).map(ckItem)}))}
+const chks=()=>ckTodas().sort((a,b)=>(b.fab||0)-(a.fab||0)||(a.nombre||'').localeCompare(b.nombre||'','es'));
+const ckGet=id=>id&&ckTodas().find(c=>c.id===id)||null;
+const ckDe=c=>[c.rubro&&CKRUBK[c.rubro],c.tipo&&TTIPOK[c.tipo]].filter(Boolean).join(' · ')||'Cualquier trabajo';
+/* el rubro de una visita: lo que dice el ticket, la tarea o el proyecto, o el texto (cámara, fibra, lector…) */
+const CKRX=[['fibra',/fibra|fusi[oó]n|fusionar|otdr|empalme|\bhilos?\b|ftth|\bodf\b|mufa/],['accesos',/acceso|lector|molinete|cerradura|portero|biom[eé]tric|huella|tarjeta|barrera|reloj/],
+  ['cctv',/c[aá]mara|cctv|\bnvr\b|\bdvr\b|grabador|domo|videovig/],['alarmas',/alarma|sirena|sensor/],['cableado',/\butp\b|cableado|patch|puntos? de red|\bcat ?[56]|certific/]];
+function ckRubro(j){const t=j.ticketId&&D.tickets[j.ticketId],ta=j.tareaId&&D.tareas[j.tareaId],pr=D.proyectos[j.proyectoId||(t&&t.proyectoId)||(ta&&ta.proyectoId)];
+  for(const s of[t&&t.servicio,pr&&pr.servicio]){const r=s&&RUBROS.find(x=>x.n===s||x.l===s);if(r&&CKRUBK[r.k])return r.k}
+  const tx=qn([j.titulo,j.notas,t&&t.titulo,t&&t.descripcion,ta&&ta.titulo,pr&&pr.nombre].filter(Boolean).join(' '));
+  for(const [k,rx] of CKRX)if(rx.test(tx))return k;
+  const mis=(CFG.rubros||[]).filter(k=>CKRUBK[k]);return mis.length===1?mis[0]:''}
+function ckTipo(j){const t=j.ticketId&&D.tickets[j.ticketId];return j.tipoTrabajo||(t&&(t.tipo==='emergencia'?'reclamo':t.tipo))||''}
+/* la lista que le toca: la elegida (visita, tarea o ticket) o la que mejor encaja por tipo y rubro */
+function ckAuto(j){const t=j.ticketId&&D.tickets[j.ticketId],ta=j.tareaId&&D.tareas[j.tareaId];
+  for(const id of[j.listaId,ta&&ta.listaId,t&&t.listaId]){const c=ckGet(id);if(c&&!c.off)return c}
+  const tipo=ckTipo(j),rub=ckRubro(j),rico=c=>c.items.some(x=>x.foto||x.dato||x.obl);let best=null,bs=0;
+  ckTodas().filter(c=>!c.off&&c.items.length).forEach(c=>{if(c.rubro&&c.rubro!==rub||c.tipo&&c.tipo!==tipo)return;
+    const s=(c.rubro?4:0)+(c.tipo?(c.rubro?1:5):0)+(rico(c)?2:0)+(c.fab?0:.5);if(s>bs){bs=s;best=c}});
+  return bs>=4?best:null}
+/* la lista dentro de la visita */
+const ckNorm=l=>(l||[]).map((x,i)=>({...ckItem(x,i),ok:!!x.ok,...(x.v!=null?{v:x.v}:{})}));
+const ckLimpia=l=>(l||[]).map(x=>{const o={k:x.k,t:x.t,ok:!!x.ok};['obl','foto','dato','unidad','por'].forEach(k=>{if(x[k])o[k]=x[k]});if(x.v!=null&&(Array.isArray(x.v)?x.v.some(s=>String(s).trim()):String(x.v).trim()))o.v=Array.isArray(x.v)?x.v.map(s=>String(s).trim()):String(x.v).trim();return o});
+const ckDeLista=c=>c.items.map(x=>({...x,ok:false}));
+const ckFotos=(j,k)=>((j&&j.fotos)||[]).map((f,i)=>({...f,i})).filter(f=>f.ck===k);
+const ckTiene=x=>Array.isArray(x.v)?x.v.some(s=>String(s).trim()):x.dato==='sino'?x.v==='si'||x.v==='no':String(x.v??'').trim()!=='';
+function ckFalta(x,j){const f=[];if(x.foto&&!ckFotos(j,x.k).length)f.push(x.foto==='antes'?'falta la foto de antes':'falta la foto de después');
+  if(x.dato&&!ckTiene(x))f.push(x.dato==='sino'?'falta responder sí o no':x.dato==='texto'?'falta escribirlo':'falta el dato');
+  if(!x.foto&&!x.dato&&!x.ok)f.push('falta marcarlo');return f}
+const ckOk=(x,j)=>!ckFalta(x,j).length;
+const ckNum=s=>String(s).trim().replace('.',',');
+function ckValTxt(x){if(!ckTiene(x))return'';const u=x.unidad?' '+x.unidad:'';
+  if(x.dato==='sino')return x.v==='si'?'Sí':'No';if(x.dato==='medidas')return x.v.map((s,i)=>String(s).trim()?`${x.por||'N.º'} ${i+1}: ${ckNum(s)}${u}`:'').filter(Boolean).join(' · ');
+  return x.dato==='texto'?String(x.v).trim():ckNum(x.v)+u}
+/* lo que tiene esta visita ahora (lo que está en pantalla, si es la abierta) */
+const ckDeJob=id=>TJ&&SH&&SH.id===id&&TJ._ck?TJ._ck:ckNorm((D.trabajos[id]||{}).checklist);
+const ckFaltan=id=>{const j=D.trabajos[id];return ckDeJob(id).filter(x=>x.obl&&!ckOk(x,j))};
+
+function ckIni(j,nueva){if(j._ck)return;
+  if(!nueva&&(j.checklist||[]).length){j._ck=ckNorm(j.checklist);j._lista=j.lista||null;return}
+  j._ck=[];j._lista=null;if(j.estado==='terminado'||PORTAL())return;const c=ckAuto(j);if(c){j._ck=ckDeLista(c);j._lista={id:c.id,n:c.nombre,auto:1}}}
+function ckItHtml(x,j,can){const fs=ckFotos(D.trabajos[SH&&SH.id]||j,x.k),ok=ckOk(x,D.trabajos[SH&&SH.id]||j),falta=ckFalta(x,D.trabajos[SH&&SH.id]||j),simple=!x.foto&&!x.dato,dis=can?'':' disabled';
+  const head=simple?`<label class="ck-r"><input type="checkbox" class="ck-cb" data-ckok="${esc(x.k)}"${x.ok?' checked':''}${dis}><span class="ck-tx"><span class="ck-t">${esc(x.t)}</span>${x.obl?'<span class="ck-ob">Obligatorio</span>':''}</span></label>`
+    :`<div class="ck-r"><span class="ck-st" aria-label="${ok?'Completo':'Sin completar'}">${ok?ic('check'):''}</span><span class="ck-tx"><span class="ck-t">${esc(x.t)}</span>${x.obl?'<span class="ck-ob">Obligatorio</span>':''}${!ok&&can?`<span class="ck-need">${esc(falta.join(' · '))}</span>`:''}</span></div>`;
+  const u=x.unidad?`<span class="ck-u">${esc(x.unidad)}</span>`:'';let dato='';
+  if(x.dato==='sino')dato=`<div class="seg ck-sn" role="group" aria-label="${esc(x.t)}">${[['si','Sí'],['no','No']].map(([v,l])=>`<button type="button" class="${x.v===v?'on':''}" aria-pressed="${x.v===v}" data-cksn="${esc(x.k)}:${v}"${dis}>${l}</button>`).join('')}</div>`;
+  else if(x.dato==='texto')dato=`<textarea class="ck-in" rows="2" data-ckv="${esc(x.k)}" aria-label="${esc(x.t)}" placeholder="Escribilo acá"${dis}>${esc(x.v||'')}</textarea>`;
+  else if(x.dato==='medidas'){const v=Array.isArray(x.v)&&x.v.length?x.v:[''];
+    dato=`<div class="ck-ms">${v.map((s,i)=>`<label class="ck-m"><span>${esc(x.por||'N.º')} ${i+1}${x.unidad?' · '+esc(x.unidad):''}</span><input type="text" inputmode="text" autocomplete="off" data-ckv="${esc(x.k)}:${i}" value="${esc(s)}" aria-label="${esc((x.por||'Medida')+' '+(i+1))}"${dis}></label>`).join('')}${can?`<button type="button" class="btn ghost sm ck-mas" data-ckmas="${esc(x.k)}">+ ${esc(x.por||'Otra')}</button>`:''}</div>`}
+  else if(x.dato)dato=`<label class="ck-1"><input type="text" inputmode="${x.dato==='numero'?'decimal':'text'}" autocomplete="off" data-ckv="${esc(x.k)}" value="${esc(x.v??'')}" aria-label="${esc(x.t)}" placeholder="${x.dato==='numero'?'':'Ej.: -0,12'}"${dis}>${u}</label>`;
+  const foto=x.foto||fs.length?`<div class="ck-fs" data-ckfs="${esc(x.k)}">${ckThumbs(fs,can)}${can&&x.foto?`<label class="ck-fb ${x.foto}">${ic('foto')}<span>${fs.length?'Otra':x.foto==='antes'?'Foto de antes':'Foto de después'}</span><input type="file" accept="image/*" capture="environment" data-ckfoto="${esc(x.k)}:${x.foto}" hidden></label>`:''}</div>`:'';
+  return`<div class="ck-it${ok?' ok':''}${x.obl?' obl':''}" data-cki="${esc(x.k)}">${head}${dato?`<div class="ck-d">${dato}</div>`:''}${foto}</div>`}
+const phmTxt=m=>m==='antes'?'Antes':m==='despues'?'Después':'Marcar';
+const phmHtml=(f,can)=>can?`<button type="button" class="phm ${f.momento||'no'}" data-phm="${esc(f.id)}" title="Tocá para marcarla como antes o después">${phmTxt(f.momento)}</button>`:f.momento?`<span class="phm ${f.momento}">${phmTxt(f.momento)}</span>`:'';
+const ckThumbs=(fs,can)=>fs.map(f=>`<div class="ph ck-ph"><img src="${esc(blobUrl(f.id))}" alt="${esc(f.name||'Foto')}" loading="lazy" data-act="lb:${esc(f.id)}">${phmHtml(f,can&&AS&&!readonly)}${can&&AS?`<button class="rmph" data-act="rmfoto:${f.i}" aria-label="Quitar foto">${ic('x')}</button>`:''}</div>`).join('');
+function ckHtml(j){ckIni(j);const L=j._ck,can=!!AS&&!PORTAL()&&!readonly,lead=isLead()&&!readonly,listas=chks().filter(c=>!c.off&&c.items.length);
+  if(!L.length&&!(can&&listas.length))return'';
+  const jj=D.trabajos[SH&&SH.id]||j,ok=L.filter(x=>ckOk(x,jj)).length,fo=L.filter(x=>x.obl&&!ckOk(x,jj)),ex=j.ckExc||(D.trabajos[SH&&SH.id]||{}).ckExc,ter=j.estado==='terminado';
+  const sel=can&&!ter?`<label class="fld ck-pick"><span>Lista para este trabajo</span><select id="ck_pick" data-ckpick>${opts([['',L.length?'Sin lista':'Elegí la lista…'],...listas.map(c=>[c.id,c.nombre])],j._lista&&j._lista.id||'')}</select></label>
+      ${j._lista&&j._lista.auto?`<p class="hint ck-auto">Se cargó sola según el trabajo. Si no corresponde, elegí otra.</p>`:''}`:'';
+  const exH=ex&&ex.at?`<div class="ck-exc">${ic('alerta')}<div><b>Autorizado a terminar sin completar</b><span>${esc(personName(ex.por).replace(' (vos)',''))} · ${esc(new Date(n0(ex.at)).toLocaleString('es-UY',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}))}${ex.motivo?' · «'+esc(ex.motivo)+'»':''}</span></div>${lead&&!ter?'<button type="button" class="btn ghost sm" data-ckx="quitar">Quitar</button>':''}</div>`
+    :lead&&!ter&&fo.length&&SH&&SH.id?`<details class="ck-aut"><summary>Autorizar a terminar sin completar</summary><label class="fld"><span>Motivo (queda anotado en la visita)</span><input type="text" maxlength="200" id="ck_mot" placeholder="Ej.: el cliente no dejó entrar al rack"></label><div class="actions"><button type="button" class="btn" data-ckx="autorizar">Autorizar</button></div></details>`:'';
+  return`<section class="rel ck" id="ckBox"><div class="ck-h"><h3>Lista de control${L.length?` <span class="num">${ok}/${L.length}</span>`:''}</h3>${L.length?`<span class="ck-sum${fo.length?'':' ok'}">${fo.length?`Faltan ${fo.length} obligatorio${fo.length>1?'s':''}`:'Obligatorios completos'}</span>`:''}</div>
+    ${L.length?`<div class="ck-bar" aria-hidden="true"><i style="width:${Math.round(ok*100/L.length)}%"></i></div>`:''}${sel}
+    <div id="ckList">${L.map(x=>ckItHtml(x,j,can)).join('')}</div>${exH}</section>`}
+function ckPinta(){const b=$('#ckBox');if(b&&TJ){const h=ckHtml(TJ);if(h)b.outerHTML=h;else b.remove()}}
+function ckItPinta(k){const x=TJ&&TJ._ck&&TJ._ck.find(y=>y.k===k),el=document.querySelector(`[data-cki="${CSS.escape(k)}"]`);if(!x||!el)return;
+  const can=!!AS&&!PORTAL()&&!readonly,jj=D.trabajos[SH&&SH.id]||TJ,ok=ckOk(x,jj);if(!x.foto&&!x.dato)return;el.classList.toggle('ok',ok);
+  const st=el.querySelector('.ck-st');if(st){st.innerHTML=ok?ic('check'):'';st.setAttribute('aria-label',ok?'Completo':'Sin completar')}
+  const nd=el.querySelector('.ck-need'),f=ckFalta(x,jj);if(nd&&ok)nd.remove();else if(nd)nd.textContent=f.join(' · ');else if(!ok&&can){const tx=el.querySelector('.ck-tx');if(tx)tx.insertAdjacentHTML('beforeend',`<span class="ck-need">${esc(f.join(' · '))}</span>`)}
+  ckCab()}
+function ckCab(){const b=$('#ckBox');if(!b||!TJ)return;const L=TJ._ck,jj=D.trabajos[SH&&SH.id]||TJ,ok=L.filter(x=>ckOk(x,jj)).length,fo=L.filter(x=>x.obl&&!ckOk(x,jj)).length;
+  const n=b.querySelector('.ck-h .num');if(n)n.textContent=`${ok}/${L.length}`;const s=b.querySelector('.ck-sum');if(s){s.textContent=fo?`Faltan ${fo} obligatorio${fo>1?'s':''}`:'Obligatorios completos';s.classList.toggle('ok',!fo)}
+  const i=b.querySelector('.ck-bar i');if(i)i.style.width=Math.round(ok*100/(L.length||1))+'%'}
+function ckFotosRefresh(){if(!TJ||!TJ._ck||!$('#ckBox'))return;const j=D.trabajos[SH&&SH.id];if(!j)return;const can=!!AS&&!PORTAL()&&!readonly;
+  TJ._ck.forEach(x=>{const el=document.querySelector(`[data-ckfs="${CSS.escape(x.k)}"]`);if(!el)return;const fs=ckFotos(j,x.k),lab=el.querySelector('.ck-fb');el.querySelectorAll('.ck-ph').forEach(p=>p.remove());el.insertAdjacentHTML('afterbegin',ckThumbs(fs,can));
+    if(lab){const s=lab.querySelector('span');if(s)s.textContent=fs.length?'Otra':x.foto==='antes'?'Foto de antes':'Foto de después'}ckItPinta(x.k)})}
+function ckInforme(j){const l=ckNorm(j.checklist);return l.length?`<h2>Lista de control</h2><table><tbody>${l.map(x=>`<tr><td style="width:28px">${ckOk(x,j)?'✓':'—'}</td><td>${esc(x.t)}${ckValTxt(x)?` <b>${esc(ckValTxt(x))}</b>`:''}</td></tr>`).join('')}</tbody></table>`:''}
+
+/* --- en el informe: cada control con su dato y sus fotos al lado --- */
+const ckSinSusFotos=j=>{const k=new Set(ckNorm(j.checklist).map(x=>x.k));return{...j,fotos:(j.fotos||[]).filter(f=>!f.ck||!k.has(f.ck))}};
+async function ckPdf(d,l,ver){const L=l.filter(j=>(j.checklist||[]).length);if(!L.length)return;
+  const it=L.flatMap(j=>ckNorm(j.checklist).map(x=>({x,j}))),hechos=it.filter(o=>ckOk(o.x,o.j)).length,cw=pdfCW(d),tx=d.m.l+16,tw=cw-16-70;
+  infH2(d,`Lista de control · ${hechos} de ${it.length}`,170);
+  for(const j of L){if(L.length>1||(j.lista&&j.lista.n))pdfK(d,[L.length>1?fdate(j.fecha)+(j.titulo?' · '+j.titulo:''):'',j.lista&&j.lista.n].filter(Boolean).join(' · '),{gap:4});
+    for(const x of ckNorm(j.checklist)){const ok=ckOk(x,j),v=ckValTxt(x),fs=ckFotos(j,x.k);
+      const ims=(await Promise.all(fs.slice(0,8).map(async f=>{const im=await pdfImgFrom(await dataUrlOf(f.id,900),900);return im?{im,cap:[phmTxt(f.momento)==='Marcar'?'':phmTxt(f.momento),f.at?infHs(n0(f.at)):''].filter(Boolean).join(' · ')}:null}))).filter(Boolean);
+      const lt=pdfWrap(x.t,10,false,tw).length*14+(v?pdfWrap(v,9.5,true,tw).length*13.5:0);pdfNeed(d,lt+(ims.length?96:0)+8);const y0=d.y;
+      pdfRect(d,d.m.l,y0+3,8,8,{fill:ok?'#2f9a63':x.obl?'#b42318':'#9aa4b2'});pdfText(d,d.W-d.m.r,y0+10,ok?'Hecho':x.obl?'Falta':'No se hizo',{size:8.5,bold:true,color:ok?'#13703f':x.obl?'#b42318':d.muted,align:'right'});
+      pdfPara(d,x.t,{x:tx,w:tw,size:10,lh:14});if(v)pdfPara(d,v,{x:tx,w:tw,size:9.5,bold:true,lh:13.5});
+      if(ims.length){const gap=6,n=4,w=(cw-16-gap*(n-1))/n;for(let i=0;i<ims.length;i+=n){const row=ims.slice(i,i+n).map(r=>{const s=Math.min(w/r.im.w,78/r.im.h);return{...r,w:r.im.w*s,h:r.im.h*s}}),h=Math.max(...row.map(r=>r.h));
+        pdfNeed(d,h+18);d.y+=4;let xx=tx;row.forEach(r=>{pdfImg(d,r.im,xx,d.y,r.w,r.h);if(r.cap)pdfText(d,xx,d.y+r.h+9,r.cap,{size:7.5,color:d.muted});xx+=w+gap});d.y+=h+12}}
+      d.y+=5;pdfLine(d,d.m.l,d.y,d.W-d.m.r,d.y,{color:'#e6ebf1'});d.y+=5}
+    if(ver==='interno'&&j.ckExc&&j.ckExc.at)pdfPara(d,`Se terminó sin completar la lista: lo autorizó ${avQuien(j.ckExc.por)||'el encargado'} el ${new Date(n0(j.ckExc.at)).toLocaleString('es-UY',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})}. Motivo: ${j.ckExc.motivo||'—'}.`,{size:9.5,color:'#b42318',gap:4})}
+  d.y+=4}
+/* las fotos de un control van con su control (no se repiten en «Fotos») */
+const ckDeEsta=()=>TJ&&SH&&(SH.type==='trab'||SH.type==='rep')&&SH.id&&D.trabajos[SH.id]?(ckIni(TJ),new Set(TJ._ck.map(x=>x.k))):null;
+/* --- el editor de listas (Catálogo › Listas de control) --- */
+let CKE=null;
+function sheetChk(id){const c=id?ckGet(id):{nombre:'',rubro:'',tipo:'',items:[ckItem({t:'',obl:true},0)]};CKE={...c,items:c.items.map(x=>({...x}))};
+  return sheetFrame('Lista de control',id?c.nombre:'Nueva lista',`<div class="grid"><label class="fld full" for="ck_n"><span>Nombre</span><input id="ck_n" type="text" value="${esc(c.nombre||'')}" placeholder="Ej.: Instalación de cámaras"></label>
+    <label class="fld" for="ck_r"><span>Rubro</span><select id="ck_r">${opts([['','Cualquier rubro'],...CKRUB],c.rubro||'')}</select></label>
+    <label class="fld" for="ck_t"><span>Tipo de trabajo</span><select id="ck_t">${opts([['','Cualquier tipo'],...TTIPO],c.tipo||'')}</select></label>
+    ${id&&c.fab?`<label class="fld chk full"><input type="checkbox" id="ck_off"${c.off?'':' checked'}><span>Usar esta lista (si la apagás, las visitas no la cargan)</span></label>`:''}</div>
+    <p class="hint">La visita la carga sola cuando coinciden el rubro y el tipo de trabajo. También se puede elegir en el ticket, en la tarea o en la misma visita.</p>
+    <section class="rel"><h3>Controles <span class="num" id="ckeN">${c.items.length}</span></h3><div id="ckeL">${ckeHtml()}</div><div class="actions"><button type="button" class="btn" data-cke="add">+ Control</button></div></section>
+    ${id&&c.fab&&(D.checklists||{})[id]?`<div class="actions"><button type="button" class="btn ghost" data-cke="fab">Volver a la de fábrica</button></div>`:''}<p class="err" id="shErr" hidden></p>`,{del:!!id&&!c.fab})}
+function ckeHtml(){const n=CKE.items.length;return CKE.items.map((x,i)=>`<div class="cke" data-ckei="${i}">
+  <div class="cke-a"><span class="cke-n">${i+1}</span><input type="text" data-cke-f="t" value="${esc(x.t)}" placeholder="Qué hay que hacer o revisar" aria-label="Control ${i+1}">
+    <div class="cke-mv"><button type="button" class="btn ghost sm" data-cke="up:${i}" aria-label="Subir"${i?'':' disabled'}>↑</button><button type="button" class="btn ghost sm" data-cke="down:${i}" aria-label="Bajar"${i<n-1?'':' disabled'}>↓</button><button type="button" class="btn ghost sm" data-cke="del:${i}" aria-label="Quitar">${ic('x')}</button></div></div>
+  <div class="cke-b"><label><span>Foto</span><select data-cke-f="foto">${opts(CKFOTO,x.foto)}</select></label><label><span>Pide</span><select data-cke-f="dato">${opts(CKDATO,x.dato)}</select></label>
+    ${['numero','medida','medidas'].includes(x.dato)?`<label class="cke-u"><span>Unidad</span><input type="text" data-cke-f="unidad" value="${esc(x.unidad)}" placeholder="dB, m, días" maxlength="12"></label>`:''}
+    ${x.dato==='medidas'?`<label class="cke-u"><span>Una por</span><input type="text" data-cke-f="por" value="${esc(x.por)}" placeholder="Hilo, Punto" maxlength="16"></label>`:''}
+    <label class="cke-o"><input type="checkbox" data-cke-f="obl"${x.obl?' checked':''}><span>Obligatorio</span></label></div></div>`).join('')}
+function ckeLee(){document.querySelectorAll('#ckeL .cke').forEach(r=>{const x=CKE.items[+r.dataset.ckei];if(!x)return;r.querySelectorAll('[data-cke-f]').forEach(i=>{const f=i.dataset.ckeF;x[f]=i.type==='checkbox'?i.checked:i.value})})}
+function ckePinta(){$('#ckeL').innerHTML=ckeHtml();const n=$('#ckeN');if(n)n.textContent=CKE.items.length;SH.dirty=true}
+async function saveChk(){ckeLee();const n=$('#ck_n').value.trim(),e=$('#shErr'),items=CKE.items.filter(x=>x.t.trim());
   if(!n||!items.length){e.textContent='Poné un nombre y al menos un control.';e.hidden=false;return}
-  const id=SH.id||uid();await put('checklists',id,{...(SH.id?D.checklists[SH.id]:{creado:Date.now()}),nombre:n,tipo:$('#ck_t').value,items});toast('Lista guardada');closeSheet()}
-function ckHtml(j){
-  if(!j._ck)j._ck=(j.checklist||[]).map(x=>({...x}));const l=chks(),can=AS&&!PORTAL();
-  if(!j._ck.length&&!l.length)return'';
-  const sug=l.find(c=>c.tipo&&c.tipo===j.tipoTrabajo)||null;
-  return`<section class="rel" id="ckBox"><h3>Lista de control${j._ck.length?` <span class="num">${j._ck.filter(x=>x.ok).length}/${j._ck.length}</span>`:''}</h3>
-    <div id="ckList">${j._ck.map((x,i)=>`<label class="item" style="cursor:pointer"><input type="checkbox" data-jck="${i}"${x.ok?' checked':''}${can?'':' disabled'}><span class="grow">${esc(x.t)}</span></label>`).join('')}</div>
-    ${can&&l.length?`<div class="mini"><div class="row2"><select id="ck_pick" aria-label="Lista de control">${opts([['',j._ck.length?'Cambiar por otra lista…':'Elegí una lista…'],...l.map(c=>[c.id,c.nombre])],sug&&!j._ck.length?sug.id:'')}</select><button class="btn" data-act="ckload">Usar</button></div></div>`:''}</section>`;
-}
-function ckInforme(j){const l=j.checklist||[];return l.length?`<h2>Lista de control</h2><table><tbody>${l.map(x=>`<tr><td style="width:28px">${x.ok?'✓':'—'}</td><td>${esc(x.t)}</td></tr>`).join('')}</tbody></table>`:''}
+  const usa=new Set(),k=x=>{let s=x.k&&!usa.has(x.k)?x.k:'';while(!s||usa.has(s))s=Math.random().toString(36).slice(2,6);usa.add(s);return s};
+  const id=SH.id||uid(),off=$('#ck_off')?!$('#ck_off').checked:false;
+  await put('checklists',id,{...((D.checklists||{})[id]||{creado:Date.now()}),nombre:n,rubro:$('#ck_r').value,tipo:$('#ck_t').value,...(CKFAB[id]?{fab:1,off}:{}),
+    items:items.map(x=>{const o={k:k(x),t:x.t.trim(),obl:!!x.obl};if(x.foto)o.foto=x.foto;if(x.dato){o.dato=x.dato;if(x.unidad&&x.dato!=='sino'&&x.dato!=='texto')o.unidad=x.unidad.trim();if(x.dato==='medidas'&&x.por)o.por=x.por.trim()}return o})});
+  toast('Lista guardada');closeSheet()}
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-cke]');if(!b||!CKE||!SH||SH.type!=='chk')return;e.preventDefault();
+  const [k,a]=b.dataset.cke.split(':'),i=+a;ckeLee();
+  if(k==='add'){CKE.items.push(ckItem({t:'',obl:true},CKE.items.length));CKE.items.at(-1).k='';ckePinta();const l=document.querySelectorAll('#ckeL [data-cke-f="t"]');l[l.length-1]?.focus();return}
+  if(k==='del'){CKE.items.splice(i,1);ckePinta();return}
+  if(k==='up'||k==='down'){const j=k==='up'?i-1:i+1;if(j<0||j>=CKE.items.length)return;[CKE.items[i],CKE.items[j]]=[CKE.items[j],CKE.items[i]];ckePinta();return}
+  if(k==='fab'){if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Se pierden tus cambios. Tocá de nuevo';return}try{await remove('checklists',SH.id)}catch(x){handleErr(x);return}toast('Volvió a la de fábrica');closeSheet()}},true);
+document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.ckeF||!CKE)return;if(t.dataset.ckeF==='dato'){ckeLee();ckePinta()}else SH&&(SH.dirty=true)},true);
+
+/* --- en la visita: elegir la lista, marcar, datos, fotos de antes y después --- */
+const ckDirty=()=>{if(SH)SH.dirty=true};
+function ckCambia(id){if(!TJ)return;const c=ckGet(id),prev=TJ._ck||[];
+  TJ._ck=c?ckDeLista(c).map(x=>{const p=prev.find(y=>y.t===x.t);return p?{...x,k:p.k,ok:p.ok,...(p.v!=null?{v:p.v}:{})}:x}):[];TJ._lista=c?{id:c.id,n:c.nombre}:null;TJ.listaId=c?c.id:'';ckDirty();ckPinta()}
+document.addEventListener('change',e=>{const t=e.target;if(!t||!TJ||!SH||(SH.type!=='trab'&&SH.type!=='rep'))return;
+  if(t.matches('[data-ckpick]')){ckCambia(t.value);return}
+  if(t.dataset.ckok!=null){const x=TJ._ck.find(y=>y.k===t.dataset.ckok);if(x){x.ok=t.checked;t.closest('.ck-it')?.classList.toggle('ok',t.checked);ckDirty();ckCab()}return}
+  /* cambiar el tipo de trabajo vuelve a elegir la lista, si no se eligió a mano ni se empezó */
+  if(t.id==='f_tipoTrabajo'&&(!TJ._lista||TJ._lista.auto)&&!(TJ._ck||[]).some(x=>x.ok||ckTiene(x))&&!((D.trabajos[SH.id]||{}).fotos||[]).some(f=>f.ck)){
+    const was=(TJ._lista||{}).id;TJ.tipoTrabajo=t.value;delete TJ._ck;ckIni(TJ,1);if(((TJ._lista||{}).id)!==was){ckDirty();ckPinta()}}},true);
+document.addEventListener('input',e=>{const t=e.target;if(!t||!t.dataset||t.dataset.ckv==null||!TJ||!TJ._ck)return;const [k,i]=t.dataset.ckv.split(':'),x=TJ._ck.find(y=>y.k===k);if(!x)return;
+  if(i!=null){x.v=Array.isArray(x.v)?x.v:[];x.v[+i]=t.value}else x.v=t.value;ckDirty();ckItPinta(k)},true);
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-cksn],[data-ckmas],[data-ckx],[data-phm],[data-ckgo]');if(!b)return;
+  if(b.dataset.ckgo!=null){e.preventDefault();ckDlgCierra();ckIr(b.dataset.ckgo);return}
+  if(b.dataset.phm!=null){e.preventDefault();e.stopPropagation();const id=SH&&SH.id,j=id&&D.trabajos[id];if(!j||readonly||!AS)return;
+    const fotos=(j.fotos||[]).map(f=>f.id===b.dataset.phm?{...f,momento:f.momento==='antes'?'despues':f.momento==='despues'?'':'antes'}:f),f=fotos.find(f=>f.id===b.dataset.phm);if(!f.momento)delete f.momento;
+    b.className='phm '+(f.momento||'no');b.textContent=phmTxt(f.momento);try{await patch('trabajos',id,{fotos});refreshJob()}catch(x){handleErr(x)}return}
+  if(!TJ||!TJ._ck)return;e.preventDefault();
+  if(b.dataset.cksn!=null){const [k,v]=b.dataset.cksn.split(':'),x=TJ._ck.find(y=>y.k===k);if(!x)return;x.v=x.v===v?'':v;b.parentElement.querySelectorAll('button').forEach(o=>{const on=o===b&&x.v===v;o.classList.toggle('on',on);o.setAttribute('aria-pressed',on)});ckDirty();ckItPinta(k);return}
+  if(b.dataset.ckmas!=null){const k=b.dataset.ckmas,x=TJ._ck.find(y=>y.k===k);if(!x)return;x.v=Array.isArray(x.v)&&x.v.length?x.v:[''];x.v.push('');ckDirty();const el=document.querySelector(`[data-cki="${CSS.escape(k)}"]`);if(el){el.outerHTML=ckItHtml(x,TJ,true);const l=document.querySelectorAll(`[data-cki="${CSS.escape(k)}"] .ck-m input`);l[l.length-1]?.focus()}return}
+  if(b.dataset.ckx==='autorizar'){const m=($('#ck_mot')||{}).value||'';if(!m.trim()){toast('Escribí el motivo: queda anotado en la visita.');$('#ck_mot')?.focus();return}await ckAutoriza(m.trim());return}
+  if(b.dataset.ckx==='quitar'){const id=SH&&SH.id;if(!id)return;try{await patch('trabajos',id,{ckExc:null});delete TJ.ckExc}catch(x){handleErr(x);return}ckPinta();toast('Autorización quitada')}},true);
+async function ckAutoriza(m,id=SH&&SH.id){if(!id)return false;const ex={por:ME||'',at:Date.now(),motivo:m,faltan:ckFaltan(id).map(x=>x.t)};
+  try{await patch('trabajos',id,{ckExc:ex,checklist:ckLimpia(ckDeJob(id))});if(TJ&&SH&&SH.id===id)TJ.ckExc=ex}catch(x){handleErr(x);return false}ckPinta();toast('Listo: se puede terminar sin completar. Quedó anotado.');return true}
+/* foto desde un ítem: queda marcada antes o después y pegada a ese ítem */
+document.addEventListener('change',async e=>{const inp=e.target;if(!inp||!inp.dataset||!inp.dataset.ckfoto)return;e.stopPropagation();const [k,m]=inp.dataset.ckfoto.split(':'),files=[...(inp.files||[])];inp.value='';
+  if(!files.length)return;if(!AS){toast('Necesitás permiso de edición para subir fotos.');return}
+  if(SH&&SH.type==='rep'&&!SH.id&&!await repEnsure())return;const id=SH&&SH.id;if(!id||!TJ)return;const x=TJ._ck.find(y=>y.k===k);if(!x)return;
+  const lab=inp.closest('label');if(lab){lab.classList.add('busy');lab.setAttribute('aria-busy','true')}const out=[];
+  for(const f of files){try{const b=f.type.startsWith('image/')?await shrink(f):f,r=await AS.upload(b,{type:b.type||f.type||'image/jpeg'});out.push({id:r.id,name:x.t,type:r.contentType,at:Date.now(),by:ME||'',momento:m,ck:k})}catch(er){toast(upErr(er))}}
+  if(lab){lab.classList.remove('busy');lab.removeAttribute('aria-busy')}if(!out.length)return;
+  try{const cur=D.trabajos[id]||{};await patch('trabajos',id,{fotos:[...(cur.fotos||[]),...out],checklist:ckLimpia(TJ._ck),...(TJ._lista?{lista:{id:TJ._lista.id,n:TJ._lista.n,...(TJ._lista.auto?{auto:1}:{})}}:{})});refreshJob();
+    toast(`Foto de ${m==='antes'?'antes':'después'} guardada${ckOk(x,D.trabajos[id])?': control completo':''}.`)}catch(er){handleErr(er)}},true);
+{const _r=refreshJob;refreshJob=function(){_r.apply(this,arguments);try{ckFotosRefresh()}catch(x){console.error('ck',x)}}}
+
+/* --- no se termina ni se firma con obligatorios sin completar --- */
+function ckIr(k){const el=document.querySelector(`[data-cki="${CSS.escape(k)}"]`);if(!el){toast('Abrí la visita para completar la lista.');return}const d=el.closest('details');if(d)d.open=true;
+  el.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});el.classList.remove('ck-flash');void el.offsetWidth;el.classList.add('ck-flash');
+  const f=el.querySelector('input:not([type=checkbox]):not([type=file]),textarea');setTimeout(()=>{if(f)f.focus({preventScroll:true});else{const c=el.querySelector('.ck-fb,.ck-cb,.ck-sn button');if(c)c.focus({preventScroll:true})}},350)}
+const ckDlgCierra=()=>{const w=document.getElementById('ckDlg');if(w)w.remove()};
+function ckGate(id,sigue){const j=D.trabajos[id];if(!j||j.estado==='terminado')return true;const f=ckFaltan(id);if(!f.length||(j.ckExc&&j.ckExc.at))return true;
+  const lead=isLead()&&!readonly;ckDlgCierra();const w=document.createElement('div');w.className='sigwrap po-dlg ck-dlg';w.id='ckDlg';
+  w.innerHTML=`<div class="sigbox" role="dialog" aria-modal="true" aria-labelledby="ckDT"><div class="inf-h"><h3 id="ckDT">Falta completar la lista de control</h3><button type="button" class="icb" data-ckdlg="x" aria-label="Cerrar">${ic('x')}</button></div>
+    <p class="po-dlg-p">${f.length===1?'Hay un control obligatorio sin completar':`Hay ${f.length} controles obligatorios sin completar`}. Tocá uno para ir directo.</p>
+    <div class="ck-fl">${f.map(x=>`<button type="button" data-ckgo="${esc(x.k)}"><b>${esc(x.t)}</b><span>${esc(ckFalta(x,j).join(' · '))}</span></button>`).join('')}</div>
+    ${lead?`<details class="ck-aut"><summary>Terminar igual</summary><label class="fld"><span>Motivo (queda anotado en la visita y en el informe interno)</span><input type="text" maxlength="200" id="ckD_mot" placeholder="Ej.: el cliente no dejó entrar al rack"></label><div class="actions"><button type="button" class="btn" data-ckdlg="igual">Terminar igual</button></div></details>`
+      :'<p class="hint">Si algo no se puede hacer, avisale al encargado: puede autorizar que se termine igual.</p>'}
+    <div class="actions"><button type="button" class="btn pri" data-ckgo="${esc(f[0].k)}">Completar la lista</button></div></div>`;
+  document.body.append(w);w.onclick=async e=>{if(e.target===w)return ckDlgCierra();const b=e.target.closest('[data-ckdlg]');if(!b)return;
+    if(b.dataset.ckdlg==='x')return ckDlgCierra();
+    if(b.dataset.ckdlg==='igual'){const m=(w.querySelector('#ckD_mot')||{}).value||'';if(!m.trim()){toast('Escribí el motivo: queda anotado.');w.querySelector('#ckD_mot')?.focus();return}b.disabled=true;if(await ckAutoriza(m.trim(),id)){ckDlgCierra();sigue&&sigue()}else b.disabled=false}};
+  requestAnimationFrame(()=>{const b=w.querySelector('.btn.pri');if(b)b.focus({preventScroll:true})});return false}
+{const _o=openSig;openSig=function(){const id=SH&&SH.id,a=arguments;if(id&&!ckGate(id,()=>_o.apply(this,a)))return;return _o.apply(this,a)}}
+{const _s=saveTrab;saveTrab=async function(close,estado){const id=SH&&SH.id,j=id&&D.trabajos[id],est=estado||($('#f_estado')&&$('#f_estado').value),a=arguments;
+  if(TJ&&!TJ._ck&&!id&&!PORTAL()){const c={...TJ,titulo:($('#f_titulo')||{}).value||TJ.titulo};ckIni(c);TJ._ck=c._ck;TJ._lista=c._lista}   // al agendar, la lista va con la visita (así la ve también la tercerizada)
+  if(j&&est==='terminado'&&j.estado!=='terminado'&&!ckGate(id,()=>_s.apply(this,a)))return;return _s.apply(this,a)}}
+/* la tercerizada termina con la foto: primero la lista */
+document.addEventListener('click',e=>{const l=e.target.closest&&e.target.closest('label');const inp=l&&l.querySelector('input[data-tzm="fin"]');if(!inp)return;const id=SH&&SH.id;if(id&&!ckGate(id)){e.preventDefault();e.stopPropagation()}},true);
 
 /* --- importar clientes y productos desde Excel (.xlsx) o CSV --- */
 const colIdx=s=>{let n=0;for(const ch of s)n=n*26+ch.charCodeAt(0)-64;return n-1};
@@ -10222,8 +10494,8 @@ function ajustes16Html(){
   const ks=kits(),cs=chks(),boss=isBoss()&&!readonly;
   return`<div class="vhead" style="margin-top:34px"><div><h1>Kits de presupuesto</h1><p class="sub">Combinaciones que se repiten: se agregan a un presupuesto de una vez, con los precios del catálogo.</p></div>${readonly?'':'<div class="tools"><button class="btn pri" data-act="kitnew">+ Kit</button></div>'}</div>
   ${ks.length?`<div class="list">${ks.map(k=>`<div class="row" role="button" tabindex="0" data-open="kit:${k.id}" style="grid-template-columns:minmax(0,1fr) auto"><div class="r-main"><strong>${esc(k.nombre)}</strong><span class="muted">${esc((k.items||[]).map(x=>x.desc).join(', ').slice(0,120))}</span></div><span class="muted">${(k.items||[]).length} líneas</span></div>`).join('')}</div>`:`<p class="muted">Todavía no hay kits. ${boss?'Elegí tus rubros en <button class="btn ghost" data-view="inicio">Primeros pasos</button> para cargar ejemplos.':''}</p>`}
-  <div class="vhead" style="margin-top:34px"><div><h1>Listas de control</h1><p class="sub">Lo que el técnico tiene que revisar antes de irse, según el tipo de trabajo. Quedan en el informe que firma el cliente.</p></div>${readonly?'':'<div class="tools"><button class="btn pri" data-act="chknew">+ Lista</button></div>'}</div>
-  ${cs.length?`<div class="list">${cs.map(c=>`<div class="row" role="button" tabindex="0" data-open="chk:${c.id}" style="grid-template-columns:minmax(0,1fr) auto"><div class="r-main"><strong>${esc(c.nombre)}</strong><span class="muted">${esc(TTIPOK[c.tipo]||'Cualquier trabajo')} · ${(c.items||[]).length} controles</span></div></div>`).join('')}</div>`:'<p class="muted">Todavía no hay listas de control.</p>'}
+  <div class="vhead" style="margin-top:34px"><div><h1>Listas de control</h1><p class="sub">Lo que hay que hacer, medir y fotografiar en cada trabajo, propio o tercerizado. La visita la carga sola según el rubro y el tipo de trabajo; los obligatorios no dejan terminar sin completarse y todo sale en el informe.</p></div>${readonly?'':'<div class="tools"><button class="btn pri" data-act="chknew">+ Lista</button></div>'}</div>
+  ${cs.length?`<div class="list">${cs.map(c=>`<div class="row" role="button" tabindex="0" data-open="chk:${c.id}" style="grid-template-columns:minmax(0,1fr) auto"><div class="r-main"><strong>${esc(c.nombre)}</strong><span class="muted">${c.rubro||c.tipo?'Para '+esc(ckDe(c)):'Se elige a mano'} · ${c.items.length} controles${(n=>n?` · ${n} con foto`:'')(c.items.filter(x=>x.foto).length)}${(n=>n?` · ${n} obligatorios`:'')(c.items.filter(x=>x.obl).length)}</span></div>${c.off?'<span class="tag t-none">Apagada</span>':c.fab?'<span class="tag t-none">De fábrica</span>':'<span></span>'}</div>`).join('')}</div>`:'<p class="muted">Todavía no hay listas de control.</p>'}
   <div class="vhead" style="margin-top:34px"><div><h1>Importar desde Excel</h1><p class="sub">Planillas de Excel (.xlsx) o CSV. La primera fila con los títulos: Nombre, RUT, Teléfono, Email, Dirección… · Código, Nombre, Unidad, Precio, Moneda, Costo · o, para oportunidades, Título, Cliente, Servicio, Monto, Moneda, Etapa, Cierre esperado.</p></div></div>
   ${readonly?'<p class="muted">Necesitás permiso de edición para importar.</p>':`<div class="tools"><label class="btn upl">Importar clientes<input type="file" accept=".xlsx,.csv,.txt,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" data-imp="clientes" hidden></label><label class="btn upl">Importar productos<input type="file" accept=".xlsx,.csv,.txt,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" data-imp="productos" hidden></label><label class="btn upl">Importar oportunidades<input type="file" accept=".xlsx,.csv,.txt,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" data-imp="oportunidades" hidden></label><button class="btn ghost" data-act="impmodelo:oportunidades">Planilla modelo de oportunidades</button><button class="btn ghost" data-act="impmodelo:clientes">Planilla modelo de clientes</button><button class="btn ghost" data-act="impmodelo:productos">Planilla modelo de productos</button></div><div id="impBox">${impBoxHtml()}</div>`}`;
 }
@@ -10259,13 +10531,12 @@ async function rubAct(k,el,arg){
     case'rubseed':{const r=[...document.querySelectorAll('input[name=rub]:checked')].map(i=>i.value);if(!r.length){toast('Marcá al menos un rubro.');return true}
       await saveCfg({...CFG,rubros:r});applyRubros();el.disabled=true;let n=0;
       for(const x of RUBROS.filter(x=>r.includes(x.k))){for(const [nom,its] of x.kits){if(kits().some(k=>qn(k.nombre)===qn(nom)))continue;await put('kits',uid(),{nombre:nom,rubro:x.k,items:its.map(([desc,cant,unidad])=>({desc,cant,unidad})),creado:Date.now()});n++}
-        for(const [nom,tipo,items] of x.chk){if(chks().some(c=>qn(c.nombre)===qn(nom)))continue;await put('checklists',uid(),{nombre:nom,tipo,rubro:x.k,items,creado:Date.now()});n++}}
+        for(const [nom,tipo,items] of x.chk){if(CKRUBK[x.k]||chks().some(c=>qn(c.nombre)===qn(nom)))continue;/* 1.62: esos rubros ya traen su lista de fábrica */await put('checklists',uid(),{nombre:nom,tipo,rubro:x.k,items,creado:Date.now()});n++}}
       el.disabled=false;toast(n?`Cargados ${n} kits y listas de control`:'Ya estaban cargados');sr();return true}
     case'kitnew':openSheet('kit',null);return true;
     case'ktadd':KE.items.push({desc:'',cant:1,unidad:'unidad'});$('#ktLines').innerHTML=ktLinesHtml();SH.dirty=true;return true;
     case'ktdel':KE.items.splice(+arg,1);$('#ktLines').innerHTML=ktLinesHtml();SH.dirty=true;return true;
     case'chknew':openSheet('chk',null);return true;
-    case'ckload':{const c=D.checklists[$('#ck_pick')?.value];if(!c||!TJ)return true;TJ._ck=(c.items||[]).map(t=>({t,ok:false}));$('#ckBox').outerHTML=ckHtml(TJ);SH.dirty=true;return true}
     case'impcancel':IMP=null;$('#impBox').innerHTML='';return true;
     case'impmodelo':{const h=arg==='oportunidades'?[['Título','Cliente','Servicio','Monto','Moneda','Etapa','Cierre esperado','Origen','Lugar de la obra','Notas'],['CCTV 8 cámaras depósito','Depósito Sur SA','CCTV','2400','USD','Presupuestado','15/12/2026','Referido','Ruta 1 km 20','Pidió domos en el portón']]:arg==='clientes'?[['Nombre','RUT','Contacto','Teléfono','Email','Dirección','Departamento','Notas'],['Depósito Sur SA','219999990011','Ana Pérez','099 123 456','compras@deposur.uy','Ruta 1 km 20','Canelones','Cliente con abono']]:[['Código','Nombre','Unidad','Precio','Moneda','Costo','Servicio'],['DOMO4','Cámara IP domo 4 MP','unidad','95','USD','52','CCTV']];
       saveFile(`Planilla modelo de ${arg}.csv`,csv(h));return true}
@@ -10283,7 +10554,6 @@ async function rubAct(k,el,arg){
 document.addEventListener('change',async e=>{const t=e.target;if(!t||!t.dataset)return;
   if(t.dataset.kitpick!=null){const k=D.kits[t.value];t.value='';if(!k||!QE)return;const n=Math.max(1,n0($('#kit_n')?.value)||1);QE.lineas=QE.lineas.filter(l=>l.desc||n0(l.precio));QE.lineas.push(...kitLines(k,n));$('#qlines').innerHTML=qLinesHtml();qRefresh();SH.dirty=true;toast(`Kit ${k.nombre} agregado`);return}
   if(t.dataset.kt){const [i,f]=t.dataset.kt.split(':');if(KE&&KE.items[i]){KE.items[i][f]=t.value;SH.dirty=true}return}
-  if(t.dataset.jck!=null&&TJ&&TJ._ck){TJ._ck[+t.dataset.jck].ok=t.checked;SH&&(SH.dirty=true);return}
   if(t.dataset.imp&&t.files&&t.files[0]){const f=t.files[0],kind=t.dataset.imp;t.value='';
     try{const rows=/\.xlsx$/i.test(f.name)||f.type.includes('spreadsheetml')?await readXlsx(await f.arrayBuffer()):parseCsv(await (async()=>{const b=await f.arrayBuffer();try{return new TextDecoder('utf-8',{fatal:true}).decode(b)}catch(e){return new TextDecoder('windows-1252').decode(b)}})());const map=impMap(kind,rows);IMP={kind,map,dup:map.out.filter(o=>impDup(kind,o)).length}}
     catch(err){IMP=null;toast(/\.xls$/i.test(f.name)?'Ese es un Excel viejo (.xls): guardalo como .xlsx o CSV y probá de nuevo.':'No pude leer el archivo. Probá guardarlo como .xlsx o CSV.')}
@@ -10517,16 +10787,19 @@ async function kvDel(k){try{const d=await idb();await new Promise(res=>{const t=
 
 /* lo último que se bajó queda guardado en el teléfono para abrir sin señal */
 let snapT=null;
-function offSnap(by){if(!ORG)return;clearTimeout(snapT);snapT=setTimeout(()=>kvSet('snap-'+ORG,{at:Date.now(),by}),1500)}
-function offApplyQ(by){for(const it of OFF.q){if(it.op==='set')(by[it.col]=by[it.col]||{})[it.id]=it.data;if(it.op==='del'&&by[it.col])delete by[it.col][it.id]}}
+/* 1.62 (sin señal): lo guardado en el equipo es de cada persona (empresa + usuario) y se borra al cerrar sesión. Antes era por empresa:
+   si otra persona entraba en el mismo teléfono veía lo último de la anterior hasta que bajaba lo suyo, y podía subir su cola con su sesión. */
+const offK=p=>p+'-'+ORG+'.'+ME;
+function offSnap(by){if(!ORG)return;clearTimeout(snapT);snapT=setTimeout(()=>kvSet(offK('snap'),{at:Date.now(),by}),1500)}
+function offApplyQ(by){for(const it of OFF.q){if(it.op==='set')(by[it.col]=by[it.col]||{})[it.id]=offOver1(it,by[it.col][it.id]);if(it.op==='del'&&by[it.col])delete by[it.col][it.id]}}
 async function offRestore(quiet){
-  if(!ORG)return false;const s=await kvGet('snap-'+ORG);if(!s||!s.by)return false;
+  if(!ORG)return false;const s=await kvGet(offK('snap'));if(!s||!s.by)return false;
   const by=s.by;offApplyQ(by);
   [...COLS,'config'].forEach(c=>{const L=liveCol(c);L.map=by[c]||{};L.loaded=true;emit(c)});
   OFF.snapAt=s.at||0;OFF.stale=quiet&&!OFF.stale?false:(s.at||true);sr();return true;   // 1.58a: si ya se sabe que no hay conexión, el cartel «Sin señal» sale enseguida
 }
 /* el snapshot se vuelve a guardar unos segundos después de cada cambio, así lo que se trabajó hoy también queda en el equipo */
-let snapLT=null;function offSnapLive(){if(!ORG||mode!=='live'||OFF.stale||OFF.loading||!navigator.onLine)return;clearTimeout(snapLT);snapLT=setTimeout(()=>{if(OFF.stale||OFF.loading)return;const by={};[...COLS,'config'].forEach(c=>{const L=liveCol(c);if(L.loaded)by[c]=L.map});kvSet('snap-'+ORG,{at:Date.now(),by})},6000)}
+let snapLT=null;function offSnapLive(){if(!ORG||mode!=='live'||OFF.stale||OFF.loading||!navigator.onLine)return;clearTimeout(snapLT);snapLT=setTimeout(()=>{if(OFF.stale||OFF.loading)return;const by={};[...COLS,'config'].forEach(c=>{const L=liveCol(c);if(L.loaded)by[c]=L.map});kvSet(offK('snap'),{at:Date.now(),by})},6000)}
 /* 1.58a: una carga por vez. Si llega otro pedido mientras tanto, corre una más cuando termina la actual (antes se pisaban: la primera en
    terminar soltaba el «cargando» de la otra y un guardado de ese momento podía quedar tapado por datos de antes). */
 let loadCur=null,loadSig=null,loadT=null,loadN=0;
@@ -10552,22 +10825,63 @@ async function loadAll0(){
 }
 
 /* cambios hechos sin señal: se guardan en orden y se suben solos cuando vuelve */
-async function offLoadQ(){OFF.q=((ORG&&await kvGet('cola-'+ORG))||[]).map(x=>{if(!x.w)return x;const y={...x};delete y.w;return y});if(OFF.q.length)setTimeout(offFlush,1500)}
+async function offLoadQ(){const [q,ch]=ORG?await Promise.all([kvGet(offK('cola')),kvGet(offK('choques'))]):[];
+  OFF.q=(q||[]).map(x=>{if(!x.w)return x;const y={...x};delete y.w;return y});OFF.choques=ch||[];if(OFF.q.length)setTimeout(offFlush,1500)}
 // «w»: el cambio se encoló solo porque la app estaba trayendo datos (hay conexión): sube enseguida y no cuenta como «sin señal»
 const colaW=()=>navigator.onLine&&!SES.fin&&!OFF.stale&&OFF.q.every(x=>x.w)?{w:1}:{};
-async function offSaveQ(){if(ORG)await kvSet('cola-'+ORG,OFF.q)}
-async function offQueue(it){if(it.op!=='up'){const head=OFF.busy?OFF.q[0]:null;OFF.q=OFF.q.filter(x=>x===head||!(x.op!=='up'&&x.col===it.col&&x.id===it.id))}OFF.q.push(it);await offSaveQ();if(SES.fin&&authMode==='login'&&authMsg){authMsg=sesionTexto();const p=$('#authBody .err');if(p)p.textContent=authMsg}sr()}
-async function offPhoto(path,blob,type){const w=colaW();await kvSet('foto-'+path,blob);await offQueue({op:'up',path,type,...w});const url=URL.createObjectURL(blob);URLS[path]={url,exp:Date.now()+864e5};return{id:path,url,contentType:type,sizeBytes:blob.size,pendiente:true}}
+async function offSaveQ(){if(ORG)await kvSet(offK('cola'),OFF.q)}
+// 1.62: cada cambio guarda cuándo se hizo (t) y cómo estaba antes (base), para juntarlo campo por campo con lo que haya en la base al subir
+async function offQueue(it){it.t=it.t||Date.now();
+  if(it.op!=='up'){const head=OFF.busy?OFF.q[0]:null,ya=OFF.q.find(x=>x!==head&&x.op!=='up'&&x.col===it.col&&x.id===it.id);
+    if(ya&&'base' in ya&&'base' in it)it.base=ya.base;   // varios cambios a lo mismo sin señal: se comparan con lo que había antes del primero
+    OFF.q=OFF.q.filter(x=>x===head||!(x.op!=='up'&&x.col===it.col&&x.id===it.id))}
+  OFF.q.push(it);await offSaveQ();if(!it.w&&!OFF.pers){OFF.pers=1;try{navigator.storage.persist().catch(()=>{})}catch(e){}}   // que el navegador no borre lo guardado si se llena el teléfono
+  if(SES.fin&&authMode==='login'&&authMsg){authMsg=sesionTexto();const p=$('#authBody .err');if(p)p.textContent=authMsg}offPinta()}
+async function offPhoto(path,blob,type){const w=colaW();await kvSet('foto-'+path,blob);await offQueue({op:'up',path,type,size:blob.size,...w});const url=URL.createObjectURL(blob);URLS[path]={url,exp:Date.now()+864e5};return{id:path,url,contentType:type,sizeBytes:blob.size,pendiente:true}}
+// 1.62: con señal mala un pedido puede quedar colgado minutos. Pasado el plazo se toma como «sin señal» y queda en la cola (si después llega, no pasa nada: subir lo mismo dos veces da lo mismo)
+const offPlazo=(p,ms)=>Promise.race([p,new Promise(ok=>setTimeout(()=>ok({error:{message:'timeout: la base no contestó'},sinRed:true}),ms))]);
+/* 1.62: al subir, cada cambio se junta con lo que haya en la base en ese momento, campo por campo: lo que no tocaste queda como lo dejó otra
+   persona. Si los dos cambiaron lo mismo, queda lo último que se hizo y se avisa. Las listas (fotos, planos, materiales…) se suman, así nunca se
+   pierde una foto; si hubo dos firmas, queda la última y la otra se guarda en «firmasAnt». Antes se subía la ficha entera y pisaba lo del otro. */
+const offEq=(a,b)=>JSON.stringify(a)===JSON.stringify(b),offObj=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
+// cada elemento se reconoce por su id (fotos, planos) o su clave k (los controles de la lista); si los dos tocaron el mismo, se juntan sus campos
+function offLista(a,y,e,t,ch,pre,ot){const key=x=>offObj(x)&&x.id!=null?'#'+x.id:offObj(x)&&typeof x.k==='string'?'k'+x.k:JSON.stringify(x),A=new Map(a.map(x=>[key(x),x])),Y=new Map(y.map(x=>[key(x),x])),E=new Set(e.map(key));
+  const out=e.filter(x=>!(A.has(key(x))&&!Y.has(key(x)))).map(x=>{const k=key(x);if(!Y.has(k)||offEq(Y.get(k),A.get(k)??x))return x;if(!A.has(k))return offMerge({},Y.get(k),x,t,ch,pre+'.',ot);/* los dos lo agregaron */return offEq(x,A.get(k))?Y.get(k):offMerge(A.get(k),Y.get(k),x,t,ch,pre+'.',ot)});
+  y.forEach(x=>{const k=key(x);if(!E.has(k)&&!A.has(k))out.push(x)});return out}
+function offMerge(b,m,s,t,ch,pre='',ot){   // b: cómo estaba antes · m: lo mío · s: lo que hay en la base ahora · t: cuándo lo hice
+  if(!offObj(s)||!offObj(m))return m;b=offObj(b)?b:{};const d={...s};ot=ot??n0(s.actualizado);
+  for(const k of new Set([...Object.keys(m),...Object.keys(b)])){const yo=m[k],an=b[k],el=s[k];
+    if(offEq(yo,an))continue;                                                              // no lo toqué: queda lo de la base
+    if(offEq(el,an)||offEq(el,yo)){if(yo===undefined)delete d[k];else d[k]=yo;continue}   // lo cambié solo yo
+    if(k==='actualizado'){d[k]=Math.max(n0(yo),n0(el));continue}
+    if(Array.isArray(yo)&&Array.isArray(el)){d[k]=offLista(Array.isArray(an)?an:[],yo,el,t,ch,pre+k,ot);continue}
+    if(k==='firma'&&offObj(yo)&&offObj(el)&&yo.id&&el.id){const [g,p]=n0(yo.en)>=n0(el.en)?[yo,el]:[el,yo];d.firma=g;d.firmasAnt=[...(Array.isArray(d.firmasAnt)?d.firmasAnt:[]),p];ch&&ch.push({k:pre+k,yo:g===yo});continue}
+    if(offObj(yo)&&offObj(el)&&yo.id==null&&el.id==null){d[k]=offMerge(an,yo,el,t,ch,pre+k+'.',ot);continue}
+    const gano=!(ot>t);if(gano){if(yo===undefined)delete d[k];else d[k]=yo}if(ch)ch.push({k:pre+k,yo:gano})}
+  return d}
+const offOver1=(it,v)=>'base' in it?offMerge(it.base,it.data,v,it.t):it.data;
+// lo que llega de la base (en vivo o al bajar) se muestra con los cambios propios que todavía no subieron encima
+function offOver(col,id,v,q=OFF.q){for(const it of q){if(it.col!==col||it.id!==id)continue;if(it.op==='set')v=offOver1(it,v);else if(it.op==='del')v=undefined}return v}
+function offVivo(r){const L=liveCol(r.col),v=offOver(r.col,r.id,r.data);if(v===undefined)delete L.map[r.id];else L.map[r.id]=v;emit(r.col)}
+async function offChoque(it,ch,borrado){OFF.choques=[...(OFF.choques||[]),{col:it.col,id:it.id,t:it.t,at:Date.now(),ch,borrado:!!borrado}].slice(-30);if(ORG)await kvSet(offK('choques'),OFF.choques)}
 /* 1.58a: un cambio solo se da por perdido cuando la base lo rechaza a él (sin permiso, dato inválido). Si lo que falla es la sesión (401),
    el tope de pedidos (429) o el servidor (5xx), la cola queda entera y se vuelve a probar; antes esos casos la vaciaban. */
 async function offFlush(){
-  if(OFF.busy||!OFF.q.length||!navigator.onLine||OFF.loading||!SB||!ORG||SES.fin||n0(OFF.espera)>Date.now())return;OFF.busy=true;let fail=0,ok=0,real=0,corte='';
+  if(OFF.busy||!OFF.q.length||!navigator.onLine||OFF.loading||!SB||!ORG||SES.fin||n0(OFF.espera)>Date.now())return;OFF.busy=true;OFF.hechos=0;offPinta();let fail=0,ok=0,real=0,corte='',choc=0;
   try{const viva=await sesionViva();
     if(viva!==true)corte=viva===false?'sesion':'red';
-    else while(OFF.q.length){const it=OFF.q[0],t0=Date.now();let error=null,status=0;
-      if(it.op==='set')({error,status}=await SB.from('docs').upsert({org_id:ORG,col:it.col,id:it.id,data:it.data,updated_at:new Date().toISOString()}));
-      else if(it.op==='del')({error,status}=await SB.from('docs').delete().match({org_id:ORG,col:it.col,id:it.id}));
-      else if(it.op==='up'){const b=await kvGet('foto-'+it.path);if(b){({error}=await SB.storage.from(BUCKET).upload(it.path,b,{contentType:it.type,upsert:true}));status=error?n0(error.status):200;if(!error)await kvDel('foto-'+it.path)}}
+    else while(OFF.q.length){const it=OFF.q[0],t0=Date.now();let error=null,status=0,data=it.data;
+      if(it.op==='set'){const ch=[];let borr=false;
+        if('base' in it){const r=await offPlazo(SB.from('docs').select('data').eq('org_id',ORG).eq('col',it.col).eq('id',it.id).maybeSingle(),15000);
+          if(r.error){error=r.error;status=n0(r.status)}else{const s=r.data&&r.data.data;data=offMerge(it.base,it.data,s,it.t,ch);borr=!s&&!!it.base&&!PORTAL()}}
+        if(!error)({error,status}=await offPlazo(SB.from('docs').upsert({org_id:ORG,col:it.col,id:it.id,data,updated_at:new Date(it.t).toISOString()}),15000));   // la hora es la de cuando se hizo, no la de la subida
+        if(!error&&(ch.length||borr)){choc++;await offChoque(it,ch,borr)}
+        if(!error&&data!==it.data){const v=offOver(it.col,it.id,data,OFF.q.slice(1));if(v!==undefined){liveCol(it.col).map[it.id]=v;emit(it.col)}}}
+      else if(it.op==='del')({error,status}=await offPlazo(SB.from('docs').delete().match({org_id:ORG,col:it.col,id:it.id}),15000));
+      else if(it.op==='up'){const b=await kvGet('foto-'+it.path);   // 1.62: sin «upsert» (la base solo deja crear archivos, no reemplazarlos: con upsert lo rechazaba y la foto se perdía). Si ya está, es que llegó antes
+        if(b){({error}=await offPlazo(SB.storage.from(BUCKET).upload(it.path,b,{contentType:it.type,upsert:false}),60000));status=error?n0(error.status):200;
+          if(error&&(status===409||n0(error.statusCode)===409||/already exists|duplicate/i.test(errTxt(error)))){error=null;status=200}
+          if(!error)await kvDel('foto-'+it.path)}}
       if(error){
         if(netErr(error)){corte='red';break}
         if(esSesion(error,status)){const v=await sesionRevisar(t0);if(v===true)continue;corte=v===false?'sesion':'red';break}
@@ -10575,24 +10889,64 @@ async function offFlush(){
         {const v2=await sesionViva();if(v2!==true){corte=v2===false?'sesion':'red';break}}   // sin sesión, un rechazo no dice nada del cambio
         fail++;console.error('cola',error)}
       else{ok++;if(!it.w)real++}
-      OFF.q.shift();await offSaveQ()}}
+      OFF.q.shift();OFF.hechos++;await offSaveQ();offPinta()}}
   finally{OFF.busy=false}
   if(corte&&OFF.q.some(x=>x.w)){OFF.q.forEach(x=>{delete x.w});offSaveQ()}
   if(corte==='sesion'&&!SES.fin)sesionFin();
   if(fail)toast(`${fail} cambio${fail>1?'s':''} hecho${fail>1?'s':''} sin señal no se pudo subir.`);
-  else if(real&&!OFF.q.length)toast('Volvió la señal: se subió todo lo que hiciste sin conexión ✓');
+  else if(choc)toast(`Otra persona cambió lo mismo mientras no tenías señal. Tocá «Revisá» arriba para ver qué quedó.`);
+  if(real&&!OFF.q.length&&!fail)OFF.listo=Date.now();   // «Todo subido» unos segundos, sin cartel ni aviso de más
   if(!OFF.q.length&&(real||fail))loadAll().catch(()=>{});
-  sr();
+  offPinta();
 }
-function offBanner(){
-  const nq=OFF.q.filter(x=>!x.w).length;
-  if(nq)return`<p class="note">${ic('senal','in')}Sin señal: ${nq} cambio${nq===1?'':'s'} guardado${nq===1?'':'s'} en este equipo. Se suben solos cuando vuelva la conexión.${navigator.onLine?' <button class="btn ghost" data-act="offsync">Subir ahora</button>':''}</p>`;
-  if(OFF.stale||!navigator.onLine)return`<p class="note">${ic('senal','in')}Sin señal: estás viendo lo último guardado en este equipo${typeof OFF.stale==='number'?` (${new Date(OFF.stale).toLocaleString('es-UY',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})})`:''}. Podés seguir trabajando: lo que cargues se sube después.</p>`;
-  return'';
-}
-async function offAct(k){if(k==='offsync'){OFF.espera=0;await offFlush();return true}return false}
-window.addEventListener('online',()=>{offFlush();if(ORG&&SB)loadAll().catch(()=>{})});
-window.addEventListener('offline',()=>sr());
+/* 1.62: el estado de la señal es una etiqueta chica arriba (antes, un cartel grande). Tocándola se ve qué falta subir y qué chocó. */
+function offEstado(){const nq=OFF.q.filter(x=>!x.w).length,sin=!navigator.onLine||!!OFF.stale,nc=(OFF.choques||[]).length;
+  if(OFF.busy&&nq)return['sube','Subiendo…',`falta${nq>1?'n':''} ${nq}`];
+  if(sin)return['sin','Sin señal',nq?`${pl(nq,'cosa','cosas')} para subir`:'lo que cargues queda en el equipo'];
+  if(nq)return['pend',`${pl(nq,'cosa','cosas')} para subir`,SES.fin?'al volver a entrar':'en unos segundos'];
+  if(nc)return['choque','Revisá',nc===1?'un cambio chocó con otro':`${nc} cambios chocaron con otros`];
+  if(Date.now()-n0(OFF.listo)<5000){clearTimeout(OFF.lt);OFF.lt=setTimeout(sr,5100);return['ok','Todo subido','']}
+  return null}
+function offBanner(){const e=offEstado();if(!e)return'';const [k,t,s]=e;
+  return`<button type="button" class="senal s-${k}" data-act="senal" aria-label="${esc(t+(s?', '+s:''))}. Ver el detalle">${k==='sube'?'<span class="sn-gira" aria-hidden="true"></span>':ic(k==='ok'?'check':k==='choque'?'alerta':'senal','in')}<b>${esc(t)}</b>${s?`<span class="sn-s"> · ${esc(s)}</span>`:''}</button>`}
+function offPinta(){sr();if(SH&&SH.type==='senal'){const b=$('#sheet .sh-b');if(b){const y=b.scrollTop;$('#sheet').innerHTML=sheetSenal();const b2=$('#sheet .sh-b');if(b2)b2.scrollTop=y}}}
+const offEspera=()=>OFF.q.some(x=>!x.w);   // hay cosas esperando la señal (lo nuevo también queda guardado, no «subido»)
+const OFF_CAMPO={salio:'Salí',llegada:'Llegué',salida:'Salió del lugar',volvio:'Volví',estado:'estado',fotos:'fotos',firma:'firma',informe:'qué se hizo',materiales:'materiales',pendientes:'pendientes',notas:'notas',planos:'planos',horasMO:'horas',lista:'lista de control',checklist:'lista de control',marcas:'marcas',titulo:'título',fecha:'fecha',hora:'hora',tecnicos:'técnicos',descripcion:'descripción',asignacion:'asignación'};
+const OFF_COL={trabajos:'Visita',tickets:'Ticket',partes:'Parte del día',obs:'Observación',actividades:'Actividad',clientes:'Cliente',proyectos:'Obra',tareas:'Tarea',relevamientos:'Relevamiento',gastos:'Gasto',movimientos:'Movimiento de stock'};
+function offQue(it){const d=it.data||{},col=it.col;
+  if(it.op==='up'){const f=OFF.q.find(x=>x.op==='set'&&x.data&&x.data.firma&&x.data.firma.id===it.path),kb=n0(it.size)/1024;
+    return[f?'firma':/pdf/.test(it.type||'')?'pdf':'foto',f?`Firma${f.data.firma.nombre?' de '+f.data.firma.nombre:''}`:/pdf/.test(it.type||'')?'Archivo':'Foto',kb?(kb>=1024?(kb/1024).toLocaleString('es-UY',{maximumFractionDigits:1})+' MB':Math.round(kb)+' KB'):'']}
+  const nom=col==='trabajos'?(jCli(d)||d.titulo):(d.titulo||d.nombre||d.numero||''),tit=(OFF_COL[col]||'Cambio')+(nom?' · '+nom:'');
+  if(it.op==='del')return['eliminar','Se borró: '+tit,''];
+  if(!('base' in it)||!it.base)return['mas',tit,'Nuevo'];
+  const b=it.base,vac=v=>v==null||v===''||(Array.isArray(v)&&!v.length),cs=Object.keys(OFF_CAMPO).filter(k=>!offEq(b[k],d[k])&&!(vac(b[k])&&vac(d[k]))).map(k=>{const v=d[k];
+    if(/^(salio|llegada|salida|volvio)$/.test(k)&&typeof v==='string'&&v)return OFF_CAMPO[k]+' '+v;
+    if(k==='estado')return(TRE.find(e=>e[0]===v)||[])[1]||OFF_CAMPO[k];
+    if(Array.isArray(v)&&Array.isArray(b[k])&&v.length>b[k].length)return`${OFF_CAMPO[k]} (+${v.length-b[k].length})`;
+    return OFF_CAMPO[k]});
+  return['editar',tit,cs.join(' · ')||'Cambios']}
+function sheetSenal(){const q=OFF.q.filter(x=>!x.w),sin=!navigator.onLine||!!OFF.stale,hh=t=>new Date(t).toLocaleTimeString('es-UY',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'}),cho=OFF.choques||[];
+  const st=typeof OFF.stale==='number'?new Date(OFF.stale).toLocaleString('es-UY',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}):'';
+  const est=sin?`<p>No hay señal${st?`. Estás viendo lo que bajó el ${esc(st)}`:''}. Podés seguir trabajando: lo que hagas queda guardado en este teléfono y se sube solo, en orden, cuando vuelva la señal, aunque cierres la app. Queda la hora en que lo hiciste, no la de la subida.</p>`
+    :q.length?`<p>${SES.fin?'Hay conexión, pero la sesión venció: lo guardado se sube cuando vuelvas a entrar.':OFF.busy?'Volvió la señal: se está subiendo lo guardado, en orden.':'Hay conexión. Lo guardado se sube solo en unos segundos.'}</p>`:'<p>Hay conexión y está todo subido.</p>';
+  const tam=q.filter(x=>x.op==='up').reduce((a,x)=>a+n0(x.size),0);
+  const lis=q.length?`<section class="rel"><h3>Para subir <span class="muted">· ${q.length}${tam?' · '+(tam/1048576).toLocaleString('es-UY',{maximumFractionDigits:1})+' MB en el equipo':''}</span></h3><div class="list sn-l">${q.map(it=>{const [i,t,s]=offQue(it);
+    return`<div class="item"><span class="sn-i">${ic(i,'in')}</span><span class="grow"><b>${esc(t)}</b>${s?`<br><small class="muted">${esc(s)}</small>`:''}</span><span class="num muted">${hh(it.t)}</span></div>`}).join('')}</div></section>`:'';
+  const chs=cho.length?`<section class="rel"><h3>Cambios que chocaron</h3><p class="hint">Mientras no tenías señal, otra persona cambió lo mismo. Quedó lo último que se hizo; lo demás se juntó sin perder nada.</p><div class="list sn-l">${cho.slice().reverse().map(c=>{const d=liveCol(c.col).map[c.id]||{},nom=c.col==='trabajos'?(jCli(d)||d.titulo):(d.titulo||d.nombre||'');
+    const nm=l=>l.map(x=>`«${OFF_CAMPO[x.k.split('.')[0]]||x.k}»`).filter((v,i,a)=>a.indexOf(v)===i).join(', '),sf=c.ch.filter(x=>x.k!=='firma'),yo=sf.filter(x=>x.yo),el=sf.filter(x=>!x.yo);
+    const txt=c.borrado?'Otra persona la había borrado: se volvió a guardar con lo tuyo.':[el.length?`${nm(el)}: quedó lo de la otra persona (lo cambió después que vos).`:'',yo.length?`${nm(yo)}: quedó lo tuyo (lo hiciste después).`:'',c.ch.some(x=>x.k==='firma')?'Había dos firmas: queda la más nueva y la otra se guardó.':''].filter(Boolean).join(' ');
+    const op=c.col==='trabajos'?'trab':c.col==='tickets'?'tk':'',abre=op&&D[c.col]&&D[c.col][c.id];
+    return`<div class="item${abre?' link':''}"${abre?` role="button" tabindex="0" data-open="${op}:${esc(c.id)}"`:''}><span class="sn-i">${ic('alerta','in')}</span><span class="grow"><b>${esc((OFF_COL[c.col]||'Cambio')+(nom?' · '+nom:''))}</b><br><small class="muted">${esc(txt)}</small></span><span class="num muted">${hh(c.t)}</span></div>`}).join('')}</div></section>`:'';
+  const sub=!sin&&q.length&&!OFF.busy&&!SES.fin,bs=(cho.length?`<button class="btn${sub?'':' pri'}" data-act="senalok">Entendido</button>`:'')+(sub?'<button class="btn pri" data-act="offsync">Subir ahora</button>':''),pie=bs?`<footer class="sh-f"><span class="sp"></span>${bs}</footer>`:'';
+  return`<header class="sh-h"><h2 id="shTitle"><span class="kind">Conexión</span>${sin?'Sin señal':q.length?'Para subir':'Todo subido'}</h2><button class="x" data-act="close" aria-label="Cerrar">${ic('x')}</button></header><div class="sh-b sn-b">${est}${lis}${chs}</div>${pie}`}
+{const _o=openSheet;openSheet=function(type,id,preset){if(type!=='senal')return _o.apply(this,arguments);SH={type,id:null,preset:{}};armed=null;$('#sheet').innerHTML=sheetSenal();shWideApply();$('#sheetWrap').hidden=false;document.body.style.overflow='hidden';const x=$('#sheet .x');if(x)x.focus()}}
+async function offBorrar(){if(!ORG)return;for(const it of OFF.q)if(it.op==='up')await kvDel('foto-'+it.path);await Promise.all(['snap','cola','choques'].map(p=>kvDel(offK(p))).concat(kvDel('snap-'+ORG)));OFF.q=[];OFF.choques=[]}
+async function offAct(k){if(k==='offsync'){OFF.espera=0;await offFlush();return true}
+  if(k==='senal'){openSheet('senal');return true}
+  if(k==='senalok'){OFF.choques=[];if(ORG)await kvDel(offK('choques'));offPinta();return true}
+  return false}
+window.addEventListener('online',()=>{offFlush();if(ORG&&SB)loadAll().catch(()=>{});offPinta()});
+window.addEventListener('offline',()=>offPinta());
 setInterval(()=>{if(OFF.q.length&&navigator.onLine)offFlush()},30000);
 const lsJ=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
 const lsSetJ=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
@@ -10903,7 +11257,7 @@ async function pdfInforme(j){
   pdfH2(d,'Trabajo realizado');pdfPara(d,j.informe||j.titulo||'—',{size:10});
   const ms=(j.matStock||[]).map(x=>{const p=D.productos[x.p];return p?[p.nombre,fq(x.c,p),x.s||'']:null}).filter(Boolean);
   if(ms.length){pdfH2(d,'Materiales instalados');pdfTable(d,[{t:'Material',w:0.55},{t:'Cantidad',w:0.2},{t:'Nº de serie',w:0.25}],ms)}
-  if((j.checklist||[]).length){pdfH2(d,'Lista de control');pdfTable(d,[{t:'',w:30},{t:'Control',w:0.9}],j.checklist.map(x=>[x.ok?'[x]':'[  ]',x.t||'']))}
+  if((j.checklist||[]).length){pdfH2(d,'Lista de control');pdfTable(d,[{t:'',w:30},{t:'Control',w:0.9}],ckNorm(j.checklist).map(x=>[ckOk(x,j)?'[x]':'[  ]',(x.t||'')+(ckValTxt(x)?': '+ckValTxt(x):'')]))}
   if(j.materiales){pdfH2(d,ms.length?'Otros materiales':'Materiales');pdfPara(d,j.materiales,{size:10})}
   if(j.pendientes){pdfH2(d,'Pendientes y recomendaciones');pdfPara(d,j.pendientes,{size:10})}
   const fotos=(await Promise.all((j.fotos||[]).slice(0,12).map(async f=>pdfImgFrom(await dataUrlOf(f.id,1000),1000)))).filter(Boolean);
@@ -13082,15 +13436,15 @@ const SBDB={
     onSnapshot(next){const L=liveCol(col);L.cbs.push(next);if(L.loaded)setTimeout(()=>next(snapOf(col)));return()=>{L.cbs=L.cbs.filter(x=>x!==next)}}
   }},
   doc(path){const [col,id]=path.split('/');const L=liveCol(col);return{
-    async set(data){L.map[id]=data;emit(col);
-      if(OFF.q.length||!navigator.onLine||OFF.loading||SES.fin){await offQueue({op:'set',col,id,data,...colaW()});return}
-      const {error,sinSesion,sinRed}=await conSesion(()=>SB.from('docs').upsert({org_id:ORG,col,id,data,updated_at:new Date().toISOString()}));
-      if(error&&(sinSesion||sinRed||netErr(error))){await offQueue({op:'set',col,id,data});return}   // sin red o con la sesión vencida: queda en el equipo y sube después
+    async set(data){const base=L.map[id]??null,t=Date.now();L.map[id]=data;emit(col);
+      if(OFF.q.length||!navigator.onLine||OFF.loading||SES.fin){await offQueue({op:'set',col,id,data,base,t,...colaW()});return}
+      const {error,sinSesion,sinRed}=await offPlazo(conSesion(()=>SB.from('docs').upsert({org_id:ORG,col,id,data,updated_at:new Date(t).toISOString()})),8000);
+      if(error&&(sinSesion||sinRed||netErr(error))){await offQueue({op:'set',col,id,data,base,t});return}   // sin red, señal que no contesta o sesión vencida: queda en el equipo y sube después
       if(error){loadAll().catch(()=>{});throw sbErr(error)}},
     async update(f){const cur=L.map[id];if(!cur)throw{code:'not_found',message:'No existe'};return this.set({...cur,...f})},
     async delete(){delete L.map[id];emit(col);
       if(OFF.q.length||!navigator.onLine||OFF.loading||SES.fin){await offQueue({op:'del',col,id,...colaW()});return}
-      const {error,sinSesion,sinRed}=await conSesion(()=>SB.from('docs').delete().match({org_id:ORG,col,id}));
+      const {error,sinSesion,sinRed}=await offPlazo(conSesion(()=>SB.from('docs').delete().match({org_id:ORG,col,id})),8000);
       if(error&&(sinSesion||sinRed||netErr(error))){await offQueue({op:'del',col,id});return}
       if(error){loadAll().catch(()=>{});throw sbErr(error)}},
     onSnapshot(next){const w=()=>{const d=L.map[id];next({id,exists:!!d,data:()=>d,metadata:{fromCache:false,hasPendingWrites:false}})};
@@ -13119,8 +13473,8 @@ subscribeLive.n=0;
 function subscribeLive(){
   if(chan)SB.removeChannel(chan);
   chan=SB.channel('docs-'+ORG)
-    .on('postgres_changes',{event:'INSERT',schema:'public',table:'docs',filter:'org_id=eq.'+ORG},p=>{const r=p.new;liveCol(r.col).map[r.id]=r.data;emit(r.col)})
-    .on('postgres_changes',{event:'UPDATE',schema:'public',table:'docs',filter:'org_id=eq.'+ORG},p=>{const r=p.new;liveCol(r.col).map[r.id]=r.data;emit(r.col)})
+    .on('postgres_changes',{event:'INSERT',schema:'public',table:'docs',filter:'org_id=eq.'+ORG},p=>offVivo(p.new))
+    .on('postgres_changes',{event:'UPDATE',schema:'public',table:'docs',filter:'org_id=eq.'+ORG},p=>offVivo(p.new))
     .on('postgres_changes',{event:'DELETE',schema:'public',table:'docs',filter:'org_id=eq.'+ORG},p=>{const r=p.old||{};if(r.org_id!==ORG)return;delete liveCol(r.col).map[r.id];emit(r.col)})
     .subscribe(st=>{if(st==='SUBSCRIBED'){if(subscribeLive.n++)loadAll().catch(()=>{})}});
 }
@@ -13150,7 +13504,7 @@ const SBAS={
     const type=(opts&&opts.type)||blob.type||'application/octet-stream';
     const ext=({'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif','image/svg+xml':'svg','application/pdf':'pdf'})[type]||'bin';
     const path=`${ORG}/${uid()}.${ext}`;
-    let {error,sinSesion,sinRed}=OFF.q.length||!navigator.onLine||SES.fin?{error:{message:'offline'}}:await conSesion(async()=>{const r=await SB.storage.from(BUCKET).upload(path,blob,{contentType:type,upsert:false});return{...r,status:r.error?n0(r.error.status):200}},true);
+    let {error,sinSesion,sinRed}=OFF.q.length||!navigator.onLine||SES.fin?{error:{message:'offline'}}:await offPlazo(conSesion(async()=>{const r=await SB.storage.from(BUCKET).upload(path,blob,{contentType:type,upsert:false});return{...r,status:r.error?n0(r.error.status):200}},true),30000);
     if(error&&(sinSesion||sinRed||netErr(error)))return offPhoto(path,blob,type);   // sin red o con la sesión vencida: la foto queda en el equipo y sube después
     if(error)throw{code:n0(error.status)===429?'rate_limited':/size|large|exceed/i.test(error.message||'')?'too_large':(/mime|type/i.test(error.message||'')?'unsupported_type':'upstream_error'),message:error.message};
     const {data}=await SB.storage.from(BUCKET).createSignedUrl(path,URL_TTL);
@@ -13292,7 +13646,14 @@ function equipoHtml(){
   <div class="actions" style="margin-top:16px"><button class="btn" data-act="logout">Cerrar sesión</button><button class="btn ghost danger" data-act="delacct">Eliminar mi cuenta</button></div></div>`;
 }
 async function teamAct(k,el){
-  if(k==='logout'){await pushOff();try{await kvDel('snap-'+ORG);if(!OFF.q.length)await kvDel('cola-'+ORG);['olumi.members.'+ORG,'olumi.mems.'+ME,'olumi.plan.'+ORG,'olumi.org'].forEach(k=>localStorage.removeItem(k))}catch(e){}SES.saliendo=true;await SB.auth.signOut();location.reload();return true}
+  if(k==='logout'){
+    /* 1.62: lo guardado en el equipo se borra al salir. Si quedó algo sin subir, primero se intenta subir; si no se puede, se avisa antes de borrarlo */
+    if(OFF.q.length&&navigator.onLine&&!OFF.busy)await offFlush();
+    const da=Date.now()-n0(OFF.salir);   // la confirmación vale entre medio segundo y 20 s después (también desde el menú de la cuenta, que se cierra al tocar)
+    if(OFF.q.length&&!(da>500&&da<20000)){const n=OFF.q.length;OFF.salir=Date.now();if(el&&el.isConnected){armed=el;el.dataset.orig=el.textContent;el.classList.add('arm');el.textContent=`${n} sin subir: tocá de nuevo`}toast(`${n===1?'Hay 1 cosa que no se subió':`Hay ${n} cosas que no se subieron`} (no hay señal). Si salís se ${n===1?'pierde':'pierden'}: para salir igual, tocá de nuevo.`);return true}
+    armed=null;await offPlazo(pushOff(),5000);try{await offBorrar();['olumi.members.'+ORG,'olumi.mems.'+ME,'olumi.plan.'+ORG,'olumi.org'].forEach(k=>localStorage.removeItem(k))}catch(e){}SES.saliendo=true;
+    {const r=await offPlazo(SB.auth.signOut().catch(e=>({error:e})),8000);if(r&&r.error)try{localStorage.removeItem(SB.auth.storageKey||SB.storageKey)}catch(e){}}   // sin señal la librería no borra la sesión del equipo: se borra igual
+    location.reload();return true}
   if(k==='sopdar'){const d=Number(String(el.dataset.act||'').slice(7))||7;const {data,error}=await SB.rpc('soporte_permitir',{o:ORG,dias:d});if(error){toast('No se pudo habilitar. Probá de nuevo en un momento.');return true}toast('Soporte habilitado hasta '+sopHasta(data));await loadSoporte();return true}
   if(k==='sopcortar'){if(armed!==el){armed=el;el.dataset.orig=el.textContent;el.classList.add('arm');el.textContent='¿Cortar? Tocá de nuevo';return true}armed=null;const {error}=await SB.rpc('soporte_cortar',{o:ORG});if(error){toast('No se pudo cortar.');return true}toast('Acceso cortado');await loadSoporte();return true}
   if(k==='sopsalir'){localStorage.removeItem('olumi.soporte');const real=(MEMS||[]).find(m=>!m.soporte);if(real)lsSet('olumi.org',real.org_id);else localStorage.removeItem('olumi.org');location.reload();return true}
@@ -13314,7 +13675,7 @@ async function teamAct(k,el){
   if(k==='delacct'){
     if(armed!==el){armed=el;el.dataset.orig=el.textContent;el.classList.add('arm');el.textContent='Se borra tu cuenta para siempre. Tocá de nuevo';return true}
     const {error}=await SB.rpc('delete_my_account');if(error){toast('No se pudo eliminar la cuenta.');return true}
-    SES.saliendo=true;await SB.auth.signOut();location.reload();return true}
+    await offBorrar();SES.saliendo=true;await SB.auth.signOut();location.reload();return true}
   return false;
 }
 document.addEventListener('change',async e=>{const t=e.target;if(t.dataset&&t.dataset.orgsel!=null){lsSet('olumi.org',t.value);location.reload();return}if(!t.dataset||!t.dataset.role)return;
@@ -14233,7 +14594,7 @@ window.__l58={cobMsg,cobBox,cobLista,camMsg,etaSugerida,rutaHtml,rutaCorta,corre
    · trabajos.marcas: [{k:'llegada'|'fin',at,foto,geo:{lat,lng,acc}|null,m (metros al cliente),por}]
    · colección «partes»: id `${uid}-${fecha}` {por,tercerizadaId,fecha,lineas:[{trabajoId|tareaId,titulo,horas,metros,tarifa,importe,moneda}],
      nota,estado:'enviado'|'aprobado'|'devuelto',motivo,totales:{UYU,USD},enviadoAt,revisadoPor,revisadoAt} === */
-const TERCERIZADAS=false;   // llave: la pone servidor/olumi_pase.py (apagada hasta aplicar tercerizadas-1.61.sql)
+const TERCERIZADAS=true;   // llave: la pone servidor/olumi_pase.py (apagada hasta aplicar tercerizadas-1.61.sql)
 if(TERCERIZADAS)COLS.push('tercerizadas','partes');D.tercerizadas={};D.partes={};
 ICN.papeles='<path d="M7 3.5h7l4 4v13H7z"/><path d="M13.5 3.5V8H18"/><path d="m9.8 14.6 2 2 3.7-4"/>';
 ICN.tercerizada='<path d="M3.5 20.5h17M5 20.5V9.5l5-3v14M10 9.5l9-3v14"/><path d="M13 11h2M13 14h2M13 17h2M7 12h1M7 15h1"/>';
@@ -14381,7 +14742,7 @@ document.addEventListener('change',async e=>{const inp=e.target;if(!inp||!inp.da
   try{const [geo,up]=await Promise.all([tzGeo(),(async()=>{const b=f.type.startsWith('image/')?await shrink(f):f;return AS.upload(b,{type:b.type||f.type||'image/jpeg'})})()]);
     const c=D.clientes[j.clienteId],m=geo&&c&&c.geo&&c.geo.lat?Math.round(distKm(geo,c.geo)*1000):null;
     const marca={k,at:Date.now(),foto:up.id,geo:geo||null,...(m!=null?{m}:{}),por:ME||''},cur=D.trabajos[id];
-    await patch('trabajos',id,{fotos:[...(cur.fotos||[]),{id:up.id,name:k==='llegada'?'Llegada':'Trabajo terminado',type:up.contentType,at:Date.now(),by:ME||''}],marcas:[...(cur.marcas||[]),marca]});
+    await patch('trabajos',id,{fotos:[...(cur.fotos||[]),{id:up.id,name:k==='llegada'?'Llegada':'Trabajo terminado',type:up.contentType,at:Date.now(),by:ME||'',momento:k==='llegada'?'antes':'despues'}],marcas:[...(cur.marcas||[]),marca]});
     await saveTrab(false,k==='llegada'?'en_curso':'terminado');
     toast(k==='llegada'?`Llegada marcada a las ${hhmm()}${geo?'':' (sin GPS: revisá el permiso de ubicación)'}.`:'Trabajo terminado. Ahora que firme el cliente.');
     if(k==='fin'&&SH&&SH.id===id&&!(D.trabajos[id].firma||{}).id)setTimeout(()=>{try{openSig()}catch(x){}},350)}
@@ -15030,10 +15391,10 @@ async function pdfServicio(o){const S=infCfg().servicio,ver=o.ver,t=o.t||null,l=
   if(S.tiempos&&(lug||via)){infH2(d,'Tiempos');const kv=[['En el lugar',fmtH(lug)],['Viaje (ida y vuelta)',via?fmtH(via):'—']];if(sl){kv.push(['Respuesta',sl.rh!=null?infDur(sl.rh)+` (plazo ${infDur(sl.pr)})`:'—']);if(sl.zh!=null)kv.push(['Solución',infDur(sl.zh)+` (plazo ${infDur(sl.ps)})`])}fxGrilla(d,kv);
     if(j.cargo==='soporte'&&j.clienteId)pdfPara(d,'Se descuentan del contrato de soporte. '+hsLine(j.clienteId,ymOf(j.fecha)),{size:9,color:d.muted,gap:4})}
   if(S.trabajo){const tr=l.filter(x=>(x.informe||'').trim());if(tr.length){infH2(d,'Trabajo realizado');tr.forEach(x=>{if(tr.length>1)pdfK(d,fdate(x.fecha)+(x.titulo?' · '+x.titulo:''),{gap:2});pdfPara(d,x.informe.trim(),{size:10,gap:6})})}}
-  if(S.checklist){const ck=l.flatMap(x=>x.checklist||[]);if(ck.length){infH2(d,`Lista de control · ${ck.filter(x=>x.ok).length} de ${ck.length}`);pdfTable(d,[{t:'Control',w:.8},{t:'',w:.2,align:'right',bold:true}],ck.map(x=>[x.t||'',x.ok?'Hecho':'Falta']))}}
+  if(S.checklist)await ckPdf(d,l,ver);
   if(S.materiales){const ms=l.flatMap(x=>(x.matStock||[]).map(m=>{const p=D.productos[m.p];return p?[p.nombre,fq(m.c,p),m.s||'',...(ver==='interno'&&rentOn()?[money(n0(m.c)*costoUYU(p),'UYU')]:[])]:null}).filter(Boolean)),tx=l.map(x=>(x.materiales||'').trim()).filter(Boolean);
     if(ms.length||tx.length){infH2(d,'Materiales usados');if(ms.length)pdfTable(d,ver==='interno'&&rentOn()?[{t:'Material',w:.46},{t:'Cantidad',w:.16},{t:'Nº de serie',w:.2},{t:'Costo',w:.18,align:'right'}]:[{t:'Material',w:.55},{t:'Cantidad',w:.2},{t:'Nº de serie',w:.25}],ms);if(tx.length)pdfPara(d,tx.join('\n'),{size:10})}}
-  if(S.fotos){const f=infFotos(l);if(f.antes.length||f.despues.length||f.otras.length){infH2(d,'Fotos',200);await infFotosPdf(d,f.antes.length&&f.despues.length?[{t:'Antes',l:f.antes},{t:'Después',l:f.despues},{t:'Otras',l:f.otras}]:[{t:'Fotos del trabajo',l:[...f.antes,...f.despues,...f.otras]}])}}
+  if(S.fotos){const f=infFotos(S.checklist?l.map(ckSinSusFotos):l);if(f.antes.length||f.despues.length||f.otras.length){infH2(d,'Fotos',200);await infFotosPdf(d,f.antes.length&&f.despues.length?[{t:'Antes',l:f.antes},{t:'Después',l:f.despues},{t:'Otras',l:f.otras}]:[{t:'Fotos del trabajo',l:[...f.antes,...f.despues,...f.otras]}])}}
   if(S.observaciones){const pe=l.map(x=>(x.pendientes||'').trim()).filter(Boolean),ids=new Set(l.map(x=>x.id)),ob=ver==='interno'?arr('obs').filter(x=>ids.has(x.trabajoId)):[];   /* las observaciones son internas: solo en el interno */
     if(pe.length||ob.length){infH2(d,'Pendientes y observaciones');if(pe.length)pdfPara(d,pe.join('\n'),{size:10,gap:4});ob.forEach(x=>pdfPara(d,`• ${obsTit(x)}: ${(OBSE[x.estado||'abierta']||OBSE.abierta)[0].toLowerCase()}`,{size:10,gap:2}))}}
   if(S.firma){infH2(d,'Conformidad del cliente');const fs=l.filter(x=>x.firma&&x.firma.id);if(fs.length){for(const x of fs)await infFirma(d,x.firma)}else pdfPara(d,'Sin firmar.',{size:10,color:d.muted})}

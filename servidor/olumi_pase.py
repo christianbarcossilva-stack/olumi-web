@@ -15,9 +15,9 @@ Qué cambia de la beta a la app (el index es el mismo: la app se da cuenta sola 
 import datetime, json, pathlib, re, shutil, sys
 
 # LLAVE de las empresas tercerizadas (Técnicos › Tercerizadas, «Mandar a», partes diarios, foto y GPS del subcontratista y sus
-# automatizaciones). Va apagada hasta que se aplique servidor/supabase/tercerizadas-1.61.sql en la base (espera el sí de Christian).
+# automatizaciones). Prendida el 17/12/2026: servidor/supabase/tercerizadas-1.61.sql ya está aplicado en la base (con el sí de Christian, 09:57).
 # Para prenderla: aplicar ese SQL, poner True acá y volver a correr el pase con una caché nueva.
-TERCERIZADAS = False
+TERCERIZADAS = True
 
 R = pathlib.Path(__file__).resolve().parent.parent / 'olumi'
 B, A = R / 'beta', R / 'app'

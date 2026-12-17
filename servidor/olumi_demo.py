@@ -28,7 +28,6 @@ mock = '<script>window.__MOCK=' + json.dumps(datos, ensure_ascii=False, separato
 rep('<script src="vendor/supabase.js"></script>', mock)
 rep('<title>Olumi</title>', '<meta name="robots" content="noindex"><title>Demo portal · Olumi</title>')
 rep("navigator.serviceWorker.register('sw.js')", 'navigator.serviceWorker.getRegistration()')   # la demo no instala el guardado sin señal
-rep('placeholder="Debajo de la firma (ej.: Ing. Giancarlo Federico)"', 'placeholder="Debajo de la firma (ej.: Ing. Laura Méndez)"')
 rep('</body>', '<div id="demoCli" role="note" style="position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;'
     'background:#111;color:#fff;font:600 13px/1.3 system-ui,-apple-system,sans-serif;padding:9px 14px;border-radius:99px;box-shadow:0 6px 24px rgba(0,0,0,.25);'
     'white-space:nowrap;pointer-events:none">Demo · así lo ve un cliente · datos inventados</div>\n</body>', ultimo=True)
