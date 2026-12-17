@@ -87,9 +87,23 @@ OUT=/tmp/w7 W=1440 H=900 MID=4.45 SECC='#crm,#probar' node web.js     # una pasa
 - La página tiene `scroll-behavior:smooth`: en las pruebas se baja con `scrollTo({top,behavior:'instant'})`, y antes de mirar se espera a que `__olumiHist.S` llegue
   (el aviso de scroll llega con el cuadro siguiente; con el 3D lento, la quietud de antes engaña).
 - `SIN3D=1` corta la maqueta (para mirar el resto de la página sin esperar).
+- El navegador de las pruebas tiene que estar en español (`LANG=es_UY.UTF-8 LANGUAGE=es node logica.js`): en inglés la capa de idiomas traduce las chapitas y `logica.js` da 9 mal sin que nada esté roto (17/12).
 - Lo que anima el motor por dentro (el técnico subiendo) no se ve en `motor.dirty`: se espera mirando la pieza.
 - Antes de mostrar: mirarla en un navegador de verdad (3D y animación). El 26/11 se miró en vivo en el navegador de la app de Claude en la Mac (1024 × 768 y tamaño teléfono): ahí salió lo de la chapita.
   Ese navegador, con el panel escondido, corre la página en segundo plano (un cuadro por segundo): sirve para ver cómo queda, no para medir fluidez.
+
+## Descargas con placas y el recorrido del pedido (17/12, solo en la vista previa)
+Christian, por la web nueva de Ondi Scanner: «si podés pasar el diseño al resto de apps para que las armen con el diseño de cada página».
+- `descargas.html` · la sección `#descargas` nueva: arriba «Windows, Mac y Linux» con las **placas de vidrio** del componente común (`descargas.js?v=7`, `data-placas`);
+  abajo, en dos, las tarjetas de siempre (Navegador; iPhone y Android). Nada se sacó: son los mismos textos y enlaces, reordenados.
+  El botón principal de las placas lleva la tinta grafito de los botones naranjas de la página (`data-tinta="#1E1F23"`; antes iba en blanco, que sobre el naranja se lee peor).
+- `descargas.css` · su estilo. **Ojo**: `--dl-fd` (la letra del nombre del sistema) se pone en `.dlc` y no en el bloque `data-descargas`: adentro el componente usa `--f` para otra cosa (un color).
+- `recorrido.js` · el fondo de la sección: un plano de pasillos y calles y los pedidos (el punto naranja) que van de un lugar a otro por el camino con menos vueltas,
+  con las esquinas redondeadas, y dejan la línea pintada que se apaga sola; el lugar al que llegan se enciende y late. Cerca del texto la red se desvanece y los pedidos no pasan
+  (renglón por renglón, como la chapita); debajo del vidrio van más bajos y lo evitan. Dos lienzos (la red quieta y lo que se mueve), 30 cuadros por segundo, se borra solo donde cambió,
+  no dibuja fuera de la pantalla; con «reducir movimiento», un cuadro quieto. `window.__recorrido.est` para las pruebas.
+- `construir.py … previa` las mete; **la pública sigue igual** (armada sin `previa` sale idéntica a `olumi/index.html`). Con el «sí» de Christian se sacan los dos `if previa` del bloque «17/12» en `construir.py`
+  (y el `1 if previa else 2` de la grilla) y se arma la oficial.
 
 ## Idiomas (28/11)
 Al armar, `construir` suma los idiomas con `servidor/web/idiomas_web.py`: la capa común `/idiomas.js` con el diccionario de las webs (`/i18n/web/<idioma>.json`, compartido por Unity Tech, Olumi, Ondi y Kliva) y el selector en el pie. Hoy las tres webs ofrecen español, inglés y portugués (`IDIOMAS` en ese archivo); francés, chino e hindi se suman cuando su diccionario esté completo. **Texto nuevo en la web = sumarlo al diccionario** (en la consola: `localStorage.setItem('web.i18n.juntar','1')`, recargar con `?idioma=en`, recorrer y `idiomas.faltan()`), y subir `V_DIC`.

@@ -17,9 +17,15 @@ rep("<meta name=\"viewport\"", "<script>document.documentElement.classList.add('
 if previa: rep('<link rel="canonical" href="https://unitytech.uy/olumi/">', '<meta name="robots" content="noindex">\n<link rel="canonical" href="https://unitytech.uy/olumi/">')
 rep("/* Olumi web v6 (pública desde el 23/11; vista previa del 22/11)", "/* Olumi web v7 (26/11): el camino del pedido en la maqueta, la cámara con pausas, las horas que funden y lo demás que aterriza (ver el bloque v7 al final).\n   Olumi web v6 (pública desde el 23/11; vista previa del 22/11)")
 rep('.vprev{position:fixed;', rd('v7.css').strip() + '\n.vprev{position:fixed;')
-if previa: rep('</style>', 'p.vprev.gl{left:24px;transform:none}@media (max-width:860px){p.vprev.gl{position:absolute;top:calc(84px + env(safe-area-inset-top,0px));bottom:auto;left:16px;font-size:11.5px;padding:6px 11px}}\n</style>')   # la chapita de vista previa, a la izquierda: abajo a la derecha va el riel del día
+if previa: rep('\n</style>', '\np.vprev.gl{left:24px;transform:none}@media (max-width:860px){p.vprev.gl{position:absolute;top:calc(84px + env(safe-area-inset-top,0px));bottom:auto;left:16px;font-size:11.5px;padding:6px 11px}}\n</style>')   # la chapita de vista previa, a la izquierda: abajo a la derecha va el riel del día (el estilo grande: desde el 16/12 hay otro <style> arriba, el de las letras)
 # la historia
 a = s.index('<section class="cine" id="cine"'); b = s.index('<section id="crm" class="crm">'); s = s[:a] + rd('historia.html').strip() + '\n\n' + s[b:]
+# 17/12 · las descargas con placas de vidrio y, de fondo, el recorrido del pedido (descargas.html, descargas.css, recorrido.js). Por ahora solo en la vista previa:
+# pasan a la pública con el «sí» de Christian (ese día se saca este «if previa» y el de la grilla de abajo).
+if previa:
+    a = s.index('<section id="descargas"'); b = s.index('</section>', a) + 10; s = s[:a] + rd('descargas.html').strip() + s[b:]
+    rep('.vprev{position:fixed;', rd('descargas.css').strip() + '\n.vprev{position:fixed;')
+    rep('<script src="/descargas.js?v=6" defer></script>', '<script>\n' + rd('recorrido.js').strip() + '\n</script>\n<script src="/descargas.js?v=7" defer></script>')
 # lo que aterriza: cabezas de sección, grillas, capturas
 s, n = re.subn(r'<div class="head">', '<div class="head" data-a>', s); assert n == 7, n   # 7 desde el 16/12 (lo nuevo)
 rep('<div class="grid">\n    <article class="big gl">', '<div class="grid" data-a>\n    <article class="big gl">')
@@ -27,7 +33,7 @@ rep('<img src="/olumi/img/escritorio-crm.webp" data-claro="/olumi/img/escritorio
     '<span class="shot"><img src="/olumi/img/escritorio-crm.webp" data-claro="/olumi/img/escritorio-crm-claro.webp" width="1280" height="800" loading="lazy" alt="El CRM en tablero: oportunidades con número, servicio, prioridad, cliente, obra, monto y próxima actividad, en columnas por etapa"></span>')
 rep('<figure class="desk">', '<figure class="desk" data-a="solo">')
 rep('<div class="phones">', '<div class="phones" data-a>')
-rep('<div class="grid3">', '<div class="grid3" data-a>', 2)
+rep('<div class="grid3">', '<div class="grid3" data-a>', 1 if previa else 2)   # en la vista previa, las descargas ya traen su grilla
 rep('<ul class="feat">', '<ul class="feat" data-a>')
 rep('<div class="plans">', '<div class="plans" data-a>')
 # los precios cuentan al aparecer: cada número de plan pago lleva su data-cuenta (el que sea: los precios cambian en base-v6.html)
@@ -44,6 +50,7 @@ if shutil.which('node'):
     with tempfile.NamedTemporaryFile('w', suffix='.js', delete=False, encoding='utf-8') as t: t.write(js)
     r = subprocess.run(['node', '--check', t.name], capture_output=True, text=True); os.unlink(t.name)
     assert r.returncode == 0, 'v7.js no pasa la revisión:\n' + r.stderr[:600]
+    if previa: r = subprocess.run(['node', '--check', os.path.join(AQUI, 'recorrido.js')], capture_output=True, text=True); assert r.returncode == 0, 'recorrido.js no pasa la revisión:\n' + r.stderr[:600]
 else: print('aviso: no hay node, el guion sale sin revisar')
 s = s[:a] + '<script>\n' + js[:-5] + '  window.__olumiOk=1;\n})();\n</script>' + s[b:]
 AVISO = '<!-- Esta página se arma con servidor/web/olumi-v7/construir.py: no se edita a mano (lo de abajo de la historia sale de base-v6.html; la historia, el cierre, el estilo y el guion, de historia.html, cierre.html, v7.css y v7.js). -->'

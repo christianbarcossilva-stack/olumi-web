@@ -1,0 +1,25 @@
+/* ---------- descargas (17/12, vista previa): placas de vidrio y, de fondo, el recorrido del pedido ----------
+   Christian 17/12 08:55, por la web de Ondi Scanner: «si podés pasar el diseño al resto de apps para que las armen con el diseño de cada página».
+   Las placas son las del componente común (descargas.js, data-placas). El fondo sale de la idea de la página: un plano de pasillos y calles donde
+   los pedidos (el punto naranja del logo) van de un lugar a otro y dejan su línea pintada, que se apaga sola (recorrido.js). */
+.dl8{position:relative;isolation:isolate;padding-top:0}
+.dl8::before{content:"";position:absolute;inset:-120px 0 0;z-index:-2;pointer-events:none;background:radial-gradient(42% 46% at 66% 56%,color-mix(in srgb,var(--acc) 15%,transparent),transparent 72%),radial-gradient(34% 40% at 8% 30%,rgba(150,165,190,.13),transparent 70%)}
+html:not(.n) .dl8::before{background:radial-gradient(42% 46% at 66% 56%,color-mix(in srgb,var(--acc) 12%,transparent),transparent 72%),radial-gradient(34% 40% at 8% 30%,rgba(255,255,255,.55),transparent 70%)}
+.dl8 .recorrido{position:absolute;left:0;top:-150px;width:100%;height:calc(100% + 150px);z-index:-1;pointer-events:none;
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 170px,#000 calc(100% - 140px),transparent);mask-image:linear-gradient(180deg,transparent 0,#000 170px,#000 calc(100% - 140px),transparent)}
+.dlc{display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,2fr);gap:clamp(28px,4vw,56px);align-items:start}
+.dlc-txt{padding-top:6px}
+.dlc-txt .ic{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line2);margin-bottom:22px;background:var(--glass);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.dlc-txt .ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dlc-txt h3{font-size:clamp(24px,2.2vw,30px);letter-spacing:-.03em;line-height:1.1}
+.dlc-txt p{color:var(--ink2);margin:12px 0 0;font-size:16px;max-width:22em}
+.dlc{--dl-fd:var(--f)}   /* en el bloque de arriba: adentro, el componente usa --f para otra cosa */
+.dl8 [data-descargas]{font-size:15px}
+.dl8 .utdl .utdl-placa{border-radius:var(--r)}
+.dl8 .utdl .utdl-acc a{border-radius:999px}
+.dl8 .utdl .utdl-proc,.dl8 .utdl .utdl-proc button{border-radius:999px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:clamp(36px,4vw,56px)}
+html.js .dlc[data-a]>[data-descargas]{transform:translateY(34px) scale(.985)}
+html.js .dlc[data-a].vio>[data-descargas]{transform:none}
+@media (max-width:980px){.dlc{grid-template-columns:1fr;gap:22px}.dlc-txt{display:grid;grid-template-columns:auto 1fr;column-gap:16px;align-items:center;padding:0}.dlc-txt .ic{margin:0;grid-row:span 2}.dlc-txt p{margin-top:4px;max-width:none}}
+@media (max-width:640px){.grid2{grid-template-columns:1fr}.dlc-txt{grid-template-columns:1fr}.dlc-txt .ic{grid-row:auto;margin-bottom:18px}}
