@@ -10531,7 +10531,7 @@ async function rubAct(k,el,arg){
     case'rubseed':{const r=[...document.querySelectorAll('input[name=rub]:checked')].map(i=>i.value);if(!r.length){toast('Marcá al menos un rubro.');return true}
       await saveCfg({...CFG,rubros:r});applyRubros();el.disabled=true;let n=0;
       for(const x of RUBROS.filter(x=>r.includes(x.k))){for(const [nom,its] of x.kits){if(kits().some(k=>qn(k.nombre)===qn(nom)))continue;await put('kits',uid(),{nombre:nom,rubro:x.k,items:its.map(([desc,cant,unidad])=>({desc,cant,unidad})),creado:Date.now()});n++}
-        for(const [nom,tipo,items] of x.chk){if(CKRUBK[x.k]||chks().some(c=>qn(c.nombre)===qn(nom)))continue;   // 1.62: esos rubros ya traen su lista de fábricaawait put('checklists',uid(),{nombre:nom,tipo,rubro:x.k,items,creado:Date.now()});n++}}
+        for(const [nom,tipo,items] of x.chk){if(CKRUBK[x.k]||chks().some(c=>qn(c.nombre)===qn(nom)))continue;/* 1.62: esos rubros ya traen su lista de fábrica */await put('checklists',uid(),{nombre:nom,tipo,rubro:x.k,items,creado:Date.now()});n++}}
       el.disabled=false;toast(n?`Cargados ${n} kits y listas de control`:'Ya estaban cargados');sr();return true}
     case'kitnew':openSheet('kit',null);return true;
     case'ktadd':KE.items.push({desc:'',cant:1,unidad:'unidad'});$('#ktLines').innerHTML=ktLinesHtml();SH.dirty=true;return true;
