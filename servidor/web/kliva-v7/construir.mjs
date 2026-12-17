@@ -55,7 +55,7 @@ writeFileSync(tmp, js); execFileSync(process.execPath, ['--check', tmp], { stdio
 entre('<script>\n(() => {', '</body>', '<script>\n' + js.slice(0, -5) + '  window.__klivaOk=1;\n})();\n</script>\n');
 {   // su guion va aparte, después del de la historia, y el componente común de descargas (las placas)
   const ij = rd(previa ? 'instalar-previa.js' : 'instalar.js').trim(); writeFileSync(tmp + '.i.js', ij); execFileSync(process.execPath, ['--check', tmp + '.i.js'], { stdio: 'pipe' });
-  rep('</body>', '<script>\n' + ij + '\n</script>\n<script src="/descargas.js?v=7" defer></script>\n</body>');
+  rep('</body>', '<script>\n' + ij + '\n</script>\n<script src="/descargas.js?v=8" defer></script>\n</body>');
 }
 for (const viejo of ['class="stage"', 'id="win"', "frame.src = 'beta/?cine=1'", 'href="beta/"']) if (s.includes(viejo)) throw new Error('quedó algo de la v6: ' + viejo);
 mkdirSync(dirname(resolve(SALIDA)), { recursive: true });

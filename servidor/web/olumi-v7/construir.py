@@ -23,12 +23,12 @@ a = s.index('<section class="cine" id="cine"'); b = s.index('<section id="crm" c
 # 17/12 · las descargas con placas de vidrio y, de fondo, el recorrido del pedido (descargas.html, descargas.css, recorrido.js). Públicas desde el 17/12 (el «sí» de Christian, 18:40).
 a = s.index('<section id="descargas"'); b = s.index('</section>', a) + 10; s = s[:a] + rd('descargas.html').strip() + s[b:]
 rep('.vprev{position:fixed;', rd('descargas.css').strip() + '\n.vprev{position:fixed;')
-rep('<script src="/descargas.js?v=6" defer></script>', '<script>\n' + rd('recorrido.js').strip() + '\n</script>\n<script src="/descargas.js?v=7" defer></script>')
+rep('<script src="/descargas.js?v=6" defer></script>', '<script>\n' + rd('recorrido.js').strip() + '\n</script>\n<script src="/descargas.js?v=8" defer></script>')
 # 17/12 noche · tu descarga es un pedido (pedido.js, pedido.css): el punto del logo sale, baja por el plano y llega a la placa. SOLO en la vista previa (con el «sí» de Christian se saca el if).
 if previa:
     rep('.vprev{position:fixed;', rd('pedido.css').strip() + '\n.vprev{position:fixed;')
     rep(".utdl-pasos summary,.utdl-link", ".utdl-pasos summary,.utdl-pasos li,.utdl-link")   # el pedido abre «Cómo se abre la primera vez»: los del fondo esquivan también los pasos (al pasar a público, va en recorrido.js)
-    rep('<script src="/descargas.js?v=7" defer></script>', '<script>\n' + rd('pedido.js').strip() + '\n</script>\n<script src="/descargas.js?v=7" defer></script>')
+    rep('<script src="/descargas.js?v=8" defer></script>', '<script>\n' + rd('pedido.js').strip() + '\n</script>\n<script src="/descargas.js?v=8" defer></script>')
 # lo que aterriza: cabezas de sección, grillas, capturas
 s, n = re.subn(r'<div class="head">', '<div class="head" data-a>', s); assert n == 7, n   # 7 desde el 16/12 (lo nuevo)
 rep('<div class="grid">\n    <article class="big gl">', '<div class="grid" data-a>\n    <article class="big gl">')
