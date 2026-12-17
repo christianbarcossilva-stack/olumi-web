@@ -24,6 +24,11 @@ a = s.index('<section class="cine" id="cine"'); b = s.index('<section id="crm" c
 a = s.index('<section id="descargas"'); b = s.index('</section>', a) + 10; s = s[:a] + rd('descargas.html').strip() + s[b:]
 rep('.vprev{position:fixed;', rd('descargas.css').strip() + '\n.vprev{position:fixed;')
 rep('<script src="/descargas.js?v=6" defer></script>', '<script>\n' + rd('recorrido.js').strip() + '\n</script>\n<script src="/descargas.js?v=7" defer></script>')
+# 17/12 noche · tu descarga es un pedido (pedido.js, pedido.css): el punto del logo sale, baja por el plano y llega a la placa. SOLO en la vista previa (con el «sí» de Christian se saca el if).
+if previa:
+    rep('.vprev{position:fixed;', rd('pedido.css').strip() + '\n.vprev{position:fixed;')
+    rep(".utdl-pasos summary,.utdl-link", ".utdl-pasos summary,.utdl-pasos li,.utdl-link")   # el pedido abre «Cómo se abre la primera vez»: los del fondo esquivan también los pasos (al pasar a público, va en recorrido.js)
+    rep('<script src="/descargas.js?v=7" defer></script>', '<script>\n' + rd('pedido.js').strip() + '\n</script>\n<script src="/descargas.js?v=7" defer></script>')
 # lo que aterriza: cabezas de sección, grillas, capturas
 s, n = re.subn(r'<div class="head">', '<div class="head" data-a>', s); assert n == 7, n   # 7 desde el 16/12 (lo nuevo)
 rep('<div class="grid">\n    <article class="big gl">', '<div class="grid" data-a>\n    <article class="big gl">')
@@ -49,6 +54,7 @@ if shutil.which('node'):
     r = subprocess.run(['node', '--check', t.name], capture_output=True, text=True); os.unlink(t.name)
     assert r.returncode == 0, 'v7.js no pasa la revisión:\n' + r.stderr[:600]
     r = subprocess.run(['node', '--check', os.path.join(AQUI, 'recorrido.js')], capture_output=True, text=True); assert r.returncode == 0, 'recorrido.js no pasa la revisión:\n' + r.stderr[:600]
+    r = subprocess.run(['node', '--check', os.path.join(AQUI, 'pedido.js')], capture_output=True, text=True); assert r.returncode == 0, 'pedido.js no pasa la revisión:\n' + r.stderr[:600]
 else: print('aviso: no hay node, el guion sale sin revisar')
 s = s[:a] + '<script>\n' + js[:-5] + '  window.__olumiOk=1;\n})();\n</script>' + s[b:]
 AVISO = '<!-- Esta página se arma con servidor/web/olumi-v7/construir.py: no se edita a mano (lo de abajo de la historia sale de base-v6.html; la historia, el cierre, el estilo y el guion, de historia.html, cierre.html, v7.css y v7.js). -->'
