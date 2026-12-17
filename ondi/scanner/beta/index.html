@@ -10,6 +10,7 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#14171A">
 <link rel="icon" href="/ondi/icono.svg">
+<script src="/idiomas.js?v=3" data-app="web" data-dic="/i18n/web/" data-v="8" data-langs="es,en,pt"></script>
 <link rel="preload" href="/letras/barlow-condensed-700.woff2?v=1" as="font" type="font/woff2" crossorigin><link rel="preload" href="/letras/barlow-400.woff2?v=1" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(/letras/barlow-400.woff2?v=1) format("woff2")}
@@ -160,6 +161,8 @@ h3{font-size:25px;line-height:1.05}
 .ondi h2{max-width:18ch}.ondi .lede{color:#A3ACB3}
 footer{border-top:1px solid var(--li);padding-top:24px;padding-bottom:max(30px,env(safe-area-inset-bottom));color:var(--ti3);font-size:14px;display:flex;flex-wrap:wrap;gap:8px 22px;justify-content:space-between}
 footer a{color:var(--ti2)}
+.pie-d{display:flex;align-items:center;gap:18px}
+.fidioma{font:500 14px var(--ft);color:var(--ti2);background:transparent;border:0;box-shadow:inset 0 0 0 1px var(--li2);border-radius:4px;padding:6px 8px;cursor:pointer}
 
 @media (max-width:980px){
   .hero{grid-template-columns:1fr;gap:40px;padding-top:40px}
@@ -308,7 +311,7 @@ footer a{color:var(--ti2)}
     <p class="lede">Ondi vigila estos mismos equipos todo el día, te avisa al momento y te muestra cada predio en una maqueta 3D.</p></div>
   <a class="btn" href="/ondi/">Conocé Ondi</a>
 </div></section>
-<footer class="ancho"><span>Ondi Scanner es de Unity Tech. Hecho en Uruguay.</span><a href="/ondi/privacidad/#scanner">Privacidad</a></footer>
+<footer class="ancho"><span>Ondi Scanner es de Unity Tech. Hecho en Uruguay.</span><span class="pie-d"><select class="fidioma" aria-label="Idioma" data-noi18n></select><a href="/ondi/privacidad/#scanner">Privacidad</a></span></footer>
 
 <script>
 (() => {
@@ -342,7 +345,7 @@ footer a{color:var(--ti2)}
     { ip: '192.168.0.64', t: 'camara', n: 'IPC-HDW1230T', f: 'Dahua', e: 'Otra red', otra: true, en: 0.28 }
   ];
   $('filasCam').innerHTML = [
-    { ip: '192.168.1.64', t: 'camara', n: 'DS-2CD2143G2-I', f: 'Hikvision', e: 'Sin activar', x: 'serie DS-2CD2143G2-I2024…' },
+    { ip: '192.168.1.64', t: 'camara', n: 'DS-2CD2143G2-I', f: 'Hikvision', e: 'Sin activar', x: 'con modelo y serie' },
     { ip: '192.168.0.108', t: 'camara', n: 'IPC-HFW2431S', f: 'Dahua', e: 'Otra red', otra: true, x: 'IP de fábrica' },
     { ip: '192.168.1.64', t: 'camara', n: 'DS-2CD1043G2-I', f: 'Hikvision', e: 'IP repetida', x: 'la misma que otra' },
     { ip: '10.0.0.20', t: 'camara', n: 'Cámara ONVIF', f: 'Uniview', e: 'Otra red', otra: true, x: 'perfil S' }
@@ -353,7 +356,7 @@ footer a{color:var(--ti2)}
   // el escaneo de arriba: una sola vez al abrir (o al tocar «Escanear de nuevo»); los equipos aparecen a medida que se recorre la red
   const filas = $('filas'), barra = $('barra'), pie = $('pie'), otra = $('otra'), DUR = 2600, quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const orden = RED.map(e => Object.assign({ cuando: e.en != null ? e.en : +e.ip.split('.')[3] / 254 }, e)).sort((a, b) => a.cuando - b.cuando);
-  const final = () => `<b>${RED.length} equipos</b> en 2,4 s. 1 cámara sin activar y 1 en otra red.`;
+  const final = () => `<b>${RED.length} equipos</b> en ${(2.4).toLocaleString('es-UY')} s. 1 cámara sin activar y 1 en otra red.`;   // el número en el formato del idioma
   function correr() {
     filas.innerHTML = ''; otra.hidden = true; $('estado').textContent = 'Recorriendo';
     if (quieto) { filas.innerHTML = orden.map(fila).join(''); barra.style.width = '100%'; pie.innerHTML = final(); $('estado').textContent = 'Red'; return; }
@@ -376,6 +379,7 @@ footer a{color:var(--ti2)}
   const ua = navigator.userAgent; elegir(/Mac/.test(ua) && !/iPhone|iPad/.test(ua) ? tabs[1] : /Linux/.test(ua) && !/Android/.test(ua) ? tabs[2] : tabs[0]);
 })();
 </script>
+<script>/* idioma: el selector del pie (como /descargas/) */(function(){var s=document.querySelector('.fidioma'),I=window.idiomas;if(!s||!I){if(s)s.remove();return}s.innerHTML=I.lista.map(function(x){return '<option value="'+x[0]+'" lang="'+x[0]+'">'+x[1]+'</option>'}).join('');s.value=I.actual();s.onchange=function(){I.cambiar(s.value)}})()</script>
 <script src="/descargas.js?v=6" defer></script>
 </body>
 </html>
