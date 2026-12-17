@@ -14803,7 +14803,7 @@ function mpUne(col,id,data){if(!data||(col!=='facturas'&&col!=='presupuestos'))r
 /* --- Ajustes › Cobros --- */
 function mpAjustesHtml(){if(!isBoss()||NATIVE||mode!=='live')return'';const on=mpOn(),c=CFG.mpCobros||{},E=L65.est;
   if(!on&&E===undefined){L65.est=null;mpFn({accion:'estado'}).then(d=>{L65.est=d&&typeof d.oauth==='boolean'?d:{falta:true};sr()}).catch(()=>{L65.est={falta:true};sr()})}
-  const con=on?`<div class="mp-ok">${ic('check','in')}<div><b>Conectado${c.cuenta?' a '+esc(c.cuenta):''}</b><span>${c.desde?'Desde el '+fdate(localISO(new Date(n0(c.desde))).slice(0,10))+' · ':''}los pagos entran directo a esa cuenta de Mercado Pago.</span></div><button type="button" class="btn ghost danger sm" data-mpc="desc">Desconectar</button></div>`
+  const con=on?`<div class="mp-ok">${ic('check','in')}<div><b>Conectado${c.cuenta?' a '+esc(c.cuenta):''}</b><span>${c.desde?'Desde el '+fdate(localISO(new Date(n0(c.desde))).slice(0,10))+' · ':''}los pagos entran directo a esa cuenta de Mercado Pago.</span></div><button type="button" class="btn ghost danger sm${L65.des?' arm':''}" data-mpc="desc">${L65.des?'¿Desconectar? Tocá de nuevo':'Desconectar'}</button></div>`
     :!E?'<p class="muted" style="margin:0">Revisando la conexión…</p>'
     :E.falta?'<p class="hint" style="margin:0">El cobro con Mercado Pago se está terminando de instalar en el servidor. Mientras tanto, el portal muestra tus datos para transferir.</p>'
     :`${E.oauth?`<div class="actions" style="margin:0"><button type="button" class="btn pri" data-mpc="con">${ic('tarjeta','in')}Conectar con Mercado Pago</button></div><p class="hint" style="margin:0">Entrás a tu cuenta de Mercado Pago, autorizás a Olumi y volvés acá. Olumi nunca ve tu contraseña.</p>`:''}
@@ -14837,7 +14837,9 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
     if(k==='con'){ocupado(ic('tarjeta','in')+'Abriendo Mercado Pago…');const d=await mpFn({accion:'conectar',vuelta:mpVolver()});if(d.url){location.href=d.url;return}listo();toast(d.error||'No se pudo abrir Mercado Pago. Probá de nuevo.');return}
     if(k==='tok'){const i=$('#mp_tk'),v=(i&&i.value||'').trim();if(!v){i&&i.focus();return}i.value='';ocupado('Guardando…');const d=await mpFn({accion:'token',token:v});listo();
       if(!d.ok){toast(d.error||'No se pudo guardar. Probá de nuevo.');return}CFG={...CFG,mpCobros:{on:true,cuenta:d.cuenta||'',desde:Date.now()}};sr();toast('Listo: Mercado Pago quedó conectado');loadAll().catch(()=>{});return}
-    if(k==='desc'){if(armed!==b){armed=b;b.dataset.orig=b.textContent;b.classList.add('arm');b.textContent='¿Desconectar? Tocá de nuevo';return}armed=null;ocupado('Desconectando…');
+    /* dos toques: la pregunta sobrevive a que la pantalla se redibuje, y el segundo vale medio segundo después */
+    if(k==='desc'){const t=Date.now(),dt=t-n0(L65.des);if(!(dt>500&&dt<6000)){if(dt<=500&&L65.des)return;L65.des=t;b.classList.add('arm');b.textContent='¿Desconectar? Tocá de nuevo';setTimeout(()=>{if(L65.des===t){L65.des=0;sr()}},6000);return}
+      L65.des=0;ocupado('Desconectando…');
       const d=await mpFn({accion:'desconectar'});listo();if(!d.ok){toast(d.error||'No se pudo desconectar. Probá de nuevo.');return}
       const n={...CFG};delete n.mpCobros;CFG=n;L65.est=undefined;sr();toast('Mercado Pago desconectado: el portal vuelve a mostrar los datos para transferir');loadAll().catch(()=>{});return}
   }catch(x){if(b.isConnected)listo();handleErr(x)}},true);
