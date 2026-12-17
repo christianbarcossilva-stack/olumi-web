@@ -5,6 +5,7 @@
 //   node servidor/pruebas/idiomas/pantallas.js                        → inglés y portugués, compu (1440) y celular (390)
 //   IDIOMAS=fr,zh ANCHOS=390 node servidor/pruebas/idiomas/pantallas.js
 //   SOLO=informes,senal CAP=/tmp/cap node servidor/pruebas/idiomas/pantallas.js   → algunas pantallas, con capturas en esa carpeta
+//   IDIOMAS=es CORTE_TODO=1 SOLO=en-vivo …   → en castellano, para comparar qué ya se cortaba antes de traducir
 // Sirve la carpeta del repo en el puerto 8787 (PUERTO=…) y cambia la base por servidor/pruebas/idiomas/base-simulada.js.
 'use strict';
 const fs = require('fs'), path = require('path'), http = require('http'), cp = require('child_process');
@@ -29,7 +30,7 @@ const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascr
 const srv = http.createServer((q, r) => { let f = decodeURIComponent(q.url.split('?')[0]); if (f.endsWith('/')) f += 'index.html'; f = path.join(RAIZ, path.normalize(f));
   if (!f.startsWith(RAIZ)) { r.writeHead(403); return r.end(); } fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': TIPOS[path.extname(f)] || 'application/octet-stream' }); r.end(b); }); });
 // ---------- lo que se mira en cada pantalla ----------
-function mirar(zona) {
+function mirar([zona, todo]) {
   const W = innerWidth, sin = [], cort = [], NO = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'CODE', 'PRE', 'OPTION']);
   const Z = zona ? [...document.querySelectorAll(zona)] : [document.body], enZ = e => Z.some(z => z.contains(e));
   const vis = e => { for (let x = e; x && x !== document.body; x = x.parentElement) { const c = getComputedStyle(x); if (c.display === 'none' || c.visibility === 'hidden' || +c.opacity === 0 || x.hidden) return false; } const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.right > 0 && r.left < W; };
@@ -40,7 +41,7 @@ function mirar(zona) {
     for (const a of ['title', 'placeholder', 'aria-label']) { const v = e.getAttribute(a); if (v && e['__i18n' + a] !== v && /[A-Za-zÁÉÍÓÚáéíóúñ]/.test(v)) sin.push('[' + a + '] ' + v.replace(/\s+/g, ' ').trim()); } }
   // texto de la interfaz (traducido) que no entra: con «…» o tapado
   for (const e of document.querySelectorAll('button,.btn,.tag,label,h1,h2,h3,th,td,.seg *,b,strong,span,small,a,p,dt,dd')) {
-    if (!enZ(e) || !vis(e)) continue; const tx = [...e.childNodes].filter(c => c.nodeType === 3 && c.nodeValue.trim()); if (!tx.length || !tx.some(c => c.__i18n === c.nodeValue)) continue; const c = getComputedStyle(e);
+    if (!enZ(e) || !vis(e)) continue; const tx = [...e.childNodes].filter(c => c.nodeType === 3 && c.nodeValue.trim()); if (!tx.length || !todo && !tx.some(c => c.__i18n === c.nodeValue)) continue; const c = getComputedStyle(e);
     if (e.scrollWidth > e.clientWidth + 2 && (c.overflow === 'hidden' || c.overflowX === 'hidden' || c.textOverflow === 'ellipsis' || c.overflow === 'clip')) cort.push(e.textContent.trim().slice(0, 70)); }
   const sale = document.documentElement.scrollWidth > W + 1 ? [`la página se sale de costado (${document.documentElement.scrollWidth} en ${W})`] : [];
   return { sin: [...new Set(sin)], cort: [...new Set(cort)], sale };
@@ -110,7 +111,7 @@ const ESC = [
       else { await T("try{closeSheet(true)}catch(e){};document.querySelectorAll('#infDlg,#ropDlg,#ckDlg').forEach(x=>x.remove())"); await p.evaluate(() => scrollTo(0, 0)); }
       const e0 = err.length; let fallo = '';
       try { await paso(p, T, w, ctx); await p.waitForTimeout(500); } catch (e) { fallo = e.message.split('\n')[0]; }
-      const m = await p.evaluate(mirar, zona || null);
+      const m = await p.evaluate(mirar, [zona || null, !!process.env.CORTE_TODO]);
       const sin = m.sin.filter(t => { const x = t.replace(/^\[[\w-]+\] /, ''); return x.length > 2 && !/^[A-Z0-9 ]+$/.test(x) && !OK.has(x) && x.split(' · ').some(caste); });
       if (CAP) { fs.mkdirSync(CAP, { recursive: true }); await p.screenshot({ path: path.join(CAP, `${L}-${w}-${nom}.png`) }); }
       const errs = err.slice(e0), mal = sin.length || m.cort.length || m.sale.length || errs.length || fallo; if (mal) malas++;
