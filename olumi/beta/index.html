@@ -4291,6 +4291,7 @@ if(await planosAct(k,el,arg))return;
       const tarPry=SH.type==='tar'&&D.tareas[SH.id]?.proyectoId;
       if(SH.type==='trab')await msDropJob(SH.id);
       if(SH.type==='tk'&&D.tkint&&D.tkint[SH.id])await remove('tkint',SH.id);
+      if(SH.type==='eq'&&D.eqint&&D.eqint[SH.id])await remove('eqint',SH.id);
       await remove(col,SH.id);if(tarPry){delete D.tareas[SH.id];await pryAvSync(tarPry)}toast('Eliminado');closeSheet();break}
     case'opnota':{const t=($('#op_nota')?.value||'').trim();if(!t){toast('Escribí la nota primero');break}await opAddLog(SH.id,{tipo:'nota',text:t});$('#op_nota').value='';toast('Nota registrada');break}
     case'opmsg':{const t=($('#op_nota')?.value||'').trim();const o=D.oportunidades[SH.id],cl=o&&D.clientes[o.clienteId];if(!cl)break;if(!t){toast('Escribí el mensaje en el cuadro de nota');break}
@@ -15687,7 +15688,7 @@ document.head.insertAdjacentHTML('beforeend',`<style id="eq164">/* 1.64 · equip
 .eqts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 12px}
 .eqt{display:grid;gap:1px;padding:10px 12px 10px 26px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--line-2);position:relative;min-width:0}
 .eqt::before{content:"";position:absolute;left:11px;top:15px;width:8px;height:8px;border-radius:50%;background:var(--line)}
-.eqt.o::before{background:var(--ok)}.eqt.a::before{background:var(--warn)}.eqt.v::before{background:var(--bad)}
+.eqt[hidden]{display:none}.eqt.o::before{background:var(--ok)}.eqt.a::before{background:var(--warn)}.eqt.v::before{background:var(--bad)}
 .eqt span{font-size:11.5px;color:var(--muted);font-weight:600;letter-spacing:.02em;text-transform:uppercase}.eqt b{font-size:15px;font-weight:650}.eqt small{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
 .eq-acc{margin:0 0 6px}
 .eqh{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:0}
@@ -15816,6 +15817,8 @@ async function pdfServicio(o){const S=infCfg().servicio,ver=o.ver,t=o.t||null,l=
     if(j.cargo==='soporte'&&j.clienteId)pdfPara(d,'Se descuentan del contrato de soporte. '+hsLine(j.clienteId,ymOf(j.fecha)),{size:9,color:d.muted,gap:4})}
   if(S.trabajo){const tr=l.filter(x=>(x.informe||'').trim());if(tr.length){infH2(d,'Trabajo realizado');tr.forEach(x=>{if(tr.length>1)pdfK(d,fdate(x.fecha)+(x.titulo?' · '+x.titulo:''),{gap:2});pdfPara(d,x.informe.trim(),{size:10,gap:6})})}}
   if(S.checklist)await ckPdf(d,l,ver);
+  if(S.materiales&&invOn()){const ids=[...new Set([...l.flatMap(x=>x.equipos||[]),...(t&&t.equipoId?[t.equipoId]:[])])].filter(x=>D.equipos[x]),es=ids.map(x=>D.equipos[x]);   /* 1.64: los equipos de la visita, con su serie y garantía */
+    if(es.length){infH2(d,l.some(x=>x.tipoTrabajo==='instalacion')?'Equipos instalados':'Equipos');pdfTable(d,[{t:'Equipo',w:.34},{t:'Nº de serie',w:.22},{t:'Dónde',w:.26},{t:'Garantía',w:.18}],es.map(e=>[eqName(e),e.serie||'—',eqDonde(e)||'—',e.garantiaHasta?'hasta '+fdY(e.garantiaHasta):'—']))}}
   if(S.materiales){const ms=l.flatMap(x=>(x.matStock||[]).map(m=>{const p=D.productos[m.p];return p?[p.nombre,fq(m.c,p),m.s||'',...(ver==='interno'&&rentOn()?[money(n0(m.c)*costoUYU(p),'UYU')]:[])]:null}).filter(Boolean)),tx=l.map(x=>(x.materiales||'').trim()).filter(Boolean);
     if(ms.length||tx.length){infH2(d,'Materiales usados');if(ms.length)pdfTable(d,ver==='interno'&&rentOn()?[{t:'Material',w:.46},{t:'Cantidad',w:.16},{t:'Nº de serie',w:.2},{t:'Costo',w:.18,align:'right'}]:[{t:'Material',w:.55},{t:'Cantidad',w:.2},{t:'Nº de serie',w:.25}],ms);if(tx.length)pdfPara(d,tx.join('\n'),{size:10})}}
   if(S.fotos){const f=infFotos(S.checklist?l.map(ckSinSusFotos):l);if(f.antes.length||f.despues.length||f.otras.length){infH2(d,'Fotos',200);await infFotosPdf(d,f.antes.length&&f.despues.length?[{t:'Antes',l:f.antes},{t:'Después',l:f.despues},{t:'Otras',l:f.otras}]:[{t:'Fotos del trabajo',l:[...f.antes,...f.despues,...f.otras]}])}}
