@@ -34,7 +34,7 @@ if (process.argv[2] === 'numero') {
 
 // ---------- archivos ----------
 const copiar = (de, a) => { mkdirSync(dirname(a), { recursive: true }); cpSync(de, a, { recursive: true }); };
-for (const f of ['OndiViewController.swift', 'OndiWidgetPlugin.swift', 'App.entitlements']) copiar(join(NAT, 'App', f), join(IOS, 'App', f));
+for (const f of ['OndiViewController.swift', 'OndiWidgetPlugin.swift', 'App.entitlements', 'PrivacyInfo.xcprivacy']) copiar(join(NAT, 'App', f), join(IOS, 'App', f));
 copiar(join(NAT, 'Compartido'), join(IOS, 'Compartido'));
 rmSync(join(IOS, WIDGET), { recursive: true, force: true }); copiar(join(NAT, WIDGET), join(IOS, WIDGET));
 for (const a of ['AppIcon.appiconset', 'Splash.imageset']) { rmSync(join(IOS, 'App/Assets.xcassets', a), { recursive: true, force: true }); copiar(join(NAT, 'App/Assets', a), join(IOS, 'App/Assets.xcassets', a)); }
@@ -74,6 +74,7 @@ const ajustes = (listaId, a) => { for (const c of sec('XCConfigurationList')[lis
 const fuentesApp = fase(app, 'PBXSourcesBuildPhase');
 for (const f of ['OndiViewController.swift', 'OndiWidgetPlugin.swift']) enFase(fuentesApp, archivo(f, 'sourcecode.swift', grupoApp), f);
 archivo('App.entitlements', 'text.plist.entitlements', grupoApp);
+enFase(fase(app, 'PBXResourcesBuildPhase'), archivo('PrivacyInfo.xcprivacy', 'text.xml', grupoApp), 'PrivacyInfo.xcprivacy');   // declara el uso del grupo compartido (Apple lo pide)
 let grupoComp = find('PBXGroup', g => g.path === 'Compartido'); grupoComp = grupoComp ? grupoComp[1] : null;
 if (!grupoComp) { const id = put('PBXGroup', { children: [], path: 'Compartido', sourceTree: '"<group>"' }, 'Compartido'); grupoRaiz.children.splice(1, 0, ref(id, 'Compartido')); grupoComp = sec('PBXGroup')[id]; }
 const resumenId = archivo('OndiResumen.swift', 'sourcecode.swift', grupoComp);
@@ -112,6 +113,7 @@ const fw = fase(wt, 'PBXSourcesBuildPhase'), rw = fase(wt, 'PBXResourcesBuildPha
 for (const f of readdirSync(join(IOS, WIDGET)).sort()) {
   if (f.endsWith('.swift')) enFase(fw, archivo(f, 'sourcecode.swift', wg), f);
   else if (f === 'Assets.xcassets') enFase(rw, archivo(f, 'folder.assetcatalog', wg), f);
+  else if (f === 'PrivacyInfo.xcprivacy') enFase(rw, archivo(f, 'text.xml', wg), f);
   else if (f === 'Info.plist') archivo(f, 'text.plist.xml', wg);
   else if (f.endsWith('.entitlements')) archivo(f, 'text.plist.entitlements', wg);
 }

@@ -78,6 +78,9 @@ func rango(_ t: String) -> (UInt32, UInt32)? {
 
 enum Toque { case abierto(Double), rechazado(Double), nada }
 
+// lo que va llegando de la página web: en una caja, porque Network avisa desde otro hilo
+final class Caja: @unchecked Sendable { var datos = Data() }
+
 // probar un puerto: conecta, rechaza (el equipo está pero no atiende ahí) o no contesta
 final class UnaVez: @unchecked Sendable {
     private var hecho = false
@@ -113,12 +116,11 @@ func tocar(_ ip: String, _ puerto: Int, espera: Double = 0.8) async -> Toque {
 func tituloWeb(_ ip: String, _ puerto: Int) async -> String {
     await withCheckedContinuation { (k: CheckedContinuation<String, Never>) in
         let c = NWConnection(host: NWEndpoint.Host(ip), port: NWEndpoint.Port(rawValue: UInt16(puerto))!, using: .tcp)
-        let una = UnaVez()
-        var datos = Data()
+        let una = UnaVez(), caja = Caja()
         func fin() {
             guard una.primera() else { return }
             c.cancel()
-            let s = String(decoding: datos, as: UTF8.self)
+            let s = String(decoding: caja.datos, as: UTF8.self)
             var t = ""
             if let a = s.range(of: "<title", options: .caseInsensitive), let b = s.range(of: ">", range: a.upperBound..<s.endIndex), let z = s.range(of: "</title", options: .caseInsensitive, range: b.upperBound..<s.endIndex) {
                 t = String(s[b.upperBound..<z.lowerBound]).trimmingCharacters(in: .whitespacesAndNewlines)
@@ -129,8 +131,8 @@ func tituloWeb(_ ip: String, _ puerto: Int) async -> String {
         }
         func leer() {
             c.receive(minimumIncompleteLength: 1, maximumLength: 16384) { d, _, terminado, err in
-                if let d = d { datos.append(d) }
-                if terminado || err != nil || datos.count > 32768 { fin() } else { leer() }
+                if let d = d { caja.datos.append(d) }
+                if terminado || err != nil || caja.datos.count > 32768 { fin() } else { leer() }
             }
         }
         c.stateUpdateHandler = { e in
@@ -147,8 +149,14 @@ func tituloWeb(_ ip: String, _ puerto: Int) async -> String {
     }
 }
 
-// nombre por DNS inverso (lo que el router conoce de ese equipo)
-func nombreDNS(_ ip: String) -> String {
+// nombre por DNS inverso (lo que el router conoce de ese equipo). getnameinfo espera la respuesta: se hace en otro hilo
+func nombreDNS(_ ip: String) async -> String {
+    await withCheckedContinuation { (k: CheckedContinuation<String, Never>) in
+        DispatchQueue.global(qos: .utility).async { k.resume(returning: nombreDNSYa(ip)) }
+    }
+}
+
+func nombreDNSYa(_ ip: String) -> String {
     var sa = sockaddr_in()
     sa.sin_len = UInt8(MemoryLayout<sockaddr_in>.size)
     sa.sin_family = sa_family_t(AF_INET)
@@ -228,7 +236,9 @@ final class Escaner: ObservableObject {
             }
             if !Task.isCancelled {
                 let s = Date().timeIntervalSince(inicio)
-                self.aviso = "\(self.equipos.count) equipos en \(String(format: "%.1f", s).replacingOccurrences(of: ".", with: ",")) s"
+                self.aviso = self.equipos.count <= 1
+                    ? "No apareció ningún equipo. Si el teléfono preguntó por la red local, tocá Permitir y escaneá de nuevo (también se activa en Ajustes → Privacidad → Red local)."
+                    : "\(self.equipos.count) equipos en \(String(format: "%.1f", s).replacingOccurrences(of: ".", with: ",")) s"
             }
             self.corriendo = false
         }
@@ -255,7 +265,7 @@ final class Escaner: ObservableObject {
         }
         var e = Equipo(ip: ip)
         e.puertos = abiertos.sorted(); e.ms = ms
-        e.nombre = nombreDNS(ip)
+        e.nombre = await nombreDNS(ip)
         if let w = [80, 8080, 8000, 9000].first(where: { abiertos.contains($0) }) { e.web = await tituloWeb(ip, w) }
         e.tipo = tipoDe(e, yo: yo)
         return e

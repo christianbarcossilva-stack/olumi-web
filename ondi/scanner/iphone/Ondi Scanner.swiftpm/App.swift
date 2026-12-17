@@ -33,10 +33,10 @@ struct Inicio: View {
                         .textInputAutocapitalization(.never)
                     Toggle("Buscar servicios", isOn: $servicios)
                     Button(action: { E.escanear(servicios: servicios) }) {
-                        Label(E.corriendo ? "Parar" : "Escanear", systemImage: E.corriendo ? "stop.fill" : "magnifyingglass")
+                        Label { Text(E.corriendo ? "Parar" : "Escanear") } icon: { Icono(nombre: E.corriendo ? "a-parar" : "a-buscar", tam: 18) }
                             .frame(maxWidth: .infinity).font(.headline)
                     }
-                    .buttonStyle(.borderedProminent).tint(E.corriendo ? .red : .accentColor)
+                    .buttonStyle(.borderedProminent).tint(E.corriendo ? Color.red : Color.accentColor)
                     if E.corriendo { ProgressView(value: Double(E.hechos), total: Double(max(E.total, 1))) { Text("Recorriendo \(E.hechos) de \(E.total) direcciones…").font(.footnote) } }
                     if !E.aviso.isEmpty { Text(E.aviso).font(.footnote).foregroundStyle(.secondary) }
                 } header: { Text("Red a recorrer") } footer: {
@@ -72,8 +72,8 @@ struct Inicio: View {
             .navigationTitle("Ondi Scanner")
             .toolbar {
                 if !E.equipos.isEmpty {
-                    ToolbarItem(placement: .navigationBarTrailing) {
-                        ShareLink(item: ArchivoCSV(texto: E.csv()), preview: SharePreview("Lista de equipos")) { Image(systemName: "square.and.arrow.up") }
+                    ToolbarItem(placement: .primaryAction) {
+                        ShareLink(item: ArchivoCSV(texto: E.csv()), preview: SharePreview("Lista de equipos")) { Icono(nombre: "a-compartir", tam: 20).accessibilityLabel("Compartir la lista") }
                     }
                 }
             }
@@ -95,15 +95,20 @@ struct Chip: View {
     }
 }
 
-func icono(_ t: String) -> String {
-    ["camara": "video", "router": "wifi.router", "ap": "wifi", "switch": "rectangle.connected.to.line.below", "impresora": "printer", "pc": "desktopcomputer", "nas": "externaldrive", "iot": "sensor", "movil": "iphone", "otro": "questionmark.circle"][t] ?? "questionmark.circle"
+// íconos propios (los de Ondi Scanner de la compu, trazo 1,8), dibujados en Resources/Assets.xcassets como PDF de plantilla
+struct Icono: View {
+    let nombre: String
+    var tam: CGFloat = 20
+    var body: some View { Image(nombre).renderingMode(.template).resizable().scaledToFit().frame(width: tam, height: tam) }
 }
+
+func icono(_ t: String) -> String { ORDEN_TIPOS.contains(t) ? "t-" + t : "t-otro" }
 
 struct Fila: View {
     let e: Equipo
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
-            Image(systemName: icono(e.tipo)).foregroundStyle(Color.accentColor).frame(width: 26).padding(.top, 2)
+            Icono(nombre: icono(e.tipo)).foregroundStyle(Color.accentColor).frame(width: 26).padding(.top, 2)
             VStack(alignment: .leading, spacing: 3) {
                 Text(e.nombre.isEmpty ? (e.web.isEmpty ? "—" : e.web) : e.nombre).font(.body.weight(.semibold)).lineLimit(1)
                 Text(TIPN[e.tipo] ?? "Otro").font(.footnote).foregroundStyle(.secondary)
