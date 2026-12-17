@@ -32,7 +32,7 @@ let package = Package(
                 .portraitUpsideDown(.when(deviceFamilies: [.pad]))
             ],
             capabilities: [
-                .localNetwork(purposeString: "Ondi Scanner recorre la red wifi a la que está conectado el teléfono para mostrarte los equipos que hay: cámaras, grabadores, routers, impresoras y compus. Lo que encuentra queda en el teléfono.")
+                .localNetwork(purposeString: "Ondi Scanner recorre la red wifi a la que está conectado el teléfono para mostrarte los equipos que hay: cámaras, grabadores, routers, impresoras y computadoras. Lo que encuentra queda en el teléfono.")
             ],
             appCategory: .utilities
         )

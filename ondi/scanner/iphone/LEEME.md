@@ -1,7 +1,7 @@
 # Ondi Scanner para iPhone y iPad · versión 1.0 (compilación 1)
 
 Es un **App Playground** (`Ondi Scanner.swiftpm`): una carpeta que Xcode abre directo, sin proyecto. No hay que instalar nada más que Xcode.
-Ya trae el ícono (el radar de Ondi, el mismo de la versión de compu), los íconos propios de la pantalla y el permiso de **red local** con su texto en castellano.
+Ya trae su ícono (el radar de Ondi en gris grafito, distinto del de Ondi, con versión de noche), los íconos propios de la pantalla y el permiso de **red local** con su texto en castellano.
 
 **Qué hay:** `Ondi Scanner.swiftpm/` (la app) · `tienda/ficha.md` (textos, privacidad y notas para el revisor).
 

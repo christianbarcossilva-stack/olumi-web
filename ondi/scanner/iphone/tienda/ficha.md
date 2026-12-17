@@ -17,7 +17,7 @@ Para copiar y pegar. Todo es verdad: la versión de iPhone **no** muestra MAC ni
 ## 2. Versión 1.0
 
 **Texto promocional:**
-> Recorré la red wifi en segundos y mirá qué hay: cámaras, grabadores, routers, impresoras y compus, con sus servicios y su página web.
+> Recorré la red wifi en segundos y mirá qué hay: cámaras, grabadores, routers, impresoras y computadoras, con sus servicios y su página web.
 
 **Descripción:**
 > Ondi Scanner recorre la red wifi a la que está conectado tu iPhone o iPad y te muestra los equipos que responden.
