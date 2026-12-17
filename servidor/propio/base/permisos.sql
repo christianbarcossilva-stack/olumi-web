@@ -1,5 +1,6 @@
 -- Permisos de las tablas, contadores y funciones de la base (esquemas public y respaldo), tal como estaban en Supabase el 12/12/2026,
--- más portal_quote_opcion (Olumi 1.60, 16/12/2026: solo usuarios con sesión, como portal_quote).
+-- más portal_quote_opcion (Olumi 1.60, 16/12/2026: solo usuarios con sesión, como portal_quote)
+-- y el cobro en el portal (Olumi 1.65, 17/12/2026: tablas cobros_* y cobro_mp_doc, solo el servidor).
 -- Lo aplica servidor/propio/base/permisos.sh. No se edita a mano: es una foto sacada de la base.
 --
 -- Por qué existe: al copiar la base, las tablas y funciones se crean de nuevo y Postgres les da los permisos «por defecto»
@@ -152,6 +153,7 @@ do $p$ begin revoke all on function public.sub_can_read_file(o uuid, path text) 
 do $p$ begin revoke all on function public.sub_can_save(o uuid, c text, i text, d jsonb) from public, anon, authenticated, service_role; exception when undefined_function or undefined_table or undefined_object or undefined_column then raise warning 'no existe: public.sub_can_save(o uuid, c text, i text, d jsonb)'; end $p$;
 do $p$ begin revoke all on function public.ticket_portal_nombre() from public, anon, authenticated, service_role; exception when undefined_function or undefined_table or undefined_object or undefined_column then raise warning 'no existe: public.ticket_portal_nombre()'; end $p$;
 do $p$ begin revoke all on function public.ventas_prospectos_al_cambiar() from public, anon, authenticated, service_role; exception when undefined_function or undefined_table or undefined_object or undefined_column then raise warning 'no existe: public.ventas_prospectos_al_cambiar()'; end $p$;
+do $p$ begin revoke all on function public.cobro_mp_doc(uuid, text, text, jsonb, jsonb, text[]) from public, anon, authenticated, service_role; exception when undefined_function or undefined_table or undefined_object or undefined_column then raise warning 'no existe: public.cobro_mp_doc(uuid, text, text, jsonb, jsonb, text[])'; end $p$;
 
 -- 2. …y se da solo a quien lo tenía
 do $p$ begin grant execute on function public._borrar_org(o uuid, nombre text) to service_role; exception when undefined_function or undefined_table or undefined_object or undefined_column then raise warning 'no existe: public._borrar_org(o uuid, nombre text)'; end $p$;
@@ -292,6 +294,7 @@ do $p$ begin grant execute on function public.sub_can_read_file(o uuid, path tex
 do $p$ begin grant execute on function public.sub_can_save(o uuid, c text, i text, d jsonb) to authenticated, service_role; exception when undefined_function or undefined_table or undefined_object or undefined_column then raise warning 'no existe: public.sub_can_save(o uuid, c text, i text, d jsonb)'; end $p$;
 do $p$ begin grant execute on function public.ticket_portal_nombre() to authenticated, service_role; exception when undefined_function or undefined_table or undefined_object or undefined_column then raise warning 'no existe: public.ticket_portal_nombre()'; end $p$;
 do $p$ begin grant execute on function public.ventas_prospectos_al_cambiar() to authenticated, service_role; exception when undefined_function or undefined_table or undefined_object or undefined_column then raise warning 'no existe: public.ventas_prospectos_al_cambiar()'; end $p$;
+do $p$ begin grant execute on function public.cobro_mp_doc(uuid, text, text, jsonb, jsonb, text[]) to service_role; exception when undefined_function or undefined_table or undefined_object or undefined_column then raise warning 'no existe: public.cobro_mp_doc(uuid, text, text, jsonb, jsonb, text[])'; end $p$;
 
 -- 3. Tablas y contadores: se quita todo…
 do $p$ begin revoke all on table public.app_errores from public, anon, authenticated, service_role; exception when undefined_function or undefined_table or undefined_object or undefined_column then raise warning 'no existe: public.app_errores'; end $p$;
@@ -358,6 +361,9 @@ do $p$ begin revoke all on table public.ventas_prospectos from public, anon, aut
 do $p$ begin revoke all on table public.wa_numbers from public, anon, authenticated, service_role; exception when undefined_function or undefined_table or undefined_object or undefined_column then raise warning 'no existe: public.wa_numbers'; end $p$;
 do $p$ begin revoke all on table respaldo.crm_1911 from public, anon, authenticated, service_role; exception when undefined_function or undefined_table or undefined_object or undefined_column then raise warning 'no existe: respaldo.crm_1911'; end $p$;
 do $p$ begin revoke all on table respaldo.crm_2111 from public, anon, authenticated, service_role; exception when undefined_function or undefined_table or undefined_object or undefined_column then raise warning 'no existe: respaldo.crm_2111'; end $p$;
+do $p$ begin revoke all on table public.cobros_intentos from public, anon, authenticated, service_role; exception when undefined_function or undefined_table or undefined_object or undefined_column then raise warning 'no existe: public.cobros_intentos'; end $p$;
+do $p$ begin revoke all on table public.cobros_mp from public, anon, authenticated, service_role; exception when undefined_function or undefined_table or undefined_object or undefined_column then raise warning 'no existe: public.cobros_mp'; end $p$;
+do $p$ begin revoke all on table public.cobros_pagos from public, anon, authenticated, service_role; exception when undefined_function or undefined_table or undefined_object or undefined_column then raise warning 'no existe: public.cobros_pagos'; end $p$;
 
 -- 4. …y se da solo a quien lo tenía
 do $p$ begin grant DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.app_errores to service_role; exception when undefined_function or undefined_table or undefined_object or undefined_column then raise warning 'no existe: public.app_errores'; end $p$;
@@ -483,6 +489,9 @@ do $p$ begin grant DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCA
 do $p$ begin grant DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.ventas_prospectos to service_role; exception when undefined_function or undefined_table or undefined_object or undefined_column then raise warning 'no existe: public.ventas_prospectos'; end $p$;
 do $p$ begin grant MAINTAIN, REFERENCES, SELECT, TRIGGER, UPDATE on table public.ventas_prospectos to authenticated; exception when undefined_function or undefined_table or undefined_object or undefined_column then raise warning 'no existe: public.ventas_prospectos'; end $p$;
 do $p$ begin grant DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.wa_numbers to service_role; exception when undefined_function or undefined_table or undefined_object or undefined_column then raise warning 'no existe: public.wa_numbers'; end $p$;
+do $p$ begin grant DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.cobros_intentos to service_role; exception when undefined_function or undefined_table or undefined_object or undefined_column then raise warning 'no existe: public.cobros_intentos'; end $p$;
+do $p$ begin grant DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.cobros_mp to service_role; exception when undefined_function or undefined_table or undefined_object or undefined_column then raise warning 'no existe: public.cobros_mp'; end $p$;
+do $p$ begin grant DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.cobros_pagos to service_role; exception when undefined_function or undefined_table or undefined_object or undefined_column then raise warning 'no existe: public.cobros_pagos'; end $p$;
 
 -- 5. Permisos por columna (empresas: solo se puede cambiar el nombre; miembros: solo rol y nombre visible)
 do $p$ begin grant update (role), update (display_name) on table public.members to authenticated; exception when undefined_function or undefined_table or undefined_object or undefined_column then raise warning 'no existe: public.members'; end $p$;
