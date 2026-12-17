@@ -9,7 +9,7 @@ var supabase = (function () {
     'u-owner': ['owner', 'Ana Rivas', 'ana@demo.uy'], 'u-enc': ['encargado', 'Laura Méndez', 'laura@demo.uy'],
     'u-tec': ['tecnico', 'Marcos Silva', 'marcos@demo.uy'], 'u-tec2': ['tecnico', 'Matías Pintos', 'matias@demo.uy'],
     'u-sub': ['subcontratista', 'Diego Pereira', 'diego@fibrasur.uy'], 'u-sub2': ['subcontratista', 'Nicolás Rodríguez', 'nico@fibrasur.uy'],
-    'u-sub3': ['subcontratista', 'Pablo Gómez', 'pablo@redesgomez.uy'], 'u-adm': ['administracion', 'Lucía Ferrer', 'lucia@demo.uy']
+    'u-sub3': ['subcontratista', 'Pablo Gómez', 'pablo@redesgomez.uy'], 'u-adm': ['administracion', 'Lucía Ferrer', 'lucia@demo.uy'], 'u-cli': ['cliente', 'Carla Núñez', 'carla@ejemplo.uy']
   };
   function seed() {
     const now = Date.now(), D = {};
@@ -41,7 +41,7 @@ var supabase = (function () {
   let DOCS = load(); if (!DOCS) { DOCS = seed(); try { LS.setItem('fake.docs', JSON.stringify(DOCS)); } catch (e) {} }
   const save = () => { try { LS.setItem('fake.docs', JSON.stringify(DOCS)); } catch (e) {} };
   const me = () => LS.getItem('fake.user') || 'u-owner';
-  const members = () => Object.entries(USERS).map(([id, [role, n, e]]) => ({ org_id: ORG, user_id: id, role, display_name: n, email: e, created_at: '2026-01-01', client_id: null, orgs: { name: 'Instalaciones Demo', join_code: 'ABC123' } }));
+  const members = () => Object.entries(USERS).map(([id, [role, n, e]]) => ({ org_id: ORG, user_id: id, role, display_name: n, email: e, created_at: '2026-01-01', client_id: role === 'cliente' ? 'c2' : null, orgs: { name: 'Instalaciones Demo', join_code: 'ABC123' } }));
   const session = () => ({ access_token: 'x.' + btoa(JSON.stringify({ aal: 'aal1' })) + '.y', refresh_token: 'r', user: { id: me(), email: USERS[me()][2], factors: [] } });
   try { LS.setItem('sb-fake-auth', JSON.stringify(session())); } catch (e) {}
   const CH = []; const emitRT = (ev, row) => CH.forEach(c => (c.h[ev] || []).forEach(f => { try { f(ev === 'DELETE' ? { old: row } : { new: row }); } catch (e) {} }));
@@ -84,13 +84,17 @@ var supabase = (function () {
           mfa: { getAuthenticatorAssuranceLevel: async () => ({ data: { currentLevel: 'aal1', nextLevel: 'aal1' }, error: null }), listFactors: async () => ({ data: { all: [] }, error: null }) }
         },
         from: Q,
-        rpc(n) { const nn = NET(); if (nn) { nn.range = () => nn; return nn; } const r = { data: n in RPC ? RPC[n] : null, error: null }; const p = Promise.resolve(r); p.range = () => p; return p; },
+        rpc(n, a) { const nn = NET(); if (nn) { nn.range = () => nn; return nn; } let r = { data: n in RPC ? RPC[n] : null, error: null };
+          // portal del cliente: ve solo lo suyo (cliente c2)
+          if (n === 'portal_docs') r = { data: DOCS.filter(x => (x.col === 'config' && x.id === 'empresa') || (x.col === 'clientes' && x.id === 'c2') || (['tickets', 'trabajos', 'proyectos', 'facturas', 'equipos'].includes(x.col) && x.data.clienteId === 'c2') || (x.col === 'presupuestos' && x.data.clienteId === 'c2' && x.data.estado !== 'borrador')).map(x => ({ col: x.col, id: x.id, data: x.data })), error: null };
+          if (n === 'my_portal_perm') r = { data: !(a && a.k === 'admin'), error: null };
+          if (n === 'portal_staff') r = { data: [], error: null }; const p = Promise.resolve(r); p.range = () => p; return p; },
         storage: { from() { return {
           async upload(p, b, o) { if (window.__demora) await new Promise(r => setTimeout(r, window.__demora)); const n = NET(); if (n) return n; if (o && o.upsert) return { data: null, error: { message: 'new row violates row-level security policy', statusCode: '403', status: 400 } }; if (blobs[p] || (JSON.parse(LS.getItem('fake.files') || '[]')).includes(p)) return { data: null, error: { message: 'The resource already exists', statusCode: '409', status: 400 } }; LOG({ op: 'up', path: p, size: b.size }); try { const fl = JSON.parse(LS.getItem('fake.files') || '[]'); fl.push(p); LS.setItem('fake.files', JSON.stringify(fl)); } catch (e) {} try { blobs[p] = URL.createObjectURL(b); } catch (e) {} return { data: { path: p }, error: null }; },
           async createSignedUrl(p) { return { data: { signedUrl: urlOf(p) }, error: null }; },
           async createSignedUrls(l) { const n = NET(); if (n) return n; return { data: l.map(p => ({ path: p, signedUrl: urlOf(p) })), error: null }; },
           async remove() { return { data: [], error: null }; } }; } },
-        functions: { invoke: async () => ({ data: null, error: { message: 'simulado' } }) },
+        functions: { invoke: async (name, o) => window.__fn ? window.__fn(name, o && o.body) : ({ data: null, error: { message: 'simulado', context: { status: 404, json: async () => ({}) } } }) },
         channel() { const c = { h: {}, on(t, o, fn) { (c.h[o.event] = c.h[o.event] || []).push(fn); return c; }, subscribe(cb) { CH.push(c); cb && setTimeout(() => cb('SUBSCRIBED')); return c; } }; return c; },
         removeChannel(c) { const i = CH.indexOf(c); if (i >= 0) CH.splice(i, 1); }
       };

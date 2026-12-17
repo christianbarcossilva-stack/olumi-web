@@ -3,7 +3,7 @@
 // qué texto se corta y qué errores hubo en la consola. Complementa a textos.js (que lee el código): esto mira la app andando.
 // Uso (desde la raíz del repo; necesita Playwright con Chromium):
 //   node servidor/pruebas/idiomas/pantallas.js                        → inglés y portugués, compu (1440) y celular (390)
-//   IDIOMAS=fr,zh ANCHOS=390 node servidor/pruebas/idiomas/pantallas.js
+//   IDIOMAS=fr,zh ANCHOS=390 TEMAS=light,dark node servidor/pruebas/idiomas/pantallas.js   (tema claro por defecto)
 //   SOLO=informes,senal CAP=/tmp/cap node servidor/pruebas/idiomas/pantallas.js   → algunas pantallas, con capturas en esa carpeta
 //   IDIOMAS=es CORTE_TODO=1 SOLO=en-vivo …   → en castellano, para comparar qué ya se cortaba antes de traducir
 // Sirve la carpeta del repo en el puerto 8787 (PUERTO=…) y cambia la base por servidor/pruebas/idiomas/base-simulada.js.
@@ -12,15 +12,15 @@ const fs = require('fs'), path = require('path'), http = require('http'), cp = r
 let pw; try { pw = require('playwright'); } catch (e) { pw = require(path.join(cp.execSync('npm root -g').toString().trim(), 'playwright')); }
 const RAIZ = path.resolve(__dirname, '../../..'), PUERTO = +(process.env.PUERTO || 8787), BASE = `http://127.0.0.1:${PUERTO}/olumi/beta/`;
 const IDIOMAS = (process.env.IDIOMAS || 'en,pt').split(','), ANCHOS = (process.env.ANCHOS || '1440,390').split(',').map(Number);
-const SOLO = process.env.SOLO ? process.env.SOLO.split(',') : null, CAP = process.env.CAP || '';
+const SOLO = process.env.SOLO ? process.env.SOLO.split(',') : null, CAP = process.env.CAP || '', TEMAS = (process.env.TEMAS || 'light').split(',');
 const FAKE = fs.readFileSync(path.join(__dirname, 'base-simulada.js'), 'utf8');
 const SRC = fs.readFileSync(path.join(RAIZ, 'olumi/beta/index.html'), 'utf8').replace(/\s+/g, ' ');
 const ES = /[áéíóúñÁÉÍÓÚÑ¿¡]|\b(el|la|los|las|del|que|con|para|por|una|sin|hay|está|tocá|elegí|podés)\b/i;
 const DIC = ['en', 'pt', 'fr', 'zh', 'hi'].map(l => JSON.parse(fs.readFileSync(path.join(RAIZ, 'olumi/beta/i18n', l + '.json'), 'utf8')).t), CLAVES = new Set(DIC.flatMap(Object.keys));
 const OK = new Set(['Ctrl K', 'Plan', 'CRM', 'Email', 'WhatsApp', 'PDF', 'Fixed', 'Zureo', 'Total', 'Normal', 'Ticket', 'Tickets', 'Color', 'Material', 'Manual', 'Live']);   // iguales en varios idiomas
 // datos de prueba (inventados) que no son textos de la app
-const DATOS = /Parque Norte|Lácteos|Clínica Prado|Depósito Cerro|Fibra Sur|Barraca del Sur|cámaras en el depósito|hilos en la caja|Fusiones caja|portón|Revisar fuente|Revisión lectora|Se cambió|sin subir|Tendido|Replanteo|Canalización|Agregar 2 puntos|Fusión de fibra|Lectora|Mantenimiento trimestral|Puntos de red|Cableado oficina|Instalaciones Demo|Ruta 1|Av\. Italia|Bulevar|Camino Cibils|Montevideo|Ana Rivas|Laura Méndez|Marcos Silva|Matías Pintos|Diego Pereira|Nicolás Rodríguez|Pablo Gómez|Lucía Ferrer|Cambio de equipos|^(Ana|Laura|Marcos|Matías|Diego|Nicolás|Pablo|Lucía)$|@demo\.uy|acceso\.fixed|g\.page/;
-const UID = { owner: 'u-owner', encargado: 'u-enc', tecnico: 'u-tec', sub: 'u-sub', adm: 'u-adm' };
+const DATOS = /Parque Norte|Lácteos|Clínica Prado|Depósito Cerro|Fibra Sur|Barraca del Sur|cámaras en el depósito|hilos en la caja|Fusiones caja|portón|Revisar fuente|Revisión lectora|Se cambió|sin subir|Tendido|Replanteo|Canalización|Agregar 2 puntos|Fusión de fibra|Lectora|Mantenimiento trimestral|Puntos de red|Cableado oficina|Instalaciones Demo|Ruta 1|Av\. Italia|Bulevar|Camino Cibils|Montevideo|Ana Rivas|Laura Méndez|Marcos Silva|Matías Pintos|Diego Pereira|Nicolás Rodríguez|Pablo Gómez|Lucía Ferrer|Cambio de equipos|Planta Ruta 8|Sala de racks|Andén 2|Grabador NVR 16|Cámara domo|Kit 8 cámaras|Switch PoE|Mano de obra|Carla|cobros@ejemplo|Transferencia a BROU|DS-7616|IPC-HDW|TL-SG|^(Ana|Laura|Marcos|Matías|Diego|Nicolás|Pablo|Lucía)$|@demo\.uy|acceso\.fixed|g\.page/;
+const UID = { owner: 'u-owner', encargado: 'u-enc', tecnico: 'u-tec', sub: 'u-sub', adm: 'u-adm', cli: 'u-cli' };
 // ¿es un texto de la app en castellano? (y no un dato de prueba): por palabras del castellano, porque está en los diccionarios o porque está escrito así en el código
 const enSRC = q => q.length > 2 && ["'", '"', '>', '`'].some(c => SRC.includes(c + q + (c === '>' ? '<' : c)));
 const caste = q => { const n = q.replace(/\d+(?:[.,]\d+)*/g, '{n}'), sinN = q.replace(/\d+(?:[.,]\d+)*/g, '').trim();
@@ -57,6 +57,18 @@ const SEED = `(async()=>{const h=today(),ayer=dISO(new Date(Date.now()-864e5)),N
   await put('partes','u-sub2-'+h,{por:'u-sub2',tercerizadaId:'tz1',fecha:h,lineas:[{trabajoId:'j7',titulo:'Parque Norte · Fusiones',horas:3,metros:120}],estado:'enviado',enviadoAt:N-3600e3});
   await put('tickets','t1',{...D.tickets.t1,tipo:'reclamo',prioridad:2,creado:N-30*3600e3,estado:'resuelto',resueltoEn:N-2*3600e3,cierre:{causa:'alimentacion',solucion:'Se cambió la fuente de 12 V del portón.',conforme:'si'}});
   await put('tickets','t6',{numero:'TK-110',clienteId:'c2',titulo:'Cámara del portón sin imagen otra vez',tipo:'reclamo',estado:'en_curso',prioridad:2,origen:'WhatsApp',creado:N-26*3600e3});
+  const DD=n=>dISO(new Date(N+n*864e5)),HH=m=>{const d=new Date(N+m*6e4);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+  for(const [id,lat,lng] of [['c1',-34.835,-56.255],['c2',-34.872,-56.150],['c3',-34.905,-56.180],['c4',-34.860,-56.210]])await put('clientes',id,{...D.clientes[id],geo:{lat,lng}});
+  await put('posiciones','u-tec',{lat:-34.895,lng:-56.165,acc:10,ts:N,nombre:'Marcos Silva'});
+  await put('equipos','e1',{clienteId:'c2',tipo:'grabador',marca:'Hikvision',modelo:'DS-7616NI-K2',descripcion:'Grabador NVR 16 canales',serie:'DS7616K2-2024AB123',lugar:'Planta Ruta 8',ubicacion:'Sala de racks',ip:'192.168.1.20',instalado:DD(-400),garantiaHasta:DD(20),mantCada:6,ultMant:DD(-200),proxMant:DD(-20),estado:'activo',creado:N-4e9});
+  await put('equipos','e2',{clienteId:'c2',tipo:'camara',marca:'Dahua',modelo:'IPC-HDW2431T',descripcion:'Cámara domo andén 2',serie:'7G0A1B2C3D',lugar:'Planta Ruta 8',ubicacion:'Andén 2',instalado:DD(-400),garantiaHasta:DD(-35),estado:'activo',creado:N-4e9});
+  await put('equipos','e3',{clienteId:'c2',tipo:'switch',marca:'TP-Link',modelo:'TL-SG1218MP',serie:'22179Q8000412',lugar:'Planta Ruta 8',ubicacion:'Sala de racks',instalado:DD(-400),garantiaHasta:DD(330),estado:'activo',creado:N-4e9});
+  const L=(d,c,p,u)=>({desc:d,cant:c,unidad:u||'unidad',precio:p});
+  await put('facturas','f1',{numero:'F-0012',clienteId:'c2',tipo:'venta',fecha:ayer,vence:DD(-5),moneda:'UYU',iva:true,descuento:0,lineas:[L('Cámara domo 4 MP',4,3200),L('Mano de obra',6,1100,'hora')],cobros:[{fecha:ayer,monto:5000,medio:'Transferencia'}],creado:N-5e8});
+  await put('facturas','f2',{numero:'F-0013',clienteId:'c2',tipo:'venta',fecha:h,vence:DD(10),moneda:'USD',iva:false,descuento:0,lineas:[L('Switch PoE 16 puertos',1,350)],cobros:[],creado:N-1e8,mpPago:{estado:'en_proceso',at:N-600e3,monto:350}});
+  await put('presupuestos','q1',{numero:'P-0031',clienteId:'c2',fecha:ayer,validez:15,estado:'aceptado',moneda:'UYU',iva:true,descuento:0,lineas:[L('Kit 8 cámaras IP con NVR',1,38000)],creado:N-2e8});
+  await put('trabajos','j4',{...D.trabajos.j4,salio:HH(-12),avisos:[{k:'camino',canal:'whatsapp',at:N-11*6e4,eta:HH(15),por:'u-tec'}]});
+  await saveCfg({...CFG,mpCobros:{on:true,cuenta:'cobros@ejemplo.uy',desde:N-20*864e5},cobros:{sena:30},autos:{...(CFG.autos||{}),cobro:{...((CFG.autos||{}).cobro||{}),pago:'Transferencia a BROU, caja de ahorro en pesos 000000000-00000'}}});
   await put('trabajos','j8',{titulo:'Revisar fuente del portón',clienteId:'c2',ticketId:'t6',fecha:ayer,hora:'10:00',duracion:1,tecnicos:['u-tec'],estado:'terminado',salio:'09:30',llegada:'10:05',salida:'11:00',informe:'Se cambió la fuente.',fotos:[],planos:[],creado:N-25*3600e3});
 })()`;
 // ---------- las pantallas ----------
@@ -87,14 +99,29 @@ const ESC = [
   ['apariencia-menu', 'owner', async (p, T) => { await T("VIEW='ajustes';AJTAB='aj-apariencia';render()"); await p.waitForTimeout(400); await ver(p, '[data-nvap="menu:nuevo"]'); await p.click('[data-nvap="menu:nuevo"]'); await p.waitForTimeout(400); await ver(p, '[data-nvap="menu:nuevo"]'); }, '.panel:has([data-nvap])'],
   ['menu-nuevo', 'owner', async (p, T) => { await T("VIEW='ajustes';AJTAB='aj-apariencia';render()"); await p.waitForTimeout(300); await p.click('[data-nvap="menu:nuevo"]'); await p.waitForTimeout(300); await T("VIEW='hoy';render()"); await p.waitForTimeout(400); }, '.nav'],
   ['menu-mas', 'owner', async (p, T) => { await T("VIEW='ajustes';AJTAB='aj-apariencia';render()"); await p.waitForTimeout(300); await p.click('[data-nvap="menu:nuevo"]'); await p.waitForTimeout(300); await T("VIEW='menu';render()"); await p.waitForTimeout(400); }, '#main'],
+  ['equipos-lista', 'owner', async (p, T) => { await T("VIEW='inventario';INVT='equipos';render()"); await p.waitForTimeout(500); }, '#main'],
+  ['equipo-ficha', 'owner', async (p, T) => { await T("openSheet('eq','e1')"); await p.waitForTimeout(600); }, '#sheet'],
+  ['equipo-nuevo', 'owner', async (p, T) => { await T("openSheet('eq',null,{cli:'c2'})"); await p.waitForTimeout(500); }, '#sheet'],
+  ['cliente-equipos', 'owner', async (p, T) => { await T("openSheet('cli','c2')"); await p.waitForTimeout(600); await ver(p, '#cliEq'); }, '#cliEq'],
+  ['avisos-wa', 'owner', async (p, T) => { await T("VIEW='ajustes';render()"); await p.waitForTimeout(300); const id = await p.evaluate(() => { const a = document.querySelector('.auto-wa'); if (!a) return ''; let v = ''; for (const h of document.querySelectorAll('.vhead[id]')) if (h.compareDocumentPosition(a) & 4) v = h.id; return v; });
+    if (id) { await T(`AJTAB='${id}';render()`); await p.waitForTimeout(400); } await ver(p, '.auto-wa'); }, '.auto-wa,.panel:has([data-autok=garantia]) .auto-f:has([data-autok=garantia])'],
+  ['ajustes-cobros', 'owner', async (p, T) => { await T("VIEW='ajustes';AJTAB='aj-cobros';render()"); await p.waitForTimeout(500); await ver(p, '#aj-cobros'); }, '#aj-cobros,.mpc'],
+  ['ajustes-cobros-conectar', 'owner', async (p, T) => { await T("CFG={...CFG};delete CFG.mpCobros;L65.est={oauth:true};VIEW='ajustes';AJTAB='aj-cobros';render()"); await p.waitForTimeout(500); await ver(p, '#aj-cobros'); }, '#aj-cobros,.mpc'],
+  ['equipo-alta', 'tecnico', async (p, T) => { await T("openSheet('rep','jc')"); await p.waitForSelector('#jEq'); await p.click('#jEq [data-eqa=alta]'); await p.waitForTimeout(400); await ver(p, '#jEq'); }, '#jEq'],
+  ['ruta-mi-dia', 'tecnico', async (p, T) => { await T("VIEW='campo';render()"); await p.waitForTimeout(1500); await T('sr()'); await p.waitForTimeout(500); await ver(p, '.ruta'); }, '#main .ruta'],
+  ['ruta-aviso', 'tecnico', async (p, T) => { await T("openSheet('rep','j4')"); await p.waitForTimeout(1200); await ver(p, '.cam-b,.avz'); }, '#sheet .cam-b,#sheet .avz'],
+  ['portal-equipos', 'cli', async (p, T) => { await T("PTAB='equipos';render()"); await p.waitForTimeout(500); }, '#main'],
+  ['portal-facturas', 'cli', async (p, T) => { await T("PTAB='facturas';render()"); await p.waitForTimeout(500); }, '#main'],
+  ['portal-presupuestos', 'cli', async (p, T) => { await T("PTAB='presupuestos';render()"); await p.waitForTimeout(500); }, '#main'],
+  ['portal-pagado', 'cli', async (p, T) => { await T("L65.vuelta={col:'facturas',id:'f1',r:'ok',t0:Date.now()};PTAB='facturas';render()"); await p.waitForTimeout(500); }, '#main .mp-v'],
   ['sin-senal', 'tecnico', async (p, T, w, ctx) => { await T("VIEW='campo';render()"); await ctx.setOffline(true); await p.waitForTimeout(400); await T("put('trabajos','j4',{...D.trabajos.j4,notas:'sin subir',actualizado:Date.now()})"); await p.waitForTimeout(500); await T('sr()'); await p.waitForTimeout(300); }, 'button.senal,#banner'],
   ['sin-senal-detalle', 'tecnico', async (p, T, w, ctx) => { await T("VIEW='campo';render()"); await ctx.setOffline(true); await p.waitForTimeout(400); await T("put('trabajos','j4',{...D.trabajos.j4,notas:'sin subir',actualizado:Date.now()})"); await p.waitForTimeout(500); await T('sr()'); await p.waitForTimeout(300); await p.click('button.senal'); await p.waitForTimeout(500); }, '#sheet'],
 ];
 (async () => {
   await new Promise(r => srv.listen(PUERTO, '127.0.0.1', r));
   const br = await pw.chromium.launch(); const informe = []; let malas = 0;
-  for (const L of IDIOMAS) for (const w of ANCHOS) {
-    const ctx = await br.newContext({ viewport: { width: w, height: w < 500 ? 844 : 900 }, locale: 'es-UY', timezoneId: 'America/Montevideo', serviceWorkers: 'block', isMobile: w < 500, hasTouch: w < 900, geolocation: { latitude: -34.88, longitude: -56.17 }, permissions: ['geolocation'] });
+  for (const L of IDIOMAS) for (const w of ANCHOS) for (const tema of TEMAS) {
+    const ctx = await br.newContext({ viewport: { width: w, height: w < 500 ? 844 : 900 }, colorScheme: tema, locale: 'es-UY', timezoneId: 'America/Montevideo', serviceWorkers: 'block', isMobile: w < 500, hasTouch: w < 900, geolocation: { latitude: -34.88, longitude: -56.17 }, permissions: ['geolocation'] });
     await ctx.route('**/*', r => { const u = r.request().url();
       if (/vendor\/supabase\.js/.test(u)) return r.fulfill({ body: FAKE, contentType: 'application/javascript' });
       if (/\/olumi\/beta\/(index\.html)?(\?.*)?$/.test(u)) { let t = fs.readFileSync(path.join(RAIZ, 'olumi/beta/index.html'), 'utf8'); t = t.replace(/\nboot\(\);\n\}\)\(\);/, '\nwindow.__T=s=>eval(s);boot();\n})();'); return r.fulfill({ body: t, contentType: 'text/html; charset=utf-8' }); }
@@ -102,7 +129,7 @@ const ESC = [
     const p = await ctx.newPage(), err = []; const T = s => p.evaluate(s => window.__T(s), s);
     p.on('pageerror', e => err.push('error: ' + e.message)); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_|net::|cola/.test(m.text())) err.push('consola: ' + m.text().slice(0, 200)); });
     const listo = async () => { await p.waitForFunction(() => window.__T && __T("mode==='live'&&liveCol('trabajos').loaded"), null, { timeout: 20000 }); await p.waitForTimeout(900); await T('try{if(SH)closeSheet(true)}catch(e){}'); };
-    await p.addInitScript(([L]) => { if (!sessionStorage.getItem('fk')) { sessionStorage.setItem('fk', 1); localStorage.clear(); localStorage.setItem('fake.user', 'u-owner'); localStorage.setItem('olumi.onb', '1'); localStorage.setItem('olumi.idioma', L); } }, [L]);
+    await p.addInitScript(([L, t]) => { if (!sessionStorage.getItem('fk')) { sessionStorage.setItem('fk', 1); localStorage.clear(); localStorage.setItem('fake.user', 'u-owner'); localStorage.setItem('olumi.onb', '1'); localStorage.setItem('olumi.idioma', L); localStorage.setItem('crm.theme', t); } }, [L, tema]);
     await p.goto(BASE); await listo(); await T(SEED); await p.waitForTimeout(600);
     let rol = 'owner';
     for (const [nom, r, paso, zona] of ESC) { if (SOLO && !SOLO.includes(nom)) continue;
@@ -113,9 +140,9 @@ const ESC = [
       try { await paso(p, T, w, ctx); await p.waitForTimeout(500); } catch (e) { fallo = e.message.split('\n')[0]; }
       const m = await p.evaluate(mirar, [zona || null, !!process.env.CORTE_TODO]);
       const sin = m.sin.filter(t => { const x = t.replace(/^\[[\w-]+\] /, ''); return x.length > 2 && !/^[A-Z0-9 ]+$/.test(x) && !OK.has(x) && x.split(' · ').some(caste); });
-      if (CAP) { fs.mkdirSync(CAP, { recursive: true }); await p.screenshot({ path: path.join(CAP, `${L}-${w}-${nom}.png`) }); }
+      if (CAP) { fs.mkdirSync(CAP, { recursive: true }); await p.screenshot({ path: path.join(CAP, `${L}-${w}${TEMAS.length > 1 ? '-' + tema : ''}-${nom}.png`) }); }
       const errs = err.slice(e0), mal = sin.length || m.cort.length || m.sale.length || errs.length || fallo; if (mal) malas++;
-      informe.push(`${mal ? '✗' : '✓'} ${L} ${w} ${nom}${fallo ? '  (no se pudo abrir: ' + fallo + ')' : ''}` + (sin.length ? '\n    en castellano: ' + sin.join(' ┆ ') : '') + (m.cort.length ? '\n    cortado: ' + m.cort.join(' ┆ ') : '') + (m.sale.length ? '\n    ' + m.sale.join(' ') : '') + (errs.length ? '\n    ' + errs.join('\n    ') : ''));
+      informe.push(`${mal ? '✗' : '✓'} ${L} ${w}${TEMAS.length > 1 ? ' ' + tema : ''} ${nom}${fallo ? '  (no se pudo abrir: ' + fallo + ')' : ''}` + (sin.length ? '\n    en castellano: ' + sin.join(' ┆ ') : '') + (m.cort.length ? '\n    cortado: ' + m.cort.join(' ┆ ') : '') + (m.sale.length ? '\n    ' + m.sale.join(' ') : '') + (errs.length ? '\n    ' + errs.join('\n    ') : ''));
     }
     await ctx.close();
   }
