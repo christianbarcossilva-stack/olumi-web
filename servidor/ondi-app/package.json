@@ -1,23 +1,25 @@
 {
   "name": "ondi-app",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
-  "description": "Ondi by Unity Tech · app de iPhone y Android",
+  "description": "Ondi by Unity Tech · app de iPhone (con widget) y Android",
   "scripts": {
-    "web": "npx --yes http-server www -p 8080 -c-1",
-    "iconos": "npx capacitor-assets generate --iconBackgroundColor \"#0a7fa3\" --splashBackgroundColor \"#101419\"",
-    "ios:crear": "npx cap add ios && npm run iconos && npx cap sync ios",
+    "web": "npx --yes http-server www -p 8080 -c-1 -o /ondi/app/index.html",
+    "ios:crear": "npx cap add ios --packagemanager SPM && node scripts/preparar-ios.mjs && npx cap sync ios",
+    "ios:widget": "node scripts/preparar-ios.mjs",
+    "ios:numero": "node scripts/preparar-ios.mjs numero",
     "ios": "npx cap sync ios && npx cap open ios",
-    "android:crear": "npx cap add android && npm run iconos && npx cap sync android",
+    "android:crear": "npx cap add android && npx capacitor-assets generate --android --iconBackgroundColor \"#0a7fa3\" --splashBackgroundColor \"#14171A\" && npx cap sync android",
     "android": "npx cap sync android && npx cap open android"
   },
   "dependencies": {
-    "@capacitor/android": "^7.4.0",
-    "@capacitor/core": "^7.4.0",
-    "@capacitor/ios": "^7.4.0"
+    "@capacitor/android": "^7.6.0",
+    "@capacitor/core": "^7.6.0",
+    "@capacitor/ios": "^7.6.0"
   },
   "devDependencies": {
     "@capacitor/assets": "^3.0.5",
-    "@capacitor/cli": "^7.4.0"
+    "@capacitor/cli": "^7.6.0",
+    "xcode": "^3.0.1"
   }
 }

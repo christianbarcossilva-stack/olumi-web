@@ -2,7 +2,7 @@
   "appId": "uy.unitytech.ondi",
   "appName": "Ondi",
   "webDir": "www",
-  "backgroundColor": "#101419",
-  "ios": { "contentInset": "never" },
-  "android": { "backgroundColor": "#101419" }
+  "server": { "appStartPath": "ondi/app/index.html" },
+  "ios": { "contentInset": "never"},
+  "android": { "backgroundColor": "#14171A" }
 }

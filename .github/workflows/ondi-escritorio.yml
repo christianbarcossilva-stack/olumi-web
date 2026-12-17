@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['servidor/escritorio-ondi/**', 'servidor/ondi-app/**', 'ondi/app/**', '.github/workflows/ondi-escritorio.yml']
+    paths: ['servidor/escritorio-ondi/**', 'servidor/ondi-app/**', 'ondi/app/**', 'ondi/herr/**', 'motor/*.js', '.github/workflows/ondi-escritorio.yml']
 permissions:
   contents: write
 jobs:
@@ -16,7 +16,8 @@ jobs:
         run: bash servidor/escritorio-ondi/empaquetar.sh
       - name: Proyecto de iPhone y Android
         run: |
-          rm -rf /tmp/ondi-app && cp -r servidor/ondi-app /tmp/ondi-app && mkdir -p /tmp/ondi-app/www && cp -r ondi/app/* /tmp/ondi-app/www/
+          # Ondi viaja adentro de la app con todo lo que pide del sitio (motor, herramientas, escenas): ver servidor/ondi-app/scripts/armar-www.mjs
+          rm -rf /tmp/ondi-app && cp -r servidor/ondi-app /tmp/ondi-app && node servidor/ondi-app/scripts/armar-www.mjs /tmp/ondi-app/www
           (cd /tmp && zip -qr9 ondi-app.zip ondi-app) && mv /tmp/ondi-app.zip servidor/escritorio-ondi/build/
       - name: Publicar
         env:
