@@ -83,6 +83,13 @@ red() { tit "Red y seguridad"
   for k in strict-transport-security x-content-type-options content-security-policy referrer-policy; do
     case "$(echo "$h" | grep -c "^$k:")" in 0) ojo "falta el encabezado $k"; v=1;; 1) ;; *) ojo "el encabezado $k sale repetido"; v=1;; esac; done
   [ "$v" = 0 ] && ok "encabezados de seguridad presentes, una vez cada uno"
+  # la CSP deja correr solo los scripts que llevan la llave (nonce) de ese pedido: la página tiene que llegar con la misma llave
+  local pg ll ex dd; pg=$(curl -s -D - -m 10 https://$DOM/ | tr -d '\r'); ll=$(echo "$pg" | grep -i '^content-security-policy:' | grep -oE "'nonce-[0-9a-f]+'" | tr -d "'" | cut -c7-)
+  [ -n "$ll" ] && echo "$pg" | grep -q "<script nonce=\"$ll\"" && ok "CSP: los scripts de la página llevan la llave del pedido" || ojo "la CSP no lleva llave (nonce) o la página no la recibe: ut actualizar"
+  ex=$(curl -s -m 10 https://$DOM/.well-known/security.txt | awk -F': ' '$1=="Expires"{print $2}')
+  if [ -n "$ex" ]; then dd=$(( ($(date -d "$ex" +%s) - $(date +%s)) / 86400 ))
+    [ "$dd" -gt 30 ] && ok "security.txt (cómo reportar una falla): vence en $dd días" || ojo "security.txt vence en $dd días: renovar Expires en .well-known/security.txt"
+  else ojo "no se sirve /.well-known/security.txt"; fi
   [ "$(cod http://$DOM/)" = 301 ] && ok "http pasa solo a https" || ojo "http no redirige a https"
   dato "www.$DOM responde $(cod -I https://www.$DOM/) $(curl -sI -m 10 https://www.$DOM/ | tr -d '\r' | awk 'tolower($1)=="location:"{print "→ " $2}')"
   [ "$(cod https://$DOM/base/)" = 404 ] && ok "panel interno de la base: cerrado desde afuera" || mal "el panel interno de la base responde desde afuera"
@@ -121,6 +128,8 @@ web() { tit "Webs y apps publicadas"
 200 /girvo/
 200 /ventas/
 200 /descargas/
+200 /seguridad/
+200 /.well-known/security.txt
 200 /descargas.js
 200 /tema.js
 200 /idiomas.js

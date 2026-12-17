@@ -11,12 +11,24 @@ gzip_types text/css text/javascript application/javascript application/json imag
 gzip_min_length 1024;
 add_header X-Content-Type-Options nosniff always;
 add_header Referrer-Policy strict-origin-when-cross-origin always;
-add_header Content-Security-Policy "frame-ancestors 'self'" always;
+# CSP (17/12): qué puede cargar y ejecutar cada página. Los <script> de las páginas son nuestros y van con una llave que cambia
+# en cada pedido (nonce, la pone sub_filter abajo); 'strict-dynamic' deja correr lo que esos scripts cargan (motor, pdf.js, mapa).
+# Un script metido por un tercero (en un dato, un nombre, un archivo subido) no tiene la llave y no corre.
+set $ut_csp "default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; frame-ancestors 'self'";
+set $ut_csp "$ut_csp; script-src 'nonce-$request_id' 'strict-dynamic' 'self' https://unpkg.com/leaflet@1.9.4/dist/leaflet.js https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js";
+# atributos on…= : solo los de la app de Olumi (fuentes, «Reintentar» y el idioma), por su huella exacta; se sacan cuando la app deje de usarlos
+set $ut_csp "$ut_csp; script-src-attr 'unsafe-hashes' 'sha256-MhtPZXr7+LpJUY5qtMutB+qWfQtMaPccfe7QXtCcEYc=' 'sha256-9gOBGqEQINNDuds+tkXbNzih6klbz+KeCyxEj4KRLeM=' 'sha256-4YwBJ8UrSJt/ahRZ0FWSsekvG/osPceDVHcXubFdWnI=' 'sha256-bSs6f1UtqE0R0/JDHc5a1gxvEQzZMzHxfoFz+VcFYdo=' 'sha256-voEiabX7Dxd/XeMElMYPnN8pgqvJBKW5zX92nHkLkGs=' 'sha256-Qe85wgw2Mza3yFXtq5j6GWe9ohRz4hZ0pP/UXk/OS/A=' 'sha256-+DHS0y3QIyyq1NCSRxkd/SAotkji2BFOqXbo7PnFeko=' 'sha256-BSEZIXxq7k26Evm1J9blSA5p3UXYFZJ/3xQKtnpIBAM='";
+set $ut_csp "$ut_csp; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
+set $ut_csp "$ut_csp; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://tile.openstreetmap.org; worker-src 'self' blob:";
+set $ut_csp "$ut_csp; connect-src 'self' blob: data: wss://$host http://127.0.0.1:47800 https://n8n.unitytech.uy https://api.open-meteo.com https://nominatim.openstreetmap.org https://router.project-osrm.org";
+add_header Content-Security-Policy $ut_csp always;
 add_header Strict-Transport-Security "max-age=31536000" always;
 add_header Permissions-Policy "camera=(self), microphone=(self), geolocation=(self)" always;
 location ~ /\. { deny all; }
+# salvo /.well-known/ (security.txt: cómo reportar una falla, RFC 9116)
+location ^~ /.well-known/ { default_type text/plain; try_files $uri =404; }
 # la app y su configuración no se guardan en caché: cada actualización llega enseguida
-location ~ (index\.html|config\.js|sw\.js|manifest\.webmanifest|supabase\.js)$ { expires -1; try_files $uri =404; }
+location ~ (index\.html|config\.js|sw\.js|manifest\.webmanifest|supabase\.js)$ { expires -1; sub_filter_once off; sub_filter '<script' '<script nonce="$request_id"'; try_files $uri =404; }
 # las librerías del motor 3D no cambian entre versiones: el navegador las guarda un mes
 location ~ /lib/[^/]+\.js$ { expires 30d; try_files $uri =404; }
 # las letras propias no cambian nunca
@@ -28,6 +40,6 @@ location ~ \.(js|mjs|css|json)$ { expires -1; if ($arg_v) { expires 30d; } try_f
 location ~* \.(webp|avif|png|jpe?g|svg|ico|gif)$ { expires 7d; try_files $uri =404; }
 location = /olumi/app { return 301 /olumi/app/; }
 location = /ondi/app { return 301 /ondi/app/; }
-location / { try_files $uri $uri/ =404; }
+location / { sub_filter_once off; sub_filter '<script' '<script nonce="$request_id"'; try_files $uri $uri/ =404; }
 # rutas propias de un producto dentro de unitytech.uy (por ejemplo /h/ de Girvo): un archivo por producto
 include /srv/unitytech/comun/nginx/rutas/*.conf;
