@@ -1,11 +1,17 @@
 // Recorre las páginas de unitytech.uy servidas por un nginx local con servidor/propio/sitio.inc y anota cada violación de la CSP.
 // El navegador cree que está en https://unitytech.uy (así 'self' y wss:// son los de verdad); lo de afuera (letras, mapa) sale por el proxy.
-//   node recorrer.js                 todas las páginas (lista de abajo)        PUERTO=8443  otro nginx (por ejemplo, sin CSP, para comparar)
-//   PAGS=/olumi/app/,/ondi/app/ node recorrer.js                               FOTOS=/carpeta  una captura por página
+// El nginx local: un server en 127.0.0.1:443 con un certificado propio para unitytech.uy que hace «include» de sitio.inc,
+// /srv/unitytech/web/sitio enlazado a esta copia del repositorio y en /srv/unitytech/comun/nginx/rutas/base.conf una base de mentira:
+//   location ^~ /base/ { default_type application/json; return 200 '{}'; }
+//   node recorrer.js        todas las páginas que se publican, más paginas.txt       LISTAR=1  solo dice cuáles
+//   PAGS=/olumi/app/,/ondi/app/ node recorrer.js        algunas       FOTOS=/carpeta  una captura por página       PUERTO=8443  otro nginx
 const { chromium } = require('playwright'), fs = require('fs');
 const PUERTO = process.env.PUERTO || 443, FOTOS = process.env.FOTOS, ESPERA = +(process.env.ESPERA || 7000);
-const PAGS = (process.env.PAGS || fs.readFileSync(__dirname + '/paginas.txt', 'utf8')).split(/[\n,]/).map(s => s.trim()).filter(s => s && !s.startsWith('#'));
+// sin PAGS: cada .html que se publica (todo menos servidor/) y lo de paginas.txt (acciones y archivos que no son páginas)
+const RAIZ = require('path').resolve(__dirname, '../../..'), html = d => fs.readdirSync(RAIZ + d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? (/^(\.|servidor$|node_modules$)/.test(e.name) && d === '/' || e.name.startsWith('.') ? [] : html(d + e.name + '/')) : e.name.endsWith('.html') ? [d + e.name.replace(/^index\.html$/, '')] : []);
+const PAGS = (process.env.PAGS || [...html('/').sort(), fs.readFileSync(__dirname + '/paginas.txt', 'utf8')].join('\n')).split(/[\n,]/).map(s => s.trim()).filter(s => s && !s.startsWith('#'));
 // en cada documento (también en los iframes) se escucha la violación con su detalle
+if (process.env.LISTAR) { console.log(PAGS.join('\n')); process.exit(0); }   // LISTAR=1: solo dice qué recorrería
 const OIDO = () => document.addEventListener('securitypolicyviolation', e => console.error(`CSPV ${e.effectiveDirective} ${e.blockedURI || '-'} @ ${(e.sourceFile || '').replace('https://unitytech.uy', '')}:${e.lineNumber}`));
 (async () => {
   const b = await chromium.launch({ args: ['--host-resolver-rules=MAP unitytech.uy 127.0.0.1:' + PUERTO, '--use-gl=angle', '--use-angle=gl-egl', '--ignore-gpu-blocklist'],
