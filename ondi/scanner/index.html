@@ -82,8 +82,14 @@ h3{font-size:calc(25px * var(--fd-k,1) + 2px);line-height:1.1}
 .placa .so svg{width:100%;height:100%;fill:currentColor}
 .placa .nom{transform:translateZ(22px)}.placa .nom b{display:block;font:var(--fd-w,700) calc(22px * var(--fd-k,1) + 2px)/1.05 var(--fd);letter-spacing:var(--fd-ls,0)}
 .placa .nom small{display:block;font-size:13.5px;color:var(--ti2);line-height:1.4}.placa .nom b+small{margin-top:7px}
-.placa .acc{margin-top:auto;display:flex;gap:8px;transform:translateZ(18px)}
-.placa .acc a{flex:1;display:inline-flex;justify-content:center;align-items:center;gap:7px;min-height:40px;padding:0 10px;border-radius:10px;font:600 14.5px var(--ft);color:var(--ti);text-decoration:none;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);transition:background .2s}
+.placa .acc{margin-top:auto;display:flex;flex-direction:column;gap:8px;transform:translateZ(18px)}
+.placa .proc{display:flex;padding:3px;border-radius:10px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.placa .proc button{flex:1;min-width:0;border:0;background:none;color:var(--ti2);font:600 13.5px/1 var(--ft);padding:7px 0;border-radius:7px;cursor:pointer;transition:background .2s,color .2s}
+.placa .proc button[aria-checked=true]{background:rgba(255,255,255,.18);color:var(--ti);box-shadow:0 1px 0 rgba(255,255,255,.2) inset}
+.placa .proc button:focus-visible{outline:2px solid var(--az);outline-offset:1px}
+:root[data-tema=dia] .placa .proc{background:rgba(16,19,23,.05);box-shadow:inset 0 0 0 1px rgba(16,19,23,.12)}
+:root[data-tema=dia] .placa .proc button[aria-checked=true]{background:#fff;box-shadow:0 1px 3px rgba(16,19,23,.18)}
+.placa .acc a{min-width:0;display:inline-flex;justify-content:center;align-items:center;gap:7px;min-height:40px;padding:0 10px;border-radius:10px;font:600 14.5px var(--ft);color:var(--ti);text-decoration:none;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);transition:background .2s}
 .placa .acc a:hover{background:rgba(255,255,255,.16)}.placa .acc a svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .placa.esta{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 0 0 1px color-mix(in srgb,var(--az) 70%,transparent),0 0 0 1px color-mix(in srgb,var(--az) 35%,transparent),0 30px 60px -24px color-mix(in srgb,var(--az) 55%,transparent)}
 .placa.esta .acc a{background:var(--az);color:#fff;box-shadow:0 8px 20px -8px color-mix(in srgb,var(--az) 80%,transparent)}.placa.esta .acc a:hover{background:var(--az2)}
@@ -448,10 +454,11 @@ footer a{color:var(--ti2)}
     const sis = D ? D.detectar() : { so: 'otro', movil: false }, P = D && D.catalogo.scanner;
     if (!P || sis.movil) { Object.assign(el.dataset, { descargas: 'scanner', titulo: 'no', pasos: 'no', acento: 'var(--az)', radio: '4', tinta: '#fff' }); if (D) D.pintar(el); return; }
     const A = so => P.archivos.filter(a => a.so === so), w = A('win')[0], m = A('mac')[0], lx = A('linux').find(a => a.arq === 'x64'), la = A('linux').find(a => a.arq === 'arm64');
-    const placa = (so, nom, det, botones) => `<div class="placa${sis.so === so ? ' esta' : ''}" data-so="${so}">${sis.so === so ? '<span class="tuya">Para esta compu</span>' : ''}<span class="so">${ICO[so]}</span><span class="nom"><b>${nom}</b>${det.map(t => `<small>${t}</small>`).join('')}</span><span class="acc">${botones}</span></div>`;
+    const placa = (so, nom, det, botones, proc = '') => `<div class="placa${sis.so === so ? ' esta' : ''}" data-so="${so}">${sis.so === so ? '<span class="tuya">Para esta compu</span>' : ''}<span class="so">${ICO[so]}</span><span class="nom"><b>${nom}</b>${det.map(t => `<small>${t}</small>`).join('')}</span><span class="acc">${proc}${botones}</span></div>`;
     const bt = (a, t) => `<a href="${a.url}" download>${BAJ}${t}</a>`;
-    el.innerHTML = `<div class="placas">${placa('win', 'Windows', ['Windows 10 y 11, 64 bits', 'Se abre sin instalar', mb(w.mb)], bt(w, 'Descargar'))}${placa('mac', 'Mac', ['macOS 11 o más nuevo', 'Chip Apple e Intel', mb(m.mb)], bt(m, 'Descargar'))}${placa('linux', 'Linux', ['Ubuntu, Debian y otros, 64 bits', 'Elegí tu procesador'], bt(lx, 'x86') + bt(la, 'ARM'))}</div>
+    el.innerHTML = `<div class="placas">${placa('win', 'Windows', ['Windows 10 y 11, 64 bits', 'Se abre sin instalar', mb(w.mb)], bt(w, 'Descargar'))}${placa('mac', 'Mac', ['macOS 11 o más nuevo', 'Chip Apple e Intel', mb(m.mb)], bt(m, 'Descargar'))}${placa('linux', 'Linux', ['Ubuntu, Debian y otros, 64 bits', 'Elegí el procesador'], bt(sis.arq === 'arm64' ? la : lx, 'Descargar'), `<span class="proc" role="radiogroup">${[[lx, 'x86'], [la, 'ARM']].map(([a, t]) => `<button type="button" role="radio" data-url="${a.url}" aria-checked="${(sis.arq === 'arm64') === (t === 'ARM')}">${t}</button>`).join('')}</span>`)}</div>
       <p class="placas-nota"><span>Versión ${P.version}, gratis.</span> <span>Todavía sin firma digital de Microsoft ni de Apple, así que la primera vez el sistema pide confirmar.</span> <a href="#abrir">Cómo abrirlo la primera vez</a></p>`;
+    el.querySelectorAll('.proc button').forEach(b => b.addEventListener('click', () => { b.parentNode.querySelectorAll('button').forEach(o => o.setAttribute('aria-checked', o === b)); b.closest('.acc').querySelector('a').href = b.dataset.url; }));
     if (!quieto && matchMedia('(pointer:fine)').matches) el.querySelectorAll('.placa').forEach(pl => {
       pl.addEventListener('pointermove', e => { const r = pl.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; pl.classList.add('mueve');
         pl.style.setProperty('--ry', ((x - .5) * 14).toFixed(2) + 'deg'); pl.style.setProperty('--rx', ((.5 - y) * 12).toFixed(2) + 'deg'); pl.style.setProperty('--mx', (x * 100).toFixed(1) + '%'); pl.style.setProperty('--my', (y * 100).toFixed(1) + '%'); });
