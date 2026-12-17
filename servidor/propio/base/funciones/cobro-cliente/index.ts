@@ -12,7 +12,7 @@
 //   estado · conectar (link de Mercado Pago) · token (pegar el Access token) · desconectar   → dueño o administrador
 //   pagar {col:'facturas'|'presupuestos', id, vuelta} → arma el pago en Mercado Pago y devuelve el link.
 //     La persona del cliente (portal) solo para lo suyo y con permiso de facturas o presupuestos; el equipo de la empresa
-//     (dueño, administración, ventas, encargado) para mandar el link. El monto lo calcula el servidor: el saldo de la factura
+//     (dueño, administración, ventas, encargado) para mandar el link (vale 30 días; el del portal, 3). El monto lo calcula el servidor: el saldo de la factura
 //     o la seña (Ajustes › Cobros, %) del presupuesto aceptado, en la moneda del documento.
 // Sin sesión:
 //   GET ?code=…&state=…  → vuelta de «Conectar con Mercado Pago».
@@ -150,9 +150,9 @@ function aCobrar(col, x, cfg) {
 async function pagar(db, userDb, org, m, b, user) {
   const col = b.col === 'presupuestos' ? 'presupuestos' : 'facturas', id = cut(b.id, 80);
   const { data: d } = await db.from('docs').select('data').match({ org_id: org, col, id }).maybeSingle();
-  const x = d?.data;
+  const x = d?.data, cliente = m.role === 'cliente';
   if (!x) return json({ error: 'No encontramos ese documento.' }, 404);
-  if (m.role === 'cliente') {
+  if (cliente) {
     const { data: ok } = await userDb.rpc('my_portal_perm', { o: org, k: col });
     if (!m.client_id || x.clienteId !== m.client_id || ok === false) return json({ error: 'No tenés permiso para pagar esto.' }, 403);
   } else if (!EQUIPO.includes(m.role)) return json({ error: 'No tenés permiso para cobrar.' }, 403);
@@ -172,9 +172,9 @@ async function pagar(db, userDb, org, m, b, user) {
     items: [{ id: id.slice(0, 60), title: cut(`${a.titulo} · ${empresa}`, 120), quantity: 1, unit_price: a.monto, currency_id: moneda }],
     external_reference: ref,
     notification_url: `${YO}?n=${org}&k=${await firmaAviso(org)}`,
-    back_urls: { success: back('ok'), pending: back('pend'), failure: back('no') },
-    auto_return: 'approved',
-    expires: true, expiration_date_to: new Date(Date.now() + 3 * 864e5).toISOString().replace('Z', '-00:00'),
+    // desde el portal vuelve al portal; el link que manda la empresa (por WhatsApp o correo) termina en la página de Mercado Pago
+    ...(cliente ? { back_urls: { success: back('ok'), pending: back('pend'), failure: back('no') }, auto_return: 'approved' } : {}),
+    expires: true, expiration_date_to: new Date(Date.now() + (cliente ? 3 : 30) * 864e5).toISOString().replace('Z', '-00:00'),
     metadata: { olumi: { col, id, concepto: a.concepto } },
   }) });
   const p = await r.json().catch(() => ({}));
