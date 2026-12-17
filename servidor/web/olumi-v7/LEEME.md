@@ -105,6 +105,17 @@ Christian, por la web nueva de Ondi Scanner: «si podés pasar el diseño al res
 - `construir.py … previa` las mete; **la pública sigue igual** (armada sin `previa` sale idéntica a `olumi/index.html`). Con el «sí» de Christian se sacan los dos `if previa` del bloque «17/12» en `construir.py`
   (y el `1 if previa else 2` de la grilla) y se arma la oficial.
 
+## Tu descarga es un pedido (17/12 noche, solo en la vista previa)
+Christian: «quiero que la parte de descargas mejore en todas y que cada una le ponga toque de su marca, quiero que me sorprendan».
+- `pedido.js` escucha `utdl:descarga` (el aviso del componente común): el punto sale del logo de la barra, corre por su borde de abajo, baja por los pasillos del plano
+  (la grilla de `recorrido.js`, Dijkstra con costo por vuelta, sin pisar texto, fotos, vidrio ni las otras placas) y llega arriba al medio de la placa. Su chapita
+  (`T‑0153 · Ticket nuevo` → `En camino`, el número sigue al de la historia) va donde no tape texto. Al llegar: el borde se enciende por los dos lados (`.pd-borde`),
+  la onda, y queda `T‑0153 · Entregado · H:MM` en el lugar de «Para esta compu»; si es la placa de esta compu se abre «Cómo se abre la primera vez».
+  Sin pasillo libre (teléfono) llega sin viaje; con «reducir movimiento», quieta. `window.__pedido` para las pruebas.
+- `pedido.css` · la chapita, el borde, el punto del logo en los íconos redondos (`.ic`, como el logo) y el filo de vidrio de Navegador e iPhone y Android.
+- `construir.py … previa` los mete (y hace que el fondo esquive también los pasos abiertos, `.utdl-pasos li`). Para pasarlo a público con el «sí» de Christian:
+  sacar el `if previa:` de ese bloque, pasar el `.utdl-pasos li` a `recorrido.js` y armar la oficial.
+
 ## Idiomas (28/11)
 Al armar, `construir` suma los idiomas con `servidor/web/idiomas_web.py`: la capa común `/idiomas.js` con el diccionario de las webs (`/i18n/web/<idioma>.json`, compartido por Unity Tech, Olumi, Ondi y Kliva) y el selector en el pie. Hoy las tres webs ofrecen español, inglés y portugués (`IDIOMAS` en ese archivo); francés, chino e hindi se suman cuando su diccionario esté completo. **Texto nuevo en la web = sumarlo al diccionario** (en la consola: `localStorage.setItem('web.i18n.juntar','1')`, recargar con `?idioma=en`, recorrer y `idiomas.faltan()`), y subir `V_DIC`.
 
