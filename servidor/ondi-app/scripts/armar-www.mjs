@@ -45,9 +45,11 @@ const ARREGLOS = [['@media (max-width:860px){.mtop{margin:10px 12px 0;border-rad
 { const f = join(WWW, 'ondi/app/index.html'); let a = readFileSync(f, 'utf8');
   for (const [v, n] of ARREGLOS) { if (a.includes(n)) continue; if (!a.includes(v)) throw new Error('No pude aplicar un arreglo de la beta a la copia del iPhone: ' + v.slice(0, 70)); a = a.replace(v, n); }
   writeFileSync(f, a); }
-// el puente con el widget (nativo.js): si la oficial todavía no lo trae (llega con el próximo «pasalo»), se suma el de la beta. Solo corre adentro de la app.
+// el puente con el widget (nativo.js, solo corre adentro de la app): siempre el de la beta, que es el que acompaña a esta versión del lado nativo
+// (imprimir, widget, enlaces ondi://). Si la oficial todavía no lo pide, se suma la etiqueta.
 const APP = join(WWW, 'ondi/app/index.html'); let h = readFileSync(APP, 'utf8');
-if (!/src="nativo\.js/.test(h)) { copiar('ondi/beta/nativo.js', 'ondi/app/nativo.js'); h = h.replace('</body>', '<script src="nativo.js?v=2"></script>\n</body>'); writeFileSync(APP, h); }
+copiar('ondi/beta/nativo.js', 'ondi/app/nativo.js');
+if (!/src="nativo\.js/.test(h)) { h = h.replace('</body>', '<script src="nativo.js?v=2"></script>\n</body>'); writeFileSync(APP, h); }
 // Capacitor contesta con www/index.html toda dirección sin extensión (una carpeta, como ../../motor/?app=ondi). Este index la manda a su index.html;
 // lo que no viaja en la app (por ejemplo la página de descarga de Ondi Scanner) se abre en unitytech.uy, en Safari.
 const CARPETAS = [...new Set(LLEVAR.filter(p => statSync(R(p)).isDirectory()).map(p => '/' + p + '/'))];
