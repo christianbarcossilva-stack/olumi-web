@@ -3595,6 +3595,7 @@ function tkRow(t){
 const TKF=()=>[{k:'titulo',l:'Qué pasa o qué pide',w:'full',ph:'Ej.: Cámara del portón sin imagen'},
   {k:'clienteId',l:'Cliente',t:'select',o:cliOpts()},{k:'tipo',l:'Tipo',t:'select',o:TKT},{k:'listaId',l:'Lista de control de las visitas',t:'select',o:[['','La elige sola (tipo y rubro)'],...chks().filter(c=>!c.off&&c.items.length).map(c=>[c.id,c.nombre])]},
   {k:'estado',l:'Estado',t:'select',o:TKE},{k:'origen',l:'Entró por',t:'select',o:['WhatsApp','Web','Portal','Llamada','Email','En persona','Otro']},{k:'proyectoId',l:'Proyecto',t:'select',o:pryOpts(SH&&SH.type==='tk'&&SH.id?D.tickets[SH.id]?.clienteId:(SH&&SH.preset&&SH.preset.cli))},
+  ...(invOn()?[{k:'equipoId',l:'Equipo del cliente',t:'select',o:eqOpts(tkCliSel())}]:[]),
   {k:'obra',l:'Lugar',w:'full',ph:'Dirección o sector donde hay que ir'},
   {k:'responsable',l:'Responsable',t:'person'},
   {k:'descripcion',l:'Detalle',t:'rich',w:'full',ph:'Qué hay que hacer, qué se vio, fotos o capturas, opciones a cotizar…'},
@@ -5803,7 +5804,7 @@ const PO_R={
     arr('tareas').filter(t=>t.estado!=='hecha'&&t.fecha&&t.fecha<hoy&&D.proyectos[t.proyectoId]&&D.proyectos[t.proyectoId].estado!=='terminado').slice(0,3).forEach(t=>f.push(poFila('herramienta',`Tarea vencida: ${esc(t.titulo||'')}`,esc([pryName(t.proyectoId),fdate(t.fecha)].filter(Boolean).join(' · ')),'tar:'+t.id)));
     const ir=(i,t,s,v)=>f.push(`<div class="item link po-f" role="button" tabindex="0" data-view="${v}"><span class="av-ic" aria-hidden="true">${ic(i)}</span><span class="grow"><b>${t}</b>${s?`<br><small class="muted">${s}</small>`:''}</span></div>`);
     const pe=isBoss()?pendMembers().length:0;if(pe)ir('persona',pe>1?`${pe} personas piden entrar a la empresa`:'1 persona pide entrar a la empresa','Aprobá y elegí el rol en Equipo','ajustes');
-    if(invOn()){const sm=stockMap(),ba=arr('productos').filter(p=>bajoMin(sm,p)),lim=addDays(hoy,30),ma=arr('equipos').filter(e=>e.estado!=='retirado'&&e.proxMant&&e.proxMant<=lim);
+    if(invOn()){const sm=stockMap(),ba=arr('productos').filter(p=>bajoMin(sm,p)),lim=addDays(hoy,30),ma=arr('equipos').filter(e=>e.estado!=='retirado'&&eqProx(e)&&eqProx(e)<=lim);
       if(ba.length)ir('caja',pl(ba.length,'producto bajo el mínimo','productos bajo el mínimo'),esc(ba.slice(0,3).map(p=>p.nombre).join(', '))+(ba.length>3?'…':'')+' · armá la orden de compra','inventario');
       if(ma.length)ir('llave',pl(ma.length,'mantenimiento en los próximos 30 días','mantenimientos en los próximos 30 días'),esc([...new Set(ma.map(e=>cliName(e.clienteId)).filter(Boolean))].slice(0,3).join(', ')),'inventario')}
     const pr=arr('presupuestos').filter(p=>p.estado==='enviado');if(pr.length)ir('presupuesto',pl(pr.length,'presupuesto esperando respuesta','presupuestos esperando respuesta'),esc(pr.slice(0,3).map(p=>cliName(p.clienteId)||p.numero).join(', ')),'presupuestos');
@@ -9039,14 +9040,15 @@ function vPortal(){
   <div class="panel" style="margin-top:28px;display:flex;flex-wrap:wrap;gap:10px;align-items:center"><span class="grow" style="flex:1">${esc(co)}${CFG.telefono?' · <span class="num">'+esc(CFG.telefono)+'</span>':''}${CFG.email?' · '+esc(CFG.email):''}</span>${wa?`<a class="btn" href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>`:''}<button class="btn ghost" data-act="logout">Cerrar sesión</button><button class="btn ghost danger" data-act="delacct">Eliminar mi cuenta</button></div>
   <p class="hint" style="margin-top:14px"><a href="https://unitytech.uy/olumi/privacidad.html" target="_blank" rel="noopener">Política de privacidad</a> · <a href="https://unitytech.uy/olumi/terminos.html" target="_blank" rel="noopener">Términos</a></p>`;
 }
-function sheetPtk(){
-  PTKF=[];const cid=MYCLI(),c=(cid&&D.clientes[cid])||{};
+let PTKEQ='';
+function sheetPtk(_,pp){
+  PTKF=[];const cid=MYCLI(),c=(cid&&D.clientes[cid])||{},pe=pp&&pp.eq&&D.equipos[pp.eq];PTKEQ=pe?pp.eq:'';
   return sheetFrame('Nuevo pedido','¿En qué te ayudamos?',`<div class="grid">
     ${fld({k:'tipo',l:'Tipo de pedido',t:'select',o:PTIPO},'reclamo','p_')}
     ${fld({k:'proyectoId',l:'Proyecto',t:'select',o:pryOpts(cid)},'','p_')}
-    ${fld({k:'titulo',l:'Qué pasa o qué necesitás',w:'full',ph:'Ej.: La cámara del portón no tiene imagen'},'','p_')}
-    ${fld({k:'descripcion',l:'Detalle',t:'textarea',w:'full',ph:'Desde cuándo pasa, en qué lugar, a quién llamar al llegar'},'','p_')}
-    ${fld({k:'obra',l:'Dirección',w:'full'},c.direccion||'','p_')}</div>
+    ${fld({k:'titulo',l:'Qué pasa o qué necesitás',w:'full',ph:'Ej.: La cámara del portón no tiene imagen'},pe?'Falla: '+eqName(pe):'','p_')}
+    ${fld({k:'descripcion',l:'Detalle',t:'textarea',w:'full',ph:'Desde cuándo pasa, en qué lugar, a quién llamar al llegar'},pe?[`Equipo: ${eqName(pe)}`,pe.serie?'Nº de serie: '+pe.serie:'',eqDonde(pe)?'Dónde: '+eqDonde(pe):'','Qué pasa: '].filter(Boolean).join('\n'):'','p_')}
+    ${fld({k:'obra',l:'Dirección',w:'full'},(pe&&pe.lugar)||c.direccion||'','p_')}</div>
     <section class="rel"><h3>Fotos</h3><div id="pFotos"><p class="muted" style="margin:0">Podés agregar fotos de la falla o del lugar.</p></div>
       <div class="actions fotos2"><label class="jbi pri upl" aria-label="Sacar foto" title="Sacar foto">${ic('foto')}<input type="file" accept="image/*" capture="environment" data-up="pfoto"></label><label class="jbi upl" aria-label="Subir de la galería" title="Subir de la galería">${ic('galeria')}<input type="file" accept="image/*" multiple data-up="pfoto"></label></div><p class="busy" id="upBusy" hidden></p></section>
     <p class="err" id="shErr" hidden></p>`,{saveLabel:'Enviar pedido'});
@@ -9060,7 +9062,7 @@ async function portalUpload(inp){
 async function savePtk(){
   const v=readForm([{k:'tipo'},{k:'proyectoId'},{k:'titulo'},{k:'descripcion'},{k:'obra'}],'p_'),e=$('#shErr');
   if(!v.titulo){e.textContent='Contanos qué pasa o qué necesitás.';e.hidden=false;return}
-  const {data,error}=await SB.rpc('portal_new_ticket',{o:ORG,d:{...v,fotos:PTKF}});
+  const {data,error}=await SB.rpc('portal_new_ticket',{o:ORG,d:{...v,fotos:PTKF,...(PTKEQ?{equipoId:PTKEQ}:{})}});
   if(error){e.textContent='No se pudo enviar el pedido. Probá de nuevo.';e.hidden=false;return}
   closeSheet();PTAB='pedidos';await loadAll().catch(()=>{});const t=D.tickets[data];toast(t?`Pedido ${t.numero} enviado. Te avisamos cuando lo agendemos.`:'Pedido enviado');
 }
@@ -9603,14 +9605,27 @@ function stockMap(hasta){const m={};for(const x of arr('movimientos')){if(hasta&
 const stockOf=(m,pid,dep)=>{const r=m[pid]||{};return dep?(r[dep]||0):Object.values(r).reduce((a,b)=>a+b,0)};
 const bajoMin=(m,p)=>n0(p.stockMin)>0&&stockOf(m,p.id)<n0(p.stockMin);
 
-/* equipos instalados */
+/* equipos instalados (1.64: ficha del equipo del cliente — tipo, marca, modelo, serie, dónde está, garantía con semáforo, proveedor, foto e historial) */
 const fdY=d=>d?new Date(d.slice(0,10)+'T12:00').toLocaleDateString('es-UY',{day:'numeric',month:'short',year:'numeric'}):'';
-function eqState(e){const t=today(),lim=addDays(t,30);
-  const gar=e.garantiaHasta?(e.garantiaHasta>=t?['En garantía hasta '+fdY(e.garantiaHasta),'t-ok']:['Garantía vencida','t-none']):null;
-  const man=e.estado==='retirado'||!e.proxMant?null:e.proxMant<t?['Mantenimiento vencido '+fdate(e.proxMant),'t-bad']:e.proxMant<=lim?['Mantenimiento '+fdate(e.proxMant),'t-warn']:['Próx. mantenimiento '+fdY(e.proxMant),'t-none'];
-  return{gar,man,vence:!!(man&&e.proxMant<=lim)}}
-const eqTags=e=>{const s=eqState(e);return(e.estado==='retirado'?'<span class="tag t-none">Retirado</span>':'')+(s.gar?`<span class="tag ${s.gar[1]}">${s.gar[0]}</span>`:'')+(s.man?`<span class="tag ${s.man[1]}">${s.man[0]}</span>`:'')};
-const eqName=e=>e.descripcion||D.productos[e.prodId]?.nombre||'Equipo';
+const EQTIPOS=[['camara','Cámara',6],['grabador','Grabador (NVR o DVR)',6],['switch','Switch',12],['router','Router o firewall',12],['ap','Access point (wifi)',12],['acceso','Control de acceso o lector',6],['portero','Portero o videoportero',12],['reloj','Reloj de asistencia',12],['alarma','Central de alarma',6],['sensor','Sensor o detector',12],['ups','UPS o fuente',6],['rack','Rack o gabinete',12],['fibra','Fibra, ODF o caja de empalme',12],['otro','Otro',0]];
+const EQTK=Object.fromEntries(EQTIPOS);
+/* cada cuántos meses lleva mantenimiento: lo del equipo; si dice «según el tipo», lo de Ajustes por tipo (o el de fábrica) */
+const eqFreqTipo=k=>{const c=(CFG.eqFreq||{})[k];return c!=null&&c!==''?n0(c):n0((EQTIPOS.find(x=>x[0]===k)||[])[2])};
+const eqFreq=e=>e.mantCada===''||e.mantCada==null?(e.tipo?eqFreqTipo(e.tipo):0):n0(e.mantCada);
+const eqProx=e=>e.estado==='retirado'?'':e.proxMant||(eqFreq(e)?addMonths(e.ultMant||e.instalado||today(),eqFreq(e)):'');
+/* semáforo de la garantía: verde vigente, ámbar si vence en 60 días, rojo vencida */
+function eqGar(e){if(!e.garantiaHasta)return null;const d=Math.round((Date.parse(e.garantiaHasta+'T12:00')-Date.parse(today()+'T12:00'))/864e5);
+  return d<0?{c:'v',l:'Garantía vencida',s:'Venció el '+fdY(e.garantiaHasta),tag:'t-none'}:d<=60?{c:'a',l:d?'Garantía vence en '+pl(d,'día','días'):'Garantía vence hoy',s:'Hasta el '+fdY(e.garantiaHasta),tag:'t-warn'}:{c:'o',l:'En garantía',s:'Hasta el '+fdY(e.garantiaHasta),tag:'t-ok'}}
+function eqState(e){const t=today(),lim=addDays(t,30),g=eqGar(e),px=eqProx(e);
+  const gar=g?[g.c==='o'?'En garantía hasta '+fdY(e.garantiaHasta):g.l,g.tag]:null;
+  const man=e.estado==='retirado'||!px?null:px<t?['Mantenimiento vencido '+fdate(px),'t-bad']:px<=lim?['Mantenimiento '+fdate(px),'t-warn']:['Próx. mantenimiento '+fdY(px),'t-none'];
+  return{gar,man,vence:!!(man&&px<=lim),prox:px,g}}
+/* «se repite»: reclamos del mismo equipo (o del que reemplazó) en los últimos 90 días */
+function eqCadena(id){const s=[id];let e=D.equipos[id];for(let i=0;e&&e.reemplazaA&&i<8;i++){s.push(e.reemplazaA);e=D.equipos[e.reemplazaA]}return s}
+function eqRep(id,ref){const c=ref||Date.now(),s=eqCadena(id);return arr('tickets').filter(x=>x.equipoId&&s.includes(x.equipoId)&&(INF_REC.includes(x.tipo)||!!x.cierre)&&Math.abs(c-n0(x.creado))<=90*864e5).sort((a,b)=>n0(b.creado)-n0(a.creado))}
+const eqTags=(e,cli)=>{const s=eqState(e);return(e.estado==='retirado'?'<span class="tag t-none">Retirado</span>':'')+(!cli&&e.estado!=='retirado'&&eqRep(e.id).length>1?'<span class="tag t-bad">Se repite</span>':'')+(s.gar?`<span class="tag ${s.gar[1]}">${s.gar[0]}</span>`:'')+(s.man?`<span class="tag ${s.man[1]}">${s.man[0]}</span>`:'')};
+const eqName=e=>e.descripcion||[e.marca,e.modelo].filter(Boolean).join(' ')||D.productos[e.prodId]?.nombre||EQTK[e.tipo]||'Equipo';
+const eqDonde=e=>[e.lugar,e.ubicacion].filter(Boolean).join(' · ');
 const mantPend=()=>arr('equipos').filter(e=>e.estado!=='retirado'&&eqState(e).vence);
 
 /* --- vista Inventario --- */
@@ -9641,12 +9656,12 @@ function vInventario(){
   }
   if(INVT==='equipos'){
     const all=arr('equipos'),t=today();
-    const l=all.filter(e=>(EQF==='todos'||(EQF==='mant'&&e.estado!=='retirado'&&eqState(e).vence)||(EQF==='gar'&&e.garantiaHasta&&e.garantiaHasta>=t))&&(!q||qn([eqName(e),e.serie,e.ubicacion,cliName(e.clienteId),pryName(e.proyectoId)].join(' ')).includes(q)))
-      .sort((a,b)=>(eqState(b).vence-eqState(a).vence)||(a.proxMant||'9').localeCompare(b.proxMant||'9')||cliName(a.clienteId).localeCompare(cliName(b.clienteId),'es'));
+    const l=all.filter(e=>(EQF==='todos'||(EQF==='mant'&&e.estado!=='retirado'&&eqState(e).vence)||(EQF==='gar'&&e.garantiaHasta&&e.garantiaHasta>=t))&&(!q||qn([eqName(e),e.marca,e.modelo,EQTK[e.tipo],e.serie,e.ip,eqDonde(e),cliName(e.clienteId),pryName(e.proyectoId)].join(' ')).includes(q)))
+      .sort((a,b)=>(eqState(b).vence-eqState(a).vence)||(eqProx(a)||'9').localeCompare(eqProx(b)||'9')||cliName(a.clienteId).localeCompare(cliName(b.clienteId),'es'));
     const fl=`<div class="seg" role="group" aria-label="Filtro" style="margin-bottom:10px">${[['todos','Todos'],['mant',`Mantenimiento a vencer${mp?' ('+mp+')':''}`],['gar','En garantía']].map(([k,n])=>`<button class="${EQF===k?'on':''}" aria-pressed="${EQF===k}" data-act="eqf:${k}">${n}</button>`).join('')}</div>`;
-    return head(`${all.length} equipo${all.length===1?'':'s'} instalado${all.length===1?'':'s'} · número de serie, garantía y mantenimiento preventivo`,(all.length?'<button class="btn" data-act="eqcsv">Exportar CSV</button>':'')+(readonly?'':'<button class="btn pri" data-act="eqnew">+ Equipo</button>'))+tabs+fl+search('Buscar por número de serie, modelo, cliente o ubicación')
-      +(l.length?`<div class="list">${l.map(e=>`<div class="row" role="button" tabindex="0" data-open="eq:${e.id}" style="grid-template-columns:minmax(0,1fr) auto"><div class="r-main"><strong>${esc(eqName(e))}${e.serie?` <span class="code">${esc(e.serie)}</span>`:''}</strong><span class="muted">${esc([cliName(e.clienteId)||'Sin cliente',pryName(e.proyectoId),e.ubicacion].filter(Boolean).join(' · '))}${e.instalado?' · instalado '+fdate(e.instalado):''}</span></div><span class="eqtags">${eqTags(e)}</span></div>`).join('')}</div>`
-      :`<div class="empty"><h2>${all.length?'Ningún equipo coincide':'Sin equipos instalados'}</h2><p>Los equipos con número de serie se cargan solos cuando el técnico los saca del stock en un trabajo. También podés cargarlos a mano.</p></div>`);
+    return head(`${all.length} equipo${all.length===1?'':'s'} instalado${all.length===1?'':'s'} · número de serie, garantía y mantenimiento preventivo`,(all.length?'<button class="btn" data-act="eqcsv">Exportar CSV</button>':'')+(readonly?'':'<button class="btn pri" data-act="eqnew">+ Equipo</button>'))+tabs+fl+(isBoss()&&!readonly?eqFreqPanel():'')+search('Buscar por número de serie, marca, modelo, cliente o lugar')
+      +(l.length?`<div class="list">${l.map(e=>`<div class="row" role="button" tabindex="0" data-open="eq:${e.id}" style="grid-template-columns:minmax(0,1fr) auto"><div class="r-main"><strong>${esc(eqName(e))}${e.serie?` <span class="code">${esc(e.serie)}</span>`:''}</strong><span class="muted">${esc([cliName(e.clienteId)||'Sin cliente',eqDonde(e)||pryName(e.proyectoId)].filter(Boolean).join(' · '))}${e.instalado?' · instalado '+fdate(e.instalado):''}</span></div><span class="eqtags">${eqTags(e)}</span></div>`).join('')}</div>`
+      :`<div class="empty"><h2>${all.length?'Ningún equipo coincide':'Sin equipos instalados'}</h2><p>Se cargan al terminar una instalación («Dar de alta los equipos instalados» en la visita), solos cuando el técnico saca del stock un producto con número de serie, desde Ondi o a mano.</p></div>`);
   }
   // stock
   if(tec&&!ds.length)return head('')+tabs+`<div class="empty">${fiberArt}<h2>Todavía no tenés camioneta asignada</h2><p>Pedile a la empresa que te asigne una camioneta en Inventario → Depósitos.</p></div>`;
@@ -9749,42 +9764,66 @@ async function saveMov(){
   await put('movimientos',id,x);toast('Movimiento guardado');closeSheet();
 }
 
-/* --- hoja: equipo instalado --- */
-const EQF_=()=>[{k:'descripcion',l:'Equipo (marca y modelo)',w:'full',ph:'Ej.: Cámara domo Hikvision 4 MP DS-2CD1143'},{k:'serie',l:'Nº de serie'},{k:'ubicacion',l:'Ubicación',ph:'Ej.: Portón 3, lado norte'},
-  {k:'instalado',l:'Instalado el',t:'date'},{k:'garantiaHasta',l:'Garantía hasta',t:'date'},
-  {k:'mantCada',l:'Mantenimiento preventivo',t:'select',o:[['0','Sin mantenimiento'],['1','Cada mes'],['3','Cada 3 meses'],['6','Cada 6 meses'],['12','Cada año']]},{k:'proxMant',l:'Próximo mantenimiento',t:'date'},
-  {k:'estado',l:'Estado',t:'select',o:[['activo','Instalado'],['retirado','Retirado o reemplazado']]},{k:'notas',l:'Notas',t:'textarea',w:'full',ph:'Configuración, IP, canal del grabador… (no guardes contraseñas acá)'}];
-function sheetEq(id,p){
-  const e=id?{...D.equipos[id]}:{clienteId:p.cli||'',proyectoId:p.pry||'',instalado:today(),estado:'activo',mantCada:'0'};
+/* --- hoja: equipo del cliente (1.64) ---
+   Arriba lo que importa (qué es, dónde está, garantía, mantenimiento, reclamos y Ondi), las acciones y el historial que se arma solo
+   con las visitas, los tickets, las listas de control, las fotos y los materiales. Los datos quedan abajo, en «Datos del equipo».
+   Las notas internas y el proveedor se guardan aparte (colección «eqint», un documento por equipo), que el portal del cliente no lee. */
+const eqNotas=(id,k='notas')=>{const x=id&&D.eqint&&D.eqint[id];return x&&x[k]!=null?x[k]:(id&&D.equipos[id]?.[k])||''};
+const EQF_=()=>[{k:'tipo',l:'Tipo',t:'select',o:[['','Elegí el tipo'],...EQTIPOS.map(([k,n])=>[k,n])]},{k:'descripcion',l:'Nombre o descripción',ph:'Ej.: Cámara domo andén 2'},
+  {k:'marca',l:'Marca',ph:'Ej.: Hikvision'},{k:'modelo',l:'Modelo',ph:'Ej.: DS-2CD1143G2'},{k:'serie',l:'Nº de serie'},{k:'ip',l:'IP (si tiene)',ph:'Ej.: 192.168.1.20'},
+  {k:'lugar',l:'Lugar (sede o dirección)',ph:'Ej.: Planta Ruta 8'},{k:'ubicacion',l:'Sala o punto exacto',ph:'Ej.: Sala de racks, portón 3'},
+  {k:'instalado',l:'Instalado el',t:'date'},{k:'garantiaHasta',l:'Garantía hasta',t:'date'},{k:'proveedor',l:'Proveedor',ph:'A quién se le compró'},
+  {k:'mantCada',l:'Mantenimiento preventivo',t:'select',o:[['','Según el tipo'],['0','Sin mantenimiento'],['1','Cada mes'],['3','Cada 3 meses'],['6','Cada 6 meses'],['12','Cada año']]},{k:'proxMant',l:'Próximo mantenimiento (si es otra fecha)',t:'date'},
+  {k:'estado',l:'Estado',t:'select',o:[['activo','Instalado'],['retirado','Retirado o reemplazado']]},{k:'notas',l:'Notas internas (el cliente no las ve)',t:'textarea',w:'full',ph:'Configuración, canal del grabador… (no guardes contraseñas acá)'}];
+const eqLugares=cid=>{const c=D.clientes[cid]||{};return[...new Set([c.direccion,...arr('equipos').filter(e=>e.clienteId===cid).map(e=>e.lugar)].filter(Boolean))]};
+function eqFormHtml(e){
+  const fs=EQF_(),mc=fs.find(f=>f.k==='mantCada');if(e.tipo&&eqFreqTipo(e.tipo))mc.o[0][1]=`Según el tipo (cada ${pl(eqFreqTipo(e.tipo),'mes','meses')})`;
   const cl=`<label class="fld" for="eq_cli"><span>Cliente</span><select id="eq_cli">${opts([['','Elegí el cliente'],...arr('clientes').sort((a,b)=>(a.nombre||'').localeCompare(b.nombre||'','es')).map(c=>[c.id,c.nombre])],e.clienteId)}</select></label>
-    <label class="fld" for="eq_pry"><span>Proyecto</span><select id="eq_pry">${opts([['','—'],...arr('proyectos').map(q=>[q.id,q.nombre])],e.proyectoId)}</select></label>
-    <label class="fld full" for="eq_prod"><span>Producto del catálogo</span><select id="eq_prod">${opts([['','—'],...invProds().map(q=>[q.id,prodLabel(q)])],e.prodId)}</select></label>`;
-  let body=(id?`<div class="contact">${eqTags(e)}${e.trabajoId&&D.trabajos[e.trabajoId]?`<button class="btn ghost" data-open="trab:${e.trabajoId}">Trabajo de instalación ${fdate(D.trabajos[e.trabajoId].fecha)}</button>`:''}</div>`:'')
-    +`<div class="grid">${cl}${EQF_().map(f=>fld(f,f.k==='mantCada'?String(n0(e.mantCada)):e[f.k])).join('')}</div><p class="err" id="shErr" hidden></p>`;
-  if(id&&!readonly){
-    const tks=arr('tickets').filter(t=>t.equipoId===id).sort((a,b)=>n0(b.creado)-n0(a.creado));
-    body+=`<div class="actions">${n0(e.mantCada)?'<button class="btn pri" data-act="eqmant">Mantenimiento hecho</button>':''}<button class="btn" data-act="eqtk:mantenimiento">Ticket de mantenimiento</button><button class="btn" data-act="eqtk:reclamo">Ticket por falla${e.garantiaHasta&&e.garantiaHasta>=today()?' (en garantía)':''}</button></div>
-      ${tks.length?`<section class="rel"><h3>Tickets de este equipo</h3>${tks.map(t=>`<div class="item link" role="button" tabindex="0" data-open="tk:${t.id}"><span class="code">${esc(t.numero||'')}</span><span class="grow">${esc(t.titulo||'')}</span><span class="tk-est">${TKEK[t.estado||'nuevo']}</span></div>`).join('')}</section>`:''}
-      ${e.ultMant?`<p class="hint">Último mantenimiento: ${fdateL(e.ultMant)}.</p>`:''}`}
-  return sheetFrame('Equipo instalado',id?eqName(e):'Nuevo equipo',body,{del:!!id});
+    <label class="fld" for="eq_pry"><span>Proyecto</span><select id="eq_pry">${opts([['','—'],...arr('proyectos').filter(q=>!e.clienteId||q.clienteId===e.clienteId||q.id===e.proyectoId).map(q=>[q.id,q.nombre])],e.proyectoId)}</select></label>`;
+  const f=x=>x.k==='serie'?`<label class="fld" for="f_serie"><span>Nº de serie</span><span class="eq-ser"><input id="f_serie" type="text" value="${esc(e.serie||'')}" autocomplete="off" spellcheck="false">${scanBtn('eqf','Leer el código de la etiqueta')}</span></label>`
+    :fld(x,x.k==='mantCada'?(e.mantCada===''||e.mantCada==null?'':String(n0(e.mantCada))):x.k==='notas'||x.k==='proveedor'?(e.id?eqNotas(e.id,x.k):e[x.k]||''):e[x.k]).replace('id="f_lugar"','id="f_lugar" list="eqLug"');
+  return`<div class="grid">${cl}${fs.map(f).join('')}<label class="fld full" for="eq_prod"><span>Producto del catálogo (opcional)</span><select id="eq_prod">${opts([['','—'],...invProds().map(q=>[q.id,prodLabel(q)])],e.prodId)}</select></label></div>
+    <datalist id="eqLug">${eqLugares(e.clienteId).map(x=>`<option value="${esc(x)}"></option>`).join('')}</datalist>
+    <div class="eq-fot">${e.foto&&e.foto.id?`<img src="${esc(blobUrl(e.foto.id))}" alt="Foto del equipo" data-act="lb:${esc(e.foto.id)}">`:''}${AS&&!readonly?`<label class="btn upl">${ic('foto','in')}${e.foto&&e.foto.id?'Cambiar la foto':'Foto del equipo o de la etiqueta'}<input type="file" accept="image/*" capture="environment" data-eqfoto="f"></label>`:''}<span class="hint" id="eqFotMsg">${e.foto&&e.foto.id?'':'Si la etiqueta tiene código de barras, la serie se completa sola.'}</span></div><p class="err" id="shErr" hidden></p>`;
+}
+function sheetEq(id,p){p=p||{};
+  const e=id?{...D.equipos[id],id}:{clienteId:p.cli||'',proyectoId:p.pry||'',instalado:today(),estado:'activo',mantCada:'',lugar:p.lugar||(p.cli&&D.clientes[p.cli]?.direccion)||'',...(p.draft||{})};
+  SH.foto=undefined;if(!id)return sheetFrame('Equipo del cliente',p.reemplaza?'Equipo nuevo (reemplazo)':'Nuevo equipo',(p.reemplaza?`<p class="hint" style="margin-top:0">Reemplaza a «${esc(eqName(D.equipos[p.reemplaza]||{}))}»: ese queda como retirado y su historial sigue en este.</p>`:'')+eqFormHtml(e));
+  return sheetFrame('Equipo del cliente',eqName(e),eqHeadHtml(e)+eqHistHtml(id)+`<details class="more"${p.datos?' open':''}><summary>Datos del equipo</summary>${eqFormHtml(e)}</details>`,{del:true});
 }
 async function saveEq(){
-  const v=readForm(EQF_());v.mantCada=n0(v.mantCada);v.clienteId=$('#eq_cli').value;v.proyectoId=$('#eq_pry').value;v.prodId=$('#eq_prod').value;
-  const e=$('#shErr');if(!v.clienteId){e.textContent='Elegí el cliente.';e.hidden=false;return}
-  const p=D.productos[v.prodId];if(!v.descripcion&&p)v.descripcion=p.nombre;if(!v.descripcion){e.textContent='Escribí qué equipo es.';e.hidden=false;return}
+  const v=readForm(EQF_());v.mantCada=v.mantCada===''?'':n0(v.mantCada);v.clienteId=$('#eq_cli').value;v.proyectoId=$('#eq_pry').value;v.prodId=$('#eq_prod').value;
+  const e=$('#shErr'),bad=m=>{e.textContent=m;e.hidden=false;const d=e.closest('details');if(d)d.open=true};
+  if(!v.clienteId)return bad('Elegí el cliente.');
+  const p=D.productos[v.prodId];if(!v.descripcion&&!v.marca&&!v.modelo&&p)v.descripcion=p.nombre;if(!v.descripcion&&!v.marca&&!v.modelo&&!v.tipo)return bad('Poné qué equipo es: el tipo, la marca o el modelo.');
   if(!v.garantiaHasta&&p&&n0(p.garantiaMeses)&&v.instalado)v.garantiaHasta=addMonths(v.instalado,n0(p.garantiaMeses));
-  if(!v.proxMant&&v.mantCada)v.proxMant=addMonths(v.instalado||today(),v.mantCada);
-  const id=SH.id||uid();await put('equipos',id,{...(SH.id?D.equipos[SH.id]:{creado:Date.now()}),...v});toast('Equipo guardado');closeSheet();
+  if(v.serie){const ya=arr('equipos').find(x=>x.id!==SH.id&&x.estado!=='retirado'&&x.serie&&eqSN(x.serie)===eqSN(v.serie));if(ya&&SH.dupSer!==v.serie){SH.dupSer=v.serie;return bad(`Ya hay un equipo con esa serie: ${eqName(ya)} de ${cliName(ya.clienteId)||'otro cliente'}. Si es otro, tocá Guardar de nuevo.`)}}
+  const notas=v.notas,proveedor=v.proveedor;delete v.notas;delete v.proveedor;if(SH.foto!==undefined)v.foto=SH.foto;
+  const pre=SH.preset||{},id=SH.id||uid(),old=SH.id?D.equipos[SH.id]:{creado:Date.now(),...(pre.reemplaza?{reemplazaA:pre.reemplaza}:{}),...(pre.trabajo?{trabajoId:pre.trabajo}:{})};
+  const nx={...old,...v};delete nx.notas;delete nx.proveedor;delete nx.id;await put('equipos',id,nx);
+  if(notas!==eqNotas(id)||proveedor!==eqNotas(id,'proveedor')||((old.notas||old.proveedor)&&!(D.eqint&&D.eqint[id])))await put('eqint',id,{notas,proveedor,equipo:id,actualizado:Date.now()});
+  if(pre.reemplaza&&D.equipos[pre.reemplaza]){const o=D.equipos[pre.reemplaza];await put('equipos',pre.reemplaza,{...o,estado:'retirado',retirado:today(),reemplazadoPor:id})}
+  toast(SH.id?'Equipo guardado':'Equipo dado de alta');if(pre.volver)openSheet(...pre.volver);else if(!SH.id)openSheet('eq',id);else closeSheet();
 }
+const eqSN=s=>String(s||'').toUpperCase().replace(/[^0-9A-Z]/g,'');
+/* lista del cliente: lo que se puede ofrecer arriba, Ondi y cada equipo con su estado */
 function cliEqHtml(cid,ro){
-  if(!invOn())return'';const l=arr('equipos').filter(e=>e.clienteId===cid).sort((a,b)=>(a.estado==='retirado')-(b.estado==='retirado')||(a.instalado||'').localeCompare(b.instalado||''));
-  if(!l.length&&ro)return'';
-  return`<section class="rel"><h3>Equipos instalados <span class="num">${l.length}</span></h3>${l.map(e=>`<div class="item link" role="button" tabindex="0" data-open="eq:${e.id}"><span class="grow"><b>${esc(eqName(e))}</b>${e.serie?` <span class="code">${esc(e.serie)}</span>`:''}${e.ubicacion?`<br><span class="muted">${esc(e.ubicacion)}</span>`:''}</span><span class="eqtags">${eqTags(e)}</span></div>`).join('')||'<p class="muted" style="margin:0">Sin equipos cargados.</p>'}
-    ${readonly?'':`<div><button class="btn" data-act="eqnew:${cid}">+ Equipo</button></div>`}</section>`;
+  if(!invOn())return'';const l=arr('equipos').filter(e=>e.clienteId===cid).sort((a,b)=>(a.estado==='retirado')-(b.estado==='retirado')||eqDonde(a).localeCompare(eqDonde(b),'es')||eqName(a).localeCompare(eqName(b),'es'));
+  if(!l.length&&ro)return'';ondiPide(cid);
+  return`<section class="rel" id="cliEq" data-cli="${esc(cid)}"><h3>Equipos instalados <span class="num">${l.filter(e=>e.estado!=='retirado').length}</span></h3>${eqOfrecerHtml(cid)}${ondiCliHtml(cid)}
+    ${l.length?`<div class="eq-l">${l.map(e=>`<div class="item link eq-it${e.estado==='retirado'?' eq-ret':''}" role="button" tabindex="0" data-open="eq:${e.id}">${eqIco(e)}<span class="grow"><b>${ondiDot(e)}${esc(eqName(e))}</b>${e.serie||eqDonde(e)?`<span class="muted">${e.serie?`<span class="code">${esc(e.serie)}</span>`:''}${e.serie&&eqDonde(e)?' · ':''}${esc(eqDonde(e))}</span>`:''}${eqTags(e)?`<span class="eqtags">${eqTags(e)}</span>`:''}</span></div>`).join('')}</div>`:'<p class="muted" style="margin:0">Sin equipos cargados. Se cargan al terminar una instalación («Dar de alta los equipos instalados»), desde un ticket o con «+ Equipo».</p>'}
+    ${readonly?'':`<div class="actions"><button class="btn" data-act="eqnew:${cid}">+ Equipo</button></div>`}</section>`;
 }
+/* portal: sus equipos y su historial, sin costos, proveedor ni notas internas */
 function portalEqHtml(){
-  const l=arr('equipos').filter(e=>e.estado!=='retirado').sort((a,b)=>(a.ubicacion||'').localeCompare(b.ubicacion||''));
-  return l.length?`<div class="list">${l.map(e=>`<div class="row" style="grid-template-columns:minmax(0,1fr) auto;cursor:default"><div><strong>${esc(eqName(e))}</strong><span class="muted">${esc([e.serie?'Serie '+e.serie:'',e.ubicacion,e.instalado?'instalado el '+fdateL(e.instalado):''].filter(Boolean).join(' · '))}</span></div><span class="eqtags">${eqTags(e)}</span></div>`).join('')}</div>`:'<p class="muted">No hay equipos registrados.</p>';
+  const l=arr('equipos').filter(e=>e.estado!=='retirado').sort((a,b)=>eqDonde(a).localeCompare(eqDonde(b),'es')||eqName(a).localeCompare(eqName(b),'es'));
+  if(!l.length)return'<p class="muted">No hay equipos registrados.</p>';
+  const dato=(k,v)=>v?`<div><span>${k}</span><b>${esc(v)}</b></div>`:'';
+  return`<p class="hint" style="margin-top:0">Los equipos que te instalamos, con su garantía y todo lo que se les hizo. Si uno falla, avisanos desde acá.</p><div class="peq-l">${l.map(e=>{const s=eqState(e),h=eqHist(e.id,true).slice(0,12);
+    return`<details class="peq"><summary>${eqIco(e)}<span class="grow"><b>${esc(eqName(e))}</b><span class="muted">${esc([EQTK[e.tipo]&&eqName(e)!==EQTK[e.tipo]?EQTK[e.tipo]:'',e.serie?'Serie '+e.serie:'',eqDonde(e)].filter(Boolean).join(' · '))}</span>${eqTags(e,1)?`<span class="eqtags">${eqTags(e,1)}</span>`:''}</span></summary>
+      <div class="peq-b"><div class="peq-d">${dato('Marca y modelo',[e.marca,e.modelo].filter(Boolean).join(' '))}${dato('Instalado',e.instalado?fdateL(e.instalado):'')}${dato('Garantía',s.g?s.g.s:'')}${dato('Último mantenimiento',e.ultMant?fdateL(e.ultMant):'')}${s.prox?dato(s.prox<today()?'Mantenimiento pendiente desde':'Próximo mantenimiento',fdateL(s.prox)):''}</div>
+      ${h.length?`<ol class="eqh">${h.map(x=>`<li><time>${esc(fdY(x.f))}</time><div><b>${esc(x.t)}</b><span>${esc(x.s)}</span></div></li>`).join('')}</ol>`:'<p class="muted" style="margin:0">Sin visitas ni pedidos todavía.</p>'}
+      <div class="actions"><button class="btn" data-eqa="pfalla:${esc(e.id)}">Avisar una falla de este equipo</button></div></div></details>`}).join('')}</div>`;
 }
 
 /* --- materiales del stock en el trabajo --- */
@@ -9858,9 +9897,9 @@ function pryRentView(tabs){
 /* --- búsqueda global: equipos por número de serie y productos por código --- */
 function invSearch(hit,sec){
   if(!invOn())return'';const m=stockMap();
-  const es=arr('equipos').filter(e=>hit([eqName(e),e.serie,e.ubicacion,cliName(e.clienteId)].join(' '))).slice(0,8);
+  const es=arr('equipos').filter(e=>hit([eqName(e),e.marca,e.modelo,e.serie,e.ip,eqDonde(e),cliName(e.clienteId)].join(' '))).slice(0,8);
   const ps=arr('productos').filter(p=>(p.stock||m[p.id])&&hit([p.nombre,p.codigo].join(' '))).slice(0,6);
-  return sec('Equipos instalados',es,e=>`<div class="arow" style="grid-template-columns:minmax(0,1fr) auto"><div class="a-main" role="button" tabindex="0" data-open="eq:${e.id}"><strong>${esc(eqName(e))}${e.serie?` <span class="code">${esc(e.serie)}</span>`:''}</strong><span class="muted">${esc([cliName(e.clienteId),e.ubicacion].filter(Boolean).join(' · '))}</span></div><span class="eqtags">${eqTags(e)}</span></div>`)
+  return sec('Equipos instalados',es,e=>`<div class="arow" style="grid-template-columns:minmax(0,1fr) auto"><div class="a-main" role="button" tabindex="0" data-open="eq:${e.id}"><strong>${esc(eqName(e))}${e.serie?` <span class="code">${esc(e.serie)}</span>`:''}</strong><span class="muted">${esc([cliName(e.clienteId),eqDonde(e)].filter(Boolean).join(' · '))}</span></div><span class="eqtags">${eqTags(e)}</span></div>`)
     +sec('Stock',ps,p=>`<div class="arow" style="grid-template-columns:minmax(0,1fr) auto"><div class="a-main" role="button" tabindex="0" data-open="stk:${p.id}"><strong>${esc(p.nombre)}</strong><span class="muted">${esc(p.codigo||'')}</span></div><b class="num">${fq(stockOf(m,p.id),p)}</b></div>`);
 }
 
@@ -9871,8 +9910,8 @@ function invCsv(k){
     return csv([['Código','Producto','Unidad','Stock','Mínimo','Sugerido para pedir','Último proveedor',...(boss?['Último costo','Moneda']:[])],...ps.filter(p=>bajoMin(m,p)).map(p=>{const s=stockOf(m,p.id),l=last[p.id];return[p.codigo||'',p.nombre,p.unidad,r2(s),n0(p.stockMin),r2(Math.max(0,2*n0(p.stockMin)-s)),l?.proveedor||'',...(boss?[n0(l?.costo)||n0(p.costo),p.moneda||'UYU']:[])]})]);}
   return csv([['Código','Producto','Unidad',...ds.map(d=>d.nombre),'Total','Mínimo',...(boss?['Costo unitario','Moneda','Valor en pesos']:[])],...ps.map(p=>{const s=stockOf(m,p.id);return[p.codigo||'',p.nombre,p.unidad,...ds.map(d=>r2(stockOf(m,p.id,d.id))),r2(s),n0(p.stockMin),...(boss?[n0(p.costo),p.moneda||'UYU',r2(Math.max(0,s)*costoUYU(p))]:[])]})]);
 }
-const eqCsv=()=>csv([['Cliente','Proyecto','Equipo','Nº de serie','Ubicación','Instalado','Garantía hasta','Mantenimiento cada (meses)','Próximo mantenimiento','Último mantenimiento','Estado'],
-  ...arr('equipos').sort((a,b)=>cliName(a.clienteId).localeCompare(cliName(b.clienteId),'es')).map(e=>[cliName(e.clienteId),pryName(e.proyectoId),eqName(e),e.serie,e.ubicacion,e.instalado,e.garantiaHasta,n0(e.mantCada)||'',e.proxMant,e.ultMant,e.estado==='retirado'?'Retirado':'Instalado'])]);
+const eqCsv=()=>csv([['Cliente','Proyecto','Tipo','Equipo','Marca','Modelo','Nº de serie','IP','Lugar','Sala o punto','Instalado','Garantía hasta','Proveedor','Mantenimiento cada (meses)','Próximo mantenimiento','Último mantenimiento','Reclamos en 90 días','Estado'],
+  ...arr('equipos').sort((a,b)=>cliName(a.clienteId).localeCompare(cliName(b.clienteId),'es')).map(e=>[cliName(e.clienteId),pryName(e.proyectoId),EQTK[e.tipo]||'',eqName(e),e.marca||'',e.modelo||'',e.serie,e.ip||'',e.lugar||'',e.ubicacion,e.instalado,e.garantiaHasta,eqNotas(e.id,'proveedor'),eqFreq(e)||'',eqProx(e),e.ultMant,eqRep(e.id).length||'',e.estado==='retirado'?'Retirado':'Instalado'])]);
 
 /* --- acciones --- */
 async function invAct(k,el,arg){
@@ -9888,9 +9927,9 @@ async function invAct(k,el,arg){
     case'invcsv':saveFile(`${arg==='compra'?'Lista de compra':'Stock'} ${today()}.csv`,invCsv(arg));return true;
     case'eqcsv':saveFile(`Equipos instalados ${today()}.csv`,eqCsv());return true;
     case'eqnew':openSheet('eq',null,{cli:arg||''});return true;
-    case'eqmant':{const e=D.equipos[SH.id];if(!e)return true;const t=today();await put('equipos',SH.id,{...e,ultMant:t,proxMant:addMonths(t,n0(e.mantCada)||12)});D.equipos[SH.id]={...e,ultMant:t,proxMant:addMonths(t,n0(e.mantCada)||12)};toast('Próximo mantenimiento: '+fdate(addMonths(t,n0(e.mantCada)||12)));openSheet('eq',SH.id);return true}
+    case'eqmant':{const e=D.equipos[SH.id];if(!e)return true;const t=today(),nx={...e,ultMant:t,proxMant:'',mantHist:[...(e.mantHist||[]),{f:t,by:ME||''}].slice(-40)};await put('equipos',SH.id,nx);D.equipos[SH.id]=nx;toast(eqProx(nx)?'Próximo mantenimiento: '+fdate(eqProx(nx)):'Mantenimiento registrado');openSheet('eq',SH.id);return true}
     case'eqtk':{const e=D.equipos[SH.id];if(!e)return true;const gar=e.garantiaHasta&&e.garantiaHasta>=today();
-      openSheet('tk',null,{cli:e.clienteId,pry:e.proyectoId,draft:{tipo:arg==='reclamo'?'reclamo':'mantenimiento',equipoId:SH.id,titulo:`${arg==='reclamo'?'Falla':'Mantenimiento preventivo'}: ${eqName(e)}${e.ubicacion?' · '+e.ubicacion:''}`,descripcion:[`Equipo: ${eqName(e)}`,e.serie?`Nº de serie: ${e.serie}`:'',e.ubicacion?`Ubicación: ${e.ubicacion}`:'',arg==='reclamo'?(gar?`En garantía hasta ${fdateL(e.garantiaHasta)}`:'Fuera de garantía'):''].filter(Boolean).join('\n')}});return true}
+      openSheet('tk',null,{cli:e.clienteId,pry:e.proyectoId,draft:{tipo:arg==='reclamo'?'reclamo':'mantenimiento',equipoId:SH.id,obra:e.lugar||'',titulo:`${arg==='reclamo'?'Falla':'Mantenimiento preventivo'}: ${eqName(e)}${e.ubicacion?' · '+e.ubicacion:''}`,descripcion:[`Equipo: ${eqName(e)}`,e.serie?`Nº de serie: ${e.serie}`:'',eqDonde(e)?`Dónde: ${eqDonde(e)}`:'',arg==='reclamo'?(gar?`En garantía hasta ${fdateL(e.garantiaHasta)}`:'Fuera de garantía'):''].filter(Boolean).join('\n')}});return true}
     case'msadd':{if(!TJ)return true;TJ._ms=TJ._ms||[];const last=TJ._ms[TJ._ms.length-1];TJ._ms.push({p:'',c:'',d:last?.d||myDep()});$('#msList').innerHTML=msRows(TJ);SH.dirty=true;const s=$$('#msList select[data-ms$=":p"]');s.length&&s[s.length-1].focus();return true}
     case'msdel':{if(!TJ||!TJ._ms)return true;TJ._ms.splice(+arg,1);$('#msList').innerHTML=msRows(TJ);SH.dirty=true;return true}
   }
@@ -10993,8 +11032,8 @@ function avCompute(){
   if(lead&&invOn()){
     const m=stockMap(),bm=arr('productos').filter(p=>bajoMin(m,p));
     if(bm.length)push(`stk:${bm.map(p=>p.id).sort().join(',')}`,{ic:'caja',t:`${bm.length} producto${bm.length>1?'s':''} bajo el mínimo`,s:bm.slice(0,3).map(p=>p.nombre).join(', ')+(bm.length>3?'…':'')+' · podés armar la orden de compra',ts:0,ir:'view:inventario',src:''});
-    const eqs=arr('equipos').filter(e=>e.estado!=='retirado'&&e.proxMant&&e.proxMant<=sem);
-    if(eqs.length)push(`mant:${eqs.map(e=>e.id+e.proxMant).sort().join(',')}`,{ic:'llave',t:`${eqs.length} mantenimiento${eqs.length>1?'s':''} ${eqs.some(e=>e.proxMant<hoy)?'vencido'+(eqs.length>1?'s':'')+' o ':''}por vencer`,s:[...new Set(eqs.map(e=>cliName(e.clienteId)).filter(Boolean))].slice(0,3).join(', '),ts:0,ir:'view:inventario',src:''});
+    const eqs=arr('equipos').filter(e=>e.estado!=='retirado'&&eqProx(e)&&eqProx(e)<=sem);
+    if(eqs.length)push(`mant:${eqs.map(e=>e.id+eqProx(e)).sort().join(',')}`,{ic:'llave',t:`${eqs.length} mantenimiento${eqs.length>1?'s':''} ${eqs.some(e=>eqProx(e)<hoy)?'vencido'+(eqs.length>1?'s':'')+' o ':''}por vencer`,s:[...new Set(eqs.map(e=>cliName(e.clienteId)).filter(Boolean))].slice(0,3).join(', '),ts:0,ir:'view:inventario',src:''});
     for(const o of arr('compras'))if(['enviada','parcial'].includes(o.estado)&&o.entrega&&o.entrega<hoy)push(`oc:${o.id}:${o.entrega}`,{ic:'camion',t:`La orden ${o.numero||''} no llegó`,s:`${o.proveedor||'Proveedor'} · tenía que llegar el ${fdate(o.entrega)}`,ts:0,ir:'oc:'+o.id,src:'compras:'+o.id});
   }
   if((boss||ROLE==='administracion')&&has('facturas'))for(const f of arr('facturas'))if(factState(f)==='vencida')push(`fv:${f.id}`,{ic:'dinero',t:`Factura ${f.numero||''} vencida`,s:[cliName(f.clienteId),'venció el '+fdate(f.vence)].filter(Boolean).join(' · '),ts:0,ir:'fact:'+f.id,src:''});
@@ -11114,7 +11153,7 @@ function vHoy(sinCab){
   const facts=has('facturas')&&(boss||ROLE==='administracion')?arr('facturas').filter(f=>!f.anulada):null;
   const fv=facts?facts.filter(f=>factState(f)==='vencida'):[],porCobrar=facts?sum(facts,f=>conv(factCalc(f).saldo,f.moneda,repMon)):0;
   const sm=invOn()?stockMap():null,bajo=sm?arr('productos').filter(p=>bajoMin(sm,p)):[];
-  const mant=invOn()?arr('equipos').filter(e=>e.estado!=='retirado'&&e.proxMant&&e.proxMant<=lim):[];
+  const mant=invOn()?arr('equipos').filter(e=>e.estado!=='retirado'&&eqProx(e)&&eqProx(e)<=lim):[];
   const pend=boss?pendMembers():[];
   const kpi=(l,v,s,go)=>`<div class="kpi${go?' link':''}"${go?` role="button" tabindex="0" data-view="${go}"`:''}><span>${l}</span><b>${v}</b><small>${s}</small></div>`;
   let h=(sinCab?'':`<div class="vhead"><div><h1>Hoy</h1><p class="sub">${fdateL(hoy)} · ${esc(CFG.nombre||ORGINFO?.name||'')}</p></div>
@@ -15428,6 +15467,257 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
   document.addEventListener('contextmenu',e=>{if(T||(SEM_DEDO()&&!readonly&&e.target.closest&&e.target.closest('.sem-grid [data-semact]')))e.preventDefault()})}
 window.__l60={qOps,qOpEf,qOpRango,quoteText:id=>quoteText(D.presupuestos[id],false),quoteDoc:id=>quoteDoc(D.presupuestos[id],false)};   // para las pruebas
 /* === fin 1.60 === */
+/* === 1.64 · Equipos del cliente (Christian 17/12 08:50: «la ficha de cada equipo del cliente: número de serie, garantía, historial de visitas
+   y reclamos, unida a Ondi. Con eso el informe de reclamo sabe de verdad si la falla se repite, y se pueden vender mantenimientos»).
+   - Ficha del equipo (hoja «eq», arriba en 1.4): qué es, dónde está, garantía con semáforo, mantenimiento por tipo, reclamos y estado en Ondi.
+   - Historial que se arma solo: visitas (con su lista de control, fotos y materiales cambiados), tickets y reclamos, mantenimientos, reemplazos.
+   - Alta rápida desde la visita («Dar de alta los equipos instalados», serie escrita, con el lector o con la foto de la etiqueta) y desde el ticket.
+   - Ondi: si el cliente está enlazado a un cliente de Ondi (ondi_sites.data.olumiCliente), se traen y vinculan sus equipos (por serie o IP, sin
+     duplicar) y se ve si están en línea. Lo lee el personal de la empresa con las reglas que ya tiene Ondi; sin Ondi todo anda igual.
+   - Mantenimientos: en el cliente, lo que sale de garantía o necesita mantenimiento y «Ofrecer mantenimiento» (oportunidad + presupuesto).
+     Automatización «Garantías por vencer» (apagada de fábrica).
+   Datos: equipos {tipo, marca, modelo, descripcion, serie, ip, lugar, ubicacion (sala), instalado, garantiaHasta, foto, mantCada
+   ('' = según el tipo), proxMant, ultMant, mantHist:[{f,by}], ondi:{s,u}, reemplazaA, reemplazadoPor, origen}; trabajos.equipos:[ids];
+   colección «eqint» {notas, proveedor} (internas: el portal no la lee); config.empresa.eqFreq {tipo: meses}. === */
+COLS.push('eqint');D.eqint={};
+Object.assign(ICN,{equipo:'<rect x="3.5" y="6.5" width="17" height="11" rx="2"/><path d="M7 10.5h4M7 13.5h2.5"/><circle cx="16.5" cy="12" r="1.6"/>',
+  grabador:'<rect x="3" y="7" width="18" height="10" rx="2"/><path d="M6.5 12h.01M9.5 12h.01M14 10.5h4M14 13.5h4"/>',
+  ap:'<path d="M5 9.5a10 10 0 0 1 14 0M7.8 12.4a6 6 0 0 1 8.4 0"/><circle cx="12" cy="16" r="1.4"/>',
+  switch2:'<rect x="3" y="8" width="18" height="8" rx="2"/><path d="M6.5 12h1M9.5 12h1M12.5 12h1M15.5 12h1"/>'});
+const EQIC={camara:'camara',grabador:'grabador',switch:'switch2',router:'switch2',ap:'ap',acceso:'llave',portero:'llamar',reloj:'reloj',alarma:'senal',sensor:'senal',ups:'equipo',rack:'equipo',fibra:'equipo'};
+const eqIco=e=>`<span class="eq-ic">${e.foto&&e.foto.id?`<img src="${esc(blobUrl(e.foto.id))}" alt="" loading="lazy">`:ic(EQIC[e.tipo]||'equipo')}</span>`;
+const EQPL={camara:['cámara','cámaras'],grabador:['grabador','grabadores'],switch:['switch','switches'],router:['router','routers'],ap:['access point','access points'],acceso:['lector o control de acceso','lectores y controles de acceso'],portero:['portero','porteros'],reloj:['reloj de asistencia','relojes de asistencia'],alarma:['central de alarma','centrales de alarma'],sensor:['sensor','sensores'],ups:['UPS o fuente','UPS y fuentes'],rack:['rack','racks'],fibra:['tramo de fibra','tramos de fibra'],otro:['equipo','equipos']};
+const eqPl=(k,n)=>pl(n,...(EQPL[k]||EQPL.otro));
+
+/* ---------- historial: se arma solo con lo que ya hay en Olumi ---------- */
+function eqVisitas(id){const s=eqCadena(id),tks=new Set(arr('tickets').filter(t=>t.equipoId&&s.includes(t.equipoId)).map(t=>t.id));
+  return arr('trabajos').filter(j=>(j.equipos||[]).some(x=>s.includes(x))||(j.ticketId&&tks.has(j.ticketId))||s.some(x=>D.equipos[x]?.trabajoId===j.id))}
+function eqHist(id,cli){const e=D.equipos[id];if(!e)return[];const s=eqCadena(id),out=[];
+  for(const j of eqVisitas(id)){const own=e.trabajoId===j.id,inst=own||s.some(x=>D.equipos[x]?.trabajoId===j.id),ck=j.checklist||[];
+    const mats=inst||cli?[]:[...(j.matLineas||[]).filter(m=>m.d).map(m=>m.d+(n0(m.c)>1?' ×'+n0(m.c):'')),...(j.matStock||[]).map(m=>(D.productos[m.p]?.nombre||'Material')+(n0(m.c)>1?' ×'+n0(m.c):''))];
+    out.push({f:j.fecha||'',k:inst?'alta':'visita',own,t:j.titulo||(inst?'Instalación':'Visita'),s:[inst?(own?'Instalación':'Instalación del equipo anterior'):TTIPOK[j.tipoTrabajo]||'Visita',j.estado==='terminado'?'':jEstTxt(j),cli?'':(j.tecnicos||[]).map(x=>personName(x).replace(' (vos)','')).join(', '),!cli&&j.lista&&ck.length?`Lista «${j.lista.n}»: ${ck.filter(x=>x.ok).length} de ${ck.length}`:''].filter(Boolean).join(' · '),open:'trab:'+j.id,fotos:cli?[]:(j.fotos||[]).filter(f=>f&&f.id).slice(0,4),nf:(j.fotos||[]).length,mats})}
+  for(const t of arr('tickets').filter(t=>t.equipoId&&s.includes(t.equipoId))){const r=infEsRec(t);
+    out.push({f:dISO(new Date(n0(t.creado)||Date.now())),k:r?'rec':'tk',t:t.titulo||'Pedido',s:[t.numero,r?'Reclamo':(TKT.find(x=>x[0]===t.tipo)||[0,'Pedido'])[1],TKEK[t.estado||'nuevo'],!cli&&t.cierre&&t.cierre.causa?'Causa: '+(t.cierre.causa==='otra'&&t.cierre.causaTxt?t.cierre.causaTxt:infCausa(t.cierre.causa)):''].filter(Boolean).join(' · '),open:cli?'':'tk:'+t.id})}
+  const mh=[...(e.mantHist||[])];if(e.ultMant&&!mh.some(m=>m.f===e.ultMant))mh.push({f:e.ultMant});
+  mh.forEach(m=>out.push({f:m.f,k:'mant',t:'Mantenimiento hecho',s:!cli&&m.by?personName(m.by).replace(' (vos)',''):''}));
+  if(e.instalado&&!out.some(x=>x.own))out.push({f:e.instalado,k:'alta',t:'Instalado',s:e.origen==='ondi'?'Traído de Ondi':''});
+  if(e.reemplazaA&&D.equipos[e.reemplazaA]){const o=D.equipos[e.reemplazaA];out.push({f:o.retirado||e.instalado||'',k:'rep',t:'Reemplazó a '+eqName(o),s:o.serie?'Serie '+o.serie:'',open:cli?'':'eq:'+e.reemplazaA})}
+  return out.sort((a,b)=>(b.f||'').localeCompare(a.f||''))}
+const EQHK={alta:'Instalación',visita:'Visita',rec:'Reclamo',tk:'Pedido',mant:'Mantenimiento',rep:'Reemplazo'};
+function eqHistHtml(id){const h=eqHist(id);
+  return`<section class="rel"><h3>Historial <span class="num">${h.length}</span></h3>${h.length?`<ol class="eqh">${h.map(x=>`<li class="k-${x.k}"><time>${esc(fdY(x.f))}</time><div>${x.open?`<button type="button" class="eq-a" data-open="${esc(x.open)}"><b>${esc(x.t)}</b></button>`:`<b>${esc(x.t)}</b>`}<span>${esc(x.s||EQHK[x.k])}</span>${(x.mats||[]).length?`<span class="eqh-m">Cambió: ${esc(x.mats.join(', '))}</span>`:''}${(x.fotos||[]).length?`<span class="eqh-ph">${x.fotos.map(f=>`<img src="${esc(blobUrl(f.id))}" alt="Foto de la visita" loading="lazy" data-act="lb:${esc(f.id)}">`).join('')}${x.nf>x.fotos.length?`<em>+${x.nf-x.fotos.length}</em>`:''}</span>`:''}</div></li>`).join('')}</ol>`:'<p class="muted" style="margin:0">Todavía no hay visitas ni tickets de este equipo. Aparecen solos cuando se elige el equipo en un ticket o en una visita.</p>'}</section>`}
+
+/* ---------- cabeza de la ficha: semáforos, Ondi y acciones ---------- */
+function eqHeadHtml(e){const s=eqState(e),g=s.g,f=eqFreq(e),r=eqRep(e.id),c=D.clientes[e.clienteId]||{},rec=arr('tickets').filter(t=>t.equipoId===e.id&&infEsRec(t)).length;
+  const tile=(cl,k,v,sub,extra='')=>`<div class="eqt ${cl}"${extra}><span>${k}</span><b>${v}</b>${sub?`<small>${sub}</small>`:''}</div>`;
+  const man=e.estado==='retirado'?['','Retirado',e.retirado?'el '+fdY(e.retirado):'']:!f&&!e.proxMant?['','Sin mantenimiento','']:[s.prox&&s.prox<today()?'v':s.vence?'a':'o',s.prox?(s.prox<today()?'Vencido':s.vence?'Toca pronto':'Al día'):'Al día',[f?'Cada '+pl(f,'mes','meses'):'',s.prox?'próximo '+fdY(s.prox):''].filter(Boolean).join(' · ')];
+  const acc=readonly?'':`<div class="actions eq-acc">${f||e.proxMant?'<button class="btn pri" data-act="eqmant">Mantenimiento hecho</button>':''}<button class="btn" data-act="eqtk:reclamo">Ticket por falla${g&&g.c!=='v'?' (en garantía)':''}</button><button class="btn" data-act="eqtk:mantenimiento">Ticket de mantenimiento</button>${e.estado!=='retirado'?`<button class="btn ghost" data-eqa="reemplazar:${esc(e.id)}">Reemplazar</button>`:''}${/^https:\/\//.test(c.ondi||'')?`<a class="btn ghost" href="${esc(c.ondi)}" target="_blank" rel="noopener">Abrir en Ondi</a>`:''}</div>`;
+  ondiPide(e.clienteId);
+  return`<div class="eqf">${eqIco(e)}<div class="eqf-b"><b>${esc([e.marca,e.modelo].filter(Boolean).join(' ')||eqName(e))}</b><span>${esc([EQTK[e.tipo],e.serie?'Serie '+e.serie:'',e.ip].filter(Boolean).join(' · '))}</span><span><button type="button" class="eq-a" data-open="cli:${esc(e.clienteId)}">${esc(cliName(e.clienteId)||'Sin cliente')}</button>${eqDonde(e)?' · '+esc(eqDonde(e)):''}</span></div></div>
+    <div class="eqts">${tile(g?g.c:'',`Garantía`,g?{o:'Vigente',v:'Vencida'}[g.c]||g.l.replace(/^Garantía v/,'V'):'Sin dato',g?g.s+(eqNotas(e.id,'proveedor')?' · '+esc(eqNotas(e.id,'proveedor')):''):'Cargala en «Datos del equipo»')}
+      ${tile(man[0],'Mantenimiento',man[1],man[2])}
+      ${tile(r.length>1?'v':rec?'a':'o','Reclamos',r.length>1?'Se repite':rec?pl(rec,'reclamo','reclamos'):'Ninguno',r.length?`${pl(r.length,'reclamo','reclamos')} en 90 días`:rec?'ninguno en 90 días':'')}
+      ${ondiEqTile(e)}</div>${acc}
+    ${e.reemplazadoPor&&D.equipos[e.reemplazadoPor]?`<p class="hint">Lo reemplazó <button type="button" class="eq-a" data-open="eq:${esc(e.reemplazadoPor)}">${esc(eqName(D.equipos[e.reemplazadoPor]))}</button>.</p>`:''}`}
+
+/* ---------- Ondi: equipos del cliente enlazado y su estado ---------- */
+const OND={sites:null,at:0,por:{},pend:{}};
+const ondiEst=s=>{s=String(s||'').toLowerCase();return/^(en_linea|online|ok|connected|conectado|up|1)$/.test(s)?'ok':/^(caido|offline|disconnected|down|desconectado|0)$/.test(s)?'mal':/atenc|warn|alert|pend/.test(s)?'aten':''};
+const ONDT={nvr:'grabador',dvr:'grabador',grabador:'grabador',camara:'camara',cam:'camara',ap:'ap',wifi:'ap',switch:'switch',router:'router',gateway:'router',ups:'ups',sensor:'sensor'};
+const ONDM={hikvision:'Hikvision',dahua:'Dahua',unifi:'UniFi',ubiquiti:'Ubiquiti',tplink:'TP-Link','tp-link':'TP-Link',omada:'TP-Link',zkteco:'ZKTeco',intelbras:'Intelbras',mikrotik:'MikroTik',axis:'Axis',hanwha:'Hanwha',uniview:'Uniview',ruijie:'Ruijie'};
+const ondiSerie=x=>{const m=/serie[:\s]+([^\s·,;]+)/i.exec(x.notas||'');return String((x.data&&x.data.serie)||(m?m[1]:'')).trim()};
+async function ondiCarga(cid){
+  if(!OND.sites||Date.now()-OND.at>300000){const r=await SB.from('ondi_sites').select('id,name,data').eq('org_id',ORG);OND.sites=r.error?[]:(r.data||[]);OND.at=Date.now()}
+  const ss=OND.sites.filter(s=>s.data&&s.data.olumiCliente===cid),o={at:Date.now(),sites:ss.map(s=>({id:s.id,name:s.name})),devs:[]};
+  if(ss.length){const ids=ss.map(s=>s.id);
+    const [a,b]=await Promise.all([SB.from('ondi_equipos').select('id,site_id,marca,tipo,modelo,nombre,ip,ubicacion,notas,estado,visto,data').eq('org_id',ORG).in('site_id',ids),SB.from('ondi_equipos_estado').select('site_id,uid,nombre,tipo,modelo,ip,estado,desde,visto').eq('org_id',ORG).in('site_id',ids)]);
+    const est={};for(const x of (b.error?[]:b.data||[]))if(ids.includes(x.site_id))est[x.site_id+'|'+x.uid]=x;
+    for(const x of (a.error?[]:a.data||[])){if(!ids.includes(x.site_id))continue;const u='man:'+x.id,y=est[x.site_id+'|'+u];delete est[x.site_id+'|'+u];
+      o.devs.push({s:x.site_id,u,nombre:x.nombre||'',tipo:ONDT[x.tipo]||'otro',marca:ONDM[String(x.marca||'').toLowerCase()]||x.marca||'',modelo:x.modelo||'',ip:x.ip||'',serie:ondiSerie(x),ubicacion:x.ubicacion||'',est:ondiEst((y&&y.estado)||x.estado),desde:y&&y.desde,visto:(y&&y.visto)||x.visto})}
+    for(const x of Object.values(est))if(!(x.ip&&o.devs.some(d=>d.s===x.site_id&&d.ip===x.ip)))o.devs.push({s:x.site_id,u:x.uid,nombre:x.nombre||'',tipo:ONDT[x.tipo]||'otro',marca:/^unifi:/.test(x.uid)?'UniFi':'',modelo:x.modelo||'',ip:x.ip||'',serie:'',ubicacion:'',est:ondiEst(x.estado),desde:x.desde,visto:x.visto})}
+  OND.por[cid]=o}
+function ondiPide(cid){if(!cid||PORTAL()||mode!=='live'||!SB||!ORG)return;const o=OND.por[cid];if((o&&Date.now()-o.at<120000)||OND.pend[cid])return;OND.pend[cid]=1;
+  ondiCarga(cid).catch(()=>{OND.por[cid]={at:Date.now(),sites:[],devs:[],err:1}}).finally(()=>{delete OND.pend[cid];ondiPinta(cid)})}
+function ondiPinta(cid){const s=document.getElementById('cliEq');if(s&&s.dataset.cli===cid)s.outerHTML=cliEqHtml(cid);const q=document.getElementById('eqOndi');if(q&&q.dataset.cli===cid&&D.equipos[q.dataset.eq])q.outerHTML=ondiEqTile({...D.equipos[q.dataset.eq],id:q.dataset.eq})}
+function ondiMatch(e,devs,usados){if(e.ondi&&e.ondi.u){const d=devs.find(d=>d.u===e.ondi.u&&d.s===e.ondi.s);if(d)return d}
+  const sn=eqSN(e.serie),ok=d=>!usados||!usados.has(d.s+'|'+d.u);return(sn&&devs.find(d=>ok(d)&&d.serie&&eqSN(d.serie)===sn))||(e.ip&&devs.find(d=>ok(d)&&d.ip&&d.ip===e.ip))||null}
+function ondiPlan(cid){const o=OND.por[cid];if(!o||!o.devs.length)return null;const usados=new Set(),vinc=[];let ya=0;
+  for(const e of arr('equipos').filter(e=>e.clienteId===cid&&e.estado!=='retirado')){const d=ondiMatch(e,o.devs,usados);if(!d)continue;usados.add(d.s+'|'+d.u);if(e.ondi&&e.ondi.u===d.u&&e.ondi.s===d.s)ya++;else vinc.push([e,d])}
+  return{vinc,ya,nuevos:o.devs.filter(d=>!usados.has(d.s+'|'+d.u))}}
+const ONDE={ok:'En línea',mal:'Caído',aten:'Con alertas','':'Sin dato'};
+const ondiDev=e=>{const o=e&&OND.por[e.clienteId];return o&&o.devs.length&&(e.ondi||e.serie||e.ip)?ondiMatch(e,o.devs):null};
+const ondiDot=e=>{const d=e.estado!=='retirado'&&ondiDev(e);return d?`<span class="odot ${d.est||'sin'}" title="Ondi: ${esc(ONDE[d.est])}" aria-label="Ondi: ${esc(ONDE[d.est])}"></span>`:''};
+function ondiEqTile(e){const o=e&&OND.por[e.clienteId],at=e?` id="eqOndi" data-cli="${esc(e.clienteId)}" data-eq="${esc(e.id)}"`:'';
+  if(!o||!o.sites.length)return`<div class="eqt"${at} hidden></div>`;const d=ondiDev(e);
+  const cuando=d&&(d.est==='mal'&&d.desde?'desde '+new Date(d.desde).toLocaleString('es-UY',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}):d.visto?'visto '+ago(Date.parse(d.visto)):'');
+  return`<div class="eqt ${d?{ok:'o',mal:'v',aten:'a'}[d.est]||'':''}"${at}><span>Ondi</span><b>${d?ONDE[d.est]:'Sin vincular'}</b><small>${d?esc([d.nombre,cuando].filter(Boolean).join(' · ')):'No coincide la serie ni la IP con un equipo de Ondi'}</small></div>`}
+function ondiCliHtml(cid){const o=OND.por[cid];if(!o||!o.sites.length)return'';const P=ondiPlan(cid)||{vinc:[],nuevos:[],ya:0},n=o.devs.length,ok=o.devs.filter(d=>d.est==='ok').length,mal=o.devs.filter(d=>d.est==='mal').length,c=D.clientes[cid]||{},fal=P.vinc.length+P.nuevos.length;
+  return`<div class="eq-ondi">${ic('vivo')}<div class="grow"><b>Ondi · ${esc(o.sites.map(s=>s.name).join(', '))}</b><span>${n?`${pl(n,'equipo','equipos')} · ${ok} en línea${mal?` · <em>${pl(mal,'caído','caídos')}</em>`:''}${fal?` · ${[P.nuevos.length?pl(P.nuevos.length,'sin cargar acá','sin cargar acá'):'',P.vinc.length?pl(P.vinc.length,'para vincular','para vincular'):''].filter(Boolean).join(', ')}`:' · todos vinculados'}`:'Todavía no tiene equipos documentados en Ondi.'}</span></div>
+    ${fal&&!readonly?`<button class="btn" data-eqa="ondi:${esc(cid)}">Traer de Ondi (${fal})</button>`:''}${/^https:\/\//.test(c.ondi||'')?`<a class="btn ghost" href="${esc(c.ondi)}" target="_blank" rel="noopener">Abrir en Ondi</a>`:''}</div>`}
+async function ondiTraer(cid){const o=OND.por[cid],P=ondiPlan(cid);if(!o||!P)return;let v=0,n=0;const site=id=>(o.sites.find(s=>s.id===id)||{}).name||'';
+  for(const [e,d] of P.vinc){const x=D.equipos[e.id];if(!x)continue;await put('equipos',e.id,{...x,ondi:{s:d.s,u:d.u},...(!x.ip&&d.ip?{ip:d.ip}:{}),...(!x.serie&&d.serie?{serie:d.serie}:{}),...(!x.modelo&&d.modelo?{modelo:d.modelo}:{}),...(!x.marca&&d.marca?{marca:d.marca}:{}),...(!x.tipo&&d.tipo?{tipo:d.tipo}:{})});v++}
+  for(const d of P.nuevos){await put('equipos',uid(),{clienteId:cid,tipo:d.tipo,marca:d.marca,modelo:d.modelo,descripcion:d.nombre,serie:d.serie,ip:d.ip,lugar:D.clientes[cid]?.direccion||site(d.s),ubicacion:d.ubicacion,estado:'activo',mantCada:'',ondi:{s:d.s,u:d.u},origen:'ondi',creado:Date.now()});n++}
+  toast(`De Ondi: ${[n?pl(n,'equipo nuevo','equipos nuevos'):'',v?pl(v,'vinculado','vinculados'):''].filter(Boolean).join(' y ')}. Completá la garantía y el lugar en cada uno.`);ondiPinta(cid)}
+
+/* ---------- mantenimientos para ofrecer ---------- */
+function eqOfrecibles(cid){const t=today(),l90=addDays(t,90),l30=addDays(t,30);
+  return arr('equipos').filter(e=>e.clienteId===cid&&e.estado!=='retirado').map(e=>{const px=eqProx(e);return{e,gv:e.garantiaHasta&&e.garantiaHasta>=t&&e.garantiaHasta<=l90,gx:e.garantiaHasta&&e.garantiaHasta<t,mv:!!px&&px<=l30}}).filter(x=>x.gv||x.gx||x.mv)}
+function eqOfrecerHtml(cid){if(!canMoney()||readonly)return'';const l=eqOfrecibles(cid);if(!l.length)return'';const c=D.clientes[cid]||{},n=k=>l.filter(x=>x[k]).length;
+  return`<div class="eq-of"><div class="grow"><b>Para ofrecer mantenimiento</b><span>${[n('gv')?`${n('gv')} ${n('gv')===1?'sale':'salen'} de garantía en 90 días`:'',n('gx')?`${n('gx')} sin garantía`:'',n('mv')?`${n('mv')} con el mantenimiento a vencer`:''].filter(Boolean).join(' · ')}${c.abonado?' · tiene abono: fijate qué incluye':''}</span></div><button class="btn pri" data-eqa="ofrecer:${esc(cid)}">Ofrecer mantenimiento</button></div>`}
+async function eqOfrecer(cid,ids,aid){if(!canMoney()){toast('Lo arma alguien de ventas o un encargado.');return}
+  let L=(ids&&ids.length?ids.map(i=>D.equipos[i]&&{...D.equipos[i],id:i}).filter(Boolean):eqOfrecibles(cid).map(x=>x.e));if(!L.length)L=arr('equipos').filter(e=>e.clienteId===cid&&e.estado!=='retirado');if(!L.length){toast('Este cliente no tiene equipos cargados.');return}
+  const g={};L.forEach(e=>(g[e.tipo||'otro']=g[e.tipo||'otro']||[]).push(e));
+  const pr=arr('productos').find(p=>/manten/i.test(p.nombre||'')&&!['hora','jornal'].includes(p.unidad)),mon=pr?.moneda||defMon();
+  const lineas=Object.entries(g).map(([k,l])=>({desc:`Mantenimiento preventivo de ${eqPl(k,l.length)}: limpieza, ajuste, revisión de alimentación y prueba de funcionamiento (${l.slice(0,6).map(e=>e.serie?eqName(e)+' '+e.serie:eqName(e)).join(', ')}${l.length>6?' y '+(l.length-6)+' más':''})`,cant:l.length,unidad:'unidad',precio:pr?n0(pr.precio):0}));
+  const notas=L.map(e=>{const s=eqState(e);return`☐ ${eqName(e)}${e.serie?' · serie '+e.serie:''}${eqDonde(e)?' · '+eqDonde(e):''}${s.g?' · '+s.g.l.toLowerCase():''}${s.prox?' · mantenimiento '+fdate(s.prox):''}`}).join('\n');
+  const oid=uid();await put('oportunidades',oid,{titulo:`Mantenimiento preventivo · ${pl(L.length,'equipo','equipos')}`,clienteId:cid,servicio:SERV.includes('Mantenimiento')?'Mantenimiento':'',monto:sum(lineas,l=>l.cant*l.precio),moneda:mon,etapa:'nuevo',origen:'Cliente existente',responsable:ME||'',notas,equipos:L.map(e=>e.id),creado:Date.now(),creadoPor:ME||'',actualizado:Date.now()});
+  if(aid&&typeof autoHecha==='function')await autoHecha(aid,'Se armó la oportunidad');
+  if(has('presupuestos')){openSheet('pres',null,{copy:{numero:'',oportunidadId:oid,proyectoId:'',clienteId:cid,fecha:today(),validez:15,moneda:mon,estado:'borrador',iva:true,descuento:0,lineas,condiciones:CFG.condiciones||''}});toast(`Oportunidad ${(D.oportunidades[oid]||{}).numero||''} creada. Revisá el presupuesto${pr?'':': poné el precio por equipo'}.`.replace('  ',' '))}
+  else{openSheet('op',oid);toast('Oportunidad creada')}}
+/* cada cuánto lleva mantenimiento cada tipo (Inventario › Equipos, para el dueño) */
+const eqFreqPanel=()=>`<details class="panel eq-fq"><summary>Cada cuánto lleva mantenimiento cada tipo de equipo</summary><div class="eq-fqg">${EQTIPOS.filter(x=>x[0]!=='otro').map(([k,n])=>`<label class="fld"><span>${esc(n)}</span><select data-eqfq="${k}">${opts([['0','Sin mantenimiento'],['1','Cada mes'],['3','Cada 3 meses'],['6','Cada 6 meses'],['12','Cada año'],['24','Cada 2 años']],String(eqFreqTipo(k)))}</select></label>`).join('')}</div><p class="hint" style="margin:8px 0 0">Vale para los equipos que dicen «Según el tipo». Se guarda al cambiarlo.</p></details>`;
+
+/* ---------- la visita: en qué equipos se trabajó y alta rápida de lo instalado ---------- */
+let JEQ=null;
+function jEqHtml(j,id){if(!invOn()||!id||!j||!j.clienteId||PORTAL()||ROLE==='subcontratista')return'';
+  const tk=j.ticketId&&D.tickets[j.ticketId],s=new Set(j.equipos||[]);if(tk&&tk.equipoId)s.add(tk.equipoId);
+  const L=[...s].filter(x=>D.equipos[x]).map(x=>({...D.equipos[x],id:x})),disp=arr('equipos').filter(e=>e.clienteId===j.clienteId&&e.estado!=='retirado'&&!s.has(e.id)).sort((a,b)=>eqDonde(a).localeCompare(eqDonde(b),'es'));
+  const inst=(j.tipoTrabajo||(tk&&tk.tipo))==='instalacion';
+  return`<section class="rel" id="jEq"><h3>Equipos <span class="num">${L.length}</span></h3>
+    ${L.length?`<div class="eq-l">${L.map(e=>`<div class="item">${eqIco(e)}<button type="button" class="grow eq-a" data-open="eq:${esc(e.id)}"><b>${esc(eqName(e))}</b>${e.serie?` <span class="code">${esc(e.serie)}</span>`:''}${eqDonde(e)?`<br><span class="muted">${esc(eqDonde(e))}</span>`:''}</button>${readonly||(tk&&tk.equipoId===e.id)?'':`<button type="button" class="btn ghost" data-eqa="jdel:${esc(e.id)}" aria-label="Sacar de esta visita" title="Sacar de esta visita">${ic('x')}</button>`}</div>`).join('')}</div>`
+      :`<p class="hint" style="margin:0">${inst?'Al terminar, dá de alta los equipos que pusiste: quedan en la ficha del cliente con su serie, garantía y mantenimiento.':'Marcá en qué equipos trabajaste: queda en el historial de cada uno y en el informe.'}</p>`}
+    ${readonly?'':`<div class="eq-jb">${disp.length?`<select data-eqsel="jadd" aria-label="Agregar un equipo del cliente"><option value="">+ Equipo del cliente…</option>${disp.map(e=>`<option value="${esc(e.id)}">${esc([eqName(e),e.serie,e.ubicacion].filter(Boolean).join(' · '))}</option>`).join('')}</select>`:''}${JEQ&&JEQ.j===id?'':`<button type="button" class="btn${inst&&!L.length?' pri':''}" data-eqa="alta">Dar de alta los equipos instalados</button>`}</div>
+    <div id="jEqAlta">${JEQ&&JEQ.j===id?jAltaHtml():''}</div>`}</section>`}
+function jAltaHtml(){const J=JEQ,mar=[...new Set(arr('equipos').map(e=>e.marca).filter(Boolean))].slice(0,40);
+  return`<div class="eqa"><div class="grid"><label class="fld" for="jq_lugar"><span>Lugar</span><input id="jq_lugar" data-jqg="lugar" list="eqLugJ" value="${esc(J.lugar||'')}"></label><label class="fld" for="jq_gar"><span>Garantía (meses)</span><input id="jq_gar" data-jqg="gar" type="number" min="0" step="1" inputmode="numeric" value="${esc(J.gar)}"></label><label class="fld full" for="jq_prov"><span>Proveedor (opcional)</span><input id="jq_prov" data-jqg="prov" value="${esc(J.prov||'')}"></label></div>
+    <datalist id="eqLugJ">${eqLugares(J.cli).map(x=>`<option value="${esc(x)}"></option>`).join('')}</datalist><datalist id="eqMar">${mar.map(x=>`<option value="${esc(x)}"></option>`).join('')}</datalist>
+    ${J.filas.map((r,i)=>`<div class="eqa-r"><span class="eqa-n">${i+1}</span><span class="eqa-t"><select data-jq="${i}:tipo" aria-label="Tipo">${opts([['','Tipo'],...EQTIPOS.map(([k,n])=>[k,n])],r.tipo)}</select></span><input class="eqa-ma" data-jq="${i}:marca" list="eqMar" value="${esc(r.marca||'')}" placeholder="Marca" aria-label="Marca"><input class="eqa-mo" data-jq="${i}:modelo" value="${esc(r.modelo||'')}" placeholder="Modelo" aria-label="Modelo">
+      <span class="eq-ser"><input data-jq="${i}:serie" value="${esc(r.serie||'')}" placeholder="Nº de serie" aria-label="Número de serie" autocomplete="off" spellcheck="false">${scanBtn('eqs'+i,'Leer el código de la etiqueta')}</span><input class="eqa-u" data-jq="${i}:ubicacion" value="${esc(r.ubicacion||'')}" placeholder="Sala o punto" aria-label="Sala o punto exacto">
+      <span class="eqa-f">${J.filas.length>1?`<button type="button" class="jbi" data-eqa="jqdel:${i}" aria-label="Quitar esta fila" title="Quitar">${ic('x')}</button>`:''}</span></div>`).join('')}
+    <div class="actions"><button type="button" class="btn" data-eqa="jqmas">+ Otro igual</button><span class="sp"></span><button type="button" class="btn ghost" data-eqa="jqno">Cancelar</button><button type="button" class="btn pri" data-eqa="jqok">Guardar ${pl(J.filas.length,'equipo','equipos')}</button></div></div>`}
+const jEqPinta=()=>{const s=$('#jEq');if(!s||!SH||!SH.id)return;const j=D.trabajos[SH.id];if(j)s.outerHTML=jEqHtml(j,SH.id)};
+async function jEqLink(id,add,del){const j=D.trabajos[id];if(!j)return;const l=[...new Set([...(j.equipos||[]).filter(x=>x!==del),...(add||[])])];await patch('trabajos',id,{equipos:l});if(TJ&&SH&&SH.id===id)TJ.equipos=l}
+async function jAltaOk(){const id=SH&&(SH.type==='rep'?await repEnsure():SH.id);if(!id)return;const j=D.trabajos[id],J=JEQ;if(!j||!J)return;
+  const ok=J.filas.filter(r=>r.tipo||r.marca||r.modelo||r.serie);if(!ok.length){toast('Completá al menos el tipo o la serie de un equipo.');return}
+  const nuevos=[];for(const r of ok){const eid=uid(),f=j.fecha||today();nuevos.push(eid);
+    await put('equipos',eid,{clienteId:j.clienteId,proyectoId:j.proyectoId||'',tipo:r.tipo||'',marca:r.marca||'',modelo:r.modelo||'',serie:(r.serie||'').trim(),lugar:J.lugar||'',ubicacion:r.ubicacion||'',instalado:f,garantiaHasta:n0(J.gar)?addMonths(f,n0(J.gar)):'',estado:'activo',mantCada:'',trabajoId:id,creado:Date.now(),by:ME||''});if(J.prov)await put('eqint',eid,{notas:'',proveedor:J.prov,equipo:eid,actualizado:Date.now()})}
+  await jEqLink(id,nuevos);JEQ=null;toast(`${pl(nuevos.length,'equipo dado de alta','equipos dados de alta')} en ${cliName(j.clienteId)||'el cliente'}`);jEqPinta()}
+{const _st=sheetTrab;sheetTrab=function(id,p){const h=_st(id,p);if(!id||!D.trabajos[id])return h;const x=jEqHtml(D.trabajos[id],id),i=h.indexOf('<section class="rel jarch">');return x&&i>=0?h.slice(0,i)+x+h.slice(i):h}}
+{const _sr=sheetRep;sheetRep=function(id,p){const h=_sr(id,p);if(!id||!D.trabajos[id])return h;const x=jEqHtml(D.trabajos[id],id),k='<section class="rel"><h3>Informe del trabajo</h3>',i=h.indexOf(k);return x&&i>=0?h.slice(0,i)+x+h.slice(i):h}}
+/* la visita de mantenimiento terminada deja el mantenimiento hecho en sus equipos */
+{const _sv=saveTrab;saveTrab=async function(){const id=SH&&SH.id;const r=await _sv.apply(this,arguments);try{const j=id&&D.trabajos[id];if(!j||j.estado!=='terminado'||!invOn())return r;const tk=j.ticketId&&D.tickets[j.ticketId];
+  if((j.tipoTrabajo||(tk&&tk.tipo))!=='mantenimiento')return r;const f=j.fecha||today(),ids=[...new Set([...(j.equipos||[]),...(tk&&tk.equipoId?[tk.equipoId]:[])])];
+  for(const x of ids){const e=D.equipos[x];if(!e||e.estado==='retirado'||(e.ultMant&&e.ultMant>=f))continue;await put('equipos',x,{...e,ultMant:f,proxMant:'',mantHist:[...(e.mantHist||[]),{f,by:ME||'',trabajo:id}].slice(-40)})}}catch(e){console.error('mantenimiento de equipos',e)}return r}}
+
+/* ---------- el ticket: elegir el equipo del cliente y verlo arriba ---------- */
+function tkCliSel(){if(!SH||SH.type!=='tk')return'';const p=SH.preset||{};return(SH.id?D.tickets[SH.id]?.clienteId:(p.cli||(p.draft&&p.draft.clienteId)))||''}
+function eqOpts(cid,cur){if(!cid)return[['','Elegí primero el cliente']];const l=arr('equipos').filter(e=>e.clienteId===cid&&(e.estado!=='retirado'||e.id===cur)).sort((a,b)=>eqDonde(a).localeCompare(eqDonde(b),'es')||eqName(a).localeCompare(eqName(b),'es'));
+  return l.length?[['','Ninguno en particular'],...l.map(e=>[e.id,[eqName(e),e.serie,e.ubicacion].filter(Boolean).join(' · ')])]:[['','Este cliente no tiene equipos cargados']]}
+{const _tk=sheetTk;sheetTk=function(id,p){const h=_tk(id,p);const t=id?D.tickets[id]:(p&&p.draft)||{},e=t&&t.equipoId&&D.equipos[t.equipoId];if(!e)return h;const x={...e,id:t.equipoId},r=id?infRepite({...t,id}).length:0,g=eqGar(x);
+  const box=`<div class="eq-tk">${eqIco(x)}<button type="button" class="grow eq-a" data-open="eq:${esc(x.id)}"><b>${esc(eqName(x))}</b><span>${esc([x.serie?'Serie '+x.serie:'',eqDonde(x)].filter(Boolean).join(' · '))}</span></button><span class="eqtags">${r?`<span class="tag t-bad">Se repite · ${pl(r+1,'reclamo','reclamos')} en 90 días</span>`:''}${g?`<span class="tag ${g.tag}">${esc(g.l)}</span>`:''}</span></div>`;
+  const i=h.indexOf('<div class="grid">');return i>=0?h.slice(0,i)+box+h.slice(i):h}}
+document.addEventListener('change',e=>{const t=e.target;if(!t||t.id!=='f_clienteId'||!SH||SH.type!=='tk')return;const s=$('#f_equipoId');if(s)s.innerHTML=opts(eqOpts(t.value),'')});
+
+/* ---------- serie con el lector o con la foto de la etiqueta ---------- */
+const eqSerieLimpia=c=>String(c||'').trim().replace(/^(s\/?n|serial(?: no\.?)?|serie)[:#\s]*/i,'').slice(0,60);
+{const _sa=scanApply;scanApply=function(ctx,code){
+  if(ctx==='eqf'){const i=$('#f_serie');if(i){i.value=eqSerieLimpia(code);SH&&(SH.dirty=true)}toast('Serie: '+eqSerieLimpia(code));return}
+  const m=/^eqs(\d+)$/.exec(ctx||'');if(m){const r=JEQ&&JEQ.filas[+m[1]];if(r){r.serie=eqSerieLimpia(code);const i=document.querySelector(`[data-jq="${m[1]}:serie"]`);if(i)i.value=r.serie}toast('Serie: '+eqSerieLimpia(code));return}
+  return _sa.apply(this,arguments)}}
+async function eqLeerCodigo(f){if(!('BarcodeDetector' in window))return'';try{const bm=await createImageBitmap(f),r=await new BarcodeDetector({formats:['code_128','code_39','qr_code','data_matrix','ean_13','itf']}).detect(bm);const v=(r||[]).map(x=>eqSerieLimpia(x.rawValue)).find(x=>x&&x.length>=4);return v||''}catch(e){return''}}
+document.addEventListener('change',async e=>{const t=e.target;if(!t||!t.dataset||t.dataset.eqfoto==null||!t.files||!t.files[0])return;e.stopPropagation();const f=t.files[0];t.value='';
+  if(!AS){toast('Para subir fotos necesitás el rol de Técnico o Administrador.');return}const msg=$('#eqFotMsg');if(msg)msg.textContent='Subiendo la foto…';
+  const code=await eqLeerCodigo(f);
+  try{const b=await shrink(f),up=await AS.upload(b,{type:b.type||f.type}),foto={id:up.id,name:f.name||'foto',type:up.contentType||b.type||f.type,at:Date.now()};
+    {SH.foto=foto;SH.dirty=true;const s=$('#f_serie');if(code&&s&&!s.value)s.value=code;const w=t.closest('.eq-fot');if(w){const im=w.querySelector('img');if(im)im.src=blobUrl(foto.id);else w.insertAdjacentHTML('afterbegin',`<img src="${esc(blobUrl(foto.id))}" alt="Foto del equipo">`)}if(msg)msg.textContent=code?'Serie leída de la etiqueta: '+code:'Foto lista: se guarda con el equipo.'}
+    toast(code?'Serie leída: '+code:'Foto guardada')}catch(x){if(msg)msg.textContent='';toast(upErr(x))}},true);
+
+/* ---------- acciones ---------- */
+document.addEventListener('input',e=>{const t=e.target;if(!t||!t.dataset||!JEQ)return;
+  if(t.dataset.jq){const [i,k]=t.dataset.jq.split(':');if(JEQ.filas[i])JEQ.filas[i][k]=t.value}else if(t.dataset.jqg)JEQ[t.dataset.jqg]=t.value},true);
+document.addEventListener('change',async e=>{const t=e.target;if(!t||!t.dataset)return;
+  if(t.dataset.jq){const [i,k]=t.dataset.jq.split(':');if(JEQ&&JEQ.filas[i])JEQ.filas[i][k]=t.value;return}
+  if(t.dataset.eqsel==='jadd'&&t.value&&SH&&SH.id){try{await jEqLink(SH.id,[t.value]);jEqPinta()}catch(x){handleErr(x)}return}
+  if(t.dataset.eqfq){try{await saveCfg({...CFG,eqFreq:{...(CFG.eqFreq||{}),[t.dataset.eqfq]:+t.value}});toast('Guardado: '+(EQTK[t.dataset.eqfq]||'')+' · '+(+t.value?'cada '+pl(+t.value,'mes','meses'):'sin mantenimiento'))}catch(x){handleErr(x)}return}
+  if(t.id==='f_tipo'&&SH&&SH.type==='eq'){const o=$('#f_mantCada option[value=""]'),n=eqFreqTipo(t.value);if(o)o.textContent=n?`Según el tipo (cada ${pl(n,'mes','meses')})`:'Según el tipo'}});
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-eqa]');if(!b)return;e.preventDefault();const a=b.dataset.eqa,i=a.indexOf(':'),k=i<0?a:a.slice(0,i),arg=i<0?'':a.slice(i+1);
+  try{
+  if(k==='alta'){const j=SH&&SH.id&&D.trabajos[SH.id];if(!j)return;const c=D.clientes[j.clienteId]||{},pr=arr('equipos').filter(x=>x.clienteId===j.clienteId&&x.lugar).sort((a,b)=>n0(b.creado)-n0(a.creado))[0];
+    JEQ={j:SH.id,cli:j.clienteId,lugar:(pr&&pr.lugar)||j.obra||c.direccion||'',gar:n0(CFG.eqGarMeses)||12,prov:'',filas:[{tipo:'',marca:'',modelo:'',serie:'',ubicacion:''}]};jEqPinta();const n=document.querySelector('[data-jq="0:tipo"]');n&&n.focus();return}
+  if(k==='jqmas'&&JEQ){const l=JEQ.filas[JEQ.filas.length-1]||{};JEQ.filas.push({tipo:l.tipo||'',marca:l.marca||'',modelo:l.modelo||'',serie:'',ubicacion:''});$('#jEqAlta').innerHTML=jAltaHtml();const n=document.querySelector(`[data-jq="${JEQ.filas.length-1}:serie"]`);n&&n.focus();return}
+  if(k==='jqdel'&&JEQ){JEQ.filas.splice(+arg,1);$('#jEqAlta').innerHTML=jAltaHtml();return}
+  if(k==='jqno'){JEQ=null;jEqPinta();return}
+  if(k==='jqok'){b.disabled=true;try{await jAltaOk()}finally{b.disabled=false}return}
+  if(k==='jdel'&&SH&&SH.id){await jEqLink(SH.id,[],arg);jEqPinta();return}
+  if(k==='reemplazar'){const o=D.equipos[arg];if(!o)return;openSheet('eq',null,{cli:o.clienteId,pry:o.proyectoId,reemplaza:arg,draft:{tipo:o.tipo||'',marca:o.marca||'',modelo:o.modelo||'',descripcion:o.descripcion||'',lugar:o.lugar||'',ubicacion:o.ubicacion||'',ip:o.ip||'',proveedor:eqNotas(arg,'proveedor'),mantCada:o.mantCada??'',clienteId:o.clienteId,proyectoId:o.proyectoId||''}});return}
+  if(k==='ondi'){b.disabled=true;try{await ondiTraer(arg)}finally{b.disabled=false}return}
+  if(k==='ofrecer'){const [cid,aid]=arg.split(':');const ac=aid&&D.actividades[aid];await eqOfrecer(cid,ac&&ac.equipos,aid);return}
+  if(k==='pfalla'){openSheet('ptk',null,{eq:arg});return}
+  }catch(x){handleErr(x)}},true);
+
+/* ---------- automatización «Garantías por vencer» (apagada de fábrica; crea un seguimiento para ofrecer el mantenimiento) ---------- */
+AUTO_DEF.garantia={on:false,dias:30};const EQA={corre:false,last:0};
+{const _ah=autoAjustesHtml;autoAjustesHtml=function(){let h=_ah();if(!h||!invOn())return h;const A=AUTODRAFT||autoCfg(),g=A.garantia||AUTO_DEF.garantia;
+  const fila=`<h4 class="aj-h4" style="margin:16px 0 6px">Equipos</h4><div class="auto-f"><label class="pub-tg"><input type="checkbox" data-autok="garantia"${g.on?' checked':''}><span><b>Garantías por vencer</b><small>Cuando a equipos de un cliente se les vence la garantía en estos días, quien lo atiende tiene el seguimiento para ofrecerle el mantenimiento, con el presupuesto armado en un toque.</small></span></label>${g.on?`<label class="auto-d"><input type="number" min="1" max="120" data-autod="garantia" value="${n0(g.dias)||30}" aria-label="días"> días</label>`:''}</div>`;
+  const k=h.indexOf('<div class="actions" style="justify-content:flex-end"><button class="btn ghost" data-pub="adescartar"'),k2=h.indexOf('<p class="hint" style="margin:10px 0 0">Cuentan desde'),i=k>=0?k:k2;return i>=0?h.slice(0,i)+fila+h.slice(i):h}}
+{const _al=autoLeerDraft;autoLeerDraft=function(){const A=_al();A.garantia={...AUTO_DEF.garantia,...(A.garantia||{})};return A}}
+{const _ac=autoCorrer;autoCorrer=async function(force){const r=await _ac.apply(this,arguments);
+  if(EQA.corre||mode!=='live'||readonly||!isBoss()||!ORG||!invOn())return r;if(!force&&Date.now()-EQA.last<9*60000)return r;
+  const A=autoCfg();if(!A.garantia||!A.garantia.on||!['actividades','equipos','oportunidades'].every(c=>liveCol(c).loaded))return r;
+  EQA.corre=true;EQA.last=Date.now();
+  try{const LG=autoLedger(),H=LG.hechos||{},ahora=Date.now(),hoy=today(),lim=addDays(hoy,n0(A.garantia.dias)||30),L={},nuevos=[],por={};
+    arr('equipos').forEach(e=>{if(e.estado==='retirado'||!e.clienteId||!e.garantiaHasta||e.garantiaHasta<hoy||e.garantiaHasta>lim)return;(por[e.clienteId]=por[e.clienteId]||[]).push(e)});
+    const ven=Object.keys(MEMBERS||{}).find(u=>(MEMBERS[u]||{}).role==='ventas');
+    for(const [cid,l] of Object.entries(por)){const f=l.map(e=>e.garantiaHasta).sort()[0],key='garantia-'+cid+'-'+f,aid='au-gar-'+cid+'-'+f.replace(/-/g,'');if(H[key]||D.actividades[aid])continue;L[key]=ahora;
+      const op=arr('oportunidades').filter(o=>o.clienteId===cid&&o.responsable).sort((a,b)=>n0(b.creado)-n0(a.creado))[0];
+      nuevos.push([aid,{tipo:'llamada',fecha:localISO(ahora).slice(0,16),hecha:false,creado:ahora,titulo:`Ofrecer mantenimiento a ${cliName(cid)||'el cliente'}: ${l.length===1?'1 equipo sale':l.length+' equipos salen'} de garantía el ${fdate(f)}`,clienteId:cid,responsable:(op&&op.responsable)||ven||ME||'',auto:'garantia',equipos:l.map(e=>e.id)}])}
+    for(const [aid,a] of nuevos.slice(0,30))await put('actividades',aid,a);
+    if(nuevos.length){const G=autoLedger();await put('config','autos',{...G,inicio:n0(G.inicio)||ahora,hechos:{...(G.hechos||{}),...L},at:ahora})}
+  }catch(e){console.error('garantías',e)}finally{EQA.corre=false}return r}}
+{const _sa=sheetAct;sheetAct=function(id,p){let h=_sa(id,p);const a=id&&D.actividades[id];if(!a||a.auto!=='garantia'||!a.clienteId)return h;
+  const box=`<div class="auto-box"><span class="hint">Lo creó la automatización «Garantías por vencer».</span><div class="actions">${canMoney()&&!a.hecha?`<button class="btn pri" data-eqa="ofrecer:${esc(a.clienteId)}:${esc(id)}">Ofrecer mantenimiento</button>`:''}<button class="btn" data-open="cli:${esc(a.clienteId)}">Ver los equipos del cliente</button></div></div>`;
+  const i=h.indexOf('<div class="grid">');return i>=0?h.slice(0,i)+box+h.slice(i):h}}
+
+document.head.insertAdjacentHTML('beforeend',`<style id="eq164">/* 1.64 · equipos del cliente: misma identidad (esquinas 8/12/16/pastilla, naranja solo para la acción principal) */
+.odot{margin-right:6px!important}.eq-ic{width:36px;height:36px;flex:none;border-radius:10px;display:grid;place-items:center;background:var(--surface-2);color:var(--muted);overflow:hidden}.eq-ic .ic{width:19px;height:19px}.eq-ic img{width:100%;height:100%;object-fit:cover}
+.eq-a{all:unset;cursor:pointer;display:block;min-width:0}.eq-a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}.eq-a b{font-weight:600}.eqf-b .eq-a{display:inline;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.eq-l{display:grid;gap:0}.eq-l .item{align-items:center;gap:12px}.eq-l .item.eq-ret{opacity:.6}.eq-it{align-items:flex-start!important}.eq-it .grow{display:grid;gap:3px;min-width:0}.eq-it .eqtags{justify-content:flex-start;margin-top:2px}.eq-it .muted{font-size:13px}.eq-it .code{font-size:12px}
+.eqf{display:flex;gap:14px;align-items:center;margin:0 0 14px}.eqf .eq-ic{width:56px;height:56px;border-radius:14px}.eqf .eq-ic .ic{width:26px;height:26px}
+.eqf-b{display:grid;gap:2px;min-width:0}.eqf-b b{font-size:17px;font-weight:650;letter-spacing:-.01em}.eqf-b span{color:var(--muted);font-size:13.5px}
+.eqts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 12px}
+.eqt{display:grid;gap:1px;padding:10px 12px 10px 26px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--line-2);position:relative;min-width:0}
+.eqt::before{content:"";position:absolute;left:11px;top:15px;width:8px;height:8px;border-radius:50%;background:var(--line)}
+.eqt.o::before{background:var(--ok)}.eqt.a::before{background:var(--warn)}.eqt.v::before{background:var(--bad)}
+.eqt span{font-size:11.5px;color:var(--muted);font-weight:600;letter-spacing:.02em;text-transform:uppercase}.eqt b{font-size:15px;font-weight:650}.eqt small{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.eq-acc{margin:0 0 6px}
+.eqh{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:0}
+.eqh li{display:grid;grid-template-columns:86px minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid var(--line-2);position:relative}.eqh li:first-child{border-top:0}
+.eqh time{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;padding-top:1px}
+.eqh li>div{display:grid;gap:2px;min-width:0;padding-left:14px;position:relative}.eqh li>div::before{content:"";position:absolute;left:0;top:6px;width:7px;height:7px;border-radius:50%;background:var(--line)}
+.eqh .k-rec>div::before{background:var(--bad)}.eqh .k-alta>div::before{background:var(--ok)}.eqh .k-mant>div::before{background:var(--accent)}
+.eqh span{font-size:13px;color:var(--muted)}.eqh .eqh-m{color:var(--ink)}
+.eqh-ph{display:flex;gap:6px;margin-top:4px;align-items:center}.eqh-ph img{width:52px;height:52px;border-radius:8px;object-fit:cover;cursor:zoom-in}.eqh-ph em{font-style:normal;font-size:12px;color:var(--muted)}
+.eq-of,.eq-ondi,.eq-tk{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px;border-radius:12px;margin:0 0 10px;box-shadow:inset 0 0 0 1px var(--line-2)}
+.eq-of{background:color-mix(in srgb,var(--accent) 7%,transparent)}.eq-of .grow,.eq-ondi .grow,.eq-tk .grow{flex:1;min-width:180px;display:grid;gap:2px}.eq-of span,.eq-ondi span,.eq-tk .grow span{font-size:13px;color:var(--muted)}.eq-ondi em{font-style:normal;color:var(--bad);font-weight:600}
+.eq-ondi>.ic{width:20px;height:20px;color:var(--accent);flex:none}
+.odot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--line);margin-right:2px;vertical-align:middle}.odot.ok{background:var(--ok)}.odot.mal{background:var(--bad)}.odot.aten{background:var(--warn)}
+.eq-jb{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.eq-jb select{flex:1;min-width:200px}
+.eqa{margin-top:12px;padding:12px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--line-2);display:grid;gap:10px}
+.eqa-r{display:grid;grid-template-columns:22px minmax(130px,1fr) minmax(90px,.8fr) minmax(90px,.8fr) minmax(150px,1.2fr) minmax(100px,1fr) auto;grid-template-areas:"n t ma mo s u f";gap:6px;align-items:center}
+.eqa-n{grid-area:n}.eqa-t{grid-area:t;min-width:0}.eqa-t>*{width:100%}.eqa-ma{grid-area:ma;min-width:0}.eqa-mo{grid-area:mo;min-width:0}.eqa-r .eq-ser{grid-area:s}.eqa-u{grid-area:u;min-width:0}.eqa-f{grid-area:f}
+.eqa-r+.eqa-r{padding-top:8px;border-top:1px solid var(--line-2)}
+.eqa-n{font-size:12px;color:var(--muted);text-align:center;font-variant-numeric:tabular-nums}.eqa-f{display:flex;gap:4px;align-items:center}.eqa-f img{width:34px;height:34px;border-radius:8px;object-fit:cover}
+.eq-ser{display:flex;gap:6px;align-items:center;min-width:0}.eq-ser input{flex:1;min-width:0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.02em}
+.eq-fot{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:10px 0 0}.eq-fot img{width:72px;height:72px;border-radius:12px;object-fit:cover;cursor:zoom-in}
+.eq-fq summary{cursor:pointer;font-weight:600}.eq-fqg{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px 12px;margin-top:10px}
+.peq-l{display:grid;gap:8px}.peq{border-radius:12px;box-shadow:inset 0 0 0 1px var(--line-2);background:var(--surface)}
+.peq summary{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;cursor:pointer;list-style:none}.peq summary::-webkit-details-marker{display:none}.peq summary .grow{flex:1;min-width:0;display:grid;gap:2px}.peq summary .muted{font-size:13px}.peq summary .eqtags{justify-content:flex-start;margin-top:2px}.peq{min-width:0}
+.peq-b{padding:0 14px 14px;display:grid;gap:10px}.peq-d{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.peq-d div{display:grid;gap:1px}.peq-d span{font-size:12px;color:var(--muted)}.peq-d b{font-weight:600;font-size:14px}
+@media (max-width:899px){.eqa-r{grid-template-columns:22px minmax(0,1fr) minmax(0,1fr);grid-template-areas:"n t t" ". ma mo" ". s s" ". u f"}.eqa-r .eqa-f{justify-content:flex-end}
+  .eqh li{grid-template-columns:1fr;gap:2px}.eqh time{padding-left:14px}.eq-of .btn,.eq-ondi .btn{flex:1}}
+</style>`);
+window.__eq164={eqHist,eqRep,eqState,eqProx,eqFreq,ondiPlan,ondiTraer,ondiCarga,OND,eqOfrecibles,eqOfrecer,jEqHtml,infRepite};   // para las pruebas
+/* === fin 1.64 === */
 /* === 1.61 · Informes de servicio, de obra y de reclamo · Reportes › Operación (Christian 17/12 07:08: «cómo mejorar los reportes de cada servis obra o reclamo»)
    Lo que más piden contra Jobber, Housecall Pro y ServiceTitan: informes armados solos, prolijos y que cada empresa elija qué lleva cada uno.
    1) Servicio (ticket o visita): pedido, cronología con horas, quién fue (técnico, cuadrilla o tercerizada), tiempos, lista de control, materiales,
@@ -15467,8 +15757,9 @@ function infSla(t,l){const s=infCfg().sla[tkPrio(t)]||INF_SLA[4],c=n0(t.creado),
 const INF_REC=['reclamo','emergencia'];
 const infEsRec=t=>!!t&&(INF_REC.includes(t.tipo)||!!t.cierre);
 const infNorm=s=>qn(String(s||'').replace(/[,.].*$/,'')).trim();
-function infRepite(t){if(!t)return[];const c=n0(t.creado)||Date.now(),eq=t.equipoId,lu=infNorm(t.obra);
-  return arr('tickets').filter(x=>x.id!==t.id&&infEsRec(x)&&Math.abs(c-n0(x.creado))<=90*864e5&&((t.clienteId&&x.clienteId===t.clienteId)||(eq&&x.equipoId===eq)||(lu&&infNorm(x.obra)===lu))).sort((a,b)=>n0(b.creado)-n0(a.creado))}
+/* 1.64: si el reclamo tiene el equipo, «se repite» es de ese equipo (y del que reemplazó), no de cualquier cosa del cliente */
+function infRepite(t){if(!t)return[];const c=n0(t.creado)||Date.now(),eq=t.equipoId&&D.equipos&&D.equipos[t.equipoId]?eqCadena(t.equipoId):null,lu=infNorm(t.obra);
+  return arr('tickets').filter(x=>x.id!==t.id&&infEsRec(x)&&Math.abs(c-n0(x.creado))<=90*864e5&&(eq?eq.includes(x.equipoId):((t.clienteId&&x.clienteId===t.clienteId)||(lu&&infNorm(x.obra)===lu)))).sort((a,b)=>n0(b.creado)-n0(a.creado))}
 /* las fotos de antes y de después: por la hora en que se sacaron, contra la llegada y la salida de la visita */
 function infFotos(l){const o={antes:[],despues:[],otras:[]};l.forEach(j=>{const a=infMs(j.fecha,j.llegada),b=infMs(j.fecha,j.salida),m=a&&b?a+(b-a)/2:0;
   (j.fotos||[]).forEach(f=>{const x={id:f.id,at:n0(f.at),j};if(f.momento==='antes'||(!f.momento&&m&&x.at&&x.at<m))o.antes.push(x);else if(f.momento==='despues'||(!f.momento&&m&&x.at))o.despues.push(x);else o.otras.push(x)})});return o}
@@ -15566,7 +15857,7 @@ async function pdfObra(pid,o){const S=infCfg().obra,ver=o.ver,fin=o.tipo==='fina
   infPie(d,ver);return pdfBytes(d)}
 /* ---------- 3) reclamo ---------- */
 async function pdfReclamo(t,o){const S=infCfg().reclamo,ver=o.ver,l=infJobs(t),c=D.clientes[t.clienteId]||{},d=pdfNew();pdfPage(d);const s=infSla(t,l),q=infQuien(l,t),eq=t.equipoId&&D.equipos&&D.equipos[t.equipoId],ci=t.cierre||{};
-  await infCabeza(d,'Informe de reclamo',t.numero||'',dISO(new Date(n0(t.creado)||Date.now())),[PRN[s.p]||''],t.titulo||'Reclamo',c,[[c.contacto,c.telefono].filter(Boolean).join('  ·  '),t.obra?'Lugar: '+t.obra:'',eq?'Equipo: '+eqName(eq)+(eq.ubicacion?' · '+eq.ubicacion:''):'']);
+  await infCabeza(d,'Informe de reclamo',t.numero||'',dISO(new Date(n0(t.creado)||Date.now())),[PRN[s.p]||''],t.titulo||'Reclamo',c,[[c.contacto,c.telefono].filter(Boolean).join('  ·  '),t.obra?'Lugar: '+t.obra:'',eq?'Equipo: '+eqName(eq)+(eq.serie?' · serie '+eq.serie:'')+(eq.ubicacion?' · '+eq.ubicacion:''):'',eq&&eqGar(eq)?eqGar(eq).l+' · '+eqGar(eq).s.toLowerCase():'']);
   const ok=v=>v===true?'bien':v===false?'mal':'';
   infTiles(d,[['Entró',n0(t.creado)?fdate(dISO(new Date(n0(t.creado))))+' '+infHs(n0(t.creado)):'—'],['Respuesta',s.rh!=null?infDur(s.rh):'Sin responder',ok(s.rOk)||'plazo '+infDur(s.pr)],['Solución',s.zh!=null?infDur(s.zh):'Abierto',ok(s.zOk)||'plazo '+infDur(s.ps)],['Estado',TKEK[t.estado||'nuevo']]]);
   if(S.detalle){const tx=htmlToPlain(t.descripcion||'').trim()||t.mensaje||'';if(tx){infH2(d,'Qué reclamó');pdfPara(d,tx,{size:10})}}
@@ -15576,8 +15867,9 @@ async function pdfReclamo(t,o){const S=infCfg().reclamo,ver=o.ver,l=infJobs(t),c
   if(S.causa){const so=(ci.solucion||'').trim()||l.map(j=>(j.informe||'').trim()).filter(Boolean).pop()||'';if(ci.causa||so){infH2(d,'Causa y solución');fxGrilla(d,[...(ci.causa?[['Causa',ci.causa==='otra'&&ci.causaTxt?ci.causaTxt:infCausa(ci.causa)]]:[])]);if(so){pdfK(d,'Solución',{gap:2});pdfPara(d,so,{size:10})}}}
   if(S.equipo&&(q.txt||l.length)){infH2(d,tkOpen(t)?'Quién lo atiende':'Quién lo resolvió');fxGrilla(d,[...(q.ter.length?[['Hecho por',q.ter.join(', ')]]:[]),...(q.cua.length?[['Cuadrilla',q.cua.join(', ')]]:[]),...(q.tecN.length?[['Técnicos',q.tecN.join(', ')]]:[])]);
     if(l.length)pdfTable(d,[{t:'Visita',w:.22},{t:'Qué se hizo',w:.6},{t:'En el lugar',w:.18,align:'right'}],l.map(j=>[fdate(j.fecha)+(j.hora?' '+j.hora:''),j.titulo||'Visita',infLugar(j)?fmtH(infLugar(j)):'—']))}
-  if(S.repite){const r=infRepite(t);infH2(d,'Si se repite');if(!r.length)pdfPara(d,'Es el único reclamo de este cliente, equipo o lugar en los últimos 90 días.',{size:10});
-    else{pdfPara(d,`Hubo ${pl(r.length,'reclamo más','reclamos más')} del mismo cliente, equipo o lugar en los últimos 90 días.`,{size:10,bold:true,gap:4});
+  if(S.repite){const r=infRepite(t);infH2(d,'Si se repite');if(eq){const h=eqHist(t.equipoId),nv=h.filter(x=>x.k==='visita').length,nr=h.filter(x=>x.k==='rec').length;pdfPara(d,[eq.instalado?'Instalado el '+fdateL(eq.instalado):'',pl(nv,'visita','visitas'),pl(nr,'reclamo en total','reclamos en total'),eq.ultMant?'último mantenimiento el '+fdateL(eq.ultMant):''].filter(Boolean).join(' · ')+'.',{size:9.5,color:d.muted,gap:4})}
+    if(!r.length)pdfPara(d,eq?'Es el único reclamo de este equipo en los últimos 90 días.':'Es el único reclamo de este cliente, equipo o lugar en los últimos 90 días.',{size:10});
+    else{pdfPara(d,eq?`Este equipo tuvo ${pl(r.length,'reclamo más','reclamos más')} en los últimos 90 días: la falla se repite.`:`Hubo ${pl(r.length,'reclamo más','reclamos más')} del mismo cliente, equipo o lugar en los últimos 90 días.`,{size:10,bold:true,gap:4});
       pdfTable(d,[{t:'Número',w:.14},{t:'Fecha',w:.14},{t:'Reclamo',w:.44},{t:'Causa',w:.28}],r.slice(0,8).map(x=>[x.numero||'',fdate(dISO(new Date(n0(x.creado)))),x.titulo||'',x.cierre&&x.cierre.causa?infCausa(x.cierre.causa):'—']))}}
   if(S.conformidad){infH2(d,'Conformidad del cliente');const e=l.map(j=>j.encuesta).filter(e=>e&&e.n).pop(),fj=l.filter(j=>j.firma&&j.firma.id).pop();
     pdfPara(d,ci.conforme==='si'?'El cliente quedó conforme.':ci.conforme==='no'?'El cliente no quedó conforme.':'Sin respuesta del cliente todavía.',{size:10,bold:true,gap:4});
