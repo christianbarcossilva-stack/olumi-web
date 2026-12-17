@@ -14,6 +14,13 @@
    Ondi Scanner (17/12), pasado acá para que lo use toda la familia.
    Aviso «utdl:descarga» (17/12): al tocar cualquier enlace de descarga, el bloque [data-descargas] dispara ese evento (burbujea) con
    detail = { programa, so, url, archivo, placa } para que cada página le ponga su toque (animación, pasos, lo que sea) sin tocar esto.
+   data-despues (17/12): después de tocar Descargar, la placa (o el botón) se abre en una hoja de vidrio: «Se está bajando», «Bajarlo de nuevo»,
+   los pasos de la primera vez para ese sistema y ese archivo, dibujados (los dibujos toman las palabras de cada paso, así quedan en el idioma de
+   la persona), y la versión con su fecha y la huella SHA-256 para copiar. El valor es la espera en ms antes de abrirla (data-despues="600"), por si
+   la página hace su toque antes. Si la página cancela el aviso (e.preventDefault() en «utdl:descarga»), la hoja no sale. La hoja se viste sola con
+   la letra y el acento del bloque; para más: --dl-hoja-r (redondeo), --dl-hoja-fondo (fondo del vidrio), --dl-ft (letra del texto).
+   La huella: campo sha256 del archivo, o «sumas» (un sha256.txt del sitio, como el que deja sha256sum al armar), o la que calcula GitHub para
+   cada archivo de las releases (se pregunta a su API al abrir la hoja). Si no hay, no se muestra: nunca se inventa.
    Para probar otro sistema: ?so=win | mac | mac-intel | linux | movil en la dirección de la página.
    Un archivo nuevo = una línea en CAT (con su tamaño en MB). Un programa sin archivos muestra cómo pedirlo, sin botones de descarga. */
 (() => {
@@ -22,6 +29,7 @@
   const INT = '/ondi/integrador/descargas/', SCN = '/ondi/scanner/descargas/';
 
   // so: win · mac (chip: apple | intel) · linux (arq: x64 | arm64). tipo: instalador | dmg | zip | exe | app | deb | tgz. alt: versión portátil, va aparte.
+  // Opcionales por archivo: sha256 (la huella, si no sale de «sumas» ni de GitHub) y fecha (AAAA-MM-DD, si no hay version.json).
   const CAT = {
     olumi: {
       nombre: 'Olumi', icono: '/olumi/app/icono-180.png', version: '1.15.0', pagina: '/olumi/#descargas', web: '/olumi/app/',
@@ -60,7 +68,7 @@
       celular: { es: 'En el celular, Ondi se usa desde el navegador: abrilo y agregalo a la pantalla de inicio.', en: 'On your phone, use Ondi in the browser: open it and add it to your home screen.', pt: 'No celular, use o Ondi pelo navegador: abra e adicione à tela de início.' },
     },
     scanner: {
-      nombre: 'Ondi Scanner', icono: '/ondi/icono.svg', version: '1.4.0', verJson: SCN + 'version.json', pagina: '/ondi/scanner/',
+      nombre: 'Ondi Scanner', icono: '/ondi/icono.svg', version: '1.4.0', verJson: SCN + 'version.json', sumas: SCN + 'sha256.txt', pagina: '/ondi/scanner/',
       que: { es: 'Escáner de red gratis', en: 'Free network scanner', pt: 'Scanner de rede grátis' },
       archivos: [
         { so: 'win', tipo: 'exe', url: SCN + 'OndiScanner.exe', mb: 16.6 },
@@ -73,7 +81,7 @@
       celularEnlace: '/ondi/scanner/#celular',
     },
     camaras: {
-      nombre: 'Ondi Cámaras', icono: '/ondi/herr/camaras/icono.svg', version: '1.4.0', verJson: SCN + 'version.json', pagina: '/ondi/camaras/', web: '/ondi/herr/camaras/',
+      nombre: 'Ondi Cámaras', icono: '/ondi/herr/camaras/icono.svg', version: '1.4.0', verJson: SCN + 'version.json', sumas: SCN + 'sha256.txt', pagina: '/ondi/camaras/', web: '/ondi/herr/camaras/',
       que: { es: 'Diseño de CCTV con cobertura DORI y vista 3D', en: 'CCTV design with DORI coverage and 3D view', pt: 'Projeto de CFTV com cobertura DORI e vista 3D' },
       archivos: [
         { so: 'win', tipo: 'exe', url: SCN + 'OndiCamaras.exe', mb: 16.6 },
@@ -85,7 +93,7 @@
       celular: { es: 'En el teléfono o la tablet, Ondi Cámaras se usa en el navegador: es la misma herramienta.', en: 'On a phone or tablet, use Ondi Cameras in the browser: it is the same tool.', pt: 'No celular ou tablet, use o Ondi Câmeras no navegador: é a mesma ferramenta.' },
     },
     wifi: {
-      nombre: 'Ondi Wifi', icono: '/ondi/herr/wifi/icono.svg', version: '1.4.0', verJson: SCN + 'version.json', pagina: '/ondi/wifi/', web: '/ondi/herr/wifi/',
+      nombre: 'Ondi Wifi', icono: '/ondi/herr/wifi/icono.svg', version: '1.4.0', verJson: SCN + 'version.json', sumas: SCN + 'sha256.txt', pagina: '/ondi/wifi/', web: '/ondi/herr/wifi/',
       que: { es: 'Predecir y medir el wifi sobre el plano', en: 'Predict and measure Wi-Fi on the floor plan', pt: 'Prever e medir o Wi-Fi sobre a planta' },
       archivos: [
         { so: 'win', tipo: 'exe', url: SCN + 'OndiWifi.exe', mb: 16.6 },
@@ -97,7 +105,7 @@
       celular: { es: 'Para medir el wifi caminando hace falta la compu. En el teléfono o la tablet podés dibujar el plano y ver lo predicho en el navegador.', en: 'Measuring Wi-Fi while walking needs a computer. On a phone or tablet you can draw the plan and see the prediction in the browser.', pt: 'Para medir o Wi-Fi caminhando é preciso o computador. No celular ou tablet você pode desenhar a planta e ver a previsão no navegador.' },
     },
     integrador: {
-      nombre: 'Ondi Integrador', icono: '/ondi/icono.svg', version: '1.3.0', verJson: INT + 'version.json', pagina: '/ondi/integrador/',
+      nombre: 'Ondi Integrador', icono: '/ondi/icono.svg', version: '1.3.0', verJson: INT + 'version.json', sumas: INT + 'sha256.txt', pagina: '/ondi/integrador/',
       que: { es: 'Revisa los equipos del cliente y reporta a Ondi', en: 'Checks the customer’s devices and reports to Ondi', pt: 'Verifica os equipamentos do cliente e reporta ao Ondi' },
       archivos: [
         { so: 'win', tipo: 'prog', url: INT + 'ondi-integrador.exe', mb: 6.6 },
@@ -156,6 +164,9 @@
       p_scn_linux: ['Descomprimí el archivo (doble clic, o en la terminal <code>tar xzf {f}</code>).', 'Entrá a la carpeta <b>OndiScanner</b> y abrí <b>OndiScanner</b>: se abre en el navegador.', 'Para tenerlo en el menú de aplicaciones: <code>./agregar-al-menu.sh</code> (sin administrador).'],
       p_int_linux: ['En la máquina: <code>tar xzf {f}</code>', '<code>sudo ./ondi-integrador enlazar CÓDIGO</code> y después <code>sudo ./ondi-integrador instalar</code> (el código lo da Ondi, en el predio → Integrador).'],
       pedirT: 'Hoy no hay un instalador para bajar', pedirP: '{p} se instala en un servidor de tu empresa o de tu instaladora, y la instalación la hacemos nosotros. Pedila y coordinamos.',
+      h_baja: 'Se está bajando {p}', h_donde: 'Lo vas a ver en las descargas del navegador, arriba a la derecha.', h_no: '¿No arrancó?', h_otra: 'Bajarlo de nuevo', cerrar: 'Cerrar',
+      h_ver: 'Versión {v}', h_verF: 'Versión {v}, del {d}', h_sha: 'Huella SHA-256', h_copiar: 'Copiar', h_copiada: 'Copiada', h_comp: 'Para comprobarla:', apps: 'Aplicaciones', h_prop: 'Propiedades', h_win: 'Windows protegió su PC',
+      h_linux_tgz: ['Descomprimí el archivo con doble clic, o en la terminal: <code>tar xzf {f}</code>', 'Si el programa no arranca con doble clic, dale permiso una vez: clic derecho → <b>Propiedades</b> → <b>Permitir ejecutar el archivo como un programa</b>.', 'Abrilo. No se instala nada: para sacarlo, borrás la carpeta.'],
       pedir: 'Pedir la instalación', firma: 'Todavía sin firma digital de Microsoft ni de Apple: la primera vez piden confirmar.',
     },
     en: {
@@ -185,6 +196,9 @@
       p_scn_linux: ['Extract the file (double click, or <code>tar xzf {f}</code> in a terminal).', 'Open the <b>OndiScanner</b> folder and run <b>OndiScanner</b>: it opens in your browser.', 'To add it to the applications menu: <code>./agregar-al-menu.sh</code> (no administrator needed).'],
       p_int_linux: ['On the machine: <code>tar xzf {f}</code>', '<code>sudo ./ondi-integrador enlazar CODE</code> and then <code>sudo ./ondi-integrador instalar</code> (Ondi gives you the code, in the site → Integrator).'],
       pedirT: 'There is no installer to download yet', pedirP: '{p} is installed on a server of your company or your installer, and we do the installation. Ask for it and we’ll set it up.',
+      h_baja: 'Downloading {p}', h_donde: 'You’ll find it in your browser’s downloads, top right.', h_no: 'Didn’t start?', h_otra: 'Download it again', cerrar: 'Close',
+      h_ver: 'Version {v}', h_verF: 'Version {v}, released {d}', h_sha: 'SHA-256 checksum', h_copiar: 'Copy', h_copiada: 'Copied', h_comp: 'To check it:', apps: 'Applications', h_prop: 'Properties', h_win: 'Windows protected your PC',
+      h_linux_tgz: ['Extract the file with a double click, or in a terminal: <code>tar xzf {f}</code>', 'If the program doesn’t start with a double click, allow it once: right-click → <b>Properties</b> → <b>Allow executing file as program</b>.', 'Open it. Nothing gets installed: to remove it, delete the folder.'],
       pedir: 'Request the installation', firma: 'Not digitally signed by Microsoft or Apple yet: the first time they ask you to confirm.',
     },
     pt: {
@@ -214,6 +228,9 @@
       p_scn_linux: ['Descompacte o arquivo (dois cliques, ou no terminal <code>tar xzf {f}</code>).', 'Entre na pasta <b>OndiScanner</b> e abra <b>OndiScanner</b>: ele abre no navegador.', 'Para tê-lo no menu de aplicativos: <code>./agregar-al-menu.sh</code> (sem administrador).'],
       p_int_linux: ['Na máquina: <code>tar xzf {f}</code>', '<code>sudo ./ondi-integrador enlazar CÓDIGO</code> e depois <code>sudo ./ondi-integrador instalar</code> (o código está no Ondi, no local → Integrador).'],
       pedirT: 'Ainda não há instalador para baixar', pedirP: '{p} é instalado num servidor da sua empresa ou da sua instaladora, e a instalação fazemos nós. Peça e combinamos.',
+      h_baja: 'Baixando {p}', h_donde: 'Ele aparece nos downloads do navegador, no canto superior direito.', h_no: 'Não começou?', h_otra: 'Baixar de novo', cerrar: 'Fechar',
+      h_ver: 'Versão {v}', h_verF: 'Versão {v}, de {d}', h_sha: 'Hash SHA-256', h_copiar: 'Copiar', h_copiada: 'Copiado', h_comp: 'Para conferir:', apps: 'Aplicativos', h_prop: 'Propriedades', h_win: 'O Windows protegeu o computador',
+      h_linux_tgz: ['Descompacte o arquivo com dois cliques, ou no terminal: <code>tar xzf {f}</code>', 'Se o programa não abrir com dois cliques, permita uma vez: clique direito → <b>Propriedades</b> → <b>Permitir execução do arquivo como programa</b>.', 'Abra. Nada é instalado: para remover, apague a pasta.'],
       pedir: 'Pedir a instalação', firma: 'Ainda sem assinatura digital da Microsoft ou da Apple: na primeira vez pedem confirmação.',
     },
   };
@@ -370,10 +387,10 @@
     if (a.pronto) return `<span class="utdl-btn chico" aria-disabled="true">${icono(a)}<span><b>${esc(nombreSO(a))}</b><small>${esc(tx('pronto'))}</small></span></span>`;
     return `<a class="utdl-btn${pri ? ' pri' : ' chico'}" href="${esc(a.url)}"${mismo ? ` download="${esc(nombreArchivo(a.url))}"` : ''} data-dl-so="${a.so}${a.chip ? '-' + a.chip : ''}${a.arq ? '-' + a.arq : ''}">${icono(a)}<span><b>${esc(pri ? tx('bajar', { so: nombreSO(a) }) : nombreSO(a))}</b><small>${meta(p, a)}</small></span></a>`;
   }
-  function pasos(p, a) {
-    const k = (p.pasos && p.pasos[a.so]) || (a.so === 'win' ? (a.tipo === 'instalador' ? 'p_win_inst' : a.tipo === 'zip' ? 'p_win_zip' : 'p_win_exe')
+  const clave = (p, a) => (p.pasos && p.pasos[a.so]) || (a.so === 'win' ? (a.tipo === 'instalador' ? 'p_win_inst' : a.tipo === 'zip' ? 'p_win_zip' : 'p_win_exe')
       : a.so === 'mac' ? (a.tipo === 'dmg' ? 'p_mac_dmg' : a.tipo === 'app' ? 'p_mac_app' : 'p_mac_zip') : a.so === 'linux' ? (a.tipo === 'deb' ? 'p_linux_deb' : 'p_linux_tgz') : '');
-    const L = k && tx(k); if (!L) return '';
+  function pasos(p, a) {
+    const k = clave(p, a), L = k && tx(k); if (!L) return '';
     return `<details class="utdl-pasos"><summary>${esc(tx('pasos'))} · ${esc(nombreSO(a))}</summary><ol>${L.map(x => `<li>${fill(x, { p: esc(p.nombre), f: esc(nombreArchivo(a.url || '')) })}</li>`).join('')}</ol></details>`;
   }
   function cabecera(p, el) {
@@ -460,9 +477,12 @@
     m.hidden = false; b.setAttribute('aria-expanded', 'true');
   }
   document.addEventListener('click', e => {
-    const dl = e.target.closest && e.target.closest('[data-descargas] a[href][download], [data-descargas] .utdl-acc a[href]');
-    if (dl) { const b = dl.closest('[data-descargas]'), u = dl.getAttribute('href');
-      b.dispatchEvent(new CustomEvent('utdl:descarga', { bubbles: true, detail: { programa: b.dataset.descargas, so: dl.dataset.dlSo || (dl.closest('.utdl-placa') || {}).dataset?.so || '', url: u, archivo: nombreArchivo(u), placa: dl.closest('.utdl-placa') } })); }
+    // con data-despues cuenta cualquier enlace a un archivo del catálogo (también los portátiles); si la página cancela el aviso, no sale la hoja
+    const dl = e.target.closest && e.target.closest('[data-descargas] a[href]'), b = dl && dl.closest('[data-descargas]'), u = dl && dl.getAttribute('href');
+    const arch = b && b.hasAttribute('data-despues') && CAT[b.dataset.descargas] && CAT[b.dataset.descargas].archivos.find(a => a.url === u);
+    if (dl && (arch || dl.matches('[download], .utdl-acc a'))) {
+      const ok = b.dispatchEvent(new CustomEvent('utdl:descarga', { bubbles: true, cancelable: true, detail: { programa: b.dataset.descargas, so: dl.dataset.dlSo || (dl.closest('.utdl-placa') || {}).dataset?.so || '', url: u, archivo: nombreArchivo(u), placa: dl.closest('.utdl-placa') } }));
+      if (ok && arch) setTimeout(() => despues(b, CAT[b.dataset.descargas], arch, dl), parseInt(b.dataset.despues, 10) || 0); }
     const v = e.target.closest && e.target.closest('[data-dl-var]');
     if (v) { const pl = v.closest('.utdl-placa'), a = pl.querySelector('.utdl-acc a'), mb = pl.querySelector('.utdl-mb'), u = v.dataset.dlVar;
       v.parentNode.querySelectorAll('button').forEach(o => o.setAttribute('aria-checked', o === v)); a.href = u; if (a.hasAttribute('download')) a.download = nombreArchivo(u); if (mb && v.dataset.mb) mb.textContent = v.dataset.mb; return; }
@@ -473,11 +493,190 @@
     else { const u = t.getAttribute('data-dl-copiar'); (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => { t.querySelector('b').textContent = tx('copiado'); }, () => { window.prompt(tx('copiar'), u); }); }
   });
 
+  // ── después de tocar Descargar (data-despues): la placa se abre en una hoja de vidrio con lo que sigue ──
+  // Los dibujos son esquemas propios (no capturas): cada uno marca con el acento lo que hay que tocar y lo rotula con las palabras en negrita del
+  // paso (o su comando), así el dibujo y el texto dicen siempre lo mismo, en el idioma de la persona.
+  const IL = { p_win_inst: ['smart', 'asist', 'listo'], p_win_zip: ['menu', 'smart'], p_win_exe: ['archivo', 'smart'], p_int_win: ['codigo', 'menu', 'smart'], p_kl_win: ['smart', 'asist', 'nav'],
+    p_mac_dmg: ['arrastrar', 'aviso', 'ajustes'], p_mac_app: ['arrastrar', 'aviso', 'ajustes'], p_mac_zip: ['instalar', 'abrir'], p_kl_mac: ['aviso', 'asist', 'nav'], p_int_mac: ['codigo', 'instalar', 'ajustes'],
+    p_linux_deb: ['paquete', 'listo'], h_linux_tgz: ['term', 'permiso', 'listo'], p_scn_linux: ['term', 'carpeta', 'term'], p_kl_linux: ['term', 'term', 'nav'], p_int_linux: ['term', 'term'] };
+  const dec = s => { const t = document.createElement('textarea'); t.innerHTML = String(s).replace(/<[^>]+>/g, ''); return t.value; };
+  const R = (x, y, w, h, r, c) => `<rect class="${c}" x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}"/>`;
+  const ancho = (s, k) => s.length * (k || 4.7);
+  const TX = (x, y, s, c, max, mid) => { s = dec(s); const w = ancho(s, /m/.test(c) ? 4.85 : /b/.test(c) ? 5.6 : 4.7);
+    return `<text class="${c}" x="${x}" y="${y}"${mid ? ' text-anchor="middle"' : ''}${max && w > max ? ` textLength="${max}" lengthAdjust="spacingAndGlyphs"` : ''}>${esc(s)}</text>`; };
+  const BTN = (x, y, h, s, c, min) => { const w = Math.max(min || 40, Math.min(ancho(dec(s)) + 18, 196)); return [w, R(x, y, w, h, 4.5, c) + TX(x + w / 2, y + h / 2 + 3, s, 't', w - 12, 1)]; };
+  const CUR = (x, y) => `<path class="cur" d="M${x} ${y}v13.5l3.4-3.2 2.4 5.2 2.2-1-2.4-5h4.6z"/>`;
+  const NB = (x, y, n) => `<circle class="nb" cx="${x}" cy="${y}" r="6.5"/><text class="nbt" x="${x}" y="${y + 2.9}" text-anchor="middle">${n}</text>`;
+  const IMG = (c, x, y, s) => `<image href="${esc(c.icono)}" x="${x}" y="${y}" width="${s}" height="${s}"/>`;
+  const DOC = (x, y, t) => `<path class="w2" d="M${x} ${y}h22l10 10v32H${x}z"/><path class="l" d="M${x + 22} ${y}v10h10"/>${t ? TX(x + 16, y + 34, t, 'ts m', 28, 1) : ''}`;
+  const DIB = {
+    archivo: c => R(8, 8, 224, 124, 9, 'w') + R(18, 14, 34, 8, 4, 'l') + R(64, 12, 120, 12, 6, 'l') + `<circle class="hl pul" cx="208" cy="18" r="8"/><path class="ac" d="M208 13.5v8m-3.2-3.2 3.2 3.2 3.2-3.2"/>`
+      + R(90, 32, 136, 52, 8, 'w2') + R(96, 38, 124, 40, 6, 'hl') + `<path class="w2" d="M104 45h13l6 6v20h-19z"/>` + TX(130, 55, c.f, 'tb', 86) + TX(130, 68, c.mb, 'tm') + CUR(186, 64)
+      + R(20, 98, 64, 6, 3, 'l') + R(20, 110, 110, 6, 3, 'l'),
+    smart: c => { const [w, b] = BTN(0, 0, 18, c.b[c.b.length - 1] || '', 'hl pul'), x = 162 - w;
+      return R(14, 10, 212, 120, 6, 'w2') + TX(26, 32, tx('h_win'), 'tb', 188) + R(26, 42, 168, 5, 2.5, 'l') + R(26, 52, 132, 5, 2.5, 'l')
+        + R(22, 63, ancho(dec(c.b[c.b.length - 2] || '')) + 10, 15, 4, 'hl') + TX(27, 74, c.b[c.b.length - 2] || '', 't u', 150) + NB(ancho(dec(c.b[c.b.length - 2] || '')) + 40, 70, 1)
+        + `<g transform="translate(${Math.max(20, x)} 104)">${b}</g>` + R(168, 104, 48, 18, 4.5, 'l') + NB(Math.max(20, x), 104, 2); },
+    asist: c => R(20, 12, 200, 116, 8, 'w2') + IMG(c, 34, 26, 26) + TX(68, 38, c.p, 'tb', 130) + R(68, 45, 76, 5, 2.5, 'l')
+      + R(34, 72, 172, 8, 4, 'l') + R(34, 72, 118, 8, 4, 'hf') + R(34, 90, 112, 5, 2.5, 'l') + R(152, 104, 54, 16, 4.5, 'hl pul'),
+    listo: c => R(30, 8, 180, 124, 11, 'w2') + [0, 1, 2, 3].map(i => [0, 1].map(j => (i === 1 && j === 0) ? '' : R(50 + i * 38, 22 + j * 58, 26, 26, 7, 'l')).join('')).join('')
+      + R(83, 17, 36, 36, 9, 'hl pul') + IMG(c, 88, 22, 26) + TX(101, 66, c.p, 'ts', 80, 1),
+    menu: c => { const it = c.b[c.b.length - 1] || ''; return DOC(28, 40, /\.zip/i.test(c.f) ? '.zip' : '.exe') + CUR(52, 70) + R(92, 18, 134, 104, 7, 'w2')
+      + R(104, 30, 70, 5, 2.5, 'l') + R(104, 44, 92, 5, 2.5, 'l') + R(97, 56, 124, 17, 4.5, 'hl pul') + TX(104, 67.5, it, 't', 110) + R(104, 84, 60, 5, 2.5, 'l') + R(104, 98, 84, 5, 2.5, 'l') + R(104, 110, 50, 5, 2.5, 'l'); },
+    abrir: c => IMG(c, 30, 44, 40) + CUR(58, 74) + R(92, 22, 134, 92, 7, 'w2') + R(97, 30, 124, 17, 4.5, 'hl pul') + TX(104, 41.5, c.b[0] || '', 't', 110)
+      + R(104, 58, 82, 5, 2.5, 'l') + R(104, 72, 64, 5, 2.5, 'l') + R(104, 86, 96, 5, 2.5, 'l') + R(104, 100, 54, 5, 2.5, 'l'),
+    arrastrar: c => R(10, 12, 220, 116, 9, 'w2') + R(10, 12, 220, 20, 9, 'w') + IMG(c, 40, 46, 44) + TX(62, 108, c.p, 'ts', 90, 1)
+      + `<path class="hl pul" d="M154 54q0-5 5-5h13l5 5h22q5 0 5 5v30q0 5-5 5h-40q-5 0-5-5z"/>` + TX(179, 108, tx('apps'), 'ts', 80, 1)
+      + `<path class="fl" d="M92 66q28-18 52-2"/><path class="ac" d="M139 58.5l6 6.2-8.4 1.8"/>` + CUR(72, 78),
+    aviso: c => R(58, 6, 124, 128, 13, 'w2') + IMG(c, 107, 16, 26) + R(80, 50, 80, 6, 3, 'l') + R(86, 62, 68, 4, 2, 'l') + R(92, 70, 56, 4, 2, 'l')
+      + BTN(72, 86, 17, c.b[0] || '', 'hl pul', 96)[1] + R(72, 108, 96, 17, 5, 'l'),
+    ajustes: c => { const [w, b] = BTN(0, 0, 17, c.b[c.b.length - 1] || '', 'hl pul'), x = Math.max(104, 222 - w);
+      return R(8, 10, 224, 120, 9, 'w2') + R(8, 10, 88, 120, 9, 'w') + [24, 38, 52, 80, 94, 108].map(y => R(16, y, y % 3 ? 56 : 44, 5, 2.5, 'l')).join('')
+        + R(12, 62, 80, 14, 4, 'hl') + TX(16, 72, c.b[c.b.length - 2] || '', 'ts', 72) + R(106, 24, 92, 7, 3.5, 'l') + R(106, 40, 112, 4, 2, 'l') + R(106, 50, 96, 4, 2, 'l')
+        + R(106, 66, 112, 4, 2, 'l') + R(106, 76, 80, 4, 2, 'l') + `<g transform="translate(${x} 100)">${b}</g>` + NB(92, 62, 1) + NB(x, 100, 2); },
+    term: c => R(8, 14, 224, 112, 9, 'tw') + `<circle class="tp" cx="20" cy="25" r="2.6"/><circle class="tp" cx="29" cy="25" r="2.6"/><circle class="tp" cx="38" cy="25" r="2.6"/>`
+      + R(14, 42, 212, 19, 4.5, 'hl pul') + `<text class="tt m" x="20" y="55"><tspan class="tq">$ </tspan>${esc(dec(c.code || 'tar xzf ' + c.f))}</text>`.replace('<text', ancho(dec(c.code || 'tar xzf ' + c.f), 4.85) > 186 ? '<text textLength="198" lengthAdjust="spacingAndGlyphs"' : '<text')
+      + R(20, 72, 120, 4, 2, 'tl') + R(20, 82, 92, 4, 2, 'tl') + R(20, 92, 136, 4, 2, 'tl') + `<text class="tt m" x="20" y="112"><tspan class="tq">$</tspan></text>` + R(30, 104, 5, 9, 1, 'hf'),
+    paquete: c => R(20, 12, 200, 116, 8, 'w2') + `<path class="w" d="M36 40l22-10 22 10v26l-22 10-22-10z"/><path class="l" d="M36 40l22 10 22-10M58 50v26"/>`
+      + TX(96, 42, c.f, 'tb', 112) + R(96, 50, 80, 5, 2.5, 'l') + R(96, 60, 60, 5, 2.5, 'l') + BTN(96, 86, 18, c.b[0] || '', 'hl pul', 64)[1],
+    nav: c => { const u = /^https?:/.test(dec(c.code || '')) ? c.code : 'http://localhost:8088';
+      return R(8, 10, 224, 120, 9, 'w2') + R(18, 18, 204, 17, 8.5, 'hl') + TX(28, 29.5, u, 't m', 186) + IMG(c, 107, 48, 26) + R(82, 82, 76, 6, 3, 'l') + R(92, 98, 56, 16, 5, 'hf'); },
+    codigo: c => R(20, 12, 200, 116, 8, 'w2') + R(34, 24, 90, 6, 3, 'l') + BTN(34, 38, 18, c.b[0] || '', 'hl pul')[1] + NB(34, 38, 1)
+      + [4, 8, 2, 7, 1, 9].map((n, i) => R(34 + i * 26, 74, 21, 28, 4.5, 'w') + TX(44.5 + i * 26, 93, String(n), 'tb', 0, 1)).join(''),
+    instalar: c => R(10, 12, 220, 116, 9, 'w2') + R(10, 12, 220, 20, 9, 'w') + R(54, 44, 44, 44, 11, 'hl pul') + `<path class="ac" d="M76 54v18m-7-7 7 7 7-7M66 78h20"/>`
+      + TX(76, 104, c.b[0] || '', 'ts', 110, 1) + DOC(150, 44, '') + R(146, 100, 44, 5, 2.5, 'l') + CUR(92, 76) + `<path class="ac" d="M106 70a8 8 0 0 1 4 6M110 66a13 13 0 0 1 6 10"/>`,
+    carpeta: c => R(10, 12, 220, 116, 9, 'w2') + R(10, 12, 58, 116, 9, 'w') + [28, 42, 56, 70].map(y => R(18, y, 40, 5, 2.5, 'l')).join('')
+      + R(84, 34, 52, 60, 9, 'hl pul') + IMG(c, 95, 42, 30) + TX(110, 87, c.b[c.b.length - 1] || c.p, 'ts', 48, 1) + DOC(156, 40, '.sh') + CUR(122, 72),
+    permiso: c => R(24, 12, 192, 116, 9, 'w2') + TX(38, 33, c.b[0] || tx('h_prop'), 'tb', 160) + R(38, 42, 40, 5, 2.5, 'l') + R(86, 42, 40, 5, 2.5, 'hf') + R(134, 42, 40, 5, 2.5, 'l')
+      + R(30, 64, 180, 30, 6, 'hl pul') + TX(38, 82, c.b[c.b.length - 1] || '', 'ts', 128) + R(176, 72, 26, 14, 7, 'hf') + `<circle class="kn" cx="195" cy="79" r="5"/>` + R(38, 106, 110, 5, 2.5, 'l'),
+  };
+
+  const HCSS = `
+.utdl-hoja{--a:var(--dl-acc,#ff6a13);--ai:var(--dl-ink,#fff);--fg:#f3f5f7;--m:color-mix(in srgb,currentColor 66%,transparent);--l:color-mix(in srgb,currentColor 14%,transparent);
+  box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(880px,calc(100vw - 32px));height:fit-content;max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain;padding:0;border:0;
+  border-radius:var(--dl-hoja-r,24px);color:#f3f5f7;font:400 15px/1.45 var(--dl-ft,system-ui,sans-serif);text-align:left;
+  background:var(--dl-hoja-fondo,linear-gradient(160deg,rgba(44,48,54,.8),rgba(22,25,29,.86) 60%,rgba(30,33,38,.84)));-webkit-backdrop-filter:blur(30px) saturate(1.7);backdrop-filter:blur(30px) saturate(1.7);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.24),inset 0 0 0 1px rgba(255,255,255,.1),0 50px 120px -30px rgba(0,0,0,.8)}
+.utdl-hoja.claro{--fg:#14171a;color:#14171a;background:var(--dl-hoja-fondo,linear-gradient(160deg,rgba(255,255,255,.92),rgba(246,247,249,.84) 60%,rgba(255,255,255,.88)));box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(16,19,23,.08),0 50px 120px -34px rgba(16,19,23,.5)}
+.utdl-hoja::backdrop{background:rgba(6,8,10,.46);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}.utdl-hoja.claro::backdrop{background:rgba(24,28,34,.24)}
+.utdl-hoja::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;padding:1px;background:linear-gradient(140deg,rgba(255,255,255,.5),transparent 32% 68%,rgba(255,255,255,.2));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.utdl-hoja *{box-sizing:border-box}.utdl-hoja h2,.utdl-hoja h3,.utdl-hoja p{max-width:none;text-transform:none;letter-spacing:normal}.utdl-hoja li{margin:0;padding:0}
+.utdl-h-in{display:grid;gap:22px;padding:26px 28px 22px}
+.utdl-h-cab{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:start}
+.utdl-h-so{position:relative;width:54px;height:54px;filter:drop-shadow(0 10px 14px rgba(0,0,0,.35))}.utdl-h-so>svg{width:100%;height:100%;fill:currentColor}
+.utdl-h-so i{position:absolute;right:-7px;bottom:-5px;width:24px;height:24px;border-radius:50%;background:var(--a);color:var(--ai);display:grid;place-items:center;overflow:hidden;box-shadow:0 6px 14px -4px color-mix(in srgb,var(--a) 80%,transparent)}
+.utdl-h-so i svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;animation:utdl-baja 1.5s cubic-bezier(.5,0,.3,1) .5s 3}
+@keyframes utdl-baja{0%{transform:none}45%{transform:translateY(130%)}46%{transform:translateY(-130%)}100%{transform:none}}
+.utdl-hoja h2{margin:2px 0 0;font-weight:700;font-size:25px;line-height:1.12;font-family:var(--dl-fd,var(--dl-ft));letter-spacing:-.02em;outline:0;text-wrap:balance}
+.utdl-h-sub{margin:6px 0 0;color:var(--m);font-size:14.5px;max-width:62ch}.utdl-h-sub a{color:inherit;font-weight:600;text-decoration:underline;text-decoration-color:var(--a);text-underline-offset:3px;text-decoration-thickness:1.5px;white-space:nowrap}
+.utdl-h-x{width:38px;height:38px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;color:inherit;background:var(--l);transition:background .2s}.utdl-h-x:hover{background:color-mix(in srgb,currentColor 22%,transparent)}
+.utdl-h-x svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.utdl-hoja :focus-visible{outline:2px solid var(--a);outline-offset:2px}
+.utdl-h-pasos h3{margin:0;font-weight:600;font-size:15.5px;line-height:1.3;font-family:inherit}.utdl-h-pasos>p{margin:4px 0 0;color:var(--m);font-size:13.5px}
+.utdl-h-pasos ol{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(var(--np,3),minmax(0,1fr));gap:16px}
+.utdl-h-pasos li{display:grid;grid-template-rows:auto 1fr;gap:12px;min-width:0}
+.utdl-h-pasos figure{margin:0;border-radius:min(var(--dl-r,14px),16px);background:color-mix(in srgb,currentColor 4%,transparent);box-shadow:inset 0 0 0 1px var(--l);padding:6px}
+.utdl-h-pasos figure svg{display:block;width:100%;height:auto;font-family:inherit}
+.utdl-h-pasos li>div{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;font-size:14px;color:var(--m)}
+.utdl-h-pasos li>div>span{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:12.5px;line-height:1;background:color-mix(in srgb,var(--a) 18%,transparent);color:inherit;box-shadow:inset 0 0 0 1.5px var(--a)}
+.utdl-h-pasos b{color:var(--fg);font-weight:600}
+.utdl-hoja code{font:500 12.5px ui-monospace,"SF Mono",Menlo,Consolas,monospace;background:var(--l);padding:1px 6px;border-radius:6px;overflow-wrap:anywhere}
+.utdl-h-conf{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;border-top:1px solid var(--l);padding-top:14px;font-size:13.5px;color:var(--m)}
+.utdl-h-sha{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.utdl-h-sha[hidden]{display:none}.utdl-h-sha>code{letter-spacing:.02em}
+.utdl-h-sha button{border:0;cursor:pointer;font-weight:600;font-size:13px;line-height:1;font-family:inherit;color:inherit;background:var(--l);padding:7px 11px;border-radius:999px}.utdl-h-sha button:hover{background:color-mix(in srgb,currentColor 22%,transparent)}
+.utdl-h-sha small{flex-basis:100%;font-size:12.5px}
+.utdl-hoja svg .w{fill:color-mix(in srgb,currentColor 5%,transparent);stroke:color-mix(in srgb,currentColor 18%,transparent)}
+.utdl-hoja svg .w2{fill:color-mix(in srgb,currentColor 9%,transparent);stroke:color-mix(in srgb,currentColor 22%,transparent)}
+.utdl-hoja svg .l{fill:color-mix(in srgb,currentColor 17%,transparent);stroke:none}.utdl-hoja svg path.l{fill:none;stroke:color-mix(in srgb,currentColor 25%,transparent)}
+.utdl-hoja svg .hl{fill:color-mix(in srgb,var(--a) 17%,transparent);stroke:var(--a);stroke-width:1.5}.utdl-hoja svg .hf{fill:var(--a);stroke:none}
+.utdl-hoja svg .ac,.utdl-hoja svg .fl{fill:none;stroke:var(--a);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.utdl-hoja svg .fl{stroke-dasharray:4 4}
+.utdl-hoja svg text{fill:currentColor;font-size:8.2px;font-weight:600}.utdl-hoja svg .tb{font-size:9.6px;font-weight:700}.utdl-hoja svg .ts{font-size:7.6px}.utdl-hoja svg .tm{fill:var(--m);font-weight:500}
+.utdl-hoja svg .u{text-decoration:underline}.utdl-hoja svg .m{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-weight:500}
+.utdl-hoja svg .cur{fill:#fff;stroke:#15181b;stroke-width:1.1;stroke-linejoin:round}.utdl-hoja svg .kn{fill:#fff}
+.utdl-hoja svg .nb{fill:var(--a)}.utdl-hoja svg .nbt{fill:var(--ai);font-size:8px;font-weight:700}
+.utdl-hoja svg .tw{fill:#101316;stroke:rgba(255,255,255,.12)}.utdl-hoja svg .tp{fill:rgba(255,255,255,.22)}.utdl-hoja svg .tt{fill:#e8ebee}.utdl-hoja svg .tq{fill:var(--a)}.utdl-hoja svg .tl{fill:rgba(255,255,255,.14)}
+.utdl-hoja svg .pul{animation:utdl-pul 1.4s ease-in-out calc(.55s + var(--i,0) * .45s) 2}
+@keyframes utdl-pul{50%{stroke-width:4.5;stroke-opacity:.45}}
+@media (max-width:640px){.utdl-hoja{width:calc(100vw - 20px);max-height:calc(100dvh - 20px)}.utdl-h-in{padding:20px 18px 18px;gap:18px}.utdl-h-cab{gap:14px}.utdl-h-so{width:42px;height:42px}.utdl-hoja h2{font-size:21px}
+  .utdl-h-pasos ol{grid-template-columns:1fr;gap:20px}.utdl-h-pasos figure{max-width:320px}}
+@media (prefers-reduced-motion:reduce){.utdl-hoja svg .pul,.utdl-h-so i svg{animation:none}}
+`;
+
+  const CMD = { win: 'certutil -hashfile {f} SHA256', mac: 'shasum -a 256 {f}', linux: 'sha256sum {f}' };
+  const API = GH.replace('https://github.com/', 'https://api.github.com/repos/').replace(/download\/$/, 'tags/'), PEDIDO = {};
+  // la huella y la fecha de un archivo: del catálogo, del sha256.txt del sitio o de lo que calcula GitHub para la release (nunca inventada)
+  function huella(p, a) {
+    const f = nombreArchivo(a.url), q = (u, j) => PEDIDO[u] || (PEDIDO[u] = fetch(u, { cache: 'no-store' }).then(r => r.ok ? (j ? r.json() : r.text()) : null).catch(() => null));
+    if (a.sha256) return Promise.resolve({ sha: a.sha256 });
+    if (p.sumas) return q(p.sumas).then(t => { const m = (t || '').split('\n').map(l => l.trim().split(/\s+\*?/)).find(x => x[1] === f); return { sha: m && m[0] }; });
+    if (!a.url.indexOf(GH)) return q(API + a.url.slice(GH.length).split('/')[0], 1).then(j => { const x = j && (j.assets || []).find(s => s.name === f);
+      return x ? { sha: String(x.digest || '').replace(/^sha256:/, ''), fecha: String(x.updated_at || '').slice(0, 10) } : {}; });
+    return Promise.resolve({});
+  }
+  const fecha = d => { try { return new Date(d + 'T12:00:00').toLocaleDateString(idioma() === 'en' ? 'en-US' : idioma() === 'pt' ? 'pt-BR' : 'es-UY', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return d; } };
+  const QUIETO = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let HOJA = null, DESDE = null;
+
+  function despues(b, p, a, link) {
+    if (!document.getElementById('dl-css-hoja')) { const st = document.createElement('style'); st.id = 'dl-css-hoja'; st.textContent = HCSS; document.head.appendChild(st); }
+    if (!HOJA) { HOJA = document.createElement('dialog'); HOJA.className = 'utdl-hoja'; HOJA.setAttribute('data-noi18n', ''); HOJA.setAttribute('aria-labelledby', 'utdl-h-t'); document.body.appendChild(HOJA);
+      HOJA.addEventListener('cancel', e => { e.preventDefault(); cerrar(); });
+      HOJA.addEventListener('click', e => { const r = HOJA.getBoundingClientRect();
+        if (e.target === HOJA && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) cerrar();
+        else if (e.target.closest('.utdl-h-x')) cerrar();
+        else if (e.target.closest('[data-h-copiar]')) { const t = e.target.closest('[data-h-copiar]'), s = t.dataset.hCopiar;
+          (navigator.clipboard ? navigator.clipboard.writeText(s) : Promise.reject()).then(() => { t.textContent = tx('h_copiada'); setTimeout(() => { t.textContent = tx('h_copiar'); }, 2200); }, () => window.prompt(tx('h_sha'), s)); } }); }
+    if (HOJA.open) HOJA.close(); HOJA.getAnimations({ subtree: true }).forEach(x => x.cancel());
+    const so = a.so, f = nombreArchivo(a.url), k0 = clave(p, a), k = k0 === 'p_linux_tgz' ? 'h_linux_tgz' : k0, L = (k && tx(k)) || [], ils = IL[k] || [];
+    const cs = getComputedStyle(b), claro = (m => m && (+m[0] * .3 + +m[1] * .59 + +m[2] * .11) < 128)(cs.color.match(/[\d.]+/g));
+    HOJA.classList.toggle('claro', !!claro); HOJA.dataset.programa = b.dataset.descargas; HOJA.dataset.so = so;
+    HOJA.style.cssText = ['--dl-acc', '--dl-ink', '--dl-r', '--dl-fd', '--dl-hoja-r', '--dl-hoja-fondo'].map(v => { const x = cs.getPropertyValue(v).trim(); return x ? `${v}:${x}` : ''; }).filter(Boolean)
+      .concat(`--dl-ft:${cs.getPropertyValue('--dl-ft').trim() || cs.fontFamily}`).join(';');
+    const ctx = { p: p.nombre, f, mb: a.mb ? tx('mb', { n: num(a.mb) }) : '', icono: p.icono };
+    const li = L.map((t, i) => { t = fill(t, { p: esc(p.nombre), f: esc(f) }); const B = [...t.matchAll(/<b>(.*?)<\/b>/g)].map(m => m[1]), C = (t.match(/<code>(.*?)<\/code>/) || [])[1];
+      const d = DIB[ils[i]]; return `<li style="--i:${i}">${d ? `<figure aria-hidden="true"><svg viewBox="0 0 240 140">${d(Object.assign({ b: B, code: C }, ctx))}</svg></figure>` : ''}<div><span>${i + 1}</span><p style="margin:0">${t}</p></div></li>`; }).join('');
+    HOJA.innerHTML = `<div class="utdl-h-in"><div class="utdl-h-cab"><span class="utdl-h-so">${SVG[PSO[so] ? PSO[so][1] : 'bajar']}<i>${SVG.bajar}</i></span>`
+      + `<div role="status" aria-live="polite"><h2 id="utdl-h-t" tabindex="-1"></h2><p class="utdl-h-sub"></p></div><button type="button" class="utdl-h-x" aria-label="${esc(tx('cerrar'))}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`
+      + (li ? `<div class="utdl-h-pasos"><h3>${esc(tx('pasos'))}</h3>${so !== 'linux' ? `<p>${esc(tx('firma'))}</p>` : ''}<ol style="--np:${Math.min(L.length, 3)}">${li}</ol></div>` : '')
+      + `<div class="utdl-h-conf"><span class="utdl-h-ver"></span><span class="utdl-h-sha" hidden></span></div></div>`;
+    const ver = HOJA.querySelector('.utdl-h-ver'), pon = d => { ver.textContent = d ? tx('h_verF', { v: p.version, d: fecha(d) }) : tx('h_ver', { v: p.version }); };
+    pon(a.fecha || p.fecha);
+    huella(p, a).then(h => { if (HOJA.dataset.url !== a.url) return; if (h.fecha && !a.fecha && !p.verJson) pon(h.fecha);
+      if (/^[a-f0-9]{64}$/i.test(h.sha || '')) { const s = HOJA.querySelector('.utdl-h-sha'); s.hidden = false;
+        s.innerHTML = `${esc(tx('h_sha'))} <code title="${esc(h.sha)}">${h.sha.slice(0, 10)}…${h.sha.slice(-10)}</code><button type="button" data-h-copiar="${esc(h.sha)}">${esc(tx('h_copiar'))}</button><small>${esc(tx('h_comp'))} <code>${esc(fill(CMD[so] || CMD.linux, { f }))}</code></small>`; } });
+    HOJA.dataset.url = a.url;
+    DESDE = { b, so, url: a.url, link };
+    HOJA.showModal();
+    // el texto del aviso entra recién con la hoja abierta, así el lector de pantalla lo anuncia
+    requestAnimationFrame(() => { HOJA.querySelector('h2').textContent = tx('h_baja', { p: p.nombre });
+      HOJA.querySelector('.utdl-h-sub').innerHTML = `${esc(f)}${ctx.mb ? ', ' + esc(ctx.mb) : ''}. ${esc(tx('h_donde'))} ${esc(tx('h_no'))} <a ${enlace(a)}>${esc(tx('h_otra'))}</a>`; });
+    HOJA.querySelector('h2').focus({ preventScroll: true });
+    abrirDesde(origen());
+  }
+  // de dónde sale (y a dónde vuelve): la placa de ese sistema, o el enlace tocado; si la página volvió a pintar el bloque, se busca de nuevo
+  function origen() { if (!DESDE) return null; const { b, so, url, link } = DESDE;
+    const el = (link && link.isConnected && (link.closest('.utdl-placa') || link)) || b.querySelector(`.utdl-placa[data-so="${so}"]`) || [...b.querySelectorAll('a[href]')].find(x => x.getAttribute('href') === url);
+    const r = el && el.getBoundingClientRect(); return r && r.width && r.bottom > 0 && r.top < innerHeight ? r : null; }
+  function morfo(r0, ida) { const r1 = HOJA.getBoundingClientRect(), t = `translate(${r0.left - r1.left}px,${r0.top - r1.top}px) scale(${r0.width / r1.width},${r0.height / r1.height})`;
+    return [{ transformOrigin: '0 0', transform: ida ? t : 'none', opacity: ida ? .5 : 1 }, { transformOrigin: '0 0', transform: ida ? 'none' : t, opacity: ida ? 1 : .3 }]; }
+  function abrirDesde(r0) { const inn = HOJA.firstElementChild;
+    if (!HOJA.animate) return;
+    if (QUIETO() || !r0) { HOJA.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180 }); return; }
+    HOJA.animate(morfo(r0, 1), { duration: 560, easing: 'cubic-bezier(.2,.9,.22,1)' });
+    inn.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 0, offset: .4 }, { opacity: 1, transform: 'none' }], { duration: 620, easing: 'ease-out' });
+    try { HOJA.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, pseudoElement: '::backdrop' }); } catch (e) {} }
+  function cerrar() { if (!HOJA || !HOJA.open || HOJA.dataset.cierra) return; const r0 = origen(), fin = () => { delete HOJA.dataset.cierra; HOJA.close(); HOJA.getAnimations({ subtree: true }).forEach(x => x.cancel());
+      const v = DESDE && DESDE.b.querySelector(`.utdl-placa[data-so="${DESDE.so}"] .utdl-acc a`) || (DESDE && DESDE.link && DESDE.link.isConnected && DESDE.link); if (v) v.focus({ preventScroll: true }); };
+    if (!HOJA.animate || QUIETO() || !r0) { fin(); return; }
+    HOJA.dataset.cierra = '1'; HOJA.firstElementChild.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, fill: 'forwards' });
+    try { HOJA.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, pseudoElement: '::backdrop', fill: 'forwards' }); } catch (e) {}
+    HOJA.animate(morfo(r0, 0), { duration: 380, delay: 90, easing: 'cubic-bezier(.4,0,.2,1)' }).finished.then(fin, fin); }
+
   function repintar() { document.querySelectorAll('[data-descargas]').forEach(el => pintar(el)); }
   // la versión publicada de los programas que viven en el sitio (Ondi Scanner, el integrador): la lee de su version.json
   function versiones() {
     Object.keys(CAT).forEach(k => { const p = CAT[k]; if (!p.verJson || !document.querySelector(`[data-descargas="${k}"]`)) return;
-      fetch(p.verJson, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(v => { if (v && v.version && v.version !== p.version) { p.version = v.version; repintar(); } }).catch(() => {});
+      fetch(p.verJson, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(v => { if (v && v.fecha) p.fecha = v.fecha; if (v && v.version && v.version !== p.version) { p.version = v.version; repintar(); } }).catch(() => {});
       // el tamaño de lo que vive en este sitio se pregunta al servidor (si alguien vuelve a armar el programa, el número no queda viejo)
       p.archivos.forEach(a => { if (!a.url || a.url.charAt(0) !== '/') return;
         fetch(a.url, { method: 'HEAD', cache: 'no-store' }).then(r => { const n = r.ok && +r.headers.get('content-length'); if (n > 1e5) { const mb = Math.round(n / 1e5) / 10; if (mb !== a.mb) { a.mb = mb; repintar(); } } }).catch(() => {}); }); });

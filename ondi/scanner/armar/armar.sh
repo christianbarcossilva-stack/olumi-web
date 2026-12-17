@@ -33,4 +33,6 @@ puerta scanner "Ondi Scanner" OndiScanner ../icono.svg uy.unitytech.ondiscanner 
 puerta camaras "Ondi Cámaras" OndiCamaras ../herr/camaras/icono.svg uy.unitytech.ondicamaras "Ondi Cámaras: diseño de CCTV con cobertura DORI y vista 3D"
 puerta wifi "Ondi Wifi" OndiWifi ../herr/wifi/icono.svg uy.unitytech.ondiwifi "Ondi Wifi: predecir y medir el wifi sobre el plano"
 printf '{"version":"%s","fecha":"%s"}\n' "$V" "$(date +%Y-%m-%d)" > "$SAL/version.json"
+# las huellas SHA-256 (la página de descarga las muestra para copiar y comprobar el archivo: descargas.js, «sumas»)
+(cd "$SAL" && sha256sum *.exe *.zip *.tar.gz > sha256.txt)
 ls -la "$SAL"

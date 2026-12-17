@@ -219,7 +219,7 @@ footer a{color:var(--ti2)}
     <div>
       <h1>Toda la red en segundos</h1>
       <p class="lede">Ondi Scanner encuentra cada cámara, grabador, router, access point, impresora y compu de la red, y te dice qué es, de qué marca y qué tiene abierto. Gratis, sin cuenta y sin instalar nada.</p>
-      <div class="bajar-dl" id="bajar" data-descargas="scanner" data-placas data-titulo="no" data-pasos="no" data-acento="var(--az)" data-radio="4" data-tinta="#fff"></div>
+      <div class="bajar-dl" id="bajar" data-descargas="scanner" data-placas data-despues="1500" data-titulo="no" data-pasos="no" data-acento="var(--az)" data-radio="4" data-tinta="#fff"></div>
       <p class="cel-nota">¿Estás en el teléfono? <a href="#celular">También se usa desde el celular</a>, con el escáner abierto en una compu de la red.</p>
     </div>
 
@@ -472,6 +472,6 @@ footer a{color:var(--ti2)}
 })();
 </script>
 <script>/* idioma: el selector del pie (como /descargas/) */(function(){var s=document.querySelector('.fidioma'),I=window.idiomas;if(!s||!I){if(s)s.remove();return}s.innerHTML=I.lista.map(function(x){return '<option value="'+x[0]+'" lang="'+x[0]+'">'+x[1]+'</option>'}).join('');s.value=I.actual();s.onchange=function(){I.cambiar(s.value)}})()</script>
-<script src="/descargas.js?v=8" defer></script>
+<script src="/descargas.js?v=9" defer></script>
 </body>
 </html>
