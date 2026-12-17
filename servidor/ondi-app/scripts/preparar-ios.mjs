@@ -79,7 +79,7 @@ let grupoComp = find('PBXGroup', g => g.path === 'Compartido'); grupoComp = grup
 if (!grupoComp) { const id = put('PBXGroup', { children: [], path: 'Compartido', sourceTree: '"<group>"' }, 'Compartido'); grupoRaiz.children.splice(1, 0, ref(id, 'Compartido')); grupoComp = sec('PBXGroup')[id]; }
 const resumenId = archivo('OndiResumen.swift', 'sourcecode.swift', grupoComp);
 enFase(fuentesApp, resumenId, 'OndiResumen.swift');
-ajustes(app.buildConfigurationList, { CODE_SIGN_ENTITLEMENTS: 'App/App.entitlements', DEVELOPMENT_TEAM: EQUIPO, CODE_SIGN_STYLE: 'Automatic', MARKETING_VERSION: VERSION });
+ajustes(app.buildConfigurationList, { CODE_SIGN_ENTITLEMENTS: 'App/App.entitlements', DEVELOPMENT_TEAM: EQUIPO, CODE_SIGN_STYLE: 'Automatic', MARKETING_VERSION: VERSION, IPHONEOS_DEPLOYMENT_TARGET: '17.0' });   // iOS 17, igual que el widget
 
 // el widget: objetivo nuevo (si ya está, solo se renuevan sus archivos)
 if (!find('PBXNativeTarget', t => t.name === WIDGET || t.name === q(WIDGET))) {

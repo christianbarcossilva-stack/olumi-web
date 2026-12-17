@@ -102,6 +102,8 @@ Marcá solo estos tipos. Para **cada uno** las respuestas son iguales:
 >
 > NATIVE APP, NOT A WEBSITE: the whole app (3D engine, tools and the demo) is bundled inside the app and opens without internet; only account data is read from our server. It adds a WidgetKit widget (Home Screen and Lock Screen, configurable per client) and ondi:// deep links from the widget to each client.
 >
+> Sign-in is email and password only (Google sign-in is not offered inside the app). The "Imprimir o guardar PDF" button in the monthly report opens the iOS share sheet with the PDF (Print, Save to Files, Mail).
+>
 > Account deletion: Ajustes (Settings) → Mi cuenta → Eliminar mi cuenta. There are no in-app purchases. The camera is only used if the user chooses "Take Photo" when uploading a floor plan. All network traffic is HTTPS: account data goes to our own server (unitytech.uy); fonts load from Google Fonts.
 
 **Contacto:** Christian Barcos · el teléfono y el mail de Unity Tech.

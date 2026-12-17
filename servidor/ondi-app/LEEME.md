@@ -64,7 +64,9 @@ Si Xcode muestra un cartel amarillo «Update to recommended settings», podés t
 2. Probá:
    - **«Ver la demostración»** sin cuenta → «Probá una caída» → «Simular la caída»: tiene que mostrar la causa en rojo en la maqueta 3D.
    - **Poné el iPhone en modo avión** y abrí la app: tiene que abrir igual y decir **«Ondi no pudo conectarse»** con el botón **«Probar de nuevo»** (no queda en blanco). La demostración anda sin red.
-   - En la demostración abrí **Informe del mes → «Imprimir o guardar PDF»**: tiene que aparecer la hoja para imprimir o guardar. Si no pasa nada, avisame antes de mandarla a revisión (el revisor de Apple lo toca).
+   - En la demostración abrí **Informe del mes → «Imprimir o guardar PDF»**: se abre la **hoja de compartir** con el informe en PDF (hoja A4): **Imprimir**, **Guardar en Archivos**, Mail o WhatsApp. Si no aparece, avisame antes de mandarla a revisión (el revisor de Apple lo toca).
+   - **Crear una cuenta** desde la app: el mail de confirmación lleva a una página de Ondi que dice que ya podés volver a la app (antes iba a parar a la app de Olumi). «Olvidé mi contraseña» lleva a Ondi en la web para poner la nueva, y después entrás en la app.
+   - En la app no aparece «Continuar con Google»: Google no deja entrar desde adentro de una app así (en la web sigue igual).
    - **Entrá con tu cuenta.**
 3. El **widget**:
    - En la pantalla de inicio, mantené apretado un lugar vacío → **Editar** (arriba a la izquierda) → **Añadir widget** → buscá **Ondi** → elegí **chico** o **mediano** → **Añadir widget**.
@@ -106,6 +108,7 @@ Es una ficha nueva, separada de la de Olumi. Esto lo hacés vos con tu cuenta.
 
 - **Qué carga la app:** la app oficial (`unitytech.uy/ondi/app`) del día en que se armó el zip, **adentro del teléfono**. Los datos siguen viniendo de la base de Unity Tech. Un cambio de Ondi llega al iPhone cuando subís una compilación nueva (paso 8).
 - **El widget no se conecta a internet:** muestra lo que la app guardó en el teléfono la última vez que leyó los datos. Así nunca puede cerrarte la sesión ni gastar batería, y anda igual en la demostración.
+- **Necesita iOS 17 o más nuevo** (iPhone XS / XR en adelante), igual que el widget.
 - **Permisos:** solo la cámara, y solo si al subir un plano elegís «Sacar foto».
 - **Íconos:** el radar que usa Ondi hoy. Si se elige un logo nuevo, pedímelo: te paso la carpeta `nativo` nueva, la copiás encima de la tuya y corrés `npm run ios:widget`.
 - **Android:** `npm run android:crear` y `npm run android` (Android Studio), como antes. El widget es solo de iPhone por ahora.
