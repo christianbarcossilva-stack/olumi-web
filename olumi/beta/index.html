@@ -2930,6 +2930,33 @@ html.sem-dedo,html.sem-dedo *{-webkit-user-select:none;user-select:none}
   .vx-meta{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px 28px}.vx-meta dl{grid-template-columns:repeat(auto-fit,minmax(118px,1fr))}.vx-meta>.hint,.vx-meta>.btn{grid-column:2}
   .vx-eq.panel{grid-template-columns:minmax(0,1fr)}}
 </style>
+<style id="crm165">/* 1.65 · Cobro en el portal con Mercado Pago. Identidad Olumi: vidrio, naranja solo para «Pagar» (la acción principal), esquinas 12 / 16 / pastilla */
+.mp-a{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap;margin:0}.mp-a .tag,.row .actions .tag{white-space:nowrap}
+.btn.mp-b{white-space:nowrap}.btn.mp-b .ic,.mp-lk .btn .ic,.mp-c2 .btn .ic,.mpc .btn .ic,.cob-b [data-mplink] .ic{width:17px;height:17px;margin:-2px 6px 0 0}
+.mp-no{color:var(--bad)}
+.mp-como{display:grid;gap:10px;margin:0 0 14px;padding:14px 16px;border-radius:16px;background:var(--surface);box-shadow:var(--shadow)}
+.mp-c1{display:flex;gap:12px;align-items:flex-start}.mp-c1>.ic{flex:none;width:22px;height:22px;margin-top:1px;color:var(--accent)}
+.mp-c1>div,.mp-v>div,.mp-ok>div{display:grid;gap:2px;min-width:0}.mp-c1 b,.mp-v b,.mp-ok b{font-size:15px}.mp-c1 span,.mp-v span,.mp-ok span{font-size:13px;line-height:1.45;color:var(--muted)}
+.mp-c2{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:12px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line-2)}
+.mp-c2 p{margin:0;min-width:0;font-size:13.5px;line-height:1.45;overflow-wrap:anywhere}.mp-c2 .btn{flex:none}
+.mp-v{display:flex;gap:12px;align-items:flex-start;margin:0 0 14px;padding:14px 16px;border-radius:16px;background:var(--warn-soft);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--warn) 30%,transparent)}
+.mp-v>.ic{flex:none;width:22px;height:22px;margin-top:1px;color:var(--warn)}.mp-v>div{flex:1}.mp-v span{color:var(--fg);opacity:.8}
+.mp-v.ok{background:var(--ok-soft);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ok) 30%,transparent)}.mp-v.ok>.ic{color:var(--ok)}
+.mp-v.mal{background:var(--bad-soft);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--bad) 30%,transparent)}.mp-v.mal>.ic{color:var(--bad)}
+.mp-v .x{flex:none;margin:-6px -8px 0 0}
+.mp-pr{color:var(--warn)!important;font-weight:600}
+.mp-lk{display:flex;gap:8px;align-items:center}.mp-lk input{flex:1;min-width:0;font:12.5px/1.2 var(--f-mono,ui-monospace,monospace);padding:9px 10px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);color:var(--fg)}
+.mp-lock{display:inline-grid;place-items:center;width:36px;height:36px;color:var(--ok)}.mp-lock .ic{width:18px;height:18px}
+.cob-b.mp-ok2 .cob-t>.ic{color:var(--ok)}
+.mpc{display:grid;gap:18px}.mpc-s{display:grid;gap:10px}.mpc-h{font-size:15px}.mpc .fld{max-width:340px;margin:0}
+.mp-ok{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 14px;border-radius:12px;background:var(--ok-soft);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ok) 28%,transparent)}
+.mp-ok>.ic{flex:none;width:22px;height:22px;color:var(--ok)}.mp-ok>div{flex:1 1 220px}.mp-ok span{color:var(--fg);opacity:.8}
+.mp-tk{display:grid;gap:8px}.mp-tk summary{cursor:pointer;font-size:13.5px;font-weight:600;color:var(--fg);width:max-content;max-width:100%}.mp-tk[open]{gap:10px}
+.mp-tkf{display:flex;gap:8px;max-width:520px}.mp-tkf input{flex:1;min-width:0;font:14px/1.2 var(--f-mono,ui-monospace,monospace);padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--fg)}
+.mp-tkf input:focus-visible,.mp-lk input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.mp-s{white-space:nowrap}
+@media (max-width:640px){.mp-a{flex-direction:column;align-items:stretch}.mp-a .btn{justify-content:center}.mp-c2{flex-wrap:wrap}.mp-lk{flex-wrap:wrap}.mp-lk .btn{width:100%;justify-content:center}.mp-ok .btn{width:100%;justify-content:center}}
+</style>
 <style id="crm161">/* 1.61 · Informes y Reportes › Operación. Identidad Olumi: vidrio, naranja solo para la acción principal y «dónde estás», esquinas 8 / 12 / 16 / pastilla, un solo movimiento */
 .inf-dlg .sigbox{width:min(540px,100%);gap:14px}
 .inf-h{display:flex;align-items:center;gap:10px}.inf-h h3{margin:0;flex:1;font-size:18px}
@@ -14698,6 +14725,133 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
 {const tc=(v,cl)=>{const o=VIEWS[v];if(!o)return;VIEWS[v]=function(){const h=o.apply(this,arguments);return h.replace('<div class="tablewrap"><table><thead><tr><th>Nº</th>',`<div class="tablewrap tcw"><table class="tcards ${cl}"><thead><tr><th>Nº</th>`)}};tc('facturacion','tc-fact');tc('presupuestos','tc-pres')}
 window.__l58={cobMsg,cobBox,cobLista,camMsg,etaSugerida,rutaHtml,rutaCorta,rtCalc,rtTabla,L63,correr:f=>autoCorrer(f)};   // para las pruebas
 /* === fin 1.58 === */
+/* === 1.65 · Cobro en el portal con Mercado Pago (Christian 17/12 08:50: «cobrar desde el portal con Mercado Pago: el cliente paga la factura
+   o la seña del presupuesto con un toque, desde el mismo link. Los tres grandes lo tienen y nosotros no»).
+   Es el CLIENTE de cada empresa pagándole a ESA empresa, con la cuenta de Mercado Pago de ESA empresa (no el plan de Olumi).
+   · Ajustes › Cobros (dueño o administrador, solo en la web): «Conectar con Mercado Pago» o pegar el Access token (va directo al
+     servidor, se guarda cifrado y no se vuelve a ver) y la seña al aceptar un presupuesto (%).
+   · Portal: «Pagar» en cada factura con saldo y «Pagar la seña» en el presupuesto aceptado; al volver de Mercado Pago, «Pago en
+     proceso» o «Pagado». Sin Mercado Pago conectado, el portal muestra los datos para transferir (los del recordatorio de cobro).
+   · Factura (equipo): «Link de pago» para mandarlo en el recordatorio a quien no usa el portal. Presupuesto: cómo va la seña.
+   · El aviso de pago lo anota el servidor (función cobro-cliente + servidor/supabase/cobro-portal-1.65.sql, SIN INSTALAR): el cobro
+     entra a la factura o al presupuesto (fecha, monto, «Mercado Pago», nº de pago) y avisa en la campana. Esos cobros no se borran a
+     mano y la app no los pisa al guardar. Al facturar un presupuesto, la seña pagada entra como cobro.
+   · En la app del iPhone no se muestra nada de esto (regla 3.1.3 de Apple): ni Cobros en Ajustes ni botones de pago. */
+Object.assign(ICN,{tarjeta:'<rect x="2.5" y="5.5" width="19" height="13" rx="2.2"/><path d="M2.5 10h19M6.5 14.5h4"/>'});
+if(!MEDIOS.includes('Mercado Pago'))MEDIOS.splice(3,0,'Mercado Pago');
+const L65={est:undefined,vuelta:null,links:{},poll:0};
+const mpOn=()=>!NATIVE&&!!(CFG.mpCobros&&CFG.mpCobros.on);
+const senaPct=()=>Math.min(100,Math.max(0,n0((CFG.cobros||{}).sena)));
+const mpProceso=x=>!!(x&&x.mpPago&&x.mpPago.estado==='en_proceso'&&Date.now()-n0(x.mpPago.at)<7*864e5);
+function senaDe(q){const p=senaPct();if(!q||q.estado!=='aceptado'||!p)return null;const m=r2(calcQ(q).total*p/100),pg=sum(q.cobros||[],c=>n0(c.monto));return{pct:p,monto:m,falta:r2(m-pg),pagada:pg>=m-0.5}}
+const mpFn=async b=>fnData(await SB.functions.invoke('cobro-cliente',{body:{org:ORG,...b}}));
+const mpVolver=()=>location.origin+location.pathname;
+/* --- portal: botones, cómo pagar y la vuelta de Mercado Pago --- */
+const mpBtn=(t,id,txt)=>`<button type="button" class="btn pri mp-b" data-mppag="${t}:${esc(id)}">${ic('tarjeta','in')}${txt}</button>`;
+function mpComo(){const tr=cobPago(),on=mpOn();if(!on&&!tr)return'';
+  return`<div class="mp-como">${on?`<div class="mp-c1">${ic('tarjeta','in')}<div><b>Pagá con Mercado Pago</b><span>Tarjeta de crédito o débito, Abitab, Redpagos o dinero en tu cuenta. El pago queda anotado solo.</span></div></div>`:''}
+    ${tr?`<div class="mp-c2"><p><b>${on?'¿Preferís transferir?':'Para pagar'}</b> ${esc(tr)}</p><button type="button" class="btn ghost sm" data-mpcopy="1">${ic('copiar','in')}Copiar</button></div>`:''}</div>`}
+function mpVueltaHtml(col){const v=L65.vuelta;if(!v||v.col!==col)return'';const x=(D[col]||{})[v.id];if(!x)return'';
+  const doc=`${col==='facturas'?'la factura':'la seña del presupuesto'} ${x.numero||''}`.trim(),pago=(x.cobros||[]).find(c=>c.mp&&n0(c.monto)>0&&(v.pid?c.mp===String(v.pid):n0(c.at)>=v.t0-36e5));
+  const [k,ico,t,s]=pago?['ok','check','¡Listo! Tu pago quedó anotado',`${money(pago.monto,x.moneda,2)} en ${doc}. ¡Gracias!`]
+    :v.r==='ok'?['ok','check','¡Gracias! Mercado Pago aprobó tu pago',`En unos segundos queda anotado en ${doc}.`]
+    :v.r==='pend'||mpProceso(x)?['','reloj','Tu pago está en proceso','Si elegiste Abitab o Redpagos, se acredita cuando pagues el cupón. Acá se actualiza solo.']
+    :['mal','alerta','El pago no se completó','No se te cobró nada. Podés probar de nuevo cuando quieras.'];
+  return`<div class="mp-v ${k}" role="status">${ic(ico,'in')}<div><b>${t}</b><span>${s}</span></div><button type="button" class="x" data-mpv="x" aria-label="Cerrar">${ic('x')}</button></div>`}
+function mpEspera(){const v=L65.vuelta;if(!v||v.r!=='ok'||++L65.poll>15)return;const x=(D[v.col]||{})[v.id];if(x&&(x.cobros||[]).some(c=>c.mp&&(!v.pid||c.mp===String(v.pid))))return;
+  setTimeout(()=>loadAll().then(()=>{sr();mpEspera()}).catch(mpEspera),4000)}
+function mpFila(h,act,id,extra,nota){const i=h.indexOf(`data-act="${act}:${id}"`);if(i<0)return h;const a=h.lastIndexOf('<',i),e=h.indexOf('</button>',i)+9;
+  if(nota){const j=h.lastIndexOf('</span></div>',a);if(j>0&&a-j<400){h=h.slice(0,j)+nota+h.slice(j);return mpFila(h,act,id,extra,'')}}
+  const pre=h.slice(Math.max(0,a-22),a);return extra?(pre.endsWith('<div class="actions">')?h.slice(0,a)+extra+h.slice(a):h.slice(0,a)+`<div class="actions mp-a">${extra}${h.slice(a,e)}</div>`+h.slice(e)):h}
+function mpPortal(h){if(NATIVE||!['facturas','presupuestos'].includes(PTAB))return h;let hay=false;
+  if(PTAB==='facturas')for(const f of arr('facturas')){if(f.anulada)continue;const s=factCalc(f).saldo;if(s<=0.5)continue;hay=true;
+    h=mpFila(h,'pf',f.id,mpProceso(f)?'<span class="tag t-warn">Pago en proceso</span>':mpOn()?mpBtn('f',f.id,'Pagar'):'',f.mpPago&&f.mpPago.estado==='rechazado'&&mpOn()?' · <span class="mp-no">el último intento no se acreditó</span>':'')}
+  else for(const q of arr('presupuestos')){const sd=senaDe(q);if(!sd)continue;if(!sd.pagada)hay=true;
+    h=mpFila(h,'pq',q.id,sd.pagada?'<span class="tag t-ok">Seña pagada</span>':mpProceso(q)?'<span class="tag t-warn">Pago en proceso</span>':mpOn()?mpBtn('p',q.id,'Pagar la seña'):'',` · <span class="mp-s">seña ${sd.pct}\u00a0%: ${money(sd.pagada?sd.monto:sd.falta,q.moneda).replace(' ','\u00a0')}</span>`)}
+  /* arriba: la vuelta de Mercado Pago; cómo pagar va después del resumen (en Facturas) y antes de la lista */
+  const k='<div style="margin-top:18px">',i=h.indexOf(k);if(i<0)return h;const v=mpVueltaHtml(PTAB),c=hay?mpComo():'';
+  if(v)h=h.slice(0,i+k.length)+v+h.slice(i+k.length);const j=c?h.indexOf('<div class="list">',i):-1;
+  return j>=0?h.slice(0,j)+c+h.slice(j):h}
+{const _vp=vPortal;vPortal=function(){const h=_vp.apply(this,arguments);try{return mpPortal(h)}catch(e){console.error('cobro',e);return h}}}
+/* --- equipo: link de pago en el recordatorio, «en proceso», seña en el presupuesto, cobros que no se pisan, campana --- */
+{const _cm=cobMsg;cobMsg=function(f){const m=_cm.apply(this,arguments),k=f&&(f.id||Object.keys(L65.links).find(x=>D.facturas[x]===f)),l=k&&L65.links[k];if(!l||Math.abs(l.monto-factCalc(f).saldo)>0.5)return m;
+  const t=` Podés pagarla con tarjeta, Abitab, Redpagos o Mercado Pago en este link: ${l.url}`,i=m.indexOf(' ¿Nos confirmás');return i>=0?m.slice(0,i)+t+m.slice(i):m+t}}
+{const _cb=cobBox;cobBox=function(id){let h=_cb.apply(this,arguments);const f=D.facturas[id];if(!h||!f||NATIVE)return h;
+  if(mpProceso(f)){const k='</div></div>',i=h.indexOf(k);if(i>0)h=h.slice(0,i)+`<span class="mp-pr">Hay un pago de ${money(f.mpPago.monto,f.moneda,2)} por Mercado Pago en proceso: esperá a que se acredite antes de recordarle.</span>`+h.slice(i)}
+  if(!mpOn()||readonly)return h;const l=L65.links[id],k=`data-cob="copiar:${id}">`,i=h.indexOf(k),e=i<0?-1:h.indexOf('</button>',i)+9;
+  if(l)return h.slice(0,h.length-6)+`<div class="mp-lk"><input type="text" readonly value="${esc(l.url)}" aria-label="Link de pago de Mercado Pago"><button type="button" class="btn sm" data-mplink="c:${esc(id)}">${ic('copiar','in')}Copiar</button></div><p class="hint" style="margin:0">El link ya va en el mensaje de WhatsApp y del correo. Vale 30 días por ${money(l.monto,f.moneda,2)}.</p></div>`;
+  return e>8?h.slice(0,e)+`<button type="button" class="btn ghost" data-mplink="g:${esc(id)}">${ic('tarjeta','in')}Link de pago</button>`+h.slice(e):h}}
+{const _sp=sheetPres;sheetPres=function(id){let h=_sp.apply(this,arguments);const q=id&&D.presupuestos[id],sd=senaDe(q);if(!sd||NATIVE)return h;
+  const c=(q.cobros||[]).filter(x=>n0(x.monto)>0).slice(-1)[0];
+  const x=`<div class="cob-b${sd.pagada?' mp-ok2':''}"><div class="cob-t">${ic(sd.pagada?'check':'tarjeta','in')}<div><b>Seña ${sd.pct} %: ${money(sd.monto,q.moneda,2)}</b><span>${sd.pagada?`Pagada${c&&c.mp?' por Mercado Pago':''}${c&&c.fecha?' el '+fdate(c.fecha):''} · al facturar entra como cobro.`:mpProceso(q)?'Hay un pago en proceso por Mercado Pago.':mpOn()?'Falta '+money(sd.falta,q.moneda,2)+': el cliente la paga desde el portal con «Pagar la seña».':'Falta '+money(sd.falta,q.moneda,2)+'.'}</span></div></div></div>`;
+  const i=h.indexOf('<div class="grid">');return i>=0?h.slice(0,i)+x+h.slice(i):h}}
+{const _fd=factDraft;factDraft=function(cid,lin,extra){const d=_fd.apply(this,arguments),q=extra&&extra.presupuestoId&&D.presupuestos[extra.presupuestoId];if(!q||(d.moneda||'UYU')!==(q.moneda||'UYU'))return d;
+  const usadas=new Set(arr('facturas').flatMap(f=>(f.cobros||[]).map(c=>c.mp)).filter(Boolean));
+  const s=(q.cobros||[]).filter(c=>n0(c.monto)&&!(c.mp&&usadas.has(c.mp))).map(c=>({fecha:c.fecha,monto:c.monto,medio:c.medio||'Mercado Pago',concepto:'sena',...(c.mp?{mp:c.mp}:{})}));
+  return s.length?{...d,cobros:[...(d.cobros||[]),...s]}:d}}
+cobrosHtml=function(){return(QE.cobros||[]).map((c,i)=>`<div class="item"><span class="grow">${fdate(c.fecha)} · ${esc(c.medio||'')}${c.concepto==='sena'?' (seña)':''}${c.mp?` <span class="muted">nº ${esc(String(c.mp).replace(/-dev$/,''))}</span>`:''}</span><span class="num">${money(c.monto,QE.moneda,2)}</span>${c.mp?`<span class="mp-lock" title="Lo anotó Mercado Pago">${ic('check')}</span>`:`<button class="btn ghost" data-act="rmcobro:${i}" aria-label="Quitar cobro">${ic('x')}</button>`}</div>`).join('')||'<p class="muted" style="margin:0">Sin cobros registrados.</p>'};
+/* lo que anota el servidor (cobros de Mercado Pago y «en proceso») no se pierde si alguien guarda una ficha abierta desde antes */
+function mpUne(col,id,data){if(!data||(col!=='facturas'&&col!=='presupuestos'))return data;const v=(D[col]||{})[id];if(!v)return data;
+  const l=Array.isArray(data.cobros)?data.cobros:[],ya=new Set(l.map(c=>c&&c.mp).filter(Boolean)),fal=(v.cobros||[]).filter(c=>c&&c.mp&&!ya.has(c.mp)),o={...data};
+  if(fal.length)o.cobros=[...l,...fal];if(v.mpPago)o.mpPago=v.mpPago;else delete o.mpPago;return o}
+{const _p=put;put=function(col,id,data){return _p.call(this,col,id,mpUne(col,id,data))}}
+{const _pt=patch;patch=function(col,id,f){return _pt.call(this,col,id,f&&f.cobros?mpUne(col,id,f):f)}}
+{const _av=avCompute;avCompute=function(){const out=_av.apply(this,arguments);if(!(isBoss()||ROLE==='administracion'))return out;const lim=Date.now()-3*864e5;
+  for(const col of ['facturas','presupuestos'])for(const x of arr(col))for(const c of x.cobros||[])if(c.mp&&n0(c.at)>lim&&n0(c.monto)>0)
+    out.push({k:'mp:'+c.mp,ic:'dinero',t:`${c.concepto==='sena'?'Seña':'Pago'} por Mercado Pago · ${col==='facturas'?'factura':'presupuesto'} ${x.numero||''}`,s:[cliName(x.clienteId),money(c.monto,x.moneda,2)].filter(Boolean).join(' · '),ts:n0(c.at),ir:(col==='facturas'?'fact:':'pres:')+x.id,src:''});
+  return out}}
+/* --- Ajustes › Cobros --- */
+function mpAjustesHtml(){if(!isBoss()||NATIVE||mode!=='live')return'';const on=mpOn(),c=CFG.mpCobros||{},E=L65.est;
+  if(!on&&E===undefined){L65.est=null;mpFn({accion:'estado'}).then(d=>{L65.est=d&&typeof d.oauth==='boolean'?d:{falta:true};sr()}).catch(()=>{L65.est={falta:true};sr()})}
+  const con=on?`<div class="mp-ok">${ic('check','in')}<div><b>Conectado${c.cuenta?' a '+esc(c.cuenta):''}</b><span>${c.desde?'Desde el '+fdate(localISO(new Date(n0(c.desde))).slice(0,10))+' · ':''}los pagos entran directo a esa cuenta de Mercado Pago.</span></div><button type="button" class="btn ghost danger sm" data-mpc="desc">Desconectar</button></div>`
+    :!E?'<p class="muted" style="margin:0">Revisando la conexión…</p>'
+    :E.falta?'<p class="hint" style="margin:0">El cobro con Mercado Pago se está terminando de instalar en el servidor. Mientras tanto, el portal muestra tus datos para transferir.</p>'
+    :`${E.oauth?`<div class="actions" style="margin:0"><button type="button" class="btn pri" data-mpc="con">${ic('tarjeta','in')}Conectar con Mercado Pago</button></div><p class="hint" style="margin:0">Entrás a tu cuenta de Mercado Pago, autorizás a Olumi y volvés acá. Olumi nunca ve tu contraseña.</p>`:''}
+      <details class="mp-tk"${!E.oauth||L65.tk?' open':''}><summary>${E.oauth?'Otra forma: pegar tu Access token':'Pegá tu Access token de Mercado Pago'}</summary>
+      <div class="mp-tkf"><input type="password" id="mp_tk" autocomplete="off" spellcheck="false" placeholder="APP_USR-…" aria-label="Access token de producción"><button type="button" class="btn" data-mpc="tok">Guardar</button></div>
+      <p class="hint" style="margin:0">Está en Mercado Pago Developers › Tus integraciones › tu aplicación › Credenciales de producción. Va directo al servidor, se guarda cifrado y no se vuelve a mostrar.</p></details>`;
+  return`<div class="vhead" style="margin-top:34px"><div><h1>Cobros</h1><p class="sub">Tus clientes pagan la factura o la seña desde su portal, o desde el link que les mandás, con tarjeta, Abitab, Redpagos o Mercado Pago. La plata entra directo a tu cuenta.</p></div></div>
+  <div class="panel mpc"><div class="mpc-s"><b class="mpc-h">Mercado Pago</b>${con}</div>
+    <div class="mpc-s"><label class="fld"><span>Seña al aceptar un presupuesto</span><select data-mpc="sena">${opts([[0,'Sin seña'],...[10,20,25,30,40,50].map(n=>[n,n+' %'])],senaPct())}</select></label>
+      <p class="hint" style="margin:0">Cuando el cliente acepta un presupuesto, le aparece «Pagar la seña» en el portal. Al facturar ese presupuesto, la seña pagada ya entra como cobro.</p></div>
+    <p class="hint" style="margin:0">${cobPago()?`Si el cliente prefiere transferir, el portal muestra tus datos: «${esc(cobPago())}».`:'Tus datos para transferir se cargan en Automatizaciones (Factura vencida) y el portal también los muestra.'} Olumi no cobra comisión; Mercado Pago cobra la suya por cada pago.</p></div>`}
+{const _pa=pedidoAjustesHtml;pedidoAjustesHtml=function(){const h=_pa.apply(this,arguments),x=mpAjustesHtml();if(!x)return h;const i=h.indexOf('<div class="vhead" style="margin-top:34px"><div><h1>Automatizaciones');return i>=0?h.slice(0,i)+x+h.slice(i):h+x}}
+document.addEventListener('toggle',e=>{if(e.target&&e.target.classList&&e.target.classList.contains('mp-tk'))L65.tk=e.target.open},true);
+document.addEventListener('change',async e=>{const t=e.target;if(!t||!t.dataset||t.dataset.mpc!=='sena')return;
+  try{await saveCfg({...CFG,cobros:{...(CFG.cobros||{}),sena:+t.value||0}});toast(+t.value?`Seña del ${t.value} % guardada`:'Sin seña')}catch(x){handleErr(x)}},true);
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-mppag],[data-mpcopy],[data-mpv],[data-mplink],button[data-mpc]');if(!b)return;e.preventDefault();e.stopPropagation();
+  const o=b.innerHTML,ocupado=t=>{b.disabled=true;b.innerHTML=t},listo=()=>{b.disabled=false;b.innerHTML=o};
+  try{
+    if(b.dataset.mpcopy){try{await navigator.clipboard.writeText(cobPago());toast('Datos para pagar copiados')}catch(x){toast(cobPago())}return}
+    if(b.dataset.mpv){L65.vuelta=null;sr();return}
+    if(b.dataset.mppag){const [t,id]=b.dataset.mppag.split(':'),col=t==='p'?'presupuestos':'facturas';ocupado(ic('tarjeta','in')+'Abriendo…');
+      const d=await mpFn({accion:'pagar',col,id,vuelta:mpVolver()});if(d.url){location.href=d.url;return}listo();
+      toast(d.pagado?(col==='facturas'?'Esa factura ya está paga. ¡Gracias!':'La seña ya está paga. ¡Gracias!'):d.sinConectar?'Todavía no se puede pagar desde acá: usá los datos para transferir.':d.error||'No se pudo abrir Mercado Pago. Probá de nuevo.');
+      if(d.pagado)loadAll().then(sr).catch(()=>{});return}
+    if(b.dataset.mplink){const [t,id]=b.dataset.mplink.split(':'),f=D.facturas[id];if(!f)return;
+      if(t==='c'){const l=L65.links[id];try{await navigator.clipboard.writeText(l.url);toast('Link de pago copiado')}catch(x){toast(l.url)}return}
+      ocupado(ic('tarjeta','in')+'Armando el link…');const d=await mpFn({accion:'pagar',col:'facturas',id,vuelta:mpVolver()});listo();
+      if(!d.url){toast(d.error||'No se pudo armar el link. Probá de nuevo.');return}
+      L65.links[id]={url:d.url,monto:n0(d.monto)||factCalc(f).saldo};const bx=document.querySelector('.cob-b');if(bx&&SH&&SH.type==='fact'&&SH.id===id)bx.outerHTML=cobBox(id);else sr();toast('Link de pago listo: ya va en el recordatorio');return}
+    const k=b.dataset.mpc;
+    if(k==='con'){ocupado(ic('tarjeta','in')+'Abriendo Mercado Pago…');const d=await mpFn({accion:'conectar',vuelta:mpVolver()});if(d.url){location.href=d.url;return}listo();toast(d.error||'No se pudo abrir Mercado Pago. Probá de nuevo.');return}
+    if(k==='tok'){const i=$('#mp_tk'),v=(i&&i.value||'').trim();if(!v){i&&i.focus();return}i.value='';ocupado('Guardando…');const d=await mpFn({accion:'token',token:v});listo();
+      if(!d.ok){toast(d.error||'No se pudo guardar. Probá de nuevo.');return}CFG={...CFG,mpCobros:{on:true,cuenta:d.cuenta||'',desde:Date.now()}};sr();toast('Listo: Mercado Pago quedó conectado');loadAll().catch(()=>{});return}
+    if(k==='desc'){if(armed!==b){armed=b;b.dataset.orig=b.textContent;b.classList.add('arm');b.textContent='¿Desconectar? Tocá de nuevo';return}armed=null;ocupado('Desconectando…');
+      const d=await mpFn({accion:'desconectar'});listo();if(!d.ok){toast(d.error||'No se pudo desconectar. Probá de nuevo.');return}
+      const n={...CFG};delete n.mpCobros;CFG=n;L65.est=undefined;sr();toast('Mercado Pago desconectado: el portal vuelve a mostrar los datos para transferir');loadAll().catch(()=>{});return}
+  }catch(x){if(b.isConnected)listo();handleErr(x)}},true);
+/* --- la vuelta: del pago (portal) o de «Conectar» (Ajustes) --- */
+{const q=new URLSearchParams(location.search),mq=q.get('mp'),con=q.get('mpcon'),m=/^([fp])\.(.{1,80})$/.exec(mq||'');
+  if(m)L65.vuelta={col:m[1]==='p'?'presupuestos':'facturas',id:m[2],r:q.get('mpr')||(q.get('status')==='approved'?'ok':q.get('status')==='pending'||q.get('status')==='in_process'?'pend':'no'),pid:(q.get('payment_id')||q.get('collection_id')||'').replace(/\D/g,''),t0:Date.now()};
+  if(mq||con){try{const u=new URL(location.href);['mp','mpr','mpcon','collection_id','collection_status','payment_id','status','external_reference','payment_type','merchant_order_id','preference_id','site_id','processing_mode','merchant_account_id'].forEach(k=>u.searchParams.delete(k));history.replaceState(null,'',u.pathname+u.search+u.hash)}catch(e){}
+    let n=0;const ya=()=>{if(mode!=='live'){if(++n<120)setTimeout(ya,500);return}
+      if(L65.vuelta&&PORTAL()){PTAB=L65.vuelta.col;sr();scrollTo(0,0);mpEspera()}
+      if(con&&isBoss()&&!NATIVE){L65.est=undefined;AJTAB='aj-cobros';go('ajustes');setTimeout(()=>{const a=document.getElementById('aj-cobros');if(a)a.scrollIntoView({block:'start'})},250);
+        toast({ok:'Listo: Mercado Pago quedó conectado. Tus clientes ya pueden pagar desde el portal.',no:'No se conectó: en Mercado Pago no se dio el permiso.',pais:'La cuenta de Mercado Pago tiene que ser de Uruguay.',vencido:'Pasó mucho tiempo: tocá «Conectar con Mercado Pago» de nuevo.'}[con]||'No se pudo conectar Mercado Pago. Probá de nuevo.')}};
+    setTimeout(ya,300)}}
+window.__l65={mpOn,senaDe,mpUne,mpComo,L65};   // para las pruebas
+/* === fin 1.65 === */
 
 /* === 1.61 · Operación de punta a punta y empresas tercerizadas (Christian 17/12 07:08: «fijarse también la parte de operaciones que sea
    funcional… cómo trabajar con cuadrillas tercerizadas y saber que están trabajando»)
