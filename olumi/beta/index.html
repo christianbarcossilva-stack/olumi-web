@@ -1329,7 +1329,18 @@ details.ao-vis .ao-h1 h3{display:none}
 .ruta-l i{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--accent-fg,#1E1F23);font:700 13px/1 inherit;font-style:normal;font-variant-numeric:tabular-nums}
 .ruta-l span{display:grid;gap:1px;min-width:0}.ruta-l b{font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ruta-l small{font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ruta .actions{margin:0}.ruta .actions .btn{text-decoration:none}
-@media (max-width:640px){.cob-b .actions .btn,.cam-b .actions .btn.pri,.ruta .actions .btn{flex:1 1 100%;justify-content:center}.ruta-h .seg{width:100%}.ruta-h .seg button{flex:1}.cob-r .btn span{display:none}.cob-r .btn .ic{margin:0}}
+/* 1.63 · llegada estimada a cada parada, aplicar el orden, aviso que se atrasa y registro de avisos */
+.ruta-l button{padding-right:6px}.ruta-l span{flex:1}
+.rt-e{flex:none;display:grid;justify-items:end;gap:1px;font:600 14px/1.15 inherit;font-style:normal;font-variant-numeric:tabular-nums}
+.rt-e small{font-size:11.5px;font-weight:600;color:var(--muted)}.rt-e.ok small{color:var(--ok)}.rt-e.tar small{color:var(--bad)}
+.ruta-h .muted .rt-tar{color:var(--bad);font-weight:600}
+.rt-cap{display:flex;justify-content:space-between;margin:0 6px -8px 46px;font-size:11.5px;font-weight:600;letter-spacing:.03em;color:var(--muted)}
+.rt-conf{display:grid;gap:8px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--accent) 9%,var(--surface));border:1px solid color-mix(in srgb,var(--accent) 35%,transparent)}
+.rt-conf .actions,.rt-conf .hint{margin:0}
+.cam-b.warn{background:color-mix(in srgb,var(--warn) 10%,var(--surface));border-color:color-mix(in srgb,var(--warn) 38%,transparent)}.cam-b.warn .cam-t>.ic{color:var(--warn)}
+.avz ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}.avz li{display:grid;gap:1px}.avz li b{font-size:14px;font-variant-numeric:tabular-nums}.avz li span{font-size:12.5px;color:var(--muted)}
+.auto-wa>.hint{margin:0 0 4px}.auto-wa .pub-tg input:disabled+span{opacity:.6}
+@media (max-width:640px){.cob-b .actions .btn,.cam-b .actions .btn.pri,.ruta .actions .btn,.rt-conf .actions .btn{flex:1 1 100%;justify-content:center}.ruta-h .seg{width:100%}.ruta-h .seg button{flex:1}.cob-r .btn span{display:none}.cob-r .btn .ic{margin:0}}
 /* revisión 1.58: en celulares angostos los botones de arriba se achican un poco para que el título entre */
 @media (max-width:400px){html .top{gap:6px}html .top .tbi,html .top .bell,html .top #topNew{width:34px;height:34px;min-width:34px}html .top #topNew{font-size:20px}}
 @media (max-width:640px){
@@ -14505,28 +14516,73 @@ document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.datas
   const box=`<div class="auto-box"><span class="hint">${a.auto==='cobro'?'Lo creó la automatización «Factura vencida».':'Seguimiento de una factura.'} Saldo ${money(c.saldo,f.moneda,2)}.</span><div class="actions">${acc}<button class="btn" data-open="fact:${f.id}">Abrir la factura</button></div></div>`;
   const i=h.indexOf('<div class="grid">');return i>=0?h.slice(0,i)+box+h.slice(i):h}}
 
+/* ---------- 1.63 · tiempos de manejo reales: la función «ruta» del servidor le pide al servicio de rutas (OpenStreetMap) los minutos
+   entre los puntos. Mientras no contesta, o si no hay servicio, la estimación de siempre (en línea recta) ---------- */
+const L63={rt:{},pend:{},conf:false,cambios:[],manda:{},sinApi:{}};
+const RT_PARK=3;   // minutos para estacionar en cada parada (el mapa no los cuenta)
+const hmN=s=>{const m=/^(\d{1,2}):(\d{2})/.exec(s||'');return m?+m[1]*60+ +m[2]:null};
+const nHm=n=>{n=Math.round(n);return String(Math.floor(n/60)%24).padStart(2,'0')+':'+String(n%60).padStart(2,'0')};
+const ahoraN=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
+const rtEst=(a,b)=>distKm(a,b)*1.35/26*60+4;   // ~26 km/h en la ciudad y 4 min para estacionar
+const rtRed=p=>({lat:Math.round(p.lat*500)/500,lng:Math.round(p.lng*500)/500});   // el GPS redondeado a ~200 m: no se pide de nuevo a cada paso
+const rtClave=pts=>pts.map(p=>(+p.lat).toFixed(4)+','+(+p.lng).toFixed(4)).join(';');
+const rtVivo=c=>c&&Date.now()-c.at<(c.min?20:5)*60000;   // lo bueno vale 20 min; si no hubo servicio se reintenta a los 5
+function rtPedir(pts){const k=rtClave(pts),c=L63.rt[k];if(rtVivo(c))return Promise.resolve(c.min?c:null);if(L63.pend[k])return L63.pend[k];
+  if(mode!=='live'||!SB||!ORG||navigator.onLine===false)return Promise.resolve(null);
+  return L63.pend[k]=(async()=>{let r={at:Date.now()};
+    try{const d=await fnData(await SB.functions.invoke('ruta',{body:{org:ORG,puntos:pts.map(p=>[+p.lat,+p.lng])}}));
+      if(d&&Array.isArray(d.s)&&d.s.length===pts.length)r={at:Date.now(),fuente:d.fuente||'mapa',min:d.s.map(f=>f.map(x=>x==null?null:x/60*1.1+RT_PARK)),km:Array.isArray(d.m)?d.m.map(f=>f.map(x=>x==null?null:x/1000)):null}}catch(e){}
+    L63.rt[k]=r;delete L63.pend[k];return r.min?r:null})()}
+function rtListo(){sr();if(SH&&SH.id&&(SH.type==='trab'||SH.type==='rep')){const x=document.querySelector('.cam-b');if(x)x.outerHTML=camBox(SH.id)}}
+function rtTabla(pts){const c=L63.rt[rtClave(pts)];if(!rtVivo(c))rtPedir(pts).then(r=>{if(r)rtListo()});const M=c&&c.min,K=M&&c.km;
+  return{fuente:M?c.fuente:'',min:pts.map((a,i)=>pts.map((b,j)=>i===j?0:M&&M[i][j]!=null?M[i][j]:rtEst(a,b))),km:pts.map((a,i)=>pts.map((b,j)=>K&&K[i][j]!=null?K[i][j]:distKm(a,b)*1.3))}}
+const rtGeo=j=>{const c=D.clientes[j.clienteId];return c&&c.geo&&c.geo.lat?c.geo:j.geo&&j.geo.lat?j.geo:null};
+const rtRedondo=(m,real)=>Math.min(180,Math.max(real?5:10,Math.ceil(m/5)*5));
+/* para el aviso automático: espera al servicio hasta 5 segundos */
+async function rtMin(p,g){const a=rtRed(p);const r=await Promise.race([rtPedir([a,g]),new Promise(ok=>setTimeout(()=>ok(null),5000))]).catch(()=>null);
+  const m=r&&r.min[0][1];return rtRedondo(m!=null?m:rtEst(a,g),m!=null)}
+
 /* ---------- 2) «Voy en camino» con la hora de llegada ---------- */
-function etaSugerida(j){const c=D.clientes[j.clienteId],g=(c&&c.geo)||j.geo,p=posOf(ME);
-  if(g&&g.lat&&geoFresh(p)){const km=distKm(p,g)*1.35;return{min:Math.min(120,Math.max(10,Math.ceil((km/26*60+4)/5)*5)),km}}return null}
-function camMsg(j,min){const nm=pubNom(j),yo=myFirst(),co=CFG.nombre||'';
+function etaSugerida(j){const g=rtGeo(j),p=posOf(ME);if(!g||!geoFresh(p))return null;const T=rtTabla([rtRed(p),g]);
+  return{min:rtRedondo(T.min[0][1],!!T.fuente),km:T.km[0][1],real:!!T.fuente}}
+const waApi=()=>!!(PLAN&&PLAN.whatsapp&&has('whatsapp'));
+const waAuto=k=>waApi()&&!!((CFG.autos||{}).wa||{})[k];
+function camMsg(j,min,tpl){const nm=pubNom(j),yo=myFirst(),co=CFG.nombre||'';
+  if(tpl)return`Hola ${nm||'qué tal'}, ${yo} de ${co||'la empresa'} ya salió para tu visita y llega a eso de las ${hmMas(min)}. Si necesitás algo, respondé este mensaje.`;   // la plantilla de Meta, tal cual
   return`Hola ${nm||''}, soy ${yo}${co?' de '+co:''}. Ya salí para allá: llego a eso de las ${hmMas(min)} (en unos ${durLargo(min)}). Cualquier cosa, escribime por acá.`.replace('Hola ,','Hola,')}
-function camBox(id){const j=D.trabajos[id];if(!j||readonly||!jEnViaje(j))return'';const tel=pubTel(j),sug=etaSugerida(j),av=j.enCamino;
-  if(av&&!L58.etaAbierto[id])return`<div class="cam-b ok"><div class="cam-t">${ic('check','in')}<div><b>Le avisaste que llegás a las ${esc(av.eta)}</b><span>Mandado a las ${esc(new Date(n0(av.at)).toLocaleTimeString('es-UY',{hour:'2-digit',minute:'2-digit',hour12:false}))}. Si te atrasás, avisale la nueva hora.</span></div></div><div class="actions"><button type="button" class="btn ghost" data-cam="abrir:${id}">Avisar otra hora</button></div></div>`;
+function camBox(id){const j=D.trabajos[id];if(!j||readonly||!jEnViaje(j))return'';const tel=pubTel(j),sug=etaSugerida(j),av=j.enCamino,api=waAuto('camino')&&!!tel&&!L63.sinApi[id];
+  if(av&&!L58.etaAbierto[id]){const solo=av.canal==='auto',atr=sug?hmN(hmMas(sug.min))-hmN(av.eta):0;
+    if(atr>=15&&atr<600)return`<div class="cam-b warn"><div class="cam-t">${ic('reloj','in')}<div><b>Vas a llegar a las ${hmMas(sug.min)}, ${durCorto(atr)} más tarde</b><span>${solo?'Se le avisó':'Le avisaste'} que llegabas a las ${esc(av.eta)}. Avisale la hora nueva así no te espera sin saber.</span></div></div><div class="actions"><button type="button" class="btn pri" data-cam="abrir:${id}">Avisar la hora nueva</button></div></div>`;
+    return`<div class="cam-b ok"><div class="cam-t">${ic('check','in')}<div><b>${solo?'Se le avisó solo':'Le avisaste'} que llegás a las ${esc(av.eta)}</b><span>${solo?'Por el WhatsApp de la empresa, a':'Mandado a'} las ${esc(new Date(n0(av.at)).toLocaleTimeString('es-UY',{hour:'2-digit',minute:'2-digit',hour12:false}))}. Si te atrasás, avisale la nueva hora.</span></div></div><div class="actions"><button type="button" class="btn ghost" data-cam="abrir:${id}">Avisar otra hora</button></div></div>`}
+  if(api&&L63.manda[id+'camino'])return`<div class="cam-b"><div class="cam-t">${ic('mensaje','in')}<div><b>Avisándole que vas en camino…</b><span>Sale solo por el WhatsApp de la empresa.</span></div></div></div>`;
   const sel=L58.eta[id]||(sug&&sug.min)||30,ops=[...new Set([10,15,20,30,45,60,90,sug&&sug.min].filter(Boolean))].sort((a,b)=>a-b);
-  const msg=camMsg(j,sel);
-  return`<div class="cam-b"><div class="cam-t">${ic('camioneta','in')}<div><b>Avisale que vas en camino</b><span>${sug?`Estás a unos ${sug.km<1?'menos de 1':Math.round(sug.km)} km: llegarías a las <b>${hmMas(sug.min)}</b>.`:'¿En cuánto llegás?'} Así no te espera sin saber.</span></div></div>
+  const msg=camMsg(j,sel,api);
+  return`<div class="cam-b"><div class="cam-t">${ic('camioneta','in')}<div><b>Avisale que vas en camino</b><span>${sug?`Estás a unos ${sug.km<1?'menos de 1':Math.round(sug.km)} km${sug.real?` (${durCorto(sug.min)} de manejo)`:''}: llegarías a las <b>${hmMas(sug.min)}</b>.`:'¿En cuánto llegás?'} ${api?'Sale solo por el WhatsApp de la empresa.':'Así no te espera sin saber.'}</span></div></div>
     <div class="cam-ops" role="radiogroup" aria-label="En cuánto llegás">${ops.map(m=>`<button type="button" role="radio" aria-checked="${m===sel}" class="chipb${m===sel?' on':''}" data-cam="min:${id}:${m}">${durCorto(m)}${sug&&m===sug.min?' <small>GPS</small>':''}</button>`).join('')}</div>
     <p class="cam-prev">«${esc(msg)}»</p>
-    <div class="actions">${tel?`<a class="btn pri" href="${esc(waTexto(tel,msg))}" target="_blank" rel="noopener" data-cam="wa:${id}:${sel}">${ic('mensaje','in')}Mandar por WhatsApp · llego ${hmMas(sel)}</a>`:''}<button type="button" class="btn${tel?' ghost':' pri'}" data-cam="copiar:${id}:${sel}">${ic('copiar','in')}Copiar el mensaje</button></div></div>`}
+    <div class="actions">${api?`<button type="button" class="btn pri" data-cam="api:${id}:${sel}">${ic('mensaje','in')}Mandar el aviso · llego ${hmMas(sel)}</button>`:tel?`<a class="btn pri" href="${esc(waTexto(tel,msg))}" target="_blank" rel="noopener" data-cam="wa:${id}:${sel}">${ic('mensaje','in')}Mandar por WhatsApp · llego ${hmMas(sel)}</a>`:''}<button type="button" class="btn${tel?' ghost':' pri'}" data-cam="copiar:${id}:${sel}">${ic('copiar','in')}Copiar el mensaje</button></div></div>`}
 {const _st=sheetTrab;sheetTrab=function(id,p){let h=_st(id,p);const x=id&&camBox(id);if(!x)return h;
   const k='<div class="jviaje"><p class="jv-est">',i=h.indexOf(k);if(i<0)return h;const e=h.indexOf('</div>',h.indexOf('</button>',i));return e>=0?h.slice(0,e+6)+x+h.slice(e+6):h}}
-async function camAnota(id,min,canal,eta){const j=D.trabajos[id];if(!j)return;const nj={...j,enCamino:{at:Date.now(),eta:eta||hmMas(min),min,por:ME||'',canal},actualizado:Date.now()};
-  try{await put('trabajos',id,nj);D.trabajos[id]=nj}catch(x){return}L58.etaAbierto[id]=false;if(SH&&SH.type==='trab'&&SH.id===id)openSheet('trab',id)}
+/* cada aviso queda anotado en la visita: trabajos.avisos [{k:'camino'|'llego'|'termino',at,eta,canal:'auto'|'whatsapp'|'copiado',por,id}] */
+async function camAnota(id,min,canal,eta){const j=D.trabajos[id];if(!j)return;const at=Date.now();eta=eta||hmMas(min);
+  const nj={...j,enCamino:{at,eta,min,por:ME||'',canal},avisos:[...(j.avisos||[]),{k:'camino',at,eta,canal,por:ME||''}].slice(-20),actualizado:at};
+  try{await put('trabajos',id,nj);D.trabajos[id]=nj}catch(x){return}L58.etaAbierto[id]=false;if(SH&&SH.type==='trab'&&SH.id===id)openSheet('trab',id);else avRefresca(id)}
+function avRefresca(id){if(!SH||SH.id!==id)return;const x=document.querySelector('.cam-b');if(x)x.outerHTML=camBox(id);const a=document.querySelector('.avz'),h=avisosHtml(D.trabajos[id]);if(a)a.outerHTML=h;else if(h&&SH.type==='trab')openSheet('trab',id);else if(h){const k=document.querySelector('.cam-b')||document.querySelector('.jviaje');if(k)k.insertAdjacentHTML('afterend',h)}}
+/* manda el aviso por la API de WhatsApp de la empresa (plantilla de Meta); si no se puede, queda el botón de siempre */
+async function waAviso(id,k,eta,min){const j=D.trabajos[id];if(!j||L63.manda[id+k])return false;L63.manda[id+k]=1;if(k==='camino')avRefresca(id);let d=null;
+  try{d=await fnData(await SB.functions.invoke('wa-aviso',{body:{org:ORG,trabajo:id,tipo:k,...(eta?{eta}:{})}}))}catch(x){d={error:'No se pudo conectar con el servidor.'}}
+  delete L63.manda[id+k];
+  if(!d||!d.ok){if(k==='camino'){L63.sinApi[id]=true;avRefresca(id);const e=d&&d.error;toast(e==='apagado'?'El aviso automático está apagado: mandalo vos desde acá.':e==='sin_whatsapp'?'La empresa no tiene WhatsApp conectado: mandalo vos desde acá.':(e||'No salió el aviso')+' Mandalo vos desde acá.')}return false}
+  const cur=D.trabajos[id],a={k,at:n0(d.at)||Date.now(),canal:'auto',por:ME||'',...(eta?{eta}:{}),...(d.id?{id:d.id}:{})};
+  const nj={...cur,avisos:[...(cur.avisos||[]).filter(x=>!(a.id&&x.id===a.id)),a].slice(-20),...(k==='camino'?{enCamino:{at:a.at,eta,min:min||0,por:ME||'',canal:'auto'}}:{}),actualizado:Date.now()};
+  try{await put('trabajos',id,nj);D.trabajos[id]=nj}catch(x){}L58.etaAbierto[id]=false;avRefresca(id);
+  const nm=pubNom(cur)||'el cliente';toast(k==='camino'?`Le avisamos a ${nm} que llegás a las ${eta}`:k==='llego'?`Le avisamos a ${nm} que llegaste`:`Le avisamos a ${nm} que terminaste`);return true}
 document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-cam]');if(!b)return;e.stopPropagation();const [k,id,m]=b.dataset.cam.split(':');
   try{if(k==='min'){e.preventDefault();L58.eta[id]=+m;const x=document.querySelector('.cam-b');if(x)x.outerHTML=camBox(id);return}
     if(k==='abrir'){e.preventDefault();L58.etaAbierto[id]=true;const x=document.querySelector('.cam-b');if(x)x.outerHTML=camBox(id);return}
     /* la hora se calcula al tocar: si el técnico tardó en mandarlo, el mensaje igual dice la hora real */
     const eta=hmMas(+m),t=camMsg(D.trabajos[id],+m);
+    if(k==='api'){e.preventDefault();await waAviso(id,'camino',eta,+m);return}
     if(k==='copiar'){e.preventDefault();try{await navigator.clipboard.writeText(t);toast('Mensaje copiado')}catch(x){toast(t)}await camAnota(id,+m,'copiado',eta);return}
     if(k==='wa'){const tel=pubTel(D.trabajos[id]);if(tel)b.href=waTexto(tel,t);setTimeout(()=>camAnota(id,+m,'whatsapp',eta),300)}}catch(x){handleErr(x)}},true);
 /* el portal del cliente: «En camino · llega 10:45» */
@@ -14536,30 +14592,62 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
     const t='<span class="tag t-acc">Visita</span>',k=h.indexOf(t,i);if(k>=0)h=h.slice(0,k)+`<span class="tag t-ok">En camino · llega ${esc(j.enCamino.eta)}</span>`+h.slice(k+t.length)}
   return h}}
 
-/* ---------- 3) la ruta del día ---------- */
+/* ---------- 3) la ruta del día (1.63: con los minutos de manejo, la hora a la que llegás a cada parada y «Aplicar este orden») ---------- */
 function rutaParada(j){const c=D.clientes[j.clienteId]||{},g=(c.geo&&c.geo.lat)?c.geo:(j.geo&&j.geo.lat?j.geo:null),dir=j.obra||c.direccion||'';
   if(!g&&!dir)return null;if(!g&&c.direccion&&!readonly&&!['tecnico','subcontratista'].includes(ROLE))try{geoQueue(j.clienteId)}catch(e){}
   return{j,n:c.nombre||j.clienteNombre||j.titulo||'Visita',dir,g,q:g?`${g.lat},${g.lng}`:`${dir}, ${c.departamento||c.ciudad||CFG.ciudad||'Montevideo'}, Uruguay`}}
-function rutaKm(l,o){let km=0,a=o;for(const s of l){if(!s.g)return null;if(a)km+=distKm(a,s.g);a=s.g}return km*1.3}
-function rutaCorta(l,o){const con=l.filter(s=>s.g),sin=l.filter(s=>!s.g),out=[];let a=o||(con[0]&&con[0].g);const rest=[...con];
-  while(rest.length){let bi=0,bd=Infinity;rest.forEach((s,i)=>{const d=distKm(a,s.g);if(d<bd){bd=d;bi=i}});const s=rest.splice(bi,1)[0];out.push(s);a=s.g}return out.concat(sin)}
+const rtFijo=s=>s.j.estado==='en_curso'||jEnViaje(s.j);   // donde está o a donde va: no se mueve
+/* la más corta en minutos: las fijas primero, después la más cercana cada vez y se mejora dando vuelta tramos (2-opt) */
+function rutaCorta(st,o,T){const M=T.min,fijo=st.filter(rtFijo),sin=st.filter(s=>!s.g&&!rtFijo(s)),ult=[...fijo].reverse().find(s=>s.g);let rest=st.filter(s=>s.g&&!rtFijo(s)),out=[];
+  const a0=ult?ult.i:o?0:null;let a=a0;if(a==null&&rest.length){out.push(rest.shift());a=out[0].i}   // sin desde dónde: arranca por la primera del horario
+  while(rest.length){let bi=0;rest.forEach((s,k)=>{if(M[a][s.i]<M[a][rest[bi].i])bi=k});const s=rest.splice(bi,1)[0];out.push(s);a=s.i}
+  const costo=l=>l.reduce((t,s,k)=>t+(k?M[l[k-1].i][s.i]:a0!=null?M[a0][s.i]:0),0);let best=costo(out),mejoro=true,v=0;
+  while(mejoro&&v++<30){mejoro=false;for(let x=a0==null?1:0;x<out.length-1;x++)for(let y=x+1;y<out.length;y++){const n=[...out.slice(0,x),...out.slice(x,y+1).reverse(),...out.slice(y+1)],c=costo(n);if(c<best-.01){out=n;best=c;mejoro=true}}}
+  return[...fijo,...out,...sin]}
+/* a qué hora llega a cada parada (y si nuevo, a qué hora quedaría cada visita si se aplica el orden) */
+function rtCalc(seq,o,T,day,nuevo){const M=T.min,K=T.km,hoy=day===today(),r=new Map();let t=hoy&&o?ahoraN():null,a=o?0:null,man=0,km=0,tarde=0,primero=true;
+  const h0=Math.min(...seq.filter(s=>s.g&&!rtFijo(s)).map(s=>hmN(s.j.hora)).filter(x=>x!=null),1440);
+  for(const s of seq){const j=s.j,h=hmN(j.hora),dur=(n0(j.duracion)||1)*60;let lle=null,ini,v=null;
+    if(j.estado==='en_curso')ini=lle=hmN(j.llegada)??h??t;
+    else{if(a!=null&&s.g&&t!=null){v=M[a][s.i];lle=t+v;man+=v;km+=K[a][s.i]}
+      if(nuevo&&s.g&&!rtFijo(s)){const x=Math.max(lle??t??h0,primero?h0:0);ini=x===h0?h0:Math.ceil(x/5)*5;primero=false}else ini=lle!=null?(h!=null?Math.max(lle,h):lle):(h??t)}
+    const dt=lle!=null&&h!=null&&j.estado!=='en_curso'?Math.round(lle-h):null;if(dt>5)tarde++;
+    r.set(s,{lle,ini,v,dt});t=ini!=null?Math.max(ini+dur,j.estado==='en_curso'&&hoy?ahoraN():0):t;a=s.g?s.i:null}
+  return{r,man,km,tarde}}
 function rutaHtml(jobs,day){const pend=jobs.filter(j=>j.estado!=='terminado'&&!j.tentativo);const st=pend.map(rutaParada).filter(Boolean);if(st.length<2)return'';
-  const p=posOf(ME),o=day===today()&&geoFresh(p)?p:null,conG=st.filter(s=>s.g).length,puede=conG>=3||(conG>=2&&o);
-  const modo=puede?L58.ruta:'hora',hora=st,corta=puede?rutaCorta(st,o):st,l=modo==='cerca'?corta:hora;
-  const kmH=rutaKm(hora,o),kmC=puede?rutaKm(corta,o):null,km=modo==='cerca'?kmC:kmH;
-  const prox=l.slice(0,4),dest=prox[prox.length-1],wp=prox.slice(0,-1);
-  const url=`https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=${encodeURIComponent(dest.q)}${wp.length?'&waypoints='+encodeURIComponent(wp.map(s=>s.q).join('|')):''}`;
-  const ahorro=kmH!=null&&kmC!=null&&kmH-kmC>=1?Math.round(kmH-kmC):0;
-  return`<section class="ruta"><div class="ruta-h"><div><h2>${ic('mapa','in')}Tu ruta ${day===today()?'de hoy':'de mañana'}</h2><span class="muted">${st.length} paradas${km!=null?` · unos ${Math.round(km)} km`:''}${modo==='cerca'&&ahorro?` · ${ahorro} km menos que por horario`:''}</span></div>
-    ${puede?`<div class="seg" role="group" aria-label="Orden de la ruta"><button class="${modo==='hora'?'on':''}" data-ruta="hora" aria-pressed="${modo==='hora'}">Por horario</button><button class="${modo==='cerca'?'on':''}" data-ruta="cerca" aria-pressed="${modo==='cerca'}">Más corta${modo!=='cerca'&&ahorro?` <b>−${ahorro} km</b>`:''}</button></div>`:''}</div>
-    <ol class="ruta-l">${l.map((s,i)=>`<li><button type="button" data-open="trab:${s.j.id}"><i>${i+1}</i><span><b>${esc(s.n)}</b><small>${esc([s.j.hora,s.dir].filter(Boolean).join(' · '))}</small></span></button></li>`).join('')}</ol>
-    <div class="actions"><a class="btn pri" href="${esc(url)}" target="_blank" rel="noopener">${ic('mapa','in')}${l.length>4?'Abrir las próximas 4 en Google Maps':'Abrir la ruta en Google Maps'}</a></div>
-    <p class="hint" style="margin:0">${modo==='cerca'?'Es una sugerencia para moverte menos: los horarios de las visitas no cambian. ':''}Arranca desde donde estés; las visitas terminadas salen solas de la ruta.</p></section>`}
+  const p=posOf(ME),o=day===today()&&geoFresh(p)?rtRed(p):null,conG=st.filter(s=>s.g),puede=conG.length>=3||(conG.length>=2&&!!o);
+  conG.forEach((s,i)=>s.i=i+(o?1:0));const pts=[...(o?[o]:[]),...conG.map(s=>s.g)],T=pts.length>=2?rtTabla(pts):null;
+  const modo=puede?L58.ruta:'hora',corta=puede?rutaCorta(st,o,T):st,l=modo==='cerca'?corta:st;
+  /* por horario: a qué hora llegás a cada una contra su horario · más corta: a qué hora quedaría cada visita en ese orden */
+  const cH=T&&rtCalc(st,o,T,day),cC=T&&puede?rtCalc(corta,o,T,day,true):null,c=modo==='cerca'?cC:cH;
+  const ahorro=cH&&cC?Math.round(cH.man-cC.man):0,cambia=corta.some((s,i)=>s!==st[i]);
+  const url=(x=>{const d=x[x.length-1],w=x.slice(0,-1);return`https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=${encodeURIComponent(d.q)}${w.length?'&waypoints='+encodeURIComponent(w.map(s=>s.q).join('|')):''}`})(l.slice(0,4));
+  /* «Aplicar este orden»: los horarios nuevos, para confirmar */
+  let conf='';L63.cambios=[];
+  if(modo==='cerca'&&cambia&&cC&&calMueve()){const N=cC,ch=corta.filter(s=>s.g&&!rtFijo(s)).map(s=>[s,nHm(N.r.get(s).ini),N.r.get(s).ini]).filter(([s,nu])=>nu!==s.j.hora);
+    if(ch.length&&ch.every(x=>x[2]<1440)){L63.cambios=ch.map(([s,nu])=>[s.j.id,nu]);
+      if(L63.conf)conf=`<div class="rt-conf" role="group" aria-label="Confirmar los horarios nuevos"><b>¿Cambiar ${ch.length===1?'el horario de 1 visita':'los horarios de '+ch.length+' visitas'} a los de arriba?</b>
+        <p class="hint">Los clientes ven la hora nueva en su portal. Si alguno ya tenía la hora confirmada, avisale.</p><div class="actions"><button type="button" class="btn ghost" data-rt="no">Cancelar</button><button type="button" class="btn pri" data-rt="si">Cambiar los horarios</button></div></div>`}}
+  const eta=s=>{const x=c&&c.r.get(s);if(s.j.estado==='en_curso')return'<em class="rt-e ok">En el lugar</em>';if(!x)return'';
+    if(modo==='cerca'&&s.g&&!rtFijo(s)){const nu=nHm(x.ini);return`<em class="rt-e">${nu}${nu!==s.j.hora&&s.j.hora?`<small>era ${esc(s.j.hora)}</small>`:''}</em>`}
+    if(x.lle==null)return'';const dt=x.dt,cl=dt==null?'':dt>5?'tar':dt<-30?'ant':'ok';return`<em class="rt-e ${cl}">${nHm(x.lle)}${dt==null?'':`<small>${dt>5?durCorto(dt)+' tarde':dt<-30?durCorto(-dt)+' antes':'a tiempo'}</small>`}</em>`};
+  const via=s=>{const x=c&&c.r.get(s);return x&&x.v!=null?durCorto(Math.max(1,Math.round(x.v)))+' de viaje':''};
+  const km=c?c.km:null;
+  return`<section class="ruta"><div class="ruta-h"><div><h2>${ic('mapa','in')}Tu ruta ${day===today()?'de hoy':'de mañana'}</h2><span class="muted">${st.length} paradas${km?` · unos ${Math.round(km)} km`:''}${c&&c.man?` · ${durCorto(Math.round(c.man))} de manejo`:''}${c&&c.tarde&&modo!=='cerca'?` · <b class="rt-tar">${c.tarde===1?'1 llega tarde':c.tarde+' llegan tarde'}</b>`:''}</span></div>
+    ${puede?`<div class="seg" role="group" aria-label="Orden de la ruta"><button class="${modo==='hora'?'on':''}" data-ruta="hora" aria-pressed="${modo==='hora'}">Por horario</button><button class="${modo==='cerca'?'on':''}" data-ruta="cerca" aria-pressed="${modo==='cerca'}">Más corta${modo!=='cerca'&&ahorro>=3?` <b>−${durCorto(ahorro)}</b>`:''}</button></div>`:''}</div>
+    ${c?`<p class="rt-cap" aria-hidden="true"><span>${modo==='cerca'?'En este orden':'Parada y horario'}</span><span>${modo==='cerca'?'Quedaría':'Llegás'}</span></p>`:''}<ol class="ruta-l">${l.map((s,i)=>`<li><button type="button" data-open="trab:${s.j.id}"><i>${i+1}</i><span><b>${esc(s.n)}</b><small>${esc([modo==='cerca'&&s.g&&!rtFijo(s)?'':s.j.hora,via(s),s.dir].filter(Boolean).join(' · '))}</small></span>${eta(s)}</button></li>`).join('')}</ol>
+    ${conf||`<div class="actions"><a class="btn pri" href="${esc(url)}" target="_blank" rel="noopener">${ic('mapa','in')}${l.length>4?'Abrir las próximas 4 en Google Maps':'Abrir la ruta en Google Maps'}</a>${L63.cambios.length?'<button type="button" class="btn" data-rt="aplicar">Aplicar este orden</button>':''}</div>`}
+    <p class="hint" style="margin:0">${modo==='cerca'&&!conf?`Es una sugerencia para moverte menos${ahorro>=3?` (${durCorto(ahorro)} menos de manejo)`:''}, con la hora a la que quedaría cada visita: los horarios no cambian${L63.cambios.length?' hasta que toques «Aplicar este orden»':''}. `:''}${T&&T.fuente?`Tiempos de manejo según el mapa de © OpenStreetMap, sin contar el tránsito, más ${RT_PARK} min para estacionar. `:T?'Tiempos aproximados por la distancia. ':''}Las visitas terminadas salen solas de la ruta.</p></section>`}
 {const _vd=vCampoDia;vCampoDia=function(){const h=_vd.apply(this,arguments);try{const d=new Date();d.setDate(d.getDate()+campoDay);const day=localISO(d).slice(0,10);
   const mineF=j=>campoAll||!ME||(j.tecnicos||[]).includes(ME);if(campoAll)return h;
   const jobs=arr('trabajos').filter(j=>j.fecha===day&&mineF(j)).sort((a,b)=>(a.hora||'').localeCompare(b.hora||''));const x=rutaHtml(jobs,day);if(!x)return h;
   const i=h.indexOf('<div class="jobs">');return i>=0?h.slice(0,i)+x+h.slice(i):h}catch(e){console.error('ruta',e);return h}}}
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ruta]');if(!b)return;L58.ruta=b.dataset.ruta;try{localStorage.setItem('olumi.ruta',L58.ruta)}catch(x){}sr()});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ruta]');if(!b)return;L58.ruta=b.dataset.ruta;L63.conf=false;try{localStorage.setItem('olumi.ruta',L58.ruta)}catch(x){}sr()});
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-rt]');if(!b)return;const k=b.dataset.rt;
+  if(k==='aplicar'||k==='no'){L63.conf=k==='aplicar';sr();return}
+  const ch=L63.cambios;L63.conf=false;b.disabled=true;let n=0;
+  try{for(const [id,hora] of ch){const j=D.trabajos[id];if(!j)continue;const nj={...j,hora,actualizado:Date.now()};await put('trabajos',id,nj);D.trabajos[id]=nj;n++}}catch(x){handleErr(x)}
+  L58.ruta='hora';try{localStorage.setItem('olumi.ruta','hora')}catch(x){}sr();if(n)toast(n===1?'Listo: horario cambiado. Tu horario ya es la ruta más corta.':`Listo: ${n} horarios cambiados. Tu horario ya es la ruta más corta.`)});
 /* ---------- revisión: el título de arriba en el celular entra entero («Calificaciones», «Observaciones», «Presupuestos» salían cortados) ---------- */
 {const tt=document.getElementById('topTitle'),CORTO={'Proyectos y obras':'Proyectos','Historial de trabajos':'Historial','Ajustes de la empresa':'Ajustes','Bandeja de entrada':'Bandeja'};
   const fit=()=>{if(!tt)return;tt.style.fontSize='';if(!Object.values(CORTO).includes(tt.textContent))tt.removeAttribute('title');if(innerWidth>700||!tt.textContent)return;let f=parseFloat(getComputedStyle(tt).fontSize)||18;
@@ -14568,7 +14656,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   if(tt){new MutationObserver(()=>requestAnimationFrame(fit)).observe(tt,{childList:true,characterData:true,subtree:true});addEventListener('resize',()=>requestAnimationFrame(fit))}}
 /* ---------- revisión: en el celular, Facturación y Presupuestos se ven como tarjetas (antes el saldo, el total y el estado quedaban afuera, a la derecha) ---------- */
 {const tc=(v,cl)=>{const o=VIEWS[v];if(!o)return;VIEWS[v]=function(){const h=o.apply(this,arguments);return h.replace('<div class="tablewrap"><table><thead><tr><th>Nº</th>',`<div class="tablewrap tcw"><table class="tcards ${cl}"><thead><tr><th>Nº</th>`)}};tc('facturacion','tc-fact');tc('presupuestos','tc-pres')}
-window.__l58={cobMsg,cobBox,cobLista,camMsg,etaSugerida,rutaHtml,rutaCorta,correr:f=>autoCorrer(f)};   // para las pruebas
+window.__l58={cobMsg,cobBox,cobLista,camMsg,etaSugerida,rutaHtml,rutaCorta,rtCalc,rtTabla,L63,correr:f=>autoCorrer(f)};   // para las pruebas
 /* === fin 1.58 === */
 
 /* === 1.61 · Operación de punta a punta y empresas tercerizadas (Christian 17/12 07:08: «fijarse también la parte de operaciones que sea
@@ -14969,6 +15057,52 @@ Object.assign(AUTO_DEF,{nollego:{on:false,dias:30},papeles:{on:false,dias:15},pa
   if(!acc)return h;const box=`<div class="auto-box"><span class="hint">Lo creó una automatización de Operación.</span><div class="actions">${acc}</div></div>`;const i=h.indexOf('<div class="grid">');return i>=0?h.slice(0,i)+box+h.slice(i):h}}
 window.__op61={tzAsig,tzPapEst,tzEst,tzBloq,tzMes,ptNuevo,ptImp,ptTot,ahoraData,plzVence,correr:()=>autoCorrer(true)};   // para las pruebas
 /* === fin 1.61 === */
+/* === 1.63 · Ruta con tiempos reales y aviso automático «voy en camino» (Christian 17/12 08:50: «ruta del día con tiempos reales, y que
+   el "voy en camino" le llegue solo al cliente por WhatsApp con la hora de llegada»)
+   1) La ruta del día (en 1.58, arriba): minutos de manejo del mapa (función «ruta» del servidor), a qué hora llegás a cada parada contra
+      su horario (a tiempo / tarde), «Más corta» por minutos y «Aplicar este orden» que cambia los horarios del día, con confirmación.
+   2) Ajustes › Automatizaciones › «Avisos de la visita al cliente por WhatsApp» (apagados de fábrica): sale, por el WhatsApp oficial de la
+      empresa (función «wa-aviso», plantillas aprobadas por Meta), al tocar «Salí para allá» con la hora de llegada, y si se prenden también
+      al llegar y al terminar. Sin la API conectada, todo queda como antes (el técnico lo manda a mano con un toque).
+   3) Cada aviso queda anotado en la visita: qué se mandó, cuándo, por dónde y quién. Si después se atrasa 15 min o más, se le sugiere
+      al técnico avisar la hora nueva (no sale solo).
+   Datos: config/empresa.autos.wa {camino,llego,termino} (lo lee también el servidor) · trabajos.avisos (ver camAnota) === */
+AUTO_DEF.wa={camino:false,llego:false,termino:false};
+{const _ah=autoAjustesHtml;autoAjustesHtml=function(){let h=_ah();if(!h)return h;const A=AUTODRAFT||autoCfg(),W={...AUTO_DEF.wa,...(A.wa||{})},api=waApi(),co=CFG.nombre||'tu empresa';
+  const fila=(k,t,s)=>`<div class="auto-f"><label class="pub-tg"><input type="checkbox" data-autow="${k}"${W[k]?' checked':''}${api?'':' disabled'}><span><b>${t}</b><small>${s}</small></span></label></div>`;
+  const sec=`<div class="auto-wa"><h4 class="aj-h4" style="margin:16px 0 6px">Avisos al cliente por WhatsApp</h4><p class="hint">${api?`Estos sí salen solos, por el WhatsApp de la empresa (${esc(PLAN.whatsapp)}), con mensajes aprobados por Meta. Vienen apagados.`:'Necesitan el WhatsApp de la empresa conectado (WhatsApp automático, en tu plan). Mientras tanto, el técnico le avisa a mano con un toque cuando sale.'}</p>
+    ${fila('camino','Avisarle al cliente cuando el técnico sale',`Al tocar «Salí para allá»: «Hola Ana, Martín de ${esc(co)} ya salió para tu visita y llega a eso de las 10:45». La hora sale del GPS del técnico y del mapa; si no hay GPS, el técnico elige en cuánto llega.`)}
+    ${fila('llego','Avisarle cuando el técnico llega','«… ya llegó para tu visita».')}
+    ${fila('termino','Avisarle cuando se termina el trabajo','«… terminó el trabajo de hoy. Si algo no quedó bien, respondé este mensaje y lo vemos».')}</div>`;
+  if(api&&Object.values(W).some(Boolean))h=h.replace('Nada le llega al cliente sin que alguien toque «Mandar».','Nada le llega al cliente sin que alguien toque «Mandar», salvo los avisos de la visita que prendas abajo.');
+  const k=h.indexOf('<div class="actions" style="justify-content:flex-end"><button class="btn ghost" data-pub="adescartar"'),k2=h.indexOf('<p class="hint" style="margin:10px 0 0">Cuentan desde');
+  const i=k>=0?k:k2;return i>=0?h.slice(0,i)+sec+h.slice(i):h}}
+{const _al=autoLeerDraft;autoLeerDraft=function(){const A=_al();A.wa={...AUTO_DEF.wa,...(A.wa||{})};document.querySelectorAll('[data-autow]').forEach(i=>{A.wa[i.dataset.autow]=i.checked});return A}}
+document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.autow!==undefined){AUTODRAFT=autoLeerDraft();sr()}},true);
+
+/* el registro en la visita */
+function avisosHtml(j){if(!j||jEnViaje(j))return'';const l=[...(j.avisos||[])];   // en viaje lo cuenta el recuadro del aviso
+  if(j.enCamino&&!l.some(a=>a.k==='camino'))l.push({k:'camino',...j.enCamino});   // los de antes de 1.63
+  if(!l.length)return'';const Q={camino:'En camino',llego:'Llegó',termino:'Terminó'},C={auto:'solo, por el WhatsApp de la empresa',whatsapp:'por WhatsApp, a mano',copiado:'copiado para mandar'};
+  const hh=at=>new Date(n0(at)).toLocaleTimeString('es-UY',{hour:'2-digit',minute:'2-digit',hour12:false});
+  return`<section class="rel avz"><h3>Avisos al cliente</h3><ul>${l.sort((a,b)=>n0(a.at)-n0(b.at)).map(a=>`<li><b>${Q[a.k]||esc(a.k)}${a.eta?' · llega '+esc(a.eta):''}</b><span>${hh(a.at)} · ${C[a.canal]||esc(a.canal||'')}${a.por?' · '+esc(personName(a.por).replace(' (vos)','')):''}</span></li>`).join('')}</ul></section>`}
+{const _s=sheetTrab;sheetTrab=function(id,p){const h=_s.apply(this,arguments),x=id&&avisosHtml(D.trabajos[id]);if(!x)return h;const k='<section class="rel jarch">',i=h.indexOf(k);return i>=0?h.slice(0,i)+x+h.slice(i):h}}
+{const _s=sheetRep;sheetRep=function(id,p){const h=_s.apply(this,arguments),x=id&&avisosHtml(D.trabajos[id]);if(!x)return h;const k='<p class="hint" style="margin-top:0">',i=h.indexOf(k);return i>=0?h.slice(0,i)+x+h.slice(i):h}}
+
+/* «Salí para allá» → el aviso sale solo con la hora (GPS + mapa). Sin ubicación, el técnico elige en cuánto llega y sale con un toque */
+async function avisoSalida(id){const j=D.trabajos[id],g=j&&rtGeo(j),K=id+'camino';if(!j||!pubTel(j)||L63.manda[K])return;let p=posOf(ME);L63.manda[K]=1;avRefresca(id);let min=0;
+  try{if(!geoFresh(p))p=await tzGeo();if(p&&g)min=await rtMin(p,g)}finally{delete L63.manda[K]}
+  if(!min){avRefresca(id);toast('No tenemos tu ubicación o la del cliente: elegí en cuánto llegás y se le avisa.');return}
+  await waAviso(id,'camino',hmMas(min),min)}
+{const _v=jViajeMarca;jViajeMarca=async function(k){const id=SH&&SH.id,r=await _v.apply(this,arguments);if(k==='salio'&&id&&waAuto('camino')&&D.trabajos[id]&&jEnViaje(D.trabajos[id]))avisoSalida(id);return r}}
+/* llegó / terminó: una sola vez por visita, el mismo día */
+{const _sv=saveTrab;saveTrab=async function(close,estado){const id=SH&&SH.id,antes=id&&D.trabajos[id]&&(D.trabajos[id].estado||'programado');const r=await _sv.apply(this,arguments);
+  const j=id&&D.trabajos[id],k=j&&estado&&antes!==j.estado&&j.fecha===today()?(j.estado==='en_curso'?'llego':j.estado==='terminado'?'termino':''):'';
+  if(k&&waAuto(k)&&pubTel(j)&&!(j.avisos||[]).some(a=>a.k===k&&a.canal==='auto'))waAviso(id,k);return r}}
+/* con la visita abierta, cada minuto se revisa si la llegada se corrió (sugiere avisar de nuevo) */
+setInterval(()=>{if(!SH||!SH.id||(SH.type!=='trab'&&SH.type!=='rep')||document.visibilityState!=='visible')return;const x=document.querySelector('.cam-b');if(!x||!D.trabajos[SH.id]||!D.trabajos[SH.id].enCamino)return;const h=camBox(SH.id);if(h)x.outerHTML=h},60000);
+window.__l63={avisosHtml,waAviso,avisoSalida};   // para las pruebas
+/* === fin 1.63 === */
 
 /* === 1.59 · CRM: qué sigue, termómetro, semana del equipo y resumen de ventas (Christian 15/12: «para mejorar el CRM necesito mejorar el producto») ===
    Sale de comparar con los mejores CRM y con el video del CRM oscuro (calendario del equipo, embudo con montos, resumen con el monto grande y el anillo de la meta).
