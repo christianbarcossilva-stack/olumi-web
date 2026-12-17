@@ -14,7 +14,7 @@ const R = p => join(RAIZ, p);
 const LLEVAR = [
   'ondi/app', 'ondi/herr', 'ondi/escenas', 'ondi/archivo/maqueta.html', 'ondi/beta/red.js', 'ondi/beta/muebles.json',   // el archivo viejo de maquetas lee red.js y muebles.json de la beta, igual que en la web
   'motor', 'olumi/beta/lib', 'olumi/beta/3d', 'olumi/beta/vendor/pdfjs', 'olumi/app/config.js', 'olumi/app/vendor/supabase.js',
-  'tema.js', 'sonido.js', 'idiomas.js', 'asistente.js', 'i18n'];
+  'tema.js', 'sonido.js', 'idiomas.js', 'asistente.js', 'seguridad.js', 'i18n'];
 const NO = /(^|\/)(LEEME\.(md|txt)|README\.md|\.DS_Store|sw\.js|manifest\.webmanifest)$|^motor\/beta\/(?!iconos\.js$)/;   // de motor/beta solo los íconos comunes
 
 rmSync(WWW, { recursive: true, force: true }); mkdirSync(WWW, { recursive: true });

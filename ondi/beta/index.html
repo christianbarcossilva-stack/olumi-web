@@ -389,6 +389,10 @@ html.bfullon body::after{content:"";position:fixed;inset:0;background:rgba(0,0,0
 .cjd{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle;border:1px solid rgba(0,0,0,.25)}
 /* clave de borrado de racks y gabinetes */
 .modal.clv{z-index:300}.modal.clv > div{width:min(380px,100%);gap:10px;text-align:left}.clv h2{font-size:19px;display:flex;align-items:center;gap:10px}.clv h2 svg{width:22px;height:22px;flex:none;color:var(--crit)}
+/* seguridad de la cuenta (17/12) */
+.btn[data-do=mantener][aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+#segObl{z-index:90}#segObl h2{margin:0}
+.segs{display:grid;gap:18px;max-width:860px}.segs .card>h2{margin-top:0}
 .clv p{margin:0;color:var(--muted);font-size:14px}.clv input{width:100%;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--fill);padding:0 14px;font:600 22px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.35em;-webkit-text-security:disc;outline:none}
 .clv input::placeholder{letter-spacing:0;font:500 15px/1 var(--f-text,system-ui)}.clv input:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}.clv .clverr{color:var(--crit);min-height:18px;font-size:13px}.clv .acts{display:flex;gap:8px;justify-content:flex-end}
 .docpap{margin-top:10px;border-top:1px solid var(--line);padding-top:8px;display:grid;gap:4px}.docpap > button{justify-self:start}.docpap div{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;padding:4px 2px}.docpap small{color:var(--muted);display:block}
@@ -611,6 +615,7 @@ main.mherr{padding-bottom:16px}main.mherr .wrap{gap:12px}
 <script src="../../idiomas.js?v=2" data-app="ondi" data-v="7"></script>
 <script src="../../tema.js?v=2"></script>
 <script src="../../sonido.js?v=1"></script>
+<script src="../../seguridad.js?v=1"></script>
 <!-- diseño «hilo» (15/12): apagado de fábrica; se prende con ?diseno=hilo o en Ajustes › Apariencia (hilo.js). La clase se pone acá para que no parpadee el menú viejo -->
 <script>try{(function(){var q=new URLSearchParams(location.search).get('diseno'),v=q!=null&&/hilo|todo|normal|asistente|futuro/.test(q)?q:(localStorage.getItem('ondi.diseno')||''),t=String(v).toLowerCase().split(/[,\s+]+/);if(t.indexOf('hilo')>=0||t.indexOf('todo')>=0)document.documentElement.classList.add('d-hilo');})()}catch(e){}</script>
 <link rel="stylesheet" href="hilo.css?v=1">
@@ -649,6 +654,28 @@ const pedir = async (u, o) => { const r = await fetch(u, o);
   h.set('Authorization', 'Bearer ' + tok); return fetch(u, { ...(o || {}), headers: h }); };
 const SB = window.supabase && CFG.supabaseUrl ? window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }, global: { fetch: pedir } }) : null;
 const HERE = location.origin + location.pathname;
+/* seguridad de la cuenta (17/12, /seguridad.js, común con Olumi): doble verificación con códigos de rescate, equipos con la sesión abierta, aviso de
+   ingreso desde un equipo nuevo y cierre por inactividad con «¿Seguís ahí?». El tope lo elige la empresa en Ajustes › Seguridad (8 horas si no eligió).
+   En el Panel y en la maqueta de un cliente se puede pedir «Mantener abierto» (pantalla de monitoreo): ahí no se cierra por falta de uso. */
+const SEG = () => (S.ajustes && S.ajustes.seguridad) || {};
+const segPide = () => staff() && !S.ctx.soporte && (SEG().mfa === 'todos' || (SEG().mfa === 'jefes' && admin()));
+const enMonitoreo = () => !S.auth && !S.modal && (S.view === 'panel' || (S.view === 'site' && !!S.site));
+const mantener = () => enMonitoreo() && ls.get('ondi.mantener') === '1';
+if (window.UTseg && SB) UTseg.usar({ sb: SB, app: 'Ondi', clases: { fondo: 'modal', caja: '', pri: 'btn pri', sec: 'btn', chico: 'btn sm', peligro: 'btn danger', campo: 'fld' }, toast: m => toast(m),
+  pintar: () => { const a = $('#utsMfa'), b = $('#utsSes'), o = $('#segObl'); if (a) a.innerHTML = UTseg.mfaHtml({ pide: segPide() ? 'Tu empresa la pide.' : '', obligatoria: segPide() }); if (b) b.innerHTML = UTseg.sesionesHtml();
+    if (o) { if (UTseg.mfaActiva() && !UTseg.codigosAbiertos()) o.remove(); else o.querySelector('.segbox').innerHTML = UTseg.mfaHtml({ obligatoria: true }); } else segObligatoria(); },
+  irSeguridad: () => { S.view = 'ajustes'; S.atab = 'seguridad'; S.site = null; render(); } });
+function segIniciar() { if (!window.UTseg || S.demo) return;
+  UTseg.inactividad({ app: 'ondi', minutos: () => SEG().inactividad, mantener, puedeMantener: enMonitoreo,
+    alMantener: () => { ls.set('ondi.mantener', '1'); render(); toast('Listo: mientras estés en el monitoreo, la sesión no se cierra por falta de uso.'); },
+    cerrar: async () => { SALIENDO = true; let r; try { r = await SB.auth.signOut({ scope: 'local' }); } catch (e) { r = { error: e }; } if (r && r.error) try { localStorage.removeItem(SB.auth.storageKey); } catch (e) {} location.reload(); } });
+  if (staff() && S.ajustes === null) loadAjustes().then(segObligatoria, () => {}); else segObligatoria();
+  setTimeout(() => UTseg.avisoNuevos(S.user.id), 4000); }
+// si la empresa la pide y no la tiene: la ventana para activarla, cada vez que entra (como en Olumi)
+async function segObligatoria() { if (!window.UTseg || !segPide() || $('#segObl') || S.auth) return; if (!UTseg.mfaCargado()) return UTseg.mfaCargar(); if (UTseg.mfaActiva()) return;
+  const m = document.createElement('div'); m.className = 'modal'; m.id = 'segObl'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-label', 'Activá la doble verificación');
+  m.innerHTML = `<div><h2>Activá la doble verificación</h2><p class="muted" style="margin:0">${esc(S.ctx.name)} la pide ${SEG().mfa === 'todos' ? 'a todo el equipo' : 'a dueños y administradores'}. Lleva un minuto.</p><div class="segbox">${UTseg.mfaHtml({ obligatoria: true })}</div><div class="links"><button class="lnk" data-a="logout">Cerrar sesión</button></div></div>`;
+  document.body.appendChild(m); }
 // en la app de iPhone (Capacitor) la dirección es capacitor://localhost: los enlaces que salen del teléfono (correos, códigos para clientes) van a la web
 const NATIVO = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()), WEB = NATIVO ? 'https://unitytech.uy/ondi/app/' : HERE;
 /* Entrar con Google: el botón aparece solo cuando el proveedor está prendido en Supabase */
@@ -818,6 +845,13 @@ function authView() {
     <form class="form" data-f="solic"><label class="fld">Tu nombre<input id="s_nom" required maxlength="80" value="${esc((S.user.user_metadata && S.user.user_metadata.name) || '')}"></label><label class="fld">Tu empresa<input id="s_emp" required maxlength="120" placeholder="Por ejemplo: Logística del Este"></label>
       <label class="fld">Quién te hizo la instalación <small>(si sabés)</small><input id="s_ins" maxlength="120"></label><label class="fld">Teléfono <small>(opcional)</small><input id="s_tel" maxlength="40"></label><label class="fld">Algo más <small>(opcional)</small><textarea id="s_msg" maxlength="1000"></textarea></label>${m}<button class="btn pri full" type="submit">Mandar el pedido</button></form><div class="links"><button class="lnk" data-a="start">Volver</button></div>`;
   else if (S.auth === 'solsent') b = `<h1>Listo, recibimos tu pedido</h1><p class="muted">Cuando te den acceso, entrás a Ondi con esta misma cuenta y ves la maqueta de tu empresa.</p><button class="btn full" data-a="logout">Salir</button>`;
+  else if (S.auth === 'mfa') b = `<div><h1>Código de verificación</h1><p class="muted">Tu cuenta tiene doble verificación. Abrí la app de códigos del teléfono (la app Contraseñas del iPhone, Google Authenticator, 1Password…) y escribí los 6 números de Unity Tech (o de Olumi, si la activaste ahí).</p></div>
+    <form class="form" data-f="mfa"><label class="fld">Código<input id="a_mfa" class="uts-codigo" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000" required></label>${m}<button class="btn pri full" type="submit">Entrar</button></form>
+    <div class="links"><button class="lnk" data-a="rescate">¿No tenés el teléfono? Usá un código de rescate</button><button class="lnk" data-a="logout">Entrar con otra cuenta</button></div>`;
+  else if (S.auth === 'rescate') b = `<div><h1>Código de rescate</h1><p class="muted">Escribí uno de los códigos de rescate que guardaste al activar la doble verificación (por ejemplo 4k7mq-x2r9h). Cada uno sirve una sola vez.</p></div>
+    <form class="form" data-f="rescate"><label class="fld">Código de rescate<input id="a_resc" class="uts-codigo" style="letter-spacing:.14em" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="13" placeholder="xxxxx-xxxxx" required></label>${m}<button class="btn pri full" type="submit">Entrar</button></form>
+    <p class="muted" style="font-size:13.5px;margin:0">Al entrar así, la doble verificación se apaga para que la actives de nuevo con tu teléfono nuevo. ¿No tenés los códigos? Pedile al dueño de tu empresa que te la quite desde Ajustes › Seguridad.</p>
+    <div class="links"><button class="lnk" data-a="mfa">Volver al código del teléfono</button></div>`;
   else if (S.auth === 'join') b = `<div><h1>Entrar con un código</h1><p class="muted">El código de un cliente es así: <span class="mono">ABCD-1234</span>. También sirve el código de equipo de tu empresa.</p></div>
     <form class="form" data-f="join"><label class="fld">Código<input id="a_code" required autocomplete="off" autocapitalize="characters" value="${esc(CODE)}"></label>${m}<button class="btn pri full" type="submit">Entrar</button></form><div class="links"><button class="lnk" data-a="start">Volver</button></div>`;
   return `<div class="auth"><div class="authcard">${logo()}${b}${window.idiomas ? `<div style="margin-top:18px">${idiomas.selector()}</div>` : ''}</div></div>`;
@@ -841,8 +875,10 @@ async function boot() {
     S.msg = ini && ini.error && /fetch|network|Load failed/i.test(ini.error.message || '') ? errTxt(ini.error) : 'Ese enlace ya venció o ya se usó. Pedí uno nuevo con «Olvidé mi contraseña».'; if (ini && ini.error) tecnico('enlace del correo', ini.error); }
   if (!session) { let v = ''; try { v = sessionStorage.getItem('ondi.vencio') || ''; sessionStorage.removeItem('ondi.vencio'); } catch (e) {}
     if (g && g.error && !S.msg) { tecnico('sesión', g.error); if (!sesMala(g.error)) return showAuth('sinred', errTxt(g.error)); S.msg = 'Tu sesión venció. Entrá de nuevo.'; }   // sin conexión la sesión se conserva: se puede reintentar
-    return showAuth(S.auth === 'check' ? 'check' : 'login', S.msg || (v ? 'Tu sesión se cerró o venció. Entrá de nuevo.' : '')); }
+    return showAuth(S.auth === 'check' ? 'check' : 'login', S.msg || (window.UTseg && UTseg.motivo()) || (v ? 'Tu sesión se cerró o venció. Entrá de nuevo.' : '')); }
   S.user = session.user;
+  { const v = window.UTseg && UTseg.vencida('ondi'); if (v) { SALIENDO = true; let r; try { r = await SB.auth.signOut({ scope: 'local' }); } catch (e) { r = { error: e }; } if (r && r.error) try { localStorage.removeItem(SB.auth.storageKey); } catch (e) {} S.user = null; return showAuth('login', v); } }   // la dejaron abierta y pasó el tope sin uso
+  if (window.UTseg && !RECUP && !(await UTseg.mfaPaso())) return showAuth('mfa');
   if (RECUP) return showAuth('setpass');   // se queda acá hasta guardar la contraseña nueva (la librería ya limpió la dirección, por eso no se mira ahí)
   if (CODE && !ls.get('ondi.used.' + CODE)) { try { await joinCode(CODE); ls.set('ondi.used.' + CODE, '1'); toast('Listo: te sumamos con el código ' + CODE); } catch (e) { S.msg = errTxt(e); } history.replaceState(null, '', location.pathname); }
   const [emp, accs, sup] = await Promise.all([SB.rpc('ondi_mis_empresas'), SB.rpc('ondi_mis_accesos'), SB.rpc('ondi_soy_super')]);
@@ -859,7 +895,7 @@ async function boot() {
   S.ctx = S.ctxs.find(c => c.key === ls.get('ondi.ctx')) || S.ctxs[0];
   if (QR) { let c = S.ctxs.find(x => x.kind === 'acc' && x.site === QR.site); if (!c) { const r = await SB.from('ondi_sites').select('org_id').eq('id', QR.site).limit(1); c = !r.error && r.data[0] && S.ctxs.find(x => x.kind === 'org' && x.org === r.data[0].org_id); } if (c) S.ctx = c; else { QR = null; try { sessionStorage.removeItem('ondi.qr'); } catch (e) {} setTimeout(() => toast('Ese código es de un cliente al que tu usuario no tiene acceso.'), 900); } }
   ls.set('ondi.ctx', S.ctx.key);
-  S.auth = null; await loadCtx();
+  S.auth = null; await loadCtx(); segIniciar();
   if (S.msg) { const m = S.msg; S.msg = ''; setTimeout(() => toast(m), 600); }   // lo que quedó para avisar y no tuvo pantalla (un código que no sirvió, un enlace vencido con la sesión abierta)
 }
 // el arranque no pudo leer de la base: con la sesión vencida se vuelve a «Entrar»; sin conexión o con el servidor caído, una pantalla para reintentar (la sesión se conserva)
@@ -1012,7 +1048,7 @@ function panelView() { const MS = S.sites.filter(vigila), tot = MS.length, linke
   if (S.demo && !S.sites.length) return `<div class="wrap"><div class="head"><div><h1>Panel</h1><p>Armando los clientes inventados…</p></div></div><div class="card pad muted">Cargando…</div></div>`;
   return `<div class="wrap"><div class="head"><div><h1>${saludo}${!S.demo && S.user.user_metadata && S.user.user_metadata.name ? ', ' + esc(S.user.user_metadata.name.split(' ')[0]) : ''}</h1>
       <p>${S.demo ? `Así ve Ondi una instaladora con ${tot} clientes. Son inventados: los equipos, las caídas y los tickets también. Probá una caída y mirá cómo te avisa.` : !S.sites.length ? 'Empezá dando de alta tu primer cliente.' : tot ? `${tot} ${tot === 1 ? 'cliente' : 'clientes'} con monitoreo contratado, ${linked} en vivo. ${S.sites.length - tot ? `${S.sites.length - tot} más sin monitoreo, en Clientes.` : ''}` : `Elegí a qué clientes les monitoreás la red: solo esos aparecen acá.`}</p></div>
-      <div class="acts">${S.demo ? `<button class="btn pri" data-sim="parque">${IC.sim}Probá una caída</button>` : admin() ? `<button class="btn pri" data-do="newsite">${IC.plus}Nuevo cliente</button>` : ''}</div></div>
+      <div class="acts">${S.demo ? `<button class="btn pri" data-sim="parque">${IC.sim}Probá una caída</button>` : `${mantenerBtn()}${admin() ? `<button class="btn pri" data-do="newsite">${IC.plus}Nuevo cliente</button>` : ''}`}</div></div>
     ${falta11()}
     ${S.sites.length && (!tot || S.vigSel) && editor() && !S.demo ? vigElegir() : ''}
     <div class="kpis"><div><b>${tot}</b><span>con monitoreo contratado</span></div><div><b>${linked}</b><span>en vivo</span></div>
@@ -1025,6 +1061,8 @@ function panelView() { const MS = S.sites.filter(vigila), tot = MS.length, linke
       <div style="display:grid;gap:18px;align-content:start"><div class="card pad"><h2>Marcas conectadas</h2>${marcas.length ? `<p class="muted" style="margin:0 0 10px">${marcas.map(esc).join(' · ')}</p>` : '<p class="muted" style="margin:0 0 10px">Todavía ninguna. UniFi y Meraki se conectan con una clave; las demás marcas, con el agente.</p>'}<button class="btn" data-goaj="integraciones">Ver integraciones</button></div>
         <div class="card pad"><h2>Avisos</h2><p class="muted" style="margin:0 0 10px">Elegí quién se entera cuando algo se cae.</p><button class="btn" data-goaj="avisos">Configurar avisos</button></div></div></div></div>`}`; }
 
+// «Mantener abierto»: para una pantalla de monitoreo, la sesión no se cierra por falta de uso mientras se mire el Panel o una maqueta
+const mantenerBtn = () => window.UTseg && SEG().inactividad !== 0 ? `<button class="btn" data-do="mantener" aria-pressed="${ls.get('ondi.mantener') === '1'}" title="Mientras esta pantalla muestre el Panel o la maqueta de un cliente, la sesión no se cierra por falta de uso">${IC.radar}${ls.get('ondi.mantener') === '1' ? 'Abierto en el monitoreo' : 'Mantener abierto'}</button>` : '';
 /* clientes */
 const vigChip = st => editor() ? `<span class="vig" role="button" tabindex="0" data-vig="${esc(st.id)}" aria-pressed="${vigila(st)}" title="${vigila(st) ? 'Tiene monitoreo contratado: aparece en el Panel. Tocá para sacarlo' : 'No tiene monitoreo contratado: no aparece en el Panel. Tocá para marcarlo'}">${vigila(st) ? 'Monitoreo contratado' : 'Sin monitoreo'}</span>` : (vigila(st) ? '<span class="pill ok">Monitoreo contratado</span>' : '');
 function sitesView() {
@@ -1481,10 +1519,18 @@ function claveCard() { if (S.ajustes === null) { setTimeout(loadAjustes, 0); ret
 document.addEventListener('click', e => { if (e.target.closest('[data-clave=cambiar]')) claveCambiar(); });
 
 function ajustesView() { if (S.atab === 'integraciones') S.atab = 'empresa'; const t = S.atab;
-  const tabs = [['empresa', 'Empresa y equipo'], ['roles', 'Roles y permisos'], ['clientes', 'Clientes'], ['avisos', 'Avisos'], ...(admin() ? [['actividad', 'Actividad']] : []), ['cuenta', 'Mi cuenta'], ['apariencia', 'Apariencia']];
+  const tabs = [['empresa', 'Empresa y equipo'], ['roles', 'Roles y permisos'], ['clientes', 'Clientes'], ['avisos', 'Avisos'], ...(admin() ? [['actividad', 'Actividad']] : []), ['cuenta', 'Mi cuenta'], ...(window.UTseg && !S.demo ? [['seguridad', 'Seguridad']] : []), ['apariencia', 'Apariencia']];
   return `<div class="wrap"><div class="head"><div><h1>Ajustes</h1><p>${esc(S.ctx.name)} · ${esc(ROLN[S.ctx.role] || S.ctx.role)}</p></div></div>
     <div class="stabs">${tabs.map(([k, n]) => `<button data-atab="${k}" aria-pressed="${t === k}">${n}</button>`).join('')}</div>${falta11()}
-    ${t === 'empresa' ? empresaView() : t === 'roles' ? rolesView() : t === 'clientes' ? clientesCfgView() : t === 'avisos' ? avisosView() : t === 'actividad' ? actividadView() : t === 'apariencia' ? (window.ondiHilo ? window.ondiHilo.apariencia() : '<div class="card empty">Cargando…</div>') : cuentaView()}</div>`; }
+    ${t === 'empresa' ? empresaView() : t === 'roles' ? rolesView() : t === 'clientes' ? clientesCfgView() : t === 'avisos' ? avisosView() : t === 'actividad' ? actividadView() : t === 'apariencia' ? (window.ondiHilo ? window.ondiHilo.apariencia() : '<div class="card empty">Cargando…</div>') : t === 'seguridad' && window.UTseg ? seguridadView() : cuentaView()}</div>`; }
+function seguridadView() { if (staff() && S.ajustes === null) setTimeout(loadAjustes, 0); const G = SEG(), T = (S.team || []).filter(m => m.user_id !== S.user.id), opt = (l, v) => l.map(([k, n]) => `<option value="${k}" ${String(v) === String(k) ? 'selected' : ''}>${n}</option>`).join('');
+  return `<div class="segs"><div class="card pad"><h2>Doble verificación</h2><div id="utsMfa">${UTseg.mfaHtml({ pide: segPide() ? 'Tu empresa la pide.' : '', obligatoria: segPide() })}</div></div>
+    <div class="card pad"><h2>Dónde iniciaste sesión</h2><div id="utsSes">${UTseg.sesionesHtml()}</div></div>
+    ${admin() && !S.ctx.soporte ? `<div class="card pad"><h2>Para toda la empresa</h2>${S.ajustesMal ? ajustesMalHtml() : `<div class="form">
+      <label class="fld">Pedir la doble verificación a<select data-seg="mfa">${opt([['', 'Nadie: cada uno decide'], ['jefes', 'Dueños y administradores'], ['todos', 'Todo el equipo']], G.mfa || '')}</select></label>
+      <label class="fld">Cerrar la sesión después de estar sin uso<select data-seg="inactividad">${opt(UTseg.OPCIONES, G.inactividad ?? UTseg.POR_DEFECTO)}</select></label></div>
+      <p class="muted" style="font-size:13.5px;margin:10px 0 0">A quien se la pide y no la tiene, Ondi le muestra cómo activarla cada vez que entra. Un minuto antes de cerrar la sesión, Ondi pregunta «¿Seguís ahí?». En el Panel y en la maqueta de un cliente se puede elegir «Mantener abierto» para una pantalla de monitoreo.</p>
+      ${T.length ? `<form class="form inline" data-do-f="mfareset" style="margin-top:16px"><label class="fld">Si alguien perdió el teléfono<select id="mr_quien" required><option value="">Elegí a la persona</option>${T.map(m => `<option value="${esc(m.user_id)}">${esc(m.display_name || m.nombre || m.email || '')}</option>`).join('')}</select></label><button class="btn" type="submit">Quitarle la doble verificación</button></form><p class="muted" style="font-size:13px;margin:6px 0 0">Después la vuelve a activar desde su teléfono nuevo.</p>` : ''}`}</div>` : ''}</div>`; }
 function empresaView() { if (!S.org) { setTimeout(loadOrg, 0); return '<div class="card empty">Cargando…</div>'; }
   const o = S.org, T = S.team || [];
   return `<div class="grid2"><div class="card pad"><h2>${esc(o.name)}</h2><dl class="rows" style="display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:8px 0 0;font-size:14px"><dt class="muted">Plan de Ondi</dt><dd style="margin:0">${esc(S.ctx.plan || o.plan || '—')}</dd><dt class="muted">Clientes en Ondi</dt><dd style="margin:0">${S.sites.length}</dd><dt class="muted">Tu rol</dt><dd style="margin:0">${esc(ROLN[S.ctx.role] || S.ctx.role)}</dd></dl>
@@ -1744,6 +1790,8 @@ document.addEventListener('submit', async e => { const f = e.target.closest('[da
     if (k === 'setpass') { const { error } = await SB.auth.updateUser({ password: $('#a_pass').value }); if (error) throw error; RECUP = false; history.replaceState(null, '', location.pathname + location.search); S.auth = 'login'; await boot(); toast('Contraseña nueva guardada'); }
     if (k === 'neworg') { let r = await SB.rpc('ondi_crear_empresa', { nombre: v('a_org'), my_name: myName() }); if (r.error && faltaSQL(r.error)) r = await SB.rpc('create_org', { org_name: v('a_org'), my_name: myName() }); if (r.error) throw r.error; ls.set('ondi.ctx', 'org:' + r.data); await boot(); }
     if (k === 'join') { await joinCode(v('a_code')); await boot(); }
+    if (k === 'mfa') { const m = await UTseg.mfaVerificar(v('a_mfa')); if (m) throw { message: m, propio: true }; await boot(); }
+    if (k === 'rescate') { const m = await UTseg.rescateUsar(v('a_resc')); if (m) throw { message: m, propio: true }; await boot(); setTimeout(() => toast('Entraste con un código de rescate. Activá de nuevo la doble verificación en Ajustes › Seguridad.'), 900); }
     if (k === 'solic') { const r = await SB.from('ondi_solicitudes').insert({ email: S.user.email, nombre: v('s_nom'), empresa: v('s_emp'), instaladora: v('s_ins') || null, telefono: v('s_tel') || null, mensaje: v('s_msg') || null }); if (r.error) throw r.error; showAuth('solsent'); }
   } catch (err) { S.msg = errTxt(err); render(); } finally { btn.disabled = false; } });
 document.addEventListener('input', e => { if (e.target.id === 'alq') { S.alF.q = e.target.value; const pos = e.target.selectionStart; render(); const q = $('#alq'); if (q) { q.focus(); try { q.setSelectionRange(pos, pos); } catch (x) {} } return; }
@@ -1764,6 +1812,10 @@ document.addEventListener('change', async e => {
       else if (val) { const st = S.sites.find(q => q.id === val); await saveSite(st, { data: { [k]: link } }); delete S.eq[st.id]; toast(link.nombre + ' enlazado con ' + st.name); }
       else toast(link.nombre + ' ya no se usa en Ondi'); } catch (er) { toast(errTxt(er)); }
     render(); return; }
+  if (e.target.dataset.seg) { const k = e.target.dataset.seg, val = k === 'inactividad' ? +e.target.value : e.target.value, sel = e.target; sel.disabled = true;
+    try { await ajustesListos(); const data = { ...(S.ajustes || {}), seguridad: { ...SEG(), [k]: val } }, r = await SB.from('ondi_ajustes').upsert({ org_id: orgId(), data }, { onConflict: 'org_id' }); if (r.error) throw r.error; S.ajustes = data;
+      toast(k === 'mfa' ? (val ? `Se la va a pedir ${val === 'todos' ? 'a todo el equipo' : 'a dueños y administradores'}` : 'Ya no se la pide') : val ? `La sesión se cierra después de ${UTseg.durTxt(val)} sin uso` : 'La sesión ya no se cierra por falta de uso'); }
+    catch (er) { toast(errTxt(er)); } render(); return; }
   if (e.target.dataset.cuenta) { const k = e.target.dataset.cuenta; S.link[k] = { propia: e.target.value === 'propia' }; S.sitiosUI[k] = null; render(); }
 });
 const arm = (key) => { if (S.armed === key) { S.armed = null; return true; } S.armed = key; render(); setTimeout(() => { if (S.armed === key) { S.armed = null; render(); } }, 4000); return false; };
@@ -1844,6 +1896,7 @@ document.addEventListener('click', async e => { if (S.modal && e.target.matches(
     if (a === 'informe') { S.modal = 'informe'; if (S.al === undefined) loadAlertas(); render(); return; }
     if (a === 'infprint') { infImprimir(); return; }
     if (a === 'reabrir') { location.reload(); return; }
+    if (a === 'mantener') { const on = ls.get('ondi.mantener') !== '1'; ls.set('ondi.mantener', on ? '1' : null); if (window.UTseg) UTseg.uso(); toast(on ? 'Listo: mientras estés en el monitoreo, la sesión no se cierra por falta de uso.' : 'La sesión vuelve a cerrarse sola si no se usa.'); render(); return; }
     if (a === 'ajustesre') { S.ajustes = null; S.ajustesMal = ''; render(); return; }
     if (a === 'newsite') { S.modal = 'newsite'; render(); }
     if (a === 'sref') { S.sp = null; S.spInt = null; render(); }
@@ -1890,6 +1943,8 @@ document.addEventListener('submit', async e => { const f = e.target.closest('[da
       const wa = lines('av_wa').map(x => x.replace(/[^\d]/g, '')).filter(x => x.length >= 8), mails = lines('av_mail').filter(x => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x));
       const avisos = { emails: mails, whatsapp: wa, eventos: Object.fromEntries(['caido', 'recupera', 'grabacion', 'firmware'].map(x => [x, !!($('#av_' + x) || {}).checked])), espera: +v('av_espera') || 5 };
       await ajustesListos(); const data = { ...(S.ajustes || {}), avisos }; const r = await SB.from('ondi_ajustes').upsert({ org_id: orgId(), data }, { onConflict: 'org_id' }); if (r.error) throw r.error; S.ajustes = data; toast('Avisos guardados'); render(); }
+    if (k === 'mfareset') { const u = v('mr_quien'), n = ($('#mr_quien').selectedOptions[0] || {}).textContent || ''; if (!u) return; const r = await SB.functions.invoke('mfa-reset', { body: { org: orgId(), user: u } });
+      if (r.error) throw { message: await fnError('mfa-reset', r.error) }; toast(r.data && r.data.quitados ? `Listo: ${n} ya puede entrar solo con su contraseña` : `${n} no tenía doble verificación`); }
     if (k === 'perfil') { const r = await SB.auth.updateUser({ data: { name: v('pf_name') } }); if (r.error) throw r.error; S.user = r.data.user; toast('Guardado'); render(); }
     if (k === 'pedunity' || k === 'pedcli') { const fd = new FormData(f), r = await SB.rpc('ondi_pedir', { o: orgId(), s: k === 'pedcli' ? S.ctx.site : '', tp: fd.get('t'), txt: fd.get('x'), a_unity: k === 'pedunity' }); if (r.error) throw r.error; toast(k === 'pedunity' ? 'Pedido mandado a Unity Tech' : 'Pedido mandado'); S.ped = null; render(); }
     if (k === 'pedresp') { const fd = new FormData(f), r = await SB.from('ondi_pedidos').update({ estado: fd.get('e'), respuesta: fd.get('r') || null }).eq('id', +f.dataset.id); if (r.error) throw r.error; toast('Pedido guardado'); S.ped = null; render(); }
