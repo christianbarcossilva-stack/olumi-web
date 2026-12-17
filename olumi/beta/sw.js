@@ -1,7 +1,7 @@
 // Olumi: guarda la app en el equipo para que abra aunque no haya señal. Siempre intenta la red primero.
-const CACHE = 'olumi-beta-v161';
+const CACHE = 'olumi-beta-v162';
 // 1.62: también los colores (tema.js, fuera de la carpeta). De a uno: antes, si faltaba uno solo no se guardaba ninguno y la app no abría sin señal
-const SHELL = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'vendor/supabase.js', 'icono-192.png', '../../tema.js?v=2'];
+const SHELL = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'vendor/supabase.js', 'icono-192.png', '../../tema.js?v=2', '../../seguridad.js?v=1'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => Promise.all(SHELL.map((u) => c.add(u).catch(() => {})))).then(() => self.skipWaiting()));
 });

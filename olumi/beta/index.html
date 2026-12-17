@@ -270,6 +270,11 @@ a.btn,label.btn{box-sizing:border-box;display:inline-flex;align-items:center;jus
 .mfa-obl-c h2{margin:0 0 6px}
 @media (max-width:699px){.mfa-alta{grid-template-columns:minmax(0,1fr)}.mfa-alta>*:not(.mfa-qr){grid-column:1}.mfa-qr{grid-row:auto;justify-self:center}.mfa-cod{max-width:none}}
 .mfa-add{margin:8px 0!important;color:var(--accent-fg)!important}
+:root{--uts-acento:var(--urg,#FF7A1A)}
+.mfa-resc{font-family:var(--f-mono,ui-monospace,monospace);font-size:20px!important;letter-spacing:.14em;text-align:center;max-width:260px}
+@media (max-width:699px){.mfa-resc{max-width:none}}
+@media (max-width:899px){:root{--uts-abajo:96px}}   /* el aviso de equipo nuevo, arriba de la barra de abajo (como el cartelito) */
+.seg-emp{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px 14px;margin:4px 0 0}
 /* fin 1.51h */
 /* 1.51i */
 .ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
@@ -1819,6 +1824,7 @@ var OLUMI_IDIOMAS=[['es','Español'],['en','English'],['pt','Português'],['fr',
 })();
 /* === fin 1.52i === */</script>
 <script src="../../tema.js?v=2"></script>
+<script src="../../seguridad.js?v=1"></script>
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
 <script>/* 1.53a */(function(){var W='https://unitytech.uy/olumi/app/',f='';
@@ -7192,7 +7198,9 @@ const MFA={cargado:false,cargando:false,factores:[],alta:null,err:'',ocupado:fal
 const mfaApi=()=>SB&&SB.auth&&SB.auth.mfa;
 const mfaActiva=()=>MFA.factores.some(f=>f.status==='verified');
 const mfaTactil=()=>{try{return matchMedia('(pointer:coarse)').matches}catch(e){return false}};
-const mfaPide=()=>!!CFG.mfaJefes&&['owner','admin'].includes(ROLE)&&!SOPORTE;
+const mfaNivel=()=>CFG.mfaTodos?'todos':CFG.mfaJefes?'jefes':'';   // 1.66: también a todo el equipo (mfaJefes queda prendido para las apps de antes)
+const mfaPide=()=>!SOPORTE&&(mfaNivel()==='todos'?!['cliente','pendiente'].includes(ROLE):mfaNivel()==='jefes'&&['owner','admin'].includes(ROLE));
+const mfaPideTxt=()=>mfaNivel()==='todos'?'a todo el equipo':'a dueños y administradores';
 async function mfaCarga(){if(MFA.cargando||!mfaApi())return;MFA.cargando=true;
   try{const {data,error}=await mfaApi().listFactors();if(!error){MFA.factores=(data&&data.all)||[];MFA.cargado=true}}catch(e){}
   MFA.cargando=false;mfaPinta()}
@@ -7200,12 +7208,15 @@ async function mfaPaso(){const api=mfaApi();if(!api||!api.getAuthenticatorAssura
   try{const {data,error}=await api.getAuthenticatorAssuranceLevel();if(error||!data)return true;
     if(data.nextLevel==='aal2'&&data.currentLevel!=='aal2'){showAuth('mfa');return false}}catch(e){}
   return true}
-function mfaAuthHtml(err){return`<h2>Código de verificación</h2><p class="muted">Tu cuenta tiene doble verificación. Abrí la app Contraseñas del iPhone (o la app de códigos que usaste) y escribí los 6 números de Olumi.</p>
+function mfaAuthHtml(err){return`<h2>Código de verificación</h2><p class="muted">Tu cuenta tiene doble verificación. Abrí la app Contraseñas del iPhone (o la app de códigos que usaste) y escribí los 6 números de Olumi (o de Unity Tech, si la activaste desde Ondi).</p>
   <form data-form="mfa" class="authform"><label class="fld" for="a_mfa"><span>Código</span><input id="a_mfa" class="mfa-cod" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000" required></label>${err}<button class="btn pri" type="submit">Entrar</button></form>
-  <p class="hint" style="text-align:center;margin-top:14px">¿Perdiste el teléfono? Pedile al dueño de tu empresa que te quite la doble verificación desde Ajustes → Seguridad. <button type="button" class="btn ghost" data-act="logout">Entrar con otra cuenta</button></p>`}
+  <p class="hint" style="text-align:center;margin-top:14px">¿No tenés el teléfono? ${window.UTseg?'<button type="button" class="btn ghost" data-auth="rescate">Usar un código de rescate</button>':'Pedile al dueño de tu empresa que te quite la doble verificación desde Ajustes → Seguridad.'} <button type="button" class="btn ghost" data-act="logout">Entrar con otra cuenta</button></p>`}
+function mfaRescateHtml(err){return`<h2>Código de rescate</h2><p class="muted">Escribí uno de los códigos de rescate que guardaste al activar la doble verificación (por ejemplo 4k7mq-x2r9h). Cada uno sirve una sola vez.</p>
+  <form data-form="rescate" class="authform"><label class="fld" for="a_resc"><span>Código de rescate</span><input id="a_resc" class="mfa-resc" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="13" placeholder="xxxxx-xxxxx" required></label>${err}<button class="btn pri" type="submit">Entrar</button></form>
+  <p class="hint" style="text-align:center;margin-top:14px">Al entrar así, la doble verificación se apaga para que la actives de nuevo con tu teléfono nuevo. ¿No tenés los códigos? Pedile al dueño de tu empresa que te la quite desde Ajustes → Seguridad. <button type="button" class="btn ghost" data-auth="mfa">Volver al código del teléfono</button></p>`}
 async function mfaVerificar(){const code=(($('#a_mfa')||{}).value||'').replace(/\D/g,'');
   if(code.length!==6)throw new Error('Escribí los 6 números del código.');
-  const {data,error}=await mfaApi().listFactors();if(error)throw error;const f=(data.totp||[])[0];if(!f)throw new Error('No encontramos tu doble verificación. Probá entrar de nuevo.');
+  const {data,error}=await mfaApi().listFactors();if(error)throw error;const f=(data.totp||[]).find(x=>x.status==='verified');if(!f)throw new Error('No encontramos tu doble verificación. Probá entrar de nuevo.');
   const r=await mfaApi().challengeAndVerify({factorId:f.id,code});if(r.error)throw new Error(/invalid|incorrect|verification/i.test(r.error.message||'')?'El código no es correcto o ya cambió. Mirá el que está ahora en el teléfono.':authErrText(r.error));
   MFA.cargado=false;await boot()}
 const mfaFecha=f=>{try{return new Date(f.updated_at||f.created_at).toLocaleDateString('es-UY',{day:'numeric',month:'long',year:'numeric'})}catch(e){return''}};
@@ -7224,16 +7235,19 @@ function mfaBoxHtml(){
       ${err}<div class="actions"><button type="button" class="btn pri" data-mfa="confirmar"${MFA.ocupado?' disabled':''}>Confirmar y activar</button><button type="button" class="btn ghost" data-mfa="cancelar">Cancelar</button></div></div>`}
   if(mfaActiva()){const f=MFA.factores.find(x=>x.status==='verified');
     return`<div class="mfa-on"><span class="mfa-ok" aria-hidden="true"><svg viewBox="0 0 16 16" width="16" height="16"><path d="m3.5 8.3 3 3 6-6.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>Doble verificación activada</b><p class="muted" style="margin:2px 0 0">Desde el ${esc(mfaFecha(f))}. Al entrar en otro equipo, Olumi te pide el código del teléfono.</p></div></div>
-      ${err}<div class="actions"><button type="button" class="btn ghost danger" data-mfa="baja">Desactivar</button></div>`}
+      ${window.UTseg?UTseg.rescateHtml():''}${err}${mfaPide()?`<p class="hint" style="margin:12px 0 0">${esc(CFG.nombre||(ORGINFO&&ORGINFO.name)||'Tu empresa')} la pide ${mfaPideTxt()}: no se puede desactivar.</p>`:'<div class="actions"><button type="button" class="btn ghost danger" data-mfa="baja">Desactivar</button></div>'}`}
   return`<p style="margin:0 0 10px">Además de la contraseña, al entrar en un equipo nuevo Olumi te pide un código de 6 números que cambia cada 30 segundos y solo está en tu teléfono. Si alguien consigue tu contraseña, igual no puede entrar.</p>
-    ${mfaPide()?'<p class="hint" style="margin:0 0 10px"><b>Tu empresa la pide</b> para dueños y administradores.</p>':''}${err}<div class="actions"><button type="button" class="btn pri" data-mfa="alta"${MFA.ocupado?' disabled':''}>Activar doble verificación</button></div>`}
+    ${mfaPide()?`<p class="hint" style="margin:0 0 10px"><b>Tu empresa la pide</b> ${mfaPideTxt()}.</p>`:''}${err}<div class="actions"><button type="button" class="btn pri" data-mfa="alta"${MFA.ocupado?' disabled':''}>Activar doble verificación</button></div>`}
 function mfaEmpresaHtml(){if(!isBoss()||SOPORTE||readonly)return'';
   const ms=Object.values(MEMBERS).filter(m=>m.user_id!==ME&&!['cliente','pendiente'].includes(m.role)).sort((a,b)=>(a.display_name||'').localeCompare(b.display_name||'','es'));
   return`<div class="panel mfa" style="margin-top:12px"><h3 style="margin:0 0 6px">Para toda la empresa</h3>
-    <label class="mfa-chk"><input type="checkbox" data-mfa="pedir"${CFG.mfaJefes?' checked':''}><span>Pedir doble verificación a dueños y administradores. Hasta que la activen, Olumi les muestra cómo hacerlo cada vez que entran.</span></label>
+    <div class="seg-emp"><label class="fld"><span>Pedir la doble verificación a</span><select data-mfa="pedir">${opts([['','Nadie: cada uno decide'],['jefes','Dueños y administradores'],['todos','Todo el equipo']],mfaNivel())}</select></label>
+      <label class="fld"><span>Cerrar la sesión después de estar sin uso</span><select data-mfa="inact">${opts((window.UTseg?UTseg.OPCIONES:[[480,'8 horas']]).map(([m,t])=>[String(m),t]),String(CFG.inactividad??480))}</select></label></div>
+    <p class="hint" style="margin:6px 0 0">A quien se la pide y no la tiene, Olumi le muestra cómo activarla cada vez que entra. Un minuto antes de cerrar la sesión, Olumi pregunta «¿Seguís ahí?». Valen para todos los equipos de la empresa.</p>
     ${ms.length?`<div class="mfa-reset"><label class="fld"><span>Si alguien perdió el teléfono</span><select id="mfa_quien">${opts([['','Elegí a la persona'],...ms.map(m=>[m.user_id,m.display_name||m.email||''])],'')}</select></label><button type="button" class="btn" data-mfa="reset">Quitarle la doble verificación</button></div><p class="hint" style="margin:6px 0 0">Después la vuelve a activar desde su teléfono nuevo.</p>`:''}</div>`}
-function mfaAjustesHtml(){return`<div class="vhead" style="margin-top:34px"><div><h1>Seguridad</h1><p class="sub">Doble verificación para entrar a Olumi</p></div></div><div class="panel mfa" id="mfaBox">${mfaBoxHtml()}</div>${mfaEmpresaHtml()}`}
-function mfaPinta(){const b=document.getElementById('mfaBox');if(b)b.innerHTML=mfaBoxHtml();const o=document.getElementById('mfaObl');if(o){const x=o.querySelector('.mfa-obl-box');if(x)x.innerHTML=mfaBoxHtml();if(mfaActiva()&&!MFA.alta)o.remove()}}
+function mfaAjustesHtml(){return`<div class="vhead" style="margin-top:34px"><div><h1>Seguridad</h1><p class="sub">Doble verificación y equipos con tu sesión abierta</p></div></div><div class="panel mfa" id="mfaBox">${mfaBoxHtml()}</div>
+  ${window.UTseg&&mode==='live'?`<div class="panel mfa" style="margin-top:12px"><h3 style="margin:0 0 6px">Dónde iniciaste sesión</h3><div id="utsSes">${UTseg.sesionesHtml()}</div></div>`:''}${mfaEmpresaHtml()}`}
+function mfaPinta(){const b=document.getElementById('mfaBox');if(b)b.innerHTML=mfaBoxHtml();const o=document.getElementById('mfaObl');if(o){const x=o.querySelector('.mfa-obl-box');if(x)x.innerHTML=mfaBoxHtml();if(mfaActiva()&&!MFA.alta&&!(window.UTseg&&UTseg.codigosAbiertos()))o.remove()}}
 async function mfaAlta(){const api=mfaApi();MFA.err='';MFA.ocupado=true;mfaPinta();
   try{const {data:l}=await api.listFactors();for(const f of ((l&&l.all)||[]).filter(f=>f.status!=='verified'))await api.unenroll({factorId:f.id}).catch(()=>{});
     const {data,error}=await api.enroll({factorType:'totp',friendlyName:'Olumi '+localISO(new Date()).slice(0,16).replace('T',' '),issuer:'Olumi'});if(error)throw error;
@@ -7242,11 +7256,11 @@ async function mfaAlta(){const api=mfaApi();MFA.err='';MFA.ocupado=true;mfaPinta
   MFA.ocupado=false;mfaPinta();setTimeout(()=>document.getElementById('mfa_cod')?.focus(),50)}
 async function mfaConfirmar(){if(MFA.ocupado)return;const code=((document.getElementById('mfa_cod')||{}).value||'').replace(/\D/g,'');MFA.err='';
   if(code.length!==6){MFA.err='Escribí los 6 números que muestra el teléfono.';mfaPinta();return}
-  MFA.ocupado=true;try{const r=await mfaApi().challengeAndVerify({factorId:MFA.alta.id,code});if(r.error)throw r.error;MFA.alta=null;MFA.cargado=false;toast('Doble verificación activada');await mfaCarga()}
+  MFA.ocupado=true;try{const r=await mfaApi().challengeAndVerify({factorId:MFA.alta.id,code});if(r.error)throw r.error;MFA.alta=null;MFA.cargado=false;toast('Doble verificación activada');await mfaCarga();if(window.UTseg)await UTseg.rescateCrear()}
   catch(e){MFA.err='El código no es correcto o ya cambió. Probá con el que está ahora en el teléfono.'}
   MFA.ocupado=false;mfaPinta()}
 async function mfaBaja(el){if(armed!==el){armed=el;el.dataset.orig=el.textContent;el.classList.add('arm');el.textContent='¿Desactivar? Tocá de nuevo';return}armed=null;MFA.err='';
-  try{for(const f of MFA.factores.filter(f=>f.status==='verified')){const r=await mfaApi().unenroll({factorId:f.id});if(r.error)throw r.error}toast('Doble verificación desactivada');MFA.cargado=false;await mfaCarga()}
+  try{for(const f of MFA.factores.filter(f=>f.status==='verified')){const r=await mfaApi().unenroll({factorId:f.id});if(r.error)throw r.error}toast('Doble verificación desactivada');MFA.cargado=false;if(window.UTseg)UTseg.olvidar();await mfaCarga()}
   catch(e){MFA.err=/aal2|insufficient/i.test((e&&(e.code||e.message))||'')?'Para desactivarla, cerrá sesión y volvé a entrar con el código. Después probá de nuevo.':'No se pudo desactivar.';mfaPinta()}}
 async function mfaReset(el){const uid_=(document.getElementById('mfa_quien')||{}).value;if(!uid_){toast('Elegí a la persona.');return}
   if(armed!==el){armed=el;el.dataset.orig=el.textContent;el.classList.add('arm');el.textContent=`¿Quitársela a ${personName(uid_)}? Tocá de nuevo`;return}armed=null;el.disabled=true;
@@ -7254,17 +7268,18 @@ async function mfaReset(el){const uid_=(document.getElementById('mfa_quien')||{}
     if(r.status===404)throw new Error('Falta prender esta función en el servidor.');const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'No se pudo.');
     toast(j.quitados?`Listo: ${personName(uid_)} ya puede entrar solo con su contraseña`:`${personName(uid_)} no tenía doble verificación`)}
   catch(e){toast(e instanceof TypeError||netErr(e)?'Sin conexión con el servidor. Probá de nuevo.':(e.message||'No se pudo.'))}finally{el.disabled=false;el.textContent=el.dataset.orig||'Quitarle la doble verificación';el.classList.remove('arm')}}
-async function mfaPedir(chk){try{await saveCfg({...CFG,mfaJefes:!!chk.checked});toast(chk.checked?'Se la va a pedir a dueños y administradores':'Ya no se la pide')}catch(e){chk.checked=!chk.checked;handleErr(e)}}
+async function mfaPedir(sel){const v=sel.value,antes=mfaNivel();try{await saveCfg({...CFG,mfaJefes:!!v,mfaTodos:v==='todos'});toast(v?`Se la va a pedir ${mfaPideTxt()}`:'Ya no se la pide')}catch(e){sel.value=antes;handleErr(e)}}
+async function segInact(sel){const v=+sel.value,antes=String(CFG.inactividad??480);try{await saveCfg({...CFG,inactividad:v});toast(v?`La sesión se cierra después de ${UTseg.durTxt(v)} sin uso`:'La sesión ya no se cierra por falta de uso')}catch(e){sel.value=antes;handleErr(e)}}
 let MFA_OBL_T=0;
 async function mfaRevisaObligatoria(){if(!mfaPide()||document.getElementById('mfaObl')||!mfaApi()||mode!=='live')return;
   if(!MFA.cargado){await mfaCarga();if(!MFA.cargado)return}if(mfaActiva())return;
   const o=document.createElement('div');o.id='mfaObl';o.className='mfa-obl';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-labelledby','mfaOblT');
-  o.innerHTML=`<div class="mfa-obl-c"><h2 id="mfaOblT">Activá la doble verificación</h2><p class="muted">${esc(CFG.nombre||(ORGINFO&&ORGINFO.name)||'Tu empresa')} la pide para dueños y administradores. Lleva un minuto.</p><div class="mfa-obl-box">${mfaBoxHtml()}</div><p class="hint" style="margin-top:12px"><button type="button" class="btn ghost" data-act="logout">Cerrar sesión</button></p></div>`;
+  o.innerHTML=`<div class="mfa-obl-c"><h2 id="mfaOblT">Activá la doble verificación</h2><p class="muted">${esc(CFG.nombre||(ORGINFO&&ORGINFO.name)||'Tu empresa')} la pide ${mfaPideTxt()}. Lleva un minuto.</p><div class="mfa-obl-box">${mfaBoxHtml()}</div><p class="hint" style="margin-top:12px"><button type="button" class="btn ghost" data-act="logout">Cerrar sesión</button></p></div>`;
   document.body.append(o)}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mfa]');if(!b||b.type==='checkbox')return;const k=b.dataset.mfa;
   if(k==='alta')mfaAlta();else if(k==='confirmar')mfaConfirmar();else if(k==='cancelar'){const id=MFA.alta&&MFA.alta.id;MFA.alta=null;MFA.err='';mfaPinta();if(id)mfaApi().unenroll({factorId:id}).catch(()=>{})}
   else if(k==='baja')mfaBaja(b);else if(k==='reset')mfaReset(b)});
-document.addEventListener('change',e=>{const c=e.target;if(c&&c.dataset&&c.dataset.mfa==='pedir')mfaPedir(c)});
+document.addEventListener('change',e=>{const c=e.target,k=c&&c.dataset&&c.dataset.mfa;if(k==='pedir')mfaPedir(c);else if(k==='inact')segInact(c)});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='mfa_cod'){e.preventDefault();mfaConfirmar()}});
 document.addEventListener('input',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('mfa-cod')){const v=t.value.replace(/\D/g,'').slice(0,6);if(v!==t.value)t.value=v;if(v.length===6&&t.id==='mfa_cod')mfaConfirmar()}});
 setInterval(()=>{if(++MFA_OBL_T%2===0)mfaRevisaObligatoria()},2500);
@@ -10855,7 +10870,7 @@ async function sesionFin(msg){
   try{if(sesionGuardada())SB.auth.signOut({scope:'local'}).catch(()=>{})}catch(e){}   // se borra de este equipo; al servidor ya no le sirve
 }
 // volvió a entrar la misma persona con la app abierta: sigue donde estaba
-async function sesionVuelve(){SES.fin=false;SES.ult=0;hideAuth();await offLoadQ();subscribeLive();loadAll().catch(()=>{});loadPlan().catch(()=>{});sr()}
+async function sesionVuelve(){SES.fin=false;SES.ult=0;hideAuth();await offLoadQ();subscribeLive();loadAll().catch(()=>{});loadPlan().catch(()=>{});sr();segIniciar()}
 /* === fin 1.58a (sesión) === */
 let IDBP=null;
 const idb=()=>IDBP||(IDBP=new Promise((res,rej)=>{try{const r=indexedDB.open('olumi',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}));
@@ -13253,6 +13268,13 @@ const CFGX=window.OLUMI_CONFIG||{};
 const SB=(window.supabase&&CFGX.supabaseUrl&&CFGX.supabaseAnonKey&&!/TU-PROYECTO/.test(CFGX.supabaseUrl))
   ?window.supabase.createClient(CFGX.supabaseUrl,CFGX.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}}):null;
 let ORG=null, ROLE=null, ORGINFO=null, MEMBERS={}, MEMS=[];
+/* 1.66 · seguridad de la cuenta (/seguridad.js, común con Ondi): cierre por inactividad con «¿Seguís ahí?», equipos con la sesión abierta,
+   aviso de ingreso desde un equipo nuevo y códigos de rescate. El tope lo elige la empresa en Ajustes → Seguridad (8 horas si no eligió). */
+if(window.UTseg&&SB)UTseg.usar({sb:SB,app:'Olumi',clases:{fondo:'mfa-obl',caja:'mfa-obl-c',pri:'btn pri',sec:'btn',chico:'btn',peligro:'btn ghost danger',campo:'fld'},toast:m=>toast(m),
+  pintar:()=>{mfaPinta();const e=document.getElementById('utsSes');if(e)e.innerHTML=UTseg.sesionesHtml()},
+  irSeguridad:()=>{if(PORTAL())return;VIEW='ajustes';lsSet('crm.view',VIEW);AJTAB='aj-seguridad';sr();setTimeout(()=>{const t=document.getElementById('aj-seguridad');if(t)window.scrollTo({top:t.getBoundingClientRect().top+scrollY-70,behavior:'smooth'})},120)}});
+function segIniciar(){if(!window.UTseg||mode!=='live')return;UTseg.inactividad({app:'olumi',minutos:()=>CFG.inactividad,cerrar:async msg=>{const g=sesionGuardada();await sesionFin(msg);   // sin señal la librería no borra la sesión del equipo: se borra igual (si sigue siendo la misma)
+    setTimeout(()=>{const h=sesionGuardada();if(g&&h&&h.refresh_token===g.refresh_token)try{localStorage.removeItem(SB.auth.storageKey||SB.storageKey)}catch(e){}},9000)}});if(!PORTAL())setTimeout(()=>UTseg.avisoNuevos(ME),4000)}
 /* ---------- planes (1.1) ---------- */
 // En el iPhone/Android no se muestran precios ni botones de pago (regla de Apple para apps de empresas).
 const NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
@@ -13643,6 +13665,8 @@ function renderAuth(){
     body=pedidoHtml();
   }else if(authMode==='mfa'){
     body=mfaAuthHtml(err);
+  }else if(authMode==='rescate'){
+    body=mfaRescateHtml(err);
   }else if(authMode==='config'){
     body=`<h2>Olumi se está actualizando</h2><p class="muted">Volvemos en unos minutos. Mientras tanto podés seguir en la web: es la misma cuenta y los mismos datos.</p><a class="btn pri" href="https://unitytech.uy/olumi/app/" target="_blank" rel="noopener">Abrir Olumi en la web</a><button type="button" class="btn ghost" onclick="location.reload()">Reintentar</button><p class="hint" style="margin-top:14px">Código para soporte: ${esc(window.supabase?((window.__olumiFalta||'').trim()||'servidor'):'sin-libreria')}</p>`;
   }
@@ -13682,6 +13706,7 @@ document.addEventListener('submit',async e=>{
     const k=f.dataset.form;
     if(k==='pedido'){await pedidoSend();return}
     if(k==='mfa'){await mfaVerificar();return}
+    if(k==='rescate'){const m=await UTseg.rescateUsar($('#a_resc').value);if(m)throw new Error(m);MFA.cargado=false;await boot();setTimeout(()=>toast('Entraste con un código de rescate. La doble verificación quedó apagada: activala de nuevo con tu teléfono en Ajustes → Seguridad.'),900);return}
     if(k==='forgot'){const {error}=await SB.auth.resetPasswordForEmail($('#a_email').value.trim(),{redirectTo:PORTAL_URL});if(error)throw error;authMode='sent';renderAuth();return}
     if(k==='setpass'){const {error}=await SB.auth.updateUser({password:$('#a_pass').value});if(error)throw error;PASSDONE=true;history.replaceState(null,'',location.pathname);await boot();return}
     if(k==='login'){const {error}=await SB.auth.signInWithPassword({email:$('#a_email').value.trim(),password:$('#a_pass').value});if(error)throw error;await boot()}
@@ -13789,6 +13814,9 @@ async function boot(){
     if(!mems.length){clearTimeout(slowT);showAuth('login','Sin conexión con el servidor. Revisá internet y probá de nuevo.');return}}
   else{
   if(elige){clearTimeout(slowT);showAuth('setpass');return}
+  {const v=window.UTseg&&!SES.fin&&UTseg.vencida('olumi');if(v){clearTimeout(slowT);const mail=(session&&session.user&&session.user.email)||'';   // 1.66: la dejaron abierta y pasó el tope sin uso
+    const r=await offPlazo(SB.auth.signOut({scope:'local'}).catch(e=>({error:e})),8000);if(r&&r.error)try{localStorage.removeItem(SB.auth.storageKey||SB.storageKey)}catch(e){}
+    showAuth('login',v);const ae=$('#a_email');if(ae&&mail){ae.value=mail;const pa=$('#a_pass');if(pa)pa.focus()}return}}
   if(!await mfaPaso()){clearTimeout(slowT);return}
   if(SES.fin){   // estaba el cartel de «Tu sesión venció» y volvieron a entrar
     if(ORG&&SES.me&&SES.me!==ME){location.reload();return}   // otra persona, con la app ya abierta: se empieza de cero
@@ -13827,11 +13855,11 @@ async function boot(){
   subscribeLive();
   const dataP=loadAll().catch(e=>{if(SES.fin||(e&&e.code==='sesion'))return;toast('No se pudieron cargar los datos. Revisá la conexión.')});   // 1.58a: el reintento (espaciado, y nunca con la sesión cerrada) lo hace loadLuego
   await pre;if(PORTAL())await loadStaff();await dataP;
-  sr();refreshNames();afterPayment();setTimeout(onbCheck,1200);
+  sr();refreshNames();afterPayment();setTimeout(onbCheck,1200);segIniciar();
   if(!['cliente','pendiente'].includes(ROLE))setTimeout(pushInit,2000);
 }
 // 1.58a: si la sesión se cierra sola (no se pudo renovar, o se cerró desde otra pestaña) se muestra «Entrar» con su mensaje, sin recargar: lo escrito no se pierde
-if(SB)SB.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&ORG&&!SES.fin&&!SES.saliendo)setTimeout(()=>{if(!SES.saliendo)sesionFin('Se cerró la sesión en este equipo. Entrá de nuevo para seguir.')},0)});
+if(SB)SB.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&ORG&&!SES.fin&&!SES.saliendo)setTimeout(()=>{if(!SES.saliendo)sesionFin((window.UTseg&&UTseg.motivo())||'Se cerró la sesión en este equipo. Entrá de nuevo para seguir.')},0)});
 /*1.61*/window.__olumiMenu={me:()=>ME,rol:()=>ROLE,ok:v=>viewOk(v),view:()=>VIEW,sec:()=>MENUSEC,sr:()=>sr(),toast:t=>toast(t)};
 /*d2*/window.__olumiMe=()=>{const m=MEMBERS[ME]||{};return{name:String((NAMES[ME]&&NAMES[ME].name)||m.display_name||'').replace(/ \(vos\)$/,''),email:m.email||'',rol:(typeof ROLEN!=='undefined'&&ROLEN[m.role])||''}};
 window.__olumiSr=()=>sr();window.__olumiImgs=()=>{const u=id=>{const x=blobUrl(id);return x===NOFOTO?'':x};return{logo:has('marca')&&CFG.logo?.id?u(CFG.logo.id):'',empresa:has('marca')&&CFG.fondo?.id?u(CFG.fondo.id):''}};
