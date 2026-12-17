@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es-UY">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Correo confirmado · Ondi</title>
+<link rel="icon" href="/ondi/icono.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../familia.css?v=6">
+<style>
+:root{--acc:#0B5FFF;--acc-ink:#fff;--acc-t:#0A4CCC}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--acc-t:#7FA8FF}}
+:root[data-theme="dark"]{--acc-t:#7FA8FF}
+main{max-width:560px;margin:0 auto;padding:64px var(--gr) 70px var(--gl)}
+main img{width:56px;height:56px;border-radius:13px;display:block;margin-bottom:22px}
+main h1{font:700 clamp(30px,5vw,40px)/1.1 var(--fd);letter-spacing:-.03em;margin:0 0 12px}
+main p{color:var(--ink);font-size:17px;line-height:1.6;margin:0 0 14px}
+.acc{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.acc a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:4px;font-weight:600;text-decoration:none;border:1px solid var(--line);color:var(--ink)}
+.acc a.pri{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.nota{color:var(--muted);font-size:14.5px;margin-top:28px}
+</style>
+<script>try{var t=localStorage.getItem('ut.theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
+// el enlace del correo trae la sesión en la dirección: acá no se usa, así que se borra de la barra (no queda en el historial ni se comparte)
+var MAL=/(^|[#&?])error/.test(location.hash+location.search);
+try{if(location.hash||location.search)history.replaceState(null,'',location.pathname)}catch(e){}</script>
+</head>
+<body><main>
+<img src="/ondi/icono.svg" alt="">
+<h1>Listo: tu correo quedó confirmado</h1>
+<p>Ya podés volver a la app de Ondi en tu iPhone o iPad y entrar con tu email y la contraseña que elegiste.</p>
+<div class="acc"><a class="pri" href="ondi://panel">Abrir la app de Ondi</a><a href="/ondi/app/">Seguir en la web</a></div>
+<script>if(MAL){document.querySelector('h1').textContent='Ese enlace ya venció o ya se usó';document.querySelector('main p').textContent='Si ya habías confirmado tu correo, entrá desde la app. Si no, escribinos y te ayudamos.'}</script>
+<p class="nota">¿Algo no anda? Escribinos a <a href="mailto:hola@unitytech.uy?subject=Soporte%20Ondi">hola@unitytech.uy</a>.</p>
+</main></body>
+</html>

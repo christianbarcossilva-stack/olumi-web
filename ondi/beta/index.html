@@ -649,10 +649,12 @@ const pedir = async (u, o) => { const r = await fetch(u, o);
   h.set('Authorization', 'Bearer ' + tok); return fetch(u, { ...(o || {}), headers: h }); };
 const SB = window.supabase && CFG.supabaseUrl ? window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }, global: { fetch: pedir } }) : null;
 const HERE = location.origin + location.pathname;
+// en la app de iPhone (Capacitor) la dirección es capacitor://localhost: los enlaces que salen del teléfono (correos, códigos para clientes) van a la web
+const NATIVO = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()), WEB = NATIVO ? 'https://unitytech.uy/ondi/app/' : HERE;
 /* Entrar con Google: el botón aparece solo cuando el proveedor está prendido en Supabase */
 let GOOGLE = false;
 if (SB) fetch(CFG.supabaseUrl + '/auth/v1/settings', { headers: { apikey: CFG.supabaseAnonKey } }).then(r => r.json()).then(j => { GOOGLE = !!(j.external && j.external.google); if (GOOGLE && ['login', 'signup'].includes(S.auth)) render(); }).catch(() => {});
-const gBtn = () => GOOGLE ? `<div class="gsep" aria-hidden="true"></div><button class="btn full" type="button" data-a="google">Continuar con Google</button>` : '';
+const gBtn = () => GOOGLE && !NATIVO ? `<div class="gsep" aria-hidden="true"></div><button class="btn full" type="button" data-a="google">Continuar con Google</button>` : '';
 const ls = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };
 const ROLN = { owner: 'Dueño', admin: 'Administrador', encargado: 'Encargado', tecnico: 'Técnico', ventas: 'Ventas', administracion: 'Administración', subcontratista: 'Subcontratista', viewer: 'Solo lectura' };
 // íconos de Ondi (10/12): dos tonos, un relleno suave del color del texto y el trazo fino encima. Dibujados para Ondi.
@@ -1411,7 +1413,7 @@ function snmpBlock(st, I) { if (I.snmp === undefined) return ''; const man = (S.
 /* accesos del IT del cliente */
 function accesosView() { const st = S.site;
   if (S.acc === null || S.acc && S.acc.site !== st.id) { S.acc = { site: st.id, list: null }; S.code = undefined; loadAcc(st); }
-  const link = S.code ? HERE + '?codigo=' + encodeURIComponent(S.code) : '';
+  const link = S.code ? WEB + '?codigo=' + encodeURIComponent(S.code) : '';
   const list = S.acc.list;
   return `<div class="grid2"><div class="card pad"><h2>Código para el IT del cliente</h2><p class="muted">Con este código, la gente de sistemas de ${esc(st.name)} entra a ver la maqueta y los equipos de su empresa. No pueden cambiar nada ni ver a tus otros clientes.</p>
       ${S.code === undefined ? '<p class="muted">Cargando…</p>' : S.code ? `<p><span class="code">${esc(S.code)}</span></p><p class="muted" style="font-size:13.5px">O mandales este enlace: <span class="mono" style="overflow-wrap:anywhere">${esc(link)}</span></p>
@@ -1735,10 +1737,10 @@ document.addEventListener('submit', async e => { const f = e.target.closest('[da
   const v = id => (($('#' + id) || {}).value || '').trim();
   try { const k = f.dataset.f;
     if (k === 'login') { const { error } = await SB.auth.signInWithPassword({ email: v('a_email'), password: $('#a_pass').value }); if (error) throw error; await boot(); }
-    if (k === 'signup') { const { data, error } = await SB.auth.signUp({ email: v('a_email'), password: $('#a_pass').value, options: { data: { name: v('a_name') }, emailRedirectTo: HERE + (CODE ? '?codigo=' + encodeURIComponent(CODE) : '') } }); if (error) throw error;
+    if (k === 'signup') { const { data, error } = await SB.auth.signUp({ email: v('a_email'), password: $('#a_pass').value, options: { data: { name: v('a_name') }, emailRedirectTo: NATIVO ? 'https://unitytech.uy/ondi/confirmado/' : HERE + (CODE ? '?codigo=' + encodeURIComponent(CODE) : '') } }); if (error) throw error;
       if (data.user && Array.isArray(data.user.identities) && !data.user.identities.length) { S.info = 'Ese email ya tiene cuenta: entrá con tu contraseña o usá "Olvidé mi contraseña".'; return showAuth('login'); }
       if (!data.session) return showAuth('check'); await boot(); }
-    if (k === 'forgot') { const { error } = await SB.auth.resetPasswordForEmail(v('a_email'), { redirectTo: HERE }); if (error) throw error; showAuth('sent'); }
+    if (k === 'forgot') { const { error } = await SB.auth.resetPasswordForEmail(v('a_email'), { redirectTo: WEB }); if (error) throw error; showAuth('sent'); }
     if (k === 'setpass') { const { error } = await SB.auth.updateUser({ password: $('#a_pass').value }); if (error) throw error; RECUP = false; history.replaceState(null, '', location.pathname + location.search); S.auth = 'login'; await boot(); toast('Contraseña nueva guardada'); }
     if (k === 'neworg') { let r = await SB.rpc('ondi_crear_empresa', { nombre: v('a_org'), my_name: myName() }); if (r.error && faltaSQL(r.error)) r = await SB.rpc('create_org', { org_name: v('a_org'), my_name: myName() }); if (r.error) throw r.error; ls.set('ondi.ctx', 'org:' + r.data); await boot(); }
     if (k === 'join') { await joinCode(v('a_code')); await boot(); }
@@ -1853,7 +1855,7 @@ document.addEventListener('click', async e => { if (S.modal && e.target.matches(
     if (a === 'eqver' && t.dataset.id) { docIr(t.dataset.id); return; }   // saltar al equipo en la maqueta (se había perdido con el pase del 19/11)
     if (a === 'newcode') { const r = await SB.rpc('ondi_codigo', { o: st.org_id, s: st.id, renovar: !!S.code }); if (r.error) throw r.error; S.code = r.data; toast('Código nuevo listo'); render(); }
     if (a === 'nocode') { const r = await SB.rpc('ondi_sin_codigo', { o: st.org_id, s: st.id }); if (r.error) throw r.error; S.code = null; toast('Código desactivado: los que ya entraron siguen hasta que los quites'); render(); }
-    if (a === 'copylink') { const link = HERE + '?codigo=' + encodeURIComponent(S.code); try { await navigator.clipboard.writeText(link); toast('Enlace copiado'); } catch (er) { prompt('Copiá el enlace:', link); } }
+    if (a === 'copylink') { const link = WEB + '?codigo=' + encodeURIComponent(S.code); try { await navigator.clipboard.writeText(link); toast('Enlace copiado'); } catch (er) { prompt('Copiá el enlace:', link); } }
     if (a === 'maqreintentar') { mountMaq(); return; }
     if (a === 'maqfull') { const b = $('#maqbox'); if (!b) return; if (b.requestFullscreen && !document.fullscreenElement) b.requestFullscreen().catch(() => b.classList.toggle('full')); else if (document.fullscreenElement) document.exitFullscreen(); else b.classList.toggle('full'); }
     if (a === 'maqexport') { const blob = new Blob([JSON.stringify(MAQ && MAQ.state || {}, null, 1)], { type: 'application/json' }), u = URL.createObjectURL(blob), l = document.createElement('a'); l.href = u; l.download = 'maqueta-' + st.name.replace(/[^\w-]+/g, '-').toLowerCase() + '.json'; l.click(); setTimeout(() => URL.revokeObjectURL(u), 2000); }
@@ -2452,6 +2454,6 @@ Object.assign(window.__ondiApp, { staff, editor, admin, vigila, linksOf, resumen
 render = (o => function () { const r = o.apply(this, arguments); try { if (window.ondiHilo) window.ondiHilo.pintado(); } catch (e) { tecnico('hilo', e); } return r; })(render);
 })();
 </script>
-<script src="nativo.js?v=1"></script>
+<script src="nativo.js?v=2"></script>
 </body>
 </html>

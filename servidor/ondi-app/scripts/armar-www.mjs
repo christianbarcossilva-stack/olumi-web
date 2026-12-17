@@ -27,11 +27,27 @@ if (!existsSync(R('ondi/app/escenas'))) copiar('ondi/beta/escenas', 'ondi/app/es
 // arreglos de la beta que la oficial recibe con el próximo «pasalo» y el iPhone ya necesita:
 // 16/12, celular: la barra de arriba quedaba 30 px corrida sobre las pestañas (sin el cartel de prueba) y debajo de la isla; las pestañas no entraban a lo ancho
 const ARREGLOS = [['@media (max-width:860px){.mtop{margin:10px 12px 0;border-radius:20px;top:40px;border:0}',
-  '@media (max-width:860px){.mtop{margin:calc(10px + env(safe-area-inset-top)) 12px 0;border-radius:20px;top:calc(10px + env(safe-area-inset-top));border:0}:where(.beta + div) .mtop{margin-top:10px;top:calc(max(5px,env(safe-area-inset-top)) + 33px)}body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:var(--bg);z-index:19;pointer-events:none}.mnav,.eqtabs{flex-wrap:wrap;overflow-x:visible}']];
-{ const f = join(WWW, 'ondi/app/index.html'); let a = readFileSync(f, 'utf8'); for (const [v, n] of ARREGLOS) if (a.includes(v)) a = a.replace(v, n); writeFileSync(f, a); }
+  '@media (max-width:860px){.mtop{margin:calc(10px + env(safe-area-inset-top)) 12px 0;border-radius:20px;top:calc(10px + env(safe-area-inset-top));border:0}:where(.beta + div) .mtop{margin-top:10px;top:calc(max(5px,env(safe-area-inset-top)) + 33px)}body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:var(--bg);z-index:19;pointer-events:none}.mnav,.eqtabs{flex-wrap:wrap;overflow-x:visible}'],
+  // 17/12, app de iPhone: los correos (confirmar cuenta, nueva contraseña) y los códigos para clientes no pueden llevar a capacitor://localhost,
+  // y «Continuar con Google» no anda adentro de la app (Google no deja entrar desde un WebView): se esconde solo ahí
+  ["const HERE = location.origin + location.pathname;",
+   "const HERE = location.origin + location.pathname;\n// en la app de iPhone (Capacitor) la dirección es capacitor://localhost: los enlaces que salen del teléfono (correos, códigos para clientes) van a la web\nconst NATIVO = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()), WEB = NATIVO ? 'https://unitytech.uy/ondi/app/' : HERE;"],
+  ["emailRedirectTo: HERE + (CODE ? '?codigo=' + encodeURIComponent(CODE) : '')",
+   "emailRedirectTo: NATIVO ? 'https://unitytech.uy/ondi/confirmado/' : HERE + (CODE ? '?codigo=' + encodeURIComponent(CODE) : '')"],
+  ["resetPasswordForEmail(v('a_email'), { redirectTo: HERE })",
+   "resetPasswordForEmail(v('a_email'), { redirectTo: WEB })"],
+  ["const link = S.code ? HERE + '?codigo='",
+   "const link = S.code ? WEB + '?codigo='"],
+  ["const link = HERE + '?codigo='",
+   "const link = WEB + '?codigo='"],
+  ["const gBtn = () => GOOGLE ?",
+   "const gBtn = () => GOOGLE && !NATIVO ?"]];
+{ const f = join(WWW, 'ondi/app/index.html'); let a = readFileSync(f, 'utf8');
+  for (const [v, n] of ARREGLOS) { if (a.includes(n)) continue; if (!a.includes(v)) throw new Error('No pude aplicar un arreglo de la beta a la copia del iPhone: ' + v.slice(0, 70)); a = a.replace(v, n); }
+  writeFileSync(f, a); }
 // el puente con el widget (nativo.js): si la oficial todavía no lo trae (llega con el próximo «pasalo»), se suma el de la beta. Solo corre adentro de la app.
 const APP = join(WWW, 'ondi/app/index.html'); let h = readFileSync(APP, 'utf8');
-if (!/src="nativo\.js/.test(h)) { copiar('ondi/beta/nativo.js', 'ondi/app/nativo.js'); h = h.replace('</body>', '<script src="nativo.js?v=1"></script>\n</body>'); writeFileSync(APP, h); }
+if (!/src="nativo\.js/.test(h)) { copiar('ondi/beta/nativo.js', 'ondi/app/nativo.js'); h = h.replace('</body>', '<script src="nativo.js?v=2"></script>\n</body>'); writeFileSync(APP, h); }
 // Capacitor contesta con www/index.html toda dirección sin extensión (una carpeta, como ../../motor/?app=ondi). Este index la manda a su index.html;
 // lo que no viaja en la app (por ejemplo la página de descarga de Ondi Scanner) se abre en unitytech.uy, en Safari.
 const CARPETAS = [...new Set(LLEVAR.filter(p => statSync(R(p)).isDirectory()).map(p => '/' + p + '/'))];
