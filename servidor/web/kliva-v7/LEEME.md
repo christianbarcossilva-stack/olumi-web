@@ -100,3 +100,21 @@ Christian, 17/12 08:55, después del rediseño de Ondi Scanner: «si podés pasa
 - Kliva usa `data-mode` para día y noche y `descargas.js` mira `data-tema`/`data-theme`: `instalar.js` le avisa (`utDescargas.tono()`) al cambiar.
 - Pública desde el 17/12 (el «sí» de Christian): se arma siempre, en la pública y en la vista previa.
   (y después sacar la condición en `construir.mjs`).
+
+## Las placas son credenciales (17/12 noche, solo vista previa)
+Christian, 17/12 18:40: «quiero que la parte de descargas mejore en todas y que cada una le ponga toque de su marca, quiero que me sorprendan».
+- **Las placas son tarjetas de acceso**: cada una lleva en la esquina las ondas de «sin contacto» (en violeta la de esta compu).
+- **Al tocar «Descargar»** (el aviso `utdl:descarga` del componente, sin tocarlo): la placa se apoya en el lector (se hunde un poco, las ondas se
+  prenden en verde una tras otra) y el botón dice «Acceso concedido» en verde unos segundos. Y **tu servidor se da de alta en la planta como un
+  equipo más**: la tarjeta pasa a «Tu servidor, dado de alta», suma la fila «Tu servidor · Windows/Mac/Linux» arriba de las marcas y cuenta
+  «13 de 13 equipos»; en el plano sale un cable nuevo de la tarjeta a una puerta que estaba esperando (cerrada y con el lector apagado desde el
+  principio: la que queda a la vista cerca de la tarjeta, a la altura de las placas), su lector se pone verde, la puerta se abre y aparece su nombre.
+  Si bajás otro sistema, la fila cambia y el lector vuelve a sonar (no se suma otro equipo). En teléfono y tablet el texto tapa el plano: cuenta igual en la tarjeta.
+- Con «reducir movimiento», todo eso queda puesto sin moverse. Para lectores de pantalla, un aviso: «Acceso concedido. Tu descarga de Kliva empezó.»
+- **Arreglo de paso**: con «reducir movimiento» el botón de las placas no recibía el toque (la placa quedaba en 3D a medias: perspectiva del grupo,
+  placa sin transformar, hijos con translateZ y el vidrio). En la vista previa se saca la perspectiva con «reducir movimiento». En la pública de hoy
+  pasa igual (y en Ondi, Olumi y Descargas): lo tiene que arreglar el componente común (`descargas.js`, en su regla de «reducir movimiento»).
+- Piezas: `instalar-previa.js` (la copia de `instalar.js` con esto) e `instalar-previa.css` (se suma a `instalar.css`). `construir.mjs` las usa solo con `previa`.
+- **Pasarlo a la pública** cuando Christian diga sí: `mv instalar-previa.js instalar.js`, pegar `instalar-previa.css` al final de `instalar.css` y
+  borrarlo, sacar en `construir.mjs` las dos condiciones `previa` de Instalar, y armar las dos (`node construir.mjs ../../../kliva/index.html` y la previa).
+
