@@ -2,6 +2,7 @@
 // Ondi Scanner para iPhone y iPad. Es un «App Playground»: se abre con Xcode (o Swift Playgrounds en el iPad)
 // y desde Xcode se prueba en el teléfono y se sube al App Store (Product → Archive).
 // Equipo de Apple: el de Unity Tech (BK488K7F9V). Xcode crea solo el identificador de la app la primera vez.
+// DESDE LA 1.1 NO SE USA: lo reemplaza «Ondi Scanner/Ondi Scanner.xcodeproj» (con el widget). Queda solo como historia.
 
 import PackageDescription
 import AppleProductTypes

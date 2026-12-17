@@ -1,0 +1,549 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0A399DA643DC964E50752E5C /* Fijados.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B261F08DDD63A90CD16E76C /* Fijados.swift */; };
+		0FBDD28ED9684B852D8D55BE /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 21076A401D6C365807C01B36 /* PrivacyInfo.xcprivacy */; };
+		11613C676B94E856E5E86EF2 /* Escaner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DD44D04840A191450962527 /* Escaner.swift */; };
+		185B442D6B53D96AC4C5EB19 /* Icmp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 721F523A6B585633165D5B7B /* Icmp.swift */; };
+		1BE01D16D094D7B072A5DC1A /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D3EDED18D580452302D2AF4 /* App.swift */; };
+		235AFE5BDB42CA88C5A977FE /* Sonda.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB5D224CDE8DCD3781728D31 /* Sonda.swift */; };
+		2F5D241FD13B8162B163208F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = CAEE31C3E1A064083E889F48 /* Assets.xcassets */; };
+		4033CFD2DAF7D85C32CE0A98 /* PingIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75EF3CF724E80DAA2BC4C63B /* PingIntent.swift */; };
+		4A44B3EF96C9A18A3D11BA76 /* Fijados.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B261F08DDD63A90CD16E76C /* Fijados.swift */; };
+		65F3EB1A495A3D8FEF560474 /* Sonda.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB5D224CDE8DCD3781728D31 /* Sonda.swift */; };
+		69FF2C5D37291279A2FD6113 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 1F569DB7777464BE16D2EF53 /* Assets.xcassets */; };
+		B459DB514F7BA73996A10B0B /* OndiScannerWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 437002D2F903FFF25F08C7C8 /* OndiScannerWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		B9C96352D148990B7CA404C9 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 5A092B8BE742FC977265CF9F /* PrivacyInfo.xcprivacy */; };
+		BBCEDCE5911801561EAB3436 /* Ping.swift in Sources */ = {isa = PBXBuildFile; fileRef = 242E116B0F378938B602C632 /* Ping.swift */; };
+		BE0FA292C4570A273EFF0456 /* Estilo.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA70E778B031F088B66D2E5A /* Estilo.swift */; };
+		D0569775D614049016CF3AB1 /* OndiScannerWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A137AB8CD5706DD94C9A7F1 /* OndiScannerWidget.swift */; };
+		D11328828E42D30EE8D75DDC /* Estilo.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA70E778B031F088B66D2E5A /* Estilo.swift */; };
+		EBC0F17885CECA90A4263639 /* Ping.swift in Sources */ = {isa = PBXBuildFile; fileRef = 242E116B0F378938B602C632 /* Ping.swift */; };
+		EE19EED353E8C0A993ECCD00 /* Icmp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 721F523A6B585633165D5B7B /* Icmp.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		00CE23B3FFAF5D18413AC17C /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 7B6581EE30595C57D6133265 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 96A6DDE995B48425768003DA;
+			remoteInfo = OndiScannerWidget;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		CDA9870CE5005A1532D61B7E /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				B459DB514F7BA73996A10B0B /* OndiScannerWidget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		0AC8BB2BA4FE7C6F1F68C773 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		0DD44D04840A191450962527 /* Escaner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Escaner.swift; sourceTree = "<group>"; };
+		1F569DB7777464BE16D2EF53 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		21076A401D6C365807C01B36 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		242E116B0F378938B602C632 /* Ping.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Ping.swift; sourceTree = "<group>"; };
+		437002D2F903FFF25F08C7C8 /* OndiScannerWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = OndiScannerWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		4D3EDED18D580452302D2AF4 /* App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
+		5A092B8BE742FC977265CF9F /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		71E7F20662802A609E6CB5BE /* OndiScanner.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = OndiScanner.entitlements; sourceTree = "<group>"; };
+		721F523A6B585633165D5B7B /* Icmp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Icmp.swift; sourceTree = "<group>"; };
+		75EF3CF724E80DAA2BC4C63B /* PingIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PingIntent.swift; sourceTree = "<group>"; };
+		8B261F08DDD63A90CD16E76C /* Fijados.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Fijados.swift; sourceTree = "<group>"; };
+		9A137AB8CD5706DD94C9A7F1 /* OndiScannerWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OndiScannerWidget.swift; sourceTree = "<group>"; };
+		AC0ED148C30BECC547A0FA47 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		CAEE31C3E1A064083E889F48 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		DA70E778B031F088B66D2E5A /* Estilo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Estilo.swift; sourceTree = "<group>"; };
+		DF051B3A39F9808E8F500A20 /* OndiScannerWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = OndiScannerWidget.entitlements; sourceTree = "<group>"; };
+		FB5D224CDE8DCD3781728D31 /* Sonda.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sonda.swift; sourceTree = "<group>"; };
+		FE88D52FF0AA3DB49EFD7E81 /* Ondi Scanner.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Ondi Scanner.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		74190903EA69E2DC12163AB4 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A135FF8B0F2DFC04CAE1C61B /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		77E7D90D42EFEBF60DD2E6F6 /* Compartido */ = {
+			isa = PBXGroup;
+			children = (
+				DA70E778B031F088B66D2E5A /* Estilo.swift */,
+				8B261F08DDD63A90CD16E76C /* Fijados.swift */,
+				721F523A6B585633165D5B7B /* Icmp.swift */,
+				242E116B0F378938B602C632 /* Ping.swift */,
+				FB5D224CDE8DCD3781728D31 /* Sonda.swift */,
+			);
+			path = Compartido;
+			sourceTree = "<group>";
+		};
+		7E9B4288C71323A10D17122D = {
+			isa = PBXGroup;
+			children = (
+				A5B31B038C41AA7DC769DC9F /* App */,
+				77E7D90D42EFEBF60DD2E6F6 /* Compartido */,
+				864128F71FB69CB2A52A4AD1 /* OndiScannerWidget */,
+				84C27D19DBA2DC6A2735D84D /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		84C27D19DBA2DC6A2735D84D /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				FE88D52FF0AA3DB49EFD7E81 /* Ondi Scanner.app */,
+				437002D2F903FFF25F08C7C8 /* OndiScannerWidget.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		864128F71FB69CB2A52A4AD1 /* OndiScannerWidget */ = {
+			isa = PBXGroup;
+			children = (
+				CAEE31C3E1A064083E889F48 /* Assets.xcassets */,
+				AC0ED148C30BECC547A0FA47 /* Info.plist */,
+				DF051B3A39F9808E8F500A20 /* OndiScannerWidget.entitlements */,
+				9A137AB8CD5706DD94C9A7F1 /* OndiScannerWidget.swift */,
+				75EF3CF724E80DAA2BC4C63B /* PingIntent.swift */,
+				21076A401D6C365807C01B36 /* PrivacyInfo.xcprivacy */,
+			);
+			path = OndiScannerWidget;
+			sourceTree = "<group>";
+		};
+		A5B31B038C41AA7DC769DC9F /* App */ = {
+			isa = PBXGroup;
+			children = (
+				4D3EDED18D580452302D2AF4 /* App.swift */,
+				1F569DB7777464BE16D2EF53 /* Assets.xcassets */,
+				0DD44D04840A191450962527 /* Escaner.swift */,
+				0AC8BB2BA4FE7C6F1F68C773 /* Info.plist */,
+				71E7F20662802A609E6CB5BE /* OndiScanner.entitlements */,
+				5A092B8BE742FC977265CF9F /* PrivacyInfo.xcprivacy */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		8B7BCC138678095C4E1AE47E /* Ondi Scanner */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 57E5E4AC074D67713B665DD6 /* Build configuration list for PBXNativeTarget "Ondi Scanner" */;
+			buildPhases = (
+				1629485EE57A7B6A9E3A63ED /* Sources */,
+				74190903EA69E2DC12163AB4 /* Frameworks */,
+				F2BCE4A7D6F4FA2EEE00845A /* Resources */,
+				CDA9870CE5005A1532D61B7E /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				84141503D90D4D0DDB579335 /* PBXTargetDependency */,
+			);
+			name = "Ondi Scanner";
+			productName = "Ondi Scanner";
+			productReference = FE88D52FF0AA3DB49EFD7E81 /* Ondi Scanner.app */;
+			productType = "com.apple.product-type.application";
+		};
+		96A6DDE995B48425768003DA /* OndiScannerWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 6B27D962839F19135D0E47DC /* Build configuration list for PBXNativeTarget "OndiScannerWidget" */;
+			buildPhases = (
+				0645526420E76A94702A257E /* Sources */,
+				A135FF8B0F2DFC04CAE1C61B /* Frameworks */,
+				A5ACA7E812A84E04CAA33056 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = OndiScannerWidget;
+			productName = OndiScannerWidget;
+			productReference = 437002D2F903FFF25F08C7C8 /* OndiScannerWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		7B6581EE30595C57D6133265 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2600;
+				LastUpgradeCheck = 2600;
+				TargetAttributes = {
+					8B7BCC138678095C4E1AE47E = {
+						CreatedOnToolsVersion = 26.0;
+						DevelopmentTeam = BK488K7F9V;
+					};
+					96A6DDE995B48425768003DA = {
+						CreatedOnToolsVersion = 26.0;
+						DevelopmentTeam = BK488K7F9V;
+					};
+				};
+			};
+			buildConfigurationList = 9CF5818B96093EF1FE686BF5 /* Build configuration list for PBXProject "Ondi Scanner" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = es;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				es,
+				Base,
+			);
+			mainGroup = 7E9B4288C71323A10D17122D;
+			productRefGroup = 84C27D19DBA2DC6A2735D84D /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				8B7BCC138678095C4E1AE47E /* Ondi Scanner */,
+				96A6DDE995B48425768003DA /* OndiScannerWidget */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A5ACA7E812A84E04CAA33056 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2F5D241FD13B8162B163208F /* Assets.xcassets in Resources */,
+				0FBDD28ED9684B852D8D55BE /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F2BCE4A7D6F4FA2EEE00845A /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				69FF2C5D37291279A2FD6113 /* Assets.xcassets in Resources */,
+				B9C96352D148990B7CA404C9 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		0645526420E76A94702A257E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D0569775D614049016CF3AB1 /* OndiScannerWidget.swift in Sources */,
+				4033CFD2DAF7D85C32CE0A98 /* PingIntent.swift in Sources */,
+				BBCEDCE5911801561EAB3436 /* Ping.swift in Sources */,
+				185B442D6B53D96AC4C5EB19 /* Icmp.swift in Sources */,
+				65F3EB1A495A3D8FEF560474 /* Sonda.swift in Sources */,
+				0A399DA643DC964E50752E5C /* Fijados.swift in Sources */,
+				BE0FA292C4570A273EFF0456 /* Estilo.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1629485EE57A7B6A9E3A63ED /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1BE01D16D094D7B072A5DC1A /* App.swift in Sources */,
+				11613C676B94E856E5E86EF2 /* Escaner.swift in Sources */,
+				EBC0F17885CECA90A4263639 /* Ping.swift in Sources */,
+				EE19EED353E8C0A993ECCD00 /* Icmp.swift in Sources */,
+				235AFE5BDB42CA88C5A977FE /* Sonda.swift in Sources */,
+				4A44B3EF96C9A18A3D11BA76 /* Fijados.swift in Sources */,
+				D11328828E42D30EE8D75DDC /* Estilo.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		84141503D90D4D0DDB579335 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 96A6DDE995B48425768003DA /* OndiScannerWidget */;
+			targetProxy = 00CE23B3FFAF5D18413AC17C /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		3927BB3AC5FC0A3085A826F2 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		653181418F9986A42F0BD24F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CODE_SIGN_ENTITLEMENTS = OndiScannerWidget/OndiScannerWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = BK488K7F9V;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = OndiScannerWidget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.1;
+				PRODUCT_BUNDLE_IDENTIFIER = uy.unitytech.ondiscanner.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		659A5F186704418A51319FCD /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CODE_SIGN_ENTITLEMENTS = OndiScannerWidget/OndiScannerWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = BK488K7F9V;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = OndiScannerWidget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.1;
+				PRODUCT_BUNDLE_IDENTIFIER = uy.unitytech.ondiscanner.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		9F3C8E380315B220E499076F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = App/OndiScanner.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = BK488K7F9V;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = App/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.1;
+				PRODUCT_BUNDLE_IDENTIFIER = uy.unitytech.ondiscanner;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		FCCB2798DD44D884D286E3B4 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		FFBCB6E4BD20B8354949D673 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = App/OndiScanner.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = BK488K7F9V;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = App/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.1;
+				PRODUCT_BUNDLE_IDENTIFIER = uy.unitytech.ondiscanner;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		57E5E4AC074D67713B665DD6 /* Build configuration list for PBXNativeTarget "Ondi Scanner" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9F3C8E380315B220E499076F /* Debug */,
+				FFBCB6E4BD20B8354949D673 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		6B27D962839F19135D0E47DC /* Build configuration list for PBXNativeTarget "OndiScannerWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				653181418F9986A42F0BD24F /* Debug */,
+				659A5F186704418A51319FCD /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		9CF5818B96093EF1FE686BF5 /* Build configuration list for PBXProject "Ondi Scanner" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3927BB3AC5FC0A3085A826F2 /* Debug */,
+				FCCB2798DD44D884D286E3B4 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 7B6581EE30595C57D6133265 /* Project object */;
+}
