@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="es-UY" data-tema="noche">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Ondi Wifi · página en prueba (17/12). La pública sigue en /ondi/wifi/ hasta que Christian diga sí. -->
+<script>try{var t=localStorage.getItem('ondi.web.tema');if(t==='dia'||t==='noche')document.documentElement.dataset.tema=t;}catch(e){}</script>
+<title>Ondi Wifi · Predecir y medir el wifi sobre el plano</title>
+<meta name="description" content="Ondi Wifi predice cómo llega el wifi con las paredes y los access points de verdad, y lo compara con lo que medís caminando, sobre el mismo plano: por banda, canal, interferencia y qué access point atiende cada lugar. En español, en el navegador o en la compu.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/ondi/herr/wifi/icono.svg">
+<script src="/idiomas.js?v=3" data-app="web" data-dic="/i18n/web/" data-v="11" data-langs="es,en,pt"></script>
+<link rel="preload" href="/letras/oxanium-700.woff2?v=1" as="font" type="font/woff2" crossorigin><link rel="preload" href="/letras/barlow-400.woff2?v=1" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(/letras/barlow-400.woff2?v=1) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:500;font-display:swap;src:url(/letras/barlow-500.woff2?v=1) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:600;font-display:swap;src:url(/letras/barlow-600.woff2?v=1) format("woff2")}
+@font-face{font-family:"Oxanium";font-weight:600;font-display:swap;src:url(/letras/oxanium-600.woff2?v=1) format("woff2")}
+@font-face{font-family:"Oxanium";font-weight:700;font-display:swap;src:url(/letras/oxanium-700.woff2?v=1) format("woff2")}
+@font-face{font-family:"IBM Plex Mono";font-weight:500;font-display:swap;src:url(/letras/ibm-plex-mono-500.woff2?v=1) format("woff2")}
+/* la misma familia que la página de Ondi Scanner (/ondi/scanner/) */
+:root{--vidrio:rgba(244,245,242,.82);--et:#F4F5F2;--et2:#E9ECE8;--pap:#fff;--ti:#101317;--ti2:#4E565C;--ti3:#7E878D;--li:rgba(16,19,23,.13);--li2:rgba(16,19,23,.24);--az:#0B5FFF;--az2:#0A4FD6;--ve:#18A957;
+  --fd:"Oxanium","Arial",sans-serif;--fd-k:.86;--ft:"Barlow",system-ui,sans-serif;--fm:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+:root[data-tema=noche]{--vidrio:rgba(30,34,38,.82);--et:#14171A;--et2:#1A1E22;--pap:#1E2226;--ti:#fff;--ti2:#A3ACB3;--ti3:#6F7980;--li:rgba(255,255,255,.12);--li2:rgba(255,255,255,.22);--az:#3B7BFF;--az2:#5A90FF;color-scheme:dark}
+*{box-sizing:border-box}html{background:var(--et)}
+body{margin:0;background:var(--et);color:var(--ti);font:400 18px/1.5 var(--ft);-webkit-font-smoothing:antialiased}
+a{color:inherit}:focus-visible{outline:3px solid var(--az);outline-offset:3px}
+.ancho{max-width:1160px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
+h1,h2,h3{font-family:var(--fd);font-weight:700;margin:0;letter-spacing:-.02em}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:18px;padding-bottom:18px}
+.marca{display:flex;align-items:center;gap:10px;text-decoration:none;font:700 23px var(--fd);letter-spacing:-.02em}.marca img{width:32px;height:32px;border-radius:8px}.marca span{color:var(--az)}
+.top nav{display:flex;gap:18px;align-items:center;font-size:16px;white-space:nowrap}.top nav a{text-decoration:none;color:var(--ti2)}.top nav a:hover{color:var(--ti)}
+.tema{border:1.5px solid var(--li2);background:none;color:var(--ti);border-radius:4px;padding:6px 10px;font:600 14px var(--ft);cursor:pointer}
+.hero{padding-top:40px;padding-bottom:30px;display:grid;gap:22px}
+.hero h1{font-size:calc(clamp(46px,6.6vw,88px) * var(--fd-k));line-height:.95;max-width:14ch;text-wrap:balance}
+.hero p{font-size:clamp(18px,1.7vw,22px);color:var(--ti2);max-width:52ch;margin:0}
+.bajar{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:10px;font:600 18px/1 var(--ft);text-decoration:none;color:#fff;background:var(--az);border-radius:4px;padding:16px 22px}
+.btn:hover{background:var(--az2)}.btn.sec{background:transparent;color:var(--ti);box-shadow:inset 0 0 0 1.5px var(--li2)}.btn.sec:hover{box-shadow:inset 0 0 0 1.5px var(--ti)}
+.btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nota{font-size:14px;color:var(--ti3);margin:0}
+.captura{margin-top:18px;border-radius:12px;overflow:hidden;border:1px solid var(--li);box-shadow:0 30px 60px -30px rgba(0,0,0,.45);background:var(--pap)}
+.captura img{display:block;width:100%;height:auto}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:28px 36px;padding-top:70px;padding-bottom:30px}
+.feat h3{font-size:calc(26px * var(--fd-k));line-height:1.1;margin-bottom:8px}.feat p{color:var(--ti2);font-size:17px;margin:0}
+.feat .eti{display:block;font:500 13px var(--fm);color:var(--az);margin-bottom:10px}
+.sec2{padding-top:70px;display:grid;gap:20px}
+.sec2 h2,.ondi h2{font-size:calc(clamp(34px,4.4vw,56px) * var(--fd-k));line-height:1;max-width:22ch;text-wrap:balance}
+.sec2>p{color:var(--ti2);max-width:62ch;font-size:19px;margin:0}
+/* predicho, medido y la diferencia, lado a lado */
+.fotos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.fotos figure{margin:0;display:grid;gap:8px}.fotos img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--li)}
+.fotos figcaption{font:500 13px/1.45 var(--fm);color:var(--ti3)}
+.dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.caja{background:var(--pap);border:1px solid var(--li);border-radius:10px;padding:20px 22px}
+.caja h3{font-size:calc(24px * var(--fd-k));margin-bottom:8px}.caja ul{margin:8px 0 0;padding-left:20px;color:var(--ti2);font-size:16px}.caja p{margin:0;color:var(--ti2);font-size:16.5px}.caja ol{margin:0;padding-left:20px;color:var(--ti2);font-size:16.5px}.caja li{margin:6px 0}.caja b{color:var(--ti)}
+.pronto{display:grid;gap:14px;justify-items:start}
+/* arriba: el fondo es el plano de una oficina con su mapa de calor, que se pinta desde cada access point (las paredes le restan señal, como en la herramienta) */
+.top{position:relative;z-index:2}
+.hero-fondo{position:relative;overflow:hidden;isolation:isolate;margin-top:-80px;padding-top:80px}
+.hero-fondo::before{content:"";position:absolute;inset:0;z-index:-2;background:radial-gradient(44% 50% at 80% 22%,rgba(25,198,193,.12),transparent 70%),radial-gradient(36% 40% at 8% 6%,color-mix(in srgb,var(--az) 12%,transparent),transparent 70%)}
+#calor{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+/* bajar: la placa que tocás es el access point; la señal se pinta desde ella y el puntero mide cuánto llega */
+.bajar-fondo{position:relative;isolation:isolate}
+#senal{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.dbm{position:absolute;z-index:3;left:0;top:0;pointer-events:none;display:flex;align-items:center;gap:7px;padding:5px 9px;border-radius:999px;font:600 12.5px/1 var(--fm);color:var(--ti);background:var(--vidrio);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 0 0 1px var(--li),0 8px 20px -10px rgba(0,0,0,.5);opacity:0;transition:opacity .2s;white-space:nowrap}
+.dbm i{width:8px;height:8px;border-radius:50%;background:var(--c,#18A957)}
+.dbm.ve{opacity:1}
+.bajar-dl.utdl{max-width:820px}.bajar-dl{font-size:16px;margin-top:6px;--dl-fd:var(--fd)}
+.ondi{margin-top:80px;padding-top:50px;padding-bottom:60px;border-top:1px solid var(--li);display:grid;gap:18px}
+.ondi p{color:var(--ti2);max-width:58ch;font-size:19px;margin:0}
+footer{border-top:1px solid var(--li);padding-top:22px;padding-bottom:30px;color:var(--ti3);font-size:14px;display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between}
+footer a{color:var(--ti2)}
+.pie-d{display:flex;align-items:center;gap:18px}
+.fidioma{font:500 14px var(--ft);color:var(--ti2);background:transparent;border:0;box-shadow:inset 0 0 0 1px var(--li2);border-radius:4px;padding:6px 8px;cursor:pointer}
+.vprev{position:fixed;z-index:60;left:20px;bottom:calc(20px + env(safe-area-inset-bottom,0px));margin:0;padding:7px 13px;border-radius:999px;background:rgba(10,10,12,.78);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.12);color:#a1a1a6;font:600 12.5px var(--ft);pointer-events:none}
+@media (max-width:760px){.vprev{position:absolute;top:66px;bottom:auto;left:auto;right:14px;font-size:11.5px;padding:6px 11px}}
+@media (max-width:900px){.fotos{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){.top nav a.oc{display:none}.marca{font-size:21px}.top nav{gap:12px;font-size:15px}.btn{width:100%;justify-content:center}}
+@media (max-width:440px){.top{gap:10px;flex-wrap:wrap}.marca{font-size:19px;gap:8px;white-space:nowrap}.marca img{width:28px;height:28px}.top nav{gap:10px;font-size:14.5px;margin-left:auto}.tema{padding:6px 8px;font-size:13.5px}}
+</style>
+</head>
+<body>
+<header class="ancho top">
+  <a class="marca" href="./"><img src="/ondi/herr/wifi/icono.svg" alt="">Ondi <span>Wifi</span></a>
+  <nav><a class="oc" href="#que">Qué hace</a><a class="oc" href="#bajar">Sin internet</a><a href="/ondi/">Conocé Ondi</a><button class="tema" id="tema" type="button" aria-label="Cambiar entre día y noche">Día</button></nav>
+</header>
+<main>
+  <div class="hero-fondo"><canvas id="calor" aria-hidden="true"></canvas>
+  <section class="ancho hero">
+    <h1>El wifi del lugar, antes y después de instalarlo</h1>
+    <p>Ondi Wifi predice la señal con las paredes y los access points de verdad, y la compara con lo que medís caminando con la laptop, sobre el mismo plano: por banda, canal, interferencia y qué access point atiende cada lugar.</p>
+    <div class="bajar"><a class="btn" href="/ondi/herr/wifi/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>Abrir Ondi Wifi</a><p class="nota">Para predecir alcanza el navegador. Para medir caminando, el programa en la laptop.</p></div>
+    <div class="captura"><picture><source srcset="/ondi/wifi/img/wifi-oscuro.jpg" media="(prefers-color-scheme: dark)"><img id="cap" src="/ondi/wifi/img/wifi-claro.jpg" width="1600" height="1000" alt="Ondi Wifi con el plano de una oficina: tres access points con su canal, la señal predicha en 5 GHz por color, las zonas con lo que pide cada una y al costado cuánto cumple cada zona"></picture></div>
+  </section></div>
+
+  <section class="ancho feat" id="que">
+    <div><span class="eti">imagen · PDF · escala · pisos</span><h3>Sobre el plano de verdad</h3><p>Subí el plano en imagen o PDF y marcá la escala con una medida que conozcas. Varios pisos, con lo que pierde la señal al atravesar la losa.</p></div>
+    <div><span class="eti">14 materiales · ITU-R P.2040</span><h3>Paredes de lo que son</h3><p>Ladrillo, hormigón, yeso, vidrio, metal y más, cada uno con lo que atenúa en 2,4, 5 y 6 GHz. Puertas y ventanas aparte. Y de dónde sale cada número.</p></div>
+    <div><span class="eti">15 modelos · 8 marcas</span><h3>Access points de verdad</h3><p>UniFi, Omada, Instant On, Aruba, Ruckus, Meraki, Cisco y Grandstream, con la potencia y las bandas de su hoja de datos. Los ubica solo y arma el plan de canales.</p></div>
+    <div><span class="eti">voz −67 · datos −72 dBm</span><h3>Lo que pide cada lugar</h3><p>Marcá zonas con lo que necesitan (voz y video, escáneres de depósito, datos o lo básico) y mirá qué parte de cada una cumple.</p></div>
+    <div><span class="eti">caminar · cada AP · cada banda</span><h3>Medí caminando</h3><p>Con la laptop, caminá tocando el plano cada vez que doblás: mide cada access point en cada banda y pone cada lectura en su lugar.</p></div>
+    <div><span class="eti">predicho · medido · diferencia</span><h3>Lo predicho contra lo medido</h3><p>Señal, segunda señal, SNR, interferencia, qué AP atiende, velocidad y si cumple, para los dos. «Calibrar» ajusta lo predicho con lo medido y dice cuánto erraba antes y después.</p></div>
+    <div><span class="eti">PNG · .ondiwifi · deshacer</span><h3>Listo para entregar</h3><p>La imagen con su leyenda para el informe, el proyecto como archivo para seguirlo en otra compu, deshacer y atajos de teclado.</p></div>
+    <div><span class="eti">Windows · Mac · sin internet</span><h3>También en la obra</h3><p>El mismo Ondi Wifi en un programa para la laptop: lee el wifi directo, sin código de emparejado y sin conexión.</p></div>
+  </section>
+
+  <section class="ancho sec2" id="medir">
+    <h2>Lo que dijiste que iba a pasar, contra lo que pasó</h2>
+    <p>Primero se predice con las paredes y los access points. Después se camina el lugar con la laptop. La diferencia muestra dónde llega menos de lo previsto, y «Calibrar» corrige lo predicho para lo que falta medir.</p>
+    <div class="fotos">
+      <figure><img src="/ondi/wifi/img/predicho.jpg" width="1004" height="570" loading="lazy" alt="La señal predicha de una oficina con tres access points"><figcaption>Predicho · con las paredes y los APs</figcaption></figure>
+      <figure><img src="/ondi/wifi/img/medido.jpg" width="1004" height="570" loading="lazy" alt="La señal medida caminando la misma oficina, con el recorrido punteado"><figcaption>Medido · caminando con la laptop</figcaption></figure>
+      <figure><img src="/ondi/wifi/img/diferencia.jpg" width="1004" height="570" loading="lazy" alt="La diferencia entre lo medido y lo predicho: rojo donde llega menos, azul donde llega más"><figcaption>Diferencia · rojo, llega menos; azul, más</figcaption></figure>
+    </div>
+  </section>
+
+  <div class="bajar-fondo" id="bajar-fondo"><canvas id="senal" aria-hidden="true"></canvas><span class="dbm" id="dbm" aria-hidden="true"><i></i><span></span></span>
+  <section class="ancho sec2" id="bajar">
+    <h2>Sin internet, en Windows, Mac y Linux</h2>
+    <p>El mismo Ondi Wifi en un programa para la laptop: se abre con doble clic, no se instala nada, lee el wifi directo y anda sin conexión. Los proyectos quedan en la compu.</p>
+    <div class="bajar-dl" id="dl-wifi" data-descargas="wifi" data-placas data-titulo="no" data-acento="var(--az)" data-radio="4" data-tinta="#fff"></div>
+    <p class="nota">¿Preferís el navegador? <a href="/ondi/herr/wifi/">Abrí Ondi Wifi en la web</a>: para medir caminando, abrí Ondi Scanner en la laptop y conectalo con su código de 6 números.</p>
+    <p class="nota">Para leer las redes, Windows 11 pide tener la Ubicación prendida y la Mac pide el permiso de Localización. Ondi Wifi avisa y dice dónde se prende.</p>
+  </section></div>
+
+  <section class="ancho ondi">
+    <h2>¿Y después de instalarlo?</h2>
+    <p>Ondi vigila esos access points todo el día, te avisa al momento si se cae uno y te muestra cada predio en una maqueta 3D. Y tiene más herramientas para el lugar: <a href="/ondi/scanner/">Ondi Scanner</a> encuentra todo lo que hay en la red y <a href="/ondi/camaras/">Ondi Cámaras</a> diseña el CCTV con la cobertura de cada cámara.</p>
+    <div class="bajar"><a class="btn" href="/ondi/">Conocé Ondi</a></div>
+  </section>
+</main>
+<footer class="ancho"><span>Ondi Wifi es de Unity Tech · Hecho en Uruguay</span><span class="pie-d"><select class="fidioma" aria-label="Idioma" data-noi18n></select><a href="/ondi/privacidad/">Privacidad</a></span></footer>
+<p class="vprev" aria-hidden="true">Vista previa · todavía no es la página pública</p>
+<script>
+(() => {   // día y noche, como en las otras páginas de Ondi
+  const b = document.getElementById('tema'), root = document.documentElement, pinta = () => { b.textContent = root.dataset.tema === 'noche' ? 'Día' : 'Noche'; const c = document.getElementById('cap'), s = c.previousElementSibling; s.media = root.dataset.tema === 'noche' ? 'all' : 'not all'; };
+  b.addEventListener('click', () => { root.dataset.tema = root.dataset.tema === 'noche' ? 'dia' : 'noche'; try { localStorage.setItem('ondi.web.tema', root.dataset.tema); } catch (e) {} pinta(); }); pinta(); })();
+</script>
+<script>/* idioma: el selector del pie (como Ondi Scanner) */(function(){var s=document.querySelector('.fidioma'),I=window.idiomas;if(!s||!I){if(s)s.remove();return}s.innerHTML=I.lista.map(function(x){return '<option value="'+x[0]+'" lang="'+x[0]+'">'+x[1]+'</option>'}).join('');s.value=I.actual();s.onchange=function(){I.cambiar(s.value)}})()</script>
+<script>
+(() => {   // el mapa de calor del fondo y la placa que es un access point
+  const R = document.documentElement, quieto = matchMedia('(prefers-reduced-motion: reduce)').matches, $ = id => document.getElementById(id);
+  // la señal en dBm a una distancia (m), con lo que restan las paredes cruzadas; y su color (la escala de Ondi Wifi: verde, amarillo, naranja, rojo)
+  const dbm = (d, perd) => -30 - 24 * Math.log10(Math.max(1, d)) - perd;
+  const ESC = [[-45, [24, 169, 87]], [-55, [124, 194, 67]], [-62, [247, 198, 0]], [-70, [255, 122, 26]], [-78, [229, 56, 59]], [-85, [229, 56, 59]]];
+  const color = v => { if (v >= ESC[0][0]) return [ESC[0][1], 1]; for (let i = 1; i < ESC.length; i++) if (v >= ESC[i][0]) { const [a, ca] = ESC[i - 1], [b, cb] = ESC[i], k = (a - v) / (a - b);
+      return [ca.map((x, j) => Math.round(x + (cb[j] - x) * k)), i === ESC.length - 1 ? 1 - k : 1]; } return [ESC[ESC.length - 1][1], 0]; };
+  const cruza = (x, y, X, Y, [a, b, c, d]) => { const r = (X - x) * (d - b) - (Y - y) * (c - a); if (!r) return false; const u = ((a - x) * (d - b) - (b - y) * (c - a)) / r, v = ((a - x) * (Y - y) - (b - y) * (X - x)) / r; return u > 0 && u < 1 && v >= 0 && v <= 1; };
+  const celda = (g, x, y, l, c, al) => { g.globalAlpha = al; g.fillStyle = `rgb(${c})`; g.beginPath(); g.roundRect ? g.roundRect(x, y, l, l, Math.min(3, l / 4)) : g.rect(x, y, l, l); g.fill(); };
+
+  // ---- arriba: una oficina de 100 × 60 m con tres access points; cada celda se pinta cuando le llega la onda de su mejor AP ----
+  const cv = $('calor'), g = cv.getContext('2d');
+  const PAR = [[0, 0, 100, 0, 0], [100, 0, 100, 60, 0], [100, 60, 0, 60, 0], [0, 60, 0, 0, 0], [64, 0, 64, 13, 8], [64, 19, 64, 24, 3], [64, 24, 78, 24, 3], [84, 24, 100, 24, 8], [0, 32, 24, 32, 8], [24, 32, 24, 41, 8], [24, 47, 24, 60, 8], [40, 38, 54, 38, 12], [54, 38, 54, 60, 12]];   // x0, y0, x1, y1, dB que resta
+  const AP = [[30, 14], [83, 42], [11, 47]], L = 2.5, NC = [40, 24], CEL = [];
+  for (let i = 0; i < NC[0]; i++) for (let j = 0; j < NC[1]; j++) { const x = (i + .5) * L, y = (j + .5) * L; let best = -200, bd = 0, ba = 0;
+    AP.forEach(([ax, ay], n) => { const d = Math.hypot(x - ax, y - ay), p = dbm(d, PAR.reduce((s, w) => s + (cruza(ax, ay, x, y, w) ? w[4] : 0), 0)); if (p > best) { best = p; bd = d; ba = n; } });
+    const [c, al] = color(best); if (al > 0) CEL.push({ i, j, c, al, t: bd / 30 + ba * .22 }); }
+  let E = 1, O = { x: 0, y: 0 }, W = 0, H = 0, T = [], k0 = 0;
+  function medir() { const r = cv.getBoundingClientRect(); W = r.width; H = r.height; if (!W) return; const dpr = Math.min(2, devicePixelRatio || 1);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const an = document.querySelector('.hero').getBoundingClientRect(), h1 = document.querySelector('.hero h1').getBoundingClientRect();
+    const ancho = W > 1000 ? Math.max(440, Math.min(640, W * .43)) : W > 600 ? W * .66 : W * 1.1; E = ancho / 100;
+    O = W > 1000 ? { x: Math.min(W - ancho * .92, an.right - r.left - ancho + 110), y: h1.top - r.top - 6 } : { x: W - ancho * .8, y: h1.top - r.top - 40 };
+    O.c = [O.x + 50 * E, O.y + 30 * E];
+    T = ['.hero h1', '.hero > p', '.hero .bajar'].map(q => document.querySelector(q).getBoundingClientRect()).map(b => ({ x: b.left - r.left - 18, y: b.top - r.top - 12, w: b.width + 36, h: b.height + 24 }));
+    T.cap = document.querySelector('.captura').getBoundingClientRect().top - r.top; }
+  const P = (x, y) => [O.x + x * E, O.y + y * E];
+  function dibujar(ahora) { if (!W) return; const dia = R.dataset.tema === 'dia', t = quieto ? 1e3 : (ahora - k0) / 1000; g.clearRect(0, 0, W, H);
+    g.save(); g.beginPath(); g.rect(0, 0, W, T.cap); g.clip();
+    const l = L * E - 3.5, fuerza = dia ? .4 : .42; g.globalCompositeOperation = dia ? 'source-over' : 'lighter';
+    for (const c of CEL) { const k = Math.max(0, Math.min(1, (t - .3 - c.t) / .3)); if (k > 0) { const [x, y] = P(c.i * L, c.j * L); celda(g, x + 1.75, y + 1.75, l, c.c, c.al * fuerza * k); } }
+    g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.lineCap = 'round';
+    PAR.forEach(([a, b, c, d, p]) => { g.strokeStyle = p === 3 ? (dia ? 'rgba(11,95,255,.45)' : 'rgba(90,144,255,.5)') : (dia ? 'rgba(16,19,23,.38)' : 'rgba(255,255,255,.3)'); g.lineWidth = p >= 12 ? 2.6 : 1.6; g.beginPath(); g.moveTo(...P(a, b)); g.lineTo(...P(c, d)); g.stroke(); });
+    AP.forEach(([x, y], n) => { const [cx, cy] = P(x, y), k = Math.max(0, Math.min(1, (t - .1 - n * .22) / .5)); if (!k) return; g.globalAlpha = k;
+      g.fillStyle = dia ? '#fff' : '#1E2226'; g.strokeStyle = dia ? '#0B5FFF' : '#5A90FF'; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, 6, 0, 7); g.fill(); g.stroke();
+      g.fillStyle = g.strokeStyle; g.beginPath(); g.arc(cx, cy, 2.2, 0, 7); g.fill(); });
+    g.globalAlpha = 1;
+    g.globalCompositeOperation = 'destination-in'; g.save(); g.translate(O.c[0], O.c[1]); g.scale(1, .5); const vg = g.createRadialGradient(0, 0, 0, 0, 0, 62 * E); vg.addColorStop(0, '#000'); vg.addColorStop(.62, '#000'); vg.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = vg; g.fillRect(-W * 2, -H * 4, W * 4, H * 8); g.restore();
+    g.globalCompositeOperation = 'destination-out'; g.filter = 'blur(14px)'; g.fillStyle = 'rgba(0,0,0,.86)'; T.forEach(b => g.fillRect(b.x, b.y, b.w, b.h)); g.filter = 'none'; g.globalCompositeOperation = 'source-over';
+    g.restore();
+    if (t < 3.4) requestAnimationFrame(dibujar); }
+  const arrancar = () => { medir(); k0 = performance.now(); requestAnimationFrame(dibujar); };
+  let rT = 0; addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() => { medir(); dibujar(performance.now() + 1e7); bajo && bajo.medir(); }, 120); });
+  $('tema').addEventListener('click', () => { dibujar(performance.now() + 1e7); bajo && bajo.pintar(1e3); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(arrancar); else arrancar();
+
+  // ---- bajar: la placa que tocaste es el access point. La señal se pinta desde ella por toda la sección (las otras placas son vidrio: restan 4 dB)
+  //      y, con el mouse, se lee cuánto llega en cada punto, como en Ondi Wifi ----
+  const cs = $('senal'), gs = cs.getContext('2d'), caja = $('bajar-fondo'), chip = $('dbm'); let bajo = null;
+  $('dl-wifi').addEventListener('utdl:descarga', ev => { const pl = ev.detail && ev.detail.placa; if (!pl) return;
+    let W2, H2, A, VID, TX = [], C2 = [], t0 = 0; const LD = 20, ALC = 520;   // ALC: hasta dónde se pinta (px); más allá se esfuma
+    const valor = (x, y) => { const d = Math.hypot(x - A.x, y - A.y) / 10; return dbm(d, VID.reduce((s, b) => s + (b.some(w => cruza(A.x, A.y, x, y, w)) ? 4 : 0), 0)); };
+    function medir() { const r = caja.getBoundingClientRect(); W2 = r.width; H2 = r.height; const dpr = Math.min(2, devicePixelRatio || 1); cs.width = Math.round(W2 * dpr); cs.height = Math.round(H2 * dpr); gs.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const p = pl.isConnected ? pl : $('dl-wifi').querySelector(`.utdl-placa[data-so="${pl.dataset.so}"]`) || pl, q = p.getBoundingClientRect(); A = { x: q.left - r.left + q.width / 2, y: q.top - r.top + q.height / 2 };
+      VID = [...$('dl-wifi').querySelectorAll('.utdl-placa')].filter(o => o !== p).map(o => { const b = o.getBoundingClientRect(), x0 = b.left - r.left, y0 = b.top - r.top, x1 = x0 + b.width, y1 = y0 + b.height; return [[x0, y0, x1, y0], [x1, y0, x1, y1], [x1, y1, x0, y1], [x0, y1, x0, y0]]; });
+      TX = [...$('bajar').querySelectorAll('h2, .sec2 > p, .utdl-nota, .utdl-pasos')].map(b => b.getBoundingClientRect()).map(b => ({ x: b.left - r.left - 14, y: b.top - r.top - 10, w: b.width + 28, h: b.height + 20 }));
+      C2 = []; for (let x = (W2 % LD) / 2; x < W2; x += LD) for (let y = (H2 % LD) / 2; y < H2; y += LD) { const v = valor(x + LD / 2, y + LD / 2), [c, al] = color(v); const d = Math.hypot(x + LD / 2 - A.x, y + LD / 2 - A.y); if (al > 0 && d < ALC) C2.push({ x, y, c, al: al * Math.pow(1 - d / ALC, 1.4), d }); } }
+    function pintar(t) { const dia = R.dataset.tema === 'dia', f = dia ? .42 : .55, onda = t * 520; gs.clearRect(0, 0, W2, H2); gs.globalCompositeOperation = dia ? 'source-over' : 'lighter';   // en el oscuro la señal es luz que se suma
+      for (const c of C2) { const k = Math.max(0, Math.min(1, (onda - c.d) / 90)); if (k > 0) celda(gs, c.x + 1.5, c.y + 1.5, LD - 3, c.c, c.al * f * k); }
+      // el frente de la onda, un anillo fino que se va apagando
+      gs.globalCompositeOperation = 'source-over';
+      if (onda < ALC) { gs.globalAlpha = Math.max(0, 1 - onda / ALC) * .8; gs.strokeStyle = dia ? '#0B5FFF' : '#5A90FF'; gs.lineWidth = 1.5; gs.beginPath(); gs.arc(A.x, A.y, onda, 0, 7); gs.stroke(); }
+      gs.globalAlpha = 1; gs.globalCompositeOperation = 'destination-out'; gs.filter = 'blur(12px)'; gs.fillStyle = 'rgba(0,0,0,.85)'; TX.forEach(b => gs.fillRect(b.x, b.y, b.w, b.h)); gs.filter = 'none'; gs.globalCompositeOperation = 'source-over'; }
+    medir(); bajo = { medir: () => { medir(); pintar(1e3); }, pintar, valor: (x, y) => valor(x, y) };
+    if (quieto) return pintar(1e3);
+    t0 = performance.now(); const paso = ahora => { const t = Math.max(0, ahora - t0) / 1000; pintar(t); if (t * 520 < ALC + 100) requestAnimationFrame(paso); }; requestAnimationFrame(paso);
+  });
+  // el puntero mide (solo con mouse, una vez que hay señal)
+  if (matchMedia('(pointer:fine)').matches) {
+    caja.addEventListener('pointermove', e => { if (!bajo) return; const r = caja.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, v = bajo.valor(x, y), [c, al] = color(v);
+      chip.lastChild.textContent = al > 0 ? `${Math.round(v)} dBm`.replace('-', '−') : 'sin señal'; chip.style.setProperty('--c', al > 0 ? `rgb(${c})` : 'var(--ti3)');
+      chip.style.transform = `translate(${Math.round(Math.min(x + 16, r.width - 110))}px,${Math.round(y + 18)}px)`; chip.classList.add('ve'); });
+    caja.addEventListener('pointerleave', () => chip.classList.remove('ve'));
+  }
+})();
+</script>
+<script src="/descargas.js?v=8" defer></script>
+</body>
+</html>
