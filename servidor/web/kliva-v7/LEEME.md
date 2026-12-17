@@ -98,5 +98,5 @@ Christian, 17/12 08:55, después del rediseño de Ondi Scanner: «si podés pasa
   las que hoy reciben personas (Hikvision, Dahua, Intelbras, Control iD y los relojes ZKTeco). Nada encima del texto, DPR ≤ 2, una sola vez; con
   «reducir movimiento», la planta ya habilitada y quieta.
 - Kliva usa `data-mode` para día y noche y `descargas.js` mira `data-tema`/`data-theme`: `instalar.js` le avisa (`utDescargas.tono()`) al cambiar.
-- **Solo se arma en la vista previa** (`construir.mjs … previa`). Cuando Christian dé el OK: `INSTALAR=1 node construir.mjs ../../../kliva/index.html`
+- Pública desde el 17/12 (el «sí» de Christian): se arma siempre, en la pública y en la vista previa.
   (y después sacar la condición en `construir.mjs`).

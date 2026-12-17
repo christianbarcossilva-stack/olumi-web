@@ -40,10 +40,8 @@ entre('<section class="cine" id="historia"', '<section class="blk" id="marcas">'
 rep('<div class="head">', '<div class="head" data-a>', 4);
 rep('<div class="brands">', '<div class="brands" data-a>'); rep('<div class="cards">', '<div class="cards" data-a>', 2); rep('<div class="faq">', '<div class="faq" data-a>');
 if (previa) rep('<footer>', '<p class="vprev" aria-hidden="true">Vista previa · todavía no es la página pública</p>\n<footer>');
-// Instalar (vista previa 17/12): las placas de descarga de vidrio y la planta en plano detrás (instalar.html, .css, .js). Por ahora solo en la vista previa:
-// cuando Christian dé el OK, se arma también en la pública con INSTALAR=1 (y después se saca la condición).
-const INSTALAR = previa || process.env.INSTALAR === '1';
-if (INSTALAR) {
+// Instalar (17/12): las placas de descarga de vidrio y la planta en plano detrás (instalar.html, .css, .js). Pública desde el 17/12 (el «sí» de Christian, 18:40).
+{
   rep('<section class="blk" id="preguntas"', rd('instalar.html').trim() + '\n\n<section class="blk" id="preguntas"');
   rep('\n@media (max-width: 899px) {\n  body { font-size: 16px; }', '\n' + rd('instalar.css').trim() + '\n\n@media (max-width: 899px) {\n  body { font-size: 16px; }');
   rep('<a href="#datos">Tus datos</a><a href="#preguntas">Preguntas</a></nav>', '<a href="#datos">Tus datos</a><a href="#instalar">Descargar</a><a href="#preguntas">Preguntas</a></nav>');
@@ -53,7 +51,7 @@ if (INSTALAR) {
 const tmp = join(tmpdir(), `kliva-v7-${process.pid}.js`), js = rd('v7.js').trim(); if (!js.endsWith('})();')) throw new Error('v7.js no termina como se espera');
 writeFileSync(tmp, js); execFileSync(process.execPath, ['--check', tmp], { stdio: 'pipe' });
 entre('<script>\n(() => {', '</body>', '<script>\n' + js.slice(0, -5) + '  window.__klivaOk=1;\n})();\n</script>\n');
-if (INSTALAR) {   // su guion va aparte, después del de la historia, y el componente común de descargas (las placas)
+{   // su guion va aparte, después del de la historia, y el componente común de descargas (las placas)
   const ij = rd('instalar.js').trim(); writeFileSync(tmp + '.i.js', ij); execFileSync(process.execPath, ['--check', tmp + '.i.js'], { stdio: 'pipe' });
   rep('</body>', '<script>\n' + ij + '\n</script>\n<script src="/descargas.js?v=7" defer></script>\n</body>');
 }
