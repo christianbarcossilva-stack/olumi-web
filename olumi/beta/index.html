@@ -700,6 +700,24 @@ html.ofipan .btmenu{z-index:10005}
 :is(#banner,#pie) .beta-note.chip.abre .mas{display:inline}
 :is(#banner,#pie) .beta-note.chip .med{display:block;margin-top:4px;font:11px/1.4 ui-monospace,Menlo,monospace;color:var(--muted)}
 #banner:has(> .beta-note.chip:only-child){padding-block:8px 0}
+/* 1.62 · sin señal: una etiqueta chica y tranquila (no un cartel). Tocándola se ve qué falta subir */
+#banner .senal{display:flex;align-items:center;gap:7px;width:fit-content;max-width:100%;margin:0 0 6px;padding:5px 12px 5px 9px;border:0;border-radius:999px;font:inherit;font-size:12.5px;line-height:1.3;color:var(--fg);cursor:pointer;
+  background:color-mix(in srgb,var(--fg) 6%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--fg) 10%,transparent);-webkit-tap-highlight-color:transparent;white-space:nowrap;min-width:0}
+#banner .senal:only-child{margin:0}
+#banner .senal b{font-weight:600}
+#banner .senal .ic{width:15px;height:15px;flex:none;color:var(--muted)}
+#banner .senal .sn-s{color:var(--muted);overflow:hidden;text-overflow:ellipsis;min-width:0}
+#banner .senal.s-ok .ic{color:var(--ok)}
+#banner .senal.s-choque{background:color-mix(in srgb,var(--warn) 10%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--warn) 26%,transparent)}
+#banner .senal.s-choque .ic{color:var(--warn)}
+#banner .senal:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sn-gira{width:12px;height:12px;flex:none;border-radius:50%;border:2px solid color-mix(in srgb,var(--accent) 25%,transparent);border-top-color:var(--accent);animation:sn-g .8s linear infinite}
+@keyframes sn-g{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.sn-gira{animation:none;border-color:var(--accent)}}
+.sn-l .item{display:flex;align-items:center;gap:10px}
+.sn-i{display:grid;place-items:center;width:32px;height:32px;flex:none;border-radius:10px;background:color-mix(in srgb,var(--fg) 6%,transparent);color:var(--muted)}
+.sn-i .ic{width:17px;height:17px}
+.sn-b>p:first-child{margin-top:0}
 /* textos largos: barrita de edición (aparece al escribir) y cuadro que crece */
 .ted{display:none;align-items:center;gap:4px;margin:2px 0 6px}
 .ted.on{display:flex}
@@ -3319,7 +3337,6 @@ function render(){
   if(aid){const el=document.getElementById(aid);if(el){el.focus();if(sel)try{el.setSelectionRange(sel[0],sel[1])}catch(e){}}}
 }
 function bannerHtml(){
-  if(mode==='local')return'<p class="note">Sin conexión con el servidor: lo que cargues ahora no se guarda.</p>';
   if(slow&&loaded.size<NEED)return'<p class="note">Todavía no se pudo conectar con la base de datos. Lo que ves puede estar incompleto.</p>';
   if(PLAN&&PLAN.users>PLAN.max_users)return`<p class="note">${esc((ORGINFO&&ORGINFO.name)||'Tu empresa')} tiene ${PLAN.users} usuarios y el plan ${esc(PLAN.nombre)} incluye ${PLAN.max_users}, así que quedó en solo lectura. Los datos están todos guardados.${NATIVE?'':' <button class="btn ghost" data-view="plan">Ver plan</button>'}</p>`;
   if(readonly)return'<p class="note">Tenés acceso de solo lectura. Pedile al administrador de tu empresa que te cambie el rol a Técnico.</p>';
@@ -3739,7 +3756,7 @@ async function onUpload(inp){
     else if(kind==='prodfoto'){PRODFOTO={id:out[0].id,type:out[0].type};const box=$('#prodFoto');if(box)box.outerHTML=prodFotoHtml(SH.id?D.productos[SH.id]:null);SH.dirty=true}
     else if(kind==='cliplano'){const c=D.clientes[SH.id];if(!c)return;await patch('clientes',SH.id,{archivos:[...(c.archivos||[]),...out]});const el=$('#cliFiles');if(el)el.innerHTML=cliFilesHtml(SH.id)}
     else{const j=D.trabajos[SH.id];if(!j)return;const key=kind==='foto'?'fotos':'planos';await patch('trabajos',SH.id,{[key]:[...(j[key]||[]),...out]});refreshJob()}
-    toast(out.length>1?`${out.length} archivos subidos`:'Archivo subido');
+    toast(offEspera()?`${out.length>1?out.length+' guardados':'Guardado'} en el equipo: se sube${out.length>1?'n':''} cuando vuelva la señal`:out.length>1?`${out.length} archivos subidos`:'Archivo subido');
   }catch(e){handleErr(e)}
 }
 function monday(d){const x=new Date(d);x.setHours(12,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
@@ -8886,7 +8903,7 @@ async function saveSig(el){
     await patch('trabajos',id,{firma,numero:j.numero||nextCode('trabajos','I')});
     closeSig();
     await saveTrab(false,'terminado');
-    toast(wasRep?'Reporte firmado: les llegó a operaciones y a Administración':'Firma guardada. Trabajo terminado.');avReporte(id);
+    toast(offEspera()?'Firmado y terminado. Les llega a operaciones cuando vuelva la señal.':wasRep?'Reporte firmado: les llegó a operaciones y a Administración':'Firma guardada. Trabajo terminado.');avReporte(id);
   }catch(x){el.disabled=false;toast(upErr(x))}
 }
 async function dataUrlOf(id,max=1100){
@@ -10770,16 +10787,19 @@ async function kvDel(k){try{const d=await idb();await new Promise(res=>{const t=
 
 /* lo último que se bajó queda guardado en el teléfono para abrir sin señal */
 let snapT=null;
-function offSnap(by){if(!ORG)return;clearTimeout(snapT);snapT=setTimeout(()=>kvSet('snap-'+ORG,{at:Date.now(),by}),1500)}
-function offApplyQ(by){for(const it of OFF.q){if(it.op==='set')(by[it.col]=by[it.col]||{})[it.id]=it.data;if(it.op==='del'&&by[it.col])delete by[it.col][it.id]}}
+/* 1.62 (sin señal): lo guardado en el equipo es de cada persona (empresa + usuario) y se borra al cerrar sesión. Antes era por empresa:
+   si otra persona entraba en el mismo teléfono veía lo último de la anterior hasta que bajaba lo suyo, y podía subir su cola con su sesión. */
+const offK=p=>p+'-'+ORG+'.'+ME;
+function offSnap(by){if(!ORG)return;clearTimeout(snapT);snapT=setTimeout(()=>kvSet(offK('snap'),{at:Date.now(),by}),1500)}
+function offApplyQ(by){for(const it of OFF.q){if(it.op==='set')(by[it.col]=by[it.col]||{})[it.id]=offOver1(it,by[it.col][it.id]);if(it.op==='del'&&by[it.col])delete by[it.col][it.id]}}
 async function offRestore(quiet){
-  if(!ORG)return false;const s=await kvGet('snap-'+ORG);if(!s||!s.by)return false;
+  if(!ORG)return false;const s=await kvGet(offK('snap'));if(!s||!s.by)return false;
   const by=s.by;offApplyQ(by);
   [...COLS,'config'].forEach(c=>{const L=liveCol(c);L.map=by[c]||{};L.loaded=true;emit(c)});
   OFF.snapAt=s.at||0;OFF.stale=quiet&&!OFF.stale?false:(s.at||true);sr();return true;   // 1.58a: si ya se sabe que no hay conexión, el cartel «Sin señal» sale enseguida
 }
 /* el snapshot se vuelve a guardar unos segundos después de cada cambio, así lo que se trabajó hoy también queda en el equipo */
-let snapLT=null;function offSnapLive(){if(!ORG||mode!=='live'||OFF.stale||OFF.loading||!navigator.onLine)return;clearTimeout(snapLT);snapLT=setTimeout(()=>{if(OFF.stale||OFF.loading)return;const by={};[...COLS,'config'].forEach(c=>{const L=liveCol(c);if(L.loaded)by[c]=L.map});kvSet('snap-'+ORG,{at:Date.now(),by})},6000)}
+let snapLT=null;function offSnapLive(){if(!ORG||mode!=='live'||OFF.stale||OFF.loading||!navigator.onLine)return;clearTimeout(snapLT);snapLT=setTimeout(()=>{if(OFF.stale||OFF.loading)return;const by={};[...COLS,'config'].forEach(c=>{const L=liveCol(c);if(L.loaded)by[c]=L.map});kvSet(offK('snap'),{at:Date.now(),by})},6000)}
 /* 1.58a: una carga por vez. Si llega otro pedido mientras tanto, corre una más cuando termina la actual (antes se pisaban: la primera en
    terminar soltaba el «cargando» de la otra y un guardado de ese momento podía quedar tapado por datos de antes). */
 let loadCur=null,loadSig=null,loadT=null,loadN=0;
@@ -10805,22 +10825,62 @@ async function loadAll0(){
 }
 
 /* cambios hechos sin señal: se guardan en orden y se suben solos cuando vuelve */
-async function offLoadQ(){OFF.q=((ORG&&await kvGet('cola-'+ORG))||[]).map(x=>{if(!x.w)return x;const y={...x};delete y.w;return y});if(OFF.q.length)setTimeout(offFlush,1500)}
+async function offLoadQ(){const [q,ch]=ORG?await Promise.all([kvGet(offK('cola')),kvGet(offK('choques'))]):[];
+  OFF.q=(q||[]).map(x=>{if(!x.w)return x;const y={...x};delete y.w;return y});OFF.choques=ch||[];if(OFF.q.length)setTimeout(offFlush,1500)}
 // «w»: el cambio se encoló solo porque la app estaba trayendo datos (hay conexión): sube enseguida y no cuenta como «sin señal»
 const colaW=()=>navigator.onLine&&!SES.fin&&!OFF.stale&&OFF.q.every(x=>x.w)?{w:1}:{};
-async function offSaveQ(){if(ORG)await kvSet('cola-'+ORG,OFF.q)}
-async function offQueue(it){if(it.op!=='up'){const head=OFF.busy?OFF.q[0]:null;OFF.q=OFF.q.filter(x=>x===head||!(x.op!=='up'&&x.col===it.col&&x.id===it.id))}OFF.q.push(it);await offSaveQ();if(SES.fin&&authMode==='login'&&authMsg){authMsg=sesionTexto();const p=$('#authBody .err');if(p)p.textContent=authMsg}sr()}
-async function offPhoto(path,blob,type){const w=colaW();await kvSet('foto-'+path,blob);await offQueue({op:'up',path,type,...w});const url=URL.createObjectURL(blob);URLS[path]={url,exp:Date.now()+864e5};return{id:path,url,contentType:type,sizeBytes:blob.size,pendiente:true}}
+async function offSaveQ(){if(ORG)await kvSet(offK('cola'),OFF.q)}
+// 1.62: cada cambio guarda cuándo se hizo (t) y cómo estaba antes (base), para juntarlo campo por campo con lo que haya en la base al subir
+async function offQueue(it){it.t=it.t||Date.now();
+  if(it.op!=='up'){const head=OFF.busy?OFF.q[0]:null,ya=OFF.q.find(x=>x!==head&&x.op!=='up'&&x.col===it.col&&x.id===it.id);
+    if(ya&&'base' in ya&&'base' in it)it.base=ya.base;   // varios cambios a lo mismo sin señal: se comparan con lo que había antes del primero
+    OFF.q=OFF.q.filter(x=>x===head||!(x.op!=='up'&&x.col===it.col&&x.id===it.id))}
+  OFF.q.push(it);await offSaveQ();if(!it.w&&!OFF.pers){OFF.pers=1;try{navigator.storage.persist().catch(()=>{})}catch(e){}}   // que el navegador no borre lo guardado si se llena el teléfono
+  if(SES.fin&&authMode==='login'&&authMsg){authMsg=sesionTexto();const p=$('#authBody .err');if(p)p.textContent=authMsg}offPinta()}
+async function offPhoto(path,blob,type){const w=colaW();await kvSet('foto-'+path,blob);await offQueue({op:'up',path,type,size:blob.size,...w});const url=URL.createObjectURL(blob);URLS[path]={url,exp:Date.now()+864e5};return{id:path,url,contentType:type,sizeBytes:blob.size,pendiente:true}}
+// 1.62: con señal mala un pedido puede quedar colgado minutos. Pasado el plazo se toma como «sin señal» y queda en la cola (si después llega, no pasa nada: subir lo mismo dos veces da lo mismo)
+const offPlazo=(p,ms)=>Promise.race([p,new Promise(ok=>setTimeout(()=>ok({error:{message:'timeout: la base no contestó'},sinRed:true}),ms))]);
+/* 1.62: al subir, cada cambio se junta con lo que haya en la base en ese momento, campo por campo: lo que no tocaste queda como lo dejó otra
+   persona. Si los dos cambiaron lo mismo, queda lo último que se hizo y se avisa. Las listas (fotos, planos, materiales…) se suman, así nunca se
+   pierde una foto; si hubo dos firmas, queda la última y la otra se guarda en «firmasAnt». Antes se subía la ficha entera y pisaba lo del otro. */
+const offEq=(a,b)=>JSON.stringify(a)===JSON.stringify(b),offObj=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
+function offLista(a,y,e){const key=x=>offObj(x)&&x.id!=null?'#'+x.id:JSON.stringify(x),A=new Map(a.map(x=>[key(x),x])),Y=new Map(y.map(x=>[key(x),x])),E=new Set(e.map(key));
+  const out=e.filter(x=>!(A.has(key(x))&&!Y.has(key(x)))).map(x=>{const k=key(x);return Y.has(k)&&A.has(k)&&!offEq(Y.get(k),A.get(k))?Y.get(k):x});
+  y.forEach(x=>{const k=key(x);if(!E.has(k)&&!A.has(k))out.push(x)});return out}
+function offMerge(b,m,s,t,ch,pre='',ot){   // b: cómo estaba antes · m: lo mío · s: lo que hay en la base ahora · t: cuándo lo hice
+  if(!offObj(s)||!offObj(m))return m;b=offObj(b)?b:{};const d={...s};ot=ot??n0(s.actualizado);
+  for(const k of new Set([...Object.keys(m),...Object.keys(b)])){const yo=m[k],an=b[k],el=s[k];
+    if(offEq(yo,an))continue;                                                              // no lo toqué: queda lo de la base
+    if(offEq(el,an)||offEq(el,yo)){if(yo===undefined)delete d[k];else d[k]=yo;continue}   // lo cambié solo yo
+    if(k==='actualizado'){d[k]=Math.max(n0(yo),n0(el));continue}
+    if(Array.isArray(yo)&&Array.isArray(el)){d[k]=offLista(Array.isArray(an)?an:[],yo,el);continue}
+    if(k==='firma'&&offObj(yo)&&offObj(el)&&yo.id&&el.id){const [g,p]=n0(yo.en)>=n0(el.en)?[yo,el]:[el,yo];d.firma=g;d.firmasAnt=[...(Array.isArray(d.firmasAnt)?d.firmasAnt:[]),p];ch&&ch.push({k:pre+k,yo:g===yo});continue}
+    if(offObj(yo)&&offObj(el)&&yo.id==null&&el.id==null){d[k]=offMerge(an,yo,el,t,ch,pre+k+'.',ot);continue}
+    const gano=!(ot>t);if(gano){if(yo===undefined)delete d[k];else d[k]=yo}if(ch)ch.push({k:pre+k,yo:gano})}
+  return d}
+const offOver1=(it,v)=>'base' in it?offMerge(it.base,it.data,v,it.t):it.data;
+// lo que llega de la base (en vivo o al bajar) se muestra con los cambios propios que todavía no subieron encima
+function offOver(col,id,v,q=OFF.q){for(const it of q){if(it.col!==col||it.id!==id)continue;if(it.op==='set')v=offOver1(it,v);else if(it.op==='del')v=undefined}return v}
+function offVivo(r){const L=liveCol(r.col),v=offOver(r.col,r.id,r.data);if(v===undefined)delete L.map[r.id];else L.map[r.id]=v;emit(r.col)}
+async function offChoque(it,ch,borrado){OFF.choques=[...(OFF.choques||[]),{col:it.col,id:it.id,t:it.t,at:Date.now(),ch,borrado:!!borrado}].slice(-30);if(ORG)await kvSet(offK('choques'),OFF.choques)}
 /* 1.58a: un cambio solo se da por perdido cuando la base lo rechaza a él (sin permiso, dato inválido). Si lo que falla es la sesión (401),
    el tope de pedidos (429) o el servidor (5xx), la cola queda entera y se vuelve a probar; antes esos casos la vaciaban. */
 async function offFlush(){
-  if(OFF.busy||!OFF.q.length||!navigator.onLine||OFF.loading||!SB||!ORG||SES.fin||n0(OFF.espera)>Date.now())return;OFF.busy=true;let fail=0,ok=0,real=0,corte='';
+  if(OFF.busy||!OFF.q.length||!navigator.onLine||OFF.loading||!SB||!ORG||SES.fin||n0(OFF.espera)>Date.now())return;OFF.busy=true;OFF.hechos=0;offPinta();let fail=0,ok=0,real=0,corte='',choc=0;
   try{const viva=await sesionViva();
     if(viva!==true)corte=viva===false?'sesion':'red';
-    else while(OFF.q.length){const it=OFF.q[0],t0=Date.now();let error=null,status=0;
-      if(it.op==='set')({error,status}=await SB.from('docs').upsert({org_id:ORG,col:it.col,id:it.id,data:it.data,updated_at:new Date().toISOString()}));
-      else if(it.op==='del')({error,status}=await SB.from('docs').delete().match({org_id:ORG,col:it.col,id:it.id}));
-      else if(it.op==='up'){const b=await kvGet('foto-'+it.path);if(b){({error}=await SB.storage.from(BUCKET).upload(it.path,b,{contentType:it.type,upsert:true}));status=error?n0(error.status):200;if(!error)await kvDel('foto-'+it.path)}}
+    else while(OFF.q.length){const it=OFF.q[0],t0=Date.now();let error=null,status=0,data=it.data;
+      if(it.op==='set'){const ch=[];let borr=false;
+        if('base' in it){const r=await offPlazo(SB.from('docs').select('data').eq('org_id',ORG).eq('col',it.col).eq('id',it.id).maybeSingle(),15000);
+          if(r.error){error=r.error;status=n0(r.status)}else{const s=r.data&&r.data.data;data=offMerge(it.base,it.data,s,it.t,ch);borr=!s&&!!it.base&&!PORTAL()}}
+        if(!error)({error,status}=await offPlazo(SB.from('docs').upsert({org_id:ORG,col:it.col,id:it.id,data,updated_at:new Date(it.t).toISOString()}),15000));   // la hora es la de cuando se hizo, no la de la subida
+        if(!error&&(ch.length||borr)){choc++;await offChoque(it,ch,borr)}
+        if(!error&&data!==it.data){const v=offOver(it.col,it.id,data,OFF.q.slice(1));if(v!==undefined){liveCol(it.col).map[it.id]=v;emit(it.col)}}}
+      else if(it.op==='del')({error,status}=await offPlazo(SB.from('docs').delete().match({org_id:ORG,col:it.col,id:it.id}),15000));
+      else if(it.op==='up'){const b=await kvGet('foto-'+it.path);   // 1.62: sin «upsert» (la base solo deja crear archivos, no reemplazarlos: con upsert lo rechazaba y la foto se perdía). Si ya está, es que llegó antes
+        if(b){({error}=await offPlazo(SB.storage.from(BUCKET).upload(it.path,b,{contentType:it.type,upsert:false}),60000));status=error?n0(error.status):200;
+          if(error&&(status===409||n0(error.statusCode)===409||/already exists|duplicate/i.test(errTxt(error)))){error=null;status=200}
+          if(!error)await kvDel('foto-'+it.path)}}
       if(error){
         if(netErr(error)){corte='red';break}
         if(esSesion(error,status)){const v=await sesionRevisar(t0);if(v===true)continue;corte=v===false?'sesion':'red';break}
@@ -10828,24 +10888,64 @@ async function offFlush(){
         {const v2=await sesionViva();if(v2!==true){corte=v2===false?'sesion':'red';break}}   // sin sesión, un rechazo no dice nada del cambio
         fail++;console.error('cola',error)}
       else{ok++;if(!it.w)real++}
-      OFF.q.shift();await offSaveQ()}}
+      OFF.q.shift();OFF.hechos++;await offSaveQ();offPinta()}}
   finally{OFF.busy=false}
   if(corte&&OFF.q.some(x=>x.w)){OFF.q.forEach(x=>{delete x.w});offSaveQ()}
   if(corte==='sesion'&&!SES.fin)sesionFin();
   if(fail)toast(`${fail} cambio${fail>1?'s':''} hecho${fail>1?'s':''} sin señal no se pudo subir.`);
-  else if(real&&!OFF.q.length)toast('Volvió la señal: se subió todo lo que hiciste sin conexión ✓');
+  else if(choc)toast(`Otra persona cambió lo mismo mientras no tenías señal. Tocá «Revisá» arriba para ver qué quedó.`);
+  if(real&&!OFF.q.length&&!fail)OFF.listo=Date.now();   // «Todo subido» unos segundos, sin cartel ni aviso de más
   if(!OFF.q.length&&(real||fail))loadAll().catch(()=>{});
-  sr();
+  offPinta();
 }
-function offBanner(){
-  const nq=OFF.q.filter(x=>!x.w).length;
-  if(nq)return`<p class="note">${ic('senal','in')}Sin señal: ${nq} cambio${nq===1?'':'s'} guardado${nq===1?'':'s'} en este equipo. Se suben solos cuando vuelva la conexión.${navigator.onLine?' <button class="btn ghost" data-act="offsync">Subir ahora</button>':''}</p>`;
-  if(OFF.stale||!navigator.onLine)return`<p class="note">${ic('senal','in')}Sin señal: estás viendo lo último guardado en este equipo${typeof OFF.stale==='number'?` (${new Date(OFF.stale).toLocaleString('es-UY',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})})`:''}. Podés seguir trabajando: lo que cargues se sube después.</p>`;
-  return'';
-}
-async function offAct(k){if(k==='offsync'){OFF.espera=0;await offFlush();return true}return false}
-window.addEventListener('online',()=>{offFlush();if(ORG&&SB)loadAll().catch(()=>{})});
-window.addEventListener('offline',()=>sr());
+/* 1.62: el estado de la señal es una etiqueta chica arriba (antes, un cartel grande). Tocándola se ve qué falta subir y qué chocó. */
+function offEstado(){const nq=OFF.q.filter(x=>!x.w).length,sin=!navigator.onLine||!!OFF.stale,nc=(OFF.choques||[]).length;
+  if(OFF.busy&&nq)return['sube','Subiendo…',`falta${nq>1?'n':''} ${nq}`];
+  if(sin)return['sin','Sin señal',nq?`${pl(nq,'cosa','cosas')} para subir`:'lo que cargues queda en el equipo'];
+  if(nq)return['pend',`${pl(nq,'cosa','cosas')} para subir`,SES.fin?'al volver a entrar':'en unos segundos'];
+  if(nc)return['choque','Revisá',nc===1?'un cambio chocó con otro':`${nc} cambios chocaron con otros`];
+  if(Date.now()-n0(OFF.listo)<5000){clearTimeout(OFF.lt);OFF.lt=setTimeout(sr,5100);return['ok','Todo subido','']}
+  return null}
+function offBanner(){const e=offEstado();if(!e)return'';const [k,t,s]=e;
+  return`<button type="button" class="senal s-${k}" data-act="senal" aria-label="${esc(t+(s?', '+s:''))}. Ver el detalle">${k==='sube'?'<span class="sn-gira" aria-hidden="true"></span>':ic(k==='ok'?'check':k==='choque'?'alerta':'senal','in')}<b>${esc(t)}</b>${s?`<span class="sn-s"> · ${esc(s)}</span>`:''}</button>`}
+function offPinta(){sr();if(SH&&SH.type==='senal'){const b=$('#sheet .sh-b');if(b){const y=b.scrollTop;$('#sheet').innerHTML=sheetSenal();const b2=$('#sheet .sh-b');if(b2)b2.scrollTop=y}}}
+const offEspera=()=>OFF.q.some(x=>!x.w);   // hay cosas esperando la señal (lo nuevo también queda guardado, no «subido»)
+const OFF_CAMPO={salio:'Salí',llegada:'Llegué',salida:'Salió del lugar',volvio:'Volví',estado:'estado',fotos:'fotos',firma:'firma',informe:'qué se hizo',materiales:'materiales',pendientes:'pendientes',notas:'notas',planos:'planos',horasMO:'horas',lista:'lista de control',checklist:'lista de control',marcas:'marcas',titulo:'título',fecha:'fecha',hora:'hora',tecnicos:'técnicos',descripcion:'descripción',asignacion:'asignación'};
+const OFF_COL={trabajos:'Visita',tickets:'Ticket',partes:'Parte del día',obs:'Observación',actividades:'Actividad',clientes:'Cliente',proyectos:'Obra',tareas:'Tarea',relevamientos:'Relevamiento',gastos:'Gasto',movimientos:'Movimiento de stock'};
+function offQue(it){const d=it.data||{},col=it.col;
+  if(it.op==='up'){const f=OFF.q.find(x=>x.op==='set'&&x.data&&x.data.firma&&x.data.firma.id===it.path),kb=n0(it.size)/1024;
+    return[f?'firma':/pdf/.test(it.type||'')?'pdf':'foto',f?`Firma${f.data.firma.nombre?' de '+f.data.firma.nombre:''}`:/pdf/.test(it.type||'')?'Archivo':'Foto',kb?(kb>=1024?(kb/1024).toLocaleString('es-UY',{maximumFractionDigits:1})+' MB':Math.round(kb)+' KB'):'']}
+  const nom=col==='trabajos'?(jCli(d)||d.titulo):(d.titulo||d.nombre||d.numero||''),tit=(OFF_COL[col]||'Cambio')+(nom?' · '+nom:'');
+  if(it.op==='del')return['eliminar','Se borró: '+tit,''];
+  if(!('base' in it)||!it.base)return['mas',tit,'Nuevo'];
+  const b=it.base,vac=v=>v==null||v===''||(Array.isArray(v)&&!v.length),cs=Object.keys(OFF_CAMPO).filter(k=>!offEq(b[k],d[k])&&!(vac(b[k])&&vac(d[k]))).map(k=>{const v=d[k];
+    if(/^(salio|llegada|salida|volvio)$/.test(k)&&typeof v==='string'&&v)return OFF_CAMPO[k]+' '+v;
+    if(k==='estado')return(TRE.find(e=>e[0]===v)||[])[1]||OFF_CAMPO[k];
+    if(Array.isArray(v)&&Array.isArray(b[k])&&v.length>b[k].length)return`${OFF_CAMPO[k]} (+${v.length-b[k].length})`;
+    return OFF_CAMPO[k]});
+  return['editar',tit,cs.join(' · ')||'Cambios']}
+function sheetSenal(){const q=OFF.q.filter(x=>!x.w),sin=!navigator.onLine||!!OFF.stale,hh=t=>new Date(t).toLocaleTimeString('es-UY',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'}),cho=OFF.choques||[];
+  const st=typeof OFF.stale==='number'?new Date(OFF.stale).toLocaleString('es-UY',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}):'';
+  const est=sin?`<p>No hay señal${st?`. Estás viendo lo que bajó el ${esc(st)}`:''}. Podés seguir trabajando: lo que hagas queda guardado en este teléfono y se sube solo, en orden, cuando vuelva la señal, aunque cierres la app. Queda la hora en que lo hiciste, no la de la subida.</p>`
+    :q.length?`<p>${SES.fin?'Hay conexión, pero la sesión venció: lo guardado se sube cuando vuelvas a entrar.':OFF.busy?'Volvió la señal: se está subiendo lo guardado, en orden.':'Hay conexión. Lo guardado se sube solo en unos segundos.'}</p>`:'<p>Hay conexión y está todo subido.</p>';
+  const tam=q.filter(x=>x.op==='up').reduce((a,x)=>a+n0(x.size),0);
+  const lis=q.length?`<section class="rel"><h3>Para subir <span class="muted">· ${q.length}${tam?' · '+(tam/1048576).toLocaleString('es-UY',{maximumFractionDigits:1})+' MB en el equipo':''}</span></h3><div class="list sn-l">${q.map(it=>{const [i,t,s]=offQue(it);
+    return`<div class="item"><span class="sn-i">${ic(i,'in')}</span><span class="grow"><b>${esc(t)}</b>${s?`<br><small class="muted">${esc(s)}</small>`:''}</span><span class="num muted">${hh(it.t)}</span></div>`}).join('')}</div></section>`:'';
+  const chs=cho.length?`<section class="rel"><h3>Cambios que chocaron</h3><p class="hint">Mientras no tenías señal, otra persona cambió lo mismo. Quedó lo último que se hizo; lo demás se juntó sin perder nada.</p><div class="list sn-l">${cho.slice().reverse().map(c=>{const d=liveCol(c.col).map[c.id]||{},nom=c.col==='trabajos'?(jCli(d)||d.titulo):(d.titulo||d.nombre||'');
+    const nm=l=>l.map(x=>`«${OFF_CAMPO[x.k.split('.')[0]]||x.k}»`).filter((v,i,a)=>a.indexOf(v)===i).join(', '),sf=c.ch.filter(x=>x.k!=='firma'),yo=sf.filter(x=>x.yo),el=sf.filter(x=>!x.yo);
+    const txt=c.borrado?'Otra persona la había borrado: se volvió a guardar con lo tuyo.':[el.length?`${nm(el)}: quedó lo de la otra persona (lo cambió después que vos).`:'',yo.length?`${nm(yo)}: quedó lo tuyo (lo hiciste después).`:'',c.ch.some(x=>x.k==='firma')?'Había dos firmas: queda la más nueva y la otra se guardó.':''].filter(Boolean).join(' ');
+    const op=c.col==='trabajos'?'trab':c.col==='tickets'?'tk':'',abre=op&&D[c.col]&&D[c.col][c.id];
+    return`<div class="item${abre?' link':''}"${abre?` role="button" tabindex="0" data-open="${op}:${esc(c.id)}"`:''}><span class="sn-i">${ic('alerta','in')}</span><span class="grow"><b>${esc((OFF_COL[c.col]||'Cambio')+(nom?' · '+nom:''))}</b><br><small class="muted">${esc(txt)}</small></span><span class="num muted">${hh(c.t)}</span></div>`}).join('')}</div></section>`:'';
+  const sub=!sin&&q.length&&!OFF.busy&&!SES.fin,bs=(cho.length?`<button class="btn${sub?'':' pri'}" data-act="senalok">Entendido</button>`:'')+(sub?'<button class="btn pri" data-act="offsync">Subir ahora</button>':''),pie=bs?`<footer class="sh-f"><span class="sp"></span>${bs}</footer>`:'';
+  return`<header class="sh-h"><h2 id="shTitle"><span class="kind">Conexión</span>${sin?'Sin señal':q.length?'Para subir':'Todo subido'}</h2><button class="x" data-act="close" aria-label="Cerrar">${ic('x')}</button></header><div class="sh-b sn-b">${est}${lis}${chs}</div>${pie}`}
+{const _o=openSheet;openSheet=function(type,id,preset){if(type!=='senal')return _o.apply(this,arguments);SH={type,id:null,preset:{}};armed=null;$('#sheet').innerHTML=sheetSenal();shWideApply();$('#sheetWrap').hidden=false;document.body.style.overflow='hidden';const x=$('#sheet .x');if(x)x.focus()}}
+async function offBorrar(){if(!ORG)return;for(const it of OFF.q)if(it.op==='up')await kvDel('foto-'+it.path);await Promise.all(['snap','cola','choques'].map(p=>kvDel(offK(p))).concat(kvDel('snap-'+ORG)));OFF.q=[];OFF.choques=[]}
+async function offAct(k){if(k==='offsync'){OFF.espera=0;await offFlush();return true}
+  if(k==='senal'){openSheet('senal');return true}
+  if(k==='senalok'){OFF.choques=[];if(ORG)await kvDel(offK('choques'));offPinta();return true}
+  return false}
+window.addEventListener('online',()=>{offFlush();if(ORG&&SB)loadAll().catch(()=>{});offPinta()});
+window.addEventListener('offline',()=>offPinta());
 setInterval(()=>{if(OFF.q.length&&navigator.onLine)offFlush()},30000);
 const lsJ=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
 const lsSetJ=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
@@ -13335,15 +13435,15 @@ const SBDB={
     onSnapshot(next){const L=liveCol(col);L.cbs.push(next);if(L.loaded)setTimeout(()=>next(snapOf(col)));return()=>{L.cbs=L.cbs.filter(x=>x!==next)}}
   }},
   doc(path){const [col,id]=path.split('/');const L=liveCol(col);return{
-    async set(data){L.map[id]=data;emit(col);
-      if(OFF.q.length||!navigator.onLine||OFF.loading||SES.fin){await offQueue({op:'set',col,id,data,...colaW()});return}
-      const {error,sinSesion,sinRed}=await conSesion(()=>SB.from('docs').upsert({org_id:ORG,col,id,data,updated_at:new Date().toISOString()}));
-      if(error&&(sinSesion||sinRed||netErr(error))){await offQueue({op:'set',col,id,data});return}   // sin red o con la sesión vencida: queda en el equipo y sube después
+    async set(data){const base=L.map[id]??null,t=Date.now();L.map[id]=data;emit(col);
+      if(OFF.q.length||!navigator.onLine||OFF.loading||SES.fin){await offQueue({op:'set',col,id,data,base,t,...colaW()});return}
+      const {error,sinSesion,sinRed}=await offPlazo(conSesion(()=>SB.from('docs').upsert({org_id:ORG,col,id,data,updated_at:new Date(t).toISOString()})),8000);
+      if(error&&(sinSesion||sinRed||netErr(error))){await offQueue({op:'set',col,id,data,base,t});return}   // sin red, señal que no contesta o sesión vencida: queda en el equipo y sube después
       if(error){loadAll().catch(()=>{});throw sbErr(error)}},
     async update(f){const cur=L.map[id];if(!cur)throw{code:'not_found',message:'No existe'};return this.set({...cur,...f})},
     async delete(){delete L.map[id];emit(col);
       if(OFF.q.length||!navigator.onLine||OFF.loading||SES.fin){await offQueue({op:'del',col,id,...colaW()});return}
-      const {error,sinSesion,sinRed}=await conSesion(()=>SB.from('docs').delete().match({org_id:ORG,col,id}));
+      const {error,sinSesion,sinRed}=await offPlazo(conSesion(()=>SB.from('docs').delete().match({org_id:ORG,col,id})),8000);
       if(error&&(sinSesion||sinRed||netErr(error))){await offQueue({op:'del',col,id});return}
       if(error){loadAll().catch(()=>{});throw sbErr(error)}},
     onSnapshot(next){const w=()=>{const d=L.map[id];next({id,exists:!!d,data:()=>d,metadata:{fromCache:false,hasPendingWrites:false}})};
@@ -13372,8 +13472,8 @@ subscribeLive.n=0;
 function subscribeLive(){
   if(chan)SB.removeChannel(chan);
   chan=SB.channel('docs-'+ORG)
-    .on('postgres_changes',{event:'INSERT',schema:'public',table:'docs',filter:'org_id=eq.'+ORG},p=>{const r=p.new;liveCol(r.col).map[r.id]=r.data;emit(r.col)})
-    .on('postgres_changes',{event:'UPDATE',schema:'public',table:'docs',filter:'org_id=eq.'+ORG},p=>{const r=p.new;liveCol(r.col).map[r.id]=r.data;emit(r.col)})
+    .on('postgres_changes',{event:'INSERT',schema:'public',table:'docs',filter:'org_id=eq.'+ORG},p=>offVivo(p.new))
+    .on('postgres_changes',{event:'UPDATE',schema:'public',table:'docs',filter:'org_id=eq.'+ORG},p=>offVivo(p.new))
     .on('postgres_changes',{event:'DELETE',schema:'public',table:'docs',filter:'org_id=eq.'+ORG},p=>{const r=p.old||{};if(r.org_id!==ORG)return;delete liveCol(r.col).map[r.id];emit(r.col)})
     .subscribe(st=>{if(st==='SUBSCRIBED'){if(subscribeLive.n++)loadAll().catch(()=>{})}});
 }
@@ -13403,7 +13503,7 @@ const SBAS={
     const type=(opts&&opts.type)||blob.type||'application/octet-stream';
     const ext=({'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif','image/svg+xml':'svg','application/pdf':'pdf'})[type]||'bin';
     const path=`${ORG}/${uid()}.${ext}`;
-    let {error,sinSesion,sinRed}=OFF.q.length||!navigator.onLine||SES.fin?{error:{message:'offline'}}:await conSesion(async()=>{const r=await SB.storage.from(BUCKET).upload(path,blob,{contentType:type,upsert:false});return{...r,status:r.error?n0(r.error.status):200}},true);
+    let {error,sinSesion,sinRed}=OFF.q.length||!navigator.onLine||SES.fin?{error:{message:'offline'}}:await offPlazo(conSesion(async()=>{const r=await SB.storage.from(BUCKET).upload(path,blob,{contentType:type,upsert:false});return{...r,status:r.error?n0(r.error.status):200}},true),30000);
     if(error&&(sinSesion||sinRed||netErr(error)))return offPhoto(path,blob,type);   // sin red o con la sesión vencida: la foto queda en el equipo y sube después
     if(error)throw{code:n0(error.status)===429?'rate_limited':/size|large|exceed/i.test(error.message||'')?'too_large':(/mime|type/i.test(error.message||'')?'unsupported_type':'upstream_error'),message:error.message};
     const {data}=await SB.storage.from(BUCKET).createSignedUrl(path,URL_TTL);
@@ -13545,7 +13645,14 @@ function equipoHtml(){
   <div class="actions" style="margin-top:16px"><button class="btn" data-act="logout">Cerrar sesión</button><button class="btn ghost danger" data-act="delacct">Eliminar mi cuenta</button></div></div>`;
 }
 async function teamAct(k,el){
-  if(k==='logout'){await pushOff();try{await kvDel('snap-'+ORG);if(!OFF.q.length)await kvDel('cola-'+ORG);['olumi.members.'+ORG,'olumi.mems.'+ME,'olumi.plan.'+ORG,'olumi.org'].forEach(k=>localStorage.removeItem(k))}catch(e){}SES.saliendo=true;await SB.auth.signOut();location.reload();return true}
+  if(k==='logout'){
+    /* 1.62: lo guardado en el equipo se borra al salir. Si quedó algo sin subir, primero se intenta subir; si no se puede, se avisa antes de borrarlo */
+    if(OFF.q.length&&navigator.onLine&&!OFF.busy)await offFlush();
+    const da=Date.now()-n0(OFF.salir);   // la confirmación vale entre medio segundo y 20 s después (también desde el menú de la cuenta, que se cierra al tocar)
+    if(OFF.q.length&&!(da>500&&da<20000)){const n=OFF.q.length;OFF.salir=Date.now();if(el&&el.isConnected){armed=el;el.dataset.orig=el.textContent;el.classList.add('arm');el.textContent=`${n} sin subir: tocá de nuevo`}toast(`${n===1?'Hay 1 cosa que no se subió':`Hay ${n} cosas que no se subieron`} (no hay señal). Si salís se ${n===1?'pierde':'pierden'}: para salir igual, tocá de nuevo.`);return true}
+    armed=null;await offPlazo(pushOff(),5000);try{await offBorrar();['olumi.members.'+ORG,'olumi.mems.'+ME,'olumi.plan.'+ORG,'olumi.org'].forEach(k=>localStorage.removeItem(k))}catch(e){}SES.saliendo=true;
+    {const r=await offPlazo(SB.auth.signOut().catch(e=>({error:e})),8000);if(r&&r.error)try{localStorage.removeItem(SB.auth.storageKey||SB.storageKey)}catch(e){}}   // sin señal la librería no borra la sesión del equipo: se borra igual
+    location.reload();return true}
   if(k==='sopdar'){const d=Number(String(el.dataset.act||'').slice(7))||7;const {data,error}=await SB.rpc('soporte_permitir',{o:ORG,dias:d});if(error){toast('No se pudo habilitar. Probá de nuevo en un momento.');return true}toast('Soporte habilitado hasta '+sopHasta(data));await loadSoporte();return true}
   if(k==='sopcortar'){if(armed!==el){armed=el;el.dataset.orig=el.textContent;el.classList.add('arm');el.textContent='¿Cortar? Tocá de nuevo';return true}armed=null;const {error}=await SB.rpc('soporte_cortar',{o:ORG});if(error){toast('No se pudo cortar.');return true}toast('Acceso cortado');await loadSoporte();return true}
   if(k==='sopsalir'){localStorage.removeItem('olumi.soporte');const real=(MEMS||[]).find(m=>!m.soporte);if(real)lsSet('olumi.org',real.org_id);else localStorage.removeItem('olumi.org');location.reload();return true}
@@ -13567,7 +13674,7 @@ async function teamAct(k,el){
   if(k==='delacct'){
     if(armed!==el){armed=el;el.dataset.orig=el.textContent;el.classList.add('arm');el.textContent='Se borra tu cuenta para siempre. Tocá de nuevo';return true}
     const {error}=await SB.rpc('delete_my_account');if(error){toast('No se pudo eliminar la cuenta.');return true}
-    SES.saliendo=true;await SB.auth.signOut();location.reload();return true}
+    await offBorrar();SES.saliendo=true;await SB.auth.signOut();location.reload();return true}
   return false;
 }
 document.addEventListener('change',async e=>{const t=e.target;if(t.dataset&&t.dataset.orgsel!=null){lsSet('olumi.org',t.value);location.reload();return}if(!t.dataset||!t.dataset.role)return;
