@@ -2,11 +2,11 @@
 //  1. Barra rápida: diez casilleros (teclas 1 a 9 y 0). En cada uno va una herramienta o una cosa del inventario. Se cambian arrastrando: del
 //     inventario (Tab) a la barra, de un casillero a otro (se cruzan) o afuera de la barra (se vacía). Se guarda en el equipo, una barra por app.
 //  2. Menú de pausa (Esc): Volver, Ajustes, Terminar de editar, Dejar de recorrer, Salir de la maqueta.
-//  3. Ajustes: sensibilidad del mouse, eje invertido, una tecla por acción, personaje, dejar encimar.
+//  3. Ajustes: sensibilidad del mouse, eje invertido, una tecla por acción, calidad de imagen, personaje, dejar encimar.
 //  4. Reglas de ubicar: una cosa no entra adentro de otra ni atraviesa una pared («No entra ahí»), y lo que va arriba de una mesa se apoya en la mesa.
 // Este módulo no guarda nada del jugador: los ajustes cuelgan de `motor` (motor.aj, motor.canon), porque un módulo importado con dos direcciones
 // distintas se carga dos veces. Los paneles se arman acá adentro, sin depender de quién los abre, para poder dibujarlos mañana en un plano 3D (VR).
-import { THREE } from './nucleo.js?v=3391b4ee';
+import { THREE } from './nucleo.js?v=4dcd46c0';
 
 export function juego(M) {
   const { motor, objs, TIPOS, svg, esc, raiz, app, host, toast, canvas } = M, $ = (s, r = document) => r.querySelector(s);
@@ -119,6 +119,7 @@ export function juego(M) {
       <button type="button" class="mpb" data-p="paseo">${R.on ? 'Dejar de recorrer' : 'Recorrer caminando'}</button>
       <button type="button" class="mpb sal" data-p="salir">Salir de la maqueta</button><p class="mpie"><kbd>Esc</kbd> vuelve</p>`;
     else hoja.innerHTML = `<header class="mph"><button type="button" class="mx" data-p="menu" aria-label="Volver al menú">${svg('atras', 16)}</button><h2>Ajustes</h2></header><div class="mpsc">
+      ${motor.calidades ? `<h4>Imagen</h4><label class="mpf"><span>Calidad<small>${({ auto: 'Automática: en el celular, mientras movés la vista se dibuja más liviano y al soltar vuelve nítida.', alta: 'Siempre nítida. En un celular viejo puede ir a los saltos.', liviana: 'Para equipos lentos: menos nitidez y sombras más simples.' })[motor.calidad()]}</small></span><select id="mpcal" aria-label="Calidad de imagen">${motor.calidades.map(([k, n]) => `<option value="${k}"${motor.calidad() === k ? ' selected' : ''}>${n}</option>`).join('')}</select></label>` : ''}
       <h4>Mouse</h4><label class="mpf"><span>Sensibilidad</span><input type="range" id="mpsens" min="0.2" max="3" step="0.05" value="${aj.sens}" aria-label="Sensibilidad del mouse"><output id="mpsv">× ${(+aj.sens).toFixed(2).replace('.', ',')}</output></label>
       <div class="mpf"><span>Invertir el eje vertical</span>${sw('invY', aj.invY)}</div>
       <h4>Controles</h4>${Object.keys(motor.ACC).map(a => `<div class="mpf"><span>${NOMBRES[a]}</span><button type="button" class="mkbd${pide === a ? ' pide' : ''}" data-tecla="${a}">${pide === a ? 'Apretá una tecla…' : esc(motor.nomTecla(motor.teclaDe(a)))}</button></div>`).join('')}
@@ -142,7 +143,7 @@ export function juego(M) {
     else if (p === 'barra') { B = deFabrica(); guardar(); pintar(); aviso('La barra rápida volvió a la de fábrica.'); }
     else if (p === 'salir') { pausa(false); M.salir(); } });
   PA.addEventListener('input', e => { if (e.target.id === 'mpsens') { motor.aj.sens = +e.target.value; $('#mpsv').textContent = '× ' + (+e.target.value).toFixed(2).replace('.', ','); motor.guardarAj(); } });
-  PA.addEventListener('change', e => { if (e.target.id === 'mpper') { motor.aj.personaje = e.target.value; motor.guardarAj(); } });
+  PA.addEventListener('change', e => { if (e.target.id === 'mpper') { motor.aj.personaje = e.target.value; motor.guardarAj(); } if (e.target.id === 'mpcal') { motor.calidad(e.target.value); dibuja(); const c = $('#mpcal'); c && c.focus(); } });
   // con el menú abierto las teclas son del menú: Esc vuelve un paso; al pedir una tecla, la que se apriete queda para esa acción
   addEventListener('keydown', e => { if (PA.hidden) return; const k = e.key.toLowerCase(); if ((e.metaKey || e.ctrlKey) && !pide) return;
     if (pide) { e.preventDefault(); e.stopImmediatePropagation(); if (k === 'escape') { pide = null; dibuja(); return; } if (['control', 'meta', 'alt', 'altgraph', 'os', 'dead', 'unidentified', 'process'].includes(k)) return;

@@ -20,6 +20,12 @@ const HORAS = {
 const CLIMAS = { despejado: { n: 'Despejado' }, nublado: { n: 'Nublado', gris: 0.8, sol: 0.3, hemi: 1.4 }, lluvia: { n: 'Lluvia', gris: 0.92, sol: 0.14, hemi: 1.25, exp: 0.94, osc: 0.8, espesa: [70, 760, 1.15, 4.4] }, niebla: { n: 'Niebla', gris: 0.96, sol: 0.2, hemi: 1.5, espesa: [8, 230, 0.22, 2.2] } };
 function conClima(T, c) { const K = CLIMAS[c]; if (!K || !K.gris) return T; const col = h => new THREE.Color(h), g = col(T.cielo), L = (g.r * 0.3 + g.g * 0.55 + g.b * 0.15) * (K.osc || 1), gr = new THREE.Color(L * 0.95, L * 0.98, L * 1.04), m = (h, k, f = 1) => col(h).lerp(gr.clone().multiplyScalar(f), k).getHex();
   return { ...T, alto: m(T.alto, K.gris, 0.8), cielo: m(T.cielo, K.gris), niebla: m(T.niebla, K.gris), sol: m(T.sol, 0.6, 1.6), solI: T.solI * K.sol, hemiI: T.hemiI * K.hemi, exp: T.exp * (K.exp || 1), noche: Math.min(T.noche, 0.5), disco: 0, espesa: K.espesa || null }; }
+// estilo de presentación «maqueta limpia» (apagado de fábrica; Capas › Estilo, o ?diseno=limpia): como una maqueta de cartón para mostrar.
+// Colores apagados, fondo liso del color del papel que se funde con el terreno lejano, sol alto (sombras cortas) y mucha luz de cielo (sombras suaves).
+// Encima de la hora y el clima: de día papel claro; de noche pizarra azul con las luces prendidas.
+const LIMPIA = { claro: { alto: 0xdfe2e3, cielo: 0xe9e7e2, niebla: 0xe9e7e2, sol: 0xfff3e2, solI: 2.3, hemiA: 0xf3f0ea, hemiB: 0x948f86, hemiI: 1.15, env: 0.85, exp: 0.95, ao: 0.55, sat: 0.7, bal: [1.01, 1, 0.98], borde: 0.06, brillo: 0.1, sold: [-0.75, 2.9, 1.05], noche: 0, pastel: 1 },
+  oscuro: { alto: 0x131a22, cielo: 0x1b232d, niebla: 0x1b232d, sat: 0.78, borde: 0.18, hemiI: 1, noche: 0.4, pastel: 0.6 } };
+function conEstilo(T, e, base) { if (e !== 'limpia') return T; return { ...T, ...LIMPIA[base === 'oscuro' ? 'oscuro' : 'claro'], disco: 0, espesa: null }; }
 // cielo: degradé del horizonte al cenit, resplandor del sol y estrellas de noche
 const CIELO_VS = 'varying vec3 vD; void main(){ vD = normalize(position); vec4 p = modelViewMatrix * vec4(position, 1.0); gl_Position = (projectionMatrix * p).xyww; }';
 const CIELO_FS = `uniform vec3 alto, hor, solC; uniform vec3 solD; uniform float noche; varying vec3 vD;
@@ -53,11 +59,13 @@ const P_AOB = `uniform sampler2D t; uniform vec2 d; varying vec2 vUv;
   void main(){ vec2 c = texture2D(t, vUv).rg; float s = 0.0, w = 0.0;
     for (int i = 0; i < 4; i++) { vec2 q = texture2D(t, vUv + d * (float(i) - 1.5)).rg; float k = step(abs(q.g - c.g), 0.05 * c.g + 0.06) + 0.0001; s += q.r * k; w += k; }
     gl_FragColor = vec4(s / w, c.g, 0.0, 1.0); }`;
-const P_FINAL = `uniform sampler2D t, b1, b2, b3, ao; uniform float fuerza, borde, aoF, sat; uniform vec3 bal; varying vec2 vUv;
+const P_FINAL = `uniform sampler2D t, b1, b2, b3, ao; uniform float fuerza, borde, aoF, sat, pastel; uniform vec3 bal, papel; varying vec2 vUv;
   void main(){ vec3 c = texture2D(t, vUv).rgb; float o = texture2D(ao, vUv).r; c *= mix(vec3(1.0), mix(vec3(0.2, 0.17, 0.17), vec3(1.0), o), aoF);
     c += (texture2D(b1, vUv).rgb * 0.55 + texture2D(b2, vUv).rgb * 0.8 + texture2D(b3, vUv).rgb * 1.0) * fuerza;
     // color: balance (más cálido de día) y un poco más de saturación; los bordes apenas más oscuros
     c *= bal; c = max(mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, sat), 0.0); vec2 q = vUv - 0.5; c *= 1.0 - borde * dot(q, q);
+    // maqueta limpia: un velo del color del papel levanta los oscuros y baja el contraste (como pintura mate)
+    c = mix(c, c * 0.86 + papel * 0.1, pastel);
     gl_FragColor = vec4(c, 1.0);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
@@ -65,17 +73,17 @@ const P_FINAL = `uniform sampler2D t, b1, b2, b3, ao; uniform float fuerza, bord
 function crearPost(renderer) { let ok = false; try { ok = renderer.capabilities.isWebGL2 && (renderer.extensions.has('EXT_color_buffer_float') || renderer.extensions.has('EXT_color_buffer_half_float')); } catch (e) {} if (!ok) return null;
   const esc = new THREE.Scene(), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); quad.frustumCulled = false; esc.add(quad);
   const M = (fs, u, tono) => new THREE.ShaderMaterial({ vertexShader: P_VS, fragmentShader: fs, uniforms: u, depthTest: false, depthWrite: false, toneMapped: !!tono });
-  const mBr = M(P_BRILLO, { t: { value: null }, umbral: { value: 1 } }), mBl = M(P_BLUR, { t: { value: null }, d: { value: new THREE.Vector2() } }), mFi = M(P_FINAL, { t: { value: null }, b1: { value: null }, b2: { value: null }, b3: { value: null }, ao: { value: null }, fuerza: { value: 0.5 }, borde: { value: 0.5 }, aoF: { value: 0 }, sat: { value: 1 }, bal: { value: new THREE.Vector3(1, 1, 1) } }, true),
+  const mBr = M(P_BRILLO, { t: { value: null }, umbral: { value: 1 } }), mBl = M(P_BLUR, { t: { value: null }, d: { value: new THREE.Vector2() } }), mFi = M(P_FINAL, { t: { value: null }, b1: { value: null }, b2: { value: null }, b3: { value: null }, ao: { value: null }, fuerza: { value: 0.5 }, borde: { value: 0.5 }, aoF: { value: 0 }, sat: { value: 1 }, pastel: { value: 0 }, papel: { value: new THREE.Color() }, bal: { value: new THREE.Vector3(1, 1, 1) } }, true),
     mAO = M(P_AO, { tD: { value: null }, pInv: { value: new THREE.Matrix4() }, p11: { value: 1 }, asp: { value: 1 }, px: { value: new THREE.Vector2() } }), mAB = M(P_AOB, { t: { value: null }, d: { value: new THREE.Vector2() } });
   const tam = new THREE.Vector2(); let W = 0, H = 0, rE = null, niv = [], aoA = null, aoB = null;
   const rt = (w, h, o) => new THREE.WebGLRenderTarget(Math.max(2, w), Math.max(2, h), Object.assign({ type: THREE.HalfFloatType, depthBuffer: false }, o));
   const pasa = (m, dst) => { quad.material = m; renderer.setRenderTarget(dst); renderer.render(esc, cam); };
-  return { umbral: 1, fuerza: 0.5, borde: 0.5, ao: 0.85, sat: 1.06, bal: [1, 1, 1],
+  return { umbral: 1, fuerza: 0.5, borde: 0.5, ao: 0.85, sat: 1.06, bal: [1, 1, 1], pastel: 0, papel: 0xffffff,
     dibujar(scene, camara) { renderer.getDrawingBufferSize(tam); if (tam.x !== W || tam.y !== H) { W = tam.x; H = tam.y; if (rE) rE.dispose(); niv.forEach(n => { n[0].dispose(); n[1].dispose(); }); if (aoA) { aoA.dispose(); aoB.dispose(); } rE = rt(W, H, { depthBuffer: true, samples: 4, depthTexture: new THREE.DepthTexture(W, H) }); aoA = rt(W / 2 | 0, H / 2 | 0); aoB = rt(W / 2 | 0, H / 2 | 0); niv = [2, 4, 8].map(k => [rt(W / k | 0, H / k | 0), rt(W / k | 0, H / k | 0)]); }
       const antes = renderer.getRenderTarget(); renderer.setRenderTarget(rE); renderer.render(scene, camara);
       if (this.ao > 0.01) { const u = mAO.uniforms; u.tD.value = rE.depthTexture; u.pInv.value.copy(camara.projectionMatrixInverse); u.p11.value = camara.projectionMatrix.elements[5]; u.asp.value = W / H; u.px.value.set(1 / W, 1 / H); pasa(mAO, aoA);
         mAB.uniforms.t.value = aoA.texture; mAB.uniforms.d.value.set(1 / aoA.width, 0); pasa(mAB, aoB); mAB.uniforms.t.value = aoB.texture; mAB.uniforms.d.value.set(0, 1 / aoA.height); pasa(mAB, aoA); }
-      mFi.uniforms.ao.value = aoA.texture; mFi.uniforms.aoF.value = this.ao > 0.01 ? this.ao : 0; mFi.uniforms.sat.value = this.sat; mFi.uniforms.bal.value.set(this.bal[0], this.bal[1], this.bal[2]);
+      mFi.uniforms.ao.value = aoA.texture; mFi.uniforms.aoF.value = this.ao > 0.01 ? this.ao : 0; mFi.uniforms.sat.value = this.sat; mFi.uniforms.pastel.value = this.pastel; mFi.uniforms.papel.value.set(this.papel); mFi.uniforms.bal.value.set(this.bal[0], this.bal[1], this.bal[2]);
       let src = rE.texture; mBr.uniforms.umbral.value = this.umbral;
       niv.forEach(([a, b], i) => { if (i === 0) { mBr.uniforms.t.value = src; pasa(mBr, a); } else { mBl.uniforms.t.value = src; mBl.uniforms.d.value.set(0, 0); pasa(mBl, a); }
         for (let v = 0; v < 2; v++) { mBl.uniforms.t.value = a.texture; mBl.uniforms.d.value.set(1 / a.width, 0); pasa(mBl, b); mBl.uniforms.t.value = b.texture; mBl.uniforms.d.value.set(0, 1 / a.height); pasa(mBl, a); } src = a.texture; });
@@ -89,7 +97,7 @@ export function crearMotor(canvas, o = {}) {
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(38, 1, 0.5, 6000);
   // el resplandor va en la compu; en el celular queda apagado por ahora (pesa), y ?post=0 o ?post=1 lo fuerzan
   const qp = new URLSearchParams(location.search).get('post'), post = qp === '0' || o.captura ? null : (qp === '1' || !tactil) ? crearPost(renderer) : null;
-  const pmrem = new THREE.PMREMGenerator(renderer); const envSala = scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture; let envCielo = null;
+  let pmrem = new THREE.PMREMGenerator(renderer), envSala = scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture, envCielo = null;
   const hemi = new THREE.HemisphereLight(), sol = new THREE.DirectionalLight(); scene.add(hemi, sol, sol.target);
   sol.castShadow = true; { const s = o.sombra || (tactil ? 2048 : 4096); sol.shadow.mapSize.set(s, s); } sol.shadow.bias = -0.0004; sol.shadow.normalBias = 0.05;
   scene.background = new THREE.Color(); scene.fog = new THREE.Fog(0, 900, 3200);
@@ -103,7 +111,7 @@ export function crearMotor(canvas, o = {}) {
   let viaje = null;
   const motor = { THREE, scene, cam, renderer, canvas, C, sol, hemi, tactil, post, cada: [], despues: [], alTema: [], tema: 'claro', dirty: true };
   motor.inicio = v => { Object.assign(HOME, v); Object.assign(C, v); };
-  motor.ir = (v, t = 0.9) => { if (v.yaw !== undefined) { let d = v.yaw - C.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); v = { ...v, yaw: C.yaw + d }; } viaje = { de: { ...C }, a: { ...C, ...v }, t: 0, dur: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.01 : t }; };
+  motor.ir = (v, t = 0.9) => { if (v.yaw !== undefined) { let d = v.yaw - C.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); v = { ...v, yaw: C.yaw + d }; } viaje = { de: { ...C, ty: C.ty || 0 }, a: { ...C, ty: v.ty != null ? v.ty : motor.caminando ? C.ty || 0 : 0, ...v }, t: 0, dur: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.01 : t }; };
   motor.casa = () => ({ tx: HOME.tx, tz: HOME.tz, yaw: HOME.yaw, pitch: HOME.pitch, d: HOME.d });
   motor.vista = () => motor.ir({ tx: HOME.tx, tz: HOME.tz, yaw: HOME.yaw, pitch: HOME.pitch, d: HOME.d });
   const SD = new THREE.Vector3(-1.1, 2.2, 1.4).normalize(); // de dónde viene el sol (cambia con la hora)
@@ -113,11 +121,12 @@ export function crearMotor(canvas, o = {}) {
   // crece con la altura sobre el piso que se pisa (motor.piso, que lo avisa recorrer.js) al volar; mirando de arriba, con la altura de la cámara.
   const planoCercano = alto => motor.caminando ? Math.max(0.06, Math.min(1, (alto - (motor.piso || 0) - 1.5) * 0.04)) : C.d < 6 ? 0.06 : Math.max(0.5, Math.min(4, (alto - (C.ty || 0)) * 0.04));
   const LX = new THREE.Vector3(), LY = new THREE.Vector3(), ARRIBA = new THREE.Vector3(0, 1, 0);
-  function ubicarCam() { const cp = Math.cos(C.pitch); const ty = C.ty || 0, camY = ty + C.d * Math.sin(C.pitch), cerca = planoCercano(camY); if (Math.abs(cam.near - cerca) > cam.near * 0.04) { cam.near = cerca; cam.updateProjectionMatrix(); }
+  function ubicarCam() { const kL = lenteCuadro(), cp = Math.cos(C.pitch); const ty = C.ty || 0, camY = ty + C.d * kL * Math.sin(C.pitch), cerca = planoCercano(camY), lejos = Math.max(6000, C.d * kL * 3); if (Math.abs(cam.near - cerca) > cam.near * 0.04 || cam.far !== lejos) { cam.near = cerca; cam.far = lejos; cam.updateProjectionMatrix(); }
     if (motor.borde) { const B = motor.borde; C.tx = Math.min(B.x1, Math.max(B.x0, C.tx)); C.tz = Math.min(B.z1, Math.max(B.z0, C.tz)); }
-    if (motor.bruma) { const e = motor.espesa; scene.fog.near = e ? Math.max(e[0], C.d * e[2]) : Math.max(motor.bruma[0], C.d * 1.6); scene.fog.far = e ? Math.max(e[1], C.d * e[3]) : Math.max(motor.bruma[1], C.d * 5); }
+    if (motor.bruma) { const e = motor.espesa, D = C.d * kL; if (motor.estilo === 'limpia' && !motor.caminando) { scene.fog.near = D * 0.97; scene.fog.far = D * 1.4; }   // la maqueta limpia se funde con el fondo un poco más allá de lo que se mira
+      else { scene.fog.near = e ? Math.max(e[0], D * e[2]) : Math.max(motor.bruma[0], D * 1.6); scene.fog.far = e ? Math.max(e[1], D * e[3]) : Math.max(motor.bruma[1], D * 5); } }
     // recorriendo, la cámara puede bajar para mirar hacia arriba (una columna, un foco, un techo): si llega al piso se acerca al muñeco en vez de atravesarlo
-    let dd = C.d, yy = camY; if (motor.caminando && C.pitch < 0) { const suelo = (motor.piso || 0) + 0.25; if (yy < suelo) { dd = Math.max(0.3, (ty - suelo) / -Math.sin(C.pitch)); yy = ty + dd * Math.sin(C.pitch); } }
+    let dd = C.d * kL, yy = camY; if (motor.caminando && C.pitch < 0) { const suelo = (motor.piso || 0) + 0.25; if (yy < suelo) { dd = Math.max(0.3, (ty - suelo) / -Math.sin(C.pitch)); yy = ty + dd * Math.sin(C.pitch); } }
     cam.position.set(C.tx + dd * cp * Math.sin(C.yaw), yy, C.tz + dd * cp * Math.cos(C.yaw)); cam.lookAt(C.tx, ty, C.tz);
     // la sombra sigue a lo que se mira y se ajusta al zoom (más nítida de cerca). Recorriendo (a pie o en vuelo) la cámara está encima de lo que
     // mira y ve lejos: la caja crece con la altura y se corre hacia adelante (antes era un cuadrado de 40 m alrededor del que vuela y, más allá,
@@ -130,17 +139,39 @@ export function crearMotor(canvas, o = {}) {
     const u = sx * LX.x + sz * LX.z, v = sx * LY.x + sz * LY.z, du = Math.round(u / paso) * paso - u, dv = Math.round(v / paso) * paso - v, px = sx + LX.x * du + LY.x * dv, py = LY.y * dv, pz = sz + LX.z * du + LY.z * dv;
     sol.position.set(px + SD.x * r * 2.8, py + SD.y * r * 2.8, pz + SD.z * r * 2.8); sol.target.position.set(px, py, pz); }
 
+  // estilo de presentación: 'limpia' o '' (el de siempre). Solo cambia la luz, el cielo y el color final; las piezas no se rearman.
+  // Sin el dibujo en dos pasos (celular o calidad liviana) los colores se apagan con un filtro del lienzo.
+  motor.estilo = ''; motor.ponerEstilo = e => { e = e === 'limpia' ? 'limpia' : ''; if (e === motor.estilo) return; motor.estilo = e; motor.ponerTema(motor.tema, true); };
+  function filtroLienzo() { const sin = !post || AJ.calidad === 'liviana'; canvas.style.filter = motor.estilo === 'limpia' && sin ? (motor.tema === 'oscuro' ? 'saturate(.8) contrast(.95)' : 'saturate(.72) contrast(.92) brightness(1.04)') : ''; }
+  // lente casi isométrica: un ángulo muy cerrado visto desde lejos (como la planta 2D con T), así las cajas no se deforman en perspectiva.
+  // C.d sigue siendo «a qué distancia se ve»: la cámara se aleja sola lo que hace falta para que todo se vea del mismo tamaño. Recorriendo,
+  // en el inspector o cuando la maqueta lo pide (motor.sinLente: planta 2D, vista de una cámara) vuelve el lente de siempre.
+  const FOV0 = cam.fov, LZ = { on: false, fov: 0 }; motor.lente = 0;
+  motor.fovVista = () => LZ.on ? FOV0 : cam.fov;
+  // el inspector (modo órbita) mide con el ángulo de la cámara al abrirse: el lente se suelta en ese mismo momento, no en el cuadro siguiente
+  { let orb = null; Object.defineProperty(motor, 'orbita', { get: () => orb, set: v => { orb = v; if (v && LZ.on) lenteCuadro(); }, enumerable: true }); }
+  function lenteCuadro() { const quiere = !!motor.lente && !motor.caminando && !motor.orbita && !(motor.sinLente && motor.sinLente());
+    if (quiere && (!LZ.on || LZ.fov !== motor.lente)) { LZ.on = true; LZ.fov = motor.lente; cam.fov = motor.lente; cam.updateProjectionMatrix(); }
+    else if (!quiere && LZ.on) { LZ.on = false; if (Math.abs(cam.fov - LZ.fov) < 1e-6) { cam.fov = FOV0; cam.updateProjectionMatrix(); } }
+    else if (!quiere && !motor.lente && LZ.fov && Math.abs(cam.fov - LZ.fov) < 1e-6 && !(motor.sinLente && motor.sinLente())) { cam.fov = FOV0; cam.updateProjectionMatrix(); }   // alguien devolvió el lente cerrado después de apagarlo
+    return LZ.on ? Math.tan(FOV0 * Math.PI / 360) / Math.tan(LZ.fov * Math.PI / 360) : 1; }
   motor.horas = Object.keys(HORAS).map(k => [k, HORAS[k].n]); motor.climas = Object.keys(CLIMAS).map(k => [k, CLIMAS[k].n]); motor.clima = 'despejado';
   // cambiar el clima: solo se mueve la luz y el cielo (las piezas no se rearman)
   motor.ponerClima = c => { if (!CLIMAS[c] || c === motor.clima) return; motor.clima = c; motor.ponerTema(motor.tema, true); };
   // cambiar de hora: si no cambia de día a noche (o al revés) solo se mueve la luz; si cambia, además se rearman las piezas (luces prendidas o apagadas)
   motor.ponerHora = h => { if (!HORAS[h]) return; motor.hora = h; motor.ponerTema(HORAS[h].base, HORAS[h].base === motor.tema); };
-  motor.ponerTema = (t, soloLuz) => { motor.tema = t = t === 'oscuro' ? 'oscuro' : 'claro'; if (!HORAS[motor.hora] || HORAS[motor.hora].base !== t) motor.hora = t === 'oscuro' ? 'noche' : 'dia'; const T = conClima(HORAS[motor.hora], motor.clima); motor.espesa = T.espesa || null; SD.set(T.sold[0], T.sold[1], T.sold[2]).normalize(); cieloU.solD.value.copy(SD); scene.background.set(T.cielo); scene.fog.color.set(T.niebla); scene.fog.near = T.cerca; scene.fog.far = T.lejos; motor.bruma = [T.cerca, T.lejos];
+  motor.ponerTema = (t, soloLuz) => { motor.tema = t = t === 'oscuro' ? 'oscuro' : 'claro'; if (!HORAS[motor.hora] || HORAS[motor.hora].base !== t) motor.hora = t === 'oscuro' ? 'noche' : 'dia'; const T = conEstilo(conClima(HORAS[motor.hora], motor.clima), motor.estilo, t); motor.espesa = T.espesa || null; SD.set(T.sold[0], T.sold[1], T.sold[2]).normalize(); cieloU.solD.value.copy(SD); scene.background.set(T.cielo); scene.fog.color.set(T.niebla); scene.fog.near = T.cerca; scene.fog.far = T.lejos; motor.bruma = [T.cerca, T.lejos];
     cieloU.alto.value.set(T.alto); cieloU.hor.value.set(T.cielo); cieloU.solC.value.set(T.sol).multiplyScalar(T.disco ?? 1); cieloU.noche.value = T.noche;
-    sol.color.set(T.sol); sol.intensity = T.solI; hemi.color.set(T.hemiA); hemi.groundColor.set(T.hemiB); hemi.intensity = T.hemiI; scene.environmentIntensity = T.env; renderer.toneMappingExposure = T.exp; if (post) { post.umbral = T.umbral; post.fuerza = T.brillo; post.borde = T.borde; post.ao = T.ao ?? 0.85; post.sat = T.sat ?? 1.06; post.bal = T.bal || [1, 1, 1]; }
+    sol.color.set(T.sol); sol.intensity = T.solI; hemi.color.set(T.hemiA); hemi.groundColor.set(T.hemiB); hemi.intensity = T.hemiI; scene.environmentIntensity = T.env; renderer.toneMappingExposure = T.exp; if (post) { post.umbral = T.umbral; post.fuerza = T.brillo; post.borde = T.borde; post.ao = T.ao ?? 0.85; post.sat = T.sat ?? 1.06; post.bal = T.bal || [1, 1, 1]; post.pastel = T.pastel || 0; post.papel = T.cielo; } filtroLienzo();
     // de día el reflejo de chapas y vidrios es el del cielo de la maqueta (no el de una sala de estudio); de noche queda el reflejo tenue de antes
     if (t === 'claro') { const uu = THREE.UniformsUtils.clone(cieloU); uu.alto.value.lerp(uu.hor.value, 0.72); /* cielo más pálido para alumbrar: si no, las sombras quedan azules */ const s = new THREE.Scene(), c2 = new THREE.Mesh(cielo.geometry, new THREE.ShaderMaterial({ uniforms: uu, vertexShader: CIELO_VS, fragmentShader: CIELO_FS, side: THREE.BackSide, depthWrite: false, depthTest: false, fog: false })), ps = new THREE.Mesh(new THREE.CircleGeometry(90, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xa9a59b })); c2.scale.setScalar(60); c2.renderOrder = -10; ps.position.y = -2; s.add(c2, ps); if (envCielo) envCielo.dispose(); envCielo = pmrem.fromScene(s, 0.035, 0.1, 400).texture; scene.environment = envCielo; ps.geometry.dispose(); ps.material.dispose(); c2.material.dispose(); } else scene.environment = envSala;
     document.documentElement.dataset.tema = t; motor.dirty = true; if (!soloLuz) motor.alTema.forEach(f => f(t)); };
+  // Si el navegador le saca el contexto WebGL a la pestaña y después se lo devuelve (pasa en celulares al cambiar de app, o con poca memoria), three vuelve a subir
+  // solo las geometrías y las texturas, pero el reflejo del ambiente —que se había dibujado en la placa de video— queda vacío y las chapas y los vidrios se ven negros:
+  // se arma de nuevo (el de la sala y, con ponerTema, el del cielo de día) y se vuelve a dibujar.
+  canvas.addEventListener('webglcontextrestored', () => { try { pmrem.dispose(); } catch (e) {}
+    try { pmrem = new THREE.PMREMGenerator(renderer); envSala = pmrem.fromScene(new RoomEnvironment(), 0.04).texture; envCielo = null; motor.ponerTema(motor.tema, true); } catch (e) { console.warn('[motor] no se pudo rearmar el reflejo del ambiente', e); }
+    motor.dirty = true; });
 
   // rayos: punto del piso bajo el mouse y piezas tocadas
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), piso = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
@@ -154,7 +185,15 @@ export function crearMotor(canvas, o = {}) {
   // el editor puede quedarse con un arrastre devolviendo true en motor.agarrar(e)
   const dedos = new Map(); let arr = null, gesto = null, teclas = {}, largo = 0; const vuelta = a => { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; };
   const vel = { yaw: 0, pitch: 0, tx: 0, tz: 0 }, rueda = { k: 0, x: 0, y: 0 }; let tMov = 0; const frena = () => { vel.yaw = vel.pitch = vel.tx = vel.tz = 0; };
-  const zoomHacia = (k, x, y) => { const a = x != null && motor.enPiso(x, y); C.d = Math.min(C.max, Math.max(C.min, C.d * k)); if (a) { ubicarCam(); const b = motor.enPiso(x, y); if (b) { C.tx += a.x - b.x; C.tz += a.z - b.z; } } motor.dirty = true; };
+  // modo órbita (el inspector de racks): se gira alrededor de un punto fijo, se desplaza en el plano de la pantalla y se acerca al centro, sin buscar el piso
+  const panO = (dx, dy) => { const k = C.d * 2 * Math.tan(cam.fov * Math.PI / 360) / Math.max(200, canvas.clientHeight), sy = Math.sin(C.yaw), cy = Math.cos(C.yaw), sp = Math.sin(C.pitch), cp2 = Math.cos(C.pitch);
+    C.tx -= dx * k * cy; C.tz += dx * k * sy; C.tx += dy * k * -sp * sy; C.ty = (C.ty || 0) + dy * k * cp2; C.tz += dy * k * -sp * cy;
+    const O = motor.orbita; if (O && O.c) { const vx = C.tx - O.c.x, vy = (C.ty || 0) - O.c.y, vz = C.tz - O.c.z, L = Math.hypot(vx, vy, vz); if (L > O.r) { const f = O.r / L; C.tx = O.c.x + vx * f; C.ty = O.c.y + vy * f; C.tz = O.c.z + vz * f; } } motor.dirty = true; };
+  motor.panO = panO;
+  // en órbita (inspector), la rueda y el pellizco acercan hacia lo que está bajo el puntero (orbita.punto lo busca): el punto queda quieto en la pantalla
+  const zoomOrb = (k, x, y) => { const O = motor.orbita, P = x != null && O.punto ? O.punto(x, y) : null, d0 = C.d; C.d = Math.min(C.max, Math.max(C.min, C.d * k)); const f = C.d / d0;
+    if (P && f !== 1) { C.tx = P.x + (C.tx - P.x) * f; C.ty = P.y + ((C.ty || 0) - P.y) * f; C.tz = P.z + (C.tz - P.z) * f; panO(0, 0); } motor.dirty = true; };
+  const zoomHacia = (k, x, y) => { if (motor.orbita) return zoomOrb(k, x, y); const a = x != null && motor.enPiso(x, y); C.d = Math.min(C.max, Math.max(C.min, C.d * k)); if (a) { ubicarCam(); const b = motor.enPiso(x, y); if (b) { C.tx += a.x - b.x; C.tz += a.z - b.z; } } motor.dirty = true; };
   motor.zoomHacia = zoomHacia;
   canvas.addEventListener('contextmenu', e => e.preventDefault());
   canvas.addEventListener('pointerdown', e => { try { canvas.setPointerCapture(e.pointerId); } catch (er) {} dedos.set(e.pointerId, { x: e.clientX, y: e.clientY }); viaje = null; frena(); rueda.k = 0;
@@ -163,8 +202,9 @@ export function crearMotor(canvas, o = {}) {
     const conShift = e.pointerType === 'mouse' && motor.pintaConShift && motor.pintaConShift();
     if (e.button === 0 && (conShift ? e.shiftKey : !e.shiftKey) && motor.agarrar && motor.agarrar(e)) { arr = { editor: true }; return; }
     // gira: clic derecho, ruedita, Ctrl o Alt + arrastrar (en la Mac, Ctrl + clic es el clic derecho); caminando, cualquier arrastre mira alrededor
-    const girar = e.button === 2 || e.button === 1 || (e.button === 0 && (e.ctrlKey || (e.altKey && !motor.editando) || motor.caminando || motor.mirando));
-    arr = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, girar, btn: e.button, p: girar ? null : motor.enPiso(e.clientX, e.clientY), mov: 0, t: performance.now() }; canvas.classList.add('arrastra');
+    // los mismos comandos en la maqueta y en el inspector: arrastrar mueve la vista; clic derecho, ruedita, Ctrl o Alt + arrastrar giran
+    const orb = !!motor.orbita, girar = e.button === 2 || e.button === 1 || (e.button === 0 && (e.ctrlKey || (e.altKey && !motor.editando) || motor.caminando || motor.mirando));
+    arr = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, girar, panO: orb && !girar, btn: e.button, p: girar || orb ? null : motor.enPiso(e.clientX, e.clientY), mov: 0, t: performance.now() }; canvas.classList.add('arrastra');
     // con el dedo, editando: mantener apretado sobre una pieza la agarra (un arrastre corto sobre algo sin elegir mueve la vista, no la pieza)
     clearTimeout(largo); if (e.pointerType === 'touch' && motor.editando && motor.agarrarLargo) { const a0 = arr; largo = setTimeout(() => { if (arr === a0 && a0.mov < 8 && dedos.size === 1 && motor.agarrarLargo(e)) { arr = { editor: true }; frena(); canvas.classList.remove('arrastra'); try { navigator.vibrate && navigator.vibrate(12); } catch (err) {} motor.dirty = true; } }, 380); } });
   canvas.addEventListener('pointermove', e => {
@@ -178,14 +218,15 @@ export function crearMotor(canvas, o = {}) {
     if (arr.editor) { motor.mover && motor.mover(e); return; }
     const dx = e.clientX - arr.x, dy = e.clientY - arr.y; arr.x = e.clientX; arr.y = e.clientY; arr.mov += Math.abs(dx) + Math.abs(dy);
     const ahora = performance.now(), dt = Math.max(8, ahora - tMov) / 1000, mz = (v, n) => v * 0.6 + n * 0.4; tMov = ahora;
-    if (arr.girar) { const a = C.yaw, b = C.pitch; C.yaw -= dx * 0.006; C.pitch = incl(C.pitch + dy * 0.004); vel.yaw = mz(vel.yaw, (C.yaw - a) / dt); vel.pitch = mz(vel.pitch, (C.pitch - b) / dt); }
+    if (arr.girar) { const a = C.yaw, b = C.pitch, ko = motor.orbita ? 0.75 : 1; C.yaw -= dx * 0.006 * ko; C.pitch = incl(C.pitch + dy * 0.004 * ko); vel.yaw = mz(vel.yaw, (C.yaw - a) / dt); vel.pitch = mz(vel.pitch, (C.pitch - b) / dt); }
+    else if (arr.panO) panO(dx, dy);
     else if (arr.p) { ubicarCam(); const q = motor.enPiso(e.clientX, e.clientY); if (q) { const ax = arr.p.x - q.x, az = arr.p.z - q.z; C.tx += ax; C.tz += az; vel.tx = mz(vel.tx, ax / dt); vel.tz = mz(vel.tz, az / dt); } }
     motor.dirty = true; });
   function dosDedos() { if (!gesto) return; gesto.pend = false; if (dedos.size !== 2) return; { const [a, b] = [...dedos.values()], d = Math.hypot(a.x - b.x, a.y - b.y), ang = Math.atan2(b.y - a.y, b.x - a.x), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
       if (!gesto.modo) { const esc = Math.abs(d / gesto.d0 - 1), tor = Math.abs(vuelta(ang - gesto.ang0)), ax = Math.abs(mx - gesto.mx0), ay = Math.abs(my - gesto.my0);
         if (esc > 0.08 || tor > 0.16) gesto.modo = 'pellizco'; else if (Math.hypot(ax, ay) > 14) { gesto.modo = 'orbita'; gesto.eje = ax > ay * 1.6 ? 'x' : ay > ax * 1.6 ? 'y' : 'xy'; }
         Object.assign(gesto, { d, ang, mx, my }); return; }
-      if (gesto.modo === 'pellizco') { const p0 = motor.caminando ? null : motor.enPiso(gesto.mx, gesto.my); zoomHacia(gesto.d / d, motor.caminando ? null : mx, my); if (!gesto.giro && Math.abs(vuelta(ang - gesto.ang0)) > 0.2) gesto.giro = true;
+      if (gesto.modo === 'pellizco') { const p0 = motor.caminando || motor.orbita ? null : motor.enPiso(gesto.mx, gesto.my); zoomHacia(gesto.d / d, motor.caminando ? null : mx, my); if (!gesto.giro && Math.abs(vuelta(ang - gesto.ang0)) > 0.2) gesto.giro = true;
         if (gesto.giro) C.yaw -= vuelta(ang - gesto.ang); ubicarCam(); const p1 = p0 && motor.enPiso(mx, my); if (p0 && p1) { C.tx += p0.x - p1.x; C.tz += p0.z - p1.z; } }
       else { if (gesto.eje !== 'y') C.yaw -= (mx - gesto.mx) * 0.006; if (gesto.eje !== 'x') C.pitch = incl(C.pitch + (my - gesto.my) * 0.004); }
       Object.assign(gesto, { d, ang, mx, my }); motor.dirty = true; } }
@@ -206,8 +247,8 @@ export function crearMotor(canvas, o = {}) {
     const ya = performance.now(); if (ya - rg.t > 180) { rg.eje = null; rg.ax = rg.ay = 0; } rg.t = ya;
     if (!e.ctrlKey && !e.shiftKey && !rg.eje) { rg.ax += Math.abs(dx); rg.ay += Math.abs(dy); if (rg.ax + rg.ay >= 20 || Math.abs(dy) >= 40) rg.eje = rg.ax > rg.ay ? 'x' : 'y'; }
     if (e.shiftKey && !e.ctrlKey) C.pitch = incl(C.pitch + (dy || dx) * 0.003);
-    else if (!e.ctrlKey && rg.eje === 'x') C.yaw -= dx * 0.004;
-    else if (e.ctrlKey || rg.eje === 'y') { rueda.k += dy * (e.ctrlKey && Math.abs(dy) < 50 ? 0.009 : 0.0011); rueda.x = motor.caminando ? null : e.clientX; rueda.y = e.clientY; }
+    else if (!e.ctrlKey && rg.eje === 'x') C.yaw -= dx * (motor.orbita ? 0.003 : 0.004);
+    else if (e.ctrlKey || rg.eje === 'y') { rueda.k += dy * (e.ctrlKey && Math.abs(dy) < 50 ? (motor.orbita ? 0.006 : 0.009) : motor.orbita ? 0.0009 : 0.0011); rueda.x = motor.caminando ? null : e.clientX; rueda.y = e.clientY; }
     motor.dirty = true; }, { passive: false });
   // Safari en la Mac: girar y pellizcar con dos dedos sobre el trackpad
   let gs = null; canvas.addEventListener('gesturestart', e => { e.preventDefault(); gs = { r: e.rotation, s: e.scale }; });
@@ -255,6 +296,22 @@ export function crearMotor(canvas, o = {}) {
     if (e.key === ',' && !motor.editando) motor.ir({ yaw: C.yaw - Math.PI / 4 }, 0.4); if (e.key === '.' && !motor.editando) motor.ir({ yaw: C.yaw + Math.PI / 4 }, 0.4); });
   addEventListener('keyup', e => { teclas[e.key.toLowerCase()] = 0; }); addEventListener('blur', () => { teclas = {}; });
 
+  // ---------- calidad de imagen (Ajustes › Imagen): automática (de fábrica), alta o liviana ----------
+  // Automática: en el celular, mientras la vista se mueve (arrastrar, pellizcar, viajar, caminar) se dibuja con menos puntos y al quedarse
+  // quieta vuelve la imagen nítida: fluye sin perder nitidez en la foto final. En la compu pasa lo mismo solo si los cuadros tardan (una compu lenta).
+  // Alta: siempre nítida. Liviana: menos puntos, sombras más chicas y sin el resplandor ni las sombras de contacto (para equipos viejos).
+  const PR = { full: Math.min(devicePixelRatio || 1, 2), quieto: -1e9, pose: '', lentoT: 0, lento: false, ema: 16 };
+  if (!['auto', 'alta', 'liviana'].includes(AJ.calidad)) AJ.calidad = 'auto';
+  function sombraCalidad() { const s = AJ.calidad === 'liviana' ? (tactil ? 1024 : 2048) : (o.sombra || (tactil ? 2048 : 4096)); if (sol.shadow.mapSize.x !== s) { sol.shadow.mapSize.set(s, s); if (sol.shadow.map) { sol.shadow.map.dispose(); sol.shadow.map = null; } } }
+  sombraCalidad();
+  motor.calidades = [['auto', 'Automática'], ['alta', 'Alta'], ['liviana', 'Liviana']];
+  motor.calidad = q => { if (q === undefined) return AJ.calidad; if (!['auto', 'alta', 'liviana'].includes(q)) return; AJ.calidad = q; PR.lento = false; sombraCalidad(); filtroLienzo(); motor.guardarAj(); motor.dirty = true; };
+  function calidadCuadro(t, dt) { const pose = [C.tx, C.tz, C.ty || 0, C.yaw, C.pitch, C.d].map(v => v.toFixed(3)).join(), mueve = pose !== PR.pose || !!(arr && !arr.editor) || !!gesto; PR.pose = pose;
+    if (mueve) { PR.quieto = t; PR.ema = PR.ema * 0.9 + dt * 1000 * 0.1;   // en la compu, más de unos 40 ms por cuadro mientras se mueve durante un segundo: es una compu lenta
+      if (!tactil && AJ.calidad === 'auto' && !PR.lento) { if (PR.ema > 40) { if (!PR.lentoT) PR.lentoT = t; else if (t - PR.lentoT > 1000) PR.lento = true; } else PR.lentoT = 0; } }
+    const q = AJ.calidad, rapido = mueve || t - PR.quieto < 180, quiere = q === 'liviana' ? Math.min(PR.full, 1) : q === 'alta' || !rapido || !(tactil || PR.lento) ? PR.full : Math.max(1, Math.round(PR.full * 0.6 * 4) / 4);
+    if (Math.abs(renderer.getPixelRatio() - quiere) > 0.01) { renderer.setPixelRatio(quiere); motor.dirty = true; } }
+
   // lazo de dibujo: solo dibuja cuando algo cambió o hay animación (ahorra batería en el celular)
   let prev = performance.now(), n = 0, t0 = prev, acc = 0; motor.stats = { fps: 0, ms: 0, dibujos: 0, triangulos: 0 };
   function cuadro(t) { requestAnimationFrame(cuadro); const dt = Math.min(0.05, (t - prev) / 1000); prev = t;
@@ -268,11 +325,12 @@ export function crearMotor(canvas, o = {}) {
     if (Math.abs(rueda.k) > 1e-4) { const p = rueda.k * (1 - Math.exp(-dt * 16)); rueda.k -= p; zoomHacia(Math.exp(p), rueda.x, rueda.y); } else rueda.k = 0;
     if (!arr && !gesto && (vel.yaw || vel.pitch || vel.tx || vel.tz)) { const f = Math.exp(-dt * 5.5); C.yaw += vel.yaw * dt; C.pitch = incl(C.pitch + vel.pitch * dt); C.tx += vel.tx * dt; C.tz += vel.tz * dt;
       for (const k in vel) { vel[k] *= f; if (Math.abs(vel[k]) < (k === 'tx' || k === 'tz' ? 0.05 : 0.002)) vel[k] = 0; } motor.dirty = true; }
-    if (viaje) { viaje.t += dt / viaje.dur; const k = viaje.t >= 1 ? 1 : 1 - Math.pow(1 - viaje.t, 3); for (const q of ['tx', 'tz', 'yaw', 'pitch', 'd']) C[q] = viaje.de[q] + (viaje.a[q] - viaje.de[q]) * k; if (viaje.t >= 1) viaje = null; motor.dirty = true; }
+    if (viaje) { viaje.t += dt / viaje.dur; const k = viaje.t >= 1 ? 1 : 1 - Math.pow(1 - viaje.t, 3); for (const q of ['tx', 'tz', 'yaw', 'pitch', 'd', 'ty']) C[q] = viaje.de[q] + (viaje.a[q] - viaje.de[q]) * k; if (viaje.t >= 1) viaje = null; motor.dirty = true; }
     if (motor.mirando) miraGira(dt);
     for (const f of motor.cada) if (f(dt, t)) motor.dirty = true;
-    if (!motor.dirty) return; motor.dirty = false; ubicarCam(); const a = performance.now(); if (post) post.dibujar(scene, cam); else renderer.render(scene, cam); acc += performance.now() - a; n++; for (const f of motor.despues) f(); if (motor.mirando) miraApunta();
-    if (t - t0 > 600) { Object.assign(motor.stats, { fps: Math.round(n * 1000 / (t - t0)), ms: +(acc / Math.max(1, n)).toFixed(1), dibujos: renderer.info.render.calls, triangulos: renderer.info.render.triangles }); n = 0; acc = 0; t0 = t; } }
+    calidadCuadro(t, dt);
+    if (!motor.dirty) return; motor.dirty = false; ubicarCam(); const a = performance.now(); if (post && AJ.calidad !== 'liviana') post.dibujar(scene, cam); else renderer.render(scene, cam); acc += performance.now() - a; n++; for (const f of motor.despues) f(); if (motor.mirando) miraApunta();
+    if (t - t0 > 600) { Object.assign(motor.stats, { fps: Math.round(n * 1000 / (t - t0)), ms: +(acc / Math.max(1, n)).toFixed(1), dibujos: renderer.info.render.calls, triangulos: renderer.info.render.triangles, pr: renderer.getPixelRatio() }); n = 0; acc = 0; t0 = t; } }
   let guardado = null; try { guardado = localStorage.getItem('motor.tema'); } catch (e) {}
   { const t0 = o.tema || guardado || (matchMedia('(prefers-color-scheme: dark)').matches ? 'oscuro' : 'claro'); let h0 = null; try { h0 = localStorage.getItem('motor.hora'); } catch (e) {} if (!o.tema && HORAS[h0] && HORAS[h0].base === (t0 === 'oscuro' ? 'oscuro' : 'claro')) motor.hora = h0; motor.ponerTema(t0); }
   requestAnimationFrame(cuadro);
