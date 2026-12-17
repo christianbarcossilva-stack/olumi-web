@@ -82,7 +82,7 @@ function detalle() { const d = $('#detalle'), r = ST.filas.find(x => kDe(x) === 
     <label class="nota-ed"><span>Nota${ST.lugar ? ' en «' + esc(ST.lugar) + '»' : ''}</span><textarea id="notatxt" rows="2" maxlength="300" placeholder="Ej.: cámara del portón, cambiada en marzo">${esc(r.nota || '')}</textarea><button class="btn" data-nota>Guardar nota</button></label>
     <div class="acc">${webs.map(p => `<button class="btn" data-web="${p}">Abrir página${webs.length > 1 ? ' :' + p : ''}</button>`).join('')}${(r.puertos || []).includes(3389) && !CEL ? '<button class="btn" data-rdp>Escritorio remoto</button>' : ''}
       <button class="btn" data-copia="${esc(r.ip)}">Copiar IP</button>${r.mac ? `<button class="btn" data-copia="${esc(r.mac)}">Copiar MAC</button>${r.otra || r.tipo === 'camara' ? '' : `<button class="btn" data-wol="${esc(r.mac)}" title="Necesita Wake-on-LAN activado en la placa">Encender</button>`}` : ''}</div>`; }
-const fechaC = s => { if (!s) return ''; const d = new Date(s); return isNaN(d) ? s : d.toLocaleString('es-UY', { day: 'numeric', month: 'numeric', year: '2-digit', hour: '2-digit', minute: '2-digit' }); };
+const fechaC = s => { if (!s) return ''; const d = new Date(s); return isNaN(d) ? s : d.toLocaleString('es-UY', { day: 'numeric', month: 'numeric', year: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }); };   // la hora siempre en 24 horas
 
 async function escanear(solo) {
   if (ST.corre) { ST.corre.abort(); return; }
@@ -96,7 +96,7 @@ async function escanear(solo) {
       while ((i = buf.indexOf('\n')) >= 0) { const ln = buf.slice(0, i); buf = buf.slice(i + 1); if (!ln) continue; const o = JSON.parse(ln); cambio = true;
         if (o.t === 'inicio') ST.total = o.total; else if (o.t === 'avance') ST.hechos = o.hechos; else if (o.t === 'visto') ST.vistos.add(o.ip);
         else if (o.t === 'anuncio') ST.anuncios++;
-        else if (o.t === 'equipo') { o._nuevo = true; ST.filas.push(o); } else if (o.t === 'fin') { ST.cambios = o.cambios || null; ST.fin = `${o.encontrados} equipos en ${String(o.seg).replace('.', ',')} s · ${solo ? 'cámaras y equipos que se anuncian' : red} · ${new Date().toLocaleString('es-UY')}`; } }
+        else if (o.t === 'equipo') { o._nuevo = true; ST.filas.push(o); } else if (o.t === 'fin') { ST.cambios = o.cambios || null; ST.fin = `${o.encontrados} equipos en ${String(o.seg).replace('.', ',')} s · ${solo ? 'cámaras y equipos que se anuncian' : red} · ${new Date().toLocaleString('es-UY', { hourCycle: 'h23' })}`; } }
       if (cambio) pintar(); } }
   catch (e) { ST.fin = e.name === 'AbortError' ? 'Escaneo cortado.' : e.message; if (e.name !== 'AbortError') toast(e.message); }
   ST.corre = null; pintar(); }

@@ -14,7 +14,7 @@ const ls = { get: k => { try { return localStorage.getItem(k); } catch (e) { ret
 const sonar = n => { try { if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return; window.UTsonido && window.UTsonido.tocar(n); } catch (e) {} };
 const ico = (t, cls = '') => `<span class="ico ${cls}" style="--c:${T[t].c}"><svg class="i"><use href="#t-${t}"/></svg></span>`;
 const svg = (n, cls = '') => `<svg class="i ${cls}"><use href="#i-${n}"/></svg>`;
-const fecha = f => { const d = new Date(f); if (isNaN(d)) return ''; const hoy = new Date(); const h = d.toLocaleTimeString('es-UY', { hour: '2-digit', minute: '2-digit' });
+const fecha = f => { const d = new Date(f); if (isNaN(d)) return ''; const hoy = new Date(); const h = d.toLocaleTimeString('es-UY', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
   return d.toDateString() === hoy.toDateString() ? 'hoy a las ' + h : d.toLocaleDateString('es-UY', { day: 'numeric', month: 'numeric', year: d.getFullYear() === hoy.getFullYear() ? undefined : 'numeric' }) + ' a las ' + h; };
 const plural = (n, a, b) => n + ' ' + (n === 1 ? a : b);
 
@@ -411,7 +411,7 @@ const nombreArchivo = ext => 'escaneo-' + ((S.res && S.res.red) || 'red').replac
 function bajarBlob(b, nombre) { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = nombre; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
 const paraBajar = () => visibles().filter(e => !e.prov);
 function bajarCSV() { const L = paraBajar(); bajarBlob(new Blob([D.csv(L)], { type: 'text/csv;charset=utf-8' }), nombreArchivo('csv')); sonar('clic'); toast(`Bajada la lista: ${plural(L.length, 'equipo', 'equipos')}.`); }
-function titulo() { const r = S.res || {}; return { t: 'Escaneo de red · ' + (r.red || ''), s: [r.lugar, r.fecha ? new Date(r.fecha).toLocaleString('es-UY', { dateStyle: 'long', timeStyle: 'short' }) : '', r.n != null ? plural(r.n, 'equipo', 'equipos') : '', r.comp ? `${plural(r.comp.nuevos, 'nuevo', 'nuevos')} y ${r.comp.faltan} que ya no ${r.comp.faltan === 1 ? 'responde' : 'responden'} desde el escaneo ${fecha(r.comp.antes)}` : ''].filter(Boolean).join(' · ') }; }
+function titulo() { const r = S.res || {}; return { t: 'Escaneo de red · ' + (r.red || ''), s: [r.lugar, r.fecha ? new Date(r.fecha).toLocaleString('es-UY', { dateStyle: 'long', timeStyle: 'short', hourCycle: 'h23' }) : '', r.n != null ? plural(r.n, 'equipo', 'equipos') : '', r.comp ? `${plural(r.comp.nuevos, 'nuevo', 'nuevos')} y ${r.comp.faltan} que ya no ${r.comp.faltan === 1 ? 'responde' : 'responden'} desde el escaneo ${fecha(r.comp.antes)}` : ''].filter(Boolean).join(' · ') }; }
 // la tabla como imagen: se dibuja limpia (siempre en claro), con los íconos de cada tipo
 function bajarImagen() {
   const L = paraBajar().slice(0, 900), esc2 = L.length > 400 ? 1 : 2, W = 1480, FH = 34, CAB = 104, H = CAB + 36 + L.length * FH + 44;
