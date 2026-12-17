@@ -5,7 +5,7 @@
   "description": "Ondi by Unity Tech · app de iPhone (con widget) y Android",
   "scripts": {
     "web": "npx --yes http-server www -p 8080 -c-1 -o /ondi/app/index.html",
-    "ios:crear": "npx cap add ios --packagemanager SPM && node scripts/preparar-ios.mjs && npx cap sync ios",
+    "ios:crear": "npx cap add ios --packagemanager SPM; node scripts/preparar-ios.mjs && npx cap sync ios",
     "ios:widget": "node scripts/preparar-ios.mjs",
     "ios:numero": "node scripts/preparar-ios.mjs numero",
     "ios": "npx cap sync ios && npx cap open ios",

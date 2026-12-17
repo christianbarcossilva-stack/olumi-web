@@ -30,6 +30,7 @@ npm run ios:crear
 npm run ios
 ```
 - El primero arma todo: el proyecto, los íconos, la pantalla de arranque, los permisos en castellano, el enlace `ondi://`, el widget y el grupo compartido entre la app y el widget. Al final dice **«Listo: app uy.unitytech.ondi y widget uy.unitytech.ondi.widget»**.
+  - En el medio vas a ver un renglón rojo **«pod install - failed»**: es normal (Capacitor lo intenta aunque esta app no lo usa). Lo que importa es el **«Listo: …»** del final y que termine con **«Sync finished»**.
 - El segundo abre **Xcode**. La primera vez tarda unos minutos bajando Capacitor (se ve abajo a la izquierda, «Fetching…»).
 
 > Si `npm run ios:crear` dice que la carpeta `ios` ya existe: borrá la carpeta `ios` y corrélo de nuevo.
