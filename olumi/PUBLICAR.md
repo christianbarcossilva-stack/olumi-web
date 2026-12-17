@@ -8,6 +8,13 @@
 6. Cada publicación a clientes lleva una línea en "Novedades" (LEEME) con lo que cambió para ellos.
 7. Al pasar a clientes se actualiza `olumi/app/version.json` (versión y fecha): la página de descargas lo muestra. Después se arma la versión de iPhone y Android con el mismo número.
 
+## Cómo se pasa la beta a clientes (desde la 1.61, 17/12)
+- `python3 servidor/olumi_pase.py VERSION CACHE` (por ejemplo `python3 servidor/olumi_pase.py 1.61 57`): arma `olumi/app/` desde `olumi/beta/`. **`olumi/app/` no se edita a mano.**
+  El index es el mismo de la beta (la app se da cuenta sola por la dirección); cambian la versión que informa, la caché del `sw.js` (`olumi-app-vNN`, siempre una nueva), el `manifest`, `version.json`, y no van `demo-cliente.html` ni `avatares.html`.
+- **Llave de las tercerizadas**: `TERCERIZADAS = False` arriba de `servidor/olumi_pase.py`. Apagada hasta aplicar `servidor/supabase/tercerizadas-1.61.sql` (espera el sí de Christian). Para prenderla: aplicar el SQL, poner `True` y volver a correr el pase con caché nueva.
+- La demo con datos inventados (`olumi/beta/demo-cliente.html`, el portal como lo ve un cliente) la arma `servidor/olumi_demo.py` (el pase la arma solo). Datos en `servidor/olumi-demo/datos.json`, nunca nombres reales.
+- Después del pase: las copias para iPhone y Android con el mismo número.
+
 ## Regla de calidad (Christian, 7/11)
 - La meta es **la mejor app y el mejor software del rubro, y a la vez el más seguro**.
 - Código lo más corto y eficiente posible: nada escrito de más, nada repetido, sin líneas que sobren; si algo se puede hacer igual de bien con menos, se acorta.

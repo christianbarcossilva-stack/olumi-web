@@ -1,0 +1,88 @@
+#!/usr/bin/env python3
+"""Pase de Olumi: arma la app de los clientes (olumi/app/) a partir de la beta (olumi/beta/).
+
+Uso, desde la raíz del repositorio:  python3 servidor/olumi_pase.py VERSION CACHE      (por ejemplo: 1.61 57)
+Solo con el «sí» de Christian. olumi/app/ NO se edita a mano: se arma con este guion (y la demo con servidor/olumi_demo.py).
+
+Qué cambia de la beta a la app (el index es el mismo: la app se da cuenta sola de que es la beta por la dirección /beta/):
+- index.html: la versión que se informa (errores y «Escribirle a Unity Tech») y la llave de las tercerizadas (abajo).
+- sw.js: su propia caché (olumi-app-vNN) y borra solo las copias viejas de la app.
+- manifest.webmanifest: «Olumi» (la beta dice «Olumi · pruebas»).
+- version.json: versión, fecha y caché.
+- No van a clientes: demo-cliente.html (la demo con datos inventados) ni avatares.html (el taller de avatares).
+- El resto (oficina.html, config.js, motor/, 3d/, lib/, vendor/, i18n/, íconos) va igual; lo que la beta ya no tiene se borra de la app.
+"""
+import datetime, json, pathlib, re, shutil, sys
+
+# LLAVE de las empresas tercerizadas (Técnicos › Tercerizadas, «Mandar a», partes diarios, foto y GPS del subcontratista y sus
+# automatizaciones). Va apagada hasta que se aplique servidor/supabase/tercerizadas-1.61.sql en la base (espera el sí de Christian).
+# Para prenderla: aplicar ese SQL, poner True acá y volver a correr el pase con una caché nueva.
+TERCERIZADAS = False
+
+R = pathlib.Path(__file__).resolve().parent.parent / 'olumi'
+B, A = R / 'beta', R / 'app'
+if len(sys.argv) != 3 or not re.fullmatch(r'\d+\.\d+[a-z]?', sys.argv[1]) or not sys.argv[2].isdigit(): sys.exit(__doc__)
+VER, N = sys.argv[1], int(sys.argv[2])
+NO_VAN = {'demo-cliente.html', 'avatares.html', 'sw.js', 'manifest.webmanifest', 'version.json', 'index.html'}
+
+s = (B / 'index.html').read_text(encoding='utf8')
+def rep(a, b, n=1):
+    global s
+    if s.count(a) != n: sys.exit(f'index.html: esperaba {n} vez/veces y encontré {s.count(a)}: {a[:80]}')
+    s = s.replace(a, b)
+def sub(pat, b, n=1):
+    global s
+    s, k = re.subn(pat, b, s)
+    if k != n: sys.exit(f'index.html: esperaba {n} vez/veces y encontré {k}: {pat[:80]}')
+
+# la versión que la app informa
+sub(r"const ERR=\{n:0,v:new Map\(\),ver:'[\w.]+'", f"const ERR={{n:0,v:new Map(),ver:'{VER}'")
+sub(r"const AY=\{ver:'[\w.]+'", f"const AY={{ver:'{VER}'")
+
+# tercerizadas: con la llave apagada no se cargan sus datos, no hay pestaña ni botones, el subcontratista trabaja como antes
+# (Llegué / Terminar y su parte del día de siempre) y las dos automatizaciones de tercerizadas no aparecen. Lo demás de Operación queda.
+rep("COLS.push('tercerizadas','partes');", f"const TERCERIZADAS={'true' if TERCERIZADAS else 'false'};   // llave: la pone servidor/olumi_pase.py (apagada hasta aplicar tercerizadas-1.61.sql)\nif(TERCERIZADAS)COLS.push('tercerizadas','partes');")
+rep("const canTz=()=>isLead()&&!readonly;", "const canTz=()=>TERCERIZADAS&&isLead()&&!readonly;")
+rep("const esSub=()=>ROLE==='subcontratista';", "const esSub=()=>TERCERIZADAS&&ROLE==='subcontratista';")
+rep("['actividades','trabajos','tickets','tercerizadas','partes'].every(c=>liveCol(c).loaded)", "['actividades','trabajos','tickets',...(TERCERIZADAS?['tercerizadas','partes']:[])].every(c=>liveCol(c).loaded)")
+sub(r"\$\{(fila\('papeles',[^\n]*?\))\}\n", r"${TERCERIZADAS?\1:''}\n")
+sub(r"\$\{(fila\('parte',[^\n]*?\))\}`;", r"${TERCERIZADAS?\1:''}`;")
+rep("<h2>Por técnico, cuadrilla o tercerizada</h2>", "<h2>${TERCERIZADAS?'Por técnico, cuadrilla o tercerizada':'Por técnico o cuadrilla'}</h2>")
+
+# ninguna ruta a la beta (las pruebas de /beta/ en la dirección son de la app y quedan)
+raro = re.findall(r"""["'(`][^"'(`\s]*\bbeta/[^"'`)\s]*""", s)
+if raro: sys.exit(f'index.html: quedó una ruta a la beta: {raro[:3]}')
+
+# copia de todo lo demás (lo que la beta ya no tiene, se borra de la app)
+def copiar(src, dst):
+    for f in sorted(src.iterdir()):
+        if f.name in NO_VAN and src == B: continue
+        d = dst / f.name
+        if f.is_dir(): d.mkdir(exist_ok=True); copiar(f, d)
+        elif not d.exists() or d.read_bytes() != f.read_bytes(): shutil.copyfile(f, d)
+    for d in sorted(dst.iterdir()):
+        if dst == A and d.name in NO_VAN:
+            if d.name in ('demo-cliente.html', 'avatares.html'): d.unlink()
+            continue
+        if (src / d.name).exists(): continue
+        print('  se borra de la app (ya no está en la beta):', d.relative_to(R)); shutil.rmtree(d) if d.is_dir() else d.unlink()
+copiar(B, A)
+for f in ('oficina.html',) + tuple(str(p.relative_to(A)) for p in (A / 'motor').rglob('*.html')):
+    t = (A / f).read_text(encoding='utf8')
+    if re.search(r"""["'(`][^"'(`\s]*\.\./(?:\.\./)*olumi/beta/""", t): sys.exit(f'{f}: quedó una ruta a la beta')
+(A / 'index.html').write_text(s, encoding='utf8')
+
+sw = (B / 'sw.js').read_text(encoding='utf8')
+sw, k1 = re.subn(r"const CACHE = 'olumi-beta-v\d+'", f"const CACHE = 'olumi-app-v{N}'", sw)
+sw, k2 = re.subn(r"k\.startsWith\('olumi-beta-'\)", "k.startsWith('olumi-app-')", sw)
+if (k1, k2) != (1, 1): sys.exit('sw.js: no encontré la caché de la beta')
+sw = sw.replace('En el mismo dominio viven la Olumi oficial, Ondi y Kliva', 'En el mismo dominio viven la beta, Ondi y Kliva').replace('cada actualización de la beta les borraba', 'cada actualización de Olumi les borraba')
+(A / 'sw.js').write_text(sw, encoding='utf8')
+
+m = json.loads((B / 'manifest.webmanifest').read_text(encoding='utf8')); m.update(name='Olumi', short_name='Olumi')
+(A / 'manifest.webmanifest').write_text(json.dumps(m, ensure_ascii=False, indent=2) + '\n', encoding='utf8')
+(A / 'version.json').write_text(json.dumps({'version': VER, 'fecha': datetime.date.today().isoformat(), 'cache': f'olumi-app-v{N}'}) + '\n', encoding='utf8')
+print(f'Olumi {VER} para clientes armada desde la beta · caché olumi-app-v{N} · tercerizadas {"prendidas" if TERCERIZADAS else "apagadas"}')
+
+# la demo (olumi/beta/demo-cliente.html) se vuelve a armar con la beta de hoy
+import subprocess; subprocess.run([sys.executable, str(pathlib.Path(__file__).with_name('olumi_demo.py'))], check=True)
