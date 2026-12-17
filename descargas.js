@@ -344,7 +344,7 @@
 .utdl.utdl-claro .utdl-proc{background:rgba(16,19,23,.05);box-shadow:inset 0 0 0 1px rgba(16,19,23,.12)}.utdl.utdl-claro .utdl-proc button[aria-checked=true]{background:#fff;box-shadow:0 1px 3px rgba(16,19,23,.18)}
 @media (max-width:1100px) and (min-width:601px){.utdl .utdl-placas{gap:10px}.utdl .utdl-placa{padding:16px 14px 14px}}
 @media (max-width:600px){.utdl .utdl-placas{grid-template-columns:1fr;gap:12px}.utdl .utdl-placa{min-height:0;flex-direction:row;flex-wrap:wrap;align-items:center}.utdl .utdl-nom{flex:1 1 0;min-width:0}.utdl .utdl-acc{width:100%}}
-@media (prefers-reduced-motion:reduce){.utdl .utdl-placa{transform:none!important;transition:none}}
+@media (prefers-reduced-motion:reduce){.utdl .utdl-placa{transform:translateZ(0)!important;transition:none}}   /* con none, Chrome deja el vidrio encima del botón */
 
 `;
 
@@ -466,7 +466,7 @@
     const v = e.target.closest && e.target.closest('[data-dl-var]');
     if (v) { const pl = v.closest('.utdl-placa'), a = pl.querySelector('.utdl-acc a'), mb = pl.querySelector('.utdl-mb'), u = v.dataset.dlVar;
       v.parentNode.querySelectorAll('button').forEach(o => o.setAttribute('aria-checked', o === v)); a.href = u; if (a.hasAttribute('download')) a.download = nombreArchivo(u); if (mb && v.dataset.mb) mb.textContent = v.dataset.mb; return; }
-    const t = e.target.closest && e.target.closest('[data-dl-mandar],[data-dl-todo],[data-dl-copiar]'); if (!t) return;
+    const t = e.target.closest && e.target.closest('[data-dl-mandar],button[data-dl-todo],[data-dl-copiar]'); if (!t) return;
     const el = t.closest('.utdl'); if (!el) return;
     if (t.hasAttribute('data-dl-mandar')) mandar(el, t);
     else if (t.hasAttribute('data-dl-todo')) { el.dataset.dlTodo = '1'; pintar(el); }
