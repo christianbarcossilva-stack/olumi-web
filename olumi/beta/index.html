@@ -4631,7 +4631,7 @@ function qbList(){const bs=qbNorm(QE);return`<div id="qbloques">${bs.map((b,i)=>
 const qbHtml=(como)=>qbList()+`<div class="actions"><button type="button" class="btn" data-qp="qbadd">+ Bloque de texto</button>${como?'<button type="button" class="btn ghost" data-qp="tplcomo">Guardar como plantilla</button>':''}</div>
   ${como?'<div class="qtplcomo" id="qtplcomo" hidden><input type="text" id="qtplcomo_n" placeholder="Nombre de la plantilla (ej.: Servicios)" aria-label="Nombre de la plantilla"><button type="button" class="btn pri" data-qp="tplcomook">Guardar plantilla</button></div>':''}`;
 function qfHtml(){const f=QE.firma;return`<div id="qfirma">${f&&(f.img||f.nombre)?`<div class="qf">${f.img?`<img src="${esc(f.img)}" alt="Firma">`:'<span class="muted">Sin imagen de la firma</span>'}
-  <input type="text" data-qf="nombre" value="${esc(f.nombre||'')}" placeholder="Debajo de la firma (ej.: Ing. Giancarlo Federico)" aria-label="Nombre debajo de la firma"></div>
+  <input type="text" data-qf="nombre" value="${esc(f.nombre||'')}" placeholder="Debajo de la firma (ej.: Ing. Ana Pérez)" aria-label="Nombre debajo de la firma"></div>
   <div class="actions"><label class="btn">${f.img?'Cambiar la imagen':'Subir la imagen de la firma'}<input type="file" accept="image/*" data-qfimg hidden></label><button type="button" class="btn ghost" data-qp="qfdel">Quitar la firma</button></div>`
   :`<p class="muted" style="margin:0">Sin firma.</p><div class="actions"><label class="btn">Agregar una firma<input type="file" accept="image/*" data-qfimg hidden></label></div>`}</div>`}
 // la parte de abajo del presupuesto (y de la plantilla): bloques de texto y firma
