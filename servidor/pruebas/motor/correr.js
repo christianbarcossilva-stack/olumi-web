@@ -9,7 +9,7 @@ const TIPOS = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/cs
 const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]); let f = u.startsWith('/_p/') ? path.join(AQUI, u.slice(4)) : path.join(RAIZ, u);
   if (!f.startsWith(RAIZ)) { r.writeHead(403); return r.end(); } if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');
   fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': TIPOS[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-store' }); r.end(d); }); });
-const PARTES = process.argv.slice(2).length ? process.argv.slice(2) : ['2d', 'relevar', 'inspector', 'conectar', 'copiar', 'muebles', 'ambientes', 'techos', 'pdf', 'planta2d', 'paseo', 'prefs', 'pedir', 'presencia', 'herr'];
+const PARTES = process.argv.slice(2).length ? process.argv.slice(2) : ['2d', 'relevar', 'inspector', 'conectar', 'copiar', 'muebles', 'ambientes', 'techos', 'pdf', 'planta2d', 'paseo', 'prefs', 'pedir', 'presencia', 'herr', 'autos'];
 const R = []; const ok = (nom, bien, det = '') => { R.push([bien, nom, det]); console.log((bien ? 'PASA ' : 'FALLA') + '  ' + nom + (det ? '  · ' + det : '')); };
 
 async function pagina(b, W, H, errs, tactil) {
@@ -304,6 +304,24 @@ async function parteTechos(b, base) {
   await p.waitForTimeout(2500); await p.screenshot({ path: path.join(FOTOS, 'techos.png') });
   ok('Techos · sin errores', !errs.length, errs.slice(0, 2).join(' | ')); await p.close(); }
 
+// vehículos (17/12, «que se vean más reales, como Tesla»): pintura con barniz, vidrio que espeja, sombra de apoyo, luces que siguen a la hora y camión con vidrios y luces propios
+async function parteAutos(b, base) {
+  const errs = [], p = await pagina(b, 1440, 900, errs), fr = await maqueta(p, `${base}/_p/host.html`); await p.waitForTimeout(2500);
+  const r = await fr.evaluate(async () => { const M = window.__maqueta, E = M.E, esperar = ms => new Promise(r => setTimeout(r, ms));
+    E.piezas.push({ id: 'aVan', t: 'vehiculo', modelo: 'fiorino', color: '#f2f4f5', luces: true, x: 60, z: 0, r: 0 }, { id: 'aCam', t: 'camion', carga: '#c2415b', cabina: '#2f6fd6', x: 60, z: 20, r: 0 }); M.armarTodo();
+    let mats = {}; for (let i = 0; i < 60 && !mats.pintura; i++) { await esperar(250); mats = {}; M.objs.get('aVan').traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) mats[m.name || m.type] = m; }); }
+    const faro = () => mats.faro ? +mats.faro.color.r.toFixed(2) : -1, sombra = []; M.objs.get('aVan').traverse(o => { if (o.isMesh && o.userData.noPica && o.material.transparent && o.material.map) sombra.push(o); });
+    M.motor.ponerHora('dia'); await esperar(400); const fDia = faro(); M.motor.ponerHora('noche'); await esperar(1500); mats = {}; M.objs.get('aVan').traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) mats[m.name || m.type] = m; }); const fNoche = faro();
+    const cam = {}; M.objs.get('aCam').traverse(o => { if (o.isMesh) cam[o.material.name || o.material.type] = (cam[o.material.name || o.material.type] || 0) + 1; });
+    M.motor.ponerHora('dia'); M.motor.ir && M.motor.ir({ tx: 60, tz: 8, d: 26, pitch: 0.45, yaw: 0.7 }, 0);
+    return { pintura: mats.pintura ? [mats.pintura.type, mats.pintura.clearcoat] : null, vidrio: mats.vidrio ? mats.vidrio.type : null, sombra: sombra.length, fDia, fNoche, cam }; });
+  ok('Vehículos · la pintura lleva barniz y el vidrio espeja (materiales físicos)', r.pintura && r.pintura[0] === 'MeshPhysicalMaterial' && r.pintura[1] > 0.5 && r.vidrio === 'MeshPhysicalMaterial', JSON.stringify(r));
+  ok('Vehículos · tienen sombra de apoyo', r.sombra >= 1, 'sombras: ' + r.sombra);
+  ok('Vehículos · con las luces prendidas, de noche los faros brillan más que de día', r.fDia > 0 && r.fNoche > r.fDia, `día ${r.fDia} · noche ${r.fNoche}`);
+  ok('Vehículos · el camión tiene vidrios y luces propios', r.cam.vidrio >= 1 && (r.cam.lucesA >= 1 || r.cam.luces >= 1), JSON.stringify(r.cam));
+  await p.waitForTimeout(2500); await p.screenshot({ path: path.join(FOTOS, 'autos.png') });
+  ok('Vehículos · sin errores', !errs.length, errs.slice(0, 2).join(' | ')); await p.close(); }
+
 // plano en PDF: se lee la primera página con pdf.js y queda como plano de la planta (antes pedía pasarlo a imagen)
 async function partePlanoPdf(b, base) {
   const errs = [], p = await pagina(b, 1440, 900, errs), fr = await maqueta(p, `${base}/_p/host.html`); await p.waitForTimeout(3000);
@@ -527,7 +545,7 @@ async function partePaseo(b, base) {
 
 (async () => { await new Promise(r => srv.listen(0, '127.0.0.1', r)); const base = 'http://127.0.0.1:' + srv.address().port, t0 = Date.now();
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
-  try { if (PARTES.includes('2d')) await parte2d(b, base); if (PARTES.includes('prefs')) await partePrefs(b, base); if (PARTES.includes('pedir')) await partePedir(b, base); if (PARTES.includes('presencia')) await partePresencia(b, base); if (PARTES.includes('relevar')) await parteRelevar(b, base); if (PARTES.includes('inspector')) await parteInspector(b, base); if (PARTES.includes('conectar')) await parteConectar(b, base); if (PARTES.includes('copiar')) await parteCopiar(b, base); if (PARTES.includes('muebles')) await parteMuebles(b, base); if (PARTES.includes('ambientes')) await parteAmbientes(b, base); if (PARTES.includes('techos')) await parteTechos(b, base); if (PARTES.includes('pdf')) await partePlanoPdf(b, base); if (PARTES.includes('planta2d')) await partePlanta2d(b, base); if (PARTES.includes('paseo')) await partePaseo(b, base); if (PARTES.includes('herr')) await parteHerr(b, base); }
+  try { if (PARTES.includes('2d')) await parte2d(b, base); if (PARTES.includes('prefs')) await partePrefs(b, base); if (PARTES.includes('pedir')) await partePedir(b, base); if (PARTES.includes('presencia')) await partePresencia(b, base); if (PARTES.includes('relevar')) await parteRelevar(b, base); if (PARTES.includes('inspector')) await parteInspector(b, base); if (PARTES.includes('conectar')) await parteConectar(b, base); if (PARTES.includes('copiar')) await parteCopiar(b, base); if (PARTES.includes('muebles')) await parteMuebles(b, base); if (PARTES.includes('ambientes')) await parteAmbientes(b, base); if (PARTES.includes('techos')) await parteTechos(b, base); if (PARTES.includes('pdf')) await partePlanoPdf(b, base); if (PARTES.includes('planta2d')) await partePlanta2d(b, base); if (PARTES.includes('paseo')) await partePaseo(b, base); if (PARTES.includes('herr')) await parteHerr(b, base); if (PARTES.includes('autos')) await parteAutos(b, base); }
   catch (e) { ok('La prueba terminó sin romperse', false, String(e).slice(0, 300)); }
   await b.close(); srv.close(); const mal = R.filter(x => !x[0]).length;
   console.log(`\n${R.length - mal} de ${R.length} pasan · ${Math.round((Date.now() - t0) / 1000)} s · capturas en ${FOTOS}`); process.exit(mal ? 1 : 0); })();

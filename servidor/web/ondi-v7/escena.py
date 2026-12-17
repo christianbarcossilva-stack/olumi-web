@@ -55,11 +55,12 @@ for i in range(4):
     add('chasis', nombre='Semirremolque', x=-30 + i * 4.2, z=54, r=PI / 2, id=f'sem{i}')
 add('camion', nombre='Camión', carga='#c2415b', x=-12, z=38, r=PI / 2, id='cam1')
 add('camion', nombre='Camión', carga='#2f6fd6', x=30, z=46, r=0, id='cam2')
-add('vehiculo', nombre='Auto', modelo='suv', color='#c9ced2', x=-31, z=-24, r=PI / 2, id='aut1')
-add('vehiculo', nombre='Auto', modelo='toro', color='#2f5da8', x=-23, z=-24, r=PI / 2, id='aut2')
+# los dos autos sueltos van en los dos lugares que el estacionamiento deja libres (el 1.º y el 3.º): antes quedaban encimados con autos del estacionamiento
+add('vehiculo', nombre='Auto', modelo='suv', color='#c9ced2', x=-35.1, z=-24, r=PI / 2, id='aut1')
+add('vehiculo', nombre='Auto', modelo='toro', color='#2f5da8', x=-29.9, z=-24, r=-PI / 2, id='aut2')
 add('persona', nombre='Guardia', modelo='tec-h-epp', x=11.6, z=-46.5, r=PI, id='guardia')
 # el furgón de la instaladora: arranca lejos por la ruta (la historia lo trae)
-add('vehiculo', nombre='Furgón de la instaladora', modelo='fiorino', color='#f2f4f5', x=-180, z=-80.5, r=0, id='van')
+add('vehiculo', nombre='Furgón de la instaladora', modelo='fiorino', color='#f2f4f5', luces=True, x=-180, z=-80.5, r=0, id='van')
 add('persona', nombre='Martín · técnico', modelo='tec-h-epp', cartel=False, x=11.5, z=-21, r=PI, id='tec')
 esc = {'v': 1, 'nombre': 'Parque Logístico Norte', 'inicio': {'tx': 0, 'tz': 4, 'yaw': .72, 'pitch': .78, 'd': 230}, 'piezas': P}
 out = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'motor', 'escenas', 'ondi-web.json')
