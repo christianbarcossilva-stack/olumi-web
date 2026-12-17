@@ -14618,7 +14618,7 @@ async function pdfReclamo(t,o){const S=infCfg().reclamo,ver=o.ver,l=infJobs(t),c
 const INFD={};
 const infPuedeInt=()=>!readonly&&!PORTAL()&&(isLead()||ROLE==='administracion');
 function infAbrir(kind,id){const t=kind==='tk'?infTk(id):kind==='trab'&&D.trabajos[id]?infTk(D.trabajos[id].ticketId):null;
-  Object.assign(INFD,{kind,id,tipo:kind==='pry'?'avance':infEsRec(t)&&kind==='tk'?'reclamo':'servicio',ver:'cliente',desde:addDays(today(),-7),hasta:today()});infPinta()}
+  Object.assign(INFD,{kind,id,tipo:kind==='pry'?'avance':infEsRec(t)&&kind==='tk'?'reclamo':'servicio',ver:'cliente',desde:addDays(today(),-7),hasta:today()});infPinta();requestAnimationFrame(()=>{const b=document.querySelector('#infDlg [data-inf="pdf"]');if(b)b.focus({preventScroll:true})})}
 function infCerrar(){const w=document.getElementById('infDlg');if(w)w.remove()}
 function infPinta(){let w=document.getElementById('infDlg');if(!w){w=document.createElement('div');w.className='sigwrap po-dlg inf-dlg';w.id='infDlg';document.body.append(w)}
   const K=INFD.kind,x=K==='pry'?D.proyectos[INFD.id]:K==='tk'?D.tickets[INFD.id]:D.trabajos[INFD.id];if(!x){infCerrar();return}
@@ -14663,7 +14663,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
   if(pdfTactil()){try{await navigator.share({files:[new File([r.u8],nombre+'.pdf',{type:'application/pdf'})],title:m.asunto,text:m.texto});infCerrar()}catch(x){if(!(x&&x.name==='AbortError'))toast('El teléfono no dejó compartir. Probá «Descargar PDF».')}return}
   await savePdf(nombre,r.u8);infCerrar();
   if(k==='wa'){const u=waTexto(m.tel,m.texto);if(w0)w0.location=u;else window.open(u,'_blank','noopener');toast('Mensaje listo en WhatsApp: adjuntá el PDF que se bajó y mandalo vos.')}
-  else{location.href=`mailto:${encodeURIComponent(m.mail)}?subject=${encodeURIComponent(m.asunto)}&body=${encodeURIComponent(m.texto)}`;toast(m.mail?'Correo listo: adjuntá el PDF que se bajó y mandalo vos.':'Correo listo sin destinatario: el cliente no tiene correo cargado.')}},true);
+  else{const a=document.createElement('a');a.href=`mailto:${encodeURIComponent(m.mail)}?subject=${encodeURIComponent(m.asunto)}&body=${encodeURIComponent(m.texto)}`;document.body.append(a);a.click();a.remove();toast(m.mail?'Correo listo: adjuntá el PDF que se bajó y mandalo vos.':'Correo listo sin destinatario: el cliente no tiene correo cargado.')}},true);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('infDlg')){e.stopPropagation();infCerrar()}},true);
 /* ---------- dónde está el botón: uno solo por ficha ---------- */
 {const _o=obrasAct;obrasAct=async function(k,el,arg){
