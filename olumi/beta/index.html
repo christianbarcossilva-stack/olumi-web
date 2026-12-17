@@ -1805,12 +1805,12 @@ var OLUMI_IDIOMAS=[['es','Español'],['en','English'],['pt','Português'],['fr',
     if(n.tagName==='INPUT'&&(n.type==='button'||n.type==='submit')&&n.value){const t=traduce(n.value);if(t!=null)n.value=t}
     const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT);let x;while((x=w.nextNode())){if(x.nodeType===3)nodo(x);else for(const a of ATR){const v=x.getAttribute(a);if(v&&x['__i18n'+a]!==v){const t=traduce(v);if(t!=null){x['__i18n'+a]=t;x.setAttribute(a,t)}}}}}
   let cola=new Set(),prog=0;const pasar=()=>{prog=0;const l=[...cola];cola.clear();l.forEach(nodo)};
-  const obs=new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')cola.add(m.target);else m.addedNodes.forEach(x=>cola.add(x))}pasar()});
+  const obs=new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData'||m.type==='attributes')cola.add(m.target);else m.addedNodes.forEach(x=>cola.add(x))}pasar()});
   async function cargar(){if(L==='es')return;let txt=null;const K='olumi.i18n.'+L;
     try{const r=await fetch('i18n/'+L+'.json',{cache:'no-cache'});if(r.ok){txt=await r.text();try{localStorage.setItem(K,txt)}catch(_){}}}catch(_){}
     if(!txt)try{txt=localStorage.getItem(K)}catch(_){}
     if(!txt)return;try{const j=JSON.parse(txt);DIC=j.t||j;PAT=(j.p||[]).map(([a,b])=>[new RegExp(a),b])}catch(e){return}
-    nodo(document.body);obs.observe(document.body,{childList:true,subtree:true,characterData:true})}
+    nodo(document.body);obs.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:ATR})}   // también title/placeholder/aria-label que se cambian después (la ✕ de las fichas)
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',cargar);else cargar();
   window.olumiCambiarIdioma=k=>{try{localStorage.setItem('olumi.idioma',k)}catch(_){}location.reload()};
   // panel propio en Ajustes → Apariencia: título en el idioma actual y cada idioma con su propio nombre (así lo encuentra quien no lee español)

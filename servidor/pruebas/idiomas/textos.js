@@ -32,8 +32,8 @@ const ent = s => s.replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/
 function ruido(t) {                       // código, clases, selectores, direcciones: no son textos que se ven
   if (!t || t.length < 2 || !HAY.test(t)) return true;
   if (/^[\w$.#:%-]+$/.test(t) && !/^[A-ZÁÉÍÓÚ]/.test(t) && !ES.test(t)) return true;
-  if (/^[A-Z_]{5,}$/.test(t) || /^[\w-]+:|[{};]\s*$|^\.|=>|\(\)|^#[\da-f]{3,8}$|^\d+(px|%|em|rem)|^\w+=/i.test(t)) return true;
-  if (/^(https?:|mailto:|data:|blob:|image\/|application\/|\(prefers|\[|#\w)|\[data-|^[a-z]{2}-[A-Z]{2}$|^M[\d.{]|^(var|url|translate\w*|cubic-bezier|rgba?)\(|^[\w-]+="|\s[\w-]+="/.test(t)) return true;
+  if (/^[A-Z_]{5,}$/.test(t) || /^[a-z-]+:|[{};]\s*$|^\.[\w-]|=>|\(\)|^#[\da-f]{3,8}$|^\d+(px|%|em|rem)|^\w+=/i.test(t)) return true;
+  if (/^(https?:|mailto:|data:|blob:|image\/|application\/|\(prefers|\[|#\w)|\[data-|^[a-z]{2}-[A-Z]{2}$|^M[\d.{]|\[\w+=|\.(csv|pdf|png|jpe?g|json|html?)$|^T\d|^(var|url|translate\w*|cubic-bezier|rgba?)\(|^[\w-]+="|\s[\w-]+="/.test(t)) return true;
   const w = t.split(' '); return w.every(x => /^[a-z][\w-]*$/.test(x)) && w.some(x => /[-_]/.test(x)) && !ES.test(t);
 }
 const ATR = /\b(?:title|placeholder|aria-label)=(["'])([^"']*?)\1/g;
@@ -45,7 +45,7 @@ function textos(s) {                      // los textos de un pedazo de HTML, co
 function cargar(l) { const j = JSON.parse(fs.readFileSync(path.join(DIR, l + '.json'), 'utf8')); return { t: j.t || j, p: (j.p || []).map(([a, b]) => [new RegExp(a), b]) }; }
 function traduce(D, s) { const k = norm(s); if (D.t[k] != null) return true;
   if (/\d/.test(k) && D.t[k.replace(/\d+(?:[.,]\d+)*/g, '{n}')] != null) return true;
-  if (k.includes(' · ') && k.split(' · ').some(p => traduce(D, p))) return k.split(' · ').every(p => traduce(D, p) || RELLENO.has(p) || !ES.test(p));
+  if (k.includes(' · ') && k.split(' · ').some(p => traduce(D, p))) return k.split(' · ').every(p => traduce(D, p) || RELLENO.has(p) || !/[A-Za-zÁÉÍÓÚáéíóúñ]/.test(p));
   return D.p.some(([re]) => re.test(k)); }
 // ---------- sacar textos del código ----------
 const X = '\u0001', RELLENO = new Set(['7', '12:30', 'Fibra Sur SRL', 'hace 3 h']), GEN = ['', '7', '12:30', 'Fibra Sur SRL', 'hace 3 h'];
@@ -90,13 +90,14 @@ const D = Object.fromEntries(idiomas.map(l => [l, cargar(l)]));
 const filas = [];
 for (const [t, o] of sueltos) { const faltan = idiomas.filter(l => !traduce(D[l], t)); if (faltan.length) filas.push({ texto: t, linea: o.linea, pdf: o.pdf, variable: false, faltan }); }
 for (const a of armados) {
+  if (!textos(a.tpl.split(X).join(' ')).length || !textos(a.tpl.split(X).join('7')).length) continue;   // solo variables, o un id, una clase o un archivo armados
   // combinaciones de valores (hasta 400); alcanza con que una se traduzca entera
   const combos = GEN.map(g => a.tpl.split(X).join(g)); const idx = a.cand.map(() => 0);   // primero, todas con el mismo valor
   for (let k = 0; k < 400; k++) { combos.push(a.tpl.split(X).map((p, i) => i ? a.cand[i - 1][idx[i - 1]] + p : p).join(''));
     let i = 0; while (i < idx.length && ++idx[i] >= a.cand[i].length) idx[i++] = 0; if (i === idx.length) break; }
   const faltan = [], resto = {};
   for (const l of idiomas) {
-    let mejor = null; for (const c of combos) { const f = textos(c).filter(t => !RELLENO.has(t) && !traduce(D[l], t)); if (!f.length) { mejor = null; break; } if (!mejor || f.length < mejor.length) mejor = f; }
+    let mejor = null, alguno = false; for (const c of combos) { const tx = textos(c); if (!tx.length) continue; alguno = true; const f = tx.filter(t => !RELLENO.has(t) && !traduce(D[l], t)); if (!f.length) { mejor = null; break; } if (!mejor || f.length < mejor.length) mejor = f; }
     if (mejor) { faltan.push(l); resto[l] = mejor; }
   }
   if (faltan.length) filas.push({ texto: textos(a.tpl.split(X).join('{…}')).join(' ┆ ') || a.tpl.split(X).join('{…}'), linea: a.linea, pdf: a.pdf, variable: true, faltan, ejemplo: resto[faltan[0]] });
