@@ -8,7 +8,7 @@
 // En la compu se maneja como un juego: al entrar se toma el mouse (mover el mouse mira, sin arrastrar) y la mira del centro apunta. Espacio salta
 // (se puede subir a lo bajo: un escritorio, un cantero) y dos veces seguidas pasa al vuelo o vuelve. Esc suelta el mouse; un clic en la maqueta lo retoma.
 // No atraviesa nada: cajas de lo que ocupa lugar y tramos macizos de las paredes (userData.segs, que valen aunque la pieza esté girada).
-import { THREE } from './nucleo.js?v=27';
+import { THREE } from './nucleo.js?v=28';
 
 export function recorrer(M) {
   const { motor, mundo, objs, TIPOS } = M, C = motor.C, $ = s => document.querySelector(s);
@@ -155,13 +155,13 @@ export function recorrer(M) {
     mundo.traverse(m => { if (m.userData.cableOculto) m.visible = !on; });   // a pie no se ven los cables del piso técnico ni los de arriba del cielorraso
     document.body.classList.toggle('paseando', on); document.body.classList.toggle('tactil', !!motor.tactil || matchMedia('(pointer: coarse)').matches); R.joy = { x: 0, y: 0 }; R.k = {}; R.ruta = null; marca.visible = false; joyKnob();
     if (!on) { $('#musarb').hidden = true; if (R.g) mundo.remove(R.g); R.g = R.ob = null; R.vuelo = false; adentro(null); if (M.pieEn) M.pieEn(0, 0, 0, true); R.afuera = null; R.y = 0; motor.piso = 0; R.ojos = false; Object.assign(C, R.antes.lim); C.ty = 0; R.incl = R.cerca = null; $('#musar').hidden = true; motor.ir(R.antes.cam, 0.6); M.alSalir && M.alSalir(); return; }
-    R.antes = { cam: { tx: C.tx, tz: C.tz, d: Math.max(30, C.d), pitch: Math.max(0.3, C.pitch) }, lim: { min: C.min, max: C.max, pmin: C.pmin } }; Object.assign(C, { min: 0.05, max: 60, pmin: PM3 });
+    R.antes = { cam: { tx: C.tx, tz: C.tz, d: Math.max(30, C.d), pitch: Math.max(0.3, C.pitch) }, lim: { min: C.min, max: C.max, pmin: C.pmin } }; Object.assign(C, { min: 0.05, max: 16, pmin: PM3 });
     R.y = 0; R.vx = R.vz = 0; R.vy = 0; R.ojos = false; R.vuelo = false; R.dist = motor.mirando || puedeMira() ? 4.2 : 7; obstaculos(); vistaTxt(); ayudaTxt(); [R.x, R.z] = libre(donde ? donde[0] : C.tx, donde ? donde[1] : C.tz); R.rumbo = C.yaw + Math.PI; R.puesta = null; motor.ir({ tx: R.x, tz: R.z, d: R.dist, pitch: 0.36 }, 0.7); R.viaje = 0.75;
     const g = new THREE.Group(); g.position.set(R.x, 0, R.z); mundo.add(g); R.g = g; ayuda(true); R.ob = await M.avatar(g); motor.dirty = true; }
   // por los ojos (V): la cámara va a la cabeza y el muñeco no se dibuja
   function ojos(on) { if (!R.on) return; if (on && !R.ojos) R.tercera = Math.max(2.5, R.dist); R.dist = on ? 0.05 : R.tercera || 7; }
   // vuelo: la cámara se suelta del muñeco y vuela sin chocar; al salir, el muñeco baja donde quedó
-  function vuelo(on, vuelve) { if (!R.on || on === !!R.vuelo) return; R.vuelo = on; R.vy = 0; if (on) { R.deOjos = R.ojos; if (!R.ojos) R.tercera = Math.max(2.5, R.dist); R.fx = R.x; R.fz = R.z; R.fy = R.y + 1.62; R.ruta = null; marca.visible = false; C.pmin = -1.2; }
+  function vuelo(on, vuelve) { if (!R.on || on === !!R.vuelo) return; R.vuelo = on; R.vy = 0; if (on) { R.deOjos = R.ojos; if (!R.ojos) R.tercera = Math.max(2.5, R.dist); R.fx = R.x; R.fz = R.z; R.fy = R.y + 1.62; R.vueloT = 0.45; R.ruta = null; marca.visible = false; C.pmin = -1.2; }
     else { [R.x, R.z] = libre(R.fx, R.fz); R.y = alturaEn(R.x, R.z, Math.max(0, R.fy - 1.6)); R.vx = R.vz = 0; const aOjos = vuelve && R.deOjos; R.dist = aOjos ? 0.05 : R.tercera || 7; R.ojos = !!aOjos; C.pmin = aOjos ? -1.2 : PM3; if (!aOjos && C.pitch < 0.2) C.pitch = 0.36; R.viaje = 0; R.puesta = null; } vistaTxt(); motor.dirty = true; }
   // V pasa de tercera persona a los ojos, de los ojos al vuelo y vuelve
   function vista() { if (R.vuelo) vuelo(false); else if (R.ojos || R.dist < 0.9) { vuelo(true); } else ojos(true); vistaTxt(); }
@@ -205,25 +205,29 @@ export function recorrer(M) {
     if (R.viaje > 0) R.viaje -= dt; else if (R.puesta != null && Math.abs(C.d - R.puesta) > 1e-4) R.dist = Math.min(C.max, Math.max(C.min, C.d));
     const giro = (K.arrowleft ? 1 : 0) - (K.arrowright ? 1 : 0); if (giro) C.yaw += giro * dt * 1.9;
     if (R.vuelo) { const f = (K.w || K.arrowup ? 1 : 0) - (K.s || K.arrowdown ? 1 : 0) - J.y, l = (K.d ? 1 : 0) - (K.a ? 1 : 0) + J.x, sube = (K.e || K[' '] ? 1 : 0) - (K.q ? 1 : 0), v = (K.shift ? 26 : 9) * Math.max(0.5, Math.min(4, R.fy / 6)), fx = -Math.sin(C.yaw), fz = -Math.cos(C.yaw);
-      R.fx += (fx * f - fz * l) * v * dt; R.fz += (fz * f + fx * l) * v * dt; R.fy = Math.min(400, Math.max(0.5, R.fy + sube * v * 0.7 * dt)); C.tx = R.fx; C.tz = R.fz; C.ty = R.fy; C.d = 0.05; R.puesta = C.d;
+      R.fx += (fx * f - fz * l) * v * dt; R.fz += (fz * f + fx * l) * v * dt; R.fy = Math.min(400, Math.max(0.5, R.fy + sube * v * 0.7 * dt)); const kv = R.vueloT > 0 ? Math.min(1, dt * 9) : 1; R.vueloT = Math.max(0, (R.vueloT || 0) - dt); C.tx += (R.fx - C.tx) * kv; C.tz += (R.fz - C.tz) * kv; C.ty = (C.ty || 0) + (R.fy - (C.ty || 0)) * kv; C.d += (0.05 - C.d) * kv; R.puesta = C.d;   /* (16/12) al entrar al vuelo la cámara llega suave (0,4 s) */
       R.g.visible = true; R.g.position.set(R.x, R.y, R.z); adentro(null); if (M.pieEn) M.pieEn(0, 0, 0, true); if (R.ob) { M.AVM().avPose(R.ob, 'idle', dt, { x: R.x, y: R.z, t: t / 1000 }); R.ob.sync(); } return true; }
     let f = (K.w || K.arrowup ? 1 : 0) - (K.s || K.arrowdown ? 1 : 0) - J.y, l = (K.d ? 1 : 0) - (K.a ? 1 : 0) + J.x, corre = K.shift || Math.hypot(J.x, J.y) > 0.92, tx = 0, tz = 0;
     if (f || l) { const fx = -Math.sin(C.yaw), fz = -Math.cos(C.yaw), m = Math.max(1, Math.hypot(f, l)); tx = (fx * f - fz * l) / m; tz = (fz * f + fx * l) / m; }
     else if (R.ruta && R.ruta.length) { const [px, pz] = R.ruta[0], d = Math.hypot(px - R.x, pz - R.z); if (d < 0.25) { R.ruta.shift(); if (!R.ruta.length) { R.ruta = null; marca.visible = false; } } else { tx = (px - R.x) / d; tz = (pz - R.z) / d; let resto = d; for (let i = 1; i < R.ruta.length; i++) resto += Math.hypot(R.ruta[i][0] - R.ruta[i - 1][0], R.ruta[i][1] - R.ruta[i - 1][1]); corre = resto > 14; if (resto < 1.2) { tx *= 0.6; tz *= 0.6; } } }
-    const vel = corre ? CORRE : CAMINA, k = Math.min(1, dt * (tx || tz ? 9 : 12)); R.vx += (tx * vel - R.vx) * k; R.vz += (tz * vel - R.vz) * k; const v = Math.hypot(R.vx, R.vz);
+    // (16/12) si el rumbo pedido queda muy de costado o atrás, primero gira el cuerpo y después acelera (antes salía caminando de costado, como patinando)
+    let vel = corre ? CORRE : CAMINA; if (tx || tz) { let dg = Math.atan2(tx, tz) - R.rumbo; dg = Math.atan2(Math.sin(dg), Math.cos(dg)); vel *= 0.35 + 0.65 * Math.max(0, Math.cos(dg)) ** 0.7; }
+    const k = Math.min(1, dt * (tx || tz ? 9 : 12)); R.vx += (tx * vel - R.vx) * k; R.vz += (tz * vel - R.vz) * k; const v = Math.hypot(R.vx, R.vz);
     if (v > 0.02) { const nx = R.x + R.vx * dt, nz = R.z + R.vz * dt, x0 = R.x, z0 = R.z;
       const dentro = choca(R.x, R.z), sal = dentro ? salida(R.x, R.z) : null;
       if (sal) { R.x += (sal[0] - R.x) * Math.min(1, dt * 10); R.z += (sal[1] - R.z) * Math.min(1, dt * 10); }   // quedó adentro de algo (una puerta que se cerró, un mueble que llegó): sale para el lado libre más cercano, no lo atraviesa
       else if (dentro || !choca(nx, nz)) { R.x = nx; R.z = nz; }
       else if (desliza(v * dt)) {}   // contra una pared o un mueble: sigue a lo largo, como en los juegos
+      else if (Math.abs(R.vx) > 0.05 && !choca(nx, R.z)) { R.x = nx; R.vz *= 0.3; }   // (16/12) en una esquina: sigue por el eje que queda libre en vez de quedarse trabado
+      else if (Math.abs(R.vz) > 0.05 && !choca(R.x, nz)) { R.z = nz; R.vx *= 0.3; }
       else { const pu = R.puerta && M.puertaAbierta(R.puerta) ? R.puerta : null, dd = pu ? Math.hypot(pu.x - R.x, pu.z - R.z) : 9;
         if (dd > 0.04 && dd < 1.4) { const sx = R.x + (pu.x - R.x) / dd * v * dt, sz = R.z + (pu.z - R.z) / dd * v * dt; if (!choca(sx, sz)) { R.x = sx; R.z = sz; } else R.vx = R.vz = 0; } else R.vx = R.vz = 0; }
       if (R.ruta) { R.trabado = Math.hypot(R.x - x0, R.z - z0) < vel * dt * 0.2 ? (R.trabado || 0) + dt : 0; if (R.trabado > 0.7) { R.ruta = null; marca.visible = false; } }
-      const r = Math.atan2(R.vx, R.vz); let d = r - R.rumbo; d = Math.atan2(Math.sin(d), Math.cos(d)); R.rumbo += d * Math.min(1, dt * 10); } else R.vx = R.vz = 0;
+      const r = Math.atan2(tx || tz ? tx : R.vx, tx || tz ? tz : R.vz); let d = r - R.rumbo; d = Math.atan2(Math.sin(d), Math.cos(d)); R.rumbo += Math.sign(d) * Math.min(Math.abs(d), Math.max(Math.abs(d) * dt * 8, dt * 2.2)); } else R.vx = R.vz = 0;   // gira suave hacia donde quiere ir (de a poco, sin pasarse)
     empujarSillas();
     const yo = Math.max(alturaEn(R.x, R.z, R.y), sobre(R.x, R.z, R.y)); if (!K[' ']) R.saltado = 0; else if (!R.saltado && !R.vy && R.y - yo < 0.06) { R.vy = SALTO; R.saltado = 1; }
     if (R.vy || R.y > yo + 0.5) { R.vy = (R.vy || 0) - PESO * dt; R.y += R.vy * dt; if (R.y <= yo) { R.y = yo; R.vy = 0; } }   // en el aire: sube y cae con su peso
-    else { R.y += (yo - R.y) * Math.min(1, dt * 14); if (Math.abs(yo - R.y) < 0.004) R.y = yo; }
+    else { const dy = yo - R.y; if (dy > 0) R.y += Math.min(dy, Math.max(1.1, Math.min(3.2, dy * 9)) * dt); else R.y += dy * Math.min(1, dt * 11); if (Math.abs(yo - R.y) < 0.004) R.y = yo; }   // (16/12) un escalón se sube en una rampa corta (0,1 a 0,2 s), no de golpe
     let dg = null, piso = 0; for (const g of R.edif) { const [lx, lz] = enEdif(g, R.x, R.z), S = g.userData.suelos[0]; if (lx > S.x0 - 0.2 && lx < S.x1 + 0.2 && lz > S.z0 - 0.2 && lz < S.z1 + 0.2) { dg = g; piso = Math.max(0, Math.floor((R.y + 0.9) / g.userData.altoPiso)); break; } }
     const eraOjos = R.ojos; R.ojos = R.dist < 0.9; if (R.ojos !== eraOjos) { C.pmin = R.ojos ? -1.2 : PM3; if (!R.ojos && C.pitch < PM3) C.pitch = PM3; vistaTxt(); }
     const pie = dg || !M.pieEn ? null : M.pieEn(R.x, R.y, R.z, R.ojos);   // adentro de un edificio de recintos: las plantas de arriba se esconden
@@ -249,5 +253,5 @@ export function recorrer(M) {
   // en pausa (mientras se mira un rack en el inspector): el muñeco se queda donde estaba, escondido, y la cámara queda libre para el inspector; al volver sigue desde ahí
   function pausa(on) { if (!R.on || !!R.pausa === !!on) return; R.pausa = !!on; R.k = {}; R.ruta = null; R.vx = R.vz = 0; marca.visible = false; if (R.g) R.g.visible = !on; document.body.classList.toggle('paseo-pausa', !!on);
     if (on) { R.vista0 = { tx: C.tx, ty: C.ty, tz: C.tz, d: C.d, yaw: C.yaw, pitch: C.pitch }; if (motor.mirando) motor.mira(false); }
-    else if (R.vista0) { Object.assign(C, { min: 0.05, max: 60, pmin: PM3 }); motor.ir(R.vista0, 0.4); R.viaje = 0.45; } motor.dirty = true; }
+    else if (R.vista0) { Object.assign(C, { min: 0.05, max: 16, pmin: PM3 }); motor.ir(R.vista0, 0.4); R.viaje = 0.45; } motor.dirty = true; }
   return { R, paseo, pausa, irA, ojos, vuelo, vista, obstaculos, choca, alturaEn, sobre, puedeMira, ayudaTxt }; }

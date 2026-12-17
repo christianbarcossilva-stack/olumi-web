@@ -1,12 +1,13 @@
 // Motor común · la capa de juego (19/11/2026). Christian: «estamos construyendo un motor potente, como si fuera un juego de computadora».
 //  1. Barra rápida: diez casilleros (teclas 1 a 9 y 0). En cada uno va una herramienta o una cosa del inventario. Se cambian arrastrando: del
-//     inventario (Tab) a la barra, de un casillero a otro (se cruzan) o afuera de la barra (se vacía). Se guarda en el equipo, una barra por app.
+//     inventario (Tab) a la barra, de un casillero a otro (se cruzan) o afuera de la barra (se vacía). Se guarda en el equipo, una barra por app,
+//     y en la cuenta de la persona si la app tiene host.prefs (16/12): así la encuentra igual en otra compu o en el celular.
 //  2. Menú de pausa (Esc): Volver, Ajustes, Terminar de editar, Dejar de recorrer, Salir de la maqueta.
 //  3. Ajustes: sensibilidad del mouse, eje invertido, una tecla por acción, calidad de imagen, personaje, dejar encimar.
 //  4. Reglas de ubicar: una cosa no entra adentro de otra ni atraviesa una pared («No entra ahí»), y lo que va arriba de una mesa se apoya en la mesa.
 // Este módulo no guarda nada del jugador: los ajustes cuelgan de `motor` (motor.aj, motor.canon), porque un módulo importado con dos direcciones
 // distintas se carga dos veces. Los paneles se arman acá adentro, sin depender de quién los abre, para poder dibujarlos mañana en un plano 3D (VR).
-import { THREE } from './nucleo.js?v=27';
+import { THREE } from './nucleo.js?v=28';
 
 export function juego(M) {
   const { motor, objs, TIPOS, svg, esc, raiz, app, host, toast, canvas } = M, $ = (s, r = document) => r.querySelector(s);
@@ -22,7 +23,7 @@ export function juego(M) {
   function huella(g) { let f = 0; g.traverse(k => { if (k.isMesh) f += 1 + (k.geometry.attributes.position ? k.geometry.attributes.position.count : 0); }); const ud = g.userData; if (ud._hu && ud._hu.f === f) return ud._hu;
     g.updateMatrixWorld(true); inv.copy(g.matrixWorld).invert(); bx.makeEmpty(); let alto = 0;
     g.traverse(k => { if (!k.isMesh || !k.visible || k.userData.campo || k.userData.noChoca) return; if (!k.geometry.boundingBox) k.geometry.computeBoundingBox(); m4.multiplyMatrices(inv, k.matrixWorld);
-      const suma = () => { if (b2.max.y - b2.min.y < 0.03 && b2.max.y < 0.08) return; if (b2.min.y > 2.5) { alto = Math.max(alto, b2.max.y); return; } bx.union(b2); };   // lo chato pegado al piso no ocupa lugar; lo que está arriba de 2,5 m (brazos y focos de una columna, una copa) no ocupa lugar en el piso
+      const suma = () => { if (b2.max.y - b2.min.y < 0.03 && (b2.max.y < 0.08 || (k.material && k.material.transparent))) return; if (b2.min.y > 2.5) { alto = Math.max(alto, b2.max.y); return; } bx.union(b2); };   // lo chato pegado al piso no ocupa lugar (ni una mancha de luz chata y transparente, aunque esté un poco más alta: la de una columna de 25 m medía 52 m y no dejaba poner nada cerca); lo que está arriba de 2,5 m (brazos y focos de una columna, una copa) no ocupa lugar en el piso
       if (k.isInstancedMesh) { for (let i = 0; i < Math.min(k.count, 400); i++) { k.getMatrixAt(i, mi); b2.copy(k.geometry.boundingBox).applyMatrix4(mi.premultiply(m4)); suma(); } }
       else { b2.copy(k.geometry.boundingBox).applyMatrix4(m4); suma(); } });
     return ud._hu = bx.isEmpty() ? { f, vacia: true } : { f, cx: (bx.min.x + bx.max.x) / 2, cz: (bx.min.z + bx.max.z) / 2, hx: (bx.max.x - bx.min.x) / 2, hz: (bx.max.z - bx.min.z) / 2, y0: bx.min.y, y1: Math.max(bx.max.y, alto) }; }
@@ -72,9 +73,9 @@ export function juego(M) {
     for (const o of O) { if (sug.length >= 2) break; if (o.t && o.T && o.T.forma === 'punto' && !o.T.archivo && !sug.includes(o)) sug.push(o); }
     const it = o => (o ? { of: o.key, n: o.n } : null); return [{ h: 'mano' }, { h: 'varias' }, { h: 'pared' }, { h: 'recinto' }, { h: 'puerta' }, { h: 'ventana' }, it(sug[0]), { h: 'gotero' }, { h: 'maza' }, it(sug[1])]; }
   let B = null, enMano = null;
-  function leer() { let g = null; try { g = JSON.parse(localStorage.getItem(CLAVE)); } catch (er) {} const O = new Map(M.ofertas().map(o => [o.key, o]));
+  function leer() { let g = Array.isArray(M.barraCuenta) ? M.barraCuenta : null; if (!g) try { g = JSON.parse(localStorage.getItem(CLAVE)); } catch (er) {} const O = new Map(M.ofertas().map(o => [o.key, o]));
     B = Array.isArray(g) && g.length === 10 ? g.map(c => (c && c.h && HN.has(c.h) && c.h !== 'catalogo' ? { h: c.h } : c && c.of && O.has(c.of) ? { of: c.of, n: O.get(c.of).n } : null)) : deFabrica(); }
-  const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(B)); } catch (er) {} };
+  const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(B)); } catch (er) {} M.alGuardarBarra && M.alGuardarBarra(); };   // y en la cuenta, si la app la guarda (host.prefs)
   function pintar() { const box = $('#mbarra'); if (!box) return; if (!B) leer();
     box.innerHTML = B.map((c, i) => { const n = NUM(i); if (!c) return `<button class="mslot vacio" data-slot="${i}" title="Casillero ${n} vacío: arrastrá acá algo del inventario" aria-label="Casillero ${n}, vacío"><sup>${n}</sup></button>`;
       if (c.h) { const [nom, t] = HN.get(c.h); return `<button class="mslot" data-slot="${i}" data-h="${c.h}" aria-pressed="false" title="${esc(nom)} (${n}${t ? ' o ' + t : ''})" aria-label="${esc(nom)}">${svg(c.h)}<sup>${n}</sup></button>`; }
@@ -158,5 +159,5 @@ export function juego(M) {
   motor.alRetomar = () => { if (!PA.hidden) pausa(false); };   // se volvió a tomar el mouse (un clic en la maqueta): la pausa terminó
 
   leer(); pintar();
-  return { entra, probar, limpio, msj, apoyada, huella, pintar, marcar, usar, pausa, get pausada() { return !PA.hidden; }, get barra() { return B; }, set mano(k) { enMano = k; }, poner, SOLIDO };
+  return { entra, probar, limpio, msj, nombreDe, apoyada, huella, pintar, marcar, usar, pausa, get pausada() { return !PA.hidden; }, get barra() { return B; }, set mano(k) { enMano = k; }, poner, SOLIDO };
 }
