@@ -14210,6 +14210,403 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 window.__l58={cobMsg,cobBox,cobLista,camMsg,etaSugerida,rutaHtml,rutaCorta,correr:f=>autoCorrer(f)};   // para las pruebas
 /* === fin 1.58 === */
 
+/* === 1.61 · Operación de punta a punta y empresas tercerizadas (Christian 17/12 07:08: «fijarse también la parte de operaciones que sea
+   funcional… cómo trabajar con cuadrillas tercerizadas y saber que están trabajando»)
+   1) El técnico abre su visita desde Mi día (el «Reporte») y ahí tiene el viaje completo: Salí para allá → Voy en camino → Llegué →
+      Terminar con la firma del cliente (un toque abre la firma y la firma termina el trabajo) → Volví a la empresa. Antes eso solo
+      aparecía si la visita se abría desde el Calendario.
+   2) Empresas tercerizadas (Técnicos › Tercerizadas): ficha con RUT, contacto, rubros, tarifas (por hora, por trabajo o por metro),
+      su gente (usuarios con rol Subcontratista) y estado; los papeles del art. 4 de la Ley 18.251 con archivo, fecha, vencimiento,
+      semáforo y la opción de no mandarles trabajos con papeles vencidos.
+   3) Mandarles el trabajo: en la visita o la tarea, «Mandar a» la tercerizada (o a una persona de ella). Le aparece en Mi día para
+      aceptar o rechazar con el motivo, y queda en el Calendario.
+   4) Saber que están trabajando: el subcontratista marca la llegada y el fin con foto obligatoria y GPS (el mismo Llegué / Terminar).
+      En vivo › «Trabajando ahora»: quién está en qué trabajo, desde qué hora, la última foto y las alertas.
+   5) Parte diario de la tercerizada: lo manda desde Mi día, el encargado lo aprueba o lo devuelve; lo aprobado suma a lo que se le
+      debe según su tarifa, con el resumen del mes por empresa para pagarle.
+   6) Automatizaciones nuevas (apagadas de fábrica; crean seguimientos internos, nada sale al cliente): no marcó llegada, papeles por
+      vencer o vencidos, parte sin aprobar, ticket con el plazo vencido o por vencer y trabajo terminado sin firma o sin fotos.
+   Datos (los lee también Informes; no cambiar los nombres):
+   · colección «tercerizadas»: {nombre,rut,contacto:{nombre,telefono,email},rubros:[],tarifas:[{n,tipo:'hora'|'trabajo'|'metro',precio,moneda}],
+     gente:[uid],estado:'activa'|'suspendida',papeles:{A|B|C|D:{archivos:[{id,name,type}],fecha,vence}},bloquear,pagos:[{ym,monto,moneda,at,por}]}
+   · trabajos y tareas: tercerizadaId y asignacion:{estado:'enviada'|'aceptada'|'rechazada',at,motivo,por}; el ticket de la visita lleva tercerizadaId
+   · trabajos.marcas: [{k:'llegada'|'fin',at,foto,geo:{lat,lng,acc}|null,m (metros al cliente),por}]
+   · colección «partes»: id `${uid}-${fecha}` {por,tercerizadaId,fecha,lineas:[{trabajoId|tareaId,titulo,horas,metros,tarifa,importe,moneda}],
+     nota,estado:'enviado'|'aprobado'|'devuelto',motivo,totales:{UYU,USD},enviadoAt,revisadoPor,revisadoAt} === */
+COLS.push('tercerizadas','partes');D.tercerizadas={};D.partes={};
+ICN.papeles='<path d="M7 3.5h7l4 4v13H7z"/><path d="M13.5 3.5V8H18"/><path d="m9.8 14.6 2 2 3.7-4"/>';
+ICN.tercerizada='<path d="M3.5 20.5h17M5 20.5V9.5l5-3v14M10 9.5l9-3v14"/><path d="M13 11h2M13 14h2M13 17h2M7 12h1M7 15h1"/>';
+document.head.insertAdjacentHTML('beforeend',`<style id="op161">
+.tz-seg{margin:0 0 14px}.tz-seg .pill{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;margin-left:6px;border-radius:99px;background:var(--accent);color:#1E1F23;font-size:11px;font-weight:700;line-height:1}.tz-sem{display:inline-flex;gap:4px;flex-wrap:wrap}.tz-sem .tag{min-width:26px;justify-content:center}
+.tz-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center}.tz-card .r-main{min-width:0}
+.tz-ley{margin:0 0 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);padding:2px 14px}.tz-ley summary{cursor:pointer;padding:10px 0;font-weight:600}.tz-ley p{margin:0 0 10px;color:var(--muted);line-height:1.5}
+.tz-pap{display:grid;gap:10px}.tz-p{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface)}.tz-p h4{margin:0;font-size:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.tz-p h4 .tag{margin-left:auto}
+.tz-p p{margin:4px 0 8px;font-size:12.5px;color:var(--muted)}.tz-p .grid{margin:0}.tz-files{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.tz-files a,.tz-files span{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;padding:4px 10px;border-radius:99px;background:var(--surface-2);color:var(--fg);text-decoration:none}
+.tz-tar{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr) 74px auto;gap:6px;align-items:center;margin-bottom:6px}.tz-tar input,.tz-tar select{min-height:38px}
+@media (max-width:600px){.tz-tar{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 40px}.tz-tar>:first-child{grid-column:1/-1}.tz-tar>:nth-child(4){grid-column:1}}
+.tz-asg{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;margin:0 0 12px;border:1px solid var(--line);background:var(--surface)}.tz-asg>.ic{flex:none;margin-top:2px}.tz-asg b{display:block}.tz-asg span{font-size:12.5px;color:var(--muted)}.tz-asg.warn{border-color:color-mix(in srgb,var(--warn) 45%,transparent)}.tz-asg.bad{border-color:color-mix(in srgb,var(--bad,#e5484d) 45%,transparent)}
+.tz-new{border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));background:color-mix(in srgb,var(--accent) 7%,var(--surface));border-radius:14px;padding:12px 14px;margin:0 0 12px}.tz-new h3{margin:0 0 2px;font-size:15px}.tz-new p{margin:0 0 10px;color:var(--muted);font-size:13px}
+.tz-mot{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.tz-mot .chipb{min-height:36px}
+.tz-vivo .tzv{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid rgba(255,255,255,.07);cursor:pointer}.tz-vivo .tzv:first-of-type{border-top:0}
+.tz-vivo .tzv img,.tz-vivo .tzv i.ph{width:44px;height:44px;border-radius:10px;object-fit:cover;background:rgba(255,255,255,.08);display:grid;place-items:center}.tz-vivo .tzv b{display:block;font-size:13.5px}.tz-vivo .tzv span{font-size:12px;opacity:.72}.tz-vivo .tzv time{font-size:12px;opacity:.7;white-space:nowrap}
+.tz-vivo .tza{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;padding:7px 10px;border-radius:10px;background:rgba(255,77,94,.12);margin:0 0 6px;cursor:pointer}.tz-vivo .tza.w{background:rgba(255,176,32,.12)}.tz-vivo .tza svg{flex:none;width:16px;height:16px;margin-top:1px}
+.tz-pl{display:grid;grid-template-columns:minmax(0,1fr) 78px 78px;gap:6px 8px;align-items:center;padding:8px 0;border-top:1px solid var(--line-2,var(--line))}.tz-pl:first-child{border-top:0}.tz-pl input{min-height:38px}.tz-pl.ld{grid-template-columns:minmax(0,1fr) 70px 70px minmax(0,1.2fr) 96px}
+.tz-pl small{display:block;color:var(--muted);font-size:12px}.tz-plh{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;border-top:0}
+@media (max-width:700px){.tz-pl.ld{grid-template-columns:minmax(0,1fr) 70px 70px}.tz-pl.ld>:nth-child(4){grid-column:1/3}.tz-pl.ld>:nth-child(5){text-align:right}}
+@media (max-width:700px){table.tz-tab{min-width:0}.tz-tab thead{display:none}.tz-tab,.tz-tab tbody{display:block}.tz-tab tr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;padding:12px 14px;border-top:1px solid var(--line)}.tz-tab tbody tr:first-child{border-top:0}
+  .tz-tab td{display:block;padding:0;border:0;text-align:left}.tz-tab td:first-child{flex:1 1 100%}.tz-tab td[data-l]::before{content:attr(data-l) " ";color:var(--muted);font-size:12px;font-family:inherit}.tz-tab td:last-child{flex:1 1 100%}.tz-tab td:last-child:empty{display:none}}
+.jviaje .jv-sub{display:flex;gap:8px;flex-wrap:wrap}.jviaje .jv-sub:empty{display:none}.tz-ev{display:block;font-size:11px;opacity:.85}
+.sh-b>.tz-asg,.sh-b>.tz-new{margin-bottom:0}.tz-asg+.jviaje,.tz-new+.jviaje{margin-top:0}.jviaje label.busy{opacity:.6;pointer-events:none}
+</style>`);
+const TZ_PAP=[['A','Historia laboral y aportes a BPS','La nómina del personal que trabaja para vos y el recibo de pago de los aportes del mes.',1],
+  ['B','Certificado común de BPS','El certificado que dice que la empresa está al día con BPS.',0],
+  ['C','Seguro de accidentes del BSE','La constancia de la póliza de accidentes de trabajo y enfermedades profesionales.',0],
+  ['D','Planilla, recibos de sueldo y convenio','La planilla de control de trabajo, los recibos de sueldo del mes y el convenio colectivo que aplica.',1]];
+const TZ_TIPO=[['hora','Por hora'],['trabajo','Por trabajo'],['metro','Por metro']],TZ_TIPOK=Object.fromEntries(TZ_TIPO);
+const OP={tab:(()=>{try{return localStorage.getItem('olumi.tectab')||'eq'}catch(e){return'eq'}})(),ym:'',rech:{},last:0};
+const canTz=()=>isLead()&&!readonly;
+const tzs=()=>arr('tercerizadas').sort((a,b)=>(a.nombre||'').localeCompare(b.nombre||'','es'));
+const tzG=id=>id&&D.tercerizadas[id]?{...D.tercerizadas[id],id}:null;   // con su id (D guarda los datos sin el id)
+const tzOf=u=>u?tzs().find(t=>(t.gente||[]).includes(u))||null:null;
+const tzNom=id=>(tzG(id)||{}).nombre||'';
+const subs=()=>tecList().filter(id=>MEMBERS[id]?.role==='subcontratista');
+const tzAviso=()=>Math.max(1,n0((autoCfg().papeles||{}).dias)||15);
+const tzFinMes=(n=1)=>{const d=new Date();d.setMonth(d.getMonth()+n+1,0);return dISO(d)};
+function tzPapEst(t,k){const p=(t.papeles||{})[k]||{},h=today();
+  if(!(p.archivos||[]).length)return{k:'falta',c:'t-bad',x:'Falta'};
+  if(!p.vence)return{k:'sinfecha',c:'t-warn',x:'Sin vencimiento'};
+  if(p.vence<h)return{k:'vencido',c:'t-bad',x:'Venció el '+fdate(p.vence)};
+  if(diasEntre(h,p.vence)<=tzAviso())return{k:'pronto',c:'t-warn',x:'Vence el '+fdate(p.vence)};
+  return{k:'ok',c:'t-ok',x:'Al día hasta el '+fdate(p.vence)}}
+function tzEst(t){const l=TZ_PAP.map(([k])=>tzPapEst(t,k).k);return l.some(x=>x==='vencido'||x==='falta')?'mal':l.some(x=>x!=='ok')?'pronto':'ok'}
+const tzBloq=t=>!!t&&(t.estado==='suspendida'||(t.bloquear&&tzEst(t)==='mal'));
+const tzBloqTxt=t=>t.estado==='suspendida'?`${t.nombre} está suspendida.`:`${t.nombre} tiene papeles vencidos o que faltan (${TZ_PAP.filter(([k])=>['vencido','falta'].includes(tzPapEst(t,k).k)).map(([k,n])=>k+': '+n).join(', ')}). Así está configurado: no se le mandan trabajos hasta que los ponga al día.`;
+const tzSem=t=>`<span class="tz-sem" aria-label="Papeles">${TZ_PAP.map(([k,n])=>{const e=tzPapEst(t,k);return`<span class="tag ${e.c}" title="${esc(k+' · '+n+': '+e.x)}">${k}</span>`}).join('')}</span>`;
+const asgTxt={enviada:'Esperando que acepte',aceptada:'Aceptado',rechazada:'Rechazado'};
+const tzGeo=()=>new Promise(ok=>{if(!navigator.geolocation)return ok(null);let fin=false;const t=setTimeout(()=>{fin=true;ok(null)},10000);
+  try{navigator.geolocation.getCurrentPosition(p=>{if(fin)return;clearTimeout(t);ok({lat:Math.round(p.coords.latitude*1e6)/1e6,lng:Math.round(p.coords.longitude*1e6)/1e6,acc:Math.round(p.coords.accuracy||0)})},()=>{if(!fin){clearTimeout(t);ok(null)}},{enableHighAccuracy:true,timeout:9000,maximumAge:60000})}catch(e){clearTimeout(t);ok(null)}});
+
+/* ---------- la asignación: la decide quién está marcado (sirve para todo lo que guarde una visita o una tarea) ---------- */
+function tzAsig(col,id,data){const quien=col==='trabajos'?data.tecnicos:data.asignados,prev=(D[col]||{})[id]||{};
+  const t=(quien||[]).map(tzOf).find(Boolean);
+  if(!t){delete data.tercerizadaId;delete data.asignacion;return data}   // se cambia el mismo objeto: quien guardó (saveTrab, saveTar) se queda con lo que de verdad se guardó
+  const pq=col==='trabajos'?prev.tecnicos:prev.asignados,mismo=prev.tercerizadaId===t.id&&JSON.stringify([...(pq||[])].sort())===JSON.stringify([...(quien||[])].sort());
+  const a=data.asignacion&&mismo?data.asignacion:(prev.asignacion&&mismo?prev.asignacion:{estado:'enviada',at:Date.now(),por:ME||''});
+  data.tercerizadaId=t.id;data.asignacion=a;return data}
+{const _p=put;put=async function(col,id,data){if((col==='trabajos'||col==='tareas')&&data&&typeof data==='object'){data=tzAsig(col,id,data);
+    if(col==='trabajos'&&data.tercerizadaId&&data.ticketId&&D.tickets[data.ticketId]&&D.tickets[data.ticketId].tercerizadaId!==data.tercerizadaId&&ROLE!=='subcontratista'){const tk=D.tickets[data.ticketId];_p('tickets',data.ticketId,{...tk,tercerizadaId:data.tercerizadaId}).catch(()=>{})}}
+  return _p.apply(this,[col,id,data])}}
+/* antes de guardar: con los papeles vencidos (y si así se configuró) no se le manda */
+function tzFrena(quien,prevQ){const nuevos=(quien||[]).filter(u=>!(prevQ||[]).includes(u));const t=nuevos.map(tzOf).find(tzBloq);return t?tzBloqTxt(t):''}
+{const _s=saveTrab;saveTrab=async function(close,estado){if(SH&&$('#techs')&&isLead()){const q=[...document.querySelectorAll('#techs input[name=tec]:checked')].map(i=>i.value),m=tzFrena(q,SH.id&&D.trabajos[SH.id]?.tecnicos);
+    if(m){const e=$('#shErr');if(e){e.textContent=m;e.hidden=false;e.scrollIntoView({block:'nearest'})}toast(m);return}}
+  const r=await _s.apply(this,arguments);if(estado==='en_curso'&&SH&&SH.type==='rep'&&D.trabajos[SH.id]?.estado==='en_curso')toast(`Llegada anotada a las ${D.trabajos[SH.id].llegada||hhmm()}. Al terminar, el cliente firma acá.`);return r}}
+{const _s=saveTar;saveTar=async function(){if(SH&&isLead()){const q=[...document.querySelectorAll('input[name=tr_asg]:checked')].map(i=>i.value),m=tzFrena(q,SH.id&&D.tareas[SH.id]?.asignados);
+    if(m){const e=$('#shErr');if(e){e.textContent=m;e.hidden=false}toast(m);return null}}
+  return _s.apply(this,arguments)}}
+/* «Mandar a»: un toque marca a la gente de la empresa (en la visita y en la tarea) */
+function tzPickHtml(name){if(!canTz())return'';const l=tzs().filter(t=>t.estado!=='suspendida'&&(t.gente||[]).length);if(!l.length)return'';
+  return`<div class="actions tz-pick" style="margin-top:6px"><span class="muted" style="font-size:12.5px">Mandar a</span>${l.map(t=>`<button type="button" class="btn ghost sm" data-tzpick="${esc(t.id)}:${name}" title="${esc(tzBloq(t)?tzBloqTxt(t):'Marca a toda la gente de '+t.nombre)}">${ic('tercerizada','in')}${esc(t.nombre)}${tzEst(t)==='ok'?'':` <span class="tag ${tzEst(t)==='mal'?'t-bad':'t-warn'}" style="margin-left:4px">papeles</span>`}</button>`).join('')}</div>`}
+{const _t=techsHtml;techsHtml=function(sel){let h=_t.apply(this,arguments);
+  h=h.replace(/(<input type="checkbox" name="tec" value="([^"]+)"[^>]*>)([^<]*)<\/label>/g,(m,a,id,n)=>{const t=tzOf(id);return t?`${a}${n} <small class="muted">· ${esc(t.nombre)}</small></label>`:m});
+  return h+tzPickHtml('tec')}}
+{const _s=sheetTar;sheetTar=function(id,p){let h=_s.apply(this,arguments);
+  h=h.replace(/(<input type="checkbox" name="tr_asg" value="([^"]+)"[^>]*>)([^<]*)<\/label>/g,(m,a,uid0,n)=>{const t=tzOf(uid0);return t?`${a}${n} <small class="muted">· ${esc(t.nombre)}</small></label>`:m});
+  const k='<label class="fld full" for="tr_not">',i=h.indexOf(k);if(i>=0)h=h.slice(0,i)+`<div class="fld full" style="margin-top:-6px">${tzPickHtml('tr_asg')}</div>`+h.slice(i);
+  const t=id&&D.tareas[id];if(t&&t.tercerizadaId)h=h.replace('<div class="grid">',tzAsgBox(t,'tareas',id)+'<div class="grid">');return h}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tzpick]');if(!b)return;e.preventDefault();e.stopPropagation();const [id,name]=b.dataset.tzpick.split(':'),t=tzG(id);if(!t)return;
+  if(tzBloq(t)){toast(tzBloqTxt(t));return}
+  const box=name==='tec'?$('#techs'):b.closest('.fld')?.previousElementSibling?.querySelector('.techs')||document.querySelector('input[name=tr_asg]')?.closest('.techs');
+  for(const u of t.gente||[]){let i=document.querySelector(`input[name=${name}][value="${CSS.escape(u)}"]`);
+    if(!i&&box){box.insertAdjacentHTML('beforeend',`<label><input type="checkbox" name="${name}" value="${esc(u)}">${esc(personName(u))} <small class="muted">· ${esc(t.nombre)}</small></label>`);i=box.lastElementChild.querySelector('input')}
+    if(i)i.checked=true}
+  if(SH)SH.dirty=true;toast(`Marcada la gente de ${t.nombre}. Al guardar le llega para aceptar.`)},true);
+
+/* ---------- el estado de la asignación, en la visita y en la tarea ---------- */
+function tzAsgBox(x,col,id){const t=tzG(x.tercerizadaId),a=x.asignacion||{};if(!t&&!x.tercerizadaId)return'';const n=t?t.nombre:'la tercerizada';
+  const sub=ROLE==='subcontratista'&&((x.tecnicos||x.asignados||[]).includes(ME));
+  if(sub&&a.estado==='enviada')return tzNuevoHtml({...x,id},col,true);
+  const cls=a.estado==='rechazada'?'bad':a.estado==='enviada'?'warn':'';
+  const txt=a.estado==='rechazada'?`Rechazado por ${esc(personName(a.por).replace(' (vos)',''))}${a.motivo?': «'+esc(a.motivo)+'»':''}`:a.estado==='aceptada'?`Aceptado por ${esc(personName(a.por).replace(' (vos)',''))} · ${esc(new Date(n0(a.at)).toLocaleString('es-UY',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}))}`:`Enviado ${ago(a.at)}: ${n} todavía no lo aceptó`;
+  return`<div class="tz-asg ${cls}">${ic('tercerizada')}<div><b>${esc(n)} · ${esc(asgTxt[a.estado]||'Enviado')}</b><span>${txt}${a.estado==='rechazada'&&isLead()?'. Marcá a otra persona o a otra empresa y guardá.':''}</span></div></div>`}
+function tzNuevoHtml(x,col,enSheet){const pr=col==='tareas'?D.proyectos[x.proyectoId]:null,c=D.clientes[x.clienteId||(pr&&pr.clienteId)];const k=col+':'+x.id,r=OP.rech[k];
+  const cuando=[x.fecha?fdateL(x.fecha):'',x.hora||''].filter(Boolean).join(' · ');
+  return`<div class="tz-new" data-tzk="${esc(k)}"><h3>${esc(x.titulo||'Trabajo nuevo')}</h3><p>${esc([c&&c.nombre,pr&&pr.nombre,x.obra||(c&&c.direccion),cuando].filter(Boolean).join(' · '))}${x.duracion?` · ${qty(x.duracion)} h previstas`:''}</p>
+    ${r?`<div class="tz-mot" role="group" aria-label="Motivo">${['No llegamos en ese horario','No tenemos gente ese día','No es nuestro rubro','Falta información'].map(m=>`<button type="button" class="chipb${r.m===m?' on':''}" data-tzr="mot:${esc(k)}:${esc(m)}">${esc(m)}</button>`).join('')}</div>
+      <label class="fld"><span>Otro motivo (opcional)</span><input type="text" maxlength="200" data-tzr-txt="${esc(k)}" value="${esc(r.t||'')}"></label>
+      <div class="actions"><button type="button" class="btn ghost" data-tzr="cancel:${esc(k)}">Volver</button><button type="button" class="btn pri" data-tzr="no:${esc(k)}">Rechazar el trabajo</button></div>`
+    :`<div class="actions"><button type="button" class="btn pri" data-tzr="ok:${esc(k)}">${ic('check','in')}Aceptar</button><button type="button" class="btn" data-tzr="rech:${esc(k)}">Rechazar</button>${enSheet?'':`<button type="button" class="btn ghost" data-open="${col==='tareas'?'tar':'rep'}:${esc(x.id)}">Ver detalle</button>`}</div>`}</div>`}
+async function tzResponde(col,id,ok,motivo){const x=D[col][id];if(!x)return;const n={...x,asignacion:{...(x.asignacion||{}),estado:ok?'aceptada':'rechazada',at:Date.now(),por:ME||'',...(ok?{}:{motivo:motivo||''})},actualizado:Date.now()};
+  if(ok)delete n.asignacion.motivo;
+  try{await put(col,id,n);D[col][id]=n;arrDirty()}catch(e){handleErr(e);return}
+  toast(ok?'Aceptado: queda en tu día y en el calendario de la empresa.':'Rechazado. Le avisamos al encargado.');if(SH&&SH.id===id)openSheet(SH.type,id);sr()}
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-tzr]');if(!b)return;e.preventDefault();e.stopPropagation();
+  const [k,col,id,...m]=b.dataset.tzr.split(':'),key=col+':'+id,rr=()=>{const box=document.querySelector(`[data-tzk="${CSS.escape(key)}"]`);const x=D[col][id];if(box&&x)box.outerHTML=tzNuevoHtml({...x,id},col,!!(SH&&SH.id===id))};
+  if(k==='ok'){b.disabled=true;await tzResponde(col,id,true);return}
+  if(k==='rech'){OP.rech[key]={m:'',t:''};rr();return}
+  if(k==='cancel'){delete OP.rech[key];rr();return}
+  if(k==='mot'){OP.rech[key]={...(OP.rech[key]||{}),m:m.join(':')};rr();return}
+  if(k==='no'){const r=OP.rech[key]||{},t=(document.querySelector(`[data-tzr-txt="${CSS.escape(key)}"]`)||{}).value||'';const mot=[r.m,t.trim()].filter(Boolean).join('. ');
+    if(!mot){toast('Elegí o escribí el motivo: así el encargado lo puede resolver.');return}b.disabled=true;delete OP.rech[key];await tzResponde(col,id,false,mot)}},true);
+document.addEventListener('input',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.tzrTxt){OP.rech[t.dataset.tzrTxt]={...(OP.rech[t.dataset.tzrTxt]||{}),t:t.value}}},true);
+
+/* ---------- el viaje completo también en el Reporte del técnico (lo que abre desde Mi día) y foto + GPS para la tercerizada ---------- */
+const tzFoto=(k,txt,cls)=>`<label class="btn ${cls||'pri'} jgo upl">${ic('foto','in')}${txt}<input type="file" accept="image/*" capture="environment" data-tzm="${k}" hidden></label>`;
+const esSub=()=>ROLE==='subcontratista';
+function viajeHtml(j,id,enRep){if(!j||readonly)return'';const st=j.estado||'programado',mio=(j.tecnicos||[]).includes(ME)||isLead();if(!mio)return'';
+  if(esSub()&&j.asignacion&&j.asignacion.estado==='enviada')return'';
+  if(st==='programado')return j.salio
+    ?`<div class="jviaje"><p class="jv-est">${ic('camioneta','in')}<span>En viaje desde las <b>${esc(j.salio)}</b></span></p>${esSub()?tzFoto('llegada','Llegué: sacá la foto y empezá'):'<button class="btn pri jgo" data-act="jstate:en_curso">Llegué: empezar el trabajo</button>'}</div>`
+    :`<div class="jviaje"><button class="btn pri jgo" data-act="jsali">${ic('camioneta','in')}Salí para allá</button>${esSub()?tzFoto('llegada','Ya estoy: sacá la foto y empezá','jgo2'):'<button class="btn jgo2" data-act="jstate:en_curso">Ya estoy en el lugar</button>'}<p class="jv-nota">${esSub()?'Al llegar y al terminar se pide una foto del lugar y se guarda dónde estás.':'El viaje cuenta como horas de trabajo, la ida y la vuelta.'}</p></div>`;
+  if(st==='en_curso'&&enRep&&!esSub())return`<div class="jviaje"><p class="jv-est">${ic('reloj','in')}<span>En el trabajo desde las <b>${esc(j.llegada||'--:--')}</b>. Completá el reporte y al final que firme el cliente.</span></p></div>`;
+  if(st==='en_curso')return`<div class="jviaje">${esSub()?tzFoto('fin','Terminar: sacá la foto del trabajo hecho'):`<button class="btn pri jgo" data-act="firmar">${ic('firma','in')}Terminar con la firma del cliente</button>`}<div class="jv-sub">${esSub()?'':'<button class="btn ghost sm" data-act="jstate:terminado">Terminar sin firma</button>'}</div><p class="jv-nota">${esSub()?'Después de la foto, el cliente firma la conformidad.':'El cliente firma en la pantalla y el trabajo queda terminado.'}</p></div>`;
+  if(st==='terminado'&&j.salio&&!j.volvio&&(j.tecnicos||[]).includes(ME))return`<div class="jviaje"><button class="btn jgo2" data-act="jvolvi">${ic('camioneta','in')}Volví a la empresa</button><p class="jv-nota">Si seguís a otra visita, no hace falta: la vuelta se marca en la última.</p></div>`;
+  return''}
+{const _s=sheetRep;sheetRep=function(id,p){let h=_s.apply(this,arguments);const j=id&&D.trabajos[id];if(!j)return h;
+  if(esSub()&&j.estado!=='terminado'&&!(j.marcas||[]).some(m=>m.k==='fin'))h=h.replace(/<button class="btn pri" data-act="firmar">[^<]*<\/button>/,'<span class="hint">La firma del cliente se pide después de la foto del trabajo terminado.</span>');
+  const top=(j.tercerizadaId?tzAsgBox(j,'trabajos',id):'')+viajeHtml(j,id,true)+(typeof camBox==='function'?camBox(id):'');if(!top)return h;
+  const k='<p class="hint" style="margin-top:0">',i=h.indexOf(k);return i>=0?h.slice(0,i)+top+h.slice(i):h}}
+/* en la visita (la que abre la oficina): la asignación arriba, y «Terminar» abre la firma (un toque menos y no se olvida) */
+{const _s=sheetTrab;sheetTrab=function(id,p){let h=_s.apply(this,arguments);const j=id&&D.trabajos[id];if(!j)return h;
+  if(j.tercerizadaId){const k='<div class="contact">',i=h.indexOf(k);if(i>=0)h=h.slice(0,i)+tzAsgBox(j,'trabajos',id)+h.slice(i)}
+  if(!readonly){const T='<button class="btn pri jgo" data-act="jstate:terminado">Terminar trabajo</button>';if(h.includes(T))h=h.replace(T,viajeHtml(j,id)||T)}
+  if(esSub()&&j.estado!=='terminado'&&!(j.marcas||[]).some(m=>m.k==='fin'))h=h.replace(/<button class="btn pri" data-act="firmar">[^<]*<\/button>/,'<span class="hint">La firma del cliente se pide después de la foto del trabajo terminado.</span>');
+  if(esSub()&&!readonly){h=h.replace('<button class="btn pri jgo" data-act="jstate:en_curso">Llegué: empezar el trabajo</button>',tzFoto('llegada','Llegué: sacá la foto y empezá')).replace('<button class="btn jgo2" data-act="jstate:en_curso">Ya estoy en el lugar</button>',tzFoto('llegada','Ya estoy: sacá la foto y empezá','jgo2'))}
+  return h}}
+{const _v=jViajeMarca;jViajeMarca=async function(k){const t=SH&&SH.type;const r=await _v.apply(this,arguments);if(t==='rep'&&SH&&SH.id)openSheet('rep',SH.id);return r}}
+document.addEventListener('change',async e=>{const inp=e.target;if(!inp||!inp.dataset||!inp.dataset.tzm)return;e.stopPropagation();const k=inp.dataset.tzm,f=inp.files&&inp.files[0],id=SH&&SH.id,j=id&&D.trabajos[id];inp.value='';
+  if(!f||!j||!AS)return;const lab=inp.closest('label');if(lab){lab.classList.add('busy');lab.setAttribute('aria-busy','true')}toast('Guardando la foto y la ubicación…');
+  try{const [geo,up]=await Promise.all([tzGeo(),(async()=>{const b=f.type.startsWith('image/')?await shrink(f):f;return AS.upload(b,{type:b.type||f.type||'image/jpeg'})})()]);
+    const c=D.clientes[j.clienteId],m=geo&&c&&c.geo&&c.geo.lat?Math.round(distKm(geo,c.geo)*1000):null;
+    const marca={k,at:Date.now(),foto:up.id,geo:geo||null,...(m!=null?{m}:{}),por:ME||''},cur=D.trabajos[id];
+    await patch('trabajos',id,{fotos:[...(cur.fotos||[]),{id:up.id,name:k==='llegada'?'Llegada':'Trabajo terminado',type:up.contentType,at:Date.now(),by:ME||''}],marcas:[...(cur.marcas||[]),marca]});
+    await saveTrab(false,k==='llegada'?'en_curso':'terminado');
+    toast(k==='llegada'?`Llegada marcada a las ${hhmm()}${geo?'':' (sin GPS: revisá el permiso de ubicación)'}.`:'Trabajo terminado. Ahora que firme el cliente.');
+    if(k==='fin'&&SH&&SH.id===id&&!(D.trabajos[id].firma||{}).id)setTimeout(()=>{try{openSig()}catch(x){}},350)}
+  catch(x){toast(upErr(x))}finally{if(lab){lab.classList.remove('busy');lab.removeAttribute('aria-busy')}}},true);
+
+/* ---------- Mi día del subcontratista: lo nuevo para aceptar y el parte del día ---------- */
+const tzPend=()=>!ME?[]:[...arr('trabajos').filter(j=>(j.tecnicos||[]).includes(ME)&&j.asignacion&&j.asignacion.estado==='enviada'&&(j.estado||'programado')==='programado').map(x=>['trabajos',x]),
+  ...arr('tareas').filter(t=>(t.asignados||[]).includes(ME)&&t.asignacion&&t.asignacion.estado==='enviada'&&t.estado!=='hecha').map(x=>['tareas',x])];
+{const _v=vCampoDia;vCampoDia=function(){let h=_v.apply(this,arguments);if(!esSub())return h;try{
+  const l=tzPend(),d=new Date();d.setDate(d.getDate()+campoDay);const day=dISO(d),pt=D.partes[ME+'-'+day];
+  const nuevo=l.length?`<section class="group" style="margin:0 0 18px"><h2>Para aceptar <span class="num">${l.length}</span></h2>${l.map(([c,x])=>tzNuevoHtml(x,c,false)).join('')}</section>`:'';
+  const parte=pt?`<div class="tz-asg ${pt.estado==='devuelto'?'bad':pt.estado==='aprobado'?'':'warn'}" role="button" tabindex="0" data-tzparte="${esc(ME+'-'+day)}" style="cursor:pointer">${ic('papeles')}<div><b>Parte del ${fdate(day)}: ${pt.estado==='aprobado'?'aprobado':pt.estado==='devuelto'?'te lo devolvieron':'enviado, falta que lo aprueben'}</b><span>${pt.estado==='devuelto'&&pt.motivo?'«'+esc(pt.motivo)+'». Tocá para corregirlo y mandarlo de nuevo.':'Tocá para verlo.'}</span></div></div>`:'';
+  const i=h.indexOf('</div></div>');return i>=0?h.slice(0,i+12)+nuevo+parte+h.slice(i+12):nuevo+parte+h}catch(e){console.error('tz mi día',e);return h}}}
+{const _j=jobCard;jobCard=function(j){let h=_j.apply(this,arguments);const a=j.asignacion;if(!a||!j.tercerizadaId)return h;
+  const tag=a.estado==='rechazada'?`<span class="tag t-bad">${esSub()?'Lo rechazaste':'Rechazado'}</span>`:a.estado==='enviada'?`<span class="tag t-warn">${esSub()?'Para aceptar':'Sin aceptar'}</span>`:'';
+  const nom=!esSub()?`<span class="tag t-none">${esc(tzNom(j.tercerizadaId))}</span> `:'';return h.replace('<span class="sub2">',`<span>${nom}${tag}</span><span class="sub2">`)}}
+{const _e=evHtml;evHtml=function(j){const h=_e.apply(this,arguments);if(!j.tercerizadaId)return h;const a=j.asignacion||{},i=h.lastIndexOf('</div>');
+  return i<0?h:h.slice(0,i)+`<span class="tz-ev">${esc(tzNom(j.tercerizadaId))}${a.estado==='enviada'?' · sin aceptar':a.estado==='rechazada'?' · rechazado':''}</span>`+h.slice(i)}}
+
+/* ---------- parte diario de la tercerizada ---------- */
+const tarifas=t=>(t&&t.tarifas||[]).filter(x=>x&&x.n);
+function ptDef(t,l){const T=tarifas(t);const by=k=>T.findIndex(x=>x.tipo===k);return n0(l.metros)>0&&by('metro')>=0?by('metro'):n0(l.horas)>0&&by('hora')>=0?by('hora'):by('trabajo')>=0?by('trabajo'):T.length?0:-1}
+function ptImp(t,l){const x=tarifas(t)[l.tarifa];if(!x)return 0;return Math.round((x.tipo==='hora'?n0(l.horas):x.tipo==='metro'?n0(l.metros):1)*n0(x.precio)*100)/100}
+function ptTot(t,P){const o={};(P.lineas||[]).forEach(l=>{const x=tarifas(t)[l.tarifa];if(!x)return;const m=x.moneda||'UYU';o[m]=(o[m]||0)+ptImp(t,l)});return o}
+const totTxt=o=>Object.entries(o||{}).filter(([,v])=>v).map(([m,v])=>money(v,m)).join(' + ')||money(0);
+function ptNuevo(u,day){const j=arr('trabajos').filter(j=>j.fecha===day&&(j.tecnicos||[]).includes(u)&&!j.tentativo&&(!j.asignacion||j.asignacion.estado!=='rechazada'))
+    .map(j=>({trabajoId:j.id,titulo:[jCli(j),j.titulo].filter(Boolean).join(' · ')||'Visita',horas:n0(j.horasMO)||hsDiff(j.llegada,j.salida)||0,metros:0}));
+  const t=arr('tareas').filter(t=>(t.asignados||[]).includes(u)&&t.estado==='hecha'&&t.hechaEn&&dISO(new Date(n0(t.hechaEn)))===day&&!j.some(x=>x.trabajoId&&D.trabajos[x.trabajoId]?.tareaId===t.id))
+    .map(t=>({tareaId:t.id,titulo:[pryName(t.proyectoId),t.titulo].filter(Boolean).join(' · '),horas:n0(t.duracion)||0,metros:0}));
+  return{por:u,fecha:day,lineas:[...j,...t],nota:'',estado:'nuevo'}}
+let PT=null;
+function sheetTzParte(id){const u=String(id).slice(0,-11),day=String(id).slice(-10);const ex=D.partes[id];   // el id es «persona-AAAA-MM-DD» y el id de la persona también lleva guiones
+  PT=PT&&PT.id===id?PT:{id,...JSON.parse(JSON.stringify(ex||ptNuevo(u,day)))};const P=PT,t=tzG(P.tercerizadaId)||tzOf(P.por),lead=isLead()&&!readonly,mio=P.por===ME;
+  const edit=mio&&!readonly&&P.estado!=='aprobado'&&P.estado!=='enviado',rev=lead&&!mio&&P.estado==='enviado',plata=canMoney()&&!esSub();
+  if(rev)P.lineas.forEach(l=>{if(l.tarifa==null||l.tarifa<0)l.tarifa=ptDef(t,l)});
+  const T=tarifas(t);
+  const fila=(l,i)=>`<div class="tz-pl${rev||(!edit&&plata)?' ld':''}"><div><b>${esc(l.titulo)}</b>${l.trabajoId?`<small><button type="button" class="btn ghost sm" style="min-height:26px;padding:0 8px" data-open="${repTec()?'rep':'trab'}:${esc(l.trabajoId)}">Ver la visita</button></small>`:''}</div>
+    <input type="number" min="0" step="0.25" inputmode="decimal" aria-label="Horas" data-ptl="${i}:horas" value="${l.horas||''}" placeholder="h"${edit||rev?'':' disabled'}>
+    <input type="number" min="0" step="1" inputmode="decimal" aria-label="Metros" data-ptl="${i}:metros" value="${l.metros||''}" placeholder="m"${edit||rev?'':' disabled'}>
+    ${rev?`<select data-ptl="${i}:tarifa" aria-label="Tarifa">${opts([[-1,'Sin tarifa'],...T.map((x,k)=>[k,`${x.n} · ${TZ_TIPOK[x.tipo]||''}${plata?' · '+money(x.precio,x.moneda):''}`])],l.tarifa)}</select><b class="num" style="text-align:right">${plata?money(ptImp(t,l),(T[l.tarifa]||{}).moneda):''}</b>`
+      :!edit&&plata?`<span class="muted">${esc((T[l.tarifa]||{}).n||'')}</span><b class="num" style="text-align:right">${l.importe!=null?money(l.importe,l.moneda):''}</b>`:''}</div>`;
+  const est=P.estado==='aprobado'?`<span class="tag t-ok">Aprobado</span> por ${esc(personName(P.revisadoPor).replace(' (vos)',''))}`:P.estado==='devuelto'?`<span class="tag t-bad">Devuelto</span>${P.motivo?' · «'+esc(P.motivo)+'»':''}`:P.estado==='enviado'?`<span class="tag t-warn">Enviado</span> ${ago(P.enviadoAt)}`:'<span class="tag t-none">Sin mandar</span>';
+  const body=`<div class="contact"><strong>${esc(personName(P.por).replace(' (vos)',''))}</strong>${t?`<span class="muted">${esc(t.nombre)}</span>`:''}${est}</div>
+    ${P.lineas.length?`<div class="tz-pl${rev||(!edit&&plata)?' ld':''} tz-plh"><span>Trabajo</span><span>Horas</span><span>Metros</span>${rev||(!edit&&plata)?'<span>Tarifa</span><span style="text-align:right">Importe</span>':''}</div><div id="ptL">${P.lineas.map(fila).join('')}</div>`:'<p class="muted">No hay visitas ni tareas tuyas ese día.</p>'}
+    ${rev&&plata?`<p style="text-align:right;margin:8px 0 0">Total: <b class="num">${totTxt(ptTot(t,P))}</b></p>`:''}${rev&&!T.length?`<p class="hint">${esc(t?t.nombre:'Esta empresa')} no tiene tarifas cargadas: cargalas en su ficha para que el parte sume a lo que se le debe.</p>`:''}
+    <label class="fld" style="margin-top:12px"><span>Nota</span><textarea data-ptn${edit?'':' disabled'} maxlength="1000" placeholder="Ej.: quedó pendiente la fusión del hilo 7 por falta de acceso">${esc(P.nota||'')}</textarea></label>
+    ${rev?`<label class="fld"><span>Si lo devolvés, por qué</span><input type="text" id="pt_mot" maxlength="240" placeholder="Ej.: faltan los metros del tendido de la tarde"></label>`:''}<p class="err" id="shErr" hidden></p>`;
+  const foot=`<footer class="sh-f"><span class="sp"></span><button class="btn" data-act="close">Cerrar</button>${edit&&P.lineas.length?`<button class="btn pri" data-tzpt="mandar">${P.estado==='devuelto'?'Mandar de nuevo':'Mandar el parte'}</button>`:''}${rev?'<button class="btn" data-tzpt="devolver">Devolver</button><button class="btn pri" data-tzpt="aprobar">Aprobar</button>':''}</footer>`;
+  return`<header class="sh-h"><h2 id="shTitle"><span class="kind">Parte diario</span>${esc(fdateL(P.fecha))}</h2><button class="x" data-act="close" aria-label="Cerrar">${ic('x')}</button></header><div class="sh-b">${body}</div>${foot}`}
+document.addEventListener('input',e=>{const t=e.target;if(!PT||!t||!t.dataset)return;if(t.dataset.ptl){const [i,k]=t.dataset.ptl.split(':'),l=PT.lineas[+i];if(!l)return;l[k]=k==='tarifa'?+t.value:n0(String(t.value).replace(',','.'));
+    if(k==='tarifa'||(PT.estado==='enviado'&&isLead())){const tz=tzG(PT.tercerizadaId)||tzOf(PT.por),b=t.closest('.tz-pl')?.querySelector('b.num');if(b&&canMoney())b.textContent=money(ptImp(tz,l),(tarifas(tz)[l.tarifa]||{}).moneda)}}
+  if(t.dataset.ptn!==undefined)PT.nota=t.value},true);
+document.addEventListener('change',e=>{const t=e.target;if(PT&&t&&t.dataset&&t.dataset.ptl&&t.tagName==='SELECT'){t.dispatchEvent(new Event('input',{bubbles:true}));const tz=tzG(PT.tercerizadaId)||tzOf(PT.por);const p=document.querySelector('.sh-b p b.num');if(p&&canMoney())p.textContent=totTxt(ptTot(tz,PT))}},true);
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-tzpt],[data-tzparte]');if(!b)return;e.preventDefault();e.stopPropagation();
+  if(b.dataset.tzparte){PT=null;openSheet('tzparte',b.dataset.tzparte);return}
+  const k=b.dataset.tzpt,P=PT;if(!P)return;const t=tzG(P.tercerizadaId)||tzOf(P.por),{id,...doc}=P,err=$('#shErr');
+  try{b.disabled=true;
+    if(k==='mandar'){if(!doc.lineas.some(l=>n0(l.horas)||n0(l.metros))){err.textContent='Poné las horas o los metros de lo que hicieron.';err.hidden=false;b.disabled=false;return}
+      await put('partes',id,{...doc,tercerizadaId:doc.tercerizadaId||(t&&t.id)||'',estado:'enviado',enviadoAt:Date.now(),motivo:'',actualizado:Date.now()});toast('Parte mandado. Te avisamos si lo aprueban o te lo devuelven.')}
+    if(k==='devolver'){const m=($('#pt_mot')||{}).value||'';if(!m.trim()){err.textContent='Escribí por qué lo devolvés, así lo corrige.';err.hidden=false;$('#pt_mot').focus();b.disabled=false;return}
+      await put('partes',id,{...doc,estado:'devuelto',motivo:m.trim(),revisadoPor:ME||'',revisadoAt:Date.now(),actualizado:Date.now()});toast('Parte devuelto con el motivo.')}
+    if(k==='aprobar'){const L=doc.lineas.map(l=>{const x=tarifas(t)[l.tarifa];return{...l,importe:x?ptImp(t,l):0,moneda:x?x.moneda||'UYU':''}});
+      await put('partes',id,{...doc,lineas:L,totales:ptTot(t,{lineas:L}),tercerizadaId:doc.tercerizadaId||(t&&t.id)||'',estado:'aprobado',motivo:'',revisadoPor:ME||'',revisadoAt:Date.now(),actualizado:Date.now()});
+      toast(canMoney()?`Parte aprobado: ${totTxt(ptTot(t,{lineas:L}))} a ${t?t.nombre:'la tercerizada'}.`:'Parte aprobado.')}
+    PT=null;closeSheet();sr()}catch(x){b.disabled=false;if(!(x&&x.code==='loading'))handleErr(x)}},true);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="parte"]');if(!b||!esSub())return;e.preventDefault();e.stopPropagation();
+  const d=new Date();d.setDate(d.getDate()+campoDay);PT=null;openSheet('tzparte',ME+'-'+dISO(d))},true);
+
+/* ---------- la ficha de la tercerizada ---------- */
+let TZD=null;
+function sheetTz(id){const t=id?tzG(id):null;TZD=TZD&&TZD.id===(id||TZD.id)&&TZD.abierto?TZD:{id:id||uid(),nuevo:!id,abierto:true,...JSON.parse(JSON.stringify(t||{estado:'activa',tarifas:[{n:'Hora de técnico',tipo:'hora',precio:0,moneda:defMon()}],papeles:{},gente:[],rubros:[]}))};const x=TZD,ed=canTz(),plata=canMoney();
+  const ruL=[...new Set([...(CFG.rubros||[]).map(k=>(RUBROS.find(r=>r.k===k)||{}).n).filter(Boolean),'Fibra óptica','CCTV','Cableado estructurado','Control de acceso','Alarmas','Redes y WiFi','Electricidad'])];
+  const otros=new Set(tzs().filter(o=>o.id!==x.id).flatMap(o=>o.gente||[]));
+  const gente=subs().filter(u=>!otros.has(u)||(x.gente||[]).includes(u));
+  const pap=TZ_PAP.map(([k,n,d,men])=>{const p=(x.papeles||{})[k]||{},e=tzPapEst(x,k);return`<div class="tz-p"><h4>${ic('papeles','in')}${k} · ${esc(n)}<span class="tag ${e.c}">${esc(e.x)}</span></h4><p>${esc(d)}${men?' Se renueva todos los meses.':''}</p>
+    <div class="tz-files">${(p.archivos||[]).map((f,i)=>`<span>${ic(/pdf/.test(f.type||'')?'pdf':'foto','in')}<a href="${esc(blobUrl(f.id))}" target="_blank" rel="noopener">${esc(f.name||'Archivo')}</a>${ed?`<button type="button" class="btn ghost sm" style="min-height:24px;padding:0 6px" data-tzf="del:${k}:${i}" aria-label="Quitar">${ic('x','in')}</button>`:''}</span>`).join('')}</div>
+    <div class="grid"><label class="fld"><span>Fecha del papel</span><input type="date" data-tzx="pap:${k}:fecha" value="${esc(p.fecha||'')}"${ed?'':' disabled'}></label><label class="fld"><span>Vence</span><input type="date" data-tzx="pap:${k}:vence" value="${esc(p.vence||'')}"${ed?'':' disabled'}></label></div>
+    ${ed?`<div class="actions" style="margin:6px 0 0"><label class="btn sm upl">${ic('foto','in')}Sacar foto<input type="file" accept="image/*" capture="environment" data-tzpap="${k}" hidden></label><label class="btn sm upl">${ic('subir','in')}Subir foto o PDF<input type="file" accept="image/*,application/pdf" multiple data-tzpap="${k}" hidden></label></div>`:''}</div>`}).join('');
+  const tar=(x.tarifas||[]).map((r,i)=>`<div class="tz-tar"><input type="text" placeholder="Ej.: Fusión, metro de tendido, visita" aria-label="Concepto" data-tzx="tar:${i}:n" value="${esc(r.n||'')}"${ed?'':' disabled'}><select aria-label="Cómo se cobra" data-tzx="tar:${i}:tipo"${ed?'':' disabled'}>${opts(TZ_TIPO,r.tipo||'hora')}</select><input type="number" min="0" step="any" inputmode="decimal" aria-label="Precio" data-tzx="tar:${i}:precio" value="${r.precio||''}" placeholder="Precio"${ed?'':' disabled'}><select aria-label="Moneda" data-tzx="tar:${i}:moneda"${ed?'':' disabled'}>${opts([['UYU','$'],['USD','US$']],r.moneda||defMon())}</select>${ed?`<button type="button" class="btn ghost sm" data-tzf="tardel:${i}" aria-label="Quitar tarifa">${ic('x','in')}</button>`:'<span></span>'}</div>`).join('');
+  const body=`<div class="grid"><label class="fld full"><span>Nombre de la empresa</span><input type="text" data-tzx="nombre" value="${esc(x.nombre||'')}" placeholder="Ej.: Fibra Sur SRL" maxlength="120"${ed?'':' disabled'}></label>
+      <label class="fld"><span>RUT</span><input type="text" inputmode="numeric" data-tzx="rut" value="${esc(x.rut||'')}" maxlength="20"${ed?'':' disabled'}></label>
+      <label class="fld"><span>Estado</span><select data-tzx="estado"${ed?'':' disabled'}>${opts([['activa','Activa'],['suspendida','Suspendida (no se le mandan trabajos)']],x.estado||'activa')}</select></label>
+      <label class="fld"><span>Contacto</span><input type="text" data-tzx="c:nombre" value="${esc((x.contacto||{}).nombre||'')}" autocomplete="off"${ed?'':' disabled'}></label>
+      <label class="fld"><span>Teléfono</span><input type="tel" data-tzx="c:telefono" value="${esc((x.contacto||{}).telefono||'')}"${ed?'':' disabled'}></label>
+      <label class="fld full"><span>Email</span><input type="email" data-tzx="c:email" value="${esc((x.contacto||{}).email||'')}"${ed?'':' disabled'}></label></div>
+    <section class="rel"><h3>Rubros</h3><div class="techs">${ruL.map(r=>`<label><input type="checkbox" data-tzx="rubro" value="${esc(r)}"${(x.rubros||[]).includes(r)?' checked':''}${ed?'':' disabled'}>${esc(r)}</label>`).join('')}</div></section>
+    <section class="rel"><h3>Su gente en Olumi</h3>${gente.length?`<div class="techs">${gente.map(u=>`<label><input type="checkbox" data-tzx="gente" value="${esc(u)}"${(x.gente||[]).includes(u)?' checked':''}${ed?'':' disabled'}>${esc(personName(u))}</label>`).join('')}</div>`:''}<p class="hint" style="margin:6px 0 0">${gente.length?'Son los usuarios con rol Subcontratista. ':''}Para sumar a alguien, invitalo desde Ajustes › Equipo con el rol Subcontratista: ve solo lo que le mandás.</p></section>
+    ${plata?`<section class="rel"><h3>Tarifas</h3><p class="hint" style="margin-top:0">Con esto se calcula lo que se le debe por cada parte aprobado.</p>${tar}${ed?'<div class="actions"><button type="button" class="btn sm" data-tzf="taradd">+ Tarifa</button></div>':''}</section>`:''}
+    <section class="rel"><h3>Papeles (Ley 18.251)</h3>${tzLeyHtml()}<div class="tz-pap">${pap}</div>
+      <label class="fld chk" style="margin-top:10px"><input type="checkbox" data-tzx="bloquear"${x.bloquear?' checked':''}${ed?'':' disabled'}><span>No mandarle trabajos si un papel está vencido o falta</span></label><p class="busy" id="tzBusy" hidden></p></section><p class="err" id="shErr" hidden></p>`;
+  return sheetFrame('Empresa tercerizada',x.nuevo?'Nueva tercerizada':(x.nombre||'Tercerizada'),body,{del:!x.nuevo&&ed})}
+const tzLeyHtml=()=>`<details class="tz-ley"><summary>Para qué sirven estos papeles</summary><p>Cuando una empresa trabaja para vos, la Ley 18.251 (art. 4) te deja pedirle estos papeles. Si los pedís y los controlás, si la tercerizada no le paga a su gente o a BPS, tu responsabilidad pasa de solidaria (te pueden reclamar a vos directamente) a subsidiaria (primero le reclaman a ella).</p><p>Olumi te ayuda a tenerlos ordenados y a no olvidarte de los vencimientos. No es asesoramiento legal: ante una duda, consultá con tu contador o abogado.</p></details>`;
+function tzLee(){const x=TZD;if(!x)return;document.querySelectorAll('#sheet [data-tzx]').forEach(i=>{const k=i.dataset.tzx;
+  if(k==='nombre'||k==='rut'||k==='estado')x[k]=i.value.trim();else if(k==='bloquear')x.bloquear=i.checked;
+  else if(k.startsWith('c:')){x.contacto={...(x.contacto||{}),[k.slice(2)]:i.value.trim()}}
+  else if(k.startsWith('tar:')){const [,n,c]=k.split(':');const r=x.tarifas[+n];if(r)r[c]=c==='precio'?n0(String(i.value).replace(',','.')):i.value}
+  else if(k.startsWith('pap:')){const [,p,c]=k.split(':');x.papeles=x.papeles||{};x.papeles[p]={...(x.papeles[p]||{}),[c]:i.value}}});
+  x.rubros=[...document.querySelectorAll('#sheet [data-tzx=rubro]:checked')].map(i=>i.value);x.gente=[...document.querySelectorAll('#sheet [data-tzx=gente]:checked')].map(i=>i.value)}
+const tzRepinta=()=>{const sb=$('#sheet .sh-b'),y=sb?sb.scrollTop:0;$('#sheet').innerHTML=sheetTz(TZD.nuevo?null:TZD.id);const s2=$('#sheet .sh-b');if(s2)s2.scrollTop=y};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tzf]');if(!b||!TZD)return;e.preventDefault();e.stopPropagation();tzLee();const [k,a,c]=b.dataset.tzf.split(':');
+  if(k==='taradd')TZD.tarifas=[...(TZD.tarifas||[]),{n:'',tipo:'trabajo',precio:0,moneda:defMon()}];
+  if(k==='tardel')TZD.tarifas.splice(+a,1);
+  if(k==='del'){const p=TZD.papeles[a];if(p)p.archivos.splice(+c,1)}
+  if(SH)SH.dirty=true;tzRepinta()},true);
+document.addEventListener('change',async e=>{const inp=e.target;if(!inp||!inp.dataset||!inp.dataset.tzpap||!TZD)return;e.stopPropagation();const k=inp.dataset.tzpap,files=[...(inp.files||[])];inp.value='';if(!files.length||!AS)return;
+  tzLee();const busy=$('#tzBusy');if(busy){busy.hidden=false;busy.textContent='Subiendo…'}const out=[];
+  for(const f of files){try{const b=f.type.startsWith('image/')?await shrink(f):f;let type=b.type||f.type;if(!type&&/\.pdf$/i.test(f.name))type='application/pdf';const up=await AS.upload(b,type?{type}:undefined);out.push({id:up.id,name:f.name||(k+' '+today()),type:up.contentType||type,at:Date.now(),by:ME||''})}catch(x){toast(upErr(x))}}
+  if(busy)busy.hidden=true;if(!out.length)return;const p=TZD.papeles[k]={...(TZD.papeles[k]||{})};p.archivos=[...(p.archivos||[]),...out];if(!p.fecha)p.fecha=today();
+  if(!p.vence&&TZ_PAP.find(x=>x[0]===k)[3])p.vence=tzFinMes(1);if(SH)SH.dirty=true;tzRepinta();toast(p.vence?'Papel agregado. Revisá la fecha de vencimiento.':'Papel agregado. Poné la fecha de vencimiento.')},true);
+document.addEventListener('input',e=>{if(TZD&&e.target&&e.target.dataset&&e.target.dataset.tzx&&SH)SH.dirty=true},true);
+async function saveTz(){tzLee();const x=TZD,err=$('#shErr');if(!x.nombre){err.textContent='Poné el nombre de la empresa.';err.hidden=false;return}
+  const {id,nuevo,abierto,...d}=x;d.tarifas=(d.tarifas||[]).filter(r=>r.n);const base=nuevo?{creado:Date.now()}:{...tzG(id)};
+  await put('tercerizadas',id,{...base,...d,actualizado:Date.now()});TZD=null;toast(`${d.nombre} guardada`);closeSheet()}
+{const _o=openSheet;openSheet=function(type,id,preset){if(type!=='tz'&&type!=='tzparte'){TZD=null;return _o.apply(this,arguments)}
+  if(type==='tz'&&(!TZD||TZD.id!==id))TZD=null;SH={type,id:id||null,preset:preset||{}};armed=null;$('#sheet').innerHTML=type==='tz'?sheetTz(id):sheetTzParte(id);
+  $('#sheetWrap').hidden=false;document.body.style.overflow='hidden';const x=$('#sheet .x');if(x)x.focus()}}
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('#sheet [data-act="save"],#sheet [data-act="del"]');if(!b||!SH||SH.type!=='tz')return;e.preventDefault();e.stopPropagation();
+  if(b.dataset.act==='del'){if(armed!==b){armed=b;b.classList.add('arm');b.textContent='Se borra la ficha. Tocá de nuevo';return}
+    try{await remove('tercerizadas',SH.id);TZD=null;closeSheet();toast('Tercerizada borrada')}catch(x){handleErr(x)}return}
+  b.disabled=true;try{await saveTz()}catch(x){if(!(x&&x.code==='loading'))handleErr(x)}finally{b.disabled=false}},true);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#sheet [data-act="close"]');if(b){TZD=null;PT=null}},true);
+
+/* ---------- Técnicos › Tercerizadas ---------- */
+const ymHoy=()=>today().slice(0,7);
+function tzMes(t,ym){const P=arr('partes').filter(p=>p.estado==='aprobado'&&(p.fecha||'').startsWith(ym)&&(p.tercerizadaId===t.id||(!p.tercerizadaId&&tzOf(p.por)?.id===t.id)));
+  const tot={};P.forEach(p=>Object.entries(p.totales||{}).forEach(([m,v])=>tot[m]=(tot[m]||0)+n0(v)));
+  const pag={};(t.pagos||[]).filter(x=>x.ym===ym).forEach(x=>pag[x.moneda||'UYU']=(pag[x.moneda||'UYU']||0)+n0(x.monto));
+  const sal={};new Set([...Object.keys(tot),...Object.keys(pag)]).forEach(m=>{const v=n0(tot[m])-n0(pag[m]);if(Math.abs(v)>.5)sal[m]=v});
+  const tj=arr('trabajos').filter(j=>j.tercerizadaId===t.id&&(j.fecha||'').startsWith(ym));
+  return{P,tot,pag,sal,hechos:tj.filter(j=>j.estado==='terminado').length,total:tj.length,horas:sum(P,p=>sum(p.lineas||[],l=>n0(l.horas))),metros:sum(P,p=>sum(p.lineas||[],l=>n0(l.metros)))}}
+function vTerc(){const l=tzs(),ym=OP.ym||ymHoy(),plata=canMoney();
+  const pend=arr('partes').filter(p=>p.estado==='enviado').sort((a,b)=>(a.fecha||'').localeCompare(b.fecha||''));
+  const sinAc=[...arr('trabajos').filter(j=>j.tercerizadaId&&j.asignacion&&j.asignacion.estado!=='aceptada'&&j.estado!=='terminado'),...arr('tareas').filter(t=>t.tercerizadaId&&t.asignacion&&t.asignacion.estado!=='aceptada'&&t.estado!=='hecha')];
+  const head=`<div class="vhead"><div><h1>Tercerizadas</h1><p class="sub">Las empresas que trabajan para vos: sus papeles, lo que les mandás y lo que se les debe.</p></div>${canTz()&&l.length?'<div class="tools"><button class="btn pri" data-tz="nueva">+ Tercerizada</button></div>':''}</div>`;
+  if(!l.length)return head+`<div class="empty">${fiberArt}<h2>Todavía no cargaste ninguna</h2><p>Cargá cada empresa con su RUT, sus tarifas y sus papeles. Después invitá a su gente con el rol Subcontratista: les mandás visitas o tareas, las aceptan desde el celular y marcan llegada y fin con foto.</p>${canTz()?'<button class="btn pri" data-tz="nueva">+ Tercerizada</button>':''}</div>${tzLeyHtml()}`;
+  const parts=pend.length?`<section class="group" style="margin:0 0 18px"><h2>Partes para aprobar <span class="num">${pend.length}</span></h2><div class="list">${pend.map(p=>`<div class="row" role="button" tabindex="0" data-tzparte="${esc(p.id)}" style="grid-template-columns:minmax(0,1fr) auto"><div class="r-main"><strong>${esc(personName(p.por).replace(' (vos)',''))} · ${esc(fdate(p.fecha))}</strong><span class="muted">${esc(tzNom(p.tercerizadaId)||tzOf(p.por)?.nombre||'')} · ${pl((p.lineas||[]).length,'trabajo','trabajos')} · ${fmtH(sum(p.lineas||[],x=>n0(x.horas)))}${sum(p.lineas||[],x=>n0(x.metros))?' · '+qty(sum(p.lineas||[],x=>n0(x.metros)))+' m':''}</span></div><span class="tag t-warn">Revisar</span></div>`).join('')}</div></section>`:'';
+  const sa=sinAc.length?`<section class="group" style="margin:0 0 18px"><h2>Sin aceptar o rechazados <span class="num">${sinAc.length}</span></h2><div class="list">${sinAc.map(x=>{const tr=!!x.tecnicos;return`<div class="row" role="button" tabindex="0" data-open="${tr?'trab':'tar'}:${esc(x.id)}" style="grid-template-columns:minmax(0,1fr) auto"><div class="r-main"><strong>${esc(x.titulo||'Trabajo')}</strong><span class="muted">${esc([tzNom(x.tercerizadaId),x.fecha?fdate(x.fecha):'',x.asignacion.estado==='rechazada'&&x.asignacion.motivo?'«'+x.asignacion.motivo+'»':''].filter(Boolean).join(' · '))}</span></div><span class="tag ${x.asignacion.estado==='rechazada'?'t-bad':'t-warn'}">${x.asignacion.estado==='rechazada'?'Rechazado':'Sin aceptar · '+ago(x.asignacion.at)}</span></div>`}).join('')}</div></section>`:'';
+  const cards=`<div class="list">${l.map(t=>{const m=tzMes(t,ymHoy());return`<div class="row tz-card" role="button" tabindex="0" data-tz="abrir:${esc(t.id)}"><div class="r-main"><strong>${esc(t.nombre)}${t.estado==='suspendida'?' <span class="tag t-none">Suspendida</span>':''}</strong><span class="muted">${esc([(t.rubros||[]).join(', '),pl((t.gente||[]).length,'persona','personas'),`${m.hechos} de ${m.total} trabajos este mes`].filter(Boolean).join(' · '))}</span></div><div style="text-align:right">${tzSem(t)}${plata&&Object.keys(m.sal).length?`<div class="muted" style="font-size:12.5px;margin-top:4px">A pagar ${totTxt(m.sal)}</div>`:''}</div></div>`}).join('')}</div>`;
+  return head+parts+sa+cards+tzLeyHtml()+tzDebeHtml()}
+/* lo que se les debe: en Técnicos › Tercerizadas y, para Administración (que es quien paga), al final de Personal */
+function tzDebeHtml(){const l=tzs(),ym=OP.ym||ymHoy();if(!canMoney()||!l.length)return'';
+  const meses=[0,1,2].map(i=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);return dISO(d).slice(0,7)});
+  return`<div class="vhead" style="margin-top:30px"><div><h1 style="font-size:20px">Lo que se les debe</h1><p class="sub">Partes aprobados del mes según la tarifa de cada empresa, menos lo pagado.</p></div><div class="tools"><div class="seg" role="group" aria-label="Mes">${meses.map(x=>`<button class="${x===ym?'on':''}" data-tz="mes:${x}" aria-pressed="${x===ym}">${esc(mesNombre(x).split(' ')[0])}</button>`).join('')}</div><button class="btn" data-tz="csv">${ic('bajar','in')}Exportar</button></div></div>
+    <div class="tablewrap"><table class="tz-tab"><thead><tr><th>Empresa</th><th class="n">Partes</th><th class="n">Horas</th><th class="n">Metros</th><th class="n">Aprobado</th><th class="n">Pagado</th><th class="n">Saldo</th><th></th></tr></thead><tbody>${l.map(t=>{const m=tzMes(t,ym);return`<tr><td><b>${esc(t.nombre)}</b></td><td class="n" data-l="Partes">${m.P.length}</td><td class="n" data-l="Horas">${fmtH(m.horas)}</td><td class="n" data-l="Metros">${m.metros?qty(m.metros):'—'}</td><td class="n" data-l="Aprobado">${totTxt(m.tot)}</td><td class="n" data-l="Pagado">${Object.keys(m.pag).length?totTxt(m.pag):'—'}</td><td class="n" data-l="Saldo"><b>${Object.keys(m.sal).length?totTxt(m.sal):'—'}</b></td><td>${Object.values(m.sal).some(v=>v>0)&&(isLead()||isRRHH())&&!readonly?`<button class="btn sm" data-tz="pagar:${esc(t.id)}:${ym}">Marcar pagado</button>`:''}</td></tr>`}).join('')}</tbody></table></div>`}
+{const _v=VIEWS.personal;VIEWS.personal=function(){const h=_v.apply(this,arguments);try{return isRRHH()&&tzs().length?h+tzDebeHtml().replace('<div class="vhead" style="margin-top:30px"><div><h1 style="font-size:20px">Lo que se les debe</h1>','<div class="vhead" style="margin-top:30px"><div><h1 style="font-size:20px">Lo que se les debe a las tercerizadas</h1>'):h}catch(e){console.error('tercerizadas en personal',e);return h}}}
+{const _v=VIEWS.tecnicos;VIEWS.tecnicos=function(){const seg=canTz()||(isLead()&&tzs().length)?`<div class="seg tz-seg" role="tablist" aria-label="Quiénes">${[['eq','Equipo propio'],['tz','Tercerizadas']].map(([k,n])=>`<button role="tab" class="${OP.tab===k?'on':''}" aria-selected="${OP.tab===k}" data-tz="tab:${k}">${n}${k==='tz'?(()=>{const p=arr('partes').filter(x=>x.estado==='enviado').length,m=tzs().filter(t=>tzEst(t)==='mal').length;return p+m?`<span class="pill" title="${esc([p?pl(p,'parte para aprobar','partes para aprobar'):'',m?pl(m,'empresa con papeles vencidos o que faltan','empresas con papeles vencidos o que faltan'):''].filter(Boolean).join(' · '))}">${p+m}</span>`:''})():''}</button>`).join('')}</div>`:'';
+  if(!seg)return _v.apply(this,arguments);const h=OP.tab==='tz'?vTerc():_v.apply(this,arguments);return seg+h.replace('<div class="vhead">','<div class="vhead vhead-top">')}}
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-tz]');if(!b)return;e.preventDefault();e.stopPropagation();const [k,a,c]=b.dataset.tz.split(':');
+  if(k==='tab'){OP.tab=a;try{localStorage.setItem('olumi.tectab',a)}catch(x){}sr();return}
+  if(k==='nueva'){TZD=null;openSheet('tz',null);return}
+  if(k==='abrir'){TZD=null;openSheet('tz',a);return}
+  if(k==='mes'){OP.ym=a;sr();return}
+  if(k==='csv'){const ym=OP.ym||ymHoy();const rows=[['Empresa','RUT','Fecha','Persona','Trabajo','Horas','Metros','Tarifa','Importe','Moneda']];
+    tzs().forEach(t=>tzMes(t,ym).P.forEach(p=>(p.lineas||[]).forEach(l=>rows.push([t.nombre,t.rut||'',p.fecha,personName(p.por).replace(' (vos)',''),l.titulo,n0(l.horas),n0(l.metros),(tarifas(t)[l.tarifa]||{}).n||'',n0(l.importe),l.moneda||'']))));
+    await saveFile(`Tercerizadas ${ym}.csv`,csv(rows));return}
+  if(k==='pagar'){const t=tzG(a);if(!t)return;const m=tzMes(t,c);if(armed!==b){armed=b;b.classList.add('arm');b.textContent=`¿Pagaste ${totTxt(m.sal)}? Tocá de nuevo`;return}armed=null;
+    const pagos=[...(t.pagos||[]),...Object.entries(m.sal).filter(([,v])=>v>0).map(([mo,v])=>({ym:c,monto:Math.round(v*100)/100,moneda:mo,at:Date.now(),por:ME||''}))];
+    try{await put('tercerizadas',a,{...t,pagos,actualizado:Date.now()});toast(`Anotado el pago a ${t.nombre}`)}catch(x){handleErr(x)}sr()}},true);
+
+/* ---------- En vivo › Trabajando ahora ---------- */
+function ahoraData(){const hoy=today(),now=new Date(),min=now.getHours()*60+now.getMinutes(),A=autoCfg(),tol=n0((A.nollego||{}).dias)||30;
+  const J=arr('trabajos').filter(j=>j.fecha===hoy&&!j.tentativo),who=j=>(j.tecnicos||[]).map(u=>personName(u).replace(' (vos)','').split(' ')[0]).join(', ')||'Sin asignar';
+  const tm=s=>{const x=hm(s);return x==null?null:Math.round(x*60)};const rows=[],al=[];
+  J.forEach(j=>{const st=j.estado||'programado',c=jCli(j)||j.titulo||'Visita',tz=j.tercerizadaId?tzNom(j.tercerizadaId):'',ult=(j.fotos||[]).slice(-1)[0],mk=(j.marcas||[]).slice(-1)[0];
+    if(st==='en_curso'){const t0=tm(j.llegada),dur=t0==null?0:(min-t0)/60;rows.push({j,who:who(j),tz,c,t:`desde las ${j.llegada||'--:--'}`,foto:ult&&ult.id,lejos:mk&&mk.m>500?mk.m:0,ord:0});
+      if(t0!=null&&n0(j.duracion)&&dur>n0(j.duracion)*1.5&&dur-n0(j.duracion)>=1)al.push({j,w:1,txt:`${who(j)} lleva ${fmtH(dur)} en ${c} (previsto ${fmtH(n0(j.duracion))})`})}
+    else if(st==='programado'&&j.salio)rows.push({j,who:who(j),tz,c,t:`en viaje desde las ${j.salio}`,foto:'',ord:1});
+    if(st==='programado'&&!j.salio&&!j.llegada&&(!j.asignacion||j.asignacion.estado!=='rechazada')){const t0=tm(j.hora);if(t0!=null&&min-t0>=tol)al.push({j,txt:`${who(j)} no marcó la llegada a ${c} (${j.hora})${tz?' · '+tz:''}`})}
+    if(st==='terminado'){const sf=!(j.firma&&j.firma.id),sp=!(j.fotos||[]).length;if(sf||sp)al.push({j,w:1,txt:`${c} terminado ${sf&&sp?'sin firma ni fotos':sf?'sin firma':'sin fotos'} · ${who(j)}`})}
+    if(j.asignacion&&j.asignacion.estado==='rechazada'&&st!=='terminado')al.push({j,txt:`${tz||'La tercerizada'} rechazó ${c}${j.asignacion.motivo?': «'+j.asignacion.motivo+'»':''}`});
+    else if(j.asignacion&&j.asignacion.estado==='enviada'&&Date.now()-n0(j.asignacion.at)>2*3600e3)al.push({j,w:1,txt:`${tz} no aceptó ${c} (enviado ${ago(j.asignacion.at)})`})});
+  return{rows:rows.sort((a,b)=>a.ord-b.ord),al}}
+function ahoraHtml(){const d=ahoraData();if(!d.rows.length&&!d.al.length)return'';
+  return`<div class="card tz-vivo"><h2>Trabajando ahora <span class="vr-n">${d.rows.length}</span></h2>${d.al.map(a=>`<div class="tza${a.w?' w':''}" role="button" tabindex="0" data-open="trab:${esc(a.j.id)}">${ic('alerta')}<span>${esc(a.txt)}</span></div>`).join('')}
+    ${d.rows.map(r=>`<div class="tzv" role="button" tabindex="0" data-open="trab:${esc(r.j.id)}">${r.foto?`<img src="${esc(blobUrl(r.foto))}" alt="Última foto" loading="lazy">`:`<i class="ph">${ic(r.ord?'camioneta':'foto','in')}</i>`}<div><b>${esc(r.who)}${r.tz?` · ${esc(r.tz)}`:''}</b><span>${esc(r.c)}${r.lejos?` · marcó a ${r.lejos>=1000?(r.lejos/1000).toFixed(1)+' km':r.lejos+' m'} del cliente`:''}</span></div><time>${esc(r.t)}</time></div>`).join('')||'<p class="muted" style="margin:6px 0 0">Nadie marcó llegada todavía.</p>'}</div>`}
+{const _v=VIEWS.vivo;VIEWS.vivo=function(){const h=_v.apply(this,arguments);try{const x=ahoraHtml();if(!x)return h;const k='<div class="card"><h2>Qué está pasando</h2>',i=h.indexOf(k);return i>=0?h.slice(0,i)+x+h.slice(i):h}catch(e){console.error('trabajando ahora',e);return h}}}
+
+/* ---------- plazo de los tickets: el mismo que usan los informes (Ajustes › Informes, horas para resolver según la prioridad) ---------- */
+const PLZ_DEF=[8,24,48,72];
+const plzH=t=>{const p=tkPrio(t);try{if(typeof infCfg==='function'){const s=infCfg().sla[p];if(s&&n0(s[1]))return n0(s[1])}}catch(e){}return PLZ_DEF[p-1]};
+const plzVence=t=>n0(t.creado)+plzH(t)*3600e3;
+{const _s=sheetTk;sheetTk=function(id,p){let h=_s.apply(this,arguments);const t=id&&D.tickets[id];if(!t)return h;const x=t.tercerizadaId?`<span class="tag t-none">${esc(tzNom(t.tercerizadaId))}</span>`:'';if(!x)return h;
+  const k='<div class="contact">',i=h.indexOf(k);if(i<0)return h;const e=h.indexOf('</div>',i);return h.slice(0,e)+x+h.slice(e)}}
+
+/* ---------- automatizaciones de Operación (apagadas de fábrica; crean seguimientos internos) ---------- */
+Object.assign(AUTO_DEF,{nollego:{on:false,dias:30},papeles:{on:false,dias:15},parte:{on:false,dias:24},plazo:{on:false,dias:2},sinfirma:{on:false}});
+{const _ah=autoAjustesHtml;autoAjustesHtml=function(){let h=_ah();if(!h)return h;const A=AUTODRAFT||autoCfg();
+  const fila=(k,t,s,u,max)=>`<div class="auto-f"><label class="pub-tg"><input type="checkbox" data-autok="${k}"${A[k].on?' checked':''}><span><b>${t}</b><small>${s}</small></span></label>${u&&A[k].on?`<label class="auto-d"><input type="number" min="1" max="${max}" data-autod="${k}" value="${n0(A[k].dias)}" aria-label="${u}"> ${u}</label>`:''}</div>`;
+  const ops=`<h4 class="aj-h4" style="margin:16px 0 6px">Operación</h4>
+    ${fila('nollego','Nadie marcó la llegada','Cuando pasan estos minutos de la hora de la visita y nadie marcó «Llegué», el encargado tiene el aviso para llamar.','min',240)}
+    ${fila('sinfirma','Trabajo terminado sin firma o sin fotos','Cuando se termina una visita sin la firma del cliente o sin fotos, queda la tarea para completarla.')}
+    ${fila('plazo','Ticket con el plazo vencido o por vencer','Cada ticket tiene un plazo para resolverse según su prioridad (se cambia en Ajustes › Informes). Avisa estas horas antes y cuando se vence.','h antes',48)}
+    ${fila('papeles','Papeles de tercerizadas por vencer','Cuando un papel de la Ley 18.251 vence en estos días (o ya venció), Administración tiene el seguimiento para pedirlo.','días',60)}
+    ${fila('parte','Parte de tercerizada sin aprobar','Cuando un parte diario lleva estas horas enviado sin aprobar, el encargado tiene el aviso.','h',96)}`;
+  const k=h.indexOf('<div class="actions" style="justify-content:flex-end"><button class="btn ghost" data-pub="adescartar"'),k2=h.indexOf('<p class="hint" style="margin:10px 0 0">Cuentan desde');
+  const i=k>=0?k:k2;return i>=0?h.slice(0,i)+ops+h.slice(i):h}}
+{const _al=autoLeerDraft;autoLeerDraft=function(){const A=_al();for(const k of ['nollego','papeles','parte','plazo','sinfirma'])A[k]={...AUTO_DEF[k],...(A[k]||{})};return A}}
+{const _ac=autoCorrer;autoCorrer=async function(force){const r=await _ac.apply(this,arguments);
+  if(OP.corre||mode!=='live'||readonly||!isBoss()||!ORG)return r;if(!force&&Date.now()-n0(OP.last)<9*60000)return r;
+  const A=autoCfg(),K=['nollego','papeles','parte','plazo','sinfirma'];if(!K.some(k=>A[k]&&A[k].on))return r;
+  if(!['actividades','trabajos','tickets','tercerizadas','partes'].every(c=>liveCol(c).loaded))return r;
+  OP.corre=true;OP.last=Date.now();
+  try{const LG=autoLedger(),H=LG.hechos||{},L={},ahora=Date.now(),DIA=864e5,hoy=today(),nuevos=[],ini=n0(LG.inicio)||ahora,desde=k=>Math.max(ini,n0(A[k].desde));
+    const rol=r=>Object.keys(MEMBERS||{}).find(u=>(MEMBERS[u]||{}).role===r);const enc=rol('encargado')||ME||'',adm=rol('administracion')||ME||'';
+    const pon=(key,aid,a)=>{if(H[key]||L[key]||D.actividades[aid])return;L[key]=ahora;nuevos.push([aid,{tipo:'tarea',fecha:localISO(ahora).slice(0,16),hecha:false,creado:ahora,...a}])};
+    if(A.nollego.on){const now=new Date(),min=now.getHours()*60+now.getMinutes();arr('trabajos').forEach(j=>{if(j.fecha!==hoy||j.tentativo||(j.estado||'programado')!=='programado'||j.salio||j.llegada||!j.hora)return;
+      const t0=hm(j.hora);if(t0==null||min-t0*60<n0(A.nollego.dias))return;if(Date.parse(hoy+'T'+j.hora)<desde('nollego'))return;
+      pon('nollego-'+j.id+'-'+j.fecha,'au-nl-'+j.id+'-'+j.fecha,{titulo:`Nadie marcó la llegada a ${jCli(j)||j.titulo||'la visita'} (${j.hora})${j.tercerizadaId?' · '+tzNom(j.tercerizadaId):''}`,trabajoId:j.id,clienteId:j.clienteId||'',responsable:enc,auto:'nollego'})})}
+    if(A.sinfirma.on)arr('trabajos').forEach(j=>{if(j.estado!=='terminado')return;const t=n0(j.terminadoEn)||Date.parse((j.fecha||'')+'T'+(j.salida||'18:00'))||0;if(!t||t<desde('sinfirma')||ahora-t>7*DIA)return;const sf=!(j.firma&&j.firma.id),sp=!(j.fotos||[]).length;if(!sf&&!sp)return;
+      pon('sinfirma-'+j.id,'au-sf-'+j.id,{titulo:`Completar ${sf&&sp?'la firma y las fotos':sf?'la firma del cliente':'las fotos'}: ${jCli(j)||j.titulo||'trabajo'}`,trabajoId:j.id,clienteId:j.clienteId||'',responsable:(j.tecnicos||[])[0]||enc,auto:'sinfirma'})});
+    if(A.plazo.on)arr('tickets').forEach(t=>{if(!tkOpen(t)||!t.creado||n0(t.creado)<desde('plazo'))return;const v=plzVence(t),antes=n0(A.plazo.dias)*3600e3;
+      const k=ahora>=v?'v':ahora>=v-antes?'p':'';if(!k)return;
+      pon('plazo-'+t.id+'-'+k,'au-plz-'+t.id+'-'+k,{titulo:`${k==='v'?'Plazo vencido':'Plazo por vencer'}: ${t.numero||''} ${cliName(t.clienteId)||''} · ${t.titulo||''}`.replace(/\s+/g,' ').trim(),ticketId:t.id,clienteId:t.clienteId||'',responsable:t.responsable||enc,auto:'plazo'})});
+    if(A.papeles.on)tzs().forEach(z=>{if(z.estado==='suspendida')return;TZ_PAP.forEach(([k,n])=>{const p=(z.papeles||{})[k]||{};if(!p.vence)return;if(diasEntre(hoy,p.vence)>n0(A.papeles.dias))return;
+      const ven=p.vence<hoy;pon(`papeles-${z.id}-${k}-${p.vence}-${ven?'v':'p'}`,`au-pap-${z.id}-${k}-${p.vence.replace(/-/g,'')}${ven?'v':''}`,{titulo:`${z.nombre}: ${n} ${ven?'venció el':'vence el'} ${fdate(p.vence)}`,tercerizadaId:z.id,responsable:adm,auto:'papeles'})})});
+    if(A.parte.on)arr('partes').forEach(p=>{if(p.estado!=='enviado'||!p.enviadoAt||ahora-n0(p.enviadoAt)<n0(A.parte.dias)*3600e3||n0(p.enviadoAt)<desde('parte'))return;
+      pon('parte-'+p.id+'-'+p.enviadoAt,'au-pt-'+p.id+'-'+n0(p.enviadoAt).toString(36),{titulo:`Aprobar el parte de ${personName(p.por).replace(' (vos)','')} del ${fdate(p.fecha)}`,parteId:p.id,tercerizadaId:p.tercerizadaId||'',responsable:enc,auto:'parte'})});
+    for(const [aid,a] of nuevos.slice(0,30))await put('actividades',aid,a);
+    if(nuevos.length){const G=autoLedger();await put('config','autos',{...G,inicio:n0(G.inicio)||ahora,hechos:{...(G.hechos||{}),...L},at:ahora})}
+  }catch(e){console.error('operación',e)}finally{OP.corre=false}return r}}
+/* el seguimiento creado por estas reglas: el botón para resolverlo */
+{const _sa=sheetAct;sheetAct=function(id,p){let h=_sa(id,p);const a=id&&D.actividades[id];if(!a||a.trabajoId||!(a.ticketId||a.tercerizadaId||a.parteId))return h;
+  const acc=[a.parteId&&D.partes[a.parteId]?`<button class="btn pri" data-tzparte="${esc(a.parteId)}">Revisar el parte</button>`:'',a.ticketId&&D.tickets[a.ticketId]?`<button class="btn pri" data-open="tk:${esc(a.ticketId)}">Abrir el ticket</button>`:'',a.tercerizadaId&&tzG(a.tercerizadaId)&&!a.parteId?`<button class="btn pri" data-tz="abrir:${esc(a.tercerizadaId)}">Abrir la tercerizada</button>`:''].join('');
+  if(!acc)return h;const box=`<div class="auto-box"><span class="hint">Lo creó una automatización de Operación.</span><div class="actions">${acc}</div></div>`;const i=h.indexOf('<div class="grid">');return i>=0?h.slice(0,i)+box+h.slice(i):h}}
+window.__op61={tzAsig,tzPapEst,tzEst,tzBloq,tzMes,ptNuevo,ptImp,ptTot,ahoraData,plzVence,correr:()=>autoCorrer(true)};   // para las pruebas
+/* === fin 1.61 === */
+
 /* === 1.59 · CRM: qué sigue, termómetro, semana del equipo y resumen de ventas (Christian 15/12: «para mejorar el CRM necesito mejorar el producto») ===
    Sale de comparar con los mejores CRM y con el video del CRM oscuro (calendario del equipo, embudo con montos, resumen con el monto grande y el anillo de la meta).
    - Qué sigue: cada oportunidad abierta dice cuál es el próximo paso y se resuelve con un toque (en la ficha; en la tarjeta, si cada uno lo prende en «Tu vista»).
