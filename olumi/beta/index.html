@@ -12124,7 +12124,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!==
 addEventListener('online',()=>{if(VIVO.geoOn)geoSend(null,true)});
 function geoPedir(id){if(id===ME){if(!VIVO.geoOn)geoToggle(true);return}const n=personName(id).split(' ')[0],tel=tecFicha(id).telefono,msg=`Hola ${n}, abrí Olumi y dejá prendido “Compartir ubicación”, así te vemos en el mapa: https://unitytech.uy/olumi/${BETA?'beta':'app'}/?geo=1`;
   if(tel&&waLink(tel)){window.open(waLink(tel)+'?text='+encodeURIComponent(msg),'_blank');toast(`Se abrió WhatsApp para pedirle la ubicación a ${n}`)}
-  else{try{navigator.clipboard.writeText(msg)}catch(e){}toast(`${n} no está compartiendo la ubicación. Copié el pedido para que se lo mandes.`)}}
+  else{const no=()=>toast(`${n} no está compartiendo la ubicación. Pedile que abra Olumi y prenda «Compartir ubicación».`);try{navigator.clipboard.writeText(msg).then(()=>toast(`${n} no está compartiendo la ubicación. Copié el pedido para que se lo mandes.`),no)}catch(e){no()}}}
 function geoStop(){if(VIVO.watch!=null&&navigator.geolocation){navigator.geolocation.clearWatch(VIVO.watch)}VIVO.watch=null}
 function geoToggle(on){VIVO.geoOn=!!on;try{lsSet('olumi.geo',on?'1':'0')}catch(e){}if(on)geoStart();else geoStop();sr()}
 const geoBtn=()=>navigator.geolocation?`<button class="btn${VIVO.geoOn?' pri':''}" data-act="geotoggle" title="Mientras está activo, la oficina te ve en el mapa de En vivo">${VIVO.geoOn?''+ic('mapa','in')+'Compartiendo ubicación':''+ic('mapa','in')+'Compartir ubicación'}</button>`:'';
