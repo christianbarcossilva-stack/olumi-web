@@ -10844,8 +10844,9 @@ const offPlazo=(p,ms)=>Promise.race([p,new Promise(ok=>setTimeout(()=>ok({error:
    persona. Si los dos cambiaron lo mismo, queda lo último que se hizo y se avisa. Las listas (fotos, planos, materiales…) se suman, así nunca se
    pierde una foto; si hubo dos firmas, queda la última y la otra se guarda en «firmasAnt». Antes se subía la ficha entera y pisaba lo del otro. */
 const offEq=(a,b)=>JSON.stringify(a)===JSON.stringify(b),offObj=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
-function offLista(a,y,e){const key=x=>offObj(x)&&x.id!=null?'#'+x.id:JSON.stringify(x),A=new Map(a.map(x=>[key(x),x])),Y=new Map(y.map(x=>[key(x),x])),E=new Set(e.map(key));
-  const out=e.filter(x=>!(A.has(key(x))&&!Y.has(key(x)))).map(x=>{const k=key(x);return Y.has(k)&&A.has(k)&&!offEq(Y.get(k),A.get(k))?Y.get(k):x});
+// cada elemento se reconoce por su id (fotos, planos) o su clave k (los controles de la lista); si los dos tocaron el mismo, se juntan sus campos
+function offLista(a,y,e,t,ch,pre,ot){const key=x=>offObj(x)&&x.id!=null?'#'+x.id:offObj(x)&&typeof x.k==='string'?'k'+x.k:JSON.stringify(x),A=new Map(a.map(x=>[key(x),x])),Y=new Map(y.map(x=>[key(x),x])),E=new Set(e.map(key));
+  const out=e.filter(x=>!(A.has(key(x))&&!Y.has(key(x)))).map(x=>{const k=key(x);if(!Y.has(k)||offEq(Y.get(k),A.get(k)??x))return x;if(!A.has(k))return offMerge({},Y.get(k),x,t,ch,pre+'.',ot);/* los dos lo agregaron */return offEq(x,A.get(k))?Y.get(k):offMerge(A.get(k),Y.get(k),x,t,ch,pre+'.',ot)});
   y.forEach(x=>{const k=key(x);if(!E.has(k)&&!A.has(k))out.push(x)});return out}
 function offMerge(b,m,s,t,ch,pre='',ot){   // b: cómo estaba antes · m: lo mío · s: lo que hay en la base ahora · t: cuándo lo hice
   if(!offObj(s)||!offObj(m))return m;b=offObj(b)?b:{};const d={...s};ot=ot??n0(s.actualizado);
@@ -10853,7 +10854,7 @@ function offMerge(b,m,s,t,ch,pre='',ot){   // b: cómo estaba antes · m: lo mí
     if(offEq(yo,an))continue;                                                              // no lo toqué: queda lo de la base
     if(offEq(el,an)||offEq(el,yo)){if(yo===undefined)delete d[k];else d[k]=yo;continue}   // lo cambié solo yo
     if(k==='actualizado'){d[k]=Math.max(n0(yo),n0(el));continue}
-    if(Array.isArray(yo)&&Array.isArray(el)){d[k]=offLista(Array.isArray(an)?an:[],yo,el);continue}
+    if(Array.isArray(yo)&&Array.isArray(el)){d[k]=offLista(Array.isArray(an)?an:[],yo,el,t,ch,pre+k,ot);continue}
     if(k==='firma'&&offObj(yo)&&offObj(el)&&yo.id&&el.id){const [g,p]=n0(yo.en)>=n0(el.en)?[yo,el]:[el,yo];d.firma=g;d.firmasAnt=[...(Array.isArray(d.firmasAnt)?d.firmasAnt:[]),p];ch&&ch.push({k:pre+k,yo:g===yo});continue}
     if(offObj(yo)&&offObj(el)&&yo.id==null&&el.id==null){d[k]=offMerge(an,yo,el,t,ch,pre+k+'.',ot);continue}
     const gano=!(ot>t);if(gano){if(yo===undefined)delete d[k];else d[k]=yo}if(ch)ch.push({k:pre+k,yo:gano})}
