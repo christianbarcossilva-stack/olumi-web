@@ -1,0 +1,7 @@
+# Unity Tech · cómo avisarnos de una falla de seguridad (RFC 9116). Lo que pedimos y cómo respondemos: Policy.
+# Vence una vez por año: antes de la fecha de Expires, se renueva acá (y en la página /seguridad/ si cambia algo).
+Contact: mailto:ventas@unitytech.uy
+Expires: 2027-12-17T12:00:00.000Z
+Preferred-Languages: es, en
+Canonical: https://unitytech.uy/.well-known/security.txt
+Policy: https://unitytech.uy/seguridad/#reportar
