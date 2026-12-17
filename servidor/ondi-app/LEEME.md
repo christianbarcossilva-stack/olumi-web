@@ -63,7 +63,8 @@ Si Xcode muestra un cartel amarillo «Update to recommended settings», podés t
    - La primera vez el iPhone pide activar el **Modo desarrollador** (Ajustes → Privacidad y seguridad → Modo desarrollador) y reiniciarse.
 2. Probá:
    - **«Ver la demostración»** sin cuenta → «Probá una caída» → «Simular la caída»: tiene que mostrar la causa en rojo en la maqueta 3D.
-   - **Poné el iPhone en modo avión** y abrí la app: tiene que abrir igual y decir «Sin conexión… Probar de nuevo» (no queda en blanco). La demostración anda sin red.
+   - **Poné el iPhone en modo avión** y abrí la app: tiene que abrir igual y decir **«Ondi no pudo conectarse»** con el botón **«Probar de nuevo»** (no queda en blanco). La demostración anda sin red.
+   - En la demostración abrí **Informe del mes → «Imprimir o guardar PDF»**: tiene que aparecer la hoja para imprimir o guardar. Si no pasa nada, avisame antes de mandarla a revisión (el revisor de Apple lo toca).
    - **Entrá con tu cuenta.**
 3. El **widget**:
    - En la pantalla de inicio, mantené apretado un lugar vacío → **Editar** (arriba a la izquierda) → **Añadir widget** → buscá **Ondi** → elegí **chico** o **mediano** → **Añadir widget**.
@@ -82,6 +83,7 @@ Es una ficha nueva, separada de la de Olumi. Esto lo hacés vos con tu cuenta.
    - ID del paquete: **uy.unitytech.ondi** (aparece en la lista después de que Xcode probó la app en el paso 5)
    - SKU: **ONDI-001** · Acceso: **Acceso total** → **Crear**.
 2. Copiá los textos de **`tienda/ficha.md`**: información de la app, descripción, palabras clave, URLs, y las respuestas de **Privacidad de la app** (sección 3, tal cual).
+   - En **Precios y disponibilidad** (columna de la izquierda): precio **0 (Gratis)** y todos los países.
 3. **Cuenta para el revisor de Apple** (la pide porque la app tiene cuentas): en la app, **Crear una cuenta** con un mail que puedas abrir (por ejemplo uno nuevo de Unity Tech), confirmala, creá una empresa de prueba («Instaladora de prueba») y dos clientes inventados con la base **«Parque de ejemplo»**. **Nada de clientes reales.** Ese mail y su contraseña van en «Información de la revisión», con las notas de la sección 4 de la ficha.
 
 ## 7. Subirla
@@ -90,7 +92,7 @@ Es una ficha nueva, separada de la de Olumi. Esto lo hacés vos con tu cuenta.
 2. Menú **Product → Archive**. Cuando termina se abre el **Organizer**.
 3. **Distribute App → App Store Connect → Distribute**. Dejá todo en automático.
 4. En App Store Connect → **Ondi → TestFlight**: la compilación aparece en 15 a 30 minutos. **No pregunta por cifrado** (la app ya lo declara).
-5. Probala desde TestFlight en tu iPhone. Si está bien: pestaña de la versión **1.0** → **Compilación → +** → elegí la 1 → subí las capturas de `tienda/capturas/` (iPhone 6,9" y iPad 13") → **Añadir para revisión → Enviar**.
+5. Probala desde TestFlight en tu iPhone. Si está bien: pestaña de la versión **1.0** → **Compilación → +** → elegí la 1 → subí las capturas de `tienda/capturas/` (iPhone 6,9": de la 2 a la 5, la de entrar no; iPad 13": las 4) → **Añadir para revisión → Enviar**.
 
 ## 8. Cuando cambie algo en Ondi
 
@@ -105,5 +107,5 @@ Es una ficha nueva, separada de la de Olumi. Esto lo hacés vos con tu cuenta.
 - **Qué carga la app:** la app oficial (`unitytech.uy/ondi/app`) del día en que se armó el zip, **adentro del teléfono**. Los datos siguen viniendo de la base de Unity Tech. Un cambio de Ondi llega al iPhone cuando subís una compilación nueva (paso 8).
 - **El widget no se conecta a internet:** muestra lo que la app guardó en el teléfono la última vez que leyó los datos. Así nunca puede cerrarte la sesión ni gastar batería, y anda igual en la demostración.
 - **Permisos:** solo la cámara, y solo si al subir un plano elegís «Sacar foto».
-- **Íconos:** el radar que usa Ondi hoy. Si se elige un logo nuevo, se cambian con `python3 servidor/ondi-app/scripts/assets.py` y `npm run ios:widget`.
+- **Íconos:** el radar que usa Ondi hoy. Si se elige un logo nuevo, pedímelo: te paso la carpeta `nativo` nueva, la copiás encima de la tuya y corrés `npm run ios:widget`.
 - **Android:** `npm run android:crear` y `npm run android` (Android Studio), como antes. El widget es solo de iPhone por ahora.

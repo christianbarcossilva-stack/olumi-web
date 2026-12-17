@@ -36,7 +36,7 @@ Las capturas están en `tienda/capturas/` y salieron de la app tal como viaja en
 > Qué está conectado en cada boca, por dónde va cada fibra y qué depende de qué. Cada rack puede llevar un código QR pegado afuera: se escanea y abre su documentación.
 >
 > PARA VARIOS CLIENTES
-> Un panel con los clientes que tienen monitoreo contratado, sus equipos en línea y caídos, y las alertas abiertas. El cliente puede entrar a ver su sitio, solo para mirar.
+> Un panel con los clientes que tienen monitoreo contratado, sus equipos en línea y caídos, y las alertas abiertas. El cliente puede entrar a ver su sitio, con el permiso que vos le des: solo mirar, pedir cambios o editar su maqueta.
 >
 > INFORME DEL MES
 > Disponibilidad, caídas y tiempo de arreglo de cada cliente, en una hoja para mandarle en PDF.
@@ -61,7 +61,7 @@ Las capturas están en `tienda/capturas/` y salieron de la app tal como viaja en
 > Primera versión para iPhone y iPad, con widget para la pantalla de inicio y la pantalla bloqueada.
 
 **Capturas:**
-- iPhone 6,9" (1320 × 2868): `capturas/iphone-6.9/` — las 5, en orden.
+- iPhone 6,9" (1320 × 2868): `capturas/iphone-6.9/` — **de la 2 a la 5**, en orden. La `1-entrar.jpg` (la pantalla de entrar) **no se sube**: Apple pide capturas de la app en uso, no de la pantalla de entrar (norma 2.3.3), y a veces rechaza por eso.
 - iPad 13" (2752 × 2064, apaisadas): `capturas/ipad-13/` — las 4, en orden.
 - Apple usa estas para todos los tamaños más chicos.
 
@@ -77,7 +77,8 @@ Marcá solo estos tipos. Para **cada uno** las respuestas son iguales:
 | Grupo | Tipo | Por qué |
 |---|---|---|
 | Información de contacto | **Nombre** | el nombre de la cuenta |
-| Información de contacto | **Correo electrónico** | para entrar |
+| Información de contacto | **Correo electrónico** | para entrar, y los mails de las personas que reciben los avisos |
+| Información de contacto | **Número de teléfono** | el WhatsApp de las personas que reciben los avisos de caídas |
 | Contenido del usuario | **Fotos o videos** | los planos o fotos que se suben a una maqueta |
 | Contenido del usuario | **Atención al cliente** | los pedidos de ayuda que se escriben desde la app |
 | Contenido del usuario | **Otro contenido del usuario** | maquetas, documentación de racks, notas, equipos y sus IP |
@@ -99,7 +100,9 @@ Marcá solo estos tipos. Para **cada uno** las respuestas son iguales:
 >
 > WIDGET: long-press the Home Screen → Edit → Add Widget → Ondi (small or medium; also Lock Screen). It shows the summary that the app saved on the device the last time it read data (demo or account). Edit the widget to choose a client. Tapping it opens that client.
 >
-> Account deletion: Ajustes → Mi cuenta → Eliminar mi cuenta. There are no in-app purchases. The camera is only used if the user chooses "Take Photo" when uploading a floor plan. All network traffic is HTTPS to unitytech.uy.
+> NATIVE APP, NOT A WEBSITE: the whole app (3D engine, tools and the demo) is bundled inside the app and opens without internet; only account data is read from our server. It adds a WidgetKit widget (Home Screen and Lock Screen, configurable per client) and ondi:// deep links from the widget to each client.
+>
+> Account deletion: Ajustes (Settings) → Mi cuenta → Eliminar mi cuenta. There are no in-app purchases. The camera is only used if the user chooses "Take Photo" when uploading a floor plan. All network traffic is HTTPS: account data goes to our own server (unitytech.uy); fonts load from Google Fonts.
 
 **Contacto:** Christian Barcos · el teléfono y el mail de Unity Tech.
 

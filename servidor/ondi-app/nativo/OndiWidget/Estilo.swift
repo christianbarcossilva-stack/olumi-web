@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// Identidad de Ondi (aprobada el 13/11): los doce hilos de la fibra. Azul hilo 1 es el color de Ondi; verde en línea, amarillo atención, rojo sin señal.
 /// Fondo de día blanco de etiqueta, de noche grafito del rack. Esquinas rectas de 4.
