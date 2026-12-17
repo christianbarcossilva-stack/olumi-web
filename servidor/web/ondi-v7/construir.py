@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Arma la web de Ondi v7 (el camino de una alerta, como la v7 de Olumi) a partir de la página pública de hoy (ondi/index.html) y de las piezas de esta carpeta.
 Christian 26/11 08:12: «hay que actualizar la web como la de olumi».
-uso: construir.py SALIDA [previa]   · con «previa» sale sin indexar y con la chapita «Vista previa» (para /nuevo/ondi/)
+uso: construir.py SALIDA [previa]   · con «previa» sale sin indexar y con la chapita «Vista previa» (para /nuevo/ondi/), y con lo que todavía no es público (hoy: las descargas como patchera, bajar.css y bajar.js)
 Piezas: historia.html (la historia sobre el motor), cierre.html, v7.css, v7.js. Lo demás (conexiones, marcas, funciones, planes, descargas, preguntas) sale de la página de hoy."""
 import os, re, sys, shutil, subprocess, tempfile
 AQUI = os.path.dirname(os.path.abspath(__file__)); rd = lambda n: open(os.path.join(AQUI, n), encoding='utf-8').read()
@@ -18,6 +18,7 @@ if previa: rep('<link rel="canonical" href="https://unitytech.uy/ondi/">', '<met
 rep('/* Ondi · la red como la ve quien la cableó.', '/* Ondi web v7 (26/11): la historia sobre el motor común (ver el bloque v7 al final).\n   Ondi · la red como la ve quien la cableó.')
 css = rd('v7.css').strip()
 if previa: css += '\n.vprev{position:fixed;left:24px;bottom:calc(26px + env(safe-area-inset-bottom,0px));z-index:30;margin:0;padding:8px 13px;border-radius:4px;font:500 12.5px/1 var(--fm);color:var(--ti2);background:var(--vidrio);box-shadow:0 0 0 1px var(--li);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);pointer-events:none}@media (max-width:900px){.vprev{bottom:calc(10px + env(safe-area-inset-bottom,0px));left:16px;font-size:10.5px;padding:5px 9px}}'
+if previa: css += '\n' + rd('bajar.css').strip()   # las descargas como una patchera (17/12): solo en la vista previa hasta el «sí» de Christian
 rep('</style>', css + '\n</style>')
 # la historia
 a = s.index('<section class="cine" id="cine"'); b = s.index('<section class="bloque" id="conexiones">'); s = s[:a] + rd('historia.html').strip() + '\n\n' + s[b:]
@@ -37,12 +38,16 @@ rep(" enviar({ tema: temaMaq() }); }", " }")
 rep('ajustar(); upd(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(ajustar); setTimeout(upd, 1500); pintaTema();', 'pintaTema();')
 # el guion nuevo se revisa antes de armar (un «//» en el medio de un renglón ya se comió el resto una vez)
 js = rd('v7.js').strip(); assert js.endswith('})();')
-if shutil.which('node'):
-    with tempfile.NamedTemporaryFile('w', suffix='.js', delete=False, encoding='utf-8') as t: t.write(js)
+for n in ['v7.js'] + (['bajar.js'] if previa else []):
+    if not shutil.which('node'): break
+    with tempfile.NamedTemporaryFile('w', suffix='.js', delete=False, encoding='utf-8') as t: t.write(rd(n))
     r = subprocess.run(['node', '--check', t.name], capture_output=True, text=True); os.unlink(t.name)
-    assert r.returncode == 0, 'v7.js no pasa la revisión:\n' + r.stderr[:600]
+    assert r.returncode == 0, n + ' no pasa la revisión:\n' + r.stderr[:600]
 rep("import('./rack3d.js?v=1')", "import('/ondi/rack3d.js?v=1')")   # la vista previa vive en /nuevo/ondi/: el rack 3D de la tapa va con su ruta entera
 rep('</body>', '<script>\n' + js[:-5] + '  window.__ondiOk=1;\n})();\n</script>\n</body>')
+if previa:   # la patchera de las descargas (bajar.js) va dentro del guion de la página, al lado de la red del fondo, y la onda sale de la placa que se tocó
+    rep("var e = document.querySelector('#descargas .utdl-placa.esta')", "var e = document.querySelector('#descargas .utdl-placa.od-va') || document.querySelector('#descargas .utdl-placa.esta')")
+    a = s.index("if ('IntersectionObserver' in window) { var ioD = "); b = s.index('\n', a) + 1; s = s[:b] + rd('bajar.js').strip() + '\n' + s[b:]
 sys.path.insert(0, os.path.join(AQUI, '..')); import idiomas_web; s = idiomas_web.inyectar(s)   # los idiomas de las webs (28/11)
 tmp = sys.argv[1] + '.tmp'; os.makedirs(os.path.dirname(os.path.abspath(sys.argv[1])), exist_ok=True); open(tmp, 'w', encoding='utf-8').write(s); os.replace(tmp, sys.argv[1])
 print('v7 armada en', sys.argv[1], len(s), 'bytes', '(vista previa)' if previa else '')
