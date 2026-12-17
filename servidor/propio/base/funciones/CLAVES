@@ -16,3 +16,6 @@ SMTP_PORT|465|Puerto del correo
 AVISOS_WEBHOOK||(Opcional) avisos de cobro por Girvo; apagados mientras no se prendan
 WA_APP_SECRET||(Opcional) WhatsApp oficial de Meta, cuando se conecte
 WA_VERIFY_TOKEN||(Opcional) WhatsApp oficial de Meta, cuando se conecte
+OSRM_URL||(Opcional) Ruta del día: el servicio de rutas propio. Lo carga solo rutas.sh (http://ut-osrm:5000)
+ORS_KEY||(Opcional) Ruta del día: clave de OpenRouteService (cuenta gratis en openrouteservice.org), si no está el propio
+RUTA_PUBLICO||(Opcional) Ruta del día: «si» para usar el servidor público de FOSSGIS mientras tanto (uso liviano, solo para probar)
