@@ -62,7 +62,7 @@ Las capturas están en `tienda/capturas/` y salieron de la app tal como viaja en
 
 **Capturas:**
 - iPhone 6,9" (1320 × 2868): `capturas/iphone-6.9/` — las 5, en orden.
-- iPad 13" (2064 × 2752): `capturas/ipad-13/` — las 4, en orden.
+- iPad 13" (2752 × 2064, apaisadas): `capturas/ipad-13/` — las 4, en orden.
 - Apple usa estas para todos los tamaños más chicos.
 
 ## 3. Privacidad de la app (App Privacy → «Empezar»)

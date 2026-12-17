@@ -24,6 +24,11 @@ for (const p of LLEVAR) copiar(p);
 copiar('motor/beta/iconos.js');   // los íconos comunes (trazo 1,8) que piden hilo.js y el asistente
 // la demostración del parque busca escenas/sim-parque.json al lado de la app: en la web oficial todavía falta (el pase no la copiaba hasta el 16/12)
 if (!existsSync(R('ondi/app/escenas'))) copiar('ondi/beta/escenas', 'ondi/app/escenas');
+// arreglos de la beta que la oficial recibe con el próximo «pasalo» y el iPhone ya necesita:
+// 16/12, celular: la barra de arriba quedaba 30 px corrida sobre las pestañas (sin el cartel de prueba) y debajo de la isla; las pestañas no entraban a lo ancho
+const ARREGLOS = [['@media (max-width:860px){.mtop{margin:10px 12px 0;border-radius:20px;top:40px;border:0}',
+  '@media (max-width:860px){.mtop{margin:calc(10px + env(safe-area-inset-top)) 12px 0;border-radius:20px;top:calc(10px + env(safe-area-inset-top));border:0}:where(.beta + div) .mtop{margin-top:10px;top:calc(max(5px,env(safe-area-inset-top)) + 33px)}body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:var(--bg);z-index:19;pointer-events:none}.mnav,.eqtabs{flex-wrap:wrap;overflow-x:visible}']];
+{ const f = join(WWW, 'ondi/app/index.html'); let a = readFileSync(f, 'utf8'); for (const [v, n] of ARREGLOS) if (a.includes(v)) a = a.replace(v, n); writeFileSync(f, a); }
 // el puente con el widget (nativo.js): si la oficial todavía no lo trae (llega con el próximo «pasalo»), se suma el de la beta. Solo corre adentro de la app.
 const APP = join(WWW, 'ondi/app/index.html'); let h = readFileSync(APP, 'utf8');
 if (!/src="nativo\.js/.test(h)) { copiar('ondi/beta/nativo.js', 'ondi/app/nativo.js'); h = h.replace('</body>', '<script src="nativo.js?v=1"></script>\n</body>'); writeFileSync(APP, h); }
