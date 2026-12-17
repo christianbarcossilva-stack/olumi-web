@@ -99,3 +99,5 @@ Christian (17/12 18:40): «quiero que la parte de descargas mejore en todas y qu
 - Con «reducir movimiento»: nada parpadea ni se anima; la placa queda conectada. Arregla además, en esta página, que con «reducir movimiento» el vidrio de la placa tapaba el botón (en `descargas.js` pasa en todas las páginas con `data-placas`).
 - Piezas: `bajar.css` y `bajar.js`; `construir.py` las suma **solo con `previa`** (el guion va adentro del de la página, al lado de `redFondo`, y la onda sale de la placa `.od-va`). `construir.py ondi/index.html` sigue dando la pública idéntica.
 - **Para pasarlo a público** (con el «sí» de Christian): en `construir.py` sacar el `if previa:` de las dos líneas de `bajar` (que queden siempre) y armar la pública.
+
+- 17/12 20:19: la patchera de las descargas y la hoja de después de bajar (`data-despues="1700"`) pasaron a la pública con el «sí» de Christian.

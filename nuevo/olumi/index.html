@@ -626,7 +626,7 @@ html:not(.n) .dl8 .grid2 .card{box-shadow:inset 0 1px 0 #fff,var(--sh)}html:not(
 .vprev{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:40;font:600 12.5px var(--f);padding:8px 14px;border-radius:999px;color:var(--ink2)}
 p.vprev.gl{left:24px;transform:none}@media (max-width:860px){p.vprev.gl{position:absolute;top:calc(84px + env(safe-area-inset-top,0px));bottom:auto;left:16px;font-size:11.5px;padding:6px 11px}}
 </style>
-<script src="/idiomas.js?v=3" data-app="web" data-dic="/i18n/web/" data-v="10" data-langs="es,en,pt"></script>
+<script src="/idiomas.js?v=3" data-app="web" data-dic="/i18n/web/" data-v="12" data-langs="es,en,pt"></script>
 <style>.fidioma-fila{margin-top:22px;grid-column:1/-1}.fidioma{appearance:none;-webkit-appearance:none;background:transparent;color:inherit;font:inherit;font-size:13px;border:1px solid currentColor;opacity:.75;border-radius:999px;padding:5px 12px;cursor:pointer}.fidioma option{color:#1d1d1f}</style>
 </head>
 <body>
@@ -932,7 +932,7 @@ p.vprev.gl{left:24px;transform:none}@media (max-width:860px){p.vprev.gl{position
   <div class="head" data-a><h2>La misma app<span class="two">en todos lados.</span></h2><p class="lede">Lo que cargás desde el celular lo ves al instante en la computadora.</p></div>
   <div class="dlc" data-a>
     <div class="dlc-txt"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="12" rx="2"/><path d="M8 20h8M12 16.5V20"/></svg></span><h3>Windows, Mac y Linux</h3><p>Se instala como una app más y abre siempre la última versión.</p></div>
-    <div data-descargas="olumi" data-placas data-titulo="no" data-acento="#FF7A1A" data-tinta="#1E1F23"></div>
+    <div data-descargas="olumi" data-placas data-despues="3400" data-titulo="no" data-acento="#FF7A1A" data-tinta="#1E1F23"></div>
   </div>
   <div class="grid2" data-a>
     <article class="card gl"><div class="row"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 3.6 5.4 3.6 8.5s-1.1 5.9-3.6 8.5c-2.5-2.6-3.6-5.4-3.6-8.5S9.5 6.1 12 3.5z"/></svg></span></div><h3>Navegador</h3><p>Chrome, Safari o Edge, sin instalar nada.</p><p><a class="btn pri" href="/olumi/app/">Abrir Olumi</a></p></article>
@@ -970,7 +970,7 @@ p.vprev.gl{left:24px;transform:none}@media (max-width:860px){p.vprev.gl{position
     <div><b>Apps</b><a href="./">Olumi</a><a href="/ondi/">Ondi</a><a href="/kliva/">Kliva</a></div>
     <div><b>Contacto</b><a href="mailto:hola@unitytech.uy">hola@unitytech.uy</a><a href="https://www.instagram.com/unitytech.uy/" target="_blank" rel="noopener">Instagram</a></div>
   </div>
-  <div class="fbase"><span>© 2026 Unity Tech · Montevideo, Uruguay</span><span class="sp"></span><a href="/olumi/privacidad.html">Privacidad</a><a href="/olumi/terminos.html">Términos</a></div>
+  <div class="fbase"><span>© 2026 Unity Tech · Montevideo, Uruguay</span><span class="sp"></span><a href="/seguridad/">Seguridad</a><a href="/olumi/privacidad.html">Privacidad</a><a href="/olumi/terminos.html">Términos</a></div>
 <div class="fidioma-fila"><select class="fidioma" aria-label="Idioma" data-noi18n></select></div>
 </div></footer>
 
@@ -1350,7 +1350,7 @@ p.vprev.gl{left:24px;transform:none}@media (max-width:860px){p.vprev.gl{position
     pl.insertAdjacentHTML('beforeend','<svg class="pd-borde" viewBox="0 0 '+w+' '+ht+'" preserveAspectRatio="none" aria-hidden="true"><path pathLength="100" d="'+der+'"/><path pathLength="100" d="'+izq+'"/></svg>');
     if(con){void pl.offsetWidth;pl.classList.add('pd-late')}else pl.classList.add('pd-quieta');
     var ic=sec.querySelector('.dlc-txt .ic');if(ic)ic.classList.add('pd-tiene');
-    if(pl.classList.contains('esta')){var d=sec.querySelector('.utdl-pasos');if(d&&!d.open)setTimeout(function(){d.open=true},con?650:0)}}
+    if(pl.classList.contains('esta')&&!sec.querySelector('[data-despues]')){var d=sec.querySelector('.utdl-pasos');if(d&&!d.open)setTimeout(function(){d.open=true},con?650:0)}}
   function volar(pl,ruta,n){
     capa();if(vuelo)vuelo.fin(true);
     var dpr=Math.min(2,devicePixelRatio||1),vw=innerWidth,vh=innerHeight,y0=scrollY,len=ruta.length*3,dur=Math.max(1.05,Math.min(2.1,.55+len/1150))*1000,t0=0,raf=0,llego=0,fase=-1;
@@ -1384,7 +1384,7 @@ p.vprev.gl{left:24px;transform:none}@media (max-width:860px){p.vprev.gl{position
   window.__pedido={get est(){return{num:num,volando:!!vuelo}},camino:camino};
 })();
 </script>
-<script src="/descargas.js?v=8" defer></script>
+<script src="/descargas.js?v=9" defer></script>
 <script>/* idioma: el selector del pie se arma con los idiomas que ofrece la página */(function(){var s=document.querySelector('.fidioma'),I=window.idiomas;if(!s||!I){if(s)s.parentNode.remove();return}s.innerHTML=I.lista.map(function(x){return '<option value="'+x[0]+'" lang="'+x[0]+'">'+x[1]+'</option>'}).join('');s.value=I.actual();s.onchange=function(){I.cambiar(s.value)}})()</script>
 </body>
 </html>

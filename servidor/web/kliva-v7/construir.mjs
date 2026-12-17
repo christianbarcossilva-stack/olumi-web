@@ -43,8 +43,8 @@ if (previa) rep('<footer>', '<p class="vprev" aria-hidden="true">Vista previa ·
 // Instalar (17/12): las placas de descarga de vidrio y la planta en plano detrás (instalar.html, .css, .js). Pública desde el 17/12 (el «sí» de Christian, 18:40).
 {
   rep('<section class="blk" id="preguntas"', rd('instalar.html').trim() + '\n\n<section class="blk" id="preguntas"');
-  // vista previa 17/12 noche: las placas son credenciales y tu servidor se da de alta como un equipo más (instalar-previa.js y .css; ver LEEME)
-  const css = rd('instalar.css').trim() + (previa ? '\n' + rd('instalar-previa.css').trim() : '');
+  // 17/12 noche: las placas son credenciales y tu servidor se da de alta como un equipo más (pública desde el 17/12 20:19; ver LEEME)
+  const css = rd('instalar.css').trim();
   rep('\n@media (max-width: 899px) {\n  body { font-size: 16px; }', '\n' + css + '\n\n@media (max-width: 899px) {\n  body { font-size: 16px; }');
   rep('<a href="#datos">Tus datos</a><a href="#preguntas">Preguntas</a></nav>', '<a href="#datos">Tus datos</a><a href="#instalar">Descargar</a><a href="#preguntas">Preguntas</a></nav>');
   rep('<a href="#datos">Tus datos</a><a href="/kliva/privacidad/">', '<a href="#datos">Tus datos</a><a href="#instalar">Descargar</a><a href="/kliva/privacidad/">');
@@ -54,8 +54,8 @@ const tmp = join(tmpdir(), `kliva-v7-${process.pid}.js`), js = rd('v7.js').trim(
 writeFileSync(tmp, js); execFileSync(process.execPath, ['--check', tmp], { stdio: 'pipe' });
 entre('<script>\n(() => {', '</body>', '<script>\n' + js.slice(0, -5) + '  window.__klivaOk=1;\n})();\n</script>\n');
 {   // su guion va aparte, después del de la historia, y el componente común de descargas (las placas)
-  const ij = rd(previa ? 'instalar-previa.js' : 'instalar.js').trim(); writeFileSync(tmp + '.i.js', ij); execFileSync(process.execPath, ['--check', tmp + '.i.js'], { stdio: 'pipe' });
-  rep('</body>', '<script>\n' + ij + '\n</script>\n<script src="/descargas.js?v=8" defer></script>\n</body>');
+  const ij = rd('instalar.js').trim(); writeFileSync(tmp + '.i.js', ij); execFileSync(process.execPath, ['--check', tmp + '.i.js'], { stdio: 'pipe' });
+  rep('</body>', '<script>\n' + ij + '\n</script>\n<script src="/descargas.js?v=9" defer></script>\n</body>');
 }
 for (const viejo of ['class="stage"', 'id="win"', "frame.src = 'beta/?cine=1'", 'href="beta/"']) if (s.includes(viejo)) throw new Error('quedó algo de la v6: ' + viejo);
 mkdirSync(dirname(resolve(SALIDA)), { recursive: true });

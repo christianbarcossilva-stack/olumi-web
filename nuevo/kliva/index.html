@@ -322,7 +322,8 @@ footer { border-top: 1px solid var(--line); padding: 44px 0 56px; color: var(--m
 @media (max-width: 1239px) { .tabs { gap: 0; } .tabs a { padding: 8px 10px; font-size: 14.5px; } }
 @media (max-width: 1079px) { .tabs { display: none; } .top .right { margin-left: auto; } }
 /* placas en una columna (hasta 600 px): el nombre del sistema siempre al lado de su logo, aunque los requisitos sean largos (el de Windows bajaba abajo del logo) */
-/* Vista previa 17/12 noche · las placas son credenciales (ver instalar-previa.js). Las ondas sin contacto en la esquina de cada placa; al tocar
+
+/* 17/12 noche · las placas son credenciales (ver instalar.js). Las ondas sin contacto en la esquina de cada placa; al tocar
    «Descargar» la placa se apoya en el lector: se hunde un poco, las ondas se prenden en verde una tras otra y el botón dice «Acceso concedido». */
 .inst-dl .utdl-placa .kl-olas { position: absolute; top: 18px; right: 16px; width: 24px; height: 24px; color: color-mix(in srgb, currentColor 30%, transparent); transform: translateZ(26px); pointer-events: none; transition: color .3s; }
 .inst-dl .utdl-placa.esta .kl-olas { color: color-mix(in srgb, var(--a) 85%, transparent); }
@@ -364,7 +365,7 @@ footer { border-top: 1px solid var(--line); padding: 44px 0 56px; color: var(--m
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 </style>
-<script src="/idiomas.js?v=3" data-app="web" data-dic="/i18n/web/" data-v="10" data-langs="es,en,pt"></script>
+<script src="/idiomas.js?v=3" data-app="web" data-dic="/i18n/web/" data-v="12" data-langs="es,en,pt"></script>
 <style>.fidioma-fila{margin-top:22px;grid-column:1/-1}.fidioma{appearance:none;-webkit-appearance:none;background:transparent;color:inherit;font:inherit;font-size:13px;border:1px solid currentColor;opacity:.75;border-radius:999px;padding:5px 12px;cursor:pointer}.fidioma option{color:#1d1d1f}</style>
 </head>
 <body>
@@ -497,7 +498,7 @@ footer { border-top: 1px solid var(--line); padding: 44px 0 56px; color: var(--m
   <div class="inst-txt">
     <div class="head" data-a><h2 id="inst-t">Instalala en tu servidor.<span class="two">Cada puerta se entera sola.</span></h2>
       <p class="lede">Kliva vive en la compu o el servidor que queda prendido en la empresa, y desde ahí habla con cada equipo de la red. Sin licencia funciona en modo evaluación con dos equipos.</p></div>
-    <div class="inst-dl" id="bajar" data-descargas="kliva" data-placas data-titulo="no" data-acento="#9D7CFF" data-tinta="#1E1F23"></div>
+    <div class="inst-dl" id="bajar" data-descargas="kliva" data-placas data-despues="2400" data-titulo="no" data-acento="#9D7CFF" data-tinta="#1E1F23"></div>
   </div>
   <div class="srv glass" id="srv" role="img" aria-label="Ejemplo: el alta de una persona llega a los equipos de cinco marcas">
     <div class="srv-cab"><img src="/kliva/icono.svg" alt="" width="40" height="40"><span><b>Kliva</b><small>Servidor de la planta</small></span><em><i></i>En línea</em></div>
@@ -982,7 +983,7 @@ footer { border-top: 1px solid var(--line); padding: 44px 0 56px; color: var(--m
   });
 })();
 </script>
-<script src="/descargas.js?v=8" defer></script>
+<script src="/descargas.js?v=9" defer></script>
 <script>/* idioma: el selector del pie se arma con los idiomas que ofrece la página */(function(){var s=document.querySelector('.fidioma'),I=window.idiomas;if(!s||!I){if(s)s.parentNode.remove();return}s.innerHTML=I.lista.map(function(x){return '<option value="'+x[0]+'" lang="'+x[0]+'">'+x[1]+'</option>'}).join('');s.value=I.actual();s.onchange=function(){I.cambiar(s.value)}})()</script>
 </body>
 </html>

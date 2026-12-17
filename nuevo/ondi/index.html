@@ -467,7 +467,7 @@ html.js .fin .finc[data-a="solo"].vio .marca .pto{transform:none}
 @media (prefers-reduced-motion:reduce){#descargas .utdl .utdl-placa{transform:translateZ(0)!important}}
 @media (prefers-reduced-motion:reduce){.od-p.post .l1,.od-p.post .l2,.od-p.neg .l2,.od-p.act .l2,.od-p.enchufa .fi,.od-p.enchufa .cb,.od-p.clic .od-j{animation:none}}
 </style>
-<script src="/idiomas.js?v=3" data-app="web" data-dic="/i18n/web/" data-v="10" data-langs="es,en,pt"></script>
+<script src="/idiomas.js?v=3" data-app="web" data-dic="/i18n/web/" data-v="12" data-langs="es,en,pt"></script>
 <style>.fidioma-fila{margin-top:22px;grid-column:1/-1}.fidioma{appearance:none;-webkit-appearance:none;background:transparent;color:inherit;font:inherit;font-size:13px;border:1px solid currentColor;opacity:.75;border-radius:999px;padding:5px 12px;cursor:pointer}.fidioma option{color:#1d1d1f}</style>
 </head>
 <body>
@@ -636,7 +636,7 @@ html.js .fin .finc[data-a="solo"].vio .marca .pto{transform:none}
 <section class="bloque bajar" id="descargas"><canvas class="red" id="redDl" aria-hidden="true"></canvas><div class="ancho">
   <div class="cab" data-a><h2>En la oficina, en la calle y en la tele.</h2><p class="lede">Todas las versiones abren la misma app y se actualizan solas.</p></div>
   <div class="tres" data-a>
-    <div class="compu"><h3>Windows, Mac y Linux</h3><p>Se instala como una app más y abre siempre la última versión.</p><div data-descargas="ondi" data-placas data-titulo="no" data-acento="var(--az)" data-radio="4" data-tinta="#fff"></div></div>
+    <div class="compu"><h3>Windows, Mac y Linux</h3><p>Se instala como una app más y abre siempre la última versión.</p><div data-descargas="ondi" data-placas data-despues="1700" data-titulo="no" data-acento="var(--az)" data-radio="4" data-tinta="#fff"></div></div>
     <div class="caja"><h3>Navegador</h3><p>Chrome, Safari o Edge, sin instalar nada. También para la tele de la sala técnica.</p><div class="acc"><a class="btn" href="/ondi/app/">Abrir Ondi</a></div></div>
     <div class="caja"><h3>iPhone y Android</h3><p>Pronto en las tiendas. Mientras tanto, abrí unitytech.uy/ondi/app y agregala al inicio.</p><div class="acc"><a class="btn sec" href="/ondi/app/">Abrir en el celular</a></div></div>
   </div>
@@ -668,7 +668,7 @@ html.js .fin .finc[data-a="solo"].vio .marca .pto{transform:none}
   <div><b>Ondi</b><a href="/ondi/app/">Entrar</a><a href="#planes">Planes</a><a href="#descargas">Descargas</a><a href="/ondi/soporte/">Soporte</a></div>
   <div><b>Apps</b><a href="/olumi/">Olumi</a><a href="./">Ondi</a></div>
   <div><b>Contacto</b><a href="mailto:hola@unitytech.uy">hola@unitytech.uy</a><a href="https://www.instagram.com/unitytech.uy/" target="_blank" rel="noopener">Instagram</a></div>
-  <div><b>Legal</b><a href="/ondi/privacidad/">Privacidad de Ondi</a><a href="/olumi/terminos.html">Términos</a></div>
+  <div><b>Legal</b><a href="/seguridad/">Seguridad</a><a href="/ondi/privacidad/">Privacidad de Ondi</a><a href="/olumi/terminos.html">Términos</a></div>
 <div class="fidioma-fila"><select class="fidioma" aria-label="Idioma" data-noi18n></select></div>
 </div></footer>
 
@@ -762,7 +762,7 @@ if ('IntersectionObserver' in window) { var ioD = new IntersectionObserver(funct
   function conectar(pl) { var p = pl && pl.querySelector('.od-p'), ya, go;
     if (!p) return;
     var pa = DL.querySelector('details.utdl-pasos'), esta = DL.querySelector('.utdl-placa.esta');   // los pasos son los de esta compu
-    var abrir = function () { if (pa && esta === pl && !pa.open) pa.open = true; };
+    var abrir = function () { if (pa && esta === pl && !pa.open && !DL.querySelector('[data-despues]')) pa.open = true; /* con la hoja de después de bajar, los pasos ya están ahí */ };
     [].forEach.call(DL.querySelectorAll('.utdl-placa.od-va'), function (x) { x.classList.remove('od-va'); }); pl.classList.add('od-va');   // la onda del fondo sale de esta placa
     if (reducir) { p.className = 'od-p con ve'; pl.classList.add('od-on'); abrir(); return; }
     ya = p.classList.contains('con'); tt.forEach(clearTimeout); tt = []; go = function (f, ms) { tt.push(setTimeout(f, ms)); };
@@ -828,7 +828,7 @@ function tapa() { import('/ondi/rack3d.js?v=1').then(function (R) { return R.mon
 if (document.readyState === 'complete') setTimeout(tapa, 50); else addEventListener('load', function () { setTimeout(tapa, 50); }, { once: true });
 })();
 </script>
-<script src="/descargas.js?v=8" defer></script>
+<script src="/descargas.js?v=9" defer></script>
 <script>
 (function(){
   // Ondi web v7: la historia sobre el motor común (escena «ondi-web», un parque inventado). Reemplaza al guion de la maqueta vieja; el resto de la página

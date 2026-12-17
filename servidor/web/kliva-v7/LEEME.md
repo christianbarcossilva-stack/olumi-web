@@ -111,7 +111,6 @@ Christian, 17/12 18:40: «quiero que la parte de descargas mejore en todas y que
   principio: la que queda a la vista cerca de la tarjeta, a la altura de las placas), su lector se pone verde, la puerta se abre y aparece su nombre.
   Si bajás otro sistema, la fila cambia y el lector vuelve a sonar (no se suma otro equipo). En teléfono y tablet el texto tapa el plano: cuenta igual en la tarjeta.
 - Con «reducir movimiento», todo eso queda puesto sin moverse. Para lectores de pantalla, un aviso: «Acceso concedido. Tu descarga de Kliva empezó.»
-- Piezas: `instalar-previa.js` (la copia de `instalar.js` con esto) e `instalar-previa.css` (se suma a `instalar.css`). `construir.mjs` las usa solo con `previa`.
-- **Pasarlo a la pública** cuando Christian diga sí: `mv instalar-previa.js instalar.js`, pegar `instalar-previa.css` al final de `instalar.css` y
+- Piezas: las credenciales están en `instalar.js` e `instalar.css` (públicas desde el 17/12 20:19, con el «sí» de Christian).
   borrarlo, sacar en `construir.mjs` las dos condiciones `previa` de Instalar, y armar las dos (`node construir.mjs ../../../kliva/index.html` y la previa).
 

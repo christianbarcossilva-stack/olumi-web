@@ -34,7 +34,7 @@
   function conectar(pl) { var p = pl && pl.querySelector('.od-p'), ya, go;
     if (!p) return;
     var pa = DL.querySelector('details.utdl-pasos'), esta = DL.querySelector('.utdl-placa.esta');   // los pasos son los de esta compu
-    var abrir = function () { if (pa && esta === pl && !pa.open) pa.open = true; };
+    var abrir = function () { if (pa && esta === pl && !pa.open && !DL.querySelector('[data-despues]')) pa.open = true; /* con la hoja de después de bajar, los pasos ya están ahí */ };
     [].forEach.call(DL.querySelectorAll('.utdl-placa.od-va'), function (x) { x.classList.remove('od-va'); }); pl.classList.add('od-va');   // la onda del fondo sale de esta placa
     if (reducir) { p.className = 'od-p con ve'; pl.classList.add('od-on'); abrir(); return; }
     ya = p.classList.contains('con'); tt.forEach(clearTimeout); tt = []; go = function (f, ms) { tt.push(setTimeout(f, ms)); };

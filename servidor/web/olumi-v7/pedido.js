@@ -65,7 +65,7 @@
     pl.insertAdjacentHTML('beforeend','<svg class="pd-borde" viewBox="0 0 '+w+' '+ht+'" preserveAspectRatio="none" aria-hidden="true"><path pathLength="100" d="'+der+'"/><path pathLength="100" d="'+izq+'"/></svg>');
     if(con){void pl.offsetWidth;pl.classList.add('pd-late')}else pl.classList.add('pd-quieta');
     var ic=sec.querySelector('.dlc-txt .ic');if(ic)ic.classList.add('pd-tiene');
-    if(pl.classList.contains('esta')){var d=sec.querySelector('.utdl-pasos');if(d&&!d.open)setTimeout(function(){d.open=true},con?650:0)}}
+    if(pl.classList.contains('esta')&&!sec.querySelector('[data-despues]')){var d=sec.querySelector('.utdl-pasos');if(d&&!d.open)setTimeout(function(){d.open=true},con?650:0)}}
   function volar(pl,ruta,n){
     capa();if(vuelo)vuelo.fin(true);
     var dpr=Math.min(2,devicePixelRatio||1),vw=innerWidth,vh=innerHeight,y0=scrollY,len=ruta.length*3,dur=Math.max(1.05,Math.min(2.1,.55+len/1150))*1000,t0=0,raf=0,llego=0,fase=-1;

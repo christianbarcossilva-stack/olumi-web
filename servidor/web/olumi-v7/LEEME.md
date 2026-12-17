@@ -133,3 +133,5 @@ Christian (17/12 08:50) aprobó sumar a Planes la comparación con los más cono
 - Cada barra lleva su precio en las cuatro vistas y su largo (`--m5`… = precio / el más caro de esa vista). Si cambia un precio, se recalculan los cuatro largos de esa vista.
 - Fuentes (diciembre de 2026): Jobber Connect, getjobber.com/pricing (1 usuario, extra US$ 29, opción de 12 meses) y la tabla por tramos de axisconsulting.io y unstack.us (5 usuarios: 199 mes a mes, 149 el año; 15: 399 y 299). Housecall Pro, housecallpro.com/pricing (Essentials 5 usuarios 189/149; Max 8 usuarios 329/299 y extra US$ 35). Odoo Estándar para Uruguay US$ 11,20 mes a mes y 8,95 el año (captura de Christian del 27/11 y oec.sh); su CFE con Uruware y su WhatsApp, en la documentación de Odoo. ServiceTitan: contratos anuales o de varios años según su informe anual; aprox. US$ 245 a 500 por técnico según projul.com.
 - Textos nuevos en `/i18n/web/en.json` y `pt.json` (diccionario v8).
+
+- 17/12 20:19: «tu descarga es un pedido» y la hoja de después de bajar (`data-despues="3400"`, espera a que el pedido llegue) pasaron a la pública con el «sí» de Christian.
