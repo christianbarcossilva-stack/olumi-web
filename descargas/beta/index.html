@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="es-UY" data-theme="dark">
+<head>
+<script>if(location.protocol==='http:'&&/(^|\.)unitytech\.uy$/.test(location.hostname))location.replace('https:'+location.href.slice(5))</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Descargas · Unity Tech</title>
+<meta name="description" content="Bajá Olumi, Ondi, Ondi Scanner y el integrador de Ondi para Windows, Mac y Linux. Cada programa con su botón para tu sistema, su tamaño y su versión.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://unitytech.uy/descargas/">
+<link rel="icon" href="/icono.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/olumi/app/icono-180.png">
+<meta property="og:title" content="Descargas · Unity Tech">
+<meta property="og:description" content="Olumi, Ondi, Ondi Scanner y el integrador de Ondi, para Windows, Mac y Linux.">
+<meta property="og:image" content="https://unitytech.uy/og.png">
+<meta name="theme-color" content="#000000">
+<!-- letras propias (/letras/, licencia OFL): antes venían de Google y su pedido trababa el primer dibujo -->
+<link rel="preload" href="/letras/instrument-sans.woff2?v=1" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:"Instrument Sans";font-style:normal;font-weight:400 700;font-display:swap;src:url(/letras/instrument-sans.woff2?v=1) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
+<link rel="stylesheet" href="/familia.css?v=6">
+<script src="/idiomas.js?v=3" data-app="web" data-dic="/i18n/web/" data-v="10" data-langs="es,en,pt"></script>
+<style>
+:root{--acc:#ff6a13;--acc-ink:#fff;--acc-t:#ff8a45}
+main>section{padding-block:clamp(40px,6vw,84px)}
+.dtop{padding-block:clamp(48px,8vw,104px) clamp(24px,4vw,44px)!important;position:relative;overflow:hidden}
+.dtop::before{content:"";position:absolute;width:900px;height:900px;right:-320px;top:-520px;border-radius:50%;background:radial-gradient(rgba(255,106,19,.32),transparent 66%);pointer-events:none}
+.dtop h1{font:600 clamp(48px,8.4vw,112px)/.92 var(--fd);letter-spacing:-.055em;margin:0 0 22px}
+.dtop h1 span{display:block;background:linear-gradient(90deg,#ffb37a,#ff6a13 55%,#ff3d00);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.2em;margin-bottom:-.2em}   /* el margen de abajo: el degradado se pinta solo dentro de la caja y, con el interlineado apretado, la cola de la g de «lugar.» salía cortada */
+.dtop .sub{margin-bottom:26px}
+.tuyo{display:inline-flex;align-items:center;gap:10px;padding:8px 16px 8px 12px;border-radius:999px;background:var(--fill);font-size:14.5px;color:var(--ink);margin:0 0 26px}
+.tuyo svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tuyo b{font-weight:600}
+.indice a.chip b{font-weight:600}
+.prog{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(22px,4vw,56px);align-items:start;padding:clamp(26px,4vw,52px);border-radius:var(--r-xl);background:linear-gradient(160deg,#1c1c1e,#0b0b0d);border:1px solid rgba(255,255,255,.08);position:relative;overflow:hidden;color:#f5f5f7}
+.prog::before{content:"";position:absolute;width:520px;height:520px;left:-220px;top:-300px;border-radius:50%;background:radial-gradient(var(--g),transparent 68%);opacity:.26;pointer-events:none}
+.prog+.prog{margin-top:22px}
+.prog .hd{display:flex;align-items:center;gap:16px;margin-bottom:18px;position:relative}
+.prog .hd img{width:64px;height:64px;border-radius:22.5%;flex:none;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.prog .hd b{font:700 clamp(28px,3vw,36px)/1 var(--fd);letter-spacing:-.04em;display:block}
+.prog .hd span{font-size:14.5px;color:#a1a1a6}
+.prog p{color:#a1a1a6;margin:0 0 16px;font-size:16.5px;max-width:34em;position:relative}
+.prog .chips{position:relative;margin-bottom:6px}
+.prog .chip{background:rgba(255,255,255,.08);color:#e5e5ea;font-size:13.5px;min-height:30px}
+.prog .more{color:#2997ff;position:relative}
+.prog .dl{position:relative}
+.prog .lado{display:grid;gap:8px;align-content:start}
+@media (max-width:900px){.prog{grid-template-columns:minmax(0,1fr)}}
+.grupo{font:600 13px var(--fb);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 14px}
+/* todos los archivos */
+.tabla{width:100%;border-collapse:collapse;font-size:14.5px}
+.tabla th{text-align:left;font:600 12.5px var(--fb);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding:0 12px 10px;border-bottom:1px solid var(--line)}
+.tabla td{padding:12px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tabla td:first-child,.tabla th:first-child{padding-left:0}
+.tabla a{color:var(--link);text-decoration:none;font-weight:500;overflow-wrap:anywhere}.tabla a:hover{text-decoration:underline}
+.tabla .n{white-space:nowrap;color:var(--muted);font-variant-numeric:tabular-nums}
+.tabla tr.tuyo-f td{background:color-mix(in srgb,var(--acc) 9%,transparent)}
+.tabla .tn{color:var(--faint);font-size:13px}
+@media (max-width:720px){.tabla thead{display:none}.tabla,.tabla tbody,.tabla tr,.tabla td{display:block;width:100%}.tabla tr{padding:12px 0;border-bottom:1px solid var(--line)}.tabla td{border:0;padding:2px 0}.tabla td.n{display:inline-block;width:auto;margin-right:14px}}
+/* beta 17/12: la fibra de la familia detrás del título (ver su guion, abajo) y las placas de vidrio en cada programa, como en Ondi Scanner */
+.dtop{isolation:isolate}
+.dtop::before{z-index:-2}
+.dtop .fibra{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+@media (max-width:900px){.dtop{padding-bottom:136px!important}}
+.prog [data-descargas]{--dl-fd:var(--fd);position:relative}
+@media (max-width:600px){.prog .utdl .utdl-nom{flex:1 1 0;min-width:0}}   /* en una columna, el nombre del sistema siempre al lado de su logo */
+.vprev{position:fixed;z-index:60;left:20px;bottom:calc(20px + env(safe-area-inset-bottom,0px));margin:0;padding:7px 13px;border-radius:999px;background:rgba(10,10,12,.78);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.12);color:#a1a1a6;font:600 12.5px var(--fb);pointer-events:none}
+@media (max-width:760px){.vprev{position:absolute;top:58px;bottom:auto;left:auto;right:14px;font-size:11.5px;padding:6px 11px}}
+.ayuda{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.ayuda article{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px 24px}
+.ayuda h3{font-size:20px;margin-bottom:8px}.ayuda p{margin:0;color:var(--muted);font-size:15.5px}
+@media (max-width:860px){.ayuda{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<nav class="gnav" aria-label="Unity Tech"><div class="wrap">
+  <a class="mark" href="/"><i></i>Unity Tech</a>
+  <a href="/olumi/">Olumi</a><a href="/ondi/">Ondi</a><a href="/kliva/">Kliva</a><a class="on" href="/descargas/">Descargas</a>
+  <span class="sp"></span><a href="/#contacto">Contacto</a>
+</div></nav>
+
+<main>
+<section class="dtop"><canvas class="fibra" id="fibra" aria-hidden="true"></canvas><div class="wrap">
+  <p class="eyebrow"><i></i>Unity Tech · Descargas</p>
+  <h1>Todo para bajar,<span>en un lugar.</span></h1>
+  <p class="sub">Cada programa con su botón para tu sistema, su tamaño y su versión. Primero te mostramos el de tu compu; al lado están los demás.</p>
+  <p class="tuyo" id="tuyo" hidden></p>
+  <div class="chips indice" aria-label="Programas">
+    <a class="chip" href="#olumi"><b>Olumi</b></a><a class="chip" href="#ondi"><b>Ondi</b></a><a class="chip" href="#scanner"><b>Ondi Scanner</b></a><a class="chip" href="#camaras"><b>Ondi Cámaras</b></a><a class="chip" href="#wifi"><b>Ondi Wifi</b></a><a class="chip" href="#integrador"><b>Ondi Integrador</b></a><a class="chip" href="#kliva"><b>Kliva</b></a><a class="chip" href="#todo">Todos los archivos</a>
+  </div>
+</div></section>
+
+<section style="padding-top:0"><div class="wrap">
+  <p class="grupo">Apps</p>
+  <article class="prog" id="olumi" style="--g:#ffc93c">
+    <div class="lado">
+      <div class="hd"><img src="/olumi/app/icono-180.png" alt="" width="64" height="64"><div><b>Olumi</b><span>Gestión para instaladores y servicio técnico</span></div></div>
+      <p>Tickets, visitas, presupuestos, stock y tu oficina en 3D. La app de la compu abre siempre la última versión: no hay que actualizar nada.</p>
+      <div class="chips"><span class="chip">Windows</span><span class="chip">Mac</span><a class="chip" href="/olumi/app/">Navegador</a><span class="chip">iPhone</span></div>
+      <a class="more" href="/olumi/">Conocer Olumi</a>
+    </div>
+    <div data-descargas="olumi" data-placas data-titulo="no" data-acento="#ffc93c" data-tinta="#1d1d1f"></div>
+  </article>
+
+  <article class="prog" id="ondi" style="--g:#3fc6ea">
+    <div class="lado">
+      <div class="hd"><img src="/ondi/icono.svg" alt="" width="64" height="64"><div><b>Ondi</b><span>Monitoreo de cámaras, switches y Wi-Fi</span></div></div>
+      <p>Los equipos de todos tus clientes en una pantalla, con avisos al momento y cada predio en 3D. También para la tele de la sala técnica.</p>
+      <div class="chips"><span class="chip">Windows</span><span class="chip">Mac</span><a class="chip" href="/ondi/app/">Navegador</a></div>
+      <a class="more" href="/ondi/">Conocer Ondi</a>
+    </div>
+    <div data-descargas="ondi" data-placas data-titulo="no" data-acento="#3fc6ea" data-tinta="#00151d"></div>
+  </article>
+</div></section>
+
+<section style="padding-top:0"><div class="wrap">
+  <p class="grupo">Herramientas para técnicos</p>
+  <article class="prog" id="scanner" style="--g:#0b5fff">
+    <div class="lado">
+      <div class="hd"><img src="/ondi/icono.svg" alt="" width="64" height="64"><div><b>Ondi Scanner</b><span>Escáner de red gratis</span></div></div>
+      <p>Encuentra en segundos todos los equipos de la red: cámaras, grabadores, routers, access points, impresoras y compus, con su IP, fabricante y servicios. No se instala nada.</p>
+      <a class="more" href="/ondi/scanner/">Qué hace Ondi Scanner</a>
+    </div>
+    <div data-descargas="scanner" data-placas data-titulo="no" data-acento="#3b7bff" data-tinta="#fff"></div>
+  </article>
+
+  <article class="prog" id="camaras" style="--g:#0b5fff">
+    <div class="lado">
+      <div class="hd"><img src="/ondi/herr/camaras/icono.svg" alt="" width="64" height="64"><div><b>Ondi Cámaras</b><span>Diseño de CCTV con cobertura DORI y vista 3D</span></div></div>
+      <p>Ubicá las cámaras sobre el plano del cliente y mirá qué se ve en cada metro: caras, patentes, paredes que tapan y la vista 3D de día y de noche. Arma el informe en PDF y lo que hace falta para grabar.</p>
+      <a class="more" href="/ondi/camaras/">Qué hace Ondi Cámaras</a>
+    </div>
+    <div data-descargas="camaras" data-placas data-titulo="no" data-acento="#3b7bff" data-tinta="#fff"></div>
+  </article>
+
+  <article class="prog" id="wifi" style="--g:#0b5fff">
+    <div class="lado">
+      <div class="hd"><img src="/ondi/herr/wifi/icono.svg" alt="" width="64" height="64"><div><b>Ondi Wifi</b><span>Predecir y medir el wifi sobre el plano</span></div></div>
+      <p>Dibujá las paredes, poné los access points y mirá la señal en cada rincón antes de instalar. Después caminá con la laptop midiendo y compará con lo predicho.</p>
+      <a class="more" href="/ondi/wifi/">Qué hace Ondi Wifi</a>
+    </div>
+    <div data-descargas="wifi" data-placas data-titulo="no" data-acento="#3b7bff" data-tinta="#fff"></div>
+  </article>
+
+  <article class="prog" id="integrador" style="--g:#3fc6ea">
+    <div class="lado">
+      <div class="hd"><img src="/ondi/icono.svg" alt="" width="64" height="64"><div><b>Ondi Integrador</b><span>Para la red del cliente</span></div></div>
+      <p>Se instala en una máquina (o máquina virtual) de la red del cliente, revisa sus equipos y le cuenta a Ondi qué está caído. Solo necesita salida a internet por HTTPS.</p>
+      <a class="more" href="/ondi/integrador/">Cómo se instala</a>
+    </div>
+    <div data-descargas="integrador" data-placas data-titulo="no" data-acento="#3fc6ea" data-tinta="#00151d"></div>
+  </article>
+
+  <article class="prog" id="kliva" style="--g:#9d7cff">
+    <div class="lado">
+      <div class="hd"><img src="/kliva/icono.svg" alt="" width="64" height="64"><div><b>Kliva</b><span>Control de acceso multimarca</span></div></div>
+      <p>ZKTeco, Hikvision, Dahua, Intelbras y Control iD en una sola app. Kliva vive en un servidor de la empresa o de la instaladora.</p>
+      <a class="more" href="/kliva/">Conocer Kliva</a>
+    </div>
+    <div data-descargas="kliva" data-placas data-titulo="no" data-acento="#9d7cff" data-tinta="#140c2e" data-pedir="/kliva/cuenta/"></div>
+  </article>
+</div></section>
+
+<section class="alt" id="todo"><div class="wrap">
+  <h2>Todos los archivos.</h2>
+  <p class="sub">La lista completa, por si necesitás la de otro sistema o bajarla para otra compu.</p>
+  <table class="tabla" id="tabla" aria-label="Todos los archivos"><thead><tr><th>Programa</th><th>Sistema</th><th>Archivo</th><th>Tamaño</th><th>Versión</th></tr></thead><tbody></tbody></table>
+  <noscript><p>Para ver la lista hace falta JavaScript. Los archivos de Olumi y Ondi están en <a href="https://github.com/christianbarcossilva-stack/olumi-web/releases">GitHub</a>.</p></noscript>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Si algo no abre.</h2>
+  <div class="ayuda">
+    <article><h3>Windows avisa «protegió su PC»</h3><p>Los programas todavía no tienen la firma digital de Microsoft. Tocá «Más información» y después «Ejecutar de todas formas». Es una sola vez.</p></article>
+    <article><h3>La Mac dice que no puede comprobarlo</h3><p>Tocá «Listo» (no lo mandes a la papelera). En Configuración del Sistema → Privacidad y seguridad, abajo de todo, tocá «Abrir igual». Es una sola vez.</p></article>
+    <article><h3>¿Mac con chip Apple o Intel?</h3><p>Menú Apple → «Acerca de esta Mac». Si dice «Chip Apple M…», es la de chip Apple; si dice «Procesador Intel», la de Intel.</p></article>
+  </div>
+  <p class="sub" style="margin-top:30px">¿Otra duda? Escribinos a <a class="more" href="mailto:hola@unitytech.uy?subject=Descargas">hola@unitytech.uy</a></p>
+</div></section>
+</main>
+
+<footer class="ffoot"><div class="wrap">
+  <div class="fcols">
+    <div><a class="mark" href="/"><i></i>Unity Tech</a><p>Software hecho en Montevideo por gente que instala fibra, cámaras y redes todos los días.</p></div>
+    <div><b>Apps</b><a href="/olumi/">Olumi</a><a href="/ondi/">Ondi</a><a href="/kliva/">Kliva</a></div>
+    <div><b>Entrar</b><a href="/olumi/app/">Olumi</a><a href="/ondi/app/">Ondi</a><a href="/kliva/beta/">Kliva (beta)</a></div>
+    <div><b>Contacto</b><a href="mailto:hola@unitytech.uy">hola@unitytech.uy</a><a href="https://www.instagram.com/unitytech.uy/" target="_blank" rel="noopener">Instagram</a></div>
+  </div>
+  <div class="fbase"><span>© 2026 Unity Tech · Montevideo, Uruguay</span><span class="sp"></span><select class="fidioma" aria-label="Idioma" data-noi18n></select><a href="/olumi/privacidad.html">Privacidad</a><a href="/olumi/terminos.html">Términos</a></div>
+</div></footer>
+<p class="vprev" aria-hidden="true">Vista previa · todavía no es la página pública</p>
+<script src="/familia.js?v=3" defer></script>
+<script src="/descargas.js?v=7" defer></script>
+<script>/* la línea «tu compu» y la tabla con todos los archivos, armadas con la misma lista que los botones */
+addEventListener('DOMContentLoaded', function () {
+  var D = window.utDescargas; if (!D) return;
+  var s = D.detectar(), L = (window.idiomas && idiomas.actual && idiomas.actual()) || 'es';
+  var W = { es: ['Estás en', 'Mac con chip Apple', 'Mac con Intel', 'un teléfono o tablet: los programas son para la compu', 'Linux', 'Windows', 'Mac', 'próximamente', 'portátil, sin instalar', 'Instalador', 'Imagen de disco', 'Programa', 'App en .zip', '.zip', '.tar.gz', 'Linux ARM', 'Instalador .pkg'],
+            en: ['You are on', 'Mac with Apple chip', 'Mac with Intel', 'a phone or tablet: the programs are for the computer', 'Linux', 'Windows', 'Mac', 'coming soon', 'portable, no install', 'Installer', 'Disk image', 'Program', 'App in .zip', '.zip', '.tar.gz', 'Linux ARM', 'Installer .pkg'],
+            pt: ['Você está em', 'Mac com chip Apple', 'Mac com Intel', 'um celular ou tablet: os programas são para o computador', 'Linux', 'Windows', 'Mac', 'em breve', 'portátil, sem instalar', 'Instalador', 'Imagem de disco', 'Programa', 'App em .zip', '.zip', '.tar.gz', 'Linux ARM', 'Instalador .pkg'] }[L] || null;
+  W = W || ['Estás en'];
+  var ic = { win: '<svg viewBox="0 0 24 24"><path d="M3 5.5l7.5-1v7H3zM12 4.3L21 3v8.5h-9zM3 12.5h7.5v7L3 18.5zM12 12.5h9V21l-9-1.3z" fill="currentColor" stroke="none"/></svg>', mac: '<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M2.5 19h19"/></svg>', linux: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7 9.5l3 2.5-3 2.5M12.5 15H17"/></svg>', movil: '<svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/></svg>' };
+  function pintaTuyo() {
+    var t = document.getElementById('tuyo'), n = s.movil ? W[3] : s.so === 'win' ? W[5] : s.so === 'mac' ? (s.seguro ? (s.chip === 'intel' ? W[2] : W[1]) : W[6]) : s.so === 'linux' ? W[4] : '';
+    if (!n) return; t.innerHTML = (ic[s.movil ? 'movil' : s.so] || '') + '<span>' + W[0] + ' <b>' + n + '</b></span>'; t.hidden = false; t.setAttribute('data-noi18n', '');
+  }
+  function nomSO(a) { return a.so === 'win' ? W[5] : a.so === 'linux' ? (a.arq === 'arm64' ? W[15] : W[4]) : a.chip === 'intel' ? W[2] : a.chip === 'apple' ? W[1] : W[6]; }
+  var TIPO = { instalador: W[9], dmg: W[10], exe: W[11], prog: W[11], app: W[12], zip: W[13], tgz: W[14], pkg: W[16] };
+  function esTuyo(a) { return !s.movil && a.so === s.so && (a.so !== 'mac' || a.chip === s.chip || a.chip === 'ambos') && (a.so !== 'linux' || a.arq === s.arq); }
+  function pintaTabla() {
+    var C = D.catalogo, h = '', esc = function (x) { return String(x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+    ['olumi', 'ondi', 'scanner', 'camaras', 'wifi', 'integrador', 'kliva'].forEach(function (k) {
+      var p = C[k];
+      p.archivos.forEach(function (a) {
+        var f = a.url ? decodeURIComponent(a.url.split('/').pop()) : '';
+        h += '<tr' + (esTuyo(a) && !a.alt && !a.pronto ? ' class="tuyo-f"' : '') + '><td><b>' + esc(p.nombre) + '</b></td><td>' + esc(nomSO(a)) + (a.alt ? ' · <span class="tn">' + W[8] + '</span>' : '') + '</td>'
+          + (a.pronto ? '<td class="tn">' + W[7] + '</td><td class="n">—</td><td class="n">—</td>'
+            : '<td><a href="' + esc(a.url) + '"' + (a.url.charAt(0) === '/' ? ' download="' + esc(f) + '"' : '') + '>' + esc(f) + '</a> <span class="tn">· ' + esc(TIPO[a.tipo] || '') + '</span></td><td class="n">' + (a.mb ? a.mb.toLocaleString(L === 'en' ? 'en-US' : 'es-UY', { maximumFractionDigits: a.mb < 10 ? 1 : 0 }) + ' MB' : '') + '</td><td class="n">' + esc(p.version || '') + '</td>') + '</tr>';
+      });
+    });
+    var tb = document.querySelector('#tabla tbody'); tb.innerHTML = h; tb.setAttribute('data-noi18n', '');
+  }
+  pintaTuyo(); pintaTabla();
+  // si el navegador después confirma Apple o Intel (Chrome y Edge), se vuelve a pintar
+  setTimeout(function () { pintaTuyo(); pintaTabla(); }, 1200);
+});
+</script>
+<script>
+/* la fibra de la familia (beta 17/12). «Del cable al software»: un cable de doce pelos entra por la derecha, se abre y cada pelo llega a su puerto
+   del distribuidor, como en una obra de Phitel. Los colores son los del código de la fibra (TIA-598): el naranja de Unity Tech, el amarillo de Olumi,
+   el aqua de Ondi, el azul de las herramientas y el violeta de Kliva ya son cinco de esos doce, y esos cinco quedan prendidos. Al abrir la página la luz
+   recorre el cable una vez; al pasar por el nombre de un programa (los botones de abajo del título), vuelve a pasar por el suyo.
+   Nada encima del texto; con «reducir movimiento», el cable ya prendido y quieto. */
+(function () {
+  var cv = document.getElementById('fibra'); if (!cv || !cv.getContext) return;
+  var top = cv.parentNode, g = cv.getContext('2d'), quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // azul, naranja, verde, marrón, pizarra, blanco, rojo, negro, amarillo, violeta, rosa, aqua
+  var COL = ['#3b7bff', '#ff6a13', '#30c46c', '#a87a52', '#7d8b99', '#e8e8ed', '#ff4d4d', '#55555c', '#ffc93c', '#9d7cff', '#ff7eb6', '#3fc6ea'];
+  var FAM = { 1: 1, 0: 1, 8: 1, 9: 1, 11: 1 }, PROG = { olumi: 8, ondi: 11, scanner: 0, camaras: 0, wifi: 0, integrador: 11, kliva: 9 };
+  var W = 0, H = 0, F = [], C = null, TX = null, raf = 0, t0 = 0, EXTRA = {}, ENTRA = .45, CORRE = 1.1;
+  function caja(el, r, txt) {   // txt: lo que ocupan las letras y no la caja (un título ocupa todo el ancho)
+    var b = el.getBoundingClientRect(), x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, w = txt && document.createTreeWalker(el, NodeFilter.SHOW_TEXT), n, q = document.createRange();
+    if (w) { while ((n = w.nextNode())) { if (!n.nodeValue.trim()) continue; q.selectNodeContents(n); var c = q.getBoundingClientRect(); x0 = Math.min(x0, c.left); y0 = Math.min(y0, c.top); x1 = Math.max(x1, c.right); y1 = Math.max(y1, c.bottom); }
+      [].forEach.call(el.querySelectorAll('svg,img'), function (e) { var c = e.getBoundingClientRect(); x0 = Math.min(x0, c.left); y0 = Math.min(y0, c.top); x1 = Math.max(x1, c.right); y1 = Math.max(y1, c.bottom); });
+      if (x1 > x0) b = { left: x0, top: y0, right: x1, bottom: y1 }; }
+    return { x0: b.left - r.left, y0: b.top - r.top, x1: b.right - r.left, y1: b.bottom - r.top }; }
+  function bez(a, b, c, d, u) { var v = 1 - u; return [v * v * v * a[0] + 3 * v * v * u * b[0] + 3 * v * u * u * c[0] + u * u * u * d[0], v * v * v * a[1] + 3 * v * v * u * b[1] + 3 * v * u * u * c[1] + u * u * u * d[1]]; }
+  function sembrar() {
+    var r = top.getBoundingClientRect(); W = r.width; H = r.height; if (!W || !H) return;
+    var dpr = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var kids = [].slice.call(top.querySelectorAll('.wrap > *:not([hidden])')), une = function (a, b) { return { x0: Math.min(a.x0, b.x0), y0: Math.min(a.y0, b.y0), x1: Math.max(a.x1, b.x1), y1: Math.max(a.y1, b.y1) }; };
+    TX = kids.map(function (e) { return caja(e, r, 1); });   // se tapa cada bloque de texto por separado
+    var arr = kids.filter(function (e) { return !e.matches('.indice,.tuyo'); }).map(function (e) { return caja(e, r, 1); }).reduce(une), todo = TX.reduce(une), ch = caja(top.querySelector('.indice'), r, 1);
+    var wr = caja(top.querySelector('.wrap'), r), der = wr.x1, lado = der - arr.x1 - 70 >= 190 && ch.y0 - arr.y0 > 280, x0, x1, py, yc, xb;
+    if (lado) { x1 = Math.min(der - 16, W - 44); x0 = arr.x1 + 70; py = ch.y0 - 44; yc = Math.max(48, arr.y0 + 8); xb = W - Math.min(160, (W - x0) * .3); }   // a la derecha del título, arriba de los botones
+    else { x0 = Math.max(todo.x0, 22) + 16; x1 = W - 96; py = H - 46; yc = todo.y1 + 30; xb = W - 58; }   // angosta: todo en la franja de abajo del título
+    var paso = Math.min(30, (x1 - x0) / 11); x0 = x1 - paso * 11;
+    C = { yc: yc, xb: xb, py: py, x0: x0, x1: x1, paso: paso, lado: lado };
+    F = COL.map(function (col, i) {
+      var off = (i - 5.5) * 1.05, px = x0 + paso * i, a = [xb, yc + off], d = [px, py - 9], dy = Math.max(26, (d[1] - a[1]) * .55);
+      var b = [xb - (lado ? 120 : 70) - i * (lado ? 4 : 2), yc + off * (lado ? 3 : 1.6)], c = [px + (lado ? 0 : 24), d[1] - dy], P = [], L = [0];
+      for (var k = 0; k <= 40; k++) { P.push(bez(a, b, c, d, k / 40)); if (k) L.push(L[k - 1] + Math.hypot(P[k][0] - P[k - 1][0], P[k][1] - P[k - 1][1])); }
+      return { col: col, fam: !!FAM[i], P: P, L: L, px: px, i: i, sale: ENTRA + i * .045 };
+    });
+  }
+  function prefijo(f, u) {   // el pelo hasta la fracción u; devuelve la punta
+    var hasta = u * f.L[f.L.length - 1], p = f.P[0]; g.moveTo(p[0], p[1]);
+    for (var k = 1; k < f.P.length; k++) { if (f.L[k] <= hasta) { p = f.P[k]; g.lineTo(p[0], p[1]); continue; }
+      var q = (hasta - f.L[k - 1]) / (f.L[k] - f.L[k - 1]), a = f.P[k - 1], b = f.P[k]; p = [a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q]; g.lineTo(p[0], p[1]); break; }
+    return p;
+  }
+  var cl = function (x) { return x < 0 ? 0 : x > 1 ? 1 : x; }, ease = function (x) { x = cl(x); return 1 - Math.pow(1 - x, 3); };
+  function dibujar(t) {
+    if (!W || !C) return true; g.clearRect(0, 0, W, H); g.lineCap = 'round'; g.lineJoin = 'round';
+    var vivo = false, ahora = performance.now();
+    // el distribuidor: la bandeja con sus doce puertos
+    g.fillStyle = 'rgba(255,255,255,.035)'; g.strokeStyle = 'rgba(255,255,255,.1)'; g.lineWidth = 1; g.beginPath(); g.roundRect(C.x0 - 16, C.py - 13, C.x1 - C.x0 + 32, 36, 8); g.fill(); g.stroke();
+    // los pelos
+    F.forEach(function (f) {
+      var u = ease((t - f.sale) / CORRE), lleg = t - f.sale - CORRE, ex = EXTRA[f.i] != null ? (ahora - EXTRA[f.i]) / 1000 : -1, uE = ease(ex / .8);
+      if (ex >= 0 && ex < 1.6) vivo = true; else if (ex >= 1.6) delete EXTRA[f.i];
+      var fin = f.fam ? .62 : .17, brillo = lleg < 0 ? .9 : fin + (.9 - fin) * Math.max(0, 1 - lleg / .9);
+      g.globalAlpha = f.fam ? .26 : .12; g.strokeStyle = f.col; g.lineWidth = f.fam ? 1.7 : 1.2; g.beginPath(); prefijo(f, 1); g.stroke();
+      if (u > 0) { g.globalAlpha = brillo; g.shadowColor = f.col; g.shadowBlur = f.fam ? 10 : 4; g.beginPath(); var p = prefijo(f, u); g.stroke(); g.shadowBlur = 0;
+        if (u < 1) { g.globalAlpha = 1; g.fillStyle = '#fff'; g.shadowColor = f.col; g.shadowBlur = 14; g.beginPath(); g.arc(p[0], p[1], 2.2, 0, 7); g.fill(); g.shadowBlur = 0; } }
+      if (ex >= 0 && uE < 1) { g.globalAlpha = 1; g.fillStyle = '#fff'; g.shadowColor = f.col; g.shadowBlur = 16; g.beginPath(); var q = prefijo(f, uE); g.arc(q[0], q[1], 2.4, 0, 7); g.fill(); g.shadowBlur = 0; }
+      // su puerto: el conector del color del pelo y la luz abajo
+      g.globalAlpha = 1; g.strokeStyle = 'rgba(255,255,255,.2)'; g.lineWidth = 1; g.beginPath(); g.roundRect(f.px - 6, C.py - 6, 12, 13, 2.5); g.stroke();
+      g.fillStyle = f.col; g.globalAlpha = f.fam ? .95 : .5; g.fillRect(f.px - 3, C.py - 9, 6, 8); g.globalAlpha = 1;
+      var luz = lleg >= 0 ? (f.fam ? 1 : Math.max(.18, 1 - lleg / .9)) : .12, fl = ex > .8 ? Math.max(0, 1 - (ex - .8) / .8) : 0; luz = Math.max(luz, fl);
+      g.fillStyle = luz > .2 ? f.col : 'rgba(255,255,255,.3)'; g.globalAlpha = Math.max(luz, .35); if (luz > .5) { g.shadowColor = f.col; g.shadowBlur = 10; }
+      g.beginPath(); g.arc(f.px, C.py + 15, 1.9, 0, 7); g.fill(); g.shadowBlur = 0; g.globalAlpha = 1;
+    });
+    // el cable: entra por la derecha y termina en la funda donde se abren los pelos; la luz lo recorre al entrar
+    g.strokeStyle = '#1c1c1f'; g.lineWidth = 13; g.beginPath(); g.moveTo(W + 30, C.yc); g.lineTo(C.xb, C.yc); g.stroke();
+    g.strokeStyle = 'rgba(255,255,255,.13)'; g.lineWidth = 1; g.beginPath(); g.moveTo(W + 30, C.yc - 5.5); g.lineTo(C.xb + 4, C.yc - 5.5); g.stroke();
+    g.fillStyle = '#29292d'; g.beginPath(); g.roundRect(C.xb - 16, C.yc - 9, 22, 18, 5); g.fill(); g.strokeStyle = 'rgba(255,255,255,.16)'; g.stroke();
+    if (t < ENTRA + .2) { var e = ease(t / ENTRA), hx = W + 30 + (C.xb - W - 30) * e, gr = g.createRadialGradient(hx, C.yc, 0, hx, C.yc, 34);
+      gr.addColorStop(0, 'rgba(255,190,140,.85)'); gr.addColorStop(.35, 'rgba(255,106,19,.35)'); gr.addColorStop(1, 'rgba(255,106,19,0)'); g.globalAlpha = 1 - cl((t - ENTRA) / .2); g.fillStyle = gr; g.fillRect(hx - 34, C.yc - 34, 68, 68); g.globalAlpha = 1; }
+    // nada encima del texto
+    g.globalCompositeOperation = 'destination-out'; g.fillStyle = g.shadowColor = 'rgba(0,0,0,.9)'; g.shadowBlur = 30; TX.forEach(function (b) { g.fillRect(b.x0 - 12, b.y0 - 12, b.x1 - b.x0 + 24, b.y1 - b.y0 + 24); }); g.shadowBlur = 0; g.globalCompositeOperation = 'source-over';
+    return !vivo && t > ENTRA + 11 * .045 + CORRE + 1;
+  }
+  var T = quieto ? 99 : 0;
+  function mover() { if (raf) return; raf = requestAnimationFrame(function paso(a) { if (!quieto) T = (a - t0) / 1000; raf = dibujar(T) ? 0 : requestAnimationFrame(paso); }); }
+  sembrar(); dibujar(T);
+  if (!quieto) setTimeout(function () { t0 = performance.now(); mover(); }, 300);
+  // al pasar por el nombre de un programa, la luz vuelve a pasar por su pelo
+  [].forEach.call(top.querySelectorAll('.indice a[href^="#"]'), function (a) {
+    var i = PROG[a.getAttribute('href').slice(1)]; if (i == null || quieto) return;
+    var ir = function () { if (EXTRA[i] == null) { EXTRA[i] = performance.now(); mover(); } };
+    a.addEventListener('pointerenter', ir); a.addEventListener('focus', ir);
+  });
+  var rT = 0, re = function () { clearTimeout(rT); rT = setTimeout(function () { sembrar(); if (!raf) dibujar(T); }, 120); };
+  if ('ResizeObserver' in window) new ResizeObserver(re).observe(top); else addEventListener('resize', re);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(re);
+})();
+</script>
+<script>/* idioma: el selector del pie */(function(){var s=document.querySelector('.fidioma'),I=window.idiomas;if(!s||!I){if(s)s.remove();return}s.innerHTML=I.lista.map(function(x){return '<option value="'+x[0]+'" lang="'+x[0]+'">'+x[1]+'</option>'}).join('');s.value=I.actual();s.onchange=function(){I.cambiar(s.value)}})()</script>
+</body>
+</html>
