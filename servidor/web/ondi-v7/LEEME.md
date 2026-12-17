@@ -83,3 +83,9 @@ Christian: «las web noto que cargan un poco lento». La maqueta pesa ~2,5 MB y 
 - **En la compu** la maqueta se abre sola cuando la página terminó de cargar y el navegador está libre (`despues()` en `v7.js`).
 - **En el teléfono** (hasta 860 px y dedo) se abre al tocar «Ver en 3D» (`.ver3d`, en el lugar del cartel «Armando…»): medido con CPU de celular, la maqueta dejaba la página trabada unos 8 s de los primeros 15.
 - Las letras salen de `/letras/` (ya no de Google), declaradas en la misma página.
+
+## La identidad de Scanner (17/12)
+Christian: «ahora que quedó tan bien la de scanner, tendríamos que poner un fondo parecido a ondi […] y también hacer las mismas placas de descargas para ondi».
+- **Letras**: títulos y marca en **Oxanium** (la de Ondi desde el 17/12); el texto, los botones y el menú en Barlow. `--fd` apunta a «Oxanium k», la misma letra con `size-adjust:90%` (a la par de la Barlow Condensed de antes sin tocar cada tamaño). El reloj del teléfono de la escena 03:07 sigue en Barlow Condensed: es del teléfono, no de Ondi.
+- **Fondo**: tres luces (hilo azul, naranja y aguamarina) y la red de puntos que se prende con los colores de los hilos cuando pasa la onda (`redFondo` en el guion de `base-v6.html`, el mismo dibujo que `RED3` de Scanner). En la tapa vive a la izquierda, donde la maqueta se funde (máscara al 34–58 % del ancho), y la onda sale del rack 3D; en el teléfono va debajo de la ventana de la maqueta y la onda baja desde ella. En las descargas, la onda sale de la placa «Para esta compu» cuando el bloque entra a la pantalla. Sin puntos ni líneas sobre los renglones de texto ni sobre botones y tarjetas; con «reducir movimiento», el cuadro final quieto. En el teléfono, las descargas quedan solo con las luces.
+- **Descargas**: las placas de vidrio de `descargas.js` (`data-placas`, `--dl-fd` en Oxanium) a la izquierda; el navegador y el celular al costado, en vidrio.
