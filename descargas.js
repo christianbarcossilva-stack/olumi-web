@@ -12,6 +12,8 @@
    con el acento. Si un sistema tiene más de un archivo (Mac Apple/Intel, Linux x86/ARM) la placa trae el selector arriba del botón. El vidrio se
    adapta solo a fondo claro u oscuro. Opcional: --dl-fd (letra del nombre del sistema, p. ej. la de los títulos de la página). Diseño de la web de
    Ondi Scanner (17/12), pasado acá para que lo use toda la familia.
+   Aviso «utdl:descarga» (17/12): al tocar cualquier enlace de descarga, el bloque [data-descargas] dispara ese evento (burbujea) con
+   detail = { programa, so, url, archivo, placa } para que cada página le ponga su toque (animación, pasos, lo que sea) sin tocar esto.
    Para probar otro sistema: ?so=win | mac | mac-intel | linux | movil en la dirección de la página.
    Un archivo nuevo = una línea en CAT (con su tamaño en MB). Un programa sin archivos muestra cómo pedirlo, sin botones de descarga. */
 (() => {
@@ -458,6 +460,9 @@
     m.hidden = false; b.setAttribute('aria-expanded', 'true');
   }
   document.addEventListener('click', e => {
+    const dl = e.target.closest && e.target.closest('[data-descargas] a[href][download], [data-descargas] .utdl-acc a[href]');
+    if (dl) { const b = dl.closest('[data-descargas]'), u = dl.getAttribute('href');
+      b.dispatchEvent(new CustomEvent('utdl:descarga', { bubbles: true, detail: { programa: b.dataset.descargas, so: dl.dataset.dlSo || (dl.closest('.utdl-placa') || {}).dataset?.so || '', url: u, archivo: nombreArchivo(u), placa: dl.closest('.utdl-placa') } })); }
     const v = e.target.closest && e.target.closest('[data-dl-var]');
     if (v) { const pl = v.closest('.utdl-placa'), a = pl.querySelector('.utdl-acc a'), mb = pl.querySelector('.utdl-mb'), u = v.dataset.dlVar;
       v.parentNode.querySelectorAll('button').forEach(o => o.setAttribute('aria-checked', o === v)); a.href = u; if (a.hasAttribute('download')) a.download = nombreArchivo(u); if (mb && v.dataset.mb) mb.textContent = v.dataset.mb; return; }
