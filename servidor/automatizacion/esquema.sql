@@ -208,6 +208,8 @@ create table if not exists auto_memoria (                 -- lo que el agente sa
   actualizado timestamptz not null default now(),
   primary key (agente_id, contacto)
 );
+-- La guardia (17/12): ritmo de mensajes del número y los intentos de manipular al agente (solo el motivo y la fecha, nunca el texto).
+alter table auto_memoria add column if not exists guardia jsonb not null default '{}';
 create table if not exists auto_documentos (              -- conocimiento: precios, manuales, preguntas frecuentes
   id bigserial primary key,
   agente_id uuid not null references auto_agentes on delete cascade,
@@ -288,7 +290,7 @@ begin
       'versiones', coalesce((select json_agg(json_build_object('numero', v.numero, 'nota', v.nota, 'autor', v.autor, 'creado', v.creado) order by v.numero desc)
         from (select * from auto_agente_versiones v where v.agente_id = a.id order by v.numero desc limit 30) v), '[]'),
       'memoria', coalesce((select json_agg(json_build_object('contacto', m.contacto, 'nombre', m.nombre, 'hechos', m.hechos, 'mensajes', jsonb_array_length(m.charla),
-          'charla', m.charla, 'pasado', m.pasado, 'actualizado', m.actualizado) order by m.actualizado desc)
+          'charla', m.charla, 'pasado', m.pasado, 'guardia', m.guardia -> 'intentos', 'actualizado', m.actualizado) order by m.actualizado desc)
         from (select * from auto_memoria m where m.agente_id = a.id order by m.actualizado desc limit 200) m), '[]'),
       'documentos', coalesce((select json_agg(json_build_object('id', d.id, 'titulo', d.titulo, 'origen', d.origen, 'partes', d.partes, 'letras', d.letras, 'creado', d.creado) order by d.creado desc)
         from auto_documentos d where d.agente_id = a.id), '[]'),

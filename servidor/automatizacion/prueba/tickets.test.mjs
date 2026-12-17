@@ -34,7 +34,7 @@ function armar({ modo = 'real', ia = {}, olumi = {}, charla, geminiCae = false, 
     if (url.includes('/instance/fetchInstances')) return ok([{ name: 'christian', ownerJid: DUENO + '@s.whatsapp.net' }]);
     if (url.includes('/message/sendText/')) return ok({ key: { id: 'enviado' } });
     if (url.includes('/functions/v1/entrada')) return cuerpo.modo === 'contexto'
-      ? ok({ quienEs: { nombre: 'Ana', cliente: 'Galponia' }, clientesNombres: ['Galponia', 'Maosol'], ticketsAbiertos: [], ...olumi.contexto })
+      ? ok({ quienEs: { nombre: 'Ana', cliente: 'Galponia' }, clientesNombres: ['Galponia', 'Barraca Norte'], ticketsAbiertos: [], ...olumi.contexto })
       : ok({ ok: true, nuevo: true, ticket: 'T-0045', respuesta: 'Hola Ana! Ya lo anoté, es el pedido T-0045. Lo vemos y te escribo.', ...olumi.registrar });
     throw new Error('url inesperada ' + url);
   };

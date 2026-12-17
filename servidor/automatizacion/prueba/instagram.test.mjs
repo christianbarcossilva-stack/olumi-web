@@ -25,7 +25,7 @@ function armar({ claves = { instagram: 'token-ig', instagram_secreto: SECRETO, g
     if (url.includes('api.groq.com')) return ok(turnos.shift() || { choices: [{ message: { content: 'Sí, lo tenemos a $ 18.990.' } }], usage: {} });
     throw new Error('url inesperada ' + url); };
   const f = { id: 'fl-ig', org_id: ORG, nombre: 'Instagram', prendido: true, modo, token: TOK, ajustes: {}, definicion: def || structuredClone(plantillas['atencion-instagram']) };
-  const ag = { id: 'ag-ig', org_id: ORG, nombre: 'Atención', prendido: true, config: { instrucciones: 'Contestá corto.', modelos: ['groq:openai/gpt-oss-120b'], herramientas: {}, memoria: { charla: 12 } } };
+  const ag = { id: 'ag-ig', org_id: ORG, nombre: 'Atención', prendido: true, config: { instrucciones: 'Contestá corto. El generador de 2200 W sale $ 18.990.', modelos: ['groq:openai/gpt-oss-120b'], herramientas: {}, memoria: { charla: 12 } } };
   f.definicion.nodos.find((n) => n.bloque === 'ia.agente') && (f.definicion.nodos.find((n) => n.bloque === 'ia.agente').ajustes.agente = 'ag-ig');
   const almacen = memoria({ ahora, flujos: [f], agentes: [ag], claves: { [ORG]: claves } });
   const motor = crearMotor({ almacen, catalogo, plantillas, ahora, red, log: () => {}, resolver: async () => ['157.240.1.1'] });

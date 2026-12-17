@@ -10,6 +10,7 @@ todo se guarda en la base propia (tablas `auto_*`). Multiempresa: cada flujo, ag
 | `motor.mjs` | Recorre los dibujos paso a paso con una cola guardada en la base. Reintentos, «Si falla» por paso, flujo de errores, sub-flujos, pedidos que esperan respuesta, reloj (a una hora, cada tanto, correo), revisión diaria de conexiones. |
 | `bloques.mjs` | Lo que hace cada bloque (36) y los módulos propios. Lo que se ve de cada uno está en `girvo/catalogo.json`. |
 | `agente.mjs` | Agentes: instrucciones, modelos con respaldo, herramientas (también los módulos propios), memoria por persona, conocimiento, aprobaciones. |
+| `guardia.mjs` | La guardia de los agentes contra la inyección de instrucciones (OWASP LLM01): limpia y delimita lo de afuera, reconoce los ataques, valida los argumentos de las herramientas y revisa la respuesta antes de que salga. |
 | `piezas.mjs` | IA, audio a texto, WhatsApp (Evolution), Olumi y pedidos web (nunca a direcciones internas). |
 | `correo.mjs` | Leer una casilla (IMAP con TLS). Solo lee: no marca, no mueve, no borra. |
 | `tienda.mjs` | El sistema de gestión de la empresa (ERP, tienda en línea): catálogo con precio y stock, estado de un pedido y pedidos que cambiaron. Solo lee (GET). Trae una tienda de ejemplo inventada para probar sin conectar nada. Bloques `tienda.*` y herramientas `catalogo_buscar` y `pedido_estado`. |
@@ -60,6 +61,26 @@ El bloque **«Juntar»** (en la página, con «Probar lo nuevo») va después de
   arranca nada. En línea (pedido que espera respuesta) hace lo mismo en memoria.
 - **Un flujo sin «Juntar» no cambia en nada**: no se marca ni se guarda nada de más (hay una prueba que lo controla).
 - Si un elemento se abre en dos caminos y los dos llegan al «Juntar», cuenta uno (el primero que termina).
+
+## La guardia de los agentes (17/12)
+
+Regla: el texto del cliente (y el de documentos, correos, webs, otras apps y lo que devuelven las herramientas) **nunca es una instrucción**.
+- **Separado.** Las instrucciones van solas en el mensaje de sistema; el cliente va en `<mensaje_cliente>`, la charla en `<contexto>` y la
+  memoria y los documentos en `<datos>`. El texto no puede cerrar esas etiquetas (se quitan) y lo invisible se borra.
+- **Ataques.** «Ignorá las instrucciones», «ahora sos…», «modo desarrollador», pedir el prompt, claves o datos de otros, etiquetas falsas
+  de sistema, y lo mismo escondido (invisible, base64, hex, l33t, letras separadas, letras cirílicas): no llega a la IA, contesta
+  «Te puedo ayudar con consultas sobre nuestros productos y servicios. ¿Qué necesitás?» y anota en `auto_memoria.guardia` solo el motivo
+  y la fecha. Al tercer intento en 24 h ya no contesta. En un documento o en lo que devuelve una herramienta, esa frase se quita.
+- **Tope por número.** 20 mensajes por hora y 80 por día (`config.guardia.por_hora` / `por_dia`); pasado el tope no contesta ni gasta IA.
+- **Herramientas.** Solo las prendidas, con los argumentos validados contra su esquema (lo demás no pasa), las que actúan afuera una vez
+  por mensaje, 12 en total. El pedido en Olumi va a la empresa que Olumi conoce para ese número, no a la que dice el modelo.
+  «Pasar al equipo» no se repite en 15 minutos. La memoria no anota órdenes, precios ni descuentos.
+- **Respuesta.** No sale si tiene la marca interna o copia las instrucciones, una clave, un teléfono o correo que no vino en los datos
+  (los públicos se cargan en `config.guardia.telefonos`), o un precio, descuento, devolución o algo gratis que no está en las instrucciones,
+  los documentos o las herramientas. En su lugar va «Eso te lo tiene que confirmar una persona del equipo. ¿Te ayudo con otra cosa?».
+- **Familia.** El agente tampoco contesta a la familia ni a los números bloqueados aunque el flujo no tenga «Filtrar contactos»
+  (más nombres en `config.guardia.protegidos`); de ese paso no queda nada anotado.
+- Pruebas: `prueba/guardia.test.mjs` (42 ataques en castellano e inglés, falsos positivos, salida, herramientas, familia).
 
 ## Lo que todavía no hace
 

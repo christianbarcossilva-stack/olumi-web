@@ -72,8 +72,8 @@ export function supabase(url, clave, llave, red = fetch) {
     // Agentes: su ficha, la memoria de cada persona, la búsqueda en sus documentos y su gasto del mes.
     agente: (id) => uno(`auto_agentes?id=eq.${id}&limit=1`),
     modulo: (slug) => uno(`auto_modulos?slug=eq.${encodeURIComponent(slug)}&limit=1`),
-    memoria: (agente, contacto) => uno(`auto_memoria?agente_id=eq.${agente}&contacto=eq.${encodeURIComponent(contacto)}&select=nombre,hechos,charla,pasado&limit=1`),
-    guardarMemoria: (agente, contacto, m) => rest('auto_memoria', { metodo: 'POST', cuerpo: { agente_id: agente, contacto, nombre: m.nombre || '', hechos: m.hechos, charla: m.charla, pasado: m.pasado || null, actualizado: iso(Date.now()) }, pref: 'resolution=merge-duplicates,return=minimal' }),
+    memoria: (agente, contacto) => uno(`auto_memoria?agente_id=eq.${agente}&contacto=eq.${encodeURIComponent(contacto)}&select=nombre,hechos,charla,pasado,guardia&limit=1`),
+    guardarMemoria: (agente, contacto, m) => rest('auto_memoria', { metodo: 'POST', cuerpo: { agente_id: agente, contacto, nombre: m.nombre || '', hechos: m.hechos, charla: m.charla, pasado: m.pasado || null, guardia: m.guardia || {}, actualizado: iso(Date.now()) }, pref: 'resolution=merge-duplicates,return=minimal' }),
     buscar: (agente, consulta, n) => rest('rpc/auto_buscar', { metodo: 'POST', cuerpo: { agente, consulta, n } }),
     gastoAgente: (agente, usd, tope) => rest('rpc/auto_gasto_de_agente', { metodo: 'POST', cuerpo: { agente, usd, tope } }),
     pedirAprobacion: (a) => rest('auto_aprobaciones', { metodo: 'POST', cuerpo: a, pref: 'return=minimal' }),
