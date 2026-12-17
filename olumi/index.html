@@ -336,6 +336,39 @@ html:not(.n) .crm .big img{box-shadow:0 20px 50px -24px rgba(20,24,32,.35)}
 .plan .btn{margin-top:auto}
 .plan.dest{border-color:color-mix(in srgb,var(--acc) 50%,var(--line))}
 .note{color:var(--ink2);font-size:15px;margin:28px 0 0;max-width:46em}
+/* 17/12 · comparado con los más conocidos: barras por equipo (5 o 15, mes a mes o el año) y qué trae cada uno; en el teléfono, una tarjeta por renglón */
+.cmp{margin-top:clamp(56px,7vw,96px)}
+.cmp-top{display:flex;justify-content:space-between;align-items:flex-end;gap:24px 40px;flex-wrap:wrap;margin-bottom:22px}
+.cmp-top h3{font-size:clamp(24px,2.4vw,32px);letter-spacing:-.03em}.cmp-top p{color:var(--ink2);margin:10px 0 0;max-width:34em;font-size:16px;text-wrap:pretty}
+.cmp-ctl{display:flex;gap:10px;flex-wrap:wrap}
+.seg{display:inline-flex;padding:4px;gap:2px;border-radius:999px;border:1px solid var(--line);background:var(--glass);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.seg button{appearance:none;border:0;background:transparent;color:var(--ink2);font:600 14px/1 var(--f);padding:0 16px;height:38px;border-radius:999px;cursor:pointer;transition:background .35s var(--e),color .35s}
+.seg button[aria-pressed="true"]{background:var(--acc);color:var(--graf)}.seg button:not([aria-pressed="true"]):hover{color:var(--ink)}
+.barras{list-style:none;margin:0;padding:10px 26px;display:grid}
+.barras li{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) minmax(150px,max-content);align-items:center;gap:18px;padding:14px 0;border-top:1px solid var(--line)}.barras li:first-child{border-top:0}
+.barras .q{font:600 16px var(--f);letter-spacing:-.01em}.barras .q small{font:500 13px var(--f);color:var(--ink3);margin-left:4px}
+.barras .b{height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.barras .b i{display:block;height:100%;border-radius:5px;width:calc(var(--w,0)*100%);background:color-mix(in srgb,var(--ink) 26%,transparent);transition:width .9s var(--e)}
+.barras .yo .b i{background:var(--acc)}html.js .barras:not(.vio) .b i{width:0}
+.barras .v{text-align:right;font:300 26px/1 var(--f);letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}.barras .yo .v{font-weight:500}
+.barras .v small{font:500 12px var(--f);color:var(--ink3);letter-spacing:0}
+.cmp .v>span,.cmp .e15{display:none}.cmp[data-k$="15"] .e15{display:inline}.cmp[data-k$="15"] .e5{display:none}
+.cmp[data-k="m5"] li{--w:var(--m5)}.cmp[data-k="a5"] li{--w:var(--a5)}.cmp[data-k="m15"] li{--w:var(--m15)}.cmp[data-k="a15"] li{--w:var(--a15)}
+.cmp[data-k="m5"] .v .m5,.cmp[data-k="a5"] .v .a5,.cmp[data-k="m15"] .v .m15,.cmp[data-k="a15"] .v .a15{display:inline}
+.cmp-tab{margin-top:14px;font-size:14.5px}
+.cmp-tab .fila{display:grid;grid-template-columns:minmax(0,1.05fr) repeat(4,minmax(0,1fr));gap:0 22px;padding:16px 26px;border-top:1px solid var(--line)}
+.cmp-tab .fila>*{color:var(--ink2);text-wrap:pretty}.cmp-tab .fila>b{color:var(--ink);font-size:15px;letter-spacing:-.01em}.cmp-tab .fila .yo{color:var(--ink)}
+.cmp-tab .cab{border-top:0;padding-bottom:10px}.cmp-tab .cab>*{font:600 13px var(--f);color:var(--ink3)}.cmp-tab .cab .yo{color:var(--acc-ink)}
+.cmp-st{color:var(--ink2);font-size:15px;margin:22px 0 0;padding:0 26px;max-width:62em}.cmp-st b{color:var(--ink)}
+.cmp-pie{list-style:none;margin:18px 0 0;padding:0 26px;display:grid;gap:4px;color:var(--ink3);font-size:12.5px;line-height:1.45;max-width:70em}
+@media (max-width:760px){
+  .barras{padding:4px 18px}.barras li{grid-template-columns:minmax(0,1fr) auto;gap:10px 12px}.barras .b{grid-column:1/-1;grid-row:2}.barras .v{font-size:22px}
+  .cmp-tab .fila.cab{display:none}.cmp-tab .fila{display:block;padding:18px 18px 16px}
+  .cmp-tab .fila>b{display:block;margin-bottom:10px}
+  .cmp-tab .fila>span{display:grid;grid-template-columns:104px minmax(0,1fr);gap:10px;padding:6px 0}.cmp-tab .fila>span::before{content:attr(data-l);font-weight:600;color:var(--ink3);font-size:13px}.cmp-tab .fila>.yo::before{color:var(--acc-ink)}
+  .cmp-st,.cmp-pie{padding:0 4px}}
+@media (pointer:coarse){.seg button{height:44px}}
+@media (prefers-reduced-motion:reduce){.barras .b i,.seg button{transition:none}}
 .narrow{width:min(820px,100% - 48px);margin:0 auto}
 .faq details{border-top:1px solid var(--line2);padding:20px 0}.faq details:last-child{border-bottom:1px solid var(--line2)}
 .faq summary{cursor:pointer;font:600 19px var(--f);letter-spacing:-.02em;list-style:none;display:flex;justify-content:space-between;gap:20px}.faq summary::after{content:"+";font-weight:300;font-size:26px;line-height:.8;transition:transform .35s var(--e)}
@@ -529,7 +562,7 @@ html.js .finc[data-a="solo"].vio .marca .pto{transform:none;animation:latef 2.6s
 @media (max-width:1420px){.tkt{right:-16px}}
 .vprev{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:40;font:600 12.5px var(--f);padding:8px 14px;border-radius:999px;color:var(--ink2)}
 </style>
-<script src="/idiomas.js?v=3" data-app="web" data-dic="/i18n/web/" data-v="7" data-langs="es,en,pt"></script>
+<script src="/idiomas.js?v=3" data-app="web" data-dic="/i18n/web/" data-v="8" data-langs="es,en,pt"></script>
 <style>.fidioma-fila{margin-top:22px;grid-column:1/-1}.fidioma{appearance:none;-webkit-appearance:none;background:transparent;color:inherit;font:inherit;font-size:13px;border:1px solid currentColor;opacity:.75;border-radius:999px;padding:5px 12px;cursor:pointer}.fidioma option{color:#1d1d1f}</style>
 </head>
 <body>
@@ -796,6 +829,39 @@ html.js .finc[data-a="solo"].vio .marca .pto{transform:none;animation:latef 2.6s
       <a class="btn" href="/olumi/app/">Empezar</a></div>
   </div>
   <p class="note">Se paga por transferencia, con factura de Unity Tech. El pago anual trae 2 meses de regalo. Si dejás de pagar no se borra nada: la empresa vuelve al plan Gratis.</p>
+  <div class="cmp" id="comparar" data-k="m5">
+    <div class="cmp-top">
+      <div><h3>Comparado con los más conocidos.</h3><p>Lo que paga por mes un equipo entero. En Olumi el precio es por empresa, con el equipo incluido y sin permanencia.</p></div>
+      <div class="cmp-ctl">
+        <div class="seg" role="group" aria-label="Tamaño del equipo"><button type="button" data-eq="5" aria-pressed="true">5 personas</button><button type="button" data-eq="15" aria-pressed="false">15 personas</button></div>
+        <div class="seg" role="group" aria-label="Forma de pago"><button type="button" data-pago="m" aria-pressed="true">Mes a mes</button><button type="button" data-pago="a" aria-pressed="false">Pagando el año</button></div>
+      </div>
+    </div>
+    <ol class="barras gl" data-a aria-live="polite">
+      <li class="yo" style="--m5:0.246;--a5:0.275;--m15:0.225;--a15:0.199"><span class="q">Olumi <small class="e5">Pro</small><small class="e15">Empresa</small></span><span class="b"><i></i></span><b class="v"><span class="m5">US$&nbsp;49</span><span class="a5">US$&nbsp;41</span><span class="m15">US$&nbsp;129</span><span class="a15">US$&nbsp;108</span></b></li>
+      <li style="--m5:0.281;--a5:0.302;--m15:0.293;--a15:0.246"><span class="q">Odoo <small class="e5">Estándar</small><small class="e15">Estándar</small></span><span class="b"><i></i></span><b class="v"><small>aprox.</small> <span class="m5">US$&nbsp;56</span><span class="a5">US$&nbsp;45</span><span class="m15">US$&nbsp;168</span><span class="a15">US$&nbsp;134</span></b></li>
+      <li style="--m5:0.95;--a5:1.0;--m15:1.0;--a15:1.0"><span class="q">Housecall Pro <small class="e5">Essentials</small><small class="e15">Max</small></span><span class="b"><i></i></span><b class="v"><small>aprox.</small> <span class="m5">US$&nbsp;189</span><span class="a5">US$&nbsp;149</span><span class="m15">US$&nbsp;574</span><span class="a15">US$&nbsp;544</span></b></li>
+      <li style="--m5:1.0;--a5:1.0;--m15:0.695;--a15:0.55"><span class="q">Jobber <small class="e5">Connect</small><small class="e15">Connect</small></span><span class="b"><i></i></span><b class="v"><small>aprox.</small> <span class="m5">US$&nbsp;199</span><span class="a5">US$&nbsp;149</span><span class="m15">US$&nbsp;399</span><span class="a15">US$&nbsp;299</span></b></li>
+    </ol>
+    <div class="cmp-tab" role="table" aria-label="Qué trae cada uno">
+      <div class="fila cab" role="row"><span role="columnheader"></span><span role="columnheader" class="yo">Olumi</span><span role="columnheader">Jobber</span><span role="columnheader">Housecall Pro</span><span role="columnheader">Odoo</span></div>
+      <div class="fila" role="row"><b role="rowheader">Cómo se cobra</b><span role="cell" class="yo" data-l="Olumi">Por empresa, con 5 o 15 usuarios adentro. Usuario extra, US$&nbsp;9.</span><span role="cell" data-l="Jobber">Por tramos de 1, 5, 10 o 15 usuarios. Usuario extra, US$&nbsp;29.</span><span role="cell" data-l="Housecall Pro">Con 1, 5 u 8 usuarios según el plan. Usuario extra en Max, US$&nbsp;35.</span><span role="cell" data-l="Odoo">Cada usuario se paga aparte: US$&nbsp;8,95 pagando el año, US$&nbsp;11,20 mes a mes.</span></div>
+      <div class="fila" role="row"><b role="rowheader">Permanencia</b><span role="cell" class="yo" data-l="Olumi">No hay. Cancelás cuando quieras y tus datos quedan.</span><span role="cell" data-l="Jobber">Mes a mes sin permanencia, o más barato firmando 12 meses.</span><span role="cell" data-l="Housecall Pro">Sin contratos largos.</span><span role="cell" data-l="Odoo">Mes a mes, o el año pagado por adelantado.</span></div>
+      <div class="fila" role="row"><b role="rowheader">Puesta en marcha</b><span role="cell" class="yo" data-l="Olumi">Creás la empresa y arrancás hoy. Tus clientes los cargamos desde una planilla.</span><span role="cell" data-l="Jobber">La importación de datos y la ayuda para arrancar dependen del plan.</span><span role="cell" data-l="Housecall Pro">Un especialista para arrancar, solo en el plan Max.</span><span role="cell" data-l="Odoo">Se arma por módulos: la implementación va por tu cuenta o con un implementador, y se paga aparte.</span></div>
+      <div class="fila" role="row"><b role="rowheader">Factura electrónica (CFE)</b><span role="cell" class="yo" data-l="Olumi">Sí, en el plan Empresa, con tu cuenta de Fixed.</span><span role="cell" data-l="Jobber">No la emite.</span><span role="cell" data-l="Housecall Pro">No la emite.</span><span role="cell" data-l="Odoo">Sí, con una cuenta de Uruware aparte.</span></div>
+      <div class="fila" role="row"><b role="rowheader">WhatsApp en la bandeja</b><span role="cell" class="yo" data-l="Olumi">Sí, en el plan Empresa. Lo instalamos nosotros.</span><span role="cell" data-l="Jobber">No viene. Mensajes de texto solo en Estados Unidos, Canadá y Reino Unido.</span><span role="cell" data-l="Housecall Pro">No viene.</span><span role="cell" data-l="Odoo">Sí, con tu cuenta de WhatsApp Business de Meta.</span></div>
+      <div class="fila" role="row"><b role="rowheader">Oficina 3D de tu empresa</b><span role="cell" class="yo" data-l="Olumi">Sí: tu equipo y tus camionetas, en vivo.</span><span role="cell" data-l="Jobber">No.</span><span role="cell" data-l="Housecall Pro">No.</span><span role="cell" data-l="Odoo">No.</span></div>
+    </div>
+    <p class="cmp-st"><b>¿Y ServiceTitan?</b> No publica sus precios. Las estimaciones publicadas hablan de aprox. US$&nbsp;245 a 500 por técnico por mes, con contrato de uno o más años y una puesta en marcha que puede llevar meses.</p>
+    <ul class="cmp-pie">
+      <li>Precios de lista en dólares por mes, sin impuestos, aprox. a diciembre de 2026. Olumi se cobra más IVA. Pagando el año, el total del año dividido 12.</li>
+      <li>Jobber: plan Connect, en getjobber.com/pricing y la tabla por tramos de axisconsulting.io (diciembre de 2026).</li>
+      <li>Housecall Pro: Essentials con 5 usuarios; para 15, Max con 8 usuarios más 7 extra. En housecallpro.com/pricing (diciembre de 2026).</li>
+      <li>Odoo: plan Estándar con el precio para Uruguay, en odoo.com/pricing (noviembre de 2026). El CFE, en la documentación de Odoo para Uruguay.</li>
+      <li>ServiceTitan: su informe anual (contratos anuales o de varios años) y la estimación de projul.com (diciembre de 2026). Las marcas son de sus dueños.</li>
+    </ul>
+  </div>
+<script>/* comparar: 5 o 15 personas, mes a mes o pagando el año */(function(){var c=document.getElementById('comparar');if(!c)return;c.addEventListener('click',function(e){var b=e.target.closest('button[data-eq],button[data-pago]');if(!b)return;var k=b.dataset.eq?'eq':'pago';[].forEach.call(b.parentNode.children,function(x){x.setAttribute('aria-pressed',x===b)});c.dataset[k]=b.dataset[k];c.dataset.k=(c.dataset.pago||'m')+(c.dataset.eq||'5')})})()</script>
 </div></section>
 
 <section id="descargas" style="padding-top:0"><div class="wrap">

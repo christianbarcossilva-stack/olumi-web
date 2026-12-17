@@ -102,3 +102,9 @@ Christian: «las web noto que cargan un poco lento». La maqueta pesa ~2,5 MB y 
 - **En la compu** la maqueta se abre sola cuando la página terminó de cargar y el navegador está libre (`despues()` en `v7.js`).
 - **En el teléfono** (hasta 860 px y dedo) se abre al tocar «Ver en 3D» (`.ver3d`, en el lugar del cartel «Armando…»): medido con CPU de celular, la maqueta dejaba la página trabada unos 8 s de los primeros 15.
 - Las letras salen de `/letras/` (ya no de Google), declaradas en la misma página.
+
+## Comparación de precios (17/12)
+Christian (17/12 08:50) aprobó sumar a Planes la comparación con los más conocidos (`#comparar`, en `base-v6.html`, después de la nota de pago): barras de lo que paga un equipo de 5 o de 15 (mes a mes o pagando el año; el botón cambia `data-k` = `m5`, `a5`, `m15`, `a15`), qué trae cada uno (en el teléfono, una tarjeta por renglón) y ServiceTitan aparte. Regla: la web muestra solo lo real; los números de terceros van con «aprox.» y la fecha en el pie.
+- Cada barra lleva su precio en las cuatro vistas y su largo (`--m5`… = precio / el más caro de esa vista). Si cambia un precio, se recalculan los cuatro largos de esa vista.
+- Fuentes (diciembre de 2026): Jobber Connect, getjobber.com/pricing (1 usuario, extra US$ 29, opción de 12 meses) y la tabla por tramos de axisconsulting.io y unstack.us (5 usuarios: 199 mes a mes, 149 el año; 15: 399 y 299). Housecall Pro, housecallpro.com/pricing (Essentials 5 usuarios 189/149; Max 8 usuarios 329/299 y extra US$ 35). Odoo Estándar para Uruguay US$ 11,20 mes a mes y 8,95 el año (captura de Christian del 27/11 y oec.sh); su CFE con Uruware y su WhatsApp, en la documentación de Odoo. ServiceTitan: contratos anuales o de varios años según su informe anual; aprox. US$ 245 a 500 por técnico según projul.com.
+- Textos nuevos en `/i18n/web/en.json` y `pt.json` (diccionario v8).
