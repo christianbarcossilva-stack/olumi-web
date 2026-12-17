@@ -5,6 +5,10 @@ Desde el 9/12/2026 la base es propia (`unitytech.uy/base`, en el servidor de Uni
 - **Los `.sql`** son los cambios de la base en el orden en que se corrieron (ya están todos aplicados en la base propia).
   Un cambio nuevo se escribe acá con su número de versión y se corre en la base propia. **Siempre con sus permisos escritos**
   (`revoke … from public, anon, authenticated` y `grant` a quien corresponda): ver `servidor/propio/LEEME.md`.
+- **Pendientes de aplicar (17/12/2026):** `seguridad-1.66.sql` (sesiones abiertas, códigos de rescate y aviso de equipo nuevo: se puede
+  correr cuando se quiera, las betas andan igual antes y después) y `mfa-datos-1.66.sql` (la base exige la doble verificación para los datos:
+  recién cuando todas las apps pidan el código al entrar; reemplaza a `mfa-1.51.sql`, que no se corre). Se prueban sin la base de verdad con
+  `bash servidor/pruebas/seguridad/probar-sql.sh`. La función nueva `ingreso-aviso` (el correo) se instala con `funciones.sh`.
 - **Las funciones del servidor ya no están acá.** Viven en `servidor/propio/base/funciones/<nombre>/index.ts` y se instalan con
   `bash /srv/unitytech/base/funciones.sh`. Las copias `.ts` que había en esta carpeta eran más viejas que lo publicado y se
   borraron el 12/12 para que nadie arregle una función en el lugar equivocado (quedan en la historia de git).

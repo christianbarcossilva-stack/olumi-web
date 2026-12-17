@@ -1,3 +1,4 @@
+-- REEMPLAZADO por mfa-datos-1.66.sql (17/12/2026): NO CORRER este. El nuevo cubre también Ondi y las funciones de la base.
 -- Olumi 1.51h · Doble verificación exigida también en el servidor.
 -- Quien tiene la doble verificación activada solo puede leer y escribir datos con la sesión verificada (aal2).
 -- Quien no la tiene, sigue igual. NO CORRER hasta que la app de clientes y la del iPhone pidan el código al entrar
