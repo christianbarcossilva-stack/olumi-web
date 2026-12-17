@@ -8,6 +8,10 @@
          <script src="/descargas.js?v=1" defer></script>
    Programas: olumi, ondi, scanner, camaras, wifi, integrador, kliva. Opcionales: data-acento (color del botón principal), data-tinta (letra sobre él), data-radio (redondeo de los botones en px, para las páginas de esquinas rectas),
    data-titulo="no" (sin el nombre del programa arriba), data-pasos="no" (sin «Cómo se abre la primera vez», si la página ya lo explica), data-pedir="<enlace>" (Kliva: a dónde va «Pedir la instalación").
+   data-placas: en la compu, una placa de vidrio por sistema (Windows, Mac, Linux), iguales, que se inclinan con el puntero; la de esta compu marcada
+   con el acento. Si un sistema tiene más de un archivo (Mac Apple/Intel, Linux x86/ARM) la placa trae el selector arriba del botón. El vidrio se
+   adapta solo a fondo claro u oscuro. Opcional: --dl-fd (letra del nombre del sistema, p. ej. la de los títulos de la página). Diseño de la web de
+   Ondi Scanner (17/12), pasado acá para que lo use toda la familia.
    Para probar otro sistema: ?so=win | mac | mac-intel | linux | movil en la dirección de la página.
    Un archivo nuevo = una línea en CAT (con su tamaño en MB). Un programa sin archivos muestra cómo pedirlo, sin botones de descarga. */
 (() => {
@@ -124,7 +128,7 @@
   // ── textos (la página está en español; si la persona eligió inglés o portugués en el pie, el componente habla igual) ──
   const T = {
     es: {
-      bajar: 'Descargar para {so}', otros: 'Otros sistemas', elegi: 'Elegí tu sistema', version: 'versión {v}', mb: '{n} MB', pronto: 'próximamente',
+      descargar: 'Descargar', paraEsta: 'Para esta compu', chip: 'Chip', procesador: 'Procesador', bajar: 'Descargar para {so}', otros: 'Otros sistemas', elegi: 'Elegí tu sistema', version: 'versión {v}', mb: '{n} MB', pronto: 'próximamente',
       win: 'Windows', mac: 'Mac', macApple: 'Mac con chip Apple', macIntel: 'Mac con Intel', macAmbos: 'Mac', linux: 'Linux', linuxArm: 'Linux ARM',
       t_instalador: 'Instalador', t_dmg: 'Imagen de disco (.dmg)', t_zip: 'ZIP', t_exe: 'Programa (.exe), sin instalar', t_prog: 'Programa (.exe)', t_app: 'App en .zip', t_tgz: '.tar.gz', t_deb: 'Paquete .deb',
       alt: 'Sin instalar (portátil: .zip en Windows y Mac, .tar.gz en Linux):', cualMac: '¿Cuál es tu Mac? Menú Apple → «Acerca de esta Mac»: si dice «Chip Apple M…» es la de chip Apple; si dice «Procesador Intel», la de Intel.',
@@ -153,7 +157,7 @@
       pedir: 'Pedir la instalación', firma: 'Todavía sin firma digital de Microsoft ni de Apple: la primera vez piden confirmar.',
     },
     en: {
-      bajar: 'Download for {so}', otros: 'Other systems', elegi: 'Choose your system', version: 'version {v}', mb: '{n} MB', pronto: 'coming soon',
+      descargar: 'Download', paraEsta: 'For this computer', chip: 'Chip', procesador: 'Processor', bajar: 'Download for {so}', otros: 'Other systems', elegi: 'Choose your system', version: 'version {v}', mb: '{n} MB', pronto: 'coming soon',
       win: 'Windows', mac: 'Mac', macApple: 'Mac with Apple chip', macIntel: 'Mac with Intel', macAmbos: 'Mac', linux: 'Linux', linuxArm: 'Linux ARM',
       t_instalador: 'Installer', t_dmg: 'Disk image (.dmg)', t_zip: 'ZIP', t_exe: 'Program (.exe), no install', t_prog: 'Program (.exe)', t_app: 'App in .zip', t_tgz: '.tar.gz', t_deb: '.deb package',
       alt: 'No install (portable: .zip on Windows and Mac, .tar.gz on Linux):', cualMac: 'Which Mac do you have? Apple menu → “About This Mac”: “Chip Apple M…” means Apple chip; “Processor Intel” means Intel.',
@@ -182,7 +186,7 @@
       pedir: 'Request the installation', firma: 'Not digitally signed by Microsoft or Apple yet: the first time they ask you to confirm.',
     },
     pt: {
-      bajar: 'Baixar para {so}', otros: 'Outros sistemas', elegi: 'Escolha o seu sistema', version: 'versão {v}', mb: '{n} MB', pronto: 'em breve',
+      descargar: 'Baixar', paraEsta: 'Para este computador', chip: 'Chip', procesador: 'Processador', bajar: 'Baixar para {so}', otros: 'Outros sistemas', elegi: 'Escolha o seu sistema', version: 'versão {v}', mb: '{n} MB', pronto: 'em breve',
       win: 'Windows', mac: 'Mac', macApple: 'Mac com chip Apple', macIntel: 'Mac com Intel', macAmbos: 'Mac', linux: 'Linux', linuxArm: 'Linux ARM',
       t_instalador: 'Instalador', t_dmg: 'Imagem de disco (.dmg)', t_zip: 'ZIP', t_exe: 'Programa (.exe), sem instalar', t_prog: 'Programa (.exe)', t_app: 'App em .zip', t_tgz: '.tar.gz', t_deb: 'Pacote .deb',
       alt: 'Sem instalar (portátil: .zip no Windows e Mac, .tar.gz no Linux):', cualMac: 'Qual é o seu Mac? Menu Apple → “Sobre Este Mac”: “Chip Apple M…” é chip Apple; “Processador Intel” é Intel.',
@@ -263,6 +267,10 @@
     bajar: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>',
     web: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 3.6 5.4 3.6 8.5s-1.1 5.9-3.6 8.5c-2.5-2.6-3.6-5.4-3.6-8.5S9.5 6.1 12 3.5z"/></svg>',
     mandar: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 13v5.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V13"/></svg>',
+    // los de las placas: logos llenos
+    pWin: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M0 0h11.4v11.4H0zm12.6 0H24v11.4H12.6zM0 12.6h11.4V24H0zm12.6 0H24V24H12.6z"/></svg>',
+    pMac: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.15 6.9c-.95 0-2.42-1.08-3.96-1.04-2.04.03-3.91 1.18-4.96 3.01-2.12 3.68-.55 9.1 1.52 12.09 1.01 1.45 2.21 3.09 3.79 3.04 1.52-.07 2.09-.99 3.94-.99 1.83 0 2.35.99 3.96.95 1.64-.03 2.68-1.48 3.68-2.95 1.16-1.69 1.64-3.33 1.66-3.42-.04-.01-3.18-1.22-3.22-4.86-.03-3.04 2.48-4.49 2.6-4.56-1.43-2.09-3.62-2.32-4.39-2.38-2-.16-3.68 1.09-4.61 1.09zm3.38-3.07c.84-1.01 1.4-2.43 1.25-3.83-1.21.05-2.66.81-3.53 1.82-.78.9-1.45 2.34-1.27 3.71 1.34.1 2.71-.69 3.55-1.7z"/></svg>',
+    pLinux: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 1.5c-2.9 0-4.6 2.3-4.6 5.4 0 1.3-.6 2.4-1.5 3.6C4.6 12.2 3.4 14.4 3.4 17c0 1.3.4 2.4 1.1 3.2l-1.4.9c-.6.4-.3 1.4.4 1.4h4.3c.7 0 1.2-.5 1.4-1.1.9.3 1.8.4 2.8.4s1.9-.1 2.8-.4c.2.6.7 1.1 1.4 1.1h4.3c.7 0 1-1 .4-1.4l-1.4-.9c.7-.8 1.1-1.9 1.1-3.2 0-2.6-1.2-4.8-2.5-6.5-.9-1.2-1.5-2.3-1.5-3.6 0-3.1-1.7-5.4-4.6-5.4zm0 9.4c-2.1 0-3.6 2.4-3.6 5.3 0 2.2 1.5 3.6 3.6 3.6s3.6-1.4 3.6-3.6c0-2.9-1.5-5.3-3.6-5.3zM10.2 5.6a.9.9 0 1 0 0 1.8.9.9 0 0 0 0-1.8zm3.6 0a.9.9 0 1 0 0 1.8.9.9 0 0 0 0-1.8zM12 8.4l-1.6.9 1.6 1 1.6-1z"/></svg>',
     mail: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M4 7l8 6 8-6"/></svg>',
   };
 
@@ -303,6 +311,39 @@
 .utdl .utdl-menu{display:flex;flex-wrap:wrap;gap:8px}
 .utdl button.utdl-link{background:none;border:0;padding:4px 0;font:inherit;font-size:14px;cursor:pointer;color:var(--m);justify-self:start;text-decoration:underline;text-decoration-color:var(--l2);text-underline-offset:3px}
 @media (max-width:560px){.utdl .utdl-fila>.utdl-btn{flex:1 1 100%}}
+.utdl .utdl-placas{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:14px;perspective:900px;margin-top:4px}
+.utdl .utdl-placa{--rx:0deg;--ry:0deg;--mx:50%;--my:0%;--b:255,255,255;position:relative;display:flex;flex-direction:column;gap:14px;min-height:212px;padding:20px 18px 18px;border-radius:18px;
+  background:linear-gradient(160deg,rgba(var(--b),.13),rgba(var(--b),.035) 55%,rgba(var(--b),.07));-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 0 0 1px rgba(255,255,255,.12),inset 0 -12px 24px -18px rgba(0,0,0,.6),0 26px 50px -26px rgba(0,0,0,.8);
+  transform:rotateX(var(--rx)) rotateY(var(--ry));transform-style:preserve-3d;transition:transform .5s cubic-bezier(.2,1.3,.4,1),box-shadow .3s}
+.utdl .utdl-placa::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(240px circle at var(--mx) var(--my),rgba(255,255,255,.22),transparent 60%);opacity:.55;transition:opacity .3s}
+.utdl .utdl-placa::after{content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;padding:1px;background:linear-gradient(140deg,rgba(255,255,255,.5),transparent 35% 65%,rgba(255,255,255,.22));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.utdl .utdl-placa.mueve{transition:transform .08s linear,box-shadow .3s}.utdl .utdl-placa:hover::before{opacity:1}
+.utdl .utdl-so{width:46px;height:46px;transform:translateZ(34px);filter:drop-shadow(0 10px 14px rgba(0,0,0,.45))}
+.utdl .utdl-so svg{width:100%;height:100%;fill:currentColor;stroke:none}
+.utdl .utdl-nom{transform:translateZ(22px)}.utdl .utdl-nom b{display:block;font:700 23px/1.05 var(--dl-fd,inherit);letter-spacing:-.02em}
+.utdl .utdl-nom small{display:block;font-size:13.5px;color:var(--m);line-height:1.4}.utdl .utdl-nom b+small{margin-top:7px}
+.utdl .utdl-acc{margin-top:auto;display:flex;flex-direction:column;gap:8px;transform:translateZ(18px)}
+.utdl .utdl-acc a,.utdl .utdl-acc>span[aria-disabled]{min-width:0;display:inline-flex;justify-content:center;align-items:center;gap:7px;min-height:40px;padding:0 10px;border-radius:10px;font-weight:600;font-size:14.5px;color:inherit;text-decoration:none;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);transition:background .2s}
+.utdl .utdl-acc a:hover{background:rgba(255,255,255,.16)}.utdl .utdl-acc svg{width:16px;height:16px}.utdl .utdl-acc>span[aria-disabled]{opacity:.6}
+.utdl .utdl-acc a:focus-visible,.utdl .utdl-proc button:focus-visible{outline:2px solid var(--a);outline-offset:1px}
+.utdl .utdl-placa.esta{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 0 0 1px color-mix(in srgb,var(--a) 70%,transparent),0 0 0 1px color-mix(in srgb,var(--a) 35%,transparent),0 30px 60px -24px color-mix(in srgb,var(--a) 55%,transparent)}
+.utdl .utdl-placa.esta .utdl-acc a{background:var(--a);color:var(--ai);box-shadow:0 8px 20px -8px color-mix(in srgb,var(--a) 80%,transparent)}.utdl .utdl-placa.esta .utdl-acc a:hover{background:color-mix(in srgb,var(--a) 86%,#000)}
+.utdl .utdl-tuya{position:absolute;top:-11px;left:50%;white-space:nowrap;transform:translateX(-50%) translateZ(30px);font-weight:600;font-size:11.5px;color:var(--ai);background:var(--a);padding:4px 9px;border-radius:999px;box-shadow:0 6px 16px -6px color-mix(in srgb,var(--a) 90%,transparent)}
+.utdl .utdl-proc{display:flex;padding:3px;border-radius:10px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.utdl .utdl-proc button{flex:1;min-width:0;border:0;background:none;color:var(--m);font:600 13.5px/1 inherit;font-family:inherit;padding:7px 0;border-radius:7px;cursor:pointer;transition:background .2s,color .2s}
+.utdl .utdl-proc button[aria-checked=true]{background:rgba(255,255,255,.18);color:inherit;box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
+.utdl.utdl-claro .utdl-placa{background:linear-gradient(160deg,rgba(255,255,255,.82),rgba(255,255,255,.5) 55%,rgba(255,255,255,.66));box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(16,19,23,.08),0 26px 50px -28px rgba(16,19,23,.45)}
+.utdl.utdl-claro .utdl-placa::before{background:radial-gradient(240px circle at var(--mx) var(--my),rgba(255,255,255,.9),transparent 60%)}
+.utdl.utdl-claro .utdl-so{filter:drop-shadow(0 8px 10px rgba(16,19,23,.22))}
+.utdl.utdl-claro .utdl-acc a,.utdl.utdl-claro .utdl-acc>span[aria-disabled]{background:rgba(16,19,23,.05);box-shadow:inset 0 0 0 1px rgba(16,19,23,.14)}.utdl.utdl-claro .utdl-acc a:hover{background:rgba(16,19,23,.09)}
+.utdl.utdl-claro .utdl-placa.esta{box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1.5px var(--a),0 30px 60px -26px color-mix(in srgb,var(--a) 55%,transparent)}
+.utdl.utdl-claro .utdl-placa.esta .utdl-acc a{background:var(--a);color:var(--ai)}
+.utdl.utdl-claro .utdl-proc{background:rgba(16,19,23,.05);box-shadow:inset 0 0 0 1px rgba(16,19,23,.12)}.utdl.utdl-claro .utdl-proc button[aria-checked=true]{background:#fff;box-shadow:0 1px 3px rgba(16,19,23,.18)}
+@media (max-width:1100px) and (min-width:601px){.utdl .utdl-placas{gap:10px}.utdl .utdl-placa{padding:16px 14px 14px}}
+@media (max-width:600px){.utdl .utdl-placas{grid-template-columns:1fr;gap:12px}.utdl .utdl-placa{min-height:0;flex-direction:row;flex-wrap:wrap;align-items:center}.utdl .utdl-acc{width:100%}}
+@media (prefers-reduced-motion:reduce){.utdl .utdl-placa{transform:none!important;transition:none}}
+
 `;
 
   const nombreSO = a => a.so === 'win' ? tx('win') : a.so === 'linux' ? (a.arq === 'arm64' ? tx('linuxArm') : tx('linux')) : a.chip === 'intel' ? tx('macIntel') : a.chip === 'apple' ? tx('macApple') : tx('macAmbos');
@@ -338,6 +379,31 @@
     return `<div class="utdl-cab"><img src="${esc(p.icono)}" alt="" width="44" height="44"><div><b>${esc(p.nombre)}</b><span>${esc(loc(p.que))}</span></div></div>`;
   }
 
+  // ── las placas (data-placas): una por sistema; si hay más de un archivo, el selector (chip de la Mac, procesador en Linux) ──
+  const PSO = { win: ['Windows', 'pWin'], mac: ['Mac', 'pMac'], linux: ['Linux', 'pLinux'] };
+  const variante = a => a.so === 'mac' ? (a.chip === 'intel' ? 'Intel' : 'Apple') : a.arq === 'arm64' ? 'ARM' : 'x86';
+  const enlace = a => `href="${esc(a.url)}"${a.url.charAt(0) === '/' ? ` download="${esc(nombreArchivo(a.url))}"` : ''}`;
+  function placas(p, s, pri) {
+    const so = ['win', 'mac', 'linux'].filter(x => p.archivos.some(a => a.so === x && !a.alt));
+    return `<div class="utdl-placas" style="--n:${so.length}">` + so.map(x => {
+      const A = p.archivos.filter(a => a.so === x && !a.alt && !a.pronto), d = pri && pri.so === x ? pri : A[0], esta = pri && pri.so === x;
+      const req = p.requisitos && p.requisitos[x] ? loc(p.requisitos[x]).split(' · ').filter(t => !/chip Apple|Apple chip/i.test(t) || A.length < 2).map(t => A.length > 1 ? t.replace(/\s*\((x86|ARM)[^)]*\)/, '') : t) : [];
+      const acc = !d ? `<span aria-disabled="true">${esc(tx('pronto'))}</span>`
+        : (A.length > 1 ? `<span class="utdl-proc" role="radiogroup" aria-label="${esc(tx(x === 'mac' ? 'chip' : 'procesador'))}">${A.map(a => `<button type="button" role="radio" aria-checked="${a === d}" data-dl-var="${esc(a.url)}" data-mb="${a.mb ? esc(tx('mb', { n: num(a.mb) })) : ''}">${variante(a)}</button>`).join('')}</span>` : '')
+          + `<a ${enlace(d)} data-dl-so="${x}">${SVG.bajar}${esc(tx('descargar'))}</a>`;
+      return `<div class="utdl-placa${esta ? ' esta' : ''}" data-so="${x}">${esta ? `<span class="utdl-tuya">${esc(tx('paraEsta'))}</span>` : ''}<span class="utdl-so">${SVG[PSO[x][1]]}</span>`
+        + `<span class="utdl-nom"><b>${PSO[x][0]}</b>${req.map(t => `<small>${esc(t.replace(/^[a-záéíóúñ]+(?=[\s,]|$)/, w => w[0].toUpperCase() + w.slice(1)))}</small>`).join('')}${d && d.mb ? `<small class="utdl-mb">${esc(tx('mb', { n: num(d.mb) }))}</small>` : ''}</span><span class="utdl-acc">${acc}</span></div>`;
+    }).join('') + '</div>';
+  }
+  // inclinar con el puntero (solo mouse, y no con «reducir movimiento»)
+  const MUEVE = matchMedia('(pointer:fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function inclinar(el) { if (!MUEVE) return; el.querySelectorAll('.utdl-placa').forEach(pl => {
+    pl.addEventListener('pointermove', e => { const r = pl.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; pl.classList.add('mueve');
+      pl.style.setProperty('--ry', ((x - .5) * 14).toFixed(2) + 'deg'); pl.style.setProperty('--rx', ((.5 - y) * 12).toFixed(2) + 'deg'); pl.style.setProperty('--mx', (x * 100).toFixed(1) + '%'); pl.style.setProperty('--my', (y * 100).toFixed(1) + '%'); });
+    pl.addEventListener('pointerleave', () => { pl.classList.remove('mueve'); pl.style.setProperty('--rx', '0deg'); pl.style.setProperty('--ry', '0deg'); pl.style.setProperty('--my', '0%'); }); }); }
+  // el vidrio se arma distinto sobre fondo claro: se mira el color de la letra del bloque (oscura = página clara)
+  function tono() { document.querySelectorAll('.utdl').forEach(el => { const m = getComputedStyle(el).color.match(/[\d.]+/g); if (m) el.classList.toggle('utdl-claro', (+m[0] * .3 + +m[1] * .59 + +m[2] * .11) < 128); }); }
+
   // ── armar el bloque ──
   function pintar(el, id) {
     id = id || el.dataset.descargas; const p = CAT[id]; if (!p) return;
@@ -362,22 +428,24 @@
         + `<div class="utdl-menu" hidden></div><button type="button" class="utdl-link" data-dl-todo>${esc(tx('verTodo'))}</button>`;
       el.innerHTML = h; return;
     }
-    const pri = elegir(p, s), resto = p.archivos.filter(a => a !== pri && !a.alt);
-    if (pri) h += `<div class="utdl-fila">${boton(p, pri, true)}</div>`;
+    const pri = elegir(p, s), resto = p.archivos.filter(a => a !== pri && !a.alt), conPlacas = el.hasAttribute('data-placas');
+    if (conPlacas) h += placas(p, s, pri);
+    else if (pri) h += `<div class="utdl-fila">${boton(p, pri, true)}</div>`;
     else if (p.archivos.some(a => a.pronto && a.so === s.so)) h += `<div class="utdl-aviso"><b>${esc(tx('prontoSO', { p: p.nombre, so: nombreSO(p.archivos.find(a => a.pronto && a.so === s.so)) }))}</b><p>${esc(tx('prontoSOp'))}</p></div>`;
     else if (s.so === 'linux') h += `<div class="utdl-aviso"><b>${esc(tx('sinWebLinux', { p: p.nombre }))}</b>${p.web ? `<p><a class="utdl-link" href="${esc(p.web)}">${esc(tx('usaWeb'))}</a></p>` : ''}</div>`;
-    if (resto.length) h += `<div><span class="utdl-et">${esc(pri ? tx('otros') : tx('elegi'))}</span><div class="utdl-fila">${resto.map(a => boton(p, a, false)).join('')}</div></div>`;
+    if (resto.length && !conPlacas) h += `<div><span class="utdl-et">${esc(pri ? tx('otros') : tx('elegi'))}</span><div class="utdl-fila">${resto.map(a => boton(p, a, false)).join('')}</div></div>`;
     const pedirOtra = el.dataset.pedir || p.pedir;
     if (pedirOtra) h += `<p class="utdl-alt">${esc(tx('pedirAlt'))} <a href="${esc(pedirOtra)}">${esc(tx('pedir'))}</a></p>`;
     const alt = p.archivos.filter(a => a.alt);
     if (alt.length) h += `<p class="utdl-alt">${esc(tx('alt'))}${alt.map(a => `<a href="${esc(a.url)}">${esc(nombreSO(a))} · ${tx('mb', { n: num(a.mb) })}</a>`).join('')}</p>`;
     const notas = [];
     if (pri && pri.so === 'mac' && pri.chip !== 'ambos' && p.archivos.some(a => a.so === 'mac' && a.chip === 'intel')) notas.push(esc(s.seguro ? tx('cualMac') : tx('macDetectada') + ' ' + tx('cualMac')));
-    const req = p.requisitos && (pri ? p.requisitos[pri.so] : null); if (req) notas.unshift(esc(loc(req)));
+    const req = !conPlacas && p.requisitos && (pri ? p.requisitos[pri.so] : null); if (req) notas.unshift(esc(loc(req)));
     if (pri && pri.so !== 'linux') notas.push(esc(tx('firma')));
+    if (conPlacas && p.version) notas.unshift(esc(tx('version', { v: p.version }).replace(/^./, c => c.toUpperCase())));
     if (notas.length) h += `<p class="utdl-nota">${notas.map(x => /[.!?…]$/.test(x) ? x : x + '.').join(' ')}</p>`;
     if (pri && el.dataset.pasos !== 'no') h += pasos(p, pri);
-    el.innerHTML = h;
+    el.innerHTML = h; if (conPlacas) { inclinar(el); tono(); }
   }
 
   function mandar(el, b) {
@@ -390,6 +458,9 @@
     m.hidden = false; b.setAttribute('aria-expanded', 'true');
   }
   document.addEventListener('click', e => {
+    const v = e.target.closest && e.target.closest('[data-dl-var]');
+    if (v) { const pl = v.closest('.utdl-placa'), a = pl.querySelector('.utdl-acc a'), mb = pl.querySelector('.utdl-mb'), u = v.dataset.dlVar;
+      v.parentNode.querySelectorAll('button').forEach(o => o.setAttribute('aria-checked', o === v)); a.href = u; if (a.hasAttribute('download')) a.download = nombreArchivo(u); if (mb && v.dataset.mb) mb.textContent = v.dataset.mb; return; }
     const t = e.target.closest && e.target.closest('[data-dl-mandar],[data-dl-todo],[data-dl-copiar]'); if (!t) return;
     const el = t.closest('.utdl'); if (!el) return;
     if (t.hasAttribute('data-dl-mandar')) mandar(el, t);
@@ -409,8 +480,12 @@
   function iniciar() {
     if (!document.getElementById('dl-css')) { const st = document.createElement('style'); st.id = 'dl-css'; st.textContent = CSS; document.head.appendChild(st); }
     repintar(); versiones();
+    // claro u oscuro: cuando la página cambia de tema (atributo o clase en <html>/<body>, o el del sistema)
+    if (document.querySelector('[data-placas]')) { const mo = new MutationObserver(() => { tono(); setTimeout(tono, 450); });
+      [document.documentElement, document.body].forEach(n => n && mo.observe(n, { attributes: true, attributeFilter: ['class', 'data-tema', 'data-theme', 'style'] }));
+      matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => setTimeout(tono, 50)); }
   }
-  window.utDescargas = { catalogo: CAT, detectar, pintar, repintar };
+  window.utDescargas = { catalogo: CAT, detectar, pintar, repintar, tono };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
   // si la persona cambia el idioma en el pie, idiomas.js recarga la página: no hace falta escuchar nada más
 })();

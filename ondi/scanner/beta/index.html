@@ -62,37 +62,7 @@ h3{font-size:calc(25px * var(--fd-k,1) + 2px);line-height:1.1}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:56px;align-items:center;padding-top:64px;padding-bottom:72px}
 .hero h1{font-size:calc(clamp(52px,6.4vw,88px) * var(--fd-k,1));line-height:var(--fd-lh,.95);max-width:11ch}
 .hero .lede{margin-top:22px}
-.bajar-dl{margin-top:30px;font-size:16px}
-.placas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:32px;perspective:900px}
-.placa{--rx:0deg;--ry:0deg;--mx:50%;--my:0%;position:relative;display:flex;flex-direction:column;gap:14px;min-height:212px;padding:20px 18px 18px;border-radius:18px;color:var(--ti);text-decoration:none;
-  background:linear-gradient(160deg,rgba(255,255,255,.13),rgba(255,255,255,.035) 55%,rgba(255,255,255,.07));-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 0 0 1px rgba(255,255,255,.12),inset 0 -12px 24px -18px rgba(0,0,0,.6),0 26px 50px -26px rgba(0,0,0,.8);
-  transform:rotateX(var(--rx)) rotateY(var(--ry)) translateZ(0);transform-style:preserve-3d;transition:transform .5s var(--resorte),box-shadow .3s}
-.placa::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(240px circle at var(--mx) var(--my),rgba(255,255,255,.22),transparent 60%);opacity:.55;transition:opacity .3s}
-.placa::after{content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;padding:1px;background:linear-gradient(140deg,rgba(255,255,255,.5),rgba(255,255,255,0) 35%,rgba(255,255,255,0) 65%,rgba(255,255,255,.22));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
-.placa.mueve{transition:transform .08s linear,box-shadow .3s}.placa:hover::before{opacity:1}
-.placa .so{width:46px;height:46px;transform:translateZ(34px);filter:drop-shadow(0 10px 14px rgba(0,0,0,.45))}
-.placa .so svg{width:100%;height:100%;fill:currentColor}
-.placa .nom{transform:translateZ(22px)}.placa .nom b{display:block;font:var(--fd-w,700) calc(22px * var(--fd-k,1) + 2px)/1.05 var(--fd);letter-spacing:var(--fd-ls,0)}
-.placa .nom small{display:block;font-size:13.5px;color:var(--ti2);line-height:1.4}.placa .nom b+small{margin-top:7px}
-.placa .acc{margin-top:auto;display:flex;flex-direction:column;gap:8px;transform:translateZ(18px)}
-.placa .proc{display:flex;padding:3px;border-radius:10px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
-.placa .proc button{flex:1;min-width:0;border:0;background:none;color:var(--ti2);font:600 13.5px/1 var(--ft);padding:7px 0;border-radius:7px;cursor:pointer;transition:background .2s,color .2s}
-.placa .proc button[aria-checked=true]{background:rgba(255,255,255,.18);color:var(--ti);box-shadow:0 1px 0 rgba(255,255,255,.2) inset}
-.placa .proc button:focus-visible{outline:2px solid var(--az);outline-offset:1px}
-:root[data-tema=dia] .placa .proc{background:rgba(16,19,23,.05);box-shadow:inset 0 0 0 1px rgba(16,19,23,.12)}
-:root[data-tema=dia] .placa .proc button[aria-checked=true]{background:#fff;box-shadow:0 1px 3px rgba(16,19,23,.18)}
-.placa .acc a{min-width:0;display:inline-flex;justify-content:center;align-items:center;gap:7px;min-height:40px;padding:0 10px;border-radius:10px;font:600 14.5px var(--ft);color:var(--ti);text-decoration:none;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);transition:background .2s}
-.placa .acc a:hover{background:rgba(255,255,255,.16)}.placa .acc a svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.placa.esta{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 0 0 1px color-mix(in srgb,var(--az) 70%,transparent),0 0 0 1px color-mix(in srgb,var(--az) 35%,transparent),0 30px 60px -24px color-mix(in srgb,var(--az) 55%,transparent)}
-.placa.esta .acc a{background:var(--az);color:#fff;box-shadow:0 8px 20px -8px color-mix(in srgb,var(--az) 80%,transparent)}.placa.esta .acc a:hover{background:var(--az2)}
-.placa .tuya{position:absolute;top:-11px;left:50%;white-space:nowrap;transform:translateX(-50%) translateZ(30px);box-shadow:0 6px 16px -6px color-mix(in srgb,var(--az) 90%,transparent);font:600 11.5px var(--ft);color:#fff;background:color-mix(in srgb,var(--az) 85%,transparent);padding:4px 8px;border-radius:999px}
-:root[data-tema=dia] .placa{background:linear-gradient(160deg,rgba(255,255,255,.82),rgba(255,255,255,.5) 55%,rgba(255,255,255,.66));box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(16,19,23,.08),0 26px 50px -28px rgba(16,19,23,.45)}
-:root[data-tema=dia] .placa::before{background:radial-gradient(240px circle at var(--mx) var(--my),rgba(255,255,255,.9),transparent 60%)}
-:root[data-tema=dia] .placa .acc a{background:rgba(16,19,23,.05);box-shadow:inset 0 0 0 1px rgba(16,19,23,.14)}
-:root[data-tema=dia] .placa.esta{box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1.5px var(--az),0 30px 60px -26px rgba(11,95,255,.5)}
-:root[data-tema=dia] .placa.esta .acc a{background:var(--az);color:#fff;box-shadow:0 8px 20px -8px rgba(11,95,255,.6)}
-.placas-nota{margin-top:14px;font-size:14px;color:var(--ti3);max-width:62ch}
+.bajar-dl{margin-top:30px;font-size:16px;--dl-fd:var(--fd)}
 .cel-nota{margin-top:16px;font-size:15px;color:var(--ti3)}.cel-nota a{color:var(--ti2)}
 
 .escaneo{position:relative;background:color-mix(in srgb,var(--pap) 86%,transparent);-webkit-backdrop-filter:blur(20px) saturate(1.3);backdrop-filter:blur(20px) saturate(1.3);border-radius:14px;box-shadow:0 0 0 1px var(--li),var(--sombra);overflow:hidden;font-size:15px}
@@ -199,9 +169,8 @@ footer a{color:var(--ti2)}
 .pie-d{display:flex;align-items:center;gap:18px}
 .fidioma{font:500 14px var(--ft);color:var(--ti2);background:transparent;border:0;box-shadow:inset 0 0 0 1px var(--li2);border-radius:4px;padding:6px 8px;cursor:pointer}
 
-@media (max-width:1100px) and (min-width:981px){.placas{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.placa{padding:16px 14px 14px}}
 @media (max-width:980px){
-  .placas{max-width:640px}
+  .bajar-dl .utdl-placas{max-width:640px}
   .hero{grid-template-columns:1fr;gap:40px;padding-top:40px}
   .hero h1{max-width:12ch}
   .camaras,.celular,.ondi .ancho{grid-template-columns:1fr}
@@ -223,8 +192,7 @@ footer a{color:var(--ti2)}
   .der .btn{display:none}
   .btn{justify-content:center}
 }
-@media (max-width:600px){.placas{grid-template-columns:1fr;gap:10px}.placa{min-height:0;flex-direction:row;flex-wrap:wrap;align-items:center}.placa .acc{width:100%}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}.placa{transform:none!important}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
@@ -243,7 +211,7 @@ footer a{color:var(--ti2)}
     <div>
       <h1>Toda la red en segundos</h1>
       <p class="lede">Ondi Scanner encuentra cada cámara, grabador, router, access point, impresora y compu de la red, y te dice qué es, de qué marca y qué tiene abierto. Gratis, sin cuenta y sin instalar nada.</p>
-      <div class="bajar-dl" id="bajar"></div>
+      <div class="bajar-dl" id="bajar" data-descargas="scanner" data-placas data-titulo="no" data-pasos="no" data-acento="var(--az)" data-radio="4" data-tinta="#fff"></div>
       <p class="cel-nota">¿Estás en el teléfono? <a href="#celular">También se usa desde el celular</a>, con el escáner abierto en una compu de la red.</p>
     </div>
 
@@ -438,25 +406,7 @@ footer a{color:var(--ti2)}
   $('tema').addEventListener('click', () => RED3.dibujar(RED3.k()));
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(RED3.re);
 
-  // ---- las descargas: tres placas de vidrio iguales; la de esta compu, marcada. En el teléfono, el aviso de siempre (se baja en la compu) ----
-  const ICO = { win: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M0 0h11.4v11.4H0zm12.6 0H24v11.4H12.6zM0 12.6h11.4V24H0zm12.6 0H24V24H12.6z"/></svg>',
-    mac: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.15 6.9c-.95 0-2.42-1.08-3.96-1.04-2.04.03-3.91 1.18-4.96 3.01-2.12 3.68-.55 9.1 1.52 12.09 1.01 1.45 2.21 3.09 3.79 3.04 1.52-.07 2.09-.99 3.94-.99 1.83 0 2.35.99 3.96.95 1.64-.03 2.68-1.48 3.68-2.95 1.16-1.69 1.64-3.33 1.66-3.42-.04-.01-3.18-1.22-3.22-4.86-.03-3.04 2.48-4.49 2.6-4.56-1.43-2.09-3.62-2.32-4.39-2.38-2-.16-3.68 1.09-4.61 1.09zm3.38-3.07c.84-1.01 1.4-2.43 1.25-3.83-1.21.05-2.66.81-3.53 1.82-.78.9-1.45 2.34-1.27 3.71 1.34.1 2.71-.69 3.55-1.7z"/></svg>',
-    linux: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 1.5c-2.9 0-4.6 2.3-4.6 5.4 0 1.3-.6 2.4-1.5 3.6C4.6 12.2 3.4 14.4 3.4 17c0 1.3.4 2.4 1.1 3.2l-1.4.9c-.6.4-.3 1.4.4 1.4h4.3c.7 0 1.2-.5 1.4-1.1.9.3 1.8.4 2.8.4s1.9-.1 2.8-.4c.2.6.7 1.1 1.4 1.1h4.3c.7 0 1-1 .4-1.4l-1.4-.9c.7-.8 1.1-1.9 1.1-3.2 0-2.6-1.2-4.8-2.5-6.5-.9-1.2-1.5-2.3-1.5-3.6 0-3.1-1.7-5.4-4.6-5.4zm0 9.4c-2.1 0-3.6 2.4-3.6 5.3 0 2.2 1.5 3.6 3.6 3.6s3.6-1.4 3.6-3.6c0-2.9-1.5-5.3-3.6-5.3zM10.2 5.6a.9.9 0 1 0 0 1.8.9.9 0 0 0 0-1.8zm3.6 0a.9.9 0 1 0 0 1.8.9.9 0 0 0 0-1.8zM12 8.4l-1.6.9 1.6 1 1.6-1z"/></svg>' };
-  const BAJ = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>', mb = n => n.toLocaleString({ en: 'en-US', pt: 'pt-BR' }[window.idiomas && idiomas.actual()] || 'es-UY') + ' MB';
-  document.addEventListener('DOMContentLoaded', () => { const D = window.utDescargas, el = $('bajar');
-    const sis = D ? D.detectar() : { so: 'otro', movil: false }, P = D && D.catalogo.scanner;
-    if (!P || sis.movil) { Object.assign(el.dataset, { descargas: 'scanner', titulo: 'no', pasos: 'no', acento: 'var(--az)', radio: '4', tinta: '#fff' }); if (D) D.pintar(el); return; }
-    const A = so => P.archivos.filter(a => a.so === so), w = A('win')[0], m = A('mac')[0], lx = A('linux').find(a => a.arq === 'x64'), la = A('linux').find(a => a.arq === 'arm64');
-    const placa = (so, nom, det, botones, proc = '') => `<div class="placa${sis.so === so ? ' esta' : ''}" data-so="${so}">${sis.so === so ? '<span class="tuya">Para esta compu</span>' : ''}<span class="so">${ICO[so]}</span><span class="nom"><b>${nom}</b>${det.map(t => `<small>${t}</small>`).join('')}</span><span class="acc">${proc}${botones}</span></div>`;
-    const bt = (a, t) => `<a href="${a.url}" download>${BAJ}${t}</a>`;
-    el.innerHTML = `<div class="placas">${placa('win', 'Windows', ['Windows 10 y 11, 64 bits', 'Se abre sin instalar', mb(w.mb)], bt(w, 'Descargar'))}${placa('mac', 'Mac', ['macOS 11 o más nuevo', 'Chip Apple e Intel', mb(m.mb)], bt(m, 'Descargar'))}${placa('linux', 'Linux', ['Ubuntu, Debian y otros, 64 bits', 'Elegí el procesador'], bt(sis.arq === 'arm64' ? la : lx, 'Descargar'), `<span class="proc" role="radiogroup">${[[lx, 'x86'], [la, 'ARM']].map(([a, t]) => `<button type="button" role="radio" data-url="${a.url}" aria-checked="${(sis.arq === 'arm64') === (t === 'ARM')}">${t}</button>`).join('')}</span>`)}</div>
-      <p class="placas-nota"><span>Versión ${P.version}, gratis.</span> <span>Todavía sin firma digital de Microsoft ni de Apple, así que la primera vez el sistema pide confirmar.</span> <a href="#abrir">Cómo abrirlo la primera vez</a></p>`;
-    el.querySelectorAll('.proc button').forEach(b => b.addEventListener('click', () => { b.parentNode.querySelectorAll('button').forEach(o => o.setAttribute('aria-checked', o === b)); b.closest('.acc').querySelector('a').href = b.dataset.url; }));
-    if (!quieto && matchMedia('(pointer:fine)').matches) el.querySelectorAll('.placa').forEach(pl => {
-      pl.addEventListener('pointermove', e => { const r = pl.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; pl.classList.add('mueve');
-        pl.style.setProperty('--ry', ((x - .5) * 14).toFixed(2) + 'deg'); pl.style.setProperty('--rx', ((.5 - y) * 12).toFixed(2) + 'deg'); pl.style.setProperty('--mx', (x * 100).toFixed(1) + '%'); pl.style.setProperty('--my', (y * 100).toFixed(1) + '%'); });
-      pl.addEventListener('pointerleave', () => { pl.classList.remove('mueve'); ['--rx', '--ry'].forEach(k => pl.style.setProperty(k, '0deg')); pl.style.setProperty('--my', '0%'); }); });
-    RED3.re(); });
+  document.addEventListener('DOMContentLoaded', () => RED3.re());
 
   // cómo se abre: Windows, Mac o Linux (arranca en el sistema de esta compu)
   const tabs = [...document.querySelectorAll('.sistemas [role=tab]')];
@@ -466,6 +416,6 @@ footer a{color:var(--ti2)}
 })();
 </script>
 <script>/* idioma: el selector del pie (como /descargas/) */(function(){var s=document.querySelector('.fidioma'),I=window.idiomas;if(!s||!I){if(s)s.remove();return}s.innerHTML=I.lista.map(function(x){return '<option value="'+x[0]+'" lang="'+x[0]+'">'+x[1]+'</option>'}).join('');s.value=I.actual();s.onchange=function(){I.cambiar(s.value)}})()</script>
-<script src="/descargas.js?v=6" defer></script>
+<script src="/descargas.js?v=7" defer></script>
 </body>
 </html>
