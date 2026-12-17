@@ -34,7 +34,7 @@ if (process.argv[2] === 'numero') {
 
 // ---------- archivos ----------
 const copiar = (de, a) => { mkdirSync(dirname(a), { recursive: true }); cpSync(de, a, { recursive: true }); };
-for (const f of ['OndiViewController.swift', 'OndiWidgetPlugin.swift', 'App.entitlements', 'PrivacyInfo.xcprivacy']) copiar(join(NAT, 'App', f), join(IOS, 'App', f));
+for (const f of ['OndiViewController.swift', 'OndiWidgetPlugin.swift', 'SceneDelegate.swift', 'App.entitlements', 'PrivacyInfo.xcprivacy']) copiar(join(NAT, 'App', f), join(IOS, 'App', f));
 copiar(join(NAT, 'Compartido'), join(IOS, 'Compartido'));
 rmSync(join(IOS, WIDGET), { recursive: true, force: true }); copiar(join(NAT, WIDGET), join(IOS, WIDGET));
 for (const a of ['AppIcon.appiconset', 'Splash.imageset']) { rmSync(join(IOS, 'App/Assets.xcassets', a), { recursive: true, force: true }); copiar(join(NAT, 'App/Assets', a), join(IOS, 'App/Assets.xcassets', a)); }
@@ -53,7 +53,10 @@ Object.assign(info, {
   ITSAppUsesNonExemptEncryption: false,                                           // solo https del sistema: no hay que presentar papeles de cifrado
   // el único permiso que usa: al subir el plano o la foto de un rack, iOS ofrece «Sacar foto»
   NSCameraUsageDescription: 'Ondi usa la cámara solo cuando elegís sacar una foto, por ejemplo del plano de un predio o de un rack, para subirla a la maqueta.',
-  UIRequiredDeviceCapabilities: ['arm64'] });
+  UIRequiredDeviceCapabilities: ['arm64'],
+  // iOS 27 exige escenas: sin esto la app se cierra al abrir. La pantalla sigue saliendo de Main.storyboard.
+  UIApplicationSceneManifest: { UIApplicationSupportsMultipleScenes: false, UISceneConfigurations: { UIWindowSceneSessionRoleApplication: [
+    { UISceneConfigurationName: 'Default Configuration', UISceneDelegateClassName: '$(PRODUCT_MODULE_NAME).SceneDelegate', UISceneStoryboardFile: 'Main' }] } } });
 plist.writeFileSync(IP, info);
 
 // ---------- proyecto ----------
@@ -70,9 +73,9 @@ const enFase = (faseId, fileId, nombre, extra) => { const f = faseObj(faseId), n
   const b = put('PBXBuildFile', { fileRef: fileId, fileRef_comment: nombre, ...(extra || {}) }, n); f.files.push(ref(b, n)); };
 const ajustes = (listaId, a) => { for (const c of sec('XCConfigurationList')[listaId].buildConfigurations) Object.assign(sec('XCBuildConfiguration')[c.value].buildSettings, a); };
 
-// la app: los tres archivos nuevos, el grupo compartido y el equipo de firma
+// la app: los archivos nuevos, el grupo compartido y el equipo de firma
 const fuentesApp = fase(app, 'PBXSourcesBuildPhase');
-for (const f of ['OndiViewController.swift', 'OndiWidgetPlugin.swift']) enFase(fuentesApp, archivo(f, 'sourcecode.swift', grupoApp), f);
+for (const f of ['OndiViewController.swift', 'OndiWidgetPlugin.swift', 'SceneDelegate.swift']) enFase(fuentesApp, archivo(f, 'sourcecode.swift', grupoApp), f);
 archivo('App.entitlements', 'text.plist.entitlements', grupoApp);
 enFase(fase(app, 'PBXResourcesBuildPhase'), archivo('PrivacyInfo.xcprivacy', 'text.xml', grupoApp), 'PrivacyInfo.xcprivacy');   // declara el uso del grupo compartido (Apple lo pide)
 let grupoComp = find('PBXGroup', g => g.path === 'Compartido'); grupoComp = grupoComp ? grupoComp[1] : null;

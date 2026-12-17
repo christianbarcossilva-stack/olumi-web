@@ -41,7 +41,15 @@ const ARREGLOS = [['@media (max-width:860px){.mtop{margin:10px 12px 0;border-rad
   ["const link = HERE + '?codigo='",
    "const link = WEB + '?codigo='"],
   ["const gBtn = () => GOOGLE ?",
-   "const gBtn = () => GOOGLE && !NATIVO ?"]];
+   "const gBtn = () => GOOGLE && !NATIVO ?"],
+  // 17/12, iPhone: la tarjeta de entrar quedaba cortada debajo de la hora y la isla (centrada y más alta que la pantalla); en la compu queda igual
+  [".auth{min-height:calc(100% - 30px);display:grid;place-items:center;padding:28px 16px}",
+   ".auth{min-height:calc(100% - 30px);display:grid;place-items:safe center;padding:max(28px,calc(env(safe-area-inset-top) + 16px)) 16px max(28px,calc(env(safe-area-inset-bottom) + 16px))}"],
+  // 17/12, iPhone: las ventanas (informe del mes, avisos) quedaban con el título debajo de la hora; en la compu quedan igual
+  [".modal{position:fixed;inset:0;background:rgba(10,14,18,.55);display:grid;place-items:center;z-index:70;padding:16px}",
+   ".modal{position:fixed;inset:0;background:rgba(10,14,18,.55);display:grid;place-items:center;z-index:70;padding:max(16px,calc(env(safe-area-inset-top) + 8px)) max(16px,env(safe-area-inset-right)) max(16px,calc(env(safe-area-inset-bottom) + 8px)) max(16px,env(safe-area-inset-left))}"],
+  [".modal > div{width:min(560px,100%);max-height:calc(100vh - 32px);",
+   ".modal > div{width:min(560px,100%);max-height:calc(100vh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));"]];
 { const f = join(WWW, 'ondi/app/index.html'); let a = readFileSync(f, 'utf8');
   for (const [v, n] of ARREGLOS) { if (a.includes(n)) continue; if (!a.includes(v)) throw new Error('No pude aplicar un arreglo de la beta a la copia del iPhone: ' + v.slice(0, 70)); a = a.replace(v, n); }
   writeFileSync(f, a); }

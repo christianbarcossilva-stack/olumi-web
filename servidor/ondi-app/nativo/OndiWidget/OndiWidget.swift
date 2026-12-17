@@ -87,14 +87,14 @@ struct OndiWidgetVista: View {
 
 private func n(_ v: Int?) -> String { v.map { $0.formatted() } ?? "—" }
 
-/// «Leído 14:32» (o «Demostración · 14:32»); en amarillo si pasó más de una hora
+/// «Leído 14:32»; «Desactualizado · 14:32» en amarillo si pasó más de una hora
 private struct Pie: View {
     let r: OndiResumen
     let viejo: Bool
     var body: some View {
         HStack(spacing: 0) {
             if viejo { Circle().fill(Estilo.amarillo).frame(width: 5, height: 5).padding(.trailing, 3) }
-            Text(r.demo ? "Demostración · " : viejo ? "Desactualizado · " : "Leído ")
+            Text(viejo ? "Desactualizado · " : "Leído ")   // «Demostración» ya figura arriba, en el encabezado
             Text(r.fecha, style: .time)
         }
         .font(.system(size: 10, weight: .medium))
@@ -201,7 +201,7 @@ private struct Mediano: View {
                 }
                 GridRow {
                     Link(destination: URL(string: "ondi://alertas")!) { Medida(icono: "ic-campana", valor: c.alertas, texto: "Alertas", color: Estilo.amarillo) }
-                    Medida(icono: "ic-cctv", valor: c.camaras, texto: "Cám. sin señal", color: Estilo.rojo)
+                    Medida(icono: "ic-cctv", valor: c.camaras, texto: "Sin señal", color: Estilo.rojo)
                 }
             }
             .frame(width: 176)
