@@ -20,7 +20,7 @@ set $ut_csp "$ut_csp; script-src 'nonce-$request_id' 'strict-dynamic' 'self' htt
 set $ut_csp "$ut_csp; script-src-attr 'unsafe-hashes' 'sha256-MhtPZXr7+LpJUY5qtMutB+qWfQtMaPccfe7QXtCcEYc=' 'sha256-9gOBGqEQINNDuds+tkXbNzih6klbz+KeCyxEj4KRLeM=' 'sha256-4YwBJ8UrSJt/ahRZ0FWSsekvG/osPceDVHcXubFdWnI=' 'sha256-bSs6f1UtqE0R0/JDHc5a1gxvEQzZMzHxfoFz+VcFYdo=' 'sha256-voEiabX7Dxd/XeMElMYPnN8pgqvJBKW5zX92nHkLkGs=' 'sha256-Qe85wgw2Mza3yFXtq5j6GWe9ohRz4hZ0pP/UXk/OS/A=' 'sha256-+DHS0y3QIyyq1NCSRxkd/SAotkji2BFOqXbo7PnFeko=' 'sha256-BSEZIXxq7k26Evm1J9blSA5p3UXYFZJ/3xQKtnpIBAM='";
 set $ut_csp "$ut_csp; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
 set $ut_csp "$ut_csp; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://tile.openstreetmap.org; worker-src 'self' blob:";
-set $ut_csp "$ut_csp; connect-src 'self' blob: data: wss://$host http://127.0.0.1:47800 https://n8n.unitytech.uy https://api.open-meteo.com https://nominatim.openstreetmap.org https://router.project-osrm.org";
+set $ut_csp "$ut_csp; connect-src 'self' blob: data: wss://$host http://127.0.0.1:47800 https://api.github.com https://n8n.unitytech.uy https://api.open-meteo.com https://nominatim.openstreetmap.org https://router.project-osrm.org";
 add_header Content-Security-Policy $ut_csp always;
 add_header Strict-Transport-Security "max-age=31536000" always;
 add_header Permissions-Policy "camera=(self), microphone=(self), geolocation=(self)" always;
