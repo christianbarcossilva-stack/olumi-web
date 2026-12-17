@@ -19,3 +19,6 @@ WA_VERIFY_TOKEN||(Opcional) WhatsApp oficial de Meta, cuando se conecte
 OSRM_URL||(Opcional) Ruta del día: el servicio de rutas propio. Lo carga solo rutas.sh (http://ut-osrm:5000)
 ORS_KEY||(Opcional) Ruta del día: clave de OpenRouteService (cuenta gratis en openrouteservice.org), si no está el propio
 RUTA_PUBLICO||(Opcional) Ruta del día: «si» para usar el servidor público de FOSSGIS mientras tanto (uso liviano, solo para probar)
+MP_COBROS_APP_ID||Cobro en el portal (1.65): el Client ID de la aplicación «Olumi Cobros» en Mercado Pago (para «Conectar con Mercado Pago»)
+MP_COBROS_CLIENT_SECRET||Cobro en el portal (1.65): el Client Secret de esa aplicación
+MP_COBROS_WEBHOOK_SECRET||Cobro en el portal (1.65): la «clave secreta» de Webhooks de esa aplicación
