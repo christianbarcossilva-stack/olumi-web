@@ -18,8 +18,8 @@ func decodificar(b []byte) string { return string(b) }
 func abrirURL(u string)           { cmdOculto("rundll32", "url.dll,FileProtocolHandler", u).Start() }
 func abrirRDP(ip string)          { cmdOculto("mstsc", "/v:"+ip).Start() }
 
-// la pantalla del programa en su propia ventana (Edge en modo app: sin pestañas ni barra de direcciones).
-// Edge viene en todo Windows 10 y 11; si no está, se abre en el navegador de siempre.
+// si no hay WebView2 (ventana_windows.go): Edge en modo app (sin pestañas ni barra de direcciones) y, si tampoco está,
+// el navegador de siempre.
 func abrirVentana(u string) {
 	for _, base := range []string{os.Getenv("ProgramFiles(x86)"), os.Getenv("ProgramFiles"), os.Getenv("LOCALAPPDATA")} {
 		if base == "" {

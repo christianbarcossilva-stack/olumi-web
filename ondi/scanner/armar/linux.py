@@ -10,7 +10,8 @@ leeme = f'''{nombre} {version} para Linux · Unity Tech · https://unitytech.uy/
 Cómo se abre
   1. Descomprimí este archivo (doble clic, o en la terminal: tar xzf {archivo}-Linux.tar.gz).
   2. Entrá a la carpeta {archivo} y abrí «{archivo}» (doble clic, o ./{archivo} en la terminal).
-     Se abre en el navegador, en http://127.0.0.1:47800/. Para cerrarlo, «Salir» en la pantalla.
+     Si hay Chrome, Chromium, Edge o Brave se abre en su propia ventana; si no, en el navegador
+     (http://127.0.0.1:47800/). Al cerrar la ventana, el programa se cierra solo a los 3 minutos.
   3. Opcional: ./agregar-al-menu.sh lo suma al menú de aplicaciones (sin administrador). Si después movés la carpeta,
      corrélo de nuevo.
 

@@ -1,6 +1,9 @@
-// Ondi Scanner para Mac: la ventana propia de la app.
+// Ondi Scanner para Mac: la ventana propia de la app (la misma para sus puertas, Ondi Cámaras y Ondi Wifi: el nombre
+// sale de la app y el motor abre la herramienta según ese nombre, ver puerta() en src/main.go).
 // Arranca el motor (ondi-motor, el mismo programa de Windows, en modo «--ventana»), muestra su pantalla
 // en una ventana nativa y le lee el wifi con CoreWLAN cuando el motor lo pide (mapa de calor caminando).
+// También: «Guardar como» para lo que se baja, el selector de archivos, avisos de la página y el informe en otra ventana
+// con «Guardar como PDF o imprimir».
 
 import Cocoa
 import WebKit
@@ -8,8 +11,12 @@ import CoreWLAN
 import CoreLocation
 
 final class Delegado: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler, CLLocationManagerDelegate {
+    let nombre = Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String ?? "Ondi Scanner"
     var ventana: NSWindow!
     var web: WKWebView!
+    var otras: [NSWindow] = []          // las ventanas del informe
+    var titulos: [NSKeyValueObservation] = []
+    var cerrando = false
     let motor = Process()
     let entrada = Pipe()
     let salida = Pipe()
@@ -25,7 +32,28 @@ final class Delegado: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavig
         NSApp.activate(ignoringOtherApps: true)
     }
 
-    func applicationShouldTerminateAfterLastWindowClosed(_ app: NSApplication) -> Bool { true }
+    // cerrar la ventana cierra el programa, salvo que Ondi web o el celular lo estén usando (lo decide el motor):
+    // ahí queda en el Dock sin ventana, y con un clic en el Dock vuelve
+    func applicationShouldTerminateAfterLastWindowClosed(_ app: NSApplication) -> Bool { false }
+
+    func windowShouldClose(_ w: NSWindow) -> Bool {
+        guard w == ventana else { return true }
+        guard motor.isRunning else { NSApp.terminate(nil); return false }
+        cerrando = true
+        escribirAlMotor("CERRAR\n")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in
+            if self?.cerrando == true { NSApp.terminate(nil) }
+        }
+        return false
+    }
+
+    func applicationShouldHandleReopen(_ app: NSApplication, hasVisibleWindows: Bool) -> Bool {
+        if !ventana.isVisible {
+            ventana.makeKeyAndOrderFront(nil)
+            escribirAlMotor("ABIERTA\n")
+        }
+        return true
+    }
 
     func applicationWillTerminate(_ aviso: Notification) {
         if motor.isRunning { motor.terminate() }
@@ -46,15 +74,21 @@ final class Delegado: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavig
             if let d = destino { i.target = d }
             return i
         }
-        menu("Ondi Scanner", [
-            item("Acerca de Ondi Scanner", #selector(NSApplication.orderFrontStandardAboutPanel(_:)), ""),
+        let ocultarOtras = item("Ocultar otros", #selector(NSApplication.hideOtherApplications(_:)), "h")
+        ocultarOtras.keyEquivalentModifierMask = [.command, .option]
+        menu(nombre, [
+            item("Acerca de \(nombre)", #selector(NSApplication.orderFrontStandardAboutPanel(_:)), ""),
             .separator(),
-            item("Ocultar Ondi Scanner", #selector(NSApplication.hide(_:)), "h"),
+            item("Ocultar \(nombre)", #selector(NSApplication.hide(_:)), "h"),
+            ocultarOtras,
             .separator(),
-            item("Salir de Ondi Scanner", #selector(NSApplication.terminate(_:)), "q"),
+            item("Salir de \(nombre)", #selector(NSApplication.terminate(_:)), "q"),
         ])
+        let rehacer = item("Rehacer", Selector(("redo:")), "z")
+        rehacer.keyEquivalentModifierMask = [.command, .shift]
         menu("Edición", [
             item("Deshacer", Selector(("undo:")), "z"),
+            rehacer,
             .separator(),
             item("Cortar", #selector(NSText.cut(_:)), "x"),
             item("Copiar", #selector(NSText.copy(_:)), "c"),
@@ -76,23 +110,53 @@ final class Delegado: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavig
     }
 
     // ---------- ventana ----------
-    func armarVentana() {
+    // la página y lo que necesita de la app: «ondi» (copiar, guardar, imprimir) y window.print() → imprimir de la Mac
+    func nuevaWeb() -> WKWebView {
         let conf = WKWebViewConfiguration()
         conf.userContentController.add(self, name: "ondi")
-        web = WKWebView(frame: NSRect(x: 0, y: 0, width: 1180, height: 760), configuration: conf)
-        web.navigationDelegate = self
-        web.uiDelegate = self
-        ventana = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1180, height: 760),
-                           styleMask: [.titled, .closable, .miniaturizable, .resizable],
-                           backing: .buffered, defer: false)
-        ventana.title = "Ondi Scanner"
-        ventana.minSize = NSSize(width: 720, height: 480)
-        ventana.contentView = web
-        ventana.delegate = self
-        ventana.center()
-        ventana.setFrameAutosaveName("OndiScanner")
-        ventana.makeKeyAndOrderFront(nil)
-        web.loadHTMLString(Delegado.espera, baseURL: nil)
+        conf.userContentController.addUserScript(WKUserScript(
+            source: "window.print = () => window.webkit.messageHandlers.ondi.postMessage({ imprimir: true });",
+            injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        let w = WKWebView(frame: NSRect(x: 0, y: 0, width: 1180, height: 760), configuration: conf)
+        w.navigationDelegate = self
+        w.uiDelegate = self
+        return w
+    }
+
+    func nuevaVentana(_ w: WKWebView, _ titulo: String, _ guardar: String) -> NSWindow {
+        let v = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1180, height: 760),
+                         styleMask: [.titled, .closable, .miniaturizable, .resizable],
+                         backing: .buffered, defer: false)
+        v.title = titulo
+        v.minSize = NSSize(width: 720, height: 480)
+        v.contentView = w
+        v.delegate = self
+        v.center()
+        v.setFrameAutosaveName(guardar)
+        v.isReleasedWhenClosed = false
+        v.makeKeyAndOrderFront(nil)
+        return v
+    }
+
+    func armarVentana() {
+        web = nuevaWeb()
+        ventana = nuevaVentana(web, nombre, nombre)
+        web.loadHTMLString(Delegado.espera.replacingOccurrences(of: "Ondi Scanner", with: nombre), baseURL: nil)
+    }
+
+    // el informe: otra ventana, con el título de la página
+    func abrirOtra(_ u: URL) {
+        let w = nuevaWeb()
+        let v = nuevaVentana(w, nombre, nombre + " · informe")
+        titulos.append(w.observe(\.title) { [weak v] w, _ in
+            if let t = w.title, !t.isEmpty { v?.title = t }
+        })
+        otras.append(v)
+        w.load(URLRequest(url: u))
+    }
+
+    func windowWillClose(_ aviso: Notification) {
+        if let v = aviso.object as? NSWindow, v != ventana { otras.removeAll { $0 == v } }
     }
 
     static let espera = """
@@ -153,6 +217,11 @@ final class Delegado: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavig
                 }
             } else if linea == "WIFI" {
                 pedirWifi()
+            } else if linea == "SEGUIR" { // Ondi web o el celular lo usan: queda en el Dock sin ventana
+                cerrando = false
+                ventana.orderOut(nil)
+            } else if linea.hasPrefix("VENTANA "), let u = URL(string: String(linea.dropFirst(8))) {
+                abrirOtra(u)
             }
         }
     }
@@ -288,13 +357,17 @@ final class Delegado: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavig
     // copiar y «Bajar lista» llegan desde la pantalla por window.webkit.messageHandlers.ondi
     func userContentController(_ uc: WKUserContentController, didReceive m: WKScriptMessage) {
         guard let d = m.body as? [String: Any] else { return }
-        if let t = d["copiar"] as? String {
+        if d["imprimir"] != nil, let w = m.webView, let v = w.window {
+            let op = w.printOperation(with: NSPrintInfo.shared)
+            op.view?.frame = w.bounds
+            op.runModal(for: v, delegate: nil, didRun: nil, contextInfo: nil)
+        } else if let t = d["copiar"] as? String {
             NSPasteboard.general.clearContents()
             NSPasteboard.general.setString(t, forType: .string)
         } else if let nombre = d["guardar"] as? String, let texto = d["texto"] as? String {
             let p = NSSavePanel()
             p.nameFieldStringValue = nombre
-            p.beginSheetModal(for: ventana) { r in
+            p.beginSheetModal(for: m.webView?.window ?? ventana) { r in
                 if r == .OK, let u = p.url {
                     try? texto.data(using: .utf8)?.write(to: u)
                 }
@@ -304,6 +377,10 @@ final class Delegado: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavig
 
     // lo que no es la pantalla del motor (páginas de equipos, Ondi) se abre en el navegador
     func webView(_ w: WKWebView, decidePolicyFor a: WKNavigationAction, decisionHandler h: @escaping (WKNavigationActionPolicy) -> Void) {
+        if #available(macOS 11.3, *), a.shouldPerformDownload { // <a download>: el plano en PNG, el informe en PDF, el proyecto
+            h(.download)
+            return
+        }
         if let u = a.request.url, let host = u.host, host != "127.0.0.1", u.scheme == "http" || u.scheme == "https" {
             NSWorkspace.shared.open(u)
             h(.cancel)
@@ -317,12 +394,61 @@ final class Delegado: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavig
         return nil
     }
 
+    func webView(_ w: WKWebView, decidePolicyFor r: WKNavigationResponse, decisionHandler h: @escaping (WKNavigationResponsePolicy) -> Void) {
+        if #available(macOS 11.3, *), !r.canShowMIMEType {
+            h(.download)
+            return
+        }
+        h(.allow)
+    }
+
+    // el selector de archivos de la página (abrir un plano, un proyecto, una lista)
+    func webView(_ w: WKWebView, runOpenPanelWith p: WKOpenPanelParameters, initiatedByFrame f: WKFrameInfo, completionHandler h: @escaping ([URL]?) -> Void) {
+        let o = NSOpenPanel()
+        o.allowsMultipleSelection = p.allowsMultipleSelection
+        o.canChooseDirectories = false
+        o.beginSheetModal(for: w.window ?? ventana) { r in h(r == .OK ? o.urls : nil) }
+    }
+
+    func webView(_ w: WKWebView, runJavaScriptAlertPanelWithMessage m: String, initiatedByFrame f: WKFrameInfo, completionHandler h: @escaping () -> Void) {
+        let a = NSAlert()
+        a.messageText = m
+        a.beginSheetModal(for: w.window ?? ventana) { _ in h() }
+    }
+
+    func webView(_ w: WKWebView, runJavaScriptConfirmPanelWithMessage m: String, initiatedByFrame f: WKFrameInfo, completionHandler h: @escaping (Bool) -> Void) {
+        let a = NSAlert()
+        a.messageText = m
+        a.addButton(withTitle: "Aceptar")
+        a.addButton(withTitle: "Cancelar")
+        a.beginSheetModal(for: w.window ?? ventana) { r in h(r == .alertFirstButtonReturn) }
+    }
+
     // si el motor todavía no atendía, se reintenta
     func webView(_ w: WKWebView, didFailProvisionalNavigation n: WKNavigation!, withError e: Error) {
+        let x = e as NSError // solo si no se pudo conectar (no si se canceló, por ejemplo un enlace que se abrió afuera)
+        guard w == web, x.domain == NSURLErrorDomain, [-1001, -1004, -1005].contains(x.code) else { return }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in self?.recargar() }
     }
 
-    func webViewWebContentProcessDidTerminate(_ w: WKWebView) { recargar() }
+    func webViewWebContentProcessDidTerminate(_ w: WKWebView) { w == web ? recargar() : w.reload() }
+}
+
+// lo que se baja desde la página va a donde la persona elige («Guardar como»)
+@available(macOS 11.3, *)
+extension Delegado: WKDownloadDelegate {
+    func webView(_ w: WKWebView, navigationAction a: WKNavigationAction, didBecome d: WKDownload) { d.delegate = self }
+    func webView(_ w: WKWebView, navigationResponse r: WKNavigationResponse, didBecome d: WKDownload) { d.delegate = self }
+
+    func download(_ d: WKDownload, decideDestinationUsing r: URLResponse, suggestedFilename nombre: String, completionHandler h: @escaping (URL?) -> Void) {
+        let p = NSSavePanel()
+        p.nameFieldStringValue = nombre
+        p.beginSheetModal(for: d.webView?.window ?? ventana) { r in
+            guard r == .OK, let u = p.url else { h(nil); return }
+            try? FileManager.default.removeItem(at: u) // ya confirmó reemplazarlo
+            h(u)
+        }
+    }
 }
 
 signal(SIGPIPE, SIG_IGN) // si el motor se cerró, escribirle no tiene que tirar la app

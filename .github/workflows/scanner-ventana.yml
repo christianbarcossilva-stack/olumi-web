@@ -1,0 +1,136 @@
+# Ondi Scanner (y sus puertas Ondi Cámaras y Ondi Wifi) abre en su propia ventana, nunca en una pestaña del navegador
+# (Christian, 18/12). Este workflow:
+#  1. Compila en un Mac la ventana de la Mac (ondi/scanner/mac/main.swift → mac/lanzador, Apple e Intel) cuando cambia
+#     main.swift y la sube a la misma rama: armar.sh (que corre en Linux) la pone adentro de cada app.
+#  2. Prueba de verdad lo que está en ondi/scanner/descargas (si es la versión de src/main.go): las apps de Mac en un Mac
+#     con chip Apple y en uno Intel, los .exe en Windows y el .tar.gz en Linux. Abre cada uno, mira que sea una ventana
+#     propia, que el motor conteste, saca una captura y lo cierra.
+#  3. En las ramas de prueba (no en main) sube las capturas a ondi/scanner/pruebas-ventana/ para mirarlas.
+# No publica nada: lo que se baja de la web es lo que está en ondi/scanner/descargas (armar.sh).
+name: Ondi Scanner · ventana
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, 'eq-*']
+    paths: ['ondi/scanner/mac/main.swift', 'ondi/scanner/src/**', 'ondi/scanner/descargas/**', 'ondi/scanner/armar/probar-*', '.github/workflows/scanner-ventana.yml']
+permissions:
+  contents: write
+concurrency:
+  group: scanner-ventana-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  lanzador:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compilar la ventana de la Mac (Apple e Intel), si cambió main.swift
+        run: |
+          set -eu
+          cd ondi/scanner/mac
+          H=$(shasum -a 256 main.swift | cut -c1-64)
+          if [ -f lanzador ] && [ "$(cat lanzador.sha256 2>/dev/null)" = "$H" ]; then echo "mac/lanzador ya está al día"; exit 0; fi
+          swiftc --version
+          swiftc -O -target arm64-apple-macos11 main.swift -o "$RUNNER_TEMP/l-arm64"
+          swiftc -O -target x86_64-apple-macos11 main.swift -o "$RUNNER_TEMP/l-x86"
+          lipo -create "$RUNNER_TEMP/l-arm64" "$RUNNER_TEMP/l-x86" -output lanzador
+          lipo -archs lanzador && ls -la lanzador
+          echo "$H" > lanzador.sha256
+          git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add lanzador lanzador.sha256
+          git commit -q -m "Ondi Scanner: la ventana de la Mac compilada (mac/lanzador, Apple e Intel) desde main.swift ${H:0:12}" -m "La compiló el workflow «Ondi Scanner · ventana» en un Mac; armar.sh la pone adentro de cada app."
+          for i in 1 2 3 4 5; do git pull -q --rebase origin "$GITHUB_REF_NAME" && git push -q origin "HEAD:$GITHUB_REF_NAME" && exit 0; sleep 7; done
+          exit 1
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      probar: ${{ steps.v.outputs.probar }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        run: |
+          V=$(grep -o 'VERSION = "[^"]*"' ondi/scanner/src/main.go | cut -d'"' -f2)
+          P=$(grep -o '"version":"[^"]*"' ondi/scanner/descargas/version.json | cut -d'"' -f4)
+          echo "programa $V · descargas $P"
+          echo "probar=$([ "$V" = "$P" ] && echo si || echo no)" >> "$GITHUB_OUTPUT"
+  mac:
+    needs: [lanzador, version]
+    if: needs.version.outputs.probar == 'si'
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-latest, macos-15-intel]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Abrir cada app, ver su ventana y cerrarla
+        run: bash ondi/scanner/armar/probar-mac.sh "$RUNNER_TEMP/capturas"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capturas-${{ matrix.runner }}
+          path: ${{ runner.temp }}/capturas
+          retention-days: 7
+  windows:
+    needs: [version]
+    if: needs.version.outputs.probar == 'si'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Abrir cada programa, ver su ventana y cerrarla
+        shell: pwsh
+        run: ./ondi/scanner/armar/probar-windows.ps1 -Sal "$env:RUNNER_TEMP\capturas"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capturas-windows
+          path: ${{ runner.temp }}/capturas
+          retention-days: 7
+  linux:
+    needs: [version]
+    if: needs.version.outputs.probar == 'si'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pantalla virtual y capturas
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb imagemagick >/dev/null
+      - name: Abrir el programa con Chrome en modo app y cerrarlo
+        run: |
+          set -eu
+          C="$RUNNER_TEMP/capturas"; mkdir -p "$C"
+          tar xzf ondi/scanner/descargas/OndiScanner-Linux.tar.gz -C "$RUNNER_TEMP"
+          command -v google-chrome
+          xvfb-run -a -s "-screen 0 1440x900x24" bash -c '
+            "$RUNNER_TEMP/OndiScanner/OndiScanner" & P=$!
+            for i in $(seq 60); do curl -sf -o /dev/null http://127.0.0.1:47800/ && break; sleep 0.5; done
+            curl -sf -o /dev/null http://127.0.0.1:47800/
+            sleep 8
+            pgrep -af -- "--app=http://127.0.0.1:47800/" | head -3
+            pgrep -f -- "--app=http://127.0.0.1:47800/" >/dev/null
+            import -window root "$0/linux-OndiScanner.png"
+            kill $P; pkill -f -- "--app=http://127.0.0.1:47800/" || true' "$C"
+          echo "Linux: abre en una ventana de Chrome en modo app (sin pestañas)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capturas-linux
+          path: ${{ runner.temp }}/capturas
+          retention-days: 7
+  capturas:
+    needs: [version, mac, windows, linux]
+    if: always() && needs.version.outputs.probar == 'si' && github.ref != 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: ${{ runner.temp }}/capturas
+          merge-multiple: true
+      - name: Subir las capturas a la rama de prueba
+        run: |
+          set -eu
+          D=ondi/scanner/pruebas-ventana; mkdir -p "$D"
+          cp "$RUNNER_TEMP"/capturas/*.png "$D"/ 2>/dev/null || { echo "sin capturas"; exit 0; }
+          git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$D" && git commit -q -m "Ondi Scanner: capturas de la prueba de la ventana en Mac, Windows y Linux (rama de prueba)" || exit 0
+          for i in 1 2 3 4 5; do git pull -q --rebase origin "$GITHUB_REF_NAME" && git push -q origin "HEAD:$GITHUB_REF_NAME" && exit 0; sleep 7; done
+          exit 1

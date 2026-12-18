@@ -1,5 +1,5 @@
 // Ondi Scanner: escáner de red gratuito de Ondi (Unity Tech).
-// Se abre con doble clic, muestra su pantalla en el navegador (http://127.0.0.1:47800) y recorre la red:
+// Se abre con doble clic, muestra su pantalla en su propia ventana (servida en http://127.0.0.1:47800) y recorre la red:
 // quién responde, nombre, fabricante, MAC y qué servicios tiene. También es el ayudante de Ondi web:
 // le pasa el escaneo y la señal wifi para el mapa de calor, después de emparejar con un código de 6 números.
 package main
@@ -25,7 +25,7 @@ import (
 )
 
 const (
-	VERSION = "1.4.0"
+	VERSION = "1.5.0"
 	PUERTO  = 47800
 )
 
@@ -33,13 +33,16 @@ const (
 var uiFS embed.FS
 
 var (
-	codigo   string                                   // emparejado con Ondi web
-	tokenUI  string                                   // solo la pantalla propia lo conoce
+	codigo   string // emparejado con Ondi web
+	tokenUI  string // solo la pantalla propia lo conoce
 	origenes = regexp.MustCompile(`^(https://(www\.)?unitytech\.uy|http://(127\.0\.0\.1|localhost)(:\d+)?)$`)
-	ultimaUI atomic.Int64                             // la pantalla avisa que sigue abierta
-	ultimaOn atomic.Int64                             // Ondi web pidió algo
-	ultimo   struct{ sync.Mutex; Resultado }              // el último escaneo, para la pantalla, el informe y Ondi web
-	puertoUI = PUERTO                                     // el de la pantalla propia (otro si ya hay un Ondi Scanner de antes abierto, ver main)
+	ultimaUI atomic.Int64 // la pantalla avisa que sigue abierta
+	ultimaOn atomic.Int64 // Ondi web pidió algo
+	ultimo   struct {
+		sync.Mutex
+		Resultado
+	} // el último escaneo, para la pantalla, el informe y Ondi web
+	puertoUI = PUERTO // el de la pantalla propia (otro si ya hay un Ondi Scanner de antes abierto, ver main)
 )
 
 func dirConf() string {
@@ -101,7 +104,7 @@ func main() {
 			avisarApp("URL " + url)
 			escucharApp()
 		}
-		abrirVentana(url)
+		mostrar(url)
 		return
 	}
 	if err != nil { // el que está abierto es un Ondi Scanner de antes, sin esta herramienta: esta puerta abre la suya en otro puerto
@@ -111,7 +114,7 @@ func main() {
 			}
 		}
 		if err != nil {
-			abrirVentana(url)
+			mostrar(url)
 			return
 		}
 		url = fmt.Sprintf("http://127.0.0.1:%d%s", puertoUI, camino)
@@ -127,26 +130,66 @@ func main() {
 	mux := http.NewServeMux()
 	mainMux = mux
 	rutas(mux)
+	go vigilar()
 	if ventana { // la app de Mac muestra la pantalla y decide cuándo cerrar
+		ventanaAbierta.Store(true)
+		propia.Store(true)
 		go escucharApp()
-		ln2 := ln
 		go func() { time.Sleep(100 * time.Millisecond); avisarApp("URL " + url) }()
-		http.Serve(ln2, mux)
+		http.Serve(ln, mux)
 		return
 	}
-	go func() {
-		// se cierra solo si nadie lo usa. La pantalla avisa cada 5 s (con la ventana minimizada, el navegador lo baja
-		// a una vez por minuto): 3 minutos sin aviso es que se cerró la ventana. Si Ondi web o el celular lo usan, sigue.
-		for range time.Tick(30 * time.Second) {
-			n := time.Now().Unix()
-			if n-ultimaUI.Load() > 3*60 && n-ultimaOn.Load() > 30*60 && !celEstado().On {
-				os.Exit(0)
-			}
-		}
-	}()
-	go func() { time.Sleep(300 * time.Millisecond); abrirVentana(url) }()
+	go http.Serve(ln, mux)
 	fmt.Printf("Ondi Scanner %s · %s\nCódigo para Ondi web: %s\n", VERSION, url, codigo)
-	http.Serve(ln, mux)
+	if ventanaPropia(url) { // Windows: se cerró la ventana. Si Ondi web o el celular lo usan, sigue sin ventana
+		if !enUso() {
+			os.Exit(0)
+		}
+	} else {
+		abrirVentana(url)
+	}
+	select {}
+}
+
+// muestra la pantalla de un Ondi Scanner que ya estaba abierto: en una ventana propia si se puede
+func mostrar(url string) {
+	if !ventanaPropia(url) {
+		abrirVentana(url)
+	}
+}
+
+var (
+	ventanaAbierta atomic.Bool // la ventana propia (Windows o la app de Mac) está abierta
+	propia         atomic.Bool // hubo ventana propia: al cerrarla no hay que esperar a que la pantalla deje de avisar
+)
+
+// lo usa Ondi web (en la última media hora) o el celular
+func enUso() bool { return time.Now().Unix()-ultimaOn.Load() < 30*60 || celEstado().On }
+
+// se cierra solo si nadie lo usa. Con la ventana propia abierta, nunca. Si la pantalla está en el navegador avisa cada 5 s
+// (minimizada, el navegador lo baja a una vez por minuto): 3 minutos sin aviso es que se cerró la pestaña.
+func vigilar() {
+	for range time.Tick(30 * time.Second) {
+		if ventanaAbierta.Load() || enUso() {
+			continue
+		}
+		if propia.Load() || time.Now().Unix()-ultimaUI.Load() > 3*60 {
+			os.Exit(0)
+		}
+	}
+}
+
+// el informe para guardar en PDF: en otra ventana del programa (la app de Mac o Windows) o, si no, en el navegador
+func abrirInforme(u string) bool {
+	if ventana {
+		avisarApp("VENTANA " + u)
+		return true
+	}
+	if otraVentana(u) {
+		return true
+	}
+	abrirURL(u)
+	return false
 }
 
 // la página de una herramienta (Ondi Cámaras, Ondi Wifi) con la clave de la pantalla propia: así habla con /api/...
@@ -307,7 +350,10 @@ func rutas(mux *http.ServeMux) {
 		if !deLaUI(w, r) {
 			return
 		}
-		var d struct{ Que, IP string; Puerto int }
+		var d struct {
+			Que, IP string
+			Puerto  int
+		}
 		json.NewDecoder(r.Body).Decode(&d)
 		if net.ParseIP(d.IP) == nil {
 			jsonW(w, map[string]string{"error": "IP inválida"}, 400)
@@ -357,10 +403,11 @@ func rutas(mux *http.ServeMux) {
 		}
 		json.NewDecoder(r.Body).Decode(&d)
 		k := nuevoInforme(d.Cliente)
-		if d.Abrir && puertoLocal(r) != PUERTO_CEL { // en la compu se abre en el navegador, que es el que guarda en PDF
-			abrirURL(fmt.Sprintf("http://127.0.0.1:%d/informe?k=%s", puertoUI, k))
+		enVentana := false
+		if d.Abrir && puertoLocal(r) != PUERTO_CEL { // en la compu se abre en otra ventana, con «Guardar como PDF o imprimir»
+			enVentana = abrirInforme(fmt.Sprintf("http://127.0.0.1:%d/informe?k=%s", puertoUI, k))
 		}
-		jsonW(w, map[string]string{"url": "/informe?k=" + k}, 200)
+		jsonW(w, map[string]any{"url": "/informe?k=" + k, "ventana": enVentana}, 200)
 	})
 	mux.HandleFunc("/informe", informeHTTP)
 	mux.HandleFunc("/api/wol", func(w http.ResponseWriter, r *http.Request) {
