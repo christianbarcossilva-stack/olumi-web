@@ -1,0 +1,148 @@
+/* ===== Inicio versión D (18/12, vista previa) · la mezcla =====
+   Christian 18/12 15:36: «Mezcla sí y vemos qué sale». De C: la marca gigante (la «o» es el aro del logo) y su punto naranja, que es el pedido,
+   la oficina que se enciende y la hora de Montevideo. De B: el plano de calles, muy tenue, por donde viaja el punto, y la onda al llegar.
+   De A: la pila de placas de vidrio (el material de las descargas) que avanza con el viaje y el contador. Lo arma inicio-d/armar.py. */
+@font-face{font-family:"Funnel Display";font-style:normal;font-weight:300 800;font-display:swap;src:url(/letras/funnel-display.woff2?v=1) format("woff2")}
+.hc{--o:#FFC93C;--pa-f:var(--f)}   /* adentro de .utdl el componente usa --f para un color */
+html:not(.n) .hc{--o:var(--graf)}   /* de día el aro amarillo casi no se ve sobre el gris claro: va en el grafito del logo (el punto sigue naranja) */
+.ch.hero.hc{align-items:center;padding:96px 0 clamp(70px,11vh,120px)}
+.hc .wrap{align-items:end}
+/* la marca (de C) */
+.hc-marca{--mk:clamp(92px,min(15.2vw,25vh),228px);margin:0 0 clamp(10px,2vh,22px);display:flex;align-items:baseline;white-space:nowrap;font:700 var(--mk)/.9 var(--f);letter-spacing:-.04em;color:var(--ink)}
+html[data-marca=funnel] .hc-marca{font-family:"Funnel Display",var(--f);font-weight:700;letter-spacing:.015em}   /* la «u» de Funnel tiene espolón: más junta, se pega a la «m» */
+html[data-marca=funnel] .hc-o{width:.51em;height:.51em;margin-right:.06em}   /* su «x» es más baja: el aro se achica para ir a la par de «umi» */
+.hc-o{flex:none;width:.616em;height:.616em;margin:0 .05em 0 -.012em;overflow:visible}
+.hc-o .aro{fill:none;stroke:var(--o);stroke-width:15;transition:stroke .6s var(--e)}
+.hc-o .pto{fill:var(--acc);transform-origin:92px 28px}
+.hc-l{display:inline-block}
+html.js .hero .txt>.hc-marca{opacity:1!important;transform:none!important}
+html.js .hc .hc-o .aro{stroke-dasharray:189;stroke-dashoffset:189;transform:rotate(-45deg);transform-origin:56px 64px;transition:stroke-dashoffset 1.3s var(--e) .2s,stroke .6s var(--e)}
+html.js .cine.entra .hc.on .hc-o .aro{stroke-dashoffset:0}
+html.js .hc .hc-o .pto{transform:scale(0);transition:transform .7s cubic-bezier(.3,1.5,.5,1) 1.1s}
+html.js .cine.entra .hc.on .hc-o .pto{transform:none}
+html.js .hc .hc-l{clip-path:inset(0 -4% 100% -4%);transform:translateY(.2em);transition:clip-path 1s var(--e) .08s,transform 1s var(--e) .08s}
+html.js .cine.entra .hc.on .hc-l{clip-path:inset(-30% -6% -30% -6%);transform:none}
+/* el pedido se despega (late una vez), viaja (lo dibuja el lienzo) y vuelve a su lugar */
+.hc-marca.sale .pto{animation:hcSale .55s var(--e)}@keyframes hcSale{0%{transform:none}45%{transform:scale(1.22)}100%{transform:scale(.9)}}
+.hc-marca.vuela .pto{opacity:0}
+.hc-marca.llega .pto{animation:hcLlega .7s cubic-bezier(.3,1.5,.5,1)}@keyframes hcLlega{from{transform:scale(.55)}to{transform:none}}
+.hc .kick{height:auto;padding:0;margin:0 0 12px;border:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;font:600 clamp(14px,1.1vw,16px)/1.2 var(--f);letter-spacing:.01em;color:var(--ink2)}
+.hc h1{font-size:clamp(32px,3.7vw,56px);line-height:1.02;letter-spacing:-.035em}
+.ch.hero.hc .cta{margin-top:28px}
+html.js .cine.entra .hc.on h1 .ln:nth-child(1){transition-delay:.42s}html.js .cine.entra .hc.on h1 .ln:nth-child(2){transition-delay:.52s}
+.ch.hero.hc.on .txt>.kick{transition-delay:.34s}.ch.hero.hc.on .txt>.lede{transition-delay:.62s}.ch.hero.hc.on .txt>.cta{transition-delay:.72s}
+/* el plano de calles (de B): líneas finas en el lado oscuro que se funden con el piso de la maqueta; lo dibuja inicio.js */
+.hd-red{position:absolute;left:0;top:0;width:100%;height:100%;z-index:1;pointer-events:none;opacity:0}
+@media (max-width:860px){.hd-red{display:none}}
+/* la capa del pedido (de C): el recorrido, la oficina encendida, el origen del pedido y la hora. Entre la maqueta y el texto; en el teléfono, encima de la ventana */
+.hc-capa{position:absolute;left:0;top:0;width:100%;height:100vh;height:100svh;z-index:1;pointer-events:none;transition:opacity .5s var(--e)}
+.cine.bajo .hc-capa{opacity:0}
+.hc-capa canvas{position:absolute;inset:0;width:100%;height:100%}
+/* de dónde viene el pedido: una chapita chica de vidrio donde nace el punto (como las de origen de B) */
+.hd-wa{position:absolute;left:0;top:0;margin:0;display:flex;align-items:center;gap:6px;white-space:nowrap;padding:6px 11px 6px 8px;border-radius:999px;font:600 12.5px/1 var(--f);letter-spacing:-.005em;color:var(--ink);
+  background:var(--glass2);border:1px solid var(--line2);box-shadow:var(--sh);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);opacity:0;scale:.94;transition:opacity .45s var(--e),scale .52s var(--e);will-change:transform}
+.hd-wa.v{opacity:1;scale:1}
+.hd-wa svg{width:15px;height:15px;flex:none;fill:none;stroke:var(--acc);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hc-reloj{position:absolute;right:max(24px,calc((100% - 1240px)/2));top:calc(86px + env(safe-area-inset-top,0px));margin:0;display:flex;align-items:baseline;gap:8px;padding:7px 12px;border-radius:999px;font:500 12px/1 var(--f);letter-spacing:.02em;color:var(--ink2);
+  background:var(--glass);border:1px solid var(--line);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6)}
+.hc-reloj b{display:inline-block;min-width:4.8em;text-align:right;font:500 12.5px/1 var(--mono);color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:0}   /* el ancho de «hh:mm:ss» desde el principio: al llegar la hora la chapita no se mueve */
+@media (prefers-reduced-motion:reduce){.hc-reloj b{min-width:3em}}
+/* la pila de placas (de A), compacta: cada placa dice su paso y su hora; la activa brilla y muestra el detalle. Alto fijo: no mueve nada al cambiar */
+:where(.pila) .utdl-placa{position:relative;background:var(--glass2);border-radius:16px}   /* por si el componente no llegó: igual se lee */
+.ch.hero .pila{pointer-events:auto;justify-self:end;align-self:end;width:min(318px,100%);display:grid;grid-template-columns:minmax(0,1fr);gap:8px;font-size:15px;line-height:1.45;text-align:left;--dl-acc:var(--acc);--dl-ink:#1E1F23;opacity:0;translate:0 26px;transition:opacity .6s var(--e) .55s,translate .8s var(--e) .55s}
+.cine.entra .ch.hero.on .pila.listo{opacity:1;translate:none}
+.pila .pa-cab{justify-self:start;display:inline-flex;align-items:center;gap:8px;margin:0 0 2px;padding:5px 12px 5px 5px;border-radius:999px;font-weight:600;font-size:13px;line-height:1;letter-spacing:-.005em;font-variant-numeric:tabular-nums;color:var(--ink);
+  background:var(--glass2);border:1px solid var(--line2);box-shadow:var(--sh);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6)}
+.pila .pa-cab .pchip{font-family:inherit;font-size:11px;font-weight:700;line-height:1;padding:4px 6px;border-radius:7px}
+.pila .pa-cab i{width:7px;height:7px;border-radius:50%;background:var(--ok);margin-left:2px}
+.pila .pa-pasos{list-style:none;margin:0;padding:0;display:grid;gap:6px;perspective:900px}
+.pila.utdl .utdl-placa{min-height:0;border-radius:15px;background-color:color-mix(in srgb,var(--bg) 46%,transparent);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);transition:transform .5s cubic-bezier(.2,1.3,.4,1),box-shadow .45s var(--e)}
+.pila.utdl .pa-p{display:grid;grid-template-columns:30px minmax(0,1fr);align-items:center;column-gap:11px;height:50px;padding:0 13px 0 10px}
+:is(.pila,.pila-m) .pa-ic{position:relative;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:inherit;box-shadow:inset 0 0 0 1px var(--l2);transform:translateZ(22px);transition:background .45s var(--e),color .45s var(--e),box-shadow .45s var(--e),opacity .45s var(--e)}
+.pila .pa-ic{width:30px;height:30px}
+:is(.pila,.pila-m) .pa-ic svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.pila .pa-ic svg{width:15px;height:15px}
+:is(.pila,.pila-m) .pa-ic::before{content:"";position:absolute;inset:0;border-radius:50%;border:1.5px solid var(--a);opacity:0;pointer-events:none}
+:is(.pila,.pila-m) .pa-ic::after{content:"";position:absolute;right:-3px;bottom:-3px;width:14px;height:14px;border-radius:50%;background:var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.4l2.6 2.5L12 5.4' fill='none' stroke='%2306210f' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 50%/10px no-repeat;
+  box-shadow:0 2px 6px rgba(0,0,0,.3);transform:scale(0);transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
+:is(.pila,.pila-m) .pa-tx{min-width:0;transform:translateZ(16px);transition:opacity .45s var(--e),transform .5s var(--e)}
+:is(.pila,.pila-m) .pa-tx b{display:block;font-weight:600;font-size:14.5px;line-height:1.25;letter-spacing:-.01em}
+:is(.pila,.pila-m) .pa-tx small{display:block;margin-top:2px;font-size:12.5px;line-height:1.3;color:var(--m)}
+.pila .pa-tx{transform:translateZ(16px) translateY(8.5px)}   /* sin el detalle, el título queda al medio de la placa */
+.pila .pa-tx b{font-size:14px;padding-right:44px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pila .pa-tx small{font-size:12px;white-space:nowrap;opacity:0;transition:opacity .4s var(--e)}
+.pila .pa-p.esta .pa-tx{transform:translateZ(16px)}
+.pila .pa-p.esta .pa-tx small{opacity:1;transition-delay:.12s}
+.pila .pa-h{position:absolute;right:13px;top:50%;margin-top:-9px;font-weight:600;font-size:12.5px;line-height:18px;font-variant-numeric:tabular-nums;color:var(--m);transform:translateZ(16px);transition:opacity .45s var(--e),color .45s var(--e),transform .5s var(--e)}
+.pila .pa-p.esta .pa-h{transform:translateZ(16px) translateY(-8.5px);color:inherit}
+.pila .pa-p:not(.esta):not(.hecha) :is(.pa-ic,.pa-tx,.pa-h){opacity:.5}
+.pila .pa-p.hecha :is(.pa-tx,.pa-h){opacity:.78}
+.pila .pa-p.hecha .pa-ic::after{transform:scale(1)}
+.pila .pa-p.esta .pa-ic{background:var(--a);color:var(--ai);box-shadow:0 6px 16px -6px color-mix(in srgb,var(--a) 90%,transparent)}
+.pila .pa-luz{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}
+.pila .pa-luz::before{content:"";position:absolute;top:0;bottom:0;left:-55%;width:45%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.16),transparent);opacity:0}
+.utdl-claro.pila .pa-luz::before{background:linear-gradient(100deg,transparent,rgba(255,255,255,.85),transparent)}
+.pila .llega .pa-luz::before{animation:paLuz 1.05s var(--e)}
+.pila .llega .pa-ic::before{animation:paOnda 1.2s var(--e)}
+@keyframes paLuz{0%{transform:translateX(0);opacity:1}100%{transform:translateX(480%);opacity:0}}
+@keyframes paOnda{0%{transform:scale(1);opacity:.9}100%{transform:scale(2.3);opacity:0}}
+/* el contador: cuando el pedido vuelve firmado, sube una visita */
+.pila.utdl .pa-cuenta{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px 12px;padding:12px 15px 14px}
+.pila .pa-cuenta small{align-self:start;font-size:13px;line-height:1.3;color:var(--m);transform:translateZ(14px)}
+.pila .pa-num{font-weight:300;font-size:38px;line-height:.86;letter-spacing:-.05em;font-variant-numeric:tabular-nums;transform:translateZ(22px)}
+.pila .pa-num b{display:inline-block;font-weight:inherit}.pila .pa-num span{font-size:16px;letter-spacing:-.02em;color:var(--m)}
+.pila .pa-bar{grid-column:1/-1;height:5px;border-radius:3px;background:var(--l);overflow:hidden;transform:translateZ(10px)}
+.pila .pa-bar i{display:block;height:100%;width:100%;border-radius:3px;background:var(--a);transform-origin:0 50%;transform:scaleX(var(--w,.632));transition:transform 1s var(--e)}
+.pila .pa-cuenta.suma .pa-num b{animation:pum .7s var(--e)}
+.pila .pa-cuenta.suma .pa-luz::before{animation:paLuz 1.05s var(--e)}
+@media (max-width:1180px){.ch.hero .pila{width:min(300px,100%)}.pila .pa-num{font-size:34px}}
+/* teléfono y tablet de pie (de A): una sola placa sobre la ventana de la maqueta, con el riel del pedido; la marca va debajo de la ventana (de C) */
+.pila-m{display:none}
+@media (max-width:860px){
+  .hc-capa{z-index:3}
+  .ch.hero.hc{padding:calc(var(--win) + 14px) 0 58px}
+  .hc-marca{--mk:clamp(76px,22vw,150px);margin-bottom:12px}
+  .hc h1{font-size:clamp(30px,8.4vw,48px)}
+  .hc .kick{margin-bottom:10px}
+  .ch.hero.hc .cta{margin-top:22px}
+  .hc-reloj{right:16px;top:calc(84px + env(safe-area-inset-top,0px));font-size:11px;padding:6px 10px}.hc-reloj b{font-size:11.5px}
+  .hd-wa{font-size:11.5px;padding:5px 9px 5px 7px;gap:5px}.hd-wa svg{width:13px;height:13px}
+  .ch.hero .pila{display:none}
+  .pila-m{display:block;position:absolute;left:16px;bottom:calc(9svh + 32px);z-index:3;width:min(360px,calc(100% - 42px - var(--b3,0px)));pointer-events:none;font-size:15px;--dl-acc:var(--acc);--dl-ink:#1E1F23;
+    opacity:0;translate:0 12px;transition:opacity .5s var(--e),translate .6s var(--e)}
+  .cine.entra .pila-m.listo{opacity:1;translate:none}
+  .cine.bajo .pila-m.listo{opacity:0;translate:0 12px}
+  .pila-m.utdl .utdl-placa{display:block;min-height:0;padding:10px 12px 11px;border-radius:16px;transform:none}
+  .pila-m .pm-pasos{display:grid}
+  .pila-m .pm-s{grid-area:1/1;min-height:34px;display:grid;grid-template-columns:30px minmax(0,1fr);align-items:center;column-gap:10px;opacity:0;translate:0 -5px;transition:opacity .18s ease-in,translate .18s ease-in}
+  .pila-m .pm-s.v{opacity:1;translate:none;transition:opacity .4s var(--e) .16s,translate .5s var(--e) .16s}   /* sale una y después entra la otra: cruzadas, los textos se pisaban */
+  .pila-m .pa-ic{width:30px;height:30px;background:var(--a);color:var(--ai);box-shadow:0 6px 16px -6px color-mix(in srgb,var(--a) 90%,transparent);transform:none}
+  .pila-m .pa-ic svg{width:15px;height:15px}
+  .pila-m .pm-s.hecha .pa-ic{background:var(--ok);color:#06210f;box-shadow:none}
+  .pila-m .pa-tx{transform:none}
+  .pila-m .pa-tx b{font-size:13.5px;line-height:1.22}
+  .pila-m .pa-tx small{font-size:12px}
+  .pila-m .pm-riel{position:relative;height:10px;margin:10px 5px 0}
+  .pila-m .pm-riel::before{content:"";position:absolute;left:0;right:0;top:4px;height:2px;border-radius:1px;background:var(--l2)}
+  .pila-m .pm-riel s{position:absolute;left:0;right:0;top:4px;height:2px;border-radius:1px;background:var(--a);transform-origin:0 50%;transform:scaleX(calc(var(--k,0)/3));transition:transform .6s var(--e)}
+  .pila-m .pm-riel i{position:absolute;top:2px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--l2)}
+  .pila-m .pm-riel i.h{background:var(--a);transition:background .3s var(--e) .3s}.pila-m .pm-riel i:nth-of-type(1){left:0}.pila-m .pm-riel i:nth-of-type(2){left:33.333%}.pila-m .pm-riel i:nth-of-type(3){left:66.667%}.pila-m .pm-riel i:nth-of-type(4){left:100%}
+  .pila-m .pm-riel b{position:absolute;inset:0;transform:translateX(calc(var(--k,0)*33.333%));transition:transform .6s var(--e)}
+  .pila-m .pm-riel b::after{content:"";position:absolute;left:-5px;top:0;width:10px;height:10px;border-radius:50%;background:var(--a);box-shadow:0 0 0 2px #fff}}
+@media (max-width:560px){.pila-m .pa-tx small{display:none}}
+.hd-vps{display:none}@media (max-width:420px){.hd-vpl{display:none}.hd-vps{display:inline}}   /* en el teléfono la chapita de vista previa no llega a la hora: dice solo «Mezcla» */
+@media (max-width:420px){.ch.hero.hc .btn.lg{height:52px;padding:0 22px;font-size:16px}}
+/* la letra de la marca, para comparar (solo en esta vista previa): la de hoy o Funnel Display (/letras/, OFL) */
+.hc-letra{display:inline-flex;align-items:center;gap:4px;margin-left:10px;pointer-events:auto}
+.hc-letra button{font:600 11.5px/1 var(--f);color:var(--ink2);background:none;border:1px solid var(--line2);border-radius:999px;padding:5px 9px;cursor:pointer}
+.hc-sm{display:none}
+.hc-letra button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--graf)}
+@media (max-width:1400px){.hc-vp .hc-lg{display:none}.hc-vp .hc-sm{display:inline}}   /* en una compu más angosta la chapita no llega al «Un día en tu empresa» */
+@media (max-width:860px){p.vprev.gl.hc-vp{display:flex;align-items:center;padding:4px 4px 4px 11px}.hc-letra{margin-left:8px}.hc-lg{display:none}.hc-sm{display:inline}.hc-letra button{padding:4px 8px;font-size:11px}}
+@media (prefers-reduced-motion:reduce){
+  html.js .hc .hc-o .aro{stroke-dashoffset:0!important}html.js .hc .hc-o .pto{transform:none!important;opacity:1!important}
+  html.js .hc .hc-l{clip-path:none!important;transform:none!important}
+  .ch.hero .pila,.ch.hero .pila .utdl-placa,.pila-m{opacity:1!important;translate:none!important;transition:none!important}
+  .pila .pa-ic,.pila .pa-tx,.pila .pa-tx small,.pila .pa-h,.pila .pa-ic::after,.pila-m .pm-s,.pila-m .pm-riel s,.pila-m .pm-riel b{transition:none!important;translate:none!important}
+  .ch.hero .baja{translate:-50% 0}}   /* quieta, la flecha de bajar perdía su centrado (transform:none de v7.css) */
+html:not(.js) .ch.hero .pila{opacity:1;translate:none}
