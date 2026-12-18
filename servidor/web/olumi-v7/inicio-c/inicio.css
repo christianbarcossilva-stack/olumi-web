@@ -10,7 +10,7 @@ html:not(.n) .hc{--o:var(--graf)}   /* de día el aro amarillo casi no se ve sob
 .hc .wrap{align-items:end}
 /* la marca */
 .hc-marca{--mk:clamp(92px,min(15.2vw,25vh),228px);margin:0 0 clamp(10px,2vh,22px);display:flex;align-items:baseline;white-space:nowrap;font:700 var(--mk)/.9 var(--f);letter-spacing:-.04em;color:var(--ink)}
-html[data-marca=funnel] .hc-marca{font-family:"Funnel Display",var(--f);font-weight:700;letter-spacing:-.012em}
+html[data-marca=funnel] .hc-marca{font-family:"Funnel Display",var(--f);font-weight:700;letter-spacing:.015em}   /* la «u» de Funnel tiene espolón: más junta, se pega a la «m» */
 html[data-marca=funnel] .hc-o{width:.51em;height:.51em;margin-right:.06em}   /* su «x» es más baja: el aro se achica para ir a la par de «umi» */
 .hc-o{flex:none;width:.616em;height:.616em;margin:0 .05em 0 -.012em;overflow:visible}
 .hc-o .aro{fill:none;stroke:var(--o);stroke-width:15;transition:stroke .6s var(--e)}

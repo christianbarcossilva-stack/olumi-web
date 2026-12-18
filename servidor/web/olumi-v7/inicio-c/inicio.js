@@ -73,8 +73,8 @@
     DUR=Math.max(2.4,Math.min(4,(Ls+120)/430));DUR2=Math.max(1.7,Math.min(2.7,(Ls+120)/700));
     fase=1;sAnt=0;t0=ahora;ta=t0+.55+DUR;tb=ta+9.4;estA=-1;marca.classList.remove('llega');void marca.offsetWidth;marca.classList.add('sale');andar();return true}
   function abortar(m){motivo=m||'';fase=0;marca.classList.remove('sale','vuela');est.classList.remove('v');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);R=null;prox=Math.max(prox,ahora+3)}
-  // el tramo de adentro de la maqueta (afuera de la puerta → la puerta → la recepción), según dónde cae ahora
-  // de la esquina a la puerta por el lado más corto, y adentro (índices de W3): la esquina de la puerta (0,18), la del fondo (0,0), la otra del fondo (26,0), la otra del frente (26,18)
+  // el tramo sobre la maqueta, según dónde cae ahora: de la esquina por la fachada hasta la puerta (por el lado más corto) y adentro, a la recepción.
+  // Índices de W3: la esquina de la puerta (0,18), la del fondo (0,0), la otra del fondo (26,0), la otra del frente (26,18)
   var BORDE=[[iP+1,iP],[iP+2,iP+1,iP],[iP+3,iP+4,iP],[iP+4,iP]],ent=null;
   function adentro(o){var Q=[T0];ent.forEach(function(i){Q.push(pW(i,o))});Q.push(pW(iA,o));return trazo(Q,9)}
   function ease(u){u=Math.max(0,Math.min(1,u));return u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2}
@@ -99,7 +99,8 @@
   // la oficina encendida: un brillo de vidrio sobre la maqueta, las salas que se prenden desde la recepción y el borde del edificio que se dibuja
   function luz(t){var a=Math.min(1,Math.max(0,(t-ta)/.5)),b=1-Math.min(1,Math.max(0,(t-(tb-.6))/1.4));return a*b}
   function dibujar(o,head,rad,glow){var n=noche(),i,j,k;g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,A);
-    var Lz=luz(ahora);if(Lz>0){var c=pW(iC,o),c1=pW(iP+2,o),c2=pW(iP+4,o),rr=Math.hypot(c2[0]-c1[0],c2[1]-c1[1])*.62;
+    var Lz=luz(ahora);if(Lz>0){g.save();if(!ancha()){g.beginPath();g.rect(0,0,W,o[1]+f.offsetHeight-innerHeight*.04);g.clip()}   /* en el teléfono y la tablet de pie, la luz no pasa de la ventana de la maqueta */
+      var c=pW(iC,o),c1=pW(iP+2,o),c2=pW(iP+4,o),rr=Math.hypot(c2[0]-c1[0],c2[1]-c1[1])*.62;
       g.globalCompositeOperation=n?'lighter':'source-over';var gr=g.createRadialGradient(c[0],c[1],0,c[0],c[1],rr);gr.addColorStop(0,'rgba(255,140,60,'+((n?.16:.1)*Lz).toFixed(3)+')');gr.addColorStop(1,'rgba(255,140,60,0)');g.fillStyle=gr;g.beginPath();g.arc(c[0],c[1],rr,0,7);g.fill();
       for(k=0;k<SAL.length;k++){var u=Math.min(1,Math.max(0,(ahora-ta-SAL[k][4])/.55))*Lz;if(u<=0)continue;u=u*u*(3-2*u);g.beginPath();for(j=0;j<4;j++){var q=pW(iS+k*4+j,o);if(j)g.lineTo(q[0],q[1]);else g.moveTo(q[0],q[1])}g.closePath();
         g.fillStyle=n?'rgba(255,160,80,'+(.12*u).toFixed(3)+')':'rgba(255,122,26,'+(.1*u).toFixed(3)+')';g.fill();g.lineWidth=1;g.strokeStyle=n?'rgba(255,215,180,'+(.36*u).toFixed(3)+')':'rgba(255,122,26,'+(.5*u).toFixed(3)+')';g.stroke()}
@@ -109,7 +110,7 @@
         var tramo=function(d0,d1){g.beginPath();var pri=1;for(var m=1;m<P.length;m++){var A0=Ls2[m-1],A1=Ls2[m];if(A1<d0||A0>d1)continue;var s0=Math.max(d0,A0),s1=Math.min(d1,A1),f0=(s0-A0)/Math.max(1e-6,A1-A0),f1=(s1-A0)/Math.max(1e-6,A1-A0),x0=P[m-1][0]+(P[m][0]-P[m-1][0])*f0,y0=P[m-1][1]+(P[m][1]-P[m-1][1])*f0;
           if(pri){g.moveTo(x0,y0);pri=0}g.lineTo(P[m-1][0]+(P[m][0]-P[m-1][0])*f1,P[m-1][1]+(P[m][1]-P[m-1][1])*f1)}};
         var h=pr*tot/2;g.lineCap='round';g.lineJoin='round';
-        for(var pas=0;pas<2;pas++){g.lineWidth=pas?2:8;g.strokeStyle=pas?'rgba(255,122,26,'+(.95*Lz).toFixed(3)+')':'rgba(255,122,26,'+((n?.22:.14)*Lz).toFixed(3)+')';tramo(0,h);g.stroke();tramo(tot-h,tot);g.stroke()}}}
+        for(var pas=0;pas<2;pas++){g.lineWidth=pas?2:8;g.strokeStyle=pas?'rgba(255,122,26,'+(.95*Lz).toFixed(3)+')':'rgba(255,122,26,'+((n?.22:.14)*Lz).toFixed(3)+')';tramo(0,h);g.stroke();tramo(tot-h,tot);g.stroke()}}g.restore()}
     // la línea pintada: brilla al pasar el pedido y se apaga sola; la vuelta, más tenue
     g.lineCap='butt';g.lineJoin='round';
     var pinta=function(pts,tp,base,k0){for(var pas=0;pas<2;pas++)for(var i=1;i<pts.length;i+=5){var t1=tp[i];if(!(t1>=0))continue;var age=ahora-t1,br=Math.pow(Math.max(0,1-age/3.2),1.5),al;
