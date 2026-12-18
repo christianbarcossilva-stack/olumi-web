@@ -120,12 +120,15 @@ function gate(msg = '') {
     <p class="err" role="alert">${esc(msg)}</p><button class="btn pri" type="submit">Entrar</button></form>`;
 }
 
+// La web pública (/girvo/) muestra «Abrir tu Girvo» a quien ya entró como administrador en este navegador.
+const marca = v => { try { v ? localStorage.setItem('girvo.admin', '1') : localStorage.removeItem('girvo.admin'); } catch {} };
 async function start() {
   const { data: { session } } = await sb.auth.getSession();
-  if (!session) return gate();
+  if (!session) { marca(0); return gate(); }
   const { data: admin } = await sb.rpc('is_platform_admin');
+  marca(admin);
   if (!admin) return gate('Tu cuenta no es de administración de Unity Tech.');
-  try { S.cat = await (await fetch('catalogo.json?v=4', { cache: 'no-cache' })).json(); } catch { return gate('No se pudo leer el catálogo de bloques. Recargá la página.'); }
+  try { S.cat = await (await fetch('/girvo/catalogo.json?v=4', { cache: 'no-cache' })).json(); } catch { return gate('No se pudo leer el catálogo de bloques. Recargá la página.'); }
   if (nuevo()?.on) { S.cat = await Nuevo.catalogo(S.cat); Nuevo.montar(); }   // lo nuevo, solo con el interruptor (nuevo.js)
   document.body.classList.remove('fuera'); if (!Barra.listo) { Barra.listo = true; Barra.iniciar(); }
   await cargar(true);
@@ -331,7 +334,7 @@ function flujoNuevo(copiar) {
       let dibujo;
       try {
         if (id === 'n8n') { const f = $('#n-archivo').files[0]; if (!f) { toast('Elegí el archivo de n8n'); return false; } const x = await deN8n(JSON.parse(await f.text())); if (!x) return false; dibujo = x.dibujo; informe = x; }
-        else dibujo = id === 'blanco' ? { v: 1, nodos: [{ id: 'aviso', bloque: 'disparo.aviso', nombre: 'Llega un aviso', x: 0, y: 0, ajustes: {} }], enlaces: [] } : await (await fetch(`plantillas/${id}.json`, { cache: 'no-cache' })).json();
+        else dibujo = id === 'blanco' ? { v: 1, nodos: [{ id: 'aviso', bloque: 'disparo.aviso', nombre: 'Llega un aviso', x: 0, y: 0, ajustes: {} }], enlaces: [] } : await (await fetch(`/girvo/plantillas/${id}.json`, { cache: 'no-cache' })).json();
       } catch { toast(id === 'n8n' ? 'Ese archivo no es un flujo de n8n' : 'No se pudo leer la plantilla'); return false; }
       r = await sb.rpc('auto_flujo_crear', { org, nombre, dibujo: { ...dibujo, plantilla: id } });
     }
@@ -505,11 +508,11 @@ document.addEventListener('click', async ev => {
   const f = S.d?.flujos.find(x => x.id === t.dataset.id) || (S.f?.id === t.dataset.id ? S.f : null), a = t.dataset.act;
   if (a === 'cerrar') { document.body.classList.remove('open'); if (document.activeElement?.closest('#sheet')) document.activeElement.blur(); }
   if (a === 'recargar') cargar();
-  if (a === 'salir') sb.auth.signOut().then(() => { S.d = null; gate(); });
+  if (a === 'salir') sb.auth.signOut().then(() => marca(0)).then(() => { S.d = null; gate(); });
   if (a === 'buscar-todo') Cmd.abrir();
   if (a === 'mas-menu') menu(t, [...VISTAS.slice(4).map(v => ({ t: v[1], tecla: tecla(v[2], v, 'mini'), f: () => (location.hash = v[0]) })), '-',
     { t: document.documentElement.dataset.theme === 'light' ? 'Pasar a noche' : 'Pasar a día', icono: 'reloj', f: () => { const m = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'; try { localStorage.setItem('girvo.tema', m); } catch { /* sin permiso */ } document.documentElement.dataset.theme = m; } },
-    { t: 'Salir', icono: 'salir', f: () => sb.auth.signOut().then(() => gate()) }]);
+    { t: 'Salir', icono: 'salir', f: () => sb.auth.signOut().then(() => marca(0)).then(() => gate()) }]);
   if (a === 'menu-flujo' && f) menuFlujo(t, f);
   if (a === 'corrida') { const lista = S.f ? S.f.pasos : S.d.ejecuciones; verCorrida(corridas(lista).find(c => c.id === t.dataset.id), S.f ? S.def : null); }
   if (a === 'en-dibujo') { document.body.classList.remove('open'); S.corrida = S.ir = t.dataset.id; S.tab = 'dibujo'; if (S.f?.id !== t.dataset.flujo && t.dataset.flujo) location.hash = 'flujo=' + t.dataset.flujo; else { S.ir = null; pintarCuerpo(); } }

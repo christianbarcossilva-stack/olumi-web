@@ -17,6 +17,11 @@ Solo contiene archivos públicos (lo mismo que ve cualquiera que abre la página
 - La app tiene enlaces directos: `#panel`, `#clientes`, `#cliente-c1`, `#pantallas`, `#pantalla-p1` (abre el modo pantalla, para televisores), `#alertas`, `#ajustes`.
 - La versión pública (`ondi/app/`) se genera desde la demo privada sin nombres reales de clientes; no editarla a mano.
 
+## Girvo
+- `girvo/`: la web pública de Girvo (flujos y agentes de IA; `girvo/index.html`, la arma `servidor/web/girvo-v1/construir.py`, no editarla a mano) y la app
+  en `girvo/app/` (solo administradores de Unity Tech; sus archivos están en `girvo/` y se piden con ruta absoluta). Los enlaces viejos `/girvo/#…` y
+  `/girvo/?nuevo=1` desvían solos a la app. El motor está en `servidor/automatizacion/` y se instala con `servidor/propio/girvo/instalar.sh`.
+
 ## Darvi (en pausa desde el 18/11)
 - Pedido de Christian: el proyecto queda en pausa, fuera de línea y sin vínculo con las otras apps. Se sacaron `darvi/`, `estiba/`, `nuevo/estiba/` e `img/estiba/`; están en la historia de git (commit `0bc2ad9`) y se recuperan con `git checkout 0bc2ad9 -- darvi estiba nuevo/estiba img/estiba`. Las tablas `estiba_*` siguen en Supabase con sus datos (`servidor/supabase/estiba-1.0.sql`).
 

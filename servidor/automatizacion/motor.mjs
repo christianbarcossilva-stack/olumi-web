@@ -260,7 +260,7 @@ export function crearMotor({ resolver = resolverDNS, almacen, catalogo, plantill
     const n = ((await almacen.leer(flujo.id, 'fallas')) || 0) + 1;
     await almacen.guardar(flujo.id, 'fallas', n);
     if (n % 3) return;
-    await avisar(flujo.org_id, `⚠️ Girvo: «${flujo.nombre || 'un flujo'}» falló ${n} veces seguidas${nodo ? ` en «${nodo.nombre}»` : ''}.\n${msg.slice(0, 200)}${pista(msg) ? '\n👉 ' + pista(msg) : ''}\nhttps://unitytech.uy/girvo/#flujo=${flujo.id}`);
+    await avisar(flujo.org_id, `⚠️ Girvo: «${flujo.nombre || 'un flujo'}» falló ${n} veces seguidas${nodo ? ` en «${nodo.nombre}»` : ''}.\n${msg.slice(0, 200)}${pista(msg) ? '\n👉 ' + pista(msg) : ''}\nhttps://unitytech.uy/girvo/app/#flujo=${flujo.id}`);
   }
   // Aviso por WhatsApp al número de Unity Tech (a su chat propio). Si no se puede, queda en el registro del servidor.
   async function avisar(org, texto) {
@@ -499,7 +499,7 @@ export function crearMotor({ resolver = resolverDNS, almacen, catalogo, plantill
       if (!r.ok && c.ok !== false) rotas.push(c);
     }
     for (const org of new Set(rotas.map((c) => c.org_id)))
-      await avisar(org, `⚠️ Girvo: ${rotas.filter((c) => c.org_id === org).map((c) => `la conexión «${c.nombre}»`).join(' y ')} dejó de andar. Lo que la use va a fallar hasta que se arregle.\nhttps://unitytech.uy/girvo/#conexiones`);
+      await avisar(org, `⚠️ Girvo: ${rotas.filter((c) => c.org_id === org).map((c) => `la conexión «${c.nombre}»`).join(' y ')} dejó de andar. Lo que la use va a fallar hasta que se arregle.\nhttps://unitytech.uy/girvo/app/#conexiones`);
     return rotas.length;
   }
 

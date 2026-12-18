@@ -126,6 +126,7 @@ web() { tit "Webs y apps publicadas"
 200 /motor/maqueta.js
 200 /motor/beta/maqueta.js
 200 /girvo/
+200 /girvo/app/
 200 /ventas/
 200 /descargas/
 200 /seguridad/

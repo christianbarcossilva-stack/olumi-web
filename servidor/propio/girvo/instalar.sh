@@ -102,6 +102,6 @@ EOF2
 if nginx -t 2>/dev/null; then systemctl reload nginx; echo "nginx: activo"; else echo "nginx: ERROR, dejo la de antes"; if [ -f "$R.antes" ]; then mv "$R.antes" "$R"; else rm -f "$R"; fi; systemctl reload nginx; exit 1; fi
 
 paso "Listo"
-echo "Página: https://unitytech.uy/girvo/  ·  webhooks: https://unitytech.uy/h/<token>"
+echo "App: https://unitytech.uy/girvo/app/  ·  webhooks: https://unitytech.uy/h/<token>"
 echo "Las claves (Claude, Groq, Gemini, WhatsApp, Olumi, correo) se cargan en la página → Conexiones: se cifran en el navegador"
 echo "y el motor las prueba solo. Después de cambiar bloques o el motor en el repositorio, volver a correr este instalador."

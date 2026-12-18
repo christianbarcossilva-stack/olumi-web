@@ -1,6 +1,6 @@
 # Girvo · el motor (0.4)
 
-Flujos y agentes de Unity Tech: el reemplazo de n8n. Node 22, sin dependencias. La página está en `girvo/` (unitytech.uy/girvo) y
+Flujos y agentes de Unity Tech: el reemplazo de n8n. Node 22, sin dependencias. La página está en `girvo/` (la app: unitytech.uy/girvo/app/, su HTML en `girvo/app/index.html`; en unitytech.uy/girvo/ está la web pública, que arma `servidor/web/girvo-v1/`) y
 todo se guarda en la base propia (tablas `auto_*`). Multiempresa: cada flujo, agente y clave es de una empresa.
 
 ## Qué hay acá
