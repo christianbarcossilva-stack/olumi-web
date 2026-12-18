@@ -17,7 +17,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Ondi Scanner","applicationCategory":"NetworkingApplication","operatingSystem":"Windows, macOS, Linux","softwareVersion":"1.4.0","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"Unity Tech","url":"https://unitytech.uy/"},"url":"https://unitytech.uy/ondi/scanner/"}</script>
 <meta name="theme-color" content="#14171A">
 <link rel="icon" href="/ondi/icono.svg">
-<script src="/idiomas.js?v=3" data-app="web" data-dic="/i18n/web/" data-v="12" data-langs="es,en,pt"></script>
+<script src="/idiomas.js?v=3" data-app="web" data-dic="/i18n/web/" data-v="16" data-langs="es,en,pt"></script>
 <link rel="preload" href="/letras/oxanium-700.woff2?v=1" as="font" type="font/woff2" crossorigin><link rel="preload" href="/letras/barlow-400.woff2?v=1" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(/letras/barlow-400.woff2?v=1) format("woff2")}
@@ -29,12 +29,12 @@
 
 /* Ondi Scanner: la misma familia que la web de Ondi (la red como la ve quien la cableó; los colores son los hilos de la fibra, TIA-598).
    Lo que la distingue es arriba: el escaneo pasando de verdad, con cada equipo marcado con el color de su hilo. */
-:root{--et:#F4F5F2;--et2:#E9ECE8;--pap:#fff;--ti:#101317;--ti2:#4E565C;--ti3:#7E878D;--li:rgba(16,19,23,.13);--li2:rgba(16,19,23,.24);--az:#0B5FFF;--az2:#0A4FD6;
+:root{--et:#F4F5F2;--et2:#E9ECE8;--pap:#fff;--ti:#101317;--ti2:#4E565C;--ti3:#636C72;--li:rgba(16,19,23,.13);--li2:rgba(16,19,23,.24);--az:#0B5FFF;--az2:#0A4FD6;
   --h1:#0B5FFF;--h2:#FF7A1A;--h3:#18A957;--h4:#8B5A2B;--h5:#8A9399;--h7:#E5383B;--h9:#F7C600;--h10:#8B5CF6;--h11:#F472B6;--h12:#19C6C1;
   --vidrio:rgba(244,245,242,.82);--sombra:0 1px 0 rgba(255,255,255,.6) inset,0 30px 60px -30px rgba(16,19,23,.35);
   --fd:"Oxanium","Arial",sans-serif;--fd-w:700;--fd-ls:-.02em;--fd-k:.9;--fd-lh:.95;--ft:"Barlow",system-ui,sans-serif;--fm:"IBM Plex Mono",ui-monospace,Menlo,monospace;--resorte:cubic-bezier(.32,1.18,.5,1)}
-:root[data-tema=noche]{--et:#14171A;--et2:#1A1E22;--pap:#1E2226;--ti:#fff;--ti2:#A3ACB3;--ti3:#6F7980;--li:rgba(255,255,255,.12);--li2:rgba(255,255,255,.22);--az:#3B7BFF;--az2:#5A90FF;
-  --vidrio:rgba(20,23,26,.8);--sombra:0 1px 0 rgba(255,255,255,.05) inset,0 40px 80px -30px rgba(0,0,0,.85);color-scheme:dark}
+:root[data-tema=noche]{--et:#1A1D21;--et2:#21252A;--pap:#262B30;--ti:#fff;--ti2:#B9C1C7;--ti3:#A7AFB5;--li:rgba(255,255,255,.14);--li2:rgba(255,255,255,.26);--az:#4A86FF;--az2:#6497FF;--azb:#2E6AEF;--azb2:#2560E3;
+  --vidrio:rgba(33,37,42,.8);--sombra:0 1px 0 rgba(255,255,255,.05) inset,0 40px 80px -30px rgba(0,0,0,.85);color-scheme:dark}
 *{box-sizing:border-box}html{background:var(--et);scroll-behavior:smooth;scroll-padding-top:80px}
 body{margin:0;background:var(--et);color:var(--ti);font:400 18px/1.5 var(--ft);-webkit-font-smoothing:antialiased}
 a{color:inherit}::selection{background:var(--az);color:#fff}:focus-visible{outline:3px solid var(--az);outline-offset:3px}
@@ -45,8 +45,11 @@ h1,h2,h3{font-family:var(--fd);font-weight:var(--fd-w,700);margin:0;letter-spaci
 h2{font-size:calc(clamp(38px,5vw,64px) * var(--fd-k,1));line-height:var(--fd-lh,1);max-width:18ch}
 h3{font-size:calc(25px * var(--fd-k,1) + 2px);line-height:1.1}
 .lede{font-size:clamp(18px,1.5vw,20px);color:var(--ti2);max-width:52ch;margin-top:18px}
-.btn{white-space:nowrap;display:inline-flex;align-items:center;gap:10px;font:600 17px/1 var(--ft);letter-spacing:0;text-decoration:none;color:#fff;background:var(--az);border:0;border-radius:4px;padding:15px 22px;cursor:pointer;transition:background .2s,transform .3s var(--resorte)}
-.btn:hover{background:var(--az2)}.btn:active{transform:scale(.97)}.btn.chico{font-size:15px;padding:11px 16px}
+.btn{white-space:nowrap;display:inline-flex;align-items:center;gap:10px;font:600 17px/1 var(--ft);letter-spacing:0;text-decoration:none;color:#fff;background:var(--azb,var(--az));border:0;border-radius:4px;padding:15px 22px;cursor:pointer;transition:background .2s,transform .3s var(--resorte)}
+.btn:hover{background:var(--azb2,var(--az2))}
+/* (18/12) más luz y contraste de noche (Christian: «se ve oscura de más, depende mucho del monitor»): fondo un escalón más claro, grises legibles y el azul de los textos sobre fondos tintados un poco más claro (AA) */
+[data-tema=noche] #comparar th.yo,[data-tema=noche] .familia .ir,[data-tema=noche] #demo .esc-cab span{color:#82ADFF}
+[data-tema=noche] .esc-filas li.yo small,[data-tema=noche] .esc-filas li.yo .m{color:var(--ti2)}.btn:active{transform:scale(.97)}.btn.chico{font-size:15px;padding:11px 16px}
 .btn.sec{background:transparent;color:var(--ti);box-shadow:inset 0 0 0 1.5px var(--li2)}.btn.sec:hover{box-shadow:inset 0 0 0 1.5px var(--ti)}
 .ip{font:500 .92em var(--fm);letter-spacing:-.01em}
 
@@ -175,7 +178,7 @@ h3{font-size:calc(25px * var(--fd-k,1) + 2px);line-height:1.1}
 
 /* Ondi */
 .ondi{margin-top:110px;background:#14171A;color:#fff;--ti2:#A3ACB3}
-:root[data-tema=noche] .ondi{background:#0B0D0F;box-shadow:0 -1px 0 var(--li)}
+:root[data-tema=noche] .ondi{background:#15181B;box-shadow:0 -1px 0 var(--li)}
 .ondi .ancho{padding-top:90px;padding-bottom:96px;display:grid;grid-template-columns:minmax(0,1.2fr) auto;gap:40px;align-items:end}
 .ondi .hilos{display:flex;gap:6px;margin-bottom:26px}.ondi .hilos i{width:34px;height:4px;border-radius:2px;background:var(--c)}
 .ondi h2{max-width:18ch}.ondi .lede{color:#A3ACB3}
@@ -226,7 +229,7 @@ footer a{color:var(--ti2)}
     <div>
       <h1>Toda la red en segundos</h1>
       <p class="lede">Ondi Scanner encuentra cada cámara, grabador, router, access point, impresora y compu de la red, y te dice qué es, de qué marca y qué tiene abierto. Gratis, sin cuenta y sin instalar nada.</p>
-      <div class="bajar-dl" id="bajar" data-descargas="scanner" data-placas data-despues="1500" data-titulo="no" data-pasos="no" data-acento="var(--az)" data-radio="4" data-tinta="#fff"></div>
+      <div class="bajar-dl" id="bajar" data-descargas="scanner" data-placas data-despues="1500" data-titulo="no" data-pasos="no" data-acento="var(--azb,var(--az))" data-radio="4" data-tinta="#fff"></div>
       <p class="cel-nota">¿Estás en el teléfono? <a href="#celular">También se usa desde el celular</a>, con el escáner abierto en una compu de la red.</p>
     </div>
 

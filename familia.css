@@ -12,13 +12,15 @@
    - Escenarios oscuros ("stage") en los dos temas, como las páginas Pro de Apple: ahí viven las capturas.
    - Un solo momento de movimiento por página: la entrada del hero. El resto responde a lo que hace la persona.
    Cada página define --acc (acento), --acc-ink (texto sobre el acento) y --acc-t (acento para texto, con contraste).
+   (18/12) La noche sube un escalón: fondo grafito #111214 en vez de negro puro, tarjetas y escenarios más claros y grises de texto
+   más legibles (todo texto llega a AA). Christian: «se ve oscura de más, depende mucho del monitor».
    ========================================================================== */
 :root{
-  --bg:#fbfbfd;--bg-2:#f5f5f7;--card:#ffffff;--ink:#1d1d1f;--muted:#6e6e73;--faint:#86868b;
+  --bg:#fbfbfd;--bg-2:#f5f5f7;--card:#ffffff;--ink:#1d1d1f;--muted:#6e6e73;--faint:#707076;
   --line:rgba(0,0,0,.08);--line-2:rgba(0,0,0,.16);--glass:rgba(251,251,253,.72);--fill:rgba(0,0,0,.05);--fill-2:rgba(0,0,0,.09);
   --unity:#ff6a13;--acc:#ff6a13;--acc-ink:#ffffff;--acc-t:#c24e00;--acc-soft:color-mix(in srgb,var(--acc) 12%,transparent);
   --link:#0066cc;--ok:#30a46c;
-  --stage:#0b0b0d;--stage-2:#161618;--stage-ink:#f5f5f7;--stage-muted:#a1a1a6;--stage-line:rgba(255,255,255,.09);
+  --stage:#17181b;--stage-2:#222327;--stage-ink:#f5f5f7;--stage-muted:#b4b4ba;--stage-line:rgba(255,255,255,.11);
   --fd:"Instrument Sans",-apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,"Segoe UI",Roboto,sans-serif;
   --fb:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   --r-xl:36px;--r:24px;--r-sm:16px;
@@ -28,12 +30,12 @@
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#000000;--bg-2:#111113;--card:#1c1c1e;--ink:#f5f5f7;--muted:#a1a1a6;--faint:#86868b;
-  --line:rgba(255,255,255,.10);--line-2:rgba(255,255,255,.2);--glass:rgba(10,10,12,.72);--fill:rgba(255,255,255,.08);--fill-2:rgba(255,255,255,.14);
+  --bg:#111214;--bg-2:#1a1b1e;--card:#25262a;--ink:#f5f5f7;--muted:#b4b4ba;--faint:#9a9aa1;
+  --line:rgba(255,255,255,.12);--line-2:rgba(255,255,255,.22);--glass:rgba(22,23,26,.74);--fill:rgba(255,255,255,.08);--fill-2:rgba(255,255,255,.14);
   --link:#2997ff;--shadow:0 1px 2px rgba(0,0,0,.6),0 12px 40px -12px rgba(0,0,0,.6);color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#000000;--bg-2:#111113;--card:#1c1c1e;--ink:#f5f5f7;--muted:#a1a1a6;--faint:#86868b;
-  --line:rgba(255,255,255,.10);--line-2:rgba(255,255,255,.2);--glass:rgba(10,10,12,.72);--fill:rgba(255,255,255,.08);--fill-2:rgba(255,255,255,.14);
+  --bg:#111214;--bg-2:#1a1b1e;--card:#25262a;--ink:#f5f5f7;--muted:#b4b4ba;--faint:#9a9aa1;
+  --line:rgba(255,255,255,.12);--line-2:rgba(255,255,255,.22);--glass:rgba(22,23,26,.74);--fill:rgba(255,255,255,.08);--fill-2:rgba(255,255,255,.14);
   --link:#2997ff;--shadow:0 1px 2px rgba(0,0,0,.6),0 12px 40px -12px rgba(0,0,0,.6);color-scheme:dark}
 
 /* ---------- base ---------- */

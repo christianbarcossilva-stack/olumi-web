@@ -247,7 +247,7 @@
 
   // ---- día o noche (uno solo para toda la página, queda guardado): cambia la página, la hora de la maqueta y el tema de la app del teléfono ----
   $('#modo').addEventListener('click',function(){H.dataset.mode=noche()?'light':'dark';try{localStorage.setItem('kliva.web',H.dataset.mode)}catch(e){}
-    $('meta[name="theme-color"]').content=noche()?'#030304':'#E3E6EA';decir();if(M)ponHora(horaDe(act<0?0:act));mover()});
+    $('meta[name="theme-color"]').content=noche()?'#111215':'#E3E6EA';decir();if(M)ponHora(horaDe(act<0?0:act));mover()});
 
   // ---- la tarjeta de la portada late con la planta: cada tanto, una pasada más ----
   var miniN=$('#miniN'),miniV=$('#miniV'),mini=$('#mini'),VIVO=['Ana Núñez · Molinete de entrada','Bruno Castro · Vestuarios','Portón 2 · abierto desde el celular','Ana Núñez · Depósito de repuestos'],nv=212,iv=0;

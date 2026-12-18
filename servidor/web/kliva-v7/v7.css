@@ -9,7 +9,7 @@
 
 /* ---------- la maqueta ---------- */
 .cine { position: relative; }
-.cine .bg { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; z-index: 0; background: radial-gradient(80% 70% at 66% 42%, #1b1c22, #030304); }
+.cine .bg { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; z-index: 0; background: radial-gradient(80% 70% at 66% 42%, #26272e, #111215); }
 :root[data-mode="light"] .cine .bg { background: radial-gradient(80% 70% at 66% 42%, #f4f5f7, #d3d7dc); }
 .cine .bg .pla { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; opacity: 0; transform: scale(1.045); transition: opacity 1.6s var(--mo), transform 2.4s var(--mo); }
 .cine.ready .bg .pla { opacity: 1; transform: none; }
@@ -117,7 +117,7 @@ html:not(.js) .chs * { opacity: 1 !important; transform: none !important; clip-p
 .dia .l { position: absolute; left: 48px; right: 48px; top: 19px; height: 2px; border-radius: 1px; background: var(--line); }
 .dia .l i { position: absolute; inset: 0; border-radius: 1px; background: var(--accent); transform-origin: 0 50%; transform: scaleX(0); }
 .dia .p { position: absolute; left: 48px; top: 20px; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 24%, transparent); z-index: 2; will-change: transform; }
-.dia button { position: absolute; top: 0; bottom: 0; left: calc(48px + (100% - 96px) * var(--k) / 5); width: 84px; margin-left: -42px; padding: 26px 0 0; border: 0; background: none; cursor: pointer; font: 600 12.5px/1 var(--text); color: var(--muted); opacity: .72; font-variant-numeric: tabular-nums; transition: color .3s, opacity .3s; }
+.dia button { position: absolute; top: 0; bottom: 0; left: calc(48px + (100% - 96px) * var(--k) / 5); width: 84px; margin-left: -42px; padding: 26px 0 0; border: 0; background: none; cursor: pointer; font: 600 12.5px/1 var(--text); color: var(--muted); opacity: .86; font-variant-numeric: tabular-nums; transition: color .3s, opacity .3s; }
 .dia button::before { content: ''; position: absolute; left: 50%; top: 16px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: var(--bg); box-shadow: inset 0 0 0 1.5px var(--muted); transition: background .3s, box-shadow .3s, transform .35s var(--mo); }
 .dia button b { font-weight: 600; }
 .dia button span { position: absolute; left: 50%; bottom: calc(100% + 10px); transform: translate(-50%, 6px); white-space: nowrap; padding: 7px 11px; border-radius: 999px; font: 600 12.5px/1 var(--text); color: var(--fg); background: var(--bar); border: 1px solid var(--line); opacity: 0; pointer-events: none;
@@ -164,3 +164,8 @@ html.js [data-a].vio > * { opacity: 1; transform: none; }
   -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
 @media (max-width: 860px) { .vprev { position: absolute; top: 80px; bottom: auto; left: auto; right: 14px; font-size: 11.5px; padding: 6px 11px; } }
 @media (prefers-reduced-motion: reduce) { .cine .bg .pla, .tel, .pin b, .pin::before, .pin::after, .ch .txt > *, .mini, .dia { transition: none !important; } .tk i, .baja i::after, .cine .carga i { animation: none; } }
+/* (18/12) de día, «Una semana con Kliva» sobre la maqueta se lee mejor (AA) */
+:root[data-mode="light"] .baja { color: var(--fg); }
+
+/* (18/12) de noche, la maqueta y su foto levantan los negros hasta el gris del fondo (contraste .88 y brillo 1,12). Christian: «se ve oscura de más, depende mucho del monitor» */
+:root[data-mode="dark"] .cine .bg .pla, :root[data-mode="dark"] .cine .bg .fund, :root[data-mode="dark"] .cine.sin3d .bg::before { filter: contrast(.88) brightness(1.12) saturate(1.05); }

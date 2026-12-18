@@ -114,3 +114,6 @@ Christian, 17/12 18:40: «quiero que la parte de descargas mejore en todas y que
 - Piezas: las credenciales están en `instalar.js` e `instalar.css` (públicas desde el 17/12 20:19, con el «sí» de Christian).
   borrarlo, sacar en `construir.mjs` las dos condiciones `previa` de Instalar, y armar las dos (`node construir.mjs ../../../kliva/index.html` y la previa).
 
+
+## Menos oscura (18/12)
+Noche: fondo `#111215` (antes `#030304`), vidrio y barra un escalón más claros, chips «Funciona hoy» y «En preparación» con más contraste (AA), y la maqueta y su foto con `filter:contrast(.88) brightness(1.12) saturate(1.05)`. De día, «Una semana con Kliva» y las horas del riel se leen mejor.

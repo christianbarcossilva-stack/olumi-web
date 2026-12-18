@@ -12,12 +12,12 @@
 <meta property="og:title" content="Descargas · Unity Tech">
 <meta property="og:description" content="Olumi, Ondi, Ondi Scanner y el integrador de Ondi, para Windows, Mac y Linux.">
 <meta property="og:image" content="https://unitytech.uy/og.png">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#111214">
 <!-- letras propias (/letras/, licencia OFL): antes venían de Google y su pedido trababa el primer dibujo -->
 <link rel="preload" href="/letras/instrument-sans.woff2?v=1" as="font" type="font/woff2" crossorigin>
 <style>@font-face{font-family:"Instrument Sans";font-style:normal;font-weight:400 700;font-display:swap;src:url(/letras/instrument-sans.woff2?v=1) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
-<link rel="stylesheet" href="/familia.css?v=6">
-<script src="/idiomas.js?v=3" data-app="web" data-dic="/i18n/web/" data-v="12" data-langs="es,en,pt"></script>
+<link rel="stylesheet" href="/familia.css?v=7">
+<script src="/idiomas.js?v=3" data-app="web" data-dic="/i18n/web/" data-v="16" data-langs="es,en,pt"></script>
 <style>
 :root{--acc:#ff6a13;--acc-ink:#fff;--acc-t:#ff8a45}
 main>section{padding-block:clamp(40px,6vw,84px)}
@@ -30,14 +30,14 @@ main>section{padding-block:clamp(40px,6vw,84px)}
 .tuyo svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tuyo b{font-weight:600}
 .indice a.chip b{font-weight:600}
-.prog{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(22px,4vw,56px);align-items:start;padding:clamp(26px,4vw,52px);border-radius:var(--r-xl);background:linear-gradient(160deg,#1c1c1e,#0b0b0d);border:1px solid rgba(255,255,255,.08);position:relative;overflow:hidden;color:#f5f5f7}
+.prog{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(22px,4vw,56px);align-items:start;padding:clamp(26px,4vw,52px);border-radius:var(--r-xl);background:linear-gradient(160deg,#2a2b2f,#1a1b1e);border:1px solid rgba(255,255,255,.08);position:relative;overflow:hidden;color:#f5f5f7}
 .prog::before{content:"";position:absolute;width:520px;height:520px;left:-220px;top:-300px;border-radius:50%;background:radial-gradient(var(--g),transparent 68%);opacity:.26;pointer-events:none}
 .prog+.prog{margin-top:22px}
 .prog .hd{display:flex;align-items:center;gap:16px;margin-bottom:18px;position:relative}
 .prog .hd img{width:64px;height:64px;border-radius:22.5%;flex:none;box-shadow:0 10px 30px rgba(0,0,0,.45)}
 .prog .hd b{font:700 clamp(28px,3vw,36px)/1 var(--fd);letter-spacing:-.04em;display:block}
-.prog .hd span{font-size:14.5px;color:#a1a1a6}
-.prog p{color:#a1a1a6;margin:0 0 16px;font-size:16.5px;max-width:34em;position:relative}
+.prog .hd span{font-size:14.5px;color:#bdbdc3}
+.prog p{color:#bdbdc3;margin:0 0 16px;font-size:16.5px;max-width:34em;position:relative}
 .prog .chips{position:relative;margin-bottom:6px}
 .prog .chip{background:rgba(255,255,255,.08);color:#e5e5ea;font-size:13.5px;min-height:30px}
 .prog .more{color:#2997ff;position:relative}
@@ -131,7 +131,7 @@ main>section{padding-block:clamp(40px,6vw,84px)}
       <p>Encuentra en segundos todos los equipos de la red: cámaras, grabadores, routers, access points, impresoras y compus, con su IP, fabricante y servicios. No se instala nada.</p>
       <a class="more" href="/ondi/scanner/">Qué hace Ondi Scanner</a>
     </div>
-    <div data-descargas="scanner" data-placas data-despues="1400" data-titulo="no" data-acento="#3b7bff" data-tinta="#fff"></div>
+    <div data-descargas="scanner" data-placas data-despues="1400" data-titulo="no" data-acento="#2e6aef" data-tinta="#fff"></div>
   </article>
 
   <article class="prog" id="camaras" style="--g:#0b5fff">
@@ -140,7 +140,7 @@ main>section{padding-block:clamp(40px,6vw,84px)}
       <p>Ubicá las cámaras sobre el plano del cliente y mirá qué se ve en cada metro: caras, patentes, paredes que tapan y la vista 3D de día y de noche. Arma el informe en PDF y lo que hace falta para grabar.</p>
       <a class="more" href="/ondi/camaras/">Qué hace Ondi Cámaras</a>
     </div>
-    <div data-descargas="camaras" data-placas data-despues="1400" data-titulo="no" data-acento="#3b7bff" data-tinta="#fff"></div>
+    <div data-descargas="camaras" data-placas data-despues="1400" data-titulo="no" data-acento="#2e6aef" data-tinta="#fff"></div>
   </article>
 
   <article class="prog" id="wifi" style="--g:#0b5fff">
@@ -149,7 +149,7 @@ main>section{padding-block:clamp(40px,6vw,84px)}
       <p>Dibujá las paredes, poné los access points y mirá la señal en cada rincón antes de instalar. Después caminá con la laptop midiendo y compará con lo predicho.</p>
       <a class="more" href="/ondi/wifi/">Qué hace Ondi Wifi</a>
     </div>
-    <div data-descargas="wifi" data-placas data-despues="1400" data-titulo="no" data-acento="#3b7bff" data-tinta="#fff"></div>
+    <div data-descargas="wifi" data-placas data-despues="1400" data-titulo="no" data-acento="#2e6aef" data-tinta="#fff"></div>
   </article>
 
   <article class="prog" id="integrador" style="--g:#3fc6ea">
