@@ -466,8 +466,11 @@ html.js .fin .finc[data-a="solo"].vio .marca .pto{transform:none}
 /* con «reducir movimiento» la placa queda con transform:none y Chrome deja que su vidrio (backdrop-filter) tape el botón: «Descargar» no se podía tocar. Con una transformación nula vuelve a andar */
 @media (prefers-reduced-motion:reduce){#descargas .utdl .utdl-placa{transform:translateZ(0)!important}}
 @media (prefers-reduced-motion:reduce){.od-p.post .l1,.od-p.post .l2,.od-p.neg .l2,.od-p.act .l2,.od-p.enchufa .fi,.od-p.enchufa .cb,.od-p.clic .od-j{animation:none}}
+
+/* 17/12 22:14 · un solo «Abrir Ondi» (en Navegador, como en Olumi): en iPhone y Android va la dirección para escribir en el celular, sin botón repetido */
+#descargas .caja .dir{display:inline-block;padding:10px 14px;border-radius:4px;font:500 14px/1 var(--fm);color:var(--ti);background:color-mix(in srgb,var(--ti) 5%,transparent);box-shadow:inset 0 0 0 1px var(--li2);user-select:all}
 </style>
-<script src="/idiomas.js?v=3" data-app="web" data-dic="/i18n/web/" data-v="12" data-langs="es,en,pt"></script>
+<script src="/idiomas.js?v=3" data-app="web" data-dic="/i18n/web/" data-v="13" data-langs="es,en,pt"></script>
 <style>.fidioma-fila{margin-top:22px;grid-column:1/-1}.fidioma{appearance:none;-webkit-appearance:none;background:transparent;color:inherit;font:inherit;font-size:13px;border:1px solid currentColor;opacity:.75;border-radius:999px;padding:5px 12px;cursor:pointer}.fidioma option{color:#1d1d1f}</style>
 </head>
 <body>
@@ -638,7 +641,7 @@ html.js .fin .finc[data-a="solo"].vio .marca .pto{transform:none}
   <div class="tres" data-a>
     <div class="compu"><h3>Windows, Mac y Linux</h3><p>Se instala como una app más y abre siempre la última versión.</p><div data-descargas="ondi" data-placas data-despues="1700" data-titulo="no" data-acento="var(--az)" data-radio="4" data-tinta="#fff"></div></div>
     <div class="caja"><h3>Navegador</h3><p>Chrome, Safari o Edge, sin instalar nada. También para la tele de la sala técnica.</p><div class="acc"><a class="btn" href="/ondi/app/">Abrir Ondi</a></div></div>
-    <div class="caja"><h3>iPhone y Android</h3><p>Pronto en las tiendas. Mientras tanto, abrí unitytech.uy/ondi/app y agregala al inicio.</p><div class="acc"><a class="btn sec" href="/ondi/app/">Abrir en el celular</a></div></div>
+    <div class="caja"><h3>iPhone y Android</h3><p>Pronto en las tiendas. Mientras tanto, abrí esta dirección en el celular y agregala al inicio.</p><div class="acc"><span class="dir" data-noi18n>unitytech.uy/ondi/app</span></div></div>
   </div>
 </div></section>
 
