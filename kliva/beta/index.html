@@ -628,6 +628,41 @@ details.creds[open] { display: grid; gap: 14px; }
 #kind-fields { display: contents; }
 .pcard .chip { white-space: normal; text-align: left; }
 
+/* ── Menú de la izquierda «teclas» (18/12, elegido por Christian entre tres) ──────────────────────
+   Más angosto (204 px) para dejar pantalla; el menú es una pieza con espesor (luz arriba, canto abajo, sombra que lo despega)
+   y la opción elegida sale como una tecla. Íconos con una parte rellena suave (.f) que les da cuerpo. */
+.i .f { fill: currentColor; fill-opacity: .17; stroke: none; }
+.nav[aria-current="page"] .i .f { fill-opacity: .28; }
+.side { position: relative; isolation: isolate; width: 204px; padding: 12px 8px 10px; gap: 8px; border-radius: 24px;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .16), inset 0 -2px 0 rgb(0 0 0 / .28), inset 1px 0 0 rgb(255 255 255 / .05),
+    0 0 0 .5px rgb(0 0 0 / .55), 0 2px 0 rgb(0 0 0 / .35), 0 18px 34px -10px rgb(0 0 0 / .65), 0 40px 70px -30px rgb(0 0 0 / .6); }
+.side::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(180deg, rgb(255 255 255 / .08), transparent 22%, transparent 72%, rgb(0 0 0 / .32)); }
+:root[data-mode="light"] .side {
+  box-shadow: inset 0 1px 0 #fff, inset 0 -2px 0 rgb(20 24 32 / .08), 0 0 0 .5px rgb(20 24 32 / .1), 0 2px 0 rgb(20 24 32 / .06),
+    0 16px 30px -12px rgb(20 24 32 / .28), 0 40px 70px -30px rgb(20 24 32 / .3); }
+:root[data-mode="light"] .side::before { background: linear-gradient(180deg, rgb(255 255 255 / .7), transparent 25%, transparent 75%, rgb(20 24 32 / .05)); }
+.side .mark { width: 32px; height: 32px; border-radius: 10px; box-shadow: inset 0 1px 0 rgb(255 255 255 / .22), inset 0 -1px 0 rgb(0 0 0 / .5), 0 2px 0 rgb(0 0 0 / .35), 0 8px 16px rgb(0 0 0 / .3); }
+.side-head .brand > span:not(.mark) { min-width: 0; }
+.side-head .brand b { font-size: 14px; }
+.side-head .brand small { font-size: 11.5px; }
+.side-head .fold { width: 24px; height: 24px; }
+.side .me.scope { padding: 5px 6px; gap: 8px; border-radius: 14px; }
+.side .me.scope b { font-size: 13.5px; }
+.side .me.scope small { font-size: 11.5px; }
+.side .me.scope .badge { width: 28px; height: 28px; border-radius: 9px; }
+.side .menu-label { margin: 6px 0 0; padding: 8px 10px 2px; font-size: 11px; letter-spacing: .03em; }
+.side .nav { min-height: 34px; gap: 10px; padding: 0 10px; font-size: 13.5px; }
+.side .nav .i { width: 19px; height: 19px; }
+.side .nav:not([aria-current]):hover { background: var(--surface-2); box-shadow: inset 0 1px 0 rgb(255 255 255 / .06), 0 1px 0 rgb(0 0 0 / .25); }
+.side .nav[aria-current="page"] { border-radius: 12px; transform: translateY(-1px); }
+.side .pill { border-radius: 12px; transform: translateY(-1px);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .6), inset 0 -1px 0 rgb(0 0 0 / .12), 0 3px 0 color-mix(in srgb, var(--accent) 50%, #000), 0 10px 22px var(--glow); }
+.side-foot .nav { gap: 8px; }
+.side-foot .avatar { width: 32px; height: 32px; font-size: 12.5px; }
+.side-foot .me b { font-size: 13.5px; }
+.side-foot .me small { font-size: 11.5px; }
+
 </style>
 <script src="../../idiomas.js?v=2" data-app="kliva" data-v="6"></script>
 <script src="../../tema.js?v=2"></script>
@@ -726,6 +761,8 @@ const KIND = {
   door_opened: 'Puerta abierta', door_closed: 'Puerta cerrada', door_forced: 'Puerta forzada', door_held: 'Puerta retenida',
   duress: 'Aviso de coacción', tamper: 'Equipo manipulado', alarm: 'Alarma', emergency: 'Emergencia', other: 'Otro',
 };
+/** Cómo pasó cada persona (va en la pantalla y en la planilla de eventos). */
+const METHOD = { card: 'tarjeta', face: 'rostro', fingerprint: 'huella', pin: 'clave', qr: 'código QR', remote: 'remoto', button: 'botón', mixed: 'doble factor' };
 const ESTADO = {
   ok: 'Bien', tarde: 'Llegó tarde', salio_antes: 'Salió antes', ausente: 'Faltó', en_curso: 'Adentro', sin_salida: 'Sin marca de salida',
   pendiente: 'Todavía no empezó', extra: 'Fuera de turno', sin_turno: 'Sin turno',
@@ -845,7 +882,6 @@ const initials = name => String(name).trim().split(/\s+/).slice(0, 2).map(w => w
 const toLocalInput = ms => { if (!ms) return ''; const d = new Date(ms - new Date(ms).getTimezoneOffset() * 60000); return d.toISOString().slice(0, 16); };
 const fromLocalInput = text => text ? new Date(text).getTime() : null;
 
-const METHOD = { card: 'tarjeta', face: 'rostro', fingerprint: 'huella', pin: 'clave', qr: 'código QR', remote: 'remoto', button: 'botón', mixed: 'doble factor' };
 const ROLE = { admin: 'Administrador', hr: 'Recursos humanos', operator: 'Operador', viewer: 'Solo lectura' };
 const ALERT_KINDS = ['door_forced', 'door_held', 'duress', 'tamper', 'alarm'];
 /** Los tipos de persona, en el orden de las columnas del tablero (los nombres salen de TIPOS, el mismo archivo que el servidor). */
@@ -855,23 +891,24 @@ const tone = kind => ['access_granted', 'remote_open', 'exit_button'].includes(k
   : kind === 'access_denied' ? 'deny' : ALERT_KINDS.includes(kind) || kind === 'emergency' ? 'alert' : 'quiet';
 
 // Un solo juego de íconos: grilla de 24, trazo 1,8, puntas redondas, color del texto. Si falta uno, se dibuja igual.
+// Los de las secciones llevan además una parte rellena suave (class="f") que les da cuerpo (18/12).
 const ICONS = {
-  panel: '<path d="M3 6h4M17 6h4M7 6v12M7 18A12 12 0 0 0 19 6"/>',
-  eventos: '<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
-  personas: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-4 3-6 7-6s7 2 7 6"/>',
-  niveles: '<circle cx="8" cy="12" r="3.5"/><path d="M11.5 12H21M17 12v3M20.5 12v2"/>',
-  equipos: '<rect x="6" y="3" width="12" height="18" rx="2"/><circle cx="12" cy="9" r="2.5"/><path d="M10 16h4"/>',
-  plano: '<path d="M3.5 7.5 12 3l8.5 4.5L12 12z"/><path d="M3.5 7.5V16L12 20.5V12M20.5 7.5V16L12 20.5"/><path d="M9 10.4v4.3l3 1.6"/>',
-  integraciones: '<path d="M9 15l6-6M10.5 6.5l1-1a4.2 4.2 0 0 1 6 6l-1 1M13.5 17.5l-1 1a4.2 4.2 0 0 1-6-6l1-1"/>',
-  ajustes: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
+  panel: '<rect class="f" x="3.5" y="3.5" width="7.5" height="10" rx="2"/><rect x="3.5" y="3.5" width="7.5" height="10" rx="2"/><rect x="13" y="3.5" width="7.5" height="5.5" rx="2"/><rect x="13" y="11" width="7.5" height="9.5" rx="2"/><rect x="3.5" y="15.5" width="7.5" height="5" rx="2"/>',
+  eventos: '<rect class="f" x="3" y="4" width="18" height="16" rx="3.5"/><rect x="3" y="4" width="18" height="16" rx="3.5"/><path d="M6.5 12.5h2.6l1.6-3.8 2.8 6.8 1.6-3h2.4"/>',
+  personas: '<circle class="f" cx="12" cy="8" r="3.8"/><path class="f" d="M4.8 20c.4-3.9 3.3-6 7.2-6s6.8 2.1 7.2 6z"/><circle cx="12" cy="8" r="3.8"/><path d="M4.8 20c.4-3.9 3.3-6 7.2-6s6.8 2.1 7.2 6z"/>',
+  niveles: '<path class="f" d="M12 3l7 3v5.5c0 4.4-3 7.6-7 9.5-4-1.9-7-5.1-7-9.5V6z"/><path d="M12 3l7 3v5.5c0 4.4-3 7.6-7 9.5-4-1.9-7-5.1-7-9.5V6z"/><circle cx="12" cy="10.5" r="2"/><path d="M12 12.5V16"/>',
+  equipos: '<rect class="f" x="6.5" y="2.5" width="11" height="19" rx="2.8"/><rect x="6.5" y="2.5" width="11" height="19" rx="2.8"/><circle cx="12" cy="9" r="2.6"/><path d="M9.8 15.5h4.4M10.8 18.2h2.4"/>',
+  plano: '<path class="f" d="M3.5 7.5 12 3l8.5 4.5L12 12z"/><path d="M3.5 7.5 12 3l8.5 4.5L12 12z"/><path d="M3.5 7.5V16L12 20.5V12M20.5 7.5V16L12 20.5"/><path d="M15.5 10.2v4.6l2.5-1.3"/>',
+  integraciones: '<circle class="f" cx="6" cy="12" r="2.8"/><circle class="f" cx="18" cy="5.5" r="2.5"/><circle class="f" cx="18" cy="18.5" r="2.5"/><circle cx="6" cy="12" r="2.8"/><circle cx="18" cy="5.5" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.5 10.7l7.3-4M8.5 13.3l7.3 4"/>',
+  ajustes: '<path class="f" d="M4 20.5V7l7-3v16.5zM11 9h9v11.5h-9z"/><path d="M4 20.5V7l7-3v16.5M11 9h9v11.5M2.5 20.5h19"/><path d="M7 9.5h1M7 13h1M7 16.5h1M14.5 13h2M14.5 16.5h2"/>',
   search: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',
-  instaladora: '<path d="M14.5 6.5a4 4 0 0 0-5.3 5.1L4 16.8V20h3.2l5.2-5.2a4 4 0 0 0 5.1-5.3l-2.5 2.5-2.3-.5-.5-2.3z"/>',
+  instaladora: '<path class="f" d="M5 16a7 7 0 0 1 14 0z"/><path d="M5 16a7 7 0 0 1 14 0M3 16h18v2.2a1.3 1.3 0 0 1-1.3 1.3H4.3A1.3 1.3 0 0 1 3 18.2z"/><path d="M10 9.6V6.4c0-.5.4-.9.9-.9h2.2c.5 0 .9.4.9.9v3.2"/>',
   close: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
-  bell: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0"/>',
+  bell: '<path class="f" d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   left: '<path d="M14 6l-6 6 6 6"/>',
   updown: '<path d="M8 10l4-4 4 4M8 14l4 4 4-4"/>',
-  moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+  moon: '<path class="f" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
   shield: '<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/>',
   download: '<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',
   more: '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
@@ -888,8 +925,8 @@ const ICONS = {
   planilla: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9.5h16M4 15h16M10 4v16"/>',
   repetir: '<path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5M4.5 4v4h4"/><path d="M10.5 9.5v5l4-2.5z"/>',
   alto: '<rect x="6.5" y="6.5" width="11" height="11" rx="2"/>',
-  horario: '<circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 1.5M10 3h4M18.5 6l1.2-1.2"/>',
-  empresa: '<path d="M4 20V6.5L11 4v16M11 9h9v11M2.5 20h19M7 9h1M7 13h1M7 16.5h1M14.5 13h2M14.5 16.5h2"/>',
+  horario: '<circle class="f" cx="12" cy="13" r="7.8"/><circle cx="12" cy="13" r="7.8"/><path d="M12 9v4l2.8 1.8M9.5 2.8h5M18.6 5.6l1.3-1.3"/>',
+  empresa: '<path class="f" d="M4 20.5V7l7-3v16.5zM11 9h9v11.5h-9z"/><path d="M4 20.5V7l7-3v16.5M11 9h9v11.5M2.5 20.5h19"/><path d="M7 9.5h1M7 13h1M7 16.5h1M14.5 13h2M14.5 16.5h2"/>',
   right: '<path d="M10 6l6 6-6 6"/>',
 };
 const icon = name => raw(`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name].replace(/<(path|circle|rect|ellipse) /g, '<$1 pathLength="1" ')}</svg>`);
@@ -3151,7 +3188,7 @@ actions['look-solid'] = () => { look.set({ solid: !look.get().solid }); render()
 actions['look-plain'] = () => { look.set({ plain: !look.get().plain }); render(); };
 actions.night = () => { look.set({ mode: root.dataset.mode === 'dark' ? 'light' : 'dark' }); drawChrome(); planTheme(); if (S.view === 'ajustes') render(); };
 
-forms.license = async (_form, v) => { S.license = await S.api.post('/api/license', { key: v.key }); render(); toast('Licencia cargada'); };
+forms.license = async (_form, v) => { await S.api.post('/api/license', { key: v.key }); S.license = (await S.api.get('/api/me')).license; render(); toast('Licencia cargada'); };
 
 // ── Mi cuenta: dos pasos, sesiones abiertas y salida ─────────────────────────
 actions.account = async () => {
@@ -3491,8 +3528,8 @@ settings.instalacion = () => { const l = S.license; return html`
     <ul class="rows" id="user-list" data-company="">${userRows(null)}</ul></section>
   <section class="card"><div class="card-head"><h2>Licencia</h2>${l.valid ? html`<span class="chip" data-tone="pass">${l.plan}</span>` : html`<span class="chip" data-tone="warn">${l.plan}</span>`}</div>
     <dl class="facts">${l.customer ? html`<dt>Cliente</dt><dd>${l.customer}</dd>` : ''}<dt>Equipos</dt><dd>${allDevices()} en uso de ${l.maxDevices} permitidos</dd>
-      ${l.expires ? html`<dt>Vence</dt><dd>${dateFormat.format(l.expires)}</dd>` : ''}${l.valid ? '' : html`<dt>Estado</dt><dd>${l.note}</dd>`}</dl>
-    ${isApp() ? '' : html`<form class="form" data-form="license"><label class="field"><span>Cargar una licencia</span><textarea name="key" class="mono" placeholder="Pegá acá la clave que recibiste" required></textarea></label>
+      ${l.expires ? html`<dt>Vence</dt><dd>${dateFormat.format(l.expires)}${l.online ? ', se renueva sola con cada pago' : ''}</dd>` : ''}${l.valid ? '' : html`<dt>Estado</dt><dd>${l.note}${l.readOnly ? '. Kliva quedó solo para mirar hasta cargar la renovada o dejar 2 equipos' : ''}</dd>`}</dl>
+    ${isApp() ? '' : html`<form class="form" data-form="license"><label class="field"><span>Cargar una licencia</span><textarea name="key" class="mono" placeholder="Pegá el enlace que te llegó por correo (unitytech.uy/kliva/licencia/…) o la licencia" required></textarea><small class="hint">Con el enlace, Kliva toma sola la licencia renovada cada vez que se paga (si este servidor tiene internet).</small></label>
       <p class="form-error" role="alert"></p><div class="form-actions"><button class="btn" type="submit">Cargar licencia</button></div></form>`}</section>`; };
 
 actions['company-open'] = el => { S.companyOpen = el.dataset.id; render(); $('#main').scrollTop = 0; };
@@ -3995,8 +4032,19 @@ function drawAlarm() {
   const box = $('#alarm');
   if (box) setHTML(box, S.sites.filter(s => MODE[s.mode]).map(s => html`<button class="alarm" type="button" data-mode="${s.mode}" data-action="emergency" data-id="${s.id}" role="alert">${icon(s.mode === 'open' ? 'alert' : 'candado')}
     <span><b>${MODE[s.mode][0]} en ${s.name}</b><small>${MODE[s.mode][1].replace('p', 'P')} desde las ${hourFormat.format(s.mode_at)}<span class="by">, por ${s.mode_by}</span></small></span>
-    <span class="btn sm">${canOperate() ? 'Resolver' : 'Ver'}</span><span class="go">${icon('right')}</span></button>`));
+    <span class="btn sm">${canOperate() ? 'Resolver' : 'Ver'}</span><span class="go">${icon('right')}</span></button>`).concat(licenseBanner()));
 }
+
+/** Licencia vencida con más de 2 equipos: Kliva queda «solo para mirar» hasta cargar la renovada o dejar 2 equipos. */
+function licenseBanner() {
+  const l = S.license;
+  if (!l?.readOnly) return [];
+  const mine = isGlobal() && S.me.role === 'admin';
+  return [html`<button class="alarm" type="button" data-mode="locked" data-action="license-go" role="status">${icon('candado')}
+    <span><b>Kliva quedó solo para mirar</b><small>${l.note}. Los equipos siguen funcionando y no se borra nada${mine ? '; cargá la licencia renovada' : '; avisale a quien administra Kliva'}.</small></span>
+    ${mine ? html`<span class="btn sm">Cargar licencia</span>` : ''}<span class="go">${icon('right')}</span></button>`];
+}
+actions['license-go'] = () => { if (!(isGlobal() && S.me.role === 'admin')) return; S.settingsTab = 'instalacion'; location.hash = '#instaladora'; render(); };
 
 const insideRows = list => list.length ? html`<ul class="rows">${list.map(p => html`<li class="row flat">
   <span class="avatar">${initials(p.name)}</span><span class="row-main"><strong>${p.name}</strong><span>${[p.kind === 'visit' && (p.host ? `Visita a ${p.host}` : 'Visita'), p.company].filter(Boolean).join(', ') || `Legajo ${p.ref}`}</span></span>
