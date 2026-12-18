@@ -17,7 +17,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Ondi Scanner","applicationCategory":"NetworkingApplication","operatingSystem":"Windows, macOS, Linux","softwareVersion":"1.4.0","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"Unity Tech","url":"https://unitytech.uy/"},"url":"https://unitytech.uy/ondi/scanner/"}</script>
 <meta name="theme-color" content="#14171A">
 <link rel="icon" href="/ondi/icono.svg">
-<script src="/idiomas.js?v=3" data-app="web" data-dic="/i18n/web/" data-v="16" data-langs="es,en,pt"></script>
+<script src="/idiomas.js?v=3" data-app="web" data-dic="/i18n/web/" data-v="17" data-langs="es,en,pt"></script>
 <link rel="preload" href="/letras/oxanium-700.woff2?v=1" as="font" type="font/woff2" crossorigin><link rel="preload" href="/letras/barlow-400.woff2?v=1" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(/letras/barlow-400.woff2?v=1) format("woff2")}
@@ -316,8 +316,8 @@ footer a{color:var(--ti2)}
       <button role="tab" id="t-win" aria-controls="p-win" aria-selected="true">Windows</button><button role="tab" id="t-mac" aria-controls="p-mac" aria-selected="false" tabindex="-1">Mac</button><button role="tab" id="t-linux" aria-controls="p-linux" aria-selected="false" tabindex="-1">Linux</button>
     </div>
     <div class="sistemas-p" role="tabpanel" id="p-win" aria-labelledby="t-win"><ol><li>Abrí <b>OndiScanner.exe</b>.</li><li>Si aparece «Windows protegió su PC», tocá <b>Más información</b> y después <b>Ejecutar de todas formas</b>.</li><li>Se abre en su propia ventana. Para cerrarlo, cerrá la ventana o tocá el botón de apagado de arriba a la derecha.</li></ol></div>
-    <div class="sistemas-p" role="tabpanel" id="p-mac" aria-labelledby="t-mac" hidden><ol><li>Abrí el zip y pasá <b>Ondi Scanner</b> a Aplicaciones.</li><li>Si la Mac dice «No se abrió», tocá <b>Listo</b> (no lo mandes al basurero).</li><li>Andá a Configuración del Sistema, Privacidad y seguridad, bajá hasta el final y tocá <b>Abrir igual</b>. Es una sola vez.</li></ol></div>
-    <div class="sistemas-p" role="tabpanel" id="p-linux" aria-labelledby="t-linux" hidden><ol><li>Descomprimí el <b>.tar.gz</b> y entrá a la carpeta <b>OndiScanner</b>.</li><li>Abrí <b>OndiScanner</b>. Se abre en el navegador.</li><li>Para tenerlo en el menú de aplicaciones, corré <b>agregar-al-menu.sh</b> una vez (no pide administrador).</li></ol></div>
+    <div class="sistemas-p" role="tabpanel" id="p-mac" aria-labelledby="t-mac" hidden><ol><li>Abrí el zip y pasá <b>Ondi Scanner</b> a Aplicaciones.</li><li>Si la Mac dice «No se abrió», tocá <b>Listo</b> (no lo mandes al basurero).</li><li>Andá a Configuración del Sistema, Privacidad y seguridad, bajá hasta el final y tocá <b>Abrir igual</b>. Es una sola vez: después abre directo, en su propia ventana.</li></ol></div>
+    <div class="sistemas-p" role="tabpanel" id="p-linux" aria-labelledby="t-linux" hidden><ol><li>Descomprimí el <b>.tar.gz</b> y entrá a la carpeta <b>OndiScanner</b>.</li><li>Abrí <b>OndiScanner</b>. Se abre en su propia ventana si tenés Chrome o Chromium; si no, en el navegador.</li><li>Para tenerlo en el menú de aplicaciones, corré <b>agregar-al-menu.sh</b> una vez (no pide administrador).</li></ol></div>
     <p class="nota">El escaneo queda en tu compu. Lo único que baja de internet es la lista oficial de fabricantes de placas de red (IEEE).</p>
   </div></section>
 
@@ -482,6 +482,6 @@ footer a{color:var(--ti2)}
 })();
 </script>
 <script>/* idioma: el selector del pie (como /descargas/) */(function(){var s=document.querySelector('.fidioma'),I=window.idiomas;if(!s||!I){if(s)s.remove();return}s.innerHTML=I.lista.map(function(x){return '<option value="'+x[0]+'" lang="'+x[0]+'">'+x[1]+'</option>'}).join('');s.value=I.actual();s.onchange=function(){I.cambiar(s.value)}})()</script>
-<script src="/descargas.js?v=9" defer></script>
+<script src="/descargas.js?v=10" defer></script>
 </body>
 </html>

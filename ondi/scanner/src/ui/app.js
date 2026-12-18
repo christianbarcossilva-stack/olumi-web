@@ -183,7 +183,7 @@ $('#infform').addEventListener('submit', async e => { e.preventDefault(); if (!S
   const m = { empresa: $('#infemp').value.trim(), contacto: $('#infcon').value.trim(), logo: MARCA.logo || '' };
   const g = await (await api('/api/marca', m)).json().catch(() => ({})); if (g.error) { toast(g.error); return; }
   const d = await (await api('/api/informe', { cliente: $('#infcli').value.trim(), abrir: !CEL })).json();
-  $('#infpop').hidden = true; if (CEL) window.open(d.url, '_blank'); else toast('Se abrió el informe en el navegador: ahí lo guardás en PDF'); });
+  $('#infpop').hidden = true; if (CEL) window.open(d.url, '_blank'); else toast(d.ventana ? 'Se abrió el informe en otra ventana: ahí lo guardás en PDF' : 'Se abrió el informe en el navegador: ahí lo guardás en PDF'); });
 
 // ----- Mandar a Ondi: Ondi web trae este escaneo (con el código de emparejado) -----
 $('#aondi').addEventListener('click', () => { if (!ST.filas.length) { toast('Primero escaneá una red'); return; } api('/api/abrir', { que: 'ondi-traer', ip: '127.0.0.1' }); toast('Se abrió Ondi: entrá a tu cuenta, poné el código de «Ondi web» si te lo pide y tocá «Traer de Ondi Scanner»'); });
