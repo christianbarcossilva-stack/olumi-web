@@ -267,6 +267,10 @@
   if ('IntersectionObserver' in W) new IntersectionObserver(function (e) { visible = e[0].isIntersecting; if (visible) { mover(); if (M) M.dirty = true; } }).observe(esc);
   addEventListener('scroll', upd, { passive: true });
   addEventListener('resize', function () { upd(); if (vivo) proyectar(); else ubicarFotoMarcas(); });
+  // idioma: el selector del pie se arma con los idiomas que ofrece la capa común /idiomas.js
+  (function () { var sl = $('.fidioma'), I = W.idiomas; if (!sl || !I) { if (sl) sl.remove(); return; }
+    sl.innerHTML = I.lista.map(function (x) { return '<option value="' + x[0] + '" lang="' + x[0] + '">' + x[1] + '</option>'; }).join(''); sl.value = I.actual(); sl.setAttribute('aria-label', I.nombre());
+    sl.addEventListener('change', function () { I.cambiar(sl.value); }); })();
   upd();
   W.__portada = { fijar: function () { if (!M) return; gira = false; yawOrb = Y0; var o = objetivo(); K = o; for (var k in o) M.C[k] = o[k]; M.dirty = true; }, get S() { return S; }, get vivo() { return vivo; }, get act() { return act; }, y: function (i) { return anclas()[i]; }, abrir: abrir, get M() { return M; }, get K() { return K; }, tomaDe: tomaDe, A: A, MARCAS: MARCAS };
 })();
