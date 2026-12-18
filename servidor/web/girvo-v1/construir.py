@@ -8,7 +8,7 @@ import json, os, re, sys
 from html.parser import HTMLParser
 AQUI = os.path.dirname(os.path.abspath(__file__)); RAIZ = os.path.abspath(os.path.join(AQUI, '../../..'))
 IDIOMAS = ['es', 'en', 'pt', 'fr', 'zh', 'hi']
-V_CAPA, V_DIC = '3', '1'   # subir V_DIC cada vez que cambia /i18n/girvo/*.json (el navegador guarda el diccionario)
+V_CAPA, V_DIC = '3', '2'   # subir V_DIC cada vez que cambia /i18n/girvo/*.json (el navegador guarda el diccionario)
 # textos que no están en el HTML: los pone el guion (web.js) o la pieza común del interruptor de día y noche (/tema.js)
 EXTRA = ['Abrir tu Girvo', 'Si falla', 'Modo noche']
 CAB = (f'<script src="/idiomas.js?v={V_CAPA}" data-app="girvo-web" data-dic="/i18n/girvo/" data-v="{V_DIC}" data-langs="{",".join(IDIOMAS)}"></script>\n'

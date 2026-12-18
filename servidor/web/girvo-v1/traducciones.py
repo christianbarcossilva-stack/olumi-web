@@ -5,6 +5,7 @@ Escribe /i18n/girvo/<idioma>.json. Texto nuevo en la página = sumarlo acá, cor
 import json, os
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../..'))
 T = {
+"Tu empresa atiende sola; vos decidís lo importante.": ["Your business answers on its own; you decide what matters.", "Sua empresa atende sozinha; você decide o importante.", "Votre entreprise répond seule ; vous décidez de l’essentiel.", "你的公司自动接待客户，重要的事由你决定。", "आपकी कंपनी खुद जवाब देती है; ज़रूरी फ़ैसले आप लेते हैं।"],
 'Girvo · Lo que se repite, se hace solo': ['Girvo · What repeats, runs itself', 'Girvo · O que se repete, se faz sozinho', 'Girvo · Ce qui se répète se fait tout seul', 'Girvo · 重复的事，自动完成', 'Girvo · जो दोहराया जाता है, अपने आप होता है'],
 'Girvo, inicio': ['Girvo, home', 'Girvo, início', 'Girvo, accueil', 'Girvo 首页', 'Girvo, होम'],
 'Secciones': ['Sections', 'Seções', 'Sections', '栏目', 'अनुभाग'],
