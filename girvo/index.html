@@ -480,7 +480,7 @@ footer{border-top:1px solid var(--li);padding:56px 0 40px;font-size:14.5px;color
       c: { w1: [[60, 56], [60, 96]], w2: [[60, 152], [60, 192]], w3: [[60, 248], [60, 400]], w4: [[60, 456], [60, 496]], w5: [[60, 552], [60, 592]],
         wf: [[310, 524], [326, 524], [326, 740], [310, 740]],
         h0: [[84, 248], [84, 352]], h1: [[84, 280], [100, 280]], h2: [[84, 316], [100, 316]], h3: [[84, 352], [100, 352]] },
-      lbl: [318, 680] }
+      lbl: [318, 688, 'end'] }
   };
   var lam = $('#lamina'), plano = $('#plano'), svg = $('#cables'), lienzo = $('#lienzo'), F = null, CAM = 0, NS = 'http://www.w3.org/2000/svg';
   function camino(p) {   // esquinas redondeadas, como los cables de la app
@@ -505,7 +505,7 @@ footer{border-top:1px solid var(--li);padding:56px 0 40px;font-size:14.5px;color
       var h = '';
       Object.keys(F.c).forEach(function (k) { h += '<path id="' + k + '" class="' + (k[0] === 'h' ? 'herr' : '') + '" d="' + camino(F.c[k]) + '"/>'; });
       ['w1', 'w2', 'w3', 'w4', 'w5', 'wf'].forEach(function (k) { var p = F.c[k], a = p[0], b = p[p.length - 1]; h += '<circle class="punta" r="4.5" cx="' + a[0] + '" cy="' + a[1] + '"/><circle class="punta" r="4.5" cx="' + b[0] + '" cy="' + b[1] + '"/>'; });
-      h += '<text class="lbl" x="' + F.lbl[0] + '" y="' + F.lbl[1] + '">Si falla</text><circle class="pulso" id="pulso" r="6" cx="-99" cy="-99"/>';
+      h += '<text class="lbl" x="' + F.lbl[0] + '" y="' + F.lbl[1] + '" text-anchor="' + (F.lbl[2] || 'start') + '">Si falla</text><circle class="pulso" id="pulso" r="6" cx="-99" cy="-99"/>';
       svg.innerHTML = h;
     }
     encuadre();
