@@ -36,8 +36,8 @@ for z in descargas/OndiScanner-Mac.zip descargas/OndiCamaras-Mac.zip descargas/O
   ok=; for i in $(seq 60); do [ "$(puerto /)" = 200 ] && ok=1 && break; sleep 0.5; done
   [ -n "$ok" ] || falla "$b: el motor no contesta en 127.0.0.1:47800"
   sleep 6   # que cargue la pantalla
-  pgrep -fl "$A/Contents/MacOS/$X" >/dev/null || falla "$b: la app no está abierta"
-  pgrep -fl "$A/Contents/MacOS/ondi-motor --ventana" >/dev/null || falla "$b: el motor no arrancó en modo ventana"
+  pgrep -fl "MacOS/$X" >/dev/null || falla "$b: la app no está abierta"
+  pgrep -fl "MacOS/ondi-motor --ventana" >/dev/null || falla "$b: el motor no arrancó en modo ventana"
   V=$("$T/ventanas" | grep "^Ondi" | grep '|0$' || true)   # capa 0: ventanas comunes (no la barra de menú)
   echo "  ventanas: ${V:-ninguna}"
   echo "$V" | awk -F'|' '$2 >= 700 && $3 >= 450 {f=1} END {exit !f}' || falla "$b: no se ve su ventana"
@@ -45,18 +45,18 @@ for z in descargas/OndiScanner-Mac.zip descargas/OndiCamaras-Mac.zip descargas/O
   screencapture -x "$SAL/mac-$(uname -m)-$b.png" || echo "  (sin captura)"
   # cerrar la ventana (Cmd+W) como lo haría la persona; sin Ondi web ni el celular, se cierra el programa entero
   osascript -e "tell application id \"$ID\" to activate" -e 'delay 1' -e 'tell application "System Events" to keystroke "w" using command down' >/dev/null 2>&1
-  for i in $(seq 20); do pgrep -f "$A/Contents/MacOS/$X" >/dev/null || break; sleep 0.5; done
-  if pgrep -f "$A/Contents/MacOS/$X" >/dev/null; then
+  for i in $(seq 20); do pgrep -f "MacOS/$X" >/dev/null || break; sleep 0.5; done
+  if pgrep -f "MacOS/$X" >/dev/null; then
     echo "  (el runner no deja mandar teclas: se cierra la app con Salir)"
-    osascript -e "tell application id \"$ID\" to quit" >/dev/null 2>&1 || pkill -TERM -f "$A/Contents/MacOS/$X"
-    for i in $(seq 20); do pgrep -f "$A/Contents/MacOS/$X" >/dev/null || break; sleep 0.5; done
-    pgrep -f "$A/Contents/MacOS/$X" >/dev/null && { falla "$b: no se cerró"; pkill -9 -f "$A/Contents/MacOS/"; }
+    osascript -e "tell application id \"$ID\" to quit" >/dev/null 2>&1 || pkill -TERM -f "MacOS/$X"
+    for i in $(seq 20); do pgrep -f "MacOS/$X" >/dev/null || break; sleep 0.5; done
+    pgrep -f "MacOS/$X" >/dev/null && { falla "$b: no se cerró"; pkill -9 -f "MacOS/(ondi-motor|$X)"; }
   else
     echo "  se cerró al cerrar la ventana"
   fi
   for i in $(seq 20); do [ "$(puerto /)" = 000 ] && break; sleep 0.5; done
   [ "$(puerto /)" = 000 ] || falla "$b: el motor quedó abierto después de cerrar la app"
-  pgrep -f "$A/Contents/MacOS/ondi-motor" >/dev/null && { falla "$b: quedó el motor andando"; pkill -9 -f "$A/Contents/MacOS/ondi-motor"; }
+  pgrep -f "MacOS/ondi-motor" >/dev/null && { falla "$b: quedó el motor andando"; pkill -9 -f "MacOS/ondi-motor"; }
 done
 rm -rf "$T"
 [ "$FALLAS" = 0 ] && echo "Mac ($(uname -m)): las tres apps abren en su propia ventana y se cierran bien" || { echo "$FALLAS fallas"; exit 1; }

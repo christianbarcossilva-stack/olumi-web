@@ -20,27 +20,27 @@ foreach ($p in 'OndiScanner', 'OndiCamaras', 'OndiWifi') {
   $pr = Start-Process $exe -PassThru
   $ok = $false
   for ($i = 0; $i -lt 60; $i++) { if ((Puerto) -eq 200) { $ok = $true; break }; Start-Sleep -Milliseconds 500 }
-  if (-not $ok) { Falla "$p no contesta en 127.0.0.1:47800" }
+  if (-not $ok) { Falla "${p} no contesta en 127.0.0.1:47800" }
   for ($i = 0; $i -lt 40; $i++) { $pr.Refresh(); if ($pr.MainWindowHandle -ne 0) { break }; Start-Sleep -Milliseconds 500 }
   Start-Sleep 8   # que cargue la pantalla
   $pr.Refresh()
   Write-Host "  ventana: '$($pr.MainWindowTitle)' (handle $($pr.MainWindowHandle))"
-  if ($pr.MainWindowHandle -eq 0) { Falla "$p no abrió su ventana" }
-  elseif ($pr.MainWindowTitle -notmatch '^Ondi') { Falla "$p: la ventana no lleva el nombre del programa" }
-  if ($pr.MainWindowHandle -ne 0 -and [W.U]::GetClassLongPtrW($pr.MainWindowHandle, -14) -eq [IntPtr]::Zero) { Falla "$p: la ventana no tiene el ícono" }
+  if ($pr.MainWindowHandle -eq 0) { Falla "${p} no abrió su ventana" }
+  elseif ($pr.MainWindowTitle -notmatch '^Ondi') { Falla "${p}: la ventana no lleva el nombre del programa" }
+  if ($pr.MainWindowHandle -ne 0 -and [W.U]::GetClassLongPtrW($pr.MainWindowHandle, -14) -eq [IntPtr]::Zero) { Falla "${p}: la ventana no tiene el ícono" }
   $wv = @(Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe'" | Where-Object { $_.ParentProcessId -eq $pr.Id })
   Write-Host "  procesos de WebView2 del programa: $($wv.Count)"
-  if ($wv.Count -eq 0) { Falla "$p no usa WebView2" }
-  if (@(Get-Process msedge -ErrorAction SilentlyContinue).Count -gt $edgeAntes) { Falla "$p abrió Edge" }
+  if ($wv.Count -eq 0) { Falla "${p} no usa WebView2" }
+  if (@(Get-Process msedge -ErrorAction SilentlyContinue).Count -gt $edgeAntes) { Falla "${p} abrió Edge" }
   $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
   $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
   [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
   $bmp.Save((Join-Path $Sal "windows-$p.png"), [System.Drawing.Imaging.ImageFormat]::Png)
   # cerrar la ventana (la X): sin Ondi web ni el celular, se cierra el programa
   $pr.CloseMainWindow() | Out-Null
-  if ($pr.WaitForExit(15000)) { Write-Host "  se cerró al cerrar la ventana" } else { Falla "$p no se cerró al cerrar la ventana"; Stop-Process $pr -Force }
+  if ($pr.WaitForExit(15000)) { Write-Host "  se cerró al cerrar la ventana" } else { Falla "${p} no se cerró al cerrar la ventana"; Stop-Process $pr -Force }
   for ($i = 0; $i -lt 20; $i++) { if ((Puerto) -eq 0) { break }; Start-Sleep -Milliseconds 500 }
-  if ((Puerto) -ne 0) { Falla "$p sigue escuchando después de cerrar" }
+  if ((Puerto) -ne 0) { Falla "${p} sigue escuchando después de cerrar" }
   Start-Sleep 2
 }
 if ($fallas) { Write-Host "$fallas fallas"; exit 1 }
