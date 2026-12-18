@@ -19,7 +19,7 @@ Referencias que mandó: páginas que cuentan una historia mientras bajás (cáma
   `&orbita=1` hace que la cámara gire sola alrededor del edificio (portada de Unity Tech).
 - **Olumi:** portada → entrá → WhatsApp que se vuelve ticket → coordinación (avisos en el celular) → camioneta con su stock → foto, informe y firma → todo en vivo → cierre. Después funciones, planes, descargas y preguntas.
 - **Los teléfonos están dibujados en HTML/CSS** (nítidos en cualquier pantalla y animados): WhatsApp, pantalla bloqueada con avisos, cámara y parte firmado.
-- **Unity Tech:** portada con la oficina girando, las dos apps y "Una parte física, una parte inteligente": Phitel instala, Unity Tech hace el software.
+- **Unity Tech:** portada con la oficina girando, las dos apps y "Una parte física, una parte inteligente": la obra y el software.
 - Datos de ejemplo inventados (Barraca Norte, Diego). Nunca clientes reales.
 
 ---

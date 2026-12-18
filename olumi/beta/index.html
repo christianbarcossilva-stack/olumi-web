@@ -4596,7 +4596,7 @@ async function crmAct(k,el,arg){
 // sus reglas. Tres bloques son fijos porque el resto de la app se apoya en ellos: el de entrada ('nuevo'), el de venta ganada ('gan') y el de
 // perdida ('per'). Sin proceso propio guardado, todo funciona como siempre: las seis etapas de fábrica, sin reglas.
 const FJ_COL=['#0f8a8a','#b8479a','#6b7a1f','#c2410c','#3657c9','#8a6d00','#2f9e6e'],FJ_FIJOS=['nuevo','gan','per'];
-// proceso estándar (el de Phitel): Oportunidad → Cotizar → Cotizado → Ganado → Finalizado, y Perdido / Anulado
+// proceso estándar (el de la empresa piloto): Oportunidad → Cotizar → Cotizado → Ganado → Finalizado, y Perdido / Anulado
 const FJ_STD=()=>[
   {k:'nuevo',n:'Oportunidad',p:10,c:'',sig:['cot','per'],qa:14,qp:30,at:'tarea',atx:'Revisar la oportunidad: ¿ya está todo para cotizar?',ad:5},
   {k:'cot',n:'Cotizar',p:30,c:'',tpl:'pres',sig:['pres','per'],req:true,qa:3,qp:'',at:'tarea',atx:'Enviar la cotización',ad:2},
@@ -4649,7 +4649,7 @@ window.__opNumError=opNumError;   // para las pruebas
 /* === 1.52y · columnas plegables, cursor en el título, Tab que deja escribir === */
 // Christian 20/11 09:26: «en CRM la parte de Finalizado tiene que aparecer por defecto como plegado; cuando se abre un nuevo proyecto, el cursor tiene que
 // estar en título; cuando usás tabulador estando en el campo título no puedo escribir».
-// Plegada de fábrica: una etapa ganada que viene después de otra ganada (en Phitel, «Finalizado» después de «Ganado»). Cada persona la abre o la pliega
+// Plegada de fábrica: una etapa ganada que viene después de otra ganada (en la empresa piloto, «Finalizado» después de «Ganado»). Cada persona la abre o la pliega
 // tocando la flecha del título, y queda recordado en el equipo.
 function colPlegada(e,st){let m={};try{m=JSON.parse(lsGet('crm.plegadas')||'{}')||{}}catch(_){}if(e.k in m)return!!m[e.k];
   const i=st.indexOf(e);return e.c==='g'&&st.slice(0,i).some(x=>x.c==='g')}
@@ -7369,7 +7369,7 @@ document.addEventListener('input',e=>{const t=e.target;if(!t||t.id!=='cli_q')ret
 /* === fin 1.51i === */
 /* === 1.51j · proyectos numerados === */
 /* Proyectos con la numeración de la empresa (12/11, Christian): cada proyecto nuevo sale con el número que sigue
-   (el más alto entre proyectos y oportunidades + 1; Phitel lo escribe adelante del nombre: «3472 - …»).
+   (el más alto entre proyectos y oportunidades + 1; la empresa piloto lo escribe adelante del nombre: «3472 - …»).
    Un proyecto que no se hizo se archiva («No se realizó»): sale de la lista, guarda todo y su número no se repite. */
 const PRY_NUM_RE=/^\s*[A-Za-z]{0,2}-?(\d{3,})\b/;
 const pryNumOf=p=>p?(String(p.numero||'').trim()||((String(p.nombre||'').match(PRY_NUM_RE)||[])[1]||'')):'';
@@ -8471,7 +8471,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 /* === fin 1.52b === */
 /* === 1.52c · rendimiento === */
 // 1.52c · Rendimiento y toques (Christian, 14/11 22:57: «no creo que sea un tema de peso, sino de mejorar el rendimiento y usar el código
-// para bajar los tiempos»). Medido antes con prueba/rendimiento.js (celular, procesador ×4, datos del tamaño de Phitel):
+// para bajar los tiempos»). Medido antes con prueba/rendimiento.js (celular, procesador ×4, datos del tamaño de la empresa piloto):
 // cada cambio en vivo (por ejemplo la ubicación de un técnico) rehacía la pantalla entera: 20 de 20 veces, 1,5 s de trabajo en 3 s,
 // el tablero volvía al principio y solo 1 de cada 8 toques llegaba. Lo que hace esto:
 // 1) Solo se toca lo que cambió: si la pantalla queda igual, no se rehace (pantalla, avisos de arriba, lista de productos, apariencia).
@@ -8654,7 +8654,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   if(m&&!m.hidden)requestAnimationFrame(()=>{try{m.scrollIntoView({block:'nearest'})}catch(x){}})});
 /* === fin 1.52n === */
 /* === 1.52o · CRM más fino === */
-// 1.52o · CRM más fino (Christian 19/11 18:37, con los mensajes del equipo de Phitel):
+// 1.52o · CRM más fino (Christian 19/11 18:37, con los mensajes del equipo de la empresa piloto):
 //  · «CRM genera números automáticos pero si lo busco por ese número, en la barra superior, no los encuentra»: el número entra en la búsqueda
 //    (tablero del CRM y resultados generales: oportunidades, proyectos y presupuestos) y se ve en el resultado.
 //  · «no me deja pasar de estado COTIZAR a COTIZADO»: era una regla del proceso de la empresa (en el armador, «Cotizar» no tenía marcado en «Puede pasar a» el bloque

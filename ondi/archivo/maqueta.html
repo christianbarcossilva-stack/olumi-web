@@ -3174,19 +3174,19 @@ function spawnCar() { if (!ROADL.length) ROADL.push(...roadLines()); if (!ROADL.
 const fakeDock = (N, u) => { const [x, z] = NP(N, u, 6.4); return { nave: N, u, x, z, head: Math.atan2(-N.n[1], N.n[0]) }; };
 const routeNaves = () => NAVES.filter(N => N.rt && ROUTES[N.rt] && !N.custom);
 function spawnVan(kind, N, info) { if (BLANK || !N) return null; const fromN = Math.random() < 0.5, [sx, sz] = fromN ? px(camX(-150) - 2, -150) : px(camX(1300) + 2, 1300);
-  if (TRUCKS.concat(VEH).some(o => o.state !== 'idle' && Math.hypot(o.x - sx, o.z - sz) < 30)) { if (kind === 'phitel') setTimeout(() => spawnVan(kind, N, info), 2500); return null; }
-  const id = (kind === 'phitel' ? 'pv-' : 'van-') + VEH.length, v = { id, kind, n: VEH.length + 50, hl: 3.05, hw: 1.05, state: 'arriving', x: sx, z: sz, head: fromN ? -Math.PI / 2 : Math.PI / 2, wait: 0, ...info };
-  v.dock = fakeDock(N, kind === 'phitel' ? 7 : 9.5); v.path = arrivePath(v.dock, fromN); v.idx = 0; v.plate = plate(); VEH.push(v);
-  if (kind === 'phitel') { obj(id, { geo: vanGeo('#FFFFFF', '#2B333B', true), layer: 'log', on: false, kind: 'veh', texImg: brandTex(), tex: true });
+  if (TRUCKS.concat(VEH).some(o => o.state !== 'idle' && Math.hypot(o.x - sx, o.z - sz) < 30)) { if (kind === 'inst') setTimeout(() => spawnVan(kind, N, info), 2500); return null; }
+  const id = (kind === 'inst' ? 'pv-' : 'van-') + VEH.length, v = { id, kind, n: VEH.length + 50, hl: 3.05, hw: 1.05, state: 'arriving', x: sx, z: sz, head: fromN ? -Math.PI / 2 : Math.PI / 2, wait: 0, ...info };
+  v.dock = fakeDock(N, kind === 'inst' ? 7 : 9.5); v.path = arrivePath(v.dock, fromN); v.idx = 0; v.plate = plate(); VEH.push(v);
+  if (kind === 'inst') { obj(id, { geo: vanGeo('#FFFFFF', '#2B333B', true), layer: 'log', on: false, kind: 'veh', texImg: brandTex(), tex: true });
     v.lbl = addLabel(`<span class="vanlbl">${escH(INST)} · OL-${v.ticket}</span>`, () => [v.x, 3.6, v.z], 'log', null); v.lbl.maxZoom = 320; }
   else obj(id, { geo: vanGeo(['#FFFFFF', '#E9ECEE', '#DDE3E8'][v.n % 3], ['#B5684F', '#3E7BFA', '#2FB36B', null][v.n % 4]), layer: 'log', on: false, kind: 'veh' });
   return v; }
 function sendVan(id, n) { if (BLANK) return; const e = entity(id), p = entPos(id); if (!p) return; let N = e && e.t === 'nave' ? e.N : e && e.d && e.d.nave ? naveById(e.d.nave) : null;
   const R = routeNaves(); if (!N || !R.includes(N)) N = R.slice().sort((a, b) => Math.hypot(a.cx - p[0], a.cz - p[2]) - Math.hypot(b.cx - p[0], b.cz - p[2]))[0]; if (!N) return;
-  const v = spawnVan('phitel', N, { ticket: n, target: id, tp: p }); if (!v) return; log('info', `Ticket OL-${n}: técnico de ${INST} en camino a ${N.full}`, id); }
+  const v = spawnVan('inst', N, { ticket: n, target: id, tp: p }); if (!v) return; log('info', `Ticket OL-${n}: técnico de ${INST} en camino a ${N.full}`, id); }
 function vehEvent(v, ev) {
-  if (ev === 'gate' && v.kind === 'phitel') log('info', `Furgón de ${INST} (${v.plate}) entró al parque · ticket OL-${v.ticket}`, v.target);
-  if (ev === 'dock') { v.state = 'parked'; v.dwell = v.kind === 'phitel' ? 1e9 : 25 + Math.random() * 35; if (v.kind === 'phitel') { log('ok', `Técnico de ${INST} llegó a ${v.dock.nave.full}`, v.target); techWalk(v); } }
+  if (ev === 'gate' && v.kind === 'inst') log('info', `Furgón de ${INST} (${v.plate}) entró al parque · ticket OL-${v.ticket}`, v.target);
+  if (ev === 'dock') { v.state = 'parked'; v.dwell = v.kind === 'inst' ? 1e9 : 25 + Math.random() * 35; if (v.kind === 'inst') { log('ok', `Técnico de ${INST} llegó a ${v.dock.nave.full}`, v.target); techWalk(v); } }
   if (ev === 'gone') { v.state = 'idle'; const o = OBJID.get(v.id); if (o) o.on = false; if (v.lbl) { rmLabel(v.lbl); v.lbl = null; } if (v.kind !== 'car') { rmObj(v.id); VEH.splice(VEH.indexOf(v), 1); } } }
 function techWalk(v) { const N = v.dock.nave, s = Math.cos(v.head), c = -Math.sin(v.head), side = [v.x - c * 1.6, v.z + s * 1.6], d = DEV.find(x => x.id === v.target), inside = d ? insideN(N, d) : false;
   const out = NP(N, 6, 3.2), inDoor = NP(N, 6, -10.2), path = [[side[0], side[1]], [out[0], out[1]]];
@@ -4129,7 +4129,7 @@ function palmRich(g, r) { const H = 6.4 + r() * 1.6, lx = (r() - 0.5) * 0.9, lz 
   for (let i = 0; i < 4; i++) { const a = i * 1.6 + r(); g.blob(T[0] + Math.cos(a) * 0.3, H - 0.35, T[2] + Math.sin(a) * 0.3, 0.17, '#6F5A3A', { rings: 3, seg: 6 }); } }
 propGeo = (o => p => { if (p.k === 'tree' || p.k === 'palm') { const g = new Geo(), r = seeded((p.seed || 7) * 131 + 17); if (p.k === 'tree') treeRich(g, 0, 0, 1, r); else palmRich(g, r); return g; } return o(p); })(propGeo);
 // estacionamiento: lugares pintados y autos estacionados (cuántos, según la ocupación)
-Object.assign(PK, { parking: { n: 'Estacionamiento', tags: 'autos cocheras lugares', out: true }, pickphitel: { n: 'Camioneta de ' + INST, tags: 'phitel pickup negra empresa instaladora', out: true } }); Object.assign(PRE3, { parking: 'ES-', pickphitel: 'CP-' });
+Object.assign(PK, { parking: { n: 'Estacionamiento', tags: 'autos cocheras lugares', out: true }, pickinst: { n: 'Camioneta de ' + INST, tags: 'pickup negra empresa instaladora', out: true } }); Object.assign(PRE3, { parking: 'ES-', pickinst: 'CP-' });
 PRM.parking = [['cols', 'Lugares por fila', 1, 1, 60, 10], ['rows', 'Filas', 1, 1, 2, 1], ['occ', 'Ocupación (0 a 1)', 0.05, 0, 1, 0.8]];
 function parkCar(g, x, z, col, r) { const pick = r() < 0.18; g.box(x - 0.9, 0.32, z - 2.25, x + 0.9, 0.88, z + 2.25, col, { top: mulc(C(col), 1.06), ao: 0.9 });
   if (pick) { g.box(x - 0.84, 0.88, z - 0.3, x + 0.84, 1.6, z + 1.45, col, { ao: 0.92 }); g.box(x - 0.8, 0.95, z + 1.45, x + 0.8, 1.5, z + 1.5, P.glass, { e: P.glassE * 0.4, ao: 1 }); }
@@ -4143,12 +4143,12 @@ function phPickGeo() { const g = carGeo('#16191C', true), c = [1, 1, 1];
   const tq = (pts, n) => { const uvs = [[0.03, 0.96], [0.97, 0.96], [0.97, 0.05], [0.03, 0.05]], V = i => { g.uv = uvs[i]; g.v(pts[i], n, c, 0.05); }; V(0); V(1); V(2); V(0); V(2); V(3); g.uv = null; };
   tq([[-1.95, 0.4, 0.892], [0.0, 0.4, 0.892], [0.0, 0.86, 0.892], [-1.95, 0.86, 0.892]], [0, 0, 1]); tq([[0.0, 0.4, -0.892], [-1.95, 0.4, -0.892], [-1.95, 0.86, -0.892], [0.0, 0.86, -0.892]], [0, 0, -1]);
   g.box(0.35, 1.6, -0.6, 1.1, 1.68, 0.6, '#F28C28', { e: 0.6, ao: 1 }); return g; }
-propGeo = (o => p => { if (p.k === 'pickphitel') return phPickGeo(); if (p.k !== 'parking') return o(p); const g = new Geo(), r = seeded((p.seed || 7) * 77 + 5), cols = Math.round(pv(p, 'cols')), rows = Math.round(pv(p, 'rows')), occ = pv(p, 'occ'), W0 = 2.6, D0 = 5.2, AI = 6.5;
+propGeo = (o => p => { if (p.k === 'pickinst') return phPickGeo(); if (p.k !== 'parking') return o(p); const g = new Geo(), r = seeded((p.seed || 7) * 77 + 5), cols = Math.round(pv(p, 'cols')), rows = Math.round(pv(p, 'rows')), occ = pv(p, 'occ'), W0 = 2.6, D0 = 5.2, AI = 6.5;
   const L = cols * W0, Z = rows === 2 ? D0 * 2 + AI : D0, x0 = -L / 2, z0 = -Z / 2; g.box(x0, 0.004, z0, x0 + L, 0.018, z0 + Z, P.road, { top: P.road, ao: 1 });
   for (let row = 0; row < rows; row++) { const zr = row === 0 ? z0 : z0 + D0 + AI; for (let i = 0; i <= cols; i++) g.box(x0 + i * W0 - 0.06, 0.018, zr + 0.2, x0 + i * W0 + 0.06, 0.022, zr + D0 - 0.1, P.mark, { ao: 1 });
     for (let i = 0; i < cols; i++) { if (r() > occ) continue; const col = r() < 0.55 ? P.car[r() < 0.5 ? 1 : 4] : P.car[Math.floor(r() * P.car.length)]; parkCar(g, x0 + (i + 0.5) * W0 + (r() - 0.5) * 0.2, zr + D0 / 2 + (r() - 0.5) * 0.3, col, r); } }
   return g; })(propGeo);
-propObj = (o => function (p) { o(p); if (p.k === 'pickphitel') { const ob = OBJID.get(p.id); if (ob) { ob.texImg = carTex(); ob.tex = true; } } })(propObj);
+propObj = (o => function (p) { o(p); if (p.k === 'pickinst') { const ob = OBJID.get(p.id); if (ob) { ob.texImg = carTex(); ob.tex = true; } } })(propObj);
 // la caseta de la portería va aparte (se esconde cuando entrás)
 function porCasObj(p) { obj(p.id + '~c', { geo: porGeo(new Geo(), true), layer: 'cli', pick: false, kind: 'prop', model: propModel(p) }); }
 rmAnyRaw = (o => function (id) { const r = o(id); rmObj(id + '~c'); return r; })(rmAnyRaw);
@@ -4320,7 +4320,7 @@ function pzSeed() { if (BLANK || (ED.seed || 0) >= SEEDV) return; const s0 = ED.
   if (s0 < 2) { // más autos: estacionamientos y camionetas de la instaladora
     add('parking', 257.5, 204.6, { cols: 13, rows: 1, occ: 0.8, name: 'Estacionamiento de las oficinas' }); add('parking', 298.2, 525, { cols: 11, rows: 1, occ: 0.85, yaw: Math.PI / 2, name: 'Estacionamiento de visitas' });
     add('parking', 54.75, 756.5, { cols: 5, rows: 1, occ: 0.7, yaw: Math.PI / 2, name: 'Estacionamiento de la portería' });
-    add('pickphitel', 300.6, 506.5, { yaw: Math.PI / 2 }); add('pickphitel', 136, 760, { yaw: 0.2 }); } }
+    add('pickinst', 300.6, 506.5, { yaw: Math.PI / 2 }); add('pickinst', 136, 760, { yaw: 0.2 }); } }
 edLoad = (o => function () { o(); let s = null; try { s = HOST ? HOST.state : JSON.parse(localStorage.getItem('po3d-edit') || 'null'); } catch (e) {} ED.seed = s && s.v === 1 ? s.seed || 0 : 0; pzSeed(); })(edLoad);
 edState = (o => function () { const st = o(); st.seed = ED.seed || 0; return st; })(edState);
 edReset = (o => function () { return o(); })(edReset);
@@ -5382,7 +5382,7 @@ stepTraffic = (o => function (dt) { o(dt); if (!DEMO || RM) return; DMO.t -= dt;
 // el furgón de la instaladora también llega por la portería hasta el galpón del equipo
 sendVan = (o => function (id, n) { if (!DEMO) return o(id, n); const p = entPos(id); if (!p || !NAVES.length) return; const e = entity(id);
   let N = e && e.d && e.d.nave ? naveById(e.d.nave) : null; if (!N) N = NAVES.slice().sort((a, b) => Math.hypot(a.cx - p[0], a.cz - p[2]) - Math.hypot(b.cx - p[0], b.cz - p[2]))[0];
-  const vid = 'pv-' + (DMO.n++), d = fakeDock(N, 7), v = { id: vid, kind: 'phitel', n: 50 + DMO.n, hl: 3.05, hw: 1.05, state: 'arriving', wait: 0, dock: d, plate: plate(), ticket: n, target: id, tp: p };
+  const vid = 'pv-' + (DMO.n++), d = fakeDock(N, 7), v = { id: vid, kind: 'inst', n: 50 + DMO.n, hl: 3.05, hw: 1.05, state: 'arriving', wait: 0, dock: d, plate: plate(), ticket: n, target: id, tp: p };
   v.path = dmoIn(d, true); v.path.splice(-3, 3, { x: d.x + (d.x < 0 ? -6 : 6), z: dmoCourt(N) + (d.x < 0 ? -3 : 3), sp: 6 }, { x: d.x, z: d.z, sp: 3, ev: 'dock' }); v.idx = 1; v.x = v.path[0].x; v.z = v.path[0].z; v.head = 0; VEH.push(v);
   obj(vid, { geo: vanGeo('#FFFFFF', '#2B333B', true), layer: 'log', on: false, kind: 'veh', texImg: brandTex(), tex: true });
   v.lbl = addLabel(`<span class="vanlbl">${escH(INST)} · OL-${n}</span>`, () => [v.x, 3.6, v.z], 'log', null); v.lbl.maxZoom = 320; log('info', `Ticket OL-${n}: técnico de ${INST} en camino a ${N.full}`, id); })(sendVan);
@@ -5577,7 +5577,7 @@ function cinePin(id, on) { const L = CINE.pins[id]; if (L) { rmLabel(L); delete 
     () => { const p = entPos(id); return p ? [p[0], p[1] + 2.2, p[2]] : [0, -999, 0]; }, 'red', id, 'pin'); }
 function cineEv(ev) { const d = DEV.find(x => x.cine) || DEV.find(x => x.id === 'AP-11') || DEV.find(x => x.type === 'ap'); if (!d) return;
   if (ev === 'caida' && d.status !== 'crit') { d.status = 'crit'; devObj(d); devTag(d); cinePin(d.id, true); }
-  if (ev === 'van') { if (d.status !== 'crit') cineEv('caida'); if (!VEH.some(v => v.kind === 'phitel' && v.state !== 'idle')) sendVan(d.id, 143); }
+  if (ev === 'van') { if (d.status !== 'crit') cineEv('caida'); if (!VEH.some(v => v.kind === 'inst' && v.state !== 'idle')) sendVan(d.id, 143); }
   if (ev === 'ok' && d.status !== 'ok') { d.status = 'ok'; devObj(d); devTag(d); cinePin(d.id, false); } }
 if (CINE.on) {
   addEventListener('message', e => { const m = e.data; if (!m || typeof m !== 'object') return;
@@ -5955,7 +5955,7 @@ window.__aMotor = () => { const P = [], sin = {}, r2 = v => Math.round(v * 100) 
       else if (k === 'edif' && (/cantina|comedor/i.test(q.name || '') || /-CANT/i.test(q.id || ''))) cantina(b, q);
       else if (k === 'edif') pon(q.id === 'EDI-01' ? { ...b, t: 'edificio', nombre: q.name || 'Oficinas', ancho: q.w || 36, fondo: q.d || 30, pisos: q.pisos || 2 } : q.pisos ? { ...b, t: 'modulo', ancho: q.w || 12, fondo: q.d || 6, pisos: q.pisos, color: q.osc ? '#3a3f44' : '#eef0f1' } : { ...b, t: 'galpon', estilo: 'logistico', ancho: q.w || 12, fondo: q.d || 6, alto: q.h || 8, andenes: 0, anexo: '', banda: false, aires: q.hvac || 0, cubierta: q.techo === 'solar' ? 'solar' : q.techo === 'sky' ? 'claraboyas' : 'lisa', color: q.col === 'hvac' ? '#C6CED5' : '#F4F6F7', techo: '#E4E9ED' });
       else if (k === 'casilla' || k === 'porteria') pon({ ...b, t: 'modulo', nombre: q.name || (k === 'porteria' ? 'Portería' : 'Casilla'), ancho: q.w || (k === 'porteria' ? 6 : 8.5), fondo: q.d || (k === 'porteria' ? 4 : 3.4), pisos: 1 });
-      else if (k === 'truck') pon({ ...b, t: 'camion', r: yaw }); else if (k === 'pickup' || k === 'car' || k === 'pickphitel') pon({ ...b, t: 'vehiculo', modelo: k === 'car' ? 'suv' : 'toro', r: yaw });
+      else if (k === 'truck') pon({ ...b, t: 'camion', r: yaw }); else if (k === 'pickup' || k === 'car' || k === 'pickinst') pon({ ...b, t: 'vehiculo', modelo: k === 'car' ? 'suv' : 'toro', r: yaw });
       else if (k === 'pila') pon({ ...b, t: 'monticulo', ancho: (q.r || 8) * 2, fondo: (q.r || 8) * 2, alto: q.h || 4 }); else if (k === 'tanque') pon({ ...b, t: 'tanque', radio: q.r || 6, alto: q.h || 10 });
       else if (k === 'cartel') pon({ ...b, t: 'cartel', texto: q.text || q.name || '' });
       else if (k === 'cinta') pon({ ...b, t: 'cinta', largo: q.L || 40, alto: q.h || 8 }); else if (k === 'rampa') pon({ ...b, t: 'rampa', ancho: q.w || 4.2, largo: q.L || 10, alto: q.h || 1.2 }); else if (k === 'escal') pon({ ...b, t: 'escalera', alto: q.h || 3.6, ancho: q.w || 1.1 });
