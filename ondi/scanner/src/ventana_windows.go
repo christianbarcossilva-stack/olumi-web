@@ -26,17 +26,30 @@ var (
 	pGetMessage, pTranslate, pDispatch, pDefWindowProc = u32.NewProc("GetMessageW"), u32.NewProc("TranslateMessage"), u32.NewProc("DispatchMessageW"), u32.NewProc("DefWindowProcW")
 )
 
+// uintptrescapes: los punteros que se pasan como número quedan vivos y en su lugar durante la llamada
+//
+//go:uintptrescapes
 func w32(d *syscall.LazyDLL, f string, a ...uintptr) uintptr {
 	r, _, _ := d.NewProc(f).Call(a...)
 	return r
 }
-func u16(s string) uintptr { p, _ := syscall.UTF16PtrFromString(s); return uintptr(unsafe.Pointer(p)) }
 
-// com llama al método i de un objeto COM (el primer campo del objeto es su tabla de métodos)
-func com(obj uintptr, i int, a ...uintptr) uintptr {
+var textos [][]uint16 // los textos que se le pasan a Windows quedan guardados (son pocos y cortos)
+
+func u16(s string) uintptr {
+	p, _ := syscall.UTF16FromString(s)
+	textos = append(textos, p)
+	return uintptr(unsafe.Pointer(&p[0]))
+}
+
+// com llama al método i de un objeto COM (el primer campo del objeto es su tabla de métodos) y devuelve su HRESULT
+// (32 bits: lo de arriba del registro no vale)
+//
+//go:uintptrescapes
+func com(obj uintptr, i int, a ...uintptr) uint32 {
 	vt := *(*uintptr)(unsafe.Pointer(obj))
 	r, _, _ := syscall.SyscallN(*(*uintptr)(unsafe.Pointer(vt + uintptr(i)*unsafe.Sizeof(vt))), append([]uintptr{obj}, a...)...)
-	return r
+	return uint32(r)
 }
 
 // el texto que devuelve WebView2 (se libera acá)
@@ -176,7 +189,7 @@ func ventanaPropia(u string) bool {
 	cache, _ := os.UserCacheDir() // %LOCALAPPDATA%: los datos de WebView2 no quedan al lado del .exe
 	listo := nuevoManejador(func(hr, env uintptr) uintptr {
 		iid := [16]byte{0x5e, 0x75, 0x6d, 0xb9, 0x19, 0x03, 0x92, 0x4e, 0xa2, 0x96, 0x23, 0x43, 0x6f, 0x46, 0xa1, 0xfc} // ICoreWebView2Environment
-		if hr != 0 || env == 0 || com(env, 0, uintptr(unsafe.Pointer(&iid[0])), uintptr(unsafe.Pointer(&entorno))) != 0 {
+		if uint32(hr) != 0 || env == 0 || com(env, 0, uintptr(unsafe.Pointer(&iid[0])), uintptr(unsafe.Pointer(&entorno))) != 0 {
 			fallar()
 			return 0
 		}
@@ -185,7 +198,7 @@ func ventanaPropia(u string) bool {
 		}
 		return 0
 	})
-	if r, _, _ := crear.Call(1, 0, u16(filepath.Join(cache, "OndiScanner", "WebView2")), 0, listo); r != 0 {
+	if r, _, _ := crear.Call(1, 0, u16(filepath.Join(cache, "OndiScanner", "WebView2")), 0, listo); uint32(r) != 0 {
 		fallar()
 	}
 	nativa.Store(true)
@@ -273,7 +286,7 @@ func controlador(v *vent) {
 		if ventanas[v.hwnd] != v {
 			return 0
 		}
-		if hr != 0 || c == 0 {
+		if uint32(hr) != 0 || c == 0 {
 			if v.hwnd == hwndPri {
 				fallar()
 			} else {

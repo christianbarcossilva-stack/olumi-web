@@ -155,6 +155,9 @@ final class Delegado: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavig
         w.load(URLRequest(url: u))
     }
 
+    // la ventana donde va un diálogo (la de esa página, o la principal)
+    func hoja(_ w: WKWebView?) -> NSWindow { w?.window ?? ventana }
+
     func windowWillClose(_ aviso: Notification) {
         if let v = aviso.object as? NSWindow, v != ventana { otras.removeAll { $0 == v } }
     }
@@ -169,7 +172,7 @@ final class Delegado: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavig
 
     func mostrarError(_ texto: String) {
         let a = NSAlert()
-        a.messageText = "Ondi Scanner no pudo arrancar"
+        a.messageText = "\(nombre) no pudo arrancar"
         a.informativeText = texto
         a.runModal()
         NSApp.terminate(nil)
@@ -367,7 +370,7 @@ final class Delegado: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavig
         } else if let nombre = d["guardar"] as? String, let texto = d["texto"] as? String {
             let p = NSSavePanel()
             p.nameFieldStringValue = nombre
-            p.beginSheetModal(for: m.webView?.window ?? ventana) { r in
+            p.beginSheetModal(for: hoja(m.webView)) { r in
                 if r == .OK, let u = p.url {
                     try? texto.data(using: .utf8)?.write(to: u)
                 }
@@ -407,13 +410,13 @@ final class Delegado: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavig
         let o = NSOpenPanel()
         o.allowsMultipleSelection = p.allowsMultipleSelection
         o.canChooseDirectories = false
-        o.beginSheetModal(for: w.window ?? ventana) { r in h(r == .OK ? o.urls : nil) }
+        o.beginSheetModal(for: hoja(w)) { r in h(r == .OK ? o.urls : nil) }
     }
 
     func webView(_ w: WKWebView, runJavaScriptAlertPanelWithMessage m: String, initiatedByFrame f: WKFrameInfo, completionHandler h: @escaping () -> Void) {
         let a = NSAlert()
         a.messageText = m
-        a.beginSheetModal(for: w.window ?? ventana) { _ in h() }
+        a.beginSheetModal(for: hoja(w)) { _ in h() }
     }
 
     func webView(_ w: WKWebView, runJavaScriptConfirmPanelWithMessage m: String, initiatedByFrame f: WKFrameInfo, completionHandler h: @escaping (Bool) -> Void) {
@@ -421,7 +424,7 @@ final class Delegado: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavig
         a.messageText = m
         a.addButton(withTitle: "Aceptar")
         a.addButton(withTitle: "Cancelar")
-        a.beginSheetModal(for: w.window ?? ventana) { r in h(r == .alertFirstButtonReturn) }
+        a.beginSheetModal(for: hoja(w)) { r in h(r == .alertFirstButtonReturn) }
     }
 
     // si el motor todavía no atendía, se reintenta
@@ -431,7 +434,9 @@ final class Delegado: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavig
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in self?.recargar() }
     }
 
-    func webViewWebContentProcessDidTerminate(_ w: WKWebView) { w == web ? recargar() : w.reload() }
+    func webViewWebContentProcessDidTerminate(_ w: WKWebView) {
+        if w == web { recargar() } else { w.reload() }
+    }
 }
 
 // lo que se baja desde la página va a donde la persona elige («Guardar como»)
@@ -443,7 +448,7 @@ extension Delegado: WKDownloadDelegate {
     func download(_ d: WKDownload, decideDestinationUsing r: URLResponse, suggestedFilename nombre: String, completionHandler h: @escaping (URL?) -> Void) {
         let p = NSSavePanel()
         p.nameFieldStringValue = nombre
-        p.beginSheetModal(for: d.webView?.window ?? ventana) { r in
+        p.beginSheetModal(for: hoja(d.webView)) { r in
             guard r == .OK, let u = p.url else { h(nil); return }
             try? FileManager.default.removeItem(at: u) // ya confirmó reemplazarlo
             h(u)
