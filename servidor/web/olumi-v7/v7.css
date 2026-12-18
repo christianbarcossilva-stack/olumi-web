@@ -177,3 +177,6 @@ html.js .finc[data-a="solo"].vio .marca .pto{transform:none;animation:latef 2.6s
   .mini .bar i{width:var(--w,63%)!important}.pin b,.pin::before,.pin::after{transition:none!important}.fund{display:none}}
 @media (min-width:861px){.iph{--w:min(286px,34svh)}}
 @media (max-width:1420px){.tkt{right:-16px}}
+
+/* (18/12) de noche, la maqueta y su foto levantan los negros hasta el gris del fondo (contraste .88 y brillo 1,12): en un monitor común ya no se pierden en negro. Christian: «se ve oscura de más, depende mucho del monitor» */
+html.n .cine .bg iframe,html.n .cine .bg .fund,html.n .cine.sin3d .bg::before{filter:contrast(.88) brightness(1.12) saturate(1.05)}

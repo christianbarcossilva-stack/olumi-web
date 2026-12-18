@@ -20,13 +20,13 @@
 <style>
 /* Olumi web v6 (pública desde el 23/11; vista previa del 22/11): la identidad de la app (negro, vidrio y el naranja del punto del logo; un solo movimiento), la historia sobre el
    motor común, el CRM nuevo y la seguridad contada al bajar. La primera vez arranca de noche (Christian 23/11); si alguien elige día arriba a la derecha, queda guardado en su equipo (localStorage olumi.web.tema; el unity.tema viejo se descarta, así todos arrancan de noche una vez). En día, las capturas pasan a sus versiones claras (img/*-claro.webp). */
-:root{--bg:#E3E6EA;--ink:#111215;--ink2:rgba(17,18,21,.64);--ink3:rgba(17,18,21,.42);--line:rgba(17,18,21,.09);--line2:rgba(17,18,21,.16);
+:root{--bg:#E3E6EA;--ink:#111215;--ink2:rgba(17,18,21,.72);--ink3:rgba(17,18,21,.64);--line:rgba(17,18,21,.09);--line2:rgba(17,18,21,.16);
   --glass:rgba(255,255,255,.58);--glass2:rgba(255,255,255,.78);--hi:rgba(255,255,255,.9);--sh:0 1px 0 rgba(255,255,255,.7) inset,0 24px 60px -28px rgba(20,24,32,.35);
   --acc:#FF7A1A;--graf:#1E1F23;--acc-ink:#9E3706;--ok:#1f9d55;--red:#d92d20;--amb:#b26b00;
   --f:-apple-system,BlinkMacSystemFont,"SF Pro Display","Hanken Grotesk",system-ui,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,monospace;
   --e:cubic-bezier(.22,1,.36,1);--r:20px;color-scheme:light}
-html.n{--bg:#030304;--ink:#F4F5F7;--ink2:rgba(235,235,245,.66);--ink3:rgba(235,235,245,.4);--line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.17);
-  --glass:rgba(30,31,36,.52);--glass2:rgba(44,45,52,.7);--hi:rgba(255,255,255,.14);--sh:0 1px 0 rgba(255,255,255,.08) inset,0 30px 70px -30px rgba(0,0,0,.85);
+html.n{--bg:#111215;--ink:#F4F5F7;--ink2:rgba(235,235,245,.76);--ink3:rgba(235,235,245,.6);--line:rgba(255,255,255,.12);--line2:rgba(255,255,255,.2);
+  --glass:rgba(44,46,53,.58);--glass2:rgba(58,60,68,.72);--hi:rgba(255,255,255,.14);--sh:0 1px 0 rgba(255,255,255,.08) inset,0 30px 70px -30px rgba(0,0,0,.85);
   --acc-ink:#FFB582;--ok:#30d158;--red:#ff453a;--amb:#ffb340;color-scheme:dark}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
@@ -75,7 +75,7 @@ section{padding:clamp(80px,11vw,150px) 0}
 .tabs a,.logo{white-space:nowrap}
 /* ---------- la historia sobre el motor común ---------- */
 .cine{position:relative;padding:0}
-.cine .bg{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;z-index:0;background:radial-gradient(80% 70% at 65% 40%,#2a2b31,#0b0b0d)}
+.cine .bg{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;z-index:0;background:radial-gradient(80% 70% at 65% 40%,#34353c,#111215)}
 html:not(.n) .cine .bg{background:radial-gradient(80% 70% at 65% 40%,#f4f5f7,#cfd4da)}
 .cine .bg iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;opacity:0;transition:opacity 1.4s var(--e)}
 .cine.ready .bg iframe{opacity:1}
@@ -121,7 +121,7 @@ html:not(.n) .cine .bg{background:radial-gradient(80% 70% at 65% 40%,#f4f5f7,#cf
 .tkt .row{display:flex;gap:10px;align-items:center;font-size:12.5px;color:var(--ink2)}.tkt .row img{width:26px;height:26px;border-radius:7px}
 .tkt b{display:block;font:600 16.5px/1.25 var(--f);margin:12px 0 6px;letter-spacing:-.02em}
 .tkt .meta{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--ink2);flex-wrap:wrap}
-.pchip{font:700 11.5px/1 var(--f);padding:5px 8px;border-radius:8px;background:var(--red);color:#fff}
+.pchip{font:700 11.5px/1 var(--f);padding:5px 8px;border-radius:8px;background:var(--red);color:#fff}html.n .pchip{background:#d92d20}
 .lock{flex:1;background:radial-gradient(120% 80% at 30% 0%,#3b3f4a 0%,#1a1c22 55%,#07080a 100%);display:flex;flex-direction:column;align-items:center;padding:6px 12px 20px}
 .lock .day{font:500 15px var(--f);color:rgba(255,255,255,.8);margin-top:18px}.lock .hr{font:300 78px/1 var(--f);letter-spacing:-.04em;color:#fff;margin:2px 0 26px}
 .nt{width:100%;background:rgba(60,62,70,.62);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-radius:20px;padding:11px 13px;margin-top:8px;display:flex;gap:10px;opacity:0;transform:translateY(-10px) scale(.96);transition:opacity .52s var(--e),transform .52s var(--e)}
@@ -155,7 +155,7 @@ html:not(.n) .cine .bg{background:radial-gradient(80% 70% at 65% 40%,#f4f5f7,#cf
 /* modo día: las pantallas de ejemplo también en claro (Christian 23/11: «si no queda raro»); el teléfono pasa a plateado */
 html:not(.n) .iph{background:linear-gradient(145deg,#d9dadf,#b9bbc2 40%,#cfd1d6);box-shadow:0 0 0 1.5px #a9abb2,0 40px 80px -30px rgba(20,24,32,.45)}
 html:not(.n) .iph .scr{background:#fff;color:#111215}
-html:not(.n) .wa-h{background:#f0f2f5}html:not(.n) .wa-h .av{background:#dfe5e7;color:#54656f}html:not(.n) .wa-h small{color:#667781}
+html:not(.n) .wa-h{background:#f0f2f5}html:not(.n) .wa-h .av{background:#dfe5e7;color:#54656f}html:not(.n) .wa-h small{color:#54656f}
 html:not(.n) .wa-b{background:#efeae2 radial-gradient(rgba(0,0,0,.04) 1px,transparent 1.2px) 0 0/14px 14px}
 html:not(.n) .bub{color:#111b21;box-shadow:0 1px .5px rgba(11,20,26,.13)}html:not(.n) .bub small{color:#667781}
 html:not(.n) .bub.in{background:#fff}html:not(.n) .bub.out{background:#d9fdd3}
@@ -163,9 +163,9 @@ html:not(.n) .wa-f{background:#f0f2f5}html:not(.n) .wa-f span{background:#fff}
 html:not(.n) .lock{background:radial-gradient(120% 80% at 30% 0%,#f4f6fa 0%,#d6dbe4 55%,#b8c0cc 100%)}
 html:not(.n) .lock .day{color:rgba(17,18,21,.7)}html:not(.n) .lock .hr{color:#111215}
 html:not(.n) .nt{background:rgba(255,255,255,.66);box-shadow:0 6px 20px -10px rgba(20,24,32,.3)}html:not(.n) .nt .h{color:rgba(17,18,21,.5)}html:not(.n) .nt span{color:rgba(17,18,21,.75)}
-html:not(.n) .rep{background:#f2f3f5!important}html:not(.n) .rep .cli{color:rgba(17,18,21,.55)}
-html:not(.n) .rep .c{background:#fff;box-shadow:0 1px 2px rgba(20,24,32,.06)}html:not(.n) .rep .c small{color:rgba(17,18,21,.5)}
-html:not(.n) .rep .sig svg{stroke:#111215}html:not(.n) .rep .ok{color:#1f9d55}html:not(.n) .rep .ok i{background:#1f9d55}
+html:not(.n) .rep{background:#f2f3f5!important}html:not(.n) .rep .cli{color:rgba(17,18,21,.68)}
+html:not(.n) .rep .c{background:#fff;box-shadow:0 1px 2px rgba(20,24,32,.06)}html:not(.n) .rep .c small{color:rgba(17,18,21,.66)}
+html:not(.n) .rep .sig svg{stroke:#111215}html:not(.n) .rep .ok{color:#157a42}html:not(.n) .rep .ok i{background:#1f9d55}
 html:not(.n) .ph{background:#c9ccd3;border-color:rgba(17,18,21,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 30px 70px -24px rgba(20,24,32,.35)}html:not(.n) .ph img{background:#eef0f3}
 html:not(.n) .crm .big img{box-shadow:0 20px 50px -24px rgba(20,24,32,.35)}
 /* ---------- el CRM ---------- */
@@ -183,7 +183,14 @@ html:not(.n) .crm .big img{box-shadow:0 20px 50px -24px rgba(20,24,32,.35)}
 .nuevo .nv img{width:100%;height:auto;aspect-ratio:auto;border-radius:12px;display:block;box-shadow:0 18px 44px -26px rgba(0,0,0,.6)}
 .nuevo .nv h3{font-size:clamp(19px,1.7vw,23px);letter-spacing:-.02em;margin:0}
 .nuevo .nv p{color:var(--ink2);margin:8px 0 0;font-size:15.5px;line-height:1.5}
-@media (max-width:860px){.nuevo .nv{grid-template-columns:1fr}}
+.nuevo .nv-sub{font-size:clamp(22px,2.2vw,30px);letter-spacing:-.03em;margin:clamp(40px,5vw,64px) 0 18px}
+.nuevo .nv2{grid-template-columns:minmax(0,.72fr) minmax(0,1fr) minmax(0,1fr)}
+.nuevo .nv2 .alto{grid-row:span 2}.nuevo .nv2 .ancho{grid-column:span 2;flex-direction:row;align-items:center}
+.nuevo .nv2 .ancho img{flex:1.3 1 0;min-width:0}.nuevo .nv2 .ancho>div{flex:1 1 0}
+.nuevo .nv-prueba{margin:22px 0 0;color:var(--ink2);font-size:15px;line-height:1.5;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.nuevo .nv-chip{font:600 12px/1 var(--f);letter-spacing:.02em;padding:6px 10px;border-radius:999px;background:color-mix(in srgb,var(--amb) 18%,transparent);color:var(--ink);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--amb) 45%,transparent)}
+@media (max-width:1100px){.nuevo .nv2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.nuevo .nv2 .ancho{flex-direction:column;align-items:stretch}}
+@media (max-width:860px){.nuevo .nv,.nuevo .nv2{grid-template-columns:1fr}.nuevo .nv2 .alto,.nuevo .nv2 .ancho{grid-row:auto;grid-column:auto}.nuevo .nv2 .alto img{max-width:360px;margin:0 auto}}
 .rec{font:700 10.5px/1 var(--f);letter-spacing:.05em;text-transform:uppercase;color:var(--acc-ink);border:1px solid color-mix(in srgb,var(--acc) 45%,transparent);border-radius:999px;padding:4px 8px}
 @media (max-width:980px){.crm .grid{grid-template-columns:1fr 1fr}.crm .big{grid-template-columns:1fr}}
 @media (max-width:640px){.crm .grid{grid-template-columns:1fr}}
@@ -520,8 +527,8 @@ footer{padding:70px 0 calc(40px + env(safe-area-inset-bottom,0px));border-top:1p
 </div></section>
 
 <section id="nuevo" class="nuevo"><div class="wrap">
-  <div class="head"><p class="kick"><i></i>Lo nuevo</p><h2>Lo último que sumamos.<span class="two">Ya se puede probar en la beta.</span></h2>
-    <p class="lede">Pensado para un equipo que vende y cotiza todos los días. Está en la beta de Olumi, para probarlo antes de que pase a la app de todos.</p></div>
+  <div class="head"><p class="kick"><i></i>Lo nuevo</p><h2>Lo último que sumamos.<span class="two">Ya está en la app.</span></h2>
+    <p class="lede">Llegó a todas las empresas el 17 de diciembre, con Olumi 1.61 y 1.62. Primero, para el equipo que vende y cotiza todos los días.</p></div>
   <div class="nv" data-a>
     <article class="gl"><img src="/olumi/img/nuevo-opciones.webp" data-claro="/olumi/img/nuevo-opciones-claro.webp" width="930" height="540" loading="lazy" decoding="async" alt="Un presupuesto con tres opciones del mismo trabajo, Buena, Mejor y Óptima, cada una con su total y la recomendada marcada">
       <div><h3>Presupuesto con opciones</h3><p>El mismo trabajo de dos o tres maneras (Buena, Mejor, Óptima), cada una con su total y una recomendada. El cliente las ve una al lado de la otra en su portal, y salen en el PDF y en el WhatsApp.</p></div></article>
@@ -532,6 +539,18 @@ footer{padding:70px 0 calc(40px + env(safe-area-inset-bottom,0px));border-top:1p
     <article class="gl"><img src="/olumi/img/nuevo-resumen.webp" data-claro="/olumi/img/nuevo-resumen-claro.webp" width="960" height="473" loading="lazy" decoding="async" alt="Resumen de ventas: lo ganado en el mes en grande, la línea de los últimos meses, el anillo de la meta y cada vendedor">
       <div><h3>Resumen de ventas con meta</h3><p>Lo ganado en el mes en grande, contra el mes anterior y los últimos doce. El anillo de la meta con lo que falta y el pronóstico, y cada vendedor con lo suyo.</p></div></article>
   </div>
+  <h3 class="nv-sub" data-a>Y para la operación, de punta a punta.</h3>
+  <div class="nv nv2" data-a>
+    <article class="gl alto"><img src="/olumi/img/nuevo-midia.webp" data-claro="/olumi/img/nuevo-midia-claro.webp" width="780" height="1274" loading="lazy" decoding="async" alt="Mi día del técnico en el celular: en qué está, sus dos visitas de hoy y la ruta con las paradas en orden, lista para abrir en el mapa">
+      <div><h3>El día del técnico, en orden</h3><p>Mi día trae la ruta con las paradas en orden y la abre en el mapa. El técnico avisa «Voy en camino», marca la llegada y el fin, y en la oficina En vivo muestra quién está trabajando ahora. Lo mismo para las empresas tercerizadas: aceptan el trabajo, marcan llegada y fin con foto y GPS, y mandan su parte diario.</p></div></article>
+    <article class="gl"><img src="/olumi/img/nuevo-listas.webp" data-claro="/olumi/img/nuevo-listas-claro.webp" width="960" height="867" loading="lazy" decoding="async" alt="El editor de la lista de control de cámaras: nueve controles, cada uno con su foto de antes o de después, lo que pide y si es obligatorio">
+      <div><h3>Listas de control por tipo de trabajo</h3><p>Vienen armadas para cámaras, fibra, cableado, control de acceso, alarma, mantenimiento y reclamos, y se ajustan en Catálogo. Cada control puede pedir una foto de antes o de después, o una medida; los obligatorios no dejan cerrar la visita.</p></div></article>
+    <article class="gl"><img src="/olumi/img/nuevo-informe.webp" data-claro="/olumi/img/nuevo-informe-claro.webp" width="960" height="777" loading="lazy" decoding="async" alt="El informe del servicio, para el cliente o de uso interno, con lo que lleva y los botones Descargar PDF, WhatsApp y Correo">
+      <div><h3>Informes en PDF, para el cliente o internos</h3><p>De servicio, de obra o de reclamo, con la cronología, la lista de control, las fotos de antes y después y la firma. La versión del cliente sale sin costos ni notas internas. En Reportes › Operación, los plazos cumplidos por técnico, cuadrilla o tercerizada.</p></div></article>
+    <article class="gl ancho"><img src="/olumi/img/nuevo-senal.webp" data-claro="/olumi/img/nuevo-senal-claro.webp" width="960" height="435" loading="lazy" decoding="async" alt="Arriba del Panel, la etiqueta chica «Sin señal: lo que cargues queda en el equipo»">
+      <div><h3>Sigue trabajando sin señal</h3><p>En un sótano, un galpón o una obra, lo que se carga queda en el equipo y sube solo cuando vuelve la conexión. Una etiqueta chica avisa que no hay señal, sin un cartel que tape la pantalla.</p></div></article>
+  </div>
+  <p class="nv-prueba" data-a><span class="nv-chip">En prueba</span>Lo que viene después: los equipos de cada cliente con su garantía, el cobro con Mercado Pago desde el portal, la ruta con los minutos de manejo y el cierre de sesión por inactividad.</p>
 </div></section>
 
 <section id="seguridad" class="seg" aria-label="Seguridad"><div class="wrap">

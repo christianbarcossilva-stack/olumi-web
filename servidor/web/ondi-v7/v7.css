@@ -132,3 +132,6 @@ html.js .fin .finc[data-a="solo"].vio .marca .pto{transform:none}
   html.js [data-a]>*,html.js [data-a="solo"],html.js .tapa h1 .ln,.baja,.ch .cifras>div{opacity:1!important;transform:none!important;clip-path:none!important}
   html.js .fin .finc[data-a="solo"] .marca .h{stroke-dashoffset:0!important}html.js .fin .finc[data-a="solo"] .marca .pto{transform:none!important}
   .pin b,.pin::before,.pin::after{transition:none!important}.fund{display:none}}
+
+/* (18/12) de noche, la maqueta y su foto levantan los negros hasta el gris del fondo (contraste .88 y brillo 1,12). Christian: «se ve oscura de más, depende mucho del monitor» */
+:root[data-tema=noche] .cine .bg iframe,:root[data-tema=noche] .cine .bg .fund,:root[data-tema=noche] .cine.sin3d .bg::before{filter:contrast(.88) brightness(1.12) saturate(1.05)}

@@ -101,3 +101,8 @@ Christian (17/12 18:40): «quiero que la parte de descargas mejore en todas y qu
 - **Para pasarlo a público** (con el «sí» de Christian): en `construir.py` sacar el `if previa:` de las dos líneas de `bajar` (que queden siempre) y armar la pública.
 
 - 17/12 20:19: la patchera de las descargas y la hoja de después de bajar (`data-despues="1700"`) pasaron a la pública con el «sí» de Christian.
+
+## Menos oscura y lo que llegó a la app (18/12)
+- **Noche:** fondos un escalón más claros (`--et` #1A1D21, `--pap` #262B30), grises de texto AA (`--ti2` #B9C1C7, `--ti3` #A7AFB5) y azul de texto `#4A86FF`. Los botones usan `--azb` (`#2E6AEF` de noche): el blanco encima llega a AA (con #3B7BFF era 3,8). La placa de descargas usa `data-acento="var(--azb,var(--az))"`.
+  La maqueta y su foto de noche llevan `filter:contrast(.88) brightness(1.12) saturate(1.05)` (en `v7.css`). De día `--ti3` #636C72 y el texto que pasa sobre la maqueta es más oscuro.
+- **#llego** «Lo último que llegó a Ondi» (oficial desde el 16/12, antes de #nuevo «para probar»): Escaneo de red, Cámaras y Wifi con sus capturas (`img/herr-*.webp`, sacadas de las de las páginas de Ondi Scanner, Cámaras y Wifi, con datos de ejemplo) y tres líneas: relevamiento de conexiones y energía, la maqueta entre varios y los cables en 3D. `construir.py` cuenta 8 cabeceras.

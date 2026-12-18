@@ -23,7 +23,7 @@ rep('</style>', css + '\n</style>')
 # la historia
 a = s.index('<section class="cine" id="cine"'); b = s.index('<section class="bloque" id="conexiones">'); s = s[:a] + rd('historia.html').strip() + '\n\n' + s[b:]
 # lo que aterriza
-s, n = re.subn(r'<div class="cab">', '<div class="cab" data-a>', s); assert n == 7, n   # 7 desde el 16/12 (lo nuevo)
+s, n = re.subn(r'<div class="cab">', '<div class="cab" data-a>', s); assert n == 8, n   # 8 desde el 18/12 (lo que llegó y lo nuevo)
 rep('<div class="rackvivo" id="rackvivo"></div>', '<div class="rackvivo" id="rackvivo" data-a="solo"></div>')
 rep('<ul class="func">', '<ul class="func" data-a>')
 rep('<div class="planes">', '<div class="planes" data-a>')
