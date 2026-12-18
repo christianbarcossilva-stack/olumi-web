@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="es-UY">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Unity Tech · Tecnología propia, hecha en Uruguay</title>
+<meta name="description" content="Unity Tech es una empresa uruguaya de software: motor 3D propio, automatización, agentes con inteligencia artificial y servidor propio. Olumi, Ondi y Kliva son la prueba.">
+<link rel="icon" href="marca.svg" type="image/svg+xml">
+<meta name="theme-color" content="#050608">
+<!-- letras: Saira (títulos, OFL, ancho fijo 115) y IBM Plex Mono (lecturas técnicas), servidas desde /letras/ -->
+<link rel="preload" href="/letras/saira-ancha.woff2?v=1" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/letras/ibm-plex-mono-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="img/t0.webp?v=1" as="image" media="(min-width:861px)" fetchpriority="high">
+<link rel="preload" href="img/t0-m.webp?v=1" as="image" media="(max-width:860px)" fetchpriority="high">
+<style>
+@font-face{font-family:"Saira UT";font-weight:400 700;font-display:swap;src:url(/letras/saira-ancha.woff2?v=1) format("woff2")}
+@font-face{font-family:"Saira UT fb";src:local("Arial"),local("Helvetica Neue"),local("Liberation Sans");size-adjust:105.5%;ascent-override:107.6%;descent-override:41.6%;line-gap-override:0%}   /* mientras llega Saira: mismo ancho, así el título no cambia de renglones */
+@font-face{font-family:"Plex Mono UT";font-weight:500;font-display:swap;src:url(/letras/ibm-plex-mono-500.woff2) format("woff2")}
+:root{--negro:#050608;--grafito:#1E1F23;--platino:#E7E9EC;--plata:#9EA4AD;--tenue:#6C727B;--linea:rgba(231,233,236,.13);--linea2:rgba(231,233,236,.26);--senal:#D4F25C;
+  --olumi:#FF7A1A;--ondi:#0B5FFF;--ondi-t:#5B93FF;--kliva:#9D7CFF;--girvo:#1FD1B2;
+  --ft:"Saira UT","Saira UT fb",system-ui,sans-serif;--fm:"Plex Mono UT",ui-monospace,"SF Mono",Menlo,monospace;--fb:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,Roboto,sans-serif;
+  --ease:cubic-bezier(.2,.7,.1,1);--ancho:1240px;--pad:clamp(20px,4vw,48px)}
+*{box-sizing:border-box}
+html{background:var(--negro);color:var(--platino);-webkit-text-size-adjust:100%;scroll-padding-top:72px}
+body{margin:0;font:400 17px/1.55 var(--fb);overflow-x:clip}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--senal);outline-offset:3px;border-radius:4px}
+img,svg{display:block}
+.mono{font:500 11.5px/1.4 var(--fm);letter-spacing:.08em;text-transform:uppercase}
+h1,h2,h3{font-family:var(--ft);font-weight:600;letter-spacing:-.01em;margin:0;text-wrap:balance}
+p{margin:0;text-wrap:pretty}
+.wrap{max-width:var(--ancho);margin:0 auto;padding:0 var(--pad)}
+.vprev{position:fixed;z-index:60;left:50%;bottom:16px;transform:translateX(-50%);margin:0;padding:7px 13px;border-radius:999px;background:rgba(212,242,92,.14);border:1px solid rgba(212,242,92,.45);color:var(--senal);font:500 11px/1 var(--fm);letter-spacing:.08em;text-transform:uppercase;pointer-events:none;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);white-space:nowrap}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* barra */
+.barra{position:fixed;inset:0 0 auto;z-index:40;transition:background .4s,border-color .4s;border-bottom:1px solid transparent;padding-top:env(safe-area-inset-top,0px)}
+.barra.sc{background:rgba(5,6,8,.72);border-color:var(--linea);-webkit-backdrop-filter:saturate(1.4) blur(18px);backdrop-filter:saturate(1.4) blur(18px)}
+.barra .wrap{max-width:none;display:flex;align-items:center;gap:28px;height:64px}
+.logo{display:flex;align-items:center;gap:12px;text-decoration:none;font:600 15px/1 var(--ft);letter-spacing:.14em;text-transform:uppercase}
+.logo svg{width:30px;height:30px}
+.barra nav{display:flex;gap:24px;margin-left:auto}
+.barra nav a{font:500 11.5px/1 var(--fm);letter-spacing:.09em;text-transform:uppercase;text-decoration:none;color:var(--plata);padding:8px 0}
+.barra nav a:hover{color:var(--platino)}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 20px;border-radius:10px;font:600 15px/1 var(--fb);text-decoration:none;border:1px solid var(--linea2);color:var(--platino);background:rgba(255,255,255,.04);cursor:pointer;transition:background .25s,border-color .25s,transform .25s var(--ease)}
+.btn:hover{background:rgba(255,255,255,.09);border-color:rgba(231,233,236,.4)}
+.btn.pri{background:var(--platino);color:var(--negro);border-color:var(--platino)}
+.btn.pri:hover{background:#fff}
+.btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.barra .btn{min-height:38px;padding:0 15px;font-size:14px}
+@media (max-width:980px){.barra nav{display:none}.barra .btn{margin-left:auto}}
+
+/* el viaje: el motor queda fijo atrás y las paradas pasan por delante */
+.viaje{position:relative}
+.esc{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#07080b;contain:strict}
+.esc .foto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .9s var(--ease)}
+.esc .foto.on{opacity:1}
+.esc iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity 1.4s var(--ease);pointer-events:none}
+.esc.vivo iframe{opacity:1}
+.esc.toca iframe{pointer-events:auto;cursor:grab}
+.esc::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(5,6,8,.86) 0%,rgba(5,6,8,.55) 30%,rgba(5,6,8,0) 58%),linear-gradient(180deg,rgba(5,6,8,.6),rgba(5,6,8,0) 18%,rgba(5,6,8,0) 72%,rgba(5,6,8,.85));transition:opacity .8s}
+.esc.cenital::after{background:radial-gradient(ellipse at 50% 50%,rgba(5,6,8,.5),rgba(5,6,8,.82) 80%)}
+/* lectura técnica sobre la escena: esquinas, grilla, escala, norte */
+.hud{position:absolute;inset:0;pointer-events:none;z-index:2}
+.hud .esq{position:absolute;width:22px;height:22px;border:1px solid var(--linea2)}
+.hud .esq.a{top:84px;left:20px;border-right:0;border-bottom:0}.hud .esq.b{top:84px;right:20px;border-left:0;border-bottom:0}
+.hud .esq.c{bottom:20px;left:20px;border-right:0;border-top:0}.hud .esq.d{bottom:20px;right:20px;border-left:0;border-top:0}
+.hud .grilla{position:absolute;inset:0;background-image:linear-gradient(var(--linea) 1px,transparent 1px),linear-gradient(90deg,var(--linea) 1px,transparent 1px);background-size:80px 80px;opacity:0;transition:opacity 1s;mask-image:radial-gradient(ellipse at center,#000 20%,transparent 75%);-webkit-mask-image:radial-gradient(ellipse at center,#000 20%,transparent 75%)}
+.esc.cenital .hud .grilla{opacity:.55}
+.pie{position:absolute;left:40px;right:40px;bottom:30px;display:flex;align-items:center;gap:22px;color:var(--plata)}
+.escala{display:flex;align-items:center;gap:10px}
+.escala i{display:block;height:7px;width:80px;border:1px solid var(--plata);border-top:0;transition:width .3s}
+.norte{width:26px;height:26px;transition:transform .2s linear}
+.coord{margin-left:auto;min-width:400px;text-align:right;color:var(--tenue)}
+#escalaT{min-width:3.5em}
+/* etiquetas sobre las piezas (se ubican con la cámara del motor) */
+.marcas{position:absolute;inset:0;pointer-events:none;z-index:1}
+.mk{position:absolute;left:0;top:0;width:30px;height:22px;opacity:0;transition:opacity .5s;will-change:transform}
+.mk.on.pos{opacity:1}
+.mk svg{position:absolute;inset:0;width:30px;height:22px;overflow:visible}
+.mk svg path{stroke:var(--c,var(--platino));stroke-width:1;fill:none;opacity:.7}
+.mk i{position:absolute;left:-4.5px;top:17.5px;width:9px;height:9px;border-radius:50%;border:1.5px solid var(--c,var(--platino));background:rgba(5,6,8,.6)}
+.mk b{position:absolute;left:30px;top:-7px;font:500 10.5px/1 var(--fm);letter-spacing:.07em;text-transform:uppercase;white-space:nowrap;padding:5px 8px;border:1px solid rgba(231,233,236,.2);background:rgba(5,6,8,.66);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:var(--platino);border-radius:3px}
+.mk b em{font-style:normal;color:var(--c,var(--senal));margin-left:8px}
+.mk.izq svg{transform:scaleX(-1)}.mk.izq i{left:25.5px}.mk.izq b{left:auto;right:30px}
+.mk.mal{--c:#FF5A52}.mk.mal i{animation:late 1s infinite}
+@keyframes late{50%{box-shadow:0 0 0 7px rgba(255,90,82,.0),0 0 0 3px rgba(255,90,82,.5)}}
+.flujos{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;opacity:0;transition:opacity .6s}
+.flujos.on{opacity:1}
+.flujos path{fill:none;stroke:var(--girvo);stroke-width:1.6;stroke-linecap:round}
+.flujos .base{opacity:.28;stroke-dasharray:3 5}
+.flujos .va{stroke-dasharray:2 22;animation:corre 1.6s linear infinite;stroke-width:3}
+.flujos circle{fill:var(--negro);stroke:var(--girvo);stroke-width:1.6}
+@keyframes corre{to{stroke-dashoffset:-24}}
+/* panel de lectura del motor */
+.lect{position:absolute;z-index:3;top:96px;right:40px;width:268px;padding:16px 18px 14px;border:1px solid var(--linea2);border-radius:12px;background:rgba(8,9,12,.62);-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3);transition:opacity .5s,transform .6s var(--ease)}
+.lect.fuera{opacity:0;transform:translateY(-10px);pointer-events:none}
+.lect header{display:flex;align-items:center;gap:8px;color:var(--plata);margin-bottom:12px}
+.lect header .dot{width:7px;height:7px;border-radius:50%;background:var(--tenue)}
+.esc.vivo .lect header .dot{background:var(--senal);box-shadow:0 0 0 0 rgba(212,242,92,.5);animation:pulso 2s infinite}
+@keyframes pulso{70%{box-shadow:0 0 0 7px rgba(212,242,92,0)}}
+.lect dl{display:grid;grid-template-columns:1fr auto;gap:7px 12px;margin:0}
+.lect dt{color:var(--tenue)}
+.lect dd{margin:0;min-width:10ch;text-align:right;color:var(--platino);font-variant-numeric:tabular-nums}
+.lect .sel{margin-top:12px;padding-top:12px;border-top:1px solid var(--linea);color:var(--plata);min-height:2.8em}
+.lect .sel b{color:var(--platino);font-weight:500;display:block}
+.ctrl{position:absolute;z-index:3;right:40px;bottom:72px;display:flex;flex-direction:column;align-items:flex-end;gap:10px;transition:opacity .5s}
+.ctrl.fuera{opacity:0;pointer-events:none}
+.seg{display:flex;padding:3px;border:1px solid var(--linea2);border-radius:10px;background:rgba(8,9,12,.62);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.seg button{all:unset;cursor:pointer;padding:9px 12px;border-radius:7px;color:var(--plata);font:500 11px/1 var(--fm);letter-spacing:.07em;text-transform:uppercase;display:flex;align-items:center;gap:7px}
+.seg button svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.seg button:hover{color:var(--platino)}
+.seg button[aria-pressed=true]{background:rgba(231,233,236,.13);color:var(--platino)}
+.seg button:focus-visible{outline:2px solid var(--senal);outline-offset:1px}
+.ver3d{display:none}
+.carga{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);display:none;align-items:center;gap:10px;color:var(--plata)}
+.esc.arma .carga{display:flex}
+.carga i{width:120px;height:2px;background:var(--linea);position:relative;overflow:hidden}
+.carga i::after{content:"";position:absolute;inset:0;width:35%;background:var(--senal);animation:barre 1.1s var(--ease) infinite}
+@keyframes barre{from{transform:translateX(-100%)}to{transform:translateX(300%)}}
+
+.paradas{position:relative;z-index:4;margin-top:-100vh;margin-top:-100svh;pointer-events:none}
+.cap{min-height:100vh;min-height:100svh;display:flex;align-items:center;padding:110px 0 120px}
+.cap>.wrap{width:100%;max-width:none;padding-left:clamp(24px,6vw,96px)}
+.txt{max-width:500px;pointer-events:auto}
+.cap .k{display:flex;align-items:center;gap:12px;color:var(--plata);margin-bottom:22px}
+.cap .k b{color:var(--senal);font-weight:500;white-space:nowrap}
+.cap .k::after{content:"";height:1px;width:56px;background:var(--linea2)}
+.cap h2{font-size:clamp(34px,4.2vw,58px);line-height:1.02;margin-bottom:20px}
+.cap p{color:#C3C7CD;font-size:18px;max-width:30em}
+.cap p+p{margin-top:14px}
+.cap .esp{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px;padding:0;list-style:none}
+.cap .esp li{padding:7px 11px;border:1px solid var(--linea2);border-radius:6px;color:var(--plata);background:rgba(5,6,8,.4)}
+.cap .nota{display:inline-flex;align-items:center;gap:8px;margin-top:20px;color:var(--plata)}
+.cap .nota::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c,var(--senal))}
+
+/* portada */
+.cap.portada{align-items:flex-end;padding-bottom:clamp(90px,13vh,150px)}
+.portada .txt{max-width:680px}
+.portada h1{font-size:clamp(40px,3.9vw,60px);line-height:1.02;letter-spacing:-.02em;margin-bottom:24px}
+.portada h1 .b{color:var(--plata);font-weight:500}
+@media (min-width:861px){.portada h1 span{display:block;white-space:nowrap}}   /* renglones fijos: mientras llega la letra el título no cambia de alto (CLS 0) */
+.gancho{display:flex;gap:14px;align-items:flex-start;padding:14px 16px;border-left:2px solid var(--senal);background:linear-gradient(90deg,rgba(212,242,92,.08),rgba(212,242,92,0));max-width:30em;margin-bottom:26px}
+.gancho p{color:var(--platino);font-size:17px}
+.gancho small{display:block;color:var(--plata);margin-top:4px;min-height:2.8em}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+/* en qué creemos: centrado, sobre el plano */
+.cap.cree{justify-content:center;text-align:center}
+.cap.cree .wrap{padding:0 var(--pad);max-width:1060px}
+.cap.cree .txt{max-width:none}
+.cap.cree .k{justify-content:center}.cap.cree .k::before{content:"";height:1px;width:56px;background:var(--linea2)}
+.cap.cree h2{font-size:clamp(30px,3.9vw,54px);font-weight:500;line-height:1.12}
+.cap.cree h2 b{font-weight:600;color:#fff}
+.pilares{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;margin-top:44px;background:var(--linea);border:1px solid var(--linea);border-radius:12px;overflow:hidden;text-align:left}
+.pilares div{padding:22px 22px 24px;background:rgba(5,6,8,.78)}
+.pilares .mono{color:var(--senal);margin-bottom:10px}
+.pilares h3{font-size:19px;margin-bottom:8px}
+.pilares p{font-size:15px;color:var(--plata)}
+/* registro de eventos (tiempo real) y diálogo (agentes) */
+.reg{margin-top:24px;border:1px solid var(--linea2);border-radius:10px;background:rgba(5,6,8,.66);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);padding:12px 14px;font:500 11.5px/1.75 var(--fm);color:var(--plata);height:calc(1.75em * 5 + 24px);overflow:hidden;position:relative}
+.reg div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:entra .5s var(--ease)}
+.reg time{color:var(--tenue);margin-right:10px}
+.reg .r{color:#FF7A72}.reg .v{color:var(--senal)}.reg .a{color:var(--girvo)}
+@keyframes entra{from{opacity:0;transform:translateY(6px)}}
+.chat{margin-top:24px;display:grid;gap:8px}
+.chat div{padding:10px 13px;border-radius:10px;font-size:15px;max-width:90%;border:1px solid var(--linea2);background:rgba(5,6,8,.66);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.chat .yo{justify-self:start;color:var(--platino)}
+.chat .ag{justify-self:end;border-color:rgba(31,209,178,.4);color:#D9F7F1}
+.chat small{display:block;font:500 10.5px/1.4 var(--fm);letter-spacing:.07em;text-transform:uppercase;color:var(--tenue);margin-bottom:3px}
+.chat .ag small{color:var(--girvo)}
+.chat .gu{justify-self:end;font:500 10.5px/1.4 var(--fm);letter-spacing:.07em;text-transform:uppercase;color:var(--plata);border-style:dashed}
+
+/* secciones normales */
+.sec{position:relative;padding:clamp(96px,12vw,160px) 0;border-top:1px solid var(--linea)}
+.sec .k{color:var(--plata);margin-bottom:18px;display:flex;gap:12px;align-items:center}
+.sec .k b{color:var(--senal);font-weight:500}
+.sec h2{font-size:clamp(34px,4.4vw,60px);line-height:1.02;margin-bottom:18px;max-width:16em}
+.sec .sub{color:#B9BEC5;font-size:19px;max-width:36em}
+.dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(32px,5vw,80px);align-items:center}
+/* plano del servidor */
+.plano{position:relative;border:1px solid var(--linea2);border-radius:14px;padding:clamp(16px,2.4vw,28px);background:linear-gradient(var(--linea) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,var(--linea) 1px,transparent 1px) 0 0/24px 24px,#07090c}
+.plano svg{width:100%;height:auto}
+.plano text{font:500 10.5px var(--fm);letter-spacing:.07em;fill:var(--plata);text-transform:uppercase}
+.plano .t{fill:var(--platino);font-size:12px}
+.plano .ok{fill:var(--senal)}
+.plano .ln{stroke:var(--linea2);stroke-width:1;fill:none}
+.plano .caja{stroke:var(--platino);stroke-width:1.2;fill:rgba(5,6,8,.85)}
+.plano .cifra{stroke:var(--senal);stroke-width:1.4;fill:none;stroke-dasharray:4 6;animation:corre 1.4s linear infinite}
+.plano .pend{stroke:var(--plata);stroke-dasharray:3 5;fill:none}
+.hechos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--linea);border:1px solid var(--linea);border-radius:12px;overflow:hidden;margin-top:36px}
+.hechos div{background:var(--negro);padding:18px 18px 20px}
+.hechos .mono{color:var(--senal);margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.hechos .mono::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.hechos .mono.pr{color:var(--plata)}
+.hechos h3{font:600 16px/1.3 var(--fb);margin-bottom:5px}
+.hechos p{font-size:14.5px;color:var(--plata);line-height:1.5}
+.mas{display:inline-flex;align-items:center;gap:8px;margin-top:28px;font-weight:600;text-decoration:none;border-bottom:1px solid var(--linea2);padding-bottom:3px}
+.mas:hover{border-color:var(--platino)}
+/* multiplataforma */
+.equipos{position:relative;aspect-ratio:16/10;border:1px solid var(--linea2);border-radius:14px;overflow:hidden;background:radial-gradient(ellipse at 50% 60%,#11141a,#07080b 70%)}
+.equipos svg{position:absolute;inset:0;width:100%;height:100%}
+.equipos .ln{fill:none;stroke:var(--platino);stroke-width:1.2;opacity:.85}
+.equipos .t{font:500 10.5px var(--fm);letter-spacing:.07em;fill:var(--plata);text-transform:uppercase}
+.equipos .sync{fill:none;stroke:var(--senal);stroke-width:1.4;stroke-dasharray:2 10;animation:corre 1.2s linear infinite}
+.equipos .tk{position:absolute;left:0;right:0;bottom:22px;text-align:center;font:600 clamp(20px,2.6vw,32px)/1.2 var(--ft);color:var(--platino);height:1.3em;overflow:hidden}
+.equipos .tk span{display:block;animation:sube 12s steps(1) infinite}
+.equipos .tk small{display:block;height:1.3em;font:inherit}
+@keyframes sube{0%{transform:translateY(0)}16.66%{transform:translateY(-1.3em)}33.33%{transform:translateY(-2.6em)}50%{transform:translateY(-3.9em)}66.66%{transform:translateY(-5.2em)}83.33%{transform:translateY(-6.5em)}}
+.plats{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px;padding:0;list-style:none}
+.plats li{padding:7px 11px;border:1px solid var(--linea2);border-radius:6px;color:var(--plata)}
+.plats li.pr{border-style:dashed}
+/* lo nuevo */
+.nuevo-cab{display:flex;align-items:flex-end;gap:40px;justify-content:space-between;flex-wrap:wrap}
+.cuenta{display:flex;gap:1px;border:1px solid var(--linea);border-radius:12px;overflow:hidden;background:var(--linea)}
+.cuenta div{background:var(--negro);padding:16px 22px;min-width:132px}
+.cuenta b{display:block;font:600 40px/1 var(--ft);font-variant-numeric:tabular-nums}
+.cuenta span{color:var(--plata)}
+.linea{position:relative;margin:56px 0 0;padding:0;list-style:none;min-height:600px}
+.linea::before{content:"";position:absolute;left:150px;top:6px;bottom:6px;width:1px;background:linear-gradient(var(--senal),var(--linea) 30%,var(--linea))}
+.linea li{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:0 32px;align-items:baseline;padding:16px 0;border-bottom:1px solid var(--linea);position:relative}
+.linea li[hidden]{display:none}
+.linea li::before{content:"";position:absolute;left:146px;top:23px;width:9px;height:9px;border-radius:50%;background:var(--negro);border:1.5px solid var(--plata)}
+.linea li:first-child::before{border-color:var(--senal);background:var(--senal)}
+.linea time{color:var(--plata);padding-right:24px}
+.linea h3{font:600 17px/1.35 var(--fb);padding-left:32px;margin-left:-32px}
+.linea h3 a{text-decoration:none;border-bottom:1px solid var(--linea2)}
+.linea p{grid-column:2;color:var(--plata);font-size:15px;margin-top:3px}
+.linea .est{grid-column:3;grid-row:1/3;align-self:center;padding:5px 9px;border-radius:5px;border:1px solid var(--linea2);color:var(--plata)}
+.linea .est.ok{color:var(--senal);border-color:rgba(212,242,92,.4)}
+.linea .ar{color:var(--tenue);display:block;margin-bottom:4px}
+.vermas{margin-top:22px}
+/* productos */
+.prods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:44px}
+.prod{position:relative;display:flex;flex-direction:column;padding:22px 20px 20px;border:1px solid var(--linea);border-radius:14px;background:linear-gradient(170deg,#101216,#08090b);text-decoration:none;transition:border-color .3s,transform .4s var(--ease);overflow:hidden}
+.prod::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:var(--c)}
+a.prod:hover{border-color:var(--linea2);transform:translateY(-3px)}
+.prod svg{width:44px;height:44px;margin-bottom:18px;border-radius:11px}
+.prod h3{font-size:22px;letter-spacing:.01em;margin-bottom:6px}
+.prod p{color:var(--plata);font-size:15px;flex:1}
+.prod .mono{margin-top:16px;color:var(--c)}
+.prod .h{margin-top:12px;padding-top:12px;border-top:1px solid var(--linea);font-size:13.5px;color:var(--plata)}
+.prod .h a{color:var(--platino)}
+.bajar{display:flex;flex-wrap:wrap;align-items:center;gap:18px;margin-top:18px;padding:18px 20px;border:1px solid var(--linea);border-radius:14px}
+.bajar p{color:var(--plata);flex:1;min-width:240px}
+/* cómo trabajamos */
+.pasos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:48px;position:relative;list-style:none;padding:0}
+.pasos::before{content:"";position:absolute;left:0;right:0;top:21px;height:1px;background:var(--linea2)}
+.pasos li{position:relative;padding:0 24px 0 0}
+.pasos .n{position:relative;display:inline-grid;place-items:center;width:43px;height:43px;border-radius:50%;border:1px solid var(--linea2);background:var(--negro);color:var(--senal);margin-bottom:20px}
+.pasos h3{font:600 18px/1.3 var(--fb);margin-bottom:6px}
+.pasos p{color:var(--plata);font-size:15px}
+/* cierre con la marca */
+.cierre{text-align:center;overflow:hidden}
+.marca-g{width:min(300px,60vw);margin:0 auto 40px}
+.marca-g .u{stroke:var(--platino);stroke-width:7;fill:none;stroke-linecap:round;stroke-dasharray:var(--l);stroke-dashoffset:var(--l)}
+.marca-g .o{stroke:var(--platino);stroke-width:5;fill:none;opacity:0}
+.marca-g .p{fill:var(--senal);transform-origin:center;transform-box:fill-box;transform:scale(0)}
+.marca-g .g{stroke:var(--linea);stroke-width:1;fill:none}
+.vio .marca-g .u{transition:stroke-dashoffset 1.6s var(--ease) .35s;stroke-dashoffset:0}
+.vio .marca-g .o{transition:opacity .4s .1s;opacity:1}
+.vio .marca-g .p{transition:transform .7s cubic-bezier(.3,1.6,.5,1) 1.8s;transform:scale(1)}
+.cierre h2{margin:0 auto 18px;font-size:clamp(38px,5vw,70px)}
+.cierre .sub{margin:0 auto}
+.cierre .cta{justify-content:center;margin-top:34px}
+.ident{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 22px;margin-top:64px;color:var(--plata)}
+.ident span{display:flex;align-items:center;gap:8px}
+.ident i{width:14px;height:14px;border-radius:4px;border:1px solid var(--linea2);background:var(--c)}
+.redes{display:flex;justify-content:center;gap:18px;margin-top:22px}
+.redes a{color:var(--plata);text-decoration:none;border-bottom:1px solid var(--linea2)}
+footer{border-top:1px solid var(--linea);padding:40px 0 90px;color:var(--plata);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:18px 30px;align-items:center}
+footer nav{display:flex;flex-wrap:wrap;gap:8px 22px;margin-left:auto}
+footer a{text-decoration:none}footer a:hover{color:var(--platino)}
+footer .logo{color:var(--platino)}
+
+/* aparece de a uno */
+/* las animaciones de trazos corren solo con su sección en pantalla (si no, la página nunca queda libre) */
+.flujos:not(.on) .va,.sec:not(.ve) .cifra,.sec:not(.ve) .sync,.sec:not(.ve) .tk span{animation:none}
+.js [data-a]>*{opacity:0;transform:translateY(18px);transition:opacity .8s var(--ease),transform .9s var(--ease);transition-delay:calc(var(--i,0) * 70ms)}
+.js [data-a].vio>*{opacity:1;transform:none}
+
+@media (max-width:1100px){.prods{grid-template-columns:repeat(2,minmax(0,1fr))}.lect{width:240px}}
+@media (max-width:980px){.dos{grid-template-columns:minmax(0,1fr)}.pasos{grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 0}.pasos::before{display:none}}
+/* teléfono y tablet de pie: la escena es una foto (o el 3D si se toca «Ver en 3D») y el texto pasa abajo, en vidrio */
+@media (max-width:860px){
+  .esc::after{background:linear-gradient(180deg,rgba(5,6,8,.55),rgba(5,6,8,0) 16%,rgba(5,6,8,0) 38%,rgba(5,6,8,.78) 62%,rgba(5,6,8,.96))}
+  .esc.cenital::after{background:rgba(5,6,8,.72)}
+  .lect{top:auto;bottom:auto;left:16px;right:16px;width:auto;top:calc(72px + env(safe-area-inset-top,0px));padding:10px 12px;border-radius:10px}
+  .lect header{margin:0 0 6px}.lect dl{grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 8px}.lect dt{grid-row:1}.lect dd{grid-row:2;text-align:left}.lect .x{display:none}.lect .sel{display:none}
+  .ctrl{right:16px;left:16px;bottom:auto;top:calc(150px + env(safe-area-inset-top,0px));align-items:stretch}
+  .ctrl .seg{justify-content:space-between}.ctrl .seg button{padding:8px 8px;font-size:10px}
+  .ver3d{display:inline-flex;position:absolute;z-index:3;right:16px;top:calc(150px + env(safe-area-inset-top,0px));min-height:40px;font-size:14px;background:rgba(8,9,12,.62);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+  .esc.vivo .ver3d,.esc.arma .ver3d,.esc.cenital .ver3d{display:none}
+  .cap .txt>p.corta{display:none}
+  .esc:not(.vivo) .ctrl{display:none}
+  .pie{left:20px;right:20px;bottom:18px}.coord{display:none}
+  .hud .esq{display:none}
+  .cap{align-items:flex-end;padding:0 0 56px}
+  .cap>.wrap{padding:0 18px}
+  .txt{max-width:none;padding:20px 18px;border:1px solid var(--linea);border-radius:14px;background:rgba(6,7,9,.66);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+  .portada .txt,.cree .txt{border:0;background:none;padding:0;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .cap.portada{padding-bottom:70px}
+  .cap.cree{align-items:center}
+  .pilares{grid-template-columns:minmax(0,1fr);margin-top:28px}
+  .pilares div{padding:14px 16px}
+  .pilares p{display:none}
+  .cap h2{font-size:30px}.cap p{font-size:16px}
+  .cap .txt>p+p,.cap .esp,.chat .gu,.portada .k{display:none}
+  .portada h1{font-size:34px;margin-bottom:16px}.gancho{padding:11px 13px;margin-bottom:18px}.gancho p{font-size:15.5px}
+  .cap .k::after{width:32px}
+  .reg{height:calc(1.75em * 4 + 24px)}
+  .linea{min-height:0}.linea::before{left:4px}
+  .linea li{grid-template-columns:minmax(0,1fr) auto;padding:14px 0 14px 26px}
+  .linea li::before{left:0;top:20px}
+  .linea time{grid-column:1;padding:0;margin-bottom:4px}.linea h3{grid-column:1;padding:0;margin:0}.linea p{grid-column:1}.linea .est{grid-column:2;grid-row:1/4}
+  .prods{grid-template-columns:minmax(0,1fr)}
+  .hechos{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:600px){.pasos{grid-template-columns:minmax(0,1fr)}.cuenta div{min-width:0;flex:1;padding:14px 16px}.cuenta{width:100%}.barra .logo span{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.js [data-a]>*{opacity:1;transform:none}.marca-g .u{stroke-dashoffset:0}.marca-g .o{opacity:1}.marca-g .p{transform:none}.equipos .tk span{transform:none}}
+</style>
+<script>document.documentElement.classList.add('js');setTimeout(function(){if(!window.__portadaC)document.documentElement.classList.remove('js')},5000)</script>
+</head>
+<body>
+<p class="vprev" aria-hidden="true">Vista previa · versión C</p>
+<header class="barra" id="barra"><div class="wrap">
+  <a class="logo" href="./" aria-label="Unity Tech, inicio"><svg viewBox="0 0 38 38" aria-hidden="true"><rect width="38" height="38" rx="10" fill="#1E1F23"/><circle cx="11.5" cy="10.5" r="2" fill="none" stroke="#E7E9EC" stroke-width="1.8"/><path d="M11.5 12.5v8.2a7.5 7.5 0 0 0 15 0v-5.4" fill="none" stroke="#E7E9EC" stroke-width="2.6" stroke-linecap="round"/><circle cx="26.5" cy="10" r="3" fill="#D4F25C"/></svg><span>Unity Tech</span></a>
+  <nav aria-label="Secciones"><a href="#tecnologia">Tecnología</a><a href="#nuevo">Lo nuevo</a><a href="#productos">Productos</a><a href="#trabajo">Cómo trabajamos</a><a href="/seguridad/">Seguridad</a></nav>
+  <a class="btn" href="#contacto">Hablemos</a>
+</div></header>
+
+<main>
+<div class="viaje" id="viaje">
+  <div class="esc" id="esc">
+    <picture><source media="(max-width:860px)" srcset="img/t0-m.webp?v=1" width="645" height="1398"><img class="foto on" data-i="0" src="img/t0.webp?v=1" width="1600" height="1000" alt="La maqueta de una empresa de ejemplo en el motor 3D de Unity Tech, de noche, con las paredes cortadas para ver por dentro" fetchpriority="high"></picture>
+    <div class="marcas" id="marcas" aria-hidden="true"></div>
+    <svg class="flujos" id="flujos" aria-hidden="true"></svg>
+    <div class="hud" aria-hidden="true"><div class="grilla"></div><i class="esq a"></i><i class="esq b"></i><i class="esq c"></i><i class="esq d"></i>
+      <div class="pie mono"><svg class="norte" id="norte" viewBox="0 0 26 26"><circle cx="13" cy="13" r="12" fill="none" stroke="currentColor" stroke-width="1"/><path d="M13 4l3.4 9H9.6z" fill="#D4F25C"/><path d="M13 22l-3.4-9h6.8z" fill="none" stroke="currentColor"/></svg><span class="escala"><i id="escala"></i><span id="escalaT">10 m</span></span><span class="coord" id="coord">X 13.0 · Z 10.0 · Giro 35° · Dist 64 m</span></div></div>
+    <aside class="lect" id="lect" aria-label="Lectura del motor en vivo">
+      <header class="mono"><span class="dot"></span><span id="lectT">Motor 3D · foto</span></header>
+      <dl class="mono">
+        <dt>Cuadros/s</dt><dd id="vFps">—</dd>
+        <dt>Piezas</dt><dd id="vPie">190</dd>
+        <dt>Triángulos</dt><dd id="vTri">—</dd>
+        <dt class="x">Mallas</dt><dd class="x" id="vDib">—</dd>
+        <dt class="x">Imagen</dt><dd class="x" id="vRes">—</dd>
+        <dt class="x">Dibujo</dt><dd class="x" id="vMs">—</dd>
+      </dl>
+      <p class="sel mono" id="sel" aria-live="polite">Tocá una pieza para leerla.</p>
+    </aside>
+    <div class="ctrl" id="ctrl">
+      <div class="seg" role="group" aria-label="Hora del día en la maqueta">
+        <button type="button" data-hora="manana" aria-pressed="false">Mañana</button><button type="button" data-hora="dia" aria-pressed="false">Mediodía</button><button type="button" data-hora="azul" aria-pressed="false">Hora azul</button><button type="button" data-hora="noche" aria-pressed="true">Noche</button>
+      </div>
+      <div class="seg" role="group" aria-label="Paredes">
+        <button type="button" data-pared="corte" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 18l9 4 9-4M3 18V11l9-4 9 4v7M12 22v-7"/></svg>Por dentro</button><button type="button" data-pared="alta" aria-pressed="false">Paredes</button><button type="button" id="girar" aria-pressed="true">Gira sola</button>
+      </div>
+    </div>
+    <button class="btn ver3d" type="button" id="ver3d"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg>Ver en 3D</button>
+    <div class="carga mono" role="status"><i></i>Armando la escena</div>
+  </div>
+
+  <div class="paradas">
+    <section class="cap portada" data-c="0" id="inicio"><div class="wrap"><div class="txt">
+      <p class="k mono"><b>Unity Tech</b> Montevideo · Uruguay</p>
+      <h1><span>Tecnología propia,</span> <span>hecha en Uruguay.</span> <span class="b">Mejorada todas</span> <span class="b">las semanas.</span></h1>
+      <div class="gancho"><p>Movelo: no es un video. Es nuestro motor 3D, corriendo en tu navegador.<small class="mono" id="ayuda">Arrastrá para moverla · clic derecho gira · Ctrl + rueda acerca</small></p></div>
+      <div class="cta"><a class="btn pri" href="#tecnologia">Ver la tecnología<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a><a class="btn" href="#contacto">Contanos tu proyecto</a></div>
+    </div></div></section>
+
+    <section class="cap cree" data-c="1" id="creemos"><div class="wrap"><div class="txt" data-a>
+      <p class="k mono">En qué creemos</p>
+      <h2>Creemos que <b>desde Uruguay se puede hacer software tan bueno como el mejor del mundo.</b> Por eso hacemos el nuestro desde la base.</h2>
+      <div class="pilares">
+        <div><p class="mono">01 · Propia</p><h3>Tecnología propia</h3><p>Motor 3D, automatización, agentes e infraestructura hechos por nosotros, no armados con piezas de otros.</p></div>
+        <div><p class="mono">02 · De obra</p><h3>Nacida en la obra</h3><p>Con Phitel instalamos fibra, cámaras, redes y accesos. Cada pantalla sale de un problema real.</p></div>
+        <div><p class="mono">03 · En marcha</p><h3>Nunca se queda quieta</h3><p>Novedades con fecha, todas las semanas. Las de este mes, más abajo.</p></div>
+      </div>
+    </div></div></section>
+
+    <section class="cap" data-c="2" id="tecnologia"><div class="wrap"><div class="txt" data-a>
+      <p class="k mono"><b>T-01</b> Motor 3D</p>
+      <h2>Un motor 3D propio.</h2>
+      <p>Oficinas, galpones, racks y redes en maqueta: se recorren a pie, se ven por dentro y se editan con los controles de un juego. Corre en el navegador, sin instalar nada.</p>
+      <p>Es el mismo motor en Olumi, Ondi y Kliva: lo que mejora en uno, mejora en todos.</p>
+      <ul class="esp mono"><li>Recorrer a pie</li><li>Editar</li><li>Día y noche</li><li>Clima</li><li>Por dentro</li></ul>
+    </div></div></section>
+
+    <section class="cap" data-c="3" id="vivo"><div class="wrap"><div class="txt" data-a>
+      <p class="k mono"><b>T-02</b> Tiempo real</p>
+      <h2>Lo que pasa, cuando pasa.</h2>
+      <p>Un access point que se cae, una puerta que se abre, un pedido que cambia de estado: se ve al momento, en todas las pantallas a la vez.</p>
+      <div class="reg" id="reg" aria-live="off"></div>
+      <p class="nota mono">Datos de ejemplo</p>
+    </div></div></section>
+
+    <section class="cap" data-c="4" id="auto"><div class="wrap"><div class="txt" data-a>
+      <p class="k mono"><b>T-03</b> Automatización</p>
+      <h2>Lo repetido se hace solo.</h2>
+      <p>Nuestro motor de automatización une WhatsApp, los pedidos y las apps: cuando entra un mensaje, los pasos que siguen corren solos, por hora o por aviso.</p>
+      <p>Hoy lo usamos puertas adentro. Como producto se llama Girvo, y está en camino.</p>
+      <p class="nota mono" style="--c:var(--girvo)">Girvo · en camino</p>
+    </div></div></section>
+
+    <section class="cap" data-c="5" id="agentes"><div class="wrap"><div class="txt" data-a>
+      <p class="k mono"><b>T-04</b> Inteligencia artificial</p>
+      <h2>Agentes que hacen su parte.</h2>
+      <p class="corta">Agentes con memoria, conocimiento y herramientas: leen un pedido, lo califican, lo cargan donde va y contestan con nuestras reglas. Y frenan las instrucciones que alguien mete dentro de un mensaje.</p>
+      <div class="chat" aria-label="Ejemplo de conversación con un agente">
+        <div class="yo"><small>Cliente · WhatsApp</small>Se cortó la cámara del portón y mañana entra un camión.</div>
+        <div class="ag"><small>Agente</small>Ya está el pedido T-0153, urgencia alta. Diego pasa mañana a las 8:30.</div>
+        <div class="gu">Guardia · sin instrucciones raras</div>
+      </div>
+      <p class="nota mono">En prueba · puertas adentro · ejemplo</p>
+    </div></div></section>
+  </div>
+</div>
+
+<section class="sec" id="seguridad"><div class="wrap dos">
+  <div data-a>
+    <p class="k mono"><b>T-05</b> Infraestructura propia</p>
+    <h2>Nuestro servidor. Nuestras reglas.</h2>
+    <p class="sub">Las apps, la base de datos y los archivos viven en un servidor que administramos nosotros, en un centro de datos de Hostinger en Brasil.</p>
+    <a class="mas" href="/seguridad/">Cómo cuidamos tus datos<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  </div>
+  <div data-a>
+    <figure class="plano" style="margin:0" aria-label="Plano del servidor: tu equipo se conecta cifrado a nuestro servidor, que tiene las apps, la base de datos con reglas por empresa, los archivos y el respaldo de cada noche.">
+      <svg viewBox="0 0 560 330" aria-hidden="true">
+        <text x="14" y="22">Plano · servidor Unity Tech</text><text x="546" y="22" text-anchor="end">Rev. 17/12/2026</text>
+        <rect class="caja" x="18" y="128" width="104" height="70" rx="6"/><text class="t" x="70" y="160" text-anchor="middle">Tu equipo</text><text x="70" y="178" text-anchor="middle">web · app</text>
+        <path class="cifra" d="M122 163H196"/><text x="159" y="152" text-anchor="middle" class="ok">HTTPS</text><text x="159" y="186" text-anchor="middle">TLS</text>
+        <rect class="ln" x="196" y="46" width="250" height="236" rx="8"/><text x="210" y="66">Hostinger · Campinas, Brasil</text>
+        <rect class="caja" x="214" y="82" width="214" height="44" rx="5"/><text class="t" x="228" y="109">Apps</text><text x="414" y="109" text-anchor="end">Olumi · Ondi · Kliva</text>
+        <rect class="caja" x="214" y="140" width="214" height="56" rx="5"/><text class="t" x="228" y="163">Base de datos</text><text x="228" y="183">cada empresa ve solo lo suyo</text>
+        <rect class="caja" x="214" y="210" width="102" height="54" rx="5"/><text class="t" x="228" y="233">Archivos</text><text x="228" y="251">fotos · planos</text>
+        <rect class="caja" x="326" y="210" width="102" height="54" rx="5"/><text class="t" x="340" y="233">Respaldo</text><text x="340" y="251" class="ok">cada noche</text>
+        <path class="pend" d="M446 237H500V300"/><rect class="pend" x="456" y="268" width="88" height="44" rx="5"/><text x="500" y="287" text-anchor="middle">Copia afuera</text><text x="500" y="303" text-anchor="middle">en preparación</text>
+        <path class="ln" d="M196 300v14M446 300v14M196 308H446"/><text x="321" y="324" text-anchor="middle">administrado por Unity Tech</text>
+      </svg>
+    </figure>
+  </div>
+</div>
+<div class="wrap"><div class="hechos" data-a>
+  <div><p class="mono">Funcionando</p><h3>Todo viaja cifrado</h3><p>Entre tu equipo y el servidor todo va por HTTPS, y el navegador no vuelve a abrirlo sin cifrar.</p></div>
+  <div><p class="mono">Funcionando</p><h3>Contraseñas como huella</h3><p>Guardamos solo su huella (bcrypt): sirve para comprobarla, no para leerla.</p></div>
+  <div><p class="mono">Funcionando</p><h3>Cada empresa, lo suyo</h3><p>Las reglas están en la base misma: aunque alguien modifique la app, la base no entrega datos de otra empresa.</p></div>
+  <div><p class="mono">Funcionando</p><h3>Respaldo cada noche</h3><p>Completo, de la base y los archivos, con dos semanas guardadas y un ensayo de restauración hecho.</p></div>
+</div></div>
+</section>
+
+<section class="sec" id="plataformas"><div class="wrap dos">
+  <div data-a>
+    <p class="k mono"><b>T-06</b> Multiplataforma e idiomas</p>
+    <h2>La misma app, en cada pantalla.</h2>
+    <p class="sub">Navegador, Windows, Mac, Linux y iPhone. Lo que cargás en el celular aparece al instante en la compu. Y Olumi habla seis idiomas, con las fechas y los números de cada uno.</p>
+    <ul class="plats mono"><li>Navegador</li><li>Windows</li><li>Mac · Apple e Intel</li><li>Linux · x86 y ARM</li><li>iPhone</li><li class="pr">Android · desde el navegador</li></ul>
+  </div>
+  <div class="equipos" data-a aria-hidden="true">
+    <svg viewBox="0 0 640 400">
+      <rect class="ln" x="70" y="70" width="290" height="186" rx="10"/><path class="ln" d="M40 270h350l-14 16H54z"/><text class="t" x="80" y="92">Compu · 16:10</text>
+      <rect class="ln" x="420" y="96" width="150" height="104" rx="9"/><path class="ln" d="M470 228h50M495 200v28"/><text class="t" x="430" y="117">Mac</text>
+      <rect class="ln" x="452" y="230" width="72" height="140" rx="14"/><text class="t" x="488" y="252" text-anchor="middle">iPhone</text>
+      <path class="sync" d="M360 160C400 160 400 300 452 300"/><path class="sync" d="M360 140C390 140 395 148 420 148"/>
+      <g fill="none" stroke="#D4F25C" stroke-width="1.2" opacity=".85"><rect x="96" y="112" width="120" height="10" rx="2"/><rect x="96" y="132" width="236" height="44" rx="3"/><rect x="96" y="186" width="110" height="44" rx="3"/><rect x="216" y="186" width="116" height="44" rx="3"/><rect x="462" y="270" width="52" height="18" rx="3"/><rect x="462" y="296" width="52" height="18" rx="3"/><rect x="436" y="130" width="118" height="16" rx="3"/><rect x="436" y="154" width="118" height="30" rx="3"/></g>
+    </svg>
+    <p class="tk"><span><small>Hola</small><small>Hello</small><small lang="pt">Olá</small><small lang="fr">Bonjour</small><small lang="zh">你好</small><small lang="hi">नमस्ते</small></span></p>
+  </div>
+</div></section>
+
+<section class="sec" id="nuevo"><div class="wrap">
+  <div class="nuevo-cab" data-a>
+    <div><p class="k mono">Innovación continua</p><h2>Nunca se queda quieta.</h2><p class="sub">Lo que salió en las últimas semanas, con su fecha. Lo que está en prueba lo decimos así.</p></div>
+    <div class="cuenta mono" id="cuenta"><div><b id="cMes">—</b><span id="cMesT">este mes</span></div><div><b id="cTot">—</b><span>desde nov.</span></div></div>
+  </div>
+  <ol class="linea" id="linea"><li><time class="mono">…</time><h3>Cargando lo nuevo</h3></li></ol>
+  <noscript><p class="sub">La lista necesita JavaScript.</p></noscript>
+</div></section>
+
+<section class="sec" id="productos"><div class="wrap">
+  <div data-a><p class="k mono">Lo que ya construimos</p><h2>La prueba está andando.</h2><p class="sub">Todo lo de arriba ya trabaja adentro de estos productos.</p></div>
+  <div class="prods" data-a>
+    <a class="prod" href="/olumi/" style="--c:var(--olumi)"><svg viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="30" fill="#1E1F23"/><circle cx="56" cy="64" r="30" stroke="#FFC93C" stroke-width="15" fill="none"/><circle cx="92" cy="28" r="10.5" fill="#FF7A1A"/></svg><h3>Olumi</h3><p>La empresa de servicios técnicos, ordenada: WhatsApp que se vuelve pedido, presupuestos, firma y la oficina en 3D.</p><span class="mono">Disponible · 30 días gratis</span></a>
+    <div class="prod" style="--c:var(--ondi-t)"><svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="6" fill="#14171A"/><g stroke-width="2.2" fill="none" stroke-linecap="round"><path d="M5 22c9 0 12-10 24-10" stroke="#0B5FFF"/><path d="M5 22c9 0 12-6 24-6" stroke="#FF7A1A"/><path d="M5 22c9 0 12-2 24-2" stroke="#18A957"/><path d="M5 22c9 0 12 2 24 2" stroke="#F7C600"/><path d="M5 22c9 0 12 6 24 6" stroke="#E5383B"/></g></svg><h3>Ondi</h3><p>La red y las cámaras de cada cliente en 3D, con aviso antes de que el cliente note la caída.</p><span class="mono"><a href="/ondi/">Conocer Ondi</a></span><p class="h">Gratis: <a href="/ondi/scanner/">Ondi Scanner</a>, el escáner de red. Ondi Cámaras y Ondi Wifi, en prueba.</p></div>
+    <a class="prod" href="/kliva/" style="--c:var(--kliva)"><svg viewBox="0 0 38 38" aria-hidden="true"><rect width="38" height="38" rx="10" fill="#1E1F23"/><g fill="none" stroke="#F3F4F6" stroke-linecap="round"><path d="M12 9v20" stroke-width="3.2"/><path d="M14.5 19.5l9-8.3" stroke-width="2.4"/><path d="M16.5 21.5L25 29" stroke-width="1.4" stroke-dasharray="1.6 2.4" opacity=".6"/></g><circle cx="26.5" cy="9.5" r="2.8" fill="#9D7CFF"/></svg><h3>Kliva</h3><p>Control de acceso y horario multimarca, en el servidor de la empresa. Lo validamos modelo por modelo con equipos reales.</p><span class="mono">Beta</span></a>
+    <div class="prod" style="--c:var(--girvo)"><svg viewBox="0 0 38 38" aria-hidden="true"><rect width="38" height="38" rx="10" fill="#1E1F23"/><g fill="none" stroke="#F3F4F6" stroke-linecap="round" stroke-linejoin="round"><path d="M24.5 21.5a7.5 7.5 0 1 1-2.6-8.2" stroke-width="2.6"/><path d="M17.6 11.6l4.6 1.9-1.4 4.8" stroke-width="2.2"/></g><circle cx="27.5" cy="9.5" r="3" fill="#1FD1B2"/></svg><h3>Girvo</h3><p>Las tareas repetidas se hacen solas. Nuestro motor de automatización, como producto.</p><span class="mono">En camino</span></div>
+  </div>
+  <div class="bajar" data-a><p>Olumi, Ondi y Ondi Scanner para Windows, Mac y Linux, cada uno con su botón.</p><a class="btn" href="/descargas/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Descargas</a></div>
+</div></section>
+
+<section class="sec" id="trabajo"><div class="wrap">
+  <div data-a><p class="k mono">Cómo trabajamos</p><h2>Nada llega a un cliente sin pasar por acá.</h2></div>
+  <ol class="pasos" data-a>
+    <li><span class="n mono">01</span><h3>Versión de prueba</h3><p>Todo lo nuevo vive primero en una versión de prueba. Pasa a los clientes cuando está aprobado.</p></li>
+    <li><span class="n mono">02</span><h3>Pruebas automáticas</h3><p>Antes de pasar, pruebas que recorren las pantallas solas y tienen que salir enteras.</p></li>
+    <li><span class="n mono">03</span><h3>Vuelta atrás lista</h3><p>Cada pase guarda la versión anterior, para volver a ella si hace falta.</p></li>
+    <li><span class="n mono">04</span><h3>Respaldo cada noche</h3><p>Base y archivos, todas las noches, con el ensayo de restauración hecho.</p></li>
+  </ol>
+</div></section>
+
+<section class="sec cierre" id="contacto"><div class="wrap">
+  <div data-a data-m>
+    <svg class="marca-g" viewBox="0 0 200 200" aria-hidden="true"><g class="g"><circle cx="100" cy="100" r="96"/><path d="M4 100h192M100 4v192"/><rect x="40" y="30" width="120" height="140"/></g><circle class="o" cx="56" cy="46" r="9"/><path class="u" d="M56 55v58a44 44 0 0 0 88 0V82"/><circle class="p" cx="144" cy="44" r="16"/></svg>
+    <h2>¿Tenés un proyecto?</h2>
+    <p class="sub">Contanos qué necesitás. Te respondemos nosotros, no un formulario.</p>
+    <div class="cta"><a class="btn" href="#productos">Conocer los productos</a><a class="btn pri" href="mailto:hola@unitytech.uy?subject=Proyecto">Contanos tu proyecto</a></div>
+    <div class="redes mono"><a href="https://www.instagram.com/unitytech.uy/" target="_blank" rel="noopener">Instagram</a><a href="https://www.tiktok.com/@unitytech.uy" target="_blank" rel="noopener">TikTok</a><a href="mailto:hola@unitytech.uy">hola@unitytech.uy</a></div>
+  </div>
+  <div class="ident mono" aria-label="Identidad de Unity Tech (propuesta)"><span><i style="--c:#E7E9EC"></i>Platino #E7E9EC</span><span><i style="--c:#1E1F23"></i>Grafito #1E1F23</span><span><i style="--c:#D4F25C"></i>Señal #D4F25C</span><span>Saira · IBM Plex Mono</span></div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <a class="logo" href="./"><svg viewBox="0 0 38 38" aria-hidden="true"><rect width="38" height="38" rx="10" fill="#1E1F23"/><circle cx="11.5" cy="10.5" r="2" fill="none" stroke="#E7E9EC" stroke-width="1.8"/><path d="M11.5 12.5v8.2a7.5 7.5 0 0 0 15 0v-5.4" fill="none" stroke="#E7E9EC" stroke-width="2.6" stroke-linecap="round"/><circle cx="26.5" cy="10" r="3" fill="#D4F25C"/></svg>Unity Tech</a>
+  <span>Software hecho en Montevideo por gente que instala.</span>
+  <nav aria-label="Pie"><a href="/olumi/">Olumi</a><a href="/ondi/">Ondi</a><a href="/kliva/">Kliva</a><a href="/descargas/">Descargas</a><a href="/seguridad/">Seguridad</a><a href="/olumi/privacidad.html">Privacidad</a><a href="/olumi/terminos.html">Términos</a></nav>
+  <span>© 2026 Unity Tech · Montevideo, Uruguay</span>
+</div></footer>
+<script src="portada.js?v=1" defer></script>
+</body>
+</html>
