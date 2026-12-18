@@ -14,45 +14,47 @@
 <meta property="og:image" content="https://unitytech.uy/og.png">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://unitytech.uy/">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#111214">
 <!-- letras propias (/letras/, licencia OFL): antes venían de Google y su pedido trababa el primer dibujo -->
 <link rel="preload" href="/letras/instrument-sans.woff2?v=1" as="font" type="font/woff2" crossorigin>
 <style>@font-face{font-family:"Instrument Sans";font-style:normal;font-weight:400 700;font-display:swap;src:url(/letras/instrument-sans.woff2?v=1) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
-<link rel="stylesheet" href="familia.css?v=6">
-<script src="idiomas.js?v=3" data-app="web" data-dic="/i18n/web/" data-v="7"></script>
+<link rel="stylesheet" href="familia.css?v=7">
+<script src="idiomas.js?v=3" data-app="web" data-dic="/i18n/web/" data-v="16"></script>
 <style>
 :root{--acc:#ff6a13;--acc-ink:#1d1d1f;--acc-t:#ff8a45}
-.lnav,.gnav{background:rgba(0,0,0,.55)}
+.lnav,.gnav{background:rgba(17,18,20,.62)}
+/* (18/12) menos oscura: Christian, «se ve oscura de más, depende mucho del monitor». El fondo pasa del negro puro a un grafito (#111214), las tarjetas suben un escalón y la foto de la portada gana un poco de luz; en un monitor común el negro puro y el casi negro se veían igual */
 /* portada: la oficina 3D de Olumi girando despacio de noche, detrás del título */
-.top{position:relative;margin-top:-45px;min-height:560px;min-height:max(560px,100vh);min-height:max(560px,100svh);overflow:hidden;background:#000;display:flex;align-items:flex-end}   /* alto mínimo y no fijo: en una pantalla baja (un teléfono con las barras del navegador, una notebook) el texto no entraba y se metía debajo de la barra de arriba; ahora la portada crece lo que haga falta */
-.top iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;opacity:0;transition:opacity 1.8s var(--ease)}
+.top{position:relative;margin-top:-45px;min-height:560px;min-height:max(560px,100vh);min-height:max(560px,100svh);overflow:hidden;background:#111214;display:flex;align-items:flex-end}   /* alto mínimo y no fijo: en una pantalla baja (un teléfono con las barras del navegador, una notebook) el texto no entraba y se metía debajo de la barra de arriba; ahora la portada crece lo que haga falta */
+.top iframe{position:absolute;inset:0;width:100%;height:100%;border:0;filter:contrast(.88) brightness(1.12) saturate(1.05);pointer-events:none;opacity:0;transition:opacity 1.8s var(--ease)}
 .top.ready iframe{opacity:1}
 /* (16/12) la foto de la misma oficina se ve desde el primer momento; la maqueta llega después (cuando la página ya cargó) y entra encima. Liviana: 77 KB en la compu, 41 en el teléfono */
-.top::before{content:"";position:absolute;inset:0;background:#000 url(/img/portada-oficina.webp?v=2) 50% 50%/cover no-repeat;transition:opacity .3s 2s}
+.top::before{content:"";position:absolute;inset:0;filter:contrast(.88) brightness(1.12) saturate(1.05);background:#111214 url(/img/portada-oficina.webp?v=2) 50% 50%/cover no-repeat;transition:opacity .3s 2s}
 .top.ready::before{opacity:0}
 @media (max-width:760px){.top::before{background-image:url(/img/portada-oficina-m.webp?v=2)}}
-.top::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.5) 38%,rgba(0,0,0,0) 66%),linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,0) 25%,rgba(0,0,0,.1) 60%,#000 100%)}
+.top::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(17,18,20,.8) 0%,rgba(17,18,20,.45) 38%,rgba(17,18,20,0) 66%),linear-gradient(180deg,rgba(17,18,20,.5),rgba(17,18,20,0) 25%,rgba(17,18,20,.05) 60%,#111214 100%)}
 .top .wrap>*{text-shadow:0 2px 24px rgba(0,0,0,.45)}
-@media (max-width:760px){.top::after{background:linear-gradient(180deg,rgba(0,0,0,.5),rgba(0,0,0,.1) 30%,rgba(0,0,0,.7) 62%,#000 100%)}}
+.top .wrap>p:not(.eyebrow){text-shadow:0 1px 3px rgba(17,18,20,.55),0 2px 24px rgba(17,18,20,.55)}
+@media (max-width:760px){.top::after{background:linear-gradient(180deg,rgba(17,18,20,.5),rgba(17,18,20,.1) 30%,rgba(17,18,20,.7) 62%,#111214 100%)}}
 .top .wrap{position:relative;z-index:1;width:100%;padding-bottom:clamp(56px,11vh,128px)}
 .top .eyebrow{color:#c7c7cc}
 .top h1{font:600 clamp(52px,min(10vw,15vh),156px)/.9 var(--fd);letter-spacing:-.055em;margin:0 0 24px;color:#fff}
 .top h1 span{display:block;background:linear-gradient(90deg,#ffb37a,#ff6a13 55%,#ff3d00);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.2em;margin-bottom:-.2em}   /* el margen de abajo: el degradado se pinta solo dentro de la caja y, con el interlineado apretado, la cola de la g («au logiciel.») salía cortada */
-.top p{font-size:clamp(17px,1.7vw,22px);line-height:1.45;color:#d1d1d6;max-width:32em;margin:0 0 30px;text-wrap:pretty}
+.top p{font-size:clamp(17px,1.7vw,22px);line-height:1.45;color:#ececf0;max-width:32em;margin:0 0 30px;text-wrap:pretty}
 .top .cta{gap:12px}
 .btn.glass{background:rgba(255,255,255,.12);color:#fff;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
 .btn.glass:hover{background:rgba(255,255,255,.2)}
 .top>*:not(iframe){animation:rise 1.2s var(--ease) both .3s}
 @keyframes rise{from{opacity:0;transform:translateY(30px)}}
-main>section{background:#000}
-main>section.alt{background:#0b0b0d}
+main>section{background:#111214}
+main>section.alt{background:#1a1b1e}
 /* las dos partes: Phitel instala, Unity Tech hace el software */
 .duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:40px}
-.duo article{border-radius:var(--r-xl);padding:clamp(28px,4vw,52px);background:linear-gradient(160deg,#1c1c1e,#0b0b0d);border:1px solid rgba(255,255,255,.08);position:relative;overflow:hidden}
+.duo article{border-radius:var(--r-xl);padding:clamp(28px,4vw,52px);background:linear-gradient(160deg,#2a2b2f,#1a1b1e);border:1px solid rgba(255,255,255,.1);position:relative;overflow:hidden}
 .duo article::before{content:"";position:absolute;width:420px;height:420px;right:-160px;top:-180px;border-radius:50%;background:radial-gradient(var(--g),transparent 70%);opacity:.35}
 .duo .k{font:600 13px var(--fb);letter-spacing:.06em;text-transform:uppercase;color:var(--c);margin:0 0 18px;position:relative}
 .duo h3{font:600 clamp(30px,3.6vw,48px)/1 var(--fd);letter-spacing:-.045em;margin:0 0 14px;position:relative}
-.duo p{color:#a1a1a6;margin:0 0 22px;font-size:17px;max-width:30em;position:relative}
+.duo p{color:#bdbdc3;margin:0 0 22px;font-size:17px;max-width:30em;position:relative}
 .duo ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px;position:relative}
 .duo li{font-size:14px;padding:7px 13px;border-radius:999px;background:rgba(255,255,255,.07);color:#e5e5ea}
 @media (max-width:860px){.duo{grid-template-columns:1fr}}
@@ -60,6 +62,8 @@ main>section.alt{background:#0b0b0d}
 .app{--acc:#ffc93c;--acc-ink:#1d1d1f;padding:clamp(28px,4.5vw,64px) clamp(24px,4vw,64px) 0;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(28px,4vw,56px);align-items:center}
 .app.ondi{--acc:#3fc6ea;--acc-ink:#00151d}
 .app.kliva{--acc:#9d7cff;--acc-ink:#140c2e}
+.app.girvo{--acc:#1fd1b2;--acc-ink:#04201b}
+.app.girvo .state::before{background:#ffd60a}
 .app .hd{display:flex;align-items:center;gap:14px;margin-bottom:26px}
 .app .hd svg,.app .hd img{width:56px;height:56px;border-radius:22.5%;flex:none;box-shadow:0 8px 24px rgba(0,0,0,.4)}
 .app .hd b{font:700 30px/1 var(--fd);letter-spacing:-.04em;display:block}
@@ -86,7 +90,7 @@ main>section.alt{background:#0b0b0d}
 <body>
 <nav class="gnav" aria-label="Unity Tech"><div class="wrap">
   <a class="mark" href="./"><i></i>Unity Tech</a>
-  <a href="olumi/">Olumi</a><a href="ondi/">Ondi</a><a href="kliva/">Kliva</a><a href="descargas/">Descargas</a>
+  <a href="olumi/">Olumi</a><a href="ondi/">Ondi</a><a href="kliva/">Kliva</a><a href="girvo/">Girvo</a><a href="descargas/">Descargas</a>
   <span class="sp"></span><a href="#nosotros">Nosotros</a><a href="#contacto">Contacto</a>
 </div></nav>
 
@@ -108,7 +112,7 @@ main>section.alt{background:#0b0b0d}
       <span class="state">Disponible · 30 días gratis</span>
       <h2>Más que un CRM: tu empresa virtual.</h2>
       <p>Tu oficina en 3D con el equipo trabajando en vivo. Los pedidos que llegan por WhatsApp se vuelven tickets por urgencia, cada uno ve su día en el celular y el cliente firma con el dedo. Nació para instalaciones y sirve para cualquier equipo en la calle: emergencias móviles, mantenimiento, service técnico.</p>
-      <div class="chips"><a class="chip" href="/olumi/app/">Navegador</a><a class="chip" href="olumi/#descargas">Windows</a><a class="chip" href="olumi/#descargas">Mac</a><a class="chip" href="olumi/#descargas">iPhone</a><span class="chip soon">Android · pronto</span></div>
+      <div class="chips"><a class="chip" href="/olumi/app/">Navegador</a><a class="chip" href="olumi/#descargas">Windows</a><a class="chip" href="olumi/#descargas">Mac</a><a class="chip" href="olumi/#descargas">Linux</a><a class="chip" href="olumi/#descargas">iPhone</a><span class="chip soon">Android · pronto</span></div>
       <div class="cta"><a class="btn pri" href="/olumi/app/">Probar 30 días gratis</a><a class="more" href="olumi/">Conocer Olumi</a></div>
     </div>
     <div class="vis"><div class="mac"><div class="bar"><i></i><i></i><i></i></div><img src="/img/olumi/mac-tickets.webp" width="1800" height="1125" alt="Olumi en la computadora: el CRM en tablero, con las oportunidades por etapa" loading="lazy"></div>
@@ -121,7 +125,7 @@ main>section.alt{background:#0b0b0d}
       <span class="state">Demo disponible</span>
       <h2>Enterate de la caída antes que tu cliente.</h2>
       <p>Ondi vigila los equipos de todos tus clientes, UniFi y multimarca. Si algo se cae, lo ves en la pantalla de la oficina o te llega un WhatsApp con el ticket ya abierto. Y cada cliente tiene su gemelo digital: el predio en 3D con cada cámara y cada access point donde está.</p>
-      <div class="chips"><a class="chip" href="/ondi/app/">Navegador</a><a class="chip" href="ondi/#descargas">Windows</a><a class="chip" href="ondi/#descargas">Mac</a><span class="chip soon">iPhone y Android · pronto</span></div>
+      <div class="chips"><a class="chip" href="/ondi/app/">Navegador</a><a class="chip" href="ondi/#descargas">Windows</a><a class="chip" href="ondi/#descargas">Mac</a><a class="chip" href="ondi/#descargas">Linux</a><span class="chip soon">iPhone y Android · pronto</span><a class="chip" href="ondi/scanner/">Ondi Scanner · gratis</a></div>
       <div class="cta"><a class="btn pri" href="/ondi/app/">Abrir la demo</a><a class="more" href="ondi/">Conocer Ondi</a></div>
     </div>
     <div class="vis"><div class="mac"><div class="bar"><i></i><i></i><i></i></div><img src="/img/ondi/maqueta.webp" width="2000" height="1250" alt="Ondi: gemelo digital de un parque logístico con los equipos de cada cliente y la actividad en vivo" loading="lazy"></div>
@@ -139,6 +143,18 @@ main>section.alt{background:#0b0b0d}
     </div>
     <div class="vis"><div class="mac"><div class="bar"><i></i><i></i><i></i></div><img src="/img/kliva/mac-panel.webp" width="1800" height="1125" alt="Kliva en la computadora: las puertas de cada planta dibujadas como en un plano y quién va pasando, en vivo" loading="lazy"></div>
       <div class="cel phone"><img src="/img/kliva/phone-horario.webp" width="780" height="1688" alt="Kliva en el iPhone: el control de horario de la semana, con llegadas tarde y faltas" loading="lazy"></div></div>
+  </article>
+
+  <article class="stage app girvo">
+    <div class="txt">
+      <div class="hd"><img src="/girvo/icono.svg" alt="" width="56" height="56"><div><b>girvo</b><span>Flujos y agentes de IA</span></div></div>
+      <span class="state">Puertas adentro · muy pronto</span>
+      <h2>Lo que se repite, se hace solo.</h2>
+      <p>Flujos y agentes de inteligencia artificial que atienden el WhatsApp, leen el correo, avisan y anotan, con tu aprobación cuando hace falta. Hoy lo usamos puertas adentro en Unity Tech; muy pronto, para tu empresa.</p>
+      <div class="cta"><a class="btn pri" href="girvo/">Conocer Girvo</a><a class="more" href="mailto:hola@unitytech.uy?subject=Avisame%20cuando%20salga%20Girvo">Avisame cuando salga</a></div>
+    </div>
+    <div class="vis"><div class="mac"><div class="bar"><i></i><i></i><i></i></div><img src="/girvo/img/editor-noche.webp" width="1600" height="1000" alt="Girvo en la computadora: el editor de un flujo, con sus bloques unidos" loading="lazy"></div>
+      <div class="cel phone"><img src="/girvo/img/tel-noche.webp" width="780" height="1688" alt="Girvo en el teléfono: el inicio con el motor en línea, lo que espera tu aprobación y la charla de un agente que pide pasarle a una persona" loading="lazy"></div></div>
   </article>
 </div></section>
 
@@ -177,7 +193,7 @@ main>section.alt{background:#0b0b0d}
 <footer class="ffoot"><div class="wrap">
   <div class="fcols">
     <div><a class="mark" href="./"><i></i>Unity Tech</a><p>Software hecho en Montevideo por gente que instala fibra, cámaras y redes todos los días.</p></div>
-    <div><b>Apps</b><a href="olumi/">Olumi</a><a href="ondi/">Ondi</a><a href="kliva/">Kliva</a><a href="descargas/">Descargas</a></div>
+    <div><b>Apps</b><a href="olumi/">Olumi</a><a href="ondi/">Ondi</a><a href="kliva/">Kliva</a><a href="girvo/">Girvo</a><a href="descargas/">Descargas</a></div>
     <div><b>Entrar</b><a href="/olumi/app/">Olumi</a><a href="/ondi/app/">Ondi</a><a href="/kliva/beta/">Kliva (beta)</a></div>
     <div><b>Contacto</b><a href="mailto:hola@unitytech.uy">hola@unitytech.uy</a><a href="https://www.instagram.com/unitytech.uy/" target="_blank" rel="noopener">Instagram</a><a href="https://www.tiktok.com/@unitytech.uy" target="_blank" rel="noopener">TikTok</a></div>
   </div>
