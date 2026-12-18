@@ -1,0 +1,30 @@
+{
+  "nota": "Lo nuevo de Unity Tech (una sola lista para la portada). Cada hito sale del historial del repositorio (fecha del cambio) y se revisó antes de escribirlo. estado: «publicado» (ya lo usan los clientes o está en la web) o «prueba» (en la versión de prueba, puertas adentro o esperando la tienda; se muestra «En prueba»). Sin nombres de clientes. Para sumar uno: un renglón arriba de todo. «mes.cambios» es la cuenta de cambios subidos al código (git rev-list --count --since=AAAA-MM-01 origin/main). Si se cambia un texto, sumar su traducción a /i18n/web/.",
+  "mes": { "desde": "2026-12-01", "hasta": "2026-12-17", "cambios": 426 },
+  "hitos": [
+    { "fecha": "2026-12-17", "area": "Seguridad", "titulo": "Página de seguridad, sin letra chica", "texto": "Cómo cuidamos los datos: lo que ya funciona, lo que estamos terminando y dónde avisar si encontrás una falla.", "estado": "publicado", "enlace": "/seguridad/" },
+    { "fecha": "2026-12-17", "area": "Olumi", "titulo": "Olumi 1.62: listas de control por tipo de trabajo", "texto": "Cada tipo de trabajo con su lista de control, y la app sigue trabajando sin señal.", "estado": "publicado" },
+    { "fecha": "2026-12-17", "area": "Seguridad", "titulo": "Doble verificación al entrar", "texto": "Olumi y Ondi piden un código además de la contraseña, con códigos de rescate y la lista de equipos con la sesión abierta.", "estado": "prueba" },
+    { "fecha": "2026-12-17", "area": "Olumi", "titulo": "Cobro desde el portal del cliente", "texto": "El cliente paga la factura o la seña con Mercado Pago.", "estado": "prueba" },
+    { "fecha": "2026-12-17", "area": "Inteligencia artificial", "titulo": "Agentes con guardia", "texto": "Nuestros agentes reconocen y frenan las instrucciones metidas dentro de un mensaje.", "estado": "prueba" },
+    { "fecha": "2026-12-16", "area": "Ondi", "titulo": "Ondi para iPhone, con widget", "texto": "La app de Ondi y un widget para la pantalla de inicio, en preparación para el App Store.", "estado": "prueba" },
+    { "fecha": "2026-12-16", "area": "Webs", "titulo": "Webs más livianas", "texto": "La portada pasó de 881 KB a 157 KB al entrar. El 3D llega después, sin trabar.", "estado": "publicado" },
+    { "fecha": "2026-12-16", "area": "Motor 3D", "titulo": "Materiales reales en el motor 3D", "texto": "Cada mueble con sus partes y terminaciones, y luz interior en las maquetas.", "estado": "publicado" },
+    { "fecha": "2026-12-15", "area": "Ondi", "titulo": "Ondi Scanner 1.4", "texto": "El escáner de red gratis para Windows, Mac y Linux. Suma Ondi Cámaras y Ondi Wifi, en prueba.", "estado": "publicado", "enlace": "/ondi/scanner/" },
+    { "fecha": "2026-12-15", "area": "Inteligencia artificial", "titulo": "Un agente que califica oportunidades", "texto": "Lee cada oportunidad nueva y deja el CRM de Olumi al día.", "estado": "prueba" },
+    { "fecha": "2026-12-12", "area": "Infraestructura", "titulo": "Ensayo de restauración", "texto": "Un respaldo de la noche, cargado en una base de prueba y comparado tabla por tabla.", "estado": "publicado" },
+    { "fecha": "2026-12-12", "area": "Multiplataforma", "titulo": "Linux, x86 y ARM", "texto": "Olumi, Ondi y Ondi Scanner también para Linux, con su botón de descarga.", "estado": "publicado", "enlace": "/descargas/" },
+    { "fecha": "2026-12-12", "area": "Automatización", "titulo": "Girvo 0.4: un solo motor de automatización", "texto": "Borradores, flujos que se llaman entre sí y conexiones que se prueban solas. Hoy, puertas adentro.", "estado": "prueba" },
+    { "fecha": "2026-12-12", "area": "Kliva", "titulo": "Kliva se instala en el servidor de la empresa", "texto": "Instaladores para Windows, Mac y Linux.", "estado": "prueba" },
+    { "fecha": "2026-12-11", "area": "Multiplataforma", "titulo": "Instaladores para Windows y Mac", "texto": "Olumi y Ondi se instalan con un asistente en Windows y un .dmg en Mac, chip Apple e Intel.", "estado": "publicado", "enlace": "/descargas/" },
+    { "fecha": "2026-12-09", "area": "Infraestructura", "titulo": "Servidor y base de datos propios", "texto": "Olumi, Ondi y Kliva pasan a un servidor de Unity Tech, administrado por nosotros.", "estado": "publicado", "enlace": "/seguridad/" },
+    { "fecha": "2026-12-08", "area": "Olumi", "titulo": "Página para los clientes de cada empresa", "texto": "Pedir presupuesto o reservar una visita en un horario libre, sin llamar.", "estado": "publicado" },
+    { "fecha": "2026-12-02", "area": "Olumi", "titulo": "Editor de planos", "texto": "Paredes con medidas, ambientes con m², puertas y cotas. El plano pasa a un proyecto.", "estado": "publicado" },
+    { "fecha": "2026-11-28", "area": "Automatización", "titulo": "Girvo 0.3: agentes con memoria", "texto": "Flujos que se dibujan en bloques, disparadores por hora o por aviso y conexiones cifradas.", "estado": "prueba" },
+    { "fecha": "2026-11-28", "area": "Idiomas", "titulo": "Las webs, en más idiomas", "texto": "La de Unity Tech en seis idiomas. Las de Olumi, Ondi y Kliva, también en inglés y portugués.", "estado": "publicado" },
+    { "fecha": "2026-11-26", "area": "Webs", "titulo": "Webs nuevas sobre el motor 3D", "texto": "Olumi, Ondi y Kliva cuentan su historia sobre maquetas del motor, no sobre fotos.", "estado": "publicado" },
+    { "fecha": "2026-11-19", "area": "Motor 3D", "titulo": "Un solo motor 3D para todas las apps", "texto": "El motor nuevo pasa a ser el de todas las apps: maqueta, recorrer a pie y editar.", "estado": "publicado" },
+    { "fecha": "2026-11-17", "area": "Idiomas", "titulo": "Olumi en seis idiomas", "texto": "Español, inglés, portugués, francés, chino e hindi, con fechas y números de cada idioma.", "estado": "publicado" },
+    { "fecha": "2026-11-14", "area": "iPhone", "titulo": "Olumi en el App Store", "texto": "La app de Olumi para iPhone, con la misma cuenta que en la compu.", "estado": "publicado" }
+  ]
+}
