@@ -611,15 +611,270 @@ main.mherr{padding-bottom:16px}main.mherr .wrap{gap:12px}
 @media (max-width:640px){.infprev{padding:8px}.inf{padding:18px 14px}.inf-k{grid-template-columns:1fr 1fr}.inf-h h2{font-size:20px}.caidas th:nth-child(3),.caidas td:nth-child(3){display:none}.inf-g text{font-size:19px}}
 #infprint{display:none}
 @media print{html.imprime body > *:not(#infprint){display:none!important}html.imprime #infprint{display:block}html.imprime,html.imprime body{background:#fff!important}html.imprime .inf{box-shadow:none;border-radius:0;padding:0}html.imprime .inf-g{max-height:45mm}html.imprime .inf-t tr{break-inside:avoid}@page{margin:14mm}}
+/* ===== Estilo «Ondi» (18/12/2026) — Ajustes › Apariencia › Estilo. Christian aprobó llevar a la app la identidad de la web (unitytech.uy/ondi y Ondi Scanner).
+   Todo cuelga de <html data-estilo="ondi">; sin el atributo (estilo «Familia») la app se ve exactamente como antes. Se elige por persona (user_metadata.ondi_estilo).
+   La red como la ve quien la cableó: Oxanium en títulos, números y marca; Barlow en el texto; IBM Plex Mono en IP y códigos. Colores = los hilos TIA-598:
+   azul hilo 1 = la acción y lo elegido; verde, ámbar y rojo solo para estado. Fondo de etiqueta de día (#F4F5F2), grafito del rack de noche (#14171A).
+   El estado de cada equipo y cliente es una boca RJ45 con sus dos luces (apagada · verde · ámbar · roja). Los códigos (IP, tickets, racks) van en etiqueta de cable.
+   Superficies lisas; el vidrio, sobrio, solo en lo que flota (barra de arriba, ventanas, listas que se abren). Botones rectos de 4 px, tarjetas de 6 px. */
+@font-face{font-family:"Oxanium k";font-weight:600;font-display:swap;size-adjust:90%;src:url(../../letras/oxanium-600.woff2?v=1) format("woff2")}
+@font-face{font-family:"Oxanium k";font-weight:700;font-display:swap;size-adjust:90%;src:url(../../letras/oxanium-700.woff2?v=1) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(../../letras/barlow-400.woff2?v=1) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:500;font-display:swap;src:url(../../letras/barlow-500.woff2?v=1) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:600;font-display:swap;src:url(../../letras/barlow-600.woff2?v=1) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:700;font-display:swap;src:url(../../letras/barlow-600.woff2?v=1) format("woff2")}
+@font-face{font-family:"Plex Mono o";font-weight:400 600;font-display:swap;src:url(../../letras/ibm-plex-mono-500.woff2?v=1) format("woff2")}
+/* día: etiqueta */
+:root[data-estilo="ondi"]{--bg:#F4F5F2;--surface:#FFFFFF;--solid:#FFFFFF;--surface2:#FFFFFF;--sunken:#ECEEEA;--fill:#ECEEEA;--ink:#101317;--muted:#4E565C;--faint:#7E878D;--line:#DCDFD9;--line-strong:#C3C8C1;
+  --accent:#0B5FFF;--accent-ink:#0A4CCC;--accent-soft:#E7EEFF;--on-accent:#fff;--ok:#11823F;--ok-soft:#E3F4EA;--warn:#8F6200;--warn-soft:#FDF3C8;--crit:#C8222B;--crit-soft:#FCE6E6;
+  --glass-strong:#fff;--menu-bg:#fff;--brillo:transparent;--sombra:0 1px 2px rgba(16,19,23,.05);--shadow:var(--sombra);--glow1:transparent;--glow2:transparent;
+  --vidrio:rgba(255,255,255,.8);--vidrio-b:blur(18px) saturate(1.4);--pop:0 24px 50px -24px rgba(16,19,23,.35),0 0 0 1px rgba(16,19,23,.08);
+  --led-off:#4A5259;--led-v:#2FD27A;--led-a:#F7C600;--led-r:#FF4D50;--led-z:#4C8BFF;--jack:#2E343A;
+  --f-display:"Oxanium k","Arial",sans-serif;--f-body:"Barlow",-apple-system,"Segoe UI",system-ui,sans-serif;--f-ui:var(--f-body);--f-mono:"Plex Mono o","IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --hilos:linear-gradient(90deg,#0B5FFF 0 8.33%,#FF7A1A 0 16.66%,#18A957 0 25%,#8A5A3C 0 33.33%,#8D979F 0 41.66%,#F4F5F2 0 50%,#E5383B 0 58.33%,#3B4148 0 66.66%,#F7C600 0 75%,#7A4FE0 0 83.33%,#F58FB6 0 91.66%,#19C6C1 0);
+  --r:6px;color-scheme:light}
+/* noche: grafito del rack */
+@media (prefers-color-scheme:dark){:root[data-estilo="ondi"]:not([data-theme="light"]){--bg:#14171A;--surface:#1B1F23;--solid:#1B1F23;--surface2:#1B1F23;--sunken:#101316;--fill:#22272C;--ink:#EEF1F3;--muted:#A3ACB3;--faint:#7A848C;--line:#2A3036;--line-strong:#3A4148;
+  --accent:#3B7BFF;--accent-ink:#8DB2FF;--accent-soft:rgba(59,123,255,.16);--ok:#3ADB86;--ok-soft:rgba(24,169,87,.16);--warn:#F7C600;--warn-soft:rgba(247,198,0,.13);--crit:#FF5A5D;--crit-soft:rgba(229,56,59,.16);
+  --glass-strong:#1B1F23;--menu-bg:#1B1F23;--sombra:0 1px 2px rgba(0,0,0,.35);--vidrio:rgba(27,31,35,.78);--pop:0 30px 60px -28px rgba(0,0,0,.85),0 0 0 1px rgba(255,255,255,.09);--led-off:#454D55;--jack:#353C43;color-scheme:dark}}
+:root[data-estilo="ondi"][data-theme="dark"]{--bg:#14171A;--surface:#1B1F23;--solid:#1B1F23;--surface2:#1B1F23;--sunken:#101316;--fill:#22272C;--ink:#EEF1F3;--muted:#A3ACB3;--faint:#7A848C;--line:#2A3036;--line-strong:#3A4148;
+  --accent:#3B7BFF;--accent-ink:#8DB2FF;--accent-soft:rgba(59,123,255,.16);--ok:#3ADB86;--ok-soft:rgba(24,169,87,.16);--warn:#F7C600;--warn-soft:rgba(247,198,0,.13);--crit:#FF5A5D;--crit-soft:rgba(229,56,59,.16);
+  --glass-strong:#1B1F23;--menu-bg:#1B1F23;--sombra:0 1px 2px rgba(0,0,0,.35);--vidrio:rgba(27,31,35,.78);--pop:0 30px 60px -28px rgba(0,0,0,.85),0 0 0 1px rgba(255,255,255,.09);--led-off:#454D55;--jack:#353C43;color-scheme:dark}
+:root[data-estilo="ondi"] body{background:var(--bg);font:400 15.5px/1.45 var(--f-body);letter-spacing:0}
+:root[data-estilo="ondi"] ::selection{background:var(--accent);color:#fff}
+/* letras */
+:root[data-estilo="ondi"] h1,:root[data-estilo="ondi"] h2,:root[data-estilo="ondi"] h3,:root[data-estilo="ondi"] .head h1,:root[data-estilo="ondi"] .pagehead h1,:root[data-estilo="ondi"] .stit h1,:root[data-estilo="ondi"] .authcard h1,:root[data-estilo="ondi"] .modal h2,:root[data-estilo="ondi"] .card h2{font-family:var(--f-display);font-weight:700;letter-spacing:-.02em}
+:root[data-estilo="ondi"] .head h1,:root[data-estilo="ondi"] .pagehead h1{font-size:38px;line-height:1}:root[data-estilo="ondi"] .stit h1{font-size:28px}:root[data-estilo="ondi"] .card h2{font-size:21px;line-height:1.15}:root[data-estilo="ondi"] .authcard h1{font-size:32px;line-height:1.05}
+:root[data-estilo="ondi"] .head p,:root[data-estilo="ondi"] .pagehead p{font-size:16px}:root[data-estilo="ondi"] .pagehead p{margin:8px 0 18px}
+:root[data-estilo="ondi"] .idiomas-sel button{border-radius:4px!important}
+:root[data-estilo="ondi"] .kpis b,:root[data-estilo="ondi"] .mtab-k b,:root[data-estilo="ondi"] .hl-m b{font-family:var(--f-display)!important;font-weight:700;letter-spacing:-.02em}
+:root[data-estilo="ondi"] .kpis b{font-size:34px}
+:root[data-estilo="ondi"] .mono,:root[data-estilo="ondi"] code,:root[data-estilo="ondi"] td.mono{font-family:var(--f-mono)}
+:root[data-estilo="ondi"] .code{font-family:var(--f-mono);font-weight:500;color:#101317;background:#fff;border-radius:3px;padding:10px 18px 10px 26px;box-shadow:inset 9px 0 0 var(--accent),0 0 0 1px rgba(16,19,23,.2),0 2px 8px -2px rgba(16,19,23,.2)}
+:root[data-estilo="ondi"] th,:root[data-estilo="ondi"] .docg,:root[data-estilo="ondi"] .orgsel label,:root[data-estilo="ondi"] .hl-sep,:root[data-estilo="ondi"] .hl-palg{font:600 12px/1.2 var(--f-mono);letter-spacing:.04em;text-transform:uppercase;color:var(--faint)}
+/* marca: el abanico de hilos y «ondi» en Oxanium, como en la web */
+.logo .lg-o{display:none}
+:root[data-estilo="ondi"] .logo .lg-f{display:none}:root[data-estilo="ondi"] .logo .lg-o{display:block;flex:none}
+:root[data-estilo="ondi"] .logo .wm{font:700 26px/1 var(--f-display);letter-spacing:-.02em}:root[data-estilo="ondi"] .logo .by{font:500 11.5px/1 var(--f-body);letter-spacing:0;margin-top:3px}
+:root[data-estilo="ondi"] .hl-logo img{content:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Crect width='34' height='34' rx='6' fill='%2314171A'/%3E%3Cg stroke-width='2.2' fill='none' stroke-linecap='round'%3E%3Cpath d='M5 22c9 0 12-10 24-10' stroke='%230B5FFF'/%3E%3Cpath d='M5 22c9 0 12-6 24-6' stroke='%23FF7A1A'/%3E%3Cpath d='M5 22c9 0 12-2 24-2' stroke='%2318A957'/%3E%3Cpath d='M5 22c9 0 12 2 24 2' stroke='%23F7C600'/%3E%3Cpath d='M5 22c9 0 12 6 24 6' stroke='%23E5383B'/%3E%3C/g%3E%3C/svg%3E");border-radius:6px}
+
+/* superficies lisas: tarjeta con su línea, sin el borde de luz del vidrio */
+:root[data-estilo="ondi"] .side::after,:root[data-estilo="ondi"] .card::after,:root[data-estilo="ondi"] .cl::after,:root[data-estilo="ondi"] .kpis>div::after,:root[data-estilo="ondi"] .modal>div::after,:root[data-estilo="ondi"] .authcard::after{display:none!important}
+:root[data-estilo="ondi"] .card,:root[data-estilo="ondi"] .cl,:root[data-estilo="ondi"] .kpis>div,:root[data-estilo="ondi"] .brand,:root[data-estilo="ondi"] .choice button,:root[data-estilo="ondi"] .slist button,:root[data-estilo="ondi"] .hprod,:root[data-estilo="ondi"] .simc,:root[data-estilo="ondi"] .rolk div,:root[data-estilo="ondi"] .prb,:root[data-estilo="ondi"] .docn,:root[data-estilo="ondi"] .docr,:root[data-estilo="ondi"] .hl-m{
+  background:var(--surface)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:1px solid var(--line)!important;box-shadow:var(--sombra)!important;border-radius:6px!important}
+:root[data-estilo="ondi"] .card .card,:root[data-estilo="ondi"] .card .cl,:root[data-estilo="ondi"] .card .kpis>div,:root[data-estilo="ondi"] .modal .card{box-shadow:none!important}
+:root[data-estilo="ondi"] .maq,:root[data-estilo="ondi"] #hfr,:root[data-estilo="ondi"] .docp{border-radius:6px!important;box-shadow:none!important;border:1px solid var(--line)}
+:root[data-estilo="ondi"] .cl:hover,:root[data-estilo="ondi"] .docr:hover,:root[data-estilo="ondi"] .brand:hover,:root[data-estilo="ondi"] .dgr:hover{border-color:color-mix(in srgb,var(--accent) 55%,var(--line))!important;box-shadow:var(--sombra)!important}
+:root[data-estilo="ondi"] .brand::before{opacity:.45}
+:root[data-estilo="ondi"] .tag,:root[data-estilo="ondi"] .pill,:root[data-estilo="ondi"] .vig,:root[data-estilo="ondi"] .err,:root[data-estilo="ondi"] .okmsg,:root[data-estilo="ondi"] .warnbox,:root[data-estilo="ondi"] .sopo,:root[data-estilo="ondi"] .radio label,:root[data-estilo="ondi"] .bases label,:root[data-estilo="ondi"] .sols li,:root[data-estilo="ondi"] .cj-f li,:root[data-estilo="ondi"] .cj-n,:root[data-estilo="ondi"] .ctrow,:root[data-estilo="ondi"] .sorgrow,:root[data-estilo="ondi"] .repg,:root[data-estilo="ondi"] .docsin{border-radius:4px!important}
+:root[data-estilo="ondi"] .empty b{font:700 22px/1.15 var(--f-display);letter-spacing:-.02em}
+
+/* botones: rectos, la acción en azul, el resto con su línea (como la web) */
+:root[data-estilo="ondi"] .btn{min-height:36px;padding:8px 15px;gap:8px;border-radius:4px!important;border:0;background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line-strong);font:600 14.5px/1.1 var(--f-body);letter-spacing:0;transition:background .15s,box-shadow .15s,color .15s,transform .2s}
+:root[data-estilo="ondi"] .btn:hover{box-shadow:inset 0 0 0 1px var(--ink);background:var(--surface)}
+:root[data-estilo="ondi"] .btn:active{transform:scale(.97)}
+:root[data-estilo="ondi"] .btn.pri{background:var(--accent);color:#fff;box-shadow:none}
+:root[data-estilo="ondi"] .btn.pri:hover{background:color-mix(in srgb,var(--accent) 86%,#000);box-shadow:none;filter:none}
+:root[data-estilo="ondi"] .btn.ghost{background:transparent;box-shadow:none;color:var(--accent-ink);padding-inline:10px}
+:root[data-estilo="ondi"] .btn.ghost:hover{background:var(--accent-soft);box-shadow:none}
+:root[data-estilo="ondi"] .btn.danger{color:var(--crit);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--crit) 45%,var(--line))}
+:root[data-estilo="ondi"] .btn.danger:hover{background:var(--crit-soft)}:root[data-estilo="ondi"] .btn.danger.arm{background:var(--crit);color:#fff;box-shadow:none}
+:root[data-estilo="ondi"] .btn.sm{min-height:30px;padding:5px 11px;font-size:13.5px}
+:root[data-estilo="ondi"] .btn[disabled]{opacity:.5}
+:root[data-estilo="ondi"] .btn[data-do=mantener][aria-pressed=true]{background:var(--accent-soft);color:var(--accent-ink);box-shadow:inset 0 0 0 1px var(--accent)}
+:root[data-estilo="ondi"] .lnk,:root[data-estilo="ondi"] a{color:var(--accent-ink)}
+/* en una fila de alerta, lo que no es la acción principal va como texto: se lee primero «Levantar ticket» */
+:root[data-estilo="ondi"] .ala .btn:not(.pri):not(.danger){background:transparent;box-shadow:none;color:var(--accent-ink);padding-inline:9px}
+:root[data-estilo="ondi"] .ala .btn:not(.pri):not(.danger):hover{background:var(--accent-soft)}
+:root[data-estilo="ondi"] .volver{border-radius:4px!important;background:var(--surface);border:0;box-shadow:inset 0 0 0 1px var(--line-strong);-webkit-backdrop-filter:none;backdrop-filter:none}
+:root[data-estilo="ondi"] .volver:hover{box-shadow:inset 0 0 0 1px var(--accent);background:var(--accent-soft)}
+
+/* elegir una vista (pestañas, segmentos): lo elegido en azul suave, no compite con la acción */
+:root[data-estilo="ondi"] .seg button,:root[data-estilo="ondi"] .stabs button,:root[data-estilo="ondi"] .eqtabs button,:root[data-estilo="ondi"] .htabs button,:root[data-estilo="ondi"] .mnav button{border-radius:4px!important;border:1px solid var(--line);background:var(--surface);color:var(--muted);font:600 13.5px/1.1 var(--f-body);min-height:32px}
+:root[data-estilo="ondi"] .seg button{padding:5px 10px}
+:root[data-estilo="ondi"] .seg button:hover,:root[data-estilo="ondi"] .stabs button:hover,:root[data-estilo="ondi"] .eqtabs button:hover,:root[data-estilo="ondi"] .htabs button:hover{color:var(--ink);border-color:var(--line-strong)}
+:root[data-estilo="ondi"] .seg button[aria-pressed=true],:root[data-estilo="ondi"] .stabs button[aria-pressed="true"],:root[data-estilo="ondi"] .eqtabs button[aria-selected="true"],:root[data-estilo="ondi"] .htabs button[aria-pressed="true"],:root[data-estilo="ondi"] .mnav button[aria-current="page"]{background:var(--accent-soft)!important;color:var(--accent-ink)!important;border-color:var(--accent)!important;font-weight:600}
+:root[data-estilo="ondi"] .eqtabs button span,:root[data-estilo="ondi"] .seg button span{font-family:var(--f-mono);font-size:12px}
+:root[data-estilo="ondi"] .tabs button{font:600 15px/1.1 var(--f-body);color:var(--muted)}
+:root[data-estilo="ondi"] .tabs button[aria-selected="true"]{color:var(--ink);border-bottom:2px solid var(--accent)}
+/* campos */
+:root[data-estilo="ondi"] .fld input,:root[data-estilo="ondi"] .fld select,:root[data-estilo="ondi"] .fld textarea,:root[data-estilo="ondi"] .docbar input,:root[data-estilo="ondi"] .cj input,:root[data-estilo="ondi"] .cj select,:root[data-estilo="ondi"] .prb-f input,:root[data-estilo="ondi"] .inq,:root[data-estilo="ondi"] .eqfil select,:root[data-estilo="ondi"] #alq,:root[data-estilo="ondi"] #eqq,:root[data-estilo="ondi"] .simc-f select,:root[data-estilo="ondi"] .docsbus input,:root[data-estilo="ondi"] .clv input{border-radius:4px!important;background:var(--surface);border:1px solid var(--line-strong)}
+:root[data-estilo="ondi"] .fld input:focus,:root[data-estilo="ondi"] .fld select:focus,:root[data-estilo="ondi"] .fld textarea:focus,:root[data-estilo="ondi"] #alq:focus,:root[data-estilo="ondi"] #eqq:focus,:root[data-estilo="ondi"] .docsbus input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+:root[data-estilo="ondi"] .cpk-b{border-radius:4px!important;background:var(--surface)!important;border:1px solid var(--line-strong)}
+:root[data-estilo="ondi"] .orgsel .cpk-b,:root[data-estilo="ondi"] .mtop .cpk-b{border:0;box-shadow:inset 0 0 0 1px var(--line-strong)}
+:root[data-estilo="ondi"] .orgsel .cpk-b::before{border-radius:4px;background-color:var(--accent-soft)}
+/* lo que flota: vidrio sobrio, como Apple (desenfoque, línea fina, sombra que lo despega) */
+:root[data-estilo="ondi"] .cpk,:root[data-estilo="ondi"] .topr,:root[data-estilo="ondi"] .hl-palc{border-radius:6px!important;background:var(--vidrio)!important;-webkit-backdrop-filter:var(--vidrio-b,blur(18px) saturate(1.4));backdrop-filter:var(--vidrio-b,blur(18px) saturate(1.4));border:0!important;box-shadow:var(--pop)!important}
+:root[data-estilo="ondi"] .cpk-o,:root[data-estilo="ondi"] .topo{border-radius:4px}
+:root[data-estilo="ondi"] .modal{background:rgba(14,17,20,.42);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+:root[data-estilo="ondi"] .modal>div,:root[data-estilo="ondi"] .hdlg{border-radius:8px!important;border:0!important;background:var(--vidrio)!important;-webkit-backdrop-filter:blur(24px) saturate(1.5);backdrop-filter:blur(24px) saturate(1.5);box-shadow:var(--pop)!important}
+:root[data-estilo="ondi"] .modal>div.infdlg{background:var(--solid)!important}
+:root[data-estilo="ondi"] .toast{border-radius:4px;font:500 14.5px/1.3 var(--f-body);background:#101317;color:#fff;box-shadow:0 12px 30px -10px rgba(0,0,0,.5);padding:11px 16px 11px 22px;background-image:linear-gradient(var(--accent),var(--accent));background-size:5px 100%;background-repeat:no-repeat}
+:root[data-estilo="ondi"] .docflot{border-radius:8px}
+@media (prefers-reduced-transparency:reduce){:root[data-estilo="ondi"] .cpk,:root[data-estilo="ondi"] .topr,:root[data-estilo="ondi"] .modal>div,:root[data-estilo="ondi"] .hdlg{background:var(--solid)!important;-webkit-backdrop-filter:none;backdrop-filter:none}}
+
+/* la boca RJ45: el estado de cada equipo, alerta y cliente. Luz izquierda = enlace (verde, roja si cayó), derecha = actividad (ámbar = atención) */
+:root[data-estilo="ondi"] .pill{--l1:var(--led-off);--l2:var(--led-off);gap:7px;padding:3px 8px 3px 5px;border-radius:4px;background:transparent!important;box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);font:600 12.5px/1.2 var(--f-body)}
+:root[data-estilo="ondi"] .pill::before,:root[data-estilo="ondi"] .cl .dot,:root[data-estilo="ondi"] .navcli .dot,:root[data-estilo="ondi"] .hl-dot,:root[data-estilo="ondi"] .ap-boca{content:"";flex:none;width:20px;height:14px;border-radius:2px;opacity:1;
+  background:linear-gradient(var(--l1),var(--l1)) 2px 1.5px/5px 2px no-repeat,linear-gradient(var(--l2),var(--l2)) right 2px top 1.5px/5px 2px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 14'%3E%3Cpath d='M3.5 4.6h13v6h-3.5v2.2h-6v-2.2h-3.5z' fill='%23050607'/%3E%3Cpath d='M5.2 4.6v2.3M6.6 4.6v2.3M8.0 4.6v2.3M9.4 4.6v2.3M10.8 4.6v2.3M12.2 4.6v2.3M13.6 4.6v2.3M15.0 4.6v2.3' stroke='%23C9A646' stroke-width='.55' opacity='.85'/%3E%3C/svg%3E") center/20px 14px no-repeat,var(--jack);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),0 1px 1px rgba(0,0,0,.25)}
+:root[data-estilo="ondi"] .pill.ok{--l1:var(--led-v);color:var(--ok)}
+:root[data-estilo="ondi"] .pill.warn{--l2:var(--led-a);color:var(--warn)}
+:root[data-estilo="ondi"] .pill.down{--l1:var(--led-r);--l2:var(--led-r);color:var(--crit);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--crit) 40%,var(--line))}
+:root[data-estilo="ondi"] .pill.info{--l1:var(--led-z);color:var(--accent-ink)}
+:root[data-estilo="ondi"] .pill.off{color:var(--muted)}:root[data-estilo="ondi"] .pill.off::before{opacity:.6}
+:root[data-estilo="ondi"] .pill.ok::before{filter:drop-shadow(-2px -2px 2px color-mix(in srgb,var(--led-v) 55%,transparent))}
+:root[data-estilo="ondi"] .pill.warn::before{filter:drop-shadow(2px -2px 2px color-mix(in srgb,var(--led-a) 55%,transparent))}
+:root[data-estilo="ondi"] .pill.down::before{filter:drop-shadow(0 -2px 3px color-mix(in srgb,var(--led-r) 60%,transparent))}
+/* clientes: la boca con la luz verde = monitoreo contratado */
+:root[data-estilo="ondi"] .cl .dot,:root[data-estilo="ondi"] .navcli .dot,:root[data-estilo="ondi"] .hl-dot{--l1:var(--led-off);--l2:var(--led-off);width:20px;height:14px;border-radius:2px}
+:root[data-estilo="ondi"] .cl .dot.ok,:root[data-estilo="ondi"] .navcli .dot.ok,:root[data-estilo="ondi"] .hl-dot.ok{--l1:var(--led-v);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 -2px 6px -1px color-mix(in srgb,var(--led-v) 60%,transparent)}
+:root[data-estilo="ondi"] .navcli .dot,:root[data-estilo="ondi"] .hl-dot{width:15px;height:11px;background-size:3.6px 1.6px,3.6px 1.6px,15px 11px,auto;background-position:1.5px 1.2px,right 1.5px top 1.2px,center,0 0}
+:root[data-estilo="ondi"] .vig{border-radius:4px!important;font-family:var(--f-body)}
+:root[data-estilo="ondi"] .vig::before{width:10px;height:3px;border-radius:1px;opacity:1;background:var(--led-off)}
+:root[data-estilo="ondi"] .vig[aria-pressed=true]::before{background:var(--led-v);box-shadow:0 0 5px var(--led-v)}
+/* etiqueta de cable para los códigos: IP, tickets, racks */
+:root[data-estilo="ondi"] .alt .tag,:root[data-estilo="ondi"] td.mono,:root[data-estilo="ondi"] .alm .mono,:root[data-estilo="ondi"] .docr .u,:root[data-estilo="ondi"] .simc-l span{font:500 12.5px/1 var(--f-mono);letter-spacing:0}
+:root[data-estilo="ondi"] .alt .tag,:root[data-estilo="ondi"] .alm small .mono,:root[data-estilo="ondi"] .ap-etq{display:inline-flex;align-items:center;color:#101317!important;background:#fff!important;padding:4px 7px 4px 12px;border-radius:2px!important;box-shadow:inset 5px 0 0 var(--c,var(--accent)),0 0 0 1px rgba(16,19,23,.2);white-space:nowrap}
+:root[data-estilo="ondi"] .alt .tag{--c:#FF7A1A}
+:root[data-estilo="ondi"] .alm small .mono{padding:2px 6px 2px 10px;font-size:12px;box-shadow:inset 4px 0 0 var(--c,#0B5FFF),0 0 0 1px rgba(16,19,23,.2)}
+:root[data-estilo="ondi"] td.mono{color:var(--ink)}
+:root[data-estilo="ondi"] .tag{font-family:var(--f-body);font-weight:500}
+
+/* menú de la compu: panel pegado al borde, liso, con la cinta de los doce hilos arriba */
+@media (min-width:861px){
+  :root[data-estilo="ondi"] .app{grid-template-columns:256px minmax(0,1fr)}
+  :root[data-estilo="ondi"].navmini .app{grid-template-columns:96px minmax(0,1fr)}
+  :root[data-estilo="ondi"] .side{margin:0;top:30px;height:calc(100vh - 30px);height:calc(100dvh - 30px);border-radius:0;padding:18px 12px 12px;background:var(--surface)!important;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none!important;border:0!important;border-right:1px solid var(--line)!important}
+  :root[data-estilo="ondi"] .side::before{left:0;right:0;top:0;height:3px;border-radius:0;opacity:1;background:var(--hilos)}
+  :root[data-estilo="ondi"] .topb{top:30px;margin:-26px -28px 22px;padding:8px 28px;border-radius:0;min-height:58px;background:var(--vidrio);-webkit-backdrop-filter:var(--vidrio-b,blur(18px));backdrop-filter:var(--vidrio-b,blur(18px));box-shadow:0 1px 0 var(--line)}
+  :root[data-estilo="ondi"] main.msitio .topb{margin:-14px -20px 12px;padding-inline:20px}
+  :root[data-estilo="ondi"] .topt{font:700 17px/1 var(--f-display);letter-spacing:-.01em}
+  :root[data-estilo="ondi"] .topq{border-radius:4px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line-strong)}
+  :root[data-estilo="ondi"] .topq:focus-within{box-shadow:inset 0 0 0 1px var(--accent),0 0 0 3px var(--accent-soft)}
+  :root[data-estilo="ondi"] .topq kbd{border-radius:3px;background:var(--sunken);font-family:var(--f-mono);font-weight:500}
+}
+:root[data-estilo="ondi"] .navpill{display:none!important}
+:root[data-estilo="ondi"] .side .nav button{border-radius:4px!important;min-height:38px;padding:8px 12px;font:500 15.5px/1.2 var(--f-body);color:var(--muted)}
+:root[data-estilo="ondi"] .side .nav button:hover{background:var(--sunken);color:var(--ink)}
+:root[data-estilo="ondi"] .side .nav button[aria-current="page"],:root[data-estilo="ondi"] .side .nav button[aria-current="page"] svg{background:var(--accent-soft)!important;color:var(--accent-ink)!important;font-weight:600}
+:root[data-estilo="ondi"] .side .nav button[aria-current="page"]::before{content:"";display:block!important;position:absolute;left:-12px;top:7px;bottom:7px;width:3px;border-radius:0 2px 2px 0;background:var(--accent)}
+:root[data-estilo="ondi"] .side .nav .navg{font:600 11.5px/1.2 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--faint);border-radius:0!important;min-height:0}
+:root[data-estilo="ondi"] .side .nav .navcli button{min-height:32px;font-size:14px}
+:root[data-estilo="ondi"] .navcli button.on{background:var(--accent-soft);color:var(--accent-ink)}
+:root[data-estilo="ondi"] .sidetog,:root[data-estilo="ondi"] .salir{border-radius:4px!important;background:transparent;box-shadow:inset 0 0 0 1px var(--line)}
+:root[data-estilo="ondi"] .sidetog:hover{background:var(--accent-soft)}
+:root[data-estilo="ondi"] .tema{border-radius:4px}
+:root[data-estilo="ondi"] .av{border-radius:4px;font-family:var(--f-display);background:var(--accent-soft);color:var(--accent-ink)}
+:root[data-estilo="ondi"].navmini .side .nav button{border-radius:4px!important}
+:root[data-estilo="ondi"].navmini .side .nav button[aria-current="page"]::before{left:-8px}
+
+/* inicio: medidas, alertas y clientes */
+:root[data-estilo="ondi"] .kpis>div{padding:16px 18px 14px;position:relative;overflow:hidden}
+:root[data-estilo="ondi"] .kpis span{font-size:14px}
+:root[data-estilo="ondi"] .alrow{padding:12px 18px}
+:root[data-estilo="ondi"] .alrow.nueva{box-shadow:inset 3px 0 0 var(--crit)}
+:root[data-estilo="ondi"] .alrow.notificada{box-shadow:inset 3px 0 0 var(--led-a)}
+:root[data-estilo="ondi"] .alrow b,:root[data-estilo="ondi"] .clrow .n b{font-weight:600}
+:root[data-estilo="ondi"] .clrow:hover{background:var(--sunken)}
+:root[data-estilo="ondi"] .allist{border-top:1px solid var(--line)}
+/* tarjetas de clientes */
+:root[data-estilo="ondi"] .clist{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+:root[data-estilo="ondi"] .cl{padding:16px 18px 14px}
+:root[data-estilo="ondi"] .cl .clh b{font:700 18px/1.15 var(--f-display);letter-spacing:-.015em}
+:root[data-estilo="ondi"] .cl .ir{border-radius:4px;background:transparent;box-shadow:inset 0 0 0 1px var(--line-strong)}
+:root[data-estilo="ondi"] .cl:hover .ir{transform:translateX(2px);background:var(--accent);box-shadow:none}
+:root[data-estilo="ondi"] .cl .agarre{border-radius:1px;height:3px}
+:root[data-estilo="ondi"] .cl.arrastra{box-shadow:0 30px 60px -24px rgba(0,0,0,.45)!important}
+/* documentación */
+:root[data-estilo="ondi"] .dgr{border-radius:4px;border-color:var(--line)}
+:root[data-estilo="ondi"] .dgr i{border-radius:4px}
+:root[data-estilo="ondi"] .dgr small{font-family:var(--f-body)}
+:root[data-estilo="ondi"] .docr[aria-current="true"]{border-color:var(--accent)!important;box-shadow:0 0 0 1px var(--accent)!important}
+:root[data-estilo="ondi"] .docblk-h b{font:700 18px/1.15 var(--f-display);letter-spacing:-.015em}
+:root[data-estilo="ondi"] .docu,:root[data-estilo="ondi"] .barra{border-radius:1px}
+/* una ficha: el marco de la maqueta combina con el motor (grafito de noche) */
+:root[data-estilo="ondi"] .shead{gap:14px}
+:root[data-estilo="ondi"] .maq{background:var(--sunken)}
+:root[data-estilo="ondi"] .maqcarga b{font-family:var(--f-display);font-size:17px}
+/* integraciones y herramientas */
+:root[data-estilo="ondi"] .mark{border-radius:4px}
+:root[data-estilo="ondi"] .hprod>img{border-radius:6px}
+:root[data-estilo="ondi"] .brand .via{font:600 11.5px/1.2 var(--f-mono);letter-spacing:.05em;text-transform:uppercase}
+
+/* entrada: la red de puntos se prende detrás de la tarjeta (sin pasar por encima de nada) */
+:root[data-estilo="ondi"] .auth{position:relative;isolation:isolate;overflow:hidden}
+:root[data-estilo="ondi"] .ap-red{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+:root[data-estilo="ondi"] .authcard{position:relative;border-radius:8px!important;border:0!important;background:var(--vidrio)!important;-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);box-shadow:var(--pop)!important;padding:30px 28px 26px;overflow:hidden}
+:root[data-estilo="ondi"] .authcard::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--hilos)}
+:root[data-estilo="ondi"] .demo-in{border-top-color:var(--line)}
+
+/* celular: barra de arriba lisa, el menú en una fila que se corre (sin ocupar media pantalla) */
+@media (max-width:860px){
+  :root[data-estilo="ondi"] .mtop{margin:0!important;border-radius:0!important;top:calc(max(5px,env(safe-area-inset-top)) + 25px)!important;background:var(--vidrio)!important;-webkit-backdrop-filter:var(--vidrio-b,blur(18px));backdrop-filter:var(--vidrio-b,blur(18px));box-shadow:0 1px 0 var(--line)!important;border:0!important;padding:10px 14px}
+  :root[data-estilo="ondi"] .mtop::after{display:none}
+  :root[data-estilo="ondi"] .mtop::before{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--hilos);opacity:.9}
+  :root[data-estilo="ondi"] .mtop .logo .wm{font-size:23px}
+  :root[data-estilo="ondi"] .mnav{flex-wrap:nowrap!important;overflow-x:auto!important;gap:6px;padding:10px 16px 4px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent)}
+  :root[data-estilo="ondi"] .mnav::after{content:"";flex:none;width:14px}
+  :root[data-estilo="ondi"] .mnav button{height:36px;padding:0 12px!important}
+  :root[data-estilo="ondi"] .mnav .tema{border-radius:4px!important;border:1px solid var(--line)!important}
+  :root[data-estilo="ondi"] .head h1,:root[data-estilo="ondi"] .pagehead h1{font-size:31px}:root[data-estilo="ondi"] .stit h1{font-size:23px}
+  :root[data-estilo="ondi"] .kpis b{font-size:30px}
+  :root[data-estilo="ondi"] .eqtabs{flex-wrap:nowrap!important;overflow-x:auto!important;scrollbar-width:none}
+}
+@media (prefers-reduced-motion:reduce){:root[data-estilo="ondi"] .btn,:root[data-estilo="ondi"] .cl .ir{transition:none}}
+
+/* con el menú nuevo («hilo») prendido, la letra y la marca de este estilo */
+:root[data-estilo="ondi"].d-hilo{--f-display:"Oxanium k","Arial",sans-serif;--f-body:"Barlow",-apple-system,"Segoe UI",system-ui,sans-serif}
+:root[data-estilo="ondi"] .hl-rail::before{background:var(--hilos)}
+:root[data-estilo="ondi"] .hl-subh h2{font:700 24px/1.1 var(--f-display);letter-spacing:-.02em}
+:root[data-estilo="ondi"] .hl-m b{font-size:38px}
+
+/* Ajustes › Apariencia › Estilo: cada opción con su muestra (se ve igual sea cual sea el estilo puesto) */
+.apsel{display:grid;gap:4px;max-width:920px}.apsel h2{margin:0}.apsel>p{margin:0 0 12px}
+.apops{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.apop{position:relative;display:grid;gap:10px;padding:10px 10px 14px;border:1px solid var(--line);border-radius:12px;cursor:pointer;background:var(--surface);transition:border-color .15s,box-shadow .15s}
+.apop:hover{border-color:color-mix(in srgb,var(--accent) 50%,var(--line))}
+.apop:has(input:checked){border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.apop:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.apop input{position:absolute;opacity:0;pointer-events:none}
+.apt{display:grid;gap:3px;padding:0 4px}.apt b{display:flex;align-items:center;gap:8px;font-size:16px}.apt small{color:var(--muted);font-size:13.5px;line-height:1.4}
+.apt b::after{content:"";margin-left:auto;width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--line-strong,#bbb)}
+.apop:has(input:checked) .apt b::after{background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/12px no-repeat;box-shadow:none}
+:root[data-estilo="ondi"] .apop{border-radius:6px}
+/* la muestra: una pantallita de cada estilo, con su letra, sus colores y su forma de mostrar el estado */
+.apm{position:relative;height:132px;border-radius:8px;overflow:hidden;display:grid;grid-template-columns:30% 1fr;font-size:10px;line-height:1.2;user-select:none}
+.apm .s{padding:10px 8px;display:grid;align-content:start;gap:6px}.apm .m{padding:10px 10px 8px;display:grid;align-content:start;gap:6px;min-width:0}
+.apm .t{font-size:17px;font-weight:700;line-height:1}.apm .r{display:flex;align-items:center;gap:6px;height:20px;padding:0 6px}.apm .r i{flex:none}.apm .r span{flex:1;height:5px;border-radius:3px;opacity:.22;background:currentColor}
+.apm .k{width:34px;height:12px;margin-top:2px}
+.apm-f{--b:#E6E9EC;--c:rgba(255,255,255,.7);--i:#0E1114;background:radial-gradient(120% 90% at 100% 100%,rgba(11,95,255,.22),transparent 60%),var(--b);color:var(--i);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif}
+.apm-f .s{margin:6px 0 6px 6px;border-radius:12px;background:var(--c);box-shadow:inset 0 1px 0 #fff,0 4px 12px rgba(0,0,0,.08)}.apm-f .s i{display:block;height:9px;border-radius:9px;background:rgba(0,0,0,.08)}.apm-f .s i:nth-child(2){background:#0B5FFF}
+.apm-f .t{letter-spacing:-.03em}.apm-f .r{border-radius:10px;background:var(--c);box-shadow:inset 0 1px 0 #fff}.apm-f .r i{width:7px;height:7px;border-radius:50%;background:#1d8a4c}.apm-f .r:nth-of-type(3) i{background:#c8222b}.apm-f .k{border-radius:9px;background:#0B5FFF}
+.apm-o{--b:#F4F5F2;--c:#fff;--i:#101317;--l:#DCDFD9;background:var(--b);color:var(--i);font-family:"Barlow",system-ui,sans-serif}
+.apm-o::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,#0B5FFF 0 8.33%,#FF7A1A 0 16.66%,#18A957 0 25%,#8A5A3C 0 33.33%,#8D979F 0 41.66%,#F4F5F2 0 50%,#E5383B 0 58.33%,#3B4148 0 66.66%,#F7C600 0 75%,#7A4FE0 0 83.33%,#F58FB6 0 91.66%,#19C6C1 0)}
+.apm-o .s{background:var(--c);border-right:1px solid var(--l)}.apm-o .s i{display:block;height:9px;border-radius:2px;background:rgba(0,0,0,.07)}.apm-o .s i:nth-child(2){background:#E7EEFF;box-shadow:inset 2px 0 0 #0B5FFF}
+.apm-o .t{font-family:"Oxanium k","Arial",sans-serif;letter-spacing:-.02em;font-size:18px}.apm-o .r{border-radius:3px;background:var(--c);box-shadow:inset 0 0 0 1px var(--l)}
+.apm-o .r i{--l1:#2FD27A;--l2:#2B3136;width:14px;height:10.5px;border-radius:1.5px;background:linear-gradient(var(--l1),var(--l1)) 1.6px 1.3px/3.6px 1.6px no-repeat,linear-gradient(var(--l2),var(--l2)) right 1.6px top 1.3px/3.6px 1.6px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17 13'%3E%3Cpath d='M3 4.2h11v5.4h-3v1.8H6V9.6H3z' fill='%23050607'/%3E%3C/svg%3E") center/14px 10.5px no-repeat,#1B1F23}
+.apm-o .r:nth-of-type(3) i{--l1:#FF4D50;--l2:#FF4D50}.apm-o .r:nth-of-type(4) i{--l1:#2B3136;--l2:#F7C600}
+.apm-o .r b{font:500 8.5px/1 "Plex Mono o",ui-monospace,monospace;color:#101317;background:#fff;padding:2px 3px 2px 6px;border-radius:1px;box-shadow:inset 3px 0 0 #FF7A1A,0 0 0 .5px rgba(0,0,0,.3)}
+.apm-o .k{border-radius:2px;background:#0B5FFF}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .apm-f{--b:#08090B;--c:rgba(255,255,255,.07);--i:#F1F3F4}:root:not([data-theme="light"]) .apm-f .s,:root:not([data-theme="light"]) .apm-f .r{box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}:root:not([data-theme="light"]) .apm-f .s i{background:rgba(255,255,255,.1)}
+  :root:not([data-theme="light"]) .apm-o{--b:#14171A;--c:#1B1F23;--i:#EEF1F3;--l:#2A3036}:root:not([data-theme="light"]) .apm-o .s i{background:rgba(255,255,255,.08)}:root:not([data-theme="light"]) .apm-o .s i:nth-child(2){background:rgba(59,123,255,.2)}}
+:root[data-theme="dark"] .apm-f{--b:#08090B;--c:rgba(255,255,255,.07);--i:#F1F3F4}:root[data-theme="dark"] .apm-f .s,:root[data-theme="dark"] .apm-f .r{box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}:root[data-theme="dark"] .apm-f .s i{background:rgba(255,255,255,.1)}
+:root[data-theme="dark"] .apm-o{--b:#14171A;--c:#1B1F23;--i:#EEF1F3;--l:#2A3036}:root[data-theme="dark"] .apm-o .s i{background:rgba(255,255,255,.08)}:root[data-theme="dark"] .apm-o .s i:nth-child(2){background:rgba(59,123,255,.2)}
 </style>
-<script src="../../idiomas.js?v=2" data-app="ondi" data-v="7"></script>
+<script src="../../idiomas.js?v=2" data-app="ondi" data-v="8"></script>
 <script src="../../tema.js?v=2"></script>
 <script src="../../sonido.js?v=1"></script>
 <script src="../../seguridad.js?v=1"></script>
 <!-- diseño «hilo» (15/12): apagado de fábrica; se prende con ?diseno=hilo o en Ajustes › Apariencia (hilo.js). La clase se pone acá para que no parpadee el menú viejo -->
 <script>try{(function(){var q=new URLSearchParams(location.search).get('diseno'),v=q!=null&&/hilo|todo|normal|asistente|futuro/.test(q)?q:(localStorage.getItem('ondi.diseno')||''),t=String(v).toLowerCase().split(/[,\s+]+/);if(t.indexOf('hilo')>=0||t.indexOf('todo')>=0)document.documentElement.classList.add('d-hilo');})()}catch(e){}</script>
+<!-- estilo (18/12): «ondi» (la identidad de la web; de fábrica en la beta) o «familia» (la de antes). Se pone acá para que no parpadee; ?estilo=ondi|familia lo cambia -->
+<script>try{(function(){var L=['ondi','familia'],q=new URLSearchParams(location.search).get('estilo'),v=localStorage.getItem('ondi.estilo');if(q&&L.indexOf(q)>=0){v=q;localStorage.setItem('ondi.estilo',q)}if(L.indexOf(v)<0)v='ondi';if(v!=='familia')document.documentElement.dataset.estilo=v;})()}catch(e){document.documentElement.dataset.estilo='ondi'}</script>
 <link rel="stylesheet" href="hilo.css?v=1">
-<script type="module" src="hilo.js?v=1"></script>
+<script type="module" src="hilo.js?v=2"></script>
 </head>
 <body>
 <div class="beta" id="betab">Versión de prueba de Ondi<span class="long"> con cuentas · lo que cargues acá queda guardado de verdad</span></div>
@@ -753,7 +1008,7 @@ const TIPOS = { switch: 'Switch', router: 'Router o firewall', ap: 'Access point
 const BASES = { motor: ['Maqueta en blanco', 'Terreno vacío con cuadrícula en metros. Dibujás los galpones, las calles y los equipos, todo editable, con cada equipo en su lugar y su estado en vivo.'], generica: ['Galpón genérico', 'Un galpón con calle de acceso y estacionamiento para arrancar. Después lo ajustás en el editor.'], plano: ['Desde un plano o una foto', 'Arrastrás a la maqueta un plano, una foto aérea o un dibujo a mano, le marcás la escala y dibujás encima.'], polo: ['Parque de ejemplo', 'Un parque logístico completo, inventado, para mostrar cómo queda.'], vacia: ['Maqueta en blanco', ''] };
 // La maqueta es una sola, en el motor común. La de siempre quedó archivada (ondi/archivo/): se abre tapada, una sola vez por cliente, para convertir lo que tenía cargado.
 const MOTOR = '../../motor/beta/?app=ondi&v=164', ARCH = '../archivo/maqueta.html?v=67', ESCENAS = '../escenas/';
-const logo = () => `<span class="logo"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="var(--accent)"/><circle cx="16" cy="16" r="9.5" fill="none" stroke="#fff" stroke-width="2.2" opacity=".45"/><circle cx="16" cy="16" r="4.5" fill="none" stroke="#fff" stroke-width="2.2" opacity=".45"/><path d="M16 6.5A9.5 9.5 0 0 1 25.5 16H16z" fill="#fff" opacity=".28"/><path d="M16 16L22.7 9.3" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="21.6" cy="21" r="2.3" fill="#fff"/></svg><span><span class="wm">ondi</span><span class="by">by Unity Tech</span></span></span>`;
+const logo = () => `<span class="logo"><svg class="lg-o" width="32" height="32" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="6" fill="#14171A"/><g stroke-width="2.2" fill="none" stroke-linecap="round"><path d="M5 22c9 0 12-10 24-10" stroke="#0B5FFF"/><path d="M5 22c9 0 12-6 24-6" stroke="#FF7A1A"/><path d="M5 22c9 0 12-2 24-2" stroke="#18A957"/><path d="M5 22c9 0 12 2 24 2" stroke="#F7C600"/><path d="M5 22c9 0 12 6 24 6" stroke="#E5383B"/></g></svg><svg class="lg-f" width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="var(--accent)"/><circle cx="16" cy="16" r="9.5" fill="none" stroke="#fff" stroke-width="2.2" opacity=".45"/><circle cx="16" cy="16" r="4.5" fill="none" stroke="#fff" stroke-width="2.2" opacity=".45"/><path d="M16 6.5A9.5 9.5 0 0 1 25.5 16H16z" fill="#fff" opacity=".28"/><path d="M16 16L22.7 9.3" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="21.6" cy="21" r="2.3" fill="#fff"/></svg><span><span class="wm">ondi</span><span class="by">by Unity Tech</span></span></span>`;
 let toastT; const toast = m => { if (!m) return; const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 3400); };
 const fmtD = d => d ? new Date(d).toLocaleString('es-UY', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
 const ago = d => { if (!d) return ''; const m = Math.round((Date.now() - new Date(d)) / 60000); return m < 1 ? 'recién' : m < 60 ? 'hace ' + m + ' min' : m < 1440 ? 'hace ' + Math.round(m / 60) + ' h' : fmtD(d); };
@@ -2162,12 +2417,13 @@ function docPaint() { const D = S.doc, box = $('#docbox'); if (!D || !box) retur
   if (D.cid && !D.hist) { if (!D.W.cabs[D.cid]) D.W.cabs[D.cid] = { cap: r ? r.cap : 9, items: [], links: [], ports: {} }; D.V.cid = D.cid; OndiRed.pintar($('#docred'), docH(), D.V); } }
 // ---------- adentro de un rack o un gabinete, sin salir de la maqueta: se abre encima con un acercamiento y se cierra igual ----------
 // la ventana del rack va con el tema de la maqueta (día o noche), no con el de la app
-function docTemaCss() { if (document.getElementById('docflotTema')) return; const cl = [], os = [];
+function docTemaCss() { if (document.getElementById('docflotTema')) return; const cl = [], os = [], ocl = [], oos = [];   // ocl/oos: los colores del estilo «Ondi» (18/12)
   for (const sh of document.styleSheets) { let rs; try { rs = sh.cssRules; } catch (e) { continue; }
-    for (const r of rs) { if (!r.style || !r.selectorText) continue; const sel = r.selectorText.replace(/\s|'/g, '').replace(/"/g, ''), a = sel === ':root' ? cl : sel === ':root[data-theme=dark]' ? os : null; if (!a) continue;
+    for (const r of rs) { if (!r.style || !r.selectorText) continue; const sel = r.selectorText.replace(/\s|'/g, '').replace(/"/g, ''), a = sel === ':root' ? cl : sel === ':root[data-theme=dark]' ? os : sel === ':root[data-estilo=ondi]' ? ocl : sel === ':root[data-estilo=ondi][data-theme=dark]' ? oos : null; if (!a) continue;
       for (let i = 0; i < r.style.length; i++) { const k = r.style[i]; if (k.startsWith('--')) a.push(k + ':' + r.style.getPropertyValue(k)); } } }
   const e = document.createElement('style'); e.id = 'docflotTema';
-  e.textContent = `.docflot[data-tema="claro"]{${cl.join(';')};color-scheme:light;color:var(--ink)}.docflot[data-tema="oscuro"]{${cl.concat(os).join(';')};color-scheme:dark;color:var(--ink)}`; document.head.appendChild(e); }
+  e.textContent = `.docflot[data-tema="claro"]{${cl.join(';')};color-scheme:light;color:var(--ink)}.docflot[data-tema="oscuro"]{${cl.concat(os).join(';')};color-scheme:dark;color:var(--ink)}`
+    + `:root[data-estilo="ondi"] .docflot[data-tema="claro"]{${ocl.join(';')};color-scheme:light}:root[data-estilo="ondi"] .docflot[data-tema="oscuro"]{${ocl.concat(oos).join(';')};color-scheme:dark}`; document.head.appendChild(e); }
 function docTemaMaq() { const f = $('#maqbox .docflot'); if (!f) { clearInterval(docTemaMaq.t); docTemaMaq.t = 0; return; } let t = null; try { const w = ($('#maqframe') || {}).contentWindow, M = w && w.__maqueta; t = M && M.motor && M.motor.tema; } catch (e) {}
   if (t === 'claro' || t === 'oscuro') { docTemaCss(); if (f.dataset.tema !== t) f.dataset.tema = t; } else delete f.dataset.tema; }
 async function docFlot(st, p, tab, boca) { const box = $('#maqbox'); if (!box) return; S.docSt = st.sim ? st : null;
@@ -2507,6 +2763,44 @@ docPaint = (o => function () { const r = o.apply(this, arguments); navHash(); re
 // diseño «hilo» (hilo.js, apagado de fábrica): lo que necesita leer de la app, y un aviso después de cada pintada
 Object.assign(window.__ondiApp, { staff, editor, admin, vigila, linksOf, resumen, alAb, claveDe, CLOUD, BR, SIMS, HTABS, ROLN, openSite, topBuscar, topIr, docsCargar, temaPoner, temaOscuro, fijGet, ordenSitios, nombreYo, inicial, toast });
 render = (o => function () { const r = o.apply(this, arguments); try { if (window.ondiHilo) window.ondiHilo.pintado(); } catch (e) { tecnico('hilo', e); } return r; })(render);
+// Estilo (18/12): «Ondi» (la identidad de la web: Oxanium, los hilos, las bocas con luces) o «Familia» (la de antes, la de Olumi y Kliva).
+// Lo elige cada uno en Ajustes › Apariencia; queda en su cuenta (user_metadata.ondi_estilo) y en este navegador (ondi.estilo). En la beta arranca en «Ondi».
+// Lo que cambia es todo CSS (bloque «Estilo Ondi» al final del <style>); acá solo se pone el atributo, se guarda y se dibuja la red de puntos de la entrada.
+const ESTILOS = [['ondi', 'Ondi', 'La de la web: títulos en Oxanium, los colores de los hilos de la fibra y el estado de cada equipo en una boca con sus dos luces.'],
+  ['familia', 'Familia', 'La que comparte con Olumi y Kliva: vidrio, letra del sistema y esquinas redondeadas.']];
+const estilo = () => document.documentElement.dataset.estilo || 'familia';
+let estiloT, estiloDe = null;
+function estiloPoner(v, guardar) { if (!ESTILOS.some(e => e[0] === v)) return; const R = document.documentElement; if (v === 'familia') delete R.dataset.estilo; else R.dataset.estilo = v; ls.set('ondi.estilo', v);
+  if (guardar && S.user && !S.demo) { const md = S.user.user_metadata = S.user.user_metadata || {}; md.ondi_estilo = v; clearTimeout(estiloT);
+    estiloT = setTimeout(async () => { try { const r = await SB.auth.updateUser({ data: { ondi_estilo: v } }); if (r && r.error) throw r.error; } catch (e) { tecnico('estilo', e); } }, 400); }
+  redEntrada(); }
+const estiloMuestra = k => k === 'ondi' ? `<span class="apm apm-o" aria-hidden="true"><span class="s"><i></i><i></i><i></i><i></i></span><span class="m"><span class="t">ondi</span><span class="r"><i></i><span></span><b>AP-12</b></span><span class="r"><i></i><span></span><b>SW-N1</b></span><span class="r"><i></i><span></span></span><span class="k"></span></span></span>`
+  : `<span class="apm apm-f" aria-hidden="true"><span class="s"><i></i><i></i><i></i><i></i></span><span class="m"><span class="t">ondi</span><span class="r"><i></i><span></span></span><span class="r"><i></i><span></span></span><span class="r"><i></i><span></span></span><span class="k"></span></span></span>`;
+const estiloHTML = () => `<div class="card pad apsel"><h2>Estilo</h2><p class="muted">Cómo se ve Ondi para vos. Queda guardado en tu cuenta: lo ves igual en la compu y en el celular, y no cambia lo que ven los demás.</p>
+  <div class="apops" role="radiogroup" aria-label="Estilo">${ESTILOS.map(([k, n, d]) => `<label class="apop"><input type="radio" name="estilo" value="${k}" ${estilo() === k ? 'checked' : ''}>${estiloMuestra(k)}<span class="apt"><b>${n}</b><small>${d}</small></span></label>`).join('')}</div></div>`;
+document.addEventListener('change', e => { if (e.target.name !== 'estilo' || !e.target.checked) return; estiloPoner(e.target.value, true); toast(e.target.value === 'ondi' ? 'Listo: Ondi con el estilo de la web' : 'Listo: Ondi con el estilo de la familia'); });
+// la red de puntos de la web (redFondo de ondi/index.html), solo en la entrada: detrás de la tarjeta, sin pasar por encima de ella. Se prende una vez desde la tarjeta; con «reducir movimiento», quieta
+let redVista = false, redRT = 0;
+function redEntrada() { const a = $('#root > .auth'), c = a && a.querySelector('.authcard'); if (!a || !c || estilo() !== 'ondi') return; let cv = a.querySelector(':scope > .ap-red');
+  if (!cv) { cv = document.createElement('canvas'); cv.className = 'ap-red'; cv.setAttribute('aria-hidden', 'true'); a.prepend(cv); }
+  const g = cv.getContext('2d'), r = a.getBoundingClientRect(), q = c.getBoundingClientRect(), W = r.width, H = r.height, dpr = Math.min(2, devicePixelRatio || 1); if (!W || !H) return;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const C = [q.left - r.left - 28, q.top - r.top - 28, q.right - r.left + 28, q.bottom - r.top + 28], fuera = (x, y) => !(x > C[0] && x < C[2] && y > C[1] && y < C[3]);
+  const O = { x: (C[0] + C[2]) / 2, y: (C[1] + C[3]) / 2 }, HC = ['#0B5FFF', '#FF7A1A', '#18A957', '#19C6C1', '#F7C600', '#7A4FE0', '#E5383B', '#F58FB6'], N = []; let sd = 11;
+  const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647;
+  for (let i = 0, n = Math.max(24, Math.min(80, Math.round(W * H / 16000))); i < n * 5 && N.length < n; i++) { const x = rnd() * W, y = rnd() * H; if (fuera(x, y)) N.push({ x, y, c: HC[i % 8], r: 1.5 + rnd() * 1.7, d: Math.hypot(x - O.x, y - O.y) }); }
+  for (const p of N) p.v = N.filter(b => b !== p && Math.hypot(b.x - p.x, b.y - p.y) < 230 && [.25, .5, .75].every(u => fuera(p.x + (b.x - p.x) * u, p.y + (b.y - p.y) * u))).sort((m, n) => Math.hypot(m.x - p.x, m.y - p.y) - Math.hypot(n.x - p.x, n.y - p.y)).slice(0, 2);
+  const MAX = Math.max(1, ...N.map(p => p.d)) + 30, noche = temaOscuro();
+  const pinta = k => { const rad = k * MAX; g.clearRect(0, 0, W, H); g.lineWidth = 1;
+    for (const p of N) for (const b of p.v) { g.strokeStyle = p.d <= rad && b.d <= rad ? p.c + (noche ? '55' : '40') : noche ? 'rgba(255,255,255,.06)' : 'rgba(16,19,23,.07)'; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(b.x, b.y); g.stroke(); }
+    for (const p of N) { const on = p.d <= rad; g.shadowColor = p.c; g.shadowBlur = on ? (noche ? 14 : 8) : 0; g.fillStyle = on ? p.c : noche ? 'rgba(255,255,255,.14)' : 'rgba(16,19,23,.16)'; g.beginPath(); g.arc(p.x, p.y, on ? p.r + .6 : p.r * .7, 0, 7); g.fill(); } g.shadowBlur = 0; };
+  if (redVista || matchMedia('(prefers-reduced-motion: reduce)').matches) { pinta(1); return; }
+  redVista = true; let t0 = 0; requestAnimationFrame(function p(t) { t0 = t0 || t; const u = Math.min(1, (t - t0) / 2200); if (!cv.isConnected) return; pinta(1 - Math.pow(1 - u, 3)); if (u < 1) requestAnimationFrame(p); }); }
+addEventListener('resize', () => { clearTimeout(redRT); redRT = setTimeout(redEntrada, 150); });
+new MutationObserver(() => { if ($('#root > .auth')) redEntrada(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+render = (o => function () { if (S.user && S.user.id !== estiloDe) { estiloDe = S.user.id; const m = S.user.user_metadata && S.user.user_metadata.ondi_estilo; if (m && !new URLSearchParams(location.search).get('estilo')) estiloPoner(m); }
+  const r = o.apply(this, arguments); if (S.auth) redEntrada(); return r; })(render);
+window.__ondiApp.estiloHTML = estiloHTML;
 })();
 </script>
 <script src="nativo.js?v=2"></script>

@@ -199,7 +199,7 @@ addEventListener('keydown', e => { if (!OP.hilo) return; if ((e.metaKey || e.ctr
 /* ---------- Ajustes › Apariencia ---------- */
 function apariencia() { const a = A(), osc = a.temaOscuro && a.temaOscuro();
   const fila = (k, t, d, on, dis) => `<label class="hl-row"><span><b>${t}</b><small>${d}</small></span><input type="checkbox" role="switch" class="hl-sw" data-hl-sw="${k}" ${on ? 'checked' : ''} ${dis ? 'disabled' : ''}></label>`;
-  return `<div class="grid2"><div class="card pad hl-apar"><h2>Apariencia</h2><p class="muted" style="margin:0 0 6px">Lo nuevo de diseño se prueba acá, apagado de fábrica. Queda guardado en este navegador; no cambia lo que ven los demás.</p>
+  return `${a.estiloHTML ? a.estiloHTML() : ''}<div class="grid2"><div class="card pad hl-apar"><h2>Más opciones</h2><p class="muted" style="margin:0 0 6px">Lo nuevo de diseño se prueba acá, apagado de fábrica. Queda guardado en este navegador; no cambia lo que ven los demás.</p>
     ${fila('tema', 'Modo noche', 'Fondo grafito del rack. También con el botón de la luna.', osc)}
     ${fila('hilo', 'Menú y botones nuevos', 'Menú en dos niveles (áreas a la izquierda y sus opciones al lado), medidas arriba de cada pantalla, botones rectos y buscador con ' + (MAC ? '⌘' : 'Ctrl') + ' K.', OP.hilo)}
     ${fila('asistente', 'Asistente a la derecha', 'Una burbuja abajo a la derecha: busca clientes y racks, te explica la pantalla y te lleva a donde le pidas.', OP.asistente)}
