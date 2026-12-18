@@ -20,15 +20,16 @@ concurrency:
   cancel-in-progress: true
 jobs:
   lanzador:
+    needs: [version]
+    if: needs.version.outputs.compilar == 'si'
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Compilar la ventana de la Mac (Apple e Intel), si cambió main.swift
+      - name: Compilar la ventana de la Mac (Apple e Intel)
         run: |
           set -eu
           cd ondi/scanner/mac
           H=$(shasum -a 256 main.swift | cut -c1-64)
-          if [ -f lanzador ] && [ "$(cat lanzador.sha256 2>/dev/null)" = "$H" ]; then echo "mac/lanzador ya está al día"; exit 0; fi
           swiftc --version
           swiftc -O -target arm64-apple-macos11 main.swift -o "$RUNNER_TEMP/l-arm64"
           swiftc -O -target x86_64-apple-macos11 main.swift -o "$RUNNER_TEMP/l-x86"
@@ -45,6 +46,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       probar: ${{ steps.v.outputs.probar }}
+      compilar: ${{ steps.v.outputs.compilar }}
     steps:
       - uses: actions/checkout@v4
       - id: v
@@ -52,10 +54,15 @@ jobs:
           V=$(grep -o 'VERSION = "[^"]*"' ondi/scanner/src/main.go | cut -d'"' -f2)
           P=$(grep -o '"version":"[^"]*"' ondi/scanner/descargas/version.json | cut -d'"' -f4)
           echo "programa $V · descargas $P"
+          H=$(sha256sum ondi/scanner/mac/main.swift | cut -c1-64)
+          C=$([ -f ondi/scanner/mac/lanzador ] && [ "$(cat ondi/scanner/mac/lanzador.sha256 2>/dev/null)" = "$H" ] && echo no || echo si)
+          echo "lanzador de la Mac por compilar: $C"
+          echo "compilar=$C" >> "$GITHUB_OUTPUT"
+          # las apps de Mac se prueban cuando la versión publicada es la del código y ya traen la ventana al día
           echo "probar=$([ "$V" = "$P" ] && echo si || echo no)" >> "$GITHUB_OUTPUT"
   mac:
-    needs: [lanzador, version]
-    if: needs.version.outputs.probar == 'si'
+    needs: [version]
+    if: needs.version.outputs.probar == 'si' && needs.version.outputs.compilar == 'no'
     strategy:
       fail-fast: false
       matrix:
