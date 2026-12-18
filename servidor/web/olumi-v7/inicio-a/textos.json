@@ -1,0 +1,12 @@
+{
+ "Un pedido de punta a punta, en vivo": {"en":"One order from start to finish, live","pt":"Um pedido de ponta a ponta, ao vivo","fr":"Une demande de bout en bout, en direct","zh":"一张工单，从头到尾，实时呈现","hi":"एक ऑर्डर, शुरू से अंत तक, लाइव"},
+ "WhatsApp de Barraca Norte": {"en":"WhatsApp from Barraca Norte","pt":"WhatsApp da Barraca Norte","fr":"WhatsApp de Barraca Norte","zh":"来自 Barraca Norte 的 WhatsApp","hi":"Barraca Norte का WhatsApp"},
+ "La cámara del portón no da imagen": {"en":"The gate camera shows no image","pt":"A câmera do portão está sem imagem","fr":"La caméra du portail n’affiche plus d’image","zh":"大门摄像头没有画面","hi":"गेट के कैमरे में तस्वीर नहीं आ रही"},
+ "Lo toma Diego": {"en":"Diego takes it","pt":"Diego assume","fr":"Diego la prend en charge","zh":"Diego 接单","hi":"Diego ने लिया"},
+ "Retira los materiales del depósito": {"en":"Picks up the materials at the warehouse","pt":"Retira os materiais no depósito","fr":"Récupère le matériel au dépôt","zh":"从仓库领取材料","hi":"गोदाम से सामान लेता है"},
+ "Llega a las {n}:{n}": {"en":"Arrives at {n}:{n}","pt":"Chega às {n}:{n}","fr":"Arrive à {n}h{n}","zh":"{n}:{n} 到达","hi":"{n}:{n} बजे पहुँचेगा"},
+ "Firmado": {"en":"Signed","pt":"Assinado","fr":"Signé","zh":"已签字","hi":"हस्ताक्षर हो गए"},
+ "Informe en PDF enviado": {"en":"PDF report sent","pt":"Relatório em PDF enviado","fr":"Rapport PDF envoyé","zh":"PDF 报告已发送","hi":"PDF रिपोर्ट भेजी गई"},
+ "Visitas cerradas hoy": {"en":"Visits closed today","pt":"Visitas fechadas hoje","fr":"Visites clôturées aujourd’hui","zh":"今日已完成的上门","hi":"आज बंद हुई विज़िट"},
+ "Vista previa A": {"en":"Preview A","pt":"Prévia A","fr":"Aperçu A","zh":"预览 A","hi":"पूर्वावलोकन A"}
+}
