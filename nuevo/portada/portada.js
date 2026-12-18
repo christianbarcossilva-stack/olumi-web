@@ -26,7 +26,7 @@
   var MARCAS = [[], [], [], ['ap02', 'acc2'], ['wa', 'rec', 'tec', 'dep', 'van'], []];
   var FLUJO = ['wa', 'rec', 'tec', 'dep', 'van'];
 
-  var S = 0, act = -1, M = null, MQ = null, vivo = false, toco = false, gira = !reduce, hora = 'noche', K = null, Hu = null, raf = 0, tAnt = 0, visible = true, yawOrb = Y0;
+  var S = 0, act = -1, M = null, MQ = null, vivo = false, toco = false, gira = !reduce, hora = 'dia', K = null, Hu = null, raf = 0, tAnt = 0, visible = true, yawOrb = Y0;
   var FOTOS = null, cuadros = 0, tCuadros = performance.now();
 
   // ---- lo que aparece al entrar ----
@@ -144,7 +144,7 @@
   function foto(i) {
     var im = $('.foto[data-i="' + i + '"]', esc);
     if (!im) { im = D.createElement('img'); im.className = 'foto'; im.dataset.i = i; im.alt = ''; im.decoding = 'async';
-      im.src = 'img/t' + i + (angosta() ? '-m' : '') + '.webp?v=1'; $('#marcas').before(im); }
+      im.src = 'img/t' + i + (angosta() ? '-m' : '') + '.webp?v=2'; $('#marcas').before(im); }
     return im;
   }
   function verFoto(i) {
@@ -246,7 +246,7 @@
     var toma = function (e) { if (S < 0.3 && (e.type !== 'wheel' || e.ctrlKey || e.metaKey)) { toco = true; gira = false; $('#girar').setAttribute('aria-pressed', 'false'); mover(); } };
     w.addEventListener('pointerdown', toma, true); w.addEventListener('wheel', toma, { capture: true, passive: true });
     // antes de mostrarla pasa una vez por cada hora (sin eso, la primera vez que cambia se ve un cuadro gris)
-    var hs = ['azul', 'dia', 'manana', hora], i = 0;
+    var hs = ['noche', 'azul', 'manana', hora], i = 0;
     (function sig() { if (i < hs.length) { try { M.ponerHora(hs[i++]); M.dirty = true; } catch (e) {} setTimeout(sig, 240); return; }
       vivo = true; esc.classList.remove('arma'); esc.classList.add('vivo');
       alCap(act < 0 ? 0 : act); upd(); mover();
@@ -267,6 +267,8 @@
   if ('IntersectionObserver' in W) new IntersectionObserver(function (e) { visible = e[0].isIntersecting; if (visible) { mover(); if (M) M.dirty = true; } }).observe(esc);
   addEventListener('scroll', upd, { passive: true });
   addEventListener('resize', function () { upd(); if (vivo) proyectar(); else ubicarFotoMarcas(); });
+  // la web de Girvo: una sola dirección para la barra, la parada de automatización y la tarjeta (la arma el equipo de Girvo)
+  var GIRVO_WEB = '/girvo/'; $$('[data-girvo]').forEach(function (a) { a.href = GIRVO_WEB; });
   // idioma: el selector del pie se arma con los idiomas que ofrece la capa común /idiomas.js
   (function () { var sl = $('.fidioma'), I = W.idiomas; if (!sl || !I) { if (sl) sl.remove(); return; }
     sl.innerHTML = I.lista.map(function (x) { return '<option value="' + x[0] + '" lang="' + x[0] + '">' + x[1] + '</option>'; }).join(''); sl.value = I.actual(); sl.setAttribute('aria-label', I.nombre());

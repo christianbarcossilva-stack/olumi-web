@@ -11,17 +11,17 @@
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://unitytech.uy/og.png">
 <link rel="icon" href="marca.svg" type="image/svg+xml">
-<meta name="theme-color" content="#070708">
+<meta name="theme-color" content="#17181B">
 <!-- letras desde /letras/ (OFL): Funnel Display para títulos, IBM Plex Mono solo para lecturas técnicas; el texto usa la letra del sistema -->
 <link rel="preload" href="/letras/funnel-display.woff2?v=1" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/letras/ibm-plex-mono-500.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="img/t0.webp?v=1" as="image" media="(min-width:861px)" fetchpriority="high">
-<link rel="preload" href="img/t0-m.webp?v=1" as="image" media="(max-width:860px)" fetchpriority="high">
+<link rel="preload" href="img/t0.webp?v=2" as="image" media="(min-width:861px)" fetchpriority="high">
+<link rel="preload" href="img/t0-m.webp?v=2" as="image" media="(max-width:860px)" fetchpriority="high">
 <style>
 @font-face{font-family:"Funnel Display";font-weight:300 800;font-display:swap;src:url(/letras/funnel-display.woff2?v=1) format("woff2")}
 @font-face{font-family:"Funnel fb";src:local("Arial"),local("Helvetica Neue"),local("Liberation Sans");size-adjust:107.8%;ascent-override:92.8%;descent-override:23.2%;line-gap-override:0%}   /* mientras llega la letra: mismas medidas, el título no cambia de renglones */
 @font-face{font-family:"Plex Mono";font-weight:500;font-display:swap;src:url(/letras/ibm-plex-mono-500.woff2) format("woff2")}
-:root{--bg:#070708;--card:#0f0f11;--ink:#F3EEE6;--mut:#A7A29A;--dim:#8a857d;--li:rgba(243,238,230,.09);--li2:rgba(243,238,230,.17);--mal:#FF6B5E;
+:root{--bg:#17181B;--card:#202125;--ink:#F6F2EB;--sub:#DAD5CD;--mut:#C4BFB7;--dim:#A6A199;--li:rgba(243,238,230,.12);--li2:rgba(243,238,230,.22);--vel:23,24,27;--panel:rgba(34,35,40,.8);--mal:#FF6B5E;
   --olumi:#FF7A1A;--ondi:#0B5FFF;--ondi-t:#6E9BFF;--kliva:#9D7CFF;--girvo:#1FD1B2;
   --fd:"Funnel Display","Funnel fb",ui-sans-serif,system-ui,sans-serif;--fb:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--fm:"Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   --ease:cubic-bezier(.2,.7,.2,1);--ancho:1200px;--pad:clamp(20px,5vw,64px);color-scheme:dark}
@@ -36,10 +36,10 @@ p{margin:0;text-wrap:pretty}
 .num{font-family:var(--fm);font-weight:500;font-variant-numeric:tabular-nums;letter-spacing:0}
 .wrap{max-width:var(--ancho);margin:0 auto;padding:0 var(--pad)}
 .vprev{position:fixed;z-index:60;left:50%;bottom:16px;transform:translateX(-50%);margin:0;padding:7px 14px;border-radius:999px;background:rgba(14,14,16,.8);box-shadow:inset 0 0 0 1px var(--li2);color:var(--mut);font:500 12.5px/1 var(--fb);pointer-events:none;white-space:nowrap}
-.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border-radius:999px;font:600 15.5px/1 var(--fb);text-decoration:none;color:var(--ink);background:rgba(243,238,230,.05);box-shadow:inset 0 0 0 1px var(--li2);border:0;cursor:pointer;transition:background .25s,transform .25s var(--ease)}
-.btn:hover{background:rgba(243,238,230,.11)}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border-radius:999px;font:600 15.5px/1 var(--fb);text-decoration:none;color:var(--ink);background:color-mix(in srgb,var(--ink) 7%,transparent);box-shadow:inset 0 0 0 1px var(--li2);border:0;cursor:pointer;transition:background .25s,transform .25s var(--ease)}
+.btn:hover{background:color-mix(in srgb,var(--ink) 13%,transparent)}
 .btn.pri{background:var(--ink);color:var(--bg);box-shadow:none}
-.btn.pri:hover{background:#fff}
+.btn.pri:hover{background:color-mix(in srgb,var(--ink) 88%,var(--bg))}
 .btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .cta{display:flex;flex-wrap:wrap;gap:12px}
 
@@ -47,7 +47,7 @@ p{margin:0;text-wrap:pretty}
    Se viste con las variables de la página (--ink, --mut, --li, --li2, --card, --fd, --fb). Marcado en index.html (header.barra) y comportamiento en barra.js. */
 .barra{--b-h:52px;position:fixed;z-index:40;top:calc(12px + env(safe-area-inset-top,0px));left:0;right:0;display:flex;justify-content:center;padding:0 12px;pointer-events:none}
 .barra-in{pointer-events:auto;position:relative;display:flex;align-items:center;gap:4px;width:min(1120px,100%);height:var(--b-h);padding:0 8px 0 16px;border-radius:999px;
-  background:rgba(14,14,16,.62);-webkit-backdrop-filter:saturate(1.4) blur(18px);backdrop-filter:saturate(1.4) blur(18px);box-shadow:inset 0 0 0 1px var(--li2),0 14px 34px -14px rgba(0,0,0,.9)}
+  background:rgba(34,35,40,.7);-webkit-backdrop-filter:saturate(1.4) blur(18px);backdrop-filter:saturate(1.4) blur(18px);box-shadow:inset 0 0 0 1px var(--li2),0 14px 34px -14px rgba(0,0,0,.9)}
 .barra-marca{display:flex;align-items:center;gap:10px;margin-right:auto;padding:6px 8px 6px 0;color:var(--ink);text-decoration:none;font:600 19px/1 var(--fd);letter-spacing:-.02em;white-space:nowrap}
 .barra-marca svg{width:24px;height:24px;flex:none}
 .barra-links{display:flex;align-items:center;gap:2px;margin:0;padding:0;list-style:none}
@@ -97,15 +97,15 @@ p{margin:0;text-wrap:pretty}
 
 /* el viaje: el motor queda fijo atrás y las paradas pasan por delante */
 .viaje{position:relative}
-.esc{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#09090b;contain:strict}
+.esc{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#2a2c30;contain:strict}
 .esc .foto,.esc iframe{position:absolute;inset:0;width:100%;height:100%}
 .esc .foto{object-fit:cover;opacity:0;transition:opacity .9s var(--ease)}
 .esc .foto.on{opacity:1}
 .esc iframe{border:0;opacity:0;transition:opacity 1.4s var(--ease);pointer-events:none}
 .esc.vivo iframe{opacity:1}
 .esc.toca iframe{pointer-events:auto;cursor:grab}
-.esc::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(7,7,8,.9) 0%,rgba(7,7,8,.6) 30%,rgba(7,7,8,0) 60%),linear-gradient(180deg,rgba(7,7,8,.55),rgba(7,7,8,0) 20%,rgba(7,7,8,0) 70%,rgba(7,7,8,.9))}
-.esc.cenital::after{background:rgba(7,7,8,.84)}
+.esc::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(var(--vel),.86) 0%,rgba(var(--vel),.74) 34%,rgba(var(--vel),.3) 46%,rgba(var(--vel),0) 60%),linear-gradient(180deg,rgba(var(--vel),.35),rgba(var(--vel),0) 14%,rgba(var(--vel),0) 80%,rgba(var(--vel),.6))}
+.esc.cenital::after{background:rgba(var(--vel),.66)}
 /* lecturas sobre la escena: escala, norte y cámara (lo único en letra mono) */
 .pie{position:absolute;z-index:2;left:var(--pad);right:var(--pad);bottom:26px;display:flex;align-items:center;gap:18px;color:var(--dim);font:500 11.5px/1 var(--fm);pointer-events:none}
 .escala{display:flex;align-items:center;gap:9px}
@@ -120,8 +120,8 @@ p{margin:0;text-wrap:pretty}
 .mk.on.pos{opacity:1}
 .mk svg{position:absolute;inset:0;width:26px;height:20px;overflow:visible}
 .mk svg path{stroke:var(--c,var(--ink));stroke-width:1;fill:none;opacity:.6}
-.mk i{position:absolute;left:-4px;top:16px;width:8px;height:8px;border-radius:50%;background:var(--c,var(--ink));box-shadow:0 0 0 3px rgba(7,7,8,.55)}
-.mk b{position:absolute;left:26px;top:-9px;font:500 12.5px/1 var(--fb);white-space:nowrap;padding:6px 9px;border-radius:7px;background:rgba(7,7,8,.74);box-shadow:inset 0 0 0 1px var(--li2);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:var(--ink)}
+.mk i{position:absolute;left:-4px;top:16px;width:8px;height:8px;border-radius:50%;background:var(--c,var(--ink));box-shadow:0 0 0 3px rgba(var(--vel),.55)}
+.mk b{position:absolute;left:26px;top:-9px;font:500 12.5px/1 var(--fb);white-space:nowrap;padding:6px 9px;border-radius:7px;background:rgba(var(--vel),.74);box-shadow:inset 0 0 0 1px var(--li2);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:var(--ink)}
 .mk b em{font-style:normal;color:var(--mut);margin-left:7px}
 .mk.izq svg{transform:scaleX(-1)}.mk.izq i{left:22px}.mk.izq b{left:auto;right:26px}
 .mk.mal{--c:var(--mal)}.mk.mal b em{color:var(--mal)}
@@ -135,7 +135,7 @@ p{margin:0;text-wrap:pretty}
 /* la lectura del motor: aviso, medidas reales, hora y vista */
 .arriba{position:absolute;z-index:3;bottom:64px;right:var(--pad);width:min(520px,38vw);display:flex;flex-direction:column;align-items:flex-end;gap:10px;pointer-events:none}
 .arriba>*{pointer-events:auto}
-.lect{width:100%;padding:18px 20px;border-radius:18px;background:rgba(12,12,14,.66);box-shadow:inset 0 0 0 1px var(--li2);-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2);font-size:14px;line-height:1.45;transition:opacity .5s,transform .6s var(--ease)}
+.lect{width:100%;padding:18px 20px;border-radius:18px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--li2);-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2);font-size:14px;line-height:1.45;transition:opacity .5s,transform .6s var(--ease)}
 .lect.fuera{opacity:0;transform:translateY(-8px);pointer-events:none}
 .aviso{display:flex;gap:10px;color:var(--ink);font-size:14.5px;line-height:1.4}
 .aviso .dot{flex:none;width:7px;height:7px;margin-top:7px;border-radius:50%;background:var(--dim)}
@@ -168,7 +168,7 @@ p{margin:0;text-wrap:pretty}
 .k{display:flex;align-items:baseline;gap:12px;color:var(--mut);font-size:15px;margin-bottom:20px}
 .k b{font:500 13px/1 var(--fm);color:var(--dim)}
 .cap h2{font-size:clamp(34px,4vw,58px);line-height:1.04;margin-bottom:22px}
-.cap p{color:#C9C4BC;font-size:18px;max-width:30em}
+.cap p{color:var(--sub);font-size:18px;max-width:30em}
 .cap p+p{margin-top:14px}
 .estado{display:inline-flex;align-items:center;gap:9px;margin-top:22px;color:var(--mut);font-size:14.5px}
 .estado::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c,var(--mut))}
@@ -177,7 +177,7 @@ p{margin:0;text-wrap:pretty}
 .portada .txt{max-width:900px}
 .portada h1{font-size:clamp(44px,4.9vw,84px);line-height:1;letter-spacing:-.04em;margin-bottom:26px}
 .portada h1 span{display:block;white-space:nowrap}
-.bajada{color:#D6D1C9;font-size:clamp(17px,1.4vw,20px);line-height:1.5;max-width:27em;margin-bottom:32px}
+.bajada{color:var(--sub);font-size:clamp(17px,1.4vw,20px);line-height:1.5;max-width:27em;margin-bottom:32px}
 /* somos instaladores: centrado, sobre la vista de arriba */
 .cap.cree{justify-content:center;text-align:center}
 .cap.cree .wrap{max-width:1080px}
@@ -187,9 +187,9 @@ p{margin:0;text-wrap:pretty}
 .pilares div{padding:24px 28px 0 0}
 .pilares div+div{padding-left:28px;border-left:1px solid var(--li)}
 .pilares h3{font-size:21px;letter-spacing:-.02em;margin-bottom:8px}
-.pilares p{font-size:15.5px;color:#C9C4BC}
+.pilares p{font-size:15.5px;color:var(--sub)}
 /* señal de esta visita: lo que mide la página de verdad */
-.tablero{margin-top:26px;border-radius:16px;background:rgba(12,12,14,.7);box-shadow:inset 0 0 0 1px var(--li2);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);padding:16px 18px 6px;font-size:14px;max-width:440px}
+.tablero{margin-top:26px;border-radius:16px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--li2);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);padding:16px 18px 6px;font-size:14px;max-width:440px}
 .tb-h{display:flex;justify-content:space-between;align-items:center;color:var(--ink);font-weight:600;padding-bottom:12px;border-bottom:1px solid var(--li)}
 .vivo-t{display:inline-flex;align-items:center;gap:8px;color:var(--mut);font-weight:400;font-size:13px}
 .vivo-t::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ink);animation:pulso 2.2s infinite}
@@ -209,26 +209,27 @@ p{margin:0;text-wrap:pretty}
 #spark path{fill:none;stroke:var(--ink);stroke-width:1.3;vector-effect:non-scaling-stroke;stroke-linejoin:round}
 #spark path.area{fill:rgba(243,238,230,.07);stroke:none}
 .chat{margin-top:26px;display:grid;gap:8px;max-width:460px}
-.chat div{padding:11px 14px;border-radius:14px;font-size:15px;line-height:1.45;max-width:90%;background:rgba(12,12,14,.7);box-shadow:inset 0 0 0 1px var(--li2);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-.chat .ag{justify-self:end;background:rgba(243,238,230,.1)}
+.chat div{padding:11px 14px;border-radius:14px;font-size:15px;line-height:1.45;max-width:90%;background:var(--panel);box-shadow:inset 0 0 0 1px var(--li2);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.chat .ag{justify-self:end;background:rgba(62,63,70,.88)}
 .chat small{display:block;font-size:12.5px;color:var(--mut);margin-bottom:2px}
 
 /* secciones */
 .sec{position:relative;padding:clamp(110px,13vw,180px) 0;border-top:1px solid var(--li)}
 .sec h2{font-size:clamp(34px,4.4vw,62px);line-height:1.04;margin-bottom:20px;max-width:15em}
-.sec .sub{color:#C9C4BC;font-size:19px;max-width:34em}
+.sec .sub{color:var(--sub);font-size:19px;max-width:34em}
 .dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(36px,6vw,96px);align-items:center}
 .mas{display:inline-flex;align-items:center;gap:8px;margin-top:30px;font-weight:600;text-decoration:none;border-bottom:1px solid var(--li2);padding-bottom:3px}
 .mas:hover{border-color:var(--ink)}
+.cap .mas{display:flex;width:max-content;margin-top:16px}
 .mas svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 /* plano del servidor */
-.plano{position:relative;margin:0;border-radius:18px;box-shadow:inset 0 0 0 1px var(--li2);padding:clamp(16px,2.4vw,30px);background:linear-gradient(var(--li) 1px,transparent 1px) 0 0/28px 28px,linear-gradient(90deg,var(--li) 1px,transparent 1px) 0 0/28px 28px,#0a0a0c}
+.plano{position:relative;margin:0;border-radius:18px;box-shadow:inset 0 0 0 1px var(--li2);padding:clamp(16px,2.4vw,30px);background:linear-gradient(var(--li) 1px,transparent 1px) 0 0/28px 28px,linear-gradient(90deg,var(--li) 1px,transparent 1px) 0 0/28px 28px,#1F2024}
 .plano svg{width:100%;height:auto}
 .plano text{font:400 11.5px var(--fb);fill:var(--mut)}
 .plano .t{fill:var(--ink);font-weight:600;font-size:12.5px}
 .plano .m{font:500 11px var(--fm);fill:var(--ink)}
 .plano .ln{stroke:var(--li2);stroke-width:1;fill:none}
-.plano .caja{stroke:var(--ink);stroke-width:1.1;fill:rgba(7,7,8,.88)}
+.plano .caja{stroke:var(--ink);stroke-width:1.1;fill:rgba(var(--vel),.88)}
 .plano .cifra{stroke:var(--ink);stroke-width:1.3;fill:none;stroke-dasharray:4 6;animation:corre 1.4s linear infinite}
 .plano .pend{stroke:var(--dim);stroke-dasharray:3 5;fill:none}
 .hechos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:64px;border-top:1px solid var(--li2)}
@@ -239,7 +240,7 @@ p{margin:0;text-wrap:pretty}
 .hechos small{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:13px;color:var(--mut)}
 .hechos small::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ink)}
 /* multiplataforma */
-.equipos{position:relative;aspect-ratio:16/10;border-radius:18px;box-shadow:inset 0 0 0 1px var(--li2);overflow:hidden;background:radial-gradient(ellipse at 50% 60%,#131316,#09090b 70%)}
+.equipos{position:relative;aspect-ratio:16/10;border-radius:18px;box-shadow:inset 0 0 0 1px var(--li2);overflow:hidden;background:radial-gradient(ellipse at 50% 60%,#2A2C31,#1C1D21 70%)}
 .equipos svg{position:absolute;inset:0;width:100%;height:100%}
 .equipos .ln{fill:none;stroke:var(--ink);stroke-width:1.1;opacity:.85}
 .equipos .in{fill:none;stroke:var(--mut);stroke-width:1;opacity:.6}
@@ -319,6 +320,11 @@ footer .base{flex-basis:100%;display:flex;flex-wrap:wrap;gap:10px 22px;align-ite
 html:not([lang^=es]) .portada h1 span{white-space:normal;display:inline}
 html[lang=zh] .portada h1 span{display:block}
 
+.clara{--bg:#F4F1EB;--card:#FFFFFF;--ink:#16171A;--sub:#33322F;--mut:#4A4843;--dim:#69665F;--li:rgba(22,23,26,.1);--li2:rgba(22,23,26,.18);background:var(--bg);color:var(--ink);border-top-color:transparent}
+.clara .equipos{--ink:#F6F2EB;--mut:#C4BFB7;--li2:rgba(243,238,230,.22)}
+.clara .prod{box-shadow:0 1px 0 rgba(22,23,26,.04),inset 0 0 0 1px var(--li)}
+.clara + .clara{border-top:1px solid var(--li)}
+.clara :focus-visible{outline-color:var(--ink)}
 /* las animaciones de trazos corren solo con su sección en pantalla (si no, la página nunca queda libre) */
 .flujos:not(.on) .va,.sec:not(.ve) .cifra,.sec:not(.ve) .sync,.sec:not(.ve) .tk span{animation:none}
 /* lo que entra a la pantalla aparece de a uno */
@@ -329,19 +335,19 @@ html[lang=zh] .portada h1 span{display:block}
 @media (max-width:980px){.dos,.cierre .wrap{grid-template-columns:minmax(0,1fr)}.simbolo{max-width:260px;justify-self:start}}
 /* teléfono y tablet de pie: la escena es una foto (o el 3D si se toca «Ver en 3D») y el texto pasa abajo, en vidrio */
 @media (max-width:860px){
-  .esc::after{background:linear-gradient(180deg,rgba(7,7,8,.6),rgba(7,7,8,0) 18%,rgba(7,7,8,0) 36%,rgba(7,7,8,.8) 60%,rgba(7,7,8,.97))}
+  .esc::after{background:linear-gradient(180deg,rgba(var(--vel),.4),rgba(var(--vel),0) 16%,rgba(var(--vel),0) 40%,rgba(var(--vel),.75) 62%,rgba(var(--vel),.95))}
   .arriba{top:calc(76px + env(safe-area-inset-top,0px));bottom:auto;left:14px;right:14px;width:auto}
   .lect{padding:12px 14px;border-radius:16px}
   .aviso{font-size:13.5px}
   .lect dl{grid-template-columns:repeat(3,minmax(0,1fr));gap:1px 8px;margin-top:10px;padding-top:10px}.lect dt{font-size:12px}.lect dd{font-size:13.5px}.lect .x,.sel,.ctrl .vista{display:none}
   .ctrl{grid-template-columns:1fr;margin-top:10px;padding-top:10px}
   .esc:not(.vivo) .ctrl{display:none}
-  .ver3d{display:inline-flex;min-height:42px;padding:0 16px;font-size:14.5px;background:rgba(12,12,14,.7);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+  .ver3d{display:inline-flex;min-height:42px;padding:0 16px;font-size:14.5px;background:var(--panel);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
   .esc.vivo .ver3d,.esc.arma .ver3d,.esc.cenital .ver3d,.esc.lejos .ver3d{display:none}
   .pie{bottom:16px}.coord{display:none}
   .cap{align-items:flex-end;padding:0 0 52px}
   .cap>.wrap{padding:0 14px}
-  .txt{max-width:none;padding:22px 20px;border-radius:18px;background:rgba(9,9,11,.72);box-shadow:inset 0 0 0 1px var(--li);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+  .txt{max-width:none;padding:22px 20px;border-radius:18px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--li);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
   .portada .txt,.cree .txt{background:none;box-shadow:none;padding:0 6px;-webkit-backdrop-filter:none;backdrop-filter:none}
   .cap.portada{padding-bottom:64px}
   .portada h1{font-size:clamp(30px,9.2vw,40px);margin-bottom:16px}
@@ -366,7 +372,7 @@ html[lang=zh] .portada h1 span{display:block}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.js [data-a]>*{opacity:1;transform:none}.equipos .tk span{transform:none}}
 </style>
-<script src="/idiomas.js?v=3" data-app="web" data-dic="/i18n/web/" data-v="14"></script>
+<script src="/idiomas.js?v=3" defer data-app="web" data-dic="/i18n/web/" data-v="15"></script>
 <script>document.documentElement.classList.add('js');setTimeout(function(){if(!window.__portada)document.documentElement.classList.remove('js')},5000)</script>
 </head>
 <body>
@@ -387,7 +393,7 @@ html[lang=zh] .portada h1 span{display:block}
           <a class="bp-app" href="/olumi/" style="--c:var(--olumi)"><svg aria-hidden="true"><use href="#i-olumi"/></svg><b>Olumi</b><span>Servicios técnicos ordenados, de WhatsApp a la firma</span></a>
           <a class="bp-app" href="/ondi/" style="--c:var(--ondi-t)"><svg aria-hidden="true"><use href="#i-ondi"/></svg><b>Ondi</b><span>La red y las cámaras de cada cliente, en 3D y en vivo</span></a>
           <a class="bp-app" href="/kliva/" style="--c:var(--kliva)"><svg aria-hidden="true"><use href="#i-kliva"/></svg><b>Kliva <small>Beta</small></b><span>Control de acceso y horario multimarca</span></a>
-          <a class="bp-app" href="#productos" style="--c:var(--girvo)"><svg aria-hidden="true"><use href="#i-girvo"/></svg><b>Girvo <small>En camino</small></b><span>Lo que se repite se hace solo</span></a>
+          <a class="bp-app" href="/girvo/" data-girvo style="--c:var(--girvo)"><svg aria-hidden="true"><use href="#i-girvo"/></svg><b>Girvo <small>Próximamente</small></b><span>Flujos y agentes con inteligencia artificial propios</span></a>
           <p class="bp-pie"><span>Herramientas de Ondi:</span><a href="/ondi/scanner/">Ondi Scanner, gratis</a><span>Ondi Cámaras y Ondi Wifi, en prueba</span></p>
         </div></li>
       <li><a href="#nuevo">Lo nuevo</a></li>
@@ -402,7 +408,7 @@ html[lang=zh] .portada h1 span{display:block}
 <main>
 <div class="viaje" id="viaje">
   <div class="esc" id="esc">
-    <picture><source media="(max-width:860px)" srcset="img/t0-m.webp?v=1" width="645" height="1398"><img class="foto on" data-i="0" src="img/t0.webp?v=1" width="1600" height="1000" alt="La maqueta de una empresa de ejemplo en el motor 3D de Unity Tech, de noche, con las paredes cortadas para ver por dentro" fetchpriority="high"></picture>
+    <picture><source media="(max-width:860px)" srcset="img/t0-m.webp?v=2" width="645" height="1398"><img class="foto on" data-i="0" src="img/t0.webp?v=2" width="1600" height="1000" alt="La maqueta de una empresa de ejemplo en el motor 3D de Unity Tech, de día, con las paredes cortadas para ver por dentro" fetchpriority="high"></picture>
     <div class="marcas" id="marcas" aria-hidden="true"></div>
     <svg class="flujos" id="flujos" aria-hidden="true"></svg>
     <div class="pie" aria-hidden="true" data-noi18n><svg class="norte" id="norte" viewBox="0 0 26 26"><circle cx="13" cy="13" r="12" fill="none" stroke="currentColor" stroke-width="1"/><path d="M13 4l3.4 9H9.6z" fill="#F3EEE6"/><path d="M13 22l-3.4-9h6.8z" fill="none" stroke="currentColor"/></svg><span class="escala"><i id="escala"></i><span id="escalaT">10 m</span></span><span class="coord" id="coord"></span></div>
@@ -416,7 +422,7 @@ html[lang=zh] .portada h1 span{display:block}
         <dt class="x">Tiempo por cuadro</dt><dd class="x" id="vMs">—</dd>
       </dl>
       <div class="ctrl" id="ctrl">
-        <div class="seg" role="group" aria-label="Hora del día en la maqueta"><button type="button" data-hora="manana" aria-pressed="false">Mañana</button><button type="button" data-hora="dia" aria-pressed="false">Mediodía</button><button type="button" data-hora="azul" aria-pressed="false">Hora azul</button><button type="button" data-hora="noche" aria-pressed="true">Noche</button></div>
+        <div class="seg" role="group" aria-label="Hora del día en la maqueta"><button type="button" data-hora="manana" aria-pressed="false">Mañana</button><button type="button" data-hora="dia" aria-pressed="true">Mediodía</button><button type="button" data-hora="azul" aria-pressed="false">Hora azul</button><button type="button" data-hora="noche" aria-pressed="false">Noche</button></div>
         <div class="seg vista" role="group" aria-label="Vista"><button type="button" id="dentro" aria-pressed="true">Ver por dentro</button><button type="button" id="girar" aria-pressed="true">Giro automático</button></div>
       </div>
       <p class="sel" id="sel" aria-live="polite">Tocá una pieza para leerla.</p>
@@ -470,7 +476,8 @@ html[lang=zh] .portada h1 span{display:block}
       <h2>Lo repetido se hace solo.</h2>
       <p>Nuestro motor de automatización une WhatsApp, los pedidos y las apps: cuando entra un mensaje, los pasos que siguen corren solos, por hora o por aviso.</p>
       <p>Hoy lo usamos puertas adentro. Como producto se llama Girvo.</p>
-      <p class="estado" style="--c:var(--girvo)">Girvo, en camino</p>
+      <p class="estado" style="--c:var(--girvo)">Girvo, próximamente</p>
+      <a class="mas" href="/girvo/" data-girvo>Conocer Girvo<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
     </div></div></section>
 
     <section class="cap" data-c="5" id="agentes"><div class="wrap"><div class="txt" data-a>
@@ -517,7 +524,7 @@ html[lang=zh] .portada h1 span{display:block}
   </div>
 </div></section>
 
-<section class="sec" id="plataformas"><div class="wrap dos">
+<section class="sec clara" id="plataformas"><div class="wrap dos">
   <div data-a>
     <p class="k"><b>06</b>Multiplataforma e idiomas</p>
     <h2>La misma app, en cada pantalla.</h2>
@@ -544,18 +551,18 @@ html[lang=zh] .portada h1 span{display:block}
   <ol class="linea" id="linea"></ol>
 </div></section>
 
-<section class="sec" id="productos"><div class="wrap">
+<section class="sec clara" id="productos"><div class="wrap">
   <div data-a><h2>Lo que ya construimos</h2><p class="sub">La tecnología de arriba trabaja adentro de estos productos.</p></div>
   <div class="prods" data-a>
     <a class="prod" href="/olumi/" style="--c:var(--olumi)"><svg aria-hidden="true"><use href="#i-olumi"/></svg><h3>Olumi</h3><p>La empresa de servicios técnicos, ordenada: WhatsApp que se vuelve pedido, presupuestos, firma y la oficina en 3D.</p><span class="st">Disponible, 30 días gratis</span></a>
     <div class="prod" style="--c:var(--ondi-t)"><svg aria-hidden="true"><use href="#i-ondi"/></svg><h3>Ondi</h3><p>La red y las cámaras de cada cliente en 3D, con aviso antes de que el cliente note la caída.</p><p class="h"><a href="/ondi/">Conocer Ondi</a></p><p class="h"><span>Herramientas de Ondi:</span> <a href="/ondi/scanner/">Ondi Scanner, gratis</a><br><span>Ondi Cámaras y Ondi Wifi, en prueba</span></p></div>
     <a class="prod" href="/kliva/" style="--c:var(--kliva)"><svg aria-hidden="true"><use href="#i-kliva"/></svg><h3>Kliva</h3><p>Control de acceso y horario multimarca, en el servidor de la empresa. Lo validamos modelo por modelo con equipos reales.</p><span class="st">Beta</span></a>
-    <div class="prod" style="--c:var(--girvo)"><svg aria-hidden="true"><use href="#i-girvo"/></svg><h3>Girvo</h3><p>Las tareas repetidas se hacen solas. Nuestro motor de automatización, como producto.</p><span class="st">En camino</span></div>
+    <a class="prod" href="/girvo/" data-girvo style="--c:var(--girvo)"><svg aria-hidden="true"><use href="#i-girvo"/></svg><h3>Girvo</h3><p>Flujos y agentes con inteligencia artificial propios, con aprobación humana. Cada error dice qué hacer, las conexiones se prueban solas y no se cobra por ejecución. Hoy lo usamos puertas adentro.</p><span class="st">Próximamente</span></a>
   </div>
   <div class="bajar" data-a><p>Descargas de Olumi, Ondi y Ondi Scanner, con un botón para cada sistema.</p><a class="btn" href="/descargas/">Windows</a><a class="btn" href="/descargas/">Mac</a><a class="btn" href="/descargas/">Linux</a></div>
 </div></section>
 
-<section class="sec" id="trabajo"><div class="wrap">
+<section class="sec clara" id="trabajo"><div class="wrap">
   <div data-a><h2>Cómo trabajamos</h2><p class="sub">Probar antes de publicar y poder volver atrás.</p></div>
   <ol class="pasos" data-a>
     <li><span class="n">01</span><h3>Versión de prueba</h3><p>Todo lo nuevo va primero a una versión de prueba. A los clientes pasa solo lo aprobado.</p></li>

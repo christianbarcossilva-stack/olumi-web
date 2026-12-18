@@ -260,6 +260,13 @@ t("Unity Tech · Lo difícil lo hacemos nosotros", "Unity Tech · We build the h
 t("Motor 3D", "3D engine", "Motor 3D", "Moteur 3D", "3D 引擎", "3D इंजन")
 t("Access point", "Access point", "Access point", "Point d’accès", "无线接入点", "एक्सेस पॉइंट")
 
+# Girvo como producto (18/12)
+t("Próximamente", "Coming soon", "Em breve", "Bientôt", "即将推出", "जल्द आ रहा है")
+t("Flujos y agentes con inteligencia artificial propios", "Our own flows and AI agents", "Fluxos e agentes com inteligência artificial próprios", "Nos propres flux et agents d’intelligence artificielle", "自有的流程和人工智能体", "अपने फ़्लो और आर्टिफ़िशियल इंटेलिजेंस एजेंट")
+t("Girvo, próximamente", "Girvo, coming soon", "Girvo, em breve", "Girvo, bientôt", "Girvo，即将推出", "Girvo, जल्द आ रहा है")
+t("Conocer Girvo", "Explore Girvo", "Conhecer o Girvo", "Découvrir Girvo", "了解 Girvo", "Girvo के बारे में जानें")
+t("Flujos y agentes con inteligencia artificial propios, con aprobación humana. Cada error dice qué hacer, las conexiones se prueban solas y no se cobra por ejecución. Hoy lo usamos puertas adentro.", "Our own flows and AI agents, with human approval. Every error says what to do, connections test themselves and there is no charge per run. Today we use it in-house.", "Fluxos e agentes com inteligência artificial próprios, com aprovação humana. Cada erro diz o que fazer, as conexões se testam sozinhas e não há cobrança por execução. Hoje usamos internamente.", "Nos propres flux et agents d’IA, avec validation humaine. Chaque erreur indique quoi faire, les connexions se testent seules et rien n’est facturé à l’exécution. Aujourd’hui, nous l’utilisons en interne.", "自有的流程和人工智能体，关键步骤由人工审批。每个错误都会提示该怎么做，连接会自动自检，不按执行次数收费。目前我们在内部使用。", "अपने फ़्लो और आर्टिफ़िशियल इंटेलिजेंस एजेंट, इंसानी मंज़ूरी के साथ। हर त्रुटि बताती है कि क्या करना है, कनेक्शन ख़ुद को जाँचते हैं और हर बार चलाने का कोई शुल्क नहीं। आज हम इसे अंदरूनी तौर पर इस्तेमाल करते हैं।")
+
 
 if __name__ == '__main__':
     raiz = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'i18n', 'web')
