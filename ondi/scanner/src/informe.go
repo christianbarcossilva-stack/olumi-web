@@ -92,7 +92,7 @@ func armarInforme(R Resultado, M Marca, cliente string) string {
 	sort.SliceStable(presentes, func(i, j int) bool { return ipMenor(presentes[i].IP, presentes[j].IP) })
 	var b strings.Builder
 	l := idiomaActual()
-	fmt.Fprintf(&b, `<!doctype html><html lang="%s" dir="%s"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">`, l, dirDe(l))
+	fmt.Fprintf(&b, `<!doctype html><html lang="%s" dir="%s"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="google" content="notranslate">`, l, dirDe(l))
 	titulo := T("Relevamiento de red")
 	if cliente != "" {
 		titulo += " · " + cliente

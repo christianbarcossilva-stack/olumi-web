@@ -211,7 +211,7 @@ func celEntrar(w http.ResponseWriter, msg string) {
 		msg = `<p class="err" role="alert">` + msg + `</p>`
 	}
 	l := idiomaActual()
-	fmt.Fprintf(w, `<!doctype html><html lang="%s" dir="%s"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ondi Scanner</title><link rel="icon" href="icono.svg"><link rel="stylesheet" href="estilo.css"></head>
+	fmt.Fprintf(w, `<!doctype html><html lang="%s" dir="%s"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="google" content="notranslate"><title>Ondi Scanner</title><link rel="icon" href="icono.svg"><link rel="stylesheet" href="estilo.css"></head>
 <body class="entrar"><main><img src="icono.svg" alt="" width="44" height="44"><h1>Ondi Scanner</h1><p>%s</p>%s
 <form method="post" action="/entrar"><input name="codigo" inputmode="numeric" autocomplete="one-time-code" pattern="\d{6}" maxlength="6" required autofocus aria-label="%s" placeholder="000000"><button class="btn pri grande">%s</button></form>
 <p class="muted">%s</p></main></body></html>`, l, dirDe(l), T("Poné el código de 6 números que muestra la compu en «Usar desde el celular»."), msg, T("Código de 6 números"), T("Entrar"), T("Lo más fácil es escanear el código QR de la compu con la cámara del teléfono."))
