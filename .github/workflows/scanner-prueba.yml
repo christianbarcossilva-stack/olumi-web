@@ -1,9 +1,8 @@
 # Ondi Scanner · versión de prueba (ondi/scanner/descargas/prueba): se prueba de verdad en Mac (Apple e Intel), Windows y
-# Go 1.24 o más nuevo: los binarios de prueba de Go 1.22 no abren en macOS 26 (dyld pide LC_UUID).
 # Linux sin tocar la publicada. Además corre las pruebas de Go en cada sistema: SNMP y su v3 contra net-snmp de verdad
 # (Linux), la clave guardada con DPAPI (Windows) y escuchar al switch con y sin permiso (BPF en la Mac, AF_PACKET en Linux).
 # En las ramas de prueba sube las capturas y lo que dijeron las pruebas a ondi/scanner/pruebas-prueba/ para mirarlas.
-# No publica nada.
+# No publica nada. Go 1.24 o más nuevo: los binarios de prueba de Go 1.22 no abren en macOS 26 (dyld pide LC_UUID).
 name: Ondi Scanner · versión de prueba
 on:
   workflow_dispatch:
