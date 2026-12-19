@@ -1,0 +1,61 @@
+=== RUN   TestLeerSADP
+--- PASS: TestLeerSADP (0.00s)
+=== RUN   TestLeerDahua
+--- PASS: TestLeerDahua (0.00s)
+=== RUN   TestLeerONVIF
+--- PASS: TestLeerONVIF (0.00s)
+=== RUN   TestLeerSSDP
+--- PASS: TestLeerSSDP (0.00s)
+=== RUN   TestDescubrirMulticast
+    descubrir_test.go:96: no llegó el multicast en esta máquina (encontrado: map[])
+--- SKIP: TestDescubrirMulticast (1.50s)
+=== RUN   TestEscaneoCamarasYCambios
+    descubrir_test.go:148: no llegó el multicast en esta máquina
+--- SKIP: TestEscaneoCamarasYCambios (3.57s)
+=== RUN   TestMasNueva
+--- PASS: TestMasNueva (0.00s)
+=== RUN   TestPuerta
+--- PASS: TestPuerta (0.00s)
+=== RUN   TestLeerPuertos
+--- PASS: TestLeerPuertos (0.00s)
+=== RUN   TestInseguro
+--- PASS: TestInseguro (0.00s)
+=== RUN   TestClaveLocal
+--- PASS: TestClaveLocal (0.02s)
+=== RUN   TestBER
+--- PASS: TestBER (0.00s)
+=== RUN   TestLLDPyCDP
+--- PASS: TestLLDPyCDP (0.00s)
+=== RUN   TestRedFalsa
+    red_test.go:92: hace falta Linux (127.0.0.2-4) y python3 con cryptography
+--- SKIP: TestRedFalsa (0.00s)
+=== RUN   TestCofre
+--- PASS: TestCofre (0.00s)
+=== RUN   TestEscucharPermiso
+    red_test.go:249: darwin: En la Mac, escuchar al switch necesita permiso de captura de paquetes (el que deja Wireshark al instalar «ChmodBPF»). Sin eso, alcanza con leer los switches por SNMP.
+--- PASS: TestEscucharPermiso (0.00s)
+=== RUN   TestSnmpdReal
+    red_test.go:258: ONDI_SNMPD=1 con snmpd en 127.0.0.1 (lo arma el workflow)
+--- SKIP: TestSnmpdReal (0.00s)
+=== RUN   TestCanalBandaFrecuencia
+--- PASS: TestCanalBandaFrecuencia (0.00s)
+=== RUN   TestElementosDelBeacon
+--- PASS: TestElementosDelBeacon (0.00s)
+=== RUN   TestListaBSSDeWindows
+--- PASS: TestListaBSSDeWindows (0.00s)
+=== RUN   TestEdadFiletime
+--- PASS: TestEdadFiletime (0.00s)
+=== RUN   TestInterfacesYConexion
+--- PASS: TestInterfacesYConexion (0.00s)
+=== RUN   TestSystemProfiler
+--- PASS: TestSystemProfiler (0.00s)
+=== RUN   TestNmcliYProc
+--- PASS: TestNmcliYProc (0.00s)
+=== RUN   TestCompletarLecturaDeLaMac
+--- PASS: TestCompletarLecturaDeLaMac (0.00s)
+PASS
+ok  	ondiscanner	5.129s
+=== RUN   TestEscucharPermiso
+    red_test.go:247: darwin: se puede escuchar en en0
+--- PASS: TestEscucharPermiso (2.00s)
+PASS
