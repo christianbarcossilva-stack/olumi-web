@@ -49,7 +49,7 @@ Para copiar y pegar. Todo es verdad:
 >
 > El iPhone no deja que ninguna app vea la MAC ni el fabricante de los equipos. Para eso está Ondi Scanner para Windows y Mac, gratis en unitytech.uy/ondi/scanner.
 >
-> Hecho en Uruguay por Unity Tech, los de Ondi: el monitoreo de redes y cámaras con la maqueta 3D de cada lugar.
+> De Unity Tech, los de Ondi: el monitoreo de redes y cámaras con la maqueta 3D de cada lugar.
 
 **Palabras clave** (100):
 > escáner,red,wifi,ip,cámaras,cctv,puertos,router,impresora,nvr,lan,red local,ping,widget,ondi

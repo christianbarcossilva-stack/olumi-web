@@ -19,9 +19,9 @@ def poner(s, viejo, noche, tinta, letra='inherit'):
     i = s.rindex('</style>', 0, s.index('</head>'))
     s = s[:i] + css + '\n' + s[i:]
     return s.replace('<body>', '<body>\n' + rd('simbolo.svg'), 1).replace(viejo, BLOQUE)
-FRASE = 'Unity Tech hace el software que ordena las instalaciones.'   # la misma del pie de la portada (en vez de «hecho en Montevideo… todos los días»)
-if __name__ == '__main__':   # para construir.mjs de Kliva: python3 pie.py ARCHIVO VIEJO NUEVO NOCHE TINTA [LETRA]   (NUEVO puede usar {BLOQUE} y {FRASE})
+FRASE = 'Unity Tech hace el software que ordena las instalaciones.'   # la misma del pie de la portada (en vez de la frase vieja del pie)
+if __name__ == '__main__':   # para construir.mjs de Kliva: python3 pie.py ARCHIVO VIEJO NUEVO NOCHE TINTA [LETRA]   (VIEJO puede usar {FRASE}; NUEVO, {BLOQUE} y {FRASE})
     import sys
     a = sys.argv[1:]; s = open(a[0], encoding='utf-8').read(); nuevo = a[2].replace('{BLOQUE}', BLOQUE).replace('{FRASE}', FRASE)
-    s = poner(s, a[1], a[3], a[4], *(a[5:6])).replace(BLOQUE, nuevo, 1)
+    s = poner(s, a[1].replace('{FRASE}', FRASE), a[3], a[4], *(a[5:6])).replace(BLOQUE, nuevo, 1)
     open(a[0] + '.tmp', 'w', encoding='utf-8').write(s); os.replace(a[0] + '.tmp', a[0])

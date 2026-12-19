@@ -60,8 +60,8 @@ if True:   # la patchera de las descargas (bajar.js) va dentro del guion de la p
 # el pie: el símbolo de Unity Tech (el icosaedro) con «UNITY TECH», la frase de la portada y las tres apps
 rep('<b>Apps</b><a href="/olumi/">Olumi</a><a href="./">Ondi</a></div>', '<b>Apps</b><a href="/olumi/">Olumi</a><a href="./">Ondi</a><a href="/kliva/">Kliva</a></div>')
 sys.path.insert(0, os.path.join(AQUI, '..', 'marca')); import pie
-s = pie.poner(s, '<div class="uno"><b>Unity Tech</b>Software hecho en Montevideo por gente que instala fibra, cámaras y redes todos los días.</div>', ':root[data-tema=noche]', 'var(--ti)', 'var(--fd)')
-s = s.replace(pie.BLOQUE, '<div class="uno">' + pie.BLOQUE + '<p>Unity Tech hace el software que ordena las instalaciones.</p></div>', 1)
+s = pie.poner(s, '<div class="uno"><b>Unity Tech</b>' + pie.FRASE + '</div>', ':root[data-tema=noche]', 'var(--ti)', 'var(--fd)')
+s = s.replace(pie.BLOQUE, '<div class="uno">' + pie.BLOQUE + '<p>' + pie.FRASE + '</p></div>', 1)
 sys.path.insert(0, os.path.join(AQUI, '..')); import idiomas_web; s = idiomas_web.inyectar(s, '--idm-acento:#0B5FFF;--idm-acento-n:#6E9BFF;--idm-radio:4px;--idm-radio-m:8px')   # los idiomas de las webs (28/11); el azul y las esquinas de Ondi
 tmp = sys.argv[1] + '.tmp'; os.makedirs(os.path.dirname(os.path.abspath(sys.argv[1])), exist_ok=True); open(tmp, 'w', encoding='utf-8').write(s); os.replace(tmp, sys.argv[1])
 print('v7 armada en', sys.argv[1], len(s), 'bytes', '(vista previa)' if previa else '')

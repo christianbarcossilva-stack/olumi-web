@@ -7,7 +7,7 @@ Igual que servidor/web/portada/idiomas.py: una fila t(castellano, inglés, portu
 Inglés y portugués: las webs los ofrecen. Francés, chino e hindi: borrador, para cuando esas webs los ofrezcan (hoy solo la portada).
 Si al subir hay un choque en los diccionarios con otro equipo, se toma el de ellos y se vuelve a correr esto. Después, subir V_DIC en idiomas_web.py.
 """
-import json, os, sys
+import json, os, re, sys
 
 T = {}
 def t(es, en, pt, fr, zh, hi): T[es] = [en, pt, fr, zh, hi]
@@ -152,6 +152,15 @@ t("virtual y viva.", "virtual and alive.", "virtual e viva.", "virtuelle et viva
 t("Pedir una demo", "Request a demo", "Pedir uma demo", "Demander une démo", "预约演示", "डेमो माँगें")
 # en chino (borrador) el título de la primera placa no entraba en la pila: más corto, como en hindi
 t("WhatsApp de Barraca Norte", "WhatsApp from Barraca Norte", "WhatsApp da Barraca Norte", "WhatsApp de Barraca Norte", "Barraca Norte 的 WhatsApp", "Barraca Norte का WhatsApp")
+# Christian 17/12: Uruguay va solo en el pie, como dirección (ni «hecho en…» ni en la entrada de Olumi)
+t("Lo usamos todos los días en nuestras propias obras de fibra, cámaras y redes. Probalo con tu equipo 30 días, sin tarjeta.",
+  "We use it every day on our own fiber, camera and network jobs. Try it with your team for 30 days, no card needed.",
+  "Usamos todos os dias nas nossas próprias obras de fibra, câmeras e redes. Teste com sua equipe por 30 dias, sem cartão.",
+  "Nous l’utilisons chaque jour sur nos propres chantiers de fibre, de caméras et de réseaux. Essayez-le avec votre équipe pendant 30 jours, sans carte.",
+  "我们每天都在自己的光纤、摄像头和网络工程中使用它。和你的团队免费试用 30 天，无需绑卡。",
+  "हम इसे रोज़ अपने फ़ाइबर, कैमरा और नेटवर्क के कामों में इस्तेमाल करते हैं। अपनी टीम के साथ 30 दिन आज़माएँ, बिना कार्ड के।")
+# y se borra de los diccionarios toda frase de origen («hecho en …», «… en Uruguay»): ninguna página las usa ya
+VIEJA = re.compile(r'[Hh]echo en |en Uruguay')
 # las que estaban mal y se corrigen aunque ya estén (el resto, si ya estaba, no se toca)
 CORRIGE = {"Bajar: un día en tu empresa", "Bajar: una noche en un parque logístico", "Bajar: una semana con Kliva", "WhatsApp de Barraca Norte"}
 
@@ -165,6 +174,7 @@ if __name__ == '__main__':
                 if d[es] != tr[i]: otros.append(es)
                 continue
             if d.get(es) != tr[i]: d[es] = tr[i]; n += 1
+        for es in [k for k in d if VIEJA.search(k)]: d.pop(es); n += 1
         if n and not ver: open(f, 'w', encoding='utf-8').write(json.dumps(j, ensure_ascii=False, separators=(',', ':')))
         print(l, ('faltan ' if ver else 'sumadas ') + str(n), '· ya estaban con otra traducción (quedan como estaban): ' + str(len(otros)))
         if ver or '--otros' in sys.argv:

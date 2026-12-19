@@ -6,12 +6,12 @@
 <script>/* la app vive en /girvo/app/: los enlaces viejos (avisos del motor, #flujo=…, ?nuevo=1) siguen llegando a ella */(function(){var h=location.hash,q=location.search;if(/[?&]nuevo=/.test(q)||h.length>1&&!/^#(historia|bloques|ver|confianza|estado|c[0-7])$/.test(h))location.replace('/girvo/app/'+q+h)})();
 document.documentElement.classList.add('js');try{var t=localStorage.getItem('girvo.tema');document.documentElement.dataset.modo=t==='dark'||t==='light'?t:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');if(localStorage.getItem('girvo.admin')==='1')document.documentElement.classList.add('es-admin');var q=new URLSearchParams(location.search).get('idioma')||localStorage.getItem('girvo-web.idioma')||localStorage.getItem('web.idioma');if(/^(en|pt|fr|zh|hi)$/.test(q)){document.documentElement.classList.add('trad0');setTimeout(function(){document.documentElement.classList.remove('trad0')},2500)}}catch(e){document.documentElement.dataset.modo='dark'}</script>
 <title>Girvo · Lo que se repite, se hace solo</title>
-<meta name="description" content="Girvo arma flujos y agentes de IA que atienden el WhatsApp, leen el correo, avisan y anotan, con tu aprobación cuando hace falta. Hecho en Uruguay por Unity Tech.">
+<meta name="description" content="Girvo arma flujos y agentes de IA que atienden el WhatsApp, leen el correo, avisan y anotan, con tu aprobación cuando hace falta.">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://unitytech.uy/girvo/">
 <link rel="icon" href="/girvo/icono.svg">
 <meta property="og:title" content="Girvo · Lo que se repite, se hace solo">
-<meta property="og:description" content="Flujos y agentes de IA para tu empresa, con tu aprobación cuando hace falta. Hecho en Uruguay por Unity Tech.">
+<meta property="og:description" content="Flujos y agentes de IA para tu empresa, con tu aprobación cuando hace falta.">
 <meta property="og:image" content="https://unitytech.uy/girvo/og.png">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://unitytech.uy/girvo/">

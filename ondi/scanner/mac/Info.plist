@@ -15,7 +15,7 @@
 	<key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
 	<key>NSHighResolutionCapable</key><true/>
 	<key>NSPrincipalClass</key><string>NSApplication</string>
-	<key>NSHumanReadableCopyright</key><string>© Unity Tech · Hecho en Uruguay</string>
+	<key>NSHumanReadableCopyright</key><string>© Unity Tech</string>
 	<key>NSLocalNetworkUsageDescription</key><string>__NOMBRE__ recorre tu red para encontrar cámaras, grabadores, routers, access points, impresoras y compus.</string>
 	<key>NSLocationUsageDescription</key><string>La Mac solo muestra el nombre de las redes wifi a las apps con Localización. __NOMBRE__ lo usa para el mapa de calor; no guarda dónde estás.</string>
 	<key>NSLocationWhenInUseUsageDescription</key><string>La Mac solo muestra el nombre de las redes wifi a las apps con Localización. __NOMBRE__ lo usa para el mapa de calor; no guarda dónde estás.</string>

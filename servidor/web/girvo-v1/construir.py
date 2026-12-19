@@ -44,7 +44,7 @@ def main(salida):
     s = s.replace('</head>', CAB + '</head>').replace('</div></footer>', PIE + '</div></footer>')
     # el pie: el símbolo de Unity Tech (el icosaedro) con «UNITY TECH», y la frase de la portada (servidor/web/marca/pie.py)
     sys.path.insert(0, os.path.join(AQUI, '..', 'marca')); import pie
-    s = pie.poner(s, '<div><b>Unity Tech</b><p>Software hecho en Montevideo por gente que instala fibra, cámaras y redes todos los días.</p></div>', ':root[data-modo=dark]', 'var(--ti)', 'var(--fd)')
+    s = pie.poner(s, '<div><b>Unity Tech</b><p>' + pie.FRASE + '</p></div>', ':root[data-modo=dark]', 'var(--ti)', 'var(--fd)')
     s = s.replace(pie.BLOQUE, '<div>' + pie.BLOQUE + '<p>' + pie.FRASE + '</p></div>', 1)
     p = Textos(); p.feed(s)
     titulo = re.search(r'<title>(.*?)</title>', s).group(1)

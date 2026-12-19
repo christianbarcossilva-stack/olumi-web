@@ -65,7 +65,7 @@ AVISO = '<!-- Esta página se arma con servidor/web/olumi-v7/construir.py: no se
 assert s.lstrip().lower().startswith('<!doctype html>') and AVISO not in s; i = s.lower().index('<!doctype html>') + len('<!doctype html>'); s = s[:i] + '\n' + AVISO + s[i:]
 # el pie: el símbolo de Unity Tech (el icosaedro) con «UNITY TECH» en vez de la U vieja, y la frase de la portada (servidor/web/marca/pie.py)
 sys.path.insert(0, os.path.join(AQUI, '..', 'marca')); import pie
-s = pie.poner(s, '<a class="logo" href="/"><svg viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="30" fill="#1E1F23"/><path d="M38 40v26a22 22 0 0 0 44 0V40" stroke="#f3f0eb" stroke-width="12" fill="none" stroke-linecap="round"/></svg>Unity Tech</a><p>Software hecho en Montevideo por gente que instala fibra, cámaras y redes todos los días.</p>', 'html.n', 'var(--ink)')
+s = pie.poner(s, '<a class="logo" href="/"><svg viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="30" fill="#1E1F23"/><path d="M38 40v26a22 22 0 0 0 44 0V40" stroke="#f3f0eb" stroke-width="12" fill="none" stroke-linecap="round"/></svg>Unity Tech</a><p>' + pie.FRASE + '</p>', 'html.n', 'var(--ink)')
 s = s.replace(pie.BLOQUE, pie.BLOQUE + '<p>' + pie.FRASE + '</p>', 1)
 sys.path.insert(0, os.path.join(AQUI, '..')); import idiomas_web; s = idiomas_web.inyectar(s, '--idm-acento:#D95F00;--idm-acento-n:#FF8A3D')   # los idiomas de las webs (28/11); el naranja de Olumi
 tmp = sys.argv[1] + '.tmp'; open(tmp, 'w', encoding='utf-8').write(s); os.replace(tmp, sys.argv[1])   # de una: nadie lee la página a medio escribir
