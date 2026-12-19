@@ -41,9 +41,9 @@ const PASOS = [
   const foto = n => FOTOS && p.screenshot({ path: `${FOTOS}/olumi-${n.replace(/[^\w]+/g, '_')}.png` });
   for (const [n, s, ms] of PASOS) { paso = n; try { await T(s); } catch (e) { err.push(`[${n}] ${e.message.slice(0, 140)}`); } await p.waitForTimeout(ms || 1500); await foto(n); console.log('  hecho:', n); }
   paso = 'pdf'; console.log('  páginas del PDF leídas:', await p.evaluate(() => window.__pdf));
-  // los botones de idioma (atributo onclick, permitido por su huella en script-src-attr): English recarga la app en inglés
+  // el menú común de idioma (/idiomas.js, sin atributos on…=): English recarga la app en inglés
   paso = 'idioma'; await T("VIEW='ajustes';AJTAB='aj-apariencia';render()"); await p.waitForTimeout(800);
-  const bt = await p.$('button[lang="en"][onclick]'); if (bt) { await bt.click(); await p.waitForLoadState('load'); await p.waitForTimeout(3000); console.log('  idioma tras el clic:', await p.evaluate(() => localStorage.getItem('olumi.idioma'))); await foto('idioma-en'); } else err.push('[idioma] no encontré el botón English');
+  const mb = await p.$('.panel.idioma .idm-b'); if (mb) await mb.click(); const bt = await p.$('.idm-m [data-idioma="en"]'); if (bt) { await bt.click(); await p.waitForLoadState('load'); await p.waitForTimeout(3000); console.log('  idioma tras el clic:', await p.evaluate(() => localStorage.getItem('olumi.idioma'))); await foto('idioma-en'); } else err.push('[idioma] no encontré el botón English');
   // el portal del cliente
   paso = 'portal del cliente'; await p.evaluate(() => { localStorage.setItem('olumi.idioma', 'es'); localStorage.setItem('fake.user', 'u-cli'); }); await p.reload(); await p.waitForTimeout(5000); await foto('portal');
   // y la prueba al revés: lo que metería un atacante en un dato tiene que quedar bloqueado

@@ -898,9 +898,8 @@ html.d2[data-paleta] select:not([multiple]){-webkit-appearance:none;appearance:n
 .jac.on .ic{color:var(--accent)}
 /* fin 1.52h */
 /* 1.52i */
-.panel.idioma .seg.idsel{display:grid;grid-template-columns:repeat(3,1fr);height:auto;gap:2px;border-radius:24px;width:100%}
-.panel.idioma .seg.idsel button{min-width:0;justify-content:center;text-align:center;border-radius:20px}
-@media (min-width:900px){.panel.idioma .seg.idsel{grid-template-columns:repeat(6,1fr);border-radius:999px}.panel.idioma .seg.idsel button{border-radius:999px}}
+/* 18/12: el idioma se elige con el menú común (/idiomas.js), con el naranja de Olumi */
+.panel.idioma{--idm-acento:#D95F00;--idm-acento-n:#FF8A3D}
 /* fin 1.52i */
 /* 1.52m */
 /* Ingreso (Christian 19/11: «los botones para crear cuenta estaban fuera de dimensiones y no están encuadrados»): lo que va debajo de la tarjeta
@@ -1775,16 +1774,17 @@ html .sigwrap.bv-w .sigbox,html .sigwrap.ay-w .sigbox,html .sigwrap.po-dlg .sigb
 .rel-dq{border-color:var(--line);background:var(--surface)}.rel-crm>span:nth-child(2),.rel-dq>span:nth-child(2){display:grid;gap:2px;flex:1;min-width:0}.rel-crm small,.rel-dq small{color:var(--muted);font-size:12.5px;display:flex;align-items:center;gap:6px}
 .rel-crm-ir{font-weight:600;color:var(--accent);font-size:14px}.rel-crm .ic,.rel-dq .ic{width:22px;height:22px;flex:none}
 </style>
+<script src="../../idiomas.js?v=4" data-solo-menu></script>
 <script>/* === 1.52i · idiomas === */
 // 1.52i · Idiomas (Christian 16/11 23:10: «inglés, portugués, francés, alguno asiático y de la India»).
 // La app está escrita en español; esta capa traduce lo que se ve (textos, botones, avisos, títulos y textos de ayuda) con un
 // diccionario por idioma (i18n/<idioma>.json, se baja una sola vez y queda guardado). Los datos de cada empresa (clientes, notas, nombres)
 // no se tocan. Fechas y números salen en el formato del idioma elegido.
-// Idioma: el que se elija en Ajustes → Apariencia; si no, el del teléfono; si no hay diccionario para ese idioma, español.
+// Idioma: el que se elija en Ajustes → Apariencia; si no, español (Christian 18/12: por defecto español, el idioma en el que se hizo, aunque el teléfono esté en otro).
 var OLUMI_IDIOMAS=[['es','Español'],['en','English'],['pt','Português'],['fr','Français'],['zh','中文'],['hi','हिन्दी']];
 (()=>{
   const LOC={es:'es-UY',en:'en-US',pt:'pt-BR',fr:'fr-FR',zh:'zh-CN',hi:'hi-IN'};
-  const elegido=()=>{try{const v=localStorage.getItem('olumi.idioma');if(v)return v}catch(_){}const n=(navigator.language||'es').slice(0,2).toLowerCase();return LOC[n]?n:'es'};
+  const elegido=()=>{try{const v=localStorage.getItem('olumi.idioma');if(LOC[v])return v}catch(_){}return'es'};
   let L=elegido(),DIC=null,PAT=null;window.olumiIdioma=()=>L;
   document.documentElement.lang=L;
   // fechas y números en el formato del idioma (la app los pide en es-UY); las horas, siempre en 24 h (regla del proyecto): sin pedirlo, es-UY da «9:34 p. m.» y el inglés «9:34 PM»
@@ -1820,9 +1820,10 @@ var OLUMI_IDIOMAS=[['es','Español'],['en','English'],['pt','Português'],['fr',
     nodo(document.body);obs.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:ATR})}   // también title/placeholder/aria-label que se cambian después (la ✕ de las fichas)
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',cargar);else cargar();
   window.olumiCambiarIdioma=k=>{try{localStorage.setItem('olumi.idioma',k)}catch(_){}location.reload()};
-  // panel propio en Ajustes → Apariencia: título en el idioma actual y cada idioma con su propio nombre (así lo encuentra quien no lee español)
+  // panel propio en Ajustes → Apariencia: título en el idioma actual y el menú común de idioma (/idiomas.js): el idioma actual y, al tocarlo, cada uno con su propio nombre
   window.olumiIdiomaSel=()=>{const T={es:['Idioma','La app se muestra en este idioma en este dispositivo. Tus datos no se traducen.'],en:['Language','The app is shown in this language on this device. Your data is not translated.'],pt:['Idioma','O app aparece neste idioma neste aparelho. Seus dados não são traduzidos.'],fr:['Langue','L\'app s\'affiche dans cette langue sur cet appareil. Vos données ne sont pas traduites.'],zh:['语言','此设备上的应用将以该语言显示。你的数据不会被翻译。'],hi:['भाषा','इस डिवाइस पर ऐप इस भाषा में दिखता है। आपका डेटा अनुवादित नहीं होता।']}[L]||['Idioma',''];
-    return `<div class="panel ap idioma" data-noi18n><h3>${T[0]}</h3><div class="seg idsel" role="group" aria-label="${T[0]}">${OLUMI_IDIOMAS.map(([k,n])=>`<button type="button" aria-pressed="${k===L}" class="${k===L?'on':''}" lang="${k}" onclick="olumiCambiarIdioma('${k}')">${n}</button>`).join('')}</div><p class="hint" style="margin:6px 0 0">${T[1]}</p></div>`};
+    return `<div class="panel ap idioma"><h3 data-noi18n>${T[0]}</h3>${window.idiomaMenu?idiomaMenu.html(L,OLUMI_IDIOMAS,T[0]):''}<p class="hint" style="margin:8px 0 0" data-noi18n>${T[1]}</p></div>`};
+  if(window.idiomaMenu)idiomaMenu.alElegir=window.olumiCambiarIdioma;
 })();
 /* === fin 1.52i === */</script>
 <script src="../../tema.js?v=2"></script>
