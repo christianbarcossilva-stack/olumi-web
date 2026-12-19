@@ -1,5 +1,5 @@
 Bricolage Grotesque (variable, eje wght 400–800 con opsz fijo en 96, solo «latin»), copia recortada del paquete @fontsource-variable/bricolage-grotesque 5.3.2.
-Se usa en la vista previa /nuevo/portada-b/ (17/12/2026).
+La usa la web de Girvo (/girvo/) en títulos y marca. (Llegó con la vista previa /nuevo/portada-b/ del 17/12/2026, ya borrada.)
 
 Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage)
 

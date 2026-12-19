@@ -1,0 +1,8 @@
+/* el símbolo de Unity Tech en el pie (servidor/web/marca/pie.css, lo pone marca/pie.py): el icosaedro y «UNITY TECH», con TECH en naranja */
+footer a.utm.utm{display:inline-flex;align-items:center;gap:10px;margin:0 0 12px;padding:0;color:var(--utm-tinta);text-decoration:none;font:600 15px/1 var(--utm-letra,inherit);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+footer a.utm.utm svg{display:block;width:24px;height:24px;flex:none;margin:0;border-radius:0}
+footer a.utm.utm span,footer a.utm.utm b{display:inline;margin:0;padding:0;font:inherit;letter-spacing:inherit;color:inherit}
+footer a.utm.utm b{color:#B8571A}
+footer a.utm.utm:hover{opacity:.85}
+__NOCHE__{--ut-a:#e6e6e6;--ut-b:#333;--ut-l:rgba(255,255,255,.2)}
+__NOCHE__ footer a.utm.utm b{color:#E8813A}

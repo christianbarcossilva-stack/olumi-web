@@ -373,9 +373,40 @@ html[lang=zh] .portada h1 span{display:block}
   .cuenta{width:100%}.cuenta div{flex:1;min-width:0}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.js [data-a]>*{opacity:1;transform:none}.equipos .tk span{transform:none}}
+/* (vista previa 18/12; pública desde el 19/12) herramientas gratis de Ondi en «Lo que ya construimos»: Scanner, Cámaras y Wifi, con «Descargar gratis» para esta compu y «Ver más» */
+.herrs{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+.hcab{padding:24px 6px 0 2px}.hcab h3{font-size:24px;letter-spacing:-.02em;margin-bottom:8px}.hcab p{color:var(--mut);font-size:15px;line-height:1.5}
+.herr>img{width:44px;height:44px;margin-bottom:20px;border-radius:11px}
+.herr .hac{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:18px}
+.herr .btn{min-height:42px;padding:0 18px;font-size:14.5px;gap:8px}.herr .bz[hidden]{display:none}
+.herr .btn svg{width:17px;height:17px;margin:0;border-radius:0;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.herr .vm{font-size:14.5px;font-weight:600;text-decoration:none;color:var(--ink)}.herr .vm:not(.btn)::after{content:" ›"}.herr .vm:not(.btn):hover{text-decoration:underline;text-underline-offset:3px}
+.herr .mt{min-height:1.4em;margin-top:12px;font-size:13px;line-height:1.4;color:var(--dim)}.herr .mt a{color:var(--mut);text-underline-offset:3px}.herr .mt a::after{content:" ›"}
+@media (max-width:1100px){.herrs{grid-template-columns:repeat(3,minmax(0,1fr))}.hcab{grid-column:1/-1;padding:18px 2px 4px}}
+@media (max-width:860px){.herrs{grid-template-columns:minmax(0,1fr)}}
+/* lo vivo (19/12, inicio/vivo.js): el título que se decodifica, la red de la maqueta, los contadores y el icosaedro del cierre */
+.dec0 .portada h1{color:transparent}
+/* en otro idioma, el texto del primer pantallazo espera a su traducción (sin el salto del castellano al otro idioma) */
+.trad0 .portada>.wrap,.trad0 .barra-links,.trad0 .barra-acc,.trad0 .arriba{visibility:hidden}
+.portada h1{position:relative}
+.portada h1.dec>span:not(.dcapa){color:transparent}
+.portada h1 .dcapa{position:absolute!important;inset:0;display:block!important;white-space:normal!important;pointer-events:none;color:var(--ink)}
+.dcapa i{font-style:normal;display:inline-block;vertical-align:top;overflow-x:clip;overflow-y:visible;white-space:pre;font-variant-ligatures:none}
+.esc .red{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;transition:opacity .3s}
+.red-tag{position:absolute;left:0;top:0;z-index:2;display:flex;flex-direction:column;gap:2px;padding:9px 12px;border-radius:12px;background:rgba(23,24,27,.82);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  box-shadow:inset 0 0 0 1px rgba(243,238,230,.18),0 10px 24px -12px rgba(0,0,0,.8);color:var(--ink);font:500 13px/1.3 var(--fb);opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap;will-change:transform}
+.red-tag.on{opacity:1}.red-tag b{font-weight:600}.red-tag span{color:var(--mut);font-size:12px}.red-tag em{font-style:normal;font-size:12px;color:#34d399}
+.red-ley{position:absolute;z-index:3;right:var(--pad);top:84px;margin:0;display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:rgba(23,24,27,.6);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  box-shadow:inset 0 0 0 1px rgba(243,238,230,.14);color:var(--mut);font:500 12.5px/1 var(--fb);opacity:0;transition:opacity .4s;pointer-events:none}
+.red-ley i{width:16px;height:2px;border-radius:2px;background:#E8813A;box-shadow:0 0 8px #E8813A}
+.esc.red-on .red-ley{opacity:1}
+.simbolo canvas.vivo{position:absolute;inset:0;width:100%;height:100%}
+.simbolo.con-vivo>svg{opacity:0}
+.cierre .simbolo{touch-action:pan-y}
+@media (max-width:860px){.red-ley{top:auto;bottom:calc(50% + 8px);right:auto;left:20px;font-size:11px;padding:5px 10px}.esc .red{-webkit-mask-image:linear-gradient(#000 44%,transparent 56%);mask-image:linear-gradient(#000 44%,transparent 56%)}}
 </style>
-<script src="/idiomas.js?v=4" defer data-app="web" data-dic="/i18n/web/" data-v="19"></script>
-<script>document.documentElement.classList.add('js');setTimeout(function(){if(!window.__portada)document.documentElement.classList.remove('js')},5000)</script>
+<script src="/idiomas.js?v=4" defer data-app="web" data-dic="/i18n/web/" data-v="22"></script>
+<script>(function(H){H.classList.add('js');setTimeout(function(){if(!window.__portada)H.classList.remove('js')},5000);try{var q=new URLSearchParams(location.search).get('idioma')||localStorage.getItem('web.idioma');if(/^(en|pt|fr|zh|hi)$/.test(q))H.classList.add('trad0');if(!sessionStorage.getItem('ut.dec')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)H.classList.add('dec0');setTimeout(function(){H.classList.remove('dec0','trad0')},2500)}catch(e){}})(document.documentElement)</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="ut" viewBox="0 0 64 64"><path d="M59.82 47.57L34.57 55.07L32 62Z" fill="#404040" style="fill:color-mix(in srgb,var(--ut-a,#cccccc) 21%,var(--ut-b,#1a1a1a))"/><path d="M5.77 49.23L34.57 55.07L32 62Z" fill="#3c3c3c" style="fill:color-mix(in srgb,var(--ut-a,#cccccc) 19%,var(--ut-b,#1a1a1a))"/><path d="M50.78 25.88L59.82 47.57L58.23 14.77Z" fill="#202020" style="fill:color-mix(in srgb,var(--ut-a,#cccccc) 4%,var(--ut-b,#1a1a1a))"/><path d="M50.78 25.88L32 2L58.23 14.77Z" fill="#E8813A"/><path d="M17.37 26.9L5.77 49.23L4.18 16.43Z" fill="#c5c5c5" style="fill:color-mix(in srgb,var(--ut-a,#cccccc) 96%,var(--ut-b,#1a1a1a))"/><path d="M17.37 26.9L32 2L4.18 16.43Z" fill="#cccccc" style="fill:color-mix(in srgb,var(--ut-a,#cccccc) 100%,var(--ut-b,#1a1a1a))"/><path d="M50.78 25.88L59.82 47.57L34.57 55.07Z" fill="#353535" style="fill:color-mix(in srgb,var(--ut-a,#cccccc) 15%,var(--ut-b,#1a1a1a))"/><path d="M17.37 26.9L5.77 49.23L34.57 55.07Z" fill="#727272" style="fill:color-mix(in srgb,var(--ut-a,#cccccc) 50%,var(--ut-b,#1a1a1a))"/><path d="M50.78 25.88L17.37 26.9L32 2Z" fill="#696969" style="fill:color-mix(in srgb,var(--ut-a,#cccccc) 44%,var(--ut-b,#1a1a1a))"/><path d="M50.78 25.88L17.37 26.9L34.57 55.07Z" fill="#353535" style="fill:color-mix(in srgb,var(--ut-a,#cccccc) 16%,var(--ut-b,#1a1a1a))"/><path d="M50.78 25.88L17.37 26.9M50.78 25.88L32 2M50.78 25.88L59.82 47.57M50.78 25.88L58.23 14.77M50.78 25.88L34.57 55.07M17.37 26.9L32 2M17.37 26.9L5.77 49.23M17.37 26.9L34.57 55.07M17.37 26.9L4.18 16.43M32 2L58.23 14.77M32 2L4.18 16.43M5.77 49.23L34.57 55.07M5.77 49.23L4.18 16.43M5.77 49.23L32 62M59.82 47.57L58.23 14.77M59.82 47.57L34.57 55.07M59.82 47.57L32 62M34.57 55.07L32 62" fill="none" stroke="rgba(255,255,255,.35)" style="stroke:var(--ut-l,rgba(255,255,255,.35))" stroke-width=".45" stroke-linejoin="round" stroke-linecap="round"/></symbol>
@@ -395,7 +426,7 @@ html[lang=zh] .portada h1 span{display:block}
           <a class="bp-app" href="/ondi/" style="--c:var(--ondi-t)"><svg aria-hidden="true"><use href="#i-ondi"/></svg><b>Ondi</b><span>La red y las cámaras de cada cliente, en 3D y en vivo</span></a>
           <a class="bp-app" href="/kliva/" style="--c:var(--kliva)"><svg aria-hidden="true"><use href="#i-kliva"/></svg><b>Kliva <small>Beta</small></b><span>Control de acceso y horario multimarca</span></a>
           <a class="bp-app" href="/girvo/" data-girvo style="--c:var(--girvo)"><svg aria-hidden="true"><use href="#i-girvo"/></svg><b>Girvo <small>Próximamente</small></b><span>Flujos y agentes con inteligencia artificial propios</span></a>
-          <p class="bp-pie"><span>Herramientas de Ondi:</span><a href="/ondi/scanner/">Ondi Scanner, gratis</a><span>Ondi Cámaras y Ondi Wifi, en prueba</span></p>
+          <p class="bp-pie"><span>Herramientas gratis de Ondi:</span><a href="/ondi/scanner/">Scanner</a><a href="/ondi/camaras/">Cámaras</a><a href="/ondi/wifi/">Wifi</a></p>
         </div></li>
       <li><a href="#nuevo">Lo nuevo</a></li>
       <li><a href="/seguridad/">Seguridad</a></li>
@@ -556,11 +587,20 @@ html[lang=zh] .portada h1 span{display:block}
   <div data-a><h2>Lo que ya construimos</h2><p class="sub">La tecnología de arriba trabaja adentro de estos productos.</p></div>
   <div class="prods" id="apps" data-a>
     <a class="prod" id="olumi" href="/olumi/" style="--c:var(--olumi)"><svg aria-hidden="true"><use href="#i-olumi"/></svg><h3>Olumi</h3><p>La empresa de servicios técnicos, ordenada: WhatsApp que se vuelve pedido, presupuestos, firma y la oficina en 3D.</p><span class="st">Disponible, 30 días gratis</span></a>
-    <div class="prod" id="ondi" style="--c:var(--ondi-t)"><svg aria-hidden="true"><use href="#i-ondi"/></svg><h3>Ondi</h3><p>La red y las cámaras de cada cliente en 3D, con aviso antes de que el cliente note la caída.</p><p class="h"><a href="/ondi/">Conocer Ondi</a></p><p class="h"><span>Herramientas de Ondi:</span> <a href="/ondi/scanner/">Ondi Scanner, gratis</a><br><span>Ondi Cámaras y Ondi Wifi, en prueba</span></p></div>
+    <div class="prod" id="ondi" style="--c:var(--ondi-t)"><svg aria-hidden="true"><use href="#i-ondi"/></svg><h3>Ondi</h3><p>La red y las cámaras de cada cliente en 3D, con aviso antes de que el cliente note la caída.</p><p class="h"><a href="/ondi/">Conocer Ondi</a></p><p class="h"><a href="#herramientas">Sus herramientas, gratis</a></p></div>
     <a class="prod" id="kliva" href="/kliva/" style="--c:var(--kliva)"><svg aria-hidden="true"><use href="#i-kliva"/></svg><h3>Kliva</h3><p>Control de acceso y horario multimarca, en el servidor de la empresa. Lo validamos modelo por modelo con equipos reales.</p><span class="st">Beta</span></a>
     <a class="prod" id="girvo" href="/girvo/" data-girvo style="--c:var(--girvo)"><svg aria-hidden="true"><use href="#i-girvo"/></svg><h3>Girvo</h3><p>Flujos y agentes con inteligencia artificial propios, con aprobación humana. Cada error dice qué hacer, las conexiones se prueban solas y no se cobra por ejecución. Hoy lo usamos puertas adentro.</p><span class="st">Próximamente</span></a>
   </div>
-  <div class="bajar" data-a><p>Descargas de Olumi, Ondi y Ondi Scanner, con un botón para cada sistema.</p><a class="btn" href="/descargas/">Windows</a><a class="btn" href="/descargas/">Mac</a><a class="btn" href="/descargas/">Linux</a></div>
+  <div class="herrs" id="herramientas" data-a>
+    <div class="hcab"><h3>Herramientas gratis de Ondi</h3><p>Para la compu del técnico: Windows, Mac y Linux, sin cuenta y sin instalar nada.</p></div>
+    <div class="prod herr" data-h="scanner" style="--c:var(--ondi-t)"><img src="/ondi/herr/escaneo/icono.svg" alt="" width="44" height="44"><h3>Ondi Scanner</h3><p>Encuentra cada equipo de la red, con su IP, su marca y lo que tiene abierto.</p>
+      <div class="hac"><a class="btn bz" href="/ondi/scanner/" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>Descargar gratis</a><a class="vm" href="/ondi/scanner/">Ver más</a></div><small class="mt"></small></div>
+    <div class="prod herr" data-h="camaras" style="--c:var(--ondi-t)"><img src="/ondi/herr/camaras/icono.svg" alt="" width="44" height="44"><h3>Ondi Cámaras</h3><p>El diseño de CCTV sobre el plano, con la cobertura DORI y la vista en 3D.</p>
+      <div class="hac"><a class="btn bz" href="/ondi/camaras/" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>Descargar gratis</a><a class="vm" href="/ondi/camaras/">Ver más</a></div><small class="mt"></small></div>
+    <div class="prod herr" data-h="wifi" style="--c:var(--ondi-t)"><img src="/ondi/herr/wifi/icono.svg" alt="" width="44" height="44"><h3>Ondi Wifi</h3><p>El wifi predicho sobre el plano antes de instalar, y medido después, caminando.</p>
+      <div class="hac"><a class="btn bz" href="/ondi/wifi/" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>Descargar gratis</a><a class="vm" href="/ondi/wifi/">Ver más</a></div><small class="mt"></small></div>
+  </div>
+  <div class="bajar" data-a><p>Descargas de Olumi, Ondi y sus herramientas, con un botón para cada sistema.</p><a class="btn" href="/descargas/">Windows</a><a class="btn" href="/descargas/">Mac</a><a class="btn" href="/descargas/">Linux</a></div>
 </div></section>
 
 <section class="sec clara" id="trabajo"><div class="wrap">
@@ -597,5 +637,16 @@ html[lang=zh] .portada h1 span{display:block}
 </div></footer>
 <script src="/inicio/barra.js?v=2" defer></script>
 <script src="/inicio/portada.js?v=2" defer></script>
+<script src="/inicio/vivo.js?v=1" defer></script>
+<script>/* (vista previa 18/12; pública desde el 19/12) herramientas gratis: «Descargar gratis» baja el programa de esta compu. La lista es la de /descargas.js (la misma de toda la familia), que se pide recién cuando la parte está cerca; en el teléfono y la tablet queda «Ver más», a su página */
+(function(){var h=document.getElementById('herramientas');if(!h)return;
+  function armar(){var U=window.utDescargas;if(!U)return;var s=U.detectar();
+    [].forEach.call(h.querySelectorAll('.herr'),function(c){var p=U.catalogo[c.dataset.h],b=c.querySelector('.bz'),v=c.querySelector('.vm'),m=c.querySelector('.mt');
+      var elegir=function(){return p&&!s.movil&&p.archivos.filter(function(a){return !a.alt&&a.so===s.so&&(!a.arq||a.arq===(s.arq||'x64'))})[0]},a=elegir();
+      if(!a){v.className='btn vm';m.textContent='Se baja desde la compu';return}
+      b.href=a.url;b.hidden=false;m.textContent=(a.so==='win'?'Windows':a.so==='mac'?'Mac':a.arq==='arm64'?'Linux ARM':'Linux')+' · '+a.mb.toLocaleString(document.documentElement.lang||'es-UY',{maximumFractionDigits:1})+' MB';m.dataset.noi18n='';
+      b.addEventListener('click',function(){a=elegir()||a;b.href=a.url;delete m.dataset.noi18n;m.innerHTML='<a href="'+p.pagina+(c.dataset.h==='scanner'?'#abrir':'#bajar')+'">Cómo se abre la primera vez</a>'})})}
+  function cargar(){if(window.utDescargas)return armar();var x=document.createElement('script');x.src='/descargas.js?v=10';x.onload=armar;document.head.appendChild(x)}
+  if('IntersectionObserver' in window)new IntersectionObserver(function(e,o){if(e[0].isIntersecting){o.disconnect();cargar()}},{rootMargin:'800px 0px'}).observe(h);else cargar()})()</script>
 </body>
 </html>

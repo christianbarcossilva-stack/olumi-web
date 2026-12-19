@@ -368,11 +368,21 @@ footer { border-top: 1px solid var(--line); padding: 44px 0 56px; color: var(--m
   .fcols { grid-template-columns: 1fr 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+/* el símbolo de Unity Tech en el pie (servidor/web/marca/pie.css, lo pone marca/pie.py): el icosaedro y «UNITY TECH», con TECH en naranja */
+footer a.utm.utm{display:inline-flex;align-items:center;gap:10px;margin:0 0 12px;padding:0;color:var(--utm-tinta);text-decoration:none;font:600 15px/1 var(--utm-letra,inherit);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+footer a.utm.utm svg{display:block;width:24px;height:24px;flex:none;margin:0;border-radius:0}
+footer a.utm.utm span,footer a.utm.utm b{display:inline;margin:0;padding:0;font:inherit;letter-spacing:inherit;color:inherit}
+footer a.utm.utm b{color:#B8571A}
+footer a.utm.utm:hover{opacity:.85}
+:root[data-mode="dark"]{--ut-a:#e6e6e6;--ut-b:#333;--ut-l:rgba(255,255,255,.2)}
+:root[data-mode="dark"] footer a.utm.utm b{color:#E8813A}
+footer a.utm.utm{--utm-tinta:var(--fg);--utm-letra:inherit}
 </style>
-<script src="/idiomas.js?v=4" data-app="web" data-dic="/i18n/web/" data-v="18" data-langs="es,en,pt"></script>
+<script src="/idiomas.js?v=4" data-app="web" data-dic="/i18n/web/" data-v="22" data-langs="es,en,pt"></script>
 <style>.fidioma-fila{margin-top:22px;grid-column:1/-1;--idm-acento:#7B5CF0;--idm-acento-n:#B49CFF}</style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="ut" viewBox="0 0 64 64"><path d="M59.82 47.57L34.57 55.07L32 62Z" fill="#404040" style="fill:color-mix(in srgb,var(--ut-a,#cccccc) 21%,var(--ut-b,#1a1a1a))"/><path d="M5.77 49.23L34.57 55.07L32 62Z" fill="#3c3c3c" style="fill:color-mix(in srgb,var(--ut-a,#cccccc) 19%,var(--ut-b,#1a1a1a))"/><path d="M50.78 25.88L59.82 47.57L58.23 14.77Z" fill="#202020" style="fill:color-mix(in srgb,var(--ut-a,#cccccc) 4%,var(--ut-b,#1a1a1a))"/><path d="M50.78 25.88L32 2L58.23 14.77Z" fill="#E8813A"/><path d="M17.37 26.9L5.77 49.23L4.18 16.43Z" fill="#c5c5c5" style="fill:color-mix(in srgb,var(--ut-a,#cccccc) 96%,var(--ut-b,#1a1a1a))"/><path d="M17.37 26.9L32 2L4.18 16.43Z" fill="#cccccc" style="fill:color-mix(in srgb,var(--ut-a,#cccccc) 100%,var(--ut-b,#1a1a1a))"/><path d="M50.78 25.88L59.82 47.57L34.57 55.07Z" fill="#353535" style="fill:color-mix(in srgb,var(--ut-a,#cccccc) 15%,var(--ut-b,#1a1a1a))"/><path d="M17.37 26.9L5.77 49.23L34.57 55.07Z" fill="#727272" style="fill:color-mix(in srgb,var(--ut-a,#cccccc) 50%,var(--ut-b,#1a1a1a))"/><path d="M50.78 25.88L17.37 26.9L32 2Z" fill="#696969" style="fill:color-mix(in srgb,var(--ut-a,#cccccc) 44%,var(--ut-b,#1a1a1a))"/><path d="M50.78 25.88L17.37 26.9L34.57 55.07Z" fill="#353535" style="fill:color-mix(in srgb,var(--ut-a,#cccccc) 16%,var(--ut-b,#1a1a1a))"/><path d="M50.78 25.88L17.37 26.9M50.78 25.88L32 2M50.78 25.88L59.82 47.57M50.78 25.88L58.23 14.77M50.78 25.88L34.57 55.07M17.37 26.9L32 2M17.37 26.9L5.77 49.23M17.37 26.9L34.57 55.07M17.37 26.9L4.18 16.43M32 2L58.23 14.77M32 2L4.18 16.43M5.77 49.23L34.57 55.07M5.77 49.23L4.18 16.43M5.77 49.23L32 62M59.82 47.57L58.23 14.77M59.82 47.57L34.57 55.07M59.82 47.57L32 62M34.57 55.07L32 62" fill="none" stroke="rgba(255,255,255,.35)" style="stroke:var(--ut-l,rgba(255,255,255,.35))" stroke-width=".45" stroke-linejoin="round" stroke-linecap="round"/></symbol></svg>
 <header class="top"><div class="wrap">
   <a class="logo" href="/kliva/" aria-label="Kliva, inicio"><span class="mark"><svg viewBox="0 0 38 38" aria-hidden="true"><path d="M12 9v20" stroke-width="3.2"/><path d="M14.5 19.5l9-8.3" stroke-width="2.4"/><path d="M16.5 21.5L25 29" stroke-width="1.4" stroke-dasharray="1.6 2.4" opacity=".6"/><circle cx="26.5" cy="9.5" r="2.8" fill="#9D7CFF" stroke="none"/></svg></span>kliva<small>by Unity Tech</small></a>
   <nav class="tabs" aria-label="Secciones"><a href="#historia">La historia</a><a href="#marcas">Marcas</a><a href="#familia">Con Olumi y Ondi</a><a href="#datos">Tus datos</a><a href="#instalar">Descargar</a><a href="#preguntas">Preguntas</a></nav>
@@ -535,7 +545,7 @@ footer { border-top: 1px solid var(--line); padding: 44px 0 56px; color: var(--m
 
 <footer><div class="wrap">
   <div class="fcols">
-    <div><b>Unity Tech</b><p>Software hecho en Montevideo por gente que instala fibra, cámaras y redes todos los días.</p></div>
+    <div><a class="utm" href="/" aria-label="Unity Tech" data-noi18n><svg aria-hidden="true"><use href="#ut"/></svg><span>Unity <b>Tech</b></span></a><p>Unity Tech hace el software que ordena las instalaciones.</p></div>
     <div><b>Kliva</b><a href="/kliva/cuenta/">Entrar</a><a href="/kliva/beta/">Probar Kliva</a><a href="#marcas">Marcas</a><a href="#datos">Tus datos</a><a href="#instalar">Descargar</a><a href="/kliva/privacidad/">Privacidad</a><a href="/kliva/terminos/">Términos</a><a href="/kliva/soporte/">Soporte</a></div>
     <div><b>Apps</b><a href="/">Unity Tech</a><a href="/olumi/">Olumi</a><a href="/ondi/">Ondi</a></div>
     <div><b>Contacto</b><a href="mailto:hola@unitytech.uy">hola@unitytech.uy</a><a href="https://www.instagram.com/unitytech.uy/" target="_blank" rel="noopener">Instagram</a></div>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <script>try{var t=localStorage.getItem('ondi.web.tema');if(t==='dia'||t==='noche')document.documentElement.dataset.tema=t}catch(e){}</script>
-<!-- Ondi Scanner · página pública. Se cambia primero en /ondi/scanner/beta/ (igual a esta pero sin indexar) y pasa acá con el «sí» de Christian. -->
+<!-- Ondi Scanner · página pública. Un cambio grande se muestra antes en una copia sin indexar (por ejemplo /ondi/scanner/beta/, que desde el 19/12 lleva acá) y pasa con el «sí» de Christian. -->
 <title>Ondi Scanner · Escáner de red gratis</title>
 <meta name="description" content="Ondi Scanner encuentra todos los equipos de la red en segundos: cámaras, grabadores, routers, access points, impresoras y compus, con su IP, marca, MAC y servicios. Gratis, sin cuenta, para Windows, Mac y Linux.">
 <link rel="canonical" href="https://unitytech.uy/ondi/scanner/">
@@ -17,7 +17,9 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Ondi Scanner","applicationCategory":"NetworkingApplication","operatingSystem":"Windows, macOS, Linux","softwareVersion":"1.4.0","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"Unity Tech","url":"https://unitytech.uy/"},"url":"https://unitytech.uy/ondi/scanner/"}</script>
 <meta name="theme-color" content="#14171A">
 <link rel="icon" href="/ondi/icono.svg">
-<script src="/idiomas.js?v=4" data-app="web" data-dic="/i18n/web/" data-v="17" data-langs="es,en,pt"></script>
+<script>try{if(/^(en|pt)$/.test(new URLSearchParams(location.search).get('idioma')||localStorage.getItem('web.idioma'))){document.documentElement.classList.add('trad0');addEventListener('DOMContentLoaded',function(){var h=document.querySelector('main h1'),k=setInterval(function(){if((h&&h.firstChild&&h.firstChild.__i18n)||performance.now()>2300){clearInterval(k);document.documentElement.classList.remove('trad0')}},30)})}}catch(e){}</script>
+<style>.trad0 main{visibility:hidden}   /* (19/12) en inglés o portugués la página espera a su traducción (unas décimas): así no salta */</style>
+<script src="/idiomas.js?v=4" data-app="web" data-dic="/i18n/web/" data-v="22" data-langs="es,en,pt"></script>
 <link rel="preload" href="/letras/oxanium-700.woff2?v=1" as="font" type="font/woff2" crossorigin><link rel="preload" href="/letras/barlow-400.woff2?v=1" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(/letras/barlow-400.woff2?v=1) format("woff2")}
@@ -73,6 +75,8 @@ h3{font-size:calc(25px * var(--fd-k,1) + 2px);line-height:1.1}
 .hero h1{font-size:calc(clamp(52px,6.4vw,88px) * var(--fd-k,1));line-height:var(--fd-lh,.95);max-width:11ch}
 .hero .lede{margin-top:22px}
 .bajar-dl{margin-top:30px;font-size:16px;--dl-fd:var(--fd)}
+/* (19/12) en la compu, el lugar de las placas de descarga queda reservado hasta que descargas.js las dibuja: así el escaneo de al lado no salta al cargar */
+@media (min-width:1101px){#bajar:empty{min-height:341px}}@media (min-width:981px) and (max-width:1100px){#bajar:empty{min-height:333px}}
 .cel-nota{margin-top:16px;font-size:15px;color:var(--ti3)}.cel-nota a{color:var(--ti2)}
 
 .escaneo{position:relative;background:color-mix(in srgb,var(--pap) 86%,transparent);-webkit-backdrop-filter:blur(20px) saturate(1.3);backdrop-filter:blur(20px) saturate(1.3);border-radius:14px;box-shadow:0 0 0 1px var(--li),var(--sombra);overflow:hidden;font-size:15px}

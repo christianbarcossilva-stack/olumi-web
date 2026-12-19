@@ -4,7 +4,7 @@
 // uso: node servidor/web/revisar.js [/olumi/ /olumi/terminos.html …]     (sin argumentos: las de Olumi y la portada)
 const path=require('path'),fs=require('fs');const RAIZ=path.resolve(__dirname,'../..');
 const srv=require('./olumi-v7/prueba/srv.js');const {chromium}=require('playwright');
-const PAGS=process.argv.slice(2).length?process.argv.slice(2):['/','/olumi/','/olumi/terminos.html','/olumi/privacidad.html','/nuevo/olumi/'];
+const PAGS=process.argv.slice(2).length?process.argv.slice(2):['/','/olumi/','/olumi/terminos.html','/olumi/privacidad.html'];
 const existe=u=>{let f=path.join(RAIZ,decodeURIComponent(u.split('#')[0].split('?')[0]));try{const s=fs.statSync(f);if(s.isDirectory())return fs.existsSync(path.join(f,'index.html'));return true}catch(e){return false}};
 let mal=0;const dice=(ok,t)=>{if(!ok)mal++;console.log((ok?'  ✓ ':'  ✗ ')+t)};
 (async()=>{const s=await srv([RAIZ],0),puerto=s.address().port,O='http://127.0.0.1:'+puerto;const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--ignore-gpu-blocklist']});

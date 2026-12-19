@@ -222,7 +222,7 @@ T = {
    'Girvo, Unity Tech के सर्वर पर चलता है और हमारी टीम इसका इस्तेमाल करती है। अभी इसकी कोई कीमत नहीं है और यह बिक्री के लिए नहीं है: हम बाकी चीज़ें निखार रहे हैं ताकि हर कंपनी का अपना हो। हमें लिखें, जिस दिन यह आएगा हम आपको बताएँगे।'],
 'Sin precio todavía ·': ['No price yet ·', 'Ainda sem preço ·', 'Pas encore de prix ·', '暂无定价 ·', 'अभी कोई कीमत नहीं ·'],
 'Unity Tech': ['Unity Tech', 'Unity Tech', 'Unity Tech', 'Unity Tech', 'Unity Tech'],
-'Software hecho en Montevideo por gente que instala fibra, cámaras y redes todos los días.': ['Software made in Montevideo by people who install fiber, cameras and networks every day.', 'Software feito em Montevidéu por gente que instala fibra, câmeras e redes todos os dias.', 'Des logiciels faits à Montevideo par des gens qui installent de la fibre, des caméras et des réseaux tous les jours.', '由每天安装光纤、摄像头和网络的人，在蒙得维的亚打造的软件。', 'मोंटेवीडियो में बना सॉफ़्टवेयर, उन लोगों द्वारा जो हर दिन फ़ाइबर, कैमरे और नेटवर्क लगाते हैं।'],
+'Unity Tech hace el software que ordena las instalaciones.': ['Unity Tech builds the software that runs installations.', 'A Unity Tech faz o software que organiza as instalações.', 'Unity Tech crée le logiciel qui organise les installations.', 'Unity Tech 打造管理安装工程的软件。', 'Unity Tech इंस्टॉलेशन को व्यवस्थित करने वाला सॉफ़्टवेयर बनाता है।'],   # el pie, igual que la portada (19/12)
 'Girvo': ['Girvo', 'Girvo', 'Girvo', 'Girvo', 'Girvo'],
 'Apps': ['Apps', 'Apps', 'Apps', '应用', 'ऐप'],
 'Olumi': ['Olumi', 'Olumi', 'Olumi', 'Olumi', 'Olumi'],

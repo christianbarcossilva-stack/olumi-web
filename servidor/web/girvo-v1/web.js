@@ -167,5 +167,7 @@
   /* ── quien ya entró como administrador en este navegador: un toque a su Girvo ── */
   if (H.classList.contains('es-admin')) { var cta = $('#cta'); cta.textContent = 'Abrir tu Girvo'; cta.href = '/girvo/app/'; }
 
+  /* en otro idioma la entrada estuvo escondida hasta que la capa de idiomas la tradujo (clase trad0, del <head>; se va sola a los 2,5 s) */
+  if (H.classList.contains('trad0')) { var h2 = $('#c0 h2'), tk = setInterval(function () { if ((h2 && h2.firstChild && h2.firstChild.__i18n) || performance.now() > 2300) { clearInterval(tk); H.classList.remove('trad0'); } }, 30); }
   armar(); fotos(); leer(); requestAnimationFrame(tic);
 })();

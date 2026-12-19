@@ -1,3 +1,6 @@
+> **Histórico (nota del 19/12/2026).** Esto cuenta los diseños de noviembre (v3, v4 y v5). Lo de hoy está en el LEEME de cada web: `servidor/web/portada/`, `olumi-v7/`, `ondi-v7/`, `kliva-v7/`, `girvo-v1/` y `marca/` (el símbolo).
+> Ya no existen (se borraron el 19/12 y quedan en git): `/estudio.css`, `servidor/web/pasar-nuevo.sh`, el rombo naranja como firma (ahora es el icosaedro), `og.png` de la raíz y las capturas viejas de `img/olumi/` e `img/ondi/` que ninguna página usaba.
+
 # Ondi v5 «Estudio» · vista previa en unitytech.uy/nuevo/ondi/ (9/11/2026)
 
 - Mismo lenguaje que Olumi v5 (`/estudio.css`): papel cálido, títulos en dos tonos, números finos, tarjetas blancas y **tarjeta de color de Ondi** (`--m-ondi`, azul petróleo con grano).

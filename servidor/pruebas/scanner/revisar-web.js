@@ -10,7 +10,7 @@ srv.listen(8799, async () => { const b = await chromium.launch();
     p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
     p.on('response', r => { if (r.status() >= 400 && r.url().includes('127.0.0.1')) malos.push(r.status() + ' ' + r.url()); });
     await p.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort());
-    await p.goto(`http://127.0.0.1:8799/ondi/scanner/beta/?so=${so}`); await p.waitForTimeout(800);
+    await p.goto(`http://127.0.0.1:8799/ondi/scanner/?so=${so}`); await p.waitForTimeout(800);
     await p.evaluate(() => document.querySelectorAll('img[loading=lazy]').forEach(i => i.loading = 'eager')); await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight)); await p.waitForTimeout(700); await p.evaluate(() => window.scrollTo(0, 0)); await p.waitForTimeout(3300);
     const nom = `${w}·${tema}·${so}`;
     const d = await p.evaluate(() => ({ ancho: document.documentElement.scrollWidth, vw: innerWidth, filas: document.querySelectorAll('#filas li').length, pie: document.getElementById('pie').textContent, pri: (document.querySelector('#bajar .utdl-placa.esta .utdl-acc a') || { getAttribute: () => '' }).getAttribute('href'), placas: document.querySelectorAll('#bajar .utdl-placa').length, links: document.querySelectorAll('#bajar .utdl-placa .utdl-acc a[href]').length, aviso: !!document.querySelector('#bajar .utdl-aviso'), letra: getComputedStyle(document.querySelector('.hero h1')).fontFamily, imgs: [...document.images].filter(i => i.complete && !i.naturalWidth && i.offsetParent).map(i => i.src), tema: document.documentElement.dataset.tema }));
@@ -53,7 +53,7 @@ srv.listen(8799, async () => { const b = await chromium.launch();
     await ctx.close(); }
   // sin movimiento: queda la lista entera, sin animación
   const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce', locale: 'es-UY' }), p = await ctx.newPage(); await p.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort());
-  await p.goto('http://127.0.0.1:8799/ondi/scanner/beta/'); await p.waitForTimeout(800); ok(await p.evaluate(() => document.querySelectorAll('#filas li').length === 14 && !document.querySelector('#filas li.entra')), 'con «reducir movimiento»: la lista entera, sin animar');
+  await p.goto('http://127.0.0.1:8799/ondi/scanner/'); await p.waitForTimeout(800); ok(await p.evaluate(() => document.querySelectorAll('#filas li').length === 14 && !document.querySelector('#filas li.entra')), 'con «reducir movimiento»: la lista entera, sin animar');
   await p.route(/\/descargas\/[^?]*\.(exe|zip|gz)$/, r => r.fulfill({ status: 204, body: '' }));
   await p.evaluate(() => document.querySelector('#bajar .utdl-placa.esta .utdl-acc a').click()); await p.waitForTimeout(400);
   ok(await p.evaluate(() => document.querySelectorAll('#filas li').length === 15 && /con Ondi Scanner/.test(document.querySelector('#filas li.yo').textContent)), 'con «reducir movimiento»: al bajar, tu compu aparece al toque, sin animar');

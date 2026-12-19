@@ -60,5 +60,7 @@ entre('<script>\n(() => {', '</body>', '<script>\n' + js.slice(0, -5) + '  windo
 for (const viejo of ['class="stage"', 'id="win"', "frame.src = 'beta/?cine=1'", 'href="beta/"']) if (s.includes(viejo)) throw new Error('quedó algo de la v6: ' + viejo);
 mkdirSync(dirname(resolve(SALIDA)), { recursive: true });
 writeFileSync(SALIDA + '.tmp', s); renameSync(SALIDA + '.tmp', SALIDA);
+// el pie: el símbolo de Unity Tech (el icosaedro) con «UNITY TECH», y la frase de la portada (servidor/web/marca/pie.py)
+execFileSync('python3', [join(AQUI, '..', 'marca', 'pie.py'), SALIDA, '<div><b>Unity Tech</b><p>Software hecho en Montevideo por gente que instala fibra, cámaras y redes todos los días.</p></div>', '<div>{BLOQUE}<p>{FRASE}</p></div>', ':root[data-mode="dark"]', 'var(--fg)'], { stdio: 'pipe' });
 execFileSync('python3', [join(AQUI, '..', 'idiomas_web.py'), SALIDA, '--estilo=--idm-acento:#7B5CF0;--idm-acento-n:#B49CFF'], { stdio: 'pipe' });   // los idiomas de las webs (28/11), con el violeta de Kliva   // de una: nadie lee la página a medio escribir
 console.log('v7 armada en', SALIDA, s.length, 'bytes', previa ? '(vista previa)' : '');

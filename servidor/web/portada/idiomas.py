@@ -290,6 +290,8 @@ t("Conexión local, de prueba", "Local test connection", "Conexão local, de tes
 t("Piezas en la escena del motor", "Pieces in the engine scene", "Peças na cena do motor", "Pièces dans la scène du moteur", "引擎场景中的构件", "इंजन के दृश्य में हिस्से")
 t("Motor 3D en marcha", "3D engine running", "Motor 3D em funcionamento", "Moteur 3D en marche", "3D 引擎已运行", "3D इंजन चालू")
 
+# 19/12: el título del marco del 3D (lo leen los lectores de pantalla), que solo se traducía a medias
+t("Motor 3D de Unity Tech: maqueta de una empresa de ejemplo. Arrastrá para moverla.", "Unity Tech 3D engine: model of a sample company. Drag to move it.", "Motor 3D da Unity Tech: maquete de uma empresa de exemplo. Arraste para movê-la.", "Moteur 3D d’Unity Tech : maquette d’une entreprise d’exemple. Faites glisser pour la déplacer.", "Unity Tech 3D 引擎：示例公司的模型。拖动即可移动。", "Unity Tech का 3D इंजन: एक उदाहरण कंपनी का मॉडल। हिलाने के लिए खींचें।")
 
 if __name__ == '__main__':
     raiz = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'i18n', 'web')

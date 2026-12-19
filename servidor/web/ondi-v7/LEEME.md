@@ -45,7 +45,7 @@ Con «reducir movimiento» nada se anima. Sin maqueta (teléfono con poca memori
 ## Armar
 ```
 python3 servidor/web/ondi-v7/escena.py                                   # la escena del parque (si se cambia)
-python3 servidor/web/ondi-v7/construir.py nuevo/ondi/index.html previa   # la vista previa
+python3 servidor/web/ondi-v7/construir.py nuevo/ondi/index.html previa   # una vista previa (hoy no hay: /nuevo/ondi/ lleva a /ondi/)
 python3 servidor/web/ondi-v7/construir.py ondi/index.html                # la pública (solo con el OK de Christian)
 ```
 Al pasarla a pública, `nuevo/ondi/index.html` vuelve a ser la redirección a `/ondi/`.
@@ -107,11 +107,14 @@ Christian (17/12 18:40): «quiero que la parte de descargas mejore en todas y qu
   La maqueta y su foto de noche llevan `filter:contrast(.88) brightness(1.12) saturate(1.05)` (en `v7.css`). De día `--ti3` #636C72 y el texto que pasa sobre la maqueta es más oscuro.
 - **#llego** «Lo último que llegó a Ondi» (oficial desde el 16/12, antes de #nuevo «para probar»): Escaneo de red, Cámaras y Wifi con sus capturas (`img/herr-*.webp`, sacadas de las de las páginas de Ondi Scanner, Cámaras y Wifi, con datos de ejemplo) y tres líneas: relevamiento de conexiones y energía, la maqueta entre varios y los cables en 3D. `construir.py` cuenta 8 cabeceras.
 
-## Herramientas gratis en las descargas (18/12, solo en la vista previa)
+## Herramientas gratis en las descargas (vista previa 18/12; pública desde el 19/12)
 Christian (18/12 20:56): Ondi Scanner, Cámaras y Wifi «no se están promocionando en la web y estaría bueno que aparezcan en descargar».
 - **La franja** «Herramientas gratis para el técnico» va dentro de #descargas, debajo de las placas: tres tarjetas (`.caja.hz`) que son las **bocas 06, 07 y 08** de la misma patchera, con los hilos que siguen en el código de colores (blanco, rojo y negro). Cada una con su ícono, una línea, «Descargar gratis» y «Ver más» a su página.
 - **«Descargar gratis»** baja el programa de esta compu (la lista de `descargas.js`; abajo dice el sistema y el tamaño) y enchufa su boca igual que las placas (`conectar` de `bajar.js`): entra el cable de su color, la boca negocia y queda verde, la luz recorre la tarjeta (en verde: el blanco y el negro no se verían en uno de los dos temas) y la onda del fondo sale de ahí. Después queda «Cómo se abre la primera vez», a su página.
 - **En el teléfono y la tablet** no hay descarga: queda un solo botón, «Ver más», y «Se baja desde la compu». Sin JavaScript, solo «Ver más».
 - **El pie** suma la columna «Herramientas».
 - Piezas: `herramientas.html`, `herramientas.css`, `herramientas.js` (va dentro del guion de `bajar.js`, usa `boca` y `conectar`). `construir.py` las suma **solo con `previa`**. Textos: `servidor/web/idiomas-herramientas.py`.
-- **Para pasarlo a público** (con el «sí» de Christian): en `construir.py` sacar los `if previa:` de las herramientas (el CSS, el bloque de la franja, el pie y los puntos del fondo, y el de `bj`) y armar la pública; subir `V_DIC` en `idiomas_web.py`.
+- **Pública desde el 19/12** (Christian 19/12 00:07: «subir todo a web oficial»; es el mismo pedido del 18/12 20:56 que la portada): `construir.py` las suma siempre. `/nuevo/ondi/` lleva a `/ondi/`.
+
+## El pie (19/12)
+El pie lleva el símbolo de Unity Tech (el icosaedro) con «UNITY TECH», la frase de la portada («Unity Tech hace el software que ordena las instalaciones.») y Kliva en «Apps». Lo pone `construir.py` con `servidor/web/marca/pie.py` (el mismo de Olumi, Kliva y Girvo).

@@ -8,7 +8,7 @@ import json, os, re, sys
 from html.parser import HTMLParser
 AQUI = os.path.dirname(os.path.abspath(__file__)); RAIZ = os.path.abspath(os.path.join(AQUI, '../../..'))
 IDIOMAS = ['es', 'en', 'pt', 'fr', 'zh', 'hi']
-V_CAPA, V_DIC = '4', '2'   # subir V_DIC cada vez que cambia /i18n/girvo/*.json (el navegador guarda el diccionario)
+V_CAPA, V_DIC = '4', '3'   # subir V_DIC cada vez que cambia /i18n/girvo/*.json (el navegador guarda el diccionario)
 # textos que no están en el HTML: los pone el guion (web.js) o la pieza común del interruptor de día y noche (/tema.js)
 EXTRA = ['Abrir tu Girvo', 'Si falla', 'Modo noche']
 # el idioma elegido acá vale también para las otras webs de Unity Tech (data-comparte="web"); el control es el común de /idiomas.js, con el aguamarina de Girvo
@@ -42,6 +42,10 @@ def main(salida):
     s = leer('pagina.html').replace('{{CSS}}', leer('web.css').strip()).replace('{{JS}}', leer('web.js').strip())
     for a in ('</head>', '</div></footer>'): assert s.count(a) == 1, a
     s = s.replace('</head>', CAB + '</head>').replace('</div></footer>', PIE + '</div></footer>')
+    # el pie: el símbolo de Unity Tech (el icosaedro) con «UNITY TECH», y la frase de la portada (servidor/web/marca/pie.py)
+    sys.path.insert(0, os.path.join(AQUI, '..', 'marca')); import pie
+    s = pie.poner(s, '<div><b>Unity Tech</b><p>Software hecho en Montevideo por gente que instala fibra, cámaras y redes todos los días.</p></div>', ':root[data-modo=dark]', 'var(--ti)', 'var(--fd)')
+    s = s.replace(pie.BLOQUE, '<div>' + pie.BLOQUE + '<p>' + pie.FRASE + '</p></div>', 1)
     p = Textos(); p.feed(s)
     titulo = re.search(r'<title>(.*?)</title>', s).group(1)
     textos = sorted(p.t | set(EXTRA) | {titulo})
