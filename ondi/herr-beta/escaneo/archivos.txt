@@ -3,3 +3,4 @@
 ondi/herr/puente.js
 tema.js
 sonido.js
+idiomas.js

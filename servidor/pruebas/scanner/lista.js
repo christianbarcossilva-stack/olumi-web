@@ -37,6 +37,10 @@ const DIC = l => l === 'es' ? {} : JSON.parse(fs.readFileSync(`${SC}/src/ui/i18n
   await p.click('.bienv [data-idioma="de"]'); await Promise.all([p.waitForNavigation(), p.click('#bienv-ir')]); await p.waitForTimeout(700);
   ok('bienvenida · «Weiter» entra al programa en alemán y queda guardado', !(await p.isVisible('.bienv')) && await p.getAttribute('html', 'lang') === 'de' && /Scannen/.test(await p.textContent('#ir')) && fs.readFileSync(conf + '/idioma.txt', 'utf8') === 'de');
 
+  // el globo de arriba: el menú común de las apps (idiomas.js), con los 16, español primero e inglés segundo
+  await p.click('.top-der .idm-b'); await p.waitForTimeout(200); const men = await p.$$eval('.idm-m .idm-o', l => l.map(o => o.dataset.idioma + (o.getAttribute('aria-checked') === 'true' ? '*' : '')));
+  ok('globo · el menú común con los 16 idiomas, español primero, inglés segundo y el actual marcado', men.length === 16 && men[0].startsWith('es') && men[1] === 'en' && men.includes('de*'), men.slice(0, 4).join(' '));
+  await Promise.all([p.waitForNavigation(), p.click('.idm-m [data-idioma="en"]')]); await p.waitForTimeout(500); ok('globo · elegir otro idioma lo cambia al momento', await p.getAttribute('html', 'lang') === 'en' && /Scan/.test(await p.textContent('#ir')));
   // ----- 2. la lista densa en español -----
   await idioma(p, 'es'); await ir(p);
   const L = await p.evaluate(() => { const f = [...document.querySelectorAll('#filas tr[data-k]')]; return { n: f.length, ico: f.filter(r => r.querySelector('.c-ico .ov-t svg use')).length, alto: Math.max(...f.slice(0, 50).map(r => r.getBoundingClientRect().height)), ancho: document.documentElement.scrollWidth <= innerWidth }; });
@@ -108,7 +112,7 @@ const DIC = l => l === 'es' ? {} : JSON.parse(fs.readFileSync(`${SC}/src/ui/i18n
         for (const v of ['tarjetas', 'red', 'lista']) { ponerVista(v); await esperar(60); revisar(); }
         ponerVista('red'); await esperar(50); const bo = document.querySelector('.vr-sw .boca[data-n="1"]'); if (bo) { bo.dispatchEvent(new MouseEvent('click', { bubbles: true })); await esperar(50); revisar(); }
         ponerVista('lista'); ST.sel = ST.filas.find(x => x.ip === '192.168.1.64').k; pintar(); await esperar(30); revisar(); ST.sel = ST.filas.find(x => x.ip === '10.20.0.3').k; pintar(); await esperar(30); revisar();
-        for (const b of ['#redbtn', '#informe', '#celbtn', '#idbtn', '#ondiweb']) { const x = document.querySelector(b); if (ver(x)) { x.click(); await esperar(80); revisar(); document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); } }
+        for (const b of ['#redbtn', '#informe', '#celbtn', '.idm-b', '#ondiweb']) { const x = document.querySelector(b); if (ver(x)) { x.click(); await esperar(80); revisar(); document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); } }
         document.querySelector('.seg-snmp [data-v="3"]').click(); revisar();
         const s = document.querySelector('#buscar'); s.value = 'xyz-nada'; s.dispatchEvent(new Event('input')); await esperar(50); s.value = '127.0.0.9'; s.dispatchEvent(new Event('input')); await esperar(50); revisar(); s.value = ''; s.dispatchEvent(new Event('input')); await esperar(40);
         const ancho = document.documentElement.scrollWidth <= innerWidth + 1;

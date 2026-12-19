@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Ondi Scanner 1.6 · versión de prueba</title>
+<title>Ondi Scanner 1.6.1 · versión de prueba</title>
 <link rel="icon" href="../../../herr/escaneo/icono.svg" type="image/svg+xml">
 <style>
 :root{--bg:#F4F5F2;--panel:#fff;--ink:#14171A;--muted:#59626A;--line:#D9DDE1;--acc:#0B5FFF;color-scheme:light dark}
@@ -21,24 +21,28 @@ ul{padding-left:20px;color:var(--muted)}li{margin:4px 0}li b{color:var(--ink)}pr
 <body><div class="hilos"></div>
 <main>
 <span class="et">Versión de prueba · no es la publicada</span>
-<h1>Ondi Scanner 1.6 · Redes y VLAN</h1>
+<h1>Ondi Scanner 1.6.1 · Redes, VLAN e idiomas</h1>
 <p>Para probar antes de publicar. La 1.5.0 que baja la gente sigue igual en la página de Ondi Scanner.</p>
 <div class="bajar">
-<a class="b pri" id="win" href="OndiScanner.exe" download><b>Windows</b><span>OndiScanner.exe · 16 MB</span></a>
-<a class="b" id="mac" href="OndiScanner-Mac.zip" download><b>Mac</b><span>Apple e Intel · 17 MB</span></a>
-<a class="b" href="OndiScanner-Linux.tar.gz" download><b>Linux</b><span>x86 · 8 MB</span></a>
+<a class="b pri" id="win" href="OndiScanner.exe" download><b>Windows</b><span>OndiScanner.exe · 17 MB</span></a>
+<a class="b" id="mac" href="OndiScanner-Mac.zip" download><b>Mac</b><span>Apple e Intel · 18 MB</span></a>
+<a class="b" href="OndiScanner-Linux.tar.gz" download><b>Linux</b><span>x86 · 9 MB</span></a>
 <a class="b" href="OndiScanner-Linux-ARM.tar.gz" download><b>Linux ARM</b><span>Raspberry Pi y similares · 8 MB</span></a>
 </div>
 <ul>
+<li><b>Nuevo en la 1.6.1 · Lista con íconos chicos:</b> una línea por equipo con el ícono de su tipo en su color (cámara, grabador, access point, switch, router…), columnas que se ordenan, buscar en todos los datos y moverse con el teclado. Para ver grande, la vista «Íconos».</li>
+<li><b>Ping continuo:</b> a uno o a varios equipos a la vez, desde la lista o la ficha, con el tiempo en ms, los perdidos y el latido. Sin permisos de administrador.</li>
+<li><b>La red de tu wifi al abrir:</b> arranca en la red de la placa que estás usando, con su máscara y el nombre del wifi; un botón por placa para cambiarla, o escribila a mano.</li>
+<li><b>16 idiomas:</b> la primera vez elegís el idioma y entrás; después se cambia con el globo de arriba. Lo usan también el informe y Ondi Cámaras y Ondi Wifi.</li>
 <li><b>Switches y VLAN:</b> con la comunidad SNMP (o el usuario v3) lee los switches y el router: en qué VLAN y en qué boca está cada equipo, el frente de cada switch, el PoE y las otras redes para escanear. Solo lee, nunca cambia nada.</li>
 <li><b>¿En qué boca estoy?:</b> escucha el aviso del switch (LLDP/CDP). En Windows no se puede sin instalar nada: alcanza con SNMP.</li>
-<li><b>Equipos que se ven:</b> vistas Lista, Tarjetas y Red, con el dibujo de cada equipo, su marca, el ícono de su página y sus servicios.</li>
+<li><b>Equipos que se ven:</b> vistas Lista, Íconos y Red, con el dibujo de cada equipo, su marca, el ícono de su página y sus servicios.</li>
 </ul>
 <p>Huellas SHA-256 para comprobar los archivos:</p>
-<pre>deb314c4741b631a628dc3b78bf1c0e02357c7b3d9da2d3429914474afa61b25  OndiScanner.exe
-fd31faf604386496c2a633146d1afd5c7ca7c21ad5a3534f900ef3a6afaf3175  OndiScanner-Mac.zip
-dc185dc99547a3f3ee49acd03f364a00ba2a44fc7c77aea8f83315d9cad264f5  OndiScanner-Linux-ARM.tar.gz
-d022eb40318912bb0eb38a026f09dd1516bcfed68493302e1d8e54941eba9c5e  OndiScanner-Linux.tar.gz</pre>
+<pre>95ae0242b2f04b4602118aa164268e570b231ca946195c3cb5d87cb045e9b992  OndiScanner.exe
+a229b5923d1c4d99af2726200d6a2209e246501d9e648619128384729d77fc4d  OndiScanner-Mac.zip
+95408f8e2516c579a8f0b61728a0d7c7fed802bd133f15bcc6e3635d905c159f  OndiScanner-Linux-ARM.tar.gz
+013f2ca75648e873080f8fc31629810a149bf5d7ea6bee2dd90023a96021d193  OndiScanner-Linux.tar.gz</pre>
 </main>
 <script>/* el botón principal es el de este sistema */ if (/Mac/.test(navigator.platform || navigator.userAgent)) { document.getElementById('mac').classList.add('pri'); document.getElementById('win').classList.remove('pri'); document.querySelector('.bajar').prepend(document.getElementById('mac')); }</script>
 </body>

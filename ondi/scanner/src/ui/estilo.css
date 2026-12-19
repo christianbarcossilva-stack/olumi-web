@@ -260,7 +260,9 @@ mark{background:color-mix(in srgb,#F7C600 55%,transparent);color:inherit;border-
 .fi-sv{display:flex;flex-wrap:wrap}
 /* las tarjetas (íconos): el ícono chico del tipo en la esquina, y el ping si está prendido */
 .tj-t{position:absolute;top:8px;inset-inline-start:8px}.tj-ms .msv{justify-content:flex-start;margin-top:4px;font-size:12px}
-/* el idioma: la bienvenida (la primera vez) y el panel del globo */
+/* el idioma: el menú común (idiomas.js) con las esquinas de Ondi, la bienvenida (la primera vez) y el panel propio si no está el común */
+.top-der{--idm-radio:var(--rb);--idm-radio-m:var(--rc);--idm-acento:var(--accent)}.top-der .idm-b{min-height:32px;font-size:13px;border-color:var(--line);background:var(--surface)}.top-der .idm-b:hover{border-color:var(--accent)}
+@media (max-width:640px){.top-der .idm-b>span,.top-der .idm-v{display:none}.top-der .idm-b{padding:0 7px}}
 html.con-bienv body>*:not(.bienv){visibility:hidden}
 .bienv{position:fixed;inset:0;z-index:50;display:grid;place-items:center;overflow:auto;padding:28px 20px;background:var(--bg)}
 .bienv::before{content:"";position:fixed;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,#0B5FFF 0 8.33%,#FF7A1A 0 16.66%,#18A957 0 25%,#8A5A3C 0 33.33%,#8D979F 0 41.66%,#F4F5F2 0 50%,#E5383B 0 58.33%,#2B3036 0 66.66%,#F7C600 0 75%,#7A4FE0 0 83.33%,#F58FB6 0 91.66%,#19C6C1 0)}

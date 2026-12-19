@@ -126,6 +126,7 @@ a499yu|Todavía no entró ningún teléfono.
 c77gxv|Se apaga solo a los 30 minutos sin uso.
 7hgyet|Otras direcciones de esta compu: {l}
 cu91b1|No se pudo. Probá de nuevo.
+154caj|Idioma
 c2qhvs|Ondi Scanner se cerró
 3uz2af|Podés cerrar esta pestaña.
 72o23y|Último escaneo: {x}
@@ -195,7 +196,6 @@ bj5opr|Sin cable
 bl2i2d|Sin equipo PoE
 axf8pv|Apagado
 7ly7kv|Falla
-154caj|Idioma
 d8t692|Equipo
 443e4e|Enlace
 chwnlz|Sin enlace

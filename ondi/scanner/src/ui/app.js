@@ -312,8 +312,11 @@ function celPintar(c) { if (!c) return; $('#celdot').classList.toggle('ok', !!c.
   $('#celurl').textContent = (c.corta || [])[0] || ''; $('#celcod').textContent = c.codigo || '';
   $('#celest').textContent = (c.usado >= 0 ? t('El teléfono lo usó {h}.', { h: hace(c.usado) }) : t('Todavía no entró ningún teléfono.')) + ' ' + t('Se apaga solo a los 30 minutos sin uso.') + ((c.corta || []).length > 1 ? ' ' + t('Otras direcciones de esta compu: {l}', { l: c.corta.slice(1).join(', ') }) : ''); }
 async function celPedir(on) { $('#celerr').hidden = true; try { const r = await api('/api/celular', { on }), d = await r.json(); if (d.error) { $('#celerr').textContent = tS(d.error); $('#celerr').hidden = false; } celPintar(d); } catch (e) { $('#celerr').textContent = t('No se pudo. Probá de nuevo.'); $('#celerr').hidden = false; } }
-if (!CEL) { PANELES.push(['#celbtn', '#celpop'], ['#idbtn', '#idpop']); document.body.appendChild(I.selector(api)); panel('#ondiweb', '#pop'); panel('#celbtn', '#celpop'); panel('#idbtn', '#idpop');
-  $('#idnom').textContent = I.nombre(I.idioma); $('#celon').addEventListener('click', () => celPedir(true)); $('#celoffb').addEventListener('click', () => celPedir(false)); }
+// el idioma: el menú común de todas las apps (/idiomas.js: el globo y el idioma actual; español primero, inglés segundo); sin él, el panel propio
+if (!CEL && window.idiomaMenu) { $('#idbtn').outerHTML = idiomaMenu.html(I.idioma, I.lista, t('Idioma')); idiomaMenu.alElegir = k => api('/api/idioma', { idioma: k }).then(() => location.reload()); }
+if (!CEL) { PANELES.push(['#celbtn', '#celpop']); panel('#ondiweb', '#pop'); panel('#celbtn', '#celpop');
+  if ($('#idbtn')) { PANELES.push(['#idbtn', '#idpop']); document.body.appendChild(I.selector(api)); panel('#idbtn', '#idpop'); $('#idnom').textContent = I.nombre(I.idioma); }
+  $('#celon').addEventListener('click', () => celPedir(true)); $('#celoffb').addEventListener('click', () => celPedir(false)); }
 else { ['#salir', '#ondiweb', '#celbtn', '#redbtn', '#idbtn'].forEach(s => { const x = $(s); if (x) x.hidden = true; }); }
 $('#salir').addEventListener('click', async () => { await api('/api/salir', {}).catch(() => {}); document.body.innerHTML = `<main style="display:grid;place-content:center;text-align:center;min-height:100vh"><h1 style="font-size:22px">${t('Ondi Scanner se cerró')}</h1><p class="muted">${t('Podés cerrar esta pestaña.')}</p></main>`; });
 // al abrir: la red de la placa activa en «Red a recorrer»; el último escaneo se muestra, y su lugar queda si es esta misma red
