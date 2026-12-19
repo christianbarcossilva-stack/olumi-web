@@ -25,10 +25,10 @@
 @font-face{font-family:"Oxanium";font-style:normal;font-weight:600;font-display:swap;src:url(/letras/oxanium-600.woff2?v=1) format("woff2")}@font-face{font-family:"Oxanium";font-style:normal;font-weight:700;font-display:swap;src:url(/letras/oxanium-700.woff2?v=1) format("woff2")}@font-face{font-family:"Oxanium k";font-style:normal;font-weight:600;font-display:swap;size-adjust:90%;src:url(/letras/oxanium-600.woff2?v=1) format("woff2")}@font-face{font-family:"Oxanium k";font-style:normal;font-weight:700;font-display:swap;size-adjust:90%;src:url(/letras/oxanium-700.woff2?v=1) format("woff2")}
 /* Ondi web v7 (26/11): la historia sobre el motor común (ver el bloque v7 al final).
    Ondi · la red como la ve quien la cableó. Color: los doce hilos de la fibra (TIA-598). Letra: Oxanium en títulos y marca (elegida por Christian el 17/12, la de Ondi Scanner), Barlow en el texto, los botones y el menú. */
-:root{--et:#F4F5F2;--et2:#E9ECE8;--pap:#fff;--ti:#101317;--ti2:#4E565C;--ti3:#7E878D;--li:rgba(16,19,23,.13);--li2:rgba(16,19,23,.24);--az:#0B5FFF;--az2:#0A4FD6;--ve:#18A957;--am:#F7C600;--ro:#E5383B;--na:#FF7A1A;--aq:#19C6C1;
+:root{--et:#F4F5F2;--et2:#E9ECE8;--pap:#fff;--ti:#101317;--ti2:#4E565C;--ti3:#636C72;--li:rgba(16,19,23,.13);--li2:rgba(16,19,23,.24);--az:#0B5FFF;--az2:#0A4FD6;--ve:#18A957;--am:#F7C600;--ro:#E5383B;--na:#FF7A1A;--aq:#19C6C1;
   --vidrio:rgba(255,255,255,.82);--sombra:0 1px 0 rgba(255,255,255,.6) inset,0 24px 50px -28px rgba(16,19,23,.35);
   --fd:"Oxanium k","Arial",sans-serif;--ft:"Barlow",system-ui,sans-serif;--fm:"IBM Plex Mono",ui-monospace,Menlo,monospace;--ease:cubic-bezier(.2,.7,.2,1);--resorte:cubic-bezier(.32,1.18,.5,1)}
-:root[data-tema=noche]{--et:#14171A;--et2:#1A1E22;--pap:#1E2226;--ti:#fff;--ti2:#A3ACB3;--ti3:#6F7980;--li:rgba(255,255,255,.12);--li2:rgba(255,255,255,.22);--az:#3B7BFF;--az2:#5A90FF;--vidrio:rgba(26,30,34,.78);--sombra:0 1px 0 rgba(255,255,255,.05) inset,0 30px 60px -30px rgba(0,0,0,.8)}
+:root[data-tema=noche]{--et:#1A1D21;--et2:#21252A;--pap:#262B30;--ti:#fff;--ti2:#B9C1C7;--ti3:#A7AFB5;--li:rgba(255,255,255,.14);--li2:rgba(255,255,255,.26);--az:#4A86FF;--az2:#6497FF;--azb:#2E6AEF;--azb2:#2560E3;--vidrio:rgba(33,37,42,.8);--sombra:0 1px 0 rgba(255,255,255,.05) inset,0 30px 60px -30px rgba(0,0,0,.8)}
 *{box-sizing:border-box}html{background:var(--et);scroll-behavior:smooth}
 body{margin:0;background:var(--et);color:var(--ti);font:400 18px/1.5 var(--ft);-webkit-font-smoothing:antialiased;transition:background .5s,color .5s}
 a{color:inherit}::selection{background:var(--az);color:#fff}
@@ -41,8 +41,10 @@ p{margin:0}.lede{font-size:clamp(18px,1.6vw,21px);color:var(--ti2);max-width:46c
 .gris{color:var(--ti2)}
 
 /* botones, etiquetas y bocas */
-.btn{white-space:nowrap;display:inline-flex;align-items:center;gap:10px;font:600 17px/1 var(--ft);letter-spacing:0;text-decoration:none;color:#fff;background:var(--az);border:0;border-radius:4px;padding:15px 22px;cursor:pointer;transition:background .2s,transform .3s var(--resorte)}
-.btn:hover{background:var(--az2)}.btn:active{transform:scale(.97)}
+.btn{white-space:nowrap;display:inline-flex;align-items:center;gap:10px;font:600 17px/1 var(--ft);letter-spacing:0;text-decoration:none;color:#fff;background:var(--azb,var(--az));border:0;border-radius:4px;padding:15px 22px;cursor:pointer;transition:background .2s,transform .3s var(--resorte)}
+.btn:hover{background:var(--azb2,var(--az2))}
+:root[data-tema=noche] #rackvivo .t-crit{color:#FF6B6E}
+:root[data-tema=dia] .cine .lede,:root[data-tema=dia] .cine li.sub,:root[data-tema=dia] .arbol li.sub em,:root[data-tema=dia] #top nav a:not(.on){color:#2A3035}   /* (18/12) de día, el texto que pasa sobre la maqueta un poco más oscuro (AA sobre el pasto y los galpones) */   /* (18/12) el rojo de «sin señal» se lee sobre el gris de noche (AA) */.btn:active{transform:scale(.97)}
 .btn.sec{background:transparent;color:var(--ti);box-shadow:inset 0 0 0 1.5px var(--li2)}.btn.sec:hover{box-shadow:inset 0 0 0 1.5px var(--ti)}
 .btn.chico{font-size:15px;padding:11px 15px}
 .etq{display:inline-flex;align-items:center;font:500 13px/1 var(--fm);color:#101317;background:#fff;padding:7px 10px 7px 16px;border-radius:3px;box-shadow:inset 7px 0 0 var(--c,var(--az)),0 0 0 1px rgba(0,0,0,.18),0 2px 6px rgba(0,0,0,.14);white-space:nowrap}
@@ -133,7 +135,7 @@ p{margin:0}.lede{font-size:clamp(18px,1.6vw,21px);color:var(--ti2);max-width:46c
 .arbol li{display:flex;align-items:center;gap:10px;font-size:15px;padding:9px 12px;border-radius:4px;background:var(--li)}
 .arbol li.raiz{background:color-mix(in srgb,var(--ro) 16%,transparent);font-weight:600}
 .arbol li.sub{margin-left:22px;color:var(--ti2);opacity:0;transform:translateX(-8px);transition:opacity .5s var(--ease),transform .5s var(--ease)}
-.arbol li.sub em{margin-left:auto;font:500 12px var(--fm);font-style:normal;color:var(--ti3)}
+.arbol li.sub em{margin-left:auto;font:500 12px var(--fm);font-style:normal;color:var(--ti2)}
 .ch.on .arbol li.sub{opacity:1;transform:none}
 .ch.on .arbol li.sub:nth-child(2){transition-delay:.6s}.ch.on .arbol li.sub:nth-child(3){transition-delay:.8s}.ch.on .arbol li.sub:nth-child(4){transition-delay:1s}.ch.on .arbol li.sub:nth-child(5){transition-delay:1.2s}
 
@@ -151,6 +153,7 @@ p{margin:0}.lede{font-size:clamp(18px,1.6vw,21px);color:var(--ti2);max-width:46c
 .feed .vid{position:relative;aspect-ratio:16/10;background:linear-gradient(180deg,#9BA6AD 0%,#7F8A91 46%,#5E6468 47%,#71777A 100%);overflow:hidden}
 .feed .vid svg{position:absolute;inset:0;width:100%;height:100%}
 .feed .osd{position:absolute;left:12px;right:12px;top:10px;display:flex;justify-content:space-between;font:500 12px var(--fm);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.osd>*{background:rgba(10,12,14,.55);padding:3px 6px;border-radius:2px}   /* (18/12) el texto de la cámara con su franja oscura, como en un grabador: se lee sobre cualquier imagen (AA) */
 .feed .osd i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ro);margin-right:6px;animation:par 1.2s steps(2) infinite}
 .feed .vid::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.06) 0 1px,transparent 1px 3px)}
 .feed .cap{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 18px}.feed .cap b{display:block;font:700 21px var(--fd)}.feed .cap small{color:var(--ti2);font-size:14px}
@@ -175,7 +178,16 @@ p{margin:0}.lede{font-size:clamp(18px,1.6vw,21px);color:var(--ti2);max-width:46c
 .nuevo .nv h3{font:600 clamp(22px,2vw,27px)/1.05 var(--fd);margin:10px 0 0}
 .nuevo .nv p{margin:8px 0 0;color:var(--ti2);font-size:16px;line-height:1.5}
 .nuevo .nv .etqs{margin:0}
-@media (max-width:900px){.nuevo .nv{grid-template-columns:1fr}}
+.nuevo .nv.nv3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.nuevo .nv a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.lista-llego{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:16px}
+.lista-llego>div{padding:18px 16px;border-radius:8px;box-shadow:0 0 0 1px var(--li)}
+.lista-llego h3{font:600 clamp(20px,1.7vw,23px)/1.1 var(--fd);margin:12px 0 0}
+.lista-llego p{margin:8px 0 0;color:var(--ti2);font-size:16px;line-height:1.5}
+.lista-llego .etqs{margin:0}
+#llego+#nuevo{padding-top:0}
+@media (max-width:1100px){.nuevo .nv.nv3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:900px){.nuevo .nv,.nuevo .nv.nv3,.lista-llego{grid-template-columns:1fr}}
 :root[data-tema=dia] .nuevo img.tn,:root:not([data-tema=dia]) .nuevo img.td{display:none}   /* la captura de noche o la de día, según el tema (la oculta no se baja) */
 /* rack en vivo (red.js) */
 .rackvivo{position:relative;background:var(--pap);box-shadow:0 0 0 1px var(--li),var(--sombra);border-radius:6px;overflow:hidden;
@@ -414,6 +426,9 @@ html.js .fin .finc[data-a="solo"].vio .marca .pto{transform:none}
   html.js [data-a]>*,html.js [data-a="solo"],html.js .tapa h1 .ln,.baja,.ch .cifras>div{opacity:1!important;transform:none!important;clip-path:none!important}
   html.js .fin .finc[data-a="solo"] .marca .h{stroke-dashoffset:0!important}html.js .fin .finc[data-a="solo"] .marca .pto{transform:none!important}
   .pin b,.pin::before,.pin::after{transition:none!important}.fund{display:none}}
+
+/* (18/12) de noche, la maqueta y su foto levantan los negros hasta el gris del fondo (contraste .88 y brillo 1,12). Christian: «se ve oscura de más, depende mucho del monitor» */
+:root[data-tema=noche] .cine .bg iframe,:root[data-tema=noche] .cine .bg .fund,:root[data-tema=noche] .cine.sin3d .bg::before{filter:contrast(.88) brightness(1.12) saturate(1.05)}
 .vprev{position:fixed;left:24px;bottom:calc(26px + env(safe-area-inset-bottom,0px));z-index:30;margin:0;padding:8px 13px;border-radius:4px;font:500 12.5px/1 var(--fm);color:var(--ti2);background:var(--vidrio);box-shadow:0 0 0 1px var(--li);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);pointer-events:none}@media (max-width:900px){.vprev{bottom:calc(10px + env(safe-area-inset-bottom,0px));left:16px;font-size:10.5px;padding:5px 9px}}
 /* las descargas como una patchera (17/12, vista previa): cada salida es una boca numerada con sus dos luces y el color de su hilo (bajar.js) */
 #descargas{--off:#2B3136;--luzv:#2FD27A;--luza:#F7C600}
@@ -469,6 +484,31 @@ html.js .fin .finc[data-a="solo"].vio .marca .pto{transform:none}
 
 /* 17/12 22:14 · un solo «Abrir Ondi» (en Navegador, como en Olumi): en iPhone y Android va la dirección para escribir en el celular, sin botón repetido */
 #descargas .caja .dir{display:inline-block;padding:10px 14px;border-radius:4px;font:500 14px/1 var(--fm);color:var(--ti);background:color-mix(in srgb,var(--ti) 5%,transparent);box-shadow:inset 0 0 0 1px var(--li2);user-select:all}
+/* herramientas gratis (18/12, vista previa): Ondi Scanner, Cámaras y Wifi debajo de las descargas, como las bocas 06, 07 y 08 de la misma patchera (herramientas.js) */
+.herr{margin-top:clamp(52px,6vw,84px)}
+.herr-cab{margin-bottom:22px}
+.herr-cab h3{font:700 clamp(24px,2.3vw,31px)/1.1 var(--fd)}.herr-cab p{margin:8px 0 0;color:var(--ti2);font-size:16px}
+.herr-l{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.hz{gap:10px}.hz .hi{display:block;width:44px;height:44px;border-radius:7px;box-shadow:0 0 0 1px rgba(255,255,255,.1),0 8px 18px -8px rgba(0,0,0,.6)}
+.hz h4{font:700 24px/1.1 var(--fd);letter-spacing:-.01em;margin:8px 0 0}.hz p{max-width:34ch}
+.hz .acc{align-items:center;gap:10px 20px;padding-top:12px}
+.hz .bz[hidden]{display:none}.hz .btn{padding:12px 18px;font-size:16px}.hz .btn svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.hz .vm{font:600 16px var(--ft);color:var(--ti);text-decoration:none}.hz .vm::after{content:" ›"}.hz .vm:hover{text-decoration:underline;text-underline-offset:3px}
+.hz .vm.btn::after{content:none}.hz .vm.btn:hover{text-decoration:none}
+.hz .mt{font:500 12.5px/1.4 var(--fm);color:var(--ti3);min-height:1.4em}.hz .mt a{color:var(--ti2);text-underline-offset:3px}.hz .mt a::after{content:" ›"}
+.hz:hover .od-p:not(.ve) .l2{background:var(--luza);box-shadow:0 0 6px 1px color-mix(in srgb,var(--luza) 70%,transparent)}
+/* blanco y negro no se verían en uno de los dos temas: la luz que recorre la tarjeta y el anillo son el verde del enlace; el cable sí es del color de su hilo */
+.hz .od-luz .tr{stroke:var(--luzv)}.hz .od-luz .ca{filter:drop-shadow(0 0 4px var(--luzv)) drop-shadow(0 0 10px var(--luzv))}
+.bajar .hz.od-on{box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 1.5px var(--luzv),0 30px 60px -28px color-mix(in srgb,var(--luzv) 45%,transparent)}
+:root[data-tema=dia] .bajar .hz.od-on{box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1.5px var(--luzv),0 30px 60px -30px color-mix(in srgb,var(--luzv) 40%,transparent)}
+/* el número de la boca: el hilo blanco se pierde de día y el negro de noche, con un filete lo contornea */
+.hz .od-n{position:relative;box-shadow:none}.hz .od-n::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--h);box-shadow:0 0 0 1px var(--li2)}
+@media (max-width:1100px) and (min-width:901px){.herr-l{gap:14px}.hz{padding:22px 20px}.hz .acc{gap:8px 14px}}
+/* angosta: el ícono al lado del nombre, así las tres entran sin tanto scroll */
+@media (max-width:900px){.herr-l{grid-template-columns:1fr;gap:14px}.hz{display:grid;grid-template-columns:44px minmax(0,1fr);gap:6px 16px;align-items:start}
+  .hz .hi{grid-row:span 2}.hz h4{margin:0;padding-right:96px;align-self:center;min-height:44px;display:flex;align-items:center}.hz p{max-width:none;margin-top:-6px}.hz .acc,.hz .mt{grid-column:2}}
+@media (max-width:600px){.hz{padding:20px 18px;column-gap:14px}.hz h4{font-size:22px;padding-right:84px}.hz p,.hz .acc,.hz .mt{grid-column:1/-1}.hz p{margin-top:4px}.hz .hi{grid-row:auto}}
+@media (max-width:420px){.hz h4{grid-column:1/-1;padding-right:0;min-height:0;margin-top:6px}}   /* muy angosta: el nombre baja abajo del ícono (al lado de la boca no entraba) */
 </style>
 <script src="/idiomas.js?v=3" data-app="web" data-dic="/i18n/web/" data-v="18" data-langs="es,en,pt"></script>
 <style>.fidioma-fila{margin-top:22px;grid-column:1/-1}.fidioma{appearance:none;-webkit-appearance:none;background:transparent;color:inherit;font:inherit;font-size:13px;border:1px solid currentColor;opacity:.75;border-radius:999px;padding:5px 12px;cursor:pointer}.fidioma option{color:#1d1d1f}</style>
@@ -607,6 +647,24 @@ html.js .fin .finc[data-a="solo"].vio .marca .pto{transform:none}
   </ul>
 </div></section>
 
+<section class="bloque nuevo" id="llego"><div class="ancho">
+  <div class="cab" data-a><h2>Lo último que llegó a Ondi.</h2>
+    <p class="lede">Ya está en la app de todos, desde el 16 de diciembre. Primero, las herramientas para el relevamiento, adentro de Ondi en Herramientas: guardás en la cuenta y lo que encontrás pasa al cliente.</p></div>
+  <div class="nv nv3" data-a>
+    <article><img class="tn" src="/ondi/img/herr-escaneo.webp" width="960" height="600" loading="lazy" decoding="async" alt="Ondi Escaneo: la lista de equipos de una red de ejemplo con IP, fabricante y servicios, y la ficha de una cámara sin activar"><img class="td" src="/ondi/img/herr-escaneo-claro.webp" width="960" height="600" loading="lazy" decoding="async" alt="Ondi Escaneo: la lista de equipos de una red de ejemplo con IP, fabricante y servicios, y la ficha de una cámara sin activar">
+      <div><p class="etqs"><span class="etq" style="--c:#0B5FFF">Escaneo de red</span></p><h3>Todo lo que hay en la red</h3><p>Encuentra cámaras, grabadores, switches, access points y compus, con su fabricante y lo que tienen abierto, y te avisa de la cámara sin activar. Los equipos que encontrás se suman al cliente. También se baja gratis como <a href="/ondi/scanner/">Ondi Scanner</a>.</p></div></article>
+    <article><img class="tn" src="/ondi/img/herr-camaras.webp" width="960" height="600" loading="lazy" decoding="async" alt="Ondi Cámaras: el plano de un depósito de ejemplo con la cobertura de cada cámara por colores y la vista de la cámara del portón"><img class="td" src="/ondi/img/herr-camaras-claro.webp" width="960" height="600" loading="lazy" decoding="async" alt="Ondi Cámaras: el plano de un depósito de ejemplo con la cobertura de cada cámara por colores y la vista de la cámara del portón">
+      <div><p class="etqs"><span class="etq" style="--c:#FF7A1A">Cámaras</span></p><h3>El diseño de CCTV, antes de instalar</h3><p>Ponés cada cámara en el plano y ves hasta dónde identifica, reconoce u observa, con la vista de la cámara de día y de noche. Sale el informe en PDF para el cliente.</p></div></article>
+    <article><img class="tn" src="/ondi/img/herr-wifi.webp" width="960" height="600" loading="lazy" decoding="async" alt="Ondi Wifi: el plano de una oficina de ejemplo con la señal pintada en colores desde cada access point"><img class="td" src="/ondi/img/herr-wifi-claro.webp" width="960" height="600" loading="lazy" decoding="async" alt="Ondi Wifi: el plano de una oficina de ejemplo con la señal pintada en colores desde cada access point">
+      <div><p class="etqs"><span class="etq" style="--c:#19C6C1">Wifi</span></p><h3>El wifi, predicho y medido</h3><p>Ubicás los access points y la señal se pinta sobre el plano, sala por sala; después la medís en el lugar y ves la diferencia. También con su informe en PDF.</p></div></article>
+  </div>
+  <div class="lista-llego" data-a>
+    <div><p class="etqs"><span class="etq" style="--c:#18A957">Relevamiento</span></p><h3>Conexiones y energía, rack por rack</h3><p>Las relevás en el lugar o las pegás desde Excel. El informe suma la tabla de energía, y el plano de cada planta sale en PDF.</p></div>
+    <div><p class="etqs"><span class="etq" style="--c:#F7C600">Maqueta</span></p><h3>La maqueta, entre varios</h3><p>Ves quién más está recorriendo el predio, con su nombre, y podés ir caminando a su lado. Desde la ficha de un equipo, rack o gabinete sale el pedido de servicio.</p></div>
+    <div><p class="etqs"><span class="etq" style="--c:#E5383B">Racks</span></p><h3>Cables de boca a boca, en 3D</h3><p>Arrastrás el patch cord de una boca a otra sobre el rack. Tu personaje, tus ajustes y tu barra rápida te siguen en cualquier compu.</p></div>
+  </div>
+</div></section>
+
 <section class="bloque nuevo" id="nuevo"><div class="ancho">
   <div class="cab" data-a><h2>Un diseño nuevo, para probar.</h2>
     <p class="lede">Para encontrar todo más rápido, en la compu y en el celular. Viene apagado: se prende en Ajustes › Apariencia y queda en ese navegador.</p></div>
@@ -639,9 +697,23 @@ html.js .fin .finc[data-a="solo"].vio .marca .pto{transform:none}
 <section class="bloque bajar" id="descargas"><canvas class="red" id="redDl" aria-hidden="true"></canvas><div class="ancho">
   <div class="cab" data-a><h2>En la oficina, en la calle y en la tele.</h2><p class="lede">Todas las versiones abren la misma app y se actualizan solas.</p></div>
   <div class="tres" data-a>
-    <div class="compu"><h3>Windows, Mac y Linux</h3><p>Se instala como una app más y abre siempre la última versión.</p><div data-descargas="ondi" data-placas data-despues="1700" data-titulo="no" data-acento="var(--az)" data-radio="4" data-tinta="#fff"></div></div>
+    <div class="compu"><h3>Windows, Mac y Linux</h3><p>Se instala como una app más y abre siempre la última versión.</p><div data-descargas="ondi" data-placas data-despues="1700" data-titulo="no" data-acento="var(--azb,var(--az))" data-radio="4" data-tinta="#fff"></div></div>
     <div class="caja"><h3>Navegador</h3><p>Chrome, Safari o Edge, sin instalar nada. También para la tele de la sala técnica.</p><div class="acc"><a class="btn" href="/ondi/app/">Abrir Ondi</a></div></div>
     <div class="caja"><h3>iPhone y Android</h3><p>Pronto en las tiendas. Mientras tanto, abrí esta dirección en el celular y agregala al inicio.</p><div class="acc"><span class="dir" data-noi18n>unitytech.uy/ondi/app</span></div></div>
+  </div>
+  <div class="herr" id="herramientas">
+    <div class="herr-cab" data-a><h3>Herramientas gratis para el técnico</h3><p>Para Windows, Mac y Linux, sin cuenta y sin instalar nada.</p></div>
+    <div class="herr-l" data-a>
+      <article class="caja hz" data-h="scanner"><svg class="hi" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="6" fill="#14171A"/><g stroke-width="2.2" fill="none" stroke-linecap="round"><path d="M5 22c9 0 12-10 24-10" stroke="#0B5FFF"/><path d="M5 22c9 0 12-6 24-6" stroke="#FF7A1A"/><path d="M5 22c9 0 12-2 24-2" stroke="#18A957"/><path d="M5 22c9 0 12 2 24 2" stroke="#F7C600"/><path d="M5 22c9 0 12 6 24 6" stroke="#E5383B"/></g></svg>
+        <h4>Ondi Scanner</h4><p>Encuentra cada equipo de la red, con su IP, su marca y lo que tiene abierto.</p>
+        <div class="acc"><a class="btn sec bz" href="/ondi/scanner/" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>Descargar gratis</a><a class="vm" href="/ondi/scanner/">Ver más</a></div><small class="mt"></small></article>
+      <article class="caja hz" data-h="camaras"><img class="hi" src="/ondi/herr/camaras/icono.svg" width="44" height="44" alt="">
+        <h4>Ondi Cámaras</h4><p>El diseño de CCTV sobre el plano, con la cobertura DORI y la vista en 3D.</p>
+        <div class="acc"><a class="btn sec bz" href="/ondi/camaras/" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>Descargar gratis</a><a class="vm" href="/ondi/camaras/">Ver más</a></div><small class="mt"></small></article>
+      <article class="caja hz" data-h="wifi"><img class="hi" src="/ondi/herr/wifi/icono.svg" width="44" height="44" alt="">
+        <h4>Ondi Wifi</h4><p>El wifi predicho sobre el plano antes de instalar, y medido después, caminando.</p>
+        <div class="acc"><a class="btn sec bz" href="/ondi/wifi/" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>Descargar gratis</a><a class="vm" href="/ondi/wifi/">Ver más</a></div><small class="mt"></small></article>
+    </div>
   </div>
 </div></section>
 
@@ -669,6 +741,7 @@ html.js .fin .finc[data-a="solo"].vio .marca .pto{transform:none}
 <footer><div class="ancho">
   <div class="uno"><b>Unity Tech</b>Software hecho en Montevideo por gente que instala fibra, cámaras y redes todos los días.</div>
   <div><b>Ondi</b><a href="/ondi/app/">Entrar</a><a href="#planes">Planes</a><a href="#descargas">Descargas</a><a href="/ondi/soporte/">Soporte</a></div>
+  <div><b>Herramientas</b><a href="/ondi/scanner/">Ondi Scanner</a><a href="/ondi/camaras/">Ondi Cámaras</a><a href="/ondi/wifi/">Ondi Wifi</a></div>
   <div><b>Apps</b><a href="/olumi/">Olumi</a><a href="./">Ondi</a></div>
   <div><b>Contacto</b><a href="mailto:hola@unitytech.uy">hola@unitytech.uy</a><a href="https://www.instagram.com/unitytech.uy/" target="_blank" rel="noopener">Instagram</a></div>
   <div><b>Legal</b><a href="/seguridad/">Seguridad</a><a href="/ondi/privacidad/">Privacidad de Ondi</a><a href="/olumi/terminos.html">Términos</a></div>
@@ -727,7 +800,7 @@ var ancha = function () { return innerWidth > 900; };
 /* en la tapa la onda sale del rack 3D (en el teléfono, de la ventana de la maqueta); en las descargas, de la placa de esta compu */
 var redT = redFondo($('redTapa'), function (W, H) { return ancha() ? { x: W * .84, y: H * .54 } : { x: W * .5, y: 0 }; }, '.tapa h1,.tapa .lede,.tapa .baja,#reloj', '#top,.tapa .acc>*');
 setTimeout(redT.onda, 1200);
-var redD = redFondo($('redDl'), function (W, H, r) { var e = document.querySelector('#descargas .utdl-placa.od-va') || document.querySelector('#descargas .utdl-placa.esta') || document.querySelector('#descargas .compu'), q = e.getBoundingClientRect(); return { x: q.left - r.left + q.width / 2, y: q.top - r.top + q.height / 2 }; }, '#descargas .cab>*', '#descargas .compu,#descargas .caja');
+var redD = redFondo($('redDl'), function (W, H, r) { var e = document.querySelector('#descargas .od-va') || document.querySelector('#descargas .utdl-placa.esta') || document.querySelector('#descargas .compu'), q = e.getBoundingClientRect(); return { x: q.left - r.left + q.width / 2, y: q.top - r.top + q.height / 2 }; }, '#descargas .cab>*,#descargas .herr-cab>*', '#descargas .compu,#descargas .caja');
 if ('IntersectionObserver' in window) { var ioD = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { ioD.disconnect(); setTimeout(redD.onda, 300); } }, { threshold: .3 }); ioD.observe($('descargas')); }
 /* las descargas como una patchera (17/12, vista previa). Christian: «que la parte de descargas mejore en todas y que cada una le ponga toque de su marca».
    Cada salida es una boca numerada con el color de su hilo (TIA-598): 01 Windows azul, 02 Mac naranja, 03 Linux verde, 04 Navegador marrón, 05 celular gris.
@@ -776,6 +849,20 @@ if ('IntersectionObserver' in window) { var ioD = new IntersectionObserver(funct
     go(function () { p.classList.remove('neg', 'enchufa'); p.classList.add('ve', 'act'); luz(pl, 1000); if (Date.now() > hasta) { hasta = Date.now() + 2400; redD.onda(); } }, t0 + 460);
     go(function () { p.classList.remove('act'); abrir(); }, t0 + 1600);
   }
+  /* las herramientas gratis (18/12, vista previa): Ondi Scanner, Cámaras y Wifi son las bocas 06, 07 y 08 de la misma patchera (hilos blanco, rojo y negro).
+     «Descargar gratis» baja el programa de esta compu (lista de descargas.js) y enchufa su boca, como las placas; en el teléfono lleva a su página */
+  function herr() { var U = window.utDescargas; if (!U) return;
+    var elegir = function (p) { var s = U.detectar(); return !s.movil && p.archivos.filter(function (a) { return !a.alt && a.so === s.so && (!a.arq || a.arq === (s.arq || 'x64')); })[0]; };
+    [].forEach.call(B.querySelectorAll('.hz'), function (c, i) { var p = U.catalogo[c.dataset.h], a = p && elegir(p), b = c.querySelector('.bz'), m = c.querySelector('.mt'), v = c.querySelector('.vm');
+      boca(c, '0' + (6 + i), HILOS[5 + i], '');
+      if (!a) { v.className = 'vm btn sec'; m.textContent = 'Se baja desde la compu'; return; }   // teléfono, tablet o un sistema sin programa: su página
+      var dice = function (a) { return (a.so === 'win' ? 'Windows' : a.so === 'mac' ? 'Mac' : a.arq === 'arm64' ? 'Linux ARM' : 'Linux') + ' · ' + a.mb.toLocaleString('es-UY', { maximumFractionDigits: 1 }) + ' MB'; };
+      b.href = a.url; b.hidden = false; m.textContent = dice(a);
+      b.addEventListener('click', function () { a = elegir(p) || a; b.href = a.url;   // (en Linux, Chrome dice tarde si es ARM)
+        [].forEach.call(B.querySelectorAll('.od-va'), function (x) { x.classList.remove('od-va'); }); conectar(c);
+        m.innerHTML = '<a href="' + p.pagina + (c.dataset.h === 'scanner' ? '#abrir' : '#bajar') + '">Cómo se abre la primera vez</a>'; });   // ya se está bajando: lo que sigue es abrirlo
+    }); }
+  if (window.utDescargas) herr(); else addEventListener('DOMContentLoaded', herr);
 })();
 
 /* la cinta del cierre */

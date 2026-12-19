@@ -1,0 +1,25 @@
+/* herramientas gratis (18/12, vista previa): Ondi Scanner, Cámaras y Wifi debajo de las descargas, como las bocas 06, 07 y 08 de la misma patchera (herramientas.js) */
+.herr{margin-top:clamp(52px,6vw,84px)}
+.herr-cab{margin-bottom:22px}
+.herr-cab h3{font:700 clamp(24px,2.3vw,31px)/1.1 var(--fd)}.herr-cab p{margin:8px 0 0;color:var(--ti2);font-size:16px}
+.herr-l{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.hz{gap:10px}.hz .hi{display:block;width:44px;height:44px;border-radius:7px;box-shadow:0 0 0 1px rgba(255,255,255,.1),0 8px 18px -8px rgba(0,0,0,.6)}
+.hz h4{font:700 24px/1.1 var(--fd);letter-spacing:-.01em;margin:8px 0 0}.hz p{max-width:34ch}
+.hz .acc{align-items:center;gap:10px 20px;padding-top:12px}
+.hz .bz[hidden]{display:none}.hz .btn{padding:12px 18px;font-size:16px}.hz .btn svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.hz .vm{font:600 16px var(--ft);color:var(--ti);text-decoration:none}.hz .vm::after{content:" ›"}.hz .vm:hover{text-decoration:underline;text-underline-offset:3px}
+.hz .vm.btn::after{content:none}.hz .vm.btn:hover{text-decoration:none}
+.hz .mt{font:500 12.5px/1.4 var(--fm);color:var(--ti3);min-height:1.4em}.hz .mt a{color:var(--ti2);text-underline-offset:3px}.hz .mt a::after{content:" ›"}
+.hz:hover .od-p:not(.ve) .l2{background:var(--luza);box-shadow:0 0 6px 1px color-mix(in srgb,var(--luza) 70%,transparent)}
+/* blanco y negro no se verían en uno de los dos temas: la luz que recorre la tarjeta y el anillo son el verde del enlace; el cable sí es del color de su hilo */
+.hz .od-luz .tr{stroke:var(--luzv)}.hz .od-luz .ca{filter:drop-shadow(0 0 4px var(--luzv)) drop-shadow(0 0 10px var(--luzv))}
+.bajar .hz.od-on{box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 1.5px var(--luzv),0 30px 60px -28px color-mix(in srgb,var(--luzv) 45%,transparent)}
+:root[data-tema=dia] .bajar .hz.od-on{box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1.5px var(--luzv),0 30px 60px -30px color-mix(in srgb,var(--luzv) 40%,transparent)}
+/* el número de la boca: el hilo blanco se pierde de día y el negro de noche, con un filete lo contornea */
+.hz .od-n{position:relative;box-shadow:none}.hz .od-n::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--h);box-shadow:0 0 0 1px var(--li2)}
+@media (max-width:1100px) and (min-width:901px){.herr-l{gap:14px}.hz{padding:22px 20px}.hz .acc{gap:8px 14px}}
+/* angosta: el ícono al lado del nombre, así las tres entran sin tanto scroll */
+@media (max-width:900px){.herr-l{grid-template-columns:1fr;gap:14px}.hz{display:grid;grid-template-columns:44px minmax(0,1fr);gap:6px 16px;align-items:start}
+  .hz .hi{grid-row:span 2}.hz h4{margin:0;padding-right:96px;align-self:center;min-height:44px;display:flex;align-items:center}.hz p{max-width:none;margin-top:-6px}.hz .acc,.hz .mt{grid-column:2}}
+@media (max-width:600px){.hz{padding:20px 18px;column-gap:14px}.hz h4{font-size:22px;padding-right:84px}.hz p,.hz .acc,.hz .mt{grid-column:1/-1}.hz p{margin-top:4px}.hz .hi{grid-row:auto}}
+@media (max-width:420px){.hz h4{grid-column:1/-1;padding-right:0;min-height:0;margin-top:6px}}   /* muy angosta: el nombre baja abajo del ícono (al lado de la boca no entraba) */
