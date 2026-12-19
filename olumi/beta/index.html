@@ -96,6 +96,7 @@ body.cal-drag{cursor:grabbing;-webkit-user-select:none;user-select:none}
 .cq input.cq-t:hover{border-bottom-color:var(--line)}.cq input.cq-t:focus{outline:0;border-bottom-color:var(--accent)}
 .cq-s{font-size:12.5px;color:var(--muted);margin-top:-6px;padding-left:20px}
 .cq>*{min-width:0}.cq-r{display:flex;gap:6px;align-items:center}.cq-r input{flex:1 1 0;min-width:0;width:0;padding:7px 6px;font-size:13.5px}.cq-r input[type=date]{flex:1.35 1 0}.cq-r span{color:var(--muted);font-size:13px}
+input.h24{font-variant-numeric:tabular-nums}input.h24[aria-invalid=true]{border-color:var(--bad);box-shadow:0 0 0 2px var(--bad-soft)}
 .cq-e{display:flex;flex-wrap:wrap;gap:6px}
 .cq-e button{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:none;border-radius:999px;padding:5px 10px;font-size:12.5px;font-weight:600;color:var(--fg);cursor:pointer}
 .cq-e button i{width:10px;height:10px;border-radius:50%;background:var(--c)}
@@ -183,7 +184,7 @@ ul.pasos{list-style:disc}
 .cpk-o.vacio b{font-weight:500;color:var(--muted)}
 .cpk-o.nuevo b{color:var(--accent)}
 .cpk-nada{margin:0;padding:10px 14px;font-size:13px;color:var(--muted);border-top:1px solid var(--line-2)}
-.fld input[type=date],.fld input[type=time],.fld input[type=datetime-local]{-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;text-align:left;min-height:40px}
+.fld input[type=date],.fld input[type=time],.fld input.h24,.fld input[type=datetime-local]{-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;text-align:left;min-height:40px}
 .fld input::-webkit-date-and-time-value{text-align:left}
 /* fin 1.51d */
 /* 1.51e */
@@ -1786,12 +1787,13 @@ var OLUMI_IDIOMAS=[['es','Español'],['en','English'],['pt','Português'],['fr',
   const elegido=()=>{try{const v=localStorage.getItem('olumi.idioma');if(v)return v}catch(_){}const n=(navigator.language||'es').slice(0,2).toLowerCase();return LOC[n]?n:'es'};
   let L=elegido(),DIC=null,PAT=null;window.olumiIdioma=()=>L;
   document.documentElement.lang=L;
-  // fechas y números en el formato del idioma (la app los pide en es-UY)
-  if(L!=='es'){const loc=LOC[L],fix=a=>(a==='es-UY'||a==='es'||a===undefined)?loc:a;
+  // fechas y números en el formato del idioma (la app los pide en es-UY); las horas, siempre en 24 h (regla del proyecto): sin pedirlo, es-UY da «9:34 p. m.» y el inglés «9:34 PM»
+  {const loc=LOC[L],fix=a=>L!=='es'&&(a==='es-UY'||a==='es'||a===undefined)?loc:a;
     const d1=Date.prototype.toLocaleDateString,d2=Date.prototype.toLocaleString,d3=Date.prototype.toLocaleTimeString,n1=Number.prototype.toLocaleString;
-    Date.prototype.toLocaleDateString=function(a,b){return d1.call(this,fix(a),b)};Date.prototype.toLocaleString=function(a,b){return d2.call(this,fix(a),b)};
-    Date.prototype.toLocaleTimeString=function(a,b){return d3.call(this,fix(a),b)};Number.prototype.toLocaleString=function(a,b){return n1.call(this,fix(a),b)};
-    for(const k of ['NumberFormat','DateTimeFormat']){const O=Intl[k];const F=function(a,b){return new O(fix(a),b)};F.prototype=O.prototype;F.supportedLocalesOf=O.supportedLocalesOf.bind(O);Intl[k]=F}}
+    const h23=b=>b&&b.hour12===true?b:{...b,hour12:undefined,hourCycle:'h23'};
+    Date.prototype.toLocaleDateString=function(a,b){return d1.call(this,fix(a),b)};Date.prototype.toLocaleString=function(a,b){return d2.call(this,fix(a),h23(b))};
+    Date.prototype.toLocaleTimeString=function(a,b){return d3.call(this,fix(a),h23(b))};Number.prototype.toLocaleString=function(a,b){return n1.call(this,fix(a),b)};
+    for(const k of ['NumberFormat','DateTimeFormat']){const O=Intl[k];const F=function(a,b){return new O(fix(a),k==='DateTimeFormat'?h23(b):b)};F.prototype=O.prototype;F.supportedLocalesOf=O.supportedLocalesOf.bind(O);Intl[k]=F}}
   const norm=s=>s.replace(/\s+/g,' ').trim();
   function traduce(s){if(!DIC)return null;const k=norm(s);if(!k||k.length>400)return null;let t=DIC[k];if(t!=null)return t;
     // con números adentro: «6 abiertos» → «{n} abiertos»
@@ -3854,7 +3856,7 @@ function vCampoDia(){
   const jobs=arr('trabajos').filter(j=>j.fecha===day&&mineF(j)).sort((a,b)=>(a.hora||'').localeCompare(b.hora||''));
   const late=arr('trabajos').filter(j=>j.fecha&&j.fecha<today()&&j.estado!=='terminado'&&mineF(j)).sort((a,b)=>a.fecha.localeCompare(b.fecha));
   const head=`<div class="vhead"><div><h1>Mi día</h1><p class="sub">${fdateL(day)} · ${jobs.length} trabajo${jobs.length===1?'':'s'}${campoAll?' del equipo':''}</p></div>
-    <div class="tools"><div class="seg" role="group" aria-label="Día">${[[0,'Hoy'],[1,'Mañana']].map(([k,n])=>`<button class="${campoDay===k?'on':''}" data-act="campo:${k}">${n}</button>`).join('')}</div>${ME?`<button class="tgl${campoAll?' on':''}" data-act="campoall" aria-pressed="${campoAll}">Todo el equipo</button>`:''}${geoBtn()}${AS&&!readonly&&has('proyectos')?'<button class="btn" data-new="rel">+ Relevamiento</button>':''}<button class="btn" data-act="parte">Parte del día</button>${AS&&!readonly&&ROLE!=='subcontratista'?'<button class="btn" data-new="gasto">'+ic('foto','in')+'Subir factura</button>':''}</div></div>`;
+    <div class="tools"><div class="seg" role="group" aria-label="Día">${[[0,'Hoy'],[1,'Mañana']].map(([k,n])=>`<button class="${campoDay===k?'on':''}" data-act="campo:${k}">${n}</button>`).join('')}</div>${ME?`<button class="tgl${campoAll?' on':''}" data-act="campoall" aria-pressed="${campoAll}">Todo el equipo</button>`:''}${geoBtn()}${AS&&!readonly&&has('proyectos')?'<button class="btn" data-new="rel">+ Relevamiento</button>':''}<button class="btn" data-act="parte">Parte diario</button>${AS&&!readonly&&ROLE!=='subcontratista'?'<button class="btn" data-new="gasto">'+ic('foto','in')+'Subir factura</button>':''}</div></div>`;
   const lim=localISO(new Date(Date.now()-14*864e5)).slice(0,10),rels=AS&&has('proyectos')?arr('relevamientos').filter(r=>(r.responsable===ME||!ME)&&(r.fecha||'')>=lim&&!r.presupuestoId).sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||'')).slice(0,6):[];
   const relsHtml=rels.length?`<section class="group" style="margin:0 0 18px"><h2>Mis relevamientos <span class="num">${rels.length}</span></h2><div class="list">${rels.map(r=>`<div class="row" role="button" tabindex="0" data-open="rel:${r.id}" style="grid-template-columns:minmax(0,1fr) auto"><div class="r-main"><strong>${esc(r.titulo||r.servicio||'Relevamiento')}</strong><span class="muted">${esc([cliName(r.clienteId),pryName(r.proyectoId),fdate(r.fecha)].filter(Boolean).join(' · '))}</span></div><span class="muted">${(r.items||[]).length} ítem${(r.items||[]).length===1?'':'s'}</span></div>`).join('')}</div></section>`:'';
   const list=jobs.length?`<div class="jobs">${jobs.map(jobCard).join('')}</div>`:empty(campoAll?'Sin trabajos para este día':'No tenés trabajos asignados','Los trabajos se agendan desde un ticket o desde el calendario. Cada técnico ve acá los suyos, con planos, contacto, cómo llegar y el botón para sacar fotos.','','');
@@ -7754,6 +7756,19 @@ decBusca(document);
 /* solo números, una coma o punto y el signo menos al principio */
 document.addEventListener('input',e=>{const i=e.target;if(!i||!i._dec)return;const d=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value'),raw=d.get.call(i),l=raw.replace(/[^\d.,-]/g,'').replace(/(?!^)-/g,'');if(l!==raw)d.set.call(i,l)},true);
 /* === fin 1.51p === */
+/* === 1.66a · las horas en 24 h === */
+/* Christian 18/12: la hora de llegada salía «09:34 AM». El <input type="time"> se dibuja con el idioma del navegador o del sistema, no con el de la app:
+   en una compu en inglés sale con AM/PM. Regla del proyecto: las horas, siempre en 24 h. Todo campo de hora pasa a ser de texto con teclado numérico y la forma hh:mm (vacío, «--:--» como el del navegador)
+   (lo que se guarda es lo mismo, «09:34»). Al salir del campo se completa: «934» → «09:34», «9» → «09:00»; si no es una hora, queda marcado en rojo. */
+const h24=s=>{const d=String(s??'').replace(/\s/g,''),m=/^(\d{1,2}):(\d{2})$/.exec(d)||/^(\d{1,2})()$/.exec(d)||/^(\d{1,2})(\d{2})$/.exec(d);if(!m)return d?null:'';const h=+m[1],n=+(m[2]||0);return h<24&&n<60?String(h).padStart(2,'0')+':'+String(n).padStart(2,'0'):null};
+function h24Monta(i){if(i._h24||i.type!=='time')return;i._h24=1;const d=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value'),v0=d.get.call(i);
+  i.type='text';i.setAttribute('inputmode','numeric');i.setAttribute('autocomplete','off');i.maxLength=5;if(!i.placeholder)i.placeholder='--:--';i.classList.add('h24');if(v0)d.set.call(i,h24(v0)??v0);
+  Object.defineProperty(i,'value',{configurable:true,get(){const r=d.get.call(this);return r.length>2?h24(r)??r:r},set(v){d.set.call(this,h24(v)??String(v??''))}})}   // mientras se escribe «9» no se completa
+new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1){if(n.tagName==='INPUT')h24Monta(n);else if(n.querySelector)n.querySelectorAll('input[type="time"]').forEach(h24Monta)}}).observe(document.documentElement,{childList:true,subtree:true});
+document.querySelectorAll('input[type="time"]').forEach(h24Monta);
+document.addEventListener('input',e=>{const i=e.target;if(!i||!i._h24)return;const d=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value'),r=d.get.call(i),l=r.replace(/[^\d:]/g,'');if(l!==r)d.set.call(i,l);i.removeAttribute('aria-invalid')},true);
+document.addEventListener('change',e=>{const i=e.target;if(!i||!i._h24)return;const d=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value'),v=h24(d.get.call(i));if(v!=null)d.set.call(i,v);i.setAttribute('aria-invalid',String(v==null))},true);   // antes que la app lo lea
+/* === fin 1.66a === */
 /* === 1.51r · transparencia === */
 /* Transparencia del diseño Vidrio con una barra (13/11, Christian: «en blanco no funciona muy bien el vidrio y en negro más o menos
    lo mismo, falta mejorar con una barra la transparencia»). 0 = sólido (sin vidrio ni desenfoque, como «Reducir transparencia»);
@@ -11005,7 +11020,7 @@ function offBanner(){const e=offEstado();if(!e)return'';const [k,t,s]=e;
 function offPinta(){sr();if(SH&&SH.type==='senal'){const b=$('#sheet .sh-b');if(b){const y=b.scrollTop;$('#sheet').innerHTML=sheetSenal();const b2=$('#sheet .sh-b');if(b2)b2.scrollTop=y}}}
 const offEspera=()=>OFF.q.some(x=>!x.w);   // hay cosas esperando la señal (lo nuevo también queda guardado, no «subido»)
 const OFF_CAMPO={salio:'Salí',llegada:'Llegué',salida:'Salió del lugar',volvio:'Volví',estado:'estado',fotos:'fotos',firma:'firma',informe:'qué se hizo',materiales:'materiales',pendientes:'pendientes',notas:'notas',planos:'planos',horasMO:'horas',lista:'lista de control',checklist:'lista de control',marcas:'marcas',titulo:'título',fecha:'fecha',hora:'hora',tecnicos:'técnicos',descripcion:'descripción',asignacion:'asignación'};
-const OFF_COL={trabajos:'Visita',tickets:'Ticket',partes:'Parte del día',obs:'Observación',actividades:'Actividad',clientes:'Cliente',proyectos:'Obra',tareas:'Tarea',relevamientos:'Relevamiento',gastos:'Gasto',movimientos:'Movimiento de stock'};
+const OFF_COL={trabajos:'Visita',tickets:'Ticket',partes:'Parte diario',obs:'Observación',actividades:'Actividad',clientes:'Cliente',proyectos:'Obra',tareas:'Tarea',relevamientos:'Relevamiento',gastos:'Gasto',movimientos:'Movimiento de stock'};
 function offQue(it){const d=it.data||{},col=it.col;
   if(it.op==='up'){const f=OFF.q.find(x=>x.op==='set'&&x.data&&x.data.firma&&x.data.firma.id===it.path),kb=n0(it.size)/1024;
     return[f?'firma':/pdf/.test(it.type||'')?'pdf':'foto',f?`Firma${f.data.firma.nombre?' de '+f.data.firma.nombre:''}`:/pdf/.test(it.type||'')?'Archivo':'Foto',kb?(kb>=1024?(kb/1024).toLocaleString('es-UY',{maximumFractionDigits:1})+' MB':Math.round(kb)+' KB'):'']}
@@ -14006,7 +14021,7 @@ var TQTAB=(()=>{try{return localStorage.getItem('olumi.tqtab')||''}catch(_){retu
 (()=>{if(typeof vCampo!=='function'||typeof MDT==='undefined')return;
   const tel=()=>matchMedia('(max-width:699px)').matches;
   const MDI={dia:'casa',tk:'ticket',rel:'regla',veh:'camioneta',fac:'factura',rep:'lista',ubi:'mapa'};
-  const ACC=[['[data-act="geotoggle"]','mapa','Ubicación'],['[data-new="rel"]','regla','Relevamiento'],['[data-act="parte"]','lista','Parte del día'],['[data-new="gasto"]','foto','Factura']];
+  const ACC=[['[data-act="geotoggle"]','mapa','Ubicación'],['[data-new="rel"]','regla','Relevamiento'],['[data-act="parte"]','lista','Parte diario'],['[data-new="gasto"]','foto','Factura']];
   const _vc=vCampo;vCampo=function(){const h=_vc.apply(this,arguments);if(!tel())return h;try{const d=document.createElement('div');d.innerHTML=h;
     d.querySelector('.vhead .sub')?.remove();
     const seg=d.querySelector('.md-seg');if(seg){seg.className='tqtabs mdtabs';seg.setAttribute('role','tablist');seg.removeAttribute('style');seg.querySelectorAll('button').forEach(b=>{const k=(b.dataset.act||'').split(':')[1];b.setAttribute('role','tab');b.setAttribute('aria-selected',String(b.classList.contains('on')));b.insertAdjacentHTML('afterbegin',ic(MDI[k]||'mas'))})}
