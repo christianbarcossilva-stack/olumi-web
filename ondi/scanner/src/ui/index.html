@@ -11,16 +11,17 @@
 </head>
 <body>
 <header class="top">
-  <div class="marca"><img src="icono.svg" alt="" width="30" height="30"><div><b>Ondi <span>Scanner</span></b><small>versión {{VERSION}}<span id="canal"></span> · de Unity Tech</small></div></div>
+  <div class="marca"><img src="icono.svg" alt="" width="30" height="30"><div><b data-noi18n>Ondi <span>Scanner</span></b><small><span>versión</span> {{VERSION}}<span id="canal"></span> · Unity Tech</small></div></div>
   <div class="top-der">
     <button class="enlace" id="celbtn" aria-expanded="false" aria-controls="celpop"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg><span>Celular</span><i class="dot" id="celdot"></i></button>
     <button class="enlace" id="ondiweb" aria-expanded="false"><i class="dot"></i><span>Ondi web</span></button>
+    <button class="enlace" id="idbtn" aria-expanded="false" aria-controls="idpop" title="Idioma"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span id="idnom" data-noi18n></span></button>
     <button class="ico" id="salir" title="Cerrar Ondi Scanner" aria-label="Cerrar Ondi Scanner"><svg viewBox="0 0 24 24"><path d="M12 3v9M6.3 6.3a8 8 0 1 0 11.4 0"/></svg></button>
   </div>
 </header>
 <div class="pop" id="pop" hidden>
   <b>Conectar con Ondi web</b>
-  <p>En Ondi, en <em>Integraciones → Escaneo de red</em> o <em>Mapa de calor</em>, poné este código. Así Ondi usa este programa para escanear redes y medir el wifi caminando.</p>
+  <p data-th>En Ondi, en <em>Integraciones → Escaneo de red</em> o <em>Mapa de calor</em>, poné este código. Así Ondi usa este programa para escanear redes y medir el wifi caminando.</p>
   <div class="codigo" id="codigo">······</div>
   <p class="muted" id="ondiest"></p>
 </div>
@@ -28,10 +29,10 @@
 <div class="pop pop-cel" id="celpop" hidden>
   <b>Usar desde el celular</b>
   <p>Manejá este escáner desde el iPhone o un Android conectado al mismo wifi. No hay que instalar nada en el teléfono.</p>
-  <div id="celoff"><button class="btn pri" id="celon">Prender</button><p class="muted">Si Windows o la Mac preguntan si este programa puede recibir conexiones, tocá <em>Permitir</em> (solo redes privadas).</p></div>
+  <div id="celoff"><button class="btn pri" id="celon">Prender</button><p class="muted" data-th>Si Windows o la Mac preguntan si este programa puede recibir conexiones, tocá <em>Permitir</em> (solo redes privadas).</p></div>
   <div id="celsi" hidden>
     <div class="qr" id="celqr"></div>
-    <p>Escaneá el código con la cámara del teléfono. O abrí en el navegador del teléfono <b class="mono" id="celurl"></b> y poné este código:</p>
+    <p data-th>Escaneá el código con la cámara del teléfono. O abrí en el navegador del teléfono <b class="mono" id="celurl"></b> y poné este código:</p>
     <div class="codigo" id="celcod">······</div>
     <p class="muted" id="celest"></p>
     <button class="btn" id="celoffb">Apagar</button>
@@ -40,11 +41,10 @@
 </div>
 
 <main>
-  <div class="nueva" id="nueva" role="status" hidden><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><p>Hay una versión nueva de Ondi Scanner: <b id="nuevav"></b>. Tenés la {{VERSION}}.</p><button class="btn pri" id="nuevab">Bajarla</button><button class="enlace-txt" id="nuevano">No avisar más</button><button class="cerrar-n" id="nuevax" aria-label="Cerrar el aviso">×</button></div>
+  <div class="nueva" id="nueva" role="status" hidden><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><p id="nuevat"></p><button class="btn pri" id="nuevab">Bajarla</button><button class="enlace-txt" id="nuevano">No avisar más</button><button class="cerrar-n" id="nuevax" aria-label="Cerrar el aviso">×</button></div>
   <form class="barra" id="form">
     <label class="lug"><span>Lugar</span><select id="lugar" aria-label="Lugar"><option value="">Sin lugar</option></select></label>
-    <label class="red"><span>Red a recorrer</span><input id="red" autocomplete="off" spellcheck="false" placeholder="192.168.1.0/24"></label>
-    <div class="mias" id="mias"></div>
+    <div class="red"><label for="red">Red a recorrer</label><input id="red" autocomplete="off" spellcheck="false" placeholder="192.168.1.0/24" dir="ltr"><div class="mias" id="mias" role="group" aria-label="Las redes de esta compu"></div></div>
     <label class="chk"><input type="checkbox" id="servicios" checked> Buscar servicios</label>
     <div class="acc-barra">
       <button class="btn pri" id="ir" type="submit"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Escanear</span></button>
@@ -62,7 +62,7 @@
   </div>
   <div class="pop pop-red" id="redpop" hidden>
     <b>Switches y VLAN</b>
-    <p>Ondi Scanner le pregunta por SNMP a los switches y al router en qué VLAN está cada boca, qué equipo está enchufado en cada una y qué otras redes hay. <span class="muted">Solo lee: nunca cambia nada en los equipos. La clave no sale de esta compu.</span></p>
+    <p data-th>Ondi Scanner le pregunta por SNMP a los switches y al router en qué VLAN está cada boca, qué equipo está enchufado en cada una y qué otras redes hay. <span class="muted">Solo lee: nunca cambia nada en los equipos. La clave no sale de esta compu.</span></p>
     <form id="redform" class="inf" autocomplete="off">
       <div class="seg-snmp" role="radiogroup" aria-label="Versión de SNMP"><button type="button" role="radio" data-v="2c" aria-checked="true">v2c</button><button type="button" role="radio" data-v="3" aria-checked="false">v3</button><button type="button" role="radio" data-v="1" aria-checked="false">v1</button></div>
       <div id="redguard" class="guardada" hidden><span></span><button type="button" class="enlace-txt" id="redusar">Usarla</button><button type="button" class="enlace-txt" id="redolv">Olvidar</button></div>
@@ -84,17 +84,20 @@
 
   <section class="res" id="res" hidden>
     <div class="res-top">
-      <div class="vistas" role="tablist" aria-label="Cómo ver los equipos"><button role="tab" data-vista="lista" aria-selected="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Lista</span></button><button role="tab" data-vista="tarjetas" aria-selected="false"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></svg><span>Tarjetas</span></button><button role="tab" data-vista="red" aria-selected="false"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="8" rx="1.5"/><path d="M6.5 11h2v2h-2zM10 11h2v2h-2zM13.5 11h2v2h-2z"/></svg><span>Red</span></button></div>
       <div class="tipos" id="tipos" role="group" aria-label="Filtrar por tipo"></div>
-      <input class="buscar" id="buscar" type="search" placeholder="Buscar IP, nombre, marca o MAC" aria-label="Buscar">
+      <div class="vistas" role="tablist" aria-label="Cómo ver los equipos"><button role="tab" data-vista="lista" aria-selected="true" title="Lista"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Lista</span></button><button role="tab" data-vista="tarjetas" aria-selected="false" title="Íconos"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></svg><span>Íconos</span></button><button role="tab" data-vista="red" aria-selected="false" title="Red"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="8" rx="1.5"/><path d="M6.5 11h2v2h-2zM10 11h2v2h-2zM13.5 11h2v2h-2z"/></svg><span>Red</span></button></div>
+      <label class="buscar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="buscar" type="search" placeholder="Buscar: IP, nombre, marca, MAC, VLAN, servicio…" aria-label="Buscar en todos los datos" aria-keyshortcuts="/"><span class="cuenta" id="cuenta" aria-live="polite"></span></label>
+      <div class="acc-res">
       <button class="btn" id="copiar" title="Copia las IPs de la lista (con el filtro que tengas)"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg><span>Copiar IPs</span></button>
-      <button class="btn" id="csv"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Bajar lista</span></button>
-      <button class="btn" id="informe"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg><span>Informe PDF</span></button>
+      <button class="btn" id="csv" title="Bajar la lista en CSV (Excel)"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Bajar lista</span></button>
+      <button class="btn" id="informe" title="Informe para el cliente"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg><span>Informe PDF</span></button>
       <button class="btn" id="aondi" title="Pasa esta lista a Ondi, para vigilar estos equipos todo el día"><img src="icono.svg" alt="" width="16" height="16"><span>Mandar a Ondi</span></button>
+      </div>
     </div>
+    <div class="pings" id="pings" role="status" hidden></div>
     <div class="cambios" id="cambios" hidden></div>
     <div class="tabla-caja"><table class="tabla">
-      <thead><tr><th data-o="ip">IP</th><th data-o="nombre">Nombre</th><th data-o="tipo">Qué es</th><th data-o="fab">Fabricante</th><th data-o="mac">MAC</th><th>Servicios</th><th data-o="ms" class="num">Respuesta</th></tr></thead>
+      <thead><tr><th class="c-ico"><span class="sr">Tipo</span></th><th data-o="ip" class="c-ip">IP</th><th data-o="nombre" class="c-nom">Nombre</th><th data-o="tipo" class="c-tipo">Qué es</th><th data-o="fab" class="c-fab">Marca</th><th data-o="mac" class="c-mac">MAC</th><th data-o="vlan" class="c-vlan">VLAN · boca</th><th data-o="serv" class="c-sv">Servicios</th><th data-o="ms" class="num c-ms">Respuesta</th></tr></thead>
       <tbody id="filas"></tbody>
     </table></div>
     <div class="tarjetas" id="tarjetas" hidden></div>
@@ -114,7 +117,7 @@
 
 <footer class="promo" id="promo">
   <img src="icono.svg" alt="" width="22" height="22">
-  <p><b>¿Se cayó una cámara a las 3 de la mañana?</b> Ondi vigila estos equipos todo el día, te avisa al momento y te muestra el sitio en una maqueta 3D.</p>
+  <p data-th><b>¿Se cayó una cámara a las 3 de la mañana?</b> Ondi vigila estos equipos todo el día, te avisa al momento y te muestra el sitio en una maqueta 3D.</p>
   <button class="btn" id="probar">Probar Ondi</button>
 </footer>
 <div class="pop pop-inf" id="infpop" hidden>
@@ -130,6 +133,7 @@
   <p class="muted" style="font-size:12px">Tu empresa, contacto y logo quedan guardados en esta compu para la próxima.</p>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<script src="traducir.js"></script>
 <script src="qr.js"></script>
 <script src="ondi/herr/escaneo/visual.js"></script>
 <script src="app.js"></script>

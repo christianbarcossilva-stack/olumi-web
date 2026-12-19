@@ -1,0 +1,399 @@
+9il88j|Lainnya
+2rlcjp|Tidak merespons
+9a52o9|Baru
+3l3oji|Sebelumnya {ip}
+5u58oz|IP ganda
+33j0po|Jaringan lain
+39n4az|Belum diaktifkan
+2mngu1|Mengirim kata sandi tanpa enkripsi: matikan layanan itu di perangkat
+87xnuu|Komputer ini tidak terhubung ke jaringan mana pun.
+ctwy6n|Kabel
+1f8c95|Komputer ini {ip} · mask {m} (/{p}) · adaptor {placa}
+bh4lyg|Seluruh jaringan adalah {e}: yang dipindai bagian tempat komputer ini berada.
+6gd6uf|Seluruh jaringan ({n} alamat)
+11z1uk|Semua
+bzn6sm|Ada versi baru Ondi Scanner: {v}. Versi Anda {a}.
+1eo8fk|Ondi web sedang terhubung.
+7lwrt1|Ondi web belum terhubung.
+8zpv6r|Semua
+6o26nl|Dibandingkan dengan pemindaian {f} di «{l}».
+30jlki|Dibandingkan dengan pemindaian {f}.
+4sm1mf|Tidak ada perubahan sejak pemindaian {f} di «{l}».
+63bctv|Tidak ada perubahan sejak pemindaian {f}.
+9fz177|Ingin diberi tahu hanya saat ada yang mati?
+5dmhr1|Ondi mengawasinya sepanjang hari
+8crz3z|Mencari…
+1ua539|{n} dari {m}
+cxchgj|Memindai {h} dari {n} alamat… {v} merespons
+ayf4io|Mencari kamera dan perangkat yang mengumumkan diri…
+6oo1lf|{n} mengumumkan diri
+9ltq7k|Berhenti
+8kyx98|Pindai
+bw1yhc|{ip} tidak ada di daftar.
+b0tme4|Ping
+2tq3sf|Tidak ada yang cocok dengan filter itu.
+7206un|tabel ARP router (SNMP)
+dozmwz|IP ganda.
+8rtt78|Perangkat lain juga memakai {ip}. Keduanya bentrok dan salah satunya berhenti bekerja: ganti IP salah satunya.
+bsjca0|Ada di jaringan lain.
+4ju18g|IP-nya {ip} dan komputer ini tidak ada di jaringan itu. Untuk mengaksesnya, ganti IP-nya dengan alat dari pabrikan{h} atau pindahkan komputer ke jaringan itu.
+a64e2t|Belum diaktifkan.
+6rhxom|Kamera Hikvision ini belum punya kata sandi: aktifkan lewat SADP atau halaman webnya sebelum dibiarkan di jaringan.
+7nd09l|Sudah tidak merespons.
+7z6qor|Ada di pemindaian {f}.
+441k8s|Tutup
+fxrur5|Punya halaman web
+22pauf|Jenis
+87a5sj|Pabrikan
+9c9s4j|Tidak diketahui
+9ueyg3|Model
+8cpkng|Nomor seri
+ay6pas|Firmware
+586ie6|IP sebelumnya
+eozvbx|Server
+4hganp|Layanan
+duy78t|Ditemukan lewat
+781qvb|Catatan di «{l}»
+1g4mk0|Catatan
+dmqeho|Mis.: kamera gerbang, diganti bulan Maret
+6nx4a0|Simpan catatan
+d61l9q|Buka halaman
+35tzb3|Membuka video di pemutar komputer (misalnya VLC)
+92ki5i|Lihat video (RTSP)
+4b30vc|Desktop jarak jauh
+dk1eh2|Salin IP
+6ud0dw|Salin MAC
+4jnqq0|Perlu Wake-on-LAN aktif di kartu jaringan
+627w6a|Nyalakan
+9xsqlr|Lihat di switch
+9bkvyq|<b>Port {n} · {p}</b> di <b>{sw}</b>
+9p73cs|Port tidak diketahui
+43cidj|Halamannya
+bmysid|{n} perangkat dalam {s} dtk
+3bxz66|kamera dan perangkat yang mengumumkan diri
+byud98|Pemindaian dihentikan.
+cmtw3z|Nama
+9uh50c|Halaman
+ajn8v7|Respons (ms)
+7fynj2|Status
+3pg878|Port
+7oumvy|Maksimal 64 perangkat sekaligus
+9cuhvx|Hentikan ping
+4vnuuf|Ping terus-menerus
+22ddgj|Hentikan ping ke {ip}
+bykcgj|Ping terus-menerus ke {ip}
+4ltqqy|tidak ada balasan
+5vxezl|Ping
+czqw1o|Hentikan semua
+1bztkw|Min. {a} · rata-rata {b} · maks. {c} · hilang {p} dari {n} ({q} %)
+9u1b81|Menunggu balasan pertama…
+czi4qa|Catatan tidak bisa disimpan
+24vci6|Catatan disimpan
+6trtth|Catatan dihapus
+d0j1l0|Akan dibuka di pemutar video komputer (jika ada, seperti VLC).
+3j9nvc|Disalin: {x}
+a1u5yd|Sinyal menyalakan dikirim ke {m}
+9shew9|Tidak bisa mengirim
+9v84ou|Tanpa lokasi
+6enqd4|Simpan jaringan ini sebagai lokasi…
+2kozw4|Ganti nama atau hapus lokasi ini…
+7ktyfs|Lokasi «{l}»
+4eiv47|Simpan jaringan ini sebagai lokasi
+78xz9i|Isi dulu jaringan lokasi ini
+55oioj|Lokasi disimpan: {l}
+bh80k4|Yakin? Catatannya akan dihapus. Ketuk lagi
+a9au6a|Hapus lokasi ini
+25gham|Lokasi dihapus
+dlpdng|Berkas terlalu besar
+7eicf5|Tidak ada alamat IP di berkas itu
+250crb|{n} alamat diimpor, {c} dengan komentar. Ketuk Pindai.
+4ut577|{n} alamat diimpor. Ketuk Pindai.
+799w76|{n} IP disalin
+2lmv5n|Tidak bisa menyalin
+76535n|Ganti
+dla070|Pilih gambar
+9yvrek|Gambar itu tidak bisa dibuka
+5vr2h1|Pindai jaringan dulu
+6cyxqf|Laporan terbuka di jendela lain: simpan sebagai PDF di sana
+928lbm|Laporan terbuka di peramban: simpan sebagai PDF di sana
+8ufhfr|Ondi terbuka: masuk ke akun Anda, masukkan kode «Ondi web» jika diminta, lalu ketuk «Ambil dari Ondi Scanner»
+3us0kb|Beres: kami tidak akan memberi tahu versi baru lagi.
+75ld09|baru saja
+2mba65|{n} menit lalu
+3bl10i|lebih dari satu jam lalu
+3ww7dn|Ponsel memakainya {h}.
+a499yu|Belum ada ponsel yang masuk.
+c77gxv|Mati sendiri setelah 30 menit tidak dipakai.
+7hgyet|Alamat lain komputer ini: {l}
+cu91b1|Tidak berhasil. Coba lagi.
+c2qhvs|Ondi Scanner sudah ditutup
+3uz2af|Anda bisa menutup tab ini.
+72o23y|Pemindaian terakhir: {x}
+2yeise|Ada kunci tersimpan untuk «{l}»:
+35v1w1|Ada kunci tersimpan:
+9h1o1t|Kunci tersimpan sudah dihapus
+bf2j7n|Membaca {ip}: port, VLAN, tabel MAC, dan tetangga…
+8dnt82|Menanyakan lewat SNMP: {h} dari {n} · {c} menjawab
+8yuoa0|Baca switch
+732sxy|Tidak ada perangkat yang menjawab SNMP. Periksa community (atau pengguna dan kunci), apakah SNMP aktif di perangkat, dan apakah perangkat menerima kueri dari komputer ini.
+1ctrbf|Selesai: {s} switch, {r} router, dan {v} VLAN.
+4whj0c|{n} tidak bisa dibaca.
+1gz75x|{n} menjawab SNMP · {l} terbaca lengkap
+96a86x|Mendengarkan… {n} dtk
+d2bw3f|Mendengarkan…
+6yy2ww|Galat
+1no9y3|Switch menjawab: {n}
+8jnn8d|Dalam satu menit tidak ada pengumuman: switch tidak mengaktifkan LLDP maupun CDP, atau switch unmanaged. Coba SNMP.
+9gs7tf|Dengarkan switch
+3dgduk|port {b}
+2sy73f|lewat {x}
+2ixdra|{n} hari
+50w125|VLAN dan port setiap switch
+9dw7hj|Dengan community SNMP (atau pengguna v3) switch dan router, Ondi Scanner menunjukkan VLAN dan port setiap perangkat, panel depan setiap switch, dan jaringan lain untuk dipindai. Hanya membaca: tidak mengubah apa pun.
+9rjfx8|Baca switch dan VLAN
+dfmma7|Komputer ini ada di {x}
+bn8c0i|Router punya jaringan lain
+8l7fap|Router punya {n} jaringan lagi
+abapmw|Dipindai lewat router, dari komputer ini: MAC dan pabrikan diambil dari tabel ARP router.
+88q7eo|Pindai jaringan itu
+8s4uf1|Pindai jaringan-jaringan itu
+2vnel3|Port
+b6wzul|{a} dari {n} terhubung
+4q4n7o|{n} memberi daya
+7gohaw|{a} dari {b} W
+7h9mdd|Menyala sejak
+9w1uub|Ketuk port untuk melihat apa yang tercolok.
+908cwb|gateway {ip}
+66kfaf|{n} perangkat di tabel ARP-nya
+pw70w4|Juga menjawab SNMP:
+bm6fd9|VLAN tidak diketahui
+9iwpl2|Terhubung di {v}
+dzb3c6|Dimatikan oleh administrator
+apgmhs|Tanpa kabel atau tanpa perangkat
+7675be|Port {n}
+1azfv9|VLAN {n} tanpa tag
+8ylgdi|Ber-tag: {l}
+5arbbl|Memberi PoE
+c9y7jd|Gangguan PoE
+1iqf0c|Bagian dari {x}
+3oacwe|di sisi lain ada {x}
+908e43|Ini tautan antarperangkat jaringan: yang lewat di sini tidak tercolok di sini.
+8t76ni|Dan {n} MAC lain yang tidak ada di pemindaian:
+c1n02n|{n} MAC yang tidak ada di pemindaian:
+3hhpuc|Switch belum mempelajari perangkat apa pun di port ini.
+bcv2p7|Memindai {l} lewat router
+cmk16v|IP switch
+709h34|Deskripsi
+8zrfyv|Kecepatan (Mb/s)
+awlbmi|Ber-tag
+p1ecwd|Tetangga
+cusa6q|Perangkat (IP · nama · MAC)
+ccztxo|Terhubung
+bj5opr|Tanpa kabel
+10q9cv|Dimatikan
+94neld|Memberi daya
+bl2i2d|Tanpa perangkat PoE
+axf8pv|Mati
+7ly7kv|Gangguan
+154caj|Bahasa
+d8t692|Perangkat
+443e4e|Tautan
+chwnlz|Tanpa tautan
+3ler9k|Tanpa PoE
+b21ysx|Panel depan {x}
+7a916q|Kamera atau perekam
+60ntu2|Router
+7vior1|Access point
+3ev02b|Switch
+764xh3|Printer
+4iq5ga|Komputer
+7tvpf7|Penyimpanan (NAS)
+9bsoh6|Perangkat IoT
+6qyx3h|Ponsel atau laptop
+1mwn16|Kamera
+95qgaq|Router
+7o9mr4|Access point
+4i1c10|Switch
+37nii9|Printer
+933kfv|Komputer
+9aaidc|IoT
+9tethf|Ponsel
+9j2ee4|Lainnya
+43vcag|Baru
+6vqefw|IP berubah
+5co0os|Tidak merespons
+dkanh7|Di jaringan lain
+5un2o2|Telnet atau FTP terbuka
+dqfc1x|Kamera dome
+6silkv|Kamera turret
+8z6by7|Kamera bullet
+a37wwn|Kamera PTZ
+ccdqck|Perekam
+bpeqpq|Access point plafon
+e09qrx|Penyimpanan
+3caytm|Ponsel
+6lso69|Pencetakan
+3qo8sm|Komputer ini
+5aku3o|versi
+3i9bg1|Tutup Ondi Scanner
+97valu|Hubungkan dengan Ondi web
+8f86rx|Di Ondi, pada <em>Integrasi → Pemindaian jaringan</em> atau <em>Peta panas</em>, masukkan kode ini. Dengan begitu Ondi memakai program ini untuk memindai jaringan dan mengukur Wi-Fi sambil berjalan.
+7wmcaj|Pakai dari ponsel
+4m2r3e|Kendalikan pemindai ini dari iPhone atau Android yang terhubung ke Wi-Fi yang sama. Tidak perlu memasang apa pun di ponsel.
+n3hjdi|Nyalakan
+2ulsot|Jika Windows atau Mac bertanya apakah program ini boleh menerima koneksi, ketuk <em>Izinkan</em> (hanya jaringan pribadi).
+7efpb9|Pindai kode dengan kamera ponsel. Atau buka <b class="mono" id="celurl"></b> di peramban ponsel lalu masukkan kode ini:
+4s20t4|Matikan
+d03ctk|Unduh
+54pf04|Jangan beri tahu lagi
+bs2z94|Tutup pemberitahuan
+2xxhor|Lokasi
+84lxry|Jaringan yang dipindai
+18xuho|Jaringan komputer ini
+b10z4e|Deteksi layanan
+3m57qj|Menemukan kamera Hikvision, Dahua, dan ONVIF meski IP-nya dari jaringan lain
+8icz5f|Cari kamera
+8v2l0l|Membaca switch dan router lewat SNMP: VLAN, port tiap perangkat, dan jaringan lain
+e0va4d|Switch dan VLAN
+cyon4u|Impor daftar IP (TXT atau CSV, dengan komentar)
+70bn7n|Impor daftar IP
+7sm017|Lokasi adalah pelanggan atau tempat beserta jaringannya. Saat dipindai lagi, Ondi Scanner memberi tahu perangkat mana yang baru, mana yang berganti IP, dan mana yang hilang. Catatan tiap perangkat tersimpan di lokasi.
+ccyk64|Mis.: Kantor pusat · Pelanggan X
+27t6p9|Nama lokasi
+8t3hhf|Simpan
+a8qlz7|Ondi Scanner menanyakan lewat SNMP kepada switch dan router: VLAN setiap port, perangkat yang tercolok di tiap port, dan jaringan lain yang ada. <span class="muted">Hanya membaca: tidak pernah mengubah apa pun di perangkat. Kunci tidak keluar dari komputer ini.</span>
+4t25xc|Versi SNMP
+12lst8|Pakai
+ddydy5|Lupakan
+3umwtw|Community
+3gnxm1|Pengguna
+660ijc|Autentikasi
+4hlco1|Tidak ada
+a5qixh|Kunci
+cjkhqz|Enkripsi
+dcyepz|Tidak ada
+ckvmyq|Kunci enkripsi
+5ysmto|Perangkat
+d6w6ry|Yang dari pemindaian (atau IP switch dan router)
+dp2uqg|Ingat di komputer ini (terenkripsi)
+yzlr6f|Saya di port mana?
+b4pgcq|Ondi Scanner mendengarkan pengumuman yang dikirim switch lewat port komputer ini (LLDP atau CDP): butuh hingga satu menit.
+wzkq09|Saring menurut jenis
+927yr2|Cara melihat perangkat
+ci2f6h|Daftar
+alqruh|Ikon
+b7q27s|Jaringan
+3xl4at|Cari: IP, nama, merek, MAC, VLAN, layanan…
+3q1liy|Cari di semua data
+73jav2|Menyalin IP di daftar (dengan filter saat ini)
+c3z17h|Salin IP
+2o2hi7|Unduh daftar sebagai CSV (Excel)
+804vxd|Unduh daftar
+51brv9|Laporan untuk pelanggan
+3z5ggq|Laporan PDF
+6au3mv|Kirim daftar ini ke Ondi untuk mengawasi perangkat-perangkat ini sepanjang hari
+3gixkg|Kirim ke Ondi
+5ymaxf|Jenis
+c3vt36|Merek
+ycy8py|VLAN · port
+60goar|Respons
+a8cs77|Semua perangkat di jaringan, dalam hitungan detik
+62gjpu|Kamera, perekam, router, access point, printer, dan komputer: lengkap dengan IP, nama, pabrikan, MAC, dan layanannya. Gratis dan tanpa memasang apa pun.
+681yij|Pindai jaringan saya
+1uy10t|<b>Ada kamera mati jam 3 pagi?</b> Ondi mengawasi perangkat-perangkat ini sepanjang hari, langsung memberi tahu, dan menampilkan lokasinya dalam model 3D.
+yicump|Coba Ondi
+4n6e0p|Halaman siap disimpan sebagai PDF, dengan logo Anda, ringkasan, apa yang berubah, dan daftar perangkat.
+6humrb|Pelanggan atau lokasi
+dk8s3k|Mis.: Kantor pusat
+9naj03|Perusahaan Anda
+dpba4g|Mis.: Instalasi Selatan
+bvgiw4|Kontak
+5tjbys|Telepon, email, atau situs web
+78f7z0|Logo
+3081x9|Hapus
+dqlnch|Buat laporan
+bzgeov|Perusahaan, kontak, dan logo Anda tersimpan di komputer ini untuk lain kali.
+apjyua|Kode itu salah. Periksa kode yang tampil di komputer.
+5q2rv2|Masukkan kode 6 angka yang ditampilkan komputer di «Pakai dari ponsel».
+ayxpue|Kode 6 angka
+6fqq5q|Masuk
+rpjqav|Paling mudah, pindai kode QR di komputer dengan kamera ponsel.
+2f0zkz|Laporan ini sudah kedaluwarsa. Buat lagi dari Ondi Scanner.
+cqc5fb|Survei jaringan
+8a7wuf|Simpan sebagai PDF atau cetak
+6oimx6|jaringan %s
+394m3f|perangkat merespons
+1rvdyd|<b>IP ganda:</b> %s. Dua perangkat dengan alamat yang sama akan bentrok dan salah satunya berhenti bekerja.
+adq3ri|<b>%d kamera Hikvision belum diaktifkan:</b> belum punya kata sandi. Harus diaktifkan sebelum dibiarkan di jaringan.
+2cto1r|<b>%d perangkat dengan IP dari jaringan lain:</b> terhubung tetapi tidak bisa dipakai sampai IP-nya diganti.
+bzszdr|Tidak ada perubahan sejak survei %s.
+dr2om5|Sejak survei %s: <b>%d baru</b>, <b>%d berganti IP</b>, dan <b>%d tidak merespons lagi</b>.
+ii7m2t|<b>%d perangkat dengan Telnet atau FTP terbuka:</b> %s. Mengirim kata sandi tanpa enkripsi: siapa pun di jaringan bisa membacanya. Matikan layanan itu di perangkat.
+2rdsuf|Perlu ditinjau
+aiofr3|Merek dan model
+7wrg6b|Sebelumnya %s
+8hnu8r|Perangkat (%d)
+58kznt|Tidak merespons lagi (%d)
+3i032p|Dibuat dengan <b>Ondi Scanner</b>, pemindai jaringan gratis dari Ondi
+8e2he7|Ingin diberi tahu saat ada perangkat yang mati? <b>Ondi</b> mengawasinya sepanjang hari.
+echz2s|%d perangkat
+b1v3nu|Kecepatan
+awiqir|Tercolok
+92obk9|ber-tag %s
+1dt7qs|Gateway
+8ljov7|Antarmuka
+6wayfx|Kamera dan perekam
+d3jpm1|Komputer
+7eu06t|Ya
+7qc4as|Telnet terbuka
+6w6etn|FTP terbuka
+673wne|uji coba
+9fcjd5|tidak paham «{x}»
+cgvndr|«{x}» terlalu besar: maksimal 4096 alamat
+b5mlaq|«{x}»: maksimal 4096 alamat
+75hapb|maksimal 4096 alamat sekaligus
+c6hhsy|masukkan jaringan, misalnya 192.168.1.0/24
+9951pj|MAC tidak valid
+5twr72|IP tidak valid
+bl4uta|Galat {x}
+dbzmsf|Port {x} tidak bisa dibuka: sedang dipakai program lain.
+9tc756|Di Mac, mendengarkan switch butuh izin penangkapan paket (yang dipasang Wireshark saat menginstal «ChmodBPF»). Tanpa itu, cukup membaca switch lewat SNMP.
+2bdvq1|Di Linux, mendengarkan switch butuh izin penangkapan. Buka terminal lalu ketik: sudo setcap cap_net_raw+ep "{x}" (cukup sekali). Tanpa itu, cukup membaca switch lewat SNMP.
+ccwy7a|Di Windows, switch tidak bisa didengarkan tanpa memasang program penangkap (Npcap), dan Ondi Scanner tidak memasang apa pun. Cukup membaca switch lewat SNMP: hasilnya sama, bahkan lebih.
+8a5k39|Tidak bisa mendengarkan: {x}
+6n34fq|Adaptor jaringan komputer ini tidak ditemukan.
+7kxxx3|Sudah mendengarkan.
+9h71zh|Masukkan nama maksimal 80 karakter.
+96laxp|tindakan tidak dikenal
+8qxewf|Permintaan tidak dipahami.
+5vwyhj|Logo terlalu berat: gunakan yang di bawah 500 KB.
+f8m5p7|Logo harus berupa gambar PNG, JPG, atau WEBP.
+3moclr|Nama atau kontak terlalu panjang.
+cc4fd7|permintaan tidak valid
+6dyy1z|Tidak ada kunci SNMP tersimpan di komputer ini untuk lokasi ini.
+b1ga93|Pindai jaringan dulu, atau tulis IP switch atau router.
+b8fr5j|Kunci tidak bisa disimpan: {x}
+8hsm69|community SNMP belum diisi
+3a2qj6|pengguna SNMPv3 belum diisi
+tw2ya6|autentikasi SNMPv3 tidak dikenal
+8hqhh1|kunci SNMPv3 minimal 8 karakter
+bymszv|enkripsi SNMPv3 butuh autentikasi dan berupa DES atau AES
+6rbgz6|versi SNMP tidak dikenal
+aeec2m|SNMPv3: jam perangkat tidak cocok
+2oblmv|perangkat menjawab dengan galat {x}
+bvm4bx|SNMPv3: balasan terenkripsi tidak valid
+bv1sjv|SNMPv3: tanda tangan tidak valid
+4g2d3c|SNMPv3: balasan tidak memuat tanda tangan perangkat
+5cs3zh|SNMPv3: perangkat mengenkripsi dan tidak ada kunci enkripsi
+69393q|kunci enkripsi (atau jenisnya, DES/AES) tidak sesuai dengan perangkat
+6hgyz6|SNMPv3: perangkat menolak permintaan
+4xufsj|SNMPv3: balasan tidak ditandatangani
+2xx1a3|perangkat tidak menerima tingkat keamanan itu (coba kombinasi autentikasi dan enkripsi lain)
+4aw8is|perangkat tidak mengenal pengguna SNMPv3 itu
+cznghp|perangkat tidak mengenali pengenalnya sendiri
+4qfy01|kunci autentikasi (atau jenisnya, MD5/SHA) tidak sesuai dengan perangkat
+7ewxu2|BER terlalu pendek
+55i4ns|BER: panjang tidak valid
+2co0th|BER terpotong
+9oi5n8|tidak merespons
+15b3d5|tidak diizinkan

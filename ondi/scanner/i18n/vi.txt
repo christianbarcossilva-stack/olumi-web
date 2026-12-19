@@ -1,0 +1,399 @@
+9il88j|Khác
+2rlcjp|Không phản hồi
+9a52o9|Mới
+3l3oji|Trước đây {ip}
+5u58oz|Trùng IP
+33j0po|Mạng khác
+39n4az|Chưa kích hoạt
+2mngu1|Gửi mật khẩu không mã hóa: hãy tắt dịch vụ đó trên thiết bị
+87xnuu|Máy tính này không kết nối với mạng nào.
+ctwy6n|Mạng dây
+1f8c95|Máy tính này là {ip} · mặt nạ {m} (/{p}) · card mạng {placa}
+bh4lyg|Toàn bộ mạng là {e}: chỉ quét phần có máy tính này.
+6gd6uf|Toàn bộ mạng ({n} địa chỉ)
+11z1uk|Toàn bộ
+bzn6sm|Đã có phiên bản Ondi Scanner mới: {v}. Bạn đang dùng {a}.
+1eo8fk|Ondi web đang kết nối.
+7lwrt1|Ondi web chưa kết nối.
+8zpv6r|Tất cả
+6o26nl|So với lần quét {f} tại «{l}».
+30jlki|So với lần quét {f}.
+4sm1mf|Không có thay đổi từ lần quét {f} tại «{l}».
+63bctv|Không có thay đổi từ lần quét {f}.
+9fz177|Bạn muốn chỉ được báo khi có thiết bị rớt mạng?
+5dmhr1|Ondi giám sát suốt cả ngày
+8crz3z|Đang tìm…
+1ua539|{n} / {m}
+cxchgj|Đang quét {h} / {n} địa chỉ… {v} phản hồi
+ayf4io|Đang tìm camera và thiết bị tự thông báo…
+6oo1lf|{n} thiết bị tự thông báo
+9ltq7k|Dừng
+8kyx98|Quét
+bw1yhc|{ip} không có trong danh sách.
+b0tme4|Ping thử
+2tq3sf|Không có gì khớp với bộ lọc.
+7206un|bảng ARP của router (SNMP)
+dozmwz|Trùng IP.
+8rtt78|Một thiết bị khác cũng dùng {ip}. Chúng xung đột và một trong hai sẽ ngừng hoạt động: hãy đổi IP của một thiết bị.
+bsjca0|Nằm ở mạng khác.
+4ju18g|IP là {ip} nhưng máy tính này không ở mạng đó. Để truy cập, hãy đổi IP bằng công cụ của hãng{h} hoặc đưa máy tính vào mạng đó.
+a64e2t|Chưa kích hoạt.
+6rhxom|Camera Hikvision này chưa có mật khẩu: hãy kích hoạt qua SADP hoặc trang web của nó trước khi để trên mạng.
+7nd09l|Không còn phản hồi.
+7z6qor|Có trong lần quét {f}.
+441k8s|Đóng
+fxrur5|Có trang web
+22pauf|Loại
+87a5sj|Hãng sản xuất
+9c9s4j|Không rõ
+9ueyg3|Model
+8cpkng|Số sê-ri
+ay6pas|Firmware
+586ie6|IP trước đây
+eozvbx|Máy chủ
+4hganp|Dịch vụ
+duy78t|Tìm thấy qua
+781qvb|Ghi chú tại «{l}»
+1g4mk0|Ghi chú
+dmqeho|VD: camera cổng, thay hồi tháng 3
+6nx4a0|Lưu ghi chú
+d61l9q|Mở trang
+35tzb3|Mở video bằng trình phát của máy tính (ví dụ VLC)
+92ki5i|Xem video (RTSP)
+4b30vc|Máy tính từ xa
+dk1eh2|Sao chép IP
+6ud0dw|Sao chép MAC
+4jnqq0|Cần bật Wake-on-LAN trên card mạng
+627w6a|Bật máy
+9xsqlr|Xem trên switch
+9bkvyq|<b>Cổng {n} · {p}</b> của <b>{sw}</b>
+9p73cs|Không rõ cổng
+43cidj|Trang của nó
+bmysid|{n} thiết bị trong {s} giây
+3bxz66|camera và thiết bị tự thông báo
+byud98|Đã dừng quét.
+cmtw3z|Tên
+9uh50c|Trang
+ajn8v7|Phản hồi (ms)
+7fynj2|Trạng thái
+3pg878|Cổng
+7oumvy|Tối đa 64 thiết bị cùng lúc
+9cuhvx|Dừng ping
+4vnuuf|Ping liên tục
+22ddgj|Dừng ping tới {ip}
+bykcgj|Ping liên tục tới {ip}
+4ltqqy|không trả lời
+5vxezl|Ping
+czqw1o|Dừng tất cả
+1bztkw|Tối thiểu {a} · trung bình {b} · tối đa {c} · mất {p}/{n} ({q} %)
+9u1b81|Đang chờ phản hồi đầu tiên…
+czi4qa|Không lưu được ghi chú
+24vci6|Đã lưu ghi chú
+6trtth|Đã xóa ghi chú
+d0j1l0|Sẽ mở bằng trình phát video của máy tính (nếu có, như VLC).
+3j9nvc|Đã sao chép: {x}
+a1u5yd|Đã gửi tín hiệu bật máy tới {m}
+9shew9|Không gửi được
+9v84ou|Không có công trình
+6enqd4|Lưu mạng này thành công trình…
+2kozw4|Đổi tên hoặc xóa công trình này…
+7ktyfs|Công trình «{l}»
+4eiv47|Lưu mạng này thành công trình
+78xz9i|Trước hết hãy nhập mạng của công trình này
+55oioj|Đã lưu công trình: {l}
+bh80k4|Chắc chưa? Ghi chú của nó sẽ bị xóa. Chạm lần nữa
+a9au6a|Xóa công trình này
+25gham|Đã xóa công trình
+dlpdng|Tệp quá lớn
+7eicf5|Không tìm thấy địa chỉ IP nào trong tệp đó
+250crb|Đã nhập {n} địa chỉ, {c} có ghi chú. Chạm Quét.
+4ut577|Đã nhập {n} địa chỉ. Chạm Quét.
+799w76|Đã sao chép {n} IP
+2lmv5n|Không sao chép được
+76535n|Đổi
+dla070|Chọn ảnh
+9yvrek|Không mở được ảnh đó
+5vr2h1|Hãy quét một mạng trước
+6cyxqf|Báo cáo đã mở ở cửa sổ khác: lưu PDF ở đó
+928lbm|Báo cáo đã mở trong trình duyệt: lưu PDF ở đó
+8ufhfr|Đã mở Ondi: đăng nhập, nhập mã «Ondi web» nếu được hỏi rồi chạm «Lấy từ Ondi Scanner»
+3us0kb|Xong: chúng tôi sẽ không báo phiên bản mới nữa.
+75ld09|vừa xong
+2mba65|{n} phút trước
+3bl10i|hơn một giờ trước
+3ww7dn|Điện thoại đã dùng {h}.
+a499yu|Chưa có điện thoại nào vào.
+c77gxv|Tự tắt sau 30 phút không dùng.
+7hgyet|Các địa chỉ khác của máy tính này: {l}
+cu91b1|Không được. Hãy thử lại.
+c2qhvs|Ondi Scanner đã đóng
+3uz2af|Bạn có thể đóng thẻ này.
+72o23y|Lần quét gần nhất: {x}
+2yeise|Có khóa đã lưu cho «{l}»:
+35v1w1|Có khóa đã lưu:
+9h1o1t|Đã xóa khóa đã lưu
+bf2j7n|Đang đọc {ip}: cổng, VLAN, bảng MAC và thiết bị lân cận…
+8dnt82|Đang hỏi qua SNMP: {h} / {n} · {c} đã trả lời
+8yuoa0|Đọc switch
+732sxy|Không thiết bị nào trả lời SNMP. Hãy kiểm tra community (hoặc người dùng và khóa), xem SNMP đã bật trên thiết bị chưa và thiết bị có nhận truy vấn từ máy tính này không.
+1ctrbf|Xong: {s} switch, {r} router và {v} VLAN.
+4whj0c|Không đọc được {n} thiết bị.
+1gz75x|{n} thiết bị trả lời SNMP · đọc đầy đủ {l}
+96a86x|Đang lắng nghe… {n} giây
+d2bw3f|Đang lắng nghe…
+6yy2ww|Lỗi
+1no9y3|Switch đã trả lời: {n}
+8jnn8d|Trong một phút không có thông báo nào: switch không bật LLDP lẫn CDP, hoặc là loại không quản lý. Hãy thử SNMP.
+9gs7tf|Lắng nghe switch
+3dgduk|cổng {b}
+2sy73f|qua {x}
+2ixdra|{n} ngày
+50w125|VLAN và cổng của từng switch
+9dw7hj|Với community SNMP (hoặc người dùng v3) của switch và router, Ondi Scanner cho biết mỗi thiết bị ở VLAN nào và cổng nào, mặt trước của từng switch và các mạng khác để quét. Chỉ đọc: không thay đổi gì.
+9rjfx8|Đọc switch và VLAN
+dfmma7|Máy tính này đang ở {x}
+bn8c0i|Router còn một mạng khác
+8l7fap|Router còn {n} mạng khác
+abapmw|Được quét qua router, từ máy tính này: MAC và hãng sản xuất lấy từ bảng ARP của router.
+88q7eo|Quét mạng đó
+8s4uf1|Quét các mạng đó
+2vnel3|Cổng
+b6wzul|{a} / {n} đang kết nối
+4q4n7o|{n} cổng đang cấp nguồn
+7gohaw|{a} / {b} W
+7h9mdd|Đã chạy
+9w1uub|Chạm vào một cổng để xem đang cắm gì.
+908cwb|cổng mặc định {ip}
+66kfaf|{n} thiết bị trong bảng ARP
+pw70w4|Cũng trả lời SNMP:
+bm6fd9|Không rõ VLAN
+9iwpl2|Kết nối ở {v}
+dzb3c6|Bị quản trị viên tắt
+apgmhs|Không có cáp hoặc thiết bị
+7675be|Cổng {n}
+1azfv9|VLAN {n} không gắn thẻ
+8ylgdi|Gắn thẻ: {l}
+5arbbl|Đang cấp PoE
+c9y7jd|Lỗi PoE
+1iqf0c|Thuộc {x}
+3oacwe|đầu bên kia là {x}
+908e43|Đây là liên kết giữa các thiết bị mạng: thiết bị đi qua đây không cắm trực tiếp ở đây.
+8t76ni|Và {n} MAC khác không có trong lần quét:
+c1n02n|{n} MAC không có trong lần quét:
+3hhpuc|Switch chưa học được thiết bị nào ở cổng này.
+bcv2p7|Đang quét {l} qua router
+cmk16v|IP của switch
+709h34|Mô tả
+8zrfyv|Tốc độ (Mb/s)
+awlbmi|Gắn thẻ
+p1ecwd|Thiết bị lân cận
+cusa6q|Thiết bị (IP · tên · MAC)
+ccztxo|Đang kết nối
+bj5opr|Không có cáp
+10q9cv|Đã tắt
+94neld|Đang cấp nguồn
+bl2i2d|Không có thiết bị PoE
+axf8pv|Tắt
+7ly7kv|Lỗi
+154caj|Ngôn ngữ
+d8t692|Thiết bị
+443e4e|Liên kết
+chwnlz|Mất liên kết
+3ler9k|Không PoE
+b21ysx|Mặt trước của {x}
+7a916q|Camera hoặc đầu ghi
+60ntu2|Router
+7vior1|Access point
+3ev02b|Switch
+764xh3|Máy in
+4iq5ga|Máy tính
+7tvpf7|Lưu trữ (NAS)
+9bsoh6|Thiết bị IoT
+6qyx3h|Điện thoại hoặc laptop
+1mwn16|Camera
+95qgaq|Router
+7o9mr4|Access point
+4i1c10|Switch
+37nii9|Máy in
+933kfv|Máy tính
+9aaidc|IoT
+9tethf|Điện thoại
+9j2ee4|Khác
+43vcag|Mới
+6vqefw|Đổi IP
+5co0os|Không phản hồi
+dkanh7|Ở mạng khác
+5un2o2|Mở Telnet hoặc FTP
+dqfc1x|Camera dome
+6silkv|Camera turret
+8z6by7|Camera thân
+a37wwn|Camera PTZ
+ccdqck|Đầu ghi
+bpeqpq|Access point ốp trần
+e09qrx|Lưu trữ
+3caytm|Điện thoại
+6lso69|In ấn
+3qo8sm|Máy tính này
+5aku3o|phiên bản
+3i9bg1|Đóng Ondi Scanner
+97valu|Kết nối với Ondi web
+8f86rx|Trong Ondi, ở <em>Tích hợp → Quét mạng</em> hoặc <em>Bản đồ nhiệt</em>, hãy nhập mã này. Khi đó Ondi dùng chương trình này để quét mạng và đo Wi-Fi khi bạn đi bộ.
+7wmcaj|Dùng từ điện thoại
+4m2r3e|Điều khiển máy quét này từ iPhone hoặc Android kết nối cùng Wi-Fi. Không cần cài gì trên điện thoại.
+n3hjdi|Bật
+2ulsot|Nếu Windows hoặc Mac hỏi chương trình này có được nhận kết nối không, hãy chạm <em>Cho phép</em> (chỉ mạng riêng).
+7efpb9|Quét mã bằng camera điện thoại. Hoặc mở <b class="mono" id="celurl"></b> trong trình duyệt của điện thoại rồi nhập mã này:
+4s20t4|Tắt
+d03ctk|Tải về
+54pf04|Không nhắc nữa
+bs2z94|Đóng thông báo
+2xxhor|Công trình
+84lxry|Mạng cần quét
+18xuho|Các mạng của máy tính này
+b10z4e|Dò dịch vụ
+3m57qj|Tìm camera Hikvision, Dahua và ONVIF kể cả khi IP thuộc mạng khác
+8icz5f|Tìm camera
+8v2l0l|Đọc switch và router qua SNMP: VLAN, cổng của từng thiết bị và các mạng khác
+e0va4d|Switch và VLAN
+cyon4u|Nhập danh sách IP (TXT hoặc CSV, kèm ghi chú)
+70bn7n|Nhập danh sách IP
+7sm017|Công trình là một khách hàng hoặc một địa điểm cùng mạng của nó. Khi quét lại, Ondi Scanner cho biết thiết bị nào mới, thiết bị nào đổi IP và thiết bị nào bị thiếu. Ghi chú của từng thiết bị được lưu trong công trình.
+ccyk64|VD: Văn phòng chính · Khách hàng X
+27t6p9|Tên công trình
+8t3hhf|Lưu
+a8qlz7|Ondi Scanner hỏi switch và router qua SNMP xem mỗi cổng thuộc VLAN nào, thiết bị nào cắm vào từng cổng và còn những mạng nào khác. <span class="muted">Chỉ đọc: không bao giờ thay đổi gì trên thiết bị. Khóa không rời khỏi máy tính này.</span>
+4t25xc|Phiên bản SNMP
+12lst8|Dùng khóa này
+ddydy5|Quên
+3umwtw|Community
+3gnxm1|Người dùng
+660ijc|Xác thực
+4hlco1|Không
+a5qixh|Khóa
+cjkhqz|Mã hóa
+dcyepz|Không
+ckvmyq|Khóa mã hóa
+5ysmto|Thiết bị
+d6w6ry|Các thiết bị đã quét (hoặc IP của switch và router)
+dp2uqg|Nhớ trên máy tính này (đã mã hóa)
+yzlr6f|Tôi đang cắm ở cổng nào?
+b4pgcq|Ondi Scanner lắng nghe thông báo mà switch gửi qua cổng của máy tính này (LLDP hoặc CDP): mất tối đa một phút.
+wzkq09|Lọc theo loại
+927yr2|Cách hiển thị thiết bị
+ci2f6h|Danh sách
+alqruh|Biểu tượng
+b7q27s|Mạng
+3xl4at|Tìm: IP, tên, hãng, MAC, VLAN, dịch vụ…
+3q1liy|Tìm trong mọi dữ liệu
+73jav2|Sao chép IP trong danh sách (theo bộ lọc hiện tại)
+c3z17h|Sao chép IP
+2o2hi7|Tải danh sách dạng CSV (Excel)
+804vxd|Tải danh sách
+51brv9|Báo cáo cho khách hàng
+3z5ggq|Báo cáo PDF
+6au3mv|Gửi danh sách này sang Ondi để giám sát các thiết bị này cả ngày
+3gixkg|Gửi sang Ondi
+5ymaxf|Loại
+c3vt36|Hãng
+ycy8py|VLAN · cổng
+60goar|Phản hồi
+a8cs77|Mọi thiết bị trong mạng, chỉ trong vài giây
+62gjpu|Camera, đầu ghi, router, access point, máy in và máy tính: kèm IP, tên, hãng, MAC và các dịch vụ đang có. Miễn phí, không cần cài đặt.
+681yij|Quét mạng của tôi
+1uy10t|<b>Một camera rớt mạng lúc 3 giờ sáng?</b> Ondi giám sát các thiết bị này cả ngày, báo ngay cho bạn và hiển thị công trình trên mô hình 3D.
+yicump|Dùng thử Ondi
+4n6e0p|Một trang sẵn sàng lưu PDF, có logo của bạn, phần tóm tắt, những gì đã thay đổi và danh sách thiết bị.
+6humrb|Khách hàng hoặc công trình
+dk8s3k|VD: Văn phòng chính
+9naj03|Công ty của bạn
+dpba4g|VD: Lắp đặt Miền Nam
+bvgiw4|Liên hệ
+5tjbys|Điện thoại, email hoặc website
+78f7z0|Logo
+3081x9|Bỏ
+dqlnch|Tạo báo cáo
+bzgeov|Công ty, liên hệ và logo của bạn được lưu trên máy tính này cho lần sau.
+apjyua|Mã không đúng. Hãy kiểm tra mã hiển thị trên máy tính.
+5q2rv2|Nhập mã 6 số mà máy tính hiển thị trong «Dùng từ điện thoại».
+ayxpue|Mã 6 số
+6fqq5q|Vào
+rpjqav|Cách dễ nhất là quét mã QR trên máy tính bằng camera điện thoại.
+2f0zkz|Báo cáo này đã hết hạn. Hãy tạo lại từ Ondi Scanner.
+cqc5fb|Khảo sát mạng
+8a7wuf|Lưu PDF hoặc in
+6oimx6|mạng %s
+394m3f|thiết bị phản hồi
+1rvdyd|<b>Trùng IP:</b> %s. Hai thiết bị cùng địa chỉ sẽ xung đột và một trong hai ngừng hoạt động.
+adq3ri|<b>%d camera Hikvision chưa kích hoạt:</b> chưa có mật khẩu. Phải kích hoạt trước khi để trên mạng.
+2cto1r|<b>%d thiết bị có IP thuộc mạng khác:</b> đã kết nối nhưng không dùng được cho đến khi đổi IP.
+bzszdr|Không có thay đổi từ lần khảo sát %s.
+dr2om5|Từ lần khảo sát %s: <b>%d mới</b>, <b>%d đổi IP</b> và <b>%d không còn phản hồi</b>.
+ii7m2t|<b>%d thiết bị mở Telnet hoặc FTP:</b> %s. Chúng gửi mật khẩu không mã hóa: ai trên mạng cũng đọc được. Hãy tắt dịch vụ đó trên thiết bị.
+2rdsuf|Cần xem lại
+aiofr3|Hãng và model
+7wrg6b|Trước đây %s
+8hnu8r|Thiết bị (%d)
+58kznt|Không còn phản hồi (%d)
+3i032p|Tạo bằng <b>Ondi Scanner</b>, máy quét mạng miễn phí của Ondi
+8e2he7|Bạn muốn được báo khi thiết bị rớt mạng? <b>Ondi</b> giám sát chúng cả ngày.
+echz2s|%d thiết bị
+b1v3nu|Tốc độ
+awiqir|Đang cắm
+92obk9|gắn thẻ %s
+1dt7qs|Cổng mặc định
+8ljov7|Giao diện
+6wayfx|Camera và đầu ghi
+d3jpm1|Máy tính
+7eu06t|Có
+7qc4as|Mở Telnet
+6w6etn|Mở FTP
+673wne|thử nghiệm
+9fcjd5|không hiểu «{x}»
+cgvndr|«{x}» quá lớn: tối đa 4096 địa chỉ
+b5mlaq|«{x}»: tối đa 4096 địa chỉ
+75hapb|tối đa 4096 địa chỉ mỗi lần
+c6hhsy|hãy nhập một mạng, ví dụ 192.168.1.0/24
+9951pj|MAC không hợp lệ
+5twr72|IP không hợp lệ
+bl4uta|Lỗi {x}
+dbzmsf|Không mở được cổng {x}: chương trình khác đang dùng.
+9tc756|Trên Mac, lắng nghe switch cần quyền bắt gói tin (quyền mà Wireshark cấp khi cài «ChmodBPF»). Không có quyền đó thì chỉ cần đọc switch qua SNMP.
+2bdvq1|Trên Linux, lắng nghe switch cần quyền bắt gói tin. Mở terminal và gõ: sudo setcap cap_net_raw+ep "{x}" (chỉ một lần). Không có quyền đó thì chỉ cần đọc switch qua SNMP.
+ccwy7a|Trên Windows không thể lắng nghe switch nếu không cài chương trình bắt gói (Npcap), và Ondi Scanner không cài gì cả. Chỉ cần đọc switch qua SNMP: cho cùng thông tin và hơn thế.
+8a5k39|Không lắng nghe được: {x}
+6n34fq|Không tìm thấy card mạng của máy tính này.
+7kxxx3|Đang lắng nghe rồi.
+9h71zh|Hãy nhập tên tối đa 80 ký tự.
+96laxp|thao tác không xác định
+8qxewf|Không hiểu yêu cầu.
+5vwyhj|Logo quá nặng: hãy dùng ảnh dưới 500 KB.
+f8m5p7|Logo phải là ảnh PNG, JPG hoặc WEBP.
+3moclr|Tên hoặc liên hệ quá dài.
+cc4fd7|yêu cầu không hợp lệ
+6dyy1z|Máy tính này chưa lưu khóa SNMP cho công trình này.
+b1ga93|Hãy quét mạng trước, hoặc nhập IP của switch hay router.
+b8fr5j|Không lưu được khóa: {x}
+8hsm69|thiếu community SNMP
+3a2qj6|thiếu người dùng SNMPv3
+tw2ya6|kiểu xác thực SNMPv3 không xác định
+8hqhh1|khóa SNMPv3 phải có ít nhất 8 ký tự
+bymszv|mã hóa SNMPv3 cần xác thực và là DES hoặc AES
+6rbgz6|phiên bản SNMP không xác định
+aeec2m|SNMPv3: đồng hồ của thiết bị không khớp
+2oblmv|thiết bị trả về lỗi {x}
+bvm4bx|SNMPv3: phản hồi mã hóa không hợp lệ
+bv1sjv|SNMPv3: chữ ký không hợp lệ
+4g2d3c|SNMPv3: phản hồi không có chữ ký của thiết bị
+5cs3zh|SNMPv3: thiết bị có mã hóa nhưng không có khóa mã hóa
+69393q|khóa mã hóa (hoặc loại DES/AES) không khớp với thiết bị
+6hgyz6|SNMPv3: thiết bị từ chối yêu cầu
+4xufsj|SNMPv3: phản hồi không được ký
+2xx1a3|thiết bị không chấp nhận mức bảo mật đó (hãy thử tổ hợp xác thực và mã hóa khác)
+4aw8is|thiết bị không biết người dùng SNMPv3 đó
+cznghp|thiết bị không nhận ra định danh của chính nó
+4qfy01|khóa xác thực (hoặc loại MD5/SHA) không khớp với thiết bị
+7ewxu2|BER quá ngắn
+55i4ns|BER: độ dài không hợp lệ
+2co0th|BER bị cắt
+9oi5n8|không phản hồi
+15b3d5|không được phép

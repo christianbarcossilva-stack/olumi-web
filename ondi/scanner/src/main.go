@@ -25,7 +25,7 @@ import (
 )
 
 const (
-	VERSION = "1.6.0"
+	VERSION = "1.6.1"
 	PUERTO  = 47800
 )
 
@@ -208,6 +208,9 @@ func herramienta(w http.ResponseWriter, ruta string) bool {
 	}
 	clave := fmt.Sprintf("<script>window.__ondiUI=%q;window.__ondiVersion=%q</script>", tokenUI, VERSION)
 	html := string(b)
+	if i := strings.Index(html, "<head>"); i >= 0 { // el idioma, antes que cualquier otro programa de la página (su idiomas.js lo lee al cargar)
+		html = html[:i+6] + idiomaHerramientas() + html[i+6:]
+	}
 	if i := strings.Index(html, "</head>"); i >= 0 {
 		html = html[:i] + clave + html[i:]
 	} else {
@@ -387,6 +390,16 @@ func rutas(mux *http.ServeMux) {
 			apagarAvisos()
 		}
 		jsonW(w, map[string]bool{"ok": true}, 200)
+	})
+	mux.HandleFunc("/api/ping", func(w http.ResponseWriter, r *http.Request) { // ping continuo a uno o a varios
+		if deLaUI(w, r) && r.Method == http.MethodPost {
+			pingHTTP(w, r)
+		}
+	})
+	mux.HandleFunc("/api/idioma", func(w http.ResponseWriter, r *http.Request) {
+		if deLaUI(w, r) {
+			idiomaHTTP(w, r)
+		}
 	})
 	mux.HandleFunc("/api/lugares", func(w http.ResponseWriter, r *http.Request) {
 		if deLaUI(w, r) {

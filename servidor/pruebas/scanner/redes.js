@@ -9,7 +9,7 @@ const SC = path.join(__dirname, '../../../ondi/scanner'), BIN = os.tmpdir() + '/
 (async () => {
   execSync('python3 armar/herramientas.py poner --beta escaneo', { cwd: SC });
   try { execSync(`go build -ldflags "-X main.canal=prueba" -o ${BIN} .`, { cwd: SC + '/src' }); } finally { execSync('python3 armar/herramientas.py sacar', { cwd: SC }); }
-  const home = fs.mkdtempSync(os.tmpdir() + '/ondi-scanner-home-'), conf = home + '/.config/OndiScanner'; fs.mkdirSync(conf, { recursive: true });
+  const home = fs.mkdtempSync(os.tmpdir() + '/ondi-scanner-home-'), conf = home + '/.config/OndiScanner'; fs.mkdirSync(conf, { recursive: true }); fs.writeFileSync(conf + '/idioma.txt', 'es');
   const fa = spawn('python3', [__dirname + '/switch-falso.py', '400', '--escaneo', conf + '/ultimo.json', '--lldp', 'lo'], { stdio: ['ignore', 'pipe', 'inherit'] });
   await new Promise(r => fa.stdout.once('data', r));
   const pr = spawn(BIN, ['--sin-avisos'], { env: { ...process.env, HOME: home, XDG_CONFIG_HOME: home + '/.config' } });

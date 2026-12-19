@@ -47,7 +47,7 @@ func informeHTTP(w http.ResponseWriter, r *http.Request) {
 	if !ok || time.Now().After(p.Vence) {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		w.WriteHeader(403)
-		fmt.Fprint(w, `<!doctype html><meta charset="utf-8"><title>Ondi Scanner</title><p style="font:16px system-ui;padding:24px">Este informe venció. Armalo de nuevo desde Ondi Scanner.</p>`)
+		fmt.Fprintf(w, `<!doctype html><meta charset="utf-8"><title>Ondi Scanner</title><p style="font:16px system-ui;padding:24px">%s</p>`, T("Este informe venció. Armalo de nuevo desde Ondi Scanner."))
 		return
 	}
 	ultimo.Lock()
@@ -66,6 +66,9 @@ func fechaLarga(s string) string {
 	t, err := time.Parse(time.RFC3339, s)
 	if err != nil {
 		return s
+	}
+	if idiomaActual() != "es" { // en los otros idiomas, la fecha como en todo el mundo (año-mes-día) y la hora en 24 h
+		return t.Format("2006-01-02 15:04")
 	}
 	m := []string{"enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"}
 	return fmt.Sprintf("%d de %s de %d, %02d:%02d", t.Day(), m[t.Month()-1], t.Year(), t.Hour(), t.Minute())
@@ -88,8 +91,9 @@ func armarInforme(R Resultado, M Marca, cliente string) string {
 	}
 	sort.SliceStable(presentes, func(i, j int) bool { return ipMenor(presentes[i].IP, presentes[j].IP) })
 	var b strings.Builder
-	b.WriteString(`<!doctype html><html lang="es-UY"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">`)
-	titulo := "Relevamiento de red"
+	l := idiomaActual()
+	fmt.Fprintf(&b, `<!doctype html><html lang="%s" dir="%s"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">`, l, dirDe(l))
+	titulo := T("Relevamiento de red")
 	if cliente != "" {
 		titulo += " · " + cliente
 	}
@@ -118,7 +122,8 @@ footer b{color:var(--ink)}
 .vls{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.vls span{border:1px solid var(--line);border-left:6px solid var(--c);border-radius:4px;padding:3px 8px;font-size:12px}
 h3{font-size:14px;margin:18px 0 2px}.fr{background:#0E1114;border-radius:6px;padding:8px 6px;margin:8px 0}.fr svg{display:block;width:100%%;height:auto}
 @media print{.barra{display:none}.fr{-webkit-print-color-adjust:exact;print-color-adjust:exact}.hoja{padding:0}@page{margin:14mm}tr{break-inside:avoid}h2{break-after:avoid}}
-</style></head><body><div class="barra"><button onclick="print()">Guardar como PDF o imprimir</button></div><div class="hoja">`, e(titulo))
+[dir=rtl] th,[dir=rtl] .de{text-align:right}[dir=rtl] .de{text-align:left}[dir=rtl] .av{border-left:0;border-right:4px solid var(--warn);border-radius:6px 0 0 6px}[dir=rtl] .mono{direction:ltr;unicode-bidi:isolate}
+</style>%s</head><body><div class="barra"><button onclick="print()">%s</button></div><div class="hoja">`, e(titulo), idiomaPagina(false), T("Guardar como PDF o imprimir"))
 	b.WriteString(`<header><div>`)
 	if M.Logo != "" {
 		fmt.Fprintf(&b, `<img src="%s" alt="%s">`, e(M.Logo), e(M.Empresa))
@@ -133,20 +138,20 @@ h3{font-size:14px;margin:18px 0 2px}.fr{background:#0E1114;border-radius:6px;pad
 		fmt.Fprintf(&b, `%s<br>`, e(M.Contacto))
 	}
 	fmt.Fprintf(&b, `%s</div></header>`, e(fechaLarga(R.Fecha)))
-	b.WriteString(`<h1>Relevamiento de red</h1>`)
+	fmt.Fprintf(&b, `<h1>%s</h1>`, T("Relevamiento de red"))
 	sub := []string{}
 	if cliente != "" {
 		sub = append(sub, cliente)
 	}
 	if R.Red != "" {
-		sub = append(sub, "red "+R.Red)
+		sub = append(sub, T("red %s", R.Red))
 	}
 	fmt.Fprintf(&b, `<p class="sub">%s</p>`, e(strings.Join(sub, " · ")))
 
-	fmt.Fprintf(&b, `<div class="res"><div><b>%d</b><span>equipos que responden</span></div>`, len(presentes))
+	fmt.Fprintf(&b, `<div class="res"><div><b>%d</b><span>%s</span></div>`, len(presentes), T("equipos que responden"))
 	for _, t := range ordenTipos {
 		if cuenta[t] > 0 {
-			fmt.Fprintf(&b, `<div><b>%d</b><span>%s</span></div>`, cuenta[t], e(tipoPlural[t]))
+			fmt.Fprintf(&b, `<div><b>%d</b><span>%s</span></div>`, cuenta[t], e(T(tipoPlural[t])))
 		}
 	}
 	b.WriteString(`</div>`)
@@ -156,19 +161,19 @@ h3{font-size:14px;margin:18px 0 2px}.fr{background:#0E1114;border-radius:6px;pad
 	avisos := []string{}
 	if C != nil {
 		if len(C.Repetidas) > 0 {
-			avisos = append(avisos, fmt.Sprintf(`<div class="av crit"><b>IP repetida:</b> %s. Dos equipos con la misma dirección se pisan y alguno deja de andar.</div>`, e(strings.Join(C.Repetidas, ", "))))
+			avisos = append(avisos, `<div class="av crit">`+T(`<b>IP repetida:</b> %s. Dos equipos con la misma dirección se pisan y alguno deja de andar.`, e(strings.Join(C.Repetidas, ", ")))+`</div>`)
 		}
 		if C.SinActiv > 0 {
-			avisos = append(avisos, fmt.Sprintf(`<div class="av"><b>%d cámara(s) Hikvision sin activar:</b> todavía no tienen contraseña. Hay que activarlas antes de dejarlas en la red.</div>`, C.SinActiv))
+			avisos = append(avisos, `<div class="av">`+T(`<b>%d cámara(s) Hikvision sin activar:</b> todavía no tienen contraseña. Hay que activarlas antes de dejarlas en la red.`, C.SinActiv)+`</div>`)
 		}
 		if C.Otra > 0 {
-			avisos = append(avisos, fmt.Sprintf(`<div class="av"><b>%d equipo(s) con una IP de otra red:</b> están conectados pero no se pueden usar hasta cambiarles la IP.</div>`, C.Otra))
+			avisos = append(avisos, `<div class="av">`+T(`<b>%d equipo(s) con una IP de otra red:</b> están conectados pero no se pueden usar hasta cambiarles la IP.`, C.Otra)+`</div>`)
 		}
 		if C.Antes != "" {
 			if C.Nuevos+C.CambioIP+C.Faltan == 0 {
-				avisos = append(avisos, fmt.Sprintf(`<div class="av ok">Sin cambios desde el relevamiento del %s.</div>`, e(fechaLarga(C.Antes))))
+				avisos = append(avisos, `<div class="av ok">`+T(`Sin cambios desde el relevamiento del %s.`, e(fechaLarga(C.Antes)))+`</div>`)
 			} else {
-				avisos = append(avisos, fmt.Sprintf(`<div class="av">Desde el relevamiento del %s: <b>%d nuevo(s)</b>, <b>%d que cambiaron de IP</b> y <b>%d que ya no responden</b>.</div>`, e(fechaLarga(C.Antes)), C.Nuevos, C.CambioIP, C.Faltan))
+				avisos = append(avisos, `<div class="av">`+T(`Desde el relevamiento del %s: <b>%d nuevo(s)</b>, <b>%d que cambiaron de IP</b> y <b>%d que ya no responden</b>.`, e(fechaLarga(C.Antes)), C.Nuevos, C.CambioIP, C.Faltan)+`</div>`)
 			}
 		}
 	}
@@ -180,31 +185,32 @@ h3{font-size:14px;margin:18px 0 2px}.fr{background:#0E1114;border-radius:6px;pad
 		}
 	}
 	if len(ins) > 0 {
-		avisos = append(avisos, fmt.Sprintf(`<div class="av crit"><b>%d equipo(s) con Telnet o FTP abierto:</b> %s. Mandan la contraseña sin cifrar: cualquiera en la red la puede leer. Apagá ese servicio en el equipo.</div>`, len(ins), e(strings.Join(ins, ", "))))
+		avisos = append(avisos, `<div class="av crit">`+T(`<b>%d equipo(s) con Telnet o FTP abierto:</b> %s. Mandan la contraseña sin cifrar: cualquiera en la red la puede leer. Apagá ese servicio en el equipo.`, len(ins), e(strings.Join(ins, ", ")))+`</div>`)
 	}
 	if len(avisos) > 0 {
-		b.WriteString(`<h2>Para revisar</h2>` + strings.Join(avisos, ""))
+		b.WriteString(`<h2>` + T("Para revisar") + `</h2>` + strings.Join(avisos, ""))
 	}
 
+	cabeza := fmt.Sprintf(`<table><thead><tr><th>IP</th><th>%s</th><th>%s</th><th>%s</th><th>MAC</th><th>%s</th></tr></thead><tbody>`, T("Nombre"), T("Qué es"), T("Marca y modelo"), T("Servicios"))
 	fila := func(x Equipo) {
 		et := ""
 		if x.Nuevo {
-			et += `<span class="et n">Nuevo</span>`
+			et += `<span class="et n">` + T("Nuevo") + `</span>`
 		}
 		if x.Antes != "" {
-			et += `<span class="et a">Antes ` + e(x.Antes) + `</span>`
+			et += `<span class="et a">` + T("Antes %s", e(x.Antes)) + `</span>`
 		}
 		if x.Repetida {
-			et += `<span class="et r">IP repetida</span>`
+			et += `<span class="et r">` + T("IP repetida") + `</span>`
 		}
 		if x.Otra {
-			et += `<span class="et o">Otra red</span>`
+			et += `<span class="et o">` + T("Otra red") + `</span>`
 		}
 		if x.Activa != nil && !*x.Activa {
-			et += `<span class="et a">Sin activar</span>`
+			et += `<span class="et a">` + T("Sin activar") + `</span>`
 		}
 		for _, t := range inseguro(x) {
-			et += `<span class="et r">` + e(t) + `</span>`
+			et += `<span class="et r">` + e(T(t)) + `</span>`
 		}
 		nom := x.Nombre
 		if nom == "" {
@@ -212,15 +218,12 @@ h3{font-size:14px;margin:18px 0 2px}.fr{background:#0E1114;border-radius:6px;pad
 		}
 		mod := strings.TrimSpace(strings.Join([]string{x.Fab, x.Modelo}, " "))
 		sv := []string{}
-		for i, p := range x.Puertos {
+		for _, p := range x.Puertos {
 			q := ""
-			if i < len(x.Que) {
-				q = x.Que[i]
-			}
-			if q == "" {
+			if q = servicioCorto[p]; q == "" {
 				q = fmt.Sprint(p)
 			}
-			sv = append(sv, q)
+			sv = append(sv, T(q)+" "+fmt.Sprint(p))
 		}
 		fmt.Fprintf(&b, `<tr><td class="mono">%s</td><td><b>%s</b>%s%s</td><td>%s</td><td>%s%s</td><td class="mono">%s</td><td>%s</td></tr>`,
 			e(x.IP), e(siVacio(nom, "—")), func() string {
@@ -233,30 +236,34 @@ h3{font-size:14px;margin:18px 0 2px}.fr{background:#0E1114;border-radius:6px;pad
 					return `<br><span class="nota">` + e(x.Nota) + `</span>`
 				}
 				return ""
-			}(), e(tipoNom[x.Tipo]), e(siVacio(mod, "—")), func() string {
+			}(), e(T(tipoNom[x.Tipo])), e(siVacio(mod, "—")), func() string {
 				if x.Serie != "" {
 					return `<br><span class="mono" style="color:var(--muted)">S/N ` + e(x.Serie) + `</span>`
 				}
 				return ""
 			}(), e(siVacio(x.MAC, "—")), e(siVacio(strings.Join(sv, ", "), "—")))
 	}
-	fmt.Fprintf(&b, `<h2>Equipos (%d)</h2><table><thead><tr><th>IP</th><th>Nombre</th><th>Qué es</th><th>Marca y modelo</th><th>MAC</th><th>Servicios</th></tr></thead><tbody>`, len(presentes))
+	fmt.Fprintf(&b, `<h2>%s</h2>%s`, T("Equipos (%d)", len(presentes)), cabeza)
 	for _, x := range presentes {
 		fila(x)
 	}
 	b.WriteString(`</tbody></table>`)
 	if len(faltan) > 0 {
-		fmt.Fprintf(&b, `<h2>Ya no responden (%d)</h2><table><thead><tr><th>IP</th><th>Nombre</th><th>Qué es</th><th>Marca y modelo</th><th>MAC</th><th>Servicios</th></tr></thead><tbody>`, len(faltan))
+		fmt.Fprintf(&b, `<h2>%s</h2>%s`, T("Ya no responden (%d)", len(faltan)), cabeza)
 		for _, x := range faltan {
 			fila(x)
 		}
 		b.WriteString(`</tbody></table>`)
 	}
 	informeRed(&b, R, e)
-	b.WriteString(`<footer><span>Hecho con <b>Ondi Scanner</b>, el escáner de red gratis de Ondi · unitytech.uy/ondi/scanner</span><span>¿Querés que te avisen cuando un equipo se cae? <b>Ondi</b> los vigila todo el día.</span></footer></div>`)
+	fmt.Fprintf(&b, `<footer><span>%s · unitytech.uy/ondi/scanner</span><span>%s</span></footer></div>`, T("Hecho con <b>Ondi Scanner</b>, el escáner de red gratis de Ondi"), T("¿Querés que te avisen cuando un equipo se cae? <b>Ondi</b> los vigila todo el día."))
 	b.WriteString(`<script>if(!/noimprimir/.test(location.hash))setTimeout(function(){try{print()}catch(e){}},600)</script></body></html>`)
 	return b.String()
 }
+
+// el nombre corto de cada servicio (los mismos que la pantalla, visual.js)
+var servicioCorto = map[int]string{80: "HTTP", 8080: "HTTP", 9000: "HTTP", 5000: "HTTP", 443: "HTTPS", 8443: "HTTPS", 5001: "HTTPS", 554: "RTSP", 22: "SSH", 3389: "RDP", 445: "SMB", 139: "NetBIOS",
+	8000: "SDK Hikvision", 37777: "SDK Dahua", 8291: "Winbox", 9100: "Impresión", 631: "IPP", 1883: "MQTT", 23: "Telnet", 21: "FTP", 5900: "VNC", 7547: "TR-069"}
 
 func siVacio(s, d string) string {
 	if strings.TrimSpace(s) == "" {
@@ -280,7 +287,7 @@ func informeRed(b *strings.Builder, R Resultado, e func(string) string) {
 			cuenta[x.VLAN]++
 		}
 	}
-	b.WriteString(`<h2>Switches y VLAN</h2><div class="vls">`)
+	b.WriteString(`<h2>` + T("Switches y VLAN") + `</h2><div class="vls">`)
 	nv := 0
 	for _, v := range t.VLANs { // los mismos colores que en la pantalla (visual.js, colorVLAN): la VLAN 1 en gris
 		c := "#8D979F"
@@ -288,15 +295,15 @@ func informeRed(b *strings.Builder, R Resultado, e func(string) string) {
 			c = []string{"#0B5FFF", "#FF7A1A", "#18A957", "#8A5A3C", "#E5383B", "#F7C600", "#7A4FE0", "#F58FB6", "#19C6C1"}[nv%9]
 			nv++
 		}
-		fmt.Fprintf(b, `<span style="--c:%s"><b>VLAN %d</b> %s %s · %d equipos</span>`, c, v.ID, e(v.Nombre), e(v.Red), cuenta[v.ID])
+		fmt.Fprintf(b, `<span style="--c:%s"><b>VLAN %d</b> %s %s · %s</span>`, c, v.ID, e(v.Nombre), e(v.Red), T("%d equipos", cuenta[v.ID]))
 	}
 	b.WriteString(`</div>`)
 	for _, d := range t.Equipos {
 		if d.Rol != "switch" {
 			continue
 		}
-		fmt.Fprintf(b, `<h3>%s</h3><p class="sub">%s</p><div class="fr" data-ip="%s"></div><table><thead><tr><th>Boca</th><th>Nombre</th><th>Velocidad</th><th>VLAN</th><th>PoE</th><th>Enchufado</th></tr></thead><tbody>`,
-			e(siVacio(d.Nombre, d.IP)), e(strings.Join(noVacios(d.Marca, d.Modelo, d.IP, d.Serie), " · ")), e(d.IP))
+		fmt.Fprintf(b, `<h3>%s</h3><p class="sub">%s</p><div class="fr" data-ip="%s"></div><table><thead><tr><th>%s</th><th>%s</th><th>%s</th><th>VLAN</th><th>PoE</th><th>%s</th></tr></thead><tbody>`,
+			e(siVacio(d.Nombre, d.IP)), e(strings.Join(noVacios(d.Marca, d.Modelo, d.IP, d.Serie), " · ")), e(d.IP), T("Boca"), T("Nombre"), T("Velocidad"), T("Enchufado"))
 		for _, p := range d.Puertos {
 			if p.Lag || p.Estado != "arriba" {
 				continue
@@ -317,15 +324,15 @@ func informeRed(b *strings.Builder, R Resultado, e func(string) string) {
 				vl = fmt.Sprint(p.PVID)
 			}
 			if len(p.Tag) > 0 {
-				vl += fmt.Sprintf(" (etiquetadas %s)", strings.Trim(fmt.Sprint(p.Tag), "[]"))
+				vl += " (" + T("etiquetadas %s", strings.Trim(fmt.Sprint(p.Tag), "[]")) + ")"
 			}
-			fmt.Fprintf(b, `<tr><td class="mono">%d · %s</td><td>%s</td><td>%d Mb/s</td><td>%s</td><td>%s</td><td>%s</td></tr>`, p.N, e(p.Nombre), e(p.Alias), p.Vel, e(vl), map[string]string{"da": "Sí", "falla": "Falla"}[p.PoE], e(strings.Join(en, ", ")))
+			fmt.Fprintf(b, `<tr><td class="mono">%d · %s</td><td>%s</td><td>%d Mb/s</td><td>%s</td><td>%s</td><td>%s</td></tr>`, p.N, e(p.Nombre), e(p.Alias), p.Vel, e(vl), T(map[string]string{"da": "Sí", "falla": "Falla"}[p.PoE]), e(strings.Join(en, ", ")))
 		}
 		b.WriteString(`</tbody></table>`)
 	}
 	for _, d := range t.Equipos {
 		if d.Rol == "router" {
-			fmt.Fprintf(b, `<h3>%s</h3><p class="sub">%s</p><table><thead><tr><th>Red</th><th>VLAN</th><th>Puerta de enlace</th><th>Interfaz</th></tr></thead><tbody>`, e(siVacio(d.Nombre, d.IP)), e(strings.Join(noVacios(d.Marca, d.Modelo, d.Descr, d.IP), " · ")))
+			fmt.Fprintf(b, `<h3>%s</h3><p class="sub">%s</p><table><thead><tr><th>%s</th><th>VLAN</th><th>%s</th><th>%s</th></tr></thead><tbody>`, e(siVacio(d.Nombre, d.IP)), e(strings.Join(noVacios(d.Marca, d.Modelo, d.Descr, d.IP), " · ")), T("Red"), T("Puerta de enlace"), T("Interfaz"))
 			for _, r := range d.Redes {
 				fmt.Fprintf(b, `<tr><td class="mono">%s</td><td>%s</td><td class="mono">%s</td><td>%s</td></tr>`, e(r.Red), e(map[bool]string{true: fmt.Sprint(r.VLAN)}[r.VLAN > 0]), e(r.IP), e(r.If))
 			}
@@ -333,7 +340,7 @@ func informeRed(b *strings.Builder, R Resultado, e func(string) string) {
 		}
 	}
 	j, _ := json.Marshal(t) // json.Marshal escapa < y >: no se puede cerrar el script desde los datos
-	fmt.Fprintf(b, `<script src="/ondi/herr/escaneo/visual.js"></script><script>(function(){var T=%s;if(!window.OndiVisual)return;var m=new Map();document.querySelectorAll('.fr').forEach(function(f){var d=T.equipos.filter(function(x){return x.ip===f.dataset.ip})[0];if(d)f.innerHTML=OndiVisual.frente(d,{vlans:T.vlans,equipos:m})})})()</script>`, j)
+	fmt.Fprintf(b, `<script src="/traducir.js"></script><script src="/ondi/herr/escaneo/visual.js"></script><script>(function(){var T=%s;if(!window.OndiVisual)return;var m=new Map();document.querySelectorAll('.fr').forEach(function(f){var d=T.equipos.filter(function(x){return x.ip===f.dataset.ip})[0];if(d)f.innerHTML=OndiVisual.frente(d,{vlans:T.vlans,equipos:m})})})()</script>`, j)
 }
 
 func noVacios(l ...string) []string {

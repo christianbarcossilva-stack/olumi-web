@@ -3,16 +3,16 @@ package main
 import (
 	"bufio"
 	"bytes"
-	"encoding/base64"
-	"net/url"
 	"context"
 	"crypto/tls"
+	"encoding/base64"
 	"encoding/binary"
 	"errors"
 	"fmt"
 	"io"
 	"net"
 	"net/http"
+	"net/url"
 	"regexp"
 	"sort"
 	"strings"
@@ -35,8 +35,8 @@ type Equipo struct {
 	Yo       bool     `json:"yo,omitempty"`
 	T        string   `json:"t,omitempty"`
 	// desde la 1.3
-	K        string   `json:"k"`                  // clave de la fila: IP|MAC (dos equipos pueden tener la misma IP)
-	Modelo   string   `json:"modelo,omitempty"`   // lo que anuncia el equipo (SADP, Dahua, ONVIF, UPnP)
+	K        string   `json:"k"`                // clave de la fila: IP|MAC (dos equipos pueden tener la misma IP)
+	Modelo   string   `json:"modelo,omitempty"` // lo que anuncia el equipo (SADP, Dahua, ONVIF, UPnP)
 	Serie    string   `json:"serie,omitempty"`
 	Version  string   `json:"version,omitempty"`
 	Mascara  string   `json:"mascara,omitempty"`
@@ -67,21 +67,66 @@ var QUE = map[int]string{80: "web", 443: "web segura", 554: "video RTSP", 8000: 
 
 type Red struct {
 	IP     string `json:"ip"`
-	Red    string `json:"red"`
+	Red    string `json:"red"` // la que se propone recorrer (si la de la placa es más grande que /22, la /24 de esta compu)
 	Placa  string `json:"placa"`
 	Cuanto int    `json:"cuantos"`
+	// desde la 1.6.1: la máscara de verdad, si es wifi y a qué red, y si es por donde sale la compu
+	Prefijo int    `json:"prefijo"`
+	Mascara string `json:"mascara"`
+	Entera  string `json:"entera,omitempty"` // la red entera, si es más grande que la que se propone
+	Wifi    bool   `json:"wifi,omitempty"`
+	SSID    string `json:"ssid,omitempty"`
+	Activa  bool   `json:"activa,omitempty"` // la placa por donde sale (la de la ruta por defecto)
 }
 
-// las redes de esta compu (sin las virtuales de VPN ni las de 169.254)
+// placas virtuales (VPN, máquinas virtuales, contenedores) que no son la red del lugar
+var reVirtual = regexp.MustCompile(`(?i)^(vmnet|vbox|virtualbox|docker|br-|veth|virbr|utun|awdl|llw|tun|tap|wg|tailscale|zt|anpi|gif|stf|ham)|vethernet|hyper-v|vmware|virtual|loopback|npcap|bluetooth|isatap|teredo|zerotier|tailscale`)
+
+// lo que tarda (el nombre de la red wifi) se lee aparte cada 20 segundos; misRedes nunca espera
+var placasWifi struct {
+	sync.Mutex
+	m     map[string]string
+	desde time.Time
+	corre bool
+}
+
+func wifiDe(nombres []string) map[string]string {
+	placasWifi.Lock()
+	defer placasWifi.Unlock()
+	if !placasWifi.corre && time.Since(placasWifi.desde) > 20*time.Second {
+		placasWifi.corre = true
+		go func() {
+			m := wifiPlacas(nombres)
+			placasWifi.Lock()
+			placasWifi.m, placasWifi.desde, placasWifi.corre = m, time.Now(), false
+			placasWifi.Unlock()
+		}()
+	}
+	return placasWifi.m
+}
+
+// la IP de esta compu por donde sale a internet (UDP sin mandar nada: solo pregunta la ruta). Sin ruta, ""
+func ipSalida() string {
+	c, err := net.Dial("udp4", "198.51.100.1:9")
+	if err != nil {
+		return ""
+	}
+	defer c.Close()
+	return c.LocalAddr().(*net.UDPAddr).IP.String()
+}
+
+// las redes de esta compu (sin las virtuales de VPN ni las de 169.254): primero la de la placa por donde sale,
+// después las demás con cable o wifi
 func misRedes() []Red {
 	out := []Red{}
 	ifs, _ := net.Interfaces()
+	nombres := []string{}
 	for _, i := range ifs {
-		if i.Flags&net.FlagUp == 0 || i.Flags&net.FlagLoopback != 0 {
-			continue
-		}
-		n := strings.ToLower(i.Name)
-		if strings.Contains(n, "vmnet") || strings.Contains(n, "vbox") || strings.Contains(n, "docker") || strings.HasPrefix(n, "utun") || strings.HasPrefix(n, "awdl") || strings.HasPrefix(n, "llw") {
+		nombres = append(nombres, i.Name)
+	}
+	wf, sal := wifiDe(nombres), ipSalida()
+	for _, i := range ifs {
+		if i.Flags&net.FlagUp == 0 || i.Flags&net.FlagLoopback != 0 || reVirtual.MatchString(i.Name) {
 			continue
 		}
 		addrs, _ := i.Addrs()
@@ -90,17 +135,26 @@ func misRedes() []Red {
 			if !ok || ipn.IP.To4() == nil || ipn.IP.IsLinkLocalUnicast() {
 				continue
 			}
-			uno, bits := ipn.Mask.Size()
+			real, bits := ipn.Mask.Size()
 			if bits != 32 {
 				continue
 			}
+			uno := real
 			if uno < 22 { // una red muy grande se recorre de a /24, la de esta compu
 				uno = 24
 			}
 			red := &net.IPNet{IP: ipn.IP.Mask(net.CIDRMask(uno, 32)), Mask: net.CIDRMask(uno, 32)}
-			out = append(out, Red{IP: ipn.IP.String(), Red: red.String(), Placa: i.Name, Cuanto: 1<<(32-uno) - 2})
+			r := Red{IP: ipn.IP.String(), Red: red.String(), Placa: i.Name, Cuanto: 1<<(32-uno) - 2, Prefijo: real, Mascara: net.IP(net.CIDRMask(real, 32)).String(), Activa: sal != "" && sal == ipn.IP.String()}
+			if real != uno {
+				r.Entera = (&net.IPNet{IP: ipn.IP.Mask(net.CIDRMask(real, 32)), Mask: net.CIDRMask(real, 32)}).String()
+			}
+			if s, ok := wf[i.Name]; ok {
+				r.Wifi, r.SSID = true, s
+			}
+			out = append(out, r)
 		}
 	}
+	sort.SliceStable(out, func(a, b int) bool { return out[a].Activa && !out[b].Activa })
 	return out
 }
 
@@ -199,18 +253,8 @@ func tcp(ip string, p int, t time.Duration) (bool, bool) {
 var reMS = regexp.MustCompile(`(?i)(?:time|tiempo)[=<]\s*([\d.,]+)\s*ms`)
 
 func ping1(ip string) (bool, *float64) {
-	var c = cmdOculto("ping", argsPing(ip)...)
-	t0 := time.Now()
-	out, err := salida(c, 3*time.Second)
-	txt := strings.ToUpper(out)
-	if err != nil || !strings.Contains(txt, "TTL=") {
-		return false, nil
-	}
-	ms := float64(time.Since(t0).Milliseconds())
-	if m := reMS.FindStringSubmatch(out); m != nil {
-		fmt.Sscanf(strings.Replace(m[1], ",", ".", 1), "%g", &ms)
-	}
-	return true, &ms
+	ok, ms, _ := pingTTL(ip)
+	return ok, ms
 }
 
 func salida(c interface {

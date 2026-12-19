@@ -6,10 +6,14 @@
    - frente(dev, op): el frente de un switch con sus bocas RJ45 y SFP numeradas, las luces de enlace y PoE, la VLAN de cada
      boca y un cable del color de la VLAN donde hay un equipo enchufado.
    - colorVLAN(id, lista): el color de cada VLAN, en el orden de los hilos de la fibra (TIA-598).
-   Sin dependencias; anda sin internet. */
+   - mini(e) (1.6.1): el mismo dibujo en chico (22 px) para la lista densa: una ficha del color del tipo (los hilos de la
+     fibra: cámara azul, grabador violeta, access point aqua, switch verde, router naranja…) con su silueta en blanco.
+   - servicio(p): el nombre corto del servicio de un puerto (HTTP, RTSP, SDK Dahua…).
+   Los textos salen en el idioma elegido si la página tiene OndiIdioma (traducir.js del programa). Sin dependencias; anda sin internet. */
 (function (raiz) {
 'use strict';
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const tr = (s, v) => raiz.OndiIdioma ? raiz.OndiIdioma.t(s, v) : v ? s.replace(/\{(\w+)\}/g, (m, k) => v[k] != null ? v[k] : m) : s;
 
 /* ---------- estilos de los dibujos (una vez por página) ---------- */
 const CSS = `.ov-fig,.ov-sw{stroke:none;fill:none}.ov-fig{display:block;width:100%;height:100%}
@@ -23,14 +27,19 @@ const CSS = `.ov-fig,.ov-sw{stroke:none;fill:none}.ov-fig{display:block;width:10
 .ov-sw .tit{font:700 10px -apple-system,"Segoe UI",system-ui,sans-serif;fill:#EEF1F3;letter-spacing:.02em}.ov-sw .sub{font:500 8px -apple-system,"Segoe UI",system-ui,sans-serif;fill:#97A1A9}
 .ov-sw .cable{transition:opacity .2s}.ov-sw.filtro .boca:not(.en) .cable,.ov-sw.filtro .boca:not(.en) .vl{opacity:.18}
 @media (prefers-reduced-motion:no-preference){.ov-sw .led.on{animation:ov-led 2.6s steps(1) infinite}.ov-sw .boca:nth-child(3n) .led.on{animation-delay:-.7s}.ov-sw .boca:nth-child(4n) .led.on{animation-delay:-1.6s}}
-@keyframes ov-led{0%,92%{opacity:1}94%{opacity:.35}96%{opacity:1}98%{opacity:.5}}`;
+@keyframes ov-led{0%,92%{opacity:1}94%{opacity:.35}96%{opacity:1}98%{opacity:.5}}
+.ov-t{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:5px;background:var(--tc);color:var(--tg,#fff);flex:none;vertical-align:middle;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.ov-t svg{display:block;width:18px;height:18px;stroke:none;fill:none}.ov-t.otro{background:transparent;box-shadow:inset 0 0 0 1.4px var(--tc);color:var(--tc)}
+.ov-t.yo{box-shadow:0 0 0 2px var(--ov-acento,#0B5FFF)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .ov-t{box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}:root:not([data-theme=light]) .ov-t.pc{--tc:#4A535C}}`;
 // los estilos y los degradados, una sola vez por página (un svg escondido con los <defs> que usan todos los dibujos)
 function estilos() {
   if (typeof document === 'undefined' || document.getElementById('ov-estilos')) return;
   const s = document.createElement('style'); s.id = 'ov-estilos'; s.textContent = CSS; document.head.appendChild(s);
   const d = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); d.setAttribute('aria-hidden', 'true'); d.setAttribute('style', 'position:absolute;width:0;height:0;overflow:hidden');
   d.innerHTML = '<defs><radialGradient id="ov-vidrio" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#5A6A7A"/><stop offset=".55" stop-color="#1B2229"/><stop offset="1" stop-color="#0B0E11"/></radialGradient>'
-    + '<linearGradient id="ov-pc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0B5FFF"/><stop offset="1" stop-color="#19C6C1"/></linearGradient><linearGradient id="ov-cel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7A4FE0"/><stop offset="1" stop-color="#0B5FFF"/></linearGradient></defs>';
+    + '<linearGradient id="ov-pc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0B5FFF"/><stop offset="1" stop-color="#19C6C1"/></linearGradient><linearGradient id="ov-cel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7A4FE0"/><stop offset="1" stop-color="#0B5FFF"/></linearGradient>'
+    + Object.keys(MINI).map(k => `<symbol id="ovm-${k}" viewBox="0 0 24 24">${MINI[k]}</symbol>`).join('') + '</defs>';
   (document.body || document.documentElement).appendChild(d);
 }
 
@@ -64,10 +73,35 @@ const FIG = {
   iot: () => `${sombra}<rect class="c" x="22" y="20" width="52" height="36" rx="10"/><circle class="c2" cx="48" cy="38" r="11"/><circle class="a" cx="48" cy="38" r="3.5"/><path class="l" d="M60 14a10 10 0 0 1 6 6M62 9a16 16 0 0 1 9 9"/>`,
   otro: () => `${sombra}<rect class="c" x="18" y="22" width="60" height="32" rx="5"/><path class="c2" d="M18 46h60v8H18z"/><circle class="ok" cx="28" cy="34" r="2"/><path class="l" d="M38 34h30"/><path class="l" d="M42 14a9 9 0 0 1 12 0M45 18a4 4 0 0 1 6 0"/>`
 };
+/* ---------- los mismos dibujos en chico (24 × 24, para 20–24 px): silueta en currentColor, los huecos en --tc ---------- */
+const W = 'fill="currentColor"', H = 'fill="var(--tc)"', S = 'fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"';
+const MINI = {
+  domo: `<rect x="4" y="7" width="16" height="3" rx="1" ${W}/><path d="M5.5 11h13a6.5 6.5 0 0 1-13 0z" ${W}/><circle cx="12" cy="13.4" r="2.6" ${H}/>`,
+  torreta: `<rect x="5" y="5" width="14" height="3" rx="1" ${W}/><circle cx="12" cy="14" r="6" ${W}/><circle cx="12" cy="14.4" r="2.6" ${H}/>`,
+  bullet: `<rect x="2.5" y="6" width="3" height="11" rx="1" ${W}/><path d="M5.5 11.5h2" ${S}/><path d="M7.5 9.2 19 7.4v8.4l-11.5.9a1.6 1.6 0 0 1-1.5-1.6v-4.3a1.6 1.6 0 0 1 1.5-1.6z" ${W}/><rect x="19" y="8.4" width="2.6" height="6.4" rx="1" ${W}/><circle cx="16.6" cy="11.6" r="1.7" ${H}/>`,
+  ptz: `<rect x="10.5" y="2" width="3" height="3.5" ${W}/><rect x="6" y="5.5" width="12" height="4.5" rx="1.5" ${W}/><path d="M6 11.2h12a6 6 0 0 1-12 0z" ${W}/><circle cx="12" cy="13.6" r="2.4" ${H}/>`,
+  grabador: `<rect x="2.5" y="7.5" width="19" height="9" rx="1.6" ${W}/><rect x="4.6" y="11" width="7" height="2.6" rx=".6" ${H}/><circle cx="14.4" cy="12.3" r="1" ${H}/><circle cx="17" cy="12.3" r="1" ${H}/><circle cx="19.4" cy="12.3" r=".9" ${H}/>`,
+  ap: `<ellipse cx="12" cy="16" rx="9" ry="3.6" ${W}/><ellipse cx="12" cy="15.6" rx="2.6" ry="1" ${H}/><path d="M7.6 9.2a6.4 6.4 0 0 1 8.8 0M9.9 11.6a3 3 0 0 1 4.2 0" ${S}/>`,
+  switch: `<rect x="2" y="7.5" width="20" height="9" rx="1.6" ${W}/><rect x="4.2" y="10.4" width="2.8" height="3.2" rx=".5" ${H}/><rect x="8.2" y="10.4" width="2.8" height="3.2" rx=".5" ${H}/><rect x="12.2" y="10.4" width="2.8" height="3.2" rx=".5" ${H}/><rect x="16.2" y="10.4" width="2.8" height="3.2" rx=".5" ${H}/>`,
+  router: `<path d="M7 13 5.4 4.6M17 13l1.6-8.4" ${S}/><rect x="2.5" y="12.5" width="19" height="7" rx="1.8" ${W}/><circle cx="6.5" cy="16" r="1.1" ${H}/><circle cx="9.8" cy="16" r="1.1" ${H}/><rect x="13.4" y="14.9" width="2.4" height="2.2" ${H}/><rect x="16.8" y="14.9" width="2.4" height="2.2" ${H}/>`,
+  impresora: `<rect x="7" y="3" width="10" height="5" ${W}/><rect x="3" y="8.6" width="18" height="8.4" rx="1.6" ${W}/><rect x="6.5" y="13.6" width="11" height="2" ${H}/><rect x="7.5" y="15.4" width="9" height="5.6" ${W}/><circle cx="18" cy="11" r=".9" ${H}/>`,
+  nas: `<rect x="6" y="2.5" width="12" height="19" rx="1.6" ${W}/><rect x="8.2" y="5" width="7.6" height="5" rx=".6" ${H}/><rect x="8.2" y="11.4" width="7.6" height="5" rx=".6" ${H}/><circle cx="12" cy="19" r=".9" ${H}/>`,
+  pc: `<rect x="2.5" y="4" width="19" height="12.5" rx="1.4" ${W}/><rect x="4.4" y="5.9" width="15.2" height="8.7" rx=".4" ${H}/><path d="M9.6 16.5h4.8l.8 3.2H8.8z" ${W}/><rect x="7.4" y="19.4" width="9.2" height="1.6" rx=".8" ${W}/>`,
+  movil: `<rect x="7" y="2" width="10" height="20" rx="2.2" ${W}/><rect x="8.5" y="4.6" width="7" height="13.6" rx=".6" ${H}/><rect x="10.6" y="2.9" width="2.8" height=".9" rx=".45" ${H}/>`,
+  iot: `<rect x="5" y="7.5" width="14" height="12" rx="3.6" ${W}/><circle cx="12" cy="13.5" r="3" ${H}/><circle cx="12" cy="13.5" r="1.2" ${W}/><path d="M16.4 3.6a5 5 0 0 1 3.2 3.2" ${S}/>`,
+  otro: `<rect x="3.5" y="7" width="17" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="7.4" cy="12" r="1.3" fill="currentColor"/><path d="M10.6 12h6.6" ${S}/>`
+};
+// el color de cada tipo: los hilos de la fibra (TIA-598); sobre amarillo y rosa la silueta va oscura
+const TIPOC = { camara: '#0B5FFF', grabador: '#7A4FE0', ap: '#19C6C1', switch: '#18A957', router: '#FF7A1A', impresora: '#8A5A3C', nas: '#8D979F', pc: '#2B3036', movil: '#F58FB6', iot: '#F7C600', otro: '#8D979F' };
+const tipoV = e => e.tipoV || (e.tipo === 'camara' && /grabador|recorder|\b[NDX]VR|HCVR|\bDS-[79]\d{3}/i.test([e.modelo, e.nombre, e.web].join(' ')) ? 'grabador' : e.tipo) || 'otro';
+function mini(e) {
+  estilos(); const ti = TIPOC[tipoV(e)] ? tipoV(e) : 'otro', k = ti === 'camara' ? forma(e) : ti, osc = ti === 'iot' || ti === 'movil';
+  return `<span class="ov-t ${ti}${e.yo ? ' yo' : ''}" style="--tc:${TIPOC[ti]}${osc ? ';--tg:#14171A' : ''}" role="img" aria-label="${esc(tr(nombreForma[k] || 'Equipo'))}"><svg viewBox="0 0 24 24"><use href="#ovm-${k}"/></svg></span>`;
+}
 function figura(e, tipo) {
-  estilos(); tipo = tipo || e.tipoV || e.tipo || 'otro';
+  estilos(); tipo = tipo || tipoV(e);
   let k = tipo === 'camara' ? forma(e) : tipo === 'grabador' || tipo === 'nas' || tipo === 'ap' || tipo === 'switch' || tipo === 'router' || tipo === 'impresora' || tipo === 'pc' || tipo === 'movil' || tipo === 'iot' ? tipo : 'otro';
-  return `<svg class="ov-fig" viewBox="0 0 96 72" role="img" aria-label="${esc(nombreForma[k])}">${FIG[k]()}</svg>`;
+  return `<svg class="ov-fig" viewBox="0 0 96 72" role="img" aria-label="${esc(tr(nombreForma[k]))}">${FIG[k]()}</svg>`;
 }
 const nombreForma = { domo: 'Cámara domo', torreta: 'Cámara torreta', bullet: 'Cámara bullet', ptz: 'Cámara PTZ', grabador: 'Grabador', ap: 'Access point de techo', switch: 'Switch', router: 'Router', impresora: 'Impresora', nas: 'Almacenamiento', pc: 'Computadora', movil: 'Celular', iot: 'Equipo IoT', otro: 'Equipo' };
 
@@ -85,18 +119,21 @@ function marca(e) {
   return { t: k ? DISP[k] || k.replace(/(^|\s)\w/g, c => c.toUpperCase()) : n.split(/\s+/).slice(0, 2).join(' '), c: k ? MARCAS[k] : null };
 }
 const DISP = { 'tp-link': 'TP-Link', hpe: 'HPE', hp: 'HP', hewlett: 'HP', zte: 'ZTE', 'd-link': 'D-Link', qnap: 'QNAP', ezviz: 'EZVIZ', zkteco: 'ZKTeco', mikrotik: 'MikroTik', routerboard: 'MikroTik', 'esta compu': 'Esta compu', 'raspberry pi': 'Raspberry Pi' };
-const htmlMarca = e => { const m = marca(e); return m ? `<span class="ov-marca" style="${m.c ? `--mc:${m.c[0]};--mcd:${m.c[1]}` : ''}">${esc(m.t)}</span>` : ''; };
+const htmlMarca = e => { const m = marca(e); return m ? `<span class="ov-marca" style="${m.c ? `--mc:${m.c[0]};--mcd:${m.c[1]}` : ''}">${esc(m.t === 'Esta compu' ? tr(m.t) : m.t)}</span>` : ''; };
 
 /* ---------- los servicios, como fichas ---------- */
 const SERV = [[[80, 8080, 9000, 5000], 'HTTP'], [[443, 8443, 5001], 'HTTPS'], [[554], 'RTSP'], [[22], 'SSH'], [[3389], 'RDP'], [[445, 139], 'SMB'], [[8000], 'SDK Hikvision'], [[37777], 'SDK Dahua'], [[8291], 'Winbox'],
   [[9100, 631], 'Impresión'], [[1883], 'MQTT'], [[23], 'Telnet', 1], [[21], 'FTP', 1], [[5900], 'VNC', 1], [[7547], 'TR-069', 1]];
 function chips(e) {
   const P = e.puertos || [], out = [];
-  for (const [ps, t, ojo] of SERV) if (ps.some(p => P.includes(p))) out.push({ t, ojo: !!ojo });
+  for (const [ps, t, ojo] of SERV) if (ps.some(p => P.includes(p))) out.push({ t: tr(t), ojo: !!ojo });
   if ((e.fuentes || []).includes('onvif')) out.splice(Math.min(out.length, 3), 0, { t: 'ONVIF' });
   if (e.snmp) out.push({ t: 'SNMP' });
   return out;
 }
+// el nombre corto del servicio de un puerto (para la ficha: «RTSP 554»)
+const servicio = p => { for (const [ps, t] of SERV) if (ps.includes(p)) return p === 631 ? 'IPP' : p === 139 ? 'NetBIOS' : tr(t); return ''; };
+const inseguroP = p => SERV.some(([ps, , ojo]) => ojo && ps.includes(p));
 const htmlChips = (e, max = 6) => { const c = chips(e); return c.slice(0, max).map(x => `<span class="ov-chip${x.ojo ? ' ojo' : ''}">${esc(x.t)}</span>`).join('') + (c.length > max ? `<span class="ov-chip mas">+${c.length - max}</span>` : ''); };
 
 /* ---------- colores de las VLAN: los hilos de la fibra (TIA-598), sin el blanco ni el negro ---------- */
@@ -117,7 +154,7 @@ function frente(d, op = {}) {
   const led = (x, y, c, on, t) => `<rect class="led${on ? ' on' : ''}" x="${x}" y="${y}" width="5" height="2.6" rx="1" fill="${on ? c : '#3A4148'}"><title>${esc(t)}</title></rect>`;
   const unaBoca = (p, x, y, abajo, sfp) => {
     const w = sfp ? SW : W, h = sfp ? SH : H, arr = p.estado === 'arriba', eqs = (Object.keys(p.macs || {})).map(m => op.equipos && op.equipos.get(m)).filter(Boolean);
-    const en = !filtro || p.pvid === filtro || (p.tag || []).includes(filtro), tit = [`Boca ${p.n} · ${p.nombre}`, p.alias, arr ? `Conectada a ${p.vel >= 1000 ? p.vel / 1000 + ' Gb/s' : p.vel + ' Mb/s'}` : p.estado === 'apagado' ? 'Apagada por el administrador' : 'Sin cable o sin equipo', p.pvid ? 'VLAN ' + p.pvid : '', (p.tag || []).length ? 'Etiquetadas: ' + p.tag.join(', ') : '', p.poe === 'da' ? 'Dando PoE' : '', p.vecino ? `${p.vecino.por}: ${p.vecino.nombre}` : '', eqs.length ? eqs.map(e => e.nombre || e.modelo || e.ip).join(', ') : ''].filter(Boolean).join('\n');
+    const en = !filtro || p.pvid === filtro || (p.tag || []).includes(filtro), tit = [tr('Boca {n}', { n: p.n }) + ' · ' + p.nombre, p.alias, arr ? tr('Conectada a {v}', { v: p.vel >= 1000 ? p.vel / 1000 + ' Gb/s' : p.vel + ' Mb/s' }) : p.estado === 'apagado' ? tr('Apagada por el administrador') : tr('Sin cable o sin equipo'), p.pvid ? 'VLAN ' + p.pvid : '', (p.tag || []).length ? tr('Etiquetadas: {l}', { l: p.tag.join(', ') }) : '', p.poe === 'da' ? tr('Dando PoE') : '', p.vecino ? `${p.vecino.por}: ${p.vecino.nombre}` : '', eqs.length ? eqs.map(e => e.nombre || e.modelo || e.ip).join(', ') : ''].filter(Boolean).join('\n');
     let g = `<g class="boca${p.estado === 'apagado' ? ' apag' : ''}${sel === p.n ? ' sel' : ''}${en ? ' en' : ''}" data-n="${p.n}" tabindex="0" role="button" aria-label="${esc(tit.replace(/\n/g, '. '))}"><title>${esc(tit)}</title>`;
     // el cable: del color de la VLAN, sale para arriba (fila de arriba) o para abajo
     if (arr && (eqs.length || p.vecino || Object.keys(p.macs || {}).length)) {
@@ -127,15 +164,15 @@ function frente(d, op = {}) {
     if (sfp) g += `<rect class="hueco" x="${x}" y="${y}" width="${w}" height="${h}" rx="1.5" fill="#0B0E11" stroke="#59626A" stroke-width="1"/><rect x="${x + 3}" y="${y + 4}" width="${w - 6}" height="${h - 8}" rx="1" fill="#22282E"/>`;
     else g += `<rect class="hueco" x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="#0B0E11" stroke="#59626A" stroke-width="1"/><rect x="${x + w / 2 - 4}" y="${abajo ? y : y + h - 4}" width="8" height="4" fill="#1E2328"/><rect x="${x + 5}" y="${abajo ? y + h - 6 : y + 3}" width="${w - 10}" height="2" fill="#B08D3A" opacity=".55"/>`;
     const ly = abajo ? y + h + 1.6 : y - 4.4;
-    g += led(x + 1, ly, arr && p.vel < 1000 ? '#F7A600' : '#3ADB86', arr, arr ? 'Enlace' : 'Sin enlace');
-    if (!sfp) g += led(x + w - 6, ly, p.poe === 'falla' ? '#FF6467' : '#F7C600', p.poe === 'da' || p.poe === 'falla', p.poe === 'da' ? 'PoE' : p.poe === 'falla' ? 'Falla de PoE' : 'Sin PoE');
+    g += led(x + 1, ly, arr && p.vel < 1000 ? '#F7A600' : '#3ADB86', arr, arr ? tr('Enlace') : tr('Sin enlace'));
+    if (!sfp) g += led(x + w - 6, ly, p.poe === 'falla' ? '#FF6467' : '#F7C600', p.poe === 'da' || p.poe === 'falla', p.poe === 'da' ? 'PoE' : p.poe === 'falla' ? tr('Falla de PoE') : tr('Sin PoE'));
     // la VLAN: una raya del color; las troncales, rayada con las que pasan
     const vy = abajo ? y - 5.5 : y + h + 2.5, tags = (p.tag || []);
     g += tags.length ? `<g class="vl">${[p.pvid, ...tags].filter((v, i, a) => v && a.indexOf(v) === i).slice(0, 6).map((v, i, a) => `<rect x="${x + i * w / a.length}" y="${vy}" width="${w / a.length}" height="3" fill="${col(v)}"/>`).join('')}</g>` : p.pvid ? `<rect class="vl" x="${x}" y="${vy}" width="${w}" height="3" rx="1" fill="${col(p.pvid)}"/>` : '';
     g += `<text x="${x + w / 2}" y="${abajo ? y + h + 30 : y - 20}" text-anchor="middle">${p.n}</text>`;
     return g + '</g>';
   };
-  let s = `<svg class="ov-sw${filtro ? ' filtro' : ''}" viewBox="0 0 ${ancho} ${alto}" role="group" aria-label="Frente de ${esc(d.nombre || d.ip)}">`;
+  let s = `<svg class="ov-sw${filtro ? ' filtro' : ''}" viewBox="0 0 ${ancho} ${alto}" role="group" aria-label="${esc(tr('Frente de {x}', { x: d.nombre || d.ip }))}">`;
   s += `<rect x="0" y="8" width="8" height="${alto - 16}" rx="2" fill="#2B3036"/><rect x="${ancho - 8}" y="8" width="8" height="${alto - 16}" rx="2" fill="#2B3036"/><circle cx="4" cy="16" r="1.8" fill="#14171A"/><circle cx="${ancho - 4}" cy="16" r="1.8" fill="#14171A"/><circle cx="4" cy="${alto - 16}" r="1.8" fill="#14171A"/><circle cx="${ancho - 4}" cy="${alto - 16}" r="1.8" fill="#14171A"/>`;
   s += `<rect x="8" y="2" width="${ancho - 16}" height="${alto - 4}" rx="3" fill="#1E2328" stroke="#2E343A"/><rect x="8" y="2" width="${ancho - 16}" height="3" rx="1.5" fill="#2E343A"/>`;
   s += `<text class="tit" x="18" y="${alto / 2 - 4}">${esc((d.nombre || d.ip).slice(0, 12))}</text><text class="sub" x="18" y="${alto / 2 + 8}">${esc((d.modelo || d.marca || '').slice(0, 14))}</text><circle cx="22" cy="${alto / 2 + 20}" r="2.2" fill="#3ADB86"/><text class="sub" x="28" y="${alto / 2 + 23}">${esc(d.ip)}</text>`;
@@ -144,6 +181,6 @@ function frente(d, op = {}) {
   return s + '</svg>';
 }
 
-const API = { figura, forma, marca, htmlMarca, chips, htmlChips, colorVLAN, frente, estilos, nombreForma };
+const API = { figura, forma, marca, htmlMarca, chips, htmlChips, colorVLAN, frente, estilos, nombreForma, mini, tipoV, TIPOC, servicio, inseguroP };
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else raiz.OndiVisual = API;
 })(typeof self !== 'undefined' ? self : this);

@@ -1,0 +1,399 @@
+9il88j|Other
+2rlcjp|Not responding
+9a52o9|New
+3l3oji|Was {ip}
+5u58oz|Duplicate IP
+33j0po|Other network
+39n4az|Not activated
+2mngu1|Sends the password unencrypted: turn that service off on the device
+87xnuu|This computer is not connected to any network.
+ctwy6n|Wired
+1f8c95|This computer is {ip} · mask {m} (/{p}) · adapter {placa}
+bh4lyg|The whole network is {e}: the part where this computer is gets scanned.
+6gd6uf|Whole network ({n} addresses)
+11z1uk|All
+bzn6sm|A new version of Ondi Scanner is available: {v}. You have {a}.
+1eo8fk|Ondi web is connected now.
+7lwrt1|Ondi web hasn’t connected yet.
+8zpv6r|All
+6o26nl|Compared with the scan from {f} at «{l}».
+30jlki|Compared with the scan from {f}.
+4sm1mf|No changes since the scan from {f} at «{l}».
+63bctv|No changes since the scan from {f}.
+9fz177|Want to be alerted only when something goes down?
+5dmhr1|Ondi watches it all day
+8crz3z|Searching…
+1ua539|{n} of {m}
+cxchgj|Scanning {h} of {n} addresses… {v} responding
+ayf4io|Looking for cameras and devices that announce themselves…
+6oo1lf|{n} announced themselves
+9ltq7k|Stop
+8kyx98|Scan
+bw1yhc|{ip} is not in the list.
+b0tme4|Ping it
+2tq3sf|Nothing matches that filter.
+7206un|the router’s ARP table (SNMP)
+dozmwz|Duplicate IP.
+8rtt78|Another device has {ip}. They collide and one of them stops working: change the IP of one of them.
+bsjca0|It’s on another network.
+4ju18g|It has {ip} and this computer is not on that network. To reach it, change its IP with the vendor’s tool{h} or put this computer on that network.
+a64e2t|Not activated.
+6rhxom|This Hikvision camera has no password yet: activate it from SADP or from its web page before leaving it on the network.
+7nd09l|Not responding anymore.
+7z6qor|It was in the scan from {f}.
+441k8s|Close
+fxrur5|Has a web page
+22pauf|Type
+87a5sj|Manufacturer
+9c9s4j|Unknown
+9ueyg3|Model
+8cpkng|Serial number
+ay6pas|Firmware
+586ie6|Previous IP
+eozvbx|Server
+4hganp|Services
+duy78t|Found via
+781qvb|Note at «{l}»
+1g4mk0|Note
+dmqeho|E.g. gate camera, replaced in March
+6nx4a0|Save note
+d61l9q|Open web page
+35tzb3|Opens the video in the computer’s player (VLC, for example)
+92ki5i|Watch video (RTSP)
+4b30vc|Remote desktop
+dk1eh2|Copy IP
+6ud0dw|Copy MAC
+4jnqq0|Needs Wake-on-LAN enabled on the network card
+627w6a|Wake up
+9xsqlr|Show on the switch
+9bkvyq|<b>Port {n} · {p}</b> on <b>{sw}</b>
+9p73cs|Port unknown
+43cidj|Its web page
+bmysid|{n} devices in {s} s
+3bxz66|cameras and devices that announce themselves
+byud98|Scan stopped.
+cmtw3z|Name
+9uh50c|Web page
+ajn8v7|Response (ms)
+7fynj2|Status
+3pg878|Port
+7oumvy|Up to 64 devices at a time
+9cuhvx|Stop ping
+4vnuuf|Continuous ping
+22ddgj|Stop pinging {ip}
+bykcgj|Continuous ping to {ip}
+4ltqqy|no reply
+5vxezl|Ping
+czqw1o|Stop all
+1bztkw|Min {a} · avg {b} · max {c} · lost {p} of {n} ({q} %)
+9u1b81|Waiting for the first reply…
+czi4qa|The note could not be saved
+24vci6|Note saved
+6trtth|Note deleted
+d0j1l0|It opens in the computer’s video player (if it has one, such as VLC).
+3j9nvc|Copied: {x}
+a1u5yd|Wake-up signal sent to {m}
+9shew9|Could not send
+9v84ou|No site
+6enqd4|Save this network as a site…
+2kozw4|Rename or delete this site…
+7ktyfs|Site «{l}»
+4eiv47|Save this network as a site
+78xz9i|First enter this site’s network
+55oioj|Site saved: {l}
+bh80k4|Sure? Its notes will be deleted. Tap again
+a9au6a|Delete this site
+25gham|Site deleted
+dlpdng|The file is too large
+7eicf5|No IP addresses found in that file
+250crb|Imported {n} addresses, {c} with a comment. Tap Scan.
+4ut577|Imported {n} addresses. Tap Scan.
+799w76|Copied {n} IPs
+2lmv5n|Could not copy
+76535n|Change
+dla070|Choose image
+9yvrek|That image could not be opened
+5vr2h1|Scan a network first
+6cyxqf|The report opened in another window: save it as PDF there
+928lbm|The report opened in the browser: save it as PDF there
+8ufhfr|Ondi opened: sign in, enter the «Ondi web» code if asked and tap «Import from Ondi Scanner»
+3us0kb|Done: we won’t notify you about new versions anymore.
+75ld09|just now
+2mba65|{n} min ago
+3bl10i|over an hour ago
+3ww7dn|The phone used it {h}.
+a499yu|No phone has connected yet.
+c77gxv|It turns off by itself after 30 minutes without use.
+7hgyet|Other addresses of this computer: {l}
+cu91b1|That didn’t work. Try again.
+c2qhvs|Ondi Scanner has closed
+3uz2af|You can close this tab.
+72o23y|Last scan: {x}
+2yeise|There is a saved key for «{l}»:
+35v1w1|There is a saved key:
+9h1o1t|The saved key was deleted
+bf2j7n|Reading {ip}: ports, VLANs, MAC table and neighbors…
+8dnt82|Querying SNMP: {h} of {n} · {c} replied
+8yuoa0|Read switches
+732sxy|No device replied to SNMP. Check the community (or the user and keys), that SNMP is enabled on the device and that it accepts queries from this computer.
+1ctrbf|Done: {s} switch(es), {r} router(s) and {v} VLANs.
+4whj0c|{n} could not be read.
+1gz75x|{n} replied to SNMP · {l} fully read
+96a86x|Listening… {n} s
+d2bw3f|Listening…
+6yy2ww|Error
+1no9y3|The switch replied: {n}
+8jnn8d|No announcement arrived within a minute: the switch has neither LLDP nor CDP enabled, or it is unmanaged. Try SNMP.
+9gs7tf|Listen to the switch
+3dgduk|port {b}
+2sy73f|via {x}
+2ixdra|{n} days
+50w125|The VLANs and ports of every switch
+9dw7hj|With the SNMP community (or the v3 user) of the switch and the router, Ondi Scanner shows the VLAN and port of every device, the front panel of each switch and the other networks to scan. Read-only: it changes nothing.
+9rjfx8|Read switches and VLANs
+dfmma7|This computer is on {x}
+bn8c0i|The router has another network
+8l7fap|The router has {n} more networks
+abapmw|They are scanned through the router, from this computer: MAC and manufacturer come from the router’s ARP table.
+88q7eo|Scan that network
+8s4uf1|Scan those networks
+2vnel3|Ports
+b6wzul|{a} of {n} connected
+4q4n7o|{n} supplying power
+7gohaw|{a} of {b} W
+7h9mdd|Uptime
+9w1uub|Tap a port to see what is plugged in.
+908cwb|gateway {ip}
+66kfaf|{n} devices in its ARP table
+pw70w4|Also replied to SNMP:
+bm6fd9|VLAN unknown
+9iwpl2|Connected at {v}
+dzb3c6|Disabled by the administrator
+apgmhs|No cable or no device
+7675be|Port {n}
+1azfv9|VLAN {n} untagged
+8ylgdi|Tagged: {l}
+5arbbl|Supplying PoE
+c9y7jd|PoE fault
+1iqf0c|Part of {x}
+3oacwe|on the other side is {x}
+908e43|This is a link between network devices: what goes through here is not plugged in here.
+8t76ni|Plus {n} MACs that are not in the scan:
+c1n02n|{n} MACs that are not in the scan:
+3hhpuc|The switch has not learned any device on this port.
+bcv2p7|Scanning {l} through the router
+cmk16v|Switch IP
+709h34|Description
+8zrfyv|Speed (Mb/s)
+awlbmi|Tagged
+p1ecwd|Neighbor
+cusa6q|Devices (IP · name · MAC)
+ccztxo|Connected
+bj5opr|No cable
+10q9cv|Disabled
+94neld|Supplying power
+bl2i2d|No PoE device
+axf8pv|Off
+7ly7kv|Fault
+154caj|Language
+d8t692|Device
+443e4e|Link
+chwnlz|No link
+3ler9k|No PoE
+b21ysx|Front of {x}
+7a916q|Camera or recorder
+60ntu2|Router
+7vior1|Access point
+3ev02b|Switch
+764xh3|Printer
+4iq5ga|Computer
+7tvpf7|Storage (NAS)
+9bsoh6|IoT device
+6qyx3h|Phone or laptop
+1mwn16|Cameras
+95qgaq|Routers
+7o9mr4|Access points
+4i1c10|Switches
+37nii9|Printers
+933kfv|Computers
+9aaidc|IoT
+9tethf|Phones
+9j2ee4|Others
+43vcag|New
+6vqefw|IP changed
+5co0os|Not responding
+dkanh7|On another network
+5un2o2|Telnet or FTP open
+dqfc1x|Dome camera
+6silkv|Turret camera
+8z6by7|Bullet camera
+a37wwn|PTZ camera
+ccdqck|Recorder
+bpeqpq|Ceiling access point
+e09qrx|Storage
+3caytm|Phone
+6lso69|Printing
+3qo8sm|This computer
+5aku3o|version
+3i9bg1|Close Ondi Scanner
+97valu|Connect to Ondi web
+8f86rx|In Ondi, under <em>Integrations → Network scan</em> or <em>Heat map</em>, enter this code. Ondi will then use this program to scan networks and measure Wi-Fi while you walk.
+7wmcaj|Use from your phone
+4m2r3e|Control this scanner from an iPhone or Android phone connected to the same Wi-Fi. Nothing to install on the phone.
+n3hjdi|Turn on
+2ulsot|If Windows or the Mac asks whether this program may receive connections, tap <em>Allow</em> (private networks only).
+7efpb9|Scan the code with the phone’s camera. Or open <b class="mono" id="celurl"></b> in the phone’s browser and enter this code:
+4s20t4|Turn off
+d03ctk|Download it
+54pf04|Don’t notify me again
+bs2z94|Close the notice
+2xxhor|Site
+84lxry|Network to scan
+18xuho|This computer’s networks
+b10z4e|Detect services
+3m57qj|Finds Hikvision, Dahua and ONVIF cameras even if their IP belongs to another network
+8icz5f|Find cameras
+8v2l0l|Reads the switches and the router over SNMP: VLANs, which port each device is on and the other networks
+e0va4d|Switches and VLANs
+cyon4u|Import a list of IPs (TXT or CSV, with comments)
+70bn7n|Import a list of IPs
+7sm017|A site is a customer or a location with its network. When you scan it again, Ondi Scanner tells you which devices are new, which changed IP and which are missing. Each device’s notes are saved in the site.
+ccyk64|E.g. Head office · Customer X
+27t6p9|Site name
+8t3hhf|Save
+a8qlz7|Ondi Scanner asks the switches and the router over SNMP which VLAN each port is in, which device is plugged into each one and what other networks there are. <span class="muted">Read-only: it never changes anything on the devices. The key never leaves this computer.</span>
+4t25xc|SNMP version
+12lst8|Use it
+ddydy5|Forget
+3umwtw|Community
+3gnxm1|User
+660ijc|Authentication
+4hlco1|None
+a5qixh|Key
+cjkhqz|Encryption
+dcyepz|None
+ckvmyq|Encryption key
+5ysmto|Devices
+d6w6ry|The scanned ones (or the IP of the switch and the router)
+dp2uqg|Remember on this computer (encrypted)
+yzlr6f|Which port am I on?
+b4pgcq|Ondi Scanner listens for the announcement the switch sends through this computer’s port (LLDP or CDP): it takes up to a minute.
+wzkq09|Filter by type
+927yr2|How to view the devices
+ci2f6h|List
+alqruh|Icons
+b7q27s|Network
+3xl4at|Search: IP, name, brand, MAC, VLAN, service…
+3q1liy|Search all fields
+73jav2|Copies the IPs in the list (with your current filter)
+c3z17h|Copy IPs
+2o2hi7|Download the list as CSV (Excel)
+804vxd|Download list
+51brv9|Report for the customer
+3z5ggq|PDF report
+6au3mv|Sends this list to Ondi, to monitor these devices all day
+3gixkg|Send to Ondi
+5ymaxf|Type
+c3vt36|Brand
+ycy8py|VLAN · port
+60goar|Response
+a8cs77|Every device on the network, in seconds
+62gjpu|Cameras, recorders, routers, access points, printers and computers: with their IP, name, manufacturer, MAC and services. Free and nothing to install.
+681yij|Scan my network
+1uy10t|<b>A camera went down at 3 a.m.?</b> Ondi watches these devices all day, alerts you right away and shows you the site in a 3D model.
+yicump|Try Ondi
+4n6e0p|A page ready to save as PDF, with your logo, the summary, what changed and the list of devices.
+6humrb|Customer or site
+dk8s3k|E.g. Head office
+9naj03|Your company
+dpba4g|E.g. Southern Installations
+bvgiw4|Contact
+5tjbys|Phone, email or website
+78f7z0|Logo
+3081x9|Remove
+dqlnch|Build the report
+bzgeov|Your company, contact and logo are saved on this computer for next time.
+apjyua|That code is not right. Check the one shown on the computer.
+5q2rv2|Enter the 6-digit code shown on the computer under «Use from your phone».
+ayxpue|6-digit code
+6fqq5q|Enter
+rpjqav|The easiest way is to scan the computer’s QR code with the phone’s camera.
+2f0zkz|This report has expired. Build it again from Ondi Scanner.
+cqc5fb|Network survey
+8a7wuf|Save as PDF or print
+6oimx6|network %s
+394m3f|devices responding
+1rvdyd|<b>Duplicate IP:</b> %s. Two devices with the same address collide and one of them stops working.
+adq3ri|<b>%d Hikvision camera(s) not activated:</b> they have no password yet. They must be activated before being left on the network.
+2cto1r|<b>%d device(s) with an IP from another network:</b> they are connected but cannot be used until their IP is changed.
+bzszdr|No changes since the survey from %s.
+dr2om5|Since the survey from %s: <b>%d new</b>, <b>%d changed IP</b> and <b>%d no longer responding</b>.
+ii7m2t|<b>%d device(s) with Telnet or FTP open:</b> %s. They send the password unencrypted: anyone on the network can read it. Turn that service off on the device.
+2rdsuf|To review
+aiofr3|Brand and model
+7wrg6b|Was %s
+8hnu8r|Devices (%d)
+58kznt|No longer responding (%d)
+3i032p|Made with <b>Ondi Scanner</b>, Ondi’s free network scanner
+8e2he7|Want to be alerted when a device goes down? <b>Ondi</b> watches them all day.
+echz2s|%d devices
+b1v3nu|Speed
+awiqir|Plugged in
+92obk9|tagged %s
+1dt7qs|Gateway
+8ljov7|Interface
+6wayfx|Cameras and recorders
+d3jpm1|Computers
+7eu06t|Yes
+7qc4as|Telnet open
+6w6etn|FTP open
+673wne|test
+9fcjd5|cannot understand «{x}»
+cgvndr|«{x}» is too large: up to 4096 addresses
+b5mlaq|«{x}»: up to 4096 addresses
+75hapb|up to 4096 addresses at a time
+c6hhsy|enter a network, for example 192.168.1.0/24
+9951pj|Invalid MAC
+5twr72|Invalid IP
+bl4uta|Error {x}
+dbzmsf|Could not open port {x}: another program is using it.
+9tc756|On the Mac, listening to the switch needs packet-capture permission (the one Wireshark sets up when installing «ChmodBPF»). Without it, reading the switches over SNMP is enough.
+2bdvq1|On Linux, listening to the switch needs capture permission. Open a terminal and type: sudo setcap cap_net_raw+ep "{x}" (only once). Without it, reading the switches over SNMP is enough.
+ccwy7a|On Windows you cannot listen to the switch without installing a capture program (Npcap), and Ondi Scanner installs nothing. Reading the switches over SNMP is enough: it tells you the same and more.
+8a5k39|Could not listen: {x}
+6n34fq|Could not find this computer’s network adapter.
+7kxxx3|Already listening.
+9h71zh|Enter a name of up to 80 characters.
+96laxp|unknown action
+8qxewf|The request was not understood.
+5vwyhj|The logo is too heavy: use one under 500 KB.
+f8m5p7|The logo must be a PNG, JPG or WEBP image.
+3moclr|Name or contact too long.
+cc4fd7|invalid request
+6dyy1z|There is no SNMP key saved on this computer for this site.
+b1ga93|Scan the network first, or type the IP of the switch or the router.
+b8fr5j|Could not save the key: {x}
+8hsm69|the SNMP community is missing
+3a2qj6|the SNMPv3 user is missing
+tw2ya6|unknown SNMPv3 authentication
+8hqhh1|SNMPv3 keys have at least 8 characters
+bymszv|SNMPv3 encryption needs authentication and is DES or AES
+6rbgz6|unknown SNMP version
+aeec2m|SNMPv3: the device’s clock does not match
+2oblmv|the device replied with error {x}
+bvm4bx|SNMPv3: invalid encrypted reply
+bv1sjv|SNMPv3: invalid signature
+4g2d3c|SNMPv3: the reply does not have the device’s signature
+5cs3zh|SNMPv3: the device encrypts and there is no encryption key
+69393q|the encryption key (or type, DES/AES) is not the device’s
+6hgyz6|SNMPv3: the device rejected the request
+4xufsj|SNMPv3: the reply was not signed
+2xx1a3|the device does not accept that security level (try another combination of authentication and encryption)
+4aw8is|the device does not know that SNMPv3 user
+cznghp|the device does not recognize its own engine ID
+4qfy01|the authentication key (or type, MD5/SHA) is not the device’s
+7ewxu2|BER too short
+55i4ns|BER: invalid length
+2co0th|BER truncated
+9oi5n8|no reply
+15b3d5|not authorized

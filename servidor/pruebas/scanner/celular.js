@@ -3,7 +3,7 @@
 const { chromium, devices } = require('playwright'); const { spawn } = require('child_process');
 const R = []; const ok = (n, c, d = '') => { R.push(c); console.log((c ? 'PASA ' : 'FALLA') + ' ' + n + (d ? ' · ' + d : '')); };
 (async () => {
-  const BIN = require('os').tmpdir() + '/ondi-scanner-prueba'; require('child_process').execSync('go build -o ' + BIN + ' .', { cwd: __dirname + '/../../../ondi/scanner/src' }); const pr = spawn(BIN, [], { env: { ...process.env, DISPLAY: '', BROWSER: 'true' } }); await new Promise(r => setTimeout(r, 800));
+  const BIN = require('os').tmpdir() + '/ondi-scanner-prueba'; require('child_process').execSync('go build -o ' + BIN + ' .', { cwd: __dirname + '/../../../ondi/scanner/src' }); const home = require('fs').mkdtempSync(require('os').tmpdir() + '/ondi-scanner-home-'); require('fs').mkdirSync(home + '/.config/OndiScanner', { recursive: true }); require('fs').writeFileSync(home + '/.config/OndiScanner/idioma.txt', 'es'); const pr = spawn(BIN, [], { env: { ...process.env, HOME: home, XDG_CONFIG_HOME: home + '/.config', DISPLAY: '', BROWSER: 'true' } }); await new Promise(r => setTimeout(r, 800));
   const b = await chromium.launch(); const errs = [];
   const pc = await b.newPage({ viewport: { width: 1280, height: 820 } }); pc.on('pageerror', e => errs.push('pc ' + e.message));
   await pc.goto('http://127.0.0.1:47800/'); await pc.waitForTimeout(600);

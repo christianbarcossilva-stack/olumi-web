@@ -5,6 +5,7 @@ const R = []; const ok = (n, c, d = '') => { R.push(c); console.log((c ? 'PASA '
 (async () => {
   const T = fs.mkdtempSync(require('os').tmpdir() + '/ondi-scanner-capturas-');
   const home = fs.mkdtempSync(require('os').tmpdir() + '/ondi-scanner-home-'); const env = { ...process.env, HOME: home, XDG_CONFIG_HOME: home + '/.config' };
+  fs.mkdirSync(home + '/.config/OndiScanner', { recursive: true }); fs.writeFileSync(home + '/.config/OndiScanner/idioma.txt', 'es');   // 1.6.1: sin la bienvenida de idiomas
   const BIN = require('os').tmpdir() + '/ondi-scanner-prueba'; require('child_process').execSync('go build -o ' + BIN + ' .', { cwd: __dirname + '/../../../ondi/scanner/src' });
   const pr = spawn(BIN, ['--sin-avisos'], { env }); const fa = spawn('python3', [__dirname + '/camaras-falsas.py', '300']); await new Promise(r => setTimeout(r, 900));
   const b = await chromium.launch(); const errs = [];

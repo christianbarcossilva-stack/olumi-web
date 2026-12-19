@@ -1,0 +1,399 @@
+9il88j|其他
+2rlcjp|无响应
+9a52o9|新
+3l3oji|原 {ip}
+5u58oz|IP 冲突
+33j0po|其他网段
+39n4az|未激活
+2mngu1|以明文发送密码：请在设备上关闭该服务
+87xnuu|本机未连接任何网络。
+ctwy6n|有线
+1f8c95|本机为 {ip} · 掩码 {m} (/{p}) · 网卡 {placa}
+bh4lyg|整个网络是 {e}：只扫描本机所在的那一段。
+6gd6uf|整个网络（{n} 个地址）
+11z1uk|全部
+bzn6sm|Ondi Scanner 有新版本：{v}。您当前是 {a}。
+1eo8fk|Ondi web 已连接。
+7lwrt1|Ondi web 尚未连接。
+8zpv6r|全部
+6o26nl|与 {f} 在「{l}」的扫描相比。
+30jlki|与 {f} 的扫描相比。
+4sm1mf|自 {f} 在「{l}」的扫描以来没有变化。
+63bctv|自 {f} 的扫描以来没有变化。
+9fz177|想只在设备掉线时收到通知？
+5dmhr1|Ondi 全天候监控
+8crz3z|正在搜索…
+1ua539|{n} / {m}
+cxchgj|正在扫描 {h} / {n} 个地址… {v} 个有响应
+ayf4io|正在查找会主动广播的摄像机和设备…
+6oo1lf|{n} 个主动广播
+9ltq7k|停止
+8kyx98|扫描
+bw1yhc|{ip} 不在列表中。
+b0tme4|Ping 一下
+2tq3sf|没有符合筛选的设备。
+7206un|路由器的 ARP 表（SNMP）
+dozmwz|IP 冲突。
+8rtt78|另一台设备也是 {ip}。两者冲突，其中一台会停止工作：请修改其中一台的 IP。
+bsjca0|在其他网段。
+4ju18g|它的 IP 是 {ip}，而本机不在该网段。要访问它，请用厂商工具{h}修改其 IP，或把本机接入该网段。
+a64e2t|未激活。
+6rhxom|这台海康威视摄像机还没有密码：在留在网络中之前，请通过 SADP 或其网页激活。
+7nd09l|已不再响应。
+7z6qor|它出现在 {f} 的扫描中。
+441k8s|关闭
+fxrur5|有网页
+22pauf|类型
+87a5sj|制造商
+9c9s4j|未知
+9ueyg3|型号
+8cpkng|序列号
+ay6pas|固件
+586ie6|原 IP
+eozvbx|服务器
+4hganp|服务
+duy78t|发现方式
+781qvb|「{l}」的备注
+1g4mk0|备注
+dmqeho|例如：大门摄像机，三月更换
+6nx4a0|保存备注
+d61l9q|打开网页
+35tzb3|在本机的播放器中打开视频（例如 VLC）
+92ki5i|观看视频（RTSP）
+4b30vc|远程桌面
+dk1eh2|复制 IP
+6ud0dw|复制 MAC
+4jnqq0|需要网卡启用 Wake-on-LAN
+627w6a|唤醒
+9xsqlr|在交换机上查看
+9bkvyq|<b>{sw}</b> 的<b>端口 {n} · {p}</b>
+9p73cs|端口未知
+43cidj|其网页
+bmysid|{s} 秒内发现 {n} 台设备
+3bxz66|会主动广播的摄像机和设备
+byud98|扫描已中止。
+cmtw3z|名称
+9uh50c|网页
+ajn8v7|响应 (ms)
+7fynj2|状态
+3pg878|端口
+7oumvy|最多同时 64 台设备
+9cuhvx|停止 Ping
+4vnuuf|持续 Ping
+22ddgj|停止 Ping {ip}
+bykcgj|持续 Ping {ip}
+4ltqqy|无应答
+5vxezl|Ping
+czqw1o|全部停止
+1bztkw|最小 {a} · 平均 {b} · 最大 {c} · 丢包 {p}/{n}（{q} %）
+9u1b81|等待第一个应答…
+czi4qa|备注保存失败
+24vci6|备注已保存
+6trtth|备注已删除
+d0j1l0|将在本机的视频播放器中打开（如有，例如 VLC）。
+3j9nvc|已复制：{x}
+a1u5yd|已向 {m} 发送唤醒信号
+9shew9|发送失败
+9v84ou|无站点
+6enqd4|将此网络保存为站点…
+2kozw4|重命名或删除此站点…
+7ktyfs|站点「{l}」
+4eiv47|将此网络保存为站点
+78xz9i|请先填写此站点的网络
+55oioj|站点已保存：{l}
+bh80k4|确定吗？其备注将被删除。请再点一次
+a9au6a|删除此站点
+25gham|站点已删除
+dlpdng|文件太大
+7eicf5|该文件中没有找到 IP 地址
+250crb|已导入 {n} 个地址，其中 {c} 个带备注。请点「扫描」。
+4ut577|已导入 {n} 个地址。请点「扫描」。
+799w76|已复制 {n} 个 IP
+2lmv5n|复制失败
+76535n|更换
+dla070|选择图片
+9yvrek|无法打开该图片
+5vr2h1|请先扫描一个网络
+6cyxqf|报告已在另一个窗口打开：在那里保存为 PDF
+928lbm|报告已在浏览器中打开：在那里保存为 PDF
+8ufhfr|Ondi 已打开：登录账号，如有提示请输入「Ondi web」代码，然后点「从 Ondi Scanner 导入」
+3us0kb|好的：不再提示新版本。
+75ld09|刚刚
+2mba65|{n} 分钟前
+3bl10i|一小时以前
+3ww7dn|手机 {h} 使用过。
+a499yu|还没有手机连接。
+c77gxv|闲置 30 分钟后自动关闭。
+7hgyet|本机的其他地址：{l}
+cu91b1|没有成功，请重试。
+c2qhvs|Ondi Scanner 已关闭
+3uz2af|可以关闭此标签页。
+72o23y|上次扫描：{x}
+2yeise|已为「{l}」保存了一个密钥：
+35v1w1|已保存一个密钥：
+9h1o1t|已删除保存的密钥
+bf2j7n|正在读取 {ip}：端口、VLAN、MAC 表和邻居…
+8dnt82|SNMP 查询：{h} / {n} · {c} 个已应答
+8yuoa0|读取交换机
+732sxy|没有设备响应 SNMP。请检查团体名（或用户和密钥），设备是否已启用 SNMP，以及是否接受来自本机的查询。
+1ctrbf|完成：{s} 台交换机、{r} 台路由器、{v} 个 VLAN。
+4whj0c|{n} 台无法读取。
+1gz75x|{n} 台响应 SNMP · {l} 台完整读取
+96a86x|正在监听… {n} 秒
+d2bw3f|正在监听…
+6yy2ww|错误
+1no9y3|交换机已应答：{n}
+8jnn8d|一分钟内没有收到通告：交换机未启用 LLDP 和 CDP，或是非网管型。请改用 SNMP。
+9gs7tf|监听交换机
+3dgduk|端口 {b}
+2sy73f|通过 {x}
+2ixdra|{n} 天
+50w125|每台交换机的 VLAN 和端口
+9dw7hj|有了交换机和路由器的 SNMP 团体名（或 v3 用户），Ondi Scanner 会显示每台设备所在的 VLAN 和端口、每台交换机的前面板，以及其他可扫描的网段。只读：不做任何修改。
+9rjfx8|读取交换机和 VLAN
+dfmma7|本机位于 {x}
+bn8c0i|路由器还有一个网段
+8l7fap|路由器还有 {n} 个网段
+abapmw|从本机经由路由器扫描：MAC 和制造商来自路由器的 ARP 表。
+88q7eo|扫描该网段
+8s4uf1|扫描这些网段
+2vnel3|端口
+b6wzul|已连接 {a} / {n}
+4q4n7o|{n} 个在供电
+7gohaw|{a} / {b} W
+7h9mdd|已运行
+9w1uub|点一个端口，查看接了什么。
+908cwb|网关 {ip}
+66kfaf|ARP 表中有 {n} 台设备
+pw70w4|同样响应 SNMP 的：
+bm6fd9|VLAN 未知
+9iwpl2|已连接，{v}
+dzb3c6|被管理员禁用
+apgmhs|无网线或无设备
+7675be|端口 {n}
+1azfv9|VLAN {n} 不带标签
+8ylgdi|带标签：{l}
+5arbbl|正在 PoE 供电
+c9y7jd|PoE 故障
+1iqf0c|属于 {x}
+3oacwe|另一端是 {x}
+908e43|这是网络设备之间的链路：经过这里的设备并不直接接在这里。
+8t76ni|另外还有 {n} 个不在扫描中的 MAC：
+c1n02n|{n} 个不在扫描中的 MAC：
+3hhpuc|交换机在此端口上没有学到任何设备。
+bcv2p7|正在经由路由器扫描 {l}
+cmk16v|交换机 IP
+709h34|描述
+8zrfyv|速率 (Mb/s)
+awlbmi|带标签
+p1ecwd|邻居
+cusa6q|设备（IP · 名称 · MAC）
+ccztxo|已连接
+bj5opr|无网线
+10q9cv|已禁用
+94neld|正在供电
+bl2i2d|无 PoE 设备
+axf8pv|关闭
+7ly7kv|故障
+154caj|语言
+d8t692|设备
+443e4e|链路
+chwnlz|无链路
+3ler9k|无 PoE
+b21ysx|{x} 的前面板
+7a916q|摄像机或录像机
+60ntu2|路由器
+7vior1|无线 AP
+3ev02b|交换机
+764xh3|打印机
+4iq5ga|电脑
+7tvpf7|存储（NAS）
+9bsoh6|物联网设备
+6qyx3h|手机或笔记本
+1mwn16|摄像机
+95qgaq|路由器
+7o9mr4|无线 AP
+4i1c10|交换机
+37nii9|打印机
+933kfv|电脑
+9aaidc|物联网
+9tethf|手机
+9j2ee4|其他
+43vcag|新设备
+6vqefw|IP 已变更
+5co0os|无响应
+dkanh7|在其他网段
+5un2o2|开放 Telnet 或 FTP
+dqfc1x|半球摄像机
+6silkv|海螺摄像机
+8z6by7|枪式摄像机
+a37wwn|球机（PTZ）
+ccdqck|录像机
+bpeqpq|吸顶 AP
+e09qrx|存储
+3caytm|手机
+6lso69|打印
+3qo8sm|本机
+5aku3o|版本
+3i9bg1|关闭 Ondi Scanner
+97valu|连接 Ondi web
+8f86rx|在 Ondi 的<em>集成 → 网络扫描</em>或<em>热力图</em>中输入此代码。这样 Ondi 就能用本程序扫描网络，并在走动时测量 Wi-Fi。
+7wmcaj|用手机操作
+4m2r3e|用连接同一 Wi-Fi 的 iPhone 或安卓手机操作本扫描器。手机上无需安装任何东西。
+n3hjdi|开启
+2ulsot|如果 Windows 或 Mac 询问是否允许本程序接收连接，请点<em>允许</em>（仅限专用网络）。
+7efpb9|用手机相机扫描二维码。或在手机浏览器中打开 <b class="mono" id="celurl"></b>，然后输入此代码：
+4s20t4|关闭
+d03ctk|下载
+54pf04|不再提醒
+bs2z94|关闭提示
+2xxhor|站点
+84lxry|要扫描的网络
+18xuho|本机的网络
+b10z4e|识别服务
+3m57qj|即使 IP 属于其他网段，也能找到海康威视、大华和 ONVIF 摄像机
+8icz5f|查找摄像机
+8v2l0l|通过 SNMP 读取交换机和路由器：VLAN、每台设备所在端口和其他网段
+e0va4d|交换机和 VLAN
+cyon4u|导入 IP 列表（TXT 或 CSV，可带备注）
+70bn7n|导入 IP 列表
+7sm017|站点就是一个客户或地点及其网络。再次扫描时，Ondi Scanner 会告诉你哪些设备是新的、哪些换了 IP、哪些不见了。每台设备的备注都保存在站点中。
+ccyk64|例如：总部 · 客户 X
+27t6p9|站点名称
+8t3hhf|保存
+a8qlz7|Ondi Scanner 通过 SNMP 询问交换机和路由器：每个端口属于哪个 VLAN、每个端口接了什么设备、还有哪些网段。<span class="muted">只读：从不修改设备上的任何设置。密钥不会离开本机。</span>
+4t25xc|SNMP 版本
+12lst8|使用
+ddydy5|忘记
+3umwtw|团体名
+3gnxm1|用户
+660ijc|认证
+4hlco1|无
+a5qixh|密钥
+cjkhqz|加密
+dcyepz|无
+ckvmyq|加密密钥
+5ysmto|设备
+d6w6ry|扫描到的设备（或交换机和路由器的 IP）
+dp2uqg|记住在本机（加密）
+yzlr6f|我接在哪个端口？
+b4pgcq|Ondi Scanner 会监听交换机通过本机端口发出的通告（LLDP 或 CDP）：最多需要一分钟。
+wzkq09|按类型筛选
+927yr2|设备显示方式
+ci2f6h|列表
+alqruh|图标
+b7q27s|网络
+3xl4at|搜索：IP、名称、品牌、MAC、VLAN、服务…
+3q1liy|在所有数据中搜索
+73jav2|复制列表中的 IP（按当前筛选）
+c3z17h|复制 IP
+2o2hi7|下载 CSV 列表（Excel）
+804vxd|下载列表
+51brv9|给客户的报告
+3z5ggq|PDF 报告
+6au3mv|把此列表发送到 Ondi，全天监控这些设备
+3gixkg|发送到 Ondi
+5ymaxf|类型
+c3vt36|品牌
+ycy8py|VLAN · 端口
+60goar|响应
+a8cs77|几秒钟找到网络中的所有设备
+62gjpu|摄像机、录像机、路由器、无线 AP、打印机和电脑：显示 IP、名称、制造商、MAC 和开放的服务。免费，无需安装。
+681yij|扫描我的网络
+1uy10t|<b>凌晨 3 点有摄像机掉线？</b>Ondi 全天监控这些设备，第一时间通知你，并在 3D 模型中显示现场。
+yicump|试用 Ondi
+4n6e0p|一份可直接保存为 PDF 的页面，含你的 logo、摘要、变化情况和设备列表。
+6humrb|客户或站点
+dk8s3k|例如：总部
+9naj03|你的公司
+dpba4g|例如：南方安装公司
+bvgiw4|联系方式
+5tjbys|电话、邮箱或网站
+78f7z0|Logo
+3081x9|移除
+dqlnch|生成报告
+bzgeov|公司、联系方式和 logo 会保存在本机，下次直接使用。
+apjyua|代码不对。请核对电脑上显示的代码。
+5q2rv2|输入电脑在「用手机操作」中显示的 6 位代码。
+ayxpue|6 位代码
+6fqq5q|进入
+rpjqav|最简单的方法是用手机相机扫描电脑上的二维码。
+2f0zkz|此报告已过期。请在 Ondi Scanner 中重新生成。
+cqc5fb|网络勘测
+8a7wuf|保存为 PDF 或打印
+6oimx6|网络 %s
+394m3f|台设备有响应
+1rvdyd|<b>IP 冲突：</b>%s。两台设备使用同一地址会冲突，其中一台会停止工作。
+adq3ri|<b>%d 台海康威视摄像机未激活：</b>还没有密码。留在网络中之前必须先激活。
+2cto1r|<b>%d 台设备的 IP 属于其他网段：</b>已连接，但在修改 IP 之前无法使用。
+bzszdr|自 %s 的勘测以来没有变化。
+dr2om5|自 %s 的勘测以来：<b>新增 %d 台</b>、<b>%d 台更换了 IP</b>、<b>%d 台不再响应</b>。
+ii7m2t|<b>%d 台设备开放了 Telnet 或 FTP：</b>%s。它们以明文发送密码，网络中的任何人都能读到。请在设备上关闭该服务。
+2rdsuf|待检查
+aiofr3|品牌和型号
+7wrg6b|原 %s
+8hnu8r|设备（%d）
+58kznt|不再响应（%d）
+3i032p|由 <b>Ondi Scanner</b> 生成——Ondi 的免费网络扫描器
+8e2he7|想在设备掉线时收到通知？<b>Ondi</b> 全天候监控它们。
+echz2s|%d 台设备
+b1v3nu|速率
+awiqir|所接设备
+92obk9|带标签 %s
+1dt7qs|网关
+8ljov7|接口
+6wayfx|摄像机和录像机
+d3jpm1|电脑
+7eu06t|是
+7qc4as|开放 Telnet
+6w6etn|开放 FTP
+673wne|测试版
+9fcjd5|无法识别「{x}」
+cgvndr|「{x}」太大：最多 4096 个地址
+b5mlaq|「{x}」：最多 4096 个地址
+75hapb|一次最多 4096 个地址
+c6hhsy|请输入网络，例如 192.168.1.0/24
+9951pj|MAC 无效
+5twr72|IP 无效
+bl4uta|错误 {x}
+dbzmsf|无法打开端口 {x}：已被其他程序占用。
+9tc756|在 Mac 上监听交换机需要抓包权限（安装 Wireshark 的「ChmodBPF」时会设置）。没有的话，用 SNMP 读取交换机就够了。
+2bdvq1|在 Linux 上监听交换机需要抓包权限。打开终端输入：sudo setcap cap_net_raw+ep "{x}"（只需一次）。没有的话，用 SNMP 读取交换机就够了。
+ccwy7a|在 Windows 上，不安装抓包程序（Npcap）就无法监听交换机，而 Ondi Scanner 不安装任何东西。用 SNMP 读取交换机就够了：信息相同甚至更多。
+8a5k39|无法监听：{x}
+6n34fq|找不到本机的网卡。
+7kxxx3|已在监听。
+9h71zh|请输入不超过 80 个字符的名称。
+96laxp|未知操作
+8qxewf|无法理解该请求。
+5vwyhj|logo 太大：请使用小于 500 KB 的图片。
+f8m5p7|logo 必须是 PNG、JPG 或 WEBP 图片。
+3moclr|名称或联系方式太长。
+cc4fd7|无效请求
+6dyy1z|本机没有为此站点保存 SNMP 密钥。
+b1ga93|请先扫描网络，或输入交换机或路由器的 IP。
+b8fr5j|无法保存密钥：{x}
+8hsm69|缺少 SNMP 团体名
+3a2qj6|缺少 SNMPv3 用户
+tw2ya6|未知的 SNMPv3 认证方式
+8hqhh1|SNMPv3 密钥至少 8 个字符
+bymszv|SNMPv3 加密需要认证，且为 DES 或 AES
+6rbgz6|未知的 SNMP 版本
+aeec2m|SNMPv3：设备时钟不一致
+2oblmv|设备返回错误 {x}
+bvm4bx|SNMPv3：加密应答无效
+bv1sjv|SNMPv3：签名无效
+4g2d3c|SNMPv3：应答没有设备的签名
+5cs3zh|SNMPv3：设备启用了加密，但没有加密密钥
+69393q|加密密钥（或类型 DES/AES）与设备不符
+6hgyz6|SNMPv3：设备拒绝了请求
+4xufsj|SNMPv3：应答未签名
+2xx1a3|设备不接受该安全级别（请尝试其他认证和加密组合）
+4aw8is|设备不认识该 SNMPv3 用户
+cznghp|设备无法识别自己的标识
+4qfy01|认证密钥（或类型 MD5/SHA）与设备不符
+7ewxu2|BER 过短
+55i4ns|BER：长度无效
+2co0th|BER 被截断
+9oi5n8|无响应
+15b3d5|未授权

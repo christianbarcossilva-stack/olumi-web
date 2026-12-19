@@ -1,0 +1,399 @@
+9il88j|Altro
+2rlcjp|Non risponde
+9a52o9|Nuovo
+3l3oji|Prima {ip}
+5u58oz|IP duplicato
+33j0po|Altra rete
+39n4az|Non attivata
+2mngu1|Invia la password in chiaro: disattiva quel servizio sul dispositivo
+87xnuu|Questo computer non è collegato a nessuna rete.
+ctwy6n|Cavo
+1f8c95|Questo computer è {ip} · maschera {m} (/{p}) · scheda {placa}
+bh4lyg|La rete intera è {e}: si scansiona la parte in cui si trova questo computer.
+6gd6uf|Tutta la rete ({n} indirizzi)
+11z1uk|Tutta
+bzn6sm|È disponibile una nuova versione di Ondi Scanner: {v}. Hai la {a}.
+1eo8fk|Ondi web è collegato ora.
+7lwrt1|Ondi web non si è ancora collegato.
+8zpv6r|Tutti
+6o26nl|Confrontato con la scansione del {f} in «{l}».
+30jlki|Confrontato con la scansione del {f}.
+4sm1mf|Nessun cambiamento dalla scansione del {f} in «{l}».
+63bctv|Nessun cambiamento dalla scansione del {f}.
+9fz177|Vuoi essere avvisato solo quando qualcosa cade?
+5dmhr1|Ondi lo sorveglia tutto il giorno
+8crz3z|Ricerca…
+1ua539|{n} di {m}
+cxchgj|Scansione di {h} su {n} indirizzi… {v} rispondono
+ayf4io|Ricerca di telecamere e dispositivi che si annunciano…
+6oo1lf|{n} si sono annunciati
+9ltq7k|Ferma
+8kyx98|Scansiona
+bw1yhc|{ip} non è nell’elenco.
+b0tme4|Fai un ping
+2tq3sf|Niente con questo filtro.
+7206un|la tabella ARP del router (SNMP)
+dozmwz|IP duplicato.
+8rtt78|Un altro dispositivo ha {ip}. Vanno in conflitto e uno smette di funzionare: cambia l’IP a uno dei due.
+bsjca0|È su un’altra rete.
+4ju18g|Ha {ip} e questo computer non è su quella rete. Per accedervi, cambia l’IP con lo strumento del produttore{h} o metti il computer su quella rete.
+a64e2t|Non attivata.
+6rhxom|Questa telecamera Hikvision non ha ancora una password: attivala da SADP o dalla sua pagina prima di lasciarla in rete.
+7nd09l|Non risponde più.
+7z6qor|Era nella scansione del {f}.
+441k8s|Chiudi
+fxrur5|Ha una pagina web
+22pauf|Che cos’è
+87a5sj|Produttore
+9c9s4j|Sconosciuto
+9ueyg3|Modello
+8cpkng|Numero di serie
+ay6pas|Firmware
+586ie6|IP precedente
+eozvbx|Server
+4hganp|Servizi
+duy78t|Trovato tramite
+781qvb|Nota in «{l}»
+1g4mk0|Nota
+dmqeho|Es.: telecamera del cancello, sostituita a marzo
+6nx4a0|Salva nota
+d61l9q|Apri pagina
+35tzb3|Apre il video nel lettore del computer (VLC, per esempio)
+92ki5i|Guarda il video (RTSP)
+4b30vc|Desktop remoto
+dk1eh2|Copia IP
+6ud0dw|Copia MAC
+4jnqq0|Serve il Wake-on-LAN attivo sulla scheda
+627w6a|Accendi
+9xsqlr|Vedi sullo switch
+9bkvyq|<b>Porta {n} · {p}</b> di <b>{sw}</b>
+9p73cs|Porta sconosciuta
+43cidj|La sua pagina
+bmysid|{n} dispositivi in {s} s
+3bxz66|telecamere e dispositivi che si annunciano
+byud98|Scansione interrotta.
+cmtw3z|Nome
+9uh50c|Pagina
+ajn8v7|Risposta (ms)
+7fynj2|Stato
+3pg878|Porta
+7oumvy|Fino a 64 dispositivi alla volta
+9cuhvx|Ferma il ping
+4vnuuf|Ping continuo
+22ddgj|Ferma il ping a {ip}
+bykcgj|Ping continuo a {ip}
+4ltqqy|nessuna risposta
+5vxezl|Ping
+czqw1o|Ferma tutti
+1bztkw|Min. {a} · media {b} · max. {c} · persi {p} su {n} ({q} %)
+9u1b81|In attesa della prima risposta…
+czi4qa|Impossibile salvare la nota
+24vci6|Nota salvata
+6trtth|Nota cancellata
+d0j1l0|Si apre nel lettore video del computer (se ne ha uno, come VLC).
+3j9nvc|Copiato: {x}
+a1u5yd|Segnale di accensione inviato a {m}
+9shew9|Impossibile inviare
+9v84ou|Nessun sito
+6enqd4|Salva questa rete come sito…
+2kozw4|Rinomina o elimina questo sito…
+7ktyfs|Sito «{l}»
+4eiv47|Salva questa rete come sito
+78xz9i|Prima inserisci la rete di questo sito
+55oioj|Sito salvato: {l}
+bh80k4|Sicuro? Le sue note verranno cancellate. Tocca di nuovo
+a9au6a|Elimina questo sito
+25gham|Sito eliminato
+dlpdng|Il file è troppo grande
+7eicf5|Nessun indirizzo IP trovato in quel file
+250crb|{n} indirizzi importati, {c} con commento. Tocca Scansiona.
+4ut577|{n} indirizzi importati. Tocca Scansiona.
+799w76|{n} IP copiati
+2lmv5n|Impossibile copiare
+76535n|Cambia
+dla070|Scegli immagine
+9yvrek|Impossibile aprire quell’immagine
+5vr2h1|Prima scansiona una rete
+6cyxqf|Il report si è aperto in un’altra finestra: salvalo in PDF da lì
+928lbm|Il report si è aperto nel browser: salvalo in PDF da lì
+8ufhfr|Ondi si è aperto: accedi al tuo account, inserisci il codice di «Ondi web» se richiesto e tocca «Importa da Ondi Scanner»
+3us0kb|Fatto: non ti avviseremo più delle nuove versioni.
+75ld09|proprio ora
+2mba65|{n} min fa
+3bl10i|più di un’ora fa
+3ww7dn|Il telefono l’ha usato {h}.
+a499yu|Nessun telefono è ancora entrato.
+c77gxv|Si spegne da solo dopo 30 minuti senza uso.
+7hgyet|Altri indirizzi di questo computer: {l}
+cu91b1|Non ha funzionato. Riprova.
+c2qhvs|Ondi Scanner si è chiuso
+3uz2af|Puoi chiudere questa scheda.
+72o23y|Ultima scansione: {x}
+2yeise|C’è una chiave salvata per «{l}»:
+35v1w1|C’è una chiave salvata:
+9h1o1t|La chiave salvata è stata eliminata
+bf2j7n|Lettura di {ip}: porte, VLAN, tabella MAC e vicini…
+8dnt82|Interrogazione SNMP: {h} di {n} · {c} hanno risposto
+8yuoa0|Leggi gli switch
+732sxy|Nessun dispositivo ha risposto via SNMP. Controlla la community (o l’utente e le chiavi), che l’SNMP sia attivo sul dispositivo e che accetti richieste da questo computer.
+1ctrbf|Fatto: {s} switch, {r} router e {v} VLAN.
+4whj0c|{n} non si sono potuti leggere.
+1gz75x|{n} hanno risposto via SNMP · {l} letti per intero
+96a86x|In ascolto… {n} s
+d2bw3f|In ascolto…
+6yy2ww|Errore
+1no9y3|Lo switch ha risposto: {n}
+8jnn8d|In un minuto non è arrivato nessun annuncio: lo switch non ha LLDP né CDP attivi, oppure non è gestito. Prova con l’SNMP.
+9gs7tf|Ascolta lo switch
+3dgduk|porta {b}
+2sy73f|tramite {x}
+2ixdra|{n} giorni
+50w125|Le VLAN e le porte di ogni switch
+9dw7hj|Con la community SNMP (o l’utente v3) dello switch e del router, Ondi Scanner mostra in quale VLAN e su quale porta si trova ogni dispositivo, il frontale di ogni switch e le altre reti da scansionare. Solo lettura: non cambia nulla.
+9rjfx8|Leggi switch e VLAN
+dfmma7|Questo computer è su {x}
+bn8c0i|Il router ha un’altra rete
+8l7fap|Il router ha altre {n} reti
+abapmw|Si scansionano attraverso il router, da questo computer: MAC e produttore vengono dalla tabella ARP del router.
+88q7eo|Scansiona quella rete
+8s4uf1|Scansiona quelle reti
+2vnel3|Porte
+b6wzul|{a} di {n} collegate
+4q4n7o|{n} forniscono alimentazione
+7gohaw|{a} di {b} W
+7h9mdd|Acceso da
+9w1uub|Tocca una porta per vedere cosa c’è collegato.
+908cwb|gateway {ip}
+66kfaf|{n} dispositivi nella sua tabella ARP
+pw70w4|Hanno risposto via SNMP anche:
+bm6fd9|VLAN sconosciuta
+9iwpl2|Collegata a {v}
+dzb3c6|Disattivata dall’amministratore
+apgmhs|Senza cavo o senza dispositivo
+7675be|Porta {n}
+1azfv9|VLAN {n} senza tag
+8ylgdi|Con tag: {l}
+5arbbl|Fornisce PoE
+c9y7jd|Guasto PoE
+1iqf0c|Parte di {x}
+3oacwe|dall’altra parte c’è {x}
+908e43|È un collegamento tra apparati di rete: ciò che passa di qui non è collegato qui.
+8t76ni|E altri {n} MAC che non sono nella scansione:
+c1n02n|{n} MAC che non sono nella scansione:
+3hhpuc|Lo switch non ha appreso nessun dispositivo su questa porta.
+bcv2p7|Scansione di {l} attraverso il router
+cmk16v|IP dello switch
+709h34|Descrizione
+8zrfyv|Velocità (Mb/s)
+awlbmi|Con tag
+p1ecwd|Vicino
+cusa6q|Dispositivi (IP · nome · MAC)
+ccztxo|Collegata
+bj5opr|Senza cavo
+10q9cv|Disattivata
+94neld|Fornisce alimentazione
+bl2i2d|Nessun dispositivo PoE
+axf8pv|Spento
+7ly7kv|Guasto
+154caj|Lingua
+d8t692|Dispositivo
+443e4e|Link
+chwnlz|Nessun link
+3ler9k|Senza PoE
+b21ysx|Frontale di {x}
+7a916q|Telecamera o registratore
+60ntu2|Router
+7vior1|Access point
+3ev02b|Switch
+764xh3|Stampante
+4iq5ga|Computer
+7tvpf7|Archiviazione (NAS)
+9bsoh6|Dispositivo IoT
+6qyx3h|Telefono o portatile
+1mwn16|Telecamere
+95qgaq|Router
+7o9mr4|Access point
+4i1c10|Switch
+37nii9|Stampanti
+933kfv|Computer
+9aaidc|IoT
+9tethf|Telefoni
+9j2ee4|Altri
+43vcag|Nuovi
+6vqefw|IP cambiato
+5co0os|Non rispondono
+dkanh7|Su un’altra rete
+5un2o2|Telnet o FTP aperto
+dqfc1x|Telecamera dome
+6silkv|Telecamera turret
+8z6by7|Telecamera bullet
+a37wwn|Telecamera PTZ
+ccdqck|Registratore
+bpeqpq|Access point a soffitto
+e09qrx|Archiviazione
+3caytm|Telefono
+6lso69|Stampa
+3qo8sm|Questo computer
+5aku3o|versione
+3i9bg1|Chiudi Ondi Scanner
+97valu|Collega a Ondi web
+8f86rx|In Ondi, in <em>Integrazioni → Scansione di rete</em> o <em>Mappa di calore</em>, inserisci questo codice. Così Ondi usa questo programma per scansionare le reti e misurare il Wi-Fi camminando.
+7wmcaj|Usa dal telefono
+4m2r3e|Controlla questo scanner da un iPhone o un Android collegato allo stesso Wi-Fi. Non serve installare nulla sul telefono.
+n3hjdi|Attiva
+2ulsot|Se Windows o il Mac chiedono se questo programma può ricevere connessioni, tocca <em>Consenti</em> (solo reti private).
+7efpb9|Inquadra il codice con la fotocamera del telefono. Oppure apri <b class="mono" id="celurl"></b> nel browser del telefono e inserisci questo codice:
+4s20t4|Disattiva
+d03ctk|Scaricala
+54pf04|Non avvisare più
+bs2z94|Chiudi l’avviso
+2xxhor|Sito
+84lxry|Rete da scansionare
+18xuho|Le reti di questo computer
+b10z4e|Rileva i servizi
+3m57qj|Trova telecamere Hikvision, Dahua e ONVIF anche se hanno un IP di un’altra rete
+8icz5f|Cerca telecamere
+8v2l0l|Legge gli switch e il router via SNMP: VLAN, su quale porta è ogni dispositivo e le altre reti
+e0va4d|Switch e VLAN
+cyon4u|Importa un elenco di IP (TXT o CSV, con commenti)
+70bn7n|Importa un elenco di IP
+7sm017|Un sito è un cliente o un luogo con la sua rete. Scansionandolo di nuovo, Ondi Scanner ti dice quali dispositivi sono nuovi, quali hanno cambiato IP e quali mancano. Le note di ogni dispositivo restano salvate nel sito.
+ccyk64|Es.: Sede centrale · Cliente X
+27t6p9|Nome del sito
+8t3hhf|Salva
+a8qlz7|Ondi Scanner chiede via SNMP agli switch e al router in quale VLAN è ogni porta, quale dispositivo è collegato a ciascuna e quali altre reti ci sono. <span class="muted">Solo lettura: non cambia mai nulla sui dispositivi. La chiave non esce da questo computer.</span>
+4t25xc|Versione SNMP
+12lst8|Usala
+ddydy5|Dimentica
+3umwtw|Community
+3gnxm1|Utente
+660ijc|Autenticazione
+4hlco1|Nessuna
+a5qixh|Chiave
+cjkhqz|Crittografia
+dcyepz|Nessuna
+ckvmyq|Chiave di crittografia
+5ysmto|Dispositivi
+d6w6ry|Quelli della scansione (o l’IP dello switch e del router)
+dp2uqg|Ricorda su questo computer (crittografata)
+yzlr6f|Su quale porta sono?
+b4pgcq|Ondi Scanner ascolta l’annuncio che lo switch invia dalla porta di questo computer (LLDP o CDP): ci vuole fino a un minuto.
+wzkq09|Filtra per tipo
+927yr2|Come vedere i dispositivi
+ci2f6h|Elenco
+alqruh|Icone
+b7q27s|Rete
+3xl4at|Cerca: IP, nome, marca, MAC, VLAN, servizio…
+3q1liy|Cerca in tutti i dati
+73jav2|Copia gli IP dell’elenco (con il filtro attuale)
+c3z17h|Copia IP
+2o2hi7|Scarica l’elenco in CSV (Excel)
+804vxd|Scarica elenco
+51brv9|Report per il cliente
+3z5ggq|Report PDF
+6au3mv|Invia questo elenco a Ondi, per sorvegliare questi dispositivi tutto il giorno
+3gixkg|Invia a Ondi
+5ymaxf|Tipo
+c3vt36|Marca
+ycy8py|VLAN · porta
+60goar|Risposta
+a8cs77|Tutti i dispositivi della rete, in pochi secondi
+62gjpu|Telecamere, registratori, router, access point, stampanti e computer: con IP, nome, produttore, MAC e i servizi che offrono. Gratis e senza installare nulla.
+681yij|Scansiona la mia rete
+1uy10t|<b>Una telecamera è caduta alle 3 di notte?</b> Ondi sorveglia questi dispositivi tutto il giorno, ti avvisa subito e ti mostra il sito in un modello 3D.
+yicump|Prova Ondi
+4n6e0p|Una pagina pronta da salvare in PDF, con il tuo logo, il riepilogo, cosa è cambiato e l’elenco dei dispositivi.
+6humrb|Cliente o sito
+dk8s3k|Es.: Sede centrale
+9naj03|La tua azienda
+dpba4g|Es.: Impianti del Sud
+bvgiw4|Contatto
+5tjbys|Telefono, e-mail o sito web
+78f7z0|Logo
+3081x9|Togli
+dqlnch|Crea il report
+bzgeov|Azienda, contatto e logo restano salvati su questo computer per la prossima volta.
+apjyua|Il codice non è corretto. Controlla quello mostrato sul computer.
+5q2rv2|Inserisci il codice di 6 cifre che il computer mostra in «Usa dal telefono».
+ayxpue|Codice di 6 cifre
+6fqq5q|Entra
+rpjqav|La cosa più semplice è inquadrare il codice QR del computer con la fotocamera del telefono.
+2f0zkz|Questo report è scaduto. Crealo di nuovo da Ondi Scanner.
+cqc5fb|Rilievo della rete
+8a7wuf|Salva come PDF o stampa
+6oimx6|rete %s
+394m3f|dispositivi che rispondono
+1rvdyd|<b>IP duplicato:</b> %s. Due dispositivi con lo stesso indirizzo vanno in conflitto e uno smette di funzionare.
+adq3ri|<b>%d telecamera/e Hikvision non attivata/e:</b> non hanno ancora una password. Vanno attivate prima di lasciarle in rete.
+2cto1r|<b>%d dispositivo/i con un IP di un’altra rete:</b> sono collegati ma non si possono usare finché non si cambia l’IP.
+bzszdr|Nessun cambiamento dal rilievo del %s.
+dr2om5|Dal rilievo del %s: <b>%d nuovo/i</b>, <b>%d che hanno cambiato IP</b> e <b>%d che non rispondono più</b>.
+ii7m2t|<b>%d dispositivo/i con Telnet o FTP aperto:</b> %s. Inviano la password in chiaro: chiunque in rete può leggerla. Disattiva quel servizio sul dispositivo.
+2rdsuf|Da controllare
+aiofr3|Marca e modello
+7wrg6b|Prima %s
+8hnu8r|Dispositivi (%d)
+58kznt|Non rispondono più (%d)
+3i032p|Fatto con <b>Ondi Scanner</b>, lo scanner di rete gratuito di Ondi
+8e2he7|Vuoi essere avvisato quando un dispositivo cade? <b>Ondi</b> li sorveglia tutto il giorno.
+echz2s|%d dispositivi
+b1v3nu|Velocità
+awiqir|Collegato
+92obk9|con tag %s
+1dt7qs|Gateway
+8ljov7|Interfaccia
+6wayfx|Telecamere e registratori
+d3jpm1|Computer
+7eu06t|Sì
+7qc4as|Telnet aperto
+6w6etn|FTP aperto
+673wne|prova
+9fcjd5|non capisco «{x}»
+cgvndr|«{x}» è troppo grande: fino a 4096 indirizzi
+b5mlaq|«{x}»: fino a 4096 indirizzi
+75hapb|fino a 4096 indirizzi alla volta
+c6hhsy|inserisci una rete, per esempio 192.168.1.0/24
+9951pj|MAC non valido
+5twr72|IP non valido
+bl4uta|Errore {x}
+dbzmsf|Impossibile aprire la porta {x}: un altro programma la sta usando.
+9tc756|Sul Mac, ascoltare lo switch richiede il permesso di cattura dei pacchetti (quello che lascia Wireshark installando «ChmodBPF»). Senza, basta leggere gli switch via SNMP.
+2bdvq1|Su Linux, ascoltare lo switch richiede il permesso di cattura. Apri un terminale e scrivi: sudo setcap cap_net_raw+ep "{x}" (una sola volta). Senza, basta leggere gli switch via SNMP.
+ccwy7a|Su Windows non si può ascoltare lo switch senza installare un programma di cattura (Npcap), e Ondi Scanner non installa nulla. Basta leggere gli switch via SNMP: dice lo stesso e di più.
+8a5k39|Impossibile ascoltare: {x}
+6n34fq|Non ho trovato la scheda di rete di questo computer.
+7kxxx3|È già in ascolto.
+9h71zh|Inserisci un nome di massimo 80 caratteri.
+96laxp|azione sconosciuta
+8qxewf|La richiesta non è stata capita.
+5vwyhj|Il logo è troppo pesante: usane uno sotto i 500 KB.
+f8m5p7|Il logo deve essere un’immagine PNG, JPG o WEBP.
+3moclr|Nome o contatto troppo lunghi.
+cc4fd7|richiesta non valida
+6dyy1z|Non c’è una chiave SNMP salvata su questo computer per questo sito.
+b1ga93|Prima scansiona la rete, oppure scrivi l’IP dello switch o del router.
+b8fr5j|Impossibile salvare la chiave: {x}
+8hsm69|manca la community SNMP
+3a2qj6|manca l’utente SNMPv3
+tw2ya6|autenticazione SNMPv3 sconosciuta
+8hqhh1|le chiavi SNMPv3 hanno almeno 8 caratteri
+bymszv|la crittografia SNMPv3 richiede l’autenticazione ed è DES o AES
+6rbgz6|versione SNMP sconosciuta
+aeec2m|SNMPv3: l’orologio del dispositivo non coincide
+2oblmv|il dispositivo ha risposto con l’errore {x}
+bvm4bx|SNMPv3: risposta crittografata non valida
+bv1sjv|SNMPv3: firma non valida
+4g2d3c|SNMPv3: la risposta non ha la firma del dispositivo
+5cs3zh|SNMPv3: il dispositivo cifra e non c’è una chiave di crittografia
+69393q|la chiave di crittografia (o il tipo, DES/AES) non è quella del dispositivo
+6hgyz6|SNMPv3: il dispositivo ha rifiutato la richiesta
+4xufsj|SNMPv3: la risposta non era firmata
+2xx1a3|il dispositivo non accetta quel livello di sicurezza (prova un’altra combinazione di autenticazione e crittografia)
+4aw8is|il dispositivo non conosce quell’utente SNMPv3
+cznghp|il dispositivo non riconosce il proprio identificativo
+4qfy01|la chiave di autenticazione (o il tipo, MD5/SHA) non è quella del dispositivo
+7ewxu2|BER troppo corto
+55i4ns|BER: lunghezza non valida
+2co0th|BER troncato
+9oi5n8|non risponde
+15b3d5|non autorizzato

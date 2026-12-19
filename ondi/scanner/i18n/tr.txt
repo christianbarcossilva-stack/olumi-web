@@ -1,0 +1,399 @@
+9il88j|Diğer
+2rlcjp|Yanıt vermiyor
+9a52o9|Yeni
+3l3oji|Önceki {ip}
+5u58oz|Çakışan IP
+33j0po|Başka ağ
+39n4az|Etkinleştirilmemiş
+2mngu1|Parolayı şifrelemeden gönderiyor: bu hizmeti cihazda kapatın
+87xnuu|Bu bilgisayar hiçbir ağa bağlı değil.
+ctwy6n|Kablo
+1f8c95|Bu bilgisayar {ip} · maske {m} (/{p}) · bağdaştırıcı {placa}
+bh4lyg|Ağın tamamı {e}: bu bilgisayarın bulunduğu kısım taranır.
+6gd6uf|Tüm ağ ({n} adres)
+11z1uk|Tümü
+bzn6sm|Ondi Scanner’ın yeni sürümü var: {v}. Sizdeki sürüm {a}.
+1eo8fk|Ondi web şu anda bağlı.
+7lwrt1|Ondi web henüz bağlanmadı.
+8zpv6r|Tümü
+6o26nl|{f} tarihli «{l}» taramasıyla karşılaştırıldı.
+30jlki|{f} tarihli taramayla karşılaştırıldı.
+4sm1mf|{f} tarihli «{l}» taramasından bu yana değişiklik yok.
+63bctv|{f} tarihli taramadan bu yana değişiklik yok.
+9fz177|Yalnızca bir şey çöktüğünde haber almak ister misiniz?
+5dmhr1|Ondi bütün gün izler
+8crz3z|Aranıyor…
+1ua539|{n} / {m}
+cxchgj|{n} adresten {h} tanesi taranıyor… {v} yanıt veriyor
+ayf4io|Kendini duyuran kameralar ve cihazlar aranıyor…
+6oo1lf|{n} cihaz kendini duyurdu
+9ltq7k|Durdur
+8kyx98|Tara
+bw1yhc|{ip} listede yok.
+b0tme4|Ping at
+2tq3sf|Bu filtreyle hiçbir şey yok.
+7206un|yönlendiricinin ARP tablosu (SNMP)
+dozmwz|Çakışan IP.
+8rtt78|Başka bir cihaz da {ip} kullanıyor. Çakışırlar ve biri çalışmayı bırakır: birinin IP’sini değiştirin.
+bsjca0|Başka bir ağda.
+4ju18g|IP’si {ip} ve bu bilgisayar o ağda değil. Erişmek için IP’yi üreticinin aracıyla{h} değiştirin ya da bilgisayarı o ağa alın.
+a64e2t|Etkinleştirilmemiş.
+6rhxom|Bu Hikvision kameranın henüz parolası yok: ağda bırakmadan önce SADP’den ya da web sayfasından etkinleştirin.
+7nd09l|Artık yanıt vermiyor.
+7z6qor|{f} taramasında vardı.
+441k8s|Kapat
+fxrur5|Web sayfası var
+22pauf|Türü
+87a5sj|Üretici
+9c9s4j|Bilinmiyor
+9ueyg3|Model
+8cpkng|Seri numarası
+ay6pas|Yazılım sürümü
+586ie6|Önceki IP
+eozvbx|Sunucu
+4hganp|Hizmetler
+duy78t|Bulunduğu yol
+781qvb|«{l}» notu
+1g4mk0|Not
+dmqeho|Örn.: kapı kamerası, martta değiştirildi
+6nx4a0|Notu kaydet
+d61l9q|Sayfayı aç
+35tzb3|Videoyu bilgisayarın oynatıcısında açar (örneğin VLC)
+92ki5i|Videoyu izle (RTSP)
+4b30vc|Uzak masaüstü
+dk1eh2|IP’yi kopyala
+6ud0dw|MAC’i kopyala
+4jnqq0|Ağ kartında Wake-on-LAN açık olmalı
+627w6a|Uyandır
+9xsqlr|Switch’te göster
+9bkvyq|<b>{sw}</b> üzerinde <b>Port {n} · {p}</b>
+9p73cs|Port bilinmiyor
+43cidj|Sayfası
+bmysid|{s} sn’de {n} cihaz
+3bxz66|kendini duyuran kameralar ve cihazlar
+byud98|Tarama durduruldu.
+cmtw3z|Ad
+9uh50c|Sayfa
+ajn8v7|Yanıt (ms)
+7fynj2|Durum
+3pg878|Port
+7oumvy|Aynı anda en fazla 64 cihaz
+9cuhvx|Ping’i durdur
+4vnuuf|Sürekli ping
+22ddgj|{ip} için ping’i durdur
+bykcgj|{ip} adresine sürekli ping
+4ltqqy|yanıt yok
+5vxezl|Ping
+czqw1o|Hepsini durdur
+1bztkw|Min. {a} · ort. {b} · maks. {c} · kayıp {p}/{n} (%{q})
+9u1b81|İlk yanıt bekleniyor…
+czi4qa|Not kaydedilemedi
+24vci6|Not kaydedildi
+6trtth|Not silindi
+d0j1l0|Bilgisayarın video oynatıcısında açılır (varsa, örneğin VLC).
+3j9nvc|Kopyalandı: {x}
+a1u5yd|{m} adresine uyandırma sinyali gönderildi
+9shew9|Gönderilemedi
+9v84ou|Saha yok
+6enqd4|Bu ağı saha olarak kaydet…
+2kozw4|Bu sahayı yeniden adlandır veya sil…
+7ktyfs|Saha «{l}»
+4eiv47|Bu ağı saha olarak kaydet
+78xz9i|Önce bu sahanın ağını girin
+55oioj|Saha kaydedildi: {l}
+bh80k4|Emin misiniz? Notları silinecek. Tekrar dokunun
+a9au6a|Bu sahayı sil
+25gham|Saha silindi
+dlpdng|Dosya çok büyük
+7eicf5|Bu dosyada IP adresi bulunamadı
+250crb|{n} adres içe aktarıldı, {c} tanesi yorumlu. Tara’ya dokunun.
+4ut577|{n} adres içe aktarıldı. Tara’ya dokunun.
+799w76|{n} IP kopyalandı
+2lmv5n|Kopyalanamadı
+76535n|Değiştir
+dla070|Görsel seç
+9yvrek|Bu görsel açılamadı
+5vr2h1|Önce bir ağ tarayın
+6cyxqf|Rapor başka bir pencerede açıldı: PDF olarak oradan kaydedin
+928lbm|Rapor tarayıcıda açıldı: PDF olarak oradan kaydedin
+8ufhfr|Ondi açıldı: hesabınıza girin, istenirse «Ondi web» kodunu yazın ve «Ondi Scanner’dan getir»e dokunun
+3us0kb|Tamam: yeni sürümler için artık haber vermeyeceğiz.
+75ld09|az önce
+2mba65|{n} dk önce
+3bl10i|bir saatten fazla önce
+3ww7dn|Telefon {h} kullandı.
+a499yu|Henüz hiçbir telefon girmedi.
+c77gxv|30 dakika kullanılmazsa kendiliğinden kapanır.
+7hgyet|Bu bilgisayarın diğer adresleri: {l}
+cu91b1|Olmadı. Tekrar deneyin.
+c2qhvs|Ondi Scanner kapandı
+3uz2af|Bu sekmeyi kapatabilirsiniz.
+72o23y|Son tarama: {x}
+2yeise|«{l}» için kayıtlı bir anahtar var:
+35v1w1|Kayıtlı bir anahtar var:
+9h1o1t|Kayıtlı anahtar silindi
+bf2j7n|{ip} okunuyor: portlar, VLAN’lar, MAC tablosu ve komşular…
+8dnt82|SNMP sorgusu: {n} içinden {h} · {c} yanıt verdi
+8yuoa0|Switch’leri oku
+732sxy|Hiçbir cihaz SNMP’ye yanıt vermedi. Topluluğu (ya da kullanıcı ve anahtarları), cihazda SNMP’nin açık olduğunu ve bu bilgisayardan gelen sorguları kabul ettiğini kontrol edin.
+1ctrbf|Tamam: {s} switch, {r} yönlendirici ve {v} VLAN.
+4whj0c|{n} tanesi okunamadı.
+1gz75x|{n} cihaz SNMP’ye yanıt verdi · {l} tanesi tamamen okundu
+96a86x|Dinleniyor… {n} sn
+d2bw3f|Dinleniyor…
+6yy2ww|Hata
+1no9y3|Switch yanıt verdi: {n}
+8jnn8d|Bir dakika içinde hiçbir duyuru gelmedi: switch’te LLDP de CDP de açık değil ya da yönetilemeyen bir switch. SNMP ile deneyin.
+9gs7tf|Switch’i dinle
+3dgduk|port {b}
+2sy73f|{x} ile
+2ixdra|{n} gün
+50w125|Her switch’in VLAN’ları ve portları
+9dw7hj|Switch’in ve yönlendiricinin SNMP topluluğu (ya da v3 kullanıcısı) ile Ondi Scanner her cihazın hangi VLAN’da ve hangi portta olduğunu, her switch’in ön panelini ve taranacak diğer ağları gösterir. Yalnızca okur: hiçbir şeyi değiştirmez.
+9rjfx8|Switch’leri ve VLAN’ları oku
+dfmma7|Bu bilgisayar {x} üzerinde
+bn8c0i|Yönlendiricinin başka bir ağı var
+8l7fap|Yönlendiricinin {n} ağı daha var
+abapmw|Bu bilgisayardan yönlendirici üzerinden taranır: MAC ve üretici, yönlendiricinin ARP tablosundan gelir.
+88q7eo|O ağı tara
+8s4uf1|O ağları tara
+2vnel3|Portlar
+b6wzul|{n} içinden {a} bağlı
+4q4n7o|{n} tanesi güç veriyor
+7gohaw|{b} W içinden {a}
+7h9mdd|Açık kalma süresi
+9w1uub|Neyin takılı olduğunu görmek için bir porta dokunun.
+908cwb|ağ geçidi {ip}
+66kfaf|ARP tablosunda {n} cihaz
+pw70w4|SNMP’ye ayrıca yanıt verenler:
+bm6fd9|VLAN bilinmiyor
+9iwpl2|{v} ile bağlı
+dzb3c6|Yönetici tarafından kapatıldı
+apgmhs|Kablo veya cihaz yok
+7675be|Port {n}
+1azfv9|VLAN {n} etiketsiz
+8ylgdi|Etiketli: {l}
+5arbbl|PoE veriyor
+c9y7jd|PoE arızası
+1iqf0c|{x} parçası
+3oacwe|diğer uçta {x} var
+908e43|Bu, ağ cihazları arasında bir bağlantı: buradan geçenler buraya takılı değil.
+8t76ni|Ayrıca taramada olmayan {n} MAC:
+c1n02n|Taramada olmayan {n} MAC:
+3hhpuc|Switch bu portta hiçbir cihaz öğrenmedi.
+bcv2p7|{l} yönlendirici üzerinden taranıyor
+cmk16v|Switch’in IP’si
+709h34|Açıklama
+8zrfyv|Hız (Mb/s)
+awlbmi|Etiketli
+p1ecwd|Komşu
+cusa6q|Cihazlar (IP · ad · MAC)
+ccztxo|Bağlı
+bj5opr|Kablo yok
+10q9cv|Kapalı
+94neld|Güç veriyor
+bl2i2d|PoE cihazı yok
+axf8pv|Kapalı
+7ly7kv|Arıza
+154caj|Dil
+d8t692|Cihaz
+443e4e|Bağlantı
+chwnlz|Bağlantı yok
+3ler9k|PoE yok
+b21ysx|{x} ön paneli
+7a916q|Kamera veya kayıt cihazı
+60ntu2|Yönlendirici
+7vior1|Erişim noktası
+3ev02b|Switch
+764xh3|Yazıcı
+4iq5ga|Bilgisayar
+7tvpf7|Depolama (NAS)
+9bsoh6|IoT cihazı
+6qyx3h|Telefon veya dizüstü
+1mwn16|Kameralar
+95qgaq|Yönlendiriciler
+7o9mr4|Erişim noktaları
+4i1c10|Switch’ler
+37nii9|Yazıcılar
+933kfv|Bilgisayarlar
+9aaidc|IoT
+9tethf|Telefonlar
+9j2ee4|Diğerleri
+43vcag|Yeni
+6vqefw|IP’si değişti
+5co0os|Yanıt vermiyor
+dkanh7|Başka ağda
+5un2o2|Telnet veya FTP açık
+dqfc1x|Dome kamera
+6silkv|Turret kamera
+8z6by7|Bullet kamera
+a37wwn|PTZ kamera
+ccdqck|Kayıt cihazı
+bpeqpq|Tavan tipi erişim noktası
+e09qrx|Depolama
+3caytm|Telefon
+6lso69|Yazdırma
+3qo8sm|Bu bilgisayar
+5aku3o|sürüm
+3i9bg1|Ondi Scanner’ı kapat
+97valu|Ondi web ile bağla
+8f86rx|Ondi’de <em>Entegrasyonlar → Ağ taraması</em> veya <em>Isı haritası</em> bölümüne bu kodu girin. Böylece Ondi ağları taramak ve yürürken Wi-Fi’yi ölçmek için bu programı kullanır.
+7wmcaj|Telefondan kullan
+4m2r3e|Bu tarayıcıyı aynı Wi-Fi’ye bağlı bir iPhone ya da Android’den yönetin. Telefona hiçbir şey kurmanız gerekmez.
+n3hjdi|Aç
+2ulsot|Windows veya Mac bu programın bağlantı kabul edip edemeyeceğini sorarsa <em>İzin ver</em>e dokunun (yalnızca özel ağlar).
+7efpb9|Kodu telefonun kamerasıyla tarayın. Ya da telefonun tarayıcısında <b class="mono" id="celurl"></b> adresini açın ve bu kodu girin:
+4s20t4|Kapat
+d03ctk|İndir
+54pf04|Bir daha haber verme
+bs2z94|Bildirimi kapat
+2xxhor|Saha
+84lxry|Taranacak ağ
+18xuho|Bu bilgisayarın ağları
+b10z4e|Hizmetleri algıla
+3m57qj|IP’leri başka bir ağdan olsa bile Hikvision, Dahua ve ONVIF kameraları bulur
+8icz5f|Kamera bul
+8v2l0l|Switch’leri ve yönlendiriciyi SNMP ile okur: VLAN’lar, her cihazın hangi portta olduğu ve diğer ağlar
+e0va4d|Switch’ler ve VLAN’lar
+cyon4u|IP listesi içe aktar (TXT veya CSV, yorumlarla)
+70bn7n|IP listesi içe aktar
+7sm017|Saha, ağıyla birlikte bir müşteri ya da yerdir. Yeniden taradığınızda Ondi Scanner hangi cihazların yeni olduğunu, hangilerinin IP değiştirdiğini ve hangilerinin eksik olduğunu söyler. Her cihazın notları sahada saklanır.
+ccyk64|Örn.: Merkez ofis · Müşteri X
+27t6p9|Saha adı
+8t3hhf|Kaydet
+a8qlz7|Ondi Scanner switch’lere ve yönlendiriciye SNMP ile her portun hangi VLAN’da olduğunu, her birine hangi cihazın takılı olduğunu ve başka hangi ağların bulunduğunu sorar. <span class="muted">Yalnızca okur: cihazlarda asla bir şey değiştirmez. Anahtar bu bilgisayardan çıkmaz.</span>
+4t25xc|SNMP sürümü
+12lst8|Kullan
+ddydy5|Unut
+3umwtw|Topluluk
+3gnxm1|Kullanıcı
+660ijc|Kimlik doğrulama
+4hlco1|Yok
+a5qixh|Anahtar
+cjkhqz|Şifreleme
+dcyepz|Yok
+ckvmyq|Şifreleme anahtarı
+5ysmto|Cihazlar
+d6w6ry|Taramadakiler (ya da switch’in ve yönlendiricinin IP’si)
+dp2uqg|Bu bilgisayarda hatırla (şifreli)
+yzlr6f|Hangi porttayım?
+b4pgcq|Ondi Scanner, switch’in bu bilgisayarın portuna gönderdiği duyuruyu dinler (LLDP veya CDP): bir dakikaya kadar sürer.
+wzkq09|Türe göre filtrele
+927yr2|Cihazlar nasıl görünsün
+ci2f6h|Liste
+alqruh|Simgeler
+b7q27s|Ağ
+3xl4at|Ara: IP, ad, marka, MAC, VLAN, hizmet…
+3q1liy|Tüm verilerde ara
+73jav2|Listedeki IP’leri kopyalar (geçerli filtreyle)
+c3z17h|IP’leri kopyala
+2o2hi7|Listeyi CSV (Excel) olarak indir
+804vxd|Listeyi indir
+51brv9|Müşteri için rapor
+3z5ggq|PDF rapor
+6au3mv|Bu listeyi Ondi’ye gönderir, bu cihazları bütün gün izlemek için
+3gixkg|Ondi’ye gönder
+5ymaxf|Tür
+c3vt36|Marka
+ycy8py|VLAN · port
+60goar|Yanıt
+a8cs77|Ağdaki tüm cihazlar, saniyeler içinde
+62gjpu|Kameralar, kayıt cihazları, yönlendiriciler, erişim noktaları, yazıcılar ve bilgisayarlar: IP, ad, üretici, MAC ve hizmetleriyle. Ücretsiz ve kurulum gerektirmez.
+681yij|Ağımı tara
+1uy10t|<b>Gece 3’te bir kamera mı çöktü?</b> Ondi bu cihazları bütün gün izler, hemen haber verir ve sahayı bir 3D modelde gösterir.
+yicump|Ondi’yi dene
+4n6e0p|Logonuz, özet, değişenler ve cihaz listesiyle PDF olarak kaydetmeye hazır bir sayfa.
+6humrb|Müşteri veya saha
+dk8s3k|Örn.: Merkez ofis
+9naj03|Şirketiniz
+dpba4g|Örn.: Güney Tesisat
+bvgiw4|İletişim
+5tjbys|Telefon, e-posta veya web sitesi
+78f7z0|Logo
+3081x9|Kaldır
+dqlnch|Raporu oluştur
+bzgeov|Şirketiniz, iletişim bilgileriniz ve logonuz bir sonraki sefer için bu bilgisayarda saklanır.
+apjyua|Kod yanlış. Bilgisayarda görünen kodu kontrol edin.
+5q2rv2|Bilgisayarın «Telefondan kullan» bölümünde gösterdiği 6 haneli kodu girin.
+ayxpue|6 haneli kod
+6fqq5q|Gir
+rpjqav|En kolayı, bilgisayardaki QR kodu telefonun kamerasıyla taramaktır.
+2f0zkz|Bu raporun süresi doldu. Ondi Scanner’dan yeniden oluşturun.
+cqc5fb|Ağ keşfi
+8a7wuf|PDF olarak kaydet veya yazdır
+6oimx6|ağ %s
+394m3f|cihaz yanıt veriyor
+1rvdyd|<b>Çakışan IP:</b> %s. Aynı adresi kullanan iki cihaz çakışır ve biri çalışmayı bırakır.
+adq3ri|<b>%d Hikvision kamera etkinleştirilmemiş:</b> henüz parolaları yok. Ağda bırakılmadan önce etkinleştirilmeleri gerekir.
+2cto1r|<b>Başka ağdan IP’ye sahip %d cihaz:</b> bağlılar ama IP’leri değiştirilene kadar kullanılamazlar.
+bzszdr|%s tarihli keşiften bu yana değişiklik yok.
+dr2om5|%s tarihli keşiften bu yana: <b>%d yeni</b>, <b>%d IP değiştiren</b> ve <b>%d artık yanıt vermeyen</b>.
+ii7m2t|<b>Telnet veya FTP açık %d cihaz:</b> %s. Parolayı şifrelemeden gönderiyorlar: ağdaki herkes okuyabilir. Bu hizmeti cihazda kapatın.
+2rdsuf|Gözden geçirilecekler
+aiofr3|Marka ve model
+7wrg6b|Önceki %s
+8hnu8r|Cihazlar (%d)
+58kznt|Artık yanıt vermeyenler (%d)
+3i032p|Ondi’nin ücretsiz ağ tarayıcısı <b>Ondi Scanner</b> ile hazırlandı
+8e2he7|Bir cihaz çöktüğünde haber almak ister misiniz? <b>Ondi</b> onları bütün gün izler.
+echz2s|%d cihaz
+b1v3nu|Hız
+awiqir|Takılı
+92obk9|etiketli %s
+1dt7qs|Ağ geçidi
+8ljov7|Arayüz
+6wayfx|Kameralar ve kayıt cihazları
+d3jpm1|Bilgisayarlar
+7eu06t|Evet
+7qc4as|Telnet açık
+6w6etn|FTP açık
+673wne|test
+9fcjd5|«{x}» anlaşılamadı
+cgvndr|«{x}» çok büyük: en fazla 4096 adres
+b5mlaq|«{x}»: en fazla 4096 adres
+75hapb|tek seferde en fazla 4096 adres
+c6hhsy|bir ağ girin, örneğin 192.168.1.0/24
+9951pj|Geçersiz MAC
+5twr72|Geçersiz IP
+bl4uta|Hata {x}
+dbzmsf|{x} portu açılamadı: başka bir program kullanıyor.
+9tc756|Mac’te switch’i dinlemek için paket yakalama izni gerekir (Wireshark «ChmodBPF»yi kurarken bırakır). Bu olmadan switch’leri SNMP ile okumak yeterlidir.
+2bdvq1|Linux’ta switch’i dinlemek için yakalama izni gerekir. Bir terminal açıp şunu yazın: sudo setcap cap_net_raw+ep "{x}" (yalnızca bir kez). Bu olmadan switch’leri SNMP ile okumak yeterlidir.
+ccwy7a|Windows’ta bir yakalama programı (Npcap) kurmadan switch dinlenemez ve Ondi Scanner hiçbir şey kurmaz. Switch’leri SNMP ile okumak yeterlidir: aynısını ve daha fazlasını söyler.
+8a5k39|Dinlenemedi: {x}
+6n34fq|Bu bilgisayarın ağ bağdaştırıcısı bulunamadı.
+7kxxx3|Zaten dinleniyor.
+9h71zh|En fazla 80 karakterlik bir ad girin.
+96laxp|bilinmeyen işlem
+8qxewf|İstek anlaşılamadı.
+5vwyhj|Logo çok büyük: 500 KB’den küçük bir tane kullanın.
+f8m5p7|Logo PNG, JPG veya WEBP görsel olmalı.
+3moclr|Ad veya iletişim bilgisi çok uzun.
+cc4fd7|geçersiz istek
+6dyy1z|Bu bilgisayarda bu saha için kayıtlı bir SNMP anahtarı yok.
+b1ga93|Önce ağı tarayın ya da switch’in veya yönlendiricinin IP’sini yazın.
+b8fr5j|Anahtar kaydedilemedi: {x}
+8hsm69|SNMP topluluğu eksik
+3a2qj6|SNMPv3 kullanıcısı eksik
+tw2ya6|bilinmeyen SNMPv3 kimlik doğrulaması
+8hqhh1|SNMPv3 anahtarları en az 8 karakterdir
+bymszv|SNMPv3 şifrelemesi kimlik doğrulama gerektirir ve DES ya da AES olur
+6rbgz6|bilinmeyen SNMP sürümü
+aeec2m|SNMPv3: cihazın saati eşleşmiyor
+2oblmv|cihaz {x} hatasıyla yanıt verdi
+bvm4bx|SNMPv3: geçersiz şifreli yanıt
+bv1sjv|SNMPv3: geçersiz imza
+4g2d3c|SNMPv3: yanıtta cihazın imzası yok
+5cs3zh|SNMPv3: cihaz şifreliyor ama şifreleme anahtarı yok
+69393q|şifreleme anahtarı (ya da türü, DES/AES) cihazınkiyle aynı değil
+6hgyz6|SNMPv3: cihaz isteği reddetti
+4xufsj|SNMPv3: yanıt imzalı gelmedi
+2xx1a3|cihaz bu güvenlik düzeyini kabul etmiyor (başka bir kimlik doğrulama ve şifreleme birleşimi deneyin)
+4aw8is|cihaz bu SNMPv3 kullanıcısını tanımıyor
+cznghp|cihaz kendi kimliğini tanımıyor
+4qfy01|kimlik doğrulama anahtarı (ya da türü, MD5/SHA) cihazınkiyle aynı değil
+7ewxu2|BER çok kısa
+55i4ns|BER: geçersiz uzunluk
+2co0th|BER kesik
+9oi5n8|yanıt vermiyor
+15b3d5|yetkisiz

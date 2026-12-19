@@ -194,10 +194,10 @@ func celServir(w http.ResponseWriter, r *http.Request) {
 			cel.codigo, cel.fallos = azar6(), 0
 		}
 		cel.Unlock()
-		celEntrar(w, "Ese código no es. Fijate el que muestra la compu.")
-	case p == "/api/escanear" || p == "/api/ultimo" || p == "/api/wol" || p == "/api/estado" || p == "/api/lugares" || p == "/api/marca" || p == "/api/informe":
+		celEntrar(w, T("Ese código no es. Fijate el que muestra la compu."))
+	case p == "/api/escanear" || p == "/api/ultimo" || p == "/api/wol" || p == "/api/estado" || p == "/api/lugares" || p == "/api/marca" || p == "/api/informe" || p == "/api/ping" || p == "/api/idioma":
 		mainMux.ServeHTTP(w, r) // cada una mira la clave del teléfono (deLaUI)
-	case p == "/estilo.css" || p == "/app.js" || p == "/icono.svg" || p == "/qr.js" || p == "/informe":
+	case p == "/estilo.css" || p == "/app.js" || p == "/icono.svg" || p == "/qr.js" || p == "/informe" || p == "/traducir.js" || p == "/ondi/herr/escaneo/visual.js":
 		mainMux.ServeHTTP(w, r)
 	default:
 		http.NotFound(w, r)
@@ -210,10 +210,11 @@ func celEntrar(w http.ResponseWriter, msg string) {
 	if msg != "" {
 		msg = `<p class="err" role="alert">` + msg + `</p>`
 	}
-	fmt.Fprintf(w, `<!doctype html><html lang="es-UY"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ondi Scanner</title><link rel="icon" href="icono.svg"><link rel="stylesheet" href="estilo.css"></head>
-<body class="entrar"><main><img src="icono.svg" alt="" width="44" height="44"><h1>Ondi Scanner</h1><p>Poné el código de 6 números que muestra la compu en <b>Usar desde el celular</b>.</p>%s
-<form method="post" action="/entrar"><input name="codigo" inputmode="numeric" autocomplete="one-time-code" pattern="\d{6}" maxlength="6" required autofocus aria-label="Código de 6 números" placeholder="000000"><button class="btn pri grande">Entrar</button></form>
-<p class="muted">Lo más fácil es escanear el código QR de la compu con la cámara del teléfono.</p></main></body></html>`, msg)
+	l := idiomaActual()
+	fmt.Fprintf(w, `<!doctype html><html lang="%s" dir="%s"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ondi Scanner</title><link rel="icon" href="icono.svg"><link rel="stylesheet" href="estilo.css"></head>
+<body class="entrar"><main><img src="icono.svg" alt="" width="44" height="44"><h1>Ondi Scanner</h1><p>%s</p>%s
+<form method="post" action="/entrar"><input name="codigo" inputmode="numeric" autocomplete="one-time-code" pattern="\d{6}" maxlength="6" required autofocus aria-label="%s" placeholder="000000"><button class="btn pri grande">%s</button></form>
+<p class="muted">%s</p></main></body></html>`, l, dirDe(l), T("Poné el código de 6 números que muestra la compu en «Usar desde el celular»."), msg, T("Código de 6 números"), T("Entrar"), T("Lo más fácil es escanear el código QR de la compu con la cámara del teléfono."))
 }
 
 // la pantalla del escáner, para la compu o para el teléfono
@@ -223,6 +224,9 @@ func pantalla(w http.ResponseWriter, token, modo string) {
 	html := strings.Replace(string(b), "{{TOKEN}}", token, 1)
 	html = strings.Replace(html, "{{MODO}}", modo, 1)
 	html = strings.Replace(html, "{{VERSION}}", VERSION, -1)
+	l := idiomaActual()
+	html = strings.Replace(html, `<html lang="es-UY">`, fmt.Sprintf(`<html lang="%s" dir="%s">`, l, dirDe(l)), 1)
+	html = strings.Replace(html, "</head>", idiomaPagina(modo != "celular")+"</head>", 1)
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")
 	w.Write([]byte(html))

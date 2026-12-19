@@ -4,108 +4,136 @@ const APP = window.webkit && window.webkit.messageHandlers && window.webkit.mess
 const TOKEN = document.querySelector('meta[name="ondi-ui"]').content;
 const CEL = (document.querySelector('meta[name="ondi-modo"]') || {}).content === 'celular';   // la pantalla abierta desde el teléfono
 if (CEL) document.documentElement.classList.add('celu');
+const I = window.OndiIdioma, t = I.t, tS = I.tS;   // idiomas (traducir.js): t('texto en español', { n })
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const api = (p, body) => fetch(p, { method: body ? 'POST' : 'GET', headers: { 'X-Ondi-UI': TOKEN, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
-const IC = {
-  camara: '<svg viewBox="0 0 24 24"><path d="M3 7h12l4-2v10l-4-2H3z"/><path d="M7 13v5M5 18h4"/></svg>',
-  router: '<svg viewBox="0 0 24 24"><rect x="3" y="13" width="18" height="6" rx="2"/><path d="M7 16h.01M11 16h.01M8 9a6 6 0 0 1 8 0M5.5 6.5a10 10 0 0 1 13 0"/></svg>',
-  ap: '<svg viewBox="0 0 24 24"><circle cx="12" cy="17" r="1.5"/><path d="M8.5 13.5a5 5 0 0 1 7 0M5.5 10.5a9 9 0 0 1 13 0"/></svg>',
-  switch: '<svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="8" rx="2"/><path d="M7 12h.01M10 12h.01M13 12h.01M16 12h.01"/></svg>',
-  impresora: '<svg viewBox="0 0 24 24"><path d="M7 9V4h10v5"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M7 14h10v6H7z"/></svg>',
-  pc: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>',
-  nas: '<svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6M9 11h6M9 17h.01"/></svg>',
-  iot: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>',
-  movil: '<svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg>',
-  otro: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4M12 16h.01"/></svg>' };
+I.traducirDOM(document.body);
+const V = window.OndiVisual || null;   // los dibujos de cada equipo y el frente del switch (ondi/herr/escaneo/visual.js)
 const TIPN = { camara: 'Cámara o grabador', router: 'Router', ap: 'Access point', switch: 'Switch', impresora: 'Impresora', pc: 'Computadora', nas: 'Almacenamiento (NAS)', iot: 'Equipo IoT', movil: 'Celular o compu', otro: 'Otro' };
 const TIPP = { camara: 'Cámaras', router: 'Routers', ap: 'Access points', switch: 'Switches', impresora: 'Impresoras', pc: 'Compus', nas: 'NAS', iot: 'IoT', movil: 'Celulares', otro: 'Otros' };
-const ST = { filas: [], vistos: new Set(), total: 0, hechos: 0, corre: null, filtro: '', q: '', orden: 'ip', inv: false, sel: null, lugar: '', lugares: [], cambios: null, est: '', anuncios: 0, ver: (() => { try { return localStorage.getItem('ondi.scanner.vista') || 'lista'; } catch (e) { return 'lista'; } })(), topo: null, boca: null, vlanF: 0 };
-const V = window.OndiVisual || null;   // las ilustraciones y el frente del switch (ondi/herr/escaneo/visual.js)
+// el nombre corto de lo que es (la forma de la cámara, grabador…): el de la lista, la ficha y las tarjetas
+const queEs = r => V ? t(V.nombreForma[r.tipo === 'camara' ? (V.tipoV(r) === 'grabador' ? 'grabador' : V.forma(r)) : r.tipo] || TIPN[r.tipo] || 'Otro') : t(TIPN[r.tipo] || 'Otro');
+const ST = { filas: [], vistos: new Set(), total: 0, hechos: 0, corre: null, filtro: '', q: '', orden: 'ip', inv: false, sel: null, lugar: '', lugares: [], cambios: null, est: '', anuncios: 0, ver: (() => { try { return localStorage.getItem('ondi.scanner.vista') || 'lista'; } catch (e) { return 'lista'; } })(), topo: null, boca: null, vlanF: 0, redes: [] };
 // estados de una fila (desde la 1.3): sirven de filtro y de etiqueta
 const EST = [['nuevo', 'Nuevos', r => r.nuevo], ['cambio', 'Cambiaron de IP', r => !!r.antes], ['falta', 'Ya no responden', r => r.falta], ['repetida', 'IP repetida', r => r.repetida], ['otra', 'En otra red', r => r.otra && !r.falta], ['sinact', 'Sin activar', r => r.activa === false], ['inseguro', 'Telnet o FTP abierto', r => inseguro(r).length > 0]];
 // servicios que mandan la clave sin cifrar: con Telnet (23) o FTP (21) abiertos, cualquiera en la red puede leer la contraseña del equipo
-const inseguro = r => [[23, 'Telnet abierto'], [21, 'FTP abierto']].filter(([p]) => (r.puertos || []).includes(p)).map(x => x[1]);
+const inseguro = r => [[23, 'Telnet abierto'], [21, 'FTP abierto']].filter(([p]) => (r.puertos || []).includes(p)).map(x => t(x[1]));
 const kDe = r => r.k || r.ip;
-const etiquetas = r => (r.falta ? '<span class="et gris">Ya no responde</span>' : '') + (r.nuevo ? '<span class="et nuevo">Nuevo</span>' : '') + (r.antes ? `<span class="et ama">Antes ${esc(r.antes)}</span>` : '') + (r.repetida ? '<span class="et roja">IP repetida</span>' : '') + (r.otra && !r.falta ? '<span class="et azul">Otra red</span>' : '') + (r.activa === false ? '<span class="et ama">Sin activar</span>' : '') + (r.falta ? '' : inseguro(r).map(t => `<span class="et roja" title="Manda la contraseña sin cifrar: apagá ese servicio en el equipo">${t}</span>`).join(''));
+const etiquetas = r => (r.falta ? `<span class="et gris">${t('Ya no responde')}</span>` : '') + (r.nuevo ? `<span class="et nuevo">${t('Nuevo')}</span>` : '') + (r.antes ? `<span class="et ama">${t('Antes {ip}', { ip: esc(r.antes) })}</span>` : '') + (r.repetida ? `<span class="et roja">${t('IP repetida')}</span>` : '') + (r.otra && !r.falta ? `<span class="et azul">${t('Otra red')}</span>` : '') + (r.activa === false ? `<span class="et ama">${t('Sin activar')}</span>` : '') + (r.falta ? '' : inseguro(r).map(x => `<span class="et roja" title="${esc(t('Manda la contraseña sin cifrar: apagá ese servicio en el equipo'))}">${x}</span>`).join(''));
+// los servicios con su nombre («RTSP», «SDK Dahua»…): en la lista sin el puerto, en la ficha con el puerto
+const servN = p => (V && V.servicio(p)) || String(p);
+const ICO = { wifi: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.6 16a5 5 0 0 1 6.8 0"/><circle cx="12" cy="19.3" r=".9"/></svg>', cable: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v7l-2 2v3H9v-3l-2-2z"/><path d="M10 3v3M14 3v3M12 15v6"/></svg>', ping: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l2-5 4 11 3-8 2 2h5"/></svg>' };
 
-function toast(m) { const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, 2600); }
+function toast(m) { const x = $('#toast'); x.textContent = m; x.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { x.hidden = true; }, 3200); }
 const ipNum = ip => ip.split('.').reduce((a, b) => a * 256 + +b, 0);
+const fechaC = s => s ? I.fecha(s, true) || s : '';   // la hora siempre en 24 horas
 
+// ----- las redes de esta compu: arranca en la de la placa por donde sale (wifi o cable), con su máscara de verdad -----
+function redesPintar() { const R = ST.redes, v = $('#red').value.trim();
+  if (!R.length) { $('#mias').innerHTML = `<span class="muted sin-red">${t('Esta compu no está conectada a ninguna red.')}</span>`; return; }
+  $('#mias').innerHTML = R.map(x => { const nom = x.wifi ? (x.ssid ? x.ssid : 'Wi-Fi') : t('Cable');
+    const tit = t('Esta compu es {ip} · máscara {m} (/{p}) · placa {placa}', { ip: x.ip, m: x.mascara || '', p: x.prefijo || '', placa: x.placa }) + (x.entera ? '. ' + t('La red entera es {e}: se recorre la parte de esta compu.', { e: x.entera }) : '');
+    return `<button type="button" data-red="${esc(x.red)}" aria-pressed="${v === x.red}" title="${esc(tit)}" class="${x.activa ? 'activa' : ''}">${x.wifi ? ICO.wifi : ICO.cable}<span class="rn">${esc(nom)}</span><span class="mono">${esc(x.red)}</span></button>`
+      + (x.entera && x.prefijo >= 20 ? `<button type="button" data-red="${esc(x.entera)}" aria-pressed="${v === x.entera}" title="${esc(t('Toda la red ({n} direcciones)', { n: I.num(2 ** (32 - x.prefijo) - 2) }))}"><span class="rn">${t('Toda')}</span><span class="mono">${esc(x.entera)}</span></button>` : ''); }).join(''); }
 async function estado() {
   try { const r = await api('/api/estado'), d = await r.json();
     if (r.status === 403 && CEL) { location.reload(); return; }   // se apagó «Usar desde el celular» en la compu
-    if (d.canal && !estado.canal) { estado.canal = 1; $('#canal').textContent = ' · ' + d.canal; document.title += ' (' + d.canal + ')'; }
-    if (!CEL) { $('#codigo').textContent = d.codigo; $('#ondiweb .dot').classList.toggle('ok', d.ondi); celPintar(d.cel); $('#nuevav').textContent = d.nueva || ''; $('#nueva').hidden = !d.nueva || estado.sinAviso; }
-    $('#ondiest').textContent = d.ondi ? 'Ondi web está conectado ahora.' : 'Ondi web todavía no se conectó.';
-    if (!estado.listo) { estado.listo = true; const R = d.redes || [];
-      if (!$('#red').value && R[0]) $('#red').value = R[0].red;
-      $('#mias').innerHTML = R.map(x => `<button type="button" data-red="${esc(x.red)}" title="${esc(x.placa)} · esta compu es ${esc(x.ip)}">${esc(x.red)}</button>`).join(''); } }
+    if (d.canal && !estado.canal) { estado.canal = 1; $('#canal').textContent = ' · ' + t(d.canal); document.title += ' (' + t(d.canal) + ')'; }
+    if (!CEL) { $('#codigo').textContent = d.codigo; $('#ondiweb .dot').classList.toggle('ok', d.ondi); celPintar(d.cel); $('#nuevat').textContent = d.nueva ? t('Hay una versión nueva de Ondi Scanner: {v}. Tenés la {a}.', { v: d.nueva, a: d.version }) : ''; $('#nueva').hidden = !d.nueva || estado.sinAviso; }
+    $('#ondiest').textContent = d.ondi ? t('Ondi web está conectado ahora.') : t('Ondi web todavía no se conectó.');
+    const R = d.redes || [], antes = JSON.stringify(ST.redes); ST.redes = R;
+    if (!estado.listo) { estado.listo = true; if (!$('#red').value && R[0]) $('#red').value = R[0].red; }
+    if (antes !== JSON.stringify(R)) redesPintar(); }
   catch (e) { /* el programa se cerró */ } }
 
+// ----- buscar en todo: cada palabra tiene que estar en algún dato del equipo; lo encontrado se marca -----
+const textoDe = r => [r.ip, r.nombre, r.web, r.fab, r.modelo, r.mac, (r.mac || '').replace(/[:-]/g, ''), r.nota, queEs(r), t(TIPN[r.tipo] || ''), r.vlan ? 'vlan ' + r.vlan + ' ' : '', r.sw, r.puerto, r.serie, (r.puertos || []).map(p => servN(p) + ' ' + p).join(' '), etiquetas(r).replace(/<[^>]+>/g, ' ')].join(' ').toLowerCase();
+const palabras = () => ST.q.toLowerCase().replace(/\bvlan\s+(\d+)/g, 'vlan\u0001$1').split(/\s+/).filter(Boolean).map(x => x.replace('\u0001', ' '));   // «vlan 40» va junto
+function marcar(s, P) { s = String(s == null ? '' : s); if (!P.length || !s) return esc(s); const l = s.toLowerCase(), on = new Array(s.length).fill(false);
+  for (const p of P) { let i = 0; while ((i = l.indexOf(p, i)) >= 0) { for (let j = i; j < i + p.length; j++) on[j] = true; i += p.length; } }
+  let o = '', a = false; for (let i = 0; i < s.length; i++) { if (on[i] !== a) { o += on[i] ? '<mark>' : '</mark>'; a = on[i]; } o += esc(s[i]); } return o + (a ? '</mark>' : ''); }
+
 function pintar() {
-  const q = ST.q.toLowerCase(), cuenta = {};
+  const P = palabras(), cuenta = {};
   for (const r of ST.filas) cuenta[r.tipo] = (cuenta[r.tipo] || 0) + 1;
-  $('#tipos').innerHTML = `<button data-tipo="" aria-pressed="${!ST.filtro}">Todos <b>${ST.filas.length}</b></button>` + Object.keys(TIPN).filter(k => cuenta[k]).map(k => `<button data-tipo="${k}" aria-pressed="${ST.filtro === k}">${IC[k]}${TIPP[k]} <b>${cuenta[k]}</b></button>`).join('');
+  $('#tipos').innerHTML = `<button data-tipo="" aria-pressed="${!ST.filtro}">${t('Todos')} <b>${ST.filas.length}</b></button>` + Object.keys(TIPN).filter(k => cuenta[k]).map(k => `<button data-tipo="${k}" aria-pressed="${ST.filtro === k}">${V ? V.mini({ tipo: k }) : ''}${t(TIPP[k])} <b>${cuenta[k]}</b></button>`).join('');
   const fE = (EST.find(x => x[0] === ST.est) || [])[2];
-  const F = ST.filas.filter(r => (!ST.filtro || r.tipo === ST.filtro) && (!fE || fE(r)) && (!q || [r.ip, r.nombre, r.web, r.fab, r.mac, r.modelo, r.nota, TIPN[r.tipo]].join(' ').toLowerCase().includes(q)));
+  const F = ST.filas.filter(r => (!ST.filtro || r.tipo === ST.filtro) && (!fE || fE(r)) && (!P.length || (h => P.every(p => h.includes(p)))(r._h || (r._h = textoDe(r)))));
   ST.vista = F;
   const C = ST.cambios, nE = EST.map(([k, n, f]) => [k, n, ST.filas.filter(f).length]).filter(x => x[2]);
   $('#cambios').hidden = !ST.filas.length || ST.corre || (!nE.length && !(C && C.antes));
-  $('#cambios').innerHTML = (C && C.antes ? `<span class="muted">${C.nuevos + C.cambioIP + C.faltan ? 'Comparado con el escaneo del ' : 'Sin cambios desde el escaneo del '}${esc(fechaC(C.antes))}${ST.lugar ? ' en «' + esc(ST.lugar) + '»' : ''}${!ST.lugar && /\.$/.test(fechaC(C.antes)) ? '' : '.'}</span>` : '')
-    + nE.map(([k, n, c]) => `<button data-est="${k}" aria-pressed="${ST.est === k}" class="e-${k}">${n} <b>${c}</b></button>`).join('')
-    + (C && C.faltan ? '<span class="upsell">¿Querés que te avise solo cuando algo se cae? <a href="#" id="upsell">Ondi lo vigila todo el día</a></span>' : '');
-  const k = ST.orden, s = ST.inv ? -1 : 1;
-  F.sort((a, b) => s * (k === 'ip' ? ipNum(a.ip) - ipNum(b.ip) : k === 'ms' ? (a.ms ?? 1e9) - (b.ms ?? 1e9) : String(k === 'tipo' ? TIPN[a.tipo] : a[k] || '~').localeCompare(String(k === 'tipo' ? TIPN[b.tipo] : b[k] || '~'))));
-  document.querySelectorAll('th[data-o]').forEach(th => { th.classList.toggle('on', th.dataset.o === k); th.classList.toggle('inv', th.dataset.o === k && ST.inv); });
-  $('#filas').innerHTML = F.map(r => `<tr data-k="${esc(kDe(r))}" class="${ST.sel === kDe(r) ? 'sel' : ''}${r._nuevo ? ' nuevo' : ''}${r.falta ? ' falta' : ''}"><td class="ip">${esc(r.ip)}</td><td><b>${esc(r.nombre || r.web || r.modelo || '—')}</b>${r.web && r.nombre ? `<span class="sub">${esc(r.web)}</span>` : ''}${donde(r, true)}${etiquetas(r) ? `<span class="ets">${etiquetas(r)}</span>` : ''}${r.nota ? `<span class="nota">${esc(r.nota)}</span>` : ''}</td>
-    <td><span class="tipo">${V ? `<span class="mini">${V.figura(r)}</span>` : IC[r.tipo] || IC.otro}${esc(TIPN[r.tipo] || 'Otro')}</span></td><td>${esc(r.fab || '—')}${r.modelo ? `<span class="sub">${esc(r.modelo)}</span>` : ''}</td><td class="mac">${esc(r.mac || '—')}</td>
-    <td>${(r.puertos || []).map((p, i) => `<span class="sv" title="${esc((r.que || [])[i] || '')}">${esc((r.que || [])[i] || p)}</span>`).join('') || '<span class="muted">—</span>'}</td><td class="num">${r.ms == null ? '—' : Math.round(r.ms) + ' ms'}</td></tr>`).join('')
-    || `<tr><td colspan="7" class="muted">${ST.corre ? 'Buscando…' : 'Nada con ese filtro.'}</td></tr>`;
-  vistas(F);
+  $('#cambios').innerHTML = (C && C.antes ? `<span class="muted">${esc((C.nuevos + C.cambioIP + C.faltan ? (ST.lugar ? t('Comparado con el escaneo del {f} en «{l}».', { f: fechaC(C.antes), l: ST.lugar }) : t('Comparado con el escaneo del {f}.', { f: fechaC(C.antes) })) : (ST.lugar ? t('Sin cambios desde el escaneo del {f} en «{l}».', { f: fechaC(C.antes), l: ST.lugar }) : t('Sin cambios desde el escaneo del {f}.', { f: fechaC(C.antes) }))))}</span>` : '')
+    + nE.map(([k, n, c]) => `<button data-est="${k}" aria-pressed="${ST.est === k}" class="e-${k}">${t(n)} <b>${c}</b></button>`).join('')
+    + (C && C.faltan ? `<span class="upsell">${t('¿Querés que te avise solo cuando algo se cae?')} <a href="#" id="upsell">${t('Ondi lo vigila todo el día')}</a></span>` : '');
+  const k = ST.orden, s = ST.inv ? -1 : 1, txt = x => String(x || '~');
+  const clave = { tipo: r => queEs(r), vlan: r => (r.vlan || 1e5) * 1e4 + (r.puertoN || 0), serv: r => -(r.puertos || []).length, nombre: r => r.nombre || r.web || r.modelo, fab: r => [r.fab, r.modelo].join(' ') }[k];
+  F.sort((a, b) => s * (k === 'ip' ? ipNum(a.ip) - ipNum(b.ip) : k === 'ms' ? (a.ms ?? 1e9) - (b.ms ?? 1e9) : k === 'vlan' || k === 'serv' ? clave(a) - clave(b) : txt(clave ? clave(a) : a[k]).localeCompare(txt(clave ? clave(b) : b[k]), I.idioma, { numeric: true })) || ipNum(a.ip) - ipNum(b.ip));
+  document.querySelectorAll('th[data-o]').forEach(th => { const on = th.dataset.o === k; th.classList.toggle('on', on); th.classList.toggle('inv', on && ST.inv); th.setAttribute('aria-sort', on ? (ST.inv ? 'descending' : 'ascending') : 'none'); });
+  const conVlan = ST.filas.some(r => r.vlan || r.puerto); $('.tabla').classList.toggle('sin-vlan', !conVlan);
+  if (vista() === 'lista') $('#filas').innerHTML = F.map(r => fila(r, P)).join('') || `<tr class="vacia"><td colspan="9" class="muted">${ST.corre ? t('Buscando…') : sinNada(P)}</td></tr>`;
+  $('#cuenta').textContent = P.length || ST.filtro || ST.est ? t('{n} de {m}', { n: F.length, m: ST.filas.length }) : '';
+  vistas(F, P);
   ST.filas.forEach(r => { r._nuevo = false; });
-  $('#res').hidden = !ST.filas.length && !ST.corre; $('#vacio').hidden = !$('#res').hidden;
-  $('#pie').textContent = ST.corre ? (ST.total ? `Recorriendo ${ST.hechos} de ${ST.total} direcciones… ${ST.vistos.size} responden` : 'Buscando cámaras y equipos que se anuncian…') + (ST.anuncios ? ` · ${ST.anuncios} se anunciaron` : '') : ST.fin || '';
+  $('#res').hidden = !ST.filas.length && !ST.corre && !PING.ips.size; $('#vacio').hidden = !$('#res').hidden;
+  $('#pie').textContent = ST.corre ? (ST.total ? t('Recorriendo {h} de {n} direcciones… {v} responden', { h: ST.hechos, n: ST.total, v: ST.vistos.size }) : t('Buscando cámaras y equipos que se anuncian…')) + (ST.anuncios ? ' · ' + t('{n} se anunciaron', { n: ST.anuncios }) : '') : ST.fin || '';
   $('#prog').hidden = !ST.corre; $('#prog i').style.width = (ST.total ? ST.hechos / ST.total * 100 : 0) + '%';
-  const b = $('#ir'); b.classList.toggle('pri', !ST.corre); b.classList.toggle('para', !!ST.corre); b.querySelector('span').textContent = ST.corre ? 'Parar' : 'Escanear';
-  detalle(); }
+  const b = $('#ir'); b.classList.toggle('pri', !ST.corre); b.classList.toggle('para', !!ST.corre); b.querySelector('span').textContent = ST.corre ? t('Parar') : t('Escanear');
+  detalle(); pingPintar(); }
+// lo que se dice cuando no hay nada: si buscó una IP que no está, se le puede hacer ping igual
+const esIP = s => /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.test(s) && s.split('.').every(x => +x < 256);
+const sinNada = P => P.length === 1 && esIP(P[0]) ? `${t('{ip} no está en la lista.', { ip: esc(P[0]) })} <button class="btn chico" data-ping="${esc(P[0])}">${ICO.ping}${t('Hacerle ping')}</button>` : t('Nada con ese filtro.');
+// una fila de la lista: una sola línea por equipo, con el ícono chico del tipo al principio
+function fila(r, P) { const ky = esc(kDe(r)), nom = r.nombre || r.web || r.modelo || '', sv = (r.puertos || []).map(servN).filter((x, i, a) => a.indexOf(x) === i);
+  return `<tr data-k="${ky}" class="${ST.sel === kDe(r) ? 'sel' : ''}${r._nuevo ? ' nuevo' : ''}${r.falta ? ' falta' : ''}" aria-selected="${ST.sel === kDe(r)}">`
+    + `<td class="c-ico">${V ? V.mini(r) : ''}</td><td class="ip c-ip">${marcar(r.ip, P)}</td>`
+    + `<td class="c-nom"><div class="nm"><span class="nom"><b>${nom ? marcar(nom, P) : '<span class="muted">—</span>'}</b>${r.nota ? `<span class="nota" title="${esc(r.nota)}">${marcar(r.nota, P)}</span>` : ''}</span>${etiquetas(r) ? `<span class="ets">${etiquetas(r)}</span>` : ''}</div></td>`
+    + `<td class="c-tipo">${esc(queEs(r))}</td><td class="c-fab"><div class="cel">${V && V.marca(r) ? V.htmlMarca(r) : r.fab ? `<span>${marcar(r.fab, P)}</span>` : ''}${r.modelo ? `<span class="sub">${marcar(r.modelo, P)}</span>` : !r.fab ? '<span class="muted">—</span>' : ''}</div></td>`
+    + `<td class="mac c-mac">${r.mac ? marcar(r.mac, P) : '<span class="muted">—</span>'}</td><td class="c-vlan">${donde(r, true, P)}</td>`
+    + `<td class="c-sv">${sv.slice(0, 3).map(x => `<span class="sv${(r.puertos || []).some(p => servN(p) === x && V && V.inseguroP(p)) ? ' ojo' : ''}">${marcar(x, P)}</span>`).join('')}${sv.length > 3 ? `<span class="sv mas">+${sv.length - 3}</span>` : ''}</td>`
+    + `<td class="num c-ms">${msCelda(r)}</td></tr>`; }
 
-function detalle() { const d = $('#detalle'), r = ST.filas.find(x => kDe(x) === ST.sel); d.hidden = !r; if (!r) return;
+function detalle() { const d = $('#detalle'), r = ST.filas.find(x => kDe(x) === ST.sel); d.hidden = !r; $('main').classList.toggle('con-ficha', !!r); if (!r) return;
   const webs = r.otra || r.falta ? [] : (r.puertos || []).filter(p => [80, 443, 8080, 8443, 5000, 5001, 9000].includes(p));
-  const FU = { sadp: 'Hikvision SADP', dahua: 'Dahua', onvif: 'ONVIF', ssdp: 'UPnP', arp: 'la tabla ARP del router (SNMP)' }, foco = document.activeElement && document.activeElement.id === 'notatxt';
-  if (foco) return;   // no se pisa la nota mientras se escribe
-  const aviso = (r.repetida ? `<p class="av roja"><b>IP repetida.</b> Otro equipo tiene ${esc(r.ip)}. Se pisan y alguno deja de andar: cambiale la IP a uno.</p>` : '')
-    + (r.otra && !r.falta ? `<p class="av azul"><b>Está en otra red.</b> Tiene ${esc(r.ip)}${r.mascara ? ' / ' + esc(r.mascara) : ''} y esta compu no está en esa red. Para entrar, cambiale la IP con la herramienta de la marca${/hikvision/i.test(r.fab) ? ' (SADP)' : /dahua/i.test(r.fab) ? ' (ConfigTool)' : ''} o poné la compu en esa red.</p>` : '')
-    + (r.activa === false ? '<p class="av ama"><b>Sin activar.</b> Esta cámara Hikvision todavía no tiene contraseña: activala desde SADP o desde su página antes de dejarla en la red.</p>' : '')
-    + (r.falta ? `<p class="av gris"><b>Ya no responde.</b> Estaba en el escaneo del ${esc(fechaC(r.visto))}.</p>` : '');
+  const FU = { sadp: 'Hikvision SADP', dahua: 'Dahua', onvif: 'ONVIF', ssdp: 'UPnP', arp: t('la tabla ARP del router (SNMP)') };
+  if (document.activeElement && document.activeElement.id === 'notatxt') return;   // no se pisa la nota mientras se escribe
+  const herr = /hikvision/i.test(r.fab) ? ' (SADP)' : /dahua/i.test(r.fab) ? ' (ConfigTool)' : '';
+  const aviso = (r.repetida ? `<p class="av roja"><b>${t('IP repetida.')}</b> ${t('Otro equipo tiene {ip}. Se pisan y alguno deja de andar: cambiale la IP a uno.', { ip: esc(r.ip) })}</p>` : '')
+    + (r.otra && !r.falta ? `<p class="av azul"><b>${t('Está en otra red.')}</b> ${t('Tiene {ip} y esta compu no está en esa red. Para entrar, cambiale la IP con la herramienta de la marca{h} o poné la compu en esa red.', { ip: esc(r.ip + (r.mascara ? ' / ' + r.mascara : '')), h: herr })}</p>` : '')
+    + (r.activa === false ? `<p class="av ama"><b>${t('Sin activar.')}</b> ${t('Esta cámara Hikvision todavía no tiene contraseña: activala desde SADP o desde su página antes de dejarla en la red.')}</p>` : '')
+    + (r.falta ? `<p class="av gris"><b>${t('Ya no responde.')}</b> ${t('Estaba en el escaneo del {f}.', { f: esc(fechaC(r.visto)) })}</p>` : '');
   const rtsp = !r.falta && !r.otra && (r.puertos || []).includes(554) && !CEL;
-  d.innerHTML = `<button class="cerrar" data-cerrar aria-label="Cerrar">×</button>
-    <div class="fi-cab">${V ? `<div class="fi-fig">${V.figura(r)}</div>` : ''}<div class="fi-t">${V ? V.htmlMarca(r) : ''}<h2>${esc(r.nombre || r.modelo || r.web || TIPN[r.tipo])}</h2><span class="mono fi-ip">${esc(r.ip)}</span>
-      ${r.web || r.icono ? `<span class="fi-web">${r.icono ? `<img src="${esc(r.icono)}" alt="" width="16" height="16">` : ''}<span>${esc(r.web || 'Tiene página web')}</span></span>` : ''}</div></div>
-    ${V && V.chips(r).length ? `<div class="fi-chips">${V.htmlChips(r, 12)}</div>` : ''}
+  const sv = (r.puertos || []).map(p => `<span class="ov-chip${V && V.inseguroP(p) ? ' ojo' : ''}">${esc(servN(p))}${servN(p) !== String(p) ? ` <i>${p}</i>` : ''}</span>`).join('');
+  d.innerHTML = `<button class="cerrar" data-cerrar aria-label="${t('Cerrar')}">×</button>
+    <div class="fi-cab">${V ? `<div class="fi-fig">${V.figura(r)}</div>` : ''}<div class="fi-t">${V ? V.htmlMarca(r) : ''}<h2>${esc(r.nombre || r.modelo || r.web || queEs(r))}</h2><span class="mono fi-ip">${esc(r.ip)}</span>
+      ${r.web || r.icono ? `<span class="fi-web">${r.icono ? `<img src="${esc(r.icono)}" alt="" width="16" height="16">` : ''}<span>${esc(r.web || t('Tiene página web'))}</span></span>` : ''}</div></div>
     ${donde(r)}${aviso}
-    <dl><dt>Qué es</dt><dd>${esc(V && r.tipo === 'camara' ? V.nombreForma[V.forma(r)] : TIPN[r.tipo])}</dd><dt>Fabricante</dt><dd>${esc(r.fab || 'No se sabe')}</dd>${r.modelo ? `<dt>Modelo</dt><dd>${esc(r.modelo)}</dd>` : ''}${r.serie ? `<dt>Serie</dt><dd class="mac">${esc(r.serie)}</dd>` : ''}${r.version ? `<dt>Versión</dt><dd>${esc(r.version)}</dd>` : ''}
-      <dt>MAC</dt><dd class="mac">${esc(r.mac || '—')}</dd>${r.antes ? `<dt>IP anterior</dt><dd class="mac">${esc(r.antes)}</dd>` : ''}${r.servidor ? `<dt>Servidor</dt><dd>${esc(r.servidor)}</dd>` : ''}${r.snmp ? `<dt>SNMP</dt><dd>${esc(r.snmp)}</dd>` : ''}
-      <dt>Servicios</dt><dd>${(r.puertos || []).map((p, i) => `${esc((r.que || [])[i] || '')} (${p})`).join(', ') || '—'}</dd>${(r.fuentes || []).length ? `<dt>Se encontró por</dt><dd>${esc([...new Set(r.fuentes)].map(f => FU[f] || f).join(', '))}</dd>` : ''}</dl>
-    <label class="nota-ed"><span>Nota${ST.lugar ? ' en «' + esc(ST.lugar) + '»' : ''}</span><textarea id="notatxt" rows="2" maxlength="300" placeholder="Ej.: cámara del portón, cambiada en marzo">${esc(r.nota || '')}</textarea><button class="btn" data-nota>Guardar nota</button></label>
-    <div class="acc">${webs.map(p => `<button class="btn" data-web="${p}">Abrir página${webs.length > 1 ? ' :' + p : ''}</button>`).join('')}${rtsp ? '<button class="btn" data-rtsp title="Abre el video en el reproductor de la compu (VLC, por ejemplo)">Ver video (RTSP)</button>' : ''}${(r.puertos || []).includes(3389) && !CEL ? '<button class="btn" data-rdp>Escritorio remoto</button>' : ''}
-      <button class="btn" data-copia="${esc(r.ip)}">Copiar IP</button>${r.mac ? `<button class="btn" data-copia="${esc(r.mac)}">Copiar MAC</button>${r.otra || r.tipo === 'camara' ? '' : `<button class="btn" data-wol="${esc(r.mac)}" title="Necesita Wake-on-LAN activado en la placa">Encender</button>`}` : ''}${r.swip ? `<button class="btn" data-boca="${esc(r.swip)}|${r.puertoN}">Ver en el switch</button>` : ''}</div>`; }
+    ${!r.otra ? `<div class="fi-ping" data-pficha="${esc(r.ip)}"></div>` : ''}
+    <dl><dt>${t('Qué es')}</dt><dd>${esc(queEs(r))}</dd><dt>${t('Fabricante')}</dt><dd>${esc(r.fab || t('No se sabe'))}</dd>${r.modelo ? `<dt>${t('Modelo')}</dt><dd>${esc(r.modelo)}</dd>` : ''}${r.serie ? `<dt>${t('Serie')}</dt><dd class="mac">${esc(r.serie)}</dd>` : ''}${r.version ? `<dt>${t('Versión')}</dt><dd>${esc(r.version)}</dd>` : ''}
+      <dt>MAC</dt><dd class="mac">${esc(r.mac || '—')}</dd>${r.antes ? `<dt>${t('IP anterior')}</dt><dd class="mac">${esc(r.antes)}</dd>` : ''}${r.servidor ? `<dt>${t('Servidor')}</dt><dd>${esc(r.servidor)}</dd>` : ''}${r.snmp ? `<dt>SNMP</dt><dd>${esc(r.snmp)}</dd>` : ''}
+      <dt>${t('Servicios')}</dt><dd class="fi-sv">${sv || '—'}</dd>${(r.fuentes || []).length ? `<dt>${t('Se encontró por')}</dt><dd>${esc([...new Set(r.fuentes)].map(f => FU[f] || f).join(', '))}</dd>` : ''}</dl>
+    <label class="nota-ed"><span>${ST.lugar ? t('Nota en «{l}»', { l: esc(ST.lugar) }) : t('Nota')}</span><textarea id="notatxt" rows="2" maxlength="300" placeholder="${t('Ej.: cámara del portón, cambiada en marzo')}">${esc(r.nota || '')}</textarea><button class="btn" data-nota>${t('Guardar nota')}</button></label>
+    <div class="acc">${webs.map(p => `<button class="btn" data-web="${p}">${t('Abrir página')}${webs.length > 1 ? ' :' + p : ''}</button>`).join('')}${rtsp ? `<button class="btn" data-rtsp title="${t('Abre el video en el reproductor de la compu (VLC, por ejemplo)')}">${t('Ver video (RTSP)')}</button>` : ''}${(r.puertos || []).includes(3389) && !CEL ? `<button class="btn" data-rdp>${t('Escritorio remoto')}</button>` : ''}
+      <button class="btn" data-copia="${esc(r.ip)}">${t('Copiar IP')}</button>${r.mac ? `<button class="btn" data-copia="${esc(r.mac)}">${t('Copiar MAC')}</button>${r.otra || r.tipo === 'camara' ? '' : `<button class="btn" data-wol="${esc(r.mac)}" title="${t('Necesita Wake-on-LAN activado en la placa')}">${t('Encender')}</button>`}` : ''}${r.swip && typeof pintarRed === 'function' ? `<button class="btn" data-boca="${esc(r.swip)}|${r.puertoN}">${t('Ver en el switch')}</button>` : ''}</div>`;
+  pingPintar(); }
 // dónde está enchufado (VLAN, switch y boca), en la fila (corto) o en la ficha
-function donde(r, corto) { if (!r.vlan && !r.puerto) return '';
+function donde(r, corto, P) { if (!r.vlan && !r.puerto) return '';
   const vl = (ST.topo && ST.topo.vlans) || [], v = vl.find(x => x.id === r.vlan), c = V ? V.colorVLAN(r.vlan, vl) : 'var(--accent)';
-  const tv = r.vlan ? `<span class="vlan" style="--vc:${c}">VLAN ${r.vlan}${v && v.nombre && !corto ? ' · ' + esc(v.nombre) : ''}</span>` : '';
-  if (corto) return `<span class="donde">${tv}${r.puerto ? `<span class="mono">${esc(r.sw)} · ${esc(r.puerto)}</span>` : ''}</span>`;
-  return `<div class="fi-donde"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14v10h-4v2H9v-2H5z"/><path d="M8.5 10v2M11 10v2M13 10v2M15.5 10v2"/></svg><div>${r.puerto ? `<b>Boca ${r.puertoN} · ${esc(r.puerto)}</b> de <b>${esc(r.sw)}</b>` : '<b>Sin boca conocida</b>'}<span class="fi-dl">${tv}${r.poe === 'da' ? '<span class="poe">PoE</span>' : ''}</span></div></div>`; }
-// las vistas: lista (la tabla), tarjetas y red (la de red.js)
-function vistas(F) { const v = V ? ST.ver : 'lista';
-  document.querySelectorAll('.vistas [data-vista]').forEach(b => { b.setAttribute('aria-selected', String(b.dataset.vista === v)); if (b.dataset.vista !== 'lista') b.hidden = !V; });
+  const tv = r.vlan ? `<span class="vlan" style="--vc:${c}">${corto ? r.vlan : 'VLAN ' + r.vlan}${v && v.nombre && !corto ? ' · ' + esc(v.nombre) : ''}</span>` : '';
+  if (corto) return `<span class="donde">${tv}${r.puerto ? `<span class="mono">${marcar(r.sw + ' · ' + r.puerto, P || [])}</span>` : ''}</span>`;
+  return `<div class="fi-donde"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14v10h-4v2H9v-2H5z"/><path d="M8.5 10v2M11 10v2M13 10v2M15.5 10v2"/></svg><div>${r.puerto ? t('<b>Boca {n} · {p}</b> de <b>{sw}</b>', { n: r.puertoN, p: esc(r.puerto), sw: esc(r.sw) }) : `<b>${t('Sin boca conocida')}</b>`}<span class="fi-dl">${tv}${r.poe === 'da' ? '<span class="poe">PoE</span>' : ''}</span></div></div>`; }
+// las vistas: lista (la tabla), íconos (tarjetas) y red (la de red.js)
+const vista = () => !V || ST.ver === 'red' && typeof pintarRed !== 'function' ? 'lista' : ST.ver;
+function vistas(F, P) { const conRed = typeof pintarRed === 'function', v = vista();
+  document.querySelectorAll('.vistas [data-vista]').forEach(b => { b.setAttribute('aria-selected', String(b.dataset.vista === v)); if (b.dataset.vista !== 'lista') b.hidden = !V || (b.dataset.vista === 'red' && !conRed); });
   $('.tabla-caja').hidden = v !== 'lista'; $('#tarjetas').hidden = v !== 'tarjetas'; $('#vred').hidden = v !== 'red';
   if (v === 'tarjetas') $('#tarjetas').innerHTML = F.map(r => `<article class="tj${ST.sel === kDe(r) ? ' sel' : ''}${r._nuevo ? ' entra' : ''}${r.falta ? ' falta' : ''}" data-k="${esc(kDe(r))}" tabindex="0">
-      <div class="tj-fig">${V.figura(r)}</div>
-      <div class="tj-c">${V.htmlMarca(r)}<b>${esc(r.nombre || r.modelo || r.web || TIPN[r.tipo])}</b><span class="mono">${esc(r.ip)}</span>${r.web && (r.nombre || r.modelo) || r.icono ? `<span class="sub">${r.icono ? `<img class="tj-fav" src="${esc(r.icono)}" alt="">` : ''}${esc(r.web && (r.nombre || r.modelo) ? r.web : 'Su página')}</span>` : ''}
-      <span class="tj-chips">${V.htmlChips(r, 4)}</span>${donde(r, true)}${etiquetas(r) ? `<span class="ets">${etiquetas(r)}</span>` : ''}</div></article>`).join('') || `<p class="muted">${ST.corre ? 'Buscando…' : 'Nada con ese filtro.'}</p>`;
-  if (v === 'red' && typeof pintarRed === 'function') pintarRed(F); }
-const fechaC = s => { if (!s) return ''; const d = new Date(s); return isNaN(d) ? s : d.toLocaleString('es-UY', { day: 'numeric', month: 'numeric', year: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }); };   // la hora siempre en 24 horas
+      <div class="tj-fig">${V.figura(r)}<span class="tj-t">${V.mini(r)}</span></div>
+      <div class="tj-c">${V.htmlMarca(r)}<b>${marcar(r.nombre || r.modelo || r.web || queEs(r), P)}</b><span class="mono">${marcar(r.ip, P)}</span>${r.web && (r.nombre || r.modelo) || r.icono ? `<span class="sub">${r.icono ? `<img class="tj-fav" src="${esc(r.icono)}" alt="">` : ''}${esc(r.web && (r.nombre || r.modelo) ? r.web : t('Su página'))}</span>` : ''}
+      <span class="tj-chips">${V.htmlChips(r, 4)}</span>${donde(r, true, P)}${etiquetas(r) ? `<span class="ets">${etiquetas(r)}</span>` : ''}<span class="tj-ms">${msCelda(r, true)}</span></div></article>`).join('') || `<p class="muted">${ST.corre ? t('Buscando…') : sinNada(P)}</p>`;
+  if (v === 'red') pintarRed(F); }
+// para no redibujar 250 filas por cada equipo que llega mientras se escanea
+function pintarPronto() { if (!pintarPronto.p) pintarPronto.p = requestAnimationFrame(() => { pintarPronto.p = 0; pintar(); }); }
 
 async function escanear(solo) {
   if (ST.corre) { ST.corre.abort(); return; }
@@ -119,18 +147,50 @@ async function escanear(solo) {
       while ((i = buf.indexOf('\n')) >= 0) { const ln = buf.slice(0, i); buf = buf.slice(i + 1); if (!ln) continue; const o = JSON.parse(ln); cambio = true;
         if (o.t === 'inicio') ST.total = o.total; else if (o.t === 'avance') ST.hechos = o.hechos; else if (o.t === 'visto') ST.vistos.add(o.ip);
         else if (o.t === 'anuncio') ST.anuncios++;
-        else if (o.t === 'equipo') { o._nuevo = true; ST.filas.push(o); } else if (o.t === 'fin') { ST.cambios = o.cambios || null; ST.topo = o.topologia || ST.topo; ST.fin = `${o.encontrados} equipos en ${String(o.seg).replace('.', ',')} s · ${solo ? 'cámaras y equipos que se anuncian' : red} · ${new Date().toLocaleString('es-UY', { hourCycle: 'h23' })}`; } }
-      if (cambio) pintar(); } }
-  catch (e) { ST.fin = e.name === 'AbortError' ? 'Escaneo cortado.' : e.message; if (e.name !== 'AbortError') toast(e.message); }
+        else if (o.t === 'equipo') { o._nuevo = true; ST.filas.push(o); } else if (o.t === 'fin') { ST.cambios = o.cambios || null; ST.topo = o.topologia || ST.topo; ST.fin = t('{n} equipos en {s} s', { n: o.encontrados, s: I.num(o.seg, 1) }) + ' · ' + (solo ? t('cámaras y equipos que se anuncian') : red) + ' · ' + I.fecha(new Date()); } }
+      if (cambio) pintarPronto(); } }
+  catch (e) { ST.fin = e.name === 'AbortError' ? t('Escaneo cortado.') : tS(e.message); if (e.name !== 'AbortError') toast(tS(e.message)); }
   ST.corre = null; pintar(); }
 
 function csv() { if (ST.ver === 'red' && ST.topo && typeof csvBocas === 'function') return guardarTexto(csvBocas(), 'ondi-scanner-bocas-');
-  const estTxt = r => EST.filter(x => x[2](r)).map(x => x[1]).join(', ');
-  const L = [['IP', 'Nombre', 'Qué es', 'Fabricante', 'Modelo', 'Serie', 'MAC', 'Página', 'Servicios', 'Respuesta (ms)', 'Estado', 'Nota', 'VLAN', 'Switch', 'Boca']].concat(ST.filas.map(r => [r.ip, r.nombre, TIPN[r.tipo], r.fab, r.modelo, r.serie, r.mac, r.web, (r.puertos || []).join(' '), r.ms == null ? '' : Math.round(r.ms), estTxt(r), r.nota, r.vlan || '', r.sw || '', r.puerto || '']));
+  const estTxt = r => EST.filter(x => x[2](r)).map(x => t(x[1])).join(', ');
+  const L = [['IP', t('Nombre'), t('Qué es'), t('Fabricante'), t('Modelo'), t('Serie'), 'MAC', t('Página'), t('Servicios'), t('Respuesta (ms)'), t('Estado'), t('Nota'), 'VLAN', 'Switch', t('Boca')]].concat(ST.filas.map(r => [r.ip, r.nombre, queEs(r), r.fab, r.modelo, r.serie, r.mac, r.web, (r.puertos || []).map(p => servN(p) === String(p) ? p : servN(p) + ' ' + p).join(', '), r.ms == null ? '' : Math.round(r.ms), estTxt(r), r.nota, r.vlan || '', r.sw || '', r.puerto || '']));
   guardarTexto(L, 'ondi-scanner-'); }
 function guardarTexto(L, pre) { const txt = '\ufeff' + L.map(f => f.map(x => '"' + String(x == null ? '' : x).replace(/"/g, '""') + '"').join(';')).join('\r\n'), nom = pre + new Date().toISOString().slice(0, 16).replace(/[T:]/g, '-') + '.csv';
   if (APP) { APP.postMessage({ guardar: nom, texto: txt }); return; } // la app de Mac abre «Guardar como»
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/csv' })); a.download = nom; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); }
+
+// ----- ping continuo: a uno o a varios (desde la fila, la ficha o una IP que no está en la lista) -----
+const PING = { ips: new Map(), nuevos: new Set(), corre: false };   // ip → { n, perdidos, ult, min, max, prom, ttl }
+function pingOn(ip) { if (PING.ips.has(ip)) return; if (PING.ips.size >= 64) { toast(t('Hasta 64 equipos a la vez')); return; } PING.ips.set(ip, null); PING.nuevos.add(ip); pingTick(); pintar(); }
+function pingOff(ip) { PING.ips.delete(ip); pintar(); }
+async function pingTick() { if (PING.corre) return; PING.corre = true;
+  while (PING.ips.size) { const t0 = Date.now(), re = [...PING.nuevos]; PING.nuevos.clear();
+    try { const d = await (await api('/api/ping', { ips: [...PING.ips.keys()], reiniciar: re })).json(); for (const [ip, x] of Object.entries(d || {})) if (PING.ips.has(ip)) PING.ips.set(ip, x); } catch (e) {}
+    pingPintar(); await new Promise(r => setTimeout(r, Math.max(250, 1000 - (Date.now() - t0)))); }
+  PING.corre = false; }
+const ms = v => v < 0 ? '—' : v < 1 ? '<1 ms' : I.num(v, v < 10 ? 1 : 0) + ' ms';
+// el latido: los últimos tiempos como una línea; los que no contestaron, una marca roja abajo
+function latido(x, W, H, ejes) { const u = (x && x.ult) || [], n = Math.max(u.length, W > 100 ? 60 : 20), ok = u.filter(v => v >= 0), top = Math.max(4, ...ok) * 1.15, px = i => W - (u.length - 1 - i) * (W / (n - 1)), py = v => H - 2 - (H - 6) * Math.sqrt(v / top);
+  let d = '', pen = false; u.forEach((v, i) => { if (v < 0) { pen = false; return; } d += (pen ? 'L' : 'M') + px(i).toFixed(1) + ' ' + py(v).toFixed(1); pen = true; });
+  const per = u.map((v, i) => v < 0 ? `<rect class="lt-p" x="${(px(i) - 1).toFixed(1)}" y="${H - 5}" width="2.4" height="5" rx="1"/>` : '').join(''), ul = u[u.length - 1];
+  return `<svg class="latido" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${ejes ? `<path class="lt-g" d="M0 ${H - 1.5}H${W}M0 ${(H / 2).toFixed(1)}H${W}"/>` : ''}<path class="lt-l" d="${d}"/>${per}${ul >= 0 ? `<circle class="lt-u" cx="${px(u.length - 1).toFixed(1)}" cy="${py(ul).toFixed(1)}" r="${ejes ? 3 : 2}"/>` : ''}</svg>`; }
+const perd = x => x && x.n ? Math.round(100 * x.perdidos / x.n) : 0;
+function msCelda(r, chico) { if (r.falta || r.otra) return r.ms == null ? '<span class="muted">—</span>' : esc(ms(r.ms));
+  const on = PING.ips.has(r.ip), x = PING.ips.get(r.ip), u = x && x.ult && x.ult[x.ult.length - 1];
+  return `<span class="msv" data-pms="${esc(r.ip)}">${on ? pingTxt(x, u) : r.ms == null ? '—' : esc(ms(r.ms))}</span>${chico ? '' : `<button class="pg" data-ping="${esc(r.ip)}" aria-pressed="${on}" title="${on ? t('Parar el ping') : t('Ping continuo')}" aria-label="${on ? t('Parar el ping a {ip}', { ip: esc(r.ip) }) : t('Ping continuo a {ip}', { ip: esc(r.ip) })}">${ICO.ping}</button>`}`; }
+const pingTxt = (x, u) => !x || !x.n ? `<i class="pg-esp">${t('…')}</i>` : `${latido(x, 40, 14)}<b class="${u < 0 ? 'mal' : ''}">${u == null ? '—' : u < 0 ? t('sin respuesta') : esc(ms(u))}</b>${x.perdidos ? `<small class="mal">${perd(x)} %</small>` : ''}`;
+// lo que cambia cada segundo se pinta solo donde está (la celda, la tira de arriba y la ficha), sin redibujar la lista
+function pingPintar() {
+  for (const [ip, x] of PING.ips) { const u = x && x.ult && x.ult[x.ult.length - 1]; document.querySelectorAll(`[data-pms="${CSS.escape(ip)}"]`).forEach(el => { el.innerHTML = pingTxt(x, u); }); }
+  const tira = $('#pings'); tira.hidden = !PING.ips.size;
+  if (PING.ips.size) tira.innerHTML = `<b>${ICO.ping}${t('Ping')}</b>` + [...PING.ips].map(([ip, x]) => { const r = ST.filas.find(f => f.ip === ip && !f.falta), u = x && x.ult && x.ult[x.ult.length - 1];
+    return `<span class="pi${u < 0 ? ' cae' : ''}">${r && V ? V.mini(r) : ''}<button class="pi-n" data-ir="${esc(r ? kDe(r) : '')}" ${r ? '' : 'disabled'}><span>${esc(r && (r.nombre || r.modelo) || ip)}</span>${r && (r.nombre || r.modelo) ? `<span class="mono">${esc(ip)}</span>` : ''}</button>${pingTxt(x, u)}<button class="pi-x" data-pingoff="${esc(ip)}" aria-label="${t('Parar el ping a {ip}', { ip: esc(ip) })}">×</button></span>`; }).join('')
+    + (PING.ips.size > 1 ? `<button class="enlace-txt" data-pingtodos>${t('Parar todos')}</button>` : '');
+  const f = document.querySelector('[data-pficha]'); if (!f) return;
+  const ip = f.dataset.pficha, on = PING.ips.has(ip), x = PING.ips.get(ip), u = x && x.ult && x.ult[x.ult.length - 1];
+  f.innerHTML = `<div class="fp-t"><b>${t('Ping')}</b>${on && x && x.n ? `<span class="fp-ms${u < 0 ? ' mal' : ''}">${u < 0 ? t('sin respuesta') : esc(ms(u))}</span>` : ''}<button class="btn chico${on ? '' : ' pri'}" data-ping="${esc(ip)}" aria-pressed="${on}">${ICO.ping}${on ? t('Parar') : t('Ping continuo')}</button></div>`
+    + (on ? `${latido(x, 320, 56, true)}<p class="fp-est">${x && x.n ? t('Mín. {a} · prom. {b} · máx. {c} · perdidos {p} de {n} ({q} %)', { a: x.min || x.prom ? ms(x.min) : '—', b: x.prom ? ms(x.prom) : '—', c: x.max ? ms(x.max) : '—', p: x.perdidos, n: x.n, q: perd(x) }) + (x.ttl ? ' · TTL ' + x.ttl : '') : t('Esperando la primera respuesta…')}</p>` : ''); }
 
 $('#form').addEventListener('submit', e => { e.preventDefault(); escanear(); });
 $('#cambios').addEventListener('click', e => { const b = e.target.closest('[data-est]'); if (b) { ST.est = ST.est === b.dataset.est ? '' : b.dataset.est; pintar(); return; }
@@ -138,107 +198,129 @@ $('#cambios').addEventListener('click', e => { const b = e.target.closest('[data
 $('#ir2').addEventListener('click', () => escanear());
 $('#camaras').addEventListener('click', () => escanear(true));
 $('#csv').addEventListener('click', csv);
-$('#buscar').addEventListener('input', e => { ST.q = e.target.value; pintar(); });
-$('#mias').addEventListener('click', e => { const b = e.target.closest('[data-red]'); if (b) { $('#red').value = b.dataset.red; $('#red').focus(); } });
+$('#buscar').addEventListener('input', e => { ST.q = e.target.value.trim(); pintarPronto(); });
+$('#buscar').addEventListener('keydown', e => { if (e.key === 'ArrowDown' && ST.vista && ST.vista.length) { e.preventDefault(); mover(1); } if (e.key === 'Escape' && e.target.value) { e.stopPropagation(); e.target.value = ''; ST.q = ''; pintar(); } });
+$('#red').addEventListener('input', () => document.querySelectorAll('#mias [data-red]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.red === $('#red').value.trim()))));
+$('#mias').addEventListener('click', e => { const b = e.target.closest('[data-red]'); if (b) { $('#red').value = b.dataset.red; $('#red').dispatchEvent(new Event('input')); $('#red').focus(); } });
 $('#tipos').addEventListener('click', e => { const b = e.target.closest('[data-tipo]'); if (b) { ST.filtro = b.dataset.tipo; pintar(); } });
-document.querySelector('thead').addEventListener('click', e => { const th = e.target.closest('th[data-o]'); if (!th) return; if (ST.orden === th.dataset.o) ST.inv = !ST.inv; else { ST.orden = th.dataset.o; ST.inv = false; } pintar(); });
+const ordenar = th => { if (ST.orden === th.dataset.o) ST.inv = !ST.inv; else { ST.orden = th.dataset.o; ST.inv = false; } pintar(); };
+document.querySelectorAll('th[data-o]').forEach(th => { th.tabIndex = 0; th.addEventListener('click', () => ordenar(th)); th.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ordenar(th); } }); });
 function ponerVista(v) { ST.ver = v; try { localStorage.setItem('ondi.scanner.vista', v); } catch (e) {} pintar(); }
 document.querySelector('.vistas').addEventListener('click', e => { const b = e.target.closest('[data-vista]'); if (b) ponerVista(b.dataset.vista); });
-$('#tarjetas').addEventListener('click', e => { const t = e.target.closest('.tj[data-k]'); if (!t) return; ST.sel = ST.sel === t.dataset.k ? null : t.dataset.k; pintar(); });
-$('#tarjetas').addEventListener('keydown', e => { const t = e.target.closest('.tj[data-k]'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); t.click(); } });
-$('#filas').addEventListener('click', e => { const tr = e.target.closest('tr[data-k]'); if (!tr) return; ST.sel = ST.sel === tr.dataset.k ? null : tr.dataset.k; pintar(); });
+// elegir: tocar la fila o la tarjeta abre la ficha; el ping se prende y apaga sin elegir
+function elegir(k) { ST.sel = ST.sel === k ? null : k; pintar(); }
+document.addEventListener('click', e => { const p = e.target.closest('[data-ping]'); if (p) { e.stopPropagation(); const ip = p.dataset.ping; PING.ips.has(ip) ? pingOff(ip) : pingOn(ip); return; }
+  const o = e.target.closest('[data-pingoff]'); if (o) { pingOff(o.dataset.pingoff); return; }
+  if (e.target.closest('[data-pingtodos]')) { PING.ips.clear(); pintar(); return; }
+  const ir = e.target.closest('[data-ir]'); if (ir && ir.dataset.ir) { ST.sel = ir.dataset.ir; pintar(); ver(); } }, true);
+$('#tarjetas').addEventListener('click', e => { const x = e.target.closest('.tj[data-k]'); if (x) elegir(x.dataset.k); });
+$('#tarjetas').addEventListener('keydown', e => { const x = e.target.closest('.tj[data-k]'); if (x && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); x.click(); } });
+$('#filas').addEventListener('click', e => { const tr = e.target.closest('tr[data-k]'); if (tr) elegir(tr.dataset.k); });
+// el teclado: «/» busca, las flechas recorren la lista (la ficha sigue a la elegida), Esc cierra
+const escribiendo = e => /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable;
+function ver() { const x = document.querySelector(`#filas tr.sel, #tarjetas .tj.sel`); if (x) x.scrollIntoView({ block: 'nearest' }); }
+function mover(d) { const L = ST.vista || []; if (!L.length) return; const i = L.findIndex(r => kDe(r) === ST.sel), j = i < 0 ? (d > 0 ? 0 : L.length - 1) : Math.min(L.length - 1, Math.max(0, i + d)); ST.sel = kDe(L[j]); pintar(); ver(); if (document.activeElement && document.activeElement.id === 'buscar') document.activeElement.blur(); }
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { for (const p of ['#pop', '#celpop', '#redpop', '#lugpop', '#infpop', '#idpop']) { const x = $(p); if (x) x.hidden = true; } ['#redbtn', '#idbtn', '#ondiweb', '#celbtn'].forEach(s => $(s) && $(s).setAttribute('aria-expanded', 'false')); if (ST.sel) { ST.sel = null; pintar(); } return; }
+  if (escribiendo(e) || e.metaKey || e.ctrlKey || e.altKey || $('#res').hidden) { if ((e.ctrlKey || e.metaKey) && e.key === 'f' && !$('#res').hidden) { e.preventDefault(); $('#buscar').focus(); $('#buscar').select(); } return; }
+  if (e.key === '/') { e.preventDefault(); $('#buscar').focus(); $('#buscar').select(); }
+  else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && ST.ver !== 'red' && !e.target.closest('.vistas,.tipos,.cambios,.id-grilla,.seg-snmp,.vred')) { e.preventDefault(); mover(e.key === 'ArrowDown' ? 1 : -1); } });
 $('#detalle').addEventListener('click', async e => { const b = e.target.closest('button'); if (!b) return; const r = ST.filas.find(x => kDe(x) === ST.sel);
-  if (b.hasAttribute('data-nota')) { e.preventDefault(); const t = $('#notatxt').value.trim(), clave = r.mac || r.ip;
-    const x = await api('/api/lugares', { accion: 'nota', lugar: ST.lugar, clave, texto: t }); if (!x.ok) { toast('No se pudo guardar la nota'); return; }
-    ST.filas.forEach(f => { if ((f.mac || f.ip) === clave) f.nota = t; }); $('#notatxt').blur(); toast(t ? 'Nota guardada' : 'Nota borrada'); pintar(); return; }
+  if (b.hasAttribute('data-nota')) { e.preventDefault(); const tx = $('#notatxt').value.trim(), clave = r.mac || r.ip;
+    const x = await api('/api/lugares', { accion: 'nota', lugar: ST.lugar, clave, texto: tx }); if (!x.ok) { toast(t('No se pudo guardar la nota')); return; }
+    ST.filas.forEach(f => { if ((f.mac || f.ip) === clave) { f.nota = tx; f._h = ''; } }); $('#notatxt').blur(); toast(tx ? t('Nota guardada') : t('Nota borrada')); pintar(); return; }
   if (b.hasAttribute('data-cerrar')) { ST.sel = null; pintar(); return; }
   if (b.dataset.web) { const p = +b.dataset.web; if (CEL) { window.open(((p === 443 || p === 8443) ? 'https' : 'http') + '://' + r.ip + (p !== 80 && p !== 443 ? ':' + p : '') + '/', '_blank', 'noopener'); } else api('/api/abrir', { que: 'web', ip: r.ip, puerto: p }); }
   if (b.hasAttribute('data-rdp')) api('/api/abrir', { que: 'rdp', ip: r.ip });
-  if (b.hasAttribute('data-rtsp')) { api('/api/abrir', { que: 'rtsp', ip: r.ip, puerto: 554 }); toast('Se abre en el reproductor de video de la compu (si tiene uno, como VLC).'); }
+  if (b.hasAttribute('data-rtsp')) { api('/api/abrir', { que: 'rtsp', ip: r.ip, puerto: 554 }); toast(t('Se abre en el reproductor de video de la compu (si tiene uno, como VLC).')); }
   if (b.dataset.boca) { const [ip, n] = b.dataset.boca.split('|'); ST.boca = { ip, n: +n }; ST.vlanF = 0; ponerVista('red'); setTimeout(() => { const x = document.querySelector(`.vr-sw[data-ip="${ip}"]`); if (x) x.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }, 30); }
-  if (b.dataset.copia) { try { if (APP) APP.postMessage({ copiar: b.dataset.copia }); else if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(b.dataset.copia); else copiarViejo(b.dataset.copia); toast('Copiado: ' + b.dataset.copia); } catch (_) { toast(b.dataset.copia); } }
-  if (b.dataset.wol) { const x = await api('/api/wol', { mac: b.dataset.wol }); toast(x.ok ? 'Señal de encendido enviada a ' + b.dataset.wol : 'No se pudo enviar'); } });
-$('#ondiweb').addEventListener('click', () => { const p = $('#pop'); p.hidden = !p.hidden; $('#ondiweb').setAttribute('aria-expanded', String(!p.hidden)); });
-document.addEventListener('click', e => { if (!$('#pop').hidden && !e.target.closest('#pop,#ondiweb')) { $('#pop').hidden = true; $('#ondiweb').setAttribute('aria-expanded', 'false'); } });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') { $('#pop').hidden = true; $('#celpop').hidden = true; $('#redpop').hidden = true; $('#redbtn').setAttribute('aria-expanded', 'false'); $('#lugpop').hidden = true; $('#infpop').hidden = true; if (ST.sel) { ST.sel = null; pintar(); } } });
+  if (b.dataset.copia) { try { if (APP) APP.postMessage({ copiar: b.dataset.copia }); else if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(b.dataset.copia); else copiarViejo(b.dataset.copia); toast(t('Copiado: {x}', { x: b.dataset.copia })); } catch (_) { toast(b.dataset.copia); } }
+  if (b.dataset.wol) { const x = await api('/api/wol', { mac: b.dataset.wol }); toast(x.ok ? t('Señal de encendido enviada a {m}', { m: b.dataset.wol }) : t('No se pudo enviar')); } });
+// los paneles de arriba (Ondi web, celular, idioma): uno a la vez, se cierran tocando afuera
+function panel(btn, pop) { $(btn).addEventListener('click', () => { const p = $(pop), abrir = p.hidden; for (const [b, q] of PANELES) { $(q).hidden = true; $(b).setAttribute('aria-expanded', 'false'); } p.hidden = !abrir; $(btn).setAttribute('aria-expanded', String(abrir)); if (abrir) { const f = p.querySelector('[aria-checked="true"]'); if (f) f.focus(); } }); }
+const PANELES = [['#ondiweb', '#pop']];
+document.addEventListener('click', e => { for (const [b, q] of PANELES) if (!$(q).hidden && !e.target.closest(q + ',' + b)) { $(q).hidden = true; $(b).setAttribute('aria-expanded', 'false'); } });
 $('#probar').addEventListener('click', () => { if (CEL) window.open('https://unitytech.uy/ondi/?desde=scanner', '_blank', 'noopener'); else api('/api/abrir', { que: 'ondi', ip: '127.0.0.1' }); });
 
 // en el teléfono la página no es «segura» (http en la red del lugar) y no hay portapapeles moderno
-function copiarViejo(t) { const x = document.createElement('textarea'); x.value = t; x.setAttribute('readonly', ''); x.style.cssText = 'position:fixed;opacity:0;top:0'; document.body.appendChild(x); x.select(); x.setSelectionRange(0, t.length); const ok = document.execCommand('copy'); x.remove(); if (!ok) throw new Error('no'); }
+function copiarViejo(x) { const a = document.createElement('textarea'); a.value = x; a.setAttribute('readonly', ''); a.style.cssText = 'position:fixed;opacity:0;top:0'; document.body.appendChild(a); a.select(); a.setSelectionRange(0, x.length); const ok = document.execCommand('copy'); a.remove(); if (!ok) throw new Error('no'); }
 
 // ----- lugares (cliente o sitio con su red) -----
 async function cargarLugares() { try { ST.lugares = await (await api('/api/lugares')).json() || []; } catch (e) { ST.lugares = []; } lugaresPintar(); }
 function lugaresPintar() { const s = $('#lugar'), L = ST.lugares;
-  s.innerHTML = '<option value="">Sin lugar</option>' + L.map(l => `<option value="${esc(l.nombre)}">${esc(l.nombre)}</option>`).join('') + (ST.lugar && !L.some(l => l.nombre === ST.lugar) ? `<option value="${esc(ST.lugar)}">${esc(ST.lugar)}</option>` : '') + '<option value="__nuevo">Guardar esta red como lugar…</option>' + (ST.lugar ? '<option value="__editar">Cambiar o borrar este lugar…</option>' : '');
+  s.innerHTML = `<option value="">${t('Sin lugar')}</option>` + L.map(l => `<option value="${esc(l.nombre)}">${esc(l.nombre)}</option>`).join('') + (ST.lugar && !L.some(l => l.nombre === ST.lugar) ? `<option value="${esc(ST.lugar)}">${esc(ST.lugar)}</option>` : '') + `<option value="__nuevo">${t('Guardar esta red como lugar…')}</option>` + (ST.lugar ? `<option value="__editar">${t('Cambiar o borrar este lugar…')}</option>` : '');
   s.value = ST.lugar; }
-function lugPop(editar) { const p = $('#lugpop'); p.hidden = false; $('#lugtit').textContent = editar ? 'Lugar «' + ST.lugar + '»' : 'Guardar esta red como lugar'; $('#lugnom').value = editar ? ST.lugar : ''; $('#lugborrar').hidden = !editar; p.dataset.editar = editar ? '1' : ''; $('#lugnom').focus(); }
+function lugPop(editar) { const p = $('#lugpop'); p.hidden = false; $('#lugtit').textContent = editar ? t('Lugar «{l}»', { l: ST.lugar }) : t('Guardar esta red como lugar'); $('#lugnom').value = editar ? ST.lugar : ''; $('#lugborrar').hidden = !editar; p.dataset.editar = editar ? '1' : ''; $('#lugnom').focus(); }
 $('#lugar').addEventListener('change', e => { const v = e.target.value;
   if (v === '__nuevo' || v === '__editar') { e.target.value = ST.lugar; lugPop(v === '__editar'); return; }
-  ST.lugar = v; const l = ST.lugares.find(x => x.nombre === v); if (l && l.red) $('#red').value = l.red; lugaresPintar(); });
+  ST.lugar = v; const l = ST.lugares.find(x => x.nombre === v); if (l && l.red) { $('#red').value = l.red; $('#red').dispatchEvent(new Event('input')); } lugaresPintar(); });
 $('#lugform').addEventListener('submit', async e => { e.preventDefault(); const nombre = $('#lugnom').value.trim(), red = $('#red').value.trim(); if (!nombre) return;
-  if (!red) { toast('Primero poné la red de este lugar'); $('#red').focus(); return; }
-  const r = await api('/api/lugares', { accion: 'guardar', nombre, red }), d = await r.json(); if (d.error) { toast(d.error); return; }
-  ST.lugar = nombre; $('#lugpop').hidden = true; await cargarLugares(); toast('Lugar guardado: ' + nombre); });
-$('#lugborrar').addEventListener('click', async () => { const b = $('#lugborrar'); if (b.dataset.ok !== '1') { b.dataset.ok = '1'; b.textContent = '¿Seguro? Se borran sus notas. Tocá de nuevo'; return; }
-  b.dataset.ok = ''; b.textContent = 'Borrar este lugar'; await api('/api/lugares', { accion: 'borrar', nombre: ST.lugar }); ST.lugar = ''; $('#lugpop').hidden = true; await cargarLugares(); toast('Lugar borrado'); });
+  if (!red) { toast(t('Primero poné la red de este lugar')); $('#red').focus(); return; }
+  const r = await api('/api/lugares', { accion: 'guardar', nombre, red }), d = await r.json(); if (d.error) { toast(tS(d.error)); return; }
+  ST.lugar = nombre; $('#lugpop').hidden = true; await cargarLugares(); toast(t('Lugar guardado: {l}', { l: nombre })); });
+$('#lugborrar').addEventListener('click', async () => { const b = $('#lugborrar'); if (b.dataset.ok !== '1') { b.dataset.ok = '1'; b.textContent = t('¿Seguro? Se borran sus notas. Tocá de nuevo'); return; }
+  b.dataset.ok = ''; b.textContent = t('Borrar este lugar'); await api('/api/lugares', { accion: 'borrar', nombre: ST.lugar }); ST.lugar = ''; $('#lugpop').hidden = true; await cargarLugares(); toast(t('Lugar borrado')); });
 
 // ----- importar una lista (TXT o CSV): una IP, rango o red por línea, y lo que siga es el comentario -----
 $('#importar').addEventListener('click', () => $('#archivo').click());
 $('#archivo').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-  if (f.size > 2e6) { toast('El archivo es muy grande'); return; }
+  if (f.size > 2e6) { toast(t('El archivo es muy grande')); return; }
   const txt = await f.text(), dirs = [], notas = {};
   for (const ln of txt.split(/\r?\n/)) { const m = /^\s*"?((?:\d{1,3}\.){3}\d{1,3}(?:\/\d{1,2}|-(?:(?:\d{1,3}\.){3})?\d{1,3})?)"?\s*(?:[;,\t]\s*"?(.*?)"?\s*)?$/.exec(ln); if (!m) continue;
     dirs.push(m[1]); if (m[2] && !/[\/-]/.test(m[1])) notas[m[1]] = m[2].replace(/"\s*[;,\t]\s*"/g, ' · ').slice(0, 300); }
-  if (!dirs.length) { toast('No encontré direcciones IP en ese archivo'); return; }
-  $('#red').value = [...new Set(dirs)].join(', ');
+  if (!dirs.length) { toast(t('No encontré direcciones IP en ese archivo')); return; }
+  $('#red').value = [...new Set(dirs)].join(', '); $('#red').dispatchEvent(new Event('input'));
   const n = Object.keys(notas).length; if (n) await api('/api/lugares', { accion: 'notas', lugar: ST.lugar, notas }).catch(() => {});
-  toast(`Importadas ${dirs.length} direcciones${n ? `, ${n} con comentario` : ''}. Tocá Escanear.`); });
+  toast(n ? t('Importadas {n} direcciones, {c} con comentario. Tocá Escanear.', { n: dirs.length, c: n }) : t('Importadas {n} direcciones. Tocá Escanear.', { n: dirs.length })); });
 
 // ----- copiar todas las IPs de lo que se ve -----
 $('#copiar').addEventListener('click', async () => { const ips = [...new Set((ST.vista || ST.filas).filter(r => !r.falta).map(r => r.ip))].join('\n'); if (!ips) return;
-  try { if (APP) APP.postMessage({ copiar: ips }); else if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(ips); else copiarViejo(ips); toast(`Copiadas ${ips.split('\n').length} IPs`); } catch (_) { toast('No se pudo copiar'); } });
+  try { if (APP) APP.postMessage({ copiar: ips }); else if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(ips); else copiarViejo(ips); toast(t('Copiadas {n} IPs', { n: ips.split('\n').length })); } catch (_) { toast(t('No se pudo copiar')); } });
 
 // ----- informe para el cliente -----
 let MARCA = null;
 async function infAbrir() { const p = $('#infpop'); p.hidden = !p.hidden; if (p.hidden) return; $('#infcli').value = ST.lugar || '';
   try { MARCA = await (await api('/api/marca')).json(); } catch (e) { MARCA = {}; } $('#infemp').value = MARCA.empresa || ''; $('#infcon').value = MARCA.contacto || ''; infLogo(); }
-function infLogo() { const i = $('#inflogo'); i.hidden = !MARCA.logo; if (MARCA.logo) i.src = MARCA.logo; $('#inflogox').hidden = !MARCA.logo; $('#inflogob').textContent = MARCA.logo ? 'Cambiar' : 'Elegir imagen'; }
+function infLogo() { const i = $('#inflogo'); i.hidden = !MARCA.logo; if (MARCA.logo) i.src = MARCA.logo; $('#inflogox').hidden = !MARCA.logo; $('#inflogob').textContent = MARCA.logo ? t('Cambiar') : t('Elegir imagen'); }
 $('#informe').addEventListener('click', infAbrir);
 $('#inflogob').addEventListener('click', () => $('#inflogof').click());
 $('#inflogox').addEventListener('click', () => { MARCA.logo = ''; infLogo(); });
 $('#inflogof').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-  const img = new Image(); img.src = URL.createObjectURL(f); try { await img.decode(); } catch (_) { toast('Esa imagen no se pudo abrir'); return; }
+  const img = new Image(); img.src = URL.createObjectURL(f); try { await img.decode(); } catch (_) { toast(t('Esa imagen no se pudo abrir')); return; }
   const k = Math.min(1, 480 / img.width, 200 / img.height), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
   c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); MARCA.logo = c.toDataURL('image/png'); URL.revokeObjectURL(img.src); infLogo(); });
-$('#infform').addEventListener('submit', async e => { e.preventDefault(); if (!ST.filas.length) { toast('Primero escaneá una red'); return; }
+$('#infform').addEventListener('submit', async e => { e.preventDefault(); if (!ST.filas.length) { toast(t('Primero escaneá una red')); return; }
   const m = { empresa: $('#infemp').value.trim(), contacto: $('#infcon').value.trim(), logo: MARCA.logo || '' };
-  const g = await (await api('/api/marca', m)).json().catch(() => ({})); if (g.error) { toast(g.error); return; }
+  const g = await (await api('/api/marca', m)).json().catch(() => ({})); if (g.error) { toast(tS(g.error)); return; }
   const d = await (await api('/api/informe', { cliente: $('#infcli').value.trim(), abrir: !CEL })).json();
-  $('#infpop').hidden = true; if (CEL) window.open(d.url, '_blank'); else toast(d.ventana ? 'Se abrió el informe en otra ventana: ahí lo guardás en PDF' : 'Se abrió el informe en el navegador: ahí lo guardás en PDF'); });
+  $('#infpop').hidden = true; if (CEL) window.open(d.url, '_blank'); else toast(d.ventana ? t('Se abrió el informe en otra ventana: ahí lo guardás en PDF') : t('Se abrió el informe en el navegador: ahí lo guardás en PDF')); });
 
 // ----- Mandar a Ondi: Ondi web trae este escaneo (con el código de emparejado) -----
-$('#aondi').addEventListener('click', () => { if (!ST.filas.length) { toast('Primero escaneá una red'); return; } api('/api/abrir', { que: 'ondi-traer', ip: '127.0.0.1' }); toast('Se abrió Ondi: entrá a tu cuenta, poné el código de «Ondi web» si te lo pide y tocá «Traer de Ondi Scanner»'); });
+$('#aondi').addEventListener('click', () => { if (!ST.filas.length) { toast(t('Primero escaneá una red')); return; } api('/api/abrir', { que: 'ondi-traer', ip: '127.0.0.1' }); toast(t('Se abrió Ondi: entrá a tu cuenta, poné el código de «Ondi web» si te lo pide y tocá «Traer de Ondi Scanner»')); });
 if (CEL) $('#aondi').hidden = true;
 document.addEventListener('click', e => { for (const [p, b] of [['#lugpop', '#lugar'], ['#infpop', '#informe']]) if (!$(p).hidden && !e.target.closest(p + ',' + b) && !e.target.closest('#inflogof,#archivo')) $(p).hidden = true; });
 
 // aviso de versión nueva: no baja nada solo; lleva a la página de descarga
 $('#nuevab').addEventListener('click', () => api('/api/abrir', { que: 'bajar', ip: '127.0.0.1' }));
 $('#nuevax').addEventListener('click', () => { estado.sinAviso = true; $('#nueva').hidden = true; });
-$('#nuevano').addEventListener('click', async () => { estado.sinAviso = true; $('#nueva').hidden = true; await api('/api/abrir', { que: 'sin-avisos', ip: '127.0.0.1' }).catch(() => {}); toast('Listo: no te avisamos más de versiones nuevas.'); });
+$('#nuevano').addEventListener('click', async () => { estado.sinAviso = true; $('#nueva').hidden = true; await api('/api/abrir', { que: 'sin-avisos', ip: '127.0.0.1' }).catch(() => {}); toast(t('Listo: no te avisamos más de versiones nuevas.')); });
 
 // «Usar desde el celular» (solo en la compu)
-const hace = s => s < 60 ? 'recién' : s < 3600 ? 'hace ' + Math.round(s / 60) + ' min' : 'hace más de una hora';
+const hace = s => s < 60 ? t('recién') : s < 3600 ? t('hace {n} min', { n: Math.round(s / 60) }) : t('hace más de una hora');
 function celPintar(c) { if (!c) return; $('#celdot').classList.toggle('ok', !!c.on); $('#celoff').hidden = !!c.on; $('#celsi').hidden = !c.on; if (!c.on) return;
   if (celPintar.url !== c.url) { celPintar.url = c.url; $('#celqr').innerHTML = typeof qrSvg === 'function' ? qrSvg(c.url, 200) : ''; }
   $('#celurl').textContent = (c.corta || [])[0] || ''; $('#celcod').textContent = c.codigo || '';
-  $('#celest').textContent = (c.usado >= 0 ? 'El teléfono lo usó ' + hace(c.usado) + '. ' : 'Todavía no entró ningún teléfono. ') + 'Se apaga solo a los 30 minutos sin uso.' + ((c.corta || []).length > 1 ? ' Otras direcciones de esta compu: ' + c.corta.slice(1).join(', ') : ''); }
-async function celPedir(on) { $('#celerr').hidden = true; try { const r = await api('/api/celular', { on }), d = await r.json(); if (d.error) { $('#celerr').textContent = d.error; $('#celerr').hidden = false; } celPintar(d); } catch (e) { $('#celerr').textContent = 'No se pudo. Probá de nuevo.'; $('#celerr').hidden = false; } }
-if (!CEL) { $('#celbtn').addEventListener('click', () => { const p = $('#celpop'); p.hidden = !p.hidden; $('#celbtn').setAttribute('aria-expanded', String(!p.hidden)); $('#pop').hidden = true; });
-  $('#celon').addEventListener('click', () => celPedir(true)); $('#celoffb').addEventListener('click', () => celPedir(false));
-  document.addEventListener('click', e => { if (!$('#celpop').hidden && !e.target.closest('#celpop,#celbtn')) { $('#celpop').hidden = true; $('#celbtn').setAttribute('aria-expanded', 'false'); } }); }
-else { ['#salir', '#ondiweb', '#celbtn', '#redbtn'].forEach(s => { const x = $(s); if (x) x.hidden = true; }); }
-$('#salir').addEventListener('click', async () => { await api('/api/salir', {}).catch(() => {}); document.body.innerHTML = '<main style="display:grid;place-content:center;text-align:center;min-height:100vh"><h1 style="font-size:22px">Ondi Scanner se cerró</h1><p class="muted">Podés cerrar esta pestaña.</p></main>'; });
-estado(); setInterval(estado, 5000);
-api('/api/ultimo').then(r => r.json()).then(d => { if (d.equipos && d.equipos.length && !ST.filas.length) { ST.filas = d.equipos; ST.cambios = d.cambios || null; ST.topo = d.topologia || null; ST.lugar = d.lugar || ''; ST.fin = 'Último escaneo: ' + (d.lugar ? d.lugar + ' · ' : '') + (d.red || 'cámaras y equipos que se anuncian') + (d.fecha ? ' · ' + fechaC(d.fecha) : ''); if (d.red) $('#red').value = d.red; lugaresPintar(); pintar(); } }).catch(() => {});
+  $('#celest').textContent = (c.usado >= 0 ? t('El teléfono lo usó {h}.', { h: hace(c.usado) }) : t('Todavía no entró ningún teléfono.')) + ' ' + t('Se apaga solo a los 30 minutos sin uso.') + ((c.corta || []).length > 1 ? ' ' + t('Otras direcciones de esta compu: {l}', { l: c.corta.slice(1).join(', ') }) : ''); }
+async function celPedir(on) { $('#celerr').hidden = true; try { const r = await api('/api/celular', { on }), d = await r.json(); if (d.error) { $('#celerr').textContent = tS(d.error); $('#celerr').hidden = false; } celPintar(d); } catch (e) { $('#celerr').textContent = t('No se pudo. Probá de nuevo.'); $('#celerr').hidden = false; } }
+if (!CEL) { PANELES.push(['#celbtn', '#celpop'], ['#idbtn', '#idpop']); document.body.appendChild(I.selector(api)); panel('#ondiweb', '#pop'); panel('#celbtn', '#celpop'); panel('#idbtn', '#idpop');
+  $('#idnom').textContent = I.nombre(I.idioma); $('#celon').addEventListener('click', () => celPedir(true)); $('#celoffb').addEventListener('click', () => celPedir(false)); }
+else { ['#salir', '#ondiweb', '#celbtn', '#redbtn', '#idbtn'].forEach(s => { const x = $(s); if (x) x.hidden = true; }); }
+$('#salir').addEventListener('click', async () => { await api('/api/salir', {}).catch(() => {}); document.body.innerHTML = `<main style="display:grid;place-content:center;text-align:center;min-height:100vh"><h1 style="font-size:22px">${t('Ondi Scanner se cerró')}</h1><p class="muted">${t('Podés cerrar esta pestaña.')}</p></main>`; });
+// al abrir: la red de la placa activa en «Red a recorrer»; el último escaneo se muestra, y su lugar queda si es esta misma red
+estado().then(() => api('/api/ultimo')).then(r => r.json()).then(d => { if (!d.equipos || !d.equipos.length || ST.filas.length) return; const misma = !d.red || d.red === $('#red').value.trim() || !ST.redes.length;
+  ST.filas = d.equipos; ST.cambios = d.cambios || null; ST.topo = d.topologia || null; ST.lugar = misma ? d.lugar || '' : '';
+  ST.fin = t('Último escaneo: {x}', { x: (d.lugar ? d.lugar + ' · ' : '') + (d.red || t('cámaras y equipos que se anuncian')) + (d.fecha ? ' · ' + fechaC(d.fecha) : '') }); if (!ST.redes.length && d.red) $('#red').value = d.red; lugaresPintar(); pintar(); }).catch(() => {});
+setInterval(estado, 5000);
 cargarLugares();
 pintar();
+if (!CEL) I.bienvenida(api);

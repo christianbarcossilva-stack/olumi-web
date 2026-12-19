@@ -1,0 +1,51 @@
+# Lo que manda el programa a la pantalla (errores y avisos), tal cual lo escribe en Go. Lo variable va como {x}.
+# La pantalla los traduce con tS() (traducir.js), que reconoce estas claves como patrones.
+no entiendo «{x}»
+«{x}» es muy grande: hasta 4096 direcciones
+«{x}»: hasta 4096 direcciones
+hasta 4096 direcciones por vez
+poné una red, por ejemplo 192.168.1.0/24
+MAC inválida
+IP inválida
+Error {x}
+No se pudo abrir el puerto {x}: otro programa lo está usando.
+En la Mac, escuchar al switch necesita permiso de captura de paquetes (el que deja Wireshark al instalar «ChmodBPF»). Sin eso, alcanza con leer los switches por SNMP.
+En Linux, escuchar al switch necesita permiso de captura. Abrí una terminal y escribí: sudo setcap cap_net_raw+ep "{x}" (una sola vez). Sin eso, alcanza con leer los switches por SNMP.
+En Windows no se puede escuchar al switch sin instalar un programa de captura (Npcap), y Ondi Scanner no instala nada. Alcanza con leer los switches por SNMP: dice lo mismo y más.
+No se pudo escuchar: {x}
+No encontré la placa de red de esta compu.
+Ya está escuchando.
+Poné un nombre de hasta 80 letras.
+acción desconocida
+No se entendió el pedido.
+El logo es muy pesado: usá uno de menos de 500 KB.
+El logo tiene que ser una imagen PNG, JPG o WEBP.
+Nombre o contacto demasiado largos.
+pedido inválido
+No hay una clave SNMP guardada en esta compu para este lugar.
+Primero escaneá la red, o escribí la IP del switch o del router.
+No se pudo guardar la clave: {x}
+falta la comunidad SNMP
+falta el usuario SNMPv3
+autenticación SNMPv3 desconocida
+las claves SNMPv3 tienen al menos 8 caracteres
+el cifrado SNMPv3 necesita autenticación y es DES o AES
+versión SNMP desconocida
+SNMPv3: el reloj del equipo no coincide
+el equipo contestó error {x}
+SNMPv3: respuesta cifrada inválida
+SNMPv3: firma inválida
+SNMPv3: la respuesta no tiene la firma del equipo
+SNMPv3: el equipo cifra y no hay clave de cifrado
+la clave de cifrado (o el tipo, DES/AES) no es la del equipo
+SNMPv3: el equipo rechazó el pedido
+SNMPv3: la respuesta no vino firmada
+el equipo no acepta ese nivel de seguridad (probá con otra combinación de autenticación y cifrado)
+el equipo no conoce ese usuario SNMPv3
+el equipo no reconoce su propio identificador
+la clave de autenticación (o el tipo, MD5/SHA) no es la del equipo
+BER corto
+BER: largo inválido
+BER cortado
+no contesta
+no autorizado
