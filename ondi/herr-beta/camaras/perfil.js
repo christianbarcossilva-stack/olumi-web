@@ -11,7 +11,7 @@ export const anguloCara = (alto, h, d) => Math.atan2(Math.max(0, alto - h), Math
 /* c: la cámara · L: su lente · R: optica.resumen(L, c, h, luz) · h: altura de lo que se mira · op: { ancho, alto, oscuro, noche }
    → { svg, escala: { k (px por metro), x0, y0 } } */
 export function perfil(c, L, R, h, op = {}) {
-  const W = op.ancho || 320, Hpx = op.alto || 150, mx = 30, top = 14, bot = 22, H = c.alto, rI = R.dori[0].r, rR = R.dori[1].r, rO = R.dori[2].r;
+  const W = op.ancho || 320, Hpx = op.alto || 150, mx = 38, top = 14, bot = 22, H = c.alto, rI = R.dori[0].r, rR = R.dori[1].r, rO = R.dori[2].r;
   const lejos = isFinite(R.lejos) ? R.lejos : Infinity, span0 = Math.max(5, Math.min(16, Math.max(rI * 1.8, (R.ciego || 0) * 2.6, 6)));
   const k = Math.min((W - mx - 12) / span0, (Hpx - top - bot) / Math.max(2.2, H + 0.3)), span = (W - mx - 12) / k;
   const X = m => mx + m * k, Y = m => Hpx - bot - m * k, col = op.oscuro ? { ink: '#EEF1F3', ink2: '#9AA4AC', line: 'rgba(255,255,255,.16)', fondo: '#0D1013', acento: '#3B7BFF' } : { ink: '#0E1114', ink2: '#5B646B', line: 'rgba(14,17,20,.16)', fondo: '#F4F5F2', acento: '#0B5FFF' };
