@@ -1,4 +1,4 @@
-/* Panel de administración de Unity Tech (unitytech.uy/admin/) · v1 19/12/2026.
+/* Panel de administración de Unity Tech (unitytech.uy/admin/) · v2 «master» 19/12/2026 (Flujo, «Qué le pasó», salud y seguridad en capas).
    Identidad de Unity Tech: grafito con blanco fibra, el icosaedro y «UNITY TECH» con TECH naranja (#E8813A). Títulos en Funnel Display,
    texto en la letra del sistema y las lecturas (números, horas, montos) en IBM Plex Mono. Día y noche (tema.js, clave admin.tema). */
 @font-face{font-family:"Funnel Display";font-weight:300 800;font-display:swap;src:url(/letras/funnel-display.woff2?v=1) format("woff2")}
@@ -10,6 +10,8 @@
   --ut-a:#e6e6e6;--ut-b:#333;--ut-l:rgba(255,255,255,.2);--sombra:0 1px 0 rgba(255,255,255,.04) inset,0 18px 40px -24px rgba(0,0,0,.8);--velo:rgba(10,10,12,.62);
   --fd:"Funnel Display","Funnel fb",ui-sans-serif,system-ui,sans-serif;--fb:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--fm:"Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   --ease:cubic-bezier(.2,.7,.2,1);--lado:244px;--ut-tema-brillo:#E8813A;color-scheme:dark}
+/* los nombres que usa /seguridad.js (doble verificación) */
+:root{--muted:var(--mut);--line:var(--li2);--fg:var(--ink);--accent:var(--acc);--surface:var(--card);--uts-acento:var(--acc)}
 :root[data-theme=light]{--bg:#F3F1EC;--bg2:#ECE9E3;--card:#FFFFFF;--card2:#F7F5F1;--ink:#17181B;--sub:#38393D;--mut:#64625D;--dim:#8C8983;--li:rgba(23,24,27,.075);--li2:rgba(23,24,27,.14);
   --acc-ink:#B4581A;--acc-bg:rgba(232,129,58,.13);--ok:#17845A;--warn:#9A6700;--mal:#CC3A2E;--info:#2C5FE0;--olumi:#D2600A;--ondi:#2C5FE0;--kliva:#6E4EE0;--girvo:#0B9A82;
   --ut-a:#c9c9c9;--ut-b:#1d1d1d;--ut-l:rgba(255,255,255,.4);--sombra:0 1px 2px rgba(23,24,27,.05),0 12px 30px -22px rgba(23,24,27,.35);--velo:rgba(30,30,32,.32);color-scheme:light}
@@ -214,3 +216,54 @@ details.mas summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:10
 .gracia form{display:flex;align-items:center;gap:8px}.gracia .inp{width:84px;min-height:36px;text-align:center;font-family:var(--fm)}
 main:focus{outline:0}
 .ficha:focus{outline:0}
+
+/* ── v2 · salud: una pastilla por pieza (lo que mira el vigía, el motor de Girvo y el vigía mismo) ── */
+.salud{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.sal{display:inline-grid;grid-template-columns:auto auto;align-items:center;column-gap:7px;padding:7px 12px 7px 10px;border-radius:12px;background:var(--card);box-shadow:inset 0 0 0 1px var(--li);text-decoration:none;color:inherit;line-height:1.2}
+.sal i{grid-row:span 2;width:8px;height:8px;border-radius:50%;background:var(--dim)}.sal.ok i{background:var(--ok)}.sal.mal i{background:var(--mal);box-shadow:0 0 0 3px color-mix(in srgb,var(--mal) 22%,transparent)}
+.sal b{font-size:13px;font-weight:600}.sal small{font-size:11.5px;color:var(--dim)}.sal.mal{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--mal) 45%,transparent)}.sal.mal small{color:var(--mal)}
+a.sal:hover{box-shadow:inset 0 0 0 1px var(--li2)}
+/* ── Flujo: lo trancado arriba, con el porqué, y las corrientes ── */
+.trancados{margin-bottom:14px}.trancados>h2{flex-wrap:wrap}.trancados>h2>span:first-child{display:flex;align-items:center;gap:10px}
+.acc-f{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+.fila.trn{--cols:28px minmax(0,1fr) auto;align-items:start}.fila.trn .ico-est{margin-top:2px}
+.fila.trn .t b,.fila.trn .t .pq{white-space:normal}.fila.trn .t .pq{font-size:13px;line-height:1.45;color:var(--sub);margin-top:2px}
+.corrientes{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px;align-items:start}
+.corr>h2{justify-content:flex-start}.corr>h2 .tt{flex:none}.corr>h2 small{margin-left:auto;text-align:right}
+.t-ico{display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:color-mix(in srgb,var(--c) 15%,transparent);color:var(--c)}.t-ico svg.i{width:17px;height:17px}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 12px}
+.nm{padding:9px 11px;border-radius:12px;background:var(--card2);line-height:1.25}.nm b{display:block;font:500 20px/1.15 var(--fm);letter-spacing:-.03em;margin-bottom:2px}.nm span{font-size:11.5px;color:var(--mut)}
+.nm.mal b{color:var(--mal)}.nm.aviso b{color:var(--warn)}
+.ctrl{display:grid;gap:2px;margin:0 0 10px;padding:4px 12px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--li)}
+.ctrl>div,.sw-f{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px;padding:6px 0}.ctrl>div+div{box-shadow:0 -1px 0 var(--li)}
+.ctrl span,.sw-f span{display:grid;min-width:0}.ctrl b,.sw-f b{font-size:13.5px;font-weight:600}.ctrl small,.sw-f small{font-size:12px;color:var(--mut)}
+.corr .fila{--cols:minmax(0,1fr) auto;min-height:48px;padding:8px 10px}.corr .fila .t span{white-space:normal}
+.lnk{color:var(--ink);font-weight:600;text-decoration:none;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lnk:hover{text-decoration:underline;text-underline-offset:3px}
+.lnk.sub{display:inline;font-weight:500;color:var(--mut)}
+.fila .t em,.sw-f em{font-style:normal}em.mal{color:var(--mal)}em.aviso{color:var(--warn)}
+/* interruptor: el mismo gesto que en iPhone */
+.sw{position:relative;flex:none;width:46px;height:28px;padding:0;border:0;border-radius:99px;background:var(--li2);cursor:pointer;transition:background .2s}
+.sw i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .22s var(--ease)}
+.sw[aria-checked=true]{background:var(--ok)}.sw[aria-checked=true] i{transform:translateX(18px)}
+@media (prefers-reduced-motion:reduce){.sw,.sw i{transition:none}}
+/* ficha: «Qué le pasó» */
+.estado-e{display:grid;gap:0;padding:0 12px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--li)}.estado-e:empty{display:none}.estado-e>.sw-f+.sw-f{box-shadow:0 -1px 0 var(--li)}
+.linea{display:grid}.linea .dia{margin:14px 0 4px;font:500 10.5px/1 var(--fm);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}.linea .dia:first-child{margin-top:4px}
+.ev{display:grid;grid-template-columns:44px auto minmax(0,1fr) auto;align-items:start;gap:4px 10px;padding:8px 0;box-shadow:0 -1px 0 var(--li)}.dia+.ev{box-shadow:none}
+.ev .hora{font-size:12px;color:var(--dim);padding-top:3px}.ev .chip{margin-top:-1px}
+.ev .t b{display:block;font-weight:600;font-size:13.5px}.ev .t span{display:block;font-size:12.5px;color:var(--mut);overflow-wrap:anywhere}
+.ev.mal .t b{color:var(--mal)}.ev.ok .t b{color:var(--ok)}.ev.aviso .t b{color:var(--warn)}
+/* el código del teléfono en las confirmaciones y la entrada */
+.dlg .codigo{margin:0 0 6px}.dlg .codigo>svg.i{display:none}.dlg .codigo span{color:var(--sub);font-size:13.5px}
+.dlg .codigo input,.uts-codigo{font:500 22px/1 var(--fm)!important;letter-spacing:.3em;text-align:center}
+.dlg .err{color:var(--mal);min-height:1.1em;margin:0 0 8px;font-size:13px}
+.puerta form.ancha{width:min(560px,100%)}
+.puerta .sello{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--dim)}.puerta .sello svg.i{width:15px;height:15px}
+.mfa-alta .uts-acc .btn{min-height:38px}.puerta .mfa-alta .uts-sub{margin:0 0 12px;color:var(--sub)}.puerta .mfa-alta .uts-pasos{color:var(--sub)}
+@media (max-width:760px){
+  .fila.trn{display:grid;grid-template-columns:28px minmax(0,1fr)}.fila.trn .acc-f{grid-column:2;justify-content:flex-start}
+  .corrientes{grid-template-columns:minmax(0,1fr)}.nums{gap:6px}.nm b{font-size:18px}
+  .corr .fila{flex-wrap:nowrap;align-items:center}.corr .fila .t{flex:1 1 0}.corr .fila .m.d{text-align:right}
+  .ev{grid-template-columns:40px minmax(0,1fr) auto}.ev .chip{display:none}
+  .salud{gap:6px}.sal{padding:6px 10px 6px 9px}
+}

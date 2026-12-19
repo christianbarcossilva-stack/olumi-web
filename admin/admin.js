@@ -1,4 +1,11 @@
-/* Panel de administración de Unity Tech (unitytech.uy/admin/) · v1 19/12/2026.
+/* Panel de administración de Unity Tech (unitytech.uy/admin/) · v2 «master» 19/12/2026.
+   Christian (19/12): «tenemos que poder ver el flujo de todo, porque si a alguien se le tranca algo o algo no funciona, poder verlo», desde un
+   panel secreto, master, con mucha seguridad. v2 suma: Flujo (la torre de control: lo trancado arriba, con el porqué y el botón para rescatarlo),
+   «Qué le pasó» en la ficha de cada empresa (todas las apps en una línea), la salud de cada pieza y la seguridad en capas:
+     1. nginx no sirve esta página a un equipo que no esté habilitado con «ut admin-equipo» (404, como si no existiera);
+     2. cuenta de administrador + doble verificación obligatoria (sin ella, solo se ofrece activarla), comprobadas también en la base (master-1912.sql);
+     3. sesión propia de esta pestaña (no la de Olumi y Ondi), que se cierra a los 15 minutos sin uso; lo peligroso pide el código otra vez;
+     4. cada entrada avisa por correo (y WhatsApp) con equipo, hora e IP; 5. el registro solo admite agregar.
    Pedido de Christian (26/11): un panel general para ver facturación, administrar cada plataforma y cada cliente, y recibir los reclamos.
    Junta lo que ya existía suelto: el «Panel Unity Tech» de Olumi (admin_*), el «Panel de Unity Tech» de Ondi (ondi_super_*),
    las licencias de Kliva, Girvo y el vigía del servidor. Usa solo funciones que ya están en la base; lo nuevo (registro de acciones,
@@ -9,7 +16,8 @@
    Sin on…= en el HTML (CSP del sitio): todo va por delegación de eventos. */
 (() => {
   'use strict';
-  const CFG = window.OLUMI_CONFIG, sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true } });
+  // sesión propia de esta pestaña (sessionStorage): cerrar la pestaña es salir, y salir de acá no saca a nadie de Olumi ni de Ondi
+  const CFG = window.OLUMI_CONFIG, sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true, storage: window.sessionStorage, storageKey: 'ut-admin' } });
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const sinTildes = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -37,7 +45,8 @@
     mano: '<path d="M8.5 12.5V6.2a1.4 1.4 0 0 1 2.8 0v5.3M11.3 11V4.9a1.4 1.4 0 0 1 2.8 0V11M14.1 11V6.2a1.4 1.4 0 0 1 2.8 0v7.3c0 3.6-2.3 6.5-5.6 6.5-2.4 0-3.8-1.2-5.1-3.3l-2-3.3a1.4 1.4 0 0 1 2.3-1.6l1.8 2"/>',
     pausa: '<rect x="6.5" y="5" width="3.6" height="14" rx="1"/><rect x="13.9" y="5" width="3.6" height="14" rx="1"/>', play: '<path d="M7.5 5.2v13.6L18.5 12z"/>',
     mas: '<path d="M12 5.5v13M5.5 12h13"/>', flujo: '<circle cx="6" cy="6.5" r="2.3"/><circle cx="18" cy="17.5" r="2.3"/><path d="M8.3 6.5h4.2a2 2 0 0 1 2 2v7a2 2 0 0 0 2 2h-.8"/>',
-    tarjeta: '<rect x="3" y="5.5" width="18" height="13" rx="2.2"/><path d="M3 9.6h18"/>', nota: '<path d="M5 4.5h10l4 4v11H5z"/><path d="M14.5 4.5v4.3h4.3M8.5 13h7M8.5 16.5h5"/>'
+    tarjeta: '<rect x="3" y="5.5" width="18" height="13" rx="2.2"/><path d="M3 9.6h18"/>', pulso: '<path d="M3 12.5h4.2l2.3-5.5 4.2 11 2.6-5.5H21"/>',
+    candado: '<rect x="5" y="10.5" width="14" height="9.5" rx="2.2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>', charla: '<path d="M5 18.6V7.2A2.2 2.2 0 0 1 7.2 5h9.6A2.2 2.2 0 0 1 19 7.2v6.6a2.2 2.2 0 0 1-2.2 2.2H8.6z"/>', nota: '<path d="M5 4.5h10l4 4v11H5z"/><path d="M14.5 4.5v4.3h4.3M8.5 13h7M8.5 16.5h5"/>'
   };
   const ico = (n, extra = '') => `<svg class="i"${extra} viewBox="0 0 24 24" aria-hidden="true">${P[n] || ''}</svg>`;
   const SIMBOLO = '<svg aria-hidden="true"><use href="#ut"/></svg>', MARCA = '<span class="ut-p">Unity <b>Tech</b></span>';
@@ -63,8 +72,8 @@
     .replace(/([\w$.]+) is not defined/g, 'no existe «$1»').replace(/([\w$.]+) is not a function/g, '«$1» no se puede usar así').replace(/\b(undefined|null|NaN)\b/g, '(vacío)');
 
   // ── apps y planes ──
-  const APPS = { olumi: ['Olumi', 'var(--olumi)'], ondi: ['Ondi', 'var(--ondi)'], kliva: ['Kliva', 'var(--kliva)'], girvo: ['Girvo', 'var(--girvo)'] };
-  const appDe = a => (/^ondi/.test(a || '') ? 'ondi' : /^kliva/.test(a || '') ? 'kliva' : 'olumi');
+  const APPS = { olumi: ['Olumi', 'var(--olumi)'], ondi: ['Ondi', 'var(--ondi)'], kliva: ['Kliva', 'var(--kliva)'], girvo: ['Girvo', 'var(--girvo)'], sincro: ['Sincronía', 'var(--acc)'], panel: ['Panel', 'var(--dim)'], cuenta: ['Cuenta', 'var(--info)'] };
+  const appDe = a => (/^ondi/.test(a || '') ? 'ondi' : /^kliva/.test(a || '') ? 'kliva' : APPS[a] ? a : 'olumi');
   const chipApp = (k, txt = APPS[k][0], apagada) => `<span class="chip app${apagada ? ' apagada' : ''}" style="--c:${APPS[k][1]}">${esc(txt)}</span>`;
   const chipEst = e => (e ? `<span class="chip est ${e.tono || ''}">${esc(e.t)}</span>` : '');
   const PLAN_OLUMI = { gratis: 'Gratis', pro: 'Pro', empresa: 'Empresa' }, PLAN_ONDI = { prueba: 'Prueba', pro: 'Pro', empresa: 'Empresa' };
@@ -93,13 +102,16 @@
     empresas: () => sb.rpc('admin_empresas'),              // *
     cobros: () => sb.rpc('admin_cobros', { dias: 180 }),    // *
     registro: () => sb.rpc('admin_registro_ver', { dias: 90 }),   // *
-    ajustes: () => sb.rpc('admin_cobro_ajustes')            // *
+    ajustes: () => sb.rpc('admin_cobro_ajustes'),           // *
+    flujo: () => sb.rpc('master_flujo')                      // master-1912.sql
   };
-  const LIVIANAS = ['mensajes', 'errores', 'vigia', 'ondi', 'registro'];   // las que se vuelven a pedir solas cada minuto
+  const LIVIANAS = ['mensajes', 'errores', 'vigia', 'ondi', 'registro', 'flujo', 'girvo'];   // las que se vuelven a pedir solas (cada 15 s en Flujo, cada minuto en lo demás)
   const S = { d: {}, err: {}, falta: {}, vista: 'inicio', E: [], B: [], fil: { q: '', app: 'todas', est: 'todas', band: 'abiertos', bapp: 'todas' }, sel: null, cuando: 0, cargando: 0, yo: '', gracia: 30 };
   const noExiste = e => !!e && (['PGRST202', 'PGRST205', '42883', '42P01'].includes(e.code) || /could not find|does not exist|no existe/i.test(e.message || ''));
   const vencida = e => !!e && (e.code === 'PGRST301' || e.status === 401 || /JWT expired|invalid JWT/i.test(e.message || ''));
-  const humano = e => { const m = String((e && (e.message || e.error_description)) || e || ''); return /sin_permiso|solo_unitytech|permission/i.test(m) ? 'tu cuenta no tiene permiso para esto.' : /network|fetch|Failed/i.test(m) ? 'no hay conexión con el servidor.' : m || 'probá de nuevo.'; };
+  const humano = e => { const m = String((e && (e.message || e.error_description)) || e || '');
+    return /pedir_codigo/.test(m) ? 'falta el código del teléfono.' : /falta_doble_verificacion/.test(m) ? 'esta sesión no pasó el código del teléfono.' : /sin_permiso|solo_unitytech|permission/i.test(m) ? 'tu cuenta no tiene permiso para esto.'
+      : /network|fetch|Failed/i.test(m) ? 'no hay conexión con el servidor.' : m || 'probá de nuevo.'; };
 
   async function traer(k) {
     try { const { data, error } = await FUENTES[k]();
@@ -181,7 +193,7 @@
   const sinOndi = () => (S.err.ondi && !S.falta.ondi ? `<div class="falta">${ico('alerta')}<span>Ondi no respondió: ${/sin_permiso/.test(S.err.ondi.message || '') ? 'tu cuenta no está en el equipo de Unity Tech de Ondi (<code>ondi_super</code>).' : esc(humano(S.err.ondi))}</span></div>` : '');
   const cifra = (t, v, sub = '', tono = '', ir = '') => `<${ir ? `a href="#${ir}"` : 'div'} class="cifra ${tono}"><span>${t}</span><b>${v}</b>${sub ? `<small>${sub}</small>` : ''}</${ir ? 'a' : 'div'}>`;
   const seg = (k, ops) => `<div class="seg" role="group">${ops.map(([v, t]) => `<button data-seg="${k}" data-v="${v}" aria-pressed="${S.fil[k] === v}">${t}</button>`).join('')}</div>`;
-  const VISTAS = [['inicio', 'Inicio', 'inicio'], ['empresas', 'Empresas', 'empresas'], ['cobros', 'Facturación', 'cobros'], ['reclamos', 'Reclamos', 'reclamos'], ['plataformas', 'Plataformas', 'plataformas'], ['registro', 'Registro', 'registro']];
+  const VISTAS = [['inicio', 'Inicio', 'inicio'], ['flujo', 'Flujo', 'pulso'], ['empresas', 'Empresas', 'empresas'], ['cobros', 'Facturación', 'cobros'], ['reclamos', 'Reclamos', 'reclamos'], ['plataformas', 'Plataformas', 'plataformas'], ['registro', 'Registro', 'registro']];
   const cab = (t, p, acc = '') => `<div class="cab"><div><h1>${t}</h1>${p ? `<p>${p}</p>` : ''}</div><div class="acc">${acc}</div></div>`;
   const recargar = () => `<button class="btn chico" data-a="recargar" title="Actualizar">${ico('recargar', S.cargando ? ' style="animation:gira .9s linear infinite"' : '')}Actualizar</button>`;
   const listo = () => S.cuando || S.d.olumi;
@@ -217,6 +229,8 @@
     if (ab('acceso')) fila('var(--info)', 'usuario', pl(ab('acceso'), 'persona pide', 'personas piden') + ' acceso a Ondi', 'Entraron sin código', '#reclamos');
     const fal = S.d.vigia?.fallando || []; if (fal.length) fila('var(--mal)', 'servidor', `El servidor: ${pl(fal.length, 'cosa caída', 'cosas caídas')}`, esc(fal.map(f => f.que).join(' · ')), '#plataformas');
     const err24 = (S.d.errores || []).filter(x => Date.now() - Date.parse(x.ultimo) < DIA); if (err24.length) fila('var(--warn)', 'alerta', pl(err24.length, 'error nuevo en las apps', 'errores nuevos en las apps'), esc(errHumano(err24[0].mensaje)), '#plataformas');
+    const T = S.d.flujo ? trancados() : [], tm = T.filter(x => x.tono === 'mal').length;
+    if (T.length) L.unshift(`<a class="fila" href="#flujo"><span class="ico-est" style="--c:var(--${tm ? 'mal' : 'warn'})">${ico('pulso')}</span><span class="t"><b>${pl(T.length, 'cosa trancada o con error', 'cosas trancadas o con error')} en el flujo</b><span>${esc(T[0].t)}</span></span>${ico('flecha')}</a>`);
     const apr = S.d.girvo?.aprobaciones?.length; if (apr) fila('var(--girvo)', 'flujo', `Girvo: ${pl(apr, 'paso espera', 'pasos esperan')} tu aprobación`, 'Nada sale a un cliente sin que lo apruebes', '/girvo/app/#ejecuciones');
     return L.length ? `<div class="lista">${L.slice(0, 12).join('')}</div>${L.length > 12 ? `<p class="nota" style="padding:8px 12px 0">Y ${pl(L.length - 12, 'cosa más', 'cosas más')}.</p>` : ''}` : vacio('Nada pendiente. Todo al día.');
   }
@@ -239,6 +253,96 @@
     }
     if (b) h += `<div class="pares" style="margin-top:12px"><div><span>Base</span><b>${peso(b.bytes)}</b></div><div><span>Usuarios</span><b>${N(b.usuarios)}</b></div><div><span>Archivos</span><b>${b.archivos ? peso(b.archivos.bytes) : '—'}</b></div>${corto ? '' : `<div><span>Conexiones</span><b>${N(b.conectados)}</b></div>`}</div>`;
     return h;
+  }
+
+  // Flujo: la torre de control. Todo lo que se mueve entre las apps; arriba, lo trancado o con error, con el porqué en palabras simples
+  // y el botón para rescatarlo. Los datos salen de master_flujo (master-1912.sql); la salud, del vigía y del motor de Girvo.
+  const MIN = 60e3, viejo = (iso, ms) => !iso || Date.now() - Date.parse(iso) > ms, hace2 = iso => hace(iso).toLowerCase();
+  const TIPO_EV = t => ({ 'ondi.equipo.caido': 'un equipo caído de Ondi', 'ondi.equipo.volvio': 'un equipo que volvió en Ondi' })[t] || `«${t}»`;
+  const COBRO_T = { preapproval: 'Suscripción', payment: 'Cobro', cancel: 'Cancelación', licencia: 'Licencia', moneda: 'Moneda' };
+  const motor = () => { const m = S.d.flujo?.girvo?.motor || S.d.girvo?.motor; return { visto: m?.visto, vivo: !!m && !viejo(m.visto, 2 * MIN), hay: !!(S.d.flujo?.girvo || S.d.girvo) }; };
+  // lo que mira el vigía cada 5 minutos (los mismos textos que ut-vigia), más el motor de Girvo y el vigía mismo
+  const SALUD = [['Web', 'La web ('], ['Olumi', 'La app de Olumi'], ['Ondi', 'La app de Ondi'], ['Kliva', 'La web de Kliva'], ['Cuentas', 'Las cuentas'], ['Datos', 'Los datos'], ['Archivos', 'Las fotos'], ['Funciones', 'Las funciones'], ['Servicios', 'Los servicios'], ['Respaldo', 'El respaldo']];
+  function saludHtml() {
+    const v = S.d.vigia, m = motor(), sal = (t, est, sub) => `<a class="sal ${est}" href="#plataformas"><i></i><b>${t}</b><small>${esc(sub)}</small></a>`;
+    const vig = !v ? sal('Vigía', '', S.falta.vigia ? 'falta activar' : 'sin dato') : viejo(v.visto, 12 * MIN) ? sal('Vigía', 'mal', 'no mira desde ' + hace2(v.visto)) : sal('Vigía', 'ok', 'mira cada 5 min');
+    return `<div class="salud" aria-label="Salud de cada pieza">${SALUD.map(([t, pre]) => { const f = (v?.fallando || []).find(x => String(x.que).startsWith(pre));
+        return !v ? sal(t, '', 'sin dato') : f ? sal(t, 'mal', f.desde ? 'caído ' + hace2(new Date(f.desde * 1e3).toISOString()) : f.falla) : sal(t, 'ok', 'anda'); }).join('')}
+      ${m.hay ? sal('Girvo', m.vivo ? 'ok' : 'mal', m.vivo ? 'motor en marcha' : m.visto ? 'sin señal ' + hace2(m.visto) : 'sin señal') : sal('Girvo', '', 'sin dato')}${vig}</div>`;
+  }
+  function trancados() {
+    const F = S.d.flujo || {}, L = [], m = motor(), add = (tono, i, t, s, x = {}) => L.push({ tono, i, t, s, ...x });
+    if (F.girvo && !m.vivo) add('mal', 'flujo', 'El motor de Girvo no da señales', `${m.visto ? 'Lo último fue ' + hace2(m.visto) : 'Nunca dio señales'}. Sin el motor no se reparte nada: ni la Sincronía ni los flujos. En la consola del servidor: ut estado.`);
+    if (F.freno) add('aviso', 'pausa', 'La Sincronía está frenada para todas las empresas', 'Las notas esperan en el buzón y salen solas cuando sueltes el freno.', { freno: true });
+    for (const e of F.buzon?.mal || []) add(e.motivo === 'error' ? 'mal' : 'aviso', 'pulso', `Sincronía · ${e.empresa || '—'}: ${TIPO_EV(e.tipo)}`,
+      e.motivo === 'espera' ? `Espera desde ${hace2(e.proximo)} y nadie la tomó. ${m.vivo ? 'El motor anda: puede que el cartero esté trabado.' : 'El motor de Girvo no da señales.'}`
+        : e.motivo === 'tomado' ? `Girvo la tomó ${hace2(e.tomado)} y no terminó (¿se reinició a mitad?). Se retoma sola a los 10 minutos; si no, reintentala.`
+        : `No se pudo${e.intentos > 1 ? ` después de ${e.intentos} intentos` : ''}: ${errHumano(e.detalle || 'sin detalle')}.`, { org: e.org, re: e.motivo !== 'espera' && ['buzon', e.id] });
+    for (const t of F.girvo?.mal || []) add(t.motivo === 'error' ? 'mal' : 'aviso', 'flujo', `Girvo · ${t.empresa || '—'} · ${t.flujo || 'flujo'}`,
+      t.motivo === 'espera' ? `El paso «${t.paso}» tenía que correr ${hace2(t.correr_en)} y no arrancó.${m.vivo ? '' : ' El motor no da señales.'}`
+        : t.motivo === 'corriendo' ? `El paso «${t.paso}» arrancó ${hace2(t.tomado_en)} y no terminó.` : `Falló el paso «${t.paso}»: ${errHumano(t.detalle || 'sin detalle')}.`, { org: t.org, re: t.motivo !== 'espera' && ['girvo', t.id] });
+    for (const r of F.ondi?.revision || []) if (r.nombre === 'ondi-revisar' && (!r.activa || viejo(r.bien, 15 * MIN)))
+      add('mal', 'servidor', 'Ondi no está revisando los equipos', `La revisión de cada 5 minutos ${!r.activa ? 'está apagada' : r.bien ? 'anduvo bien por última vez ' + hace2(r.bien) : 'nunca anduvo'}. Sin ella no se abren alertas ni tickets.`);
+    for (const i of F.ondi?.integradores || []) if (viejo(i.visto, 15 * MIN))
+      add('mal', 'servidor', `Ondi · ${i.empresa || '—'}: el integrador de ${i.sitio} no reporta`, `${i.visto ? 'Su último reporte fue ' + hace2(i.visto) : 'Nunca reportó'}. Puede que la máquina del cliente esté apagada o sin internet.`, { org: i.org });
+    for (const t of F.tareas || []) add('mal', 'reloj', `La tarea «${t.nombre}» de la base falló`, `${hace(t.cuando)}: ${errHumano(t.detalle || t.estado)}.`);
+    if (F.llamadas?.fallas) add('aviso', 'alerta', `${pl(F.llamadas.fallas, 'llamada', 'llamadas')} de la base a sus funciones ${F.llamadas.fallas === 1 ? 'no anduvo' : 'no anduvieron'}`, `De ${N(F.llamadas.total)} en 24 h. La última, ${hace2(F.llamadas.ultima_falla)}.`);
+    for (const b of F.cobros || []) if (/rejected|cancelled|usd_rechazado|^error/.test(b.estado || ''))
+      add('aviso', 'tarjeta', `Mercado Pago · ${b.empresa || '—'}: ${MP(b.estado)}`, `${COBRO_T[b.tipo] || b.tipo} de ${APPS[appDe(b.app)][0]} · ${hace2(b.creado)}.`, { org: b.org });
+    for (const l of F.kliva || []) if (l.visto && viejo(l.visto, 7 * 1440 * MIN)) add('aviso', 'llave', `Kliva · ${l.cliente}: no pide su licencia`, `La pidió por última vez ${hace2(l.visto)}. Puede que ese Kliva esté apagado o sin internet.`, { org: l.org });
+    return L.sort((a, b) => (b.tono === 'mal') - (a.tono === 'mal'));
+  }
+  const irEmpresa = (id, nom, cls = 'lnk') => (id ? `<a class="${cls}" href="#${S.vista}/e/${encodeURIComponent(id)}">${esc(nom || '—')}</a>` : `<b>${esc(nom || '—')}</b>`);
+  const sw = (a, on, attrs, etiqueta) => `<button class="sw" role="switch" aria-checked="${!!on}" data-a="${a}" data-v="${on ? 0 : 1}" ${attrs} aria-label="${esc(etiqueta)}"><i></i></button>`;
+  const num = (t, v, tono = '') => `<div class="nm ${tono}"><b>${v == null ? '—' : N(v)}</b><span>${t}</span></div>`;
+  const mas = (n, max) => (n > max ? `<p class="nota" style="padding:6px 12px 0">Y ${pl(n - max, 'más', 'más')}.</p>` : '');
+  const corr = (k, c, i, t, sub, cuerpo) => `<section class="caja corr" id="c-${k}"><h2><span class="t-ico" style="--c:${c}">${ico(i)}</span><span class="tt">${t}</span><small>${sub}</small></h2>${cuerpo}</section>`;
+  function vFlujo() {
+    const F = S.d.flujo, T = F ? trancados() : [], malos = T.filter(x => x.tono === 'mal').length;
+    const re = (tipo, n) => (n > 1 ? `<button class="btn chico" data-a="reintentar-todo" data-tipo="${tipo}">${ico('recargar')}Reintentar todo ${tipo === 'buzon' ? 'de la Sincronía' : 'de Girvo'} (${n})</button>` : '');
+    const nB = T.filter(x => x.re?.[0] === 'buzon').length, nG = T.filter(x => x.re?.[0] === 'girvo').length;
+    const filaT = x => `<div class="fila trn"><span class="ico-est" style="--c:var(--${x.tono === 'mal' ? 'mal' : 'warn'})">${ico(x.i)}</span><span class="t"><b>${esc(x.t)}</b><span class="pq">${esc(x.s)}</span></span>
+      <span class="acc-f">${x.re ? `<button class="btn chico" data-a="reintentar" data-tipo="${x.re[0]}" data-id="${x.re[1]}">${ico('recargar')}Reintentar</button>` : ''}${x.freno ? '<button class="btn chico" data-a="freno" data-v="0">Soltar el freno</button>' : ''}${x.org ? irEmpresa(x.org, 'Ver empresa', 'btn chico fantasma') : ''}</span></div>`;
+    return cab('Flujo', 'Todo lo que se mueve entre las apps, en vivo. Arriba, lo trancado o con error y por qué; al lado, el botón para destrabarlo.', recargar()) + saludHtml() +
+      (S.falta.flujo ? falta('Para ver el flujo de todo (Sincronía, Girvo, entradas, cobros, Ondi y Kliva) y rescatar lo trancado,', 'master-1912.sql')
+        : S.err.flujo && !F ? `<div class="falta">${ico('alerta')}<span>No se pudo leer el flujo: ${esc(humano(S.err.flujo))}</span></div>` : !F ? cargando(5)
+        : `<section class="caja trancados"><h2><span>Trancado o con error <span class="chip est ${malos ? 'mal' : T.length ? 'aviso' : 'ok'}">${T.length ? N(T.length) : 'Nada'}</span></span><span class="acc-f">${re('buzon', nB)}${re('girvo', nG)}</span></h2>
+            ${T.length ? `<div class="lista">${T.slice(0, 30).map(filaT).join('')}</div>${mas(T.length, 30)}` : vacio('Nada trancado. Todo fluye.')}</section>
+          <div class="corrientes">${cSincro(F)}${cGirvo(F)}${cOndi(F)}${cEntradas(F)}${cCobros(F)}${cKliva(F)}</div>`);
+  }
+  function cSincro(F) {
+    const X = F.sincro || [], b = F.buzon || {}, on = X.filter(s => s.activa).length;
+    return corr('sincro', 'var(--acc)', 'pulso', 'Sincronía', X.length ? `${on} de ${pl(X.length, 'empresa', 'empresas')}` : '', !F.sincro ? '<p class="nota">No está en esta base.</p>' : `
+      <div class="nums">${num('En el buzón', (b.pendientes || 0) + (b.tomadas || 0))}${num('Hechas hoy', b.hechas)}${num('Errores (7 días)', b.errores, b.errores ? 'mal' : '')}</div>
+      <div class="ctrl"><div><span><b>Freno general</b><small>${F.freno ? 'Puesto: no sale nada, todo espera en el buzón' : 'Suelto: corre normal'}</small></span>${F.freno ? '<button class="btn chico" data-a="freno" data-v="0">Soltar</button>' : '<button class="btn chico peligro" data-a="freno" data-v="1">Frenar todo</button>'}</div>
+        <div><span><b>Quién la prende</b><small>${F.solo_unitytech ? 'Solo Unity Tech, hasta que exista el cobro' : 'También el dueño de cada empresa'}</small></span><button class="btn chico" data-a="sincro-quien" data-v="${F.solo_unitytech ? 0 : 1}">Cambiar</button></div></div>
+      ${X.length ? `<div class="lista">${X.slice(0, 8).map(s => `<div class="fila"><span class="t">${irEmpresa(s.org, s.empresa)}<span>${!s.activa ? 'Apagada' : [s.errores && pl(s.errores, 'error', 'errores'), s.pendientes && `${s.pendientes} esperando`, s.ultima ? 'último ' + hace2(s.ultima) : 'sin movimiento'].filter(Boolean).join(' · ')}</span></span>${sw('sincro', s.activa, `data-o="${esc(s.org)}"`, 'Sincronía de ' + s.empresa)}</div>`).join('')}</div>${mas(X.length, 8)}` : vacio('Ninguna empresa con Ondi todavía.', 'empresas')}`);
+  }
+  function cGirvo(F) {
+    const g = F.girvo, m = motor(), L = [...(g?.flujos || [])].sort((a, b) => b.errores - a.errores || (b.prendido - a.prendido));
+    return corr('girvo', 'var(--girvo)', 'flujo', 'Girvo', g ? `<span class="chip est ${m.vivo ? 'ok' : 'mal'}">${m.vivo ? 'En marcha' : 'Sin señal'}</span>` : '', !g ? '<p class="nota">Girvo no está instalado en esta base.</p>' : `
+      <div class="nums">${num('Esperando', g.esperando)}${num('Corriendo', g.corriendo)}${num('Flujos prendidos', L.filter(f => f.prendido).length)}</div>
+      ${L.length ? `<div class="lista">${L.slice(0, 8).map(f => `<div class="fila"><span class="t"><b>${esc(f.nombre)}</b><span>${irEmpresa(f.org, f.empresa, 'lnk sub')} · ${f.errores ? `<em class="mal">${pl(f.errores, 'error', 'errores')} hoy</em> · ` : ''}${f.ultima ? hace2(f.ultima) : 'nunca corrió'}</span></span>${sw('girvo', f.prendido, `data-id="${esc(f.id)}"`, (f.prendido ? 'Pausar ' : 'Prender ') + f.nombre)}</div>`).join('')}</div>${mas(L.length, 8)}` : vacio('Sin flujos.', 'flujo')}
+      <a class="btn chico fantasma" href="/girvo/app/" target="_blank" rel="noopener" style="margin-top:8px">Abrir Girvo${ico('afuera')}</a>`);
+  }
+  function cOndi(F) {
+    const A = F.ondi?.alertas || [], I = F.ondi?.integradores || [], rv = (F.ondi?.revision || []).find(r => r.nombre === 'ondi-revisar'), mal = I.filter(i => viejo(i.visto, 15 * MIN));
+    return corr('ondi', 'var(--ondi)', 'servidor', 'Ondi', rv ? `Revisa cada 5 min · ${rv.bien ? hace2(rv.bien) : 'nunca'}` : '', `
+      <div class="nums">${num('Alertas abiertas', A.reduce((a, x) => a + Number(x.n), 0), A.length ? 'aviso' : '')}${num('Sin ticket', A.reduce((a, x) => a + Number(x.sin_ticket || 0), 0))}${num('Integradores sin reportar', I.length ? mal.length : null, mal.length ? 'mal' : '')}</div>
+      ${A.length || I.length ? `<div class="lista">${A.slice(0, 4).map(x => `<div class="fila"><span class="t">${irEmpresa(x.org, x.empresa)}<span>${pl(x.n, 'alerta abierta', 'alertas abiertas')} · la primera ${hace2(x.desde)}</span></span></div>`).join('')}
+        ${[...mal, ...I.filter(i => !mal.includes(i))].slice(0, 5).map(i => `<div class="fila"><span class="t"><b>Integrador · ${esc(i.sitio)}</b><span>${irEmpresa(i.org, i.empresa, 'lnk sub')} · ${viejo(i.visto, 15 * MIN) ? `<em class="mal">${i.visto ? 'último reporte ' + hace2(i.visto) : 'nunca reportó'}</em>` : 'reportó ' + hace2(i.visto)}</span></span></div>`).join('')}</div>` : vacio('Sin alertas abiertas.', 'ok')}`);
+  }
+  function cEntradas(F) {
+    const E = F.entradas || [];
+    return corr('entradas', 'var(--olumi)', 'charla', 'Entradas a Olumi', 'WhatsApp y correo', !F.entradas ? '<p class="nota">No está en esta base.</p>' : E.length ? `<div class="lista">${E.slice(0, 7).map(x => `<div class="fila"><span class="t">${irEmpresa(x.org, x.empresa)}<span>${x.canal === 'correo' ? 'Correo' : 'WhatsApp'} · ${viejo(x.ultima, 2880 * MIN) ? `<em class="aviso">lo último ${hace2(x.ultima)}</em>` : 'lo último ' + hace2(x.ultima)}</span></span><span class="m d mono">${x.hoy ? N(x.hoy) + ' hoy' : ''}</span></div>`).join('')}</div>${mas(E.length, 7)}<p class="nota" style="margin-top:8px">Si una empresa que siempre recibe deja de recibir, puede que su WhatsApp o su casilla se haya desconectado.</p>` : vacio('No entró nada en 30 días.', 'charla'));
+  }
+  function cCobros(F) {
+    const C = F.cobros || [];
+    return corr('cobros', 'var(--ok)', 'tarjeta', 'Mercado Pago', 'Últimos 7 días', !F.cobros ? '<p class="nota">No está en esta base.</p>' : C.length ? `<div class="lista">${C.slice(0, 7).map(b => `<div class="fila"><span class="t">${irEmpresa(b.org, b.empresa)}<span>${esc(COBRO_T[b.tipo] || b.tipo)} de ${APPS[appDe(b.app)][0]} · ${/rejected|cancelled|usd_rechazado|^error/.test(b.estado || '') ? `<em class="mal">${esc(MP(b.estado))}</em>` : esc(MP(b.estado))} · ${hace2(b.creado)}</span></span><span class="m d mono">${b.monto != null ? dinero(b.monto, b.moneda) : ''}</span></div>`).join('')}</div>${mas(C.length, 7)}` : vacio('Mercado Pago no avisó nada esta semana.', 'tarjeta'));
+  }
+  function cKliva(F) {
+    const K = F.kliva || [];
+    return corr('kliva', 'var(--kliva)', 'llave', 'Kliva', 'Cuándo pidió cada uno su licencia', !F.kliva ? '<p class="nota">No está en esta base.</p>' : K.length ? `<div class="lista">${K.slice(0, 6).map(l => `<div class="fila"><span class="t">${irEmpresa(l.org, l.cliente)}<span>${cap(l.plan)} · ${pl(l.equipos, 'equipo', 'equipos')} · ${!l.visto ? 'todavía sin dato' : viejo(l.visto, 7 * 1440 * MIN) ? `<em class="aviso">la pidió ${hace2(l.visto)}</em>` : 'la pidió ' + hace2(l.visto)}</span></span><span class="m d">${chipEst(estKliva([l]))}</span></div>`).join('')}</div>${mas(K.length, 6)}` : vacio('Sin licencias vigentes.', 'llave'));
   }
 
   // Empresas: una lista con todas, filtros por app y por estado, y la ficha de cada una
@@ -330,7 +434,8 @@
     const tarj = (k, icono, cuerpo, enlace) => `<section class="caja plat"><header><span class="marca-app" style="--c:${APPS[k][1]}">${ico(icono)}</span><b>${APPS[k][0]}</b>${enlace ? `<a class="btn chico" href="${enlace}" target="_blank" rel="noopener" style="margin-left:auto">Abrir${ico('afuera')}</a>` : ''}</header>${cuerpo}</section>`;
     const dl = F => `<dl>${F.map(([a, b]) => `<dt>${a}</dt><dd class="mono">${b}</dd>`).join('')}</dl>`;
     const KL = 'minmax(0,2fr) 100px 90px minmax(0,1.2fr) 110px';
-    return cab('Plataformas', 'Cómo anda cada pieza de Unity Tech y el acceso a cada una.', recargar()) +
+    const Fl = S.d.flujo, tar = Fl?.tareas || [], ll = Fl?.llamadas;
+    return cab('Plataformas', 'Cómo anda cada pieza de Unity Tech y el acceso a cada una.', recargar()) + saludHtml() +
       `<div class="tarjetas">
         <section class="caja plat">${servidorHtml(false)}</section>
         ${tarj('girvo', 'flujo', S.err.girvo ? `<p class="nota">${S.falta.girvo ? 'Girvo no está instalado en esta base.' : 'No se pudo leer Girvo: ' + esc(humano(S.err.girvo))}</p>` : !g ? cargando(3)
@@ -339,6 +444,10 @@
         ${tarj('ondi', 'servidor', !O ? (sinOndi() || cargando(3)) : dl([['Instaladoras', N(O.empresas.length)], ['Clientes', N(O.clientes.length)], ['Usuarios', N(O.usuarios.length)], ['Piden acceso', N(O.solicitudes.filter(s => s.estado === 'nueva').length)]]), '/ondi/app/')}
         ${tarj('kliva', 'llave', S.err.kliva ? `<p class="nota">No se pudieron leer las licencias: ${esc(humano(S.err.kliva))}</p>` : !S.d.kliva ? cargando(3) : dl([['Licencias vigentes', N(S.d.kliva.length)], ['Equipos con licencia', N(S.d.kliva.reduce((a, l) => a + (l.equipos || 0), 0))], ['Vencen en 15 días', N(S.d.kliva.filter(l => l.hasta && enDias(l.hasta) <= 15 && enDias(l.hasta) >= 0).length)], ['Vencidas', N(S.d.kliva.filter(l => l.hasta && enDias(l.hasta) < 0).length)]]), '/kliva/cuenta/')}
       </div>
+      <section class="caja" style="margin-top:14px" id="tareas"><h2>Tareas y funciones del servidor <small>Últimas 24 h · lo que la base ve de sus tareas programadas y de sus llamadas a las funciones</small></h2>
+        ${S.falta.flujo ? falta('Para ver las tareas que fallaron y las llamadas a funciones con error,', 'master-1912.sql') : !Fl ? cargando(2)
+          : `${tar.length ? `<div class="lista">${tar.map(t => `<div class="fila" style="--cols:minmax(0,1fr) 130px"><span class="t"><b>${esc(t.nombre)}</b><span>${esc(errHumano(t.detalle || t.estado))}</span></span><span class="m d mono">${esc(fechaHora(t.cuando))}</span></div>`).join('')}</div>` : vacio('Ninguna tarea falló.')}
+            ${ll ? `<p class="nota" style="margin-top:10px">Llamadas de la base a sus funciones: <b>${N(ll.total)}</b>${ll.fallas ? `, <b>${N(ll.fallas)} con error</b> (la última, ${esc(hace2(ll.ultima_falla))})` : ', todas bien'}. Los errores adentro de cada función no llegan acá: se ven en su registro del servidor.</p>` : ''}`}</section>
       <section class="caja" style="margin-top:14px" id="licencias"><h2>Licencias de Kliva <small>Se emiten y se renuevan solas con cada cobro</small></h2>
         ${!S.d.kliva ? (S.err.kliva ? '' : cargando(3)) : S.d.kliva.length ? `<div class="encab" style="--cols:${KL}"><span>Cliente</span><span>Plan</span><span class="d">Equipos</span><span>Vence</span><span>Origen</span></div><div class="lista">${S.d.kliva.map(l => `<${l.org_id ? `button data-ficha="${esc(l.org_id)}"` : 'div'} class="fila" style="--cols:${KL}"><span class="t"><b>${esc(l.cliente)}</b><span>${esc([l.email, l.pais].filter(Boolean).join(' · '))}</span></span><span class="m">${esc(cap(l.plan))}</span><span class="m d mono">${N(l.equipos)}</span><span class="m">${chipEst(estKliva([l]))}</span><span class="m">${l.origen === 'pago' ? 'Con el pago' : 'A mano'}</span></${l.org_id ? 'button' : 'div'}>`).join('')}</div>` : vacio('Todavía no hay licencias de Kliva.', 'llave')}</section>
       <section class="caja" style="margin-top:14px" id="errores"><h2>Errores en las apps <small>Últimos 7 días · sin datos de los clientes: qué falló y dónde</small></h2>
@@ -349,9 +458,9 @@
   const detalleTxt = d => (d && typeof d === 'object' ? Object.entries(d).filter(([k]) => k !== 'recortado').map(([k, v]) => `${k}: ${typeof v === 'object' ? Object.values(v).join(' → ') : v}`).join(', ').slice(0, 160) : '');
   function vRegistro() {
     const R = S.d.registro, A = S.d.ondi?.actividad || [], COLS = '130px minmax(0,2fr) minmax(0,1.4fr) 90px';
-    return cab('Registro', 'Cada cambio que se hace desde este panel queda anotado con la cuenta de quien lo hizo. No se puede cambiar ni borrar.', recargar()) +
+    return cab('Registro', 'Cada entrada, cada mirada a una empresa y cada cambio queda anotado con la cuenta, el equipo y la IP. No se puede cambiar ni borrar: la base solo deja agregar.', recargar()) +
       `<section class="caja"><h2>Desde el panel <small>Últimos 90 días</small></h2>${S.falta.registro ? falta('Para que cada acción del panel quede anotada,') : !R ? (S.err.registro ? `<p class="nota">No se pudo leer: ${esc(humano(S.err.registro))}</p>` : cargando(4))
-        : R.length ? `<div class="encab" style="--cols:${COLS}"><span>Cuándo</span><span>Qué</span><span>Quién</span><span>App</span></div><div class="lista">${R.map(r => `<${r.org_id ? `button data-ficha="${esc(r.org_id)}"` : 'div'} class="fila" style="--cols:${COLS}"><span class="m mono">${esc(fechaHora(r.creado))}</span><span class="t"><b>${esc(r.accion)}</b><span>${esc([r.empresa, detalleTxt(r.detalle)].filter(Boolean).join(' · '))}</span></span><span class="m">${esc(r.email || '')}</span><span class="m">${r.app && APPS[r.app] ? chipApp(r.app) : ''}</span></${r.org_id ? 'button' : 'div'}>`).join('')}</div>` : vacio('Todavía no se hizo nada desde el panel.', 'registro')}</section>
+        : R.length ? `<div class="encab" style="--cols:${COLS}"><span>Cuándo</span><span>Qué</span><span>Quién</span><span>App</span></div><div class="lista">${R.map(r => `<${r.org_id ? `button data-ficha="${esc(r.org_id)}"` : 'div'} class="fila" style="--cols:${COLS}"><span class="m mono">${esc(fechaHora(r.creado))}</span><span class="t"><b>${r.con_codigo ? ico('candado', ' style="width:14px;height:14px;vertical-align:-2px;margin-right:5px;color:var(--dim)" aria-label="con el código"') : ''}${esc(r.accion)}</b><span>${esc([r.empresa, r.equipo && window.UTseg && UTseg.equipo(r.equipo).nombre, r.ip, detalleTxt(r.detalle)].filter(Boolean).join(' · '))}</span></span><span class="m">${esc(r.email || '')}</span><span class="m">${r.app && APPS[r.app] ? chipApp(r.app) : ''}</span></${r.org_id ? 'button' : 'div'}>`).join('')}</div>` : vacio('Todavía no se hizo nada desde el panel.', 'registro')}</section>
       <section class="caja"><h2>Actividad en Ondi <small>Lo que pasa adentro de cada empresa</small></h2>${sinOndi() || (A.length ? `<div class="lista">${A.slice(0, 100).map(a => `<div class="fila" style="--cols:${COLS}"><span class="m mono">${esc(fechaHora(a.created_at))}</span><span class="t"><b>${esc(a.que)}</b><span>${esc([a.empresa, a.detalle].filter(Boolean).join(' · '))}</span></span><span class="m">${esc(a.email || '')}</span><span class="m">${chipApp('ondi')}</span></div>`).join('')}</div>` : S.d.ondi ? vacio('Sin actividad todavía.', 'registro') : cargando(3))}</section>`;
   }
 
@@ -359,15 +468,35 @@
   const F = { id: null };
   function abrirFicha(id) {
     const nueva = F.id !== id;
-    if (nueva) Object.assign(F, { id, extras: undefined, sop: undefined, bill: undefined, reg: undefined });
-    document.body.classList.add('con-ficha'); pintarFicha(nueva);
-    const e = S.E.find(x => x.id === id); if (!e || !nueva) return;
+    if (nueva) Object.assign(F, { id, extras: undefined, sop: undefined, bill: undefined, reg: undefined, linea: undefined, dias: 7, cargada: false });
+    document.body.classList.add('con-ficha'); pintarFicha(nueva); cargarFicha();
+  }
+  // lo de cada parte se pide una vez por ficha, apenas se sabe qué apps tiene la empresa (si se abrió por la dirección, cuando llegan los datos)
+  function cargarFicha() {
+    const id = F.id, e = S.E.find(x => x.id === id); if (!e || F.cargada) return; F.cargada = true;
     if (e.olumi) { cargarParte('extras', () => sb.rpc('admin_get_extras', { o: id })); cargarParte('sop', () => sb.rpc('soporte_estado', { o: id })); cargarParte('bill', () => sb.rpc('admin_billing', { o: id })); }
     if (e.real && !S.falta.registro) cargarParte('reg', () => sb.rpc('admin_registro_ver', { dias: 365, o: id }));
+    if (e.real) cargarLinea();
   }
+  // «Qué le pasó»: la línea de todas las apps (master_empresa; mirarla queda anotado en la base). Sin master-1912.sql, se anota desde acá.
+  function cargarLinea() { const id = F.id; F.linea = undefined; const el = $('#f-linea'); if (el) el.innerHTML = parte.linea();
+    cargarParte('linea', () => sb.rpc('master_empresa', { o: id, dias: F.dias })).then(() => {
+      if (F.id === id && F.linea?.error && noExiste(F.linea.error) && F.mirada !== id) { F.mirada = id; anotar('Miró la ficha de la empresa', 'panel', id); } }); }
   async function cargarParte(k, fn) { const id = F.id; let v; try { const { data, error } = await fn(); v = error ? { error } : { data }; } catch (e) { v = { error: e }; } if (F.id !== id) return; F[k] = v; const el = $('#f-' + k); if (el) el.innerHTML = parte[k](); }
+  const DIA_TXT = d => { const h = new Date(); h.setHours(0, 0, 0, 0); const t = new Date(d); t.setHours(0, 0, 0, 0); const n = Math.round((h - t) / DIA);
+    return n === 0 ? 'Hoy' : n === 1 ? 'Ayer' : t.toLocaleDateString('es-UY', { weekday: 'long', day: 'numeric', month: 'long' }); };
   function cerrarFicha() { if (!document.body.classList.contains('con-ficha')) return; document.body.classList.remove('con-ficha'); F.id = null; if (/\/e\//.test(location.hash)) history.replaceState(null, '', '#' + S.vista); const v = F.volver; F.volver = null; (v && document.contains(v) ? v : $('#main'))?.focus?.(); }
   const parte = {
+    linea() { const x = F.linea; if (!x) return cargando(4);
+      if (x.error) return noExiste(x.error) ? falta('Para ver todo lo que le pasó a esta empresa en Olumi, Ondi, Kliva, Girvo y la Sincronía, en una sola línea,', 'master-1912.sql') : `<p class="nota">No se pudo leer: ${esc(humano(x.error))}</p>`;
+      const d = x.data || {}, L = d.linea || [], fl = d.flujos || [], it = d.integradores || [], e = empF(); let dia = '';
+      const estado = `<div class="estado-e">${e?.ondi || d.sincro?.activa ? `<div class="sw-f"><span><b>Sincronía</b><small>${d.sincro?.activa ? 'Prendida' : 'Apagada'}</small></span>${sw('sincro', d.sincro?.activa, `data-o="${esc(F.id)}"`, 'Sincronía de ' + (e?.nombre || ''))}</div>` : ''}
+        ${fl.map(f => `<div class="sw-f"><span><b>${esc(f.nombre)}</b><small>Flujo de Girvo · ${f.prendido ? 'prendido' : 'en pausa'}</small></span>${sw('girvo', f.prendido, `data-id="${esc(f.id)}"`, (f.prendido ? 'Pausar ' : 'Prender ') + f.nombre)}</div>`).join('')}
+        ${it.map(i => `<div class="sw-f"><span><b>Integrador · ${esc(i.sitio)}</b><small>${viejo(i.visto, 15 * MIN) ? `<em class="mal">${i.visto ? 'último reporte ' + hace2(i.visto) : 'nunca reportó'}</em>` : 'reportó ' + hace2(i.visto)}</small></span></div>`).join('')}</div>`;
+      const fila = v => { const t = DIA_TXT(v.c), cab = t !== dia ? `<h4 class="dia">${esc((dia = t))}</h4>` : '', det = v.app === 'cuenta' && window.UTseg ? UTseg.equipo(v.det).nombre : v.det;
+        return cab + `<div class="ev ${v.tono || ''}"><span class="hora mono">${hora(v.c)}</span>${chipApp(APPS[v.app] ? v.app : 'olumi')}<span class="t"><b>${esc(v.que)}</b>${det ? `<span>${esc(det)}</span>` : ''}</span>${v.reintentar ? `<button class="btn chico" data-a="reintentar" data-tipo="${esc(v.reintentar.tipo)}" data-id="${Number(v.reintentar.id)}">Reintentar</button>` : ''}</div>`; };
+      return estado + `<div class="filtros" style="margin:12px 0 4px"><div class="seg" role="group" aria-label="Cuántos días">${[[1, '24 h'], [7, '7 días'], [30, '30 días']].map(([n, t]) => `<button data-a="linea-dias" data-v="${n}" aria-pressed="${F.dias === n}">${t}</button>`).join('')}</div><span class="nota" style="margin-left:auto">${pl(L.length, 'cosa', 'cosas')}</span></div>
+        ${L.length ? `<div class="linea">${L.map(fila).join('')}</div>` : '<p class="nota">No pasó nada en estos días.</p>'}<p class="nota" style="margin-top:10px">${ico('candado', ' style="width:14px;height:14px;vertical-align:-2px"')} Mirar esto queda anotado en el registro.</p>`; },
     extras() { const x = F.extras; if (!x) return cargando(1); if (x.error) return `<p class="nota">${noExiste(x.error) ? 'Los extras todavía no están en esta base.' : 'No se pudieron leer: ' + esc(humano(x.error))}</p>`;
       const set = new Set(x.data?.extras || []); return `<div class="chips" style="gap:8px 16px">${EXTRAS.map(([k, n]) => `<label class="check" style="font-size:13px"><input type="checkbox" data-extra="${k}"${set.has(k) ? ' checked' : ''}>${esc(n)}</label>`).join('')}</div>
         <label class="campo" style="margin-top:12px">Nota de lo cotizado (solo Unity Tech)<textarea id="f-extras-nota" rows="2" placeholder="Ej.: reloj biométrico en 2 sedes, US$ 60 por mes desde enero">${esc(x.data?.nota || '')}</textarea></label>
@@ -386,6 +515,7 @@
     const o = e.olumi, x = e.ondi, fac = (S.d.facturacion || []).find(f => f.org_id === e.id)?.facturacion;
     let h = `<header><div class="t"><h2 id="ficha-t">${esc(e.nombre)}</h2><p>${esc([e.duenio, e.creado && 'Desde ' + fecha(e.creado), e.usuarios != null && pl(e.usuarios, 'usuario', 'usuarios'), e.ultimo && 'Último ingreso: ' + hace(e.ultimo).toLowerCase()].filter(Boolean).join(' · '))}</p>
       <div class="chips">${e.apps.map(k => chipApp(k)).join('')}${chipEst(e.peor)}</div></div><button class="btn solo fantasma" data-a="cerrar" aria-label="Cerrar la ficha">${ico('cerrar')}</button></header><div class="cuerpo">`;
+    if (e.real) h += `<section class="parte"><h3>${ico('pulso')}Qué le pasó</h3><div id="f-linea">${parte.linea()}</div></section>`;
     if (o) { const est = e.est.olumi;
       h += `<section class="parte"><h3><i class="punto" style="--c:var(--olumi)"></i>Olumi ${chipEst(est)}</h3>
         <div class="pares"><div><span>Plan</span><b>${esc(PLAN_OLUMI[o.plan] || o.plan)}</b></div><div><span>Rige</span><b>${esc(PLAN_OLUMI[o.efectivo] || o.efectivo || '—')}</b></div><div><span>Usuarios</span><b>${N(o.users)} de ${N(o.max_users)}</b></div><div><span>Archivos</span><b>${o.storage_bytes != null ? peso(o.storage_bytes) : '—'}</b></div></div>
@@ -415,19 +545,33 @@
   }
 
   // ── confirmar, hacer y anotar ──
-  function confirmar({ titulo, texto = '', cambios = [], boton = 'Confirmar', peligro = false, anotado }) {
+  // codigo: lo peligroso pide el código del teléfono (si no se puso uno en los últimos 4 minutos; la base acepta hasta 5).
+  const codigoReciente = () => Date.now() - (S.codigoEn || 0) < 4 * MIN;
+  function confirmar({ titulo, texto = '', cambios = [], boton = 'Confirmar', peligro = false, anotado, codigo = false, forzar = false }) {
     return new Promise(listoP => {
-      const w = document.createElement('div'), antes = document.activeElement; w.className = 'dlg-fondo';
+      const w = document.createElement('div'), antes = document.activeElement, pide = codigo && (forzar || !codigoReciente()); w.className = 'dlg-fondo';
       w.innerHTML = `<div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="dlg-t"><h2 id="dlg-t">${esc(titulo)}</h2>${texto ? `<p>${texto}</p>` : ''}
         ${cambios.length ? `<div class="cambios">${cambios.map(([k, a, b]) => `<div><span>${esc(k)}</span><span>${a !== undefined && a !== '' ? `<s>${esc(a)}</s> → ` : ''}<b>${esc(b)}</b></span></div>`).join('')}</div>` : ''}
-        ${anotado === false ? '' : `<p class="reg">${ico('registro')}${S.falta.registro && !anotado ? 'El registro de acciones del panel falta activarlo: esto no va a quedar anotado.' : `Queda anotado en el registro con tu cuenta (${esc(S.yo)}).`}</p>`}
+        ${pide ? `<label class="campo codigo">${ico('candado')}<span>Es una acción delicada: escribí el código de 6 números del teléfono</span><input id="dlg-cod" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" aria-label="Código del teléfono"></label><p class="err" role="alert"></p>` : ''}
+        ${anotado === false ? '' : `<p class="reg">${ico('registro')}${S.falta.registro && !anotado ? 'El registro de acciones del panel falta activarlo: esto no va a quedar anotado.' : `Queda anotado en el registro con tu cuenta (${esc(S.yo)})${codigo ? ', con el código' : ''}.`}</p>`}
         <div class="acciones"><button class="btn" data-r="0">Cancelar</button><button class="btn ${peligro ? 'peligro lleno' : 'pri'}" data-r="1">${esc(boton)}</button></div></div>`;
       const fin = v => { w.remove(); document.removeEventListener('keydown', tecla, true); antes?.focus?.(); listoP(v); };
-      const tecla = ev => { if (ev.key === 'Escape') { ev.stopPropagation(); fin(false); } if (ev.key === 'Tab') { const b = $$('button', w), i = b.indexOf(document.activeElement); ev.preventDefault(); b[(i + (ev.shiftKey ? b.length - 1 : 1)) % b.length].focus(); } };
-      w.addEventListener('click', ev => { if (ev.target === w) return fin(false); const b = ev.target.closest('[data-r]'); if (b) fin(b.dataset.r === '1'); });
-      document.addEventListener('keydown', tecla, true); document.body.append(w); $('[data-r="1"]', w).focus();
+      const si = async () => { if (!pide) return fin(true);
+        const i = $('#dlg-cod', w), b = $('[data-r="1"]', w), err = $('.err', w); b.disabled = true; err.textContent = '';
+        const m = window.UTseg ? await UTseg.mfaVerificar(i.value) : 'Falta /seguridad.js.';
+        if (m) { err.textContent = m; b.disabled = false; i.select(); return; }
+        S.codigoEn = Date.now(); fin(true); };
+      const tecla = ev => { if (ev.key === 'Escape') { ev.stopPropagation(); fin(false); } if (ev.key === 'Enter' && ev.target.id === 'dlg-cod') { ev.preventDefault(); si(); }
+        if (ev.key === 'Tab') { const b = $$('button,input', w), i = b.indexOf(document.activeElement); ev.preventDefault(); b[(i + (ev.shiftKey ? b.length - 1 : 1)) % b.length].focus(); } };
+      w.addEventListener('click', ev => { if (ev.target === w) return fin(false); const b = ev.target.closest('[data-r]'); if (b) b.dataset.r === '1' ? si() : fin(false); });
+      w.addEventListener('input', ev => { if (ev.target.id === 'dlg-cod') { ev.target.value = ev.target.value.replace(/\D/g, '').slice(0, 6); if (ev.target.value.length === 6) si(); } });
+      document.addEventListener('keydown', tecla, true); document.body.append(w); (pide ? $('#dlg-cod', w) : $('[data-r="1"]', w)).focus();
     });
   }
+  // la base dice que falta el código (pasaron más de 5 minutos, o la hora del equipo anda corrida): se pide y se prueba una vez más
+  async function conCodigo(fn) { let r = await fn();
+    if (r?.error && /pedir_codigo/.test(r.error.message || '') && await confirmar({ titulo: 'Falta el código del teléfono', texto: 'Por seguridad, lo delicado pide el código de nuevo cada pocos minutos.', boton: 'Seguir', codigo: true, forzar: true, anotado: false })) r = await fn();
+    return r; }
   async function anotar(accion, app, o, detalle) {
     if (S.falta.registro) return false;
     const { error } = await sb.rpc('admin_anotar', { accion, app, o: o || null, detalle: detalle || {} });
@@ -435,13 +579,17 @@
     traer('registro').then(() => { if (['registro', 'inicio'].includes(S.vista)) pedirPintar(); }); return true;
   }
   // confirma, hace, anota y vuelve a leer lo que cambió. «anotado»: la función de la base ya se anota sola (admin_set_gracia).
-  async function hacer({ accion, app, o, detalle, correr, recargar: rec = [], anotado, ...dlg }) {
-    if (!await confirmar({ ...dlg, anotado })) return false;
-    try { const r = await correr(); if (r && r.error) throw r.error; } catch (e) { aviso('No se pudo: ' + humano(e)); return false; }
-    const ok = anotado || await anotar(accion, app, o, detalle);
+  // codigo: pide el código del teléfono. Si la acción es de las de siempre (no master_*), antes la base lo comprueba y lo anota (master_peligro).
+  async function hacer({ accion, app, o, detalle, correr, recargar: rec = [], anotado, codigo, ...dlg }) {
+    if (!await confirmar({ ...dlg, anotado, codigo })) return false;
+    let ya = anotado;
+    if (codigo && !anotado && !S.falta.master) { const r = await conCodigo(() => sb.rpc('master_peligro', { accion, app: app || null, o: o || null, detalle: detalle || {} }));
+      if (!r.error) ya = true; else if (noExiste(r.error)) S.falta.master = true; else { aviso('No se pudo: ' + humano(r.error)); return false; } }
+    try { const r = await (codigo && anotado ? conCodigo(correr) : correr()); if (r && r.error) throw r.error; } catch (e) { aviso('No se pudo: ' + humano(e)); return false; }
+    const ok = ya || await anotar(accion, app, o, detalle);
     aviso(ok ? 'Listo. Quedó en el registro.' : S.falta.registro ? 'Listo. (El registro del panel falta activarlo.)' : 'Listo, pero no se pudo anotar en el registro.');
-    await Promise.all([...rec, ...(anotado ? ['registro'] : [])].map(traer)); armar(); pintar();
-    if (F.id) { pintarFicha(); if (o && F.id === o && !S.falta.registro) cargarParte('reg', () => sb.rpc('admin_registro_ver', { dias: 365, o })); }
+    await Promise.all([...rec, ...(ya ? ['registro'] : [])].map(traer)); armar(); pintar();
+    if (F.id) { pintarFicha(); if (o && F.id === o && !S.falta.registro) cargarParte('reg', () => sb.rpc('admin_registro_ver', { dias: 365, o })); if (rec.includes('flujo')) cargarLinea(); }
     return true;
   }
   const ver = (v, m = PLAN_OLUMI) => (v === true ? 'Sí' : v === false ? 'No' : v == null || v === '' ? '—' : m[v] || (/^\d{4}-\d\d-\d\d$/.test(v) ? fecha(v + 'T12:00') : String(v)));
@@ -449,7 +597,7 @@
     const o = e.olumi, antes = { plan: o.plan, extra: Number(o.extra_users) || 0, pago: diaISO(o.paid_until), prueba: diaISO(o.trial_ends), fundador: !!o.founder, notas: o.notes || '' };
     const NOM = { plan: 'Plan', extra: 'Usuarios extra', pago: 'Pago hasta', prueba: 'Prueba hasta', fundador: 'Fundador', notas: 'Notas' }, dif = Object.keys(NOM).filter(k => String(antes[k]) !== String(v[k]));
     if (!dif.length) return aviso('No cambiaste nada.');
-    return hacer({ titulo: `Cambiar Olumi de ${e.nombre}`, texto: 'Se guarda enseguida y la empresa lo ve la próxima vez que abra Olumi.', boton: 'Guardar',
+    return hacer({ titulo: `Cambiar Olumi de ${e.nombre}`, texto: 'Se guarda enseguida y la empresa lo ve la próxima vez que abra Olumi.', boton: 'Guardar', codigo: !(dif.length === 1 && dif[0] === 'notas'),
       cambios: dif.map(k => [NOM[k], k === 'notas' ? '' : ver(antes[k]), k === 'notas' ? (v[k] ? 'Texto nuevo' : '(vacías)') : ver(v[k])]),
       accion: v.motivo || 'Cambió Olumi', app: 'olumi', o: e.id, detalle: Object.fromEntries(dif.filter(k => k !== 'notas').map(k => [k, { de: antes[k], a: v[k] }])),
       correr: () => sb.rpc('admin_set_plan', { o: e.id, p: v.plan, until: finDelDia(v.pago), trial: finDelDia(v.prueba), extra: Math.max(0, Math.round(Number(v.extra) || 0)), is_founder: !!v.fundador, note: v.notas || null }), recargar: ['olumi', 'empresas'] });
@@ -460,8 +608,8 @@
   // ── acciones (todo por delegación: la CSP no deja on…=) ──
   const ACC = {
     menu: () => document.body.classList.toggle('con-menu'), cmd: () => abrirCmd(), cerrar: () => cerrarFicha(), recargar: () => traerTodo(), volver: () => { S.sel = null; pintar(); },
-    otra: () => sb.auth.signOut().finally(() => puerta()),
-    salir: async () => { if (!await confirmar({ titulo: 'Salir', texto: 'Se cierra la sesión en este navegador, también en Olumi y Ondi.', boton: 'Salir', anotado: false })) return; await sb.auth.signOut(); location.replace('/admin/'); },
+    otra: () => salir(),
+    salir: async () => { if (await confirmar({ titulo: 'Salir del panel', texto: 'Se cierra el panel en esta pestaña. Olumi y Ondi siguen abiertos donde estén.', boton: 'Salir', anotado: false })) salir(); },
     leido: async b => { b.disabled = true; const id = Number(b.dataset.id), { error } = await sb.rpc('admin_mensaje_leido', { i: id }); if (error) { b.disabled = false; return aviso('No se pudo: ' + humano(error)); }
       const m = (S.d.mensajes || []).find(x => x.id === id); if (m) m.leido = true; await anotar('Marcó un mensaje como respondido', appDe(m?.app), null, { mensaje: id, empresa: m?.empresa });
       aviso('Marcado como respondido.'); armar(); pintar(); },
@@ -477,23 +625,48 @@
         accion: 'Cambió los extras de Olumi', app: 'olumi', o: e.id, detalle: { suma: mas.join(', '), saca: menos.join(', ') }, correr: () => sb.rpc('admin_set_extras', { o: e.id, ex, nota: nota || null }) })
         .then(ok => { if (ok) { F.extras = undefined; cargarParte('extras', () => sb.rpc('admin_get_extras', { o: e.id })); } }); },
     'sop-olumi': () => { const e = empF();
-      hacer({ titulo: `Entrar a Olumi de ${e.nombre}`, texto: 'Se abre Olumi en otra pestaña como administrador de esta empresa, con una marca visible. El cliente ve lo que hagas. Para volver a tu empresa: «Salir del soporte», adentro de Olumi.', boton: 'Entrar',
+      hacer({ codigo: true, titulo: `Entrar a Olumi de ${e.nombre}`, texto: 'Se abre Olumi en otra pestaña como administrador de esta empresa, con una marca visible. El cliente ve lo que hagas. Para volver a tu empresa: «Salir del soporte», adentro de Olumi.', boton: 'Entrar',
         accion: 'Entró como soporte a Olumi', app: 'olumi', o: e.id, correr: async () => { try { localStorage.setItem('olumi.soporte', e.id); localStorage.setItem('olumi.org', e.id); localStorage.setItem('crm.view', 'hoy'); } catch (_) {} window.open('/olumi/app/', '_blank', 'noopener'); } }); },
     'sop-ondi': () => { const e = empF();
-      hacer({ titulo: `Entrar a ayudar en Ondi de ${e.nombre}`, texto: 'Te da permisos de administrador en esa empresa por 2 horas y abre Ondi en otra pestaña. Queda anotado también en su actividad.', boton: 'Entrar 2 horas',
+      hacer({ codigo: true, titulo: `Entrar a ayudar en Ondi de ${e.nombre}`, texto: 'Te da permisos de administrador en esa empresa por 2 horas y abre Ondi en otra pestaña. Queda anotado también en su actividad.', boton: 'Entrar 2 horas',
         accion: 'Entró a ayudar en Ondi (2 horas)', app: 'ondi', o: e.id, correr: async () => { const r = await sb.rpc('ondi_super_soporte', { o: e.id, entrar: true }); if (r.error) return r; irOndi(e.id); }, recargar: ['ondi'] }); },
     'ir-ondi': () => irOndi(F.id),
     'sop-ondi-salir': () => { const e = empF();
       hacer({ titulo: 'Salir del modo soporte', texto: `Dejás de tener permisos de administrador en ${esc(e.nombre)}.`, boton: 'Salir', accion: 'Salió del modo soporte de Ondi', app: 'ondi', o: e.id, correr: () => sb.rpc('ondi_super_soporte', { o: e.id, entrar: false }), recargar: ['ondi'] }); },
     'ondi-activa': () => { const e = empF(), on = e.ondi.activo;
-      hacer({ titulo: on ? `Suspender Ondi de ${e.nombre}` : `Reactivar Ondi de ${e.nombre}`, texto: on ? 'La empresa y sus clientes dejan de usar Ondi hasta que la reactives. No se borra nada.' : 'Vuelve a andar todo como antes.', boton: on ? 'Suspender' : 'Reactivar', peligro: on,
+      hacer({ codigo: true, titulo: on ? `Suspender Ondi de ${e.nombre}` : `Reactivar Ondi de ${e.nombre}`, texto: on ? 'La empresa y sus clientes dejan de usar Ondi hasta que la reactives. No se borra nada.' : 'Vuelve a andar todo como antes.', boton: on ? 'Suspender' : 'Reactivar', peligro: on,
         accion: on ? 'Suspendió Ondi' : 'Reactivó Ondi', app: 'ondi', o: e.id, correr: () => sb.rpc('ondi_super_empresa', { o: e.id, nuevo_plan: null, activa: !on, nota: null }), recargar: ['ondi', 'empresas'] }); }
   };
+  // rescate (master-1912.sql): la base exige el código de hace menos de 5 minutos y lo anota ella misma
+  const nomE = o => S.E.find(x => x.id === o)?.nombre || (S.d.flujo?.sincro || []).find(x => x.org === o)?.empresa || 'la empresa';
+  const rescate = (dlg, correr, rec = ['flujo']) => hacer({ ...dlg, codigo: true, anotado: true, correr, recargar: rec });
+  Object.assign(ACC, {
+    reintentar: b => { const tipo = b.dataset.tipo, id = Number(b.dataset.id);
+      rescate({ titulo: tipo === 'buzon' ? 'Reintentar la nota de la Sincronía' : 'Reintentar el trabajo de Girvo', texto: 'Vuelve a la cola ahora, con los mismos datos. Si la causa sigue (por ejemplo, un WhatsApp desconectado), va a volver a fallar.', boton: 'Reintentar' },
+        () => sb.rpc('master_reintentar', { tipo, id })); },
+    'reintentar-todo': b => { const tipo = b.dataset.tipo;
+      rescate({ titulo: `Reintentar todo lo trancado ${tipo === 'buzon' ? 'de la Sincronía' : 'de Girvo'}`, texto: 'Todo lo que tiene error o quedó trancado en los últimos 7 días vuelve a la cola, de todas las empresas.', boton: 'Reintentar todo', peligro: true },
+        () => sb.rpc('master_reintentar_todo', { tipo, o: null })); },
+    freno: b => { const si = b.dataset.v === '1';
+      rescate({ titulo: si ? 'Frenar la Sincronía de todas las empresas' : 'Soltar el freno de la Sincronía', texto: si ? 'No se abre ni se anota nada en ninguna empresa hasta que lo sueltes. Lo que pase mientras tanto espera en el buzón y sale después.' : 'Todo lo que esperaba en el buzón sale ahora, empresa por empresa.', boton: si ? 'Frenar todo' : 'Soltar el freno', peligro: si },
+        () => sb.rpc('master_freno', { si })); },
+    sincro: b => { const o = b.dataset.o, activa = b.dataset.v === '1';
+      rescate({ titulo: `${activa ? 'Prender' : 'Pausar'} la Sincronía de ${nomE(o)}`, texto: activa ? 'Empieza a llevar lo que pase en sus apps (por ejemplo, el ticket automático de Ondi en Olumi) con los ajustes que tenga.' : 'Deja de llevar lo que pase entre sus apps. Sus ajustes no se pierden.', boton: activa ? 'Prender' : 'Pausar', peligro: !activa },
+        () => sb.rpc('master_sincro', { o, activa })); },
+    'sincro-quien': b => { const solo = b.dataset.v === '1';
+      rescate({ titulo: 'Quién prende la Sincronía', cambios: [['La prende', solo ? 'el dueño también' : 'solo Unity Tech', solo ? 'solo Unity Tech' : 'el dueño también']], texto: solo ? 'Mientras no exista el cobro, una empresa que la tiene apagada no la puede prender sola.' : 'Cualquier dueño la puede prender desde Ajustes de Ondi, aunque todavía no se cobre.', boton: 'Cambiar' },
+        () => sb.rpc('master_sincro_quien', { solo_unitytech: solo })); },
+    girvo: b => { const id = b.dataset.id, prender = b.dataset.v === '1', f = (S.d.flujo?.girvo?.flujos || []).find(x => x.id === id) || (F.linea?.data?.flujos || []).find(x => x.id === id);
+      rescate({ titulo: `${prender ? 'Prender' : 'Pausar'} el flujo «${f?.nombre || ''}»`, texto: prender ? 'Vuelve a correr con lo que le llegue desde ahora.' : `Deja de correr para ${esc(f?.empresa || nomE(F.id))} hasta que lo prendas. Lo que ya estaba en la cola espera.`, boton: prender ? 'Prender' : 'Pausar', peligro: !prender },
+        () => sb.rpc('master_girvo', { flujo: id, prender }), ['flujo', 'girvo']); },
+    'linea-dias': b => { F.dias = Number(b.dataset.v); cargarLinea(); },
+    'seguir-panel': () => { S.codigoEn = Date.now(); arrancar(); }
+  });
   function irOndi(id) { try { localStorage.setItem('ondi.ctx', 'org:' + id); } catch (_) {} window.open('/ondi/app/', '_blank', 'noopener'); }
   const FORMS = {
     olumi: f => guardarOlumi(empF(), formOlumi(f)),
     'ondi-plan': f => { const e = empF(), p = f.plan.value; if (p === e.ondi.plan) return aviso('Ya tiene ese plan.');
-      hacer({ titulo: `Cambiar el plan de Ondi de ${e.nombre}`, cambios: [['Plan', ver(e.ondi.plan, PLAN_ONDI), ver(p, PLAN_ONDI)]], boton: 'Cambiar plan', accion: 'Cambió el plan de Ondi', app: 'ondi', o: e.id, detalle: { plan: { de: e.ondi.plan, a: p } },
+      hacer({ codigo: true, titulo: `Cambiar el plan de Ondi de ${e.nombre}`, cambios: [['Plan', ver(e.ondi.plan, PLAN_ONDI), ver(p, PLAN_ONDI)]], boton: 'Cambiar plan', accion: 'Cambió el plan de Ondi', app: 'ondi', o: e.id, detalle: { plan: { de: e.ondi.plan, a: p } },
         correr: () => sb.rpc('ondi_super_empresa', { o: e.id, nuevo_plan: p, activa: null, nota: null }), recargar: ['ondi', 'empresas'] }); },
     'ondi-nota': f => { const e = empF(), n = f.nota.value.trim(); if (n === (e.ondi.notas || '')) return aviso('No cambiaste nada.');
       hacer({ titulo: 'Guardar la nota interna', texto: 'Solo la ve Unity Tech.', boton: 'Guardar', accion: 'Cambió la nota interna de Ondi', app: 'ondi', o: e.id, correr: () => sb.rpc('ondi_super_empresa', { o: e.id, nuevo_plan: null, activa: null, nota: n }), recargar: ['ondi'] }); },
@@ -502,10 +675,10 @@
         o: p?.org_id, correr: () => sb.rpc('ondi_super_responder', { p: Number(f.dataset.id), nuevo_estado: est, resp: r || null }), recargar: ['ondi'] }); },
     acceso: f => { const s = (S.d.ondi?.solicitudes || []).find(x => x.id === Number(f.dataset.id)), [o, sitio] = String(f.c.value).split('|'), c = (S.d.ondi?.clientes || []).find(x => x.org_id === o && x.id === sitio);
       if (!o) return aviso('Elegí el cliente.');
-      hacer({ titulo: 'Dar acceso a Ondi', cambios: [['Persona', '', s?.nombre || s?.email || ''], ['Cliente', '', `${c?.empresa || ''} · ${c?.name || ''}`], ['Permiso', '', PROL[f.r.value]]], boton: 'Dar acceso', accion: 'Dio acceso a Ondi', app: 'ondi', o, detalle: { email: s?.email, cliente: c?.name, permiso: f.r.value },
+      hacer({ codigo: true, titulo: 'Dar acceso a Ondi', cambios: [['Persona', '', s?.nombre || s?.email || ''], ['Cliente', '', `${c?.empresa || ''} · ${c?.name || ''}`], ['Permiso', '', PROL[f.r.value]]], boton: 'Dar acceso', accion: 'Dio acceso a Ondi', app: 'ondi', o, detalle: { email: s?.email, cliente: c?.name, permiso: f.r.value },
         correr: () => sb.rpc('ondi_super_asignar', { sol: Number(f.dataset.id), o, s: sitio, nuevo: f.r.value }), recargar: ['ondi'] }); },
     gracia: f => { const d = Math.round(Number(f.dias.value)); if (!(d >= 1 && d <= 120)) return aviso('Poné un número de días entre 1 y 120.'); if (d === S.gracia) return aviso('Ya son ' + d + ' días.');
-      hacer({ titulo: 'Cambiar los días de gracia', texto: `Vale para Olumi, Ondi y Kliva: cuántos días después de la fecha pagada se pasa a «solo mirar».${d <= 20 ? ' <b>Ojo: lo pedido es más de 20 días.</b>' : ''}`, cambios: [['Días de gracia', String(S.gracia), String(d)]], boton: 'Guardar', anotado: true,
+      hacer({ codigo: true, titulo: 'Cambiar los días de gracia', texto: `Vale para Olumi, Ondi y Kliva: cuántos días después de la fecha pagada se pasa a «solo mirar».${d <= 20 ? ' <b>Ojo: lo pedido es más de 20 días.</b>' : ''}`, cambios: [['Días de gracia', String(S.gracia), String(d)]], boton: 'Guardar', anotado: true,
         correr: () => sb.rpc('admin_set_gracia', { dias: d }), recargar: ['ajustes', 'gracia'] }); }
   };
 
@@ -517,7 +690,7 @@
     const q = sinTildes($('#cmd-q').value.trim()), hay = t => !q || sinTildes(t).includes(q), abrir = u => () => window.open(u, '_blank', 'noopener'), bajar = (v, id) => () => { location.hash = '#' + v; setTimeout(() => $('#' + id)?.scrollIntoView({ behavior: 'smooth' }), 80); };
     const emp = q ? S.E.filter(e => e.busca.includes(q)).slice(0, 8).map(e => ({ g: 'Empresas', t: e.nombre, s: e.apps.map(k => APPS[k][0]).join(' · '), i: 'empresas', f: () => { location.hash = `#${S.vista}/e/${encodeURIComponent(e.id)}`; } })) : [];
     const sec = VISTAS.filter(v => hay(v[1])).map(([k, n, i]) => ({ g: 'Secciones', t: n, i, f: () => { location.hash = '#' + k; } }));
-    const acc = [['Actualizar los datos', 'recargar', () => traerTodo()], ['Licencias de Kliva', 'llave', bajar('plataformas', 'licencias')], ['Errores en las apps', 'alerta', bajar('plataformas', 'errores')],
+    const acc = [['Actualizar los datos', 'recargar', () => traerTodo()], ['Frenar la Sincronía de todas las empresas', 'pausa', () => ACC.freno({ dataset: { v: '1' } })], ['Lo trancado o con error', 'pulso', () => { location.hash = '#flujo'; }], ['Licencias de Kliva', 'llave', bajar('plataformas', 'licencias')], ['Errores en las apps', 'alerta', bajar('plataformas', 'errores')],
       ['Abrir Girvo', 'afuera', abrir('/girvo/app/')], ['Abrir Olumi', 'afuera', abrir('/olumi/app/')], ['Abrir Ondi', 'afuera', abrir('/ondi/app/')], ['Salir', 'salir', () => ACC.salir()]]
       .filter(a => hay(a[0])).map(([t, i, f]) => ({ g: 'Acciones', t, i, f }));
     CMD = [...emp, ...sec, ...acc]; cmdI = 0; let g = '';
@@ -544,14 +717,14 @@
     n.innerHTML = VISTAS.map(([k, t, i]) => `<a href="#${k}"${S.vista === k ? ' aria-current="page"' : ''}>${ico(i)}<span>${t}</span>${k === 'reclamos' && nab ? `<em class="nb" aria-label="${nab} sin responder">${nab}</em>` : ''}</a>`).join('');
   }
   function pintarVivo() { const v = $('#vivo'); if (v) v.innerHTML = S.cargando ? '<i style="background:var(--warn)"></i>Actualizando…' : S.cuando ? `<i></i>Al día · ${hora(new Date(S.cuando).toISOString())}` : ''; }
-  const VISTA = { inicio: vInicio, empresas: vEmpresas, cobros: vCobros, reclamos: vReclamos, plataformas: vPlataformas, registro: vRegistro };
+  const VISTA = { inicio: vInicio, flujo: vFlujo, empresas: vEmpresas, cobros: vCobros, reclamos: vReclamos, plataformas: vPlataformas, registro: vRegistro };
   function pintar() {
     const m = $('#main'); if (!m) return;
     const a = document.activeElement, id = a && m.contains(a) && a.id, ini = id && a.selectionStart, fin = id && a.selectionEnd;
     m.innerHTML = VISTA[S.vista](); pintarNav(); pintarVivo();
     document.title = `${VISTAS.find(v => v[0] === S.vista)[1]} · Administración · Unity Tech`;
     if (id) { const b = document.getElementById(id); if (b) { b.focus(); try { b.setSelectionRange(ini, fin); } catch (_) {} } }
-    if (F.id && !$('#ficha .cuerpo')) pintarFicha();
+    if (F.id) { if (!$('#ficha .cuerpo')) pintarFicha(); cargarFicha(); }
   }
   function ruta() {
     const [, v, e] = location.hash.match(/^#(\w+)(?:\/e\/(.+))?$/) || [], nueva = VISTA[v] ? v : 'inicio', cambio = nueva !== S.vista;
@@ -560,38 +733,74 @@
   }
 
   // ── entrada: sesión, doble verificación y administrador ──
+  // modos: entrar (correo y contraseña) · codigo (el del teléfono) · activar (la cuenta no tiene doble verificación: solo se ofrece activarla) · no
+  const PUERTA = { entrar: ['Administración', 'Entrá con tu cuenta de Unity Tech, la misma de Olumi y Ondi. Solo para administradores de la plataforma.'],
+    codigo: ['Falta un paso', 'Escribí el código de 6 números que muestra la app de códigos de tu teléfono.'],
+    activar: ['Activá la doble verificación', 'El panel de administración no se abre solo con la contraseña: hace falta además el código de tu teléfono.'],
+    no: ['Administración', ''] };
   function puerta(msg = '', modo = 'entrar') {
-    document.body.className = ''; F.id = null; cerrarCmd();
-    const campos = modo === 'codigo' ? '<label class="campo">Código de la doble verificación<input name="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required placeholder="6 números del teléfono"></label>'
+    document.body.className = ''; F.id = null; cerrarCmd(); inact.fin(); S.modo = modo;
+    const campos = modo === 'codigo' ? '<label class="campo">Código del teléfono<input name="codigo" class="uts-codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required placeholder="000000"></label>'
+      : modo === 'activar' ? `<div id="mfa-alta" class="mfa-alta">${window.UTseg ? UTseg.mfaHtml({ obligatoria: true }) : ''}</div>`
       : modo === 'no' ? '' : '<label class="campo">Correo<input type="email" name="email" autocomplete="username" required></label><label class="campo">Contraseña<input type="password" name="password" autocomplete="current-password" required></label>';
-    $('#raiz').innerHTML = `<div class="puerta"><form id="entrar" data-modo="${modo}" novalidate><div class="marca">${SIMBOLO}${MARCA}</div>
-      <h1>${modo === 'codigo' ? 'Falta un paso' : 'Administración'}</h1><p>${modo === 'codigo' ? 'Tu cuenta tiene doble verificación. Escribí el código que muestra tu teléfono.' : 'Entrá con tu cuenta de Unity Tech, la misma de Olumi y Ondi. Solo para administradores de la plataforma.'}</p>
+    $('#raiz').innerHTML = `<div class="puerta"><form id="entrar" data-modo="${modo}" novalidate${modo === 'activar' ? ' class="ancha"' : ''}><div class="marca">${SIMBOLO}${MARCA}</div>
+      <h1>${PUERTA[modo][0]}</h1>${PUERTA[modo][1] ? `<p>${PUERTA[modo][1]}</p>` : ''}
       ${campos}<p class="err" role="alert">${esc(msg)}</p>
-      ${modo === 'no' ? '<button class="btn" type="button" data-a="otra">Entrar con otra cuenta</button>' : `<button class="btn pri" type="submit">${modo === 'codigo' ? 'Comprobar' : 'Entrar'}</button>`}
-      ${modo === 'codigo' ? '<button class="btn fantasma" type="button" data-a="otra">Entrar con otra cuenta</button>' : ''}</form></div>`;
-    $('#entrar input')?.focus();
+      ${modo === 'entrar' || modo === 'codigo' ? `<button class="btn pri" type="submit">${modo === 'codigo' ? 'Comprobar' : 'Entrar'}</button>` : ''}
+      ${modo === 'activar' ? '<button class="btn pri" type="button" data-a="seguir-panel" id="seguir" hidden>Entrar al panel</button>' : ''}
+      ${modo !== 'entrar' ? '<button class="btn fantasma" type="button" data-a="otra">Entrar con otra cuenta</button>' : ''}
+      <p class="sello">${ico('candado')}Cada entrada se avisa por correo con el equipo, la hora y la IP.</p></form></div>`;
+    pintarAlta(); (modo === 'activar' ? null : $('#entrar input'))?.focus();
   }
+  // mientras activa la doble verificación (seguridad.js): cuando ya quedó activa y guardó sus códigos de rescate, «Entrar al panel»
+  function pintarAlta() { const el = $('#mfa-alta'); if (!el || !window.UTseg) return; el.innerHTML = UTseg.mfaHtml({ obligatoria: true });
+    const s = $('#seguir'); if (s) s.hidden = !(UTseg.mfaActiva() && !UTseg.codigosAbiertos()); }
+  async function nivel() { const a = sb.auth.mfa; if (!a?.getAuthenticatorAssuranceLevel) return { actual: 'aal1', tiene: false };
+    try { const { data } = await a.getAuthenticatorAssuranceLevel(); return { actual: data?.currentLevel, tiene: data?.nextLevel === 'aal2' }; } catch (_) { return { actual: 'aal1', tiene: false }; } }
   async function arrancar() {
-    if (window.UTseg) UTseg.usar({ sb, app: 'el panel', toast: aviso });
+    if (window.UTseg) UTseg.usar({ sb, app: 'el panel', toast: aviso, pintar: pintarAlta, clases: { pri: 'btn pri', sec: 'btn', chico: 'btn chico', peligro: 'btn peligro', campo: 'campo', fondo: 'dlg-fondo', caja: 'dlg' } });
     let session = null; try { ({ data: { session } } = await sb.auth.getSession()); } catch (_) {}
-    if (!session) return puerta();
-    if (window.UTseg && !(await UTseg.mfaPaso())) return puerta('', 'codigo');
+    if (!session) return puerta(S.salio || '');
     const { data: admin, error } = await sb.rpc('is_platform_admin');
     if (error && vencida(error)) return puerta('Tu sesión venció. Entrá de nuevo.');
     if (error || !admin) return puerta(error ? 'No se pudo comprobar tu cuenta. Probá de nuevo en un momento.' : 'Tu cuenta no es de administración de Unity Tech.', 'no');
-    S.yo = session.user?.email || ''; S.vencida = false; S.cuando = 0; montar(); ruta(); traerTodo();
-    clearInterval(arrancar.t); arrancar.t = setInterval(() => { if (document.visibilityState === 'visible' && !$('.dlg-fondo') && document.body.classList.contains('dentro')) traerTodo(LIVIANAS); }, 60e3);
+    // la doble verificación es obligatoria: sin ella, solo se ofrece activarla; con ella, el código de esta sesión
+    const nv = await nivel();
+    if (!nv.tiene && nv.actual !== 'aal2') return puerta('', 'activar');
+    if (nv.actual !== 'aal2') return puerta('', 'codigo');
+    // «Entró al panel» con equipo, hora e IP, y el aviso por correo (master-1912.sql; la base lo hace igual si alguien la llama sin esta página)
+    const r = await sb.rpc('master_entrada'); S.falta.master = !!r.error && noExiste(r.error);
+    if (r.error && !S.falta.master) return puerta('No se pudo abrir el panel: ' + humano(r.error), 'no');
+    S.yo = session.user?.email || ''; S.vencida = false; S.cuando = 0; S.salio = ''; montar(); ruta(); traerTodo(); inact.empezar();
+    clearInterval(arrancar.t); arrancar.t = setInterval(() => { if (document.visibilityState === 'visible' && !$('.dlg-fondo') && document.body.classList.contains('dentro') && (S.vista === 'flujo' || ++arrancar.n % 4 === 0)) traerTodo(LIVIANAS); }, 15e3); arrancar.n = 0;
   }
   async function entrar(f) {
     const err = $('.err', f), b = $('[type=submit]', f); err.textContent = ''; b.disabled = true;
     try {
-      if (f.dataset.modo === 'codigo') { const m = await UTseg.mfaVerificar(f.codigo.value); if (m) throw new Error(m); }
+      if (f.dataset.modo === 'codigo') { const m = await UTseg.mfaVerificar(f.codigo.value); if (m) throw new Error(m); S.codigoEn = Date.now(); }
       else { if (!f.email.value || !f.password.value) throw new Error('Escribí tu correo y tu contraseña.');
         const { error } = await sb.auth.signInWithPassword({ email: f.email.value.trim(), password: f.password.value });
         if (error) throw new Error(/invalid/i.test(error.message || '') ? 'El correo o la contraseña no son correctos.' : /many|rate/i.test(error.message || '') ? 'Demasiados intentos. Esperá un minuto.' : 'No se pudo entrar. Probá de nuevo.'); }
       await arrancar();
     } catch (e) { err.textContent = e.message; b.disabled = false; }
   }
+  // salir solo de esta pestaña: la sesión de Olumi y Ondi (en otras pestañas o equipos) sigue
+  async function salir(msg = '') { clearInterval(arrancar.t); inact.fin(); S.d = {}; S.salio = msg; try { await sb.auth.signOut({ scope: 'local' }); } catch (_) {} try { sessionStorage.removeItem('ut-admin'); } catch (_) {} puerta(msg); }
+  // cierre a los 15 minutos sin uso: un minuto antes pregunta «¿Seguís ahí?» con la cuenta regresiva
+  const inact = (() => { const TOPE = 15 * MIN; let ult = Date.now(), t = 0, w = null;
+    const marca = () => { if (!w) ult = Date.now(); };
+    ['pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll'].forEach(e => addEventListener(e, marca, { capture: true, passive: true }));
+    const quitar = () => { w?.remove(); w = null; };
+    function mirar() { const resta = TOPE - (Date.now() - ult);
+      if (resta <= 0) { quitar(); return salir('Cerramos la sesión porque pasaron 15 minutos sin uso. Entrá de nuevo.'); }
+      if (resta > MIN) return quitar();
+      const seg = Math.ceil(resta / 1e3), txt = `${Math.floor(seg / 60)}:${String(seg % 60).padStart(2, '0')}`;
+      if (!w) { w = document.createElement('div'); w.className = 'dlg-fondo'; w.innerHTML = `<div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="inact-t"><h2 id="inact-t">¿Seguís ahí?</h2>
+          <p>Por seguridad, el panel se cierra a los 15 minutos sin uso. Se cierra en <b class="mono" id="inact-c">${txt}</b>.</p><div class="acciones"><button class="btn" data-i="0">Salir</button><button class="btn pri" data-i="1">Seguir</button></div></div>`;
+        w.addEventListener('click', ev => { const b = ev.target.closest('[data-i]'); if (!b) return; quitar(); if (b.dataset.i === '1') ult = Date.now(); else salir(); });
+        document.body.append(w); $('[data-i="1"]', w).focus(); }
+      else $('#inact-c', w).textContent = txt; }
+    return { empezar() { ult = Date.now(); clearInterval(t); t = setInterval(mirar, 1e3); }, fin() { clearInterval(t); quitar(); } }; })();
   function aviso(t) { const el = $('#aviso'); el.textContent = t; el.classList.add('on'); clearTimeout(aviso.t); aviso.t = setTimeout(() => el.classList.remove('on'), 3800); }
 
   // ── eventos ──
@@ -616,6 +825,6 @@
     if (k === '/' && dentro && !$('.dlg-fondo') && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '')) { ev.preventDefault(); abrirCmd(); }
   });
   addEventListener('hashchange', () => { if (document.body.classList.contains('dentro')) ruta(); });
-  sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT' && document.body.classList.contains('dentro')) puerta(); });
+  sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT' && document.body.classList.contains('dentro')) salir('Tu sesión se cerró. Entrá de nuevo.'); });
   arrancar();
 })();

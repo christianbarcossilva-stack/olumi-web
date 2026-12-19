@@ -4,14 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Administración · Unity Tech</title>
-<!-- Panel de administración de Unity Tech (19/12/2026). Interno: solo administradores de plataforma (is_platform_admin) con la sesión de la base propia,
-     la misma de Olumi y Ondi. Sin esa sesión no se pide ningún dato. Lo arma admin.js; los datos salen de las funciones admin_* de la base. -->
+<!-- Panel master de Unity Tech (19/12/2026). nginx solo sirve esta carpeta a un equipo habilitado con «ut admin-equipo» (si no: 404).
+     Adentro: cuenta de administrador (is_platform_admin) + doble verificación obligatoria, sesión propia de la pestaña que se cierra a los 15 minutos
+     sin uso, el código otra vez para lo peligroso y un aviso por correo de cada entrada. Sin sesión no se pide ningún dato. Lo arma admin.js. -->
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#131416">
 <link rel="icon" href="/inicio/marca.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/inicio/icono-180.png">
 <link rel="preload" href="/letras/funnel-display.woff2?v=1" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/admin/admin.css?v=1">
+<link rel="stylesheet" href="/admin/admin.css?v=2">
 <script>try { var t = localStorage.getItem('admin.tema'); if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t; } catch (e) {}</script>
 </head>
 <body>
@@ -25,6 +26,6 @@
 <script src="/olumi/app/vendor/supabase.js"></script>
 <script src="/tema.js?v=2"></script>
 <script src="/seguridad.js?v=1"></script>
-<script src="/admin/admin.js?v=1"></script>
+<script src="/admin/admin.js?v=2"></script>
 </body>
 </html>
