@@ -251,3 +251,40 @@ func TestEscucharPermiso(t *testing.T) {
 		t.Errorf("%s: error sin explicar: %v", runtime.GOOS, err)
 	}
 }
+
+// contra net-snmp de verdad (en el runner de Linux de GitHub, con snmpd instalado ahí): v2c y v3 SHA/AES y SHA-256/AES
+func TestSnmpdReal(t *testing.T) {
+	if os.Getenv("ONDI_SNMPD") == "" {
+		t.Skip("ONDI_SNMPD=1 con snmpd en 127.0.0.1 (lo arma el workflow)")
+	}
+	for _, cfg := range []SNMPCfg{{Version: "2c", Comunidad: "ondi-ci"}, {Version: "1", Comunidad: "ondi-ci"},
+		{Version: "3", Usuario: "ondi", Auth: "SHA", AuthClave: "clave-auth-1", Priv: "AES", PrivClave: "clave-priv-1"},
+		{Version: "3", Usuario: "ondi256", Auth: "SHA256", AuthClave: "clave-auth-256", Priv: "AES", PrivClave: "clave-priv-256"},
+		{Version: "3", Usuario: "ondimd5", Auth: "MD5", AuthClave: "clave-auth-md5", Priv: "DES", PrivClave: "clave-priv-des"}} {
+		nom := cfg.Version + " " + cfg.Usuario + " " + cfg.Auth + " " + cfg.Priv
+		d, err := leerDispositivo("127.0.0.1", cfg, false)
+		if err != nil {
+			t.Errorf("%s: %v", nom, err)
+			continue
+		}
+		if !strings.Contains(d.Descr, "Linux") || d.Marca == "" {
+			t.Errorf("%s: %+v", nom, d)
+		}
+		a, _ := nuevoAgente("127.0.0.1", cfg)
+		n := 0
+		a.recorrer("1.3.6.1.2.1.2.2.1.2", 1000, func(vb) { n++ })
+		var arp, redes int
+		dd := &Dispositivo{Rol: "router"}
+		leerTodo(a, dd)
+		arp, redes = dd.ARP, len(dd.Redes)
+		a.cerrar()
+		t.Logf("%s: %s · %d interfaces · %d redes · %d en la ARP", nom, d.Nombre, n, redes, arp)
+		if n < 2 {
+			t.Errorf("%s: interfaces %d", nom, n)
+		}
+	}
+	_, err := leerDispositivo("127.0.0.1", SNMPCfg{Version: "3", Usuario: "ondi", Auth: "SHA", AuthClave: "otra-clave-x", Priv: "AES", PrivClave: "clave-priv-1"}, false)
+	if err == nil || !strings.Contains(err.Error(), "autenticación") {
+		t.Errorf("clave mal: %v", err)
+	}
+}

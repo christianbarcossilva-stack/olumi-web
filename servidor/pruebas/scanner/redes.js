@@ -14,6 +14,7 @@ const SC = path.join(__dirname, '../../../ondi/scanner'), BIN = os.tmpdir() + '/
   await new Promise(r => fa.stdout.once('data', r));
   const pr = spawn(BIN, ['--sin-avisos'], { env: { ...process.env, HOME: home, XDG_CONFIG_HOME: home + '/.config' } });
   const lin = await new Promise(r => pr.stdout.once('data', d => r(String(d)))); if (!/127\.0\.0\.1:47800\//.test(lin)) throw new Error('el puerto 47800 está ocupado por otro Ondi Scanner: ' + lin);
+  process.on('exit', () => { try { pr.kill(); fa.kill('SIGINT'); } catch (e) {} });   // el 47800 queda libre aunque algo falle
   const b = await chromium.launch(), errs = [];
   const nueva = async (w, h, tema) => { const ctx = await b.newContext({ viewport: { width: w, height: h }, colorScheme: tema, permissions: ['clipboard-read', 'clipboard-write'] }); const p = await ctx.newPage();
     p.on('pageerror', e => errs.push(`${w} ${tema}: ${e.message}`)); p.on('console', m => { if (m.type() === 'error') errs.push(`${w} ${tema}: ${m.text()}`); }); await p.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort()); await p.goto('http://127.0.0.1:47800/'); await p.waitForTimeout(700); return p; };

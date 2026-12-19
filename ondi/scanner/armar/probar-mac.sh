@@ -19,7 +19,8 @@ for w in l {
 SW
 swiftc -O "$T/ventanas.swift" -o "$T/ventanas" 2>/dev/null || falla "no compiló el lector de ventanas"
 puerto() { curl -s -o /dev/null -w '%{http_code}' --max-time 2 "http://127.0.0.1:47800$1"; }
-for z in descargas/OndiScanner-Mac.zip descargas/OndiCamaras-Mac.zip descargas/OndiWifi-Mac.zip; do
+for b in ${PUERTAS:-OndiScanner OndiCamaras OndiWifi}; do   # DESC=descargas/prueba PUERTAS=OndiScanner: la versión de prueba
+  z="${DESC:-descargas}/$b-Mac.zip"
   b=$(basename "$z" -Mac.zip)
   echo "== $b"
   rm -rf "$T/app"; mkdir -p "$T/app"; ditto -x -k "$z" "$T/app"

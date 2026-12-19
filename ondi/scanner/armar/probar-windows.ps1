@@ -2,7 +2,7 @@
 # propia ventana con WebView2 (con su nombre y su ícono, sin Edge ni el navegador), que el motor conteste y que al cerrar
 # la ventana se cierre el programa. Deja una captura de cada uno en la carpeta que se le pasa.
 # Uso: pwsh ondi/scanner/armar/probar-windows.ps1 <carpeta de capturas>
-param([string]$Sal)
+param([string]$Sal, [string]$Desc = 'descargas', [string[]]$Puertas = @('OndiScanner', 'OndiCamaras', 'OndiWifi'))   # la de prueba: -Desc descargas/prueba -Puertas OndiScanner
 $ErrorActionPreference = 'Stop'
 New-Item -ItemType Directory -Force $Sal | Out-Null
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
@@ -13,10 +13,10 @@ function Puerto { try { (Invoke-WebRequest http://127.0.0.1:47800/ -UseBasicPars
 $k = 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\ClientState\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}'
 Write-Host ("WebView2 instalado: " + (Get-ItemProperty $k -ErrorAction SilentlyContinue).EBWebView)
 $edgeAntes = @(Get-Process msedge -ErrorAction SilentlyContinue).Count
-foreach ($p in 'OndiScanner', 'OndiCamaras', 'OndiWifi') {
+foreach ($p in $Puertas) {
   Write-Host "== $p"
   $exe = Join-Path $env:RUNNER_TEMP "$p.exe"
-  Copy-Item "ondi/scanner/descargas/$p.exe" $exe -Force
+  Copy-Item "ondi/scanner/$Desc/$p.exe" $exe -Force
   $pr = Start-Process $exe -PassThru
   $ok = $false
   for ($i = 0; $i -lt 60; $i++) { if ((Puerto) -eq 200) { $ok = $true; break }; Start-Sleep -Milliseconds 500 }

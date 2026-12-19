@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es-UY">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Ondi Scanner 1.6 · versión de prueba</title>
+<link rel="icon" href="../../../herr/escaneo/icono.svg" type="image/svg+xml">
+<style>
+:root{--bg:#F4F5F2;--panel:#fff;--ink:#14171A;--muted:#59626A;--line:#D9DDE1;--acc:#0B5FFF;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#111214;--panel:#191C20;--ink:#EEF1F3;--muted:#97A1A9;--line:#2B3036;--acc:#2E6AEF}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,"Segoe UI",system-ui,sans-serif}
+.hilos{height:4px;background:linear-gradient(90deg,#0B5FFF 0 8.33%,#FF7A1A 0 16.66%,#18A957 0 25%,#8A5A3C 0 33.33%,#8D979F 0 41.66%,#F4F5F2 0 50%,#E5383B 0 58.33%,#2B3036 0 66.66%,#F7C600 0 75%,#7A4FE0 0 83.33%,#F58FB6 0 91.66%,#19C6C1 0)}
+main{max-width:760px;margin:0 auto;padding:40px 20px 60px}h1{font-size:28px;margin:0 0 4px;letter-spacing:-.01em}.et{display:inline-block;font:700 11px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;color:#8A5D00;background:rgba(247,198,0,.22);border-radius:4px;padding:2px 7px;margin-bottom:12px}
+p{color:var(--muted);margin:6px 0 18px}.bajar{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:22px 0}
+a.b{display:flex;flex-direction:column;gap:2px;padding:14px 16px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);text-decoration:none}a.b:hover{border-color:var(--acc)}a.b b{font-size:16px}a.b span{color:var(--muted);font-size:13px}
+a.b.pri{background:var(--acc);border-color:var(--acc);color:#fff}a.b.pri span{color:rgba(255,255,255,.85)}
+ul{padding-left:20px;color:var(--muted)}li{margin:4px 0}li b{color:var(--ink)}pre{font:12px ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-all;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px;color:var(--muted)}
+</style>
+</head>
+<body><div class="hilos"></div>
+<main>
+<span class="et">Versión de prueba · no es la publicada</span>
+<h1>Ondi Scanner 1.6 · Redes y VLAN</h1>
+<p>Para probar antes de publicar. La 1.5.0 que baja la gente sigue igual en la página de Ondi Scanner.</p>
+<div class="bajar">
+<a class="b pri" id="win" href="OndiScanner.exe" download><b>Windows</b><span>OndiScanner.exe · 16 MB</span></a>
+<a class="b" id="mac" href="OndiScanner-Mac.zip" download><b>Mac</b><span>Apple e Intel · 17 MB</span></a>
+<a class="b" href="OndiScanner-Linux.tar.gz" download><b>Linux</b><span>x86 · 8 MB</span></a>
+<a class="b" href="OndiScanner-Linux-ARM.tar.gz" download><b>Linux ARM</b><span>Raspberry Pi y similares · 8 MB</span></a>
+</div>
+<ul>
+<li><b>Switches y VLAN:</b> con la comunidad SNMP (o el usuario v3) lee los switches y el router: en qué VLAN y en qué boca está cada equipo, el frente de cada switch, el PoE y las otras redes para escanear. Solo lee, nunca cambia nada.</li>
+<li><b>¿En qué boca estoy?:</b> escucha el aviso del switch (LLDP/CDP). En Windows no se puede sin instalar nada: alcanza con SNMP.</li>
+<li><b>Equipos que se ven:</b> vistas Lista, Tarjetas y Red, con el dibujo de cada equipo, su marca, el ícono de su página y sus servicios.</li>
+</ul>
+<p>Huellas SHA-256 para comprobar los archivos:</p>
+<pre>9571a5121a8e8b1f8ec42234f40c7a27f870aa18d746e9d5be51715ad342b056  OndiScanner.exe
+d3e92bd64a19b207ca2102753b3a046e129d9991808e38c23dbceb00dde318de  OndiScanner-Mac.zip
+a8884b937fd08d2b4a4bfe9ea35174b7a615a33200fc39b24092600afaeaa280  OndiScanner-Linux-ARM.tar.gz
+43eed00c6e726dcef23d4d4ab42ae91ae6039afcd23641e8bdd14d5bdd049594  OndiScanner-Linux.tar.gz</pre>
+</main>
+<script>/* el botón principal es el de este sistema */ if (/Mac/.test(navigator.platform || navigator.userAgent)) { document.getElementById('mac').classList.add('pri'); document.getElementById('win').classList.remove('pri'); document.querySelector('.bajar').prepend(document.getElementById('mac')); }</script>
+</body>
+</html>

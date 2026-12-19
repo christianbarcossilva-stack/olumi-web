@@ -5,7 +5,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 SAL="$1"; mkdir -p "$SAL"; T="$(mktemp -d)"
-tar xzf descargas/OndiScanner-Linux.tar.gz -C "$T"
+tar xzf "${DESC:-descargas}/OndiScanner-Linux.tar.gz" -C "$T"   # DESC=descargas/prueba prueba la versión de prueba
 # Chrome recién instalado en el runner: sin la pantalla de bienvenida (en una compu de verdad ya se abrió alguna vez)
 mkdir -p "$HOME/.config/google-chrome" && touch "$HOME/.config/google-chrome/First Run"
 "$T/OndiScanner/OndiScanner" & P=$!

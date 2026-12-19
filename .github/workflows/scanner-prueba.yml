@@ -1,0 +1,106 @@
+# Ondi Scanner · versión de prueba (ondi/scanner/descargas/prueba): se prueba de verdad en Mac (Apple e Intel), Windows y
+# Linux sin tocar la publicada. Además corre las pruebas de Go en cada sistema: SNMP y su v3 contra net-snmp de verdad
+# (Linux), la clave guardada con DPAPI (Windows) y escuchar al switch con y sin permiso (BPF en la Mac, AF_PACKET en Linux).
+# En las ramas de prueba sube las capturas y lo que dijeron las pruebas a ondi/scanner/pruebas-prueba/ para mirarlas.
+# No publica nada.
+name: Ondi Scanner · versión de prueba
+on:
+  workflow_dispatch:
+  push:
+    branches: ['eq-*']
+    paths: ['ondi/scanner/descargas/prueba/**', 'ondi/scanner/src/**', '.github/workflows/scanner-prueba.yml']
+permissions:
+  contents: write
+concurrency:
+  group: scanner-prueba-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: '1.22.x' }
+      - name: net-snmp de verdad (v2c y v3 con SHA/AES, SHA-256/AES y MD5/DES), xvfb y cryptography para el switch falso
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq snmpd xvfb imagemagick >/dev/null
+          pip install -q cryptography
+          sudo systemctl stop snmpd
+          sudo net-snmp-create-v3-user -ro -A clave-auth-1 -a SHA -X clave-priv-1 -x AES ondi
+          sudo net-snmp-create-v3-user -ro -A clave-auth-256 -a SHA-256 -X clave-priv-256 -x AES ondi256
+          sudo net-snmp-create-v3-user -ro -A clave-auth-md5 -a MD5 -X clave-priv-des -x DES ondimd5
+          echo "rocommunity ondi-ci 127.0.0.1" | sudo tee -a /etc/snmp/snmpd.conf >/dev/null
+          echo "rouser ondi256" | sudo tee -a /etc/snmp/snmpd.conf >/dev/null
+          echo "rouser ondimd5" | sudo tee -a /etc/snmp/snmpd.conf >/dev/null
+          sudo systemctl start snmpd && sleep 2 && snmpget -v2c -c ondi-ci 127.0.0.1 1.3.6.1.2.1.1.1.0 || true
+      - name: Pruebas de Go (SNMP, la red falsa, net-snmp, cofre, LLDP/CDP)
+        run: |
+          mkdir -p "$RUNNER_TEMP/capturas"
+          cd ondi/scanner/src
+          ONDI_SNMPD=1 go test -v -count=1 . 2>&1 | tee "$RUNNER_TEMP/capturas/go-test-linux.txt"
+          go test -c -o "$RUNNER_TEMP/t" . && sudo "$RUNNER_TEMP/t" -test.run TestEscucharPermiso -test.v 2>&1 | tee -a "$RUNNER_TEMP/capturas/go-test-linux.txt"
+          ! grep -q "^--- FAIL" "$RUNNER_TEMP/capturas/go-test-linux.txt" && grep -q "^ok" "$RUNNER_TEMP/capturas/go-test-linux.txt"
+      - name: Abrir el programa de prueba con Chrome en modo app y cerrarlo
+        run: DESC=descargas/prueba xvfb-run -a -s "-screen 0 1440x900x24" bash ondi/scanner/armar/probar-linux.sh "$RUNNER_TEMP/capturas"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: prueba-linux, path: '${{ runner.temp }}/capturas', retention-days: 7 }
+  mac:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-latest, macos-15-intel]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: '1.22.x' }
+      - name: Pruebas de Go (y escuchar al switch sin permiso y con permiso de administrador)
+        run: |
+          mkdir -p "$RUNNER_TEMP/capturas"; O="$RUNNER_TEMP/capturas/go-test-mac-$(uname -m).txt"
+          cd ondi/scanner/src
+          go test -v -count=1 . 2>&1 | tee "$O"
+          go test -c -o "$RUNNER_TEMP/t" . && sudo "$RUNNER_TEMP/t" -test.run TestEscucharPermiso -test.v 2>&1 | tee -a "$O"
+          ! grep -q "^--- FAIL" "$O" && grep -q "^ok" "$O"
+      - name: Abrir la app de prueba, ver su ventana y cerrarla
+        run: DESC=descargas/prueba PUERTAS=OndiScanner bash ondi/scanner/armar/probar-mac.sh "$RUNNER_TEMP/capturas"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'prueba-${{ matrix.runner }}', path: '${{ runner.temp }}/capturas', retention-days: 7 }
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: '1.22.x' }
+      - name: Pruebas de Go (la clave guardada con DPAPI y el aviso de que en Windows no se puede escuchar)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\capturas" | Out-Null
+          cd ondi/scanner/src
+          go test -v -count=1 . 2>&1 | Tee-Object "$env:RUNNER_TEMP\capturas\go-test-windows.txt"
+          $t = "$env:RUNNER_TEMP\capturas\go-test-windows.txt"
+          if ((Select-String -Path $t -Pattern '^--- FAIL') -or -not (Select-String -Path $t -Pattern '^ok')) { exit 1 }
+      - name: Abrir el programa de prueba, ver su ventana y cerrarlo
+        shell: pwsh
+        run: ./ondi/scanner/armar/probar-windows.ps1 -Sal "$env:RUNNER_TEMP\capturas" -Desc descargas/prueba -Puertas OndiScanner
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: prueba-windows, path: '${{ runner.temp }}/capturas', retention-days: 7 }
+  capturas:
+    needs: [linux, mac, windows]
+    if: always() && github.ref != 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: '${{ runner.temp }}/capturas', merge-multiple: true }
+      - name: Subir las capturas y lo que dijeron las pruebas a la rama de prueba
+        run: |
+          set -eu
+          D=ondi/scanner/pruebas-prueba; mkdir -p "$D"
+          cp "$RUNNER_TEMP"/capturas/*.png "$RUNNER_TEMP"/capturas/*.txt "$D"/ 2>/dev/null || { echo "sin capturas"; exit 0; }
+          git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$D" && git commit -q -m "Ondi Scanner (prueba): capturas y pruebas de la versión de prueba en Mac, Windows y Linux (rama de prueba)" || exit 0
+          for i in 1 2 3 4 5; do git pull -q --rebase origin "$GITHUB_REF_NAME" && git push -q origin "HEAD:$GITHUB_REF_NAME" && exit 0; sleep 7; done
+          exit 1
