@@ -55,6 +55,7 @@ func idiomaDe(loc string) string {
 	return "en"
 }
 
+// el idioma del sistema ("" si no se sabe: entonces la bienvenida marca español y no dice que es el de la compu)
 func idiomaSistema() string {
 	if l := idiomaDe(idiomaSO()); l != "" {
 		return l
@@ -64,7 +65,7 @@ func idiomaSistema() string {
 			return l
 		}
 	}
-	return "es"
+	return ""
 }
 
 var idiomaMu sync.Mutex
@@ -84,7 +85,10 @@ func idiomaActual() string {
 	if l := idiomaElegido(); l != "" {
 		return l
 	}
-	return sistemaUna()
+	if l := sistemaUna(); l != "" {
+		return l
+	}
+	return "es" // por defecto, español (Christian 18/12)
 }
 
 func dicCrudo(l string) []byte {
