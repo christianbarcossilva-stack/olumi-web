@@ -12,6 +12,10 @@ Desde el 9/12/2026 la base es propia (`unitytech.uy/base`, en el servidor de Uni
 - **Pendiente de aplicar (19/12/2026):** `admin-1912.sql`, para el panel de administración (`unitytech.uy/admin/`): registro de quién hizo qué,
   lista única de empresas de Olumi, Ondi y Kliva, cobros de todas juntas y los días de gracia editables (los deja en 21, lo pedido: más de 20).
   El panel anda sin esto y dice «falta activar». Se prueba sin la base de verdad con `bash servidor/pruebas/admin/probar-sql.sh`.
+- **Pendiente de aplicar (19/12/2026):** `sincro-1912.sql`, la Sincronía (paso 1): el buzón común de las apps (`ut_eventos`), el contador de
+  tickets sin números repetidos (sigue desde el más alto que haya, Odoo incluido), el ticket automático de Ondi a la hora de caído y «Tus apps».
+  Las betas andan sin esto y dicen «falta activar». Se prueba sin la base de verdad con `bash servidor/pruebas/sincro/probar-sql.sh`.
+  Después de aplicarlo hay que reinstalar Girvo (el cartero está en `servidor/automatizacion/sincro.mjs`).
 - **Las funciones del servidor ya no están acá.** Viven en `servidor/propio/base/funciones/<nombre>/index.ts` y se instalan con
   `bash /srv/unitytech/base/funciones.sh`. Las copias `.ts` que había en esta carpeta eran más viejas que lo publicado y se
   borraron el 12/12 para que nadie arregle una función en el lugar equivocado (quedan en la historia de git).
