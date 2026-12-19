@@ -1,9 +1,9 @@
 /* Ondi Cámaras · el proyecto: qué se guarda, deshacer y rehacer, la lista de proyectos (en el navegador) y el archivo .ondicam.
    Todo en metros. El plano: x hacia la derecha, y hacia abajo; rumbo en grados desde +x hacia +y (sentido de las agujas). */
-import { CATALOGO, GENERICA, modelo } from './catalogo.js?v=5';
-import { lente, datosLente, datosGenerica, RAD, pose, pixel } from './optica.js?v=5';
-import { bordes, tapado } from './cobertura.js?v=5';
-import { grabacionVacia } from './grabacion.js?v=5';
+import { CATALOGO, GENERICA, modelo, PROPIOS, sumarPropio } from './catalogo.js?v=6';
+import { lente, datosLente, datosGenerica, RAD, pose, pixel } from './optica.js?v=6';
+import { bordes, tapado } from './cobertura.js?v=6';
+import { grabacionVacia } from './grabacion.js?v=6';
 
 export const nid = p => p + Math.random().toString(36).slice(2, 9);
 export const COLORES = ['#0B5FFF', '#FF7A1A', '#18A957', '#7A4FE0', '#E5383B', '#19C6C1', '#F58FB6', '#8A5A3C', '#F7C600', '#3B4148'];
@@ -27,16 +27,18 @@ export function proyectoVacio(nombre = 'Proyecto sin nombre', ancho = 40, alto =
   const t = Date.now();
   return { formato: 'ondicam', v: 1, id: nid('p'), nombre, creado: t, actualizado: t,
     plano: { ancho, alto, fondo: null, lugar: 'exterior', piso: 'hormigon', grilla: true },
-    analisis: 1.6, momento: 'dia', camaras: [], paredes: [], obstaculos: [], personas: [], vehiculos: [], zonas: [], rack: null, grab: grabacionVacia(),
+    analisis: 1.6, momento: 'dia', camaras: [], paredes: [], obstaculos: [], personas: [], vehiculos: [], zonas: [], rack: null, grab: grabacionVacia(), bom: { extra: [], ocultos: [] },
     cliente: '', autor: '', sig: { cam: 1, per: 1, veh: 1, zona: 1 } };
 }
 // lo que se sumó después (zonas, rack, grabación, cliente) a un proyecto viejo, sin tocar lo que ya tenía
 export function normalizar(P) {
+  if (Array.isArray(P.mios)) for (const M of P.mios) sumarPropio(M, false);   // los modelos propios que trae el proyecto (de otra compu)
   const V = proyectoVacio(); for (const k of ['camaras', 'paredes', 'obstaculos', 'personas', 'vehiculos', 'zonas']) if (!Array.isArray(P[k])) P[k] = [];
   P.plano = Object.assign(V.plano, P.plano || {}); P.sig = Object.assign(V.sig, P.sig || {}); if (typeof P.analisis !== 'number') P.analisis = 1.6;
   P.grab = Object.assign(grabacionVacia(), P.grab || {}); P.grab.consumos = Object.assign({}, P.grab.consumos); P.grab.bitrates = Object.assign({}, P.grab.bitrates);
   if (P.rack && !(isFinite(P.rack.x) && isFinite(P.rack.y))) P.rack = null; if (P.rack) P.rack.id = 'rack'; if (P.rack === undefined) P.rack = null;
   if (typeof P.cliente !== 'string') P.cliente = ''; if (typeof P.autor !== 'string') P.autor = '';
+  if (!P.bom || typeof P.bom !== 'object') P.bom = {}; if (!Array.isArray(P.bom.extra)) P.bom.extra = []; if (!Array.isArray(P.bom.ocultos)) P.bom.ocultos = [];
   for (const z of P.zonas) { if (!(z.nivel >= 0 && z.nivel <= 3)) z.nivel = 0; if (!(z.alto >= 0)) z.alto = P.analisis; if (!z.rot) z.rot = 0; }
   for (const c of P.camaras) { if (!c.gen && !modelo(c.modelo)) { c.modelo = CATALOGO[0].id; c.f = CATALOGO[0].lentes[0].f; } }
   return P;
@@ -146,8 +148,22 @@ export const leer = id => tx('readonly', s => req(s.get(id)));
 export const borrar = id => tx('readwrite', s => req(s.delete(id)));
 export const lista = () => tx('readonly', s => req(s.getAll())).then(a => a.map(x => ({ id: x.id, nombre: x.nombre, actualizado: x.actualizado, mini: x.mini, cams: (x.datos.camaras || []).length })).sort((a, b) => b.actualizado - a.actualizado));
 
+// los modelos propios que usa el proyecto viajan con él (así se abre igual en otra compu o en Ondi)
+export function conModelos(P) { const usados = new Set(P.camaras.filter(c => !c.gen).map(c => c.modelo)); P.mios = PROPIOS.filter(M => usados.has(M.id)).map(M => ({ ...M })); if (!P.mios.length) delete P.mios; return P; }
+
+/* ---------- el mosaico (la pantalla del grabador): cuántas columnas y todas las fotos en una imagen ---------- */
+export const columnasMosaico = n => n <= 1 ? 1 : n <= 4 ? 2 : n <= 9 ? 3 : n <= 16 ? 4 : 5;
+// el mosaico en una sola imagen, como la pantalla de un grabador (fondo negro, separaciones finas)
+export function imagenMosaico(fotos, ancho = 1920) {
+  const L = fotos.filter(Boolean), col = columnasMosaico(L.length), w = Math.floor((ancho - (col + 1) * 4) / col), h = Math.round(w * 9 / 16), fil = Math.ceil(L.length / col);
+  const cv = document.createElement('canvas'); cv.width = ancho; cv.height = fil * h + (fil + 1) * 4; const g = cv.getContext('2d'); g.fillStyle = '#050607'; g.fillRect(0, 0, cv.width, cv.height);
+  L.forEach((r, i) => { const x = 4 + (i % col) * (w + 4), y = 4 + Math.floor(i / col) * (h + 4), s = Math.min(w / r.imagen.width, h / r.imagen.height), iw = r.imagen.width * s, ih = r.imagen.height * s; g.drawImage(r.imagen, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih); });
+  return cv;
+}
+
+
 /* ---------- el archivo .ondicam (JSON) ---------- */
-export function exportar(P, imagen) { return JSON.stringify({ formato: 'ondicam', v: 1, programa: 'Ondi Cámaras', exportado: new Date().toISOString(), proyecto: P, imagen: imagen || null }); }
+export function exportar(P, imagen) { conModelos(P); return JSON.stringify({ formato: 'ondicam', v: 1, programa: 'Ondi Cámaras', exportado: new Date().toISOString(), proyecto: P, imagen: imagen || null }); }
 export function importar(texto) {
   let o; try { o = typeof texto === 'string' ? JSON.parse(texto) : JSON.parse(JSON.stringify(texto)); } catch (e) { throw new Error('El archivo no es un proyecto de Ondi Cámaras (no se pudo leer).'); }
   const P = o && (o.proyecto || o);

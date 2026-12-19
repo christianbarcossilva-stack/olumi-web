@@ -6,7 +6,7 @@
      a partir de cierta distancia (sombra de largo finito); una más alta que la cámara tapa todo lo que queda detrás,
    - de noche, hasta dónde llega la luz de la cámara.
    Resultado: tramos [r0, r1, nivel] por rayo (nivel 0 = Identificar … 3 = Detectar) y la zona ciega bajo la cámara. */
-import { DORI, aCamara, pose as poseDe, ppmEn, RAD } from './optica.js?v=5';
+import { DORI, aCamara, pose as poseDe, ppmEn, RAD } from './optica.js?v=6';
 
 const TAU = Math.PI * 2;
 const norm = a => ((a % TAU) + TAU) % TAU;

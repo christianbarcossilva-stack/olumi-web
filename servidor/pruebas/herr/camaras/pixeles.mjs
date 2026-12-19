@@ -4,14 +4,15 @@
 // Las cuentas dicen: píxeles = 0,386 m × densidad en ese punto (px/m). Tolerancia: 3 % + 1 píxel (borde, ruido y desenfoque).
 // También prueba una lente gran angular con la patente en el borde de la imagen, donde la lente deforma.
 import { createRequire } from 'module'; import http from 'http'; import fs from 'fs'; import path from 'path'; import os from 'os';
+const HERR = process.env.HERR || 'herr';   // HERR=herr-beta prueba la versión en prueba
 const require = createRequire(import.meta.url), { chromium } = require('playwright');
 const RAIZ = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../../../..'), CAPS = path.resolve(process.argv[2] || path.join(os.tmpdir(), 'ondi-camaras-capturas')); fs.mkdirSync(CAPS, { recursive: true });
 const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.glb': 'model/gltf-binary' };
 const srv = http.createServer((q, r) => { let f = decodeURIComponent(q.url.split('?')[0]); if (f.endsWith('/')) f += 'index.html'; const p = path.join(RAIZ, f); if (!p.startsWith(RAIZ) || !fs.existsSync(p)) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': TIPOS[path.extname(p)] || 'application/octet-stream' }); fs.createReadStream(p).pipe(r); });
 await new Promise(ok => srv.listen(0, '127.0.0.1', ok));
 const b = await chromium.launch({ executablePath: fs.existsSync('/usr/bin/google-chrome') ? '/usr/bin/google-chrome' : undefined, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-const p = await (await b.newContext({ viewport: { width: 1280, height: 800 } })).newPage(); p.on('pageerror', e => console.log('pageerror', e.message));
-await p.goto(`http://127.0.0.1:${srv.address().port}/ondi/herr/camaras/`); await p.waitForFunction(() => window.__camaras && window.__camaras.P);
+const p = await (await b.newContext({ locale: 'es-UY', viewport: { width: 1280, height: 800 } })).newPage(); p.on('pageerror', e => console.log('pageerror', e.message));
+await p.goto(`http://127.0.0.1:${srv.address().port}/ondi/${HERR}/camaras/`); await p.waitForFunction(() => window.__camaras && window.__camaras.P);
 let fallas = 0;
 const casos = [['hik-2043g2-i', 4, 6, 0], ['hik-2043g2-i', 4, 12, 0], ['hik-2043g2-i', 4, 24, 0], ['dahua-hfw2441s-s', 2.8, 8, 0], ['dahua-hfw2441s-s', 2.8, 8, 38]];
 console.log('\nAncho de la parte blanca de la patente en la imagen (píxeles del sensor): medido / cuenta\n');

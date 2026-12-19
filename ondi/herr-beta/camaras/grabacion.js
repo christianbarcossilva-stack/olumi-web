@@ -60,7 +60,7 @@ export function calcular(cams, G0, rack) {
   const filas = cams.map(c => {
     const manual = G.bitrates && G.bitrates[c.id], est = bitrateEstimado(c.W, c.H, G.fps, G.movimiento, G.codec);
     const mbps = manual > 0 ? manual : est;
-    const wHoja = G.consumos && G.consumos[c.modelo], w = wHoja > 0 ? wHoja : consumoEstimado(c.M);
+    const wMano = G.consumos && G.consumos[c.modelo], wHoja = wMano > 0 ? wMano : c.M && c.M.w > 0 ? c.M.w : 0, w = wHoja > 0 ? wHoja : consumoEstimado(c.M);   // a mano, de la hoja del catálogo o estimado
     let cable = null;
     if (rack) { const h = Math.abs(c.x - rack.x) + Math.abs(c.y - rack.y), v = (c.alto || 3) + PUNTAS_CABLE; cable = { horizontal: h, vertical: v, total: Math.ceil((h + v) * (1 + RESERVA_CABLE)) }; }
     return { id: c.id, nombre: c.nombre, modelo: c.modelo, mbps, estimado: !(manual > 0), mbpsEst: est, tb: tb(mbps, horas, G.dias), w, wEstimado: !(wHoja > 0), cable, largo: cable ? cable.total > MAX_TRAMO : false };
@@ -76,17 +76,30 @@ export function calcular(cams, G0, rack) {
     estimadoBitrate: filas.some(f => f.estimado), estimadoW: filas.some(f => f.wEstimado) };
 }
 
-// la lista de materiales: cámaras por modelo y lo que sale del cálculo (sin precios)
-export function materiales(cams, R, nombreModelo) {
-  const por = new Map(); for (const c of cams) { const k = c.modelo || 'gen'; por.set(k, (por.get(k) || 0) + 1); }
-  const L = [...por.entries()].map(([k, n]) => ({ item: nombreModelo(k), cant: n, nota: 'Cámara IP' }));
+/* La lista de materiales: cámaras por modelo y lo que sale del cálculo (sin precios). Cada renglón: { k (clave estable), item, cant,
+   u (unidad), nota, grupo }. extra: los renglones que se agregan a mano ({ item, cant, u, nota }); ocultos: claves que no van. */
+export function materiales(cams, R, nombreModelo, extra = [], ocultos = []) {
+  const por = new Map(); for (const c of cams) { const k = c.modelo || 'gen'; if (!por.has(k)) por.set(k, { n: 0, c }); por.get(k).n++; }
+  const L = [...por.entries()].map(([k, q]) => ({ k: 'cam:' + k, grupo: 'Cámaras', item: nombreModelo(k), cant: q.n, u: 'u.', nota: q.c.nota || 'Cámara IP' }));
   if (cams.length) {
-    L.push({ item: `Grabador de video en red (NVR) de ${R.canales} canales`, cant: 1, nota: `${R.libres} ${R.libres === 1 ? 'canal libre' : 'canales libres'} · que acepte ${Math.ceil(R.mbps)} Mbps de entrada${R.G.codec === 'h265p' ? ' y H.265+' : R.G.codec === 'h265' ? ' y H.265' : ''}` });
-    if (R.disco) L.push({ item: `Disco para videovigilancia de ${R.disco.tb} TB`, cant: R.disco.n, nota: `${R.disco.total} TB en total para ${fmt(R.necesario, 1)} TB necesarios (${R.G.dias} días)${R.disco.falta ? ' · no alcanza: hace falta otro grabador o menos días' : ''}` });
-    L.push({ item: `Switch PoE de ${R.puertos} puertos${R.at ? ' PoE+ (802.3at)' : ''}`, cant: 1, nota: `presupuesto PoE de ${Math.ceil(R.presupuesto)} W o más · o un grabador con ${R.puertos} puertos PoE` });
-    if (R.cable != null) L.push({ item: 'Cable UTP Cat 6 (exterior donde corresponda)', cant: R.cable + ' m', nota: `${R.cajas} ${R.cajas === 1 ? 'caja' : 'cajas'} de ${CAJA_CABLE} m · estimado` });
-    L.push({ item: 'Conectores RJ45', cant: cams.length * 2, nota: 'dos por cámara' });
+    const n = cams.length, x = o => L.push(Object.assign({ grupo: 'Grabación y red', u: 'u.' }, o));
+    x({ k: 'nvr', item: `Grabador de video en red (NVR) de ${R.canales} canales`, cant: 1, nota: `${R.libres} ${R.libres === 1 ? 'canal libre' : 'canales libres'} · que acepte ${Math.ceil(R.mbps)} Mbps de entrada${R.G.codec === 'h265p' ? ' y H.265+' : R.G.codec === 'h265' ? ' y H.265' : ''}` });
+    if (R.disco) x({ k: 'disco', item: `Disco para videovigilancia de ${R.disco.tb} TB`, cant: R.disco.n, nota: `${R.disco.total} TB en total para ${fmt(R.necesario, 1)} TB necesarios (${R.G.dias} días)${R.disco.falta ? ' · no alcanza: hace falta otro grabador o menos días' : ''}` });
+    x({ k: 'switch', item: `Switch PoE de ${R.puertos} puertos${R.at ? ' PoE+ (802.3at)' : ''}`, cant: 1, nota: `presupuesto PoE de ${Math.ceil(R.presupuesto)} W o más · o un grabador con ${R.puertos} puertos PoE` });
+    const y = o => L.push(Object.assign({ grupo: 'Instalación', u: 'u.' }, o));
+    if (R.cable != null) y({ k: 'cable', item: 'Cable UTP Cat 6 (exterior donde corresponda)', cant: R.cable, u: 'm', nota: `${R.cajas} ${R.cajas === 1 ? 'caja' : 'cajas'} de ${CAJA_CABLE} m · estimado` });
+    y({ k: 'caja', item: 'Caja de conexión estanca para cámara', cant: n, nota: 'una por cámara: guarda la ficha y la gaza de cable' });
+    y({ k: 'rj45', item: 'Conectores RJ45 Cat 6', cant: n * 2, nota: 'dos por cámara' });
+    y({ k: 'capuchon', item: 'Capuchones para RJ45', cant: n * 2, nota: 'uno por conector' });
+    y({ k: 'cordon', item: 'Cordón de parcheo Cat 6 de 1 m', cant: n, nota: 'del panel o la pared al switch' });
   }
-  return L;
+  const oc = new Set(ocultos), out = L.filter(r => !oc.has(r.k));
+  for (const [i, e] of (extra || []).entries()) if (e) out.push({ k: 'extra:' + i, grupo: 'Agregado a mano', item: String(e.item || '').trim(), cant: e.cant ?? 1, u: e.u || 'u.', nota: String(e.nota || ''), extra: true });   // vacío: recién agregado, se ve para escribirlo (no sale en la planilla ni en el informe)
+  return out;
+}
+// la lista como planilla (CSV con punto y coma, que Excel en español abre directo), con BOM para los acentos
+export function csvMateriales(L, cab = ['Grupo', 'Ítem', 'Cantidad', 'Unidad', 'Nota']) {
+  const q = v => { const t = String(v ?? ''); return /[;"\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+  return '\ufeff' + [cab, ...L.filter(r => r.item).map(r => [r.grupo, r.item, typeof r.cant === 'number' ? String(r.cant).replace('.', ',') : r.cant, r.u, r.nota])].map(f => f.map(q).join(';')).join('\r\n') + '\r\n';
 }
 export const fmt = (v, d = 1) => v == null || !isFinite(v) ? '—' : Number(v).toLocaleString('es-UY', { minimumFractionDigits: 0, maximumFractionDigits: d });

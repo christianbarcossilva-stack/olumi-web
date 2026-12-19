@@ -7,9 +7,10 @@
 //  4) una prueba independiente: la densidad que sale de la focal y del tamaño del sensor (lo que usa la cámara genérica),
 //     comparada con la tabla DORI del fabricante;
 //  5) zona ciega, alcance de la luz y paredes (alta, baja y más baja que lo que se mira) con escenas armadas a mano.
-import { DORI, lente, datosLente, datosGenerica, pose, pixel, ppmEn, resumen, RAD, pixelDe } from '../../../../ondi/herr/camaras/optica.js';
-import { CATALOGO, MARCAS } from '../../../../ondi/herr/camaras/catalogo.js';
-import { cobertura, bordes, nivelEn, resumenArea, tapado } from '../../../../ondi/herr/camaras/cobertura.js';
+const HERR = process.env.HERR || 'herr';   // HERR=herr-beta prueba la versión en prueba
+const { DORI, lente, datosLente, datosGenerica, pose, pixel, ppmEn, resumen, RAD, pixelDe } = await import(`../../../../ondi/${HERR}/camaras/optica.js`);
+const { CATALOGO, MARCAS } = await import(`../../../../ondi/${HERR}/camaras/catalogo.js`);
+const { cobertura, bordes, nivelEn, resumenArea, tapado } = await import(`../../../../ondi/${HERR}/camaras/cobertura.js`);
 
 let fallas = 0; const mal = m => { fallas++; console.log('  FALLA: ' + m); };
 const f1 = (x, n = 1) => x == null ? '—' : x.toFixed(n).replace('.', ',');
@@ -27,7 +28,7 @@ for (const M of CATALOGO) {
       lin += '\n     DORI ' + ['D', 'O', 'R', 'I'].map((k, i) => `${k} ${f1(q.dori[i])}/${f1(calc[i])}`).join(' · ');
       q.dori.forEach((v, i) => { const tol = Math.max(Math.pow(10, -decs(v)) * 1.0001, v * 0.01), dif = Math.abs(calc[i] - v); peorDori = Math.max(peorDori, dif / v);
         if (dif > tol) mal(`${M.modelo} ${q.f} mm: ${['Detectar', 'Observar', 'Reconocer', 'Identificar'][i]} da ${f1(calc[i], 2)} m y la hoja dice ${v} m`); });
-    } else lin += `\n     DORI (sin tabla en la hoja) D ${f1(L.fc / 25)} · O ${f1(L.fc / 62.5)} · R ${f1(L.fc / 125)} · I ${f1(L.fc / 250)} m`;
+    } else lin += `\n     DORI (${q.doriHoja ? 'la tabla de la hoja no sigue la norma: ' + q.doriHoja.join(' · ') + ' m; acá' : 'sin tabla en la hoja'}) D ${f1(L.fc / 25)} · O ${f1(L.fc / 62.5)} · R ${f1(L.fc / 125)} · I ${f1(L.fc / 250)} m`;
     const ang = [['H', q.h, L.hfov], ['V', q.v, L.vfov], ['D', q.d, L.dfov]];
     lin += '\n     ángulos ' + ang.map(([k, a, b]) => `${k} ${a == null ? '—' : f1(a)}/${f1(b)}`).join(' · ');
     // la diagonal de una lente angosta (< 45°) queda libre: con grados enteros en la hoja, horizontal, vertical y diagonal no cierran entre sí

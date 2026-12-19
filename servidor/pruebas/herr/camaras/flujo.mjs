@@ -4,11 +4,12 @@
 // una ventana baja (1470 × 727), el informe en PDF (lo baja, lo revisa con pdftotext y lo pasa a PNG página por página) y
 // «Guardar en Ondi» con una página de arriba falsa que hace de Ondi web. Sale con 1 si algo falla.
 import { createRequire } from 'module'; import http from 'http'; import fs from 'fs'; import path from 'path'; import os from 'os'; import { execFileSync } from 'child_process';
+const HERR = process.env.HERR || 'herr';   // HERR=herr-beta prueba la versión en prueba
 const require = createRequire(import.meta.url), { chromium } = require('playwright');
 const RAIZ = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../../../..'), CAPS = path.resolve(process.argv[2] || path.join(os.tmpdir(), 'ondi-camaras-capturas')); fs.mkdirSync(CAPS, { recursive: true });
 const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.glb': 'model/gltf-binary', '.json': 'application/json' };
 // /__padre/ hace de Ondi web: la herramienta adentro (?en=ondi) y un Ondi de mentira que guarda en memoria y contesta por postMessage
-const PADRE = `<!doctype html><meta charset="utf-8"><title>Ondi web de prueba</title><body style="margin:0"><iframe id="f" style="border:0;width:100vw;height:100vh" src="/ondi/herr/camaras/?en=ondi&tema=claro"></iframe>
+const PADRE = `<!doctype html><meta charset="utf-8"><title>Ondi web de prueba</title><body style="margin:0"><iframe id="f" style="border:0;width:100vw;height:100vh" src="/ondi/${HERR}/camaras/?en=ondi&tema=claro"></iframe>
 <script>
 window.recibidos = []; window.guardados = {}; window.modo = 'ok'; let n = 0; const f = document.getElementById('f');
 addEventListener('message', e => { if (e.source !== f.contentWindow || e.origin !== location.origin) return; const m = e.data; recibidos.push(m); const r = o => f.contentWindow.postMessage(o, location.origin);
@@ -20,14 +21,14 @@ addEventListener('message', e => { if (e.source !== f.contentWindow || e.origin 
 const srv = http.createServer((q, r) => { let f = decodeURIComponent(q.url.split('?')[0]);
   if (f === '/__padre/') { r.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); r.end(PADRE); return; } if (f.endsWith('/')) f += 'index.html';
   const p = path.join(RAIZ, f); if (!p.startsWith(RAIZ) || !fs.existsSync(p)) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': TIPOS[path.extname(p)] || 'application/octet-stream' }); fs.createReadStream(p).pipe(r); });
-await new Promise(ok => srv.listen(0, '127.0.0.1', ok)); const ORIG = `http://127.0.0.1:${srv.address().port}`, URL0 = ORIG + '/ondi/herr/camaras/';
+await new Promise(ok => srv.listen(0, '127.0.0.1', ok)); const ORIG = `http://127.0.0.1:${srv.address().port}`, URL0 = ORIG + `/ondi/${HERR}/camaras/`;
 let fallas = 0; const ok = (c, m) => { console.log((c ? '  bien  ' : '  FALLA ') + m); if (!c) fallas++; };
 const b = await chromium.launch({ executablePath: fs.existsSync('/usr/bin/google-chrome') ? '/usr/bin/google-chrome' : undefined, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const errores = [], afuera = new Set();
 // los sonidos se anotan en vez de sonar
 const SONIDOS = () => { window.__sonidos = []; Object.defineProperty(window, 'UTsonido', { configurable: true, get() { return { tocar: n => window.__sonidos.push(n) }; }, set() {} }); };
 const SIN_GUIA = () => { try { localStorage.setItem('ondi.camaras.guia', '1'); } catch (e) {} };
-async function contexto(w = 1440, h = 900, ...inits) { const ctx = await b.newContext({ viewport: { width: w, height: h }, acceptDownloads: true }); for (const f of inits) await ctx.addInitScript(f);
+async function contexto(w = 1440, h = 900, ...inits) { const ctx = await b.newContext({ locale: 'es-UY', viewport: { width: w, height: h }, acceptDownloads: true }); for (const f of inits) await ctx.addInitScript(f);
   ctx.on('request', q => { const u = q.url(); if (!u.startsWith(ORIG) && !/^(data|blob|about):/.test(u)) afuera.add(u); }); return ctx; }
 async function abrir(ctx, url = URL0) { const p = await ctx.newPage(); p.on('pageerror', e => errores.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/favicon|ERR_TUNNEL|ERR_PROXY|accounts\.google/.test(m.text())) errores.push(m.text()); });
   await p.goto(url); return p; }
@@ -104,7 +105,7 @@ await p.screenshot({ path: path.join(CAPS, 'grabacion.png') });
 const cortes = await p.evaluate(() => [...document.querySelectorAll('#panel .f > span, .kpi b, .tabla-g span')].filter(e => e.offsetParent && e.scrollWidth > e.clientWidth + 1 && !(getComputedStyle(e).textOverflow === 'ellipsis' && e.title)).map(e => e.textContent.trim()).slice(0, 5));
 ok(!cortes.length, 'sin texto cortado en el panel de grabación (lo largo termina en «…» y se lee entero al pasar el mouse)' + (cortes.length ? ': ' + cortes.join(' | ') : ''));
 await ctx.close();
-for (const [w, h, esq] of [[1024, 768, 'dark'], [390, 844, 'light']]) { ctx = await b.newContext({ viewport: { width: w, height: h }, colorScheme: esq }); await ctx.addInitScript(SIN_GUIA); p = await abrir(ctx); await listo(p); await p.waitForTimeout(400);
+for (const [w, h, esq] of [[1024, 768, 'dark'], [390, 844, 'light']]) { ctx = await b.newContext({ locale: 'es-UY', viewport: { width: w, height: h }, colorScheme: esq }); await ctx.addInitScript(SIN_GUIA); p = await abrir(ctx); await listo(p); await p.waitForTimeout(400);
   if (w <= 820) await p.click('#asa'); await p.click('[data-t="grab"]'); await p.waitForTimeout(500); await p.screenshot({ path: path.join(CAPS, `grabacion-${w}-${esq}.png`) });
   ok(await p.evaluate(() => document.documentElement.scrollWidth) <= w, `grabación en ${w} px ${esq}: sin desborde`);
   { const r = await p.evaluate(() => { const P = document.querySelector('#pcuerpo').getBoundingClientRect(); return [...document.querySelectorAll('#pcuerpo .seg button, #pcuerpo .kpi')].filter(e => e.getBoundingClientRect().right > P.right + 0.5).map(e => e.textContent.trim()); });

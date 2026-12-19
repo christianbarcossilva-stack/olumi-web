@@ -1,11 +1,12 @@
 // Ondi Cámaras · prueba de las cuentas de grabación, PoE, cable, materiales y zonas a cubrir (sin navegador).
 //   node servidor/pruebas/herr/camaras/grabacion.mjs
 // Cada número se calcula a mano acá al lado (con la fórmula escrita en grabacion.js) y se compara. Sale con 1 si algo no da.
-import { bitrateEstimado, tb, discos, calcular, materiales, consumoEstimado, grabacionVacia } from '../../../../ondi/herr/camaras/grabacion.js';
-import { cumplimiento, puntos } from '../../../../ondi/herr/camaras/zonas.js';
-import { lente, datosLente } from '../../../../ondi/herr/camaras/optica.js';
-import { CATALOGO, modelo } from '../../../../ondi/herr/camaras/catalogo.js';
-import { cobertura, bordes } from '../../../../ondi/herr/camaras/cobertura.js';
+const HERR = process.env.HERR || 'herr';   // HERR=herr-beta prueba la versión en prueba
+const { bitrateEstimado, tb, discos, calcular, materiales, consumoEstimado, grabacionVacia, csvMateriales } = await import(`../../../../ondi/${HERR}/camaras/grabacion.js`);
+const { cumplimiento, puntos } = await import(`../../../../ondi/${HERR}/camaras/zonas.js`);
+const { lente, datosLente } = await import(`../../../../ondi/${HERR}/camaras/optica.js`);
+const { CATALOGO, modelo } = await import(`../../../../ondi/${HERR}/camaras/catalogo.js`);
+const { cobertura, bordes } = await import(`../../../../ondi/${HERR}/camaras/cobertura.js`);
 
 let fallas = 0; const ok = (c, m) => { console.log((c ? '  bien  ' : '  FALLA ') + m); if (!c) fallas++; };
 const cerca = (a, b, t = 1e-9) => Math.abs(a - b) <= t;
@@ -46,6 +47,17 @@ const ev = calcular(cams, Object.assign({}, G, { modo: 'evento', horasMov: 6 }),
 const L = materiales(cams, R, id => modelo(id).modelo);
 ok(L[0].item === 'DS-2CD2043G2-I' && L[0].cant === 6 && L[1].cant === 2 && L.some(x => /8 canales/.test(x.item)) && L.some(x => /Switch PoE de 8 puertos/.test(x.item)), 'materiales: cámaras por modelo, grabador, discos, switch, cable y conectores');
 ok(L.every(x => !/\$|U\$S|precio/i.test(x.item + x.nota)), 'sin precios');
+if (csvMateriales) {   // desde el 18/12 (herr-beta): consumo de la hoja en el catálogo, cajas y conectores, renglones a mano y planilla
+  const M3 = modelo('hik-2023g2-i'), c3s = [0, 1, 2].map(i => ({ id: 'h' + i, nombre: 'H' + i, modelo: M3.id, W: M3.W, H: M3.H, M: M3, x: i, y: 0, alto: 3 }));
+  const R3 = calcular(c3s, grabacionVacia(), { x: 0, y: 0 });
+  ok(cerca(R3.w, 3 * M3.w) && !R3.estimadoW, `con el consumo de la hoja en el catálogo (${M3.w} W) el PoE deja de ser estimado: ${R3.w} W`);
+  const L3 = materiales(c3s, R3, id => modelo(id).modelo, [{ item: 'Poste de 4 m', cant: 2, nota: 'para el portón' }], ['capuchon']);
+  ok(L3.some(x => x.k === 'caja' && x.cant === 3) && L3.some(x => x.k === 'rj45' && x.cant === 6) && L3.some(x => x.k === 'cordon' && x.cant === 3), 'cajas estancas, RJ45 y cordones: por cámara');
+  ok(!L3.some(x => x.k === 'capuchon') && L3.some(x => x.extra && x.item === 'Poste de 4 m' && x.cant === 2), 'se puede sacar un renglón y agregar otro a mano');
+  const csv = csvMateriales(L3), filas = csv.trim().split('\r\n');
+  ok(csv.charCodeAt(0) === 0xfeff && filas.length === L3.length + 1 && filas[0].split(';').length === 5 && /^Cámaras;DS-2CD2023G2-I;3;u\.;/.test(filas[1]), `planilla CSV con ${filas.length - 1} renglones, separada por punto y coma (Excel en español)`);
+  ok(csvMateriales([{ grupo: 'a', item: 'Cable; "exterior"', cant: 1.5, u: 'm', nota: '' }]).includes('"Cable; ""exterior"""') && csvMateriales([{ grupo: 'a', item: 'x', cant: 1.5, u: 'm', nota: '' }]).includes(';1,5;'), 'la planilla escapa el punto y coma y las comillas, y usa coma decimal');
+}
 
 console.log('\n4) Zonas a cubrir');
 const M = modelo('hik-2043g2-i'), D = datosLente(M, 4), Ln = lente({ W: M.W, H: M.H, fc: D.fc, h: D.h, v: D.v, d: D.d });

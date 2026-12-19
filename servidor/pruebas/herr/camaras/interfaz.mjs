@@ -7,22 +7,23 @@
 // y cerrada, «Patente | Vehículo», el botón para bajarla (y que no esté adentro del programa), y saca capturas en compu, tablet
 // y celular, claro y oscuro. Sale con 1 si algo falla.
 import { createRequire } from 'module'; import http from 'http'; import fs from 'fs'; import path from 'path'; import os from 'os'; import { execFileSync } from 'child_process';
+const HERR = process.env.HERR || 'herr';   // HERR=herr-beta prueba la versión en prueba
 const require = createRequire(import.meta.url), { chromium } = require('playwright');
 const RAIZ = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../../../..'), CAPS = path.resolve(process.argv[2] || path.join(os.tmpdir(), 'ondi-camaras-capturas')); fs.mkdirSync(CAPS, { recursive: true });
 const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.glb': 'model/gltf-binary', '.json': 'application/json' };
 // /api/... lo contesta el programa: la página que hace de programa (window.__ondiUI) late contra /api/estado, y acá alcanza con un «ok».
 // /__marco/ hace de Ondi web: la herramienta en un iframe del mismo origen que arranca escondido
-const MARCO = '<!doctype html><meta charset="utf-8"><title>Ondi web</title><body style="margin:0"><iframe id="f" style="border:0;display:none;width:100vw;height:100vh" src="/ondi/herr/camaras/?en=ondi&tema=claro"></iframe></body>';
+const MARCO = `<!doctype html><meta charset="utf-8"><title>Ondi web</title><body style="margin:0"><iframe id="f" style="border:0;display:none;width:100vw;height:100vh" src="/ondi/${HERR}/camaras/?en=ondi&tema=claro"></iframe></body>`;
 const srv = http.createServer((q, r) => { let f = decodeURIComponent(q.url.split('?')[0]); if (f.startsWith('/api/')) { r.writeHead(200, { 'Content-Type': 'application/json' }); r.end('{"ok":true}'); return; }
   if (f === '/__marco/') { r.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); r.end(MARCO); return; } if (f.endsWith('/')) f += 'index.html'; const p = path.join(RAIZ, f); if (!p.startsWith(RAIZ) || !fs.existsSync(p)) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': TIPOS[path.extname(p)] || 'application/octet-stream' }); fs.createReadStream(p).pipe(r); });
-await new Promise(ok => srv.listen(0, '127.0.0.1', ok)); const URL0 = `http://127.0.0.1:${srv.address().port}/ondi/herr/camaras/`;
+await new Promise(ok => srv.listen(0, '127.0.0.1', ok)); const URL0 = `http://127.0.0.1:${srv.address().port}/ondi/${HERR}/camaras/`;
 let fallas = 0; const ok = (c, m) => { console.log((c ? '  bien  ' : '  FALLA ') + m); if (!c) fallas++; };
 const b = await chromium.launch({ executablePath: fs.existsSync('/usr/bin/google-chrome') ? '/usr/bin/google-chrome' : undefined, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const errores = [], afuera = new Set();
 // la guía de la primera vez se prueba en flujo.mjs: acá se abre como alguien que ya la vio
 const SIN_GUIA = () => { try { localStorage.setItem('ondi.camaras.guia', '1'); } catch (e) {} };   // afuera: lo que la página pide a otro servidor (no debería: ni CDN ni Google Fonts)
 const mirarAfuera = ctx => ctx.on('request', q => { const u = q.url(); if (!u.startsWith(URL0.slice(0, URL0.indexOf('/ondi/'))) && !/^(data|blob|about):/.test(u)) afuera.add(u); });
-async function pagina(w = 1440, h = 900, esquema = 'light', url = URL0, antes = null) { const ctx = await b.newContext({ viewport: { width: w, height: h }, colorScheme: esquema, acceptDownloads: true }); await ctx.addInitScript(SIN_GUIA); if (antes) await ctx.addInitScript(antes); mirarAfuera(ctx); const p = await ctx.newPage();
+async function pagina(w = 1440, h = 900, esquema = 'light', url = URL0, antes = null) { const ctx = await b.newContext({ locale: 'es-UY', viewport: { width: w, height: h }, colorScheme: esquema, acceptDownloads: true }); await ctx.addInitScript(SIN_GUIA); if (antes) await ctx.addInitScript(antes); mirarAfuera(ctx); const p = await ctx.newPage();
   p.on('pageerror', e => errores.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/favicon|ERR_TUNNEL|ERR_PROXY|accounts\.google/.test(m.text())) errores.push(m.text()); });
   await p.goto(url); await p.waitForFunction(() => window.__camaras && window.__camaras.P, null, { timeout: 20000 }); await p.waitForTimeout(400); return p; }
 const P = p => p.evaluate(() => JSON.parse(JSON.stringify(window.__camaras.P)));
@@ -145,8 +146,8 @@ await p.evaluate(() => { const C = window.__camaras; C.plano.vista = { s: 20, tx
 await p.evaluate(() => { document.querySelector('#lienzo').style.display = ''; }); await p.waitForTimeout(600);
 { const k = await caja(); ok(k.izq >= 0 && k.der <= 390 && k.der - k.izq > 300 && Math.abs((k.arriba + k.abajo) / 2 - (k.techo + k.piso) / 2) < 8, `si el primer encuadre llegó con el lienzo sin medir, se encuadra cuando lo mide (${Math.round(k.der - k.izq)} px de ancho)`); }
 await p.close();
-{ const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }); await ctx.addInitScript(SIN_GUIA); mirarAfuera(ctx); const q = await ctx.newPage(); q.on('pageerror', e => errores.push(e.message));
-  await q.goto(URL0.replace('/ondi/herr/camaras/', '/__marco/')); const fr = await (await q.$('#f')).contentFrame();
+{ const ctx = await b.newContext({ locale: 'es-UY', viewport: { width: 390, height: 844 } }); await ctx.addInitScript(SIN_GUIA); mirarAfuera(ctx); const q = await ctx.newPage(); q.on('pageerror', e => errores.push(e.message));
+  await q.goto(URL0.replace(`/ondi/${HERR}/camaras/`, '/__marco/')); const fr = await (await q.$('#f')).contentFrame();
   await fr.waitForFunction(() => window.__camaras && window.__camaras.P, null, { timeout: 20000 }); await q.waitForTimeout(800);
   await q.evaluate(() => { document.getElementById('f').style.display = 'block'; }); await q.waitForTimeout(800);
   const k = await fr.evaluate(() => { const C = window.__camaras, pl = C.P.plano; return { izq: C.plano.X(0), der: C.plano.X(pl.ancho), W: C.plano.ancho, regla: document.querySelector('#regla').textContent.trim() }; });
