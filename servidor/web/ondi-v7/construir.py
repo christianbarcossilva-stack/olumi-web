@@ -57,6 +57,6 @@ if True:   # la patchera de las descargas (bajar.js) va dentro del guion de la p
         assert bj.endswith('})();'); bj = bj[:-5] + rd('herramientas.js').rstrip() + '\n})();'
         rep("document.querySelector('#descargas .utdl-placa.od-va')", "document.querySelector('#descargas .od-va')")
     a = s.index("if ('IntersectionObserver' in window) { var ioD = "); b = s.index('\n', a) + 1; s = s[:b] + bj + '\n' + s[b:]
-sys.path.insert(0, os.path.join(AQUI, '..')); import idiomas_web; s = idiomas_web.inyectar(s)   # los idiomas de las webs (28/11)
+sys.path.insert(0, os.path.join(AQUI, '..')); import idiomas_web; s = idiomas_web.inyectar(s, '--idm-acento:#0B5FFF;--idm-acento-n:#6E9BFF;--idm-radio:4px;--idm-radio-m:8px')   # los idiomas de las webs (28/11); el azul y las esquinas de Ondi
 tmp = sys.argv[1] + '.tmp'; os.makedirs(os.path.dirname(os.path.abspath(sys.argv[1])), exist_ok=True); open(tmp, 'w', encoding='utf-8').write(s); os.replace(tmp, sys.argv[1])
 print('v7 armada en', sys.argv[1], len(s), 'bytes', '(vista previa)' if previa else '')

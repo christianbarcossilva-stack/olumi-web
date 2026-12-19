@@ -483,8 +483,8 @@ html.js .fin .finc[data-a="solo"].vio .marca .pto{transform:none}
 /* 17/12 22:14 · un solo «Abrir Ondi» (en Navegador, como en Olumi): en iPhone y Android va la dirección para escribir en el celular, sin botón repetido */
 #descargas .caja .dir{display:inline-block;padding:10px 14px;border-radius:4px;font:500 14px/1 var(--fm);color:var(--ti);background:color-mix(in srgb,var(--ti) 5%,transparent);box-shadow:inset 0 0 0 1px var(--li2);user-select:all}
 </style>
-<script src="/idiomas.js?v=3" data-app="web" data-dic="/i18n/web/" data-v="18" data-langs="es,en,pt"></script>
-<style>.fidioma-fila{margin-top:22px;grid-column:1/-1}.fidioma{appearance:none;-webkit-appearance:none;background:transparent;color:inherit;font:inherit;font-size:13px;border:1px solid currentColor;opacity:.75;border-radius:999px;padding:5px 12px;cursor:pointer}.fidioma option{color:#1d1d1f}</style>
+<script src="/idiomas.js?v=4" data-app="web" data-dic="/i18n/web/" data-v="18" data-langs="es,en,pt"></script>
+<style>.fidioma-fila{margin-top:22px;grid-column:1/-1;--idm-acento:#0B5FFF;--idm-acento-n:#6E9BFF;--idm-radio:4px;--idm-radio-m:8px}</style>
 </head>
 <body>
 <header class="top" id="top"><div class="ancho">
@@ -702,7 +702,7 @@ html.js .fin .finc[data-a="solo"].vio .marca .pto{transform:none}
   <div><b>Apps</b><a href="/olumi/">Olumi</a><a href="./">Ondi</a></div>
   <div><b>Contacto</b><a href="mailto:hola@unitytech.uy">hola@unitytech.uy</a><a href="https://www.instagram.com/unitytech.uy/" target="_blank" rel="noopener">Instagram</a></div>
   <div><b>Legal</b><a href="/seguridad/">Seguridad</a><a href="/ondi/privacidad/">Privacidad de Ondi</a><a href="/olumi/terminos.html">Términos</a></div>
-<div class="fidioma-fila"><select class="fidioma" aria-label="Idioma" data-noi18n></select></div>
+<div class="fidioma-fila"><span data-idiomas></span></div>
 </div></footer>
 
 <script>
@@ -1047,6 +1047,5 @@ if (document.readyState === 'complete') setTimeout(tapa, 50); else addEventListe
   window.__ondiOk=1;
 })();
 </script>
-<script>/* idioma: el selector del pie se arma con los idiomas que ofrece la página */(function(){var s=document.querySelector('.fidioma'),I=window.idiomas;if(!s||!I){if(s)s.parentNode.remove();return}s.innerHTML=I.lista.map(function(x){return '<option value="'+x[0]+'" lang="'+x[0]+'">'+x[1]+'</option>'}).join('');s.value=I.actual();s.onchange=function(){I.cambiar(s.value)}})()</script>
 </body>
 </html>

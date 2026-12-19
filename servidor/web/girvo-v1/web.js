@@ -167,11 +167,5 @@
   /* ── quien ya entró como administrador en este navegador: un toque a su Girvo ── */
   if (H.classList.contains('es-admin')) { var cta = $('#cta'); cta.textContent = 'Abrir tu Girvo'; cta.href = '/girvo/app/'; }
 
-  /* ── idioma: el selector del pie (el idioma elegido vale también para las otras webs de Unity Tech) ── */
-  var sel = $('.fidioma'), I = window.idiomas;
-  if (sel) { if (!I) sel.parentNode.remove(); else {
-    sel.innerHTML = I.lista.map(function (x) { return '<option value="' + x[0] + '" lang="' + x[0] + '">' + x[1] + '</option>'; }).join('');
-    sel.value = I.actual(); sel.addEventListener('change', function () { try { localStorage.setItem('web.idioma', sel.value); } catch (e) {} I.cambiar(sel.value); }); } }
-
   armar(); fotos(); leer(); requestAnimationFrame(tic);
 })();

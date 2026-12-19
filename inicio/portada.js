@@ -271,10 +271,6 @@
   setTimeout(function () { var I = W.idiomas; if (!I || I.actual() === 'es') return; $$('meta[name="description"],meta[property="og:title"],meta[property="og:description"]').forEach(function (m) { m.content = I.traducir(m.content); }); }, 1500);
   // la web de Girvo: una sola dirección para la barra, la parada de automatización y la tarjeta (la arma el equipo de Girvo)
   var GIRVO_WEB = '/girvo/'; $$('[data-girvo]').forEach(function (a) { a.href = GIRVO_WEB; });
-  // idioma: el selector del pie se arma con los idiomas que ofrece la capa común /idiomas.js
-  (function () { var sl = $('.fidioma'), I = W.idiomas; if (!sl || !I) { if (sl) sl.remove(); return; }
-    sl.innerHTML = I.lista.map(function (x) { return '<option value="' + x[0] + '" lang="' + x[0] + '">' + x[1] + '</option>'; }).join(''); sl.value = I.actual(); sl.setAttribute('aria-label', I.nombre());
-    sl.addEventListener('change', function () { I.cambiar(sl.value); }); })();
   upd();
   W.__portada = { fijar: function () { if (!M) return; gira = false; yawOrb = Y0; var o = objetivo(); K = o; for (var k in o) M.C[k] = o[k]; M.dirty = true; }, get S() { return S; }, get vivo() { return vivo; }, get act() { return act; }, y: function (i) { return anclas()[i]; }, abrir: abrir, get M() { return M; }, get K() { return K; }, tomaDe: tomaDe, A: A, MARCAS: MARCAS };
 })();

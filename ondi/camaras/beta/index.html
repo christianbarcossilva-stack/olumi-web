@@ -9,7 +9,7 @@
 <meta name="description" content="Diseñá el CCTV sobre el plano del lugar: la cobertura de cada cámara según la norma DORI, las paredes que tapan y la imagen de cada cámara en 3D, con los píxeles de su sensor. En español, en el navegador o en la compu.">
 <meta name="robots" content="noindex">
 <link rel="icon" href="/ondi/herr/camaras/icono.svg">
-<script src="/idiomas.js?v=3" data-app="web" data-dic="/i18n/web/" data-v="12" data-langs="es,en,pt"></script>
+<script src="/idiomas.js?v=4" data-app="web" data-dic="/i18n/web/" data-v="12" data-langs="es,en,pt"></script>
 <link rel="preload" href="/letras/oxanium-700.woff2?v=1" as="font" type="font/woff2" crossorigin><link rel="preload" href="/letras/barlow-400.woff2?v=1" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(/letras/barlow-400.woff2?v=1) format("woff2")}
@@ -88,7 +88,7 @@ h1,h2,h3{font-family:var(--fd);font-weight:700;margin:0;letter-spacing:-.02em}
 footer{border-top:1px solid var(--li);padding-top:22px;padding-bottom:30px;color:var(--ti3);font-size:14px;display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between}
 footer a{color:var(--ti2)}
 .pie-d{display:flex;align-items:center;gap:18px}
-.fidioma{font:500 14px var(--ft);color:var(--ti2);background:transparent;border:0;box-shadow:inset 0 0 0 1px var(--li2);border-radius:4px;padding:6px 8px;cursor:pointer}
+.pie-d .idm{font:500 14px var(--ft);color:var(--ti2);--idm-radio:4px;--idm-radio-m:8px;--idm-acento:var(--az)}
 .vprev{position:fixed;z-index:60;left:20px;bottom:calc(20px + env(safe-area-inset-bottom,0px));margin:0;padding:7px 13px;border-radius:999px;background:rgba(10,10,12,.78);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.12);color:#a1a1a6;font:600 12.5px var(--ft);pointer-events:none}
 @media (max-width:760px){.vprev{position:absolute;top:66px;bottom:auto;left:auto;right:14px;font-size:11.5px;padding:6px 11px}}
 @media (max-width:760px){.fotos{grid-template-columns:minmax(0,1fr)}.recorte{grid-template-columns:minmax(0,1fr)}.recorte img{max-width:320px}}
@@ -145,14 +145,13 @@ footer a{color:var(--ti2)}
     <div class="bajar"><a class="btn" href="/ondi/">Conocé Ondi</a></div>
   </section>
 </main>
-<footer class="ancho"><span>Ondi Cámaras es de Unity Tech · Hecho en Uruguay</span><span class="pie-d"><select class="fidioma" aria-label="Idioma" data-noi18n></select><a href="/ondi/privacidad/">Privacidad</a></span></footer>
+<footer class="ancho"><span>Ondi Cámaras es de Unity Tech · Hecho en Uruguay</span><span class="pie-d"><span data-idiomas></span><a href="/ondi/privacidad/">Privacidad</a></span></footer>
 <p class="vprev" aria-hidden="true">Vista previa · todavía no es la página pública</p>
 <script>
 (() => {   // día y noche, como en las otras páginas de Ondi
   const b = document.getElementById('tema'), root = document.documentElement, pinta = () => { b.textContent = root.dataset.tema === 'noche' ? 'Día' : 'Noche'; const c = document.getElementById('cap'), s = c.previousElementSibling; s.media = root.dataset.tema === 'noche' ? 'all' : 'not all'; };
   b.addEventListener('click', () => { root.dataset.tema = root.dataset.tema === 'noche' ? 'dia' : 'noche'; try { localStorage.setItem('ondi.web.tema', root.dataset.tema); } catch (e) {} pinta(); }); pinta(); })();
 </script>
-<script>/* idioma: el selector del pie (como Ondi Scanner) */(function(){var s=document.querySelector('.fidioma'),I=window.idiomas;if(!s||!I){if(s)s.remove();return}s.innerHTML=I.lista.map(function(x){return '<option value="'+x[0]+'" lang="'+x[0]+'">'+x[1]+'</option>'}).join('');s.value=I.actual();s.onchange=function(){I.cambiar(s.value)}})()</script>
 <script>
 (() => {   // el plano del fondo y el visor de la descarga
   const R = document.documentElement, quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;

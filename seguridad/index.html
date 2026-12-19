@@ -19,13 +19,14 @@
 <link rel="preload" href="/letras/instrument-sans.woff2?v=1" as="font" type="font/woff2" crossorigin>
 <style>@font-face{font-family:"Instrument Sans";font-style:normal;font-weight:400 700;font-display:swap;src:url(/letras/instrument-sans.woff2?v=1) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
 <link rel="stylesheet" href="/familia.css?v=7">
-<script src="/idiomas.js?v=3" data-app="web" data-dic="/i18n/web/" data-v="16" data-langs="es,en,pt"></script>
+<script src="/idiomas.js?v=4" data-app="web" data-dic="/i18n/web/" data-v="16" data-langs="es,en,pt"></script>
 <style>
 /* el símbolo de Unity Tech (el icosaedro): sus grises salen de --ut-a y --ut-b, que cambian con el tema */
 .mark .ut-i{width:20px;height:20px;flex:none}.ut-p{text-transform:uppercase;letter-spacing:.05em}.ut-p b{font-weight:inherit;color:#B8571A}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ut-a:#e6e6e6;--ut-b:#333;--ut-l:rgba(255,255,255,.2)}:root:not([data-theme="light"]) .ut-p b{color:#E8813A}}
 :root[data-theme="dark"]{--ut-a:#e6e6e6;--ut-b:#333;--ut-l:rgba(255,255,255,.2)}:root[data-theme="dark"] .ut-p b{color:#E8813A}
 :root{--acc:#ff6a13;--acc-ink:#1d1d1f;--acc-t:#c24e00}
+.fbase{--idm-acento:var(--acc-t)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--acc-t:#ff8a45}}
 :root[data-theme="dark"]{--acc-t:#ff8a45}
 /* la tapa: el mismo escenario oscuro y el mismo título de la portada, con un candado hecho de la misma luz naranja */
@@ -191,9 +192,8 @@
     <div><b>Entrar</b><a href="/olumi/app/">Olumi</a><a href="/ondi/app/">Ondi</a><a href="/kliva/beta/">Kliva (beta)</a></div>
     <div><b>Contacto</b><a href="mailto:hola@unitytech.uy">hola@unitytech.uy</a><a href="https://www.instagram.com/unitytech.uy/" target="_blank" rel="noopener">Instagram</a><a href="https://www.tiktok.com/@unitytech.uy" target="_blank" rel="noopener">TikTok</a></div>
   </div>
-  <div class="fbase"><span>© 2026 Unity Tech · Montevideo, Uruguay</span><span class="sp"></span><select class="fidioma" aria-label="Idioma" data-noi18n></select><a href="/seguridad/">Seguridad</a><a href="/olumi/privacidad.html">Privacidad</a><a href="/olumi/terminos.html">Términos</a></div>
+  <div class="fbase"><span>© 2026 Unity Tech · Montevideo, Uruguay</span><span class="sp"></span><span data-idiomas></span><a href="/seguridad/">Seguridad</a><a href="/olumi/privacidad.html">Privacidad</a><a href="/olumi/terminos.html">Términos</a></div>
 </div></footer>
 <script src="/familia.js?v=3" defer></script>
-<script>/* idioma: el selector del pie se arma con los idiomas que ofrece la página */(function(){var s=document.querySelector('.fidioma'),I=window.idiomas;if(!s||!I){if(s)s.remove();return}s.innerHTML=I.lista.map(function(x){return '<option value="'+x[0]+'" lang="'+x[0]+'">'+x[1]+'</option>'}).join('');s.value=I.actual();s.onchange=function(){I.cambiar(s.value)}})()</script>
 </body>
 </html>

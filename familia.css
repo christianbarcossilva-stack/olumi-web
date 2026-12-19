@@ -282,5 +282,3 @@ a.chip:hover{background:var(--fill-2)}
 @media (max-width:340px){.gnav .wrap{gap:11px}}
 
 /* selector de idioma del pie (webs) */
-.fidioma{appearance:none;-webkit-appearance:none;background:transparent;color:inherit;font:inherit;font-size:13px;border:1px solid var(--line);border-radius:999px;padding:5px 12px;cursor:pointer}
-.fidioma option{color:#1d1d1f}

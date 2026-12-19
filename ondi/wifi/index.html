@@ -9,7 +9,7 @@
 <meta name="description" content="Ondi Wifi predice cómo llega el wifi con las paredes y los access points de verdad, y lo compara con lo que medís caminando, sobre el mismo plano: por banda, canal, interferencia y qué access point atiende cada lugar. En español, en el navegador o en la compu.">
 <meta name="robots" content="noindex">
 <link rel="icon" href="/ondi/herr/wifi/icono.svg">
-<script src="/idiomas.js?v=3" data-app="web" data-dic="/i18n/web/" data-v="12" data-langs="es,en,pt"></script>
+<script src="/idiomas.js?v=4" data-app="web" data-dic="/i18n/web/" data-v="12" data-langs="es,en,pt"></script>
 <link rel="preload" href="/letras/oxanium-700.woff2?v=1" as="font" type="font/woff2" crossorigin><link rel="preload" href="/letras/barlow-400.woff2?v=1" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(/letras/barlow-400.woff2?v=1) format("woff2")}
@@ -72,7 +72,7 @@ h1,h2,h3{font-family:var(--fd);font-weight:700;margin:0;letter-spacing:-.02em}
 footer{border-top:1px solid var(--li);padding-top:22px;padding-bottom:30px;color:var(--ti3);font-size:14px;display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between}
 footer a{color:var(--ti2)}
 .pie-d{display:flex;align-items:center;gap:18px}
-.fidioma{font:500 14px var(--ft);color:var(--ti2);background:transparent;border:0;box-shadow:inset 0 0 0 1px var(--li2);border-radius:4px;padding:6px 8px;cursor:pointer}
+.pie-d .idm{font:500 14px var(--ft);color:var(--ti2);--idm-radio:4px;--idm-radio-m:8px;--idm-acento:var(--az)}
 @media (max-width:900px){.fotos{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:600px){.top nav a.oc{display:none}.marca{font-size:21px}.top nav{gap:12px;font-size:15px}.btn{width:100%;justify-content:center}}
 @media (max-width:440px){.top{gap:10px;flex-wrap:wrap}.marca{font-size:19px;gap:8px;white-space:nowrap}.marca img{width:28px;height:28px}.top nav{gap:10px;font-size:14.5px;margin-left:auto}.tema{padding:6px 8px;font-size:13.5px}}
@@ -128,13 +128,12 @@ footer a{color:var(--ti2)}
     <div class="bajar"><a class="btn" href="/ondi/">Conocé Ondi</a></div>
   </section>
 </main>
-<footer class="ancho"><span>Ondi Wifi es de Unity Tech · Hecho en Uruguay</span><span class="pie-d"><select class="fidioma" aria-label="Idioma" data-noi18n></select><a href="/ondi/privacidad/">Privacidad</a></span></footer>
+<footer class="ancho"><span>Ondi Wifi es de Unity Tech · Hecho en Uruguay</span><span class="pie-d"><span data-idiomas></span><a href="/ondi/privacidad/">Privacidad</a></span></footer>
 <script>
 (() => {   // día y noche, como en las otras páginas de Ondi
   const b = document.getElementById('tema'), root = document.documentElement, pinta = () => { b.textContent = root.dataset.tema === 'noche' ? 'Día' : 'Noche'; const c = document.getElementById('cap'), s = c.previousElementSibling; s.media = root.dataset.tema === 'noche' ? 'all' : 'not all'; };
   b.addEventListener('click', () => { root.dataset.tema = root.dataset.tema === 'noche' ? 'dia' : 'noche'; try { localStorage.setItem('ondi.web.tema', root.dataset.tema); } catch (e) {} pinta(); }); pinta(); })();
 </script>
-<script>/* idioma: el selector del pie (como Ondi Scanner) */(function(){var s=document.querySelector('.fidioma'),I=window.idiomas;if(!s||!I){if(s)s.remove();return}s.innerHTML=I.lista.map(function(x){return '<option value="'+x[0]+'" lang="'+x[0]+'">'+x[1]+'</option>'}).join('');s.value=I.actual();s.onchange=function(){I.cambiar(s.value)}})()</script>
 <script>
 (() => {   // el mapa de calor del fondo y la placa que es un access point
   const R = document.documentElement, quieto = matchMedia('(prefers-reduced-motion: reduce)').matches, $ = id => document.getElementById(id);

@@ -10,7 +10,7 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#14171A">
 <link rel="icon" href="/ondi/icono.svg">
-<script src="/idiomas.js?v=3" data-app="web" data-dic="/i18n/web/" data-v="17" data-langs="es,en,pt"></script>
+<script src="/idiomas.js?v=4" data-app="web" data-dic="/i18n/web/" data-v="17" data-langs="es,en,pt"></script>
 <link rel="preload" href="/letras/oxanium-700.woff2?v=1" as="font" type="font/woff2" crossorigin><link rel="preload" href="/letras/barlow-400.woff2?v=1" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(/letras/barlow-400.woff2?v=1) format("woff2")}
@@ -175,7 +175,7 @@ h3{font-size:calc(25px * var(--fd-k,1) + 2px);line-height:1.1}
 footer{border-top:1px solid var(--li);padding-top:24px;padding-bottom:max(30px,env(safe-area-inset-bottom));color:var(--ti3);font-size:14px;display:flex;flex-wrap:wrap;gap:8px 22px;justify-content:space-between}
 footer a{color:var(--ti2)}
 .pie-d{display:flex;align-items:center;gap:18px}
-.fidioma{font:500 14px var(--ft);color:var(--ti2);background:transparent;border:0;box-shadow:inset 0 0 0 1px var(--li2);border-radius:4px;padding:6px 8px;cursor:pointer}
+.pie-d .idm{font:500 14px var(--ft);color:var(--ti2);--idm-radio:4px;--idm-radio-m:8px;--idm-acento:var(--az)}
 
 @media (max-width:980px){
   .bajar-dl .utdl-placas{max-width:640px}
@@ -326,7 +326,7 @@ footer a{color:var(--ti2)}
     <p class="lede">Ondi vigila estos mismos equipos todo el día, te avisa al momento y te muestra cada predio en una maqueta 3D.</p></div>
   <a class="btn" href="/ondi/">Conocé Ondi</a>
 </div></section>
-<footer class="ancho"><span>Ondi Scanner es de Unity Tech. Hecho en Uruguay.</span><span class="pie-d"><select class="fidioma" aria-label="Idioma" data-noi18n></select><a href="/ondi/privacidad/#scanner">Privacidad</a></span></footer>
+<footer class="ancho"><span>Ondi Scanner es de Unity Tech. Hecho en Uruguay.</span><span class="pie-d"><span data-idiomas></span><a href="/ondi/privacidad/#scanner">Privacidad</a></span></footer>
 
 <script>
 (() => {
@@ -471,7 +471,6 @@ footer a{color:var(--ti2)}
   const ua = navigator.userAgent; elegir(/Mac/.test(ua) && !/iPhone|iPad/.test(ua) ? tabs[1] : /Linux/.test(ua) && !/Android/.test(ua) ? tabs[2] : tabs[0]);
 })();
 </script>
-<script>/* idioma: el selector del pie (como /descargas/) */(function(){var s=document.querySelector('.fidioma'),I=window.idiomas;if(!s||!I){if(s)s.remove();return}s.innerHTML=I.lista.map(function(x){return '<option value="'+x[0]+'" lang="'+x[0]+'">'+x[1]+'</option>'}).join('');s.value=I.actual();s.onchange=function(){I.cambiar(s.value)}})()</script>
 <script src="/descargas.js?v=10" defer></script>
 </body>
 </html>

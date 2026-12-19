@@ -8,13 +8,13 @@ import json, os, re, sys
 from html.parser import HTMLParser
 AQUI = os.path.dirname(os.path.abspath(__file__)); RAIZ = os.path.abspath(os.path.join(AQUI, '../../..'))
 IDIOMAS = ['es', 'en', 'pt', 'fr', 'zh', 'hi']
-V_CAPA, V_DIC = '3', '2'   # subir V_DIC cada vez que cambia /i18n/girvo/*.json (el navegador guarda el diccionario)
+V_CAPA, V_DIC = '4', '2'   # subir V_DIC cada vez que cambia /i18n/girvo/*.json (el navegador guarda el diccionario)
 # textos que no están en el HTML: los pone el guion (web.js) o la pieza común del interruptor de día y noche (/tema.js)
 EXTRA = ['Abrir tu Girvo', 'Si falla', 'Modo noche']
-CAB = (f'<script src="/idiomas.js?v={V_CAPA}" data-app="girvo-web" data-dic="/i18n/girvo/" data-v="{V_DIC}" data-langs="{",".join(IDIOMAS)}"></script>\n'
-       '<style>.fidioma-fila{margin-top:22px}.fidioma{appearance:none;-webkit-appearance:none;background:transparent;color:inherit;font:inherit;font-size:13.5px;'
-       'border:1px solid currentColor;border-radius:999px;padding:6px 14px;cursor:pointer}.fidioma option{color:#15171B}</style>\n')
-PIE = '<div class="fidioma-fila"><select class="fidioma" aria-label="Idioma" data-noi18n></select></div>\n'
+# el idioma elegido acá vale también para las otras webs de Unity Tech (data-comparte="web"); el control es el común de /idiomas.js, con el aguamarina de Girvo
+CAB = (f'<script src="/idiomas.js?v={V_CAPA}" data-app="girvo-web" data-comparte="web" data-dic="/i18n/girvo/" data-v="{V_DIC}" data-langs="{",".join(IDIOMAS)}"></script>\n'
+       '<style>.fidioma-fila{margin-top:22px;--idm-acento:#0B8F78;--idm-acento-n:#1FD1B2}</style>\n')
+PIE = '<div class="fidioma-fila"><span data-idiomas></span></div>\n'
 
 def leer(n): return open(os.path.join(AQUI, n), encoding='utf-8').read()
 

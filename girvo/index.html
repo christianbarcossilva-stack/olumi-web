@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <script>/* la app vive en /girvo/app/: los enlaces viejos (avisos del motor, #flujo=…, ?nuevo=1) siguen llegando a ella */(function(){var h=location.hash,q=location.search;if(/[?&]nuevo=/.test(q)||h.length>1&&!/^#(historia|bloques|ver|confianza|estado|c[0-7])$/.test(h))location.replace('/girvo/app/'+q+h)})();
-document.documentElement.classList.add('js');try{var t=localStorage.getItem('girvo.tema');document.documentElement.dataset.modo=t==='dark'||t==='light'?t:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');if(localStorage.getItem('girvo.admin')==='1')document.documentElement.classList.add('es-admin');var w=localStorage.getItem('web.idioma');if(w)localStorage.setItem('girvo-web.idioma',w)}catch(e){document.documentElement.dataset.modo='dark'}</script>
+document.documentElement.classList.add('js');try{var t=localStorage.getItem('girvo.tema');document.documentElement.dataset.modo=t==='dark'||t==='light'?t:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');if(localStorage.getItem('girvo.admin')==='1')document.documentElement.classList.add('es-admin')}catch(e){document.documentElement.dataset.modo='dark'}</script>
 <title>Girvo · Lo que se repite, se hace solo</title>
 <meta name="description" content="Girvo arma flujos y agentes de IA que atienden el WhatsApp, leen el correo, avisan y anotan, con tu aprobación cuando hace falta. Hecho en Uruguay por Unity Tech.">
 <meta name="robots" content="index, follow">
@@ -279,8 +279,8 @@ footer{border-top:1px solid var(--li);padding:56px 0 40px;font-size:14.5px;color
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
-<script src="/idiomas.js?v=3" data-app="girvo-web" data-dic="/i18n/girvo/" data-v="2" data-langs="es,en,pt,fr,zh,hi"></script>
-<style>.fidioma-fila{margin-top:22px}.fidioma{appearance:none;-webkit-appearance:none;background:transparent;color:inherit;font:inherit;font-size:13.5px;border:1px solid currentColor;border-radius:999px;padding:6px 14px;cursor:pointer}.fidioma option{color:#15171B}</style>
+<script src="/idiomas.js?v=4" data-app="girvo-web" data-comparte="web" data-dic="/i18n/girvo/" data-v="2" data-langs="es,en,pt,fr,zh,hi"></script>
+<style>.fidioma-fila{margin-top:22px;--idm-acento:#0B8F78;--idm-acento-n:#1FD1B2}</style>
 </head>
 <body>
 <header class="top" id="top"><div class="ancho">
@@ -446,7 +446,7 @@ footer{border-top:1px solid var(--li);padding:56px 0 40px;font-size:14.5px;color
     <div><b>Legal</b><a href="/seguridad/">Seguridad</a></div>
   </div>
   <div class="fbase">© 2026 Unity Tech, Montevideo, Uruguay</div>
-<div class="fidioma-fila"><select class="fidioma" aria-label="Idioma" data-noi18n></select></div>
+<div class="fidioma-fila"><span data-idiomas></span></div>
 </div></footer>
 <script src="/tema.js?v=2"></script>
 <script>
@@ -618,12 +618,6 @@ footer{border-top:1px solid var(--li);padding:56px 0 40px;font-size:14.5px;color
 
   /* ── quien ya entró como administrador en este navegador: un toque a su Girvo ── */
   if (H.classList.contains('es-admin')) { var cta = $('#cta'); cta.textContent = 'Abrir tu Girvo'; cta.href = '/girvo/app/'; }
-
-  /* ── idioma: el selector del pie (el idioma elegido vale también para las otras webs de Unity Tech) ── */
-  var sel = $('.fidioma'), I = window.idiomas;
-  if (sel) { if (!I) sel.parentNode.remove(); else {
-    sel.innerHTML = I.lista.map(function (x) { return '<option value="' + x[0] + '" lang="' + x[0] + '">' + x[1] + '</option>'; }).join('');
-    sel.value = I.actual(); sel.addEventListener('change', function () { try { localStorage.setItem('web.idioma', sel.value); } catch (e) {} I.cambiar(sel.value); }); } }
 
   armar(); fotos(); leer(); requestAnimationFrame(tic);
 })();
