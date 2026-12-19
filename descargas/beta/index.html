@@ -8,11 +8,11 @@
 <meta name="description" content="Bajá Olumi, Ondi, Ondi Scanner y el integrador de Ondi para Windows, Mac y Linux. Cada programa con su botón para tu sistema, su tamaño y su versión.">
 <meta name="robots" content="noindex">
 <link rel="canonical" href="https://unitytech.uy/descargas/">
-<link rel="icon" href="/icono.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/olumi/app/icono-180.png">
+<link rel="icon" href="/inicio/marca.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/inicio/icono-180.png?v=2">
 <meta property="og:title" content="Descargas · Unity Tech">
 <meta property="og:description" content="Olumi, Ondi, Ondi Scanner y el integrador de Ondi, para Windows, Mac y Linux.">
-<meta property="og:image" content="https://unitytech.uy/og.png">
+<meta property="og:image" content="https://unitytech.uy/og.jpg">
 <meta name="theme-color" content="#000000">
 <!-- letras propias (/letras/, licencia OFL): antes venían de Google y su pedido trababa el primer dibujo -->
 <link rel="preload" href="/letras/instrument-sans.woff2?v=1" as="font" type="font/woff2" crossorigin>
@@ -20,6 +20,10 @@
 <link rel="stylesheet" href="/familia.css?v=7">
 <script src="/idiomas.js?v=3" data-app="web" data-dic="/i18n/web/" data-v="18" data-langs="es,en,pt"></script>
 <style>
+/* el símbolo de Unity Tech (el icosaedro): sus grises salen de --ut-a y --ut-b, que cambian con el tema */
+.mark .ut-i{width:20px;height:20px;flex:none}.ut-p{text-transform:uppercase;letter-spacing:.05em}.ut-p b{font-weight:inherit;color:#B8571A}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ut-a:#e6e6e6;--ut-b:#333;--ut-l:rgba(255,255,255,.2)}:root:not([data-theme="light"]) .ut-p b{color:#E8813A}}
+:root[data-theme="dark"]{--ut-a:#e6e6e6;--ut-b:#333;--ut-l:rgba(255,255,255,.2)}:root[data-theme="dark"] .ut-p b{color:#E8813A}
 :root{--acc:#ff6a13;--acc-ink:#fff;--acc-t:#ff8a45}
 main>section{padding-block:clamp(40px,6vw,84px)}
 .dtop{padding-block:clamp(48px,8vw,104px) clamp(24px,4vw,44px)!important;position:relative;overflow:hidden}
@@ -86,8 +90,9 @@ main>section{padding-block:clamp(40px,6vw,84px)}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="ut" viewBox="0 0 64 64"><path d="M59.82 47.57L34.57 55.07L32 62Z" fill="#404040" style="fill:color-mix(in srgb,var(--ut-a,#cccccc) 21%,var(--ut-b,#1a1a1a))"/><path d="M5.77 49.23L34.57 55.07L32 62Z" fill="#3c3c3c" style="fill:color-mix(in srgb,var(--ut-a,#cccccc) 19%,var(--ut-b,#1a1a1a))"/><path d="M50.78 25.88L59.82 47.57L58.23 14.77Z" fill="#202020" style="fill:color-mix(in srgb,var(--ut-a,#cccccc) 4%,var(--ut-b,#1a1a1a))"/><path d="M50.78 25.88L32 2L58.23 14.77Z" fill="#E8813A"/><path d="M17.37 26.9L5.77 49.23L4.18 16.43Z" fill="#c5c5c5" style="fill:color-mix(in srgb,var(--ut-a,#cccccc) 96%,var(--ut-b,#1a1a1a))"/><path d="M17.37 26.9L32 2L4.18 16.43Z" fill="#cccccc" style="fill:color-mix(in srgb,var(--ut-a,#cccccc) 100%,var(--ut-b,#1a1a1a))"/><path d="M50.78 25.88L59.82 47.57L34.57 55.07Z" fill="#353535" style="fill:color-mix(in srgb,var(--ut-a,#cccccc) 15%,var(--ut-b,#1a1a1a))"/><path d="M17.37 26.9L5.77 49.23L34.57 55.07Z" fill="#727272" style="fill:color-mix(in srgb,var(--ut-a,#cccccc) 50%,var(--ut-b,#1a1a1a))"/><path d="M50.78 25.88L17.37 26.9L32 2Z" fill="#696969" style="fill:color-mix(in srgb,var(--ut-a,#cccccc) 44%,var(--ut-b,#1a1a1a))"/><path d="M50.78 25.88L17.37 26.9L34.57 55.07Z" fill="#353535" style="fill:color-mix(in srgb,var(--ut-a,#cccccc) 16%,var(--ut-b,#1a1a1a))"/><path d="M50.78 25.88L17.37 26.9M50.78 25.88L32 2M50.78 25.88L59.82 47.57M50.78 25.88L58.23 14.77M50.78 25.88L34.57 55.07M17.37 26.9L32 2M17.37 26.9L5.77 49.23M17.37 26.9L34.57 55.07M17.37 26.9L4.18 16.43M32 2L58.23 14.77M32 2L4.18 16.43M5.77 49.23L34.57 55.07M5.77 49.23L4.18 16.43M5.77 49.23L32 62M59.82 47.57L58.23 14.77M59.82 47.57L34.57 55.07M59.82 47.57L32 62M34.57 55.07L32 62" fill="none" stroke="rgba(255,255,255,.35)" style="stroke:var(--ut-l,rgba(255,255,255,.35))" stroke-width=".45" stroke-linejoin="round" stroke-linecap="round"/></symbol></svg>
 <nav class="gnav" aria-label="Unity Tech"><div class="wrap">
-  <a class="mark" href="/"><i></i>Unity Tech</a>
+  <a class="mark" href="/" data-noi18n><svg class="ut-i" aria-hidden="true"><use href="#ut"/></svg><span class="ut-p">Unity <b>Tech</b></span></a>
   <a href="/olumi/">Olumi</a><a href="/ondi/">Ondi</a><a href="/kliva/">Kliva</a><a class="on" href="/descargas/">Descargas</a>
   <span class="sp"></span><a href="/#contacto">Contacto</a>
 </div></nav>
@@ -194,7 +199,7 @@ main>section{padding-block:clamp(40px,6vw,84px)}
 
 <footer class="ffoot"><div class="wrap">
   <div class="fcols">
-    <div><a class="mark" href="/"><i></i>Unity Tech</a><p>Software hecho en Montevideo por gente que instala fibra, cámaras y redes todos los días.</p></div>
+    <div><a class="mark" href="/" data-noi18n><svg class="ut-i" aria-hidden="true"><use href="#ut"/></svg><span class="ut-p">Unity <b>Tech</b></span></a><p>Software hecho en Montevideo por gente que instala fibra, cámaras y redes todos los días.</p></div>
     <div><b>Apps</b><a href="/olumi/">Olumi</a><a href="/ondi/">Ondi</a><a href="/kliva/">Kliva</a></div>
     <div><b>Entrar</b><a href="/olumi/app/">Olumi</a><a href="/ondi/app/">Ondi</a><a href="/kliva/beta/">Kliva (beta)</a></div>
     <div><b>Contacto</b><a href="mailto:hola@unitytech.uy">hola@unitytech.uy</a><a href="https://www.instagram.com/unitytech.uy/" target="_blank" rel="noopener">Instagram</a></div>

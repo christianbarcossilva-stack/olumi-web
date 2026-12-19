@@ -12,9 +12,9 @@
 <meta property="og:description" content="Motor 3D, automatización, inteligencia artificial e infraestructura propia. Funcionando en la página.">
 <meta property="og:url" content="https://unitytech.uy/">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://unitytech.uy/og.png">
-<link rel="icon" href="/inicio/marca.svg?v=1" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/inicio/icono-180.png?v=1">
+<meta property="og:image" content="https://unitytech.uy/og.jpg">
+<link rel="icon" href="/inicio/marca.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/inicio/icono-180.png?v=2">
 <meta name="theme-color" content="#17181B">
 <!-- letras desde /letras/ (OFL): Funnel Display para títulos, IBM Plex Mono solo para lecturas técnicas; el texto usa la letra del sistema -->
 <link rel="preload" href="/letras/funnel-display.woff2?v=1" as="font" type="font/woff2" crossorigin>
@@ -25,7 +25,7 @@
 @font-face{font-family:"Funnel Display";font-weight:300 800;font-display:swap;src:url(/letras/funnel-display.woff2?v=1) format("woff2")}
 @font-face{font-family:"Funnel fb";src:local("Arial"),local("Helvetica Neue"),local("Liberation Sans");size-adjust:107.8%;ascent-override:92.8%;descent-override:23.2%;line-gap-override:0%}   /* mientras llega la letra: mismas medidas, el título no cambia de renglones */
 @font-face{font-family:"Plex Mono";font-weight:500;font-display:swap;src:url(/letras/ibm-plex-mono-500.woff2) format("woff2")}
-:root{--bg:#17181B;--card:#202125;--ink:#F6F2EB;--sub:#DAD5CD;--mut:#C4BFB7;--dim:#A6A199;--li:rgba(243,238,230,.12);--li2:rgba(243,238,230,.22);--vel:23,24,27;--panel:rgba(34,35,40,.8);--mal:#FF6B5E;
+:root{--ut-a:#e6e6e6;--ut-b:#333;--ut-l:rgba(255,255,255,.2);--bg:#17181B;--card:#202125;--ink:#F6F2EB;--sub:#DAD5CD;--mut:#C4BFB7;--dim:#A6A199;--li:rgba(243,238,230,.12);--li2:rgba(243,238,230,.22);--vel:23,24,27;--panel:rgba(34,35,40,.8);--mal:#FF6B5E;
   --olumi:#FF7A1A;--ondi:#0B5FFF;--ondi-t:#6E9BFF;--kliva:#9D7CFF;--girvo:#1FD1B2;
   --fd:"Funnel Display","Funnel fb",ui-sans-serif,system-ui,sans-serif;--fb:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--fm:"Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   --ease:cubic-bezier(.2,.7,.2,1);--ancho:1200px;--pad:clamp(20px,5vw,64px);color-scheme:dark}
@@ -53,6 +53,7 @@ p{margin:0;text-wrap:pretty}
   background:rgba(34,35,40,.7);-webkit-backdrop-filter:saturate(1.4) blur(18px);backdrop-filter:saturate(1.4) blur(18px);box-shadow:inset 0 0 0 1px var(--li2),0 14px 34px -14px rgba(0,0,0,.9)}
 .barra-marca{display:flex;align-items:center;gap:10px;margin-right:auto;padding:6px 8px 6px 0;color:var(--ink);text-decoration:none;font:600 19px/1 var(--fd);letter-spacing:-.02em;white-space:nowrap}
 .barra-marca svg{width:24px;height:24px;flex:none}
+.ut-p{text-transform:uppercase;letter-spacing:.05em;font-size:.86em}.ut-p b{font-weight:inherit;color:#E8813A}
 .barra-links{display:flex;align-items:center;gap:2px;margin:0;padding:0;list-style:none}
 .barra-links li.solo-ancho{display:none}   /* «Contacto» solo en el menú del celular: en la compu ya está el botón */
 .barra-links>li>a,.barra-drop>button{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 13px;border:0;border-radius:999px;background:none;color:var(--mut);font:500 14.5px/1 var(--fb);text-decoration:none;cursor:pointer;transition:color .2s,background .2s}
@@ -302,10 +303,11 @@ a.prod:hover{box-shadow:inset 0 0 0 1px var(--li2);transform:translateY(-3px)}
 .cierre .wrap{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(40px,7vw,120px);align-items:center}
 .simbolo{position:relative;aspect-ratio:1;max-width:420px;width:100%;justify-self:center}
 .simbolo svg{width:100%;height:100%;overflow:visible}
-.luzh{stroke-dasharray:12 400;stroke-dashoffset:12;animation:luzh 4.8s cubic-bezier(.45,0,.55,1) infinite paused}
+.simbolo{isolation:isolate}.simbolo::before{content:"";position:absolute;z-index:-1;inset:-18%;background:radial-gradient(closest-side,rgba(232,129,58,.16),transparent);pointer-events:none}
+.luzh{stroke-dasharray:16 200;stroke-dashoffset:18;animation:luzh 7s cubic-bezier(.45,0,.55,1) infinite paused}
 .sec.ve .luzh{animation-play-state:running}
-.luzh:nth-of-type(2){animation-delay:.25s}.luzh:nth-of-type(3){animation-delay:.5s}.luzh:nth-of-type(4){animation-delay:.75s}
-@keyframes luzh{70%,to{stroke-dashoffset:-150}}
+.luzh:nth-of-type(2){animation-delay:3.2s}
+@keyframes luzh{45%,to{stroke-dashoffset:-100}}
 .cierre .cta{margin-top:34px}
 .redes{display:flex;gap:22px;margin-top:30px;flex-wrap:wrap}
 .redes a{color:var(--mut);text-decoration:none;font-size:14.5px;border-bottom:1px solid var(--li2);padding-bottom:2px}
@@ -392,7 +394,7 @@ html[lang=zh] .portada h1 span{display:block}
 <script>document.documentElement.classList.add('js');setTimeout(function(){if(!window.__portada)document.documentElement.classList.remove('js')},5000)</script>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="u" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><path d="M12 10V36C12 61.3 52 61.3 52 36V10"/><path d="M15.4 10V36C15.4 56.1 46.4 56.1 46.4 36V10"/><path d="M18.8 10V36C18.8 50.9 40.8 50.9 40.8 36V10"/><path d="M22.2 10V36C22.2 45.7 35.2 45.7 35.2 36V10"/></g></symbol>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="ut" viewBox="0 0 64 64"><path d="M59.82 47.57L34.57 55.07L32 62Z" fill="#404040" style="fill:color-mix(in srgb,var(--ut-a,#cccccc) 21%,var(--ut-b,#1a1a1a))"/><path d="M5.77 49.23L34.57 55.07L32 62Z" fill="#3c3c3c" style="fill:color-mix(in srgb,var(--ut-a,#cccccc) 19%,var(--ut-b,#1a1a1a))"/><path d="M50.78 25.88L59.82 47.57L58.23 14.77Z" fill="#202020" style="fill:color-mix(in srgb,var(--ut-a,#cccccc) 4%,var(--ut-b,#1a1a1a))"/><path d="M50.78 25.88L32 2L58.23 14.77Z" fill="#E8813A"/><path d="M17.37 26.9L5.77 49.23L4.18 16.43Z" fill="#c5c5c5" style="fill:color-mix(in srgb,var(--ut-a,#cccccc) 96%,var(--ut-b,#1a1a1a))"/><path d="M17.37 26.9L32 2L4.18 16.43Z" fill="#cccccc" style="fill:color-mix(in srgb,var(--ut-a,#cccccc) 100%,var(--ut-b,#1a1a1a))"/><path d="M50.78 25.88L59.82 47.57L34.57 55.07Z" fill="#353535" style="fill:color-mix(in srgb,var(--ut-a,#cccccc) 15%,var(--ut-b,#1a1a1a))"/><path d="M17.37 26.9L5.77 49.23L34.57 55.07Z" fill="#727272" style="fill:color-mix(in srgb,var(--ut-a,#cccccc) 50%,var(--ut-b,#1a1a1a))"/><path d="M50.78 25.88L17.37 26.9L32 2Z" fill="#696969" style="fill:color-mix(in srgb,var(--ut-a,#cccccc) 44%,var(--ut-b,#1a1a1a))"/><path d="M50.78 25.88L17.37 26.9L34.57 55.07Z" fill="#353535" style="fill:color-mix(in srgb,var(--ut-a,#cccccc) 16%,var(--ut-b,#1a1a1a))"/><path d="M50.78 25.88L17.37 26.9M50.78 25.88L32 2M50.78 25.88L59.82 47.57M50.78 25.88L58.23 14.77M50.78 25.88L34.57 55.07M17.37 26.9L32 2M17.37 26.9L5.77 49.23M17.37 26.9L34.57 55.07M17.37 26.9L4.18 16.43M32 2L58.23 14.77M32 2L4.18 16.43M5.77 49.23L34.57 55.07M5.77 49.23L4.18 16.43M5.77 49.23L32 62M59.82 47.57L58.23 14.77M59.82 47.57L34.57 55.07M59.82 47.57L32 62M34.57 55.07L32 62" fill="none" stroke="rgba(255,255,255,.35)" style="stroke:var(--ut-l,rgba(255,255,255,.35))" stroke-width=".45" stroke-linejoin="round" stroke-linecap="round"/></symbol>
   <symbol id="i-olumi" viewBox="0 0 120 120"><rect width="120" height="120" rx="30" fill="#1E1F23"/><circle cx="56" cy="64" r="30" stroke="#FFC93C" stroke-width="15" fill="none"/><circle cx="92" cy="28" r="10.5" fill="#FF7A1A"/></symbol>
   <symbol id="i-ondi" viewBox="0 0 34 34"><rect width="34" height="34" rx="8" fill="#14171A"/><g stroke-width="2.2" fill="none" stroke-linecap="round"><path d="M5 22c9 0 12-10 24-10" stroke="#0B5FFF"/><path d="M5 22c9 0 12-6 24-6" stroke="#FF7A1A"/><path d="M5 22c9 0 12-2 24-2" stroke="#18A957"/><path d="M5 22c9 0 12 2 24 2" stroke="#F7C600"/><path d="M5 22c9 0 12 6 24 6" stroke="#E5383B"/></g></symbol>
   <symbol id="i-kliva" viewBox="0 0 38 38"><rect width="38" height="38" rx="10" fill="#1E1F23"/><g fill="none" stroke="#F3F4F6" stroke-linecap="round"><path d="M12 9v20" stroke-width="3.2"/><path d="M14.5 19.5l9-8.3" stroke-width="2.4"/><path d="M16.5 21.5L25 29" stroke-width="1.4" stroke-dasharray="1.6 2.4" opacity=".6"/></g><circle cx="26.5" cy="9.5" r="2.8" fill="#9D7CFF"/></symbol>
@@ -400,7 +402,7 @@ html[lang=zh] .portada h1 span{display:block}
 
 <header class="barra" data-barra>
   <nav class="barra-in" aria-label="Unity Tech">
-    <a class="barra-marca" href="/" aria-label="Unity Tech, inicio" data-noi18n><svg aria-hidden="true"><use href="#u"/></svg>unity tech</a>
+    <a class="barra-marca" href="/" aria-label="Unity Tech, inicio" data-noi18n><svg aria-hidden="true"><use href="#ut"/></svg><span class="ut-p">Unity <b>Tech</b></span></a>
     <ul class="barra-links" id="barra-menu">
       <li><a href="#tecnologia">Tecnología</a></li>
       <li class="barra-drop"><button type="button" aria-expanded="false" aria-controls="barra-prod">Productos<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5"/></svg></button>
@@ -598,14 +600,9 @@ html[lang=zh] .portada h1 span{display:block}
 
 <section class="sec cierre" id="contacto"><div class="wrap">
   <div class="simbolo" aria-hidden="true">
-    <svg viewBox="0 0 64 64"><defs>
-      <linearGradient id="h0" x1="0" y1="36" x2="0" y2="10" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FF7A1A" stop-opacity="0"/><stop offset="1" stop-color="#FF7A1A"/></linearGradient>
-      <linearGradient id="h1" x1="0" y1="36" x2="0" y2="10" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#0B5FFF" stop-opacity="0"/><stop offset="1" stop-color="#3E7BFF"/></linearGradient>
-      <linearGradient id="h2" x1="0" y1="36" x2="0" y2="10" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#9D7CFF" stop-opacity="0"/><stop offset="1" stop-color="#9D7CFF"/></linearGradient>
-      <linearGradient id="h3" x1="0" y1="36" x2="0" y2="10" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#1FD1B2" stop-opacity="0"/><stop offset="1" stop-color="#1FD1B2"/></linearGradient></defs>
-      <use href="#u" color="#F3EEE6"/>
-      <g fill="none" stroke-width="3.4" stroke-linecap="round"><path d="M52 36V10" stroke="url(#h0)"/><path d="M46.4 36V10" stroke="url(#h1)"/><path d="M40.8 36V10" stroke="url(#h2)"/><path d="M35.2 36V10" stroke="url(#h3)"/></g>
-      <g fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"><path class="luzh" pathLength="144" d="M12 10V36C12 61.3 52 61.3 52 36V10"/><path class="luzh" pathLength="144" d="M15.4 10V36C15.4 56.1 46.4 56.1 46.4 36V10"/><path class="luzh" pathLength="144" d="M18.8 10V36C18.8 50.9 40.8 50.9 40.8 36V10"/><path class="luzh" pathLength="144" d="M22.2 10V36C22.2 45.7 35.2 45.7 35.2 36V10"/></g>
+    <svg viewBox="0 0 64 64"><defs><linearGradient id="luz" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFD2AE"/><stop offset=".5" stop-color="#E8813A"/><stop offset="1" stop-color="#FFB37A"/></linearGradient></defs>
+      <use href="#ut"/>
+      <g fill="none" stroke="url(#luz)" stroke-width=".9" stroke-linecap="round" stroke-linejoin="round"><path class="luzh" pathLength="100" d="M32 2L58.23 14.77L59.82 47.57L32 62L5.77 49.23L4.18 16.43Z"/><path class="luzh" pathLength="100" d="M50.78 25.88L17.37 26.9L34.57 55.07Z"/></g>
     </svg>
   </div>
   <div data-a>
@@ -619,7 +616,7 @@ html[lang=zh] .portada h1 span{display:block}
 
 <p class="vprev" aria-hidden="true">Vista previa · todavía no es la página pública</p>
 <footer><div class="wrap">
-  <a class="marca" href="/" data-noi18n><svg aria-hidden="true"><use href="#u"/></svg>unity tech</a>
+  <a class="marca" href="/" data-noi18n><svg aria-hidden="true"><use href="#ut"/></svg><span class="ut-p">Unity <b>Tech</b></span></a>
   <span>Unity Tech hace el software que ordena las instalaciones.</span>
   <nav aria-label="Pie"><a href="/olumi/">Olumi</a><a href="/ondi/">Ondi</a><a href="/kliva/">Kliva</a><a href="/descargas/">Descargas</a><a href="/seguridad/">Seguridad</a><a href="/olumi/privacidad.html">Privacidad</a><a href="/olumi/terminos.html">Términos</a></nav>
   <div class="base"><span data-noi18n>© 2026 Unity Tech · Montevideo, Uruguay</span><select class="fidioma" aria-label="Idioma" data-noi18n></select></div>

@@ -10,7 +10,7 @@ Christian, 18/12 21:08: «pasa todo a unitytech.uy». Es la versión C elegida e
   - `escena.json`: la escena del motor.
   - `novedades.json`: «Lo nuevo». Para sumar un hito, se agrega un renglón arriba de todo.
   - `img/`: fotos de cada parada y `fotos.json`, con dónde cae cada etiqueta.
-  - `marca.svg` e `icono-180.png`.
+  - `marca.svg` e `icono-180.png`: el símbolo (el icosaedro, ver `servidor/web/marca/LEEME.md`).
 - `servidor/web/portada/idiomas.py`: textos en los seis idiomas. Texto nuevo = un renglón `t(...)`, correr el script y subir `data-v` en `index.html`.
 - `/nuevo/portada/`: lleva a `/`.
 - `/nuevo/portada-anterior/`: la portada de antes, sin indexar, para mirarla. `/nuevo/portada-a/`, `-b/` y `-c/` quedan de referencia.
