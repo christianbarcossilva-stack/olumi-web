@@ -281,12 +281,12 @@ func informeRed(b *strings.Builder, R Resultado, e func(string) string) {
 		}
 	}
 	b.WriteString(`<h2>Switches y VLAN</h2><div class="vls">`)
-	j := 0
+	nv := 0
 	for _, v := range t.VLANs { // los mismos colores que en la pantalla (visual.js, colorVLAN): la VLAN 1 en gris
 		c := "#8D979F"
 		if v.ID != 1 {
-			c = []string{"#0B5FFF", "#FF7A1A", "#18A957", "#8A5A3C", "#E5383B", "#F7C600", "#7A4FE0", "#F58FB6", "#19C6C1"}[j%9]
-			j++
+			c = []string{"#0B5FFF", "#FF7A1A", "#18A957", "#8A5A3C", "#E5383B", "#F7C600", "#7A4FE0", "#F58FB6", "#19C6C1"}[nv%9]
+			nv++
 		}
 		fmt.Fprintf(b, `<span style="--c:%s"><b>VLAN %d</b> %s %s · %d equipos</span>`, c, v.ID, e(v.Nombre), e(v.Red), cuenta[v.ID])
 	}
