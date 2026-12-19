@@ -41,7 +41,7 @@
   // ---- lo nuevo: sale de novedades.json (también el dato de «cambios en el código» del tablero) ----
   var escH = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var fe = function (s, o) { var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString('es-UY', o); };
-  fetch('novedades.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (j) {
+  fetch('/inicio/novedades.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (j) {
     var L = (j.hitos || []).slice().sort(function (a, b) { return a.fecha < b.fecha ? 1 : a.fecha > b.fecha ? -1 : 0; }), ul = $('#linea'), VER = 8, m = j.mes || {};
     ul.innerHTML = L.map(function (h, i) {
       var t = h.enlace ? '<a href="' + escH(h.enlace) + '">' + escH(h.titulo) + '</a>' : escH(h.titulo), ok = h.estado === 'publicado';
@@ -144,7 +144,7 @@
   function foto(i) {
     var im = $('.foto[data-i="' + i + '"]', esc);
     if (!im) { im = D.createElement('img'); im.className = 'foto'; im.dataset.i = i; im.alt = ''; im.decoding = 'async';
-      im.src = 'img/t' + i + (angosta() ? '-m' : '') + '.webp?v=2'; $('#marcas').before(im); }
+      im.src = '/inicio/img/t' + i + (angosta() ? '-m' : '') + '.webp?v=2'; $('#marcas').before(im); }
     return im;
   }
   function verFoto(i) {
@@ -223,7 +223,7 @@
   var abierto = false;
   function abrir() {
     if (abierto) return; abierto = true; esc.classList.add('arma');
-    fetch('escena.json').then(function (r) { return r.json(); }).then(function (E) {
+    fetch('/inicio/escena.json').then(function (r) { return r.json(); }).then(function (E) {
       W.__maquetaHost = { state: { escena: E }, tema: 'oscuro', role: 'cli', paredes: 'corte', park: 'Instalaciones Demo', alTocar: tocar };
       // el iframe se crea recién ahora: uno vacío en la página demoraba el primer dibujo hasta 2 s (medido con CPU ×4)
       f = D.createElement('iframe'); f.id = 'm3d'; f.tabIndex = -1; f.title = 'Motor 3D de Unity Tech: maqueta de una empresa de ejemplo. Arrastrá para moverla.';
@@ -262,11 +262,13 @@
     if (D.readyState === 'complete') ir(); else addEventListener('load', ir, { once: true }); setTimeout(ir, 6000); }
   if (!celu && !lento && !/[?&]sin3d=1/.test(location.search)) despues(abrir);
   // las posiciones de las marcas sobre las fotos (las anota la prueba que saca las fotos)
-  fetch('img/fotos.json').then(function (r) { return r.json(); }).then(function (j) { FOTOS = j; if (!vivo) { ubicarFotoMarcas(); var c = (angosta() ? TOMA_M : TOMA)[0]; medidas({ tx: c[0], tz: c[1], yaw: c[2], pitch: c[3], d: c[4] }); } }).catch(function () {});
+  fetch('/inicio/img/fotos.json').then(function (r) { return r.json(); }).then(function (j) { FOTOS = j; if (!vivo) { ubicarFotoMarcas(); var c = (angosta() ? TOMA_M : TOMA)[0]; medidas({ tx: c[0], tz: c[1], yaw: c[2], pitch: c[3], d: c[4] }); } }).catch(function () {});
 
   if ('IntersectionObserver' in W) new IntersectionObserver(function (e) { visible = e[0].isIntersecting; if (visible) { mover(); if (M) M.dirty = true; } }).observe(esc);
   addEventListener('scroll', upd, { passive: true });
   addEventListener('resize', function () { upd(); if (vivo) proyectar(); else ubicarFotoMarcas(); });
+  // lo que leen los buscadores y las redes también en el idioma elegido (el título lo traduce la capa común)
+  setTimeout(function () { var I = W.idiomas; if (!I || I.actual() === 'es') return; $$('meta[name="description"],meta[property="og:title"],meta[property="og:description"]').forEach(function (m) { m.content = I.traducir(m.content); }); }, 1500);
   // la web de Girvo: una sola dirección para la barra, la parada de automatización y la tarjeta (la arma el equipo de Girvo)
   var GIRVO_WEB = '/girvo/'; $$('[data-girvo]').forEach(function (a) { a.href = GIRVO_WEB; });
   // idioma: el selector del pie se arma con los idiomas que ofrece la capa común /idiomas.js

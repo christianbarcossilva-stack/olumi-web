@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Idiomas de la portada de Unity Tech (nuevo/portada/): suma sus textos a los diccionarios comunes de las webs (/i18n/web/<idioma>.json).
+"""Idiomas de la portada de Unity Tech (index.html de la raíz, con sus archivos en inicio/): suma sus textos a los diccionarios comunes de las webs (/i18n/web/<idioma>.json).
 
 La página está escrita en castellano y la capa común /idiomas.js traduce cada texto que encuentra en el diccionario. Acá está la tabla
 (castellano → inglés, portugués, francés, chino, hindi) y el paso que la vuelca en los cinco diccionarios:
@@ -266,6 +266,11 @@ t("Flujos y agentes con inteligencia artificial propios", "Our own flows and AI 
 t("Girvo, próximamente", "Girvo, coming soon", "Girvo, em breve", "Girvo, bientôt", "Girvo，即将推出", "Girvo, जल्द आ रहा है")
 t("Conocer Girvo", "Explore Girvo", "Conhecer o Girvo", "Découvrir Girvo", "了解 Girvo", "Girvo के बारे में जानें")
 t("Flujos y agentes con inteligencia artificial propios, con aprobación humana. Cada error dice qué hacer, las conexiones se prueban solas y no se cobra por ejecución. Hoy lo usamos puertas adentro.", "Our own flows and AI agents, with human approval. Every error says what to do, connections test themselves and there is no charge per run. Today we use it in-house.", "Fluxos e agentes com inteligência artificial próprios, com aprovação humana. Cada erro diz o que fazer, as conexões se testam sozinhas e não há cobrança por execução. Hoje usamos internamente.", "Nos propres flux et agents d’IA, avec validation humaine. Chaque erreur indique quoi faire, les connexions se testent seules et rien n’est facturé à l’exécution. Aujourd’hui, nous l’utilisons en interne.", "自有的流程和人工智能体，关键步骤由人工审批。每个错误都会提示该怎么做，连接会自动自检，不按执行次数收费。目前我们在内部使用。", "अपने फ़्लो और आर्टिफ़िशियल इंटेलिजेंस एजेंट, इंसानी मंज़ूरी के साथ। हर त्रुटि बताती है कि क्या करना है, कनेक्शन ख़ुद को जाँचते हैं और हर बार चलाने का कोई शुल्क नहीं। आज हम इसे अंदरूनी तौर पर इस्तेमाल करते हैं।")
+
+# portada oficial (18/12): eslogan de dos renglones como máximo y lo que leen buscadores y redes
+t("Motor 3D, automatización e IA propios, funcionando en esta página.", "Our own 3D engine, automation and AI, running on this page.", "Motor 3D, automação e IA próprios, funcionando nesta página.", "Moteur 3D, automatisation et IA maison, en marche sur cette page.", "自有的 3D 引擎、自动化和 AI，就在这个页面上运行。", "अपना 3D इंजन, ऑटोमेशन और AI, इसी पेज पर चलता हुआ।")
+t("Motor 3D, automatización, inteligencia artificial e infraestructura propia. Unity Tech hace el software de Olumi, Ondi, Kliva y Girvo.", "3D engine, automation, artificial intelligence and our own infrastructure. Unity Tech builds the software behind Olumi, Ondi, Kliva and Girvo.", "Motor 3D, automação, inteligência artificial e infraestrutura própria. A Unity Tech faz o software do Olumi, do Ondi, do Kliva e do Girvo.", "Moteur 3D, automatisation, intelligence artificielle et infrastructure propre. Unity Tech crée le logiciel d’Olumi, Ondi, Kliva et Girvo.", "3D 引擎、自动化、人工智能和自有基础设施。Unity Tech 打造 Olumi、Ondi、Kliva 和 Girvo 背后的软件。", "3D इंजन, ऑटोमेशन, आर्टिफ़िशियल इंटेलिजेंस और अपना इन्फ़्रास्ट्रक्चर। Unity Tech, Olumi, Ondi, Kliva और Girvo का सॉफ़्टवेयर बनाता है।")
+t("Motor 3D, automatización, inteligencia artificial e infraestructura propia. Funcionando en la página.", "3D engine, automation, artificial intelligence and our own infrastructure. Running on the page.", "Motor 3D, automação, inteligência artificial e infraestrutura própria. Funcionando na página.", "Moteur 3D, automatisation, intelligence artificielle et infrastructure propre. En marche sur la page.", "3D 引擎、自动化、人工智能和自有基础设施，就在页面上运行。", "3D इंजन, ऑटोमेशन, आर्टिफ़िशियल इंटेलिजेंस और अपना इन्फ़्रास्ट्रक्चर। पेज पर चलता हुआ।")
 
 
 if __name__ == '__main__':
