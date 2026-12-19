@@ -52,8 +52,8 @@ func TestDiccionarios(t *testing.T) {
 		t.Skip("sin es.txt")
 	}
 	claves := []string{}
-	for _, l := range strings.Split(strings.TrimSpace(string(es)), "\n") {
-		claves = append(claves, strings.SplitN(l, "|", 2)[1])
+	for _, l := range strings.Split(strings.TrimSpace(string(es)), "\n") { // en Windows git puede bajarlo con \r\n
+		claves = append(claves, strings.TrimRight(strings.SplitN(l, "|", 2)[1], "\r"))
 	}
 	marcas := regexp.MustCompile(`\{\w+\}|%[ds]|</?\w+[^>]*>`)
 	for _, l := range IDIOMAS[1:] {

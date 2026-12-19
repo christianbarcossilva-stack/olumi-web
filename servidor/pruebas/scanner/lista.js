@@ -96,8 +96,8 @@ const DIC = l => l === 'es' ? {} : JSON.parse(fs.readFileSync(`${SC}/src/ui/i18n
   await ir(p); const chips = await p.$$eval('#mias [data-red]', l => l.map(b => b.textContent + '|' + b.getAttribute('aria-pressed') + '|' + b.title));
   ok('red · con wifi: el nombre de la red, la activa primero y marcada', await p.inputValue('#red') === '192.168.10.0/24' && /Oficina-5G/.test(chips[0]) && /\|true\|/.test(chips[0]) && /máscara 255\.255\.255\.0/.test(chips[0]), chips[0]);
   ok('red · la red grande (/16) propone la /24 de esta compu y lo explica', /La red entera es 10\.20\.0\.0\/16/.test(chips[1]), chips[1].split('|')[2]);
-  await p.click('#mias [data-red="10.20.0.0/24"]'); ok('red · elegir otra placa cambia la red a recorrer (y se puede escribir a mano)', await p.inputValue('#red') === '10.20.0.0/24');
   await p.screenshot({ path: SAL + '/red-automatica.png', clip: { x: 0, y: 0, width: 1440, height: 260 } });
+  await p.click('#mias [data-red="10.20.0.0/24"]'); ok('red · elegir otra placa cambia la red a recorrer (y se puede escribir a mano)', await p.inputValue('#red') === '10.20.0.0/24');
   await p.unroute('**/api/estado');
 
   // ----- 5. cada idioma: sin textos sin traducir, sin desbordes, árabe de derecha a izquierda -----
