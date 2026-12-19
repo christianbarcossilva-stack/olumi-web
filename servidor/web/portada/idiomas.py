@@ -273,6 +273,24 @@ t("Motor 3D, automatización, inteligencia artificial e infraestructura propia. 
 t("Motor 3D, automatización, inteligencia artificial e infraestructura propia. Funcionando en la página.", "3D engine, automation, artificial intelligence and our own infrastructure. Running on the page.", "Motor 3D, automação, inteligência artificial e infraestrutura própria. Funcionando na página.", "Moteur 3D, automatisation, intelligence artificielle et infrastructure propre. En marche sur la page.", "3D 引擎、自动化、人工智能和自有基础设施，就在页面上运行。", "3D इंजन, ऑटोमेशन, आर्टिफ़िशियल इंटेलिजेंस और अपना इन्फ़्रास्ट्रक्चर। पेज पर चलता हुआ।")
 
 
+# vistas previas «algo tecnológico» T2 y T3 (18/12): la red de la maqueta y el registro de la visita
+t("Red de la maqueta · datos de ejemplo", "Model network · sample data", "Rede da maquete · dados de exemplo", "Réseau de la maquette · données d’exemple", "模型网络 · 示例数据", "मॉडल का नेटवर्क · उदाहरण डेटा")
+t("AP-01 · Administración", "AP-01 · Admin office", "AP-01 · Administração", "AP-01 · Administration", "AP-01 · 行政区", "AP-01 · प्रशासन")
+t("AP-02 · Área técnica", "AP-02 · Technical area", "AP-02 · Área técnica", "AP-02 · Zone technique", "AP-02 · 技术区", "AP-02 · तकनीकी क्षेत्र")
+t("C-01 · Entrada", "C-01 · Entrance", "C-01 · Entrada", "C-01 · Entrée", "C-01 · 入口", "C-01 · प्रवेश")
+t("C-02 · Estacionamiento", "C-02 · Parking", "C-02 · Estacionamento", "C-02 · Parking", "C-02 · 停车场", "C-02 · पार्किंग")
+t("ACC-01 · Entrada", "ACC-01 · Entrance", "ACC-01 · Entrada", "ACC-01 · Entrée", "ACC-01 · 入口", "ACC-01 · प्रवेश")
+t("ACC-02 · Servidores", "ACC-02 · Server room", "ACC-02 · Servidores", "ACC-02 · Serveurs", "ACC-02 · 机房", "ACC-02 · सर्वर रूम")
+t("Rack · Servidores", "Rack · Server room", "Rack · Servidores", "Baie · Serveurs", "机柜 · 机房", "रैक · सर्वर रूम")
+t("Rack", "Rack", "Rack", "Baie", "机柜", "रैक")
+t("señal {n} dBm", "signal {n} dBm", "sinal {n} dBm", "signal {n} dBm", "信号 {n} dBm", "सिग्नल {n} dBm")
+t("grabando · 25 cps", "recording · 25 fps", "gravando · 25 qps", "enregistrement · 25 i/s", "录像中 · 25 帧/秒", "रिकॉर्डिंग · 25 fps")
+t("Registro de esta visita", "This visit's log", "Registro desta visita", "Journal de cette visite", "本次访问日志", "इस विज़िट का लॉग")
+t("Conexión local, de prueba", "Local test connection", "Conexão local, de teste", "Connexion locale, de test", "本地测试连接", "लोकल टेस्ट कनेक्शन")
+t("Piezas en la escena del motor", "Pieces in the engine scene", "Peças na cena do motor", "Pièces dans la scène du moteur", "引擎场景中的构件", "इंजन के दृश्य में हिस्से")
+t("Motor 3D en marcha", "3D engine running", "Motor 3D em funcionamento", "Moteur 3D en marche", "3D 引擎已运行", "3D इंजन चालू")
+
+
 if __name__ == '__main__':
     raiz = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'i18n', 'web')
     ver = '--ver' in sys.argv

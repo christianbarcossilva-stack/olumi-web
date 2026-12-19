@@ -1,0 +1,30 @@
+/* T3 · plano técnico: grilla fina de plano, registro de eventos en monoespaciada, barrido al entrar cada sección y contadores que suben */
+.sec{background-image:linear-gradient(rgba(243,238,230,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(243,238,230,.045) 1px,transparent 1px),
+  linear-gradient(rgba(243,238,230,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(243,238,230,.025) 1px,transparent 1px);
+  background-size:120px 120px,120px 120px,24px 24px,24px 24px;background-position:center top}
+.sec.clara{background-color:var(--bg);background-image:linear-gradient(rgba(22,23,26,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(22,23,26,.06) 1px,transparent 1px),
+  linear-gradient(rgba(22,23,26,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(22,23,26,.03) 1px,transparent 1px)}
+/* marcas de registro en las esquinas de cada sección, como en un plano */
+.sec>.wrap{position:relative}
+.sec>.wrap::before,.sec>.wrap::after{content:"";position:absolute;top:calc(-1 * clamp(70px,8vw,120px));width:14px;height:14px;pointer-events:none;opacity:.5;
+  background:linear-gradient(currentColor,currentColor) center/1px 100% no-repeat,linear-gradient(currentColor,currentColor) center/100% 1px no-repeat;color:var(--dim)}
+.sec>.wrap::before{left:calc(var(--pad) - 7px)}.sec>.wrap::after{right:calc(var(--pad) - 7px)}
+/* el barrido: una línea de luz baja una vez por la sección cuando aparece */
+.sec{overflow:clip}
+.sec::after{content:"";position:absolute;left:0;right:0;top:0;height:120px;pointer-events:none;opacity:0;transform:translateY(-120px);
+  background:linear-gradient(180deg,transparent,rgba(232,129,58,.07) 70%,rgba(255,179,122,.55) 99%,transparent);}
+.sec.t3-ve::after{animation:t3barre 1.5s cubic-bezier(.3,.6,.3,1) both}
+@keyframes t3barre{0%{opacity:1;transform:translateY(-120px)}85%{opacity:1}to{opacity:0;transform:translateY(var(--t3h,800px))}}
+/* el registro del primer pantallazo */
+.t3-log{position:absolute;z-index:3;left:var(--pad);top:96px;width:min(390px,34vw);margin:0;padding:12px 14px 10px;list-style:none;border-radius:12px;background:rgba(17,18,20,.58);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:inset 0 0 0 1px rgba(243,238,230,.12);color:#C4BFB7;font:500 11.5px/1.65 var(--fm);pointer-events:none;transition:opacity .4s}
+.t3-log .cab{display:flex;justify-content:space-between;color:#8d8983;margin-bottom:4px;letter-spacing:.04em;text-transform:uppercase;font-size:10.5px}
+.t3-log .cab i{width:7px;height:7px;border-radius:50%;background:#34d399;box-shadow:0 0 8px #34d399;align-self:center}
+.t3-log .r{display:grid;grid-template-columns:auto minmax(0,1fr) 9ch;gap:10px;white-space:nowrap;overflow:hidden;height:19px}.t3-log .r.ult{animation:t3entra .35s var(--ease) both}.t3-log .r span{overflow:hidden;text-overflow:ellipsis}
+.t3-log .r time{color:#8d8983;flex:none}.t3-log .r b{font-weight:500;color:#F6F2EB}.t3-log .r.ult::after{content:"▍";color:#E8813A;animation:t3cursor 1s steps(2) infinite}
+.t3-log.fuera{opacity:0}
+@keyframes t3entra{from{opacity:0;transform:translateY(6px)}}
+@keyframes t3cursor{50%{opacity:0}}
+@media (max-width:860px){.t3-log{top:222px;left:20px;width:calc(100% - 176px);padding:8px 10px 6px;font-size:10.5px}.t3-log .cab{display:none}.t3-log .r:not(.ult){display:none}.t3-log .r{height:17px;gap:7px;grid-template-columns:minmax(0,1fr) 9ch}.t3-log .r time{display:none}}
+.t3-cnt{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){.sec.t3-ve::after{animation:none}.t3-log .r.ult{animation:none}.t3-log .r.ult::after{animation:none}}

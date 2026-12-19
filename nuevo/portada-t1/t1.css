@@ -1,0 +1,5 @@
+/* T1 · el icosaedro vivo: el lienzo va encima del dibujo fijo (que queda para cuando no hay JavaScript) */
+.simbolo canvas.vivo{position:absolute;inset:0;width:100%;height:100%}
+.simbolo.con-vivo>svg{opacity:0}
+.cierre .simbolo{cursor:default;touch-action:pan-y}
+h1.dec span{white-space:nowrap;font-variant-ligatures:none}

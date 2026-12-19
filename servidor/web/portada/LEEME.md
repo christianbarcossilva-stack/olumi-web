@@ -13,6 +13,7 @@ Christian, 18/12 21:08: «pasa todo a unitytech.uy». Es la versión C elegida e
   - `marca.svg` e `icono-180.png`: el símbolo (el icosaedro, ver `servidor/web/marca/LEEME.md`).
 - `servidor/web/portada/idiomas.py`: textos en los seis idiomas. Texto nuevo = un renglón `t(...)`, correr el script y subir `data-v` en `index.html`.
 - `/nuevo/portada/`: lleva a `/`.
+- `/nuevo/portada-t1/`, `-t2/` y `-t3/` (18/12, vista previa «le falta algo tecnológico»): la portada de hoy con un toque distinto cada una (T1 el icosaedro vivo y el título que se decodifica, T2 la red de la maqueta en vivo sobre la escena, T3 plano técnico: registro de la visita, grilla, barrido y contadores). Se arman con `python3 servidor/web/portada/tecno.py` desde `index.html`; lo propio de cada una está en `tN.css` y `tN.js` de su carpeta. Si cambia la portada, se vuelve a correr.
 - `/nuevo/portada-anterior/`: la portada de antes, sin indexar, para mirarla. `/nuevo/portada-a/`, `-b/` y `-c/` quedan de referencia.
 
 ## Volver a la portada anterior (un minuto)
