@@ -181,11 +181,6 @@
   addEventListener('scroll',function(){upd();segUpd()},{passive:true});addEventListener('resize',function(){medir();upd();segUpd();pon($('.tabs a.on'))});
   if(matchMedia('(hover:hover) and (pointer:fine)').matches&&!reduce)addEventListener('pointermove',function(e){if(!vis||!M)return;px=e.clientX/innerWidth*2-1;py=e.clientY/innerHeight*2-1;mover()},{passive:true});
   if('IntersectionObserver' in window)new IntersectionObserver(function(e){vis=e[0].isIntersecting;if(vis)mover()}).observe(cine);
-  // la tarjeta de la portada late con el día: cada tanto se cierra una visita más
-  var miniN=$('#miniN'),miniB=$('#miniB'),miniV=$('#miniV'),mini=$('#mini'),VIVO=['Diego cerró la visita en Barraca Norte','Martín cerró el mantenimiento del edificio','Lucía pasó un WhatsApp a ticket'],nv=24,iv=0;
-  if(miniN&&!reduce)setInterval(function(){if(!vis||S>.4||nv>=27||D.hidden)return;var t=VIVO[iv++%VIVO.length];miniV.textContent=t;miniV.classList.add('v');
-    if(iv%3!==0){nv++;miniN.textContent=nv;miniB.style.setProperty('--w',(nv/38*100).toFixed(1)+'%');mini.classList.remove('pum');void mini.offsetWidth;mini.classList.add('pum')}
-    setTimeout(function(){miniV.classList.remove('v')},3600)},5200);
 
   // ---- Seguridad: cada capítulo prende su dibujo ----
   var caps=$$('.sg .cap'),lays=$$('.sg .lay'),capOn='';

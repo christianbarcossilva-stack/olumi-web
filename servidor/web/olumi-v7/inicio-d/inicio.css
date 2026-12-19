@@ -1,16 +1,13 @@
-/* ===== Inicio versión D (18/12, vista previa) · la mezcla =====
+/* ===== El inicio (versión D, la mezcla de A, B y C; pública desde el 18/12 noche) =====
    Christian 18/12 15:36: «Mezcla sí y vemos qué sale». De C: la marca gigante (la «o» es el aro del logo) y su punto naranja, que es el pedido,
    la oficina que se enciende y la hora de Montevideo. De B: el plano de calles, muy tenue, por donde viaja el punto, y la onda al llegar.
-   De A: la pila de placas de vidrio (el material de las descargas) que avanza con el viaje y el contador. Lo arma inicio-d/armar.py. */
-@font-face{font-family:"Funnel Display";font-style:normal;font-weight:300 800;font-display:swap;src:url(/letras/funnel-display.woff2?v=1) format("woff2")}
+   De A: la pila de placas de vidrio (el material de las descargas) que avanza con el viaje y el contador. Lo mete construir.py; la letra de la marca es la de hoy. */
 .hc{--o:#FFC93C;--pa-f:var(--f)}   /* adentro de .utdl el componente usa --f para un color */
 html:not(.n) .hc{--o:var(--graf)}   /* de día el aro amarillo casi no se ve sobre el gris claro: va en el grafito del logo (el punto sigue naranja) */
 .ch.hero.hc{align-items:center;padding:96px 0 clamp(70px,11vh,120px)}
 .hc .wrap{align-items:end}
-/* la marca (de C) */
-.hc-marca{--mk:clamp(92px,min(15.2vw,25vh),228px);margin:0 0 clamp(10px,2vh,22px);display:flex;align-items:baseline;white-space:nowrap;font:700 var(--mk)/.9 var(--f);letter-spacing:-.04em;color:var(--ink)}
-html[data-marca=funnel] .hc-marca{font-family:"Funnel Display",var(--f);font-weight:700;letter-spacing:.015em}   /* la «u» de Funnel tiene espolón: más junta, se pega a la «m» */
-html[data-marca=funnel] .hc-o{width:.51em;height:.51em;margin-right:.06em}   /* su «x» es más baja: el aro se achica para ir a la par de «umi» */
+/* la marca (de C); sin «Más que un CRM» abajo (la entrada queda en marca, título y eslogan), un poco más de aire hasta el título */
+.hc-marca{--mk:clamp(92px,min(15.2vw,25vh),228px);margin:0 0 clamp(14px,2.8vh,30px);display:flex;align-items:baseline;white-space:nowrap;font:700 var(--mk)/.9 var(--f);letter-spacing:-.04em;color:var(--ink)}
 .hc-o{flex:none;width:.616em;height:.616em;margin:0 .05em 0 -.012em;overflow:visible}
 .hc-o .aro{fill:none;stroke:var(--o);stroke-width:15;transition:stroke .6s var(--e)}
 .hc-o .pto{fill:var(--acc);transform-origin:92px 28px}
@@ -26,11 +23,10 @@ html.js .cine.entra .hc.on .hc-l{clip-path:inset(-30% -6% -30% -6%);transform:no
 .hc-marca.sale .pto{animation:hcSale .55s var(--e)}@keyframes hcSale{0%{transform:none}45%{transform:scale(1.22)}100%{transform:scale(.9)}}
 .hc-marca.vuela .pto{opacity:0}
 .hc-marca.llega .pto{animation:hcLlega .7s cubic-bezier(.3,1.5,.5,1)}@keyframes hcLlega{from{transform:scale(.55)}to{transform:none}}
-.hc .kick{height:auto;padding:0;margin:0 0 12px;border:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;font:600 clamp(14px,1.1vw,16px)/1.2 var(--f);letter-spacing:.01em;color:var(--ink2)}
 .hc h1{font-size:clamp(32px,3.7vw,56px);line-height:1.02;letter-spacing:-.035em}
 .ch.hero.hc .cta{margin-top:28px}
 html.js .cine.entra .hc.on h1 .ln:nth-child(1){transition-delay:.42s}html.js .cine.entra .hc.on h1 .ln:nth-child(2){transition-delay:.52s}
-.ch.hero.hc.on .txt>.kick{transition-delay:.34s}.ch.hero.hc.on .txt>.lede{transition-delay:.62s}.ch.hero.hc.on .txt>.cta{transition-delay:.72s}
+.ch.hero.hc.on .txt>.lede{transition-delay:.62s}.ch.hero.hc.on .txt>.cta{transition-delay:.72s}
 /* el plano de calles (de B): líneas finas en el lado oscuro que se funden con el piso de la maqueta; lo dibuja inicio.js */
 .hd-red{position:absolute;left:0;top:0;width:100%;height:100%;z-index:1;pointer-events:none;opacity:0}
 @media (max-width:860px){.hd-red{display:none}}
@@ -95,7 +91,7 @@ html.js .cine.entra .hc.on h1 .ln:nth-child(1){transition-delay:.42s}html.js .ci
 .pila .pa-bar i{display:block;height:100%;width:100%;border-radius:3px;background:var(--a);transform-origin:0 50%;transform:scaleX(var(--w,.632));transition:transform 1s var(--e)}
 .pila .pa-cuenta.suma .pa-num b{animation:pum .7s var(--e)}
 .pila .pa-cuenta.suma .pa-luz::before{animation:paLuz 1.05s var(--e)}
-@media (max-width:1180px){.ch.hero .pila{width:min(300px,100%)}.pila .pa-num{font-size:34px}}
+@media (max-width:1180px){.ch.hero .pila{width:min(312px,100%)}.pila .pa-num{font-size:34px}}
 /* teléfono y tablet de pie (de A): una sola placa sobre la ventana de la maqueta, con el riel del pedido; la marca va debajo de la ventana (de C) */
 .pila-m{display:none}
 @media (max-width:860px){
@@ -103,7 +99,6 @@ html.js .cine.entra .hc.on h1 .ln:nth-child(1){transition-delay:.42s}html.js .ci
   .ch.hero.hc{padding:calc(var(--win) + 14px) 0 58px}
   .hc-marca{--mk:clamp(76px,22vw,150px);margin-bottom:12px}
   .hc h1{font-size:clamp(30px,8.4vw,48px)}
-  .hc .kick{margin-bottom:10px}
   .ch.hero.hc .cta{margin-top:22px}
   .hc-reloj{right:16px;top:calc(84px + env(safe-area-inset-top,0px));font-size:11px;padding:6px 10px}.hc-reloj b{font-size:11.5px}
   .hd-wa{font-size:11.5px;padding:5px 9px 5px 7px;gap:5px}.hd-wa svg{width:13px;height:13px}
@@ -130,15 +125,7 @@ html.js .cine.entra .hc.on h1 .ln:nth-child(1){transition-delay:.42s}html.js .ci
   .pila-m .pm-riel b{position:absolute;inset:0;transform:translateX(calc(var(--k,0)*33.333%));transition:transform .6s var(--e)}
   .pila-m .pm-riel b::after{content:"";position:absolute;left:-5px;top:0;width:10px;height:10px;border-radius:50%;background:var(--a);box-shadow:0 0 0 2px #fff}}
 @media (max-width:560px){.pila-m .pa-tx small{display:none}}
-.hd-vps{display:none}@media (max-width:420px){.hd-vpl{display:none}.hd-vps{display:inline}}   /* en el teléfono la chapita de vista previa no llega a la hora: dice solo «Mezcla» */
 @media (max-width:420px){.ch.hero.hc .btn.lg{height:52px;padding:0 22px;font-size:16px}}
-/* la letra de la marca, para comparar (solo en esta vista previa): la de hoy o Funnel Display (/letras/, OFL) */
-.hc-letra{display:inline-flex;align-items:center;gap:4px;margin-left:10px;pointer-events:auto}
-.hc-letra button{font:600 11.5px/1 var(--f);color:var(--ink2);background:none;border:1px solid var(--line2);border-radius:999px;padding:5px 9px;cursor:pointer}
-.hc-sm{display:none}
-.hc-letra button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--graf)}
-@media (max-width:1400px){.hc-vp .hc-lg{display:none}.hc-vp .hc-sm{display:inline}}   /* en una compu más angosta la chapita no llega al «Un día en tu empresa» */
-@media (max-width:860px){p.vprev.gl.hc-vp{display:flex;align-items:center;padding:4px 4px 4px 11px}.hc-letra{margin-left:8px}.hc-lg{display:none}.hc-sm{display:inline}.hc-letra button{padding:4px 8px;font-size:11px}}
 @media (prefers-reduced-motion:reduce){
   html.js .hc .hc-o .aro{stroke-dashoffset:0!important}html.js .hc .hc-o .pto{transform:none!important;opacity:1!important}
   html.js .hc .hc-l{clip-path:none!important;transform:none!important}

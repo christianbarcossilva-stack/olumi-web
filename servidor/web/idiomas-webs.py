@@ -2,7 +2,7 @@
 """Textos nuevos de las webs de Olumi, Ondi, Kliva, Descargas, Seguridad y la portada (puesta al día del 18/12) en los diccionarios comunes (/i18n/web/<idioma>.json).
 
 Igual que servidor/web/portada/idiomas.py: una fila t(castellano, inglés, portugués, francés, chino, hindi) por texto y el paso que la vuelca.
-    python3 servidor/web/idiomas-webs.py          suma lo que falta (lo que ya estaba en un diccionario NO se toca: lo usan otras páginas)
+    python3 servidor/web/idiomas-webs.py          suma lo que falta (lo que ya estaba en un diccionario NO se toca: lo usan otras páginas; salvo lo de CORRIGE, que estaba mal)
     python3 servidor/web/idiomas-webs.py --ver    solo dice qué falta, sin escribir
 Inglés y portugués: las webs los ofrecen. Francés, chino e hindi: borrador, para cuando esas webs los ofrezcan (hoy solo la portada).
 Si al subir hay un choque en los diccionarios con otro equipo, se toma el de ellos y se vuelve a correr esto. Después, subir V_DIC en idiomas_web.py.
@@ -137,6 +137,23 @@ t("La doble verificación (un código del teléfono además de la contraseña), 
   "两步验证（密码之外再输入手机上的验证码）Olumi 已经有了，现在增加备用恢复码、已登录设备列表和闲置自动退出，并且也来到 Ondi。",
   "दो-चरणीय सत्यापन (पासवर्ड के साथ फ़ोन का एक कोड), जो Olumi में पहले से है, अब रिकवरी कोड, खुले सत्र वाले उपकरणों की सूची और निष्क्रिय रहने पर सत्र बंद होना जोड़ता है, और Ondi में आता है।")
 
+# ---------- Olumi · el pase del inicio D (18/12 noche) ----------
+# la tarjeta «Visitas cerradas hoy» de la página anterior (queda en /nuevo/olumi-anterior/ para volver atrás): dos frases salían en castellano
+t("Martín cerró el mantenimiento del edificio", "Martín closed the building maintenance", "Martín fechou a manutenção do prédio", "Martín a clôturé la maintenance de l’immeuble", "Martín 完成了大楼维护", "Martín ने इमारत का रखरखाव पूरा किया")
+t("Lucía pasó un WhatsApp a ticket", "Lucía turned a WhatsApp into a ticket", "Lucía transformou um WhatsApp em chamado", "Lucía a transformé un WhatsApp en ticket", "Lucía 把一条 WhatsApp 转成了工单", "Lucía ने एक WhatsApp को टिकट में बदला")
+t("Diego cerró la visita en Barraca Norte", "Diego closed the visit at Barraca Norte", "Diego fechou a visita na Barraca Norte", "Diego a clôturé la visite chez Barraca Norte", "Diego 完成了 Barraca Norte 的上门服务", "Diego ने Barraca Norte की विज़िट पूरी की")
+# la flecha de bajar de las webs (su nombre para el lector de pantalla): «Bajar» es bajar por la página, no descargar
+t("Bajar: un día en tu empresa", "Scroll down: a day at your company", "Descer: um dia na sua empresa", "Descendre\u00a0: une journée dans votre entreprise", "向下滚动：你公司的一天", "नीचे जाएँ: आपकी कंपनी में एक दिन")
+t("Bajar: una noche en un parque logístico", "Scroll down: a night at a logistics park", "Descer: uma noite num parque logístico", "Descendre\u00a0: une nuit dans un parc logistique", "向下滚动：物流园区的一夜", "नीचे जाएँ: एक लॉजिस्टिक्स पार्क में एक रात")
+t("Bajar: una semana con Kliva", "Scroll down: a week with Kliva", "Descer: uma semana com o Kliva", "Descendre\u00a0: une semaine avec Kliva", "向下滚动：与 Kliva 共度一周", "नीचे जाएँ: Kliva के साथ एक हफ़्ता")
+# el título y el segundo botón de la entrada, en el borrador de francés, chino e hindi (inglés y portugués ya estaban)
+t("Tu empresa,", "Your company,", "Sua empresa,", "Votre entreprise,", "你的公司，", "आपकी कंपनी,")
+t("virtual y viva.", "virtual and alive.", "virtual e viva.", "virtuelle et vivante.", "虚拟又鲜活。", "वर्चुअल और जीवंत।")
+t("Pedir una demo", "Request a demo", "Pedir uma demo", "Demander une démo", "预约演示", "डेमो माँगें")
+# en chino (borrador) el título de la primera placa no entraba en la pila: más corto, como en hindi
+t("WhatsApp de Barraca Norte", "WhatsApp from Barraca Norte", "WhatsApp da Barraca Norte", "WhatsApp de Barraca Norte", "Barraca Norte 的 WhatsApp", "Barraca Norte का WhatsApp")
+# las que estaban mal y se corrigen aunque ya estén (el resto, si ya estaba, no se toca)
+CORRIGE = {"Bajar: un día en tu empresa", "Bajar: una noche en un parque logístico", "Bajar: una semana con Kliva", "WhatsApp de Barraca Norte"}
 
 if __name__ == '__main__':
     raiz = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'i18n', 'web')
@@ -144,10 +161,10 @@ if __name__ == '__main__':
     for i, l in enumerate(['en', 'pt', 'fr', 'zh', 'hi']):
         f = os.path.join(raiz, l + '.json'); j = json.load(open(f, encoding='utf-8')); d = j.setdefault('t', {}); n = 0; otros = []
         for es, tr in T.items():
-            if es in d:
+            if es in d and es not in CORRIGE:
                 if d[es] != tr[i]: otros.append(es)
                 continue
-            d[es] = tr[i]; n += 1
+            if d.get(es) != tr[i]: d[es] = tr[i]; n += 1
         if n and not ver: open(f, 'w', encoding='utf-8').write(json.dumps(j, ensure_ascii=False, separators=(',', ':')))
         print(l, ('faltan ' if ver else 'sumadas ') + str(n), '· ya estaban con otra traducción (quedan como estaban): ' + str(len(otros)))
         if ver or '--otros' in sys.argv:

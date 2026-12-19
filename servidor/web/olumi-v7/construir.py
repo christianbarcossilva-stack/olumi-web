@@ -2,7 +2,7 @@
 """Arma la web de Olumi v7 (el camino del pedido y las animaciones nuevas) a partir de la página pública de hoy (olumi/index.html, v6) y de las piezas de esta carpeta.
 Christian 26/11 00:19: «hay que mejorar la web, que el camino sea mejor y nuevas animaciones para que impacte más».
 uso: construir.py SALIDA [previa]   · con «previa» sale sin indexar y con la chapita «Vista previa» (para /nuevo/olumi/)
-Piezas: historia.html (la historia con la maqueta), cierre.html (el cierre), v7.css, v7.js. Todo lo demás sale de la v6 tal cual (textos, planes, preguntas)."""
+Piezas: historia.html (la historia con la maqueta; su portada es el inicio D), cierre.html (el cierre), v7.css, v7.js, y el estilo y el guion del inicio (inicio-d/inicio.css e inicio.js). Todo lo demás sale de la v6 tal cual (textos, planes, preguntas)."""
 import os, re, sys
 AQUI = os.path.dirname(os.path.abspath(__file__)); rd = lambda n: open(os.path.join(AQUI, n), encoding='utf-8').read()
 WEB = os.environ.get('WEB', os.path.abspath(os.path.join(AQUI, '..', '..', '..'))); BASE = os.environ.get('BASE', os.path.join(WEB, 'olumi', 'index.html'))   # la web es este mismo repositorio
@@ -29,6 +29,9 @@ if True:
     rep('.vprev{position:fixed;', rd('pedido.css').strip() + '\n.vprev{position:fixed;')
     rep(".utdl-pasos summary,.utdl-link", ".utdl-pasos summary,.utdl-pasos li,.utdl-link")   # el pedido abre «Cómo se abre la primera vez»: los del fondo esquivan también los pasos (al pasar a público, va en recorrido.js)
     rep('<script src="/descargas.js?v=9" defer></script>', '<script>\n' + rd('pedido.js').strip() + '\n</script>\n<script src="/descargas.js?v=9" defer></script>')
+# 18/12 noche · el inicio D (la mezcla de A, B y C: la marca con el punto que recorre el plano y la pila de placas del pedido). Su portada, la capa y el plano ya están en historia.html.
+# Público desde el 18/12 (Christian 21:08 «pasa todo a unitytech.uy», 21:12 «te dejo que elijas vos»): sin la chapita de la letra, con la letra de hoy.
+rep('.vprev{position:fixed;', rd('inicio-d/inicio.css').strip() + '\n.vprev{position:fixed;')
 # lo que aterriza: cabezas de sección, grillas, capturas
 s, n = re.subn(r'<div class="head">', '<div class="head" data-a>', s); assert n == 7, n   # 7 desde el 16/12 (lo nuevo)
 rep('<div class="grid">\n    <article class="big gl">', '<div class="grid" data-a>\n    <article class="big gl">')
@@ -55,8 +58,9 @@ if shutil.which('node'):
     assert r.returncode == 0, 'v7.js no pasa la revisión:\n' + r.stderr[:600]
     r = subprocess.run(['node', '--check', os.path.join(AQUI, 'recorrido.js')], capture_output=True, text=True); assert r.returncode == 0, 'recorrido.js no pasa la revisión:\n' + r.stderr[:600]
     r = subprocess.run(['node', '--check', os.path.join(AQUI, 'pedido.js')], capture_output=True, text=True); assert r.returncode == 0, 'pedido.js no pasa la revisión:\n' + r.stderr[:600]
+    r = subprocess.run(['node', '--check', os.path.join(AQUI, 'inicio-d', 'inicio.js')], capture_output=True, text=True); assert r.returncode == 0, 'inicio-d/inicio.js no pasa la revisión:\n' + r.stderr[:600]
 else: print('aviso: no hay node, el guion sale sin revisar')
-s = s[:a] + '<script>\n' + js[:-5] + '  window.__olumiOk=1;\n})();\n</script>' + s[b:]
+s = s[:a] + '<script>\n' + js[:-5] + '  window.__olumiOk=1;\n})();\n</script>\n<script>\n' + rd('inicio-d/inicio.js').strip() + '\n</script>' + s[b:]   # el guion del inicio, después del de la página
 AVISO = '<!-- Esta página se arma con servidor/web/olumi-v7/construir.py: no se edita a mano (lo de abajo de la historia sale de base-v6.html; la historia, el cierre, el estilo y el guion, de historia.html, cierre.html, v7.css y v7.js). -->'
 assert s.lstrip().lower().startswith('<!doctype html>') and AVISO not in s; i = s.lower().index('<!doctype html>') + len('<!doctype html>'); s = s[:i] + '\n' + AVISO + s[i:]
 sys.path.insert(0, os.path.join(AQUI, '..')); import idiomas_web; s = idiomas_web.inyectar(s)   # los idiomas de las webs (28/11)

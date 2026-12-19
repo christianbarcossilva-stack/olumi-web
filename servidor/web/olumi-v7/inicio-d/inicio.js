@@ -1,4 +1,4 @@
-/* Inicio versión D (18/12, vista previa) · la mezcla de A, B y C. Christian 18/12 15:36: «Mezcla sí y vemos qué sale».
+/* El inicio de la web de Olumi (versión D, la mezcla de A, B y C; pública desde el 18/12 noche). Christian 18/12 15:36: «Mezcla sí y vemos qué sale».
    Un pedido cuenta su historia: el punto naranja de la «o» de la marca (C) nace con un WhatsApp, viaja por el plano de calles (B, muy tenue) hasta la recepción,
    la oficina se enciende sala por sala (C), sale por la puerta a la camioneta y a la calle, y vuelve por el plano a la «o», firmado. La pila de placas de vidrio (A)
    avanza con el viaje (WhatsApp → Lo toma Diego → En camino → Firmado) y el contador sube. Un ciclo cada ~27 s, con pausas.
@@ -45,7 +45,7 @@
   // dónde está el texto (y lo que va encima), en píxeles de la ventana de la maqueta: renglón por renglón (la caja de un título es todo el ancho)
   // (de cada renglón, solo la tinta: la caja de un renglón trae el aire de arriba y de abajo de la letra; la de la marca, mucho)
   function cajas(){var o=[],b=bg.getBoundingClientRect(),pon=function(r,p,ar,ab){if(r.width>1&&r.height>1)o.push({x0:r.left-b.left-p,x1:r.right-b.left+p,y0:r.top-b.top-p+r.height*(ar||0),y1:r.bottom-b.top+p-r.height*(ab||0)})};
-    [].forEach.call(hero.querySelectorAll('.hc-l,.kick,h1 .ln,.lede'),function(e){var rg=D.createRange(),m=e.classList.contains('hc-l');rg.selectNodeContents(e);[].forEach.call(rg.getClientRects(),function(r){pon(r,0,m?.19:.12,m?.2:.08)})});
+    [].forEach.call(hero.querySelectorAll('.hc-l,h1 .ln,.lede'),function(e){var rg=D.createRange(),m=e.classList.contains('hc-l');rg.selectNodeContents(e);[].forEach.call(rg.getClientRects(),function(r){pon(r,0,m?.19:.12,m?.2:.08)})});
     [].forEach.call(hero.querySelectorAll('.hc-o,.cta .btn,.pila,.baja'),function(e){pon(e.getBoundingClientRect(),0)});
     [].forEach.call(D.querySelectorAll('.hc-reloj,p.vprev'),function(e){pon(e.getBoundingClientRect(),0)});var t=D.querySelector('#top .wrap');yNav=t?t.getBoundingClientRect().bottom-b.top:0;return o}
   function dist(x,y,B){var d=1e9;for(var i=0;i<B.length;i++){var z=B[i];d=Math.min(d,Math.hypot(Math.max(z.x0-x,0,x-z.x1),Math.max(z.y0-y,0,y-z.y1)))}return d}
@@ -82,7 +82,7 @@
   var W=0,A=0,dpr=1,GR=12;
   function tam(){var r=cv.getBoundingClientRect();W=r.width;A=r.height;dpr=Math.min(2,devicePixelRatio||1);var w=Math.round(W*dpr),h=Math.round(A*dpr);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}}
   function paredes(){var c=cv.getBoundingClientRect(),o=[],add=function(r,p){if(r.width>1&&r.height>1&&r.bottom>c.top&&r.top<c.bottom)o.push([r.left-c.left-p,r.top-c.top-p,r.right-c.left+p,r.bottom-c.top+p])};
-    [].forEach.call(hero.querySelectorAll('.hc-l,.kick,h1 .ln,.lede'),function(e){var rg=D.createRange();rg.selectNodeContents(e);[].forEach.call(rg.getClientRects(),function(r){add(r,16)})});
+    [].forEach.call(hero.querySelectorAll('.hc-l,h1 .ln,.lede'),function(e){var rg=D.createRange();rg.selectNodeContents(e);[].forEach.call(rg.getClientRects(),function(r){add(r,16)})});
     [].forEach.call(hero.querySelectorAll('.hc-o,.cta .btn,.pila,.baja'),function(e){add(e.getBoundingClientRect(),16)});
     [].forEach.call(D.querySelectorAll('#top .wrap,.hc-reloj,p.vprev,.ver3d,#hdWa'),function(e){add(e.getBoundingClientRect(),14)});   // la placa del teléfono no: el pedido pasa por debajo
     o.push([-99,-99,W+99,8],[-99,A-10,W+99,A+99],[-99,-99,8,A+99],[W-8,-99,W+99,A+99]);return o}
@@ -256,11 +256,6 @@
   D.addEventListener('visibilitychange',function(){if(D.hidden&&fase)abortar('pestaña oculta')});
   var rT=0;addEventListener('resize',function(){if(fase)abortar('cambió el tamaño');tam();clearTimeout(rT);rT=setTimeout(function(){medir();if(innerWidth<=860){armarM();b3();pm.el.classList.add('listo')}},180)});
   new MutationObserver(function(){if(N.length&&+red.style.opacity>0)pintarRed()}).observe(H,{attributes:true,attributeFilter:['class']});   // de día o de noche
-  // ---- la letra de la marca, para comparar (solo en la vista previa: la chapita trae los dos botones) ----
-  var LET=[].slice.call(D.querySelectorAll('.hc-letra button'));
-  function letra(l){if(l)H.setAttribute('data-marca',l);else H.removeAttribute('data-marca');LET.forEach(function(b){b.setAttribute('aria-pressed',String((b.dataset.l||'')===(l||'')))});try{localStorage.setItem('olumi.web.letraC',l||'')}catch(e){}
-    if(fase)abortar('cambió la letra');setTimeout(medir,120);if(l&&D.fonts&&D.fonts.load)D.fonts.load('700 100px "Funnel Display"').then(function(){setTimeout(medir,60)},function(){})}   // la letra llega después: ahí se vuelve a medir
-  if(LET.length){var l0='';try{l0=localStorage.getItem('olumi.web.letraC')||''}catch(e){}letra(/^(funnel)?$/.test(l0)?l0:'');LET.forEach(function(b){b.addEventListener('click',function(){letra(b.dataset.l||'')})})}
   // ---- arranque: la pila aparece cuando llegó la letra propia (si la letra cambia con la pila a la vista, el título puede cambiar de renglón: salto) ----
   function arrancar(){if(innerWidth<=860)armarM();b3();var tono=window.utDescargas&&utDescargas.tono;if(tono)tono();sembrar();
     var fl=D.fonts&&D.fonts.ready?Promise.race([D.fonts.ready,new Promise(function(r){setTimeout(r,1200)})]):Promise.resolve();
