@@ -120,6 +120,8 @@ Deno.serve(async (req) => {
       const c = url.searchParams.get('c') ?? '';
       if (!/^[a-f0-9]{64}$/.test(c)) return json(404, { error: 'Este enlace no es válido' });
       const { data } = await s.from('kliva_licencias').select('cliente, plan, equipos, hasta, estado, licencia').eq('clave', c).eq('estado', 'activa').maybeSingle();
+      // el panel master muestra cuándo la pidió Kliva por última vez (master-1912.sql suma la columna; sin ella, esto no hace nada)
+      if (data) await s.from('kliva_licencias').update({ visto: new Date().toISOString() }).eq('clave', c).eq('estado', 'activa');
       return data ? json(200, data) : json(404, { error: 'Este enlace no es válido' });
     }
     if (req.method !== 'POST') return json(405, { error: 'Método no admitido' });

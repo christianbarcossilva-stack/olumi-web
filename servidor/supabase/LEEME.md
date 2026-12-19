@@ -16,6 +16,13 @@ Desde el 9/12/2026 la base es propia (`unitytech.uy/base`, en el servidor de Uni
   tickets sin números repetidos (sigue desde el más alto que haya, Odoo incluido), el ticket automático de Ondi a la hora de caído y «Tus apps».
   Las betas andan sin esto y dicen «falta activar». Se prueba sin la base de verdad con `bash servidor/pruebas/sincro/probar-sql.sh`.
   Después de aplicarlo hay que reinstalar Girvo (el cartero está en `servidor/automatizacion/sincro.mjs`).
+- **Pendiente de aplicar (19/12/2026):** `master-1912.sql`, el panel master (`unitytech.uy/admin/`): Flujo (lo trancado de la Sincronía, Girvo,
+  entradas, Mercado Pago, Ondi, Kliva y tareas de la base), «Qué le pasó» de cada empresa, el rescate (reintentar, freno general, Sincronía por
+  empresa, pausar un flujo de Girvo) con el código del teléfono de hace menos de 5 minutos, el aviso de cada entrada y el registro que no se borra.
+  **Va después de `admin-1912.sql` y `sincro-1912.sql`.** Trae LA LÍNEA `sincro_solo_unitytech` (la Sincronía la prende solo Unity Tech mientras
+  no exista el cobro). Después: `funciones.sh` (cambiaron `ingreso-aviso` y `kliva-licencia`). Se prueba con `bash servidor/pruebas/admin/probar-master.sh`.
+  Aparte y opcional, **recién cuando la cuenta de Christian tenga la doble verificación**: `master-aal2-1912.sql` (toda función de administración
+  pide la sesión con el código, no solo las del panel master).
 - **Las funciones del servidor ya no están acá.** Viven en `servidor/propio/base/funciones/<nombre>/index.ts` y se instalan con
   `bash /srv/unitytech/base/funciones.sh`. Las copias `.ts` que había en esta carpeta eran más viejas que lo publicado y se
   borraron el 12/12 para que nadie arregle una función en el lugar equivocado (quedan en la historia de git).

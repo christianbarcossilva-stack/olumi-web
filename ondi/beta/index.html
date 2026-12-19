@@ -1977,7 +1977,7 @@ function sincroCard() { const X = S.sincro;
       <div class="sx-g"><label class="fld">Abrir el ticket si sigue caído a ${sel('sx_min', [15, 30, 60, 120, 240], R.min || 60, minT)}</label>
       <label class="fld">Corte general desde ${sel('sx_corte', [3, 5, 10, 20], R.corte || 5, m => `${m} equipos juntos`)}</label>
       <label class="fld">Como mucho por hora ${sel('sx_tope', [5, 10, 20, 50], R.tope || 10, m => `${m} tickets solos`)}</label></div>
-      ${X.puede ? '<div><button class="btn pri" type="submit">Guardar</button></div>' : '<p class="muted" style="margin:0;font-size:13.5px">Lo cambia el dueño o un administrador.</p>'}</form>
+      ${X.puede ? '<div><button class="btn pri" type="submit">Guardar</button></div>' : `<p class="muted" style="margin:0;font-size:13.5px">${X.la_prende === 'unitytech' ? 'Por ahora la prende Unity Tech: pedila desde «Pedidos a Unity Tech».' : 'Lo cambia el dueño o un administrador.'}</p>`}</form>
     ${H ? `<h3 class="sx-t">Lo último que hizo</h3><ul class="sx-l">${H}</ul>` : `<p class="muted" style="margin:14px 0 0;font-size:13.5px">${on ? 'Todavía no hizo nada: se va a ver acá.' : ''}</p>`}</div>`; }
 async function loadAjustes() { const r = await SB.from('ondi_ajustes').select('data').eq('org_id', orgId()).maybeSingle(); if (r.error && faltaSQL(r.error)) S.falta11 = true;
   // si no se pudieron leer no valen como «vacíos»: guardar encima pisaría la clave de borrado y los avisos que ya estaban guardados
