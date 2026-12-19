@@ -11,7 +11,7 @@
 </head>
 <body>
 <header class="top">
-  <div class="marca"><img src="icono.svg" alt="" width="30" height="30"><div><b>Ondi <span>Scanner</span></b><small>versión {{VERSION}} · de Unity Tech</small></div></div>
+  <div class="marca"><img src="icono.svg" alt="" width="30" height="30"><div><b>Ondi <span>Scanner</span></b><small>versión {{VERSION}}<span id="canal"></span> · de Unity Tech</small></div></div>
   <div class="top-der">
     <button class="enlace" id="celbtn" aria-expanded="false" aria-controls="celpop"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg><span>Celular</span><i class="dot" id="celdot"></i></button>
     <button class="enlace" id="ondiweb" aria-expanded="false"><i class="dot"></i><span>Ondi web</span></button>
@@ -49,6 +49,7 @@
     <div class="acc-barra">
       <button class="btn pri" id="ir" type="submit"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Escanear</span></button>
       <button class="btn" id="camaras" type="button" title="Encuentra cámaras Hikvision, Dahua y ONVIF aunque tengan una IP de otra red"><svg viewBox="0 0 24 24"><path d="M3 7h12l4-2v10l-4-2H3z"/><path d="M7 13v5M5 18h4"/></svg><span>Buscar cámaras</span></button>
+      <button class="btn" id="redbtn" type="button" aria-expanded="false" aria-controls="redpop" title="Lee los switches y el router por SNMP: VLAN, en qué boca está cada equipo y las otras redes"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="8" rx="1.5"/><path d="M6.5 11h2v2h-2zM10 11h2v2h-2zM13.5 11h2v2h-2z"/><path d="M18 12h.01"/></svg><span>Switches y VLAN</span></button>
       <button class="ico" id="importar" type="button" title="Importar una lista de IPs (TXT o CSV, con comentarios)" aria-label="Importar una lista de IPs"><svg viewBox="0 0 24 24"><path d="M12 20V9M7 14l5-5 5 5M5 4h14"/></svg></button>
       <input type="file" id="archivo" accept=".txt,.csv,text/plain,text/csv" hidden>
     </div>
@@ -59,10 +60,31 @@
     <form id="lugform"><input id="lugnom" maxlength="80" placeholder="Ej.: Oficina central · Cliente X" aria-label="Nombre del lugar" required><button class="btn pri">Guardar</button></form>
     <button class="enlace-txt" id="lugborrar" hidden>Borrar este lugar</button>
   </div>
+  <div class="pop pop-red" id="redpop" hidden>
+    <b>Switches y VLAN</b>
+    <p>Ondi Scanner le pregunta por SNMP a los switches y al router en qué VLAN está cada boca, qué equipo está enchufado en cada una y qué otras redes hay. <span class="muted">Solo lee: nunca cambia nada en los equipos. La clave no sale de esta compu.</span></p>
+    <form id="redform" class="inf" autocomplete="off">
+      <div class="seg-snmp" role="radiogroup" aria-label="Versión de SNMP"><button type="button" role="radio" data-v="2c" aria-checked="true">v2c</button><button type="button" role="radio" data-v="3" aria-checked="false">v3</button><button type="button" role="radio" data-v="1" aria-checked="false">v1</button></div>
+      <div id="redguard" class="guardada" hidden><span></span><button type="button" class="enlace-txt" id="redusar">Usarla</button><button type="button" class="enlace-txt" id="redolv">Olvidar</button></div>
+      <div id="redv2"><label><span>Comunidad</span><input id="redcom" type="password" maxlength="64" value="public" spellcheck="false" autocomplete="off"></label></div>
+      <div id="redv3" hidden>
+        <label><span>Usuario</span><input id="redusu" maxlength="64" spellcheck="false" autocomplete="off"></label>
+        <div class="dos"><label><span>Autenticación</span><select id="redauth"><option value="SHA">SHA-1</option><option value="SHA256">SHA-256</option><option value="SHA512">SHA-512</option><option value="SHA224">SHA-224</option><option value="SHA384">SHA-384</option><option value="MD5">MD5</option><option value="">Ninguna</option></select></label>
+        <label><span>Clave</span><input id="redak" type="password" maxlength="64" autocomplete="off"></label></div>
+        <div class="dos"><label><span>Cifrado</span><select id="redpriv"><option value="AES">AES-128</option><option value="DES">DES</option><option value="">Ninguno</option></select></label>
+        <label><span>Clave de cifrado</span><input id="redpk" type="password" maxlength="64" autocomplete="off"></label></div>
+      </div>
+      <label><span>Equipos</span><input id="redeq" spellcheck="false" placeholder="Los del escaneo (o la IP del switch y del router)"></label>
+      <label class="chk"><input type="checkbox" id="redrec"> Recordar en esta compu (cifrada)</label>
+      <button class="btn pri grande" id="redir">Leer switches</button>
+    </form>
+    <div class="escucha"><b>¿En qué boca estoy?</b><p class="muted" id="escest">Ondi Scanner escucha el aviso que manda el switch por la boca de esta compu (LLDP o CDP): tarda hasta un minuto.</p><button class="btn" id="escbtn" type="button">Escuchar al switch</button></div>
+  </div>
   <div class="prog" id="prog" hidden><i></i></div>
 
   <section class="res" id="res" hidden>
     <div class="res-top">
+      <div class="vistas" role="tablist" aria-label="Cómo ver los equipos"><button role="tab" data-vista="lista" aria-selected="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Lista</span></button><button role="tab" data-vista="tarjetas" aria-selected="false"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></svg><span>Tarjetas</span></button><button role="tab" data-vista="red" aria-selected="false"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="8" rx="1.5"/><path d="M6.5 11h2v2h-2zM10 11h2v2h-2zM13.5 11h2v2h-2z"/></svg><span>Red</span></button></div>
       <div class="tipos" id="tipos" role="group" aria-label="Filtrar por tipo"></div>
       <input class="buscar" id="buscar" type="search" placeholder="Buscar IP, nombre, marca o MAC" aria-label="Buscar">
       <button class="btn" id="copiar" title="Copia las IPs de la lista (con el filtro que tengas)"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg><span>Copiar IPs</span></button>
@@ -75,6 +97,8 @@
       <thead><tr><th data-o="ip">IP</th><th data-o="nombre">Nombre</th><th data-o="tipo">Qué es</th><th data-o="fab">Fabricante</th><th data-o="mac">MAC</th><th>Servicios</th><th data-o="ms" class="num">Respuesta</th></tr></thead>
       <tbody id="filas"></tbody>
     </table></div>
+    <div class="tarjetas" id="tarjetas" hidden></div>
+    <div class="vred" id="vred" hidden></div>
     <p class="pie" id="pie"></p>
   </section>
 
@@ -107,6 +131,8 @@
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <script src="qr.js"></script>
+<script src="ondi/herr/escaneo/visual.js"></script>
 <script src="app.js"></script>
+<script src="red.js"></script>
 </body>
 </html>

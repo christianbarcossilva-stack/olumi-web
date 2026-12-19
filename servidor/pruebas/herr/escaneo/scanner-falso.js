@@ -37,7 +37,11 @@ const ipMenor = (a, b) => { const x = a.split('.').map(Number), y = b.split('.')
 
 module.exports = function scannerFalso(opc = {}) {
   const CODIGO = opc.codigo || '123456', PUERTO = opc.puerto || 47800;
-  const preset = () => ({ red: '192.168.1.0/24', lugar: 'Depósito de prueba', fecha: '2026-12-12T15:30:00-03:00', seg: 21.4, equipos: red1().slice(0, 9).map(e => Object.assign({ t: 'equipo', k: e.ip + '|' + e.mac }, e)), cambios: { antes: '', nuevos: 0, cambioIP: 0, faltan: 0, repetidas: [], otra: 0, sinActivar: 1 } });
+  // 1.6: lo leído de un switch por SNMP (VLAN y bocas) viene con el último escaneo de la ventana
+  const conVLAN = l => l.map((e, i) => i < 3 && e.mac ? Object.assign(e, { vlan: 20, sw: 'SW-PRUEBA', swip: '192.168.1.2', puerto: 'ge' + (i + 1), puertoN: i + 1, poe: 'da' }) : e);
+  const topo = l => ({ fecha: '2026-12-12T15:31:00-03:00', vlans: [{ id: 1, nombre: 'default' }, { id: 20, nombre: 'Camaras', red: '192.168.1.0/24' }], redes: [],
+    equipos: [{ ip: '192.168.1.2', nombre: 'SW-PRUEBA', marca: 'TP-Link', rol: 'switch', puertos: Array.from({ length: 10 }, (_, i) => ({ n: i + 1, if: i + 1, nombre: 'ge' + (i + 1), fibra: i > 7, estado: i < 4 || i === 8 ? 'arriba' : 'abajo', vel: 1000, pvid: i < 3 ? 20 : 1, poe: i < 3 ? 'da' : '', macs: l[i] && i < 3 && l[i].mac ? { [l[i].mac]: 20 } : {} })) }] });
+  const preset = () => { const eq = conVLAN(red1().slice(0, 9).map(e => Object.assign({ t: 'equipo', k: e.ip + '|' + e.mac }, e))); return { red: '192.168.1.0/24', lugar: 'Depósito de prueba', fecha: '2026-12-12T15:30:00-03:00', seg: 21.4, equipos: eq, topologia: topo(eq), cambios: { antes: '', nuevos: 0, cambioIP: 0, faltan: 0, repetidas: [], otra: 0, sinActivar: 1 } }; };
   const S = { variante: 1, lento: opc.lento || 1400, pedidos: [], abiertos: [], ultimo: preset() };
   const cuerpo = q => new Promise(ok => { let b = ''; q.on('data', c => b += c); q.on('end', () => { try { ok(JSON.parse(b || 'null')); } catch (e) { ok(null); } }); });
   async function escanear(q, r) {

@@ -46,6 +46,8 @@ type Resultado struct {
 	Equipos []Equipo `json:"equipos"`
 	Cambios *Cambios `json:"cambios,omitempty"`
 	Seg     float64  `json:"seg,omitempty"`
+	// desde la 1.6: switches, VLAN y redes leídos por SNMP
+	Topologia *Topologia `json:"topologia,omitempty"`
 }
 
 func claveEq(e *Equipo) string {
@@ -302,7 +304,9 @@ func escanearTodo(ctx context.Context, o Opciones, emitir func(any)) (*Resultado
 			cam.SinActiv++
 		}
 	}
-	out := &Resultado{Red: o.Red, Lugar: o.Lugar, Fecha: time.Now().Format(time.RFC3339), Cambios: cam, Seg: float64(time.Since(t0).Milliseconds()/100) / 10}
+	tp := topoActual() // lo leído de los switches: VLAN, switch y boca de cada equipo
+	tp.cruzar(lista)
+	out := &Resultado{Topologia: tp, Red: o.Red, Lugar: o.Lugar, Fecha: time.Now().Format(time.RFC3339), Cambios: cam, Seg: float64(time.Since(t0).Milliseconds()/100) / 10}
 	presentes := []Equipo{}
 	for _, e := range lista {
 		emitir(e)
@@ -316,7 +320,7 @@ func escanearTodo(ctx context.Context, o Opciones, emitir func(any)) (*Resultado
 	ultimo.Resultado = *out
 	ultimo.Unlock()
 	guardarUltimo(out)
-	emitir(map[string]any{"t": "fin", "encontrados": len(presentes), "seg": out.Seg, "cambios": cam})
+	emitir(map[string]any{"t": "fin", "encontrados": len(presentes), "seg": out.Seg, "cambios": cam, "topologia": tp})
 	return out, nil
 }
 

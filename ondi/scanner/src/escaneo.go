@@ -2,6 +2,9 @@ package main
 
 import (
 	"bufio"
+	"bytes"
+	"encoding/base64"
+	"net/url"
 	"context"
 	"crypto/tls"
 	"encoding/binary"
@@ -46,6 +49,15 @@ type Equipo struct {
 	Fuentes  []string `json:"fuentes,omitempty"`
 	Nota     string   `json:"nota,omitempty"`
 	Visto    string   `json:"visto,omitempty"` // cuándo se vio por última vez (para los que faltan)
+	// desde la 1.6: dónde está conectado (por SNMP), qué contestó por SNMP y el ícono de su página
+	VLAN     int    `json:"vlan,omitempty"`
+	Switch   string `json:"sw,omitempty"`
+	SwitchIP string `json:"swip,omitempty"`
+	Puerto   string `json:"puerto,omitempty"`
+	PuertoN  int    `json:"puertoN,omitempty"`
+	PoE      string `json:"poe,omitempty"`
+	SNMP     string `json:"snmp,omitempty"`
+	Icono    string `json:"icono,omitempty"` // data:image/… (solo PNG, ICO, GIF o JPG, hasta 24 KB)
 }
 
 // los puertos que se prueban y para qué sirven
@@ -263,8 +275,8 @@ var webCli = &http.Client{Timeout: 1800 * time.Millisecond, Transport: &http.Tra
 		return nil
 	}}
 
-// el título de la página de administración: casi siempre dice qué equipo es
-func tituloWeb(ip string, puertos []int) (string, string) {
+// el título de la página de administración (casi siempre dice qué equipo es) y su ícono
+func tituloWeb(ip string, puertos []int) (string, string, string) {
 	for _, p := range []int{80, 8080, 443, 8443, 5000, 9000} {
 		if !tiene(puertos, p) {
 			continue
@@ -273,7 +285,8 @@ func tituloWeb(ip string, puertos []int) (string, string) {
 		if p == 443 || p == 8443 {
 			esq = "https"
 		}
-		r, err := webCli.Get(fmt.Sprintf("%s://%s:%d/", esq, ip, p))
+		base := fmt.Sprintf("%s://%s:%d/", esq, ip, p)
+		r, err := webCli.Get(base)
 		if err != nil {
 			continue
 		}
@@ -290,9 +303,52 @@ func tituloWeb(ip string, puertos []int) (string, string) {
 		if len(srv) > 40 {
 			srv = srv[:40]
 		}
-		return t, srv
+		return t, srv, icono(r.Request.URL, b)
 	}
-	return "", ""
+	return "", "", ""
+}
+
+var reIcono = regexp.MustCompile(`(?is)<link[^>]+rel=["']?[^"'>]*icon[^>]*>`)
+var reHref = regexp.MustCompile(`(?is)href=["']?([^"' >]+)`)
+
+// el ícono de la página (favicon), solo del mismo equipo y solo imágenes comunes (nada de SVG, que puede traer código)
+func icono(pag *url.URL, html []byte) string {
+	cands := []string{}
+	if m := reIcono.Find(html); m != nil {
+		if h := reHref.FindSubmatch(m); h != nil {
+			cands = append(cands, string(h[1]))
+		}
+	}
+	for _, c := range append(cands, "/favicon.ico") {
+		u, err := pag.Parse(c)
+		if err != nil || u.Hostname() != pag.Hostname() || (u.Scheme != "http" && u.Scheme != "https") {
+			continue
+		}
+		r, err := webCli.Get(u.String())
+		if err != nil {
+			continue
+		}
+		b, _ := io.ReadAll(io.LimitReader(r.Body, 24<<10+1))
+		r.Body.Close()
+		if r.StatusCode != 200 || len(b) > 24<<10 || len(b) < 16 {
+			continue
+		}
+		tipo := ""
+		switch {
+		case bytes.HasPrefix(b, []byte("\x89PNG")):
+			tipo = "png"
+		case bytes.HasPrefix(b, []byte{0, 0, 1, 0}):
+			tipo = "x-icon"
+		case bytes.HasPrefix(b, []byte("GIF8")):
+			tipo = "gif"
+		case bytes.HasPrefix(b, []byte{0xff, 0xd8, 0xff}):
+			tipo = "jpeg"
+		default:
+			continue
+		}
+		return "data:image/" + tipo + ";base64," + base64.StdEncoding.EncodeToString(b)
+	}
+	return ""
 }
 
 func tiene(l []int, p int) bool {
@@ -391,7 +447,7 @@ func explorar(ip string, conPuertos bool, extra []int) *Equipo {
 	if e.Nombre == "" {
 		e.Nombre = netbios(ip)
 	}
-	e.Web, e.Servidor = tituloWeb(ip, abiertos)
+	e.Web, e.Servidor, e.Icono = tituloWeb(ip, abiertos)
 	for _, p := range abiertos {
 		e.Que = append(e.Que, QUE[p])
 	}

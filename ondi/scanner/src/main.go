@@ -25,9 +25,12 @@ import (
 )
 
 const (
-	VERSION = "1.5.0"
+	VERSION = "1.6.0"
 	PUERTO  = 47800
 )
+
+// canal: «prueba» en la versión de prueba (lo pone el armado con -ldflags "-X main.canal=prueba"); vacío en la publicada
+var canal = ""
 
 //go:embed ui
 var uiFS embed.FS
@@ -309,7 +312,7 @@ func rutas(mux *http.ServeMux) {
 			jsonW(w, map[string]any{"version": VERSION, "so": runtime.GOOS, "redes": misRedes(), "equipo": nombreEquipo(), "celular": true}, 200)
 			return
 		}
-		jsonW(w, map[string]any{"version": VERSION, "codigo": codigo, "so": runtime.GOOS, "redes": misRedes(), "ondi": time.Now().Unix()-ultimaOn.Load() < 60, "equipo": nombreEquipo(), "cel": celEstado(), "nueva": versionNueva()}, 200)
+		jsonW(w, map[string]any{"version": VERSION, "canal": canal, "codigo": codigo, "so": runtime.GOOS, "redes": misRedes(), "ondi": time.Now().Unix()-ultimaOn.Load() < 60, "equipo": nombreEquipo(), "cel": celEstado(), "nueva": versionNueva()}, 200)
 	})
 	mux.HandleFunc("/api/celular", func(w http.ResponseWriter, r *http.Request) {
 		if puertoLocal(r) == PUERTO_CEL || !deLaUI(w, r) {
@@ -372,6 +375,8 @@ func rutas(mux *http.ServeMux) {
 			abrirURL(u + "/")
 		case "rdp":
 			abrirRDP(d.IP)
+		case "rtsp": // el reproductor que tenga la compu (VLC, por ejemplo)
+			abrirURL(fmt.Sprintf("rtsp://%s:%d/", d.IP, max(d.Puerto, 554)))
 		case "ondi":
 			abrirURL("https://unitytech.uy/ondi/?desde=scanner")
 		case "ondi-traer": // «Mandar a Ondi»: Ondi web trae el último escaneo (con el código de emparejado)
@@ -386,6 +391,35 @@ func rutas(mux *http.ServeMux) {
 	mux.HandleFunc("/api/lugares", func(w http.ResponseWriter, r *http.Request) {
 		if deLaUI(w, r) {
 			lugaresHTTP(w, r)
+		}
+	})
+	// switches y VLAN por SNMP, y escuchar al switch (LLDP/CDP)
+	// (no desde el celular: la comunidad y las claves no viajan por el wifi del lugar)
+	mux.HandleFunc("/api/red", func(w http.ResponseWriter, r *http.Request) {
+		if puertoLocal(r) == PUERTO_CEL {
+			http.NotFound(w, r)
+			return
+		}
+		if deLaUI(w, r) && r.Method == http.MethodPost {
+			redHTTP(w, r)
+		}
+	})
+	mux.HandleFunc("/api/red/clave", func(w http.ResponseWriter, r *http.Request) {
+		if puertoLocal(r) == PUERTO_CEL {
+			http.NotFound(w, r)
+			return
+		}
+		if deLaUI(w, r) {
+			claveHTTP(w, r)
+		}
+	})
+	mux.HandleFunc("/api/escuchar", func(w http.ResponseWriter, r *http.Request) {
+		if puertoLocal(r) == PUERTO_CEL {
+			http.NotFound(w, r)
+			return
+		}
+		if deLaUI(w, r) {
+			escucharHTTP(w, r)
 		}
 	})
 	mux.HandleFunc("/api/marca", func(w http.ResponseWriter, r *http.Request) {
@@ -462,6 +496,19 @@ func rutas(mux *http.ServeMux) {
 		defer ultimo.Unlock()
 		jsonW(w, ultimo.Resultado, 200)
 	})
+	for ruta, f := range map[string]http.HandlerFunc{"/red": redHTTP, "/red/clave": claveHTTP, "/escuchar": escucharHTTP} { // lo mismo para Ondi web
+		mux.HandleFunc(ruta, func(w http.ResponseWriter, r *http.Request) {
+			if !cors(w, r) {
+				return
+			}
+			if !emparejado(r) {
+				jsonW(w, map[string]string{"error": "codigo"}, 401)
+				return
+			}
+			ultimaOn.Store(time.Now().Unix())
+			f(w, r)
+		})
+	}
 	mux.HandleFunc("/escanear", func(w http.ResponseWriter, r *http.Request) {
 		if !cors(w, r) {
 			return

@@ -7,6 +7,7 @@
 // Uso: CAPTURAS=/carpeta node servidor/pruebas/herr/escaneo/interfaz.js
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), os = require('os');
 const servir = require('../wifi/servir.js'), falso = require('./scanner-falso.js');
+const HERR = process.env.HERR || 'herr';   // HERR=herr-beta prueba la versión de prueba
 const OUT = process.env.CAPTURAS || path.join(os.tmpdir(), 'ondi-escaneo'); fs.mkdirSync(OUT, { recursive: true });
 const WEB = 8394, URL0 = `http://127.0.0.1:${WEB}`, SC = 'http://127.0.0.1:47800', UI = 'clave-de-la-pantalla';
 const R = []; const ok = (n, c, d = '') => { R.push(!!c); console.log((c ? 'PASA ' : 'FALLA') + ' ' + n + (d ? ' · ' + d : '')); };
@@ -34,7 +35,7 @@ const ipN = s => s.split('.').reduce((a, x) => a * 256 + +x, 0);
     const ctx = await contexto(b), p = await ctx.newPage(); let cerrado = true;
     vigilar(p, 'web', t => cerrado && /ERR_CONNECTION_REFUSED/.test(t)); // mientras el programa está cerrado, el navegador avisa que no conecta
     await p.addInitScript(() => { window.__impreso = 0; window.print = () => { window.__impreso++; }; });
-    await p.goto(URL0 + '/ondi/herr/escaneo/'); await p.waitForSelector('#vacio [data-a="buscar"]');
+    await p.goto(URL0 + `/ondi/${HERR}/escaneo/`); await p.waitForSelector('#vacio [data-a="buscar"]');
     ok('sin Ondi Scanner abierto: los pasos para bajarlo (Windows y Mac)', await p.evaluate(() => !!document.querySelector('#vacio a[href$="OndiScanner.exe"]') && !!document.querySelector('#vacio a[href$="OndiScanner-Mac.zip"]')));
     ok('«Usala sin internet» lleva a la página de Ondi Scanner', await p.evaluate(() => { const a = document.querySelector('#bajarApp'); return !a.hidden && a.getAttribute('href') === '../../scanner/'; }));
     await p.screenshot({ path: path.join(OUT, 'vacio-1440-claro.png') });
@@ -108,6 +109,14 @@ const ipN = s => s.split('.').reduce((a, x) => a * 256 + +x, 0);
     // traer el último de la ventana de Ondi Scanner
     await post('/_ultimo'); await p.click('#traer'); await p.waitForFunction(() => window.OndiEscaneo.S.res.origen === 'traido');
     ok('«Traer de Ondi Scanner»: el último escaneo de su ventana, con su lugar', await p.evaluate(() => { const r = window.OndiEscaneo.S.res; return r.n === 9 && r.lugar === 'Depósito de prueba' && /Depósito de prueba/.test(document.querySelector('#info').textContent); }));
+    if (HERR !== 'herr') { // 1.6: lo leído de los switches viaja con «Traer»
+      ok('«Traer» con switches: filtro por VLAN, la boca en la fila y el frente del switch en el resumen', await p.evaluate(() => !!document.querySelector('#filtros [data-filtro="vlan:20"]') && /VLAN 20/.test(document.querySelector('#filas').textContent) && !!document.querySelector('#detalle .frente svg.ov-sw')));
+      await p.click('#filtros [data-filtro="vlan:20"]'); await p.waitForTimeout(150);
+      ok('filtro VLAN 20: solo sus equipos', await p.evaluate(() => document.querySelectorAll('#filas tr').length === 3));
+      await p.click('#filas tr'); await p.waitForTimeout(150);
+      ok('detalle: el dibujo del equipo y dónde está enchufado', await p.evaluate(() => !!document.querySelector('#detalle .det-cab .fig svg') && /Dónde está enchufado/.test(document.querySelector('#detalle').textContent) && /SW-PRUEBA/.test(document.querySelector('#detalle').textContent)));
+      await p.screenshot({ path: path.join(OUT, 'traer-vlan-1440.png') });
+      await p.click('#filtros [data-filtro="todos"]'); await p.keyboard.press('Escape'); await p.waitForTimeout(150); }
     ok('uno traído más viejo no pisa el último guardado', await p.evaluate(() => { const h = JSON.parse(localStorage.getItem('ondi.escaneo.hist')).redes['192.168.1.0/24']; return h.actual.equipos.length === 15; }));
     // red mal escrita
     await p.fill('#red', '192.168.1.0/16'); await p.click('#escanear');
@@ -129,14 +138,14 @@ const ipN = s => s.split('.').reduce((a, x) => a * 256 + +x, 0);
     await ctx.close();
     // la pantalla vacía en el celular, oscuro
     { const c = await contexto(b, { viewport: { width: 390, height: 844 }, colorScheme: 'dark' }), q = await c.newPage(); vigilar(q, 'web-cel');
-      await q.goto(URL0 + '/ondi/herr/escaneo/'); await q.waitForSelector('#vacio .cajas input'); await q.screenshot({ path: path.join(OUT, 'vacio-390-oscuro.png') });
+      await q.goto(URL0 + `/ondi/${HERR}/escaneo/`); await q.waitForSelector('#vacio .cajas input'); await q.screenshot({ path: path.join(OUT, 'vacio-390-oscuro.png') });
       await q.setViewportSize({ width: 1024, height: 768 }); await q.screenshot({ path: path.join(OUT, 'vacio-1024-oscuro.png') }); await c.close(); }
 
     /* ====================== B) adentro del programa ====================== */
     { await post('/_variante', { n: 1 }); await post('/_ultimo');
       const c = await contexto(b), q = await c.newPage(); vigilar(q, 'programa'); await q.addInitScript(k => { window.__ondiUI = k; }, UI);
       let ventanas = 0; c.on('page', () => ventanas++);
-      await q.goto(SC + '/ondi/herr/escaneo/'); await q.waitForFunction(() => document.querySelector('#scannerPunto').classList.contains('ok'), null, { timeout: 8000 });
+      await q.goto(SC + `/ondi/${HERR}/escaneo/`); await q.waitForFunction(() => document.querySelector('#scannerPunto').classList.contains('ok'), null, { timeout: 8000 });
       ok('adentro del programa: conectado sin código, sin «Usala sin internet»', await q.evaluate(() => window.OndiPuente.modo === 'escritorio' && !document.querySelector('.cajas') && document.querySelector('#bajarApp').hidden && document.querySelector('#red').value === '192.168.1.0/24'));
       await q.click('#vacio [data-a="escanear"]'); await fin(q);
       const ped = (await (await fetch(SC + '/_pedidos')).json());
@@ -151,10 +160,10 @@ const ipN = s => s.split('.').reduce((a, x) => a * 256 + +x, 0);
 
     /* ====================== C) adentro de Ondi web (?en=ondi) ====================== */
     { const c = await contexto(b), q = await c.newPage(); vigilar(q, 'ondi'); await q.addInitScript(() => { try { localStorage.setItem('ondi.tec.cod', '123456'); } catch (e) {} });
-      await q.goto(URL0 + '/servidor/pruebas/herr/escaneo/padre.html');
+      await q.goto(URL0 + '/servidor/pruebas/herr/escaneo/padre.html' + (HERR !== 'herr' ? '?herr=' + HERR : ''));
       await q.waitForFunction(() => window.recibidos.some(m => m.ondi === 'listo' && m.tipo === 'escaneo'), null, { timeout: 8000 });
       ok('avisa al padre que está lista ({ondi:«listo», tipo:«escaneo»})', true);
-      const f = q.frame({ url: /\/ondi\/herr\/escaneo\// });
+      const f = q.frame({ url: new RegExp(`/ondi/${HERR}/escaneo/`) });
       await f.waitForFunction(() => document.querySelector('#scannerPunto').classList.contains('ok'), null, { timeout: 8000 });
       ok('sin marca propia, sin interruptor y sin «Usala sin internet»; tema de ?tema=oscuro', await f.evaluate(() => getComputedStyle(document.querySelector('.marca')).display === 'none' && getComputedStyle(document.querySelector('.temas')).display === 'none' && document.querySelector('#bajarApp').hidden && document.documentElement.getAttribute('data-theme') === 'dark'));
       await q.evaluate(() => document.getElementById('h').contentWindow.postMessage({ tema: 'claro' }, location.origin)); await espera(100);

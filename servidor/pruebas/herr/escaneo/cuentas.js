@@ -1,6 +1,6 @@
 // Ondi Escaneo · lo que no depende de la pantalla (ondi/herr/escaneo/datos.js): redes, tipos, fabricante, comparación y CSV.
 // Uso: node servidor/pruebas/herr/escaneo/cuentas.js
-const D = require('../../../../ondi/herr/escaneo/datos.js');
+const D = require('../../../../ondi/' + (process.env.HERR || 'herr') + '/escaneo/datos.js');
 const R = []; const ok = (n, c, d = '') => { R.push(!!c); console.log((c ? 'PASA ' : 'FALLA') + ' ' + n + (d ? ' · ' + d : '')); };
 // redes: lo mismo que acepta Ondi Scanner (direcciones() en escaneo.go)
 ok('una /24 son 254 direcciones', D.leerRed('192.168.1.0/24').n === 254);

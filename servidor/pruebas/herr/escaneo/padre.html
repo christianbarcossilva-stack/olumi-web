@@ -5,6 +5,7 @@
 <!-- Un Ondi web de mentira para probar Ondi Escaneo adentro (?en=ondi): guarda los mensajes que recibe y contesta «sumado»
      (o «error» si window.respuesta = 'error'), como va a hacer el comando del lado de Ondi web. -->
 <iframe id="h" src="/ondi/herr/escaneo/?en=ondi&tema=oscuro" title="Escaneo de red"></iframe>
+<script>(function () { var h = new URLSearchParams(location.search).get('herr'); if (h === 'herr-beta') document.getElementById('h').src = '/ondi/herr-beta/escaneo/?en=ondi&tema=oscuro'; })()</script>
 <script>
 window.recibidos = []; window.respuesta = 'sumado';
 const h = document.getElementById('h');

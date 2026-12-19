@@ -4,6 +4,7 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
 	"html"
 	"net/http"
@@ -93,7 +94,7 @@ func armarInforme(R Resultado, M Marca, cliente string) string {
 		titulo += " · " + cliente
 	}
 	fmt.Fprintf(&b, `<title>%s</title><style>
-:root{--ink:#141a21;--muted:#5a6573;--line:#d8dee5;--acc:#0a7fa3;--soft:#eef6f9;--crit:#b42323;--warn:#8a5a00;--ok:#1d7a44}
+:root{--ink:#14171A;--muted:#59626A;--line:#D9DDE1;--acc:#0B5FFF;--soft:#eef6f9;--crit:#b42323;--warn:#8a5a00;--ok:#1d7a44}
 *{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font:13px/1.45 "IBM Plex Sans",-apple-system,"Segoe UI",system-ui,sans-serif}
 .hoja{max-width:1000px;margin:0 auto;padding:28px 32px 40px}
 .barra{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);padding:10px 32px;display:flex;gap:10px;justify-content:flex-end}
@@ -114,7 +115,9 @@ td{border-bottom:1px solid var(--line);padding:6px;vertical-align:top}.mono{font
 .nota{color:var(--muted);font-style:italic}
 footer{margin-top:28px;padding-top:10px;border-top:1px solid var(--line);color:var(--muted);font-size:11.5px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 footer b{color:var(--ink)}
-@media print{.barra{display:none}.hoja{padding:0}@page{margin:14mm}tr{break-inside:avoid}h2{break-after:avoid}}
+.vls{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.vls span{border:1px solid var(--line);border-left:6px solid var(--c);border-radius:4px;padding:3px 8px;font-size:12px}
+h3{font-size:14px;margin:18px 0 2px}.fr{background:#0E1114;border-radius:6px;padding:8px 6px;margin:8px 0}.fr svg{display:block;width:100%%;height:auto}
+@media print{.barra{display:none}.fr{-webkit-print-color-adjust:exact;print-color-adjust:exact}.hoja{padding:0}@page{margin:14mm}tr{break-inside:avoid}h2{break-after:avoid}}
 </style></head><body><div class="barra"><button onclick="print()">Guardar como PDF o imprimir</button></div><div class="hoja">`, e(titulo))
 	b.WriteString(`<header><div>`)
 	if M.Logo != "" {
@@ -249,6 +252,7 @@ footer b{color:var(--ink)}
 		}
 		b.WriteString(`</tbody></table>`)
 	}
+	informeRed(&b, R, e)
 	b.WriteString(`<footer><span>Hecho con <b>Ondi Scanner</b>, el escáner de red gratis de Ondi · unitytech.uy/ondi/scanner</span><span>¿Querés que te avisen cuando un equipo se cae? <b>Ondi</b> los vigila todo el día.</span></footer></div>`)
 	b.WriteString(`<script>if(!/noimprimir/.test(location.hash))setTimeout(function(){try{print()}catch(e){}},600)</script></body></html>`)
 	return b.String()
@@ -259,4 +263,83 @@ func siVacio(s, d string) string {
 		return d
 	}
 	return s
+}
+
+// la parte de switches y VLAN (si se leyeron): las VLAN, el frente de cada switch (lo dibuja visual.js) y sus bocas en uso
+func informeRed(b *strings.Builder, R Resultado, e func(string) string) {
+	t := R.Topologia
+	if t == nil || len(t.Equipos) == 0 {
+		return
+	}
+	porMAC, cuenta := map[string]Equipo{}, map[int]int{}
+	for _, x := range R.Equipos {
+		if !x.Falta {
+			if x.MAC != "" {
+				porMAC[x.MAC] = x
+			}
+			cuenta[x.VLAN]++
+		}
+	}
+	b.WriteString(`<h2>Switches y VLAN</h2><div class="vls">`)
+	for i, v := range t.VLANs {
+		c := []string{"#0B5FFF", "#FF7A1A", "#18A957", "#8A5A3C", "#E5383B", "#F7C600", "#7A4FE0", "#F58FB6", "#19C6C1"}[i%9]
+		if v.ID == 1 {
+			c = "#8D979F"
+		}
+		fmt.Fprintf(b, `<span style="--c:%s"><b>VLAN %d</b> %s %s · %d equipos</span>`, c, v.ID, e(v.Nombre), e(v.Red), cuenta[v.ID])
+	}
+	b.WriteString(`</div>`)
+	for _, d := range t.Equipos {
+		if d.Rol != "switch" {
+			continue
+		}
+		fmt.Fprintf(b, `<h3>%s</h3><p class="sub">%s</p><div class="fr" data-ip="%s"></div><table><thead><tr><th>Boca</th><th>Nombre</th><th>Velocidad</th><th>VLAN</th><th>PoE</th><th>Enchufado</th></tr></thead><tbody>`,
+			e(siVacio(d.Nombre, d.IP)), e(strings.Join(noVacios(d.Marca, d.Modelo, d.IP, d.Serie), " · ")), e(d.IP))
+		for _, p := range d.Puertos {
+			if p.Lag || p.Estado != "arriba" {
+				continue
+			}
+			var en []string
+			if p.Vecino != nil {
+				en = append(en, p.Vecino.Por+": "+p.Vecino.Nombre)
+			} else {
+				for m := range p.MACs {
+					if x, ok := porMAC[m]; ok {
+						en = append(en, x.IP+" "+siVacio(x.Nombre, siVacio(x.Modelo, x.Tipo)))
+					}
+				}
+				sort.Strings(en)
+			}
+			vl := ""
+			if p.PVID > 0 {
+				vl = fmt.Sprint(p.PVID)
+			}
+			if len(p.Tag) > 0 {
+				vl += fmt.Sprintf(" (etiquetadas %s)", strings.Trim(fmt.Sprint(p.Tag), "[]"))
+			}
+			fmt.Fprintf(b, `<tr><td class="mono">%d · %s</td><td>%s</td><td>%d Mb/s</td><td>%s</td><td>%s</td><td>%s</td></tr>`, p.N, e(p.Nombre), e(p.Alias), p.Vel, e(vl), map[string]string{"da": "Sí", "falla": "Falla"}[p.PoE], e(strings.Join(en, ", ")))
+		}
+		b.WriteString(`</tbody></table>`)
+	}
+	for _, d := range t.Equipos {
+		if d.Rol == "router" {
+			fmt.Fprintf(b, `<h3>%s</h3><p class="sub">%s</p><table><thead><tr><th>Red</th><th>VLAN</th><th>Puerta de enlace</th><th>Interfaz</th></tr></thead><tbody>`, e(siVacio(d.Nombre, d.IP)), e(strings.Join(noVacios(d.Marca, d.Modelo, d.Descr, d.IP), " · ")))
+			for _, r := range d.Redes {
+				fmt.Fprintf(b, `<tr><td class="mono">%s</td><td>%s</td><td class="mono">%s</td><td>%s</td></tr>`, e(r.Red), e(map[bool]string{true: fmt.Sprint(r.VLAN)}[r.VLAN > 0]), e(r.IP), e(r.If))
+			}
+			b.WriteString(`</tbody></table>`)
+		}
+	}
+	j, _ := json.Marshal(t) // json.Marshal escapa < y >: no se puede cerrar el script desde los datos
+	fmt.Fprintf(b, `<script src="/ondi/herr/escaneo/visual.js"></script><script>(function(){var T=%s;if(!window.OndiVisual)return;var m=new Map();document.querySelectorAll('.fr').forEach(function(f){var d=T.equipos.filter(function(x){return x.ip===f.dataset.ip})[0];if(d)f.innerHTML=OndiVisual.frente(d,{vlans:T.vlans,equipos:m})})})()</script>`, j)
+}
+
+func noVacios(l ...string) []string {
+	out := []string{}
+	for _, x := range l {
+		if strings.TrimSpace(x) != "" {
+			out = append(out, x)
+		}
+	}
+	return out
 }
