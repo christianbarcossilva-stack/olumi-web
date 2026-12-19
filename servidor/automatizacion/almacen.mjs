@@ -80,7 +80,12 @@ export function supabase(url, clave, llave, red = fetch) {
     // Olumi · la oportunidad de quien escribe y su calificación (funciones de propuestas/calificar-1512.sql; ahí están las reglas).
     oportunidad: (org, tel) => rest('rpc/auto_oportunidad_ver', { metodo: 'POST', cuerpo: { org, tel } }),
     calificar: (p) => rest('rpc/auto_oportunidad_calificar', { metodo: 'POST', cuerpo: { org: p.org, tel: p.tel, agente: p.agente, calif: p.calif, paso: p.paso, nota: p.nota || '', crear: p.crear } }),
+    // Sincronía (sincro-1912.sql): el buzón común de las apps. Girvo toma las notas, corre la receta de la base y cierra o reintenta.
+    eventosTomar: (n) => rest('rpc/ut_eventos_tomar', { metodo: 'POST', cuerpo: { n } }),
+    receta: (fn, evento) => rest('rpc/' + fn, { metodo: 'POST', cuerpo: { evento } }),
+    eventoFin: (evento, est, res, hasta) => rest('rpc/ut_evento_fin', { metodo: 'POST', cuerpo: { evento, est, res: res ?? null, hasta: hasta ?? null } }),
     limpiar: async () => {
+      await rest('rpc/ut_eventos_limpiar', { metodo: 'POST', cuerpo: {} }).catch(() => {});   // sin sincro-1912.sql no hay buzón
       await rest(`auto_ejecuciones?creado=lt.${iso(Date.now() - 30 * 864e5)}`, { metodo: 'DELETE', pref: 'return=minimal' });
       await rest(`auto_trabajos?estado=in.(listo,error)&creado=lt.${iso(Date.now() - 7 * 864e5)}`, { metodo: 'DELETE', pref: 'return=minimal' });
       // restos de un «Juntar» que no terminó (el flujo se borró a mitad, un elemento llegó dos veces): a los 8 días
@@ -91,7 +96,7 @@ export function supabase(url, clave, llave, red = fetch) {
   };
 }
 
-export function memoria({ flujos = [], claves = {}, tope = 20, ahora = Date.now, agentes = [], documentos = [], modulos = [], oportunidades = null } = {}) {
+export function memoria({ flujos = [], claves = {}, tope = 20, ahora = Date.now, agentes = [], documentos = [], modulos = [], oportunidades = null, buzon = null, recetas = null } = {}) {
   const T = [], E = new Map(), G = new Map(), R = [], M = new Map(), GA = new Map(), A = [], P = new Map();
   let sig = 1;
   const palabras = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').match(/[a-z0-9]{4,}/g) || [];
@@ -128,6 +133,16 @@ export function memoria({ flujos = [], claves = {}, tope = 20, ahora = Date.now,
     reclamar: async (f, k, v) => { if (E.has(f + '|' + k)) return false; E.set(f + '|' + k, structuredClone(v)); return true; },
     borrarPrefijo: async (f, pre) => { for (const k of [...E.keys()]) if (k.startsWith(f + '|' + pre)) E.delete(k); },
     registrar: async (e) => void R.push(e),
+    // Buzón de la Sincronía de mentira: «buzon» es la lista de notas y «recetas(fn, nota)» hace de la base. Sin buzón, como sin sincro-1912.sql.
+    B: buzon,
+    eventosTomar: async (n) => {
+      if (!buzon) throw new Error('la base respondió 404 en POST rpc/ut_eventos_tomar: Could not find the function');
+      const t0 = ahora(), L = buzon.filter((e) => (e.estado === 'pendiente' && e.proximo <= t0) || (e.estado === 'tomado' && e.tomado < t0 - 600e3)).sort((a, b) => a.proximo - b.proximo).slice(0, n);
+      for (const e of L) Object.assign(e, { estado: 'tomado', tomado: t0, intentos: (e.intentos || 0) + 1 });
+      return structuredClone(L);
+    },
+    receta: async (fn, id) => { const e = buzon.find((x) => x.id === id), r = await recetas(fn, e); if (r?.estado) Object.assign(e, { estado: r.estado, resultado: r, ...(r.hasta ? { proximo: r.hasta, intentos: 0 } : {}) }); return structuredClone(r); },
+    eventoFin: async (id, est, res, hasta) => void Object.assign(buzon.find((x) => x.id === id), { estado: est, resultado: res ?? null, ...(hasta ? { proximo: new Date(hasta).getTime() } : {}) }),
     claves: async (org) => ({ ...(claves[org] || {}) }),
     sumarGasto: async (org, usd) => { const v = (G.get(org) || 0) + usd; G.set(org, v); return v < tope; },
     latido: async () => {},

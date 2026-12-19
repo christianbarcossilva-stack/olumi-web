@@ -13,6 +13,7 @@ const SUB = {
   'disparo.aviso': () => 'Desde una app', 'disparo.pedido': () => 'La app espera la respuesta', 'disparo.flujo': () => 'Sub-flujo', 'disparo.falla': () => 'Flujo de errores',
   'disparo.hora': a => `${(a.dias || []).join(', ')} · ${(a.horas || []).join(', ')}`,
   'disparo.cada': a => `Cada ${a.cada} ${a.unidad}`,
+  'disparo.evento': a => String(a.tipos || '').trim() || 'Todo lo de las apps',
   'contactos.filtrar': a => { const n = Object.keys(a.bloqueados || {}).length + (a.nombres || []).length; return `${n} protegido${n === 1 ? '' : 's'}${a.familia !== false ? ' + familia' : ''}`; },
   'audio.texto': a => `Si es audio · en ${IDIOMA[a.idioma] || a.idioma}`,
   'esperar': a => `${a.minutos} min · ${a.urgente_minutos} si es urgente`,
@@ -491,8 +492,8 @@ async function importar(file) {
 
 // ── Probar ──
 function probar() {
-  const trig = S.def.nodos.find(n => bloque(n.bloque).categoria === 'cuando'), k = trig?.bloque, wa = k === 'whatsapp.entra', json = ['disparo.aviso', 'disparo.pedido', 'disparo.flujo'].includes(k), nada = ['disparo.hora', 'disparo.cada'].includes(k);
-  const ej = wa ? 'Hola, se cayó la cámara del galpón 3, no graba desde las 9' : k === 'correo.entra' ? 'Buen día, necesito un presupuesto para cablear una oficina de 12 puestos.' : json ? '{\n  "texto": "Hola",\n  "nombre": "Ana"\n}' : k === 'disparo.falla' ? 'api.ejemplo.com respondió 500' : '';
+  const trig = S.def.nodos.find(n => bloque(n.bloque).categoria === 'cuando'), k = trig?.bloque, wa = k === 'whatsapp.entra', json = ['disparo.aviso', 'disparo.pedido', 'disparo.flujo', 'disparo.evento'].includes(k), nada = ['disparo.hora', 'disparo.cada'].includes(k);
+  const ej = wa ? 'Hola, se cayó la cámara del galpón 3, no graba desde las 9' : k === 'correo.entra' ? 'Buen día, necesito un presupuesto para cablear una oficina de 12 puestos.' : k === 'disparo.evento' ? '{\n  "tipo": "ondi.equipo.caido",\n  "app": "ondi",\n  "datos": { "equipo": "Cámara portón", "ip": "192.168.1.20" },\n  "resultado": { "accion": "ticket", "numero": "T-0001" }\n}' : json ? '{\n  "texto": "Hola",\n  "nombre": "Ana"\n}' : k === 'disparo.falla' ? 'api.ejemplo.com respondió 500' : '';
   const extra = `${!vivo() ? `<div class="aviso">${icon('alerta')}<span>${S.d?.motor ? 'El motor no da señal ahora' : 'El motor todavía no está instalado en el servidor'}: la prueba queda esperando en la cola y corre apenas vuelva.</span></div>` : ''}
     ${nada ? '<p class="note">Este flujo arranca por reloj: la prueba lo arranca ahora, con la fecha y la hora de este momento.</p>' : `<label>${wa ? 'Mensaje' : k === 'correo.entra' ? 'Texto del correo' : json ? 'Lo que manda la app (JSON) o un texto' : 'Texto'}<textarea class="inp" id="p-texto" rows="${json ? 6 : 4}" maxlength="4000" ${json ? 'style="font-family:ui-monospace,Menlo,monospace;font-size:13px"' : ''}>${esc(S.ultPrueba?.[S.f.id] ?? ej)}</textarea></label>`}
     ${wa ? '<label>Como si escribiera el número (opcional)<input class="inp" id="p-de" inputmode="tel" maxlength="20" placeholder="Ej. 598 99 123 456 · vacío = número de prueba"></label>' : ''}

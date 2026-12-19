@@ -16,6 +16,7 @@ todo se guarda en la base propia (tablas `auto_*`). Multiempresa: cada flujo, ag
 | `tienda.mjs` | El sistema de gestión de la empresa (ERP, tienda en línea): catálogo con precio y stock, estado de un pedido y pedidos que cambiaron. Solo lee (GET). Trae una tienda de ejemplo inventada para probar sin conectar nada. Bloques `tienda.*` y herramientas `catalogo_buscar` y `pedido_estado`. |
 | `crm.mjs` | El CRM de Olumi para los agentes: ver la oportunidad de quien escribe y calificarla (las 4 preguntas del termómetro) con el próximo paso. Las reglas viven en `propuestas/calificar-1512.sql` (SIN APLICAR). |
 | `instagram.mjs` | Mensajes directos de Instagram (API de Instagram con inicio de sesión de Instagram), listo para conectar: «Llega un mensaje de Instagram» (firmado por Meta, `X-Hub-Signature-256` con `instagram_secreto`; la dirección se verifica con el token del flujo) y «Responder por Instagram» (con aprobación de fábrica). Sin cuentas ni claves. |
+| `sincro.mjs` | **El cartero de la Sincronía** (19/12): toma las notas del buzón común de las apps (`ut_eventos`, en `servidor/supabase/sincro-1912.sql`, SIN APLICAR) y las entrega con las recetas de fábrica; reintenta y avisa. Después arranca los flujos propios «Pasa algo en una app». |
 | `conexiones.mjs` | Probar cada conexión y decir en palabras qué hacer cuando algo falla. |
 | `almacen.mjs` | Dónde guarda: la base (producción) o memoria (pruebas). Cifrado de claves. |
 | `esquema.sql` | Tablas y funciones. Se puede aplicar las veces que haga falta; los permisos van todos juntos al final. |
@@ -81,6 +82,22 @@ Regla: el texto del cliente (y el de documentos, correos, webs, otras apps y lo 
 - **Familia.** El agente tampoco contesta a la familia ni a los números bloqueados aunque el flujo no tenga «Filtrar contactos»
   (más nombres en `config.guardia.protegidos`); de ese paso no queda nada anotado.
 - Pruebas: `prueba/guardia.test.mjs` (42 ataques en castellano e inglés, falsos positivos, salida, herramientas, familia).
+
+## La Sincronía: Girvo como cartero (19/12)
+
+Decisión de Christian: un buzón común en la base y Girvo como cartero que lleva los avisos de una app a otra.
+- **El buzón** (`ut_eventos`): cada app deja una nota con lo que pasó (hoy Ondi: «se cayó» y «volvió», con un disparador en `ondi_alertas`).
+  Una nota por hecho (empresa + clave única), nunca huellas, caras ni fotos.
+- **El cartero** (`sincro.mjs`): cada 15 s toma lo que toca (`ut_eventos_tomar`, dos Girvo no toman la misma) y llama a la receta de la base
+  (`ut_ondi_caido`, `ut_ondi_volvio`). La receta hace todo en una transacción y cierra la nota; si tiene que esperar (el ticket sale a la hora
+  de caído) deja la nota para esa hora. Si la base no contesta: 30 s, 2 min, 10 min y después error con aviso por WhatsApp.
+  Lo que no tiene receta queda «ignorado». Sin `sincro-1912.sql` no hace nada (lo dice una vez en el registro).
+- **Las recetas solo corren con la Sincronía prendida** en la empresa (`ut_sincro`, la prende el dueño o un administrador desde Ajustes de Ondi
+  beta) y sin el freno general (`ut_sincro_freno`, para el panel de Unity Tech).
+- **«Pasa algo en una app»** (`disparo.evento`, en «Probar lo nuevo»): un flujo de la empresa arranca con cada nota ya entregada (por ejemplo,
+  avisar a la guardia cuando se abrió el ticket). Solo de esa empresa; nadie lo dispara desde afuera (la dirección del flujo da 404).
+- Pruebas: `prueba/sincro.test.mjs` (sin base) y `bash servidor/pruebas/sincro/probar-sql.sh` (las recetas en un Postgres de verdad, y este
+  cartero contra esa base).
 
 ## Lo que todavía no hace
 

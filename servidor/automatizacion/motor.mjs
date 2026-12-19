@@ -278,6 +278,7 @@ export function crearMotor({ resolver = resolverDNS, almacen, catalogo, plantill
     const d = impl?.correo ? { canal: 'correo', de: 'prueba@ejemplo.com', nombre: 'Prueba', asunto: 'Mensaje de prueba', texto, llego: ahora(), correo: { de: 'prueba@ejemplo.com', nombre: 'Prueba', asunto: 'Mensaje de prueba', texto, completo: texto, adjuntos: [], automatico: false } }
       : impl?.hora || impl?.cada ? { hora: f.hhmm, dia: f.dia, fecha: f.fecha }
       : impl?.falla ? { error: { flujo: 'Flujo de prueba', paso: 'Un paso', mensaje: texto, pista: pista(texto) } }
+      : impl?.evento ? impl.disparo(json || { id: 0, tipo: 'ondi.equipo.caido', app: 'ondi', lugar: 'prueba', creado: new Date(ahora()).toISOString(), datos: { equipo: 'Cámara de prueba', ip: '192.168.1.20' }, resultado: { accion: 'ticket', numero: 'T-0001' } }, {}) || { texto }
       : impl?.flujo ? json || { texto }
       : impl?.meta && !json ? { canal: 'instagram', cuenta: '17840000000000000', de: '17841400000000001', nombre: '', tipo: 'cliente', texto, msgId: 'prueba-' + t.id, llego: ahora(), esAudio: false }
       : trig && trig.bloque !== 'whatsapp.entra' ? impl.disparo(json || { texto }, aj, ahora(), {}) || { texto }
@@ -389,6 +390,7 @@ export function crearMotor({ resolver = resolverDNS, almacen, catalogo, plantill
     const def = defDe(flujo), trig = def.nodos.find((n) => bloques[n.bloque]?.disparo);
     if (!trig) return { status: 404 };
     const impl = bloques[trig.bloque];
+    if (impl.evento) return { status: 404 };                                    // «Pasa algo en una app» llega solo del buzón, nunca de afuera
     // Los avisos de Meta (Instagram) vienen firmados con el secreto de la app: sin firma válida no se toma nada.
     if (impl.meta && !firmaValida(cabeceras.crudo, cabeceras.firma, (await almacen.claves(flujo.org_id))[ajustes(trig).secreto || 'instagram_secreto'])) return { status: 401 };
     const d = impl.disparo(cuerpo, ajustes(trig), ahora(), cabeceras);
@@ -411,6 +413,20 @@ export function crearMotor({ resolver = resolverDNS, almacen, catalogo, plantill
     const flujo = await almacen.flujoPorToken(token), def = flujo && defDe(flujo), trig = def?.nodos.find((n) => bloques[n.bloque]?.meta);
     if (!trig || q['hub.mode'] !== 'subscribe' || q['hub.verify_token'] !== token || !/^[\w-]{1,200}$/.test(String(q['hub.challenge'] || ''))) return { status: 403 };
     return { status: 200, texto: String(q['hub.challenge']) };
+  }
+
+  // Sincronía: una nota del buzón ya entregada por su receta (sincro.mjs) arranca los flujos de ESA empresa que empiezan con «Pasa algo en una app».
+  async function evento(ev) {
+    let n = 0;
+    for (const flujo of await almacen.flujosCon('disparo.evento')) {
+      if (!ev?.org_id || flujo.org_id !== ev.org_id) continue;                    // nunca de otra empresa
+      const def = defDe(flujo), trig = def.nodos.find((x) => x.bloque === 'disparo.evento'), impl = bloques['disparo.evento'];
+      const d = trig && impl.disparo(ev, ajustes(trig));
+      if (!d) continue;
+      await arrancar(flujo, def, trig, d, impl.resumen(d));
+      n++;
+    }
+    return n;
   }
 
   // Fecha y hora de Uruguay, para el reloj y las pruebas.
@@ -503,7 +519,7 @@ export function crearMotor({ resolver = resolverDNS, almacen, catalogo, plantill
     return rotas.length;
   }
 
-  return { vuelta, webhook, verificar, correr, reloj, enLinea, correo, revisarConexiones, fondo: () => Promise.all([...deFondo]) };
+  return { vuelta, webhook, verificar, correr, reloj, enLinea, correo, revisarConexiones, evento, avisar, fondo: () => Promise.all([...deFondo]) };
 }
 
 // Arranque en el servidor: node motor.mjs   ·   guardar una clave: echo -n 'valor' | node motor.mjs clave <org> <nombre>
@@ -519,7 +535,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     await almacen.ponerClave(org, nombre, v.trim()); console.log(`Clave «${nombre}» guardada (cifrada).`); process.exit(0);
   }
   const motor = crearMotor({ almacen, ...cargarDefiniciones(), aviso: { instancia: AVISO_INSTANCIA } });
-  let corriendo = true, ultimaLimpieza = 0, ultimoLatido = 0, despertar = null;
+  const { crearCartero } = await import('./sincro.mjs'), cartero = crearCartero({ almacen, motor, avisar: motor.avisar });   // Sincronía: el buzón de las apps
+  let corriendo = true, ultimaLimpieza = 0, ultimoLatido = 0, ultimoBuzon = 0, despertar = null;
   const dormir = (ms) => new Promise((r) => { const t = setTimeout(r, ms); despertar = () => { clearTimeout(t); r(); }; });   // un webhook corta la siesta: el mensaje se toma enseguida
   createServer(async (req, res) => {
     const u = new URL(req.url, 'http://motor'), m = u.pathname.match(/^\/h\/([a-f0-9]{32})$/);
@@ -541,7 +558,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   process.on('SIGTERM', () => (corriendo = false));
   while (corriendo) {
     try {
-      const n = (await motor.vuelta()) + (await motor.reloj());
+      let n = (await motor.vuelta()) + (await motor.reloj());
+      if (Date.now() - ultimoBuzon > 15e3) { ultimoBuzon = Date.now(); n += await cartero.vuelta().catch((e) => (console.error('sincro:', e.message), 0)); }
       if (Date.now() - ultimoLatido > 30e3) { ultimoLatido = Date.now(); await almacen.latido(VERSION); }
       if (Date.now() - ultimaLimpieza > 36e5) { ultimaLimpieza = Date.now(); await almacen.limpiar(); }
       if (!n) await dormir(2000);
