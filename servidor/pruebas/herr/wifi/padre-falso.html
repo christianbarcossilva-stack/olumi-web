@@ -5,7 +5,8 @@
 <!-- Ondi web de mentira para probar «Guardar en Ondi» y «Abrir de Ondi» de Ondi Wifi (oficina-ondi.js / ondi-web.js).
      Contesta el mismo protocolo que ondi/beta/index.html, con los estudios en memoria. Para la prueba:
      window.__log (lo que llegó), __cliente (el que «elige» la persona), __cancelar (simula Cancelar), __abrirAlCargar (id). -->
-<iframe id="hfr" src="/ondi/herr/wifi/?en=ondi"></iframe>
+<iframe id="hfr"></iframe>
+<script>document.getElementById('hfr').src = '/ondi/' + (new URLSearchParams(location.search).get('herr') === 'herr' ? 'herr' : 'herr-beta') + '/wifi/?en=ondi';</script>
 <script>
 window.__log = []; window.__estudios = {}; window.__cliente = 'Cliente de prueba'; window.__cancelar = false; window.__abrirAlCargar = null; let n = 0;
 addEventListener('message', e => {

@@ -5,9 +5,10 @@
 // Imita a Windows: escanea cada 1,5 s (recorre los canales en 1,2 s), entre escaneos repite la lista con «edad» que
 // crece, y la red conectada se lee al momento. Dos redes (SSID) por radio con MAC tipo UniFi.
 // Control (solo para la prueba): POST /_verdad {paredes, aberturas, aps, banda...} · POST /_camino [{x,y,t}] · POST /_modo {permiso, fuente, sinNombres}
+const H = require('./donde.js');
 const http = require('http'), fs = require('fs'), path = require('path');
 const RAIZ = path.resolve(__dirname, '../../../..'), TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json' };
-const D = require('../../../../ondi/herr/wifi/datos.js'), M = require('../../../../ondi/herr/wifi/modelo.js');
+const D = require('../../../../ondi/' + H + '/wifi/datos.js'), M = require('../../../../ondi/' + H + '/wifi/modelo.js');
 module.exports = function scannerFalso(opc = {}) {
   const CODIGO = opc.codigo || '123456', PUERTO = opc.puerto || 47800, ESCANEO = opc.escaneo || 1500, BARRIDO = 1200;
   const S = { verdad: null, camino: null, modo: {}, seq: 0, lecturas: 0, escaneo: null, ultimoEscaneo: 0, ult: null, ultT: 0 };

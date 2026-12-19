@@ -2,6 +2,7 @@
 // cliente, quién lo hizo y el consumo PoE de un modelo, arma el PDF de 5 y 2,4 GHz y lo revisa: qpdf --check, el texto
 // con pdftotext (portada, cumplimiento, canales, APs, materiales, fuentes, margen) y cada página con pdftoppm.
 // Deja todo como estaba en la pantalla. Uso: node servidor/pruebas/herr/wifi/informe.js [carpeta de salida]
+const H = require('./donde.js');
 const { chromium } = require('playwright'); const fs = require('fs'), os = require('os'), path = require('path'), { execFileSync } = require('child_process');
 const servir = require('./servir.js');
 const R = []; const ok = (n, c, d = '') => { R.push(!!c); console.log((c ? 'PASA ' : 'FALLA') + ' ' + n + (d ? ' · ' + d : '')); };
@@ -11,10 +12,10 @@ const SAL = process.argv[2] || path.join(os.tmpdir(), 'ondi-wifi-informe'), ARCH
   if (!fs.existsSync(ARCH)) { console.log('Falta ' + ARCH + ': corré antes recorrido.js'); process.exit(1); }
   fs.mkdirSync(SAL, { recursive: true }); for (const f of fs.readdirSync(SAL)) if (/^pagina-|\.pdf$/.test(f)) fs.unlinkSync(path.join(SAL, f));
   const web = await servir(8131), b = await chromium.launch(), errs = [], afuera = [];
-  const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true }); const p = await ctx.newPage();
+  const ctx = await b.newContext({ locale: 'es-UY', viewport: { width: 1440, height: 900 }, acceptDownloads: true }); const p = await ctx.newPage();
   await ctx.route(u => !/^http:\/\/127\.0\.0\.1:(8131|47800)\//.test(u.toString()), r => { afuera.push(r.request().url()); r.abort(); });
   p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/ERR_CONNECTION_REFUSED|Failed to load resource/.test(m.text())) errs.push(m.text()); });
-  await p.goto('http://127.0.0.1:8131/ondi/herr/wifi/'); await p.waitForFunction(() => window.OW && OW.E.p);
+  await p.goto('http://127.0.0.1:8131/ondi/' + H + '/wifi/'); await p.waitForFunction(() => window.OW && OW.E.p);
   await p.setInputFiles('#archProy', ARCH); await p.waitForFunction(() => OW.pisoActual().rutas.length >= 2 && OW.calor && OW.calor.listo, null, { timeout: 20000 });
   await p.evaluate(() => { OW.E.p.ajustes.fuente = 'med'; OW.E.p.ajustes.banda = '5'; OW.pintarTodo(); OW.recalcular(); }); await espera(800);
   const antes = await p.evaluate(() => ({ piso: OW.E.pisoId, banda: OW.E.p.ajustes.banda, fuente: OW.E.p.ajustes.fuente }));
@@ -43,7 +44,7 @@ const SAL = process.argv[2] || path.join(os.tmpdir(), 'ondi-wifi-informe'), ARCH
   hay(/Ondi Wifi/, 'la marca'); hay(/Cliente de prueba S\.A\./, 'el cliente'); hay(/Técnica de prueba/, 'quién lo hizo'); hay(/Sala de reuniones[^\n]*%/, 'el cumplimiento por zona');
   hay(/Medida con Ondi Scanner/, 'el mapa medido'); hay(/Plan de canales en 5 GHz: [0-9]/, 'el plan de canales'); hay(/Recepción[^\n]*U6\+[^\n]*dBm/, 'los APs con modelo, canal y potencia');
   hay(/Lista de materiales/, 'la lista de materiales'); hay(/Ubiquiti UniFi U6\+[^\n]*3/, 'los APs por modelo y cantidad'); hay(/Consumo PoE[^\n]*27 W/, 'el consumo PoE (3 × 9 W)'); hay(/Presupuesto PoE mínimo del switch[^\n]*33 W/, 'el presupuesto con 20 % de margen');
-  hay(/Total estimado[^\n]*m/, 'los metros de cable'); hay(/ITU-R P\.2040/, 'las fuentes'); hay(/Margen de lo predicho/, 'el margen'); hay(/Página 2 de/, 'la numeración');
+  hay(/Total estimado[^\n]*m/, 'los metros de cable'); hay(/Capacidad en 5 GHz/, 'la capacidad de cada AP'); hay(/Aire del canal/, 'el aire de cada canal'); hay(/Wi-Fi 6/, 'la generación de wifi de cada modelo'); hay(/ITU-R P\.2040/, 'las fuentes'); hay(/Margen de lo predicho/, 'el margen'); hay(/Página 2 de/, 'la numeración');
   ok('sin precios', !/\$|U\$S|USD|precio:/i.test(txt));
   try { execFileSync('pdftoppm', ['-r', '60', '-png', pdf, path.join(SAL, 'pagina')]); } catch (e) {}
   const pngs = fs.readdirSync(SAL).filter(f => /^pagina-.*\.png$/.test(f)); ok('cada página se dibuja (pdftoppm)', pngs.length === n && n >= 6, `${n} páginas`);

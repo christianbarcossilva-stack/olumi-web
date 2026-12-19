@@ -3,6 +3,7 @@
 // vez, arma un requisito propio, pone dos APs y la camina con el Ondi Scanner de mentira. Revisa la guía de primeros
 // pasos, que no se dupliquen paredes, el largo exacto escrito, los sonidos y que no se pida nada afuera.
 // Uso: node servidor/pruebas/herr/wifi/oficina.js [carpeta para las capturas]
+const H = require('./donde.js');
 const { chromium } = require('playwright'); const fs = require('fs'), os = require('os'), path = require('path'), { execFileSync } = require('child_process');
 const servir = require('./servir.js'), falso = require('./scanner-falso.js');
 const SAL = process.argv[2] || path.join(os.tmpdir(), 'ondi-wifi-oficina'); fs.mkdirSync(SAL, { recursive: true });
@@ -24,10 +25,10 @@ y = 8 * k + m + 40; d.line([m, y, m + 14 * k, y], fill='black', width=2); d.line
 d.text((m + 7 * k - 20, y - 18), '14,00 m', fill='black')
 im.save(${JSON.stringify(pdf)})`]);
   const web = await servir(8131), sc = await falso({ escaneo: 1500 }); const b = await chromium.launch(); const errs = [], afuera = [];
-  const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true }); const p = await ctx.newPage();
+  const ctx = await b.newContext({ locale: 'es-UY', viewport: { width: 1440, height: 900 }, acceptDownloads: true }); const p = await ctx.newPage();
   await ctx.route(u => !/^http:\/\/127\.0\.0\.1:(8131|47800)\//.test(u.toString()), r => { afuera.push(r.request().url()); r.abort(); });
   p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/ERR_CONNECTION_REFUSED|Failed to load resource/.test(m.text())) errs.push(m.text()); });
-  await p.goto('http://127.0.0.1:8131/ondi/herr/wifi/'); await p.waitForFunction(() => window.OW && OW.E.p);
+  await p.goto('http://127.0.0.1:8131/ondi/' + H + '/wifi/'); await p.waitForFunction(() => window.OW && OW.E.p);
   await p.evaluate(() => { localStorage.clear(); }); await p.reload(); await p.waitForFunction(() => window.OW && OW.E.p);
   await p.evaluate(() => { const t = UTsonido.tocar; window.__son = []; UTsonido.tocar = (n, k) => { __son.push(n); t(n, k); }; });
   const foto = async n => { await p.screenshot({ path: path.join(SAL, n + '.png') }); };

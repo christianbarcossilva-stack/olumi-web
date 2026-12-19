@@ -31,7 +31,16 @@ D.F = {
   gwn7660e: { n: 'Grandstream GWN7660E, especificaciones', url: 'https://documentation.grandstream.com/knowledge-base/gwn7660e-technical-specifications/' },
   intelbras: { n: 'Intelbras AP 3000 AX, hoja de datos (2026)', url: 'https://backend.intelbras.com/sites/default/files/2026-01/DataSheet%20AP%203000%20AX_01-26.pdf' },
   ms: { n: 'Microsoft, cambios de ubicación para el acceso al wifi (Windows 11 24H2)', url: 'https://learn.microsoft.com/windows/win32/nativewifi/wi-fi-access-location-changes' },
-  apple: { n: 'Foro de desarrolladores de Apple: CoreWLAN no da los nombres en macOS 15.1 aunque haya Localización', url: 'https://developer.apple.com/forums/thread/769950' }
+  apple: { n: 'Foro de desarrolladores de Apple: CoreWLAN no da los nombres en macOS 15.1 aunque haya Localización', url: 'https://developer.apple.com/forums/thread/769950' },
+  u6plus: { n: 'Ubiquiti, especificaciones del U6+ (consumo máximo 9 W)', url: 'https://techspecs.ui.com/unifi/wifi/u6-plus' },
+  u6pro: { n: 'Ubiquiti, especificaciones del U6 Pro (consumo máximo 13 W)', url: 'https://techspecs.ui.com/unifi/wifi/u6-pro' },
+  u6lr: { n: 'Ubiquiti, especificaciones del U6 LR (consumo máximo 18,5 W, PoE+)', url: 'https://techspecs.ui.com/unifi/wifi/u6-lr' },
+  u7pro: { n: 'Ubiquiti, especificaciones del U7 Pro (consumo máximo 21 W, PoE+)', url: 'https://techspecs.ui.com/unifi/wifi/u7-pro' },
+  u7max: { n: 'Ubiquiti, especificaciones del U7 Pro Max (consumo máximo 25 W, PoE+)', url: 'https://techspecs.ui.com/unifi/wifi/u7-pro-max' },
+  u7out: { n: 'Ubiquiti, especificaciones del U7 Outdoor (antena direccional interna o antenas omni externas; 19 W, PoE+)', url: 'https://techspecs.ui.com/unifi/wifi/u7-outdoor' },
+  eap650o: { n: 'TP-Link Omada, especificaciones del EAP650-Outdoor (IP68, 14,7 W, PoE+)', url: 'https://www.omadanetworks.com/au/business-networking/omada-wifi-outdoor/eap650-outdoor/' },
+  tr38901: { n: '3GPP TR 38.901, Tabla 7.3-1: diagrama de una antena direccional (−12·(θ/θ3dB)², con tope)', url: null },
+  propioAP: { n: 'Access point cargado por quien hizo el estudio (con los datos de su hoja de datos)', url: null }
 };
 
 /* ---------- bandas y canales ---------- */
@@ -116,32 +125,45 @@ D.losa = function (fMHz, pisos, tipo) {
 
 /* ---------- diagramas de antena (genéricos) ----------
    dB respecto del máximo según el ángulo de elevación (positivo = hacia abajo). No son los de cada fabricante:
-   «techo» es el típico de un AP de techo (omni inclinada hacia abajo), «omni» el de uno de pared o exterior. */
+   «techo» es el típico de un AP de techo (omni inclinada hacia abajo), «omni» el de uno de pared o exterior.
+   «sector»: antena direccional (paneles de exterior, AP de pared que apunta). Pierde −12·(Δ/θ3dB)² en horizontal y en
+   vertical, hasta 25 dB (3GPP TR 38.901, Tabla 7.3-1); θ3dB es la apertura de la hoja de datos (haz × hel, por banda). */
 D.DIAGRAMAS = {
   techo: { n: 'De techo', p: [[-90, -10], [-30, -6], [0, -4], [20, -1.5], [35, 0], [70, 0], [90, -3]] },
-  omni: { n: 'De pared o exterior', p: [[-90, -15], [-70, -10], [-35, -3], [0, 0], [35, -3], [70, -10], [90, -15]] }
+  omni: { n: 'De pared o exterior', p: [[-90, -15], [-70, -10], [-35, -3], [0, 0], [35, -3], [70, -10], [90, -15]] },
+  sector: { n: 'Direccional', p: [[-90, -25], [0, 0], [90, -25]], sector: true, tope: 25 }
 };
+D.SECTOR = { haz: 60, hel: 60 }; // apertura si el modelo no la publica
 
 /* ---------- access points ----------
    pot: potencia máxima de la hoja de datos (dBm; en algunos es la total de todas las cadenas); gan: ganancia (dBi);
    ss: flujos (cadenas). Se configura cada radio con su potencia: por defecto, 6 dB menos que el máximo. */
 D.MODELOS = {
-  'u6plus': { marca: 'Ubiquiti UniFi', n: 'U6+', b: { '2.4': { pot: 23, gan: 3, ss: 2 }, '5': { pot: 23, gan: 5.4, ss: 2 } }, diag: 'techo', f: 'ui', url: 'https://techspecs.ui.com/unifi/wifi/u6-plus' },
-  'u6pro': { marca: 'Ubiquiti UniFi', n: 'U6 Pro', b: { '2.4': { pot: 22, gan: 4, ss: 2 }, '5': { pot: 26, gan: 6, ss: 4 } }, diag: 'techo', f: 'ui', url: 'https://techspecs.ui.com/unifi/wifi/u6-pro' },
-  'u6lr': { marca: 'Ubiquiti UniFi', n: 'U6 LR', b: { '2.4': { pot: 26, gan: 4, ss: 4 }, '5': { pot: 26, gan: 5.5, ss: 4 } }, diag: 'techo', f: 'ui', url: 'https://techspecs.ui.com/unifi/wifi/u6-lr' },
-  'u7pro': { marca: 'Ubiquiti UniFi', n: 'U7 Pro', b: { '2.4': { pot: 22, gan: 4, ss: 2 }, '5': { pot: 26, gan: 6, ss: 2 }, '6': { pot: 23, gan: 5.8, ss: 2 } }, diag: 'techo', f: 'ui', url: 'https://netxl.com/ubiquiti/docs/u7-pro-max-data-sheet.pdf', nota: 'Hoja de datos del U7 Pro' },
-  'eap650': { marca: 'TP-Link Omada', n: 'EAP650', b: { '2.4': { pot: 25, gan: 4, ss: 2 }, '5': { pot: 25, gan: 5, ss: 2 } }, diag: 'techo', f: 'tplink', nota: 'Potencia FCC (en Europa CE: 20 y 23 dBm)' },
-  'ap22': { marca: 'HPE Aruba Instant On', n: 'AP22', b: { '2.4': { pot: 21, gan: 4.3, ss: 2 }, '5': { pot: 21, gan: 5.6, ss: 2 } }, diag: 'techo', f: 'aruba22', nota: 'Potencia total de las dos cadenas (18 dBm cada una + 3 dB)' },
-  'ap32': { marca: 'HPE Aruba Instant On', n: 'AP32 (6E)', b: { '2.4': { pot: 21, gan: 2.8, ss: 2 }, '5': { pot: 21, gan: 4.5, ss: 2 }, '6': { pot: 21, gan: 4.5, ss: 2 } }, diag: 'techo', f: 'aruba32', nota: 'Potencia total de las dos cadenas' },
-  'r350': { marca: 'RUCKUS', n: 'R350', b: { '2.4': { pot: 23, gan: 3, ss: 2 }, '5': { pot: 23, gan: 3, ss: 2 } }, diag: 'techo', f: 'r350', nota: 'Antena adaptativa BeamFlex: se calcula como omni con su ganancia máxima' },
-  'r650': { marca: 'RUCKUS', n: 'R650', b: { '2.4': { pot: 26, gan: 3, ss: 2 }, '5': { pot: 28, gan: 3, ss: 4 } }, diag: 'techo', f: 'r650', nota: 'Potencia por cadena más la ganancia de combinarlas; BeamFlex+ se calcula como omni' },
-  'mr36': { marca: 'Cisco Meraki', n: 'MR36', b: { '2.4': { pot: 20, gan: 5.4, ss: 2 }, '5': { pot: 17.5, gan: 6, ss: 2 } }, diag: 'techo', f: 'mr36', nota: 'Potencia conducida de la hoja de datos (en las tasas más bajas)' },
-  'cw9162': { marca: 'Cisco Meraki', n: 'CW9162 (6E)', b: { '2.4': { pot: 20, gan: 4, ss: 2, supuesta: true }, '5': { pot: 20, gan: 5, ss: 2, supuesta: true }, '6': { pot: 20, gan: 5, ss: 2, supuesta: true } }, diag: 'techo', f: 'cw9162', nota: 'La hoja de datos no publica la potencia: se suponen 20 dBm. Cambiala si la sabés.' },
-  'gwn7660': { marca: 'Grandstream', n: 'GWN7660', b: { '2.4': { pot: 24, gan: 3, ss: 2 }, '5': { pot: 22, gan: 4, ss: 2 } }, diag: 'techo', f: 'gwn7660' },
-  'gwn7660e': { marca: 'Grandstream', n: 'GWN7660E', b: { '2.4': { pot: 24, gan: 4, ss: 2 }, '5': { pot: 24, gan: 5, ss: 2 } }, diag: 'techo', f: 'gwn7660e' },
-  'ap3000ax': { marca: 'Intelbras', n: 'AP 3000 AX', b: { '2.4': { pot: 23, gan: 5, ss: 2 }, '5': { pot: 22, gan: 5, ss: 2 } }, diag: 'techo', f: 'intelbras' },
-  'generico': { marca: 'Genérico', n: 'Wifi 6 de techo', b: { '2.4': { pot: 20, gan: 3, ss: 2, supuesta: true }, '5': { pot: 23, gan: 4, ss: 2, supuesta: true }, '6': { pot: 20, gan: 4, ss: 2, supuesta: true } }, diag: 'techo', f: 'estimado', nota: 'Valores típicos, para cuando no está el modelo. Cambiá potencia y ganancia.' }
+  'u6plus': { marca: 'Ubiquiti UniFi', n: 'U6+', gen: '6', poe: 9, b: { '2.4': { pot: 23, gan: 3, ss: 2 }, '5': { pot: 23, gan: 5.4, ss: 2 } }, diag: 'techo', f: 'ui', fpoe: 'u6plus', url: 'https://techspecs.ui.com/unifi/wifi/u6-plus' },
+  'u6pro': { marca: 'Ubiquiti UniFi', n: 'U6 Pro', gen: '6', poe: 13, b: { '2.4': { pot: 22, gan: 4, ss: 2 }, '5': { pot: 26, gan: 6, ss: 4 } }, diag: 'techo', f: 'ui', fpoe: 'u6pro', url: 'https://techspecs.ui.com/unifi/wifi/u6-pro' },
+  'u6lr': { marca: 'Ubiquiti UniFi', n: 'U6 LR', gen: '6', poe: 18.5, b: { '2.4': { pot: 26, gan: 4, ss: 4 }, '5': { pot: 26, gan: 5.5, ss: 4 } }, diag: 'techo', f: 'ui', fpoe: 'u6lr', url: 'https://techspecs.ui.com/unifi/wifi/u6-lr' },
+  'u7pro': { marca: 'Ubiquiti UniFi', n: 'U7 Pro', gen: '7', poe: 21, b: { '2.4': { pot: 23, gan: 4, ss: 2 }, '5': { pot: 26, gan: 6, ss: 2 }, '6': { pot: 23, gan: 5.8, ss: 2 } }, diag: 'techo', f: 'u7pro', url: 'https://techspecs.ui.com/unifi/wifi/u7-pro' },
+  'u7max': { marca: 'Ubiquiti UniFi', n: 'U7 Pro Max', gen: '7', poe: 25, b: { '2.4': { pot: 23, gan: 4, ss: 2 }, '5': { pot: 29, gan: 6, ss: 4 }, '6': { pot: 23, gan: 5.9, ss: 2 } }, diag: 'techo', f: 'u7max', url: 'https://techspecs.ui.com/unifi/wifi/u7-pro-max' },
+  'u7out': { marca: 'Ubiquiti UniFi', n: 'U7 Outdoor (direccional)', gen: '7', poe: 19, ext: true, b: { '2.4': { pot: 23, gan: 8, ss: 2, haz: 90, hel: 90 }, '5': { pot: 26, gan: 12.5, ss: 2, haz: 45, hel: 45 } }, diag: 'sector', f: 'u7out', url: 'https://techspecs.ui.com/unifi/wifi/u7-outdoor', nota: 'Antena direccional interna: 8 dBi (90° × 90°) en 2,4 GHz y 12,5 dBi (45° × 45°) en 5 GHz' },
+  'u7outo': { marca: 'Ubiquiti UniFi', n: 'U7 Outdoor (antenas omni)', gen: '7', poe: 19, ext: true, b: { '2.4': { pot: 23, gan: 3, ss: 2 }, '5': { pot: 26, gan: 4, ss: 2 } }, diag: 'omni', f: 'u7out', url: 'https://techspecs.ui.com/unifi/wifi/u7-outdoor', nota: 'Con las antenas omni externas: 3 dBi en 2,4 GHz y 4 dBi en 5 GHz (360° × 30°)' },
+  'eap650': { marca: 'TP-Link Omada', n: 'EAP650', gen: '6', poe: 14.7, b: { '2.4': { pot: 25, gan: 4, ss: 2 }, '5': { pot: 25, gan: 5, ss: 2 } }, diag: 'techo', f: 'tplink', fpoe: 'tplink', nota: 'Potencia FCC (en Europa CE: 20 y 23 dBm)' },
+  'eap650o': { marca: 'TP-Link Omada', n: 'EAP650-Outdoor', gen: '6', poe: 14.7, ext: true, b: { '2.4': { pot: 25, gan: 4, ss: 2 }, '5': { pot: 25, gan: 5, ss: 2 } }, diag: 'omni', f: 'eap650o', nota: 'Potencia FCC; en Europa (CE) el máximo es menor' },
+  'ap22': { marca: 'HPE Aruba Instant On', n: 'AP22', gen: '6', b: { '2.4': { pot: 21, gan: 4.3, ss: 2 }, '5': { pot: 21, gan: 5.6, ss: 2 } }, diag: 'techo', f: 'aruba22', nota: 'Potencia total de las dos cadenas (18 dBm cada una + 3 dB)' },
+  'ap32': { marca: 'HPE Aruba Instant On', n: 'AP32 (6E)', gen: '6E', b: { '2.4': { pot: 21, gan: 2.8, ss: 2 }, '5': { pot: 21, gan: 4.5, ss: 2 }, '6': { pot: 21, gan: 4.5, ss: 2 } }, diag: 'techo', f: 'aruba32', nota: 'Potencia total de las dos cadenas' },
+  'r350': { marca: 'RUCKUS', n: 'R350', gen: '6', b: { '2.4': { pot: 23, gan: 3, ss: 2 }, '5': { pot: 23, gan: 3, ss: 2 } }, diag: 'techo', f: 'r350', nota: 'Antena adaptativa BeamFlex: se calcula como omni con su ganancia máxima' },
+  'r650': { marca: 'RUCKUS', n: 'R650', gen: '6', b: { '2.4': { pot: 26, gan: 3, ss: 2 }, '5': { pot: 28, gan: 3, ss: 4 } }, diag: 'techo', f: 'r650', nota: 'Potencia por cadena más la ganancia de combinarlas; BeamFlex+ se calcula como omni' },
+  'mr36': { marca: 'Cisco Meraki', n: 'MR36', gen: '6', b: { '2.4': { pot: 20, gan: 5.4, ss: 2 }, '5': { pot: 17.5, gan: 6, ss: 2 } }, diag: 'techo', f: 'mr36', nota: 'Potencia conducida de la hoja de datos (en las tasas más bajas)' },
+  'cw9162': { marca: 'Cisco Meraki', n: 'CW9162 (6E)', gen: '6E', b: { '2.4': { pot: 20, gan: 4, ss: 2, supuesta: true }, '5': { pot: 20, gan: 5, ss: 2, supuesta: true }, '6': { pot: 20, gan: 5, ss: 2, supuesta: true } }, diag: 'techo', f: 'cw9162', nota: 'La hoja de datos no publica la potencia: se suponen 20 dBm. Cambiala si la sabés.' },
+  'gwn7660': { marca: 'Grandstream', n: 'GWN7660', gen: '6', b: { '2.4': { pot: 24, gan: 3, ss: 2 }, '5': { pot: 22, gan: 4, ss: 2 } }, diag: 'techo', f: 'gwn7660' },
+  'gwn7660e': { marca: 'Grandstream', n: 'GWN7660E', gen: '6', b: { '2.4': { pot: 24, gan: 4, ss: 2 }, '5': { pot: 24, gan: 5, ss: 2 } }, diag: 'techo', f: 'gwn7660e' },
+  'ap3000ax': { marca: 'Intelbras', n: 'AP 3000 AX', gen: '6', b: { '2.4': { pot: 23, gan: 5, ss: 2 }, '5': { pot: 22, gan: 5, ss: 2 } }, diag: 'techo', f: 'intelbras' },
+  'generico': { marca: 'Genérico', n: 'Wifi 6 de techo', gen: '6', b: { '2.4': { pot: 20, gan: 3, ss: 2, supuesta: true }, '5': { pot: 23, gan: 4, ss: 2, supuesta: true }, '6': { pot: 20, gan: 4, ss: 2, supuesta: true } }, diag: 'techo', f: 'estimado', nota: 'Valores típicos, para cuando no está el modelo. Cambiá potencia y ganancia.' }
 };
+// los modelos que arma cada uno (se guardan en el proyecto y viajan en el archivo): la página los suma con D.ponerPropios
+// antes de calcular; el cálculo en segundo plano los recibe en cada pedido. Las claves empiezan con «p».
+D.PROPIOS = {};
+D.ponerPropios = function (lista) { for (const k of Object.keys(D.PROPIOS)) delete D.MODELOS[k]; D.PROPIOS = {};
+  for (const [k, m] of Object.entries(lista || {})) if (/^p/.test(k) && m && m.b) { D.MODELOS[k] = Object.assign({ marca: 'Propio', diag: 'techo', f: 'propioAP', propio: true }, m); D.PROPIOS[k] = true; } };
 D.MODELO_INICIAL = 'u6plus';
 // la potencia con que arranca cada radio: 6 dB menos que el máximo (en 2,4 GHz, además, no más que la de 5 GHz − 6 dB,
 // para que 2,4 no cubra de más y los equipos prefieran 5 GHz). Se puede cambiar.
@@ -160,6 +182,25 @@ D.REQUISITOS = {
   basico: { n: 'Conexión básica', senal: -75, snr: 15, f: 'practica' }
 };
 D.ORDEN_REQ = ['voz', 'escaner', 'datos', 'basico'];
+
+/* ---------- capacidad: cuántos equipos y qué hacen ----------
+   Cada zona dice cuántos equipos usan la red a la vez y qué hacen (Mbps que pide cada uno). Valores habituales de diseño
+   (no hay una norma): se cambian en cada zona. El aire que ocupa cada equipo = lo que pide / (tasa del enlace × eficiencia).
+   Eficiencia: lo que queda de la tasa del enlace después de encabezados, esperas y acuses (802.11ax, práctica: 60 %). */
+D.PERFILES = {
+  oficina: { n: 'Oficina (correo, nube, navegar)', mbps: 2, f: 'practica' },
+  video: { n: 'Videollamadas', mbps: 4, f: 'practica' },
+  streaming: { n: 'Video en alta definición', mbps: 8, f: 'practica' },
+  escaner: { n: 'Escáneres y terminales', mbps: 0.5, f: 'practica' },
+  camaras: { n: 'Cámaras wifi (1080p)', mbps: 4, f: 'practica' },
+  invitados: { n: 'Wifi de invitados', mbps: 1, f: 'practica' }
+};
+D.ORDEN_PERF = ['oficina', 'video', 'streaming', 'escaner', 'camaras', 'invitados'];
+D.EFICIENCIA = 0.6;
+// cómo se reparten los equipos entre bandas (%): los de hoy prefieren 5 GHz; con APs de 6 GHz, los nuevos se pasan ahí
+D.REPARTO = { '2.4': 20, '5': 80, '6': 0 }; D.REPARTO6 = { '2.4': 15, '5': 55, '6': 30 };
+// uso del aire de un canal: menos de 50 % es lo recomendado (Zebra); más de 80 % ya se nota lento
+D.AIRE = { ok: 50, mal: 80, f: 'zebra' };
 
 /* ---------- el equipo que va a usar la red ---------- */
 D.EQUIPOS = {

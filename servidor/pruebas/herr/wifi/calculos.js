@@ -1,6 +1,7 @@
 // Pruebas de las cuentas de Ondi Wifi (ondi/herr/wifi/modelo.js y datos.js) con casos de cuentas conocidas.
 // Uso: node servidor/pruebas/herr/wifi/calculos.js
-const D = require('../../../../ondi/herr/wifi/datos.js'), M = require('../../../../ondi/herr/wifi/modelo.js');
+const H = require('./donde.js');
+const D = require('../../../../ondi/' + H + '/wifi/datos.js'), M = require('../../../../ondi/' + H + '/wifi/modelo.js');
 const R = []; const ok = (n, c, d = '') => { R.push(!!c); console.log((c ? 'PASA ' : 'FALLA') + ' ' + n + (d ? ' · ' + d : '')); };
 const cerca = (a, b, t = .05) => Math.abs(a - b) <= t;
 const f2 = x => Math.round(x * 100) / 100;
@@ -141,5 +142,61 @@ ok('los valores de pared marcados «P.2040» coinciden con la cuenta (± 0,6 dB)
   const est = M.desvioPlaca([{ ap: ap0, obs }], cx, '5');
   ok('placa automática: una placa que lee 4 dB de menos da corrección +4 dB (solo lecturas a 1,5–5 m y sin cruzar la pared)', est.corr === 4 && Math.abs(est.mediana + 4) < .6 && est.n >= 10 && est.n < 60, JSON.stringify(est));
   ok('placa automática: con menos de 10 lecturas cerca no estima', M.desvioPlaca([{ ap: ap0, obs: obs.slice(0, 6) }], cx, '5').error === true); }
+
+// ---- catálogo: los modelos nuevos traen su hoja de datos ----
+{ const conPoe = Object.entries(D.MODELOS).filter(([, m]) => m.poe);
+  ok('cada consumo PoE del catálogo dice de dónde sale (y la fuente tiene dirección)', conPoe.length >= 9 && conPoe.every(([, m]) => { const f = D.F[m.fpoe || m.f]; return f && f.url; }), conPoe.map(([k, m]) => k + ' ' + m.poe + ' W').join(', '));
+  ok('Wi-Fi 7: U7 Pro Max con 6 GHz (23 dBm, 5,9 dBi) y 4 flujos en 5 GHz (29 dBm), 25 W', D.MODELOS.u7max.gen === '7' && D.MODELOS.u7max.b['6'].pot === 23 && D.MODELOS.u7max.b['6'].gan === 5.9 && D.MODELOS.u7max.b['5'].ss === 4 && D.MODELOS.u7max.b['5'].pot === 29 && D.MODELOS.u7max.poe === 25);
+  ok('AP de exterior direccional: U7 Outdoor 12,5 dBi y 45° × 45° en 5 GHz, 8 dBi y 90° en 2,4 GHz', D.MODELOS.u7out.ext && D.MODELOS.u7out.diag === 'sector' && D.MODELOS.u7out.b['5'].gan === 12.5 && D.MODELOS.u7out.b['5'].haz === 45 && D.MODELOS.u7out.b['2.4'].haz === 90);
+  ok('cada modelo tiene generación y cada radio potencia, ganancia y flujos', Object.values(D.MODELOS).every(m => D.F[m.f] && ['6', '6E', '7'].includes(m.gen) && Object.values(m.b).every(r => r.pot > 0 && r.gan >= 0 && r.ss >= 1))); }
+
+// ---- antena direccional (3GPP TR 38.901: −12·(θ/θ3dB)², tope 25 dB) ----
+{ const ap = { id: 's', modelo: 'u7out', x: 0, y: 0, z: 1, rumbo: 90, radios: { '5': { on: true, pot: 20, canal: 36, ancho: 40 } } }, R5 = M.radio(ap, '5');
+  ok('el radio direccional lleva su apertura y hacia dónde apunta', R5.sec && R5.sec.haz === 45 && R5.sec.rumbo === 90 && R5.eirp === 32.5);
+  ok('apuntando a la derecha (90°): 0 dB al frente, −3 dB a 22,5° (la mitad de la apertura), −12 dB a 45°, −25 dB atrás', cerca(M.antena(R5, 10, 0, 0), 0, 1e-9) && cerca(M.antena(R5, Math.cos(22.5 * Math.PI / 180), Math.sin(22.5 * Math.PI / 180), 0), -3, 1e-6) && cerca(M.antena(R5, 1, -1, 0), -12, 1e-6) && M.antena(R5, -10, 0, 0) === -25);
+  ok('también en vertical: 22,5° hacia abajo pierde 3 dB, salvo que se incline 22,5°', cerca(M.antena(R5, 1, 0, 22.5), -3, 1e-6) && cerca(M.antena(Object.assign({}, R5, { sec: Object.assign({}, R5.sec, { incl: 22.5 }) }), 1, 0, 22.5), 0, 1e-9));
+  const c = { P: M.prepararParedes([], [], '5'), amb: D.AMBIENTES.general, hRx: 1, gRx: 0 }, frente = M.senalEn(c, ap, '5', 10, 0), atras = M.senalEn(c, ap, '5', -10, 0);
+  ok('la señal al frente y atrás a 10 m difiere en 25 dB (el tope)', cerca(frente - atras, 25, .01), fmt1(frente) + ' / ' + fmt1(atras) + ' dBm');
+  const rej = { x0: -12, y0: -6, nx: 48, ny: 24, res: .5 }, F = M.campo(c, ap, '5', rej), q = (x, y) => Math.floor((y + 6) / .5) * 48 + Math.floor((x + 12) / .5);
+  ok('el campo en la rejilla usa el mismo diagrama que el punto suelto', cerca(F.r[q(10.1, .1)], M.senalEn(c, ap, '5', 10.25, .25), .01)); }
+function fmt1(x) { return Math.round(x * 10) / 10; }
+
+// ---- capacidad: equipos por AP y aire del canal ----
+{ const n = 100, celdas = Int32Array.from({ length: 50 }, (_, i) => i), celdas2 = Int32Array.from({ length: 50 }, (_, i) => 50 + i);
+  const fuerte = v => Float32Array.from({ length: n }, (_, k) => v(k)), b36 = D.bloque('5', 36, 20), b149 = D.bloque('5', 149, 20);
+  // SNR alta (−40 dBm, ruido −94 dBm a 20 MHz): MCS 11 = 143,4 Mbps por flujo × 2 = 286,8 Mbps
+  const A = { r: fuerte(k => k < 50 ? -40 : -70), ancho: 20, ss: 2, bloque: b36 }, B = { r: fuerte(k => k < 50 ? -70 : -40), ancho: 20, ss: 2, bloque: b36 };
+  const K = M.capacidad([A, B], { banda: '5', ssEq: 2, zonas: [{ celdas, equipos: 20, mbps: 4 }, { celdas: celdas2, equipos: 10, mbps: 2 }], apCelda: [10, 60] });
+  const aireA = 20 * 4 / (286.8 * D.EFICIENCIA) * 100, aireB = 10 * 2 / (286.8 * D.EFICIENCIA) * 100;
+  ok('cada AP atiende los equipos de donde es el más fuerte', cerca(K.aps[0].clientes, 20, 1e-6) && cerca(K.aps[1].clientes, 10, 1e-6) && cerca(K.aps[0].mbps, 80, 1e-6) && K.total === 30 && K.sinCob === 0);
+  ok('aire propio = Mbps / (tasa × 60 %): ' + aireA.toFixed(1) + ' % y ' + aireB.toFixed(1) + ' %', cerca(K.aps[0].aire, aireA, .01) && cerca(K.aps[1].aire, aireB, .01));
+  ok('en el mismo canal y oyéndose (−70 dBm > −82) se turnan: el aire del canal es la suma', cerca(K.aps[0].canal, aireA + aireB, .01) && cerca(K.aps[1].canal, aireA + aireB, .01) && K.aps[0].vecinos[0] === 1);
+  const K2 = M.capacidad([A, Object.assign({}, B, { bloque: b149 })], { banda: '5', ssEq: 2, zonas: [{ celdas, equipos: 20, mbps: 4 }], apCelda: [10, 60] });
+  ok('en canales que no se pisan cada uno tiene su aire', cerca(K2.aps[0].canal, aireA, .01) && !K2.aps[0].vecinos.length);
+  const K3 = M.capacidad([{ r: fuerte(() => -99), ancho: 20, ss: 2, bloque: b36 }], { banda: '5', zonas: [{ celdas, equipos: 8, mbps: 1 }], apCelda: [0] });
+  ok('sin señal para conectarse no se cuentan como atendidos', cerca(K3.sinCob, 8, 1e-6) && K3.aps[0].clientes === 0); }
+
+// ---- modelos propios: se suman al catálogo y se van al cambiar de proyecto ----
+{ D.ponerPropios({ pX: { marca: 'Otra', n: 'AP-1', gen: '6', poe: 10, b: { '5': { pot: 22, gan: 5, ss: 2 } } } });
+  const ap = { id: 'q', modelo: 'pX', x: 0, y: 0, radios: { '5': { on: true } } };
+  ok('un AP cargado por el usuario calcula con sus datos', D.MODELOS.pX && M.radio(ap, '5').eirp === D.potInicial('pX', '5') + 5 && D.MODELOS.pX.f === 'propioAP');
+  D.ponerPropios({}); ok('al cambiar de proyecto se van', !D.MODELOS.pX); }
+
+// ---- paredes del plano, solas (paredes-auto.js) con un plano dibujado acá: 30 × 20 m a 40 px/m ----
+{ const OWp = require('../../../../ondi/' + H + '/wifi/paredes-auto.js'), k = 40, o = 40, w = 30 * k + 2 * o, h = 20 * k + 2 * o, datos = new Uint8ClampedArray(w * h * 4).fill(255);
+  const rect = (x0, y0, x1, y1, g = 35) => { for (let y = Math.round(y0); y < Math.round(y1); y++) for (let x = Math.round(x0); x < Math.round(x1); x++) { const i = 4 * (y * w + x); datos[i] = datos[i + 1] = datos[i + 2] = g; } };
+  const muro = (x0, y0, x1, y1, e) => rect(o + x0 * k - e * k / 2, o + y0 * k - e * k / 2, o + x1 * k + e * k / 2, o + y1 * k + e * k / 2);
+  muro(0, 0, 30, 0, .3); muro(0, 20, 30, 20, .3); muro(0, 0, 0, 20, .3); muro(30, 0, 30, 20, .3);
+  muro(12, 0, 12, 8.5, .15); muro(12, 9.4, 12, 20, .15); muro(12, 12, 30, 12, .15);
+  for (let i = 0; i < 40; i++) rect(o + 14 * k + i * 12, o + 5 * k, o + 14 * k + i * 12 + 7, o + 5 * k + 9);   // texto
+  rect(o, o + 21 * k, o + 30 * k, o + 21 * k + 1);                                                          // una cota fina
+  const t0 = Date.now(), r = OWp.paredesDeImagen({ ancho: w, alto: h, datos }, 1 / k), ms = Date.now() - t0, m = p => [p[0] - 1, p[1] - 1];
+  const hay = (a, b) => r.paredes.some(p => [[p.a, p.b], [p.b, p.a]].some(([u, v]) => Math.hypot(m(u)[0] - a[0], m(u)[1] - a[1]) < .2 && Math.hypot(m(v)[0] - b[0], m(v)[1] - b[1]) < .2));
+  ok('encuentra los 4 muros de afuera de punta a punta, unidos en las esquinas', hay([0, 0], [30, 0]) && hay([0, 20], [30, 20]) && hay([0, 0], [0, 20]) && hay([30, 0], [30, 20]), r.paredes.length + ' paredes en ' + ms + ' ms');
+  ok('y los de adentro, con el hueco de la puerta (8,5 a 9,4 m, menos el espesor)', hay([12, 0], [12, 8.58]) && hay([12, 9.32], [12, 20]) && hay([12, 12], [30, 12]) && r.paredes.length === 7);
+  ok('ni el texto ni la cota fina son paredes', !r.paredes.some(p => Math.abs(m(p.a)[1] - 5) < 1 || Math.abs(m(p.a)[1] - 21) < .3));
+  ok('propone una puerta en el hueco', r.puertas.length === 1 && Math.abs(m(r.puertas[0].a)[0] - 12) < .1);
+  ok('dos grupos por espesor: unos 15 cm (ladrillo) y unos 30 cm (ladrillo doble)', r.grupos.length === 2 && r.grupos.some(g => g.m === 'ladrillo' && Math.abs(g.esp - .15) < .04 && g.ids.length === 3) && r.grupos.some(g => g.m === 'ladrillo2' && Math.abs(g.esp - .3) < .04 && g.ids.length === 4), r.grupos.map(g => Math.round(g.esp * 100) + ' cm × ' + g.ids.length).join(', '));
+  ok('rápido (menos de 1,5 s para 1280 × 880 px)', ms < 1500, ms + ' ms'); }
 
 console.log(R.filter(x => x).length + ' de ' + R.length + ' pasan'); process.exit(R.every(x => x) ? 0 : 1);

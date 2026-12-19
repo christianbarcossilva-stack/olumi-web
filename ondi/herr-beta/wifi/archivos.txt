@@ -4,3 +4,10 @@ sonido.js
 olumi/app/vendor/pdfjs/pdf.min.js
 olumi/app/vendor/pdfjs/pdf.worker.min.js
 ondi/herr/comun/informe.js
+letras/oxanium-600.woff2
+letras/oxanium-700.woff2
+letras/barlow-400.woff2
+letras/barlow-500.woff2
+letras/barlow-600.woff2
+letras/ibm-plex-mono-500.woff2
+idiomas.js

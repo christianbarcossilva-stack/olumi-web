@@ -2,6 +2,7 @@
 // predicho, lo medido y la diferencia, caminando, la pantalla vacía y el panel de un AP. Usa el proyecto medido que deja
 // recorrido.js (<tmp>/ondi-wifi-medido.ondiwifi). También revisa que no haya corrimiento horizontal.
 // Uso: node servidor/pruebas/herr/wifi/capturas.js [carpeta de salida]
+const H = require('./donde.js');
 const { chromium } = require('playwright'); const fs = require('fs'), os = require('os'), path = require('path');
 const servir = require('./servir.js'), falso = require('./scanner-falso.js');
 const SAL = process.argv[2] || path.join(os.tmpdir(), 'ondi-wifi-capturas'), ARCH = path.join(os.tmpdir(), 'ondi-wifi-medido.ondiwifi');
@@ -10,8 +11,8 @@ const R = []; const ok = (n, c, d = '') => { R.push(!!c); console.log((c ? 'PASA
 (async () => {
   if (!fs.existsSync(ARCH)) { console.log('Falta ' + ARCH + ': corré antes recorrido.js'); process.exit(1); }
   fs.mkdirSync(SAL, { recursive: true }); const web = await servir(8131), sc = await falso(); const b = await chromium.launch(); const errs = [];
-  const abrir = async (w, h, tema, consulta = '') => { const ctx = await b.newContext({ viewport: { width: w, height: h }, colorScheme: tema, deviceScaleFactor: w < 500 ? 2 : 1, hasTouch: w < 500, isMobile: w < 500 });
-    const p = await ctx.newPage(); p.on('pageerror', e => errs.push(w + ' ' + e.message)); await p.goto('http://127.0.0.1:8131/ondi/herr/wifi/' + consulta); await p.waitForFunction(() => window.OW && OW.E.p); return p; };
+  const abrir = async (w, h, tema, consulta = '') => { const ctx = await b.newContext({ locale: 'es-UY', viewport: { width: w, height: h }, colorScheme: tema, deviceScaleFactor: w < 500 ? 2 : 1, hasTouch: w < 500, isMobile: w < 500 });
+    const p = await ctx.newPage(); p.on('pageerror', e => errs.push(w + ' ' + e.message)); await p.goto('http://127.0.0.1:8131/ondi/' + H + '/wifi/' + consulta); await p.waitForFunction(() => window.OW && OW.E.p); return p; };
   const cargar = async p => { await p.setInputFiles('#archProy', ARCH); await p.waitForFunction(() => OW.pisoActual().rutas.length >= 2 && OW.calor && OW.calor.listo, null, { timeout: 20000 }); };
   const ver = async (p, fuente, vista) => { await p.evaluate(([f, v]) => { OW.E.p.ajustes.fuente = f; OW.E.p.ajustes.vista = v || 'senal'; OW.pintarTodo(); OW.recalcular(); }, [fuente, vista]);
     await p.waitForFunction(f => OW.calor && OW.calor.fuente === f && OW.calor.V && OW.calor.listo, fuente, { timeout: 20000 }); await espera(400); };

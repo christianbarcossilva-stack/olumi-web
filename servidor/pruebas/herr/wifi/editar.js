@@ -2,6 +2,7 @@
 // zona, ubicar APs solos, plan de canales, un segundo piso (la señal de arriba llega con la pérdida de la losa),
 // cambiar el material de una pared, borrar y mover con el teclado, y bajar la imagen.
 // Uso: node servidor/pruebas/herr/wifi/editar.js   (arma el plano de prueba con Python y Pillow)
+const H = require('./donde.js');
 const { chromium } = require('playwright'); const fs = require('fs'), os = require('os'), path = require('path'), { execFileSync } = require('child_process');
 const servir = require('./servir.js');
 const R = []; const ok = (n, c, d = '') => { R.push(!!c); console.log((c ? 'PASA ' : 'FALLA') + ' ' + n + (d ? ' · ' + d : '')); };
@@ -16,9 +17,9 @@ d.rectangle([50, 50, 1450, 850], outline='black', width=8); d.line([700, 50, 700
 d.line([100, 880, 700, 880], fill='red', width=3); d.text((360, 860), '12 m', fill='red')
 im.save(${JSON.stringify(png)}); im.save(${JSON.stringify(pdf)})`]);
   const web = await servir(8131); const b = await chromium.launch(); const errs = [];
-  const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true }); const p = await ctx.newPage();
+  const ctx = await b.newContext({ locale: 'es-UY', viewport: { width: 1440, height: 900 }, acceptDownloads: true }); const p = await ctx.newPage();
   p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/ERR_CONNECTION_REFUSED|Failed to load resource/.test(m.text())) errs.push(m.text()); });
-  await p.goto('http://127.0.0.1:8131/ondi/herr/wifi/'); await p.waitForFunction(() => window.OW && OW.E.p);
+  await p.goto('http://127.0.0.1:8131/ondi/' + H + '/wifi/'); await p.waitForFunction(() => window.OW && OW.E.p);
   await p.evaluate(() => OW.nuevoProyecto(false)); await espera(300);
   ok('proyecto nuevo: muestra cómo empezar', await p.isVisible('#vacio [data-a="subirPlano"]'));
   // sin Ondi Scanner abierto no es un error: para predecir no hace falta (punto gris, no rojo)

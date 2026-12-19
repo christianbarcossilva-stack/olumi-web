@@ -30,22 +30,22 @@ OW.hayReq = k => !!(D.REQUISITOS[k] || OW.reqsPropios()[k]);
 OW.req = k => OW.reqsPropios()[k] || D.REQUISITOS[k] || D.REQUISITOS.datos;
 OW.reqLista = () => D.ORDEN_REQ.map(k => [k, D.REQUISITOS[k]]).concat(Object.entries(OW.reqsPropios()));
 OW.reqTexto = r => `${fmt(r.senal)} dBm, SNR ${r.snr} dB${r.segunda ? ', segundo AP ' + fmt(r.segunda) + ' dBm' : ''}`;
-OW.reqNombre = r => r.propio ? r.n : r.n.toLowerCase();
+OW.reqNombre = r => r.propio ? r.n : OW.t ? OW.t(r.n.toLowerCase()) : r.n.toLowerCase();
 
 /* ---------- deshacer y rehacer (fotos de la estructura; los datos medidos y los planos no cambian) ---------- */
 OW.foto = () => JSON.stringify({ nombre: E.p.nombre, ajustes: E.p.ajustes, pisos: E.p.pisos });
 OW.registrar = function (foto, nombre) { E.hist.atras.push({ foto, nombre }); if (E.hist.atras.length > 100) E.hist.atras.shift(); E.hist.adelante = []; pintarHist(); };
-function aplicarFoto(f) { const d = JSON.parse(f); E.p.nombre = d.nombre; E.p.ajustes = d.ajustes; E.p.pisos = d.pisos; if (!E.p.pisos.find(p => p.id === E.pisoId)) E.pisoId = E.p.pisos[0].id;
+function aplicarFoto(f) { const d = JSON.parse(f); E.p.nombre = d.nombre; E.p.ajustes = d.ajustes; E.p.pisos = d.pisos; D.ponerPropios(d.ajustes.modelos); if (!E.p.pisos.find(p => p.id === E.pisoId)) E.pisoId = E.p.pisos[0].id;
   if (E.sel && !buscarSel(E.sel)) E.sel = null; }
 OW.deshacer = function () { if (E.dib) { if (E.dib.tipo === 'zona' && E.dib.pts.length > 1) { E.dib.pts.pop(); OW.redibujar(); return; } E.dib = null; OW.redibujar(); return; }
   if (OW.C.activo && OW.deshacerMarca()) return;
-  const h = E.hist.atras.pop(); if (!h) return; E.hist.adelante.push({ foto: OW.foto(), nombre: h.nombre }); aplicarFoto(h.foto); OW.toast('Deshecho: ' + h.nombre.toLowerCase()); cambio(true); pintarTodo(); };
-OW.rehacer = function () { const h = E.hist.adelante.pop(); if (!h) return; E.hist.atras.push({ foto: OW.foto(), nombre: h.nombre }); aplicarFoto(h.foto); OW.toast('Rehecho: ' + h.nombre.toLowerCase()); cambio(true); pintarTodo(); };
+  const h = E.hist.atras.pop(); if (!h) return; E.hist.adelante.push({ foto: OW.foto(), nombre: h.nombre }); aplicarFoto(h.foto); OW.toast(OW.t('Deshecho') + ': ' + OW.t(h.nombre).toLowerCase()); cambio(true); pintarTodo(); };
+OW.rehacer = function () { const h = E.hist.adelante.pop(); if (!h) return; E.hist.atras.push({ foto: OW.foto(), nombre: h.nombre }); aplicarFoto(h.foto); OW.toast(OW.t('Rehecho') + ': ' + OW.t(h.nombre).toLowerCase()); cambio(true); pintarTodo(); };
 // hace un cambio con su paso de deshacer
 function hacer(nombre, f, recalcular = true) { const foto = OW.foto(); const r = f(); OW.registrar(foto, nombre); cambio(recalcular); return r; }
 OW.hacer = hacer;
 function pintarHist() { $('#deshacer').disabled = !E.hist.atras.length; $('#rehacer').disabled = !E.hist.adelante.length;
-  $('#deshacer').title = E.hist.atras.length ? 'Deshacer: ' + E.hist.atras[E.hist.atras.length - 1].nombre.toLowerCase() + ' (Ctrl+Z)' : 'Deshacer (Ctrl+Z)'; }
+  $('#deshacer').title = E.hist.atras.length ? OW.t('Deshacer') + ': ' + OW.t(E.hist.atras[E.hist.atras.length - 1].nombre).toLowerCase() + ' (Ctrl+Z)' : OW.t('Deshacer (Ctrl+Z)'); }
 
 /* ---------- cada cambio: guardar en el navegador y recalcular ---------- */
 let tGuardar = 0, tCalc = 0;
@@ -73,7 +73,8 @@ window.addEventListener('beforeunload', () => { if (!E.guardado) guardar(); });
 async function abrirProyecto(p, rutas, imagenes, nuevoEnBD) {
   if (OW.C.activo) OW.terminarMedicion();
   E.p = p; E.rutas = rutas || {}; E.sel = null; E.dib = null; E.vistas = {}; E.hist = { atras: [], adelante: [] }; E.pisoId = p.pisos[0].id;
-  p.ajustes = Object.assign(OW.proyectoNuevo().ajustes, p.ajustes || {});
+  p.ajustes = Object.assign(OW.proyectoNuevo().ajustes, p.ajustes || {}); D.ponerPropios(p.ajustes.modelos); E.propuesta = null;
+  if (!D.MODELOS[E.modelo]) E.modelo = D.MODELO_INICIAL;
   CAMPOS.clear(); MED.version = ''; OW.calor = null;
   for (const [id, b] of Object.entries(imagenes || {})) { E.blobs[id] = b; if (nuevoEnBD) try { await OW.BD.guardarImagen(id, b); } catch (e) {} }
   if (nuevoEnBD) for (const [id, d] of Object.entries(E.rutas)) try { await OW.BD.guardarRuta(id, d); } catch (e) {}
@@ -107,7 +108,7 @@ function iniciarMotor() {
   catch (e) { motor = M.motor(recibir); } // sin Worker: el mismo motor en esta página
 }
 const RESP = {}; let nPed = 1;
-const pedir = (m, f) => { const id = ++nPed; RESP[id] = f; motor.recibir(Object.assign({ id }, m)); };
+const pedir = (m, f) => { const id = ++nPed; RESP[id] = f; motor.recibir(Object.assign({ id, propios: aj().modelos || {} }, m)); };
 // la rejilla del piso: celdas de 20 cm a 1 m según el tamaño (hasta unas 45 000)
 function rejilla(pi) { const L = OW.limites(pi), w = L.x1 - L.x0, h = L.y1 - L.y0, res = clamp(Math.sqrt(w * h / 45000), .2, 1), r = Math.round(res * 100) / 100;
   return { x0: L.x0, y0: L.y0, nx: Math.max(2, Math.ceil(w / r)), ny: Math.max(2, Math.ceil(h / r)), res: r }; }
@@ -129,13 +130,13 @@ function calcular() {
   const base = hash(JSON.stringify([pi.paredes, pi.aberturas, ctx.amb, ctx.hRx, ctx.gRx, ctx.losa, ctx.cal, rej, banda]));
   // la señal se calcula en la frecuencia de referencia de la banda: el canal solo cambia el término de la frecuencia
   // (10·γ·log f y la losa), que se suma después como un corrimiento exacto. Así cambiar canales no recalcula todo.
-  const aps = apsQueLlegan(pi, banda); for (const a of aps) { const r = Object.assign({}, a.radios[banda], { canal: 0 }); a.clave = base + ':' + hash(JSON.stringify([a.id, a.x, a.y, a.z, a.modelo, a.diag, r.on, r.pot, r.gan, a.zPiso, a.nPisos])); a.ref = Object.assign({}, a, { radios: Object.assign({}, a.radios, { [banda]: r }) }); }
+  const aps = apsQueLlegan(pi, banda); for (const a of aps) { const r = Object.assign({}, a.radios[banda], { canal: 0 }); a.clave = base + ':' + hash(JSON.stringify([a.id, a.x, a.y, a.z, a.modelo, D.MODELOS[a.modelo], a.diag, a.rumbo, a.incl, r.on, r.pot, r.gan, a.zPiso, a.nPisos])); a.ref = Object.assign({}, a, { radios: Object.assign({}, a.radios, { [banda]: r }) }); }
   E.calc = { piso: pi.id, banda, rej, aps, ctx };
   const faltan = aps.filter(a => !CAMPOS.has(a.clave));
-  if (faltan.length) { pedidoPred++; esperando.pred = faltan.length; motor.recibir({ tipo: 'campos', grupo: 'pred', id: pedidoPred, banda, rej, ctx, aps: faltan.map(a => Object.assign({}, a.ref, { clave: a.clave })) }); }
+  if (faltan.length) { pedidoPred++; esperando.pred = faltan.length; motor.recibir({ tipo: 'campos', grupo: 'pred', id: pedidoPred, propios: aj().modelos || {}, banda, rej, ctx, aps: faltan.map(a => Object.assign({}, a.ref, { clave: a.clave })) }); }
   // lo medido
   const red = aj().red === '' ? OW.redDefecto(pi) : aj().red, med = OW.medidos(pi, banda, red, +aj().corr || 0), R = +aj().radioMed || 5;
-  MED.grupos = med.grupos; MED.info = med; MED.red = red;
+  MED.grupos = med.grupos; MED.info = med; MED.red = red; MED.ruido = med.ruido;
   const vm = hash(JSON.stringify([pi.rutas.map(r => [r.id, r.v || 0, r.marcas.length]), red, banda, aj().corr, R, rej, pi.paredes, pi.aberturas]));
   if (vm !== MED.version) { MED.version = vm; MED.campos = new Map(); if (med.grupos.length) { pedidoMed++; esperando.med = med.grupos.length; motor.recibir({ tipo: 'medido', grupo: 'med', id: pedidoMed, banda, rej, paredes: pi.paredes, aberturas: pi.aberturas, R, paso: Math.max(.5, rej.res), grupos: med.grupos.map(g => ({ clave: g.clave, obs: g.obs })) }); } }
   pintarCalculando(); componerLuego();
@@ -158,7 +159,8 @@ const ESCALAS = {
   segunda: { a: v => v, min: -85, max: -40, marcas: [[-85, '−85'], [-75, '−75'], [-67, '−67'], [-55, '−55'], [-45, '−45 dBm']], u: 'dBm' },
   snr: { a: v => -85 + 45 * clamp((v - 5) / 35, 0, 1), min: 5, max: 40, marcas: [[5, '5'], [15, '15'], [25, '25'], [40, '40 dB']], u: 'dB' },
   inter: { a: v => [-40, -62, -72, -85][Math.min(3, v)], marcas: null, u: '' },
-  vel: { a: v => v <= 0 ? -100 : -85 + 45 * clamp(Math.log(v / 8) / Math.log(1200 / 8), 0, 1), min: 0, max: 1200, marcas: [[8, '8'], [50, '50'], [200, '200'], [1200, '1200 Mbps']], log: true, u: 'Mbps' }
+  vel: { a: v => v <= 0 ? -100 : -85 + 45 * clamp(Math.log(v / 8) / Math.log(1200 / 8), 0, 1), min: 0, max: 1200, marcas: [[8, '8'], [50, '50'], [200, '200'], [1200, '1200 Mbps']], log: true, u: 'Mbps' },
+  cap: { a: v => -40 - 45 * clamp(v / 100, 0, 1), min: 0, max: 100, marcas: [[0, '0'], [50, '50'], [80, '80'], [100, '100 %']], u: '%' }
 };
 function componer() {
   if (!E.p || !E.calc) return; const pi = OW.pisoActual(), a = aj(), banda = a.banda, vista = a.vista, fuente = a.fuente, rej = E.calc.rej, n = rej.nx * rej.ny;
@@ -186,9 +188,12 @@ function componer() {
     const j = asoc.get(i), ap = j != null ? predC[j].ap : null, ci = ap ? ap.idx : libre++;
     return { pos: sw ? [px / sw, py / sw] : null, canal: m.g.canal, nombre: ap ? ap.nombre : [...m.g.ssids][0], ssid: [...m.g.ssids][0], ap, color: D.HILOS[ci % 12][1], ci, g: m.g }; });
   let V, cat = null, alfa = null, tipo = vista;
-  const op = { n, banda, req, ssEq };
-  if (fuente === 'pred') { if (!predC.length) { V = null; } else { const r = M.componer(predC, vista, op); V = r.v; cat = r.cat; } }
-  else if (fuente === 'med') { if (!medC.length) V = null; else { const r = M.componer(medC, vista, op); V = r.v; cat = r.cat; alfa = bordeMedido(medC, n, +a.radioMed || 5); } }
+  const op = { n, banda, req, ssEq }, opMed = MED.ruido != null ? Object.assign({}, op, { ruido: MED.ruido }) : op; // lo medido, con el ruido que leyó la placa
+  OW.capac = predListo && predC.length ? capacidad(pi, predC, rej, banda, ssEq) : null;
+  if (fuente === 'pred') { if (!predC.length) { V = null; }
+    else if (vista === 'cap') { if (!OW.capac || !OW.capac.aps.length) V = null; else { const r = M.componer(predC, 'ap', op), K = OW.capac.aps; cat = r.cat; V = new Float32Array(n).fill(NaN); for (let k = 0; k < n; k++) if (r.v[k] === r.v[k]) V[k] = K[r.v[k]].canal; } }
+    else { const r = M.componer(predC, vista, op); V = r.v; cat = r.cat; } }
+  else if (fuente === 'med') { if (!medC.length || vista === 'cap') V = null; else { const r = M.componer(medC, vista, opMed); V = r.v; cat = r.cat; alfa = bordeMedido(medC, n, +a.radioMed || 5); } }
   else { tipo = 'dif'; if (!predC.length || !medC.length) V = null; else { const P = M.componer(predC, 'senal', op).v, Q = M.componer(medC, 'senal', op).v; V = new Float32Array(n); for (let k = 0; k < n; k++) V[k] = P[k] === P[k] && Q[k] === Q[k] ? Q[k] - P[k] : NaN; alfa = bordeMedido(medC, n, +a.radioMed || 5); } }
   // la imagen
   let img = null;
@@ -199,15 +204,55 @@ function componer() {
       let al = 255; if ((tipo === 'senal' || tipo === 'segunda') && v < -85) al = Math.round(255 * clamp((v + 95) / 10, 0, 1)); if (alfa) al = Math.round(al * alfa[k]);
       d[4 * k] = c[0]; d[4 * k + 1] = c[1]; d[4 * k + 2] = c[2]; d[4 * k + 3] = al; }
     x.putImageData(id, 0, 0); }
-  OW.calor = { piso: pi.id, banda, img, rej, iso: V && (tipo === 'senal' || tipo === 'segunda') ? M.isolineas(rej, V, req.senal) : null, V, tipo, fuente, pred: predC, med: medC, listo: predListo };
+  OW.calor = { piso: pi.id, banda, img, rej, cat, iso: V && (tipo === 'senal' || tipo === 'segunda') ? M.isolineas(rej, V, req.senal) : null, V, tipo, fuente, pred: predC, med: medC, listo: predListo };
   // cuánto de cada zona cumple lo que pide (con lo que se está viendo: predicho o medido)
   OW.cumplimiento = {}; const src = fuente === 'med' ? medC : predC;
   if (src.length && pi.zonas.length) { const porReq = {}; // un «cumple» por requisito, no por zona
     for (const z of pi.zonas) { if (z.pts.length < 3) continue; const rk = OW.hayReq(z.req) ? z.req : a.req, C2 = porReq[rk] || (porReq[rk] = M.componer(src, 'cumple', Object.assign({}, op, { req: OW.req(rk) })).v); let s = 0, t = 0;
       for (const k of mascara(z, rej)) { const v = C2[k]; if (fuente === 'med' && v !== v) continue; t++; if (v === 1) s++; }
       OW.cumplimiento[z.id] = t ? s / t : null; } }
+  if (fuente === 'pred' && predListo && aj().disenos) resumenDiseno(pi, predC, op, banda);
   pintarLeyenda(); OW.redibujar(); pintarPanelLuego();
 }
+/* ---------- diseños: varias propuestas de APs sobre el mismo edificio (las paredes y zonas son las mismas) ----------
+   El diseño activo vive en los pisos; los otros guardan sus APs (el rack es del edificio: el mismo para todos). Cada uno guarda su resumen (de la última vez que
+   se calculó) para compararlos: APs, consumo PoE, cobertura de lo que pide y el canal más cargado. */
+const disenos = () => aj().disenos || { act: 'A', lista: [{ id: 'A' }] };
+OW.nombreDiseno = d => OW.t('Diseño') + ' ' + d.id;
+function guardarDiseno(d) { d.aps = Object.fromEntries(E.p.pisos.map(pi => [pi.id, JSON.parse(JSON.stringify(pi.aps))])); }
+function cargarDiseno(d) { for (const pi of E.p.pisos) pi.aps = JSON.parse(JSON.stringify((d.aps || {})[pi.id] || [])); delete d.aps; }
+OW.cambiarDiseno = function (id) { const Z = aj().disenos; if (!Z || id === Z.act) return; const de = Z.lista.find(x => x.id === Z.act), a = Z.lista.find(x => x.id === id); if (!de || !a) return;
+  hacer('Cambiar de diseño', () => { guardarDiseno(de); cargarDiseno(a); Z.act = id; E.sel = null; }); planCanalesLuego(); sonar('clic'); pintarPanel(); };
+OW.nuevoDiseno = function () { const Z0 = disenos(), id = 'ABCDEF'.split('').find(l => !Z0.lista.some(x => x.id === l)); if (!id) { OW.toast('Hasta 6 diseños por proyecto.'); return; }
+  hacer('Diseño nuevo', () => { const Z = aj().disenos = aj().disenos || { act: 'A', lista: [{ id: 'A' }] }, de = Z.lista.find(x => x.id === Z.act), C = OW.calor;
+    if (C && C.listo && C.fuente === 'pred' && C.piso === E.pisoId && C.pred.length) resumenDiseno(OW.pisoActual(), C.pred, { n: C.rej.nx * C.rej.ny, banda: C.banda, req: OW.req(aj().req) }, C.banda); // el que estaba, con lo que ya se calculó
+    guardarDiseno(de); Z.lista.push({ id }); Z.act = id; });
+  sonar('clic'); pintarPanel(); OW.toast(`${OW.nombreDiseno({ id })}: arranca como copia del que estaba. Cambiá los APs y comparalos acá.`); };
+OW.borrarDiseno = function () { const Z = aj().disenos; if (!Z || Z.lista.length < 2) return; const i = Z.lista.findIndex(x => x.id === Z.act), otro = Z.lista[i ? i - 1 : 1];
+  hacer('Borrar diseño', () => { cargarDiseno(otro); Z.lista.splice(i, 1); Z.act = otro.id; E.sel = null; if (Z.lista.length === 1) delete aj().disenos; }); planCanalesLuego(); sonar('clic'); pintarPanel(); };
+function resumenDiseno(pi, predC, op, banda) {
+  const Z = aj().disenos, d = Z && Z.lista.find(x => x.id === Z.act); if (!d) return;
+  const V = M.componer(predC, 'senal', op).v, req = OW.req(aj().req); let n = 0, s = 0; for (let k = 0; k < V.length; k++) { n++; if (V[k] >= req.senal) s++; }
+  const zs = Object.values(OW.cumplimiento || {}).filter(x => x != null), K = OW.capac && OW.capac.piso === pi.id ? OW.capac : null;
+  d.res = { banda, piso: pi.id, n: E.p.pisos.reduce((t, p) => t + p.aps.length, 0), w: OW.materiales ? Math.round(OW.materiales(E.p).wTot) : 0, cob: n ? s / n : 0, zonas: zs.length ? Math.min(...zs) : null, aire: K && K.aps.length ? Math.max(...K.aps.filter(x => x.ap.propio).map(x => x.canal), 0) : null,
+    modelos: [...new Set(E.p.pisos.flatMap(p => p.aps.map(a => (D.MODELOS[a.modelo] || D.MODELOS.generico).n)))].join(', ') };
+}
+
+/* ---------- capacidad: equipos por AP y aire de cada canal (con lo predicho) ---------- */
+OW.hay6 = () => !!E.p && E.p.pisos.some(p => p.aps.some(a => M.radio(OW.apCalc(a), '6')));
+OW.reparto = b => { const r = aj().reparto || (OW.hay6() ? D.REPARTO6 : D.REPARTO); return +(r[b] ?? 0); };
+OW.mbpsZona = z => +z.mbps > 0 ? +z.mbps : (D.PERFILES[z.perfil] || D.PERFILES.oficina).mbps;
+OW.conEquipos = pi => pi.zonas.filter(z => z.pts.length >= 3 && +z.equipos > 0);
+function capacidad(pi, predC, rej, banda, ssEq) {
+  const zs = OW.conEquipos(pi); if (!zs.length) return null; const frac = OW.reparto(banda) / 100;
+  const zonas = zs.map(z => ({ celdas: mascara(z, rej), equipos: +z.equipos * frac, mbps: OW.mbpsZona(z) }));
+  const apCelda = predC.map(c => { const i = Math.floor((c.ap.x - rej.x0) / rej.res), j = Math.floor((c.ap.y - rej.y0) / rej.res); return i >= 0 && j >= 0 && i < rej.nx && j < rej.ny ? j * rej.nx + i : -1; });
+  const r = M.capacidad(predC, { banda, ssEq, zonas, apCelda });
+  r.aps.forEach((x, i) => { x.ap = predC[i].ap; });
+  return Object.assign(r, { frac, banda, piso: pi.id, equiposZonas: zs.reduce((s, z) => s + +z.equipos, 0) });
+}
+OW.estadoAire = v => v < D.AIRE.ok ? 'ok' : v < D.AIRE.mal ? 'warn' : 'no';
+
 // el campo con el corrimiento de su canal (se guarda: se recalcula solo si cambia el canal)
 const CORR = new Map(); function corrido(clave, r, off) { if (Math.abs(off) < 1e-6) return r; const k = clave + '@' + off.toFixed(4); let c = CORR.get(k); if (!c) { c = new Float32Array(r.length); for (let i = 0; i < r.length; i++) c[i] = r[i] + off; CORR.set(k, c); if (CORR.size > 300) CORR.delete(CORR.keys().next().value); } return c; }
 // qué celdas caen adentro de cada zona (se guarda mientras no cambien la zona ni la rejilla)
@@ -222,7 +267,7 @@ function bordeMedido(medC, n, R) { const a = new Float32Array(n); for (let k = 0
 /* ---------- el valor en un lugar (para el puntero) ---------- */
 OW.valorEn = function (x, y) {
   const C = OW.calor; if (!C || !C.V || C.piso !== E.pisoId) return null; const r = C.rej, i = Math.floor((x - r.x0) / r.res), j = Math.floor((y - r.y0) / r.res); if (i < 0 || j < 0 || i >= r.nx || j >= r.ny) return null;
-  const k = j * r.nx + i, v = C.V[k], out = { v, k, tipo: C.tipo, fuente: C.fuente };
+  const k = j * r.nx + i, v = C.V[k], out = { v, k, tipo: C.tipo, fuente: C.fuente, cat: C.cat ? C.cat[k] : -1 };
   const top = (lista, nom) => lista.map(c => ({ n: nom(c), r: c.r[k], sd: c.v ? Math.sqrt(c.v[k]) : null })).filter(t => t.r === t.r).sort((a, b) => b.r - a.r).slice(0, 3);
   out.pred = top(C.pred, c => c.ap.nombre + (c.ap.propio ? '' : ' (otro piso)')); out.med = top(C.med, c => [...c.g.ssids][0] + ' · c' + c.g.canal);
   if (C.med.length) { let dm = Infinity; for (const m of C.med) dm = Math.min(dm, m.dmin[k]); out.dmin = dm; }
@@ -235,6 +280,7 @@ function textoValor(o) {
   if (t === 'cumple') return [v ? 'Cumple' : 'No cumple', OW.req(a.req).n];
   if (t === 'inter') return [v ? v + ' AP' + (v > 1 ? 's' : '') : 'Ninguno', 'en el mismo canal, más fuerte que −82 dBm'];
   if (t === 'vel') return [fmt(v, 0) + ' Mbps', 'tasa del enlace (no la velocidad de internet)'];
+  if (t === 'cap') { const x = OW.capac && OW.capac.aps[o.cat]; return [fmt(v, 0) + ' % del aire', x ? `${x.ap.nombre} · ${fmt(x.clientes, 0)} equipos · ${fmt(x.mbps, 0)} Mbps` : '']; }
   if (t === 'snr') return [fmt(v, 0) + ' dB', 'señal sobre el ruido'];
   return [fmt(v, 0) + ' dBm', t === 'segunda' ? 'el segundo AP más fuerte' : 'el AP más fuerte'];
 }
@@ -254,7 +300,7 @@ OW.ocultarPuntero = () => { $('#puntero').hidden = true; };
 /* ---------- la leyenda: qué es cada color, de dónde sale y su margen ---------- */
 function pintarLeyenda() {
   const el = $('#leyenda'), C = OW.calor, a = aj(); if (!C) { el.hidden = true; return; }
-  const req = OW.req(a.req), nomV = { senal: 'Señal', segunda: 'Segunda señal', snr: 'Señal sobre ruido (SNR)', inter: 'APs en el mismo canal', ap: 'AP que atiende', vel: 'Velocidad esperada', cumple: 'Cumple: ' + OW.reqNombre(req) }[a.vista];
+  const req = OW.req(a.req), nomV = { senal: 'Señal', segunda: 'Segunda señal', snr: 'Señal sobre ruido (SNR)', inter: 'APs en el mismo canal', ap: 'AP que atiende', vel: 'Velocidad esperada', cumple: 'Cumple: ' + OW.reqNombre(req), cap: 'Uso del aire (capacidad)' }[a.vista];
   let titulo = C.tipo === 'dif' ? 'Medido − predicho (señal)' : nomV, cuerpo = '', fuente = '', corta = '';
   const calOK = a.usarCal && a.cal && a.cal.banda === a.banda && a.cal.piso === E.pisoId;
   const amb = D.AMBIENTES[a.amb] || D.AMBIENTES.general;
@@ -264,10 +310,13 @@ function pintarLeyenda() {
   else if (C.fuente === 'pred') { const e = fmt(a.cal ? a.cal.cv ?? a.cal.e1 : 0, 1), s = fmt(amb.sigma, 0);
     fuente = calOK ? `<b>Predicho y calibrado</b> con ${a.cal.n} lugares medidos: erra ±${e} dB en lugares no medidos.` : `<b>Predicho</b> con el modelo multipared, ambiente ${esc(amb.n.replace(/ \(.*\)/, '').toLowerCase())}. Margen ±${s} dB en línea de vista; más detrás de cada pared. Para que sea exacto, medí y calibrá.`;
     corta = calOK ? `<b>Predicho y calibrado:</b> erra ±${e} dB donde no se midió.` : `<b>Predicho:</b> ±${s} dB en línea de vista, más detrás de cada pared.`; }
-  else if (C.fuente === 'med') { const i = MED.info || {}, r = fmt(+a.radioMed || 5, 0); fuente = `<b>Medido</b> con Ondi Scanner${i.total ? ` (${i.total} lecturas)` : ''}, hasta ${r} m de cada lectura; las paredes de 6 dB o más la cortan.${i.aprox ? ' Parte de la señal vino en % (aproximada).' : ' La placa wifi tiene su error (IEEE 802.11 acepta ±5 dB).'}${+a.corr ? ` Corregido ${a.corr > 0 ? '+' : ''}${fmt(+a.corr, 0)} dB por el equipo.` : ''}`;
+  else if (C.fuente === 'med') { const i = MED.info || {}, r = fmt(+a.radioMed || 5, 0); fuente = `<b>Medido</b> con Ondi Scanner${i.total ? ` (${i.total} lecturas)` : ''}, hasta ${r} m de cada lectura; las paredes de 6 dB o más la cortan.${i.aprox ? ' Parte de la señal vino en % (aproximada).' : ' La placa wifi tiene su error (IEEE 802.11 acepta ±5 dB).'}${+a.corr ? ` Corregido ${a.corr > 0 ? '+' : ''}${fmt(+a.corr, 0)} dB por el equipo.` : ''}${MED.ruido != null && ['snr', 'vel', 'cumple'].includes(a.vista) ? `<span> Ruido medido por la placa: ${fmt(MED.ruido, 0)} dBm.</span>` : ''}`;
     corta = `<b>Medido</b> con Ondi Scanner, hasta ${r} m de cada lectura.${i.aprox ? ' Parte vino en % (aproximada).' : ''}`; }
-  else { fuente = `<b>Diferencia</b>: rojo, llega menos de lo previsto; azul, más. Menos de ±5 dB está dentro del margen de la placa wifi.`; corta = 'Rojo, llega menos de lo previsto; azul, más. ±5 dB es el margen de la placa.'; }
+  if (C.tipo === 'cap') { const K = OW.capac; fuente = `<b>Uso del aire</b> de cada canal con ${K ? fmt(K.total, 0) : 0} equipos en ${esc(D.BANDAS[a.banda].n)} (${OW.reparto(a.banda)} % de los de las zonas): lo de cada AP más lo de los APs en su mismo canal que se oyen. Menos de 50 % es lo recomendado.`; corta = '<b>Uso del aire:</b> menos de 50 % es lo recomendado.'; }
+  else if (C.fuente === 'dif') { fuente = `<b>Diferencia</b>: rojo, llega menos de lo previsto; azul, más. Menos de ±5 dB está dentro del margen de la placa wifi.`; corta = 'Rojo, llega menos de lo previsto; azul, más. ±5 dB es el margen de la placa.'; }
   fuente = `<span class="largo">${fuente}</span><span class="corto">${corta}</span>`;
+  if (!C.V && a.vista === 'cap') { const pi = OW.pisoActual(), txt = C.fuente !== 'pred' ? 'La capacidad se calcula con lo predicho: tocá «Predicho».' : !pi.aps.length ? 'Poné access points en el plano.' : !OW.conEquipos(pi).length ? 'Elegí una zona y poné cuántos equipos la usan a la vez y qué hacen: con eso se calcula cuánto del aire de cada canal se usa.' : !OW.reparto(a.banda) ? `En ${D.BANDAS[a.banda].n} no se espera ningún equipo (reparto 0 %).` : 'Calculando…';
+    el.innerHTML = `<div class="t"><span>${esc(titulo)}</span><span>${esc(D.BANDAS[a.banda].n)}</span></div><div class="fuente-txt">${esc(txt)}</div>`; el.hidden = false; tapaLeyenda(); return; }
   if (!C.V) { const hayAPs = OW.pisoActual().aps.length > 0, con6 = Object.entries(D.MODELOS).filter(([, m]) => m.b[a.banda]).map(([, m]) => m.n).slice(0, 3).join(', ');
     const vacio = C.fuente === 'pred' ? (hayAPs ? `Ningún AP de este piso tiene ${esc(D.BANDAS[a.banda].n)} (o está apagada). Modelos con esa banda: ${esc(con6)}.` : 'Poné access points en el plano (herramienta Access point o «Ubicar APs solos»).') : C.fuente === 'med' ? 'Todavía no hay mediciones en esta banda: medí caminando con Ondi Scanner.' : 'Para comparar hacen falta APs predichos y mediciones en esta banda.';
     el.innerHTML = `<div class="t"><span>${esc(titulo)}</span><span>${esc(D.BANDAS[a.banda].n)}</span></div><div class="fuente-txt">${vacio}</div>`; el.hidden = false; tapaLeyenda(); return; }
@@ -278,7 +327,7 @@ function pintarLeyenda() {
   else if (C.tipo === 'dif') cuerpo = `<div class="barra-col" style="background:linear-gradient(90deg,${D.ESCALA_DIF.map(x => x[1]).join(',')})"></div><div class="marcas"><span class="ini" style="left:0">−15 dB</span><span style="left:50%">igual</span><span class="fin" style="left:100%">+15 dB</span></div>`;
   else { const E2 = ESCALAS[C.tipo], pos = v => E2.log ? (Math.log(Math.max(8, v) / 8) / Math.log(1200 / 8)) * 100 : (v - E2.min) / (E2.max - E2.min) * 100;
     const grad = 'linear-gradient(90deg,' + Array.from({ length: 11 }, (_, i) => { const v = E2.log ? 8 * Math.pow(150, i / 10) : E2.min + (E2.max - E2.min) * i / 10; return 'rgb(' + interp(ESC_S, E2.a(v)).map(Math.round).join(',') + ')'; }).join(',') + ')';
-    const um = C.tipo === 'senal' || C.tipo === 'segunda' ? `<i style="left:${pos(req.senal)}%" title="Lo que pide: ${req.senal} dBm"></i>` : C.tipo === 'snr' ? `<i style="left:${pos(req.snr)}%"></i>` : '';
+    const um = C.tipo === 'senal' || C.tipo === 'segunda' ? `<i style="left:${pos(req.senal)}%" title="Lo que pide: ${req.senal} dBm"></i>` : C.tipo === 'snr' ? `<i style="left:${pos(req.snr)}%"></i>` : C.tipo === 'cap' ? `<i style="left:${pos(D.AIRE.ok)}%" title="Lo recomendado: menos de ${D.AIRE.ok} %"></i>` : '';
     cuerpo = `<div class="barra-col" style="background:${grad}">${um}</div><div class="marcas">${E2.marcas.map(([v, t], i) => `<span class="${i === 0 ? 'ini' : i === E2.marcas.length - 1 ? 'fin' : ''}" style="left:${pos(v)}%">${t}</span>`).join('')}</div>`; }
   el.innerHTML = `<div class="t"><span>${esc(titulo)}</span><span>${esc(D.BANDAS[a.banda].n)}</span></div>${cuerpo}<div class="fuente-txt">${fuente}</div>`; el.hidden = false; tapaLeyenda(); ubicarToast();
 }
@@ -326,7 +375,7 @@ OW.ponerAbertura = function (tipo, p) {
 OW.ponerRack = (x, y) => { hacer('Lugar del rack', () => { E.p.rack = { piso: E.pisoId, x, y }; }, false); sonar('equipo'); setHerr('sel'); if (OW.dlgInforme) setTimeout(() => OW.dlgInforme(), 250); };
 OW.agregarAP = (x, y) => hacer('Access point', () => { const pi = OW.pisoActual(), a = OW.apNuevo(x, y, E.modelo, pi.aps.length + 1); pi.aps.push(a); E.sel = { k: 'ap', id: a.id }; sonar('equipo'); pintarPanel(); planCanalesLuego(); });
 OW.terminarDibujo = function () { const d = E.dib; E.dib = null; E.iman = null;
-  if (d && d.tipo === 'zona' && d.pts.length >= 3 && M.area(d.pts) > .5) hacer('Zona', () => { const pi = OW.pisoActual(), z = { id: OW.nid(), nombre: 'Zona ' + (pi.zonas.length + 1), req: aj().req, pts: d.pts.map(p => p.slice()) }; pi.zonas.push(z); E.sel = { k: 'zona', id: z.id }; pintarPanel(); });
+  if (d && d.tipo === 'zona' && d.pts.length >= 3 && M.area(d.pts) > .5) hacer('Zona', () => { const pi = OW.pisoActual(), z = { id: OW.nid(), nombre: OW.t('Zona') + ' ' + (pi.zonas.length + 1), req: aj().req, pts: d.pts.map(p => p.slice()) }; pi.zonas.push(z); E.sel = { k: 'zona', id: z.id }; pintarPanel(); });
   OW.redibujar(); pintarCartel(); };
 OW.borrarSel = function () { const s = E.sel, pi = OW.pisoActual(); if (!s) return;
   if (s.k === 'varias') { hacer(`Borrar ${s.ids.length} paredes`, () => { pi.paredes = pi.paredes.filter(w => !s.ids.includes(w.id)); E.sel = null; }); sonar('saca'); pintarPanel(); return; }
@@ -389,6 +438,65 @@ function leyendaPNG(g, x, y, ancho) { // en unidades de la imagen (que está a e
     : ESCALAS[C.tipo].marcas.map(([v, t]) => { const E2 = ESCALAS[C.tipo]; return [E2.log ? Math.log(Math.max(8, v) / 8) / Math.log(150) : (v - E2.min) / (E2.max - E2.min), t]; });
   for (const [k, t] of marcas) { const tw = g.measureText(t).width; g.fillText(t, clamp(x + k * ancho - tw / 2, x, x + ancho - tw), y + 23); }
   if (C.tipo === 'senal' || C.tipo === 'segunda') { const k = (req.senal + 85) / 45; g.fillStyle = '#14171A'; g.fillRect(x + k * ancho - .75, y - 3, 1.5, 16); }
+}
+
+/* ---------- paredes del plano, solas (paredes-auto.js) ---------- */
+// ¿ya hay una pared dibujada ahí? (paralela, a menos de 15 cm y tapando al menos el 70 % del tramo)
+function yaDibujada(p, paredes) {
+  const dx = p.b[0] - p.a[0], dy = p.b[1] - p.a[1], L = Math.hypot(dx, dy); if (L < .05) return true; const ux = dx / L, uy = dy / L;
+  for (const w of paredes) { const d1 = Math.abs((w.a[0] - p.a[0]) * uy - (w.a[1] - p.a[1]) * ux), d2 = Math.abs((w.b[0] - p.a[0]) * uy - (w.b[1] - p.a[1]) * ux); if (d1 > .15 || d2 > .15) continue;
+    let t1 = (w.a[0] - p.a[0]) * ux + (w.a[1] - p.a[1]) * uy, t2 = (w.b[0] - p.a[0]) * ux + (w.b[1] - p.a[1]) * uy; if (t1 > t2) [t1, t2] = [t2, t1]; if (Math.min(L, t2) - Math.max(0, t1) >= .7 * L) return true; }
+  return false;
+}
+async function detectarParedes() {
+  const pi = OW.pisoActual(), im = pi.plano && E.imgs[pi.plano.img]; if (!im) { OW.toast('Primero subí el plano (imagen o PDF).'); return; }
+  $('#calculando').hidden = false; await new Promise(r => setTimeout(r, 30)); let r;
+  try { r = OW.detectarParedes(im, pi.plano); } catch (e) { console.warn(e); $('#calculando').hidden = !(esperando.pred || esperando.med); OW.toast('No pude leer el plano para buscar paredes.'); sonar('no'); return; }
+  $('#calculando').hidden = !(esperando.pred || esperando.med);
+  r.grupos.forEach((g, i) => g.ids.forEach(k => { r.paredes[k].g = i; }));
+  const paredes = r.paredes.filter(p => !yaDibujada(p, pi.paredes)), puertas = r.puertas.filter(q => !pi.aberturas.some(o => Math.hypot((o.a[0] + o.b[0]) / 2 - (q.a[0] + q.b[0]) / 2, (o.a[1] + o.b[1]) / 2 - (q.a[1] + q.b[1]) / 2) < .5));
+  if (!paredes.length) { E.propuesta = null; sonar('no'); OW.toast(r.paredes.length ? 'Las paredes del plano ya están dibujadas.' : 'No encontré muros en el plano: dibujalos con la herramienta Pared (W).'); pintarPanel(); OW.redibujar(); return; }
+  E.propuesta = { piso: pi.id, paredes, puertas, grupos: r.grupos.map(g => ({ esp: g.esp, m: g.m })), conPuertas: puertas.length > 0 };
+  E.sel = null; E.tab = 'detalles'; E.panelMedir = false; if (innerWidth <= 760) $('#lado').classList.add('abierto');
+  pintarPanel(); OW.redibujar(); sonar('listo');
+  OW.toast(`Encontré ${paredes.length} pared${paredes.length === 1 ? '' : 'es'}${puertas.length ? ` y ${puertas.length} hueco${puertas.length === 1 ? '' : 's'} de puerta` : ''}. Elegí el material de cada grupo y tocá «Poner».`);
+}
+function ponerPropuesta() {
+  const P = E.propuesta, pi = OW.pisoActual(); if (!P || P.piso !== pi.id) return; let n = 0;
+  hacer('Paredes del plano', () => { for (const p of P.paredes) for (const [a, b] of OW.piezasLibres(p.a, p.b, pi.paredes)) { pi.paredes.push({ id: OW.nid(), a, b, m: P.grupos[p.g].m }); n++; }
+    if (P.conPuertas) for (const q of P.puertas) pi.aberturas.push({ id: OW.nid(), tipo: 'puerta', a: q.a, b: q.b, m: 'madera' }); });
+  E.propuesta = null; sonar('listo'); pintarPanel(); OW.toast(`Listo: ${n} pared${n === 1 ? '' : 'es'}${P.conPuertas && P.puertas.length ? ` y ${P.puertas.length} puerta${P.puertas.length === 1 ? '' : 's'}` : ''}. Se deshace con Ctrl+Z.`);
+}
+
+/* ---------- un access point que no está en la lista: se carga con su hoja de datos y queda en el proyecto ---------- */
+function dlgAPPropio(error) {
+  const P = aj().modelos || {}, usados = k => E.p.pisos.reduce((s, pi) => s + pi.aps.filter(a => a.modelo === k).length, 0);
+  const banda = b => `<fieldset class="ap-banda"><legend><label><input type="checkbox" name="b${b}" ${b !== '6' ? 'checked' : ''}> ${esc(D.BANDAS[b].n)}</label></legend>
+    <label><span>Potencia máx.</span><span class="con"><input type="number" name="pot${b}" min="1" max="36" step="0.5" placeholder="${b === '2.4' ? 22 : 24}"><small>dBm</small></span></label>
+    <label><span>Ganancia</span><span class="con"><input type="number" name="gan${b}" min="0" max="25" step="0.1" placeholder="${b === '2.4' ? 4 : 5}"><small>dBi</small></span></label>
+    <label><span>Flujos</span><select name="ss${b}">${[1, 2, 3, 4].map(n => `<option${n === 2 ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
+    <label><span>Apertura</span><span class="con"><input type="number" name="haz${b}" min="10" max="180" step="5" placeholder="${D.SECTOR.haz}"><small>° (direccional)</small></span></label></fieldset>`;
+  dialogo('Un access point que no está', `<p class="muted" style="margin:0 0 10px">Cargalo con los datos de su hoja de datos: queda en este proyecto y viaja en el archivo. En el informe sale como «cargado por quien hizo el estudio».</p>
+    ${Object.keys(P).length ? `<div class="reqs">${Object.entries(P).map(([k, m]) => `<div class="req"><b>${esc(m.marca + ' ' + m.n)}</b><span>${D.ORDEN_BANDAS.filter(b => m.b[b]).map(b => D.BANDAS[b].corto).join(' / ')} GHz${m.poe ? ' · ' + fmt(m.poe, m.poe % 1 ? 1 : 0) + ' W' : ''}</span><small>${usados(k) ? `Lo usan ${usados(k)} AP${usados(k) === 1 ? '' : 's'}` : 'Sin usar'} · <button type="button" class="lnk" data-apborrar="${esc(k)}">Borrar</button></small></div>`).join('')}</div>` : ''}
+    <form class="ap-form" novalidate data-f="apPropio">
+      <div class="inf-dos"><label><span>Marca</span><input name="marca" maxlength="40" placeholder="Ej.: Ruijie" required></label><label><span>Modelo</span><input name="n" maxlength="40" placeholder="Ej.: RG-RAP2260" required></label></div>
+      <div class="inf-tres"><label><span>Generación</span><select name="gen"><option value="6">Wi-Fi 6</option><option value="6E">Wi-Fi 6E</option><option value="7">Wi-Fi 7</option></select></label>
+        <label><span>Antena</span><select name="diag">${Object.entries(D.DIAGRAMAS).map(([k, d]) => `<option value="${k}">${esc(d.n)}</option>`).join('')}</select></label>
+        <label><span>Consumo PoE</span><span class="con"><input type="number" name="poe" min="1" max="90" step="0.1" placeholder="—"><small>W</small></span></label></div>
+      <label class="chk"><input type="checkbox" name="ext"> De exterior</label>
+      <div class="ap-bandas">${D.ORDEN_BANDAS.map(banda).join('')}</div>
+      ${error ? `<p class="req-error" role="alert">${esc(error)}</p>` : ''}
+      <div class="btns"><button class="btn pri"><svg class="i"><use href="#i-mas"/></svg>Cargar el modelo</button></div></form>`);
+}
+function leerAPPropio(f) {
+  const v = n => (f.elements[n] ? String(f.elements[n].value).trim() : ''), num = n => parseFloat(v(n).replace(',', '.'));
+  if (!v('marca') || !v('n')) return 'Poné la marca y el modelo.';
+  const m = { marca: v('marca'), n: v('n'), gen: v('gen'), diag: v('diag'), ext: f.elements.ext.checked, b: {} }; if (num('poe') > 0) m.poe = num('poe');
+  for (const b of D.ORDEN_BANDAS) { if (!f.elements['b' + b].checked) continue; const pot = num('pot' + b), gan = num('gan' + b);
+    if (!(pot >= 1 && pot <= 36)) return `La potencia en ${D.BANDAS[b].n} va de 1 a 36 dBm.`; if (!(gan >= 0 && gan <= 25)) return `La ganancia en ${D.BANDAS[b].n} va de 0 a 25 dBi.`;
+    m.b[b] = { pot, gan, ss: +v('ss' + b) || 2 }; if (num('haz' + b) > 0) { m.b[b].haz = num('haz' + b); m.b[b].hel = num('haz' + b); } }
+  if (!Object.keys(m.b).length) return 'Marcá al menos una banda.';
+  return m;
 }
 
 /* ---------- ubicar APs solos, plan de canales y calibrar ---------- */
@@ -460,6 +568,7 @@ function panelDetalles() {
   const s = E.sel, o = buscarSel(s), med = E.herr === 'caminar' || E.herr === 'punto' || OW.C.activo || E.panelMedir;
   let h = '';
   if (med) h += panelMedir();
+  if (E.propuesta && E.propuesta.piso === E.pisoId) h += panelPropuesta();
   if (o && s.k === 'varias') h += panelVarias(o); else if (o && s.k === 'ap') h += panelAP(o); else if (o && s.k === 'pared') h += panelPared(o); else if (o && s.k === 'abertura') h += panelAbertura(o); else if (o && s.k === 'zona') h += panelZona(o); else if (o && s.k === 'ruta') h += panelRuta(o);
   else if (!med) h += panelHerramienta() + panelResumen() + panelPiso() + panelProyecto();
   return h;
@@ -469,15 +578,27 @@ function panelHerramienta() {
   if (h === 'pared') return `<div class="sec"><h3>Pared</h3>
     <div class="seg trazo" role="group" aria-label="Cómo dibujar"><button data-a="trazo" data-t="linea" aria-pressed="${E.trazo !== 'rect'}"><svg class="i"><use href="#i-pared"/></svg>Paredes seguidas</button><button data-a="trazo" data-t="rect" aria-pressed="${E.trazo === 'rect'}"><svg class="i"><use href="#i-rect"/></svg>Habitación</button></div>
     ${E.trazo === 'rect' ? '<p>Marcá dos esquinas opuestas (clic y clic, o arrastrá). Pone las cuatro paredes; las que ya están no se repiten. <kbd>R</kbd> cambia el modo.</p>'
-      : '<p>Clic en cada esquina: cada clic sigue desde el anterior. Tocá el primer punto para cerrar la habitación. Para un largo exacto escribí el número (por ejemplo 3,5) y Enter. Doble clic o Esc termina. Se alinea solo con las otras paredes; con Mayús queda recta.</p>'}<div class="mats">${D.ORDEN_MAT.map(k => { const m = D.MATERIALES[k]; return `<button data-mat="${k}" aria-pressed="${E.mat === k}"><i style="background:${m.c}"></i><span>${esc(m.n)} <small>· ${esc(m.d)}</small></span><small>${m.a.map(x => fmt(x, x % 1 ? 1 : 0)).join(' / ')} dB</small></button>`; }).join('')}</div><p class="nota">dB que pierde la señal al atravesarla, en 2,4 / 5 / 6 GHz. De dónde sale cada valor: <button class="lnk" data-a="fuentes">fuentes</button>.</p></div>`;
+      : '<p>Clic en cada esquina: cada clic sigue desde el anterior. Tocá el primer punto para cerrar la habitación. Para un largo exacto escribí el número (por ejemplo 3,5) y Enter. Doble clic o Esc termina. Se alinea solo con las otras paredes; con Mayús queda recta.</p>'}<div class="mats">${D.ORDEN_MAT.map(k => { const m = D.MATERIALES[k]; return `<button data-mat="${k}" aria-pressed="${E.mat === k}"><i style="background:${m.c}"></i><span>${esc(m.n)} <small class="d">${esc(m.d)}</small></span><small>${m.a.map(x => fmt(x, x % 1 ? 1 : 0)).join(' / ')} dB</small></button>`; }).join('')}</div><p class="nota">dB que pierde la señal al atravesarla, en 2,4 / 5 / 6 GHz. De dónde sale cada valor: <button class="lnk" data-a="fuentes">fuentes</button>.</p>
+    ${OW.pisoActual().plano ? `<div class="btns"><button class="btn" data-a="detectar"><svg class="i"><use href="#i-auto"/></svg>Detectar las del plano</button></div><p class="nota">Busca en la imagen los muros horizontales y verticales, los agrupa por espesor y propone las puertas. Las diagonales y curvas se dibujan a mano.</p>` : ''}</div>`;
   if (h === 'puerta' || h === 'ventana') return `<div class="sec"><h3>${h === 'puerta' ? 'Puerta' : 'Ventana'}</h3><p>Clic sobre una pared: se pone de ${fmt(D.ABERTURAS[h].ancho, 1)} m alineada con la pared. Lejos de una pared, arrastrá para dibujarla.</p>${fila('Material', `<select data-c="matAb" data-tipo="${h}">${opts(D.ORDEN_MAT.map(k => [k, D.MATERIALES[k].n]), (E.matAb || {})[h] || D.ABERTURAS[h].mat)}</select>`)}</div>`;
   if (h === 'zona') return `<div class="sec"><h3>Zona a cubrir</h3><p>Arrastrá un rectángulo o marcá los puntos (clic en el primero para cerrar). Cada zona tiene lo que necesita: voz, datos o escáneres.</p></div>`;
-  if (h === 'ap') return `<div class="sec"><h3>Access point</h3><p>Clic donde va colgado cada uno.</p>${fila('Modelo', selModelo('modeloNuevo', E.modelo))}<div class="btns"><button class="btn" data-a="ubicar"><svg class="i"><use href="#i-auto"/></svg>Ubicar APs solos</button></div></div>`;
+  if (h === 'ap') return `<div class="sec"><h3>Access point</h3><p>Clic donde va colgado cada uno.</p>${fila('Modelo', selModelo('modeloNuevo', E.modelo))}${fichaModelo(E.modelo)}<div class="btns"><button class="btn" data-a="ubicar"><svg class="i"><use href="#i-auto"/></svg>Ubicar APs solos</button><button class="btn" data-a="apPropio"><svg class="i"><use href="#i-mas"/></svg>Un modelo que no está</button></div></div>`;
   if (h === 'escala') return `<div class="sec"><h3>Escala del plano</h3><p>Marcá los dos extremos de algo que sepas cuánto mide: una pared acotada o una puerta (0,9 m). Después escribí la medida.</p></div>`;
   return '';
 }
-function selModelo(c, v) { const marcas = [...new Set(Object.values(D.MODELOS).map(m => m.marca))];
-  return `<select data-c="${c}">${marcas.map(mc => `<optgroup label="${esc(mc)}">${Object.entries(D.MODELOS).filter(([, m]) => m.marca === mc).map(([k, m]) => `<option value="${k}"${k === v ? ' selected' : ''}>${esc(m.n)} (${D.ORDEN_BANDAS.filter(b => m.b[b]).map(b => D.BANDAS[b].corto).join(' / ')} GHz)</option>`).join('')}</optgroup>`).join('')}</select>`; }
+function selModelo(c, v) { const L = Object.entries(D.MODELOS), marcas = [...new Set(L.filter(([, m]) => !m.propio).map(([, m]) => m.marca))], op = ([k, m]) => `<option value="${k}"${k === v ? ' selected' : ''}>${esc(m.propio ? m.marca + ' ' + m.n : m.n)} (${D.ORDEN_BANDAS.filter(b => m.b[b]).map(b => D.BANDAS[b].corto).join(' / ')} GHz)</option>`, pr = L.filter(([, m]) => m.propio);
+  return `<select data-c="${c}">${pr.length ? `<optgroup label="Cargados en este proyecto">${pr.map(op).join('')}</optgroup>` : ''}${marcas.map(mc => `<optgroup label="${esc(mc)}">${L.filter(([, m]) => !m.propio && m.marca === mc).map(op).join('')}</optgroup>`).join('')}</select>`; }
+/* ---------- la ficha de un modelo: el equipo dibujado con su luz y lo que hay que saber para comprarlo ---------- */
+const GEN = { '6': 'Wi-Fi 6', '6E': 'Wi-Fi 6E', '7': 'Wi-Fi 7' };
+// clase de PoE según lo que consume el equipo (IEEE 802.3af: hasta 12,95 W; 802.3at: 25,5 W; 802.3bt: más)
+OW.clasePoE = w => !(w > 0) ? '' : w <= 12.95 ? 'PoE (802.3af)' : w <= 25.5 ? 'PoE+ (802.3at)' : 'PoE++ (802.3bt)';
+function dibujoAP(m, color) { // de techo: el disco con el anillo de luz; de exterior: el gabinete con su soporte
+  return m.ext ? `<svg class="ap-dib" viewBox="0 0 64 64" aria-hidden="true"><rect x="27" y="4" width="10" height="9" rx="2" class="soporte"/><rect x="19" y="11" width="26" height="46" rx="5" class="cuerpo"/><rect x="24" y="17" width="16" height="30" rx="3" class="cara"/><circle cx="32" cy="51.5" r="2.4" style="fill:${color}" class="luz"/></svg>`
+    : `<svg class="ap-dib" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" class="cuerpo"/><circle cx="32" cy="32" r="20.5" class="cara"/><circle cx="32" cy="32" r="21.5" fill="none" style="stroke:${color}" stroke-width="2.6" class="luz"/><circle cx="32" cy="32" r="3" class="logo"/></svg>`; }
+function fichaModelo(k, color, extra) {
+  const m = D.MODELOS[k] || D.MODELOS.generico, bandas = D.ORDEN_BANDAS.filter(b => m.b[b]), f = D.F[m.fpoe || m.f] || {}, poe = OW.clasePoE(m.poe);
+  const chips = [GEN[m.gen] || '', bandas.map(b => D.BANDAS[b].corto).join(' · ') + ' GHz', m.poe ? `${poe.split(' ')[0]} ${fmt(m.poe, m.poe % 1 ? 1 : 0)} W` : '', m.ext ? 'Exterior' : '', m.diag === 'sector' ? 'Direccional' : ''].filter(Boolean);
+  return `<div class="ficha">${dibujoAP(m, color || '#0B5FFF')}<div><b>${esc(m.marca)} ${esc(m.n)}</b><span class="chips">${chips.map(c => `<i>${esc(c)}</i>`).join('')}</span>${extra || ''}${m.poe ? `<small title="${esc(f.n || '')}">${esc(poe)}: consume hasta ${fmt(m.poe, m.poe % 1 ? 1 : 0)} W</small>` : '<small>Sin el consumo PoE en la hoja de datos</small>'}</div></div>`; }
 function panelResumen() {
   const pi = OW.pisoActual(), a = aj(), C = OW.calor, req = OW.req(a.req); let h = '';
   if (C && C.V && C.fuente !== 'dif') { const V = M.componer(C.fuente === 'med' ? C.med : C.pred, 'senal', { n: C.rej.nx * C.rej.ny, banda: a.banda }).v; let n = 0, ok = 0, b75 = 0;
@@ -489,8 +610,25 @@ function panelResumen() {
       ${zonas.length ? `<div class="datos" style="margin-top:8px">${zonas.map(([z, c]) => `<span>${esc(z.nombre)} (${esc(OW.reqNombre(OW.req(z.req)))})</span><b style="color:${c >= .95 ? 'var(--ok)' : c >= .8 ? 'var(--warn)' : 'var(--crit)'}">${Math.round(c * 100)} %</b>`).join('')}</div>` : ''}
       ${C.fuente === 'pred' ? `<div class="btns"><button class="btn" data-a="ubicar"><svg class="i"><use href="#i-auto"/></svg>Ubicar APs solos</button><button class="btn" data-a="canales"><svg class="i"><use href="#i-canales"/></svg>Plan de canales</button></div>` : ''}</div>`; }
   else if (C && C.fuente === 'dif' && C.V) h += panelDiferencia();
+  if (!C || C.fuente === 'pred') h += panelCapacidad();
   h += panelCalibracion();
   return h;
+}
+// la capacidad: cuántos equipos atiende cada AP y cuánto aire de su canal se usa (con luces como las bocas de un switch)
+function panelCapacidad() {
+  const pi = OW.pisoActual(), a = aj(), K = OW.capac && OW.capac.piso === pi.id && OW.capac.banda === a.banda ? OW.capac : null, zs = pi.zonas.filter(z => z.pts.length >= 3), b = a.banda;
+  if (!zs.length || !pi.aps.length) return '';
+  let h = `<div class="sec"><h3><svg class="i" style="width:16px;height:16px"><use href="#i-equipos"/></svg>Capacidad <small>${esc(D.BANDAS[b].n)}</small></h3>`;
+  if (!OW.conEquipos(pi).length) return h + `<p class="nota" style="margin-top:0">Para saber si los APs aguantan a la gente, elegí cada zona y poné cuántos equipos la usan a la vez y qué hacen.</p></div>`;
+  h += `<div class="fila" title="Qué parte de los equipos de las zonas se conecta en esta banda (los de hoy prefieren 5 GHz)"><span>En esta banda</span><span class="con"><input type="number" data-c="reparto" value="${OW.reparto(b)}" min="0" max="100" step="5"><small>% de los equipos</small></span></div>`;
+  if (!K) return h + '<p class="nota">Calculando…</p></div>';
+  const filas = K.aps.filter(x => x.ap.propio).map(x => { const st = OW.estadoAire(x.canal), col = D.HILOS[x.ap.idx % 12][1];
+    return `<div class="cap-f" title="${esc(`${x.ap.nombre}: ${fmt(x.clientes, 0)} equipos piden ${fmt(x.mbps, 0)} Mbps; usan ${fmt(x.aire, 0)} % del aire${x.vecinos.length ? ` y con ${x.vecinos.length} AP${x.vecinos.length > 1 ? 's' : ''} en su canal el canal está ocupado ${fmt(x.canal, 0)} %` : ''}`)}"><span class="etq" style="--c:${col}">${esc(x.ap.nombre)}</span><span class="num">${fmt(x.clientes, 0)} eq · ${fmt(x.mbps, 0)} Mbps</span><span class="aire"><i class="${st}" style="width:${Math.min(100, x.canal).toFixed(1)}%"></i><u style="left:${D.AIRE.ok}%"></u></span><b class="led ${st}">${fmt(x.canal, 0)} %</b></div>`; }).join('');
+  const mal = K.aps.filter(x => x.ap.propio && x.canal >= D.AIRE.mal);
+  h += `<div class="cap">${filas}</div>`;
+  h += `<div class="datos" style="margin-top:8px"><span>Equipos en esta banda</span><b>${fmt(K.total, 0)} de ${fmt(K.equiposZonas, 0)}</b>${K.sinCob >= .5 ? `<span>Sin señal para conectarse</span><b style="color:var(--crit)">${fmt(K.sinCob, 0)}</b>` : ''}</div>`;
+  if (mal.length) h += `<div class="aviso mal"><b>${mal.length === 1 ? esc(mal[0].ap.nombre) + ' no da abasto' : mal.length + ' APs no dan abasto'}</b><span>Más de ${D.AIRE.mal} % del aire ocupado: va a andar lento. Sumá un AP en esa zona, pasá equipos a otra banda o usá canales que no se pisen.</span></div>`;
+  return h + `<p class="nota">Aire del canal: lo que usan sus equipos más lo de los APs en su mismo canal que se oyen. Menos de ${D.AIRE.ok} % es lo recomendado (Zebra). La luz: verde bien, ámbar justo, roja no da abasto. En el mapa: «Uso del aire».</p></div>`;
 }
 function panelDiferencia() { // en los lugares medidos (no en lo interpolado lejos de las lecturas)
   let n = 0, s = 0, ab = 0, en5 = 0;
@@ -538,13 +676,19 @@ function panelAP(a) {
       ${fila('Canal', `<select data-c="radioCanal" data-b="${b}"><option value="0">Automático${r.canalAuto ? ' (' + r.canalAuto + ')' : ''}</option>${ops.map(c => `<option value="${c}"${c === canal ? ' selected' : ''}>${c}${D.BANDAS[b].dfs && D.BANDAS[b].dfs.includes(c) ? ' (DFS)' : ''}</option>`).join('')}</select>`)}
       ${fila('Ancho', `<select data-c="radioAncho" data-b="${b}"><option value="0">Del proyecto (${an} MHz)</option>${opts(D.BANDAS[b].anchos.map(w => [w, w + ' MHz']), r.ancho || '')}</select>`)}
       <div class="datos"><span>Potencia + ganancia (PIRE)</span><b>${fmt((r.pot ?? D.potInicial(a.modelo, b)) + h.gan, 1)} dBm</b><span>Ganancia de antena</span><b>${fmt(h.gan, 1)} dBi</b></div></div>`; }).join('');
+  const K = OW.capac && OW.capac.piso === pi.id && OW.capac.banda === aj().banda ? OW.capac.aps.find(x => x.ap.id === a.id) : null, st = K ? OW.estadoAire(K.canal) : '';
+  const cap = K ? `<span class="cap-ap"><b class="led ${st}"></b>${esc(D.BANDAS[aj().banda].corto)} GHz: ${fmt(K.clientes, 0)} equipos · ${fmt(K.mbps, 0)} Mbps · ${fmt(K.canal, 0)} % del aire</span>` : '';
+  const diag = D.DIAGRAMAS[a.diag] ? a.diag : m.diag, sec = diag === 'sector';
   return `<div class="sec"><h3><span class="etq" style="--c:${col[1]}">${esc(a.nombre)}</span><small>hilo ${esc(col[0].toLowerCase())}</small></h3>
+    ${fichaModelo(a.modelo, col[1], cap)}
     ${fila('Nombre', `<input data-c="apNombre" value="${esc(a.nombre)}" maxlength="40">`)}
     ${fila('Modelo', selModelo('apModelo', a.modelo))}
     ${fila('Altura', `<span class="con"><input type="number" data-c="apZ" value="${a.z ?? 2.7}" min="0.5" max="20" step="0.1"><small>m del piso</small></span>`)}
-    ${fila('Antena', `<select data-c="apDiag">${opts(Object.entries(D.DIAGRAMAS).map(([k, d]) => [k, d.n]), a.diag || m.diag)}</select>`)}
+    ${fila('Antena', `<select data-c="apDiag">${opts(Object.entries(D.DIAGRAMAS).map(([k, d]) => [k, d.n]), diag)}</select>`)}
+    ${sec ? `<div class="dos dir">${fila('Apunta', `<span class="con"><input type="number" data-c="apRumbo" value="${Math.round(+a.rumbo || 0)}" min="0" max="359" step="5" aria-label="Hacia dónde apunta, en grados"><small>°</small></span>`)}${fila('Baja', `<span class="con"><input type="number" data-c="apIncl" value="${+a.incl || 0}" min="0" max="60" step="1" aria-label="Inclinación hacia abajo, en grados"><small>°</small></span>`)}</div>
+      <p class="nota" style="margin:-2px 0 6px">0° es hacia arriba en el plano. También se gira arrastrando la manija de la punta del haz.</p>` : ''}
     ${radios}
-    <p class="nota">Datos del ${esc(m.marca)} ${esc(m.n)}: ${m.url || f.url ? `<a href="${esc(m.url || f.url)}" target="_blank" rel="noopener">${esc(m.url ? (m.nota || 'especificaciones del fabricante') : f.n)}</a>` : esc(f.n || 'estimados')}.${!m.url && m.nota ? ' ' + esc(m.nota) + '.' : ''} El diagrama de antena es genérico (no es el del fabricante).</p>
+    <p class="nota">Datos del ${esc(m.marca)} ${esc(m.n)}: ${m.url || f.url ? `<a href="${esc(m.url || f.url)}" target="_blank" rel="noopener">${esc(m.url ? (m.nota || 'especificaciones del fabricante') : f.n)}</a>` : esc(f.n || 'estimados')}.${!m.url && m.nota ? ' ' + esc(m.nota) + '.' : ''} ${sec ? 'Antena direccional: pierde −12·(desvío/apertura)² (3GPP TR 38.901)' + (m.b[aj().banda] && m.b[aj().banda].haz ? `, apertura de la hoja de datos: ${m.b[aj().banda].haz}° × ${m.b[aj().banda].hel}° en ${esc(D.BANDAS[aj().banda].n)}` : `, apertura supuesta de ${D.SECTOR.haz}°`) + '.' : 'El diagrama de antena es genérico (no es el del fabricante).'}</p>
     <div class="btns"><button class="btn" data-a="duplicar"><svg class="i"><use href="#i-copiar"/></svg>Duplicar</button><button class="btn peligro" data-a="borrar"><svg class="i"><use href="#i-borrar"/></svg>Sacar</button></div></div>`;
 }
 function panelPared(w) {
@@ -553,13 +697,23 @@ function panelPared(w) {
     <div class="mats">${D.ORDEN_MAT.map(k => { const x = D.MATERIALES[k]; return `<button data-matsel="${k}" aria-pressed="${w.m === k}" title="${esc(x.d)}"><i style="background:${x.c}"></i><span>${esc(x.n)}</span><small>${x.a.map(v => fmt(v, v % 1 ? 1 : 0)).join(' / ')} dB</small></button>`; }).join('')}</div>
     <p class="nota" style="margin-top:0">dB en 2,4 / 5 / 6 GHz al cruzarla de frente.</p>
     <p class="nota">${esc(m.nota)} Fuente: ${f.url ? `<a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.n)}</a>` : esc(f.n || '')}.</p>
-    <div class="btns"><button class="btn" data-a="mismoMat" title="Para cambiarlas todas juntas">Elegir todas las de ${esc(m.n.toLowerCase())}</button><button class="btn peligro" data-a="borrar"><svg class="i"><use href="#i-borrar"/></svg>Borrar la pared</button></div>
+    <div class="btns"><button class="btn" data-a="mismoMat" title="Para cambiarlas todas juntas">Elegir todas: ${esc(m.n)}</button><button class="btn peligro" data-a="borrar"><svg class="i"><use href="#i-borrar"/></svg>Borrar la pared</button></div>
     <p class="nota">Para elegir varias: Mayús + clic en cada una, o Mayús + arrastrar una caja.</p></div>`;
+}
+// las paredes que se encontraron en el plano, por grupo de espesor, antes de ponerlas
+function panelPropuesta() {
+  const P = E.propuesta, pi = OW.pisoActual(), n = P.paredes.length, cuenta = P.grupos.map((_, g) => P.paredes.filter(p => p.g === g).length);
+  return `<div class="sec propuesta"><h3><svg class="i" style="width:16px;height:16px"><use href="#i-auto"/></svg>Paredes encontradas <small>${n} en el plano</small></h3>
+    <p class="nota" style="margin:0 0 8px">Se ven punteadas sobre el plano. Están agrupadas por el espesor del trazo: elegí el material de cada grupo.</p>
+    <div class="grupos">${P.grupos.map((gr, g) => cuenta[g] ? `<label class="grupo"><i style="background:${(D.MATERIALES[gr.m] || {}).c}"></i><span><b>${cuenta[g]} pared${cuenta[g] === 1 ? '' : 'es'}</b><small>${pi.plano.escalaOk === false ? 'trazo ' + ['fino', 'medio', 'grueso', 'muy grueso'][Math.min(3, g)] : 'unos ' + fmt(gr.esp * 100, 0) + ' cm'}</small></span><select data-c="propMat" data-g="${g}" aria-label="Material">${opts(D.ORDEN_MAT.map(k => [k, D.MATERIALES[k].n]), gr.m)}</select></label>` : '').join('')}</div>
+    ${P.puertas.length ? `<label class="capas"><label><input type="checkbox" data-c="propPuertas" ${P.conPuertas ? 'checked' : ''}> ${P.puertas.length === 1 ? 'Poner una puerta de madera en el hueco' : `Poner puertas de madera en los ${P.puertas.length} huecos`}</label></label>` : ''}
+    ${pi.plano.escalaOk === false ? '<div class="aviso"><b>Falta la escala</b><span>Sin la escala los espesores son aproximados. Marcala y volvé a detectar para que los grupos salgan en centímetros.</span></div>' : ''}
+    <div class="btns"><button class="btn pri" data-a="propPoner"><svg class="i"><use href="#i-ok"/></svg>Poner ${n + (P.conPuertas ? P.puertas.length : 0) === 1 ? 'la pared' : 'las ' + n + ' paredes'}</button><button class="btn" data-a="propNo">Descartar</button></div></div>`;
 }
 function panelVarias(ws) {
   const L = ws.reduce((s, w) => s + Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]), 0), cuenta = {}; for (const w of ws) cuenta[w.m] = (cuenta[w.m] || 0) + 1; const uno = Object.keys(cuenta).length === 1 ? ws[0].m : null;
   return `<div class="sec"><h3>${ws.length} paredes <small>${fmt(L, 1)} m en total</small></h3>
-    <p class="nota" style="margin:0 0 8px">${Object.entries(cuenta).map(([k, n]) => `${n} de ${esc((D.MATERIALES[k] || {}).n || k).toLowerCase()}`).join(' · ')}</p>
+    <p class="nota" style="margin:0 0 8px">${Object.entries(cuenta).map(([k, n]) => `${esc((D.MATERIALES[k] || {}).n || k)}: ${n}`).join(' · ')}</p>
     <div class="mats">${D.ORDEN_MAT.map(k => { const x = D.MATERIALES[k]; return `<button data-matsel="${k}" aria-pressed="${uno === k}" title="${esc(x.d)}"><i style="background:${x.c}"></i><span>${esc(x.n)}</span><small>${x.a.map(v => fmt(v, v % 1 ? 1 : 0)).join(' / ')} dB</small></button>`; }).join('')}</div>
     <p class="nota" style="margin-top:0">Tocá un material para ponérselo a las ${ws.length}. Se deshace con Ctrl+Z.</p>
     <div class="btns"><button class="btn peligro" data-a="borrar"><svg class="i"><use href="#i-borrar"/></svg>Borrar las ${ws.length}</button></div></div>`;
@@ -579,6 +733,10 @@ function panelZona(z) {
     ${fila('Lo que necesita', `<select data-c="zonaReq">${opts(OW.reqLista().map(([k, r]) => [k, r.n + ' (' + OW.reqTexto(r) + ')']), OW.hayReq(z.req) ? z.req : aj().req)}</select>`)}
     ${c != null ? `<div class="datos"><span>Cumple</span><b style="color:${c >= .95 ? 'var(--ok)' : c >= .8 ? 'var(--warn)' : 'var(--crit)'}">${Math.round(c * 100)} % de la zona</b></div>` : ''}
     <p class="nota">${esc(f.n || '')}</p>
+    <div class="sub">Capacidad</div>
+    ${fila('Equipos', `<span class="con"><input type="number" data-c="zonaEquipos" value="${+z.equipos || ''}" min="0" max="5000" step="1" placeholder="0"><small>a la vez${+z.equipos > 0 ? ' · ' + fmt(M.area(z.pts) / z.equipos, 1) + ' m² c/u' : ''}</small></span>`)}
+    ${fila('Qué hacen', `<select data-c="zonaPerfil">${opts(D.ORDEN_PERF.map(k => [k, D.PERFILES[k].n + ' · ' + fmt(D.PERFILES[k].mbps, D.PERFILES[k].mbps % 1 ? 1 : 0) + ' Mbps']), z.perfil || 'oficina')}</select>`)}
+    ${fila('Por equipo', `<span class="con"><input type="number" data-c="zonaMbps" value="${+z.mbps || ''}" min="0.1" max="500" step="0.5" placeholder="${OW.mbpsZona(Object.assign({}, z, { mbps: 0 }))}"><small>Mbps (vacío: el del uso)</small></span>`)}
     <div class="btns"><button class="btn peligro" data-a="borrar"><svg class="i"><use href="#i-borrar"/></svg>Borrar la zona</button></div></div>`;
 }
 function panelRuta(r) {
@@ -589,8 +747,18 @@ function panelRuta(r) {
     ${r.tipo === 'caminar' ? '<p class="nota">Podés arrastrar los puntos del recorrido si quedaron corridos: las lecturas se reubican solas.</p>' : ''}
     <div class="btns"><button class="btn peligro" data-a="borrar"><svg class="i"><use href="#i-borrar"/></svg>Borrar esta medición</button></div></div>`;
 }
+// los diseños y su comparación (arriba de la lista de APs)
+function panelDisenos() {
+  const Z = disenos(), pi = OW.pisoActual(), banda = aj().banda;
+  let h = `<div class="sec"><h3><svg class="i" style="width:16px;height:16px"><use href="#i-copiar"/></svg>Diseños <small>para comparar</small></h3><div class="seg disenos" role="group" aria-label="Diseño">${Z.lista.map(d => `<button data-diseno="${d.id}" aria-pressed="${d.id === Z.act}" title="${esc(OW.nombreDiseno(d))}">${esc(d.id)}</button>`).join('')}<button data-a="disenoNuevo" title="Otro diseño: arranca como copia del actual" aria-label="Otro diseño"><svg class="i"><use href="#i-mas"/></svg></button></div>`;
+  if (Z.lista.length < 2) return h + '<p class="nota">Armá otra propuesta de APs sobre el mismo plano (con menos APs, de otra marca o en otro lugar) y compará cobertura, capacidad y consumo.</p></div>';
+  const fila = d => { const r = d.res && d.res.banda === banda && d.res.piso === pi.id ? d.res : null, act = d.id === Z.act, pc = v => v == null ? '—' : Math.round(v * 100) + ' %';
+    return `<tr${act ? ' class="act"' : ''}><th scope="row"><button class="lnk" data-diseno="${d.id}">${esc(d.id)}</button></th><td>${r ? r.n : '—'}</td><td>${r ? r.w + ' W' : '—'}</td><td>${r ? `<b class="led ${r.cob >= .95 ? 'ok' : r.cob >= .8 ? 'warn' : 'no'}">${pc(r.cob)}</b>` : '—'}</td><td>${r && r.aire != null ? `<b class="led ${OW.estadoAire(r.aire)}">${Math.round(r.aire)} %</b>` : '—'}</td></tr>`; };
+  h += `<table class="comp"><thead><tr><th></th><th>APs</th><th>PoE</th><th title="Parte del piso con lo que pide el cliente">Cobertura</th><th title="El canal más cargado">Aire máx.</th></tr></thead><tbody>${Z.lista.map(fila).join('')}</tbody></table>`;
+  return h + `<p class="nota">En ${esc(pi.nombre)}, ${esc(D.BANDAS[banda].n)}, con lo predicho. Cada diseño se calcula al abrirlo: tocá su letra.</p><div class="btns"><button class="btn peligro" data-a="disenoBorrar"><svg class="i"><use href="#i-borrar"/></svg>Borrar este diseño</button></div></div>`;
+}
 function panelAPs() {
-  const pi = OW.pisoActual(), banda = aj().banda; let h = `<div class="sec"><h3>Predichos <small>${pi.aps.length} en este piso</small></h3>`;
+  const pi = OW.pisoActual(), banda = aj().banda; let h = panelDisenos() + `<div class="sec"><h3>Predichos <small>${pi.aps.length} en este piso</small></h3>`;
   h += pi.aps.length ? `<div class="lista">${pi.aps.map((a, i) => { const R = M.radio(OW.apCalc(a), banda); return `<button data-elegir="ap:${a.id}" aria-current="${E.sel && E.sel.id === a.id}"><span class="etq" style="--c:${D.HILOS[i % 12][1]}">${i + 1}</span><span class="nom"><b>${esc(a.nombre)}</b><small>${esc((D.MODELOS[a.modelo] || {}).n || '')}</small></span><span class="val">${R ? 'canal ' + (R.canal || '—') + ' · ' + R.pot + ' dBm' : 'sin ' + D.BANDAS[banda].corto + ' GHz'}</span></button>`; }).join('')}</div>`
     : '<p>Todavía no hay. Usá la herramienta Access point o «Ubicar APs solos».</p>';
   h += `<div class="btns"><button class="btn" data-a="ubicar"><svg class="i"><use href="#i-auto"/></svg>Ubicar APs solos</button><button class="btn" data-a="canales"><svg class="i"><use href="#i-canales"/></svg>Plan de canales</button></div></div>`;
@@ -739,7 +907,7 @@ function pintarTodo() { if (!E.p) return; pintarBarra(); pintarHerr(); pintarPis
 const PASOS = [
   { n: 'Subí el plano', d: 'Imagen o PDF del piso.', hecho: pi => !!pi.plano || pi.paredes.length >= 3, a: 'subirPlano', b: 'Subir el plano', i: 'plano' },
   { n: 'Marcá la escala', d: 'Dos puntos de algo que sepas cuánto mide.', hecho: pi => !pi.plano ? pi.paredes.length >= 3 : pi.plano.escalaOk !== false, a: 'escala', b: 'Marcar la escala', i: 'escala' },
-  { n: 'Dibujá las paredes', d: 'Elegí el material de cada una: es lo que más cambia la señal.', hecho: pi => pi.paredes.length >= 3, a: 'herrPared', b: 'Dibujar paredes', i: 'pared' },
+  { n: 'Dibujá las paredes', d: 'Elegí el material de cada una: es lo que más cambia la señal. Con plano, Ondi Wifi las detecta.', hecho: pi => pi.paredes.length >= 3, a: 'herrPared', b: 'Dibujar paredes', i: 'pared', a2: pi => pi.plano ? ['detectar', 'Detectar las paredes', 'auto'] : null },
   { n: 'Poné los access points', d: 'Donde van colgados, o «Ubicar APs solos».', hecho: pi => pi.aps.length > 0, a: 'herrAP', b: 'Poner un AP', i: 'ap' },
   { n: 'Caminá midiendo', d: 'Con Ondi Scanner en la laptop: compara lo medido con lo predicho.', hecho: pi => pi.rutas.some(r => r.tipo === 'caminar'), a: 'herrCaminar', b: 'Medir caminando', i: 'caminar' }
 ];
@@ -754,7 +922,7 @@ function pintarGuia() {
   el.classList.toggle('plegada', plegada || angosto); // en tableta va chica: título y el botón del paso (no tapa el plano)
   el.innerHTML = `<header><button class="guia-tit" data-a="guiaPlegar" aria-expanded="${!plegada}"><span>Paso ${i + 1} de ${PASOS.length}</span><b>${esc(P.n)}</b></button><button class="ib" data-a="guiaNo" title="No mostrar más" aria-label="No mostrar más los pasos"><svg class="i"><use href="#i-cerrar"/></svg></button></header>
     <ol>${PASOS.map((p, k) => `<li class="${hechos[k] ? 'hecho' : k === i ? 'ahora' : ''}"><i>${hechos[k] ? '<svg class="i"><use href="#i-ok"/></svg>' : k + 1}</i><span>${esc(p.n)}${k === i ? `<small>${esc(p.d)}</small>` : ''}</span></li>`).join('')}</ol>
-    <div class="btns"><button class="btn pri" data-a="${P.a}"><svg class="i"><use href="#i-${P.i}"/></svg>${esc(P.b)}</button><button class="btn" data-a="guiaNo">Ya sé usarla</button></div>`;
+    <div class="btns">${(() => { const x = P.a2 && P.a2(pi); return x ? `<button class="btn pri" data-a="${x[0]}"><svg class="i"><use href="#i-${x[2]}"/></svg>${esc(x[1])}</button><button class="btn" data-a="${P.a}">${esc(P.b)}</button>` : `<button class="btn pri" data-a="${P.a}"><svg class="i"><use href="#i-${P.i}"/></svg>${esc(P.b)}</button>`; })()}<button class="btn" data-a="guiaNo">Ya sé usarla</button></div>`;
   el.hidden = false; tapaLeyenda(); if (!estaba && !angosto) OW.ajustarVista(); // en la compu el plano se corre para que la guía no lo tape
 }
 OW.pintarGuia = pintarGuia;
@@ -769,7 +937,7 @@ function abrirMenu(boton, items) {
   const cerrar = e => { if (e && m.contains(e.target) && e.type !== 'keydown') return; if (e && e.type === 'keydown' && e.key !== 'Escape') return; m.hidden = true; boton.setAttribute('aria-expanded', 'false'); removeEventListener('pointerdown', cerrar, true); removeEventListener('keydown', cerrar, true); };
   setTimeout(() => { addEventListener('pointerdown', cerrar, true); addEventListener('keydown', cerrar, true); }, 0); m._cerrar = () => cerrar();
 }
-const MENU_PROY = () => (OW.enOndi ? [['ondiGuardar', 'ondi-guardar', 'Guardar en Ondi', OW.mac ? '⌘S' : 'Ctrl+S'], ['ondiAbrir', 'ondi-abrir', 'Abrir de Ondi…'], '-'] : []).concat([['proyectos', 'carpeta', 'Mis proyectos…'], ['nuevo', 'nuevo', 'Proyecto nuevo'], ['abrirArchivo', 'subir', 'Abrir un archivo .ondiwifi…'], '-', ['exportar', 'bajar', 'Bajar el proyecto (.ondiwifi)', OW.enOndi ? '' : OW.mac ? '⌘S' : 'Ctrl+S'], ['informe', 'informe', 'Informe para el cliente (PDF)…'], ['png', 'imagen', 'Bajar la imagen del mapa (PNG)'], '-', ['subirPlano', 'plano', 'Subir o cambiar el plano…'], ['ejemplo', 'ejemplo', 'Abrir el ejemplo'], '-', ['fuentes', 'libro', 'De dónde salen los números'], ['atajos', 'teclado', 'Atajos de teclado', '?'], ['guia', 'guia', 'Ver los pasos de nuevo'], sonidoOn() ? ['sonido', 'mudo', 'Apagar los sonidos'] : ['sonido', 'sonido', 'Prender los sonidos']]).concat(EN_PROGRAMA ? [] : ['-', ['bajarApp', 'bajar', 'Usala sin internet: bajar Ondi Wifi']]);
+const MENU_PROY = () => (OW.enOndi ? [['ondiGuardar', 'ondi-guardar', 'Guardar en Ondi', OW.mac ? '⌘S' : 'Ctrl+S'], ['ondiAbrir', 'ondi-abrir', 'Abrir de Ondi…'], '-'] : []).concat([['proyectos', 'carpeta', 'Mis proyectos…'], ['nuevo', 'nuevo', 'Proyecto nuevo'], ['abrirArchivo', 'subir', 'Abrir un archivo .ondiwifi…'], '-', ['exportar', 'bajar', 'Bajar el proyecto (.ondiwifi)', OW.enOndi ? '' : OW.mac ? '⌘S' : 'Ctrl+S'], ['informe', 'informe', 'Informe para el cliente (PDF)…'], ['png', 'imagen', 'Bajar la imagen del mapa (PNG)'], '-', ['subirPlano', 'plano', 'Subir o cambiar el plano…'], ['ejemplo', 'ejemplo', 'Abrir el ejemplo'], '-', ['fuentes', 'libro', 'De dónde salen los números'], ['atajos', 'teclado', 'Atajos de teclado', '?'], ['guia', 'guia', 'Ver los pasos de nuevo'], ...(window.idiomas && !EMBEBIDO ? [['idioma', 'idioma', window.idiomas.nombre() + ': ' + (window.idiomas.lista.find(x => x[0] === window.idiomas.actual()) || ['', 'Español'])[1]]] : []), sonidoOn() ? ['sonido', 'mudo', 'Apagar los sonidos'] : ['sonido', 'sonido', 'Prender los sonidos']]).concat(EN_PROGRAMA ? [] : ['-', ['bajarApp', 'bajar', 'Usala sin internet: bajar Ondi Wifi']]);
 // adentro del programa no se ofrece bajarlo; la página de descarga de Ondi Wifi la arma el comando (igual que la de Ondi Cámaras)
 const EN_PROGRAMA = !!window.__ondiUI, URL_BAJAR_APP = '../../wifi/#bajar';
 OW.mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
@@ -838,6 +1006,7 @@ function acciones(a, el) {
     case 'fuentes': dlgFuentes(); break;
     case 'bajarApp': window.open(URL_BAJAR_APP, '_blank', 'noopener'); break;
     case 'atajos': dlgAtajos(); break;
+    case 'idioma': dialogo(window.idiomas.nombre(), `<p class="muted" style="margin:0 0 12px">Ondi Wifi se muestra en este idioma en esta compu. Tus proyectos no se traducen; el informe en PDF sale en español.</p>${window.idiomas.selector()}`); break;
     case 'requisitos': dlgRequisitos(); break;
     case 'estimarPlaca': estimarPlaca(); break;
     case 'aplicarPlaca': if (E.placa && !E.placa.error) { const c = E.placa.corr; hacer('Corrección por placa', () => { aj().corr = c; }); sonar('listo'); OW.toast(`Lo medido corregido ${c > 0 ? '+' : ''}${fmt(c, 0)} dB por la placa. Se deshace con Ctrl+Z.`); } break;
@@ -858,6 +1027,12 @@ function acciones(a, el) {
     case 'ubicar': ubicarSolos(); break;
     case 'canales': for (const p of E.p.pisos) for (const x of p.aps) for (const r of Object.values(x.radios)) delete r.canalAuto; planCanales(true); break;
     case 'calibrar': calibrar(); break;
+    case 'detectar': detectarParedes(); break;
+    case 'propPoner': ponerPropuesta(); break;
+    case 'propNo': E.propuesta = null; pintarPanel(); OW.redibujar(); break;
+    case 'apPropio': dlgAPPropio(); break;
+    case 'disenoNuevo': OW.nuevoDiseno(); break;
+    case 'disenoBorrar': OW.borrarDiseno(); break;
     case 'borrar': OW.borrarSel(); break;
     case 'mismoMat': { const o = buscarSel(E.sel); if (o && E.sel.k === 'pared') OW.elegirParedes(pi.paredes.filter(w => w.m === o.m).map(w => w.id), true); break; }
     case 'trazo': E.trazo = el.dataset.t; ls.set('ondi.wifi.trazo', E.trazo); E.dib = null; pintarPanel(); pintarCartel(); OW.redibujar(); break;
@@ -866,7 +1041,7 @@ function acciones(a, el) {
     case 'terminar': OW.terminarMedicion(); setHerr('sel'); break;
     case 'descartar': OW.terminarMedicion(true); OW.toast('Medición descartada.'); break;
     case 'buscarScanner': OW.chequearScanner(); break;
-    case 'piso+': hacer('Piso', () => { const L = OW.limites(pi), n = OW.pisoNuevo('Piso ' + E.p.pisos.length, L.x1, L.y1); E.p.pisos.push(n); E.pisoId = n.id; E.sel = null; }); pintarTodo(); OW.ajustarVista(); break;
+    case 'piso+': hacer('Piso', () => { const L = OW.limites(pi), n = OW.pisoNuevo(OW.t('Piso') + ' ' + E.p.pisos.length, L.x1, L.y1); E.p.pisos.push(n); E.pisoId = n.id; E.sel = null; }); pintarTodo(); OW.ajustarVista(); break;
     case 'pisoBorrar': if (E.p.pisos.length < 2) { OW.toast('Es el único piso.'); break; } hacer('Borrar piso', () => { E.p.pisos = E.p.pisos.filter(p => p.id !== pi.id); E.pisoId = E.p.pisos[0].id; E.sel = null; }); pintarTodo(); OW.ajustarVista(); break;
     case 'pisoArriba': case 'pisoAbajo': { const i = E.p.pisos.indexOf(pi), j = a === 'pisoArriba' ? i + 1 : i - 1; if (j < 0 || j >= E.p.pisos.length) break; hacer('Ordenar pisos', () => { [E.p.pisos[i], E.p.pisos[j]] = [E.p.pisos[j], E.p.pisos[i]]; }); pintarPisos(); break; }
   }
@@ -892,7 +1067,7 @@ function controles(el) { // un campo del panel cambió
     case 'modeloNuevo': E.modelo = v; ls.set('ondi.wifi.modelo', v); break;
     case 'matAb': E.matAb = Object.assign({}, E.matAb, { [el.dataset.tipo]: v }); break;
     case 'apNombre': if (o) set('Nombre del AP', () => { o.nombre = String(v).trim() || o.nombre; }, false); break;
-    case 'apModelo': if (o) { set('Modelo del AP', () => { const n = OW.apNuevo(o.x, o.y, v); o.modelo = v; o.radios = n.radios; }); E.modelo = v; planCanalesLuego(); } break;
+    case 'apModelo': if (o) { set('Modelo del AP', () => { const n = OW.apNuevo(o.x, o.y, v); o.modelo = v; o.radios = n.radios; delete o.diag; }); E.modelo = v; planCanalesLuego(); } break;
     case 'apZ': if (o && num > 0) set('Altura del AP', () => { o.z = num; }); break;
     case 'apDiag': if (o) set('Antena', () => { o.diag = v; }); break;
     case 'radioOn': if (o) set('Radio', () => { (o.radios[el.dataset.b] = o.radios[el.dataset.b] || {}).on = !!v; }); planCanalesLuego(); break;
@@ -903,6 +1078,14 @@ function controles(el) { // un campo del panel cambió
     case 'abMat': if (o) set('Material', () => { o.m = v; }); break;
     case 'zonaNombre': if (o) set('Nombre de la zona', () => { o.nombre = String(v).trim() || o.nombre; }, false); break;
     case 'zonaReq': if (o) set('Lo que necesita la zona', () => { o.req = v; }); break;
+    case 'zonaEquipos': if (o && (v === '' || num >= 0)) set('Equipos de la zona', () => { o.equipos = num > 0 ? Math.round(num) : 0; }); break;
+    case 'zonaPerfil': if (o) set('Uso de la zona', () => { o.perfil = v; }); break;
+    case 'zonaMbps': if (o && (v === '' || num > 0)) set('Mbps por equipo', () => { o.mbps = num > 0 ? num : 0; }); break;
+    case 'reparto': if (num >= 0 && num <= 100) set('Equipos en la banda', () => { a.reparto = Object.assign({}, a.reparto || (OW.hay6() ? D.REPARTO6 : D.REPARTO), { [a.banda]: num }); }); break;
+    case 'apRumbo': if (o && num === num) set('Hacia dónde apunta', () => { o.rumbo = ((Math.round(num) % 360) + 360) % 360; }); break;
+    case 'apIncl': if (o && num >= 0) set('Inclinación', () => { o.incl = clamp(num, 0, 60); }); break;
+    case 'propMat': if (E.propuesta) { E.propuesta.grupos[+el.dataset.g].m = v; OW.redibujar(); } break;
+    case 'propPuertas': if (E.propuesta) { E.propuesta.conPuertas = !!v; OW.redibujar(); } break;
   }
   pintarPanelLuego();
 }
@@ -954,8 +1137,9 @@ function iniciarEventos() {
   $('#herr').addEventListener('pointerout', () => { globo.hidden = true; });
   $('.pestanas').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) { E.tab = b.dataset.tab; E.panelMedir = false; pintarPanel(); } });
   const panel = $('#panel');
-  panel.addEventListener('click', e => { const b = e.target.closest('[data-a],[data-mat],[data-matsel],[data-elegir],[data-ir]'); if (!b) return;
-    if (b.dataset.a) acciones(b.dataset.a, b);
+  panel.addEventListener('click', e => { const b = e.target.closest('[data-a],[data-mat],[data-matsel],[data-elegir],[data-ir],[data-diseno]'); if (!b) return;
+    if (b.dataset.diseno) OW.cambiarDiseno(b.dataset.diseno);
+    else if (b.dataset.a) acciones(b.dataset.a, b);
     else if (b.dataset.mat) { E.mat = b.dataset.mat; ls.set('ondi.wifi.mat', E.mat); pintarPanel(); }
     else if (b.dataset.matsel) { const o = buscarSel(E.sel); if (o) hacer(Array.isArray(o) ? `Material de ${o.length} paredes` : 'Material', () => { for (const w of [].concat(o)) w.m = b.dataset.matsel; }); E.mat = b.dataset.matsel; sonar('clic'); }
     else if (b.dataset.elegir) { const [k, id] = b.dataset.elegir.split(':'); OW.elegir({ k, id }); E.tab = 'detalles'; pintarPanel(); }
@@ -971,13 +1155,20 @@ function iniciarEventos() {
     else if (b.dataset.piso) abrirMenu(b, [['pisoArriba', 'subir', 'Subir este piso'], ['pisoAbajo', 'bajar', 'Bajar este piso'], '-', ['pisoBorrar', 'borrar', 'Borrar este piso']]); });
   $('#dlgCerrar').onclick = () => $('#dlg').close();
   // los requisitos propios: agregar, cambiar (al salir de cada campo) y borrar, con su paso de deshacer
-  $('#dlg').addEventListener('submit', e => { const f = e.target; if (f.dataset.f !== 'reqNuevo') return; e.preventDefault(); const r = leerReq(f);
+  $('#dlg').addEventListener('submit', e => { const f = e.target; if (f.dataset.f === 'apPropio') { e.preventDefault(); const m = leerAPPropio(f);
+      if (typeof m === 'string') { sonar('no'); dlgAPPropio(m); return; }
+      const k = 'p' + OW.nid(); hacer('Modelo cargado', () => { aj().modelos = Object.assign({}, aj().modelos, { [k]: m }); D.ponerPropios(aj().modelos); }, false); E.modelo = k; ls.set('ondi.wifi.modelo', k);
+      sonar('clic'); $('#dlg').close(); pintarPanel(); OW.toast(`${m.marca} ${m.n} cargado: los APs nuevos van con ese modelo.`); return; }
+    if (f.dataset.f !== 'reqNuevo') return; e.preventDefault(); const r = leerReq(f);
     if (typeof r === 'string') { sonar('no'); dlgRequisitos(r); return; }
     hacer('Requisito nuevo', () => { const a = aj(); a.reqs = Object.assign({}, a.reqs, { ['p' + OW.nid()]: r }); }); sonar('clic'); dlgRequisitos(); pintarPanel(); });
   $('#dlg').addEventListener('change', e => { const f = e.target.closest('form[data-req]'); if (!f) return; const r = leerReq(f), k = f.dataset.req;
     if (typeof r === 'string') { sonar('no'); dlgRequisitos(r); return; }
     hacer('Cambiar requisito', () => { aj().reqs[k] = r; }); pintarPanel(); });
-  $('#dlg').addEventListener('click', async e => { const b = e.target.closest('[data-a],[data-abrir],[data-borrarp],[data-rqborrar]'); if (!b) return;
+  $('#dlg').addEventListener('click', async e => { const b = e.target.closest('[data-a],[data-abrir],[data-borrarp],[data-rqborrar],[data-apborrar]'); if (!b) return;
+    if (b.dataset.apborrar) { const k = b.dataset.apborrar, n = E.p.pisos.reduce((s, pi) => s + pi.aps.filter(a => a.modelo === k).length, 0);
+      if (n) { sonar('no'); OW.toast(`Lo usan ${n} AP${n === 1 ? '' : 's'}: cambiales el modelo antes de borrarlo.`); return; }
+      hacer('Borrar modelo', () => { const a = aj(); a.modelos = Object.assign({}, a.modelos); delete a.modelos[k]; D.ponerPropios(a.modelos); }, false); if (E.modelo === k) E.modelo = D.MODELO_INICIAL; sonar('clic'); dlgAPPropio(); pintarPanel(); return; }
     if (b.dataset.rqborrar) { const k = b.dataset.rqborrar; hacer('Borrar requisito', () => { const a = aj(); a.reqs = Object.assign({}, a.reqs); delete a.reqs[k]; if (a.req === k) a.req = 'datos';
       for (const pi of E.p.pisos) for (const z of pi.zonas) if (z.req === k) z.req = a.req; }); sonar('clic'); dlgRequisitos(); pintarPanel(); return; }
     if (b.dataset.a) { $('#dlg').close(); acciones(b.dataset.a, b); }
@@ -1016,6 +1207,8 @@ async function arrancar() {
   E.mat = ls.get('ondi.wifi.mat') || 'ladrillo'; E.trazo = ls.get('ondi.wifi.trazo') === 'rect' ? 'rect' : 'linea'; E.modelo = D.MODELOS[ls.get('ondi.wifi.modelo')] ? ls.get('ondi.wifi.modelo') : D.MODELO_INICIAL;
   iniciarMotor(); OW.lienzoIniciar(); iniciarEventos();
   await OW.BD.probar();
+  // en otro idioma, los nombres del proyecto nuevo y del ejemplo salen traducidos: se espera el diccionario (hasta 1,5 s)
+  if (window.idiomas && window.idiomas.actual() !== 'es') for (let i = 0; i < 30 && OW.t('Planta baja') === 'Planta baja'; i++) await new Promise(r => setTimeout(r, 50));
   const q = new URLSearchParams(location.search); let abierto = false;
   if (q.get('ejemplo') != null) { await nuevoProyecto(true); abierto = true; }
   if (!abierto && OW.BD.ok) { const id = ls.get('ondi.wifi.ultimo'); if (id) { try { const r = await OW.BD.leer(id); if (r) { await abrirProyecto(r.datos); abierto = true; } } catch (e) {} } }

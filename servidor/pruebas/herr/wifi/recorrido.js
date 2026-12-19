@@ -3,6 +3,7 @@
 // los avisos de permisos de Windows y Mac, deshacer, bajar y volver a abrir el proyecto, lo de la herramienta anterior
 // y adentro de Ondi web. Deja el proyecto medido en <tmp>/ondi-wifi-medido.ondiwifi (lo usa capturas.js).
 // Uso: node servidor/pruebas/herr/wifi/recorrido.js
+const H = require('./donde.js');
 const { chromium } = require('playwright'); const fs = require('fs'), os = require('os'), path = require('path');
 const servir = require('./servir.js'), falso = require('./scanner-falso.js');
 const R = []; const ok = (n, c, d = '') => { R.push(!!c); console.log((c ? 'PASA ' : 'FALLA') + ' ' + n + (d ? ' · ' + d : '')); };
@@ -10,9 +11,9 @@ const espera = ms => new Promise(r => setTimeout(r, ms));
 const SC = 'http://127.0.0.1:47800', post = (p, d) => fetch(SC + p, { method: 'POST', body: JSON.stringify(d) }).then(r => r.json());
 (async () => {
   const web = await servir(8131), sc = await falso({ escaneo: 1500 }); const b = await chromium.launch(); const errs = [];
-  const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true }); const p = await ctx.newPage();
+  const ctx = await b.newContext({ locale: 'es-UY', viewport: { width: 1440, height: 900 }, acceptDownloads: true }); const p = await ctx.newPage();
   p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/ERR_CONNECTION_REFUSED|Failed to load resource/.test(m.text())) errs.push(m.text()); });
-  await p.goto('http://127.0.0.1:8131/ondi/herr/wifi/?ejemplo');
+  await p.goto('http://127.0.0.1:8131/ondi/' + H + '/wifi/?ejemplo');
   await p.waitForFunction(() => window.OW && OW.calor && OW.calor.V && OW.calor.listo, null, { timeout: 20000 });
   ok('abre el ejemplo y calcula el predictivo', await p.evaluate(() => OW.calor.pred.length === 3 && OW.pisoActual().paredes.length > 20));
   const geo = await p.evaluate(() => { const pi = OW.pisoActual(); return { paredes: pi.paredes, aberturas: pi.aberturas, aps: pi.aps.map(OW.apCalc) }; });
@@ -115,7 +116,7 @@ const SC = 'http://127.0.0.1:47800', post = (p, d) => fetch(SC + p, { method: 'P
   ok('abre un estudio de la herramienta anterior', await p.evaluate(() => OW.pisoActual().aps[0].nombre === 'Living' && OW.pisoActual().aps[0].modelo === 'u6pro' && OW.E.p.ajustes.req === 'voz'));
   // ---- adentro de Ondi web ----
   const p2 = await ctx.newPage(); p2.on('pageerror', e => errs.push('embebida: ' + e.message));
-  await p2.goto('http://127.0.0.1:8131/ondi/herr/wifi/?en=ondi&tema=oscuro'); await p2.waitForFunction(() => window.OW && OW.E.p);
+  await p2.goto('http://127.0.0.1:8131/ondi/' + H + '/wifi/?en=ondi&tema=oscuro'); await p2.waitForFunction(() => window.OW && OW.E.p);
   const emb = await p2.evaluate(() => ({ marca: getComputedStyle(document.querySelector('.marca')).display, tema: document.documentElement.getAttribute('data-theme') }));
   await p2.evaluate(() => window.postMessage({ tema: 'claro' }, '*')); await espera(200);
   ok('con ?en=ondi: sin marca propia y con el tema de Ondi', emb.marca === 'none' && emb.tema === 'dark', JSON.stringify(emb));

@@ -2,6 +2,7 @@
 // listo, guardar (con cliente, peso menor a 5 MB, miniatura PNG de 320 × 200 y menos de 60 kB), volver a guardar encima,
 // cancelar, la lista, abrir, abrir al cargar, y que ignore mensajes que no son del padre o de otro origen.
 // Uso: node servidor/pruebas/herr/wifi/ondi-web.js
+const H = require('./donde.js');
 const { chromium } = require('playwright'); const fs = require('fs'), os = require('os'), path = require('path');
 const servir = require('./servir.js');
 const R = []; const ok = (n, c, d = '') => { R.push(!!c); console.log((c ? 'PASA ' : 'FALLA') + ' ' + n + (d ? ' · ' + d : '')); };
@@ -9,10 +10,10 @@ const espera = ms => new Promise(r => setTimeout(r, ms));
 const SAL = process.argv[2] || path.join(os.tmpdir(), 'ondi-wifi-ondi-web'); fs.mkdirSync(SAL, { recursive: true });
 (async () => {
   const web = await servir(8131); const b = await chromium.launch(); const errs = [];
-  const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } }); const p = await ctx.newPage();
+  const ctx = await b.newContext({ locale: 'es-UY', viewport: { width: 1440, height: 900 } }); const p = await ctx.newPage();
   p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/ERR_CONNECTION_REFUSED|Failed to load resource/.test(m.text())) errs.push(m.text()); });
-  const PADRE = 'http://127.0.0.1:8131/servidor/pruebas/herr/wifi/padre-falso.html';
-  await p.goto(PADRE); let fr = () => p.frame({ url: /\/ondi\/herr\/wifi\// });
+  const PADRE = 'http://127.0.0.1:8131/servidor/pruebas/herr/wifi/padre-falso.html?herr=' + H;
+  await p.goto(PADRE); let fr = () => p.frame({ url: new RegExp('/ondi/' + H + '/wifi/') });
   await p.waitForFunction(() => window.__log.some(m => m.ondi === 'listo'), null, { timeout: 15000 });
   ok('al cargar avisa {ondi:"listo", tipo:"wifi"} al padre', await p.evaluate(() => window.__log[0].ondi === 'listo' && window.__log[0].tipo === 'wifi'));
   await fr().waitForFunction(() => window.OW && OW.E.p);

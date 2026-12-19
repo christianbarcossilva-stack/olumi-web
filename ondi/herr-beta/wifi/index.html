@@ -66,12 +66,14 @@
   <symbol id="i-guia" viewBox="0 0 24 24"><circle cx="5.5" cy="18" r="2"/><circle cx="18.5" cy="6" r="2"/><path d="M7.5 18h6a3 3 0 0 0 0-6h-3a3 3 0 0 1 0-6h6"/></symbol>
   <symbol id="i-ok" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
   <symbol id="i-rect" viewBox="0 0 24 24"><path d="M4.5 6.5h15v11h-15z" stroke-width="2.6"/></symbol>
+  <symbol id="i-equipos" viewBox="0 0 24 24"><path d="M3.5 6.5h12v8h-12zM1.5 17.5h16"/><path d="M17 9.5h4.5v10H17z"/><path d="M19 17.5h.5"/></symbol>
+  <symbol id="i-idioma" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.3 3.6 5.1 3.6 8.5s-1.2 6.2-3.6 8.5c-2.4-2.3-3.6-5.1-3.6-8.5s1.2-6.2 3.6-8.5z"/></symbol>
   <symbol id="i-piso" viewBox="0 0 24 24"><path d="M12 4l8.5 4.5L12 13 3.5 8.5z"/><path d="M3.5 13L12 17.5l8.5-4.5"/></symbol>
 </svg>
 
 <div class="app" id="app">
   <header class="barra" id="barra">
-    <a class="marca" href="./" aria-label="Ondi Wifi"><img src="icono.svg" alt=""><b>Ondi <span>Wifi</span></b></a>
+    <a class="marca" href="./" aria-label="Ondi Wifi" data-noi18n><img src="icono.svg" alt=""><b>Ondi <span>Wifi</span></b></a>
     <span class="div"></span>
     <button class="proy" id="proyBtn" aria-haspopup="menu" aria-expanded="false" title="Proyecto"><span id="proyNom">Proyecto</span><svg class="i"><use href="#i-abajo"/></svg></button>
     <span class="guardado ocultable" id="guardado"></span>
@@ -90,7 +92,7 @@
     </div>
       <label class="selv" title="Qué mapa mostrar"><select id="vistaSel" aria-label="Mapa">
         <option value="senal">Señal</option><option value="segunda">Segunda señal</option><option value="snr">Relación señal/ruido</option>
-        <option value="inter" title="APs en el mismo canal que se oyen entre sí">Interferencia</option><option value="ap">AP que atiende</option><option value="vel">Velocidad esperada</option><option value="cumple">Cumple lo que pide</option>
+        <option value="inter" title="APs en el mismo canal que se oyen entre sí">Interferencia</option><option value="ap">AP que atiende</option><option value="vel">Velocidad esperada</option><option value="cumple">Cumple lo que pide</option><option value="cap" title="Cuánto del aire de cada canal usan los equipos de las zonas">Uso del aire (capacidad)</option>
       </select></label>
     <span class="flex solo-pc"></span>
     <a class="btn bajar-app" id="bajarApp" href="../../wifi/#bajar" target="_blank" rel="noopener" hidden title="Bajá Ondi Wifi para Windows o Mac: anda sin internet, con los mismos proyectos"><svg class="i"><use href="#i-bajar"/></svg><span>Usala sin internet</span></a>
@@ -150,6 +152,7 @@
 <input type="file" id="archPlano" accept="image/*,application/pdf,.pdf" hidden>
 <input type="file" id="archProy" accept=".ondiwifi,.json,application/json" hidden>
 
+<script src="../../../idiomas.js?v=3" data-app="ondi" data-dic="i18n/" data-v="1" data-langs="es,en,pt"></script>
 <script src="../puente.js"></script>
 <script src="../../../tema.js"></script>
 <script src="../../../sonido.js"></script>
@@ -158,6 +161,7 @@
 <script src="proyectos.js"></script>
 <script src="medir.js"></script>
 <script src="lienzo.js"></script>
+<script src="paredes-auto.js"></script>
 <script src="../comun/informe.js?v=2"></script>
 <script src="ondi.js"></script>
 <script src="informe.js"></script>
