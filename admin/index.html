@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Administración · Unity Tech</title>
+<!-- Panel de administración de Unity Tech (19/12/2026). Interno: solo administradores de plataforma (is_platform_admin) con la sesión de la base propia,
+     la misma de Olumi y Ondi. Sin esa sesión no se pide ningún dato. Lo arma admin.js; los datos salen de las funciones admin_* de la base. -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#131416">
+<link rel="icon" href="/inicio/marca.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/inicio/icono-180.png">
+<link rel="preload" href="/letras/funnel-display.woff2?v=1" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/admin/admin.css?v=1">
+<script>try { var t = localStorage.getItem('admin.tema'); if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t; } catch (e) {}</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="ut" viewBox="0 0 64 64"><path d="M59.82 47.57L34.57 55.07L32 62Z" fill="#404040" style="fill:color-mix(in srgb,var(--ut-a,#cccccc) 21%,var(--ut-b,#1a1a1a))"/><path d="M5.77 49.23L34.57 55.07L32 62Z" fill="#3c3c3c" style="fill:color-mix(in srgb,var(--ut-a,#cccccc) 19%,var(--ut-b,#1a1a1a))"/><path d="M50.78 25.88L59.82 47.57L58.23 14.77Z" fill="#202020" style="fill:color-mix(in srgb,var(--ut-a,#cccccc) 4%,var(--ut-b,#1a1a1a))"/><path d="M50.78 25.88L32 2L58.23 14.77Z" fill="#E8813A"/><path d="M17.37 26.9L5.77 49.23L4.18 16.43Z" fill="#c5c5c5" style="fill:color-mix(in srgb,var(--ut-a,#cccccc) 96%,var(--ut-b,#1a1a1a))"/><path d="M17.37 26.9L32 2L4.18 16.43Z" fill="#cccccc" style="fill:color-mix(in srgb,var(--ut-a,#cccccc) 100%,var(--ut-b,#1a1a1a))"/><path d="M50.78 25.88L59.82 47.57L34.57 55.07Z" fill="#353535" style="fill:color-mix(in srgb,var(--ut-a,#cccccc) 15%,var(--ut-b,#1a1a1a))"/><path d="M17.37 26.9L5.77 49.23L34.57 55.07Z" fill="#727272" style="fill:color-mix(in srgb,var(--ut-a,#cccccc) 50%,var(--ut-b,#1a1a1a))"/><path d="M50.78 25.88L17.37 26.9L32 2Z" fill="#696969" style="fill:color-mix(in srgb,var(--ut-a,#cccccc) 44%,var(--ut-b,#1a1a1a))"/><path d="M50.78 25.88L17.37 26.9L34.57 55.07Z" fill="#353535" style="fill:color-mix(in srgb,var(--ut-a,#cccccc) 16%,var(--ut-b,#1a1a1a))"/><path d="M50.78 25.88L17.37 26.9M50.78 25.88L32 2M50.78 25.88L59.82 47.57M50.78 25.88L58.23 14.77M50.78 25.88L34.57 55.07M17.37 26.9L32 2M17.37 26.9L5.77 49.23M17.37 26.9L34.57 55.07M17.37 26.9L4.18 16.43M32 2L58.23 14.77M32 2L4.18 16.43M5.77 49.23L34.57 55.07M5.77 49.23L4.18 16.43M5.77 49.23L32 62M59.82 47.57L58.23 14.77M59.82 47.57L34.57 55.07M59.82 47.57L32 62M34.57 55.07L32 62" fill="none" stroke="rgba(255,255,255,.35)" style="stroke:var(--ut-l,rgba(255,255,255,.35))" stroke-width=".45" stroke-linejoin="round" stroke-linecap="round"/></symbol></svg>
+<div id="raiz"><div class="puerta"><p class="vivo"><i></i>Cargando…</p></div></div>
+<div class="velo" id="velo"></div>
+<aside class="ficha" id="ficha" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="ficha-t"></aside>
+<div class="cmd-fondo" id="cmd"><div class="cmd" role="dialog" aria-label="Buscar en el panel"><label><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="cmd-q" placeholder="Buscar empresas, secciones y acciones…" autocomplete="off" spellcheck="false" aria-controls="cmd-l" aria-label="Buscar"><kbd>Esc</kbd></label><ul id="cmd-l" role="listbox"></ul></div></div>
+<div class="aviso-t" id="aviso" role="status" aria-live="polite"></div>
+<script src="/olumi/app/config.js"></script>
+<script src="/olumi/app/vendor/supabase.js"></script>
+<script src="/tema.js?v=2"></script>
+<script src="/seguridad.js?v=1"></script>
+<script src="/admin/admin.js?v=1"></script>
+</body>
+</html>
