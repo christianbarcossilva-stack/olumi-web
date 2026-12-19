@@ -1,0 +1,84 @@
+#!/bin/bash
+# ut admin-equipo · qué equipos pueden abrir el panel de administración (unitytech.uy/admin/). Sin estar en esta lista, el panel da 404.
+#   ut admin-equipo nuevo [nombre]   un enlace de un solo uso (vence en 10 minutos): abrilo en la Mac o el iPhone y ese equipo queda habilitado 90 días
+#   ut admin-equipo lista            los equipos habilitados (nombre, desde cuándo, hasta cuándo, desde qué IP se habilitó)
+#   ut admin-equipo borrar <n|todos> saca un equipo (o todos): desde ese momento, en ese equipo el panel da 404
+# El equipo guarda una cookie con 256 bits al azar que solo existe en este servidor (comun/config/admin-equipos, solo root) y en ese equipo.
+# Adentro del panel siguen pidiendo la cuenta de administrador y el código del teléfono, y cada entrada avisa por correo.
+set -euo pipefail
+RAIZ=${UT_RAIZ:-/srv/unitytech}; L=$RAIZ/comun/config/admin-equipos; N=$RAIZ/comun/nginx/admin; DOM=${UT_DOMINIO:-unitytech.uy}
+DIAS=90; SEG=${UT_SEGUNDOS:-600}   # el enlace vence a los 10 minutos (las pruebas lo acortan)
+mkdir -p "$RAIZ/comun/config" "$N"; chmod 700 "$N"; touch "$L"; chmod 600 "$L"
+recargar() { if [ -n "${UT_RECARGAR:-}" ]; then eval "$UT_RECARGAR"; else nginx -t >/dev/null 2>&1 && systemctl reload nginx; fi; }
+# arma la lista que lee nginx: una línea por equipo vigente (estado|token|nombre|desde|hasta|ip|equipo)
+armar() { local t ahora; ahora=$(date +%s); t=$(mktemp "$N/.equipos.XXXX")
+  echo "# La arma «ut admin-equipo». No se edita a mano." > "$t"
+  awk -F'|' -v a="$ahora" '$5 > a && $2 ~ /^[0-9a-f]{64}$/ { printf "if ($cookie_ut_equipo = \"%s\") { set $ut_admin 1; }\n", $2 }' "$L" >> "$t"
+  chmod 600 "$t"; mv "$t" "$N/equipos.conf"; }
+# saca lo vencido y los enlaces que nadie abrió a tiempo
+vencer() { local ahora t; ahora=$(date +%s); t=$(mktemp)
+  awk -F'|' -v a="$ahora" -v m=$((SEG + 60)) '$5 > a && !($1 == "pendiente" && $4 + m < a)' "$L" > "$t"; cat "$t" > "$L"; rm -f "$t"
+  for f in "$N"/alta-*.conf; do [ -f "$f" ] && [ -n "$(find "$f" -mmin +$((SEG / 60 + 1)))" ] && rm -f "$f" "${f%.conf}.log"; done; armar; }
+fecha() { date -d "@$1" '+%d/%m/%Y %H:%M'; }
+
+case "${1:-lista}" in
+  nuevo)
+    nom=$(printf '%s' "${2:-Equipo nuevo}" | tr -cd '[:alnum:] áéíóúñÁÉÍÓÚÑ._-' | cut -c1-40); [ -n "$nom" ] || nom="Equipo nuevo"
+    tok=$(openssl rand -hex 32); cod=$(openssl rand -hex 16); ahora=$(date +%s)
+    vencer
+    echo "pendiente|$tok|$nom|$ahora|$((ahora + DIAS * 86400))||" >> "$L"; armar
+    # una vez por día se sacan los vencidos (además de cada vez que se usa este comando)
+    [ -z "${UT_RECARGAR:-}" ] && [ -d /etc/cron.d ] && [ ! -f /etc/cron.d/ut-admin-equipo ] && echo "23 4 * * * root $RAIZ/comun/bin/ut-admin-equipo vencer >/dev/null 2>&1" > /etc/cron.d/ut-admin-equipo || true
+    # el enlace: deja la cookie y lleva al panel. La página no tiene scripts (la cookie no la puede leer nadie desde la página).
+    cat > "$N/alta-$cod.conf" <<C
+location = /admin/alta/$cod {
+  access_log $N/alta-$cod.log;
+  default_type "text/html; charset=utf-8";
+  add_header Set-Cookie "ut_equipo=$tok; Path=/admin/; Max-Age=$((DIAS * 86400)); HttpOnly; Secure; SameSite=Strict" always;
+  add_header Cache-Control "no-store" always;
+  add_header Referrer-Policy no-referrer always;
+  add_header X-Robots-Tag "noindex, nofollow" always;
+  add_header Content-Security-Policy "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'" always;
+  return 200 '<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="2;url=/admin/"><title>Equipo habilitado</title><body style="font:16px/1.5 -apple-system,system-ui,sans-serif;background:#131416;color:#F6F2EB;display:grid;place-items:center;min-height:90vh;margin:0;padding:24px"><div><h1 style="font-weight:600;font-size:22px;margin:0 0 8px">Este equipo quedó habilitado</h1><p style="margin:0 0 16px;color:#A7A29A">Por $DIAS días. Ahora entrá con tu cuenta y el código del teléfono.</p><a href="/admin/" style="color:#E8813A">Ir al panel</a></div>';
+}
+C
+    chmod 600 "$N/alta-$cod.conf"; : > "$N/alta-$cod.log"; chmod 600 "$N/alta-$cod.log"
+    recargar || { rm -f "$N/alta-$cod.conf" "$N/alta-$cod.log"; sed -i "/|$tok|/d" "$L"; armar; recargar || true; echo "nginx no aceptó el enlace; no cambié nada."; exit 1; }
+    # quien mira que se use una sola vez y que venza a los 10 minutos (aparte: aunque se corte la consola, sigue)
+    if [ -z "${UT_SIN_VIGILAR:-}" ]; then
+      if command -v systemd-run >/dev/null 2>&1; then systemd-run --quiet --collect --unit "ut-admin-alta-${cod:0:8}" "$RAIZ/comun/bin/ut-admin-equipo" vigilar "$cod" "$tok"
+      else nohup setsid "$0" vigilar "$cod" "$tok" >/dev/null 2>&1 & fi
+    fi
+    U="https://$DOM/admin/alta/$cod"
+    echo "Abrí este enlace en el equipo que querés habilitar (sirve UNA vez y vence a las $(date -d "@$((ahora + SEG))" '+%H:%M')):"; echo; echo "  $U"; echo
+    command -v qrencode >/dev/null 2>&1 && { echo "O escaneá este código con la cámara del iPhone:"; qrencode -t ansiutf8 -m 1 "$U"; }
+    echo "Se va a llamar «$nom». Para verlos: ut admin-equipo lista · para sacar uno: ut admin-equipo borrar <número>"
+    [ -n "${UT_SIN_VIGILAR:-}" ] && exit 0
+    echo "Esperando que lo abras… (podés cerrar esto: el enlace igual vence solo)"
+    for _ in $(seq 1 $((SEG / 2 + 2))); do sleep 2
+      if grep -q "|$tok|" "$L" && grep -q "^activo|$tok|" "$L"; then echo "Listo: «$nom» quedó habilitado hasta el $(fecha $((ahora + DIAS * 86400)))."; exit 0; fi
+      grep -q "|$tok|" "$L" || { echo "El enlace venció sin usarse. Pedí otro con: ut admin-equipo nuevo"; exit 1; }
+    done;;
+  vigilar)   # (lo llama «nuevo»): apenas el enlace se abre, lo apaga; si nadie lo abre en 10 minutos, lo borra
+    cod=${2:?}; tok=${3:?}; f="$N/alta-$cod.conf"; lg="$N/alta-$cod.log"
+    for _ in $(seq 1 $((SEG * 2))); do
+      if [ -s "$lg" ] && grep -q '" 200 ' "$lg"; then
+        l=$(grep -m1 '" 200 ' "$lg"); ip=${l%% *}; ua=$(printf '%s' "$l" | awk -F'"' '{print $6}' | tr -d '|' | cut -c1-160)
+        rm -f "$f"; recargar || true
+        t=$(mktemp); awk -F'|' -v k="$tok" -v ip="$ip" -v ua="$ua" 'BEGIN{OFS="|"} $2 == k { $1 = "activo"; $6 = ip; $7 = ua } { print }' "$L" > "$t"; cat "$t" > "$L"; rm -f "$t"
+        rm -f "$lg"; exit 0; fi
+      sleep 0.5; done
+    rm -f "$f" "$lg"; sed -i "/^pendiente|$tok|/d" "$L"; armar; recargar || true;;
+  lista) vencer; n=0
+    if ! grep -q . "$L"; then echo "Ningún equipo habilitado: el panel da 404 en todos. Para habilitar uno: ut admin-equipo nuevo \"Mac de …\""; exit 0; fi
+    while IFS='|' read -r est _ nom desde hasta ip ua; do n=$((n+1))
+      printf '%2d. %-22s %s · desde %s · hasta %s%s\n' "$n" "$nom" "$([ "$est" = activo ] && echo habilitado || echo 'enlace sin abrir')" "$(fecha "$desde")" "$(fecha "$hasta")" "${ip:+ · se habilitó desde $ip}"
+      [ -n "$ua" ] && printf '    %s\n' "$ua"; done < "$L"; true;;
+  borrar) x=${2:?Decí cuál: ut admin-equipo borrar 2 (el número de la lista) o ut admin-equipo borrar todos}
+    if [ "$x" = todos ]; then : > "$L"; rm -f "$N"/alta-*.conf "$N"/alta-*.log
+    else [[ "$x" =~ ^[0-9]+$ ]] && [ "$x" -ge 1 ] && [ "$x" -le "$(grep -c . "$L")" ] || { echo "No hay un equipo $x. Mirá los números con: ut admin-equipo lista"; exit 1; }
+      nom=$(sed -n "${x}p" "$L" | cut -d'|' -f3); sed -i "${x}d" "$L"; fi
+    armar; recargar && echo "Listo: ${nom:+«$nom» ya no puede abrir el panel (da 404).}${nom:-ningún equipo puede abrir el panel (da 404 en todos).}" || { echo "No pude recargar nginx: correr comun/bin/ut-nginx"; exit 1; };;
+  vencer) vencer; recargar || true;;
+  *) sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//';;
+esac

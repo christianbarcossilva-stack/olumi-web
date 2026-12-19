@@ -38,6 +38,28 @@ location ^~ /letras/ { expires 1y; try_files $uri =404; }
 location ~ \.(js|mjs|css|json)$ { expires -1; if ($arg_v) { expires 30d; } try_files $uri =404; }
 # imágenes: una semana (se rehacen con el mismo nombre; más largo obligaría a cambiarles el nombre)
 location ~* \.(webp|avif|png|jpe?g|svg|ico|gif)$ { expires 7d; try_files $uri =404; }
+# Panel de administración (/admin/, 19/12): la página (HTML, JS y CSS) se sirve SOLO a un equipo enrolado con «ut admin-equipo nuevo».
+# Ese comando deja en el equipo una cookie ut_equipo (256 bits al azar, HttpOnly, Secure, SameSite=Strict, 90 días) y anota su valor en
+# comun/nginx/admin/equipo*.conf (solo root, nunca en el repositorio). Sin esa cookie: 404, igual que una dirección que no existe.
+# Adentro siguen la cuenta de administrador, la doble verificación y el aviso de cada entrada (master-1912.sql).
+set $ut_admin 0;
+include /srv/unitytech/comun/nginx/admin/equipo*.conf;
+include /srv/unitytech/comun/nginx/admin/alta*.conf;    # el enlace de un solo uso (10 minutos) mientras se enrola un equipo
+location = /admin { if ($ut_admin != 1) { return 404; } return 301 /admin/; }
+location ^~ /admin/ {
+  if ($ut_admin != 1) { return 404; }
+  location ~ /\. { return 404; }
+  sub_filter_once off; sub_filter '<script' '<script nonce="$request_id"';
+  # sus propias cabeceras (en nginx, poner una en un lugar deja sin las de arriba): CSP más cerrada que la del sitio, nada en caché, fuera de buscadores
+  add_header Content-Security-Policy "default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'self'; frame-ancestors 'none'; script-src 'nonce-$request_id' 'strict-dynamic'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' wss://$host; manifest-src 'none'; worker-src 'none'" always;
+  add_header Cache-Control "no-store" always;
+  add_header X-Robots-Tag "noindex, nofollow, noarchive" always;
+  add_header X-Content-Type-Options nosniff always;
+  add_header Referrer-Policy no-referrer always;
+  add_header Strict-Transport-Security "max-age=31536000" always;
+  add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
+  try_files $uri $uri/ =404;
+}
 location = /olumi/app { return 301 /olumi/app/; }
 location = /ondi/app { return 301 /ondi/app/; }
 location / { sub_filter_once off; sub_filter '<script' '<script nonce="$request_id"'; try_files $uri $uri/ =404; }

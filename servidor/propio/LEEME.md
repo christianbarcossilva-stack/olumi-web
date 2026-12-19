@@ -42,6 +42,7 @@ Adentro de cada producto, siempre lo mismo:
 | `ut vigia` | Mira cada 5 minutos que anden la web, las apps, las cuentas, los datos, las funciones, los servicios, el disco, el candado, los respaldos y las tareas de la base. Lo anota y, si se le carga un correo (`ut vigia avisar tu@correo.com`), avisa cuando algo falla 10 minutos seguidos, cuando vuelve y cada 6 horas mientras siga caído. `instalar` prende el reloj, `callar` apaga los correos, `historia` muestra lo último. Corre en este mismo servidor: si el servidor entero se apaga, no puede avisar. |
 | `ut respaldo-fuera` | La copia de los respaldos **fuera del servidor**: cifrada, a un depósito privado de GitHub (sale sola después del respaldo de cada noche). `preparar` la instala, `probar` baja la última y la abre, `llave` muestra la llave que abre los respaldos para que el dueño la guarde. |
 | `ut viejo` | Abre la conexión con el servidor viejo (HostGator) con su contraseña, una vez; dura 8 horas. |
+| `ut admin-equipo` | Qué equipos pueden abrir el panel de administración (`unitytech.uy/admin/`). `nuevo "Mac de …"` da un enlace de un solo uso que vence en 10 minutos: abierto en ese equipo, queda habilitado 90 días. `lista` los muestra y `borrar <n>` saca uno. En un equipo que no está en la lista, el panel da 404. |
 | `ut clave NOMBRE` | Carga una clave de las funciones sin mostrarla. `ut clave` dice cuáles faltan. `SMTP_PASS` prende también los correos de las cuentas. |
 
 ## Reglas para que escale
