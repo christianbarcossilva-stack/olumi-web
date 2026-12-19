@@ -1,0 +1,11 @@
+/* (18/12, vista previa) herramientas gratis de Ondi en «Lo que ya construimos»: Scanner, Cámaras y Wifi, con «Descargar gratis» para esta compu y «Ver más» */
+.herrs{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+.hcab{padding:24px 6px 0 2px}.hcab h3{font-size:24px;letter-spacing:-.02em;margin-bottom:8px}.hcab p{color:var(--mut);font-size:15px;line-height:1.5}
+.herr>img{width:44px;height:44px;margin-bottom:20px;border-radius:11px}
+.herr .hac{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:18px}
+.herr .btn{min-height:42px;padding:0 18px;font-size:14.5px;gap:8px}.herr .bz[hidden]{display:none}
+.herr .btn svg{width:17px;height:17px;margin:0;border-radius:0;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.herr .vm{font-size:14.5px;font-weight:600;text-decoration:none;color:var(--ink)}.herr .vm:not(.btn)::after{content:" ›"}.herr .vm:not(.btn):hover{text-decoration:underline;text-underline-offset:3px}
+.herr .mt{min-height:1.4em;margin-top:12px;font-size:13px;line-height:1.4;color:var(--dim)}.herr .mt a{color:var(--mut);text-underline-offset:3px}.herr .mt a::after{content:" ›"}
+@media (max-width:1100px){.herrs{grid-template-columns:repeat(3,minmax(0,1fr))}.hcab{grid-column:1/-1;padding:18px 2px 4px}}
+@media (max-width:860px){.herrs{grid-template-columns:minmax(0,1fr)}}
