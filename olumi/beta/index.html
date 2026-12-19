@@ -1347,7 +1347,7 @@ details.ao-vis .ao-h1 h3{display:none}
 .auto-wa>.hint{margin:0 0 4px}.auto-wa .pub-tg input:disabled+span{opacity:.6}
 @media (max-width:640px){.cob-b .actions .btn,.cam-b .actions .btn.pri,.ruta .actions .btn,.rt-conf .actions .btn{flex:1 1 100%;justify-content:center}.ruta-h .seg{width:100%}.ruta-h .seg button{flex:1}.cob-r .btn span{display:none}.cob-r .btn .ic{margin:0}}
 /* revisión 1.58: en celulares angostos los botones de arriba se achican un poco para que el título entre */
-@media (max-width:400px){html .top{gap:6px}html .top .tbi,html .top .bell,html .top #topNew{width:34px;height:34px;min-width:34px}html .top #topNew{font-size:20px}}
+@media (max-width:600px){html .top #topApps{display:none}} @media (max-width:400px){html .top{gap:6px}html .top .tbi,html .top .bell,html .top #topNew{width:34px;height:34px;min-width:34px}html .top #topNew{font-size:20px}}
 @media (max-width:640px){
   .tablewrap.tcw{overflow:visible}table.tcards{min-width:0}table.tcards thead{display:none}table.tcards,table.tcards tbody{display:block}
   table.tcards tr{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;row-gap:3px;align-items:center;padding:12px 14px;border-top:1px solid var(--line-2)}
@@ -1827,7 +1827,7 @@ var OLUMI_IDIOMAS=[['es','Español'],['en','English'],['pt','Português'],['fr',
 })();
 /* === fin 1.52i === */</script>
 <script src="../../tema.js?v=2"></script>
-<script src="../../seguridad.js?v=1"></script>
+<script src="../../seguridad.js?v=1"></script> <script src="../../apps.js?v=1"></script>
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
 <script>/* 1.53a */(function(){var W='https://unitytech.uy/olumi/app/',f='';
@@ -3636,12 +3636,27 @@ const TKF=()=>[{k:'titulo',l:'Qué pasa o qué pide',w:'full',ph:'Ej.: Cámara d
   {k:'responsable',l:'Responsable',t:'person'},
   {k:'descripcion',l:'Detalle',t:'rich',w:'full',ph:'Qué hay que hacer, qué se vio, fotos o capturas, opciones a cotizar…'},
   {k:'mensaje',l:'Mensaje original de WhatsApp',t:'textarea',w:'full'}];
+/* Sincronía (19/12): el ticket que abrió Ondi (solo a la hora de caído, o con el botón de la alerta). Equipos con su IP y su hora, «Ver en la maqueta»
+   (abre Ondi parado en ese equipo, en la misma empresa y sin volver a entrar) y, cuando volvió todo, la propuesta de cerrarlo: lo cierra una persona. */
+let TKNUM=null;
+async function tkNumero(){const l=nextCode('tickets','T');if(mode!=='live'||!SB||!ORG||TKNUM===false)return l;   // número sin repetir desde la base (sincro-1912.sql); si falta, el de siempre
+  try{const r=await Promise.race([SB.rpc('ut_ticket_numero',{o:ORG}),new Promise(z=>setTimeout(()=>z({error:{message:'tardó'}}),4000))]);if(!r.error&&r.data)return r.data;
+    if(r.error&&/PGRST202|42883|Could not find|does not exist/.test((r.error.code||'')+' '+(r.error.message||'')))TKNUM=false}catch(e){}return l}
+const tkHm=d=>d?new Date(d).toLocaleTimeString('es-UY',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'}):'';
+const tkDur=m=>m==null?'':m<120?`${m} min`:`${Math.floor(m/60)} h ${String(m%60).padStart(2,'0')} min`;
+function tkOndiHtml(t){const o=t.ondi||{},E=Array.isArray(o.equipos)?o.equipos:[],canal=/\/beta\//.test(location.pathname)?'beta':'app';
+  const url=e=>`../../ondi/${canal}/?org=${encodeURIComponent(o.org||ORG||'')}&cliente=${encodeURIComponent(e.site||o.site||'')}&equipo=${encodeURIComponent(e.uid||'')}`;
+  const fila=e=>`<div class="item"><span class="grow"><b>${esc(e.nombre||'Equipo')}</b>${e.ip?` · <span class="code">${esc(e.ip)}</span>`:''}<br><span class="muted">${e.volvio?`Volvió ${tkHm(e.volvio)} · estuvo caído ${tkDur(e.min)}`:`Caído desde las ${tkHm(e.desde)}`}</span></span>${e.uid?`<a class="btn sm" style="text-decoration:none;flex:none" href="${esc(url(e))}" target="_blank" rel="noopener">${ic('mapa','in')}Ver en la maqueta</a>`:''}</div>`;
+  const prop=o.proponerCierre&&tkOpen(t)&&!readonly?`<div class="note"><b>Volvió todo a andar solo.</b> Ondi propone cerrar el ticket; lo cerrás vos.<div class="actions" style="margin-top:8px"><button class="btn pri" data-act="tkondi:cerrar">Cerrar ticket</button><button class="btn" data-act="tkondi:dejar">Dejar abierto</button></div></div>`:'';
+  const tit=o.tipo==='corte'?'Corte general':o.tipo==='tope'?'Caídas juntas':'Equipo caído';
+  return`<section class="rel"><h3>Desde Ondi · ${tit} ${o.auto?'<span class="tag t-acc">Abierto solo</span>':''}</h3>${prop}${E.map(fila).join('')||'<p class="muted" style="margin:0">Sin equipos.</p>'}</section>`}
 function sheetTk(id,p){
   const t=id?{...D.tickets[id]}:{tipo:'consulta',estado:'nuevo',origen:'WhatsApp',responsable:ME||'',clienteId:p.cli||'',proyectoId:p.pry||'',...(p.draft||{})};
   const pr=tkPrio(t);
   let body=webContactHtml(t,id)+`<div class="contact">${prChip(pr)}<span>${PRN[pr]}</span>${aboTag(t.clienteId)}${id?`<span class="muted">· abierto ${ago(t.creado)}</span>`:''}</div>
     <div class="grid">${TKF().map(f=>fldv(f,t)).join('')}${!id?fld({k:'nuevoCli',l:'…o cliente nuevo',ph:'Nombre'},p.newCli?.nombre||'')+fld({k:'nuevoTel',l:'Teléfono del cliente nuevo',t:'tel'},p.newCli?.telefono||''):''}</div><p class="err" id="shErr" hidden></p>`;
   body+=tkContactoHtml(t,id);
+  if(id&&t.ondi)body+=tkOndiHtml(t);
   if(id)body+=tkiSection(id)+adjSection('tickets',id,'tkadj');
   if(id){
     const jobs=arr('trabajos').filter(j=>j.ticketId===id).sort((a,b)=>((a.fecha||'')+(a.hora||'')).localeCompare((b.fecha||'')+(b.hora||'')));
@@ -3669,7 +3684,7 @@ async function saveTk(){
   if(!v.titulo){err.textContent='Escribí qué pasa o qué pide el cliente.';err.hidden=false;$('#f_titulo').focus();return}
   const nc=($('#f_nuevoCli')?.value||'').trim();
   if(nc){const cid=uid();await put('clientes',cid,{nombre:nc,telefono:($('#f_nuevoTel')?.value||'').trim(),creado:Date.now()});v.clienteId=cid}
-  const base=SH.id?{...D.tickets[SH.id]}:{creado:Date.now(),numero:nextCode('tickets','T'),...(SH.preset?.draft||{})};
+  const base=SH.id?{...D.tickets[SH.id]}:{creado:Date.now(),numero:await tkNumero(),...(SH.preset?.draft||{})};
   const t={...base,...v,actualizado:Date.now()};
   if(!tkOpen(t)&&!t.resueltoEn)t.resueltoEn=Date.now();
   if(tkOpen(t))t.resueltoEn=0;
@@ -6165,7 +6180,7 @@ new MutationObserver(()=>{if(!EC.raf)EC.raf=requestAnimationFrame(ecPinta)}).obs
    «Un botón de ayuda en el panel, en algún lado escondido.» */
 const AY={ver:'1.54a',bv:null};
 /* --- solo lectura: sin botones de crear (el servidor igual no deja guardar) --- */
-{const r1=render;render=function(){document.body.classList.toggle('ro',!!readonly&&!PORTAL());const r=r1.apply(this,arguments);try{ayTop();altaPend();bvQuiza()}catch(e){}return r}}
+{const r1=render;render=function(){document.body.classList.toggle('ro',!!readonly&&!PORTAL());const r=r1.apply(this,arguments);try{ayTop();utAppsTop();altaPend();bvQuiza()}catch(e){}return r}}
 
 /* --- tramo 1: al crear la empresa --- */
 const AL_TEC=[['1','Solo yo'],['2-5','De 2 a 5'],['6-15','De 6 a 15'],['16+','Más de 15']];
@@ -6255,6 +6270,10 @@ const AY_P=[
   {t:'Pagar el plan',r:'boss',p:['Desde la compu o el navegador del teléfono (en la app del iPhone no se paga).','Plan → completá los datos de la factura → «Pagar mensual» o «Pagar anual».','Mercado Pago cobra solo cada mes o cada año.'],ir:()=>go('plan')},
   {t:'Me olvidé la contraseña',r:'',p:['Salí de la cuenta (Ajustes → Salir).','En la entrada, «Olvidé mi contraseña»: te llega un correo para poner una nueva.'],ir:null}];
 const ayVe=x=>!x.r||(x.r==='boss'?isBoss():viewOk(x.r.slice(2)));
+/* «Tus apps» (Sincronía, 19/12; /apps.js, común con Ondi): arriba, antes de la ayuda. No para el cliente ni en el portal. */
+function utAppsTop(){const h=document.querySelector('header.top'),b=document.getElementById('topApps'),si=!!window.UTapps&&mode==='live'&&!!ORG&&!PORTAL()&&!['cliente','pendiente'].includes(ROLE);
+  const mb=h&&h.querySelector('.mbrand');if(mb&&si&&!mb.hasAttribute('data-utapps')){UTapps.enlazar(mb);mb.classList.add('uta-l')}else if(mb&&!si&&mb.hasAttribute('data-utapps')){['data-utapps','role','tabindex','aria-haspopup','aria-expanded','aria-label'].forEach(k=>mb.removeAttribute(k));mb.classList.remove('uta-l')}   // en el teléfono no entra un botón más arriba: el logo abre el menú
+  if(!h||!si){if(b)b.remove();return}if(b)return;h.insertAdjacentHTML('beforeend',UTapps.boton('bell'));const n=h.lastElementChild;n.id='topApps';h.insertBefore(n,document.getElementById('topHelp')||document.getElementById('topBell')||document.getElementById('topNew'))}
 function ayTop(){const h=document.querySelector('header.top');if(!h||document.getElementById('topHelp'))return;const b=document.createElement('button');b.className='bell help';b.id='topHelp';b.type='button';b.setAttribute('aria-label','Ayuda');b.title='Ayuda';b.innerHTML=ic('ayuda');b.addEventListener('click',ayAbre);h.insertBefore(b,document.getElementById('topBell')||document.getElementById('topNew'))}
 function ayLista(q){const n=s=>qn(s);const L=AY_P.filter(ayVe).filter(x=>!q||n(x.t+' '+(typeof x.p==='function'?x.p():x.p).join(' ')).includes(n(q)));
   return L.length?L.map((x,i)=>`<details class="ay-i"><summary>${esc(x.t)}</summary><ol>${(typeof x.p==='function'?x.p():x.p).map(s=>`<li>${esc(s)}</li>`).join('')}</ol>${x.ir?`<button type="button" class="btn sm" data-ay="ir:${AY_P.indexOf(x)}">Llevame</button>`:''}</details>`).join(''):`<p class="muted ay-0">No encontré eso. Escribinos abajo y te contestamos.</p>`}
@@ -12382,6 +12401,8 @@ async function entAct(k,el,arg){
     case'ent2rel':{if(!e)return true;const c=e.contacto||{};openSheet('rel',null,{cli:e.clienteId||''});const t=$('#f_titulo');if(t)t.value=e.titulo||'';const ct=$('#f_contacto');if(ct)ct.value=[c.nombre,c.telefono].filter(Boolean).join(' · ');const d=$('#f_direccion');if(d&&c.empresa)d.value=c.empresa;SH.dirty=true;return true}
     case'ent2pres':{if(!e)return true;let cid=e.clienteId;if(!cid){cid=await registrarContacto(e.contacto||{});await patch('entradas',SH.id,{clienteId:cid})}
       openSheet('pres',null,{copy:quoteDraft({clienteId:cid,lineas:[],notas:e.titulo||''})});SH.dirty=true;return true}
+    case'tkondi':{const t=SH&&SH.type==='tk'&&SH.id?D.tickets[SH.id]:null;if(!t||readonly)return true;const o={...(t.ondi||{}),proponerCierre:false};
+      if(arg==='cerrar'){await patch('tickets',SH.id,{estado:'resuelto',resueltoEn:Date.now(),actualizado:Date.now(),ondi:{...o,cerradoPor:ME||''}});toast(`Ticket ${t.numero||''} cerrado`)}else{await patch('tickets',SH.id,{ondi:o,actualizado:Date.now()});toast('Queda abierto')}openSheet('tk',SH.id);return true}
     case'tkreg':{const t=SH&&SH.type==='tk'&&SH.id?D.tickets[SH.id]:null;if(!t)return true;const cid=await registrarContacto(tkContacto(t)||{});await patch('tickets',SH.id,{clienteId:cid});if(t.entradaId&&D.entradas[t.entradaId])await patch('entradas',t.entradaId,{clienteId:cid});openSheet('tk',SH.id);return true}
     case'tk2pres':{const t=SH&&SH.type==='tk'&&SH.id?D.tickets[SH.id]:null;if(!t)return true;let cid=t.clienteId;if(!cid){const c=tkContacto(t);if(!c){toast('Cargá el cliente o el contacto primero.');return true}cid=await registrarContacto(c);await patch('tickets',SH.id,{clienteId:cid})}
       openSheet('pres',null,{copy:quoteDraft({clienteId:cid,lineas:[{desc:`${TKTK[t.tipo]||'Servicio'}: ${t.titulo||''}`,cant:1,unidad:'global',precio:0}],notas:''})});SH.dirty=true;return true}
@@ -13286,7 +13307,7 @@ const SB=(window.supabase&&CFGX.supabaseUrl&&CFGX.supabaseAnonKey&&!/TU-PROYECTO
 let ORG=null, ROLE=null, ORGINFO=null, MEMBERS={}, MEMS=[];
 /* 1.66 · seguridad de la cuenta (/seguridad.js, común con Ondi): cierre por inactividad con «¿Seguís ahí?», equipos con la sesión abierta,
    aviso de ingreso desde un equipo nuevo y códigos de rescate. El tope lo elige la empresa en Ajustes → Seguridad (8 horas si no eligió). */
-if(window.UTseg&&SB)UTseg.usar({sb:SB,app:'Olumi',clases:{fondo:'mfa-obl',caja:'mfa-obl-c',pri:'btn pri',sec:'btn',chico:'btn',peligro:'btn ghost danger',campo:'fld'},toast:m=>toast(m),
+if(window.UTapps&&SB)UTapps.usar({sb:SB,app:'olumi',org:()=>ORG,empresa:()=>(ORGINFO&&ORGINFO.name)||'',staff:()=>!!ORG&&!PORTAL()&&!['cliente','pendiente'].includes(ROLE)}); if(window.UTseg&&SB)UTseg.usar({sb:SB,app:'Olumi',clases:{fondo:'mfa-obl',caja:'mfa-obl-c',pri:'btn pri',sec:'btn',chico:'btn',peligro:'btn ghost danger',campo:'fld'},toast:m=>toast(m),
   pintar:()=>{mfaPinta();const e=document.getElementById('utsSes');if(e)e.innerHTML=UTseg.sesionesHtml()},
   irSeguridad:()=>{if(PORTAL())return;VIEW='ajustes';lsSet('crm.view',VIEW);AJTAB='aj-seguridad';sr();setTimeout(()=>{const t=document.getElementById('aj-seguridad');if(t)window.scrollTo({top:t.getBoundingClientRect().top+scrollY-70,behavior:'smooth'})},120)}});
 function segIniciar(){if(!window.UTseg||mode!=='live')return;UTseg.inactividad({app:'olumi',minutos:()=>CFG.inactividad,cerrar:async msg=>{const g=sesionGuardada();await sesionFin(msg);   // sin señal la librería no borra la sesión del equipo: se borra igual (si sigue siendo la misma)
