@@ -22,6 +22,7 @@ m = re.search(r"const MOTOR = '\.\./\.\./motor/beta/\?app=ondi&v=(\d+)'", s)
 if not m: sys.exit('No encontré la ruta del motor')
 s = s.replace(m.group(0), "const MOTOR = '../../motor/?app=ondi&v=" + m.group(1) + "'")
 rep('</body>', "<script>if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});</script>\n</body>")
+s = s.replace('../herr-beta/', '../herr/')   # 18/12: la beta usa las herramientas en prueba (ondi/herr-beta/); la oficial, las de ondi/herr/
 if '/beta/' in s.replace('../../olumi/beta/', ''): sys.exit('Quedó una ruta a una beta')
 (R / 'app/index.html').write_text(s, encoding='utf8')
 for f in ('red.js', 'elegir.js', 'nativo.js'): shutil.copyfile(R / 'beta' / f, R / 'app' / f)   # nativo.js: el puente con el widget del iPhone (16/12); en el navegador no hace nada

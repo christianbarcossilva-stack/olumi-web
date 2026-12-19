@@ -1851,9 +1851,9 @@ function herrView() { if (S.htab === 'calor') S.htab = 'wifi';   // el mapa de c
   const t = HTABS.some(x => x[0] === S.htab) ? S.htab : (S.htab = 'escaneo'), P = HPROD[t];
   const cab = `<h1 class="hsr">Herramientas</h1>`;   // arriba ya dice «Herramientas» y las herramientas necesitan el alto
   const tabs = `<div class="htabs" role="group" aria-label="Herramienta">${HTABS.map(([k, n, i]) => `<button data-htab="${k}" aria-pressed="${t === k}">${i}<span>${n}</span></button>`).join('')}</div>`;
-  return `<div class="wrap wide">${cab}${tabs}<section class="hprod"><img src="../herr/${t}/icono.svg" alt="" width="44" height="44"><div class="hprod-t"><h2>${P.n}</h2><p>${P.d}</p></div>
-    <div class="hprod-b"><a class="btn hprod-baj" href="${P.baj || '../' + t + '/'}" target="_blank" rel="noopener">${IC.bajar}<span>Usala sin internet</span></a><a class="btn ico" href="../herr/${t}/" target="_blank" rel="noopener" title="Abrir en una pestaña aparte" aria-label="Abrir en una pestaña aparte">${IC.afuera}</a></div></section>
-    <iframe id="hfr" data-h="${t}" src="../herr/${t}/?en=ondi&amp;tema=${temaOscuro() ? 'oscuro' : 'claro'}" title="${P.n}" allow="fullscreen; clipboard-write"></iframe></div>`; }
+  return `<div class="wrap wide">${cab}${tabs}<section class="hprod"><img src="../herr-beta/${t}/icono.svg" alt="" width="44" height="44"><div class="hprod-t"><h2>${P.n}</h2><p>${P.d}</p></div>
+    <div class="hprod-b"><a class="btn hprod-baj" href="${P.baj || '../' + t + '/'}" target="_blank" rel="noopener">${IC.bajar}<span>Usala sin internet</span></a><a class="btn ico" href="../herr-beta/${t}/" target="_blank" rel="noopener" title="Abrir en una pestaña aparte" aria-label="Abrir en una pestaña aparte">${IC.afuera}</a></div></section>
+    <iframe id="hfr" data-h="${t}" src="../herr-beta/${t}/?en=ondi&amp;tema=${temaOscuro() ? 'oscuro' : 'claro'}" title="${P.n}" allow="fullscreen; clipboard-write"></iframe></div>`; }
 function mountHerr() { if (!$('#hfr')) return; $('#main').classList.add('mherr'); herrAlto(); herrTema(); herrMensajes(); }
 // Herramientas adentro de Ondi (13/12): guardan y abren sus proyectos en la cuenta (ondi_estudios, con el cliente) y el escaneo suma
 // equipos al cliente. Las herramientas no tocan la base: piden por postMessage y Ondi contesta (ver ondi/herr/*/: {ondi:'…'}).
