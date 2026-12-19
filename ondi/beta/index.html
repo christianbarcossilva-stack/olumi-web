@@ -178,6 +178,8 @@ tr:last-child td{border-bottom:0}
 .ppl > div{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:11px 0;border-top:1px solid var(--line)}
 .ppl > div:first-child{border-top:0}
 .grid2{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:start}
+.mtop-d{display:flex;align-items:center;gap:6px;min-width:0}
+.sx-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.sx-on{font-weight:600}.sx-falta{margin:6px 0 0;padding:10px 14px;border-radius:12px;background:var(--sunken);font-size:14px}.sx-t{margin:18px 0 6px;font-size:14px}.sx-l{list-style:none;margin:0;padding:0;display:grid}.sx-l li{display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:12px;align-items:baseline;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px}.sx-l li:first-child{border-top:0}.sx-h{color:var(--muted);font-variant-numeric:tabular-nums}.sx-l b{font-weight:600;text-align:right}@media (max-width:640px){.sx-l li{grid-template-columns:minmax(0,1fr);gap:2px}.sx-l b{text-align:left}}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:60;box-shadow:var(--shadow);max-width:calc(100% - 32px)}
 .mtop{display:none}
 @media (max-width:860px){
@@ -556,7 +558,8 @@ th{font-size:12.5px}
   .topt{flex:none;max-width:34%;font-size:16px;font-weight:650;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .topq{position:relative;flex:1;max-width:520px;margin:0 auto;display:flex;align-items:center;gap:8px;height:40px;padding:0 10px 0 14px;border-radius:999px;background:var(--sunken);color:var(--muted)}
   .topq svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}.topq input{flex:1;min-width:0;border:0;background:none;outline:none;font:inherit;font-size:14px;color:var(--ink)}
-  .topq:focus-within{box-shadow:0 0 0 2px var(--accent)}.topq kbd{font:600 11.5px var(--f-body);padding:3px 7px;border-radius:8px;background:var(--surface);color:var(--muted);white-space:nowrap}
+  .topq:focus-within{box-shadow:0 0 0 2px var(--accent)}
+.uta-b.topapps{color:var(--muted);transition:color .15s,background-color .15s}.uta-b.topapps:hover,.uta-b.topapps[aria-expanded=true]{color:var(--ink)}.uta-b.topapps[aria-expanded=true]{background:var(--sunken)}.topq kbd{font:600 11.5px var(--f-body);padding:3px 7px;border-radius:8px;background:var(--surface);color:var(--muted);white-space:nowrap}
   .topr{position:absolute;left:50%;top:calc(100% + 6px);transform:translateX(-50%);width:min(560px,90%);max-height:60vh;overflow:auto;padding:6px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(var(--surface),var(--surface)),var(--bg);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);box-shadow:0 18px 44px -12px rgba(15,20,26,.35)}
   .topo{display:grid;gap:1px;width:100%;text-align:left;padding:9px 12px;border:0;border-radius:10px;background:none;color:var(--ink);font:inherit;cursor:pointer}.topo b{font-size:14.5px;font-weight:600}.topo span{font-size:12.5px;color:var(--muted)}.topo.on,.topo:hover{background:var(--sunken)}.topn{margin:0;padding:12px;color:var(--muted);font-size:13.5px}
 }
@@ -866,10 +869,11 @@ main.mherr{padding-bottom:16px}main.mherr .wrap{gap:12px}
 :root[data-theme="dark"] .apm-f{--b:#08090B;--c:rgba(255,255,255,.07);--i:#F1F3F4}:root[data-theme="dark"] .apm-f .s,:root[data-theme="dark"] .apm-f .r{box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}:root[data-theme="dark"] .apm-f .s i{background:rgba(255,255,255,.1)}
 :root[data-theme="dark"] .apm-o{--b:#14171A;--c:#1B1F23;--i:#EEF1F3;--l:#2A3036}:root[data-theme="dark"] .apm-o .s i{background:rgba(255,255,255,.08)}:root[data-theme="dark"] .apm-o .s i:nth-child(2){background:rgba(59,123,255,.2)}
 </style>
-<script src="../../idiomas.js?v=4" data-app="ondi" data-v="8"></script>
+<script src="../../idiomas.js?v=4" data-app="ondi" data-v="9"></script>
 <script src="../../tema.js?v=2"></script>
 <script src="../../sonido.js?v=1"></script>
 <script src="../../seguridad.js?v=1"></script>
+<script src="../../apps.js?v=1"></script>
 <!-- diseño «hilo» (15/12): apagado de fábrica; se prende con ?diseno=hilo o en Ajustes › Apariencia (hilo.js). La clase se pone acá para que no parpadee el menú viejo -->
 <script>try{(function(){var q=new URLSearchParams(location.search).get('diseno'),v=q!=null&&/hilo|todo|normal|asistente|futuro/.test(q)?q:(localStorage.getItem('ondi.diseno')||''),t=String(v).toLowerCase().split(/[,\s+]+/);if(t.indexOf('hilo')>=0||t.indexOf('todo')>=0)document.documentElement.classList.add('d-hilo');})()}catch(e){}</script>
 <!-- estilo (18/12): «ondi» (la identidad de la web; de fábrica en la beta) o «familia» (la de antes). Se pone acá para que no parpadee; ?estilo=ondi|familia lo cambia -->
@@ -917,6 +921,7 @@ const SEG = () => (S.ajustes && S.ajustes.seguridad) || {};
 const segPide = () => staff() && !S.ctx.soporte && (SEG().mfa === 'todos' || (SEG().mfa === 'jefes' && admin()));
 const enMonitoreo = () => !S.auth && !S.modal && (S.view === 'panel' || (S.view === 'site' && !!S.site));
 const mantener = () => enMonitoreo() && ls.get('ondi.mantener') === '1';
+if (window.UTapps && SB) UTapps.usar({ sb: SB, app: 'ondi', org: () => (staff() ? orgId() : null), empresa: () => (S.ctx && S.ctx.name) || '', staff: () => staff() && !S.demo });   // «Tus apps» (/apps.js, común con Olumi)
 if (window.UTseg && SB) UTseg.usar({ sb: SB, app: 'Ondi', clases: { fondo: 'modal', caja: '', pri: 'btn pri', sec: 'btn', chico: 'btn sm', peligro: 'btn danger', campo: 'fld' }, toast: m => toast(m),
   pintar: () => { const a = $('#utsMfa'), b = $('#utsSes'), o = $('#segObl'); if (a) a.innerHTML = UTseg.mfaHtml({ pide: segPide() ? 'Tu empresa la pide.' : '', obligatoria: segPide() }); if (b) b.innerHTML = UTseg.sesionesHtml();
     if (o) { if (UTseg.mfaActiva() && !UTseg.codigosAbiertos()) o.remove(); else o.querySelector('.segbox').innerHTML = UTseg.mfaHtml({ obligatoria: true }); } else segObligatoria(); },
@@ -1023,6 +1028,12 @@ const CODE = (new URLSearchParams(location.search).get('codigo') || '').toUpperC
 const QR_BASE = 'https://unitytech.uy/ondi/r/?';
 let QR = (() => { const leer = v => { const m = /^([0-9a-f]{6,32})\.(.{1,80})$/i.exec(v || ''); return m ? { site: m[1].toLowerCase(), rack: m[2] } : null; }; let q = leer(new URLSearchParams(location.search).get('r'));
   try { if (q) sessionStorage.setItem('ondi.qr', q.site + '.' + q.rack); else q = leer(sessionStorage.getItem('ondi.qr')); } catch (e) {} return q; })();
+// «Ver en la maqueta» desde un ticket de Olumi (Sincronía, 19/12): ?org=…&cliente=…&equipo=… abre ese cliente con la maqueta parada en ese equipo,
+// en esa empresa. Si hay que entrar primero, se recuerda mientras tanto (como el QR del rack).
+let VER = (() => { let v = null; try { const q = new URLSearchParams(location.search), c = q.get('cliente');
+    if (c && /^[\w-]{1,64}$/.test(c)) { v = { site: c, uid: String(q.get('equipo') || '').slice(0, 120) }; const o = q.get('org'); if (o && /^[0-9a-f-]{36}$/i.test(o)) ls.set('ondi.ctx', 'org:' + o.toLowerCase());
+      sessionStorage.setItem('ondi.ver', JSON.stringify(v)); history.replaceState(null, '', location.pathname + location.hash); }
+    else v = JSON.parse(sessionStorage.getItem('ondi.ver') || 'null'); } catch (e) {} return v; })();
 window.__ondiApp = { S, render: () => render() }; // para las pruebas de pantalla
 const staff = () => S.ctx && S.ctx.kind === 'org';
 const editor = () => staff() && ['owner', 'admin', 'encargado', 'tecnico'].includes(S.ctx.role);
@@ -1172,6 +1183,7 @@ async function loadCtx() { S.ped = null; S.pedN = 0; S.act = undefined; S.myRol 
     // al recargar (F5) se vuelve a donde se estaba: cliente, pestaña y rack de la documentación; o la sección del menú
     if (st && m) { S.site = st; S.view = 'site'; if (m[1]) S.tab = m[1]; if (m[2]) S.docIni = decodeURIComponent(m[2]); }
     else if (mv && ['clientes', 'docs', 'integ', 'herr', 'sim', 'ajustes', 'pedidos', 'ayuda', 'super'].includes(mv[1])) { S.view = mv[1]; if (mv[1] === 'herr' && mv[2]) S.htab = mv[2]; if (mv[1] === 'integ' && mv[2] && mv[2] !== 'marcas') { S.view = 'herr'; S.htab = mv[2]; } if (mv[1] === 'ajustes' && mv[2]) S.atab = mv[2]; if (mv[1] === 'integ' && mv[2]) S.itab = mv[2]; if (mv[1] === 'ajustes' && mv[2] === 'integraciones') { S.view = 'integ'; S.itab = 'marcas'; } } }
+  if (VER && staff()) { const st = S.sites.find(x => x.id === VER.site); if (st) { S.site = st; S.view = 'site'; S.tab = 'maqueta'; S.verEq = VER.uid; } else setTimeout(() => toast('Ese cliente no está en esta empresa.'), 400); VER = null; try { sessionStorage.removeItem('ondi.ver'); } catch (e) {} }
   if (QR) { const st = S.sites.find(x => x.id === QR.site); if (st) { S.site = st; S.view = 'site'; S.tab = 'doc'; S.docIni = QR.rack; S.qr = st.id; } QR = null; try { sessionStorage.removeItem('ondi.qr'); history.replaceState(null, '', location.pathname); } catch (e) {} }
   render(); }
 async function loadClaves() { const r = await SB.rpc('ondi_claves', { o: orgId() }); S.claves = r.error ? [] : r.data || []; render(); }
@@ -1190,7 +1202,7 @@ function demoSalir() { S.demo = false; S.user = null; S.ctxs = []; S.ctx = null;
 // barra de arriba (en la compu), como en Kliva y Olumi: dónde estás y un buscador de todo (clientes, racks y secciones) con Ctrl K o ⌘K
 const TITULOS = { panel: 'Panel', clientes: 'Clientes', docs: 'Documentación', integ: 'Integraciones', herr: 'Herramientas', sim: 'Simulación', pedidos: 'Pedidos', ajustes: 'Ajustes', super: 'Unity Tech', ayuda: 'Ayuda' };
 function topBar() { if (!staff() || S.demo || S.falta) return ''; const t = S.view === 'site' && S.site ? 'Clientes · ' + S.site.name : TITULOS[S.view] || '', mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
-  return `<header class="topb"><b class="topt">${esc(t)}</b><label class="topq"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="topq" type="search" placeholder="Buscar cliente, rack, gabinete o sección" aria-label="Buscar en Ondi" autocomplete="off" value="${esc(S.topQ || '')}"><kbd>${mac ? '⌘' : 'Ctrl'} K</kbd></label><div class="topr" id="topr" hidden></div></header>`; }
+  return `<header class="topb"><b class="topt">${esc(t)}</b><label class="topq"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="topq" type="search" placeholder="Buscar cliente, rack, gabinete o sección" aria-label="Buscar en Ondi" autocomplete="off" value="${esc(S.topQ || '')}"><kbd>${mac ? '⌘' : 'Ctrl'} K</kbd></label>${window.UTapps ? UTapps.boton('topapps') : ''}<div class="topr" id="topr" hidden></div></header>`; }
 function topBuscar(q) { const N = v => String(v || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), ws = N(q).split(/\s+/).filter(Boolean), ok = t => ws.every(w => N(t).includes(w)), out = [];
   if (!ws.length) return out;
   for (const [k, n] of Object.entries(TITULOS)) if ((k !== 'super' || S.super) && ok(n)) out.push({ k: 'nav', id: k, n, s: 'Sección' });
@@ -1230,7 +1242,7 @@ function render() {
   $('#root').innerHTML = `<div class="app"><aside class="side"><div class="sidehead">${logo()}<button class="sidetog" data-sidetog aria-expanded="${!S.mini}" aria-label="${S.mini ? 'Agrandar el menú' : 'Achicar el menú'}" title="${S.mini ? 'Agrandar el menú' : 'Achicar el menú'}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${S.mini ? 'M10 7l5 5-5 5' : 'M14 7l-5 5 5 5'}"/></svg></button></div>
       <div class="orgsel"><label for="ctxsel">Trabajando en</label>${ctxSel}</div><nav class="nav"><span class="navpill" aria-hidden="true"></span>${nav}</nav>
       ${S.ctx.soporte ? `<div class="sopo"><b>Modo soporte</b><span>Estás ayudando a ${esc(S.ctx.name)} como Unity Tech.</span><button class="btn sm" data-do="soporteout">Salir del soporte</button></div>` : ''}<div class="side-foot">${temaBtn()}<div class="yo" title="${esc(S.user.email)} · ${who}"><span class="av" aria-hidden="true">${esc(inicial())}</span><span class="yo-t"><b>${esc(nombreYo())}</b><small>${who}</small></span><button class="salir" data-a="logout" aria-label="Salir" title="Salir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 16l-4-4 4-4"/><path d="M6 12h10"/></svg></button></div></div></aside>
-    <div><div class="mtop">${logo()}${ctxSel.replace('id="ctxsel"', 'id="ctxsel2"')}</div><div class="mnav">${nav}${temaBtn()}<button data-a="logout">Salir</button></div>
+    <div><div class="mtop">${logo()}<div class="mtop-d">${ctxSel.replace('id="ctxsel"', 'id="ctxsel2"')}${window.UTapps && staff() && !S.demo ? UTapps.boton('topapps') : ''}</div></div><div class="mnav">${nav}${temaBtn()}<button data-a="logout">Salir</button></div>
     <main id="main" class="${S.view === 'site' && S.site && !S.falta ? 'msitio' : ''}">${topBar()}${S.falta ? faltaView() : S.view === 'sim' && staff() ? simView() : S.view === 'super' ? superView() : S.view === 'docs' && staff() ? docsView() : S.view === 'integ' && staff() ? integView() : S.view === 'herr' && staff() ? herrView() : S.view === 'pedidos' ? pedidosView() : S.view === 'ayuda' ? ayudaView() : S.view === 'panel' ? panelView() : S.view === 'ajustes' ? ajustesView() : S.view === 'site' && S.site ? siteView() : sitesView()}</main></div></div>
     ${S.modal ? modalView() : ''}`;
   navPill();
@@ -1461,7 +1473,10 @@ function maqPresencia(st) { maqPresFin(); if (!SB.channel || !S.user) return nul
 function maqPresFin() { if (S.maqCh) { try { SB.removeChannel(S.maqCh); } catch (e) {} } S.maqCh = null; S.maqChSite = null; }
 const CARGA = (t = 'Cargando la maqueta', d = '') => `<div class="maqcarga" role="status" aria-live="polite"><b>${t}</b><div class="barra" aria-hidden="true"></div>${d ? `<small>${d}</small>` : ''}</div>`;
 // la barra de carga se va recién cuando el motor terminó de armar la escena (window.__maqueta), con un fundido
-function maqListo(f) { if (!f) return; let n = 0; const mira = () => { const c = $('#maqbox .maqcarga'); if (!c || !f.isConnected) return; let ok = false; try { ok = !!(f.contentWindow && f.contentWindow.__maqueta); } catch (e) {} if (ok || ++n > 600) { requestAnimationFrame(() => requestAnimationFrame(() => { c.classList.add('fuera'); setTimeout(() => c.remove(), 400); })); return; } setTimeout(mira, 150); }; mira(); }
+// el equipo del ticket: la cámara va hasta él y queda elegido (si todavía no está ubicado en la maqueta, lo dice)
+function verEquipo(f) { const uid = S.verEq; if (!uid) return; S.verEq = null;
+  setTimeout(() => { try { const M = f.contentWindow.__maqueta, pz = M.E.piezas.find(q => q.uid === uid); if (pz) { simMirar(M, pz); toast('Este es el equipo del ticket.'); } else toast('Ese equipo todavía no está ubicado en la maqueta. Ubicalo desde Equipos.'); } catch (e) {} }, 500); }
+function maqListo(f) { if (!f) return; let n = 0; const mira = () => { const c = $('#maqbox .maqcarga'); if (!c || !f.isConnected) return; let ok = false; try { ok = !!(f.contentWindow && f.contentWindow.__maqueta); } catch (e) {} if (ok || ++n > 600) { if (ok) verEquipo(f); requestAnimationFrame(() => requestAnimationFrame(() => { c.classList.add('fuera'); setTimeout(() => c.remove(), 400); })); return; } setTimeout(mira, 150); }; mira(); }
 async function mountMaq() { const st = S.site, box = $('#maqbox'); if (!box) return; box.innerHTML = CARGA();
   const base = (st.data && st.data.base) || 'vacia';
   const [r, pl] = await Promise.all([SB.from('ondi_maquetas').select('data,updated_at').eq('org_id', st.org_id).eq('site_id', st.id).maybeSingle(),
@@ -1941,7 +1956,29 @@ function avisosView() { if (S.ajustes === null) { setTimeout(loadAjustes, 0); re
       <label class="fld">Esperar antes de avisar<select id="av_espera" ${dis}>${[1, 3, 5, 10, 15].map(m => `<option value="${m}" ${(A.espera || 5) === m ? 'selected' : ''}>${m} minuto${m === 1 ? '' : 's'}</option>`).join('')}</select></label>
       ${admin() ? '<div><button class="btn pri" type="submit">Guardar</button></div>' : ''}</form></div>
     <div class="card pad"><h2>Cómo funciona</h2><ol class="how"><li>Ondi revisa los equipos de cada cliente cada minuto.</li><li>Si uno sigue caído pasado el tiempo de espera, avisa por email y WhatsApp a los de esta lista.</li><li>Cuando vuelve, avisa que se recuperó.</li></ol>
-      <p class="muted" style="font-size:13.5px">El envío automático se prende con el monitoreo continuo, que es el próximo paso. Lo que guardes acá queda listo para ese momento.</p></div></div>`; }
+      <p class="muted" style="font-size:13.5px">El envío automático se prende con el monitoreo continuo, que es el próximo paso. Lo que guardes acá queda listo para ese momento.</p></div>${sincroCard()}</div>`; }
+/* Sincronía (19/12): el ticket automático en Olumi. Lo hace la base con Girvo de cartero (servidor/supabase/sincro-1912.sql); acá solo se prende y se ajusta.
+   Ondi lee, no configura: nada de esto toca los equipos del cliente. Sin el SQL aplicado dice «Falta activar». */
+async function loadSincro() { const o = orgId(); const r = await SB.rpc('ut_sincro_ver', { o }); if (o !== orgId()) return;
+  S.sincro = r.error ? (faltaSQL(r.error) ? { falta: true } : { error: errTxt(r.error) }) : (r.data || {}); S.sincro.org = o; if (S.view === 'ajustes') render(); }
+const SX_ACC = { ticket: n => `Abrió el ticket ${n}`, corte: n => `Corte general: ticket ${n}`, tope: n => `Sumó al ticket ${n} (tope de la hora)`, anotado: n => `Anotó en ${n} que volvió`, ya_tenia: n => `Ya tenía el ticket ${n}` };
+function sincroCard() { const X = S.sincro;
+  if (!X || X.org !== orgId()) { if (!S.sincroPide) { S.sincroPide = 1; setTimeout(() => loadSincro().finally(() => { S.sincroPide = 0; }), 0); } return '<div class="card pad" style="grid-column:1/-1"><h2>Ticket automático en Olumi</h2><p class="muted">Cargando…</p></div>'; }
+  const cab = `<h2>Ticket automático en Olumi <span class="tag">Sincronía</span></h2><p class="muted" style="margin-top:0">Si un equipo sigue caído, Ondi abre solo el ticket en Olumi con el cliente, el equipo, la IP, la hora y el enlace a la maqueta parada en ese equipo. Si se caen muchos del mismo lugar a la vez, abre uno solo: «Corte general». Cuando el equipo vuelve, lo anota en el ticket y propone cerrarlo; lo cierra una persona. Al cliente no le llega nada.</p>`;
+  if (X.falta) return `<div class="card pad" style="grid-column:1/-1">${cab}<p class="sx-falta"><b>Falta activar.</b> La Sincronía todavía no está instalada en la base. Cuando Unity Tech la active, se prende desde acá.</p></div>`;
+  if (X.error) return `<div class="card pad" style="grid-column:1/-1">${cab}<p class="muted">${esc(X.error)}</p><button class="btn sm" data-do="sincrore">Reintentar</button></div>`;
+  const R = (X.recetas || {})['ondi.caido>olumi.ticket'] || {}, on = !!X.activa && R.on !== false, dis = X.puede ? '' : 'disabled';
+  const sel = (id, l, v, f) => `<select id="${id}" ${dis}>${[...new Set([...l, +v].filter(Boolean))].sort((a, b) => a - b).map(m => `<option value="${m}" ${+v === m ? 'selected' : ''}>${f(m)}</option>`).join('')}</select>`;
+  const minT = m => m % 60 ? `${m} minutos` : m === 60 ? '1 hora (recomendado)' : `${m / 60} horas`;
+  const H = (X.historial || []).slice(0, 6).map(h => { const r = h.resultado || {}, f = SX_ACC[r.accion];
+    return `<li><span class="sx-h">${esc(fmtD(h.hecho || h.creado))}</span><span>${esc(h.equipo || (h.tipo === 'ondi.equipo.volvio' ? 'Un equipo volvió' : 'Un equipo'))}</span><b>${esc(f ? f(r.numero || '') : r.motivo ? r.motivo.charAt(0).toUpperCase() + r.motivo.slice(1) : h.estado === 'error' ? 'No se pudo: se reintenta' : 'Sin cambios')}</b></li>`; }).join('');
+  return `<div class="card pad" style="grid-column:1/-1">${cab}${X.frenada ? '<p class="sx-falta"><b>En pausa para todas las empresas.</b> Unity Tech la frenó un momento; vuelve sola cuando la suelten.</p>' : ''}
+    <form class="form sx-f" data-do-f="sincro"><label class="chk sx-on"><input type="checkbox" id="sx_on" ${on ? 'checked' : ''} ${dis}> Abrir los tickets solos en Olumi</label>
+      <div class="sx-g"><label class="fld">Abrir el ticket si sigue caído a ${sel('sx_min', [15, 30, 60, 120, 240], R.min || 60, minT)}</label>
+      <label class="fld">Corte general desde ${sel('sx_corte', [3, 5, 10, 20], R.corte || 5, m => `${m} equipos juntos`)}</label>
+      <label class="fld">Como mucho por hora ${sel('sx_tope', [5, 10, 20, 50], R.tope || 10, m => `${m} tickets solos`)}</label></div>
+      ${X.puede ? '<div><button class="btn pri" type="submit">Guardar</button></div>' : '<p class="muted" style="margin:0;font-size:13.5px">Lo cambia el dueño o un administrador.</p>'}</form>
+    ${H ? `<h3 class="sx-t">Lo último que hizo</h3><ul class="sx-l">${H}</ul>` : `<p class="muted" style="margin:14px 0 0;font-size:13.5px">${on ? 'Todavía no hizo nada: se va a ver acá.' : ''}</p>`}</div>`; }
 async function loadAjustes() { const r = await SB.from('ondi_ajustes').select('data').eq('org_id', orgId()).maybeSingle(); if (r.error && faltaSQL(r.error)) S.falta11 = true;
   // si no se pudieron leer no valen como «vacíos»: guardar encima pisaría la clave de borrado y los avisos que ya estaban guardados
   S.ajustesMal = r.error && !faltaSQL(r.error) ? errTxt(r.error) : ''; if (S.ajustesMal) tecnico('ajustes de la empresa', r.error);
@@ -2154,6 +2191,7 @@ document.addEventListener('click', async e => { if (S.modal && e.target.matches(
     if (a === 'reabrir') { location.reload(); return; }
     if (a === 'mantener') { const on = ls.get('ondi.mantener') !== '1'; ls.set('ondi.mantener', on ? '1' : null); if (window.UTseg) UTseg.uso(); toast(on ? 'Listo: mientras estés en el monitoreo, la sesión no se cierra por falta de uso.' : 'La sesión vuelve a cerrarse sola si no se usa.'); render(); return; }
     if (a === 'ajustesre') { S.ajustes = null; S.ajustesMal = ''; render(); return; }
+    if (a === 'sincrore') { S.sincro = null; render(); return; }
     if (a === 'newsite') { S.modal = 'newsite'; render(); }
     if (a === 'sref') { S.sp = null; S.spInt = null; render(); }
     if (a === 'soporteout') { const r = await SB.rpc('ondi_super_soporte', { o: orgId(), entrar: false }); if (r.error) throw r.error; ls.set('ondi.ctx', null); S.sp = null; await boot(); if (S.super) { S.view = 'super'; render(); } }
@@ -2201,6 +2239,8 @@ document.addEventListener('submit', async e => { const f = e.target.closest('[da
       await ajustesListos(); const data = { ...(S.ajustes || {}), avisos }; const r = await SB.from('ondi_ajustes').upsert({ org_id: orgId(), data }, { onConflict: 'org_id' }); if (r.error) throw r.error; S.ajustes = data; toast('Avisos guardados'); render(); }
     if (k === 'mfareset') { const u = v('mr_quien'), n = ($('#mr_quien').selectedOptions[0] || {}).textContent || ''; if (!u) return; const r = await SB.functions.invoke('mfa-reset', { body: { org: orgId(), user: u } });
       if (r.error) throw { message: await fnError('mfa-reset', r.error) }; toast(r.data && r.data.quitados ? `Listo: ${n} ya puede entrar solo con su contraseña` : `${n} no tenía doble verificación`); }
+    if (k === 'sincro') { const on = !!($('#sx_on') || {}).checked, r = await SB.rpc('ut_sincro_guardar', { o: orgId(), activa: on, receta: 'ondi.caido>olumi.ticket', ajustes: { on, min: +v('sx_min') || 60, corte: +v('sx_corte') || 5, tope: +v('sx_tope') || 10 } });
+      if (r.error) throw r.error; S.sincro = { ...(r.data || {}), org: orgId() }; toast(on ? 'Listo: los tickets se abren solos' : 'Listo: no se abren tickets solos'); render(); }
     if (k === 'perfil') { const r = await SB.auth.updateUser({ data: { name: v('pf_name') } }); if (r.error) throw r.error; S.user = r.data.user; toast('Guardado'); render(); }
     if (k === 'pedunity' || k === 'pedcli') { const fd = new FormData(f), r = await SB.rpc('ondi_pedir', { o: orgId(), s: k === 'pedcli' ? S.ctx.site : '', tp: fd.get('t'), txt: fd.get('x'), a_unity: k === 'pedunity' }); if (r.error) throw r.error; toast(k === 'pedunity' ? 'Pedido mandado a Unity Tech' : 'Pedido mandado'); S.ped = null; render(); }
     if (k === 'pedresp') { const fd = new FormData(f), r = await SB.from('ondi_pedidos').update({ estado: fd.get('e'), respuesta: fd.get('r') || null }).eq('id', +f.dataset.id); if (r.error) throw r.error; toast('Pedido guardado'); S.ped = null; render(); }
