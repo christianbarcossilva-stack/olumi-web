@@ -39,7 +39,7 @@ const NO = { es: [], en: ['Detalles', 'Capas', 'Predicho', 'Equipos en esta band
   // afuera: el menú del proyecto tiene el idioma y cambia en el momento
   { const ctx = await b.newContext({ locale: 'es-UY', viewport: { width: 1280, height: 800 } }); const p = await ctx.newPage();
     await p.goto(`http://127.0.0.1:8131/ondi/${H}/wifi/?ejemplo`); await p.waitForFunction(() => window.OW && OW.calor && OW.calor.listo, null, { timeout: 20000 });
-    await p.click('#proyBtn'); await p.click('#menu [data-a="idioma"]'); await p.waitForSelector('#dlg [data-idioma="pt"]');
+    await p.click('#proyBtn'); await p.click('#menu [data-a="idioma"]'); await p.click('#dlg .idm-b'); await p.waitForSelector('#dlg [data-idioma="pt"]');
     await Promise.all([p.waitForEvent('load'), p.click('#dlg [data-idioma="pt"]')]); for (let i = 0; i < 3; i++) { try { await p.waitForFunction(() => window.OW && OW.E.p && document.querySelector('.pestanas [data-tab="detalles"]').textContent === 'Detalhes', null, { timeout: 8000 }); break; } catch (e) { await p.waitForTimeout(300); } }
     ok('el menú del proyecto cambia el idioma (y queda elegido)', await p.evaluate(() => document.querySelector('.pestanas [data-tab="detalles"]').textContent === 'Detalhes' && localStorage.getItem('ondi.idioma') === 'pt')); await ctx.close(); }
   await b.close(); web.close();

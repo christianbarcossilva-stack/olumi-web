@@ -24,9 +24,9 @@
 /* idioma: adentro de Ondi, el que eligió la persona en Ondi; sola, el de la web de Ondi (o el del navegador). ?idioma=en|pt manda */
 (function () { try { var L = localStorage, k = 'ondi-camaras.idioma', o = document.documentElement.classList.contains('en-ondi') ? L.getItem('ondi.idioma') : (L.getItem(k) || L.getItem('web.idioma')); if (o && /^(es|en|pt)$/.test(o)) L.setItem(k, o); } catch (e) {} })();
 </script>
-<script src="../../../idiomas.js?v=3" data-app="ondi-camaras" data-dic="i18n/" data-v="1" data-langs="es,en,pt"></script>
+<script src="../../../idiomas.js?v=4" data-app="ondi-camaras" data-dic="i18n/" data-v="1" data-langs="es,en,pt"></script>
 <script type="importmap">{"imports":{"three":"../../../olumi/beta/lib/three.module.min.js","three/addons/":"../../../olumi/beta/lib/"}}</script>
-<link rel="stylesheet" href="camaras.css?v=6">
+<link rel="stylesheet" href="camaras.css?v=7">
 </head>
 <body>
 <div class="app" id="app">

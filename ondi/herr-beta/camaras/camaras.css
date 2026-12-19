@@ -486,3 +486,5 @@ input[type=range].rango::-moz-range-thumb{width:12px;height:12px;border-radius:5
 .capa small{color:var(--muted);white-space:nowrap}
 .capa:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
 .sec h3 .h3-acc{display:flex;gap:2px;margin-left:auto}
+/* el menú común de idioma (/idiomas.js) con las esquinas de Ondi Cámaras */
+.idm{--idm-radio:6px;--idm-radio-m:var(--r)}

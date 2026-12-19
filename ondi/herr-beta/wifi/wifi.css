@@ -437,3 +437,5 @@ table.comp { width: 100%; border-collapse: collapse; font-size: 12.5px; font-var
 table.comp th, table.comp td { padding: 5px 4px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap }
 table.comp thead th { font-weight: 600; color: var(--muted); font-size: 11.5px } table.comp th[scope=row] { text-align: left }
 table.comp tr.act { background: var(--accent-soft) } table.comp th[scope=row] .lnk { font: 700 13px var(--f-marca) }
+/* el menú común de idioma (/idiomas.js) con las esquinas de Ondi Wifi */
+.idm{--idm-radio:var(--rb);--idm-radio-m:var(--r)}
