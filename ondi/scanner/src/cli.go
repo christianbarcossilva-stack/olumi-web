@@ -207,6 +207,9 @@ func estadoTxt(e Equipo) string {
 	if e.Antes != "" {
 		s = append(s, "antes "+e.Antes)
 	}
+	if e.SoloRed && !e.Falta { // 1.7.2: no contesta el ping ni los puertos (celular bloqueado)
+		s = append(s, "solo a nivel de red")
+	}
 	for _, a := range e.Avisos { // 1.7: la revisión (IP repetida, otra red, sin activar, Telnet, fallas conocidas…)
 		s = append(s, txtAviso(a.ID, a.P)[0])
 	}

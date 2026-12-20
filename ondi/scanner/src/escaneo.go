@@ -1,7 +1,6 @@
 package main
 
 import (
-	"bufio"
 	"bytes"
 	"context"
 	"crypto/tls"
@@ -64,8 +63,13 @@ type Equipo struct {
 	EnlVel    int     `json:"enlVel,omitempty"`
 	EnlDuplex string  `json:"enlDx,omitempty"`
 	EnlErr    int64   `json:"enlErr,omitempty"`
-	rtsp      bool    // el video contesta sin clave
-	onvif     bool    // ONVIF contesta sin clave
+	// desde la 1.7.2: celulares y tablets (moviles.go), lo que contestó por Bonjour (mdns.go) y por la tabla ARP (vecinos.go)
+	SoloRed  bool     `json:"soloRed,omitempty"`  // no contestó el ping ni los puertos: solo ARP (o Bonjour)
+	Bonjour  []string `json:"bonjour,omitempty"`  // los servicios que anuncia por Bonjour
+	ModeloID string   `json:"modeloId,omitempty"` // el identificador del fabricante (iPhone18,2) si el modelo es el nombre comercial
+	Prob     bool     `json:"prob,omitempty"`     // el tipo es probable (celular por la MAC privada, sin más datos)
+	rtsp     bool     // el video contesta sin clave
+	onvif    bool     // ONVIF contesta sin clave
 }
 
 // los puertos que se prueban y para qué sirven
@@ -498,36 +502,6 @@ func explorar(ip string, conPuertos bool, extra []int) *Equipo {
 		e.Que = append(e.Que, QUE[p])
 	}
 	return e
-}
-
-var reIP = regexp.MustCompile(`(\d{1,3}(?:\.\d{1,3}){3})`)
-var reMAC = regexp.MustCompile(`([0-9A-Fa-f]{1,2}(?:[:-][0-9A-Fa-f]{1,2}){5})`)
-
-func tablaARP() map[string]string {
-	out, _ := salida(cmdOculto("arp", "-a"), 8*time.Second)
-	if out == "" {
-		out, _ = salida(cmdOculto("ip", "neigh"), 5*time.Second)
-	}
-	t := map[string]string{}
-	sc := bufio.NewScanner(strings.NewReader(out))
-	for sc.Scan() {
-		ln := sc.Text()
-		ip, mac := reIP.FindString(ln), reMAC.FindString(ln)
-		if ip == "" || mac == "" {
-			continue
-		}
-		ps := regexp.MustCompile(`[:-]`).Split(mac, -1)
-		for i := range ps {
-			if len(ps[i]) == 1 {
-				ps[i] = "0" + ps[i]
-			}
-		}
-		m := strings.ToUpper(strings.Join(ps, ":"))
-		if m != "FF:FF:FF:FF:FF:FF" && m != "00:00:00:00:00:00" && !strings.HasPrefix(m, "01:00:5E") {
-			t[ip] = m
-		}
-	}
-	return t
 }
 
 func misIPs() map[string]bool {

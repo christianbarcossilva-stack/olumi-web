@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Ondi Scanner 1.7.1 · versión de prueba</title>
+<title>Ondi Scanner 1.7.2 · versión de prueba</title>
 <link rel="icon" href="../../../herr/escaneo/icono.svg" type="image/svg+xml">
 <style>
 :root{--bg:#F4F5F2;--panel:#fff;--ink:#14171A;--muted:#59626A;--line:#D9DDE1;--acc:#0B5FFF;color-scheme:light dark}
@@ -21,7 +21,7 @@ ul{padding-left:20px;color:var(--muted)}li{margin:4px 0}li b{color:var(--ink)}pr
 <body><div class="hilos"></div>
 <main>
 <span class="et">Versión de prueba · no es la publicada</span>
-<h1>Ondi Scanner 1.7.1 · Revisión de la obra</h1>
+<h1>Ondi Scanner 1.7.2 · Celulares y tablets</h1>
 <p>Para probar antes de publicar. La 1.5.0 que baja la gente sigue igual en la página de Ondi Scanner.</p>
 <div class="bajar">
 <a class="b pri" id="win" href="OndiScanner.exe" download><b>Windows</b><span>OndiScanner.exe · 18 MB</span></a>
@@ -30,7 +30,8 @@ ul{padding-left:20px;color:var(--muted)}li{margin:4px 0}li b{color:var(--ink)}pr
 <a class="b" href="OndiScanner-Linux-ARM.tar.gz" download><b>Linux ARM</b><span>Raspberry Pi y similares · 8 MB</span></a>
 </div>
 <ul>
-<li><b>Arreglo en la 1.7.1 · Nombres que dicen qué equipo es:</b> el router del proveedor ya no sale como «UPNP IGD» con el modelo en código («&amp;#70;&amp;#54;…»): sale «Router ZTE F6201B». Los textos que mandan los equipos se leen bien aunque vengan con entidades HTML, y un nombre genérico no le gana a uno mejor (el de la red, el del switch o la marca y el modelo). Lo que manda un equipo se ve siempre como texto, y en el CSV no se vuelve fórmula de Excel.</li>
+<li><b>Nuevo en la 1.7.2 · Celulares y tablets:</b> el iPhone o el Android conectados al wifi aparecen aunque tengan la pantalla bloqueada (no contestan el ping ni tienen puertos abiertos): se encuentran por la red (ARP) y por Bonjour, con el nombre que le puso el dueño («iPhone de Ana») y el modelo («iPhone 17 Pro Max»). Tienen su ícono, el filtro «Celulares» y la marca «Solo a nivel de red». Si un celular cambia su dirección privada de Wi-Fi, no sale como IP repetida ni como equipo nuevo. También dice qué son las Mac, los Chromecast, los televisores y las impresoras que se anuncian por Bonjour.</li>
+<li><b>De la 1.7.1 · Nombres que dicen qué equipo es:</b> el router del proveedor ya no sale como «UPNP IGD» con el modelo en código («&amp;#70;&amp;#54;…»): sale «Router ZTE F6201B». Los textos que mandan los equipos se leen bien aunque vengan con entidades HTML, y un nombre genérico no le gana a uno mejor (el de la red, el del switch o la marca y el modelo). Lo que manda un equipo se ve siempre como texto, y en el CSV no se vuelve fórmula de Excel.</li>
 <li><b>De la 1.7.0 · Revisión de la obra:</b> cada equipo con su luz (rojo crítico, ámbar para revisar, verde bien) y el porqué en palabras simples, con qué hacer: cámaras sin activar, firmware con fallas conocidas (CVE, con su fuente) o viejo, Telnet y FTP, video y ONVIF sin contraseña, página sin cifrar, UPnP y puertos abiertos a internet, IP repetida, IP de fábrica, otra red y máscara distinta. Solo mira: nunca entra a los equipos ni prueba contraseñas.</li>
 <li><b>Problemas de red de obra:</b> dos servidores DHCP en la misma red, puerta de enlace y DNS que no responden, y, leyendo los switches, enlaces a 10 o 100 Mb/s, en medio dúplex o con errores de CRC. Todo en la lista (con filtros), la ficha, el CSV y el informe para el cliente.</li>
 <li><b>De la 1.6.1 · Lista con íconos chicos:</b> una línea por equipo con el ícono de su tipo en su color (cámara, grabador, access point, switch, router…), columnas que se ordenan, buscar en todos los datos y moverse con el teclado. Para ver grande, la vista «Íconos».</li>
@@ -42,10 +43,10 @@ ul{padding-left:20px;color:var(--muted)}li{margin:4px 0}li b{color:var(--ink)}pr
 <li><b>Equipos que se ven:</b> vistas Lista, Íconos y Red, con el dibujo de cada equipo, su marca, el ícono de su página y sus servicios.</li>
 </ul>
 <p>Huellas SHA-256 para comprobar los archivos:</p>
-<pre>9b607fa94284c87a6f3872971605bf38e85654edd56586a761f9d633b282c5f2  OndiScanner.exe
-e13af94f521f3d0058a0a7dbec8b6520c709b20b65438a299ba6d45ce0fea015  OndiScanner-Mac.zip
-708280716b483670c3551d9e4e31bc298a83c3ee0caaac1cd0c269fa37a27b15  OndiScanner-Linux-ARM.tar.gz
-df7ce78ac3306341892a05fab1624d9f00b7a25cf605eb03d289d9084c2e2812  OndiScanner-Linux.tar.gz</pre>
+<pre>1e15ef038d5098f1eb260732a63c6d1bb016ddb3b4d2a98d0963892fb9658329  OndiScanner.exe
+c8b4475ef76cbe9709bb51a0f67bfa7827612a8f2da11ead93719165d44a7507  OndiScanner-Mac.zip
+971301012fc5ffef7112c47eded15d9dc9562399568f7ecdfd11e068bbe29fa5  OndiScanner-Linux-ARM.tar.gz
+cd12225cd35402ba1ce568f443daeb21b41ef9c76a43eac7de59d532aff39bdc  OndiScanner-Linux.tar.gz</pre>
 </main>
 <script>/* el botón principal es el de este sistema */ if (/Mac/.test(navigator.platform || navigator.userAgent)) { document.getElementById('mac').classList.add('pri'); document.getElementById('win').classList.remove('pri'); document.querySelector('.bajar').prepend(document.getElementById('mac')); }</script>
 </body>

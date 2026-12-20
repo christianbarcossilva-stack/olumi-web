@@ -504,3 +504,10 @@ bcsahv|Düşük hızda, yarı çift yönlü veya hatalı portlar: {s}.
 6rc32g|Parola atlanarak kameraya girilebilir ve parolalar dahil yapılandırması okunabilir.
 75ra5x|Oturum açılırken parola atlanarak cihaza girilebilir.
 2p201p|Modeli {cve} listesinde olabilir ({r}), ancak cihaz yazılımının tarihini bildirmiyor.
+3z5khk|Muhtemelen bir telefon
+1mnqdl|Ping’e yanıt vermiyor ve açık portu yok, ama bağlı: ağ düzeyinde (ARP veya Bonjour) yanıt veriyor. Ekranı kilitli telefon ve tabletlerde bu normaldir.
+4afux2|Yalnızca ağ düzeyinde
+6vtdrs|bu bilgisayarın ARP tablosu
+bk00xf|Yanıt veriyor
+clthzx|Telefon veya tablet
+dqq2s5|Tablet

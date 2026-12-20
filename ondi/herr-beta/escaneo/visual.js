@@ -1,6 +1,6 @@
 /* Ondi Escaneo · lo visual de cada equipo, común a Ondi Scanner (el programa) y a Ondi Escaneo (la web y la app de Ondi):
    - figura(e): una ilustración propia por tipo y forma (domo, torreta, bullet, PTZ, grabador, AP de techo, switch, router,
-     impresora, NAS, compu, celular, IoT). Dibujos de Ondi: no hay logos ni fotos de terceros.
+     impresora, NAS, compu, celular, tablet, IoT). Dibujos de Ondi: no hay logos ni fotos de terceros.
    - marca(e): la marca escrita con su color (texto en nuestra letra, no su logo).
    - chips(e): los servicios que tiene (HTTP, RTSP, ONVIF, SSH, RDP…), con los inseguros marcados.
    - frente(dev, op): el frente de un switch con sus bocas RJ45 y SFP numeradas, las luces de enlace y PoE, la VLAN de cada
@@ -70,6 +70,7 @@ const FIG = {
   nas: () => `${sombra}<path class="c" d="M26 6h44v56a3 3 0 0 1-3 3H29a3 3 0 0 1-3-3z"/><path class="c2" d="M31 12h34v18H31zM31 34h34v18H31z"/><path class="l" d="M36 18h18M36 40h18"/><circle class="ok" cx="60" cy="24" r="1.6"/><circle class="ok" cx="60" cy="46" r="1.6"/><circle class="a" cx="48" cy="58" r="2.4"/>`,
   pc: () => `${sombra}<path class="c" d="M10 6h76v46H10z"/><path class="o" d="M15 11h66v36H15z"/><path fill="url(#ov-pc)" d="M15 11h66v36H15z" opacity=".55"/><path class="c2" d="M40 52h16l3 10H37z"/><path class="c" d="M30 62h36v3H30z"/>`,
   movil: () => `${sombra}<path class="c" d="M34 4h28a4 4 0 0 1 4 4v52a4 4 0 0 1-4 4H34a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4z"/><path class="o" d="M33 9h30v48H33z"/><path fill="url(#ov-cel)" d="M33 9h30v48H33z" opacity=".5"/><path class="c2" d="M43 6h10v1.5H43z"/>`,
+  tablet: () => `${sombra}<path class="c" d="M25 5h46a5 5 0 0 1 5 5v48a5 5 0 0 1-5 5H25a5 5 0 0 1-5-5V10a5 5 0 0 1 5-5z"/><path class="o" d="M24.5 9.5h47v49h-47z"/><path fill="url(#ov-cel)" d="M24.5 9.5h47v49h-47z" opacity=".5"/><circle class="c2" cx="48" cy="7.3" r="1.1"/>`,
   iot: () => `${sombra}<rect class="c" x="22" y="20" width="52" height="36" rx="10"/><circle class="c2" cx="48" cy="38" r="11"/><circle class="a" cx="48" cy="38" r="3.5"/><path class="l" d="M60 14a10 10 0 0 1 6 6M62 9a16 16 0 0 1 9 9"/>`,
   otro: () => `${sombra}<rect class="c" x="18" y="22" width="60" height="32" rx="5"/><path class="c2" d="M18 46h60v8H18z"/><circle class="ok" cx="28" cy="34" r="2"/><path class="l" d="M38 34h30"/><path class="l" d="M42 14a9 9 0 0 1 12 0M45 18a4 4 0 0 1 6 0"/>`
 };
@@ -88,22 +89,26 @@ const MINI = {
   nas: `<rect x="6" y="2.5" width="12" height="19" rx="1.6" ${W}/><rect x="8.2" y="5" width="7.6" height="5" rx=".6" ${H}/><rect x="8.2" y="11.4" width="7.6" height="5" rx=".6" ${H}/><circle cx="12" cy="19" r=".9" ${H}/>`,
   pc: `<rect x="2.5" y="4" width="19" height="12.5" rx="1.4" ${W}/><rect x="4.4" y="5.9" width="15.2" height="8.7" rx=".4" ${H}/><path d="M9.6 16.5h4.8l.8 3.2H8.8z" ${W}/><rect x="7.4" y="19.4" width="9.2" height="1.6" rx=".8" ${W}/>`,
   movil: `<rect x="7" y="2" width="10" height="20" rx="2.2" ${W}/><rect x="8.5" y="4.6" width="7" height="13.6" rx=".6" ${H}/><rect x="10.6" y="2.9" width="2.8" height=".9" rx=".45" ${H}/>`,
+  tablet: `<rect x="4.5" y="2.5" width="15" height="19" rx="2" ${W}/><rect x="6" y="4.6" width="12" height="14.8" rx=".5" ${H}/><circle cx="12" cy="3.55" r=".55" ${H}/>`,
   iot: `<rect x="5" y="7.5" width="14" height="12" rx="3.6" ${W}/><circle cx="12" cy="13.5" r="3" ${H}/><circle cx="12" cy="13.5" r="1.2" ${W}/><path d="M16.4 3.6a5 5 0 0 1 3.2 3.2" ${S}/>`,
   otro: `<rect x="3.5" y="7" width="17" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="7.4" cy="12" r="1.3" fill="currentColor"/><path d="M10.6 12h6.6" ${S}/>`
 };
 // el color de cada tipo: los hilos de la fibra (TIA-598); sobre amarillo y rosa la silueta va oscura
 const TIPOC = { camara: '#0B5FFF', grabador: '#7A4FE0', ap: '#19C6C1', switch: '#18A957', router: '#FF7A1A', impresora: '#8A5A3C', nas: '#8D979F', pc: '#2B3036', movil: '#F58FB6', iot: '#F7C600', otro: '#8D979F' };
+// 1.7.2: el celular o la tablet (por el modelo o el nombre: iPad, Galaxy Tab…)
+const tablet = e => /ipad|tablet|\btab\b|galaxy ?tab|lenovo ?tab|mediapad|matepad/i.test([e.modelo, e.modeloId, e.nombre].join(' '));
+const forma2 = (e, ti) => ti === 'camara' ? forma(e) : ti === 'movil' && tablet(e) ? 'tablet' : ti;
 const tipoV = e => e.tipoV || (e.tipo === 'camara' && /grabador|recorder|\b[NDX]VR|HCVR|\bDS-[79]\d{3}/i.test([e.modelo, e.nombre, e.web].join(' ')) ? 'grabador' : e.tipo) || 'otro';
 function mini(e) {
-  estilos(); const ti = TIPOC[tipoV(e)] ? tipoV(e) : 'otro', k = ti === 'camara' ? forma(e) : ti, osc = ti === 'iot' || ti === 'movil';
+  estilos(); const ti = TIPOC[tipoV(e)] ? tipoV(e) : 'otro', k = forma2(e, ti), osc = ti === 'iot' || ti === 'movil';
   return `<span class="ov-t ${ti}${e.yo ? ' yo' : ''}" style="--tc:${TIPOC[ti]}${osc ? ';--tg:#14171A' : ''}" role="img" aria-label="${esc(tr(nombreForma[k] || 'Equipo'))}"><svg viewBox="0 0 24 24"><use href="#ovm-${k}"/></svg></span>`;
 }
 function figura(e, tipo) {
   estilos(); tipo = tipo || tipoV(e);
-  let k = tipo === 'camara' ? forma(e) : tipo === 'grabador' || tipo === 'nas' || tipo === 'ap' || tipo === 'switch' || tipo === 'router' || tipo === 'impresora' || tipo === 'pc' || tipo === 'movil' || tipo === 'iot' ? tipo : 'otro';
+  let k = tipo === 'camara' || tipo === 'movil' ? forma2(e, tipo) : tipo === 'grabador' || tipo === 'nas' || tipo === 'ap' || tipo === 'switch' || tipo === 'router' || tipo === 'impresora' || tipo === 'pc' || tipo === 'iot' ? tipo : 'otro';
   return `<svg class="ov-fig" viewBox="0 0 96 72" role="img" aria-label="${esc(tr(nombreForma[k]))}">${FIG[k]()}</svg>`;
 }
-const nombreForma = { domo: 'Cámara domo', torreta: 'Cámara torreta', bullet: 'Cámara bullet', ptz: 'Cámara PTZ', grabador: 'Grabador', ap: 'Access point de techo', switch: 'Switch', router: 'Router', impresora: 'Impresora', nas: 'Almacenamiento', pc: 'Computadora', movil: 'Celular', iot: 'Equipo IoT', otro: 'Equipo' };
+const nombreForma = { domo: 'Cámara domo', torreta: 'Cámara torreta', bullet: 'Cámara bullet', ptz: 'Cámara PTZ', grabador: 'Grabador', ap: 'Access point de techo', switch: 'Switch', router: 'Router', impresora: 'Impresora', nas: 'Almacenamiento', pc: 'Computadora', movil: 'Celular', tablet: 'Tablet', iot: 'Equipo IoT', otro: 'Equipo' };
 
 /* ---------- la marca escrita con su color: [claro, oscuro] (texto, no su logo) ---------- */
 const MARCAS = { hikvision: ['#C8102E', '#FF5A6A'], dahua: ['#D7191C', '#FF6B6B'], ubiquiti: ['#0059D6', '#5C9DFF'], mikrotik: ['#2E3A43', '#A9B7C2'], 'tp-link': ['#127E8A', '#4ACBD6'], cisco: ['#0485B8', '#36B9EC'],
@@ -181,6 +186,6 @@ function frente(d, op = {}) {
   return s + '</svg>';
 }
 
-const API = { figura, forma, marca, htmlMarca, chips, htmlChips, colorVLAN, frente, estilos, nombreForma, mini, tipoV, TIPOC, servicio, inseguroP };
+const API = { figura, forma, tablet, marca, htmlMarca, chips, htmlChips, colorVLAN, frente, estilos, nombreForma, mini, tipoV, TIPOC, servicio, inseguroP };
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else raiz.OndiVisual = API;
 })(typeof self !== 'undefined' ? self : this);

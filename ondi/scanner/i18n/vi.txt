@@ -504,3 +504,10 @@ bcsahv|Các cổng có tốc độ thấp, bán song công hoặc có lỗi: {s}
 6rc32g|Có thể vào camera bằng cách vượt qua mật khẩu và đọc cấu hình, kể cả mật khẩu.
 75ra5x|Có thể vào thiết bị bằng cách vượt qua mật khẩu khi đăng nhập.
 2p201p|Mẫu này có thể nằm trong danh sách {cve} ({r}), nhưng thiết bị không cho biết ngày firmware.
+3z5khk|Có lẽ là điện thoại
+1mnqdl|Không trả lời ping và không có cổng mở, nhưng vẫn đang kết nối: phản hồi ở tầng mạng (ARP hoặc Bonjour). Điều này bình thường với điện thoại và máy tính bảng đang khóa màn hình.
+4afux2|Chỉ ở tầng mạng
+6vtdrs|bảng ARP của máy tính này
+bk00xf|Phản hồi
+clthzx|Điện thoại hoặc máy tính bảng
+dqq2s5|Máy tính bảng

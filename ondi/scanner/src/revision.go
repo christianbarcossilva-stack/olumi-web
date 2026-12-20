@@ -373,10 +373,10 @@ func revisarEquipo(e *Equipo, d *datosRed) {
 	// la red
 	if e.Repetida {
 		av("repetida", "r", "ip", e.IP)
-	} else if m := d.arpRt[e.IP]; m != "" && e.MAC != "" && m != e.MAC && !d.propias[m] && !e.Yo && d.local(e.IP) {
+	} else if m := d.arpRt[e.IP]; m != "" && e.MAC != "" && m != e.MAC && !d.propias[m] && !e.Yo && d.local(e.IP) && !rotada(m, e.MAC) {
 		e.Repetida = true
 		av("repetida_router", "r", "ip", e.IP, "mac", m)
-	} else if m := d.prevMAC[e.IP]; m != "" && e.MAC != "" && m != e.MAC && !e.Yo {
+	} else if m := d.prevMAC[e.IP]; m != "" && e.MAC != "" && m != e.MAC && !e.Yo && !rotada(m, e.MAC) {
 		av("macdistinta", "a", "mac", m)
 	}
 	fab := ""
@@ -417,6 +417,10 @@ func revisarEquipo(e *Equipo, d *datosRed) {
 	e.Avisos = append(e.Avisos, avisosEnlace(e)...)
 	semaforo(e)
 }
+
+// rotada (1.7.2): dos MAC privadas en la misma IP son, casi siempre, el mismo celular que cambió su «Dirección privada de
+// Wi-Fi» (iOS rotativa, Android aleatoria) y el router o el escaneo anterior todavía tienen la vieja: no es una IP repetida
+func rotada(a, b string) bool { return macPrivada(a) && macPrivada(b) }
 
 func semaforo(e *Equipo) {
 	e.Sem = "v"

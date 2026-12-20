@@ -504,3 +504,10 @@ bcsahv|Porty z mniejszą prędkością, w półdupleksie lub z błędami: {s}.
 6rc32g|Można wejść do kamery z pominięciem hasła i odczytać jej konfigurację razem z hasłami.
 75ra5x|Przy logowaniu można ominąć hasło i wejść do urządzenia.
 2p201p|Jego model może być na liście {cve} ({r}), ale urządzenie nie podaje daty swojego firmware’u.
+3z5khk|Prawdopodobnie telefon
+1mnqdl|Nie odpowiada na ping i nie ma otwartych portów, ale jest podłączony: odpowiada na poziomie sieci (ARP lub Bonjour). To normalne w telefonach i tabletach z zablokowanym ekranem.
+4afux2|Tylko na poziomie sieci
+6vtdrs|tablica ARP tego komputera
+bk00xf|Odpowiada
+clthzx|Telefon lub tablet
+dqq2s5|Tablet

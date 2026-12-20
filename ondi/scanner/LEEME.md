@@ -3,12 +3,80 @@
 El programa es uno solo (Go, `src/`) con su pantalla adentro (`src/ui/`). Se baja como Ondi Scanner, Ondi Cámaras u Ondi Wifi
 (la «puerta» la decide el nombre del archivo, ver `puerta()` en `src/main.go`). Se arma con `armar/armar.sh`.
 
-- Publicada: la que baja la gente (`descargas/`, hoy 1.5.0). Versión de prueba aparte: `descargas/prueba/` (hoy 1.7.1), con
+- Publicada: la que baja la gente (`descargas/`, hoy 1.5.0). Versión de prueba aparte: `descargas/prueba/` (hoy 1.7.2), con
   su página propia sin indexar y el workflow «Ondi Scanner · versión de prueba» (`.github/workflows/scanner-prueba.yml`), que la
   abre y corre las pruebas en Mac (Apple e Intel), Windows y Linux. Armarla:
   `BETA=escaneo CANAL=prueba SOLO=scanner sh armar/armar.sh descargas/prueba`
 - Pasar la de prueba a publicada (solo con el «sí» de Christian): armar sin `CANAL` en `descargas/` y subir la versión en
   `descargas/version.json` (el aviso de versión nueva de los programas viejos sale de ahí).
+
+## 1.7.2 (prueba, 20/12): celulares y tablets (Christian 20/12: «falta que aparezca el celular iPhone conectado»)
+
+Christian probó la 1.7.1 en su casa y su iPhone, en el mismo wifi, no aparecía: un equipo existía solo si contestaba el ping
+o uno de los TCP 80/443/554/445/22, y un iPhone (o un Android) con la pantalla bloqueada no hace ninguna de las dos cosas.
+La tabla ARP se usaba solo para ponerle la MAC a los que ya habían contestado, y no había Bonjour.
+Código: `src/vecinos.go` (la tabla ARP con su estado), `src/mdns.go` (Bonjour), `src/moviles.go` (qué es un celular y la
+MAC que cambia), `src/datos/modelos.json` (los modelos de Apple), y lo que los junta en `src/nucleo.go`.
+
+- **Los que contestan solo a nivel de red** (`vecinos.go`): después del recorrido, cada IP de la red recorrida que está en
+  la tabla ARP de la compu con una MAC válida (no incompleta, ni de difusión, ni multicast) es un equipo, aunque no haya
+  contestado el ping ni los puertos. Se marca «Solo a nivel de red» (con el porqué) y en «Respuesta» dice ARP.
+  **Para no mostrar equipos que ya se fueron** (la tabla guarda MAC viejas; la Mac, hasta 20 minutos), se toma solo lo que
+  el sistema confirmó en este escaneo (el recorrido le manda paquetes a todas las IP, así que el sistema vuelve a preguntar):
+  - Linux (`ip -4 neigh`) y Windows (`Get-NetNeighbor` por PowerShell, sin administrador; tarda menos de un segundo):
+    REACHABLE, DELAY o PROBE sí; STALE solo si no estaba antes del escaneo; INCOMPLETE, FAILED, Unreachable y las fijas no.
+  - Mac (`arp -anl`): la columna «Expire(I)» (cuánto falta para que venza lo último que se recibió de ese equipo): vigente
+    sí; vencida solo si no estaba antes. Si el sistema no da el estado (`arp -an`, `arp -a`): solo lo que apareció durante
+    el escaneo (se compara la tabla de antes con la de después).
+  - Una IP que contestó Bonjour está, aunque su entrada sea vieja. Una MAC que aparece en dos o más IP no suma (un router
+    o un AP con proxy ARP contesta por todos). A esos equipos se les busca el nombre en el DNS (el del DHCP del router).
+  Los formatos de verdad de cada sistema se anotan en `TestVecinosSistema` (en los runners: Mac Apple e Intel, Windows,
+  Linux); `TestLeerARP` prueba Mac (`arp -an` y `-anl`), Linux (`ip neigh` con estados), Windows en inglés y en español y
+  Get-NetNeighbor.
+- **Bonjour / mDNS** (`mdns.go`), sin permisos de administrador y sin necesitar el puerto 5353 (que en la Mac es de
+  mDNSResponder): mientras se recorre, por multicast a 224.0.0.251:5353 por cada placa, desde un puerto cualquiera (los
+  equipos contestan directo a ese puerto, «legacy unicast») y, si se puede compartir el 5353 (Go lo abre con
+  SO_REUSEADDR/SO_REUSEPORT), también desde ahí. Al terminar, la misma pregunta directo a IP:5353 de cada equipo visto y de
+  cada IP de la tabla ARP, con el PTR inverso (`20.0.168.192.in-addr.arpa`, que iOS contesta bloqueado). Se preguntan
+  `_companion-link`, `_apple-mobdev2`, `_rdlink`, `_airplay`, `_raop`, `_googlecast`, `_androidtvremote2`, `_hap`,
+  `_printer`/`_ipp`, `_smb`, `_http` y otros (`servBonjour`); si llega una instancia sin modelo, se le pide su
+  `_device-info` (TXT `model=iPhone18,2`). Se saca el nombre que le puso el dueño (gana sobre el del DNS: es el que
+  reconoce el cliente), el host (`iPhone-de-Ana.local`), el modelo (`model`, `rpMd`, `am`, `md`, `ty`, `product`) y los
+  servicios. Lo que contesta otro por él (el «Sleep Proxy» de un Apple TV) va a la IP de su registro A. Textos por
+  `limpio()`. Nombres con compresión, sin vueltas infinitas y sin romperse con paquetes cortados (`TestBonjourRoto`).
+- **Celulares y tablets** (`moviles.go`), tipo `movil` (el que ya existía: así los escaneos guardados y Ondi web siguen
+  iguales), «Celular o tablet», color rosa de la fibra, con su dibujo de celular o de tablet (`visual.js`: iPad, Galaxy Tab…)
+  en la lista, la vista Íconos y la ficha; el filtro «Celulares» de la barra. Se reconoce, de lo más seguro a lo menos:
+  por Bonjour (el modelo iPhone/iPad, o `_apple-mobdev2`, que solo anuncian iOS y iPadOS); por el nombre de la red
+  («iPhone», «iPad», «android-…», «Galaxy», «Pixel», «Redmi»…); y, **probable**, por una MAC privada (o de un fabricante de
+  celulares si contestó solo ARP) sin ningún puerto abierto: dice «Probablemente un celular» (con puertos: «Celular o
+  compu»). Bonjour también dice qué son las Mac (compu), los Chromecast, televisores y HomeKit (IoT) y las impresoras.
+- **El modelo legible**: `src/datos/modelos.json` (datos, no código): identificador de Apple → nombre comercial, iPhone
+  desde el 8 (incluidos 16e, 17, 17 Pro, 17 Pro Max, Air, 17e, 18 Pro, 18 Pro Max y Duo) e iPad desde 2017 (incluidos
+  los M4/M5 y el mini A20 Pro). Fuentes: everymac.com (listas de identificadores de iPhone, iPad e iPhone Duo) y
+  theapplewiki.com (iPhone18,5, iPhone19,2, iPhone19,3), consultadas el 20/12/2026. Si no está, se muestra el
+  identificador tal cual. En la ficha y el CSV: «iPhone 17 Pro Max (iPhone18,2)». Sumar uno nuevo: una línea en el JSON.
+- **La MAC que cambia** (iOS «Dirección privada de Wi-Fi» rotativa, Android aleatoria): dos MAC privadas en la misma IP
+  (la del escaneo anterior o la que ve el router por SNMP) no dan «IP repetida» ni «Cambió la MAC» (`rotada()` en
+  `revision.go`); si una de las dos es de fábrica (una cámara reemplazada por un celular, por ejemplo) sí se avisa. Al
+  comparar con el escaneo anterior, un celular con MAC privada que no se encuentra por la MAC es el mismo si la vieja
+  también era privada y tiene el mismo nombre útil o la misma IP (no sale «Nuevo» y conserva su nota). Los celulares
+  que no están no se listan como «Ya no responde»: van y vienen. Un celular nunca queda en rojo por no tener puertos.
+- **Dónde se ve**: la lista (ícono, «Solo a nivel de red», ARP en Respuesta), el estado «Solo a nivel de red» arriba de
+  la lista (filtra), la ficha («Responde: Solo a nivel de red» y por qué, el modelo con su identificador, los servicios
+  Bonjour, «Se encontró por: la tabla ARP de esta compu, Bonjour (mDNS)»; sin «Encender» en los celulares), buscar
+  (también por el identificador y los servicios), el CSV («Estado»), el informe («Celular», «Tablet», «Probablemente un
+  celular»; en Servicios, «Solo a nivel de red») y la Terminal. Textos nuevos en los 16 idiomas.
+- Pruebas: `go test` (`TestLeerARP`, `TestSoloRed`, `TestVecinosSistema`, `TestBonjourIPhone` con las respuestas de un
+  iPhone armadas con el formato de iOS —compresión, cache-flush, TTL 10, AAAA y NSEC que se ignoran; no son capturas de un
+  iPhone real—, `TestBonjourChromecast`, `TestBonjourRoto`, `TestPreguntaMDNS`, `TestModelos`, `TestCelulares`,
+  `TestMACRotada`) y `servidor/pruebas/scanner/moviles.js` (necesita Linux y root): una red falsa de verdad (un puente y
+  tres equipos en su propio espacio de red) con un iPhone que no contesta el ping ni los puertos pero sí ARP y Bonjour
+  (`iphone-falso.py`), un Android solo ARP con MAC aleatoria y un equipo de siempre; lista, filtro, ficha, Íconos, CSV,
+  informe, claro y oscuro, compu, tablet y celular, los 16 idiomas y un segundo escaneo con la MAC del iPhone cambiada.
+- **Sin probar con un iPhone real**: que un iPhone 17 Pro Max bloqueado conteste el PTR inverso y el `_device-info` en la
+  red de Christian (lo dicen las fuentes y así se armó el iPhone falso, pero no se vio un paquete de verdad), y el
+  comportamiento de la tabla ARP de la Mac con un celular que se fue hace minutos.
 
 ## 1.7.1 (prueba, 20/12): nombres que dicen qué equipo es
 
@@ -121,6 +189,8 @@ configuración sería la versión Pro (anotada abajo, no hacerla). Código: `src
 
 - `cd ondi/scanner/src && go test .` (SNMP, red falsa, cofre, LLDP/CDP, idiomas, diccionarios, `netsh`, ping real a 127.0.0.1
   —en los runners de Mac, Windows y Linux—, las redes de la compu).
+- `node servidor/pruebas/scanner/moviles.js` — 1.7.2: celulares y tablets con una red falsa de verdad (netns, puente,
+  `iphone-falso.py`); necesita Linux, root, iproute2, iptables y ping.
 - `node servidor/pruebas/scanner/revision.js` — 1.7: la obra falsa (`camaras-falsas.py --obra`, `dhcp-falso.py` y
   `switch-falso.py` con el AP a 100 Mb/s en medio dúplex y el NAS con errores de CRC); necesita Linux y root.
 - `node servidor/pruebas/scanner/lista.js` — 1.6.1: lista densa con 263 equipos (red-grande.js), ping, red automática,
