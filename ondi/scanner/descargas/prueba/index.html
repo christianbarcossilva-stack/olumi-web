@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Ondi Scanner 1.6.1 · versión de prueba</title>
+<title>Ondi Scanner 1.7.0 · versión de prueba</title>
 <link rel="icon" href="../../../herr/escaneo/icono.svg" type="image/svg+xml">
 <style>
 :root{--bg:#F4F5F2;--panel:#fff;--ink:#14171A;--muted:#59626A;--line:#D9DDE1;--acc:#0B5FFF;color-scheme:light dark}
@@ -21,16 +21,18 @@ ul{padding-left:20px;color:var(--muted)}li{margin:4px 0}li b{color:var(--ink)}pr
 <body><div class="hilos"></div>
 <main>
 <span class="et">Versión de prueba · no es la publicada</span>
-<h1>Ondi Scanner 1.6.1 · Redes, VLAN e idiomas</h1>
+<h1>Ondi Scanner 1.7.0 · Revisión de la obra</h1>
 <p>Para probar antes de publicar. La 1.5.0 que baja la gente sigue igual en la página de Ondi Scanner.</p>
 <div class="bajar">
-<a class="b pri" id="win" href="OndiScanner.exe" download><b>Windows</b><span>OndiScanner.exe · 17 MB</span></a>
+<a class="b pri" id="win" href="OndiScanner.exe" download><b>Windows</b><span>OndiScanner.exe · 18 MB</span></a>
 <a class="b" id="mac" href="OndiScanner-Mac.zip" download><b>Mac</b><span>Apple e Intel · 18 MB</span></a>
 <a class="b" href="OndiScanner-Linux.tar.gz" download><b>Linux</b><span>x86 · 9 MB</span></a>
 <a class="b" href="OndiScanner-Linux-ARM.tar.gz" download><b>Linux ARM</b><span>Raspberry Pi y similares · 8 MB</span></a>
 </div>
 <ul>
-<li><b>Nuevo en la 1.6.1 · Lista con íconos chicos:</b> una línea por equipo con el ícono de su tipo en su color (cámara, grabador, access point, switch, router…), columnas que se ordenan, buscar en todos los datos y moverse con el teclado. Para ver grande, la vista «Íconos».</li>
+<li><b>Nuevo en la 1.7.0 · Revisión de la obra:</b> cada equipo con su luz (rojo crítico, ámbar para revisar, verde bien) y el porqué en palabras simples, con qué hacer: cámaras sin activar, firmware con fallas conocidas (CVE, con su fuente) o viejo, Telnet y FTP, video y ONVIF sin contraseña, página sin cifrar, UPnP y puertos abiertos a internet, IP repetida, IP de fábrica, otra red y máscara distinta. Solo mira: nunca entra a los equipos ni prueba contraseñas.</li>
+<li><b>Problemas de red de obra:</b> dos servidores DHCP en la misma red, puerta de enlace y DNS que no responden, y, leyendo los switches, enlaces a 10 o 100 Mb/s, en medio dúplex o con errores de CRC. Todo en la lista (con filtros), la ficha, el CSV y el informe para el cliente.</li>
+<li><b>De la 1.6.1 · Lista con íconos chicos:</b> una línea por equipo con el ícono de su tipo en su color (cámara, grabador, access point, switch, router…), columnas que se ordenan, buscar en todos los datos y moverse con el teclado. Para ver grande, la vista «Íconos».</li>
 <li><b>Ping continuo:</b> a uno o a varios equipos a la vez, desde la lista o la ficha, con el tiempo en ms, los perdidos y el latido. Sin permisos de administrador.</li>
 <li><b>La red de tu wifi al abrir:</b> arranca en la red de la placa que estás usando, con su máscara y el nombre del wifi; un botón por placa para cambiarla, o escribila a mano.</li>
 <li><b>16 idiomas:</b> la primera vez elegís el idioma y entrás; después se cambia con el globo de arriba. Lo usan también el informe y Ondi Cámaras y Ondi Wifi.</li>
@@ -39,10 +41,10 @@ ul{padding-left:20px;color:var(--muted)}li{margin:4px 0}li b{color:var(--ink)}pr
 <li><b>Equipos que se ven:</b> vistas Lista, Íconos y Red, con el dibujo de cada equipo, su marca, el ícono de su página y sus servicios.</li>
 </ul>
 <p>Huellas SHA-256 para comprobar los archivos:</p>
-<pre>534674c8e840adec4e8419c7d8050f1549d62fbe48b462ed331adc3a745cf0cd  OndiScanner.exe
-a568cfa8024a797029b508220b03b9b8024322b14597f988e6965f211a2a5369  OndiScanner-Mac.zip
-1bfea90f9a0cd357e8bcec18f4e8a3ebdde9eb14464d6147fa46dc554253f7cb  OndiScanner-Linux-ARM.tar.gz
-078cdd8426baca08c018ace3983ab18161268a368f7aafa3d6abe5b51f8d87d6  OndiScanner-Linux.tar.gz</pre>
+<pre>e9a9cabe8111d16910e77a7dcb40dbee126c7f60b27fcb640257aabda0e95d73  OndiScanner.exe
+a902ae4e73a3cb363bf5cbc5bddbcfed472290a5b0349b3897f4f2bd236a89a4  OndiScanner-Mac.zip
+8349c892ff1478092c5bc68ab17118e5102ea7332536b202a94b7c18fa62738b  OndiScanner-Linux-ARM.tar.gz
+776b69d4c59dd46baf597510622910cbf2c0ca31765befd157c1d744ecc7b2f9  OndiScanner-Linux.tar.gz</pre>
 </main>
 <script>/* el botón principal es el de este sistema */ if (/Mac/.test(navigator.platform || navigator.userAgent)) { document.getElementById('mac').classList.add('pri'); document.getElementById('win').classList.remove('pri'); document.querySelector('.bajar').prepend(document.getElementById('mac')); }</script>
 </body>
