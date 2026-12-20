@@ -549,7 +549,7 @@ export async function abrirMaqueta(o) {
     if (b.id === 'bpared') paredes({ alta: 'corte', corte: 'baja', baja: 'alta' }[ctx.paredes]);
     if (b.id === 'bgrid') { ED.grilla = !ED.grilla; b.setAttribute('aria-pressed', ED.grilla); grilla.visible = ED.on && ED.grilla; cuadricula = grilla.visible; pintaSuelo(); motor.dirty = true; } });
   document.addEventListener('click', e => { const b = e.target.closest('[data-cerrar]'); if (b) $('#' + b.dataset.cerrar).hidden = true; });
-  const pegar = (v, alt) => alt ? Math.round(v * 100) / 100 : Math.round(v * 2) / 2;
+  const pegar = (v, alt) => alt ? Math.round(v * 100) / 100 : Math.round(v * 4) / 4;   // grilla de 25 cm, como las paredes (antes 50; Christian 19/12); Alt: libre, de a 1 cm
   let nid = 1; const nuevoId = t => { let id; do id = t.slice(0, 3) + (nid++).toString(36); while (E.piezas.some(p => p.id === id)); NACEN.add(id); return id; };
   // ---------- plantas (como en Los Sims): Re Pág / Av Pág o las flechitas de la barra cambian la planta en la que se dibuja ----------
   // Lo que se pone nace en la planta activa y sube 2,8 m por planta. Editando se ven la planta activa y las de abajo; de cada plano, solo el de la planta activa.
@@ -732,7 +732,7 @@ export async function abrirMaqueta(o) {
   function copiarGrupo(L) { copiaG = JSON.stringify({ c: cajaGrupo(L), L }); copia = null; toast(`${L.length} piezas copiadas · Ctrl+V las pega donde está el puntero`); }
   // pegar: el centro del grupo va al punto del piso bajo el puntero (o al lado del original, si el puntero no está en la maqueta)
   function pegarGrupo(x, y, forzar) { if (!copiaG) return; const { c, L } = JSON.parse(copiaG), p = x != null ? motor.enPiso(x, y) : null; let dx = 4, dz = 4;
-    if (p) { dx = Math.round((p.x - c[0]) * 2) / 2; dz = Math.round((p.z - c[1]) * 2) / 2; } if (!dx && !dz) { dx = dz = 4; }
+    if (p) { dx = Math.round((p.x - c[0]) * 4) / 4; dz = Math.round((p.z - c[1]) * 4) / 4; } if (!dx && !dz) { dx = dz = 4; }
     const h = clonarGrupo(L, dx, dz, { forzar }); if (!Array.isArray(h)) { avisoNoEntra(h.mal, 'Llevá el puntero a un lugar libre y pegá de nuevo', 'V'); return; }
     toast(`${h.length} piezas pegadas${forzar && chocaGrupo(h) ? ', encimadas (Alt)' : ''} · Ctrl+Z para volver`); }
   async function sacarGrupo(L) { const prot = L.filter(q => TIPOS[q.t] && TIPOS[q.t].protegido), n = L.length;
