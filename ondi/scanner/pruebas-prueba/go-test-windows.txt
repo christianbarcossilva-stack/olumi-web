@@ -1,0 +1,151 @@
+=== RUN   TestLeerSADP
+--- PASS: TestLeerSADP (0.00s)
+=== RUN   TestLeerDahua
+--- PASS: TestLeerDahua (0.00s)
+=== RUN   TestLeerONVIF
+--- PASS: TestLeerONVIF (0.00s)
+=== RUN   TestLeerSSDP
+--- PASS: TestLeerSSDP (0.00s)
+=== RUN   TestDescubrirMulticast
+    descubrir_test.go:96: no llegó el multicast en esta máquina (encontrado: map[])
+--- SKIP: TestDescubrirMulticast (1.51s)
+=== RUN   TestEscaneoCamarasYCambios
+    descubrir_test.go:148: no llegó el multicast en esta máquina
+--- SKIP: TestEscaneoCamarasYCambios (3.56s)
+=== RUN   TestIdiomaDe
+--- PASS: TestIdiomaDe (0.00s)
+=== RUN   TestIdiomaElegidoYT
+--- PASS: TestIdiomaElegidoYT (0.01s)
+=== RUN   TestDiccionarios
+--- PASS: TestDiccionarios (0.03s)
+=== RUN   TestNetshPlacas
+--- PASS: TestNetshPlacas (0.00s)
+=== RUN   TestPingLocal
+    idioma_test.go:115: ping windows: 1.00 ms, TTL 128
+--- PASS: TestPingLocal (0.30s)
+=== RUN   TestMisRedes
+    idioma_test.go:135: redes: [{IP:10.1.0.107 Red:10.1.0.0/24 Placa:Ethernet 3 Cuanto:254 Prefijo:20 Mascara:255.255.240.0 Entera:10.1.0.0/20 Wifi:false SSID: Activa:true}]
+--- PASS: TestMisRedes (0.00s)
+=== RUN   TestBonjourIPhone
+--- PASS: TestBonjourIPhone (0.00s)
+=== RUN   TestBonjourChromecast
+--- PASS: TestBonjourChromecast (0.00s)
+=== RUN   TestBonjourRoto
+--- PASS: TestBonjourRoto (0.01s)
+=== RUN   TestPreguntaMDNS
+--- PASS: TestPreguntaMDNS (0.00s)
+=== RUN   TestModelos
+--- PASS: TestModelos (0.00s)
+=== RUN   TestCelulares
+--- PASS: TestCelulares (0.00s)
+=== RUN   TestMACRotada
+--- PASS: TestMACRotada (0.00s)
+=== RUN   TestLimpio
+--- PASS: TestLimpio (0.00s)
+=== RUN   TestGenerico
+--- PASS: TestGenerico (0.00s)
+=== RUN   TestRouterZTE
+--- PASS: TestRouterZTE (0.00s)
+=== RUN   TestPrioridadNombre
+--- PASS: TestPrioridadNombre (0.00s)
+=== RUN   TestMasNueva
+--- PASS: TestMasNueva (0.00s)
+=== RUN   TestPuerta
+--- PASS: TestPuerta (0.00s)
+=== RUN   TestLeerPuertos
+--- PASS: TestLeerPuertos (0.00s)
+=== RUN   TestInseguro
+--- PASS: TestInseguro (0.00s)
+=== RUN   TestClaveLocal
+--- PASS: TestClaveLocal (0.01s)
+=== RUN   TestBER
+--- PASS: TestBER (0.00s)
+=== RUN   TestLLDPyCDP
+--- PASS: TestLLDPyCDP (0.00s)
+=== RUN   TestRedFalsa
+    red_test.go:92: hace falta Linux (127.0.0.2-4) y python3 con cryptography
+--- SKIP: TestRedFalsa (0.00s)
+=== RUN   TestCofre
+--- PASS: TestCofre (0.01s)
+=== RUN   TestEscucharPermiso
+    red_test.go:252: windows: En Windows no se puede escuchar al switch sin instalar un programa de captura (Npcap), y Ondi Scanner no instala nada. Alcanza con leer los switches por SNMP: dice lo mismo y más.
+--- PASS: TestEscucharPermiso (0.00s)
+=== RUN   TestSnmpdReal
+    red_test.go:261: ONDI_SNMPD=1 con snmpd en 127.0.0.1 (lo arma el workflow)
+--- SKIP: TestSnmpdReal (0.00s)
+=== RUN   TestFechaFirmware
+--- PASS: TestFechaFirmware (0.00s)
+=== RUN   TestBaseSeguridad
+--- PASS: TestBaseSeguridad (0.00s)
+=== RUN   TestRevisarEquipo
+--- PASS: TestRevisarEquipo (0.00s)
+=== RUN   TestReEnlaces
+--- PASS: TestReEnlaces (0.00s)
+=== RUN   TestDHCPDosServidores
+--- PASS: TestDHCPDosServidores (0.90s)
+=== RUN   TestRutasYDNS
+--- PASS: TestRutasYDNS (0.30s)
+=== RUN   TestIGD
+--- PASS: TestIGD (0.00s)
+=== RUN   TestSinClave
+--- PASS: TestSinClave (0.00s)
+=== RUN   TestInformeRevision
+--- PASS: TestInformeRevision (0.00s)
+=== RUN   TestLeerARP
+--- PASS: TestLeerARP (0.00s)
+=== RUN   TestSoloRed
+--- PASS: TestSoloRed (0.00s)
+=== RUN   TestVecinosSistema
+    vecinos_test.go:131: arp -a (<nil>):
+        
+        Interface: 172.28.0.1 --- 0xb
+          Internet Address      Physical Address      Type
+          172.28.15.255         ff-ff-ff-ff-ff-ff     static    
+          224.0.0.22            01-00-5e-00-00-16     static    
+          239.255.255.250       01-00-5e-7f-ff-fa     static    
+          239.255.255.251       01-00-5e-7f-ff-fb     static    
+        
+        Interface: 10.1.0.107 --- 0xe
+          Internet Address      Physical Address      Type
+          10.1.0.1              12-34-56-78-9a-bc     dynamic   
+          10.1.15.255           ff-ff-ff-ff-ff-ff     static    
+          224.0.0.22            01-00-5e-00-00-16     static    
+          224.0.0.252           01-00-5e-00-00-fc     static    
+          239.255.255.250       01-00-5e-7f-ff-fa     static    
+          239.255.255.251       01-00-5e-7f-ff-fb     static    
+          255.255.255.255       ff-ff-ff-ff-ff-ff     static    
+    vecinos_test.go:131: powershell -NoProfile (<nil>):
+        239.255.255.251 01-00-5E-7F-FF-FB Permanent
+        239.255.255.250 01-00-5E-7F-FF-FA Permanent
+        224.0.0.22 01-00-5E-00-00-16 Permanent
+        172.28.15.255 FF-FF-FF-FF-FF-FF Permanent
+        255.255.255.255 FF-FF-FF-FF-FF-FF Permanent
+        239.255.255.251 01-00-5E-7F-FF-FB Permanent
+        239.255.255.250 01-00-5E-7F-FF-FA Permanent
+        224.0.0.252 01-00-5E-00-00-FC Permanent
+        224.0.0.22 01-00-5E-00-00-16 Permanent
+        10.1.15.255 FF-FF-FF-FF-FF-FF Permanent
+        10.1.0.1 12-34-56-78-9A-BC Reachable
+        239.255.255.251  Permanent
+        239.255.255.250  Permanent
+        224.0.0.22  Permanent
+    vecinos_test.go:135: vecinosSistema(true): 1 en 537ms: map[10.1.0.1:{12:34:56:78:9A:BC 114}]
+--- PASS: TestVecinosSistema (3.82s)
+=== RUN   TestCanalBandaFrecuencia
+--- PASS: TestCanalBandaFrecuencia (0.00s)
+=== RUN   TestElementosDelBeacon
+--- PASS: TestElementosDelBeacon (0.00s)
+=== RUN   TestListaBSSDeWindows
+--- PASS: TestListaBSSDeWindows (0.00s)
+=== RUN   TestEdadFiletime
+--- PASS: TestEdadFiletime (0.00s)
+=== RUN   TestInterfacesYConexion
+--- PASS: TestInterfacesYConexion (0.00s)
+=== RUN   TestSystemProfiler
+--- PASS: TestSystemProfiler (0.00s)
+=== RUN   TestNmcliYProc
+--- PASS: TestNmcliYProc (0.00s)
+=== RUN   TestCompletarLecturaDeLaMac
+--- PASS: TestCompletarLecturaDeLaMac (0.00s)
+PASS
+ok  	ondiscanner	10.489s
