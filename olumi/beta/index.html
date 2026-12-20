@@ -16541,7 +16541,7 @@ function dspTec(id,dia,U){const now=Date.now(),hoy=dia===today(),t=h=>hm(h)==nul
   const mat=sum(plan,p=>(p.j.matStock||[]).length+(p.j.materiales?String(p.j.materiales).split(/[,;\n]+/).filter(x=>x.trim()).length:0));
   const sinFirma=plan.filter(p=>p.j.estado==='terminado'&&!(p.j.firma&&p.j.firma.id)).length;
   const urg=al?(al.c==='bad'?0:1):cur||viaje?2:eHoy?3:4;
-  return{id,n:personName(id).replace(' (vos)',''),plan,real,ini,est,fin,sinCierre,cur,next,viaje,eta,hechas,al,st,noLlega,libreMin,urg,veh:jr&&jr.veh,obra,via,extra,mat,sinFirma,jh,hoy}}
+  return{dia,id,n:personName(id).replace(' (vos)',''),plan,real,ini,est,fin,sinCierre,cur,next,viaje,eta,hechas,al,st,noLlega,libreMin,urg,veh:jr&&jr.veh,obra,via,extra,mat,sinFirma,jh,hoy}}
 function dspAxis(L,dia){let a=7,b=19;const x=ms=>(ms-hm2ms(dia,'00:00'))/3600e3;
   L.forEach(r=>{[...r.plan.flatMap(p=>[p.a,p.b,p.l,p.f]),...r.real.flatMap(s=>[s.a,s.b]),r.ini,r.fin].forEach(v=>{if(v){a=Math.min(a,Math.floor(x(v)));b=Math.max(b,Math.ceil(x(v)))}})});
   if(dia===today())b=Math.max(b,Math.ceil(x(Date.now())+.01));a=Math.max(0,a);b=Math.min(24,b);return{a,b,o:hm2ms(dia,'00:00')}}
@@ -16554,7 +16554,7 @@ function dspTrack(r,X,mini){const w=(a,b)=>`left:${dspPct(X,a).toFixed(2)}%;widt
   return`<div class="dsp-tr${mini?' mini':''}" style="--h:${X.b-X.a}"><div class="dsp-lp">${pl}</div><div class="dsp-lr">${re}</div>${now}</div>`}
 const dspAv=r=>`<span class="dsp-av" style="background:${techColor(r.id)}">${esc((r.n||'?')[0])}</span>`;
 const dspIni=r=>r.ini?`<span class="dsp-ini"><span>${r.hoy?'Arrancó':'Jornada'}</span> <b class="num">${dspHM(r.ini)}${!r.hoy&&r.fin?'–'+dspHM(r.fin):''}</b>${r.est?' <small title="Sin jornada marcada: es la hora de su primera acción del día">estimada</small>':''}</span>`:`<span class="dsp-ini">${r.plan[0]&&r.plan[0].a?`<span>Primera visita</span> <b class="num">${dspHM(r.plan[0].a)}</b>`:'<span>Sin visitas</span>'}</span>`;
-const dspAl=r=>r.al?`<span class="dsp-al ${r.al.c}"><b>${r.al.t}</b><small>${esc(r.al.s)}</small></span>`:`<span class="dsp-al"><b>${r.hoy?(r.fin?'Cerró':r.st[1]==='Terminó sus visitas'?'Libre':r.ini?'Al día':r.plan.length?'Todavía no empieza':'Sin visitas'):r.sinCierre?'Sin cierre':r.fin?'Cerró':'—'}</b>${r.hoy&&r.noLlega.length?`<small>${pl(r.noLlega.length,'visita no entra hoy','visitas no entran hoy')}</small>`:''}</span>`;
+const dspAl=(r,card)=>r.al?`<span class="dsp-al ${r.al.c}"><b>${r.al.t}</b><small>${esc(r.al.s)}</small></span>`:`<span class="dsp-al"><b>${r.hoy?(r.fin?'Cerró':r.st[1]==='Terminó sus visitas'?'Libre':r.ini?'Al día':r.plan.length?'Todavía no empieza':'Sin visitas'):r.sinCierre?'Sin cierre':r.fin?'Cerró':'—'}</b>${r.hoy&&r.noLlega.length&&!card?`<small>${pl(r.noLlega.length,'visita no entra hoy','visitas no entran hoy')}</small>`:''}</span>`;
 const dspHechas=r=>`<span class="dsp-h" title="Visitas hechas">${r.hechas} de ${r.plan.length}</span>`;
 function dspVl(r){return r.plan.length?`<ol class="dsp-vl">${r.plan.map(p=>{const j=p.j,tar=p.a&&p.l?dspMin(p.l-p.a):0;
   return`<li><button type="button" data-open="trab:${esc(j.id)}"><b class="num">${esc(j.hora||'—')}</b><span><b>${esc(jCli(j)||'Visita')}</b><small>${esc(j.titulo||'')}</small></span><small class="dsp-vs">${j.estado==='terminado'?`Hecha${p.l&&p.f?' '+dspHM(p.l)+'–'+dspHM(p.f):''}`:j.estado==='en_curso'?'En obra'+(p.l?' desde '+dspHM(p.l):''):r.hoy&&jEnViaje(j)?'En viaje':'Pendiente'}${tar>dspU().tarde?` · ${tar} min tarde`:''}</small></button></li>`}).join('')}</ol>`:''}
@@ -16570,13 +16570,13 @@ function dspA(L,X){const hs=[];for(let h=X.a;h<=X.b;h++)hs.push(`<span style="le
     <div class="dsp-ley"><span><i class="dsp-p"></i>Agendado</span><span><i class="dsp-r obra"></i>En obra</span><span><i class="dsp-r viaje"></i>Viaje</span><span><i class="dsp-r pausa"></i>Almuerzo o pausa</span><span><i class="dsp-r exc"></i>Pasado de tiempo</span></div></div>`}
 function dspB(L,X,hoy){const L2=L.slice().sort((a,b)=>a.urg-b.urg||a.n.localeCompare(b.n,'es'));
   const card=r=>{const nx=r.next,atr=nx&&nx.a&&r.eta?dspMin(r.eta-nx.a):0;
-    return`<article class="dsp-card${r.al?' '+r.al.c:''}"><header>${dspAv(r)}<div class="dsp-who"><b class="dsp-n">${esc(r.n)}</b>${dspIni(r)}</div>${dspAl(r)}</header>
+    return`<article class="dsp-card${r.al?' '+r.al.c:''}"><header>${dspAv(r)}<div class="dsp-who"><b class="dsp-n">${esc(r.n)}</b>${dspIni(r)}</div>${dspAl(r,1)}</header>
       <p class="dsp-st">${ic(r.st[0],'in')}<b>${esc(r.st[1])}</b>${r.st[2]?`<small>${esc(r.st[2])}</small>`:''}</p>
       <dl>${hoy&&nx?`<div><dt>Próxima</dt><dd><button type="button" data-open="trab:${esc(nx.j.id)}"><b class="num">${esc(nx.j.hora||'—')}</b> ${esc(jCli(nx.j)||'')} · ${esc(nx.j.titulo||'')}</button></dd></div>${r.eta?`<div><dt>Llega</dt><dd><b class="num">~${dspHM(r.eta)}</b>${atr>0?` <small>${atr} min después de lo agendado</small>`:''}</dd></div>`:''}`:''}
         <div><dt>Visitas</dt><dd>${dspHechas(r)}${r.hoy&&r.noLlega.length?` <small>${pl(r.noLlega.length,'no entra hoy','no entran hoy')}</small>`:''}</dd></div></dl>${dspTrack(r,X,true)}</article>`};
   return`<div class="dsp-b${hoy?'':' sinmapa'}"><div class="dsp-cards">${L2.map(card).join('')}</div>${hoy&&hasVivo()?`<section class="dsp-mapa"><div id="vivoMapHost"></div></section>`:''}</div>`}
 function dspCierre(L,hoy){const J=new Map();L.forEach(r=>r.plan.forEach(p=>J.set(p.j.id,p.j)));const t=sum(L,r=>r.obra),v=sum(L,r=>r.via),x=sum(L,r=>r.extra),veh=r=>!r.veh?'—':(r.veh.fallas||[]).length?`<span class="tag t-warn">${esc(r.veh.fallas.join(' · '))}</span>`:r.veh.hecha?'Sin fallas':'Sin revisar';
-  const jor=r=>r.ini?`${dspHM(r.ini)}–${r.fin?dspHM(r.fin):r.sinCierre?'':'…'}${r.sinCierre?'<span class="tag t-warn">sin cierre</span>':''}`:'—';
+  const jor0=r=>r.ini?`${dspHM(r.ini)}–${r.fin?dspHM(r.fin):r.sinCierre?'':'…'}${r.sinCierre?'<span class="tag t-warn">sin cierre</span>':''}`:'—',jor=r=>typeof window.jornadaEditar==='function'&&!readonly&&dspJr(r.id,r.dia)?`<button type="button" class="dsp-je" data-dsp="jedit:${esc(r.id)}|${r.dia}" title="Corregir horario">${jor0(r)}</button>`:jor0(r);
   const rows=L.filter(r=>r.plan.length||r.ini);
   return`<section class="dsp-cierre"><div class="vhead"><div><h2>${hoy?'Cómo va la jornada':'Cierre del día'}</h2><p class="sub">${hoy?'Hasta ahora · se completa al cerrar el día':'Horas en obra, de viaje y extra, visitas, firmas, materiales y vehículo'}</p></div></div>
     <div class="tablewrap only-dsk"><table><thead><tr><th>Técnico</th><th>Jornada</th><th class="n">En obra</th><th class="n">Viaje</th><th class="n">Extra</th><th class="n">Visitas</th><th class="n">Sin firma</th><th class="n">Materiales</th><th>Vehículo</th></tr></thead>
@@ -16601,7 +16601,7 @@ try{MENUEXTRA.despacho=['Despacho','Agenda contra lo real de cada técnico, hoy'
   const b=document.querySelector('.nav [data-view="vivo"]');if(b&&!document.querySelector('.nav [data-view="despacho"]'))b.insertAdjacentHTML('afterend','<button data-view="despacho" class="dsk"><svg viewBox="0 0 24 24"><path d="M3.5 6.5h7M13.5 6.5h7M3.5 12h11M17.5 12h3M3.5 17.5h4M10.5 17.5h10"/><path d="M12 4v5M16 9.5v5M8.5 15v5" stroke-width="1.4"/></svg>Despacho</button>')}catch(e){}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-dsp],[data-dspver]');if(!b)return;e.preventDefault();
   if(b.dataset.dspver){DSP.ver=b.dataset.dspver;lsSet('olumi.despVer',DSP.ver);sr();return}const [k,v]=b.dataset.dsp.split(/:(.*)/);
-  if(k==='dia'){DSP.dia=v;sr()}else if(k==='ajustes'){AJTAB='aj-despacho';go('ajustes')}else if(k==='foco'){if(DSP.ver==='b'&&VIVO.map){const p=posOf(v);if(p)VIVO.map.setView([p.lat,p.lng],15)}else openSheet('tec',v)}});
+  if(k==='dia'){DSP.dia=v;sr()}else if(k==='ajustes'){AJTAB='aj-despacho';go('ajustes')}else if(k==='jedit'){const [u,f]=v.split('|');window.jornadaEditar(u,f)}else if(k==='foco'){if(DSP.ver==='b'&&VIVO.map){const p=posOf(v);if(p)VIVO.map.setView([p.lat,p.lng],15)}else openSheet('tec',v)}});
 document.addEventListener('change',e=>{const t=e.target;if(!t)return;if(t.id==='dspDia'){DSP.dia=t.value&&t.value<today()?t.value:'';sr()}else if(t.id==='dspGr'){DSP.grupo=t.value;sr()}
   else if(t.dataset&&t.dataset.dspu){const k=t.dataset.dspu,n=Math.round(n0(t.value));if(n<1||n>(k==='exc'?500:240)){toast('Poné un número entre 1 y '+(k==='exc'?500:240));t.value=dspU()[k];return}
     saveCfg({...CFG,despacho:{...(CFG.despacho||{}),[k]:n}}).then(()=>toast('Guardado')).catch(handleErr)}});
@@ -16625,7 +16625,7 @@ document.head.insertAdjacentHTML('beforeend',`<style id="tab167">
 .dsp-fila{display:grid;grid-template-columns:230px minmax(0,1fr) 54px 168px;gap:14px;align-items:center;padding:10px 16px;border-top:1px solid var(--line-2,var(--line))}
 .dsp-fila.dsp-hd{border-top:0;padding-bottom:0}.dsp-hs{position:relative;height:16px;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}.dsp-hs span{position:absolute;transform:translateX(-50%)}.dsp-hs span:first-child{transform:none}.dsp-hs span:last-child{transform:translateX(-100%)}
 .dsp-q{display:flex;align-items:center;gap:10px;min-width:0}.dsp-who{display:grid;min-width:0;flex:1}.dsp-n{font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dsp-ini{font-size:12.5px;color:var(--muted);white-space:nowrap}.dsp-ini b{color:var(--fg);font-weight:600}.dsp-ini small{font-size:11px;border:1px solid var(--line);border-radius:99px;padding:0 6px;margin-left:2px}
+.dsp-ini{font-size:12.5px;color:var(--muted);display:flex;flex-wrap:wrap;align-items:baseline;gap:0 4px;min-width:0}.dsp-ini>*{white-space:nowrap}.dsp-ini b{color:var(--fg);font-weight:600}.dsp-ini small{font-size:11px;border:1px solid var(--line);border-radius:99px;padding:0 6px;margin-left:2px}
 .dsp-h{font-size:13.5px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}.dsp-hd .dsp-h{font-size:11px;font-weight:500;color:var(--muted)}
 .dsp-tr{position:relative;height:46px;border-radius:10px;background:linear-gradient(90deg,color-mix(in srgb,var(--fg) 9%,transparent) 1px,transparent 1px) 0 0/calc(100%/var(--h)) 100%,var(--surface-2)}
 .dsp-tr.mini{height:26px;margin-top:10px;border-radius:8px}
@@ -16648,14 +16648,14 @@ document.head.insertAdjacentHTML('beforeend',`<style id="tab167">
 .dsp-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
 .dsp-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;min-width:0;position:relative}
 .dsp-card.bad{box-shadow:inset 4px 0 0 var(--bad)}.dsp-card.warn{box-shadow:inset 4px 0 0 var(--warn)}
-.dsp-card header{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.dsp-card header .dsp-al{text-align:right;max-width:45%}.dsp-card header .dsp-al:is(.bad,.warn){order:3;flex:1 1 100%;max-width:none;text-align:left;display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline}
+.dsp-card header{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.dsp-card header .dsp-who{flex:1 1 0}.dsp-card header .dsp-al{text-align:right;max-width:45%;flex:none}.dsp-card header .dsp-al:is(.bad,.warn){order:3;flex:1 1 100%;max-width:none;text-align:left;display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline}
 .dsp-st{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin:12px 0 8px;font-size:14px}.dsp-st small{color:var(--muted);font-size:12.5px}.dsp-st .ic{width:17px;height:17px}
 .dsp-card dl{display:grid;gap:4px;margin:0;font-size:13px}.dsp-card dl>div{display:grid;grid-template-columns:62px minmax(0,1fr);gap:8px;align-items:baseline}.dsp-card dt{color:var(--muted);font-size:12px}.dsp-card dd{margin:0;min-width:0}
 .dsp-card dd small{color:var(--muted)}.dsp-card dd button{all:unset;cursor:pointer;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}.dsp-card dd button:hover{text-decoration:underline}
 .dsp-mapa{position:sticky;top:12px;height:min(640px,calc(100vh - 140px));border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--surface-2)}
 .dsp-mapa #vivoMapHost>p.muted{padding:40% 16px 16px!important}
 .dsp-cierre{margin-top:28px}.dsp-cierre h2{margin:0;font-size:20px}.dsp-cierre tfoot td{font-weight:700;border-top:1px solid var(--line)}.dsp-cierre td .tag{margin-left:6px}
-.dsp-cl .r-main{display:grid;gap:2px}.dsp-cx{display:flex;flex-wrap:wrap;color:var(--muted);font-size:13px}.dsp-cx b{color:var(--fg);font-weight:600}.dsp-cx>span+span::before{content:"·";margin:0 6px}
+.dsp-cl .r-main{display:grid;gap:2px}.dsp-je{all:unset;cursor:pointer;border-bottom:1px dashed color-mix(in srgb,var(--fg) 35%,transparent)}.dsp-je:hover{border-bottom-style:solid}.dsp-je:focus-visible{outline:2px solid var(--accent)}.dsp-cx{display:flex;flex-wrap:wrap;color:var(--muted);font-size:13px}.dsp-cx b{color:var(--fg);font-weight:600}.dsp-cx>span+span::before{content:"·";margin:0 6px}
 .dsp>.hint{margin-top:14px}
 .dsp-uf{display:flex;align-items:center;gap:8px}.dsp-uf input{max-width:110px}.dsp-us .fld>small{font-size:12px}
 body.tv .dsp{padding:4px 6px}body.tv .dsp .vhead .tools>:not([data-act=vivotv]):not(.dsp-ver){display:none}body.tv .dsp-mapa{height:calc(100vh - 220px)}body.tv .dsp-cierre,body.tv .dsp>.hint{display:none}

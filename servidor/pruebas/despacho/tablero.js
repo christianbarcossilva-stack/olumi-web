@@ -56,6 +56,13 @@ const SEED = `(async()=>{const h=today(),a=addDays(h,-1);let PJ;const J=(id,x)=>
   await PJ('u-d4_'+a,{tec:'u-d4',fecha:a,inicio:ms(a,'08:15'),fin:ms(a,'19:30'),veh:{hecha:true,fallas:[]},cambios:[],origen:'app'});
   await put('cuadrillas','cu2',{nombre:'Cuadrilla CCTV',liderId:'u-d2',miembros:['u-d2','u-d5','u-d6']});
   sr()})()`;
+// textos que se pisan adentro de cada fila o tarjeta: cada texto con su caja real (recortada por los contenedores que cortan), de a pares
+const PISADOS = () => { const out = [], clip = (r, el, top) => { for (let p = el; p && p !== top.parentElement; p = p.parentElement) { const c = getComputedStyle(p); if (/hidden|clip|auto|scroll/.test(c.overflowX + c.overflowY)) { const q = p.getBoundingClientRect(); r = { l: Math.max(r.l, q.left), t: Math.max(r.t, q.top), r: Math.min(r.r, q.right), b: Math.min(r.b, q.bottom) }; } } return r; };
+  for (const box of document.querySelectorAll('.dsp-fila:not(.dsp-hd),.dsp-card,.dsp-k,.dsp-cierre tr,.dsp-cl .row')) { if (!box.offsetParent) continue; const cs = [], tw = document.createTreeWalker(box, NodeFilter.SHOW_TEXT); let x, k = 0;
+    while ((x = tw.nextNode())) { k++; const t = x.nodeValue.trim(); if (!t || !x.parentElement.offsetParent) continue; const g = document.createRange(); g.selectNodeContents(x); for (const q of g.getClientRects()) { if (q.width < 1) continue; const r = clip({ l: q.left, t: q.top, r: q.right, b: q.bottom }, x.parentElement, box); if (r.r - r.l > 1 && r.b - r.t > 1) cs.push({ t, r, k }); } }
+    box.querySelectorAll('.dsp-lp').forEach(l => { const ps = [...l.children].map(e => e.getBoundingClientRect()); ps.forEach((a, i) => ps.slice(i + 1).forEach(b => { if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1) out.push('bloques de la agenda'); })); });
+    for (let i = 0; i < cs.length; i++) for (let j = i + 1; j < cs.length; j++) { if (cs[i].k === cs[j].k) continue; const a = cs[i].r, b = cs[j].r, w = Math.min(a.r, b.r) - Math.max(a.l, b.l), h = Math.min(a.b, b.b) - Math.max(a.t, b.t); if (w > 1.5 && h > 2) out.push(`«${cs[i].t}» sobre «${cs[j].t}»`); } }
+  return [...new Set(out)]; };
 const UID = { owner: 'u-owner', encargado: 'u-enc', tecnico: 'u-tec', subcontratista: 'u-sub', cliente: 'u-cli', administracion: 'u-adm' };
 (async () => {
   await new Promise(r => srv.listen(PUERTO, '127.0.0.1', r)); if (CAP) fs.mkdirSync(CAP, { recursive: true });
@@ -91,6 +98,7 @@ const UID = { owner: 'u-owner', encargado: 'u-enc', tecnico: 'u-tec', subcontrat
     T0(`${n} A: franja con arrancaron, atrasados, visitas y libre`, /Arrancaron/i.test(A.franja) && /Atrasad/i.test(A.franja) && /Visitas/i.test(A.franja) && /Camila/.test(A.franja), A.franja);
     T0(`${n} A: marcador de ahora y selector de versión (beta)`, A.ahora && A.sel, A);
     T0(`${n} A: sin scroll horizontal de la página`, !A.horiz);
+    let pis = await p.evaluate(`(${PISADOS})()`); T0(`${n} A: ningún texto se pisa`, !pis.length, pis);
     await foto('a-hoy');
     // tocar un bloque abre la visita
     await p.click('[data-open="trab:k4"]:visible'); await p.waitForTimeout(500);
@@ -104,6 +112,7 @@ const UID = { owner: 'u-owner', encargado: 'u-enc', tecnico: 'u-tec', subcontrat
     T0(`${n} B: tarjetas ordenadas por urgencia (primero las que piden acción)`, B.n === 8 && ['Bruno', 'Joaquín'].includes(B.orden[0]) && B.orden.indexOf('Camila') > B.orden.indexOf('Federico'), B.orden);
     T0(`${n} B: Rodrigo en viaje con próxima parada y llegada estimada`, /viaje/i.test(B.rod) && /Llega|llega/.test(B.rod) && /Portero/.test(B.rod), B.rod);
     T0(`${n} B: el mapa en vivo al lado`, B.map); T0(`${n} B: sin scroll horizontal`, !B.horiz);
+    pis = await p.evaluate(`(${PISADOS})()`); T0(`${n} B: ningún texto se pisa`, !pis.length, pis);
     await foto('b-hoy');
     // cierre de ayer
     await ver('a', 1);
@@ -113,6 +122,7 @@ const UID = { owner: 'u-owner', encargado: 'u-enc', tecnico: 'u-tec', subcontrat
     T0(`${n} cierre de ayer: jornada sin cierre de Joaquín`, /sin cierre/i.test(C), C);
     T0(`${n} cierre de ayer: firmas que faltan`, /firma/i.test(C), C);
     T0(`${n} ayer: sin alertas de color (es historia)`, await p.evaluate(() => !document.querySelector('.dsp-al.bad,.dsp-al.warn')));
+    pis = await p.evaluate(`(${PISADOS})()`); T0(`${n} ayer: ningún texto se pisa`, !pis.length, pis);
     await foto('cierre-ayer');
     await ver('a'); await p.evaluate(() => { const c = document.querySelector('.dsp-cierre'); if (c) c.scrollIntoView(); }); await p.waitForTimeout(200);
     T0(`${n} hoy: cierre con la falla del vehículo de Rodrigo`, await p.evaluate(() => /Luz de freno/.test((document.querySelector('.dsp-cierre') || {}).innerText || '')));
