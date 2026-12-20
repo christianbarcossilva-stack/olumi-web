@@ -52,6 +52,8 @@ const ARREGLOS = [['@media (max-width:860px){.mtop{margin:10px 12px 0;border-rad
    ".modal > div{width:min(560px,100%);max-height:calc(100vh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));"]];
 { const f = join(WWW, 'ondi/app/index.html'); let a = readFileSync(f, 'utf8');
   for (const [v, n] of ARREGLOS) { if (a.includes(n)) continue; if (!a.includes(v)) throw new Error('No pude aplicar un arreglo de la beta a la copia del iPhone: ' + v.slice(0, 70)); a = a.replace(v, n); }
+  // horas siempre en 24 h (la beta ya lo tiene, 7a6c55a): es-UY en Safari/Chrome da «10:52 p. m.» si no se pide hourCycle
+  a = a.replace(/(toLocale(?:Time)?String\([^,()]+, \{)([^{}]*\bhour\b[^{}]*)\}/g, (m, i, o) => /hourCycle/.test(o) ? m : `${i} ${o.replace(/,\s*hour12:\s*false/, '').trim()}, hourCycle: 'h23' }`);
   writeFileSync(f, a); }
 // el puente con el widget (nativo.js, solo corre adentro de la app): siempre el de la beta, que es el que acompaña a esta versión del lado nativo
 // (imprimir, widget, enlaces ondi://). Si la oficial todavía no lo pide, se suma la etiqueta.
