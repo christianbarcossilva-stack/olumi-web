@@ -7,6 +7,8 @@ import (
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -304,6 +306,11 @@ func TestSinClave(t *testing.T) {
 
 // el informe tiene la sección de la revisión, con el semáforo y la fuente de la falla
 func TestInformeRevision(t *testing.T) {
+	d := t.TempDir() // en español aunque la compu de la prueba esté en otro idioma (los runners de Mac y Windows, en inglés)
+	t.Setenv("HOME", d)
+	t.Setenv("XDG_CONFIG_HOME", d)
+	t.Setenv("AppData", d)
+	os.WriteFile(filepath.Join(dirConf(), "idioma.txt"), []byte("es"), 0o644)
 	f := false
 	R := Resultado{Red: "10.10.0.0/24", Fecha: "2026-12-19T21:00:00-03:00", Equipos: []Equipo{
 		{IP: "192.168.1.64", Fab: "Hikvision", Modelo: "DS-2CD2143G2-I", Version: "V5.5.800build 190710", Activa: &f, Otra: true, Tipo: "camara"},
