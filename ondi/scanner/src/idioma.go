@@ -141,10 +141,12 @@ func dirDe(l string) string {
 	return "ltr"
 }
 
-// lo que se mete en la pantalla antes de sus programas: el idioma, si hay que mostrar la bienvenida y el diccionario
+// lo que se mete en la pantalla antes de sus programas: el idioma, si hay que mostrar la bienvenida, el diccionario y
+// (1.7) los textos de la revisión de la obra en español (la pantalla los traduce con el mismo diccionario)
 func idiomaPagina(elegir bool) string {
 	l := idiomaActual()
-	return fmt.Sprintf(`<script>window.__ondi={idioma:%q,sistema:%q,elegir:%t,dic:%s}</script>`, l, sistemaUna(), elegir && idiomaElegido() == "", dicCrudo(l))
+	av, _ := json.Marshal(avisoTxt) // json.Marshal escapa < y >: no se puede cerrar el script desde los textos
+	return fmt.Sprintf(`<script>window.__ondi={idioma:%q,sistema:%q,elegir:%t,dic:%s,avisos:%s}</script>`, l, sistemaUna(), elegir && idiomaElegido() == "", dicCrudo(l), av)
 }
 
 // Ondi Cámaras y Ondi Wifi tienen su propia capa de idiomas (idiomas.js, es/en/pt): cuando se elige un idioma en el

@@ -3,12 +3,45 @@
 El programa es uno solo (Go, `src/`) con su pantalla adentro (`src/ui/`). Se baja como Ondi Scanner, Ondi Cámaras u Ondi Wifi
 (la «puerta» la decide el nombre del archivo, ver `puerta()` en `src/main.go`). Se arma con `armar/armar.sh`.
 
-- Publicada: la que baja la gente (`descargas/`, hoy 1.5.0). Versión de prueba aparte: `descargas/prueba/` (hoy 1.6.1), con
+- Publicada: la que baja la gente (`descargas/`, hoy 1.5.0). Versión de prueba aparte: `descargas/prueba/` (hoy 1.7.0), con
   su página propia sin indexar y el workflow «Ondi Scanner · versión de prueba» (`.github/workflows/scanner-prueba.yml`), que la
   abre y corre las pruebas en Mac (Apple e Intel), Windows y Linux. Armarla:
   `BETA=escaneo CANAL=prueba SOLO=scanner sh armar/armar.sh descargas/prueba`
 - Pasar la de prueba a publicada (solo con el «sí» de Christian): armar sin `CANAL` en `descargas/` y subir la versión en
   `descargas/version.json` (el aviso de versión nueva de los programas viejos sale de ahí).
+
+## 1.7.0 (prueba, 19/12): la revisión de la obra (Christian 19/12: «arrancá con 1 y 2, vamos a meterle todo»)
+
+Seguridad y problemas de red típicos de obra, **solo lectura**: nunca inicia sesión en un equipo, nunca prueba contraseñas
+(ni las de fábrica) y nunca cambia nada; mira lo que cada equipo anuncia o contesta sin clave. Entrar y cambiar la
+configuración sería la versión Pro (anotada abajo, no hacerla). Código: `src/revision.go` (los avisos, sus textos en
+`avisoTxt` y el semáforo), `src/dhcp.go`, `src/ruta.go`; base de fallas: `src/datos/seguridad.json`.
+
+- **Por equipo** (semáforo rojo crítico, ámbar para revisar, verde bien; las luces son las de las bocas RJ45):
+  sin activar (Hikvision SADP), fallas conocidas por marca + modelo + fecha del firmware (CVE-2021-36260, CVE-2017-7921/7923,
+  CVE-2021-33044, CVE-2021-33045, cada una con su fuente; si el equipo no dice la fecha del firmware lo dice y no adivina),
+  firmware de hace más de 4 años, Telnet (rojo) y FTP, video RTSP que contesta un DESCRIBE sin clave (rojo), ONVIF que
+  contesta GetDeviceInformation sin clave (y de paso da el firmware), página solo HTTP en cámaras, UPnP prendido en la
+  cámara, puertos abiertos a internet por UPnP del router (lee las reglas del router con GetGenericPortMappingEntry, solo
+  leer), IP repetida (anuncios con dos MAC, la ARP del router por SNMP que ve otra MAC, o la MAC distinta a la del escaneo
+  anterior del lugar), otra red, IP de fábrica por marca (Hikvision 192.168.1.64, Dahua 192.168.1.108…), máscara distinta
+  a la de la red, y el enlace de su boca si se leyó el switch: 10 Mb/s, 100 Mb/s en un equipo de 1000 (AP, NAS, compu,
+  switch, router; una cámara a 100 es normal), medio dúplex y errores de CRC (EtherLike-MIB).
+- **La red**: cuántos servidores DHCP contestan (DHCPDISCOVER + DHCPINFORM por broadcast, sin pedir nunca la IP: no hay
+  DHCPREQUEST). Usa el puerto 68: en Linux hace falta root; en Windows no se comparte con el cliente del sistema; en la Mac
+  se intenta compartir. Si no se puede, dice «DHCP sin revisar». La puerta de enlace (ping o un puerto) y el DNS (pregunta
+  por example.com: responde y encuentra, responde sin internet, o no responde), el UPnP del router y los enlaces entre
+  switches.
+- **Dónde se ve**: arriba de la lista («Revisión»: el semáforo y lo que pasa, que filtran la lista; la red, que explica
+  qué pasa y qué hacer al tocarla), una luz por equipo (columna que se ordena; en el celular, en la esquina del ícono), las
+  etiquetas de la fila, la ficha (cada aviso con por qué, qué hacer, CVSS y la fuente), el CSV (columnas «Revisión», «Qué
+  pasa y qué hacer» y «Firmware»), el informe para el cliente (sección «Revisión de seguridad y de la red») y la Terminal.
+  Los filtros viejos «IP repetida», «En otra red», «Sin activar» y «Telnet o FTP abierto» pasaron a la revisión (no hay
+  dos botones que hagan lo mismo). Un escaneo de antes de la 1.7 se ve igual que antes y, al leer los switches, se revisa.
+- **Sumar una falla conocida**: una entrada en `src/datos/seguridad.json` (marca, modelos como expresión regular, fechas
+  del firmware afectadas y la fuente pública), el resumen se traduce como cualquier texto (`i18n/extraer.js` lo junta).
+- **Pendiente de verificar con equipos reales**: el aviso «sin activar» de Dahua (su DHDiscover no está documentado en
+  fuentes públicas: no se adivina), y los formatos de versión de Dahua por ONVIF.
 
 ## 1.6.1 (prueba, 18/12): lo que pidió Christian mirando la 1.6
 
@@ -63,6 +96,8 @@ El programa es uno solo (Go, `src/`) con su pantalla adentro (`src/ui/`). Se baj
 
 - `cd ondi/scanner/src && go test .` (SNMP, red falsa, cofre, LLDP/CDP, idiomas, diccionarios, `netsh`, ping real a 127.0.0.1
   —en los runners de Mac, Windows y Linux—, las redes de la compu).
+- `node servidor/pruebas/scanner/revision.js` — 1.7: la obra falsa (`camaras-falsas.py --obra`, `dhcp-falso.py` y
+  `switch-falso.py` con el AP a 100 Mb/s en medio dúplex y el NAS con errores de CRC); necesita Linux y root.
 - `node servidor/pruebas/scanner/lista.js` — 1.6.1: lista densa con 263 equipos (red-grande.js), ping, red automática,
   bienvenida y los 16 idiomas en compu y celular (sin textos sin traducir, sin desbordes, árabe de derecha a izquierda,
   informe y otras puertas).

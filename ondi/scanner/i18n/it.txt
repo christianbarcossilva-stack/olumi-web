@@ -5,7 +5,6 @@
 5u58oz|IP duplicato
 33j0po|Altra rete
 39n4az|Non attivata
-2mngu1|Invia la password in chiaro: disattiva quel servizio sul dispositivo
 87xnuu|Questo computer non è collegato a nessuna rete.
 ctwy6n|Cavo
 1f8c95|Questo computer è {ip} · maschera {m} (/{p}) · scheda {placa}
@@ -33,12 +32,6 @@ bw1yhc|{ip} non è nell’elenco.
 b0tme4|Fai un ping
 2tq3sf|Niente con questo filtro.
 7206un|la tabella ARP del router (SNMP)
-dozmwz|IP duplicato.
-8rtt78|Un altro dispositivo ha {ip}. Vanno in conflitto e uno smette di funzionare: cambia l’IP a uno dei due.
-bsjca0|È su un’altra rete.
-4ju18g|Ha {ip} e questo computer non è su quella rete. Per accedervi, cambia l’IP con lo strumento del produttore{h} o metti il computer su quella rete.
-a64e2t|Non attivata.
-6rhxom|Questa telecamera Hikvision non ha ancora una password: attivala da SADP o dalla sua pagina prima di lasciarla in rete.
 7nd09l|Non risponde più.
 7z6qor|Era nella scansione del {f}.
 441k8s|Chiudi
@@ -48,7 +41,6 @@ fxrur5|Ha una pagina web
 9c9s4j|Sconosciuto
 9ueyg3|Modello
 8cpkng|Numero di serie
-ay6pas|Firmware
 586ie6|IP precedente
 eozvbx|Server
 4hganp|Servizi
@@ -222,8 +214,6 @@ b21ysx|Frontale di {x}
 43vcag|Nuovi
 6vqefw|IP cambiato
 5co0os|Non rispondono
-dkanh7|Su un’altra rete
-5un2o2|Telnet o FTP aperto
 dqfc1x|Telecamera dome
 6silkv|Telecamera turret
 8z6by7|Telecamera bullet
@@ -397,3 +387,120 @@ cznghp|il dispositivo non riconosce il proprio identificativo
 2co0th|BER troncato
 9oi5n8|non risponde
 15b3d5|non autorizzato
+r6bvd8|Firmware
+2hoa5l|half-duplex
+4o7f5a|full-duplex
+1ip9ee|errori: {n}
+1cfm6c|{n} da controllare
+4hch65|Niente da controllare in vista
+d4zklz|Verifica
+bbtlgh|Filtra per esito della verifica
+3gemuv|Sola lettura: non accede ai dispositivi e non prova password
+aejx3g|La rete
+5gf76v|OK
+by93h5|Critico
+3boe31|Non verificato
+1ztgxi|Cosa succede e cosa fare
+52i44c|Verifica di sicurezza e della rete
+cdah48|Sola lettura: Ondi Scanner non accede ai dispositivi e non prova password. Guarda solo ciò che ogni dispositivo annuncia o risponde senza password.
+17ft03|Dispositivi da controllare (%d)
+buci1o|Non ha ancora una password: chiunque in rete può attivarlo e prenderne il controllo.
+d2ipsw|Attivalo con una password robusta (SADP, ConfigTool o la sua pagina) prima di lasciarlo in rete.
+5teep0|Vulnerabilità critica
+8h1jsc|{cve}: {r} Il suo firmware ({v}) è precedente alla correzione.
+cxyp50|Aggiorna il firmware all’ultima versione del produttore.
+9ft291|Controllare il firmware
+10y0pp|Controlla la versione nella sua pagina e aggiornala se è precedente al {f}.
+3nolm8|Firmware vecchio
+aj316h|Il suo firmware ({v}) è del {a}: di solito ha falle già corrette.
+23vhsz|Aggiornalo all’ultima versione del produttore.
+463nv9|Telnet invia la password in chiaro: chiunque in rete può leggerla.
+cuszm9|Disattiva Telnet sul dispositivo.
+2bjbcy|FTP invia la password in chiaro: chiunque in rete può leggerla.
+1gjdqo|Disattivalo se non si usa.
+132qvv|Video senza password
+5qrudf|Chiunque in rete può vedere il suo video (RTSP) senza utente né password.
+cx3zaq|Attiva l’autenticazione RTSP sul dispositivo.
+10l2vp|ONVIF senza password
+9g6vty|Fornisce i suoi dati via ONVIF senza chiedere utente né password.
+51u4pf|Attiva l’autenticazione ONVIF sul dispositivo.
+10vdw0|Pagina non cifrata
+1vb9oj|La sua pagina di configurazione è solo HTTP: la password viaggia in chiaro.
+bd7dxu|Attiva HTTPS sul dispositivo ed entra con https://.
+4ds1wp|UPnP attivo
+87jwll|Può aprire da solo porte del router verso internet.
+4mch94|Disattiva UPnP sul dispositivo.
+6njsbp|Aperto a internet
+aj3n4l|Il router inoltra la porta {ext} di internet alla porta {pi} di questo dispositivo.
+4ekvzj|Se non serve, elimina quella regola nel router; se serve, entra tramite una VPN.
+a4ymm0|Un altro dispositivo ha {ip}: si scontrano e uno smette di funzionare.
+co61o5|Cambia l’IP a uno dei due.
+1s4oo8|Il router vede {ip} con un altro MAC ({mac}): due dispositivi hanno lo stesso IP.
+8p5190|MAC cambiato
+af5us6|Nella scansione precedente questo IP era di un altro dispositivo ({mac}).
+2nhras|Se il dispositivo non è stato sostituito, potrebbero esserci due con lo stesso IP: controlla.
+8xn9bf|Ha {ip} e questo computer non è in quella rete: così non si può usare.
+773d23|Cambia l’IP con lo strumento del produttore o metti il computer in quella rete.
+bsop1p|IP di fabbrica
+arrp7i|Ha {ip}, l’IP di fabbrica di {m}: non è mai stato configurato per questa rete.
+7zzevn|Assegnagli un IP di questa rete ({red}) con lo strumento del produttore.
+bq85i6|Ha ancora {ip}, l’IP di fabbrica di {m}: se colleghi un altro uguale, andranno in conflitto.
+cvss2y|Assegnagli un IP proprio dell’impianto.
+6948ye|Maschera diversa
+dauxx6|Ha maschera {m} e la rete usa {r}: potrebbe non vedere alcuni dispositivi.
+atrime|Correggi la maschera sul dispositivo.
+a26r10|Collegamento a 10 Mb/s
+2q6tcs|La sua porta ({p}) ha negoziato 10 Mb/s: quasi sempre è un cavo o un connettore crimpato male.
+duqeq1|Rifai i connettori o prova un altro cavo e un’altra porta.
+4hmxsd|Collegamento a 100 Mb/s
+869lwo|La sua porta ({p}) ha negoziato 100 Mb/s su un dispositivo gigabit: di solito è una coppia interrotta o un connettore crimpato male.
+crbk5i|Prova il cavo con un tester (tutte e 4 le coppie) e rifai i connettori.
+3cjw32|Half-duplex
+8mtjnq|La sua porta ({p}) è in half-duplex: ci sono collisioni e si perde velocità. Di solito un capo è forzato a mano e l’altro in automatico.
+52aeca|Metti entrambi i capi in automatico.
+azgpbr|Errori sul cavo
+5u48vd|La sua porta ({p}) ha {n} errori CRC: cavo o connettori danneggiati, o interferenze.
+2sj0oa|Controlla il cavo e i connettori; se continua, cambia porta.
+8ujpuk|Un server DHCP
+4zzwa6|Ha risposto {s}.
+b1vqkc|Ci sono {n} server DHCP
+1iw9r7|Hanno risposto {s}. I dispositivi ricevono l’IP dall’uno o dall’altro e si disconnettono.
+41fkrm|Lasciane uno solo: di solito è un router o un AP in più con il DHCP attivo.
+zanry7|Nessun server DHCP
+dv310c|Nessuno ha risposto alla richiesta di IP: la rete usa IP fissi o il DHCP non funziona.
+3j0apm|Se i dispositivi devono prendere l’IP da soli, controlla il router.
+91r682|DHCP non verificato
+cvgzug|Non è stato possibile usare la porta DHCP di questo computer: la usa il sistema o serve aprire Ondi Scanner come amministratore.
+66pcin|{ip} risponde.
+22vbne|Il gateway non risponde
+d3gvw1|{ip} non risponde: i dispositivi non usciranno né su internet né sulle altre reti.
+ce0cvb|Controlla il router e il cavo fino a esso.
+vl4azl|Nessun gateway
+aq9qpn|Questo computer non ha una route predefinita: non è stato possibile verificare.
+cwd8bk|{s} risponde e risolve i nomi di internet.
+7u7oej|DNS senza internet
+7eow3m|{s} risponde, ma non risolve i nomi di internet.
+75oqp7|Controlla l’uscita a internet del router.
+cpmw8r|Il DNS non risponde
+8wx0zs|{s} non risponde: i dispositivi non troveranno nulla per nome (cloud, P2P, e-mail di allarme).
+47j90g|Imposta un DNS funzionante nel router o nel DHCP.
+b2g2w8|DNS non verificato
+4rg74d|Non è stato trovato il DNS di questo computer.
+5kmjug|Porte aperte a internet: {n}
+c2t6nz|Il router ({ip}) ha regole UPnP che inoltrano porte di internet a dispositivi interni.
+99q4w1|Elimina quelle che non servono e disattiva UPnP nel router.
+9p2vtl|UPnP attivo nel router
+4tyajn|Il router ({ip}) permette a qualsiasi dispositivo di aprire porte verso internet. Ora non ce n’è nessuna aperta.
+a1cjq3|UPnP
+daa8g7|Nessun router offre UPnP in questa rete.
+2n11e5|Collegamenti
+b8d77y|Le porte lette dagli switch sono a posto.
+4n9rm4|Collegamenti con problemi: {n}
+bcsahv|Porte a velocità ridotta, in half-duplex o con errori: {s}.
+6k0yuq|Controlla quei cavi e connettori.
+9ppipy|Collegamenti non verificati
+71qpae|Per vedere velocità ed errori di ogni porta, leggi gli switch (Switch e VLAN).
+4czyrl|Chiunque in rete può prendere il controllo della telecamera senza password, tramite la sua pagina web.
+6rc32g|Si può entrare nella telecamera aggirando la password e leggerne la configurazione, password comprese.
+75ra5x|Si può entrare nel dispositivo aggirando la password al login.
+2p201p|Il suo modello potrebbe essere nell’elenco di {cve} ({r}), ma il dispositivo non indica la data del firmware.

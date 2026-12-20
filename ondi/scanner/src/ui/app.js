@@ -14,13 +14,24 @@ const TIPN = { camara: 'Cámara o grabador', router: 'Router', ap: 'Access point
 const TIPP = { camara: 'Cámaras', router: 'Routers', ap: 'Access points', switch: 'Switches', impresora: 'Impresoras', pc: 'Compus', nas: 'NAS', iot: 'IoT', movil: 'Celulares', otro: 'Otros' };
 // el nombre corto de lo que es (la forma de la cámara, grabador…): el de la lista, la ficha y las tarjetas
 const queEs = r => V ? t(V.nombreForma[r.tipo === 'camara' ? (V.tipoV(r) === 'grabador' ? 'grabador' : V.forma(r)) : r.tipo] || TIPN[r.tipo] || 'Otro') : t(TIPN[r.tipo] || 'Otro');
-const ST = { filas: [], vistos: new Set(), total: 0, hechos: 0, corre: null, filtro: '', q: '', orden: 'ip', inv: false, sel: null, lugar: '', lugares: [], cambios: null, est: '', anuncios: 0, ver: (() => { try { return localStorage.getItem('ondi.scanner.vista') || 'lista'; } catch (e) { return 'lista'; } })(), topo: null, boca: null, vlanF: 0, redes: [] };
-// estados de una fila (desde la 1.3): sirven de filtro y de etiqueta
-const EST = [['nuevo', 'Nuevos', r => r.nuevo], ['cambio', 'Cambiaron de IP', r => !!r.antes], ['falta', 'Ya no responden', r => r.falta], ['repetida', 'IP repetida', r => r.repetida], ['otra', 'En otra red', r => r.otra && !r.falta], ['sinact', 'Sin activar', r => r.activa === false], ['inseguro', 'Telnet o FTP abierto', r => inseguro(r).length > 0]];
-// servicios que mandan la clave sin cifrar: con Telnet (23) o FTP (21) abiertos, cualquiera en la red puede leer la contraseña del equipo
-const inseguro = r => [[23, 'Telnet abierto'], [21, 'FTP abierto']].filter(([p]) => (r.puertos || []).includes(p)).map(x => t(x[1]));
+const ST = { filas: [], vistos: new Set(), total: 0, hechos: 0, corre: null, filtro: '', q: '', orden: 'ip', inv: false, sel: null, lugar: '', lugares: [], cambios: null, est: '', rv: '', rvRed: null, revision: null, anuncios: 0, ver: (() => { try { return localStorage.getItem('ondi.scanner.vista') || 'lista'; } catch (e) { return 'lista'; } })(), topo: null, boca: null, vlanF: 0, redes: [] };
+// estados de una fila (desde la 1.3): sirven de filtro y de etiqueta. Desde la 1.7, lo que hay que revisar (IP repetida,
+// otra red, sin activar, Telnet…) va en la revisión de la obra, con su semáforo
+const EST = [['nuevo', 'Nuevos', r => r.nuevo], ['cambio', 'Cambiaron de IP', r => !!r.antes], ['falta', 'Ya no responden', r => r.falta]];
 const kDe = r => r.k || r.ip;
-const etiquetas = r => (r.falta ? `<span class="et gris">${t('Ya no responde')}</span>` : '') + (r.nuevo ? `<span class="et nuevo">${t('Nuevo')}</span>` : '') + (r.antes ? `<span class="et ama">${t('Antes {ip}', { ip: esc(r.antes) })}</span>` : '') + (r.repetida ? `<span class="et roja">${t('IP repetida')}</span>` : '') + (r.otra && !r.falta ? `<span class="et azul">${t('Otra red')}</span>` : '') + (r.activa === false ? `<span class="et ama">${t('Sin activar')}</span>` : '') + (r.falta ? '' : inseguro(r).map(x => `<span class="et roja" title="${esc(t('Manda la contraseña sin cifrar: apagá ese servicio en el equipo'))}">${x}</span>`).join(''));
+// ----- 1.7: la revisión de la obra (revision.go, solo lectura): el semáforo de cada equipo, sus avisos y la red -----
+const AVT = (window.__ondi && window.__ondi.avisos) || {};   // id → [título, por qué, qué hacer], en español
+const SEMN = { r: 'Crítico', a: 'Para revisar', v: 'Bien' };
+const GRUPO = { repetida_router: 'repetida', fabrica_otra: 'fabrica' };   // mismo título, un solo filtro
+// los escaneos de antes de la 1.7 no traen avisos: se arman con lo que sí traen
+const avisos = r => r.falta ? [] : r.avisos || [r.repetida && { id: 'repetida', n: 'r', p: { ip: r.ip } }, r.activa === false && { id: 'sinactivar', n: 'r' }, (r.puertos || []).includes(23) && { id: 'telnet', n: 'r' }, (r.puertos || []).includes(21) && { id: 'ftp', n: 'a' }, r.otra && { id: 'otra', n: 'a', p: { ip: r.ip } }].filter(Boolean);
+const semDe = r => r.falta ? '' : r.sem || (avisos(r).some(a => a.n === 'r') ? 'r' : avisos(r).length ? 'a' : 'v');
+const txtAv = a => (AVT[a.id] || [a.id, '', '']).map(s => s ? t(s, Object.assign({}, a.p, a.p && a.p.r ? { r: t(a.p.r) } : {})) : '');
+const porNivel = L => L.slice().sort((a, b) => (a.n === 'r' ? 0 : 1) - (b.n === 'r' ? 0 : 1));
+const led = (s, tit) => s ? `<i class="led ${s}" role="img" aria-label="${esc(tit || t(SEMN[s]))}"${tit ? ` title="${esc(tit)}"` : ''}></i>` : '';
+const etiquetas = (r, max) => { const A = porNivel(avisos(r)), m = max || A.length;
+  return (r.falta ? `<span class="et gris">${t('Ya no responde')}</span>` : '') + (r.nuevo ? `<span class="et nuevo">${t('Nuevo')}</span>` : '') + (r.antes ? `<span class="et ama">${t('Antes {ip}', { ip: esc(r.antes) })}</span>` : '')
+    + A.slice(0, m).map(a => `<span class="et ${a.n === 'r' ? 'roja' : 'ama'}" title="${esc(txtAv(a)[1])}">${esc(txtAv(a)[0])}</span>`).join('') + (A.length > m ? `<span class="et gris" title="${esc(A.slice(m).map(a => txtAv(a)[0]).join(' · '))}">+${A.length - m}</span>` : ''); };
 // los servicios con su nombre («RTSP», «SDK Dahua»…): en la lista sin el puerto, en la ficha con el puerto
 const servN = p => (V && V.servicio(p)) || String(p);
 const ICO = { wifi: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.6 16a5 5 0 0 1 6.8 0"/><circle cx="12" cy="19.3" r=".9"/></svg>', cable: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v7l-2 2v3H9v-3l-2-2z"/><path d="M10 3v3M14 3v3M12 15v6"/></svg>', ping: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l2-5 4 11 3-8 2 2h5"/></svg>' };
@@ -58,8 +69,8 @@ function pintar() {
   const P = palabras(), cuenta = {};
   for (const r of ST.filas) cuenta[r.tipo] = (cuenta[r.tipo] || 0) + 1;
   $('#tipos').innerHTML = `<button data-tipo="" aria-pressed="${!ST.filtro}">${t('Todos')} <b>${ST.filas.length}</b></button>` + Object.keys(TIPN).filter(k => cuenta[k]).map(k => `<button data-tipo="${k}" aria-pressed="${ST.filtro === k}">${V ? V.mini({ tipo: k }) : ''}${t(TIPP[k])} <b>${cuenta[k]}</b></button>`).join('');
-  const fE = (EST.find(x => x[0] === ST.est) || [])[2];
-  const F = ST.filas.filter(r => (!ST.filtro || r.tipo === ST.filtro) && (!fE || fE(r)) && (!P.length || (h => P.every(p => h.includes(p)))(r._h || (r._h = textoDe(r)))));
+  const fE = (EST.find(x => x[0] === ST.est) || [])[2], fR = !ST.rv ? null : ST.rv.length === 1 ? r => semDe(r) === ST.rv : r => avisos(r).some(a => 'g:' + (GRUPO[a.id] || a.id) === ST.rv);
+  const F = ST.filas.filter(r => (!ST.filtro || r.tipo === ST.filtro) && (!fE || fE(r)) && (!fR || fR(r)) && (!P.length || (h => P.every(p => h.includes(p)))(r._h || (r._h = textoDe(r)))));
   ST.vista = F;
   const C = ST.cambios, nE = EST.map(([k, n, f]) => [k, n, ST.filas.filter(f).length]).filter(x => x[2]);
   $('#cambios').hidden = !ST.filas.length || ST.corre || (!nE.length && !(C && C.antes));
@@ -67,12 +78,13 @@ function pintar() {
     + nE.map(([k, n, c]) => `<button data-est="${k}" aria-pressed="${ST.est === k}" class="e-${k}">${t(n)} <b>${c}</b></button>`).join('')
     + (C && C.faltan ? `<span class="upsell">${t('¿Querés que te avise solo cuando algo se cae?')} <a href="#" id="upsell">${t('Ondi lo vigila todo el día')}</a></span>` : '');
   const k = ST.orden, s = ST.inv ? -1 : 1, txt = x => String(x || '~');
-  const clave = { tipo: r => queEs(r), vlan: r => (r.vlan || 1e5) * 1e4 + (r.puertoN || 0), serv: r => -(r.puertos || []).length, nombre: r => r.nombre || r.web || r.modelo, fab: r => [r.fab, r.modelo].join(' ') }[k];
-  F.sort((a, b) => s * (k === 'ip' ? ipNum(a.ip) - ipNum(b.ip) : k === 'ms' ? (a.ms ?? 1e9) - (b.ms ?? 1e9) : k === 'vlan' || k === 'serv' ? clave(a) - clave(b) : txt(clave ? clave(a) : a[k]).localeCompare(txt(clave ? clave(b) : b[k]), I.idioma, { numeric: true })) || ipNum(a.ip) - ipNum(b.ip));
+  const clave = { sem: r => ({ r: 0, a: 1, v: 2 })[semDe(r)] ?? 3, tipo: r => queEs(r), vlan: r => (r.vlan || 1e5) * 1e4 + (r.puertoN || 0), serv: r => -(r.puertos || []).length, nombre: r => r.nombre || r.web || r.modelo, fab: r => [r.fab, r.modelo].join(' ') }[k];
+  F.sort((a, b) => s * (k === 'ip' ? ipNum(a.ip) - ipNum(b.ip) : k === 'ms' ? (a.ms ?? 1e9) - (b.ms ?? 1e9) : k === 'vlan' || k === 'serv' || k === 'sem' ? clave(a) - clave(b) : txt(clave ? clave(a) : a[k]).localeCompare(txt(clave ? clave(b) : b[k]), I.idioma, { numeric: true })) || ipNum(a.ip) - ipNum(b.ip));
   document.querySelectorAll('th[data-o]').forEach(th => { const on = th.dataset.o === k; th.classList.toggle('on', on); th.classList.toggle('inv', on && ST.inv); th.setAttribute('aria-sort', on ? (ST.inv ? 'descending' : 'ascending') : 'none'); });
   const conVlan = ST.filas.some(r => r.vlan || r.puerto); $('.tabla').classList.toggle('sin-vlan', !conVlan);
-  if (vista() === 'lista') $('#filas').innerHTML = F.map(r => fila(r, P)).join('') || `<tr class="vacia"><td colspan="9" class="muted">${ST.corre ? t('Buscando…') : sinNada(P)}</td></tr>`;
-  $('#cuenta').textContent = P.length || ST.filtro || ST.est ? t('{n} de {m}', { n: F.length, m: ST.filas.length }) : '';
+  if (vista() === 'lista') $('#filas').innerHTML = F.map(r => fila(r, P)).join('') || `<tr class="vacia"><td colspan="10" class="muted">${ST.corre ? t('Buscando…') : sinNada(P)}</td></tr>`;
+  revPintar();
+  $('#cuenta').textContent = P.length || ST.filtro || ST.est || ST.rv ? t('{n} de {m}', { n: F.length, m: ST.filas.length }) : '';
   vistas(F, P);
   ST.filas.forEach(r => { r._nuevo = false; });
   $('#res').hidden = !ST.filas.length && !ST.corre && !PING.ips.size; $('#vacio').hidden = !$('#res').hidden;
@@ -86,8 +98,8 @@ const sinNada = P => P.length === 1 && esIP(P[0]) ? `${t('{ip} no está en la li
 // una fila de la lista: una sola línea por equipo, con el ícono chico del tipo al principio
 function fila(r, P) { const ky = esc(kDe(r)), nom = r.nombre || r.web || r.modelo || '', sv = (r.puertos || []).map(servN).filter((x, i, a) => a.indexOf(x) === i);
   return `<tr data-k="${ky}" class="${ST.sel === kDe(r) ? 'sel' : ''}${r._nuevo ? ' nuevo' : ''}${r.falta ? ' falta' : ''}" aria-selected="${ST.sel === kDe(r)}">`
-    + `<td class="c-ico">${V ? V.mini(r) : ''}</td><td class="ip c-ip">${marcar(r.ip, P)}</td>`
-    + `<td class="c-nom"><div class="nm"><span class="nom"><b>${nom ? marcar(nom, P) : '<span class="muted">—</span>'}</b>${r.nota ? `<span class="nota" title="${esc(r.nota)}">${marcar(r.nota, P)}</span>` : ''}</span>${etiquetas(r) ? `<span class="ets">${etiquetas(r)}</span>` : ''}</div></td>`
+    + `<td class="c-sem">${led(semDe(r), semDe(r) && t(SEMN[semDe(r)]) + (avisos(r).length ? ': ' + porNivel(avisos(r)).map(a => txtAv(a)[0]).join(' · ') : ''))}</td><td class="c-ico">${V ? V.mini(r) : ''}</td><td class="ip c-ip">${marcar(r.ip, P)}</td>`
+    + `<td class="c-nom"><div class="nm"><span class="nom"><b>${nom ? marcar(nom, P) : '<span class="muted">—</span>'}</b>${r.nota ? `<span class="nota" title="${esc(r.nota)}">${marcar(r.nota, P)}</span>` : ''}</span>${etiquetas(r) ? `<span class="ets">${etiquetas(r, 1)}</span>` : ''}</div></td>`
     + `<td class="c-tipo">${esc(queEs(r))}</td><td class="c-fab"><div class="cel">${V && V.marca(r) ? V.htmlMarca(r) : r.fab ? `<span>${marcar(r.fab, P)}</span>` : ''}${r.modelo ? `<span class="sub">${marcar(r.modelo, P)}</span>` : !r.fab ? '<span class="muted">—</span>' : ''}</div></td>`
     + `<td class="mac c-mac">${r.mac ? marcar(r.mac, P) : '<span class="muted">—</span>'}</td><td class="c-vlan">${donde(r, true, P)}</td>`
     + `<td class="c-sv">${sv.slice(0, 3).map(x => `<span class="sv${(r.puertos || []).some(p => servN(p) === x && V && V.inseguroP(p)) ? ' ojo' : ''}">${marcar(x, P)}</span>`).join('')}${sv.length > 3 ? `<span class="sv mas">+${sv.length - 3}</span>` : ''}</td>`
@@ -97,11 +109,7 @@ function detalle() { const d = $('#detalle'), r = ST.filas.find(x => kDe(x) === 
   const webs = r.otra || r.falta ? [] : (r.puertos || []).filter(p => [80, 443, 8080, 8443, 5000, 5001, 9000].includes(p));
   const FU = { sadp: 'Hikvision SADP', dahua: 'Dahua', onvif: 'ONVIF', ssdp: 'UPnP', arp: t('la tabla ARP del router (SNMP)') };
   if (document.activeElement && document.activeElement.id === 'notatxt') return;   // no se pisa la nota mientras se escribe
-  const herr = /hikvision/i.test(r.fab) ? ' (SADP)' : /dahua/i.test(r.fab) ? ' (ConfigTool)' : '';
-  const aviso = (r.repetida ? `<p class="av roja"><b>${t('IP repetida.')}</b> ${t('Otro equipo tiene {ip}. Se pisan y alguno deja de andar: cambiale la IP a uno.', { ip: esc(r.ip) })}</p>` : '')
-    + (r.otra && !r.falta ? `<p class="av azul"><b>${t('Está en otra red.')}</b> ${t('Tiene {ip} y esta compu no está en esa red. Para entrar, cambiale la IP con la herramienta de la marca{h} o poné la compu en esa red.', { ip: esc(r.ip + (r.mascara ? ' / ' + r.mascara : '')), h: herr })}</p>` : '')
-    + (r.activa === false ? `<p class="av ama"><b>${t('Sin activar.')}</b> ${t('Esta cámara Hikvision todavía no tiene contraseña: activala desde SADP o desde su página antes de dejarla en la red.')}</p>` : '')
-    + (r.falta ? `<p class="av gris"><b>${t('Ya no responde.')}</b> ${t('Estaba en el escaneo del {f}.', { f: esc(fechaC(r.visto)) })}</p>` : '');
+  const aviso = r.falta ? `<p class="av gris"><b>${t('Ya no responde.')}</b> ${t('Estaba en el escaneo del {f}.', { f: esc(fechaC(r.visto)) })}</p>` : fichaRev(r);
   const rtsp = !r.falta && !r.otra && (r.puertos || []).includes(554) && !CEL;
   const sv = (r.puertos || []).map(p => `<span class="ov-chip${V && V.inseguroP(p) ? ' ojo' : ''}">${esc(servN(p))}${servN(p) !== String(p) ? ` <i>${p}</i>` : ''}</span>`).join('');
   d.innerHTML = `<button class="cerrar" data-cerrar aria-label="${t('Cerrar')}">×</button>
@@ -109,7 +117,7 @@ function detalle() { const d = $('#detalle'), r = ST.filas.find(x => kDe(x) === 
       ${r.web || r.icono ? `<span class="fi-web">${r.icono ? `<img src="${esc(r.icono)}" alt="" width="16" height="16">` : ''}<span>${esc(r.web || t('Tiene página web'))}</span></span>` : ''}</div></div>
     ${donde(r)}${aviso}
     ${!r.otra ? `<div class="fi-ping" data-pficha="${esc(r.ip)}"></div>` : ''}
-    <dl><dt>${t('Qué es')}</dt><dd>${esc(queEs(r))}</dd><dt>${t('Fabricante')}</dt><dd>${esc(r.fab || t('No se sabe'))}</dd>${r.modelo ? `<dt>${t('Modelo')}</dt><dd>${esc(r.modelo)}</dd>` : ''}${r.serie ? `<dt>${t('Serie')}</dt><dd class="mac">${esc(r.serie)}</dd>` : ''}${r.version ? `<dt>${t('Versión')}</dt><dd>${esc(r.version)}</dd>` : ''}
+    <dl><dt>${t('Qué es')}</dt><dd>${esc(queEs(r))}</dd><dt>${t('Fabricante')}</dt><dd>${esc(r.fab || t('No se sabe'))}</dd>${r.modelo ? `<dt>${t('Modelo')}</dt><dd>${esc(r.modelo)}</dd>` : ''}${r.serie ? `<dt>${t('Serie')}</dt><dd class="mac">${esc(r.serie)}</dd>` : ''}${r.version ? `<dt>${t('Firmware')}</dt><dd>${esc(r.version)}</dd>` : ''}${r.enlVel ? `<dt>${t('Enlace')}</dt><dd>${r.enlVel >= 1000 ? r.enlVel / 1000 + ' Gb/s' : r.enlVel + ' Mb/s'}${r.enlDx ? ' · ' + (r.enlDx === 'half' ? t('medio dúplex') : t('dúplex completo')) : ''}${r.enlErr ? ' · ' + t('errores: {n}', { n: I.num(r.enlErr) }) : ''}</dd>` : ''}
       <dt>MAC</dt><dd class="mac">${esc(r.mac || '—')}</dd>${r.antes ? `<dt>${t('IP anterior')}</dt><dd class="mac">${esc(r.antes)}</dd>` : ''}${r.servidor ? `<dt>${t('Servidor')}</dt><dd>${esc(r.servidor)}</dd>` : ''}${r.snmp ? `<dt>SNMP</dt><dd>${esc(r.snmp)}</dd>` : ''}
       <dt>${t('Servicios')}</dt><dd class="fi-sv">${sv || '—'}</dd>${(r.fuentes || []).length ? `<dt>${t('Se encontró por')}</dt><dd>${esc([...new Set(r.fuentes)].map(f => FU[f] || f).join(', '))}</dd>` : ''}</dl>
     <label class="nota-ed"><span>${ST.lugar ? t('Nota en «{l}»', { l: esc(ST.lugar) }) : t('Nota')}</span><textarea id="notatxt" rows="2" maxlength="300" placeholder="${t('Ej.: cámara del portón, cambiada en marzo')}">${esc(r.nota || '')}</textarea><button class="btn" data-nota>${t('Guardar nota')}</button></label>
@@ -122,6 +130,21 @@ function donde(r, corto, P) { if (!r.vlan && !r.puerto) return '';
   const tv = r.vlan ? `<span class="vlan" style="--vc:${c}">${corto ? r.vlan : 'VLAN ' + r.vlan}${v && v.nombre && !corto ? ' · ' + esc(v.nombre) : ''}</span>` : '';
   if (corto) return `<span class="donde">${tv}${r.puerto ? `<span class="mono">${marcar(r.sw + ' · ' + r.puerto, P || [])}</span>` : ''}</span>`;
   return `<div class="fi-donde"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14v10h-4v2H9v-2H5z"/><path d="M8.5 10v2M11 10v2M13 10v2M15.5 10v2"/></svg><div>${r.puerto ? t('<b>Boca {n} · {p}</b> de <b>{sw}</b>', { n: r.puertoN, p: esc(r.puerto), sw: esc(r.sw) }) : `<b>${t('Sin boca conocida')}</b>`}<span class="fi-dl">${tv}${r.poe === 'da' ? '<span class="poe">PoE</span>' : ''}</span></div></div>`; }
+// la revisión en la ficha: el semáforo y cada aviso con por qué y qué hacer (las fallas, con su fuente)
+function fichaRev(r) { const s = semDe(r), A = porNivel(avisos(r));
+  return `<div class="fi-rev"><div class="fi-rev-t">${led(s)}<b>${t(SEMN[s])}</b><span class="muted">${A.length ? t('{n} para revisar', { n: A.length }) : t('Nada para revisar a la vista')}</span></div>`
+    + A.map(a => { const [ti, po, qu] = txtAv(a); return `<div class="av ${a.n === 'r' ? 'roja' : 'ama'}"><p><b>${esc(ti)}.</b> ${esc(po)}</p>${qu ? `<p class="que">${esc(qu)}</p>` : ''}${a.p && a.p.fuente ? `<p class="fte"><span>CVSS ${esc(a.p.cvss)}</span> <span class="mono">${esc(a.p.fuente)}</span></p>` : ''}</div>`; }).join('') + '</div>'; }
+// la revisión arriba de la lista: el semáforo (filtra), lo que pasa en los equipos (filtra) y los chequeos de la red
+const ICOE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.6-3.1 8.4-7.5 9.9-4.4-1.5-7.5-5.3-7.5-9.9V6z"/><path d="M8.8 12.2l2.2 2.2 4.2-4.4"/></svg>';
+function revPintar() { const x = $('#revision'), L = ST.filas.filter(r => !r.falta), red = (ST.revision && ST.revision.red) || [];
+  x.hidden = !L.length || !!ST.corre; if (x.hidden) return;
+  const n = { r: 0, a: 0, v: 0 }, g = new Map();
+  for (const r of L) { const s = semDe(r); if (s) n[s]++; for (const a of avisos(r)) { const k = GRUPO[a.id] || a.id, o = g.get(k) || { a, c: new Set(), n: 'a' }; o.c.add(kDe(r)); if (a.n === 'r') o.n = 'r'; g.set(k, o); } }
+  const G = [...g].sort((a, b) => (a[1].n === 'r' ? 0 : 1) - (b[1].n === 'r' ? 0 : 1) || b[1].c.size - a[1].c.size), E = { ok: 'v', ojo: 'a', mal: 'r', nose: 'n' }, d = red[ST.rvRed];
+  x.innerHTML = `<div class="rv-cab"><b class="rv-t">${ICOE}${t('Revisión')}</b><div class="rv-sem" role="group" aria-label="${t('Filtrar por revisión')}">${['r', 'a', 'v'].map(s => `<button data-rv="${s}" aria-pressed="${ST.rv === s}">${led(s)}${t(SEMN[s])}<b>${n[s]}</b></button>`).join('')}</div><span class="rv-nota">${t('Solo lectura: no entra a los equipos ni prueba contraseñas')}</span></div>`
+    + (G.length ? `<div class="rv-fila"><span class="rv-l">${t('Equipos')}</span>${G.map(([k, o]) => `<button data-rv="g:${esc(k)}" aria-pressed="${ST.rv === 'g:' + k}" class="ch ${o.n}">${esc(txtAv(o.a)[0])}<b>${o.c.size}</b></button>`).join('')}</div>` : '')
+    + (red.length ? `<div class="rv-fila"><span class="rv-l">${t('La red')}</span>${red.map((c, i) => `<button data-rvred="${i}" aria-expanded="${ST.rvRed === i}" class="ch">${led(E[c.e] === 'n' ? 'n' : E[c.e], t({ ok: 'Bien', ojo: 'Para revisar', mal: 'Crítico', nose: 'Sin revisar' }[c.e]))}${esc(txtAv(c)[0])}</button>`).join('')}</div>` : '')
+    + (d ? (([ti, po, qu]) => `<div class="av rv-det ${{ mal: 'roja', ojo: 'ama', ok: 'verde' }[d.e] || 'gris'}"><p><b>${esc(ti)}.</b> ${esc(po)}</p>${qu ? `<p class="que">${esc(qu)}</p>` : ''}</div>`)(txtAv(d)) : ''); }
 // las vistas: lista (la tabla), íconos (tarjetas) y red (la de red.js)
 const vista = () => !V || ST.ver === 'red' && typeof pintarRed !== 'function' ? 'lista' : ST.ver;
 function vistas(F, P) { const conRed = typeof pintarRed === 'function', v = vista();
@@ -138,7 +161,7 @@ function pintarPronto() { if (!pintarPronto.p) pintarPronto.p = requestAnimation
 async function escanear(solo) {
   if (ST.corre) { ST.corre.abort(); return; }
   const red = $('#red').value.trim(); if (!red && !solo) { $('#red').focus(); return; }
-  Object.assign(ST, { filas: [], vistos: new Set(), total: 0, hechos: 0, fin: '', sel: null, cambios: null, est: '', anuncios: 0 }); const ac = new AbortController(); ST.corre = ac; pintar();
+  Object.assign(ST, { filas: [], vistos: new Set(), total: 0, hechos: 0, fin: '', sel: null, cambios: null, est: '', rv: '', rvRed: null, revision: null, anuncios: 0 }); const ac = new AbortController(); ST.corre = ac; pintar();
   let buf = '';
   try { const r = await fetch('/api/escanear', { method: 'POST', headers: { 'X-Ondi-UI': TOKEN, 'Content-Type': 'application/json' }, body: JSON.stringify(solo ? { solo: true, lugar: ST.lugar } : { red, puertos: $('#servicios').checked, lugar: ST.lugar }), signal: ac.signal });
     if (!r.ok) { let e = ''; try { e = (await r.json()).error; } catch (_) {} throw new Error(e || 'Error ' + r.status); }
@@ -147,14 +170,15 @@ async function escanear(solo) {
       while ((i = buf.indexOf('\n')) >= 0) { const ln = buf.slice(0, i); buf = buf.slice(i + 1); if (!ln) continue; const o = JSON.parse(ln); cambio = true;
         if (o.t === 'inicio') ST.total = o.total; else if (o.t === 'avance') ST.hechos = o.hechos; else if (o.t === 'visto') ST.vistos.add(o.ip);
         else if (o.t === 'anuncio') ST.anuncios++;
-        else if (o.t === 'equipo') { o._nuevo = true; ST.filas.push(o); } else if (o.t === 'fin') { ST.cambios = o.cambios || null; ST.topo = o.topologia || ST.topo; ST.fin = t('{n} equipos en {s} s', { n: o.encontrados, s: I.num(o.seg, 1) }) + ' · ' + (solo ? t('cámaras y equipos que se anuncian') : red) + ' · ' + I.fecha(new Date()); } }
+        else if (o.t === 'equipo') { o._nuevo = true; ST.filas.push(o); } else if (o.t === 'fin') { ST.cambios = o.cambios || null; ST.topo = o.topologia || ST.topo; ST.revision = o.revision || null; ST.fin = t('{n} equipos en {s} s', { n: o.encontrados, s: I.num(o.seg, 1) }) + ' · ' + (solo ? t('cámaras y equipos que se anuncian') : red) + ' · ' + I.fecha(new Date()); } }
       if (cambio) pintarPronto(); } }
   catch (e) { ST.fin = e.name === 'AbortError' ? t('Escaneo cortado.') : tS(e.message); if (e.name !== 'AbortError') toast(tS(e.message)); }
   ST.corre = null; pintar(); }
 
 function csv() { if (ST.ver === 'red' && ST.topo && typeof csvBocas === 'function') return guardarTexto(csvBocas(), 'ondi-scanner-bocas-');
   const estTxt = r => EST.filter(x => x[2](r)).map(x => t(x[1])).join(', ');
-  const L = [['IP', t('Nombre'), t('Qué es'), t('Fabricante'), t('Modelo'), t('Serie'), 'MAC', t('Página'), t('Servicios'), t('Respuesta (ms)'), t('Estado'), t('Nota'), 'VLAN', 'Switch', t('Boca')]].concat(ST.filas.map(r => [r.ip, r.nombre, queEs(r), r.fab, r.modelo, r.serie, r.mac, r.web, (r.puertos || []).map(p => servN(p) === String(p) ? p : servN(p) + ' ' + p).join(', '), r.ms == null ? '' : Math.round(r.ms), estTxt(r), r.nota, r.vlan || '', r.sw || '', r.puerto || '']));
+  const L = [['IP', t('Nombre'), t('Qué es'), t('Fabricante'), t('Modelo'), t('Serie'), 'MAC', t('Página'), t('Servicios'), t('Respuesta (ms)'), t('Estado'), t('Nota'), 'VLAN', 'Switch', t('Boca'), t('Revisión'), t('Qué pasa y qué hacer'), t('Firmware')]].concat(ST.filas.map(r => [r.ip, r.nombre, queEs(r), r.fab, r.modelo, r.serie, r.mac, r.web, (r.puertos || []).map(p => servN(p) === String(p) ? p : servN(p) + ' ' + p).join(', '), r.ms == null ? '' : Math.round(r.ms), estTxt(r), r.nota, r.vlan || '', r.sw || '', r.puerto || '',
+    semDe(r) ? t(SEMN[semDe(r)]) : '', porNivel(avisos(r)).map(a => { const x = txtAv(a); return x[0] + ': ' + x[1] + (x[2] ? ' ' + x[2] : '') + (a.p && a.p.fuente ? ' (' + a.p.fuente + ')' : ''); }).join(' | '), r.version || '']));
   guardarTexto(L, 'ondi-scanner-'); }
 function guardarTexto(L, pre) { const txt = '\ufeff' + L.map(f => f.map(x => '"' + String(x == null ? '' : x).replace(/"/g, '""') + '"').join(';')).join('\r\n'), nom = pre + new Date().toISOString().slice(0, 16).replace(/[T:]/g, '-') + '.csv';
   if (APP) { APP.postMessage({ guardar: nom, texto: txt }); return; } // la app de Mac abre «Guardar como»
@@ -195,6 +219,8 @@ function pingPintar() {
 $('#form').addEventListener('submit', e => { e.preventDefault(); escanear(); });
 $('#cambios').addEventListener('click', e => { const b = e.target.closest('[data-est]'); if (b) { ST.est = ST.est === b.dataset.est ? '' : b.dataset.est; pintar(); return; }
   if (e.target.id === 'upsell') { e.preventDefault(); $('#probar').click(); } });
+$('#revision').addEventListener('click', e => { const b = e.target.closest('[data-rv]'); if (b) { ST.rv = ST.rv === b.dataset.rv ? '' : b.dataset.rv; pintar(); return; }
+  const n = e.target.closest('[data-rvred]'); if (n) { ST.rvRed = ST.rvRed === +n.dataset.rvred ? null : +n.dataset.rvred; pintar(); } });
 $('#ir2').addEventListener('click', () => escanear());
 $('#camaras').addEventListener('click', () => escanear(true));
 $('#csv').addEventListener('click', csv);
@@ -321,7 +347,7 @@ else { ['#salir', '#ondiweb', '#celbtn', '#redbtn', '#idbtn'].forEach(s => { con
 $('#salir').addEventListener('click', async () => { await api('/api/salir', {}).catch(() => {}); document.body.innerHTML = `<main style="display:grid;place-content:center;text-align:center;min-height:100vh"><h1 style="font-size:22px">${t('Ondi Scanner se cerró')}</h1><p class="muted">${t('Podés cerrar esta pestaña.')}</p></main>`; });
 // al abrir: la red de la placa activa en «Red a recorrer»; el último escaneo se muestra, y su lugar queda si es esta misma red
 estado().then(() => api('/api/ultimo')).then(r => r.json()).then(d => { if (!d.equipos || !d.equipos.length || ST.filas.length) return; const misma = !d.red || d.red === $('#red').value.trim() || !ST.redes.length;
-  ST.filas = d.equipos; ST.cambios = d.cambios || null; ST.topo = d.topologia || null; ST.lugar = misma ? d.lugar || '' : '';
+  ST.filas = d.equipos; ST.cambios = d.cambios || null; ST.topo = d.topologia || null; ST.revision = d.revision || null; ST.lugar = misma ? d.lugar || '' : '';
   ST.fin = t('Último escaneo: {x}', { x: (d.lugar ? d.lugar + ' · ' : '') + (d.red || t('cámaras y equipos que se anuncian')) + (d.fecha ? ' · ' + fechaC(d.fecha) : '') }); if (!ST.redes.length && d.red) $('#red').value = d.red; lugaresPintar(); pintar(); }).catch(() => {});
 setInterval(estado, 5000);
 cargarLugares();

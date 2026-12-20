@@ -5,7 +5,6 @@
 5u58oz|Doppelte IP
 33j0po|Anderes Netz
 39n4az|Nicht aktiviert
-2mngu1|Sendet das Passwort unverschlüsselt: Schalten Sie diesen Dienst am Gerät ab
 87xnuu|Dieser Computer ist mit keinem Netzwerk verbunden.
 ctwy6n|Kabel
 1f8c95|Dieser Computer ist {ip} · Maske {m} (/{p}) · Adapter {placa}
@@ -33,12 +32,6 @@ bw1yhc|{ip} ist nicht in der Liste.
 b0tme4|Anpingen
 2tq3sf|Nichts mit diesem Filter.
 7206un|die ARP-Tabelle des Routers (SNMP)
-dozmwz|Doppelte IP.
-8rtt78|Ein anderes Gerät hat {ip}. Sie stören sich, und eines funktioniert nicht mehr: Ändern Sie bei einem die IP.
-bsjca0|Es ist in einem anderen Netz.
-4ju18g|Es hat {ip}, und dieser Computer ist nicht in diesem Netz. Um darauf zuzugreifen, ändern Sie die IP mit dem Tool des Herstellers{h} oder bringen Sie den Computer in dieses Netz.
-a64e2t|Nicht aktiviert.
-6rhxom|Diese Hikvision-Kamera hat noch kein Passwort: Aktivieren Sie sie über SADP oder ihre Webseite, bevor Sie sie im Netz lassen.
 7nd09l|Antwortet nicht mehr.
 7z6qor|Es war im Scan vom {f}.
 441k8s|Schließen
@@ -48,7 +41,6 @@ fxrur5|Hat eine Webseite
 9c9s4j|Unbekannt
 9ueyg3|Modell
 8cpkng|Seriennummer
-ay6pas|Firmware
 586ie6|Frühere IP
 eozvbx|Server
 4hganp|Dienste
@@ -222,8 +214,6 @@ b21ysx|Front von {x}
 43vcag|Neu
 6vqefw|IP geändert
 5co0os|Antworten nicht
-dkanh7|In anderem Netz
-5un2o2|Telnet oder FTP offen
 dqfc1x|Dome-Kamera
 6silkv|Turret-Kamera
 8z6by7|Bullet-Kamera
@@ -397,3 +387,120 @@ cznghp|das Gerät erkennt seine eigene Kennung nicht
 2co0th|BER abgeschnitten
 9oi5n8|antwortet nicht
 15b3d5|nicht autorisiert
+r6bvd8|Firmware
+2hoa5l|Halbduplex
+4o7f5a|Vollduplex
+1ip9ee|Fehler: {n}
+1cfm6c|{n} zu prüfen
+4hch65|Nichts Auffälliges zu prüfen
+d4zklz|Prüfung
+bbtlgh|Nach Prüfergebnis filtern
+3gemuv|Nur lesend: meldet sich nie an Geräten an und probiert keine Passwörter
+aejx3g|Das Netz
+5gf76v|OK
+by93h5|Kritisch
+3boe31|Nicht geprüft
+1ztgxi|Problem und was zu tun ist
+52i44c|Sicherheits- und Netzprüfung
+cdah48|Nur lesend: Ondi Scanner meldet sich nie an Geräten an und probiert keine Passwörter. Es prüft nur, was jedes Gerät ohne Passwort ankündigt oder beantwortet.
+17ft03|Zu prüfende Geräte (%d)
+buci1o|Es hat noch kein Passwort: Jeder im Netz kann es aktivieren und übernehmen.
+d2ipsw|Aktivieren Sie es mit einem starken Passwort (SADP, ConfigTool oder seine Webseite), bevor Sie es im Netz lassen.
+5teep0|Kritische Schwachstelle
+8h1jsc|{cve}: {r} Seine Firmware ({v}) ist älter als die Korrektur.
+cxyp50|Aktualisieren Sie die Firmware auf die neueste Version des Herstellers.
+9ft291|Firmware prüfen
+10y0pp|Prüfen Sie die Version auf seiner Webseite und aktualisieren Sie sie, wenn sie vor dem {f} liegt.
+3nolm8|Veraltete Firmware
+aj316h|Seine Firmware ({v}) stammt aus {a}: Sie hat meist Fehler, die längst behoben sind.
+23vhsz|Aktualisieren Sie sie auf die neueste Version des Herstellers.
+463nv9|Telnet sendet das Passwort unverschlüsselt: Jeder im Netz kann es mitlesen.
+cuszm9|Schalten Sie Telnet am Gerät ab.
+2bjbcy|FTP sendet das Passwort unverschlüsselt: Jeder im Netz kann es mitlesen.
+1gjdqo|Schalten Sie es ab, wenn es nicht genutzt wird.
+132qvv|Video ohne Passwort
+5qrudf|Jeder im Netz kann sein Video (RTSP) ohne Benutzer und Passwort ansehen.
+cx3zaq|Aktivieren Sie die RTSP-Authentifizierung am Gerät.
+10l2vp|ONVIF ohne Passwort
+9g6vty|Es gibt seine Daten per ONVIF heraus, ohne nach Benutzer oder Passwort zu fragen.
+51u4pf|Aktivieren Sie die ONVIF-Authentifizierung am Gerät.
+10vdw0|Unverschlüsselte Webseite
+1vb9oj|Seine Einstellungsseite ist nur HTTP: Das Passwort wird unverschlüsselt übertragen.
+bd7dxu|Aktivieren Sie HTTPS am Gerät und öffnen Sie es über https://.
+4ds1wp|UPnP aktiv
+87jwll|Es kann selbstständig Ports am Router ins Internet öffnen.
+4mch94|Schalten Sie UPnP am Gerät ab.
+6njsbp|Aus dem Internet erreichbar
+aj3n4l|Der Router leitet Port {ext} aus dem Internet auf Port {pi} dieses Geräts weiter.
+4ekvzj|Wenn nicht nötig, löschen Sie diese Regel im Router; wenn doch, greifen Sie über ein VPN zu.
+a4ymm0|Ein anderes Gerät hat {ip}: Sie stören sich und eines fällt aus.
+co61o5|Ändern Sie die IP eines der beiden.
+1s4oo8|Der Router sieht {ip} mit einer anderen MAC ({mac}): Zwei Geräte haben dieselbe IP.
+8p5190|MAC geändert
+af5us6|Beim letzten Scan hatte ein anderes Gerät diese IP ({mac}).
+2nhras|Wenn das Gerät nicht getauscht wurde, haben vielleicht zwei dieselbe IP: Prüfen Sie es.
+8xn9bf|Es hat {ip} und dieser Computer ist nicht in diesem Netz: So ist es nicht nutzbar.
+773d23|Ändern Sie die IP mit dem Herstellertool oder bringen Sie diesen Computer in dieses Netz.
+bsop1p|Werks-IP
+arrp7i|Es hat {ip}, die Werks-IP von {m}: Es wurde nie für dieses Netz eingerichtet.
+7zzevn|Geben Sie ihm mit dem Herstellertool eine IP aus diesem Netz ({red}).
+bq85i6|Es hat noch {ip}, die Werks-IP von {m}: Wenn Sie ein gleiches anschließen, gibt es einen Konflikt.
+cvss2y|Geben Sie ihm eine eigene IP für die Anlage.
+6948ye|Andere Subnetzmaske
+dauxx6|Es hat die Maske {m}, das Netz nutzt {r}: Manche Geräte sieht es vielleicht nicht.
+atrime|Korrigieren Sie die Maske am Gerät.
+a26r10|Verbindung mit 10 Mb/s
+2q6tcs|Sein Port ({p}) hat 10 Mb/s ausgehandelt: Fast immer ist ein Kabel oder ein schlecht gecrimpter Stecker schuld.
+duqeq1|Crimpen Sie die Stecker neu oder testen Sie ein anderes Kabel und einen anderen Port.
+4hmxsd|Verbindung mit 100 Mb/s
+869lwo|Sein Port ({p}) hat bei einem Gigabit-Gerät 100 Mb/s ausgehandelt: Meist ist ein Adernpaar unterbrochen oder ein Stecker schlecht gecrimpt.
+crbk5i|Prüfen Sie das Kabel mit einem Tester (alle 4 Paare) und crimpen Sie die Stecker neu.
+3cjw32|Halbduplex
+8mtjnq|Sein Port ({p}) läuft im Halbduplex: Es gibt Kollisionen und Geschwindigkeit geht verloren. Meist ist eine Seite fest eingestellt und die andere auf Automatik.
+52aeca|Stellen Sie beide Seiten auf Automatik.
+azgpbr|Kabelfehler
+5u48vd|Sein Port ({p}) hat {n} CRC-Fehler: Kabel oder Stecker beschädigt oder Störungen.
+2sj0oa|Prüfen Sie Kabel und Stecker; wenn es weitergeht, wechseln Sie den Port.
+8ujpuk|Ein DHCP-Server
+4zzwa6|{s} hat geantwortet.
+b1vqkc|Es gibt {n} DHCP-Server
+1iw9r7|Geantwortet haben {s}. Die Geräte bekommen die IP mal vom einen, mal vom anderen und verlieren die Verbindung.
+41fkrm|Lassen Sie nur einen: Meist ist es ein zusätzlicher Router oder AP mit aktivem DHCP.
+zanry7|Kein DHCP-Server
+dv310c|Niemand hat auf die IP-Anfrage geantwortet: Das Netz nutzt feste IPs oder DHCP funktioniert nicht.
+3j0apm|Wenn die Geräte ihre IP automatisch beziehen sollen, prüfen Sie den Router.
+91r682|DHCP nicht geprüft
+cvgzug|Der DHCP-Port dieses Computers war nicht nutzbar: Das System belegt ihn oder Ondi Scanner muss als Administrator laufen.
+66pcin|{ip} antwortet.
+22vbne|Das Gateway antwortet nicht
+d3gvw1|{ip} antwortet nicht: Die Geräte kommen weder ins Internet noch in die anderen Netze.
+ce0cvb|Prüfen Sie den Router und das Kabel dorthin.
+vl4azl|Kein Gateway
+aq9qpn|Dieser Computer hat keine Standardroute: Prüfung nicht möglich.
+cwd8bk|{s} antwortet und löst Internetnamen auf.
+7u7oej|DNS ohne Internet
+7eow3m|{s} antwortet, löst aber keine Internetnamen auf.
+75oqp7|Prüfen Sie die Internetverbindung des Routers.
+cpmw8r|Der DNS antwortet nicht
+8wx0zs|{s} antwortet nicht: Die Geräte finden nichts per Name (Cloud, P2P, Alarm-E-Mails).
+47j90g|Tragen Sie im Router oder im DHCP einen funktionierenden DNS ein.
+b2g2w8|DNS nicht geprüft
+4rg74d|Der DNS dieses Computers wurde nicht gefunden.
+5kmjug|Aus dem Internet offene Ports: {n}
+c2t6nz|Der Router ({ip}) hat UPnP-Regeln, die Ports aus dem Internet an interne Geräte weiterleiten.
+99q4w1|Löschen Sie die unnötigen und schalten Sie UPnP am Router ab.
+9p2vtl|UPnP am Router aktiv
+4tyajn|Der Router ({ip}) lässt jedes Gerät Ports ins Internet öffnen. Im Moment ist keiner offen.
+a1cjq3|UPnP
+daa8g7|Kein Router bietet in diesem Netz UPnP an.
+2n11e5|Verbindungen
+b8d77y|Die gelesenen Switch-Ports sind in Ordnung.
+4n9rm4|Verbindungen mit Problemen: {n}
+bcsahv|Ports mit geringerer Geschwindigkeit, im Halbduplex oder mit Fehlern: {s}.
+6k0yuq|Prüfen Sie diese Kabel und Stecker.
+9ppipy|Verbindungen nicht geprüft
+71qpae|Um Geschwindigkeit und Fehler jedes Ports zu sehen, lesen Sie die Switches aus (Switches und VLANs).
+4czyrl|Jeder im Netz kann die Kamera über ihre Webseite ohne Passwort übernehmen.
+6rc32g|Man kann das Passwort umgehen, in die Kamera gelangen und ihre Konfiguration samt Passwörtern lesen.
+75ra5x|Man kann beim Anmelden das Passwort umgehen und ins Gerät gelangen.
+2p201p|Sein Modell steht möglicherweise auf der Liste von {cve} ({r}), aber das Gerät nennt das Datum seiner Firmware nicht.

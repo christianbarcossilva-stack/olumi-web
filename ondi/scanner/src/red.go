@@ -44,6 +44,8 @@ type Puerto struct {
 	Agg    string         `json:"agg,omitempty"` // esta boca es parte de ese enlace juntado
 	Estado string         `json:"estado"`        // arriba, abajo, apagado
 	Vel    int            `json:"vel,omitempty"` // Mb/s
+	Duplex string         `json:"dx,omitempty"`  // half o full (EtherLike-MIB), si el switch lo dice
+	Err    int64          `json:"err,omitempty"` // errores de CRC (o de entrada) desde que prendió
 	PVID   int            `json:"pvid,omitempty"`
 	Tag    []int          `json:"tag,omitempty"`  // VLAN que pasan etiquetadas
 	PoE    string         `json:"poe,omitempty"`  // da, busca, apagado, falla
@@ -214,6 +216,10 @@ func leerTodo(a *agente, d *Dispositivo) {
 	ifNombre, ifDescr, ifTipo := columna(a, "1.3.6.1.2.1.31.1.1.1.1"), columna(a, "1.3.6.1.2.1.2.2.1.2"), columna(a, "1.3.6.1.2.1.2.2.1.3")
 	ifAdmin, ifOper, ifVel, ifVel32 := columna(a, "1.3.6.1.2.1.2.2.1.7"), columna(a, "1.3.6.1.2.1.2.2.1.8"), columna(a, "1.3.6.1.2.1.31.1.1.1.15"), columna(a, "1.3.6.1.2.1.2.2.1.5")
 	ifAlias, ifMAC := columna(a, "1.3.6.1.2.1.31.1.1.1.18"), columna(a, "1.3.6.1.2.1.2.2.1.6")
+	var dx, fcs, ifErr map[string]vb // 1.7: dúplex y errores de cada boca (solo en los switches)
+	if d.Rol == "switch" {
+		dx, fcs, ifErr = columna(a, "1.3.6.1.2.1.10.7.2.1.19"), columna(a, "1.3.6.1.2.1.10.7.2.1.3"), columna(a, "1.3.6.1.2.1.2.2.1.14")
+	}
 	nombreIf := func(i string) string {
 		if n := ifNombre[i].txt(); n != "" {
 			return n
@@ -274,6 +280,12 @@ func leerTodo(a *agente, d *Dispositivo) {
 			p.Vel = int(ifVel[i].num())
 			if p.Vel == 0 {
 				p.Vel = int(ifVel32[i].num() / 1e6)
+			}
+			p.Duplex = map[int64]string{2: "half", 3: "full"}[dx[i].num()]
+			if v, ok := fcs[i]; ok {
+				p.Err = v.num()
+			} else {
+				p.Err = ifErr[i].num()
 			}
 			p.Fibra = !p.Lag && (reFibra.MatchString(p.Nombre) || reFibra.MatchString(ifDescr[i].txt()) || p.Vel >= 10000)
 			switch {
@@ -739,7 +751,7 @@ func (t *Topologia) cruzar(eqs []*Equipo) {
 		if e.Fab == "" && e.MAC != "" && !e.Yo {
 			e.Fab = fabricante(e.MAC)
 		}
-		e.VLAN, e.Switch, e.SwitchIP, e.Puerto, e.PuertoN, e.PoE = 0, "", "", "", 0, ""
+		e.VLAN, e.Switch, e.SwitchIP, e.Puerto, e.PuertoN, e.PoE, e.EnlVel, e.EnlDuplex, e.EnlErr = 0, "", "", "", 0, "", 0, "", 0
 		if x, ok := u[e.MAC]; ok && e.MAC != "" {
 			e.VLAN, e.Switch, e.SwitchIP, e.Puerto, e.PuertoN = x.VLAN, x.Switch, x.IP, x.Puerto, x.N
 			for _, d := range t.Equipos {
@@ -747,6 +759,9 @@ func (t *Topologia) cruzar(eqs []*Equipo) {
 					for _, p := range d.Puertos {
 						if p.N == x.N {
 							e.PoE = p.PoE
+							if p.Estado == "arriba" {
+								e.EnlVel, e.EnlDuplex, e.EnlErr = p.Vel, p.Duplex, p.Err
+							}
 						}
 					}
 				}
@@ -913,6 +928,8 @@ func redHTTP(w http.ResponseWriter, r *http.Request) {
 		nueva.Escucha, t = prev.Escucha, nueva
 	}
 	t.cruzar(punteros(ultimo.Equipos))
+	ultimo.Topologia = t
+	ultimo.Resultado.reEnlaces() // 1.7: la velocidad, el dúplex y los errores de cada boca entran en la revisión
 	t.Yo = t.dondeEstoy()
 	if e := escuchado(); e != nil {
 		t.Escucha = e
@@ -922,7 +939,7 @@ func redHTTP(w http.ResponseWriter, r *http.Request) {
 	ultimo.Unlock()
 	guardarTopo(t)
 	guardarUltimo(&res)
-	emitir(map[string]any{"t": "fin", "topologia": t, "equipos": res.Equipos})
+	emitir(map[string]any{"t": "fin", "topologia": t, "equipos": res.Equipos, "revision": res.Revision})
 }
 
 // a quién se le pregunta si no se dijo: routers, switches y access points del último escaneo primero, después el resto

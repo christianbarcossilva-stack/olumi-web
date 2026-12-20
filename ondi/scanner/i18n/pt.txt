@@ -5,7 +5,6 @@
 5u58oz|IP duplicado
 33j0po|Outra rede
 39n4az|Não ativada
-2mngu1|Envia a senha sem criptografia: desative esse serviço no equipamento
 87xnuu|Este computador não está conectado a nenhuma rede.
 ctwy6n|Cabo
 1f8c95|Este computador é {ip} · máscara {m} (/{p}) · placa {placa}
@@ -33,12 +32,6 @@ bw1yhc|{ip} não está na lista.
 b0tme4|Fazer ping
 2tq3sf|Nada com esse filtro.
 7206un|a tabela ARP do roteador (SNMP)
-dozmwz|IP duplicado.
-8rtt78|Outro equipamento tem {ip}. Eles entram em conflito e um deles para de funcionar: troque o IP de um deles.
-bsjca0|Está em outra rede.
-4ju18g|Tem {ip} e este computador não está nessa rede. Para acessar, troque o IP com a ferramenta do fabricante{h} ou coloque o computador nessa rede.
-a64e2t|Não ativada.
-6rhxom|Esta câmera Hikvision ainda não tem senha: ative-a pelo SADP ou pela página dela antes de deixá-la na rede.
 7nd09l|Não responde mais.
 7z6qor|Estava na varredura de {f}.
 441k8s|Fechar
@@ -48,7 +41,6 @@ fxrur5|Tem página web
 9c9s4j|Desconhecido
 9ueyg3|Modelo
 8cpkng|Número de série
-ay6pas|Firmware
 586ie6|IP anterior
 eozvbx|Servidor
 4hganp|Serviços
@@ -222,8 +214,6 @@ b21ysx|Frente de {x}
 43vcag|Novos
 6vqefw|Mudaram de IP
 5co0os|Não respondem
-dkanh7|Em outra rede
-5un2o2|Telnet ou FTP aberto
 dqfc1x|Câmera dome
 6silkv|Câmera turret
 8z6by7|Câmera bullet
@@ -397,3 +387,120 @@ cznghp|o equipamento não reconhece o próprio identificador
 2co0th|BER cortado
 9oi5n8|não responde
 15b3d5|não autorizado
+r6bvd8|Firmware
+2hoa5l|half-duplex
+4o7f5a|full-duplex
+1ip9ee|erros: {n}
+1cfm6c|{n} para revisar
+4hch65|Nada para revisar à vista
+d4zklz|Revisão
+bbtlgh|Filtrar pela revisão
+3gemuv|Somente leitura: não entra nos equipamentos nem testa senhas
+aejx3g|A rede
+5gf76v|OK
+by93h5|Crítico
+3boe31|Não verificado
+1ztgxi|O que acontece e o que fazer
+52i44c|Revisão de segurança e da rede
+cdah48|Somente leitura: o Ondi Scanner não entra nos equipamentos nem testa senhas. Ele só olha o que cada equipamento anuncia ou responde sem senha.
+17ft03|Equipamentos para revisar (%d)
+buci1o|Ainda não tem senha: qualquer um na rede pode ativá-lo e ficar com ele.
+d2ipsw|Ative-o com uma senha forte (SADP, ConfigTool ou a página dele) antes de deixá-lo na rede.
+5teep0|Vulnerabilidade crítica
+8h1jsc|{cve}: {r} O firmware ({v}) é anterior à correção.
+cxyp50|Atualize o firmware para a última versão da marca.
+9ft291|Verificar o firmware
+10y0pp|Veja a versão na página dele e atualize se for anterior a {f}.
+3nolm8|Firmware antigo
+aj316h|O firmware ({v}) é de {a}: costuma ter falhas que já foram corrigidas.
+23vhsz|Atualize para a última versão da marca.
+463nv9|O Telnet envia a senha sem criptografia: qualquer um na rede pode lê-la.
+cuszm9|Desative o Telnet no equipamento.
+2bjbcy|O FTP envia a senha sem criptografia: qualquer um na rede pode lê-la.
+1gjdqo|Desative se não for usado.
+132qvv|Vídeo sem senha
+5qrudf|Qualquer um na rede pode ver o vídeo (RTSP) sem usuário nem senha.
+cx3zaq|Ative a autenticação RTSP no equipamento.
+10l2vp|ONVIF sem senha
+9g6vty|Responde seus dados por ONVIF sem pedir usuário nem senha.
+51u4pf|Ative a autenticação ONVIF no equipamento.
+10vdw0|Página sem criptografia
+1vb9oj|A página de configuração é só HTTP: a senha trafega sem criptografia.
+bd7dxu|Ative o HTTPS no equipamento e entre por https://.
+4ds1wp|UPnP ativado
+87jwll|Pode abrir portas do roteador para a internet por conta própria.
+4mch94|Desative o UPnP no equipamento.
+6njsbp|Aberto para a internet
+aj3n4l|O roteador encaminha a porta {ext} da internet para a {pi} deste equipamento.
+4ekvzj|Se não for necessária, apague essa regra no roteador; se for, acesse por uma VPN.
+a4ymm0|Outro equipamento tem {ip}: eles entram em conflito e algum para de funcionar.
+co61o5|Mude o IP de um dos dois.
+1s4oo8|O roteador vê {ip} com outro MAC ({mac}): há dois equipamentos com o mesmo IP.
+8p5190|MAC mudou
+af5us6|Na varredura anterior este IP era de outro equipamento ({mac}).
+2nhras|Se o equipamento não foi trocado, pode haver dois com o mesmo IP: verifique.
+8xn9bf|Tem {ip} e este computador não está nessa rede: assim não dá para usar.
+773d23|Mude o IP com a ferramenta da marca ou coloque o computador nessa rede.
+bsop1p|IP de fábrica
+arrp7i|Tem {ip}, o IP de fábrica da {m}: nunca foi configurado para esta rede.
+7zzevn|Coloque um IP desta rede ({red}) com a ferramenta da marca.
+bq85i6|Continua com {ip}, o IP de fábrica da {m}: se você conectar outro igual, vão entrar em conflito.
+cvss2y|Coloque um IP próprio da obra.
+6948ye|Máscara diferente
+dauxx6|Tem máscara {m} e a rede usa {r}: pode não enxergar alguns equipamentos.
+atrime|Corrija a máscara no equipamento.
+a26r10|Link a 10 Mb/s
+2q6tcs|A porta ({p}) negociou 10 Mb/s: quase sempre é um cabo ou um conector mal crimpado.
+duqeq1|Refaça os conectores ou teste outro cabo e outra porta.
+4hmxsd|Link a 100 Mb/s
+869lwo|A porta ({p}) negociou 100 Mb/s num equipamento de 1000: costuma ser um par rompido ou um conector mal crimpado.
+crbk5i|Teste o cabo com um testador (os 4 pares) e refaça os conectores.
+3cjw32|Half-duplex
+8mtjnq|A porta ({p}) está em half-duplex: há colisões e se perde velocidade. Costuma ser uma ponta forçada manualmente e a outra em automático.
+52aeca|Coloque as duas pontas em automático.
+azgpbr|Erros no cabo
+5u48vd|A porta ({p}) tem {n} erros de CRC: cabo ou conectores danificados, ou interferência.
+2sj0oa|Verifique o cabo e os conectores; se continuar, troque de porta.
+8ujpuk|Um servidor DHCP
+4zzwa6|{s} respondeu.
+b1vqkc|Há {n} servidores DHCP
+1iw9r7|Responderam {s}. Os equipamentos recebem IP de um ou do outro e caem.
+41fkrm|Deixe só um: costuma ser um roteador ou um AP a mais com o DHCP ativado.
+zanry7|Nenhum servidor DHCP
+dv310c|Ninguém respondeu ao pedido de IP: a rede é de IPs fixos ou o DHCP não funciona.
+3j0apm|Se os equipamentos precisam pegar IP sozinhos, verifique o roteador.
+91r682|DHCP não verificado
+cvgzug|Não foi possível usar a porta DHCP deste computador: o sistema está usando ou é preciso abrir o Ondi Scanner como administrador.
+66pcin|{ip} responde.
+22vbne|O gateway não responde
+d3gvw1|{ip} não responde: os equipamentos não vão sair para a internet nem para as outras redes.
+ce0cvb|Verifique o roteador e o cabo até ele.
+vl4azl|Sem gateway
+aq9qpn|Este computador não tem rota padrão: não foi possível verificar.
+cwd8bk|{s} responde e encontra nomes da internet.
+7u7oej|DNS sem internet
+7eow3m|{s} responde, mas não encontra nomes da internet.
+75oqp7|Verifique a saída para a internet do roteador.
+cpmw8r|O DNS não responde
+8wx0zs|{s} não responde: os equipamentos não vão encontrar nada por nome (nuvem, P2P, e-mail de alarmes).
+47j90g|Configure um DNS que funcione no roteador ou no DHCP.
+b2g2w8|DNS não verificado
+4rg74d|Não foi encontrado o DNS deste computador.
+5kmjug|Portas abertas para a internet: {n}
+c2t6nz|O roteador ({ip}) tem regras UPnP que encaminham portas da internet para equipamentos internos.
+99q4w1|Apague as que não são necessárias e desative o UPnP no roteador.
+9p2vtl|UPnP ativado no roteador
+4tyajn|O roteador ({ip}) deixa qualquer equipamento abrir portas para a internet. Agora não há nenhuma aberta.
+a1cjq3|UPnP
+daa8g7|Nenhum roteador oferece UPnP nesta rede.
+2n11e5|Links
+b8d77y|As portas lidas dos switches estão bem.
+4n9rm4|Links com problemas: {n}
+bcsahv|Portas com velocidade menor, em half-duplex ou com erros: {s}.
+6k0yuq|Verifique esses cabos e conectores.
+9ppipy|Links não verificados
+71qpae|Para ver a velocidade e os erros de cada porta, leia os switches (Switches e VLANs).
+4czyrl|Qualquer um na rede pode assumir o controle da câmera sem senha, pela página web dela.
+6rc32g|É possível entrar na câmera sem passar pela senha e ler a configuração, com as senhas.
+75ra5x|É possível entrar no equipamento burlando a senha no login.
+2p201p|O modelo pode estar na lista do {cve} ({r}), mas o equipamento não informa a data do firmware.

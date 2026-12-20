@@ -5,7 +5,6 @@
 5u58oz|IP en double
 33j0po|Autre réseau
 39n4az|Non activée
-2mngu1|Envoie le mot de passe en clair : désactivez ce service sur l’équipement
 87xnuu|Cet ordinateur n’est connecté à aucun réseau.
 ctwy6n|Câble
 1f8c95|Cet ordinateur est {ip} · masque {m} (/{p}) · carte {placa}
@@ -33,12 +32,6 @@ bw1yhc|{ip} n’est pas dans la liste.
 b0tme4|Faire un ping
 2tq3sf|Rien avec ce filtre.
 7206un|la table ARP du routeur (SNMP)
-dozmwz|IP en double.
-8rtt78|Un autre équipement a {ip}. Ils entrent en conflit et l’un d’eux cesse de fonctionner : changez l’IP de l’un des deux.
-bsjca0|Il est sur un autre réseau.
-4ju18g|Il a {ip} et cet ordinateur n’est pas sur ce réseau. Pour y accéder, changez son IP avec l’outil du fabricant{h} ou placez l’ordinateur sur ce réseau.
-a64e2t|Non activée.
-6rhxom|Cette caméra Hikvision n’a pas encore de mot de passe : activez-la depuis SADP ou sa page web avant de la laisser sur le réseau.
 7nd09l|Ne répond plus.
 7z6qor|Il était dans le scan du {f}.
 441k8s|Fermer
@@ -48,7 +41,6 @@ fxrur5|A une page web
 9c9s4j|Inconnu
 9ueyg3|Modèle
 8cpkng|N° de série
-ay6pas|Firmware
 586ie6|IP précédente
 eozvbx|Serveur
 4hganp|Services
@@ -222,8 +214,6 @@ b21ysx|Face avant de {x}
 43vcag|Nouveaux
 6vqefw|IP changée
 5co0os|Ne répondent plus
-dkanh7|Sur un autre réseau
-5un2o2|Telnet ou FTP ouvert
 dqfc1x|Caméra dôme
 6silkv|Caméra tourelle
 8z6by7|Caméra bullet
@@ -397,3 +387,120 @@ cznghp|l’équipement ne reconnaît pas son propre identifiant
 2co0th|BER tronqué
 9oi5n8|ne répond pas
 15b3d5|non autorisé
+r6bvd8|Firmware
+2hoa5l|half-duplex
+4o7f5a|full-duplex
+1ip9ee|erreurs : {n}
+1cfm6c|{n} à vérifier
+4hch65|Rien à vérifier en vue
+d4zklz|Vérification
+bbtlgh|Filtrer par résultat de vérification
+3gemuv|Lecture seule : ne se connecte pas aux équipements et n’essaie aucun mot de passe
+aejx3g|Le réseau
+5gf76v|OK
+by93h5|Critique
+3boe31|Non vérifié
+1ztgxi|Problème et que faire
+52i44c|Vérification de la sécurité et du réseau
+cdah48|Lecture seule : Ondi Scanner ne se connecte pas aux équipements et n’essaie aucun mot de passe. Il regarde seulement ce que chaque équipement annonce ou répond sans mot de passe.
+17ft03|Équipements à vérifier (%d)
+buci1o|Il n’a pas encore de mot de passe : n’importe qui sur le réseau peut l’activer et en prendre le contrôle.
+d2ipsw|Activez-le avec un mot de passe fort (SADP, ConfigTool ou sa page web) avant de le laisser sur le réseau.
+5teep0|Vulnérabilité critique
+8h1jsc|{cve} : {r} Son firmware ({v}) est antérieur au correctif.
+cxyp50|Mettez à jour le firmware vers la dernière version du fabricant.
+9ft291|Vérifier le firmware
+10y0pp|Regardez la version sur sa page web et mettez-la à jour si elle est antérieure au {f}.
+3nolm8|Firmware ancien
+aj316h|Son firmware ({v}) date de {a} : il a souvent des failles déjà corrigées.
+23vhsz|Mettez-le à jour vers la dernière version du fabricant.
+463nv9|Telnet envoie le mot de passe en clair : n’importe qui sur le réseau peut le lire.
+cuszm9|Désactivez Telnet sur l’équipement.
+2bjbcy|FTP envoie le mot de passe en clair : n’importe qui sur le réseau peut le lire.
+1gjdqo|Désactivez-le s’il ne sert pas.
+132qvv|Vidéo sans mot de passe
+5qrudf|N’importe qui sur le réseau peut voir sa vidéo (RTSP) sans identifiant ni mot de passe.
+cx3zaq|Activez l’authentification RTSP sur l’équipement.
+10l2vp|ONVIF sans mot de passe
+9g6vty|Il donne ses informations par ONVIF sans demander d’identifiant ni de mot de passe.
+51u4pf|Activez l’authentification ONVIF sur l’équipement.
+10vdw0|Page non chiffrée
+1vb9oj|Sa page de configuration est uniquement en HTTP : le mot de passe circule en clair.
+bd7dxu|Activez HTTPS sur l’équipement et connectez-vous en https://.
+4ds1wp|UPnP activé
+87jwll|Il peut ouvrir des ports du routeur vers internet tout seul.
+4mch94|Désactivez UPnP sur l’équipement.
+6njsbp|Ouvert sur internet
+aj3n4l|Le routeur redirige le port {ext} d’internet vers le port {pi} de cet équipement.
+4ekvzj|Si elle n’est pas nécessaire, supprimez cette règle sur le routeur ; sinon, passez par un VPN.
+a4ymm0|Un autre équipement a {ip} : ils entrent en conflit et l’un d’eux cesse de fonctionner.
+co61o5|Changez l’IP de l’un des deux.
+1s4oo8|Le routeur voit {ip} avec une autre MAC ({mac}) : deux équipements ont la même IP.
+8p5190|MAC changée
+af5us6|Lors du scan précédent, cette IP appartenait à un autre équipement ({mac}).
+2nhras|Si l’équipement n’a pas été remplacé, deux appareils ont peut-être la même IP : vérifiez.
+8xn9bf|Il a {ip} et cet ordinateur n’est pas sur ce réseau : impossible de l’utiliser ainsi.
+773d23|Changez son IP avec l’outil du fabricant ou mettez cet ordinateur sur ce réseau.
+bsop1p|IP d’usine
+arrp7i|Il a {ip}, l’IP d’usine de {m} : il n’a jamais été configuré pour ce réseau.
+7zzevn|Donnez-lui une IP de ce réseau ({red}) avec l’outil du fabricant.
+bq85i6|Il a toujours {ip}, l’IP d’usine de {m} : si vous en branchez un autre identique, ils entreront en conflit.
+cvss2y|Donnez-lui une IP propre au chantier.
+6948ye|Masque différent
+dauxx6|Son masque est {m} et le réseau utilise {r} : il peut ne pas voir certains équipements.
+atrime|Corrigez le masque sur l’équipement.
+a26r10|Lien à 10 Mb/s
+2q6tcs|Son port ({p}) a négocié 10 Mb/s : c’est presque toujours un câble ou un connecteur mal serti.
+duqeq1|Refaites les connecteurs ou essayez un autre câble et un autre port.
+4hmxsd|Lien à 100 Mb/s
+869lwo|Son port ({p}) a négocié 100 Mb/s sur un équipement gigabit : c’est souvent une paire coupée ou un connecteur mal serti.
+crbk5i|Testez le câble avec un testeur (les 4 paires) et refaites les connecteurs.
+3cjw32|Half-duplex
+8mtjnq|Son port ({p}) est en half-duplex : il y a des collisions et on perd du débit. C’est souvent une extrémité forcée à la main et l’autre en automatique.
+52aeca|Mettez les deux extrémités en automatique.
+azgpbr|Erreurs sur le câble
+5u48vd|Son port ({p}) compte {n} erreurs CRC : câble ou connecteurs abîmés, ou interférences.
+2sj0oa|Vérifiez le câble et les connecteurs ; si ça continue, changez de port.
+8ujpuk|Un serveur DHCP
+4zzwa6|{s} a répondu.
+b1vqkc|Il y a {n} serveurs DHCP
+1iw9r7|{s} ont répondu. Les équipements reçoivent une IP de l’un ou de l’autre et décrochent.
+41fkrm|N’en gardez qu’un : c’est souvent un routeur ou un AP en trop avec le DHCP activé.
+zanry7|Aucun serveur DHCP
+dv310c|Personne n’a répondu à la demande d’IP : le réseau est en IP fixes ou le DHCP ne fonctionne pas.
+3j0apm|Si les équipements doivent obtenir leur IP tout seuls, vérifiez le routeur.
+91r682|DHCP non vérifié
+cvgzug|Impossible d’utiliser le port DHCP de cet ordinateur : le système l’occupe ou il faut ouvrir Ondi Scanner en administrateur.
+66pcin|{ip} répond.
+22vbne|La passerelle ne répond pas
+d3gvw1|{ip} ne répond pas : les équipements n’atteindront ni internet ni les autres réseaux.
+ce0cvb|Vérifiez le routeur et le câble jusqu’à lui.
+vl4azl|Pas de passerelle
+aq9qpn|Cet ordinateur n’a pas de route par défaut : impossible de vérifier.
+cwd8bk|{s} répond et résout les noms d’internet.
+7u7oej|DNS sans internet
+7eow3m|{s} répond, mais ne résout pas les noms d’internet.
+75oqp7|Vérifiez l’accès internet du routeur.
+cpmw8r|Le DNS ne répond pas
+8wx0zs|{s} ne répond pas : les équipements ne trouveront rien par nom (cloud, P2P, e-mails d’alarme).
+47j90g|Mettez un DNS qui fonctionne dans le routeur ou dans le DHCP.
+b2g2w8|DNS non vérifié
+4rg74d|Le DNS de cet ordinateur est introuvable.
+5kmjug|Ports ouverts sur internet : {n}
+c2t6nz|Le routeur ({ip}) a des règles UPnP qui redirigent des ports d’internet vers des équipements internes.
+99q4w1|Supprimez celles qui ne servent pas et désactivez UPnP sur le routeur.
+9p2vtl|UPnP activé sur le routeur
+4tyajn|Le routeur ({ip}) laisse n’importe quel équipement ouvrir des ports vers internet. Aucun n’est ouvert pour l’instant.
+a1cjq3|UPnP
+daa8g7|Aucun routeur ne propose UPnP sur ce réseau.
+2n11e5|Liens
+b8d77y|Les ports lus sur les switchs sont corrects.
+4n9rm4|Liens avec problèmes : {n}
+bcsahv|Ports à vitesse réduite, en half-duplex ou avec des erreurs : {s}.
+6k0yuq|Vérifiez ces câbles et connecteurs.
+9ppipy|Liens non vérifiés
+71qpae|Pour voir la vitesse et les erreurs de chaque port, lisez les switchs (Switchs et VLAN).
+4czyrl|N’importe qui sur le réseau peut prendre le contrôle de la caméra sans mot de passe, via sa page web.
+6rc32g|On peut entrer dans la caméra en contournant le mot de passe et lire sa configuration, mots de passe compris.
+75ra5x|On peut entrer dans l’équipement en contournant le mot de passe à la connexion.
+2p201p|Son modèle figure peut-être dans la liste de {cve} ({r}), mais l’équipement n’indique pas la date de son firmware.

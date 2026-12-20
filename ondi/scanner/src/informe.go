@@ -117,6 +117,9 @@ td{border-bottom:1px solid var(--line);padding:6px;vertical-align:top}.mono{font
 .et{display:inline-block;font-size:10.5px;font-weight:600;border-radius:4px;padding:0 5px;margin:1px 3px 1px 0;border:1px solid currentColor}
 .et.n{color:var(--ok)}.et.r{color:var(--crit)}.et.a{color:var(--warn)}.et.o{color:var(--acc)}
 .nota{color:var(--muted);font-style:italic}
+.sem{display:inline-block;width:10px;height:10px;border-radius:2px;margin-inline-end:6px;vertical-align:-1px;background:var(--muted);-webkit-print-color-adjust:exact;print-color-adjust:exact}.sem.r{background:var(--crit)}.sem.a{background:#d99a1e}.sem.v{background:var(--ok)}
+.semres{display:flex;flex-wrap:wrap;gap:6px 18px;margin:6px 0 4px;font-size:13.5px}.semres b{font-size:18px;margin-inline-start:4px}
+.rv td:first-child{white-space:nowrap}.rv .q{color:var(--muted)}.rv ul{margin:0;padding-inline-start:16px}.rv li{margin:2px 0}.fte{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:10.5px;color:var(--muted);word-break:break-all}
 footer{margin-top:28px;padding-top:10px;border-top:1px solid var(--line);color:var(--muted);font-size:11.5px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 footer b{color:var(--ink)}
 .vls{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.vls span{border:1px solid var(--line);border-left:6px solid var(--c);border-radius:4px;padding:3px 8px;font-size:12px}
@@ -160,13 +163,13 @@ h3{font-size:14px;margin:18px 0 2px}.fr{background:#0E1114;border-radius:6px;pad
 	C := R.Cambios
 	avisos := []string{}
 	if C != nil {
-		if len(C.Repetidas) > 0 {
+		if len(C.Repetidas) > 0 && R.Revision == nil {
 			avisos = append(avisos, `<div class="av crit">`+T(`<b>IP repetida:</b> %s. Dos equipos con la misma dirección se pisan y alguno deja de andar.`, e(strings.Join(C.Repetidas, ", ")))+`</div>`)
 		}
-		if C.SinActiv > 0 {
+		if C.SinActiv > 0 && R.Revision == nil {
 			avisos = append(avisos, `<div class="av">`+T(`<b>%d cámara(s) Hikvision sin activar:</b> todavía no tienen contraseña. Hay que activarlas antes de dejarlas en la red.`, C.SinActiv)+`</div>`)
 		}
-		if C.Otra > 0 {
+		if C.Otra > 0 && R.Revision == nil {
 			avisos = append(avisos, `<div class="av">`+T(`<b>%d equipo(s) con una IP de otra red:</b> están conectados pero no se pueden usar hasta cambiarles la IP.`, C.Otra)+`</div>`)
 		}
 		if C.Antes != "" {
@@ -177,19 +180,20 @@ h3{font-size:14px;margin:18px 0 2px}.fr{background:#0E1114;border-radius:6px;pad
 			}
 		}
 	}
-	// Telnet o FTP abiertos: mandan la contraseña sin cifrar
+	// Telnet o FTP abiertos: mandan la contraseña sin cifrar (desde la 1.7 va en la revisión)
 	ins := []string{}
 	for _, x := range R.Equipos {
 		if len(inseguro(x)) > 0 && !x.Falta {
 			ins = append(ins, x.IP)
 		}
 	}
-	if len(ins) > 0 {
+	if len(ins) > 0 && R.Revision == nil {
 		avisos = append(avisos, `<div class="av crit">`+T(`<b>%d equipo(s) con Telnet o FTP abierto:</b> %s. Mandan la contraseña sin cifrar: cualquiera en la red la puede leer. Apagá ese servicio en el equipo.`, len(ins), e(strings.Join(ins, ", ")))+`</div>`)
 	}
 	if len(avisos) > 0 {
 		b.WriteString(`<h2>` + T("Para revisar") + `</h2>` + strings.Join(avisos, ""))
 	}
+	informeRevision(&b, R, e)
 
 	cabeza := fmt.Sprintf(`<table><thead><tr><th>IP</th><th>%s</th><th>%s</th><th>%s</th><th>MAC</th><th>%s</th></tr></thead><tbody>`, T("Nombre"), T("Qué es"), T("Marca y modelo"), T("Servicios"))
 	fila := func(x Equipo) {
@@ -200,17 +204,23 @@ h3{font-size:14px;margin:18px 0 2px}.fr{background:#0E1114;border-radius:6px;pad
 		if x.Antes != "" {
 			et += `<span class="et a">` + T("Antes %s", e(x.Antes)) + `</span>`
 		}
-		if x.Repetida {
-			et += `<span class="et r">` + T("IP repetida") + `</span>`
-		}
-		if x.Otra {
-			et += `<span class="et o">` + T("Otra red") + `</span>`
-		}
-		if x.Activa != nil && !*x.Activa {
-			et += `<span class="et a">` + T("Sin activar") + `</span>`
-		}
-		for _, t := range inseguro(x) {
-			et += `<span class="et r">` + e(T(t)) + `</span>`
+		if R.Revision != nil { // 1.7: lo de la revisión, con su color
+			for _, a := range x.Avisos {
+				et += `<span class="et ` + a.N + `">` + e(txtAviso(a.ID, a.P)[0]) + `</span>`
+			}
+		} else {
+			if x.Repetida {
+				et += `<span class="et r">` + T("IP repetida") + `</span>`
+			}
+			if x.Otra {
+				et += `<span class="et o">` + T("Otra red") + `</span>`
+			}
+			if x.Activa != nil && !*x.Activa {
+				et += `<span class="et a">` + T("Sin activar") + `</span>`
+			}
+			for _, t := range inseguro(x) {
+				et += `<span class="et r">` + e(T(t)) + `</span>`
+			}
 		}
 		nom := x.Nombre
 		if nom == "" {
@@ -225,8 +235,13 @@ h3{font-size:14px;margin:18px 0 2px}.fr{background:#0E1114;border-radius:6px;pad
 			}
 			sv = append(sv, T(q)+" "+fmt.Sprint(p))
 		}
-		fmt.Fprintf(&b, `<tr><td class="mono">%s</td><td><b>%s</b>%s%s</td><td>%s</td><td>%s%s</td><td class="mono">%s</td><td>%s</td></tr>`,
-			e(x.IP), e(siVacio(nom, "—")), func() string {
+		fmt.Fprintf(&b, `<tr><td class="mono">%s%s</td><td><b>%s</b>%s%s</td><td>%s</td><td>%s%s</td><td class="mono">%s</td><td>%s</td></tr>`,
+			func() string {
+				if x.Sem != "" {
+					return `<span class="sem ` + x.Sem + `"></span>`
+				}
+				return ""
+			}(), e(x.IP), e(siVacio(nom, "—")), func() string {
 				if et != "" {
 					return "<br>" + et
 				}
@@ -351,4 +366,52 @@ func noVacios(l ...string) []string {
 		}
 	}
 	return out
+}
+
+// la revisión de la obra (1.7): el semáforo, la red y los equipos con algo para revisar, con qué hacer
+func informeRevision(b *strings.Builder, R Resultado, e func(string) string) {
+	rv := R.Revision
+	if rv == nil {
+		return
+	}
+	fmt.Fprintf(b, `<h2>%s</h2><div class="semres"><span><span class="sem r"></span>%s <b>%d</b></span><span><span class="sem a"></span>%s <b>%d</b></span><span><span class="sem v"></span>%s <b>%d</b></span></div><p class="sub">%s</p>`,
+		T("Revisión de seguridad y de la red"), T("Crítico"), rv.Rojo, T("Para revisar"), rv.Amarillo, T("Bien"), rv.Verde,
+		T("Solo lectura: Ondi Scanner no entra a los equipos ni prueba contraseñas. Mira lo que cada equipo anuncia o contesta sin clave."))
+	color := map[string]string{"ok": "v", "ojo": "a", "mal": "r", "nose": ""}
+	if len(rv.Red) > 0 {
+		fmt.Fprintf(b, `<h3>%s</h3><table class="rv"><tbody>`, T("La red"))
+		for _, c := range rv.Red {
+			x := txtAviso(c.ID, c.P)
+			q := ""
+			if x[2] != "" {
+				q = `<br><span class="q">` + e(x[2]) + `</span>`
+			}
+			fmt.Fprintf(b, `<tr><td><span class="sem %s"></span><b>%s</b></td><td>%s%s</td></tr>`, color[c.E], e(x[0]), e(x[1]), q)
+		}
+		b.WriteString(`</tbody></table>`)
+	}
+	l := []Equipo{}
+	for _, x := range R.Equipos {
+		if len(x.Avisos) > 0 && !x.Falta {
+			l = append(l, x)
+		}
+	}
+	if len(l) == 0 {
+		return
+	}
+	sort.SliceStable(l, func(i, j int) bool { return l[i].Sem == "r" && l[j].Sem != "r" })
+	fmt.Fprintf(b, `<h3>%s</h3><table class="rv"><thead><tr><th>IP</th><th>%s</th><th>%s</th></tr></thead><tbody>`, T("Equipos para revisar (%d)", len(l)), T("Equipo"), T("Qué pasa y qué hacer"))
+	for _, x := range l {
+		fmt.Fprintf(b, `<tr><td class="mono"><span class="sem %s"></span>%s</td><td><b>%s</b><br>%s</td><td><ul>`, x.Sem, e(x.IP), e(siVacio(x.Nombre, siVacio(x.Modelo, siVacio(x.Web, "—")))), e(strings.TrimSpace(x.Fab+" "+x.Modelo+" "+x.Version)))
+		for _, a := range x.Avisos {
+			t := txtAviso(a.ID, a.P)
+			fte := ""
+			if a.P["fuente"] != "" {
+				fte = `<br><span class="fte">` + e(a.P["fuente"]) + `</span>`
+			}
+			fmt.Fprintf(b, `<li><b>%s.</b> %s <span class="q">%s</span>%s</li>`, e(t[0]), e(t[1]), e(t[2]), fte)
+		}
+		b.WriteString(`</ul></td></tr>`)
+	}
+	b.WriteString(`</tbody></table>`)
 }

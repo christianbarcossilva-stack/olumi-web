@@ -3,7 +3,8 @@
 //  2. pregunta quién se anuncia (cámaras Hikvision/Dahua/ONVIF aunque estén en otra red, y UPnP),
 //  3. junta las dos cosas con la tabla ARP (MAC y fabricante),
 //  4. marca IP repetidas y equipos de otra red,
-//  5. compara con el escaneo anterior del mismo lugar (nuevos, cambió de IP, faltan) y pone las notas.
+//  5. compara con el escaneo anterior del mismo lugar (nuevos, cambió de IP, faltan) y pone las notas,
+//  6. la revisión de la obra (revision.go): el semáforo de cada equipo y los chequeos de la red (DHCP, puerta de enlace, DNS, UPnP).
 package main
 
 import (
@@ -48,6 +49,8 @@ type Resultado struct {
 	Seg     float64  `json:"seg,omitempty"`
 	// desde la 1.6: switches, VLAN y redes leídos por SNMP
 	Topologia *Topologia `json:"topologia,omitempty"`
+	// desde la 1.7: la revisión de la obra (seguridad y problemas de red)
+	Revision *Revision `json:"revision,omitempty"`
 }
 
 func claveEq(e *Equipo) string {
@@ -69,6 +72,8 @@ func escanearTodo(ctx context.Context, o Opciones, emitir func(any)) (*Resultado
 	conA := o.Solo || o.Anuncios == nil || *o.Anuncios
 	t0 := time.Now()
 	emitir(map[string]any{"t": "inicio", "total": len(ips), "red": o.Red, "solo": o.Solo})
+	redRev := make(chan *redRevisada, 1) // 6. DHCP, puerta de enlace y DNS, mientras se escanea
+	go func() { redRev <- revisarRedLocal() }()
 
 	// 2. lo que se anuncia, en paralelo
 	var anuncios []*Anuncio
@@ -291,6 +296,9 @@ func escanearTodo(ctx context.Context, o Opciones, emitir func(any)) (*Resultado
 			cam.Faltan++
 		}
 	}
+	tp := topoActual() // lo leído de los switches: VLAN, switch y boca de cada equipo
+	tp.cruzar(lista)
+	rev := revisar(lista, prev, tp, <-redRev, anuncios)
 	rep := map[string]bool{}
 	for _, e := range lista {
 		if e.Repetida && !rep[e.IP] {
@@ -304,9 +312,7 @@ func escanearTodo(ctx context.Context, o Opciones, emitir func(any)) (*Resultado
 			cam.SinActiv++
 		}
 	}
-	tp := topoActual() // lo leído de los switches: VLAN, switch y boca de cada equipo
-	tp.cruzar(lista)
-	out := &Resultado{Topologia: tp, Red: o.Red, Lugar: o.Lugar, Fecha: time.Now().Format(time.RFC3339), Cambios: cam, Seg: float64(time.Since(t0).Milliseconds()/100) / 10}
+	out := &Resultado{Revision: rev, Topologia: tp, Red: o.Red, Lugar: o.Lugar, Fecha: time.Now().Format(time.RFC3339), Cambios: cam, Seg: float64(time.Since(t0).Milliseconds()/100) / 10}
 	presentes := []Equipo{}
 	for _, e := range lista {
 		emitir(e)
@@ -320,7 +326,7 @@ func escanearTodo(ctx context.Context, o Opciones, emitir func(any)) (*Resultado
 	ultimo.Resultado = *out
 	ultimo.Unlock()
 	guardarUltimo(out)
-	emitir(map[string]any{"t": "fin", "encontrados": len(presentes), "seg": out.Seg, "cambios": cam, "topologia": tp})
+	emitir(map[string]any{"t": "fin", "encontrados": len(presentes), "seg": out.Seg, "cambios": cam, "topologia": tp, "revision": rev})
 	return out, nil
 }
 
