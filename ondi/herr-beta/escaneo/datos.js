@@ -122,7 +122,8 @@ function csv(filas) {
     return [e.ip, TIPOS[tipoDe(e)].n, nombreDe(e), f.t, e.mac || '', e.modelo || '', e.serie || '', e.web || '', (e.puertos || []).map(p => p + ' ' + queEs(p)).join(', '),
       e.ms == null ? '' : String(Math.round(e.ms * 10) / 10).replace('.', ','), e.cambio === 'ip' ? 'Cambió de IP (antes ' + e.antes + ')' : ESTADO_TXT[e.cambio] || '', e.vlan || '', e.sw || '', e.puerto || ''];
   }));
-  return '﻿' + L.map(f => f.map(x => '"' + String(x == null ? '' : x).replace(/"/g, '""') + '"').join(';')).join('\r\n');
+  // un texto de un equipo que empieza con = + @ o - no se vuelve fórmula en Excel (se le antepone ')
+  return '﻿' + L.map(f => f.map(x => { const s = String(x == null ? '' : x); return '"' + (/^[=+@\t\r]|^-(?!\d)/.test(s) ? "'" + s : s).replace(/"/g, '""') + '"'; }).join(';')).join('\r\n');
 }
 
 const API = { TIPOS, ORDEN_TIPOS, PUERTOS, PUERTOS_OJO, FUENTES, FAB_EXPLICA, ESTADO_TXT, queEs, webDe, fabricante, tipoDe, ipNum, numIp, leerRed, comparar, clave, resumir, fmtMs, nivelMs, nombreDe, csv };

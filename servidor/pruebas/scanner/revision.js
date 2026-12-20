@@ -2,7 +2,9 @@
 //   - camaras-falsas.py --obra: dos Hikvision sin activar con la IP de fábrica (IP repetida), una Hikvision con firmware de
 //     2019 (CVE-2021-36260), una Dahua serie 3 de 2020 (CVE-2021-33044/33045) y la Dahua de siempre en la IP de fábrica;
 //   - dhcp-falso.py: dos servidores DHCP en la misma red;
-//   - switch-falso.py: el AP a 100 Mb/s en medio dúplex y el NAS con errores de CRC (se leen por SNMP).
+//   - switch-falso.py: el AP a 100 Mb/s en medio dúplex y el NAS con errores de CRC (se leen por SNMP);
+//   - 1.7.1, en camaras-falsas.py --obra: un router de proveedor por UPnP (127.0.0.5) con nombre genérico «UPNP IGD» y el
+//     modelo en entidades numéricas (y doble-escapadas), y una impresora (127.0.0.6) con HTML escapado en el nombre.
 // Necesita Linux y root (DHCP en 67/68 y SNMP en 161). Uso: node servidor/pruebas/scanner/revision.js [carpeta de capturas]
 const { chromium } = require('playwright'); const { spawn, execSync } = require('child_process'); const fs = require('fs'), os = require('os'), path = require('path');
 const R = []; const ok = (n, c, d = '') => { R.push(c); console.log((c ? 'PASA ' : 'FALLA') + ' ' + n + (d ? ' · ' + d : '')); };
@@ -41,6 +43,16 @@ const casa = () => { const home = fs.mkdtempSync(os.tmpdir() + '/ondi-scanner-ho
   const ui = await p.evaluate(() => ({ vis: !document.getElementById('revision').hidden, leds: document.querySelectorAll('#filas tr[data-k] .c-sem .led').length, filas: document.querySelectorAll('#filas tr[data-k]').length, crit: +(document.querySelector('#revision [data-rv="r"] b') || {}).textContent }));
   ok('pantalla · la revisión arriba de la lista y una luz por equipo', ui.vis && ui.leds === ui.filas && ui.crit === D.f.filter(r => r.sem === 'r').length, JSON.stringify(ui));
   await p.screenshot({ path: SAL + '/revision-compu-claro.png' });
+  // 1.7.1: los textos de UPnP decodificados una vez en el programa, el nombre útil y la pantalla escapando igual
+  const U = await p.evaluate(() => { const de = ip => ST.filas.find(x => x.ip === ip) || {}, tr = r => document.querySelector(`#filas tr[data-k="${CSS.escape(r.k || '')}"]`) || document.createElement('tr');
+    const r = de('127.0.0.5'), i = de('127.0.0.6');
+    return { r: { nombre: r.nombre, modelo: r.modelo, fab: r.fab, tipo: r.tipo, fila: tr(r).textContent }, i: { nombre: i.nombre, fila: tr(i).textContent, img: !!tr(i).querySelector('img[src="x"]'), b: [...tr(i).querySelectorAll('b')].some(b => b.textContent === 'Impresora') }, xss: !!window.ondiXSS }; });
+  ok('UPnP · el router se llama «Router ZTE F6201B» (no «UPNP IGD») y su modelo sale decodificado (no «&#70;&#54;…»)', U.r.nombre === 'Router ZTE F6201B' && U.r.modelo === 'F6201B' && U.r.fab === 'ZTE' && U.r.tipo === 'router' && /Router ZTE F6201B/.test(U.r.fila) && !/&#|&amp;|UPNP IGD/i.test(U.r.fila), JSON.stringify(U.r));
+  ok('UPnP · un nombre con HTML adentro se ve como texto: sin etiquetas ni código del equipo', U.i.nombre === '<b>Impresora</b> & <img src=x onerror=window.ondiXSS=1> oficina' && U.i.fila.includes('<b>Impresora</b> & <img') && !U.i.img && !U.i.b && !U.xss, JSON.stringify(U.i));
+  await p.click(`#filas tr[data-k="${D.f.find(r => r.ip === '127.0.0.5').k}"]`); await p.waitForTimeout(300);
+  const fr = await p.evaluate(() => ({ h: document.querySelector('#detalle h2').textContent, t: document.getElementById('detalle').textContent }));
+  ok('UPnP · la ficha del router: «Router ZTE F6201B», modelo F6201B, sin entidades', fr.h === 'Router ZTE F6201B' && /F6201B/.test(fr.t) && !/&#|UPNP IGD/i.test(fr.t), fr.h);
+  await p.screenshot({ path: SAL + '/router-upnp-ficha.png' });
   await p.click('#revision [data-rv="g:sinactivar"]'); await p.waitForTimeout(150);
   ok('filtro · «Sin activar» deja solo las dos cámaras sin activar', (await p.$$('#filas tr[data-k]')).length === 2 && /2 de/.test(await p.textContent('#cuenta')));
   await p.click('#revision [data-rv="g:sinactivar"]'); await p.click('#revision [data-rv="r"]'); await p.waitForTimeout(150);
@@ -57,10 +69,13 @@ const casa = () => { const home = fs.mkdtempSync(os.tmpdir() + '/ondi-scanner-ho
   const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#csv')]); const csv = fs.readFileSync(await dl.path(), 'utf8');
   const l65 = csv.split('\r\n').find(l => l.startsWith('"192.168.1.65"')) || '';
   ok('CSV · columnas «Revisión», «Qué pasa y qué hacer» y «Firmware», con la falla y su fuente', /"Revisión";"Qué pasa y qué hacer";"Firmware"/.test(csv) && /"Crítico"/.test(l65) && /CVE-2021-36260/.test(l65) && /nvd\.nist\.gov/.test(l65), l65.slice(0, 140));
+  const l5 = csv.split('\r\n').find(l => l.startsWith('"127.0.0.5"')) || ''; ok('CSV · el router con su nombre y modelo decodificados', /^"127\.0\.0\.5";"Router ZTE F6201B";/.test(l5) && /"F6201B"/.test(l5) && !/&#/.test(l5), l5.slice(0, 100));
+  const l6 = csv.split('\r\n').find(l => l.startsWith('"127.0.0.6"')) || ''; ok('CSV · lo que manda un equipo no se vuelve fórmula en Excel (\'=HYPERLINK…)', l6.includes(';"\'=HYPERLINK(""http://x"",""IP-200"")";'), l6.slice(0, 140));
   // informe
   const url = await p.evaluate(async () => (await (await fetch('/api/informe', { method: 'POST', headers: { 'X-Ondi-UI': document.querySelector('meta[name=ondi-ui]').content }, body: JSON.stringify({ cliente: 'Obra de prueba' }) })).json()).url);
   const inf = await p.context().newPage(); await inf.goto('http://127.0.0.1:47800' + url + '#noimprimir'); await inf.waitForTimeout(400); const it = await inf.textContent('body');
   ok('informe · sección de revisión con el semáforo, la red (2 DHCP), los equipos y qué hacer', /Revisión de seguridad y de la red/.test(it) && /Hay 2 servidores DHCP/.test(it) && /CVE-2021-36260/.test(it) && /Equipos para revisar/.test(it) && /Solo lectura/.test(it));
+  ok('informe · el router «Router ZTE F6201B» y la impresora con su nombre como texto (sin entidades ni etiquetas)', /Router ZTE F6201B/.test(it) && !/&#|UPNP IGD/.test(it) && it.includes('<b>Impresora</b> & <img') && !(await inf.$('img[src="x"]')) && !(await inf.evaluate(() => window.ondiXSS)));
   await inf.screenshot({ path: SAL + '/informe.png', fullPage: true }); await inf.close();
   // oscuro, tableta y celular
   const pd = await nueva(1440, 900, 'dark'); await pd.click(`#filas tr[data-k="${uno('192.168.1.65').k}"]`); await pd.waitForTimeout(300); await pd.screenshot({ path: SAL + '/revision-compu-oscuro.png' }); await pd.close();

@@ -180,7 +180,9 @@ function csv() { if (ST.ver === 'red' && ST.topo && typeof csvBocas === 'functio
   const L = [['IP', t('Nombre'), t('Qué es'), t('Fabricante'), t('Modelo'), t('Serie'), 'MAC', t('Página'), t('Servicios'), t('Respuesta (ms)'), t('Estado'), t('Nota'), 'VLAN', 'Switch', t('Boca'), t('Revisión'), t('Qué pasa y qué hacer'), t('Firmware')]].concat(ST.filas.map(r => [r.ip, r.nombre, queEs(r), r.fab, r.modelo, r.serie, r.mac, r.web, (r.puertos || []).map(p => servN(p) === String(p) ? p : servN(p) + ' ' + p).join(', '), r.ms == null ? '' : Math.round(r.ms), estTxt(r), r.nota, r.vlan || '', r.sw || '', r.puerto || '',
     semDe(r) ? t(SEMN[semDe(r)]) : '', porNivel(avisos(r)).map(a => { const x = txtAv(a); return x[0] + ': ' + x[1] + (x[2] ? ' ' + x[2] : '') + (a.p && a.p.fuente ? ' (' + a.p.fuente + ')' : ''); }).join(' | '), r.version || '']));
   guardarTexto(L, 'ondi-scanner-'); }
-function guardarTexto(L, pre) { const txt = '\ufeff' + L.map(f => f.map(x => '"' + String(x == null ? '' : x).replace(/"/g, '""') + '"').join(';')).join('\r\n'), nom = pre + new Date().toISOString().slice(0, 16).replace(/[T:]/g, '-') + '.csv';
+// en el CSV, un texto de un equipo que empieza con = + @ o - no se vuelve fórmula en Excel (se le antepone ')
+const celdaCSV = x => { const s = String(x == null ? '' : x); return '"' + (/^[=+@\t\r]|^-(?!\d)/.test(s) ? "'" + s : s).replace(/"/g, '""') + '"'; };
+function guardarTexto(L, pre) { const txt = '\ufeff' + L.map(f => f.map(celdaCSV).join(';')).join('\r\n'), nom = pre + new Date().toISOString().slice(0, 16).replace(/[T:]/g, '-') + '.csv';
   if (APP) { APP.postMessage({ guardar: nom, texto: txt }); return; } // la app de Mac abre «Guardar como»
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/csv' })); a.download = nom; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); }
 

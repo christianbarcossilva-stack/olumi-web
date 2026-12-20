@@ -346,15 +346,9 @@ func tituloWeb(ip string, puertos []int) (string, string, string) {
 		r.Body.Close()
 		t := ""
 		if m := reTit.FindSubmatch(b); m != nil {
-			t = strings.Join(strings.Fields(string(m[1])), " ")
-			if len(t) > 70 {
-				t = t[:70]
-			}
+			t = corto(limpio(string(m[1])), 70)
 		}
-		srv := r.Header.Get("Server")
-		if len(srv) > 40 {
-			srv = srv[:40]
-		}
+		srv := corto(limpio(r.Header.Get("Server")), 40)
 		return t, srv, icono(r.Request.URL, b)
 	}
 	return "", "", ""
@@ -493,11 +487,11 @@ func explorar(ip string, conPuertos bool, extra []int) *Equipo {
 	e := &Equipo{IP: ip, MS: ms, Puertos: abiertos}
 	ctx, cancel := context.WithTimeout(context.Background(), 1200*time.Millisecond)
 	if n, err := net.DefaultResolver.LookupAddr(ctx, ip); err == nil && len(n) > 0 {
-		e.Nombre = strings.TrimSuffix(n[0], ".")
+		ponerNombre(e, strings.TrimSuffix(n[0], "."))
 	}
 	cancel()
-	if e.Nombre == "" {
-		e.Nombre = netbios(ip)
+	if generico(e.Nombre) { // sin nombre o con uno que no dice nada («_gateway»): el de NetBIOS
+		ponerNombre(e, netbios(ip))
 	}
 	e.Web, e.Servidor, e.Icono = tituloWeb(ip, abiertos)
 	for _, p := range abiertos {

@@ -136,9 +136,7 @@ func escanearTodo(ctx context.Context, o Opciones, emitir func(any)) (*Resultado
 		}
 		if yo[e.IP] {
 			e.Yo, e.Fab = true, "Esta compu"
-			if e.Nombre == "" {
-				e.Nombre = nombreEquipo()
-			}
+			ponerNombre(e, nombreEquipo())
 		} else {
 			e.MAC = arp[e.IP]
 			e.Fab = fabricante(e.MAC)
@@ -198,9 +196,7 @@ func escanearTodo(ctx context.Context, o Opciones, emitir func(any)) (*Resultado
 		if a.Activa != nil {
 			e.Activa = a.Activa
 		}
-		if a.Nombre != "" && e.Nombre == "" {
-			e.Nombre = a.Nombre
-		}
+		ponerNombre(e, a.Nombre)
 		if a.Puerto > 0 && !tiene(e.Puertos, a.Puerto) && enMisRedes(a.IP) && e.MS == nil && len(e.Puertos) == 0 {
 			e.Puertos = []int{a.Puerto}
 			e.Que = []string{QUE[a.Puerto]}
@@ -298,6 +294,9 @@ func escanearTodo(ctx context.Context, o Opciones, emitir func(any)) (*Resultado
 	}
 	tp := topoActual() // lo leído de los switches: VLAN, switch y boca de cada equipo
 	tp.cruzar(lista)
+	for _, e := range lista {
+		nombrar(e) // 1.7.1: un nombre genérico («UPnP IGD») no queda si hay uno mejor
+	}
 	rev := revisar(lista, prev, tp, <-redRev, anuncios)
 	rep := map[string]bool{}
 	for _, e := range lista {
@@ -355,6 +354,9 @@ func cargarUltimo() {
 	}
 	var r Resultado
 	if json.Unmarshal(b, &r) == nil {
+		for i := range r.Equipos {
+			arreglarViejo(&r.Equipos[i])
+		}
 		ultimo.Lock()
 		ultimo.Resultado = r
 		ultimo.Unlock()

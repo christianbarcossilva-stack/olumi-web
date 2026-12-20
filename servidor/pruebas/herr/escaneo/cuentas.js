@@ -32,5 +32,8 @@ ok('sin escaneo anterior no marca nada', D.comparar([{ ip: '1.1.1.1' }], null).n
 const csv = D.csv([{ ip: '192.168.1.30', mac: '44:19:B6:A0:00:30', fab: 'Hikvision', tipo: 'camara', modelo: 'DS-7608NI-K2', puertos: [80, 554], ms: 1.25, cambio: 'nuevo' }, { ip: '10.0.0.1', nombre: 'dice "hola"; chau' }]);
 const L = csv.slice(1).split('\r\n');
 ok('CSV con BOM, «;» y comillas', csv.charCodeAt(0) === 0xFEFF && L.length === 3 && L[0].startsWith('"IP";"Tipo"') && L[1].includes('"Grabador"') && L[1].includes('"80 Página web, 554 Video RTSP"') && L[1].includes('"1,3"') && L[2].includes('"dice ""hola""; chau"'));
+if (process.env.HERR === 'herr-beta') { // la de prueba (Ondi Scanner 1.7.1): lo que manda un equipo no se vuelve fórmula en Excel
+  const F = D.csv([{ ip: '10.0.0.2', nombre: '=HYPERLINK("http://x","y")', modelo: '-x', serie: '-12', web: '+1' }]).split('\r\n')[1];
+  ok('CSV · un texto que empieza con = + - @ va con \' adelante (los números negativos no)', F.includes('"\'=HYPERLINK(""http://x"",""y"")"') && F.includes('"\'-x"') && F.includes('"-12"') && F.includes('"\'+1"'), F); }
 ok('lo que se guarda no lleva lo que se recalcula', JSON.stringify(D.resumir({ ip: '1.1.1.1', tipoV: 'x', busca: 'y', puertos: [], yo: false, ms: 0 })) === '{"ip":"1.1.1.1","ms":0}');
 console.log(R.filter(x => x).length + ' de ' + R.length + ' pasan'); process.exit(R.every(x => x) ? 0 : 1);

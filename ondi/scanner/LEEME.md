@@ -3,12 +3,37 @@
 El programa es uno solo (Go, `src/`) con su pantalla adentro (`src/ui/`). Se baja como Ondi Scanner, Ondi Cámaras u Ondi Wifi
 (la «puerta» la decide el nombre del archivo, ver `puerta()` en `src/main.go`). Se arma con `armar/armar.sh`.
 
-- Publicada: la que baja la gente (`descargas/`, hoy 1.5.0). Versión de prueba aparte: `descargas/prueba/` (hoy 1.7.0), con
+- Publicada: la que baja la gente (`descargas/`, hoy 1.5.0). Versión de prueba aparte: `descargas/prueba/` (hoy 1.7.1), con
   su página propia sin indexar y el workflow «Ondi Scanner · versión de prueba» (`.github/workflows/scanner-prueba.yml`), que la
   abre y corre las pruebas en Mac (Apple e Intel), Windows y Linux. Armarla:
   `BETA=escaneo CANAL=prueba SOLO=scanner sh armar/armar.sh descargas/prueba`
 - Pasar la de prueba a publicada (solo con el «sí» de Christian): armar sin `CANAL` en `descargas/` y subir la versión en
   `descargas/version.json` (el aviso de versión nueva de los programas viejos sale de ahí).
+
+## 1.7.1 (prueba, 20/12): nombres que dicen qué equipo es
+
+En la red real de Christian (Mac, router ZTE del proveedor) la tarjeta del router decía «UPNP IGD» y el modelo
+`&#70;&#54;&#50;&#48;&#49;&#66;`: el router manda su descripción UPnP con entidades numéricas y el programa no las leía.
+Código: `src/nombres.go` (con `nombres_test.go`).
+
+- **Los textos de los equipos se decodifican una sola vez, donde se leen** (`limpio()`): entidades HTML/XML numéricas y con
+  nombre, también doble-escapadas (`&amp;#70;` → «F»), sin caracteres de control y con los espacios juntos. Pasan por ahí las
+  etiquetas XML (`etiqueta()`: UPnP, ONVIF, SADP, las reglas del router), Dahua, los scopes de ONVIF, SNMP/LLDP/CDP
+  (`recorte()`), NetBIOS, el DNS inverso y el título y el `Server` de la página. La pantalla, el informe y el CSV siguen
+  escapando: es texto, nunca HTML. Además, en los CSV (el del programa y el de `herr-beta/escaneo`) un texto que empieza
+  con `= + - @` va con `'` adelante para que Excel no lo tome como fórmula (los números negativos no).
+- **El nombre más útil gana** (`ponerNombre()` y `nombrar()`): los genéricos (`generico()`: «UPnP IGD», «IGD»,
+  «InternetGatewayDevice», «WANDevice», el `SERVER` «Linux/… UPnP/…», «_gateway» de systemd, «IPC», vacíos) no le ganan a
+  ninguno útil. Orden: DNS inverso, NetBIOS, lo que anuncia el equipo (Dahua, ONVIF, SADP, UPnP), el sysName de SNMP; el
+  primero útil queda, y el SNMP le gana a uno genérico o al armado. Si al final no hay uno útil: un router se llama
+  «Router <Marca> <Modelo>» («Router» traducido; la marca corta de la IEEE o del UPnP: «zte corporation» → «ZTE»; sin
+  repetirla si ya está en el modelo), o «Router» solo; a los demás se les saca el genérico si hay modelo o página.
+- El `SERVER` de SSDP ya no se usa como modelo; `modelName` y `modelNumber` no se repiten si dicen lo mismo.
+- **Un escaneo guardado por la 1.7.0** se ve arreglado al abrir el programa (`arreglarViejo()` en `cargarUltimo()`).
+- Pruebas: `go test` (`TestLimpio`, `TestGenerico`, `TestRouterZTE` con la descripción de este caso, `TestPrioridadNombre`);
+  `revision.js` suma a la obra falsa un router UPnP en 127.0.0.5 («UPNP IGD», modelo con entidades simples y dobles) y una
+  impresora en 127.0.0.6 con HTML y una fórmula escapados (lista, ficha, CSV e informe: «Router ZTE F6201B», el HTML como
+  texto, nada ejecutado y la fórmula con `'`).
 
 ## 1.7.0 (prueba, 19/12): la revisión de la obra (Christian 19/12: «arrancá con 1 y 2, vamos a meterle todo»)
 
