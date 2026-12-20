@@ -13,6 +13,7 @@ for i in $(seq 60); do curl -sf -o /dev/null http://127.0.0.1:47800/ && break; s
 curl -sf -o /dev/null http://127.0.0.1:47800/ || { echo "FALLA: el motor no contesta"; exit 1; }
 sleep 8
 pgrep -af '[-]-app=http://127.0.0.1:47800/' | cut -c1-160 || { echo "FALLA: no se abrió la ventana en modo app"; exit 1; }
-import -window root "$SAL/linux-OndiScanner.png"
+# Chrome en la pantalla virtual a veces tarda en pintar (la captura salía blanca, 737 bytes): se repite hasta que haya algo
+for i in $(seq 8); do import -window root "$SAL/linux-OndiScanner.png"; [ "$(stat -c %s "$SAL/linux-OndiScanner.png")" -gt 20000 ] && break; sleep 4; done
 kill $P; pkill -f '[-]-app=http://127.0.0.1:47800/' || true
 echo "Linux: abre en una ventana de Chrome en modo app (sin pestañas)"
