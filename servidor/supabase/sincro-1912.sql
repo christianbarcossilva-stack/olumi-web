@@ -143,6 +143,8 @@ create or replace function public.ut_hm(t timestamptz) returns text language sql
 create or replace function public.ut_dur(min int) returns text language sql immutable as $$
   select case when min < 120 then min || ' min' else (min / 60) || ' h ' || lpad((min % 60)::text, 2, '0') || ' min' end
 $$;
+revoke all on function public.ut_hm(timestamptz), public.ut_dur(int) from public, anon;
+grant execute on function public.ut_hm(timestamptz), public.ut_dur(int) to authenticated, service_role;
 
 -- arma el ticket en Olumi con una o varias alertas de un mismo lugar. tipo: 'equipo', 'corte' (corte general) o 'tope' (se pasó del tope).
 -- Lo de siempre va en los campos que ya conoce Olumi 1.62 (título, descripción, origen Ondi); lo nuevo, en «ondi» (lo lee Olumi beta):
