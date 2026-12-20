@@ -504,3 +504,10 @@ bcsahv|Portas com velocidade menor, em half-duplex ou com erros: {s}.
 6rc32g|É possível entrar na câmera sem passar pela senha e ler a configuração, com as senhas.
 75ra5x|É possível entrar no equipamento burlando a senha no login.
 2p201p|O modelo pode estar na lista do {cve} ({r}), mas o equipamento não informa a data do firmware.
+3z5khk|Provavelmente um celular
+1mnqdl|Não responde ao ping nem tem portas abertas, mas está conectado: responde no nível de rede (ARP ou Bonjour). É normal em celulares e tablets com a tela bloqueada.
+4afux2|Só no nível de rede
+6vtdrs|a tabela ARP deste computador
+bk00xf|Responde
+clthzx|Celular ou tablet
+dqq2s5|Tablet

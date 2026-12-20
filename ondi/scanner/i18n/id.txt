@@ -504,3 +504,10 @@ bcsahv|Port dengan kecepatan lebih rendah, half-duplex, atau ada galat: {s}.
 6rc32g|Kamera bisa dimasuki tanpa melewati kata sandi dan konfigurasinya, termasuk kata sandi, bisa dibaca.
 75ra5x|Perangkat bisa dimasuki dengan melewati kata sandi saat login.
 2p201p|Modelnya mungkin ada di daftar {cve} ({r}), tetapi perangkat tidak menyebut tanggal firmware-nya.
+3z5khk|Kemungkinan ponsel
+1mnqdl|Tidak membalas ping dan tidak punya port terbuka, tetapi terhubung: merespons di tingkat jaringan (ARP atau Bonjour). Ini wajar pada ponsel dan tablet yang layarnya terkunci.
+4afux2|Hanya di tingkat jaringan
+6vtdrs|tabel ARP komputer ini
+bk00xf|Merespons
+clthzx|Ponsel atau tablet
+dqq2s5|Tablet

@@ -25,7 +25,7 @@ import (
 )
 
 const (
-	VERSION = "1.7.1"
+	VERSION = "1.7.2"
 	PUERTO  = 47800
 )
 

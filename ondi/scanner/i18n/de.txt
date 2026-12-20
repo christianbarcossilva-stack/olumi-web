@@ -504,3 +504,10 @@ bcsahv|Ports mit geringerer Geschwindigkeit, im Halbduplex oder mit Fehlern: {s}
 6rc32g|Man kann das Passwort umgehen, in die Kamera gelangen und ihre Konfiguration samt Passwörtern lesen.
 75ra5x|Man kann beim Anmelden das Passwort umgehen und ins Gerät gelangen.
 2p201p|Sein Modell steht möglicherweise auf der Liste von {cve} ({r}), aber das Gerät nennt das Datum seiner Firmware nicht.
+3z5khk|Wahrscheinlich ein Handy
+1mnqdl|Antwortet nicht auf Ping und hat keine offenen Ports, ist aber verbunden: antwortet auf Netzwerkebene (ARP oder Bonjour). Bei Handys und Tablets mit gesperrtem Bildschirm ist das normal.
+4afux2|Nur auf Netzwerkebene
+6vtdrs|die ARP-Tabelle dieses Computers
+bk00xf|Antwortet
+clthzx|Handy oder Tablet
+dqq2s5|Tablet

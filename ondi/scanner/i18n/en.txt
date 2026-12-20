@@ -504,3 +504,10 @@ bcsahv|Ports at lower speed, in half duplex or with errors: {s}.
 6rc32g|Someone can get into the camera bypassing the password and read its configuration, passwords included.
 75ra5x|Someone can get into the device by bypassing the password at login.
 2p201p|Its model may be on the {cve} list ({r}), but the device doesn’t tell its firmware date.
+3z5khk|Probably a phone
+1mnqdl|Doesn’t answer ping and has no open ports, but it is connected: it answers at network level (ARP or Bonjour). This is normal for phones and tablets with the screen locked.
+4afux2|Network level only
+6vtdrs|this computer’s ARP table
+bk00xf|Responds
+clthzx|Phone or tablet
+dqq2s5|Tablet

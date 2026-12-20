@@ -504,3 +504,10 @@ bcsahv|Porte a velocità ridotta, in half-duplex o con errori: {s}.
 6rc32g|Si può entrare nella telecamera aggirando la password e leggerne la configurazione, password comprese.
 75ra5x|Si può entrare nel dispositivo aggirando la password al login.
 2p201p|Il suo modello potrebbe essere nell’elenco di {cve} ({r}), ma il dispositivo non indica la data del firmware.
+3z5khk|Probabilmente un telefono
+1mnqdl|Non risponde al ping e non ha porte aperte, ma è connesso: risponde a livello di rete (ARP o Bonjour). È normale per telefoni e tablet con lo schermo bloccato.
+4afux2|Solo a livello di rete
+6vtdrs|la tabella ARP di questo computer
+bk00xf|Risponde
+clthzx|Telefono o tablet
+dqq2s5|Tablet

@@ -258,6 +258,7 @@ mark{background:color-mix(in srgb,#F7C600 55%,transparent);color:inherit;border-
 .fp-t{display:flex;align-items:center;gap:10px}.fp-t .btn{margin-inline-start:auto}.fp-ms{font:600 15px var(--f-mono)}
 .fi-ping .latido{width:100%;height:56px}.fp-est{margin:0;font-size:12px;color:var(--muted)}
 .fi-sv{display:flex;flex-wrap:wrap}
+.fi-nota{display:block;font-size:12px;line-height:1.4;margin-top:2px}
 /* las tarjetas (íconos): el ícono chico del tipo en la esquina, y el ping si está prendido */
 .tj-t{position:absolute;top:8px;inset-inline-start:8px}.tj-ms .msv{justify-content:flex-start;margin-top:4px;font-size:12px}
 /* el idioma: el menú común (idiomas.js) con las esquinas de Ondi, la bienvenida (la primera vez) y el panel propio si no está el común */

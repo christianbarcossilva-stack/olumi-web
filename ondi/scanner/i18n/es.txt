@@ -1,5 +1,9 @@
+6qyx3h|Celular o compu
+3z5khk|Probablemente un celular
 9il88j|Otro
+1mnqdl|No contesta el ping ni tiene puertos abiertos, pero está conectado: contesta a nivel de red (ARP o Bonjour). Es normal en celulares y tablets con la pantalla bloqueada.
 2rlcjp|Ya no responde
+4afux2|Solo a nivel de red
 9a52o9|Nuevo
 3l3oji|Antes {ip}
 87xnuu|Esta compu no está conectada a ninguna red.
@@ -29,6 +33,7 @@ bw1yhc|{ip} no está en la lista.
 b0tme4|Hacerle ping
 2tq3sf|Nada con ese filtro.
 7206un|la tabla ARP del router (SNMP)
+6vtdrs|la tabla ARP de esta compu
 7nd09l|Ya no responde.
 7z6qor|Estaba en el escaneo del {f}.
 441k8s|Cerrar
@@ -45,6 +50,7 @@ r6bvd8|Firmware
 1ip9ee|errores: {n}
 586ie6|IP anterior
 eozvbx|Servidor
+bk00xf|Responde
 4hganp|Servicios
 duy78t|Se encontró por
 781qvb|Nota en «{l}»
@@ -214,7 +220,7 @@ b21ysx|Frente de {x}
 4iq5ga|Computadora
 7tvpf7|Almacenamiento (NAS)
 9bsoh6|Equipo IoT
-6qyx3h|Celular o compu
+clthzx|Celular o tablet
 1mwn16|Cámaras
 95qgaq|Routers
 7o9mr4|Access points
@@ -235,6 +241,7 @@ ccdqck|Grabador
 bpeqpq|Access point de techo
 e09qrx|Almacenamiento
 3caytm|Celular
+dqq2s5|Tablet
 6lso69|Impresión
 3qo8sm|Esta compu
 5aku3o|versión

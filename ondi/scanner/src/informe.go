@@ -58,7 +58,7 @@ func informeHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Write([]byte(armarInforme(R, leerMarca(), p.Cliente)))
 }
 
-var tipoNom = map[string]string{"camara": "Cámara o grabador", "router": "Router", "ap": "Access point", "switch": "Switch", "impresora": "Impresora", "pc": "Computadora", "nas": "Almacenamiento (NAS)", "iot": "Equipo IoT", "movil": "Celular o compu", "otro": "Otro"}
+var tipoNom = map[string]string{"camara": "Cámara o grabador", "router": "Router", "ap": "Access point", "switch": "Switch", "impresora": "Impresora", "pc": "Computadora", "nas": "Almacenamiento (NAS)", "iot": "Equipo IoT", "movil": "Celular o tablet", "otro": "Otro"}
 var tipoPlural = map[string]string{"camara": "Cámaras y grabadores", "router": "Routers", "ap": "Access points", "switch": "Switches", "impresora": "Impresoras", "pc": "Computadoras", "nas": "NAS", "iot": "IoT", "movil": "Celulares", "otro": "Otros"}
 var ordenTipos = []string{"camara", "router", "switch", "ap", "nas", "pc", "impresora", "iot", "movil", "otro"}
 
@@ -227,6 +227,20 @@ h3{font-size:14px;margin:18px 0 2px}.fr{background:#0E1114;border-radius:6px;pad
 			nom = x.Web
 		}
 		mod := strings.TrimSpace(strings.Join([]string{x.Fab, x.Modelo}, " "))
+		if x.ModeloID != "" {
+			mod += " (" + x.ModeloID + ")"
+		}
+		que := T(tipoNom[x.Tipo])
+		switch { // 1.7.2: el celular o la tablet, si se sabe; si no, «probable»
+		case x.Tipo == "movil" && x.Prob && len(x.Puertos) > 0:
+			que = T("Celular o compu")
+		case x.Tipo == "movil" && x.Prob:
+			que = T("Probablemente un celular")
+		case x.Tipo == "movil" && reTablet.MatchString(x.Modelo+" "+x.ModeloID+" "+x.Nombre):
+			que = T("Tablet")
+		case x.Tipo == "movil":
+			que = T("Celular")
+		}
 		sv := []string{}
 		for _, p := range x.Puertos {
 			q := ""
@@ -234,6 +248,9 @@ h3{font-size:14px;margin:18px 0 2px}.fr{background:#0E1114;border-radius:6px;pad
 				q = fmt.Sprint(p)
 			}
 			sv = append(sv, T(q)+" "+fmt.Sprint(p))
+		}
+		if len(sv) == 0 && x.SoloRed && !x.Falta {
+			sv = append(sv, T("Solo a nivel de red"))
 		}
 		fmt.Fprintf(&b, `<tr><td class="mono">%s%s</td><td><b>%s</b>%s%s</td><td>%s</td><td>%s%s</td><td class="mono">%s</td><td>%s</td></tr>`,
 			func() string {
@@ -251,7 +268,7 @@ h3{font-size:14px;margin:18px 0 2px}.fr{background:#0E1114;border-radius:6px;pad
 					return `<br><span class="nota">` + e(x.Nota) + `</span>`
 				}
 				return ""
-			}(), e(T(tipoNom[x.Tipo])), e(siVacio(mod, "—")), func() string {
+			}(), e(que), e(siVacio(mod, "—")), func() string {
 				if x.Serie != "" {
 					return `<br><span class="mono" style="color:var(--muted)">S/N ` + e(x.Serie) + `</span>`
 				}

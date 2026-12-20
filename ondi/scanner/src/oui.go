@@ -81,7 +81,7 @@ func fabricante(mac string) string {
 	if len(h) < 6 {
 		return ""
 	}
-	if strings.ContainsRune("26AE", rune(h[1])) {
+	if macPrivada(h) {
 		return "MAC privada (celular o compu)"
 	}
 	ouiMu.RLock()

@@ -1,7 +1,8 @@
 // El escaneo completo, el mismo para la pantalla, el celular, Ondi web y la Terminal:
 //  1. recorre las direcciones (quién contesta, puertos, nombre, página web) y, al mismo tiempo,
 //  2. pregunta quién se anuncia (cámaras Hikvision/Dahua/ONVIF aunque estén en otra red, y UPnP),
-//  3. junta las dos cosas con la tabla ARP (MAC y fabricante),
+//  3. junta las dos cosas con la tabla ARP (MAC y fabricante); desde la 1.7.2 suma los que contestan solo ARP o Bonjour
+//     (celulares bloqueados, vecinos.go y mdns.go) y reconoce celulares y tablets (moviles.go),
 //  4. marca IP repetidas y equipos de otra red,
 //  5. compara con el escaneo anterior del mismo lugar (nuevos, cambió de IP, faltan) y pone las notas,
 //  6. la revisión de la obra (revision.go): el semáforo de cada equipo y los chequeos de la red (DHCP, puerta de enlace, DNS, UPnP).
@@ -74,6 +75,10 @@ func escanearTodo(ctx context.Context, o Opciones, emitir func(any)) (*Resultado
 	emitir(map[string]any{"t": "inicio", "total": len(ips), "red": o.Red, "solo": o.Solo})
 	redRev := make(chan *redRevisada, 1) // 6. DHCP, puerta de enlace y DNS, mientras se escanea
 	go func() { redRev <- revisarRedLocal() }()
+	antesARP := map[string]vecino{} // 1.7.2: la tabla de antes, para no tomar MAC viejas (vecinos.go)
+	if !o.Solo {
+		antesARP = vecinosSistema(false)
+	}
 
 	// 2. lo que se anuncia, en paralelo
 	var anuncios []*Anuncio
@@ -89,6 +94,13 @@ func escanearTodo(ctx context.Context, o Opciones, emitir func(any)) (*Resultado
 				}
 			})
 		}()
+	}
+
+	// 2b. Bonjour por multicast, en paralelo (1.7.2: celulares, Apple TV, Chromecast, impresoras…)
+	var bonM map[string]*Bonjour
+	if !o.Solo {
+		wgA.Add(1)
+		go func() { defer wgA.Done(); bonM = bonjour(nil, 3500*time.Millisecond, true) }()
 	}
 
 	// 1. el recorrido
@@ -123,10 +135,32 @@ func escanearTodo(ctx context.Context, o Opciones, emitir func(any)) (*Resultado
 	}
 
 	// 3. MAC, fabricante y tipo
-	arp, yo := tablaARP(), misIPs()
+	despues := vecinosSistema(!o.Solo)
+	arp, yo := map[string]string{}, misIPs()
+	for ip, v := range despues {
+		arp[ip] = v.MAC
+	}
 	enRango := map[string]bool{}
 	for _, ip := range ips {
 		enRango[ip] = true
+	}
+	// 1.7.2: Bonjour directo a cada IP (la vista y la que está en la tabla ARP) y los que contestan solo a nivel de red
+	bon := map[string]*Bonjour{}
+	if !o.Solo {
+		vistos, pedir := map[string]bool{}, []string{}
+		for _, e := range res {
+			if e != nil {
+				vistos[e.IP] = true
+				pedir = append(pedir, e.IP)
+			}
+		}
+		for ip := range despues {
+			if enRango[ip] && !vistos[ip] {
+				pedir = append(pedir, ip)
+			}
+		}
+		bon = juntarBonjour(bonjour(pedir, 1500*time.Millisecond, false), bonM)
+		res = append(res, soloRedEquipos(antesARP, despues, enRango, vistos, yo, bon, func(ip string) { emitir(map[string]any{"t": "visto", "ip": ip}) })...)
 	}
 	lista := []*Equipo{}
 	porIP := map[string][]*Equipo{}
@@ -222,9 +256,10 @@ func escanearTodo(ctx context.Context, o Opciones, emitir func(any)) (*Resultado
 		_ = ip
 	}
 	for _, e := range lista {
-		if e.Tipo == "" || e.Tipo == "otro" {
-			e.Tipo = tipoDe(e)
+		if !e.Yo {
+			aplicarBonjour(e, bon[e.IP])
 		}
+		tipoFinal(e) // 1.7.2: con celulares y tablets
 		e.Otra = !e.Yo && !enMisRedes(e.IP)
 		e.K = e.IP + "|" + e.MAC
 		e.T = "equipo"
@@ -253,12 +288,21 @@ func escanearTodo(ctx context.Context, o Opciones, emitir func(any)) (*Resultado
 	}
 	if prev != nil {
 		cam.Antes = prev.Fecha
-		antes := map[string]Equipo{}
+		antes, rotadas := map[string]Equipo{}, map[string]bool{}
 		for _, p := range prev.Equipos {
 			antes[claveEq(&p)] = p
 		}
 		for _, e := range lista {
 			p, ok := antes[claveEq(e)]
+			if q := (*Equipo)(nil); !ok { // 1.7.2: el mismo celular con otra MAC privada (moviles.go)
+				if q = mismoCelular(e, prev.Equipos); q != nil {
+					p, ok = *q, true
+					rotadas[claveEq(q)] = true
+					if e.Nota == "" {
+						e.Nota = notas[claveEq(q)]
+					}
+				}
+			}
 			if !ok {
 				e.Nuevo = true
 				cam.Nuevos++
@@ -268,8 +312,8 @@ func escanearTodo(ctx context.Context, o Opciones, emitir func(any)) (*Resultado
 			}
 		}
 		for k, p := range antes {
-			if _, ok := actual[k]; ok || p.Falta {
-				continue
+			if _, ok := actual[k]; ok || p.Falta || rotadas[k] || p.Tipo == "movil" {
+				continue // 1.7.2: los celulares van y vienen: que no estén no es una falla
 			}
 			anunciado := false
 			for _, f := range p.Fuentes {

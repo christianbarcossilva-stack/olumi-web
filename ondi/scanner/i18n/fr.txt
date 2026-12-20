@@ -504,3 +504,10 @@ bcsahv|Ports à vitesse réduite, en half-duplex ou avec des erreurs : {s}.
 6rc32g|On peut entrer dans la caméra en contournant le mot de passe et lire sa configuration, mots de passe compris.
 75ra5x|On peut entrer dans l’équipement en contournant le mot de passe à la connexion.
 2p201p|Son modèle figure peut-être dans la liste de {cve} ({r}), mais l’équipement n’indique pas la date de son firmware.
+3z5khk|Probablement un téléphone
+1mnqdl|Ne répond pas au ping et n’a aucun port ouvert, mais il est connecté : il répond au niveau réseau (ARP ou Bonjour). C’est normal pour les téléphones et tablettes à l’écran verrouillé.
+4afux2|Niveau réseau uniquement
+6vtdrs|la table ARP de cet ordinateur
+bk00xf|Répond
+clthzx|Téléphone ou tablette
+dqq2s5|Tablette
