@@ -565,10 +565,17 @@ async function pintarComparar() {
     return `<path class="c ${cl}" d="${curva([n.x - x0 + P + W + 10, n.y - y0 + P + H(n) * (i + 1) / (ss.length + 1)], [m.x - x0 + P - 6, m.y - y0 + P + H(m) / 2], H(n))}"/>`; };
   const EST = { mas: 'Agregado', menos: 'Sacado', cambio: 'Cambió', igual: '' }, cuenta = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
   const txt = x => (x == null || x === '' ? 'Vacío' : typeof x === 'boolean' ? (x ? 'Sí' : 'No') : typeof x === 'object' ? JSON.stringify(x, null, 1) : String(x));
-  // De cada ajuste se muestra lo que cambió, marcado, con un poco de lo que tiene alrededor (un texto largo no se repite entero dos veces).
-  const lados = (a, b) => { const n = Math.min(a.length, b.length); let p = 0, q = 0; while (p < n && a[p] === b[p]) p++; while (q < n - p && a[a.length - 1 - q] === b[b.length - 1 - q]) q++;
-    return [a, b].map(t => { const ini = Math.max(0, p - 80), fin = Math.min(t.length, t.length - q + 80), medio = t.slice(p, t.length - q);
-      return (ini ? '…' : '') + esc(t.slice(ini, p)) + (medio ? `<mark>${esc(medio.length > 700 ? medio.slice(0, 700) + '…' : medio)}</mark>` : '') + esc(t.slice(t.length - q, fin)) + (fin < t.length ? '…' : ''); }); };
+  // De cada ajuste se marca lo que cambió, palabra por palabra, y los tramos largos que quedaron iguales se acortan.
+  const lados = (a, b) => { const tk = t => t.match(/^\s+|\S+\s*/g) || [], A = tk(a), B = tk(b); let p = 0, q = 0;
+    while (p < A.length && p < B.length && A[p] === B[p]) p++;
+    while (q < A.length - p && q < B.length - p && A[A.length - 1 - q] === B[B.length - 1 - q]) q++;
+    const X = A.slice(p, A.length - q), Y = B.slice(p, B.length - q), n = X.length, m = Y.length, ka = [], kb = [];
+    if (n * m <= 4e5) { const L = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));          // la parte común más larga entre los dos textos
+      for (let i = n - 1; i >= 0; i--) for (let k = m - 1; k >= 0; k--) L[i][k] = X[i] === Y[k] ? L[i + 1][k + 1] + 1 : Math.max(L[i + 1][k], L[i][k + 1]);
+      for (let i = 0, k = 0; i < n && k < m;) if (X[i] === Y[k]) ka[i++] = kb[k++] = true; else if (L[i + 1][k] >= L[i][k + 1]) i++; else k++; }
+    const pinta = (T, K) => { const R = []; T.forEach((t, i) => { const ig = i < p || i >= T.length - q || !!K[i - p], u = R.at(-1); if (u && u.ig === ig) u.t += t; else R.push({ t, ig }); });
+      return R.map((r, i) => r.ig ? esc(r.t.length > 170 ? (i ? r.t.slice(0, 70) : '') + ' … ' + (i < R.length - 1 ? r.t.slice(-70) : '') : r.t) : `<mark>${esc(r.t.length > 700 ? r.t.slice(0, 700) + '…' : r.t)}</mark>`).join(''); };
+    return [pinta(A, ka), pinta(B, kb)]; };
   const ley = [[D.mas.length, 'mas', cuenta(D.mas.length, 'paso agregado', 'pasos agregados')], [D.menos.length, 'menos', cuenta(D.menos.length, 'paso sacado', 'pasos sacados')], [D.cambios.size, 'cambio', cuenta(D.cambios.size, 'paso cambió', 'pasos cambiaron')],
     [D.cablesMas.length, 'mas', cuenta(D.cablesMas.length, 'cable nuevo', 'cables nuevos')], [D.cablesMenos.length, 'menos', cuenta(D.cablesMenos.length, 'cable sacado', 'cables sacados')]].filter(x => x[0]);
   const otros = [D.movidos && cuenta(D.movidos, 'paso se movió de lugar', 'pasos se movieron de lugar'), D.notas && 'cambiaron las notas', D.grupos && 'cambiaron los grupos'].filter(Boolean);
