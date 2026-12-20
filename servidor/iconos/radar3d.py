@@ -9,12 +9,12 @@ def estela(c):
         op=0.62*(1-i/n)**1.6
         out.append(f'<path d="M512 512L{x1:.1f} {y1:.1f}A330 330 0 0 0 {x0:.1f} {y0:.1f}Z" fill="{c}" fill-opacity="{op:.3f}"/>')
     return ''.join(out)
-def icono(nombre, bg1, bg2, aro, aroLuz, cuna, aguja, punto, puntoBrillo, fondoRadar):
+def icono(nombre, bg1, bg2, aro, aroLuz, cuna, aguja, punto, puntoBrillo, fondoRadar, luz='.35'):
     estela_=estela(cuna)
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
 <defs>
  <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{bg1}"/><stop offset="1" stop-color="{bg2}"/></linearGradient>
- <radialGradient id="luz" cx=".3" cy=".12" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></radialGradient>
+ <radialGradient id="luz" cx=".3" cy=".12" r=".9"><stop offset="0" stop-color="#fff" stop-opacity="{luz}"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></radialGradient>
  <linearGradient id="borde" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".35" stop-color="#fff" stop-opacity=".08"/><stop offset=".7" stop-color="#000" stop-opacity=".05"/><stop offset="1" stop-color="#fff" stop-opacity=".35"/></linearGradient>
  <radialGradient id="pozo" cx=".5" cy=".42" r=".62"><stop offset="0" stop-color="{fondoRadar[0]}"/><stop offset=".8" stop-color="{fondoRadar[1]}"/><stop offset="1" stop-color="{fondoRadar[2]}"/></radialGradient>
  <linearGradient id="aro" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{aroLuz}"/><stop offset=".5" stop-color="{aro}"/><stop offset="1" stop-color="{aroLuz}" stop-opacity=".7"/></linearGradient>
@@ -49,14 +49,16 @@ def icono(nombre, bg1, bg2, aro, aroLuz, cuna, aguja, punto, puntoBrillo, fondoR
 <!-- canto de vidrio de la base -->
 <rect x="5" y="5" width="1014" height="1014" rx="226" fill="none" stroke="url(#borde)" stroke-width="10"/>
 </svg>'''
-V={
- 'ondi':     icono('ondi','#1A9CC4','#065C7C','#0A6F90','#7FD3EC','#48C6EE','#DDF4FB','#E8F8FD','#FFFFFF',('#0B6A8A','#074E67','#043447')),
- 'b-grafito':icono('b','#4E565F','#1E2227','#2C3137','#9AA4AE','#6FB6FF','#E6EBF0','#3FA2FF','#BFE3FF',('#2A3036','#1A1E22','#0E1114')),
- 'c-plata':  icono('c','#F2F4F6','#B9C0C7','#C9CFD5','#FFFFFF','#5B6670','#2B3036','#2B3036','#8B96A1',('#DDE2E6','#C4CAD0','#A9B0B7')),
-}
-for k,s in V.items(): open(k+'.svg','w').write(s)
-names={'ondi':'Ondi (app) · azul','b-grafito':'B · Grafito','c-plata':'C · Plata'}
-cells=''.join(f"<div class=c><img src='{k}.svg' width=230><div class=r><img src='{k}.svg' width=96><img src='{k}.svg' width=48><img src='{k}.svg' width=24></div><b>{names[k]}</b></div>" for k in V)
-for fondo,arch in (('linear-gradient(#d5d9de,#eef0f2)','claro'),('linear-gradient(#202328,#121417)','oscuro')):
-    col='#222' if arch=='claro' else '#ddd'
-    open(f'ver-{arch}.html','w').write(f"<style>body{{margin:0;display:flex;gap:60px;padding:40px 50px;background:{fondo};font:600 17px -apple-system,sans-serif;color:{col}}}.c{{text-align:center}}.r{{display:flex;gap:18px;align-items:center;justify-content:center;margin:16px 0 10px}}img{{filter:drop-shadow(0 6px 10px rgba(0,0,0,.28))}}</style>"+cells)
+# Las tres pruebas del 20/12 (Christian eligió la B para el Scanner). La familia completa la arma iconos3d.py
+if __name__=='__main__':
+ V={
+  'ondi':     icono('ondi','#1A9CC4','#065C7C','#0A6F90','#7FD3EC','#48C6EE','#DDF4FB','#E8F8FD','#FFFFFF',('#0B6A8A','#074E67','#043447')),
+  'b-grafito':icono('b','#4E565F','#1E2227','#2C3137','#9AA4AE','#6FB6FF','#E6EBF0','#3FA2FF','#BFE3FF',('#2A3036','#1A1E22','#0E1114')),
+  'c-plata':  icono('c','#F2F4F6','#B9C0C7','#C9CFD5','#FFFFFF','#5B6670','#2B3036','#2B3036','#8B96A1',('#DDE2E6','#C4CAD0','#A9B0B7')),
+ }
+ for k,s in V.items(): open(k+'.svg','w').write(s)
+ names={'ondi':'Ondi (app) · azul','b-grafito':'B · Grafito','c-plata':'C · Plata'}
+ cells=''.join(f"<div class=c><img src='{k}.svg' width=230><div class=r><img src='{k}.svg' width=96><img src='{k}.svg' width=48><img src='{k}.svg' width=24></div><b>{names[k]}</b></div>" for k in V)
+ for fondo,arch in (('linear-gradient(#d5d9de,#eef0f2)','claro'),('linear-gradient(#202328,#121417)','oscuro')):
+     col='#222' if arch=='claro' else '#ddd'
+     open(f'ver-{arch}.html','w').write(f"<style>body{{margin:0;display:flex;gap:60px;padding:40px 50px;background:{fondo};font:600 17px -apple-system,sans-serif;color:{col}}}.c{{text-align:center}}.r{{display:flex;gap:18px;align-items:center;justify-content:center;margin:16px 0 10px}}img{{filter:drop-shadow(0 6px 10px rgba(0,0,0,.28))}}</style>"+cells)

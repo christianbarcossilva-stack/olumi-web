@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2E3036"/><stop offset="1" stop-color="#121316"/></linearGradient>
+ <radialGradient id="luz" cx=".3" cy=".12" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></radialGradient>
+ <linearGradient id="borde" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".35" stop-color="#fff" stop-opacity=".08"/><stop offset=".7" stop-color="#000" stop-opacity=".05"/><stop offset="1" stop-color="#fff" stop-opacity=".35"/></linearGradient>
+ <filter id="sombra" filterUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024"><feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#000" flood-opacity=".4"/></filter>
+ <filter id="sombraChica" filterUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024"><feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#000" flood-opacity=".4"/></filter>
+ <filter id="suave" filterUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024"><feGaussianBlur stdDeviation="4"/></filter>
+ <radialGradient id="toro" cx="481" cy="541" r="249.5" gradientUnits="userSpaceOnUse"><stop offset="0.595" stop-color="#B57A06"/><stop offset="0.684" stop-color="#FFC93C"/><stop offset="0.818" stop-color="#FFE39A"/><stop offset="0.927" stop-color="#FFC93C"/><stop offset="1" stop-color="#A86F00"/></radialGradient>
+ <linearGradient id="toroLuz" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.45"/><stop offset="0.45" stop-color="#fff" stop-opacity="0"/><stop offset="0.6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.3"/></linearGradient>
+ <radialGradient id="pto" cx=".36" cy=".3" r=".78"><stop offset="0" stop-color="#fff"/><stop offset=".28" stop-color="#FFC08A"/><stop offset=".68" stop-color="#FF7A1A"/><stop offset=".94" stop-color="#B94A00"/><stop offset="1" stop-color="#FF7A1A"/></radialGradient>
+ <radialGradient id="ptoH"><stop offset="0" stop-color="#FFC08A" stop-opacity=".55"/><stop offset="1" stop-color="#FFC08A" stop-opacity="0"/></radialGradient>
+
+</defs>
+<rect x="0" y="0" width="1024" height="1024" rx="0" fill="url(#bg)"/>
+<rect x="0" y="0" width="1024" height="1024" rx="0" fill="url(#luz)"/>
+<g filter="url(#sombra)"><circle cx="481" cy="541" r="199" fill="none" stroke="url(#toro)" stroke-width="101"/></g><circle cx="481" cy="541" r="199" fill="none" stroke="url(#toroLuz)" stroke-width="101"/><path d="M282.0 483.9A207 207 0 0 1 452.2 336.0" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="20" stroke-linecap="round" filter="url(#suave)"/><path d="M662.4 607.0A193 193 0 0 1 547.0 722.4" fill="none" stroke="#FFE7A6" stroke-opacity=".35" stroke-width="12" stroke-linecap="round" filter="url(#suave)"/><circle cx="723" cy="298" r="147" fill="url(#ptoH)"/><g filter="url(#sombraChica)"><circle cx="723" cy="298" r="70" fill="url(#pto)"/></g><ellipse cx="702" cy="269" rx="25" ry="15" fill="#fff" opacity=".85"/>
+<!-- canto de vidrio de la base -->
+
+</svg>

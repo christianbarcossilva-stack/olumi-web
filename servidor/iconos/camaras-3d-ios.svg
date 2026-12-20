@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4E565F"/><stop offset="1" stop-color="#1E2227"/></linearGradient>
+ <radialGradient id="luz" cx=".3" cy=".12" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></radialGradient>
+ <linearGradient id="borde" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".35" stop-color="#fff" stop-opacity=".08"/><stop offset=".7" stop-color="#000" stop-opacity=".05"/><stop offset="1" stop-color="#fff" stop-opacity=".35"/></linearGradient>
+ <filter id="sombra" filterUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024"><feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#000" flood-opacity=".4"/></filter>
+ <filter id="sombraChica" filterUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024"><feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#000" flood-opacity=".4"/></filter>
+ <filter id="suave" filterUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024"><feGaussianBlur stdDeviation="4"/></filter>
+ <linearGradient id="c0" x1="0" y1="235" x2="0" y2="779" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#7BE7A6"/><stop offset="0.5" stop-color="#18A957"/><stop offset="1" stop-color="#0B6B36"/></linearGradient>
+ <linearGradient id="c1" x1="0" y1="235" x2="0" y2="779" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFE680"/><stop offset="0.5" stop-color="#F7C600"/><stop offset="1" stop-color="#B88E00"/></linearGradient>
+ <linearGradient id="c2" x1="0" y1="235" x2="0" y2="779" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFB37A"/><stop offset="0.5" stop-color="#FF7A1A"/><stop offset="1" stop-color="#B84A00"/></linearGradient>
+ <linearGradient id="brilloCono" x1="0" y1="235" x2="0" y2="779" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff" stop-opacity="0.45"/><stop offset="0.42" stop-color="#fff" stop-opacity="0"/></linearGradient>
+ <linearGradient id="cuerpo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="0.42" stop-color="#E8ECF0"/><stop offset="0.82" stop-color="#A9B2BC"/><stop offset="1" stop-color="#CDD3DA"/></linearGradient>
+ <linearGradient id="visera" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#C9D0D7"/></linearGradient>
+ <linearGradient id="aro" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5E6670"/><stop offset="0.5" stop-color="#20252B"/><stop offset="1" stop-color="#4A525B"/></linearGradient>
+ <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F4F6F8"/><stop offset="1" stop-color="#9AA3AD"/></linearGradient>
+ <radialGradient id="lente" cx=".42" cy=".38" r=".7"><stop offset="0" stop-color="#7FB2FF"/><stop offset=".3" stop-color="#0B5FFF"/><stop offset=".75" stop-color="#061C55"/><stop offset="1" stop-color="#03060C"/></radialGradient>
+
+</defs>
+<rect x="0" y="0" width="1024" height="1024" rx="0" fill="url(#bg)"/>
+<rect x="0" y="0" width="1024" height="1024" rx="0" fill="url(#luz)"/>
+<g transform="translate(51 51) scale(.9)"><g filter="url(#sombra)"><path d="M518 507L648 403A7 104 0 0 1 648 611Z" fill="url(#c0)" fill-opacity=".94"/><path d="M648 611A7 104 0 0 0 648 403L764 315A13 192 0 0 1 764 699Z" fill="url(#c1)" fill-opacity=".94"/><path d="M764 699A13 192 0 0 0 764 315L868 235A19 272 0 0 1 868 779Z" fill="url(#c2)" fill-opacity=".94"/><path d="M518 507L868 235A19 272 0 0 1 868 779Z" fill="url(#brilloCono)"/><path d="M518 507L868 235" stroke="#fff" stroke-opacity=".7" stroke-width="6" stroke-linecap="round"/></g><g filter="url(#sombra)"><path d="M275 589L250 726H160" fill="none" stroke="#6B747E" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" transform="translate(4 10)"/><path d="M275 589L250 726H160" fill="none" stroke="url(#metal)" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/><rect x="118" y="652" width="50" height="148" rx="20" fill="url(#metal)"/><g transform="rotate(14 336 467)"><rect x="150" y="380" width="330" height="190" rx="78" fill="url(#cuerpo)"/><rect x="466" y="388" width="44" height="174" rx="16" fill="url(#aro)"/><ellipse cx="508" cy="475" rx="30" ry="80" fill="url(#lente)" stroke="#0E1318" stroke-width="8"/><ellipse cx="500" cy="440" rx="8" ry="20" fill="#fff" opacity=".85"/><path d="M140 392Q140 350 190 350H520Q556 350 556 380V396H140Z" fill="url(#visera)"/><path d="M190 360H516" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".9"/><rect x="176" y="404" width="270" height="22" rx="11" fill="#fff" opacity=".55" filter="url(#suave)"/></g></g></g>
+<!-- canto de vidrio de la base -->
+
+</svg>
