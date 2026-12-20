@@ -25,11 +25,13 @@ WA_AVISOS = False
 # LLAVE del cobro en el portal con Mercado Pago (1.65). Apagada hasta cargar en el servidor las claves MP_COBROS_* («ut clave») y probarlo:
 # apagada, el portal no muestra «Pagar» ni «Pagar la seña» (muestra los datos para transferir), no hay «Link de pago» y Ajustes › Cobros
 # dice que se está terminando de instalar. Para prenderla: cargar las claves, poner True y volver a correr el pase con una caché nueva.
-COBRO_PORTAL = False
+# Prendida el 20/12/2026: claves MP_COBROS_* cargadas el 19/12 23:34 y probadas contra Mercado Pago (Christian 20/12 12:03: «pasa todo al cliente si»).
+COBRO_PORTAL = True
 # LLAVE de la jornada del técnico (1.67: «Empezar mi día» / «Terminar mi día», revisión del vehículo, colección 'jornadas'). Apagada hasta que
 # Christian elija la versión (A «En Mi día» o B «Pantalla de arranque»: JRN_VER en la beta) y se aplique servidor/supabase/jornadas-1.67.sql.
 # Apagada, en la app no aparece nada de la jornada (ni en Mi día ni en Ajustes). Para prenderla: lo de antes, poner True y volver a correr el pase.
-JORNADA = False
+# Prendida el 20/12/2026: jornadas-1.67.sql aplicado; las dos versiones quedan, con «Tarjeta en Mi día» predeterminada (Christian 20/12 11:34 y 12:03).
+JORNADA = True
 
 R = pathlib.Path(__file__).resolve().parent.parent / 'olumi'
 B, A = R / 'beta', R / 'app'

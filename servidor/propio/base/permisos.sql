@@ -1,6 +1,7 @@
 -- Permisos de las tablas, contadores y funciones de la base (esquemas public y respaldo), tal como estaban en Supabase el 12/12/2026,
 -- más portal_quote_opcion (Olumi 1.60, 16/12/2026: solo usuarios con sesión, como portal_quote)
--- y el cobro en el portal (Olumi 1.65, 17/12/2026: tablas cobros_* y cobro_mp_doc, solo el servidor).
+-- y el cobro en el portal (Olumi 1.65, 17/12/2026: tablas cobros_* y cobro_mp_doc, solo el servidor),
+-- y la jornada del técnico (Olumi 1.67, 20/12/2026: jornada_ok y jornada_propia_sub para las reglas, jornada_cambios solo el disparador).
 -- Lo aplica servidor/propio/base/permisos.sh. No se edita a mano: es una foto sacada de la base.
 --
 -- Por qué existe: al copiar la base, las tablas y funciones se crean de nuevo y Postgres les da los permisos «por defecto»
@@ -154,6 +155,9 @@ do $p$ begin revoke all on function public.sub_can_save(o uuid, c text, i text, 
 do $p$ begin revoke all on function public.ticket_portal_nombre() from public, anon, authenticated, service_role; exception when undefined_function or undefined_table or undefined_object or undefined_column then raise warning 'no existe: public.ticket_portal_nombre()'; end $p$;
 do $p$ begin revoke all on function public.ventas_prospectos_al_cambiar() from public, anon, authenticated, service_role; exception when undefined_function or undefined_table or undefined_object or undefined_column then raise warning 'no existe: public.ventas_prospectos_al_cambiar()'; end $p$;
 do $p$ begin revoke all on function public.cobro_mp_doc(uuid, text, text, jsonb, jsonb, text[]) from public, anon, authenticated, service_role; exception when undefined_function or undefined_table or undefined_object or undefined_column then raise warning 'no existe: public.cobro_mp_doc(uuid, text, text, jsonb, jsonb, text[])'; end $p$;
+do $p$ begin revoke all on function public.jornada_ok(uuid, text, jsonb) from public, anon, authenticated, service_role; exception when undefined_function or undefined_table or undefined_object or undefined_column then raise warning 'no existe: public.jornada_ok'; end $p$;
+do $p$ begin revoke all on function public.jornada_propia_sub(uuid, text, jsonb) from public, anon, authenticated, service_role; exception when undefined_function or undefined_table or undefined_object or undefined_column then raise warning 'no existe: public.jornada_propia_sub'; end $p$;
+do $p$ begin revoke all on function public.jornada_cambios() from public, anon, authenticated, service_role; exception when undefined_function or undefined_table or undefined_object or undefined_column then raise warning 'no existe: public.jornada_cambios'; end $p$;
 
 -- 2. …y se da solo a quien lo tenía
 do $p$ begin grant execute on function public._borrar_org(o uuid, nombre text) to service_role; exception when undefined_function or undefined_table or undefined_object or undefined_column then raise warning 'no existe: public._borrar_org(o uuid, nombre text)'; end $p$;
@@ -295,6 +299,9 @@ do $p$ begin grant execute on function public.sub_can_save(o uuid, c text, i tex
 do $p$ begin grant execute on function public.ticket_portal_nombre() to authenticated, service_role; exception when undefined_function or undefined_table or undefined_object or undefined_column then raise warning 'no existe: public.ticket_portal_nombre()'; end $p$;
 do $p$ begin grant execute on function public.ventas_prospectos_al_cambiar() to authenticated, service_role; exception when undefined_function or undefined_table or undefined_object or undefined_column then raise warning 'no existe: public.ventas_prospectos_al_cambiar()'; end $p$;
 do $p$ begin grant execute on function public.cobro_mp_doc(uuid, text, text, jsonb, jsonb, text[]) to service_role; exception when undefined_function or undefined_table or undefined_object or undefined_column then raise warning 'no existe: public.cobro_mp_doc(uuid, text, text, jsonb, jsonb, text[])'; end $p$;
+do $p$ begin grant execute on function public.jornada_ok(uuid, text, jsonb) to authenticated, service_role; exception when undefined_function or undefined_table or undefined_object or undefined_column then raise warning 'no existe: public.jornada_ok'; end $p$;
+do $p$ begin grant execute on function public.jornada_propia_sub(uuid, text, jsonb) to authenticated, service_role; exception when undefined_function or undefined_table or undefined_object or undefined_column then raise warning 'no existe: public.jornada_propia_sub'; end $p$;
+do $p$ begin grant execute on function public.jornada_cambios() to service_role; exception when undefined_function or undefined_table or undefined_object or undefined_column then raise warning 'no existe: public.jornada_cambios'; end $p$;
 
 -- 3. Tablas y contadores: se quita todo…
 do $p$ begin revoke all on table public.app_errores from public, anon, authenticated, service_role; exception when undefined_function or undefined_table or undefined_object or undefined_column then raise warning 'no existe: public.app_errores'; end $p$;

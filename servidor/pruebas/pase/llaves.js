@@ -12,6 +12,7 @@ const fs = require('fs'), path = require('path'), http = require('http'), cp = r
 let pw; try { pw = require('playwright'); } catch (e) { pw = require(path.join(cp.execSync('npm root -g').toString().trim(), 'playwright')); }
 const RAIZ = path.resolve(__dirname, '../../..'), PUERTO = +(process.env.PUERTO || 8799), CAP = process.env.CAP || '';
 const ANCHOS = (process.env.ANCHOS || '1440,390').split(',').map(Number), TEMAS = (process.env.TEMAS || 'light,dark').split(',');
+const COBRO = /^COBRO_PORTAL = True/m.test(fs.readFileSync(path.join(RAIZ, 'servidor/olumi_pase.py'), 'utf8'));   // la llave como está ahora en el pase
 const FAKE = fs.readFileSync(path.join(RAIZ, 'servidor/pruebas/idiomas/base-simulada.js'), 'utf8');
 const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json' };
 const srv = http.createServer((q, r) => { let f = decodeURIComponent(q.url.split('?')[0]); if (f.endsWith('/')) f += 'index.html'; f = path.join(RAIZ, path.normalize(f));
@@ -29,7 +30,7 @@ const SEED = `(async()=>{const N=Date.now(),h=today(),L=(d,c,p)=>({desc:d,cant:c
   await new Promise(r => srv.listen(PUERTO, '127.0.0.1', r)); if (CAP) fs.mkdirSync(CAP, { recursive: true });
   const br = await pw.chromium.launch();
   for (const canal of ['app', 'beta']) for (const w of ANCHOS) for (const tema of TEMAS) {
-    const app = canal === 'app', n = `${canal} ${w} ${tema === 'dark' ? 'noche' : 'día'}`, foto = async k => CAP && app && await p.screenshot({ path: `${CAP}/${k}-${w}-${tema === 'dark' ? 'noche' : 'dia'}.png` });
+    const app = canal === 'app', capp = app && !COBRO, n = `${canal} ${w} ${tema === 'dark' ? 'noche' : 'día'}`, foto = async k => CAP && app && await p.screenshot({ path: `${CAP}/${k}-${w}-${tema === 'dark' ? 'noche' : 'dia'}.png` });
     const ctx = await br.newContext({ viewport: { width: w, height: w < 500 ? 844 : 900 }, colorScheme: tema, locale: 'es-UY', timezoneId: 'America/Montevideo', serviceWorkers: 'block', isMobile: w < 500, hasTouch: w < 900 });
     await ctx.route('**/*', r => { const u = r.request().url();
       if (/vendor\/supabase\.js/.test(u)) return r.fulfill({ body: FAKE, contentType: 'application/javascript' });
@@ -69,21 +70,21 @@ const SEED = `(async()=>{const N=Date.now(),h=today(),L=(d,c,p)=>({desc:d,cant:c
     await T("VIEW='ajustes';AJTAB='aj-cobros';render()"); await p.waitForTimeout(700);
     const mc = await p.evaluate(() => { const m = document.querySelector('.mpc'); if (!m) return null; m.scrollIntoView({ block: 'center' }); return { txt: m.innerText.slice(0, 300), con: !!m.querySelector('[data-mpc=con],#mp_tk'), desc: !!m.querySelector('[data-mpc=desc]'), sena: !!m.querySelector('select[data-mpc=sena]') }; });
     await foto('ajustes-cobros');
-    ok(`${n}: Ajustes › Cobros ${app ? 'dice que se está terminando de instalar, sin conectar ni pegar la llave (la seña se puede elegir)' : 'muestra Mercado Pago conectado'}`, !!mc && (app ? /terminando de instalar/.test(mc.txt) && !mc.con && !mc.desc && mc.sena : mc.desc), mc);
+    ok(`${n}: Ajustes › Cobros ${capp ? 'dice que se está terminando de instalar, sin conectar ni pegar la llave (la seña se puede elegir)' : 'muestra Mercado Pago conectado'}`, !!mc && (capp ? /terminando de instalar/.test(mc.txt) && !mc.con && !mc.desc && mc.sena : mc.desc), mc);
     await T("openSheet('fact','fx')"); await p.waitForTimeout(600);
     const lk = await p.evaluate(() => !!document.querySelector('[data-mplink]'));
-    ok(`${n}: la factura ${app ? 'no tiene' : 'tiene'} «Link de pago»`, lk === !app); await T('closeSheet()').catch(() => {});
+    ok(`${n}: la factura ${capp ? 'no tiene' : 'tiene'} «Link de pago»`, lk === !capp); await T('closeSheet()').catch(() => {});
     // el portal del cliente
     await p.evaluate(() => localStorage.setItem('fake.user', 'u-cli')); await p.reload(); await listo(); await p.waitForTimeout(900);
     for (const tab of ['facturas', 'presupuestos']) {
       await T(`PTAB='${tab}';render()`); await p.waitForTimeout(600);
       const po = await p.evaluate(() => ({ pagar: [...document.querySelectorAll('[data-mppag]')].map(b => b.textContent.trim()), como: (document.querySelector('.mp-como') || {}).innerText || '', sena: !!document.querySelector('.mp-s') }));
       await foto('portal-' + tab);
-      if (tab === 'facturas') ok(`${n}: portal › Facturas ${app ? 'sin «Pagar», con los datos para transferir' : 'con «Pagar»'}`, app ? !po.pagar.length && /Para pagar/.test(po.como) && /001234567/.test(po.como) : po.pagar.length > 0, po);
-      else ok(`${n}: portal › Presupuestos ${app ? 'muestra la seña sin «Pagar la seña»' : 'con «Pagar la seña»'}`, app ? !po.pagar.length && po.sena : po.pagar.some(t => /seña/.test(t)), po);
+      if (tab === 'facturas') ok(`${n}: portal › Facturas ${capp ? 'sin «Pagar», con los datos para transferir' : 'con «Pagar»'}`, capp ? !po.pagar.length && /Para pagar/.test(po.como) && /001234567/.test(po.como) : po.pagar.length > 0, po);
+      else ok(`${n}: portal › Presupuestos ${capp ? 'muestra la seña sin «Pagar la seña»' : 'con «Pagar la seña»'}`, capp ? !po.pagar.length && po.sena : po.pagar.some(t => /seña/.test(t)), po);
     }
     const mp = (await fns()).filter(x => x === 'cobro-cliente').length;
-    ok(`${n}: llamadas a cobro-cliente: ${mp}${app ? ' (tiene que ser 0)' : ''}`, app ? mp === 0 : true, await fns());
+    ok(`${n}: llamadas a cobro-cliente: ${mp}${capp ? ' (tiene que ser 0)' : ''}`, capp ? mp === 0 : true, await fns());
     ok(`${n}: sin errores en la consola`, !err.length, err);
     await ctx.close();
   }
