@@ -1,12 +1,13 @@
 // Motor común · la capa de juego (19/11/2026). Christian: «estamos construyendo un motor potente, como si fuera un juego de computadora».
 //  1. Barra rápida: diez casilleros (teclas 1 a 9 y 0). En cada uno va una herramienta o una cosa del inventario. Se cambian arrastrando: del
-//     inventario (Tab) a la barra, de un casillero a otro (se cruzan) o afuera de la barra (se vacía). Se guarda en el equipo, una barra por app.
+//     inventario (Tab) a la barra, de un casillero a otro (se cruzan) o afuera de la barra (se vacía). Se guarda en el equipo, una barra por app,
+//     y en la cuenta de la persona si la app tiene host.prefs (16/12): así la encuentra igual en otra compu o en el celular.
 //  2. Menú de pausa (Esc): Volver, Ajustes, Terminar de editar, Dejar de recorrer, Salir de la maqueta.
 //  3. Ajustes: sensibilidad del mouse, eje invertido, una tecla por acción, calidad de imagen, personaje, dejar encimar.
 //  4. Reglas de ubicar: una cosa no entra adentro de otra ni atraviesa una pared («No entra ahí»), y lo que va arriba de una mesa se apoya en la mesa.
 // Este módulo no guarda nada del jugador: los ajustes cuelgan de `motor` (motor.aj, motor.canon), porque un módulo importado con dos direcciones
 // distintas se carga dos veces. Los paneles se arman acá adentro, sin depender de quién los abre, para poder dibujarlos mañana en un plano 3D (VR).
-import { THREE } from './nucleo.js?v=4dcd46c0';
+import { THREE } from './nucleo.js?v=ba4db0f4';
 
 export function juego(M) {
   const { motor, objs, TIPOS, svg, esc, raiz, app, host, toast, canvas } = M, $ = (s, r = document) => r.querySelector(s);
@@ -22,7 +23,7 @@ export function juego(M) {
   function huella(g) { let f = 0; g.traverse(k => { if (k.isMesh) f += 1 + (k.geometry.attributes.position ? k.geometry.attributes.position.count : 0); }); const ud = g.userData; if (ud._hu && ud._hu.f === f) return ud._hu;
     g.updateMatrixWorld(true); inv.copy(g.matrixWorld).invert(); bx.makeEmpty(); let alto = 0;
     g.traverse(k => { if (!k.isMesh || !k.visible || k.userData.campo || k.userData.noChoca) return; if (!k.geometry.boundingBox) k.geometry.computeBoundingBox(); m4.multiplyMatrices(inv, k.matrixWorld);
-      const suma = () => { if (b2.max.y - b2.min.y < 0.03 && b2.max.y < 0.08) return; if (b2.min.y > 2.5) { alto = Math.max(alto, b2.max.y); return; } bx.union(b2); };   // lo chato pegado al piso no ocupa lugar; lo que está arriba de 2,5 m (brazos y focos de una columna, una copa) no ocupa lugar en el piso
+      const suma = () => { if (b2.max.y - b2.min.y < 0.03 && (b2.max.y < 0.08 || (k.material && k.material.transparent))) return; if (b2.min.y > 2.5) { alto = Math.max(alto, b2.max.y); return; } bx.union(b2); };   // lo chato pegado al piso no ocupa lugar (ni una mancha de luz chata y transparente, aunque esté un poco más alta: la de una columna de 25 m medía 52 m y no dejaba poner nada cerca); lo que está arriba de 2,5 m (brazos y focos de una columna, una copa) no ocupa lugar en el piso
       if (k.isInstancedMesh) { for (let i = 0; i < Math.min(k.count, 400); i++) { k.getMatrixAt(i, mi); b2.copy(k.geometry.boundingBox).applyMatrix4(mi.premultiply(m4)); suma(); } }
       else { b2.copy(k.geometry.boundingBox).applyMatrix4(m4); suma(); } });
     return ud._hu = bx.isEmpty() ? { f, vacia: true } : { f, cx: (bx.min.x + bx.max.x) / 2, cz: (bx.min.z + bx.max.z) / 2, hx: (bx.max.x - bx.min.x) / 2, hz: (bx.max.z - bx.min.z) / 2, y0: bx.min.y, y1: Math.max(bx.max.y, alto) }; }
@@ -72,9 +73,9 @@ export function juego(M) {
     for (const o of O) { if (sug.length >= 2) break; if (o.t && o.T && o.T.forma === 'punto' && !o.T.archivo && !sug.includes(o)) sug.push(o); }
     const it = o => (o ? { of: o.key, n: o.n } : null); return [{ h: 'mano' }, { h: 'varias' }, { h: 'pared' }, { h: 'recinto' }, { h: 'puerta' }, { h: 'ventana' }, it(sug[0]), { h: 'gotero' }, { h: 'maza' }, it(sug[1])]; }
   let B = null, enMano = null;
-  function leer() { let g = null; try { g = JSON.parse(localStorage.getItem(CLAVE)); } catch (er) {} const O = new Map(M.ofertas().map(o => [o.key, o]));
+  function leer() { let g = Array.isArray(M.barraCuenta) ? M.barraCuenta : null; if (!g) try { g = JSON.parse(localStorage.getItem(CLAVE)); } catch (er) {} const O = new Map(M.ofertas().map(o => [o.key, o]));
     B = Array.isArray(g) && g.length === 10 ? g.map(c => (c && c.h && HN.has(c.h) && c.h !== 'catalogo' ? { h: c.h } : c && c.of && O.has(c.of) ? { of: c.of, n: O.get(c.of).n } : null)) : deFabrica(); }
-  const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(B)); } catch (er) {} };
+  const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(B)); } catch (er) {} M.alGuardarBarra && M.alGuardarBarra(); };   // y en la cuenta, si la app la guarda (host.prefs)
   function pintar() { const box = $('#mbarra'); if (!box) return; if (!B) leer();
     box.innerHTML = B.map((c, i) => { const n = NUM(i); if (!c) return `<button class="mslot vacio" data-slot="${i}" title="Casillero ${n} vacío: arrastrá acá algo del inventario" aria-label="Casillero ${n}, vacío"><sup>${n}</sup></button>`;
       if (c.h) { const [nom, t] = HN.get(c.h); return `<button class="mslot" data-slot="${i}" data-h="${c.h}" aria-pressed="false" title="${esc(nom)} (${n}${t ? ' o ' + t : ''})" aria-label="${esc(nom)}">${svg(c.h)}<sup>${n}</sup></button>`; }
@@ -114,10 +115,11 @@ export function juego(M) {
   const sw = (k, on) => `<button type="button" class="msw2" role="switch" aria-checked="${on}" data-sw="${k}"><i></i></button>`;
   function dibuja() { const R = M.RC.R, ED = M.ED, aj = motor.aj;
     if (vista === 'menu') hoja.innerHTML = `<p class="mpk">En pausa</p><h2>${esc(M.E.nombre || 'Maqueta')}</h2>
-      <button type="button" class="mpb pri" data-p="volver">Volver</button><button type="button" class="mpb" data-p="ajustes">Ajustes</button>
+      <button type="button" class="mpb pri" data-p="volver">Volver</button><button type="button" class="mpb" data-p="ajustes">Ajustes</button><button type="button" class="mpb" data-p="atajos">Atajos y gestos</button>
       ${M.puede ? `<button type="button" class="mpb" data-p="editar">${ED.on ? 'Terminar de editar' : 'Editar la maqueta'}</button>` : ''}
       <button type="button" class="mpb" data-p="paseo">${R.on ? 'Dejar de recorrer' : 'Recorrer caminando'}</button>
       <button type="button" class="mpb sal" data-p="salir">Salir de la maqueta</button><p class="mpie"><kbd>Esc</kbd> vuelve</p>`;
+    else if (vista === 'atajos') hoja.innerHTML = `<header class="mph"><button type="button" class="mx" data-p="menu" aria-label="Volver al menú">${svg('atras', 16)}</button><h2>Atajos y gestos</h2></header><div class="mpsc">${atajos()}</div>`;
     else hoja.innerHTML = `<header class="mph"><button type="button" class="mx" data-p="menu" aria-label="Volver al menú">${svg('atras', 16)}</button><h2>Ajustes</h2></header><div class="mpsc">
       ${motor.calidades ? `<h4>Imagen</h4><label class="mpf"><span>Calidad<small>${({ auto: 'Automática: en el celular, mientras movés la vista se dibuja más liviano y al soltar vuelve nítida.', alta: 'Siempre nítida. En un celular viejo puede ir a los saltos.', liviana: 'Para equipos lentos: menos nitidez y sombras más simples.' })[motor.calidad()]}</small></span><select id="mpcal" aria-label="Calidad de imagen">${motor.calidades.map(([k, n]) => `<option value="${k}"${motor.calidad() === k ? ' selected' : ''}>${n}</option>`).join('')}</select></label>` : ''}
       <h4>Mouse</h4><label class="mpf"><span>Sensibilidad</span><input type="range" id="mpsens" min="0.2" max="3" step="0.05" value="${aj.sens}" aria-label="Sensibilidad del mouse"><output id="mpsv">× ${(+aj.sens).toFixed(2).replace('.', ',')}</output></label>
@@ -129,6 +131,14 @@ export function juego(M) {
       ${M.puede ? '<button type="button" class="mpb chico" data-p="barra">Volver a la barra rápida de fábrica</button>' : ''}
       ${host && host.personaje ? '' : `<h4>Mi personaje</h4><label class="mpf"><span>Cómo me ven al recorrer<small>Cambia la próxima vez que entres a recorrer.</small></span><select id="mpper" aria-label="Mi personaje">${M.personajes.map(([k, n]) => `<option value="${k}"${(aj.personaje || 'tec-h') === k ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>`}
       </div>`; }
+  // la hoja de atajos: las teclas que eligió el jugador (Ajustes) y las fijas, y los gestos del dedo. Se abre también con «?»
+  function atajos() { const mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent), C = mac ? '⌘' : 'Ctrl', A = mac ? '⌥' : 'Alt', t = a => motor.nomTecla(motor.teclaDe(a));
+    const G = [['Construir', [['B', 'Pared punto por punto (Enter termina, Retroceso saca el último punto)'], ['N', 'Recinto: arrastrar de una esquina a la otra'], [`${t('inventario')} o I`, 'Inventario'], ['1 a 0', 'Barra rápida'], ['H · V · K · E', 'Mano · elegir varias · maza · gotero'], ['Mayús', 'Trabar a 45° al dibujar'], [A, 'Sin imán ni grilla (de a centímetro)'], ['G · P', 'Grilla · paredes altas, cortadas o al ras'], ['X · Mayús+X', 'Sacar o volver a poner capas (techo, piso de arriba, paredes)'], ['Re Pág · Av Pág', 'Planta de arriba · de abajo']]],
+      ['Elegir y mover', [['Clic · arrastrar', 'Elegir · mover (salen las medidas a la pared y se alinea con lo de al lado)'], [`${t('girar')} · , .`, 'Girar 90° · 45°'], [`${C}+D`, 'Duplicar al lado'], [`${C}+${A}+D`, 'Duplicar encimado'], [`${C}+C · ${C}+V`, 'Copiar · pegar donde está el puntero'], ['Supr', 'Sacar'], [`${C}+Z`, 'Deshacer'], [`${C}+Y · ${C}+Mayús+Z`, 'Rehacer'], ['Mantener ↶', 'Historial: volver a antes de un cambio'], ['Clic derecho', 'Menú: duplicar, girar, copiar y pegar estilo'], ['Esc', 'Soltar · cancelar · menú de pausa']]],
+      ['Vista', [['Arrastrar · rueda', 'Mover · acercar'], ['Clic derecho', 'Girar la vista'], ['T · U', 'Planta desde arriba · vista general'], ['L · J', 'Hora del día · capas'], [`${t('editar')} · C · O`, 'Editar · recorrer caminando · pantalla completa']]],
+      ['Recorrer', [[['adelante', 'izq', 'atras', 'der'].map(t).join(' '), 'Caminar'], [t('correr'), 'Correr'], [t('saltar'), 'Saltar (dos veces: volar)'], [`${t('subir')} · ${t('bajar')}`, 'Subir · bajar volando'], [t('vista'), 'Primera o tercera persona'], ['M', 'Soltar o tomar el mouse']]],
+      ['Con el dedo', [['Un dedo', 'Mover la vista · tocar elige'], ['Dos dedos', 'Pellizcar acerca · girar gira la vista'], ['Mantener apretado', 'Agarrar una pieza para moverla'], ['La ficha', 'Girar, duplicar, copiar estilo y sacar']]]];
+    return G.map(([h, L]) => `<h4>${h}</h4>${L.map(([k, n]) => `<div class="mpf"><span>${esc(n)}</span><b class="mkfija">${esc(k)}</b></div>`).join('')}`).join('') + '<p class="mpie">Las teclas se cambian en Ajustes › Controles</p>'; }
   function pausa(on, v) { if (on === !PA.hidden && (!on || !v || v === vista)) return; if (on) { M.cancelarAgarre(); retoma = M.RC.R.on && M.RC.puedeMira(); if (motor.mirando) motor.mira(false); M.RC.R.k = {}; vista = v || 'menu'; pide = null; dibuja(); PA.hidden = false; document.documentElement.classList.add('mpausada'); const b = hoja.querySelector('button'); b && b.focus(); }
     else { PA.hidden = true; pide = null; document.documentElement.classList.remove('mpausada'); canvas.focus({ preventScroll: true }); } motor.dirty = true; }
   const volver = () => { pausa(false); if (retoma && M.RC.R.on) motor.mira(true); };   // el clic en «Volver» sirve para que el navegador deje tomar el mouse de nuevo
@@ -136,7 +146,7 @@ export function juego(M) {
   PA.addEventListener('click', e => { if (e.target === PA) { volver(); return; } const sws = e.target.closest('[data-sw]'), tk = e.target.closest('[data-tecla]'), b = e.target.closest('[data-p]');
     if (sws) { const k = sws.dataset.sw; motor.aj[k] = !motor.aj[k]; motor.guardarAj(); sws.setAttribute('aria-checked', motor.aj[k]); return; }
     if (tk) { pide = pide === tk.dataset.tecla ? null : tk.dataset.tecla; dibuja(); return; } if (!b) return; const p = b.dataset.p;
-    if (p === 'volver') volver(); else if (p === 'ajustes' || p === 'menu') { vista = p; pide = null; dibuja(); const f = hoja.querySelector('button'); f && f.focus(); }
+    if (p === 'volver') volver(); else if (p === 'ajustes' || p === 'menu' || p === 'atajos') { vista = p; pide = null; dibuja(); const f = hoja.querySelector('button'); f && f.focus(); }
     else if (p === 'editar') { pausa(false); M.editar(!M.ED.on); if (retoma && M.RC.R.on) motor.mira(true); }
     else if (p === 'paseo') { pausa(false); M.alternarPaseo(); }
     else if (p === 'fabrica') { motor.aj.teclas = {}; motor.guardarAj(); pide = null; dibuja(); aviso('Las teclas volvieron a las de fábrica.'); }
@@ -158,5 +168,5 @@ export function juego(M) {
   motor.alRetomar = () => { if (!PA.hidden) pausa(false); };   // se volvió a tomar el mouse (un clic en la maqueta): la pausa terminó
 
   leer(); pintar();
-  return { entra, probar, limpio, msj, apoyada, huella, pintar, marcar, usar, pausa, get pausada() { return !PA.hidden; }, get barra() { return B; }, set mano(k) { enMano = k; }, poner, SOLIDO };
+  return { entra, probar, limpio, msj, nombreDe, apoyada, huella, pintar, marcar, usar, pausa, get pausada() { return !PA.hidden; }, get barra() { return B; }, set mano(k) { enMano = k; }, poner, SOLIDO };
 }
