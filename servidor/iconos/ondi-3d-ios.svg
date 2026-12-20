@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1A9CC4"/><stop offset="1" stop-color="#065C7C"/></linearGradient>
+ <radialGradient id="luz" cx=".3" cy=".12" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></radialGradient>
+ <linearGradient id="borde" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".35" stop-color="#fff" stop-opacity=".08"/><stop offset=".7" stop-color="#000" stop-opacity=".05"/><stop offset="1" stop-color="#fff" stop-opacity=".35"/></linearGradient>
+ <radialGradient id="pozo" cx=".5" cy=".42" r=".62"><stop offset="0" stop-color="#0B6A8A"/><stop offset=".8" stop-color="#074E67"/><stop offset="1" stop-color="#043447"/></radialGradient>
+ <linearGradient id="aro" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7FD3EC"/><stop offset=".5" stop-color="#0A6F90"/><stop offset="1" stop-color="#7FD3EC" stop-opacity=".7"/></linearGradient>
+ <radialGradient id="cuna" cx="0" cy="1" r="1.15" fx="0" fy="1"><stop offset="0" stop-color="#48C6EE" stop-opacity=".95"/><stop offset="1" stop-color="#48C6EE" stop-opacity=".05"/></radialGradient>
+ <linearGradient id="aguja" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#DDF4FB"/><stop offset="1" stop-color="#fff" stop-opacity=".85"/></linearGradient>
+ <radialGradient id="punto" cx=".38" cy=".32" r=".7"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E8F8FD"/></radialGradient>
+ <radialGradient id="halo"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".7"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient>
+ <filter id="sombra" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#000" flood-opacity=".35"/></filter>
+ <filter id="sombraChica" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#000" flood-opacity=".4"/></filter>
+ <filter id="hundido"><feGaussianBlur stdDeviation="10"/></filter>
+ <clipPath id="disco"><circle cx="512" cy="512" r="318"/></clipPath>
+</defs>
+<rect x="0" y="0" width="1024" height="1024" rx="0" fill="url(#bg)"/>
+<rect x="0" y="0" width="1024" height="1024" rx="0" fill="url(#luz)"/>
+<!-- el disco del radar, hundido en la base -->
+<g filter="url(#sombra)"><circle cx="512" cy="512" r="338" fill="url(#aro)"/></g>
+<circle cx="512" cy="512" r="318" fill="url(#pozo)"/>
+<g clip-path="url(#disco)">
+ <circle cx="512" cy="470" r="330" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="60" filter="url(#hundido)"/>
+ <path d="M512 512L745.3 278.7A330 330 0 0 0 732.8 266.8Z" fill="#48C6EE" fill-opacity="0.620"/><path d="M512 512L732.8 266.8A330 330 0 0 0 719.7 255.5Z" fill="#48C6EE" fill-opacity="0.587"/><path d="M512 512L719.7 255.5A330 330 0 0 0 706.0 245.0Z" fill="#48C6EE" fill-opacity="0.555"/><path d="M512 512L706.0 245.0A330 330 0 0 0 691.7 235.2Z" fill="#48C6EE" fill-opacity="0.524"/><path d="M512 512L691.7 235.2A330 330 0 0 0 677.0 226.2Z" fill="#48C6EE" fill-opacity="0.493"/><path d="M512 512L677.0 226.2A330 330 0 0 0 661.8 218.0Z" fill="#48C6EE" fill-opacity="0.463"/><path d="M512 512L661.8 218.0A330 330 0 0 0 646.2 210.5Z" fill="#48C6EE" fill-opacity="0.434"/><path d="M512 512L646.2 210.5A330 330 0 0 0 630.3 203.9Z" fill="#48C6EE" fill-opacity="0.405"/><path d="M512 512L630.3 203.9A330 330 0 0 0 614.0 198.2Z" fill="#48C6EE" fill-opacity="0.377"/><path d="M512 512L614.0 198.2A330 330 0 0 0 597.4 193.2Z" fill="#48C6EE" fill-opacity="0.350"/><path d="M512 512L597.4 193.2A330 330 0 0 0 580.6 189.2Z" fill="#48C6EE" fill-opacity="0.324"/><path d="M512 512L580.6 189.2A330 330 0 0 0 563.6 186.1Z" fill="#48C6EE" fill-opacity="0.299"/><path d="M512 512L563.6 186.1A330 330 0 0 0 546.5 183.8Z" fill="#48C6EE" fill-opacity="0.274"/><path d="M512 512L546.5 183.8A330 330 0 0 0 529.3 182.5Z" fill="#48C6EE" fill-opacity="0.250"/><path d="M512 512L529.3 182.5A330 330 0 0 0 512.0 182.0Z" fill="#48C6EE" fill-opacity="0.227"/><path d="M512 512L512.0 182.0A330 330 0 0 0 494.7 182.5Z" fill="#48C6EE" fill-opacity="0.205"/><path d="M512 512L494.7 182.5A330 330 0 0 0 477.5 183.8Z" fill="#48C6EE" fill-opacity="0.183"/><path d="M512 512L477.5 183.8A330 330 0 0 0 460.4 186.1Z" fill="#48C6EE" fill-opacity="0.163"/><path d="M512 512L460.4 186.1A330 330 0 0 0 443.4 189.2Z" fill="#48C6EE" fill-opacity="0.143"/><path d="M512 512L443.4 189.2A330 330 0 0 0 426.6 193.2Z" fill="#48C6EE" fill-opacity="0.125"/><path d="M512 512L426.6 193.2A330 330 0 0 0 410.0 198.2Z" fill="#48C6EE" fill-opacity="0.107"/><path d="M512 512L410.0 198.2A330 330 0 0 0 393.7 203.9Z" fill="#48C6EE" fill-opacity="0.090"/><path d="M512 512L393.7 203.9A330 330 0 0 0 377.8 210.5Z" fill="#48C6EE" fill-opacity="0.075"/><path d="M512 512L377.8 210.5A330 330 0 0 0 362.2 218.0Z" fill="#48C6EE" fill-opacity="0.060"/><path d="M512 512L362.2 218.0A330 330 0 0 0 347.0 226.2Z" fill="#48C6EE" fill-opacity="0.047"/><path d="M512 512L347.0 226.2A330 330 0 0 0 332.3 235.2Z" fill="#48C6EE" fill-opacity="0.035"/><path d="M512 512L332.3 235.2A330 330 0 0 0 318.0 245.0Z" fill="#48C6EE" fill-opacity="0.025"/><path d="M512 512L318.0 245.0A330 330 0 0 0 304.3 255.5Z" fill="#48C6EE" fill-opacity="0.016"/><path d="M512 512L304.3 255.5A330 330 0 0 0 291.2 266.8Z" fill="#48C6EE" fill-opacity="0.008"/><path d="M512 512L291.2 266.8A330 330 0 0 0 278.7 278.7Z" fill="#48C6EE" fill-opacity="0.003"/>
+ <g fill="none" stroke="#7FD3EC" stroke-opacity=".28" stroke-width="6"><circle cx="512" cy="512" r="236"/><circle cx="512" cy="512" r="150"/><circle cx="512" cy="512" r="64"/><path d="M512 194V830M194 512H830"/></g>
+</g>
+<circle cx="512" cy="512" r="318" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="4"/>
+<!-- aguja y punto -->
+<g filter="url(#sombraChica)">
+ <path d="M512 512 L735 289" stroke="url(#aguja)" stroke-width="54" stroke-linecap="round"/>
+ <circle cx="512" cy="512" r="46" fill="url(#aguja)"/>
+</g>
+<circle cx="690" cy="676" r="120" fill="url(#halo)"/>
+<g filter="url(#sombraChica)"><circle cx="690" cy="676" r="58" fill="url(#punto)"/></g>
+<ellipse cx="672" cy="652" rx="22" ry="14" fill="#fff" opacity=".85"/>
+<!-- canto de vidrio de la base -->
+
+</svg>
