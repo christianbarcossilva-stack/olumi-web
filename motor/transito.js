@@ -3,15 +3,20 @@
 // (no son datos de una empresa): se prende y se apaga en Capas, y no se guarda con la maqueta.
 // Todos los camiones se dibujan juntos (cinco mallas instanciadas: cabina, tractor, las dos cajas y el semirremolque), así no pesa aunque haya muchos.
 // El tractor gira sobre el perno: en las curvas y al maniobrar el camión se quiebra como uno de verdad.
-import { THREE } from './nucleo.js?v=28';
-import { andenesDe, camionGeo, matCamion, PERNO } from './piezas.js?v=124';
+import { THREE } from './nucleo.js?v=29';
+import { andenesDe, camionGeo, matCamion, PERNO } from './piezas.js?v=126';
+import * as VEH from './vehiculos.js?v=2';
 
 const CAJAS = ['#F4F5F6', '#F4F5F6', '#F4F5F6', '#E6EAED', '#c2415b', '#2f6fd6', '#8a5a3c', '#5f7e6c', '#d9a441'], CABINAS = ['#2B333B', '#FFFFFF', '#4B6D83', '#C9D3DA', '#b8584e', '#FFFFFF'];
 const MAX = 96, ang = (a, b) => { let d = b - a; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; };
 
 export function transito(M) { const { motor, mundo } = M, oscuro = () => document.documentElement.dataset.tema === 'oscuro';
   const G = camionGeo(), MC = matCamion(), malla = (geo, m, so) => { const k = new THREE.InstancedMesh(geo, m, MAX); k.castShadow = so; k.receiveShadow = true; k.frustumCulled = false; k.raycast = () => {}; k.visible = false; mundo.add(k); return k; };
-  const im = malla(G.cabina, MC.t, true), ir = malla(G.tractor, MC.d, false), iL = malla(G.lisa, MC.t, true), iC = malla(G.contenedor, MC.t, true), iR = malla(G.remolque, MC.d, false), TODAS = [im, ir, iL, iC, iR];
+  const im = malla(G.cabina, MC.c, true), ir = malla(G.tractor, MC.d, false), iL = malla(G.lisa, MC.t, true), iC = malla(G.contenedor, MC.t, true), iR = malla(G.remolque, MC.d, false);
+  // 17/12: vidrios que espejan, luces prendidas (de noche pasan el umbral del resplandor) y la sombra de apoyo, cada cosa en un solo dibujo para todos los camiones
+  const iV = malla(G.vidrio, MC.v, false), iF = malla(G.luces, MC.l, false), iT = malla(G.lucesR, MC.l, false), iS = malla(VEH.geoSombra(12.3, 2.5), VEH.matSombra(), false), iS2 = malla(VEH.geoSombra(4.4, 2.5, 7.4), VEH.matSombra(), false);
+  for (const k of [iS, iS2]) { k.receiveShadow = false; k.renderOrder = 1; }
+  const TRAC = [im, ir, iV, iF, iS2], REM = [iR, iT, iS], TODAS = [im, ir, iL, iC, iR, iV, iF, iT, iS, iS2];
   // de noche, la luz de los faros en el piso delante de cada camión que anda (un solo dibujo para todos)
   const cl = document.createElement('canvas'); cl.width = cl.height = 64; { const x = cl.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.5, 'rgba(255,255,255,.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); }
   const il = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cl), color: '#ffe9bf', transparent: true, opacity: 0.26, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -12, polygonOffsetUnits: -12 }), MAX); il.frustumCulled = false; il.raycast = () => {}; il.renderOrder = 2; il.visible = false; mundo.add(il);
@@ -63,8 +68,8 @@ export function transito(M) { const { motor, mundo } = M, oscuro = () => documen
   function nuevoCamion() { const libre = new Set(T.camiones.map(c => c.i)); let i = 0; while (libre.has(i)) i++; if (i >= MAX) return null; const caja = de(CAJAS), c = { i, x: 0, z: 0, h: 0, art: 0, cola: [], s: 0, lado: 0, caja, lisa: /^#(F|E)/i.test(caja), cab: de(CABINAS), estado: '', t: 0, esc: 0 }; T.camiones.push(c); return c; }
   function pintar(c) { const k = oscuro() ? 0.55 : 1; im.setColorAt(c.i, col.set(c.cab).multiplyScalar(k)); (c.lisa ? iL : iC).setColorAt(c.i, col.set(c.caja).multiplyScalar(k)); for (const m of [im, iL, iC]) m.instanceColor.needsUpdate = true; }
   // el semirremolque va en el lugar y el rumbo del camión; el tractor, enganchado al perno y girado lo que venga doblando
-  function ubicar(c) { const e = c.esc, cs = Math.cos(c.h), sn = Math.sin(c.h), ht = c.h + (c.art || 0); eu.set(0, c.h, 0); q4.setFromEuler(eu); m4.compose(v3.set(c.x, 0, c.z), q4, s3.set(e, e, e)); iR.setMatrixAt(c.i, m4); (c.lisa ? iL : iC).setMatrixAt(c.i, m4); (c.lisa ? iC : iL).setMatrixAt(c.i, CERO);
-    const kx = c.x + PERNO * cs * e, kz = c.z - PERNO * sn * e; eu.set(0, ht, 0); q4.setFromEuler(eu); m4.compose(v3.set(kx - PERNO * Math.cos(ht) * e, 0, kz + PERNO * Math.sin(ht) * e), q4, s3.set(e, e, e)); im.setMatrixAt(c.i, m4); ir.setMatrixAt(c.i, m4); for (const k of TODAS) k.instanceMatrix.needsUpdate = true;
+  function ubicar(c) { const e = c.esc, cs = Math.cos(c.h), sn = Math.sin(c.h), ht = c.h + (c.art || 0); eu.set(0, c.h, 0); q4.setFromEuler(eu); m4.compose(v3.set(c.x, 0, c.z), q4, s3.set(e, e, e)); for (const k of REM) k.setMatrixAt(c.i, m4); (c.lisa ? iL : iC).setMatrixAt(c.i, m4); (c.lisa ? iC : iL).setMatrixAt(c.i, CERO);
+    const kx = c.x + PERNO * cs * e, kz = c.z - PERNO * sn * e; eu.set(0, ht, 0); q4.setFromEuler(eu); m4.compose(v3.set(kx - PERNO * Math.cos(ht) * e, 0, kz + PERNO * Math.sin(ht) * e), q4, s3.set(e, e, e)); for (const k of TRAC) k.setMatrixAt(c.i, m4); for (const k of TODAS) k.instanceMatrix.needsUpdate = true;
     if (oscuro() && (c.estado === 'va' || c.estado === 'sale') && !(c.cola[0] && c.cola[0].atras)) { m4.compose(v3.set(kx + (17 - PERNO) * Math.cos(ht), 0.09, kz - (17 - PERNO) * Math.sin(ht)), q4, s3.set(22 * e, 1, 11 * e)); il.setMatrixAt(c.i, m4); } else il.setMatrixAt(c.i, CERO); il.instanceMatrix.needsUpdate = true; }
   function sacar(c) { T.camiones.splice(T.camiones.indexOf(c), 1); for (const k of TODAS) { k.setMatrixAt(c.i, CERO); k.instanceMatrix.needsUpdate = true; } il.setMatrixAt(c.i, CERO); il.instanceMatrix.needsUpdate = true; if (c.anden && c.anden.cam === c) c.anden.cam = null; }
   const dirH = h => [Math.cos(h), -Math.sin(h)];
