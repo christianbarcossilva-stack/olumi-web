@@ -218,7 +218,7 @@ begin
         'flujos', (select coalesce(json_agg(json_build_object('id', f.id, 'org', f.org_id, 'empresa', g.name, 'nombre', coalesce(nullif(f.nombre, ''), f.receta), 'prendido', f.prendido,
             'errores', (select count(*) from auto_ejecuciones e where e.flujo_id = f.id and e.estado = 'error' and e.creado > now() - interval '24 hours'),
             'ultima', (select max(e.creado) from auto_ejecuciones e where e.flujo_id = f.id)) order by g.name, f.nombre), '[]')
-          from auto_flujos f left join orgs g on g.id = f.org_id where not coalesce(f.archivado, false)))
+          from auto_flujos f left join orgs g on g.id = f.org_id where f.archivado is null))
       from auto_trabajos t$q$),
     -- lo que entra a Olumi por WhatsApp y por correo: cuándo fue lo último de cada empresa (sin el texto)
     'entradas', public.master_leer($q$select coalesce(json_agg(x order by x.ultima desc), '[]') from (
@@ -312,7 +312,7 @@ begin
     'linea', (select coalesce(json_agg(e order by (e ->> 'c')::timestamptz desc), '[]') from (select e from jsonb_array_elements(L) e where e ->> 'c' is not null order by (e ->> 'c')::timestamptz desc limit 300) z),
     'sincro', (select json_build_object('activa', coalesce(s.activa, false), 'actualizado', s.actualizado) from (select 1) u left join ut_sincro s on s.org_id = o),
     'flujos', public.master_leer(format($q$select coalesce(json_agg(json_build_object('id', f.id, 'nombre', coalesce(nullif(f.nombre, ''), f.receta), 'prendido', f.prendido) order by f.nombre), '[]')
-      from auto_flujos f where f.org_id = %L and not coalesce(f.archivado, false)$q$, o)),
+      from auto_flujos f where f.org_id = %L and f.archivado is null$q$, o)),
     'integradores', public.master_leer(format($q$select coalesce(json_agg(json_build_object('sitio', coalesce(s.name, i.site_id), 'visto', i.visto, 'version', i.version)), '[]')
       from ondi_integradores i left join ondi_sites s on s.org_id = i.org_id and s.id = i.site_id where i.org_id = %L and i.estado = 'activo'$q$, o)));
 end $$;

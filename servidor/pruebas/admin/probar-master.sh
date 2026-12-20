@@ -47,7 +47,7 @@ create table public.kliva_licencias (id uuid primary key default gen_random_uuid
 create table public.billing_events (id bigserial primary key, org_id uuid, created_at timestamptz default now(), kind text, status text, amount numeric, currency text);
 create table public.app_errores (id bigint generated always as identity primary key, org_id uuid, app text default 'olumi', mensaje text, vista text, veces int default 1, ultimo timestamptz default now());
 create table public.auto_motor (id int primary key default 1, visto timestamptz default now(), version text default '');
-create table public.auto_flujos (id uuid primary key default gen_random_uuid(), org_id uuid, receta text default 'dibujo', nombre text default '', prendido boolean default false, archivado boolean default false, actualizado timestamptz default now());
+create table public.auto_flujos (id uuid primary key default gen_random_uuid(), org_id uuid, receta text default 'dibujo', nombre text default '', prendido boolean default false, archivado timestamptz, actualizado timestamptz default now());
 create table public.auto_trabajos (id bigserial primary key, flujo_id uuid, org_id uuid, paso text, datos jsonb default '{}', correr_en timestamptz default now(), intentos int default 0, estado text default 'pendiente', tomado_en timestamptz, error text, creado timestamptz default now());
 create table public.auto_ejecuciones (id bigserial primary key, flujo_id uuid, org_id uuid, trabajo_id bigint, paso text, estado text, ms int, detalle jsonb, creado timestamptz default now(), corrida uuid, nodo text);
 grant usage on schema public to anon, authenticated, service_role;
