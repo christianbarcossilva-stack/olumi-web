@@ -1,0 +1,65 @@
+{
+ "v": 1,
+ "nombre": "Correo de trabajo a la bandeja",
+ "nodos": [
+  {
+   "id": "correo",
+   "bloque": "correo.entra",
+   "nombre": "Llega un correo",
+   "x": 0,
+   "y": 0,
+   "ajustes": {
+    "servidor": "",
+    "usuario": "",
+    "conexion": "correo",
+    "cada": 2,
+    "maximo": 10,
+    "saltar_automaticos": false,
+    "avisar": false
+   }
+  },
+  {
+   "id": "decidir",
+   "bloque": "correo.bandeja",
+   "nombre": "¿Trabajo nuevo?",
+   "x": 300,
+   "y": 0,
+   "ajustes": {
+    "propios": "",
+    "proveedores": "",
+    "ignorar": "",
+    "dias": 14,
+    "agendado_todo": false,
+    "copia": false,
+    "origen": "Correo",
+    "guardar_en": "trabajo"
+   }
+  }
+ ],
+ "enlaces": [
+  {
+   "de": "correo",
+   "a": "decidir"
+  }
+ ],
+ "notas": [
+  {
+   "id": "n1",
+   "x": 0,
+   "y": 160,
+   "w": 300,
+   "h": 170,
+   "color": "#F0BE62",
+   "texto": "Antes de prender: en «Llega un correo» poné el servidor y la casilla, y cargá su clave en Conexiones con el nombre «correo». En «¿Trabajo nuevo?» poné los dominios de la empresa. Probalo «en prueba»: no sube nada y en Ejecuciones ves qué habría hecho con cada correo."
+  },
+  {
+   "id": "n2",
+   "x": 330,
+   "y": 160,
+   "w": 300,
+   "h": 120,
+   "color": "#4ADE80",
+   "texto": "Sin WhatsApp: no avisa por WhatsApp en ningún paso. Lo que sube va a la Bandeja de Olumi como una línea; el correo entero queda solo en tu casilla."
+  }
+ ]
+}

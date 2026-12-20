@@ -6,6 +6,7 @@
 
 import { BLOQUES_TIENDA } from './tienda.mjs';
 import { BLOQUES_INSTAGRAM } from './instagram.mjs';
+import { BLOQUES_BANDEJA } from './bandeja.mjs';
 import { delimitar } from './guardia.mjs';
 
 export const norm = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
@@ -218,7 +219,7 @@ export const BLOQUES = {
 
   'olumi.consultar': {
     async correr(ctx, d) {
-      const c = (await ctx.p.olumi({ modo: 'contexto', de: '+' + d.de, nombre: d.nombre, conClientes: true })) || {};
+      const c = (await ctx.p.olumi({ modo: 'contexto', ...(String(d.de).includes('@') ? { email: d.de } : { de: '+' + d.de }), nombre: d.nombre, conClientes: true })) || {};
       d.olumi = { quienEs: c.quienEs || {}, clientes: c.clientesNombres || [],
         resumen: { cliente: c.cliente || null, soporte: c.soporte || null, ticketsAbiertos: c.ticketsAbiertos || [], historial: (c.historial || []).slice(-8) } };
       const q = d.olumi.quienEs;
@@ -271,7 +272,7 @@ export const BLOQUES = {
           texto: (d.esAudio ? '🎤 ' : '') + plantilla(aj.texto, d), msgId: d.msgId || '', esAudio: !!d.esAudio, canal: d.canal === 'correo' ? 'mail' : d.jid ? 'whatsapp' : 'otro' })) || {};
         return { resumen: r.ok === false ? 'Olumi no lo guardó' : 'Guardado en la charla de Olumi (sin crear pedido)' };
       }
-      const r = (await ctx.p.olumi({ modo: 'registrar', registrar: true, autor: 'cliente', de: quien, ...(de.includes('@') ? { email: de } : {}), nombre: plantilla(aj.nombre, d), empresa,
+      const r = (await ctx.p.olumi({ modo: 'registrar', registrar: true, autor: 'cliente', ...(de.includes('@') ? { email: de } : { de: quien }), nombre: plantilla(aj.nombre, d), empresa,
         texto: plantilla(aj.texto, d), titulo: corto(plantilla(aj.titulo, d), 60), resumen: corto(plantilla(aj.resumen, d), 400), intencion: tipo, tema: tipo, carril: tipo, tipoEntrada: TIPO[tipo],
         tipo: urg ? 'emergencia' : 'consulta', urgente: urg, urgencia: urg ? 'alta' : 'media', destino: empresa ? 'ticket' : 'bandeja', canal: d.canal === 'correo' ? 'mail' : d.jid ? 'whatsapp' : 'otro', origen: aj.origen || 'Girvo', msgId: d.msgId || d.correo?.id || '' })) || {};
       d.pedido = { nuevo: !!r.nuevo, ticket: r.ticket || '', respuesta: r.respuesta || '' };
@@ -527,6 +528,8 @@ export const BLOQUES = {
   ...BLOQUES_TIENDA,
   // Mensajes directos de Instagram (instagram.mjs): listo para conectar cuando esté la cuenta de Meta.
   ...BLOQUES_INSTAGRAM,
+  // Correo de trabajo a la bandeja de Olumi: decide con contexto y sube solo un resumen de lo nuevo (bandeja.mjs).
+  ...BLOQUES_BANDEJA,
 };
 
 // Módulos propios: integraciones que se arman desde la página (como los nodos de n8n), sin escribir código.

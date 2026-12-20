@@ -10,7 +10,9 @@ const qp = (s, guionBajo) => Buffer.from((guionBajo ? s.replace(/_/g, ' ') : s.r
 // «=?utf-8?B?…?=» y «=?iso-8859-1?Q?…?=» en los encabezados (asunto, nombres).
 export const palabras = (s) => String(s || '').replace(/(=\?[^?]+\?[BbQq]\?[^?]*\?=)\s+(?==\?)/g, '$1')
   .replace(/=\?([^?]+)\?([BbQq])\?([^?]*)\?=/g, (_, cs, t, x) => decodificar(/b/i.test(t) ? Buffer.from(x, 'base64') : qp(x, true), cs));
-const cabeceras = (txt) => { const h = {}; for (const l of txt.replace(/\r?\n[ \t]+/g, ' ').split(/\r?\n/)) { const i = l.indexOf(':'); if (i > 0) { const k = l.slice(0, i).trim().toLowerCase(); h[k] = h[k] ? h[k] + ', ' + l.slice(i + 1).trim() : l.slice(i + 1).trim(); } } return h; };
+// Encabezados con UTF-8 sin codificar (lo permite SMTPUTF8): se leen como UTF-8 si lo son; si no, como vienen.
+const utf8 = (s) => { const u = Buffer.from(s, 'latin1').toString('utf8'); return u.includes('\uFFFD') ? s : u; };
+const cabeceras = (txt) => { txt = utf8(txt); const h = {}; for (const l of txt.replace(/\r?\n[ \t]+/g, ' ').split(/\r?\n/)) { const i = l.indexOf(':'); if (i > 0) { const k = l.slice(0, i).trim().toLowerCase(); h[k] = h[k] ? h[k] + ', ' + l.slice(i + 1).trim() : l.slice(i + 1).trim(); } } return h; };
 const param = (v, n) => { const m = String(v || '').match(new RegExp(`${n}\\s*=\\s*("([^"]*)"|[^;\\s]+)`, 'i')); return m ? m[2] ?? m[1] : ''; };
 export const direccion = (v) => { const s = palabras(v), m = s.match(/<([^>]+)>/); return { email: (m ? m[1] : s).trim().toLowerCase().replace(/^.*\s/, ''), nombre: (m ? s.slice(0, m.index) : '').replace(/["']/g, '').trim() }; };
 const sinHTML = (h) => h.replace(/<(style|script|head)[\s\S]*?<\/\1>/gi, '').replace(/<br\s*\/?>|<\/(p|div|tr|li|h\d)>/gi, '\n').replace(/<[^>]+>/g, '')
@@ -40,7 +42,7 @@ export function leerMensaje(crudo) {
   const nuevo = (corte > 20 ? todo.slice(0, corte) : todo).trim();
   const automatico = /no-?reply|noreply|notificaci|notification|newsletter|mailer|daemon|bounce/.test(quitarTildes(h.from)) || !!h['list-unsubscribe'] || /^(auto-|bulk|junk|list)/i.test(h['auto-submitted'] || h.precedence || '') && !/^no$/i.test(h['auto-submitted'] || '');
   return { de: de.email, nombre: de.nombre, para: palabras(h.to || ''), copia: palabras(h.cc || ''), responder_a: direccion(h['reply-to'] || h.from).email, asunto: palabras(h.subject || '').slice(0, 300),
-    fecha: h.date || '', id: (h['message-id'] || '').replace(/[<>]/g, ''), texto: nuevo.slice(0, 20000), completo: todo.slice(0, 40000), adjuntos, automatico };
+    fecha: h.date || '', id: (h['message-id'] || '').replace(/[<>]/g, ''), respuesta: !!h['in-reply-to'], texto: nuevo.slice(0, 20000), completo: todo.slice(0, 40000), adjuntos, automatico };
 }
 
 const comillas = (s) => { if (/[\r\n]/.test(s)) throw new Error('el usuario o la clave del correo tienen un salto de línea'); return '"' + String(s).replace(/[\\"]/g, '\\$&') + '"'; };

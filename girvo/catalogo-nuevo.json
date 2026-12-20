@@ -319,6 +319,75 @@
      "d": "v26.0"
     }
    ]
+  },
+  "correo.bandeja": {
+   "titulo": "Correo de trabajo a la bandeja",
+   "categoria": "hacer",
+   "grupo": "olumi",
+   "icono": "correo",
+   "salidas": [
+    "si",
+    "no"
+   ],
+   "ayuda": "Va después de «Llega un correo». Decide si el correo es un pedido de trabajo NUEVO y solo entonces deja en la Bandeja de Olumi una entrada con un resumen corto (quién, qué pasa, urgencia): nunca el texto, la firma, los adjuntos ni los otros destinatarios. No sube publicidad, avisos automáticos, facturas, proveedores, lo interno, lo personal, lo que ya tiene visita agendada, ticket abierto o pedido en la bandeja por lo mismo, las respuestas a una charla en curso ni lo dudoso. En el registro queda solo el asunto y por qué decidió eso. «Sí» si subió.",
+   "campos": [
+    {
+     "k": "propios",
+     "l": "Dominios de la empresa (lo que mandan es interno y no sube)",
+     "t": "texto",
+     "d": ""
+    },
+    {
+     "k": "proveedores",
+     "l": "Proveedores (correos o dominios, separados por coma)",
+     "t": "texto",
+     "d": ""
+    },
+    {
+     "k": "ignorar",
+     "l": "No subir nunca (correos, dominios o palabras del asunto)",
+     "t": "texto",
+     "d": ""
+    },
+    {
+     "k": "dias",
+     "l": "Mirar las visitas agendadas de los próximos",
+     "t": "numero",
+     "d": 14,
+     "u": "días"
+    },
+    {
+     "k": "agendado_todo",
+     "l": "Si el cliente ya tiene una visita o un ticket abierto, no subir nada aunque sea otro tema",
+     "t": "si_no",
+     "d": false
+    },
+    {
+     "k": "copia",
+     "l": "Subir también si estoy solo en copia",
+     "t": "si_no",
+     "d": false
+    },
+    {
+     "k": "origen",
+     "l": "Origen que se ve en Olumi",
+     "t": "texto",
+     "d": "Correo"
+    },
+    {
+     "k": "guardar_en",
+     "l": "Guardar la decisión como",
+     "t": "texto",
+     "d": "trabajo"
+    }
+   ],
+   "da": [
+    "{guardar_en}.sube",
+    "{guardar_en}.motivo",
+    "{guardar_en}.resumen",
+    "{guardar_en}.urgente",
+    "asunto"
+   ]
   }
  },
  "plantillas": [
@@ -345,6 +414,12 @@
    "nombre": "Atención por Instagram",
    "descripcion": "Un agente contesta los mensajes directos de Instagram con el catálogo y pasa a una persona lo que no puede resolver. Espera a que la persona termine de escribir y cada respuesta pide tu aprobación. Lista para conectar cuando esté la cuenta de Meta.",
    "b": "instagram.entra"
+  },
+  {
+   "id": "correo-trabajo",
+   "nombre": "Correo de trabajo a la bandeja (con contexto)",
+   "descripcion": "Lee tu casilla y, de cada correo, sube a la Bandeja de Olumi solo los pedidos de trabajo nuevos, con un resumen de una línea. Lo ya agendado, los tickets abiertos, las respuestas a una charla, la publicidad, las facturas y lo interno no suben. Sin WhatsApp.",
+   "b": "correo.bandeja"
   }
  ],
  "agentes": {

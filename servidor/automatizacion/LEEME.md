@@ -13,6 +13,7 @@ todo se guarda en la base propia (tablas `auto_*`). Multiempresa: cada flujo, ag
 | `guardia.mjs` | La guardia de los agentes contra la inyección de instrucciones (OWASP LLM01): limpia y delimita lo de afuera, reconoce los ataques, valida los argumentos de las herramientas y revisa la respuesta antes de que salga. |
 | `piezas.mjs` | IA, audio a texto, WhatsApp (Evolution), Olumi y pedidos web (nunca a direcciones internas). |
 | `correo.mjs` | Leer una casilla (IMAP con TLS). Solo lee: no marca, no mueve, no borra. |
+| `bandeja.mjs` | «Correo de trabajo a la bandeja»: de cada correo decide, con el contexto de Olumi, si es un pedido de trabajo nuevo y solo entonces sube un resumen de una línea a la Bandeja. |
 | `tienda.mjs` | El sistema de gestión de la empresa (ERP, tienda en línea): catálogo con precio y stock, estado de un pedido y pedidos que cambiaron. Solo lee (GET). Trae una tienda de ejemplo inventada para probar sin conectar nada. Bloques `tienda.*` y herramientas `catalogo_buscar` y `pedido_estado`. |
 | `crm.mjs` | El CRM de Olumi para los agentes: ver la oportunidad de quien escribe y calificarla (las 4 preguntas del termómetro) con el próximo paso. Las reglas viven en `propuestas/calificar-1512.sql` (SIN APLICAR). |
 | `instagram.mjs` | Mensajes directos de Instagram (API de Instagram con inicio de sesión de Instagram), listo para conectar: «Llega un mensaje de Instagram» (firmado por Meta, `X-Hub-Signature-256` con `instagram_secreto`; la dirección se verifica con el token del flujo) y «Responder por Instagram» (con aprobación de fábrica). Sin cuentas ni claves. |
@@ -98,6 +99,20 @@ Decisión de Christian: un buzón común en la base y Girvo como cartero que lle
   avisar a la guardia cuando se abrió el ticket). Solo de esa empresa; nadie lo dispara desde afuera (la dirección del flujo da 404).
 - Pruebas: `prueba/sincro.test.mjs` (sin base) y `bash servidor/pruebas/sincro/probar-sql.sh` (las recetas en un Postgres de verdad, y este
   cartero contra esa base).
+
+## Correo de trabajo a la bandeja (19/12)
+Pedido de Christian: que entren a la Bandeja de Olumi los correos de trabajo de su casilla, «con contexto y sin subir todo»; si ya hay algo agendado con ese cliente, no sube nada. WhatsApp no interviene en ningún paso.
+- **Plantilla** `girvo/plantillas/correo-trabajo.json` (con «Probar lo nuevo»): «Llega un correo» → «¿Trabajo nuevo?» (bloque `correo.bandeja`, en `bandeja.mjs`).
+- **Sin IA** se descarta: avisos automáticos y respuestas automáticas, publicidad, lo que manda la propia casilla, los dominios de la empresa, los proveedores
+  cargados, facturas y comprobantes, «No subir nunca», «No es trabajo» de Olumi, estar solo en copia y los intentos de inyección (`guardia.mjs`).
+- **Contexto** (entrada, modo contexto, v22): cliente, tickets abiertos, **agenda** (visitas de los próximos días) y pedidos pendientes.
+- **IA** (Gemini con respaldo de Groq): qué es, urgencia, si es lo mismo que algo en curso, si una respuesta trae un tema nuevo. La decisión la toman las reglas:
+  lo mismo que algo en curso, respuesta sin tema nuevo, dudoso o sin IA → no sube (sin IA solo sube lo urgente de un cliente sin nada en curso).
+- **Sube** una entrada nueva (`aparte`: no se suma a un ticket abierto) con una línea: «Cliente: qué pasa · URGENTE». El texto, la firma, los adjuntos y los
+  otros destinatarios no salen del paso: ni a Olumi ni al registro (si el paso falla, tampoco: el reintento lo lee de la cola).
+- **Registro**: cada correo deja su corrida con el asunto y «Sube / No sube: por qué».
+- **Sin WhatsApp**: «Llega un correo» tiene «Avisar por WhatsApp…» (apagado en esta plantilla) para la casilla caída y para las fallas seguidas.
+- Pruebas: `prueba/bandeja.test.mjs` (21 correos inventados; `TABLA=1` imprime la tabla) y `prueba/entrada.test.mjs` (la función entrada con una base de mentira).
 
 ## Datos fijados (19/12, motor 0.5)
 En el editor (con «Probar lo nuevo») se fija lo que devolvió un paso (tecla P). El dibujo guarda `fijado: { d, salida, resumen }` en ese paso.

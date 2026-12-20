@@ -267,7 +267,7 @@ export function crearMotor({ resolver = resolverDNS, almacen, catalogo, plantill
     }
     const n = ((await almacen.leer(flujo.id, 'fallas')) || 0) + 1;
     await almacen.guardar(flujo.id, 'fallas', n);
-    if (n % 3) return;
+    if (n % 3 || def.nodos.some((x) => bloques[x.bloque]?.disparo && x.ajustes?.avisar === false)) return;   // el disparador dice «sin WhatsApp»
     await avisar(flujo.org_id, `⚠️ Girvo: «${flujo.nombre || 'un flujo'}» falló ${n} veces seguidas${nodo ? ` en «${nodo.nombre}»` : ''}.\n${msg.slice(0, 200)}${pista(msg) ? '\n👉 ' + pista(msg) : ''}\nhttps://unitytech.uy/girvo/app/#flujo=${flujo.id}`);
   }
   // Aviso por WhatsApp al número de Unity Tech (a su chat propio). Si no se puede, queda en el registro del servidor.
@@ -477,7 +477,7 @@ export function crearMotor({ resolver = resolverDNS, almacen, catalogo, plantill
   }
 
   // «Llega un correo»: mira la casilla cada tantos minutos y arranca una corrida por cada correo nuevo. Si la casilla falla, se anota
-  // una sola vez (y se avisa por WhatsApp), no en cada vuelta.
+  // una sola vez (y se avisa por WhatsApp, salvo que el disparador diga que no), no en cada vuelta.
   async function correo(flujo) {
     const def = defDe(flujo), trig = def.nodos.find((x) => x.bloque === 'correo.entra'); if (!trig) return 0;
     const aj = ajustes(trig), min = Math.max(1, Math.round(Number(aj.cada) || 2)), tramo = Math.floor(ahora() / (min * 60e3));
@@ -494,7 +494,7 @@ export function crearMotor({ resolver = resolverDNS, almacen, catalogo, plantill
       if (msg !== antes) {
         await almacen.guardar(flujo.id, 'correo:error', msg);
         await almacen.registrar(fila(flujo, null, trig, { corrida: randomUUID(), estado: 'error', detalle: { error: msg, pista: pista(msg), final: true, sombra: flujo.modo !== 'real' } }));
-        await avisar(flujo.org_id, `⚠️ Girvo: «${flujo.nombre || 'un flujo'}» no puede leer el correo.\n${msg}${pista(msg) ? '\n👉 ' + pista(msg) : ''}`);
+        if (aj.avisar !== false) await avisar(flujo.org_id, `⚠️ Girvo: «${flujo.nombre || 'un flujo'}» no puede leer el correo.\n${msg}${pista(msg) ? '\n👉 ' + pista(msg) : ''}`);
       }
       return 0;
     }
@@ -503,7 +503,7 @@ export function crearMotor({ resolver = resolverDNS, almacen, catalogo, plantill
     let n = 0;
     for (const c of r.mensajes) {
       if (aj.saltar_automaticos !== false && c.automatico) continue;
-      const d = { canal: 'correo', de: c.de, nombre: c.nombre, asunto: c.asunto, texto: c.texto, llego: ahora(), correo: c };
+      const d = { canal: 'correo', de: c.de, nombre: c.nombre, asunto: c.asunto, texto: c.texto, llego: ahora(), casilla: String(aj.usuario || '').trim().toLowerCase(), correo: c };
       let fuera = false;
       for (const x of def.nodos.filter((x) => x.bloque === 'contactos.filtrar')) if (await protegido(d, ajustes(x), (k) => almacen.leer(flujo.id, k))) fuera = true;
       if (fuera) continue;                                                           // de un contacto protegido no se anota nada

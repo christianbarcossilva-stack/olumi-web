@@ -1314,6 +1314,12 @@
      "l": "Saltar los automáticos (boletines, avisos, «no responder»)",
      "t": "si_no",
      "d": true
+    },
+    {
+     "k": "avisar",
+     "l": "Avisar por WhatsApp si no puede leer la casilla o si el flujo falla seguido",
+     "t": "si_no",
+     "d": true
     }
    ],
    "grupo": "disparadores",
@@ -1322,6 +1328,7 @@
     "texto",
     "de",
     "nombre",
+    "casilla",
     "correo.para",
     "correo.copia",
     "correo.completo",
