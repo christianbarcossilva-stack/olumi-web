@@ -1,5 +1,5 @@
-fecha=17/12/2026 (la de Supabase del 12/12 más portal_quote_opcion de Olumi 1.60 y el cobro en el portal de Olumi 1.65; sin lo de Girvo, que pone sus propios permisos)
-fn_huella=f14427cb1a4b96328295e58eb005ac7a
-tb_huella=741aa57f03488a0f345976083755f1b5
-fn_total=139
-tb_total=55
+fecha=19/12/2026 (la del 17/12 más seguridad 1.66, el panel de administración, la Sincronía y el panel master, y sin el visitante en cobro_ajustes y ondi_respaldos; sin lo de Girvo, que pone sus propios permisos)
+fn_huella=b342e42fb4619e56c83fa1674ee30bea
+tb_huella=5344cf2ee3a034c923231413f6108ae6
+fn_total=194
+tb_total=64
