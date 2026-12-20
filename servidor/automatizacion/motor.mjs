@@ -18,7 +18,7 @@ import { leerCorreo } from './correo.mjs';
 import { probarConexion, pista } from './conexiones.mjs';
 import { firmaValida } from './instagram.mjs';
 
-export const VERSION = '0.4.0';
+export const VERSION = '0.5.0';
 const REINTENTOS = [30e3, 120e3, 600e3];   // 30 s, 2 min, 10 min; después queda en error y se puede reintentar desde la página
 const EN_LINEA = { pasos: 60, ms: 25e3 };   // tope de un pedido que espera respuesta
 const leerJSON = (u) => JSON.parse(readFileSync(u, 'utf8'));
@@ -37,6 +37,14 @@ export function sumarCatalogo(c, n = {}) {
 }
 
 // Lo que se guarda de los datos en cada paso, para verlo en la página: sin audios y con los textos largos recortados.
+// Datos fijados desde el editor (tecla P): en una PRUEBA el paso no corre y devuelve lo que se fijó, así se prueba lo de abajo sin gastar
+// IA ni mandar nada. En un mensaje de verdad se ignoran siempre. Lo fijado pisa los datos que trae el paso (como la salida que dio esa vez).
+async function correrPaso(impl, ctx, d, nodo, aj, prueba) {
+  const f = prueba && nodo?.fijado && typeof nodo.fijado === 'object' ? nodo.fijado : null;
+  if (!f) return (await impl.correr(ctx, d, aj)) || {};
+  Object.assign(d, structuredClone(f.d && typeof f.d === 'object' ? f.d : {}));
+  return { salida: typeof f.salida === 'string' ? f.salida : 'sigue', resumen: 'Datos fijados' + (f.resumen ? ': ' + String(f.resumen).slice(0, 200) : '') };
+}
 const foto = (d) => Object.fromEntries(Object.entries(d).filter(([k]) => k !== 'audio').map(([k, v]) => {
   const s = typeof v === 'string' ? v : JSON.stringify(v);
   return [k, typeof v === 'string' || s?.length > 400 ? (s?.length > 400 ? s.slice(0, 399) + '…' : s) : v];
@@ -186,7 +194,7 @@ export function crearMotor({ resolver = resolverDNS, almacen, catalogo, plantill
       if (!impl?.correr) throw falla(nodo ? `bloque desconocido: ${nodo.bloque}` : `el paso «${t.paso}» ya no está en el dibujo`);
       ctx = await contexto(flujo, datos.prueba, datos.sombra);
       ctx.aprobado = datos.aprobado || null;
-      const r = (await impl.correr(ctx, d, ajustes(nodo, campos))) || {}, salida = r.salida || 'sigue';
+      const r = await correrPaso(impl, ctx, d, nodo, ajustes(nodo, campos), !!datos.prueba), salida = r.salida || 'sigue';
       if (r.llamar) r.resumen = await llamar(flujo, ctx, r.llamar, datos);
       if (r.espera) {
         const { aprobado, ...resto } = datos;
@@ -340,7 +348,7 @@ export function crearMotor({ resolver = resolverDNS, almacen, catalogo, plantill
       try {
         const { impl, campos } = await implDe(nodo);
         if (!impl?.correr) throw falla(nodo ? `bloque desconocido: ${nodo.bloque}` : `el paso «${paso}» ya no está en el dibujo`);
-        const r = (await impl.correr(ctx, d, ajustes(nodo, campos))) || {}, salida = r.salida || 'sigue';
+        const r = await correrPaso(impl, ctx, d, nodo, ajustes(nodo, campos), !!prueba), salida = r.salida || 'sigue';
         if (r.espera) throw falla('acá no se puede esperar una aprobación: la app está esperando la respuesta');
         if (r.llamar) r.resumen = await llamar(flujo, ctx, r.llamar, { prueba, nivel });
         const sig = salida === 'fin' ? [] : siguientes(def, nodo.id, salida), L = lotes({}, d, r), junta = sig.length && Array.isArray(r.varios) && r.varios.length ? juntaDe(def, nodo.id) : null;

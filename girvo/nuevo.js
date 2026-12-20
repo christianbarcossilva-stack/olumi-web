@@ -21,7 +21,11 @@ const Nuevo = (() => {
     juntar: ['##..........', '.##.........', '..##........', '...##...#...', '....##..##..', '.....#######', '....##..##..', '...##...#...', '..##........', '.##.........', '##..........'],
     chispa: ['.....#......', '.....#......', '....###.....', '..#######...', '....###...#.', '.....#...###', '.....#....#.', '..#.........', '.###........', '..#.........', '............'],
   });
-  if (on) VISTAS.splice(4, 0, ['tablero', 'Tablero', 'tablero', '#5EEAD4', '#0E9F8A']);
+  // Íconos de línea de lo nuevo (fijar datos, grupos, editar).
+  Object.assign(I, { fijar: '<path d="M9 4h6l-1 6 3 3v2H7v-2l3-3-1-6zM12 15v5"/>', marco: '<rect x="3.5" y="6" width="17" height="13" rx="3"/><path d="M3.5 10h17M7 3.5h5"/>',
+    editar: '<path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/>', candado: '<rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>' });
+  PIX.mapa = ['####....####', '####....####', '####....####', '..#......#..', '..########..', '.....##.....', '.....##.....', '....####....', '....####....', '....####....', '............'];
+  if (on) { VISTAS.splice(2, 0, ['mapa', 'Mapa', 'mapa', '#BEF264', '#5E9E0C']); VISTAS.splice(5, 0, ['tablero', 'Tablero', 'tablero', '#5EEAD4', '#0E9F8A']); }
 
   // El catálogo de siempre más el nuevo (lo mismo que hace el motor en sumarCatalogo).
   async function catalogo(c) {
@@ -308,5 +312,172 @@ const Nuevo = (() => {
     });
   }
 
-  return { on, catalogo, montar: () => montarQS(), vistas: on ? { tablero } : {}, alEntrar: v => { if (v === 'tablero') { T.d = null; cargarTablero(); } }, _entender: entender, _estimar: estimar, _vigia: V };
+
+  // ── Mapa del sistema (19/12, idea del video «AI Sales Department»): todo lo que tiene armado una empresa en una pantalla.
+  //    Dos formas de verlo para comparar: «Carriles» (por dónde entra cada cosa, con los agentes en una franja, como el video)
+  //    y «Recorrido» (de dónde viene → qué flujo lo toma → qué agente lo atiende → adónde va).
+  //    Lee los dibujos con auto_flujo y los agentes con auto_agente (lo mismo que ya usa la página): no necesita nada nuevo en la base.
+  const MP = { emp: null, forma: 'carriles', z: 1, defs: new Map(), ags: new Map(), cargando: false, sl: 0, st: 0 };
+  try { const f = localStorage.getItem('girvo.mapa.forma'); if (f === 'carriles' || f === 'recorrido') MP.forma = f; } catch { /* sin permiso */ }
+  const ENTRADAS = [['wa', 'Llega por WhatsApp', 'wa', b => b === 'whatsapp.entra'], ['ig', 'Llega por Instagram', 'instagram', b => b.startsWith('instagram')],
+    ['correo', 'Llega un correo', 'correo', b => b === 'correo.entra'], ['apps', 'Desde las apps', 'aviso', b => ['disparo.aviso', 'disparo.pedido', 'disparo.evento'].includes(b)],
+    ['reloj', 'Con el reloj', 'reloj', b => ['disparo.hora', 'disparo.cada'].includes(b)], ['sub', 'Lo llama otro flujo', 'flujo', b => b === 'disparo.flujo'],
+    ['falla', 'Cuando algo falla', 'falla', b => b === 'disparo.falla'], ['otro', 'Otras entradas', 'nuevo', () => true]];
+  const DESTINOS = [['wa', 'WhatsApp', 'wa', ['whatsapp.responder', 'whatsapp.enviar', 'whatsapp.avisarme']], ['olumi', 'Olumi', 'olumi', ['olumi.crear', 'olumi.pedido']],
+    ['app', 'La app que preguntó', 'responder', ['webhook.responder']], ['web', 'Otro sistema (web)', 'web', ['web.pedido']], ['mem', 'Memoria', 'memoria', ['memoria.guardar']]];
+  const TOOL_DEST = { olumi_pedido: 'olumi', oportunidad_calificar: 'olumi', persona_pasar: 'wa' };
+  const empresasConAlgo = () => S.d.empresas.filter(e => S.d.flujos.some(f => f.org === e.id && !f.archivado) || S.d.agentes.some(a => a.org === e.id));
+  const flujosDe = org => S.d.flujos.filter(f => f.org === org && !f.archivado);
+  async function cargarMapa() {
+    if (MP.cargando) return; MP.cargando = true;
+    try {
+      const fs = flujosDe(MP.emp).filter(f => MP.defs.get(f.id)?.v !== f.actualizado + '|' + f.version), as = S.d.agentes.filter(a => a.org === MP.emp && !MP.ags.has(a.id));
+      await Promise.all([...fs.slice(0, 40).map(async f => { const { data } = await sb.rpc('auto_flujo', { flujo: f.id }); if (data) MP.defs.set(f.id, { v: f.actualizado + '|' + f.version, def: data.definicion || { nodos: [], enlaces: [] }, error: data.si_falla_flujo || null }); }),
+        ...as.map(async a => { const { data } = await sb.rpc('auto_agente', { agente: a.id }); if (data) MP.ags.set(a.id, data); })]);
+    } finally { MP.cargando = false; }
+    if (S.vista === 'mapa') dibujar(); else if (S.vista === 'agentes' && !Ag.abierto()) dibujar();
+  }
+  // Los pasos en el orden en que corren (desde el disparador, siguiendo los cables).
+  function enOrden(def) {
+    const ns = def.nodos || [], ini = ns.find(n => bloque(n.bloque).categoria === 'cuando') || ns[0], vist = new Set(), L = [];
+    const cola = ini ? [ini.id] : [];
+    while (cola.length) { const id = cola.shift(); if (vist.has(id)) continue; vist.add(id); const n = ns.find(x => x.id === id); if (n) L.push(n); (def.enlaces || []).filter(e => e.de === id).forEach(e => cola.push(e.a)); }
+    return [...L, ...ns.filter(n => !vist.has(n.id))];
+  }
+  function leer(f) {
+    const x = MP.defs.get(f.id), def = x?.def || { nodos: [], enlaces: [] }, ns = enOrden(def), trig = ns.find(n => bloque(n.bloque).categoria === 'cuando');
+    const b = trig?.bloque || disparoDe(f.bloques) || '', ent = ENTRADAS.find(e => e[3](b))[0];
+    const agentes = [...new Set(def.nodos.filter(n => n.bloque === 'ia.agente' && n.ajustes?.agente).map(n => n.ajustes.agente))];
+    const llama = [...new Set(def.nodos.filter(n => n.bloque === 'flujo.llamar' && n.ajustes?.flujo).map(n => n.ajustes.flujo))];
+    const dest = DESTINOS.filter(d => def.nodos.some(n => d[3].includes(n.bloque))).map(d => d[0]);
+    return { f, ns, trig, ent, agentes, llama, dest, error: x?.error, listo: !!x };
+  }
+  const herramientasDe = a => { const H = S.cat.agentes?.herramientas || {}, cfg = a?.config?.herramientas || {};
+    return Object.entries(cfg).filter(([, v]) => v?.on).map(([k, v]) => { const m = k.startsWith('mod_') && (S.d.modulos || []).find(x => 'mod_' + x.slug === k), h = H[k];
+      return { k, t: h?.titulo || m?.titulo || k, efecto: !!(h?.efecto ?? (m && m.metodo && m.metodo !== 'GET')), aprobar: !!v.aprobar }; }); };
+  // Tarjeta de un agente: lo que hace, a la vista, sin abrirlo.
+  function tarjetaAgente(a, chico) {
+    const det = MP.ags.get(a.id), cfg = det?.config || {}, mem = cfg.memoria || {}, hs = det ? herramientasDe(det) : [], usan = det?.flujos || [];
+    const p = Math.min(100, a.gasto / (a.tope || 10) * 100), nm = S.cat.agentes?.modelos?.[a.modelo]?.nombre || a.modelo || '';
+    const chip = (txt, cl = '', ic = '') => `<span class="ch ${cl}">${ic}${esc(txt)}</span>`;
+    return `<article class="tag-ag${chico ? ' chico' : ''}${a.prendido ? '' : ' apagado'}" data-ag-id="${a.id}">
+      <header><span class="teja" style="--g:#A78BFA">${glifo('agente')}</span><div><h3><a href="#agente=${a.id}">${esc(a.nombre)}</a></h3><small>${esc(a.empresa)}${nm ? ' · ' + esc(nm) : ''}</small></div>
+        <span class="state" style="--c:${a.prendido ? 'var(--pass)' : 'var(--muted)'}">${a.prendido ? 'Prendido' : 'Apagado'}</span></header>
+      ${chico || !a.descripcion ? '' : `<p class="note">${esc(a.descripcion)}</p>`}
+      <div class="filas">
+        <div><b>Herramientas</b><span>${det ? (hs.length ? hs.map(h => chip(h.t, h.efecto ? (h.aprobar ? 'pide' : 'actua') : 'lee', h.efecto && h.aprobar ? icon('candado') : '')).join('') : '<i class="nada">Ninguna: solo conversa</i>') : '<i class="cargando"></i>'}</span></div>
+        <div><b>Memoria</b><span>${det ? [mem.persona !== false ? chip(`Recuerda a ${a.personas} persona${a.personas === 1 ? '' : 's'}`) : chip('No recuerda personas', 'apagada'), chip(`Lee ${mem.charla ?? 12} mensajes de la charla`),
+          mem.conocimiento !== false && a.documentos ? chip(`Busca en ${a.documentos} documento${a.documentos === 1 ? '' : 's'}`) : ''].join('') : '<i class="cargando"></i>'}</span></div>
+        ${chico ? '' : `<div><b>Lo usan</b><span>${det ? (usan.length ? usan.map(f => `<a class="ch flujo" href="#flujo=${f.id}">${esc(f.nombre)}</a>`).join('') : '<i class="nada">Ningún flujo todavía</i>') : '<i class="cargando"></i>'}</span></div>`}
+      </div>
+      <footer><span>${usd(a.gasto)} de ${usd(a.tope || 10)} este mes</span><span class="barra"><i style="width:${p}%;--c:${p >= 100 ? 'var(--deny)' : p >= 75 ? 'var(--warn)' : '#A78BFA'}"></i></span></footer></article>`;
+  }
+  function agentesLista() {
+    const ags = S.d.agentes || [];
+    if (ags.some(a => !MP.ags.has(a.id)) && !MP.cargando) setTimeout(async () => { if (MP.cargando) return; MP.cargando = true;
+      try { await Promise.all(ags.filter(a => !MP.ags.has(a.id)).map(async a => { const { data } = await sb.rpc('auto_agente', { agente: a.id }); if (data) MP.ags.set(a.id, data); })); } finally { MP.cargando = false; }
+      if (S.vista === 'agentes' && !Ag.abierto()) dibujar(); }, 0);
+    return titulo('Agentes', 'Un agente piensa con sus instrucciones, recuerda a cada persona, busca en los documentos de su empresa y usa herramientas. Se pone a trabajar desde un flujo con el paso «Agente».', `<a class="btn pri" href="#agente=nuevo">${icon('mas')}Nuevo agente</a>`)
+      + (ags.length ? `<div class="ags-grid">${ags.map(a => tarjetaAgente(a)).join('')}</div><p class="note leyenda"><span class="ch lee">Solo lee</span><span class="ch actua">Hace algo</span><span class="ch pide">${icon('candado')}Pide tu OK antes</span></p>`
+        : '<div class="item"><p class="note">Todavía no hay agentes. Tocá «Nuevo agente» y elegí una plantilla: el asistente de WhatsApp ya viene armado.</p></div>');
+  }
+  function tarjetaFlujo(x) {
+    const f = x.f, est = !f.prendido ? ['Apagado', 'var(--muted)'] : f.modo === 'real' ? ['Funcionando', 'var(--pass)'] : ['En prueba', 'var(--warn)'], pasos = x.ns.filter(n => n !== x.trig);
+    return `<a class="mp-fl${f.prendido ? '' : ' apagado'}" href="#flujo=${f.id}" data-mp-fl="${f.id}" draggable="false">
+      <header>${teja(x.trig?.bloque || disparoDe(f.bloques), true)}<b>${esc(f.nombre || f.receta)}</b><span class="punto" style="--c:${est[1]}" title="${est[0]}"></span></header>
+      <span class="chs">${x.listo ? pasos.slice(0, 6).map(n => `<span class="ch" style="--g:${colorDe(n.bloque)}">${esc(n.nombre.length > 20 ? n.nombre.slice(0, 19) + '…' : n.nombre)}</span>`).join('') + (pasos.length > 6 ? `<span class="ch mas">+${pasos.length - 6}</span>` : '') : '<i class="cargando"></i>'}</span>
+      <footer><span>${f.hoy} hoy</span>${f.errores ? `<span class="err">${f.errores} con error</span>` : ''}${f.borrador ? '<span>Borrador</span>' : ''}<span class="sp">${chispa(f.semana)}</span></footer></a>`;
+  }
+  // La tubería: cómo le fue hoy a lo que entró (de lo último que registró el motor).
+  function tuberia(org, X) {
+    const nombres = new Set(flujosDe(org).map(f => f.id)), desde = (Date.parse(S.d.ahora) || Date.now()) - 864e5;
+    const cs = corridas((S.d.ejecuciones || []).filter(e => nombres.has(e.flujo_id) && Date.parse(e.creado) > desde));
+    const conAgente = cs.filter(c => c.pasos.some(p => { const x = X.find(y => y.f.id === p.flujo_id); return x?.ns.some(n => n.id === p.nodo && n.bloque === 'ia.agente'); })).length;
+    const esperan = (S.d.aprobaciones || []).filter(a => nombres.has(a.flujo_id)).length;
+    const E = [['Entraron', cs.length, '#6AA8FF'], ['Los vio un agente', conAgente, '#A78BFA'], ['Esperan tu OK', esperan, '#F0BE62'], ['Terminaron bien', cs.filter(c => c.estado === 'listo').length, '#4ADE80'], ['Con error', cs.filter(c => c.estado === 'error' || c.estado === 'reintenta').length, '#F87171']];
+    return `<div class="mp-tubo" aria-label="Cómo le fue hoy a lo que entró">${E.map(([t, n, c]) => `<span style="--c:${c}"><b>${n}</b>${t}</span>`).join('')}<small>Últimas 24 horas, de lo último que registró el motor</small></div>`;
+  }
+  function mapa() {
+    const emps = empresasConAlgo();
+    if (!emps.some(e => e.id === MP.emp)) MP.emp = (emps.find(e => S.d.flujos.some(f => f.org === e.id && f.prendido)) || emps[0])?.id || null;
+    const cab = titulo('Mapa', 'Todo lo que tiene armada una empresa, de un vistazo: por dónde entra cada cosa, quién la atiende y adónde va.', `
+      ${emps.length > 1 ? `<select class="inp chico" id="mp-emp" aria-label="Empresa">${emps.map(e => `<option value="${e.id}" ${e.id === MP.emp ? 'selected' : ''}>${esc(e.nombre)}</option>`).join('')}</select>` : ''}
+      <span class="seg" role="tablist" aria-label="Forma del mapa"><button data-mp-forma="carriles" aria-pressed="${MP.forma === 'carriles'}">Carriles</button><button data-mp-forma="recorrido" aria-pressed="${MP.forma === 'recorrido'}">Recorrido</button></span>
+      <span class="seg solo-compu" aria-label="Zoom"><button data-mp-z="ver" title="Ver todo en la pantalla">Ver todo</button><button data-mp-z="100" title="Tamaño real">100 %</button></span>`);
+    if (!MP.emp) return cab + '<div class="item"><p class="note">Todavía no hay flujos ni agentes. Creá el primero desde Flujos.</p></div>';
+    const fs = flujosDe(MP.emp), ags = S.d.agentes.filter(a => a.org === MP.emp);
+    if (fs.some(f => MP.defs.get(f.id)?.v !== f.actualizado + '|' + f.version) || ags.some(a => !MP.ags.has(a.id))) setTimeout(cargarMapa, 0);
+    const X = fs.map(leer), porId = new Map(X.map(x => [x.f.id, x]));
+    let cuerpo;
+    if (MP.forma === 'carriles') {
+      const carriles = ENTRADAS.map(e => [e, X.filter(x => x.ent === e[0])]).filter(([, L]) => L.length);
+      cuerpo = `<div class="mp-carriles">${carriles.map(([e, L]) => `<section class="mp-col" data-col="${e[0]}"><h2><span class="teja ch" style="--g:${colorDe(L[0].trig?.bloque || 'disparo.aviso')}">${glifo(e[2])}</span>${e[1]}<i>${L.length}</i></h2>${L.map(tarjetaFlujo).join('')}</section>`).join('')
+          || '<p class="note">Esta empresa no tiene flujos.</p>'}</div>
+        ${ags.length ? `<section class="mp-franja"><h2><span class="teja ch" style="--g:#A78BFA">${glifo('agente')}</span>Agentes de ${esc(S.d.empresas.find(e => e.id === MP.emp)?.nombre || '')}<i>${ags.length}</i></h2><div class="mp-ags">${ags.map(a => tarjetaAgente(a, true)).join('')}</div></section>` : ''}`;
+    } else {
+      const ents = ENTRADAS.filter(e => X.some(x => x.ent === e[0])), usados = new Set(X.flatMap(x => x.agentes)), agsU = ags.filter(a => usados.has(a.id) || true);
+      const dests = DESTINOS.filter(d => X.some(x => x.dest.includes(d[0])) || agsU.some(a => herramientasDe(MP.ags.get(a.id)).some(h => TOOL_DEST[h.k] === d[0])));
+      const caja = (id, t, g, sub) => `<div class="mp-nodo" data-mp="${id}"><span class="teja ch" style="--g:${sub}">${glifo(g)}</span><b>${esc(t)}</b></div>`;
+      cuerpo = `<div class="mp-rec"><section><h2>Llega por</h2>${ents.map(e => caja('e-' + e[0], e[1].replace(/^Llega (por|un) /, '').replace(/^./, c => c.toUpperCase()), e[2], colorDe(X.find(x => x.ent === e[0])?.trig?.bloque || 'disparo.aviso'))).join('')}</section>
+        <section><h2>Lo toma</h2>${[...X].sort((p, q) => ENTRADAS.findIndex(e => e[0] === p.ent) - ENTRADAS.findIndex(e => e[0] === q.ent)).map(tarjetaFlujo).join('') || '<p class="note">Sin flujos.</p>'}</section>
+        <section><h2>Lo atiende</h2>${agsU.length ? agsU.map(a => tarjetaAgente(a, true)).join('') : '<p class="note">Sin agentes: los flujos trabajan solos.</p>'}</section>
+        <section><h2>Termina en</h2>${dests.map(d => caja('d-' + d[0], d[1], d[2], '#4ADE80')).join('') || '<p class="note">Nada sale afuera.</p>'}</section></div>`;
+    }
+    setTimeout(() => cablesMapa(X, porId), 0);
+    return cab + tuberia(MP.emp, X) + `<div class="mp-w" id="mp-w"><div class="mp" id="mp" style="--z:${MP.z}">${cuerpo}<svg class="mp-cables" id="mp-cables" aria-hidden="true"></svg></div></div>
+      <p class="note leyenda"><span><i class="l ag"></i>usa al agente</span><span><i class="l ll"></i>llama a otro flujo</span><span><i class="l er"></i>si falla, avisa a</span>${MP.forma === 'recorrido' ? '<span><i class="l en"></i>entra y sale</span>' : ''}<span class="solo-compu">${MAC ? '⌘' : 'Ctrl'} + rueda para acercar · arrastrá el fondo para moverte</span></p>`;
+  }
+  // Las líneas del mapa se dibujan después de acomodar las tarjetas, midiendo dónde quedó cada una.
+  function cablesMapa(X, porId) {
+    const mp = $('#mp'), svg = $('#mp-cables'), w = $('#mp-w'); if (!mp || !svg) return;
+    w.scrollLeft = MP.sl; w.scrollTop = MP.st;
+    if (matchMedia('(max-width:860px)').matches) { svg.innerHTML = ''; return; }
+    const R = mp.getBoundingClientRect(), z = MP.z, caja = el => { const r = el.getBoundingClientRect(); return { l: (r.left - R.left) / z, r: (r.right - R.left) / z, t: (r.top - R.top) / z, b: (r.bottom - R.top) / z, cy: (r.top + r.height / 2 - R.top) / z, cx: (r.left + r.width / 2 - R.left) / z }; };
+    svg.setAttribute('width', mp.scrollWidth); svg.setAttribute('height', mp.scrollHeight);
+    const L = [], de = (a, b, cl) => { if (!a || !b) return; const A = caja(a), B = caja(b);
+      if (B.l > A.r + 8) { const k = Math.max(30, (B.l - A.r) / 2); L.push(`<path class="${cl}" d="M${A.r} ${A.cy}C${A.r + k} ${A.cy} ${B.l - k} ${B.cy} ${B.l} ${B.cy}"/>`); }
+      else if (B.r < A.l - 8) { const k = Math.max(30, (A.l - B.r) / 2); L.push(`<path class="${cl}" d="M${A.l} ${A.cy}C${A.l - k} ${A.cy} ${B.r + k} ${B.cy} ${B.r} ${B.cy}"/>`); }
+      else { const [s, e] = B.t > A.b ? [[A.cx, A.b], [B.cx, B.t]] : [[A.cx, A.t], [B.cx, B.b]], k = Math.max(26, Math.abs(e[1] - s[1]) / 2), sg = e[1] > s[1] ? 1 : -1; L.push(`<path class="${cl}" d="M${s[0]} ${s[1]}C${s[0]} ${s[1] + k * sg} ${e[0]} ${e[1] - k * sg} ${e[0]} ${e[1]}"/>`); } };
+    const fl = id => mp.querySelector(`[data-mp-fl="${id}"]`), ag = id => mp.querySelector(`[data-ag-id="${id}"]`);
+    for (const x of X) {
+      x.agentes.forEach(a => de(fl(x.f.id), ag(a), 'ag'));
+      x.llama.forEach(o => porId.has(o) && de(fl(x.f.id), fl(o), 'll'));
+      if (x.error && porId.has(x.error)) de(fl(x.f.id), fl(x.error), 'er');
+      if (MP.forma === 'recorrido') { de(mp.querySelector(`[data-mp="e-${x.ent}"]`), fl(x.f.id), 'en');
+        x.dest.forEach(d => de(fl(x.f.id), mp.querySelector(`[data-mp="d-${d}"]`), 'en')); }
+    }
+    if (MP.forma === 'recorrido') for (const a of S.d.agentes.filter(a => a.org === MP.emp)) herramientasDe(MP.ags.get(a.id)).forEach(h => TOOL_DEST[h.k] && de(ag(a.id), mp.querySelector(`[data-mp="d-${TOOL_DEST[h.k]}"]`), 'en'));
+    svg.innerHTML = L.join('');
+  }
+  function zoomMapa(z, cx, cy) {
+    const w = $('#mp-w'), mp = $('#mp'); if (!w || !mp) return;
+    const r = w.getBoundingClientRect(), antes = MP.z; z = Math.max(0.35, Math.min(1.4, z));
+    const px = (cx ?? r.left + r.width / 2) - r.left, py = (cy ?? r.top + r.height / 2) - r.top, ex = (w.scrollLeft + px) / antes, ey = (w.scrollTop + py) / antes;
+    MP.z = z; mp.style.setProperty('--z', z); w.scrollLeft = MP.sl = ex * z - px; w.scrollTop = MP.st = ey * z - py;
+  }
+  function verTodo() {
+    const w = $('#mp-w'), mp = $('#mp'); if (!w || !mp) return;
+    mp.style.setProperty('--z', 1); const z = Math.min(1, (w.clientWidth - 8) / mp.scrollWidth, (w.clientHeight - 8) / mp.scrollHeight);
+    MP.z = Math.max(0.35, z); mp.style.setProperty('--z', MP.z); w.scrollLeft = w.scrollTop = MP.sl = MP.st = 0;
+  }
+  if (on) {
+    document.addEventListener('click', ev => {
+      if (S.vista !== 'mapa' || S.f) return;
+      const fo = ev.target.closest('[data-mp-forma]'); if (fo) { MP.forma = fo.dataset.mpForma; try { localStorage.setItem('girvo.mapa.forma', MP.forma); } catch { /* sin permiso */ } MP.sl = MP.st = 0; return dibujar(); }
+      const zz = ev.target.closest('[data-mp-z]'); if (zz) return zz.dataset.mpZ === 'ver' ? verTodo() : zoomMapa(1);
+      if (MP.movio && ev.target.closest('#mp-w')) { ev.preventDefault(); ev.stopPropagation(); MP.movio = false; }
+    }, true);
+    document.addEventListener('change', ev => { if (ev.target.id === 'mp-emp') { MP.emp = ev.target.value; MP.sl = MP.st = 0; dibujar(); } });
+    document.addEventListener('wheel', ev => { if (S.vista !== 'mapa' || S.f || !(ev.ctrlKey || ev.metaKey) || !ev.target.closest?.('#mp-w')) return; ev.preventDefault(); zoomMapa(MP.z * (ev.deltaY < 0 ? 1.1 : 0.9), ev.clientX, ev.clientY); }, { passive: false });
+    document.addEventListener('scroll', ev => { if (ev.target?.id === 'mp-w') { MP.sl = ev.target.scrollLeft; MP.st = ev.target.scrollTop; } }, true);
+    let pan = null;
+    document.addEventListener('pointerdown', ev => { if (S.vista !== 'mapa' || S.f || ev.button !== 0 || ev.pointerType === 'touch') return; const w = ev.target.closest?.('#mp-w'); if (!w || ev.target.closest('select,button,input')) return;
+      pan = { x: ev.clientX, y: ev.clientY, sl: w.scrollLeft, st: w.scrollTop, w }; MP.movio = false; });
+    document.addEventListener('pointermove', ev => { if (!pan) return; const dx = ev.clientX - pan.x, dy = ev.clientY - pan.y; if (!MP.movio && Math.hypot(dx, dy) < 6) return;
+      MP.movio = true; pan.w.classList.add('pan'); pan.w.scrollLeft = pan.sl - dx; pan.w.scrollTop = pan.st - dy; });
+    document.addEventListener('pointerup', () => { if (pan) { pan.w.classList.remove('pan'); pan = null; } });
+    addEventListener('resize', () => { if (S.vista === 'mapa' && !S.f && $('#mp')) { const X = flujosDe(MP.emp).map(leer); cablesMapa(X, new Map(X.map(x => [x.f.id, x]))); } });
+  }
+
+  return { on, catalogo, montar: () => montarQS(), vistas: on ? { tablero, mapa, agentes: agentesLista } : {}, alEntrar: v => { if (v === 'tablero') { T.d = null; cargarTablero(); } }, _entender: entender, _estimar: estimar, _vigia: V };
 })();

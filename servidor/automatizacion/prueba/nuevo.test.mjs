@@ -302,3 +302,19 @@ test('almacén de la base: respuestas sin cuerpo (201, 204) no son errores; los 
   assert.ok(pedidos.every(([, , , c]) => !JSON.stringify(c || '').includes('gsk-123')), 'la clave abierta nunca vuelve a la base');
   assert.equal(pedidos.find(([m, r]) => m === 'POST' && r === 'auto_trabajos')[2], 'return=minimal');
 });
+
+test('datos fijados: en una prueba el paso no corre y devuelve lo fijado; en un mensaje de verdad se ignoran', async () => {
+  const fij = { d: { ia: { carril: 'soporte' } }, salida: 'si', resumen: 'carril soporte' };
+  const nodos = [nodo('a', 'disparo.aviso'), { ...nodo('p', 'calcular', { formula: '1 / 0 + ' }), fijado: fij }, nodo('s', 'datos.editar', { valores: { v: 'va {{ia.carril}}' } })];
+  const f = flujo('f', nodos, [{ de: 'a', a: 'p' }, { de: 'p', a: 's', salida: 'si' }, { de: 'p', a: 's', salida: 'sigue' }]);
+  const k = armar({ flujos: [f] });
+  await k.almacen.encolar({ flujo: 'f', org: ORG, paso: '__probar', datos: { texto: '{}', corrida: 'c-f' } }); await k.correrTodo();
+  const R = k.almacen.R.filter((r) => r.corrida === 'c-f');
+  assert.match(R.find((r) => r.nodo === 'p').detalle.resumen, /^Datos fijados: carril soporte/);
+  assert.equal(R.find((r) => r.nodo === 'p').detalle.salida, 'si', 'sale por la salida fijada');
+  assert.match(R.find((r) => r.nodo === 's').detalle.resumen, /v = «va soporte»/, 'lo de abajo recibe lo fijado');
+  await k.motor.webhook(f.token, {}); await k.correrTodo();
+  const real = k.almacen.R.filter((r) => r.corrida !== 'c-f' && r.nodo === 'p').at(-1);
+  assert.ok(!/Datos fijados/.test(real.detalle.resumen || real.detalle.error || ''), 'en un mensaje de verdad el paso corre como siempre');
+});
+

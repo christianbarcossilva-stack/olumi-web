@@ -44,6 +44,69 @@ const nodoSel = () => S.def?.nodos.find(n => n.id === S.sel);
 const corridaSel = () => (S.sinCorrida ? undefined : corridas(S.f.pasos).find(c => c.id === S.corrida));
 const elegidos = () => S.def.nodos.filter(n => S.multi.has(n.id) || n.id === S.sel);
 const escribiendo = ev => ev.target.closest?.('input,textarea,select,[contenteditable]');
+// ── Con «Probar lo nuevo» (nuevo.js): grupos que se pliegan, datos fijados, repetir la corrida y cuántos datos pasaron por cada cable ──
+const NUE = () => typeof Nuevo === 'object' && Nuevo.on;
+const grupos = () => (NUE() && S.def?.grupos) || [];
+const grupoDe = id => grupos().find(g => g.nodos.includes(id));
+const oculto = n => !!grupoDe(n.id)?.plegado;
+const GH = 104;                                                  // alto de un grupo plegado
+// El marco de un grupo se acomoda solo a sus pasos (no se estira a mano); plegado es una tarjeta del ancho de un paso.
+function marco(g) {
+  const ns = S.def.nodos.filter(n => g.nodos.includes(n.id)); if (!ns.length) return null;
+  const x = Math.min(...ns.map(n => n.x)), y = Math.min(...ns.map(n => n.y));
+  return g.plegado ? { x, y, w: W, h: GH } : { x: x - 24, y: y - 52, w: Math.max(...ns.map(n => n.x + W)) - x + 48, h: Math.max(...ns.map(n => n.y + alto(n))) - y + 76 };
+}
+function limpiarGrupos() {
+  if (!S.def.grupos) return; const ids = new Set(S.def.nodos.map(n => n.id));
+  S.def.grupos = S.def.grupos.map(g => ({ ...g, nodos: g.nodos.filter(id => ids.has(id)) })).filter(g => g.nodos.length);
+  if (!S.def.grupos.length) delete S.def.grupos; if (S.selGrupo && !grupos().some(g => g.id === S.selGrupo)) S.selGrupo = null;
+}
+function agrupar() {
+  const L = elegidos(); if (!NUE() || !L.length) return;
+  const ids = L.map(n => n.id), gs = (S.def.grupos || []).map(g => ({ ...g, nodos: g.nodos.filter(id => !ids.includes(id)) }));
+  const id = 'g-' + Math.random().toString(36).slice(2, 7), color = COLORES[(gs.length + 1) % COLORES.length];
+  S.def.grupos = [...gs, { id, titulo: 'Grupo nuevo', color, nodos: ids, plegado: false }];
+  S.selGrupo = id; S.sel = S.selNota = S.selEnlace = null; S.multi = new Set(); cambios(); pintarInsp();
+  setTimeout(() => { const i = $('[data-grupo-titulo]'); i?.focus(); i?.select(); }, 40);
+}
+const motorFija = () => String(S.d?.motor?.version || '0').localeCompare('0.5.0', undefined, { numeric: true }) >= 0;
+async function fijar(n = nodoSel()) {
+  if (!n || !NUE() || bloque(n.bloque).categoria === 'cuando') return;
+  if (n.fijado) { delete n.fijado; cambios(); pintarInsp(); return toast(`«${n.nombre}» vuelve a correr al probar`); }
+  const p = corridaSel()?.pasos.filter(x => x.nodo === n.id && x.estado !== 'error' && x.estado !== 'espera').at(-1);
+  if (!p) return toast('Primero hacé que corra una vez con «Probar»: así hay datos para fijar');
+  const { data } = await sb.rpc('auto_paso', { ejecucion: p.id }), d = data?.detalle?.datos;
+  if (!d || typeof d !== 'object') return toast('Esa ejecución no guardó los datos de este paso');
+  if (JSON.stringify(d).length > 20000) return toast('Son demasiados datos para fijar (más de 20 KB)');
+  n.fijado = { d, salida: salidasDe(n).includes(p.detalle?.salida) ? p.detalle.salida : 'sigue', resumen: corto(p.detalle?.resumen, 120), de: p.corrida || null, en: p.creado };
+  cambios(); pintarInsp(); toast(`Fijado: al probar, «${n.nombre}» no corre y usa estos datos`);
+}
+function editarFijado() {
+  const n = nodoSel(); if (!n?.fijado) return;
+  confirmar(`Datos fijados de «${n.nombre}»`, 'Al probar, este paso no corre: le pasa estos datos a los siguientes. Cambialos para probar otros casos.', 'Guardar', () => {
+    let d; try { d = JSON.parse($('#fj-d').value || '{}'); if (!d || typeof d !== 'object' || Array.isArray(d)) throw 0; } catch { toast('Tienen que ser un JSON entre llaves { }'); return false; }
+    if (JSON.stringify(d).length > 20000) { toast('Son demasiados datos (más de 20 KB)'); return false; }
+    n.fijado = { ...n.fijado, d, salida: $('#fj-s')?.value || 'sigue', en: new Date().toISOString(), editado: true }; cambios(); pintarInsp();
+  }, `<label>Datos<textarea class="inp" id="fj-d" rows="12" style="font-family:ui-monospace,Menlo,monospace;font-size:12.5px">${esc(JSON.stringify(n.fijado.d, null, 2))}</textarea></label>
+    ${salidasDe(n).length > 1 ? `<label>Sale por<select class="inp" id="fj-s">${salidasDe(n).map(s => `<option value="${s}" ${n.fijado.salida === s ? 'selected' : ''}>${esc(etiqueta(n, s) || 'Sigue')}</option>`).join('')}</select></label>` : ''}`);
+}
+// Repetir la corrida sobre el dibujo: los pasos se encienden en el orden en que corrieron.
+function repetir() {
+  const c = corridaSel(), e = $('#escena'); if (!c || !e) return;
+  clearTimeout(S.tRep); pintarLienzo(); e.classList.add('repite');
+  const ver = id => e.querySelector(`[data-nodo="${CSS.escape(id)}"]`) || (grupoDe(id)?.plegado ? e.querySelector(`[data-grupo-card="${grupoDe(id).id}"]`) : null);
+  e.querySelectorAll('.nodo.llego, .nodo.plegado, #cables path.c.paso, #cables .cuenta').forEach(x => x.classList.add('apagado'));
+  const orden = c.pasos.filter(p => p.nodo), b = $('[data-ed="repetir"]'); if (b) b.disabled = true;
+  let i = 0;
+  (function paso() {
+    const p = orden[i++]; if (!p) { e.classList.remove('repite'); if (b) b.disabled = false; return; }
+    const el = ver(p.nodo); if (el) { el.classList.remove('apagado'); el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
+    e.querySelectorAll(`#cables [data-a="${CSS.escape(p.nodo)}"]`).forEach(x => { x.classList.remove('apagado');
+      if (x.matches('path.c')) x.insertAdjacentHTML('afterend', `<circle class="pulso" r="4"><animateMotion dur=".45s" path="${x.getAttribute('d')}" fill="freeze"/><animate attributeName="opacity" values="1;1;0" dur=".9s" fill="freeze"/></circle>`); });
+    S.tRep = setTimeout(paso, 520);
+  })();
+}
+
 
 // ── Abrir un flujo ──
 async function cargarFlujo(callado) {
@@ -115,21 +178,29 @@ function pintarLienzo() {
   const def = S.def, esc_ = $('#escena'); if (!esc_) return;
   const c = corridaSel(), ult = {}; c?.pasos.forEach(p => (ult[p.nodo] = p));
   const notas = def.notas || [];
-  const w = Math.max(0, ...def.nodos.map(n => n.x), ...notas.map(n => n.x + n.w - W)) + W + P * 2 + 360, h = Math.max(0, ...def.nodos.map(n => n.y + alto(n)), ...notas.map(n => n.y + n.h)) + P * 2 + 240;
+  const w = Math.max(0, ...def.nodos.map(n => n.x), ...notas.map(n => n.x + n.w - W), ...grupos().map(g => { const m = marco(g); return m ? m.x + m.w - W : 0; })) + W + P * 2 + 360, h = Math.max(0, ...def.nodos.map(n => n.y + alto(n)), ...notas.map(n => n.y + n.h)) + P * 2 + 240;
   esc_.style.width = w + 'px'; esc_.style.height = h + 'px'; esc_.style.transform = `scale(${S.zoom})`;
   esc_.style.marginRight = (w * S.zoom - w) + 'px'; esc_.style.marginBottom = (h * S.zoom - h) + 'px';
   const pct = $('#b-pct'); if (pct) pct.textContent = Math.round(S.zoom * 100) + '%';
   if ($('#b-des')) { $('#b-des').disabled = S.hi <= 0; $('#b-reh').disabled = S.hi >= S.hist.length - 1; }
-  esc_.innerHTML = notas.map(n => `<div class="nota${S.selNota === n.id ? ' sel' : ''}" data-nota="${esc(n.id)}" style="left:${n.x + P}px;top:${n.y + P}px;width:${n.w}px;height:${n.h}px;--n:${esc(n.color || COLORES[0])}">${esc(n.texto) || '<span class="vacio">Doble clic para escribir</span>'}<span class="asa" data-asa="${esc(n.id)}"></span></div>`).join('')
-    + `<svg class="cables" id="cables" aria-hidden="true"></svg>` + def.nodos.map(n => {
+  const gs = grupos(), M = new Map(gs.map(g => [g.id, marco(g)]));
+  esc_.innerHTML = gs.filter(g => !g.plegado && M.get(g.id)).map(g => { const m = M.get(g.id);
+      return `<div class="grupo${S.selGrupo === g.id ? ' sel' : ''}" data-grupo="${esc(g.id)}" style="left:${m.x + P}px;top:${m.y + P}px;width:${m.w}px;height:${m.h}px;--n:${esc(g.color || COLORES[0])}">
+        <header data-grupo-asa="${esc(g.id)}"><b>${esc(g.titulo || 'Grupo')}</b><span>${g.nodos.length} paso${g.nodos.length === 1 ? '' : 's'}</span><button class="round sm" data-ed="g-plegar" data-g="${esc(g.id)}" aria-label="Plegar el grupo" title="Plegar">${icon('menos')}</button></header></div>`; }).join('')
+    + notas.map(n => `<div class="nota${S.selNota === n.id ? ' sel' : ''}" data-nota="${esc(n.id)}" style="left:${n.x + P}px;top:${n.y + P}px;width:${n.w}px;height:${n.h}px;--n:${esc(n.color || COLORES[0])}">${esc(n.texto) || '<span class="vacio">Doble clic para escribir</span>'}<span class="asa" data-asa="${esc(n.id)}"></span></div>`).join('')
+    + `<svg class="cables" id="cables" aria-hidden="true"></svg>` + gs.filter(g => g.plegado && M.get(g.id)).map(g => { const m = M.get(g.id), ns = def.nodos.filter(n => g.nodos.includes(n.id)), llego = c && ns.some(n => ult[n.id]), err = c && ns.some(n => ult[n.id]?.estado === 'error');
+      return `<div role="button" tabindex="0" class="nodo plegado${S.selGrupo === g.id ? ' sel' : ''}${llego ? ' llego' : ''}${c && !llego ? ' no-llego' : ''}" data-grupo="${esc(g.id)}" data-grupo-card="${esc(g.id)}" style="left:${m.x + P}px;top:${m.y + P}px;height:${GH}px;--n:${esc(g.color || COLORES[0])}" aria-label="Grupo ${esc(g.titulo)}, plegado">
+        <span class="tx"><b>${esc(g.titulo || 'Grupo')}</b><small>${ns.length} paso${ns.length === 1 ? '' : 's'} adentro${err ? ' · uno falló' : ''}</small><span class="chips">${ns.slice(0, 7).map(n => teja(n.bloque, true)).join('')}${ns.length > 7 ? `<i>+${ns.length - 7}</i>` : ''}</span></span>
+        <span class="entra"></span><button class="round sm abrir-g" data-ed="g-plegar" data-g="${esc(g.id)}" aria-label="Desplegar el grupo" title="Desplegar">${icon('mas')}</button>${llego ? `<span class="pin" style="--c:${err ? 'var(--deny)' : 'var(--pass)'}"></span>` : ''}</div>`; }).join('')
+    + def.nodos.filter(n => !oculto(n)).map(n => {
     const b = bloque(n.bloque), a = ajustesDe(n), p = ult[n.id], sal = salidasDe(n), H = alto(n);
     let sub; try { sub = SUB[n.bloque]?.(a); } catch { sub = ''; }
     if (!sub || sub === n.nombre) sub = b.titulo === n.nombre ? S.cat.grupos[b.grupo]?.t || '' : b.titulo;
     const est = !c ? '' : p ? `<em style="--c:${p.estado === 'error' ? 'var(--deny)' : p.estado === 'espera' || p.detalle?.fallo ? 'var(--warn)' : 'var(--pass)'}">${p.estado === 'error' ? esc(p.detalle?.error || 'error') : esc(p.detalle?.resumen || hora(p.creado))}</em>` : '';
     const salio = p && p.estado !== 'error' ? p.detalle?.salida || 'sigue' : null;
-    return `<div role="button" tabindex="0" class="nodo${S.sel === n.id ? ' sel' : ''}${S.multi.has(n.id) && S.sel !== n.id ? ' multi' : ''}${c && !p ? ' no-llego' : ''}" data-nodo="${esc(n.id)}" data-cat="${b.categoria}" style="left:${n.x + P}px;top:${n.y + P}px;height:${H}px;--g:${colorDe(n.bloque)}" aria-label="${esc(n.nombre)}" aria-pressed="${S.sel === n.id}">
+    return `<div role="button" tabindex="0" class="nodo${S.sel === n.id ? ' sel' : ''}${S.multi.has(n.id) && S.sel !== n.id ? ' multi' : ''}${c && !p ? ' no-llego' : ''}${p ? ' llego' : ''}${NUE() && n.fijado ? ' fijado' : ''}" data-nodo="${esc(n.id)}" data-cat="${b.categoria}" style="left:${n.x + P}px;top:${n.y + P}px;height:${H}px;--g:${colorDe(n.bloque)}" aria-label="${esc(n.nombre)}" aria-pressed="${S.sel === n.id}">
       <span class="lomo">${glifo(b.icono)}</span><span class="tx"><b>${esc(n.nombre)}</b><small>${esc(sub)}</small>${est}</span>${b.categoria === 'cuando' ? '' : '<span class="entra"></span>'}
-      ${p ? `<span class="pin" style="--c:${p.estado === 'error' ? 'var(--deny)' : p.estado === 'espera' ? 'var(--warn)' : 'var(--pass)'}"></span>` : ''}${n.ajustes?.si_falla && n.ajustes.si_falla !== 'reintentar' ? `<span class="marca-f" title="Si falla, el flujo sigue">${icon('alerta')}</span>` : ''}
+      ${p ? `<span class="pin" style="--c:${p.estado === 'error' ? 'var(--deny)' : p.estado === 'espera' ? 'var(--warn)' : 'var(--pass)'}"></span>` : ''}${NUE() && n.fijado ? `<span class="fij" title="Datos fijados: al probar, este paso no corre y usa lo fijado">${icon('fijar')}Fijado</span>` : ''}${n.ajustes?.si_falla && n.ajustes.si_falla !== 'reintentar' ? `<span class="marca-f" title="Si falla, el flujo sigue">${icon('alerta')}</span>` : ''}
       ${sal.map((s, i) => { const libre = !def.enlaces.some(e => e.de === n.id && (e.salida || 'sigue') === s), et = etiqueta(n, s);
         return `<span class="puerto${libre ? ' libre' : ''}${s === 'error' ? ' falla' : ''}${salio === s ? ' salio' : ''}" data-puerto="${esc(n.id)}|${s}" title="${libre ? 'Tocá para sumar un paso acá, o arrastrá hasta otro paso' : 'Arrastrá para unir con otro paso'}" style="top:${H * (i + 1) / (sal.length + 1) - 10}px">${icon('mas')}${et ? `<i>${esc(et)}</i>` : ''}</span>`; }).join('')}</div>`;
   }).join('');
@@ -143,20 +214,30 @@ const curva = ([x1, y1], [x2, y2], hBajo = 72) => {
 function pintarCables() {
   const def = S.def, svg = $('#cables'); if (!svg) return;
   const c = corridaSel(), ult = {}; c?.pasos.forEach(p => (ult[p.nodo] = p));
-  const pos = Object.fromEntries(def.nodos.map(n => [n.id, n])), out = [], pulsar = S.pulso && !matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const pos = Object.fromEntries(def.nodos.map(n => [n.id, n])), out = [], pulsar = S.pulso && !matchMedia('(prefers-reduced-motion:reduce)').matches, vistos = new Set();
+  // Cuántos datos pasaron por cada cable en la ejecución pintada: las veces que el paso salió por ahí, o las veces que corrió el de destino si es su única entrada.
+  const veces = (id, s) => c ? c.pasos.filter(p => p.nodo === id && p.estado !== 'error' && (s == null || (p.detalle?.salida || 'sigue') === s)).length : 0;
+  const entradas = id => def.enlaces.filter(e => e.a === id && ult[e.de] && ult[e.de].estado !== 'error').length;
   def.enlaces.forEach((e, i) => {
     const n = pos[e.de], m = pos[e.a]; if (!n || !m) return;
-    const s = e.salida || 'sigue', d = curva([n.x + P + W + 10, puertoY(n, s)], [m.x + P - 6, m.y + P + alto(m) / 2], alto(n));
+    const g1 = grupoDe(n.id)?.plegado ? grupoDe(n.id) : null, g2 = grupoDe(m.id)?.plegado ? grupoDe(m.id) : null;
+    if (g1 && g1 === g2) return;
+    const s = e.salida || 'sigue', m1 = g1 && marco(g1), m2 = g2 && marco(g2);
+    const d = curva(g1 ? [m1.x + P + W + 10, m1.y + P + GH / 2] : [n.x + P + W + 10, puertoY(n, s)], g2 ? [m2.x + P - 6, m2.y + P + GH / 2] : [m.x + P - 6, m.y + P + alto(m) / 2], g1 ? GH : alto(n));
+    if (vistos.has(d)) return; vistos.add(d);
     const pasa = ult[n.id] && ult[n.id].estado !== 'error' && (ult[n.id].detalle?.salida || 'sigue') === s && ult[m.id];
-    out.push(`<path class="toque" data-enlace="${i}" d="${d}"/><path class="c${s === 'error' ? ' falla' : ''}${pasa ? ' paso' : ''}${S.selEnlace === i ? ' sel' : ''}" d="${d}"/>${pasa && pulsar ? `<circle class="pulso" r="4"><animateMotion dur="1.1s" repeatCount="2" path="${d}" fill="freeze"/><animate attributeName="opacity" values="1;1;0" dur="2.2s" fill="freeze"/></circle>` : ''}`);
+    const cuenta = NUE() && pasa ? (entradas(m.id) === 1 ? Math.max(veces(m.id), 1) : Math.max(veces(n.id, s), 1)) : 0;
+    out.push(`<path class="toque" data-enlace="${i}" d="${d}"/><path class="c${s === 'error' ? ' falla' : ''}${pasa ? ' paso' : ''}${S.selEnlace === i ? ' sel' : ''}" d="${d}" data-de="${esc(n.id)}" data-a="${esc(m.id)}"${cuenta ? ` data-cuenta="${cuenta}"` : ''}/>${pasa && pulsar ? `<circle class="pulso" r="4"><animateMotion dur="1.1s" repeatCount="2" path="${d}" fill="freeze"/><animate attributeName="opacity" values="1;1;0" dur="2.2s" fill="freeze"/></circle>` : ''}`);
   });
   svg.innerHTML = out.join(''); S.pulso = false;
+  if (NUE() && S.zoom >= 0.5) svg.querySelectorAll('path[data-cuenta]').forEach(x => { const L = x.getTotalLength(), q = x.getPointAtLength(L / 2), k = Number(x.dataset.cuenta), n = k > 99 ? '99+' : String(k), w = Math.max(18, 8 + n.length * 7);
+    x.insertAdjacentHTML('afterend', `<g class="cuenta" data-a="${x.dataset.a}" transform="translate(${q.x - w / 2} ${q.y - 9})"><title>Pasó ${k === 1 ? '1 dato' : k + ' datos'} por acá</title><rect width="${w}" height="18" rx="9"/><text x="${w / 2}" y="12.5">${n}</text></g>`); });
 }
 function pintarMini() {
   const box = $('#mini'), li = $('#lienzo'); if (!box || !li || !S.def.nodos.length) return;
   const ns = S.def.nodos, x0 = 0, y0 = 0, x1 = Math.max(...ns.map(n => n.x + W)) + P * 2, y1 = Math.max(...ns.map(n => n.y + alto(n))) + P * 2;
   const w = Math.max(x1 - x0, li.clientWidth / S.zoom), h = Math.max(y1 - y0, li.clientHeight / S.zoom);
-  box.innerHTML = `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet">${ns.map(n => `<rect class="n" x="${n.x + P}" y="${n.y + P}" width="${W}" height="${alto(n)}" rx="18" style="--g:${colorDe(n.bloque)}"/>`).join('')}
+  box.innerHTML = `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet">${ns.filter(n => !oculto(n)).map(n => `<rect class="n" x="${n.x + P}" y="${n.y + P}" width="${W}" height="${alto(n)}" rx="18" style="--g:${colorDe(n.bloque)}"/>`).join('')}${grupos().filter(g => g.plegado).map(g => { const m = marco(g); return m ? `<rect class="n" x="${m.x + P}" y="${m.y + P}" width="${W}" height="${GH}" rx="18" style="--g:${esc(g.color)}"/>` : ''; }).join('')}
     <rect class="v" x="${li.scrollLeft / S.zoom}" y="${li.scrollTop / S.zoom}" width="${li.clientWidth / S.zoom}" height="${li.clientHeight / S.zoom}" rx="14"/></svg>`;
   box.dataset.w = w; box.dataset.h = h;
 }
@@ -182,7 +263,7 @@ function pintarCorrida() {
   box.innerHTML = `<span class="luz" style="--c:${col}"></span><b>${c.prueba ? 'Prueba' : 'Mensaje'} de ${fecha(c.inicio)}</b><span class="state" style="--c:${col}">${S.siguiendo?.id === c.id && c.estado === 'curso' ? 'Corriendo…' : t}</span>
     <span>${c.pasos.length} paso${c.pasos.length > 1 ? 's' : ''}${c.gasto ? ' · IA ' + usd(c.gasto) : ''}${c.sombra || c.prueba ? ' · no mandó nada' : ''}</span>
     <span class="der"><button class="round sm" data-ed="corr-ir" data-d="1" aria-label="Ejecución anterior" ${i >= cs.length - 1 ? 'disabled' : ''}>${icon('atras')}</button><span>${i + 1} de ${cs.length}</span>
-      <button class="round sm" data-ed="corr-ir" data-d="-1" aria-label="Ejecución siguiente" ${i <= 0 ? 'disabled' : ''}>${icon('sig')}</button><button class="btn chico" data-act="corrida" data-id="${esc(c.id)}">Ver pasos</button>
+      <button class="round sm" data-ed="corr-ir" data-d="-1" aria-label="Ejecución siguiente" ${i <= 0 ? 'disabled' : ''}>${icon('sig')}</button>${NUE() && !matchMedia('(prefers-reduced-motion:reduce)').matches ? `<button class="round sm" data-ed="repetir" aria-label="Repetir la ejecución en el dibujo" title="Repetir: ver de nuevo cómo recorrió el dibujo">${icon('probar')}</button>` : ''}<button class="btn chico" data-act="corrida" data-id="${esc(c.id)}">Ver pasos</button>
       <button class="btn chico" data-ed="corr-quitar" title="Dejar de pintar la ejecución en el dibujo">Ocultar</button></span>`;
 }
 
@@ -197,17 +278,26 @@ function pintarInsp() {
       <div class="campo"><span>Color</span><div class="iconos">${COLORES.map(c => `<label class="ico"><input type="radio" name="ncol" value="${c}" ${(nota.color || COLORES[0]) === c ? 'checked' : ''}><span style="background:color-mix(in srgb,${c} 30%,transparent)"></span></label>`).join('')}</div></div>
       <p class="note">Las notas son para las personas: el motor no las mira. Se mueven arrastrando y cambian de tamaño desde la esquina.</p>
       <button class="btn peligro" data-ed="quitar" style="align-self:start">${icon('x')}Quitar la nota</button>`; return; }
+  const gr = !n && !nota && !en && S.selGrupo && grupos().find(g => g.id === S.selGrupo);
+  box.classList.toggle('on', !!(n || nota || en || gr));
+  if (gr) { const ns = S.def.nodos.filter(x => gr.nodos.includes(x.id));
+    box.innerHTML = `<div class="cab-i"><span class="tag" style="--g:${esc(gr.color || COLORES[0])}">Grupo</span>${cerrar}</div>
+      <input class="nombre" data-grupo-titulo value="${esc(gr.titulo)}" aria-label="Nombre del grupo" maxlength="60">
+      <div class="campo"><span>Color</span><div class="iconos">${COLORES.map(c => `<label class="ico"><input type="radio" name="gcol" value="${c}" ${(gr.color || COLORES[0]) === c ? 'checked' : ''}><span style="background:color-mix(in srgb,${c} 30%,transparent)"></span></label>`).join('')}</div></div>
+      <div class="caja"><h4>${ns.length} paso${ns.length === 1 ? '' : 's'} adentro</h4><div class="chips-g">${ns.map(x => `<span class="chip">${teja(x.bloque, true)}${esc(x.nombre)}</span>`).join('')}</div></div>
+      <p class="note">Plegado, el grupo se ve como una sola tarjeta y sus cables entran y salen de ella. Es solo para ordenar el dibujo: el motor corre igual.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn chico pri" data-ed="g-plegar" data-g="${esc(gr.id)}">${icon(gr.plegado ? 'mas' : 'menos')}${gr.plegado ? 'Desplegar' : 'Plegar'}</button><button class="btn chico" data-ed="g-desarmar">${icon('x')}Desarmar el grupo</button></div>`; return; }
   if (en) { const a = S.def.nodos.find(x => x.id === en.de), b = S.def.nodos.find(x => x.id === en.a), et = etiqueta(a, en.salida || 'sigue');
     box.innerHTML = `<div class="cab-i"><span class="tag">Cable</span>${cerrar}</div><p style="margin:0;font-size:15px">De <b>${esc(a?.nombre)}</b>${et ? ` (por «${esc(et)}»)` : ''} a <b>${esc(b?.nombre)}</b>.</p>
       <button class="btn" data-ed="en-medio">${icon('mas')}Poner un paso en el medio</button><button class="btn peligro" data-ed="quitar" style="align-self:start">${icon('x')}Quitar el cable</button>`; return; }
   if (varios.length > 1) { box.innerHTML = `<div class="cab-i"><span class="tag">${varios.length} pasos elegidos</span>${cerrar}</div>
       <p class="note">Arrastrá uno para moverlos juntos. Con las flechas del teclado se mueven de a poco.</p>
-      <button class="btn" data-ed="duplicar">${icon('copiar')}Duplicar</button><button class="btn peligro" data-ed="quitar" style="align-self:start">${icon('x')}Quitar los ${varios.length}</button>`; return; }
+      ${NUE() ? `<button class="btn pri" data-ed="agrupar" title="Juntarlos en un grupo con nombre (${/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl'} + G)">${icon('marco')}Agrupar</button>` : ''}<button class="btn" data-ed="duplicar">${icon('copiar')}Duplicar</button><button class="btn peligro" data-ed="quitar" style="align-self:start">${icon('x')}Quitar los ${varios.length}</button>`; return; }
   if (!n) { const mac = /Mac|iPhone|iPad/.test(navigator.platform), k = mac ? '⌘' : 'Ctrl';
     box.innerHTML = `<div class="vacia">${icon('dibujo')}<p style="margin:0"><b style="color:var(--fg)">Tocá un paso para ver qué hace y cambiarlo.</b></p>
       <p class="note">Lo que cambies queda en un borrador que se guarda solo. Lo que está funcionando no cambia hasta que toques <b>Publicar</b>.</p>
       <dl class="atajos"><dt><kbd>Tab</kbd></dt><dd>Sumar un paso</dd><dt><kbd>${k}</kbd> <kbd>Z</kbd></dt><dd>Deshacer</dd><dt><kbd>${k}</kbd> <kbd>C</kbd> <kbd>V</kbd></dt><dd>Copiar y pegar pasos</dd><dt><kbd>${k}</kbd> <kbd>D</kbd></dt><dd>Duplicar</dd>
-        <dt><kbd>Mayús</kbd> + clic</dt><dd>Elegir varios</dd><dt><kbd>Supr</kbd></dt><dd>Quitar lo elegido</dd><dt><kbd>${k}</kbd> + rueda</dt><dd>Acercar y alejar</dd><dt><kbd>${k}</kbd> <kbd>K</kbd></dt><dd>Buscar en todo Girvo</dd></dl></div>`; return; }
+        <dt><kbd>Mayús</kbd> + clic</dt><dd>Elegir varios</dd><dt><kbd>Supr</kbd></dt><dd>Quitar lo elegido</dd>${NUE() ? `<dt><kbd>P</kbd></dt><dd>Fijar los datos del paso</dd><dt><kbd>${k}</kbd> <kbd>G</kbd></dt><dd>Agrupar lo elegido</dd>` : ''}<dt><kbd>${k}</kbd> + rueda</dt><dd>Acercar y alejar</dd><dt><kbd>${k}</kbd> <kbd>K</kbd></dt><dd>Buscar en todo Girvo</dd></dl></div>`; return; }
   const b = bloque(n.bloque), a = ajustesDe(n), c = corridaSel(), p = c?.pasos.filter(x => x.nodo === n.id).at(-1), esDisparo = b.categoria === 'cuando';
   const tabs = [['ajustes', 'Ajustes'], !esDisparo && ['falla', 'Si falla'], ['datos', 'Última vez']].filter(Boolean);
   if (!tabs.some(t => t[0] === S.itab)) S.itab = 'ajustes';
@@ -229,6 +319,10 @@ function pintarInsp() {
         ${(p.detalle?.efectos || []).filter(x => x.texto).map(x => `<div class="burbuja">${esc(x.texto)}</div>`).join('')}
         <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">${p.reintentable && p.detalle?.final ? `<button class="btn chico pri" data-act="reintentar" data-id="${p.trabajo}">Reintentar</button>` : ''}<button class="enlace" data-act="datos" data-id="${p.id}">Ver los datos que había</button></div><div id="datos-${p.id}"></div>`
       : `<p class="note">${c ? 'En esta ejecución no llegó hasta acá.' : 'Todavía no corrió.'}</p>`}</div>
+      ${NUE() && !esDisparo ? (n.fijado ? `<div class="caja fijada"><h4>${icon('fijar')}Datos fijados</h4><p class="note">Al probar, este paso <b>no corre</b>: les pasa estos datos a los siguientes${n.fijado.salida !== 'sigue' ? ` y sale por «${esc(etiqueta(n, n.fijado.salida))}»` : ''}. Así probás lo de abajo sin gastar IA ni esperar. Los mensajes de verdad corren normal.</p>
+          <code class="url" style="max-height:110px;overflow:auto">${esc(corto(JSON.stringify(n.fijado.d), 400))}</code>${motorFija() ? '' : '<p class="note">Se empieza a usar cuando el motor del servidor esté actualizado (versión 0.5).</p>'}
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn chico" data-ed="fijar-editar">${icon('editar')}Cambiar los datos</button><button class="btn chico" data-ed="fijar">${icon('x')}Soltar (P)</button></div></div>`
+        : p && p.estado !== 'error' && p.estado !== 'espera' ? `<div class="caja"><h4>Fijar estos datos</h4><p class="note">Congela lo que dio este paso: al probar no vuelve a correr y lo de abajo recibe siempre lo mismo. Ideal para la IA o lo que cuesta plata.</p><button class="btn chico" data-ed="fijar" style="justify-self:start">${icon('fijar')}Fijar (P)</button></div>` : '') : ''}
       ${esDisparo ? '' : `<div class="caja"><h4>Probar desde este paso</h4><p class="note">Corre el flujo desde acá con los datos que tenía la última ejecución (o los que escribas), sin mandar nada. Sirve para ajustar un paso sin repetir todo lo anterior.</p><button class="btn chico" data-ed="probar-desde" style="justify-self:start">${icon('probar')}Probar desde acá</button></div>`}`;
   box.innerHTML = `<div class="cab-i">${teja(n.bloque, true)}<span class="note" style="flex:1;min-width:0">${esc(b.titulo)}</span>${cerrar}</div>
     <input class="nombre" data-nombre value="${esc(n.nombre)}" aria-label="Nombre del paso" maxlength="60">
@@ -294,6 +388,7 @@ function insertarDato(ruta, k) {
 
 // ── Cambiar el dibujo: historia para deshacer y borrador que se guarda solo ──
 function cambios(tipo) {
+  limpiarGrupos();
   const js = JSON.stringify(S.def);
   if (js !== S.hist[S.hi]) {
     if (tipo && tipo === S.histTipo && Date.now() - S.histT < 1500 && S.hi === S.hist.length - 1 && S.hi > 0) S.hist[S.hi] = js;   // lo que se escribe seguido es un solo paso para deshacer
@@ -426,6 +521,8 @@ function resumenCambios() {
   for (const a of S.pub.nodos) if (!S.def.nodos.some(n => n.id === a.id)) L.push(`Quitó «${a.nombre}»`);
   if (!igual(S.def.enlaces, S.pub.enlaces)) L.push('Cambiaron los cables');
   if (!igual(S.def.notas || [], S.pub.notas || [])) L.push('Cambiaron las notas');
+  if (!igual(S.def.grupos || [], S.pub.grupos || [])) L.push('Cambiaron los grupos');
+  for (const n of S.def.nodos) { const a = S.pub.nodos.find(x => x.id === n.id); if (!igual(n.fijado || null, a?.fijado || null)) L.push(n.fijado ? `Fijó datos en «${n.nombre}»` : `Soltó los datos fijados de «${n.nombre}»`); }
   if (movidos) L.push(`Movió ${movidos} paso${movidos > 1 ? 's' : ''} en el dibujo`);
   return L;
 }
@@ -439,6 +536,8 @@ function avisos() {                                                // lo que con
     if (n.bloque === 'flujo.llamar' && !a.flujo) L.push(`«${n.nombre}» no tiene un flujo elegido.`);
     if (n.bloque === 'correo.entra' && !a.usuario) L.push(`«${n.nombre}» no tiene el usuario del correo.`);
     if (n.bloque === 'web.pedido' && !a.url) L.push(`«${n.nombre}» no tiene dirección.`); }
+  const fj = def.nodos.filter(n => n.fijado);
+  if (fj.length) L.push(`${fj.length === 1 ? `«${fj[0].nombre}» tiene` : `${fj.length} pasos tienen`} datos fijados: solo se usan al probar. Los mensajes de verdad corren el paso como siempre.`);
   return L;
 }
 function publicar() {
@@ -562,7 +661,11 @@ document.addEventListener('pointerdown', ev => {
     union = { de, salida, x0: r.left + r.width / 2, y0: r.top + r.height / 2, cx: ev.clientX, cy: ev.clientY, id: ev.pointerId, movio: false, libre: pu.classList.contains('libre') }; ev.preventDefault(); ev.stopPropagation(); return; }
   const as = ev.target.closest('.asa');
   if (as && ev.button === 0) { const n = S.def.notas.find(x => x.id === as.dataset.asa); asa = { n, x0: ev.clientX, y0: ev.clientY, w: n.w, h: n.h, id: ev.pointerId }; as.setPointerCapture?.(ev.pointerId); ev.preventDefault(); return; }
+  const ga = ev.target.closest('[data-grupo-asa],[data-grupo-card]');
+  if (ga && !ev.target.closest('button') && ev.button === 0 && !(ev.pointerType === 'touch' && !S.mover)) { const g = grupos().find(x => x.id === (ga.dataset.grupoAsa || ga.dataset.grupoCard));
+    const ms = S.def.nodos.filter(n => g.nodos.includes(n.id)); arr = { el: ga, grupo: ms, pos: ms.map(m => [m.x, m.y]), x0: ev.clientX, y0: ev.clientY, movio: false, id: ev.pointerId, marco: true }; return; }
   const el = ev.target.closest('.nodo,.nota');
+  if (el?.dataset.grupoCard) return;
   if (el) { if (ev.button > 0 || (ev.pointerType === 'touch' && !S.mover)) return;
     const nota = el.dataset.nota && S.def.notas.find(x => x.id === el.dataset.nota), n = el.dataset.nodo && S.def.nodos.find(x => x.id === el.dataset.nodo);
     const grupo = n && S.multi.has(n.id) ? S.def.nodos.filter(x => S.multi.has(x.id)) : [n || nota];
@@ -591,6 +694,7 @@ document.addEventListener('pointermove', ev => {
   ev.preventDefault();
   arr.grupo.forEach((g, i) => { g.x = Math.max(0, Math.round((arr.pos[i][0] + dx) / 20) * 20); g.y = Math.max(0, Math.round((arr.pos[i][1] + dy) / 20) * 20);
     const el = g.bloque ? $(`[data-nodo="${g.id}"]`) : $(`[data-nota="${g.id}"]`); if (el) { el.style.left = g.x + P + 'px'; el.style.top = g.y + P + 'px'; } });
+  if (grupos().length) { grupos().forEach(g => { const m = marco(g), el = $(`[data-grupo="${CSS.escape(g.id)}"]`); if (m && el) Object.assign(el.style, { left: m.x + P + 'px', top: m.y + P + 'px', width: (g.plegado ? W : m.w) + 'px', height: (g.plegado ? GH : m.h) + 'px' }); }); }
   pintarCables();
 });
 document.addEventListener('pointerup', ev => {
@@ -619,7 +723,9 @@ document.addEventListener('click', async ev => {
   if (t?.dataset.ficha) return insertarDato(t.dataset.ficha, t.dataset.para);
   if (!t && ev.target.closest('#lienzo') && Date.now() - arrastre > 300) {
     if (ev.target.closest('.puerto')) return;
-    const nd = ev.target.closest('.nodo'), nt = ev.target.closest('.nota'), en = ev.target.closest('.toque');
+    const nd = ev.target.closest('.nodo'), nt = ev.target.closest('.nota'), en = ev.target.closest('.toque'), gq = ev.target.closest('[data-grupo]');
+    S.selGrupo = null;
+    if (gq && (!nd || nd.dataset.grupoCard)) { S.selGrupo = gq.dataset.grupo; S.sel = S.selNota = S.selEnlace = null; S.multi = new Set(); pintarLienzo(); return pintarInsp(); }
     if (nd) { const id = nd.dataset.nodo;
       if (ev.shiftKey) { if (S.sel && !S.multi.size) S.multi.add(S.sel); S.multi.has(id) ? S.multi.delete(id) : S.multi.add(id); S.sel = S.multi.size === 1 ? [...S.multi][0] : null; }
       else { S.multi = new Set(); S.sel = S.sel === id && !matchMedia('(max-width:860px)').matches ? null : id; if (S.reales?.nodo !== id) S.llaves = null; }
@@ -631,7 +737,13 @@ document.addEventListener('click', async ev => {
   }
   if (!t) return;
   const a = t.dataset.ed;
-  if (a === 'desel') { S.sel = S.selNota = S.selEnlace = null; S.multi = new Set(); pintarLienzo(); pintarInsp(); }
+  if (a === 'desel') { S.sel = S.selNota = S.selEnlace = S.selGrupo = null; S.multi = new Set(); pintarLienzo(); pintarInsp(); }
+  if (a === 'agrupar') agrupar();
+  if (a === 'g-plegar') { const g = grupos().find(x => x.id === t.dataset.g); if (g) { g.plegado = !g.plegado; if (g.plegado && g.nodos.includes(S.sel)) S.sel = null; S.multi = new Set([...S.multi].filter(id => !g.nodos.includes(id))); cambios(); pintarInsp(); } }
+  if (a === 'g-desarmar') { S.def.grupos = (S.def.grupos || []).filter(g => g.id !== S.selGrupo); S.selGrupo = null; cambios(); pintarInsp(); }
+  if (a === 'fijar') fijar();
+  if (a === 'fijar-editar') editarFijado();
+  if (a === 'repetir') repetir();
   if (a === 'corr-ir') { const cs = corridas(S.f.pasos), i = cs.findIndex(c => c.id === S.corrida) + Number(t.dataset.d); if (cs[i]) { S.corrida = cs[i].id; S.pulso = true; S.reales = null; pintarLienzo(); pintarCorrida(); pintarInsp(); } }
   if (a === 'corr-quitar') { S.sinCorrida = true; pintarLienzo(); pintarCorrida(); pintarInsp(); }
   if (a === 'corr-ver') { S.sinCorrida = false; S.pulso = true; pintarLienzo(); pintarCorrida(); pintarInsp(); }
@@ -668,12 +780,14 @@ document.addEventListener('change', ev => {
   const sel = ev.target.closest('[data-unir]'); if (sel?.value) return unir(S.sel, sel.value, sel.dataset.unir);
   if (ev.target.name === 'sf') { const n = nodoSel(); if (!n) return; n.ajustes = { ...(n.ajustes || {}) }; if (ev.target.value === 'reintentar') delete n.ajustes.si_falla; else n.ajustes.si_falla = ev.target.value;
     if (ev.target.value !== 'error') S.def.enlaces = S.def.enlaces.filter(e => !(e.de === n.id && e.salida === 'error')); cambios(); }
+  if (ev.target.name === 'gcol') { const g = grupos().find(x => x.id === S.selGrupo); if (g) { g.color = ev.target.value; cambios(); } }
   if (ev.target.name === 'ncol') { const nota = (S.def.notas || []).find(x => x.id === S.selNota); if (nota) { nota.color = ev.target.value; cambios(); } }
 });
 // Lo que se escribe en el panel del paso va directo al borrador.
 document.addEventListener('input', ev => {
   if (!S.f) return;
   const el = ev.target;
+  if (el.dataset.grupoTitulo !== undefined) { const g = grupos().find(x => x.id === S.selGrupo); if (g) { g.titulo = el.value.slice(0, 60); cambios('texto'); } return; }
   if (el.dataset.notaTexto !== undefined) { const nota = (S.def.notas || []).find(x => x.id === S.selNota); if (nota) { nota.texto = el.value.slice(0, 2000); cambios('texto'); } return; }
   const n = nodoSel(); if (!n) return;
   if (el.dataset.nombre !== undefined) { n.nombre = el.value.slice(0, 60) || bloque(n.bloque).titulo; return cambios('texto'); }
@@ -689,15 +803,18 @@ document.addEventListener('keydown', ev => {
   if (ev.target.dataset?.lista && (ev.key === 'Enter' || ev.key === ',')) { ev.preventDefault(); const kk = ev.target.dataset.lista, v = ev.target.value.trim(); if (!v) return;
     poner(kk, [...(ajustesDe(nodoSel())[kk] || []), v]); pintarInsp(); return $(`[data-lista="${kk}"]`)?.focus(); }
   if (mod && k === 's') { ev.preventDefault(); if (hayCambios() && !abierta) publicar(); return; }
-  if (ev.key === 'Escape') { if (abierta) document.body.classList.remove('open'); else if (S.llaves) { S.llaves = null; pintarInsp(); } else if (S.sel || S.multi.size || S.selNota || S.selEnlace != null) { S.sel = S.selNota = S.selEnlace = null; S.multi = new Set(); pintarLienzo(); pintarInsp(); } return; }
+  if (ev.key === 'Escape') { if (abierta) document.body.classList.remove('open'); else if (S.llaves) { S.llaves = null; pintarInsp(); } else if (S.sel || S.multi.size || S.selNota || S.selEnlace != null || S.selGrupo) { S.sel = S.selNota = S.selEnlace = S.selGrupo = null; S.multi = new Set(); pintarLienzo(); pintarInsp(); } return; }
   if (abierta || escribiendo(ev)) return;
   if (mod && k === 'z') { ev.preventDefault(); return historia(ev.shiftKey ? 1 : -1); }
   if (mod && k === 'y') { ev.preventDefault(); return historia(1); }
   if (mod && k === 'c') { if (copiar()) ev.preventDefault(); return; }
   if (mod && k === 'v') { if (S.porta) { ev.preventDefault(); pegar(); } return; }
   if (mod && k === 'd') { ev.preventDefault(); if (copiar()) pegar(); return; }
+  if (mod && k === 'g' && NUE()) { ev.preventDefault(); return agrupar(); }
   if (mod && k === 'a') { ev.preventDefault(); S.multi = new Set(S.def.nodos.map(n => n.id)); S.sel = null; pintarLienzo(); return pintarInsp(); }
   if (mod) return;
+  if (k === 'p' && NUE() && nodoSel()) { ev.preventDefault(); return fijar(); }
+  if ((ev.key === 'Delete' || ev.key === 'Backspace') && S.selGrupo && !S.sel) { ev.preventDefault(); S.def.grupos = (S.def.grupos || []).filter(g => g.id !== S.selGrupo); S.selGrupo = null; cambios(); return pintarInsp(); }
   if (ev.key === 'Delete' || ev.key === 'Backspace') { ev.preventDefault(); return quitar(); }
   if (ev.key === 'Tab' && (document.activeElement === document.body || ev.target.closest?.('#lienzo'))) { ev.preventDefault(); S.enMedio = null; return paleta(); }
   if (ev.key === 'Enter' || ev.key === ' ') { const nd = ev.target.closest?.('.nodo'); if (nd) { ev.preventDefault(); S.sel = nd.dataset.nodo; S.multi = new Set(); pintarLienzo(); pintarInsp(); } return; }

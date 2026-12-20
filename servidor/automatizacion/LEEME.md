@@ -1,4 +1,4 @@
-# Girvo · el motor (0.4)
+# Girvo · el motor (0.5)
 
 Flujos y agentes de Unity Tech: el reemplazo de n8n. Node 22, sin dependencias. La página está en `girvo/` (la app: unitytech.uy/girvo/app/, su HTML en `girvo/app/index.html`; en unitytech.uy/girvo/ está la web pública, que arma `servidor/web/girvo-v1/`) y
 todo se guarda en la base propia (tablas `auto_*`). Multiempresa: cada flujo, agente y clave es de una empresa.
@@ -98,6 +98,11 @@ Decisión de Christian: un buzón común en la base y Girvo como cartero que lle
   avisar a la guardia cuando se abrió el ticket). Solo de esa empresa; nadie lo dispara desde afuera (la dirección del flujo da 404).
 - Pruebas: `prueba/sincro.test.mjs` (sin base) y `bash servidor/pruebas/sincro/probar-sql.sh` (las recetas en un Postgres de verdad, y este
   cartero contra esa base).
+
+## Datos fijados (19/12, motor 0.5)
+En el editor (con «Probar lo nuevo») se fija lo que devolvió un paso (tecla P). El dibujo guarda `fijado: { d, salida, resumen }` en ese paso.
+En una **prueba**, el motor no corre ese paso: suma `d` a los datos y sale por `salida` (`correrPaso` en `motor.mjs`, para la cola y para «en línea»). En un mensaje de verdad se ignora siempre. Prueba: «datos fijados» en `prueba/nuevo.test.mjs`.
+Los grupos del editor (`grupos` en el dibujo) son solo para ordenar: el motor no los mira.
 
 ## Lo que todavía no hace
 
