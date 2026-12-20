@@ -12,7 +12,7 @@ const Nuevo = (() => {
     on = localStorage.getItem('girvo.nuevo') === '1';
   } catch { /* sin permiso: queda apagado */ }
 
-  // Dibujos en pixeles de lo nuevo (misma grilla de 12 y mismo relieve que los del riel).
+  // Dibujos de lo nuevo (misma grilla de 12 que los del riel; app.js los muestra en pixel suave).
   Object.assign(PIX, {
     tablero: ['............', '.........##.', '.........##.', '.....##..##.', '.....##..##.', '.##..##..##.', '.##..##..##.', '.##..##..##.', '.##..##..##.', '............', '############'],
     caja: ['.....##.....', '...######...', '.##########.', '############', '#####..#####', '###.####.###', '####.##.####', '#####..#####', '.####..####.', '...##..##...', '.....##.....'],

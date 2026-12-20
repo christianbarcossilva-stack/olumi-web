@@ -14,9 +14,9 @@ const I = { cerrar: '<path d="M18 6 6 18M6 6l12 12"/>', recargar: '<path d="M20 
   ajustes: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>', idea: '<path d="M9 18h6M10 21h4M8.5 14.5a6 6 0 1 1 7 0c-.6.5-1 1.2-1 2H9.5c0-.8-.4-1.5-1-2z"/>',
   agente: '<rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4M9 13v1.5M15 13v1.5M3 13v2M21 13v2"/>' };
 const icon = (n, p = I) => `<svg viewBox="0 0 24 24" aria-hidden="true">${p[n] || ''}</svg>`;
-// Los dibujos del riel: en pixeles sobre una grilla de 12, de la misma familia que el sol y la luna del interruptor de día y noche (/tema.js).
-// Para el relieve, cada dibujo se arma en capas: dos cantos (el dibujo corrido medio y un cuadrito hacia abajo, cada vez más oscuros),
-// la cara, una franja de luz en cada borde de arriba y una de sombra en cada borde de abajo. La tecla donde va apoyado suma el resto.
+// Los dibujos: cada uno es una grilla de 12 cuadritos, de la misma familia que el sol y la luna del interruptor de día y noche (/tema.js).
+// Se muestran en «pixel suave» (elegido por Christian el 20/12): el escalón del pixel con las puntas redondeadas y sin bordes duros, así
+// se ven bien a cualquier tamaño. El relieve va en capas: el canto (el dibujo corrido hacia abajo, más oscuro), una luz arriba y la cara.
 const PIX = {
   inicio: ['.....##.....', '....####....', '...######...', '..########..', '.##########.', '############', '..########..', '..###..###..', '..###..###..', '..###..###..', '..###..###..'],
   flujos: ['.........###', '.....#######', '.....#...###', '.....#......', '###..#......', '######......', '###..#......', '.....#......', '.....#...###', '.....#######', '.........###'],
@@ -57,12 +57,6 @@ const PIX = {
   llamada:  ['.......#####', '.......#####', '...#...##.##', '...##..##.##', '#######.#.##', '#######.#.##', '...##..##.##', '...#...##.##', '.......#####', '.......#####', '............'],
   nota:     ['##########..', '##########..', '##.......##.', '##########..', '##.....###..', '##########..', '##########..', '##....######', '#######..##.', '#######.##..', '#######.#...']
 };
-// Estilo de los dibujos. El oficial es en pixeles. Con «Probar lo nuevo» hay dos más para comparar (20/12, «mejorar la calidad para que quede
-// más integrado»): «liso» (las mismas siluetas con bordes lisos, diagonales rectas y puntas redondeadas) y «suave» (el pixel con las puntas
-// redondeadas). Se elige con clic derecho sobre la barra o desde el buscador («símbolos»). Cuando se elija el oficial, queda uno y el resto se borra.
-const Simbolos = { ESTILOS: [['liso', 'Símbolos lisos'], ['suave', 'Símbolos de pixel suave'], ['pixel', 'Símbolos en pixeles (el oficial)']],
-  estilo() { if (!(typeof Nuevo === 'object' && Nuevo.on)) return 'pixel'; let e = null; try { e = localStorage.getItem('girvo.simbolos'); } catch { /* sin permiso */ } return this.ESTILOS.some(x => x[0] === e) ? e : 'liso'; },
-  poner(e) { try { localStorage.setItem('girvo.simbolos', e); } catch { /* sin permiso */ } location.reload(); } };
 // El contorno de un dibujo: recorre los bordes de la grilla dejando lo lleno a la derecha; donde dos cuadritos se tocan por la punta dobla
 // a la izquierda, así quedan unidos. Devuelve cada vuelta como una lista de esquinas.
 function contornos(g) {
@@ -82,30 +76,19 @@ function contornos(g) {
     L.push(P); }
   return L;
 }
-// De las esquinas al trazo. «liso»: los escalones (tramos de hasta 2 cuadritos entre un giro y el contrario) se cortan por su mitad y se unen
-// derecho, así una escalera queda como una diagonal; el resto de las puntas se redondea medio cuadrito. «suave»: todas las puntas, un tercio.
-function trazo(g, modo) {
+// De las esquinas al trazo: cada punta se redondea un tercio de cuadrito (o la mitad del tramo, si es más corto).
+function trazo(g) {
   const f = v => +v.toFixed(2); let d = '';
   for (const P of contornos(g)) { const n = P.length, at = i => P[(i + n) % n];
-    const len = P.map((p, i) => Math.abs(at(i + 1)[0] - p[0]) + Math.abs(at(i + 1)[1] - p[1]));
-    const giro = P.map((p, i) => { const a = at(i - 1), b = at(i + 1); return Math.sign((p[0] - a[0]) * (b[1] - p[1]) - (p[1] - a[1]) * (b[0] - p[0])); });
-    const esc = len.map((l, i) => modo === 'liso' && giro[i] !== giro[(i + 1) % n] && l <= 2);
-    const corte = len.map((l, i) => esc[i] ? l / 2 : Math.min(modo === 'liso' ? .5 : .3, l / 2));
+    const len = P.map((p, i) => Math.abs(at(i + 1)[0] - p[0]) + Math.abs(at(i + 1)[1] - p[1])), corte = len.map(l => Math.min(.3, l / 2));
     for (let i = 0; i < n; i++) { const p = P[i], a = at(i - 1), b = at(i + 1), j = (i - 1 + n) % n;
-      const A = [p[0] + (a[0] - p[0]) / len[j] * corte[j], p[1] + (a[1] - p[1]) / len[j] * corte[j]], B = [p[0] + (b[0] - p[0]) / len[i] * corte[i], p[1] + (b[1] - p[1]) / len[i] * corte[i]];
-      d += (i ? 'L' : 'M') + f(A[0]) + ' ' + f(A[1]) + (esc[j] && esc[i] ? 'L' : 'Q' + f(p[0]) + ' ' + f(p[1]) + ' ') + f(B[0]) + ' ' + f(B[1]); }
+      d += (i ? 'L' : 'M') + f(p[0] + (a[0] - p[0]) / len[j] * corte[j]) + ' ' + f(p[1] + (a[1] - p[1]) / len[j] * corte[j])
+        + 'Q' + f(p[0]) + ' ' + f(p[1]) + ' ' + f(p[0] + (b[0] - p[0]) / len[i] * corte[i]) + ' ' + f(p[1] + (b[1] - p[1]) / len[i] * corte[i]); }
     d += 'Z'; }
   return d;
 }
-const pix = n => pix[n] ||= (() => {
-  const g = PIX[n], estilo = Simbolos.estilo();
-  // Liso o suave: el trazo, en capas — el canto (el dibujo corrido hacia abajo, más oscuro), una luz arriba y la cara un poco más abajo.
-  if (estilo !== 'pixel') { const d = trazo(g, estilo);
-    return `<svg class="pix" viewBox="0 0 12 12" aria-hidden="true"><path class="canto2" d="${d}" transform="translate(0 1.25)"/><path class="canto" d="${d}" transform="translate(0 1)"/><path class="canto" d="${d}" transform="translate(0 .7)"/><path class="luz" d="${d}"/><path class="cara" d="${d}" transform="translate(0 .35)"/></svg>`; }
-  const hay = (x, y) => g[y]?.[x] === '#', tiras = (y, si, dy, h) => { let d = ''; for (let x = 0; x < 12; x++) if (si(x)) { let w = 1; while (x + w < 12 && si(x + w)) w++; d += `M${x} ${y + dy}h${w}v${h}h-${w}z`; x += w - 1; } return d; };
-  let cara = '', luz = '', sombra = '';
-  g.forEach((r, y) => { cara += tiras(y, x => hay(x, y), 0, 1); luz += tiras(y, x => hay(x, y) && !hay(x, y - 1), 0, .5); sombra += tiras(y, x => hay(x, y) && !hay(x, y + 1), .5, .5); });
-  return `<svg class="pix" viewBox="0 0 12 12" aria-hidden="true" shape-rendering="crispEdges"><path class="canto2" d="${cara}" transform="translate(0 1)"/><path class="canto" d="${cara}" transform="translate(0 .5)"/><path class="cara" d="${cara}"/><path class="luz" d="${luz}"/><path class="sombra" d="${sombra}"/></svg>`; })();
+const pix = n => pix[n] ||= (() => { const d = trazo(PIX[n]);
+  return `<svg class="pix" viewBox="0 0 12 12" aria-hidden="true"><path class="canto2" d="${d}" transform="translate(0 1.25)"/><path class="canto" d="${d}" transform="translate(0 1)"/><path class="canto" d="${d}" transform="translate(0 .7)"/><path class="luz" d="${d}"/><path class="cara" d="${d}" transform="translate(0 .35)"/></svg>`; })();
 // La tecla: el dibujo apoyado en una pieza con relieve. --c es su color de noche y --cd el de día; sin color queda gris (Más, Salir).
 // El símbolo de un bloque: en pixeles si tiene dibujo; si no (un ícono nuevo del catálogo), el de línea.
 const glifo = n => PIX[n] ? pix(n) : icon(n, S.cat.iconos);
@@ -233,8 +216,7 @@ const Barra = (() => {
     const r = $('#riel');
     r.addEventListener('dragstart', e => e.preventDefault());
     r.addEventListener('contextmenu', e => { if (telefono()) return; e.preventDefault();
-      menu(e.target.closest('a,button') || r.querySelector('.marca-a'), [...LUGARES.map(([p, n]) => ({ t: 'Barra ' + n, icono: p === lugar ? 'ok' : 'nada', f: () => poner(p, true) })),
-        ...(typeof Nuevo === 'object' && Nuevo.on ? ['-', ...Simbolos.ESTILOS.map(([e, n]) => ({ t: n, icono: e === Simbolos.estilo() ? 'ok' : 'nada', f: () => Simbolos.poner(e) }))] : [])]); });
+      menu(e.target.closest('a,button') || r.querySelector('.marca-a'), LUGARES.map(([p, n]) => ({ t: 'Barra ' + n, icono: p === lugar ? 'ok' : 'nada', f: () => poner(p, true) }))); });
     r.addEventListener('pointerdown', e => {
       if (e.button !== 0 || telefono() || e.target.closest('ut-tema')) return;
       const x0 = e.clientX, y0 = e.clientY; let fantasma = null;
@@ -521,8 +503,7 @@ const Cmd = (() => {
     { t: 'Nuevo flujo', ic: 'mas', s: 'Acción', f: () => { location.hash = 'flujos'; setTimeout(() => flujoNuevo(), 60); } }, { t: 'Nuevo agente', ic: 'mas', s: 'Acción', f: () => (location.hash = 'agente=nuevo') },
     ...(S.d?.flujos || []).filter(f => !f.archivado).map(f => ({ t: f.nombre, tecla: teja(disparoDe(f.bloques), true), s: 'Flujo · ' + f.empresa, f: () => (location.hash = 'flujo=' + f.id) })),
     ...(S.d?.agentes || []).map(a => ({ t: a.nombre, tecla: `<span class="teja ch" style="--g:#A78BFA">${glifo('agente')}</span>`, s: 'Agente · ' + a.empresa, f: () => (location.hash = 'agente=' + a.id) })),
-    ...(matchMedia('(max-width:860px)').matches ? [] : Barra.LUGARES.filter(([p]) => p !== Barra.lugar()).map(([p, nombre]) => ({ t: 'Poner la barra ' + nombre, ic: 'sig', s: 'Barra', f: () => Barra.poner(p, true) }))),
-    ...(typeof Nuevo === 'object' && Nuevo.on ? Simbolos.ESTILOS.filter(([e]) => e !== Simbolos.estilo()).map(([e, n]) => ({ t: n, ic: 'sig', s: 'Símbolos', f: () => Simbolos.poner(e) })) : [])];
+    ...(matchMedia('(max-width:860px)').matches ? [] : Barra.LUGARES.filter(([p]) => p !== Barra.lugar()).map(([p, nombre]) => ({ t: 'Poner la barra ' + nombre, ic: 'sig', s: 'Barra', f: () => Barra.poner(p, true) })))];
   function pintar() { const q = sinTildes($('#cmd-q').value); L = cosas().filter(x => { const h = sinTildes(x.t + ' ' + x.s); return q.split(/\s+/).every(w => h.includes(w)); }).slice(0, 40); i = Math.min(i, Math.max(0, L.length - 1));
     $('#cmd-l').innerHTML = L.map((x, k) => `<li role="option" data-k="${k}" aria-selected="${k === i}">${x.tecla || icon(x.ic)}<span>${esc(x.t)}</span><small>${esc(x.s)}</small></li>`).join('') || '<li class="vacio">Nada con ese nombre</li>';
     $('#cmd-l [aria-selected=true]')?.scrollIntoView({ block: 'nearest' }); }

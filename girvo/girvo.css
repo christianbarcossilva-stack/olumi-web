@@ -45,7 +45,6 @@ a{color:var(--acc-ink)}
 .tecla .pix{filter:drop-shadow(0 1.5px 1px rgb(0 0 0/var(--tk-pso,.5)))}
 .pix .cara{fill:var(--k)}
 .pix .luz{fill:color-mix(in srgb,var(--k) 52%,#fff)}
-.pix .sombra{fill:color-mix(in srgb,var(--k) 78%,#000)}
 .pix .canto{fill:color-mix(in srgb,var(--k) 62%,var(--tk-cz))}
 .pix .canto2{fill:color-mix(in srgb,var(--k) var(--tk-c),var(--tk-cz))}
 @media (hover:hover){:is(a,button):hover>.tecla{scale:1.06}}
