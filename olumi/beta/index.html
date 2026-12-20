@@ -15940,6 +15940,221 @@ document.head.insertAdjacentHTML('beforeend',`<style id="eq164">/* 1.64 · equip
 </style>`);
 window.__eq164={eqHist,eqRep,eqState,eqProx,eqFreq,ondiPlan,ondiTraer,ondiCarga,OND,eqOfrecibles,eqOfrecer,jEqHtml,infRepite};   // para las pruebas
 /* === fin 1.64 === */
+/* === jornada 1.67 === */
+/* Jornada del técnico (Christian 20/12: «arranca con todo si»). Hasta hoy el técnico no fichaba: las horas salían de las visitas.
+   «Empezar mi día» guarda la hora real (y la ubicación, solo si la empresa lo prende en Ajustes → Jornada: dato personal, Ley 18.331),
+   muestra el resumen del día y, si la empresa la usa, la revisión del vehículo (lo que no se tilda le llega al encargado como falla).
+   «Terminar mi día» muestra lo que quedó abierto y el parte (jornada, en obra, viaje, extra según su jornada, visitas, materiales).
+   Si se olvidó de cerrar, a la mañana siguiente se le pide la hora (no se inventa). Corregir una hora pide el motivo y queda anotado.
+   Dos versiones para comparar en la beta (Ajustes → Apariencia, en este dispositivo): A «En Mi día» (tarjeta arriba de «¿En qué estás?»)
+   y B «Pantalla de arranque» (pantalla propia al abrir la app; el cierre, con su pantalla de resumen).
+   Datos: colección `jornadas`, un doc por técnico y día, id `${tec}_${AAAA-MM-DD}`:
+   {tec, fecha, inicio:ms|null, fin:ms|null, geoIni:{lat,lng,acc}|null, veh:{hecha, fallas:[texto], nota, fotos:[ids]}|null, cambios:[{campo,antes,despues,por,at,motivo}], origen:'app'}.
+   jornadaDe(userId, fecha) la lee (el tablero del encargado la usa). Sin señal se guarda en el equipo y sube sola, como todo. */
+COLS.push('jornadas');D.jornadas={};
+Object.assign(ICN,{sol:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/>'});
+const JRN={a:'',chk:[],nota:'',fotos:[],pant:''},JRN_DEF=['Combustible','Herramientas','Escalera','Elementos de seguridad','Limpieza'];
+const jrnCfg=()=>{const c=CFG.jornadaCfg||{};return{geo:!!c.geo,veh:!!c.veh,vehLista:Array.isArray(c.vehLista)&&c.vehLista.length?c.vehLista:JRN_DEF}};
+const jrnId=(u,f)=>u+'_'+f;
+function jornadaDe(u,f){return(D.jornadas||{})[jrnId(u,f||today())]||null}
+window.jornadaDe=jornadaDe;
+const jrnOn=()=>true;   // llave: servidor/olumi_pase.py la apaga en la app de los clientes hasta que Christian elija la versión y se aplique jornadas-1.67.sql
+const JRN_VER='a';      // la versión que va a la app (la elige Christian); en la beta cada dispositivo prueba la que quiera en Ajustes → Apariencia
+const jrnV=()=>{const v=BETA&&lsGet('olumi.jrnV');return v==='a'||v==='b'?v:JRN_VER};
+const jrnHM=ms=>ms?ofiHM(ms):'--:--',jrnD=h=>{const m=Math.max(1,Math.round(h*60));return m<60?m+' min':fmtH(m/60)};
+const jrnMias=(u,f)=>arr('trabajos').filter(j=>j.fecha===f&&(j.tecnicos||[]).includes(u)).sort((a,b)=>(a.hora||'').localeCompare(b.hora||''));
+const jrnAplica=()=>jrnOn()&&!!ME&&!PORTAL()&&!['pendiente','viewer'].includes(ROLE)&&(isTec()||!!jornadaDe(ME)||jrnMias(ME,today()).length>0);
+const jrnPuede=u=>(u===ME||isLead()||isRRHH())&&!(readonly&&!isTec());
+function jrnAyer(){const l=arr('jornadas').filter(j=>j.tec===ME&&j.fecha<today()).sort((a,b)=>b.fecha.localeCompare(a.fecha))[0];return l&&l.inicio&&!l.fin&&l.fecha>=addDays(today(),-7)?l:null}
+function jrnHoras(u,f){const j=jornadaDe(u,f),jobs=jrnMias(u,f);let obra=0,viaje=0;
+  jobs.forEach(x=>{const a=hm(x.llegada),b=hm(x.salida);if(a!=null&&b!=null){let h=b-a;if(h<0)h+=24;if(h<=16)obra+=h}viaje+=jobViaje(x)});
+  const jor=j&&j.inicio?((j.fin||(f===today()?Date.now():0))-j.inicio)/36e5:null,base=n0(tecFicha(u).jornada)||8,dom=new Date(f+'T12:00').getDay()===0;
+  return{j,jobs,obra,viaje,base,jor:jor>0?jor:null,extra:jor>0?(dom?jor:Math.max(0,jor-base)):0,cerr:jobs.filter(x=>x.estado==='terminado').length}}
+async function jrnPut(j){const id=jrnId(j.tec,j.fecha);try{await put('jornadas',id,j)}catch(x){if(!(x&&x.code==='loading'))handleErr(x);return false}
+  (D.jornadas=D.jornadas||{})[id]=j;arrDirty();sr();return true}
+/* lo que se ve */
+const jrnOpen=j=>(repTec()?'rep':'trab')+':'+j.id;
+function jrnResumen(){const f=today(),jobs=jrnMias(ME,f),pend=jobs.filter(j=>j.estado!=='terminado'),p=pend[0],c=p&&D.clientes[p.clienteId];
+  const urg=arr('tickets').filter(t=>tkOpen(t)&&tkPrio(t)<=2&&(t.responsable===ME||jobs.some(j=>j.ticketId===t.id)));
+  const late=arr('trabajos').filter(j=>j.fecha&&j.fecha<f&&j.estado!=='terminado'&&(j.tecnicos||[]).includes(ME));
+  const v=has('inventario')&&tecVan(ME),m=v&&stockMap(),mat=v?Object.keys(m).filter(id=>D.productos[id]&&stockOf(m,id,v.id)>0):[];
+  const it=(at,ico,n,t,s,cl='')=>`<button type="button" class="jrn-k${cl}${n?'':' cero'}" ${at}>${ic(ico)}<span><b>${n}</b><small>${t}</small>${s?`<em>${s}</em>`:''}</span></button>`;
+  return`<div class="jrn-r">${it(p?`data-open="${jrnOpen(p)}"`:'data-act="mdt:dia"','calendario',pend.length,pend.length===1?'visita':'visitas',p?`Primera ${esc(p.hora||'sin hora')} · ${esc([jCli(p)||p.titulo,p.obra||c?.direccion].filter(Boolean).join(' · '))}`:'Sin visitas para hoy')}
+    ${it('data-act="mdt:tk"','alerta',urg.length,urg.length===1?'urgencia':'urgencias',urg.slice(0,2).map(t=>esc(t.titulo||t.numero||'')).join(' · '),urg.length?' bad':'')}
+    ${it(late[0]?`data-open="${jrnOpen(late[0])}"`:'data-act="mdt:dia"','reloj',late.length,'sin terminar',late.length?'De días anteriores':'',late.length?' warn':'')}
+    ${v?it('data-act="mdt:veh"','caja',mat.length,mat.length===1?'material':'materiales',mat.length?mat.slice(0,3).map(id=>esc(D.productos[id].nombre)).join(' · ')+(mat.length>3?` y ${mat.length-3} más`:''):'La camioneta va vacía'):''}</div>`}
+function jrnVehHtml(){const c=jrnCfg();if(!c.veh)return'';const v=vehOf(ME);
+  return`<section class="jrn-veh"><h3 class="jrn-st">${ic('camioneta','in')}Revisión del vehículo${v?` <span class="muted">· ${esc(vehTxt(v))}</span>`:''}</h3>
+    <p class="hint">Tildá lo que está bien. Lo que quede sin tildar le llega al encargado como falla.</p>
+    <div class="jrn-chk">${c.vehLista.map((t,i)=>`<label><input type="checkbox" data-jrnchk="${i}"${JRN.chk[i]?' checked':''}><span>${esc(t)}</span></label>`).join('')}</div>
+    <div class="jrn-fa"><textarea id="jrnNota" rows="2" placeholder="Si algo falla, contá qué pasa">${esc(JRN.nota)}</textarea>
+    <div class="jrn-ft">${JRN.fotos.map((f,i)=>`<span><img src="${esc(blobUrl(f.id))}" alt="Foto ${i+1}"><button type="button" class="icb" data-jrn="fotox:${i}" aria-label="Quitar la foto">${ic('x')}</button></span>`).join('')}<label class="btn">${ic('foto','in')}Foto<input type="file" accept="image/*" capture="environment" data-jrnfoto hidden></label></div></div></section>`}
+function jrnAyerHtml(){const y=jrnAyer();if(!y||!jrnPuede(ME))return'';
+  return`<div class="jrn-ayer">${ic('alerta')}<span><b>Te faltó cerrar el día <span>${fdate(y.fecha)}</span></b><small>Empezaste a las ${jrnHM(y.inicio)}. ¿A qué hora terminaste?</small></span><input type="time" id="jrnAyerH" aria-label="Hora en que terminaste"><button type="button" class="btn" data-jrn="ayer">Guardar</button></div>`}
+const jrnHola=big=>`<div class="jrn-h${big?' big':''}"><span class="jrn-ico">${ic('sol')}</span><div><h2 id="jrnT">Buen día, ${esc(myFirst())}</h2><p>${fdateL(today())}</p></div></div>`;
+const jrnGo=`<button type="button" class="btn pri jrn-go" data-jrn="empezar">${ic('reloj','in')}Empezar mi día</button>`;
+function jrnParteHtml(x){const mat=x.jobs.map(j=>String(j.materiales||'').trim()).filter(Boolean),t=(n,v,s)=>`<div><span>${n}</span><b>${v}</b>${s?`<small>${s}</small>`:''}</div>`;
+  return`<div class="jrn-p">${t('Jornada',x.jor?jrnD(x.jor):'—',x.j&&x.j.inicio?jrnHM(x.j.inicio)+' – '+(x.j.fin?jrnHM(x.j.fin):'ahora'):'')}${t('En obra',x.obra?jrnD(x.obra):'—')}${t('Viaje',x.viaje?jrnD(x.viaje):'—')}${t('Extra',x.extra?jrnD(x.extra):'—',`Tu jornada: ${fmtH(x.base)}`)}${t('Visitas cerradas',`${x.cerr} de ${x.jobs.length}`)}</div>
+    ${mat.length?`<p class="jrn-mat"><span>Materiales</span>${esc(mat.join(' · ').slice(0,400))}</p>`:''}`}
+function jrnCierreHtml(j){const x=jrnHoras(ME,j.fecha),fal=(j.veh&&j.veh.fallas)||[];
+  const fila=(o,i,t,s)=>`<button type="button" class="jrn-ab" data-open="${o}">${ic(i)}<span><b>${esc(t)}</b><small>${s}</small></span></button>`;
+  const ab=[...x.jobs.filter(v=>v.estado!=='terminado').map(v=>fila(jrnOpen(v),'herramienta',jCli(v)||v.titulo||'Visita',v.estado==='en_curso'?'En curso: terminala o dejala anotada':'Sin empezar')),
+    ...x.jobs.filter(v=>v.estado==='terminado'&&!(v.firma&&v.firma.id)).map(v=>fila(jrnOpen(v),'firma',jCli(v)||v.titulo||'Visita','Falta la firma del cliente')),
+    ...obsMias().map(o=>fila('obs:'+o.id,'alerta',obsTit(o),esc(cliName(o.clienteId)||'Observación para resolver')))];
+  return`<div class="jrn-h"><span class="jrn-ico">${ic('reloj')}</span><div><h2 id="jrnT">Terminar mi día</h2><p>Empezaste a las ${jrnHM(j.inicio)} · llevás ${jrnD(x.jor||0)}</p></div></div>
+    ${ab.length?`<h3 class="jrn-st">Quedó abierto <span class="num">${ab.length}</span></h3><div class="jrn-abl">${ab.join('')}</div>`:`<p class="jrn-ok">${ic('check','in')}No queda nada abierto.</p>`}
+    ${fal.length?`<p class="jrn-ok warn">${ic('camioneta','in')}Vehículo: ${esc(fal.join(', '))}</p>`:''}<h3 class="jrn-st">Tu parte de hoy</h3>${jrnParteHtml(x)}`}
+/* A · tarjeta arriba de «¿En qué estás?» */
+function jrnAHtml(){const j=jornadaDe(ME);
+  if(!j||!j.inicio)return`<section class="jrn" aria-labelledby="jrnT">${jrnAyerHtml()}${jrnHola()}${jrnResumen()}${jrnVehHtml()}<div class="jrn-act">${jrnGo}</div></section>`;
+  if(!j.fin&&JRN.a==='cierre')return`<section class="jrn" aria-labelledby="jrnT">${jrnCierreHtml(j)}<div class="jrn-act"><button type="button" class="btn" data-jrn="nocierra">Todavía no</button><button type="button" class="btn pri jrn-go" data-jrn="terminar">Terminar mi día</button></div></section>`;
+  const x=jrnHoras(ME,j.fecha),ed=jrnPuede(ME)?'button type="button" class="jrn-hr" data-jrn="editar" aria-label="Corregir el horario"':'b class="jrn-hr"',ce=ed.split(' ')[0];
+  return jrnAyerHtml()+(j.fin?`<section class="jrn jrn-min fin">${ic('check')}<span>Día cerrado <${ed}>${jrnHM(j.inicio)} – ${jrnHM(j.fin)}</${ce}><small> · ${jrnD(x.jor||0)} de jornada${x.extra?` · ${jrnD(x.extra)} extra`:''}</small></span></section>`
+    :`<section class="jrn jrn-min">${ic('reloj')}<span>Empezaste a las <${ed}>${jrnHM(j.inicio)}</${ce}><small> · ${jrnD(x.jor||0)} de jornada</small></span><button type="button" class="btn" data-jrn="cierre">Terminar mi día</button></section>`)}
+/* B · pantalla de arranque y de cierre */
+function jrnPant(k){JRN.pant=k;let w=document.getElementById('jrnPant');
+  if(!k){if(w)w.remove();if(!SH)document.body.style.overflow='';return}
+  if(!w){w=document.createElement('div');w.id='jrnPant';w.className='sigwrap po-dlg jrn-w';document.body.append(w)}
+  const j=jornadaDe(ME),x=j&&j.fin&&jrnHoras(ME,j.fecha);
+  const vs=jrnMias(ME,today()).filter(v=>v.estado!=='terminado').slice(0,6);
+  const b=k==='ini'?`${jrnAyerHtml()}${jrnHola(1)}${jrnResumen()}${vs.length?`<h3 class="jrn-st">Tu día</h3><ol class="jrn-vl">${vs.map(v=>`<li><button type="button" data-open="${jrnOpen(v)}"><time>${esc(v.hora||'--:--')}</time><span><b>${esc(jCli(v)||v.titulo||'Visita')}</b><small>${esc([v.titulo,v.obra||D.clientes[v.clienteId]?.direccion].filter(Boolean).join(' · '))}</small></span></button></li>`).join('')}</ol>`:''}${jrnVehHtml()}<div class="jrn-act"><button type="button" class="btn" data-jrn="saltar">Ahora no</button>${jrnGo}</div>`
+    :x?`<div class="jrn-h big"><span class="jrn-ico ok">${ic('check')}</span><div><h2 id="jrnT">Día cerrado</h2><p>${fdateL(j.fecha)} · ${jrnHM(j.inicio)} – ${jrnHM(j.fin)}</p></div></div>${jrnParteHtml(x)}
+      <div class="jrn-act">${jrnPuede(ME)?'<button type="button" class="btn" data-jrn="editar">Corregir horario</button>':''}<button type="button" class="btn" data-act="parte">Parte diario</button><button type="button" class="btn pri" data-jrn="pantx">Listo</button></div>`
+    :j?`${jrnCierreHtml(j)}<div class="jrn-act"><button type="button" class="btn" data-jrn="pantx">Todavía no</button><button type="button" class="btn pri jrn-go" data-jrn="terminar">Terminar mi día</button></div>`:'';
+  if(!b)return jrnPant('');
+  w.innerHTML=`<div class="sigbox jrn-b" role="dialog" aria-modal="true" aria-labelledby="jrnT">${b}</div>`;document.body.style.overflow='hidden'}
+function jrnB(){if(jrnV()!=='b'||JRN.pant||SH||mode==='loading'||(mode==='live'&&loaded.size<NEED)||!jrnAplica()||(jornadaDe(ME)||{}).inicio||lsGet('olumi.jrnSalto')===ME+'_'+today())return;jrnPant('ini')}
+{const _r=render;render=function(){const r=_r.apply(this,arguments);try{jrnB()}catch(e){console.error('jornada',e)}return r}}
+/* Mi día: la tarjeta (A) o el botón de la pantalla (B) */
+{const _vc=vCampo;vCampo=function(){let h=_vc.apply(this,arguments);try{
+  if((lsGet('olumi.md')||'dia')!=='dia'||campoDay||campoAll||!jrnAplica())return h;const j=jornadaDe(ME),a=jrnV()==='a';
+  const top=a?jrnAHtml():j&&j.inicio?jrnAyerHtml():'',i=h.indexOf('<section class="md-est"');if(top)h=i>=0?h.slice(0,i)+top+h.slice(i):top+h;
+  if(!a){const n=!j||!j.inicio?'Empezar día':j.fin?'Mi jornada':'Terminar día',m=h.indexOf('<div class="jacc mdacc">');
+    h=m>=0?h.replace('Tu día</h2>',`Tu día</h2><button type="button" class="btn jrn-bb${j&&j.inicio?'':' pri'}" data-jrn="pant">${ic('reloj','in')}${n}</button>`)
+      :h.replace('<button class="btn" data-act="parte">',`<button type="button" class="btn${j&&j.inicio&&!j.fin?'':' pri'}" data-jrn="pant">${ic('reloj','in')}${n}</button><button class="btn" data-act="parte">`)}
+  return h}catch(e){console.error('jornada',e);return h}};if(VIEWS.campo===_vc)VIEWS.campo=vCampo}
+/* corregir el horario (el técnico, la suya; encargado, dueño o Administración, la de cualquiera) */
+function jornadaEditar(u,f){const j=jornadaDe(u,f);if(!j||!jrnPuede(u)){toast(j?'No tenés permiso para cambiar esta jornada.':'No hay jornada ese día.');return}
+  let w=document.getElementById('jrnDlg');if(!w){w=document.createElement('div');w.id='jrnDlg';w.className='sigwrap po-dlg';document.body.append(w)}
+  const cam=(j.cambios||[]).slice().reverse().map(c=>`<li><b>${c.campo==='inicio'?'Empezó':'Terminó'}: ${c.antes?jrnHM(c.antes):'sin hora'} → ${jrnHM(c.despues)}</b><small>${esc(personName(c.por).replace(' (vos)',''))} · ${fdt(localISO(new Date(n0(c.at))))} · «${esc(c.motivo)}»</small></li>`).join('');
+  w.innerHTML=`<div class="sigbox jrn-dlg" role="dialog" aria-modal="true" aria-labelledby="jrnDT"><div class="inf-h"><h3 id="jrnDT">Corregir horario</h3><button type="button" class="icb" data-jrn="dlgx" aria-label="Cerrar">${ic('x')}</button></div>
+    <p class="po-dlg-p muted">${esc(u===ME?'Tu jornada':personName(u))} · ${fdateL(f)}</p>
+    <div class="jrn-dg"><label class="fld"><span>Empezó</span><input type="time" id="jrnEi" value="${j.inicio?jrnHM(j.inicio):''}"></label><label class="fld"><span>Terminó</span><input type="time" id="jrnEf" value="${j.fin?jrnHM(j.fin):''}"></label></div>
+    <label class="fld"><span>Motivo</span><textarea id="jrnEm" rows="2" placeholder="Por ejemplo: me olvidé de tocar «Empezar mi día»"></textarea></label><p class="err" id="jrnEe" hidden></p>
+    ${cam?`<div><h4 class="jrn-st">Cambios anteriores</h4><ul class="jrn-cam">${cam}</ul></div>`:''}
+    <div class="actions"><button type="button" class="btn" data-jrn="dlgx">Cancelar</button><button type="button" class="btn pri" data-jrn="guarda" data-u="${esc(u)}" data-f="${esc(f)}">Guardar</button></div></div>`;
+  w.onclick=e=>{if(e.target===w)w.remove()};const i=w.querySelector('#jrnEi');if(i)i.focus()}
+window.jornadaEditar=jornadaEditar;
+/* hora «hh:mm» de ese día a ms (si es antes que el inicio, pasó la medianoche) */
+const jrnMs=(f,h,ini)=>{const v=h24(h);if(!v)return null;let t=hm2ms(f,v);if(ini&&t<=ini)t+=864e5;return ini&&t-ini>20*36e5?null:t};
+async function jrnGuarda(u,f){const j=jornadaDe(u,f),e=$('#jrnEe'),mal=t=>{e.textContent=t;e.hidden=false};if(!j)return;
+  const iv=$('#jrnEi').value.trim(),fv=$('#jrnEf').value.trim(),m=$('#jrnEm').value.trim(),igual=(v,ms)=>ms&&v===jrnHM(ms);   // lo que no se tocó queda con su hora exacta
+  const ini=igual(iv,j.inicio)?j.inicio:jrnMs(f,iv),fin=!fv?j.fin:igual(fv,j.fin)?j.fin:jrnMs(f,fv,ini);
+  if(!ini)return mal('Escribí a qué hora empezó (por ejemplo 08:00).');
+  if(fv&&!fin)return mal('Revisá la hora de fin: tiene que ser después del inicio.');
+  if(Math.max(ini,fin||0)>Date.now()+5*60e3)return mal('Esa hora todavía no pasó.');
+  const ch=[['inicio',ini],['fin',fin]].filter(([k,v])=>v!==j[k]&&!(k==='fin'&&!fv));
+  if(!ch.length)return mal('No cambiaste ninguna hora.');if(!m)return mal('Escribí el motivo: lo ve el encargado.');
+  const at=Date.now(),n={...j,inicio:ini,fin:fv?fin:j.fin,cambios:[...(j.cambios||[]),...ch.map(([campo,v])=>({campo,antes:j[campo]||null,despues:v,por:ME,at,motivo:m.slice(0,300)}))]};
+  if(await jrnPut(n)){document.getElementById('jrnDlg')?.remove();toast('Horario corregido. El cambio queda anotado con el motivo.');if(JRN.pant)jrnPant(JRN.pant)}}
+/* empezar, terminar y el cierre que faltó */
+async function jrnEmpezar(el){if(!jrnPuede(ME)||(jornadaDe(ME)||{}).inicio)return;const t=Date.now(),c=jrnCfg(),f=today();el.disabled=true;
+  const fal=c.veh?c.vehLista.filter((_,i)=>!JRN.chk[i]):[],nota=c.veh?String(JRN.nota||'').trim().slice(0,500):'';
+  const prev=jornadaDe(ME,f)||{},geo=c.geo?await tzGeo():null;
+  const doc={tec:ME,fecha:f,inicio:t,fin:null,geoIni:geo,veh:c.veh?{hecha:true,fallas:fal,nota,fotos:JRN.fotos.map(x=>x.id)}:null,cambios:prev.cambios||[],origen:'app'};
+  if(!await jrnPut(doc)){el.disabled=false;return}
+  if(fal.length&&typeof MEMBERS!=='undefined'){const to=Object.keys(MEMBERS).filter(u=>u!==ME&&['owner','admin','encargado'].includes(MEMBERS[u].role));
+    if(to.length)avSend({org:ORG,to,titulo:'Vehículo · '+personName(ME).replace(' (vos)',''),texto:'Al empezar el día marcó con falla: '+fal.join(', ')+(nota?' · '+nota:''),ir:'view:tecnicos'})}
+  JRN.chk=[];JRN.nota='';JRN.fotos=[];if(JRN.pant)jrnPant('');
+  if(!arr('trabajos').some(j=>j.estado==='en_curso'&&j.fecha===f&&(j.tecnicos||[]).includes(ME)))estPon('disp');
+  toast([`Empezaste tu día a las ${jrnHM(t)}`,fal.length&&'Le avisé al encargado lo del vehículo',!navigator.onLine&&'Se sube cuando vuelva la señal'].filter(Boolean).join(' · '));jrnVer()}
+const jrnVer=()=>setTimeout(()=>document.querySelector('#main section.jrn')?.scrollIntoView({block:'nearest',behavior:'smooth'}),60);   // la tarjeta cambia de alto: que quede a la vista
+async function jrnTerminar(){const j=jornadaDe(ME);if(!j||j.fin||!jrnPuede(ME))return;const t=Date.now();
+  if(!await jrnPut({...j,fin:t}))return;JRN.a='';if(JRN.pant)jrnPant('fin');else jrnVer();toast(`Día cerrado a las ${jrnHM(t)}. Tu parte quedó listo.`)}
+async function jrnCierraAyer(){const y=jrnAyer(),i=$('#jrnAyerH');if(!y||!i)return;const fin=jrnMs(y.fecha,i.value,y.inicio);
+  if(!fin){i.setAttribute('aria-invalid','true');i.focus();toast('Escribí a qué hora terminaste ese día, después de las '+jrnHM(y.inicio)+'.');return}
+  if(await jrnPut({...y,fin,cambios:[...(y.cambios||[]),{campo:'fin',antes:null,despues:fin,por:ME,at:Date.now(),motivo:'Se olvidó de cerrar el día: lo cargó después'}]}))toast(`Listo: ese día terminaste a las ${jrnHM(fin)}.`);
+  if(JRN.pant)jrnPant(JRN.pant)}
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-jrn],[data-jrnv],#jrnPant [data-open],#jrnPant [data-act]:not([data-act="parte"])');if(!b)return;
+  if(!b.dataset.jrn&&!b.dataset.jrnv){jrnPant('');return}e.preventDefault();
+  if(b.dataset.jrnv){lsSet('olumi.jrnV',b.dataset.jrnv);JRN.a='';jrnPant('');sr();return}
+  const [k,arg]=b.dataset.jrn.split(':');
+  try{if(k==='empezar')await jrnEmpezar(b);else if(k==='terminar')await jrnTerminar();else if(k==='ayer')await jrnCierraAyer();
+    else if(k==='cierre'||k==='nocierra'){JRN.a=k==='cierre'?'cierre':'';sr();jrnVer()}
+    else if(k==='pant')jrnPant((jornadaDe(ME)||{}).inicio?'fin':'ini');else if(k==='pantx')jrnPant('');
+    else if(k==='saltar'){lsSet('olumi.jrnSalto',ME+'_'+today());jrnPant('');toast('Cuando quieras, empezalo desde «Empezar día» en Mi día.')}
+    else if(k==='editar')jornadaEditar(ME,(jornadaDe(ME)||jrnAyer()||{}).fecha||today());
+    else if(k==='dlgx')document.getElementById('jrnDlg')?.remove();else if(k==='guarda')await jrnGuarda(b.dataset.u,b.dataset.f);
+    else if(k==='fotox'){JRN.fotos.splice(+arg,1);JRN.pant?jrnPant(JRN.pant):sr()}
+    else if(k==='cfg'){const l=($('#jrnCfgL').value||'').split('\n').map(s=>s.trim().slice(0,60)).filter(Boolean).slice(0,20);
+      await saveCfg({...CFG,jornadaCfg:{veh:$('#jrnCfgVeh').checked,geo:$('#jrnCfgGeo').checked,vehLista:l.length?l:JRN_DEF}});toast('Listo: la jornada quedó guardada.')}}
+  catch(x){if(!(x&&x.code==='loading'))handleErr(x)}});
+document.addEventListener('change',async e=>{const t=e.target;if(!t||!t.dataset)return;
+  if(t.dataset.jrnchk!=null){JRN.chk[+t.dataset.jrnchk]=t.checked;return}
+  if(t.dataset.jrnfoto==null||!t.files||!t.files[0]||!AS)return;const lab=t.closest('label');if(lab)lab.classList.add('busy');
+  try{const b=await shrink(t.files[0]),r=await AS.upload(b,{type:b.type});JRN.fotos.push({id:r.id})}catch(x){toast(upErr(x))}
+  t.value='';JRN.pant?jrnPant(JRN.pant):sr()});
+document.addEventListener('input',e=>{const t=e.target;if(!t||!t.closest)return;if(t.id==='jrnNota')JRN.nota=t.value;else if(t.closest('#jrnDlg'))$('#jrnEe').hidden=true});
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;const d=document.getElementById('jrnDlg');if(d){e.stopPropagation();d.remove()}else if(JRN.pant){e.stopPropagation();JRN.pant==='ini'?lsSet('olumi.jrnSalto',ME+'_'+today()):0;jrnPant('')}},true);
+/* Ajustes: lo que decide la empresa (Ajustes → Jornada) y la versión que se prueba en este dispositivo (Apariencia, solo en la beta) */
+{const _a=vAjustesRaw;vAjustesRaw=function(){const h=_a.apply(this,arguments);if(!isBoss()||!jrnOn())return h;const c=jrnCfg();
+  const x=`<div class="vhead" style="margin-top:34px"><div><h1>Jornada</h1><p class="sub">Cómo empieza y termina el día cada técnico en Mi día.</p></div></div>
+  <div class="panel jrn-aj"><label class="fld chk"><input type="checkbox" id="jrnCfgVeh"${c.veh?' checked':''}><span>Revisión del vehículo al empezar el día</span></label>
+    <label class="fld"><span>Qué se revisa (uno por renglón)</span><textarea id="jrnCfgL" rows="5">${esc(c.vehLista.join('\n'))}</textarea></label>
+    <p class="hint">Lo que el técnico no tilde le llega al encargado como falla, con la foto si sacó una.</p>
+    <label class="fld chk"><input type="checkbox" id="jrnCfgGeo"${c.geo?' checked':''}><span>Guardar dónde estaba al empezar el día</span></label>
+    <p class="hint">Apagado, se guarda solo la hora. La ubicación es un dato personal (Ley 18.331): avisale a tu equipo antes de prenderlo.</p>
+    <div class="tools" style="justify-content:flex-end"><button type="button" class="btn pri" data-jrn="cfg">Guardar</button></div></div>`;
+  const k=h.lastIndexOf('<div class="vhead"',h.indexOf('<h1>Apariencia</h1>'));return k>=0?h.slice(0,k)+x+h.slice(k):h+x}}
+{const _ap=apHtml;apHtml=function(){const h=_ap.apply(this,arguments);if(!BETA||!jrnOn())return h;const v=jrnV(),i=h.lastIndexOf('</div>');
+  return h.slice(0,i)+`<h3>Jornada del técnico <span class="tag t-acc">Prueba</span></h3><div class="apf">${[['a','En Mi día'],['b','Pantalla de arranque']].map(([k,n])=>`<button type="button" data-jrnv="${k}" aria-pressed="${v===k}">${n}</button>`).join('')}</div>
+  <p class="hint" style="margin:6px 0 0">Dos formas de empezar y terminar el día, para comparar. En Mi día: una tarjeta arriba de «¿En qué estás?». Pantalla de arranque: una pantalla propia al abrir la app.</p>`+h.slice(i)}}
+/* el parte diario lleva la jornada de cada uno */
+{const _p=parteDoc;parteDoc=async function(day,all){const h=await _p.apply(this,arguments);try{
+  const us=all?[...new Set(arr('jornadas').filter(j=>j.fecha===day).map(j=>j.tec))]:[ME],rs=us.map(u=>{const x=jrnHoras(u,day);if(!x.j||!x.j.inicio)return'';
+    return`<tr><td>${esc(personName(u).replace(' (vos)',''))}</td><td>${jrnHM(x.j.inicio)}</td><td>${x.j.fin?jrnHM(x.j.fin):'Sin cerrar'}</td><td>${x.jor?fmtH(x.jor):'—'}</td><td>${fmtH(x.obra)}</td><td>${fmtH(x.viaje)}</td><td>${x.extra?fmtH(x.extra):'—'}</td><td>${x.cerr} de ${x.jobs.length}</td></tr>`}).join('');
+  if(!rs)return h;const t=`<h2>Jornada</h2><table><thead><tr><th>Técnico</th><th>Empezó</th><th>Terminó</th><th>Jornada</th><th>En obra</th><th>Viaje</th><th>Extra</th><th>Visitas cerradas</th></tr></thead><tbody>${rs}</tbody></table>`;
+  const k=['<h2>','<p>Sin trabajos','<footer>'].map(s=>h.indexOf(s)).find(i=>i>=0);return k>=0?h.slice(0,k)+t+h.slice(k):h}catch(e){return h}}}
+document.head.insertAdjacentHTML('beforeend',`<style id="jrn167">/* 1.67 · jornada del técnico: misma identidad que «Tu ruta» (tarjeta 16, mosaicos 12, pastillas) */
+.jrn{display:grid;gap:14px;margin:0 0 18px;padding:16px;border-radius:16px;border:1px solid var(--line);background:var(--surface);min-width:0}
+.jrn-h{display:flex;gap:12px;align-items:center;min-width:0}.jrn-h h2{margin:0;font-size:19px;letter-spacing:-.01em}.jrn-h p{margin:2px 0 0;color:var(--muted);font-size:13.5px}
+.jrn-ico{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}.jrn-ico .ic{width:24px;height:24px}.jrn-ico.ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.jrn-r{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.jrn-k{all:unset;box-sizing:border-box;display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line-2);min-width:0;cursor:pointer;transition:background .15s}
+.jrn-k:hover{background:color-mix(in srgb,var(--fg) 8%,transparent)}.jrn-k:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.jrn-k>.ic{flex:none;width:20px;height:20px;color:var(--muted);margin-top:3px}.jrn-k span{display:grid;gap:1px;min-width:0}
+.jrn-k b{font-size:22px;font-weight:650;line-height:1.1;font-variant-numeric:tabular-nums}.jrn-k small{font-size:12.5px;color:var(--muted)}
+.jrn-k em{font-style:normal;font-size:12.5px;line-height:1.35;color:var(--fg);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;margin-top:2px}
+.jrn-k.cero b{color:var(--muted);font-weight:500}.jrn-k.bad>.ic,.jrn-k.bad b{color:var(--bad)}.jrn-k.warn>.ic,.jrn-k.warn b{color:var(--warn)}
+.jrn-st{margin:0;font-size:14px;font-weight:650;display:flex;gap:6px;align-items:center}.jrn-st .muted{font-weight:400}.jrn-st .ic{width:18px;height:18px;color:var(--accent)}
+.jrn-veh{display:grid;gap:8px}.jrn-veh .hint{margin:0}
+.jrn-chk{display:flex;flex-wrap:wrap;gap:8px}.jrn-chk label{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px 0 12px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--line);cursor:pointer;font-size:14px;transition:background .15s,box-shadow .15s}
+.jrn-chk input{width:18px;height:18px;margin:0;accent-color:var(--ok)}.jrn-chk label:has(input:checked){background:color-mix(in srgb,var(--ok) 13%,transparent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ok) 55%,transparent)}
+.jrn-fa{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap}.jrn-fa textarea{flex:1;min-width:200px;box-sizing:border-box}
+.jrn-ft{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.jrn-ft span{position:relative}.jrn-ft img{width:52px;height:52px;border-radius:10px;object-fit:cover;display:block}.jrn-ft .icb{position:absolute;top:-8px;right:-8px;width:24px;height:24px;background:var(--surface);box-shadow:var(--shadow)}.jrn-ft .icb .ic{width:14px;height:14px}.jrn-ft label.busy{opacity:.55;pointer-events:none}
+.jrn-act{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}.jrn-go{min-height:46px;padding:0 22px;font-size:15.5px}
+.jrn-ayer{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 12px;border-radius:12px;margin:0 0 12px;background:color-mix(in srgb,var(--warn) 10%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--warn) 40%,transparent)}
+.jrn .jrn-ayer{margin:0}.jrn-ayer>.ic{flex:none;color:var(--warn)}.jrn-ayer>span{flex:1;min-width:190px;display:grid;gap:1px}.jrn-ayer small{font-size:12.5px;color:var(--muted)}.jrn-ayer input{width:92px}
+.jrn-min{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px 10px 14px}.jrn-min>.ic{flex:none;width:20px;height:20px;color:var(--accent)}.jrn-min.fin>.ic{color:var(--ok)}
+.jrn-min>span{flex:1;min-width:0}.jrn-min small{color:var(--muted);font-size:13px}
+.jrn-hr{all:unset;cursor:pointer;font-weight:650;font-variant-numeric:tabular-nums;border-bottom:1px dashed color-mix(in srgb,var(--fg) 35%,transparent)}.jrn-hr:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}b.jrn-hr{cursor:default;border:0}
+.jrn-abl{display:grid;gap:6px}.jrn-ab{all:unset;box-sizing:border-box;display:flex;gap:10px;align-items:center;padding:9px 12px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--line-2);cursor:pointer}.jrn-ab:hover{background:var(--surface-2)}.jrn-ab:focus-visible{outline:2px solid var(--accent)}
+.jrn-ab>.ic{flex:none;width:20px;height:20px;color:var(--warn)}.jrn-ab span{display:grid;gap:1px;min-width:0}.jrn-ab b{font-size:14.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jrn-ab small{font-size:12.5px;color:var(--muted)}
+.jrn-ok{margin:0;display:flex;gap:8px;align-items:center;font-size:14px}.jrn-ok .ic{color:var(--ok)}.jrn-ok.warn .ic{color:var(--warn)}
+.jrn-p{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:8px}.jrn-p div{display:grid;gap:1px;padding:10px 12px;border-radius:12px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line-2);min-width:0}
+.jrn-p span{font-size:11.5px;color:var(--muted);font-weight:600;letter-spacing:.02em;text-transform:uppercase}.jrn-p b{font-size:18px;font-weight:650;font-variant-numeric:tabular-nums}.jrn-p small{font-size:12px;color:var(--muted)}
+.jrn-mat{margin:0;font-size:13.5px;display:grid;gap:2px}.jrn-mat span{font-size:11.5px;color:var(--muted);font-weight:600;letter-spacing:.02em;text-transform:uppercase}
+.jrn-w{z-index:10002}.jrn-w .jrn-b{box-sizing:border-box;width:min(600px,100%);gap:16px;padding:24px}
+.jrn-vl{list-style:none;margin:0;padding:0;display:grid;gap:2px}.jrn-vl button{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;align-items:baseline;padding:8px 4px;border-radius:10px;cursor:pointer}.jrn-vl button:hover{background:var(--surface-2)}.jrn-vl button:focus-visible{outline:2px solid var(--accent)}
+.jrn-vl time{font-variant-numeric:tabular-nums;font-weight:650;color:var(--accent-ink,var(--fg))}.jrn-vl span{display:grid;gap:1px;min-width:0}.jrn-vl b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jrn-vl small{color:var(--muted);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jrn-h.big{gap:14px;margin-bottom:4px}.jrn-h.big h2{font-size:27px;letter-spacing:-.02em}.jrn-h.big .jrn-ico{width:58px;height:58px;border-radius:18px}.jrn-h.big .jrn-ico .ic{width:30px;height:30px}
+.jrn-dlg .jrn-dg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.jrn-dlg textarea{width:100%;box-sizing:border-box}.jrn-cam{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px}.jrn-cam li{display:grid;gap:1px;font-size:13.5px}.jrn-cam small{color:var(--muted);font-size:12.5px}
+.jrn{scroll-margin-top:90px}.vhead:has(.jrn-bb){position:relative}.jrn-bb{position:absolute;right:0;top:-2px;min-height:36px;padding:0 14px;font-size:14px}
+.jrn-aj{display:grid;gap:10px}.jrn-aj .hint{margin:-4px 0 4px}.jrn-aj textarea{width:100%;box-sizing:border-box}
+@media (max-width:699px){.jrn{padding:14px}.jrn-r{grid-template-columns:1fr 1fr}.jrn-r>:first-child,.jrn-r>:last-child:nth-child(even){grid-column:1/-1}.jrn-act .btn{flex:1}.jrn-min .btn{flex:1 1 100%}
+  .jrn-w{padding:0;place-items:stretch}.jrn-w .jrn-b{width:100%;max-height:none;height:100dvh;border-radius:0;border:0;padding:calc(22px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px))}.jrn-w .jrn-act{margin-top:auto;padding-top:6px}}
+</style>`);
+window.__jrn167={jrnHoras,jrnAyer,jrnCfg,jrnAplica,jrnPant,jrnV};   // para las pruebas
+/* === fin jornada 1.67 === */
 /* === 1.61 · Informes de servicio, de obra y de reclamo · Reportes › Operación (Christian 17/12 07:08: «cómo mejorar los reportes de cada servis obra o reclamo»)
    Lo que más piden contra Jobber, Housecall Pro y ServiceTitan: informes armados solos, prolijos y que cada empresa elija qué lleva cada uno.
    1) Servicio (ticket o visita): pedido, cronología con horas, quién fue (técnico, cuadrilla o tercerizada), tiempos, lista de control, materiales,

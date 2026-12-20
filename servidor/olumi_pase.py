@@ -26,6 +26,10 @@ WA_AVISOS = False
 # apagada, el portal no muestra «Pagar» ni «Pagar la seña» (muestra los datos para transferir), no hay «Link de pago» y Ajustes › Cobros
 # dice que se está terminando de instalar. Para prenderla: cargar las claves, poner True y volver a correr el pase con una caché nueva.
 COBRO_PORTAL = False
+# LLAVE de la jornada del técnico (1.67: «Empezar mi día» / «Terminar mi día», revisión del vehículo, colección 'jornadas'). Apagada hasta que
+# Christian elija la versión (A «En Mi día» o B «Pantalla de arranque»: JRN_VER en la beta) y se aplique servidor/supabase/jornadas-1.67.sql.
+# Apagada, en la app no aparece nada de la jornada (ni en Mi día ni en Ajustes). Para prenderla: lo de antes, poner True y volver a correr el pase.
+JORNADA = False
 
 R = pathlib.Path(__file__).resolve().parent.parent / 'olumi'
 B, A = R / 'beta', R / 'app'
@@ -67,6 +71,9 @@ rep("'Necesitan el WhatsApp de la empresa conectado (WhatsApp automático, en tu
 # cobro en el portal (1.65): con la llave apagada no hay botón de pago (el portal muestra los datos para transferir) ni conexión en Ajustes
 rep("const mpOn=()=>!NATIVE&&", f"const COBRO_PORTAL={'true' if COBRO_PORTAL else 'false'};   // llave: la pone servidor/olumi_pase.py (faltan las claves MP_COBROS_*)\nconst mpOn=()=>COBRO_PORTAL&&!NATIVE&&")
 rep("const on=mpOn(),c=CFG.mpCobros||{},E=L65.est;", "const on=mpOn(),c=CFG.mpCobros||{},E=COBRO_PORTAL?L65.est:{falta:true};")
+
+# jornada del técnico (1.67): con la llave apagada no aparece (los datos de la colección igual se cargan, vacíos)
+rep("const jrnOn=()=>true;", f"const jrnOn=()=>{'true' if JORNADA else 'false'};")
 
 # ninguna ruta a la beta (las pruebas de /beta/ en la dirección son de la app y quedan)
 raro = re.findall(r"""["'(`][^"'(`\s]*\bbeta/[^"'`)\s]*""", s)
