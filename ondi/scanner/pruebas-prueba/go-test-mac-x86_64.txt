@@ -8,23 +8,23 @@
 --- PASS: TestLeerSSDP (0.00s)
 === RUN   TestDescubrirMulticast
     descubrir_test.go:96: no llegó el multicast en esta máquina (encontrado: map[])
---- SKIP: TestDescubrirMulticast (1.50s)
+--- SKIP: TestDescubrirMulticast (1.51s)
 === RUN   TestEscaneoCamarasYCambios
     descubrir_test.go:148: no llegó el multicast en esta máquina
---- SKIP: TestEscaneoCamarasYCambios (4.77s)
+--- SKIP: TestEscaneoCamarasYCambios (4.80s)
 === RUN   TestIdiomaDe
 --- PASS: TestIdiomaDe (0.00s)
 === RUN   TestIdiomaElegidoYT
---- PASS: TestIdiomaElegidoYT (0.02s)
+--- PASS: TestIdiomaElegidoYT (0.03s)
 === RUN   TestDiccionarios
---- PASS: TestDiccionarios (0.08s)
+--- PASS: TestDiccionarios (0.09s)
 === RUN   TestNetshPlacas
 --- PASS: TestNetshPlacas (0.00s)
 === RUN   TestPingLocal
-    idioma_test.go:115: ping darwin: 0.09 ms, TTL 64
+    idioma_test.go:115: ping darwin: 0.15 ms, TTL 64
 --- PASS: TestPingLocal (1.86s)
 === RUN   TestMisRedes
-    idioma_test.go:135: redes: [{IP:192.168.64.4 Red:192.168.64.0/24 Placa:en0 Cuanto:254 Prefijo:24 Mascara:255.255.255.0 Entera: Wifi:false SSID: Activa:true}]
+    idioma_test.go:135: redes: [{IP:192.168.64.5 Red:192.168.64.0/24 Placa:en0 Cuanto:254 Prefijo:24 Mascara:255.255.255.0 Entera: Wifi:false SSID: Activa:true}]
 --- PASS: TestMisRedes (0.00s)
 === RUN   TestMasNueva
 --- PASS: TestMasNueva (0.00s)
@@ -68,8 +68,7 @@
 === RUN   TestSinClave
 --- PASS: TestSinClave (0.00s)
 === RUN   TestInformeRevision
-    revision_test.go:322: al informe le falta "Hay 2 servidores DHCP"
---- FAIL: TestInformeRevision (0.00s)
+--- PASS: TestInformeRevision (0.00s)
 === RUN   TestCanalBandaFrecuencia
 --- PASS: TestCanalBandaFrecuencia (0.00s)
 === RUN   TestElementosDelBeacon
@@ -86,10 +85,9 @@
 --- PASS: TestNmcliYProc (0.00s)
 === RUN   TestCompletarLecturaDeLaMac
 --- PASS: TestCompletarLecturaDeLaMac (0.00s)
-FAIL
-FAIL	ondiscanner	9.207s
-FAIL
+PASS
+ok  	ondiscanner	9.273s
 === RUN   TestEscucharPermiso
     red_test.go:250: darwin: se puede escuchar en en0
---- PASS: TestEscucharPermiso (2.04s)
+--- PASS: TestEscucharPermiso (2.03s)
 PASS

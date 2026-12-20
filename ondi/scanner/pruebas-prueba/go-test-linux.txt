@@ -9,7 +9,7 @@
 === RUN   TestDescubrirMulticast
 --- PASS: TestDescubrirMulticast (1.50s)
 === RUN   TestEscaneoCamarasYCambios
---- PASS: TestEscaneoCamarasYCambios (10.51s)
+--- PASS: TestEscaneoCamarasYCambios (11.42s)
 === RUN   TestIdiomaDe
 --- PASS: TestIdiomaDe (0.00s)
 === RUN   TestIdiomaElegidoYT
@@ -19,10 +19,10 @@
 === RUN   TestNetshPlacas
 --- PASS: TestNetshPlacas (0.00s)
 === RUN   TestPingLocal
-    idioma_test.go:115: ping linux: 0.02 ms, TTL 64
+    idioma_test.go:115: ping linux: 0.04 ms, TTL 64
 --- PASS: TestPingLocal (1.00s)
 === RUN   TestMisRedes
-    idioma_test.go:135: redes: [{IP:10.0.130.169 Red:10.0.130.0/24 Placa:enp39s0 Cuanto:254 Prefijo:20 Mascara:255.255.240.0 Entera:10.0.128.0/20 Wifi:false SSID: Activa:true}]
+    idioma_test.go:135: redes: [{IP:10.1.0.118 Red:10.1.0.0/24 Placa:eth0 Cuanto:254 Prefijo:20 Mascara:255.255.240.0 Entera:10.1.0.0/20 Wifi:false SSID: Activa:true}]
 --- PASS: TestMisRedes (0.00s)
 === RUN   TestMasNueva
 --- PASS: TestMasNueva (0.00s)
@@ -42,23 +42,23 @@
 /home/runner/work/olumi-web/olumi-web/ondi/scanner/src/../../../servidor/pruebas/scanner/switch-falso.py:17: CryptographyDeprecationWarning: TripleDES has been moved to cryptography.hazmat.decrepit.ciphers.algorithms.TripleDES and will be removed from cryptography.hazmat.primitives.ciphers.algorithms in 48.0.0.
   TripleDES, CFB = algorithms.TripleDES, modes.CFB
     red_test.go:189: 2c  : 2.441s
-    red_test.go:189: 1  : 17.221s
-    red_test.go:189: 3 tecnico AES: 2.579s
+    red_test.go:189: 1  : 17.22s
+    red_test.go:189: 3 tecnico AES: 2.581s
     red_test.go:189: 3 lector : 2.58s
-    red_test.go:189: 3 viejo DES: 2.58s
---- PASS: TestRedFalsa (28.78s)
+    red_test.go:189: 3 viejo DES: 2.579s
+--- PASS: TestRedFalsa (28.71s)
 === RUN   TestCofre
 --- PASS: TestCofre (0.00s)
 === RUN   TestEscucharPermiso
-    red_test.go:252: linux: En Linux, escuchar al switch necesita permiso de captura. Abrí una terminal y escribí: sudo setcap cap_net_raw+ep "/tmp/go-build3439057708/b001/ondiscanner.test" (una sola vez). Sin eso, alcanza con leer los switches por SNMP.
+    red_test.go:252: linux: En Linux, escuchar al switch necesita permiso de captura. Abrí una terminal y escribí: sudo setcap cap_net_raw+ep "/tmp/go-build523425548/b001/ondiscanner.test" (una sola vez). Sin eso, alcanza con leer los switches por SNMP.
 --- PASS: TestEscucharPermiso (0.00s)
 === RUN   TestSnmpdReal
-    red_test.go:284: 2c   : ip-10-0-130-169 · 3 interfaces · 2 redes · 1 en la ARP
-    red_test.go:284: 1   : ip-10-0-130-169 · 3 interfaces · 2 redes · 1 en la ARP
-    red_test.go:284: 3 ondi SHA AES: ip-10-0-130-169 · 3 interfaces · 2 redes · 1 en la ARP
-    red_test.go:284: 3 ondi256 SHA256 AES: ip-10-0-130-169 · 3 interfaces · 2 redes · 1 en la ARP
-    red_test.go:284: 3 ondimd5 MD5 DES: ip-10-0-130-169 · 3 interfaces · 2 redes · 1 en la ARP
---- PASS: TestSnmpdReal (2.70s)
+    red_test.go:284: 2c   : runnervmee2he · 4 interfaces · 2 redes · 1 en la ARP
+    red_test.go:284: 1   : runnervmee2he · 4 interfaces · 2 redes · 1 en la ARP
+    red_test.go:284: 3 ondi SHA AES: runnervmee2he · 4 interfaces · 2 redes · 1 en la ARP
+    red_test.go:284: 3 ondi256 SHA256 AES: runnervmee2he · 4 interfaces · 2 redes · 1 en la ARP
+    red_test.go:284: 3 ondimd5 MD5 DES: runnervmee2he · 4 interfaces · 2 redes · 1 en la ARP
+--- PASS: TestSnmpdReal (2.90s)
 === RUN   TestFechaFirmware
 --- PASS: TestFechaFirmware (0.00s)
 === RUN   TestBaseSeguridad
@@ -94,8 +94,8 @@
 === RUN   TestCompletarLecturaDeLaMac
 --- PASS: TestCompletarLecturaDeLaMac (0.00s)
 PASS
-ok  	ondiscanner	45.436s
+ok  	ondiscanner	46.472s
 === RUN   TestEscucharPermiso
-    red_test.go:250: linux: se puede escuchar en enp39s0
---- PASS: TestEscucharPermiso (1.79s)
+    red_test.go:250: linux: se puede escuchar en eth0
+--- PASS: TestEscucharPermiso (1.78s)
 PASS
