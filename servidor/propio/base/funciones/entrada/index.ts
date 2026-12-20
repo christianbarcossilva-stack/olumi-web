@@ -26,6 +26,11 @@
 //     devuelve ignorado:'personal') y contexto lo avisa en quienEs.marca. config/empresa.trabajo: los que marcó «Es trabajo».
 //   · Si un pedido de ese número ya se unió a mano a un cliente («Es de un cliente que ya tengo»), el número queda reconocido.
 //   modo "aprender": { modo:"aprender", org, de?|email?, perfil:{ nombre?, empresa?, rol?, direccion?, datos?:{} } } → suma al perfil de la charla.
+// v22 (19/12, correo de trabajo de Girvo, Christian: «si ya agendamos algo con ese cliente no tiene que subir nada»):
+//   · contexto devuelve "agenda": las visitas de los próximos diasAgenda días (14 de fábrica, hasta 60) del cliente o de sus tickets
+//     abiertos, aunque no cuelguen de un ticket: [{ numero, titulo, fecha, hora, estado, ticket }]. ctxV 3. Lo demás no cambia.
+//   · registrar con aparte:true: siempre una entrada nueva en la bandeja; no se suma al ticket abierto ni al pedido pendiente del mismo
+//     contacto (Girvo ya decidió que es otro tema y no se escriben notas en un ticket sin preguntar).
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const pickKey = (dict, legacy) => { const l = Deno.env.get(legacy); if (l) return l; try { const d = JSON.parse(Deno.env.get(dict) || '{}'); return d.default || Object.values(d)[0]; } catch (_) { return undefined; } };
@@ -120,6 +125,11 @@ Deno.serve(async (req) => {
     const hoy = new Date().toISOString().slice(0, 10);
     const visitaDe = (tid) => trabajos.filter((j) => j.data.ticketId === tid && j.data.estado !== 'terminado' && (j.data.fecha || '') >= hoy)
       .sort((a, c) => ((a.data.fecha || '') + (a.data.hora || '')).localeCompare((c.data.fecha || '') + (c.data.hora || '')))[0];
+    // agenda: las visitas (trabajos) de los próximos días de este cliente o de sus tickets abiertos, aunque no cuelguen de un ticket (fecha de Uruguay)
+    const hasta = new Date(ts - 3 * 3600e3 + Math.min(60, Math.max(1, n0(b.diasAgenda) || 14)) * 864e5).toISOString().slice(0, 10), deTk = new Set(abiertosDe.map((t) => t.id)), hoyUY = new Date(ts - 3 * 3600e3).toISOString().slice(0, 10);
+    const agenda = trabajos.filter((j) => j.data.estado !== 'terminado' && (j.data.fecha || '') >= hoyUY && j.data.fecha <= hasta && ((cli && j.data.clienteId === cli.id) || deTk.has(j.data.ticketId)))
+      .sort((a, c) => ((a.data.fecha || '') + (a.data.hora || '')).localeCompare((c.data.fecha || '') + (c.data.hora || ''))).slice(0, 5)
+      .map((j) => ({ numero: j.data.numero || '', titulo: s(j.data.titulo, 80), fecha: j.data.fecha, hora: j.data.hora || '', estado: j.data.estado || 'programado', ticket: tickets.find((t) => t.id === j.data.ticketId)?.data.numero || '' }));
     const ticketsCtx = abiertosDe.slice(0, 5).map((t) => { const v = visitaDe(t.id); return { numero: t.data.numero, titulo: t.data.titulo, tipo: t.data.tipo, estado: t.data.estado || 'nuevo', creado: new Date(Number(t.data.creado || 0)).toISOString().slice(0, 10), visita: v ? { fecha: v.data.fecha, hora: v.data.hora || '' } : null }; });
     const presCtx = cli ? pres.filter((p) => p.data.clienteId === cli.id).sort((a, c) => (c.data.fecha || '').localeCompare(a.data.fecha || '')).slice(0, 5)
       .map((p) => ({ numero: p.data.numero, fecha: p.data.fecha, estado: QEST[p.data.estado] || p.data.estado || '', moneda: p.data.moneda || '', total: (p.data.lineas || []).reduce((a, l) => a + n0(l.cant) * n0(l.precio), 0) })) : [];
@@ -168,9 +178,9 @@ Deno.serve(async (req) => {
     if (soporte) soporte.quedan = Math.max(0, soporte.horasDelMes - soporte.usadas);
     const ultimoIn = [...abiertosDe, ...pendientesDe].flatMap((x) => (x.data.chat || x.data.mensajes || []).filter((m) => m.dir === 'in')).sort((a, c) => Number(c.ts) - Number(a.ts)).slice(0, 4).map((m) => s(m.text, 200));
     return json({ ok: true, registrado: !!cli, cliente: cli ? { nombre: cli.data.nombre, contacto: cli.data.contacto || '', abonado: !!cli.data.abonado, direccion: cli.data.direccion || '', personaQueEscribe: persona ? { nombre: persona.nombre || '', area: persona.area || '' } : null } : null,
-      ticketsAbiertos: ticketsCtx, pedidosPendientes: pendientesDe.slice(0, 3).map((e) => ({ titulo: e.data.titulo, tipo: e.data.tipo, estado: e.data.estado, fecha: new Date(Number(e.data.creado || 0)).toISOString().slice(0, 10) })),
+      ticketsAbiertos: ticketsCtx, agenda, pedidosPendientes: pendientesDe.slice(0, 3).map((e) => ({ titulo: e.data.titulo, tipo: e.data.tipo, estado: e.data.estado, fecha: new Date(Number(e.data.creado || 0)).toISOString().slice(0, 10) })),
       presupuestos: presCtx, proyectos: pryCtx.map((p) => ({ nombre: p.data.nombre, estado: p.data.estado || '' })), planos: planosCtx,
-      quienEs, soporte, ...(b.conClientes ? { clientesNombres: clientes.map((c) => s(c.data.nombre, 80)).filter(Boolean).slice(0, 400) } : {}), mensajesAnteriores: ultimoIn, historial, notasInternas, mails: mailsCtx, ctxV: 2, comoEscribeChristian: estilo, minutosDesdeUltimaRespuesta: ultOut ? Math.round((ts - ultOut) / 60000) : null,
+      quienEs, soporte, ...(b.conClientes ? { clientesNombres: clientes.map((c) => s(c.data.nombre, 80)).filter(Boolean).slice(0, 400) } : {}), mensajesAnteriores: ultimoIn, historial, notasInternas, mails: mailsCtx, ctxV: 3, comoEscribeChristian: estilo, minutosDesdeUltimaRespuesta: ultOut ? Math.round((ts - ultOut) / 60000) : null,
       minutosDesdeMiUltimaRespuesta: ultMio ? Math.round((ts - ultMio) / 60000) : null, empresa: { nombre: co, telefono: cfg.telefono || '' } });
   }
 
@@ -248,7 +258,7 @@ Deno.serve(async (req) => {
   const resumen = s(b.resumen, 400), intencion = s(b.intencion, 30);
 
   // 1) ¿Ticket abierto del mismo número o cliente en los últimos 3 días? Se suma ahí (y a su pedido en la bandeja).
-  const abierto = charla ? null : abiertosDe.filter(reciente)[0];
+  const abierto = charla || b.aparte ? null : abiertosDe.filter(reciente)[0];
   if (abierto) {
     const d = { ...abierto.data, chat: [...(abierto.data.chat || []), ...lines], mensaje: [abierto.data.mensaje, texto].filter(Boolean).join('\n'), actualizado: ts };
     if (URGENTE.test(texto) && d.tipo !== 'emergencia') d.tipo = 'emergencia';
@@ -262,7 +272,7 @@ Deno.serve(async (req) => {
   const pend = informe
     ? entradas.filter((e) => e.data.tipo === 'informe' && (e.data.estado || 'nuevo') === 'nuevo' && e.data.tecnicoTel === s(b.tecnicoTel, 30) && ts - Number(e.data.actualizado || 0) < 45 * 60000 && (!b.clienteNombre || !e.data.clienteNombre || e.data.clienteNombre === s(b.clienteNombre, 80)))[0]
     : pendientesDe.filter(reciente).filter((e) => charla === ['charla', 'proveedor', 'spam'].includes(e.data.tipo))[0];
-  if (pend && !aTicket) {
+  if (pend && !aTicket && !b.aparte) {
     const d = { ...pend.data, texto: [pend.data.texto, texto].filter(Boolean).join('\n\n'), mensajes: [...(pend.data.mensajes || []), ...lines], actualizado: ts, intencion: intencion || pend.data.intencion || '',
       fotos: [...(pend.data.fotos || []), ...fotos], materiales: [...(pend.data.materiales || []), ...(Array.isArray(b.materiales) ? b.materiales : [])], pendientes: [pend.data.pendientes, s(b.pendientes, 400)].filter(Boolean).join(' · '), clienteNombre: pend.data.clienteNombre || s(b.clienteNombre, 80) };
     await db.from('docs').update({ data: d, updated_at: nowIso() }).match({ org_id: org, col: 'entradas', id: pend.id });
