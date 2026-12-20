@@ -3125,7 +3125,6 @@ html.d2[data-paleta][data-iconos="senal"] .nav button[aria-current="page"] .pill
     </div>
     <button data-view="oficina" ><svg viewBox="0 0 24 24"><path d="M3 21h18M4 21V9l8-5 8 5v12"/><path d="M9 21v-5h6v5M8 12h2M14 12h2"/></svg>Oficina</button>
     <button data-view="campo"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg>Mi día</button>
-    <button data-view="agentes" class="dsk"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8z"/><path d="M18.5 14.5l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8z"/></svg>Carolina y Gabriela<span class="pill" id="navAg" hidden></span></button>
     <span class="navsec dsk">Operación</span>
     <button data-view="hoy" class="dsk" id="navHoy"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="9" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="5" rx="1.6"/><rect x="13.5" y="11.5" width="7" height="9" rx="1.6"/><rect x="3.5" y="15.5" width="7" height="5" rx="1.6"/></svg>Panel</button>
     <button data-view="vivo" class="dsk"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/><path d="M12 2a10 10 0 0 1 10 10M12 6a6 6 0 0 1 6 6M4 20l5-5M2 12a10 10 0 0 0 10 10"/></svg>En vivo</button>
@@ -3149,6 +3148,7 @@ html.d2[data-paleta][data-iconos="senal"] .nav button[aria-current="page"] .pill
     <button data-view="personal" class="dsk"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M7.5 18c.8-2.4 2.4-3.5 4.5-3.5s3.7 1.1 4.5 3.5"/></svg>Personal</button>
     <button data-view="reportes" class="dsk"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>Reportes</button>
     <button data-view="inventario" class="dsk"><svg viewBox="0 0 24 24"><path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>Inventario</button>
+    <button data-view="agentes" class="dsk"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8z"/><path d="M18.5 14.5l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8z"/></svg>Carolina y Gabriela<span class="pill" id="navAg" hidden></span></button>
     <span class="navsec dsk">Empresa</span>
     <button data-view="mas" class="dsk"><svg viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>Catálogo</button>
     <button data-view="ajustes" class="dsk"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Ajustes</button>
@@ -13173,8 +13173,8 @@ function saveTabs(){const v=[0,1,2].map(i=>$('#tab_'+i)?.value).filter(Boolean);
 function ofiMiDia(){if(!ME)return'';const jobs=arr('trabajos').filter(j=>j.fecha===today()&&(j.tecnicos||[]).includes(ME)).sort((a,b)=>(a.hora||'').localeCompare(b.hora||''));
   const tar=misTareasHtml();
   return`<section class="group ofidia"><h2>Tu día <span class="num">${jobs.length}</span><button class="btn ghost" data-view="campo" style="margin-left:auto;min-height:32px">Ver todo lo tuyo</button></h2>${jobs.length?`<div class="jobs">${jobs.slice(0,4).map(jobCard).join('')}</div>${jobs.length>4?`<p class="hint">y ${jobs.length-4} más en Mi día</p>`:''}`:'<p class="hint" style="margin:0 0 6px">No tenés visitas asignadas para hoy.</p>'}</section>${tar}`}
-const MENUSEC=[['Inicio',['oficina','campo','agentes','inicio']],['Operación',['vivo','bandeja','tickets','calendario','proyectos','planos','tecnicos']],['Comercial',['pipeline','clientes','presupuestos','agenda','trabajos']],
-  ['Administración',['facturacion','gastos','personal','reportes','inventario']],['Empresa',['mas','ajustes','plan','admin']]];
+const MENUSEC=[['Inicio',['oficina','campo','inicio']],['Operación',['vivo','bandeja','tickets','calendario','proyectos','planos','tecnicos']],['Comercial',['pipeline','clientes','presupuestos','agenda','trabajos']],
+  ['Administración',['facturacion','gastos','personal','reportes','inventario','agentes']],['Empresa',['mas','ajustes','plan','admin']]];
 const MENUEXTRA={campo:['Mi día','Tus visitas, tareas y relevamientos'],tickets:['Tickets','Pedidos y fallas de los clientes'],calendario:['Calendario','Visitas de la semana'],pipeline:['CRM','Oportunidades y embudo de ventas'],tecnicos:['Técnicos','Fichas, horas, productividad y liquidación']};
 
 
@@ -16847,8 +16847,8 @@ function luz(){nav.querySelectorAll('svg.oi').forEach(s=>{const b=s.closest('but
 const PRIM={owner:['oficina','hoy','bandeja','tickets','calendario'],encargado:['oficina','hoy','tickets','calendario','vivo'],ventas:['pipeline','clientes','presupuestos','agenda','calendario'],
   administracion:['facturacion','gastos','bandeja','clientes','reportes'],tecnico:['campo','calendario','tickets','proyectos','gastos'],subcontratista:['campo','proyectos','trabajos','ajustes'],
   viewer:['oficina','hoy','tickets','calendario','pipeline']};PRIM.admin=PRIM.owner;
-const GR=[['atencion','Atención',['bandeja','tickets','agentes','vivo']],['obras','Obras',['calendario','proyectos','planos','observ','trabajos','campo']],
-  ['ventas','Ventas',['pipeline','clientes','presupuestos','agenda','calif']],['admin','Administración',['facturacion','gastos','reportes','personal']],
+const GR=[['atencion','Atención',['bandeja','tickets','vivo']],['obras','Obras',['calendario','proyectos','planos','observ','trabajos','campo']],
+  ['ventas','Ventas',['pipeline','clientes','presupuestos','agenda','calif']],['admin','Administración',['facturacion','gastos','reportes','personal','agentes']],
   ['deposito','Depósito y equipo',['inventario','mas','tecnicos']],['empresa','Empresa',['oficina','hoy','inicio','ajustes','plan','admin']]];
 const SECG={'Inicio':'atencion','Operación':'obras','Comercial':'ventas','Administración':'admin','Empresa':'empresa'};
 const POCOS=r=>r==='tecnico'||r==='subcontratista';   // técnico y subcontratista: lo suyo y un solo grupo «Más»
