@@ -16064,7 +16064,7 @@ async function jrnEmpezar(el){if(!jrnPuede(ME)||(jornadaDe(ME)||{}).inicio)retur
   const doc={tec:ME,fecha:f,inicio:t,fin:null,geoIni:geo,veh:c.veh?{hecha:true,fallas:fal,nota,fotos:JRN.fotos.map(x=>x.id)}:null,cambios:prev.cambios||[],origen:'app'};
   if(!await jrnPut(doc)){el.disabled=false;return}
   if(fal.length&&typeof MEMBERS!=='undefined'){const to=Object.keys(MEMBERS).filter(u=>u!==ME&&['owner','admin','encargado'].includes(MEMBERS[u].role));
-    if(to.length)avSend({org:ORG,to,titulo:'Vehículo · '+personName(ME).replace(' (vos)',''),texto:'Al empezar el día marcó con falla: '+fal.join(', ')+(nota?' · '+nota:''),ir:'view:tecnicos'})}
+    if(to.length)avSend({org:ORG,to,titulo:'Vehículo · '+personName(ME).replace(' (vos)',''),texto:'Al empezar el día marcó con falla: '+fal.join(', ')+(nota?' · '+nota:''),ir:'view:despacho'})}
   JRN.chk=[];JRN.nota='';JRN.fotos=[];if(JRN.pant)jrnPant('');
   if(!arr('trabajos').some(j=>j.estado==='en_curso'&&j.fecha===f&&(j.tecnicos||[]).includes(ME)))estPon('disp');
   toast([`Empezaste tu día a las ${jrnHM(t)}`,fal.length&&'Le avisé al encargado lo del vehículo',!navigator.onLine&&'Se sube cuando vuelva la señal'].filter(Boolean).join(' · '));jrnVer()}

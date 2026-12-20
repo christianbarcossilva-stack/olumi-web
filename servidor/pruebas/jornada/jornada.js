@@ -54,7 +54,7 @@ const DATOS = `(async()=>{await put('depositos','dv',{nombre:'Fiorino · ABC 123
       const d = await doc(p);
       T0(`${n}: guarda la jornada con la hora, la ubicación y la revisión`, d && d.tec === 'u-tec' && d.fecha && d.inicio > Date.now() - 6e4 && d.fin === null && d.geoIni && Math.abs(d.geoIni.lat + 34.8836) < 1e-3 && d.veh && d.veh.hecha && d.veh.fallas.join() === 'Elementos de seguridad,Limpieza' && d.veh.nota === 'Falta el matafuego' && Array.isArray(d.cambios) && d.origen === 'app', d);
       const av = await p.evaluate(() => window.__avisos);
-      T0(`${n}: le avisa al encargado y al dueño lo del vehículo`, av.length === 1 && av[0].to.includes('u-enc') && av[0].to.includes('u-owner') && /Limpieza/.test(av[0].texto), av);
+      T0(`${n}: le avisa al encargado y al dueño lo del vehículo`, av.length === 1 && av[0].to.includes('u-enc') && av[0].to.includes('u-owner') && /Limpieza/.test(av[0].texto) && av[0].ir === 'view:despacho', av);
       T0(`${n}: jornadaDe() devuelve el mismo doc`, await p.T("JSON.stringify(jornadaDe(ME,today()))===JSON.stringify(__fake.get('jornadas',ME+'_'+today()))"));
       T0(`${n}: «¿En qué estás?» queda en Disponible`, await p.T("(D.estados[ME]||{}).e==='disp'"));
     } else { await p.click('[data-jrn="empezar"]'); await p.waitForTimeout(900); }
