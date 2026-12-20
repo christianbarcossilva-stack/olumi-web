@@ -10,6 +10,9 @@ export const IC = {
   caminar: '<circle cx="13" cy="4.5" r="2"/><path d="M9.5 21l2.5-6 2.5 2.5V21M12 15l1-5.5 3 3h3M13 9.5l-3.5 1.5L8 14"/>',
   catalogo: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M17.5 14v7M14 17.5h7"/>',
   deshacer: '<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-4"/>',
+  // pegar estilo (rodillo de pintar) y atajos de teclado
+  pincel: '<rect x="3.5" y="3.5" width="14" height="5" rx="1.5"/><path d="M17.5 6h2a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H11v3"/><rect x="9.5" y="14" width="3" height="7" rx="1"/>',
+  teclado: '<rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.01M9.5 10h.01M13 10h.01M16.5 10h.01M6 13.5h.01M18 10h.01M8 14.5h8"/>',
   rehacer: '<path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h4"/>',
   grilla: '<path d="M3 9h18M3 15h18M9 3v18M15 3v18"/><rect x="3" y="3" width="18" height="18" rx="2"/>',
   capas: '<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>',

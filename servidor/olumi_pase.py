@@ -5,7 +5,7 @@ Uso, desde la raíz del repositorio:  python3 servidor/olumi_pase.py VERSION CAC
 Solo con el «sí» de Christian. olumi/app/ NO se edita a mano: se arma con este guion (y la demo con servidor/olumi_demo.py).
 
 Qué cambia de la beta a la app (el index es el mismo: la app se da cuenta sola de que es la beta por la dirección /beta/):
-- index.html: la versión que se informa (errores y «Escribirle a Unity Tech») y la llave de las tercerizadas (abajo).
+- index.html: la versión que se informa (errores y «Escribirle a Unity Tech») y las llaves (abajo): tercerizadas, avisos por WhatsApp y cobro en el portal.
 - sw.js: su propia caché (olumi-app-vNN) y borra solo las copias viejas de la app.
 - manifest.webmanifest: «Olumi» (la beta dice «Olumi · pruebas»).
 - version.json: versión, fecha y caché.
@@ -18,6 +18,14 @@ import datetime, json, pathlib, re, shutil, sys
 # automatizaciones). Prendida el 17/12/2026: servidor/supabase/tercerizadas-1.61.sql ya está aplicado en la base (con el sí de Christian, 09:57).
 # Para prenderla: aplicar ese SQL, poner True acá y volver a correr el pase con una caché nueva.
 TERCERIZADAS = True
+# LLAVE de los avisos automáticos de la visita por WhatsApp (1.63: «Salí para allá», llegó y terminó, función wa-aviso). Apagada el 20/12/2026:
+# Christian pausó todo el WhatsApp → Olumi (19/12). Apagada, la app no llama nunca a wa-aviso, Ajustes los muestra sin poder prenderlos
+# («falta activarlos») y el técnico avisa a mano como siempre. Para prenderla: el sí de Christian, poner True y volver a correr el pase.
+WA_AVISOS = False
+# LLAVE del cobro en el portal con Mercado Pago (1.65). Apagada hasta cargar en el servidor las claves MP_COBROS_* («ut clave») y probarlo:
+# apagada, el portal no muestra «Pagar» ni «Pagar la seña» (muestra los datos para transferir), no hay «Link de pago» y Ajustes › Cobros
+# dice que se está terminando de instalar. Para prenderla: cargar las claves, poner True y volver a correr el pase con una caché nueva.
+COBRO_PORTAL = False
 
 R = pathlib.Path(__file__).resolve().parent.parent / 'olumi'
 B, A = R / 'beta', R / 'app'
@@ -48,6 +56,17 @@ rep("['actividades','trabajos','tickets','tercerizadas','partes'].every(c=>liveC
 sub(r"\$\{(fila\('papeles',[^\n]*?\))\}\n", r"${TERCERIZADAS?\1:''}\n")
 sub(r"\$\{(fila\('parte',[^\n]*?\))\}`;", r"${TERCERIZADAS?\1:''}`;")
 rep("<h2>Por técnico, cuadrilla o tercerizada</h2>", "<h2>${TERCERIZADAS?'Por técnico, cuadrilla o tercerizada':'Por técnico o cuadrilla'}</h2>")
+
+# avisos automáticos por WhatsApp (1.63): con la llave apagada no sale ninguno; el aviso a mano (abrir WhatsApp o copiar) queda igual
+rep("const waAuto=k=>waApi()&&", f"const WA_AVISOS={'true' if WA_AVISOS else 'false'};   // llave: la pone servidor/olumi_pase.py (WhatsApp → Olumi en pausa)\nconst waAuto=k=>WA_AVISOS&&waApi()&&")
+rep("async function waAviso(id,k,eta,min){const j=D.trabajos[id];if(!j||", "async function waAviso(id,k,eta,min){const j=D.trabajos[id];if(!WA_AVISOS||!j||")
+rep("api=waApi(),co=CFG.nombre||'tu empresa';", "api=WA_AVISOS&&waApi(),co=CFG.nombre||'tu empresa';")
+rep("'Necesitan el WhatsApp de la empresa conectado (WhatsApp automático, en tu plan). Mientras tanto, el técnico le avisa a mano con un toque cuando sale.'",
+    "(WA_AVISOS?'Necesitan el WhatsApp de la empresa conectado (WhatsApp automático, en tu plan). Mientras tanto, el técnico le avisa a mano con un toque cuando sale.':'Todavía no salen solos: falta activarlos. Mientras tanto, el técnico le avisa a mano con un toque cuando sale.')")
+
+# cobro en el portal (1.65): con la llave apagada no hay botón de pago (el portal muestra los datos para transferir) ni conexión en Ajustes
+rep("const mpOn=()=>!NATIVE&&", f"const COBRO_PORTAL={'true' if COBRO_PORTAL else 'false'};   // llave: la pone servidor/olumi_pase.py (faltan las claves MP_COBROS_*)\nconst mpOn=()=>COBRO_PORTAL&&!NATIVE&&")
+rep("const on=mpOn(),c=CFG.mpCobros||{},E=L65.est;", "const on=mpOn(),c=CFG.mpCobros||{},E=COBRO_PORTAL?L65.est:{falta:true};")
 
 # ninguna ruta a la beta (las pruebas de /beta/ en la dirección son de la app y quedan)
 raro = re.findall(r"""["'(`][^"'(`\s]*\bbeta/[^"'`)\s]*""", s)
@@ -82,7 +101,8 @@ sw = sw.replace('En el mismo dominio viven la Olumi oficial, Ondi y Kliva', 'En 
 m = json.loads((B / 'manifest.webmanifest').read_text(encoding='utf8')); m.update(name='Olumi', short_name='Olumi')
 (A / 'manifest.webmanifest').write_text(json.dumps(m, ensure_ascii=False, indent=2) + '\n', encoding='utf8')
 (A / 'version.json').write_text(json.dumps({'version': VER, 'fecha': datetime.date.today().isoformat(), 'cache': f'olumi-app-v{N}'}) + '\n', encoding='utf8')
-print(f'Olumi {VER} para clientes armada desde la beta · caché olumi-app-v{N} · tercerizadas {"prendidas" if TERCERIZADAS else "apagadas"}')
+print(f'Olumi {VER} para clientes armada desde la beta · caché olumi-app-v{N} · tercerizadas {"prendidas" if TERCERIZADAS else "apagadas"}'
+      f' · avisos por WhatsApp {"prendidos" if WA_AVISOS else "apagados"} · cobro en el portal {"prendido" if COBRO_PORTAL else "apagado"}')
 
 # la demo (olumi/beta/demo-cliente.html) se vuelve a armar con la beta de hoy
 import subprocess; subprocess.run([sys.executable, str(pathlib.Path(__file__).with_name('olumi_demo.py'))], check=True)

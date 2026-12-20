@@ -178,7 +178,9 @@ export function crearMotor(canvas, o = {}) {
   motor.rayo = (x, y) => { const r = canvas.getBoundingClientRect(); ndc.set((x - r.left) / r.width * 2 - 1, -((y - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, cam); return ray; };
   motor.pisoY = 0; motor.enPiso = (x, y, h = motor.pisoY) => {   // editando en una planta alta, el puntero cae sobre el piso de esa planta
    piso.constant = -h; const p = new THREE.Vector3(); return motor.rayo(x, y).ray.intersectPlane(piso, p) ? p : null; };
-  motor.tocar = (x, y, objs) => motor.rayo(x, y).intersectObjects(objs, true);
+  // lo escondido (el techo sacado con X, lo de la planta de arriba) no se toca: antes el techo invisible se quedaba con el clic del mueble de abajo
+  const seVe = o => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
+  motor.tocar = (x, y, objs) => motor.rayo(x, y).intersectObjects(objs, true).filter(h => seVe(h.object));
   motor.aPantalla = v => { const p = v.clone().project(cam), r = canvas.getBoundingClientRect(); return { x: (p.x + 1) / 2 * r.width, y: (1 - p.y) / 2 * r.height, z: p.z }; };
 
   // controles de Los Sims 4: rueda acerca hacia el mouse, clic derecho gira, arrastrar el piso desplaza; WASD/flechas desplazan, Z/X acercan, , . giran
@@ -263,11 +265,13 @@ export function crearMotor(canvas, o = {}) {
   // que el jugador puso en esa tecla. Una tecla de fábrica que quedó sin acción no hace nada. Mañana el mando y la VR entran por el mismo lugar.
   const ACC = { adelante: 'w', atras: 's', izq: 'a', der: 'd', saltar: ' ', correr: 'shift', subir: 'e', bajar: 'q', vista: 'v', editar: 'f', inventario: 'tab', girar: 'r' };
   const AJ = { sens: 1, invY: false, encimar: false, personaje: '', teclas: {} }; try { const g = JSON.parse(localStorage.getItem('motor.ajustes')); if (g && typeof g === 'object') Object.assign(AJ, g, { teclas: { ...(g.teclas || {}) } }); } catch (er) {}
+  // lo guardado en la cuenta de la persona (o.ajustes, lo pasa la app) gana sobre lo de este equipo; la calidad de imagen queda por equipo
+  if (o.ajustes && typeof o.ajustes === 'object') { const { calidad, ...c } = o.ajustes; Object.assign(AJ, c, { teclas: { ...(c.teclas || {}) } }); }
   let DE = {}; const teclaDe = a => AJ.teclas[a] || ACC[a];
   function mapear() { DE = {}; for (const a in ACC) DE[teclaDe(a)] = ACC[a]; for (const a in ACC) if (!(ACC[a] in DE)) DE[ACC[a]] = ''; AJ.sens = Math.max(0.2, Math.min(3, +AJ.sens || 1)); }
   mapear(); motor.aj = AJ; motor.ACC = ACC; motor.teclaDe = teclaDe; motor.canon = k => (k in DE ? DE[k] : k);
   motor.nomTecla = k => ({ ' ': 'Espacio', shift: 'Shift', tab: 'Tab', enter: 'Enter', control: 'Ctrl', alt: 'Alt', arrowup: '↑', arrowdown: '↓', arrowleft: '←', arrowright: '→', backspace: 'Retroceso', capslock: 'Bloq Mayús' }[k] || (k.length === 1 ? k.toUpperCase() : k.charAt(0).toUpperCase() + k.slice(1)));
-  motor.guardarAj = () => { mapear(); try { localStorage.setItem('motor.ajustes', JSON.stringify(AJ)); } catch (er) {} motor.alAjustes && motor.alAjustes(); };
+  motor.guardarAj = () => { mapear(); try { localStorage.setItem('motor.ajustes', JSON.stringify(AJ)); } catch (er) {} motor.alAjustes && motor.alAjustes(); motor.alGuardarPrefs && motor.alGuardarPrefs(); };
   const MI = { x: 0, y: 0, f: NaN, t: -1e9, btn: 0, ok: false, falla: 0, s: 0.0021, prog: -1e9 }, sint = new WeakSet(); motor.mirando = false; motor.sinMira = !canvas.requestPointerLock || navigator.webdriver === true;   // un navegador manejado por un programa (las pruebas) no toma el mouse: el de pruebas se cae al apretar una tecla con el mouse tomado
   const enCentro = () => { const r = canvas.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
   function alCentro(tipo, e) { const [x, y] = enCentro(), ini = { bubbles: true, cancelable: true, clientX: x, clientY: y, button: e ? e.button : -1, buttons: e ? e.buttons : MI.btn, shiftKey: e ? e.shiftKey : !!teclas.shift, altKey: e ? e.altKey : !!teclas.alt, ctrlKey: !!(e && e.ctrlKey), metaKey: !!(e && e.metaKey) };

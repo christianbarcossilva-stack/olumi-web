@@ -11,7 +11,10 @@
 ## Cómo se pasa la beta a clientes (desde la 1.61, 17/12)
 - `python3 servidor/olumi_pase.py VERSION CACHE` (por ejemplo `python3 servidor/olumi_pase.py 1.61 57`): arma `olumi/app/` desde `olumi/beta/`. **`olumi/app/` no se edita a mano.**
   El index es el mismo de la beta (la app se da cuenta sola por la dirección); cambian la versión que informa, la caché del `sw.js` (`olumi-app-vNN`, siempre una nueva), el `manifest`, `version.json`, y no van `demo-cliente.html` ni `avatares.html`.
-- **Llave de las tercerizadas**: `TERCERIZADAS = False` arriba de `servidor/olumi_pase.py`. Apagada hasta aplicar `servidor/supabase/tercerizadas-1.61.sql` (espera el sí de Christian). Para prenderla: aplicar el SQL, poner `True` y volver a correr el pase con caché nueva.
+- **Llaves** arriba de `servidor/olumi_pase.py` (cada una se cambia ahí y se vuelve a correr el pase con caché nueva):
+  - `TERCERIZADAS = True` (prendida el 17/12, con `servidor/supabase/tercerizadas-1.61.sql` aplicado).
+  - `WA_AVISOS = False` (20/12): los avisos automáticos de la visita por WhatsApp (1.63) no salen; Ajustes dice «falta activarlos». WhatsApp → Olumi está en pausa (Christian, 19/12): se prende solo con su sí.
+  - `COBRO_PORTAL = False` (20/12): sin «Pagar» en el portal ni «Link de pago» (el portal muestra los datos para transferir). Se prende después de cargar las claves `MP_COBROS_*` con `ut clave` y probar un pago.
 - La demo con datos inventados (`olumi/beta/demo-cliente.html`, el portal como lo ve un cliente) la arma `servidor/olumi_demo.py` (el pase la arma solo). Datos en `servidor/olumi-demo/datos.json`, nunca nombres reales.
 - Después del pase: las copias para iPhone y Android con el mismo número.
 
