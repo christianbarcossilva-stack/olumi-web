@@ -22,7 +22,7 @@
     idioma_test.go:115: ping linux: 0.04 ms, TTL 64
 --- PASS: TestPingLocal (1.00s)
 === RUN   TestMisRedes
-    idioma_test.go:135: redes: [{IP:10.1.0.118 Red:10.1.0.0/24 Placa:eth0 Cuanto:254 Prefijo:20 Mascara:255.255.240.0 Entera:10.1.0.0/20 Wifi:false SSID: Activa:true}]
+    idioma_test.go:135: redes: [{IP:10.1.0.35 Red:10.1.0.0/24 Placa:eth0 Cuanto:254 Prefijo:20 Mascara:255.255.240.0 Entera:10.1.0.0/20 Wifi:false SSID: Activa:true}]
 --- PASS: TestMisRedes (0.00s)
 === RUN   TestMasNueva
 --- PASS: TestMasNueva (0.00s)
@@ -43,14 +43,14 @@
   TripleDES, CFB = algorithms.TripleDES, modes.CFB
     red_test.go:189: 2c  : 2.441s
     red_test.go:189: 1  : 17.22s
-    red_test.go:189: 3 tecnico AES: 2.581s
+    red_test.go:189: 3 tecnico AES: 2.58s
     red_test.go:189: 3 lector : 2.58s
-    red_test.go:189: 3 viejo DES: 2.579s
---- PASS: TestRedFalsa (28.71s)
+    red_test.go:189: 3 viejo DES: 2.58s
+--- PASS: TestRedFalsa (28.72s)
 === RUN   TestCofre
 --- PASS: TestCofre (0.00s)
 === RUN   TestEscucharPermiso
-    red_test.go:252: linux: En Linux, escuchar al switch necesita permiso de captura. Abrí una terminal y escribí: sudo setcap cap_net_raw+ep "/tmp/go-build523425548/b001/ondiscanner.test" (una sola vez). Sin eso, alcanza con leer los switches por SNMP.
+    red_test.go:252: linux: En Linux, escuchar al switch necesita permiso de captura. Abrí una terminal y escribí: sudo setcap cap_net_raw+ep "/tmp/go-build1787529203/b001/ondiscanner.test" (una sola vez). Sin eso, alcanza con leer los switches por SNMP.
 --- PASS: TestEscucharPermiso (0.00s)
 === RUN   TestSnmpdReal
     red_test.go:284: 2c   : runnervmee2he · 4 interfaces · 2 redes · 1 en la ARP
@@ -94,8 +94,8 @@
 === RUN   TestCompletarLecturaDeLaMac
 --- PASS: TestCompletarLecturaDeLaMac (0.00s)
 PASS
-ok  	ondiscanner	46.472s
+ok  	ondiscanner	46.491s
 === RUN   TestEscucharPermiso
     red_test.go:250: linux: se puede escuchar en eth0
---- PASS: TestEscucharPermiso (1.78s)
+--- PASS: TestEscucharPermiso (1.99s)
 PASS

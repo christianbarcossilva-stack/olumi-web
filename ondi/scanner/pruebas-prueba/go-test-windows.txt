@@ -11,20 +11,20 @@
 --- SKIP: TestDescubrirMulticast (1.51s)
 === RUN   TestEscaneoCamarasYCambios
     descubrir_test.go:148: no llegó el multicast en esta máquina
---- SKIP: TestEscaneoCamarasYCambios (3.63s)
+--- SKIP: TestEscaneoCamarasYCambios (3.59s)
 === RUN   TestIdiomaDe
 --- PASS: TestIdiomaDe (0.00s)
 === RUN   TestIdiomaElegidoYT
 --- PASS: TestIdiomaElegidoYT (0.01s)
 === RUN   TestDiccionarios
---- PASS: TestDiccionarios (0.04s)
+--- PASS: TestDiccionarios (0.05s)
 === RUN   TestNetshPlacas
 --- PASS: TestNetshPlacas (0.00s)
 === RUN   TestPingLocal
     idioma_test.go:115: ping windows: 1.00 ms, TTL 128
---- PASS: TestPingLocal (0.46s)
+--- PASS: TestPingLocal (0.20s)
 === RUN   TestMisRedes
-    idioma_test.go:135: redes: [{IP:10.1.0.100 Red:10.1.0.0/24 Placa:Ethernet 3 Cuanto:254 Prefijo:20 Mascara:255.255.240.0 Entera:10.1.0.0/20 Wifi:false SSID: Activa:true}]
+    idioma_test.go:135: redes: [{IP:10.1.0.104 Red:10.1.0.0/24 Placa:Ethernet 3 Cuanto:254 Prefijo:20 Mascara:255.255.240.0 Entera:10.1.0.0/20 Wifi:false SSID: Activa:true}]
 --- PASS: TestMisRedes (0.00s)
 === RUN   TestMasNueva
 --- PASS: TestMasNueva (0.00s)
@@ -86,4 +86,4 @@
 === RUN   TestCompletarLecturaDeLaMac
 --- PASS: TestCompletarLecturaDeLaMac (0.00s)
 PASS
-ok  	ondiscanner	6.952s
+ok  	ondiscanner	6.634s

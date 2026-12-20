@@ -8,23 +8,23 @@
 --- PASS: TestLeerSSDP (0.00s)
 === RUN   TestDescubrirMulticast
     descubrir_test.go:96: no llegó el multicast en esta máquina (encontrado: map[])
---- SKIP: TestDescubrirMulticast (1.51s)
+--- SKIP: TestDescubrirMulticast (1.50s)
 === RUN   TestEscaneoCamarasYCambios
     descubrir_test.go:148: no llegó el multicast en esta máquina
---- SKIP: TestEscaneoCamarasYCambios (4.80s)
+--- SKIP: TestEscaneoCamarasYCambios (4.67s)
 === RUN   TestIdiomaDe
 --- PASS: TestIdiomaDe (0.00s)
 === RUN   TestIdiomaElegidoYT
---- PASS: TestIdiomaElegidoYT (0.03s)
+--- PASS: TestIdiomaElegidoYT (0.02s)
 === RUN   TestDiccionarios
---- PASS: TestDiccionarios (0.09s)
+--- PASS: TestDiccionarios (0.06s)
 === RUN   TestNetshPlacas
 --- PASS: TestNetshPlacas (0.00s)
 === RUN   TestPingLocal
-    idioma_test.go:115: ping darwin: 0.15 ms, TTL 64
---- PASS: TestPingLocal (1.86s)
+    idioma_test.go:115: ping darwin: 0.07 ms, TTL 64
+--- PASS: TestPingLocal (1.99s)
 === RUN   TestMisRedes
-    idioma_test.go:135: redes: [{IP:192.168.64.5 Red:192.168.64.0/24 Placa:en0 Cuanto:254 Prefijo:24 Mascara:255.255.255.0 Entera: Wifi:false SSID: Activa:true}]
+    idioma_test.go:135: redes: [{IP:192.168.64.4 Red:192.168.64.0/24 Placa:en0 Cuanto:254 Prefijo:24 Mascara:255.255.255.0 Entera: Wifi:false SSID: Activa:true}]
 --- PASS: TestMisRedes (0.00s)
 === RUN   TestMasNueva
 --- PASS: TestMasNueva (0.00s)
@@ -35,7 +35,7 @@
 === RUN   TestInseguro
 --- PASS: TestInseguro (0.00s)
 === RUN   TestClaveLocal
---- PASS: TestClaveLocal (0.03s)
+--- PASS: TestClaveLocal (0.02s)
 === RUN   TestBER
 --- PASS: TestBER (0.00s)
 === RUN   TestLLDPyCDP
@@ -86,7 +86,7 @@
 === RUN   TestCompletarLecturaDeLaMac
 --- PASS: TestCompletarLecturaDeLaMac (0.00s)
 PASS
-ok  	ondiscanner	9.273s
+ok  	ondiscanner	9.197s
 === RUN   TestEscucharPermiso
     red_test.go:250: darwin: se puede escuchar en en0
 --- PASS: TestEscucharPermiso (2.03s)
