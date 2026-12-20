@@ -182,9 +182,9 @@ const ipN = s => s.split('.').reduce((a, x) => a * 256 + +x, 0);
       await f.evaluate(() => window.postMessage({ ondi: 'sumado', ips: ['192.168.1.1'], cliente: 'Intruso' }, location.origin)); await espera(150);
       ok('no hace caso a mensajes que no vienen del padre', await f.evaluate(() => !window.OndiEscaneo.S.agregados.has('192.168.1.1')));
       await q.evaluate(() => { window.respuesta = 'sumado'; }); await f.click('#sumarTodos');
-      await f.waitForFunction(() => window.OndiEscaneo.S.agregados.size >= 14);
+      await f.waitForFunction(n => window.OndiEscaneo.S.agregados.size >= n, HERR === 'herr' ? 14 : 13);
       const s2 = await q.evaluate(() => window.recibidos.filter(m => m.ondi === 'sumar').pop().equipos.map(e => e.ip));
-      ok('«Agregar todos» manda los que faltan (sin esta compu ni los ya agregados)', s2.length === 13 && !s2.includes('192.168.1.50') && !s2.includes('192.168.1.20'), s2.length + ' equipos');
+      ok('«Agregar todos» manda los que faltan (sin esta compu, ni los ya agregados, ni los celulares desde la 1.7.2)', s2.length === (HERR === 'herr' ? 13 : 12) && !s2.includes('192.168.1.50') && !s2.includes('192.168.1.20') && (HERR === 'herr' || !s2.includes('192.168.1.70')), s2.length + ' equipos');
       await q.screenshot({ path: path.join(OUT, 'ondi-1440-oscuro.png') });
       await q.setViewportSize({ width: 390, height: 844 }); await espera(300); await q.screenshot({ path: path.join(OUT, 'ondi-390-oscuro.png') });
       await c.close(); }

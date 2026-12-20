@@ -218,7 +218,7 @@ function pintarTabla() {
   const pres = S.filas.filter(e => !e.falta).length, vis = L.length;
   $('#cuenta').innerHTML = !S.filas.length ? '' : vis === S.filas.length || (S.filtro === 'todos' && !S.q && vis === pres) ? `<b>${plural(pres, 'equipo', 'equipos')}</b>` : `<b>${vis}</b> de ${pres}`;
   $('#exportar').disabled = !S.filas.some(e => !e.prov);
-  const sb = $('#sumarTodos'); sb.hidden = !EMBEBIDO || !S.filas.length; if (EMBEBIDO) { const quedan = L.filter(e => !e.prov && !e.falta && !e.yo && !S.agregados.has(e.ip)); sb.disabled = !quedan.length || !!S.corre || S.sumando.size > 0;
+  const sb = $('#sumarTodos'); sb.hidden = !EMBEBIDO || !S.filas.length; if (EMBEBIDO) { const quedan = paraTodos(L).filter(e => !S.agregados.has(e.ip)); sb.disabled = !quedan.length || !!S.corre || S.sumando.size > 0;
     sb.title = quedan.length ? `Agregar ${plural(quedan.length, 'equipo', 'equipos')} al cliente en Ondi` : 'Ya están todos agregados'; sb.lastChild.textContent = quedan.length && quedan.length < pres ? `Agregar ${quedan.length}` : 'Agregar todos'; }
 }
 
@@ -461,6 +461,9 @@ function bajarPDF() {
    Adentro de Ondi web: agregar al cliente (lo guarda Ondi, no esta página)
    ====================================================================== */
 let tSumar = 0;
+// «Agregar todos» (Ondi Scanner 1.7.2): sin los celulares ni las tablets, que se duermen y van y vienen (en Ondi darían
+// alertas de caída falsas); uno por uno se pueden agregar igual
+const paraTodos = L => L.filter(e => !e.prov && !e.falta && !e.yo && e.tipoV !== 'movil');
 function sumar(lista) {
   if (!EMBEBIDO) return;
   const L = lista.filter(e => !e.prov && !e.falta && !e.yo && !S.agregados.has(e.ip) && !S.sumando.has(e.ip));
@@ -519,7 +522,7 @@ function eventos() {
     const n = paraBajar().length, v = await menu(e.currentTarget, [`Bajar ${plural(n, 'equipo', 'equipos')}${n < S.filas.filter(x => !x.prov).length ? ' (los que se ven)' : ''}`, ['csv', 'tabla', 'Lista para Excel<small>CSV, se abre en Excel o Google Sheets</small>'], ['png', 'imagen', 'Imagen de la tabla<small>PNG, para mandar por WhatsApp o correo</small>'], ['pdf', 'pdf', 'PDF para el cliente<small>Se guarda desde la ventana de imprimir</small>']]);
     if (v === 'csv') bajarCSV(); else if (v === 'png') bajarImagen(); else if (v === 'pdf') bajarPDF();
   });
-  $('#sumarTodos').addEventListener('click', () => sumar(visibles()));
+  $('#sumarTodos').addEventListener('click', () => sumar(paraTodos(visibles())));
   $('#resumenBtn').addEventListener('click', () => { S.sel = null; pintarTabla(); pintarDetalle(); $('#detalle').classList.add('abierto'); });
   $('#buscar').addEventListener('input', e => { S.q = e.target.value; pintarTabla(); });
   $('#ordenSel').addEventListener('change', e => { S.orden = { col: e.target.value, dir: 1 }; pintarTabla(); });
