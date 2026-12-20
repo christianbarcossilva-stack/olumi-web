@@ -1,0 +1,95 @@
+=== RUN   TestLeerSADP
+--- PASS: TestLeerSADP (0.00s)
+=== RUN   TestLeerDahua
+--- PASS: TestLeerDahua (0.00s)
+=== RUN   TestLeerONVIF
+--- PASS: TestLeerONVIF (0.00s)
+=== RUN   TestLeerSSDP
+--- PASS: TestLeerSSDP (0.00s)
+=== RUN   TestDescubrirMulticast
+    descubrir_test.go:96: no llegó el multicast en esta máquina (encontrado: map[])
+--- SKIP: TestDescubrirMulticast (1.50s)
+=== RUN   TestEscaneoCamarasYCambios
+    descubrir_test.go:148: no llegó el multicast en esta máquina
+--- SKIP: TestEscaneoCamarasYCambios (4.77s)
+=== RUN   TestIdiomaDe
+--- PASS: TestIdiomaDe (0.00s)
+=== RUN   TestIdiomaElegidoYT
+--- PASS: TestIdiomaElegidoYT (0.02s)
+=== RUN   TestDiccionarios
+--- PASS: TestDiccionarios (0.08s)
+=== RUN   TestNetshPlacas
+--- PASS: TestNetshPlacas (0.00s)
+=== RUN   TestPingLocal
+    idioma_test.go:115: ping darwin: 0.09 ms, TTL 64
+--- PASS: TestPingLocal (1.86s)
+=== RUN   TestMisRedes
+    idioma_test.go:135: redes: [{IP:192.168.64.4 Red:192.168.64.0/24 Placa:en0 Cuanto:254 Prefijo:24 Mascara:255.255.255.0 Entera: Wifi:false SSID: Activa:true}]
+--- PASS: TestMisRedes (0.00s)
+=== RUN   TestMasNueva
+--- PASS: TestMasNueva (0.00s)
+=== RUN   TestPuerta
+--- PASS: TestPuerta (0.00s)
+=== RUN   TestLeerPuertos
+--- PASS: TestLeerPuertos (0.00s)
+=== RUN   TestInseguro
+--- PASS: TestInseguro (0.00s)
+=== RUN   TestClaveLocal
+--- PASS: TestClaveLocal (0.03s)
+=== RUN   TestBER
+--- PASS: TestBER (0.00s)
+=== RUN   TestLLDPyCDP
+--- PASS: TestLLDPyCDP (0.00s)
+=== RUN   TestRedFalsa
+    red_test.go:92: hace falta Linux (127.0.0.2-4) y python3 con cryptography
+--- SKIP: TestRedFalsa (0.00s)
+=== RUN   TestCofre
+--- PASS: TestCofre (0.00s)
+=== RUN   TestEscucharPermiso
+    red_test.go:252: darwin: En la Mac, escuchar al switch necesita permiso de captura de paquetes (el que deja Wireshark al instalar «ChmodBPF»). Sin eso, alcanza con leer los switches por SNMP.
+--- PASS: TestEscucharPermiso (0.00s)
+=== RUN   TestSnmpdReal
+    red_test.go:261: ONDI_SNMPD=1 con snmpd en 127.0.0.1 (lo arma el workflow)
+--- SKIP: TestSnmpdReal (0.00s)
+=== RUN   TestFechaFirmware
+--- PASS: TestFechaFirmware (0.00s)
+=== RUN   TestBaseSeguridad
+--- PASS: TestBaseSeguridad (0.00s)
+=== RUN   TestRevisarEquipo
+--- PASS: TestRevisarEquipo (0.00s)
+=== RUN   TestReEnlaces
+--- PASS: TestReEnlaces (0.00s)
+=== RUN   TestDHCPDosServidores
+--- PASS: TestDHCPDosServidores (0.90s)
+=== RUN   TestRutasYDNS
+--- PASS: TestRutasYDNS (0.00s)
+=== RUN   TestIGD
+--- PASS: TestIGD (0.00s)
+=== RUN   TestSinClave
+--- PASS: TestSinClave (0.00s)
+=== RUN   TestInformeRevision
+    revision_test.go:322: al informe le falta "Hay 2 servidores DHCP"
+--- FAIL: TestInformeRevision (0.00s)
+=== RUN   TestCanalBandaFrecuencia
+--- PASS: TestCanalBandaFrecuencia (0.00s)
+=== RUN   TestElementosDelBeacon
+--- PASS: TestElementosDelBeacon (0.00s)
+=== RUN   TestListaBSSDeWindows
+--- PASS: TestListaBSSDeWindows (0.00s)
+=== RUN   TestEdadFiletime
+--- PASS: TestEdadFiletime (0.00s)
+=== RUN   TestInterfacesYConexion
+--- PASS: TestInterfacesYConexion (0.00s)
+=== RUN   TestSystemProfiler
+--- PASS: TestSystemProfiler (0.00s)
+=== RUN   TestNmcliYProc
+--- PASS: TestNmcliYProc (0.00s)
+=== RUN   TestCompletarLecturaDeLaMac
+--- PASS: TestCompletarLecturaDeLaMac (0.00s)
+FAIL
+FAIL	ondiscanner	9.207s
+FAIL
+=== RUN   TestEscucharPermiso
+    red_test.go:250: darwin: se puede escuchar en en0
+--- PASS: TestEscucharPermiso (2.04s)
+PASS
