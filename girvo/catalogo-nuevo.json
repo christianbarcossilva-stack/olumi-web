@@ -1,6 +1,6 @@
 {
- "v": 1,
- "nota": "Lo nuevo del 15/12. La página lo muestra solo con «Probar lo nuevo» prendido (?nuevo=1). El motor lo conoce siempre (motor.mjs → sumarCatalogo).",
+ "v": 2,
+ "nota": "Lo nuevo del 15/12 y el paso «Código» del 20/12. La página lo muestra solo con «Probar lo nuevo» prendido (?nuevo=1). El motor lo conoce siempre (motor.mjs → sumarCatalogo).",
  "grupos": {
   "tienda": {
    "t": "Sistema de gestión",
@@ -16,7 +16,8 @@
   "camion": "<path d=\"M3 7h11v9H3zM14 10h4l3 3v3h-7\"/><circle cx=\"7\" cy=\"17.5\" r=\"1.8\"/><circle cx=\"17\" cy=\"17.5\" r=\"1.8\"/>",
   "juntar": "<path d=\"M4 5c0 5 4 7 8 7M4 19c0-5 4-7 8-7M12 12h8\"/><path d=\"M17 9l3 3-3 3\"/>",
   "instagram": "<rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"5\"/><circle cx=\"12\" cy=\"12\" r=\"3.6\"/><path d=\"M16.6 7.4h.01\"/>",
-  "apps": "<rect x=\"3.5\" y=\"3.5\" width=\"7\" height=\"7\" rx=\"1.8\"/><rect x=\"13.5\" y=\"13.5\" width=\"7\" height=\"7\" rx=\"1.8\"/><path d=\"M14 7h3a3.5 3.5 0 0 1 3.5 3.5V11M10 17H7a3.5 3.5 0 0 1-3.5-3.5V13\"/>"
+  "apps": "<rect x=\"3.5\" y=\"3.5\" width=\"7\" height=\"7\" rx=\"1.8\"/><rect x=\"13.5\" y=\"13.5\" width=\"7\" height=\"7\" rx=\"1.8\"/><path d=\"M14 7h3a3.5 3.5 0 0 1 3.5 3.5V11M10 17H7a3.5 3.5 0 0 1-3.5-3.5V13\"/>",
+  "codigo": "<path d=\"M9 7l-5 5 5 5M15 7l5 5-5 5\"/>"
  },
  "bloques": {
   "disparo.evento": {
@@ -387,6 +388,40 @@
     "{guardar_en}.resumen",
     "{guardar_en}.urgente",
     "asunto"
+   ]
+  },
+  "codigo": {
+   "titulo": "Código",
+   "categoria": "hacer",
+   "grupo": "datos",
+   "icono": "codigo",
+   "salidas": [
+    "sigue"
+   ],
+   "ayuda": "Para lo que no sale con «Calcular»: unas líneas de JavaScript. Los datos de los pasos anteriores están en «datos» (datos.texto, datos.nombre…) y lo que devuelve con «return» queda en {{resultado}}. Con console.log(...) se anota algo que después se ve en la ejecución. Corre encerrado: no puede abrir páginas, leer archivos ni ver las claves; para eso están «Pedido web» y los demás pasos. Es el «Code» de n8n.",
+   "campos": [
+    {
+     "k": "codigo",
+     "l": "Código (JavaScript)",
+     "t": "codigo",
+     "d": "// Los datos de los pasos anteriores están en «datos».\nreturn datos.texto.trim().toUpperCase();"
+    },
+    {
+     "k": "guardar_en",
+     "l": "Guardar como",
+     "t": "texto",
+     "d": "resultado"
+    },
+    {
+     "k": "tope",
+     "l": "Cortar si tarda más de",
+     "t": "numero",
+     "d": 5,
+     "u": "segundos"
+    }
+   ],
+   "da": [
+    "{guardar_en}"
    ]
   }
  },

@@ -22,7 +22,7 @@ const SUB = {
   'ia.pensar': a => `Guarda en «${a.guardar_en}»`, 'ia.escribir': a => `Guarda en «${a.guardar_en}»`,
   'si': a => `${a.campo} ${(S.cat.bloques.si.campos.find(c => c.k === 'condicion').o.find(o => o[0] === a.condicion) || [, ''])[1]} ${['vacio', 'no_vacio', 'verdadero'].includes(a.condicion) ? '' : '«' + a.valor + '»'}`,
   'elegir': a => `Según ${a.campo || '…'}`, 'para.cada': a => `Cada «${a.como || 'item'}» de ${a.lista || '…'}`, 'solo.nuevos': a => `De ${a.lista || '…'}`,
-  'calcular': a => corto(a.formula, 30) || 'Falta la fórmula', 'memoria.leer': a => `«${corto(a.clave, 22)}»`, 'memoria.guardar': a => `«${corto(a.clave, 22)}»`,
+  'calcular': a => corto(a.formula, 30) || 'Falta la fórmula', 'codigo': a => corto(String(a.codigo || '').split('\n').find(l => l.trim() && !l.trim().startsWith('//')), 30) || 'Falta el código', 'memoria.leer': a => `«${corto(a.clave, 22)}»`, 'memoria.guardar': a => `«${corto(a.clave, 22)}»`,
   'olumi.pedido': a => `Origen «${a.origen}»`, 'olumi.crear': a => (a.solo_guardar ? 'Solo guarda en la charla' : corto(a.titulo, 30)),
   'whatsapp.frenos': a => `Un aviso cada ${a.horas} h`,
   'whatsapp.responder': a => (a.aprobar ? 'Espera tu aprobación · ' : '') + (a.preguntar_falta ? 'pregunta lo que falta' : 'manda el texto'),
@@ -69,7 +69,7 @@ function agrupar() {
   S.selGrupo = id; S.sel = S.selNota = S.selEnlace = null; S.multi = new Set(); cambios(); pintarInsp();
   setTimeout(() => { const i = $('[data-grupo-titulo]'); i?.focus(); i?.select(); }, 40);
 }
-const motorFija = () => String(S.d?.motor?.version || '0').localeCompare('0.5.0', undefined, { numeric: true }) >= 0;
+const motorDesde = v => String(S.d?.motor?.version || '0').localeCompare(v, undefined, { numeric: true }) >= 0, motorFija = () => motorDesde('0.5.0');
 async function fijar(n = nodoSel()) {
   if (!n || !NUE() || bloque(n.bloque).categoria === 'cuando') return;
   if (n.fijado) { delete n.fijado; cambios(); pintarInsp(); return toast(`«${n.nombre}» vuelve a correr al probar`); }
@@ -116,7 +116,7 @@ async function cargarFlujo(callado) {
   const mismo = S.def && S.f?.id === data.id;
   if (mismo && data.version !== S.f.version && !igual(data.definicion, S.pub)) { toast(hayCambios() ? 'Alguien publicó otra versión mientras editabas: al publicar te va a avisar.' : 'Se publicó una versión nueva: se actualizó el dibujo.'); if (!hayCambios()) S.def = structuredClone(data.definicion); }
   S.pub = structuredClone(data.definicion || { nodos: [], enlaces: [] });
-  if (!mismo) { S.def = structuredClone(data.borrador?.nodos ? data.borrador : S.pub); S.sinCorrida = false; S.reales = null; S.llaves = null; S.multi = new Set(); S.selNota = S.selEnlace = null; S.hist = [JSON.stringify(S.def)]; S.hi = 0; S.itab = 'ajustes'; S.pend = false; S.borradorEn = data.borrador_en; }
+  if (!mismo) { S.cmp = null; S.def = structuredClone(data.borrador?.nodos ? data.borrador : S.pub); S.sinCorrida = false; S.reales = null; S.llaves = null; S.multi = new Set(); S.selNota = S.selEnlace = null; S.hist = [JSON.stringify(S.def)]; S.hi = 0; S.itab = 'ajustes'; S.pend = false; S.borradorEn = data.borrador_en; }
   S.f = data;
   const cs = corridas(data.pasos);
   if (S.siguiendo) S.corrida = cs.some(c => c.id === S.siguiendo.id) ? S.siguiendo.id : null;
@@ -130,7 +130,7 @@ function dibujarFlujo() {
   $('#app').innerHTML = `<div class="fhead" id="fhead"></div><div id="fcuerpo"></div>`;
   pintarCabeza(); pintarCuerpo();
 }
-function refrescarFlujo() { if (arr || union || pan || caja || asa) return; pintarCabeza(); if (S.tab === 'dibujo') { pintarLienzo(); pintarCorrida(); if (!document.activeElement?.closest('.insp')) pintarInsp(); } else if (!document.querySelector('.menu-pop')) pintarCuerpo(); }
+function refrescarFlujo() { if (arr || union || pan || caja || asa) return; pintarCabeza(); if (S.tab === 'dibujo') { pintarLienzo(); pintarCorrida(); if (!document.activeElement?.closest('.insp')) pintarInsp(); } else if (!S.cmp && !document.querySelector('.menu-pop')) pintarCuerpo(); }
 
 function pintarCabeza() {
   const f = S.f, c = hayCambios(), box = $('#fhead'); if (!box) return;
@@ -166,9 +166,10 @@ function pintarCuerpo() {
     const cs = corridas(S.f.pasos);
     box.innerHTML = `<div class="tabla log">${cs.length ? cs.map(c => filaCorrida(c, false, S.def)).join('') : '<div class="empty">Todavía no pasó ningún mensaje por este flujo. Probalo con «Probar».</div>'}</div>
       <p class="note" style="margin:0 16px 20px">Acá están las últimas 30. Para buscar entre todas, andá a <a href="#ejecuciones">Ejecuciones</a>. Cada paso queda guardado 30 días.</p>`;
-  } else {
+  } else if (S.cmp && NUE()) pintarComparar();
+  else {
     box.innerHTML = `<div class="tabla">${S.f.versiones.map(v => `<div class="vrow"><span class="n">v${v.numero}</span><div><p>${esc(v.nota || 'Sin nota')}</p><small>${fecha(v.creado)}${v.autor ? ' · ' + esc(v.autor) : ''}</small></div>
-        <div class="acts">${v.numero === S.f.version ? '<span class="state" style="--c:var(--pass)">Publicada</span>' : `<button class="btn chico" data-ed="volver-v" data-n="${v.numero}">Volver a esta</button>`}</div></div>`).join('') || '<div class="empty">Sin versiones.</div>'}</div>
+        <div class="acts">${NUE() ? `<button class="btn chico" data-ed="cmp" data-n="${v.numero}" title="Ver qué cambió, sobre el dibujo">Comparar</button>` : ''}${v.numero === S.f.version ? '<span class="state" style="--c:var(--pass)">Publicada</span>' : `<button class="btn chico" data-ed="volver-v" data-n="${v.numero}">Volver a esta</button>`}</div></div>`).join('') || '<div class="empty">Sin versiones.</div>'}</div>
       <p class="note" style="margin:0 16px 20px">Cada vez que se publica queda una versión, sin límite. Volver a una vieja la publica como nueva: no se pierde nada.</p>`;
   }
 }
@@ -297,7 +298,7 @@ function pintarInsp() {
     box.innerHTML = `<div class="vacia">${icon('dibujo')}<p style="margin:0"><b style="color:var(--fg)">Tocá un paso para ver qué hace y cambiarlo.</b></p>
       <p class="note">Lo que cambies queda en un borrador que se guarda solo. Lo que está funcionando no cambia hasta que toques <b>Publicar</b>.</p>
       <dl class="atajos"><dt><kbd>Tab</kbd></dt><dd>Sumar un paso</dd><dt><kbd>${k}</kbd> <kbd>Z</kbd></dt><dd>Deshacer</dd><dt><kbd>${k}</kbd> <kbd>C</kbd> <kbd>V</kbd></dt><dd>Copiar y pegar pasos</dd><dt><kbd>${k}</kbd> <kbd>D</kbd></dt><dd>Duplicar</dd>
-        <dt><kbd>Mayús</kbd> + clic</dt><dd>Elegir varios</dd><dt><kbd>Supr</kbd></dt><dd>Quitar lo elegido</dd>${NUE() ? `<dt><kbd>P</kbd></dt><dd>Fijar los datos del paso</dd><dt><kbd>${k}</kbd> <kbd>G</kbd></dt><dd>Agrupar lo elegido</dd>` : ''}<dt><kbd>${k}</kbd> + rueda</dt><dd>Acercar y alejar</dd><dt><kbd>${k}</kbd> <kbd>K</kbd></dt><dd>Buscar en todo Girvo</dd></dl></div>`; return; }
+        <dt><kbd>Mayús</kbd> + clic</dt><dd>Elegir varios</dd><dt><kbd>Supr</kbd></dt><dd>Quitar lo elegido</dd>${NUE() ? `<dt><kbd>P</kbd></dt><dd>Fijar los datos del paso</dd><dt><kbd>${k}</kbd> <kbd>G</kbd></dt><dd>Agrupar lo elegido</dd><dt><kbd>Mayús</kbd> <kbd>S</kbd></dt><dd>Poner una nota</dd><dt><kbd>1</kbd> <kbd>0</kbd></dt><dd>Ver todo · tamaño real</dd>` : ''}<dt><kbd>${k}</kbd> + rueda</dt><dd>Acercar y alejar</dd><dt><kbd>${k}</kbd> <kbd>K</kbd></dt><dd>Buscar en todo Girvo</dd></dl></div>`; return; }
   const b = bloque(n.bloque), a = ajustesDe(n), c = corridaSel(), p = c?.pasos.filter(x => x.nodo === n.id).at(-1), esDisparo = b.categoria === 'cuando';
   const tabs = [['ajustes', 'Ajustes'], !esDisparo && ['falla', 'Si falla'], ['datos', 'Última vez']].filter(Boolean);
   if (!tabs.some(t => t[0] === S.itab)) S.itab = 'ajustes';
@@ -331,7 +332,7 @@ function pintarInsp() {
 }
 
 function campo(f, v, n) {
-  const k = esc(f.k), llaves = ['texto', 'largo'].includes(f.t) && bloque(n.bloque).categoria !== 'cuando' ? `<button type="button" class="llaves" data-llaves="${k}" aria-expanded="${S.llaves === f.k}" title="Insertar un dato de los pasos anteriores">{ } datos</button>` : '';
+  const k = esc(f.k), llaves = ['texto', 'largo', 'codigo'].includes(f.t) && bloque(n.bloque).categoria !== 'cuando' ? `<button type="button" class="llaves" data-llaves="${k}" aria-expanded="${S.llaves === f.k}" title="Insertar un dato de los pasos anteriores">{ } datos</button>` : '';
   const l = `<span>${esc(f.l)}${llaves}</span>`, pop = S.llaves === f.k ? `<div class="datos-pop" id="datos-pop">${datosHTML(n, f)}</div>` : '';
   if (f.t === 'agente') { const ags = (S.d?.agentes || []).filter(a => a.org === S.f?.org);
     return `<label class="campo">${l}<select class="inp" data-k="${k}"><option value="">Elegí un agente…</option>${ags.map(a => `<option value="${a.id}" ${a.id === v ? 'selected' : ''}>${esc(a.nombre)}${a.prendido ? '' : ' (apagado)'}</option>`).join('')}</select>
@@ -341,6 +342,8 @@ function campo(f, v, n) {
       ${v ? `<a href="#flujo=${esc(v)}" class="enlace">Abrir ese flujo</a>` : fs.length ? '' : `<span class="note">No hay flujos de ${esc(S.f?.empresa)} que empiecen con «Cuando lo llama otro flujo». Creá uno con ese disparador.</span>`}</label>`; }
   if (f.t === 'texto') return `<div class="campo"><label style="display:contents">${l}<input class="inp" data-k="${k}" value="${esc(v)}"></label>${pop}</div>`;
   if (f.t === 'numero') return `<label class="campo">${l}<span class="unidad"><input class="inp" type="number" min="0" step="any" inputmode="decimal" data-k="${k}" value="${esc(v)}"><span>${esc(f.u || '')}</span></span></label>`;
+  if (f.t === 'codigo') return `<div class="campo"><label style="display:contents">${l}<textarea class="inp codigo" data-k="${k}" rows="${Math.max(8, Math.min(22, String(v || '').split('\n').length + 1))}" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off">${esc(v)}</textarea></label>${pop}
+    <small class="note">Tab pone sangría y Mayús+Tab sale del cuadro.${motorDesde('0.6.0') ? '' : ' El motor del servidor todavía no conoce este paso: empieza a andar cuando se instale la versión 0.6.'}</small></div>`;
   if (f.t === 'largo') return `<div class="campo"><label style="display:contents">${l}<textarea class="inp" data-k="${k}" rows="${String(v || '').length > 400 ? 12 : 4}">${esc(v)}</textarea></label>${pop}</div>`;
   if (f.t === 'elegir') return `<label class="campo">${l}<select class="inp" data-k="${k}">${f.o.map(([a, b]) => `<option value="${esc(a)}" ${a === v ? 'selected' : ''}>${esc(b)}</option>`).join('')}</select></label>`;
   if (f.t === 'si_no') return `<label class="switch"><input type="checkbox" role="switch" data-k="${k}" ${v ? 'checked' : ''}>${esc(f.l)}</label>`;
@@ -381,9 +384,9 @@ async function cargarReales(n) {
 }
 function insertarDato(ruta, k) {
   const n = nodoSel(), el = document.querySelector(`.insp [data-k="${k}"]`); if (!n || !el) return;
-  const txt = RUTA.has(n.bloque + '.' + k) ? ruta : `{{${ruta}}}`, i = el.selectionStart ?? el.value.length, j = el.selectionEnd ?? i;
+  const txt = RUTA.has(n.bloque + '.' + k) ? ruta : el.classList.contains('codigo') ? 'datos.' + ruta : `{{${ruta}}}`, c = el.dataset.foco && el.selectionStart != null ? { i: el.selectionStart, j: el.selectionEnd } : S.cursor?.k === k ? S.cursor : null, i = Math.min(c ? c.i : el.value.length, el.value.length), j = Math.min(c ? c.j : i, el.value.length);
   el.value = RUTA.has(n.bloque + '.' + k) && n.bloque !== 'calcular' ? txt : el.value.slice(0, i) + txt + el.value.slice(j);
-  poner(k, el.value, 'texto'); el.focus(); try { el.setSelectionRange(i + txt.length, i + txt.length); } catch { /* select */ }
+  poner(k, el.value, 'texto'); el.focus(); S.cursor = { k, i: i + txt.length, j: i + txt.length }; try { el.setSelectionRange(i + txt.length, i + txt.length); } catch { /* select */ }
 }
 
 // ── Cambiar el dibujo: historia para deshacer y borrador que se guarda solo ──
@@ -504,28 +507,83 @@ function notaNueva() {
 }
 
 // ── Publicar, versiones, bajar y cargar ──
+// Qué cambió entre dos dibujos (A antes, B después): pasos agregados, sacados y cambiados (cada ajuste con su antes y su después) y cables.
+function diferencia(A, B) {
+  const ida = new Map(A.nodos.map(n => [n.id, n])), idb = new Map(B.nodos.map(n => [n.id, n])), cambios = new Map();
+  for (const n of B.nodos) { const a = ida.get(n.id); if (!a) continue;
+    const va = ajustesDe(a), vb = ajustesDe(n), L = a.nombre !== n.nombre ? [{ k: 'nombre', l: 'Nombre', a: a.nombre, b: n.nombre }] : [];
+    for (const f of [...bloque(n.bloque).campos, { k: 'si_falla', l: 'Qué hace si falla' }, { k: 'reintentos', l: 'Reintentos' }]) if (!igual(va[f.k], vb[f.k])) L.push({ k: f.k, l: f.l, u: f.u, a: va[f.k], b: vb[f.k] });
+    if (!igual(a.fijado || null, n.fijado || null)) L.push({ k: 'fijado', l: 'Datos fijados', a: a.fijado ? 'Fijados' : 'Sin fijar', b: n.fijado ? 'Fijados' : 'Sin fijar' });
+    if (L.length) cambios.set(n.id, L); }
+  const ck = e => `${e.de}|${e.salida || 'sigue'}|${e.a}`, ka = new Set(A.enlaces.map(ck)), kb = new Set(B.enlaces.map(ck));
+  return { mas: B.nodos.filter(n => !ida.has(n.id)), menos: A.nodos.filter(n => !idb.has(n.id)), cambios, cablesMas: B.enlaces.filter(e => !ka.has(ck(e))), cablesMenos: A.enlaces.filter(e => !kb.has(ck(e))),
+    movidos: B.nodos.filter(n => { const a = ida.get(n.id); return a && (a.x !== n.x || a.y !== n.y); }).length, notas: !igual(A.notas || [], B.notas || []), grupos: !igual(A.grupos || [], B.grupos || []) };
+}
 function resumenCambios() {
-  const L = []; let movidos = 0;
+  const D = diferencia(S.pub, S.def), nuevos = new Set(D.mas), L = [], fij = [];
+  const c = x => { const t = x == null ? '' : typeof x === 'object' ? String(Array.isArray(x) ? x.length : Object.keys(x || {}).length) : typeof x === 'boolean' ? (x ? 'sí' : 'no') : String(x); return t.length > 30 ? null : t; };
   for (const n of S.def.nodos) {
-    const a = S.pub.nodos.find(x => x.id === n.id);
-    if (!a) { L.push(`Agregó «${n.nombre}»`); continue; }
-    if (a.nombre !== n.nombre) L.push(`Cambió el nombre de «${a.nombre}» a «${n.nombre}»`);
-    const va = ajustesDe(a), vb = ajustesDe(n);
-    for (const f of [...bloque(n.bloque).campos, { k: 'si_falla', l: 'Qué hace si falla' }, { k: 'reintentos', l: 'Reintentos' }]) if (!igual(va[f.k], vb[f.k])) {
-      const c = x => { const s = x == null ? '' : typeof x === 'object' ? String(Array.isArray(x) ? x.length : Object.keys(x || {}).length) : typeof x === 'boolean' ? (x ? 'sí' : 'no') : String(x); return s.length > 30 ? null : s; };
-      const ca = c(va[f.k]), cb = c(vb[f.k]), u = f.u ? ' ' + f.u : typeof va[f.k] === 'object' && va[f.k] ? ' en la lista' : '';
+    if (nuevos.has(n)) { L.push(`Agregó «${n.nombre}»`); continue; }
+    for (const f of D.cambios.get(n.id) || []) {
+      if (f.k === 'nombre') { L.push(`Cambió el nombre de «${f.a}» a «${f.b}»`); continue; }
+      if (f.k === 'fijado') { fij.push(n.fijado ? `Fijó datos en «${n.nombre}»` : `Soltó los datos fijados de «${n.nombre}»`); continue; }
+      const ca = c(f.a), cb = c(f.b), u = f.u ? ' ' + f.u : typeof f.a === 'object' && f.a ? ' en la lista' : '';
       L.push(`«${n.nombre}»: ${f.l.toLowerCase()}${ca != null && cb != null && ca !== '' ? ` (${ca} → ${cb}${u})` : ' cambió'}`);
     }
-    if (a.x !== n.x || a.y !== n.y) movidos++;
   }
-  for (const a of S.pub.nodos) if (!S.def.nodos.some(n => n.id === a.id)) L.push(`Quitó «${a.nombre}»`);
+  for (const a of D.menos) L.push(`Quitó «${a.nombre}»`);
   if (!igual(S.def.enlaces, S.pub.enlaces)) L.push('Cambiaron los cables');
-  if (!igual(S.def.notas || [], S.pub.notas || [])) L.push('Cambiaron las notas');
-  if (!igual(S.def.grupos || [], S.pub.grupos || [])) L.push('Cambiaron los grupos');
-  for (const n of S.def.nodos) { const a = S.pub.nodos.find(x => x.id === n.id); if (!igual(n.fijado || null, a?.fijado || null)) L.push(n.fijado ? `Fijó datos en «${n.nombre}»` : `Soltó los datos fijados de «${n.nombre}»`); }
-  if (movidos) L.push(`Movió ${movidos} paso${movidos > 1 ? 's' : ''} en el dibujo`);
+  if (D.notas) L.push('Cambiaron las notas');
+  if (D.grupos) L.push('Cambiaron los grupos');
+  L.push(...fij);
+  if (D.movidos) L.push(`Movió ${D.movidos} paso${D.movidos > 1 ? 's' : ''} en el dibujo`);
   return L;
 }
+
+// ── Comparar dos versiones sobre el dibujo (Probar lo nuevo, 20/12) ──
+// «ahora» es lo que hay en el editor (con el borrador); la publicada ya está cargada; las viejas se piden a la base (auto_version).
+async function dibujoDe(v) {
+  if (v === 'ahora') return S.def; if (v === S.f.version) return S.pub;
+  const k = S.f.id + ':' + v; S.vdef ||= new Map(); if (S.vdef.has(k)) return S.vdef.get(k);
+  const { data, error } = await sb.rpc('auto_version', { flujo: S.f.id, numero: v }); if (error || !data?.nodos) return null;
+  S.vdef.set(k, data); return data;
+}
+const nombreV = v => (v === 'ahora' ? (hayCambios() ? 'Lo que hay ahora (borrador)' : `Lo que hay ahora (v${S.f.version})`) : `v${v}${v === S.f.version ? ' · publicada' : ''}`);
+async function pintarComparar() {
+  const box = $('#fcuerpo'), C = S.cmp; if (!box || !C) return;
+  const ops = sel => [['ahora', nombreV('ahora')], ...S.f.versiones.map(v => [v.numero, nombreV(v.numero) + (v.nota ? ' · ' + corto(v.nota, 26) : '')])].map(([k, t]) => `<option value="${k}" ${String(k) === String(sel) ? 'selected' : ''}>${esc(t)}</option>`).join('');
+  const cab = `<header class="cmp-cab"><button class="btn chico" data-ed="cmp-x">${icon('atras')}Versiones</button>
+    <label><span>Antes</span><select class="inp" data-cmp="a">${ops(C.a)}</select></label><label><span>Después</span><select class="inp" data-cmp="b">${ops(C.b)}</select></label></header>`;
+  box.innerHTML = `<div class="cmp">${cab}<div class="empty">Cargando las dos versiones…</div></div>`;
+  const [A, B] = await Promise.all([dibujoDe(C.a), dibujoDe(C.b)]); if (S.cmp !== C || S.tab !== 'versiones') return;
+  if (!A || !B) return void (box.innerHTML = `<div class="cmp">${cab}<div class="empty">No se pudo traer ${esc(nombreV(A ? C.b : C.a))}. Las versiones viejas se leen del servidor con el motor 0.6, que todavía no está instalado; mientras tanto se puede comparar la publicada con lo que hay ahora.</div></div>`);
+  const D = diferencia(A, B), mas = new Set(D.mas.map(n => n.id)), N = [...B.nodos.map(n => [n, mas.has(n.id) ? 'mas' : D.cambios.has(n.id) ? 'cambio' : 'igual']), ...D.menos.map(n => [n, 'menos'])];
+  const sal = n => { const b = bloque(n.bloque).salidas; return n.ajustes?.si_falla === 'error' ? [...b, 'error'] : b; }, H = n => Math.max(72, 26 + 24 * sal(n).length);
+  const x0 = Math.min(0, ...N.map(([n]) => n.x)), y0 = Math.min(0, ...N.map(([n]) => n.y)), w = Math.max(...N.map(([n]) => n.x), 0) - x0 + W + P * 2, h = Math.max(...N.map(([n]) => n.y + H(n)), 0) - y0 + P * 2;
+  const pos = new Map(N.map(([n]) => [n.id, n])), ck = e => `${e.de}|${e.salida || 'sigue'}|${e.a}`, cm = new Set(D.cablesMas.map(ck));
+  const cable = (e, cl) => { const n = pos.get(e.de), m = pos.get(e.a); if (!n || !m) return ''; const ss = sal(n), i = Math.max(0, ss.indexOf(e.salida || 'sigue'));
+    return `<path class="c ${cl}" d="${curva([n.x - x0 + P + W + 10, n.y - y0 + P + H(n) * (i + 1) / (ss.length + 1)], [m.x - x0 + P - 6, m.y - y0 + P + H(m) / 2], H(n))}"/>`; };
+  const EST = { mas: 'Agregado', menos: 'Sacado', cambio: 'Cambió', igual: '' }, cuenta = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
+  const txt = x => (x == null || x === '' ? 'Vacío' : typeof x === 'boolean' ? (x ? 'Sí' : 'No') : typeof x === 'object' ? JSON.stringify(x, null, 1) : String(x));
+  // De cada ajuste se muestra lo que cambió, marcado, con un poco de lo que tiene alrededor (un texto largo no se repite entero dos veces).
+  const lados = (a, b) => { const n = Math.min(a.length, b.length); let p = 0, q = 0; while (p < n && a[p] === b[p]) p++; while (q < n - p && a[a.length - 1 - q] === b[b.length - 1 - q]) q++;
+    return [a, b].map(t => { const ini = Math.max(0, p - 80), fin = Math.min(t.length, t.length - q + 80), medio = t.slice(p, t.length - q);
+      return (ini ? '…' : '') + esc(t.slice(ini, p)) + (medio ? `<mark>${esc(medio.length > 700 ? medio.slice(0, 700) + '…' : medio)}</mark>` : '') + esc(t.slice(t.length - q, fin)) + (fin < t.length ? '…' : ''); }); };
+  const ley = [[D.mas.length, 'mas', cuenta(D.mas.length, 'paso agregado', 'pasos agregados')], [D.menos.length, 'menos', cuenta(D.menos.length, 'paso sacado', 'pasos sacados')], [D.cambios.size, 'cambio', cuenta(D.cambios.size, 'paso cambió', 'pasos cambiaron')],
+    [D.cablesMas.length, 'mas', cuenta(D.cablesMas.length, 'cable nuevo', 'cables nuevos')], [D.cablesMenos.length, 'menos', cuenta(D.cablesMenos.length, 'cable sacado', 'cables sacados')]].filter(x => x[0]);
+  const otros = [D.movidos && cuenta(D.movidos, 'paso se movió de lugar', 'pasos se movieron de lugar'), D.notas && 'cambiaron las notas', D.grupos && 'cambiaron los grupos'].filter(Boolean);
+  const nada = !ley.length && !otros.length;
+  box.innerHTML = `<div class="cmp">${cab}
+    <p class="cmp-ley">${nada ? 'Las dos versiones son iguales.' : ley.map(([, k, t]) => `<span class="cmp-chip ${k}">${t}</span>`).join('') + (otros.length ? `<span class="note">${ley.length ? 'Además, ' : ''}${otros.join(' y ')}.</span>` : '')}</p>
+    <div class="cmp-d" id="cmp-d"><div class="escena" style="width:${w}px;height:${h}px"><svg class="cables" aria-hidden="true">${B.enlaces.map(e => cable(e, cm.has(ck(e)) ? 'mas' : '')).join('')}${D.cablesMenos.map(e => cable(e, 'menos')).join('')}</svg>
+      ${N.map(([n, e]) => `<${e === 'cambio' ? 'button type="button"' : 'div'} class="nodo cmp-${e}" ${e === 'cambio' ? `data-ed="cmp-ir" data-n="${esc(n.id)}"` : ''} style="left:${n.x - x0 + P}px;top:${n.y - y0 + P}px;height:${H(n)}px;--g:${colorDe(n.bloque)}">
+        <span class="lomo">${glifo(bloque(n.bloque).icono)}</span><span class="tx"><b>${esc(n.nombre)}</b><small>${EST[e] || esc(bloque(n.bloque).titulo === n.nombre ? S.cat.grupos[bloque(n.bloque).grupo]?.t || '' : bloque(n.bloque).titulo)}</small></span></${e === 'cambio' ? 'button' : 'div'}>`).join('')}</div></div>
+    ${D.cambios.size ? `<div class="cmp-l">${B.nodos.filter(n => D.cambios.has(n.id)).map(n => `<section id="cmp-${esc(n.id)}"><h4>${teja(n.bloque, true)}${esc(n.nombre)}</h4>
+      ${D.cambios.get(n.id).map(f => { const [x, y] = lados(txt(f.a), txt(f.b)); return `<div class="cmp-f"><span>${esc(f.l)}</span><pre class="a" aria-label="Antes">${x}</pre><pre class="b" aria-label="Después">${y}</pre></div>`; }).join('')}</section>`).join('')}</div>` : ''}</div>`;
+  const d = $('#cmp-d'), z = Math.max(.5, Math.min(1, (d.clientWidth - 2) / w)), e = d.firstElementChild;
+  e.style.transform = `scale(${z})`; e.style.marginRight = (w * z - w) + 'px'; e.style.marginBottom = (h * z - h) + 'px';
+}
+
 function avisos() {                                                // lo que conviene mirar antes de publicar
   const L = [], def = S.def, conEntrada = new Set(def.enlaces.map(e => e.a));
   if (!def.nodos.some(n => bloque(n.bloque).categoria === 'cuando')) L.push('No tiene disparador: nada lo va a arrancar.');
@@ -719,7 +777,8 @@ document.addEventListener('click', async ev => {
   const t = ev.target.closest('[data-ed],[data-tab],[data-itab],[data-llaves],[data-ficha]');
   if (t?.dataset.tab) { S.tab = t.dataset.tab; return pintarCuerpo(); }
   if (t?.dataset.itab) { S.itab = t.dataset.itab; S.llaves = null; return pintarInsp(); }
-  if (t?.dataset.llaves) { S.llaves = S.llaves === t.dataset.llaves ? null : t.dataset.llaves; pintarInsp(); if (S.llaves) cargarReales(nodoSel()); return; }
+  if (t?.dataset.llaves) { const el = document.querySelector(`.insp [data-k="${t.dataset.llaves}"]`); S.cursor = el && el.selectionStart != null ? { k: t.dataset.llaves, i: el.selectionStart, j: el.selectionEnd } : null;   // el dato va donde estaba el cursor
+    S.llaves = S.llaves === t.dataset.llaves ? null : t.dataset.llaves; pintarInsp(); if (S.llaves) cargarReales(nodoSel()); return; }
   if (t?.dataset.ficha) return insertarDato(t.dataset.ficha, t.dataset.para);
   if (!t && ev.target.closest('#lienzo') && Date.now() - arrastre > 300) {
     if (ev.target.closest('.puerto')) return;
@@ -764,6 +823,10 @@ document.addEventListener('click', async ev => {
   if (a === 'probar-desde') probarDesde();
   if (a === 'ajustes-flujo') ajustesFlujo();
   if (a === 'volver-v') volverA(Number(t.dataset.n));
+  if (a === 'cmp') { const n = Number(t.dataset.n), ant = S.f.versiones.map(v => v.numero).filter(x => x < n).sort((x, y) => y - x)[0];   // la publicada sin borrador se compara con la anterior
+    S.cmp = n === S.f.version && !hayCambios() && ant ? { a: ant, b: n } : { a: n, b: 'ahora' }; pintarCuerpo(); }
+  if (a === 'cmp-x') { S.cmp = null; pintarCuerpo(); }
+  if (a === 'cmp-ir') { const x = document.getElementById('cmp-' + t.dataset.n); x?.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); x?.classList.add('ir'); setTimeout(() => x?.classList.remove('ir'), 1400); }
   if (a === 'menu') { const f = S.f; menu(t, [{ t: 'Ajustes del flujo', icono: 'ajustes', f: ajustesFlujo },
     !f.archivado && { t: f.prendido ? 'Apagar' : 'Prender', icono: f.prendido ? 'x' : 'probar', f: () => prender(f) },
     f.prendido && { t: f.modo === 'real' ? 'Volver a prueba' : 'Pasar a funcionando', icono: 'ok', f: () => modo(f) }, '-',
@@ -775,8 +838,10 @@ document.addEventListener('click', async ev => {
   if (a === 'par-mas') { t.insertAdjacentHTML('beforebegin', parFila(bloque(nodoSel().bloque).campos.find(c => c.k === t.dataset.k), ['', ''])); t.previousElementSibling.querySelector('input').focus(); }
 });
 document.addEventListener('dblclick', ev => { const nt = ev.target.closest?.('.nota'); if (nt && S.f) { S.selNota = nt.dataset.nota; S.sel = null; pintarLienzo(); pintarInsp(); setTimeout(() => $('[data-nota-texto]')?.focus(), 30); } });
+document.addEventListener('focusin', ev => { if (ev.target.dataset?.k && ev.target.closest('.insp')) ev.target.dataset.foco = '1'; });   // un campo recién pintado todavía no tiene cursor propio
 document.addEventListener('change', ev => {
   if (!S.f) return;
+  if (ev.target.dataset.cmp && S.cmp) { S.cmp = { ...S.cmp, [ev.target.dataset.cmp]: ev.target.value === 'ahora' ? 'ahora' : Number(ev.target.value) }; return pintarComparar(); }
   const sel = ev.target.closest('[data-unir]'); if (sel?.value) return unir(S.sel, sel.value, sel.dataset.unir);
   if (ev.target.name === 'sf') { const n = nodoSel(); if (!n) return; n.ajustes = { ...(n.ajustes || {}) }; if (ev.target.value === 'reintentar') delete n.ajustes.si_falla; else n.ajustes.si_falla = ev.target.value;
     if (ev.target.value !== 'error') S.def.enlaces = S.def.enlaces.filter(e => !(e.de === n.id && e.salida === 'error')); cambios(); }
@@ -793,7 +858,7 @@ document.addEventListener('input', ev => {
   if (el.dataset.nombre !== undefined) { n.nombre = el.value.slice(0, 60) || bloque(n.bloque).titulo; return cambios('texto'); }
   if (el.dataset.reint !== undefined) { const v = Math.max(0, Math.min(3, Math.round(Number(el.value) || 0))); n.ajustes = { ...(n.ajustes || {}) }; if (v === 3) delete n.ajustes.reintentos; else n.ajustes.reintentos = v; return cambios('texto'); }
   if (el.dataset.k && el.closest('.insp')) { const f = bloque(n.bloque).campos.find(c => c.k === el.dataset.k); if (!f) return;
-    poner(f.k, f.t === 'numero' ? (el.value === '' ? f.d : Number(el.value)) : f.t === 'si_no' ? el.checked : el.value, ['texto', 'largo', 'numero'].includes(f.t) ? 'texto' : undefined);
+    poner(f.k, f.t === 'numero' ? (el.value === '' ? f.d : Number(el.value)) : f.t === 'si_no' ? el.checked : el.value, ['texto', 'largo', 'codigo', 'numero'].includes(f.t) ? 'texto' : undefined);
     if (['agente', 'flujo', 'si_no', 'elegir'].includes(f.t)) pintarInsp(); }
   if (el.dataset.par) leerPares(el.dataset.par);
 });
@@ -802,6 +867,7 @@ document.addEventListener('keydown', ev => {
   const abierta = document.body.classList.contains('open'), mod = ev.metaKey || ev.ctrlKey, k = ev.key.toLowerCase();
   if (ev.target.dataset?.lista && (ev.key === 'Enter' || ev.key === ',')) { ev.preventDefault(); const kk = ev.target.dataset.lista, v = ev.target.value.trim(); if (!v) return;
     poner(kk, [...(ajustesDe(nodoSel())[kk] || []), v]); pintarInsp(); return $(`[data-lista="${kk}"]`)?.focus(); }
+  if (ev.key === 'Tab' && !ev.shiftKey && !mod && ev.target.classList?.contains('codigo')) { ev.preventDefault(); const el = ev.target, i = el.selectionStart; el.setRangeText('  ', i, el.selectionEnd, 'end'); return el.dispatchEvent(new Event('input', { bubbles: true })); }
   if (mod && k === 's') { ev.preventDefault(); if (hayCambios() && !abierta) publicar(); return; }
   if (ev.key === 'Escape') { if (abierta) document.body.classList.remove('open'); else if (S.llaves) { S.llaves = null; pintarInsp(); } else if (S.sel || S.multi.size || S.selNota || S.selEnlace != null || S.selGrupo) { S.sel = S.selNota = S.selEnlace = S.selGrupo = null; S.multi = new Set(); pintarLienzo(); pintarInsp(); } return; }
   if (abierta || escribiendo(ev)) return;
@@ -814,6 +880,9 @@ document.addEventListener('keydown', ev => {
   if (mod && k === 'a') { ev.preventDefault(); S.multi = new Set(S.def.nodos.map(n => n.id)); S.sel = null; pintarLienzo(); return pintarInsp(); }
   if (mod) return;
   if (k === 'p' && NUE() && nodoSel()) { ev.preventDefault(); return fijar(); }
+  if (NUE() && k === 's' && ev.shiftKey) { ev.preventDefault(); return notaNueva(); }
+  if (NUE() && ev.key === '1') { ev.preventDefault(); S.zoom = ajustarZoom(); return pintarLienzo(); }
+  if (NUE() && ev.key === '0') { ev.preventDefault(); return zoomEn(1); }
   if ((ev.key === 'Delete' || ev.key === 'Backspace') && S.selGrupo && !S.sel) { ev.preventDefault(); S.def.grupos = (S.def.grupos || []).filter(g => g.id !== S.selGrupo); S.selGrupo = null; cambios(); return pintarInsp(); }
   if (ev.key === 'Delete' || ev.key === 'Backspace') { ev.preventDefault(); return quitar(); }
   if (ev.key === 'Tab' && (document.activeElement === document.body || ev.target.closest?.('#lienzo'))) { ev.preventDefault(); S.enMedio = null; return paleta(); }

@@ -318,3 +318,60 @@ test('datos fijados: en una prueba el paso no corre y devuelve lo fijado; en un 
   assert.ok(!/Datos fijados/.test(real.detalle.resumen || real.detalle.error || ''), 'en un mensaje de verdad el paso corre como siempre');
 });
 
+
+// ── Motor 0.6 · el paso «Código»: JavaScript encerrado en un proceso aparte (codigo.mjs) ──
+import { correrCodigo } from '../codigo.mjs';
+
+test('código: devuelve un valor, lee los datos, acepta await y anota con console.log', async () => {
+  assert.deepEqual(await correrCodigo('return datos.a + datos.b', { a: 2, b: 3 }), { valor: 5, registro: [] });
+  const r = await correrCodigo('const t = datos.items.reduce((s, i) => s + i.precio * i.cant, 0); console.log("total", t); return { total: t, iva: await Promise.resolve(Math.round(t * 0.22)) }', { items: [{ precio: 100, cant: 2 }, { precio: 50, cant: 1 }] });
+  assert.deepEqual(r, { valor: { total: 250, iva: 55 }, registro: ['total 250'] });
+  assert.equal((await correrCodigo('const a = 1', {})).valor, null);
+});
+
+test('código: los errores se dicen en palabras y con la línea', async () => {
+  await assert.rejects(correrCodigo('const a = 1;\nconst b = ;\nreturn a', {}), /mal escrito en la línea 2/);
+  await assert.rejects(correrCodigo('throw new Error("no hay stock")', {}), /no hay stock/);
+  await assert.rejects(correrCodigo('return precio * 2', {}), /«precio» no existe \(los datos del flujo se leen como datos\.precio\)/);
+  await assert.rejects(correrCodigo('return datos.cliente.nombre', {}), /se quiso leer «nombre» de algo que está vacío/);
+  await assert.rejects(correrCodigo('const o = {}; o.o = o; return o', {}), /texto, número, lista u objeto simple/);
+  await assert.rejects(correrCodigo('return "x".repeat(400000)', {}), /demasiado/);
+  await assert.rejects(correrCodigo('await new Promise(() => {})', {}), /no terminó/);
+});
+
+test('código: se corta por tiempo y por memoria, también si el bucle es con await', async () => {
+  await assert.rejects(correrCodigo('while (true) {}', {}, { tope: 1 }), /tardó más de 1 segundo/);
+  await assert.rejects(correrCodigo('while (true) { await 0 }', {}, { tope: 1 }), /tardó más de 1 segundo/);
+  await assert.rejects(correrCodigo('const a = []; while (true) a.push(new Array(1e6).fill(7))', {}, { tope: 10 }), /sin memoria/);
+});
+
+test('código: encerrado — sin require, process, fetch, relojes, eval, import ni salida por los constructores', async () => {
+  assert.equal((await correrCodigo('return [typeof require, typeof process, typeof fetch, typeof setTimeout, typeof globalThis.global, typeof Buffer].join()', {})).valor, 'undefined,undefined,undefined,undefined,undefined,undefined');
+  for (const c of ['return eval("1+1")', 'return new Function("return 1")()', 'return this.constructor.constructor("return process")()', 'return (async () => {}).constructor("return process")()',
+    'try { null.x } catch (e) { return e.constructor.constructor("return process")() }', 'function r() { r() } try { r() } catch (e) { return e.constructor.constructor("return process")() }'])
+    await assert.rejects(correrCodigo(c, {}), /eval y Function no están permitidos/, c);
+  for (const m of ['node:fs', 'node:net', 'node:child_process']) await assert.rejects(correrCodigo(`return Object.keys(await import("${m}")).length`, {}), /import no está permitido/);
+  // Un «then» armado para recibir una función del proceso que aloja: tampoco sale.
+  assert.match((await correrCodigo('return { then(ok) { try { ok(ok.constructor("return process.version")()) } catch (e) { ok("frenado: " + e.message) } } }', {})).valor, /^frenado/);
+  // La pila de llamadas no entrega funciones ni objetos de afuera.
+  const pila = (await correrCodigo('Error.prepareStackTrace = (e, f) => f.map((c) => { let a, b; try { a = c.getFunction(); } catch {} try { b = c.getThis(); } catch {} return typeof a + typeof b; }); return new Error().stack', {})).valor;
+  assert.ok(pila.length && pila.every((x) => x === 'undefinedundefined'), JSON.stringify(pila));
+});
+
+test('código: no hereda las variables de entorno del motor (ahí viven las claves)', async () => {
+  process.env.GIRVO_SECRETO_DE_PRUEBA = 'no-deberia-verse';
+  try { assert.equal((await correrCodigo('return typeof process === "undefined" ? "sin process" : JSON.stringify(process.env)', {})).valor, 'sin process'); }
+  finally { delete process.env.GIRVO_SECRETO_DE_PRUEBA; }
+});
+
+test('código en un flujo: guarda lo que devuelve para el paso siguiente y un error no se reintenta', async () => {
+  const f = flujo('cod', [nodo('a', 'disparo.aviso'), nodo('b', 'codigo', { codigo: 'console.log("llegó", datos.texto); return datos.texto.split(" ").length', guardar_en: 'palabras' }), nodo('c', 'codigo', { codigo: 'return datos.palabras * 2 + noExiste' })],
+    [{ de: 'a', a: 'b', salida: 'sigue' }, { de: 'b', a: 'c', salida: 'sigue' }]);
+  const k = armar({ flujos: [f] });
+  await k.almacen.encolar({ flujo: 'cod', org: ORG, paso: '__probar', datos: { texto: '{"texto":"uno dos tres"}', corrida: 'c-cod' } }); await k.correrTodo();
+  const R = k.almacen.R.filter((r) => r.corrida === 'c-cod'), b = R.find((r) => r.nodo === 'b').detalle, c = R.filter((r) => r.nodo === 'c');
+  assert.match(b.resumen, /Devolvió 3 · anotó: llegó uno dos tres/);
+  assert.equal(c.length, 1, 'un error de código no se reintenta');
+  assert.match(c[0].detalle.error, /código: «noExiste» no existe/);
+  assert.match(pista('código: «x» no existe'), /Código/);
+});

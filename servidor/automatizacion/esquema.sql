@@ -176,6 +176,14 @@ begin
   return auto_guardar(flujo, d, base, 'Volví a la versión ' || numero);
 end $$;
 
+-- El dibujo de una versión guardada, para comparar dos versiones en la página (solo lee).
+create or replace function auto_version(flujo uuid, numero int)
+returns jsonb language plpgsql stable security definer set search_path = public as $$
+begin
+  if not coalesce(is_platform_admin(), false) then raise exception 'sin_permiso'; end if;
+  return (select v.definicion from auto_versiones v where v.flujo_id = flujo and v.numero = auto_version.numero);
+end $$;
+
 -- ── v0.3 · Agentes: instrucciones, modelos, herramientas, memoria por persona y conocimiento de la empresa ──
 -- Un agente es de una empresa (org). Su memoria y sus documentos nunca se mezclan con los de otra.
 create table if not exists auto_agentes (
@@ -824,7 +832,7 @@ end $$;
 --    las del motor, solo con la clave de servicio. Nada para quien no entró. ──
 do $$ declare f record; t text;
   tablas text[] := array['auto_flujos', 'auto_claves', 'auto_estado', 'auto_trabajos', 'auto_ejecuciones', 'auto_gasto', 'auto_motor', 'auto_versiones', 'auto_agentes', 'auto_agente_versiones', 'auto_memoria', 'auto_documentos', 'auto_conocimiento', 'auto_gasto_agente', 'auto_aprobaciones', 'auto_modulos'];
-  de_la_pagina text[] := array['auto_cambiar', 'auto_poner_tope', 'auto_paso', 'auto_reintentar', 'auto_volver', 'auto_agente', 'auto_agente_guardar', 'auto_agente_volver', 'auto_agente_prender', 'auto_memoria_poner', 'auto_memoria_borrar', 'auto_doc_cargar', 'auto_doc_borrar', 'auto_agente_charla', 'auto_agente_corrida', 'auto_decidir', 'auto_flujo_crear', 'auto_flujo_copiar', 'auto_clave_borrar', 'auto_modulo_guardar', 'auto_modulo_borrar', 'auto_borrador', 'auto_guardar', 'auto_flujo', 'auto_probar', 'auto_probar_desde', 'auto_flujo_ajustar', 'auto_flujo_archivar', 'auto_corridas', 'auto_corrida', 'auto_reintentar_corridas', 'auto_clave_probar', 'auto_clave_poner', 'auto_conexiones', 'auto_panel', 'auto_base', 'auto_base_filas'];
+  de_la_pagina text[] := array['auto_cambiar', 'auto_poner_tope', 'auto_paso', 'auto_reintentar', 'auto_volver', 'auto_version', 'auto_agente', 'auto_agente_guardar', 'auto_agente_volver', 'auto_agente_prender', 'auto_memoria_poner', 'auto_memoria_borrar', 'auto_doc_cargar', 'auto_doc_borrar', 'auto_agente_charla', 'auto_agente_corrida', 'auto_decidir', 'auto_flujo_crear', 'auto_flujo_copiar', 'auto_clave_borrar', 'auto_modulo_guardar', 'auto_modulo_borrar', 'auto_borrador', 'auto_guardar', 'auto_flujo', 'auto_probar', 'auto_probar_desde', 'auto_flujo_ajustar', 'auto_flujo_archivar', 'auto_corridas', 'auto_corrida', 'auto_reintentar_corridas', 'auto_clave_probar', 'auto_clave_poner', 'auto_conexiones', 'auto_panel', 'auto_base', 'auto_base_filas'];
   del_motor text[] := array['auto_tomar', 'auto_sumar_gasto', 'auto_buscar', 'auto_gasto_de_agente', 'auto_validar'];
 begin
   for f in select p.oid::regprocedure::text firma, p.proname from pg_proc p join pg_namespace s on s.oid = p.pronamespace

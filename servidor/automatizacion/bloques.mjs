@@ -8,6 +8,7 @@ import { BLOQUES_TIENDA } from './tienda.mjs';
 import { BLOQUES_INSTAGRAM } from './instagram.mjs';
 import { BLOQUES_BANDEJA } from './bandeja.mjs';
 import { delimitar } from './guardia.mjs';
+import { correrCodigo } from './codigo.mjs';
 
 export const norm = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 export const dato = (d, ruta) => String(ruta || '').split('.').reduce((o, k) => (o == null || !Object.hasOwn(Object(o), k) ? undefined : o[k]), d);
@@ -401,6 +402,16 @@ export const BLOQUES = {
       let v; try { v = calcular(aj.formula, { ...d, ...fechas(ctx.ahora()) }); } catch (e) { throw Object.assign(new Error('fórmula: ' + e.message), { sinReintento: true }); }
       d[nombreSeguro(aj.guardar_en, 'resultado')] = v;
       return { resumen: `${corto(aj.formula, 40)} = ${corto(comoTexto(v), 30)}` };
+    },
+  },
+
+  // Código libre (el «Code» de n8n): JavaScript encerrado en un proceso aparte (codigo.mjs). Lo que devuelve queda como dato.
+  'codigo': {
+    async correr(ctx, d, aj) {
+      if (!String(aj.codigo || '').trim()) return { salida: 'fin', resumen: 'Falta el código' };
+      let r; try { r = await correrCodigo(aj.codigo, { ...d, ...fechas(ctx.ahora()) }, { tope: aj.tope }); } catch (e) { throw Object.assign(new Error('código: ' + e.message), { sinReintento: true }); }
+      d[nombreSeguro(aj.guardar_en, 'resultado')] = r.valor;
+      return { resumen: `Devolvió ${corto(comoTexto(r.valor), 60) || 'nada'}` + (r.registro.length ? ` · anotó: ${corto(r.registro.join(' | '), 200)}` : '') };
     },
   },
 

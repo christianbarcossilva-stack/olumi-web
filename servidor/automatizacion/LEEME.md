@@ -9,6 +9,7 @@ todo se guarda en la base propia (tablas `auto_*`). Multiempresa: cada flujo, ag
 |---|---|
 | `motor.mjs` | Recorre los dibujos paso a paso con una cola guardada en la base. Reintentos, «Si falla» por paso, flujo de errores, sub-flujos, pedidos que esperan respuesta, reloj (a una hora, cada tanto, correo), revisión diaria de conexiones. |
 | `bloques.mjs` | Lo que hace cada bloque (36) y los módulos propios. Lo que se ve de cada uno está en `girvo/catalogo.json`. |
+| `codigo.mjs` | El paso «Código»: corre JavaScript de quien arma el flujo en un proceso aparte, encerrado (sin disco, sin otros programas, sin las claves, con tope de tiempo y de memoria). |
 | `agente.mjs` | Agentes: instrucciones, modelos con respaldo, herramientas (también los módulos propios), memoria por persona, conocimiento, aprobaciones. |
 | `guardia.mjs` | La guardia de los agentes contra la inyección de instrucciones (OWASP LLM01): limpia y delimita lo de afuera, reconoce los ataques, valida los argumentos de las herramientas y revisa la respuesta antes de que salga. |
 | `piezas.mjs` | IA, audio a texto, WhatsApp (Evolution), Olumi y pedidos web (nunca a direcciones internas). |
@@ -118,6 +119,15 @@ Pedido de Christian: que entren a la Bandeja de Olumi los correos de trabajo de 
 En el editor (con «Probar lo nuevo») se fija lo que devolvió un paso (tecla P). El dibujo guarda `fijado: { d, salida, resumen }` en ese paso.
 En una **prueba**, el motor no corre ese paso: suma `d` a los datos y sale por `salida` (`correrPaso` en `motor.mjs`, para la cola y para «en línea»). En un mensaje de verdad se ignora siempre. Prueba: «datos fijados» en `prueba/nuevo.test.mjs`.
 Los grupos del editor (`grupos` en el dibujo) son solo para ordenar: el motor no los mira.
+
+## El paso «Código» y comparar versiones (20/12, motor 0.6)
+
+Los dos están en la página detrás de «Probar lo nuevo».
+
+- **Código** (`codigo` en `catalogo-nuevo.json`, `codigo.mjs`): unas líneas de JavaScript para lo que no sale con «Calcular». Los datos del flujo llegan en `datos`, lo que devuelve con `return` queda guardado con el nombre que se elija, y `console.log` se anota en el resumen del paso. Es cálculo puro: no tiene `require`, `process`, `fetch` ni relojes; para salir a internet está «Pedido web».
+- **Cómo está encerrado.** Cada corrida es un proceso nuevo de Node con `--permission` (sin disco, sin lanzar programas, sin hilos), sin `eval` ni `Function`, con 32 MB de memoria y sin variables de entorno. El código vive en un contexto vacío y los datos entran y salen como texto, así que no recibe ningún objeto del motor. Se corta al pasar el tope (5 segundos; hasta 30) y corren dos a la vez como mucho (el contenedor tiene 256 MB). Las pruebas intentan salir por los caminos conocidos (constructores, errores, `then`, la pila de llamadas, `import`) y ninguno pasa.
+- **Lo que no garantiza.** Node 22 no sabe cortarle la red a un proceso: lo que la deja afuera es que el código no tiene con qué pedirla. No es un aislamiento del sistema operativo. Alcanza para quien arma flujos de su propia empresa; antes de abrir este paso a clientes que no conocemos hay que correrlo en un contenedor aparte sin red.
+- **Comparar versiones.** La función `auto_version(flujo, numero)` de `esquema.sql` devuelve el dibujo de una versión guardada (solo lee, solo administradores). Con ella la pestaña «Versiones» compara dos versiones sobre el dibujo. Sin ella (motor 0.5) la página igual compara la publicada con lo que hay en el editor.
 
 ## Lo que todavía no hace
 

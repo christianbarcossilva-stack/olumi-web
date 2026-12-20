@@ -18,7 +18,7 @@ import { leerCorreo } from './correo.mjs';
 import { probarConexion, pista } from './conexiones.mjs';
 import { firmaValida } from './instagram.mjs';
 
-export const VERSION = '0.5.0';
+export const VERSION = '0.6.0';
 const REINTENTOS = [30e3, 120e3, 600e3];   // 30 s, 2 min, 10 min; después queda en error y se puede reintentar desde la página
 const EN_LINEA = { pasos: 60, ms: 25e3 };   // tope de un pedido que espera respuesta
 const leerJSON = (u) => JSON.parse(readFileSync(u, 'utf8'));

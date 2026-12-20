@@ -37,6 +37,7 @@ const PISTAS = [
   [/no tiene número conectado|DESCONECTADO/, () => 'Ese WhatsApp está desconectado: hay que volver a escanear el código QR.'],
   [/el agente elegido no existe/, () => 'El paso «Agente» no tiene un agente elegido (o se borró): abrí el paso y elegí uno.'],
   [/el flujo elegido no existe|no empieza con «Cuando lo llama otro flujo»/, () => 'Revisá el paso «Correr otro flujo»: el flujo elegido tiene que ser de la misma empresa y empezar con «Cuando lo llama otro flujo».'],
+  [/código:/, () => 'El paso «Código» falló por lo que está escrito adentro: el mensaje dice qué fue. Abrilo, corregilo y probalo de nuevo con «Probar».'],
   [/fórmula:/, () => 'La fórmula del paso «Calcular» tiene algo mal escrito: revisala (se pueden usar + - * / y los nombres de los datos).'],
   [/no es un JSON válido/, () => 'Lo que llegó no tenía el formato esperado. Mirá «Datos» del paso anterior para ver qué llegó de verdad.'],
   [/bloque desconocido|ya no está en el dibujo/, () => 'El dibujo cambió mientras este mensaje estaba en camino. Probá de nuevo con el dibujo actual.'],

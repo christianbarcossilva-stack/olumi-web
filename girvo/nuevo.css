@@ -192,3 +192,36 @@ i.cargando{display:inline-block;width:120px;height:20px;border-radius:8px;backgr
   .tag-ag .filas>div{grid-template-columns:1fr;gap:4px}
   .mp-tubo span{min-width:0;flex:1 1 30%;padding:8px 18px 8px 18px}
 }
+
+/* Paso «Código» (20/12): el cuadro donde se escribe */
+textarea.inp.codigo{font:12.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;tab-size:2;white-space:pre;overflow:auto;min-height:170px}
+
+/* Comparar versiones (20/12): las dos versiones sobre el dibujo y, abajo, cada ajuste con su antes y su después */
+.cmp{display:grid;gap:14px;padding:16px;max-width:1180px}
+.cmp-cab{display:flex;flex-wrap:wrap;align-items:end;gap:10px 14px}
+.cmp-cab label{display:grid;gap:4px;font-size:12px;color:var(--muted);flex:1 1 200px;max-width:330px}
+.cmp-cab .btn{align-self:end}
+.cmp-ley{margin:0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cmp-chip{font-size:12.5px;font-weight:600;padding:5px 10px;border-radius:999px;border:1px solid color-mix(in srgb,var(--k) 45%,transparent);background:color-mix(in srgb,var(--k) 13%,transparent);color:color-mix(in srgb,var(--k) 70%,var(--fg))}
+.cmp-chip.mas,.cmp-mas,.cmp .cables .mas{--k:var(--pass)}.cmp-chip.menos,.cmp-menos,.cmp .cables .menos{--k:var(--deny)}.cmp-chip.cambio,.cmp-cambio{--k:var(--warn)}
+.cmp-d{overflow:auto;border:1px solid var(--line);border-radius:16px;background-color:var(--bg2);background-image:radial-gradient(var(--dot) 1.2px,transparent 1.2px);background-size:20px 20px;scrollbar-width:thin}
+.cmp-d .nodo{cursor:default;font:inherit;color:inherit}
+.cmp-d .nodo.cmp-igual{opacity:.5;box-shadow:none}
+.cmp-d .nodo.cmp-mas,.cmp-d .nodo.cmp-cambio,.cmp-d .nodo.cmp-menos{border-color:var(--k);box-shadow:0 0 0 2px color-mix(in srgb,var(--k) 30%,transparent),var(--shadow)}
+.cmp-d .nodo.cmp-menos{border-style:dashed;background:color-mix(in srgb,var(--deny) 7%,var(--solid))}
+.cmp-d .nodo.cmp-menos b{text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--deny) 70%,transparent)}
+.cmp-d .nodo.cmp-cambio{cursor:pointer}
+.cmp-d .nodo:not(.cmp-igual) small{color:color-mix(in srgb,var(--k) 72%,var(--fg));font-weight:600}
+.cmp .cables path.c.mas{stroke:var(--pass);stroke-width:2.6}
+.cmp .cables path.c.menos{stroke:var(--deny);stroke-width:2.2;stroke-dasharray:5 6}
+.cmp-l{display:grid;gap:12px}
+.cmp-l section{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:12px 14px;display:grid;gap:10px;transition:box-shadow .3s}
+.cmp-l section.ir{box-shadow:0 0 0 2px var(--warn)}
+.cmp-l h4{margin:0;display:flex;align-items:center;gap:8px;font-size:14px}
+.cmp-f{display:grid;grid-template-columns:150px minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:start;font-size:13px}
+.cmp-f>span{color:var(--muted);padding-top:7px}
+.cmp-f pre{margin:0;font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;padding:7px 9px;border-radius:9px;border:1px solid color-mix(in srgb,var(--k) 30%,transparent);background:color-mix(in srgb,var(--k) 9%,transparent);max-height:220px;overflow:auto}
+.cmp-f mark{background:color-mix(in srgb,var(--k) 34%,transparent);color:inherit;border-radius:3px;padding:0 1px}
+.cmp-f pre.a{--k:var(--deny)}.cmp-f pre.b{--k:var(--pass)}
+.cmp-f pre::before{content:attr(aria-label);display:block;font:600 10.5px/1 inherit;font-family:inherit;color:color-mix(in srgb,var(--k) 70%,var(--fg));margin-bottom:5px}
+@media (max-width:700px){.cmp{padding:12px}.cmp-f{grid-template-columns:1fr}.cmp-f>span{padding-top:0}}
