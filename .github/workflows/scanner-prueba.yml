@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
   push:
     branches: ['eq-*']
-    paths: ['ondi/scanner/descargas/prueba/**', 'ondi/scanner/src/**', '.github/workflows/scanner-prueba.yml']
+    paths: ['ondi/scanner/descargas/prueba/**', 'ondi/scanner/src/**', 'ondi/scanner/armar/probar-*', '.github/workflows/scanner-prueba.yml']
 permissions:
   contents: write
 concurrency:
