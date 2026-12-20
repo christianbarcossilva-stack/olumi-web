@@ -19,19 +19,19 @@
 //                    fn recibe { t: 'lista', L: [{ id, nombre }] } y { t: 'pos', id, nombre, x, y, z, h, sp, per, fuera }. Recorriendo, la maqueta manda lo suyo.
 //   host.prefs       lo de cada persona guardado en su cuenta (16/12): leer() → { ajustes, barra: { <app>: [...] } } o null; guardar(o)
 //                    (la maqueta llama guardar un segundo después del último cambio). Sin esto, ajustes y barra quedan solo en el equipo.
-import { THREE, crearMotor } from './nucleo.js?v=ba4db0f4';
-import { guias } from './guias.js?v=ba4db0f4';
-import { TIPOS, GRUPOS, armarPieza, centro, altoDe, matSuelo, matAgua, andenesDe, nivelesDe, rampasDe, ABERTURAS, areaSig, ACCESOS, ACC, CERRADURAS, claseAcceso, colorAcceso, AMB, cotaEn, cajones, ALTO_PLANTA, altoPlanta, nivelDe, NOM_PLANTA, postesDe, uRack, U_RACK, muebleCaja, MUEBLE_PARED, mueblesListos } from './piezas.js?v=ba4db0f4';
-import { ve, dominio, DOMINIOS } from './plano.js?v=ba4db0f4';
-import { svg } from './iconos.js?v=ba4db0f4';
-import { inspector } from './inspector.js?v=ba4db0f4';
-import { construir } from './construir.js?v=ba4db0f4';
-import { juego } from './juego.js?v=ba4db0f4';
-import { recorrer } from './recorrer.js?v=ba4db0f4';
-import { transito } from './transito.js?v=ba4db0f4';
-import { realzar, sombraAuto, hazFaros, ponerLuces, reflejo } from './vehiculos.js?v=ba4db0f4';
-import { extras } from './extras.js?v=ba4db0f4';
-import { limpia } from './limpia.js?v=ba4db0f4';
+import { THREE, crearMotor } from './nucleo.js?v=2eb4ee2d';
+import { guias } from './guias.js?v=2eb4ee2d';
+import { TIPOS, GRUPOS, armarPieza, centro, altoDe, matSuelo, matAgua, andenesDe, nivelesDe, rampasDe, ABERTURAS, areaSig, ACCESOS, ACC, CERRADURAS, claseAcceso, colorAcceso, AMB, cotaEn, cajones, ALTO_PLANTA, altoPlanta, nivelDe, NOM_PLANTA, postesDe, uRack, U_RACK, muebleCaja, MUEBLE_PARED, mueblesListos } from './piezas.js?v=2eb4ee2d';
+import { ve, dominio, DOMINIOS } from './plano.js?v=2eb4ee2d';
+import { svg } from './iconos.js?v=2eb4ee2d';
+import { inspector } from './inspector.js?v=2eb4ee2d';
+import { construir } from './construir.js?v=2eb4ee2d';
+import { juego } from './juego.js?v=2eb4ee2d';
+import { recorrer } from './recorrer.js?v=2eb4ee2d';
+import { transito } from './transito.js?v=2eb4ee2d';
+import { realzar, sombraAuto, hazFaros, ponerLuces, reflejo } from './vehiculos.js?v=2eb4ee2d';
+import { extras } from './extras.js?v=2eb4ee2d';
+import { limpia } from './limpia.js?v=2eb4ee2d';
 
 const $ = (s, r = document) => r.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const CAPAS = [['plano', 'Plano del lugar'], ['base', 'Construcciones y caminos'], ['acceso', 'Puertas con control'], ['logistica', 'Contenedores y vehículos'], ['vegetacion', 'Árboles'], ['camaras', 'Cámaras'], ['campos', 'Campo de las cámaras'], ['wifi', 'Wi-Fi'], ['racks', 'Racks y gabinetes'], ['fibra', 'Fibra y cables'], ['equipos', 'Sensores y otros equipos'], ['etiquetas', 'Nombres'], ['techos', 'Techos'], ['transito', 'Camiones en movimiento (de ejemplo)']];
@@ -199,7 +199,7 @@ export async function abrirMaqueta(o) {
       const VP = tipo === 'vehiculos' ? g.userData.pieza || {} : null; if (VP) realzar(m, color, !!VP.luces);
       let pon = m;
       // personas: el mismo núcleo y la misma variedad de Olumi (reposo natural, respira y cambia el peso de pierna; piel, pelo y ropa propios de cada una)
-      if (tipo === 'avatares') { let ob = null; try { AVM = AVM || await import('./avatar.js?v=ba4db0f4'); ob = AVM.avatarGLB(m, it.alto * (1 + ((AVM.hsh(pid || id) % 7) - 3) * 0.006)); } catch (e) { ob = null; }
+      if (tipo === 'avatares') { let ob = null; try { AVM = AVM || await import('./avatar.js?v=2eb4ee2d'); ob = AVM.avatarGLB(m, it.alto * (1 + ((AVM.hsh(pid || id) % 7) - 3) * 0.006)); } catch (e) { ob = null; }
         if (ob) { AVM.variar(ob, pid || id, (g.userData.pieza || {}).look); pon = new THREE.Group(); pon.rotation.y = -Math.PI / 2; pon.add(ob.g); ob.semilla = AVM.hsh(pid || id) % 997; const md = g.userData.pose === 'sentado' ? 'sit' : 'idle'; for (let i = 0; i < (md === 'sit' ? 12 : 1); i++) AVM.avPose(ob, md, md === 'sit' ? 0.2 : 0.016, { x: 0, y: 0, t: ob.semilla, asiento: 0.47, teclado: true }); ob.sync(); ob.dueño = g; PERS.add(ob); }
         else { const b = new THREE.Box3().setFromObject(m); m.scale.setScalar(it.alto / (b.max.y - b.min.y)); brazos(m); } }
       g.clear(); g.add(pon); if (VP) { g.add(sombraAuto(it.largo || 4.5, it.ancho || 1.8)); if (VP.luces) g.add(hazFaros((it.largo || 4.5) / 2, it.ancho || 1.8)); } motor.dirty = true; } catch (e) { /* sin catálogo: queda la figura simple */ } }
@@ -864,7 +864,7 @@ export async function abrirMaqueta(o) {
   const dentro = (x, z, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[i], b = P[j]; if ((a[1] > z) !== (b[1] > z) && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
 
   // manijas: en líneas y áreas, cada punto se arrastra (el del medio agrega uno, doble clic lo saca); en lo demás, una para girar y, si tiene altura, otra para subirlo o bajarlo
-  const manijas = new THREE.Group(); motor.scene.add(manijas); const POSm = new THREE.MeshBasicMaterial({ color: 0xffffff, depthTest: false }); const MAN = new THREE.SphereGeometry(1, 14, 10), MANm = new THREE.MeshBasicMaterial({ color: 0x1d9bf0, depthTest: false }), MEDm = new THREE.MeshBasicMaterial({ color: 0xffffff, depthTest: false, transparent: true, opacity: 0.85 }), ALTm = new THREE.MeshBasicMaterial({ color: 0xffb020, depthTest: false }), LINm = new THREE.LineBasicMaterial({ color: 0x1d9bf0, depthTest: false, transparent: true, opacity: 0.7 }), GIRm = new THREE.LineBasicMaterial({ color: 0xff8a1f, depthTest: false, transparent: true, opacity: 0.9 }), GIRm2 = new THREE.MeshBasicMaterial({ color: 0xff8a1f, depthTest: false });
+  const manijas = new THREE.Group(); motor.scene.add(manijas); const POSm = new THREE.MeshBasicMaterial({ color: 0xffffff, depthTest: false }); const MAN = new THREE.SphereGeometry(1, 14, 10), MANm = new THREE.MeshBasicMaterial({ color: 0x1d9bf0, depthTest: false }), MEDm = new THREE.MeshBasicMaterial({ color: 0xffffff, depthTest: false, transparent: true, opacity: 0.85 }), ALTm = new THREE.MeshBasicMaterial({ color: 0xffb020, depthTest: false }), ALTl = new THREE.LineBasicMaterial({ color: 0xffb020, depthTest: false, transparent: true, opacity: 0.8 }), LINm = new THREE.LineBasicMaterial({ color: 0x1d9bf0, depthTest: false, transparent: true, opacity: 0.7 }), GIRm = new THREE.LineBasicMaterial({ color: 0xff8a1f, depthTest: false, transparent: true, opacity: 0.9 }), GIRm2 = new THREE.MeshBasicMaterial({ color: 0xff8a1f, depthTest: false });
   // lo que hay en el frente de un galpón y se puede correr: andenes (también los sin rampa), portones a nivel puestos a mano y puertas de personal
   const puertaPunta = p => (p.anexo === 'izq') !== (p.puerta === 'otra') ? p.ancho - 2.2 : 2.2;
   function fachada(p) { const out = [], AN = andenesDe(p), L = p.ancho, nv = (p.nivelEn || []).length, nr = (p.rampaEn || []).length;
@@ -880,7 +880,7 @@ export async function abrirMaqueta(o) {
   const alFrente = (p, u, y) => { const g = objs.get(p.id); return g.localToWorld(new THREE.Vector3(-p.ancho / 2 + u, y, p.fondo / 2 + 0.7)); };
   const uDe = (p, x, z, alt) => { const g = objs.get(p.id), v = g.worldToLocal(new THREE.Vector3(x, 0, z)), q = alt ? 0.1 : 0.5; return Math.min(p.ancho - 2.5, Math.max(2.5, Math.round((v.x + p.ancho / 2) / q) * q)); };
   function fachLista(p, k) { if (k === 'rampa') return p.rampaEn || (p.rampaEn = []); if (k === 'anden') { if (!Array.isArray(p.andenesEn)) p.andenesEn = andenesDe(p).map(q => [...q]); return p.andenesEn; } if (k === 'nivel') return p.nivelEn || (p.nivelEn = []); return p.puertasEn || (p.puertasEn = []); }
-  function puntos() { manijas.clear(); if (!ED.on || !SEL || SEL.candado || CON.T.h || ED.colocar || ED.linea || ED.h !== 'mano' || !objs.has(SEL.id)) return; const s = Math.max(0.12, motor.C.d * 0.006), pon = (x, y, z, m, ud, k = 1) => { const q = new THREE.Mesh(MAN, m); q.scale.setScalar(s * k); q.userData = { ...ud, k }; q.position.set(x, y, z); q.renderOrder = 9; manijas.add(q); return q; };
+  function puntos() { manijas.children.forEach(q => q.geometry !== MAN && q.geometry.dispose()); manijas.clear(); if (!ED.on || !SEL || SEL.candado || CON.T.h || ED.colocar || ED.linea || ED.h !== 'mano' || !objs.has(SEL.id)) return; const s = Math.max(0.12, motor.C.d * 0.006), pon = (x, y, z, m, ud, k = 1) => { const q = new THREE.Mesh(MAN, m); q.scale.setScalar(s * k); q.userData = { ...ud, k }; q.position.set(x, y, z); q.renderOrder = 9; manijas.add(q); return q; };
     const anillo = (cx, cz, rad, a) => { const pts = []; for (let i = 0; i <= 24; i++) { const t = a - 0.96 + i / 24 * 1.92; pts.push(new THREE.Vector3(cx + Math.sin(t) * rad, 0.3, cz + Math.cos(t) * rad)); } const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), GIRm); l.renderOrder = 9; manijas.add(l);
       // flechitas a los dos lados de la manija: se entiende que se arrastra en círculo
       for (const sg of [-1, 1]) { const b = a + sg * 0.96, q = []; q.push(new THREE.Vector3(cx + Math.sin(b) * rad, 0.3, cz + Math.cos(b) * rad)); const pu = q[q.length - 1], ta = new THREE.Vector3(Math.cos(b) * sg, 0, -Math.sin(b) * sg), ra = new THREE.Vector3(Math.sin(b), 0, Math.cos(b)), k = Math.min(rad * 0.12, s * 4);
@@ -890,13 +890,26 @@ export async function abrirMaqueta(o) {
       if (SEL.t === 'cerco') for (const [px, pz] of postesDe(SEL, ctx)) if (!P.some(q => Math.hypot(q[0] - px, q[1] - pz) < 0.3)) pon(px, 0.5, pz, POSm, { poste: [px, pz] }, 0.75); for (let i = 0; i < P.length - (cerr ? 0 : 1); i++) { const a = P[i], b = P[(i + 1) % P.length]; pon((a[0] + b[0]) / 2, 0.5, (a[1] + b[1]) / 2, MEDm, { medio: i + 1 }, 0.65); }
       if (!SEL.fijo) { const [cx, cz] = centro(SEL), rad = Math.min(motor.C.d * 0.09, Math.max(...P.map(q => Math.hypot(q[0] - cx, q[1] - cz))) + Math.max(1.2, s * 5)); pon(cx, 0.3, cz + rad, GIRm2, { giroPts: [cx, cz] }, 1.5); anillo(cx, cz, rad, 0); } return; }
     if (SEL.t === 'galpon' && SEL.estilo === 'logistico') for (const f of fachada(SEL)) { const v = alFrente(SEL, f.u, f.y); pon(v.x, v.y, v.z, f.k === 'puerta' ? GIRm2 : f.k === 'nivel' || f.k === 'rampa' ? ALTm : MEDm, { fach: f }, 1.3); }
-    const T = TIPOS[SEL.t], x = SEL.x || 0, z = SEL.z || 0, r = SEL.r || 0, b = cajaDe(objs.get(SEL.id), new THREE.Box3()), rad = Math.min(motor.C.d * 0.09, Math.max(0.9, Math.hypot(b.max.x - b.min.x, b.max.z - b.min.z) / 2 + Math.max(0.5, s * 3)));
+    const T = TIPOS[SEL.t], x = SEL.x || 0, z = SEL.z || 0, r = SEL.r || 0, b = cajaDe(objs.get(SEL.id), new THREE.Box3()), rad0 = Math.max(0.9, Math.hypot(b.max.x - b.min.x, b.max.z - b.min.z) / 2 + Math.max(0.5, s * 3));
+    let rad = Math.min(motor.C.d * 0.09, rad0); if (rad < rad0 && tapa(objs.get(SEL.id), new THREE.Vector3(x + Math.sin(r) * rad, 0.3, z + Math.cos(r) * rad), s * 1.5)) rad = rad0;   // de cerca, la de girar tampoco queda encima de la pieza
     if (T.campos.some(c => c.k === 'r')) { pon(x + Math.sin(r) * rad, 0.3, z + Math.cos(r) * rad, GIRm2, { giro: 1 }, 1.5); anillo(x, z, rad, r); const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x, 0.3, z), new THREE.Vector3(x + Math.sin(r) * rad, 0.3, z + Math.cos(r) * rad)]), LINm); l.renderOrder = 9; manijas.add(l); }
-    if (T.campos.some(c => c.k === 'y')) pon(x, (SEL.y ?? T.def.y ?? 0) + Math.max(0.7, s * 3.5), z, ALTm, { altura: 1 });
+    // manija de altura: sobre la pieza con su palito (como la flecha de Los Sims), pero nunca tapándola: si en pantalla cae encima (mirando desde arriba), se corre a un costado; en la planta 2D no va
+    if (T.campos.some(c => c.k === 'y') && !P2.on) { const h = pon(x, 0, z, ALTm, { altura: [x, z] }), l = new THREE.Line(new THREE.BufferGeometry().setFromPoints([h.position, h.position]), ALTl); l.renderOrder = 9; manijas.add(l); h.userData.raya = l; ladoAlt(h); }
     // manijas de medida (como empujar una pared en Los Sims): en lo que tiene ancho y fondo, una en cada borde; arrastrarla estira ese lado y el de enfrente queda quieto
     if (medidas(SEL)) { const q = { ...T.def, ...SEL }, c = Math.cos(r), sn = Math.sin(r), w = +q.ancho / 2, d = +q.fondo / 2; for (const [k, lx, lz, lado] of [['ancho', w, 0, 1], ['ancho', -w, 0, -1], ['fondo', 0, d, 1], ['fondo', 0, -d, -1]]) pon(x + lx * c + lz * sn, 0.4, z - lx * sn + lz * c, MANm, { medida: k, lado }, 1.15); } }
+  // dónde cae en pantalla una manija (centro v, radio r): su centro y su borde, con un margen; «tapa» si debajo está la pieza g
+  const bordes = (v, r) => { const q = motor.aPantalla(v), cv = canvas.getBoundingClientRect(), k = Math.abs(motor.aPantalla(v.clone().addScaledVector(motor.cam.up, r)).y - q.y) + 8; return q.z < 1 ? [[0, 0], [k, 0], [-k, 0], [0, k], [0, -k]].map(([u, w]) => [cv.left + q.x + u, cv.top + q.y + w]) : []; };
+  const tapa = (g, v, r) => bordes(v, r).some(([X, Y]) => motor.tocar(X, Y, [g]).length);
+  // la de altura va arriba; si ahí tapa (desde arriba), más alta o a un costado, a la vista (no debajo de la barra ni de la ficha): agarrar el cuerpo siempre lo mueve
+  function ladoAlt(h) { const g = objs.get(SEL.id); if (!g) return; const [x, z] = h.userData.altura, B = cajaDe(g, new THREE.Box3()), c = Math.cos(motor.C.yaw), sn = Math.sin(motor.C.yaw), r = h.scale.x, a = Math.max(0.7, r * 3.5),
+      ext = (Math.abs(c) * (B.max.x - B.min.x) + Math.abs(sn) * (B.max.z - B.min.z)) / 2 + Math.hypot((B.min.x + B.max.x) / 2 - x, (B.min.z + B.max.z) / 2 - z) + r * 2,
+      L = [[0, a], [0, a * 2], [ext, a], [-ext, a], [ext, 0], [-ext, 0], [ext + r * 3, 0], [-ext - r * 3, 0]].map(([o, y]) => new THREE.Vector3(x + c * o, B.max.y + y, z - sn * o)), ve = v => { const P = bordes(v, r); return P.length && P.every(([X, Y]) => document.elementFromPoint(X, Y) === canvas); };
+    h.position.copy(L.find(v => ve(v) && !tapa(g, v, r)) || L.find(v => !tapa(g, v, r)) || L[0]); h.userData.raya.geometry.setFromPoints([new THREE.Vector3(x, B.max.y, z), h.position]); }
   const medidas = p => { const T = TIPOS[p.t]; return !T.equipo && !p.pts && T.campos.some(c => c.k === 'ancho' && c.t === 'num') && T.campos.some(c => c.k === 'fondo' && c.t === 'num'); };
-  motor.cada.push(() => { const m = manijas.children.find(q => q.isMesh); if (!m) return false; const s = Math.max(0.12, motor.C.d * 0.006); if (Math.abs(m.scale.x / m.userData.k - s) > s * 0.1) { manijas.children.forEach(q => q.isMesh && q.scale.setScalar(s * q.userData.k)); return true; } return false; });
+  // al mover la cámara la de altura se acomoda en cada cuadro; cuando la vista queda quieta se rehacen todas (la de girar se aleja si de cerca quedó encima de la pieza). Al entrar o salir de la planta 2D, también
+  let vistaAlt = '', p2ya = false, quieta = 0; motor.cada.push((dt, t) => { if (p2ya !== P2.on) { p2ya = P2.on; puntos(); } const m = manijas.children.find(q => q.isMesh); if (!m) return false; const s = Math.max(0.12, motor.C.d * 0.006); let cambia = false; if (Math.abs(m.scale.x / m.userData.k - s) > s * 0.1) { manijas.children.forEach(q => q.isMesh && q.scale.setScalar(s * q.userData.k)); cambia = true; }
+    if (ED.drag) return cambia; const v = [...motor.cam.matrixWorld.elements, ...motor.cam.projectionMatrix.elements].join();   /* con la cámara ya ubicada (la del último cuadro) */
+    if (v !== vistaAlt) { vistaAlt = v; quieta = t; const h = manijas.children.find(q => q.userData.altura); if (h) { ladoAlt(h); cambia = true; } } else if (quieta && t - quieta > 250) { quieta = 0; puntos(); cambia = true; } return cambia; });
 
   // dónde cae un equipo que se está ubicando: en la pared que se apunta (a esa altura y mirando hacia afuera), colgado de un techo, arriba de algo, en una columna de luz cercana o en el piso
   const COLUMNAS = new Set(['columna', 'farol', 'postes']);
@@ -961,7 +974,7 @@ export async function abrirMaqueta(o) {
     // mientras se ubica o se dibuja algo, arrastrar mueve la vista y el toque es el que pone (solo el recinto se dibuja arrastrando)
     if (ED.colocar || ED.linea) return false; if (CON.T.h) return CON.agarrar(e, p0, null);
     const mh = SEL && ED.h === 'mano' && motor.tocar(e.clientX, e.clientY, manijas.children.filter(q => q.isMesh))[0];
-    if (mh) { const ud = mh.object.userData; if (ud.fach) { ED.drag = { fach: ud.fach, m: mh.object }; return true; } if (ud.giro) ED.drag = { giro: true }; else if (ud.giroPts) ED.drag = { giroPts: ud.giroPts, a0: Math.atan2(p0.x - ud.giroPts[0], p0.z - ud.giroPts[1]), hecho: 0 }; else if (ud.altura) { const n = new THREE.Vector3(Math.sin(motor.C.yaw), 0, Math.cos(motor.C.yaw)); ED.drag = { altura: new THREE.Plane().setFromNormalAndCoplanarPoint(n, new THREE.Vector3(SEL.x || 0, 0, SEL.z || 0)) }; }
+    if (mh) { const ud = mh.object.userData; if (ud.fach) { ED.drag = { fach: ud.fach, m: mh.object }; return true; } if (ud.giro) ED.drag = { giro: true }; else if (ud.giroPts) ED.drag = { giroPts: ud.giroPts, a0: Math.atan2(p0.x - ud.giroPts[0], p0.z - ud.giroPts[1]), hecho: 0 }; else if (ud.altura) ED.drag = { altura: motor.cam.position.distanceTo(mh.object.position) * 2 * Math.tan(motor.cam.fov * Math.PI / 360) / Math.max(200, canvas.clientHeight) / Math.max(0.5, Math.cos(motor.C.pitch)), py: e.clientY, y0: +(SEL.y ?? TIPOS[SEL.t].def.y ?? 0) };
       else if (ud.medida) { const q = { ...TIPOS[SEL.t].def, ...SEL }; ED.drag = { medida: ud.medida, lado: ud.lado, w0: +q[ud.medida], x0: SEL.x || 0, z0: SEL.z || 0 }; }
       else if (ud.poste) ED.drag = { posteP: ud.poste };   /* el punto se agrega recién al arrastrar: así un doble clic en el poste lo corta */
       else if (ud.medio != null) { SEL.pts.splice(ud.medio, 0, [pegar(p0.x, e.altKey), pegar(p0.z, e.altKey)]); CON.insertado(SEL, ud.medio); ED.drag = { v: ud.medio }; rehacer(SEL); } else ED.drag = { v: ud.vertice }; return true; }
@@ -992,7 +1005,7 @@ export async function abrirMaqueta(o) {
   motor.mover = e => { if (recuadro) { const q = motor.enPiso(e.clientX, e.clientY); if (q) { const R = recuadro; R.x1 = q.x; R.z1 = q.z; if (!R.m) { R.m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xf5a524, transparent: true, opacity: 0.2, depthWrite: false, depthTest: false })); R.m.renderOrder = 9; motor.scene.add(R.m); }
         R.m.scale.set(Math.abs(q.x - R.x0) || 0.01, 1, Math.abs(q.z - R.z0) || 0.01); R.m.position.set((q.x + R.x0) / 2, 0.25, (q.z + R.z0) / 2); motor.dirty = true; } return; }
     if (CON.mover(e)) return; const D = ED.drag; if (!D) return; if (MULTI.size) cajasM.visible = false;
-    if (D.altura) { const v = motor.rayo(e.clientX, e.clientY).ray.intersectPlane(D.altura, new THREE.Vector3()); if (v) { const y = Math.max(0, Math.min(60, Math.round(v.y * (e.altKey ? 100 : 10)) / (e.altKey ? 100 : 10))); if (y !== SEL.y) { SEL.y = y; D.movido = true; rehacer(SEL); } } return; }
+    if (D.altura) { const k = e.altKey ? 100 : 10, y = Math.max(0, Math.min(60, Math.round((D.y0 + (D.py - e.clientY) * D.altura) * k) / k)); if (y !== SEL.y) { SEL.y = y; D.movido = true; rehacer(SEL); } return; }
     if (D.fach) { arrastreFach(e, D); return; }
     const p = motor.enPiso(e.clientX, e.clientY); if (!p) return;
     if (D.giroPts) { const paso = e.altKey ? Math.PI / 180 : Math.PI / 12, a = Math.atan2(p.x - D.giroPts[0], p.z - D.giroPts[1]), d = Math.round((a - D.a0) / paso) * paso; if (d !== D.hecho) { CON.girar(SEL, d - D.hecho); D.hecho = d; D.movido = true; CON.marcar(); marcar(); hint(`Girado <b>${Math.round(d * 180 / Math.PI)}°</b> · <kbd>Alt</kbd> de a 1°`); } return; }
