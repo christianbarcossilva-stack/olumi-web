@@ -15959,8 +15959,8 @@ const jrnId=(u,f)=>u+'_'+f;
 function jornadaDe(u,f){return(D.jornadas||{})[jrnId(u,f||today())]||null}
 window.jornadaDe=jornadaDe;
 const jrnOn=()=>true;   // llave: servidor/olumi_pase.py la apaga en la app de los clientes hasta que Christian elija la versión y se aplique jornadas-1.67.sql
-const JRN_VER='a';      // la versión que va a la app (la elige Christian); en la beta cada dispositivo prueba la que quiera en Ajustes → Apariencia
-const jrnV=()=>{const v=BETA&&lsGet('olumi.jrnV');return v==='a'||v==='b'?v:JRN_VER};
+const JRN_VER='a';      // la predeterminada (Christian 20/12: «dejar una como predeterminada y la otra si alguien la quiere elegir»); cada dispositivo elige en Ajustes → Apariencia
+const jrnV=()=>{const v=lsGet('olumi.jrnV');return v==='a'||v==='b'?v:JRN_VER};
 const jrnHM=ms=>ms?ofiHM(ms):'--:--',jrnD=h=>{const m=Math.max(1,Math.round(h*60));return m<60?m+' min':fmtH(m/60)};
 const jrnMias=(u,f)=>arr('trabajos').filter(j=>j.fecha===f&&(j.tecnicos||[]).includes(u)).sort((a,b)=>(a.hora||'').localeCompare(b.hora||''));
 const jrnAplica=()=>jrnOn()&&!!ME&&!PORTAL()&&!['pendiente','viewer'].includes(ROLE)&&(isTec()||!!jornadaDe(ME)||jrnMias(ME,today()).length>0);
@@ -16106,9 +16106,9 @@ addEventListener('keydown',e=>{if(e.key!=='Escape')return;const d=document.getEl
     <p class="hint">Apagado, se guarda solo la hora. La ubicación es un dato personal (Ley 18.331): avisale a tu equipo antes de prenderlo.</p>
     <div class="tools" style="justify-content:flex-end"><button type="button" class="btn pri" data-jrn="cfg">Guardar</button></div></div>`;
   const k=h.lastIndexOf('<div class="vhead"',h.indexOf('<h1>Apariencia</h1>'));return k>=0?h.slice(0,k)+x+h.slice(k):h+x}}
-{const _ap=apHtml;apHtml=function(){const h=_ap.apply(this,arguments);if(!BETA||!jrnOn())return h;const v=jrnV(),i=h.lastIndexOf('</div>');
-  return h.slice(0,i)+`<h3>Jornada del técnico <span class="tag t-acc">Prueba</span></h3><div class="apf">${[['a','En Mi día'],['b','Pantalla de arranque']].map(([k,n])=>`<button type="button" data-jrnv="${k}" aria-pressed="${v===k}">${n}</button>`).join('')}</div>
-  <p class="hint" style="margin:6px 0 0">Dos formas de empezar y terminar el día, para comparar. En Mi día: una tarjeta arriba de «¿En qué estás?». Pantalla de arranque: una pantalla propia al abrir la app.</p>`+h.slice(i)}}
+{const _ap=apHtml;apHtml=function(){const h=_ap.apply(this,arguments);if(!jrnOn())return h;const v=jrnV(),i=h.lastIndexOf('</div>');
+  return h.slice(0,i)+`<h3>Cómo empezar el día</h3><div class="apf">${[['a','Tarjeta en Mi día'],['b','Pantalla de buenos días']].map(([k,n])=>`<button type="button" data-jrnv="${k}" aria-pressed="${v===k}">${n}</button>`).join('')}</div>
+  <p class="hint" style="margin:6px 0 0">Tarjeta en Mi día (la de siempre): arriba de «¿En qué estás?». Pantalla de buenos días: se abre sola al entrar, con el resumen del día.</p>`+h.slice(i)}}
 /* el parte diario lleva la jornada de cada uno */
 {const _p=parteDoc;parteDoc=async function(day,all){const h=await _p.apply(this,arguments);try{
   const us=all?[...new Set(arr('jornadas').filter(j=>j.fecha===day).map(j=>j.tec))]:[ME],rs=us.map(u=>{const x=jrnHoras(u,day);if(!x.j||!x.j.inicio)return'';
@@ -16590,7 +16590,7 @@ function vDespacho(){const U=dspU(),hy=today(),dia=DSP.dia||hy,hoy=dia===hy,ayer
   return`<div class="dsp ver-${DSP.ver}"><div class="vhead"><div><h1>Despacho</h1><p class="sub">${hoy||dia===ayer?`<span>${hoy?'Hoy':'Ayer'}</span> · `:''}<span>${fdateL(dia)}</span> · <span>lo agendado contra lo real de cada técnico</span></p></div>
     <div class="tools"><div class="seg" role="group" aria-label="Día"><button type="button" class="${hoy?'on':''}" aria-pressed="${hoy}" data-dsp="dia:">Hoy</button><button type="button" class="${dia===ayer?'on':''}" aria-pressed="${dia===ayer}" data-dsp="dia:${ayer}">Ayer</button></div>
       <input type="date" id="dspDia" value="${esc(dia)}" max="${hy}" aria-label="Elegir el día">${grupos.length>1?`<select id="dspGr" aria-label="Cuadrilla o tercerizada">${opts(grupos,DSP.grupo)}</select>`:''}
-      ${enPrueba()?`<div class="seg dsp-ver" role="group" aria-label="Versión del tablero"><button type="button" class="${DSP.ver==='a'?'on':''}" aria-pressed="${DSP.ver==='a'}" data-dspver="a">A · Línea de tiempo</button><button type="button" class="${DSP.ver==='b'?'on':''}" aria-pressed="${DSP.ver==='b'}" data-dspver="b">B · Tarjetas</button></div>`:''}
+      ${`<div class="seg dsp-ver" role="group" aria-label="Cómo ver el tablero"><button type="button" class="${DSP.ver==='a'?'on':''}" aria-pressed="${DSP.ver==='a'}" data-dspver="a">Línea de tiempo</button><button type="button" class="${DSP.ver==='b'?'on':''}" aria-pressed="${DSP.ver==='b'}" data-dspver="b">Tarjetas</button></div>`}
       ${hoy?`<button class="btn" data-act="vivotv">${ic('ampliar','in')}${tv?'Salir del modo TV':'Modo TV'}</button>`:''}</div></div>
     ${dspFranja(L,hoy)}${L.length?(DSP.ver==='b'?dspB(L,X,hoy):dspA(L,X)):`<div class="empty"><h2>${hoy?'Nadie tiene visitas hoy':'Ese día no hubo visitas'}</h2><p>Las visitas se agendan desde el Calendario o desde cada ticket.</p></div>`}
     ${L.length?dspCierre(L,hoy):''}${isBoss()?`<p class="hint">Cuándo se marca a alguien: Ajustes › <a href="#" data-dsp="ajustes">Despacho</a>.</p>`:''}</div>`}
