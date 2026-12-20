@@ -7,7 +7,7 @@ cd "$(dirname "$0")/.."
 SAL="$(cd "$1" && pwd)"
 V=$(grep -o 'VERSION = "[^"]*"' src/main.go | cut -d'"' -f2)
 T=$(mktemp -d); K="$T/Ondi Scanner - firmar en la Mac"; mkdir -p "$K/fuente"
-node armar/iconos.js ../icono.svg "$T" && python3 armar/iconos.py "$T"
+node armar/iconos.js icono.svg "$T" && python3 armar/iconos.py "$T"
 # las herramientas van adentro del motor, como en armar.sh (sin esto el motor firmado salía sin Ondi Cámaras ni Ondi Wifi al día)
 python3 armar/herramientas.py poner ${BETA:+--beta $BETA}
 trap 'python3 armar/herramientas.py sacar; rm -rf "$T"' EXIT

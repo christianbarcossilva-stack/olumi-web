@@ -37,7 +37,7 @@ puerta() { # clave, nombre, archivo, ícono, identificador de la Mac, descripci�
   python3 armar/linux.py "$T/linux-amd64" "$T/$1/win.png" "$V" "$SAL/$3-Linux.tar.gz" "$2" "$3" "$6"
   python3 armar/linux.py "$T/linux-arm64" "$T/$1/win.png" "$V" "$SAL/$3-Linux-ARM.tar.gz" "$2" "$3" "$6"
 }
-puerta scanner "Ondi Scanner" OndiScanner ../icono.svg uy.unitytech.ondiscanner "Ondi Scanner: escáner de red gratuito de Ondi"
+puerta scanner "Ondi Scanner" OndiScanner icono.svg uy.unitytech.ondiscanner "Ondi Scanner: escáner de red gratuito de Ondi"
 puerta camaras "Ondi Cámaras" OndiCamaras ../herr/camaras/icono.svg uy.unitytech.ondicamaras "Ondi Cámaras: diseño de CCTV con cobertura DORI y vista 3D"
 puerta wifi "Ondi Wifi" OndiWifi ../herr/wifi/icono.svg uy.unitytech.ondiwifi "Ondi Wifi: predecir y medir el wifi sobre el plano"
 printf '{"version":"%s","fecha":"%s"%s}\n' "$V" "$(date +%Y-%m-%d)" "${CANAL:+,\"canal\":\"$CANAL\"}" > "$SAL/version.json"

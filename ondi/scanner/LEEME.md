@@ -10,6 +10,9 @@ El programa es uno solo (Go, `src/`) con su pantalla adentro (`src/ui/`). Se baj
 - Pasar la de prueba a publicada (solo con el «sí» de Christian): armar sin `CANAL` en `descargas/` y subir la versión en
   `descargas/version.json` (el aviso de versión nueva de los programas viejos sale de ahí).
 
+## 1.7.3 (prueba, 20/12)
+- Ícono propio del programa: `ondi/scanner/icono.svg`, el radar en grafito con volumen (estilo de los íconos de Apple), elegido por Christian («vamos con la B»). Antes el programa usaba `ondi/icono.svg`, el de la app Ondi, y en el Dock se confundían. Lo usan `armar/armar.sh` (puerta scanner) y `armar/kit-mac.sh`. Ondi sigue azul.
+
 ## 1.7.2 (prueba, 20/12): celulares y tablets (Christian 20/12: «falta que aparezca el celular iPhone conectado»)
 
 Christian probó la 1.7.1 en su casa y su iPhone, en el mismo wifi, no aparecía: un equipo existía solo si contestaba el ping
