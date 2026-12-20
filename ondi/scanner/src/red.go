@@ -199,7 +199,8 @@ func leerDispositivo(ip string, cfg SNMPCfg, completo bool) (*Dispositivo, error
 }
 
 // el texto en una línea y sin pasarse de largo
-func recorte(s string, n int) string { return corto(strings.Join(strings.Fields(s), " "), n) }
+// recorte: un texto leído de un equipo (SNMP, LLDP, CDP), decodificado (limpio) y cortado
+func recorte(s string, n int) string { return corto(limpio(s), n) }
 
 // una columna de una tabla: índice (como texto) → valor
 func columna(a *agente, oid string) map[string]vb {
@@ -777,13 +778,12 @@ func (t *Topologia) cruzar(eqs []*Equipo) {
 			if e.Serie == "" {
 				e.Serie = d.Serie
 			}
-			if e.Nombre == "" {
-				e.Nombre = d.Nombre
-			}
+			ponerNombre(e, d.Nombre) // el de SNMP (sysName) le gana a uno genérico o al armado
 			if d.Rol == "switch" || d.Rol == "router" {
 				e.Tipo = d.Rol
 			}
 			e.SNMP = d.Descr
+			nombrar(e)
 		}
 	}
 }

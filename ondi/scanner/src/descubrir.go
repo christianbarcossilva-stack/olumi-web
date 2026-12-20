@@ -59,10 +59,11 @@ func normMAC(m string) string {
 	return m
 }
 
+// el texto de una etiqueta XML, ya decodificado (limpio: entidades numéricas y con nombre, también doble-escapadas)
 func etiqueta(x, tag string) string {
-	re := regexp.MustCompile(`(?is)<(?:[a-z0-9]+:)?` + tag + `[^>]*>([^<]*)</`)
+	re := regexp.MustCompile(`(?is)<(?:[a-z0-9]+:)?` + tag + `(?:\s[^>]*)?>([^<]*)</`)
 	if m := re.FindStringSubmatch(x); m != nil {
-		return strings.TrimSpace(m[1])
+		return limpio(m[1])
 	}
 	return ""
 }
@@ -147,7 +148,7 @@ func leerDahua(b []byte) *Anuncio {
 	if marca == "" || strings.EqualFold(marca, "general") || strings.EqualFold(marca, "private") {
 		marca = "Dahua"
 	}
-	a := &Anuncio{IP: d.IPv4Address.IPAddress, Mascara: d.IPv4Address.SubnetMask, MAC: normMAC(mac), Marca: marca, Modelo: d.DeviceType, Serie: d.SerialNo, Version: d.Version, Nombre: d.MachineName, Puerto: d.HttpPort, Fuente: "dahua", Tipo: "camara"}
+	a := &Anuncio{IP: d.IPv4Address.IPAddress, Mascara: d.IPv4Address.SubnetMask, MAC: normMAC(mac), Marca: limpio(marca), Modelo: limpio(d.DeviceType), Serie: limpio(d.SerialNo), Version: limpio(d.Version), Nombre: limpio(d.MachineName), Puerto: d.HttpPort, Fuente: "dahua", Tipo: "camara"}
 	return a
 }
 
@@ -175,7 +176,7 @@ func leerONVIF(b []byte, desde string) *Anuncio {
 	for _, s := range strings.Fields(etiqueta(x, "Scopes")) {
 		v := s[strings.LastIndex(s, "/")+1:]
 		if d, err := urlUnescape(v); err == nil {
-			v = d
+			v = limpio(d)
 		}
 		switch {
 		case strings.Contains(s, "/name/"):
@@ -230,7 +231,10 @@ func leerSSDP(b []byte, desde string) (*Anuncio, string) {
 	if net.ParseIP(desde) == nil {
 		return nil, ""
 	}
-	return &Anuncio{IP: desde, Fuente: "ssdp", Nombre: "", Modelo: srv}, loc
+	if generico(srv) { // «Linux/3.14 UPnP/1.0 MiniUPnPd/2.1» no es un modelo
+		srv = ""
+	}
+	return &Anuncio{IP: desde, Fuente: "ssdp", Modelo: limpio(srv)}, loc
 }
 
 // el nombre y modelo que el equipo declara en su descripción UPnP
@@ -246,14 +250,17 @@ func describirUPnP(a *Anuncio, loc string) {
 	defer r.Body.Close()
 	b, _ := io.ReadAll(io.LimitReader(r.Body, 64*1024))
 	x := string(b)
-	if n := etiqueta(x, "friendlyName"); n != "" {
-		a.Nombre = n
+	a.Nombre = etiqueta(x, "friendlyName") // si es genérico («UPnP IGD») no le gana a uno mejor (ponerNombre, nombrar)
+	mo := []string{}
+	for _, t := range []string{"modelName", "modelNumber"} { // sin repetir: muchos mandan el mismo en los dos
+		if v := etiqueta(x, t); !generico(v) && !strings.Contains(strings.ToLower(strings.Join(mo, " ")), strings.ToLower(v)) {
+			mo = append(mo, v)
+		}
 	}
-	mo := strings.TrimSpace(etiqueta(x, "modelName") + " " + etiqueta(x, "modelNumber"))
-	if mo != "" {
-		a.Modelo = mo
+	if len(mo) > 0 {
+		a.Modelo = strings.Join(mo, " ")
 	}
-	if m := etiqueta(x, "manufacturer"); m != "" {
+	if m := etiqueta(x, "manufacturer"); !generico(m) {
 		a.Marca = m
 	}
 	dt := strings.ToLower(etiqueta(x, "deviceType"))

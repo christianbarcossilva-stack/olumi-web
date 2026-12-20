@@ -54,7 +54,7 @@ func TestLeerONVIF(t *testing.T) {
 
 func TestLeerSSDP(t *testing.T) {
 	a, loc := leerSSDP([]byte("HTTP/1.1 200 OK\r\nCACHE-CONTROL: max-age=1800\r\nLOCATION: http://192.168.10.1:1900/igd.xml\r\nSERVER: Linux/3.14 UPnP/1.0 MiniUPnPd/2.1\r\nST: upnp:rootdevice\r\n\r\n"), "192.168.10.1")
-	if a == nil || loc != "http://192.168.10.1:1900/igd.xml" || a.Modelo == "" {
+	if a == nil || loc != "http://192.168.10.1:1900/igd.xml" || a.Modelo != "" { // el SERVER genérico no es un modelo (1.7.1)
 		t.Fatalf("SSDP mal leído: %+v %s", a, loc)
 	}
 }
