@@ -2,10 +2,6 @@
 2rlcjp|Ya no responde
 9a52o9|Nuevo
 3l3oji|Antes {ip}
-5u58oz|IP repetida
-33j0po|Otra red
-39n4az|Sin activar
-2mngu1|Manda la contraseña sin cifrar: apagá ese servicio en el equipo
 87xnuu|Esta compu no está conectada a ninguna red.
 ctwy6n|Cable
 1f8c95|Esta compu es {ip} · máscara {m} (/{p}) · placa {placa}
@@ -33,12 +29,6 @@ bw1yhc|{ip} no está en la lista.
 b0tme4|Hacerle ping
 2tq3sf|Nada con ese filtro.
 7206un|la tabla ARP del router (SNMP)
-dozmwz|IP repetida.
-8rtt78|Otro equipo tiene {ip}. Se pisan y alguno deja de andar: cambiale la IP a uno.
-bsjca0|Está en otra red.
-4ju18g|Tiene {ip} y esta compu no está en esa red. Para entrar, cambiale la IP con la herramienta de la marca{h} o poné la compu en esa red.
-a64e2t|Sin activar.
-6rhxom|Esta cámara Hikvision todavía no tiene contraseña: activala desde SADP o desde su página antes de dejarla en la red.
 7nd09l|Ya no responde.
 7z6qor|Estaba en el escaneo del {f}.
 441k8s|Cerrar
@@ -48,7 +38,11 @@ fxrur5|Tiene página web
 9c9s4j|No se sabe
 9ueyg3|Modelo
 8cpkng|Serie
-ay6pas|Versión
+r6bvd8|Firmware
+443e4e|Enlace
+2hoa5l|medio dúplex
+4o7f5a|dúplex completo
+1ip9ee|errores: {n}
 586ie6|IP anterior
 eozvbx|Servidor
 4hganp|Servicios
@@ -68,6 +62,17 @@ dk1eh2|Copiar IP
 9xsqlr|Ver en el switch
 9bkvyq|<b>Boca {n} · {p}</b> de <b>{sw}</b>
 9p73cs|Sin boca conocida
+1cfm6c|{n} para revisar
+4hch65|Nada para revisar a la vista
+d4zklz|Revisión
+bbtlgh|Filtrar por revisión
+3gemuv|Solo lectura: no entra a los equipos ni prueba contraseñas
+5ysmto|Equipos
+aejx3g|La red
+5gf76v|Bien
+2rdsuf|Para revisar
+by93h5|Crítico
+3boe31|Sin revisar
 43cidj|Su página
 bmysid|{n} equipos en {s} s
 3bxz66|cámaras y equipos que se anuncian
@@ -77,6 +82,7 @@ cmtw3z|Nombre
 ajn8v7|Respuesta (ms)
 7fynj2|Estado
 3pg878|Boca
+1ztgxi|Qué pasa y qué hacer
 7oumvy|Hasta 64 equipos a la vez
 9cuhvx|Parar el ping
 4vnuuf|Ping continuo
@@ -197,7 +203,6 @@ bl2i2d|Sin equipo PoE
 axf8pv|Apagado
 7ly7kv|Falla
 d8t692|Equipo
-443e4e|Enlace
 chwnlz|Sin enlace
 3ler9k|Sin PoE
 b21ysx|Frente de {x}
@@ -222,8 +227,6 @@ b21ysx|Frente de {x}
 43vcag|Nuevos
 6vqefw|Cambiaron de IP
 5co0os|Ya no responden
-dkanh7|En otra red
-5un2o2|Telnet o FTP abierto
 dqfc1x|Cámara domo
 6silkv|Cámara torreta
 8z6by7|Cámara bullet
@@ -273,7 +276,6 @@ a5qixh|Clave
 cjkhqz|Cifrado
 dcyepz|Ninguno
 ckvmyq|Clave de cifrado
-5ysmto|Equipos
 d6w6ry|Los del escaneo (o la IP del switch y del router)
 dp2uqg|Recordar en esta compu (cifrada)
 yzlr6f|¿En qué boca estoy?
@@ -329,9 +331,11 @@ adq3ri|<b>%d cámara(s) Hikvision sin activar:</b> todavía no tienen contraseñ
 bzszdr|Sin cambios desde el relevamiento del %s.
 dr2om5|Desde el relevamiento del %s: <b>%d nuevo(s)</b>, <b>%d que cambiaron de IP</b> y <b>%d que ya no responden</b>.
 ii7m2t|<b>%d equipo(s) con Telnet o FTP abierto:</b> %s. Mandan la contraseña sin cifrar: cualquiera en la red la puede leer. Apagá ese servicio en el equipo.
-2rdsuf|Para revisar
 aiofr3|Marca y modelo
 7wrg6b|Antes %s
+5u58oz|IP repetida
+33j0po|Otra red
+39n4az|Sin activar
 8hnu8r|Equipos (%d)
 58kznt|Ya no responden (%d)
 3i032p|Hecho con <b>Ondi Scanner</b>, el escáner de red gratis de Ondi
@@ -342,12 +346,115 @@ awiqir|Enchufado
 92obk9|etiquetadas %s
 1dt7qs|Puerta de enlace
 8ljov7|Interfaz
+52i44c|Revisión de seguridad y de la red
+cdah48|Solo lectura: Ondi Scanner no entra a los equipos ni prueba contraseñas. Mira lo que cada equipo anuncia o contesta sin clave.
+17ft03|Equipos para revisar (%d)
 6wayfx|Cámaras y grabadores
 d3jpm1|Computadoras
 7eu06t|Sí
 7qc4as|Telnet abierto
 6w6etn|FTP abierto
 673wne|prueba
+buci1o|Todavía no tiene contraseña: cualquiera en la red puede activarla y quedarse con ella.
+d2ipsw|Activala con una contraseña fuerte (SADP, ConfigTool o su página) antes de dejarla en la red.
+5teep0|Vulnerabilidad crítica
+8h1jsc|{cve}: {r} Su firmware ({v}) es de antes del arreglo.
+cxyp50|Actualizá el firmware a la última versión de la marca.
+9ft291|Revisar el firmware
+2p201p|Su modelo puede estar en la lista de {cve} ({r}), pero el equipo no dice la fecha de su firmware.
+10y0pp|Mirá la versión en su página y actualizala si es de antes de {f}.
+3nolm8|Firmware viejo
+aj316h|Su firmware ({v}) es de {a}: suele tener fallas que ya se arreglaron.
+23vhsz|Actualizalo a la última versión de la marca.
+463nv9|Telnet manda la contraseña sin cifrar: cualquiera en la red la puede leer.
+cuszm9|Apagá Telnet en el equipo.
+2bjbcy|FTP manda la contraseña sin cifrar: cualquiera en la red la puede leer.
+1gjdqo|Apagalo si no se usa.
+132qvv|Video sin contraseña
+5qrudf|Cualquiera en la red puede ver su video (RTSP) sin usuario ni clave.
+cx3zaq|Prendé la autenticación de RTSP en el equipo.
+10l2vp|ONVIF sin contraseña
+9g6vty|Contesta sus datos por ONVIF sin pedir usuario ni clave.
+51u4pf|Prendé la autenticación de ONVIF en el equipo.
+10vdw0|Página sin cifrar
+1vb9oj|Su página de configuración es solo HTTP: la contraseña viaja sin cifrar.
+bd7dxu|Prendé HTTPS en el equipo y entrá por https://.
+4ds1wp|UPnP prendido
+87jwll|Puede abrir puertos del router hacia internet por su cuenta.
+4mch94|Apagá UPnP en el equipo.
+6njsbp|Abierto a internet
+aj3n4l|El router manda el puerto {ext} de internet al {pi} de este equipo.
+4ekvzj|Si no hace falta, borrá esa regla en el router; si hace falta, entrá por una VPN.
+a4ymm0|Otro equipo tiene {ip}: se pisan y alguno deja de andar.
+co61o5|Cambiale la IP a uno de los dos.
+1s4oo8|El router ve {ip} con otra MAC ({mac}): hay dos equipos con la misma IP.
+8p5190|Cambió la MAC
+af5us6|En el escaneo anterior esta IP la tenía otro equipo ({mac}).
+2nhras|Si no se cambió el equipo, puede haber dos con la misma IP: revisalo.
+8xn9bf|Tiene {ip} y esta compu no está en esa red: así no se puede usar.
+773d23|Cambiale la IP con la herramienta de la marca o poné la compu en esa red.
+bsop1p|IP de fábrica
+arrp7i|Tiene {ip}, la IP de fábrica de {m}: nunca se configuró para esta red.
+7zzevn|Ponele una IP de esta red ({red}) con la herramienta de la marca.
+bq85i6|Sigue con {ip}, la IP de fábrica de {m}: si conectás otro igual, van a chocar.
+cvss2y|Ponele una IP propia de la obra.
+6948ye|Máscara distinta
+dauxx6|Tiene máscara {m} y la red usa {r}: puede no ver a algunos equipos.
+atrime|Corregí la máscara en el equipo.
+a26r10|Enlace a 10 Mb/s
+2q6tcs|Su boca ({p}) negoció 10 Mb/s: casi siempre es un cable o una ficha mal armada.
+duqeq1|Rehacé las fichas o probá otro cable y otra boca.
+4hmxsd|Enlace a 100 Mb/s
+869lwo|Su boca ({p}) negoció 100 Mb/s en un equipo de 1000: suele ser un par cortado o una ficha mal armada.
+crbk5i|Probá el cable con un tester (los 4 pares) y rehacé las fichas.
+3cjw32|Medio dúplex
+8mtjnq|Su boca ({p}) está en medio dúplex: hay choques y se pierde velocidad. Suele ser una punta forzada a mano y la otra en automático.
+52aeca|Poné las dos puntas en automático.
+azgpbr|Errores en el cable
+5u48vd|Su boca ({p}) lleva {n} errores de CRC: cable o fichas dañados, o interferencia.
+2sj0oa|Revisá el cable y las fichas; si sigue, cambiá de boca.
+8ujpuk|Un servidor DHCP
+4zzwa6|Contestó {s}.
+b1vqkc|Hay {n} servidores DHCP
+1iw9r7|Contestaron {s}. Los equipos reciben IP de uno o del otro y se cortan.
+41fkrm|Dejá uno solo: suele ser un router o un AP de más con el DHCP prendido.
+zanry7|Ningún servidor DHCP
+dv310c|Nadie contestó el pedido de IP: la red es de IP fijas o el DHCP no anda.
+3j0apm|Si los equipos tienen que tomar IP solos, revisá el router.
+91r682|DHCP sin revisar
+cvgzug|No se pudo usar el puerto de DHCP de esta compu: lo tiene el sistema o hace falta abrir Ondi Scanner como administrador.
+66pcin|{ip} responde.
+22vbne|La puerta de enlace no responde
+d3gvw1|{ip} no contesta: los equipos no van a salir a internet ni a las otras redes.
+ce0cvb|Revisá el router y el cable hasta él.
+vl4azl|Sin puerta de enlace
+aq9qpn|Esta compu no tiene ruta por defecto: no se pudo revisar.
+cwd8bk|{s} responde y encuentra nombres de internet.
+7u7oej|DNS sin internet
+7eow3m|{s} responde, pero no encuentra nombres de internet.
+75oqp7|Revisá la salida a internet del router.
+cpmw8r|El DNS no responde
+8wx0zs|{s} no contesta: los equipos no van a encontrar nada por nombre (nube, P2P, correo de alarmas).
+47j90g|Poné un DNS que ande en el router o en el DHCP.
+b2g2w8|DNS sin revisar
+4rg74d|No se encontró el DNS de esta compu.
+5kmjug|Puertos abiertos a internet: {n}
+c2t6nz|El router ({ip}) tiene reglas UPnP que mandan puertos de internet a equipos de adentro.
+99q4w1|Borrá las que no hacen falta y apagá UPnP en el router.
+9p2vtl|UPnP prendido en el router
+4tyajn|El router ({ip}) deja que cualquier equipo abra puertos hacia internet. Ahora no hay ninguno abierto.
+a1cjq3|UPnP
+daa8g7|Ningún router ofrece UPnP en esta red.
+2n11e5|Enlaces
+b8d77y|Las bocas leídas de los switches están bien.
+4n9rm4|Enlaces con problemas: {n}
+bcsahv|Bocas a menos velocidad, en medio dúplex o con errores: {s}.
+6k0yuq|Revisá esos cables y fichas.
+9ppipy|Enlaces sin revisar
+71qpae|Para ver la velocidad y los errores de cada boca, leé los switches (Switches y VLAN).
+4czyrl|Cualquiera en la red puede tomar el control de la cámara sin contraseña, por su página web.
+6rc32g|Se puede entrar a la cámara saltándose la contraseña y leer su configuración con las claves.
+75ra5x|Se puede entrar al equipo saltándose la contraseña al iniciar sesión.
 9fcjd5|no entiendo «{x}»
 cgvndr|«{x}» es muy grande: hasta 4096 direcciones
 b5mlaq|«{x}»: hasta 4096 direcciones

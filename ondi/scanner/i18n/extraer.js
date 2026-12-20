@@ -21,7 +21,7 @@ llamadas(fs.readFileSync(VIS, 'utf8'), ['tr'], 'visual.js');
 // los mapas que se traducen al usarlos (t(TIPN[x]), tr(nombreForma[k])…): sus valores
 const valores = (txt, nombre, de) => { const m = new RegExp('const ' + nombre + ' = ([\\[{][\\s\\S]*?[\\]}]);\\n').exec(txt); if (!m) throw new Error('no está ' + nombre); for (const x of m[1].matchAll(/(?:\w+: |\['\w+', )'([^']+)'/g)) sumar(x[1], de); };
 const app = fs.readFileSync(path.join(UI, 'app.js'), 'utf8'), vis = fs.readFileSync(VIS, 'utf8');
-['TIPN', 'TIPP', 'EST'].forEach(n => valores(app, n, 'app.js ' + n)); ['nombreForma'].forEach(n => valores(vis, n, 'visual.js ' + n)); sumar('Impresión', 'visual.js SERV'); sumar('Esta compu', 'visual.js DISP');
+['TIPN', 'TIPP', 'EST', 'SEMN'].forEach(n => valores(app, n, 'app.js ' + n)); ['nombreForma'].forEach(n => valores(vis, n, 'visual.js ' + n)); sumar('Impresión', 'visual.js SERV'); sumar('Esta compu', 'visual.js DISP');
 // el HTML: los textos, los placeholder/title/aria-label y los párrafos enteros (data-th)
 const html = fs.readFileSync(path.join(UI, 'index.html'), 'utf8').replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style[\s\S]*?<\/style>/g, '');
 const tok = html.match(/<[^>]+>|[^<]+/g); let saltar = 0;
@@ -37,6 +37,10 @@ for (const f of fs.readdirSync(path.join(SC, 'src')).filter(f => f.endsWith('.go
   for (const m of g.matchAll(/\bT\((?:"((?:[^"\\]|\\.)*)"|`([^`]*)`)/g)) sumar(m[1] != null ? JSON.parse('"' + m[1] + '"') : m[2], f);
   for (const n of ['tipoNom', 'tipoPlural', 'servicioCorto']) { const m = new RegExp('var ' + n + ' = map\\[\\w+\\]string\\{([\\s\\S]*?)\\}\\n').exec(g); if (m) for (const x of m[1].matchAll(/: "([^"]+)"/g)) sumar(x[1], f + ' ' + n); } }
 ['Sí', 'Falla', 'Telnet abierto', 'FTP abierto', 'prueba'].forEach(s => sumar(s, 'informe.go'));
+// 1.7: la revisión de la obra: los textos de cada aviso (avisoTxt en revision.go) y el resumen de cada falla conocida
+{ const g = fs.readFileSync(path.join(SC, 'src/revision.go'), 'utf8'), m = /var avisoTxt = map\[string\]\[3\]string\{([\s\S]*?)\n\}\n/.exec(g); if (!m) throw new Error('no está avisoTxt');
+  for (const x of m[1].matchAll(/"((?:[^"\\]|\\.)*)"/g)) if (!/^[a-z_0-9]+$/.test(x[1])) sumar(JSON.parse('"' + x[1] + '"'), 'revision.go avisoTxt');
+  for (const f of JSON.parse(fs.readFileSync(path.join(SC, 'src/datos/seguridad.json'), 'utf8')).fallas) sumar(f.resumen, 'datos/seguridad.json'); }
 // lo que manda el programa a la pantalla (errores y avisos): servidor.txt, a mano; con {x} donde va algo variable
 fs.readFileSync(path.join(__dirname, 'servidor.txt'), 'utf8').split('\n').filter(l => l.trim() && !l.startsWith('#')).forEach(l => sumar(l, 'servidor.txt'));
 const id = s => parseInt(crypto.createHash('sha1').update(s).digest('hex').slice(0, 10), 16).toString(36).slice(0, 6);

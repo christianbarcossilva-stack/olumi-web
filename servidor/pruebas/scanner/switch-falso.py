@@ -83,6 +83,9 @@ EQUIPOS = [
     ('piso2', 3, 10, '3C:52:82:10:01:03', '192.168.10.21', dict(nombre='PC-VENTAS', tipo='pc', puertos=[139, 445, 3389])),
     ('piso2', 4, 10, 'A4:CF:12:10:01:04', '192.168.10.60', dict(nombre='sensor-deposito', tipo='iot', puertos=[80, 1883])),
 ]
+# 1.7: problemas de enlace para la revisión: el AP de recepción a 100 Mb/s en medio dúplex (un par cortado y una punta
+# forzada) y el NAS con errores de CRC
+ENLACES = {('core', 1): dict(vel=100, half=True), ('core', 4): dict(crc=1520)}
 RT_MAC, CORE_MAC, PISO2_MAC = '4C:5E:0C:00:00:01', '50:C7:BF:00:00:02', '50:C7:BF:00:00:04'
 SYS = '1.3.6.1.2.1.1.'
 
@@ -100,7 +103,10 @@ def switch(nombre, descr, empresa, modelo, serie, n_rj, n_sfp, vlan_de, alias, p
         t[P('1.3.6.1.2.1.2.2.1.7.%d' % i)] = I(2 if i == n_rj else 1)
         t[P('1.3.6.1.2.1.2.2.1.8.%d' % i)] = I(1 if i in ocupadas else 2)
         t[P('1.3.6.1.2.1.31.1.1.1.1.%d' % i)] = S('1/0/%d' % i)
-        t[P('1.3.6.1.2.1.31.1.1.1.15.%d' % i)] = G(100 if vlan_de(i) == 20 else 1000)
+        mal = ENLACES.get((nombre_corto(nombre), i), {})   # 1.7: bocas con problemas de enlace (velocidad, dúplex, CRC)
+        t[P('1.3.6.1.2.1.31.1.1.1.15.%d' % i)] = G(mal.get('vel', 100 if vlan_de(i) == 20 else 1000))
+        t[P('1.3.6.1.2.1.10.7.2.1.19.%d' % i)] = I(2 if mal.get('half') else 3)   # EtherLike-MIB: dot3StatsDuplexStatus
+        t[P('1.3.6.1.2.1.10.7.2.1.3.%d' % i)] = (0x41, mal.get('crc', 0))           # dot3StatsFCSErrors (Counter32)
         t[P('1.3.6.1.2.1.31.1.1.1.18.%d' % i)] = S(alias.get(i, ''))
         t[P('1.3.6.1.2.1.17.1.4.1.2.%d' % i)] = I(i)
         t[P('1.3.6.1.2.1.17.7.1.4.5.1.1.%d' % i)] = G(vlan_de(i) or 1)

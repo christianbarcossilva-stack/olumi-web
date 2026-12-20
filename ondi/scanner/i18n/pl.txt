@@ -5,7 +5,6 @@
 5u58oz|Zduplikowany IP
 33j0po|Inna sieć
 39n4az|Nieaktywowana
-2mngu1|Wysyła hasło bez szyfrowania: wyłącz tę usługę w urządzeniu
 87xnuu|Ten komputer nie jest podłączony do żadnej sieci.
 ctwy6n|Kabel
 1f8c95|Ten komputer to {ip} · maska {m} (/{p}) · karta {placa}
@@ -33,12 +32,6 @@ bw1yhc|{ip} nie ma na liście.
 b0tme4|Wyślij ping
 2tq3sf|Nic nie pasuje do tego filtra.
 7206un|tablica ARP routera (SNMP)
-dozmwz|Zduplikowany IP.
-8rtt78|Inne urządzenie ma {ip}. Wchodzą sobie w drogę i jedno przestaje działać: zmień IP jednego z nich.
-bsjca0|Jest w innej sieci.
-4ju18g|Ma {ip}, a ten komputer nie jest w tej sieci. Aby się połączyć, zmień jego IP narzędziem producenta{h} albo przenieś komputer do tej sieci.
-a64e2t|Nieaktywowana.
-6rhxom|Ta kamera Hikvision nie ma jeszcze hasła: aktywuj ją przez SADP lub jej stronę, zanim zostawisz ją w sieci.
 7nd09l|Już nie odpowiada.
 7z6qor|Był w skanie z {f}.
 441k8s|Zamknij
@@ -48,7 +41,6 @@ fxrur5|Ma stronę WWW
 9c9s4j|Nieznany
 9ueyg3|Model
 8cpkng|Numer seryjny
-ay6pas|Firmware
 586ie6|Poprzedni IP
 eozvbx|Serwer
 4hganp|Usługi
@@ -222,8 +214,6 @@ b21ysx|Front {x}
 43vcag|Nowe
 6vqefw|Zmieniły IP
 5co0os|Nie odpowiadają
-dkanh7|W innej sieci
-5un2o2|Otwarty Telnet lub FTP
 dqfc1x|Kamera kopułkowa
 6silkv|Kamera turret
 8z6by7|Kamera tubowa
@@ -397,3 +387,120 @@ cznghp|urządzenie nie rozpoznaje własnego identyfikatora
 2co0th|BER obcięty
 9oi5n8|nie odpowiada
 15b3d5|brak dostępu
+r6bvd8|Firmware
+2hoa5l|półdupleks
+4o7f5a|pełny dupleks
+1ip9ee|błędy: {n}
+1cfm6c|do sprawdzenia: {n}
+4hch65|Na pierwszy rzut oka nic do sprawdzenia
+d4zklz|Kontrola
+bbtlgh|Filtruj według wyniku kontroli
+3gemuv|Tylko odczyt: nie loguje się do urządzeń i nie próbuje haseł
+aejx3g|Sieć
+5gf76v|W porządku
+by93h5|Krytyczne
+3boe31|Nie sprawdzono
+1ztgxi|Co się dzieje i co zrobić
+52i44c|Kontrola bezpieczeństwa i sieci
+cdah48|Tylko odczyt: Ondi Scanner nie loguje się do urządzeń i nie próbuje haseł. Sprawdza tylko to, co każde urządzenie ogłasza lub odpowiada bez hasła.
+17ft03|Urządzenia do sprawdzenia (%d)
+buci1o|Nie ma jeszcze hasła: każdy w sieci może je aktywować i przejąć.
+d2ipsw|Aktywuj je silnym hasłem (SADP, ConfigTool lub jego strona), zanim zostawisz je w sieci.
+5teep0|Krytyczna podatność
+8h1jsc|{cve}: {r} Jego firmware ({v}) jest starsze niż poprawka.
+cxyp50|Zaktualizuj firmware do najnowszej wersji producenta.
+9ft291|Sprawdź firmware
+10y0pp|Sprawdź wersję na jego stronie i zaktualizuj, jeśli jest starsza niż {f}.
+3nolm8|Stary firmware
+aj316h|Jego firmware ({v}) jest z {a} r.: zwykle ma błędy, które już naprawiono.
+23vhsz|Zaktualizuj do najnowszej wersji producenta.
+463nv9|Telnet wysyła hasło bez szyfrowania: każdy w sieci może je odczytać.
+cuszm9|Wyłącz Telnet w urządzeniu.
+2bjbcy|FTP wysyła hasło bez szyfrowania: każdy w sieci może je odczytać.
+1gjdqo|Wyłącz, jeśli nie jest używany.
+132qvv|Wideo bez hasła
+5qrudf|Każdy w sieci może oglądać jego wideo (RTSP) bez loginu i hasła.
+cx3zaq|Włącz uwierzytelnianie RTSP w urządzeniu.
+10l2vp|ONVIF bez hasła
+9g6vty|Podaje swoje dane przez ONVIF bez pytania o login i hasło.
+51u4pf|Włącz uwierzytelnianie ONVIF w urządzeniu.
+10vdw0|Strona bez szyfrowania
+1vb9oj|Jego strona konfiguracji działa tylko po HTTP: hasło idzie bez szyfrowania.
+bd7dxu|Włącz HTTPS w urządzeniu i wchodź przez https://.
+4ds1wp|UPnP włączony
+87jwll|Może sam otwierać porty routera do internetu.
+4mch94|Wyłącz UPnP w urządzeniu.
+6njsbp|Otwarty do internetu
+aj3n4l|Router przekierowuje port {ext} z internetu na port {pi} tego urządzenia.
+4ekvzj|Jeśli niepotrzebna, usuń tę regułę w routerze; jeśli potrzebna, łącz się przez VPN.
+a4ymm0|Inne urządzenie ma {ip}: kolidują i jedno przestaje działać.
+co61o5|Zmień IP jednego z nich.
+1s4oo8|Router widzi {ip} z innym MAC ({mac}): dwa urządzenia mają ten sam IP.
+8p5190|Zmienił się MAC
+af5us6|W poprzednim skanowaniu ten IP miało inne urządzenie ({mac}).
+2nhras|Jeśli urządzenia nie wymieniono, dwa mogą mieć ten sam IP: sprawdź.
+8xn9bf|Ma {ip}, a ten komputer nie jest w tej sieci: tak nie da się go używać.
+773d23|Zmień jego IP narzędziem producenta albo przełącz komputer do tej sieci.
+bsop1p|Fabryczny IP
+arrp7i|Ma {ip}, fabryczny IP {m}: nigdy nie skonfigurowano go dla tej sieci.
+7zzevn|Nadaj mu IP z tej sieci ({red}) narzędziem producenta.
+bq85i6|Wciąż ma {ip}, fabryczny IP {m}: jeśli podłączysz drugie takie samo, będą kolidować.
+cvss2y|Nadaj mu własny IP dla tej instalacji.
+6948ye|Inna maska
+dauxx6|Ma maskę {m}, a sieć używa {r}: może nie widzieć niektórych urządzeń.
+atrime|Popraw maskę w urządzeniu.
+a26r10|Łącze 10 Mb/s
+2q6tcs|Jego port ({p}) wynegocjował 10 Mb/s: prawie zawsze winny jest kabel lub źle zaciśnięty wtyk.
+duqeq1|Zaciśnij wtyki od nowa albo spróbuj innego kabla i portu.
+4hmxsd|Łącze 100 Mb/s
+869lwo|Jego port ({p}) wynegocjował 100 Mb/s w urządzeniu gigabitowym: zwykle to przerwana para lub źle zaciśnięty wtyk.
+crbk5i|Sprawdź kabel testerem (wszystkie 4 pary) i zaciśnij wtyki od nowa.
+3cjw32|Półdupleks
+8mtjnq|Jego port ({p}) działa w półdupleksie: są kolizje i spada prędkość. Zwykle jedna strona jest ustawiona ręcznie, a druga na automat.
+52aeca|Ustaw obie strony na automat.
+azgpbr|Błędy na kablu
+5u48vd|Jego port ({p}) ma {n} błędów CRC: uszkodzony kabel lub wtyki albo zakłócenia.
+2sj0oa|Sprawdź kabel i wtyki; jeśli to nie pomoże, zmień port.
+8ujpuk|Jeden serwer DHCP
+4zzwa6|Odpowiedział {s}.
+b1vqkc|Serwerów DHCP: {n}
+1iw9r7|Odpowiedziały {s}. Urządzenia dostają IP od jednego albo drugiego i tracą połączenie.
+41fkrm|Zostaw jeden: zwykle to dodatkowy router lub AP z włączonym DHCP.
+zanry7|Brak serwera DHCP
+dv310c|Nikt nie odpowiedział na prośbę o IP: sieć ma stałe IP albo DHCP nie działa.
+3j0apm|Jeśli urządzenia mają same pobierać IP, sprawdź router.
+91r682|Nie sprawdzono DHCP
+cvgzug|Nie udało się użyć portu DHCP tego komputera: zajmuje go system albo trzeba uruchomić Ondi Scanner jako administrator.
+66pcin|{ip} odpowiada.
+22vbne|Brama nie odpowiada
+d3gvw1|{ip} nie odpowiada: urządzenia nie wyjdą do internetu ani do innych sieci.
+ce0cvb|Sprawdź router i kabel do niego.
+vl4azl|Brak bramy
+aq9qpn|Ten komputer nie ma trasy domyślnej: nie dało się sprawdzić.
+cwd8bk|{s} odpowiada i znajduje nazwy w internecie.
+7u7oej|DNS bez internetu
+7eow3m|{s} odpowiada, ale nie znajduje nazw w internecie.
+75oqp7|Sprawdź połączenie routera z internetem.
+cpmw8r|DNS nie odpowiada
+8wx0zs|{s} nie odpowiada: urządzenia nic nie znajdą po nazwie (chmura, P2P, e-maile z alarmami).
+47j90g|Ustaw działający DNS w routerze lub w DHCP.
+b2g2w8|Nie sprawdzono DNS
+4rg74d|Nie znaleziono DNS tego komputera.
+5kmjug|Porty otwarte do internetu: {n}
+c2t6nz|Router ({ip}) ma reguły UPnP, które przekierowują porty z internetu do urządzeń w środku.
+99q4w1|Usuń niepotrzebne i wyłącz UPnP w routerze.
+9p2vtl|UPnP włączony w routerze
+4tyajn|Router ({ip}) pozwala każdemu urządzeniu otwierać porty do internetu. Teraz żaden nie jest otwarty.
+a1cjq3|UPnP
+daa8g7|Żaden router w tej sieci nie oferuje UPnP.
+2n11e5|Łącza
+b8d77y|Odczytane porty switchy są w porządku.
+4n9rm4|Łącza z problemami: {n}
+bcsahv|Porty z mniejszą prędkością, w półdupleksie lub z błędami: {s}.
+6k0yuq|Sprawdź te kable i wtyki.
+9ppipy|Nie sprawdzono łączy
+71qpae|Aby zobaczyć prędkość i błędy każdego portu, odczytaj switche (Switche i VLAN-y).
+4czyrl|Każdy w sieci może przejąć kamerę bez hasła przez jej stronę.
+6rc32g|Można wejść do kamery z pominięciem hasła i odczytać jej konfigurację razem z hasłami.
+75ra5x|Przy logowaniu można ominąć hasło i wejść do urządzenia.
+2p201p|Jego model może być na liście {cve} ({r}), ale urządzenie nie podaje daty swojego firmware’u.

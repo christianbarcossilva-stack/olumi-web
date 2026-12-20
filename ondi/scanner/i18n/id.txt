@@ -5,7 +5,6 @@
 5u58oz|IP ganda
 33j0po|Jaringan lain
 39n4az|Belum diaktifkan
-2mngu1|Mengirim kata sandi tanpa enkripsi: matikan layanan itu di perangkat
 87xnuu|Komputer ini tidak terhubung ke jaringan mana pun.
 ctwy6n|Kabel
 1f8c95|Komputer ini {ip} · mask {m} (/{p}) · adaptor {placa}
@@ -33,12 +32,6 @@ bw1yhc|{ip} tidak ada di daftar.
 b0tme4|Ping
 2tq3sf|Tidak ada yang cocok dengan filter itu.
 7206un|tabel ARP router (SNMP)
-dozmwz|IP ganda.
-8rtt78|Perangkat lain juga memakai {ip}. Keduanya bentrok dan salah satunya berhenti bekerja: ganti IP salah satunya.
-bsjca0|Ada di jaringan lain.
-4ju18g|IP-nya {ip} dan komputer ini tidak ada di jaringan itu. Untuk mengaksesnya, ganti IP-nya dengan alat dari pabrikan{h} atau pindahkan komputer ke jaringan itu.
-a64e2t|Belum diaktifkan.
-6rhxom|Kamera Hikvision ini belum punya kata sandi: aktifkan lewat SADP atau halaman webnya sebelum dibiarkan di jaringan.
 7nd09l|Sudah tidak merespons.
 7z6qor|Ada di pemindaian {f}.
 441k8s|Tutup
@@ -48,7 +41,6 @@ fxrur5|Punya halaman web
 9c9s4j|Tidak diketahui
 9ueyg3|Model
 8cpkng|Nomor seri
-ay6pas|Firmware
 586ie6|IP sebelumnya
 eozvbx|Server
 4hganp|Layanan
@@ -222,8 +214,6 @@ b21ysx|Panel depan {x}
 43vcag|Baru
 6vqefw|IP berubah
 5co0os|Tidak merespons
-dkanh7|Di jaringan lain
-5un2o2|Telnet atau FTP terbuka
 dqfc1x|Kamera dome
 6silkv|Kamera turret
 8z6by7|Kamera bullet
@@ -397,3 +387,120 @@ cznghp|perangkat tidak mengenali pengenalnya sendiri
 2co0th|BER terpotong
 9oi5n8|tidak merespons
 15b3d5|tidak diizinkan
+r6bvd8|Firmware
+2hoa5l|half-duplex
+4o7f5a|full-duplex
+1ip9ee|galat: {n}
+1cfm6c|{n} perlu ditinjau
+4hch65|Tidak ada yang perlu ditinjau
+d4zklz|Pemeriksaan
+bbtlgh|Saring menurut hasil pemeriksaan
+3gemuv|Hanya baca: tidak masuk ke perangkat dan tidak mencoba kata sandi
+aejx3g|Jaringan
+5gf76v|Baik
+by93h5|Kritis
+3boe31|Tidak diperiksa
+1ztgxi|Masalah dan yang harus dilakukan
+52i44c|Pemeriksaan keamanan dan jaringan
+cdah48|Hanya baca: Ondi Scanner tidak masuk ke perangkat dan tidak mencoba kata sandi. Ia hanya melihat apa yang diumumkan atau dijawab setiap perangkat tanpa kata sandi.
+17ft03|Perangkat yang perlu ditinjau (%d)
+buci1o|Belum punya kata sandi: siapa pun di jaringan bisa mengaktifkan dan mengambil alihnya.
+d2ipsw|Aktifkan dengan kata sandi yang kuat (SADP, ConfigTool, atau halaman webnya) sebelum dibiarkan di jaringan.
+5teep0|Kerentanan kritis
+8h1jsc|{cve}: {r} Firmware-nya ({v}) lebih lama dari perbaikannya.
+cxyp50|Perbarui firmware ke versi terbaru dari produsen.
+9ft291|Periksa firmware
+10y0pp|Lihat versinya di halaman webnya dan perbarui jika lebih lama dari {f}.
+3nolm8|Firmware lama
+aj316h|Firmware-nya ({v}) dari tahun {a}: biasanya punya celah yang sudah diperbaiki.
+23vhsz|Perbarui ke versi terbaru dari produsen.
+463nv9|Telnet mengirim kata sandi tanpa enkripsi: siapa pun di jaringan bisa membacanya.
+cuszm9|Matikan Telnet di perangkat.
+2bjbcy|FTP mengirim kata sandi tanpa enkripsi: siapa pun di jaringan bisa membacanya.
+1gjdqo|Matikan jika tidak dipakai.
+132qvv|Video tanpa kata sandi
+5qrudf|Siapa pun di jaringan bisa melihat videonya (RTSP) tanpa nama pengguna atau kata sandi.
+cx3zaq|Aktifkan autentikasi RTSP di perangkat.
+10l2vp|ONVIF tanpa kata sandi
+9g6vty|Memberikan datanya lewat ONVIF tanpa meminta nama pengguna atau kata sandi.
+51u4pf|Aktifkan autentikasi ONVIF di perangkat.
+10vdw0|Halaman tanpa enkripsi
+1vb9oj|Halaman pengaturannya hanya HTTP: kata sandi dikirim tanpa enkripsi.
+bd7dxu|Aktifkan HTTPS di perangkat dan buka lewat https://.
+4ds1wp|UPnP aktif
+87jwll|Bisa membuka port router ke internet dengan sendirinya.
+4mch94|Matikan UPnP di perangkat.
+6njsbp|Terbuka ke internet
+aj3n4l|Router meneruskan port {ext} dari internet ke port {pi} perangkat ini.
+4ekvzj|Jika tidak perlu, hapus aturan itu di router; jika perlu, masuk lewat VPN.
+a4ymm0|Perangkat lain juga memakai {ip}: keduanya bentrok dan salah satunya berhenti bekerja.
+co61o5|Ubah IP salah satunya.
+1s4oo8|Router melihat {ip} dengan MAC lain ({mac}): ada dua perangkat dengan IP yang sama.
+8p5190|MAC berubah
+af5us6|Pada pemindaian sebelumnya IP ini dipakai perangkat lain ({mac}).
+2nhras|Jika perangkat tidak diganti, mungkin ada dua dengan IP yang sama: periksa.
+8xn9bf|IP-nya {ip} dan komputer ini tidak berada di jaringan itu: tidak bisa dipakai begini.
+773d23|Ubah IP-nya dengan alat dari produsen atau pindahkan komputer ini ke jaringan itu.
+bsop1p|IP bawaan pabrik
+arrp7i|IP-nya {ip}, IP bawaan pabrik {m}: belum pernah diatur untuk jaringan ini.
+7zzevn|Beri IP dari jaringan ini ({red}) dengan alat dari produsen.
+bq85i6|Masih memakai {ip}, IP bawaan pabrik {m}: jika Anda menyambungkan satu lagi yang sama, keduanya akan bentrok.
+cvss2y|Beri IP sendiri untuk lokasi ini.
+6948ye|Subnet mask berbeda
+dauxx6|Mask-nya {m} sedangkan jaringan memakai {r}: mungkin tidak melihat sebagian perangkat.
+atrime|Perbaiki mask di perangkat.
+a26r10|Link 10 Mb/s
+2q6tcs|Port-nya ({p}) bernegosiasi 10 Mb/s: hampir selalu karena kabel atau konektor yang dikrimp asal-asalan.
+duqeq1|Krimp ulang konektornya atau coba kabel dan port lain.
+4hmxsd|Link 100 Mb/s
+869lwo|Port-nya ({p}) hanya 100 Mb/s pada perangkat gigabit: biasanya ada pasangan kabel yang putus atau konektor yang dikrimp asal-asalan.
+crbk5i|Uji kabel dengan tester (keempat pasang) dan krimp ulang konektornya.
+3cjw32|Half-duplex
+8mtjnq|Port-nya ({p}) dalam mode half-duplex: terjadi tabrakan dan kecepatan turun. Biasanya satu ujung dipaksa manual dan ujung lain otomatis.
+52aeca|Atur kedua ujung ke otomatis.
+azgpbr|Galat pada kabel
+5u48vd|Port-nya ({p}) mencatat {n} galat CRC: kabel atau konektor rusak, atau ada interferensi.
+2sj0oa|Periksa kabel dan konektor; jika masih, ganti port.
+8ujpuk|Satu server DHCP
+4zzwa6|{s} menjawab.
+b1vqkc|Ada {n} server DHCP
+1iw9r7|{s} menjawab. Perangkat mendapat IP dari salah satunya lalu terputus.
+41fkrm|Sisakan satu saja: biasanya router atau AP tambahan yang DHCP-nya menyala.
+zanry7|Tidak ada server DHCP
+dv310c|Tidak ada yang menjawab permintaan IP: jaringan memakai IP statis atau DHCP tidak berjalan.
+3j0apm|Jika perangkat harus mendapat IP otomatis, periksa router.
+91r682|DHCP tidak diperiksa
+cvgzug|Port DHCP komputer ini tidak bisa dipakai: sedang dipakai sistem atau Ondi Scanner perlu dibuka sebagai administrator.
+66pcin|{ip} merespons.
+22vbne|Gateway tidak merespons
+d3gvw1|{ip} tidak menjawab: perangkat tidak akan bisa ke internet maupun ke jaringan lain.
+ce0cvb|Periksa router dan kabel menuju ke sana.
+vl4azl|Tidak ada gateway
+aq9qpn|Komputer ini tidak punya rute default: tidak bisa diperiksa.
+cwd8bk|{s} merespons dan bisa menemukan nama internet.
+7u7oej|DNS tanpa internet
+7eow3m|{s} merespons, tetapi tidak bisa menemukan nama internet.
+75oqp7|Periksa koneksi internet router.
+cpmw8r|DNS tidak merespons
+8wx0zs|{s} tidak menjawab: perangkat tidak akan menemukan apa pun lewat nama (cloud, P2P, email alarm).
+47j90g|Pasang DNS yang berfungsi di router atau di DHCP.
+b2g2w8|DNS tidak diperiksa
+4rg74d|DNS komputer ini tidak ditemukan.
+5kmjug|Port terbuka ke internet: {n}
+c2t6nz|Router ({ip}) punya aturan UPnP yang meneruskan port internet ke perangkat di dalam.
+99q4w1|Hapus yang tidak perlu dan matikan UPnP di router.
+9p2vtl|UPnP aktif di router
+4tyajn|Router ({ip}) membiarkan perangkat apa pun membuka port ke internet. Saat ini tidak ada yang terbuka.
+a1cjq3|UPnP
+daa8g7|Tidak ada router yang menyediakan UPnP di jaringan ini.
+2n11e5|Link
+b8d77y|Port switch yang terbaca dalam kondisi baik.
+4n9rm4|Link bermasalah: {n}
+bcsahv|Port dengan kecepatan lebih rendah, half-duplex, atau ada galat: {s}.
+6k0yuq|Periksa kabel dan konektor tersebut.
+9ppipy|Link tidak diperiksa
+71qpae|Untuk melihat kecepatan dan galat tiap port, baca switch-nya (Switch dan VLAN).
+4czyrl|Siapa pun di jaringan bisa mengambil alih kamera tanpa kata sandi lewat halaman webnya.
+6rc32g|Kamera bisa dimasuki tanpa melewati kata sandi dan konfigurasinya, termasuk kata sandi, bisa dibaca.
+75ra5x|Perangkat bisa dimasuki dengan melewati kata sandi saat login.
+2p201p|Modelnya mungkin ada di daftar {cve} ({r}), tetapi perangkat tidak menyebut tanggal firmware-nya.

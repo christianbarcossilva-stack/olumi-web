@@ -36,6 +36,7 @@ type Anuncio struct {
 	Puerto  int    `json:"puerto,omitempty"` // puerto web
 	Fuente  string `json:"fuente"`           // sadp, dahua, onvif, ssdp
 	Tipo    string `json:"tipo,omitempty"`
+	loc     string // UPnP: dónde está su descripción (la del router sirve para leer sus puertos abiertos)
 }
 
 func uuid4() string {
@@ -373,6 +374,7 @@ func descubrir(espera time.Duration, nuevo func(*Anuncio)) []*Anuncio {
 			}
 			ssdpMu.Unlock()
 			if !ya {
+				a.loc = loc
 				describirUPnP(a, loc)
 				agregar(a)
 			}

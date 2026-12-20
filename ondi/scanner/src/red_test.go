@@ -132,6 +132,9 @@ func TestRedFalsa(t *testing.T) {
 			t.Errorf("%s: bocas %d y %d", nom, len(core.Puertos), len(piso.Puertos))
 		}
 		p := func(d *Dispositivo, n int) Puerto { return d.Puertos[n-1] }
+		if b := p(core, 1); b.Vel != 100 || b.Duplex != "half" || p(core, 4).Err != 1520 || p(core, 4).Duplex != "full" || p(core, 2).Err != 0 {
+			t.Errorf("1.7 · dúplex y errores (EtherLike-MIB): boca 1 %d Mb/s %q, boca 4 %d errores %q", b.Vel, b.Duplex, p(core, 4).Err, p(core, 4).Duplex)
+		}
 		if b := p(core, 9); b.PVID != 20 || b.PoE != "da" || b.Alias != "Cam Porton" || b.Estado != "arriba" || b.Vel != 100 || b.Fibra {
 			t.Errorf("%s: boca 9 %+v", nom, b)
 		}

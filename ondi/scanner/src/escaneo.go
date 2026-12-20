@@ -58,6 +58,14 @@ type Equipo struct {
 	PoE      string `json:"poe,omitempty"`
 	SNMP     string `json:"snmp,omitempty"`
 	Icono    string `json:"icono,omitempty"` // data:image/… (solo PNG, ICO, GIF o JPG, hasta 24 KB)
+	// desde la 1.7: la revisión de la obra (revision.go) y el enlace de su boca (velocidad, dúplex y errores, por SNMP)
+	Avisos    []Aviso `json:"avisos,omitempty"`
+	Sem       string  `json:"sem,omitempty"` // r, a, v: el semáforo
+	EnlVel    int     `json:"enlVel,omitempty"`
+	EnlDuplex string  `json:"enlDx,omitempty"`
+	EnlErr    int64   `json:"enlErr,omitempty"`
+	rtsp      bool    // el video contesta sin clave
+	onvif     bool    // ONVIF contesta sin clave
 }
 
 // los puertos que se prueban y para qué sirven

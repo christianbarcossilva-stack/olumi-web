@@ -117,7 +117,7 @@ body.entrar input:focus{outline:2px solid var(--accent);border-color:transparent
 .et{display:inline-block;font-size:11px;font-weight:600;border:1px solid currentColor;border-radius:4px;padding:0 5px;margin-inline-end:4px;white-space:nowrap;line-height:16px}
 .et.nuevo{color:var(--ok)}.et.roja{color:var(--crit)}.et.ama{color:var(--warn)}.et.azul{color:var(--accent)}.et.gris{color:var(--muted)}
 .tabla tr.falta td{color:var(--muted)}.tabla tr.falta b{font-weight:500}
-.av{margin:0;padding:8px 10px;border-radius:8px;font-size:13px;border-left:3px solid var(--muted);background:var(--sunken)}
+.av{margin:0;padding:8px 10px;border-radius:8px;font-size:13px;border-inline-start:3px solid var(--muted);background:var(--sunken)}
 .av.roja{border-color:var(--crit)}.av.ama{border-color:var(--warn)}.av.azul{border-color:var(--accent)}
 .nota-ed{display:grid;gap:6px;font-size:12.5px;color:var(--muted)}
 .nota-ed textarea{font:inherit;font-size:13.5px;color:var(--ink);padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);resize:vertical}
@@ -307,3 +307,30 @@ html.con-bienv body>*:not(.bienv){visibility:hidden}
   .pop-idioma{inset-inline:12px;width:auto;top:70px;max-height:calc(100dvh - 90px);overflow:auto}
 }
 [dir=rtl] .pop-cel,[dir=rtl] .pop-inf,[dir=rtl] #pop{inset-inline-end:20px}
+/* 1.7: la revisión de la obra. Las luces son las de las bocas RJ45: rojo crítico, ámbar para revisar, verde bien */
+.led{display:inline-block;flex:none;width:10px;height:7px;border-radius:1.5px;background:var(--muted);vertical-align:middle}
+.led.r{background:var(--crit);box-shadow:0 0 6px color-mix(in srgb,var(--crit) 65%,transparent)}
+.led.a{background:var(--warn);box-shadow:0 0 6px color-mix(in srgb,var(--warn) 55%,transparent)}
+.led.v{background:var(--ok);box-shadow:0 0 5px color-mix(in srgb,var(--ok) 45%,transparent)}
+.led.n{background:none;box-shadow:inset 0 0 0 1.5px var(--muted)}
+.tabla th.c-sem,.tabla td.c-sem{width:22px;padding-inline:12px 0;line-height:0}.tabla th.c-sem svg{width:14px;height:14px;vertical-align:middle}.tabla th.c-sem.on::after{content:none}.tabla th.c-sem.on svg{color:var(--accent)}
+.revision{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:10px 12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--rc);font-size:13px}
+.rv-cab,.rv-fila,.rv-sem{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.rv-cab{gap:8px 14px}
+.rv-t{display:inline-flex;gap:7px;align-items:center;font-size:13.5px}.rv-t svg{width:17px;height:17px;color:var(--accent)}
+.revision button{display:inline-flex;gap:7px;align-items:center;border:1px solid var(--line);background:var(--surface);border-radius:var(--rb);padding:4px 10px;font-size:13px;color:var(--ink)}
+.revision button b{font:600 12.5px var(--f-mono)}.revision .ch.r b{color:var(--crit)}.revision .ch.a b{color:var(--warn)}
+.revision button:hover{border-color:color-mix(in srgb,var(--accent) 60%,var(--line))}
+.revision button[aria-pressed="true"],.revision button[aria-expanded="true"]{background:var(--accent-soft);border-color:var(--accent)}
+.revision button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.rv-nota{margin-inline-start:auto;color:var(--muted);font-size:12px}
+.rv-l{min-width:64px;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.av p{margin:0}.av p+p{margin-top:4px}.av .que{color:var(--muted)}.av.verde{border-color:var(--ok)}.av.gris{border-color:var(--muted)}
+.av .fte{display:flex;flex-wrap:wrap;gap:4px 8px;font-size:11.5px;color:var(--muted)}.av .fte .mono{font-family:var(--f-mono);word-break:break-all}
+@container (max-width:900px){.nm .ets .et+.et{display:none}}
+.fi-rev{display:grid;gap:6px}.fi-rev-t{display:flex;gap:8px;align-items:center;font-size:13px}.fi-rev-t .muted{margin-inline-start:auto;font-size:12px}
+@media (max-width:640px){
+  .rv-nota{display:none}.revision{margin-bottom:12px;padding:10px}.rv-l{min-width:0;flex:none}
+  .rv-sem{flex:1 1 100%;min-width:0}
+  .rv-fila,.rv-sem{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-10px;padding-inline:10px}.rv-fila::-webkit-scrollbar,.rv-sem::-webkit-scrollbar{display:none}.revision button{flex:none}
+  .tabla th.c-sem{display:none}.tabla td.c-sem{grid-area:ico;justify-self:end;align-self:start;z-index:1;width:auto;padding:0;margin:-2px -4px 0 0}.tabla td.c-sem .led{box-shadow:0 0 0 2px var(--surface)}
+}

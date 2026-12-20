@@ -173,6 +173,14 @@ func esCLI() bool {
 		fmt.Fprintf(os.Stderr, " · IP repetida: %s", strings.Join(c.Repetidas, ", "))
 	}
 	fmt.Fprintln(os.Stderr)
+	if rv := R.Revision; rv != nil {
+		fmt.Fprintf(os.Stderr, "Revisión: %d críticos, %d para revisar, %d bien\n", rv.Rojo, rv.Amarillo, rv.Verde)
+		for _, ch := range rv.Red {
+			if x := txtAviso(ch.ID, ch.P); ch.E != "ok" {
+				fmt.Fprintf(os.Stderr, "  %s: %s\n", x[0], x[1])
+			}
+		}
+	}
 	return true
 }
 
@@ -199,16 +207,21 @@ func estadoTxt(e Equipo) string {
 	if e.Antes != "" {
 		s = append(s, "antes "+e.Antes)
 	}
-	if e.Repetida {
-		s = append(s, "IP repetida")
+	for _, a := range e.Avisos { // 1.7: la revisión (IP repetida, otra red, sin activar, Telnet, fallas conocidas…)
+		s = append(s, txtAviso(a.ID, a.P)[0])
 	}
-	if e.Otra {
-		s = append(s, "otra red")
+	if e.Sem == "" && !e.Falta { // sin revisar (un escaneo de antes de la 1.7)
+		if e.Repetida {
+			s = append(s, "IP repetida")
+		}
+		if e.Otra {
+			s = append(s, "otra red")
+		}
+		if e.Activa != nil && !*e.Activa {
+			s = append(s, "sin activar")
+		}
+		s = append(s, inseguro(e)...)
 	}
-	if e.Activa != nil && !*e.Activa {
-		s = append(s, "sin activar")
-	}
-	s = append(s, inseguro(e)...)
 	return strings.Join(s, ", ")
 }
 

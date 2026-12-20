@@ -5,7 +5,6 @@
 5u58oz|Çakışan IP
 33j0po|Başka ağ
 39n4az|Etkinleştirilmemiş
-2mngu1|Parolayı şifrelemeden gönderiyor: bu hizmeti cihazda kapatın
 87xnuu|Bu bilgisayar hiçbir ağa bağlı değil.
 ctwy6n|Kablo
 1f8c95|Bu bilgisayar {ip} · maske {m} (/{p}) · bağdaştırıcı {placa}
@@ -33,12 +32,6 @@ bw1yhc|{ip} listede yok.
 b0tme4|Ping at
 2tq3sf|Bu filtreyle hiçbir şey yok.
 7206un|yönlendiricinin ARP tablosu (SNMP)
-dozmwz|Çakışan IP.
-8rtt78|Başka bir cihaz da {ip} kullanıyor. Çakışırlar ve biri çalışmayı bırakır: birinin IP’sini değiştirin.
-bsjca0|Başka bir ağda.
-4ju18g|IP’si {ip} ve bu bilgisayar o ağda değil. Erişmek için IP’yi üreticinin aracıyla{h} değiştirin ya da bilgisayarı o ağa alın.
-a64e2t|Etkinleştirilmemiş.
-6rhxom|Bu Hikvision kameranın henüz parolası yok: ağda bırakmadan önce SADP’den ya da web sayfasından etkinleştirin.
 7nd09l|Artık yanıt vermiyor.
 7z6qor|{f} taramasında vardı.
 441k8s|Kapat
@@ -48,7 +41,6 @@ fxrur5|Web sayfası var
 9c9s4j|Bilinmiyor
 9ueyg3|Model
 8cpkng|Seri numarası
-ay6pas|Yazılım sürümü
 586ie6|Önceki IP
 eozvbx|Sunucu
 4hganp|Hizmetler
@@ -222,8 +214,6 @@ b21ysx|{x} ön paneli
 43vcag|Yeni
 6vqefw|IP’si değişti
 5co0os|Yanıt vermiyor
-dkanh7|Başka ağda
-5un2o2|Telnet veya FTP açık
 dqfc1x|Dome kamera
 6silkv|Turret kamera
 8z6by7|Bullet kamera
@@ -397,3 +387,120 @@ cznghp|cihaz kendi kimliğini tanımıyor
 2co0th|BER kesik
 9oi5n8|yanıt vermiyor
 15b3d5|yetkisiz
+r6bvd8|Ürün yazılımı
+2hoa5l|yarı çift yönlü
+4o7f5a|tam çift yönlü
+1ip9ee|hata: {n}
+1cfm6c|{n} gözden geçirilecek
+4hch65|Görünürde gözden geçirilecek bir şey yok
+d4zklz|Denetim
+bbtlgh|Denetim sonucuna göre filtrele
+3gemuv|Salt okunur: cihazlara giriş yapmaz, parola denemez
+aejx3g|Ağ
+5gf76v|İyi
+by93h5|Kritik
+3boe31|Denetlenmedi
+1ztgxi|Sorun ve yapılacaklar
+52i44c|Güvenlik ve ağ denetimi
+cdah48|Salt okunur: Ondi Scanner cihazlara giriş yapmaz ve parola denemez. Yalnızca her cihazın parolasız duyurduğu veya yanıtladığı bilgilere bakar.
+17ft03|Gözden geçirilecek cihazlar (%d)
+buci1o|Henüz parolası yok: ağdaki herkes etkinleştirip ele geçirebilir.
+d2ipsw|Ağda bırakmadan önce güçlü bir parolayla etkinleştirin (SADP, ConfigTool veya web sayfası).
+5teep0|Kritik güvenlik açığı
+8h1jsc|{cve}: {r} Yazılımı ({v}) düzeltmeden eski.
+cxyp50|Yazılımı üreticinin en son sürümüne güncelleyin.
+9ft291|Yazılımı kontrol edin
+10y0pp|Web sayfasından sürümü kontrol edin; {f} tarihinden eskiyse güncelleyin.
+3nolm8|Eski ürün yazılımı
+aj316h|Yazılımı ({v}) {a} yılından: genellikle çoktan düzeltilmiş açıklar içerir.
+23vhsz|Üreticinin en son sürümüne güncelleyin.
+463nv9|Telnet parolayı şifrelemeden gönderir: ağdaki herkes okuyabilir.
+cuszm9|Cihazda Telnet’i kapatın.
+2bjbcy|FTP parolayı şifrelemeden gönderir: ağdaki herkes okuyabilir.
+1gjdqo|Kullanılmıyorsa kapatın.
+132qvv|Parolasız video
+5qrudf|Ağdaki herkes videosunu (RTSP) kullanıcı adı ve parola olmadan izleyebilir.
+cx3zaq|Cihazda RTSP kimlik doğrulamasını açın.
+10l2vp|Parolasız ONVIF
+9g6vty|Kullanıcı adı ve parola istemeden ONVIF üzerinden bilgilerini veriyor.
+51u4pf|Cihazda ONVIF kimlik doğrulamasını açın.
+10vdw0|Şifresiz sayfa
+1vb9oj|Ayar sayfası yalnızca HTTP: parola şifrelenmeden iletiliyor.
+bd7dxu|Cihazda HTTPS’i açın ve https:// ile girin.
+4ds1wp|UPnP açık
+87jwll|Router’da internete kendi başına port açabilir.
+4mch94|Cihazda UPnP’yi kapatın.
+6njsbp|İnternete açık
+aj3n4l|Router, internetten gelen {ext} portunu bu cihazın {pi} portuna yönlendiriyor.
+4ekvzj|Gerekmiyorsa router’daki bu kuralı silin; gerekiyorsa VPN üzerinden bağlanın.
+a4ymm0|Başka bir cihazda da {ip} var: çakışırlar ve biri çalışmaz.
+co61o5|İkisinden birinin IP’sini değiştirin.
+1s4oo8|Router {ip} adresini başka bir MAC ({mac}) ile görüyor: aynı IP’ye sahip iki cihaz var.
+8p5190|MAC değişti
+af5us6|Önceki taramada bu IP başka bir cihazdaydı ({mac}).
+2nhras|Cihaz değiştirilmediyse aynı IP’yi kullanan iki cihaz olabilir: kontrol edin.
+8xn9bf|IP’si {ip} ve bu bilgisayar o ağda değil: bu şekilde kullanılamaz.
+773d23|IP’sini üreticinin aracıyla değiştirin ya da bilgisayarı o ağa alın.
+bsop1p|Fabrika IP’si
+arrp7i|IP’si {ip}, yani {m} fabrika IP’si: bu ağ için hiç ayarlanmamış.
+7zzevn|Üreticinin aracıyla bu ağdan ({red}) bir IP verin.
+bq85i6|Hâlâ {ip}, yani {m} fabrika IP’sinde: aynısından bir tane daha bağlarsanız çakışırlar.
+cvss2y|Ona sahaya özel bir IP verin.
+6948ye|Farklı alt ağ maskesi
+dauxx6|Maskesi {m}, ağ ise {r} kullanıyor: bazı cihazları göremeyebilir.
+atrime|Cihazdaki maskeyi düzeltin.
+a26r10|10 Mb/s bağlantı
+2q6tcs|Portu ({p}) 10 Mb/s’de anlaştı: neredeyse her zaman kablo ya da kötü sıkılmış bir konnektördür.
+duqeq1|Konnektörleri yeniden sıkın ya da başka kablo ve port deneyin.
+4hmxsd|100 Mb/s bağlantı
+869lwo|Portu ({p}) gigabit bir cihazda 100 Mb/s’de anlaştı: genellikle kopuk bir çift ya da kötü sıkılmış bir konnektördür.
+crbk5i|Kabloyu test cihazıyla kontrol edin (4 çiftin hepsi) ve konnektörleri yeniden sıkın.
+3cjw32|Yarı çift yönlü
+8mtjnq|Portu ({p}) yarı çift yönlü: çakışmalar olur ve hız düşer. Genellikle bir uç elle sabitlenmiş, diğeri otomatiktir.
+52aeca|İki ucu da otomatiğe alın.
+azgpbr|Kablo hataları
+5u48vd|Portunda ({p}) {n} CRC hatası var: kablo veya konnektörler hasarlı ya da parazit var.
+2sj0oa|Kabloyu ve konnektörleri kontrol edin; devam ederse portu değiştirin.
+8ujpuk|Tek DHCP sunucusu
+4zzwa6|{s} yanıt verdi.
+b1vqkc|{n} DHCP sunucusu var
+1iw9r7|{s} yanıt verdi. Cihazlar IP’yi bazen birinden bazen diğerinden alıp kopuyor.
+41fkrm|Yalnızca birini bırakın: genellikle DHCP’si açık fazladan bir router ya da AP’dir.
+zanry7|DHCP sunucusu yok
+dv310c|IP isteğine kimse yanıt vermedi: ağ sabit IP kullanıyor ya da DHCP çalışmıyor.
+3j0apm|Cihazların IP’yi kendiliğinden alması gerekiyorsa router’ı kontrol edin.
+91r682|DHCP denetlenmedi
+cvgzug|Bu bilgisayarın DHCP portu kullanılamadı: sistem kullanıyor ya da Ondi Scanner’ın yönetici olarak açılması gerekiyor.
+66pcin|{ip} yanıt veriyor.
+22vbne|Ağ geçidi yanıt vermiyor
+d3gvw1|{ip} yanıt vermiyor: cihazlar internete ve diğer ağlara çıkamaz.
+ce0cvb|Router’ı ve ona giden kabloyu kontrol edin.
+vl4azl|Ağ geçidi yok
+aq9qpn|Bu bilgisayarın varsayılan rotası yok: kontrol edilemedi.
+cwd8bk|{s} yanıt veriyor ve internet adlarını çözüyor.
+7u7oej|İnternetsiz DNS
+7eow3m|{s} yanıt veriyor ama internet adlarını çözemiyor.
+75oqp7|Router’ın internet bağlantısını kontrol edin.
+cpmw8r|DNS yanıt vermiyor
+8wx0zs|{s} yanıt vermiyor: cihazlar ada göre hiçbir şey bulamaz (bulut, P2P, alarm e-postaları).
+47j90g|Router’da veya DHCP’de çalışan bir DNS ayarlayın.
+b2g2w8|DNS denetlenmedi
+4rg74d|Bu bilgisayarın DNS’i bulunamadı.
+5kmjug|İnternete açık portlar: {n}
+c2t6nz|Router’da ({ip}) internet portlarını içerideki cihazlara yönlendiren UPnP kuralları var.
+99q4w1|Gerekmeyenleri silin ve router’da UPnP’yi kapatın.
+9p2vtl|Router’da UPnP açık
+4tyajn|Router ({ip}) her cihazın internete port açmasına izin veriyor. Şu an açık port yok.
+a1cjq3|UPnP
+daa8g7|Bu ağda UPnP sunan bir router yok.
+2n11e5|Bağlantılar
+b8d77y|Okunan switch portları sorunsuz.
+4n9rm4|Sorunlu bağlantılar: {n}
+bcsahv|Düşük hızda, yarı çift yönlü veya hatalı portlar: {s}.
+6k0yuq|Bu kabloları ve konnektörleri kontrol edin.
+9ppipy|Bağlantılar denetlenmedi
+71qpae|Her portun hızını ve hatalarını görmek için switch’leri okuyun (Switch’ler ve VLAN’lar).
+4czyrl|Ağdaki herkes web sayfası üzerinden parolasız olarak kamerayı ele geçirebilir.
+6rc32g|Parola atlanarak kameraya girilebilir ve parolalar dahil yapılandırması okunabilir.
+75ra5x|Oturum açılırken parola atlanarak cihaza girilebilir.
+2p201p|Modeli {cve} listesinde olabilir ({r}), ancak cihaz yazılımının tarihini bildirmiyor.

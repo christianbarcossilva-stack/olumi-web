@@ -5,7 +5,6 @@
 5u58oz|Trùng IP
 33j0po|Mạng khác
 39n4az|Chưa kích hoạt
-2mngu1|Gửi mật khẩu không mã hóa: hãy tắt dịch vụ đó trên thiết bị
 87xnuu|Máy tính này không kết nối với mạng nào.
 ctwy6n|Mạng dây
 1f8c95|Máy tính này là {ip} · mặt nạ {m} (/{p}) · card mạng {placa}
@@ -33,12 +32,6 @@ bw1yhc|{ip} không có trong danh sách.
 b0tme4|Ping thử
 2tq3sf|Không có gì khớp với bộ lọc.
 7206un|bảng ARP của router (SNMP)
-dozmwz|Trùng IP.
-8rtt78|Một thiết bị khác cũng dùng {ip}. Chúng xung đột và một trong hai sẽ ngừng hoạt động: hãy đổi IP của một thiết bị.
-bsjca0|Nằm ở mạng khác.
-4ju18g|IP là {ip} nhưng máy tính này không ở mạng đó. Để truy cập, hãy đổi IP bằng công cụ của hãng{h} hoặc đưa máy tính vào mạng đó.
-a64e2t|Chưa kích hoạt.
-6rhxom|Camera Hikvision này chưa có mật khẩu: hãy kích hoạt qua SADP hoặc trang web của nó trước khi để trên mạng.
 7nd09l|Không còn phản hồi.
 7z6qor|Có trong lần quét {f}.
 441k8s|Đóng
@@ -48,7 +41,6 @@ fxrur5|Có trang web
 9c9s4j|Không rõ
 9ueyg3|Model
 8cpkng|Số sê-ri
-ay6pas|Firmware
 586ie6|IP trước đây
 eozvbx|Máy chủ
 4hganp|Dịch vụ
@@ -222,8 +214,6 @@ b21ysx|Mặt trước của {x}
 43vcag|Mới
 6vqefw|Đổi IP
 5co0os|Không phản hồi
-dkanh7|Ở mạng khác
-5un2o2|Mở Telnet hoặc FTP
 dqfc1x|Camera dome
 6silkv|Camera turret
 8z6by7|Camera thân
@@ -397,3 +387,120 @@ cznghp|thiết bị không nhận ra định danh của chính nó
 2co0th|BER bị cắt
 9oi5n8|không phản hồi
 15b3d5|không được phép
+r6bvd8|Firmware
+2hoa5l|bán song công
+4o7f5a|song công toàn phần
+1ip9ee|lỗi: {n}
+1cfm6c|{n} cần xem lại
+4hch65|Không thấy gì cần xem lại
+d4zklz|Kiểm tra
+bbtlgh|Lọc theo kết quả kiểm tra
+3gemuv|Chỉ đọc: không đăng nhập vào thiết bị và không thử mật khẩu
+aejx3g|Mạng
+5gf76v|Tốt
+by93h5|Nghiêm trọng
+3boe31|Chưa kiểm tra
+1ztgxi|Vấn đề và cách xử lý
+52i44c|Kiểm tra bảo mật và mạng
+cdah48|Chỉ đọc: Ondi Scanner không đăng nhập vào thiết bị và không thử mật khẩu. Nó chỉ xem những gì mỗi thiết bị thông báo hoặc trả lời mà không cần mật khẩu.
+17ft03|Thiết bị cần xem lại (%d)
+buci1o|Chưa có mật khẩu: bất kỳ ai trong mạng cũng có thể kích hoạt và chiếm quyền.
+d2ipsw|Hãy kích hoạt bằng mật khẩu mạnh (SADP, ConfigTool hoặc trang web của nó) trước khi để trên mạng.
+5teep0|Lỗ hổng nghiêm trọng
+8h1jsc|{cve}: {r} Firmware ({v}) có trước bản sửa lỗi.
+cxyp50|Hãy cập nhật firmware lên phiên bản mới nhất của hãng.
+9ft291|Kiểm tra firmware
+10y0pp|Xem phiên bản trên trang web của nó và cập nhật nếu cũ hơn {f}.
+3nolm8|Firmware cũ
+aj316h|Firmware ({v}) từ năm {a}: thường có lỗi đã được sửa.
+23vhsz|Hãy cập nhật lên phiên bản mới nhất của hãng.
+463nv9|Telnet gửi mật khẩu không mã hóa: bất kỳ ai trong mạng cũng đọc được.
+cuszm9|Hãy tắt Telnet trên thiết bị.
+2bjbcy|FTP gửi mật khẩu không mã hóa: bất kỳ ai trong mạng cũng đọc được.
+1gjdqo|Hãy tắt nếu không dùng.
+132qvv|Video không mật khẩu
+5qrudf|Bất kỳ ai trong mạng cũng xem được video (RTSP) mà không cần tên người dùng hay mật khẩu.
+cx3zaq|Hãy bật xác thực RTSP trên thiết bị.
+10l2vp|ONVIF không mật khẩu
+9g6vty|Trả lời thông tin qua ONVIF mà không hỏi tên người dùng hay mật khẩu.
+51u4pf|Hãy bật xác thực ONVIF trên thiết bị.
+10vdw0|Trang không mã hóa
+1vb9oj|Trang cấu hình chỉ dùng HTTP: mật khẩu được gửi không mã hóa.
+bd7dxu|Hãy bật HTTPS trên thiết bị và truy cập bằng https://.
+4ds1wp|UPnP đang bật
+87jwll|Có thể tự mở cổng trên router ra internet.
+4mch94|Hãy tắt UPnP trên thiết bị.
+6njsbp|Mở ra internet
+aj3n4l|Router chuyển cổng {ext} từ internet tới cổng {pi} của thiết bị này.
+4ekvzj|Nếu không cần, hãy xóa quy tắc đó trên router; nếu cần, hãy truy cập qua VPN.
+a4ymm0|Một thiết bị khác cũng dùng {ip}: chúng xung đột và một cái sẽ ngừng hoạt động.
+co61o5|Hãy đổi IP của một trong hai thiết bị.
+1s4oo8|Router thấy {ip} với MAC khác ({mac}): có hai thiết bị cùng IP.
+8p5190|MAC đã đổi
+af5us6|Ở lần quét trước, IP này thuộc về thiết bị khác ({mac}).
+2nhras|Nếu chưa thay thiết bị, có thể hai thiết bị đang trùng IP: hãy kiểm tra.
+8xn9bf|Thiết bị có {ip} và máy tính này không ở mạng đó: không dùng được như vậy.
+773d23|Hãy đổi IP bằng công cụ của hãng hoặc đưa máy tính này vào mạng đó.
+bsop1p|IP mặc định của hãng
+arrp7i|Thiết bị có {ip}, IP mặc định của {m}: chưa từng được cấu hình cho mạng này.
+7zzevn|Hãy đặt cho nó một IP trong mạng này ({red}) bằng công cụ của hãng.
+bq85i6|Vẫn dùng {ip}, IP mặc định của {m}: nếu cắm thêm một thiết bị giống vậy, chúng sẽ xung đột.
+cvss2y|Hãy đặt cho nó một IP riêng của công trình.
+6948ye|Mặt nạ mạng khác
+dauxx6|Mặt nạ là {m} còn mạng dùng {r}: có thể không thấy một số thiết bị.
+atrime|Hãy sửa mặt nạ trên thiết bị.
+a26r10|Liên kết 10 Mb/s
+2q6tcs|Cổng ({p}) chỉ đạt 10 Mb/s: hầu như luôn do cáp hoặc đầu bấm kém.
+duqeq1|Hãy bấm lại đầu cáp hoặc thử cáp khác và cổng khác.
+4hmxsd|Liên kết 100 Mb/s
+869lwo|Cổng ({p}) chỉ đạt 100 Mb/s trên thiết bị gigabit: thường do đứt một cặp dây hoặc đầu bấm kém.
+crbk5i|Hãy đo cáp bằng máy test (cả 4 cặp) và bấm lại đầu cáp.
+3cjw32|Bán song công
+8mtjnq|Cổng ({p}) đang ở chế độ bán song công: bị xung đột và mất tốc độ. Thường một đầu đặt cứng bằng tay, đầu kia để tự động.
+52aeca|Hãy để cả hai đầu ở chế độ tự động.
+azgpbr|Lỗi trên cáp
+5u48vd|Cổng ({p}) có {n} lỗi CRC: cáp hoặc đầu bấm hỏng, hoặc bị nhiễu.
+2sj0oa|Hãy kiểm tra cáp và đầu bấm; nếu vẫn lỗi, hãy đổi cổng.
+8ujpuk|Một máy chủ DHCP
+4zzwa6|{s} đã trả lời.
+b1vqkc|Có {n} máy chủ DHCP
+1iw9r7|{s} đã trả lời. Thiết bị nhận IP từ máy này hoặc máy kia rồi bị rớt mạng.
+41fkrm|Chỉ giữ một: thường là một router hoặc AP thừa đang bật DHCP.
+zanry7|Không có máy chủ DHCP
+dv310c|Không ai trả lời yêu cầu IP: mạng dùng IP tĩnh hoặc DHCP không hoạt động.
+3j0apm|Nếu thiết bị cần tự nhận IP, hãy kiểm tra router.
+91r682|Chưa kiểm tra DHCP
+cvgzug|Không dùng được cổng DHCP của máy tính này: hệ thống đang giữ cổng hoặc cần mở Ondi Scanner với quyền quản trị.
+66pcin|{ip} phản hồi.
+22vbne|Cổng mặc định không phản hồi
+d3gvw1|{ip} không trả lời: thiết bị sẽ không ra được internet hay các mạng khác.
+ce0cvb|Hãy kiểm tra router và cáp nối tới nó.
+vl4azl|Không có cổng mặc định
+aq9qpn|Máy tính này không có tuyến mặc định: không kiểm tra được.
+cwd8bk|{s} phản hồi và phân giải được tên miền internet.
+7u7oej|DNS không có internet
+7eow3m|{s} phản hồi nhưng không phân giải được tên miền internet.
+75oqp7|Hãy kiểm tra kết nối internet của router.
+cpmw8r|DNS không phản hồi
+8wx0zs|{s} không trả lời: thiết bị sẽ không tìm được gì theo tên (đám mây, P2P, email báo động).
+47j90g|Hãy đặt một DNS hoạt động trên router hoặc trong DHCP.
+b2g2w8|Chưa kiểm tra DNS
+4rg74d|Không tìm thấy DNS của máy tính này.
+5kmjug|Cổng mở ra internet: {n}
+c2t6nz|Router ({ip}) có quy tắc UPnP chuyển cổng từ internet vào thiết bị bên trong.
+99q4w1|Hãy xóa những quy tắc không cần và tắt UPnP trên router.
+9p2vtl|UPnP đang bật trên router
+4tyajn|Router ({ip}) cho phép mọi thiết bị mở cổng ra internet. Hiện không có cổng nào mở.
+a1cjq3|UPnP
+daa8g7|Không có router nào cung cấp UPnP trong mạng này.
+2n11e5|Liên kết
+b8d77y|Các cổng switch đã đọc đều ổn.
+4n9rm4|Liên kết có vấn đề: {n}
+bcsahv|Các cổng có tốc độ thấp, bán song công hoặc có lỗi: {s}.
+6k0yuq|Hãy kiểm tra các cáp và đầu bấm đó.
+9ppipy|Chưa kiểm tra liên kết
+71qpae|Để xem tốc độ và lỗi của từng cổng, hãy đọc các switch (Switch và VLAN).
+4czyrl|Bất kỳ ai trong mạng cũng có thể chiếm quyền camera mà không cần mật khẩu, qua trang web của nó.
+6rc32g|Có thể vào camera bằng cách vượt qua mật khẩu và đọc cấu hình, kể cả mật khẩu.
+75ra5x|Có thể vào thiết bị bằng cách vượt qua mật khẩu khi đăng nhập.
+2p201p|Mẫu này có thể nằm trong danh sách {cve} ({r}), nhưng thiết bị không cho biết ngày firmware.

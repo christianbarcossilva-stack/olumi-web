@@ -20,11 +20,11 @@ const R = []; const ok = (n, c, d = '') => { R.push(c); console.log((c ? 'PASA '
   const h = f.filter(x => x.ip === '192.168.1.64'), d = f.find(x => x.ip === '192.168.1.108');
   ok('cámaras · las dos Hikvision con la IP de fábrica aparecen, con IP repetida, otra red y sin activar', h.length === 2 && h.every(x => x.rep && x.otra && x.act === false), JSON.stringify(h));
   ok('cámaras · la Dahua aparece con su marca', !!d && /dahua/i.test(d.fab), JSON.stringify(d));
-  ok('cámaras · etiquetas y filtros de estado', await p.isVisible('#cambios [data-est="repetida"]') && (await p.$$('#filas .et.roja')).length >= 2);
+  ok('cámaras · etiquetas y filtros de la revisión (1.7: IP repetida y sin activar van en la revisión)', await p.isVisible('#revision [data-rv="g:repetida"]') && await p.isVisible('#revision [data-rv="g:sinactivar"]') && (await p.$$('#filas .et.roja')).length >= 2);
   await p.screenshot({ path: T + '/13-camaras.png' });
   // ficha y nota
   await p.click(`#filas tr[data-k="${h[0].k}"]`); await p.waitForTimeout(300);
-  const fi = await p.textContent('#detalle'); ok('ficha · explica IP repetida, otra red (SADP) y sin activar', /IP repetida/.test(fi) && /otra red/i.test(fi) && /SADP/.test(fi) && /Sin activar/.test(fi));
+  const fi = await p.textContent('#detalle'); ok('ficha · explica IP repetida, la IP de fábrica de otra red, SADP y sin activar', /IP repetida/.test(fi) && /IP de fábrica/.test(fi) && /para esta red/.test(fi) && /SADP/.test(fi) && /Sin activar/.test(fi));
   await p.fill('#notatxt', 'Cámara del portón'); await p.click('[data-nota]'); await p.waitForTimeout(400);
   ok('ficha · la nota se guarda y se ve en la fila', /Cámara del portón/.test(await p.textContent('#filas')));
   await p.screenshot({ path: T + '/13-ficha.png' });

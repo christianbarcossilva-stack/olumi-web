@@ -1,0 +1,161 @@
+{
+  "_leeme": "Base chica de Ondi Scanner para el chequeo de seguridad (solo lectura). Se mete adentro del programa al armarlo. Para sumar una falla: una entrada más en «fallas» con su fuente pública (NVD, CISA o el aviso de la marca), la marca y, en «afecta», los modelos (expresión regular, sin distinguir mayúsculas) con las fechas de firmware afectadas (AAAA-MM-DD, la del build). Si el equipo no dice la fecha de su firmware, el programa lo dice y no adivina. «resumen» es el texto para el técnico (lo junta i18n/extraer.js para traducirlo). «fabrica»: la IP con la que sale cada marca de fábrica.",
+  "actualizado": "2026-12-19",
+  "fabrica": [
+    {
+      "marca": "Hikvision",
+      "ip": "192.168.1.64"
+    },
+    {
+      "marca": "Dahua",
+      "ip": "192.168.1.108"
+    },
+    {
+      "marca": "Intelbras",
+      "ip": "192.168.1.108"
+    },
+    {
+      "marca": "Uniview",
+      "ip": "192.168.1.13"
+    },
+    {
+      "marca": "Hanwha",
+      "ip": "192.168.1.100"
+    },
+    {
+      "marca": "Axis",
+      "ip": "192.168.0.90"
+    },
+    {
+      "marca": "Ubiquiti",
+      "ip": "192.168.1.20"
+    },
+    {
+      "marca": "MikroTik",
+      "ip": "192.168.88.1"
+    },
+    {
+      "marca": "TP-Link",
+      "ip": "192.168.0.254"
+    }
+  ],
+  "fallas": [
+    {
+      "cve": [
+        "CVE-2021-36260"
+      ],
+      "marca": "hikvision",
+      "gravedad": "critica",
+      "cvss": 9.8,
+      "afecta": [
+        {
+          "modelos": "^DS-2",
+          "desde": "2016-01-01",
+          "hasta": "2021-06-27"
+        }
+      ],
+      "resumen": "Cualquiera en la red puede tomar el control de la cámara sin contraseña, por su página web.",
+      "fuentes": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2021-36260",
+        "https://www.cisa.gov/news-events/alerts/2021/09/28/rce-vulnerability-hikvision-cameras-cve-2021-36260",
+        "https://www.malwarebytes.com/blog/news/2021/09/patch-now-insecure-hikvision-security-cameras-can-be-taken-over-remotely"
+      ],
+      "_nota": "Hikvision HSRC-202109-01. La falla está al menos desde 2016 (Watchful IP); el arreglo verificado para IPC G3 y H5 es V5.5.800 build 210628. CISA la tiene en su lista de fallas explotadas (KEV)."
+    },
+    {
+      "cve": [
+        "CVE-2017-7921",
+        "CVE-2017-7923"
+      ],
+      "marca": "hikvision",
+      "gravedad": "critica",
+      "cvss": 10.0,
+      "afecta": [
+        {
+          "modelos": "^DS-2CD2\\d\\d2F-I",
+          "desde": "2014-07-21",
+          "hasta": "2016-05-30"
+        },
+        {
+          "modelos": "^DS-2CD2\\d\\d0F-I",
+          "desde": "2014-07-21",
+          "hasta": "2016-04-01"
+        },
+        {
+          "modelos": "^DS-2CD2\\d\\d2FWD",
+          "desde": "2015-04-10",
+          "hasta": "2016-11-25"
+        },
+        {
+          "modelos": "^DS-2CD4\\d2\\dFWD",
+          "desde": "2014-07-21",
+          "hasta": "2016-04-14"
+        },
+        {
+          "modelos": "^DS-2CD4\\d\\d5",
+          "desde": "2014-07-21",
+          "hasta": "2016-04-21"
+        },
+        {
+          "modelos": "^DS-2DF\\d",
+          "desde": "2014-08-05",
+          "hasta": "2016-09-28"
+        },
+        {
+          "modelos": "^DS-2CD63\\d\\d",
+          "desde": "2014-03-05",
+          "hasta": "2016-01-06"
+        }
+      ],
+      "resumen": "Se puede entrar a la cámara saltándose la contraseña y leer su configuración con las claves.",
+      "fuentes": [
+        "https://www.cisa.gov/news-events/ics-advisories/icsa-17-124-01",
+        "https://nvd.nist.gov/vuln/detail/CVE-2017-7921"
+      ],
+      "_nota": "ICSA-17-124-01: las series y los builds afectados de cada una (por ejemplo DS-2CD2xx2F-I de V5.2.0 build 140721 a V5.4.0 build 160530)."
+    },
+    {
+      "cve": [
+        "CVE-2021-33044"
+      ],
+      "marca": "dahua",
+      "gravedad": "critica",
+      "cvss": 9.8,
+      "afecta": [
+        {
+          "modelos": "^(DH-)?IPC-H[A-Z]{1,4}[35]\\d|^(DH-)?IPC-HUM7|^(DH-)?SD(1A1|22|49|50|52C|6AL)|^(DH-)?TPC-",
+          "hasta": "2021-05-31"
+        }
+      ],
+      "resumen": "Se puede entrar al equipo saltándose la contraseña al iniciar sesión.",
+      "fuentes": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2021-33044",
+        "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2021-33044"
+      ],
+      "_nota": "Dahua IPC-HX3XXX, HX5XXX, HUM7XXX, domos SD1A1/SD22/SD49/SD50/SD52C/SD6AL y térmicas TPC con build anterior a junio de 2021 (registro del CVE). En la lista de CISA (KEV) desde 2024-08-21."
+    },
+    {
+      "cve": [
+        "CVE-2021-33045"
+      ],
+      "marca": "dahua",
+      "gravedad": "critica",
+      "cvss": 9.8,
+      "afecta": [
+        {
+          "modelos": "^(DH-)?IPC-H[A-Z]{1,4}[35]\\d|^(DH-)?IPC-HUM7",
+          "hasta": "2020-04-30"
+        },
+        {
+          "modelos": "^(DH-)?(NVR[1256]\\d|XVR[457]\\d)",
+          "hasta": "2019-11-30"
+        }
+      ],
+      "resumen": "Se puede entrar al equipo saltándose la contraseña al iniciar sesión.",
+      "fuentes": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2021-33045"
+      ],
+      "_nota": "Cámaras IPC-HX3XXX, HX5XXX e HUM7XXX con build anterior a mayo de 2020 (registro del CVE). Grabadores NVR1XXX, NVR2XXX, NVR5XXX, NVR6XX y XVR4/5/7xxx con build anterior a diciembre de 2019 (registro del CVE)."
+    }
+  ]
+}

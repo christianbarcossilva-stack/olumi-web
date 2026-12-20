@@ -42,7 +42,7 @@ async function leerSwitches(guardada) {
   } catch (e) { RED.corre = null; $('#redir').textContent = t('Leer switches'); $('#prog').hidden = true; pie(''); if (e.name !== 'AbortError') toast(tS(e.message)); pintar(); return; }
   RED.corre = null; $('#redir').textContent = t('Leer switches'); $('#prog').hidden = true;
   if (!fin) { pintar(); return; }
-  if (fin.topologia) ST.topo = fin.topologia; if (fin.equipos && fin.equipos.length) { const sel = ST.sel; ST.filas = fin.equipos; ST.sel = sel; }
+  if (fin.topologia) ST.topo = fin.topologia; if (fin.revision) ST.revision = fin.revision; if (fin.equipos && fin.equipos.length) { const sel = ST.sel; ST.filas = fin.equipos; ST.sel = sel; }
   const de = (ST.topo && ST.topo.equipos) || [], sw = de.filter(d => d.rol === 'switch').length, rt = de.filter(d => d.rol === 'router').length;
   if (nadie) toast(errores[0] || t('Ningún equipo contestó SNMP. Revisá la comunidad (o el usuario y las claves), que el equipo tenga SNMP prendido y que acepte consultas desde esta compu.'));
   else { toast(t('Listo: {s} switch(es), {r} router(s) y {v} VLAN.', { s: sw, r: rt, v: (ST.topo.vlans || []).length }) + (errores.length ? ' ' + t('{n} no se pudieron leer.', { n: errores.length }) : '')); ST.ver = 'red'; try { localStorage.setItem('ondi.scanner.vista', 'red'); } catch (e) {} }
