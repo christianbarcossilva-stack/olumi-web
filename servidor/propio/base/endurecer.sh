@@ -53,6 +53,7 @@ proxy_set_header X-Forwarded-Proto https;
 proxy_set_header X-Forwarded-Prefix /base;
 proxy_set_header Upgrade $http_upgrade;
 proxy_set_header Connection $http_connection;
+proxy_set_header X-Mp-Request-Id $http_x_request_id;   # Envoy cambia x-request-id y Mercado Pago firma con el original
 proxy_read_timeout 3600s; proxy_send_timeout 3600s;
 proxy_buffering off; client_max_body_size 25m;
 error_page 429 = @ut_tope;

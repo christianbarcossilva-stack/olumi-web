@@ -126,7 +126,9 @@ Deno.serve(async (req) => {
   {
     const parts = Object.fromEntries((req.headers.get('x-signature') || '').split(',').map((s) => s.trim().split('=')));
     const qid = (u.searchParams.get('data.id') || id).toLowerCase();
-    const manifest = `id:${qid};request-id:${req.headers.get('x-request-id') || ''};ts:${parts.ts};`;
+    // En el servidor propio, Envoy cambia x-request-id: nginx manda el de Mercado Pago en x-mp-request-id (endurecer.sh)
+    const rid = req.headers.get('x-mp-request-id') ?? req.headers.get('x-request-id') ?? '';
+    const manifest = `id:${qid};request-id:${rid};ts:${parts.ts};`;
     if (!parts.v1 || (await hmacHex(secret, manifest)) !== parts.v1) return new Response('firma inválida', { status: 401 });
   }
   if (!id || !token) return new Response('ok');

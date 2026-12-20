@@ -232,7 +232,7 @@ async function aviso(req, u, raw, db) {
   if (c.modo === 'oauth' && FIRMA_MP) {
     // x-signature = "ts=…,v1=…", firmado con la clave secreta de la aplicación de Unity Tech
     const f = Object.fromEntries((req.headers.get('x-signature') || '').split(',').map((s) => s.trim().split('=')));
-    const man = `id:${(u.searchParams.get('data.id') || id).toLowerCase()};request-id:${req.headers.get('x-request-id') || ''};ts:${f.ts};`;
+    const man = `id:${(u.searchParams.get('data.id') || id).toLowerCase()};request-id:${req.headers.get('x-mp-request-id') ?? req.headers.get('x-request-id') ?? ''};ts:${f.ts};`;
     if (!f.v1 || !igual(hex(await hmac(FIRMA_MP, man)), f.v1)) return new Response('firma inválida', { status: 401 });
   }
   const r = await mp(`/v1/payments/${id}`, c.token);
