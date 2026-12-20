@@ -8,15 +8,18 @@
 <meta name="ondi-modo" content="{{MODO}}">
 <title>Ondi Scanner</title>
 <link rel="icon" href="icono.svg" type="image/svg+xml">
+<script>/* 1.8: el estilo (Estudio o Vidrio) y el tema (claro, oscuro o como la compu) antes de pintar, para que no parpadee */
+try { var d = document.documentElement, e = localStorage.getItem('ondi.scanner.estilo'), m = localStorage.getItem('ondi.scanner.tema'); d.setAttribute('data-estilo', e === 'vidrio' ? 'vidrio' : 'estudio'); if (m === 'dark' || m === 'light') d.setAttribute('data-theme', m); } catch (_) { document.documentElement.setAttribute('data-estilo', 'estudio'); }</script>
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
 <header class="top">
-  <div class="marca"><img src="icono.svg" alt="" width="30" height="30"><div><b data-noi18n>Ondi <span>Scanner</span></b><small><span>versión</span> {{VERSION}}<span id="canal"></span> · Unity Tech</small></div></div>
+  <div class="marca"><img src="icono.svg" alt="" width="36" height="36"><div><b data-noi18n>Ondi <span>Scanner</span></b><small><span>versión</span> {{VERSION}}<span id="canal"></span> · Unity Tech</small></div></div>
   <div class="top-der">
     <button class="enlace" id="celbtn" aria-expanded="false" aria-controls="celpop"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg><span>Celular</span><i class="dot" id="celdot"></i></button>
     <button class="enlace" id="ondiweb" aria-expanded="false"><i class="dot"></i><span>Ondi web</span></button>
     <button class="enlace" id="idbtn" aria-expanded="false" aria-controls="idpop" title="Idioma"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span id="idnom" data-noi18n></span></button>
+    <button class="ico" id="apbtn" aria-expanded="false" aria-controls="appop" title="Apariencia" aria-label="Apariencia"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor" stroke="none"/></svg></button>
     <button class="ico" id="salir" title="Cerrar Ondi Scanner" aria-label="Cerrar Ondi Scanner"><svg viewBox="0 0 24 24"><path d="M12 3v9M6.3 6.3a8 8 0 1 0 11.4 0"/></svg></button>
   </div>
 </header>
@@ -39,6 +42,16 @@
     <button class="btn" id="celoffb">Apagar</button>
   </div>
   <p class="err" id="celerr" hidden></p>
+</div>
+
+<div class="pop pop-ap" id="appop" hidden>
+  <b>Apariencia</b>
+  <div class="ap-est" role="radiogroup" aria-label="Estilo">
+    <button type="button" role="radio" data-estilo="estudio" aria-checked="true"><span class="ap-mu" aria-hidden="true"><i></i><i></i><i></i></span><b>Estudio</b><small>Mate, con relieve suave</small></button>
+    <button type="button" role="radio" data-estilo="vidrio" aria-checked="false"><span class="ap-mu" aria-hidden="true"><i></i><i></i><i></i></span><b>Vidrio</b><small>Translúcido: se ve el fondo</small></button>
+  </div>
+  <div class="ap-tema" id="aptema"></div>
+  <p class="muted ap-prueba" id="apprueba" hidden>Versión de prueba: probá los dos estilos y decinos cuál queda.</p>
 </div>
 
 <main>
@@ -92,7 +105,7 @@
       <button class="btn" id="copiar" title="Copia las IPs de la lista (con el filtro que tengas)"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg><span>Copiar IPs</span></button>
       <button class="btn" id="csv" title="Bajar la lista en CSV (Excel)"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Bajar lista</span></button>
       <button class="btn" id="informe" title="Informe para el cliente"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg><span>Informe PDF</span></button>
-      <button class="btn" id="aondi" title="Pasa esta lista a Ondi, para vigilar estos equipos todo el día"><img src="icono.svg" alt="" width="16" height="16"><span>Mandar a Ondi</span></button>
+      <button class="btn" id="aondi" title="Pasa esta lista a Ondi, para vigilar estos equipos todo el día"><img src="ondi.svg" alt="" width="18" height="18"><span>Mandar a Ondi</span></button>
       </div>
     </div>
     <div class="pings" id="pings" role="status" hidden></div>
@@ -108,7 +121,7 @@
   </section>
 
   <section class="vacio" id="vacio">
-    <svg class="radar" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/><circle cx="60" cy="60" r="34"/><circle cx="60" cy="60" r="16"/><path class="barre" d="M60 60 L60 8 A52 52 0 0 1 105 34 Z"/><circle class="pto" cx="84" cy="42" r="4"/><circle class="pto" cx="40" cy="82" r="3.4"/><circle class="pto" cx="76" cy="88" r="3"/></svg>
+    <div class="radar3d" aria-hidden="true"><img src="icono.svg" alt="" width="132" height="132"><i></i></div>
     <h1>Todos los equipos de la red, en segundos</h1>
     <p>Cámaras, grabadores, routers, access points, impresoras y compus: con su IP, nombre, fabricante, MAC y qué servicios tienen. Gratis y sin instalar nada.</p>
     <button class="btn pri grande" id="ir2">Escanear mi red</button>
@@ -118,7 +131,7 @@
 </main>
 
 <footer class="promo" id="promo">
-  <img src="icono.svg" alt="" width="22" height="22">
+  <img src="ondi.svg" alt="" width="26" height="26">
   <p data-th><b>¿Se cayó una cámara a las 3 de la mañana?</b> Ondi vigila estos equipos todo el día, te avisa al momento y te muestra el sitio en una maqueta 3D.</p>
   <button class="btn" id="probar">Probar Ondi</button>
 </footer>
@@ -136,6 +149,7 @@
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <script src="idiomas.js?v=4" data-solo-menu></script>
+<script src="tema.js?v=1"></script>
 <script src="traducir.js"></script>
 <script src="qr.js"></script>
 <script src="ondi/herr/escaneo/visual.js"></script>

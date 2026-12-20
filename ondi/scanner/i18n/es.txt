@@ -106,6 +106,9 @@ d0j1l0|Se abre en el reproductor de video de la compu (si tiene uno, como VLC).
 3j9nvc|Copiado: {x}
 a1u5yd|Señal de encendido enviada a {m}
 9shew9|No se pudo enviar
+877tia|Modo noche
+b2553j|Automático
+6s7ty8|Como la compu
 9v84ou|Sin lugar
 6enqd4|Guardar esta red como lugar…
 2kozw4|Cambiar o borrar este lugar…
@@ -240,11 +243,15 @@ a37wwn|Cámara PTZ
 ccdqck|Grabador
 bpeqpq|Access point de techo
 e09qrx|Almacenamiento
+b69skc|Notebook
+h8nmr3|Mac
 3caytm|Celular
 dqq2s5|Tablet
+56s38x|Televisor o Chromecast
 6lso69|Impresión
 3qo8sm|Esta compu
 5aku3o|versión
+44za60|Apariencia
 3i9bg1|Cerrar Ondi Scanner
 97valu|Conectar con Ondi web
 8f86rx|En Ondi, en <em>Integraciones → Escaneo de red</em> o <em>Mapa de calor</em>, poné este código. Así Ondi usa este programa para escanear redes y medir el wifi caminando.
@@ -254,6 +261,12 @@ n3hjdi|Prender
 2ulsot|Si Windows o la Mac preguntan si este programa puede recibir conexiones, tocá <em>Permitir</em> (solo redes privadas).
 7efpb9|Escaneá el código con la cámara del teléfono. O abrí en el navegador del teléfono <b class="mono" id="celurl"></b> y poné este código:
 4s20t4|Apagar
+1m59ul|Estilo
+60xxq6|Estudio
+dq8n2s|Mate, con relieve suave
+deme2f|Vidrio
+5ws2v4|Translúcido: se ve el fondo
+71t5zr|Versión de prueba: probá los dos estilos y decinos cuál queda.
 d03ctk|Bajarla
 54pf04|No avisar más
 bs2z94|Cerrar el aviso

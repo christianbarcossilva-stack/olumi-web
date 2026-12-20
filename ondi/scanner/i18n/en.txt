@@ -511,3 +511,16 @@ bcsahv|Ports at lower speed, in half duplex or with errors: {s}.
 bk00xf|Responds
 clthzx|Phone or tablet
 dqq2s5|Tablet
+877tia|Dark mode
+b2553j|Automatic
+6s7ty8|Like the computer
+b69skc|Laptop
+h8nmr3|Mac
+56s38x|TV or Chromecast
+44za60|Appearance
+1m59ul|Style
+60xxq6|Studio
+dq8n2s|Matte, with soft relief
+deme2f|Glass
+5ws2v4|Translucent: the background shows through
+71t5zr|Test version: try both styles and tell us which one stays.

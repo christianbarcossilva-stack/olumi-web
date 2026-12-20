@@ -54,7 +54,7 @@ function redesPintar() { const R = ST.redes, v = $('#red').value.trim();
 async function estado() {
   try { const r = await api('/api/estado'), d = await r.json();
     if (r.status === 403 && CEL) { location.reload(); return; }   // se apagó «Usar desde el celular» en la compu
-    if (d.canal && !estado.canal) { estado.canal = 1; $('#canal').textContent = ' · ' + t(d.canal); document.title += ' (' + t(d.canal) + ')'; }
+    if (d.canal && !estado.canal) { estado.canal = 1; $('#canal').textContent = ' · ' + t(d.canal); document.title += ' (' + t(d.canal) + ')'; $('#apprueba').hidden = d.canal !== 'prueba'; }
     if (!CEL) { $('#codigo').textContent = d.codigo; $('#ondiweb .dot').classList.toggle('ok', d.ondi); celPintar(d.cel); $('#nuevat').textContent = d.nueva ? t('Hay una versión nueva de Ondi Scanner: {v}. Tenés la {a}.', { v: d.nueva, a: d.version }) : ''; $('#nueva').hidden = !d.nueva || estado.sinAviso; }
     $('#ondiest').textContent = d.ondi ? t('Ondi web está conectado ahora.') : t('Ondi web todavía no se conectó.');
     const R = d.redes || [], antes = JSON.stringify(ST.redes); ST.redes = R;
@@ -117,7 +117,7 @@ function detalle() { const d = $('#detalle'), r = ST.filas.find(x => kDe(x) === 
   const rtsp = !r.falta && !r.otra && (r.puertos || []).includes(554) && !CEL;
   const sv = (r.puertos || []).map(p => `<span class="ov-chip${V && V.inseguroP(p) ? ' ojo' : ''}">${esc(servN(p))}${servN(p) !== String(p) ? ` <i>${p}</i>` : ''}</span>`).join('');
   d.innerHTML = `<button class="cerrar" data-cerrar aria-label="${t('Cerrar')}">×</button>
-    <div class="fi-cab">${V ? `<div class="fi-fig">${V.figura(r)}</div>` : ''}<div class="fi-t">${V ? V.htmlMarca(r) : ''}<h2>${esc(r.nombre || r.modelo || r.web || queEs(r))}</h2><span class="mono fi-ip">${esc(r.ip)}</span>
+    <div class="fi-cab">${V ? `<div class="fi-fig">${V.figura(r, null, semDe(r))}</div>` : ''}<div class="fi-t">${V ? V.htmlMarca(r) : ''}<h2>${esc(r.nombre || r.modelo || r.web || queEs(r))}</h2><span class="mono fi-ip">${esc(r.ip)}</span>
       ${r.web || r.icono ? `<span class="fi-web">${r.icono ? `<img src="${esc(r.icono)}" alt="" width="16" height="16">` : ''}<span>${esc(r.web || t('Tiene página web'))}</span></span>` : ''}</div></div>
     ${donde(r)}${aviso}
     ${!r.otra ? `<div class="fi-ping" data-pficha="${esc(r.ip)}"></div>` : ''}
@@ -156,7 +156,7 @@ function vistas(F, P) { const conRed = typeof pintarRed === 'function', v = vist
   document.querySelectorAll('.vistas [data-vista]').forEach(b => { b.setAttribute('aria-selected', String(b.dataset.vista === v)); if (b.dataset.vista !== 'lista') b.hidden = !V || (b.dataset.vista === 'red' && !conRed); });
   $('.tabla-caja').hidden = v !== 'lista'; $('#tarjetas').hidden = v !== 'tarjetas'; $('#vred').hidden = v !== 'red';
   if (v === 'tarjetas') $('#tarjetas').innerHTML = F.map(r => `<article class="tj${ST.sel === kDe(r) ? ' sel' : ''}${r._nuevo ? ' entra' : ''}${r.falta ? ' falta' : ''}" data-k="${esc(kDe(r))}" tabindex="0">
-      <div class="tj-fig">${V.figura(r)}<span class="tj-t">${V.mini(r)}</span></div>
+      <div class="tj-fig">${V.figura(r, null, semDe(r))}<span class="tj-t">${V.mini(r)}</span></div>
       <div class="tj-c">${V.htmlMarca(r)}<b>${marcar(r.nombre || r.modelo || r.web || queEs(r), P)}</b><span class="mono">${marcar(r.ip, P)}</span>${r.web && (r.nombre || r.modelo) || r.icono ? `<span class="sub">${r.icono ? `<img class="tj-fav" src="${esc(r.icono)}" alt="">` : ''}${esc(r.web && (r.nombre || r.modelo) ? r.web : t('Su página'))}</span>` : ''}
       <span class="tj-chips">${V.htmlChips(r, 4)}</span>${donde(r, true, P)}${etiquetas(r) ? `<span class="ets">${etiquetas(r)}</span>` : ''}<span class="tj-ms">${msCelda(r, true)}</span></div></article>`).join('') || `<p class="muted">${ST.corre ? t('Buscando…') : sinNada(P)}</p>`;
   if (v === 'red') pintarRed(F); }
@@ -254,7 +254,7 @@ const escribiendo = e => /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e
 function ver() { const x = document.querySelector(`#filas tr.sel, #tarjetas .tj.sel`); if (x) x.scrollIntoView({ block: 'nearest' }); }
 function mover(d) { const L = ST.vista || []; if (!L.length) return; const i = L.findIndex(r => kDe(r) === ST.sel), j = i < 0 ? (d > 0 ? 0 : L.length - 1) : Math.min(L.length - 1, Math.max(0, i + d)); ST.sel = kDe(L[j]); pintar(); ver(); if (document.activeElement && document.activeElement.id === 'buscar') document.activeElement.blur(); }
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') { for (const p of ['#pop', '#celpop', '#redpop', '#lugpop', '#infpop', '#idpop']) { const x = $(p); if (x) x.hidden = true; } ['#redbtn', '#idbtn', '#ondiweb', '#celbtn'].forEach(s => $(s) && $(s).setAttribute('aria-expanded', 'false')); if (ST.sel) { ST.sel = null; pintar(); } return; }
+  if (e.key === 'Escape') { for (const p of ['#pop', '#celpop', '#redpop', '#lugpop', '#infpop', '#idpop', '#appop']) { const x = $(p); if (x) x.hidden = true; } ['#redbtn', '#idbtn', '#ondiweb', '#celbtn', '#apbtn'].forEach(s => $(s) && $(s).setAttribute('aria-expanded', 'false')); if (ST.sel) { ST.sel = null; pintar(); } return; }
   if (escribiendo(e) || e.metaKey || e.ctrlKey || e.altKey || $('#res').hidden) { if ((e.ctrlKey || e.metaKey) && e.key === 'f' && !$('#res').hidden) { e.preventDefault(); $('#buscar').focus(); $('#buscar').select(); } return; }
   if (e.key === '/') { e.preventDefault(); $('#buscar').focus(); $('#buscar').select(); }
   else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && ST.ver !== 'red' && !e.target.closest('.vistas,.tipos,.cambios,.id-grilla,.seg-snmp,.vred')) { e.preventDefault(); mover(e.key === 'ArrowDown' ? 1 : -1); } });
@@ -271,8 +271,23 @@ $('#detalle').addEventListener('click', async e => { const b = e.target.closest(
   if (b.dataset.wol) { const x = await api('/api/wol', { mac: b.dataset.wol }); toast(x.ok ? t('Señal de encendido enviada a {m}', { m: b.dataset.wol }) : t('No se pudo enviar')); } });
 // los paneles de arriba (Ondi web, celular, idioma): uno a la vez, se cierran tocando afuera
 function panel(btn, pop) { $(btn).addEventListener('click', () => { const p = $(pop), abrir = p.hidden; for (const [b, q] of PANELES) { $(q).hidden = true; $(b).setAttribute('aria-expanded', 'false'); } p.hidden = !abrir; $(btn).setAttribute('aria-expanded', String(abrir)); if (abrir) { const f = p.querySelector('[aria-checked="true"]'); if (f) f.focus(); } }); }
-const PANELES = [['#ondiweb', '#pop']];
-document.addEventListener('click', e => { for (const [b, q] of PANELES) if (!$(q).hidden && !e.target.closest(q + ',' + b)) { $(q).hidden = true; $(b).setAttribute('aria-expanded', 'false'); } });
+const PANELES = [['#ondiweb', '#pop'], ['#apbtn', '#appop']];
+document.addEventListener('click', e => { if (e.target.isConnected) for (const [b, q] of PANELES) if (!$(q).hidden && !e.target.closest(q + ',' + b)) { $(q).hidden = true; $(b).setAttribute('aria-expanded', 'false'); } });
+// ----- 1.8: Apariencia: el estilo (A «Estudio» o B «Vidrio») y el tema (claro, oscuro o como la compu). Queda en esta compu.
+// El modo noche es el interruptor común de las apps de Unity Tech (tema.js); sin él, un botón común con el mismo papel.
+const AP = { estilo: k => { try { localStorage.setItem('ondi.scanner.estilo', k); } catch (e) {} document.documentElement.setAttribute('data-estilo', k); apPintar(); },
+  tema: k => { try { localStorage.setItem('ondi.scanner.tema', k); } catch (e) {} if (k) document.documentElement.setAttribute('data-theme', k); else document.documentElement.removeAttribute('data-theme'); apPintar(); },
+  pref: () => { try { const v = localStorage.getItem('ondi.scanner.tema'); return v === 'dark' || v === 'light' ? v : ''; } catch (e) { return ''; } } };
+const oscuro = () => AP.pref() ? AP.pref() === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+function apPintar() { const e = document.documentElement.getAttribute('data-estilo') || 'estudio', p = AP.pref(), o = oscuro(), TM = window.utTema;
+  document.querySelectorAll('#appop [data-estilo]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.estilo === e)));
+  $('#aptema').innerHTML = TM ? TM.boton({ oscuro: o, chico: true, etiqueta: t('Modo noche'), attrs: 'data-noche' }) + TM.auto({ activo: !p, texto: t('Automático'), title: t('Como la compu'), attrs: 'data-auto' })
+    : `<button type="button" class="ap-m" role="switch" aria-checked="${o}" data-noche>${t('Modo noche')}</button><button type="button" class="ap-m" aria-pressed="${!p}" data-auto>${t('Automático')}</button>`; }
+$('#appop').addEventListener('click', e => { const b = e.target.closest('[data-estilo],[data-noche],[data-auto]'); if (!b) return;
+  if (b.dataset.estilo) AP.estilo(b.dataset.estilo); else if (b.hasAttribute('data-noche')) AP.tema(oscuro() ? 'light' : 'dark'); else AP.tema(''); });
+$('#appop').addEventListener('keydown', e => { const b = e.target.closest('[data-estilo]'); if (!b || !/^Arrow/.test(e.key)) return; e.preventDefault(); const o = b.dataset.estilo === 'estudio' ? 'vidrio' : 'estudio'; AP.estilo(o); $(`#appop [data-estilo="${o}"]`).focus(); });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', apPintar);
+apPintar(); panel('#apbtn', '#appop');
 $('#probar').addEventListener('click', () => { if (CEL) window.open('https://unitytech.uy/ondi/?desde=scanner', '_blank', 'noopener'); else api('/api/abrir', { que: 'ondi', ip: '127.0.0.1' }); });
 
 // en el teléfono la página no es «segura» (http en la red del lugar) y no hay portapapeles moderno

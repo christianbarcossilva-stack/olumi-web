@@ -511,3 +511,16 @@ bcsahv|Portas com velocidade menor, em half-duplex ou com erros: {s}.
 bk00xf|Responde
 clthzx|Celular ou tablet
 dqq2s5|Tablet
+877tia|Modo noturno
+b2553j|Automático
+6s7ty8|Como o computador
+b69skc|Notebook
+h8nmr3|Mac
+56s38x|TV ou Chromecast
+44za60|Aparência
+1m59ul|Estilo
+60xxq6|Estúdio
+dq8n2s|Fosco, com relevo suave
+deme2f|Vidro
+5ws2v4|Translúcido: dá para ver o fundo
+71t5zr|Versão de teste: experimente os dois estilos e diga qual fica.

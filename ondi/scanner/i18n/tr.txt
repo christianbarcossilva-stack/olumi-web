@@ -511,3 +511,16 @@ bcsahv|Düşük hızda, yarı çift yönlü veya hatalı portlar: {s}.
 bk00xf|Yanıt veriyor
 clthzx|Telefon veya tablet
 dqq2s5|Tablet
+877tia|Karanlık mod
+b2553j|Otomatik
+6s7ty8|Bilgisayar gibi
+b69skc|Dizüstü bilgisayar
+h8nmr3|Mac
+56s38x|Televizyon veya Chromecast
+44za60|Görünüm
+1m59ul|Stil
+60xxq6|Stüdyo
+dq8n2s|Mat, yumuşak kabartmalı
+deme2f|Cam
+5ws2v4|Yarı saydam: arka plan görünür
+71t5zr|Test sürümü: iki stili deneyin ve hangisinin kalacağını bize söyleyin.

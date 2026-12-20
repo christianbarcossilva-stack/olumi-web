@@ -511,3 +511,16 @@ bcsahv|Porty z mniejszą prędkością, w półdupleksie lub z błędami: {s}.
 bk00xf|Odpowiada
 clthzx|Telefon lub tablet
 dqq2s5|Tablet
+877tia|Tryb ciemny
+b2553j|Automatycznie
+6s7ty8|Jak w komputerze
+b69skc|Laptop
+h8nmr3|Mac
+56s38x|Telewizor lub Chromecast
+44za60|Wygląd
+1m59ul|Styl
+60xxq6|Studio
+dq8n2s|Matowy, z delikatnym reliefem
+deme2f|Szkło
+5ws2v4|Półprzezroczysty: widać tło
+71t5zr|Wersja testowa: wypróbuj oba style i powiedz nam, który zostaje.

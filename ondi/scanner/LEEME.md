@@ -3,12 +3,53 @@
 El programa es uno solo (Go, `src/`) con su pantalla adentro (`src/ui/`). Se baja como Ondi Scanner, Ondi Cámaras u Ondi Wifi
 (la «puerta» la decide el nombre del archivo, ver `puerta()` en `src/main.go`). Se arma con `armar/armar.sh`.
 
-- Publicada: la que baja la gente (`descargas/`, hoy 1.5.0). Versión de prueba aparte: `descargas/prueba/` (hoy 1.7.2), con
+- Publicada: la que baja la gente (`descargas/`, hoy 1.5.0). Versión de prueba aparte: `descargas/prueba/` (hoy 1.8.0), con
   su página propia sin indexar y el workflow «Ondi Scanner · versión de prueba» (`.github/workflows/scanner-prueba.yml`), que la
   abre y corre las pruebas en Mac (Apple e Intel), Windows y Linux. Armarla:
   `BETA=escaneo CANAL=prueba SOLO=scanner sh armar/armar.sh descargas/prueba`
 - Pasar la de prueba a publicada (solo con el «sí» de Christian): armar sin `CANAL` en `descargas/` y subir la versión en
   `descargas/version.json` (el aviso de versión nueva de los programas viejos sale de ahí).
+
+## 1.8.0 (prueba, 20/12): diseño con volumen, en dos versiones (Christian 20/12: «con esa calidad tiene que tener el software, ¿se puede mejorar todo?», «vamos con todo»)
+
+Con el mismo tratamiento que el ícono nuevo (el radar grafito de `servidor/iconos/radar3d.py`): luz de arriba a la izquierda,
+cantos con brillo, sombra de apoyo, materiales y luces con halo. La pantalla sigue siendo la misma (nada se sacó): cambia cómo se ve.
+
+- **Los equipos con volumen** (`ondi/herr-beta/escaneo/visual.js`, común con Ondi Escaneo web): 18 dibujos SVG hechos en código
+  (96 × 72, el más pesado, el switch con sus 16 bocas, 5,3 KB): router, switch, cámara bullet, domo, torreta y PTZ, grabador, access point, celular, tablet,
+  compu de escritorio (monitor y gabinete), notebook, Mac, impresora, NAS, IoT, televisor o Chromecast y «equipo». Materiales:
+  plástico (blanco de día, grafito de noche, como el ícono), aluminio, plástico oscuro, vidrio de lente con su reflejo y
+  pantallas con fondo y reflejo. Solo degradados (sin filtros): 1000 dibujos no pesan. Las lucecitas de estado toman el color
+  de la revisión (`figura(e, tipo, sem)`: v, a, r). Los colores de los materiales son variables de CSS (`--ovc1`…): de día y de
+  noche, y al cambiar el tema se rearman los degradados (Chromium no los repintaba solo).
+  - Formas nuevas (`formaV(e)`): **notebook** (por el modelo o el nombre: MacBook, ThinkPad, Latitude…, o «NB-»), **Mac** (el
+    identificador de Bonjour: iMac, Mac mini, Mac14,2…) y **televisor o Chromecast** (Bonjour `_googlecast`, `_airplay`,
+    `_androidtvremote2` o el nombre). Lo que dice «Qué es» en la lista, el CSV y el informe no cambia. Arreglo: las Hikvision
+    `DS-2CD2T…` (la T es bullet) se dibujaban como domo.
+  - **Los íconos chicos de la lista** (24 px): la ficha del color del tipo con relieve (degradado, brillo arriba, sombra) y la
+    silueta con su sombrita (dos `<use>`, sin filtros); los huecos en el color del tipo más oscuro, como hundidos.
+- **La ventana** (`src/ui/`): arriba a la izquierda el radar grafito (`src/ui/icono.svg` = `ondi/scanner/icono.svg`; antes era el
+  de Ondi). Lo que es de Ondi («Mandar a Ondi», el aviso de abajo) lleva el ícono azul de Ondi (`src/ui/ondi.svg` =
+  `servidor/iconos/ondi-3d.svg`). Las letras de Ondi: Oxanium en títulos, Barlow en el texto, IBM Plex Mono en IP y MAC (salen de
+  `letras/`, que el armado mete en el programa: `herr-beta/escaneo/archivos.txt`). La pantalla vacía: el radar 3D con el barrido
+  que gira (quieto con «reducir movimiento»). Las luces de la revisión como LED de boca RJ45, con brillo y halo.
+- **Dos versiones del estilo para comparar** (`html[data-estilo]`, al final de `estilo.css`), en **Apariencia** (botón del círculo
+  a medias, arriba a la derecha, al lado del de cerrar):
+  - **A «Estudio»** (la de entrada): superficies mate con relieve suave, botones como teclas (se hunden al tocarlos, los filtros
+    elegidos quedan hundidos), campos hundidos, el botón azul con brillo, y los equipos de la ficha y de Íconos sobre un fondo de
+    estudio de fotos.
+  - **B «Vidrio»**: fondo de color (los azules, aqua y violeta de Ondi) y vidrio translúcido como macOS 26 en la barra de arriba,
+    la de escanear, los filtros, la revisión, las fichas de Íconos, la ficha del equipo y los paneles; la lista queda sólida para
+    leer bien (no todo de vidrio).
+  - El mismo panel tiene el **modo noche** (el interruptor común de las apps, `tema.js`) y «Automático» (como la compu). Queda en
+  esta compu (`localStorage`: `ondi.scanner.estilo`, `ondi.scanner.tema`) y se pone antes de pintar (sin parpadeo). En la prueba
+  dice «Versión de prueba: probá los dos estilos y decinos cuál queda.». Cuando Christian elija, la otra se puede sacar o dejar
+  como opción. El menú de idiomas (idiomas.js) de noche ahora también va oscuro.
+- Textos nuevos en los 16 idiomas (Apariencia, Estudio, Vidrio, Modo noche, Automático, Notebook, Mac, Televisor o Chromecast…).
+- Pruebas: `servidor/pruebas/scanner/diseno.js` (nueva): los 18 dibujos distintos y livianos, Apariencia (estilo y tema, que
+  quedan), 1068 equipos en menos de 400 ms, y las capturas de A y B en 1440/1024/768/390, claro y oscuro, con la red grande y una
+  revisión de obra inventada, ficha, Íconos, Red y la pantalla vacía. Más las de siempre (`go test`, `lista.js`, `funciones.js`,
+  `celular.js`, `moviles.js` con 360 px, `revision.js`, `redes.js`, `revisar-web.js`, herr-beta escaneo y el motor).
 
 ## 1.7.3 (prueba, 20/12)
 - Ícono propio del programa: `ondi/scanner/icono.svg`, el radar en grafito con volumen (estilo de los íconos de Apple), elegido por Christian («vamos con la B»). Antes el programa usaba `ondi/icono.svg`, el de la app Ondi, y en el Dock se confundían. Lo usan `armar/armar.sh` (puerta scanner) y `armar/kit-mac.sh`. Ondi sigue azul.
@@ -192,6 +233,8 @@ configuración sería la versión Pro (anotada abajo, no hacerla). Código: `src
 
 - `cd ondi/scanner/src && go test .` (SNMP, red falsa, cofre, LLDP/CDP, idiomas, diccionarios, `netsh`, ping real a 127.0.0.1
   —en los runners de Mac, Windows y Linux—, las redes de la compu).
+- `node servidor/pruebas/scanner/diseno.js` — 1.8: los dos estilos (Estudio y Vidrio), el tema y los equipos con volumen, con capturas
+  (usa el 47800: si está ocupado, `unshare -n sh -c 'ip link set lo up; node …'`).
 - `node servidor/pruebas/scanner/moviles.js` — 1.7.2: celulares y tablets con una red falsa de verdad (netns, puente,
   `iphone-falso.py`); necesita Linux, root, iproute2, iptables y ping.
 - `node servidor/pruebas/scanner/revision.js` — 1.7: la obra falsa (`camaras-falsas.py --obra`, `dhcp-falso.py` y

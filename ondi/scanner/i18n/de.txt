@@ -511,3 +511,16 @@ bcsahv|Ports mit geringerer Geschwindigkeit, im Halbduplex oder mit Fehlern: {s}
 bk00xf|Antwortet
 clthzx|Handy oder Tablet
 dqq2s5|Tablet
+877tia|Dunkelmodus
+b2553j|Automatisch
+6s7ty8|Wie der Computer
+b69skc|Notebook
+h8nmr3|Mac
+56s38x|Fernseher oder Chromecast
+44za60|Erscheinungsbild
+1m59ul|Stil
+60xxq6|Studio
+dq8n2s|Matt, mit sanftem Relief
+deme2f|Glas
+5ws2v4|Durchscheinend: der Hintergrund ist sichtbar
+71t5zr|Testversion: Probieren Sie beide Stile aus und sagen Sie uns, welcher bleibt.

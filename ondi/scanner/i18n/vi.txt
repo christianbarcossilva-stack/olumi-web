@@ -511,3 +511,16 @@ bcsahv|Các cổng có tốc độ thấp, bán song công hoặc có lỗi: {s}
 bk00xf|Phản hồi
 clthzx|Điện thoại hoặc máy tính bảng
 dqq2s5|Máy tính bảng
+877tia|Chế độ tối
+b2553j|Tự động
+6s7ty8|Theo máy tính
+b69skc|Máy tính xách tay
+h8nmr3|Mac
+56s38x|TV hoặc Chromecast
+44za60|Giao diện
+1m59ul|Kiểu
+60xxq6|Studio
+dq8n2s|Mờ, nổi khối nhẹ
+deme2f|Kính
+5ws2v4|Trong mờ: nhìn thấy nền phía sau
+71t5zr|Bản thử nghiệm: hãy thử cả hai kiểu và cho chúng tôi biết giữ kiểu nào.

@@ -511,3 +511,16 @@ bcsahv|Port dengan kecepatan lebih rendah, half-duplex, atau ada galat: {s}.
 bk00xf|Merespons
 clthzx|Ponsel atau tablet
 dqq2s5|Tablet
+877tia|Mode gelap
+b2553j|Otomatis
+6s7ty8|Sesuai komputer
+b69skc|Laptop
+h8nmr3|Mac
+56s38x|TV atau Chromecast
+44za60|Tampilan
+1m59ul|Gaya
+60xxq6|Studio
+dq8n2s|Doff, dengan relief lembut
+deme2f|Kaca
+5ws2v4|Tembus pandang: latar belakang terlihat
+71t5zr|Versi uji coba: coba kedua gaya dan beri tahu kami mana yang dipakai.
