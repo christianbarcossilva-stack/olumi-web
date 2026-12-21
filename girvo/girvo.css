@@ -241,9 +241,11 @@ a.btn{text-decoration:none;color:inherit}a.btn.pri{color:var(--on-acc)}a.titulo{
 #fcuerpo{flex:1;min-height:0;overflow:auto}
 .fmain{display:grid;grid-template-columns:minmax(0,1fr) 400px;height:100%;min-height:440px}
 .lienzo-w{position:relative;min-width:0;min-height:0;display:flex;flex-direction:column}
-.lienzo{flex:1;min-height:0;overflow:auto;padding-top:46px;background-color:var(--bg2);background-image:radial-gradient(var(--dot) 1.2px,transparent 1.2px);background-size:20px 20px;touch-action:pan-x pan-y;cursor:default;scrollbar-width:thin}
-.lienzo.pan{cursor:grabbing}
-.escena{position:relative;transform-origin:0 0}
+.lienzo{flex:1;min-height:0;overflow:hidden;padding-top:46px;background-color:var(--bg2);background-image:radial-gradient(var(--dot) 1.2px,transparent 1.2px);background-size:20px 20px;touch-action:none;overscroll-behavior:contain;cursor:default}
+.lienzo.mano{cursor:grab}.lienzo.mano *{cursor:grab!important}
+.lienzo.pan,.lienzo.pan *{cursor:grabbing!important}
+.escena{position:relative;transform-origin:0 0;will-change:transform}
+.escena.suave{transition:transform .26s cubic-bezier(.3,.7,.3,1)}
 .escena svg.cables{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .cables path{fill:none;stroke-linecap:round}
 .cables path.c{stroke:var(--wire);stroke-width:2}

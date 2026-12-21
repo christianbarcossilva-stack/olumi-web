@@ -470,7 +470,8 @@ const Nuevo = (() => {
       if (MP.movio && ev.target.closest('#mp-w')) { ev.preventDefault(); ev.stopPropagation(); MP.movio = false; }
     }, true);
     document.addEventListener('change', ev => { if (ev.target.id === 'mp-emp') { MP.emp = ev.target.value; MP.sl = MP.st = 0; dibujar(); } });
-    document.addEventListener('wheel', ev => { if (S.vista !== 'mapa' || S.f || !(ev.ctrlKey || ev.metaKey) || !ev.target.closest?.('#mp-w')) return; ev.preventDefault(); zoomMapa(MP.z * (ev.deltaY < 0 ? 1.1 : 0.9), ev.clientX, ev.clientY); }, { passive: false });
+    document.addEventListener('wheel', ev => { if (S.vista !== 'mapa' || S.f || !(ev.ctrlKey || ev.metaKey) || !ev.target.closest?.('#mp-w')) return; ev.preventDefault(); zoomMapa(MP.z * Math.exp(-Math.max(-25, Math.min(25, ev.deltaY * (ev.deltaMode ? 16 : 1))) * 0.012), ev.clientX, ev.clientY); }, { passive: false });   // pellizco del trackpad: parejo, no a saltos
+    let mz0 = 1; for (const g of ['gesturestart', 'gesturechange']) document.addEventListener(g, ev => { if (S.vista !== 'mapa' || S.f || !ev.target.closest?.('#mp-w')) return; ev.preventDefault(); if (g === 'gesturestart') mz0 = MP.z; else zoomMapa(mz0 * ev.scale, ev.clientX, ev.clientY); });   // Safari
     document.addEventListener('scroll', ev => { if (ev.target?.id === 'mp-w') { MP.sl = ev.target.scrollLeft; MP.st = ev.target.scrollTop; } }, true);
     let pan = null;
     document.addEventListener('pointerdown', ev => { if (S.vista !== 'mapa' || S.f || ev.button !== 0 || ev.pointerType === 'touch') return; const w = ev.target.closest?.('#mp-w'); if (!w || ev.target.closest('select,button,input')) return;

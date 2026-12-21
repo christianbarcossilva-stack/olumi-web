@@ -116,7 +116,7 @@ async function cargarFlujo(callado) {
   const mismo = S.def && S.f?.id === data.id;
   if (mismo && data.version !== S.f.version && !igual(data.definicion, S.pub)) { toast(hayCambios() ? 'Alguien publicó otra versión mientras editabas: al publicar te va a avisar.' : 'Se publicó una versión nueva: se actualizó el dibujo.'); if (!hayCambios()) S.def = structuredClone(data.definicion); }
   S.pub = structuredClone(data.definicion || { nodos: [], enlaces: [] });
-  if (!mismo) { S.cmp = null; S.def = structuredClone(data.borrador?.nodos ? data.borrador : S.pub); S.sinCorrida = false; S.reales = null; S.llaves = null; S.multi = new Set(); S.selNota = S.selEnlace = null; S.hist = [JSON.stringify(S.def)]; S.hi = 0; S.itab = 'ajustes'; S.pend = false; S.borradorEn = data.borrador_en; }
+  if (!mismo) { S.cmp = null; S.zoom = 0; S.def = structuredClone(data.borrador?.nodos ? data.borrador : S.pub); S.sinCorrida = false; S.reales = null; S.llaves = null; S.multi = new Set(); S.selNota = S.selEnlace = null; S.hist = [JSON.stringify(S.def)]; S.hi = 0; S.itab = 'ajustes'; S.pend = false; S.borradorEn = data.borrador_en; }
   S.f = data;
   const cs = corridas(data.pasos);
   if (S.siguiendo) S.corrida = cs.some(c => c.id === S.siguiendo.id) ? S.siguiendo.id : null;
@@ -130,7 +130,7 @@ function dibujarFlujo() {
   $('#app').innerHTML = `<div class="fhead" id="fhead"></div><div id="fcuerpo"></div>`;
   pintarCabeza(); pintarCuerpo();
 }
-function refrescarFlujo() { if (arr || union || pan || caja || asa) return; pintarCabeza(); if (S.tab === 'dibujo') { pintarLienzo(); pintarCorrida(); if (!document.activeElement?.closest('.insp')) pintarInsp(); } else if (!S.cmp && !document.querySelector('.menu-pop')) pintarCuerpo(); }
+function refrescarFlujo() { if (arr || union || pan || caja || asa || dedos.size) return; pintarCabeza(); if (S.tab === 'dibujo') { pintarLienzo(); pintarCorrida(); if (!document.activeElement?.closest('.insp')) pintarInsp(); } else if (!S.cmp && !document.querySelector('.menu-pop')) pintarCuerpo(); }
 
 function pintarCabeza() {
   const f = S.f, c = hayCambios(), box = $('#fhead'); if (!box) return;
@@ -158,10 +158,15 @@ function pintarCuerpo() {
         <div class="mini-mapa" id="mini" title="Mapa del dibujo: tocá para ir"></div>
         <div class="corr" id="corr"></div></div>
       <aside class="insp" id="insp" aria-label="Ajustes del paso"></aside></div>`;
-    if (!S.zoom) S.zoom = ajustarZoom();
-    pintarLienzo(); pintarCorrida(); pintarInsp();
-    $('#lienzo').addEventListener('scroll', pintarMini, { passive: true });
-    $('#lienzo').addEventListener('wheel', ev => { if (!ev.ctrlKey && !ev.metaKey) return; ev.preventDefault(); zoomEn(S.zoom * (ev.deltaY < 0 ? 1.1 : 0.9), ev.clientX, ev.clientY); }, { passive: false });
+    if (S.zoom) pintarLienzo(); else encuadrar(); pintarCorrida(); pintarInsp();
+    // Rueda y trackpad, como en n8n: dos dedos mueven el dibujo; pellizcar (o Ctrl/⌘ + rueda) acerca y aleja donde está el puntero.
+    const li = $('#lienzo'); let z0 = 1;
+    li.addEventListener('wheel', ev => { ev.preventDefault(); const u = ev.deltaMode ? 16 : 1, dx = ev.deltaX * u, dy = ev.deltaY * u;
+      if (ev.ctrlKey || ev.metaKey) zoomEn(S.zoom * Math.exp(-Math.max(-25, Math.min(25, dy)) * 0.012), ev.clientX, ev.clientY);
+      else ev.shiftKey && !dx ? vista(S.vx - dy, S.vy) : vista(S.vx - dx, S.vy - dy); }, { passive: false });
+    li.addEventListener('scroll', () => { if (li.scrollLeft || li.scrollTop) { const x = li.scrollLeft, y = li.scrollTop; li.scrollLeft = li.scrollTop = 0; vista(S.vx - x, S.vy - y); } });   // el foco del teclado desplaza la caja: se pasa a la vista
+    li.addEventListener('gesturestart', ev => { ev.preventDefault(); z0 = S.zoom; });                       // Safari avisa el pellizco aparte
+    li.addEventListener('gesturechange', ev => { ev.preventDefault(); zoomEn(z0 * ev.scale, ev.clientX, ev.clientY); });
   } else if (S.tab === 'corridas') {
     const cs = corridas(S.f.pasos);
     box.innerHTML = `<div class="tabla log">${cs.length ? cs.map(c => filaCorrida(c, false, S.def)).join('') : '<div class="empty">Todavía no pasó ningún mensaje por este flujo. Probalo con «Probar».</div>'}</div>
@@ -180,9 +185,7 @@ function pintarLienzo() {
   const c = corridaSel(), ult = {}; c?.pasos.forEach(p => (ult[p.nodo] = p));
   const notas = def.notas || [];
   const w = Math.max(0, ...def.nodos.map(n => n.x), ...notas.map(n => n.x + n.w - W), ...grupos().map(g => { const m = marco(g); return m ? m.x + m.w - W : 0; })) + W + P * 2 + 360, h = Math.max(0, ...def.nodos.map(n => n.y + alto(n)), ...notas.map(n => n.y + n.h)) + P * 2 + 240;
-  esc_.style.width = w + 'px'; esc_.style.height = h + 'px'; esc_.style.transform = `scale(${S.zoom})`;
-  esc_.style.marginRight = (w * S.zoom - w) + 'px'; esc_.style.marginBottom = (h * S.zoom - h) + 'px';
-  const pct = $('#b-pct'); if (pct) pct.textContent = Math.round(S.zoom * 100) + '%';
+  esc_.style.width = w + 'px'; esc_.style.height = h + 'px'; aplicarVista();
   if ($('#b-des')) { $('#b-des').disabled = S.hi <= 0; $('#b-reh').disabled = S.hi >= S.hist.length - 1; }
   const gs = grupos(), M = new Map(gs.map(g => [g.id, marco(g)]));
   esc_.innerHTML = gs.filter(g => !g.plegado && M.get(g.id)).map(g => { const m = M.get(g.id);
@@ -239,7 +242,7 @@ function pintarMini() {
   const ns = S.def.nodos, x0 = 0, y0 = 0, x1 = Math.max(...ns.map(n => n.x + W)) + P * 2, y1 = Math.max(...ns.map(n => n.y + alto(n))) + P * 2;
   const w = Math.max(x1 - x0, li.clientWidth / S.zoom), h = Math.max(y1 - y0, li.clientHeight / S.zoom);
   box.innerHTML = `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet">${ns.filter(n => !oculto(n)).map(n => `<rect class="n" x="${n.x + P}" y="${n.y + P}" width="${W}" height="${alto(n)}" rx="18" style="--g:${colorDe(n.bloque)}"/>`).join('')}${grupos().filter(g => g.plegado).map(g => { const m = marco(g); return m ? `<rect class="n" x="${m.x + P}" y="${m.y + P}" width="${W}" height="${GH}" rx="18" style="--g:${esc(g.color)}"/>` : ''; }).join('')}
-    <rect class="v" x="${li.scrollLeft / S.zoom}" y="${li.scrollTop / S.zoom}" width="${li.clientWidth / S.zoom}" height="${li.clientHeight / S.zoom}" rx="14"/></svg>`;
+    <rect class="v" x="${-S.vx / S.zoom}" y="${-S.vy / S.zoom}" width="${li.clientWidth / S.zoom}" height="${li.clientHeight / S.zoom}" rx="14"/></svg>`;
   box.dataset.w = w; box.dataset.h = h;
 }
 function ajustarZoom() {
@@ -248,10 +251,39 @@ function ajustarZoom() {
   const z = Math.min(1, (l.clientWidth - 8) / w, (l.clientHeight - 54) / h < 0.55 ? 1 : (l.clientHeight - 54) / h);
   return Math.max(l.clientWidth < 700 ? 0.72 : 0.45, z);                // en el teléfono no se achica tanto: se recorre con el dedo
 }
+// La vista del dibujo: cuánto está corrido (S.vx, S.vy, en pixeles de pantalla) y el zoom. Se mueve libre, como en n8n,
+// pero siempre queda un pedazo del dibujo a la vista. El punteado del fondo acompaña.
+function aplicarVista() {
+  const l = $('#lienzo'), e = $('#escena'); if (!l || !e) return; S.zoom ||= 1; S.vx ||= 0; S.vy ||= 0;
+  e.style.transform = `translate(${S.vx}px,${S.vy}px) scale(${S.zoom})`;
+  const g = 20 * S.zoom * (S.zoom < 0.6 ? 2 : 1); l.style.backgroundSize = `${g}px ${g}px`; l.style.backgroundPosition = `${S.vx}px ${S.vy + 46}px`;
+  const pct = $('#b-pct'); if (pct) pct.textContent = Math.round(S.zoom * 100) + '%';
+  cancelAnimationFrame(aplicarVista.r); aplicarVista.r = requestAnimationFrame(pintarMini);
+}
+function vista(x, y, suave) {
+  const l = $('#lienzo'), e = $('#escena'); if (!l || !e) return; const m = 120;
+  S.vx = Math.max(m - e.offsetWidth * S.zoom, Math.min(l.clientWidth - m, x)); S.vy = Math.max(m - e.offsetHeight * S.zoom, Math.min(l.clientHeight - m, y));
+  if (suave && !matchMedia('(prefers-reduced-motion:reduce)').matches) { e.classList.add('suave'); clearTimeout(vista.t); vista.t = setTimeout(() => e.classList.remove('suave'), 280); }
+  aplicarVista();
+}
 function zoomEn(z, cx, cy) {
-  const l = $('#lienzo'), r = l.getBoundingClientRect(), antes = S.zoom; z = Math.max(0.3, Math.min(1.6, z));
-  const px = (cx ?? r.left + r.width / 2) - r.left, py = (cy ?? r.top + r.height / 2) - r.top, ex = (l.scrollLeft + px) / antes, ey = (l.scrollTop + py) / antes;
-  S.zoom = z; pintarLienzo(); l.scrollLeft = ex * z - px; l.scrollTop = ey * z - py;
+  const l = $('#lienzo'), r = l.getBoundingClientRect(), antes = S.zoom; z = Math.max(0.2, Math.min(2, z));
+  const px = (cx ?? r.left + r.width / 2) - r.left, py = (cy ?? r.top + r.height / 2) - r.top - 46;          // el punto bajo el puntero queda donde está
+  S.zoom = z; vista(px - (px - S.vx) / antes * z, py - (py - S.vy) / antes * z);
+  // El dibujo entero se repinta al soltar: con un dedo apoyado no, porque el navegador le sigue mandando los movimientos al elemento que tocó.
+  clearTimeout(zoomEn.t); zoomEn.t = setTimeout(function f() { if (dedos.size || pan) zoomEn.t = setTimeout(f, 160); else pintarLienzo(); }, 160);
+}
+// «Ver todo»: el zoom que entra en pantalla y el dibujo centrado si sobra lugar.
+function encuadrar(suave) {
+  const l = $('#lienzo'); if (!l) return; S.zoom = ajustarZoom();
+  const ns = S.def.nodos, w = ns.length ? (Math.max(...ns.map(n => n.x)) + W + P * 2) * S.zoom : 0, h = ns.length ? (Math.max(...ns.map(n => n.y + alto(n))) + P * 2) * S.zoom : 0;
+  pintarLienzo(); vista(Math.max(0, (l.clientWidth - w) / 2), Math.max(0, Math.min(60, (l.clientHeight - 46 - h) / 2)), suave);
+}
+// Deja un paso a la vista (al sumarlo o al saltar a él).
+function verNodo(id) {
+  const n = S.def.nodos.find(x => x.id === id), l = $('#lienzo'); if (!n || !l) return;
+  const x = (n.x + P) * S.zoom + S.vx, y = (n.y + P) * S.zoom + S.vy + 46, w = W * S.zoom, h = alto(n) * S.zoom, m = 40;
+  if (x < m || y < m + 46 || x + w > l.clientWidth - m || y + h > l.clientHeight - m) vista(S.vx + (x < m ? m - x : x + w > l.clientWidth - m ? l.clientWidth - m - x - w : 0), S.vy + (y < m + 46 ? m + 46 - y : y + h > l.clientHeight - m ? l.clientHeight - m - y - h : 0), true);
 }
 
 function pintarCorrida() {
@@ -298,7 +330,7 @@ function pintarInsp() {
     box.innerHTML = `<div class="vacia">${icon('dibujo')}<p style="margin:0"><b style="color:var(--fg)">Tocá un paso para ver qué hace y cambiarlo.</b></p>
       <p class="note">Lo que cambies queda en un borrador que se guarda solo. Lo que está funcionando no cambia hasta que toques <b>Publicar</b>.</p>
       <dl class="atajos"><dt><kbd>Tab</kbd></dt><dd>Sumar un paso</dd><dt><kbd>${k}</kbd> <kbd>Z</kbd></dt><dd>Deshacer</dd><dt><kbd>${k}</kbd> <kbd>C</kbd> <kbd>V</kbd></dt><dd>Copiar y pegar pasos</dd><dt><kbd>${k}</kbd> <kbd>D</kbd></dt><dd>Duplicar</dd>
-        <dt><kbd>Mayús</kbd> + clic</dt><dd>Elegir varios</dd><dt><kbd>Supr</kbd></dt><dd>Quitar lo elegido</dd>${NUE() ? `<dt><kbd>P</kbd></dt><dd>Fijar los datos del paso</dd><dt><kbd>${k}</kbd> <kbd>G</kbd></dt><dd>Agrupar lo elegido</dd><dt><kbd>Mayús</kbd> <kbd>S</kbd></dt><dd>Poner una nota</dd><dt><kbd>1</kbd> <kbd>0</kbd></dt><dd>Ver todo · tamaño real</dd>` : ''}<dt><kbd>${k}</kbd> + rueda</dt><dd>Acercar y alejar</dd><dt><kbd>${k}</kbd> <kbd>K</kbd></dt><dd>Buscar en todo Girvo</dd></dl></div>`; return; }
+        <dt><kbd>Mayús</kbd> + clic</dt><dd>Elegir varios</dd><dt><kbd>Supr</kbd></dt><dd>Quitar lo elegido</dd>${NUE() ? `<dt><kbd>P</kbd></dt><dd>Fijar los datos del paso</dd><dt><kbd>${k}</kbd> <kbd>G</kbd></dt><dd>Agrupar lo elegido</dd><dt><kbd>Mayús</kbd> <kbd>S</kbd></dt><dd>Poner una nota</dd>` : ''}<dt>Dos dedos · <kbd>Espacio</kbd> + arrastrar</dt><dd>Mover el dibujo</dd><dt>Pellizcar · <kbd>${k}</kbd> + rueda</dt><dd>Acercar y alejar</dd><dt><kbd>1</kbd> <kbd>0</kbd></dt><dd>Ver todo · tamaño real</dd><dt><kbd>${k}</kbd> <kbd>K</kbd></dt><dd>Buscar en todo Girvo</dd></dl></div>`; return; }
   const b = bloque(n.bloque), a = ajustesDe(n), c = corridaSel(), p = c?.pasos.filter(x => x.nodo === n.id).at(-1), esDisparo = b.categoria === 'cuando';
   const tabs = [['ajustes', 'Ajustes'], !esDisparo && ['falla', 'Si falla'], ['datos', 'Última vez']].filter(Boolean);
   if (!tabs.some(t => t[0] === S.itab)) S.itab = 'ajustes';
@@ -449,11 +481,11 @@ function sumarPaso(k) {
     if (src) { const sal = d.salida || salidasDe(src).find(s => !S.def.enlaces.some(e => e.de === src.id && (e.salida || 'sigue') === s)); x = src.x + 300; y = Math.round((puertoY(src, sal || 'sigue') - P - 36) / 20) * 20;
       while (ocupado(x, y)) y += 120;
       if (sal && b.categoria !== 'cuando') S.def.enlaces.push({ de: src.id, a: id, ...(sal !== 'sigue' ? { salida: sal } : {}) }); }
-    else { x = Math.max(0, Math.round(((li?.scrollLeft || 0) + (li?.clientWidth || 600) / 2) / S.zoom / 20) * 20 - P - 100); y = Math.max(0, Math.round(((li?.scrollTop || 0) + (li?.clientHeight || 400) / 2) / S.zoom / 20) * 20 - P - 40); while (ocupado(x, y)) y += 120; }
+    else { x = Math.max(0, Math.round(((li?.clientWidth || 600) / 2 - (S.vx || 0)) / S.zoom / 20) * 20 - P - 100); y = Math.max(0, Math.round(((li?.clientHeight || 400) / 2 - (S.vy || 0)) / S.zoom / 20) * 20 - P - 40); while (ocupado(x, y)) y += 120; }
     S.def.nodos.push({ id, bloque: k, nombre: b.titulo, x: Math.max(0, x), y: Math.max(0, y), ajustes: {} });
   }
   S.enMedio = null; S.desde = null; S.sel = id; S.multi = new Set(); S.selEnlace = S.selNota = null; S.itab = 'ajustes'; cambios(); pintarInsp();
-  $(`[data-nodo="${id}"]`)?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+  verNodo(id);
 }
 function unir(de, a, salida) {
   if (!de || !a || de === a) return;
@@ -497,12 +529,12 @@ function ordenar() {
   for (const r of raices) poner_(r.id, 0);
   for (const n of def.nodos) if (!puesto.has(n.id)) poner_(n.id, 0);
   for (const n of def.nodos) Object.assign(n, puesto.get(n.id));
-  cambios(); S.zoom = ajustarZoom(); pintarLienzo(); toast('Dibujo ordenado. Si no te gusta, deshacer lo vuelve como estaba.');
+  cambios(); encuadrar(true); toast('Dibujo ordenado. Si no te gusta, deshacer lo vuelve como estaba.');
 }
 function notaNueva() {
   const li = $('#lienzo'), id = 'nota-' + Math.random().toString(36).slice(2, 6);
   if ((S.def.notas || []).length >= 40) return toast('Hasta 40 notas por dibujo');
-  S.def.notas = [...(S.def.notas || []), { id, x: Math.max(0, Math.round((li.scrollLeft + 60) / S.zoom / 20) * 20), y: Math.max(0, Math.round((li.scrollTop + li.clientHeight - 260) / S.zoom / 20) * 20), w: 240, h: 120, texto: '', color: COLORES[0] }];
+  S.def.notas = [...(S.def.notas || []), { id, x: Math.max(0, Math.round((60 - S.vx) / S.zoom / 20) * 20), y: Math.max(0, Math.round((li.clientHeight - 260 - S.vy) / S.zoom / 20) * 20), w: 240, h: 120, texto: '', color: COLORES[0] }];
   S.selNota = id; S.sel = null; S.multi = new Set(); S.selEnlace = null; cambios(); pintarInsp(); setTimeout(() => $('[data-nota-texto]')?.focus(), 50);
 }
 
@@ -717,10 +749,17 @@ function ajustesFlujo() {
 }
 
 // ── Mouse, dedo y teclado sobre el dibujo ──
-let arr = null, union = null, pan = null, caja = null, asa = null, arrastre = 0;
+let arr = null, union = null, pan = null, caja = null, asa = null, arrastre = 0, espacio = false, pellizco = null, envion = 0;
+const dedos = new Map();                                     // los dedos apoyados en el dibujo (pantalla táctil)
+const panDesde = ev => ({ x: ev.clientX, y: ev.clientY, vx: S.vx, vy: S.vy, movio: false, id: ev.pointerId, t: ev.pointerType === 'touch', h: [] });
 const enEscena = ev => { const e = $('#escena').getBoundingClientRect(); return [(ev.clientX - e.left) / S.zoom, (ev.clientY - e.top) / S.zoom]; };
 document.addEventListener('pointerdown', ev => {
   if (!S.f || S.tab !== 'dibujo' || !ev.target.closest?.('#lienzo')) return;
+  envion = 0;
+  if (ev.pointerType === 'touch') { if (ev.isPrimary) dedos.clear(); dedos.set(ev.pointerId, [ev.clientX, ev.clientY]);
+    if (dedos.size === 2) { const [a, b] = [...dedos.values()]; arr = union = pan = caja = null; $('#union')?.remove();        // dos dedos: pellizcar y correr
+      pellizco = { d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, z: S.zoom, mx: (a[0] + b[0]) / 2, my: (a[1] + b[1]) / 2 }; return ev.preventDefault(); } }
+  if (ev.button === 1 || (espacio && ev.button === 0)) { pan = panDesde(ev); return ev.preventDefault(); }                       // botón del medio o Espacio: mover el dibujo desde donde sea
   const pu = ev.target.closest('.puerto');
   if (pu && ev.button === 0) { const [de, salida] = pu.dataset.puerto.split('|'), r = pu.getBoundingClientRect();
     union = { de, salida, x0: r.left + r.width / 2, y0: r.top + r.height / 2, cx: ev.clientX, cy: ev.clientY, id: ev.pointerId, movio: false, libre: pu.classList.contains('libre') }; ev.preventDefault(); ev.stopPropagation(); return; }
@@ -731,16 +770,19 @@ document.addEventListener('pointerdown', ev => {
     const ms = S.def.nodos.filter(n => g.nodos.includes(n.id)); arr = { el: ga, grupo: ms, pos: ms.map(m => [m.x, m.y]), x0: ev.clientX, y0: ev.clientY, movio: false, id: ev.pointerId, marco: true }; return; }
   const el = ev.target.closest('.nodo,.nota');
   if (el?.dataset.grupoCard) return;
-  if (el) { if (ev.button > 0 || (ev.pointerType === 'touch' && !S.mover)) return;
+  if (el && ev.pointerType === 'touch' && !S.mover) return void (pan = panDesde(ev));
+  if (el) { if (ev.button > 0) return;
     const nota = el.dataset.nota && S.def.notas.find(x => x.id === el.dataset.nota), n = el.dataset.nodo && S.def.nodos.find(x => x.id === el.dataset.nodo);
     const grupo = n && S.multi.has(n.id) ? S.def.nodos.filter(x => S.multi.has(x.id)) : [n || nota];
     arr = { el, grupo, pos: grupo.map(g => [g.x, g.y]), x0: ev.clientX, y0: ev.clientY, movio: false, id: ev.pointerId }; return; }
-  if (ev.target.closest('.toque') || ev.pointerType === 'touch' || ev.button !== 0) return;
-  const li = $('#lienzo');
+  if (ev.target.closest('.toque') || ev.button !== 0) return;
   if (ev.shiftKey) { const [x, y] = enEscena(ev); caja = { x, y, id: ev.pointerId }; ev.preventDefault(); }
-  else pan = { x: ev.clientX, y: ev.clientY, sl: li.scrollLeft, st: li.scrollTop, movio: false, id: ev.pointerId };
+  else pan = panDesde(ev);
 });
 document.addEventListener('pointermove', ev => {
+  if (dedos.has(ev.pointerId)) dedos.set(ev.pointerId, [ev.clientX, ev.clientY]);
+  if (pellizco && dedos.size === 2) { const [a, b] = [...dedos.values()], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+    S.vx += mx - pellizco.mx; S.vy += my - pellizco.my; pellizco.mx = mx; pellizco.my = my; return zoomEn(pellizco.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / pellizco.d, mx, my); }
   if (union && ev.pointerId === union.id) {
     if (!union.movio && Math.hypot(ev.clientX - union.cx, ev.clientY - union.cy) < 6) return; union.movio = true;
     const e = $('#escena').getBoundingClientRect(), x1 = (union.x0 - e.left) / S.zoom, y1 = (union.y0 - e.top) / S.zoom, [x2, y2] = enEscena(ev), k = Math.max(30, Math.abs(x2 - x1) / 2);
@@ -751,7 +793,8 @@ document.addEventListener('pointermove', ev => {
     const el = $(`[data-nota="${asa.n.id}"]`); el.style.width = asa.n.w + 'px'; el.style.height = asa.n.h + 'px'; asa.movio = true; return; }
   if (caja && ev.pointerId === caja.id) { const [x, y] = enEscena(ev); let r = $('#caja'); if (!r) { $('#cables').insertAdjacentHTML('beforeend', '<rect id="caja" class="caja" rx="8"/>'); r = $('#caja'); }
     Object.entries({ x: Math.min(x, caja.x), y: Math.min(y, caja.y), width: Math.abs(x - caja.x), height: Math.abs(y - caja.y) }).forEach(([k, v]) => r.setAttribute(k, v)); caja.x2 = x; caja.y2 = y; return; }
-  if (pan && ev.pointerId === pan.id) { const dx = ev.clientX - pan.x, dy = ev.clientY - pan.y; if (!pan.movio && Math.hypot(dx, dy) < 5) return; pan.movio = true; const li = $('#lienzo'); li.classList.add('pan'); li.scrollLeft = pan.sl - dx; li.scrollTop = pan.st - dy; return; }
+  if (pan && ev.pointerId === pan.id) { const dx = ev.clientX - pan.x, dy = ev.clientY - pan.y; if (!pan.movio && Math.hypot(dx, dy) < 5) return; pan.movio = true; $('#lienzo').classList.add('pan');
+    pan.h.push([performance.now(), ev.clientX, ev.clientY]); if (pan.h.length > 5) pan.h.shift(); return vista(pan.vx + dx, pan.vy + dy); }
   if (!arr || ev.pointerId !== arr.id) return;
   const dx = (ev.clientX - arr.x0) / S.zoom, dy = (ev.clientY - arr.y0) / S.zoom;
   if (!arr.movio && Math.hypot(dx, dy) < 6) return;
@@ -762,7 +805,11 @@ document.addEventListener('pointermove', ev => {
   if (grupos().length) { grupos().forEach(g => { const m = marco(g), el = $(`[data-grupo="${CSS.escape(g.id)}"]`); if (m && el) Object.assign(el.style, { left: m.x + P + 'px', top: m.y + P + 'px', width: (g.plegado ? W : m.w) + 'px', height: (g.plegado ? GH : m.h) + 'px' }); }); }
   pintarCables();
 });
+const sueltaDedo = ev => { if (!dedos.delete(ev.pointerId) || !pellizco) return false; pellizco = null; arrastre = Date.now();
+  const [r] = [...dedos.entries()]; pan = r ? { x: r[1][0], y: r[1][1], vx: S.vx, vy: S.vy, movio: true, id: r[0], t: true, h: [] } : null; return true; };   // el dedo que queda sigue moviendo, sin salto
+document.addEventListener('pointercancel', ev => { sueltaDedo(ev); if (pan?.id === ev.pointerId) pan = null; if (arr?.id === ev.pointerId) arr = null; });
 document.addEventListener('pointerup', ev => {
+  if (sueltaDedo(ev)) return;
   if (union && ev.pointerId === union.id) {
     const u = union, el = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('.nodo'); union = null; $('#union')?.remove(); arrastre = Date.now();
     if (!u.movio) { if (u.libre) paleta({ id: u.de, salida: u.salida }); else toast('Esa salida ya tiene cable: arrastrá desde ella para unirla con otro paso más'); return; }
@@ -773,7 +820,13 @@ document.addEventListener('pointerup', ev => {
   if (caja && ev.pointerId === caja.id) { const c = caja; caja = null; $('#caja')?.remove(); arrastre = Date.now(); if (c.x2 == null) return;
     const x1 = Math.min(c.x, c.x2) - P, x2 = Math.max(c.x, c.x2) - P, y1 = Math.min(c.y, c.y2) - P, y2 = Math.max(c.y, c.y2) - P;
     S.multi = new Set(S.def.nodos.filter(n => n.x < x2 && n.x + W > x1 && n.y < y2 && n.y + alto(n) > y1).map(n => n.id)); S.sel = S.multi.size === 1 ? [...S.multi][0] : null; S.selEnlace = S.selNota = null; pintarLienzo(); pintarInsp(); return; }
-  if (pan && ev.pointerId === pan.id) { const p = pan; pan = null; $('#lienzo')?.classList.remove('pan'); if (p.movio) arrastre = Date.now(); return; }
+  if (pan && ev.pointerId === pan.id) { const p = pan; pan = null; $('#lienzo')?.classList.remove('pan'); if (p.movio) arrastre = Date.now();
+    // Con el dedo, el dibujo sigue un poco con el envión, como cualquier pantalla que se desliza.
+    const a = p.h[0], b = p.h.at(-1), dt = a && b ? b[0] - a[0] : 0;
+    if (p.t && dt > 0 && performance.now() - b[0] < 80 && !matchMedia('(prefers-reduced-motion:reduce)').matches) { let vx = (b[1] - a[1]) / dt, vy = (b[2] - a[2]) / dt, t0 = performance.now(); const yo = envion = t0;
+      const paso = t => { if (envion !== yo || !$('#lienzo')) return; const d = Math.min(40, t - t0); t0 = t; vista(S.vx + vx * d, S.vy + vy * d); vx *= 0.94 ** (d / 16); vy *= 0.94 ** (d / 16); if (Math.hypot(vx, vy) > 0.03) requestAnimationFrame(paso); };
+      if (Math.hypot(vx, vy) > 0.25) requestAnimationFrame(paso); }
+    return; }
   if (!arr || ev.pointerId !== arr.id) return;
   const a = arr; arr = null;
   if (a.movio) { a.el.classList.remove('arrastra'); arrastre = Date.now(); cambios('mover'); pintarLienzo(); }
@@ -813,7 +866,7 @@ document.addEventListener('click', async ev => {
   if (a === 'corr-ir') { const cs = corridas(S.f.pasos), i = cs.findIndex(c => c.id === S.corrida) + Number(t.dataset.d); if (cs[i]) { S.corrida = cs[i].id; S.pulso = true; S.reales = null; pintarLienzo(); pintarCorrida(); pintarInsp(); } }
   if (a === 'corr-quitar') { S.sinCorrida = true; pintarLienzo(); pintarCorrida(); pintarInsp(); }
   if (a === 'corr-ver') { S.sinCorrida = false; S.pulso = true; pintarLienzo(); pintarCorrida(); pintarInsp(); }
-  if (a === 'zoom') { const z = Number(t.dataset.z); z ? zoomEn(S.zoom + z * 0.15) : (S.zoom = ajustarZoom(), pintarLienzo()); }
+  if (a === 'zoom') { const z = Number(t.dataset.z); z ? zoomEn(S.zoom * (z > 0 ? 1.2 : 1 / 1.2)) : encuadrar(true); }
   if (a === 'mover') { S.mover = !S.mover; $('#lienzo').classList.toggle('mover', S.mover); t.setAttribute('aria-pressed', S.mover); toast(S.mover ? 'Arrastrá los pasos con el dedo para ordenarlos' : 'Listo: el dibujo vuelve a moverse con el dedo'); }
   if (a === 'publicar') publicar();
   if (a === 'paleta') { S.enMedio = null; paleta(); }
@@ -878,6 +931,7 @@ document.addEventListener('keydown', ev => {
   if (mod && k === 's') { ev.preventDefault(); if (hayCambios() && !abierta) publicar(); return; }
   if (ev.key === 'Escape') { if (abierta) document.body.classList.remove('open'); else if (S.llaves) { S.llaves = null; pintarInsp(); } else if (S.sel || S.multi.size || S.selNota || S.selEnlace != null || S.selGrupo) { S.sel = S.selNota = S.selEnlace = S.selGrupo = null; S.multi = new Set(); pintarLienzo(); pintarInsp(); } return; }
   if (abierta || escribiendo(ev)) return;
+  if (ev.key === ' ' && S.tab === 'dibujo' && !ev.target.closest?.('.nodo,button,a,[role="button"]')) { ev.preventDefault(); espacio = true; return $('#lienzo')?.classList.add('mano'); }   // Espacio apretado: arrastrar mueve el dibujo
   if (mod && k === 'z') { ev.preventDefault(); return historia(ev.shiftKey ? 1 : -1); }
   if (mod && k === 'y') { ev.preventDefault(); return historia(1); }
   if (mod && k === 'c') { if (copiar()) ev.preventDefault(); return; }
@@ -888,8 +942,9 @@ document.addEventListener('keydown', ev => {
   if (mod) return;
   if (k === 'p' && NUE() && nodoSel()) { ev.preventDefault(); return fijar(); }
   if (NUE() && k === 's' && ev.shiftKey) { ev.preventDefault(); return notaNueva(); }
-  if (NUE() && ev.key === '1') { ev.preventDefault(); S.zoom = ajustarZoom(); return pintarLienzo(); }
-  if (NUE() && ev.key === '0') { ev.preventDefault(); return zoomEn(1); }
+  if (ev.key === '1') { ev.preventDefault(); return encuadrar(true); }
+  if (ev.key === '0') { ev.preventDefault(); return zoomEn(1); }
+  if (ev.key === '+' || ev.key === '=' || ev.key === '-') { ev.preventDefault(); return zoomEn(S.zoom * (ev.key === '-' ? 1 / 1.2 : 1.2)); }
   if ((ev.key === 'Delete' || ev.key === 'Backspace') && S.selGrupo && !S.sel) { ev.preventDefault(); S.def.grupos = (S.def.grupos || []).filter(g => g.id !== S.selGrupo); S.selGrupo = null; cambios(); return pintarInsp(); }
   if (ev.key === 'Delete' || ev.key === 'Backspace') { ev.preventDefault(); return quitar(); }
   if (ev.key === 'Tab' && (document.activeElement === document.body || ev.target.closest?.('#lienzo'))) { ev.preventDefault(); S.enMedio = null; return paleta(); }
@@ -900,7 +955,9 @@ document.addEventListener('keydown', ev => {
 addEventListener('DOMContentLoaded', () => {
   $('#archivo').addEventListener('change', ev => { const f = ev.target.files[0]; ev.target.value = ''; if (f) importar(f); });
   document.addEventListener('pointerdown', ev => { const m = ev.target.closest?.('#mini'); if (!m || !S.f) return; const li = $('#lienzo'), r = m.getBoundingClientRect(), w = Number(m.dataset.w), h = Number(m.dataset.h), s = Math.min(r.width / w, r.height / h);
-    const ox = (r.width - w * s) / 2, oy = (r.height - h * s) / 2; li.scrollTo({ left: ((ev.clientX - r.left - ox) / s) * S.zoom - li.clientWidth / 2, top: ((ev.clientY - r.top - oy) / s) * S.zoom - li.clientHeight / 2, behavior: 'smooth' }); });
+    const ox = (r.width - w * s) / 2, oy = (r.height - h * s) / 2; vista(li.clientWidth / 2 - ((ev.clientX - r.left - ox) / s) * S.zoom, li.clientHeight / 2 - ((ev.clientY - r.top - oy) / s) * S.zoom, true); });
 });
+addEventListener('keyup', ev => { if (ev.key === ' ') { espacio = false; $('#lienzo')?.classList.remove('mano'); } });
+addEventListener('blur', () => { espacio = false; dedos.clear(); pellizco = null; $('#lienzo')?.classList.remove('mano'); });
 addEventListener('beforeunload', ev => { if (S.f && S.pend) { guardarBorrador(true); ev.preventDefault(); ev.returnValue = ''; } });
 addEventListener('resize', () => { if (S.f && S.tab === 'dibujo') { pintarCables(); pintarMini(); } });
