@@ -23,11 +23,11 @@ import { THREE, crearMotor } from './nucleo.js?v=30';
 import { guias } from './guias.js?v=1';
 import { soplar } from './vegetacion.js?v=2';
 import { partes, seDesarma } from './desarmar.js?v=2';
-import { TIPOS, GRUPOS, armarPieza, centro, altoDe, matSuelo, matAgua, andenesDe, nivelesDe, rampasDe, ABERTURAS, areaSig, ACCESOS, ACC, CERRADURAS, claseAcceso, colorAcceso, AMB, cotaEn, cajones, ALTO_PLANTA, altoPlanta, nivelDe, NOM_PLANTA, postesDe, uRack, U_RACK, muebleCaja, MUEBLE_PARED, mueblesListos } from './piezas.js?v=130';
+import { TIPOS, GRUPOS, armarPieza, centro, altoDe, matSuelo, matAgua, andenesDe, nivelesDe, rampasDe, ABERTURAS, areaSig, ACCESOS, ACC, CERRADURAS, claseAcceso, colorAcceso, AMB, cotaEn, cajones, ALTO_PLANTA, altoPlanta, nivelDe, NOM_PLANTA, postesDe, uRack, U_RACK, muebleCaja, MUEBLE_PARED, mueblesListos } from './piezas.js?v=131';
 import { ve, dominio, DOMINIOS } from '../plano.js?v=3';
 import { svg } from './iconos.js?v=8';
 import { inspector } from './inspector.js?v=17';
-import { construir } from './construir.js?v=96';
+import { construir } from './construir.js?v=97';
 import { juego } from './juego.js?v=16';
 import { recorrer } from './recorrer.js?v=38';
 import { transito } from './transito.js?v=93';
@@ -117,7 +117,7 @@ export async function abrirMaqueta(o) {
     capRack: id => host && host.capRack ? host.capRack(id) : null, doc: p => docDe(p), abiertaCab: p => ABIERTAS.get('cab#' + p.id) > 0, abierta: (p, h) => ABIERTAS.get(p.id + '#' + (p.huecos || []).indexOf(h)), abiertaK: k => ABIERTAS.get(k), abiertaPorton: p => ABIERTAS.has('porton#' + p.id) ? ABIERTAS.get('porton#' + p.id) > 0 : null };
   // puertas: se ven cerradas; recorriendo, E abre o cierra la de adelante (no se guarda: al volver a entrar están cerradas).
   // Cada puerta abre hacia el lado contrario de quien la abre (ABIERTAS guarda hacia qué lado: 1 o -1). Los portones (corredizos o batientes) también.
-  const ABIERTAS = new Map(), PUERTA = { puerta: 1, doble: 1, vidrio: 1 };
+  const ABIERTAS = new Map(), PUERTA = Object.fromEntries(Object.entries(ABERTURAS).filter(([k, a]) => a.abre || ['puerta', 'doble', 'vidrio'].includes(k)).map(([k]) => [k, 1]));
   function puertaCerca(x, z, y, r = 1.9) { let mejor = null, md = r;
     for (const p of E.piezas) { if (!p.huecos || !p.huecos.length || !p.pts || (p.t !== 'pared' && p.t !== 'recinto')) continue; if (Math.abs(nivelDe(p) * ALTO_PLANTA + (p.y || 0) - y) > 1.4) continue;
       const P = p.pts, n = P.length; p.huecos.forEach((h, i) => { if (!PUERTA[h.k]) return; const a = P[h.s], b = p.t === 'recinto' ? P[(h.s + 1) % n] : P[h.s + 1]; if (!a || !b) return; const L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 0.1) return;
@@ -589,11 +589,11 @@ export async function abrirMaqueta(o) {
   const USO = (() => { try { return JSON.parse(localStorage.getItem('motor.usados')) || {}; } catch (e) { return {}; } })(); let CATO = new Map();
   const usar = k => { USO[k] = (USO[k] || 0) + 1; try { localStorage.setItem('motor.usados', JSON.stringify(USO)); } catch (e) {} };
   function ofertas() { const out = []; for (const [k, T] of Object.entries(TIPOS)) { if (T.sinOferta || (SIN[app] || []).includes(T.g)) continue; if (T.variantes) T.variantes.forEach((v, i) => out.push({ key: k + ':' + i, t: k, n: v.n, g: v.g || T.g, o: v.o, T })); else out.push({ key: k, t: k, n: T.n, g: T.g, o: {}, T }); }
-    for (const [k, a] of Object.entries(ABERTURAS)) out.push({ key: 'ab:' + k, ab: k, n: a.n, g: 'Puertas y ventanas' }); out.push({ key: 'zona', zona: true, n: 'Zona (nombra un sector)', g: 'Construcción' });
+    for (const [k, a] of Object.entries(ABERTURAS)) out.push({ key: 'ab:' + k, ab: k, n: a.n, g: 'Puertas y ventanas', mini: a.de && { tal: 1, T: TIPOS.pared, t: 'pared', key: 'ab:' + k, o: { pts: [[-a.w / 2 - 0.3, 0], [a.w / 2 + 0.3, 0]], alto: (a.y || 0) + a.h + 0.35, color: '#dfe3e5', huecos: [{ s: 0, a: 0.3, k }] } } }); out.push({ key: 'zona', zona: true, n: 'Zona (nombra un sector)', g: 'Construcción' });
     if (TIPOS.recinto) for (const [pies, L] of [[20, 6.06], [40, 12.19]]) out.push({ key: 'cont:' + pies, t: 'recinto', n: `Contenedor oficina ${pies} pies`, g: 'Construcción', T: TIPOS.recinto,
       o: { molde: 1, estilo: 'contenedor', nombre: `Contenedor oficina ${pies}'`, tipo: 'chapa', alto: 2.59, grosor: 0.06, color: '#e6eaed', piso: 'goma', pts: [[-L / 2, -1.22], [L / 2, -1.22], [L / 2, 1.22], [-L / 2, 1.22]] } });
     return out; }
-  const HCORTO = { varias: 'Elegir varias', puerta: 'Puerta', ventana: 'Ventana' }, iconoOf = o => o.zona ? svg('zona', 30) : o.ab ? svg({ doble: 'puerta', vidrio: 'puerta' }[o.ab] || o.ab, 30) : o.t === 'persona' ? svg('caminar', 30) : o.t === 'vehiculo' ? svg('auto', 30) : '';
+  const HCORTO = { varias: 'Elegir varias', puerta: 'Puerta', ventana: 'Ventana' }, iconoOf = o => o.mini ? '' : o.zona ? svg('zona', 30) : o.ab ? svg({ doble: 'puerta', vidrio: 'puerta' }[o.ab] || o.ab, 30) : o.t === 'persona' ? svg('caminar', 30) : o.t === 'vehiculo' ? svg('auto', 30) : '';
   function catalogo(abrir = true) { const box = $('#mcat'); box.hidden = !abrir; if (!abrir) { retomar(); return; } /* cerrar el inventario (Tab) devuelve el mouse a la mira */ motor.mira(false); $('#meq').hidden = true; const t = ($('#mcq').value || '').toLowerCase(), O = ofertas(), va = o => !t || (o.n + ' ' + o.g).toLowerCase().includes(t);
     const tarjeta = o => `<button data-of="${o.key}"><span class="mmini" data-mini="${o.key}">${iconoOf(o)}</span><span>${esc(o.n)}</span></button>`;
     // arriba de todo, las herramientas: así una que se sacó de la barra se puede volver a poner
@@ -608,13 +608,13 @@ export async function abrirMaqueta(o) {
   // el dibujo de cada cosa: se arma la pieza de verdad, sola, y se le saca una foto chica (de a pocas por cuadro, para no trabar)
   const MINI = new Map(); let miniT = null, miniCola = [], rt = null, escM = null, camM = null;
   function minis() { if (!CATO.size) CATO = new Map(ofertas().map(o => [o.key, o])); miniCola = [...document.querySelectorAll('#mcl [data-mini], #mbarra [data-mini]')].filter(el => !el.firstChild); if (!miniT && miniCola.length) miniT = requestAnimationFrame(miniPaso); }
-  function miniPaso() { miniT = null; let n = 0; while (miniCola.length && n < 3) { const el = miniCola.shift(), o = el.isConnected && CATO.get(el.dataset.mini); if (!o || o.ab || o.zona) continue; const k = o.key + motor.tema; if (!MINI.has(k)) { let u = ''; try { u = fotoPieza(o, url => { MINI.set(k, url); if (url) document.querySelectorAll('#mcl [data-mini], #mbarra [data-mini]').forEach(q => { if (q.dataset.mini === o.key && !q.firstChild) q.innerHTML = `<img src="${url}" alt="" draggable="false">`; }); }); } catch (er) {} MINI.set(k, u || ''); n++; } const u = MINI.get(k); if (u) el.innerHTML = `<img src="${u}" alt="" draggable="false">`; }
+  function miniPaso() { miniT = null; let n = 0; while (miniCola.length && n < 3) { const el = miniCola.shift(), o = el.isConnected && CATO.get(el.dataset.mini); if (!o || (o.ab && !o.mini) || o.zona) continue; const k = o.key + motor.tema; if (!MINI.has(k)) { let u = ''; try { u = fotoPieza(o.mini || o, url => { MINI.set(k, url); if (url) document.querySelectorAll('#mcl [data-mini], #mbarra [data-mini]').forEach(q => { if (q.dataset.mini === o.key && !q.firstChild) q.innerHTML = `<img src="${url}" alt="" draggable="false">`; }); }); } catch (er) {} MINI.set(k, u || ''); n++; } const u = MINI.get(k); if (u) el.innerHTML = `<img src="${u}" alt="" draggable="false">`; }
     if (miniCola.length) miniT = requestAnimationFrame(miniPaso); else motor.dirty = true; }
   // `tarde(url)`: un mueble llega en dos tiempos (primero una caja gris, después el modelo). Si el modelo todavía no llegó, devuelve null y avisa por `tarde` cuando la foto está.
   function fotoPieza(o, tarde) { const T = o.T, p = { ...T.def, ...o.o, id: 'mini', t: o.t, nombre: '' }; let espera = null;
     if (T.herramienta === 'piso' && !(p.celdas && p.celdas.length)) { p.celdas = [[0, 0], [1, 0], [2, 0], [0, 1], [1, 1], [2, 1]]; p.celda = 2; }   // un piso vacío no tiene foto: se muestra un pedazo
     if (T.herramienta === 'relieve') { const A = {}, m = p.modo || 'subir'; for (let i = -4; i <= 4; i++) for (let j = -3; j <= 3; j++) { const r = Math.hypot(i, j * 1.2), b = Math.max(0, 1 - r / 4.2); A[i + ',' + j] = m === 'bajar' ? 1.6 - 1.4 * b * b : m === 'nivelar' ? (r < 2.6 ? 1.2 : 1.2 * Math.max(0, 1 - (r - 2.6) / 1.6)) : m === 'alisar' ? 0.35 + 0.9 * b * b * (1 + 0.25 * Math.sin(i * 1.7 + j)) : 2.2 * b * b; } p.alt = A; }   // el pincel muestra una loma de ejemplo
-    if (T.forma === 'punto') { p.x = 0; p.z = 0; p.r = T.equipo ? 0.5 : -0.5; if (T.equipo) { p.alcance = 0; if (p.montaje !== 'techo') p.y = Math.min(p.y ?? 2, 2.2); } } else p.pts = T.forma === 'area' ? [[-4, -3], [4, -3], [4, 3], [-4, 3]] : [[-5, 0], [5, 0]];
+    if (T.forma === 'punto') { p.x = 0; p.z = 0; p.r = T.equipo ? 0.5 : -0.5; if (T.equipo) { p.alcance = 0; if (p.montaje !== 'techo') p.y = Math.min(p.y ?? 2, 2.2); } } else if (!o.tal) p.pts = T.forma === 'area' ? [[-4, -3], [4, -3], [4, 3], [-4, 3]] : [[-5, 0], [5, 0]];
     const g = armarPieza(p, { estado: () => 'ok', paredes: 'alta', vivo: () => ({ estado: 'cerrada' }), dirty: () => { if (espera) { const q = espera; espera = null; let u = ''; try { u = fotoDe(q); } catch (er) {} tarde(u); } } }); if (!g) return '';
     if (o.t === 'mueble' && tarde && !g.children.some(k => k.isMesh && k.geometry.type !== 'BoxGeometry')) { espera = g; return null; }
     return fotoDe(g); }

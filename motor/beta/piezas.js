@@ -7,6 +7,7 @@ import { chapa as chapaReal, METROS_CHAPA as MCH, sombraDeApoyo } from './materi
 import { suelo as texSuelo, METROS, chapa, frente, matTex, macroDe, pintarMueble, matMueble, cablesDe, PALETAS_NOM, MADERAS, TAPIZADOS, ESTRUCTURAS, tieneParte } from './texturas.js?v=2';
 import { matsCuerpo, marco as marcoCont, tanque as tanqueGeo, navieraDe, navieraAlAzar, H_CONT } from './contenedor.js?v=7';
 import { gabineteDoc, rackDoc } from './interior.js?v=18';
+import { ABERTURAS_OBRA, dibujarAbertura } from './aberturas.js?v=1';
 import * as VEH from './vehiculos.js?v=2';
 import { plantar, pasto, cesped } from './vegetacion.js?v=2';
 
@@ -293,7 +294,7 @@ function sensorDib(g, p, ec, mont) { const b = blanco(), c = p.clase || 'mov';
 
 // ---------- paredes, aberturas y pisos (modo construcción) ----------
 // Aberturas de una pared: { s: lado (0 = primer tramo), a: desde dónde (m, a lo largo), w: ancho, k: tipo }. Medidas de fábrica acá abajo.
-export const ABERTURAS = { puerta: { n: 'Puerta', w: 0.9, h: 2.05 }, doble: { n: 'Puerta doble', w: 1.6, h: 2.05 }, vidrio: { n: 'Puerta de vidrio', w: 0.9, h: 2.05 }, ventana: { n: 'Ventana', w: 1.2, h: 1.15, y: 0.95 }, paso: { n: 'Paso sin puerta', w: 1, h: 2.05 }, porton: { n: 'Portón', w: 3.5, h: 3.2 } };
+export const ABERTURAS = { puerta: { n: 'Puerta', w: 0.9, h: 2.05 }, doble: { n: 'Puerta doble', w: 1.6, h: 2.05 }, vidrio: { n: 'Puerta de vidrio', w: 0.9, h: 2.05 }, ventana: { n: 'Ventana', w: 1.2, h: 1.15, y: 0.95 }, paso: { n: 'Paso sin puerta', w: 1, h: 2.05 }, porton: { n: 'Portón (hueco con cortina arriba)', w: 3.5, h: 3.2 }, ...ABERTURAS_OBRA };   // las de obra (corrediza, seccional, vidriera…) están en aberturas.js
 export const PAREDES = [['maciza', 'Maciza (revocada y pintada)'], ['bloque', 'Bloque de hormigón'], ['bloquePintado', 'Bloque pintado (toma el color de la pared)'], ['ladrillo', 'Ladrillo visto'], ['hormigon', 'Hormigón visto'], ['panel', 'Panel sándwich'], ['chapa', 'Chapa trapezoidal'], ['vidrio', 'Vidriada'], ['cortina', 'Muro cortina (fachada de vidrio)'], ['media', 'Media altura'], ['reja', 'Reja o malla'], ['sin', 'Sin pared (abierto)']];
 // textura de cada material de pared: lo que mide el dibujo en metros (ancho, alto) para repetirlo a escala
 const MUROS = { bloque: { m: [2.4, 1.2], f: '#a7a9a6', j: '#7f817e', p: [0.4, 0.2], t: 1 }, bloquePintado: { m: [2.4, 1.2], f: '#f4f4f2', j: '#c9cac7', p: [0.4, 0.2], t: 1, pinta: 1 }, ladrillo: { m: [1.2, 0.6], f: '#a8553a', j: '#d9cdbd', p: [0.24, 0.075], t: 1 }, hormigon: { m: [2.4, 1.2], f: '#b8b8b2', j: '#9c9c96', p: [1.2, 0.6], t: 0 },
@@ -419,7 +420,8 @@ function tramoPared(g, a, b, o, hs, segs) { const len = Math.hypot(b[0] - a[0], 
   const A = (hs || []).map(h => ({ ...(ABERTURAS[h.k] || ABERTURAS.puerta), ...h, _o: h })).map(h => { const w = Math.min(h.w, len - 0.2), a0 = Math.min(Math.max(0.1, h.a), len - 0.1 - w); return { ...h, w, a0, a1: a0 + w }; }).filter(h => h.w > 0.3).sort((m, n) => m.a0 - n.a0);
   let s = o.e0 ? -gr / 2 : o.t0 || 0; for (const h of A) { if (h.a0 < s) continue; lleno(s, h.a0); s = h.a1; const y0 = Math.min(h.y || 0, alto), top = Math.min((h.y || 0) + h.h, alto);
     if (y0 > 0) seg(h.a0, h.a1, 0, y0, mP); if (h.y) duro(h.a0, h.a1, 0, h.y); if (top < alto) seg(h.a0, h.a1, top, alto, t === 'vidrio' ? mV : mP, t === 'vidrio' ? 0.03 : gr);
-    if (top - y0 < 0.4 || h.acc) continue;   // la puerta con control de acceso trae su marco y su hoja; con las paredes al ras o cortadas por debajo no hay marco ni hoja
+    if (top - y0 < (h.h < 0.6 ? 0.2 : 0.4) || h.acc) continue;   // la puerta con control de acceso trae su marco y su hoja; con las paredes al ras o cortadas por debajo no hay marco ni hoja
+    if (dibujarAbertura(g, h, { x: a[0] + dx * h.a0, z: a[1] + dz * h.a0, dx, dz, ang, y: y + y0, H: top - y0, corte: (h.y || 0) + h.h > alto + 0.01 && alto < real - 0.01, gr, dentro: o.dentro, aluminio: o.aluminio, abierta: o.abierta ? o.abierta(h._o) : false, segs })) continue;
     const tinte = h.hc && CON_HOJA.has(h.k) ? mat(os ? mix(h.hc, '#000000', 0.4) : h.hc, { roughness: 0.42, metalness: 0.1 }) : null, mF = tinte || mM;   // puerta pintada: la hoja y el marco del mismo color
     for (const q of [h.a0, h.a1]) seg(q - 0.035, q + 0.035, y0, top, mF, gr + 0.03); seg(h.a0, h.a1, top - 0.05, top, mF, gr + 0.03);
     if (h.k === 'ventana') { seg(h.a0, h.a1, y0, y0 + 0.05, mM, gr + 0.07); seg(h.a0 + 0.035, h.a1 - 0.035, y0 + 0.05, top - 0.05, mV, 0.025); seg((h.a0 + h.a1) / 2 - 0.02, (h.a0 + h.a1) / 2 + 0.02, y0 + 0.05, top - 0.05, mM, 0.04); }
@@ -434,7 +436,7 @@ function tramoPared(g, a, b, o, hs, segs) { const len = Math.hypot(b[0] - a[0], 
         if (th === 'aluminio') { const b = 0.055; pz(w - 2 * b, H - 2 * b, 0.012, 0, 0, mV); for (const q of [-1, 1]) { pz(b, H, 0.045, q * (w - b) / 2, 0, mM); pz(w - 2 * b, b, 0.045, 0, q * (H - b) / 2, mM); } pz(w - 2 * b, 0.16, 0.045, 0, -H / 2 + b + 0.08, mM); }
         else pz(w, H, 0.04, 0, 0, tinte || (th === 'vidrio' ? mV : th === 'ciega' ? mat(mix(o.aluminio || '#2a2e33', '#ffffff', 0.14), { roughness: 0.4, metalness: 0.45 }) : mH)); if (h.visor && th !== 'vidrio' && th !== 'aluminio' && H > 1.6) visor(pz, w, H, 0, -H / 2, h.hc); if (H > 1.8 && (h.rotulo || h.cierra)) herraje(G, h, w, H);
         manija(G, w, (y0 + 1.0) - (y0 + top - 0.07) / 2 - 0.01, th === 'aluminio' || th === 'vidrio' ? 0.035 : 0.025); };
-      if (h.k === 'doble') { hoja(h.a0 + 0.04, h.w / 2 - 0.05, 1); hoja(h.a1 - 0.04, h.w / 2 - 0.05, -1); } else hoja(h.a0 + 0.04, h.w - 0.08, 1); } }
+      if (h.k === 'doble') { hoja(h.a0 + 0.04, h.w / 2 - 0.05, 1); hoja(h.a1 - 0.04, h.w / 2 - 0.05, -1); } else if (h.sent) hoja(h.a1 - 0.04, h.w - 0.08, -1); else hoja(h.a0 + 0.04, h.w - 0.08, 1); } }
   lleno(s, len + (o.e1 ? gr / 2 : 0) - (o.t1 || 0)); }
 
 // ---------- zona: un velo tenue del color de la app que se puede tocar ----------
@@ -2615,7 +2617,7 @@ const lumsDe = (p, ctx, P) => (ctx && ctx.piezas ? ctx.piezas() : []).filter(q =
 // de día, una sala con techo solo recibía la luz del cielo (gris parejo). Entra la de las ventanas, puertas de vidrio y claraboyas: un foco tenue, de luz de día,
 // desde el cielorraso hacia el piso, más fuerte cuanto más vidrio tiene la sala (sin sombra). Sin techo no hace falta: el sol entra solo.
 function luzDeDia(g, p, ctx, P, y) { const cielo = cielorraso(p, ctx); if (cielo == null || p.tipo === 'sin') return; let vid = 0;
-  for (const h of p.huecos || []) { const A = ABERTURAS[h.k] || ABERTURAS.puerta; if (h.k === 'ventana' || h.k === 'vidrio' || h.k === 'porton') vid += (h.w || A.w) * (h.h || A.h); }
+  for (const h of p.huecos || []) { const A = ABERTURAS[h.k] || ABERTURAS.puerta; if (h.k === 'ventana' || h.k === 'vidrio' || h.k === 'porton' || A.vid) vid += (h.w || A.w) * (h.h || A.h); }
   const n = P.length; for (let i = 0; i < n; i++) { const t = ((p.lados || {})[i] || {}).tipo || p.tipo; if (t === 'vidrio' || t === 'cortina') vid += Math.hypot(P[(i + 1) % n][0] - P[i][0], P[(i + 1) % n][1] - P[i][1]) * (+p.alto || 2.6) * 0.8; }
   vid += (+p.claraboyas || 0) * 1.44 * 2.5; const A = Math.abs(areaSig(P)); if (!vid || A < 1) return;
   let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const [x, z] of P) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }

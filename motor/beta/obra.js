@@ -7,7 +7,7 @@
 // Para que no se note la repetición, cada pieza (ladrillo, placa, tabla) elige al azar una de las dibujadas y un tono apenas distinto; lo que no tiene
 // piezas (revoque, asfalto) mezcla dos lugares de su dibujo, con manchas grandes del mundo encima.
 // Los id quedan guardados en las maquetas: no se cambian.
-import { THREE } from './nucleo.js?v=29';
+import * as THREE from 'three';
 
 const FINO = !matchMedia('(pointer:coarse)').matches, TAU = Math.PI * 2;
 const oscuro = () => document.documentElement.dataset.tema === 'oscuro';
@@ -119,6 +119,8 @@ const LISTA = [
   { id: 'chapaA', nombre: 'Chapa acanalada', grupo: 'Chapa y paneles', usos: ['pared', 'techo'], color: '#dfe3e5', metros: [1.52, 3], rug: 0.44, metal: 0.3, macro: 0.05, pie: 0.12, fuerza: 0.8, px: chapaPx('acanalada', 0.076, 0.018) },
   { id: 'chapaG', nombre: 'Chapa galvanizada', grupo: 'Chapa y paneles', usos: ['pared', 'techo'], color: '#c3c9cd', metros: [1.52, 3], rug: 0.34, metal: 0.8, macro: 0.08, fuerza: 0.8,
     antes(S) { S.p = piedras(S, 60, 8, 0.7, 1); S.f = chapaPx('acanalada', 0.076, 0.018); }, px(q, S) { S.f(q, S); q.t *= 0.93 + S.p[1][q.i] * 0.14; } },   // la «flor» del cinc
+  { id: 'cortina', nombre: 'Cortina metálica de enrollar', grupo: 'Chapa y paneles', usos: ['pared'], color: '#c3c8cb', metros: [2, 1.6], rug: 0.4, metal: 0.45, macro: 0.05, pie: 0.1,
+    px(q, S) { const t = (q.Y / 0.08) % 1, a = Math.sin(lim(t / 0.86) * Math.PI), n = S.ru(5, 9, 4)[q.i]; q.h2 = t > 0.86 ? -0.004 : a * 0.007; q.t = (t > 0.86 ? 0.5 : 0.93 + 0.07 * a) * (0.97 + n * 0.06); q.r = 0.38 + n * 0.1; } },   // lamas de 8 cm
   { id: 'panel', nombre: 'Panel isotérmico', grupo: 'Chapa y paneles', usos: ['pared', 'techo'], color: '#eef0f0', juntaC: '#9da3a6', metros: [2.3, 2.3], piezas: [2, 1], junta: 0.006, hondo: 0.012, bisel: 0.004, rug: 0.42, metal: 0.12, macro: 0.015,
     px(q, S) { const t = (q.x / 0.1) % 1, k = suave(0, 0.1, t) * (1 - suave(0.5, 0.6, t)); q.h2 = k * 0.0009; q.d = Math.min(q.x, q.w - q.x) - 0.003; q.r = 0.42 + (S.ru(6, 6, 3)[q.i] - 0.5) * 0.08; } },
   { id: 'compuesto', nombre: 'Panel de aluminio compuesto', grupo: 'Chapa y paneles', usos: ['pared', 'techo'], color: '#4a5056', juntaC: '#121416', metros: [2.4, 2.4], piezas: [2, 4], junta: 0.014, hondo: 0.018, bisel: 0.004, rug: 0.36, metal: 0.45, vario: 0.02, macro: 0.02,
@@ -137,7 +139,7 @@ const LISTA = [
 ];
 // vidrios: no llevan dibujo, solo su transparencia y su reflejo
 const VIDRIOS = [
-  { id: 'vidrio', nombre: 'Vidrio transparente', color: '#d6e8f1', op: 0.24, rug: 0.05, metal: 0.2 }, { id: 'vidrioHumo', nombre: 'Vidrio gris (humo)', color: '#39434a', op: 0.62, rug: 0.06, metal: 0.25 },
+  { id: 'vidrio', nombre: 'Vidrio transparente', color: '#a9c0c8', op: 0.26, rug: 0.04, metal: 0.35 }, { id: 'vidrioHumo', nombre: 'Vidrio gris (humo)', color: '#39434a', op: 0.62, rug: 0.06, metal: 0.25 },
   { id: 'vidrioEspejado', nombre: 'Vidrio espejado', color: '#7f9fb0', op: 0.9, rug: 0.06, metal: 0.85 }, { id: 'vidrioEsmerilado', nombre: 'Vidrio esmerilado', color: '#eef5f6', op: 0.78, rug: 0.75, metal: 0 }];
 
 // ---------- el dibujo en la placa ----------
@@ -191,7 +193,10 @@ function materialObra(D, color, o) { const c = HEX.test(color || '') ? color : D
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', FS_CAB).replace('#include <map_fragment>', FS_COL).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = clamp( roughnessFactor * obD.b, 0.04, 1.0 );').replace('#include <normal_fragment_maps>', FS_NOR); };
   m.customProgramCacheKey = () => 'obra1'; MT.set(k, m); return m; }
 function materialVidrio(D, color, o) { const c = HEX.test(color || '') ? color : D.color, k = [D.id, c, !!o.doble, oscuro()].join('|'); if (MT.has(k)) return MT.get(k);
-  const m = new THREE.MeshStandardMaterial({ color: apagado(c), roughness: D.rug, metalness: D.metal, transparent: true, opacity: D.op, depthWrite: D.op > 0.85, side: o.doble ? THREE.DoubleSide : THREE.FrontSide }); m.name = 'obra:' + D.id; m.userData.obra = D.id; MT.set(k, m); return m; }
+  const m = new THREE.MeshStandardMaterial({ color: apagado(c), roughness: D.rug, metalness: D.metal, transparent: true, opacity: D.op, depthWrite: D.op > 0.85, side: o.doble ? THREE.DoubleSide : THREE.FrontSide }); m.envMapIntensity = 1.5;
+  // de costado un vidrio refleja mucho más que de frente: ahí se vuelve menos transparente
+  m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', 'diffuseColor.a = mix( diffuseColor.a, 0.92, pow( 1.0 - clamp( abs( dot( normal, normalize( vViewPosition ) ) ), 0.0, 1.0 ), 2.5 ) );\n#include <opaque_fragment>'); }; m.customProgramCacheKey = () => 'obra-vidrio';
+  m.name = 'obra:' + D.id; m.userData.obra = D.id; MT.set(k, m); return m; }
 
 // ---------- lo que usan los demás ----------
 export const MATERIALES = [...LISTA.map(D => ({ id: D.id, nombre: D.nombre, grupo: D.grupo, usos: D.usos, metros: D.metros, color: D.color, material: (color, o = {}) => materialObra(D, color, o) })),
