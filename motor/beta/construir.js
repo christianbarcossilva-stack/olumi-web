@@ -9,7 +9,7 @@
 // Imán: las puntas se pegan a esquinas y paredes que ya existen y, si no, a la grilla de 25 cm (Alt: libre).
 import { THREE } from './nucleo.js?v=30';
 import { camposAbertura } from './aberturas.js?v=3';
-import { ABERTURAS, PAREDES, areaSig, centro, cotaEn, nivelDe } from './piezas.js?v=133';
+import { ABERTURAS, PAREDES, areaSig, centro, cotaEn, nivelDe } from './piezas.js?v=134';
 
 export function construir(M) {
   const { motor, TIPOS, objs } = M, esMuro = p => !!p && (p.t === 'pared' || p.t === 'recinto');
