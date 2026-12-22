@@ -102,7 +102,7 @@ export function construir(M) {
   // abertura sobre una pared
   function quitaPrev() { if (!T.en) return; const p = T.en.p; p.huecos = (p.huecos || []).filter(h => h !== T.en.h); if (!p.huecos.length) delete p.huecos; M.rehacer(p); T.en = null; }
   function entra(p, i, a, w, menos) { return !(p.huecos || []).some(h => h !== menos && h.s === i && a < h.a + anchoDe(h) + 0.1 && a + w > h.a - 0.1); }
-  function abPasar(p, e) { quitaPrev(); const w = paredCerca(p.x, p.z, 1.5), def = ABERTURAS[T.k]; M.canvas.classList.toggle('sobre', !!w); if (!w || w.len < def.w + 0.2) return;
+  function abPasar(p, e) { quitaPrev(); p = (!e.altKey && M.puntoMuro(e)) || p; const w = paredCerca(p.x, p.z, 1.5), def = ABERTURAS[T.k]; M.canvas.classList.toggle('sobre', !!w); if (!w || w.len < def.w + 0.2) return;
     const a = Math.max(0.1, Math.min(w.len - def.w - 0.1, gr(w.s - def.w / 2, e.altKey))); if (!entra(w.p, w.i, a, def.w)) return;
     const h = { s: w.i, a, k: T.k, _p: 1 }; (w.p.huecos = w.p.huecos || []).push(h); T.en = { p: w.p, h }; M.rehacer(w.p); }
   function abClic(p, e) { abPasar(p, e); if (!T.en) { M.toast('Acercala a una pared con lugar libre'); return; } const en = T.en; delete en.h._p; T.en = null; M.cambio();
@@ -211,7 +211,7 @@ export function construir(M) {
   function ficha() { const p = SUB && pieza(SUB.id); if (!p || M.SEL !== p || !M.ED.on) return null; const L = lados(p), cerrar = `<button class="mx" data-sel="no" aria-label="Cerrar">${M.svg('cerrar', 16)}</button>`;
     if (SUB.hueco != null) { const h = (p.huecos || [])[SUB.hueco]; if (!h) return null;
       return `<div class="mhead"><div><small>Abertura en ${M.esc(nombreDe(p))}</small><b>${ABERTURAS[h.k].n}</b></div>${cerrar}</div><div class="mform dos"><label><span>Tipo</span><select data-c="k">${Object.entries(ABERTURAS).map(([k, v]) => `<option value="${k}" ${k === h.k ? 'selected' : ''}>${v.n}</option>`).join('')}</select></label><label><span>Ancho (m)</span><input type="number" data-c="w" step="0.1" min="0.4" max="12" value="${anchoDe(h)}"></label></div>
-        <div class="macts"><button class="mbtn peligro" data-c="borrar">${M.svg('borrar', 16)}Sacar</button></div><p class="mnota">Arrastrala para correrla por la pared o llevala a otra pared.</p>`; }
+        ${CON_CTRL.has(h.k) ? `<div class="macts"><button class="mbtn" data-c="control" title="Pasa a ser una puerta con control: electroimán, pulsador, lector y sensor, en el mismo lugar">${M.svg('candado', 16)}Ponerle electroimán y pulsador</button></div>` : ''}<div class="macts"><button class="mbtn peligro" data-c="borrar">${M.svg('borrar', 16)}Sacar</button></div><p class="mnota">Arrastrala para correrla por la pared o llevala a otra pared.</p>`; }
     const l = L[SUB.lado]; if (!l) return null; const o = (p.lados || {})[SUB.lado] || {}, len = Math.hypot(l[1][0] - l[0][0], l[1][1] - l[0][1]), tipo = o.tipo || p.tipo || TIPOS[p.t].def.tipo, color = o.color || p.color || TIPOS[p.t].def.color;
     return `<div class="mhead"><div><small>Pared de ${M.esc(nombreDe(p))}</small><b>${fmt(len)} m</b></div>${cerrar}</div><div class="mform dos"><label><span>Tipo</span><select data-c="tipo">${PAREDES.slice(0, p.t === 'recinto' ? 6 : 5).map(([k, n]) => `<option value="${k}" ${k === tipo ? 'selected' : ''}>${n}</option>`).join('')}</select></label><label><span>Color</span><span class="mcol"><input type="color" data-c="color" value="${color}"></span></label></div>
       <div class="macts">${['puerta', 'ventana', 'paso'].map(k => `<button class="mbtn" data-c="mas" data-k="${k}">${M.svg(k, 16)}${ABERTURAS[k].n.replace(' sin puerta', '')}</button>`).join('')}</div>
@@ -221,8 +221,17 @@ export function construir(M) {
     if (SUB.hueco != null) { const h = p.huecos[SUB.hueco]; if (c === 'k') { h.k = el.value; delete h.w; } if (c === 'w') { const w = Math.max(0.4, +el.value || anchoDe(h)), l = lados(p)[h.s], len = Math.hypot(l[1][0] - l[0][0], l[1][1] - l[0][1]); if (w < len - 0.2) { h.w = w; h.a = Math.min(h.a, len - w - 0.1); } } }
     else p.lados = { ...(p.lados || {}), [SUB.lado]: { ...((p.lados || {})[SUB.lado] || {}), [c]: el.value } };
     M.rehacer(p); marcar(); M.cambio(true, el.type === 'number'); if (c === 'k' || c === 'tipo') M.ficha(); return true; }
+  // una puerta común pasa a ser una con control de acceso en el mismo lugar, equipada igual que la más cercana que ya haya (si no hay ninguna, con lo de fábrica)
+  const CON_CTRL = new Set(['puerta', 'doble', 'vidrio']);
+  function ponerControl(p) { const h = p.huecos && p.huecos[SUB.hueco], l = h && lados(p)[h.s]; if (!h) return; const [a, b] = l, len = Math.hypot(b[0] - a[0], b[1] - a[1]), t = (h.a + anchoDe(h) / 2) / len, x = a[0] + (b[0] - a[0]) * t, z = a[1] + (b[1] - a[1]) * t, n = nivelDe(p);
+    const igual = M.E.piezas.filter(q => q.t === 'acceso' && q.enMuro).sort((u, v) => Math.hypot(u.x - x, u.z - z) - Math.hypot(v.x - x, v.z - z))[0], q = { ...JSON.parse(JSON.stringify(TIPOS.acceso.def)), id: M.nuevoId('acceso'), t: 'acceso', clase: h.k, x, z, r: 0, ...(h.w && { ancho: Math.round((h.w - 0.07) * 100) / 100 }), ...(n && { nivel: n }) };
+    if (igual) for (const k of ['lector', 'tipoLector', 'cerradura', 'sensor', 'boton', 'emergencia']) if (igual[k] !== undefined) q[k] = igual[k];
+    const antes = p.huecos.slice(); p.huecos = antes.filter(u => u !== h); M.E.piezas.push(q); M.rehacer(q); M.pegarAlMuro(q);
+    if (!q.enMuro) { M.quitar(q, true); p.huecos = antes; M.rehacer(p); M.toast('No entra: necesita 10 cm libres a cada lado'); return; }
+    SUB = null; M.elegir(q); M.cambio(); M.toast('Puerta con control lista · ponele nombre y elegí con cuál hace esclusa'); }
   function accion(b) { const c = b.dataset.c, p = SUB && pieza(SUB.id); if (!c || !p) return false;
     if (c === 'borrar') borrarSub(p);
+    if (c === 'control') ponerControl(p);
     if (c === 'todo') { SUB = null; marcar(); M.ficha(); }
     if (c === 'mas') { const k = b.dataset.k, i = SUB.lado, l = lados(p)[i], len = Math.hypot(l[1][0] - l[0][0], l[1][1] - l[0][1]), w = ABERTURAS[k].w; let a = null;
       for (const q of [(len - w) / 2, 0.3, len - w - 0.3, ...Array.from({ length: Math.max(0, Math.floor(len / 0.5)) }, (_, n) => 0.1 + n * 0.5)]) if (q >= 0.1 && q + w <= len - 0.1 && entra(p, i, q, w)) { a = gr(q); break; }

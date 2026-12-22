@@ -27,7 +27,7 @@ import { TIPOS, GRUPOS, armarPieza, centro, altoDe, matSuelo, matAgua, andenesDe
 import { ve, dominio, DOMINIOS } from '../plano.js?v=3';
 import { svg } from './iconos.js?v=8';
 import { inspector } from './inspector.js?v=17';
-import { construir } from './construir.js?v=94';
+import { construir } from './construir.js?v=95';
 import { juego } from './juego.js?v=16';
 import { recorrer } from './recorrer.js?v=37';
 import { transito } from './transito.js?v=93';
@@ -367,6 +367,9 @@ export async function abrirMaqueta(o) {
   // tocar la pared justo sobre una puerta con control (el dintel, o desde arriba) elige la puerta, no la pared
   function accEnMuro(w, pt) { if (!w.huecos || !CON.esMuro(w)) return null; const L = CON.lados(w); for (const u of w.huecos) { if (!u.acc) continue; const l = L[u.s]; if (!l) continue; const ax = l[1][0] - l[0][0], az = l[1][1] - l[0][1], len = Math.hypot(ax, az); if (len < 0.01) continue;
       const t = ((pt.x - l[0][0]) * ax + (pt.z - l[0][1]) * az) / len, d = Math.abs((pt.x - l[0][0]) * az - (pt.z - l[0][1]) * ax) / len; if (t >= u.a - 0.02 && t <= u.a + u.w + 0.02 && d < 0.4) { const q = E.piezas.find(x => x.id === u.acc); if (q && objs.has(q.id)) return q; } } return null; }
+  // poniendo una puerta o una ventana, manda la pared que se toca (no el piso que queda atrás de ella): el punto donde el puntero le pega a la pared, o a la puerta que se está ubicando
+  function puntoMuro(e, yo) { const L = []; for (const g of objs.values()) { const q = g.userData.pieza; if (g.visible && q && (q === yo ? q.enMuro : CON.esMuro(q))) { g.updateMatrixWorld(true); L.push(g); } }
+    const h = motor.tocar(e.clientX, e.clientY, L).find(k => !k.object.userData.campo); return h ? h.point : null; }
   function hallar(e) { const hit = motor.tocar(e.clientX, e.clientY, [...objs.values()].filter(g => g.visible && elegible(g.userData.pieza))); for (const h of hit) { const g = h.object.userData.dueño; if (g && g.visible) { if (h.object.userData.campo || g.userData.pieza._p || (!ED.on && g.userData.tipo.fondo)) continue; const pu = accEnMuro(g.userData.pieza, h.point); return { p: pu || g.userData.pieza, h }; } } return null; }
   function info() { const box = $('#minfo'); if (!SEL) { box.hidden = true; return; } const fPed = document.activeElement && document.activeElement.id === 'f_ptxt' ? document.activeElement.selectionStart : null; const T = TIPOS[SEL.t], q = { ...T.def, ...SEL, ...(SEL.t === 'rack' ? { u: uRack(SEL, ctx) || Math.max(4, Math.round(((+SEL.alto || 2) - 0.17) / U_RACK)) } : {}) }, cerrar = `<button class="mx" data-sel="no" aria-label="Cerrar">${svg('cerrar', 16)}</button>`;
     box.hidden = false; box.classList.toggle('abierta', UI.abierta); const propia = ED.on && puede && CON.ficha(); if (propia) { box.classList.add('abierta'); box.innerHTML = propia; return; }
@@ -1073,7 +1076,8 @@ export async function abrirMaqueta(o) {
       d.innerHTML = '<b></b>' + L.slice(1).map(() => '<span></span>').join(''); d.querySelector('b').textContent = L[0]; d.querySelectorAll('span').forEach((x, i) => { x.textContent = L[i + 1]; }); document.body.appendChild(d); CT.el = d; ctPos(d, CT.x, CT.y); }, 1500); };
   for (const t of ['pointerdown', 'pointerleave', 'wheel']) canvas.addEventListener(t, ctOff, { passive: true });
   motor.pasar = e => { if (ED.on && CON.pasar(e)) return; const p = motor.enPiso(e.clientX, e.clientY);
-    if (ED.colocar && p) { cajaH.visible = false; const C = ED.colocar; if (!C.p) { C.p = { ...JSON.parse(JSON.stringify(C.tpl)), id: nuevoId(C.tpl.t), x: 0, z: 0, r: C.tpl.r || 0, _p: 1 }; E.piezas.push(C.p); rehacer(C.p); } apoyar(C, e, p); if (J) J.probar(C.p, C, { base: C.tpl.y ?? null }); return; }
+    if (ED.colocar && p) { cajaH.visible = false; const C = ED.colocar; if (!C.p) { C.p = { ...JSON.parse(JSON.stringify(C.tpl)), id: nuevoId(C.tpl.t), x: 0, z: 0, r: C.tpl.r || 0, _p: 1 }; E.piezas.push(C.p); rehacer(C.p); } apoyar(C, e, (C.p.t === 'acceso' && !e.altKey && puntoMuro(e, C.p)) || p); if (J) J.probar(C.p, C, { base: C.tpl.y ?? null });
+      if (C.p.t === 'acceso') { pegarAlMuro(C.p, e.altKey); const g = objs.get(C.p.id); if (g) { g.position.set(C.p.x, C.p.enMuro ? nivelDe(C.p) * ALTO_PLANTA : g.position.y, C.p.z); g.rotation.y = C.p.r || 0; } } return; }
     if (ED.linea && p && ED.linea.rect && ED.linea.p && ED.linea.pts.length === 1) { const L = ED.linea; L.p.pts = rect(L.pts[0], [pegar(p.x, e.altKey), pegar(p.z, e.altKey)]); rehacer(L.p); return; }
     if (ED.linea && p && ED.linea.p) { const L = ED.linea; L.p.pts = [...L.pts, [pegar(p.x, e.altKey), pegar(p.z, e.altKey)]]; if (L.p.pts.length >= 2) rehacer(L.p); return; }
     if (e.pointerType !== 'mouse') return; const h = hallar(e), g = h && objs.get(h.p.id); cableTip(e, h); if (INS.on()) { if (cajaH.visible) { cajaH.visible = false; motor.dirty = true; } canvas.classList.toggle('sobre', !!(h && objs.get(h.p.id) && objs.get(h.p.id).userData.eqDoc)); return; }
@@ -1176,7 +1180,7 @@ export async function abrirMaqueta(o) {
     if (k === 'enter' && ED.linea) terminarLinea(); if (k === 'backspace' && ED.linea) { e.preventDefault(); ED.linea.pts.pop(); if (ED.linea.p) { ED.linea.p.pts = [...ED.linea.pts]; if (ED.linea.pts.length >= 2) rehacer(ED.linea.p); } return; }
     if ((k === 'delete' || k === 'backspace') && SEL) { e.preventDefault(); sacar(SEL); return; }
     const giro = k === ',' ? -Math.PI / 4 : k === '.' ? Math.PI / 4 : k === 'r' ? Math.PI / 2 : 0; if (giro) girarSel(giro); });
-  const CON = construir({ motor, mundo, objs, TIPOS, canvas, ED, svg, esc, get E() { return E; }, get SEL() { return SEL; }, rehacer, quitar, cambio, elegir, nuevoId, hint, toast, herrVis, ficha: info, get planta() { return PL.act; }, nomPlanta: NOM_PLANTA });
+  const CON = construir({ motor, mundo, objs, TIPOS, canvas, ED, svg, esc, get E() { return E; }, get SEL() { return SEL; }, rehacer, quitar, cambio, elegir, nuevoId, hint, toast, herrVis, puntoMuro, pegarAlMuro, ficha: info, get planta() { return PL.act; }, nomPlanta: NOM_PLANTA });
 
   // ---------- guardar ----------
   let guardT = null; const estado = t => { const s = $('#mguar'); if (s) s.textContent = t; };
