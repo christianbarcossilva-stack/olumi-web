@@ -166,7 +166,7 @@ kbd { font: 600 11.5px var(--text); padding: 3px 7px; border-radius: 8px; backgr
 .lost-grid span, .lost-top { color: var(--muted); font-size: 13.5px; }
 .lost-cost .money { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px; border-radius: 12px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); color: var(--fg); }
 .lost-cost .money:focus-within { box-shadow: inset 0 0 0 2px var(--accent-ink); }
-.lost-cost .money input[type="number"] { flex: 1; min-width: 0; min-height: 0; height: auto; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--fg); font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; outline: none; -moz-appearance: textfield; }
+.lost-cost .money input[type="number"] { flex: 1; align-self: stretch; min-width: 0; min-height: 0; height: auto; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--fg); font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; outline: none; -moz-appearance: textfield; }
 .lost-cost input::-webkit-inner-spin-button { display: none; }
 .lost-top { margin: 0; }
 .lost-top span, .lost-grid b { color: var(--fg); font-weight: 600; }
@@ -244,6 +244,7 @@ kbd { font: 600 11.5px var(--text); padding: 3px 7px; border-radius: 8px; backgr
 .plano .empty { margin: 24px; }
 :root.plano-full .plano { position: fixed; inset: 0; z-index: 60; border: 0; border-radius: 0; }
 .view-head > div:first-child { flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.view-head.plain > div:first-child:not(:has(.lede)) { flex: 1 1 0; }   /* sin ayuda que mostrar, no reserva lugar: los controles entran en un renglón */
 .lede { color: var(--muted); font-size: 15px; line-height: 1.45; max-width: 76ch; }
 .lede b { color: var(--fg); font-weight: 600; }
 .lede .bad { color: var(--deny); font-weight: 500; }
@@ -633,7 +634,7 @@ details.creds[open] { display: grid; gap: 14px; }
    y la opción elegida sale como una tecla. Íconos con una parte rellena suave (.f) que les da cuerpo. */
 .i .f { fill: currentColor; fill-opacity: .17; stroke: none; }
 .nav[aria-current="page"] .i .f { fill-opacity: .28; }
-.side { position: relative; isolation: isolate; width: 204px; padding: 12px 8px 10px; gap: 8px; border-radius: 24px;
+.side { position: relative; isolation: isolate; width: 204px; padding: 12px 8px 10px; gap: 8px; border-radius: 26px;
   box-shadow: inset 0 1px 0 rgb(255 255 255 / .16), inset 0 -2px 0 rgb(0 0 0 / .28), inset 1px 0 0 rgb(255 255 255 / .05),
     0 0 0 .5px rgb(0 0 0 / .55), 0 2px 0 rgb(0 0 0 / .35), 0 18px 34px -10px rgb(0 0 0 / .65), 0 40px 70px -30px rgb(0 0 0 / .6); }
 .side::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
@@ -642,15 +643,15 @@ details.creds[open] { display: grid; gap: 14px; }
   box-shadow: inset 0 1px 0 #fff, inset 0 -2px 0 rgb(20 24 32 / .08), 0 0 0 .5px rgb(20 24 32 / .1), 0 2px 0 rgb(20 24 32 / .06),
     0 16px 30px -12px rgb(20 24 32 / .28), 0 40px 70px -30px rgb(20 24 32 / .3); }
 :root[data-mode="light"] .side::before { background: linear-gradient(180deg, rgb(255 255 255 / .7), transparent 25%, transparent 75%, rgb(20 24 32 / .05)); }
-.side .mark { width: 32px; height: 32px; border-radius: 10px; box-shadow: inset 0 1px 0 rgb(255 255 255 / .22), inset 0 -1px 0 rgb(0 0 0 / .5), 0 2px 0 rgb(0 0 0 / .35), 0 8px 16px rgb(0 0 0 / .3); }
+.side .mark { width: 32px; height: 32px; border-radius: 12px; box-shadow: inset 0 1px 0 rgb(255 255 255 / .22), inset 0 -1px 0 rgb(0 0 0 / .5), 0 2px 0 rgb(0 0 0 / .35), 0 8px 16px rgb(0 0 0 / .3); }
 .side-head .brand > span:not(.mark) { min-width: 0; }
 .side-head .brand b { font-size: 14px; }
 .side-head .brand small { font-size: 11.5px; }
 .side-head .fold { width: 24px; height: 24px; }
-.side .me.scope { padding: 5px 6px; gap: 8px; border-radius: 14px; }
+.side .me.scope { padding: 5px 6px; gap: 8px; border-radius: 12px; }
 .side .me.scope b { font-size: 13.5px; }
 .side .me.scope small { font-size: 11.5px; }
-.side .me.scope .badge { width: 28px; height: 28px; border-radius: 9px; }
+.side .me.scope .badge { width: 28px; height: 28px; border-radius: 8px; }
 .side .menu-label { margin: 6px 0 0; padding: 8px 10px 2px; font-size: 11px; letter-spacing: .03em; }
 .side .nav { min-height: 34px; gap: 10px; padding: 0 10px; font-size: 13.5px; }
 .side .nav .i { width: 19px; height: 19px; }
@@ -662,6 +663,12 @@ details.creds[open] { display: grid; gap: 14px; }
 .side-foot .avatar { width: 32px; height: 32px; font-size: 12.5px; }
 .side-foot .me b { font-size: 13.5px; }
 .side-foot .me small { font-size: 11.5px; }
+
+/* El interruptor común de día y noche (/tema.js): acá va en la escala de esquinas de Kliva y, en el celular, con tamaño para el dedo. */
+ut-riel { border-radius: 8px; }
+.ut-tema-btn ut-riel { border-radius: 12px; }
+html .ut-tema-btn { border-radius: 12px; }
+@media (max-width: 899px) { html .ut-tema-auto { height: 36px; padding: 0 14px; } }
 
 </style>
 <script src="../../idiomas.js?v=4" data-app="kliva" data-v="6"></script>
@@ -3285,9 +3292,11 @@ function planLive(type, data) {
 views.plano = () => {
   const site = planoSite();
   if (!site) return html`${head('Plano')}<section class="card"><p class="empty">Todavía no hay lugares. Se crean en Mi empresa y después se les suman sus equipos.</p></section>`;
-  const lede = isAdmin() ? 'Tocá Editar para subir el plano del lugar, ubicar cada puerta y nombrar los sectores.' : 'Cada puerta, en su lugar y en vivo.';
+  // La ayuda va solo mientras el plano está vacío: con el plano cargado, todo el alto es para verlo (el título ya está en la barra de arriba).
+  const vacio = !window.__maquetaHost?.state?.escena?.piezas?.length;
+  const lede = !vacio ? '' : isAdmin() ? 'Tocá Editar para subir el plano del lugar, ubicar cada puerta y nombrar los sectores.' : 'Cada puerta, en su lugar y en vivo.';
   return html`
-    <header class="view-head"><div><h1>Plano</h1><p class="lede">${lede}</p></div>
+    <header class="view-head plain"><div><h1>Plano</h1>${lede ? html`<p class="lede">${lede}</p>` : ''}</div>
       ${S.sites.length > 1 ? seg('plano-site', S.sites.map(s => [s.id, s.name]), site.id, 'Lugar') : ''}${S.motorOk === false ? '' : html`<div class="replay" id="replay">${replayBar()}</div>`}</header>
     <div class="plano">${S.motorOk === false
       ? html`<p class="empty">El plano 3D se abre con Kliva instalado o en unitytech.uy/kliva/beta. Esta copia no trae los archivos del motor.</p>`
