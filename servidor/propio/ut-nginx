@@ -6,10 +6,13 @@
 set -euo pipefail
 RAIZ=${UT_RAIZ:-$(cd "$(dirname "$(readlink -f "$0")")/../.." && pwd)}
 N="$RAIZ/comun/nginx"; DOM=unitytech.uy; CERT=/etc/letsencrypt/live/$DOM
-mkdir -p "$N/rutas" "$RAIZ/comun/acme"
+mkdir -p "$N/rutas" "$RAIZ/comun/acme" /var/cache/nginx   # la carpeta de la caché de /clima la crea nginx adentro, con su usuario
 H2A=; H2B=; V=$(nginx -v 2>&1 | grep -oE '[0-9]+\.[0-9]+' | head -1)
 if awk "BEGIN{exit !(${V:-0} >= 1.25)}"; then H2B=' http2 on;'; else H2A=' http2'; fi
 { echo "# La arma ut-nginx. No se edita a mano: los cambios van en servidor/propio del repositorio."
+  # nivel http (22/12): la caché de /clima (30 min por lugar, ver sitio.inc) y su límite por equipo (30 por minuto, de sobra para una consulta cada 20 min)
+  echo "proxy_cache_path /var/cache/nginx/ut-clima levels=1 keys_zone=ut_clima:1m max_size=20m inactive=1d use_temp_path=off;"
+  echo "limit_req_zone \$binary_remote_addr zone=ut_clima_r:1m rate=30r/m;"
   [ -e "$N/sin-previa" ] || echo "server { listen 8088; server_name _; include $N/sitio.inc; }   # vista previa por IP"
   echo "server { listen 80; listen [::]:80; server_name $DOM www.$DOM;"
   echo "  location ^~ /.well-known/acme-challenge/ { root $RAIZ/comun/acme; default_type text/plain; }"

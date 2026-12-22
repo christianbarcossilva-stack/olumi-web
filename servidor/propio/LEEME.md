@@ -86,6 +86,12 @@ Lo que el ensayo comprueba: pasos 5 y 6 (datos, usuarios, permisos, tareas progr
 2. Copiar la carpeta del producto (`datos/`, `config/`, `compose.yml`) o restaurar su último respaldo.
 3. Levantar su servicio y apuntar su dirección al servidor nuevo.
 
+## Lo de afuera, servido desde acá (22/12)
+- Letras: `/letras/` (licencia OFL, `letras/LICENCIA.txt`), un año en caché y sin volver a preguntar. Cada página declara sus `@font-face` con los mismos pesos que pedía a Google.
+- Mapa (Leaflet 1.9.4) y lector de códigos (ZXing 0.21.3): en `olumi/<beta|app>/lib/<nombre>-<versión>/` con su licencia; una versión nueva va en otra carpeta.
+- Tiempo de la maqueta: `/clima?lat=…&lon=…` (sitio.inc). nginx le pregunta a Open-Meteo con un decimal y sin nada del usuario, y guarda 30 min por lugar
+  (`/var/cache/nginx/ut-clima`, la declara `ut-nginx`). Probar: `curl -s 'https://unitytech.uy/clima?lat=-34.9&lon=-56.2'`.
+
 ## Qué no está acá todavía
 - El candado (https) de unitytech.uy: se saca con `ut candado` cuando el dominio apunte a este servidor. Hasta entonces hay una vista previa en el puerto 8088 (se saca creando el archivo `comun/nginx/sin-previa` y corriendo `comun/bin/ut-nginx`).
 - Rutas de un producto dentro de unitytech.uy: un archivo por producto en `comun/nginx/rutas/`.
