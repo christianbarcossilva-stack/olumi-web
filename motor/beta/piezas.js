@@ -8,6 +8,7 @@ import { suelo as texSuelo, METROS, chapa, frente, matTex, macroDe, pintarMueble
 import { matsCuerpo, marco as marcoCont, tanque as tanqueGeo, navieraDe, navieraAlAzar, H_CONT } from './contenedor.js?v=7';
 import { gabineteDoc, rackDoc } from './interior.js?v=18';
 import * as VEH from './vehiculos.js?v=2';
+import { plantar, pasto, cesped } from './vegetacion.js?v=1';
 
 // ---------- muebles: Furniture Kit de Kenney (CC0) en muebles.json, el mismo de la oficina de Olumi ----------
 // { v, pal: [[r,g,b]…], m: { clave: { n, b: [ancho, alto, fondo], p: Int16 mm base64, q: Int8 normales base64, k: Uint8 índice de color base64 } } }
@@ -43,7 +44,6 @@ function muebleGeo0(k) { if (MUEB.geo.has(k)) return MUEB.geo.get(k);
 // ---------- materiales y formas compartidas ----------
 const MATS = new Map();
 export function mat(c, o = {}) { const k = c + JSON.stringify(o); let m = MATS.get(k); if (!m) { m = new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.85, metalness: 0 }, o)); MATS.set(k, m); } return m; }
-const PINOS = ['#2f5a3a', '#355f3c', '#2a4f36', '#3c6a43', '#30563b'], CONO2 = new THREE.ConeGeometry(0.5, 1, 14, 1, true);
 const VERDES = ['#5f8f4e', '#6f9a5c', '#7aa363', '#587f48', '#86a96a', '#4f7a43'], BOLA2 = new THREE.IcosahedronGeometry(0.5, 1);
 const CAJA = new THREE.BoxGeometry(1, 1, 1), CIL = new THREE.CylinderGeometry(0.5, 0.5, 1, 10), BOLA = new THREE.IcosahedronGeometry(0.5, 1), CONO = new THREE.ConeGeometry(0.5, 1, 9), CILX = new THREE.CylinderGeometry(0.5, 0.5, 1, 14).rotateX(Math.PI / 2);
 // contenedor: caja con chapa acanalada a los costados, puertas en los frentes y techo; el color lo pone cada uno (instancia)
@@ -106,9 +106,9 @@ const SIN_REP = new Map();
 function sinRepetir(base) { let m = SIN_REP.get(base.uuid); if (m) return m; m = base.clone(); const antes = base.onBeforeCompile, clave = base.customProgramCacheKey();
   m.onBeforeCompile = (sh, r) => { if (antes) antes.call(m, sh, r);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vSrW;').replace('#include <project_vertex>', '#include <project_vertex>\nvSrW = (modelMatrix * vec4(transformed, 1.0)).xz;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vSrW;\nfloat srH(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 15731.743); }\nfloat srN(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(srH(i), srH(i + vec2(1.0, 0.0)), f.x), mix(srH(i + vec2(0.0, 1.0)), srH(i + vec2(1.0, 1.0)), f.x), f.y); }')
-      .replace('#include <map_fragment>', '#ifdef USE_MAP\n{ vec4 sA = texture2D( map, vMapUv ); vec4 sB = texture2D( map, mat2( 0.83, -0.56, 0.56, 0.83 ) * vMapUv * 1.37 + vec2( 0.37, 0.11 ) ); float sk = smoothstep( 0.32, 0.68, srN( vSrW / 53.0 ) * 0.7 + srN( vSrW / 19.0 ) * 0.3 ); diffuseColor *= mix( sA, sB, sk ); }\n#endif'); };
-  m.customProgramCacheKey = () => clave + '|sinrep'; SIN_REP.set(base.uuid, m); return m; }
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vSrW; uniform sampler2D tCes;\nfloat srH(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 15731.743); }\nfloat srN(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(srH(i), srH(i + vec2(1.0, 0.0)), f.x), mix(srH(i + vec2(0.0, 1.0)), srH(i + vec2(1.0, 1.0)), f.x), f.y); }')
+      .replace('#include <map_fragment>', '#ifdef USE_MAP\n{ vec4 sA = texture2D( map, vMapUv, 3.0 ); vec4 sB = texture2D( map, mat2( 0.83, -0.56, 0.56, 0.83 ) * vMapUv * 1.37 + vec2( 0.37, 0.11 ), 3.0 ); float sk = smoothstep( 0.32, 0.68, srN( vSrW / 53.0 ) * 0.7 + srN( vSrW / 19.0 ) * 0.3 ); diffuseColor *= mix( sA, sB, sk );\n vec3 ce = mix( texture2D( tCes, vSrW / 2.5 ).rgb, texture2D( tCes, mat2( 0.6, 0.8, -0.8, 0.6 ) * vSrW / 3.4 ).rgb, smoothstep( 0.35, 0.65, srN( vSrW / 5.0 ) ) ); diffuseColor.rgb *= mix( vec3( 1.0 ), ce / max( vec3( 0.01 ), texture2D( tCes, vSrW / 2.5, 14.0 ).rgb ), 0.85 ); }\n#endif'); sh.uniforms.tCes = { value: cesped() }; };
+  m.customProgramCacheKey = () => clave + '|sinrep2'; SIN_REP.set(base.uuid, m); return m; }
 // agua de fondo (el río o el mar alrededor de un puerto): marrón del Río de la Plata o azul, con ondas chicas en relieve que se repiten cada 18 m
 const MAGUA = new Map();
 export function matAgua(k = 'rio') { const os = oscuro(), key = k + os; if (MAGUA.has(key)) return MAGUA.get(key);
@@ -671,24 +671,16 @@ function bordesDeCalle(g, p, ctx, y, mc) { const E = entorno(ctx); if (!E || p.t
   if (ver.length) { const t = texVereda().clone(); t.needsUpdate = true; t.repeat.set(1.84 / 1.6, 1 / 1.6); pon(ver, new THREE.MeshStandardMaterial({ map: t, color: os ? '#6a7078' : '#ffffff', roughness: 0.93 }), false); } }
 
 // ---------- vegetación ----------
-// copa: una bola con bultos, más oscura abajo que arriba (se lee como follaje y no como pelota). En la compu, con más detalle
-const HOJAS = (() => { const g = new THREE.IcosahedronGeometry(0.5, FINO ? 2 : 1), p = g.attributes.position, nrm = g.attributes.normal, n = p.count, col = new Float32Array(n * 3), v = new THREE.Vector3();
-  for (let i = 0; i < n; i++) { v.fromBufferAttribute(p, i).normalize(); const k = 1 + 0.17 * Math.sin(v.x * 7.1 + v.y * 3.3) * Math.cos(v.z * 6.3 - v.y * 4.7) + 0.08 * Math.sin(v.x * 15 + v.z * 13 + v.y * 11), s = 0.58 + 0.5 * (v.y * 0.5 + 0.5) + 0.07 * Math.sin(v.x * 23 + v.z * 19);
-    nrm.setXYZ(i, v.x, v.y, v.z); p.setXYZ(i, v.x * 0.5 * k, v.y * 0.5 * k, v.z * 0.5 * k); col[i * 3] = s * 0.97; col[i * 3 + 1] = s; col[i * 3 + 2] = s * 0.92; }
-  g.setAttribute('color', new THREE.BufferAttribute(col, 3)); return g; })();
-const TRONCO = new THREE.CylinderGeometry(0.28, 0.5, 1, 7);
 // perfil New Jersey (ancho 1, alto 1, largo 1 en z): base ancha, quiebre a un tercio y lomo angosto
 const JERSEY = (() => { const V = (a, b) => new THREE.Vector2(a, b), g = new THREE.ExtrudeGeometry(new THREE.Shape([V(-0.5, 0), V(0.5, 0), V(0.5, 0.1), V(0.22, 0.32), V(0.14, 1), V(-0.14, 1), V(-0.22, 0.32), V(-0.5, 0.1)]), { depth: 1, bevelEnabled: false }); g.translate(0, 0, -0.5); return g; })();
-// mata de pasto: cinco hojas finas abiertas en abanico
-const MATA = (() => { const l = []; for (let i = 0; i < 5; i++) { const a = i * 1.257, c = new THREE.ConeGeometry(0.035, 0.42 + (i % 3) * 0.1, 3, 1, true); c.translate(0, 0.21, 0); c.rotateZ(0.28 + (i % 2) * 0.22); c.rotateY(a); c.translate(Math.cos(a) * 0.05, 0, Math.sin(a) * 0.05); l.push(c); } return mergeGeometries(l); })();
-const OLIVOS = ['#8a9a72', '#7f9168', '#95a47d', '#7a8c66'], V_EUCA = ['#7d9a80', '#6f8f78', '#88a58a', '#789b7c'], V_ALAMO = ['#5d8a47', '#679350', '#557f41'], V_ARBU = ['#5c8a4a', '#6b9856', '#4f7c41', '#7aa05f'], V_PASTO = ['#86a565', '#7b9b5c', '#93b072', '#6f9153', '#a3b97c'];
+const V_PASTO = ['#86a565', '#7b9b5c', '#93b072', '#6f9153', '#a3b97c'];
 // pasto con vida: matas y algún arbusto donde el terreno es pasto y no hay calle, playón ni construcción encima
-function matas(g, p, ctx) { const E = entorno(ctx), bb = cajaDe(p.pts), A = Math.abs(areaSig(p.pts)); if (A < 40) return; const R = azar(semilla(p)), monte = p.mat === 'monte', nM = Math.min(FINO ? 5200 : 500, Math.round(A / (monte ? 8 : 13))), nB = Math.min(FINO ? 60 : 16, Math.round(A / (monte ? 150 : 520)));
+function matas(g, p, ctx) { const E = entorno(ctx), bb = cajaDe(p.pts), A = Math.abs(areaSig(p.pts)); if (A < 40) return; const R = azar(semilla(p)), monte = p.mat === 'monte', nM = Math.min(FINO ? 9000 : 700, Math.round(A / (monte ? 5 : 1.6))), nB = Math.min(FINO ? 60 : 16, Math.round(A / (monte ? 150 : 520)));
   const libre = (x, z, m) => enPoli(x, z, p.pts) && !(E && (E.enCalle(x, z, null, m) || E.enPolis(x, z, E.duros) || E.enPolis(x, z, E.otros) || E.enCaja(x, z, m)));
   // en un campo grande las matas sueltas se pierden: tres de cada cuatro van cerca de las calles, que es donde se mira
   const punto = () => { if (A > 40000 && E && E.calles.length && R() < 0.75) { const c = E.calles[(R() * E.calles.length) | 0], i = 1 + ((R() * (c.pts.length - 1)) | 0), a = c.pts[i - 1], b = c.pts[i], t = R(), dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1, o = (c.h + 2.6 + R() * R() * 26) * (R() < 0.5 ? 1 : -1); return [a[0] + dx * t - dz / l * o, a[1] + dz * t + dx / l * o]; } return [bb[0] + R() * (bb[2] - bb[0]), bb[1] + R() * (bb[3] - bb[1])]; };
-  const ma = [], ar = [], os = oscuro(); for (let i = 0, k = 0; i < nM * 3 && k < nM; i++) { const [x, z] = punto(); if (!libre(x, z, 2.4)) continue; k++; const s = 0.55 + R() * 0.8; ma.push([x, 0.02, z, R() * 6.3, s, s * (0.6 + R() * 0.7), s, os ? '#2c3a2a' : V_PASTO[(R() * V_PASTO.length) | 0]]); }
-  const lm = lote(g, MATA, mat('#ffffff', { roughness: 1, side: THREE.DoubleSide }), ma, false); if (lm) { lm.userData.noChoca = lm.userData.noPica = true; lm.raycast = () => {}; }
+  const ma = [], ar = [], os = oscuro(); for (let i = 0, k = 0; i < nM * 3 && k < nM; i++) { const [x, z] = punto(); if (!libre(x, z, 2.4)) continue; k++; const s = 0.7 + R() * 0.8; ma.push({ x, y: 0.02, z, r: R() * 6.3, k: s * 1.25, ky: s * (0.6 + R() * 0.7), c: V_PASTO[(R() * V_PASTO.length) | 0] }); }
+  for (const lm of pasto(g, ma, os)) { lm.userData.noChoca = lm.userData.noPica = true; lm.raycast = () => {}; }
   for (let i = 0, k = 0; i < nB * 4 && k < nB; i++) { const [x, z] = punto(); if (!libre(x, z, 4)) continue; k++; ar.push([x, z, 'arbusto', 0.7 + R() * 0.9]); }
   if (ar.length) { const n0 = g.children.length; arbolado(g, ar); for (let i = n0; i < g.children.length; i++) { g.children[i].userData.noChoca = g.children[i].userData.noPica = true; g.children[i].raycast = () => {}; } } }
 // autos de verdad en los estacionamientos: los modelos del catálogo (los mismos de la pieza «Vehículo»), todos los de un modelo en un solo dibujo
@@ -1457,12 +1449,12 @@ export const TIPOS = {
   cantero: { n: 'Cantero o seto', g: 'Vegetación', forma: 'linea', capa: 'vegetacion', def: { ancho: 1.6, alto: 0.9 },
     campos: [F.nombre, F.ancho('Ancho (m)', 0.3, 20), F.alto('Alto del seto (m)', 0, 4)],
     armar(p) { const g = new THREE.Group(); g.add(sombra(new THREE.Mesh(cinta(p.pts, p.ancho, 0.06), mat(suelo('pasto'), { polygonOffset: true, polygonOffsetFactor: -8 })), false, true));
-      if (p.alto > 0) { const R = azar(semilla(p)), w = Math.max(0.5, p.ancho * 0.95), it = aLoLargo(p.pts, w * 0.55).map(([x, z]) => [x + (R() - 0.5) * 0.15, p.alto * 0.48, z + (R() - 0.5) * 0.15, R() * 6.3, w * (0.95 + R() * 0.2), p.alto * (1.05 + R() * 0.2), w * (0.95 + R() * 0.2), oscuro() ? '#3d5238' : V_ARBU[(R() * V_ARBU.length) | 0]]); lote(g, HOJAS, mat('#ffffff', { roughness: 1, vertexColors: true }), it); } return g; } },
+      if (p.alto > 0) { const R = azar(semilla(p)), w = Math.max(0.5, p.ancho * 0.95), L = aLoLargo(p.pts, w * 0.5).map(([x, z]) => ({ x: x + (R() - 0.5) * 0.15, y: 0, z: z + (R() - 0.5) * 0.15, t: 'arbusto', k: w * (0.62 + R() * 0.12), ky: p.alto * (0.88 + R() * 0.16) })); if (L.length) plantar(g, L, { R, noche: oscuro(), fino: FINO }); } return g; } },
   arboles: { n: 'Hilera de árboles', g: 'Vegetación', forma: 'linea', capa: 'vegetacion', def: { tipo: 'pino', paso: 7, alto: 1 },
-    campos: [F.nombre, { k: 'tipo', n: 'Árbol', t: 'sel', ops: [['pino', 'Pino'], ['fronda', 'Fronda'], ['alamo', 'Álamo'], ['eucalipto', 'Eucalipto'], ['palmera', 'Palmera'], ['arbusto', 'Arbusto'], ['olivo', 'Olivo (chico)']] }, { k: 'paso', n: 'Cada (m)', t: 'num', min: 2, max: 40, paso: 0.5 }, { k: 'alto', n: 'Tamaño', t: 'num', min: 0.4, max: 2.5, paso: 0.1 }, { k: 'maceta', n: 'Maceta', t: 'sel', ops: [['', 'Sin maceta (en la tierra)'], ['corten', 'Redonda de acero corten'], ['hormigon', 'Redonda de hormigón']] }],
+    campos: [F.nombre, { k: 'tipo', n: 'Árbol', t: 'sel', ops: [['pino', 'Pino'], ['fronda', 'Fronda'], ['alamo', 'Álamo'], ['eucalipto', 'Eucalipto'], ['palmera', 'Palmera'], ['strelitzia', 'Hojas grandes (strelitzia)'], ['arbusto', 'Arbusto'], ['olivo', 'Olivo (chico)']] }, { k: 'paso', n: 'Cada (m)', t: 'num', min: 2, max: 40, paso: 0.5 }, { k: 'alto', n: 'Tamaño', t: 'num', min: 0.4, max: 2.5, paso: 0.1 }, { k: 'maceta', n: 'Maceta', t: 'sel', ops: [['', 'Sin maceta (en la tierra)'], ['corten', 'Redonda de acero corten'], ['hormigon', 'Redonda de hormigón']] }],
     armar(p, ctx) { const g = new THREE.Group(), R = azar(semilla(p)), E = entorno(ctx); arbolado(g, aLoLargo(p.pts, p.paso).filter(([x, z]) => !(E && (E.enCalle(x, z, null, 2.5) || E.enCaja(x, z, 2.5) || E.enPolis(x, z, E.duros) || E.playa(x, z, 3)))).map(([x, z]) => p.maceta ? [x, z, p.tipo, p.alto * (0.9 + R() * 0.2), p.maceta] : [x + (R() - 0.5) * 1.2, z + (R() - 0.5) * 1.2, p.tipo, p.alto * (0.8 + R() * 0.4)])); return g; } },
   arbol: { n: 'Árbol', g: 'Vegetación', forma: 'punto', capa: 'vegetacion', def: { tipo: 'fronda', alto: 1 },
-    campos: [F.nombre, { k: 'tipo', n: 'Árbol', t: 'sel', ops: [['fronda', 'Fronda'], ['pino', 'Pino'], ['alamo', 'Álamo'], ['eucalipto', 'Eucalipto'], ['palmera', 'Palmera'], ['arbusto', 'Arbusto'], ['olivo', 'Olivo (chico)']] }, { k: 'alto', n: 'Tamaño', t: 'num', min: 0.4, max: 3, paso: 0.1 }, { k: 'maceta', n: 'Maceta', t: 'sel', ops: [['', 'Sin maceta (en la tierra)'], ['corten', 'Redonda de acero corten'], ['hormigon', 'Redonda de hormigón']] }],
+    campos: [F.nombre, { k: 'tipo', n: 'Árbol', t: 'sel', ops: [['fronda', 'Fronda'], ['pino', 'Pino'], ['alamo', 'Álamo'], ['eucalipto', 'Eucalipto'], ['palmera', 'Palmera'], ['strelitzia', 'Hojas grandes (strelitzia)'], ['arbusto', 'Arbusto'], ['olivo', 'Olivo (chico)']] }, { k: 'alto', n: 'Tamaño', t: 'num', min: 0.4, max: 3, paso: 0.1 }, { k: 'maceta', n: 'Maceta', t: 'sel', ops: [['', 'Sin maceta (en la tierra)'], ['corten', 'Redonda de acero corten'], ['hormigon', 'Redonda de hormigón']] }],
     armar(p, ctx) { const g = new THREE.Group(), E = entorno(ctx); if (E && E.playa(p.x || 0, p.z || 0, 3)) return g; arbolado(g, [[0, 0, p.tipo, p.alto, p.maceta]]); return g; } },
 
   // construcciones
@@ -1947,6 +1939,18 @@ export const TIPOS = {
         const a = lote(g, BOLA2, mat('#ffffff', { roughness: 0.9 }), co), b = lote(g, CIL, mat('#6b5a48', { roughness: 0.9 }), tr, false); if (a) a.userData.noChoca = true; if (b) b.userData.noChoca = true; }
      } } },
   // ---------- puente o viaducto: una calle en altura, con rampa en las puntas, pilas y, si hace falta, un tramo en arco ----------
+  // pasarela entre edificios, techada (22/12): piso en alto, baranda de caño, columnas redondas y losa plana arriba; en las puntas, una puerta de vidrio si hace falta
+  pasarela: { n: 'Pasarela techada (puente entre edificios)', g: 'Construcción', forma: 'linea', capa: 'base', etiqueta: p => p.nombre, def: { ancho: 3, alto: 1.9, techo: 2.8, piso: '#c4892b', color: '#d8cdb4', cada: 5.5, baranda: true, puerta: '' },
+    campos: [F.nombre, F.ancho('Ancho (m)', 1, 12), { k: 'alto', n: 'Alto del piso (m, 0 = al ras)', t: 'num', min: 0, max: 20, paso: 0.1 }, { k: 'techo', n: 'Del piso al techo (m, 0 = sin techo)', t: 'num', min: 0, max: 8, paso: 0.1 }, { k: 'cada', n: 'Una columna cada (m)', t: 'num', min: 2, max: 20, paso: 0.5 }, { k: 'piso', n: 'Color del piso', t: 'color' }, F.color('Color de losa y columnas'), { k: 'baranda', n: 'Con baranda', t: 'bool' }, { k: 'puerta', n: 'Puerta de vidrio', t: 'sel', ops: [['', 'Sin puerta'], ['a', 'En la punta donde se empezó'], ['b', 'En la otra punta'], ['ab', 'En las dos puntas']] }],
+    armar(p) { const g = new THREE.Group(), P = p.pts || []; if (P.length < 2) return g; const os = oscuro(), osc = c => os ? mix(c, '#000', 0.4) : c, H = Math.max(0, +p.alto || 0), T = +p.techo > 0 ? H + +p.techo : 0, w = p.ancho / 2, DS = { side: THREE.DoubleSide };
+      const mP = mat(osc(p.piso), { roughness: 0.55, ...DS }), mL = mat(osc(p.color), { roughness: 0.9, ...DS }), mB = mat(osc('#dfe1dc'), { roughness: 0.4, metalness: 0.25 }), mN = mat('#17191b', { roughness: 0.4, metalness: 0.4 }), mV = mat(os ? '#ffe2b0' : '#3b4a52', { roughness: 0.06, metalness: 0.4, transparent: true, opacity: 0.55, emissive: os ? '#ffcf8a' : '#000000', emissiveIntensity: os ? 0.5 : 0 });
+      const losa = (y0, y1, an, m, md = m) => { g.add(sombra(new THREE.Mesh(cinta(P, an, y1), m))); g.add(sombra(new THREE.Mesh(cinta(P, an, y0), md))); for (const s of [-1, 1]) g.add(sombra(new THREE.Mesh(cintaVertical(offset(P, s * an / 2), y1 - y0, (y0 + y1) / 2), mL))); };
+      losa(Math.max(0.02, H - 0.24), H + 0.03, p.ancho, mP, mL); if (T) losa(T, T + 0.24, p.ancho + 0.7, mL);
+      const col = [], pos = [], cano = []; for (const s of [-1, 1]) { const L = offset(P, s * (w - 0.12)); if (T || H > 0.6) for (const [x, z] of aLoLargo(L, +p.cada || 5.5)) col.push([x, (T || H) / 2, z, 0, 0.34, T || H, 0.34]);
+        if (p.baranda) { for (const [x, z] of aLoLargo(L, 1.6)) pos.push([x, H + 0.48, z, 0, 0.045, 0.96, 0.045]); for (let i = 1; i < L.length; i++) { const a = L[i - 1], b = L[i], d = Math.hypot(b[0] - a[0], b[1] - a[1]), r = Math.atan2(b[0] - a[0], b[1] - a[1]); for (const [y, q] of [[0.96, 0.065], [0.64, 0.04], [0.32, 0.04]]) cano.push([(a[0] + b[0]) / 2, H + y, (a[1] + b[1]) / 2, r, q, q, d]); } } }
+      if (col.length) lote(g, CIL24, mL, col); if (pos.length) lote(g, CIL, mB, pos); if (cano.length) lote(g, CILX, mB, cano);
+      const puerta = (a, b) => { const k = new THREE.Group(), h = Math.min(2.5, T ? +p.techo : 2.5); for (const [x0, x1, y0, y1] of [[-w, w, h - 0.12, h], [-w, w, 0, 0.12], [-w, -w + 0.1, 0, h], [w - 0.1, w, 0, h], [-0.06, 0.06, 0, h], [0, w, 1, 1.12]]) caja(k, x0, y0, 0, x1, y1, 0.1, mN); caja(k, -w, 0.1, 0.04, w, h - 0.1, 0.06, mV, false); k.position.set(a[0], H + 0.03, a[1]); k.rotation.y = Math.atan2(b[0] - a[0], b[1] - a[1]); g.add(k); };
+      if (/a/.test(p.puerta || '')) puerta(P[0], P[1]); if (/b/.test(p.puerta || '')) puerta(P[P.length - 1], P[P.length - 2]); return g; } },
   puente: { n: 'Puente o viaducto', g: 'Terreno', forma: 'linea', capa: 'base', etiqueta: p => p.nombre,
     def: { ancho: 12, alto: 8, rampaA: 60, rampaB: 60, pilas: 30, carriles: 2, cantero: true, arco: 0, arcoEn: 50, arcoAlto: 40, color: '#c4c8cb', acero: '#f1f3f4' },
     campos: [F.nombre, F.ancho('Ancho (m)', 3, 60), F.alto('Alto de la calzada (m)', 2, 40, 0.5),
@@ -2230,31 +2234,13 @@ export const TIPOS = {
 };
 export const GRUPOS = ['Terreno', 'Construcción', 'Oficina', 'Cocina', 'Baño', 'Living y descanso', 'Muebles', 'Control de acceso', 'Logística', 'Puerto', 'Vegetación', 'Equipos', 'Personas y vehículos'];
 
-// árboles: tronco + copa, todos los de una pieza en dos o tres dibujos
-function arbolado(g, lista) { const tr = [], co = [], pi = [], pa = [], ma = { corten: [], hormigon: [] }, R = azar(lista.length * 31 + 7), T = oscuro();
-  const copa = (x, y, z, sx, sy, sz, cols) => co.push([x, y, z, R() * 6.3, sx, sy, sz, cols[(R() * cols.length) | 0]]);
-  for (let [x, z, t, k = 1, mc] of lista) {
-    // maceta redonda: el árbol queda plantado arriba de la tierra de la maceta (y los que no son olivo, más chicos)
-    const y0 = mc && ma[mc] ? 0.56 : 0, n0 = [tr.length, co.length, pi.length, pa.length]; if (y0) { ma[mc].push([x, 0.28, z, 0, 1.4, 0.56, 1.4]); if (t !== 'olivo') k *= 0.6; }
-    if (t === 'olivo') { // olivo chico de vereda: tronco corto que se abre en dos o tres ramas y copa rala gris verdosa
-      const h = 1.5 * k, n = 2 + (R() * 2 | 0), a0 = R() * 6.3; tr.push([x, y0 + h / 2, z, 0, 0.22 * k, h, 0.22 * k]);
-      for (let i = 0; i < n; i++) { const a = a0 + i * 6.283 / n, rr = 0.55 * k; tr.push([x + Math.cos(a) * rr * 0.5, y0 + h + 0.55 * k, z + Math.sin(a) * rr * 0.5, 0, 0.12 * k, 1.2 * k, 0.12 * k]);
-        copa(x + Math.cos(a) * rr, y0 + h + 1.5 * k + R() * 0.3 * k, z + Math.sin(a) * rr, 1.9 * k, 1.35 * k, 1.9 * k, OLIVOS); }
-      copa(x, y0 + h + 2.1 * k, z, 1.6 * k, 1.1 * k, 1.6 * k, OLIVOS); continue; }
-    if (t === 'pino') { tr.push([x, 2 * k, z, 0, 0.5 * k, 4 * k, 0.5 * k]); const v = PINOS[(R() * PINOS.length) | 0], e = 0.85 + R() * 0.3; pi.push([x, 4.6 * k, z, R() * 6, 5.4 * k * e, 5.2 * k, 5.4 * k * e, v], [x, 7 * k, z, R() * 6, 4.4 * k * e, 5 * k, 4.4 * k * e, v], [x, 9.3 * k, z, R() * 6, 3.3 * k * e, 4.6 * k, 3.3 * k * e, v], [x, 11.4 * k, z, R() * 6, 2.1 * k * e, 3.8 * k, 2.1 * k * e, v]); }
-    else if (t === 'palmera') { tr.push([x, 4.5 * k, z, 0, 0.5 * k, 9 * k, 0.5 * k]); pa.push([x, 9.2 * k, z, R() * 6, 4.6 * k, 1.1 * k, 4.6 * k]); }
-    else if (t === 'arbusto') { const n = 2 + (R() * 2 | 0); for (let i = 0; i < n; i++) { const a = R() * 6.3, rr = i ? 0.55 * k : 0, s = (1.3 + R() * 0.7) * k * (i ? 0.75 : 1); copa(x + Math.cos(a) * rr, s * 0.36, z + Math.sin(a) * rr, s, s * 0.8, s, V_ARBU); } }
-    else if (t === 'alamo') { const h = (11 + R() * 3) * k; tr.push([x, h * 0.2, z, 0, 0.5 * k, h * 0.4, 0.5 * k]); for (let i = 0; i < 6; i++) { const w = (i === 0 ? 1.7 : 2.25 - i * 0.26) * k; copa(x + (R() - 0.5) * 0.25 * k, h * (0.24 + i * 0.135), z + (R() - 0.5) * 0.25 * k, w, h * 0.27, w, V_ALAMO); } }
-    else if (t === 'eucalipto') { const h = (13 + R() * 4) * k; tr.push([x, h * 0.34, z, 0, 0.6 * k, h * 0.68, 0.6 * k]); const n = 8 + (R() * 3 | 0); for (let i = 0; i < n; i++) { const a = R() * 6.3, f = i / n, rr = (0.5 + R() * 2.6) * k * (1 - f * 0.5), s = (3.6 + R() * 2.4) * k * (1 - f * 0.3); copa(x + Math.cos(a) * rr, h * (0.5 + f * 0.48), z + Math.sin(a) * rr, s, s * 0.9, s, V_EUCA); } }
-    else { // fronda: una copa central, un anillo de bultos más bajos y un remate arriba; cada bulto de un verde distinto
-      const h = (3 + R() * 0.8) * k, s0 = (4.3 + R() * 1.2) * k, n = 4 + (R() * 2 | 0), a0 = R() * 6.3; tr.push([x, h / 2, z, 0, 0.55 * k, h, 0.55 * k]); copa(x, h + s0 * 0.33, z, s0, s0 * 0.86, s0, VERDES);
-      for (let i = 0; i < n; i++) { const a = a0 + i * 6.283 / n + (R() - 0.5) * 0.5, rr = s0 * (0.3 + R() * 0.12), s = s0 * (0.52 + R() * 0.2); copa(x + Math.cos(a) * rr, h + s0 * (0.12 + R() * 0.2), z + Math.sin(a) * rr, s, s * 0.85, s, VERDES); }
-      copa(x + (R() - 0.5) * k, h + s0 * 0.68, z + (R() - 0.5) * k, s0 * 0.55, s0 * 0.5, s0 * 0.55, VERDES); }
-    if (y0) for (const [L, i0] of [[tr, n0[0]], [co, n0[1]], [pi, n0[2]], [pa, n0[3]]]) for (let i = i0; i < L.length; i++) L[i][1] += y0; }
+// árboles: las formas y el viento están en vegetacion.js
+function arbolado(g, lista) { const ma = { corten: [], hormigon: [] }, R = azar(lista.length * 31 + 7 + Math.abs(Math.round((lista[0] || [0])[0] * 13))), T = oscuro(), L = [];
+  // maceta redonda: el árbol queda plantado arriba de la tierra de la maceta (y los que no son olivo, más chicos)
+  for (let [x, z, t, k = 1, mc] of lista) { let y = 0; if (mc && ma[mc]) { y = 0.56; ma[mc].push([x, 0.28, z, 0, 1.4, 0.56, 1.4]); if (t !== 'olivo') k *= 0.6; } L.push({ x, y, z, t, k }); }
   if (ma.corten.length) lote(g, CIL24, mat(T ? '#4a3326' : '#7b4a2f', { roughness: 0.9, metalness: 0.15 }), ma.corten);
   if (ma.hormigon.length) lote(g, CIL24, mat(T ? '#64686b' : '#b9bbb6', { roughness: 0.95 }), ma.hormigon);
-  lote(g, TRONCO, mat(T ? '#3b3026' : '#6b5440', { roughness: 1 }), tr); const fo = [lote(g, HOJAS, mat(T ? '#5d6b5a' : '#ffffff', { roughness: 1, vertexColors: true }), co), lote(g, CONO2, mat(T ? '#5d6b5a' : '#ffffff', { roughness: 1 }), pi),
-  lote(g, CONO, mat(T ? '#22361f' : '#6f9a5c', { roughness: 1, flatShading: true }), pa.map(q => { q[5] *= -1; return q; }))]; for (const k of fo) if (k) k.userData.follaje = true; }   // las copas: se pasa por abajo de las que arrancan arriba de la cintura
+  plantar(g, L, { R, noche: T, fino: FINO }); }
 // línea corrida hacia un costado (bordes de ruta)
 // tendido con altura en cada punto [x, z, y]: el mazo es un tubo recto por tramo (las esquinas en ángulo, como se tiende de verdad).
 // y = 0: va picado en el piso, se marca la canaleta tapada con mortero y el mazo apenas asomando para que se lea el recorrido.
