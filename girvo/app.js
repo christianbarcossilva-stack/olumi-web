@@ -160,7 +160,7 @@ async function start() {
   document.body.classList.remove('fuera'); if (!Barra.listo) { Barra.listo = true; Barra.iniciar(); }
   await cargar(true);
   if (!S.d) return gate('No se pudo leer Girvo en la base. Probá de nuevo en un momento.');
-  await ruta();
+  await ruta(); if (Con.on) Con.volver();
   setInterval(() => { if (document.visibilityState !== 'visible' || document.body.classList.contains('open') || S.siguiendo) return;
     S.f ? cargarFlujo(true) : Ag.abierto() ? Ag.refrescar() : S.vista === 'ejecuciones' ? (Ej.quieto() && Ej.cargar()) : ['base', 'tablero'].includes(S.vista) ? null : cargar(true); }, 15000);
 }
@@ -179,6 +179,7 @@ async function ruta() {
     const solo = (h.match(/solo=(\w+)/) || [])[1]; if (solo && S.vista === 'ejecuciones') Ej.filtro({ solo });
     dibujar();
     if (S.vista === 'conexiones') { await Cx.cargar(); dibujar(); }
+    if (Con.on && ['conexiones', 'modulos', 'agentes'].includes(S.vista)) { await Con.cargar(); dibujar(); }
     if (S.vista === 'ejecuciones') Ej.cargar();
     if (S.vista === 'base') Base.cargar();
     nuevo()?.alEntrar(S.vista);
@@ -349,7 +350,7 @@ const archivar = f => f.archivado
 
 // Flujo nuevo: empresa, nombre y de dónde arranca (plantilla, en blanco o un archivo de n8n). Nace apagado y en prueba.
 function flujoNuevo(copiar) {
-  const emp = S.d.empresas, pl = [...(S.cat.plantillas || []), { id: 'blanco', nombre: 'En blanco', descripcion: 'Solo el disparador «Llega un aviso». Sumale los pasos que quieras.', b: 'disparo.aviso' },
+  const emp = S.d.empresas, pl = [...(Con.on ? [{ id: 'copiloto', nombre: 'Contárselo al copiloto', descripcion: 'Escribís lo que querés que haga, con tus palabras, y el copiloto arma el borrador.', b: 'ia.escribir' }] : []), ...(S.cat.plantillas || []), { id: 'blanco', nombre: 'En blanco', descripcion: 'Solo el disparador «Llega un aviso». Sumale los pasos que quieras.', b: 'disparo.aviso' },
     { id: 'n8n', nombre: 'Traer un flujo de n8n', descripcion: 'Elegís el archivo que se baja de n8n y Girvo arma el dibujo con sus bloques. Las claves no se copian.', b: 'flujo.llamar' }];
   confirmar(copiar ? 'Copiar a otra empresa' : 'Nuevo flujo', copiar ? `Se copia el dibujo publicado de «${esc(copiar.nombre)}». Nace apagado y en prueba; el paso «Agente» queda sin elegir si la empresa es otra.` : 'Elegí la empresa y de dónde arrancar. Nace apagado y en prueba: no hace nada hasta que lo prendas.', copiar ? 'Copiar' : 'Crear', async () => {
     const org = $('#n-org').value, nombre = $('#n-nombre').value.trim();
@@ -361,11 +362,12 @@ function flujoNuevo(copiar) {
       let dibujo;
       try {
         if (id === 'n8n') { const f = $('#n-archivo').files[0]; if (!f) { toast('Elegí el archivo de n8n'); return false; } const x = await deN8n(JSON.parse(await f.text())); if (!x) return false; dibujo = x.dibujo; informe = x; }
-        else dibujo = id === 'blanco' ? { v: 1, nodos: [{ id: 'aviso', bloque: 'disparo.aviso', nombre: 'Llega un aviso', x: 0, y: 0, ajustes: {} }], enlaces: [] } : await (await fetch(`/girvo/plantillas/${id}.json`, { cache: 'no-cache' })).json();
+        else dibujo = ['blanco', 'copiloto'].includes(id) ? { v: 1, nodos: [{ id: 'aviso', bloque: 'disparo.aviso', nombre: 'Llega un aviso', x: 0, y: 0, ajustes: {} }], enlaces: [] } : await (await fetch(`/girvo/plantillas/${id}.json`, { cache: 'no-cache' })).json();
       } catch { toast(id === 'n8n' ? 'Ese archivo no es un flujo de n8n' : 'No se pudo leer la plantilla'); return false; }
       r = await sb.rpc('auto_flujo_crear', { org, nombre, dibujo: { ...dibujo, plantilla: id } });
     }
     if (r.error) { toast(/dibujo_invalido/.test(r.error.message) ? r.error.message.replace(/.*dibujo_invalido:\s*/, '') : 'No se pudo crear'); return false; }
+    if (!copiar && document.querySelector('[name=pl]:checked')?.value === 'copiloto') sessionStorage.setItem('girvo.cop', r.data);
     if (informe) sessionStorage.setItem('girvo.informe', JSON.stringify({ id: r.data, filas: informe.filas }));
     toast(copiar ? 'Copiado: está apagado y en prueba' : 'Flujo creado: está apagado y en prueba'); await cargar(true); location.hash = 'flujo=' + r.data;
   }, `<label>Empresa<select class="inp" id="n-org">${emp.map(e => `<option value="${e.id}" ${e.id === (copiar?.org || S.fe || emp[0]?.id) ? 'selected' : ''}>${esc(e.nombre)}</option>`).join('')}</select></label>

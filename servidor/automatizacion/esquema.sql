@@ -184,6 +184,41 @@ begin
   return (select v.definicion from auto_versiones v where v.flujo_id = flujo and v.numero = auto_version.numero);
 end $$;
 
+-- ── v0.7 · Trabajos que pide la página al motor: copiloto, entrar con una cuenta y mirar un servidor MCP. La respuesta queda en auto_ejecuciones ──
+create or replace function auto_pedir(org uuid, que text, datos jsonb)
+returns uuid language plpgsql security definer set search_path = public as $$
+declare c uuid := gen_random_uuid(); ok text[] := case que when 'copiloto' then array['pedido', 'charla', 'dibujo', 'error'] when 'cuenta' then array['nombre', 'cifrado'] when 'mcp' then array['url', 'conexion'] end;
+begin
+  if not coalesce(is_platform_admin(), false) then raise exception 'sin_permiso'; end if;
+  if ok is null or jsonb_typeof(datos) <> 'object' or octet_length(datos::text) > 400000 or not exists (select 1 from orgs where id = org) then raise exception 'pedido_invalido'; end if;
+  insert into auto_trabajos (org_id, paso, datos) values (org, '__' || que, (select coalesce(jsonb_object_agg(k, v), '{}') from jsonb_each(datos) x(k, v) where k = any (ok)) || jsonb_build_object('corrida', c));
+  return c;
+end $$;
+-- La aplicación de Google o Microsoft de Unity Tech: el identificador es público (va en la dirección a la que se manda a la persona) y el secreto llega cifrado.
+alter table auto_motor add column if not exists apps jsonb not null default '{}';
+create or replace function auto_app_poner(prov text, id text, cifrado text)
+returns boolean language plpgsql security definer set search_path = public as $$
+begin
+  if not coalesce(is_platform_admin(), false) then raise exception 'sin_permiso'; end if;
+  if prov not in ('google', 'microsoft') or auto_app_poner.id !~ '^[A-Za-z0-9._-]{8,200}$' or cifrado !~ '^v2:[A-Za-z0-9+/=]+$' or length(cifrado) > 4003 then raise exception 'app_invalida'; end if;
+  update auto_motor m set apps = m.apps || jsonb_build_object(prov, jsonb_build_object('id', auto_app_poner.id, 'secreto', cifrado)) where m.id = 1;
+  return found;
+end $$;
+-- Qué usa cada flujo y cada agente (para saber qué depende de una conexión o de un módulo antes de tocarlos) y cuánto cuesta cada mensaje de un agente.
+create or replace function auto_usos()
+returns json language plpgsql stable security definer set search_path = public as $$
+begin
+  if not coalesce(is_platform_admin(), false) then raise exception 'sin_permiso'; end if;
+  return json_build_object(
+    'flujos', coalesce((select json_agg(json_build_object('id', f.id, 'org', f.org_id, 'nombre', f.nombre, 'prendido', f.prendido, 'pasos',
+        (select json_agg(json_build_object('nombre', n ->> 'nombre', 'bloque', n ->> 'bloque', 'conexion', n -> 'ajustes' ->> 'conexion', 'secreto', n -> 'ajustes' ->> 'secreto', 'modelos', n -> 'ajustes' -> 'modelos', 'agente', n -> 'ajustes' ->> 'agente'))
+         from jsonb_array_elements(coalesce(f.definicion -> 'nodos', '[]')) n))) from auto_flujos f where f.archivado is null), '[]'),
+    'agentes', coalesce((select json_agg(json_build_object('id', a.id, 'org', a.org_id, 'nombre', a.nombre, 'prendido', a.prendido, 'modelos', a.config -> 'modelos', 'mcp', (select json_agg(m ->> 'conexion') from jsonb_array_elements(case when jsonb_typeof(a.config -> 'mcp') = 'array' then a.config -> 'mcp' else '[]' end) m where (m ->> 'on')::boolean),
+        'herramientas', (select json_object_agg(h.key, h.value ->> 'conexion') from jsonb_each(coalesce(a.config -> 'herramientas', '{}')) h where (h.value ->> 'on')::boolean))) from auto_agentes a), '[]'),
+    'costos', coalesce((select json_agg(x) from (select e.detalle -> 'ia' ->> 'agente' agente, count(*) mensajes, sum(e.gasto_usd) usd, round(avg((e.detalle -> 'ia' -> 'fichas' ->> 0)::numeric + (e.detalle -> 'ia' -> 'fichas' ->> 1)::numeric)) fichas, round(avg(e.ms)) ms
+        from auto_ejecuciones e where e.creado > now() - interval '30 days' and e.detalle -> 'ia' ->> 'agente' is not null and e.gasto_usd > 0 group by 1) x), '[]'));
+end $$;
+
 -- ── v0.3 · Agentes: instrucciones, modelos, herramientas, memoria por persona y conocimiento de la empresa ──
 -- Un agente es de una empresa (org). Su memoria y sus documentos nunca se mezclan con los de otra.
 create table if not exists auto_agentes (
@@ -735,6 +770,7 @@ returns json language plpgsql stable security definer set search_path = public a
 begin
   if not coalesce(is_platform_admin(), false) then raise exception 'sin_permiso'; end if;
   return json_build_object('publica', (select publica from auto_motor where id = 1),
+    'apps', (select json_object_agg(k, v ->> 'id') from auto_motor m, jsonb_each(m.apps) x(k, v) where m.id = 1),
     'claves', coalesce((select json_agg(json_build_object('org', c.org_id, 'nombre', c.nombre, 'actualizado', c.actualizado, 'desdePagina', c.valor like 'v2:%',
       'ok', c.ok, 'detalle', c.detalle, 'probada', c.probada)) from auto_claves c), '[]'));
 end $$;
@@ -748,7 +784,7 @@ begin
   if not coalesce(is_platform_admin(), false) then raise exception 'sin_permiso'; end if;
   return json_build_object(
     'ahora', now(),
-    'motor', (select row_to_json(m) from auto_motor m),
+    'motor', (select to_jsonb(m) - 'apps' from auto_motor m),
     'empresas', coalesce((select json_agg(json_build_object('id', o.id, 'nombre', o.name) order by o.name) from orgs o), '[]'),
     'modulos', coalesce((select json_agg(row_to_json(m) order by m.titulo) from auto_modulos m), '[]'),
     'serie', (select json_agg(json_build_object('dia', d::date,
@@ -832,7 +868,7 @@ end $$;
 --    las del motor, solo con la clave de servicio. Nada para quien no entró. ──
 do $$ declare f record; t text;
   tablas text[] := array['auto_flujos', 'auto_claves', 'auto_estado', 'auto_trabajos', 'auto_ejecuciones', 'auto_gasto', 'auto_motor', 'auto_versiones', 'auto_agentes', 'auto_agente_versiones', 'auto_memoria', 'auto_documentos', 'auto_conocimiento', 'auto_gasto_agente', 'auto_aprobaciones', 'auto_modulos'];
-  de_la_pagina text[] := array['auto_cambiar', 'auto_poner_tope', 'auto_paso', 'auto_reintentar', 'auto_volver', 'auto_version', 'auto_agente', 'auto_agente_guardar', 'auto_agente_volver', 'auto_agente_prender', 'auto_memoria_poner', 'auto_memoria_borrar', 'auto_doc_cargar', 'auto_doc_borrar', 'auto_agente_charla', 'auto_agente_corrida', 'auto_decidir', 'auto_flujo_crear', 'auto_flujo_copiar', 'auto_clave_borrar', 'auto_modulo_guardar', 'auto_modulo_borrar', 'auto_borrador', 'auto_guardar', 'auto_flujo', 'auto_probar', 'auto_probar_desde', 'auto_flujo_ajustar', 'auto_flujo_archivar', 'auto_corridas', 'auto_corrida', 'auto_reintentar_corridas', 'auto_clave_probar', 'auto_clave_poner', 'auto_conexiones', 'auto_panel', 'auto_base', 'auto_base_filas'];
+  de_la_pagina text[] := array['auto_cambiar', 'auto_poner_tope', 'auto_paso', 'auto_reintentar', 'auto_volver', 'auto_version', 'auto_pedir', 'auto_app_poner', 'auto_usos', 'auto_agente', 'auto_agente_guardar', 'auto_agente_volver', 'auto_agente_prender', 'auto_memoria_poner', 'auto_memoria_borrar', 'auto_doc_cargar', 'auto_doc_borrar', 'auto_agente_charla', 'auto_agente_corrida', 'auto_decidir', 'auto_flujo_crear', 'auto_flujo_copiar', 'auto_clave_borrar', 'auto_modulo_guardar', 'auto_modulo_borrar', 'auto_borrador', 'auto_guardar', 'auto_flujo', 'auto_probar', 'auto_probar_desde', 'auto_flujo_ajustar', 'auto_flujo_archivar', 'auto_corridas', 'auto_corrida', 'auto_reintentar_corridas', 'auto_clave_probar', 'auto_clave_poner', 'auto_conexiones', 'auto_panel', 'auto_base', 'auto_base_filas'];
   del_motor text[] := array['auto_tomar', 'auto_sumar_gasto', 'auto_buscar', 'auto_gasto_de_agente', 'auto_validar'];
 begin
   for f in select p.oid::regprocedure::text firma, p.proname from pg_proc p join pg_namespace s on s.oid = p.pronamespace

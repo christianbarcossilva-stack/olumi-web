@@ -128,17 +128,31 @@ export async function correrAgente({ ctx, almacen, catalogo, agente, entrada, es
     }
   }
   // Las herramientas prendidas: las de Girvo y los módulos propios («mod_<slug>»).
-  const H = {};
+  const H = {}, usadasMal = [];
   for (const [n, h] of Object.entries(cfg.herramientas || {})) {
     if (!h?.on) continue;
     if (HERRAMIENTAS[n] && cat.herramientas[n]) H[n] = { ...HERRAMIENTAS[n], titulo: cat.herramientas[n].titulo, descripcion: cat.herramientas[n].descripcion, aprobar: !!h.aprobar, ajustes: h };
     else if (n.startsWith('mod_')) { const m = await almacen.modulo(n.slice(4)); if (m) H[n] = deModulo(m, !!h.aprobar); }
   }
+  // Las herramientas de los servidores MCP que tenga puestos. Si uno no contesta, el agente sigue con las demás.
+  for (const [i, s] of (Array.isArray(cfg.mcp) ? cfg.mcp : []).slice(0, 5).entries()) {
+    if (!s?.on || !s.url) continue;
+    try {
+      const cli = ctx.p.mcp(s.url, s.conexion ? ctx.clave(s.conexion) : '', ctx.version), usa = Array.isArray(s.herramientas) && s.herramientas.length ? s.herramientas : null;
+      for (const h of (await cli.herramientas()).filter((h) => !usa || usa.includes(h.nombre)).slice(0, 30)) {
+        const n = `mcp${i + 1}_${h.nombre.replace(/[^\w-]/g, '_')}`.slice(0, 60);
+        H[n] ??= { titulo: `${h.titulo} (${s.nombre || new URL(s.url).host})`, descripcion: sanear(h.descripcion || h.titulo), parametros: h.esquema, libre: true, efecto: !s.solo_lee, aprobar: !s.solo_lee && s.aprobar !== false,
+          hacer: async (c, a) => { const f = async () => ({ r: await cli.usar(h.nombre, a, h.esquema) }), x = s.solo_lee ? await f() : await ctx.efecto('mcp', f, { r: { ok: true } }, { a: new URL(s.url).host, texto: `${h.nombre} ${corto(JSON.stringify(a), 300)}` }); const t = JSON.stringify(x.r ?? null); return t.length > 8000 ? { recortado: t.slice(0, 8000) } : x.r; },
+          resumen: () => `Usó «${h.titulo}» de ${s.nombre || 'MCP'}` };
+      }
+    } catch (e) { usadasMal.push(`${s.nombre || 'Un servidor MCP'} no contestó: ${corto(e.message, 120)}`); }
+  }
   const activas = Object.keys(H), herramientas = activas.map((n) => ({ nombre: n, descripcion: H[n].descripcion, parametros: H[n].parametros }));
   const modelos = (cfg.modelos || []).filter((m) => cat.modelos[m]);
   if (!modelos.length) modelos.push(Object.keys(cat.modelos)[0]);
   const tope = Number(cfg.tope_usd ?? 10), max = Math.min(Math.max(Number(cfg.pasos) || 5, 1), 10);
-  let { T, pasos = 0, usadas = [] } = estado || {}, gasto = 0, modeloUsado = '';
+  let { T, pasos = 0, usadas = [] } = estado || {}, gasto = 0, modeloUsado = '', fichas = [0, 0];
+  for (const m of usadasMal) usadas.push({ herramienta: 'mcp', resumen: m, ok: false });
 
   if (!(await almacen.gastoAgente(agente.id, 0, tope)) || !(await ctx.sumarGasto(0)))
     return { respuesta: '', usadas, sinIA: true, resumen: 'Llegó a su tope de gasto del mes: no contestó' };
@@ -184,7 +198,7 @@ export async function correrAgente({ ctx, almacen, catalogo, agente, entrada, es
       try {
         const r = await ctx.p.chat({ modelo: m, sistema, mensajes: T, herramientas: conHerramientas ? herramientas : [], temperatura: Number(cfg.temperatura ?? 0.3) });
         const [pe, ps] = cat.modelos[m].precio, usd = (r.entra * pe + r.sale * ps) / 1e6;
-        gasto += usd; modeloUsado = m;
+        gasto += usd; modeloUsado = m; fichas = [fichas[0] + (r.entra || 0), fichas[1] + (r.sale || 0)];
         await almacen.gastoAgente(agente.id, usd, tope); await ctx.sumarGasto(usd);
         return r;
       } catch (e) { error = e; }
@@ -196,7 +210,7 @@ export async function correrAgente({ ctx, almacen, catalogo, agente, entrada, es
   // actúa afuera una sola vez por mensaje y a lo sumo 12 en total. Lo que devuelven vuelve limpio. Si una pide aprobación, se pausa acá.
   async function usar(llamadas, aprobada) {
     for (let i = 0; i < llamadas.length; i++) {
-      const l = llamadas[i], h = H[l.nombre], ok = !!h, v = ok ? validarArgs(h.parametros, l.args) : {};
+      const l = llamadas[i], h = H[l.nombre], ok = !!h, v = !ok ? {} : h.libre ? { args: l.args && typeof l.args === 'object' ? l.args : {} } : validarArgs(h.parametros, l.args);
       const no = !ok ? 'Esa herramienta no está disponible.' : v.error || (h.efecto && usadas.some((u) => u.herramienta === l.nombre) ? 'Ya se usó con este mensaje: no se repite.' : usadas.length >= 12 ? 'Demasiadas herramientas para un mensaje.' : '');
       if (!no && h.efecto && h.aprobar && !ctx.sombra && aprobada !== l.id) {
         const titulo = h.titulo;
@@ -233,6 +247,6 @@ export async function correrAgente({ ctx, almacen, catalogo, agente, entrada, es
   if (c.nombre) mem.nombre = corto(c.nombre, 120);
   await anotar(c.mensaje, respuesta);
 
-  return { respuesta, usadas, pasado: !!c.salida.pasado, pedido: c.salida.pedido || null, calificado: c.salida.calificado || null, modelo: modeloUsado, gasto, pasos, ...(frenada ? { guardia: 'respuesta frenada: ' + frenada } : {}),
+  return { respuesta, usadas, pasado: !!c.salida.pasado, pedido: c.salida.pedido || null, calificado: c.salida.calificado || null, modelo: modeloUsado, gasto, pasos, fichas, agente: agente.id, ...(frenada ? { guardia: 'respuesta frenada: ' + frenada } : {}),
     resumen: (frenada ? `Respuesta frenada (${frenada}): mandó una segura` : respuesta ? `Contestó: «${corto(respuesta, 70)}»` : 'Decidió no contestar') + (usadas.length ? ` · ${usadas.length} herramienta${usadas.length > 1 ? 's' : ''}` : '') };
 }

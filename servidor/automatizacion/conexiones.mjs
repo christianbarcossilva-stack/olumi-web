@@ -1,4 +1,5 @@
 import { probarInstagram } from './instagram.mjs';
+import { quienEs } from './cuentas.mjs';
 // Probar una conexión (una clave de una empresa) y decir en palabras qué hacer cuando algo falla.
 // Lo que más se queja la gente de las otras plataformas: claves que vencen sin avisar y errores que no explican nada.
 
@@ -14,8 +15,8 @@ const PRUEBAS = {
 };
 
 export async function probarConexion(ctx, nombre) {
-  let clave; try { clave = ctx.clave(nombre); } catch { return { ok: false, detalle: 'No se puede abrir: fue cargada con otra llave del motor. Cargala de nuevo.' }; }
-  const prueba = PRUEBAS[nombre];
+  let clave; try { clave = ctx.clave(nombre); } catch (e) { if (/volver a entrar|aplicación/.test(e.message)) return { ok: false, detalle: pista(e.message) || e.message }; return { ok: false, detalle: 'No se puede abrir: fue cargada con otra llave del motor. Cargala de nuevo.' }; }
+  const prov = ctx.cuenta?.(nombre), prueba = prov ? () => quienEs(ctx.red, prov, clave) : PRUEBAS[nombre];
   if (!prueba) return { ok: true, detalle: 'Guardada y legible por el motor' };
   try {
     const detalle = String(await prueba(ctx.p, clave)).slice(0, 300);
@@ -28,6 +29,10 @@ const PISTAS = [
   [/falta la clave «([^»]+)»/, (m) => `Falta cargar la clave «${m[1]}» de esta empresa: entrá a Conexiones y cargala.`],
   [/no aceptó el usuario o la clave/, () => 'La casilla de correo no aceptó el usuario o la clave: revisá el usuario del paso y cargá de nuevo la clave en Conexiones.'],
   [/respondió 40[13]|invalid.{0,12}(api.?key|token)|unauthorized|authentication/i, () => 'El otro servicio rechazó la clave: venció o está mal. Cargala de nuevo en Conexiones y tocá «Probar».'],
+  [/hay que volver a entrar|vencido: volvé a entrar/, () => 'El permiso de esa cuenta venció: en Conexiones tocá «Volver a entrar».'],
+  [/falta cargar la aplicación|no reconoce la aplicación/, () => 'En Conexiones, arriba, revisá la aplicación de Google o Microsoft (identificador y secreto).'],
+  [/no es una cuenta de Google o Microsoft|necesita una cuenta de/, () => 'Ese paso usa una cuenta: en Conexiones tocá «Entrar con Google» o «Entrar con Microsoft» y elegila en el paso.'],
+  [/^MCP:.*(no contestó como|respondió 40[45])/, () => 'Esa dirección no es la de un servidor MCP: copiala de nuevo de la página del servicio (suele terminar en /mcp).'],
   [/respondió 404/, () => 'La dirección a la que se llamó no existe: revisá la dirección del paso (o el nombre del número de WhatsApp).'],
   [/respondió 429|rate.?limit|quota|insufficient/i, () => 'El otro servicio dice que son demasiados pedidos o que se acabó el cupo. Girvo reintenta solo; si se repite, revisá el plan de ese servicio.'],
   [/respondió 5\d\d/, () => 'El otro servicio está con problemas. Girvo reintenta solo; acá no hay nada que cambiar.'],

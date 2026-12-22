@@ -33,7 +33,7 @@ const Nuevo = (() => {
   async function catalogo(c) {
     if (!on) return c;
     try {
-      const n = await (await fetch('/girvo/catalogo-nuevo.json?v=3', { cache: 'no-cache' })).json();
+      const n = await (await fetch('/girvo/catalogo-nuevo.json?v=4', { cache: 'no-cache' })).json();
       return { ...c, bloques: { ...c.bloques, ...n.bloques }, iconos: { ...c.iconos, ...n.iconos }, grupos: { ...c.grupos, ...n.grupos }, plantillas: [...(c.plantillas || []), ...(n.plantillas || [])],
         agentes: { ...c.agentes, herramientas: { ...c.agentes?.herramientas, ...n.agentes?.herramientas }, plantillas: [...(c.agentes?.plantillas || []), ...(n.agentes?.plantillas || [])] } };
     } catch { return c; }
@@ -322,11 +322,11 @@ const Nuevo = (() => {
   const MP = { emp: null, forma: 'carriles', z: 1, defs: new Map(), ags: new Map(), cargando: false, sl: 0, st: 0 };
   try { const f = localStorage.getItem('girvo.mapa.forma'); if (f === 'carriles' || f === 'recorrido') MP.forma = f; } catch { /* sin permiso */ }
   const ENTRADAS = [['wa', 'Llega por WhatsApp', 'wa', b => b === 'whatsapp.entra'], ['ig', 'Llega por Instagram', 'instagram', b => b.startsWith('instagram')],
-    ['correo', 'Llega un correo', 'correo', b => b === 'correo.entra'], ['apps', 'Desde las apps', 'aviso', b => ['disparo.aviso', 'disparo.pedido', 'disparo.evento'].includes(b)],
+    ['correo', 'Llega un correo', 'correo', b => b === 'correo.entra'], ['apps', 'Desde las apps', 'aviso', b => ['disparo.aviso', 'disparo.pedido', 'disparo.evento'].includes(b)], ['mcp', 'Lo llama una IA', 'mcp', b => b === 'disparo.mcp'],
     ['reloj', 'Con el reloj', 'reloj', b => ['disparo.hora', 'disparo.cada'].includes(b)], ['sub', 'Lo llama otro flujo', 'flujo', b => b === 'disparo.flujo'],
     ['falla', 'Cuando algo falla', 'falla', b => b === 'disparo.falla'], ['otro', 'Otras entradas', 'nuevo', () => true]];
   const DESTINOS = [['wa', 'WhatsApp', 'wa', ['whatsapp.responder', 'whatsapp.enviar', 'whatsapp.avisarme']], ['olumi', 'Olumi', 'olumi', ['olumi.crear', 'olumi.pedido']],
-    ['app', 'La app que preguntó', 'responder', ['webhook.responder']], ['web', 'Otro sistema (web)', 'web', ['web.pedido']], ['mem', 'Memoria', 'memoria', ['memoria.guardar']]];
+    ['app', 'La app que preguntó', 'responder', ['webhook.responder']], ['web', 'Otro sistema (web)', 'web', ['web.pedido', 'mcp.usar']], ['cuentas', 'Planilla, correo o agenda', 'planilla', ['hoja.sumar', 'correo.enviar', 'agenda.crear']], ['mem', 'Memoria', 'memoria', ['memoria.guardar']]];
   const TOOL_DEST = { olumi_pedido: 'olumi', oportunidad_calificar: 'olumi', persona_pasar: 'wa' };
   const empresasConAlgo = () => S.d.empresas.filter(e => S.d.flujos.some(f => f.org === e.id && !f.archivado) || S.d.agentes.some(a => a.org === e.id));
   const flujosDe = org => S.d.flujos.filter(f => f.org === org && !f.archivado);
@@ -372,7 +372,7 @@ const Nuevo = (() => {
           mem.conocimiento !== false && a.documentos ? chip(`Busca en ${a.documentos} documento${a.documentos === 1 ? '' : 's'}`) : ''].join('') : '<i class="cargando"></i>'}</span></div>
         ${chico ? '' : `<div><b>Lo usan</b><span>${det ? (usan.length ? usan.map(f => `<a class="ch flujo" href="#flujo=${f.id}">${esc(f.nombre)}</a>`).join('') : '<i class="nada">Ningún flujo todavía</i>') : '<i class="cargando"></i>'}</span></div>`}
       </div>
-      <footer><span>${usd(a.gasto)} de ${usd(a.tope || 10)} este mes</span><span class="barra"><i style="width:${p}%;--c:${p >= 100 ? 'var(--deny)' : p >= 75 ? 'var(--warn)' : '#A78BFA'}"></i></span></footer></article>`;
+      <footer><span${Con.costo(a.id) ? ` title="${esc(Con.costo(a.id, a.tope || 10))}"` : ''}>${usd(a.gasto)} de ${usd(a.tope || 10)} este mes${Con.costo(a.id) ? ' · ' + Con.porMensaje(a.id) + ' por mensaje' : ''}</span><span class="barra"><i style="width:${p}%;--c:${p >= 100 ? 'var(--deny)' : p >= 75 ? 'var(--warn)' : '#A78BFA'}"></i></span></footer></article>`;
   }
   function agentesLista() {
     const ags = S.d.agentes || [];

@@ -9,6 +9,7 @@ import { BLOQUES_INSTAGRAM } from './instagram.mjs';
 import { BLOQUES_BANDEJA } from './bandeja.mjs';
 import { delimitar } from './guardia.mjs';
 import { correrCodigo } from './codigo.mjs';
+import { pasosDeCuentas } from './cuentas.mjs';
 
 export const norm = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 export const dato = (d, ruta) => String(ruta || '').split('.').reduce((o, k) => (o == null || !Object.hasOwn(Object(o), k) ? undefined : o[k]), d);
@@ -118,6 +119,7 @@ const QUE_PASO = {
   'ondi.equipo.volvio': (d, r) => r.linea || `volvió ${d.equipo || 'un equipo'}`,
 };
 export const BLOQUES = {
+  ...pasosDeCuentas({ plantilla: (s, d) => plantilla(s, d), comoTexto, nombreSeguro, corto }),              // planilla, correo y agenda (cuentas.mjs)
   // «Llega un WhatsApp» con una opción más: tomar también lo que escribe el propio número.
   // tipo: «cliente» (te escriben), «mio» (vos le escribís a alguien) o «propio» (tu chat con vos mismo: comandos y pruebas).
   'whatsapp.entra': {
@@ -291,7 +293,7 @@ export const BLOQUES = {
       if (r.espera) { d.__agente = r.espera.estado; return { espera: { resumen: r.espera.resumen, detalle: r.espera.detalle } }; }
       delete d.__agente;
       d[aj.guardar_en || 'agente'] = { respuesta: r.respuesta, pasado: !!r.pasado, pedido: r.pedido || null, ...(r.calificado ? { calificado: r.calificado } : {}), ...(r.guardia ? { guardia: r.guardia } : {}) };
-      return { resumen: r.resumen, usadas: r.usadas };
+      return { resumen: r.resumen, usadas: r.usadas, ia: { agente: r.agente, modelo: r.modelo, fichas: r.fichas } };
     },
   },
 
@@ -504,6 +506,24 @@ export const BLOQUES = {
       return { pedido: b, recibido: ahora, autorizacion: String(cab.authorization || '').slice(0, 4000), texto: String(b.mensaje ?? b.texto ?? '').slice(0, 4000) };
     },
     resumen: (d) => (d.texto ? `Llegó un pedido: «${corto(d.texto, 60)}»` : 'Llegó un pedido'),
+  },
+  // Lo llama una IA por MCP (Claude, ChatGPT…): el flujo es una herramienta y lo que diga «Responder al pedido» es lo que recibe la IA.
+  'disparo.mcp': {
+    responde: true, mcp: true,
+    disparo: (b, aj, ahora) => (b && typeof b === 'object' && !Array.isArray(b) ? { ...Object.fromEntries(Object.entries(b).filter(([k]) => nombreSeguro(k, ''))), pedido: b, recibido: ahora } : null),
+    resumen: (d) => `Lo llamó una IA: «${corto(Object.values(d.pedido || {}).map(comoTexto).join(' · '), 60) || 'sin datos'}»`,
+  },
+  // Usar una herramienta de un servidor MCP de afuera (el «MCP Client» de n8n).
+  'mcp.usar': {
+    async correr(ctx, d, aj) {
+      const url = plantilla(aj.url, d).trim(), nombre = plantilla(aj.herramienta, d).trim(), g = nombreSeguro(aj.guardar_en, 'mcp');
+      if (!url || !nombre) return { salida: 'fin', resumen: 'Falta la dirección o la herramienta' };
+      const c = ctx.p.mcp(url, aj.conexion ? ctx.clave(aj.conexion) : '', ctx.version), args = Object.fromEntries(Object.entries(aj.datos || {}).filter(([k]) => k).map(([k, v]) => [k, comoJSON(plantilla(v, d))]));
+      const hacer = async () => { const h = (await c.herramientas()).find((x) => x.nombre === nombre); if (!h) throw Object.assign(new Error(`MCP: el servidor no tiene la herramienta «${corto(nombre, 60)}»`), { sinReintento: true }); return { r: await c.usar(nombre, args, h.esquema) }; };
+      const x = aj.solo_lee ? await hacer() : await ctx.efecto('mcp', hacer, { r: null }, { a: new URL(url).host, texto: `${nombre} ${corto(JSON.stringify(args), 300)}` });
+      d[g] = x.r;
+      return { resumen: `${x._sombra ? 'Habría usado' : 'Usó'} «${corto(nombre, 40)}» de ${new URL(url).host}` };
+    },
   },
   'webhook.responder': {
     async correr(ctx, d, aj) {

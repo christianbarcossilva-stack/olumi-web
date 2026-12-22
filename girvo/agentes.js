@@ -34,7 +34,7 @@ const Ag = (() => {
     const { data, error } = await sb.rpc('auto_agente', { agente: id });
     if (error || !data) { toast('No se pudo abrir el agente'); location.hash = 'agentes'; return; }
     poner(data);
-    await Cx.cargar();
+    await Cx.cargar(); await Con.cargar();
     pintar();
   }
   function poner(data) {
@@ -120,7 +120,7 @@ const Ag = (() => {
         <div class="fila3">
           <label class="campo"><span id="temp-l">Cómo piensa: ${temp(c.temperatura)}</span><input type="range" min="0" max="1" step="0.1" data-c="temperatura" data-tipo="num" value="${c.temperatura}"></label>
           <label class="campo"><span>Herramientas seguidas como máximo</span><span class="unidad"><input class="inp" type="number" min="1" max="10" data-c="pasos" data-tipo="num" value="${c.pasos}"></span></label>
-          <label class="campo"><span>Tope de gasto por mes</span><span class="unidad"><span>US$</span><input class="inp" type="number" min="0" step="1" data-c="tope_usd" data-tipo="num" value="${c.tope_usd}"></span><small class="note">Este mes: ${usd(a.gasto)}. Al llegar al tope deja de contestar hasta el mes que viene.</small></label></div>
+          <label class="campo"><span>Tope de gasto por mes</span><span class="unidad"><span>US$</span><input class="inp" type="number" min="0" step="1" data-c="tope_usd" data-tipo="num" value="${c.tope_usd}"></span><small class="note">Este mes: ${usd(a.gasto)}. Al llegar al tope deja de contestar hasta el mes que viene.${Con.on && Con.costo(a.id, c.tope_usd) ? ' ' + Con.costo(a.id, c.tope_usd) + '.' : ''}</small></label></div>
         <div class="campo"><span>Memoria</span>
           ${sw('memoria.persona', c.memoria.persona !== false, 'Recordar lo que anota de cada persona')}
           ${sw('memoria.conocimiento', c.memoria.conocimiento !== false, 'Leer solo los documentos que más se parecen al mensaje')}
@@ -129,7 +129,7 @@ const Ag = (() => {
       herramientas: () => `<div class="panel"><p class="note" style="margin:0">Lo que el agente puede hacer. Las que actúan afuera pueden pedir tu aprobación: el flujo se pausa y el pedido aparece en Inicio para que lo apruebes. En las pruebas nunca se pausa porque no sale nada.</p>
         ${[...Object.entries(cat().herramientas), ...(S.d.modulos || []).map(m => ['mod_' + m.slug, { titulo: 'Módulo · ' + m.titulo, ayuda: m.ayuda || 'Integración armada en «Módulos»: el agente completa sus campos.', efecto: (m.pedido?.metodo || 'POST') !== 'GET' }])].map(([k, h]) => { const v = c.herramientas[k] || {};
           return `<div class="herr"><div>${sw(`herramientas.${k}.on`, v.on, `<b>${esc(h.titulo)}</b>`)}<p class="note">${esc(h.ayuda)}${h.efecto ? ' · Actúa afuera.' : ' · Solo lee.'}</p></div>
-            ${h.efecto ? `<div class="aprob ${v.on ? '' : 'apagada'}">${sw(`herramientas.${k}.aprobar`, v.aprobar, 'Pedir mi aprobación antes')}</div>` : ''}${h.fuente && v.on ? fuente(k, v) : ''}${h.crm && v.on ? crmOpc(k, v) : ''}</div>`; }).join('')}</div>`,
+            ${h.efecto ? `<div class="aprob ${v.on ? '' : 'apagada'}">${sw(`herramientas.${k}.aprobar`, v.aprobar, 'Pedir mi aprobación antes')}</div>` : ''}${h.fuente && v.on ? fuente(k, v) : ''}${h.crm && v.on ? crmOpc(k, v) : ''}</div>`; }).join('')}${Con.mcpAgente(c, sw)}</div>`,
       memoria: () => { const L = a.memoria.filter(m => (A.verPruebas || !m.contacto.startsWith('prueba')) && (!A.buscar || (m.nombre + ' ' + m.contacto + ' ' + m.hechos.map(h => h.t).join(' ')).toLowerCase().includes(A.buscar.toLowerCase())));
         return `<div class="panel"><p class="note" style="margin:0">Lo que el agente sabe de cada persona: lo anota solo cuando le dan un dato útil y lo usa la próxima vez. Tocá una persona para corregir o borrar lo que sabe.</p>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input class="inp" style="max-width:280px" data-agbuscar placeholder="Buscar persona o dato" value="${esc(A.buscar)}">${sw('__verPruebas', A.verPruebas, 'Ver las de prueba')}</div>
@@ -164,7 +164,7 @@ const Ag = (() => {
     const box = $('#ag-chat'); if (!box) return;
     box.innerHTML = `<div class="chat-cab"><b>Probar</b><span class="note">Habla con lo guardado · no manda nada</span><button class="enlace" data-ag="olvidar-prueba" style="margin-left:auto">Empezar de nuevo</button></div>
       <div class="chat-msgs" id="chat-msgs">${A.charla.length ? '' : `<div class="vacia" style="padding:24px 8px">${icon('agente', S.cat.iconos)}<p class="note" style="margin:0">Escribile como si fueras un cliente. Ves lo que contesta, qué herramientas usa y qué anota de vos.</p></div>`}
-        ${A.charla.map(m => `<div class="msg ${m.r === 'a' ? 'ag' : 'yo'}${m.error ? ' error' : ''}">${m.t ? esc(m.t) : '<em>(no contestó)</em>'}${(m.usadas || []).map(u => `<span class="uso">${esc(u.resumen)}</span>`).join('')}${(m.efectos || []).filter(x => x.nombre).map(x => `<span class="uso">Habría hecho: ${esc(x.nombre === 'olumi:registrar' ? 'crear el pedido en Olumi' : x.nombre === 'whatsapp:aviso' ? 'avisar al equipo' : x.nombre)}</span>`).join('')}</div>`).join('')}
+        ${A.charla.map(m => `<div class="msg ${m.r === 'a' ? 'ag' : 'yo'}${m.error ? ' error' : ''}">${m.t ? esc(m.t) : '<em>(no contestó)</em>'}${m.costo ? `<span class="uso costo">${esc(m.costo)}</span>` : ''}${(m.usadas || []).map(u => `<span class="uso">${esc(u.resumen)}</span>`).join('')}${(m.efectos || []).filter(x => x.nombre).map(x => `<span class="uso">Habría hecho: ${esc(x.nombre === 'olumi:registrar' ? 'crear el pedido en Olumi' : x.nombre === 'whatsapp:aviso' ? 'avisar al equipo' : x.nombre)}</span>`).join('')}</div>`).join('')}
         ${A.pendiente ? `<div class="msg ag pensando"><i></i><i></i><i></i>${vivo() ? '' : '<span class="uso">El motor no está en línea: queda esperando</span>'}</div>` : ''}</div>
       <form class="chat-in" id="chat-form"><textarea class="inp" id="chat-txt" rows="1" placeholder="Escribí un mensaje…" ${A.pendiente ? 'disabled' : ''}></textarea><button class="btn pri" ${A.pendiente ? 'disabled' : ''} aria-label="Mandar">${icon('enviar', S.cat.iconos)}</button></form>
       ${sucio() ? '<p class="note" style="margin:0 12px 10px">Tenés cambios sin guardar: la prueba usa lo guardado.</p>' : ''}`;
@@ -178,7 +178,7 @@ const Ag = (() => {
     A.pendiente = data; pintarChat();
     const r = await esperar(data);
     A.pendiente = null;
-    A.charla.push(r ? (r.estado === 'error' ? { r: 'a', t: 'Error: ' + (r.detalle?.error || ''), error: true } : { r: 'a', t: r.detalle?.respuesta || '', usadas: r.detalle?.usadas, efectos: r.detalle?.efectos }) : { r: 'a', t: 'Sigue esperando en la cola: el motor no la tomó todavía.', error: true });
+    A.charla.push(r ? (r.estado === 'error' ? { r: 'a', t: 'Error: ' + (r.detalle?.error || ''), error: true } : { r: 'a', t: r.detalle?.respuesta || '', usadas: r.detalle?.usadas, efectos: r.detalle?.efectos, costo: Con.on && Number(r.gasto) ? `${Con.plata(Number(r.gasto))} · ${(r.ms / 1000).toLocaleString('es-UY', { maximumFractionDigits: 1 })} s` : '' }) : { r: 'a', t: 'Sigue esperando en la cola: el motor no la tomó todavía.', error: true });
     pintarChat(); $('#chat-txt')?.focus();
   }
   async function esperar(corrida, max = 120e3) {
@@ -232,6 +232,7 @@ const Ag = (() => {
     if (JSON.stringify(bc.memoria) !== JSON.stringify(ec.memoria)) L.push('Memoria');
     for (const [k, h] of Object.entries(cat().herramientas)) { const x = bc.herramientas[k] || {}, y = ec.herramientas[k] || {};
       if (!!x.on !== !!y.on) L.push(`${y.on ? 'Prendió' : 'Apagó'} «${h.titulo}»`); else if (!!x.aprobar !== !!y.aprobar) L.push(`«${h.titulo}»: ${y.aprobar ? 'pide' : 'no pide'} aprobación`); }
+    if (JSON.stringify(bc.mcp || []) !== JSON.stringify(ec.mcp || [])) L.push('Servidores MCP');
     if (JSON.stringify(bc.pruebas) !== JSON.stringify(ec.pruebas)) L.push(`Pruebas (${ec.pruebas.length})`);
     confirmar('Guardar el agente', `Se guarda como <b>versión ${A.a.version + 1}</b>. Los flujos que lo usan toman los cambios desde el próximo mensaje.${ec.pruebas.length ? ' Después corren solas las pruebas.' : ''}`, 'Guardar', async () => {
       const ec2 = { ...ec, pruebas: ec.pruebas.filter(p => p.mensaje?.trim()) };
@@ -325,6 +326,7 @@ const Ag = (() => {
     if (a === 'mod') { const i = +t.dataset.i, d = +t.dataset.d, L = c.modelos; if (d) [L[i], L[i + d]] = [L[i + d], L[i]]; else L.splice(i, 1); pintarCuerpo(); return pintarCabeza(); }
     if (a === 'prueba-mas') { c.pruebas.push({ mensaje: '', contesta: 'si' }); pintarCuerpo(); pintarCabeza(); return document.querySelector(`[data-c="pruebas.${c.pruebas.length - 1}.mensaje"]`)?.focus(); }
     if (a === 'prueba-x') { c.pruebas.splice(+t.dataset.i, 1); A.res = {}; pintarCuerpo(); return pintarCabeza(); }
+    if (/^mcp-/.test(a)) return Con.agenteMCP(a, +t.dataset.i, A, () => { if (A.a && A.tab === 'herramientas') pintarCuerpo(); pintarCabeza(); });
     if (a === 'probar-todo') return probarTodo();
     if (a === 'volver-v') { if (sucio()) return toast('Primero guardá o descartá los cambios');
       return confirmar(`Volver a la versión ${t.dataset.n}`, `El agente queda como estaba en la versión ${t.dataset.n}, guardado como versión ${A.a.version + 1}.`, 'Volver', async () => {
@@ -366,10 +368,12 @@ const Cx = (() => {
       { k: 'instagram', t: 'Instagram (Meta)', d: 'Contestar los mensajes directos de la cuenta del negocio. Es el token de la cuenta («API de Instagram con inicio de sesión de Instagram»). Falta abrir la cuenta de Meta.', url: 'https://developers.facebook.com/apps/', b: 'instagram.responder' },
       { k: 'instagram_secreto', t: 'Instagram · secreto de la app', d: 'Para comprobar que los mensajes que llegan son de Meta. Sin él, «Llega un mensaje de Instagram» no toma nada.', url: 'https://developers.facebook.com/apps/', b: 'instagram.entra' }];
   // las fijas, las que piden los módulos propios y cualquier otra que ya esté cargada
-  const lista = org => { const mods = [...new Set((S.d?.modulos || []).map(m => m.conexion).filter(Boolean))], BASE2 = [...BASE, ...(typeof Nuevo === 'object' && Nuevo.on ? IG : [])];
+  const lista = org => { const mods = [...new Set((S.d?.modulos || []).map(m => m.conexion).filter(Boolean))], BASE2 = [...BASE, ...(typeof Nuevo === 'object' && Nuevo.on ? [...CUENTAS(), ...IG] : [])];
     const L = [...BASE2, ...mods.filter(k => !BASE2.some(b => b.k === k)).map(k => ({ k, t: k, d: 'La usan los módulos: ' + S.d.modulos.filter(m => m.conexion === k).map(m => m.titulo).join(', ') + '.', b: 'web.pedido' }))];
-    return [...L, ...(C?.claves || []).filter(c => c.org === org && !L.some(l => l.k === c.nombre)).map(c => ({ k: c.nombre, t: c.nombre, d: 'Clave cargada a mano, para un «Pedido web» o un correo.', b: 'web.pedido' }))]; };
+    return [...L, ...(C?.claves || []).filter(c => c.org === org && !L.some(l => l.k === c.nombre)).map(c => Con.on && Con.provDe(c.nombre) ? { k: c.nombre, t: `${Con.PROV[Con.provDe(c.nombre)].t} · ${c.nombre.split('_').slice(1).join(' ')}`, d: Con.PROV[Con.provDe(c.nombre)].d, b: 'correo.enviar' } : ({ k: c.nombre, t: c.nombre, d: 'Clave cargada a mano, para un «Pedido web» o un correo.', b: 'web.pedido' }))]; };
   async function cargar() { const { data } = await sb.rpc('auto_conexiones'); if (data) C = data; }
+  const nombres = org => (C?.claves || []).filter(c => c.org === org).map(c => c.nombre), cuenta = (org, k) => { const c = C?.claves.find(x => x.org === org && x.nombre === k); return c?.ok && /@/.test(c.detalle || '') ? c.detalle : ''; };
+  const CUENTAS = () => (typeof Con === 'object' && Con.on ? Object.entries(Con.PROV).map(([k, P]) => ({ k, t: P.t, d: P.d + ' Entrás con tu cuenta, sin claves.', b: k === 'google' ? 'hoja.sumar' : 'correo.enviar' })) : []);
   const listo = () => !!C, tiene = (org, k) => !!C?.claves.some(c => c.org === org && c.nombre === k);
   // después de cargar o probar una clave se mira cada 2 s hasta que el motor deje el resultado (como mucho 30 s)
   function mirar(org, k) { clearInterval(mirando); const t0 = Date.now(), antes = C?.claves.find(c => c.org === org && c.nombre === k)?.probada;
@@ -381,12 +385,12 @@ const Cx = (() => {
     const x25519 = !!globalThis.crypto?.subtle;
     return titulo('Conexiones', 'Las claves de cada empresa. Se cifran en este navegador con la llave del motor antes de salir: ni la base ni esta página las pueden volver a leer, solo el motor. Se prueban solas al cargarlas y una vez por día; si una deja de andar, llega un aviso por WhatsApp.')
       + `${!C.publica ? `<div class="aviso" style="margin-bottom:16px">${icon('alerta')}<span>Para cargar claves desde acá, el motor tiene que estar instalado: él da la llave con la que se cifran. Mientras tanto se ve qué hay cargado.</span></div>` : ''}
-      ${S.d.empresas.map(e => `<h2 class="sec" style="margin-top:22px">${esc(e.nombre)}${C.publica && x25519 ? `<span class="der"><button class="btn chico" data-cx="otra" data-org="${e.id}">${icon('mas')}Otra conexión</button></span>` : ''}</h2><div class="log">${lista(e.id).map(l => { const c = C.claves.find(x => x.org === e.id && x.nombre === l.k);
+      ${Con.apps()}${S.d.empresas.map(e => `<h2 class="sec" style="margin-top:22px">${esc(e.nombre)}${C.publica && x25519 ? `<span class="der"><button class="btn chico" data-cx="otra" data-org="${e.id}">${icon('mas')}Otra conexión</button></span>` : ''}</h2><div class="log">${lista(e.id).map(l => { const c = C.claves.find(x => x.org === e.id && x.nombre === l.k);
         const col = !c ? 'var(--muted)' : c.ok === false ? 'var(--deny)' : c.ok ? 'var(--pass)' : 'var(--warn)';
         const res = !c ? 'Sin cargar' : c.ok === false ? 'No anda: ' + (c.detalle || 'sin detalle') : c.ok ? `Anda${c.detalle ? ' · ' + c.detalle : ''} · probada ${hace(c.probada)}` : vivo() ? 'Probando…' : 'Cargada. Se prueba cuando el motor esté en línea.';
-        return `<div class="cx"><span class="teja" style="--g:${c ? col : colorDe(l.b)}">${glifo(bloque(l.b).icono)}</span><span><b>${esc(l.t)}</b><span class="d">${esc(l.d)}</span><span class="res" style="--c:${col}">${esc(res)}</span></span>
+        return `<div class="cx"><span class="teja" style="--g:${c ? col : colorDe(l.b)}">${glifo(bloque(l.b).icono)}</span><span><b>${esc(l.t)}</b><span class="d">${esc(l.d)}</span><span class="res" style="--c:${col}">${esc(res)}</span>${c && Con.on ? Con.enlaces(Con.usa(e.id, l.k)) : ''}</span>
           <span class="acts" style="align-items:center">${c && vivo() ? `<button class="btn chico" data-cx="probar" data-org="${e.id}" data-k="${esc(l.k)}">Probar</button>` : ''}
-          ${C.publica && x25519 ? `<button class="btn chico" data-cx="poner" data-org="${e.id}" data-k="${esc(l.k)}">${c ? 'Cambiar' : 'Cargar'}</button>` : ''}${c ? `<button class="round sm" data-cx="quitar" data-org="${e.id}" data-k="${esc(l.k)}" aria-label="Quitar ${esc(l.t)}">${icon('x')}</button>` : ''}</span></div>`; }).join('')}</div>`).join('')}`;
+          ${Con.on && Con.provDe(l.k) ? `${c && l.k === Con.provDe(l.k) ? `<button class="round sm" data-con="otra-cuenta" data-org="${e.id}" data-p="${esc(l.k)}" aria-label="Sumar otra cuenta de ${esc(l.t)}" title="Sumar otra cuenta">${icon('mas')}</button>` : ''}<button class="btn chico" data-con="entrar" data-org="${e.id}" data-k="${esc(l.k)}">${c ? 'Volver a entrar' : 'Entrar con ' + esc(l.t)}</button>` : C.publica && x25519 ? `<button class="btn chico" data-cx="poner" data-org="${e.id}" data-k="${esc(l.k)}">${c ? 'Cambiar' : 'Cargar'}</button>` : ''}${c ? `<button class="round sm" data-cx="quitar" data-org="${e.id}" data-k="${esc(l.k)}" aria-label="Quitar ${esc(l.t)}">${icon('x')}</button>` : ''}</span></div>`; }).join('')}</div>`).join('')}`;
   }
   const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b)));
   async function cifrar(valor) {
@@ -400,7 +404,7 @@ const Cx = (() => {
     const t = ev.target.closest('[data-cx]'); if (!t) return;
     const org = t.dataset.org, otra = t.dataset.cx === 'otra', l = otra ? { k: '', t: 'Otra conexión', d: 'Una clave con el nombre que elijas, para usarla en un «Pedido web», un módulo o un correo.' } : lista(org).find(x => x.k === t.dataset.k), emp = S.d.empresas.find(e => e.id === org)?.nombre;
     if (t.dataset.cx === 'probar') { t.disabled = true; t.textContent = 'Probando…'; const { data, error } = await sb.rpc('auto_clave_probar', { org, nombre: l.k }); if (error || !data) { toast('No se pudo pedir la prueba'); return dibujar(); } return mirar(org, l.k); }
-    if (t.dataset.cx === 'quitar') return confirmar(`Quitar ${l.t}`, `Lo que use esta conexión en ${esc(emp)} deja de andar hasta que se cargue otra clave.`, 'Quitar', async () => {
+    if (t.dataset.cx === 'quitar') return confirmar(`Quitar ${l.t}`, `Lo que use esta conexión en ${esc(emp)} deja de andar hasta que se cargue otra clave.${Con.aviso(Con.on && Con.usa(org, l.k))}`, 'Quitar', async () => {
       const { error } = await sb.rpc('auto_clave_borrar', { org, nombre: l.k }); if (error) { toast('No se pudo'); return false; } await cargar(); dibujar(); toast('Conexión quitada'); });
     confirmar(`${l.t} · ${emp}`, `${esc(l.d)}${l.url ? ` La clave se crea en <a href="${l.url}" target="_blank" rel="noopener">${new URL(l.url).host}</a>.` : ''}`, 'Guardar cifrada', async () => {
       const v = $('#cx-valor').value.trim(), k = otra ? $('#cx-nombre').value.trim().toLowerCase() : l.k;
@@ -413,7 +417,7 @@ const Cx = (() => {
     }, `${otra ? '<label>Nombre (el que vas a escribir en «Conexión» del paso)<input class="inp" id="cx-nombre" maxlength="30" placeholder="Ej. hubspot" autocomplete="off" spellcheck="false"></label>' : ''}
       <label>Clave<input class="inp" id="cx-valor" type="password" autocomplete="off" spellcheck="false" placeholder="Pegá la clave acá"></label><p class="note">Se cifra antes de salir de este navegador. Nadie la va a poder ver, ni siquiera desde esta página.</p>`);
   });
-  return { cargar, vista, listo, tiene };
+  return { cargar, vista, listo, tiene, nombres, cuenta, cifrar, app: p => C?.apps?.[p] || '' };
 })();
 
 // ── Módulos propios: integraciones que se arman acá, sin código, y aparecen en la paleta de todos los flujos ──
@@ -429,7 +433,7 @@ const Md = (() => {
     return titulo('Módulos', 'Un módulo conecta Girvo con otro sistema (un CRM, una planilla, un sistema de alarmas) sin escribir código: le decís a qué dirección llamar y qué campos pide. Aparece en la paleta de todos los flujos, lo pueden usar los agentes como herramienta, y cada empresa usa su propia clave.', `<button class="btn pri" data-md="editar">${icon('mas')}Nuevo módulo</button>`) + `
       <div class="list">${ms.length ? ms.map(m => `<div class="item"><div><h3><button data-md="editar" data-id="${m.id}">${esc(m.titulo)}</button></h3>
           <div class="meta"><span>${esc(m.pedido?.metodo)} ${esc((m.pedido?.url || '').replace(/^https:\/\//, '').split('/')[0])}</span><span>${(m.campos || []).length} campo${(m.campos || []).length === 1 ? '' : 's'}</span>${m.conexion ? `<span>Clave: ${esc(m.conexion)}</span>` : ''}<span>versión ${m.version}</span></div>
-          ${m.ayuda ? `<p class="note" style="margin:6px 0 0">${esc(m.ayuda)}</p>` : ''}</div>
+          ${m.ayuda ? `<p class="note" style="margin:6px 0 0">${esc(m.ayuda)}</p>` : ''}${Con.on ? Con.enlaces(Con.usaModulo(m.slug)) : ''}</div>
         <div class="acts"><button class="btn" data-md="editar" data-id="${m.id}">Editar</button></div></div>`).join('')
         : '<div class="item"><p class="note">Todavía no hay módulos. Ejemplo: «Crear contacto en HubSpot», «Agregar fila en una planilla» o «Consultar el estado de una alarma».</p></div>'}</div>`;
   }

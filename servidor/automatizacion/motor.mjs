@@ -17,8 +17,11 @@ import { correrAgente } from './agente.mjs';
 import { leerCorreo } from './correo.mjs';
 import { probarConexion, pista } from './conexiones.mjs';
 import { firmaValida } from './instagram.mjs';
+import { atenderMCP } from './mcp.mjs';
+import { copiloto } from './copiloto.mjs';
+import { leerCuenta, entrar, renovar, PROVEEDORES } from './cuentas.mjs';
 
-export const VERSION = '0.6.0';
+export const VERSION = '0.7.0';
 const REINTENTOS = [30e3, 120e3, 600e3];   // 30 s, 2 min, 10 min; después queda en error y se puede reintentar desde la página
 const EN_LINEA = { pasos: 60, ms: 25e3 };   // tope de un pedido que espera respuesta
 const leerJSON = (u) => JSON.parse(readFileSync(u, 'utf8'));
@@ -59,12 +62,27 @@ export function crearMotor({ resolver = resolverDNS, almacen, catalogo, plantill
   // Política de fallas de un paso: «reintentar» (la de siempre), «seguir» o «error». Y cuántos reintentos.
   const politica = (nodo) => { const a = nodo?.ajustes || {}, r = a.reintentos; return { si: ['seguir', 'error'].includes(a.si_falla) ? a.si_falla : 'reintentar', esperas: r == null || r === '' ? REINTENTOS : REINTENTOS.slice(0, Math.max(0, Math.min(3, Math.round(Number(r)) || 0))) }; };
 
+  // Cuentas de Google y Microsoft: el permiso dura una hora. Si está por vencer se renueva acá, una sola vez aunque lo pidan varios a la vez.
+  // Si no se puede renovar, solo falla el paso que la usa (y dice qué hacer), no todo el flujo.
+  const renovando = new Map();
+  async function alDia(org, nombre, cuenta) {
+    if (cuenta.vence - ahora() > 5 * 60e3) return cuenta;
+    const k = org + '|' + nombre;
+    if (!renovando.has(k)) renovando.set(k, (async () => {
+      const c = await renovar({ red, cuenta, app: await almacen.app(cuenta.oauth), ahora });
+      await almacen.ponerClave(org, nombre, JSON.stringify(c)); return c;
+    })().finally(() => renovando.delete(k)));
+    return renovando.get(k);
+  }
   // Lo que ve un bloque: sus claves, la memoria del flujo y las piezas (IA, WhatsApp, Olumi). En prueba o en modo sombra no manda nada.
   async function contexto(flujo, prueba, forzarSombra) {
-    const claves = await almacen.claves(flujo.org_id), sombra = flujo.modo !== 'real' || !!prueba || !!forzarSombra, pre = prueba ? 'prueba:' : '';
+    const claves = await almacen.claves(flujo.org_id), cuentas = {}, rotas = {}, sombra = flujo.modo !== 'real' || !!prueba || !!forzarSombra, pre = prueba ? 'prueba:' : '';
+    for (const [n, v] of Object.entries(claves)) { const c = leerCuenta(v); if (!c) continue;
+      cuentas[n] = c.oauth; try { claves[n] = (await alDia(flujo.org_id, n, c)).acceso; } catch (e) { rotas[n] = e; } }
     const ctx = {
+      version: VERSION, cuenta: (n) => cuentas[n] || '',
       org: flujo.org_id, flujo: flujo.id, ajustes: flujo.ajustes || {}, sombra, prueba: !!prueba, ahora, gasto: 0, efectos: [],
-      clave: (n) => { if (!claves[n]) throw falla(`falta la clave «${n}» de esta empresa`); return claves[n]; },
+      clave: (n) => { if (rotas[n]) throw rotas[n]; if (!claves[n]) throw falla(`falta la clave «${n}» de esta empresa`); return claves[n]; },
       leer: async (k, def) => (await almacen.leer(flujo.id, pre + k)) ?? def,
       guardar: (k, v) => almacen.guardar(flujo.id, pre + k, v),
       efecto: async (nombre, hacer, simulado = {}, detalle) => { ctx.efectos.push(detalle ? { nombre, ...detalle } : nombre); return sombra ? { ...simulado, _sombra: true } : hacer(); },
@@ -76,7 +94,7 @@ export function crearMotor({ resolver = resolverDNS, almacen, catalogo, plantill
         return correrAgente({ ctx, almacen, catalogo, agente: ag, entrada: { origen: flujo.nombre, ...entrada }, estado, aviso: aviso?.instancia });
       },
     };
-    ctx.p = piezas(ctx, red, resolver);
+    ctx.red = red; ctx.p = piezas(ctx, red, resolver);
     return ctx;
   }
 
@@ -175,6 +193,10 @@ export function crearMotor({ resolver = resolverDNS, almacen, catalogo, plantill
   async function correr(t) {
     if (t.paso === '__agente') return charla(t);
     if (t.paso === '__clave') return probarClave(t);
+    if (t.paso === '__cuenta') return entrarCuenta(t);
+    // Lo que puede tardar minutos corre de fondo: la cola de los mensajes no lo espera.
+    if (t.paso === '__copiloto') return void alFondo('copiloto ' + t.id, () => pedirCopiloto(t));
+    if (t.paso === '__mcp') return void alFondo('mcp ' + t.id, () => mirarMCP(t));
     const t0 = ahora(), flujo = await almacen.flujo(t.flujo_id);
     if (!flujo) return almacen.cerrar(t.id, 'listo', 'el flujo ya no existe');
     if (!flujo.prendido && !t.datos?.prueba && t.paso !== '__probar' && t.paso !== '__desde') return almacen.cerrar(t.id, 'listo', 'flujo apagado');
@@ -211,7 +233,7 @@ export function crearMotor({ resolver = resolverDNS, almacen, catalogo, plantill
       if (!n && resto.lotes?.length) await terminoRama(flujo, def, resto);
       if (r.privado) return;
       await almacen.registrar(fila(flujo, t, nodo, { estado: n ? 'ok' : 'fin', ms: ahora() - t0, gasto_usd: ctx.gasto,
-        detalle: { resumen: r.resumen || '', salida, efectos: ctx.efectos, sombra: ctx.sombra, prueba: ctx.prueba, ...(r.usadas ? { usadas: r.usadas } : {}), ...(aprobado ? { aprobado: true } : {}), datos: foto(d) } }));
+        detalle: { resumen: r.resumen || '', salida, efectos: ctx.efectos, sombra: ctx.sombra, prueba: ctx.prueba, ...(r.usadas ? { usadas: r.usadas } : {}), ...(r.ia ? { ia: r.ia } : {}), ...(aprobado ? { aprobado: true } : {}), datos: foto(d) } }));
       if (!n && !datos.prueba) await almacen.guardar(flujo.id, 'fallas', 0);
     } catch (e) {
       const pol = politica(nodo), espera = pol.esperas[t.intentos - 1], msg = String(e?.message || e).slice(0, 500), final = espera === undefined || !!e?.sinReintento;
@@ -295,6 +317,39 @@ export function crearMotor({ resolver = resolverDNS, almacen, catalogo, plantill
     if (trig) await seguir(flujo, def, trig.id, 'sigue', datos);
     await almacen.cerrar(t.id, 'listo');
     await almacen.registrar(fila(flujo, { ...t, datos }, trig, { estado: 'ok', detalle: { resumen: `Prueba${datos.borrador ? ' del borrador' : ''}: «${texto.slice(0, 80)}»`, sombra: true, prueba: true } }));
+  }
+
+  // Trabajos que pide la página y contestan en el registro (los lee con auto_agente_corrida).
+  const contestar = async (t, detalle, gasto = 0, ms = 0, estado = 'fin') => {
+    await almacen.cerrar(t.id, estado === 'error' ? 'error' : 'listo', estado === 'error' ? detalle.error : null);
+    await almacen.registrar({ flujo_id: null, org_id: t.org_id, trabajo_id: t.id, corrida: t.datos?.corrida || null, nodo: null, paso: t.paso.slice(2), estado, ms, gasto_usd: gasto, detalle });
+  };
+  // Volvió de entrar con Google o Microsoft: el código (cifrado en el navegador) se cambia por el permiso, que se guarda cifrado.
+  async function entrarCuenta(t) {
+    try {
+      const { prov, codigo, verificador, vence } = JSON.parse(almacen.abrir(t.datos?.cifrado || '')), nombre = String(t.datos?.nombre || '');
+      if (!/^[a-z0-9_-]{2,30}$/.test(nombre) || !codigo || Number(vence) < ahora()) throw new Error('el permiso llegó vencido: volvé a entrar');
+      const c = await entrar({ red, prov, app: await almacen.app(prov), codigo, verificador, ahora });
+      await almacen.ponerClave(t.org_id, nombre, JSON.stringify(c));
+      await almacen.claveProbada(t.org_id, nombre, true, c.cuenta || PROVEEDORES[prov].nombre);
+      await contestar(t, { cuenta: c.cuenta, nombre });
+    } catch (e) { const m = String(e?.message || e).slice(0, 300); await contestar(t, { error: m, pista: pista(m) }, 0, 0, 'error'); }
+  }
+  async function pedirCopiloto(t) {
+    const t0 = ahora(), d = t.datos || {}; let ctx;
+    try {
+      ctx = await contexto({ id: null, org_id: t.org_id, modo: 'sombra', ajustes: {}, nombre: 'Copiloto' }, true);
+      const r = await copiloto({ ctx, catalogo, pedido: d.pedido, charla: Array.isArray(d.charla) ? d.charla : [], dibujo: d.dibujo, error: d.error, empresa: await almacen.empresa(t.org_id) });
+      await contestar(t, r, ctx.gasto, ahora() - t0);
+    } catch (e) { const m = String(e?.message || e).slice(0, 400); await contestar(t, { error: m, pista: pista(m) }, ctx?.gasto || 0, ahora() - t0, 'error'); }
+  }
+  // Qué herramientas ofrece un servidor MCP (para elegirlas desde la página).
+  async function mirarMCP(t) {
+    try {
+      const ctx = await contexto({ id: null, org_id: t.org_id, modo: 'sombra', ajustes: {} }, true), d = t.datos || {};
+      const L = await ctx.p.mcp(String(d.url || ''), d.conexion ? ctx.clave(d.conexion) : '', VERSION).herramientas();
+      await contestar(t, { herramientas: L.map((h) => ({ nombre: h.nombre, titulo: h.titulo, descripcion: h.descripcion.slice(0, 300), datos: Object.entries(h.esquema.properties || {}).slice(0, 30).map(([k, s]) => ({ k, d: String(s?.description || '').slice(0, 160), falta: (h.esquema.required || []).includes(k) })) })) });
+    } catch (e) { const m = String(e?.message || e).slice(0, 300); await contestar(t, { error: m, pista: pista(m) }, 0, 0, 'error'); }
   }
 
   // Probar una conexión desde la página (o en la revisión de cada día): el resultado queda guardado al lado de la clave.
@@ -381,7 +436,7 @@ export function crearMotor({ resolver = resolverDNS, almacen, catalogo, plantill
       const r = await correrAgente({ ctx, almacen, catalogo, agente: ag, entrada: { mensaje: datos.mensaje, contacto: datos.contacto, canal: 'prueba', origen: 'Prueba de ' + ag.nombre }, aviso: aviso?.instancia });
       await almacen.cerrar(t.id, 'listo');
       await almacen.registrar({ ...base, estado: 'fin', ms: ahora() - t0, gasto_usd: ctx.gasto,
-        detalle: { prueba: true, mensaje: String(datos.mensaje || '').slice(0, 1000), respuesta: r.respuesta, resumen: r.resumen, usadas: r.usadas, efectos: ctx.efectos, modelo: r.modelo, pasado: r.pasado } });
+        detalle: { prueba: true, mensaje: String(datos.mensaje || '').slice(0, 1000), respuesta: r.respuesta, resumen: r.resumen, usadas: r.usadas, efectos: ctx.efectos, modelo: r.modelo, pasado: r.pasado, ia: { agente: ag.id, modelo: r.modelo, fichas: r.fichas } } });
     } catch (e) {
       const msg = String(e?.message || e).slice(0, 500);
       await almacen.cerrar(t.id, 'error', msg);
@@ -401,6 +456,17 @@ export function crearMotor({ resolver = resolverDNS, almacen, catalogo, plantill
     if (impl.evento) return { status: 404 };                                    // «Pasa algo en una app» llega solo del buzón, nunca de afuera
     // Los avisos de Meta (Instagram) vienen firmados con el secreto de la app: sin firma válida no se toma nada.
     if (impl.meta && !firmaValida(cabeceras.crudo, cabeceras.firma, (await almacen.claves(flujo.org_id))[ajustes(trig).secreto || 'instagram_secreto'])) return { status: 401 };
+    // Una IA que llama por MCP: la norma la atiende mcp.mjs; acá solo se corre el flujo y se le devuelve lo que diga «Responder al pedido».
+    if (impl.mcp) {
+      const aj = ajustes(trig);
+      return atenderMCP(cuerpo, cabeceras.todas || {}, { nombre: aj.nombre || flujo.nombre, titulo: flujo.nombre, descripcion: aj.descripcion || flujo.descripcion, parametros: aj.parametros }, async (args) => {
+        const d = impl.disparo(args, aj, ahora()), corrida = randomUUID();
+        await almacen.registrar(fila(flujo, null, trig, { corrida, estado: 'ok', detalle: { resumen: impl.resumen(d), sombra: flujo.modo !== 'real' } }));
+        const r = await enLinea(flujo, def, siguientes(def, trig.id, 'sigue').map((paso) => ({ paso, d: structuredClone(d) })), { corrida }), mal = r.hechos.find((h) => h.error), c = r.respuesta?.cuerpo;
+        if (r.respuesta) return { texto: typeof c === 'string' ? c : JSON.stringify(c), error: r.respuesta.estado >= 400 };
+        return mal ? { texto: 'El flujo falló y no pudo terminar.', error: true } : { texto: 'Listo.' };      // el motivo de la falla queda en Girvo, no se le cuenta a quien llama
+      }, VERSION);
+    }
     const d = impl.disparo(cuerpo, ajustes(trig), ahora(), cabeceras);
     if (!d) return { status: 200, tomado: false };
     for (const n of def.nodos.filter((n) => n.bloque === 'contactos.filtrar'))   // de un contacto protegido no se anota nada
@@ -552,12 +618,13 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     if (req.method === 'GET' && m && u.searchParams.has('hub.challenge')) {                     // Meta verifica la dirección (Instagram)
       try { const r = await motor.verificar(m[1], Object.fromEntries(u.searchParams)); res.statusCode = r.status; return res.end(r.texto || ''); } catch { res.statusCode = 500; return res.end(); }
     }
+    if (m && (req.method === 'GET' || req.method === 'DELETE')) { res.statusCode = 405; res.setHeader('allow', 'POST'); return res.end(); }
     if (req.method !== 'POST' || !m) { res.statusCode = 404; return res.end(); }
     const partes = []; let tam = 0;
     for await (const c of req) { if ((tam += c.length) > 25e6) { res.statusCode = 413; return res.end(); } partes.push(c); }
     try {
       const crudo = Buffer.concat(partes).toString('utf8');
-      const r = await motor.webhook(m[1], JSON.parse(crudo || '{}'), { authorization: req.headers.authorization || '', firma: req.headers['x-hub-signature-256'] || '', crudo });
+      const r = await motor.webhook(m[1], JSON.parse(crudo || '{}'), { authorization: req.headers.authorization || '', firma: req.headers['x-hub-signature-256'] || '', crudo, todas: req.headers });
       res.statusCode = r.status; despertar?.();
       if (r.cuerpo !== undefined) { res.setHeader('content-type', 'application/json; charset=utf-8'); return res.end(JSON.stringify(r.cuerpo)); }
       res.end(r.status === 200 ? 'ok' : '');

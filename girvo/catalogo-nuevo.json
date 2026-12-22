@@ -1,6 +1,6 @@
 {
- "v": 2,
- "nota": "Lo nuevo del 15/12 y el paso «Código» del 20/12. La página lo muestra solo con «Probar lo nuevo» prendido (?nuevo=1). El motor lo conoce siempre (motor.mjs → sumarCatalogo).",
+ "v": 3,
+ "nota": "Lo nuevo del 15/12 y el paso «Código» del 20/12; MCP y las cuentas de Google y Microsoft del 22/12. La página lo muestra solo con «Probar lo nuevo» prendido (?nuevo=1). El motor lo conoce siempre (motor.mjs → sumarCatalogo).",
  "grupos": {
   "tienda": {
    "t": "Sistema de gestión",
@@ -9,6 +9,10 @@
   "instagram": {
    "t": "Instagram",
    "c": "#F58FB6"
+  },
+  "cuentas": {
+   "t": "Planilla, correo y agenda",
+   "c": "#4C9AFF"
   }
  },
  "iconos": {
@@ -17,7 +21,10 @@
   "juntar": "<path d=\"M4 5c0 5 4 7 8 7M4 19c0-5 4-7 8-7M12 12h8\"/><path d=\"M17 9l3 3-3 3\"/>",
   "instagram": "<rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"5\"/><circle cx=\"12\" cy=\"12\" r=\"3.6\"/><path d=\"M16.6 7.4h.01\"/>",
   "apps": "<rect x=\"3.5\" y=\"3.5\" width=\"7\" height=\"7\" rx=\"1.8\"/><rect x=\"13.5\" y=\"13.5\" width=\"7\" height=\"7\" rx=\"1.8\"/><path d=\"M14 7h3a3.5 3.5 0 0 1 3.5 3.5V11M10 17H7a3.5 3.5 0 0 1-3.5-3.5V13\"/>",
-  "codigo": "<path d=\"M9 7l-5 5 5 5M15 7l5 5-5 5\"/>"
+  "codigo": "<path d=\"M9 7l-5 5 5 5M15 7l5 5-5 5\"/>",
+  "planilla": "<rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"2.5\"/><path d=\"M4 9.5h16M4 14.5h16M10 9.5V20\"/>",
+  "agenda": "<rect x=\"4\" y=\"5.5\" width=\"16\" height=\"14.5\" rx=\"2.5\"/><path d=\"M4 10h16M8.5 3.5v4M15.5 3.5v4\"/>",
+  "mcp": "<path d=\"M8 3v5M16 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4\"/>"
  },
  "bloques": {
   "disparo.evento": {
@@ -418,6 +425,353 @@
      "t": "numero",
      "d": 5,
      "u": "segundos"
+    }
+   ],
+   "da": [
+    "{guardar_en}"
+   ]
+  },
+  "disparo.mcp": {
+   "titulo": "Lo llama una IA",
+   "categoria": "cuando",
+   "grupo": "disparadores",
+   "icono": "mcp",
+   "salidas": [
+    "sigue"
+   ],
+   "ayuda": "Convierte el flujo en una herramienta para Claude, ChatGPT u otra IA que acepte conectores MCP. La IA lee qué hace y qué datos necesita, lo llama y recibe lo que diga «Responder al pedido». La dirección de este flujo se pega en la IA como conector. Quien la tiene puede usarlo: cuidala como una clave.",
+   "campos": [
+    {
+     "k": "nombre",
+     "l": "Nombre de la herramienta (corto)",
+     "t": "texto",
+     "d": ""
+    },
+    {
+     "k": "descripcion",
+     "l": "Para qué sirve · lo lee la IA para saber cuándo usarla",
+     "t": "largo",
+     "d": ""
+    },
+    {
+     "k": "parametros",
+     "l": "Datos que tiene que mandar (nombre → qué es)",
+     "t": "pares",
+     "d": {},
+     "a": "dato",
+     "b": "qué es"
+    }
+   ],
+   "da": [
+    "{parametros}"
+   ]
+  },
+  "mcp.usar": {
+   "titulo": "Usar un MCP",
+   "categoria": "hacer",
+   "grupo": "conectar",
+   "icono": "mcp",
+   "salidas": [
+    "sigue"
+   ],
+   "ayuda": "Usa una herramienta de un servidor MCP: muchos servicios ya ofrecen el suyo, así no hay que armar la integración. Pegá la dirección, tocá «Ver qué ofrece» y elegí. Lo que devuelve queda en {{mcp}}. En las pruebas no se llama, salvo que marques que solo lee.",
+   "campos": [
+    {
+     "k": "url",
+     "l": "Dirección del servidor (https://…)",
+     "t": "texto",
+     "d": ""
+    },
+    {
+     "k": "conexion",
+     "l": "Clave en Conexiones (si la pide)",
+     "t": "texto",
+     "d": ""
+    },
+    {
+     "k": "herramienta",
+     "l": "Herramienta",
+     "t": "mcp",
+     "d": ""
+    },
+    {
+     "k": "datos",
+     "l": "Datos que se le mandan",
+     "t": "pares",
+     "d": {},
+     "a": "dato",
+     "b": "valor"
+    },
+    {
+     "k": "solo_lee",
+     "l": "Solo consulta: se puede usar en las pruebas",
+     "t": "si_no",
+     "d": false
+    },
+    {
+     "k": "guardar_en",
+     "l": "Guardar como",
+     "t": "texto",
+     "d": "mcp"
+    }
+   ],
+   "da": [
+    "{guardar_en}"
+   ]
+  },
+  "hoja.leer": {
+   "titulo": "Leer una planilla",
+   "categoria": "decidir",
+   "grupo": "cuentas",
+   "icono": "planilla",
+   "salidas": [
+    "si",
+    "no"
+   ],
+   "claves": [
+    "google"
+   ],
+   "ayuda": "Trae las filas de una planilla de Google. La primera fila son los nombres de las columnas. Se puede pedir solo las filas donde una columna tiene un valor. Sale por «Sí» si encontró alguna. Las filas quedan en {{filas}}, para recorrer con «Para cada uno».",
+   "campos": [
+    {
+     "k": "conexion",
+     "l": "Cuenta",
+     "t": "cuenta",
+     "d": "google"
+    },
+    {
+     "k": "planilla",
+     "l": "Dirección de la planilla",
+     "t": "texto",
+     "d": ""
+    },
+    {
+     "k": "pestania",
+     "l": "Pestaña (vacío: la primera)",
+     "t": "texto",
+     "d": ""
+    },
+    {
+     "k": "columna",
+     "l": "Solo donde la columna… (opcional)",
+     "t": "texto",
+     "d": ""
+    },
+    {
+     "k": "valor",
+     "l": "…diga",
+     "t": "texto",
+     "d": ""
+    },
+    {
+     "k": "maximo",
+     "l": "Filas como mucho",
+     "t": "numero",
+     "d": 200
+    },
+    {
+     "k": "guardar_en",
+     "l": "Guardar como",
+     "t": "texto",
+     "d": "filas"
+    }
+   ],
+   "da": [
+    "{guardar_en}",
+    "{guardar_en}_cuantas"
+   ]
+  },
+  "hoja.sumar": {
+   "titulo": "Sumar una fila a la planilla",
+   "categoria": "hacer",
+   "grupo": "cuentas",
+   "icono": "planilla",
+   "salidas": [
+    "sigue"
+   ],
+   "claves": [
+    "google"
+   ],
+   "ayuda": "Agrega una fila al final de una planilla de Google. Cada valor va en la columna que se llama así en la primera fila.",
+   "campos": [
+    {
+     "k": "conexion",
+     "l": "Cuenta",
+     "t": "cuenta",
+     "d": "google"
+    },
+    {
+     "k": "planilla",
+     "l": "Dirección de la planilla",
+     "t": "texto",
+     "d": ""
+    },
+    {
+     "k": "pestania",
+     "l": "Pestaña (vacío: la primera)",
+     "t": "texto",
+     "d": ""
+    },
+    {
+     "k": "valores",
+     "l": "Qué va en cada columna",
+     "t": "pares",
+     "d": {},
+     "a": "columna",
+     "b": "valor"
+    }
+   ]
+  },
+  "correo.enviar": {
+   "titulo": "Mandar un correo",
+   "categoria": "hacer",
+   "grupo": "cuentas",
+   "icono": "correo",
+   "salidas": [
+    "sigue"
+   ],
+   "claves": [
+    "google"
+   ],
+   "ayuda": "Manda un correo desde tu cuenta de Google o de Microsoft. Queda en tus enviados. En las pruebas no sale nada.",
+   "campos": [
+    {
+     "k": "conexion",
+     "l": "Cuenta",
+     "t": "cuenta",
+     "d": "google"
+    },
+    {
+     "k": "para",
+     "l": "Para (uno o varios, separados por coma)",
+     "t": "texto",
+     "d": ""
+    },
+    {
+     "k": "asunto",
+     "l": "Asunto",
+     "t": "texto",
+     "d": ""
+    },
+    {
+     "k": "texto",
+     "l": "Texto",
+     "t": "largo",
+     "d": ""
+    },
+    {
+     "k": "aprobar",
+     "l": "Esperar mi aprobación antes",
+     "t": "si_no",
+     "d": true
+    }
+   ]
+  },
+  "agenda.crear": {
+   "titulo": "Agendar",
+   "categoria": "hacer",
+   "grupo": "cuentas",
+   "icono": "agenda",
+   "salidas": [
+    "sigue"
+   ],
+   "claves": [
+    "google"
+   ],
+   "ayuda": "Crea un evento en tu calendario de Google o de Microsoft. Si ponés invitados, les llega la invitación. La hora es la de Uruguay.",
+   "campos": [
+    {
+     "k": "conexion",
+     "l": "Cuenta",
+     "t": "cuenta",
+     "d": "google"
+    },
+    {
+     "k": "titulo",
+     "l": "Título",
+     "t": "texto",
+     "d": ""
+    },
+    {
+     "k": "cuando",
+     "l": "Cuándo (24/12/2026 15:30)",
+     "t": "texto",
+     "d": ""
+    },
+    {
+     "k": "minutos",
+     "l": "Cuánto dura",
+     "t": "numero",
+     "d": 60,
+     "u": "minutos"
+    },
+    {
+     "k": "lugar",
+     "l": "Lugar",
+     "t": "texto",
+     "d": ""
+    },
+    {
+     "k": "invitados",
+     "l": "Invitados (correos, separados por coma)",
+     "t": "texto",
+     "d": ""
+    },
+    {
+     "k": "detalle",
+     "l": "Detalle",
+     "t": "largo",
+     "d": ""
+    },
+    {
+     "k": "aprobar",
+     "l": "Esperar mi aprobación antes",
+     "t": "si_no",
+     "d": true
+    },
+    {
+     "k": "guardar_en",
+     "l": "Guardar como",
+     "t": "texto",
+     "d": "evento"
+    }
+   ],
+   "da": [
+    "{guardar_en}.enlace",
+    "{guardar_en}.inicio"
+   ]
+  },
+  "agenda.leer": {
+   "titulo": "Mirar la agenda",
+   "categoria": "decidir",
+   "grupo": "cuentas",
+   "icono": "agenda",
+   "salidas": [
+    "si",
+    "no"
+   ],
+   "claves": [
+    "google"
+   ],
+   "ayuda": "Trae lo que hay en tu calendario en los próximos días. Sale por «Sí» si hay algo. Queda en {{eventos}}, con título, inicio, fin y lugar.",
+   "campos": [
+    {
+     "k": "conexion",
+     "l": "Cuenta",
+     "t": "cuenta",
+     "d": "google"
+    },
+    {
+     "k": "dias",
+     "l": "Días para adelante",
+     "t": "numero",
+     "d": 1
+    },
+    {
+     "k": "guardar_en",
+     "l": "Guardar como",
+     "t": "texto",
+     "d": "eventos"
     }
    ],
    "da": [

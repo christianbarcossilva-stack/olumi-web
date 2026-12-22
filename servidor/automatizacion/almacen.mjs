@@ -66,6 +66,15 @@ export function supabase(url, clave, llave, red = fetch) {
     latido: (version) => rest('auto_motor', { metodo: 'POST', cuerpo: { id: 1, visto: iso(Date.now()), version, publica: x.publica }, pref: 'resolution=merge-duplicates,return=minimal' }),
     // Conexiones: el resultado de la última prueba queda al lado de la clave (lo muestra la página).
     clavesLista: () => rest('auto_claves?select=org_id,nombre,ok'),
+    // La aplicación de Google o Microsoft de Unity Tech (una para todas las empresas) y abrir algo que cifró el navegador.
+    app: async (prov) => { const a = (await uno('auto_motor?id=eq.1&select=apps'))?.apps?.[prov]; return a ? { id: a.id, secreto: abrirV2(a.secreto, x.priv) } : null; },
+    abrir: (t) => abrirV2(t, x.priv),
+    // Lo que el copiloto puede usar de una empresa (nombres nada más, nunca una clave).
+    empresa: async (org) => {
+      const [agentes, flujos, modulos, claves] = await Promise.all([rest(`auto_agentes?org_id=eq.${org}&select=id,nombre&limit=60`), rest(`auto_flujos?org_id=eq.${org}&archivado=is.null&definicion=cs.${encodeURIComponent(JSON.stringify({ nodos: [{ bloque: 'disparo.flujo' }] }))}&select=id,nombre&limit=60`),
+        rest('auto_modulos?select=slug,titulo,ayuda,campos,guardar_en&limit=60'), rest(`auto_claves?org_id=eq.${org}&select=nombre`)]);
+      return { agentes, flujos, modulos, claves: claves.map((c) => c.nombre) };
+    },
     claveProbada: (org, nombre, ok, detalle) => rest(`auto_claves?org_id=eq.${org}&nombre=eq.${encodeURIComponent(nombre)}`, { metodo: 'PATCH', cuerpo: { ok, detalle: String(detalle || '').slice(0, 300), probada: iso(Date.now()) }, pref: 'return=minimal' }),
     // Los flujos prendidos que arrancan con ese disparador (los que dispara el reloj).
     flujosCon: (bloque) => rest(`auto_flujos?prendido=is.true&definicion=cs.${encodeURIComponent(JSON.stringify({ nodos: [{ bloque }] }))}`),
@@ -96,13 +105,17 @@ export function supabase(url, clave, llave, red = fetch) {
   };
 }
 
-export function memoria({ flujos = [], claves = {}, tope = 20, ahora = Date.now, agentes = [], documentos = [], modulos = [], oportunidades = null, buzon = null, recetas = null } = {}) {
+export function memoria({ flujos = [], claves = {}, tope = 20, ahora = Date.now, agentes = [], documentos = [], modulos = [], oportunidades = null, buzon = null, recetas = null, apps = {} } = {}) {
   const T = [], E = new Map(), G = new Map(), R = [], M = new Map(), GA = new Map(), A = [], P = new Map();
   let sig = 1;
   const palabras = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').match(/[a-z0-9]{4,}/g) || [];
   return {
     T, R, G, M, GA, A, P,
     flujosCon: async (bloque) => flujos.filter((f) => f.prendido && f.definicion?.nodos?.some((n) => n.bloque === bloque)),
+    app: async (prov) => apps[prov] || null,
+    abrir: (t) => t,
+    ponerClave: async (org, nombre, valor) => void ((claves[org] ??= {})[nombre] = valor),
+    empresa: async (org) => ({ agentes: agentes.filter((a) => a.org_id === org), flujos: flujos.filter((f) => f.org_id === org && f.definicion?.nodos?.some((n) => n.bloque === 'disparo.flujo')).map((f) => ({ id: f.id, nombre: f.nombre })), modulos, claves: Object.keys(claves[org] || {}) }),
     clavesLista: async () => Object.entries(claves).flatMap(([org_id, c]) => Object.keys(c).map((nombre) => ({ org_id, nombre, ok: P.get(org_id + '|' + nombre)?.ok ?? null }))),
     claveProbada: async (org, nombre, ok, detalle) => void P.set(org + '|' + nombre, { ok, detalle }),
     agente: async (id) => structuredClone(agentes.find((a) => a.id === id) || null),

@@ -9,6 +9,9 @@ todo se guarda en la base propia (tablas `auto_*`). Multiempresa: cada flujo, ag
 |---|---|
 | `motor.mjs` | Recorre los dibujos paso a paso con una cola guardada en la base. Reintentos, «Si falla» por paso, flujo de errores, sub-flujos, pedidos que esperan respuesta, reloj (a una hora, cada tanto, correo), revisión diaria de conexiones. |
 | `bloques.mjs` | Lo que hace cada bloque (36) y los módulos propios. Lo que se ve de cada uno está en `girvo/catalogo.json`. |
+| `copiloto.mjs` | Arma o arregla el borrador de un flujo a partir de lo que pide una persona. La IA propone y el código revisa. |
+| `cuentas.mjs` | Entrar con Google o Microsoft y los pasos que usan esas cuentas (planilla, correo, agenda). |
+| `mcp.mjs` | MCP en los dos sentidos: usar un servidor de afuera y ofrecer un flujo como herramienta. |
 | `codigo.mjs` | El paso «Código»: corre JavaScript de quien arma el flujo en un proceso aparte, encerrado (sin disco, sin otros programas, sin las claves, con tope de tiempo y de memoria). |
 | `agente.mjs` | Agentes: instrucciones, modelos con respaldo, herramientas (también los módulos propios), memoria por persona, conocimiento, aprobaciones. |
 | `guardia.mjs` | La guardia de los agentes contra la inyección de instrucciones (OWASP LLM01): limpia y delimita lo de afuera, reconoce los ataques, valida los argumentos de las herramientas y revisa la respuesta antes de que salga. |
@@ -129,7 +132,16 @@ Los dos están en la página detrás de «Probar lo nuevo».
 - **Lo que no garantiza.** Node 22 no sabe cortarle la red a un proceso: lo que la deja afuera es que el código no tiene con qué pedirla. No es un aislamiento del sistema operativo. Alcanza para quien arma flujos de su propia empresa; antes de abrir este paso a clientes que no conocemos hay que correrlo en un contenedor aparte sin red.
 - **Comparar versiones.** La función `auto_version(flujo, numero)` de `esquema.sql` devuelve el dibujo de una versión guardada (solo lee, solo administradores). Con ella la pestaña «Versiones» compara dos versiones sobre el dibujo. Sin ella (motor 0.5) la página igual compara la publicada con lo que hay en el editor.
 
+## Copiloto, cuentas, MCP y costos (22/12, motor 0.7)
+
+Todo está en la página detrás de «Probar lo nuevo» (`girvo/conectar.js`). La página pide el trabajo con `auto_pedir(org, qué, datos)` y lee la respuesta con `auto_agente_corrida`.
+
+- **Copiloto.** Usa la IA de la empresa (Claude, Gemini o Groq, la primera que tenga clave) y gasta de su tope. Devuelve un dibujo entero; `revisar()` frena lo que no existe o no cierra y se lo devuelve hasta dos veces para que lo corrija. Va siempre al borrador: nunca publica ni prende. La IA ve el dibujo, los nombres de las conexiones y los de los agentes; nunca una clave ni nada de otra empresa. Corre de fondo, así no frena los mensajes.
+- **Cuentas.** Una aplicación de Google y otra de Microsoft para todas las empresas (`auto_motor.apps`; el secreto, cifrado). El navegador arma el ingreso con PKCE, vuelve a `/girvo/app/` y manda el código cifrado; el motor lo cambia por el permiso y lo guarda cifrado en `auto_claves` (nombres `google`, `microsoft`, `google_ventas`…). Se renueva solo cinco minutos antes de vencer. Si no se puede, falla solo el paso que la usa. Permisos que se piden: Google, planillas, mandar correo y eventos del calendario; Microsoft, mandar correo y calendario. No se pide leer el correo.
+- **Planilla:** lo que se escribe va como texto (`RAW`): un dato de afuera que empieza con «=» no se vuelve una fórmula.
+- **MCP.** Habla la norma 2026-07-28 (sin saludo ni sesión) y las tres de 2025. «Lo llama una IA» atiende en `/h/<token>`: el token es la única llave, así que la dirección se cuida como una contraseña. Si el flujo falla, a quien llamó no se le cuenta el motivo. «Usar un MCP» y los agentes nunca llaman a direcciones internas; una herramienta de afuera cuenta como acción (no corre en las pruebas y en un agente pide aprobación) salvo que se marque que solo lee.
+- **Qué depende de esto y cuánto cuesta.** `auto_usos()` dice qué flujos y agentes usan cada conexión y cada módulo, y el costo medio por mensaje de cada agente en 30 días.
+
 ## Lo que todavía no hace
 
-- Entrar con Google o Microsoft (OAuth) desde la página: hoy las conexiones son por clave.
 - Acceso por cliente: la página la ven solo los administradores de Unity Tech.

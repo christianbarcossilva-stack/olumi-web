@@ -225,3 +225,26 @@ textarea.inp.codigo{font:12.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,
 .cmp-f pre.a{--k:var(--deny)}.cmp-f pre.b{--k:var(--pass)}
 .cmp-f pre::before{content:attr(aria-label);display:block;font:600 10.5px/1 inherit;font-family:inherit;color:color-mix(in srgb,var(--k) 70%,var(--fg));margin-bottom:5px}
 @media (max-width:700px){.cmp{padding:12px}.cmp-f{grid-template-columns:1fr}.cmp-f>span{padding-top:0}}
+
+/* Copiloto, cuentas y MCP (22/12) */
+.fmain{position:relative}
+.cop{position:absolute;top:0;right:0;bottom:0;width:400px;z-index:7;display:flex;flex-direction:column;background:var(--bg);border-left:1px solid var(--line);transform:translateX(102%);visibility:hidden;transition:transform .3s var(--mo),visibility .3s}
+.cop.on{transform:none;visibility:visible}
+.cop header{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:14px 14px 12px 16px;border-bottom:1px solid var(--line)}
+.cop header h2{margin:0;font-size:17px;letter-spacing:-.01em}.cop header p{margin:1px 0 0;font-size:12.5px;color:var(--muted)}
+.cop .qs-f{align-items:end}.cop .qs-f textarea{resize:none;font-size:14px}
+.cop .qs-el p,.cop .qs-yo{overflow-wrap:anywhere}.cop .qs-el.mal p{color:color-mix(in srgb,var(--deny) 75%,var(--fg))}
+.cop .msg.pensando{align-self:flex-start}
+.cop-cambios{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.cop .qs-el small.note{display:block;margin-top:6px;font-size:11.5px}
+#b-cop{padding:0 10px}
+.barra-h .pix{width:17px;height:17px;--k:var(--acc)}
+.nodo.pop{animation:girvo-pop .5s cubic-bezier(.3,1.5,.5,1)}
+.usan{display:block;font-size:12.5px;margin-top:4px;color:var(--muted)}.usan a{color:var(--fg)}
+.fila-mcp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.mcp-l{max-height:260px;overflow:auto}.mcp-l .opcion[aria-pressed=true]{border-color:var(--acc)}
+.sub-h{margin:18px 0 0;font-size:15px}
+.guia{margin:0;padding-left:20px;display:grid;gap:8px;font-size:14px;line-height:1.45}
+.uso.costo{opacity:.75}
+@media (max-width:860px){.cop{position:fixed;top:auto;left:0;width:auto;height:78vh;border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;transform:translateY(105%);z-index:22;box-shadow:0 -20px 60px -20px rgb(0 0 0/.6);padding-bottom:env(safe-area-inset-bottom)}}
+@media (prefers-reduced-motion:reduce){.cop{transition:none}.nodo.pop{animation:none}}

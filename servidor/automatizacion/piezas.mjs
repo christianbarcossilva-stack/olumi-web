@@ -36,6 +36,7 @@ function aAnthropic(L) {
 
 import { lookup } from 'node:dns/promises';
 import { isIP } from 'node:net';
+import { clienteMCP } from './mcp.mjs';
 // Pedidos web hechos desde un flujo o un módulo: nunca a direcciones internas (el servidor, la red de Docker, la nube).
 export const interna = (ip) => /^(0\.|10\.|127\.|169\.254\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.)/.test(ip.replace(/^::ffff:/i, '')) || /^(::1?$|f[cd]|fe80)/i.test(ip);
 export const resolverDNS = async (h) => (await lookup(h, { all: true })).map((x) => x.address);
@@ -50,11 +51,15 @@ export function piezas(ctx, red = fetch, resolver = resolverDNS) {
   const tiene = (n) => { try { return !!ctx.clave(n); } catch { return false; } };
   const prohibido = (m) => Object.assign(new Error(m), { sinReintento: true });
   // Pedido web genérico: GET siempre se hace (solo lee); lo demás es un efecto (en prueba se anota y no se manda).
-  async function web({ metodo = 'GET', url, cabeceras = {}, cuerpo }) {
+  async function publica(url) {
     let u; try { u = new URL(url); } catch { throw prohibido('la dirección no es válida: ' + String(url).slice(0, 80)); }
     if (!/^https?:$/.test(u.protocol) || u.username || u.password || (!u.hostname.includes('.') && !isIP(u.hostname))) throw prohibido('dirección no permitida: ' + u.host);
     const ips = isIP(u.hostname) ? [u.hostname] : await resolver(u.hostname);
     if (!ips.length || ips.some(interna)) throw prohibido('no se permiten pedidos a direcciones internas: ' + u.host);
+    return u;
+  }
+  async function web({ metodo = 'GET', url, cabeceras = {}, cuerpo }) {
+    const u = await publica(url);
     const hacer = async () => {
       const r = await red(u.href, { method: metodo, headers: cuerpo && !Object.keys(cabeceras).some((k) => k.toLowerCase() === 'content-type') ? { 'content-type': 'application/json', ...cabeceras } : cabeceras,
         body: metodo === 'GET' ? undefined : cuerpo, redirect: 'manual', signal: AbortSignal.timeout(30000) });
@@ -69,6 +74,11 @@ export function piezas(ctx, red = fetch, resolver = resolverDNS) {
 
   return {
     http, web,
+    // Un servidor MCP de afuera, con los mismos frenos que un pedido web (nunca una dirección interna).
+    mcp: (url, clave, version) => clienteMCP({ url, clave, version, pedir: async (dir, { headers, body }) => {
+      const u = await publica(dir), r = await red(u.href, { method: 'POST', headers, body, redirect: 'manual', signal: AbortSignal.timeout(60000) });
+      return { status: r.status, headers: r.headers, texto: (await r.text()).slice(0, 2e6) };
+    } }),
     // Pide JSON a la IA: primero Gemini, si falla Groq. Si la empresa pasó su tope del mes, devuelve null (la receta sigue sin IA).
     async ia({ sistema, usuario, temperatura = 0.2 }) {
       if (!(await ctx.sumarGasto(0))) return null;
@@ -86,18 +96,18 @@ export function piezas(ctx, red = fetch, resolver = resolverDNS) {
       return null;
     },
     // Una vuelta de charla con un modelo: devuelve el texto y las herramientas que quiere usar, con los tokens para el gasto.
-    async chat({ modelo, sistema, mensajes, herramientas = [], temperatura = 0.3 }) {
+    async chat({ modelo, sistema, mensajes, herramientas = [], temperatura = 0.3, maximo = 1500, tiempo = 60 }) {
       const k = modelo.indexOf(':'), p = PROV[modelo.slice(0, k)], nombre = modelo.slice(k + 1);
       if (!p) throw new Error('modelo desconocido: ' + modelo);
       const clave = ctx.clave(p.clave);
       if (p.anthropic) {
-        const r = await http(p.url, { headers: { 'x-api-key': clave, 'anthropic-version': '2023-06-01' }, json: { model: nombre, max_tokens: 1500, temperature: temperatura, system: sistema, messages: aAnthropic(mensajes),
+        const r = await http(p.url, { headers: { 'x-api-key': clave, 'anthropic-version': '2023-06-01' }, tiempo, json: { model: nombre, max_tokens: maximo, temperature: temperatura, system: sistema, messages: aAnthropic(mensajes),
           ...(herramientas.length ? { tools: herramientas.map((h) => ({ name: h.nombre, description: h.descripcion, input_schema: h.parametros })) } : {}) } });
         const c = r?.content || [];
         return { texto: c.filter((b) => b.type === 'text').map((b) => b.text).join('').trim(), llamadas: c.filter((b) => b.type === 'tool_use').map((b) => ({ id: b.id, nombre: b.name, args: leerArgs(b.input) })),
           entra: r?.usage?.input_tokens || 0, sale: r?.usage?.output_tokens || 0 };
       }
-      const r = await http(p.url, { headers: { authorization: 'Bearer ' + clave }, json: { model: nombre, temperature: temperatura, ...p.extra, messages: [{ role: 'system', content: sistema }, ...aOpenAI(mensajes)],
+      const r = await http(p.url, { headers: { authorization: 'Bearer ' + clave }, tiempo, json: { model: nombre, temperature: temperatura, ...p.extra, ...(maximo > 1500 ? { max_completion_tokens: maximo } : {}), messages: [{ role: 'system', content: sistema }, ...aOpenAI(mensajes)],
         ...(herramientas.length ? { tools: herramientas.map((h) => ({ type: 'function', function: { name: h.nombre, description: h.descripcion, parameters: h.parametros } })), tool_choice: 'auto' } : {}) } });
       const m = r?.choices?.[0]?.message;
       if (!m) throw new Error(`${modelo} no devolvió respuesta`);

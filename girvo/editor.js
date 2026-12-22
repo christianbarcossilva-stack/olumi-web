@@ -30,6 +30,8 @@ const SUB = {
   'ia.agente': a => (S.d?.agentes || []).find(x => x.id === a.agente)?.nombre || 'Sin agente elegido',
   'flujo.llamar': a => (S.d?.flujos || []).find(x => x.id === a.flujo)?.nombre || 'Sin flujo elegido',
   'web.pedido': a => { try { return `${a.metodo} ${new URL(a.url).host}`; } catch { return a.url ? corto(a.url, 28) : 'Falta la dirección'; } },
+  'disparo.mcp': a => corto(a.nombre, 28) || 'Falta el nombre', 'mcp.usar': a => corto(a.herramienta, 28) || 'Falta la herramienta', 'hoja.leer': a => (a.columna ? `Donde ${corto(a.columna, 14)} = ${corto(a.valor, 14)}` : a.planilla ? 'Todas las filas' : 'Falta la planilla'), 'hoja.sumar': a => Object.keys(a.valores || {}).slice(0, 3).join(', ') || 'Falta la planilla',
+  'correo.enviar': a => (a.aprobar !== false ? 'Espera tu aprobación · ' : '') + `a ${corto(a.para, 20) || '…'}`, 'agenda.crear': a => (a.aprobar !== false ? 'Espera tu aprobación · ' : '') + (corto(a.titulo, 24) || 'Falta el título'), 'agenda.leer': a => (Number(a.dias) > 1 ? `Próximos ${a.dias} días` : 'Próximas 24 horas'),
   'webhook.responder': a => `Responde ${a.estado || 200}`, 'detener': a => corto(a.motivo, 30), 'texto.leer': a => `De ${a.campo || '…'}`, 'datos.editar': a => Object.keys(a.valores || {}).slice(0, 3).join(', ') || 'Sin datos todavía',
 };
 const salidasDe = n => { const b = bloque(n.bloque), a = n.ajustes || {};
@@ -152,13 +154,13 @@ function pintarCuerpo() {
     box.innerHTML = `<div class="fmain"><div class="lienzo-w"><div class="lienzo${S.mover ? ' mover' : ''}" id="lienzo"><div class="escena" id="escena"></div></div>
         <div class="barra-h" role="toolbar" aria-label="Herramientas del dibujo"><button class="pri" data-ed="paleta" title="Sumar un paso (Tab)">${icon('mas')}Paso</button><hr>
           <button data-ed="deshacer" id="b-des" title="Deshacer (Ctrl o ⌘ + Z)" aria-label="Deshacer">${icon('deshacer')}</button><button data-ed="rehacer" id="b-reh" title="Rehacer (Ctrl o ⌘ + Mayús + Z)" aria-label="Rehacer">${icon('rehacer')}</button><hr>
-          <button data-ed="nota" title="Poner una nota en el dibujo" aria-label="Poner una nota">${icon('nota')}</button><button data-ed="ordenar" title="Ordenar el dibujo solo" aria-label="Ordenar el dibujo">${icon('ordenar')}</button><hr>
+          <button data-ed="nota" title="Poner una nota en el dibujo" aria-label="Poner una nota">${icon('nota')}</button><button data-ed="ordenar" title="Ordenar el dibujo solo" aria-label="Ordenar el dibujo">${icon('ordenar')}</button><hr>${NUE() ? `<button data-con="cop" id="b-cop" aria-pressed="false" title="Contale al copiloto qué querés y arma el borrador">${pix('chispa')}Copiloto</button><hr>` : ''}
           <button data-ed="zoom" data-z="-1" aria-label="Alejar">${icon('menos')}</button><button data-ed="zoom" data-z="0" class="pct" id="b-pct" title="Ajustar a la pantalla" aria-label="Ajustar a la pantalla">100%</button><button data-ed="zoom" data-z="1" aria-label="Acercar">${icon('mas')}</button>
           ${tactil ? `<hr><button data-ed="mover" aria-pressed="${S.mover}" title="Mover pasos con el dedo">${icon('mano')}Mover</button>` : ''}</div>
         <div class="mini-mapa" id="mini" title="Mapa del dibujo: tocá para ir"></div>
         <div class="corr" id="corr"></div></div>
-      <aside class="insp" id="insp" aria-label="Ajustes del paso"></aside></div>`;
-    if (S.zoom) pintarLienzo(); else encuadrar(); pintarCorrida(); pintarInsp();
+      <aside class="insp" id="insp" aria-label="Ajustes del paso"></aside>${NUE() ? '<aside class="cop" id="cop" aria-label="Copiloto" aria-hidden="true"></aside>' : ''}</div>`;
+    if (S.zoom) pintarLienzo(); else encuadrar(); pintarCorrida(); pintarInsp(); if (NUE()) { if (sessionStorage.getItem('girvo.cop') === S.f.id) { sessionStorage.removeItem('girvo.cop'); Con.abrir(true); } else Con.pintar(); }
     // Rueda y trackpad, como en n8n: dos dedos mueven el dibujo; pellizcar (o Ctrl/⌘ + rueda) acerca y aleja donde está el puntero.
     const li = $('#lienzo'); let z0 = 1;
     li.addEventListener('wheel', ev => { ev.preventDefault(); const u = ev.deltaMode ? 16 : 1, dx = ev.deltaX * u, dy = ev.deltaY * u;
@@ -336,7 +338,7 @@ function pintarInsp() {
   if (!tabs.some(t => t[0] === S.itab)) S.itab = 'ajustes';
   const dir = `https://unitytech.uy/h/${esc(S.f.token || '')}`;
   const cuerpo = S.itab === 'ajustes' ? `${b.campos.map(f => campo(f, a[f.k], n)).join('') || '<p class="note">Este paso no tiene ajustes.</p>'}
-      ${['disparo.aviso', 'disparo.pedido', 'whatsapp.entra'].includes(n.bloque) ? `<div class="caja"><h4>Dirección de este flujo</h4><code class="url">${dir}</code><p class="note">${n.bloque === 'whatsapp.entra' ? 'Es la dirección que se pone como «webhook» del número en WhatsApp (Evolution).' : 'La app manda un POST con JSON a esta dirección.'} Tratala como una contraseña: quien la tenga puede arrancar el flujo.</p><button class="btn chico" data-act="copiar" data-txt="${dir}" style="justify-self:start">${icon('copiar')}Copiar</button></div>` : ''}
+      ${['disparo.aviso', 'disparo.pedido', 'whatsapp.entra'].includes(n.bloque) ? `<div class="caja"><h4>Dirección de este flujo</h4><code class="url">${dir}</code><p class="note">${n.bloque === 'whatsapp.entra' ? 'Es la dirección que se pone como «webhook» del número en WhatsApp (Evolution).' : 'La app manda un POST con JSON a esta dirección.'} Tratala como una contraseña: quien la tenga puede arrancar el flujo.</p><button class="btn chico" data-act="copiar" data-txt="${dir}" style="justify-self:start">${icon('copiar')}Copiar</button></div>` : n.bloque === 'disparo.mcp' ? Con.cajaMCP(dir) : ''}
       <div class="caja"><h4>Sigue en</h4>${salidasDe(n).map(sal => { const es = S.def.enlaces.filter(e => e.de === n.id && (e.salida || 'sigue') === sal), libres = S.def.nodos.filter(m => m.id !== n.id && !es.some(e => e.a === m.id) && bloque(m.bloque).categoria !== 'cuando'), et = etiqueta(n, sal);
         return `<div class="salida">${et ? `<b>${esc(et)}</b>` : ''}${es.map(e => `<span class="chip">${esc(S.def.nodos.find(m => m.id === e.a)?.nombre)}<button type="button" data-ed="desunir" data-de="${esc(n.id)}" data-a="${esc(e.a)}" data-s="${sal}" aria-label="Quitar el cable">${icon('x')}</button></span>`).join('') || '<span class="note">Termina acá</span>'}
           ${libres.length ? `<select class="inp chico" data-unir="${sal}" aria-label="Unir con otro paso"><option value="">Unir con…</option>${libres.map(m => `<option value="${esc(m.id)}">${esc(m.nombre)}</option>`).join('')}</select>` : ''}</div>`; }).join('') || '<span class="note">Este paso corta el flujo: no sigue en nada.</span>'}</div>
@@ -372,6 +374,8 @@ function campo(f, v, n) {
   if (f.t === 'flujo') { const fs = (S.d?.flujos || []).filter(x => x.org === S.f?.org && x.id !== S.f.id && !x.archivado && (x.bloques || []).includes('disparo.flujo'));
     return `<label class="campo">${l}<select class="inp" data-k="${k}"><option value="">Elegí un flujo…</option>${fs.map(x => `<option value="${x.id}" ${x.id === v ? 'selected' : ''}>${esc(x.nombre)}${x.prendido ? '' : ' (apagado)'}</option>`).join('')}</select>
       ${v ? `<a href="#flujo=${esc(v)}" class="enlace">Abrir ese flujo</a>` : fs.length ? '' : `<span class="note">No hay flujos de ${esc(S.f?.empresa)} que empiecen con «Cuando lo llama otro flujo». Creá uno con ese disparador.</span>`}</label>`; }
+  if (f.t === 'cuenta') return Con.campoCuenta(f, v, n, l);
+  if (f.t === 'mcp') return Con.campoMCP(f, v, l);
   if (f.t === 'texto') return `<div class="campo"><label style="display:contents">${l}<input class="inp" data-k="${k}" value="${esc(v)}"></label>${pop}</div>`;
   if (f.t === 'numero') return `<label class="campo">${l}<span class="unidad"><input class="inp" type="number" min="0" step="any" inputmode="decimal" data-k="${k}" value="${esc(v)}"><span>${esc(f.u || '')}</span></span></label>`;
   if (f.t === 'codigo') return `<div class="campo"><label style="display:contents">${l}<textarea class="inp codigo" data-k="${k}" rows="${Math.max(8, Math.min(22, String(v || '').split('\n').length + 1))}" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off">${esc(v)}</textarea></label>${pop}
@@ -399,7 +403,7 @@ function anteriores(n) {
 }
 function datosHTML(n, f) {
   const ants = anteriores(n), grupos = ants.map(m => { const a = ajustesDe(m);
-    const L = (bloque(m.bloque).da || []).flatMap(d => d === '{valores}' ? Object.keys(a.valores || {}) : [d.replace(/\{(\w+)\}/g, (_, c) => a[c] || c)]).filter(Boolean);
+    const L = (bloque(m.bloque).da || []).flatMap(d => d === '{valores}' || d === '{parametros}' ? Object.keys(a[d.slice(1, -1)] || {}) : [d.replace(/\{(\w+)\}/g, (_, c) => a[c] || c)]).filter(Boolean);
     return L.length ? `<h5>${esc(m.nombre)}</h5><div class="fichas">${L.map(d => `<button type="button" class="ficha" data-ficha="${esc(d)}" data-para="${esc(f.k)}">${esc(d)}</button>`).join('')}</div>` : ''; }).join('');
   const reales = S.reales?.nodo === n.id ? `<h5>En la última ejecución</h5><div class="fichas">${S.reales.L.map(([d, v]) => `<button type="button" class="ficha" data-ficha="${esc(d)}" data-para="${esc(f.k)}" title="${esc(v)}">${esc(d)}<small>${esc(corto(v, 22))}</small></button>`).join('') || '<span class="note">Sin datos guardados.</span>'}</div>` : '';
   return (reales + grupos) || '<p class="note" style="margin:0">Este paso todavía no tiene pasos anteriores unidos. Unilo con un cable y acá aparecen los datos que le llegan.</p>';
@@ -688,8 +692,8 @@ async function importar(file) {
 
 // ── Probar ──
 function probar() {
-  const trig = S.def.nodos.find(n => bloque(n.bloque).categoria === 'cuando'), k = trig?.bloque, wa = k === 'whatsapp.entra', json = ['disparo.aviso', 'disparo.pedido', 'disparo.flujo', 'disparo.evento'].includes(k), nada = ['disparo.hora', 'disparo.cada'].includes(k);
-  const ej = wa ? 'Hola, se cayó la cámara del galpón 3, no graba desde las 9' : k === 'correo.entra' ? 'Buen día, necesito un presupuesto para cablear una oficina de 12 puestos.' : k === 'disparo.evento' ? '{\n  "tipo": "ondi.equipo.caido",\n  "app": "ondi",\n  "datos": { "equipo": "Cámara portón", "ip": "192.168.1.20" },\n  "resultado": { "accion": "ticket", "numero": "T-0001" }\n}' : json ? '{\n  "texto": "Hola",\n  "nombre": "Ana"\n}' : k === 'disparo.falla' ? 'api.ejemplo.com respondió 500' : '';
+  const trig = S.def.nodos.find(n => bloque(n.bloque).categoria === 'cuando'), k = trig?.bloque, wa = k === 'whatsapp.entra', json = ['disparo.aviso', 'disparo.pedido', 'disparo.flujo', 'disparo.evento', 'disparo.mcp'].includes(k), nada = ['disparo.hora', 'disparo.cada'].includes(k);
+  const ej = wa ? 'Hola, se cayó la cámara del galpón 3, no graba desde las 9' : k === 'correo.entra' ? 'Buen día, necesito un presupuesto para cablear una oficina de 12 puestos.' : k === 'disparo.mcp' ? JSON.stringify(Object.fromEntries(Object.keys(trig.ajustes?.parametros || {}).map(x => [x, ''])), null, 2) : k === 'disparo.evento' ? '{\n  "tipo": "ondi.equipo.caido",\n  "app": "ondi",\n  "datos": { "equipo": "Cámara portón", "ip": "192.168.1.20" },\n  "resultado": { "accion": "ticket", "numero": "T-0001" }\n}' : json ? '{\n  "texto": "Hola",\n  "nombre": "Ana"\n}' : k === 'disparo.falla' ? 'api.ejemplo.com respondió 500' : '';
   const extra = `${!vivo() ? `<div class="aviso">${icon('alerta')}<span>${S.d?.motor ? 'El motor no da señal ahora' : 'El motor todavía no está instalado en el servidor'}: la prueba queda esperando en la cola y corre apenas vuelva.</span></div>` : ''}
     ${nada ? '<p class="note">Este flujo arranca por reloj: la prueba lo arranca ahora, con la fecha y la hora de este momento.</p>' : `<label>${wa ? 'Mensaje' : k === 'correo.entra' ? 'Texto del correo' : json ? 'Lo que manda la app (JSON) o un texto' : 'Texto'}<textarea class="inp" id="p-texto" rows="${json ? 6 : 4}" maxlength="4000" ${json ? 'style="font-family:ui-monospace,Menlo,monospace;font-size:13px"' : ''}>${esc(S.ultPrueba?.[S.f.id] ?? ej)}</textarea></label>`}
     ${wa ? '<label>Como si escribiera el número (opcional)<input class="inp" id="p-de" inputmode="tel" maxlength="20" placeholder="Ej. 598 99 123 456 · vacío = número de prueba"></label>' : ''}
