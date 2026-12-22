@@ -7,8 +7,8 @@ import { chapa as chapaReal, METROS_CHAPA as MCH, sombraDeApoyo } from './materi
 import { suelo as texSuelo, METROS, chapa, frente, matTex, macroDe, pintarMueble, matMueble, cablesDe, PALETAS_NOM, MADERAS, TAPIZADOS, ESTRUCTURAS, tieneParte } from './texturas.js?v=2';
 import { matsCuerpo, marco as marcoCont, tanque as tanqueGeo, navieraDe, navieraAlAzar, H_CONT } from './contenedor.js?v=7';
 import { gabineteDoc, rackDoc } from './interior.js?v=18';
-import { ABERTURAS_OBRA, dibujarAbertura } from './aberturas.js?v=3';
-import { tiposDetalle } from './detalles.js?v=2';
+import { ABERTURAS_OBRA, dibujarAbertura } from './aberturas.js?v=4';
+import { tiposDetalle } from './detalles.js?v=3';
 import * as VEH from './vehiculos.js?v=2';
 import { plantar, pasto, cesped } from './vegetacion.js?v=2';
 
@@ -295,7 +295,7 @@ function sensorDib(g, p, ec, mont) { const b = blanco(), c = p.clase || 'mov';
 
 // ---------- paredes, aberturas y pisos (modo construcción) ----------
 // Aberturas de una pared: { s: lado (0 = primer tramo), a: desde dónde (m, a lo largo), w: ancho, k: tipo }. Medidas de fábrica acá abajo.
-export const ABERTURAS = { puerta: { n: 'Puerta', w: 0.9, h: 2.05 }, doble: { n: 'Puerta doble', w: 1.6, h: 2.05 }, vidrio: { n: 'Puerta de vidrio', w: 0.9, h: 2.05 }, ventana: { n: 'Ventana', w: 1.2, h: 1.15, y: 0.95 }, paso: { n: 'Paso sin puerta', w: 1, h: 2.05 }, porton: { n: 'Portón (hueco con cortina arriba)', w: 3.5, h: 3.2 }, ...ABERTURAS_OBRA };   // las de obra (corrediza, seccional, vidriera…) están en aberturas.js
+export const ABERTURAS = { puerta: { n: 'Puerta', w: 0.9, h: 2.05 }, doble: { n: 'Puerta doble', w: 1.6, h: 2.05 }, vidrio: { n: 'Puerta de vidrio', w: 0.9, h: 2.05 }, ventana: { n: 'Ventana', w: 1.2, h: 1.15, y: 0.95 }, paso: { n: 'Paso sin puerta', w: 1, h: 2.05 }, porton: { n: 'Portón abierto', w: 3.5, h: 3.2 }, ...ABERTURAS_OBRA };   // las de obra (corrediza, seccional, vidriera…) están en aberturas.js
 export const PAREDES = [['maciza', 'Maciza (revocada y pintada)'], ['bloque', 'Bloque de hormigón'], ['bloquePintado', 'Bloque pintado (toma el color de la pared)'], ['ladrillo', 'Ladrillo visto'], ['hormigon', 'Hormigón visto'], ['panel', 'Panel sándwich'], ['chapa', 'Chapa trapezoidal'], ['vidrio', 'Vidriada'], ['cortina', 'Muro cortina (fachada de vidrio)'], ['media', 'Media altura'], ['reja', 'Reja o malla'], ['sin', 'Sin pared (abierto)']];
 // textura de cada material de pared: lo que mide el dibujo en metros (ancho, alto) para repetirlo a escala
 const MUROS = { bloque: { m: [2.4, 1.2], f: '#a7a9a6', j: '#7f817e', p: [0.4, 0.2], t: 1 }, bloquePintado: { m: [2.4, 1.2], f: '#f4f4f2', j: '#c9cac7', p: [0.4, 0.2], t: 1, pinta: 1 }, ladrillo: { m: [1.2, 0.6], f: '#a8553a', j: '#d9cdbd', p: [0.24, 0.075], t: 1 }, hormigon: { m: [2.4, 1.2], f: '#b8b8b2', j: '#9c9c96', p: [1.2, 0.6], t: 0 },

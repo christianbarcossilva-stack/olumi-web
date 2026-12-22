@@ -28,12 +28,12 @@ export function compactar(g) { g.updateMatrixWorld(true); const inv = g.matrixWo
 // de: qué clase es (puerta, porton, ventana); vid: deja entrar luz de día; abre: se abre con E al recorrer
 export const ABERTURAS_OBRA = {
   placa: { n: 'Puerta placa', w: 0.8, h: 2.05, de: 'puerta', abre: 1, hc: '#e9e6de' }, pchapa: { n: 'Puerta de chapa', w: 0.9, h: 2.05, de: 'puerta', abre: 1, hc: '#6e767c' },
-  cortaf: { n: 'Puerta cortafuego con barral', w: 1, h: 2.1, de: 'puerta', abre: 1, hc: '#93524b' }, aluvid: { n: 'Puerta vidriada', w: 0.95, h: 2.1, de: 'puerta', abre: 1, vid: 1 },
-  dobvid: { n: 'Puerta doble vidriada', w: 1.8, h: 2.2, de: 'puerta', abre: 1, vid: 1 }, corred: { n: 'Puerta corrediza de vidrio', w: 2.4, h: 2.2, de: 'puerta', abre: 1, vid: 1 },
+  cortaf: { n: 'Puerta cortafuego', w: 1, h: 2.1, de: 'puerta', abre: 1, hc: '#93524b' }, aluvid: { n: 'Puerta vidriada', w: 0.95, h: 2.1, de: 'puerta', abre: 1, vid: 1 },
+  dobvid: { n: 'Puerta doble vidriada', w: 1.8, h: 2.2, de: 'puerta', abre: 1, vid: 1 }, corred: { n: 'Puerta corrediza', w: 2.4, h: 2.2, de: 'puerta', abre: 1, vid: 1 },
   seccional: { n: 'Portón seccional', w: 3, h: 2.3, de: 'porton', abre: 1, hc: '#e6e8e8' }, enrollar: { n: 'Portón de enrollar', w: 3, h: 2.3, de: 'porton', abre: 1, hc: '#c3c8cb' }, pcorre: { n: 'Portón corredizo', w: 3, h: 2.3, de: 'porton', abre: 1, hc: '#8e979d' },
   vcorr: { n: 'Ventana corrediza', w: 1.5, h: 1.2, y: 0.95, de: 'ventana', vid: 1 }, vabrir: { n: 'Ventana de abrir', w: 1.2, h: 1.2, y: 0.95, de: 'ventana', vid: 1 }, vfijo: { n: 'Paño fijo', w: 1.2, h: 1.2, y: 0.95, de: 'ventana', vid: 1 },
   ventiluz: { n: 'Ventiluz', w: 0.6, h: 0.4, y: 1.7, de: 'ventana', vid: 1 }, banderola: { n: 'Banderola', w: 1.2, h: 0.4, y: 2.1, de: 'ventana', vid: 1 },
-  vidriera: { n: 'Vidriera', w: 3, h: 2.2, y: 0.15, de: 'ventana', vid: 1 }, muro: { n: 'Muro cortina (paño)', w: 3.6, h: 2.5, y: 0.02, de: 'ventana', vid: 1 }
+  vidriera: { n: 'Vidriera', w: 3, h: 2.2, y: 0.15, de: 'ventana', vid: 1 }, muro: { n: 'Muro cortina', w: 3.6, h: 2.5, y: 0.02, de: 'ventana', vid: 1 }
 };
 const PORT = new Set(['seccional', 'enrollar', 'pcorre']), HOJAS = new Set(['placa', 'pchapa', 'cortaf', 'aluvid', 'dobvid']), VENT = new Set(['vcorr', 'vabrir', 'vfijo', 'ventiluz', 'banderola', 'vidriera', 'muro']), CON_VID = new Set(['aluvid', 'dobvid', 'corred', ...VENT]);
 const ALU = [['', 'El de la pared'], ['#2a2e33', 'Negro'], ['#c9ccce', 'Natural (anodizado)'], ['#f2f3f2', 'Blanco'], ['#6f5a45', 'Bronce'], ['#7d8186', 'Gris'], ['#a8794e', 'Símil madera']];
