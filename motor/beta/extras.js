@@ -56,9 +56,11 @@ export function extras(M) { const { motor, objs, raiz } = M, THREE = motor.THREE
   const mojar = on => { if (M.AMB) M.AMB.mojado = on; motor.scene.traverse(k => { const m = k.material; if (m && m.userData && m.userData.suelo) m.roughness = on ? Math.min(m.userData.r0, 0.6) : m.userData.r0; }); };
   function aplicarClima(c) { motor.ponerClima(c); const ll = c === 'lluvia'; if (ll || lluvia) { gotas().visible = ll; UL.uO.value = motor.tema === 'oscuro' ? 0.2 : 0.34; } mojar(ll); motor.dirty = true; }
   motor.alTema.push(() => { if (lluvia) UL.uO.value = motor.tema === 'oscuro' ? 0.2 : 0.34; });
-  // tiempo real de la ciudad: código del tiempo de la OMM → uno de los cuatro climas
+  // tiempo real de la ciudad: código del tiempo de la OMM → uno de los cuatro climas. Se le pregunta a nuestro servidor (/clima, 22/12), que le
+  // pregunta a Open-Meteo por todos y guarda la respuesta 30 min; un decimal (~10 km) alcanza y así la respuesta sirve para todos los del lugar.
+  // Fuera de la web (la app de iPhone) va a unitytech.uy. Si /clima no contesta, el cielo queda como está.
   const LUGAR = M.lugar || [-34.9, -56.2];
-  async function tiempoReal() { try { const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=' + LUGAR[0] + '&longitude=' + LUGAR[1] + '&current=weather_code', { cache: 'no-store' }); if (!r.ok) return null; const w = (await r.json()).current.weather_code; return w <= 1 ? 'despejado' : w <= 3 ? 'nublado' : w === 45 || w === 48 ? 'niebla' : 'lluvia'; } catch (e) { return null; } }
+  async function tiempoReal() { try { const r = await fetch(new URL('/clima?lat=' + (+LUGAR[0]).toFixed(1) + '&lon=' + (+LUGAR[1]).toFixed(1), /^https?:$/.test(location.protocol) ? location.href : 'https://unitytech.uy/')); if (!r.ok) return null; const w = (await r.json()).current.weather_code; return w <= 1 ? 'despejado' : w <= 3 ? 'nublado' : w === 45 || w === 48 ? 'niebla' : 'lluvia'; } catch (e) { return null; } }
   const nomClima = k => (motor.climas.find(q => q[0] === k) || [0, k])[1];
   async function ponerClima(k, callado) { clearInterval(X.tclima); X.tclima = 0; X.clima = k; try { localStorage.setItem('motor.clima', k); } catch (e) {} M.alClima && M.alClima(k);
     if (k !== 'real') { aplicarClima(k); if (!callado) M.toast(nomClima(k)); return; }

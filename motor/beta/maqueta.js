@@ -32,7 +32,7 @@ import { juego } from './juego.js?v=16';
 import { recorrer } from './recorrer.js?v=37';
 import { transito } from './transito.js?v=93';
 import { realzar, sombraAuto, hazFaros, ponerLuces, reflejo } from './vehiculos.js?v=2';
-import { extras } from './extras.js?v=5';
+import { extras } from './extras.js?v=6';
 import { limpia } from './limpia.js?v=3';
 
 const $ = (s, r = document) => r.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
