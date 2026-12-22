@@ -575,6 +575,7 @@ export async function abrirMaqueta(o) {
     const elegidas = new Set(alta ? L.map(l => [l, d(l)]).sort((a, b) => a[1] - b[1]).slice(0, 3).map(q => q[0]) : []); let cambio = false;
     for (const l of L) { const on = elegidas.has(l); if (l.castShadow !== on) { l.castShadow = on; cambio = true; } } return cambio; });
   const V3S = new THREE.Vector3();
+  window.addEventListener('obra', () => { motor.dirty = true; });   // un material de obra (obra.js) terminó de dibujarse
   $('#bplsube').onclick = () => planta(PL.act + 1); $('#bplbaja').onclick = () => planta(PL.act - 1);
   // vistas de pared, como en Los Sims: altas, cortadas (se ve adentro) o al ras del piso
   function pelar(k, aviso = true) { const top = nivelTope(), N = PELAR.length; k = ((k % N) + N) % N; if (k === 2 && top === 0) k = PEL.k < 2 ? 3 : 1;   // sin pisos de arriba, ese paso se saltea
