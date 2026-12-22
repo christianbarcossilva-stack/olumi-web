@@ -19,22 +19,22 @@
 //                    fn recibe { t: 'lista', L: [{ id, nombre }] } y { t: 'pos', id, nombre, x, y, z, h, sp, per, fuera }. Recorriendo, la maqueta manda lo suyo.
 //   host.prefs       lo de cada persona guardado en su cuenta (16/12): leer() → { ajustes, barra: { <app>: [...] } } o null; guardar(o)
 //                    (la maqueta llama guardar un segundo después del último cambio). Sin esto, ajustes y barra quedan solo en el equipo.
-import { THREE, crearMotor } from './nucleo.js?v=30';
-import { guias } from './guias.js?v=1';
-import { soplar } from './vegetacion.js?v=2';
-import { partes, seDesarma } from './desarmar.js?v=6';
-import { TIPOS, GRUPOS, armarPieza, centro, altoDe, matSuelo, matAgua, andenesDe, nivelesDe, rampasDe, ABERTURAS, areaSig, ACCESOS, ACC, CERRADURAS, claseAcceso, colorAcceso, AMB, cotaEn, cajones, ALTO_PLANTA, altoPlanta, nivelDe, NOM_PLANTA, postesDe, uRack, U_RACK, muebleCaja, MUEBLE_PARED, mueblesListos } from './piezas.js?v=137';
+import { THREE, crearMotor } from './nucleo.js?v=31';
+import { guias } from './guias.js?v=2';
+import { soplar } from './vegetacion.js?v=3';
+import { partes, seDesarma } from './desarmar.js?v=7';
+import { TIPOS, GRUPOS, armarPieza, centro, altoDe, matSuelo, matAgua, andenesDe, nivelesDe, rampasDe, ABERTURAS, areaSig, ACCESOS, ACC, CERRADURAS, claseAcceso, colorAcceso, AMB, cotaEn, cajones, ALTO_PLANTA, altoPlanta, nivelDe, NOM_PLANTA, postesDe, uRack, U_RACK, muebleCaja, MUEBLE_PARED, mueblesListos } from './piezas.js?v=138';
 import { ve, dominio, DOMINIOS } from '../plano.js?v=3';
 import { svg } from './iconos.js?v=9';
 import { inspector } from './inspector.js?v=18';
-import { construir } from './construir.js?v=102';
-import { juego } from './juego.js?v=16';
-import { recorrer } from './recorrer.js?v=39';
-import { transito } from './transito.js?v=97';
-import { realzar, sombraAuto, hazFaros, ponerLuces, reflejo } from './vehiculos.js?v=2';
+import { construir } from './construir.js?v=103';
+import { juego } from './juego.js?v=17';
+import { recorrer } from './recorrer.js?v=40';
+import { transito } from './transito.js?v=98';
+import { realzar, sombraAuto, hazFaros, ponerLuces, reflejo } from './vehiculos.js?v=3';
 import { extras } from './extras.js?v=6';
-import { limpia } from './limpia.js?v=3';
-import { manijas as estirar } from './manijas.js?v=1';
+import { limpia } from './limpia.js?v=4';
+import { manijas as estirar } from './manijas.js?v=2';
 
 const $ = (s, r = document) => r.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const CAPAS = [['plano', 'Plano del lugar'], ['base', 'Construcciones y caminos'], ['acceso', 'Puertas con control'], ['logistica', 'Contenedores y vehículos'], ['vegetacion', 'Árboles'], ['camaras', 'Cámaras'], ['campos', 'Campo de las cámaras'], ['wifi', 'Wi-Fi'], ['racks', 'Racks y gabinetes'], ['fibra', 'Fibra y cables'], ['equipos', 'Sensores y otros equipos'], ['etiquetas', 'Nombres'], ['techos', 'Techos'], ['transito', 'Camiones en movimiento (de ejemplo)']];
