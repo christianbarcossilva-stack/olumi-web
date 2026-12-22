@@ -20,7 +20,7 @@ const Con = (() => {
 
   // ── Qué depende de esto ──
   let U = null;
-  async function cargar() { if (!on) return; const { data } = await sb.rpc('auto_usos'); if (data) U = data; }
+  async function cargar() { if (!on) return; const { data } = await sb.rpc('auto_usos'); if (data?.flujos) U = data; }
   const defecto = (b, k) => (S.cat.bloques[b]?.campos || []).find(c => c.k === k)?.d || '';
   function clavesDe(p) {
     const b = p.bloque || '', mod = b.startsWith('mod.') && (S.d.modulos || []).find(m => m.slug === b.slice(4));
