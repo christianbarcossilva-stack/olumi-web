@@ -25,7 +25,9 @@ const OP = (() => { const o = { hilo: false, asistente: false, futuro: false }; 
 const guardar = () => { try { localStorage.setItem('ondi.diseno', LLAVES.filter(k => OP[k]).join(',')); } catch (e) {} };
 let fuentes = false;
 function aplicar() { D.classList.toggle('d-hilo', OP.hilo); D.classList.toggle('d-futuro', OP.hilo && OP.futuro); D.classList.toggle('d-asis', OP.asistente);
-  if (OP.hilo && !fuentes) { fuentes = true; const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap'; document.head.appendChild(l); }
+  // letras propias (/letras/, 22/12; antes, Google): al final del head, como iban las de Google (así el Barlow 700 de verdad le gana al 600 del estilo «Ondi»)
+  if (OP.hilo && !fuentes) { fuentes = true; const l = document.createElement('style'), c = (f, a, w) => w.map(p => `@font-face{font-family:"${f}";font-weight:${p};font-display:swap;src:url(../../letras/${a}-${p}.woff2?v=1) format("woff2")}`).join('');
+    l.textContent = c('Barlow', 'barlow', [400, 500, 600, 700]) + c('Barlow Condensed', 'barlow-condensed', [500, 600, 700]); document.head.appendChild(l); }
   asis(); }
 
 /* ---------- el mapa de Ondi: áreas (barra de íconos) y sus opciones ---------- */
