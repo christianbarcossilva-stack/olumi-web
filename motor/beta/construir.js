@@ -11,7 +11,7 @@
 // Imán: las puntas se pegan a esquinas y paredes que ya existen y, si no, a la grilla de 25 cm (Alt: libre).
 import { THREE } from './nucleo.js?v=30';
 import { camposAbertura } from './aberturas.js?v=4';
-import { ABERTURAS, PAREDES, areaSig, centro, cotaEn, nivelDe, arcoDe, curvaDe } from './piezas.js?v=136';
+import { ABERTURAS, PAREDES, areaSig, centro, cotaEn, nivelDe, arcoDe, curvaDe } from './piezas.js?v=137';
 import { pintar, mapaParedes, alrededor, heredar } from './pintar.js?v=1';
 import { FORMAS_TECHO, INCLINADO } from './techos.js?v=2';
 import { biblioteca } from './biblioteca.js?v=1';

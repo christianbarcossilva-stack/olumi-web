@@ -22,15 +22,15 @@
 import { THREE, crearMotor } from './nucleo.js?v=30';
 import { guias } from './guias.js?v=1';
 import { soplar } from './vegetacion.js?v=2';
-import { partes, seDesarma } from './desarmar.js?v=5';
-import { TIPOS, GRUPOS, armarPieza, centro, altoDe, matSuelo, matAgua, andenesDe, nivelesDe, rampasDe, ABERTURAS, areaSig, ACCESOS, ACC, CERRADURAS, claseAcceso, colorAcceso, AMB, cotaEn, cajones, ALTO_PLANTA, altoPlanta, nivelDe, NOM_PLANTA, postesDe, uRack, U_RACK, muebleCaja, MUEBLE_PARED, mueblesListos } from './piezas.js?v=136';
+import { partes, seDesarma } from './desarmar.js?v=6';
+import { TIPOS, GRUPOS, armarPieza, centro, altoDe, matSuelo, matAgua, andenesDe, nivelesDe, rampasDe, ABERTURAS, areaSig, ACCESOS, ACC, CERRADURAS, claseAcceso, colorAcceso, AMB, cotaEn, cajones, ALTO_PLANTA, altoPlanta, nivelDe, NOM_PLANTA, postesDe, uRack, U_RACK, muebleCaja, MUEBLE_PARED, mueblesListos } from './piezas.js?v=137';
 import { ve, dominio, DOMINIOS } from '../plano.js?v=3';
 import { svg } from './iconos.js?v=9';
 import { inspector } from './inspector.js?v=18';
-import { construir } from './construir.js?v=101';
+import { construir } from './construir.js?v=102';
 import { juego } from './juego.js?v=16';
-import { recorrer } from './recorrer.js?v=38';
-import { transito } from './transito.js?v=96';
+import { recorrer } from './recorrer.js?v=39';
+import { transito } from './transito.js?v=97';
 import { realzar, sombraAuto, hazFaros, ponerLuces, reflejo } from './vehiculos.js?v=2';
 import { extras } from './extras.js?v=6';
 import { limpia } from './limpia.js?v=3';
@@ -120,7 +120,7 @@ export async function abrirMaqueta(o) {
   // Cada puerta abre hacia el lado contrario de quien la abre (ABIERTAS guarda hacia qué lado: 1 o -1). Los portones (corredizos o batientes) también.
   const ABIERTAS = new Map(), PUERTA = Object.fromEntries(Object.entries(ABERTURAS).filter(([k, a]) => a.abre || ['puerta', 'doble', 'vidrio'].includes(k)).map(([k]) => [k, 1]));
   function puertaCerca(x, z, y, r = 1.9) { let mejor = null, md = r;
-    for (const p of E.piezas) { if (!p.huecos || !p.huecos.length || !p.pts || (p.t !== 'pared' && p.t !== 'recinto')) continue; if (Math.abs(nivelDe(p) * ALTO_PLANTA + (p.y || 0) - y) > 1.4) continue;
+    for (const p of E.piezas) { if (!p.huecos || !p.huecos.length || !p.pts || (p.t !== 'pared' && p.t !== 'recinto')) continue; if (Math.abs(nivelDe(p) * ALTO_PLANTA + (p.y || 0) + (+p.plat || 0) + ((objs.get(p.id) || { userData: {} }).userData.platY || 0) - y) > 1.4) continue;
       const P = p.pts, n = P.length; p.huecos.forEach((h, i) => { if (!PUERTA[h.k]) return; const a = P[h.s], b = p.t === 'recinto' ? P[(h.s + 1) % n] : P[h.s + 1]; if (!a || !b) return; const L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 0.1) return; if (((p.lados || {})[h.s] || {}).curva) { const q = CON.enLado(p, h.s, h.a + CON.anchoDe(h) / 2), d = Math.hypot(q.x - x, q.z - z); if (d < md) { md = d; mejor = { p, i, k: p.id + '#' + i, x: q.x, z: q.z, nx: q.n[0], nz: q.n[1] }; } return; }
         const w = h.w || (ABERTURAS[h.k] || ABERTURAS.puerta).w, s0 = Math.min(Math.max(0.1, h.a), L - 0.1 - w) + w / 2, cx = a[0] + (b[0] - a[0]) / L * s0, cz = a[1] + (b[1] - a[1]) / L * s0, d = Math.hypot(cx - x, cz - z);
         if (d < md) { md = d; mejor = { p, i, k: p.id + '#' + i, x: cx, z: cz, nx: -(b[1] - a[1]) / L, nz: (b[0] - a[0]) / L }; } }); }
