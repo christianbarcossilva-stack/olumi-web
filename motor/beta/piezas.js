@@ -7,7 +7,8 @@ import { chapa as chapaReal, METROS_CHAPA as MCH, sombraDeApoyo } from './materi
 import { suelo as texSuelo, METROS, chapa, frente, matTex, macroDe, pintarMueble, matMueble, cablesDe, PALETAS_NOM, MADERAS, TAPIZADOS, ESTRUCTURAS, tieneParte } from './texturas.js?v=2';
 import { matsCuerpo, marco as marcoCont, tanque as tanqueGeo, navieraDe, navieraAlAzar, H_CONT } from './contenedor.js?v=7';
 import { gabineteDoc, rackDoc } from './interior.js?v=18';
-import { ABERTURAS_OBRA, dibujarAbertura } from './aberturas.js?v=1';
+import { ABERTURAS_OBRA, dibujarAbertura } from './aberturas.js?v=2';
+import { tiposDetalle } from './detalles.js?v=1';
 import * as VEH from './vehiculos.js?v=2';
 import { plantar, pasto, cesped } from './vegetacion.js?v=2';
 
@@ -2306,7 +2307,8 @@ export const TIPOS = {
       muebleGeo(p.modelo, terminacion(p)).then(geo => { if (!geo) return; g.remove(caja0); tonoMueble(); const m = new THREE.Mesh(geo, geo.userData.real ? MUEB.real : MUEB.mat); m.position.y = p.y || 0; m.castShadow = m.receiveShadow = true; m.userData.dueño = caja0.userData.dueño; /* el modelo llega después: hereda de quién es, para que se pueda tocar y elegir */ g.add(m); ctx && ctx.dirty && ctx.dirty(); }).catch(() => {});
       return g; } },
 };
-export const GRUPOS = ['Terreno', 'Construcción', 'Patio y plaza', 'Oficina', 'Cocina', 'Baño', 'Living y descanso', 'Muebles', 'Control de acceso', 'Logística', 'Puerto', 'Vegetación', 'Equipos', 'Personas y vehículos'];
+Object.assign(TIPOS, tiposDetalle({ brillo, pozo }, F));   // detalles de obra y estacionamiento (detalles.js)
+export const GRUPOS = ['Terreno', 'Construcción', 'Detalles de obra', 'Estacionamiento', 'Patio y plaza', 'Oficina', 'Cocina', 'Baño', 'Living y descanso', 'Muebles', 'Control de acceso', 'Logística', 'Puerto', 'Vegetación', 'Equipos', 'Personas y vehículos'];
 
 export function puntosArboles(p, ctx) { const R = azar(semilla(p)), E = entorno(ctx); return aLoLargo(p.pts, p.paso).filter(([x, z]) => !(E && (E.enCalle(x, z, null, 2.5) || E.enCaja(x, z, 2.5) || E.enPolis(x, z, E.duros) || E.playa(x, z, 3)))).map(([x, z]) => p.maceta ? [x, z, p.tipo, p.alto * (0.9 + R() * 0.2), p.maceta] : [x + (R() - 0.5) * 1.2, z + (R() - 0.5) * 1.2, p.tipo, p.alto * (0.8 + R() * 0.4)]); }
 // árboles: las formas y el viento están en vegetacion.js

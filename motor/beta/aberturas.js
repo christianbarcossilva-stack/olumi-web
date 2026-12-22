@@ -2,18 +2,27 @@
 // Cada una se edita sola: medidas, colores, vidrio, sentido, cuánto está abierta, reja y cortina de enrollar. Los datos van en el hueco; acá se dibujan.
 // Las puertas y ventanas de siempre (puerta, doble, vidrio, ventana, paso, porton) las dibuja tramoPared, igual que antes.
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/BufferGeometryUtils.js';
 import { materialDe } from './obra.js?v=1';
 
 // ---------- ayudas de dibujo (también las usa detalles.js) ----------
 export const oscuro = () => document.documentElement.dataset.tema === 'oscuro';
-const CAJA = new THREE.BoxGeometry(1, 1, 1), CIL = new THREE.CylinderGeometry(1, 1, 1, 14), MATS = new Map();
+const CAJA = new THREE.BoxGeometry(1, 1, 1), CIL = new THREE.CylinderGeometry(1, 1, 1, 12), MATS = new Map();
 // material liso: color de día y, de noche, el mismo más apagado (como el resto del motor). Terminaciones: pintura, aluminio, acero, goma, plastico
 const TERM = { pintura: { roughness: 0.45, metalness: 0.1 }, aluminio: { roughness: 0.38, metalness: 0.5 }, acero: { roughness: 0.28, metalness: 0.85 }, goma: { roughness: 0.95, metalness: 0 }, plastico: { roughness: 0.5, metalness: 0 }, mate: { roughness: 0.92, metalness: 0 } };
-export function liso(c, t = 'pintura', o) { const os = oscuro(), k = c + t + os + (o ? JSON.stringify(o) : ''); let m = MATS.get(k); if (m) return m; const col = new THREE.Color(c); if (os && !(o && o.emissive)) col.convertLinearToSRGB().multiplyScalar(0.62).convertSRGBToLinear(); m = new THREE.MeshStandardMaterial({ ...TERM[t], ...o }); m.color.copy(col); MATS.set(k, m); return m; }
+export function liso(c, t = 'pintura', o) { const os = oscuro(), k = c + t + os + (o ? JSON.stringify(o) : ''); let m = MATS.get(k); if (m) return m; const col = new THREE.Color(c); if (os && !(o && o.emissive)) col.convertLinearToSRGB().multiplyScalar(0.62).convertSRGBToLinear(); m = new THREE.MeshStandardMaterial({ ...TERM[t], ...o }); m.color.copy(col); if (!o) m.userData.liso = m; MATS.set(k, m); return m; }
 export function caja(g, x0, y0, z0, x1, y1, z1, m, choca) { const k = new THREE.Mesh(CAJA, m); k.scale.set(Math.max(0.002, Math.abs(x1 - x0)), Math.max(0.002, Math.abs(y1 - y0)), Math.max(0.002, Math.abs(z1 - z0))); k.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); k.castShadow = !m.transparent; k.receiveShadow = true; if (!choca) k.userData.noChoca = true; g.add(k); return k; }
 const VA = new THREE.Vector3(), VB = new THREE.Vector3(), ARR = new THREE.Vector3(0, 1, 0);
 // tubo recto entre dos puntos [x, y, z]
 export function tubo(g, a, b, r, m, r2) { VA.set(...a); VB.set(...b); const k = new THREE.Mesh(r2 == null ? CIL : new THREE.CylinderGeometry(r2 / r, 1, 1, 14), m); k.position.copy(VA).add(VB).multiplyScalar(0.5); VB.sub(VA); k.scale.set(r, VB.length(), r); k.quaternion.setFromUnitVectors(ARR, VB.normalize()); k.castShadow = k.receiveShadow = true; k.userData.noChoca = true; g.add(k); return k; }
+
+// junta todo lo liso de una pieza (pintura, aluminio, goma…) en una sola malla: el color y el brillo van en los vértices. Un aire de fachada pasa de 6 dibujos a 1.
+let MLISO = null; const matLiso = () => { if (MLISO) return MLISO; MLISO = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1 });
+  MLISO.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aRm; varying vec2 vRm;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRm = aRm;'); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vRm;').replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = vRm.x;').replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor = vRm.y;'); }; MLISO.customProgramCacheKey = () => 'liso1'; return MLISO; };
+export function compactar(g) { g.updateMatrixWorld(true); const inv = g.matrixWorld.clone().invert(), L = []; g.traverse(k => { if (k.isMesh && !k.isInstancedMesh && !Array.isArray(k.material) && k.material.userData.liso && !k.userData.techo) L.push(k); }); if (L.length < 2) return g;
+  const partes = [], geos = L.map(k => { const mm = new THREE.Matrix4().multiplyMatrices(inv, k.matrixWorld), q = k.geometry.index ? k.geometry.toNonIndexed() : k.geometry.clone(), n = q.attributes.position.count, C = new Float32Array(n * 3), R = new Float32Array(n * 2), m = k.material; for (const a of Object.keys(q.attributes)) if (a !== 'position' && a !== 'normal') q.deleteAttribute(a); for (let i = 0; i < n; i++) { C[i * 3] = m.color.r; C[i * 3 + 1] = m.color.g; C[i * 3 + 2] = m.color.b; R[i * 2] = m.roughness; R[i * 2 + 1] = m.metalness; } q.setAttribute('color', new THREE.BufferAttribute(C, 3)); q.setAttribute('aRm', new THREE.BufferAttribute(R, 2)); q.applyMatrix4(mm);
+    if (!k.userData.noChoca) { if (!k.geometry.boundingBox) k.geometry.computeBoundingBox(); partes.push({ bb: k.geometry.boundingBox.clone(), mm, tipo: k.geometry.type }); } return q; });
+  const G = mergeGeometries(geos); geos.forEach(q => q.dispose()); if (!G) return g; for (const k of L) k.parent.remove(k); const m = new THREE.Mesh(G, matLiso()); m.castShadow = m.receiveShadow = true; m.userData.partes = partes; if (!partes.length) m.userData.noChoca = true; g.add(m); return g; }
 
 // ---------- la lista ----------
 // de: qué clase es (puerta, porton, ventana); vid: deja entrar luz de día; abre: se abre con E al recorrer
@@ -58,7 +67,8 @@ function rejaVent(g, W, H, z, tipo, m) { const p = Math.max(2, Math.round(W / 0.
 
 // ---------- dibujar ----------
 // g: grupo de la pared; h: el hueco con sus medidas ya resueltas; c: { x, z: esquina del hueco en el mundo; dx, dz: dirección de la pared; ang; y; H; gr; dentro; aluminio; abierta; segs; y0m, y1m }
-export function dibujarAbertura(pared, h, c) { const D = ABERTURAS_OBRA[h.k]; if (!D) return false; const g = new THREE.Group(); g.position.set(c.x, c.y, c.z); g.rotation.y = c.ang; pared.add(g);
+export function dibujarAbertura(pared, h, c) { const n0 = pared.children.length, ok = dibujar(pared, h, c); if (ok) compactar(pared.children[n0]); return ok; }
+function dibujar(pared, h, c) { const D = ABERTURAS_OBRA[h.k]; if (!D) return false; const g = new THREE.Group(); g.position.set(c.x, c.y, c.z); g.rotation.y = c.ang; pared.add(g);
   const W = h.w, H = c.H, gr = c.gr, os = oscuro(), I = (c.dentro || 1) * (h.lado && !HOJAS.has(h.k) ? -1 : 1), E = -I, k = h.k, auto = c.abierta, p = auto ? 1 : Math.max(0, Math.min(1, (+h.ab || 0) / 100)), dir = typeof auto === 'number' ? auto : h.lado ? -I : I;
   const cAlu = h.mc || c.aluminio || '#2a2e33', mA = liso(cAlu, 'aluminio'), mV = materialDe(h.vt || 'vidrio', ''), mG = liso('#17191b', 'goma'), mC = liso('#c3c7cb', 'acero'), mH = liso(h.hc || D.hc || '#c9ccce', 'pintura'), segs = c.segs;
   const seg = (x0, z0, x1, z1, gro, que) => { if (segs) segs.push([c.x + c.dx * x0 - c.dz * z0, c.z + c.dz * x0 + c.dx * z0, c.x + c.dx * x1 - c.dz * z1, c.z + c.dz * x1 + c.dx * z1, gro, c.y, c.y + H, undefined, undefined, que]); };

@@ -103,7 +103,7 @@ export function crearMotor(canvas, o = {}) {
   scene.background = new THREE.Color(); scene.fog = new THREE.Fog(0, 900, 3200);
   const cieloU = { alto: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, solC: { value: new THREE.Color() }, solD: { value: new THREE.Vector3(-1.1, 2.2, 1.4).normalize() }, noche: { value: 0 } };
   const cielo = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), new THREE.ShaderMaterial({ uniforms: cieloU, vertexShader: CIELO_VS, fragmentShader: CIELO_FS, side: THREE.BackSide, depthWrite: false, depthTest: false, fog: false }));
-  cielo.renderOrder = -10; cielo.frustumCulled = false; cielo.onBeforeRender = () => cielo.position.copy(cam.position); scene.add(cielo);
+  cielo.renderOrder = -10; cielo.frustumCulled = false; cielo.onBeforeRender = () => { cielo.position.copy(cam.position); cielo.updateMatrixWorld(); }; scene.add(cielo);
 
   // cámara orbital: objetivo (tx, tz), giro, inclinación y distancia; viaja suave a donde se le pide
   const C = { tx: 0, tz: 0, yaw: 0.6, pitch: 0.62, d: 300, min: 4, max: 1800, pmin: 0.12, pmax: 1.45 }, HOME = { ...C };
