@@ -22,8 +22,8 @@
 import { THREE, crearMotor } from './nucleo.js?v=29';
 import { guias } from './guias.js?v=1';
 import { soplar } from './vegetacion.js?v=2';
-import { partes, seDesarma } from './desarmar.js?v=1';
-import { TIPOS, GRUPOS, armarPieza, centro, altoDe, matSuelo, matAgua, andenesDe, nivelesDe, rampasDe, ABERTURAS, areaSig, ACCESOS, ACC, CERRADURAS, claseAcceso, colorAcceso, AMB, cotaEn, cajones, ALTO_PLANTA, altoPlanta, nivelDe, NOM_PLANTA, postesDe, uRack, U_RACK, muebleCaja, MUEBLE_PARED, mueblesListos } from './piezas.js?v=128';
+import { partes, seDesarma } from './desarmar.js?v=2';
+import { TIPOS, GRUPOS, armarPieza, centro, altoDe, matSuelo, matAgua, andenesDe, nivelesDe, rampasDe, ABERTURAS, areaSig, ACCESOS, ACC, CERRADURAS, claseAcceso, colorAcceso, AMB, cotaEn, cajones, ALTO_PLANTA, altoPlanta, nivelDe, NOM_PLANTA, postesDe, uRack, U_RACK, muebleCaja, MUEBLE_PARED, mueblesListos } from './piezas.js?v=129';
 import { ve, dominio, DOMINIOS } from '../plano.js?v=3';
 import { svg } from './iconos.js?v=8';
 import { inspector } from './inspector.js?v=17';
@@ -296,10 +296,12 @@ export async function abrirMaqueta(o) {
   let TR = null, trT = 0; const revisarTr = () => { if (!TR) return; clearTimeout(trT); trT = setTimeout(() => TR.revisar(), 500); };
   let etq = []; const subt = new Map(); // subt: renglón chico debajo del nombre (por ejemplo, andenes ocupados de una nave)
   function subtitulo(id, txt) { if ((subt.get(id) || '') === (txt || '')) return; if (txt) subt.set(id, txt); else subt.delete(id); const e = etq.find(q => q.p.id === id); if (!e) return; let sm = e.el.querySelector('small'); if (!txt) { if (sm) sm.remove(); } else { if (!sm) { sm = document.createElement('small'); e.el.appendChild(sm); } sm.textContent = txt; } e.w = 0; motor.dirty = true; }
+  // lo que está adentro de un edificio con techo curvo (salas, puertas, máquinas) muestra su nombre al sacar el techo, no a través de él
+  const bajoTecho = (p, x, z) => E.piezas.some(b => { if (b.t !== 'bovedas' || !b.sinCol || b === p || !veo(b)) return false; const c = Math.cos(b.r || 0), s = Math.sin(b.r || 0), dx = x - b.x, dz = z - b.z; return Math.abs(dx * c - dz * s) < b.ancho / 2 + 3 && Math.abs(dx * s + dz * c) < b.fondo / 2; });
   function etiquetas() { lbl.innerHTML = ''; etq = [];
     for (const p of E.piezas) { const T = TIPOS[p.t]; if (!T || !T.etiqueta || !veo(p)) continue; const txt = T.etiqueta({ ...T.def, ...p }); if (!txt && !T.equipo) continue;
       const el = document.createElement('button'); el.tabIndex = -1; rotulo(el, p, T, txt); el.addEventListener('click', () => elegir(p, true)); lbl.appendChild(el);
-      const [x, z] = centro(p); etq.push({ p, el, v: new THREE.Vector3(x, altoDe(p) + nivelDe(p) * ALTO_PLANTA + (T.equipo ? 0.25 : T.vivo ? 0 : 2), z), eq: !!(T.equipo || T.vivo), cap: T.capa, siempre: !!T.siempre }); }
+      const [x, z] = centro(p); etq.push({ p, el, v: new THREE.Vector3(x, altoDe(p) + nivelDe(p) * ALTO_PLANTA + (T.equipo ? 0.25 : T.vivo ? 0 : 2), z), eq: !!(T.equipo || T.vivo), cap: T.capa, siempre: !!T.siempre, bajo: bajoTecho(p, x, z) }); }
     motor.dirty = true; }
   function rotulo(el, p, T, txt) { if (T.vivo) { const v = vivoDe(p), quien = v.ev && v.hasta > Date.now() ? (v.ev === 'pasa' ? v.quien || 'Pasó' : 'Rechazado') : '';
       el.className = 'metq eq pu ' + pest(v.estado)[1] + (quien ? ' ' + v.ev : ''); el.innerHTML = `<i></i><span>${esc(txt || T.n)}</span>${quien ? `<small>${esc(quien)}</small>` : ''}`; return; }
@@ -320,7 +322,7 @@ export async function abrirMaqueta(o) {
     const tope = ED.on ? 0 : Math.min(PEL.max, nivelTope());   /* mirando: los nombres de un piso de abajo que queda bajo la losa de uno de arriba no se muestran (si no, se pisan con los de arriba) */
     const losas = tope ? E.piezas.filter(q => q.t === 'recinto' && q.piso !== 'sin' && q.pts && nivelDe(q) > 0 && nivelDe(q) <= tope) : [];
     const tapado = p => { if (!losas.length || !conPlanta(p.t)) return false; const n = nivelDe(p), c = centro(p); return losas.some(q => nivelDe(q) > n && dentroDe(c, q.pts)); };
-    for (const e of etq) { const g = objs.get(e.p.id), vis = capas.etiquetas && g && g.visible && !e.p._p && !(ED.on && PL.act && conPlanta(e.p.t) && nivelDe(e.p) < PL.act) && !tapado(e.p);   /* editando arriba, los nombres de abajo no tapan */ if (!vis) { e.fuera = true; continue; }
+    for (const e of etq) { const g = objs.get(e.p.id), vis = capas.etiquetas && g && g.visible && !(e.bajo && capas.techos && !RC.R.on && e.p !== SEL) && !e.p._p && !(ED.on && PL.act && conPlanta(e.p.t) && nivelDe(e.p) < PL.act) && !tapado(e.p);   /* editando arriba, los nombres de abajo no tapan */ if (!vis) { e.fuera = true; continue; }
       if (e.p.pts) { const [x, z] = centro(e.p); e.v.set(x, e.v.y, z); } else e.v.set(e.p.x || 0, e.v.y, e.p.z || 0);
       const s = motor.aPantalla(e.v); let fuera = s.z > 1 || s.x < -60 || s.y < -30 || s.x > w + 60 || s.y > h + 30 || (e.eq && d > 700 && !e.siempre);
       if (pase && Math.hypot(e.v.x - RC.R.x, e.v.z - RC.R.z) > (e.eq ? 16 : 70)) fuera = true;
