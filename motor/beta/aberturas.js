@@ -37,7 +37,7 @@ export const ABERTURAS_OBRA = {
 };
 const PORT = new Set(['seccional', 'enrollar', 'pcorre']), HOJAS = new Set(['placa', 'pchapa', 'cortaf', 'aluvid', 'dobvid']), VENT = new Set(['vcorr', 'vabrir', 'vfijo', 'ventiluz', 'banderola', 'vidriera', 'muro']), CON_VID = new Set(['aluvid', 'dobvid', 'corred', ...VENT]);
 const ALU = [['', 'El de la pared'], ['#2a2e33', 'Negro'], ['#c9ccce', 'Natural (anodizado)'], ['#f2f3f2', 'Blanco'], ['#6f5a45', 'Bronce'], ['#7d8186', 'Gris'], ['#a8794e', 'Símil madera']];
-const VID = [['', 'Transparente'], ['vidrioHumo', 'Gris (humo)'], ['vidrioEspejado', 'Espejado'], ['vidrioEsmerilado', 'Esmerilado']];
+const VID = [['', 'Transparente'], ['vidrioHumo', 'Gris (humo)'], ['vidrioEspejado', 'Espejado'], ['vidrioEsmerilado', 'Esmerilado'], ['ambar', 'Ámbar (filtro UV)']];
 // los campos que se editan en cada una (la ficha los muestra; el ancho y el tipo ya están)
 export function camposAbertura(h) { const k = h.k, D = ABERTURAS_OBRA[k], vieja = !D, F = []; if (k === 'paso' && !h.h) F.push(); const alto = { k: 'h', n: 'Alto (m)', t: 'num', min: 0.3, max: 12, paso: 0.05 }, y = { k: 'y', n: 'Desde el piso (m)', t: 'num', min: 0, max: 30, paso: 0.05 };
   F.push(alto); if (vieja) { if (k === 'ventana') F.push(y); if (k === 'puerta' || k === 'vidrio') F.push({ k: 'sent', n: 'Bisagras', t: 'sel', ops: [['', 'A la izquierda'], ['der', 'A la derecha']] }); return F; }
@@ -70,7 +70,7 @@ function rejaVent(g, W, H, z, tipo, m) { const p = Math.max(2, Math.round(W / 0.
 export function dibujarAbertura(pared, h, c) { const n0 = pared.children.length, ok = dibujar(pared, h, c); if (ok) compactar(pared.children[n0]); return ok; }
 function dibujar(pared, h, c) { const D = ABERTURAS_OBRA[h.k]; if (!D) return false; const g = new THREE.Group(); g.position.set(c.x, c.y, c.z); g.rotation.y = c.ang; pared.add(g);
   const W = h.w, H = c.H, gr = c.gr, os = oscuro(), I = (c.dentro || 1) * (h.lado && !HOJAS.has(h.k) ? -1 : 1), E = -I, k = h.k, auto = c.abierta, p = auto ? 1 : Math.max(0, Math.min(1, (+h.ab || 0) / 100)), dir = typeof auto === 'number' ? auto : h.lado ? -I : I;
-  const cAlu = h.mc || c.aluminio || '#2a2e33', mA = liso(cAlu, 'aluminio'), mV = materialDe(h.vt || 'vidrio', ''), mG = liso('#17191b', 'goma'), mC = liso('#c3c7cb', 'acero'), mH = liso(h.hc || D.hc || '#c9ccce', 'pintura'), segs = c.segs;
+  const cAlu = h.mc || c.aluminio || '#2a2e33', mA = liso(cAlu, 'aluminio'), mV = h.vt === 'ambar' ? liso('#eab308', 'plastico', { roughness: 0.08, transparent: true, opacity: 0.5, depthWrite: false }) : materialDe(h.vt || 'vidrio', ''), mG = liso('#17191b', 'goma'), mC = liso('#c3c7cb', 'acero'), mH = liso(h.hc || D.hc || '#c9ccce', 'pintura'), segs = c.segs;
   const seg = (x0, z0, x1, z1, gro, que) => { if (segs) segs.push([c.x + c.dx * x0 - c.dz * z0, c.z + c.dz * x0 + c.dx * z0, c.x + c.dx * x1 - c.dz * z1, c.z + c.dz * x1 + c.dx * z1, gro, c.y, c.y + H, undefined, undefined, que]); };
   // con las paredes cortadas (para ver adentro) queda el pie: jambas y la hoja o el vidrio hasta el corte
   if (c.corte) { const m = HOJAS.has(k) && !CON_VID.has(k) ? liso(h.mc || h.hc || D.hc) : PORT.has(k) ? mH : mA; for (const [x0, x1] of [[0, 0.05], [W - 0.05, W]]) caja(g, x0, 0, -gr / 2, x1, H, gr / 2, m); if (!p) { caja(g, 0.05, 0, -0.02, W - 0.05, H, 0.02, CON_VID.has(k) ? mV : mH); if (D.abre) seg(0, 0, W, 0, gr / 2 + 0.03, 'puerta'); } return true; }
