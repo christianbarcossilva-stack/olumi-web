@@ -11,8 +11,9 @@
 <meta property="og:image" content="https://unitytech.uy/olumi/og.png">
 <meta property="og:type" content="article">
 <link rel="icon" href="/olumi/app/icono-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+<link rel="preload" href="/letras/instrument-sans.woff2?v=1" as="font" type="font/woff2" crossorigin>
+<style>/* letras propias (/letras/, OFL; antes venían de Google), con los mismos pesos que se pedían */
+@font-face{font-family:"Instrument Sans";font-weight:400 700;font-display:swap;src:url(/letras/instrument-sans.woff2?v=1) format("woff2")}</style>
 <link rel="stylesheet" href="../familia.css?v=7">
 <style>
 :root{--acc:#ffc93c;--acc-ink:#1d1d1f;--acc-t:#9a5200}
