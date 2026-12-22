@@ -14,9 +14,9 @@
 @font-face{font-family:"Hanken Grotesk";font-weight:700;font-display:swap;src:url(/letras/hanken-grotesk.woff2?v=1) format("woff2")}</style>
 <link rel="stylesheet" href="motor.css?v=49">
 <script src="../../sonido.js?v=1"></script>
-<script type="importmap">{"imports":{"three":"../../olumi/beta/lib/three.module.min.js","three/addons/RoomEnvironment.js":"../../olumi/beta/lib/RoomEnvironment.js","three/addons/GLTFLoader.js":"../../olumi/beta/lib/GLTFLoader.js","three/addons/SkeletonUtils.js":"../../olumi/beta/lib/SkeletonUtils.js","three/addons/BufferGeometryUtils.js":"../../olumi/beta/lib/BufferGeometryUtils.js"}}</script>
-<script>// three (690 KB) está a tres saltos de import: se pide ya, en paralelo con el resto (creado por un script, así la CSP con 'strict-dynamic' lo deja)
-{ const l = document.createElement('link'); l.rel = 'modulepreload'; l.href = '../../olumi/beta/lib/three.module.min.js'; document.head.append(l); }</script>
+<script type="importmap">{"imports":{"three":"./lib/three-0.188.min.js","three/addons/RoomEnvironment.js":"./lib/three-0.188.min.js","three/addons/GLTFLoader.js":"./lib/three-0.188.min.js","three/addons/SkeletonUtils.js":"./lib/three-0.188.min.js","three/addons/BufferGeometryUtils.js":"./lib/three-0.188.min.js"}}</script>
+<script>// three (820 KB, 0.188 con los agregados adentro) está a tres saltos de import: se pide ya, en paralelo con el resto (creado por un script, así la CSP con 'strict-dynamic' lo deja)
+{ const l = document.createElement('link'); l.rel = 'modulepreload'; l.href = './lib/three-0.188.min.js'; document.head.append(l); }</script>
 </head>
 <body>
 <div id="mcarga" role="status" aria-live="polite" style="position:fixed;inset:0;z-index:50;display:grid;place-content:center;justify-items:center;gap:12px;font:600 15px 'Instrument Sans',system-ui,sans-serif;transition:opacity .35s ease"><span>Cargando la maqueta</span><i aria-hidden="true"></i></div>
