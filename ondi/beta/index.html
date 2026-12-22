@@ -528,6 +528,7 @@ html.navmini .side .side-foot{display:grid}html.navmini .yo{justify-content:cent
 #docbox.trabajo .red-tools{flex-wrap:nowrap;flex:0 1 auto;min-width:0}#docbox.trabajo .red-q{flex:0 1 190px;min-width:96px}#docbox.trabajo .red-q input{width:100%}#docbox.trabajo .red-tools>.red-b,#docbox.trabajo .red-hz,#docbox.trabajo .red-more{flex:none}
 @media (max-width:1180px){#docbox.trabajo .red-top{flex-wrap:wrap}#docbox.trabajo .red-tt{flex-basis:100%}}
 .red-sw .cpk-b{width:auto;height:34px;gap:6px;padding:0 10px;border-radius:10px;background:var(--surface)}.red-sw .cpk-b span{display:none}.red-sw .cpk-b::before{content:attr(aria-label);font-weight:600;font-size:13.5px;white-space:nowrap}
+#docbox .red-on{width:100%!important}
 html:has(#docbox.trabajo) body{overflow:hidden}
 .doc.comp:not(.abierto){grid-template-columns:minmax(0,1fr)}.doc.comp:not(.abierto) .docsplit,.doc.comp:not(.abierto) .docp{display:none}
 .doc.comp:not(.abierto) .docl{position:static;max-height:none;overflow:visible;visibility:visible;width:auto;padding:2px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}.doc.comp:not(.abierto) .docl>:not(.docr){grid-column:1/-1}
@@ -1557,7 +1558,7 @@ async function maqPase(st, data, base) { const box = $('#maqbox'), espera = ms =
   if (!r) { box.innerHTML = '<div class="empty">No se pudo pasar la maqueta al motor nuevo. Lo que estaba cargado sigue guardado, sin cambios.<br><button class="btn sm pri" data-do="maqreintentar" style="margin-top:12px">Reintentar</button></div>'; return false; }
   const D = st.data || {}; try { maqPlanos(r.escena, D.planos); maqAjustes(r.escena, D.ajustes); maqSuelo(r.escena, D.suelo); maqRetoques(r.escena, D.retoques, D.piezas); } catch (e) {}
   r.escena.nombre = r.escena.nombre || st.name;
-  const g = { v: 1, motor: 1, escena: r.escena }; for (const k of ['ext', 'bita', 'docidx', 'cajas', 'campo', 'modelos', 'papelera', 'cabs', 'fibs']) if (data && data[k] !== undefined) g[k] = data[k];
+  const g = { v: 1, motor: 1, escena: r.escena }; for (const k of ['ext', 'bita', 'docidx', 'cajas', 'campo', 'modelos', 'redes', 'papelera', 'cabs', 'fibs']) if (data && data[k] !== undefined) g[k] = data[k];
   if (data) g.anterior = { cuando: new Date().toISOString(), quien: myName(), base, datos: data };
   const sin = Object.entries(r.sin || {}).map(([k, n]) => n + ' ' + k).join(', ');
   if (siteEd()) { const u = await SB.from('ondi_maquetas').upsert({ org_id: st.org_id, site_id: st.id, data: g }, { onConflict: 'org_id,site_id' });
@@ -1565,9 +1566,9 @@ async function maqPase(st, data, base) { const box = $('#maqbox'), espera = ms =
   return g; }
 function setSave(t) { S.maqSave = t; const s = $('#savest'); if (s) s.textContent = t; }
 // guardado por partes: la maqueta manda lo suyo y la documentación de racks lo suyo, y el servidor junta (ondi_maqueta_parche); así no se pisan entre sí ni entre dos personas
-const CLAVES_DOC = ['cabs', 'fibs', 'cajas', 'campo', 'modelos', 'docidx']; let maqPend = null;
+const CLAVES_DOC = ['cabs', 'fibs', 'cajas', 'campo', 'modelos', 'redes', 'docidx']; let maqPend = null;
 function queueSave(st, data, parte = 'maq') { if (!siteEd()) return; if (data && data.motor !== 1 && docMotor(S.docPrev[st.id])) return;   // una maqueta ya pasada al motor no se pisa con el formato anterior
-  data = docMerge(st, data); if (MAQ && MAQ.site === st.id) MAQ.state = data; S.maqExt = S.maqExt || {}; if (data && Array.isArray(data.ext)) S.maqExt[st.id] = data.ext; setSave('Guardando…');
+  const conPieza = parte === 'maq' ? docConPieza(st, data) : null; data = docMerge(st, data); if (conPieza) parte = Object.keys(data).filter(k => k === 'cabs' || (!CLAVES_DOC.includes(k) && k !== 'anterior')); if (MAQ && MAQ.site === st.id) MAQ.state = data; S.maqExt = S.maqExt || {}; if (data && Array.isArray(data.ext)) S.maqExt[st.id] = data.ext; setSave('Guardando…');
   if (!maqPend || maqPend.st.id !== st.id) maqPend = { st, d: {}, todo: false }; maqPend.ultimo = data || {};
   if (data && docMotor(data)) { const cl = Array.isArray(parte) ? parte : parte === 'doc' ? CLAVES_DOC.concat('bita') : Object.keys(data).filter(k => !CLAVES_DOC.includes(k) && k !== 'anterior'); for (const k of cl) if (data[k] !== undefined) maqPend.d[k] = data[k]; } else maqPend.todo = true;
   clearTimeout(maqT); maqT = setTimeout(async () => { const p = maqPend; maqPend = null; const entero = () => SB.from('ondi_maquetas').upsert({ org_id: st.org_id, site_id: st.id, data: p.ultimo }, { onConflict: 'org_id,site_id' });
@@ -1910,6 +1911,8 @@ function herrMensajes() { if (herrMensajes.ok) return; herrMensajes.ok = 1;
         return resp({ ondi: 'lista', items: (q.data || []).map(r => ({ id: orgId() + ':' + r.id, nombre: r.nombre, cliente: cliN(r.site_id), fecha: r.updated_at, mini: r.mini || null })) }); }
       if (m.ondi === 'abrir') { const [org, id] = String(m.id || '').split(':'); const q = await SB.from('ondi_estudios').select('id,nombre,data').eq('org_id', org).eq('id', id).maybeSingle(); if (q.error) throw q.error; if (!q.data) throw new Error('Ese proyecto ya no está.');
         return resp({ ondi: 'abrir', id: org + ':' + q.data.id, nombre: q.data.nombre, datos: (q.data.data || {}).datos }); }
+      if (m.ondi === 'racks') { const v = await herrElegir('Armar los racks de un cliente', null, 'Seguir'); if (!v) return resp({ ondi: 'error', texto: '', cancelado: true });
+        (S.esc = S.esc || {})[v.site] = { topo: m.topo, equipos: (Array.isArray(m.equipos) ? m.equipos : []).slice(0, 2000) }; S.docIni = 'red:armar'; S.doc = null; return openSite(v.site, 'doc'); }
       if (m.ondi === 'sumar') { const L = (Array.isArray(m.equipos) ? m.equipos : []).slice(0, 500); if (!L.length) return;
         const v = await herrElegir(L.length === 1 ? 'Agregar el equipo a un cliente' : `Agregar ${L.length} equipos a un cliente`, null, 'Agregar'); if (!v) return resp({ ondi: 'error', texto: '', cancelado: true });
         const st = (S.sites || []).find(x => x.id === v.site); const ips = [];
@@ -2276,7 +2279,7 @@ boot().catch(bootCae);
 /* ---------- documentación de conexiones (racks, gabinetes, bocas, cables y fibras) ----------
    Los mismos datos y el mismo red.js que la maqueta: lo que se crea acá aparece en la maqueta («sin ubicar» hasta que lo arrastren)
    y lo que se pone en la maqueta aparece acá. Cada cambio, venga de donde venga, queda anotado en el historial (data.bita). */
-const DOCK = { pw: 'equipo enchufado', fu: 'fuente', dev: 'equipo conectado', txt: 'otro destino', cab: 'etiqueta', m: 'metros', cat: 'categoría', col: 'color', cert: 'certificación', certf: 'fecha de medición', nota: 'nota', desc: 'descripción', vlan: 'VLAN', poe: 'PoE', vel: 'velocidad', fib: 'fibra', hilo: 'hilo', name: 'nombre', modelo: 'marca y modelo', serie: 'n.º de serie', mac: 'MAC', ip: 'IP', piel: 'color del frente', ext: 'equipo real', inst: 'fecha de instalación', gar: 'garantía', auto: 'anotado por Ondi', ifn: 'interfaz en el switch', ros: 'roseta' };
+const DOCK = { pw: 'equipo enchufado', fu: 'fuente', dev: 'equipo conectado', txt: 'otro destino', cab: 'etiqueta', m: 'metros', cat: 'categoría', col: 'color', cert: 'certificación', certf: 'fecha de medición', nota: 'nota', desc: 'descripción', sop: 'soporte del fabricante', mant: 'contrato de mantenimiento', enl: 'enlace visto en la red', vlan: 'VLAN', poe: 'PoE', vel: 'velocidad', fib: 'fibra', hilo: 'hilo', name: 'nombre', modelo: 'marca y modelo', serie: 'n.º de serie', mac: 'MAC', ip: 'IP', piel: 'color del frente', ext: 'equipo real', inst: 'fecha de instalación', gar: 'garantía', auto: 'anotado por Ondi', ifn: 'interfaz en el switch', ros: 'roseta' };
 const DOCV = ['dev', 'cab', 'vlan', 'cert', 'name', 'ip', 'cat'];
 const docMotor = d => !!(d && d.motor === 1);
 const docQuien = () => (S.user && S.user.user_metadata && S.user.user_metadata.name) || ((S.user && S.user.email) || '').split('@')[0];
@@ -2284,20 +2287,28 @@ const docCl = o => o == null ? o : JSON.parse(JSON.stringify(o));
 try { S.mini = localStorage.getItem('ondi.mini') === '1'; document.documentElement.classList.toggle('navmini', S.mini); const t = localStorage.getItem('ondi.tema'); if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t; } catch (x) {}
 S.docPrev = {}; S.docT = {}; S.docIdx = {};
 // la maqueta abre con lo último guardado en esta sesión si es más nuevo que lo que trajo la base
-function docBase(st, data) { const L = S.docPrev[st.id]; if (L && S.docT[st.id] && Date.now() - S.docT[st.id] < 120000) return docCl(L); S.docPrev[st.id] = docCl(data); return data; }
+function docBase(st, data) { const L = S.docPrev[st.id]; if (L && S.docT[st.id] && Date.now() - S.docT[st.id] < 120000) return docPiezas(docCl(L)); S.docPrev[st.id] = docCl(data); return docPiezas(data); }
+// un rack creado en la documentación de una maqueta del motor (cabs[id].np): la documentación no manda la escena, que la guarda la maqueta y puede estar abierta en otra compu;
+// su pieza entra «sin ubicar» cada vez que se abre, hasta que la maqueta la guarda (ahí se saca la marca)
+function docPiezas(W) { if (!docMotor(W) || !W.escena || !Array.isArray(W.escena.piezas)) return W; const P = W.escena.piezas, ini = W.escena.inicio || {}, r3 = v => Math.round(v * 1000) / 1000;
+  for (const [id, c] of Object.entries(W.cabs || {})) { if (!c.np || P.some(p => p.id === id)) continue; const [ga, gw] = c.dim ? c.dim.split('x').map(Number) : [], b = { id, nombre: c.nombre || id, lugar: c.lugar || '', x: (ini.tx || 0) + P.filter(p => p.sinUbicar).length * 2.5, z: ini.tz || 0, r: 0, y: 0 };
+    P.push(c.dim ? { ...b, t: 'gabinete', ancho: gw / 100, alto: ga / 100, fondo: c.mat === 'plas' ? r3((c.fondo || 15) / 100) : ga >= 80 ? 0.3 : ga >= 60 ? 0.25 : 0.2, base: 1, rieles: true, color: c.mat === 'plas' ? '#C9CED2' : '#D2D3CE', sinUbicar: true } : { ...b, t: 'rack', alto: Math.min(2.4, c.cap * 0.045 + 0.25), sinUbicar: true }); } return W; }
+function docConPieza(st, data) { if (!docMotor(data) || !data.escena) return false; const prev = S.docPrev[st.id] || {}, ids = new Set((data.escena.piezas || []).map(p => p.id)); let n = 0; for (const X of new Set([prev.cabs, data.cabs, MAQ && MAQ.site === st.id && MAQ.state && MAQ.state.cabs, S.doc && S.doc.site === st.id && S.doc.W && S.doc.W.cabs])) for (const id in X || {}) if (X[id].np && ids.has(id)) { delete X[id].np; n++; } return n > 0; }
+function redDiff(a, b) { const A = new Map(((a && a.redes) || []).map(x => [x.id, x])), B = new Map(((b && b.redes) || []).map(x => [x.id, x])), N = { n: 'uso', c: 'red', v: 'VLAN', g: 'puerta de enlace', dns: 'DNS', d1: 'DHCP', d2: 'DHCP', nota: 'nota', r: 'direcciones reservadas' }, out = [], q = x => (x.n ? x.n + ' · ' : '') + x.c;
+  for (const [k, x] of B) { const y = A.get(k); if (!y) out.push({ m: 'Agregó la red ' + q(x) }); else if (JSON.stringify(x) !== JSON.stringify(y)) out.push({ m: `Anotó en la red ${q(x)}: ` + [...new Set(Object.keys({ ...x, ...y }).filter(f => JSON.stringify(x[f]) !== JSON.stringify(y[f])).map(f => N[f] || f))].join(', ') }); } for (const [k, x] of A) if (!B.has(k)) out.push({ m: 'Sacó la red ' + q(x) }); return out; }
 // la maqueta avisa sus racks y equipos (nombre y lugar); se guarda solo si cambió
 function docIndice(st, idx) { S.docIdx[st.id] = idx; const D = S.doc; if (D && D.site === st.id) D.idx = idx;
   const cur = MAQ && MAQ.site === st.id ? MAQ.state : null; if (!cur || !siteEd() || JSON.stringify(cur.docidx) === JSON.stringify(idx)) return; queueSave(st, { ...cur, docidx: idx }, ['docidx']); }
 // lo que guarda la maqueta no borra lo de la documentación, y cada cambio se anota
 function docMerge(st, data) { if (!data) return data; const prev = S.docPrev[st.id] || {}; data = { ...data };
-  for (const k of ['bita', 'docidx', 'cajas', 'campo', 'modelos', 'papelera', 'anterior'].concat(docMotor(data) ? ['cabs', 'fibs'] : [])) if (data[k] === undefined && prev[k] !== undefined) data[k] = prev[k];
+  for (const k of ['bita', 'docidx', 'cajas', 'campo', 'modelos', 'redes', 'papelera', 'anterior'].concat(docMotor(data) ? ['cabs', 'fibs'] : [])) if (data[k] === undefined && prev[k] !== undefined) data[k] = prev[k];
   if (data.campoMq) { if (Array.isArray(data.campo)) data.campo = data.campo.map(x => { const m = data.campoMq[x.id]; return m && m.name && m.name !== x.nombre ? { ...x, nombre: m.name } : x; }); delete data.campoMq; } // nombres que se cambiaron en la maqueta
-  const nuevos = docDiff(prev, data).concat(cajaDiff(prev, data), campoDiff(prev, data)); if (nuevos.length) { const t = new Date().toISOString(), q = docQuien(); data.bita = nuevos.map(x => ({ t, q, r: x.r || null, m: x.m })).reverse().concat(data.bita || []).slice(0, 800); }
+  const nuevos = docDiff(prev, data).concat(cajaDiff(prev, data), campoDiff(prev, data), redDiff(prev, data)); if (nuevos.length) { const t = new Date().toISOString(), q = docQuien(); data.bita = nuevos.map(x => ({ t, q, r: x.r || null, m: x.m })).reverse().concat(data.bita || []).slice(0, 800); }
   S.docPrev[st.id] = docCl(data); S.docT[st.id] = Date.now();
   const D = S.doc; if (D && D.site === st.id) { if (D.saving) D.W.bita = data.bita; else S.doc = null; }
   return data; }
 function docRacks(W, idx) { W = W || {}; const out = new Map();
-  if (docMotor(W)) for (const p of ((W.escena || {}).piezas || [])) { if (p.t === 'rack' || p.t === 'gabinete') out.set(p.id, { id: p.id, tipo: p.t === 'gabinete' ? 'gab' : 'wr', nombre: p.nombre || '', lugar: p.lugar || '', sin: !!p.sinUbicar }); }
+  if (docMotor(W)) for (const p of ((W.escena || {}).piezas || [])) { if (p.t === 'rack' || p.t === 'gabinete') out.set(p.id, { id: p.id, tipo: p.t === 'gabinete' ? 'gab' : 'wr', nombre: p.nombre || '', lugar: p.lugar || '', sin: !!p.sinUbicar }); for (const [id, c] of Object.entries(W.cabs || {})) if (c.np && !out.has(id)) out.set(id, { id, tipo: c.dim ? 'gab' : 'wr', nombre: '', lugar: '', sin: true }); }
   else { const fuera = new Set(W.removed || []); for (const r of ((idx || W.docidx || {}).racks || [])) if (!fuera.has(r.id)) out.set(r.id, { ...r });
     for (const d of (W.devs || [])) if (['gab', 'wr', 'rack'].includes(d.type)) out.set(d.id, { ...(out.get(d.id) || {}), id: d.id, tipo: d.type, nombre: d.name || '', lugar: (d.loc || '').split(' · ')[0], sin: !!d.sinUbicar });
     for (const id of Object.keys(W.cabs || {})) if (!out.has(id)) out.set(id, { id, tipo: /^G/.test(id) ? 'gab' : 'wr', nombre: '', lugar: '' }); }
@@ -2340,16 +2351,21 @@ function docDiff(a, b) { const out = [], A = (a && a.cabs) || {}, B = (b && b.ca
     for (const [k, p] of qb) { const o = qa.get(k); if (!o) out.push({ r: k, m: `Puso ${p.nombre || k} en la maqueta` }); else if (o.sinUbicar && !p.sinUbicar) out.push({ r: k, m: `Ubicó ${p.nombre || k} en la maqueta` }); }
     for (const [k, p] of qa) if (!qb.has(k)) out.push({ r: k, m: `Sacó ${p.nombre || k} de la maqueta` }); }
   return out.length > 30 ? out.slice(0, 29).concat({ m: `y ${out.length - 29} cambios más` }) : out; }
-const docRed = () => window.OndiRed ? Promise.resolve() : (docRed.p = docRed.p || new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'red.js?v=59'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }));
-async function docLoad(st) { const D = { site: st.id, W: null, cid: null, V: { tab: 'frente', q: '' }, q: '', hist: false, histR: false, nuevo: false, idx: S.docIdx[st.id] || null };
-  await docRed(); let W = S.docT[st.id] && Date.now() - S.docT[st.id] < 120000 ? docCl(S.docPrev[st.id]) : null;
+const docRed = () => window.OndiRed ? Promise.resolve() : (docRed.p = docRed.p || new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'red.js?v=60'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }));
+// «Toda la red» (redes.js) y «Armar los racks» (armado.js): se bajan recién al abrir la documentación
+const docRedes = () => window.OndiArmado && window.OndiRedes ? Promise.resolve() : (docRedes.p = docRedes.p || Promise.all(['redes.js?v=1', 'armado.js?v=1'].map(src => new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = src; sc.async = false; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }))));
+async function docLoad(st) { const D = { site: st.id, W: null, cid: null, red: true, VR: { tab: 'mapa' }, V: { tab: 'frente', q: '' }, q: '', hist: false, histR: false, nuevo: false, idx: S.docIdx[st.id] || null };
+  await docRed(); await docRedes(); let W = S.docT[st.id] && Date.now() - S.docT[st.id] < 120000 ? docCl(S.docPrev[st.id]) : null;
   if (!W) { const r = await SB.from('ondi_maquetas').select('data').eq('org_id', st.org_id).eq('site_id', st.id).maybeSingle(); if (r.error && !faltaSQL(r.error)) throw r.error; W = r.data && r.data.data && r.data.data.v === 1 ? r.data.data : null; S.docPrev[st.id] = docCl(W); }
   const base = (st.data && st.data.base) || 'vacia';
   if (!W) W = base === 'motor' ? { v: 1, motor: 1, escena: null, ext: [] } : { v: 1, rev: 4, devs: [], moved: {}, removed: [], naves: [], fibs: [], cabs: {}, inner: {}, meta: {}, roads: [], props: [], labels: [] };
-  W.cabs = W.cabs || {}; W.fibs = W.fibs || []; D.W = W; return D; }
+  W.cabs = W.cabs || {}; W.fibs = W.fibs || []; D.W = docPiezas(W); return D; }
+// adónde se entra: un rack, una caja, «Toda la red» en una pestaña (red:ip) o un equipo por su código QR (RACK~equipo, ~CAM-03)
+function docEntrar(D, v) { if (v.startsWith('caja:')) D.caja = v.slice(5); else if (v === 'red:armar') D.VR.armar = true; else if (v.startsWith('red:')) D.VR.tab = v.slice(4); else if (v[0] === '~') { const id = v.slice(1), x = OndiRed.conexionDe(D.W, id); if (x && x.cid) { D.cid = x.cid; D.V.sel = [x.iid, x.pid]; } else Object.assign(D.VR, { tab: 'inv', q: id, foco: 'eq:' + id }); }
+  else { const [cid, iid] = v.split('~'), c = (D.W.cabs || {})[cid]; D.cid = cid; if (iid && c && c.items.some(x => x.iid === iid)) D.V.sel = [iid]; } }
 function docView() { return `<div id="docbox" data-docsite="${esc(S.site.id)}"><div class="card empty">Abriendo la documentación…</div></div>`; }
 async function mountDoc() { const st = S.site, box = $('#docbox'); if (!box) return;
-  if (!S.doc || S.doc.site !== st.id) { try { S.doc = await docLoad(st); if (S.docIni) { const v = S.docIni; S.docIni = null; if (v.startsWith('caja:')) S.doc.caja = v.slice(5); else S.doc.cid = v; } } catch (er) { box.innerHTML = `<div class="card empty"><b>No se pudo abrir la documentación</b><span>${esc(errTxt(er))}</span></div>`; return; } }
+  if (!S.doc || S.doc.site !== st.id) { try { S.doc = await docLoad(st); if (S.docIni) { const v = S.docIni; S.docIni = null; docEntrar(S.doc, v); } } catch (er) { box.innerHTML = `<div class="card empty"><b>No se pudo abrir la documentación</b><span>${esc(errTxt(er))}</span></div>`; return; } }
   if (!String(st.id).startsWith('sim:') && !(S.vivo && S.vivo[st.id])) { (S.vivo = S.vivo || {})[st.id] = { t: Date.now(), E: {} }; Promise.all([loadVivo(st), S.man[st.id] ? 0 : loadMan(st)]).then(() => { if (S.site === st && S.tab === 'doc' && $('#docbox')) docPaint(); }, () => {}); }
   if (S.site !== st || !$('#docbox')) return; docPaint(); }
 // el gabinete en 3D (motor común, gabinete.html): una ventana encima de la documentación. Esc o la × la cierran; «Ver en la documentación» elige esa pieza
@@ -2365,7 +2381,17 @@ function docH() { const D = S.doc, st = (D && D.site && String(D.site).startsWit
     // en la demostración, «Simular la caída» desde la ficha de un switch
     simular: st.sim ? (cid, iid) => simCaer(cid, iid) : null,
     reales: () => [...(((S.eq[st.id] || {}).list) || []).filter(x => !x.consola).map(x => ({ uid: (x.marca || 'unifi') + ':' + (x.mac || x.id), nombre: x.nombre, modelo: x.modelo, mac: x.mac, ip: x.ip, version: x.version, estado: VIVO.includes(x.estado) ? 'ok' : ['offline', 'caido'].includes(x.estado) ? 'crit' : 'warn' })),
-      ...(S.man[st.id] || []).map(x => ({ uid: 'man:' + x.id, nombre: x.nombre, modelo: x.modelo || '', ip: x.ip || '', estado: VIVO.includes(x.estado) ? 'ok' : ['offline', 'caido'].includes(x.estado) ? 'crit' : x.estado ? 'warn' : '' }))],
+      ...(S.man[st.id] || []).map(x => ({ uid: 'man:' + x.id, nombre: x.nombre, modelo: x.modelo || '', ip: x.ip || '', mac: (/([0-9a-f]{2}[:-]){5}[0-9a-f]{2}/i.exec(x.notas || '') || [''])[0], serie: (/Serie ([^\s·]+)/.exec(x.notas || '') || [])[1] || '', marca: x.marca && BR[x.marca] ? BR[x.marca].n : x.marca && x.marca !== 'otra' ? x.marca : '', tipo: x.tipo, por: 'Cargado en Equipos', estado: VIVO.includes(x.estado) ? 'ok' : ['offline', 'caido'].includes(x.estado) ? 'crit' : x.estado ? 'warn' : '' }))],
+    // «Toda la red»: las redes del plan, lo que se vio (la nube, lo cargado y el último escaneo) y lo que se leyó de cada switch
+    redes: () => (W.redes = W.redes || []), empresa: () => S.ctx && S.ctx.name && staff() ? S.ctx.name : '', lista: () => docList(),
+    vistos: () => [...docH().reales().map(x => ({ por: 'De la nube de la marca', ...x })), ...escVistos((S.esc || {})[st.id])],
+    lecturas: () => { const A = window.OndiArmado; if (!A) return []; const L = A.deIntegrador(((S.vivo || {})[st.id] || {}).E, (S.man[st.id] || []).map(x => ({ ...x, marca: x.marca && BR[x.marca] ? BR[x.marca].n : '' }))), ips = new Set(L.map(x => x.ip)); return L.concat(A.deScanner(((S.esc || {})[st.id] || {}).topo).filter(x => !ips.has(x.ip))); },
+    ejemplo: () => fetch('escenas/red-ejemplo.json?v=1').then(r => { if (!r.ok) throw new Error('ejemplo'); return r.json(); }).then(j => { const E = { cabs: {}, fibs: [], campo: [], modelos: [] }; return { H: { ...maqDocH(E), editar: () => true, redes: () => [], vistos: () => escVistos(j) }, L: OndiArmado.deScanner(j.topo) }; }),
+    qrEq: String(st.id).startsWith('sim:') ? null : k => { const [a, b] = k.startsWith('eq:') ? ['', k.slice(3)] : k.split('|'); return QR_BASE + st.id + '.' + encodeURIComponent(a) + '~' + encodeURIComponent(b); },
+    abrirRack: (cid, sel) => { D.cid = cid; D.caja = null; D.hist = false; D.vuelve = true; D.V = { tab: 'frente', q: '', sel: sel || null }; docPaint(); },
+    rackNuevo: o => docRackNuevo(o), copia: () => docCl({ cabs: W.cabs, fibs: W.fibs, campo: W.campo || [], modelos: W.modelos || [], devs: W.devs || null, piezas: docMotor(W) && W.escena ? W.escena.piezas.map(p => p.id) : null }),
+    volver: c => { const ids = c.piezas && new Set(c.piezas); if (ids) W.escena.piezas = W.escena.piezas.filter(p => ids.has(p.id) || !(p.sinUbicar && (W.cabs[p.id] || {}).np)); for (const k of ['cabs', 'fibs', 'campo', 'modelos', 'devs']) if (c[k]) W[k] = c[k]; docSave(); docPaint(); },
+    pantalla: () => { const full = $('#docbox') && $('#docbox').classList.contains('full'), t = full ? 'Salir de pantalla completa' : 'Pantalla completa'; return `<button class="red-b ico" data-r="acc" data-v="full" title="${t}" aria-label="${t}">${full ? DIC.chico : DIC.grande}</button>`; },
     // en vivo: el switch del rack enlazado con un equipo que lee el integrador («Equipo real»), o con la misma IP de gestión
     vivo: it => { const E = ((S.vivo || {})[st.id] || {}).E; if (!E || !it) return null; if (it.ext && it.ext.startsWith('man:') && E[it.ext.slice(4)]) return E[it.ext.slice(4)];
       const ip = (it.ip || '').trim(), d = ip && (S.man[st.id] || []).find(x => x.ip === ip && E[x.id]); return d ? E[d.id] : null; },
@@ -2383,12 +2409,12 @@ function docH() { const D = S.doc, st = (D && D.site && String(D.site).startsWit
     campo: () => (W.campo = W.campo || []), modelos: () => (W.modelos = W.modelos || []), modelosEd: true,
     cajas: () => (W.cajas = W.cajas || {}), caja: id => { if (!(W.cajas || {})[id]) return; D.caja = id; D.cid = null; D.hist = false; docPaint(); },
     puntas: () => [...docRacks(W, D.idx).map(r => [r.id, r.id]), ...Object.entries(W.cajas || {}).map(([k, x]) => [k, k + ' · ' + CAJT[x.t][0] + (x.nombre ? ' · ' + x.nombre : '')])],
-    antes: () => innerWidth > 860 && docW() && !docCompacto() ? '' : `<button class="red-b docback" data-r="acc" data-v="volver" title="Volver a la lista de racks y gabinetes">${DIC.back}<span>Racks</span></button>`,
+    antes: () => innerWidth > 860 && docW() && !docCompacto() ? '' : `<button class="red-b docback" data-r="acc" data-v="volver" title="${D.cid && D.vuelve ? 'Volver a toda la red' : 'Volver a la lista de racks y gabinetes'}">${DIC.back}<span>${D.cid && D.vuelve ? 'Toda la red' : 'Racks'}</span></button>`,
     acciones: cid => { const r = docRacks(W, D.idx).find(x => x.id === cid), full = $('#docbox') && $('#docbox').classList.contains('full');
       return (r && r.sin ? `<button class="red-b pri" data-r="acc" data-v="ir">Ubicar en la maqueta</button>` : `<button class="red-b" data-r="acc" data-v="ir">Ver en la maqueta</button>`)
         + `<button class="red-b ico" data-r="acc" data-v="full" title="${full ? 'Salir de pantalla completa (Esc)' : 'Pantalla completa'}" aria-label="${full ? 'Salir de pantalla completa' : 'Pantalla completa'}">${full ? DIC.chico : DIC.grande}</button>`; },
     menu: () => siteEd() ? [['borrar', 'Sacar este rack de la documentación']] : [],
-    accion: (v, b) => { if (v === 'volver') { if (innerWidth > 860 && !docCompacto()) docW(S.docWant || 300); else D.cid = null; docPaint(); } else if (v === 'ir') docIr(D.cid); else if (v === 'full') docFull(); else if (v === 'borrar') docPedirBorrar(D.cid); } }; }
+    accion: (v, b) => { if (v === 'volver') { if (innerWidth > 860 && !docCompacto()) docW(S.docWant || 300); else if (D.cid) { D.cid = null; D.red = !!D.vuelve; } else D.red = false; docPaint(); } else if (v === 'ir') docIr(D.cid); else if (v === 'full') docFull(); else if (v === 'borrar') docPedirBorrar(D.cid); } }; }
 // al cruzar el ancho de celular se vuelve a pintar: cambia si «Racks» hace falta
 { const cual = () => (innerWidth > 860) + '|' + docCompacto(); let ancho = cual(); addEventListener('resize', () => { const a = cual(); if (a !== ancho) { ancho = a; if (S.doc && S.tab === 'doc' && $('#docbox')) docPaint(); } }); }
 // pantalla completa: la documentación ocupa toda la pantalla (sin el menú de la app); Esc vuelve
@@ -2424,16 +2450,23 @@ function maqDoc(id) { const W = (MAQ && MAQ.state) || {}, c = (W.cabs || {})[id]
   const pr = docRed().then(() => new Promise(r => setTimeout(r, 0))).then(() => { if (OndiRed.registrar) OndiRed.registrar(W.modelos); const H = maqDocH(W), D = c.dim ? OndiRed.gab3d(H, id) : OndiRed.rack3d(H, id); if (D) D.ver = ver; return D; }).catch(e => { console.warn('ondi: interior de', id, e); return null; });
   MQDOC.set(k, pr); return pr; }
 function docIr(id, abrir) { S.maqIr = id; S.maqAbrir = !!abrir; S.tab = 'maqueta'; render(); }
-const DIC = { gab: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M9 8h6M9 12h6M17 10v4"/></svg>',
+const DIC = { red: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M6 16v-2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2"/></svg>', gab: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M9 8h6M9 12h6M17 10v4"/></svg>',
   wr: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M4 8h16M4 13h16M7 5.5h2M7 10.5h2M7 15.5h2"/></svg>',
   hist: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>',
   grande: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
   chico: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>',
   back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>' };
+// lo que trajo Ondi Scanner, como equipos vistos (los celulares no: van y vienen)
+const escVistos = x => ((x && x.equipos) || []).filter(e => e.tipo !== 'movil').map(e => ({ nombre: e.nombre || e.web || '', marca: e.fab || '', modelo: e.modelo || '', ip: e.ip || '', mac: e.mac || '', serie: e.serie || '', tipo: e.tipo, estado: 'ok', por: 'Ondi Scanner' }));
+const docVerRed = D => !!(D.red && !D.cid && !D.caja && !D.hist);
+function docRackNuevo({ nombre = '', lugar = '', cap = 12 }) { const D = S.doc, W = D.W, id = docNid(W, D, 'RK-'), home = ((D.idx || W.docidx || {}).home) || [0, 0];
+  W.cabs[id] = { cap, items: [], links: [], ports: {}, ...(nombre ? { nombre } : {}), ...(lugar ? { lugar } : {}), ...(docMotor(W) ? { np: 1 } : {}) }; if (docMotor(W)) docPiezas(W);
+  else (W.devs = W.devs || []).push({ id, type: 'wr', status: 'ok', custom: true, cli: 0, hoy: 0, name: nombre, loc: lugar, x: home[0] + docRacks(W, D.idx).filter(r => r.sin).length * 2.5, z: home[1], y: 1.3, sinUbicar: true, kind: `Rack de pared ${cap}U`, size: cap <= 6 ? 'S' : cap <= 9 ? 'M' : 'L', u: cap }); return id; }
 function docListHTML() { const D = S.doc, R = docRacks(D.W, D.idx), q = D.q.trim().toLowerCase(), F = R.filter(r => !q || [r.id, r.nombre, r.lugar].join(' ').toLowerCase().includes(q)), ed = siteEd();
   const lugares = [...new Set(R.map(r => r.lugar).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
   let h = `<div class="docbar"><input id="docq" type="search" placeholder="Buscar rack o site" value="${esc(D.q)}" aria-label="Buscar rack o site">${ed ? `<button class="btn sm pri" data-dk="nuevo" aria-label="Nuevo rack o gabinete">${IC.plus}Nuevo</button>` : ''}</div>
-    ${staff() ? `<button class="btn sm" data-dk="hist" aria-pressed="${D.hist}">${DIC.hist}Historial${(D.W.bita || []).length ? ' · ' + (D.W.bita || []).length : ''}</button>` : ''}`;
+    ${staff() ? `<button class="btn sm" data-dk="hist" aria-pressed="${D.hist}">${DIC.hist}Historial${(D.W.bita || []).length ? ' · ' + (D.W.bita || []).length : ''}</button>` : ''}
+    <button class="docr docr-red" data-dk="red" aria-current="${docVerRed(D)}">${DIC.red}<b>Toda la red</b><small>Mapa, direcciones IP, inventario y vencimientos</small></button>`;
   if (D.nuevo) h += `<form class="docn" data-dk="crear"><b>Nuevo</b>
       <label>Tipo<span class="seg seg-w">${[['gab', 'Gabinete'], ['wr', 'Rack'], ...Object.entries(CAJT).map(([k, v]) => [k, v[0]])].map(([k, t]) => `<button type="button" data-dk="tipo" data-v="${k}" aria-pressed="${D.nuevo.tipo === k}">${t}</button>`).join('')}</span></label>
       ${CAJT[D.nuevo.tipo] ? `<label>Capacidad<select id="docU">${CAJT[D.nuevo.tipo][2].map(u => `<option value="${u}"${u === CAJT[D.nuevo.tipo][3] ? ' selected' : ''}>${u} ${D.nuevo.tipo === 'cr' ? 'ductos' : 'hilos'}</option>`).join('')}</select></label>`
@@ -2465,11 +2498,11 @@ function docHistHTML() { const D = S.doc, all = D.W.bita || [], L = D.histR && D
   return h + '</div>'; }
 function docPaint() { const D = S.doc, box = $('#docbox'); if (!D || !box) return; if (window.OndiRed && OndiRed.registrar) OndiRed.registrar(D.W.modelos); const R = docRacks(D.W, D.idx);
   if (D.cid && !D.W.cabs[D.cid] && !R.some(r => r.id === D.cid)) D.cid = null;
-  const comp = docCompacto(); if (!D.cid && !D.hist && !D.caja && R.length && innerWidth > 860 && !comp) D.cid = R[0].id;
+  const comp = docCompacto(); if (!D.cid && !D.hist && !D.caja && innerWidth > 860 && !comp) D.red = true;
   const r = R.find(x => x.id === D.cid);
-  if (D.caja && !(D.W.cajas || {})[D.caja]) D.caja = null; if (D.caja) D.cid = null;
-  const dw = docW(); box.classList.toggle('trabajo', comp && !!(D.cid || D.hist || D.caja)); box.innerHTML = `<div class="doc ${D.cid || D.hist || D.caja ? 'abierto' : ''}${dw ? '' : ' cerrada'}${comp ? ' comp' : ''}" style="--dw:${dw}px"><div class="docl" id="docl">${docListHTML()}</div><div class="docsplit" role="separator" aria-orientation="vertical" aria-label="Ancho de la lista" tabindex="0" title="Arrastrá para achicar o agrandar la lista"><button data-dk="lista" aria-label="${dw ? 'Esconder la lista' : 'Mostrar la lista'}" title="${dw ? 'Esconder la lista' : 'Mostrar la lista'}"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${dw ? 'M15 6l-6 6 6 6' : 'M9 6l6 6-6 6'}"/></svg></button></div><div class="docp">${D.hist ? docHistHTML() : D.caja ? cajaHTML() : D.cid ? `<div id="docred"></div>` : '<div class="card empty" style="border:0">Elegí un rack de la lista.</div>'}</div></div>`;
-  if (D.cid && !D.hist) { if (!D.W.cabs[D.cid]) D.W.cabs[D.cid] = { cap: r ? r.cap : 9, items: [], links: [], ports: {} }; D.V.cid = D.cid; OndiRed.pintar($('#docred'), docH(), D.V); } }
+  if (D.caja && !(D.W.cajas || {})[D.caja]) D.caja = null; if (D.caja) D.cid = null; const net = docVerRed(D);
+  const dw = docW(); box.classList.toggle('trabajo', comp && !!(D.cid || D.hist || D.caja || net)); box.innerHTML = `<div class="doc ${D.cid || D.hist || D.caja || net ? 'abierto' : ''}${dw ? '' : ' cerrada'}${comp ? ' comp' : ''}" style="--dw:${dw}px"><div class="docl" id="docl">${docListHTML()}</div><div class="docsplit" role="separator" aria-orientation="vertical" aria-label="Ancho de la lista" tabindex="0" title="Arrastrá para achicar o agrandar la lista"><button data-dk="lista" aria-label="${dw ? 'Esconder la lista' : 'Mostrar la lista'}" title="${dw ? 'Esconder la lista' : 'Mostrar la lista'}"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${dw ? 'M15 6l-6 6 6 6' : 'M9 6l6 6-6 6'}"/></svg></button></div><div class="docp">${D.hist ? docHistHTML() : D.caja ? cajaHTML() : D.cid ? `<div id="docred"></div>` : net ? '<div id="docnet"></div>' : '<div class="card empty" style="border:0">Elegí un rack de la lista.</div>'}</div></div>`;
+  if (D.cid && !D.hist) { if (!D.W.cabs[D.cid]) D.W.cabs[D.cid] = { cap: r ? r.cap : 9, items: [], links: [], ports: {} }; D.V.cid = D.cid; OndiRed.pintar($('#docred'), docH(), D.V); } else if (net) OndiRedes.pintar($('#docnet'), docH(), D.VR); }
 // ---------- adentro de un rack o un gabinete, sin salir de la maqueta: se abre encima con un acercamiento y se cierra igual ----------
 // la ventana del rack va con el tema de la maqueta (día o noche), no con el de la app
 function docTemaCss() { if (document.getElementById('docflotTema')) return; const cl = [], os = [], ocl = [], oos = [];   // ocl/oos: los colores del estilo «Ondi» (18/12)
@@ -2529,13 +2562,10 @@ function docCrear() { if (CAJT[S.doc.nuevo.tipo]) return cajaCrear(); const D = 
   const g0 = D.nuevo.tipo === 'gab' ? (gx2 || ($('#docU') || {}).value || '40x30') : '', ce = /^ce:/.test(g0), gv = ce ? g0.slice(3) : g0, [ga, gw] = gv ? gv.split('x').map(Number) : [0, 0], u = gv ? Math.max(4, Math.round((ga - 10) / 4.445)) : +($('#docU') || {}).value || D.nuevo.u, nom = (($('#docN') || {}).value || '').trim(), lug = (($('#docL') || {}).value || '').trim(), gab = D.nuevo.tipo === 'gab';
   const home = ((D.idx || W.docidx || {}).home) || [0, 0], k = docRacks(W, D.idx).filter(r => r.sin).length * 2.5;
   let id;
-  if (docMotor(W)) { if (!W.escena) { toast('Abrí la maqueta una vez para empezar el plano; después creá el rack acá.'); return; }
-    const ini = W.escena.inicio || {}; let n = 1; do id = (gab ? 'gab' : 'rac') + (n++).toString(36); while (W.escena.piezas.some(p => p.id === id));
-    W.escena.piezas.push(gab ? { id, t: 'gabinete', nombre: nom || id, lugar: lug, x: (ini.tx || 0) + k, z: ini.tz || 0, r: 0, y: 0, ancho: gw / 100, alto: ga / 100, fondo: ce ? (CEST.find(x => x[0] === gv) || [0, 15])[1] / 100 : ga >= 80 ? 0.3 : ga >= 60 ? 0.25 : 0.2, base: 1, rieles: true, color: ce ? '#C9CED2' : '#D2D3CE', sinUbicar: true }
-      : { id, t: 'rack', nombre: nom || id, lugar: lug, x: (ini.tx || 0) + k, z: ini.tz || 0, r: 0, y: 0, alto: Math.min(2.4, u * 0.045 + 0.25), sinUbicar: true }); }
+  if (docMotor(W)) { const pz = ((W.escena || {}).piezas) || []; let n = 1; do id = (gab ? 'gab' : 'rac') + (n++).toString(36); while (W.cabs[id] || pz.some(p => p.id === id)); }
   else { id = docNid(W, D, gab ? 'G-' : 'RK-'); const sz = gab ? (ga <= 40 ? 'S' : ga <= 70 ? 'M' : 'L') : u <= 6 ? 'S' : u <= 9 ? 'M' : 'L';
     W.devs = W.devs || []; W.devs.push(Object.assign({ id, type: gab ? 'gab' : 'wr', status: 'ok', custom: true, cli: 0, hoy: 0, name: nom, loc: lug, x: home[0] + k, z: home[1], y: gab ? 0 : 1.3, sinUbicar: true }, gab ? { kind: (ce ? 'Caja estanca ' : 'Gabinete metálico ') + gv.replace('x', '×').replace(/\./g, ',') + ' cm', size: sz } : { kind: `Rack de pared ${u}U`, u })); }
-  W.cabs[id] = Object.assign({ cap: u, items: [], links: [], ports: {} }, gv ? { dim: gv } : {}, ce ? { mat: 'plas', fondo: (CEST.find(x => x[0] === gv) || [0, 15])[1] } : {}); D.nuevo = false; D.cid = id; D.hist = false; docSave(); docPaint(); toast((gab ? 'Gabinete ' : 'Rack ') + id + ' creado. Queda sin ubicar en la maqueta hasta que lo arrastres.'); }
+  W.cabs[id] = Object.assign({ cap: u, items: [], links: [], ports: {} }, gv ? { dim: gv } : {}, ce ? { mat: 'plas', fondo: (CEST.find(x => x[0] === gv) || [0, 15])[1] } : {}, docMotor(W) ? { np: 1, ...(nom ? { nombre: nom } : {}), ...(lug ? { lugar: lug } : {}) } : {}); docPiezas(W); D.nuevo = false; D.vuelve = false; D.cid = id; D.hist = false; docSave(); docPaint(); toast((gab ? 'Gabinete ' : 'Rack ') + id + ' creado. Queda sin ubicar en la maqueta hasta que lo arrastres.'); }
 async function docPedirBorrar(id) { const W = S.doc.W, c = W.cabs[id]; if (!c || !siteEd()) return; const n = (c.items || []).length, l = (c.links || []).length;
   if (await pedirClave({ titulo: 'Sacar ' + id, detalle: (n ? `Se sacan sus ${n} equipos anotados${l ? ' y ' + l + ' patch cords' : ''}. ` : '') + 'Queda 30 días en la papelera de la documentación.' })) docBorrar(id); }
 // planos de edificios del sitio (ondi_sites.data.planos): al armar la copia en el motor nuevo, el bloque de la maqueta de siempre se cambia por el
@@ -2604,10 +2634,11 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-dk]'
     D.W.fibs.push({ id, from: de || '', to: D.caja, hilos: hs, tipo: 'os2', pts: [] }); docSave(); docPaint(); toast('Fibra ' + id + ' creada hasta ' + D.caja); return; }
   if (k === 'cjx') { if (b.dataset.ok !== '1') { b.dataset.ok = '1'; b.textContent = 'Tocá de nuevo para sacarla'; setTimeout(() => { if (b.isConnected) { b.dataset.ok = ''; b.textContent = 'Sacar la caja'; } }, 4000); return; } delete D.W.cajas[D.caja]; D.W.devs = (D.W.devs || []).filter(d => d.id !== D.caja); D.W.fibs.forEach(f => { if (f.to === D.caja) f.to = ''; if (f.from === D.caja) f.from = ''; }); D.caja = null; docSave(); docPaint(); return; }
   // un rack ubicado en la maqueta se abre en 3D (el inspector, con la planilla adentro); uno sin ubicar, en la planilla
-  if (k === 'rack') { const r = docRacks(D.W, D.idx).find(x => x.id === v), st = S.site; if (r && !r.sin && docMotor(D.W) && st && !String(st.id).startsWith('sim:')) { docIr(v, true); return; } D.caja = null; D.cid = v; D.hist = false; D.V = { tab: 'frente', q: '' }; docPaint(); }
+  if (k === 'rack') { const r = docRacks(D.W, D.idx).find(x => x.id === v), st = S.site; if (r && !r.sin && docMotor(D.W) && st && !String(st.id).startsWith('sim:')) { docIr(v, true); return; } D.caja = null; D.vuelve = false; D.cid = v; D.hist = false; D.V = { tab: 'frente', q: '' }; docPaint(); }
+  else if (k === 'red') { D.cid = null; D.caja = null; D.hist = false; D.red = true; docPaint(); }
   else if (k === 'hist') { D.hist = !D.hist; docPaint(); }
   else if (k === 'histr') { D.histR = v === '1'; docPaint(); }
-  else if (k === 'volver') { D.hist = false; D.cid = null; D.caja = null; docPaint(); }
+  else if (k === 'volver') { D.hist = false; D.cid = null; D.caja = null; D.red = false; docPaint(); }
   else if (k === 'nuevo') { D.nuevo = D.nuevo ? false : { tipo: 'gab', u: 9 }; docList(); const n = $('#docN'); if (n) n.focus(); }
   else if (k === 'tipo') { D.nuevo.tipo = v; D.nuevo.u = CAJT[v] ? CAJT[v][3] : v === 'gab' ? 9 : 12; if (v === 'gab') D.nuevo.dim = '40x30'; docList(); }
   else if (k === 'cancelar') { D.nuevo = false; docList(); }
@@ -2810,7 +2841,7 @@ document.addEventListener('keydown', e => { if (!e.target.classList || !e.target
 // la dirección guarda dónde se está parado, para que F5 vuelva al mismo lugar (#c/pestaña/rack o #v/sección)
 function navHash() { if (S.auth || !S.user || /type=recovery|access_token/.test(location.hash)) return; let h = '';
   if (S.demo) h = '#demo';   // en la demostración la dirección queda siempre en #demo: así F5 vuelve a la demostración y no a «Entrar»
-  else if (S.view === 'site' && S.site) { h = '#c/' + S.tab; const D = S.doc; if (S.tab === 'doc' && D && D.site === S.site.id) { if (D.cid) h += '/' + encodeURIComponent(D.cid); else if (D.caja) h += '/' + encodeURIComponent('caja:' + D.caja); } }
+  else if (S.view === 'site' && S.site) { h = '#c/' + S.tab; const D = S.doc; if (S.tab === 'doc' && D && D.site === S.site.id) { if (D.cid) h += '/' + encodeURIComponent(D.cid); else if (D.caja) h += '/' + encodeURIComponent('caja:' + D.caja); else if (docVerRed(D) && D.VR.tab !== 'mapa') h += '/red:' + D.VR.tab; } }
   else if (S.view && S.view !== 'panel') h = '#v/' + S.view + (S.view === 'ajustes' && S.atab ? '/' + S.atab : S.view === 'herr' && S.htab ? '/' + S.htab : '');
   if ((location.hash || '') !== h) try { history.replaceState(null, '', location.pathname + location.search + h); } catch (e) {} }
 render = (o => function () { const r = o.apply(this, arguments); navHash(); if (S.maqCh && !(S.view === 'site' && S.tab === 'maqueta' && S.site && S.site.id === S.maqChSite)) maqPresFin(); return r; })(render);

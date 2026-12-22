@@ -25,7 +25,7 @@ rep('</body>', "<script>if('serviceWorker' in navigator && location.protocol==='
 s = s.replace('../herr-beta/', '../herr/')   # 18/12: la beta usa las herramientas en prueba (ondi/herr-beta/); la oficial, las de ondi/herr/
 if '/beta/' in s.replace('../../olumi/beta/', ''): sys.exit('Quedó una ruta a una beta')
 (R / 'app/index.html').write_text(s, encoding='utf8')
-for f in ('red.js', 'elegir.js', 'nativo.js'): shutil.copyfile(R / 'beta' / f, R / 'app' / f)   # nativo.js: el puente con el widget del iPhone (16/12); en el navegador no hace nada
+for f in ('red.js', 'redes.js', 'armado.js', 'escenas/red-ejemplo.json', 'elegir.js', 'nativo.js'): shutil.copyfile(R / 'beta' / f, R / 'app' / f)   # nativo.js: el puente con el widget del iPhone (16/12); en el navegador no hace nada
 # diseño «hilo» (15/12, apagado de fábrica): index.html los pide aunque esté apagado. hilo.js toma los íconos de motor/beta/iconos.js y el asistente de /asistente.js
 for f in ('hilo.js', 'hilo.css'):
     if (R / 'beta' / f).exists():

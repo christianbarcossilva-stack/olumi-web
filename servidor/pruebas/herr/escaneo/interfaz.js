@@ -186,6 +186,10 @@ const ipN = s => s.split('.').reduce((a, x) => a * 256 + +x, 0);
       const s2 = await q.evaluate(() => window.recibidos.filter(m => m.ondi === 'sumar').pop().equipos.map(e => e.ip));
       ok('«Agregar todos» manda los que faltan (sin esta compu, ni los ya agregados, ni los celulares desde la 1.7.2)', s2.length === (HERR === 'herr' ? 13 : 12) && !s2.includes('192.168.1.50') && !s2.includes('192.168.1.20') && (HERR === 'herr' || !s2.includes('192.168.1.70')), s2.length + ' equipos');
       await q.screenshot({ path: path.join(OUT, 'ondi-1440-oscuro.png') });
+      if (HERR !== 'herr') { // «Armar los racks» (22/12): lo leído de los switches viaja a la documentación
+        await post('/_ultimo'); await f.click('#traer'); await f.waitForFunction(() => window.OndiEscaneo.S.res.origen === 'traido'); await f.click('#detalle [data-a="racks"]'); await espera(150); const m = await q.evaluate(() => window.recibidos.filter(m => m.ondi === 'racks').pop());
+        if (process.env.RACKS) fs.writeFileSync(process.env.RACKS, JSON.stringify(m || null));
+        ok('«Armar los racks en Ondi» manda los switches con sus bocas y los equipos', !!m && m.topo.equipos.some(d => d.rol === 'switch' && d.puertos.length > 4) && m.equipos.length > 4 && !m.equipos.some(e => e.ip === '192.168.1.50')); }
       await q.setViewportSize({ width: 390, height: 844 }); await espera(300); await q.screenshot({ path: path.join(OUT, 'ondi-390-oscuro.png') });
       await c.close(); }
 

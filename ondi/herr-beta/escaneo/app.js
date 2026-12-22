@@ -269,7 +269,7 @@ function resumen() {
   const tp = S.res && S.res.topo;
   if (V && tp && (tp.equipos || []).length) { const m = new Map(S.filas.filter(e => e.mac).map(e => [e.mac, e]));
     h += `<div class="sec"><h3>Switches y VLAN<small>${(tp.vlans || []).length} VLAN</small></h3>${(tp.equipos || []).filter(d => d.rol === 'switch').map(d => `<p class="nota"><b>${esc(d.nombre || d.ip)}</b> · ${esc([d.marca, d.modelo, d.ip].filter(Boolean).join(' · '))}</p><div class="frente">${V.frente(d, { vlans: tp.vlans, equipos: m })}</div>`).join('')}
-      <p class="nota">Leído por SNMP en Ondi Scanner ${esc(fecha(tp.fecha))}. Tocá una VLAN a la izquierda para ver sus equipos.</p></div>`; }
+      <p class="nota">Leído por SNMP en Ondi Scanner ${esc(fecha(tp.fecha))}. Tocá una VLAN a la izquierda para ver sus equipos.</p>${EMBEBIDO && !S.corre ? `<p><button class="btn" data-a="racks">${svg('mas')}<span>Armar los racks en Ondi</span></button></p><p class="nota">Propone los racks del cliente con estos switches y lo que hay en cada boca. Lo revisás antes de guardar.</p>` : ''}</div>`; }
   else if (EN_PROGRAMA || listo()) h += `<div class="sec"><p class="nota">Para ver en qué VLAN y en qué boca del switch está cada equipo: en la ventana de Ondi Scanner tocá «Switches y VLAN» y después traé el escaneo.</p></div>`;
   const sinFab = pres.filter(e => !e.fabV.t || e.fabV.de === 'privada').length;
   if (sinFab && !S.corre) h += `<div class="sec"><p class="nota">${plural(sinFab, 'equipo no dice', 'equipos no dicen')} su marca: los celulares y las compus nuevas esconden su MAC, y los que están detrás de un router no muestran la suya. Tocá uno para ver por qué.</p></div>`;
@@ -461,6 +461,9 @@ function bajarPDF() {
    Adentro de Ondi web: agregar al cliente (lo guarda Ondi, no esta página)
    ====================================================================== */
 let tSumar = 0;
+// «Armar los racks» (22/12): lo que se leyó de los switches y los equipos, para que la documentación proponga los racks (ondi/beta/armado.js)
+function mandarRacks() { const topo = S.res && S.res.topo; if (!EMBEBIDO || !topo) return; const equipos = S.filas.filter(e => !e.prov && !e.falta && !e.yo).map(e => ({ ip: e.ip, mac: e.mac || '', fab: ['privada', 'sinmac', 'desconocido'].includes(e.fabV.de) ? '' : e.fabV.t, tipo: e.tipoV, nombre: e.nombre || '', web: e.web || '', modelo: e.modelo || '', serie: e.serie || '' }));
+  try { window.parent.postMessage({ ondi: 'racks', topo, equipos }, location.origin); } catch (err) { toast('No se pudo hablar con Ondi.'); } }
 // «Agregar todos» (Ondi Scanner 1.7.2): sin los celulares ni las tablets, que se duermen y van y vienen (en Ondi darían
 // alertas de caída falsas); uno por uno se pueden agregar igual
 const paraTodos = L => L.filter(e => !e.prov && !e.falta && !e.yo && e.tipoV !== 'movil');
@@ -537,6 +540,7 @@ function eventos() {
     const a = e.target.closest('[data-a]'); if (!a) return; const k = a.dataset.a, eq = a.dataset.k && S.filas.find(x => x.k === a.dataset.k);
     if (k === 'abrir') { if (EN_PROGRAMA && eq && eq.webV) { e.preventDefault(); try { await P.pedir('/abrir', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ que: 'web', ip: eq.ip, puerto: eq.webV.puerto }) }); } catch (err) { window.open(eq.webV.url, '_blank', 'noopener'); } } sonar('clic'); return; }
     if (k === 'sumar' && eq) { e.stopPropagation(); sumar([eq]); }
+    else if (k === 'racks') mandarRacks();
     else if (k === 'copiar') copiar(a.dataset.v);
     else if (k === 'cerrarDet') cerrarDetalle();
     else if (k === 'escanear') escanear();

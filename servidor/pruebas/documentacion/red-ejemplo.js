@@ -1,0 +1,27 @@
+#!/usr/bin/env node
+// Arma ondi/beta/escenas/red-ejemplo.json: una red INVENTADA (4 equipos administrables, dos lugares) en el formato de Ondi Scanner.
+// La usa «Ver un ejemplo» de Documentación › Toda la red y las pruebas de «Armar los racks». Uso: node servidor/pruebas/documentacion/red-ejemplo.js
+'use strict';
+const fs = require('fs'), path = require('path'); let nm = 0x10; const mac = o => o + ':' + [0x3a, 0x41, nm++].map(x => x.toString(16).padStart(2, '0')).join(':');
+const equipos = [], arp = {}, eq = (tipo, nombre, ip, fab, modelo, o) => { const m = mac(o); equipos.push({ tipo, nombre, ip, fab, modelo, mac: m, serie: '' }); arp[ip] = m; return { m, ip, nombre }; };
+const cams = ['Acceso vehicular', 'Garita', 'Playa norte', 'Playa sur', 'Recepción', 'Pasillo oficinas', 'Andén 1', 'Andén 2', 'Andén 3', 'Depósito fondo'].map((n, i) => eq('camara', 'Cámara ' + n, '10.10.20.' + (11 + i), i < 6 ? 'Hikvision' : 'Dahua', i < 6 ? 'DS-2CD2143G2-I' : 'IPC-HFW2441S-S', i < 6 ? '44:19:b6' : '3c:ef:8c'));
+const aps = ['Recepción', 'Sala de reuniones', 'Depósito'].map((n, i) => eq('ap', 'AP ' + n, '10.10.10.' + (21 + i), 'Ubiquiti', 'U6-Pro', '78:45:58')), nvr = eq('grabador', 'NVR principal', '10.10.20.5', 'Hikvision', 'DS-7732NXI-K4', '44:19:b6'), srv = eq('pc', 'SRV-ARCHIVOS', '10.10.10.10', 'Dell', '', 'd0:94:66');
+const imp = eq('impresora', 'Impresora administración', '10.10.10.40', 'Brother', 'MFC-L5750DW', '30:05:5c'), pcs = ['Administración 1', 'Administración 2', 'Gerencia', 'Recepción'].map((n, i) => eq('pc', 'PC ' + n, '10.10.10.' + (51 + i), 'HP', '', '9c:7b:ef'));
+const sw = { a: mac('00:1e:14'), b: mac('00:1e:14'), c: mac('78:45:58'), r: mac('48:a9:8a') }, IP = { a: '10.10.1.2', b: '10.10.1.3', c: '10.10.1.4', r: '10.10.1.1' }, N = { a: 'SW-PRINCIPAL', b: 'SW-OFICINAS', c: 'SW-DEPOSITO', r: 'RT-PRINCIPAL' };
+const P = (n, pre, fib) => Array.from({ length: n }, (_, i) => ({ n: i + 1, if: i + 1, nombre: typeof pre === 'function' ? pre(i + 1) : pre + (i + 1), ...(fib(i + 1) ? { fibra: true } : {}), estado: 'abajo' })), gi = i => 'gi' + i;
+const A = P(28, gi, i => i > 24), B = P(52, gi, i => i > 48), C = P(26, i => i > 24 ? 'SFP ' + (i - 24) : 'Port ' + i, i => i > 24), R = P(10, i => i > 8 ? 'sfp' + (i - 8) : 'ether' + i, i => i > 8);
+const up = (L, n, vlan, ms, x) => Object.assign(L[n - 1], { estado: 'arriba', vel: 1000, pvid: vlan, macs: Object.fromEntries(ms.map(m => [m.m || m, vlan])) }, x || {}), vec = (k, puerto) => ({ vecino: { por: 'LLDP', nombre: N[k], puerto, ip: IP[k], switch: true } });
+// el principal: router, los otros dos switches, el grabador, el servidor y seis cámaras
+up(A, 1, 1, [sw.r], vec('r', 'ether2')); up(A, 2, 20, [nvr], { poe: 'busca' }); up(A, 3, 10, [srv]); cams.slice(0, 6).forEach((c, i) => up(A, 5 + i, 20, [c], { poe: 'da' })); up(A, 24, 1, [sw.b, aps[0], aps[1], imp, ...pcs], vec('b', 'gi48')); up(A, 25, 1, [sw.c, ...cams.slice(6), aps[2]], vec('c', 'SFP 1'));
+up(A, 12, 20, ['f0:1f:af:22:10:9c']); arp['10.10.20.77'] = 'f0:1f:af:22:10:9c';   // uno que no dice qué es
+// oficinas: wifi con sus celulares detrás, compus, impresora y un switch común
+up(B, 1, 10, [aps[0], 'da:12:5e:01:02:03', 'c2:77:01:aa:bb:01'], { poe: 'da', vecino: { por: 'LLDP', nombre: aps[0].nombre, ip: aps[0].ip, modelo: 'U6-Pro' } }); up(B, 2, 10, [aps[1], '8e:44:10:00:0a:71'], { poe: 'da' }); up(B, 5, 10, [imp]); pcs.slice(0, 3).forEach((c, i) => up(B, 11 + i, 10, [c]));
+up(B, 20, 10, [pcs[3], '9c:7b:ef:10:20:31', '9c:7b:ef:10:20:32']); up(B, 48, 1, [sw.a, sw.r, sw.c, nvr, srv, ...cams], vec('a', 'gi24'));
+// depósito: por fibra al principal, cuatro cámaras y un AP
+cams.slice(6).forEach((c, i) => up(C, 1 + i, 20, [c], { poe: 'da' })); up(C, 8, 10, [aps[2]], { poe: 'da', vecino: { por: 'LLDP', nombre: aps[2].nombre, ip: aps[2].ip, modelo: 'U6-Pro' } }); up(C, 25, 1, [sw.a, sw.b, sw.r, nvr, srv, imp, ...pcs], vec('a', 'gi25'));
+up(R, 1, 1, ['00:25:90:0a:0b:0c'], { alias: 'Internet' }); up(R, 2, 1, [sw.a, sw.b, sw.c, nvr, srv, imp, ...cams, ...aps, ...pcs], vec('a', 'gi1'));
+const vlans = [{ id: 1, nombre: 'Gestión', red: '10.10.1.0/24', gw: IP.r }, { id: 10, nombre: 'Oficinas', red: '10.10.10.0/24', gw: '10.10.10.1' }, { id: 20, nombre: 'Cámaras', red: '10.10.20.0/24', gw: '10.10.20.1' }]; for (const k in IP) { arp[IP[k]] = sw[k]; equipos.push({ tipo: k === 'r' ? 'router' : 'switch', nombre: N[k], ip: IP[k], fab: { a: 'Cisco', b: 'Cisco', c: 'Ubiquiti', r: 'MikroTik' }[k], modelo: { a: 'CBS350-24P-4G', b: 'CBS350-48P-4G', c: 'USW-24-PoE', r: 'RB4011iGS+' }[k], mac: sw[k], serie: '' }); }
+const D = (k, puertos, marca, modelo, serie, ubicacion) => ({ ip: IP[k], nombre: N[k], marca, modelo, serie, ubicacion, rol: k === 'r' ? 'router' : 'switch', puertos, mac: [sw[k]] });
+const topo = { fecha: '2026-12-22T21:00:00Z', equipos: [D('a', A, 'Cisco', 'CBS350-24P-4G', 'DNI2433A0X1', 'Sala de servidores'), D('b', B, 'Cisco', 'CBS350-48P-4G', 'DNI2433B0X7', ''), D('c', C, 'Ubiquiti', 'USW-24-PoE', '', 'Depósito'), D('r', R, 'MikroTik', 'RB4011iGS+', 'HCB08XXXX', 'Sala de servidores')], vlans, redes: [], arp };
+if (require.main === module) { const f = path.resolve(__dirname, '../../../ondi/beta/escenas/red-ejemplo.json'); fs.writeFileSync(f, JSON.stringify({ que: 'Red inventada para mostrar «Armar los racks»', topo, equipos })); console.log(f, fs.statSync(f).size); }
+module.exports = { topo, equipos, sw, IP };
