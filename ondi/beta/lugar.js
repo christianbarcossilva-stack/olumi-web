@@ -5,7 +5,7 @@
 //   antes                   como estaba: la maqueta en un recuadro, debajo del título y las pestañas
 // La maqueta es la del motor común (#maqframe): acá se la maneja por su API y la red viva se dibuja en su escena (red3d.js). Los datos salen de la app (window.__ondiApp).
 // «El hilo»: la línea de tiempo es una fibra; donde algo se cayó, el hilo se cae. El mismo hilo cuenta los 30 días de cada cliente en el Panel.
-import { IC } from '../../motor/beta/iconos.js?v=13';
+import { IC } from '../../motor/beta/iconos.js?v=14';
 import { redViva } from './red3d.js?v=2';
 
 const A = () => window.__ondiApp || {}, S = () => A().S || {}, D = document.documentElement, $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)];
@@ -137,7 +137,7 @@ function ocupacion(ya) { const d = V.w && V.w.document; if (!d) return; const h 
   h.toggle('ondi', !o); for (const k of ['fibra', 'campos']) { const c = d.querySelector(`[data-capa="${k}"]`); if (!c) continue; if (!o) { if (V.suyas[k] == null) V.suyas[k] = c.checked; capaMotor(k, false); } else if (o === 'edita' && V.suyas[k] != null) { capaMotor(k, V.suyas[k]); delete V.suyas[k]; } }
   V.R.ver = !o || o === 'recorre'; if (V.R.P) V.R.P.m.visible = !o; if (!o && (antes === 'edita' || antes === 'plano')) { rearmar(); V.edito = 1; agendaFoto(2500); } const c = caja(); if (c) c.dataset.ocupada = o; V.M.motor.dirty = true; }
 // de nuevo todo lo que sale de la maqueta y la documentación (al abrir, al terminar de editar o si llegaron datos)
-function rearmar() { leer(); if (!V.R) return; V.R.hilos(V.hil); V.R.puntos(V.eq.map(o => ({ id: o.id, p: o.pos, rack: o.k === 'rack' }))); V.R.wifi(coberturas()); V.campos = 0; rotulos(); pintar(); }
+function rearmar() { leer(); V.ev = haySerie() ? eventos() : []; if (!V.R) return; V.R.hilos(V.hil); V.R.puntos(V.eq.map(o => ({ id: o.id, p: o.pos, rack: o.k === 'rack' }))); V.R.wifi(coberturas()); V.campos = 0; rotulos(); pintar(); }
 const camaras = () => V.eq.filter(o => o.k === 'cam').map(o => ({ id: o.id, x: o.p.x, z: o.p.z, y: (+o.p.piso || 0) + 0.2, r: +o.p.r || 0, al: +o.p.alcance || 25, ap: Math.min(360, +o.p.apertura || { bullet: 80, domo: 110, torreta: 100, ptz: 360, ojo: 360, multisensor: 180, lpr: 30, termica: 50, cubo: 110 }[o.p.clase] || 90) * Math.PI / 180, v: V.M.campoDe ? V.M.campoDe(o.p) : undefined }));
 function coberturas() { const por = new Map(); for (const o of V.eq) { if (o.k !== 'ap' || o.p.clase === 'enlace') continue; const b = o.ed; if (!por.has(b)) por.set(b, []); por.get(b).push([o.pos[0], o.pos[2], +o.p.alcance || 25]); } const L = [];
   for (const [b, aps] of por) { if (b) L.push({ C: b.C, y: b.y1 + 0.25, aps }); else { const x0 = Math.min(...aps.map(a => a[0] - a[2])), x1 = Math.max(...aps.map(a => a[0] + a[2])), z0 = Math.min(...aps.map(a => a[1] - a[2])), z1 = Math.max(...aps.map(a => a[1] + a[2])); L.push({ C: [[x0, z0], [x1, z0], [x1, z1], [x0, z1]], y: 0.3, aps }); } } return L; }
