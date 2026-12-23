@@ -1,7 +1,7 @@
 // Motor común (beta) · del plano revisado a las piezas de la maqueta: paredes con sus puertas y ventanas, ambientes con su piso, cielorraso y luces,
 // columnas, escaleras, equipos y los muebles que el plano ya traía. Puro (sin pantalla ni 3D): lo usan planos.js, las pruebas y los relevamientos.
-import { hip, lim, med, dentro, caja, aTramo, area } from './lector/geo.js?v=2';
-import { caras } from './lector/salas.js?v=2';
+import { hip, lim, med, dentro, caja, aTramo, area } from './lector/geo.js?v=3';
+import { caras } from './lector/salas.js?v=3';
 const R3 = v => Math.round(v * 1000) / 1000, R2 = v => Math.round(v * 100) / 100, dif = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
 
 // ---------- cómo es cada ambiente: piso, cielorraso y luz ----------

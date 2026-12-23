@@ -22,20 +22,20 @@
 import { THREE, crearMotor } from './nucleo.js?v=31';
 import { guias } from './guias.js?v=2';
 import { soplar } from './vegetacion.js?v=3';
-import { partes, seDesarma } from './desarmar.js?v=8';
-import { TIPOS, GRUPOS, armarPieza, centro, altoDe, matSuelo, matAgua, andenesDe, nivelesDe, rampasDe, ABERTURAS, areaSig, ACCESOS, ACC, CERRADURAS, claseAcceso, colorAcceso, AMB, cotaEn, cajones, ALTO_PLANTA, altoPlanta, nivelDe, NOM_PLANTA, postesDe, uRack, U_RACK, muebleCaja, MUEBLE_PARED, mueblesListos, alturaPiso } from './piezas.js?v=139';
+import { partes, seDesarma } from './desarmar.js?v=9';
+import { TIPOS, GRUPOS, armarPieza, centro, altoDe, matSuelo, matAgua, andenesDe, nivelesDe, rampasDe, ABERTURAS, areaSig, ACCESOS, ACC, CERRADURAS, claseAcceso, colorAcceso, AMB, cotaEn, cajones, ALTO_PLANTA, altoPlanta, nivelDe, NOM_PLANTA, postesDe, uRack, U_RACK, muebleCaja, MUEBLE_PARED, mueblesListos, alturaPiso } from './piezas.js?v=140';
 import { crearTandas, ACABADOS, zonasDe } from './muebles3d.js?v=1';
 import { ve, dominio, DOMINIOS } from '../plano.js?v=3';
-import { svg } from './iconos.js?v=9';
-import { inspector } from './inspector.js?v=18';
-import { construir } from './construir.js?v=104';
+import { svg } from './iconos.js?v=10';
+import { inspector } from './inspector.js?v=19';
+import { construir } from './construir.js?v=105';
 import { juego } from './juego.js?v=18';
 import { recorrer } from './recorrer.js?v=40';
-import { transito } from './transito.js?v=99';
+import { transito } from './transito.js?v=100';
 import { realzar, sombraAuto, hazFaros, ponerLuces, reflejo } from './vehiculos.js?v=3';
 import { extras } from './extras.js?v=6';
 import { limpia } from './limpia.js?v=4';
-import { manijas as estirar } from './manijas.js?v=3';
+import { manijas as estirar } from './manijas.js?v=4';
 
 const $ = (s, r = document) => r.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const CAPAS = [['plano', 'Plano del lugar'], ['base', 'Construcciones y caminos'], ['acceso', 'Puertas con control'], ['logistica', 'Contenedores y vehículos'], ['vegetacion', 'Árboles'], ['camaras', 'Cámaras'], ['campos', 'Campo de las cámaras'], ['wifi', 'Wi-Fi'], ['racks', 'Racks y gabinetes'], ['fibra', 'Fibra y cables'], ['equipos', 'Sensores y otros equipos'], ['etiquetas', 'Nombres'], ['techos', 'Techos'], ['transito', 'Camiones en movimiento (de ejemplo)']];
