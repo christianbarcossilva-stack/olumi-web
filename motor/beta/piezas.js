@@ -5,8 +5,8 @@ import { THREE } from './nucleo.js?v=50';
 import { mergeGeometries } from 'three/addons/BufferGeometryUtils.js';
 import * as PO from './postes.js?v=2';
 import * as NV from './naves.js?v=5';
-import { chapa, frente, matTex } from './texturas.js?v=23';
-import { matsCuerpo, marco as marcoCont, tanque as tanqueGeo, navieraDe, navieraAlAzar, H_CONT } from './contenedor.js?v=27';
+import { matTex } from './texturas.js?v=23';
+import { tanque as tanqueGeo, navieraDe, navieraAlAzar, H_CONT } from './contenedor.js?v=27';
 import { gabineteDoc, rackDoc } from './interior.js?v=19';
 import { ABERTURAS_OBRA, dibujarAbertura, compactar as compactarG, dintel, hondoNicho } from './aberturas.js?v=28';
 import { tiposDetalle } from './detalles.js?v=27';
@@ -30,13 +30,6 @@ const MATS = new Map();
 export function mat(c, o = {}) { const k = c + JSON.stringify(o); let m = MATS.get(k); if (!m) { m = new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.85, metalness: 0 }, o)); MATS.set(k, m); } return m; }
 const VERDES = ['#5f8f4e', '#6f9a5c', '#7aa363', '#587f48', '#86a96a', '#4f7a43'], BOLA2 = new THREE.IcosahedronGeometry(0.5, 1);
 const CAJA = new THREE.BoxGeometry(1, 1, 1), CIL = new THREE.CylinderGeometry(0.5, 0.5, 1, 10), BOLA = new THREE.IcosahedronGeometry(0.5, 1), CONO = new THREE.ConeGeometry(0.5, 1, 9), CILX = new THREE.CylinderGeometry(0.5, 0.5, 1, 14).rotateX(Math.PI / 2);
-// contenedor: caja con chapa acanalada a los costados, puertas en los frentes y techo; el color lo pone cada uno (instancia)
-const CONT = new THREE.BoxGeometry(1, 1, 1);
-const MCONT = new Map();
-function matsCont(costillas, reefer) { const k = costillas + '|' + reefer + '|' + oscuro(); if (MCONT.has(k)) return MCONT.get(k); const os = '#ffffff';
-  const lado = chapa(costillas), fr = frente(reefer), techo = chapa(Math.round(costillas / 2), 'techo');
-  const M = (t, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ map: t, bumpMap: t, bumpScale: 2.2, color: os, roughness: 0.52, metalness: 0.32 }, o));
-  const ms = [M(fr), M(fr), M(techo, { roughness: 0.75 }), new THREE.MeshStandardMaterial({ color: '#2a2c2e', roughness: 1 }), M(lado), M(lado)]; MCONT.set(k, ms); return ms; }
 const sombra = (m, c = true, r = true) => { m.castShadow = c; m.receiveShadow = r; return m; };
 function caja(g, x0, y0, z0, x1, y1, z1, m, s = true) { const k = new THREE.Mesh(CAJA, m); k.scale.set(Math.max(0.01, x1 - x0), Math.max(0.01, y1 - y0), Math.max(0.01, z1 - z0)); k.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); g.add(sombra(k, s && !(m.transparent && m.opacity < 0.6))); return k; }   // un vidrio deja pasar el sol
 function cil(g, x, y0, z, r, h, m, geo = CIL) { const k = new THREE.Mesh(geo, m); k.scale.set(r * 2, h, r * 2); k.position.set(x, y0 + h / 2, z); g.add(sombra(k)); return k; }
@@ -1666,25 +1659,23 @@ export const TIPOS = {
       { k: 'pies', n: 'Contenedores de', t: 'sel', ops: [[40, '40 pies'], [20, '20 pies']] }, { k: 'carga', n: 'Tipo', t: 'sel', ops: [['seco', 'Secos'], ['reefer', 'Refrigerados (reefer)'], ['tanque', 'Tanques (cisterna de 20 pies)']] }, { k: 'color', n: 'Color de la naviera', t: 'color' },
       { k: 'colores', n: 'Colores', t: 'sel', ops: [['', 'El color que elegí'], ['navieras', 'El de la naviera real más parecida']] },
       { k: 'marcas', n: 'Celdas pintadas en el piso', t: 'bool' }, { k: 'ocupacion', n: 'Ocupación (%)', t: 'num', min: 0, max: 100, paso: 5 }, { k: 'mezcla', n: 'Otras navieras mezcladas (%)', t: 'num', min: 0, max: 100, paso: 5 }, { k: 'semilla', n: 'Variante', t: 'num', min: 0, max: 999, paso: 1 }, F.r],
-    // cada contenedor: el cuerpo (chapa con relieve, puertas, óxido) y su esqueleto (esquineros, encastres, largueros, barras) en un tono más oscuro.
+    // los contenedores son los mismos modelos que lleva un camión (afuera.js), todos los del lugar en unos pocos dibujos: de cerca, con esquineros, puertas, barras y óxido.
     // Tanques: cilindro en marco abierto, siempre de 20 pies. Colores «navieras»: el color medido pasa al de la naviera real más parecida.
     // p.pilas = [[alto, color], …], una por hilera (o por hilera y tramo): cada pila tal cual se ve, en vez de repartida al azar
-    armar(p) { const tq = p.carga === 'tanque', pies = tq ? 20 : +p.pies === 20 ? 20 : 40, g = new THREE.Group(), L = pies === 20 ? 6.06 : 12.19, tr = p.orient === 'trans', pitch = tr ? 2.74 : L + 0.34, paso = (tr ? L + 0.34 : 2.74) + Math.max(0, +p.sep || 0), ns = Math.max(1, Math.floor(p.largo / pitch)), nr = p.ancho | 0, R = azar(semilla(p)), rf = p.carga === 'reefer', its = [], esq = [], celdas = [], som = [];
+    armar(p, ctx) { const tq = p.carga === 'tanque', pies = tq ? 20 : +p.pies === 20 ? 20 : 40, g = new THREE.Group(), L = pies === 20 ? 6.06 : 12.19, tr = p.orient === 'trans', pitch = tr ? 2.74 : L + 0.34, paso = (tr ? L + 0.34 : 2.74) + Math.max(0, +p.sep || 0), ns = Math.max(1, Math.floor(p.largo / pitch)), nr = p.ancho | 0, R = azar(semilla(p)), Z = azar(semilla(p) + 7), rf = p.carga === 'reefer', its = [], esq = [], som = []; let cima = 1;
       const x0 = -ns * pitch / 2, z0 = -(nr - 1) * paso / 2, H = H_CONT, occ = (p.ocupacion ?? 75) / 100, propio = p.colores === 'navieras' ? navieraDe(p.color || '#2f6fd6')[1] : p.color;
       const PI = Array.isArray(p.pilas) && (p.pilas.length === nr || p.pilas.length === nr * ns) ? p.pilas : null, blq = p.bloque | 0; for (let s = 0; s < ns; s++) for (let r = 0; r < nr; r++) { if (blq && s % (blq + 1) === blq) continue; const q = PI && PI[(PI.length > nr ? s * nr : 0) + r]; if (q && !(q[0] > 0)) continue; const borde = tr && nr <= 2 ? R() < 0.25 : r === 0 || r === nr - 1, lleno = R() < Math.min(1, occ * (borde ? 0.9 : 1.15)); if (!lleno && !q) continue;
         const h = q ? q[0] : Math.max(1, Math.min(p.alto, Math.round((borde ? 0.45 : 0.62) * p.alto + (R() - 0.35) * p.alto * 0.7 * occ + occ * 1.2))); som.push([x0 + (s + 0.5) * pitch, z0 + r * paso]);
-        for (let t = 0; t < h; t++) { let c = q ? (t === h - 1 || R() < 0.45 ? q : PI[(R() * PI.length) | 0])[1] || propio : rf ? (R() < 0.5 ? '#e9edf0' : '#dfe4e8') : R() * 100 < (p.mezcla ?? 12) ? navieraAlAzar(R) : propio; _c.set(c).offsetHSL(0, rf ? 0 : -R() * 0.06, (R() - 0.5) * 0.07);
-          const x = x0 + (s + 0.5) * pitch, y = t * H + H / 2, z = z0 + r * paso, gi = tr ? Math.PI / 2 : 0, cuerpo = '#' + _c.getHexString();
+        cima = Math.max(cima, h); for (let t = 0; t < h; t++) { let c = q ? (t === h - 1 || R() < 0.45 ? q : PI[(R() * PI.length) | 0])[1] || propio : rf ? (R() < 0.5 ? '#e9edf0' : '#dfe4e8') : R() * 100 < (p.mezcla ?? 12) ? navieraAlAzar(R) : propio; _c.set(c).offsetHSL(rf ? 0 : (Z() - 0.5) * 0.02, rf ? 0 : -R() * 0.2, (R() - 0.5) * (rf ? 0.05 : 0.1));
+          const x = x0 + (s + 0.5) * pitch, z = z0 + r * paso, gi = tr ? Math.PI / 2 : 0, cuerpo = '#' + _c.getHexString();
           if (tq) { its.push([x, t * H, z, gi, 1, 1, 1, R() < 0.7 ? '#a9b0b5' : '#8d959b']); esq.push([x, t * H, z, gi, 1, 1, 1, cuerpo]); }
-          else { its.push([x, y, z, gi, L - 0.05, H - 0.03, 2.44 - 0.05, cuerpo]); _c.multiplyScalar(rf ? 0.92 : 0.74); esq.push([x, t * H, z, gi, 1, 1, 1, '#' + _c.getHexString()]); }
-          celdas.push([s, r, t]); } }
+          else its.push([(rf ? 'frio-' : 'cont-') + pies, { b: cuerpo, azar: Z() }, new THREE.Matrix4().makeRotationY(gi).setPosition(x + (Z() - 0.5) * 0.06, t * H, z + (Z() - 0.5) * 0.05)]); } }   // apilados a mano de grúa: ninguno queda clavado sobre el de abajo
       if (p.marcas !== false) { const os = oscuro(), hw = (tr ? L : 2.44) / 2 + 0.08, lx = ns * pitch, mk = [];
         for (let r = 0; r < nr; r++) for (const sg of [-1, 1]) mk.push([x0 + lx / 2, 0.047, z0 + r * paso + sg * hw, 0, lx, 0.01, 0.12]);
         for (let s = 0; s <= ns; s++) mk.push([x0 + s * pitch, 0.047, z0 + (nr - 1) * paso / 2, 0, 0.12, 0.01, (nr - 1) * paso + 2 * hw]);
         const lm = lote(g, CAJA, mat('#e9e3c4', { roughness: 0.8, polygonOffset: true, polygonOffsetFactor: -9, polygonOffsetUnits: -8 }), mk, false); if (lm) lm.userData.noChoca = true; }
-      const im = tq ? lote(g, tanqueGeo().cuerpo, mat('#ffffff', { roughness: 0.38, metalness: 0.45 }), its) : lote(g, CONT, FINO ? matsCuerpo(pies, rf, oscuro()) : matsCont(pies === 20 ? 22 : 44, rf), its);
-      if (im) im.userData.celdas = celdas;
-      if (esq.length && (FINO || tq)) { const m = lote(g, tq ? tanqueGeo().marco : marcoCont(pies), mat('#ffffff', { roughness: 0.62, metalness: 0.3 }), esq, !!tq); if (m) m.userData.noPick = !tq; }
+      if (tq) { lote(g, tanqueGeo().cuerpo, mat('#ffffff', { roughness: 0.38, metalness: 0.45 }), its); lote(g, tanqueGeo().marco, mat('#ffffff', { roughness: 0.62, metalness: 0.3 }), esq); }
+      else AF.armar(g, its, [ns * pitch, cima * H, (nr - 1) * paso + (tr ? L : 2.44)], ctx);
       if (som.length) g.add(sombraPie(som, tr ? 3.3 : L + 1.3, tr ? L + 1.3 : 3.3));
       if (oscuro()) { const a = acento(), X = -x0 + 0.6, Z = -z0 + (tr ? L / 2 + 0.6 : 2); for (const [u0, v0, u1, v1] of [[-X, -Z, X, -Z], [-X, Z, X, Z], [-X, -Z, -X, Z], [X, -Z, X, Z]]) { const k = new THREE.Mesh(CAJA, neon(a)); k.position.set((u0 + u1) / 2, 0.16, (v0 + v1) / 2); k.scale.set(Math.abs(u1 - u0) + 0.3, 0.08, Math.abs(v1 - v0) + 0.22); g.add(k);
           const b = new THREE.Mesh(CAJA, neon(a, 0.16)); b.position.copy(k.position); b.scale.set(Math.abs(u1 - u0) + 1.6, 0.04, Math.abs(v1 - v0) + 1.6); b.renderOrder = 2; g.add(b); } }
@@ -1772,7 +1763,7 @@ export const TIPOS = {
     campos: [F.nombre, { k: 'tipo', n: 'Tipo', t: 'sel', ops: [['portacontenedores', 'Portacontenedores'], ['granelero', 'Granelero'], ['carguero', 'Carguero con grúas'], ['ferry', 'Ferry de pasajeros'], ['remolcador', 'Remolcador'], ['pesquero', 'Pesquero'], ['naval', 'Buque de la Armada (patrullero o fragata)']] },
       { k: 'eslora', n: 'Eslora (largo, m)', t: 'num', min: 12, max: 400, paso: 1 }, { k: 'manga', n: 'Manga (ancho, m)', t: 'num', min: 4, max: 60, paso: 0.5 }, { k: 'casco', n: 'Color del casco', t: 'color' }, { k: 'obra', n: 'Color de la superestructura', t: 'color' },
       { k: 'carga', n: 'Carga en cubierta (%)', t: 'num', min: 0, max: 100, paso: 5 }, { k: 'nivel', n: 'Agua por debajo del muelle (m)', t: 'num', min: 0, max: 6, paso: 0.1 }, { k: 'semilla', n: 'Variante', t: 'num', min: 0, max: 999, paso: 1 }, F.r],
-    armar(p) { const g = new THREE.Group(), os = oscuro(), t = p.tipo || 'portacontenedores', L = Math.max(12, +p.eslora || 200), M = Math.max(4, +p.manga || 32), yw = -(+p.nivel || 0), R = azar(semilla(p));
+    armar(p, ctx) { const g = new THREE.Group(), os = oscuro(), t = p.tipo || 'portacontenedores', L = Math.max(12, +p.eslora || 200), M = Math.max(4, +p.manga || 32), yw = -(+p.nivel || 0), R = azar(semilla(p)), Z = azar(semilla(p) + 7);
       const _a = new THREE.Vector3(), _u = new THREE.Vector3(0, 1, 0), vara = (a, b, r, m) => { _a.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]); const k = new THREE.Mesh(CAJA, m), l = _a.length(); k.scale.set(r * 2, l, r * 2); k.position.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2); k.quaternion.setFromUnitVectors(_u, _a.normalize()); g.add(sombra(k)); return k; };
       const cl = (v, a, b) => Math.min(b, Math.max(a, v)), pun = { portacontenedores: cl(L * 0.05, 6, 14), granelero: cl(L * 0.04, 5, 10), carguero: cl(L * 0.045, 4, 9), ferry: cl(L * 0.06, 4, 8), remolcador: 2.6, pesquero: 3.2, naval: cl(L * 0.045, 2.8, 5.5) }[t] || 6, yd = yw + pun;
       const Lb = t === 'naval' ? L * 0.34 : ['remolcador', 'pesquero'].includes(t) ? L * 0.4 : Math.min(L * 0.2, M * 2.2), r0 = ['remolcador', 'pesquero'].includes(t) ? M * 0.35 : M * 0.15;
@@ -1800,8 +1791,8 @@ export const TIPOS = {
         if (t === 'portacontenedores') { const its = [], nb = Math.floor((xb - xa) / 13), nr = Math.floor(M * 0.9 / 2.5), tmax = Math.max(0, Math.round(1 + (+(p.carga ?? 60)) / 100 * 6)), occ = (+(p.carga ?? 60)) / 100;
           for (let b = 0; b < nb; b++) { const x = xa + b * 13 + 6.5; caja(g, x - 6.3, yd, -M * 0.45, x + 6.3, yd + 1.2, M * 0.45, mat('#7b8286', { roughness: 0.7 })); if (!tmax) continue;
             const hb = Math.round(tmax * (0.55 + R() * 0.45)); for (let r = 0; r < nr; r++) { if (R() > Math.min(1, occ * 1.25)) continue; const z = -(nr - 1) * 1.25 + r * 2.5, h = Math.max(1, Math.min(tmax, hb - (R() < 0.3 ? 1 : 0)));
-              for (let k = 0; k < h; k++) { _c.set(navieraAlAzar(R)).offsetHSL(0, -R() * 0.05, (R() - 0.5) * 0.07); its.push([x, yd + 1.2 + k * 2.59 + 1.295, z, 0, 12.1, 2.56, 2.38, '#' + _c.getHexString()]); } } }
-          lote(g, CONT, matsCont(44, false), its); }
+              for (let k = 0; k < h; k++) { _c.set(navieraAlAzar(R)).offsetHSL(0, -R() * 0.05, (R() - 0.5) * 0.07); its.push(['cont-40', { b: '#' + _c.getHexString(), azar: Z() }, new THREE.Matrix4().setPosition(x, yd + 1.2 + k * H_CONT, z)]); } } }
+          const gc = new THREE.Group(); g.add(gc); if (its.length) AF.armar(gc, its, [1, 1, 1], ctx); }
         else { const nh = Math.max(3, Math.round((xb - xa) / (t === 'granelero' ? 24 : 20))), st = (xb - xa) / nh, tapa = mat(t === 'granelero' ? '#a3472f' : '#5a6b5e', { roughness: 0.6, metalness: 0.2 }), CR = mat('#d9b41f', { roughness: 0.5, metalness: 0.3 });
           for (let i = 0; i < nh; i++) { const x = xa + (i + 0.5) * st; caja(g, x - st * 0.32, yd, -M * 0.3, x + st * 0.32, yd + 1.6, M * 0.3, tapa);
             if (i < nh - 1 && (t === 'carguero' || i % 2 === 0)) { const xc = xa + (i + 1) * st; cil(g, xc, yd, 0, 0.9, 10, CR); caja(g, xc - 1.3, yd + 10, -1.3, xc + 1.3, yd + 12, 1.3, CR);

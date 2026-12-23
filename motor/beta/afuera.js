@@ -9,7 +9,7 @@ const AQUI = new URL('3d/', import.meta.url).href, oscuro = () => document.docum
 
 // ---------- el material ----------
 // aCol: color y sombra de contacto · aFin: aspereza, metal, barniz y qué es · aLo: su lugar en el modelo suelto (un contenedor no pierde sus medidas arriba de un camión o girado en una máquina). Por camión: aTa (color de la cabina y si lleva las luces prendidas), aTb (color de la carga y un número al azar)
-const QUE = { '': 0, a: 1, b: 2, faro: 3, stop: 4, giro: 5, diurna: 6, cinta: 7, rotulo: 10, v: 0 }, CLASE = { cargaV: 8, cargaT: 9, goma: 11, rotuloP: 12 };
+const QUE = { '': 0, a: 1, b: 2, faro: 3, stop: 4, giro: 5, diurna: 6, cinta: 7, rotulo: 10, barra: 13, v: 0 }, CLASE = { cargaV: 8, cargaT: 9, goma: 11, rotuloP: 12 };
 const U = { mugre: { value: null }, letra: { value: null }, luz: { value: new THREE.Vector4(1, 1, 0, 0) }, obra: { value: new THREE.Vector4(0, 1, 0, 0) } };   // luz: cuánto brillan faros y stop, cuánto devuelve la cinta reflectiva · obra (naves.js): si las luces están prendidas y la claridad de afuera
 const VERT = `
 attribute vec4 aCol, aFin, aTa, aTb; attribute vec4 aLo;
@@ -22,7 +22,7 @@ vec3 afLin( vec3 c ) { return mix( pow( ( c + 0.055 ) / 1.055, vec3( 2.4 ) ), c 
 #ifdef USE_INSTANCING
   af = instanceMatrix * af;
 #endif
-  vTa = ( modelViewMatrix * af ).xyz; }
+  vTa = q == 13.0 ? aTb.rgb : ( modelViewMatrix * af ).xyz; }
 `, FRAG = `
 varying vec4 vCo, vFi; varying vec3 vOb, vTa; varying vec2 vTx; flat varying vec4 vId; uniform sampler2D afMugre, afLetra; uniform vec4 afLuz;
 // chapa trapezoidal: alto de la onda y su suma, para promediar justo lo que entra en un punto de la pantalla (así no hace rayas ni anillos de lejos)
@@ -34,7 +34,8 @@ int afQ = int( vId.x + 0.5 ); float afR = vFi.x, afM = vFi.y, afB = vFi.z, afNT 
 { bool caja = afQ == 2 || afQ == 8 || afQ == 9;
   if ( afQ == 8 || afQ == 9 ) { float t = vTx.y < 0.0 ? vOb.z : vOb.x, u = ( t - vTx.x * 10.0 ) / abs( vTx.y ), w = max( fwidth( u ), 1e-4 ), k = 1.0 - smoothstep( 0.45, 1.1, w ), a = u - w * 0.5, b = u + w * 0.5;
     afNT = - 0.24 * ( afAlto( b ) - afAlto( a ) ) / w * k * ( afQ == 9 ? 0.2 : 0.54 ); diffuseColor.rgb *= 1.0 - ( 1.0 - mix( 0.5, ( afSuma( b ) - afSuma( a ) ) / w, k ) ) * ( afQ == 9 ? 0.1 : 0.22 ); }
-  if ( caja ) { float t = vId.w > 0.5 ? vOb.z + 3.7 : vOb.x; vec4 g = texture2D( afMugre, vec2( t * 0.17 + vId.y * 7.31, vOb.y * 0.37 + 0.02 ) );
+  if ( caja ) { float t = vId.w > 0.5 ? vOb.z + 3.7 : vOb.x; vec4 g = texture2D( afMugre, vec2( t * ( 0.14 + 0.06 * fract( vId.y * 41.7 ) ) * ( fract( vId.y * 29.3 ) < 0.5 ? 1.0 : - 1.0 ) + vId.y * 7.31, vOb.y * 0.37 + 0.02 ) );   /* cada uno con su tramo, su largo y su lado: en una fila no se repite la mancha */
+   
     float ox = g.r * ( 0.55 + 0.45 * fract( vId.y * 13.7 ) ), po = g.g * 0.5; diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.155, 0.066, 0.03 ) * ( 0.7 + 0.6 * g.b ), ox ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.32, 0.27, 0.2 ), po ) * ( 0.94 + 0.12 * g.b ); afR = mix( afR, 0.92, max( ox, po ) ); afM *= 1.0 - max( ox, po ); }
   else if ( afQ == 11 ) { // goma: surcos de la banda, tacos del hombro y anillos del costado
     float s = vTx.x, a = abs( s ), w = fwidth( s ) + 1e-5, d = min( abs( a - 0.028 ), abs( a - 0.066 ) ), su = 1.0 - smoothstep( 0.0045 - w, 0.0045 + w, d ), v = vTx.y * 2.0, wv = fwidth( v ) + 1e-4, ta = smoothstep( 0.30 + wv, 0.30 - wv, abs( fract( v ) - 0.5 ) ) , ho = smoothstep( 0.064, 0.070, a ) * smoothstep( 0.128, 0.112, a );
@@ -42,6 +43,7 @@ int afQ = int( vId.x + 0.5 ); float afR = vFi.x, afM = vFi.y, afB = vFi.z, afNT 
     diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.17, 0.15, 0.12 ), ( a < 0.1 ? 0.2 * ( 1.0 - su * k ) : 0.05 ) * ( 0.4 + 1.2 * texture2D( afMugre, vOb.xy * 0.6 ).b ) ); }
   else if ( afQ == 10 || afQ == 12 ) { float f = floor( vId.y * 7.999 ); vec2 q = afQ == 10 ? vec2( vTx.x * 0.5, ( f + vTx.y * 2.0 ) * 0.109375 ) : vec2( 0.5 + vTx.x * 0.5, 0.4297 + vTx.y * 0.5703 ); if ( texture2D( afLetra, q ).r < 0.5 || fwidth( q.x ) > 0.0028 ) discard; }   /* de lejos no se lee: no se dibuja */
   else if ( afQ == 7 ) afE = diffuseColor.rgb * afLuz.z;
+  else if ( afQ == 13 ) { float k = smoothstep( 0.012, 0.045, fwidth( vOb.z ) ); diffuseColor.rgb = mix( diffuseColor.rgb, vTa * 0.75, k ); afM *= 1.0 - k; }   // las barras de cierre: de lejos son más finas que un punto y se van al color de la puerta, sin titilar
   else if ( afQ >= 3 && afQ <= 6 && vId.z > 0.5 ) afE = afQ == 4 ? vec3( 1.0, 0.03, 0.01 ) * afLuz.y : afQ == 5 ? vec3( 1.0, 0.32, 0.02 ) * afLuz.y * 0.6 : vec3( 1.0, 0.93, 0.82 ) * afLuz.x * ( afQ == 6 ? 0.8 : 1.0 );
   // tierra que levantan las ruedas: abajo, en todo lo que anda (un auto va limpio: apenas el zócalo)
   if ( ! caja && afQ < 10 ) { float li = step( 1.5, vId.y ), n = texture2D( afMugre, li > 0.5 ? vec2( vOb.x + vOb.z, vOb.y ) * 0.4 : vOb.xz * 0.31 + vOb.y * 0.23 ).b, d = smoothstep( li > 0.5 ? 0.42 : 1.3, 0.1, vOb.y ) * ( li > 0.5 ? 0.02 + 0.16 * n * n : 0.08 + 0.2 * n * n ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.27, 0.225, 0.165 ), d ); afR = mix( afR, 0.95, d ); afM *= 1.0 - d; afB *= 1.0 - d; } }`;

@@ -10,17 +10,17 @@ def onda(m, a, b, z0, z1, n, prof, zona, f, cresta=.26, sube=.24):   # chapa tra
     for i in range(n): t = a + i * p; T += [t, t + p * cresta, t + p * (cresta + sube), t + p * (1 - sube)]; D += [0, 0, -prof, -prof]
     T.append(b); D.append(0)
     for i in range(len(T) - 1): cara(m, [f(T[i], D[i], z0), f(T[i + 1], D[i + 1], z0), f(T[i + 1], D[i + 1], z1), f(T[i], D[i], z1)], zona + ('1' if D[i] == D[i + 1] == 0 else '3' if D[i] == D[i + 1] else '2'))   # cada cara por separado: las aristas quedan vivas
-def lisa(m, q, zona, t0, t1, paso): cara(m, q, zona, [(t0 / 10, paso)] * 4)   # la misma pared, lisa: la textura lleva dónde empieza la primera onda y el ancho de cada una
+def lisa(m, q, zona, t0, t1, paso): cara(m, q, zona, [(t0 / 10, paso)] * 4)   # la misma pared, lisa: la textura lleva dónde empieza la primera onda y el ancho de cada una (en negativo, si la pared corre a lo ancho)
 
 def cuerpo(m, L, reefer=False):
-    X, Y = L / 2, W / 2; n = int(round((L - .34) / .278)); a, b = -X + .17, X - .17; y = Y - FR; c, o = 'carga', 'cargaO'; nr = int(round((L - .34) / .152)) if reefer else n; paso = (b - a) / nr; k = 1 if reefer else int(round((L - .34) / .42))
+    X, Y = L / 2, W / 2; n = int(round((L - .34) / .278)); a, b = -X + .17, X - .17; y = Y - FR; c, o = 'carga', 'carga' if reefer else 'cargaO'; nr = int(round((L - .34) / .152)) if reefer else n; paso = (b - a) / nr; k = 1 if reefer else int(round((L - .34) / .42))
     if m.q == 2:   # de lejos: cinco caras
         lisa(m, [(-X, -Y, 0), (X, -Y, 0), (X, -Y, H), (-X, -Y, H)], 'cargaV', -X, X, paso); lisa(m, [(X, Y, 0), (-X, Y, 0), (-X, Y, H), (X, Y, H)], 'cargaV', -X, X, paso)
         cara(m, [(-X, Y, 0), (-X, -Y, 0), (-X, -Y, H), (-X, Y, H)], c); cara(m, [(-X, -Y, H), (X, -Y, H), (X, Y, H), (-X, Y, H)], c); cara(m, [(X, -Y, 0), (X, Y, 0), (X, Y, H), (X, -Y, H)], 'frio' if reefer else o); return
     if m.fino and not reefer:
         onda(m, a, b, .15, H - .06, n, .036, c, lambda t, h, z: V(t, -y - h, z)); onda(m, a, b, .15, H - .06, n, .036, c, lambda t, h, z: V(-t, y + h, z)); onda(m, -Y + .16, Y - .16, .2, H - .1, 8, .045, c, lambda t, h, z: V(-X + .006 - h, -t, z))
     else:
-        lisa(m, [(a, -y, .15), (b, -y, .15), (b, -y, H - .06), (a, -y, H - .06)], 'cargaV', a, b, paso); lisa(m, [(b, y, .15), (a, y, .15), (a, y, H - .06), (b, y, H - .06)], 'cargaV', a, b, paso); lisa(m, [(-X + .004, Y - .16, .2), (-X + .004, -Y + .16, .2), (-X + .004, -Y + .16, H - .1), (-X + .004, Y - .16, H - .1)], 'cargaV', -1.06, 1.06, .265)
+        lisa(m, [(a, -y, .15), (b, -y, .15), (b, -y, H - .06), (a, -y, H - .06)], 'cargaV', a, b, paso); lisa(m, [(b, y, .15), (a, y, .15), (a, y, H - .06), (b, y, H - .06)], 'cargaV', a, b, paso); lisa(m, [(-X + .004, Y - .16, .2), (-X + .004, -Y + .16, .2), (-X + .004, -Y + .16, H - .1), (-X + .004, Y - .16, H - .1)], 'cargaV', -1.06, 1.06, -.265)
     lisa(m, [(-X + .05, -Y + .05, H - .01), (X - .05, -Y + .05, H - .01), (X - .05, Y - .05, H - .01), (-X + .05, Y - .05, H - .01)], c if reefer else 'cargaT', a, b, (b - a) / k)
     # esqueleto: largueros, cabezales, postes y esquineros con sus encastres
     r = .006 if m.fino else 0
@@ -52,7 +52,7 @@ def puertas(m, X, Y):   # dos hojas con chapa estampada, burlete, cuatro barras 
             for z in (.32, .82, 1.32, 1.82, 2.28): m.caja(X - .03, s * (Y - .20), z - .06, X + .008, s * (Y - .10), z + .06, 'carga', r=0)   # bisagras
         else: cara(m, [(x, a, z0), (x, b, z0), (x, b, z1), (x, a, z1)], 'carga2')
         for y, dz, f in ((s * .33, .98, 1), (s * .84, 1.10, -1)):   # barras de cierre
-            m.cilen((x + .034, y, .06), (x + .034, y, H - .05), .017, 'galva', 6 if m.fino else 4, 0)
+            m.cilen((x + .034, y, .06), (x + .034, y, H - .05), .017, 'barra', 6 if m.fino else 4, 0)
             if m.fino:
                 for z in (.09, H - .085): m.caja(x + .005, y - .05, z - .035, x + .055, y + .05, z + .035, 'galva', r=0)
                 for z in (.52, 1.35, 2.05): m.caja(x, y - .045, z - .025, x + .05, y + .045, z + .025, 'carga', r=0)
@@ -65,7 +65,7 @@ def frio(m, X, Y):   # equipo de frío: marco hundido, tapas de arriba, ventilad
     with m.en(x + .012, -.42, 1.23, ry=pi / 2): m.torno([(.335, 0), (.335, .03), (.30, .034), (.29, .006)], 'equipo', (24, 14)[m.q]); m.torno([(.29, .004), (0, .004)], 'hueco', (18, 12)[m.q])
     if m.fino:   # aspas y reja
         for k in range(5):
-            with m.en(x + .018, -.42, 1.23, ry=pi / 2, rz=k * 2 * pi / 5): m.placa([(.05, -.04), (.27, -.10), (.28, .03), (.06, .05)], 0, .004, 'galva', r=0)
+            with m.en(x + .018, -.42, 1.23, ry=pi / 2), m.en(rz=k * 2 * pi / 5): m.placa([(.05, -.04), (.27, -.10), (.28, .03), (.06, .05)], 0, .004, 'galva', r=0)
         with m.en(x + .04, -.42, 1.23, ry=pi / 2): [m.barrido([(r * cos(t), r * sen(t), 0) for t in np.arange(16) * pi / 8], rr(.008, .008, 0), 'galva', cerrado=True) for r in (.10, .19, .28)]
     m.caja(x, .14, .98, x + .05, .60, 1.52, 'blanco', r=q * 1.5); m.caja(x + .05, .20, 1.30, x + .054, .46, 1.46, 'brillo', r=0); m.caja(x, .66, 1.0, x + .045, b - .06, 1.5, 'equipo', r=q * 1.5)
     m.cilen((x + .10, -.35, .24), (x + .10, -.35, .58), .115, 'negro', 12, .02); m.cilen((x + .09, .20, .26), (x + .09, .72, .26), .075, 'galva', 10, .01)
