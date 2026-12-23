@@ -163,3 +163,165 @@ def _(m):   # disco fino, apenas abombado, con su aro de luz. El techo está en 
     pf = [(0, ab(0)), (ra - an, ab(ra)), (ra - an, ab(ra) + .0006), (ra + an, ab(ra) + .0006), (ra + an, ab(ra)), (R * .80, ab(R * .80)), (R * .93, -.0205), (R * .985, -.0155), (R, -.0100), (R - .0012, -.0055), (R * .90, -.0045), (R * .90, 0)] if m.medio else [(0, -h), (R * .85, -.024), (R, -.010), (R, 0)]
     m.torno(pf, 'plast', 56 if m.fino else 32, ang=30); m.torno([(ra - an, ab(ra) + .0003), (ra + an, ab(ra) + .0003)] if m.medio else [(R * .40, -h - .0005), (R * .74, -.0268)], 'estado', 56 if m.fino else 32 if m.medio else 14)
     if m.fino: m.torno([(.0018, ab(0) - .0002), (0, ab(0) - .0002)], 'hueco', 8, cx=.078, cy=0); m.torno([(R - .0010, -.0080), (R - .0010, -.0072)], 'junta', 56)
+
+# ---------- las que faltaban ----------
+@eq('cam-ptz')
+def _(m):   # el cuerpo del domo motorizado: campana, falda contra el sol y la ranura donde gira la bola
+    m.torno([(0, .0010), (.0530, .0010), (.0548, -.0010), (.0560, -.0060), (.0600, -.0130), (.0820, -.0270), (.0935, -.0375), (.1015, -.0440), (.1045, -.0490), (.1045, -.0745), (.1030, -.0760), (.0985, -.0760), (.0980, -.0960), (.0965, -.1010), (.0915, -.1030), (.0850, -.1030)][::-1] if m.fino else [(.085, -.103), (.098, -.098), (.098, -.076), (.1045, -.076), (.1045, -.049), (.082, -.027), (.056, -.008), (.053, .001), (0, .001)] if m.medio else [(.085, -.103), (.098, -.098), (.1045, -.05), (.054, 0)], 'plast', 48, ang=30)
+    if m.medio: m.torno([(.0850, -.1030), (.0835, -.0900), (0, -.0880)], 'hueco', 36)
+    if m.fino: m.torno([(.0564, -.0072), (.0564, -.0082)], 'junta', 40)
+    if m.medio:
+        with m.en(.0977, 0, -.0885, ry=pi / 2): led(m, 0, 0, 0)
+    else: m.torno([(.1000, -.105), (.1000, -.078)], 'estado', 12)
+@eq('cam-ptz-ojo')
+def _(m):   # la bola que gira y sube: frente negro con el lente grande y dos racimos de infrarrojos. Origen en su centro
+    r = .0800; f = .0560; k = math.sqrt(r * r - f * f)
+    if not m.medio:
+        bola(m, r, 'plast', 60, 180, lados=10, n=5)
+        with eje_x(m): m.torno([(k, f + .004), (0, f + .008)], 'cristal', 10)
+        return
+    with eje_x(m):
+        t = np.linspace(math.radians(165), math.asin(k / r) + .05, m.n(14, 6)); m.torno([(r * sen(a), r * cos(a)) for a in t] + [(k, f + .0008), (k - .0035, f - .0016)], 'plast', 48, ang=34); m.torno([(k - .0035, f - .0016), (0, f - .0016)], 'cristal', 40); lente(m, f - .0016, .0205)
+        if m.fino:
+            for s in (-1, 1):
+                for a, R in [(d, .0425) for d in (-34, -17, 0, 17, 34)] + [(d, .0335) for d in (-24, 0, 24)]: b = math.radians(a) + (0 if s > 0 else pi) + pi / 2; _ir(m, R * cos(b), R * sen(b), f - .0018)
+def _ir(m, x, y, z, r=.0040):
+    with m.en(x, y, z): m.torno([(r, 0), (r * .9, r * .32), (r * .5, r * .64), (0, r * .74)], 'ir', 10, ang=60)
+@eq('cam-ojo')
+def _(m):   # ojo de pez: disco chato con la cúpula de vidrio al medio. Origen contra el techo
+    R = .0730; h = .0335
+    m.torno([(.0360, -h - .0005), (.0480, -h), (.0600, -.0300), (.0690, -.0225), (.0726, -.0130), (R, -.0060), (.0722, -.0014), (.0690, 0)] if m.fino else [(.036, -h), (.06, -.030), (.0726, -.013), (.0722, 0)] if m.medio else [(.03, -h), (.0726, -.014), (.0722, 0)], 'plast', 48, ang=34); m.torno([(0, -h + .0008), (.0360, -h + .0008), (.0360, -h - .0005)], 'cristal', 40, ang=30)
+    if m.medio:
+        with m.en(0, 0, -h + .001, rx=pi): m.torno([(.0245, 0), (.0245, .0035), (.0225, .0055), (.0205, .0045)], 'aroL', 32, ang=30); t = np.linspace(math.radians(88), 0, m.n(9, 4)); m.torno([(.0205 * sen(a), .0045 + .0135 * cos(a)) for a in t], 'lenteC', 32, ang=70); led(m, .0300, 0, 0)
+        if m.fino: [_agujero(m, .0560 * cos(a), .0560 * sen(a), -.0312) for a in (2.0, 2.12)]
+    else: m.torno([(.0380, -h - .001), (.0600, -.0315)], 'estado', 12)
+def _agujero(m, x, y, z): m.torno([(0, z), (.0011, z)], 'hueco', 8, cx=x, cy=y)
+@eq('cam-multi')
+def _(m):   # panorámica: un aro de donde asoman cuatro ojos (cam-multi-ojo), cada uno mirando a su sector
+    m.torno([(.0500, -.0300), (.0540, -.0430), (.0660, -.0475), (.0900, -.0465), (.1010, -.0390), (.1035, -.0270), (.1010, -.0130), (.0900, -.0035), (.0700, -.0008), (.0540, 0)] if m.fino else [(.05, -.03), (.066, -.0475), (.1, -.040), (.1035, -.026), (.09, -.0035), (.054, 0)] if m.medio else [(.05, -.045), (.1, -.042), (.1, -.004), (.05, 0)], 'plast', 52, ang=40)
+    m.torno([(0, -.0290), (.0500, -.0300)], 'plastN', 32); m.torno([(.0320, -.0300), (.0300, -.0380), (0, -.0390)], 'plast', 28) if m.medio else None
+    if m.medio:
+        with m.en(-.1030, 0, -.0255, ry=-pi / 2): led(m, 0, 0, 0)
+        with m.en(.1030, 0, -.0255, ry=pi / 2): led(m, 0, 0, 0)
+    else: m.torno([(.1050, -.034), (.1050, -.010)], 'estado', 12)
+@eq('cam-multi-ojo')
+def _(m):   # origen en el centro de la bolita
+    if not m.medio: return m.caja(-.018, -.020, -.020, .026, .020, .020, 'cristal', r=0)
+    bola(m, .0250, 'plastN', lados=24, n=10)
+    with eje_x(m): m.torno([(.0165, .0170), (.0165, .0262), (.0150, .0272)], 'plastN', 24); lente(m, .0262, .0098)
+@eq('cam-cubo')
+def _(m):   # cubo de interior: canto bien redondo, frente negro con el lente, el sensor de movimiento y su luz. Origen en la rótula, atrás
+    x0, x1 = .0160, .0560; w = .0330
+    with eje_x(m):
+        if m.medio: bola(m, .0105, 'plast', lados=18, n=8); m.torno([(.0070, .008), (.0070, x0 + .001)], 'plast', 14)
+    P = rr(2 * w, 2 * w, .0135, m.n(6, 2)) if m.medio else rr(2 * w, 2 * w, 0)
+    with m.en(0, 0, 0, rx=pi / 2, rz=pi / 2): m.placa(P, x0, x1, 'plast', r=.0050 if m.fino else 0, n=2)
+    F = rr(2 * w - .0070, 2 * w - .0070, .0110, m.n(6, 2)) if m.medio else rr(2 * w - .012, 2 * w - .012, 0)
+    with m.en(0, 0, 0, rx=pi / 2, rz=pi / 2): m.placa(F, x1 - .001, x1 + .0009, 'cristal', r=0)
+    if not m.medio: return m.caja(x1, -.02, -.024, x1 + .003, .02, -.012, 'estado', r=0)
+    with eje_x(m, x1 + .0009, 0, .0060): lente(m, 0, .0088)
+    with eje_x(m, x1 + .0009, 0, 0): led(m, .0215, .0165, 0); m.torno([(.0052, 0), (.0046, .0018), (.0026, .0032), (0, .0036)], 'lenteP', 16, ang=60, cx=.0195, cy=0) if m.fino else None
+@eq('sop-pie')
+def _(m):   # el pie del cubo: base redonda con sus tornillos, caño curvo y la copa de la rótula. La base queda atrás, en x = −.064
+    x = -.0640
+    with eje_x(m, x): m.torno([(.0360, 0), (.0362, .0030), (.0335, .0066), (.0120, .0092), (.0068, .0120)] if m.fino else [(.036, 0), (.034, .006), (.0068, .011)], 'plast', 32, ang=34)
+    with eje_x(m): m.torno([(.0060, x + .010), (.0060, -.0190), (.0110, -.0130), (.0126, -.0060), (.0112, -.0010)] if m.medio else [(.006, x + .010), (.006, -.004)], 'plast', 18, ang=40)
+    if m.fino:
+        for a in (.5, 2.6, 4.7):
+            with m.en(x + .0072, .0245 * cos(a), .0245 * sen(a), ry=pi / 2): tornillo(m, 0, 0, 0, .0028)
+        m.cilen((-.0075, .0105, 0), (-.0075, .0185, 0), .0045, 'plast', 12, .001); m.tubo(curva([(.0165, .012, -.018), (.002, .014, -.030), (-.030, .014, -.036), (-.0560, .012, -.040), (-.0655, .012, -.0405)], 14), .0021, 'plast', 7)
+
+# ---------- Wi-Fi de exterior ----------
+@eq('ap-exterior')
+def _(m):   # cuerpo sellado con disipador atrás, dos antenas arriba, conectores y prensacable abajo. Origen en su espalda
+    x0, x1, w, h = .0100, .0480, .0520, .0980; P = rr(2 * w, 2 * h, .0160, m.n(6, 2)) if m.medio else rr(2 * w, 2 * h, 0)
+    with m.en(0, 0, 0, rx=pi / 2, rz=pi / 2): m.placa(P, x0, x1, 'plast', r=.0055 if m.fino else 0, n=2)
+    m.caja(0, -.030, -.055, x0 + .002, .030, .055, 'plastG', r=.002 if m.fino else 0)
+    if m.fino: [m.caja(.0030, y - .0010, -.085, x0 + .001, y + .0010, .085, 'plastG', r=0) for y in (-.045, -.040, -.035, .035, .040, .045)]; m.caja(x1 - .0006, -.030, -.0885, x1 + .0002, .030, -.0880, 'junta', r=0)
+    for y in (-.0300, .0300):
+        if m.medio: m.cil(.0290, y, h - .002, h + .0100, .0075, 'aroL', 12); m.torno([(.0060, h + .010), (.0082, h + .016), (.0084, h + .060), (.0074, h + .150), (.0060, h + .1535), (0, h + .1545)] if m.fino else [(.007, h + .010), (.0084, h + .02), (.007, h + .152), (0, h + .154)], 'plast', 16, ang=40, cx=.0290, cy=y)
+        else: m.caja(.022, y - .008, h, .036, y + .008, h + .154, 'plast', r=0)
+    if m.medio:
+        with m.en(x1 - .0002, 0, -.0700, ry=pi / 2): led(m, 0, 0, 0, .0023)
+        if m.fino: prensa(m, .0290, -.016, -h + .001); prensa(m, .0290, .018, -h + .001); m.tubo(curva([(.0290, -.016, -h - .0140), (.0290, -.016, -h - .034), (.0180, -.010, -h - .052), (.0030, -.004, -h - .060), (-.0060, 0, -h - .064)], 14), .0034, 'cable', 8)
+    else: m.caja(x1 - .001, -w - .001, -.075, x1 + .0015, w + .001, -.045, 'estado', r=0)
+@eq('ap-enlace')
+def _(m):   # enlace punto a punto: plato, bocina al foco y la radio atrás. Origen en la rótula del soporte
+    R = .1650; v = .0520; f = lambda r: v + .0520 * (r / R) ** 2; n = m.n(9, 3)
+    with eje_x(m):
+        at = 0 if m.medio else .012; rs = np.linspace(0, R, max(n, 4)); m.torno([(r, f(r) - at) for r in rs[::-1]], 'plast', 56 if m.fino else 28 if m.medio else 14, ang=60)   # adentro
+        m.torno([(r, f(r) - .0024 - at) for r in rs] + ([(R + .0030, f(R) - .0030), (R + .0042, f(R)), (R + .0030, f(R) + .0024), (R, f(R))] if m.medio else [(R, f(R) - at)]), 'plast', 56 if m.fino else 28 if m.medio else 14, ang=50)
+        if not m.medio: m.torno([(R + .004, f(R) - .020), (R + .004, f(R) - .006), (R - .014, f(R) - .008)], 'estado', 14); m.torno([(.012, v), (.012, v + .075), (0, v + .08)], 'plastN', 6); return
+        m.torno([(.0150, v), (.0150, v + .0060), (.0100, v + .0100), (.0095, v + .0640), (.0230, v + .0700), (.0245, v + .0800), (.0200, v + .0850), (0, v + .0860)] if m.fino else [(.012, v), (.01, v + .064), (.024, v + .072), (.022, v + .085), (0, v + .086)], 'plastN', 24, ang=34)
+        bola(m, .0185, 'plastG', lados=18, n=8)
+    m.caja(.0130, -.0420, -.0480, .0490, .0420, .0480, 'plast', r=.006, n=2); m.caja(.0060, -.018, -.018, .016, .018, .018, 'plastG', r=.002)
+    with m.en(.0310, .0418, -.0300, rx=-pi / 2): led(m, 0, 0, 0)
+    with m.en(.0310, -.0418, -.0300, rx=pi / 2): led(m, 0, 0, 0)
+    if m.fino:
+        prensa(m, .0310, 0, -.0470); m.tubo(curva([(.0310, 0, -.0620), (.0300, 0, -.0820), (.0050, .004, -.0990), (-.0300, .006, -.0960), (-.0560, .006, -.0880)], 16), .0034, 'cable', 8)
+        for a in np.arange(4) * pi / 2 + pi / 4: m.cilen((.0480, .032 * cos(a), .032 * sen(a)), (f(.032) - .002, .032 * cos(a), .032 * sen(a)), .0040, 'acero', 8, 0)
+
+# ---------- sensores (origen en el medio de la espalda; el de humo, contra el techo) ----------
+def losa(m, w, h, e, r, zona, x=0, cb=.003, z=0):   # cuerpo chato de esquinas redondas contra la pared
+    with m.en(x, 0, z, rx=pi / 2, rz=pi / 2): m.placa(rr(w, h, r, m.n(6, 2)) if m.medio else rr(w, h, 0), 0, e, zona, r=cb if m.fino else 0, n=2)
+def luz(m, x, y, z, w=.02, h=.008, r=.0019):   # el led de estado mirando adelante; de lejos, una franja
+    if m.medio:
+        with m.en(x, y, z, ry=pi / 2): led(m, 0, 0, 0, r)
+    else: m.caja(x - .001, y - w, z - h, x + .002, y + w, z + h, 'estado', r=0)
+@eq('sen-mov')
+def _(m):   # movimiento: el lente blanco curvo, partido en gajos
+    losa(m, .0580, .1080, .0290, .0110, 'plast', cb=.005); N, F = (10, 3) if m.fino else (6, 1) if m.medio else (3, 1); R = .0300; zb, za = -.0400, .0170; cx = .0140
+    for j in range(F):
+        z0, z1 = zb + (za - zb) * j / F, zb + (za - zb) * (j + 1) / F; g = .0005 if m.fino else 0
+        for i in range(N):
+            a, b = [math.radians(-56 + 112 * k / N) for k in (i, i + 1)]; d = (b - a) * .035 if m.fino else 0; P = [(cx + R * cos(t), R * .78 * sen(t)) for t in (a + d, b - d)]; ab = lambda z: .0035 * (1 - ((z - (zb + za) / 2) / ((za - zb) / 2)) ** 2); q = [(P[0][0] + ab(z0), P[0][1], z0 + g), (P[1][0] + ab(z0), P[1][1], z0 + g), (P[1][0] + ab(z1), P[1][1], z1 - g), (P[0][0] + ab(z1), P[0][1], z1 - g)]; n = uni(np.cross(V(*q[1]) - V(*q[0]), V(*q[3]) - V(*q[0]))); m.pon(np.array(q), np.tile(n, (4, 1)), np.zeros((4, 2)), [(0, 1, 2, 3)], 'lenteP')
+    if m.fino: m.caja(.0270, -.0205, zb - .0010, cx + R * .60, .0205, za + .0010, 'aroP', r=.001)
+    luz(m, .0290, 0, .0350, .022, .010)
+@eq('sen-humo')
+def _(m):   # humo: base, cámara con ranuras alrededor y tapa; cuelga del techo
+    R = .0510; m.torno([(.0440, -.0130), (R - .0010, -.0115), (R, -.0085), (R, -.0020), (R - .0015, 0)] if m.medio else [(.044, -.014), (R, -.012), (R, 0)], 'plast', 48, ang=34)
+    if not m.medio: m.torno([(0, -.045), (.030, -.045), (.043, -.030), (.044, -.013)], 'plast', 12, ang=40); return m.torno([(.0455, -.030), (.0465, -.016)], 'estado', 12)
+    m.torno([(.0372, -.0330), (.0372, -.0120)], 'hueco', 36); m.torno([(0, -.0455), (.0180, -.0450), (.0290, -.0425), (.0380, -.0365), (.0405, -.0325), (.0395, -.0310), (.0290, -.0310)] if m.fino else [(0, -.0455), (.029, -.0425), (.0405, -.0325), (.029, -.031)], 'plast', 44, ang=40)
+    k = 22 if m.fino else 11
+    for i in range(k):
+        with m.en(0, 0, 0, rz=2 * pi * i / k): m.caja(.0300, -.0011 * (22 / k), -.0318, .0412, .0011 * (22 / k), -.0122, 'plast', r=0)
+    with m.en(.0330, .0040, -.0408, ry=pi - .75): led(m, 0, 0, 0, .0019)
+    if m.fino: m.torno([(0, -.0458), (.0060, -.0458), (.0066, -.0450)], 'plastG', 18, cx=0, cy=0); m.torno([(R + .0002, -.0052), (R + .0002, -.0044)], 'junta', 48)
+def digito(m, x, y, z, h, c):   # un número de siete rayas en la pantallita
+    w = h * .5; e = h * .11; S = dict(a=(0, h, 1), b=(w / 2, h * .75, 0), c=(w / 2, h * .25, 0), d=(0, 0, 1), e=(-w / 2, h * .25, 0), f=(-w / 2, h * .75, 0), g=(0, h * .5, 1))
+    for k in {'0': 'abcdef', '1': 'bc', '2': 'abged', '3': 'abgcd', '4': 'fgbc', '5': 'afgcd', '6': 'afgedc', '7': 'abc', '8': 'abcdefg', '9': 'abfgcd'}[c]:
+        u, v, hor = S[k]; a, b = (w * .40, e / 2) if hor else (e / 2, h * .21); m.caja(x, y + u - a, z + v - b, x + .0003, y + u + a, z + v + b, 'negro', r=0)
+@eq('sen-temp')
+def _(m):   # temperatura y humedad: cuerpo cuadrado con pantallita
+    losa(m, .0760, .0760, .0210, .0120, 'plast', cb=.004); x = .0210
+    if m.medio: losa(m, .0560, .0400, .0008, .0040, 'cristal', x=x - .0002, cb=0, z=.0070); losa(m, .0510, .0350, .0006, .0025, 'lcdT', x=x + .0004, cb=0, z=.0070)
+    else: m.caja(x - .001, -.028, -.013, x + .001, .028, .027, 'lcdT', r=0)
+    if m.fino:
+        X = x + .0011
+        for i, c in enumerate('23'): digito(m, X, -.0130 + i * .0125, .0060, .0145, c)
+        m.caja(X, .0045, .0055, X + .0003, .0061, .0071, 'negro', r=0); digito(m, X, .0130, .0060, .0145, '4'); digito(m, X, .0100, -.0070, .0075, '5'); digito(m, X, .0165, -.0070, .0075, '8'); [m.caja(x - .0002, y - .009, -.0300, x + .0002, y + .009, -.0292, 'junta', r=0) for y in (-.013, .013)]
+    luz(m, x, 0, -.0230, .024, .008)
+@eq('sen-puerta')
+def _(m):   # apertura: el sensor y, al lado, su imán
+    for y, w, h, e in ((.0080, .0210, .0760, .0140), (-.0140, .0125, .0560, .0125)):
+        with m.en(0, y, 0): losa(m, w, h, e, .0040, 'plast', cb=.003)
+    luz(m, .0140, .0080, .0260, .010, .010, .0016)
+    if m.fino: m.caja(.0138, .0030, -.0300, .0142, .0130, -.0296, 'junta', r=0)
+@eq('sen-sirena')
+def _(m):   # sirena de exterior: rejilla del parlante arriba y el estrobo abajo
+    losa(m, .1250, .1900, .0520, .0180, 'rojo', cb=.008); x = .0520
+    if m.fino: [m.caja(x - .0010, -.030, z - .0018, x + .0004, .030, z + .0018, 'hueco', r=0) for z in np.arange(6) * .0085 + .0270]
+    elif m.medio: m.caja(x - .001, -.030, .025, x + .0005, .030, .072, 'hueco', r=0)
+    with eje_x(m, x, 0, -.0370): m.torno([(.0400, -.002), (.0400, .0050), (.0375, .0070), (.0350, .0065)] if m.medio else [(.04, 0), (.036, .006)], 'plastN', 32, ang=34); m.torno([(.0350, .0060), (.0330, .0130), (.0250, .0200), (.0130, .0238), (0, .0248)] if m.medio else [(.036, .006), (.025, .02), (0, .024)], 'estrobo' if m.medio else 'estado', 30, ang=60)
+    if m.medio: luz(m, x, 0, .0125)
+    if m.fino:
+        for a in (20, 110, 200, 290):
+            with m.en(x - .0012, .0520 * (1 if a in (20, 290) else -1), .0830 * (1 if a < 180 else -1), ry=pi / 2): tornillo(m, 0, 0, 0, .0030)
+@eq('sen-acceso')
+def _(m):   # lector de proximidad: angosto, negro, con su barra de luz y las ondas donde se apoya la tarjeta
+    losa(m, .0480, .1240, .0190, .0100, 'plastN', cb=.005); x = .0190
+    if m.medio: losa(m, .0400, .1130, .0008, .0070, 'cristal', x=x - .0003, cb=0); m.caja(x + .0002, -.0105, .0405, x + .0012, .0105, .0432 if m.fino else .0450, 'estado', r=.0004 if m.fino else 0)
+    else: m.caja(x - .001, -.022, .030, x + .002, .022, .052, 'estado', r=0)
+    if m.fino:
+        for R in (.0065, .0110, .0155): t = np.radians(np.linspace(-42, 42, 9)); m.barrido([(x + .0006, R * sen(a), -.0230 + R * cos(a)) for a in t], rr(.0014, .0005, 0), 'blanco', arriba=(1, 0, 0), ang=60)
+        m.cilen((x + .0002, 0, -.0230), (x + .0010, 0, -.0230), .0022, 'blanco', 12, 0)

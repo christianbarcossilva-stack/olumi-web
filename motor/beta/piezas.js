@@ -189,11 +189,11 @@ function equipo(dibujo) { return (p, ctx) => { p = sobreTapa(p, ctx); const g = 
   // cambió el estado (se cayó, volvió): se pinta de otro color sin rearmar la pieza
   if (L) g.userData.ponEstado = e => { const c = COL.estado[e] || COL.estado.off, v = e !== 'off', k = g.userData.campoM; g.userData.estado = e; for (const q of L) { q[1].a = c; q[1].luces = v; } if (ctx.afuera) ctx.afuera.pintar(cuerpo, c, v); aro.material.color.set(c); aro.material.opacity = mont === 'poste' ? 0.85 : 0.6; if (k) pintaCampo(k, c, !v); ctx.dirty && ctx.dirty(); };
   g.userData.estado = est; g.userData.aro = aro; g.userData.cuerpo = cuerpo; return g; }; }
-// el lugar de un modelo del taller en un equipo: ahí el frente es +x; acá, +z. sube: cuánto apunta para abajo (grados); k: cuántas veces más grande que de verdad
-const sitio = (x, y, z, baja = 0, k = 1) => new THREE.Matrix4().makeTranslation(x, y, z).multiply(new THREE.Matrix4().makeRotationX(baja * Math.PI / 180)).multiply(new THREE.Matrix4().makeRotationY(-Math.PI / 2)).scale(new THREE.Vector3(k, k, k));
+// el lugar de un modelo del taller en un equipo: ahí el frente es +x; acá, +z. baja: cuánto apunta para abajo (grados); k: cuántas veces más grande que de verdad; gira: hacia qué costado (radianes)
+const sitio = (x, y, z, baja = 0, k = 1, gira = 0) => new THREE.Matrix4().makeTranslation(x, y, z).multiply(new THREE.Matrix4().makeRotationY(gira)).multiply(new THREE.Matrix4().makeRotationX(baja * Math.PI / 180)).multiply(new THREE.Matrix4().makeRotationY(-Math.PI / 2)).scale(new THREE.Vector3(k, k, k));
 const blanco = () => mat('#f2f4f5', { roughness: 0.45 }), negro = () => mat('#1d2125', { roughness: 0.4, metalness: 0.3 }), led = c => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 1.4 });
 const burbuja = () => mat('#12161a', { roughness: 0.06, metalness: 0.65 }), gris = () => mat('#c3c8cc', { roughness: 0.5, metalness: 0.25 });
-const ESF = new THREE.SphereGeometry(0.5, 22, 14), MEDIA = new THREE.SphereGeometry(0.5, 22, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), CIL24 = new THREE.CylinderGeometry(0.5, 0.5, 1, 24);
+const CIL24 = new THREE.CylinderGeometry(0.5, 0.5, 1, 24);
 function malla(g, geo, m, x, y, z, sx, sy, sz, s = true) { const k = new THREE.Mesh(geo, m); k.position.set(x, y, z); k.scale.set(sx, sy ?? sx, sz ?? sx); g.add(s ? sombra(k) : k); return k; }
 const alFrente = k => { k.rotation.x = Math.PI / 2; return k; };   // un cilindro parado pasa a apuntar hacia adelante (+Z)
 // soporte de un equipo: en pared, placa y brazo hacia adelante; en el techo, caño que baja de una roseta; en columna, brazo corto
@@ -203,56 +203,27 @@ function soporte(g, mont, largo, y = 0) { const b = blanco();
   else if (largo > 0.04) alFrente(malla(g, CIL, b, 0, y, largo / 2, 0.055, largo, 0.055)); }
 // cámaras: bullet (cuerpo con visera, apunta), domo (burbuja oscura), PTZ (domo grande que gira) y ojo de pez (disco chato de techo)
 export const CAMARAS = [['bullet', 'Bullet'], ['domo', 'Domo'], ['torreta', 'Torreta (ojo de bola)'], ['ptz', 'PTZ (gira y acerca)'], ['ojo', 'Ojo de pez (360°)'], ['multisensor', 'Panorámica multisensor (180°)'], ['lpr', 'Lectura de matrículas (LPR)'], ['termica', 'Térmica'], ['cubo', 'Cubo de interior']];
-// bullet: también la de matrículas (más larga, con panel de luz infrarroja) y la térmica (frente oscuro y cuerpo gris)
-function camBullet(g, p, ec, mont, c = 'bullet') { const b = c === 'termica' ? mat('#8e969d', { roughness: 0.5, metalness: 0.3 }) : blanco(), k = new THREE.Group(), z0 = mont === 'techo' ? 0 : 0.26, L = c === 'lpr' ? 1.45 : 1; soporte(g, mont, z0); g.add(k);
-  k.position.set(0, mont === 'techo' ? -0.02 : 0, z0); k.rotation.x = (p.inclina ?? (c === 'lpr' ? 8 : 14)) * Math.PI / 180;
-  malla(k, ESF, b, 0, 0, 0, 0.11);                                                     // rótula
-  alFrente(malla(k, CIL24, b, 0, 0, 0.3 * L, 0.24, 0.56 * L, 0.24));                   // cuerpo
-  caja(k, -0.14, 0.1, 0, 0.14, 0.135, 0.68 * L, b);                                    // visera
-  alFrente(malla(k, CIL24, negro(), 0, 0, 0.59 * L, 0.225, 0.03, 0.225));              // frente oscuro
-  malla(k, ESF, c === 'termica' ? negro() : burbuja(), 0, 0, 0.6 * L, c === 'termica' ? 0.16 : 0.13, c === 'termica' ? 0.16 : 0.13, 0.05);   // lente (la térmica, grande y oscuro)
-  if (c === 'lpr') caja(k, -0.1, -0.185, 0.18, 0.1, -0.12, 0.62, mat('#3b1414', { roughness: 0.4, emissive: '#4a0d0d', emissiveIntensity: 0.4 }), false);   // panel de luz infrarroja
-  malla(k, BOLA, led(ec), 0.07, -0.065, 0.61 * L, 0.034, 0.034, 0.034, false); }      // luz de estado
-// torreta (ojo de bola): base redonda y la bola con el lente, sin burbuja
-function camTorreta(g, p, ec, mont) { const b = blanco(); let cz = 0, cy = 0; if (mont === 'pared') { cz = 0.36; cy = 0.18; caja(g, -0.12, -0.04, -0.03, 0.12, 0.3, 0, b); alFrente(malla(g, CIL, b, 0, cy, cz / 2, 0.06, cz, 0.06)); } else if (mont !== 'techo') { cz = 0.4; cy = 0.18; alFrente(malla(g, CIL, b, 0, cy, cz / 2, 0.055, cz, 0.055)); }
-  const y0 = mont === 'techo' ? 0 : cy - 0.06; malla(g, CIL24, b, 0, y0 - 0.03, cz, 0.42, 0.06, 0.42); const k = new THREE.Group(); k.position.set(0, y0 - 0.14, cz); k.rotation.x = (p.inclina ?? 30) * Math.PI / 180; g.add(k);
-  malla(k, ESF, b, 0, 0, 0, 0.15); alFrente(malla(k, CIL24, negro(), 0, 0, 0.13, 0.13, 0.04, 0.13)); malla(k, ESF, burbuja(), 0, 0, 0.15, 0.07, 0.07, 0.03); malla(g, CIL24, led(ec), 0, y0 - 0.062, cz, 0.43, 0.012, 0.43, false); }
-// panorámica multisensor: cuerpo ancho y curvo con cuatro lentes en abanico
-function camMulti(g, p, ec, mont) { const b = blanco(), z0 = mont === 'techo' ? 0 : 0.3; soporte(g, mont, z0); const k = new THREE.Group(); k.position.set(0, mont === 'techo' ? -0.12 : -0.05, z0); k.rotation.x = (p.inclina ?? 18) * Math.PI / 180; g.add(k);
-  malla(k, CIL24, b, 0, 0, 0.12, 0.62, 0.2, 0.36); for (let i = 0; i < 4; i++) { const a = (-0.66 + i * 0.44), x = Math.sin(a) * 0.28, z = 0.12 + Math.cos(a) * 0.17; const l = malla(k, CIL24, negro(), x, -0.01, z, 0.1, 0.04, 0.1); l.rotation.set(Math.PI / 2, 0, -a); malla(k, ESF, burbuja(), x * 1.06, -0.01, z + 0.02, 0.045, 0.045, 0.03); }
-  malla(k, BOLA, led(ec), 0, 0.08, 0.3, 0.03, 0.03, 0.03, false); }
-// cubo de interior: chiquito, para un escritorio o un estante
-function camCubo(g, p, ec, mont) { const b = blanco(); if (mont === 'pared') caja(g, -0.06, -0.06, -0.02, 0.06, 0.06, 0, b); const y = mont === 'techo' ? -0.2 : 0; caja(g, -0.09, y - 0.09, 0.02, 0.09, y + 0.09, 0.2, b); alFrente(malla(g, CIL24, negro(), 0, y + 0.01, 0.2, 0.1, 0.012, 0.1)); malla(g, ESF, burbuja(), 0, y + 0.01, 0.205, 0.04, 0.04, 0.02); malla(g, BOLA, led(ec), 0.05, y - 0.05, 0.205, 0.02, 0.02, 0.02, false); }
-// los modelos del taller (servidor/taller3d/afuera/piezas/camaras.py): el cuerpo, que se inclina, y su soporte según el montaje. Van 2,5 veces más grandes que de verdad; de cerca vision.js las deja en su medida
-const EQ_K = 2.5; function camaraDe(p, mont) { const c = p.clase || 'bullet', techo = mont === 'techo'; if (c === 'bullet' || c === 'lpr' || c === 'termica') { const z = techo ? 0 : 0.26; return [['cam-' + c, {}, sitio(0, 0, z, p.inclina ?? (c === 'lpr' ? 8 : 14), EQ_K)], ['sop-' + mont, {}, sitio(0, 0, z, 0, EQ_K)]]; }
+// los modelos del taller (servidor/taller3d/afuera/piezas/camaras.py): el cuerpo, que se inclina, y su soporte según el montaje. Van 2,5 veces más grandes que de verdad; de cerca vision.js los deja en su medida
+const EQ_K = 2.5; function camaraDe(p, mont) { const c = p.clase || 'bullet', techo = mont === 'techo', K = EQ_K, en = (n, y, z, baja = 0, gira = 0, x = 0) => [n, {}, sitio(x, y, z, baja, K, gira)];
+  // las que apuntan, en su rótula: bullet, matrículas, térmica y cubo (que contra una pared o un techo lleva su pie)
+  if (c === 'bullet' || c === 'lpr' || c === 'termica') { const z = techo ? 0 : 0.26; return [en('cam-' + c, 0, z, p.inclina ?? (c === 'lpr' ? 8 : 14)), en('sop-' + mont, 0, z)]; }
+  if (c === 'cubo') { const i = p.inclina ?? 10; return techo ? [en('cam-cubo', -0.16, 0, i), en('sop-pie', -0.16, 0, 90)] : mont === 'pared' ? [en('cam-cubo', 0, 0.16, i), en('sop-pie', 0, 0.16)] : [en('cam-cubo', 0, 0.26, i), en('sop-poste', 0, 0.26)]; }
+  // ojo de pez: contra el techo mira para abajo; en una pared o un poste, para adelante
+  if (c === 'ojo') return techo ? [en('cam-ojo', 0, 0)] : mont === 'pared' ? [en('cam-ojo', 0, 0, -90)] : [en('cam-ojo', 0, 0.155, -90), en('sop-disco', 0, 0.155)];
   // las que cuelgan: pegadas al techo o de un cuello que sale de la pared o del poste
-  const z = techo ? 0 : mont === 'pared' ? 0.36 : 0.42, y = techo ? 0 : 0.12, L = techo ? [] : [['cue-' + mont, {}, sitio(0, y, z, 0, EQ_K)]];
-  if (c === 'domo') L.push(['cam-domo', {}, sitio(0, y, z, 0, EQ_K)], ['cam-domo-ojo', {}, sitio(0, y - 0.035 * EQ_K, z, p.inclina ?? 35, EQ_K)]); else if (c === 'torreta') L.push(['cam-torreta', {}, sitio(0, y, z, 0, EQ_K)], ['cam-torreta-ojo', {}, sitio(0, y - 0.046 * EQ_K, z, p.inclina ?? 30, EQ_K)]); else return null; return L; }
-function camDomo(g, p, ec, mont, ptz) { const b = blanco(), R = ptz ? 0.25 : 0.19; let cz = 0, cy = 0;
-  if (mont === 'pared') { cz = R + 0.14; cy = 0.2; caja(g, -0.12, -0.04, -0.03, 0.12, 0.3, 0, b); alFrente(malla(g, CIL, b, 0, cy, cz / 2, 0.06, cz, 0.06)); }
-  else if (mont === 'techo') { if (ptz) { cy = -0.16; malla(g, CIL, b, 0, -0.08, 0, 0.06, 0.2, 0.06); } malla(g, CIL24, b, 0, 0.012, 0, R * 2.2, 0.025, R * 2.2); }
-  else { cz = R + 0.2; cy = 0.2; alFrente(malla(g, CIL, b, 0, cy, cz / 2, 0.055, cz, 0.055)); malla(g, CIL, b, 0, cy - 0.04, cz, 0.06, 0.1, 0.06); }
-  const tapa = ptz ? 0.1 : 0.07, cuerpo = ptz ? 0.24 : 0; malla(g, CIL24, b, 0, cy - tapa / 2 - (mont === 'techo' ? 0 : 0.08), cz, R * 2.12, tapa, R * 2.12);
-  const y1 = cy - tapa - (mont === 'techo' ? 0 : 0.08); if (ptz) malla(g, CIL24, b, 0, y1 - cuerpo / 2, cz, R * 2, cuerpo, R * 2);
-  const yb = y1 - cuerpo; malla(g, CIL24, led(ec), 0, yb - 0.008, cz, R * 2.02, 0.016, R * 2.02, false);  // aro de luz de estado
-  malla(g, MEDIA, burbuja(), 0, yb - 0.012, cz, R * 1.84);                               // burbuja
-  malla(g, ESF, negro(), 0, yb - R * 0.5, cz + R * 0.3, R * 0.5, R * 0.5, R * 0.5, false); }  // el lente que se adivina adentro
-function camOjo(g, p, ec, mont) { const b = blanco(), k = new THREE.Group(); g.add(k); if (mont !== 'techo') { k.rotation.x = -Math.PI / 2; k.position.z = mont === 'pared' ? 0.03 : 0.09; }
-  malla(k, CIL24, b, 0, -0.03, 0, 0.42, 0.06, 0.42); malla(k, MEDIA, burbuja(), 0, -0.058, 0, 0.2, 0.09, 0.2); malla(k, CIL24, led(ec), 0, -0.062, 0, 0.26, 0.006, 0.26, false); }
+  const z = techo ? 0 : mont === 'pared' ? 0.36 : 0.42, y = techo ? 0 : 0.12, L = techo ? [] : [en('cue-' + mont, y, z)], ojo = p.inclina;
+  if (c === 'torreta') L.push(en('cam-torreta', y, z), en('cam-torreta-ojo', y - 0.046 * K, z, ojo ?? 30)); else if (c === 'ptz') L.push(en('cam-ptz', y, z), en('cam-ptz-ojo', y - 0.128 * K, z, ojo ?? 20));
+  else if (c === 'multisensor') { L.push(en('cam-multi', y, z)); for (let i = 0; i < 4; i++) { const a = (i - 1.5) * 0.785; L.push(en('cam-multi-ojo', y - 0.034 * K, z + Math.cos(a) * 0.079 * K, ojo ?? 25, a, Math.sin(a) * 0.079 * K)); } }
+  else L.push(en('cam-domo', y, z), en('cam-domo-ojo', y - 0.035 * K, z, ojo ?? 35)); return L; }
+// Wi-Fi: disco de techo o pared, de exterior con sus antenas y enlace punto a punto
+function wifiDe(p, mont) { const K = EQ_K, en = (n, y, z, baja = 0) => [n, {}, sitio(0, y, z, baja, K)], techo = mont === 'techo', z = mont === 'poste' ? 0.155 : 0, sop = mont === 'poste' ? [en('sop-disco', 0, z)] : [];
+  if (p.clase === 'enlace') return [en('ap-enlace', 0, techo ? 0 : 0.26, p.inclina ?? 0), en('sop-' + mont, 0, techo ? 0 : 0.26)]; if (p.clase === 'exterior') return [en('ap-exterior', 0, z, techo ? 90 : 0), ...sop]; return techo ? [en('ap-techo', 0.035, 0)] : [en('ap-techo', 0, z, -90), ...sop]; }
 const SWITCHES = [['escritorio', 'De escritorio'], ['rack', 'De rack (1U)'], ['din', 'Industrial (riel DIN)'], ['exterior', 'En caja de exterior']];
-// Wi-Fi de exterior (cuerpo con dos antenas) y enlace punto a punto (plato que apunta hacia adelante)
-function apExterior(g, p, ec, mont) { const b = blanco(), z0 = mont === 'techo' ? 0 : 0.22; soporte(g, mont, z0);
-  if (p.clase === 'enlace') { const k = new THREE.Group(); k.position.set(0, 0, z0 + 0.05); g.add(k); const plato = malla(k, MEDIA, b, 0, 0, 0.12, 0.42, 0.14, 0.42); plato.rotation.x = -Math.PI / 2; alFrente(malla(k, CIL24, b, 0, 0, 0.13, 0.84, 0.02, 0.84)); alFrente(malla(k, CIL, negro(), 0, 0, 0.3, 0.05, 0.3, 0.05));   /* el plato mira hacia adelante, con el alimentador al centro */ malla(k, BOLA, led(ec), 0, -0.3, 0.02, 0.03, 0.03, 0.03, false); return; }
-  caja(g, -0.1, -0.18, z0 - 0.03, 0.1, 0.18, z0 + 0.07, b); for (const x of [-0.07, 0.07]) malla(g, CIL, b, x, 0.36, z0 + 0.02, 0.025, 0.36, 0.025); malla(g, BOLA, led(ec), 0, -0.1, z0 + 0.075, 0.03, 0.03, 0.03, false); }
 // sensores y control de acceso
 export const SENSORES = [['mov', 'Movimiento'], ['humo', 'Humo'], ['temp', 'Temperatura y humedad'], ['puerta', 'Apertura de puerta'], ['sirena', 'Sirena'], ['acceso', 'Control de acceso (lector)']];
-function sensorDib(g, p, ec, mont) { const b = blanco(), c = p.clase || 'mov';
-  if (c === 'humo') { malla(g, CIL24, b, 0, -0.03, 0, 0.3, 0.06, 0.3); malla(g, CIL24, gris(), 0, -0.07, 0, 0.16, 0.03, 0.16); malla(g, BOLA, led(ec), 0.1, -0.065, 0, 0.03, 0.03, 0.03, false); }
-  else if (c === 'sirena') { caja(g, -0.13, -0.11, 0, 0.13, 0.11, 0.07, mat('#c5362c', { roughness: 0.5 })); malla(g, ESF, led(ec), 0, 0.02, 0.08, 0.12, 0.12, 0.07, false); }
-  else if (c === 'acceso') { caja(g, -0.06, -0.1, 0, 0.06, 0.1, 0.035, negro()); caja(g, -0.035, -0.06, 0.035, 0.035, 0.02, 0.038, gris(), false); caja(g, -0.03, 0.055, 0.035, 0.03, 0.07, 0.039, led(ec), false); }
-  else if (c === 'temp') { caja(g, -0.06, -0.06, 0, 0.06, 0.06, 0.03, b); caja(g, -0.035, -0.01, 0.03, 0.035, 0.035, 0.033, negro(), false); malla(g, BOLA, led(ec), 0, -0.035, 0.032, 0.024, 0.024, 0.024, false); }
-  else if (c === 'puerta') { caja(g, -0.02, -0.05, 0, 0.02, 0.05, 0.02, b); caja(g, 0.03, -0.04, 0, 0.05, 0.04, 0.018, b); malla(g, BOLA, led(ec), 0, 0.03, 0.022, 0.02, 0.02, 0.02, false); }
-  else { caja(g, -0.06, -0.08, 0, 0.06, 0.08, 0.05, b); malla(g, ESF, mat('#e9ecef', { roughness: 0.2 }), 0, -0.02, 0.05, 0.1, 0.1, 0.05); malla(g, BOLA, led(ec), 0, 0.05, 0.052, 0.024, 0.024, 0.024, false); } }
+const SEN = { mov: 'sen-mov', humo: 'sen-humo', temp: 'sen-temp', puerta: 'sen-puerta', sirena: 'sen-sirena', acceso: 'sen-acceso' };
+// contra la pared (o la cara del poste) miran adelante; en el techo, para abajo. El de humo siempre cuelga
+const sensorDe = (p, mont) => [[SEN[p.clase] || SEN.mov, {}, p.clase === 'humo' ? sitio(0, 0, 0, 0, EQ_K) : sitio(0, 0, mont === 'poste' ? 0.09 : 0, mont === 'techo' ? 90 : 0, EQ_K)]];
 
 // ---------- paredes, aberturas y pisos (modo construcción) ----------
 // Aberturas de una pared: { s: lado (0 = primer tramo), a: desde dónde (m, a lo largo), w: ancho, k: tipo }. Medidas de fábrica acá abajo.
@@ -2030,12 +2001,11 @@ export const TIPOS = {
   camara: { n: 'Cámara', g: 'Equipos', forma: 'punto', capa: 'equipos', equipo: 'cam', ondi: 'camara', etiqueta: p => p.nombre, def: { y: 6, alcance: 25, clase: 'bullet' },
     campos: [...EQ_CAMPOS.slice(0, 1), { k: 'clase', n: 'Modelo de cámara', t: 'sel', ops: CAMARAS }, ...EQ_CAMPOS.slice(1, 7), MONT, BASE, { k: 'inclina', n: 'Inclinación (°)', t: 'num', min: 0, max: 80, paso: 1 }, { k: 'alcance', n: 'Alcance (m)', t: 'num', min: 0, max: 200, paso: 1 }, { k: 'apertura', n: 'Apertura (°)', t: 'num', min: 10, max: 360, paso: 5 }, { k: 'mp', n: 'Resolución', t: 'sel', ops: [['', '4 MP'], [2, '2 MP (Full HD)'], [5, '5 MP'], [6, '6 MP'], [8, '8 MP (4K)'], [12, '12 MP']] }, EQ_CAMPOS[7]],
     variantes: CAMARAS.map(([clase, n]) => ({ n: 'Cámara ' + n.replace(/ \(.*/, '').toLowerCase().replace('ptz', 'PTZ'), o: { clase } })),
-    armar: equipo((g, p, ec, mont) => { const c = p.clase || 'bullet', L = camaraDe(p, mont); if (L) { manchaCampo(g, p, ec, ec === COL.estado.off); return L; } if (c === 'domo' || c === 'ptz') camDomo(g, p, ec, mont, c === 'ptz'); else if (c === 'ojo') camOjo(g, p, ec, mont); else if (c === 'torreta') camTorreta(g, p, ec, mont); else if (c === 'multisensor') camMulti(g, p, ec, mont); else if (c === 'cubo') camCubo(g, p, ec, mont); else camBullet(g, p, ec, mont, c); manchaCampo(g, p, ec, ec === COL.estado.off); }) },
+    armar: equipo((g, p, ec, mont) => { manchaCampo(g, p, ec, ec === COL.estado.off); return camaraDe(p, mont); }) },
   ap: { n: 'Wi-Fi (punto de acceso)', g: 'Equipos', forma: 'punto', capa: 'equipos', ondi: 'ap', equipo: 'ap', etiqueta: p => p.nombre, def: { y: 8, clase: 'techo' },
     campos: [...EQ_CAMPOS.slice(0, 1), { k: 'clase', n: 'Tipo', t: 'sel', ops: [['techo', 'De techo o pared (disco)'], ['exterior', 'De exterior (antenas)'], ['enlace', 'Enlace punto a punto (antena plato)']] }, ...EQ_CAMPOS.slice(1)],
     variantes: [{ n: 'Wi-Fi de techo', o: { clase: 'techo' } }, { n: 'Wi-Fi de exterior', o: { clase: 'exterior', y: 6 } }, { n: 'Enlace punto a punto', o: { clase: 'enlace', y: 10 } }],
-    armar: equipo((g, p, ec, mont) => { if (p.clase === 'exterior' || p.clase === 'enlace') { apExterior(g, p, ec, mont); return; } if (mont === 'techo') return [['ap-techo', {}, sitio(0, 0.035, 0, 0, EQ_K)]];
-      const z = mont === 'pared' ? 0 : 0.155; return [['ap-techo', {}, sitio(0, 0, z, -90, EQ_K)], ...(z ? [['sop-disco', {}, sitio(0, 0, z, 0, EQ_K)]] : [])]; }) },
+    armar: equipo((g, p, ec, mont) => wifiDe(p, mont)) },
   // switch: de escritorio, de rack (24 o 48 bocas, 1U), industrial de riel DIN o en caja de exterior; la cantidad de bocas se ve en el frente
   switch: { n: 'Switch', g: 'Equipos', forma: 'punto', capa: 'equipos', ondi: 'switch', equipo: 'sw', etiqueta: p => p.nombre, def: { y: 1.5, clase: 'escritorio', bocas: 8 },
     campos: [...EQ_CAMPOS.slice(0, 1), { k: 'clase', n: 'Tipo de switch', t: 'sel', ops: SWITCHES }, { k: 'bocas', n: 'Bocas', t: 'num', min: 4, max: 52, paso: 1 }, ...EQ_CAMPOS.slice(1)],
@@ -2091,7 +2061,7 @@ export const TIPOS = {
   sensor: { n: 'Sensor', g: 'Equipos', forma: 'punto', capa: 'equipos', ondi: 'sensor_mov', equipo: 'sen', etiqueta: p => p.nombre, def: { y: 2.2, clase: 'mov', montaje: 'pared' },
     campos: [...EQ_CAMPOS.slice(0, 1), { k: 'clase', n: 'Tipo', t: 'sel', ops: SENSORES }, ...EQ_CAMPOS.slice(1)],
     variantes: [{ n: 'Sensor de movimiento', o: { clase: 'mov' } }, { n: 'Sensor de humo', o: { clase: 'humo', montaje: 'techo', y: 3 } }, { n: 'Temperatura y humedad', o: { clase: 'temp', y: 1.6 } }, { n: 'Control de acceso', o: { clase: 'acceso', y: 1.2 } }, { n: 'Sirena', o: { clase: 'sirena', y: 2.6 } }],
-    armar: equipo(sensorDib) },
+    armar: equipo((g, p, ec, mont) => sensorDe(p, mont)) },
   ups: { n: 'UPS', g: 'Equipos', forma: 'punto', capa: 'equipos', ondi: 'ups', equipo: 'otro', etiqueta: p => p.nombre, def: { y: 0 }, campos: EQ_CAMPOS,
     armar: equipo(() => RED.upsDe()) },
   fibra: { n: 'Tendido de fibra o cable', g: 'Equipos', forma: 'linea', capa: 'equipos', def: { y: 0, color: '#ff8a00', hilos: 12 },
