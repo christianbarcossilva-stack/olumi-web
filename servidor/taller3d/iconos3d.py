@@ -500,6 +500,11 @@ def reloj():
     placa(arco(1.0, 0, 355, 60, 0, 1), .4, ACC(), b=.08); placa(arco(.8, 0, 355, 60, 0, 1), .46, BLANCO(), b=.02); [caja(.09, .05, .16, (math.sin(math.radians(a)) * .62, -.23, 1 + math.cos(math.radians(a)) * .62 - .08), ACC(), .01) for a in (0, 90, 180, 270)]
     caja(.13, .08, .56, (0, -.27, .98), ESM('#53616F'), .03); caja(.13, .08, .46, (0, -.271, 1.0), ESM(NARA), .03, (0, 115, 0)); cil(.1, .12, (0, -.28, 1), ESM('#53616F'), 'y', .02)
 @icono
+def buscar():   # la lupa: aro esmaltado, vidrio con su brillo y mango de madera con virola
+    n = len(OBJ); c = arco(.92, 0, 354, 60, 0, 1.24); placa(c, .3, ESM(AZUL), b=.08, huecos=(arco(.66, 0, 354, 60, 0, 1.24),)); cil(.68, .1, (0, 0, 1.24), VIDRIO(), 'y', .02); placa(arco(.52, 105, 165, 14, 0, 1.24) + arco(.4, 165, 105, 14, 0, 1.24), .04, mat('brillo', '#EAF2FF', .1, luz=.8), (0, -.07, 0), b=.012)
+    for r, h, d, m, b in ((.17, .3, 1.02, METAL(), .03), (.24, .82, 1.5, MADERA('z'), .1), (.25, .1, 1.14, LATON(), .03)): cil(r, h, (d * .7071, 0, 1.24 - d * .7071), m, rot=(0, 135, 0), b=b)
+    juntos(n, (0, 0, 0), (-.24, 0, .06))
+@icono
 def nubes(): nube(ESM('#C3D0DD'))
 @icono
 def lluvia(): nube(ESM('#9FB2C6'), 1, (0, 0, .62)); [torno([(0, 0), (.13, .05), (.17, .15), (.12, .3), (.05, .44), (0, .54)], ESM(AZUL), (x, 0, z)) for x, z in ((-.55, .0), (.08, -.16), (.7, .02))]
@@ -525,7 +530,7 @@ def domo():
 @equipo
 def torreta():
     torno([(0, 0), (.96, 0), (1.02, .07), (.98, .26), (.8, .42), (0, .42)], BLANCO(), b=.01); esf(.72, (0, 0, .56), BLANCO()); n = len(OBJ); torno([(0, .5), (.55, .46), (.57, .52), (.5, .74), (.42, .79), (0, .79)], GRAFITO(), b=.01); torno([(.2, .78), (.3, .78), (.29, .86), (.2, .86)], mat('aro', '#8595A5', .3, capa=.5), tapas=False); cil(.2, .06, (0, 0, .82), LENTE(), b=.02); esf(.055, (-.07, .07, .855), mat('brillo', '#EAF2FF', .1, luz=.8))
-    [cil(.05, .03, (.385 * math.cos(math.radians(a)), .385 * math.sin(math.radians(a)), .795), LED('#C9433A', .4), b=.01) for a in range(30, 390, 60)]; juntos(n, (50, 0, 16), (0, 0, .56)); juntos(0, (22, 0, 0), (0, 0, .3))
+    [cil(.05, .03, (.385 * math.cos(math.radians(a)), .385 * math.sin(math.radians(a)), .795), LED('#C9433A', .4), b=.01) for a in range(30, 390, 60)]; juntos(n, (66, 0, 12), (0, -.21, .82)); juntos(0, (22, 0, 0), (0, 0, .3))   # lo que ya tiene grupo no entra en el segundo: el ojo va con la cuenta hecha
 @equipo
 def ptz():
     caja(.16, .7, .8, (.98, .1, 1.5), CHAPA(), .05); tubo([(.92, .1, 1.98), (.2, .1, 2.12), (0, 0, 2.08), (0, 0, 1.86)], .1, BLANCO()); torno([(0, 1.9), (.24, 1.9), (.4, 1.8), (.72, 1.42), (.76, 1.0), (.7, .92), (0, .92)][::-1], BLANCO(), b=.01); torno([(.735, .0), (.79, .02), (.79, .13), (.735, .15)], ESM(AZUL), (0, 0, 1.02), tapas=False); esf(.66, (0, 0, .92), HUMO(), (1, 1, 1)); ojo_de(-.14, -.62, .74, .23)
