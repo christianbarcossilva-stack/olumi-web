@@ -11,7 +11,7 @@ import { contorno, centro, nivelDe, ALTO_PLANTA, areaSig, tonoDe, TIPOS, ABERTUR
 import { materialDe } from './obra.js?v=9';
 import * as M3 from './muebles3d.js?v=36';
 import { espejos } from './espejos.js?v=24';
-import { gente } from './gente.js?v=2';
+import { gente } from './gente.js?v=3';
 
 const T = 0.1, TAU = Math.PI * 2;   // T: metros de cada cuadro del mapa de ambientes
 const dentro = (x, z, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[i], b = P[j]; if ((a[1] > z) !== (b[1] > z) && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
