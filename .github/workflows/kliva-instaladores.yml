@@ -14,6 +14,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   windows:
+    if: ${{ !contains(github.event.head_commit.message, '[solo apple]') }}
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -30,6 +31,7 @@ jobs:
           path: servidor/instaladores/salida/
           if-no-files-found: ignore
   mac:
+    if: ${{ !contains(github.event.head_commit.message, '[solo apple]') }}
     runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
@@ -58,6 +60,7 @@ jobs:
           path: servidor/instaladores/salida/
           if-no-files-found: ignore
   linux:
+    if: ${{ !contains(github.event.head_commit.message, '[solo apple]') }}
     strategy:
       fail-fast: false
       matrix:
@@ -94,6 +97,7 @@ jobs:
         run: cd salida && bash ../servidor/instaladores/kliva/publicar.sh Kliva-Instalador-Windows.exe Kliva-Mac-Intel.pkg kliva-linux-x64.tar.gz kliva-linux-arm64.tar.gz
   publicar-apple:
     needs: [mac-apple, publicar]
+    if: ${{ always() && needs.mac-apple.result == 'success' && needs.publicar.result != 'failure' }}   # con «[solo apple]» en el commit corre solo esta
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
