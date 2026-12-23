@@ -219,7 +219,7 @@ export async function abrirMaqueta(o) {
       let pon = m;
       // personas: el mismo núcleo y la misma variedad de Olumi (reposo natural, respira y cambia el peso de pierna; piel, pelo y ropa propios de cada una)
       if (tipo === 'avatares') { let ob = null; try { AVM = AVM || await import('./avatar.js?v=3'); ob = AVM.avatarGLB(m, it.alto * (1 + ((AVM.hsh(pid || id) % 7) - 3) * 0.006)); } catch (e) { ob = null; }
-        if (ob) { AVM.variar(ob, pid || id, (g.userData.pieza || {}).look); pon = new THREE.Group(); pon.rotation.y = -Math.PI / 2; pon.add(ob.g); ob.semilla = AVM.hsh(pid || id) % 997; const md = g.userData.pose === 'sentado' ? 'sit' : 'idle'; for (let i = 0; i < (md === 'sit' ? 12 : 1); i++) AVM.avPose(ob, md, md === 'sit' ? 0.2 : 0.016, { x: 0, y: 0, t: ob.semilla, asiento: 0.47, teclado: true }); ob.sync(); ob.dueño = g; PERS.add(ob); }
+        if (ob) { AVM.variar(ob, pid || id, (g.userData.pieza || {}).look); pon = new THREE.Group(); pon.rotation.y = -Math.PI / 2; pon.add(ob.g); ob.semilla = AVM.hsh(pid || id) % 997; ob.dueño = g; if (g.userData.pose === 'sentado') sentar(ob, 0); else { AVM.avPose(ob, 'idle', 0.016, { x: 0, y: 0, t: ob.semilla }); ob.sync(); } PERS.add(ob); }
         else { const b = new THREE.Box3().setFromObject(m); m.scale.setScalar(it.alto / (b.max.y - b.min.y)); brazos(m); } }
       g.clear(); g.add(pon); if (VP) { g.add(sombraAuto(it.largo || 4.5, it.ancho || 1.8)); if (VP.luces) g.add(hazFaros((it.largo || 4.5) / 2, it.ancho || 1.8)); } motor.dirty = true; } catch (e) { /* sin catálogo: queda la figura simple */ } }
 
@@ -359,6 +359,12 @@ export async function abrirMaqueta(o) {
   const TRY = new THREE.Raycaster(), TO = new THREE.Vector3(), TD = new THREE.Vector3(); let tapT = 0;
   const cajaEtq = g => { const k = g.matrixWorld.elements[12] + ',' + g.matrixWorld.elements[14] + ',' + g.children.length; if (!g.userData._bb || g.userData._bbM !== k) { g.userData._bb = new THREE.Box3().setFromObject(g); g.userData._bbM = k; } return g.userData._bb; };
   const opacoH = h => { const m = Array.isArray(h.object.material) ? h.object.material[h.face ? h.face.materialIndex : 0] : h.object.material; if (!m || m.visible === false || (m.transparent && (m.opacity ?? 1) < 0.6) || h.object.isSprite || h.object.isLine || h.object.isPoints) return false; for (let q = h.object; q; q = q.parent) if (!q.visible) return false; return true; };
+  // quien está sentado: la mesa que tiene enfrente, a qué distancia y a qué altura le quedan las manos (el borde de la tapa y un poco más). Sin mesa, van sobre los muslos.
+  // Se vuelve a mirar cada tres segundos: los muebles pueden llegar después que la persona, o moverse
+  const ABAJO = new THREE.Vector3(0, -1, 0);
+  function mesaDe(g) { const L = [...objs.values()].filter(q => { const p = q.userData.pieza; return p && p.t !== 'persona' && q.visible && (TIPOS[p.t] || {}).forma === 'punto' && Math.hypot(q.position.x - g.position.x, q.position.z - g.position.z) < 2.5; }); if (!L.length) return null; g.updateWorldMatrix(true, false);
+    for (let z = 0.24; z < 0.7; z += 0.05) { TRY.set(TO.set(0, 1.2, z).applyMatrix4(g.matrixWorld), ABAJO); TRY.near = 0; TRY.far = 0.7; const h = TRY.intersectObjects(L, true)[0], y = h ? h.point.y - g.matrixWorld.elements[13] : 0; if (y > 0.6) return y < 0.95 ? { d: Math.min(0.52, z + 0.11), h: y } : null; } return null; }
+  function sentar(ob, t) { const m = mesaDe(ob.dueño), k = m ? m.d.toFixed(2) + m.h.toFixed(2) : 'no'; ob.tMesa = t + 3000 + ob.semilla; if (ob.kMesa === k) return false; ob.kMesa = k; ob.mesa = m; for (let i = 0; i < 12; i++) AVM.avPose(ob, 'sit', 0.2, { x: 0, y: 0, t: ob.semilla, asiento: 0.47, teclado: m }); ob.sync(); return true; }
   function revisarTapadas(t) { if (t - tapT < 250) return; tapT = t; const R = RC.R, ox = R.x, oy = (R.y || 0) + 1.6, oz = R.z;
     for (const e of etq) { if (e.fuera !== false) { e.oculta = false; continue; } const dx = e.v.x - ox, dy = e.v.y - oy, dz = e.v.z - oz, L = Math.hypot(dx, dy, dz); if (L < 1.2) { e.oculta = false; continue; }
       const x0 = Math.min(ox, e.v.x), x1 = Math.max(ox, e.v.x), z0 = Math.min(oz, e.v.z), z1 = Math.max(oz, e.v.z), cand = [];
@@ -691,7 +697,9 @@ export async function abrirMaqueta(o) {
       el.addEventListener('pointermove', e => { if (!D) return; ubicar(el, { l: e.clientX - D.dx, t: e.clientY - D.dy, w: D.w, h: D.h }); });
       el.addEventListener('pointerup', () => { if (!D) return; D = null; el.classList.remove('marrastre'); guardarP(id, el); });
       el.addEventListener('dblclick', e => { if (!enRaya(e)) return; el.classList.toggle('mchico'); guardarP(id, el); e.stopPropagation(); });
-      new ResizeObserver(() => { if (!D && fino.matches && el.style.width) guardarP(id, el); }).observe(el); }
+      // estirado desde la esquina: se guarda solo si lo hizo la persona. Si cambia el tamaño de la ventana (o el marco todavía no tenía el suyo al abrir), se vuelve a ubicar con lo guardado
+      let suyo = false; el.addEventListener('pointerdown', () => { suyo = true; }); addEventListener('pointerup', () => { suyo = false; }); new ResizeObserver(() => { if (suyo && !D && fino.matches && el.style.width) guardarP(id, el); }).observe(el);
+      addEventListener('resize', () => { const o = leer()[id]; if (o && fino.matches && !D) ubicar(el, o); }); }
     addEventListener('keydown', e => { if (e.key.toLowerCase() !== 'y' || e.ctrlKey || e.metaKey || e.altKey || e.repeat || e.target.closest('input,textarea,select')) return; const f = $('#minfo'); if (f && !f.hidden) { f.classList.toggle('mchico'); guardarP('minfo', f); } }); })();
   motor.alMiraFalla = () => { if (RC.R.on) toast('El navegador no soltó el mouse todavía: hacé clic en la maqueta o apretá M'); };
   const retomar = () => { if (RC.R.on && !motor.mirando && RC.puedeMira()) motor.mira(true); };
@@ -1372,8 +1380,9 @@ export async function abrirMaqueta(o) {
   // las luces de los vehículos siguen a la hora: faros diurnos de día, prendidos y alumbrando el piso de madrugada y de noche (vehiculos.js)
   reflejo(motor.renderer); motor.cada.push(() => { const cambio = ponerLuces(motor.hora); if (cambio) alaHora(motor.hora); return cambio; });
   // las personas respiran y cambian el peso de pierna (unos 24 cuadros por segundo, solo de cerca y con la página a la vista: lejos no se nota y gasta batería)
+  motor.cada.push((dt, t) => { let x = false; if (PERS.size && motor.C.d < 150 && !document.hidden) for (const ob of PERS) if (ob.dueño.parent && ob.dueño.userData.pose === 'sentado' && !(t < ob.tMesa) && sentar(ob, t)) x = true; return x; });
   motor.cada.push((dt, t) => { if (!PERS.size || motor.C.d > 150 || document.hidden || motor.enFoto(t)) return false; avAcc += dt; if (avAcc < 1 / 24) return false; const d = avAcc; avAcc = 0;
-    for (const ob of PERS) { if (!ob.dueño.parent) { PERS.delete(ob); continue; } const u = ob.dueño.userData; AVM.avPose(ob, u.pose === 'sentado' ? 'sit' : u.anda ? 'walk' : 'idle', d, { x: u.anda ? ob.dueño.position.x : 0, y: u.anda ? ob.dueño.position.z : 0, t: t / 1000 + ob.semilla, asiento: 0.47, teclado: true }); ob.sync(); } return true; });   // sentada: en su silla, con las manos en el teclado
+    for (const ob of PERS) { if (!ob.dueño.parent) { PERS.delete(ob); continue; } const u = ob.dueño.userData; AVM.avPose(ob, u.pose === 'sentado' ? 'sit' : u.anda ? 'walk' : 'idle', d, { x: u.anda ? ob.dueño.position.x : 0, y: u.anda ? ob.dueño.position.z : 0, t: t / 1000 + ob.semilla, asiento: 0.47, teclado: ob.mesa }); ob.sync(); } return true; });   // sentada: en su silla, con las manos en el teclado
   motor.cada.push((dt, t) => { let x = false; for (const p of E.piezas) { const g = objs.get(p.id); if (g && g.userData.estado === 'crit' && g.userData.aro) { g.userData.aro.material.opacity = 0.45 + 0.45 * Math.sin(t * 0.008); x = true; } } return x; });
   if (/[?&]medir=1/.test(location.search)) { const s = $('#mstats'); s.hidden = false; setInterval(() => { const m = motor.stats; s.textContent = `${m.fps} c/s · ${m.ms} ms · ${m.dibujos} dibujos · ${Math.round(m.triangulos / 1000)} mil triángulos · ×${m.pr}`; }, 700); }
   addEventListener('message', e => { const d = e.data || {}; if (d.tema) motor.ponerTema(d.tema === 'dark' || d.tema === 'oscuro' ? 'oscuro' : 'claro'); });
@@ -1405,7 +1414,10 @@ export async function abrirMaqueta(o) {
   return api;
 }
 function dentroDe([x, z], P) { let d = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, zi] = P[i], [xj, zj] = P[j]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) d = !d; } return d; }
-function normal(e) { e = JSON.parse(JSON.stringify(e || {})); e.v = 1; { const L = e.piezas || []; e.ajenas = [...(e.ajenas || []), ...L.filter(p => p && p.t && !TIPOS[p.t])]; e.piezas = [...L, ...e.ajenas].filter(p => p && p.t && TIPOS[p.t]); e.ajenas = e.ajenas.filter(p => !TIPOS[p.t]); if (!e.ajenas.length) delete e.ajenas; }   /* lo que este motor no conoce no se dibuja, pero se guarda para no perderlo */ let n = 0; const ids = new Set(); for (const p of e.piezas) { if (!p.id) p.id = p.t.slice(0, 3) + 'x' + (n++); if (ids.has(p.id)) { let i = 2; while (ids.has(p.id + '-' + i)) i++; p.id += '-' + i; } ids.add(p.id); } return e; }
+function normal(e) { e = JSON.parse(JSON.stringify(e || {})); e.v = 1; { const L = e.piezas || []; e.ajenas = [...(e.ajenas || []), ...L.filter(p => p && p.t && !TIPOS[p.t])]; e.piezas = [...L, ...e.ajenas].filter(p => p && p.t && TIPOS[p.t]); e.ajenas = e.ajenas.filter(p => !TIPOS[p.t]); if (!e.ajenas.length) delete e.ajenas; }   /* lo que este motor no conoce no se dibuja, pero se guarda para no perderlo */ let n = 0; const ids = new Set(); for (const p of e.piezas) { if (!p.id) p.id = p.t.slice(0, 3) + 'x' + (n++); if (ids.has(p.id)) { let i = 2; while (ids.has(p.id + '-' + i)) i++; p.id += '-' + i; } ids.add(p.id); }
+  /* un escritorio con la silla del lado del panel (así venían armados los puestos de antes) se da vuelta: ocupa el mismo lugar y las piernas entran abajo */
+  const MU = e.piezas.filter(p => p.t === 'mueble'); for (const p of MU) if (/^(desk|escritorio(-altura|-gerencia)?)$/.test(p.modelo)) { const r = p.r || 0, L = MU.filter(q => /^(chairDesk|silla)/.test(q.modelo) && (q.nivel || 0) === (p.nivel || 0) && Math.hypot(q.x - p.x, q.z - p.z) < 1.2).map(q => (q.x - p.x) * Math.sin(r) + (q.z - p.z) * Math.cos(r)); if (L.length && L.every(z => z < -0.25)) p.r = +(r > 0 ? r - Math.PI : r + Math.PI).toFixed(4); }
+  return e; }
 // las personas del catálogo vienen con los brazos abiertos: se bajan al costado del cuerpo
 function brazos(p) { p.updateMatrixWorld(true); const B = {}; p.traverse(o => { if (o.isBone) B[o.name.replace(/^mixamorig:?/, '')] = o; }); if (!B.LeftArm) return;
   const wp = n => B[n].getWorldPosition(new THREE.Vector3()), gira = (n, a, b, s) => { if (!B[n] || !B[b]) return; const d = wp(b).sub(wp(a)).normalize(), q = new THREE.Quaternion().setFromUnitVectors(d, new THREE.Vector3(s * 0.12, -1, 0.04).normalize()), pw = B[n].parent.getWorldQuaternion(new THREE.Quaternion()), bw = B[n].getWorldQuaternion(new THREE.Quaternion());

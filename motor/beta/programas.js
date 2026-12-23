@@ -4,7 +4,7 @@
 //   · lo que hay que preguntarle a la placa de cada uno se pregunta antes de dibujar con él. Una pregunta espera a que termine todo lo que ya se le pidió: hecha en el medio, frena;
 //   · al abrir, cada cosa se estrena aparte y de a poco: ahí suben sus dibujos y la placa termina de armar su programa. Todo junto en el primer cuadro la tenía dos segundos sin atender a nadie;
 //   · después de abrir se hace lo mismo, sin apuro, con lo que quedó fuera de cámara: así al girar o acercarse no hay tirones;
-//   · algo nuevo que aparece después (una capa, un equipo, la sombra de un camión) no detiene lo demás: se ve en cuanto está.
+//   · algo nuevo que aparece después (una capa, un equipo, lo de adentro al sacar el techo, la sombra de un camión) no detiene lo demás: se ve en cuanto está, y si trae mucho entra en unos cuadros.
 import * as THREE from 'three';
 
 export function programas(renderer, scene) { const gl = renderer.getContext(), dibuja = renderer.renderBufferDirect, P = { espera: [], fondo: [], estreno: [], luego: [], total: 0, desde: 0, falto: false, sombra: false, activo: false }; let VI = new WeakMap(), abierta = false, papel = null, luces = null, cam = null, gasto = 0, vez = 0, faltaron = 0;
@@ -27,14 +27,15 @@ export function programas(renderer, scene) { const gl = renderer.getContext(), d
   const falta = (o, g, m, s, k) => { if (ficha(m).n > 6) return false; const q = pide(o, g, m, s, k & 511, true); if (q.ok) return false; if (!q.ps && !(k & 31) && gasto < (abierta ? 6 : 24)) { manda(q); if (q.ps.every(p => p._ya)) { q.ok = true; P.espera.splice(P.espera.indexOf(q), 1); P.total--; return false; } } faltaron++; return true; };
   renderer.renderBufferDirect = (c, s, g, m, o, gr) => { if (P.activo) { const k = sello(m, s) | vez << 9;
       if (s === null) { if (o._sm !== m || o._sv !== m.version || o._sk !== k) { if (falta(o, g, m, s, k)) { P.sombra = true; if (!abierta) P.falto = true; return; } o._sm = m; o._sv = m.version; o._sk = k; } }
-      else if (o._pm !== m || o._pv !== m.version || o._pk !== k) { const no = falta(o, g, m, s, k), nueva = !abierta && s === scene && !SALIO.has(o); if (nueva && !P.estreno.includes(o)) { P.estreno.push(o); P.total++; } if (no || nueva) { if (!abierta || o._pm || s !== scene) P.falto = true; return; } o._pm = m; o._pv = m.version; o._pk = k; if (s === scene) SALIO.add(o); } }
+      else if (o._pm !== m || o._pv !== m.version || o._pk !== k) { const no = falta(o, g, m, s, k), nueva = !abierta && s === scene && !SALIO.has(o); if (nueva && !P.estreno.includes(o)) { P.estreno.push(o); P.total++; } if (no || nueva) { if (!abierta || o._pm || s !== scene) P.falto = true; return; } if (s === scene && !SALIO.has(o)) { if (nuevo > 6e6) { P.sigue = true; return; } nuevo += pesoM(o); SALIO.add(o); } o._pm = m; o._pv = m.version; o._pk = k; } }
     dibuja.call(renderer, c, s, g, m, o, gr); };
 
   // ---------- el estreno ----------
   // de a tandas de unos megas: la que sigue sale cuando la placa terminó la anterior. Si le sobró tiempo, la próxima es más grande. Q: de qué lista (la que se espera o la que va sin apuro); devuelve lo que queda
-  const SALIO = new WeakSet(), SUBIO = new WeakSet(), NADA = []; let valla = null, tope = 16e6, vueltas = 0;
-  const peso = o => { let n = 1e5; const suma = (x, b) => { if (x && !SUBIO.has(x)) { SUBIO.add(x); n += b(); } }; for (const a of [...Object.values(o.geometry.attributes), o.geometry.index, o.instanceMatrix, o.instanceColor]) if (a) { const x = a.data || a; suma(x, () => x.array.byteLength); }
+  const SALIO = new WeakSet(), SUBIO = new WeakSet(), NADA = []; let valla = null, tope = 16e6, vueltas = 0, nuevo = 0;
+  const pesoM = o => { let n = 0; const suma = (x, b) => { if (x && !SUBIO.has(x)) { SUBIO.add(x); n += b(); } };
     for (const m of [].concat(o.material)) { const p = renderer.properties.get(m), U = p.uniforms || {}; suma(p.currentProgram, () => 2e6); for (const k in U) { const t = U[k] && U[k].value; if (t && t.isTexture && t.image) suma(t.source, () => (t.image.width || 1) * (t.image.height || 1) * (t.image.depth || 1) * (t.type === THREE.FloatType ? 16 : t.type === THREE.HalfFloatType ? 8 : 4)); } } return n; };
+  const peso = o => { let n = 1e5 + pesoM(o); for (const a of [...Object.values(o.geometry.attributes), o.geometry.index, o.instanceMatrix, o.instanceColor]) if (a) { const x = a.data || a; if (!SUBIO.has(x)) { SUBIO.add(x); n += x.array.byteLength; } } return n; };
   const lista = o => [].concat(o.material).every(m => { const e = m && VI.get(m); return !e || [...e.k.values()].every(q => q.ok || !q.esp); });
   function estrena(Q, max) { if (valla) { if (gl.clientWaitSync(valla, 0, 0) === gl.TIMEOUT_EXPIRED) { vueltas++; return Q; } gl.deleteSync(valla); valla = null; tope = Math.max(4e6, Math.min(32e6, vueltas ? tope / Math.min(4, vueltas) : tope * 2)); vueltas = 0; }
     const L = [], hasta = Math.min(tope, max); let n = 0; Q = Q.filter(o => { if (!o.parent || SALIO.has(o)) return false; if (n >= hasta || !lista(o)) return true; n += peso(o); SALIO.add(o); L.push([o, o.children, o.frustumCulled]); return false; }); if (!L.length) return Q;
@@ -42,7 +43,7 @@ export function programas(renderer, scene) { const gl = renderer.getContext(), d
     try { P.pinta(cam); } finally { scene.children = H; for (const [o, h, c] of L) { o.children = h; o.frustumCulled = c; } for (const l of so) l.shadow.needsUpdate = true; } valla = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); return Q; }
 
   // cada cuadro arranca de cero
-  P.empieza = c => { cam = c; luces = null; gasto = 0; P.falto = false; P.activo = true; };
+  P.empieza = c => { cam = c; luces = null; gasto = nuevo = 0; P.sigue = false; P.falto = false; P.activo = true; };
   P.termina = () => { P.activo = false; if (!P.falto) abierta = true; };
   // un paso por cuadro: se mandan a compilar los que quedaron y, a los que terminaron, se les pregunta lo suyo. Trabaja un rato corto y sigue en el cuadro que viene. Devuelve si están todos los que se esperan
   P.paso = c => { const t0 = performance.now(), tope = abierta ? 5 : 24, L = P.espera.length ? P.espera : P.fondo, va = x => performance.now() - t0 < tope * x; cam = c; luces = null; for (const q of L) if (!q.ps) { manda(q); if (!va(1)) break; }
