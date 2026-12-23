@@ -1,6 +1,13 @@
 /* Ondi Wifi · herramienta de wifi (predecir y medir en el mismo plano).
-   Identidad Ondi: azul hilo 1 (#0B5FFF), grafito, los doce hilos de la fibra para los access points.
-   Letra del sistema (sin fuentes de afuera: anda sin internet y adentro de Ondi Scanner). */
+   Identidad Ondi: azul hilo 1 (#0B5FFF), grafito, los doce hilos de la fibra para los access points, títulos en Oxanium,
+   texto en Barlow y códigos en IBM Plex Mono. Las letras están en el sitio (/letras/, licencia OFL, listadas en
+   archivos.txt): andan sin internet y adentro de Ondi Scanner; si no están, la del sistema. */
+@font-face { font-family: "Oxanium"; font-weight: 600; font-display: swap; src: url(../../../letras/oxanium-600.woff2?v=1) format("woff2") }
+@font-face { font-family: "Oxanium"; font-weight: 700; font-display: swap; src: url(../../../letras/oxanium-700.woff2?v=1) format("woff2") }
+@font-face { font-family: "Barlow"; font-weight: 400; font-display: swap; src: url(../../../letras/barlow-400.woff2?v=1) format("woff2") }
+@font-face { font-family: "Barlow"; font-weight: 500; font-display: swap; src: url(../../../letras/barlow-500.woff2?v=1) format("woff2") }
+@font-face { font-family: "Barlow"; font-weight: 600 700; font-display: swap; src: url(../../../letras/barlow-600.woff2?v=1) format("woff2") }
+@font-face { font-family: "IBM Plex Mono"; font-weight: 400 600; font-display: swap; src: url(../../../letras/ibm-plex-mono-500.woff2?v=1) format("woff2") }
 :root {
   --azul: #0B5FFF;
   --bg: #E6E9EC; --panel: #F7F8F9; --campo: #FFFFFF; --mesa: #D9DEE2; --papel: #FFFFFF;
@@ -8,9 +15,10 @@
   --accent: #0B5FFF; --accent-ink: #0A4CCC; --accent-soft: rgba(11,95,255,.11); --on-accent: #fff;
   --ok: #11823F; --ok-soft: rgba(24,169,87,.14); --warn: #8A5D00; --warn-soft: rgba(247,198,0,.2); --crit: #C11F28; --crit-soft: rgba(229,56,59,.12);
   --sombra: 0 1px 2px rgba(20,23,26,.07), 0 10px 28px rgba(20,23,26,.13);
-  --f: -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", system-ui, Roboto, "Helvetica Neue", Arial, sans-serif;
-  --f-marca: "Barlow Condensed", "Avenir Next Condensed", "Arial Narrow", var(--f);
-  --r: 6px; color-scheme: light;
+  --f: "Barlow", -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", system-ui, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --f-marca: "Oxanium", "Barlow", var(--f);
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  --r: 6px; --rb: 4px; color-scheme: light;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   --bg: #090B0D; --panel: #14171A; --campo: #1C2024; --mesa: #0E1113; --papel: #191D21;
@@ -28,7 +36,7 @@
 * { box-sizing: border-box }
 [hidden] { display: none !important }
 html, body { margin: 0; height: 100%; overflow: hidden }
-body { background: var(--bg); color: var(--ink); font: 13px/1.4 var(--f); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; overscroll-behavior: none }
+body { background: var(--bg); color: var(--ink); font: 13.5px/1.4 var(--f); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; overscroll-behavior: none }
 button, input, select, textarea { font: inherit; color: inherit }
 button { cursor: pointer }
 svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex: none; display: block }
@@ -178,7 +186,7 @@ a { color: var(--accent-ink) }
 .datos { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; font-size: 12.5px; margin: 4px 0 }
 .datos span { color: var(--muted) } .datos b { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap }
 .btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px }
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 30px; padding: 0 11px; border: 1px solid var(--line2); border-radius: 6px; background: var(--campo); color: var(--ink); font-weight: 600; white-space: nowrap }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 30px; padding: 0 11px; border: 1px solid var(--line2); border-radius: var(--rb); background: var(--campo); color: var(--ink); font-weight: 600; white-space: nowrap }
 .btn:hover:not(:disabled) { border-color: var(--accent) }
 .btn:disabled { opacity: .45; cursor: default }
 .btn.pri { background: var(--accent); border-color: var(--accent); color: var(--on-accent) }
@@ -198,7 +206,7 @@ a { color: var(--accent-ink) }
 .mats button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft) }
 .mats button i { width: 12px; height: 12px; border-radius: 2px }
 .mats button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
-.mats button small { color: var(--muted); font-variant-numeric: tabular-nums }
+.mats button small { color: var(--muted); font-variant-numeric: tabular-nums } .mats small.d::before { content: "· " }
 .lista { display: grid; gap: 2px }
 .lista button { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 7px 8px; border: 1px solid transparent; border-radius: 6px; background: none; text-align: left }
 .lista button:hover { background: var(--hover) }
@@ -381,3 +389,53 @@ dialog.dlg::backdrop { background: rgba(8,10,12,.45) }
 .inf-rack { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); color: var(--ink2) }
 .inf-prog p { color: var(--ink2) }
 @media (max-width: 560px) { .inf-dos { grid-template-columns: 1fr } .inf-rack { flex-direction: column; align-items: stretch } }
+
+/* ---------- la ficha del access point: el equipo dibujado con su luz del color de su hilo ---------- */
+.ficha { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 12px; align-items: center; padding: 10px; margin: 0 0 10px; border: 1px solid var(--line); border-radius: var(--r); background: linear-gradient(160deg, var(--campo), var(--panel)) }
+.ficha > div { display: grid; gap: 5px; min-width: 0 }
+.ficha b { font: 600 14px/1.15 var(--f-marca); letter-spacing: .01em }
+.ficha small { color: var(--muted); font-size: 11.5px }
+.ap-dib { width: 56px; height: 56px; filter: drop-shadow(0 2px 4px rgba(0,0,0,.22)) }
+.ap-dib .cuerpo { fill: #F4F5F2; stroke: rgba(20,23,26,.18) } .ap-dib .cara { fill: #FFFFFF; stroke: rgba(20,23,26,.08) } .ap-dib .soporte { fill: #8D979F } .ap-dib .logo { fill: #C9D0D5 }
+.ap-dib .luz { filter: drop-shadow(0 0 3px currentColor) }
+.chips { display: flex; flex-wrap: wrap; gap: 4px }
+.chips i { font: 500 11px/1 var(--f-mono); font-style: normal; padding: 4px 6px; border-radius: 3px; background: var(--hover); color: var(--ink2); white-space: nowrap }
+.chips i:first-child { background: var(--accent-soft); color: var(--accent-ink) }
+.cap-ap { display: flex; align-items: baseline; gap: 7px; font-size: 12px; color: var(--ink2); font-variant-numeric: tabular-nums }
+/* la luz de estado, como la de una boca RJ45: verde, ámbar o roja, con su brillo */
+.led { display: inline-flex; align-items: center; gap: 6px; font: 600 12px var(--f-mono); white-space: nowrap }
+.led::before { content: ""; width: 9px; height: 6px; border-radius: 1.5px; background: var(--muted); flex: none }
+.led.ok::before { background: #18C964; box-shadow: 0 0 6px #18C964 } .led.warn::before { background: #FFB020; box-shadow: 0 0 6px #FFB020 } .led.no::before { background: #FF3B3F; box-shadow: 0 0 6px #FF3B3F }
+.cap { display: grid; gap: 7px }
+.cap-f { display: grid; grid-template-columns: minmax(0, auto) 1fr auto; grid-template-areas: "n d l" "a a a"; align-items: center; gap: 4px 8px }
+.cap-f .etq { grid-area: n; max-width: 140px; overflow: hidden; text-overflow: ellipsis } .cap-f .num { grid-area: d; font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis } .cap-f .led { grid-area: l }
+.aire { grid-area: a; position: relative; height: 6px; border-radius: 3px; background: var(--hover); overflow: hidden }
+.aire i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: #18A957 } .aire i.warn { background: #E0A800 } .aire i.no { background: #E5383B }
+.aire u { position: absolute; top: 0; bottom: 0; width: 1.5px; background: var(--ink); opacity: .35 }
+.dos.dir .fila { grid-template-columns: 52px minmax(0, 1fr) }
+/* las paredes encontradas en el plano */
+.propuesta { background: var(--accent-soft) }
+.grupos { display: grid; gap: 4px }
+.grupo { display: grid; grid-template-columns: 12px minmax(0, 1fr) minmax(0, 150px); align-items: center; gap: 8px; padding: 6px 8px; border-radius: var(--r); background: var(--campo); border: 1px solid var(--line) }
+.grupo i { width: 12px; height: 12px; border-radius: 2px } .grupo span { display: grid } .grupo small { color: var(--muted); font-size: 11.5px }
+.grupo select { width: 100%; height: 30px; padding: 0 6px; border: 1px solid var(--line2); border-radius: var(--rb); background: var(--panel); color: var(--ink) }
+/* un access point propio */
+.ap-form { display: grid; gap: 10px; margin-top: 12px }
+.ap-form label { display: grid; gap: 3px; font-size: 11.5px; color: var(--muted); min-width: 0 }
+.ap-form input:not([type=checkbox]), .ap-form select { width: 100%; min-width: 0; height: 30px; padding: 0 8px; border: 1px solid var(--line2); border-radius: var(--rb); background: var(--campo); color: var(--ink) }
+.ap-form .con { display: flex; align-items: center; gap: 4px } .ap-form .con small { color: var(--muted); white-space: nowrap }
+.ap-form .chk { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink) }
+.inf-tres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px }
+.ap-bandas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px }
+.ap-banda { display: grid; gap: 6px; margin: 0; padding: 8px 10px 10px; border: 1px solid var(--line); border-radius: var(--r); background: var(--campo) }
+.ap-banda legend { padding: 0 4px; font-weight: 650 } .ap-banda legend label { display: flex; flex-direction: row; align-items: center; gap: 6px; font-size: 13px; color: var(--ink) }
+@media (max-width: 640px) { .ap-bandas, .inf-tres { grid-template-columns: 1fr } }
+
+/* ---------- diseños para comparar ---------- */
+.seg.disenos { display: flex; margin: 0 0 8px } .seg.disenos button { flex: 1; font: 600 13px var(--f-marca); letter-spacing: .04em } .seg.disenos button svg.i { width: 15px; height: 15px; margin: auto }
+table.comp { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums }
+table.comp th, table.comp td { padding: 5px 4px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap }
+table.comp thead th { font-weight: 600; color: var(--muted); font-size: 11.5px } table.comp th[scope=row] { text-align: left }
+table.comp tr.act { background: var(--accent-soft) } table.comp th[scope=row] .lnk { font: 700 13px var(--f-marca) }
+/* el menú común de idioma (/idiomas.js) con las esquinas de Ondi Wifi */
+.idm{--idm-radio:var(--rb);--idm-radio-m:var(--r)}

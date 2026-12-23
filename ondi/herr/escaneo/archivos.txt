@@ -3,3 +3,11 @@
 ondi/herr/puente.js
 tema.js
 sonido.js
+idiomas.js
+# 1.8: las letras de Ondi para la pantalla del programa (Oxanium títulos, Barlow texto, IBM Plex Mono códigos)
+letras/oxanium-600.woff2
+letras/oxanium-700.woff2
+letras/barlow-400.woff2
+letras/barlow-500.woff2
+letras/barlow-600.woff2
+letras/ibm-plex-mono-500.woff2

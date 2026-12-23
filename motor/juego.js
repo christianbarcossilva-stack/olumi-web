@@ -7,7 +7,9 @@
 //  4. Reglas de ubicar: una cosa no entra adentro de otra ni atraviesa una pared («No entra ahí»), y lo que va arriba de una mesa se apoya en la mesa.
 // Este módulo no guarda nada del jugador: los ajustes cuelgan de `motor` (motor.aj, motor.canon), porque un módulo importado con dos direcciones
 // distintas se carga dos veces. Los paneles se arman acá adentro, sin depender de quién los abre, para poder dibujarlos mañana en un plano 3D (VR).
-import { THREE } from './nucleo.js?v=29';
+import { THREE } from './nucleo.js?v=41';
+import { aLaVista } from './ayudas.js?v=3';
+import * as M3 from './muebles3d.js?v=16';
 
 export function juego(M) {
   const { motor, objs, TIPOS, svg, esc, raiz, app, host, toast, canvas } = M, $ = (s, r = document) => r.querySelector(s);
@@ -16,8 +18,7 @@ export function juego(M) {
   // Lo que ocupa lugar en el piso. Queda afuera lo que se cuelga o se pega (cámaras, luces, paneles), la gente (se sienta en las sillas),
   // lo que es terreno o trazo (calles, canteros, cercos) y lo que contiene a otras cosas (galpones, módulos, edificios: esos cuentan por sus paredes).
   const SOLIDO = new Set(['mueble', 'vehiculo', 'rack', 'gabinete', 'ups', 'maquina', 'camion', 'chasis', 'arbol', 'tanque', 'escultura', 'columna', 'farol', 'cinta', 'pallets', 'fila', 'parada']);
-  const ARRIBA = /^(computerScreen|laptop|televisionModern|kitchenCoffeeMachine|cardboardBoxClosed)$/;   // se apoyan sobre un mueble
-  const ABAJO = /^(chair|chairDesk|chairModernCushion|stoolBar|trashcan)$/, MESA = /^(desk|deskCorner|table|tableCross|tableRound|tableCoffee|kitchenBar)$/;   // una silla entra abajo de una mesa
+  const ARRIBA = { test: M3.sobreMesa }, ABAJO = { test: M3.bajoMesa }, MESA = { test: M3.esMesa };   // lo que se apoya sobre un mueble, lo que entra abajo (una silla) y lo que es mesa
   const inv = new THREE.Matrix4(), m4 = new THREE.Matrix4(), mi = new THREE.Matrix4(), bx = new THREE.Box3(), b2 = new THREE.Box3(), v3 = new THREE.Vector3(), w3 = new THREE.Vector3();
   // la huella de una pieza: su caja en sus propios ejes (vale aunque esté girada). Se recuerda mientras no cambien sus mallas (un modelo puede llegar después).
   function huella(g) { let f = 0; g.traverse(k => { if (k.isMesh) f += 1 + (k.geometry.attributes.position ? k.geometry.attributes.position.count : 0); }); const ud = g.userData; if (ud._hu && ud._hu.f === f) return ud._hu;
@@ -37,14 +38,14 @@ export function juego(M) {
   function cruza(H, x0, z0, x1, z1) { const hx = Math.max(0.03, H.hx - 0.12), hz = Math.max(0.03, H.hz - 0.12); let t0 = 0, t1 = 1; const dx = x1 - x0, dz = z1 - z0;
     for (const [p, q] of [[-dx, x0 - (H.cx - hx)], [dx, (H.cx + hx) - x0], [-dz, z0 - (H.cz - hz)], [dz, (H.cz + hz) - z0]]) { if (Math.abs(p) < 1e-9) { if (q < 0) return false; continue; } const r = q / p; if (p < 0) { if (r > t1) return false; if (r > t0) t0 = r; } else { if (r < t0) return false; if (r < t1) t1 = r; } }
     return t1 - t0 > 1e-6 || (t0 <= t1 && Math.abs(dx) + Math.abs(dz) < 1e-6); }
-  const nombreDe = q => { const T = TIPOS[q.t]; if (q.t === 'mueble' && T.variantes) { const v = T.variantes.find(v => v.o.modelo === q.modelo); if (v) return v.n; } return q.nombre || T.n; };
+  const nombreDe = q => q.t === 'mueble' ? M3.nombreDe(q.modelo) : q.nombre || TIPOS[q.t].n;
   // ¿entra la pieza donde está? Devuelve { ok, por } y, para lo que se apoya, la altura a la que queda (y) o null si va al piso.
   function entra(p, o = {}) { const g = objs.get(p.id), res = { ok: true }; if (!g || p.pts || !SOLIDO.has(p.t) || p.montaje) return res; const H = huella(g); if (H.vacia) return res;
     const alto = H.y1 - H.y0, sube = p.t === 'mueble' && ARRIBA.test(p.modelo || ''), [cx, cz] = aMundo(g, H.cx, H.cz), E = M.E; let apoyo = null; const cerca = [];
     for (const q of E.piezas) { if (q === p || q._p || q.pts || !SOLIDO.has(q.t) || (o.ign && o.ign.has(q))) continue; const gq = objs.get(q.id); if (!gq || !gq.visible) continue;
       if (Math.abs((q.x || 0) - cx) > 30 || Math.abs((q.z || 0) - cz) > 30) continue; const Hq = huella(gq); if (Hq.vacia || Hq.y1 - Hq.y0 < 0.08) continue;   // una alfombra no estorba
       if (Math.hypot(gq.position.x - cx, gq.position.z - cz) > Math.hypot(H.hx, H.hz) + Math.hypot(Hq.hx, Hq.hz) + Math.hypot(Hq.cx, Hq.cz) + 0.2) continue; cerca.push([q, gq, Hq]);
-      if (sube && !(q.t === 'mueble' && (ARRIBA.test(q.modelo || '') || ABAJO.test(q.modelo || ''))) && Hq.y1 <= 1.9 && Hq.hx * Hq.hz > H.hx * H.hz && adentro(Hq, gq, cx, cz, 0) && (!apoyo || Hq.y1 > apoyo.y1)) apoyo = { q, y1: Hq.y1 }; }
+      if (sube && !(q.t === 'mueble' && (ARRIBA.test(q.modelo || '') || ABAJO.test(q.modelo || ''))) && Hq.y1 <= 1.9 && Hq.hx * Hq.hz > H.hx * H.hz && adentro(Hq, gq, cx, cz, 0) && (!apoyo || Hq.y1 > apoyo.y1)) apoyo = { q, y1: ((gq.userData.uso || {}).tapa) || Hq.y1 }; }
     let y0 = H.y0; if (sube) { res.y = apoyo ? Math.round(apoyo.y1 * 100) / 100 : (o.base ?? null); y0 = res.y ?? 0; } const y1 = y0 + alto;
     if (motor.aj.encimar) return res;
     for (const [q, gq, Hq] of cerca) { if (apoyo && q === apoyo.q) continue; if (Math.min(y1, Hq.y1) - Math.max(y0, Hq.y0) < 0.06) continue;
@@ -68,34 +69,41 @@ export function juego(M) {
   // ======================================================= 1. barra rápida =======================================================
   const CLAVE = 'motor.barra.' + app, NUM = i => (i === 9 ? '0' : String(i + 1)), HN = new Map(M.HERR.map(([k, n, t]) => [k, [n, t]]));
   // de fábrica quedan donde estaban las herramientas de siempre (1 mano, 2 varias, 3 pared, 4 recinto, 5 puerta, 6 ventana, 8 gotero, 9 maza) y dos cosas del inventario en 7 y 0
-  const SUGERIDAS = { olumi: [['mueble', 'desk'], ['mueble', 'chairDesk']], ondi: [['camara'], ['rack']], kliva: [['acceso'], ['camara']] };
-  function deFabrica() { const O = M.ofertas(), hay = ([t, modelo]) => O.find(o => o.t === t && (!modelo || (o.o && o.o.modelo === modelo))), sug = (SUGERIDAS[app] || []).map(hay).filter(Boolean);
+  const SUGERIDAS = { olumi: [['mueble', 'escritorio'], ['mueble', 'silla-operativa']], ondi: [['camara'], ['rack']], kliva: [['acceso'], ['camara']] };
+  function deFabrica() { const O = M.INV.ofertas(), hay = ([t, modelo]) => O.find(o => o.t === t && (!modelo || (o.o && o.o.modelo === modelo))), sug = (SUGERIDAS[app] || []).map(hay).filter(Boolean);
     for (const o of O) { if (sug.length >= 2) break; if (o.t && o.T && o.T.forma === 'punto' && !o.T.archivo && !sug.includes(o)) sug.push(o); }
     const it = o => (o ? { of: o.key, n: o.n } : null); return [{ h: 'mano' }, { h: 'varias' }, { h: 'pared' }, { h: 'recinto' }, { h: 'puerta' }, { h: 'ventana' }, it(sug[0]), { h: 'gotero' }, { h: 'maza' }, it(sug[1])]; }
   let B = null, enMano = null;
-  function leer() { let g = Array.isArray(M.barraCuenta) ? M.barraCuenta : null; if (!g) try { g = JSON.parse(localStorage.getItem(CLAVE)); } catch (er) {} const O = new Map(M.ofertas().map(o => [o.key, o]));
-    B = Array.isArray(g) && g.length === 10 ? g.map(c => (c && c.h && HN.has(c.h) && c.h !== 'catalogo' ? { h: c.h } : c && c.of && O.has(c.of) ? { of: c.of, n: O.get(c.of).n } : null)) : deFabrica(); }
+  function leer() { let g = Array.isArray(M.barraCuenta) ? M.barraCuenta : null; if (!g) try { g = JSON.parse(localStorage.getItem(CLAVE)); } catch (er) {} const O = new Map(M.INV.ofertas().map(o => [o.key, o]));
+    B = Array.isArray(g) && g.length === 10 ? g.map(c => c && c.of ? { ...c, of: M3.claveHoy(c.of) } : c).map(c => (c && c.h && HN.has(c.h) && c.h !== 'catalogo' ? { h: c.h } : c && c.of && O.has(c.of) ? { of: c.of, n: O.get(c.of).n } : null)) : deFabrica(); }
   const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(B)); } catch (er) {} M.alGuardarBarra && M.alGuardarBarra(); };   // y en la cuenta, si la app la guarda (host.prefs)
-  function pintar() { const box = $('#mbarra'); if (!box) return; if (!B) leer();
-    box.innerHTML = B.map((c, i) => { const n = NUM(i); if (!c) return `<button class="mslot vacio" data-slot="${i}" title="Casillero ${n} vacío: arrastrá acá algo del inventario" aria-label="Casillero ${n}, vacío"><sup>${n}</sup></button>`;
-      if (c.h) { const [nom, t] = HN.get(c.h); return `<button class="mslot" data-slot="${i}" data-h="${c.h}" aria-pressed="false" title="${esc(nom)} (${n}${t ? ' o ' + t : ''})" aria-label="${esc(nom)}">${svg(c.h)}<sup>${n}</sup></button>`; }
-      return `<button class="mslot" data-slot="${i}" data-of="${esc(c.of)}" aria-pressed="false" title="${esc(c.n)} (${n})" aria-label="${esc(c.n)}"><span class="mmini" data-mini="${esc(c.of)}">${M.iconoOferta(c.of)}</span><sup>${n}</sup></button>`; }).join('');
-    M.minis(); marcar(); }
+  // una rayita separa lo que es de distinta clase: elegir y mover, construir, las cosas del inventario, copiar y sacar
+  const CLASE = { mano: 'mover', varias: 'mover', gotero: 'sacar', maza: 'sacar' }, FAM = { pared: 'obra', recinto: 'obra', puerta: 'abre', ventana: 'abre', techo: 'techo', pintar: 'pinta', gotero: 'pinta', maza: 'peligro' };
+  function pintar() { const box = $('#mbarra'); if (!box) return; if (!B) leer(); let antes = '';
+    box.innerHTML = B.map((c, i) => { const n = NUM(i), cl = !c ? antes : c.of ? 'cosa' : CLASE[c.h] || 'obra', corte = i && cl !== antes ? ' corte' : ''; antes = cl; if (!c) return `<button class="mslot vacio" data-slot="${i}" title="Casillero ${n} vacío: arrastrá acá algo del inventario" aria-label="Casillero ${n}, vacío"><sup>${n}</sup></button>`;
+      if (c.h) { const [nom, t] = HN.get(c.h); return `<button class="mslot${corte}${FAM[c.h] ? ' f-' + FAM[c.h] : ''}" data-slot="${i}" data-n="${esc(nom.split(':')[0].replace('Elegir v', 'V'))}" data-h="${c.h}" aria-pressed="false" title="${esc(nom)} (${n}${t ? ' o ' + t : ''})" aria-label="${esc(nom)}">${svg(c.h, 36)}<sup>${n}</sup></button>`; }
+      const o = M.INV.de(c.of); return `<button class="mslot${corte}${o ? ' f-' + o.f : ''}" data-slot="${i}" data-n="${esc(c.n.length < 12 ? c.n : c.n.split(' ')[0])}" data-of="${esc(c.of)}" aria-pressed="false" title="${esc(c.n)} (${n})" aria-label="${esc(c.n)}"><span class="mmini" data-mini="${esc(c.of)}">${o ? M.INV.iconoOf(o, 36) : ''}</span><sup>${n}</sup></button>`; }).join('');
+    M.INV.minis(); marcar(); acomoda(); }
+  // en el celular la barra se corre con el dedo: los casilleros toman el ancho justo para que el último a la vista quede por la mitad (así se nota que sigue), y al volver está donde se la dejó
+  const TIRA = $('#mbarra').parentElement, KX = 'motor.barra.x.' + app; let corrida = 0, tX = 0; try { corrida = +localStorage.getItem(KX) || 0; } catch (er) {}
+  function acomoda() { if (!TIRA.offsetWidth) return; TIRA.style.removeProperty('--ms'); if (TIRA.scrollWidth < TIRA.clientWidth + 2) return; const S = [...$('#mbarra').children], w = S[0].offsetWidth, x0 = TIRA.getBoundingClientRect().left - TIRA.scrollLeft;
+    const m = S.map((b, i) => (TIRA.clientWidth - (b.getBoundingClientRect().left - x0 - i * w)) / (i + 0.5)).filter(v => v >= 46 && v <= 64).sort((a, b) => Math.abs(a - 54) - Math.abs(b - 54))[0]; if (m) TIRA.style.setProperty('--ms', m.toFixed(1) + 'px'); TIRA.scrollLeft = corrida; }
+  new ResizeObserver(acomoda).observe(TIRA); TIRA.addEventListener('scroll', () => { if (!TIRA.offsetWidth) return; corrida = Math.round(TIRA.scrollLeft); clearTimeout(tX); tX = setTimeout(() => { try { localStorage.setItem(KX, corrida); } catch (er) {} }, 300); }, { passive: true });
   // qué casillero queda marcado: el de la herramienta en uso o el de lo que se tiene en la mano
   function marcar() { const box = $('#mbarra'); if (!box) return; const ED = M.ED, v = canvas.dataset.h, ocupado = !!(ED.colocar || ED.linea || M.construyendo()); if (!ocupado) enMano = null;
-    box.querySelectorAll('.mslot').forEach(b => b.setAttribute('aria-pressed', b.dataset.h ? b.dataset.h === v : !!b.dataset.of && ocupado && b.dataset.of === enMano)); }
+    box.querySelectorAll('.mslot').forEach(b => b.setAttribute('aria-pressed', b.dataset.h ? b.dataset.h === v : !!b.dataset.of && ocupado && b.dataset.of === enMano)); const b = TIRA.querySelector('[aria-pressed=true]:not([data-h=mano])'); b && aLaVista(b); }
   function usar(i) { const c = B && B[i]; if (!c) { toast(`El casillero ${NUM(i)} está vacío: arrastrá algo del inventario (${motor.nomTecla(motor.teclaDe('inventario'))})`); return; }
-    if (c.h) { enMano = null; M.herramienta(c.h); return; } const o = M.ofertas().find(o => o.key === c.of); if (!o) return; if (enMano === c.of && (M.ED.colocar || M.ED.linea)) { M.herramienta('mano'); return; }   // tocar de nuevo lo que ya está en la mano lo guarda
-    enMano = c.of; M.elegirOferta(o); marcar(); }
+    if (c.h) { enMano = null; M.herramienta(c.h); return; } const o = M.INV.de(c.of); if (!o) return; if (enMano === c.of && (M.ED.colocar || M.ED.linea)) { M.herramienta('mano'); return; }   // tocar de nuevo lo que ya está en la mano lo guarda
+    enMano = c.of; M.INV.elegir(o); marcar(); }
   const poner = (i, c) => { B[i] = c; guardar(); pintar(); };
   $('#mbarra').addEventListener('click', e => { const b = e.target.closest('.mslot'); if (!b || arr.fue) return; e.stopPropagation(); usar(+b.dataset.slot); });
   $('#mbarra').addEventListener('contextmenu', e => { const b = e.target.closest('.mslot'); if (!b) return; e.preventDefault(); const i = +b.dataset.slot; if (B[i]) { poner(i, null); toast(`Casillero ${NUM(i)} vacío`); } });
 
   // ---------- arrastrar: del inventario a la barra, de un casillero a otro, o afuera para vaciarlo ----------
   const arr = { on: false, fue: false, t: null }; let fant = null;
-  const origen = el => { const s = el.closest('#mbarra .mslot'); if (s) return B[+s.dataset.slot] ? { de: +s.dataset.slot, c: B[+s.dataset.slot], el: s } : null; const c = el.closest('#mcl [data-of]'); if (c) return { c: { of: c.dataset.of, n: (c.lastElementChild || c).textContent }, el: c }; const h = el.closest('#mcl [data-herr]'); return h ? { c: { h: h.dataset.herr }, el: h } : null; };
+  const origen = el => { const s = el.closest('#mbarra .mslot'); if (s) return B[+s.dataset.slot] ? { de: +s.dataset.slot, c: B[+s.dataset.slot], el: s } : null; const c = el.closest('#mcl [data-of]'); if (c) return { c: { of: c.dataset.of, n: c.getAttribute('aria-label') || c.textContent }, el: c }; const h = el.closest('#mcl [data-herr]'); return h ? { c: { h: h.dataset.herr }, el: h } : null; };
   function empieza(o, e) { arr.on = true; arr.o = o; document.documentElement.classList.add('marrastra'); fant = document.createElement('div'); fant.id = 'mfant'; fant.className = 'vidrio'; const dib = o.el.querySelector('.mmini, svg'); fant.innerHTML = dib ? dib.outerHTML : ''; document.body.appendChild(fant); mueve(e); }
-  function mueve(e) { if (!fant) return; fant.style.transform = `translate(${e.clientX - 24}px,${e.clientY - 24}px)`; const s = document.elementFromPoint(e.clientX, e.clientY), b = s && s.closest('#mbarra .mslot'); document.querySelectorAll('#mbarra .mslot.cae').forEach(k => k !== b && k.classList.remove('cae')); if (b) b.classList.add('cae'); }
+  function mueve(e) { if (!fant) return; fant.style.transform = `translate(${e.clientX - 29}px,${e.clientY - 29}px)`; const s = document.elementFromPoint(e.clientX, e.clientY), b = s && s.closest('#mbarra .mslot'); document.querySelectorAll('#mbarra .mslot.cae').forEach(k => k !== b && k.classList.remove('cae')); if (b) b.classList.add('cae'); }
   function termina(e, cancela) { clearTimeout(arr.t); removeEventListener('pointermove', sigue, true); removeEventListener('pointerup', suelta, true); removeEventListener('pointercancel', aborta, true); if (!arr.on) { arr.ini = null; return; }
     arr.on = false; arr.fue = true; setTimeout(() => { arr.fue = false; }, 0); document.documentElement.classList.remove('marrastra'); if (fant) { fant.remove(); fant = null; } document.querySelectorAll('#mbarra .mslot.cae').forEach(k => k.classList.remove('cae')); const o = arr.o; arr.o = arr.ini = null; if (cancela) return;
     const s = document.elementFromPoint(e.clientX, e.clientY), b = s && s.closest('#mbarra .mslot'), r = $('#mtool').getBoundingClientRect(), lejos = e.clientY < r.top - 36 || e.clientX < r.left - 36 || e.clientX > r.right + 36;
@@ -112,22 +120,20 @@ export function juego(M) {
   raiz.insertAdjacentHTML('beforeend', '<div id="mpausa" hidden><section class="vidrio" role="dialog" aria-modal="true" aria-label="Menú de pausa"></section></div>');
   const PA = $('#mpausa'), hoja = PA.firstElementChild; let vista = 'menu', pide = null, retoma = false;
   const NOMBRES = { adelante: 'Caminar hacia adelante', atras: 'Caminar hacia atrás', izq: 'Paso a la izquierda', der: 'Paso a la derecha', saltar: 'Saltar (dos veces: volar)', correr: 'Correr', subir: 'Subir, volando', bajar: 'Bajar, volando', vista: 'Cambiar la vista', editar: 'Editar', inventario: 'Abrir el inventario', girar: 'Girar lo que tengo en la mano' };
-  const sw = (k, on) => `<button type="button" class="msw2" role="switch" aria-checked="${on}" data-sw="${k}"><i></i></button>`;
+  const sw = (k, on, n) => `<button type="button" class="msw2" role="switch" aria-checked="${on}" aria-label="${n}" data-sw="${k}"><i></i></button>`, soloDedo = matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches;   // sin mouse ni teclado: lo que habla de teclas no va
   function dibuja() { const R = M.RC.R, ED = M.ED, aj = motor.aj;
     if (vista === 'menu') hoja.innerHTML = `<p class="mpk">En pausa</p><h2>${esc(M.E.nombre || 'Maqueta')}</h2>
-      <button type="button" class="mpb pri" data-p="volver">Volver</button><button type="button" class="mpb" data-p="ajustes">Ajustes</button><button type="button" class="mpb" data-p="atajos">Atajos y gestos</button>
-      ${M.puede ? `<button type="button" class="mpb" data-p="editar">${ED.on ? 'Terminar de editar' : 'Editar la maqueta'}</button>` : ''}
-      <button type="button" class="mpb" data-p="paseo">${R.on ? 'Dejar de recorrer' : 'Recorrer caminando'}</button>
-      <button type="button" class="mpb sal" data-p="salir">Salir de la maqueta</button><p class="mpie"><kbd>Esc</kbd> vuelve</p>`;
-    else if (vista === 'atajos') hoja.innerHTML = `<header class="mph"><button type="button" class="mx" data-p="menu" aria-label="Volver al menú">${svg('atras', 16)}</button><h2>Atajos y gestos</h2></header><div class="mpsc">${atajos()}</div>`;
+      ${[['volver', 'play', 'Volver', ' pri'], ['ajustes', 'engranaje', 'Ajustes'], ['atajos', soloDedo ? 'mano' : 'teclado', soloDedo ? 'Gestos' : 'Atajos y gestos'], M.puede && ['editar', 'editar', ED.on ? 'Terminar de editar' : 'Editar la maqueta'], ['paseo', 'caminar', R.on ? 'Dejar de recorrer' : 'Recorrer caminando'], ['salir', 'salir', 'Salir de la maqueta', ' sal']].filter(Boolean).map(([k, ic, n, c]) => `<button type="button" class="mpb${c || ''}" data-p="${k}">${svg(ic, k === 'salir' ? 20 : 28)}${n}</button>`).join('')}${soloDedo ? '' : '<p class="mpie"><kbd>Esc</kbd> vuelve</p>'}`;
+    else if (vista === 'atajos') hoja.innerHTML = `<header class="mph"><button type="button" class="mx" data-p="menu" aria-label="Volver al menú">${svg('atras', 16)}</button><h2>${soloDedo ? 'Gestos' : 'Atajos y gestos'}</h2></header><div class="mpsc">${atajos()}</div>`;
     else hoja.innerHTML = `<header class="mph"><button type="button" class="mx" data-p="menu" aria-label="Volver al menú">${svg('atras', 16)}</button><h2>Ajustes</h2></header><div class="mpsc">
+      <h4>Apariencia</h4><div class="mpf mpfs"><span>Íconos</span></div><div class="mest3" role="group" aria-label="Estilo de los íconos">${[['volumen', 'Volumen', 'Piezas de maqueta'], ['trazo', 'Trazo con color', 'Dibujo de línea']].map(([k, n, d]) => `<button type="button" data-ico="${k}" aria-pressed="${(aj.iconos || 'volumen') === k}"><div>${['pared', 'puerta', 'pintar', 'camara'].map(i => svg(i, 30)).join('')}</div><span>${n}<small>${d}</small></span></button>`).join('')}</div>
       ${motor.calidades ? `<h4>Imagen</h4><label class="mpf"><span>Calidad<small>${({ auto: 'Automática: en el celular, mientras movés la vista se dibuja más liviano y al soltar vuelve nítida.', alta: 'Siempre nítida. En un celular viejo puede ir a los saltos.', liviana: 'Para equipos lentos: menos nitidez y sombras más simples.' })[motor.calidad()]}</small></span><select id="mpcal" aria-label="Calidad de imagen">${motor.calidades.map(([k, n]) => `<option value="${k}"${motor.calidad() === k ? ' selected' : ''}>${n}</option>`).join('')}</select></label>` : ''}
-      <h4>Mouse</h4><label class="mpf"><span>Sensibilidad</span><input type="range" id="mpsens" min="0.2" max="3" step="0.05" value="${aj.sens}" aria-label="Sensibilidad del mouse"><output id="mpsv">× ${(+aj.sens).toFixed(2).replace('.', ',')}</output></label>
-      <div class="mpf"><span>Invertir el eje vertical</span>${sw('invY', aj.invY)}</div>
+      ${soloDedo ? '' : `<h4>Mouse</h4><label class="mpf"><span>Sensibilidad</span><input type="range" id="mpsens" min="0.2" max="3" step="0.05" value="${aj.sens}" aria-label="Sensibilidad del mouse"><output id="mpsv">× ${(+aj.sens).toFixed(2).replace('.', ',')}</output></label>
+      <div class="mpf"><span>Invertir el eje vertical</span>${sw('invY', aj.invY, 'Invertir el eje vertical')}</div>
       <h4>Controles</h4>${Object.keys(motor.ACC).map(a => `<div class="mpf"><span>${NOMBRES[a]}</span><button type="button" class="mkbd${pide === a ? ' pide' : ''}" data-tecla="${a}">${pide === a ? 'Apretá una tecla…' : esc(motor.nomTecla(motor.teclaDe(a)))}</button></div>`).join('')}
       <div class="mpf"><span>Barra rápida</span><b class="mkfija">1 a 0</b></div><div class="mpf"><span>Menú de pausa</span><b class="mkfija">Esc</b></div><div class="mpf"><span>Cancelar lo que tengo en la mano</span><b class="mkfija">Clic derecho</b></div>
-      <p class="mpn" id="mpaviso" hidden></p><button type="button" class="mpb chico" data-p="fabrica">Volver a las teclas de fábrica</button>
-      <h4>Construcción</h4><div class="mpf"><span>Dejar encimar cosas<small>Apagado, una cosa no entra adentro de otra ni atraviesa una pared.</small></span>${sw('encimar', aj.encimar)}</div>
+      <button type="button" class="mpb chico" data-p="fabrica">Volver a las teclas de fábrica</button>`}<p class="mpn" id="mpaviso" hidden></p>
+      <h4>Construcción</h4><div class="mpf"><span>Dejar encimar cosas<small>Apagado, una cosa no entra adentro de otra ni atraviesa una pared.</small></span>${sw('encimar', aj.encimar, 'Dejar encimar cosas')}</div>
       ${M.puede ? '<button type="button" class="mpb chico" data-p="barra">Volver a la barra rápida de fábrica</button>' : ''}
       ${host && host.personaje ? '' : `<h4>Mi personaje</h4><label class="mpf"><span>Cómo me ven al recorrer<small>Cambia la próxima vez que entres a recorrer.</small></span><select id="mpper" aria-label="Mi personaje">${M.personajes.map(([k, n]) => `<option value="${k}"${(aj.personaje || 'tec-h') === k ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>`}
       </div>`; }
@@ -138,12 +144,12 @@ export function juego(M) {
       ['Vista', [['Arrastrar · rueda', 'Mover · acercar'], ['Clic derecho', 'Girar la vista'], ['T · U', 'Planta desde arriba · vista general'], ['L · J', 'Hora del día · capas'], [`${t('editar')} · C · O`, 'Editar · recorrer caminando · pantalla completa']]],
       ['Recorrer', [[['adelante', 'izq', 'atras', 'der'].map(t).join(' '), 'Caminar'], [t('correr'), 'Correr'], [t('saltar'), 'Saltar (dos veces: volar)'], [`${t('subir')} · ${t('bajar')}`, 'Subir · bajar volando'], [t('vista'), 'Primera o tercera persona'], ['M', 'Soltar o tomar el mouse']]],
       ['Con el dedo', [['Un dedo', 'Mover la vista · tocar elige'], ['Dos dedos', 'Pellizcar acerca · girar gira la vista'], ['Mantener apretado', 'Agarrar una pieza para moverla'], ['La ficha', 'Girar, duplicar, copiar estilo y sacar']]]];
-    return G.map(([h, L]) => `<h4>${h}</h4>${L.map(([k, n]) => `<div class="mpf"><span>${esc(n)}</span><b class="mkfija">${esc(k)}</b></div>`).join('')}`).join('') + '<p class="mpie">Las teclas se cambian en Ajustes › Controles</p>'; }
+    return (soloDedo ? G.slice(-1) : G).map(([h, L]) => `<h4>${h}</h4>${L.map(([k, n]) => `<div class="mpf"><span>${esc(n)}</span><b class="mkfija">${esc(k)}</b></div>`).join('')}`).join('') + (soloDedo ? '' : '<p class="mpie">Las teclas se cambian en Ajustes › Controles</p>'); }
   function pausa(on, v) { if (on === !PA.hidden && (!on || !v || v === vista)) return; if (on) { M.cancelarAgarre(); retoma = M.RC.R.on && M.RC.puedeMira(); if (motor.mirando) motor.mira(false); M.RC.R.k = {}; vista = v || 'menu'; pide = null; dibuja(); PA.hidden = false; document.documentElement.classList.add('mpausada'); const b = hoja.querySelector('button'); b && b.focus(); }
     else { PA.hidden = true; pide = null; document.documentElement.classList.remove('mpausada'); canvas.focus({ preventScroll: true }); } motor.dirty = true; }
   const volver = () => { pausa(false); if (retoma && M.RC.R.on) motor.mira(true); };   // el clic en «Volver» sirve para que el navegador deje tomar el mouse de nuevo
   const aviso = t => { const el = $('#mpaviso'); if (el) { el.textContent = t; el.hidden = !t; } };
-  PA.addEventListener('click', e => { if (e.target === PA) { volver(); return; } const sws = e.target.closest('[data-sw]'), tk = e.target.closest('[data-tecla]'), b = e.target.closest('[data-p]');
+  PA.addEventListener('click', e => { if (e.target === PA) { volver(); return; } const ico = e.target.closest('[data-ico]'); if (ico) { const v = ico.dataset.ico; if (v === 'volumen') delete motor.aj.iconos; else motor.aj.iconos = v; motor.guardarAj(); document.documentElement.dataset.iconos = v; for (const b of PA.querySelectorAll('[data-ico]')) b.setAttribute('aria-pressed', b === ico); return; } const sws = e.target.closest('[data-sw]'), tk = e.target.closest('[data-tecla]'), b = e.target.closest('[data-p]');
     if (sws) { const k = sws.dataset.sw; motor.aj[k] = !motor.aj[k]; motor.guardarAj(); sws.setAttribute('aria-checked', motor.aj[k]); return; }
     if (tk) { pide = pide === tk.dataset.tecla ? null : tk.dataset.tecla; dibuja(); return; } if (!b) return; const p = b.dataset.p;
     if (p === 'volver') volver(); else if (p === 'ajustes' || p === 'menu' || p === 'atajos') { vista = p; pide = null; dibuja(); const f = hoja.querySelector('button'); f && f.focus(); }

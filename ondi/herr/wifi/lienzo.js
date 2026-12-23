@@ -94,6 +94,13 @@ function dibujar() {
     if (sel) { g.strokeStyle = 'rgba(11,95,255,.35)'; g.lineWidth = ancho + 8; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); }
     g.strokeStyle = m.c; g.lineWidth = ancho; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
     if (w.m === 'estanteria' && ancho > 6) { g.save(); g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 1; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); g.restore(); } }
+  // las paredes encontradas en el plano, punteadas con el color del material de su grupo (todavía no son paredes)
+  const PR = E.propuesta && E.propuesta.piso === pi.id ? E.propuesta : null;
+  if (PR) { g.save(); g.lineCap = 'butt';
+    for (const p of PR.paredes) { const [x1, y1] = P(...p.a), [x2, y2] = P(...p.b), m = D.MATERIALES[PR.grupos[p.g].m] || D.MATERIALES.ladrillo; g.strokeStyle = colores.oscuro ? 'rgba(0,0,0,.6)' : 'rgba(255,255,255,.85)'; g.lineWidth = clamp(p.esp * v.z, 3, 12) + 3; g.setLineDash([]); g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
+      g.strokeStyle = m.c; g.lineWidth = clamp(p.esp * v.z, 3, 12); g.setLineDash([9, 5]); g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); }
+    if (PR.conPuertas) for (const q of PR.puertas) { const [x1, y1] = P(...q.a), [x2, y2] = P(...q.b); g.setLineDash([2, 3]); g.strokeStyle = '#0B5FFF'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); g.setLineDash([]); g.fillStyle = '#0B5FFF'; for (const [a, b] of [[x1, y1], [x2, y2]]) { g.beginPath(); g.arc(a, b, 3, 0, 7); g.fill(); } }
+    g.restore(); }
   // puertas y ventanas: un hueco en la pared con su símbolo
   if (E.capas.aberturas) for (const o of pi.aberturas) { const [x1, y1] = P(...o.a), [x2, y2] = P(...o.b), m = D.MATERIALES[o.m] || D.MATERIALES.madera, sel = E.sel && E.sel.k === 'abertura' && E.sel.id === o.id;
     const dx = x2 - x1, dy = y2 - y1, l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l, a = clamp(.16 * v.z, 4, 14);
@@ -109,17 +116,22 @@ function dibujar() {
   // los APs que se oyeron al medir, donde se oyeron más fuerte
   if (E.capas.medidos && OW.medGrupos) for (const gr of OW.medGrupos) { if (!gr.pos) continue; const [x, y] = P(gr.pos[0], gr.pos[1]);
     g.save(); g.translate(x, y); g.rotate(Math.PI / 4); g.fillStyle = colores.papel; g.strokeStyle = gr.color || colores.ink; g.lineWidth = 2.5; g.beginPath(); g.rect(-6, -6, 12, 12); g.fill(); g.stroke(); g.restore();
-    if (E.capas.etiquetas) etiqueta(x + 11, y - 9, (gr.ap ? gr.nombre + ' (medido)' : gr.ssid || 'AP') + ' · ' + gr.canal, gr.color, { izq: true }); }
+    if (E.capas.etiquetas) etiqueta(x + 11, y - 9, (gr.ap ? gr.nombre + ' (' + (OW.t ? OW.t('medido') : 'medido') + ')' : gr.ssid || 'AP') + ' · ' + gr.canal, gr.color, { izq: true }); }
   // access points
   if (E.capas.aps) { const banda = E.p.ajustes.banda;
     pi.aps.forEach((a, i) => { const [x, y] = P(a.x, a.y), sel = E.sel && E.sel.k === 'ap' && E.sel.id === a.id, col = D.HILOS[i % 12][1], R = M.radio(OW.apCalc ? OW.apCalc(a) : a, banda);
       if (sel) { g.fillStyle = 'rgba(11,95,255,.2)'; g.beginPath(); g.arc(x, y, 20, 0, 7); g.fill(); }
+      if (R && R.sec) { // antena direccional: el haz (su apertura) hacia donde apunta; elegido, con la manija para girarlo
+        const ang = (R.sec.rumbo - 90) * Math.PI / 180, ab = Math.min(170, R.sec.haz) * Math.PI / 360, L = sel ? 62 : 46;
+        g.save(); g.beginPath(); g.moveTo(x, y); g.arc(x, y, L, ang - ab, ang + ab); g.closePath(); const gr = g.createRadialGradient(x, y, 6, x, y, L); gr.addColorStop(0, col + '99'); gr.addColorStop(1, col + '14');
+        g.fillStyle = gr; g.fill(); g.strokeStyle = col; g.globalAlpha = .7; g.lineWidth = 1.2; g.setLineDash([3, 3]); g.stroke(); g.restore();
+        if (sel) { const hx = x + Math.cos(ang) * L, hy = y + Math.sin(ang) * L; g.strokeStyle = '#0B5FFF'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x, y); g.lineTo(hx, hy); g.stroke(); g.fillStyle = '#FFFFFF'; g.beginPath(); g.arc(hx, hy, 6, 0, 7); g.fill(); g.lineWidth = 2; g.stroke(); } }
       g.save(); g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 6; g.shadowOffsetY = 1.5; g.fillStyle = '#FFFFFF'; g.beginPath(); g.arc(x, y, 11, 0, 7); g.fill(); g.restore();
       g.lineWidth = 3.4; g.strokeStyle = R ? col : '#9AA3AA'; g.beginPath(); g.arc(x, y, 9.2, 0, 7); g.stroke(); if (i % 12 === 5) { g.lineWidth = 1; g.strokeStyle = '#9AA3AA'; g.beginPath(); g.arc(x, y, 11, 0, 7); g.stroke(); }
       g.fillStyle = R ? '#14171A' : '#9AA3AA'; g.beginPath(); g.arc(x, y, 2.6, 0, 7); g.fill();
       if (sel) { g.strokeStyle = '#0B5FFF'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 14, 0, 7); g.stroke(); }
       if (E.capas.etiquetas) { const c = R && R.canal ? ' · ' + R.canal : R ? '' : ' · sin ' + D.BANDAS[banda].corto, chico = v.z < 14 || W < 600;
-        etiqueta(x, y + 15, (chico ? String(i + 1) : (a.nombre || 'AP ' + (i + 1))) + (chico ? '' : c), col); } }); }
+        etiqueta(x, R && R.sec && Math.cos(R.sec.rumbo * Math.PI / 180) < -.3 ? y - 34 : y + 15, (chico ? String(i + 1) : (a.nombre || 'AP ' + (i + 1))) + (chico ? '' : c), col); } }); }
   // el rack o switch de donde salen los cables (para la lista de materiales)
   if (E.p.rack && E.p.rack.piso === pi.id) { const [x, y] = P(E.p.rack.x, E.p.rack.y); g.save(); g.fillStyle = '#2B3036'; g.strokeStyle = '#FFFFFF'; g.lineWidth = 2; g.beginPath(); g.roundRect(x - 9, y - 11, 18, 22, 3); g.fill(); g.stroke();
     g.strokeStyle = '#8DB2FF'; g.lineWidth = 1.5; for (const dy of [-5, 0, 5]) { g.beginPath(); g.moveTo(x - 5, y + dy); g.lineTo(x + 5, y + dy); g.stroke(); } g.restore();
@@ -168,6 +180,7 @@ function tocar(px, py) {
     if (E.sel.k === 'pared') { const w = pi.paredes.find(x => x.id === E.sel.id); if (w) for (const k of ['a', 'b']) if (d2(...P(...w[k])) < 10) return { k: 'pared', id: w.id, punta: k }; }
     if (E.sel.k === 'abertura') { const o = pi.aberturas.find(x => x.id === E.sel.id); if (o) for (const k of ['a', 'b']) if (d2(...P(...o[k])) < 10) return { k: 'abertura', id: o.id, punta: k }; }
     if (E.sel.k === 'zona') { const z = pi.zonas.find(x => x.id === E.sel.id); if (z) for (let i = 0; i < z.pts.length; i++) if (d2(...P(...z.pts[i])) < 10) return { k: 'zona', id: z.id, vert: i }; }
+    if (E.sel.k === 'ap') { const a = pi.aps.find(x => x.id === E.sel.id), R = a && M.radio(OW.apCalc ? OW.apCalc(a) : a, E.p.ajustes.banda); if (R && R.sec) { const ang = (R.sec.rumbo - 90) * Math.PI / 180, [x, y] = P(a.x, a.y); if (d2(x + Math.cos(ang) * 62, y + Math.sin(ang) * 62) < 11) return { k: 'ap', id: a.id, giro: true }; } }
   }
   if (E.capas.aps) for (let i = pi.aps.length - 1; i >= 0; i--) { const a = pi.aps[i]; if (d2(...P(a.x, a.y)) < 15) return { k: 'ap', id: a.id }; }
   if (E.capas.aberturas) for (const o of pi.aberturas) { const [x1, y1] = P(...o.a), [x2, y2] = P(...o.b); if (M.distSeg(px, py, x1, y1, x2, y2) < 8) return { k: 'abertura', id: o.id }; }
@@ -291,7 +304,7 @@ OW.lienzoIniciar = function () {
 /* ---------- arrastrar lo elegido ---------- */
 OW.arrastrar = function (t, w0, w, forzar) {
   const pi = OW.pisoActual(), dx = w[0] - w0[0], dy = w[1] - w0[1];
-  if (t.k === 'ap') { const a = pi.aps.find(x => x.id === t.id); if (a) { a.x += dx; a.y += dy; } }
+  if (t.k === 'ap') { const a = pi.aps.find(x => x.id === t.id); if (a && t.giro) { let r = Math.atan2(w[0] - a.x, -(w[1] - a.y)) * 180 / Math.PI; r = ((r % 360) + 360) % 360; a.rumbo = forzar ? r : Math.round(r / 5) * 5 % 360; } else if (a) { a.x += dx; a.y += dy; } }
   else if (t.k === 'pared') { const p = pi.paredes.find(x => x.id === t.id); if (!p) return;
     if (t.punta) { const viejo = p[t.punta].slice(), otro = t.punta === 'a' ? p.b : p.a; t.libre = t.libre || viejo.slice(); t.libre = [t.libre[0] + dx, t.libre[1] + dy];
       const n = iman(t.libre, otro, forzar, { punto: viejo, pared: p.id });

@@ -37,9 +37,10 @@ const BD = OW.BD = {
   guardarImagen: (id, blob) => op('imagenes', 'readwrite', s => s.put({ id, blob }))
 };
 
-/* ---------- proyectos nuevos ---------- */
-OW.pisoNuevo = (nombre, ancho, largo) => ({ id: nid(), nombre: nombre || 'Planta baja', alto: 3, ancho: ancho || 30, largo: largo || 20, plano: null, paredes: [], aberturas: [], zonas: [], aps: [], rutas: [] });
-OW.proyectoNuevo = nombre => ({ formato: 'ondi-wifi', v: 1, id: nid(), nombre: nombre || 'Proyecto sin nombre', creado: Date.now(), cambiado: Date.now(),
+/* ---------- proyectos nuevos (los nombres que pone Ondi Wifi salen en el idioma elegido; después son datos de cada uno) ---------- */
+const T = OW.t = s => { try { return window.idiomas ? window.idiomas.traducir(s) : s; } catch (e) { return s; } };
+OW.pisoNuevo = (nombre, ancho, largo) => ({ id: nid(), nombre: nombre || T('Planta baja'), alto: 3, ancho: ancho || 30, largo: largo || 20, plano: null, paredes: [], aberturas: [], zonas: [], aps: [], rutas: [] });
+OW.proyectoNuevo = nombre => ({ formato: 'ondi-wifi', v: 1, id: nid(), nombre: nombre || T('Proyecto sin nombre'), creado: Date.now(), cambiado: Date.now(),
   ajustes: { banda: '5', fuente: 'pred', vista: 'senal', req: 'datos', amb: 'general', equipo: 'notebook', losa: 'oficina', corr: 0, radioMed: 5, red: '', usarCal: true, cal: null, anchos: { '2.4': 20, '5': 40, '6': 80 }, dfs: false },
   pisos: [OW.pisoNuevo()] });
 OW.apNuevo = (x, y, modelo, numero) => {
@@ -50,7 +51,7 @@ OW.apNuevo = (x, y, modelo, numero) => {
 
 /* ---------- el ejemplo: una oficina inventada de 32 × 18 m ---------- */
 OW.ejemplo = function () {
-  const p = OW.proyectoNuevo('Oficina de ejemplo'), pi = p.pisos[0]; pi.nombre = 'Planta baja'; pi.ancho = 32; pi.largo = 18;
+  const p = OW.proyectoNuevo(T('Oficina de ejemplo')), pi = p.pisos[0]; pi.nombre = T('Planta baja'); pi.ancho = 32; pi.largo = 18;
   const pared = (a, b, m) => pi.paredes.push({ id: nid(), a, b, m }), ab = (a, b, tipo, m) => pi.aberturas.push({ id: nid(), a, b, tipo, m: m || D.ABERTURAS[tipo].mat });
   // fachada de ladrillo doble con ventanas
   pared([0, 0], [32, 0], 'ladrillo2'); pared([32, 0], [32, 18], 'ladrillo2'); pared([32, 18], [0, 18], 'ladrillo2'); pared([0, 18], [0, 0], 'ladrillo2');
@@ -66,10 +67,10 @@ OW.ejemplo = function () {
   pared([0, 4.5], [6, 4.5], 'ladrillo'); pared([6, 4.5], [6, 0], 'ladrillo'); ab([4, 4.5], [4.9, 4.5], 'puerta');
   // sala de servidores de bloque con puerta de chapa
   pared([26, 13], [32, 13], 'bloque'); pared([26, 13], [26, 18], 'bloque'); ab([26, 14], [26, 15], 'puerta', 'chapa');
-  pi.zonas.push({ id: nid(), nombre: 'Sala de reuniones', req: 'voz', pts: [[21.2, .2], [31.8, .2], [31.8, 6.8], [21.2, 6.8]] });
-  pi.zonas.push({ id: nid(), nombre: 'Oficinas', req: 'datos', pts: [[.2, 12.2], [11.8, 12.2], [11.8, 17.8], [.2, 17.8]] });
-  pi.zonas.push({ id: nid(), nombre: 'Planta libre', req: 'datos', pts: [[6.2, 5.2], [20.8, 5.2], [20.8, 7.2], [31.8, 7.2], [31.8, 12.8], [25.8, 12.8], [25.8, 17.8], [12.2, 17.8], [12.2, 11.8], [.2, 11.8], [.2, 4.8], [6.2, 4.8]] });
-  [[9, 8, 'Recepción'], [26.5, 3.6, 'Sala de reuniones'], [19, 12, 'Planta libre']].forEach(([x, y, n], i) => { const a = OW.apNuevo(x, y, 'u6plus', i + 1); a.nombre = n; pi.aps.push(a); });
+  pi.zonas.push({ id: nid(), nombre: T('Sala de reuniones'), req: 'voz', equipos: 14, perfil: 'video', pts: [[21.2, .2], [31.8, .2], [31.8, 6.8], [21.2, 6.8]] });
+  pi.zonas.push({ id: nid(), nombre: T('Oficinas'), req: 'datos', equipos: 9, perfil: 'oficina', pts: [[.2, 12.2], [11.8, 12.2], [11.8, 17.8], [.2, 17.8]] });
+  pi.zonas.push({ id: nid(), nombre: T('Planta libre'), req: 'datos', equipos: 45, perfil: 'oficina', pts: [[6.2, 5.2], [20.8, 5.2], [20.8, 7.2], [31.8, 7.2], [31.8, 12.8], [25.8, 12.8], [25.8, 17.8], [12.2, 17.8], [12.2, 11.8], [.2, 11.8], [.2, 4.8], [6.2, 4.8]] });
+  [[9, 8, 'Recepción'], [26.5, 3.6, 'Sala de reuniones'], [19, 12, 'Planta libre']].forEach(([x, y, n], i) => { const a = OW.apNuevo(x, y, 'u6plus', i + 1); a.nombre = T(n); pi.aps.push(a); });
   p.ajustes.req = 'datos'; p.ejemplo = true;
   return p;
 };
@@ -125,7 +126,8 @@ OW.importar = async function (texto) {
   let d; try { d = JSON.parse(texto); } catch (e) { throw new Error('Ese archivo no es un proyecto de Ondi Wifi.'); }
   if (d && d.formato === 'ondi-wifi' && d.proyecto && Array.isArray(d.proyecto.pisos)) {
     const imagenes = {}; for (const [id, u] of Object.entries(d.imagenes || {})) imagenes[id] = await deDataURL(u);
-    const p = d.proyecto; p.id = nid(); delete p.ondi; // un archivo no queda atado al estudio de Ondi de donde salió for (const pi of p.pisos) for (const k of ['paredes', 'aberturas', 'zonas', 'aps', 'rutas']) pi[k] = Array.isArray(pi[k]) ? pi[k] : [];
+    const p = d.proyecto; p.id = nid(); delete p.ondi; // un archivo no queda atado al estudio de Ondi de donde salió
+    for (const pi of p.pisos) for (const k of ['paredes', 'aberturas', 'zonas', 'aps', 'rutas']) pi[k] = Array.isArray(pi[k]) ? pi[k] : [];
     return { proyecto: p, rutas: d.rutas || {}, imagenes };
   }
   const v = M.desdeViejo(d, nid);

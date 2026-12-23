@@ -1,13 +1,14 @@
 /* Ondi Cámaras · el plano: dibujo, herramientas y arrastres. Todo en metros; la vista pasa de metros a píxeles de pantalla.
    Convenciones de los editores conocidos: rueda = zoom, espacio o botón del medio = mover la vista, dos dedos = zoom y
    mover, Mayús = suma a la selección y endereza ángulos, Alt = sin imán. */
-import { DORI, RAD, ppmEn, pose as poseDe } from './optica.js?v=5';
-import { cobertura, bordes, esquinas, dentro, resumenArea, nivelEn as nivelCob } from './cobertura.js?v=5';
-import { camaraNueva, lenteDe, datosCam, nid, TIPOS_OBST, PERSONAS, VEHICULOS, patente, grados, NIVELES_ZONA } from './estado.js?v=5';
-import { cumplimiento } from './zonas.js?v=5';
-import { PUNTAS_CABLE, RESERVA_CABLE, MAX_TRAMO } from './grabacion.js?v=5';
+import { DORI, RAD, ppmEn, pose as poseDe } from './optica.js?v=6';
+import { cobertura, bordes, esquinas, dentro, resumenArea, nivelEn as nivelCob } from './cobertura.js?v=6';
+import { camaraNueva, lenteDe, datosCam, nid, TIPOS_OBST, PERSONAS, VEHICULOS, patente, grados, NIVELES_ZONA } from './estado.js?v=6';
+import { cumplimiento } from './zonas.js?v=6';
+import { PUNTAS_CABLE, RESERVA_CABLE, MAX_TRAMO } from './grabacion.js?v=6';
 
 const TAU = Math.PI * 2;
+const tr = s => window.idiomas ? window.idiomas.traducir(s) : s;   // los textos del plano también van en el idioma elegido
 const COLN = DORI.map(d => d.c);
 
 export function crearPlano(canvas, api) {
@@ -18,6 +19,7 @@ export function crearPlano(canvas, api) {
   const off = document.createElement('canvas'), oc = off.getContext('2d');
   const P = () => api.P();
   let expOp = {};   // lo que pide la imagen que se exporta: { sinFondo, nombres }
+  let fantasma = null;   // la cámara que se sugiere para una zona: se ve punteada, con su cobertura, hasta que se acepta
   const capa = k => exportando ? (k === 'nombres' ? expOp.nombres !== false : k === 'ciegos' ? false : true) : api.capa(k);
 
   /* ---------- vista ---------- */
@@ -142,6 +144,9 @@ export function crearPlano(canvas, api) {
     for (const h of p.personas) persona(c, h, sel.has(h.id), hover && hover.id === h.id);
     if (p.rack) rack(c, p.rack, sel.has('rack'), hover && hover.id === 'rack', camSel);
     for (const q of p.camaras) camara(c, q, sel.has(q.id), hover && hover.id === q.id);
+    if (fantasma && !exportando) { const v = cobDe(fantasma, false, 0); c.save(); c.beginPath(); c.rect(x0, y0, pw, ph); c.clip(); c.setTransform(dpr * V.s, 0, 0, dpr * V.s, dpr * V.tx, dpr * V.ty);
+      c.globalAlpha = .5; for (let lv = 3; lv >= 0; lv--) { c.fillStyle = COLN[lv]; c.fill(v.caminos.niveles[lv]); } c.globalAlpha = 1; c.lineWidth = 2 / V.s; c.setLineDash([7 / V.s, 5 / V.s]); c.strokeStyle = K.acento; c.stroke(v.caminos.borde); c.restore();
+      c.save(); c.globalAlpha = .85; camara(c, fantasma, false, false, true); c.restore(); }
     for (const id of sel) { const o = buscar(id); if (o) manijas(c, o); }
     ubicarRotulos(c);
     if (exportando) return;
@@ -185,13 +190,13 @@ export function crearPlano(canvas, api) {
   function obstaculo(c, o, sel, hov) {
     const P4 = esquinas(o).map(q => [X(q[0]), Y(q[1])]); c.save();
     if (o.tipo === 'techo') { c.beginPath(); P4.forEach((q, i) => i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.closePath(); c.fillStyle = sel || hov ? K.acento + '12' : (K.osc ? 'rgba(255,255,255,.025)' : 'rgba(14,17,20,.025)'); c.fill();
-      if (sel || hov) { c.setLineDash([10, 6]); c.lineWidth = sel ? 2 : 1.3; c.strokeStyle = sel ? K.acento : K.ink2; c.stroke(); c.setLineDash([]); const cx = P4.reduce((a, q) => a + q[0], 0) / 4, cy = P4.reduce((a, q) => a + q[1], 0) / 4; rotulos.push({ x: cx, y: cy, d: 0, txt: `${o.nombre || 'Techo'} · ${m2(o.alto)} m`, prio: 0 }); }
+      if (sel || hov) { c.setLineDash([10, 6]); c.lineWidth = sel ? 2 : 1.3; c.strokeStyle = sel ? K.acento : K.ink2; c.stroke(); c.setLineDash([]); const cx = P4.reduce((a, q) => a + q[0], 0) / 4, cy = P4.reduce((a, q) => a + q[1], 0) / 4; rotulos.push({ x: cx, y: cy, d: 0, txt: tr(`${o.nombre || 'Techo'} · ${m2(o.alto)} m`), prio: 0 }); }
       c.restore(); return; } c.beginPath(); P4.forEach((q, i) => i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.closePath();
     c.fillStyle = K.obst; c.fill(); c.save(); c.clip();
     if (o.tipo === 'estanteria' || o.tipo === 'caja' || o.tipo === 'contenedor') { c.strokeStyle = K.obstB; c.globalAlpha = .35; c.lineWidth = 1; const paso = o.tipo === 'contenedor' ? 0.5 : 0.9, ang = (o.rot || 0) * RAD, cx = X(o.x), cy = Y(o.y), L = Math.hypot(o.w, o.l) * V.s;
       c.translate(cx, cy); c.rotate(ang); c.beginPath(); for (let t = -L; t < L; t += paso * V.s) { if (o.tipo === 'contenedor') { c.moveTo(t, -L); c.lineTo(t, L); } else { c.moveTo(t, -L); c.lineTo(t + L, L); } } c.stroke(); }
     c.restore(); c.beginPath(); P4.forEach((q, i) => i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.closePath(); c.lineWidth = sel ? 2 : 1.2; c.strokeStyle = sel ? K.acento : hov ? K.ink2 : K.obstB; c.stroke();
-    if (V.s * Math.min(o.w, o.l) > 26 && V.s * Math.max(o.w, o.l) > 70) { c.fillStyle = K.muted; c.font = `500 11px ${K.fuente}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(`${o.nombre || TIPOS_OBST[o.tipo]?.n || 'Obstáculo'} · ${m2(o.alto)} m`, X(o.x), Y(o.y)); }
+    if (V.s * Math.min(o.w, o.l) > 26 && V.s * Math.max(o.w, o.l) > 70) { c.fillStyle = K.muted; c.font = `500 11px ${K.fuente}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(tr(`${o.nombre || TIPOS_OBST[o.tipo]?.n || 'Obstáculo'} · ${m2(o.alto)} m`), X(o.x), Y(o.y)); }
     c.restore(); }
   function pared(c, w, sel, hov) { c.save(); c.lineCap = 'butt'; c.strokeStyle = sel ? K.acento : (w.alto < 2.2 ? K.paredBaja : K.pared); c.lineWidth = Math.max(w.alto < 2.2 ? 2 : 3, (w.grosor || 0.2) * V.s);
     if (hov && !sel) c.globalAlpha = .75; c.beginPath(); c.moveTo(X(w.a[0]), Y(w.a[1])); c.lineTo(X(w.b[0]), Y(w.b[1])); c.stroke();
@@ -204,19 +209,19 @@ export function crearPlano(canvas, api) {
     c.setLineDash([7, 4]); c.lineWidth = sel ? 2.5 : 1.8; c.strokeStyle = sel ? K.acento : col; c.stroke(); c.setLineDash([]); c.restore();
     const cx = P4.reduce((a, q) => a + q[0], 0) / 4, cy = P4.reduce((a, q) => a + q[1], 0) / 4, pct = r ? ` · ${Math.floor(r.pct)} %` : '';
     // si el nombre entero no entra en la zona (plano chico o zona angosta), solo el porcentaje; elegida, siempre entero
-    c.save(); c.font = `600 11.5px ${K.fuente}`; const largo = `${z.nombre || 'Zona'} · ${NIVELES_ZONA[z.nivel] || ''}${pct}`, anchoZ = Math.max(...P4.map(q => q[0])) - Math.min(...P4.map(q => q[0])), entra = c.measureText(largo).width + 12 <= anchoZ + 40; c.restore();
+    c.save(); c.font = `600 11.5px ${K.fuente}`; const largo = tr(`${z.nombre || 'Zona'} · ${NIVELES_ZONA[z.nivel] || ''}`) + pct, anchoZ = Math.max(...P4.map(q => q[0])) - Math.min(...P4.map(q => q[0])), entra = c.measureText(largo).width + 12 <= anchoZ + 40; c.restore();
     const corto = r ? `${Math.floor(r.pct)} %` : (z.nombre || 'Zona');
     rotulos.push({ x: cx, y: cy, d: 0, txt: entra || sel ? largo : corto, corto, fuerte: true, color: col, prio: sel ? 0 : 1.5 }); }
   // el rack o el grabador: de ahí salen los cables; con una cámara elegida se ve el recorrido en L que se usa para estimar el cable
   function rack(c, r, sel, hov, camSel) { const x = X(r.x), y = Y(r.y);
     if (camSel) { const h = Math.abs(camSel.x - r.x) + Math.abs(camSel.y - r.y), tot = Math.ceil((h + (camSel.alto || 3) + PUNTAS_CABLE) * (1 + RESERVA_CABLE)), col = tot > MAX_TRAMO ? '#E5383B' : camSel.color;
       c.save(); c.strokeStyle = col; c.lineWidth = 1.6; c.setLineDash([2, 4]); c.lineCap = 'round'; c.beginPath(); c.moveTo(x, y); c.lineTo(X(camSel.x), y); c.lineTo(X(camSel.x), Y(camSel.y)); c.stroke(); c.restore();
-      rotulos.push({ x: X(camSel.x), y, d: 14, txt: `Cable ≈ ${tot} m${tot > MAX_TRAMO ? ' · más de 90 m' : ''}`, color: col, fuerte: tot > MAX_TRAMO, prio: 0.5 }); }
+      rotulos.push({ x: X(camSel.x), y, d: 14, txt: tr(`Cable ≈ ${tot} m`) + (tot > MAX_TRAMO ? ' · ' + tr('más de 90 m') : ''), color: col, fuerte: tot > MAX_TRAMO, prio: 0.5 }); }
     c.save(); c.translate(x, y); c.shadowColor = 'rgba(0,0,0,.3)'; c.shadowBlur = 5; c.fillStyle = K.osc ? '#C9D0D5' : '#2C3238'; c.beginPath(); c.roundRect(-9, -11, 18, 22, 3); c.fill(); c.shadowColor = 'transparent';
     c.strokeStyle = K.osc ? '#2C3238' : '#fff'; c.lineWidth = 1.4; c.beginPath(); for (const yy of [-6, -1, 4]) { c.moveTo(-5, yy); c.lineTo(5, yy); } c.stroke();
     c.fillStyle = '#3ADB86'; c.beginPath(); c.arc(5, 8, 1.3, 0, TAU); c.fill(); c.restore();
     if (sel || hov) { c.save(); c.strokeStyle = sel ? K.acento : K.ink2; c.lineWidth = 2; c.beginPath(); c.roundRect(x - 14, y - 16, 28, 32, 6); c.stroke(); c.restore(); }
-    rotulos.push({ x, y, d: 24, txt: 'Rack', prio: sel ? 0 : 2 }); }
+    rotulos.push({ x, y, d: 24, txt: tr('Rack'), prio: sel ? 0 : 2 }); }
   function persona(c, h, sel, hov) { const x = X(h.x), y = Y(h.y), r = Math.max(5, 0.27 * V.s), a = (h.rumbo || 0) * RAD; c.save();
     c.translate(x, y); c.rotate(a); c.fillStyle = K.persona; c.beginPath(); c.ellipse(0, 0, r * 0.62, r, 0, 0, TAU); c.fill();
     c.beginPath(); c.moveTo(r * 0.55, -r * 0.45); c.lineTo(r * 1.25, 0); c.lineTo(r * 0.55, r * 0.45); c.closePath(); c.fill();
@@ -231,19 +236,20 @@ export function crearPlano(canvas, api) {
     c.fillStyle = '#fff'; c.fillRect(L / 2 - 1.5, -0.2 * V.s, 2.5, 0.4 * V.s); c.fillRect(-L / 2 - 1, -0.2 * V.s, 2.5, 0.4 * V.s);
     if (sel || hov) { c.strokeStyle = sel ? K.acento : K.ink2; c.lineWidth = 2; c.beginPath(); c.roundRect(-L / 2 - 4, -A / 2 - 4, L + 8, A + 8, 6); c.stroke(); }
     c.restore(); if (V.s > 8 || sel || hov) rotulos.push({ x: X(v.x), y: Y(v.y), d: Math.max(A, L) / 2 + 12, txt: v.patente || v.nombre, prio: sel ? 0 : hov ? 1 : 3 }); }
-  function camara(c, q, sel, hov) { const x = X(q.x), y = Y(q.y), a = (q.rumbo || 0) * RAD, d = datosCam(q); c.save(); c.translate(x, y);
+  function camara(c, q, sel, hov, fant) { const x = X(q.x), y = Y(q.y), a = (q.rumbo || 0) * RAD, d = datosCam(q); c.save(); c.translate(x, y);
     c.shadowColor = 'rgba(0,0,0,.35)'; c.shadowBlur = 6; c.shadowOffsetY = 1.5;
     c.rotate(a); c.fillStyle = q.color; c.strokeStyle = '#fff'; c.lineWidth = 2;
     if (d.M.forma === 'domo' || d.M.forma === 'turret') { c.beginPath(); c.arc(0, 0, 10, 0, TAU); c.fill(); c.stroke(); c.shadowColor = 'transparent'; c.fillStyle = '#fff'; c.beginPath(); c.arc(3, 0, 3.6, 0, TAU); c.fill(); c.fillStyle = q.color; c.beginPath(); c.arc(3.6, 0, 1.8, 0, TAU); c.fill(); }
     else { c.beginPath(); c.roundRect(-11, -6.5, 20, 13, 3.5); c.fill(); c.stroke(); c.shadowColor = 'transparent'; c.fillStyle = '#fff'; c.beginPath(); c.moveTo(9, -4); c.lineTo(14, -6.5); c.lineTo(14, 6.5); c.lineTo(9, 4); c.closePath(); c.fill(); c.fillRect(-7, -1.2, 9, 2.4); }
     c.restore();
     if (sel || hov) { c.save(); c.strokeStyle = sel ? K.acento : K.ink2; c.lineWidth = 2; c.beginPath(); c.arc(x, y, 16, 0, TAU); c.stroke(); c.restore(); }
+    if (fant) { c.save(); c.strokeStyle = K.acento; c.lineWidth = 2; c.setLineDash([3, 3]); c.beginPath(); c.arc(x, y, 16, 0, TAU); c.stroke(); c.restore(); rotulos.push({ x, y, d: 27, txt: tr(q.nombre), fuerte: true, color: K.acento, prio: 0, arriba: true }); return; }
     if (capa('nombres') || sel || hov) rotulos.push({ x, y, d: 27, txt: q.nombre, corto: q.nombre.split(' · ')[0], fuerte: sel, color: q.color, prio: sel ? 0 : hov ? 1 : 2, arriba: true }); }
   function manijas(c, o) {
     c.save();
     if (o.t === 'cam') { const q = o.o, m = mira(q); c.strokeStyle = q.color; c.lineWidth = 1.5; c.setLineDash([4, 4]); c.beginPath(); c.moveTo(X(q.x), Y(q.y)); c.lineTo(X(m[0]), Y(m[1])); c.stroke(); c.setLineDash([]);
       c.beginPath(); c.arc(X(m[0]), Y(m[1]), 7, 0, TAU); c.fillStyle = K.papel; c.fill(); c.lineWidth = 2; c.strokeStyle = q.color; c.stroke(); c.beginPath(); c.arc(X(m[0]), Y(m[1]), 2.5, 0, TAU); c.fillStyle = q.color; c.fill(); }
-    if (o.t === 'pared') { cuadro(c, X(o.o.a[0]), Y(o.o.a[1])); cuadro(c, X(o.o.b[0]), Y(o.o.b[1])); const mx = (o.o.a[0] + o.o.b[0]) / 2, my = (o.o.a[1] + o.o.b[1]) / 2; etiqueta(c, X(mx), Y(my) - 16, `${m2(Math.hypot(o.o.b[0] - o.o.a[0], o.o.b[1] - o.o.a[1]))} m · alto ${m2(o.o.alto)} m`); }
+    if (o.t === 'pared') { cuadro(c, X(o.o.a[0]), Y(o.o.a[1])); cuadro(c, X(o.o.b[0]), Y(o.o.b[1])); const mx = (o.o.a[0] + o.o.b[0]) / 2, my = (o.o.a[1] + o.o.b[1]) / 2; etiqueta(c, X(mx), Y(my) - 16, tr(`${m2(Math.hypot(o.o.b[0] - o.o.a[0], o.o.b[1] - o.o.a[1]))} m · alto ${m2(o.o.alto)} m`)); }
     if (esRect(o.t)) { const E = esquinas(o.o); E.forEach(q => cuadro(c, X(q[0]), Y(q[1]))); const g = giroObs(o.o); c.strokeStyle = K.acento; c.lineWidth = 1.5; const mt = [(E[0][0] + E[1][0]) / 2, (E[0][1] + E[1][1]) / 2];
       c.beginPath(); c.moveTo(X(mt[0]), Y(mt[1])); c.lineTo(X(g[0]), Y(g[1])); c.stroke(); punto(c, X(g[0]), Y(g[1]), 5); }
     if (o.t === 'per' || o.t === 'veh') { const g = giroDe(o); c.strokeStyle = K.acento; c.lineWidth = 1.5; c.beginPath(); c.moveTo(X(o.o.x), Y(o.o.y)); c.lineTo(X(g[0]), Y(g[1])); c.stroke(); punto(c, X(g[0]), Y(g[1]), 5); }
@@ -251,7 +257,7 @@ export function crearPlano(canvas, api) {
   function cuadro(c, x, y) { c.fillStyle = K.papel; c.strokeStyle = K.acento; c.lineWidth = 1.5; c.fillRect(x - 4, y - 4, 8, 8); c.strokeRect(x - 4, y - 4, 8, 8); }
   function cota(c, a, b, escala) { c.save(); const xa = X(a[0]), ya = Y(a[1]), xb = X(b[0]), yb = Y(b[1]), ang = Math.atan2(yb - ya, xb - xa), n = [-Math.sin(ang) * 6, Math.cos(ang) * 6];
     c.strokeStyle = escala ? '#E5383B' : K.acento; c.lineWidth = 1.6; c.beginPath(); c.moveTo(xa, ya); c.lineTo(xb, yb); c.moveTo(xa + n[0], ya + n[1]); c.lineTo(xa - n[0], ya - n[1]); c.moveTo(xb + n[0], yb + n[1]); c.lineTo(xb - n[0], yb - n[1]); c.stroke();
-    punto(c, xa, ya, 3.5); punto(c, xb, yb, 3.5); etiqueta(c, (xa + xb) / 2, (ya + yb) / 2 - 15, escala ? 'Marcá la medida real' : m2(Math.hypot(b[0] - a[0], b[1] - a[1])) + ' m', true, escala ? '#E5383B' : K.acento); c.restore(); }
+    punto(c, xa, ya, 3.5); punto(c, xb, yb, 3.5); etiqueta(c, (xa + xb) / 2, (ya + yb) / 2 - 15, escala ? tr('Marcá la medida real') : m2(Math.hypot(b[0] - a[0], b[1] - a[1])) + ' m', true, escala ? '#E5383B' : K.acento); c.restore(); }
 
   /* ---------- geometría de las manijas ---------- */
   function mira(q) { const h = P().analisis, dz = q.alto - h, t = (q.incl || 0) * RAD, a = (q.rumbo || 0) * RAD;
@@ -402,7 +408,7 @@ export function crearPlano(canvas, api) {
     else { vistaMovida(); V.tx -= e.deltaX; V.ty -= e.deltaY; pedir(); api.vista && api.vista(V); } }
 
   canvas.addEventListener('pointerdown', abajo); canvas.addEventListener('pointermove', mueve); canvas.addEventListener('pointerup', arriba); canvas.addEventListener('pointercancel', arriba);
-  canvas.addEventListener('pointerleave', () => { if (hoverV) { hoverV = null; pedir(); } api.cursor && api.cursor(null); });
+  canvas.addEventListener('pointerleave', () => { ultimoCursor = null; if (hoverV) { hoverV = null; pedir(); } api.cursor && api.cursor(null); });
   canvas.addEventListener('dblclick', doble); canvas.addEventListener('wheel', rueda, { passive: false });
   canvas.addEventListener('contextmenu', e => { e.preventDefault(); if (drag) return; const h = tocar(e.offsetX, e.offsetY); api.menu && api.menu(e.clientX, e.clientY, h && h.t !== 'manija' ? h.o.id : null, aM(e.offsetX, e.offsetY)); });
   new ResizeObserver(() => medir()).observe(canvas);
@@ -423,6 +429,18 @@ export function crearPlano(canvas, api) {
       if (o.t === 'per') c.nombre = 'Persona ' + p.sig.per++; if (o.t === 'veh') { c.nombre = 'Vehículo ' + p.sig.veh++; c.patente = patente(); }
       o.L.push(c); nuevos.push(c.id); }
     api.seleccionar(nuevos); COB.clear(); api.cambio('duplicar'); api.sonido('equipo'); }
+  /* copiar y pegar: lo copiado son copias de los objetos ({ t, o }); se pegan con ids y nombres nuevos, con su centro en el punto m
+     (donde está el mouse) o corridos un metro si no hay punto */
+  function copia() { const sel = api.sel(), L = []; for (const id of sel) { const o = buscar(id); if (o && o.t !== 'rack') L.push({ t: o.t, o: JSON.parse(JSON.stringify(o.o)) }); } return L; }
+  function pegar(L, m) { const p = P(); if (!L || !L.length) return []; api.marcar();
+    const cs = L.map(q => q.t === 'pared' ? [(q.o.a[0] + q.o.b[0]) / 2, (q.o.a[1] + q.o.b[1]) / 2] : [q.o.x, q.o.y]), cx = cs.reduce((a, q) => a + q[0], 0) / cs.length, cy = cs.reduce((a, q) => a + q[1], 0) / cs.length;
+    const dx = m ? redondo(m[0] - cx) : 1, dy = m ? redondo(m[1] - cy) : 1, nuevos = [], LIS = { cam: 'camaras', pared: 'paredes', obs: 'obstaculos', per: 'personas', veh: 'vehiculos', zona: 'zonas' };
+    for (const q of L) { const k = LIS[q.t]; if (!k) continue; const c = JSON.parse(JSON.stringify(q.o)); c.id = nid(q.t[0]);
+      if (q.t === 'pared') { c.a = [c.a[0] + dx, c.a[1] + dy]; c.b = [c.b[0] + dx, c.b[1] + dy]; } else { c.x += dx; c.y += dy; }
+      if (q.t === 'cam') { c.nombre = 'CAM ' + p.sig.cam++; c.color = ['#0B5FFF', '#FF7A1A', '#18A957', '#7A4FE0', '#E5383B', '#19C6C1'][p.sig.cam % 6]; }
+      if (q.t === 'zona') c.nombre = 'Zona ' + p.sig.zona++; if (q.t === 'per') c.nombre = 'Persona ' + p.sig.per++; if (q.t === 'veh') { c.nombre = 'Vehículo ' + p.sig.veh++; c.patente = patente(); }
+      if (!p[k]) p[k] = []; p[k].push(c); nuevos.push(c.id); }
+    api.seleccionar(nuevos); COB.clear(); api.cambio('pegar'); api.sonido('equipo'); return nuevos; }
   function ponerEn(tipo, m) { const p = P(); api.marcar();
     if (tipo === 'cam') { const pg = pegarAPared(m), pos = pg ? pg.pos : [redondo(m[0]), redondo(m[1])], c = camaraNueva(p, pos[0], pos[1], api.ultimo('cam')); c.rumbo = pg ? Math.round(pg.rumbo) : Math.round(Math.atan2(p.plano.alto / 2 - c.y, p.plano.ancho / 2 - c.x) / RAD); p.camaras.push(c); api.seleccionar([c.id]); api.cambio('camaras', [c.id]); }
     if (tipo === 'per') { const cam = camaraCercana(m[0], m[1]), h = { id: nid('h'), nombre: 'Persona ' + p.sig.per++, x: redondo(m[0]), y: redondo(m[1]), rumbo: cam ? Math.round(Math.atan2(cam.y - m[1], cam.x - m[0]) / RAD) : -90, modelo: PERSONAS[(p.sig.per - 2) % PERSONAS.length].id, pose: 'parado' }; p.personas.push(h); api.seleccionar([h.id]); api.cambio('personas'); }
@@ -460,6 +478,6 @@ export function crearPlano(canvas, api) {
   tema();
   return { pedir, ajustar, zoomEn, invalidar, setHerr, get herr() { return herr; }, get vista() { return V; }, set vista(v) { V = v; pedir(); }, tema, borrarSel, empujar, girar, duplicar, escapar, terminarPared,
     set espacio(v) { espacio = v; canvas.className = v ? 'c-mano' : herr === 'sel' ? '' : herr === 'mano' ? 'c-mano' : 'c-cruz'; }, get medida() { return medida; }, set medida(v) { medida = v; pedir(); },
-    cobDe, centrarEn, verTodo, tiempos: TIEMPOS, ponerEn, imagen, miniPNG, zonas: () => ZON, calcularZonas: zonas,
+    cobDe, centrarEn, verTodo, tiempos: TIEMPOS, ponerEn, imagen, miniPNG, copia, pegar, get cursorM() { return ultimoCursor; }, get fantasma() { return fantasma; }, set fantasma(v) { fantasma = v; pedir(); }, zonas: () => ZON, calcularZonas: zonas,
     nivelEn(c, x, y) { const v = COB.get(c.id); if (!v) return null; const nv = nivelCob(v.cob, x, y), q = [x, P().analisis, y]; return { nivel: nv, ppm: ppmEn(lenteDe(c), poseDe(c), q) }; }, imagenPNG, miniatura, programarResumen, aM, X, Y, mira, get ancho() { return W; }, get alto() { return H; } };
 }

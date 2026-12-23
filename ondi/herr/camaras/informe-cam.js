@@ -1,18 +1,21 @@
 /* Ondi Cámaras · el informe para el cliente, en PDF (usa el módulo común ondi/herr/comun/informe.js).
-   Portada con el plano · resumen · plano con la cobertura de día y de noche · una ficha por cámara (datos, distancias DORI,
-   la vista 3D de día y de noche con el recorte de la cara o la patente) · zonas pedidas · grabación · lista de materiales ·
-   de dónde sale cada dato. Las cuentas son las mismas de la pantalla; lo estimado dice que es estimado. Sin precios. */
+   Portada con el plano · resumen · plano con la cobertura de día y de noche · el mosaico (cómo se ven todas juntas en el
+   grabador, de día y de noche) · una ficha por cámara (datos, distancias DORI, la cámara de costado, la vista 3D de día y de
+   noche con el recorte de la cara o la patente) · zonas pedidas · grabación · lista de materiales (la misma de la pantalla,
+   con lo agregado a mano) · de dónde sale cada dato. Las cuentas son las mismas de la pantalla; lo estimado dice que es
+   estimado. Sin precios. */
 import '../comun/informe.js?v=2';
-import { DORI, RAD, resumen as resumenCam } from './optica.js?v=5';
-import { MARCAS } from './catalogo.js?v=5';
-import { resumenArea } from './cobertura.js?v=5';
-import { calcular, materiales, CODECS, MOVIMIENTO, fmt } from './grabacion.js?v=5';
-import { CUMPLE, CASI } from './zonas.js?v=5';
-import * as E from './estado.js?v=5';
+import { DORI, RAD, resumen as resumenCam } from './optica.js?v=6';
+import { MARCAS } from './catalogo.js?v=6';
+import { resumenArea } from './cobertura.js?v=6';
+import { calcular, materiales, CODECS, MOVIMIENTO, fmt } from './grabacion.js?v=6';
+import { CUMPLE, CASI } from './zonas.js?v=6';
+import * as E from './estado.js?v=6';
+import { perfil } from './perfil.js?v=6';
 
 const n1 = (v, d = 1) => fmt(v, d), m = (v, d) => v == null || !isFinite(v) ? '—' : fmt(v, d ?? (v < 10 ? 2 : 1)) + ' m';
 const pct = v => fmt(v, v < 10 ? 1 : 0) + ' %';
-const nombreModelo = c => { const d = E.datosCam(c), M = d.M; return M.marca === 'gen' ? 'Cámara genérica' : `${MARCAS[M.marca]} ${M.modelo}`; };
+const nombreModelo = c => { const d = E.datosCam(c), M = d.M; return M.marca === 'gen' ? 'Cámara genérica' : M.propio ? `${M.modelo} (modelo propio)` : `${MARCAS[M.marca]} ${M.modelo}`; };
 const EST = { cumple: 'Cumple', casi: 'Casi', no: 'No cumple' };
 
 // agranda un recorte sin suavizar: cada píxel de la cámara se ve como un cuadradito (como en la pantalla)
@@ -22,6 +25,9 @@ function pixelado(src, alto = 300, marco = 3 / 4) {
   const s = Math.min(cv.width / src.width, cv.height / src.height), w = src.width * s, h = src.height * s; g.imageSmoothingEnabled = false; g.drawImage(src, (cv.width - w) / 2, (cv.height - h) / 2, w, h); return cv;
 }
 function conRecuadro(r) { if (!r.recuadro) return r.imagen; const cv = r.imagen, g = cv.getContext('2d'), k = cv.width / r.W; g.strokeStyle = '#fff'; g.lineWidth = Math.max(2, cv.width / 400); g.strokeRect(r.recuadro.x * k, r.recuadro.y * k, r.recuadro.w * k, r.recuadro.h * k); return cv; }
+// el dibujo de costado (SVG) pasado a imagen, al doble para que se lea
+async function perfilImg(c, L, Rc, h) { const { svg } = perfil(c, L, Rc, h, { ancho: 520, alto: 200 }), im = await window.OndiInforme.cargarImagen('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg));
+  const cv = document.createElement('canvas'); cv.width = 1040; cv.height = 400; cv.getContext('2d').drawImage(im, 0, 0, 1040, 400); return cv; }
 function textoObjetivo(i) { if (!i) return 'Sin nadie a quien mirar'; if (!i.visible) return `${i.nombre}: ${i.motivo || 'no se ve'}`;
   const lv = DORI[i.nivel]; return `${i.nombre}: ${lv ? lv.n.toLowerCase() : 'ni se detecta'} · ${n1(i.ppm, 0)} px/m a ${m(i.dist, 1)}${i.oscuro ? ' · fuera de la luz' : ''}${i.espaldas ? ' · de espaldas' : ''}`; }
 
@@ -29,7 +35,7 @@ function textoObjetivo(i) { if (!i) return 'Sin nadie a quien mirar'; if (!i.vis
    → { bytes, paginas } */
 export async function armar(ctx) {
   const { P, plano } = ctx, I = window.OndiInforme, hoy = new Date(), cams = P.camaras, momento0 = P.momento;
-  const pasos = 4 + (ctx.fotos ? cams.length * 2 : 0); let paso = 0; const avanza = t => ctx.progreso && ctx.progreso(t, ++paso, pasos);
+  const pasos = 5 + (ctx.fotos ? cams.length * 2 : 0); let paso = 0; const avanza = t => ctx.progreso && ctx.progreso(t, ++paso, pasos);
   const fecha = hoy.toLocaleDateString('es-UY', { day: 'numeric', month: 'long', year: 'numeric' });
   const inf = I.crear({ titulo: P.nombre, marca: 'Ondi Cámaras', autor: P.autor || '', asunto: 'Diseño de CCTV', color: '#0B5FFF' });
 
@@ -68,6 +74,14 @@ export async function armar(ctx) {
   if (cams.length) inf.datos([['Espacio para grabar', `${n1(G.necesario, 1)} TB (${G.G.dias} días)`], ['Discos', G.disco ? `${G.disco.n} × ${G.disco.tb} TB` : '—'], ['Grabador', `${G.canales} canales`], ['Consumo PoE', `${n1(G.w, 1)} W${G.estimadoW ? ' (estimado)' : ''}`]]);
   if (P.notas) { inf.subtitulo('Notas'); inf.texto(P.notas); }
 
+  /* ---------- las fotos de cada cámara (se sacan una vez: van al mosaico y a la ficha de cada una) ---------- */
+  let mod = null; const FOT = new Map(); if (ctx.fotos && cams.length) { try { mod = await ctx.cargar3D(); } catch (e) { mod = null; } }
+  if (mod) for (const c of cams) { const d = E.datosCam(c), L = E.lenteDe(c), objetivo = E.mejorObjetivo(P, c), f = {};
+    for (const mo of ['dia', 'noche']) { avanza(`Sacando la foto de ${c.nombre} ${mo === 'dia' ? 'de día' : 'de noche'}…`);
+      try { f[mo] = await mod.foto({ P, cam: c, L, datos: d, ancho: Math.min(1100, d.M.W), noche: mo === 'noche', objetivo, cuerpo: false, osd: true }); } catch (e) { f[mo] = null; } }
+    FOT.set(c.id, f); }
+  else if (ctx.fotos) paso += cams.length * 2;
+
   /* ---------- plano ---------- */
   inf.seccion('Plano y cobertura', { nueva: true });
   const ley = DORI.map(d => ({ color: d.c, texto: `${d.n} · ${n1(d.ppm)} px/m` }));
@@ -75,29 +89,33 @@ export async function armar(ctx) {
   inf.leyenda(ley.concat(P.zonas.length ? [{ color: '#0F9D58', texto: 'Zona que cumple' }, { color: '#C98A00', texto: 'Casi' }, { color: '#E5383B', texto: 'No cumple' }] : []));
   inf.imagen(planoNoche, { maxAlto: 300, pie: 'De noche · hasta donde llega la luz (infrarroja o blanca) de cada cámara, según su hoja de datos', borde: true });
 
+  /* ---------- el mosaico: así se ven todas en el grabador ---------- */
+  if (FOT.size) { avanza('Armando el mosaico…');
+    inf.seccion('Así se ve en el grabador', { nueva: true, texto: `Las ${cams.length} ${cams.length === 1 ? 'cámara' : 'cámaras'} juntas, como en la pantalla del grabador, con los píxeles de verdad de cada una. Arriba de día; abajo de noche, con la luz de cada cámara.` });
+    for (const mo of ['dia', 'noche']) { const L = cams.map(c => (FOT.get(c.id) || {})[mo]).filter(Boolean); if (L.length) inf.imagen(E.imagenMosaico(L, 1600), { maxAlto: 330, pie: mo === 'dia' ? 'De día' : 'De noche', borde: false }); } }
+  else paso++;
+
   /* ---------- una ficha por cámara ---------- */
-  let mod = null; if (ctx.fotos && cams.length) { try { mod = await ctx.cargar3D(); } catch (e) { mod = null; } }
   for (const [i, c] of cams.entries()) {
     const d = E.datosCam(c), L = E.lenteDe(c), M = d.M, Rc = resumenCam(L, c, P.analisis, d.ir);
     if (i === 0) inf.seccion('Cámaras, una por una', { nueva: true }); else inf.salto();
     inf.subtitulo(c.nombre, { color: c.color });
     inf.datos([['Modelo', nombreModelo(c)], ['Tipo', M.nombre || 'Genérica'], ['Lente', c.f ? `${n1(c.f, 1)} mm` : 'fija'], ['Ángulo', `${n1(L.hfov, 1)}° × ${n1(L.vfov, 1)}°`],
       ['Resolución', `${M.W} × ${M.H}`], ['Altura', m(c.alto)], ['Rumbo', `${n1(E.grados(c.rumbo), 1)}°`], ['Inclinación', `${n1(c.incl, 1)}° hacia abajo`],
-      [d.luz === 'blanca' ? 'Luz blanca de noche' : 'Infrarrojo de noche', `${n1(d.ir, 0)} m`], ['Zona ciega al pie', Rc.ciego > 0.05 ? 'hasta ' + m(Rc.ciego) : 'no tiene']]);
+      [d.luz === 'blanca' ? 'Luz blanca de noche' : 'Infrarrojo de noche', `${n1(d.ir, 0)} m`], ['Zona ciega al pie', Rc.ciego > 0.05 ? 'hasta ' + m(Rc.ciego) : 'no tiene'],
+      ...(M.w ? [['Consumo (hoja)', `${n1(M.w, 1)} W`]] : []), ...(M.ip ? [['Protección', M.ip]] : [])]);
+    try { inf.imagen(await perfilImg(c, L, Rc, P.analisis), { maxAlto: 150, pie: `De costado: lo que abarca la imagen y hasta dónde llega cada nivel a ${m(P.analisis)} de altura`, borde: true }); } catch (e) { /* sin el dibujo, sigue */ }
     inf.tabla({ columnas: ['Nivel', 'Píxeles por metro', 'Hasta (línea recta)', `Desde el pie (a ${m(P.analisis)})`], anchos: [1.6, 1.2, 1.3, 1.5], alinear: ['izq', 'der', 'der', 'der'],
       filas: Rc.dori.map(q => [{ texto: q.n, color: q.c }, n1(q.ppm) + ' px/m', m(q.s), q.r > 0 ? m(q.r) : 'no llega']) });
-    if (mod) {
-      const objetivo = E.mejorObjetivo(P, c), fotos = {};
-      for (const mo of ['dia', 'noche']) { avanza(`Sacando la foto de ${c.nombre} ${mo === 'dia' ? 'de día' : 'de noche'}…`);
-        try { fotos[mo] = await mod.foto({ P, cam: c, L, datos: d, ancho: Math.min(1100, M.W), noche: mo === 'noche', objetivo, cuerpo: false, osd: true }); } catch (e) { fotos[mo] = null; } }
-      const ok = Object.values(fotos).filter(Boolean);
+    if (FOT.has(c.id)) {
+      const fotos = FOT.get(c.id), ok = Object.values(fotos).filter(Boolean);
       if (ok.length) {
         inf.imagenes(['dia', 'noche'].filter(mo => fotos[mo]).map(mo => ({ src: conRecuadro(fotos[mo]), pie: mo === 'dia' ? 'De día, con los píxeles de la cámara' : 'De noche' })), { columnas: 2 });
         const rec = ['dia', 'noche'].filter(mo => fotos[mo] && fotos[mo].zoom);
         if (rec.length) inf.imagenes(rec.map(mo => ({ src: pixelado(fotos[mo].zoom, 320, fotos[mo].recuadro && fotos[mo].recuadro.w > fotos[mo].recuadro.h ? 4 / 3 : 3 / 4), pie: `${mo === 'dia' ? 'Día' : 'Noche'} · ${textoObjetivo(fotos[mo].info)}` })), { columnas: 2, alto: 150 });
         else inf.nota('Sin una persona o un vehículo frente a esta cámara: no hay recorte de cara o patente.');
       }
-    } else if (ctx.fotos) { paso += 2; }
+    }
     inf.nota(M.marca === 'gen' ? 'Cámara genérica: datos puestos a mano.' : `Datos de la hoja «${M.hoja}»${M.nota ? '. ' + M.nota : ''}.`);
   }
 
@@ -124,7 +142,8 @@ export async function armar(ctx) {
     inf.nota(`Espacio: Mbps ÷ 8 × 3600 × horas × días, en TB decimales (como se venden los discos), más 10 % de margen. Switch: consumo × 1,25 (no pasar del 80 % de su presupuesto); si el switch reserva por clase, cuente 15,4 W por puerto (${n1(G.porClase, 1)} W). Cable: recorrido en L desde el rack (por bandeja o caño) + subida a la cámara + 1,5 m de puntas, con 10 % de reserva.`);
 
     inf.seccion('Lista de materiales', { nueva: false, texto: 'Sin precios. Las cantidades salen del diseño; el modelo exacto de grabador, discos y switch se elige con estas medidas.' });
-    inf.tabla({ columnas: ['', 'Cant.', 'Nota'], anchos: [2.6, 0.7, 3], alinear: ['izq', 'der', 'izq'], filas: materiales(cams.map(c => ({ modelo: c.gen ? 'gen' : c.modelo })), G, id => id === 'gen' ? 'Cámara genérica' : nombreModelo(cams.find(c => c.modelo === id && !c.gen))).map(x => [x.item, String(x.cant), x.nota]) });
+    const LM = ctx.materiales || materiales(cams.map(c => ({ modelo: c.gen ? 'gen' : c.modelo })), G, id => id === 'gen' ? 'Cámara genérica' : nombreModelo(cams.find(c => c.modelo === id && !c.gen)), P.bom && P.bom.extra, P.bom && P.bom.ocultos);
+    inf.tabla({ columnas: ['', 'Cant.', 'Nota'], anchos: [2.6, 0.8, 3], alinear: ['izq', 'der', 'izq'], filas: LM.filter(x => x.item).map(x => [x.item, `${typeof x.cant === 'number' ? n1(x.cant, 1) : x.cant}${x.u && x.u !== 'u.' ? ' ' + x.u : ''}`, x.nota || '']) });
   }
 
   /* ---------- fuentes ---------- */
@@ -132,7 +151,7 @@ export async function armar(ctx) {
   inf.texto('DORI (IEC 62676-4): Identificar 250 píxeles por metro en lo que se mira, Reconocer 125, Observar 62,5 y Detectar 25. La distancia de cada nivel es la densidad del centro de la imagen dividida por ese número; con la tabla DORI del fabricante da exactamente sus distancias.');
   inf.texto('La lente se arma con los tres ángulos de la hoja (horizontal, vertical y diagonal) y la densidad del centro: una gran angular deforma los bordes como la de verdad. Paredes y obstáculos tapan según su altura. De noche se ve hasta el alcance de la luz de la hoja. Las fotos 3D salen de la misma proyección y de la resolución del sensor: el recorte muestra los píxeles que tendría la cámara.');
   const usados = [...new Map(cams.filter(c => !c.gen).map(c => [c.modelo, E.datosCam(c).M])).values()];
-  if (usados.length) inf.tabla({ columnas: ['Modelo', 'Hoja de datos'], anchos: [1.6, 4], filas: usados.map(M => [`${MARCAS[M.marca]} ${M.modelo}`, `${M.hoja} · ${M.fuente}`]), tam: 8 });
+  if (usados.length) inf.tabla({ columnas: ['Modelo', 'Hoja de datos'], anchos: [1.6, 4], filas: usados.map(M => M.propio ? [M.modelo, 'Modelo propio, con los datos puestos a mano'] : [`${MARCAS[M.marca]} ${M.modelo}`, `${M.hoja} · ${M.fuente}`]), tam: 8 });
   inf.nota('Ondi Cámaras es para diseñar. Antes de instalar, confirmá con la hoja de datos del modelo exacto: los fabricantes cambian las lentes sin cambiar el nombre.');
   avanza('Armando el PDF…');
   const bytes = inf.bytes(); avanza('Listo');

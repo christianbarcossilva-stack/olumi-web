@@ -2,12 +2,12 @@
 // El criterio es el de la vista nueva de Tesla: la forma de cada vehículo bien hecha, pintura con barniz que refleja el cielo, vidrios oscuros que espejan,
 // llantas de metal, faros y stop que se prenden (y de noche alumbran el piso) y una sombra suave de apoyo que los deja «parados» en el suelo.
 // Todo va en materiales compartidos: cien autos del mismo color son un solo material, y la hora cambia las luces de todos de una vez.
-import { THREE } from './nucleo.js?v=29';
+import { THREE } from './nucleo.js?v=41';
 
 let horaAnt = '';
 const PINT = new Map(), M = {}, REF = new Set(), refl = m => { REF.add(m); if (ENV.tex) m.envMap = ENV.tex; return m; }, oscuro = () => document.documentElement.dataset.tema === 'oscuro';
 // cuánto brillan las luces según la hora: [faros, stop, luz en el piso]. De día los faros son las luces diurnas; de noche pasan el umbral del resplandor.
-const BRILLO = { dia: [2.1, 1.3, 0], manana: [2.2, 1.5, 0.22], azul: [3.4, 2.2, 0.3], noche: [3.8, 2.4, 0.34] };
+const BRILLO = { dia: [2.1, 1.3, 0], manana: [2.2, 1.5, 0.22], tarde: [2.4, 1.6, 0.24], azul: [3.4, 2.2, 0.3], noche: [3.8, 2.4, 0.34] };
 export const brilloDe = h => BRILLO[h] || BRILLO.dia;
 
 // pintura de auto: metalizado con barniz encima (el reflejo fino del barniz es lo que hace que un auto se vea auto)
@@ -34,7 +34,7 @@ export function stopApagado() { return M.stopA || (M.stopA = refl(Object.assign(
 // que dejan brillos largos en el barniz. Uno por momento del día, armados una sola vez con la placa de video.
 const ENV = { r: null, tex: null, por: {} }, AMB_H = {
   dia: { alto: [0.62, 0.78, 1.05], hor: [1.25, 1.24, 1.18], piso: [0.16, 0.16, 0.17], luz: 3.2, k: 1 },
-  manana: { alto: [0.55, 0.68, 0.95], hor: [1.45, 1.08, 0.78], piso: [0.14, 0.12, 0.11], luz: 2.6, k: 0.95 },
+  manana: { alto: [0.55, 0.68, 0.95], hor: [1.45, 1.08, 0.78], piso: [0.14, 0.12, 0.11], luz: 2.6, k: 0.95 }, tarde: { alto: [0.45, 0.56, 0.82], hor: [1.5, 0.98, 0.62], piso: [0.14, 0.11, 0.1], luz: 2.4, k: 0.95 },
   azul: { alto: [0.07, 0.1, 0.22], hor: [0.32, 0.24, 0.38], piso: [0.03, 0.03, 0.045], luz: 0.9, k: 0.8 },
   noche: { alto: [0.03, 0.034, 0.045], hor: [0.13, 0.125, 0.12], piso: [0.02, 0.02, 0.022], luz: 0.7, k: 0.75 } };
 function armarAmbiente(r, h) { const A = AMB_H[h], s = new THREE.Scene(), v = q => new THREE.Vector3(...q);

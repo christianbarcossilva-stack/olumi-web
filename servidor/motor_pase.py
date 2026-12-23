@@ -22,6 +22,10 @@ for f in sorted(B.iterdir()):
         t = t.replace('// Maqueta con el motor común, versión beta (lo nuevo se prueba acá antes de pasar a /motor/).', '// Maqueta con el motor común, versión oficial (sale de /motor/beta/ con servidor/motor_pase.py; no se edita a mano).')
     if re.search(r"""['"(]\.\./(?!olumi/)""", t): sys.exit('Quedó una ruta hacia arriba sin arreglar en ' + f.name)
     (R / f.name).write_text(t, encoding='utf8'); n += 1
-for d in sorted(x for x in B.iterdir() if x.is_dir()):   # carpetas de la beta que van tal cual: datos (ciudades/, .json), librerías (lib/, desde el 22/12: three propio del motor, con su licencia) y muebles (3d/: modelos .bin y texturas .webp)
-    for f in sorted(x for x in d.iterdir() if d.name == 'lib' or x.suffix in ('.json', '.bin', '.webp')): (R / d.name).mkdir(exist_ok=True); (R / d.name / f.name).write_bytes(f.read_bytes()); n += 1
+for d in sorted(x for x in B.iterdir() if x.is_dir()):   # carpetas de la beta, tal cual: datos (ciudades/), librerías (lib/, lamina/), muebles (3d/), íconos (iconos/) y el lector de planos (lector/)
+    for f in sorted(x for x in d.iterdir() if x.is_file()):
+        if f.suffix == '.js' and re.search(r"""['"(`]\.\./\.\./""", f.read_text(encoding='utf8')): sys.exit(f'Ruta que sale del motor sin arreglar en {d.name}/{f.name}')
+        (R / d.name).mkdir(exist_ok=True); (R / d.name / f.name).write_bytes(f.read_bytes()); n += 1
+    for f in (R / d.name).iterdir():   # lo que la beta ya no tiene
+        if not (d / f.name).exists(): f.unlink(); print('  se borra del oficial (ya no está en la beta):', d.name + '/' + f.name)
 print(n, 'archivos pasados de /motor/beta/ a /motor/')

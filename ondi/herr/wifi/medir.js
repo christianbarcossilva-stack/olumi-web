@@ -75,7 +75,7 @@ async function bucle() {
 }
 function base(tipo, x, y) {
   const n = OW.pisoActual().rutas.filter(r => r.tipo === tipo).length + 1;
-  return { id: OW.nid(), tipo, nombre: (tipo === 'caminar' ? 'Recorrido ' : 'Punto ') + n, inicio: ahora(), fin: 0, marcas: [{ x, y, t: ahora() }], n: 0,
+  return { id: OW.nid(), tipo, nombre: (OW.t ? OW.t(tipo === 'caminar' ? 'Recorrido' : 'Punto') : tipo === 'caminar' ? 'Recorrido' : 'Punto') + ' ' + n, inicio: ahora(), fin: 0, marcas: [{ x, y, t: ahora() }], n: 0,
     equipo: { fuente: (S.ult && S.ult.fuente) || (S.est && S.est.so) || '', adaptador: (S.ult && S.ult.adaptador) || '', exacto: S.ult ? S.ult.exacto : true } };
 }
 OW.empezarCaminar = function (x, y) {
@@ -150,9 +150,10 @@ OW.redesVistas = function (piso) {
   return [...c.entries()].sort((a, b) => b[1] - a[1]).map(x => x[0]);
 };
 OW.medidos = function (piso, banda, red, corr) {
-  const G = new Map(); let total = 0, sinMac = 0, aprox = false; const conec = [];
+  const G = new Map(); let total = 0, sinMac = 0, aprox = false; const conec = [], ruidos = [];
   for (const ru of piso.rutas) { const d = OW.E.rutas[ru.id]; if (!d) continue;
     for (const o of OW.posicionar(ru, d.obs)) { total++; if (o.ap) aprox = true; if (!o.b) { sinMac++; continue; } if ((o.ban || bandaDe('', o.c)) !== banda) continue; if (red !== '*' && red && o.s !== red) continue;
+      if (o.n < -60 && o.n > -120) ruidos.push(o.n); // el ruido que dio la placa en ese canal (Mac y Linux lo dan)
       const k = M.claveRadio(o.b, banda, o.c); let g = G.get(k); if (!g) G.set(k, g = { clave: k, obs: [], ssids: new Set(), bssids: new Set(), canal: o.c, ancho: 0, max: -200, uso: null, n: 0 });
       g.obs.push({ x: o.x, y: o.y, r: o.r + corr }); g.ssids.add(o.s || 'red oculta'); g.bssids.add(o.b); if (o.w > g.ancho) g.ancho = o.w; if (o.r > g.max) g.max = o.r; if (o.u != null) g.uso = o.u; g.n++; }
     for (const o of OW.posicionar(ru, d.enlace || [])) if ((o.ban || bandaDe('', o.c)) === banda || !o.ban) conec.push({ x: o.x, y: o.y, r: o.r + corr, b: o.b, s: o.s, c: o.c, w: o.w });
@@ -162,6 +163,8 @@ OW.medidos = function (piso, banda, red, corr) {
   const grupos = [...G.values()].sort((a, b) => b.max - a.max);
   // sin el ancho (programa viejo o la Mac sin la app) se supone 20 MHz: lo más prudente para velocidad e interferencia
   grupos.forEach(g => { g.anchoSupuesto = !g.ancho; if (!g.ancho) g.ancho = 20; g.bloque = g.canal ? D.bloque(banda, g.canal, g.ancho) : null; });
-  return { grupos, total, sinMac, aprox, soloConectada: grupos.length === 1 && grupos[0].soloConectada };
+  // el piso de ruido medido (la mediana, con al menos 5 lecturas): la SNR de lo medido usa ese y no el teórico
+  const ord = ruidos.sort((a, b) => a - b), ruido = ord.length >= 5 ? ord[ord.length >> 1] : null;
+  return { grupos, total, sinMac, aprox, ruido, soloConectada: grupos.length === 1 && grupos[0].soloConectada };
 };
 })();

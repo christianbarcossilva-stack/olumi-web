@@ -4,7 +4,7 @@
    adentro de Ondi web en un iframe (?en=ondi). Con Ondi Scanner habla solo por ../puente.js (window.OndiPuente). */
 (function () {
 'use strict';
-const D = window.OndiEscaneoDatos, P = window.OndiPuente, T = D.TIPOS;
+const D = window.OndiEscaneoDatos, P = window.OndiPuente, T = D.TIPOS, V = window.OndiVisual || null;   // V: los dibujos de cada equipo y el frente del switch (visual.js)
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const Q = new URLSearchParams(location.search);
@@ -83,7 +83,7 @@ function cargarResultado(r, origen) {
     if (prev) comp = { antes: prev.fecha, nuevos: c.nuevos, faltan: c.faltan.length, cambioIP: c.cambioIP, de: 'navegador' };
   }
   if (origen !== 'guardado' && r.red) guardarEscaneo(r.red, fechaE, presentes);
-  S.filas = eqs; S.res = { red: r.red || '', lugar: r.lugar || '', fecha: fechaE, seg: r.seg, origen, comp, n: presentes.length };
+  S.filas = eqs; S.res = { red: r.red || '', lugar: r.lugar || '', fecha: fechaE, seg: r.seg, origen, comp, n: presentes.length, topo: r.topologia || null };
   if (r.red && !S.corre) { S.red = r.red; $('#red').value = r.red; pintarCuantas(); }
   S.sel = null; S.vistas = new Set(eqs.map(e => e.k)); if (S.filtro !== 'todos' && !contar(S.filtro)) S.filtro = 'todos';
 }
@@ -96,8 +96,8 @@ function cargarGuardado() {
 }
 
 /* ---------- filtrar, buscar y ordenar ---------- */
-const FILTROS_EXTRA = { nuevo: e => e.cambio === 'nuevo', falta: e => e.cambio === 'falta', ip: e => e.cambio === 'ip', web: e => !!e.webV, avisos: e => avisosDe(e).length > 0 };
-function pasa(e, f) { return f === 'todos' ? true : T[f] ? !e.prov && !e.falta && e.tipoV === f : FILTROS_EXTRA[f] ? FILTROS_EXTRA[f](e) : true; }
+const FILTROS_EXTRA = { vlan: (e, f) => !e.falta && e.vlan === +f.slice(5), nuevo: e => e.cambio === 'nuevo', falta: e => e.cambio === 'falta', ip: e => e.cambio === 'ip', web: e => !!e.webV, avisos: e => avisosDe(e).length > 0 };
+function pasa(e, f) { return f === 'todos' ? true : T[f] ? !e.prov && !e.falta && e.tipoV === f : /^vlan:/.test(f) ? FILTROS_EXTRA.vlan(e, f) : FILTROS_EXTRA[f] ? FILTROS_EXTRA[f](e) : true; }
 const contar = f => S.filas.filter(e => pasa(e, f)).length;
 const RANGO_EST = { nuevo: 0, ip: 1, '': 2, falta: 3 };
 const ORDENES = {
@@ -147,6 +147,8 @@ function pintarFiltros() {
   for (const t of D.ORDEN_TIPOS) h += btn(t, `${ico(t)}<span>${esc(T[t].pl)}</span>`, n(t));
   const cmp = S.res && S.res.comp;
   if (cmp) h += '<h3>Desde la vez anterior</h3>' + btn('nuevo', `${svg('nuevo')}<span>Nuevos</span>`, n('nuevo'), 'nuevo') + btn('falta', `${svg('falta')}<span>Ya no responden</span>`, n('falta'), 'falta') + (n('ip') ? btn('ip', `${svg('cambio')}<span>Cambiaron de IP</span>`, n('ip'), 'ip') : '');
+  const vls = (S.res && S.res.topo && S.res.topo.vlans || []).filter(v => n('vlan:' + v.id));
+  if (vls.length) h += '<h3>VLAN</h3>' + vls.map(v => btn('vlan:' + v.id, `<span class="vlan-p" style="--vc:${V ? V.colorVLAN(v.id, S.res.topo.vlans) : 'var(--accent)'}"></span><span>VLAN ${v.id}${v.nombre ? ' · ' + esc(v.nombre) : ''}</span>`, n('vlan:' + v.id))).join('');
   if (hay) h += '<h3>Más</h3>' + btn('web', `${svg('web')}<span>Con página web</span>`, n('web')) + btn('avisos', `${svg('aviso')}<span>Con avisos</span>`, n('avisos'));
   $('#filtros').innerHTML = h;
   // fichas (tableta y celular)
@@ -204,7 +206,7 @@ function pintarTabla() {
       <td>${ico(e.tipoV)}</td>
       <td class="c-ip">${esc(e.ip)}${e.cambio === 'ip' ? `<small>antes ${esc(e.antes)}</small>` : ''}${e.ms != null && !e.falta ? `<small class="msip">${esc(D.fmtMs(e.ms))}</small>` : ''}</td>
       <td class="c-eq">${e.prov ? `<b>${e.modelo ? esc(e.modelo) : 'Identificando…'}</b><small class="ipcel">${esc(e.ip)}</small><small><span class="carga" style="width:90px"></span></small>`
-        : `<b title="${esc(nom || t.n)}">${esc(nom || t.n)}</b><small class="ipcel">${esc(e.ip)}${e.cambio === 'ip' ? ' · antes ' + esc(e.antes) : ''}</small><small>${nom ? esc(t.n) : e.falta && e.visto ? 'visto ' + esc(fecha(e.visto)) : '&nbsp;'}</small>`}</td>
+        : `<b title="${esc(nom || t.n)}">${esc(nom || t.n)}</b><small class="ipcel">${esc(e.ip)}${e.cambio === 'ip' ? ' · antes ' + esc(e.antes) : ''}</small><small>${e.vlan ? `<span class="vlan-p" style="--vc:${V ? V.colorVLAN(e.vlan, (S.res && S.res.topo || {}).vlans) : 'var(--accent)'}"></span>VLAN ${e.vlan}${e.puerto ? ' · ' + esc(e.sw) + ' ' + esc(e.puerto) : ''}` : nom ? esc(t.n) : e.falta && e.visto ? 'visto ' + esc(fecha(e.visto)) : '&nbsp;'}</small>`}</td>
       <td class="c-fab">${fab}<small>${esc(e.mac || '')}</small></td>
       <td class="c-pto">${celdaPuertos(e)}</td>
       <td class="c-ms">${e.ms != null && !e.falta ? `<span class="ms"><i class="${D.nivelMs(e.ms)}"></i>${esc(D.fmtMs(e.ms))}</span>` : ''}</td>
@@ -216,7 +218,7 @@ function pintarTabla() {
   const pres = S.filas.filter(e => !e.falta).length, vis = L.length;
   $('#cuenta').innerHTML = !S.filas.length ? '' : vis === S.filas.length || (S.filtro === 'todos' && !S.q && vis === pres) ? `<b>${plural(pres, 'equipo', 'equipos')}</b>` : `<b>${vis}</b> de ${pres}`;
   $('#exportar').disabled = !S.filas.some(e => !e.prov);
-  const sb = $('#sumarTodos'); sb.hidden = !EMBEBIDO || !S.filas.length; if (EMBEBIDO) { const quedan = L.filter(e => !e.prov && !e.falta && !e.yo && !S.agregados.has(e.ip)); sb.disabled = !quedan.length || !!S.corre || S.sumando.size > 0;
+  const sb = $('#sumarTodos'); sb.hidden = !EMBEBIDO || !S.filas.length; if (EMBEBIDO) { const quedan = paraTodos(L).filter(e => !S.agregados.has(e.ip)); sb.disabled = !quedan.length || !!S.corre || S.sumando.size > 0;
     sb.title = quedan.length ? `Agregar ${plural(quedan.length, 'equipo', 'equipos')} al cliente en Ondi` : 'Ya están todos agregados'; sb.lastChild.textContent = quedan.length && quedan.length < pres ? `Agregar ${quedan.length}` : 'Agregar todos'; }
 }
 
@@ -227,9 +229,12 @@ function pintarDetalle() {
 }
 function detalleEquipo(e) {
   const t = T[e.tipoV], nom = D.nombreDe(e), f = e.fabV;
-  let h = `<div class="det-cab">${ico(e.tipoV, 'grande')}<div class="t"><h2>${esc(e.prov ? 'Identificando…' : nom || t.n)}</h2><div class="sub">${esc(e.prov ? 'Respondió' : t.n)} · <span class="mono">${esc(e.ip)}</span></div></div><button class="ib" data-a="cerrarDet" aria-label="Cerrar" title="Cerrar (Esc)">${svg('cerrar')}</button></div><div class="det-cuerpo">`;
+  let h = `<div class="det-cab">${V && !e.prov ? `<span class="fig">${V.figura(e)}</span>` : ico(e.tipoV, 'grande')}<div class="t"><h2>${esc(e.prov ? 'Identificando…' : nom || t.n)}</h2><div class="sub">${esc(e.prov ? 'Respondió' : t.n)} · <span class="mono">${esc(e.ip)}</span></div></div><button class="ib" data-a="cerrarDet" aria-label="Cerrar" title="Cerrar (Esc)">${svg('cerrar')}</button></div><div class="det-cuerpo">`;
   if (e.prov) return h + `<div class="sec"><p>Este equipo respondió. Cuando termine el escaneo aparecen su nombre, su MAC, su fabricante y sus puertos.</p></div></div>`;
   h += `<div class="sec"><div class="acciones">${botonAbrir(e, false)}<button class="btn" data-a="copiar" data-v="${esc(e.ip)}">${svg('copiar')}<span>Copiar IP</span></button>${e.mac ? `<button class="btn" data-a="copiar" data-v="${esc(e.mac)}">${svg('copiar')}<span>Copiar MAC</span></button>` : ''}${botonSumar(e, false)}</div></div>`;
+  if (V && (V.marca(e) || e.icono || V.chips(e).length)) h += `<div class="sec ov-sec">${V.htmlMarca(e)}${e.icono ? `<span class="fav"><img src="${esc(e.icono)}" alt="" width="16" height="16">${esc(e.web || '')}</span>` : ''}<div>${V.htmlChips(e, 12)}</div></div>`;
+  if (e.vlan || e.puerto) { const vl = (S.res && S.res.topo && S.res.topo.vlans) || [], v = vl.find(x => x.id === e.vlan);
+    h += `<div class="sec"><h3>Dónde está enchufado</h3><p class="donde">${e.puerto ? `Boca <b>${esc(e.puertoN)} · ${esc(e.puerto)}</b> de <b>${esc(e.sw)}</b>` : 'Sin boca conocida'}${e.vlan ? ` <span class="vlan" style="--vc:${V ? V.colorVLAN(e.vlan, vl) : 'var(--accent)'}">VLAN ${e.vlan}${v && v.nombre ? ' · ' + esc(v.nombre) : ''}</span>` : ''}${e.poe === 'da' ? ' <span class="poe">PoE</span>' : ''}</p></div>`; }
   const av = [];
   const antes = S.res && S.res.comp ? fecha(S.res.comp.antes) : '';
   if (e.cambio === 'nuevo') av.push(['bien', 'Nuevo', `No estaba en el escaneo anterior de esta red${antes ? ' (' + esc(antes) + ')' : ''}.`]);
@@ -261,6 +266,11 @@ function resumen() {
       return `<button data-filtro="${t}" style="--c:${T[t].c}" title="Ver solo ${esc(T[t].pl.toLowerCase())}"><svg class="i"><use href="#t-${t}"/></svg><span class="barrita"><i style="width:${Math.max(6, 100 * n / max)}%"></i><span>${esc(T[t].pl)}</span></span><span class="n">${n}</span></button>`; }).join('')}</div></div>`; }
   const av = {}; for (const e of pres) for (const [a] of avisosDe(e)) av[a] = (av[a] || 0) + 1;
   if (Object.keys(av).length) h += `<div class="sec"><h3>Para revisar</h3><div class="avisos">${Object.entries(av).map(([a, n]) => `<div class="aviso"><b>${esc(a)}</b><span>${plural(n, 'equipo', 'equipos')}. <button class="lnk" data-filtro="avisos">Ver cuáles</button></span></div>`).join('')}</div></div>`;
+  const tp = S.res && S.res.topo;
+  if (V && tp && (tp.equipos || []).length) { const m = new Map(S.filas.filter(e => e.mac).map(e => [e.mac, e]));
+    h += `<div class="sec"><h3>Switches y VLAN<small>${(tp.vlans || []).length} VLAN</small></h3>${(tp.equipos || []).filter(d => d.rol === 'switch').map(d => `<p class="nota"><b>${esc(d.nombre || d.ip)}</b> · ${esc([d.marca, d.modelo, d.ip].filter(Boolean).join(' · '))}</p><div class="frente">${V.frente(d, { vlans: tp.vlans, equipos: m })}</div>`).join('')}
+      <p class="nota">Leído por SNMP en Ondi Scanner ${esc(fecha(tp.fecha))}. Tocá una VLAN a la izquierda para ver sus equipos.</p>${EMBEBIDO && !S.corre ? `<p><button class="btn" data-a="racks">${svg('mas')}<span>Armar los racks en Ondi</span></button></p><p class="nota">Propone los racks del cliente con estos switches y lo que hay en cada boca. Lo revisás antes de guardar.</p>` : ''}</div>`; }
+  else if (EN_PROGRAMA || listo()) h += `<div class="sec"><p class="nota">Para ver en qué VLAN y en qué boca del switch está cada equipo: en la ventana de Ondi Scanner tocá «Switches y VLAN» y después traé el escaneo.</p></div>`;
   const sinFab = pres.filter(e => !e.fabV.t || e.fabV.de === 'privada').length;
   if (sinFab && !S.corre) h += `<div class="sec"><p class="nota">${plural(sinFab, 'equipo no dice', 'equipos no dicen')} su marca: los celulares y las compus nuevas esconden su MAC, y los que están detrás de un router no muestran la suya. Tocá uno para ver por qué.</p></div>`;
   return h + '</div>';
@@ -451,12 +461,18 @@ function bajarPDF() {
    Adentro de Ondi web: agregar al cliente (lo guarda Ondi, no esta página)
    ====================================================================== */
 let tSumar = 0;
+// «Armar los racks» (22/12): lo que se leyó de los switches y los equipos, para que la documentación proponga los racks (ondi/beta/armado.js)
+function mandarRacks() { const topo = S.res && S.res.topo; if (!EMBEBIDO || !topo) return; const equipos = S.filas.filter(e => !e.prov && !e.falta && !e.yo).map(e => ({ ip: e.ip, mac: e.mac || '', fab: ['privada', 'sinmac', 'desconocido'].includes(e.fabV.de) ? '' : e.fabV.t, tipo: e.tipoV, nombre: e.nombre || '', web: e.web || '', modelo: e.modelo || '', serie: e.serie || '' }));
+  try { window.parent.postMessage({ ondi: 'racks', topo, equipos }, location.origin); } catch (err) { toast('No se pudo hablar con Ondi.'); } }
+// «Agregar todos» (Ondi Scanner 1.7.2): sin los celulares ni las tablets, que se duermen y van y vienen (en Ondi darían
+// alertas de caída falsas); uno por uno se pueden agregar igual
+const paraTodos = L => L.filter(e => !e.prov && !e.falta && !e.yo && e.tipoV !== 'movil');
 function sumar(lista) {
   if (!EMBEBIDO) return;
   const L = lista.filter(e => !e.prov && !e.falta && !e.yo && !S.agregados.has(e.ip) && !S.sumando.has(e.ip));
   if (!L.length) { toast('Ya están todos agregados.'); return; }
   for (const e of L) S.sumando.add(e.ip);
-  const equipos = L.map(e => ({ ip: e.ip, mac: e.mac || '', fab: e.fabV.de === 'privada' || e.fabV.de === 'sinmac' || e.fabV.de === 'desconocido' ? '' : e.fabV.t, tipo: e.tipoV, nombre: e.nombre || '', web: e.web || '', modelo: e.modelo || '', serie: e.serie || '', puertos: e.puertos.slice() }));
+  const equipos = L.map(e => ({ ip: e.ip, mac: e.mac || '', fab: e.fabV.de === 'privada' || e.fabV.de === 'sinmac' || e.fabV.de === 'desconocido' ? '' : e.fabV.t, tipo: e.tipoV, nombre: e.nombre || '', web: e.web || '', modelo: e.modelo || '', serie: e.serie || '', puertos: e.puertos.slice(), vlan: e.vlan || 0, sw: e.sw || '', puerto: e.puerto || '' }));
   try { window.parent.postMessage({ ondi: 'sumar', equipos }, location.origin); } catch (err) { S.sumando.clear(); toast('No se pudo hablar con Ondi.'); }
   clearTimeout(tSumar); tSumar = setTimeout(() => { if (S.sumando.size) { S.sumando.clear(); sonar('no'); toast('Ondi no contestó. Probá de nuevo.'); pintar(); } }, 20000);
   pintar();
@@ -509,7 +525,7 @@ function eventos() {
     const n = paraBajar().length, v = await menu(e.currentTarget, [`Bajar ${plural(n, 'equipo', 'equipos')}${n < S.filas.filter(x => !x.prov).length ? ' (los que se ven)' : ''}`, ['csv', 'tabla', 'Lista para Excel<small>CSV, se abre en Excel o Google Sheets</small>'], ['png', 'imagen', 'Imagen de la tabla<small>PNG, para mandar por WhatsApp o correo</small>'], ['pdf', 'pdf', 'PDF para el cliente<small>Se guarda desde la ventana de imprimir</small>']]);
     if (v === 'csv') bajarCSV(); else if (v === 'png') bajarImagen(); else if (v === 'pdf') bajarPDF();
   });
-  $('#sumarTodos').addEventListener('click', () => sumar(visibles()));
+  $('#sumarTodos').addEventListener('click', () => sumar(paraTodos(visibles())));
   $('#resumenBtn').addEventListener('click', () => { S.sel = null; pintarTabla(); pintarDetalle(); $('#detalle').classList.add('abierto'); });
   $('#buscar').addEventListener('input', e => { S.q = e.target.value; pintarTabla(); });
   $('#ordenSel').addEventListener('change', e => { S.orden = { col: e.target.value, dir: 1 }; pintarTabla(); });
@@ -524,6 +540,7 @@ function eventos() {
     const a = e.target.closest('[data-a]'); if (!a) return; const k = a.dataset.a, eq = a.dataset.k && S.filas.find(x => x.k === a.dataset.k);
     if (k === 'abrir') { if (EN_PROGRAMA && eq && eq.webV) { e.preventDefault(); try { await P.pedir('/abrir', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ que: 'web', ip: eq.ip, puerto: eq.webV.puerto }) }); } catch (err) { window.open(eq.webV.url, '_blank', 'noopener'); } } sonar('clic'); return; }
     if (k === 'sumar' && eq) { e.stopPropagation(); sumar([eq]); }
+    else if (k === 'racks') mandarRacks();
     else if (k === 'copiar') copiar(a.dataset.v);
     else if (k === 'cerrarDet') cerrarDetalle();
     else if (k === 'escanear') escanear();

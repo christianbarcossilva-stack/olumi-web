@@ -106,7 +106,7 @@ function comparar(actuales, antes) {
   return r;
 }
 // lo que se guarda de cada equipo en el navegador (sin lo que se recalcula)
-const CAMPOS = ['ip', 'mac', 'fab', 'tipo', 'nombre', 'web', 'servidor', 'modelo', 'serie', 'version', 'puertos', 'ms', 'yo', 'otra', 'repetida', 'activa', 'fuentes', 'nota'];
+const CAMPOS = ['ip', 'mac', 'fab', 'tipo', 'nombre', 'web', 'servidor', 'modelo', 'serie', 'version', 'puertos', 'ms', 'yo', 'otra', 'repetida', 'activa', 'fuentes', 'nota', 'vlan', 'sw', 'swip', 'puerto', 'puertoN', 'poe', 'snmp', 'icono'];
 const resumir = e => { const o = {}; for (const k of CAMPOS) if (e[k] != null && e[k] !== '' && !(Array.isArray(e[k]) && !e[k].length) && e[k] !== false) o[k] = e[k]; return o; };
 
 /* ---------- textos ---------- */
@@ -117,12 +117,13 @@ const ESTADO_TXT = { nuevo: 'Nuevo', falta: 'No responde', ip: 'Cambió de IP' }
 
 /* ---------- CSV (con BOM y «;», se abre bien en Excel en español) ---------- */
 function csv(filas) {
-  const L = [['IP', 'Tipo', 'Nombre', 'Fabricante', 'MAC', 'Modelo', 'Serie', 'Página web', 'Puertos', 'Latencia (ms)', 'Estado']].concat(filas.map(e => {
+  const L = [['IP', 'Tipo', 'Nombre', 'Fabricante', 'MAC', 'Modelo', 'Serie', 'Página web', 'Puertos', 'Latencia (ms)', 'Estado', 'VLAN', 'Switch', 'Boca']].concat(filas.map(e => {
     const f = fabricante(e);
     return [e.ip, TIPOS[tipoDe(e)].n, nombreDe(e), f.t, e.mac || '', e.modelo || '', e.serie || '', e.web || '', (e.puertos || []).map(p => p + ' ' + queEs(p)).join(', '),
-      e.ms == null ? '' : String(Math.round(e.ms * 10) / 10).replace('.', ','), e.cambio === 'ip' ? 'Cambió de IP (antes ' + e.antes + ')' : ESTADO_TXT[e.cambio] || ''];
+      e.ms == null ? '' : String(Math.round(e.ms * 10) / 10).replace('.', ','), e.cambio === 'ip' ? 'Cambió de IP (antes ' + e.antes + ')' : ESTADO_TXT[e.cambio] || '', e.vlan || '', e.sw || '', e.puerto || ''];
   }));
-  return '﻿' + L.map(f => f.map(x => '"' + String(x == null ? '' : x).replace(/"/g, '""') + '"').join(';')).join('\r\n');
+  // un texto de un equipo que empieza con = + @ o - no se vuelve fórmula en Excel (se le antepone ')
+  return '﻿' + L.map(f => f.map(x => { const s = String(x == null ? '' : x); return '"' + (/^[=+@\t\r]|^-(?!\d)/.test(s) ? "'" + s : s).replace(/"/g, '""') + '"'; }).join(';')).join('\r\n');
 }
 
 const API = { TIPOS, ORDEN_TIPOS, PUERTOS, PUERTOS_OJO, FUENTES, FAB_EXPLICA, ESTADO_TXT, queEs, webDe, fabricante, tipoDe, ipNum, numIp, leerRed, comparar, clave, resumir, fmtMs, nivelMs, nombreDe, csv };

@@ -123,7 +123,18 @@ M.radio = function (ap, banda) {
   const m = D.MODELOS[ap.modelo] || D.MODELOS.generico, r = (ap.radios || {})[banda], h = m.b[banda];
   if (!h || !r || r.on === false) return null;
   const pot = r.pot ?? D.potInicial(ap.modelo, banda), gan = r.gan ?? h.gan, canal = r.canal || 0, ancho = r.ancho || D.BANDAS[banda].ancho;
-  return { pot, gan, eirp: pot + gan, canal, ancho, f: canal ? D.frec(banda, canal) : D.BANDAS[banda].f, ss: h.ss, bloque: canal ? D.bloque(banda, canal, ancho) : null, diag: ap.diag || m.diag || 'techo' };
+  const diag = D.DIAGRAMAS[ap.diag] ? ap.diag : m.diag || 'techo', dd = D.DIAGRAMAS[diag];
+  const sec = dd && dd.sector ? { haz: h.haz || D.SECTOR.haz, hel: h.hel || D.SECTOR.hel, tope: dd.tope || 25, rumbo: +ap.rumbo || 0, incl: +ap.incl || 0 } : null;
+  return { pot, gan, eirp: pot + gan, canal, ancho, f: canal ? D.frec(banda, canal) : D.BANDAS[banda].f, ss: h.ss, bloque: canal ? D.bloque(banda, canal, ancho) : null, diag, sec };
+};
+// lo que gana o pierde la antena hacia (dx, dy) en metros, con elevación el (grados, positivo hacia abajo), respecto del
+// máximo. Omni: el diagrama de elevación. Direccional: 3GPP TR 38.901 con el rumbo (0° = arriba en el plano, en el
+// sentido de las agujas del reloj) y la inclinación hacia abajo.
+const GR = 57.29577951308232;
+M.antena = function (R, dx, dy, el, tabla) {
+  const S = R.sec; if (!S) { const e = Math.round(el); return (tabla || M.diagrama(R.diag))[(e < -90 ? -90 : e > 90 ? 90 : e) + 90]; }
+  const az = Math.atan2(dx, -dy) * GR - S.rumbo, d = ((az % 360) + 540) % 360 - 180, v = el - S.incl;
+  return -Math.min(12 * (d / S.haz) * (d / S.haz) + 12 * (v / S.hel) * (v / S.hel), S.tope);
 };
 
 /* Contexto de cálculo de un piso en una banda:
@@ -133,7 +144,7 @@ M.radio = function (ap, banda) {
 //   rssi = PIRE + diagrama + equipo − pérdida(d) − k·paredes − losas + ajustes
 M.geo = function (ctx, ap, R, S, x, y) { // las partes que no dependen de la calibración (para calibrar)
   const zA = (ap.zPiso || 0) + (ap.z ?? 2.7), dz = zA - ctx.hRx, dh = Math.hypot(x - ap.x, y - ap.y), d3 = Math.max(1, Math.hypot(dh, dz));
-  const el = Math.round(Math.atan2(dz, Math.max(dh, 1e-6)) * 180 / Math.PI), dg = M.diagrama(R.diag)[clamp(el, -90, 90) + 90];
+  const dg = M.antena(R, x - ap.x, y - ap.y, Math.atan2(dz, Math.max(dh, 1e-6)) * GR);
   const w = paredesEntre(ctx.P, S, x, y), losa = D.losa(R.f, ap.nPisos || 0, ctx.losa);
   return { b: R.eirp + dg + (ctx.gRx || 0) - ctx.amb.beta - 10 * ctx.amb.gamma * Math.log10(R.f / 1000) - losa, lg: Math.log10(d3), w: w[0], v: w[1] };
 };
@@ -146,8 +157,8 @@ M.campo = function (ctx, ap, banda, rej) {
   const { x0, y0, nx, ny, res } = rej;
   for (let j = 0; j < ny; j++) { const y = y0 + (j + .5) * res;
     for (let i = 0; i < nx; i++) { const x = x0 + (i + .5) * res, dh = Math.hypot(x - ap.x, y - ap.y), d3 = Math.max(1, Math.hypot(dh, dz));
-      const el = Math.round(Math.atan2(dz, Math.max(dh, 1e-6)) * 57.29577951308232), w = paredesEntre(ctx.P, S, x, y), q = j * nx + i;
-      r[q] = base + dg[(el < -90 ? -90 : el > 90 ? 90 : el) + 90] - 10 * alfa * Math.log10(d3) - k * w[0];
+      const el = Math.atan2(dz, Math.max(dh, 1e-6)) * GR, w = paredesEntre(ctx.P, S, x, y), q = j * nx + i;
+      r[q] = base + M.antena(R, x - ap.x, y - ap.y, el, dg) - 10 * alfa * Math.log10(d3) - k * w[0];
       v[q] = s2 + k * k * w[1]; } }
   return { r, v, R };
 };
@@ -164,20 +175,22 @@ M.senalEn = function (ctx, ap, banda, x, y) { // un punto suelto (para canales y
 M.SIN_SENAL = -95;
 M.componer = function (campos, vista, op) {
   const N = op.n, v = new Float32Array(N).fill(NaN), cat = new Int16Array(N).fill(-1), D2 = D, req = op.req || D.REQUISITOS.datos, n = campos.length;
+  // el ruido: uno solo (el que midió la placa), uno por celda, o el térmico del ancho del canal
+  const RF = typeof op.ruido === 'number' ? op.ruido : null, RA = RF == null ? op.ruido : null, ruido = (q, w) => RF != null ? RF : RA && RA[q] === RA[q] ? RA[q] : D2.ruido(op.banda, w);
   for (let q = 0; q < N; q++) {
     let b = -Infinity, bi = -1, s = -Infinity;
     for (let a = 0; a < n; a++) { const x = campos[a].r[q]; if (x !== x) continue; if (x > b) { s = b; b = x; bi = a; } else if (x > s) s = x; }
     if (bi < 0) continue;
-    if (vista === 'cumple') { const sn = b - (op.ruido && op.ruido[q] === op.ruido[q] ? op.ruido[q] : D2.ruido(op.banda, campos[bi].ancho)); v[q] = b >= req.senal && sn >= req.snr && (!req.segunda || s >= req.segunda) ? 1 : 0; cat[q] = bi; continue; }
+    if (vista === 'cumple') { const sn = b - ruido(q, campos[bi].ancho); v[q] = b >= req.senal && sn >= req.snr && (!req.segunda || s >= req.segunda) ? 1 : 0; cat[q] = bi; continue; }
     if (b < M.SIN_SENAL) continue;
     cat[q] = bi;
     switch (vista) {
       case 'senal': v[q] = b; break;
       case 'segunda': if (s >= M.SIN_SENAL) v[q] = s; break;
-      case 'snr': v[q] = b - (op.ruido && op.ruido[q] === op.ruido[q] ? op.ruido[q] : D2.ruido(op.banda, campos[bi].ancho)); break;
+      case 'snr': v[q] = b - ruido(q, campos[bi].ancho); break;
       case 'inter': { const bb = campos[bi].bloque; let c = 0; if (bb) for (let a = 0; a < n; a++) if (a !== bi && campos[a].r[q] >= D2.CCA && D2.solape(campos[a].bloque, bb) > 0) c++; v[q] = c; break; }
       case 'ap': v[q] = bi; break;
-      case 'vel': { const sn = b - (op.ruido && op.ruido[q] === op.ruido[q] ? op.ruido[q] : D2.ruido(op.banda, campos[bi].ancho)); v[q] = M.tasa(sn, campos[bi].ancho, Math.min(campos[bi].ss || 2, op.ssEq || 2)).mbps; break; }
+      case 'vel': { const sn = b - ruido(q, campos[bi].ancho); v[q] = M.tasa(sn, campos[bi].ancho, Math.min(campos[bi].ss || 2, op.ssEq || 2)).mbps; break; }
     }
   }
   return { v, cat };
@@ -187,6 +200,27 @@ M.tasa = function (snr, ancho, flujos) {
   let mcs = -1; for (let m = 0; m < D.SNR_MCS.length; m++) if (snr >= D.SNR_MCS[m]) mcs = m;
   const w = ancho >= 160 ? 160 : ancho >= 80 ? 80 : ancho >= 40 ? 40 : 20;
   return mcs < 0 ? { mcs: -1, mbps: 0 } : { mcs, mbps: Math.round(D.TASAS[w][mcs] * (flujos || 1) * 10) / 10 };
+};
+
+/* ======================================================================
+   Capacidad: cuántos equipos atiende cada AP y cuánto del aire de su canal ocupan
+   campos: [{ r, ancho, ss, bloque }] · op: { banda, ssEq, efic, ruido?, zonas: [{ celdas, equipos, mbps }], apCelda: [celda de cada AP] }
+   Cada zona reparte sus equipos parejo en su superficie; cada celda va al AP más fuerte. El aire de un equipo es lo que pide
+   dividido la tasa que sostiene ahí (con la SNR) por la eficiencia. Los APs en el mismo canal que se oyen a más del umbral de
+   802.11 (−82 dBm) se turnan: el aire del canal suma el de todos ellos (por lo que se solapan sus bloques).
+   ====================================================================== */
+M.capacidad = function (campos, op) {
+  const na = campos.length, aire = new Float64Array(na), cli = new Float64Array(na), dem = new Float64Array(na), ef = op.efic || D.EFICIENCIA; let sinCob = 0, total = 0;
+  for (const z of op.zonas || []) { const nc = z.celdas.length; if (!nc || !(z.equipos > 0)) continue; const pc = z.equipos / nc; total += z.equipos;
+    for (const k of z.celdas) { let b = -Infinity, bi = -1; for (let a = 0; a < na; a++) { const x = campos[a].r[k]; if (x > b) { b = x; bi = a; } }
+      if (bi < 0 || !(b >= M.SIN_SENAL)) { sinCob += pc; continue; }
+      const c = campos[bi], t = M.tasa(b - (op.ruido != null ? op.ruido : D.ruido(op.banda, c.ancho)), c.ancho, Math.min(c.ss || 2, op.ssEq || 2)).mbps;
+      if (!(t > 0)) { sinCob += pc; continue; }
+      cli[bi] += pc; dem[bi] += pc * z.mbps; aire[bi] += pc * z.mbps / (t * ef); } }
+  const vec = campos.map(() => []), ac = op.apCelda || [];
+  for (let a = 0; a < na; a++) for (let c = a + 1; c < na; c++) { const s = D.solape(campos[a].bloque, campos[c].bloque); if (!(s > 0)) continue;
+    const oye = Math.max(ac[a] >= 0 ? campos[c].r[ac[a]] : -200, ac[c] >= 0 ? campos[a].r[ac[c]] : -200); if (oye >= D.CCA) { vec[a].push([c, s]); vec[c].push([a, s]); } }
+  return { total, sinCob, aps: campos.map((_, a) => ({ clientes: cli[a], mbps: dem[a], aire: aire[a] * 100, canal: vec[a].reduce((t, [c, s]) => t + aire[c] * s, aire[a]) * 100, vecinos: vec[a].map(v => v[0]) })) };
 };
 
 // la curva donde el valor cruza un umbral (cuadrados en marcha), en metros
@@ -391,6 +425,7 @@ M.motor = function (enviar) {
     programar(seguir);
   }
   function recibir(m) {
+    if (m.propios !== undefined) D.ponerPropios(m.propios); // los APs que cargó cada uno viajan con cada pedido
     if (m.tipo === 'campos' || m.tipo === 'medido') { cola = cola.filter(t => !(t.tipo === m.tipo && t.grupo === m.grupo)); preparar(m); }
     else if (m.tipo === 'ubicar' || m.tipo === 'calibrar' || m.tipo === 'canales') cola.push({ tipo: m.tipo, id: m.id, hacer: () => [M['_' + m.tipo](m)] });
     if (!trabajando) { trabajando = true; programar(seguir); }

@@ -1,6 +1,7 @@
 # Ondi Cámaras: archivos de afuera de ondi/herr/camaras/ que usa la herramienta (una ruta por línea, desde la raíz).
 # El armado de Ondi Scanner los mete adentro del programa con la misma ruta (ondi/scanner/armar/herramientas.py).
 tema.js
+idiomas.js
 sonido.js
 # 3D (three.js r169 y sus agregados)
 olumi/beta/lib/three.module.min.js
@@ -21,3 +22,10 @@ olumi/app/vendor/pdfjs/pdf.min.js
 olumi/app/vendor/pdfjs/pdf.worker.min.js
 # informe en PDF (módulo común con Ondi Wifi)
 ondi/herr/comun/informe.js
+# letra de Ondi (Oxanium, Barlow, IBM Plex Mono): la misma de ondi/, con ruta relativa
+letras/barlow-400.woff2
+letras/barlow-500.woff2
+letras/barlow-600.woff2
+letras/oxanium-600.woff2
+letras/oxanium-700.woff2
+letras/ibm-plex-mono-500.woff2

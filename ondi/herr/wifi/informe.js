@@ -31,6 +31,27 @@ OW.cableAP = function (p, pi, a) {
   return Math.ceil((horiz + vert + 3) * 1.1);
 };
 
+/* ---------- la lista de materiales (la usan el PDF y la planilla) ---------- */
+OW.materiales = function (p) {
+  const mod = modelosUsados(p), poe = p.ajustes.poe || {}, nAP = totalAPs(p); let wTot = 0, sinDato = 0;
+  const aps = Object.entries(mod).map(([k, n]) => { const m = D.MODELOS[k] || D.MODELOS.generico, w = poe[k] || m.poe || POE_AT, origen = poe[k] ? 'cargado' : m.poe ? 'hoja' : 'sin';
+    if (origen === 'sin') sinDato += n; wTot += w * n; return { k, m, n, w, origen }; });
+  const puertos = PUERTOS.find(x => x >= nAP + 1), presu = Math.ceil(wTot * (1 + MARGEN_POE));
+  let cable = null; if (p.rack) { const filas = []; let total = 0, largos = 0; for (const pi of p.pisos) for (const x of pi.aps) { const mt = OW.cableAP(p, pi, x); total += mt; if (mt > 90) largos++; filas.push({ ap: x.nombre, piso: pi.nombre, m: mt }); } cable = { filas, total, largos }; }
+  return { aps, nAP, wTot, sinDato, puertos, presu, cable, exterior: aps.filter(x => x.m.ext).reduce((s, x) => s + x.n, 0) };
+};
+const GEN = { '6': 'Wi-Fi 6', '6E': 'Wi-Fi 6E', '7': 'Wi-Fi 7' };
+OW.materialesCSV = function (p) {
+  const B = OW.materiales(p), q = v => { const t = String(v == null ? '' : v); return /[;"\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; }, n = v => String(v).replace('.', ',');
+  const L = [['Tipo', 'Descripción', 'Cantidad', 'Unidad', 'Detalle']];
+  for (const x of B.aps) L.push(['Access point', x.m.marca + ' ' + x.m.n, x.n, 'u', [GEN[x.m.gen], D.ORDEN_BANDAS.filter(b => x.m.b[b]).map(b => D.BANDAS[b].corto).join(' / ') + ' GHz', x.m.ext ? 'de exterior' : '', OW.clasePoE(x.w) + ' ' + n(x.w) + ' W' + (x.origen === 'sin' ? ' (sin dato: máximo de 802.3at)' : '')].filter(Boolean).join(' · ')]);
+  L.push(['Switch PoE', (B.puertos ? B.puertos + ' puertos o más' : (B.nAP + 1) + ' puertos o más (varios switches)') + ', presupuesto PoE de ' + B.presu + ' W o más', 1, 'u', 'Un puerto PoE por AP + uno de subida; consumo de los APs ' + n(Math.round(B.wTot * 10) / 10) + ' W + ' + Math.round(MARGEN_POE * 100) + ' % de margen']);
+  if (B.cable) { L.push(['Cable UTP categoría 6 o superior', 'Total estimado', B.cable.total, 'm', 'Del rack a cada AP por el techo, con 3 m de reserva y 10 % de desperdicio']);
+    for (const c of B.cable.filas) L.push(['Cable a un AP', c.ap + ' (' + c.piso + ')', c.m, 'm', c.m > 90 ? 'Más de 90 m: supera el enlace fijo de TIA-568' : '']); }
+  else L.push(['Cable UTP categoría 6 o superior', 'Uno por AP (marcá el rack para estimar los metros)', B.nAP, 'tiradas', '']);
+  return L.map(r => r.map(q).join(';')).join('\r\n') + '\r\n';
+};
+
 /* ---------- el diálogo ---------- */
 OW.dlgInforme = function () {
   const E = OW.E, p = E.p, bs = bandasUsadas(p), elegidas = (p.ajustes.informe && p.ajustes.informe.bandas) || [p.ajustes.banda].filter(b => bs.includes(b)), mod = modelosUsados(p), poe = p.ajustes.poe || {};
@@ -42,19 +63,22 @@ OW.dlgInforme = function () {
     <fieldset><legend>Bandas</legend>${bs.map(b => `<label class="chk"><input type="checkbox" name="banda" value="${b}" ${elegidas.includes(b) || !elegidas.length && b === bs[0] ? 'checked' : ''}> ${esc(D.BANDAS[b].n)}</label>`).join('')}</fieldset>
     ${hayMedido(p) ? '<label class="chk"><input type="checkbox" name="medido" checked> Incluir lo medido con Ondi Scanner (mapa y cumplimiento medido)</label>' : '<p class="nota">No hay mediciones: el informe va solo con lo predicho.</p>'}
     <fieldset><legend>Lista de materiales</legend>
-      <p class="nota" style="margin:0 0 6px">Consumo PoE máximo de cada modelo, de su hoja de datos. Si lo dejás vacío se presupuestan ${POE_AT} W por puerto (el máximo de IEEE 802.3at), lo más prudente.</p>
-      <div class="inf-poe">${Object.keys(mod).map(k => { const m = D.MODELOS[k] || D.MODELOS.generico; return `<label><span>${esc(m.marca + ' ' + m.n)} <small>× ${mod[k]}</small></span><span class="con"><input type="number" name="poe" data-m="${esc(k)}" value="${poe[k] || ''}" min="1" max="90" step="0.1" placeholder="${POE_AT}"><small>W</small></span></label>`; }).join('')}</div>
+      <p class="nota" style="margin:0 0 6px">Consumo PoE máximo de cada modelo. Ondi Wifi pone el de la hoja de datos cuando lo tiene; si no, presupuesta ${POE_AT} W por puerto (el máximo de IEEE 802.3at), lo más prudente. Cambialo si hace falta.</p>
+      <div class="inf-poe">${Object.keys(mod).map(k => { const m = D.MODELOS[k] || D.MODELOS.generico; return `<label><span>${esc(m.marca + ' ' + m.n)} <small>× ${mod[k]}</small></span><span class="con"><input type="number" name="poe" data-m="${esc(k)}" value="${poe[k] || ''}" min="1" max="90" step="0.1" placeholder="${m.poe ? String(m.poe).replace('.', ',') : POE_AT}"><small>W</small></span></label>`; }).join('')}</div>
       <div class="inf-rack"><span>${p.rack ? `Rack marcado en ${esc((p.pisos.find(x => x.id === p.rack.piso) || {}).nombre || 'un piso')}: se estiman los metros de cable.` : 'Marcá dónde va el rack o el switch para estimar los metros de cable.'}</span><button type="button" class="btn" data-a="rack">${p.rack ? 'Moverlo' : 'Marcar el rack'}</button></div>
     </fieldset>
-    <div class="btns"><button class="btn pri"><svg class="i"><use href="#i-informe"/></svg>Armar el PDF</button></div>
+    <div class="btns"><button class="btn pri"><svg class="i"><use href="#i-informe"/></svg>Armar el PDF</button><button type="button" class="btn" data-csv="1" title="La lista de materiales en una planilla (se abre con Excel o Numbers)"><svg class="i"><use href="#i-bajar"/></svg>Lista de materiales (CSV)</button></div>
     <p class="nota">Sin precios. Lo estimado dice que es estimado y cada número dice de dónde sale.</p></form><div class="inf-prog" hidden></div>`);
 };
+function leerForm(f) { const E = OW.E, p = E.p, bandas = [...f.querySelectorAll('[name=banda]:checked')].map(x => x.value);
+  OW.hacer('Datos del informe', () => { p.cliente = f.cliente.value.trim(); p.autor = f.autor.value.trim(); if (bandas.length) p.ajustes.informe = { bandas };
+    const poe = {}; for (const i of f.querySelectorAll('[name=poe]')) { const v = parseFloat(i.value.replace(',', '.')); if (v > 0 && v <= 90) poe[i.dataset.m] = v; } p.ajustes.poe = poe; }, false);
+  ls.set('ondi.wifi.autor', p.autor); return bandas; }
+document.addEventListener('click', e => { const b = e.target.closest('[data-csv]'); if (!b) return; const f = b.closest('form'); if (f) leerForm(f);
+  const p = OW.E.p; OW.bajar(new Blob(['\uFEFF' + OW.materialesCSV(p)], { type: 'text/csv;charset=utf-8' }), OW.nombreArchivo(p.nombre + ' materiales', '.csv')); OW.sonar('listo'); OW.toast('Bajada la lista de materiales (CSV).'); });
 document.addEventListener('submit', async e => {
   const f = e.target; if (f.dataset.f !== 'informe') return; e.preventDefault(); const E = OW.E, p = E.p;
-  const bandas = [...f.querySelectorAll('[name=banda]:checked')].map(x => x.value); if (!bandas.length) { OW.toast('Elegí al menos una banda.'); return; }
-  OW.hacer('Datos del informe', () => { p.cliente = f.cliente.value.trim(); p.autor = f.autor.value.trim(); p.ajustes.informe = { bandas };
-    const poe = {}; for (const i of f.querySelectorAll('[name=poe]')) { const v = parseFloat(i.value.replace(',', '.')); if (v > 0 && v <= 90) poe[i.dataset.m] = v; } p.ajustes.poe = poe; }, false);
-  ls.set('ondi.wifi.autor', p.autor);
+  const bandas = leerForm(f); if (!bandas.length) { OW.toast('Elegí al menos una banda.'); return; }
   const prog = $('.inf-prog'); f.hidden = true; prog.hidden = false;
   try { const r = await OW.armarInforme({ bandas, medido: !f.medido || f.medido.checked, avance: t => { prog.innerHTML = `<div class="prog"><i style="width:${Math.round(t.k * 100)}%"></i></div><p>${esc(t.txt)}</p>`; } });
     OW.ultimoInforme = r; r.inf.bajar(OW.nombreArchivo(p.nombre + ' informe wifi', '.pdf')); OW.sonar('listo');
@@ -98,7 +122,8 @@ OW.armarInforme = async function (op) {
           E.pisoId = pi.id; a.banda = b; a.fuente = fuente; a.vista = 'senal'; OW.pintarTodo(); OW.recalcular();
           const C = await esperarCalculo(pi.id, b, fuente);
           r[fuente] = { img: C.V ? captura(1100) : null, cumple: Object.assign({}, OW.cumplimiento), lecturas: fuente === 'med' ? C.med.reduce((s, m) => s + m.g.n, 0) : 0, radios: C.med.length };
-          if (fuente === 'pred') r.co = cocanal(C, C.rej);
+          if (fuente === 'pred') { r.co = cocanal(C, C.rej); const K = OW.capac && OW.capac.piso === pi.id && OW.capac.banda === b ? OW.capac : null;
+            r.cap = K && { total: K.total, sinCob: K.sinCob, frac: K.frac, aps: K.aps.filter(x => x.ap.propio).map(x => ({ nombre: x.ap.nombre, idx: x.ap.idx, clientes: x.clientes, mbps: x.mbps, aire: x.aire, canal: x.canal })) }; }
           hecho++; } } }
   } finally {
     E.pisoId = antes.piso; a.banda = antes.banda; a.fuente = antes.fuente; a.vista = antes.vista; E.sel = antes.sel; OW.pintarTodo(); OW.recalcular();
@@ -152,6 +177,9 @@ async function componerPDF(p, R, bandas, conMed, I) {
       inf.tabla({ columnas: ['AP', 'Modelo', 'Canal', 'Ancho', 'Potencia', 'PIRE', 'Altura'], filas, anchos: [1.5, 2.2, 1.2, .9, 1, 1, .8], alinear: ['izq', 'izq', 'izq', 'der', 'der', 'der', 'der'] });
       const usados = pi.aps.map(x => M.radio(OW.apCalc(x), b)).filter(Boolean).map(x => x.canal).filter(Boolean);
       inf.nota(`Plan de canales en ${D.BANDAS[b].n}: ${usados.length ? [...new Set(usados)].sort((x, y) => x - y).join(', ') : 'sin canales'} (ancho del proyecto ${a.anchos[b] || D.BANDAS[b].ancho} MHz${b === '5' ? (a.dfs ? ', con canales DFS' : ', sin canales DFS') : ''}). «auto» es el que eligió Ondi Wifi para que se pisen lo menos posible. PIRE = potencia + ganancia de la antena.`);
+      if (r.cap && r.cap.aps.length) { inf.asegurar(120); inf.subtitulo('Capacidad en ' + D.BANDAS[b].n);
+        inf.tabla({ columnas: ['AP', 'Equipos', 'Piden', 'Aire propio', 'Aire del canal'], filas: r.cap.aps.map(x => [{ texto: x.nombre, color: D.HILOS[x.idx % 12][1] }, fmt(x.clientes, 0), fmt(x.mbps, 0) + ' Mbps', fmt(x.aire, 0) + ' %', celdaAire(x.canal)]), anchos: [1.8, .9, 1.1, 1, 1.2], alinear: ['izq', 'der', 'der', 'der', 'der'] });
+        inf.nota(`${fmt(r.cap.total, 0)} equipos en ${D.BANDAS[b].n} (${Math.round(r.cap.frac * 100)} % de los de las zonas)${r.cap.sinCob >= .5 ? `; ${fmt(r.cap.sinCob, 0)} quedan sin señal para conectarse` : ''}. Cada zona reparte sus equipos en su superficie y cada uno se conecta al AP más fuerte. Aire = lo que pide cada equipo dividido la tasa que sostiene ahí por ${Math.round(D.EFICIENCIA * 100)} % de eficiencia (práctica); el del canal suma los APs en su mismo canal que se oyen a más de −82 dBm. Verde menos de ${D.AIRE.ok} % (lo recomendado por Zebra), amarillo hasta ${D.AIRE.mal} %, rojo más.`); }
       if (r.co && r.co.length) inf.aviso('Comparten el canal y se oyen entre sí (más de −82 dBm, el umbral de 802.11): ' + r.co.map(([x, y, s]) => `${x} y ${y} (${fmt(s, 0)} dBm)`).join('; ') + '. Se reparten el tiempo de aire: conviene otro canal o menos potencia.', { color: '#C8222B' });
       else if (usados.length > 1) inf.nota('Ningún par de APs de este piso comparte el canal oyéndose a más de −82 dBm.');
     }
@@ -159,19 +187,18 @@ async function componerPDF(p, R, bandas, conMed, I) {
 
   // ---- lista de materiales ----
   inf.seccion('Lista de materiales', { nueva: true, texto: 'Lo que hace falta para instalar este diseño. Sin precios.' });
-  const mod = modelosUsados(p), poe = a.poe || {};
-  inf.tabla({ columnas: ['Access point', 'Bandas', 'Cantidad'], filas: Object.entries(mod).map(([k, n]) => { const m = D.MODELOS[k] || D.MODELOS.generico; return [m.marca + ' ' + m.n, D.ORDEN_BANDAS.filter(b => m.b[b]).map(b => D.BANDAS[b].corto).join(' / ') + ' GHz', String(n)]; }), anchos: [3, 1.6, 1], alinear: ['izq', 'izq', 'der'], total: ['Total', '', String(nAP)] });
-  let wTot = 0, sinDato = 0; const filasPoe = Object.entries(mod).map(([k, n]) => { const m = D.MODELOS[k] || D.MODELOS.generico, w = poe[k] || POE_AT; if (!poe[k]) sinDato += n; wTot += w * n;
-    return [m.marca + ' ' + m.n, String(n), fmt(w, w % 1 ? 1 : 0) + ' W', poe[k] ? 'Hoja de datos (cargado en el estudio)' : { texto: 'Sin dato: máximo de 802.3at', gris: true }, fmt(w * n, w * n % 1 ? 1 : 0) + ' W']; });
+  const mod = modelosUsados(p), BOM = OW.materiales(p), { wTot, sinDato } = BOM;
+  inf.tabla({ columnas: ['Access point', 'Wi-Fi', 'Bandas', 'Cantidad'], filas: BOM.aps.map(x => [x.m.marca + ' ' + x.m.n + (x.m.ext ? ' (exterior)' : ''), GEN[x.m.gen] || '', D.ORDEN_BANDAS.filter(b => x.m.b[b]).map(b => D.BANDAS[b].corto).join(' / ') + ' GHz', String(x.n)]), anchos: [3, 1, 1.6, 1], alinear: ['izq', 'izq', 'izq', 'der'], total: ['Total', '', '', String(nAP)] });
+  if (BOM.exterior) inf.nota(`${BOM.exterior} AP${BOM.exterior === 1 ? ' es' : 's son'} de exterior: el cable que sale a la intemperie va con cubierta para exterior (o en caño) y conviene un protector contra descargas en la entrada.`);
+  const filasPoe = BOM.aps.map(x => [x.m.marca + ' ' + x.m.n, String(x.n), fmt(x.w, x.w % 1 ? 1 : 0) + ' W', x.origen === 'cargado' ? 'Cargado en el estudio' : x.origen === 'hoja' ? (D.F[x.m.fpoe || x.m.f] || {}).n || 'Hoja de datos' : { texto: 'Sin dato: máximo de 802.3at', gris: true }, fmt(x.w * x.n, x.w * x.n % 1 ? 1 : 0) + ' W']);
   inf.asegurar(130); inf.subtitulo('Switch PoE');
   inf.tabla({ columnas: ['Modelo', 'Cant.', 'Por AP', 'De dónde sale', 'Subtotal'], filas: filasPoe, anchos: [2.2, .7, .9, 2.4, 1], alinear: ['izq', 'der', 'der', 'izq', 'der'], total: ['Consumo PoE', String(nAP), '', '', fmt(wTot, wTot % 1 ? 1 : 0) + ' W'] });
-  const puertos = PUERTOS.find(x => x >= nAP + 1), presu = Math.ceil(wTot * (1 + MARGEN_POE));
+  const { puertos, presu } = BOM;
   inf.datos([['Puertos PoE (uno por AP)', String(nAP)], ['Switch sugerido', puertos ? `${puertos} puertos o más` : `${nAP + 1} puertos o más (varios switches)`], ['Presupuesto PoE mínimo del switch', `${presu} W`], ['Margen sobre el consumo', `${Math.round(MARGEN_POE * 100)} %`]], { columnas: 2 });
   inf.nota(`Presupuesto = consumo de todos los APs + ${Math.round(MARGEN_POE * 100)} % de margen para no trabajar al límite (práctica habitual, no es una norma). ${sinDato ? `Para ${sinDato} AP${sinDato === 1 ? '' : 's'} sin el dato del fabricante se tomaron ${POE_AT} W, lo máximo que entrega un puerto 802.3at (IEEE 802.3at-2009): el consumo real suele ser menor. ` : ''}El switch sugerido tiene un puerto más para la subida (uplink); sumá los de otros equipos.`);
   inf.asegurar(130); inf.subtitulo('Cable');
   if (p.rack) {
-    const filasC = []; let mTot = 0, largos = 0;
-    for (const pi of p.pisos) for (const x of pi.aps) { const m = OW.cableAP(p, pi, x); mTot += m; if (m > 90) largos++; filasC.push([x.nombre, pi.nombre, m > 90 ? { texto: m + ' m · más de 90 m', negrita: true } : m + ' m']); }
+    const filasC = BOM.cable.filas.map(c => [c.ap, c.piso, c.m > 90 ? { texto: c.m + ' m · más de 90 m', negrita: true } : c.m + ' m']), mTot = BOM.cable.total, largos = BOM.cable.largos;
     inf.tabla({ columnas: ['AP', 'Piso', 'Cable estimado'], filas: filasC, anchos: [2, 2, 1.6], alinear: ['izq', 'izq', 'der'], total: ['Total estimado', '', mTot + ' m'] });
     inf.nota(`Estimado, desde el rack marcado en ${(p.pisos.find(x => x.id === p.rack.piso) || {}).nombre}: recorrido por el techo en ángulo recto (siguiendo paredes, no en diagonal), más subir del rack al techo y bajar al AP (la altura de losa a losa del piso), más la diferencia de altura entre pisos, más 3 m de reserva (1,5 m en cada punta) y 10 % de desperdicio. Cable UTP categoría 6 o superior, uno por AP.`);
     if (largos) inf.aviso(`${largos} AP${largos === 1 ? '' : 's'} quedan a más de 90 m del rack: es el máximo del enlace fijo de cobre según TIA-568. Hace falta otro rack, un switch más cerca o fibra.`, { color: '#C8222B' });
@@ -192,7 +219,7 @@ async function componerPDF(p, R, bandas, conMed, I) {
       anchos: [2, .8, .8, .8, .6, 3.4], alinear: ['izq', 'der', 'der', 'der', 'der', 'izq'], tam: 8.5 });
     inf.nota('Pérdida al atravesar cada material de frente. «±» es cuánto puede variar (entra en el margen). Lo marcado como estimado no tiene una medición publicada: medir y calibrar lo corrige.'); }
   inf.asegurar(110); inf.subtitulo('Access points');
-  inf.tabla({ columnas: ['Modelo', 'Datos'], filas: Object.keys(mod).map(k => { const m = D.MODELOS[k] || D.MODELOS.generico, f = D.F[m.f] || {}; return [m.marca + ' ' + m.n, (f.n || '') + (m.nota ? '. ' + m.nota : '') + '. Diagrama de antena genérico de techo (no el del fabricante).']; }), anchos: [1.4, 4], tam: 8.5 });
+  inf.tabla({ columnas: ['Modelo', 'Datos'], filas: Object.keys(mod).map(k => { const m = D.MODELOS[k] || D.MODELOS.generico, f = D.F[m.f] || {}; return [m.marca + ' ' + m.n, (f.n || '') + (m.nota ? '. ' + m.nota : '') + (m.poe ? `. Consumo máximo ${fmt(m.poe, m.poe % 1 ? 1 : 0)} W` : '') + (m.diag === 'sector' ? '. Antena direccional según 3GPP TR 38.901 con la apertura de la hoja de datos.' : '. Diagrama de antena genérico (no el del fabricante).')]; }), anchos: [1.4, 4], tam: 8.5 });
   inf.asegurar(110); inf.subtitulo('Requisitos');
   const reqs = new Set([a.req]); for (const pi of p.pisos) for (const z of pi.zonas) reqs.add(OW.hayReq(z.req) ? z.req : a.req);
   inf.tabla({ columnas: ['Requisito', 'Valores', 'Fuente'], filas: [...reqs].map(k => { const q = OW.req(k); return [q.n, OW.reqTexto(q), (D.F[q.f] || {}).n || '']; }), anchos: [1.6, 2, 3], tam: 8.5 });
@@ -202,6 +229,7 @@ async function componerPDF(p, R, bandas, conMed, I) {
   const bytes = inf.bytes();
   return { inf, bytes: bytes.length, paginas: inf.pagina, datos: bytes };
 }
+function celdaAire(v) { return { texto: fmt(v, 0) + ' %', color: v < D.AIRE.ok ? '#18A957' : v < D.AIRE.mal ? '#E0A800' : '#E5383B' }; }
 function celdaPc(v) { if (v == null) return { texto: '—', gris: true }; const pc = Math.round(v * 100); return { texto: pc + ' %', color: v >= .95 ? '#18A957' : v >= .8 ? '#E0A800' : '#E5383B' }; }
 function leyendaSenal(req) {
   const marcas = [-45, -55, -62, -67, -72, -78, -85], col = v => { const c = OW.colorSenal(v).map(Math.round); return '#' + c.map(x => x.toString(16).padStart(2, '0')).join(''); };

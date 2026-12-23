@@ -33,5 +33,9 @@
   document.addEventListener('visibilitychange', () => { if (document.hidden) { clearTimeout(t); guardar(); } });
   document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-a="logout"]')) { fuera = true; ult = '-'; leido = 0; nat('borrar'); } }, true);
   addEventListener('ondi:abrir', e => ir(e.detail));
+  // «Imprimir o guardar PDF» (informe del mes): el WebView del iPhone no imprime. El lado nativo arma el PDF paginado en A4 con lo que se ve
+  // para imprimir (html.imprime) y abre la hoja de compartir: Imprimir, Guardar en Archivos, Mail, WhatsApp. Al cerrarla, la app limpia como siempre.
+  window.print = () => { const t = ((document.querySelector('#infprint h2') || {}).textContent || '').trim();
+    nat('imprimir', { nombre: t ? 'Informe de ' + t : 'Informe de Ondi' }).then(() => dispatchEvent(new Event('afterprint'))); };
   nat('listo').then(r => { if (r && r.abrir) ir(r.abrir); });
 })();

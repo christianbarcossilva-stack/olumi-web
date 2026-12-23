@@ -48,6 +48,13 @@ const I = {
   nube: `<g ${T}><path d="M6 15.6H5.4a3.4 3.4 0 0 1-.4-6.8 4.8 4.8 0 0 1 9.3-1 3.9 3.9 0 0 1 .9 7.8H14"/><path d="M10 16.8v-6.4M7.6 12.6L10 10.2l2.4 2.4"/></g>`,
   nubeAbrir: `<g ${T}><path d="M6 15.6H5.4a3.4 3.4 0 0 1-.4-6.8 4.8 4.8 0 0 1 9.3-1 3.9 3.9 0 0 1 .9 7.8H14"/><path d="M10 10.2v6.4M7.6 14.4l2.4 2.4 2.4-2.4"/></g>`,
   disco: `<g ${T}><rect x="3" y="4.4" width="14" height="11.2" rx="1.8"/><path d="M3 11.2h14"/><circle cx="13.6" cy="13.4" r=".5" fill="currentColor"/><path d="M5.8 13.4h4"/></g>`,
+  mosaico: `<g ${T}><rect x="2.8" y="3.6" width="6.2" height="5.4" rx="1"/><rect x="11" y="3.6" width="6.2" height="5.4" rx="1"/><rect x="2.8" y="11" width="6.2" height="5.4" rx="1"/><rect x="11" y="11" width="6.2" height="5.4" rx="1"/></g>`,
+  copiar: `<g ${T}><rect x="7" y="7" width="9.6" height="9.6" rx="1.6"/><path d="M13 7V4.9c0-.9-.7-1.5-1.5-1.5H4.9c-.9 0-1.5.7-1.5 1.5v6.6c0 .9.7 1.5 1.5 1.5H7"/></g>`,
+  pegar: `<g ${T}><path d="M7.4 4.2H5.6c-.9 0-1.6.7-1.6 1.6v10.2c0 .9.7 1.6 1.6 1.6h8.8c.9 0 1.6-.7 1.6-1.6V5.8c0-.9-.7-1.6-1.6-1.6h-1.8"/><rect x="7.4" y="2.8" width="5.2" height="2.8" rx=".9"/><path d="M7.2 10h5.6M7.2 13h3.8"/></g>`,
+  cortar: `<g ${T}><circle cx="5.6" cy="14.4" r="2.2"/><circle cx="14.4" cy="14.4" r="2.2"/><path d="M7.3 13L15 3.4M12.7 13L5 3.4"/></g>`,
+  sugerir: `<g ${T}><path d="M3.4 16.6l8.8-8.8 2 2-8.8 8.8z"/><path d="M12.2 7.8l1.4-1.4 2 2-1.4 1.4"/><path d="M14.6 2.6v2.2M13.5 3.7h2.2M17.4 6.2v1.6M16.6 7h1.6M8.6 2.8v1.6M7.8 3.6h1.6"/></g>`,
+  planilla: `<g ${T}><rect x="3" y="3.2" width="14" height="13.6" rx="1.6"/><path d="M3 7.6h14M3 12.2h14M8 3.2v13.6"/></g>`,
+  perfil: `<g ${T}><path d="M3 17h14"/><path d="M4.4 4v13"/><path d="M4.4 5.4l3-1 .6 1.9-3 .9"/><path d="M8 6.2l9 4.6M8 6.2l7.6 9.2" opacity=".7"/></g>`,
   cubo: `<g ${T}><path d="M10 2.6l6.4 3.6v7.6L10 17.4l-6.4-3.6V6.2z"/><path d="M3.6 6.2L10 9.8l6.4-3.6M10 9.8v7.6"/></g>`
 };
 export function inyectar() {
