@@ -198,10 +198,10 @@ export function crearLotes(motor, mundo) {
   // K.no = true: todo se dibuja por separado (para comparar en las pruebas). t: hora del cuadro. ya: juntar todo ahora mismo (al abrir), sin esperar a que se quede quieto
   K.mirar = (t, ya) => {
     ahora = t; const corte = !!motor.planoCorte || !!K.no; if (corte !== pausa) { pausa = corte; for (const G of GR.values()) { G.esf = null; if (corte) for (const s of G.S) afuera(s); } }   // con la obra cortada, cada pieza se corta por su lado
-    if (pausa) return; const H = mundo.children, E = [], todo = ya || motor.tocaron; motor.tocaron = false; if (H.length !== hijos || H[H.length - 1] !== ultimo) { hijos = H.length; ultimo = H[hijos - 1]; for (const g of H) if (!GR.has(g)) anotar(g); }
-    turno++; if (todo || turno % VUELTA === 0) materiales(); let i = turno; for (const [g, G] of GR) if (g.parent !== mundo) olvidar(G); else if (todo || i++ % VUELTA === 0 || ahora - G.vivo < 1000 || distinta(G)) mirar(G, E);
-    // lo que llega más tarde adentro de un grupo (un modelo que terminó de bajar): se cuentan unos pocos por cuadro
-    for (let i = 0; i < 8 && H.length; i++) { const G = GR.get(H[(turno * 8 + i) % H.length]); if (!G) continue; let c = 0; G.g.traverse(() => c++); if (c !== G.N.length) olvidar(G); }
+    if (pausa) return; const H = mundo.children, E = [], todo = ya || motor.tocaron; motor.tocaron = false; turno++; if (todo || turno % VUELTA === 0) materiales(); if (H.length !== hijos || H[H.length - 1] !== ultimo) { hijos = H.length; ultimo = H[hijos - 1]; for (const g of H) if (!GR.has(g)) anotar(g); }
+    let i = turno; for (const [g, G] of GR) if (g.parent !== mundo) olvidar(G); else if (todo || i++ % VUELTA === 0 || ahora - G.vivo < 1000 || distinta(G)) mirar(G, E);
+    // lo que llega más tarde adentro de un grupo (un modelo que terminó de bajar) y las esferas para los rayos: unos pocos por cuadro
+    for (let i = 0; i < 8 && H.length; i++) { const G = GR.get(H[(turno * 8 + i) % H.length]); if (!G) continue; let c = 0; G.g.traverse(() => c++); if (c !== G.N.length) olvidar(G); else if (!G.esf && ahora - G.vivo > 1000) G.esf = esfera(G.g); }
     entrar(ya ? listos() : E);
     for (const m of TOCA) { if (!m.partes.size) continue; if (m.muertos > m.usado * 0.5) { const S = [...m.partes]; for (const s of S) afuera(s); entrar(S); } } for (const m of TOCA) if (m.partes.size) { m.sube(); m.o.visible = !m.vacia; } if (TOCA.size) { TOCA.clear(); for (const L of LO.values()) if (!L.n) LO.delete(L.k); } };
   // f dibuja la escena: mientras tanto, de la maqueta se ven solo las cosas sueltas (lo demás son los lotes)
