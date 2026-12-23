@@ -7,8 +7,8 @@ html[data-tema=oscuro] .f-obra{--f:#F09A78}html[data-tema=oscuro] .f-abre{--f:#E
 
 /* ---------- íconos ---------- */
 .ic{flex:none;display:block}svg.ic[class*=" f-"]{color:var(--f)}.ic .t2{fill-opacity:.24}html[data-tema=oscuro] .ic .t2{fill-opacity:.3}
-html[data-iconos=volumen] .v3{background:url(iconos/volumen.webp?v=da2bdf) var(--x) var(--y)/1200% auto no-repeat}html[data-iconos=volumen] .v3>*{display:none}html[data-iconos=volumen] .v3g{background-image:url(iconos/volumen-g.webp?v=4a7eab)}
-@media (min-resolution:2.4dppx){html[data-iconos=volumen] .v3{background-image:url(iconos/volumen-g.webp?v=4a7eab)}}
+html[data-iconos=volumen] .v3{background:url(iconos/volumen.webp?v=40d1f7) var(--x) var(--y)/1200% auto no-repeat}html[data-iconos=volumen] .v3>*{display:none}html[data-iconos=volumen] .v3g{background-image:url(iconos/volumen-g.webp?v=791067)}
+@media (min-resolution:2.4dppx){html[data-iconos=volumen] .v3{background-image:url(iconos/volumen-g.webp?v=791067)}}
 
 /* ---------- barra de arriba ---------- */
 .mbar,#mtool,#mopc,#mhint,#mfams,#msubs{user-select:none;-webkit-user-select:none}.mbar input{user-select:text;-webkit-user-select:text}
@@ -18,7 +18,7 @@ html[data-iconos=volumen] .v3{background:url(iconos/volumen.webp?v=da2bdf) var(-
 .mbtn:hover{background:var(--fill)}.mbtn:active{transform:scale(.97)}.mbtn:focus-visible,#mtool button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .mbtn[aria-pressed=true]:not(.pri){background:var(--ink);color:var(--bg)}.mbtn.pri{background:var(--acc);color:var(--acc-ink);border-color:transparent;padding:0 16px}.mbtn.pri .ic{color:inherit}.mbtn.pri[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .mbtn.peligro{color:var(--crit)}.mbtn.chico{height:30px;min-width:0;padding:0 9px;font-size:12px}
-.mbtns .mbtn:not(.pri){position:relative;flex-direction:column;gap:1px;min-width:60px;height:56px;padding:3px 5px 2px;border-color:transparent;background:none;border-radius:14px}.mbtns .mbtn small{font-size:11px;font-weight:600;line-height:1.15;color:var(--muted)}.mbtns .mbtn:hover small,.mbtns .mbtn[aria-pressed=true] small{color:var(--ink)}#bbus .ic{padding:5px;width:31px;height:31px}.mbtns .mbtn:not(.pri):hover{background:var(--fill)}.mbtns .mbtn .ic{transition:transform .18s cubic-bezier(.2,.9,.3,1.25)}.mbtns .mbtn:not(.pri):hover .ic{transform:translateY(-1px) scale(1.07)}
+.mbtns .mbtn:not(.pri){position:relative;flex-direction:column;gap:1px;min-width:60px;height:56px;padding:3px 5px 2px;border-color:transparent;background:none;border-radius:14px}.mbtns .mbtn small{font-size:11px;font-weight:600;line-height:1.15;color:var(--muted)}.mbtns .mbtn:hover small,.mbtns .mbtn[aria-pressed=true] small{color:var(--ink)}#bbus .ic{width:30px;height:30px}html[data-iconos=trazo] #bbus .ic{padding:4px}.mbtns .mbtn:not(.pri):hover{background:var(--fill)}.mbtns .mbtn .ic{transition:transform .18s cubic-bezier(.2,.9,.3,1.25)}.mbtns .mbtn:not(.pri):hover .ic{transform:translateY(-1px) scale(1.07)}
 .mbtns .mbtn[aria-pressed=true]:not(.pri){background:color-mix(in srgb,var(--acc) 17%,var(--vidrio-2));color:var(--ink);box-shadow:inset 0 0 0 2px var(--acc)}.mbtns .mbtn.pri{height:42px;margin-left:6px}
 /* la letra de cada botón, chiquita en la esquina (en la compu): así se usan sin soltar el mouse */
 .mbtns .mbtn[data-tecla]::after{content:attr(data-tecla);position:absolute;right:5px;top:4px;font:600 9.5px/1 -apple-system,system-ui,sans-serif;color:var(--muted);opacity:.8;pointer-events:none}
@@ -137,7 +137,7 @@ kbd{font:600 11px/1 -apple-system,system-ui,sans-serif;padding:3px 6px;border-ra
 #mpausa .mpb{display:flex;align-items:center;gap:13px;padding:0 14px 0 10px;text-align:left}#mpausa .mpb.pri .ic{color:inherit}#mpausa .mpb.chico{padding:0 14px}
 /* Ajustes › Apariencia: cada estilo se elige viendo sus íconos */
 .mpfs{border-bottom:0}.mest3{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 8px}.mest3 button{display:grid;gap:9px;padding:13px 10px 11px;border:0;border-radius:16px;background:var(--hueco);cursor:pointer;font-size:13px;font-weight:600;line-height:1.2;color:var(--ink)}.mest3 button:hover{background:var(--fill)}.mest3 button[aria-pressed=true]{background:var(--vidrio-2);box-shadow:inset 0 0 0 2.5px var(--acc)}.mest3 button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}.mest3 div{display:flex;justify-content:center;gap:7px}.mest3 small{display:block;margin-top:3px;font-weight:400;font-size:11.5px;color:var(--muted)}
-.mest3 [data-ico=volumen] .v3{background:url(iconos/volumen.webp?v=da2bdf) var(--x) var(--y)/1200% auto no-repeat}.mest3 [data-ico=volumen] .v3>*{display:none}html[data-iconos=volumen] .mest3 [data-ico=trazo] .v3{background:none}html[data-iconos=volumen] .mest3 [data-ico=trazo] .v3>*{display:initial}
+.mest3 [data-ico=volumen] .v3{background:url(iconos/volumen.webp?v=40d1f7) var(--x) var(--y)/1200% auto no-repeat}.mest3 [data-ico=volumen] .v3>*{display:none}html[data-iconos=volumen] .mest3 [data-ico=trazo] .v3{background:none}html[data-iconos=volumen] .mest3 [data-ico=trazo] .v3>*{display:initial}
 html.presenta #mmeds,html.mpausada #mmeds,html.inspector #mmeds,html.inspector #mopc,html.inspector #mpin,html.inspector #mmues,html.presenta #mmues,html.inspector #mtip{display:none}
 @media (prefers-reduced-motion:reduce){#mtool button *,.mcard>button:first-child,.mmini img,.mmini .ic,.mfav,.mbtn,.mbtns .ic,#mfams .ic,.mco,.mmat i,#mhint{transition:none!important;animation:none!important}}
 
@@ -176,7 +176,7 @@ html.presenta #mmeds,html.mpausada #mmeds,html.inspector #mmeds,html.inspector #
 /* ---------- celular: arriba el nombre y los botones; abajo, las herramientas con su nombre, que se corren con el dedo ---------- */
 @media (max-width:760px){
   .mbar,.mbar.busca{left:8px;right:8px;top:max(8px,env(safe-area-inset-top));height:auto;min-height:0;flex-wrap:wrap;gap:4px 6px;padding:7px 7px 5px 12px;border-radius:19px}.mmarca{flex:1 1 100%;min-height:42px;padding-right:76px}.mmarca span{display:none}
-  .mbtns{flex:1 1 100%;gap:1px;min-width:0;margin-left:-6px}.mbtns .msep{display:none}.mbtns .mbtn:not(.pri){flex:1 1 0;min-width:0;padding:2px 0 1px;height:52px}.mbtns .mbtn small{font-size:10px}.mbtns .mbtn[data-tecla]::after{display:none}
+  .mbtns{flex:1 1 100%;gap:1px;min-width:0;margin-left:-6px}.mbtns .msep{display:none}.mbtns .mbtn:not(.pri){flex:1 1 0;min-width:0;padding:2px 0 1px;height:52px}.mbtns .mbtn small{font-size:10px}.mbtns .mbtn small[data-c]:not([data-c=""]){font-size:0}.mbtns .mbtn small[data-c]::after{content:attr(data-c);font-size:10px}.mbtns .mbtn[data-tecla]::after{display:none}
   .mbtns #bedit{position:absolute;right:7px;top:7px;min-width:52px;height:44px;margin:0;padding:0 15px}#bedit[aria-pressed=false] span,#bedit[aria-pressed=true] .ic{display:none}
   .mbus{height:44px;margin:2px 5px 3px 0}.mpop{top:calc(max(8px,env(safe-area-inset-top)) + 120px);right:8px;left:8px;width:auto}#mcapas{max-height:calc(100vh - 212px)}
   #minfo,html.editando #minfo{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:54vh;border-radius:22px}html.editando #minfo{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
@@ -193,7 +193,7 @@ html.presenta #mmeds,html.mpausada #mmeds,html.inspector #mmeds,html.inspector #
   #mhint{left:8px;right:8px;max-width:calc(100vw - 16px);transform:none;width:fit-content;margin:0 auto;padding:7px 14px;bottom:calc(142px + env(safe-area-inset-bottom,0px));line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}html.conopc #mhint{bottom:calc(158px + env(safe-area-inset-bottom,0px))}html.opcalta #mhint{bottom:calc(166px + env(safe-area-inset-bottom,0px))}html.pintando #mhint,html.editando:has(#minfo:not([hidden])) #mhint{display:none}
   #mmues{left:8px;right:8px;bottom:calc(84px + env(safe-area-inset-bottom,0px));width:auto;max-height:58vh}.mmat{grid-template-columns:repeat(auto-fill,minmax(90px,1fr))}.mhace button{min-height:58px}.mest3 .ic:nth-child(4){display:none}
 }
-@media (max-width:385px){.mbtns .mbtn small{font-size:9.5px;letter-spacing:-.02em}.mtv button,.mth button{width:37px!important}.mplanta button{width:40px!important}.mplanta b{min-width:58px;font-size:11.5px}}
+@media (max-width:385px){.mbtns .mbtn small,.mbtns .mbtn small[data-c]::after{font-size:9.5px;letter-spacing:-.02em}.mtv button,.mth button{width:37px!important}.mplanta button{width:40px!important}.mplanta b{min-width:58px;font-size:11.5px}}
 
 /* ---------- construir: el corte con un plano, los avisos que ofrecen algo, lo que se hace con varias elegidas y las distancias ---------- */
 #mcor,#mofr,#mvar{position:fixed;left:50%;transform:translateX(-50%);z-index:7;display:flex;align-items:center;width:max-content;max-width:calc(100vw - 16px);background:var(--panel)}#mcor[hidden],#mofr[hidden],#mvar[hidden]{display:none}
@@ -201,7 +201,7 @@ html.presenta #mmeds,html.mpausada #mmeds,html.inspector #mmeds,html.inspector #
 #mcor input{width:150px;accent-color:var(--acc)}#mcor output{font-size:12.5px;font-weight:650;font-variant-numeric:tabular-nums;min-width:52px;text-align:right}
 #mofr{bottom:134px;gap:12px;padding:8px 8px 8px 16px;border-radius:18px;max-width:min(680px,calc(100vw - 16px));font-size:13.5px;font-weight:500}#mofr>div{display:flex;gap:6px;align-items:center;flex:none}
 #mvar{bottom:134px;gap:2px;padding:5px 6px 5px 14px;border-radius:17px;overflow-x:auto;scrollbar-width:none;font-size:13px}#mvar::-webkit-scrollbar{display:none}#mvar>b{font-weight:600;white-space:nowrap;margin-right:8px}#mvar button{display:flex;align-items:center;gap:6px;height:40px;padding:0 10px;border:0;border-radius:12px;background:none;color:inherit;font:inherit;font-weight:550;white-space:nowrap;cursor:pointer;flex:none}#mvar button:hover{background:var(--hueco)}#mvar button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
-html.presenta #mcor,html.mpausada #mcor,html.inspector #mcor,html.presenta #mofr,html.mpausada #mofr,html.inspector #mofr,html.presenta #mvar,html.mpausada #mvar,html.inspector #mvar,html.invent #mvar,html:has(#mofr:not([hidden])) #mvar{display:none}
+html.presenta #mcor,html.mpausada #mcor,html.inspector #mcor,html.presenta #mofr,html.mpausada #mofr,html.inspector #mofr,html.presenta #mvar,html.mpausada #mvar,html.inspector #mvar,html.invent #mvar,html:has(#mofr:not([hidden])) :is(#mvar,#mhint){display:none}
 html:has(#mcor:not([hidden])) #mtoast,html:has(#bpla2:not([hidden])) #mtoast{top:150px}
 /* con la ficha abierta en una pantalla mediana, los avisos de abajo se corren para no quedar debajo */
 @media (min-width:991px) and (max-width:1480px){html:has(#minfo:not([hidden])) :is(#mhint,#mofr,#mvar){left:calc((100vw - 364px)/2);max-width:min(680px,calc(100vw - 400px))}}

@@ -100,7 +100,7 @@ export async function abrirMaqueta(o) {
   const PREFS = (() => { try { const g = host && host.prefs && host.prefs.leer && host.prefs.leer(); return g && typeof g === 'object' ? g : null; } catch (e) { return null; } })();
   const canvas = $('#m3d'), motor = crearMotor(canvas, { tema: o.tema, ruedaConCtrl: o.ruedaConCtrl, ajustes: PREFS && PREFS.ajustes }), mundo = new THREE.Group(); motor.scene.add(mundo); motor.cota = cotaEn;
   let VI = null;   // paredes recortadas y corte con un plano (vistas.js)
-  { const po = motor.ponerHora, pinta = () => { const b = $('#btema'); if (b) b.innerHTML = svg(motor.hora || 'dia', 30) + `<small>${(motor.horas.find(q => q[0] === motor.hora) || [, 'Hora'])[1]}</small>`; }; motor.ponerHora = h => { po(h); pinta(); }; motor.alTema.push(pinta); pinta(); }   // el botón de la hora muestra la hora que hay
+  { const po = motor.ponerHora, pinta = () => { const b = $('#btema'); if (b) b.innerHTML = svg(motor.hora || 'dia', 30) + `<small data-c="${({ tarde: 'Tarde', dia: 'Día', azul: 'Azul', real: 'Real' })[motor.hora] || ''}">${(motor.horas.find(q => q[0] === motor.hora) || [, 'Hora'])[1]}</small>`; }; motor.ponerHora = h => { po(h); pinta(); }; motor.alTema.push(pinta); pinta(); }   // el botón de la hora muestra la hora que hay
   document.documentElement.dataset.iconos = motor.aj.iconos === 'trazo' ? 'trazo' : 'volumen';   // el estilo de los íconos, el que eligió la persona (Ajustes › Apariencia)
   let J = null;   // la capa de juego (juego.js): barra rápida, pausa, ajustes y reglas de ubicar; se arma más abajo, cuando ya está todo lo demás
   const objs = new Map(), lbl = $('#mlbl');
@@ -641,7 +641,7 @@ export async function abrirMaqueta(o) {
   $('#bplsube').onclick = () => planta(PL.act + 1); $('#bplbaja').onclick = () => planta(PL.act - 1);
   // vistas de pared, como en Los Sims: altas, cortadas (se ve adentro) o al ras del piso
   function pelar(k, aviso = true) { const top = nivelTope(), N = PELAR.length; k = ((k % N) + N) % N; if (k === 2 && top === 0) k = PEL.k < 2 ? 3 : 1;   // sin pisos de arriba, ese paso se saltea
-    const b = $('#bpelar'); b.dataset.k = PEL.k = k; b.setAttribute('aria-pressed', k > 0); b.querySelector('small').textContent = PELAR[k][1]; PEL.max = k >= 2 ? Math.max(0, top - 1) : 99; capas.techos = k < 1;
+    const b = $('#bpelar'); b.dataset.k = PEL.k = k; b.setAttribute('aria-pressed', k > 0); const t = b.querySelector('small'); t.textContent = PELAR[k][1]; t.dataset.c = 'Techo'; PEL.max = k >= 2 ? Math.max(0, top - 1) : 99; capas.techos = k < 1;
     const pv = k >= 4 ? 'baja' : k >= 3 ? 'corte' : ctx.paredes === 'tapan' && !(k === 0 && PEL.auto) ? 'tapan' : 'alta'; if (k === 0) PEL.auto = false; if (ctx.paredes !== pv && !(pv === 'alta' && !ctx.paredes)) paredes(pv, false);
     for (const g of objs.values()) aplicarCapas(g); motor.dirty = true; if (aviso) toast(PELAR[k][0]); }
   // pintando techos (la pestaña «Techos» de Pintar) o poniendo uno, los techos se ven; al dejarlo vuelven a como estaban (salvo que se quiera seguir con el techo elegido)
