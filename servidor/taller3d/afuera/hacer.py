@@ -11,7 +11,7 @@ for f in sorted((AQUI / 'piezas').glob('*.py')):
 CON_UV = {'goma', 'cargaV', 'cargaT', 'rotulo', 'rotuloP', 'chapaR', 'malla'}   # las demás zonas no llevan textura
 CAB = '// Lo de afuera · datos de cada modelo (lo escribe servidor/taller3d/afuera/hacer.py; no se edita a mano).\n// ACAB: color, aspereza, metal, barniz, qué es y, en los vidrios, cuánto tapan · b: medida [largo, alto, ancho] · k: unidad del archivo (décimas de milímetro) · t: triángulos por detalle · h: huella\n'
 def leer(): t = DAT.read_text() if DAT.exists() else ''; return {k: json.loads(v) for k, v in re.findall(r"^  '([\w-]+)': (\{.*\}),?$", t, re.M)}
-def escribir(D): DAT.write_text(CAB + 'export const ACAB = ' + json.dumps(ACAB, ensure_ascii=False, separators=(',', ':')) + ';\nexport const AFUERA = {\n' + '\n'.join(f"  '{k}': {json.dumps(D[k], ensure_ascii=False, separators=(',', ':'))}," for k in MODELOS if k in D) + '\n};\n')
+def escribir(D): lam = hashlib.md5(b''.join((SAL / f).read_bytes() for f in ('mugre.webp', 'rotulos.webp') if (SAL / f).exists())).hexdigest()[:6]; DAT.write_text(CAB + f"export const LAMINAS = '{lam}';\nexport const ACAB = " + json.dumps(ACAB, ensure_ascii=False, separators=(',', ':')) + ';\nexport const AFUERA = {\n' + '\n'.join(f"  '{k}': {json.dumps(D[k], ensure_ascii=False, separators=(',', ':'))}," for k in MODELOS if k in D) + '\n};\n')
 def armar(q):
     lods, cuerpo, info, k = [], b'', [], None
     for d in range(3):

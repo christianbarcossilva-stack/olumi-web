@@ -3,7 +3,7 @@
 // Un solo material sirve para la chapa, la goma, el vidrio de lejos y las luces: cada vértice dice qué es; cada camión, de qué color.
 import { THREE } from './nucleo.js?v=39';
 import { traer } from './muebles3d.js?v=14';
-import { ACAB, AFUERA } from './afuera-datos.js?v=1';
+import { ACAB, AFUERA, LAMINAS } from './afuera-datos.js?v=1';
 import * as VEH from './vehiculos.js?v=11';
 const AQUI = new URL('3d/', import.meta.url).href, oscuro = () => document.documentElement.dataset.tema === 'oscuro';
 
@@ -61,7 +61,7 @@ const MAT = {}; function mats() { if (MAT.cerca) return MAT; const o = { metalne
   MAT.cerca = parche(new THREE.MeshPhysicalMaterial({ ...o, clearcoat: 1, clearcoatRoughness: 0.06 }), 'cerca'); MAT.lejos = parche(new THREE.MeshStandardMaterial(o), 'lejos'); MAT.vidrio = parche(new THREE.MeshStandardMaterial({ metalness: 0, roughness: 0.03, envMapIntensity: 0.7, transparent: true, depthWrite: false }), 'vidrio', true);
   MAT.nada = new THREE.MeshBasicMaterial({ visible: false }); MAT.sombra = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
   // las dos láminas son datos (no colores): óxido, tierra y grano · letras. Mientras bajan, nada de cada cosa
-  const carga = (k, nom, px) => { const c = document.createElement('canvas'); c.width = c.height = 1; const x = c.getContext('2d'); x.fillStyle = px; x.fillRect(0, 0, 1, 1); const t = new THREE.Texture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.needsUpdate = true; U[k].value = t; new THREE.ImageLoader().load(AQUI + nom + '.webp?v=' + 1, im => { t.dispose(); t.image = im; t.needsUpdate = true; avisar(); }, undefined, () => {}); };
+  const carga = (k, nom, px) => { const c = document.createElement('canvas'); c.width = c.height = 1; const x = c.getContext('2d'); x.fillStyle = px; x.fillRect(0, 0, 1, 1); const t = new THREE.Texture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.needsUpdate = true; U[k].value = t; new THREE.ImageLoader().load(AQUI + nom + '.webp?v=' + LAMINAS, im => { t.dispose(); t.image = im; t.needsUpdate = true; avisar(); }, undefined, () => {}); };
   carga('mugre', 'mugre', '#000080'); carga('letra', 'rotulos', '#000'); return MAT; }
 const OYEN = new Set(), avisar = () => { for (const f of OYEN) f(); };
 // la hora: cuánto brillan las luces de los que andan y la cinta reflectiva

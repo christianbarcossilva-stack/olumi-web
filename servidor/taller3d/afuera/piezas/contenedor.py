@@ -50,7 +50,7 @@ def puertas(m, X, Y):   # dos hojas con chapa estampada, burlete, cuatro barras 
             for u, v in ((a, a + .06), (b - .06, b)): m.caja(x - .03, u, z0 + .006, x + .001, v, z1 - .006, 'carga', r=.004)
             for u, v in ((z0 + .006, z0 + .03), (z1 - .03, z1 - .006)): m.caja(x - .03, a, u, x + .001, b, v, 'carga', r=0)
             for z in (.32, .82, 1.32, 1.82, 2.28): m.caja(X - .03, s * (Y - .20), z - .06, X + .008, s * (Y - .10), z + .06, 'carga', r=0)   # bisagras
-        else: cara(m, [(x, a, z0), (x, b, z0), (x, b, z1), (x, a, z1)], 'carga')
+        else: cara(m, [(x, a, z0), (x, b, z0), (x, b, z1), (x, a, z1)], 'carga2')
         for y, dz, f in ((s * .33, .98, 1), (s * .84, 1.10, -1)):   # barras de cierre
             m.cilen((x + .034, y, .06), (x + .034, y, H - .05), .017, 'galva', 6 if m.fino else 4, 0)
             if m.fino:
@@ -58,7 +58,7 @@ def puertas(m, X, Y):   # dos hojas con chapa estampada, burlete, cuatro barras 
                 for z in (.52, 1.35, 2.05): m.caja(x, y - .045, z - .025, x + .05, y + .045, z + .025, 'carga', r=0)
                 m.caja(x + .035, y, dz, x + .05, y + s * f * .42, dz + .032, 'galva', r=0)
 def paño(m, x, a, b, z0, z1, d=.026):   # un paño estampado: plano, escalón hacia adentro, fondo y escalón hacia afuera
-    p = z1 - z0; Z = [z0, z0 + p * .16, z0 + p * .30, z0 + p * .86, z1]; D = [0, 0, -d, -d, 0]; [cara(m, [(x + D[i], a, Z[i]), (x + D[i], b, Z[i]), (x + D[i + 1], b, Z[i + 1]), (x + D[i + 1], a, Z[i + 1])], 'carga') for i in range(4)]
+    p = z1 - z0; Z = [z0, z0 + p * .16, z0 + p * .30, z0 + p * .86, z1]; D = [0, 0, -d, -d, 0]; [cara(m, [(x + D[i], a, Z[i]), (x + D[i], b, Z[i]), (x + D[i + 1], b, Z[i + 1]), (x + D[i + 1], a, Z[i + 1])], 'carga' + '1232'[i]) for i in range(4)]
 def frio(m, X, Y):   # equipo de frío: marco hundido, tapas de arriba, ventilador del condensador, compresor detrás de su reja y tablero
     x = X - .05; a, b = -Y + .15, Y - .15; q = .008 if m.fino else 0; m.caja(x - .02, a, .15, x, b, H - .11, 'equipo', r=0); m.caja(x, a + .02, 1.62, x + .02, -.015, H - .14, 'equipo', r=q); m.caja(x, .015, 1.62, x + .02, b - .02, H - .14, 'equipo', r=q)
     m.caja(x, a + .02, .86, x + .012, b - .02, 1.60, 'negro', r=0); m.caja(x, a + .02, .17, x + .012, b - .02, .84, 'hueco', r=0)
