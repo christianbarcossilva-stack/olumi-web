@@ -1,0 +1,28 @@
+# Cuánto tarda un Windows de verdad en armar cada programa del motor (Direct3D compila en el procesador: da lo mismo que no haya placa de video). Solo en ramas de prueba.
+name: Programas en Windows
+on:
+  push:
+    branches: ['eq-web-programas*']
+    paths: ['servidor/pruebas/windows/programas*', '.github/workflows/programas-windows.yml']
+permissions:
+  contents: write
+jobs:
+  medir:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Medir
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/pw" && (cd "$RUNNER_TEMP/pw" && npm init -y >/dev/null && PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm i playwright >/dev/null)
+          export NODE_PATH="$RUNNER_TEMP/pw/node_modules" ANGLE=d3d11-warp CANAL=chrome
+          cd servidor/pruebas/windows && mkdir -p salida
+          timeout 1700 node programas.js programas.json.gz salida/programas.json 2>&1 | tee salida/programas.txt || echo "no terminó" >> salida/programas.txt
+      - name: Dejar los números en la rama
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add servidor/pruebas/windows/salida && git commit -qm "Programas en Windows: medición" && git push -q origin "HEAD:$GITHUB_REF_NAME"
