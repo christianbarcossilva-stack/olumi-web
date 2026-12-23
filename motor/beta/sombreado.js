@@ -17,17 +17,20 @@ for (const n of ['standard', 'physical', 'lambert', 'phong', 'toon']) THREE.Shad
 const C = THREE.ShaderChunk;
 export const PAG = 64;   // cuadros de cada página del mapa
 
-C.lights_pars_begin += `
+// en qué ambiente cae un punto: lo usan todos los materiales y la cuadrícula de editar (maqueta.js)
+export const DONDE = `
 struct LuzAdentro { sampler3D sh; sampler2D tabla; sampler2D mapa; sampler2D sup; samplerCube cubo; sampler3D fa; vec4 m; vec4 k; vec4 c0; vec4 c1; vec4 c2; vec4 f0; vec4 f1; vec4 s; };
 uniform LuzAdentro uLuz;
-vec3 luA, luX, luY, luZ;   // la luz en un punto del aire: pareja y hacia cada lado
-vec3 luFuera = vec3( 1.0 );   // lo de afuera visto desde adentro, y al revés
-float luCont = 1.0;   // cuánto se nota la sombra de contacto: menos donde el mapa de la superficie ya la trae
 // de qué ambiente es un punto (y qué paredes tiene cerca): fila de la tabla, o 0 si está afuera
 vec4 luDonde( vec3 p, vec3 n ) { vec2 c = ( p.xz + n.xz * 0.06 - uLuz.m.xy ) * uLuz.m.z; if ( c.x < 0.0 || c.y < 0.0 || c.x >= uLuz.k.x || c.y >= uLuz.k.y ) return vec4( 0.0 );
   ivec2 i = ivec2( c ), g = i / ${PAG}; vec4 P = texelFetch( uLuz.mapa, g, 0 ); float y = p.y + n.y * 0.05;
   for ( int j = 0; j < 4; j ++ ) { float q = P[ j ]; if ( q < 0.5 ) break; vec4 h = texelFetch( uLuz.tabla, ivec2( 0, int( q ) ), 0 ); if ( y > h.x && y < h.y ) { vec4 z = texelFetch( uLuz.mapa, ivec2( h.zw ) + i - g * ${PAG}, 0 ); if ( z.x > 0.5 ) return z; } }
   return vec4( 0.0 ); }
+`;
+C.lights_pars_begin += DONDE + `
+vec3 luA, luX, luY, luZ;   // la luz en un punto del aire: pareja y hacia cada lado
+vec3 luFuera = vec3( 1.0 );   // lo de afuera visto desde adentro, y al revés
+float luCont = 1.0;   // cuánto se nota la sombra de contacto: menos donde el mapa de la superficie ya la trae
 void luLeer( int f, vec3 p, vec3 n ) { vec4 a = texelFetch( uLuz.tabla, ivec2( 0, f ), 0 ), b = texelFetch( uLuz.tabla, ivec2( 1, f ), 0 ), c = texelFetch( uLuz.tabla, ivec2( 2, f ), 0 ), d = texelFetch( uLuz.tabla, ivec2( 3, f ), 0 );
   vec3 q = p + n * d.w, g = clamp( vec3( q.x * a.x + q.z * a.y - a.z, q.z * a.x - q.x * a.y - a.w, q.y - b.w ) * b.xyz, vec3( 0.0 ), c.xyz - 1.0 ) + 0.5 + d.xyz, t = 1.0 / vec3( textureSize( uLuz.sh, 0 ) ); g *= t; float s = c.z * t.z;
   vec4 A = textureLod( uLuz.sh, g, 0.0 ), B = textureLod( uLuz.sh, g + vec3( 0.0, 0.0, s ), 0.0 ), D = textureLod( uLuz.sh, g + vec3( 0.0, 0.0, 2.0 * s ), 0.0 ); luA = A.rgb; luX = vec3( A.a, B.rg ); luY = vec3( B.ba, D.r ); luZ = D.gba; }

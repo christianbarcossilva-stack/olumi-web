@@ -7,7 +7,7 @@
 import { THREE } from './nucleo.js?v=32';
 import { RoomEnvironment } from 'three/addons/RoomEnvironment.js';
 import { TIPOS, ABERTURAS, armarPieza } from './piezas.js?v=145';
-import { material, acabado, acabadoActual, zonasDe, nuevoDe, listo as texturasListas } from './muebles3d.js?v=1';
+import { material, acabado, acabadoActual, zonasDe, nuevoDe, listo as texturasListas } from './muebles3d.js?v=2';
 import { nomColor } from './muestras.js?v=1';
 import { LUZ } from './sombreado.js?v=1';
 

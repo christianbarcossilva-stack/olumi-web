@@ -40,6 +40,7 @@ import { transito } from './transito.js?v=105';
 import { realzar, sombraAuto, hazFaros, ponerLuces, reflejo } from './vehiculos.js?v=4';
 import { extras } from './extras.js?v=7';
 import { limpia } from './limpia.js?v=5';
+import { LUZ, DONDE } from './sombreado.js?v=1';
 import { luz } from './luz.js?v=5';
 import { vision, distingue } from './vision.js?v=2';
 import { foto as fotografo } from './foto.js?v=1';
@@ -107,15 +108,7 @@ export async function abrirMaqueta(o) {
   // suelo de fondo (pasto) que acompaña el tema
   const pg = new THREE.PlaneGeometry(9000, 9000).rotateX(-Math.PI / 2); { const uv = pg.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 9000, uv.getY(i) * 9000); }
   const suelo = new THREE.Mesh(pg, new THREE.MeshStandardMaterial({ roughness: 1 })); suelo.position.y = -0.02; suelo.receiveShadow = true; motor.scene.add(suelo);
-  // de noche, una grilla de 10 m en el color de la app que se apaga hacia lo lejos (la vibra de tecnología)
-  const grillaNoche = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.strokeStyle = '#fff'; x.lineWidth = 6; x.strokeRect(0, 0, 128, 128);
-    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(240, 240); t.anisotropy = 8;
-    const f = document.createElement('canvas'); f.width = f.height = 256; const y = f.getContext('2d'), gr = y.createRadialGradient(128, 128, 0, 128, 128, 128); gr.addColorStop(0, '#fff'); gr.addColorStop(0.35, '#888'); gr.addColorStop(1, '#000'); y.fillStyle = gr; y.fillRect(0, 0, 256, 256);
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(2400, 2400).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: t, alphaMap: new THREE.CanvasTexture(f), transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, fog: false, polygonOffset: true, polygonOffsetFactor: -16, polygonOffsetUnits: -12 }));
-    m.position.y = 0.06; m.renderOrder = 1; m.visible = false; motor.scene.add(m); return m; })();
-  // con el plano del lugar en el piso, la grilla de noche no se le pone arriba
-  let cuadricula = false; // el cuadriculado del piso se ve solo editando (de día y de noche)
-  const pintaSuelo = () => { const ag = E.fondo === 'rio' || E.fondo === 'mar'; suelo.material = ag ? matAgua(E.fondo) : matSuelo('pasto', { roughness: 1 }); suelo.position.y = ag ? -(+E.nivelAgua || 1.5) : -0.02; motor.lejania.userData.va = E.fondo !== 'mar'; grillaNoche.visible = cuadricula && motor.tema === 'oscuro' && !E.piezas.some(p => p.t === 'plano'); grillaNoche.material.color.set(getComputedStyle(document.documentElement).getPropertyValue('--acc').trim() || '#3fc6ea'); };
+  const pintaSuelo = () => { const ag = E.fondo === 'rio' || E.fondo === 'mar'; suelo.material = ag ? matAgua(E.fondo) : matSuelo('pasto', { roughness: 1 }); suelo.position.y = ag ? -(+E.nivelAgua || 1.5) : -0.02; motor.lejania.userData.va = E.fondo !== 'mar'; };
 
   // ---------- equipos reales (Ondi) ----------
   const EQ = { lista: [], porUid: new Map(), at: 0 };
@@ -553,17 +546,19 @@ export async function abrirMaqueta(o) {
 
   // ---------- editor (comandos de Los Sims 4) ----------
   const ED = { on: false, h: 'mano', grilla: true, colocar: null, linea: null, drag: null }; let GU = null;   // guías al mover (guias.js), se arman con el juego
-  // cuadrícula de referencia (F la prende, G la apaga): alrededor de donde se mira, en el color de la app, líneas de 1 m, 5 m y 25 m.
-  // Va un poco arriba del terreno que hay en ese punto (así no la tapa un piso de hormigón ni la playa en altura) y se desvanece hacia los bordes.
+  // cuadrícula de referencia (F la prende, G la apaga): alrededor de donde se mira, en el color de la app, líneas de 1 m muy suaves, de 5 y 25 m apenas más marcadas.
+  // Va un poco arriba del terreno que hay en ese punto (así no la tapa un piso de hormigón ni la playa en altura). Una línea mide siempre un punto y medio de la pantalla, se va
+  // cuando las casillas quedan de pocos puntos y hacia los bordes, y sobre los pisos de adentro casi no se nota (luDonde, de sombreado.js, dice dónde hay un ambiente).
   const grilla = (() => { const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6,
-      uniforms: { cen: { value: new THREE.Vector2() }, rad: { value: 60 }, col: { value: new THREE.Color('#0b5fff') }, fino: { value: 1 }, paso: { value: 0.25 }, muy: { value: 0 } },
-      vertexShader: 'varying vec2 vP; void main() { vec4 w = modelMatrix * vec4(position, 1.0); vP = w.xz; gl_Position = projectionMatrix * viewMatrix * w; }',
-      fragmentShader: `uniform vec2 cen; uniform float rad; uniform vec3 col; uniform float fino, paso, muy; varying vec2 vP;
-        float linea(float paso) { vec2 q = vP / paso, g = abs(fract(q - 0.5) - 0.5) / max(fwidth(q), vec2(1e-4)); return 1.0 - min(min(g.x, g.y), 1.0); }
-        void main() { float f = 1.0 - smoothstep(0.5, 1.0, length(vP - cen) / rad); float a = max(max(linea(25.0) * 0.9, linea(5.0) * 0.6), max(linea(1.0) * 0.32 * fino, paso < 0.99 ? linea(paso) * 0.17 * muy : 0.0)) * f; if (a < 0.01) discard; gl_FragColor = vec4(col, a); }` });
+      uniforms: { cen: { value: new THREE.Vector2() }, rad: { value: 60 }, col: { value: new THREE.Color('#0b5fff') }, paso: { value: 0.25 }, muy: { value: 0 }, uLuz: { value: LUZ } },
+      vertexShader: 'varying vec3 vP; void main() { vec4 w = modelMatrix * vec4(position, 1.0); vP = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
+      fragmentShader: `${DONDE} uniform vec2 cen; uniform float rad; uniform vec3 col; uniform float paso, muy; varying vec3 vP;
+        float linea(float paso) { vec2 q = vP.xz / paso, w = max(fwidth(q), vec2(1e-4)), g = abs(fract(q - 0.5) - 0.5) / w; return (1.0 - smoothstep(0.35, 1.25, min(g.x, g.y))) * (1.0 - smoothstep(0.09, 0.28, max(w.x, w.y))); }
+        void main() { float f = (1.0 - smoothstep(0.4, 1.0, length(vP.xz - cen) / rad)) * (luDonde(vP, vec3(0.0, 1.0, 0.0)).x > 0.5 ? 0.4 : 1.0);
+          float a = max(max(linea(25.0) * 0.46, linea(5.0) * 0.32), max(linea(1.0) * 0.17, paso < 0.99 ? linea(paso) * 0.13 * muy : 0.0)) * f; if (a < 0.006) discard; gl_FragColor = vec4(col, a); }` });
     const g = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), m); g.renderOrder = 2; g.frustumCulled = false; g.visible = false; motor.scene.add(g); return g; })();
   motor.cada.push(() => { if (!grilla.visible) return false; const C = motor.C, U = grilla.material.uniforms, rad = RC.R.on ? 30 : Math.max(20, Math.min(320, C.d * 0.9)), y = (motor.pisoY || Math.max(0, motor.cota ? motor.cota(C.tx, C.tz) : 0)) + 0.08;
-    grilla.position.set(C.tx, y, C.tz); grilla.scale.set(rad * 2.2, 1, rad * 2.2); U.cen.value.set(C.tx, C.tz); U.rad.value = rad; U.fino.value = Math.max(0, Math.min(1, 1 - (C.d - 45) / 90)); U.paso.value = motor.paso || 0.25; U.muy.value = CON && CON.T.h || ED.colocar || ED.drag ? Math.max(0, Math.min(1, 1.6 - C.d / (60 * motor.paso + 12))) : 0;
+    grilla.position.set(C.tx, y, C.tz); grilla.scale.set(rad * 2.2, 1, rad * 2.2); U.cen.value.set(C.tx, C.tz); U.rad.value = rad; U.paso.value = motor.paso || 0.25; U.muy.value = CON && CON.T.h || ED.colocar || ED.drag ? Math.max(0, Math.min(1, 1.6 - C.d / (60 * motor.paso + 12))) : 0;
     const ac = getComputedStyle(document.documentElement).getPropertyValue('--acc').trim(); if (ac && ac !== grilla.userData.ac) { grilla.userData.ac = ac; U.col.value.set(ac); } return false; });
   // lo que se guarda y se deshace nunca lleva lo que todavía se está ubicando (piezas y aberturas marcadas con _p)
   const LIMPIA = (k, v) => k === '_col' || k === '_pinta' ? undefined : k === 'huecos' && Array.isArray(v) ? v.filter(h => !h._p) : v, limpio = () => JSON.stringify(E.piezas.filter(p => !p._p && !p._vivo), LIMPIA);
@@ -590,7 +585,7 @@ export async function abrirMaqueta(o) {
     // como en Los Sims, para editar adentro los techos de los recintos se esconden solos; al terminar vuelven (si no se tocó la vista mientras tanto)
     if (on && PEL.k === 0 && hayTecho()) { pelar(1, false); ED.autoTecho = true; toast(matchMedia('(hover: none)').matches ? 'Sin techos para editar adentro · en Capas se vuelven a poner' : 'Sin techos para editar adentro · Mayús+X los vuelve a poner', 3500); }
     if (!on && ED.autoTecho) { if (PEL.k === 1) pelar(0, false); ED.autoTecho = false; }
-    grilla.visible = on && ED.grilla; cuadricula = on && ED.grilla; pintaSuelo(); if (!on) { cancelarAgarre(); CON.cancelar(); cancelar(true); INV.cerrar(); MUE.cerrar(); $('#meq').hidden = true; menu(null); hint(''); } else herramienta('mano'); verPlantas(); CON.marcar(); marcar(); info(); motor.dirty = true; motor.alEditar && motor.alEditar(on); }
+    grilla.visible = on && ED.grilla; if (!on) { cancelarAgarre(); CON.cancelar(); cancelar(true); INV.cerrar(); MUE.cerrar(); $('#meq').hidden = true; menu(null); hint(''); } else herramienta('mano'); verPlantas(); CON.marcar(); marcar(); info(); motor.dirty = true; motor.alEditar && motor.alEditar(on); }
   if (puede) $('#bedit').onclick = () => editar(!ED.on);
   const hora = t => t ? new Date(t).toLocaleTimeString('es-UY', { hour: '2-digit', minute: '2-digit', hour12: false }) : '';
   function historial() { const b = $('#bundo').getBoundingClientRect(), L = undo.slice(-12).reverse(), R = redo.slice(-4);
@@ -606,7 +601,7 @@ export async function abrirMaqueta(o) {
   function herrVis(h) { const v = h || ED.h; canvas.dataset.h = v; document.documentElement.classList.toggle('ubicando', !!h && h !== 'mano' && h !== 'varias'); document.querySelectorAll('#mtool [data-h]').forEach(b => b.setAttribute('aria-pressed', b.dataset.h === v)); if (!h && ED.on && !ED.colocar && !ED.linea) hint(PISTA[ED.h]); puntos(); if (motor.mirando) motor.reapuntar(); J && J.marcar(); }
   $('#mtool').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.h) herramienta(b.dataset.h); if (b.id === 'beq') panelEquipos($('#meq').hidden); if (b.id === 'bundo') volver(undo, redo); if (b.id === 'bredo') volver(redo, undo); if (b.id === 'bpap') papelera(b);
     if (b.id === 'bpared') paredes({ alta: 'corte', corte: 'baja', baja: 'alta' }[ctx.paredes]);
-    if (b.id === 'bgrid') { ED.grilla = !ED.grilla; b.setAttribute('aria-pressed', ED.grilla); grilla.visible = ED.on && ED.grilla; cuadricula = grilla.visible; pintaSuelo(); motor.dirty = true; } });
+    if (b.id === 'bgrid') { ED.grilla = !ED.grilla; b.setAttribute('aria-pressed', ED.grilla); grilla.visible = ED.on && ED.grilla; motor.dirty = true; } });
   document.addEventListener('click', e => { const b = e.target.closest('[data-cerrar]'); if (!b) return; if (b.dataset.cerrar === 'mcat') INV.abrir(false); else $('#' + b.dataset.cerrar).hidden = true; });
   motor.paso = [1, 0.5, 0.25, 0.1].includes(motor.aj.paso) ? motor.aj.paso : 0.25; const ponerPaso = v => { motor.paso = motor.aj.paso = v; motor.guardarAj(); CON.opciones(); motor.dirty = true; };   // tamaño de la grilla: lo elige cada uno y queda con sus ajustes
   { const b = $('#bgrid'), f = () => { const r = b.getBoundingClientRect(); menu([{ t: 'Tamaño de la grilla' }, ...[[1, '1 metro'], [0.5, '50 cm'], [0.25, '25 cm'], [0.1, '10 cm']].map(([v, n]) => ({ n, ic: motor.paso === v ? 'check' : 'grilla', f: () => { ponerPaso(v); toast('Grilla de ' + n); } }))], r.left, r.top - 8, true); }; let t = null; b.title = 'Grilla (G) · mantené apretado para elegir el tamaño'; b.addEventListener('contextmenu', e => { e.preventDefault(); f(); }); b.addEventListener('pointerdown', () => { t = setTimeout(() => { t = 'largo'; f(); }, 450); }); for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, () => { if (t !== 'largo') clearTimeout(t); }); b.addEventListener('click', e => { if (t === 'largo') { e.stopImmediatePropagation(); e.stopPropagation(); t = null; } }, true); }
