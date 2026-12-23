@@ -33,6 +33,7 @@ Todo es **inventado** (`datos.js`): el repositorio es público y ningún cliente
 | `lector` | Lee los planos inventados de `../planos/archivos` (DXF, PDF e imágenes) y compara paredes, puertas, ventanas, lados, ambientes y escala con lo esperado. Dos se leen además en el navegador: corre aparte, avisa cómo va y no traba. |
 | `plano` | La pantalla de repaso (`plano.html`, sin el motor 3D) en 1440, 820 de noche y 390: muestra lo leído, los paneles entran, tocar y cambiar de tipo, deshacer, dibujar una pared, ponerle nombre a un ambiente, corregir la escala, construir, dos plantas en una hoja, PDF de varias hojas y una captura de pantalla. |
 | `colgado` | Lo que cuelga de una pared o del techo no queda en el aire: con las paredes cortadas se van los cuadros y el reloj; sin techo, los paneles de luz (vuelven al meterse adentro con la cámara). Los equipos y lo elegido quedan siempre a la vista. |
+| `pantalla` | La pantalla del editor en compu 1440, ventana baja 1366×680, 1024, tablet 820 (dedo) y celular 390 (dedo): las barras, el inventario y la ficha entran, no se pisan, no cortan textos y con el dedo nada mide menos de 44 px. Cada botón de arriba lleva su nombre. Las familias están y todo lo que se ve tiene su foto. El buscador entiende «tele», «enchufe» y errores de tipeo. Favoritos guarda y saca. Tab, flechas, Enter y arrastrar una tarjeta a la barra. El muestrario cambia un color. Ajustes › Apariencia cambia los íconos al momento. Sin errores. |
 
 ## Probado que avisa
 El 6/12 se rompió el código a propósito dos veces y la prueba lo marcó:

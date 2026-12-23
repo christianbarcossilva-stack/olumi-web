@@ -5,7 +5,7 @@
 // Queda guardado en este navegador (kliva.diseno). La app le pasa lo que necesita por window.__klivaApp (una línea al final de index.html).
 // Siempre prendido (no cambia cómo se ve nada): «Guardando…» cuando algo tarda más de un segundo.
 // Fuente: este archivo y hilo-kliva.css van tal cual al repositorio de Kliva (ver el informe del 16/12, «Pasar a la fuente de la Mac»).
-import { IC } from '../../motor/beta/iconos.js?v=2';
+import { IC } from '../../motor/beta/iconos.js?v=3';
 import { crearAsistente, parecido } from '../../asistente.js?v=2';
 
 const K = window.__klivaApp;
