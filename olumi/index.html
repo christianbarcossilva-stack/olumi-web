@@ -6,7 +6,6 @@
 <script>try{localStorage.removeItem('unity.tema');if(localStorage.getItem('olumi.web.tema')==='dia')document.documentElement.classList.remove('n')}catch(e){}</script>
 <script>document.documentElement.classList.add('js');setTimeout(function(){if(!window.__olumiOk)document.documentElement.classList.remove('js')},5000)</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script>/* navegadores de antes de 2023 (Windows 7 y 8): ver /viejos.js */(function(c,s){if(c&&c.supports&&c.supports('color','color-mix(in srgb,red,red)'))return;s=document.createElement('script');s.src='/viejos.js?v=1';document.head.appendChild(s)})(window.CSS)</script>
 <script>if(location.protocol==='http:'&&/(^|\.)unitytech\.uy$/.test(location.hostname))location.replace('https:'+location.href.slice(5))</script>
 <title>Olumi · Tu empresa virtual, viva</title>
 <meta name="description" content="Más que un CRM: tu empresa virtual. La oficina en 3D con tu equipo trabajando en vivo, un CRM que se ajusta a cada uno y tus datos seguros.">
@@ -423,9 +422,12 @@ footer{padding:70px 0 calc(40px + env(safe-area-inset-bottom,0px));border-top:1p
 .cine .ver3d{position:absolute;right:16px;bottom:calc(9svh + 32px);z-index:3;height:40px;padding:0 16px;font-size:15px;gap:8px}
 .cine.sin3d.arma:not(.ready) .carga{display:flex}
 /* sin maqueta (teléfono con poca memoria, navegador sin 3D o no cargó): queda una foto de la oficina en su lugar (en el teléfono, solo en la ventana) */
-.cine.sin3d .bg::before{content:"";position:absolute;inset:0 0 auto;height:var(--win,100%);background:url(/olumi/img/oficina-noche.webp?v=2) 50% 50%/cover no-repeat}
-html:not(.n) .cine.sin3d .bg::before{background-image:url(/olumi/img/oficina-dia.webp?v=2)}
+.cine.sin3d .bg::before{content:"";position:absolute;inset:0 0 auto;height:var(--win,100%);background:url(/olumi/img/oficina-noche.webp?v=3) 50% 50%/cover no-repeat}
+html:not(.n) .cine.sin3d .bg::before{background-image:url(/olumi/img/oficina-dia.webp?v=3)}
 @media (max-width:860px){.cine.sin3d .bg::before{background-image:url(/olumi/img/oficina-noche-m.webp?v=2)}html:not(.n) .cine.sin3d .bg::before{background-image:url(/olumi/img/oficina-dia-m.webp?v=2)}}
+/* la película: el recorrido grabado, donde la maqueta en vivo no va (Windows) */
+.cine .bg .peli{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s var(--e)}
+.cine .bg .peli.v{opacity:1}
 .pins{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
 .pin,.tk3{position:absolute;left:0;top:0;will-change:transform;opacity:0;transition:opacity .45s var(--e)}
 .pin.v,.tk3.v{opacity:1}
@@ -1153,7 +1155,7 @@ footer a.utm.utm{--utm-tinta:var(--ink);--utm-letra:inherit}
   var D=document,H=D.documentElement,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   function $(q,r){return(r||D).querySelector(q)}function $$(q,r){return[].slice.call((r||D).querySelectorAll(q))}
   // ---- día o noche (uno solo para toda la página, queda guardado) ----
-  var mb=$('#modo');function modo(n){H.classList.toggle('n',n);mb.setAttribute('aria-label',n?'Cambiar a modo día':'Cambiar a modo noche');try{localStorage.setItem('olumi.web.tema',n?'noche':'dia')}catch(e){}capturas(n);if(act===0)alCapitulo(0)}
+  var mb=$('#modo');function modo(n){H.classList.toggle('n',n);mb.setAttribute('aria-label',n?'Cambiar a modo día':'Cambiar a modo noche');try{localStorage.setItem('olumi.web.tema',n?'noche':'dia')}catch(e){}capturas(n);if(act===0)alCapitulo(0);if(PL)PL.tema()}
   function capturas(n){$$('img[data-claro]').forEach(function(i){if(!i.dataset.noche)i.dataset.noche=i.getAttribute('src');var u=n?i.dataset.noche:i.dataset.claro;if(i.getAttribute('src')!==u)i.setAttribute('src',u)})}
   if(!H.classList.contains('n')){capturas(false);mb.setAttribute('aria-label','Cambiar a modo noche')}
   mb.addEventListener('click',function(){modo(!H.classList.contains('n'))});
@@ -1197,16 +1199,17 @@ footer a.utm.utm{--utm-tinta:var(--ink);--utm-letra:inherit}
     for(j=1;j<Q.length;j++){var x0=Q[j-1][0],z0=Q[j-1][1],dx=Q[j][0]-x0,dz=Q[j][1]-z0,L=Math.hypot(dx,dz),d=0;while(L-d>=resto){d+=resto;out.push([x0+dx*d/L,z0+dz*d/L,tot+d]);resto=paso}resto-=L-d;tot+=L}
     var u=Q[Q.length-1],ult=out[out.length-1];if(Math.hypot(u[0]-ult[0],u[1]-ult[1])>1e-3)out.push([u[0],u[1],tot]);return out}
   function alto(){return .095}   // el camino va siempre sobre piso, estacionamiento o calle (la vereda se abre en la entrada de vehículos)
-  function armarCamino(){var T=M.THREE,a=redondear(PIE,.45,.25),b=redondear(VAN,2.4,.25),La=a[a.length-1][2],R=a.concat(b.slice(1).map(function(p){return[p[0],p[1],p[2]+La]})),n=R.length,L=R[n-1][2],i;
+  function trazarCamino(){var a=redondear(PIE,.45,.25),b=redondear(VAN,2.4,.25),La=a[a.length-1][2],R=a.concat(b.slice(1).map(function(p){return[p[0],p[1],p[2]+La]})),n=R.length,L=R[n-1][2];
+    function marca(x,z){var mj=0,md=1e9;for(var q=0;q<n;q++){var d=Math.hypot(R[q][0]-x,R[q][1]-z);if(d<md){md=d;mj=q}}return R[mj][2]/L}
+    CAM={R:R,n:n,L:L,w:0,van:La/L,tec:marca(16.2,13.25),dep:marca(21.2,11.6)};RUTA[3]=CAM.tec;RUTA[4]=CAM.van}
+  function armarCamino(){trazarCamino();var T=M.THREE,n=CAM.n,i;
     var idx=[],cero=[];for(i=0;i<n*6;i++)cero.push(0);for(i=0;i<n-1;i++){var v=i*2;idx.push(v,v+2,v+1,v+1,v+2,v+3)}
     var g=new T.BufferGeometry(),at=new T.Float32BufferAttribute(cero,3),pos=at.array;g.setAttribute('position',at);g.setIndex(idx);g.setDrawRange(0,0);   // los números los arma el motor en su ventana (un arreglo de esta ventana no le sirve)
     // los pisos, las calles y sus líneas pintadas del motor llevan corrimiento de profundidad para no titilar entre sí: la línea del pedido lleva uno mayor, así queda siempre encima del piso
     var mat=new T.MeshBasicMaterial({color:0xFF7A1A,toneMapped:false,side:T.DoubleSide,transparent:true,opacity:.96,depthWrite:false,fog:false,polygonOffset:true,polygonOffsetFactor:-20,polygonOffsetUnits:-18});
     var m=new T.Mesh(g,mat);m.frustumCulled=false;m.renderOrder=4;M.scene.add(m);
     var disco=new T.CircleGeometry(1,30);disco.rotateX(-Math.PI/2);var ini=new T.Mesh(disco,mat),fin=new T.Mesh(disco,mat);ini.renderOrder=fin.renderOrder=4;ini.visible=fin.visible=false;M.scene.add(ini);M.scene.add(fin);
-    function marca(x,z){var mj=0,md=1e9;for(var q=0;q<n;q++){var d=Math.hypot(R[q][0]-x,R[q][1]-z);if(d<md){md=d;mj=q}}return R[mj][2]/L}
-    CAM={R:R,n:n,L:L,g:g,pos:pos,ini:ini,fin:fin,w:0,van:La/L,tec:marca(16.2,13.25),dep:marca(21.2,11.6)};
-    RUTA[3]=CAM.tec;RUTA[4]=CAM.van;V3=new T.Vector3()}
+    CAM.g=g;CAM.pos=pos;CAM.ini=ini;CAM.fin=fin;V3=new T.Vector3()}
   function ancho(w){var R=CAM.R,n=CAM.n,p=CAM.pos,i;CAM.w=w;
     for(i=0;i<n;i++){var a=R[Math.max(0,i-1)],b=R[Math.min(n-1,i+1)],tx=b[0]-a[0],tz=b[1]-a[1],l=Math.hypot(tx,tz)||1,nx=-tz/l*w*.5,nz=tx/l*w*.5,y=alto(R[i][0],R[i][1]),o=i*6;
       p[o]=R[i][0]+nx;p[o+1]=y;p[o+2]=R[i][1]+nz;p[o+3]=R[i][0]-nx;p[o+4]=y;p[o+5]=R[i][1]-nz}
@@ -1214,10 +1217,10 @@ footer a.utm.utm{--utm-tinta:var(--ink);--utm-letra:inherit}
   function enRuta(fr){var R=CAM.R,s=Math.max(0,Math.min(1,fr))*CAM.L,a=0,b=CAM.n-1;while(b-a>1){var m=(a+b)>>1;if(R[m][2]<=s)a=m;else b=m}
     var A=R[a],B=R[b],q=(s-A[2])/Math.max(1e-6,B[2]-A[2]),c=R[Math.min(CAM.n-1,a+4)],p=R[Math.max(0,a-1)];return{x:A[0]+(B[0]-A[0])*q,z:A[1]+(B[1]-A[1])*q,dx:c[0]-p[0],dz:c[1]-p[1],i:a+q}}
   var cab={x:0,z:0,y:.1,ver:false},vanP=null;
-  function camino(r,d){if(!CAM)return;var w=Math.max(.11,Math.min(1.1,d*.0085));if(Math.abs(w-CAM.w)>CAM.w*.04)ancho(w);
-    var e=enRuta(r),n=Math.floor(e.i),ver=r>.0015;CAM.g.setDrawRange(0,Math.max(0,n)*6);
-    CAM.ini.visible=CAM.fin.visible=ver;CAM.ini.scale.setScalar(CAM.w*.95);CAM.ini.position.set(CAM.R[0][0],alto(CAM.R[0][0],CAM.R[0][1])+.004,CAM.R[0][1]);
-    CAM.fin.scale.setScalar(CAM.w*1.25);CAM.fin.position.set(e.x,alto(e.x,e.z)+.006,e.z);cab.x=e.x;cab.z=e.z;cab.ver=ver;
+  function camino(r,d){if(!CAM)return;var e=enRuta(r),n=Math.floor(e.i),ver=r>.0015;cab.x=e.x;cab.z=e.z;cab.ver=ver;
+    if(CAM.g){var w=Math.max(.11,Math.min(1.1,d*.0085));if(Math.abs(w-CAM.w)>CAM.w*.04)ancho(w);CAM.g.setDrawRange(0,Math.max(0,n)*6);
+      CAM.ini.visible=CAM.fin.visible=ver;CAM.ini.scale.setScalar(CAM.w*.95);CAM.ini.position.set(CAM.R[0][0],alto(CAM.R[0][0],CAM.R[0][1])+.004,CAM.R[0][1]);
+      CAM.fin.scale.setScalar(CAM.w*1.25);CAM.fin.position.set(e.x,alto(e.x,e.z)+.006,e.z)}
     // la camioneta: estacionada de culata (lista para salir) hasta que el pedido llega; después lo lleva
     var v=r>CAM.van?e:enRuta(CAM.van);vanP={x:v.x,z:v.z,r:Math.atan2(-v.dz,v.dx)};
     var lv=1.5/CAM.L,u=Math.max(0,Math.min(1,(r-(CAM.van-lv))/lv));cab.y=.1+1.85*u*u*(3-2*u)}   // al llegar a la camioneta, el punto se sube al techo y viaja ahí
@@ -1237,9 +1240,10 @@ footer a.utm.utm{--utm-tinta:var(--ink);--utm-letra:inherit}
   function estado(){if(!CAM)return 0;return S>=5.5?6:rk>=.9985?5:rk>CAM.van+.0008?4:rk>CAM.van-.003?3:rk>=CAM.dep?2:rk>=CAM.tec-.003?1:0}
   function ponEstado(){var e=estado();if(e===estA)return;var antes=estA;estA=e;tk3t.textContent='T‑0152 · '+EST[e][0];tk3.classList.toggle('ok',!!EST[e][1]);medirTk();
     if(antes>=0&&tkV&&!reduce){tk3.classList.remove('pum');void tk3.offsetWidth;tk3.classList.add('pum')}}
-  function sobre(){if(!M||!V3||(!pinV&&!tkV))return;var i,s;
-    if(pinV)for(i=0;i<pins.length;i++){var p=pins[i];V3.set(+p.dataset.x,+p.dataset.y,+p.dataset.z);s=M.aPantalla(V3);p.style.transform='translate('+(ox+s.x).toFixed(1)+'px,'+(oy+s.y).toFixed(1)+'px)'}
-    if(tkV){V3.set(cab.x,cab.y,cab.z);s=M.aPantalla(V3);var X=ox+s.x,Y=oy+s.y,lo=10,hi=bw-10,j,q;for(j=0;j<devs.length;j++){q=devs[j];if(X<q[0]-24&&Y-54<q[2]&&Y-8>q[1])hi=Math.min(hi,q[0]-14)}
+  function enPant(x,y,z){if(PL)return PL.pro(x,y,z);V3.set(x,y,z);return M.aPantalla(V3)}
+  function sobre(){if(!(PL||M&&V3)||(!pinV&&!tkV))return;var i,s;
+    if(pinV)for(i=0;i<pins.length;i++){var p=pins[i];s=enPant(+p.dataset.x,+p.dataset.y,+p.dataset.z);p.style.transform='translate('+(ox+s.x).toFixed(1)+'px,'+(oy+s.y).toFixed(1)+'px)'}
+    if(tkV){s=enPant(cab.x,cab.y,cab.z);var X=ox+s.x,Y=oy+s.y,lo=10,hi=bw-10,j,q;for(j=0;j<devs.length;j++){q=devs[j];if(X<q[0]-24&&Y-54<q[2]&&Y-8>q[1])hi=Math.min(hi,q[0]-14)}
       var edge=0;if(txtR)for(j=0;j<txtR.length;j++){q=txtR[j];if(Y-56<q[2]&&Y-6>q[1]&&q[0]>edge)edge=q[0]}
       if(edge&&X>edge-90)lo=edge+12;   // al borde de un renglón del texto de la escena: la chapita va del lado libre
       var aba=Y-56<(ancha?84:dia.classList.contains('v')?138:84);if(aba!==tkAba){tkAba=aba;tk3.classList.toggle('aba',aba)}
@@ -1257,9 +1261,9 @@ footer a.utm.utm{--utm-tinta:var(--ink);--utm-letra:inherit}
     try{M.ponerHora(h)}catch(e){}M.dirty=true}
   function horaDe(i){var c=chs[i];return(!H.classList.contains('n')&&c.dataset.horaDia)||c.dataset.hora||''}
   function alCapitulo(i){var c=chs[i];ponHora(horaDe(i));
-    pinV=i===1;pins.forEach(function(p){p.classList.toggle('v',pinV&&!!M)});
+    pinV=i===1;pins.forEach(function(p){p.classList.toggle('v',pinV&&!!(M||PL))});
     tkV=i>=2&&i<=6&&!!CAM;tk3.classList.toggle('v',tkV);medirTk();ponEstado();
-    if(M){M.dirty=true}}
+    if(M){M.dirty=true}else if(PL)PL.pinta()}
   // el riel del día
   var diaB=$$('button',dia),diaF=$('#diaF'),diaP=$('#diaP'),diaL=$('.l',dia);
   function riel(){var p=Math.max(0,Math.min(1,(S-2)/4)),v=S>1.5&&S<6.55;dia.classList.toggle('v',v);if(!v)return;
@@ -1286,7 +1290,33 @@ footer a.utm.utm{--utm-tinta:var(--ink);--utm-letra:inherit}
       if(c.classList.contains('stats')||c.classList.contains('cta'))q=[].map.call(c.children,function(x){return x.getBoundingClientRect()});
       else{rg=D.createRange();rg.selectNodeContents(c);q=rg.getClientRects()}
       for(j=0;j<q.length;j++)if(q[j].width>1)o.push([q[j].right,q[j].top,q[j].bottom])}return o}
-  function mover(){if(M&&vis&&!raf){tAnt=performance.now()-16;raf=requestAnimationFrame(paso)}}
+  function mover(){if((M||PL)&&vis&&!raf){tAnt=performance.now()-16;raf=requestAnimationFrame(M?paso:PL.paso)}}
+  // ---- la película (23/12, Christian: «la gente que probó en Windows me dice que le tira el buscador abajo») ----
+  // En Windows la maqueta en vivo tiene a la placa compilando unos 20 segundos seguidos (hasta 9 s un solo programa) y pide más de 500 MB: el navegador entero se congela o se cae.
+  // Ahí la historia se ve igual, pero grabada: el mismo recorrido, sacado del mismo motor (prueba/pelicula.js → /olumi/img/viaje/), y el scroll pasa sus cuadros. No usa la placa.
+  // Un cuadro por paso: PPT por tramo entre dos escenas; el tramo 0 está de noche (n0-) y de día (d0-). ?3d=1 fuerza la maqueta en vivo y ?3d=0 la película.
+  var PL=null,PPT=20,VPEL='1';
+  function pelicula(){if(PL)return;trazarCamino();var cv=D.createElement('canvas'),g=cv.getContext('2d',{alpha:false}),IM={},cola=[],van=0,ult='',fs=S,poco=(navigator.connection||{}).saveData,C=null,K=null;
+    cv.className='peli';cv.width=1600;cv.height=1000;cv.setAttribute('aria-hidden','true');fund.parentNode.insertBefore(cv,fund);
+    function nom(t,q){if(t>=N-1){t=N-2;q=PPT}if(q>=PPT){t++;q=0}return(t?t:(H.classList.contains('n')?'n0':'d0'))+'-'+q}
+    function pide(n,ya){if(IM[n])return;IM[n]=1;ya?cola.unshift(n):cola.push(n);sigue()}
+    function sigue(){while(van<4&&cola.length){(function(n){var i=new Image();van++;i.decoding='async';i.src='/olumi/img/viaje/'+n+'.webp?v='+VPEL;
+      (i.decode?i.decode():new Promise(function(a,b){i.onload=a;i.onerror=b})).then(function(){IM[n]=i;ult='';pinta()},function(){IM[n]=0}).then(function(){van--;sigue()})})(cola.shift())}}
+    function tramoDe(t){if(t<0||t>N-2||poco)return;for(var q=1;q<PPT;q++)pide(nom(t,q))}
+    var hay=function(n){return IM[n]&&IM[n]!==1?IM[n]:null};
+    function pinta(){var t=Math.max(0,Math.min(N-2,Math.floor(fs))),v=Math.max(0,Math.min(1,(fs-t-.2)/.6)),q=Math.round(v*PPT),n=nom(t,q),i=hay(n),a,b;
+      if(!i){a=hay(nom(t,0));b=hay(nom(t+1,0));n=a&&b?'f'+t+v.toFixed(2):a?nom(t,0):b?nom(t+1,0):'';if(!n)return}   // mientras baja lo del medio, una escena se funde en la otra
+      if(n!==ult){ult=n;g.globalAlpha=1;g.drawImage(i||a||b,0,0,1600,1000);if(!i&&a&&b&&v>0){g.globalAlpha=v*v*(3-2*v);g.drawImage(b,0,0,1600,1000)}cv.classList.add('v')}
+      lente();rk=ruta(fs);camino(rk,1);ponEstado();sobre()}
+    // la misma lente del motor (38°, mira al piso en tx,tz desde d), con la toma de la foto (1600 × 1000) puesta a cubrir la ventana
+    function lente(){C=toma(fs);var sh=-C[5]*2*C[4]*.3443*1.6;C[0]+=Math.cos(C[2])*sh;C[1]-=Math.sin(C[2])*sh;var cp=Math.cos(C[3]),sp=Math.sin(C[3]),cy=Math.cos(C[2]),sy=Math.sin(C[2]),w=cv.clientWidth,h=cv.clientHeight,e=Math.max(w/1600,h/1000);
+      K={x:C[0]+C[4]*cp*sy,y:C[4]*sp,z:C[1]+C[4]*cp*cy,cp:cp,sp:sp,cy:cy,sy:sy,k:500/Math.tan(19*Math.PI/180)*e,w:w/2,h:h/2}}
+    PL={pinta:pinta,pro:function(x,y,z){var a=x-K.x,b=y-K.y,c=z-K.z,f=-(a*K.sy+c*K.cy)*K.cp-b*K.sp;return{x:K.w+K.k*(a*K.cy-c*K.sy)/f,y:K.h-K.k*(-(a*K.sy+c*K.cy)*K.sp+b*K.cp)/f}},
+      paso:function(now){raf=0;if(!vis)return;var dt=Math.min(.2,Math.max(.001,(now-tAnt)/1000)),d=S-fs;tAnt=now;fs+=d*(reduce?1:1-Math.exp(-dt/.17));if(Math.abs(d)<.002)fs=S;pinta();
+        var t=Math.max(0,Math.min(N-2,Math.floor(fs)));if(scrollY>40||t){tramoDe(t);tramoDe(t+1)}if(fs!==S)raf=requestAnimationFrame(PL.paso)},
+      tema:function(){pide(nom(0,0),1);ult='';pinta()},get est(){return{fs:fs,cuadro:ult,listos:Object.keys(IM).filter(hay).length,faltan:cola.length+van}}};
+    for(var e=0;e<N;e++)pide(nom(e,0));medir();alCapitulo(act<0?0:act);mover();despues(function(){tramoDe(0)})}
+
   // dónde manda el scroll: en la compu, el centro de cada escena al centro de la pantalla; en el teléfono (la maqueta es una ventana arriba y la historia pasa
   // por debajo), el título de cada escena en la zona de lectura. Cada escena se enciende cuando lo suyo se ve: en el teléfono, su aparato (o su texto si no tiene)
   var TIT=chs.map(function(c){return $('h1,h2',c)}),CUE=chs.map(function(c){return $('.dev',c)||$('.txt',c)}),BG=$('.bg',cine),ZONA=.62,winB=0;
@@ -1312,9 +1342,11 @@ footer a.utm.utm{--utm-tinta:var(--ink);--utm-letra:inherit}
   // la escena se revalida antes de abrir la maqueta: el motor la pide sin versión y el navegador podía quedarse horas con la de antes
   // en el teléfono la maqueta trababa la página varios segundos al llegar (medido el 16/12: 8 s de tareas largas en los primeros 15 s, con CPU de celular): ahí se abre al tocar «Ver en 3D»; mientras, la foto
   var celu=matchMedia('(max-width:860px) and (pointer:coarse)').matches;
+  // en vivo, solo en Mac y iPad (Metal arma los programas en un momento); en lo demás, la película
+  var q3=/[?&]3d=([01])/.exec(location.search),viva=q3?q3[1]==='1':/Mac|iPad|iPhone/.test(navigator.platform||'');
   function pedir(){try{fetch('/motor/escenas/'+ESC+'.json',{cache:'no-cache'}).then(abrir,abrir)}catch(e){abrir()}}
   if(!lento){if(celu){var b3=D.createElement('button');b3.type='button';b3.className='btn ver3d';b3.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg><span>Ver en 3D</span>';
-    b3.addEventListener('click',function(){b3.remove();cine.classList.add('arma');pedir()});cine.querySelector('.bg').appendChild(b3)}else despues(pedir)}   // en la compu, sola cuando la página ya cargó
+    b3.addEventListener('click',function(){b3.remove();cine.classList.add('arma');pedir()});cine.querySelector('.bg').appendChild(b3)}else if(viva)despues(pedir);else despues(pelicula)}   // en la compu, sola cuando la página ya cargó
   f.addEventListener('load',function(){var n=0,tk=setInterval(function(){var mq=null;try{mq=f.contentWindow.__maqueta}catch(e){}if(mq&&mq.motor){clearInterval(tk);listo(mq)}else if(++n>240)clearInterval(tk)},250)});
   function listo(mq){MQ=mq;M=mq.motor;try{var d=f.contentDocument,s=d.createElement('style');s.textContent='body>*:not(#m3d){display:none!important}html,body{cursor:default!important;background:transparent!important}';d.head.appendChild(s)}catch(e){}
     try{mq.XT&&mq.XT.presentar&&mq.XT.presentar(false)}catch(e){}
@@ -1329,7 +1361,7 @@ footer a.utm.utm{--utm-tinta:var(--ink);--utm-letra:inherit}
       hora='';var h0=horaDe(act<0?0:act);try{M.ponerHora(h0)}catch(e){}hora=h0;M.dirty=true;
       mover();setTimeout(function(){if(!reduce&&S<.5){intro=1;kOn=false}cine.classList.add('ready');alCapitulo(act<0?0:act);mover();
         setTimeout(function(){cine.classList.remove('sin3d')},1800)},300)})()}   // si había quedado la foto, se va cuando la maqueta ya terminó de aparecer encima
-  addEventListener('scroll',function(){upd();segUpd()},{passive:true});addEventListener('resize',function(){medir();upd();segUpd();pon($('.tabs a.on'))});
+  addEventListener('scroll',function(){upd();segUpd()},{passive:true});addEventListener('resize',function(){medir();upd();if(PL)PL.pinta();segUpd();pon($('.tabs a.on'))});
   if(matchMedia('(hover:hover) and (pointer:fine)').matches&&!reduce)addEventListener('pointermove',function(e){if(!vis||!M)return;px=e.clientX/innerWidth*2-1;py=e.clientY/innerHeight*2-1;mover()},{passive:true});
   if('IntersectionObserver' in window)new IntersectionObserver(function(e){vis=e[0].isIntersecting;if(vis)mover()}).observe(cine);
 
@@ -1349,7 +1381,9 @@ footer a.utm.utm{--utm-tinta:var(--ink);--utm-letra:inherit}
   function vio(el){el.classList.add('vio');$$('[data-cuenta]',el).forEach(cuenta)}
   if('IntersectionObserver' in window&&!reduce){var ia=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){vio(e.target);ia.unobserve(e.target)}})},{rootMargin:'0px 0px -10% 0px',threshold:.08});A.forEach(function(el){ia.observe(el)})}else A.forEach(function(el){el.classList.add('vio')});
 
-  window.__olumiHist={get anda(){return!!raf||intro>0},get S(){return S},get r(){return rk},y:function(i){return yDe(i)},get est(){return[raf?1:0,+intro.toFixed(3),vis?1:0,kOn?1:0,k.map(function(v){return+v.toFixed(3)}),toma(S).map(function(v){return+v.toFixed(3)})]}};   // para las pruebas
+  // para grabar la película: deja la maqueta en vivo quieta en un punto del recorrido, a una hora
+  function pose(s,h){vis=false;S=s;intro=0;var c=correr(toma(s)),C=M.C;rk=ruta(s);C.tx=c[0];C.tz=c[1];C.yaw=c[2];C.pitch=c[3];C.d=c[4];sube=Math.max(0,Math.min(1,(rk-CAM.van)/.03));camino(rk,c[4]);ponVan(0);M.ponerHora(h);M.dirty=true}
+  window.__olumiHist={pose:pose,horas:function(){return chs.map(function(c){return[c.dataset.hora,c.dataset.horaDia||c.dataset.hora]})},get peli(){return PL&&PL.est},get anda(){return!!raf||intro>0},get S(){return S},get r(){return rk},y:function(i){return yDe(i)},get est(){return[raf?1:0,+intro.toFixed(3),vis?1:0,kOn?1:0,k.map(function(v){return+v.toFixed(3)}),toma(S).map(function(v){return+v.toFixed(3)})]}};   // para las pruebas
   void D.body.offsetWidth;cine.classList.add('entra');medir();upd();segUpd();
   window.__olumiOk=1;
 })();

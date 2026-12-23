@@ -262,7 +262,10 @@
   // en la compu, el 3D llega cuando la página ya cargó y el navegador está libre; en el teléfono, al tocar «Ver en 3D»
   function despues(fn) { var ya = 0, ir = function () { if (ya) return; ya = 1; var ric = W.requestIdleCallback || function (g) { setTimeout(g, 200); }; setTimeout(function () { ric(fn, { timeout: 2500 }); }, 400); };
     if (D.readyState === 'complete') ir(); else addEventListener('load', ir, { once: true }); setTimeout(ir, 6000); }
-  if (!celu && !lento && !/[?&]sin3d=1/.test(location.search)) despues(abrir);
+  // en vivo, solo en Mac e iPad (23/12): en Windows la maqueta tiene a la placa compilando unos 20 segundos y el navegador se congela o se cae. Ahí quedan las fotos. ?3d=1 la fuerza
+  var q3 = /[?&]3d=([01])/.exec(location.search), viva = q3 ? q3[1] === '1' : /Mac|iPad|iPhone/.test(navigator.platform || '');
+  if (!celu && !lento && viva && !/[?&]sin3d=1/.test(location.search)) despues(abrir);
+  else if (!celu) { $('#lect').hidden = true; $('#ctrl').hidden = true; }   // sin el panel que dice que el 3D está corriendo ni los botones que lo mueven
   // las posiciones de las marcas sobre las fotos (las anota la prueba que saca las fotos)
   fetch('/inicio/img/fotos.json').then(function (r) { return r.json(); }).then(function (j) { FOTOS = j; if (!vivo) { ubicarFotoMarcas(); var c = (angosta() ? TOMA_M : TOMA)[0]; medidas({ tx: c[0], tz: c[1], yaw: c[2], pitch: c[3], d: c[4] }); } }).catch(function () {});
 
