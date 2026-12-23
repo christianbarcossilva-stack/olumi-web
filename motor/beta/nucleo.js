@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { LUZ, Sol, PUNTO } from './sombreado.js?v=14';
 import { crearImagen } from './imagen.js?v=5';
-import { programas } from './programas.js?v=8';
+import { programas } from './programas.js?v=9';
 import { lejania } from './lejania.js?v=4';
 import { ruido } from './ruido.js?v=1';
 export { THREE };

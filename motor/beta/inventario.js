@@ -4,10 +4,10 @@
 //  · Al pasar por encima: foto grande, medidas y materiales. Se arrastra a la barra del 1 al 0 (juego.js). Con el teclado: escribir busca, flechas y Enter eligen, Tab o Esc cierran.
 //  · Las fotos se sacan de a pocas y solo de lo que está a la vista: 300 piezas no traban.
 // Una pieza nueva cae sola en su familia por su grupo (g); para ponerla en otra, DONDE.
-import { THREE } from './nucleo.js?v=59';
+import { THREE } from './nucleo.js?v=60';
 import { RoomEnvironment } from 'three/addons/RoomEnvironment.js';
-import { TIPOS, ABERTURAS, armarPieza } from './piezas.js?v=219';
-import { material, acabado, acabadoActual, zonasDe, nuevoDe, claveHoy, listo as texturasListas } from './muebles3d.js?v=36';
+import { TIPOS, ABERTURAS, armarPieza } from './piezas.js?v=220';
+import { material, acabado, acabadoActual, zonasDe, nuevoDe, claveHoy, listo as texturasListas } from './muebles3d.js?v=37';
 import { nomColor } from './muestras.js?v=3';
 import { aLaVista } from './ayudas.js?v=3';
 import { LUZ } from './sombreado.js?v=14';
