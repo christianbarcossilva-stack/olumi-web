@@ -9,17 +9,19 @@ const cubo0 = () => { const c = document.createElement('canvas'); c.width = c.he
 // sh: sondas (3 bloques por ambiente) · tabla: los datos de cada página, ambiente y pared · mapa: de qué ambiente es cada cuadro del piso · sup: los mapas de superficies
 // m: esquina del mapa (x, z), cuadros por metro · k: cuadros a lo ancho y a lo alto, ambiente donde está la cámara, cuánto pesa el reflejo del lugar
 // c0, c1: caja del ambiente de la cámara (en sus ejes) · c2: desde dónde se sacó el reflejo, y el último nivel del cubo
+// s: x = cuánto se ve lo de afuera cuando la cámara está adentro (la cámara abre para el ambiente; por la ventana queda claro, no quemado)
 // fa: de noche, afuera, lo que alumbran los faroles, los portones y las ventanas prendidas (arriba cuánto, abajo desde dónde) · f0, f1: su esquina, cuadros por metro, tamaño y pisos
 export const LUZ = { sh: punto(THREE.Data3DTexture, new Float32Array(4), 1, 1, 1), tabla: punto(THREE.DataTexture, new Float32Array(4), 1, 1), mapa: punto(THREE.DataTexture, new Float32Array(4), 1, 1), sup: punto(THREE.DataTexture, new Float32Array(4), 1, 1), cubo: cubo0(), fa: punto(THREE.Data3DTexture, new Float32Array(4), 1, 1, 1),
-  m: new THREE.Vector4(0, 0, 1, 0), k: new THREE.Vector4(0, 0, 0, 0), c0: new THREE.Vector4(), c1: new THREE.Vector4(), c2: new THREE.Vector4(), f0: new THREE.Vector4(0, 0, 1, 0), f1: new THREE.Vector4(1, 1, 0, 0) };
+  m: new THREE.Vector4(0, 0, 1, 0), k: new THREE.Vector4(0, 0, 0, 0), c0: new THREE.Vector4(), c1: new THREE.Vector4(), c2: new THREE.Vector4(), f0: new THREE.Vector4(0, 0, 1, 0), f1: new THREE.Vector4(1, 1, 0, 0), s: new THREE.Vector4(1, 0, 0, 0) };
 for (const n of ['standard', 'physical', 'lambert', 'phong', 'toon']) THREE.ShaderLib[n].uniforms.uLuz = { value: LUZ };
 const C = THREE.ShaderChunk;
 export const PAG = 64;   // cuadros de cada página del mapa
 
 C.lights_pars_begin += `
-struct LuzAdentro { sampler3D sh; sampler2D tabla; sampler2D mapa; sampler2D sup; samplerCube cubo; sampler3D fa; vec4 m; vec4 k; vec4 c0; vec4 c1; vec4 c2; vec4 f0; vec4 f1; };
+struct LuzAdentro { sampler3D sh; sampler2D tabla; sampler2D mapa; sampler2D sup; samplerCube cubo; sampler3D fa; vec4 m; vec4 k; vec4 c0; vec4 c1; vec4 c2; vec4 f0; vec4 f1; vec4 s; };
 uniform LuzAdentro uLuz;
 vec3 luA, luX, luY, luZ;   // la luz en un punto del aire: pareja y hacia cada lado
+float luFuera = 1.0;   // lo de afuera, visto desde adentro
 float luCont = 1.0;   // cuánto se nota la sombra de contacto: menos donde el mapa de la superficie ya la trae
 // de qué ambiente es un punto (y qué paredes tiene cerca): fila de la tabla, o 0 si está afuera
 vec4 luDonde( vec3 p, vec3 n ) { vec2 c = ( p.xz + n.xz * 0.06 - uLuz.m.xy ) * uLuz.m.z; if ( c.x < 0.0 || c.y < 0.0 || c.x >= uLuz.k.x || c.y >= uLuz.k.y ) return vec4( 0.0 );
@@ -53,8 +55,12 @@ vec3 luFarol( vec3 p, vec3 n ) { vec3 g = vec3( ( p.xz - uLuz.f0.xy ) * uLuz.f0.
 C.lights_fragment_maps += `
 #if defined( RE_IndirectDiffuse )
 { float luQ = 0.0; vec3 luP = ( ( vec4( geometryPosition, 1.0 ) - viewMatrix[ 3 ] ) * viewMatrix ).xyz, luG = normalize( ( vec4( nonPerturbedNormal, 0.0 ) * viewMatrix ).xyz ), luN = normalize( ( vec4( geometryNormal, 0.0 ) * viewMatrix ).xyz ); vec4 luW = luDonde( luP, luG );
+#if ! defined( OPAQUE ) && defined( STANDARD ) && ! defined( USE_MAP )
+  if ( luW.x < 0.5 && material.roughness < 0.16 ) luW = luDonde( luP + luG * 0.16, luG );   // el vidrio de una ventana va en el medio de la pared: refleja el ambiente de su lado
+#endif
+  luFuera = luW.x > 0.5 ? 1.0 : uLuz.s.x;
   if ( luW.x > 0.5 ) { int luF = int( luW.x ); luLeer( luF, luP, luG ); luQ = texelFetch( uLuz.tabla, ivec2( 2, luF ), 0 ).w; vec3 luE = luRecibe( luN ); vec4 luM = luMapa( luW, luP, luG );
-    if ( luM.a > 0.0 ) luE = mix( luE, luM.rgb * clamp( luE / max( luRecibe( luG ), vec3( 1e-4 ) ), vec3( 0.4 ), vec3( 1.8 ) ), luM.a ), luCont = 1.0 - 0.15 * luM.a * luQ;
+    if ( luM.a > 0.0 ) luE = mix( luE, luM.rgb * clamp( luE / max( luRecibe( luG ), vec3( 1e-4 ) ), vec3( 0.4 ), vec3( 1.8 ) ), luM.a ), luCont = 1.0 - ( luG.y > 0.9 ? 0.15 : 0.5 ) * luM.a * luQ;   // en el piso queda casi entera: es lo que apoya cada pata
     if ( luG.y < - 0.9 ) luE = mix( vec3( dot( luE, vec3( 0.2126, 0.7152, 0.0722 ) ) ), luE, 0.5 ) * 1.35;   // el cielorraso recibe solo rebote: se levanta un poco y no se tiñe del todo con el piso, como en una foto de arquitectura
     irradiance = mix( irradiance, luE, luQ );
 #if defined( RE_IndirectSpecular )
@@ -90,10 +96,11 @@ class Cascadas extends THREE.LightShadow { constructor(t) { super(new THREE.Orth
     AX.setFromMatrixColumn(c.matrixWorld, 0); AY.setFromMatrixColumn(c.matrixWorld, 1); const u = CE.dot(AX), v = CE.dot(AY); c.position.addScaledVector(AX, Math.round(u / tx) * tx - u).addScaledVector(AY, Math.round(v / tx) * tx - v); c.left = c.bottom = -R; c.right = c.top = R; c.near = 0.1; c.far = far; c.updateProjectionMatrix(); c.updateMatrixWorld();
     this._updateMatrix(c, m, f, this._viewports[i]); this._cascadeData[i].set(i % 2, i >> 1, tx, 0.0015 / far); }
   // ¿cambió algo de lo que hace sombra? Cada cosa se compara con cómo estaba en el cuadro anterior y se marca solo la caja donde cae (con su sombra de antes y la de ahora)
-  revisa(scene) { const g = ++this.gen; let suma = 0, nuevo = 0; const anda = o => { if (!o.visible) return; if (o.castShadow && o.isMesh) { const e = o.matrixWorld.elements, ins = o.isInstancedMesh; let h = e[12] * 1.13 + e[13] * 3.37 + e[14] * 7.71 + e[0] * 13.3 + e[2] * 17.9 + e[5] * 19.1 + e[8] * 23.7 + e[10] * 29.3 + o.geometry.id * 0.37 + (ins ? o.count * 0.71 + o.instanceMatrix.version * 0.53 : 0); if (o.isSkinnedMesh) for (const b of o.skeleton.bones) { const q = b.matrixWorld.elements; h += q[12] * 1.7 + q[13] * 2.9 + q[14] * 4.3; }
-        suma += o.id; const ya = o._sg === g - 1; if (!ya) nuevo += o.id; if (!ya || o._sh !== h) { this.marca(o, ins && ya); o._sh = h; } o._sg = g; } const l = o.children; for (let i = 0; i < l.length; i++) anda(l[i]); }; anda(scene); if (Math.abs(suma - nuevo - this.suma) > 0.5) for (const k of this.K) k.sucio = true; this.suma = suma; }
-  marca(o, rehace) { if (o.isSkinnedMesh) { SF.center.setFromMatrixPosition(o.matrixWorld); SF.radius = 1.8; } else { if (o.isInstancedMesh) { if (!o.boundingSphere || rehace) o.computeBoundingSphere(); SF.copy(o.boundingSphere); } else { const q = o.geometry; if (!q.boundingSphere) q.computeBoundingSphere(); SF.copy(q.boundingSphere); } SF.applyMatrix4(o.matrixWorld); }
-    const { x, y, z } = SF.center, r = SF.radius, a = o._ss; for (const k of this.K) { if (k.sucio || !k.R) continue; const e = k.c.matrixWorld.elements, cae = (x, y, z, r) => { x -= k.p.x; y -= k.p.y; z -= k.p.z; return Math.abs(x * e[0] + y * e[1] + z * e[2]) < k.R + r && Math.abs(x * e[4] + y * e[5] + z * e[6]) < k.R + r; }; if (cae(x, y, z, r) || (a && cae(a[0], a[1], a[2], a[3]))) k.sucio = true; } o._ss = [x, y, z, r]; } }
+  revisa(scene) { const g = ++this.gen; let suma = 0, nuevo = 0; const anda = o => { if (!o.visible) return; if (o.castShadow && o.isMesh) { const e = o.matrixWorld.elements, ins = o.isInstancedMesh, q = o.userData.sombra || o;   // q: su ficha (la de los muebles iguales es una sola, muebles3d.js)
+        let h = q !== o ? q.huella || 0 : e[12] * 1.13 + e[13] * 3.37 + e[14] * 7.71 + e[0] * 13.3 + e[2] * 17.9 + e[5] * 19.1 + e[8] * 23.7 + e[10] * 29.3 + o.geometry.id * 0.37 + (ins ? o.count * 0.71 + o.instanceMatrix.version * 0.53 : 0); if (o.isSkinnedMesh) for (const b of o.skeleton.bones) { const q = b.matrixWorld.elements; h += q[12] * 1.7 + q[13] * 2.9 + q[14] * 4.3; }
+        const ya = q._sg >= g - 1; if (q === o) { suma += o.id; if (!ya) nuevo += o.id; } if (!ya || q._sh !== h) { this.marca(o, q, ins && ya); q._sh = h; } q._sg = g; } const l = o.children; for (let i = 0; i < l.length; i++) anda(l[i]); }; anda(scene); if (Math.abs(suma - nuevo - this.suma) > 0.5) for (const k of this.K) k.sucio = true; this.suma = suma; }
+  marca(o, q, rehace) { if (o.isSkinnedMesh) { SF.center.setFromMatrixPosition(o.matrixWorld); SF.radius = 1.8; } else { if (q.bulto) SF.copy(q.bulto); else if (o.isInstancedMesh) { if (!o.boundingSphere || rehace) o.computeBoundingSphere(); SF.copy(o.boundingSphere); } else { const G = o.geometry; if (!G.boundingSphere) G.computeBoundingSphere(); SF.copy(G.boundingSphere); } SF.applyMatrix4(o.matrixWorld); }
+    const { x, y, z } = SF.center, r = SF.radius, a = q._ss; for (const k of this.K) { if (k.sucio || !k.R) continue; const e = k.c.matrixWorld.elements, cae = (x, y, z, r) => { x -= k.p.x; y -= k.p.y; z -= k.p.z; return Math.abs(x * e[0] + y * e[1] + z * e[2]) < k.R + r && Math.abs(x * e[4] + y * e[5] + z * e[6]) < k.R + r; }; if (cae(x, y, z, r) || (a && cae(a[0], a[1], a[2], a[3]))) k.sucio = true; } q._ss = [x, y, z, r]; } }
 export class Sol extends THREE.Light { constructor(t) { super(0xffffff, 1); this.isSunLight = true; this.type = 'SunLight'; this.position.set(0, 1, 0); this.castShadow = true; this.shadow = new Cascadas(t); } dispose() { this.shadow.dispose(); } }
 { const a = C.shadowmap_pars_fragment, i = a.indexOf('float getSunShadow('), j = a.indexOf('\n\t\t}\n', i); if (i < 0 || j < 0) console.warn('[motor] la librería cambió: revisar las sombras del sol'); else C.shadowmap_pars_fragment = (a.slice(0, i) + `float luPCF( sampler2DShadow m, vec2 q, float z, vec2 n ) { vec2 u = q * n, b = floor( u + 0.5 ), s = u + 0.5 - b, a = 4.0 - 3.0 * s, d = 1.0 + 3.0 * s, x = ( 3.0 - 2.0 * s ) / a - 2.0, y = ( 3.0 + s ) / 7.0, w = s / d + 2.0; b -= 0.5; vec2 k = 1.0 / n;   // 25 puntos en 9 lecturas (I. Castaño): borde parejo, sin grano
       return ( a.x * a.y * texture( m, vec3( ( b + x ) * k, z ) ) + 7.0 * a.y * texture( m, vec3( ( b + vec2( y.x, x.y ) ) * k, z ) ) + d.x * a.y * texture( m, vec3( ( b + vec2( w.x, x.y ) ) * k, z ) ) + a.x * 7.0 * texture( m, vec3( ( b + vec2( x.x, y.y ) ) * k, z ) ) + 49.0 * texture( m, vec3( ( b + y ) * k, z ) ) + d.x * 7.0 * texture( m, vec3( ( b + vec2( w.x, y.y ) ) * k, z ) ) + a.x * d.y * texture( m, vec3( ( b + vec2( x.x, w.y ) ) * k, z ) ) + 7.0 * d.y * texture( m, vec3( ( b + vec2( y.x, w.y ) ) * k, z ) ) + d.x * d.y * texture( m, vec3( ( b + w ) * k, z ) ) ) / 144.0; }
@@ -108,14 +115,20 @@ export class Sol extends THREE.Light { constructor(t) { super(0xffffff, 1); this
 // ---------- cuánto de lo que se ve es luz indirecta: va en la transparencia (que en lo macizo no se usa) y la sombra de contacto oscurece solo eso ----------
 // uLuz.m.w = 1 mientras se dibuja a la imagen intermedia; si va derecho a la pantalla queda opaco como siempre
 C.opaque_fragment += `
+#if defined( RE_IndirectDiffuse )
+gl_FragColor.rgb *= luFuera;
+#endif
 #if defined( OPAQUE ) && defined( RE_IndirectDiffuse )
 { vec3 iI = reflectedLight.indirectDiffuse + reflectedLight.indirectSpecular * 0.6; const vec3 L = vec3( 0.2126, 0.7152, 0.0722 ); gl_FragColor.a = mix( 1.0, clamp( dot( iI, L ) / max( dot( outgoingLight, L ), 1e-4 ), 0.0, 1.0 ) * luCont, uLuz.m.w ); }
 #endif
 // un vidrio deja ver lo de atrás pero su reflejo no se lava con la transparencia, y de costado refleja mucho más que de frente
 #if ! defined( OPAQUE ) && defined( STANDARD ) && ! defined( USE_MAP )
-if ( material.roughness < 0.16 ) { float cv = 1.0 - clamp( abs( dot( normal, normalize( vViewPosition ) ) ), 0.0, 1.0 ), a2 = clamp( diffuseColor.a + ( 1.0 - diffuseColor.a ) * ( 0.04 + 0.96 * pow5( cv ) ), 0.02, 1.0 ); gl_FragColor = vec4( ( ( outgoingLight - totalSpecular ) * diffuseColor.a + totalSpecular ) / a2, a2 ); }
+if ( material.roughness < 0.16 ) { float cv = 1.0 - clamp( abs( dot( normal, normalize( vViewPosition ) ) ), 0.0, 1.0 ), a2 = clamp( diffuseColor.a + ( 1.0 - diffuseColor.a ) * ( 0.04 + 0.96 * pow5( cv ) ), 0.02, 1.0 ); gl_FragColor = vec4( ( ( outgoingLight - totalSpecular ) * diffuseColor.a + totalSpecular ) / a2 * luFuera, a2 ); }
 #endif
 `;
+
+if (!C.fog_fragment.includes('fogColor, fogFactor')) console.warn('[motor] la librería cambió: revisar la bruma');
+C.fog_fragment = '#if defined( RE_IndirectDiffuse )\n#define LU_BRUMA fogColor * luFuera\n#else\n#define LU_BRUMA fogColor\n#endif\n' + C.fog_fragment.replace('fogColor, fogFactor', 'LU_BRUMA, fogFactor');
 
 // ---------- la curva de color: como una cámara de fotos ----------
 // T. Lottes: el brillo se comprime parejo y conserva el tono; solo lo muy brillante se va al blanco. Blancos blancos, madera madera.

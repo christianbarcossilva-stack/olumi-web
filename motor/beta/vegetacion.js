@@ -44,11 +44,16 @@ const VS_DEC = 'uniform float uT, uV; attribute vec3 aV;\n', VS_MUEVE = `#includ
   float s = (sin(o) + 0.45 * sin(o * 2.17 + 1.3)) * raf * uV * aV.x; transformed.x += s; transformed.z += s * 0.55; transformed.y -= abs(s) * 0.12;
   transformed += vec3(sin(uT * 3.1 + aV.y), cos(uT * 2.6 + aV.y * 1.7), sin(uT * 2.9 + aV.y * 2.3)) * aV.z * raf * uV; }
 #endif`;
+// de lejos una hebra mide menos que un punto de la pantalla y chispea: se achica hasta desaparecer y queda el césped dibujado en el piso
+const VS_LEJOS = `#include <begin_vertex>
+#ifdef USE_INSTANCING
+transformed *= 1.0 - smoothstep( 20.0, 38.0, distance( cameraPosition, ( modelMatrix * vec4( instanceMatrix[3].xyz, 1.0 ) ).xyz ) );
+#endif`;
 const conViento = sh => { sh.uniforms.uT = viento.uT; sh.uniforms.uV = viento.uV; sh.vertexShader = VS_DEC + sh.vertexShader.replace('#include <begin_vertex>', VS_MUEVE); };
 const MATS = {};
 // follaje: la luz sigue la forma de la copa y no la de cada ramita, y a contraluz las hojas dejan pasar un poco de sol
 function follaje(k) { if (MATS[k]) return MATS[k]; const pasto = k === 'pasto', m = new THREE.MeshStandardMaterial({ map: pasto ? null : tex(k), alphaTest: pasto ? 0 : 0.42, side: THREE.DoubleSide, vertexColors: true, roughness: 0.82, metalness: 0, envMapIntensity: 0.55 });
-  m.onBeforeCompile = sh => { conViento(sh); sh.uniforms.uSol = viento.uSol; sh.fragmentShader = 'uniform float uSol;\n' + sh.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal = normalize( vNormal ); nonPerturbedNormal = normal;')
+  m.onBeforeCompile = sh => { conViento(sh); if (pasto) sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', VS_LEJOS); sh.uniforms.uSol = viento.uSol; sh.fragmentShader = 'uniform float uSol;\n' + sh.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal = normalize( vNormal ); nonPerturbedNormal = normal;')
     .replace('#include <alphatest_fragment>', '#ifdef USE_MAP\n{ vec2 dx = dFdx( vMapUv ), dy = dFdy( vMapUv ); float nivel = max( 0.0, 0.5 * log2( max( dot( dx, dx ), dot( dy, dy ) ) * 262144.0 ) ); diffuseColor.a *= 1.0 + nivel * 0.24; }\n#endif\n#include <alphatest_fragment>')
     .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vec3( 0.07, 0.08, 0.03 ) * uSol;'); };
   m.customProgramCacheKey = () => 'veg1' + (pasto ? 'p' : ''); if (!pasto) { const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: m.map, alphaTest: 0.42, side: THREE.DoubleSide }); d.onBeforeCompile = conViento; d.customProgramCacheKey = () => 'vegs1'; m.userData.sombra = d; }
@@ -111,11 +116,11 @@ export function plantar(g, lista, { R, fino }) { const G = new Map(), q = fino &
   for (const { t, v, L } of G.values()) { const e = especie(t, v, q), m = follaje(e.m); if (e.T) instancias(g, e.T, tronco(), L.map(p => ({ ...p, c: '#ffffff' })), true); instancias(g, e.F, m, L, true).userData.follaje = true; } }
 
 // ---------- pasto por hebras ----------
-let HEBRAS = null; const PASTOS = new Set(), LEJOS = 110;
+let HEBRAS = null; const PASTOS = new Set(), LEJOS = 40;
 function hebras() { if (HEBRAS) return HEBRAS; const M = malla(), R = azar(71); for (let i = 0; i < 30; i++) { const a = R() * TAU, d = Math.sqrt(R()) * 0.44, h = (0.09 + R() * 0.15) * (1 - d * 0.6), w = 0.008 + R() * 0.007, cae = 0.03 + R() * 0.11, b = R() * TAU, u = V3(Math.cos(b), 0, Math.sin(b)), t = V3(-u.z, 0, u.x), o = V3(Math.cos(a) * d, 0, Math.sin(a) * d), n = V3(u.x * 0.25, 1, u.z * 0.25).normalize(), fa = R() * TAU, tono = 0.8 + R() * 0.4, f = [];
     for (const [r, k] of [[0, 1], [0.55, 0.8], [1, 0]]) { const c = o.clone().addScaledVector(u, cae * r * r).setY(h * r), s = tono * (0.5 + 0.5 * r), av = [0.014 * r * r, fa, 0.005 * r], col = [s, s, s * 0.9]; f.push(k ? [M.v(c.clone().addScaledVector(t, -w * k), n, 0, r, col, av), M.v(c.clone().addScaledVector(t, w * k), n, 1, r, col, av)] : [M.v(c, n, 0.5, 1, col, av)]); }
     M.I.push(f[0][0], f[0][1], f[1][1], f[0][0], f[1][1], f[1][0], f[1][0], f[1][1], f[2][0]); } return HEBRAS = M.fin(); }
-// las matas van por manzanas de 30 m: de lejos no se dibujan (ahí alcanza el dibujo del césped en el piso)
+// las matas van por manzanas de 30 m: de lejos no se dibujan (ahí alcanza el césped del piso)
 export function pasto(g, L) { const m = follaje('pasto'), Z = new Map(); for (const p of L) { const k = Math.floor(p.x / 30) + ',' + Math.floor(p.z / 30); if (!Z.has(k)) Z.set(k, []); Z.get(k).push(p); }
   return [...Z.values()].map(l => { const im = instancias(g, hebras(), m, l, false); PASTOS.add(im); return im; }); }
 const _p = V3(0, 0, 0); let ultima = '';

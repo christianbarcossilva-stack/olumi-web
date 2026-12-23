@@ -4,20 +4,21 @@ import * as THREE from 'three';
 import { LUZ, Sol } from './sombreado.js?v=1';
 import { crearImagen } from './imagen.js?v=1';
 import { lejania } from './lejania.js?v=1';
+import { ruido } from './ruido.js?v=1';
 export { THREE };
 
 // día: sol fuerte y cielo con bruma; noche: cielo azul profundo, una luna que marca los volúmenes y las luces del lugar. Las cosas son del mismo color de día
 // y de noche: lo que cambia es la luz.
 const TEMAS = {
-  claro: { ao: 0.9, sat: 1.08, bal: [1.02, 1.0, 0.975], alto: 0x5a9ae2, cielo: 0xd9e6ef, niebla: 0xd6e2eb, sol: 0xffecd0, solI: 5, hemiA: 0xcadbea, hemiB: 0x84745f, hemiI: 0.32, env: 0.46, exp: 0.82, umbral: 1.6, brillo: 0.14, borde: 0.3, noche: 0, cerca: 700, lejos: 4200 },
+  claro: { ao: 0.9, sat: 1.08, bal: [1.02, 1.0, 0.975], alto: 0x5a9ae2, azul: 0x2f82e0, cielo: 0xdbe9f3, nubes: 0.52, niebla: 0xd6e2eb, sol: 0xffecd0, solI: 5, hemiA: 0xcadbea, hemiB: 0x84745f, hemiI: 0.32, env: 0.46, exp: 0.82, umbral: 1.6, brillo: 0.14, borde: 0.3, noche: 0, cerca: 700, lejos: 4200 },
   oscuro: { ao: 0.8, sat: 1.04, bal: [1, 1, 1], alto: 0x050c20, cielo: 0x1a3153, niebla: 0x172b49, sol: 0xc4d2ee, solI: 0.62, hemiA: 0x44608f, hemiB: 0x12151b, hemiI: 0.72, env: 0.6, exp: 1.65, umbral: 1.3, brillo: 0.45, borde: 0.45, noche: 1, cerca: 500, lejos: 2600 }
 };
 // horas del día: cinco momentos. Mañana, mediodía y atardecer usan las piezas de día; hora azul y noche, las de noche (luces prendidas).
 // sold = desde dónde viene el sol o la luna (x, y, z): baja en la mañana y al atardecer, así las sombras se alargan.
 const HORAS = {
-  manana: { ...TEMAS.claro, bal: [1.06, 1.0, 0.92], base: 'claro', n: 'Mañana', sold: [1.5, 0.8, 0.9], alto: 0x6c9fd8, cielo: 0xf3dfc8, niebla: 0xe9dccb, sol: 0xffd3a0, solI: 4.4, hemiA: 0xc7d6ea, hemiB: 0x7a6f60, env: 0.46, exp: 0.86, borde: 0.35 },
+  manana: { ...TEMAS.claro, bal: [1.06, 1.0, 0.92], base: 'claro', n: 'Mañana', sold: [1.5, 0.8, 0.9], alto: 0x6c9fd8, azul: 0x5593da, cielo: 0xf3dfc8, nubes: 0.5, niebla: 0xe9dccb, sol: 0xffd3a0, solI: 4.4, hemiA: 0xc7d6ea, hemiB: 0x7a6f60, env: 0.46, exp: 0.86, borde: 0.35 },
   dia: { ...TEMAS.claro, base: 'claro', n: 'Mediodía', sold: [-1.1, 2.2, 1.4] },
-  tarde: { ...TEMAS.claro, bal: [1.05, 1.0, 0.93], base: 'claro', n: 'Atardecer', sold: [-1.8, 0.5, 0.75], alto: 0x5f86ba, cielo: 0xf6cfa6, niebla: 0xe6c3a0, sol: 0xffb070, solI: 4.3, hemiA: 0xc3c5da, hemiB: 0x7d6a58, env: 0.42, exp: 0.92, borde: 0.35 },
+  tarde: { ...TEMAS.claro, bal: [1.05, 1.0, 0.93], base: 'claro', n: 'Atardecer', sold: [-1.8, 0.5, 0.75], alto: 0x5f86ba, azul: 0x4d7cbc, cielo: 0xf6cfa6, nubes: 0.49, niebla: 0xe6c3a0, sol: 0xffb070, solI: 4.3, hemiA: 0xc3c5da, hemiB: 0x7d6a58, env: 0.42, exp: 0.92, borde: 0.35 },
   azul: { ...TEMAS.oscuro, base: 'oscuro', n: 'Hora azul', sold: [-1.7, 0.55, 0.7], alto: 0x16264f, cielo: 0x9a6f9c, niebla: 0x4a4468, sol: 0x9fb0ff, solI: 0.95, hemiA: 0x6e84c8, hemiB: 0x191c2a, hemiI: 0.9, env: 0.7, exp: 1.05, umbral: 1.3, brillo: 0.4, borde: 0.4, noche: 0.3, cerca: 600, lejos: 3200 },
   noche: { ...TEMAS.oscuro, base: 'oscuro', n: 'Noche', sold: [-1.1, 2.2, 1.4] } };
 // con el norte del plano (motor.norte) el sol va por donde corresponde en el hemisferio sur: sale por el este, a mediodía está al norte y se pone por el oeste.
@@ -26,22 +27,27 @@ const RUMBO = { manana: [74, 21], dia: [-16, 53], tarde: [-84, 14], azul: [-98, 
 // clima: cambia el cielo, la fuerza del sol y la bruma encima de la hora que sea. gris = cuánto se tapa el cielo; espesa = bruma [cerca, lejos, × distancia, × distancia]
 const CLIMAS = { despejado: { n: 'Despejado' }, nublado: { n: 'Nublado', gris: 0.8, sol: 0.3, hemi: 1.4 }, lluvia: { n: 'Lluvia', gris: 0.92, sol: 0.14, hemi: 1.25, exp: 0.94, osc: 0.8, espesa: [70, 760, 1.15, 4.4] }, niebla: { n: 'Niebla', gris: 0.96, sol: 0.2, hemi: 1.5, espesa: [8, 230, 0.22, 2.2] } };
 function conClima(T, c) { const K = CLIMAS[c]; if (!K || !K.gris) return T; const col = h => new THREE.Color(h), g = col(T.cielo), L = (g.r * 0.3 + g.g * 0.55 + g.b * 0.15) * (K.osc || 1), gr = new THREE.Color(L * 0.95, L * 0.98, L * 1.04), m = (h, k, f = 1) => col(h).lerp(gr.clone().multiplyScalar(f), k).getHex();
-  return { ...T, alto: m(T.alto, K.gris, 0.8), cielo: m(T.cielo, K.gris), niebla: m(T.niebla, K.gris), sol: m(T.sol, 0.6, 1.6), solI: T.solI * K.sol, hemiI: T.hemiI * K.hemi, exp: T.exp * (K.exp || 1), noche: Math.min(T.noche, 0.5), disco: 0, espesa: K.espesa || null }; }
+  return { ...T, alto: m(T.alto, K.gris, 0.8), cielo: m(T.cielo, K.gris), niebla: m(T.niebla, K.gris), sol: m(T.sol, 0.6, 1.6), solI: T.solI * K.sol, hemiI: T.hemiI * K.hemi, exp: T.exp * (K.exp || 1), noche: Math.min(T.noche, 0.5), disco: 0, nubes: 0, azul: null, espesa: K.espesa || null }; }
 // estilo de presentación «maqueta limpia» (apagado de fábrica; Capas › Estilo, o ?diseno=limpia): como una maqueta de cartón para mostrar.
 // Colores apagados, fondo liso del color del papel que se funde con el terreno lejano, sol alto (sombras cortas) y mucha luz de cielo (sombras suaves).
 // Encima de la hora y el clima: de día papel claro; de noche pizarra azul con las luces prendidas.
 const LIMPIA = { claro: { alto: 0xdfe2e3, cielo: 0xe9e7e2, niebla: 0xe9e7e2, sol: 0xfff3e2, solI: 2.3, hemiA: 0xf3f0ea, hemiB: 0x948f86, hemiI: 1.15, env: 0.85, exp: 0.95, ao: 0.55, sat: 0.7, bal: [1.01, 1, 0.98], borde: 0.06, brillo: 0.1, sold: [-0.75, 2.9, 1.05], noche: 0, pastel: 1 },
   oscuro: { alto: 0x131a22, cielo: 0x1b232d, niebla: 0x1b232d, sat: 0.78, borde: 0.18, hemiI: 1, noche: 0.4, pastel: 0.6 } };
-function conEstilo(T, e, base) { if (e !== 'limpia') return T; return { ...T, ...LIMPIA[base === 'oscuro' ? 'oscuro' : 'claro'], disco: 0, espesa: null }; }
-// cielo: degradé del horizonte al cenit, resplandor del sol y estrellas de noche
+function conEstilo(T, e, base) { if (e !== 'limpia') return T; return { ...T, ...LIMPIA[base === 'oscuro' ? 'oscuro' : 'claro'], disco: 0, nubes: 0, azul: null, espesa: null }; }
+// cielo: degradé del horizonte al cenit, nubes sueltas de buen tiempo, resplandor del sol y estrellas de noche
+// Las nubes son una capa alta vista en perspectiva: el ruido dice dónde hay, y leído otra vez un poco más hacia el sol dice qué cara está iluminada. Tres lecturas dobles, sin animar.
+// nu: desde qué valor del ruido hay nube (0 = cielo limpio) y corrimiento · fu: cuánto se ve lo de afuera con la cámara adentro (sombreado.js, luFuera)
 const CIELO_VS = 'varying vec3 vD; void main(){ vD = normalize(position); vec4 p = modelViewMatrix * vec4(position, 1.0); gl_Position = (projectionMatrix * p).xyww; }';
-const CIELO_FS = `uniform vec3 alto, hor, solC; uniform vec3 solD; uniform float noche; varying vec3 vD;
+const CIELO_FS = `uniform vec3 alto, hor, solC; uniform vec3 solD; uniform float noche, fu; uniform sampler2D ru; uniform vec2 nu; varying vec3 vD;
   float h(vec3 p){ return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
-  void main(){ vec3 d = normalize(vD); float y = max(d.y, 0.0); vec3 c = mix(hor, alto, pow(y, 0.5));
+  float nb(vec2 p){ return texture2D(ru, p).b * 0.6 + texture2D(ru, p * 2.9 + 0.37).b * 0.27 + texture2D(ru, p * 5.3 + 0.11).g * 0.13; }
+  void main(){ vec3 d = normalize(vD); float y = max(d.y, 0.0); vec3 c = mix(hor, alto, pow(y, 0.45));
+    if (nu.x > 0.0) { vec2 p = d.xz / (y + 0.14) * 0.11 + nu.y; float n = nb(p), m = smoothstep(nu.x, nu.x + 0.17, n) * smoothstep(0.02, 0.2, d.y) * 0.93, l = clamp(0.72 + (n - nb(p + normalize(solD.xz + 1e-4) * 0.02)) * 4.5 - (n - nu.x) * 0.9, 0.0, 1.0);
+      vec3 b = mix(vec3(1.0), solC / max(max(solC.r, max(solC.g, solC.b)), 1e-3), 1.0 - smoothstep(0.15, 0.7, solD.y)) * 1.3 + solC * 0.16; c = mix(c, mix(hor * 1.02, mix(hor * 0.86 + 0.03, b, l), smoothstep(0.0, 0.3, y)), m); }
     if (d.y < 0.0) c = hor * 0.92;
     float s = max(dot(d, solD), 0.0); c += solC * (pow(s, 900.0) * 6.0 + pow(s, 24.0) * 0.18) * (1.0 - noche * 0.7);
     if (noche > 0.5) { vec3 q = floor(d * 520.0); float e = step(0.9986, h(q)) * smoothstep(0.02, 0.25, d.y); c += vec3(0.75, 0.85, 1.0) * e * (0.4 + 0.6 * h(q + 3.1)); c += vec3(0.86, 0.93, 1.0) * (smoothstep(0.99989, 0.99993, s) * 1.5 + pow(s, 140.0) * 0.035); }
-    gl_FragColor = vec4(c, 1.0);
+    gl_FragColor = vec4(c * fu, 1.0);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
   }`;
@@ -60,7 +66,7 @@ export function crearMotor(canvas, o = {}) {
   let pmrem = new THREE.PMREMGenerator(renderer), envCielo = null;
   const hemi = new THREE.HemisphereLight(), sol = new Sol(tactil ? 1024 : 2048); scene.add(hemi, sol);
   scene.background = new THREE.Color(); scene.fog = new THREE.Fog(0, 900, 3200);
-  const cieloU = { alto: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, solC: { value: new THREE.Color() }, solD: { value: new THREE.Vector3(-1.1, 2.2, 1.4).normalize() }, noche: { value: 0 } };
+  const cieloU = { alto: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, solC: { value: new THREE.Color() }, solD: { value: new THREE.Vector3(-1.1, 2.2, 1.4).normalize() }, noche: { value: 0 }, fu: { value: 1 }, ru: { value: ruido() }, nu: { value: new THREE.Vector2(0, 0.13) } }, luzC = new THREE.Color();   // luzC: el azul con que alumbra
   const cielo = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), new THREE.ShaderMaterial({ uniforms: cieloU, vertexShader: CIELO_VS, fragmentShader: CIELO_FS, side: THREE.BackSide, depthWrite: false, depthTest: false, fog: false }));
   cielo.renderOrder = -10; cielo.frustumCulled = false; cielo.onBeforeRender = () => { cielo.position.copy(cam.position); cielo.updateMatrixWorld(); }; scene.add(cielo);
 
@@ -87,7 +93,7 @@ export function crearMotor(canvas, o = {}) {
     let dd = C.d * kL, yy = camY; if (motor.caminando && C.pitch < 0) { const suelo = (motor.piso || 0) + 0.25; if (yy < suelo) { dd = Math.max(0.3, (ty - suelo) / -Math.sin(C.pitch)); yy = ty + dd * Math.sin(C.pitch); } }
     cam.position.set(C.tx + dd * cp * Math.sin(C.yaw), yy, C.tz + dd * cp * Math.cos(C.yaw)); cam.lookAt(C.tx, ty, C.tz);
     // la sombra sigue a lo que se mira y se ajusta al zoom (sombreado.js: cuatro cajas, la más chica con puntos de milímetros). Va de a escalones, para que no tiemble al acercar.
-    const r0 = Math.max(7, dd * (motor.caminando ? 1 : 0.62)), es = Math.pow(1.25, Math.ceil(Math.log(r0) / Math.log(1.25) - 1e-6)); sol.shadow.mira(C.tx, ty, C.tz, -Math.sin(C.yaw), -Math.cos(C.yaw), dd * cp, es); sol.position.copy(SOLJ).add(SD); }
+    const r0 = Math.max(7, dd * (motor.caminando ? 1 : 0.62)), es = Math.pow(1.25, Math.ceil(Math.log(r0) / Math.log(1.25) - 1e-6)); if (motor.caminando || (motor.luz && motor.luz.camR)) sol.shadow.mira(cam.position.x, yy, cam.position.z, 0, 0, 0, es); /* a pie o adentro van alrededor de la cámara: girar la vista no rehace ninguna */ else sol.shadow.mira(C.tx, ty, C.tz, -Math.sin(C.yaw), -Math.cos(C.yaw), dd * cp, es); sol.position.copy(SOLJ).add(SD); }
 
   // estilo de presentación: 'limpia' o '' (el de siempre). Solo cambia la luz, el cielo y el color final; las piezas no se rearman.
   // Sin el dibujo en dos pasos (celular o calidad liviana) los colores se apagan con un filtro del lienzo.
@@ -115,16 +121,16 @@ export function crearMotor(canvas, o = {}) {
   motor.ponerHora = h => { if (!HORAS[h]) return; motor.hora = h; motor.ponerTema(HORAS[h].base, HORAS[h].base === motor.tema); };
   let expoT = 1, balT = [1, 1, 1]; motor.expo0 = motor.expoK = 1; motor.balK = [1, 1, 1];   // expoK y balK: cuánto abre la cámara y su balance de blancos según el lugar (los pone luz.js)
   motor.ponerTema = (t, soloLuz) => { motor.tema = t = t === 'oscuro' ? 'oscuro' : 'claro'; if (!HORAS[motor.hora] || HORAS[motor.hora].base !== t) motor.hora = t === 'oscuro' ? 'noche' : 'dia'; const T = conEstilo(conClima(HORAS[motor.hora], motor.clima), motor.estilo, t); motor.espesa = T.espesa || null; SD.fromArray(delSol(T)).normalize(); cieloU.solD.value.copy(SD); scene.background.set(T.cielo); scene.fog.color.set(T.niebla); scene.fog.near = T.cerca; scene.fog.far = T.lejos; motor.bruma = [T.cerca, T.lejos];
-    cieloU.alto.value.set(T.alto); cieloU.hor.value.set(T.cielo); cieloU.solC.value.set(T.sol).multiplyScalar(T.disco ?? 1); cieloU.noche.value = T.noche; lejos.pinta(cieloU.hor.value, t === 'oscuro' ? 0.05 : 0.85);
+    cieloU.alto.value.set(T.azul ?? T.alto); luzC.set(T.alto); cieloU.nu.value.x = T.nubes || 0; cieloU.hor.value.set(T.cielo); cieloU.solC.value.set(T.sol).multiplyScalar(T.disco ?? 1); cieloU.noche.value = T.noche; lejos.pinta(cieloU.hor.value, t === 'oscuro' ? 0.05 : 0.85);
     sol.color.set(T.sol); sol.intensity = T.solI; hemi.color.set(T.hemiA); hemi.groundColor.set(T.hemiB); hemi.intensity = T.hemiI; scene.environmentIntensity = T.env; motor.expo0 = expoT = T.exp; balT = T.bal || [1, 1, 1]; if (post) { post.umbral = T.umbral; post.fuerza = T.brillo; post.borde = T.borde; post.ao = T.ao ?? 0.85; post.sat = T.sat ?? 1.06; post.pastel = T.pastel || 0; post.papel = T.cielo; } filtroLienzo();
     // el reflejo de chapas y vidrios es el del cielo de la maqueta; de noche, con unas luces cálidas en el horizonte para que un auto o un caño no queden negros
-    { const os = t === 'oscuro', uu = THREE.UniformsUtils.clone(cieloU); if (!os) uu.alto.value.lerp(uu.hor.value, 0.8); /* cielo más pálido para alumbrar: si no, las sombras quedan azules */ const s = new THREE.Scene(), c2 = new THREE.Mesh(cielo.geometry, new THREE.ShaderMaterial({ uniforms: uu, vertexShader: CIELO_VS, fragmentShader: CIELO_FS, side: THREE.BackSide, depthWrite: false, depthTest: false, fog: false })), ps = new THREE.Mesh(new THREE.CircleGeometry(90, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: os ? 0x10161f : 0xa9a59b })); c2.scale.setScalar(60); c2.renderOrder = -10; ps.position.y = -2; s.add(c2, ps);
+    { const os = t === 'oscuro', uu = { alto: { value: luzC.clone() }, hor: cieloU.hor, solC: cieloU.solC, solD: cieloU.solD, noche: cieloU.noche, fu: { value: 1 }, ru: cieloU.ru, nu: { value: new THREE.Vector2() } }; if (!os) uu.alto.value.lerp(uu.hor.value, 0.8); /* cielo más pálido para alumbrar: si no, las sombras quedan azules */ const s = new THREE.Scene(), c2 = new THREE.Mesh(cielo.geometry, new THREE.ShaderMaterial({ uniforms: uu, vertexShader: CIELO_VS, fragmentShader: CIELO_FS, side: THREE.BackSide, depthWrite: false, depthTest: false, fog: false })), ps = new THREE.Mesh(new THREE.CircleGeometry(90, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: os ? 0x10161f : 0xa9a59b })); c2.scale.setScalar(60); c2.renderOrder = -10; ps.position.y = -2; s.add(c2, ps);
       if (os) for (let i = 0; i < 9; i++) { const a = i * 0.7 + 0.3, k = new THREE.Mesh(ps.geometry, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })); k.material.color.setRGB(9, 6.2, 3.4); k.scale.setScalar(0.022 + 0.012 * (i % 3)); k.position.set(Math.cos(a) * 40, 2.5 + (i * 5 % 7), Math.sin(a) * 40); k.lookAt(0, 0, 0); k.rotateX(Math.PI / 2); s.add(k); }
       if (envCielo) envCielo.dispose(); envCielo = pmrem.fromScene(s, 0.035, 0.1, 400).texture; scene.environment = envCielo; s.traverse(k => { if (k.material) k.material.dispose(); }); ps.geometry.dispose(); }
     document.documentElement.dataset.tema = t; motor.dirty = true; if (!soloLuz) motor.alTema.forEach(f => f(t)); };
   // lo que hay afuera, para el cálculo de la luz de adentro (luz.js): el cielo en una dirección, hacia dónde está el sol y cuánto da
   const CA = new THREE.Color();
-  motor.afuera = () => { const a = cieloU.alto.value, h = cieloU.hor.value; return { cielo: (x, y, z, o) => { const k = Math.sqrt(Math.max(0, y)); o[0] = h.r + (a.r - h.r) * k; o[1] = h.g + (a.g - h.g) * k; o[2] = h.b + (a.b - h.b) * k; }, sol: SD.toArray(), solE: CA.copy(sol.color).multiplyScalar(sol.intensity).toArray() }; };
+  motor.afuera = () => { const a = luzC, h = cieloU.hor.value; return { cielo: (x, y, z, o) => { const k = Math.sqrt(Math.max(0, y)); o[0] = h.r + (a.r - h.r) * k; o[1] = h.g + (a.g - h.g) * k; o[2] = h.b + (a.b - h.b) * k; }, sol: SD.toArray(), solE: CA.copy(sol.color).multiplyScalar(sol.intensity).toArray() }; };
   // Si el navegador le saca el contexto WebGL a la pestaña y después se lo devuelve (pasa en celulares al cambiar de app, o con poca memoria), three vuelve a subir
   // solo las geometrías y las texturas, pero el reflejo del ambiente —que se había dibujado en la placa de video— queda vacío y las chapas y los vidrios se ven negros:
   // se arma de nuevo (con ponerTema) y se vuelve a dibujar.
@@ -263,7 +269,7 @@ export function crearMotor(canvas, o = {}) {
   // Automática: quieta, siempre entera. Mientras la vista se mueve, en el celular se dibuja con menos puntos; en la compu, solo si los cuadros no llegan a
   // tiempo, y de a poco: la escena se dibuja más chica y la última pasada la estira (imagen.js), sin salto.
   // Alta: siempre nítida. Liviana: menos puntos, sombras más chicas y sin el resplandor ni las sombras de contacto (para equipos viejos).
-  const PR = { full: Math.min(devicePixelRatio || 1, 2), quieto: -1e9, pose: '', ema: 16, esc: 1, tope: 1, t: 0, antes: 0, subio: 0, libre: 0, rapido: false, ms: 16, marca: null, tm: 0 };   // ms: lo que tarda la placa en terminar un cuadro (se deja una marca después de dibujar y se mira cuándo llegó)
+  const PR = { full: Math.min(devicePixelRatio || 1, 2), quieto: -1e9, pose: '', ema: 16, esc: 1, tope: 1, t: 0, antes: 0, subio: 0, libre: 0, rapido: false, ms: 16, marca: null, tm: 0, mov: 0.6 };   // ms: lo que tarda la placa en terminar un cuadro (se deja una marca después de dibujar y se mira cuándo llegó)
   if (!['auto', 'alta', 'liviana'].includes(AJ.calidad)) AJ.calidad = 'auto';
   function sombraCalidad() { const s = (tactil ? 1024 : 2048) >> (AJ.calidad === 'liviana' ? 1 : 0); if (sol.shadow.mapSize.x !== s) { sol.shadow.mapSize.set(s, s); if (sol.shadow.map) { sol.shadow.map.dispose(); sol.shadow.map = null; } } }
   sombraCalidad();
@@ -271,10 +277,12 @@ export function crearMotor(canvas, o = {}) {
   motor.calidad = q => { if (q === undefined) return AJ.calidad; if (!['auto', 'alta', 'liviana'].includes(q)) return; AJ.calidad = q; PR.esc = PR.tope = 1; sombraCalidad(); filtroLienzo(); motor.guardarAj(); motor.dirty = true; };
   function calidadCuadro(t, dt) { const pose = [C.tx, C.tz, C.ty || 0, C.yaw, C.pitch, C.d].map(v => v.toFixed(3)).join(), mueve = pose !== PR.pose || !!(arr && !arr.editor) || !!gesto; PR.pose = pose;
     const q = AJ.calidad; if (mueve) { PR.quieto = t; PR.ema += (dt * 1000 - PR.ema) * 0.08; if (t > PR.libre) PR.tope = 1;
+      // en el celular: arranca con el 60 % de los puntos de cada lado y se acomoda a lo que el teléfono puede (30 cuadros o más)
+      if (!post && tactil && q === 'auto' && t - PR.t > 900) { PR.t = t; const m = PR.ema > 30 ? Math.max(0.4, PR.mov - 0.1) : PR.ema < 18.5 && t > PR.libre ? Math.min(0.85, PR.mov + 0.1) : PR.mov; if (m < PR.mov) PR.libre = t + 20000; PR.mov = m; }
       if (post && q === 'auto' && t - PR.t > 300) { PR.t = t; if (PR.ema > 19.5 && PR.esc > 0.56) { if (PR.esc === 1) PR.antes = PR.ema; if (t - PR.subio < 1500) { PR.tope = PR.esc - 0.05; PR.libre = t + 25000; } PR.esc = Math.max(0.55, PR.esc - 0.09); }
         else if (PR.ema > 19.5 && PR.ema > PR.antes * 0.9) { PR.esc = 1; PR.t = t + 30000; }   // con la mitad de los puntos tarda lo mismo: no era la placa
         else if (PR.ema < 17.4 && PR.esc < PR.tope) { PR.esc = Math.min(PR.tope, PR.esc + 0.03); PR.subio = t; } } }
-    const rapido = PR.rapido = mueve || t - PR.quieto < 180, quiere = q === 'liviana' ? Math.min(PR.full, 1) : q === 'alta' || post || !rapido || !tactil ? PR.full : Math.max(1, Math.round(PR.full * 0.6 * 4) / 4);
+    const rapido = PR.rapido = mueve || t - PR.quieto < 180, quiere = q === 'liviana' ? Math.min(PR.full, 1) : q === 'alta' || post || !rapido || !tactil ? PR.full : Math.max(0.75, Math.round(PR.full * PR.mov * 8) / 8);
     if (post) { post.escala = rapido ? PR.esc : 1; post.muestras = q === 'liviana' || quiere >= 1.5 ? 2 : 4; post.pobre = rapido && PR.esc < 0.6 && PR.ema > 26; }   // pobre: ni con la mitad de los puntos llega; al moverse va sin sombra de contacto
     if (Math.abs(renderer.getPixelRatio() - quiere) > 0.01) { renderer.setPixelRatio(quiere); motor.dirty = true; } }
 
@@ -284,8 +292,8 @@ export function crearMotor(canvas, o = {}) {
   let prev = performance.now(), n = 0, t0 = prev, acc = 0; motor.stats = { fps: 0, ms: 0, dibujos: 0, triangulos: 0 };
   // un cuadro. k = 0: el de siempre; 1, 2, 3…: el número k de los que se juntan, con el sol en otro punto de su disco. Devuelve si quedaron sombras por rehacer
   function dibuja(t, k) { if (k > 1) { const r = 0.0085 * Math.sqrt(hal(k, 5)), a = 6.2832 * hal(k, 7); SX.set(SD.z, 0, -SD.x).normalize(); SY.crossVectors(SD, SX); SOLJ.copy(SX).multiplyScalar(Math.cos(a) * r).addScaledVector(SY, Math.sin(a) * r); } else SOLJ.set(0, 0, 0);
-    ubicarCam(); scene.updateMatrixWorld(); const so = sol.shadow; so.radius = k > 1 || PR.rapido ? 1 : 2; for (const f of motor.previas) f(cam); so.revisa(scene); so.elige(sol.position, t, k);
-    if (post) for (let i = 0; i < 3; i++) post.bal[i] = balT[i] * motor.balK[i]; renderer.toneMappingExposure = expoT * motor.expoK; if (post) post.dibujar(scene, cam, k, AJ.calidad === 'liviana'); else renderer.render(scene, cam); return so.pendiente; }
+    ubicarCam(); scene.updateMatrixWorld(); const so = sol.shadow; so.radius = k > 1 || PR.rapido ? 1 : 2; for (const f of motor.previas) f(cam); so.revisa(scene); so.elige(sol.position, t, k); scene.userData.sombra = so.needsUpdate; scene.userData.foto = !!motor.sacando;
+    if (post) for (let i = 0; i < 3; i++) post.bal[i] = balT[i] * motor.balK[i]; renderer.toneMappingExposure = expoT * motor.expoK; LUZ.s.x = cieloU.fu.value = lejos.fu.value = Math.pow(Math.max(1, motor.expoK), -0.62);   /* con la cámara adentro se abre para el ambiente: lo que se ve por la ventana acompaña a medias y no se quema */ if (post) post.dibujar(scene, cam, k, AJ.calidad === 'liviana'); else { scene.matrixWorldAutoUpdate = false; try { renderer.render(scene, cam); } finally { scene.matrixWorldAutoUpdate = true; } } return so.pendiente; }
   // una foto grande (foto.js): se agranda el lienzo, se juntan n cuadros y se devuelve la imagen. Mientras tanto la pantalla no se dibuja
   motor.fotoGrande = (w, h, n, avance, corta) => new Promise((listo, mal) => { const pr = renderer.getPixelRatio(), mu = post && post.muestras, medida = (p, a, b) => { renderer.setPixelRatio(p); renderer.setSize(a, b, false); cam.aspect = a / b; cam.updateProjectionMatrix(); }; motor.sacando = true; if (!post) n = 1; else { post.muestras = 0; if (PR.ms > 90) n = Math.min(n, 24); } medida(1, w, h); let i = 0;
     const cierra = () => { if (post) post.muestras = mu; medida(pr, canvas.clientWidth, canvas.clientHeight); motor.sacando = false; motor.dirty = true; }, sigue = () => { try { if (corta && corta()) { cierra(); return listo(null); } dibuja(performance.now(), post ? ++i : 0 * ++i); if (i >= n) return canvas.toBlob(b => { cierra(); listo(b); }, 'image/jpeg', 0.95); avance && avance(i / n); requestAnimationFrame(sigue); } catch (e) { cierra(); mal(e); } }; sigue(); });

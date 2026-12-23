@@ -700,7 +700,7 @@ function bordesDeCalle(g, p, ctx, y, mc) { const E = entorno(ctx); if (!E || p.t
 // ---------- vegetación ----------
 // perfil New Jersey (ancho 1, alto 1, largo 1 en z): base ancha, quiebre a un tercio y lomo angosto
 const JERSEY = (() => { const V = (a, b) => new THREE.Vector2(a, b), g = new THREE.ExtrudeGeometry(new THREE.Shape([V(-0.5, 0), V(0.5, 0), V(0.5, 0.1), V(0.22, 0.32), V(0.14, 1), V(-0.14, 1), V(-0.22, 0.32), V(-0.5, 0.1)]), { depth: 1, bevelEnabled: false }); g.translate(0, 0, -0.5); return g; })();
-const V_PASTO = ['#86a565', '#7b9b5c', '#93b072', '#6f9153', '#a3b97c'];
+const V_PASTO = ['#6f8348', '#66794a', '#7b8a52', '#5f7040', '#8a8f5c'];
 // pasto con vida: matas y algún arbusto donde el terreno es pasto y no hay calle, playón ni construcción encima
 function matas(g, p, ctx) { const E = entorno(ctx), bb = cajaDe(p.pts), A = Math.abs(areaSig(p.pts)); if (A < 40) return; const R = azar(semilla(p)), monte = p.mat === 'monte', nM = Math.min(FINO ? 9000 : 700, Math.round(A / (monte ? 5 : 1.6))), nB = Math.min(FINO ? 60 : 16, Math.round(A / (monte ? 150 : 520)));
   const libre = (x, z, m) => enPoli(x, z, p.pts) && !(E && (E.enCalle(x, z, null, m) || E.enPolis(x, z, E.duros) || E.enPolis(x, z, E.otros) || E.enCaja(x, z, m)));
