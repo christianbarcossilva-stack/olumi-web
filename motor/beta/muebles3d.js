@@ -119,7 +119,7 @@ export function usoDe(p) { const q = resolver(p), D = q && DATOS[q.modelo], u = 
   for (const k in u) o[k] = k === 'asientos' ? u[k].map(pt) : Array.isArray(u[k]) ? pt(u[k]) : u[k] * (k === 'respaldo' ? f[2] : f[1]); return o; }
 
 // ---------- dibujar ----------
-const materiales = (q, zonas) => zonas.map(z => material(acabadoDe(q, z) + (z === 'listones' ? '~' : '')));
+export const materiales = (q, zonas) => zonas.map(z => material(acabadoDe(q, z) + (z === 'listones' ? '~' : '')));
 const texturasListas = () => faltan ? new Promise(r => { const f = () => { if (!faltan) { OYEN.delete(f); r(); } }; OYEN.add(f); setTimeout(() => { OYEN.delete(f); r(); }, 9000); }) : Promise.resolve();
 // suelto: una malla con sus zonas (la foto del inventario, el visor, la foto realista)
 export async function dibujar(p, k = 0) { const q = resolver(p), J = partesDe(q); if (J) { const g = new THREE.Group(); for (const [i, m] of (await Promise.all(J.map(j => dibujar(j, k)))).entries()) { m.position.set(J[i].x, J[i].y, J[i].z); m.rotation.y = J[i].r; g.add(m); } return g; } const L = await bajar(q.modelo), g = geoDe(q.modelo, L[k], medidaDe(q), k, q.esp), m = new THREE.Mesh(g, materiales(q, g.userData.zonas)); m.castShadow = m.receiveShadow = true; await texturasListas(); return m; }

@@ -6,8 +6,8 @@
 // Una pieza nueva cae sola en su familia por su grupo (g); para ponerla en otra, DONDE.
 import { THREE } from './nucleo.js?v=37';
 import { RoomEnvironment } from 'three/addons/RoomEnvironment.js';
-import { TIPOS, ABERTURAS, armarPieza } from './piezas.js?v=161';
-import { material, acabado, acabadoActual, zonasDe, nuevoDe, claveHoy, listo as texturasListas } from './muebles3d.js?v=11';
+import { TIPOS, ABERTURAS, armarPieza } from './piezas.js?v=160';
+import { material, acabado, acabadoActual, zonasDe, nuevoDe, claveHoy, listo as texturasListas } from './muebles3d.js?v=10';
 import { nomColor } from './muestras.js?v=3';
 import { aLaVista } from './ayudas.js?v=3';
 import { LUZ } from './sombreado.js?v=4';
