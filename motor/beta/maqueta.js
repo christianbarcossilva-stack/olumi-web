@@ -37,7 +37,7 @@ import { ayudas, tiras } from './ayudas.js?v=2';
 import { numeros } from './numeros.js?v=1';
 import { inspector } from './inspector.js?v=21';
 import { LUZ, DONDE } from './sombreado.js?v=4';
-import { construir } from './construir.js?v=125';
+import { construir } from './construir.js?v=126';
 import { juego } from './juego.js?v=28';
 import { recorrer } from './recorrer.js?v=46';
 import { transito } from './transito.js?v=119';
@@ -48,7 +48,7 @@ import { luz } from './luz.js?v=20';
 import { vision, distingue } from './vision.js?v=12';
 import { foto as fotografo } from './foto.js?v=2';
 import { manijas as estirar } from './manijas.js?v=23';
-import { vistas } from './vistas.js?v=7';
+import { vistas } from './vistas.js?v=8';
 import { lamina } from './lamina.js?v=7';
 
 const $ = (s, r = document) => r.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
