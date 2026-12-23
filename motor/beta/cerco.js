@@ -45,5 +45,3 @@ export function tejido(g, P, Q, h, { hormigon = true, pua = false, color = '', l
 // guardarraíl: la chapa de doble onda, con su separador y sus postes
 const ONDA = [[0, 0], [0.03, 0.052], [0.085, 0.075], [0.12, 0.012], [0.155, 0], [0.19, 0.012], [0.225, 0.075], [0.28, 0.052], [0.31, 0]];
 export function guardarrail(g, P, Q) { const m = pinta('#b9c0c5', { roughness: 0.38, metalness: 0.7, side: THREE.DoubleSide }); g.add(sombra(new THREE.Mesh(cinta(P, ONDA.map(([y, d]) => [y, d + 0.06]), 1, 1, 0.44), m))); tanda(g, PRISMA, pinta('#9aa2a8', { roughness: 0.5, metalness: 0.55 }), Q.map(([x, z, d]) => [x, 0, z, d, 0.1, 0.72, 0.14])); }
-
-// ---------- barrera automática ----------

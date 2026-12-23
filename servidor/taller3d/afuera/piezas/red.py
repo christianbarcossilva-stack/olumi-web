@@ -392,7 +392,7 @@ def ru_switch(m):   # switch de 48 bocas, con sus leds y cuatro jaulas de fibra
 @modelo('ru-orden', **A_)
 def ru_orden(m):   # organizador: ducto con sus dedos
     cara1u(m, 1, 'chapaO')
-    if m.fino: cuad(m, -.212, -.013, .212, .013, -.0004, 'hueco'); [m.caja(-.2075 + i * .0218 - .0035, -.034, -.0165, -.2075 + i * .0218 + .0035, 0, .0165, 'chapaO', r=.0008, sin='+y') for i in range(20)]; m.caja(-.215, -.038, .0125, .215, -.034, .0190, 'chapaO', r=.0008); m.caja(-.215, -.038, -.0190, .215, -.034, -.0125, 'chapaO', r=.0008)
+    if m.fino: cuad(m, -.212, -.013, .212, .013, -.0004, 'hueco'); [m.caja(-.2075 + i * .0218 - .0035, -.034, -.0165, -.2075 + i * .0218 + .0035, 0, .0165, 'chapaO', r=0, sin='+y') for i in range(20)]; m.caja(-.215, -.038, .0125, .215, -.034, .0190, 'chapaO', r=.0008); m.caja(-.215, -.038, -.0190, .215, -.034, -.0125, 'chapaO', r=.0008)
 @modelo('ru-latigos', **A_)
 def ru_latigos(m):   # patch cords de la patchera (arriba, z = 0) al switch, dos U más abajo
     if not m.fino:
@@ -402,7 +402,7 @@ def ru_latigos(m):   # patch cords de la patchera (arriba, z = 0) al switch, dos
     Z = ('azul', 'azul', 'serig', 'azul', 'amarillo', 'azul', 'serig', 'azul', 'rojo', 'azul', 'serig', 'azul', 'azul', 'amarillo', 'serig', 'azul')
     for i, z in enumerate(Z):
         g_, k = divmod(i * 3 % 24, 6); x0 = -.198 + g_ * .101 + k * .01533 + .0077; x1 = -.172 + (g_ * 6 + k + (i % 3)) % 24 * .0145 + .007; b = .030 + .016 * ((i * 7) % 5) / 4; za = -.0035; zb = -2 * U + (.0055 if i % 2 else -.0055)
-        m.caja(x0 - .0052, -.020, za - .0038, x0 + .0052, 0, za + .0034, z, r=0, sin='+y'); m.caja(x1 - .0052, -.020, zb - .0038, x1 + .0052, 0, zb + .0034, z, r=0, sin='+y'); m.tubo(curva([(x0, -.018, za), (x0, -b - .006, za - .008), ((x0 * 2 + x1) / 3, -b - .014, za - .034), ((x0 + x1 * 2) / 3, -b - .012, zb + .034), (x1, -b - .006, zb + .008), (x1, -.018, zb)], 9), .0026, z, 5, tapas=False)
+        m.caja(x0 - .0052, -.020, za - .0038, x0 + .0052, 0, za + .0034, z, r=0, sin='+y'); m.caja(x1 - .0052, -.020, zb - .0038, x1 + .0052, 0, zb + .0034, z, r=0, sin='+y'); m.barrido(curva([(x0, -.018, za), (x0, -b - .006, za - .008), ((x0 * 2 + x1) / 3, -b - .014, za - .034), ((x0 + x1 * 2) / 3, -b - .012, zb + .034), (x1, -b - .006, zb + .008), (x1, -.018, zb)], 8), elipse(.0056, .0056, 4), z, tapas=False, ang=95)
 @modelo('ru-nvr', **A_)
 def ru_nvr(m):   # grabador o servidor de 2U, con sus discos al frente
     h = cara1u(m, 2, 'chapaO', .03)
@@ -418,7 +418,7 @@ def ru_ups(m):   # UPS de 2U: pantalla y rejilla
     m.caja(-.216, -.014, -h + .002, .216, 0, h - .002, 'plastN', r=.003 if m.fino else 0, sin='+y'); cuad(m, -.055, -.026, .055, .026, -.0146, 'cristal')
     if m.q == 1: cuad(m, -.030, -.010, .030, .008, -.0156, 'estado'); return
     cuad(m, -.040, -.018, .020, .018, -.0149, 'lcd'); [cuad(m, -.036 + i * .0075, -.013, -.0305 + i * .0075, -.004 + i * .0028, -.0152, 'estado' if i < 4 else 'plastG') for i in range(5)]; cuad(m, .006, -.012, .016, .012, -.0152, 'serig'); [m.cilen((.038, -.0142, z), (.038, -.0165, z), .0058, 'aro' if z > 0 else 'plastG', 14, bisel=.0006) for z in (.012, -.010)]
-    for s in (-1, 1): a, b = sorted((s * .068, s * .208)); [m.caja(a, -.0165, z, b, -.013, z + .0036, 'plastN', r=.0006, sin='+y') or cuad(m, a, z + .0036, b, z + .0078, -.0144, 'junta') for z in np.arange(-h + .010, h - .012, .0085)]
+    for s in (-1, 1): a, b = sorted((s * .068, s * .208)); [m.caja(a, -.0165, z, b, -.013, z + .0036, 'plastN', r=0, sin='+y') or cuad(m, a, z + .0036, b, z + .0078, -.0144, 'junta') for z in np.arange(-h + .010, h - .012, .0085)]
 @modelo('ru-bandeja', **A_)
 def ru_bandeja(m):   # bandeja de 2U con el router del proveedor apoyado
     h = U; m.caja(-.2413, 0, -h + .001, .2413, .003, -h + .040, 'chapaN', r=0, sin='+y'); m.caja(-.219, .003, -h + .004, .219, .20, -h + .006, 'chapaN', r=0); y, z = .055, -h + .006
