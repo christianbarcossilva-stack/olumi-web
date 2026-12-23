@@ -22,6 +22,7 @@ import { MATERIALES, muestra as muestraObra } from './obra.js?v=9';
 import * as M3 from './muebles3d.js?v=27';
 import * as AF from './afuera.js?v=22';
 import * as CE from './cerco.js?v=11';
+import * as RED from './red3d.js?v=1';
 import { suelo3d, ribete, chacra } from './suelos.js?v=23';
 import { manchaCampo, pintaCampo } from './vision.js?v=27';
 import { LETRAS } from './letras.js?v=25';
@@ -173,12 +174,17 @@ function altoRack(p, ctx) { const u = uRack(p, ctx); return u ? u * U_RACK + (p.
 // ---------- equipos de red y seguridad (Ondi) ----------
 // Van un poco más grandes que en la realidad para que se vean en un predio, con su soporte según el montaje (columna o poste, pared, techo)
 // y una luz del color de su estado. En el piso, un aro chico marca dónde están (más grande si van en columna).
-function equipo(dibujo) { return (p, ctx) => { const g = new THREE.Group(), y = p.y ?? 3, est = (ctx.estado && ctx.estado(p)) || 'off', ec = COL.estado[est], mont = p.montaje || 'poste';
+// la tapa del mueble que un equipo tiene abajo. Lo que se guardó antes trae la altura redondeada a 10 cm, y adentro de un edificio el mueble está 7 cm más arriba: con equipos de tamaño real, un switch quedaba metido en la madera
+function sobreTapa(p, ctx) { const L = ctx && ctx.piezas ? ctx.piezas() : null; if (!L || !(+p.piso > 0) || (p.y ?? 0) - p.piso > 0.6) return p; let t = null; const nv = nivelDe(p);
+  for (const q of L) { if (q.t !== 'mueble' || nivelDe(q) !== nv) continue; const dx = (p.x || 0) - (q.x || 0), dz = (p.z || 0) - (q.z || 0); if (dx * dx + dz * dz > 9) continue; const b = muebleCaja(q.modelo); if (!b) continue;
+    const c = Math.cos(q.r || 0), s = Math.sin(q.r || 0), y = (+q.y || 0) + (+q.alto || b[1]) + alturaPiso(q, ctx), d = Math.abs(y - p.piso); if (d < 0.1 && (t == null || d < Math.abs(t - p.piso)) && Math.abs(dx * c - dz * s) < (+q.ancho || b[0]) / 2 && Math.abs(dx * s + dz * c) < (+q.fondo || b[2]) / 2) t = y; }
+  return t == null ? p : { ...p, piso: t, y: (p.y ?? 0) + t - p.piso }; }
+function equipo(dibujo) { return (p, ctx) => { p = sobreTapa(p, ctx); const g = new THREE.Group(), y = p.y ?? 3, est = (ctx.estado && ctx.estado(p)) || 'off', ec = COL.estado[est], mont = p.montaje || 'poste';
   const cuerpo = new THREE.Group(), vivo = est !== 'off'; cuerpo.position.y = y; g.add(cuerpo); const L = dibujo(cuerpo, p, ec, mont, ctx);
   // con modelos del taller (afuera.js), el dibujo devuelve la lista de lo que lleva: [[modelo, { b: color propio }, lugar], …]. Los iguales van juntos aunque tengan distinto estado: el color viaja con cada copia
   if (L) { for (const q of L) Object.assign(q[1] = q[1] || {}, { a: ec, luces: vivo }); AF.armar(cuerpo, L, [0.2, 0.2, 0.2], ctx); }
-  const b0 = +p.piso || 0; if (y - b0 > 0.6 && mont === 'poste') { const palo = cil(g, 0, b0, 0, 0.045, y - b0 + (L ? 0.2 : -0.05), mat('#9aa3ab', { metalness: 0.4, roughness: 0.5 }), CIL24); palo.castShadow = false; cil(g, 0, b0, 0, 0.11, 0.05, mat('#7d868e', { metalness: 0.4, roughness: 0.6 }), CIL24); }   // el poste sigue un poco más arriba que la abrazadera
-  const r = mont === 'poste' ? 0.62 : 0.34, aro = new THREE.Mesh(new THREE.RingGeometry(r * 0.72, r, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: ec, transparent: true, opacity: mont === 'poste' ? 0.85 : 0.6, depthWrite: false })); aro.position.y = b0 + 0.09; aro.renderOrder = 2; g.add(aro);
+  const b0 = +p.piso || 0; if (y - b0 > 0.6 && mont === 'poste') { const palo = cil(g, 0, b0, 0, 0.045, y - b0 + (L ? L.tope ?? 0.2 : -0.05), mat('#9aa3ab', { metalness: 0.4, roughness: 0.5 }), CIL24); palo.castShadow = false; cil(g, 0, b0, 0, 0.11, 0.05, mat('#7d868e', { metalness: 0.4, roughness: 0.6 }), CIL24); }   // el poste sigue un poco más arriba que la abrazadera
+  const r = L && L.aro || (mont === 'poste' ? 0.62 : 0.34), aro = new THREE.Mesh(new THREE.RingGeometry(r * 0.72, r, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: ec, transparent: true, opacity: mont === 'poste' ? 0.85 : 0.6, depthWrite: false })); aro.position.y = b0 + (L && L.aro ? 0.004 : 0.09); aro.renderOrder = 2; g.add(aro);
   // cambió el estado (se cayó, volvió): se pinta de otro color sin rearmar la pieza
   if (L) g.userData.ponEstado = e => { const c = COL.estado[e] || COL.estado.off, v = e !== 'off', k = g.userData.campoM; g.userData.estado = e; for (const q of L) { q[1].a = c; q[1].luces = v; } if (ctx.afuera) ctx.afuera.pintar(cuerpo, c, v); aro.material.color.set(c); aro.material.opacity = mont === 'poste' ? 0.85 : 0.6; if (k) pintaCampo(k, c, !v); ctx.dirty && ctx.dirty(); };
   g.userData.estado = est; g.userData.aro = aro; g.userData.cuerpo = cuerpo; return g; }; }
@@ -2050,11 +2056,7 @@ export const TIPOS = {
   switch: { n: 'Switch', g: 'Equipos', forma: 'punto', capa: 'equipos', ondi: 'switch', equipo: 'sw', etiqueta: p => p.nombre, def: { y: 1.5, clase: 'escritorio', bocas: 8 },
     campos: [...EQ_CAMPOS.slice(0, 1), { k: 'clase', n: 'Tipo de switch', t: 'sel', ops: SWITCHES }, { k: 'bocas', n: 'Bocas', t: 'num', min: 4, max: 52, paso: 1 }, ...EQ_CAMPOS.slice(1)],
     variantes: [{ n: 'Switch de escritorio (8 bocas)', o: { clase: 'escritorio', bocas: 8 } }, { n: 'Switch de rack 24 bocas', o: { clase: 'rack', bocas: 24, y: 1.2 } }, { n: 'Switch de rack 48 bocas', o: { clase: 'rack', bocas: 48, y: 1.2 } }, { n: 'Switch industrial (riel DIN)', o: { clase: 'din', bocas: 8, montaje: 'pared', y: 1.6 } }, { n: 'Switch PoE de exterior (caja)', o: { clase: 'exterior', bocas: 8, y: 3 } }],
-    armar: equipo((g, p, ec, mont) => { const c = p.clase || 'escritorio', n = Math.max(4, Math.min(52, +p.bocas || 8)), gris = mat('#9aa3ab', { roughness: 0.45, metalness: 0.4 });
-      if (c === 'din') { caja(g, -0.06, -0.12, -0.01, 0.06, 0.12, 0.13, gris); for (let i = 0; i < Math.min(n, 10); i++) caja(g, -0.045, -0.1 + i * 0.022, 0.13, -0.02, -0.088 + i * 0.022, 0.135, led(ec), false); return; }
-      if (c === 'exterior') { caja(g, -0.2, -0.24, -0.02, 0.2, 0.24, 0.16, mat('#d9dde0', { roughness: 0.6 })); caja(g, -0.16, -0.2, 0.16, 0.16, 0.2, 0.17, gris); for (let i = 0; i < 4; i++) malla(g, CIL, negro(), -0.12 + i * 0.08, -0.27, 0.07, 0.03, 0.06, 0.03); malla(g, BOLA, led(ec), 0.13, 0.17, 0.175, 0.025, 0.025, 0.025, false); return; }
-      const W = c === 'rack' ? 0.48 : 0.44, D = c === 'rack' ? 0.32 : 0.44, H = c === 'rack' ? 0.05 : 0.06; caja(g, -W / 2, -H / 2, -D / 2, W / 2, H / 2, D / 2, c === 'rack' ? gris : negro());
-      const fil = n > 24 ? 2 : 1, col = Math.ceil(n / fil), paso = (W - 0.08) / col; for (let f = 0; f < fil; f++) for (let i = 0; i < col; i++) caja(g, -W / 2 + 0.04 + i * paso, -H / 2 + 0.008 + f * H * 0.45, D / 2, -W / 2 + 0.04 + i * paso + paso * 0.7, -H / 2 + 0.008 + f * H * 0.45 + H * 0.35, D / 2 + 0.005, led(ec), false); }) },
+    armar: equipo((g, p, ec, mont) => RED.switchDe(p, mont)) },
   // rack: de piso con puerta de vidrio, de pared (más chico, colgado) o abierto (dos parantes). Lo de adentro se documenta aparte (bocas, patch cords, fibras).
   rack: { n: 'Rack', g: 'Equipos', forma: 'punto', capa: 'equipos', ondi: 'otro', equipo: 'sw', protegido: true, etiqueta: p => p.nombre, def: { y: 0, alto: 2, clase: 'piso' },
     campos: [...NODO_CAMPOS(), { k: 'clase', n: 'Tipo de rack', t: 'sel', ops: [['piso', 'De piso'], ['pared', 'De pared'], ['abierto', 'Abierto (parantes)']] }, { k: 'u', n: 'Tamaño (U)', t: 'num', min: 4, max: 48, paso: 1 }, { k: 'ancho', n: 'Ancho (m)', t: 'num', min: 0.4, max: 1, paso: 0.05 }, { k: 'fondo', n: 'Fondo (m)', t: 'num', min: 0.3, max: 1.2, paso: 0.05 }, { k: 'base', n: 'Altura del borde de abajo (m)', t: 'num', min: 0, max: 3, paso: 0.05 }, F.r, EQ_CAMPOS[7]],
@@ -2091,9 +2093,9 @@ export const TIPOS = {
       if (p.rieles !== false) for (const s of [-1, 1]) { const x = s * a * 0.26; caja(g, x - 0.02, 0, 0, x + 0.02, b + h + 0.06, 0.04, galv);
         for (let yy = 0.06; yy < b - 0.02; yy += 0.06) caja(g, x - 0.006, yy, 0.04, x + 0.006, yy + 0.03, 0.041, traba, false); } }) },
   nvr: { n: 'Grabador (NVR)', g: 'Equipos', forma: 'punto', capa: 'equipos', ondi: 'nvr', equipo: 'cam', etiqueta: p => p.nombre, def: { y: 1 }, campos: EQ_CAMPOS,
-    armar: equipo((g, p, ec) => { caja(g, -0.22, -0.05, -0.18, 0.22, 0.05, 0.18, negro()); caja(g, 0.12, -0.02, 0.18, 0.18, 0.02, 0.185, led(ec), false); }) },
+    armar: equipo((g, p, ec, mont) => RED.nvrDe(p, mont)) },
   router: { n: 'Router o firewall', g: 'Equipos', forma: 'punto', capa: 'equipos', ondi: 'router', equipo: 'gw', etiqueta: p => p.nombre, def: { y: 1.2 }, campos: EQ_CAMPOS,
-    armar: equipo((g, p, ec) => { caja(g, -0.2, -0.04, -0.14, 0.2, 0.04, 0.14, blanco()); caja(g, -0.16, 0.04, 0.12, 0.16, 0.05, 0.14, led(ec), false); }) },
+    armar: equipo((g, p, ec, mont) => RED.routerDe(p, mont)) },
   // la entrada de internet del cliente: el equipo que pone el proveedor (Antel, Tigo, Claro, Dedicado…). Es lo primero que se mira cuando «no hay internet»
   proveedor: { n: 'Equipo del proveedor de internet', g: 'Equipos', forma: 'punto', capa: 'equipos', ondi: 'router', equipo: 'gw', etiqueta: p => p.nombre, def: { y: 1.2, proveedor: 'antel', tipo: 'ont', montaje: 'pared' },
     variantes: [{ n: 'Router de fibra de Antel (ZTE F6600 / F680)', o: { proveedor: 'antel', tipo: 'ont', modelo: 'ZTE F6600' } }, { n: 'Wi-Fi Max de Antel (repetidor)', o: { proveedor: 'antel', tipo: 'mesh', modelo: 'Wi-Fi Max ZTE', y: 1.6 } },
@@ -2101,17 +2103,13 @@ export const TIPOS = {
     campos: [F.nombre, { k: 'proveedor', n: 'Proveedor', t: 'sel', ops: [['antel', 'Antel'], ['tigo', 'Tigo (antes Movistar)'], ['claro', 'Claro'], ['dedicado', 'Dedicado'], ['starlink', 'Starlink'], ['otro', 'Otro']] },
       { k: 'tipo', n: 'Equipo', t: 'sel', ops: [['ont', 'Router de fibra (ONT)'], ['mesh', 'Repetidor Wi-Fi del proveedor'], ['lte', 'Router 4G / 5G'], ['radio', 'Antena de radio'], ['sat', 'Antena satelital']] },
       { k: 'modelo', n: 'Modelo', t: 'txt' }, { k: 'servicio', n: 'Número de servicio o de cliente', t: 'txt' }, { k: 'ippub', n: 'IP pública (si tiene fija)', t: 'txt' }, ...EQ_CAMPOS.slice(3)],
-    armar: equipo((g, p, ec) => { const b = blanco(), os = oscuro(), ng = mat('#3b4248', { roughness: 0.6 });
-      if (p.tipo === 'radio') { caja(g, -0.16, -0.2, -0.05, 0.16, 0.2, 0.05, b); caja(g, -0.05, -0.05, -0.12, 0.05, 0.05, -0.05, ng); caja(g, -0.1, 0.12, 0.05, 0.1, 0.13, 0.055, led(ec), false); return; }   // panel direccional en el poste
-      if (p.tipo === 'sat') { const d = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.24, 0.04, 28), b); d.rotation.x = -0.9; g.add(sombra(d)); caja(g, -0.03, -0.25, -0.03, 0.03, 0, 0.03, ng); return; }
-      if (p.tipo === 'mesh' || p.tipo === 'lte') { caja(g, -0.06, -0.11, -0.06, 0.06, 0.11, 0.06, b); caja(g, -0.035, 0.07, 0.06, 0.035, 0.08, 0.065, led(ec), false); return; }   // torre chica parada
-      caja(g, -0.13, -0.11, -0.04, 0.13, 0.11, 0.04, b); caja(g, -0.1, 0.06, 0.04, 0.1, 0.065, 0.045, led(ec), false); for (const x of [-0.09, 0.09]) caja(g, x - 0.012, 0.11, -0.012, x + 0.012, 0.27, 0.012, ng); }) },   // ONT de fibra con sus dos antenas
+    armar: equipo((g, p, ec, mont) => RED.proveedorDe(p, mont)) },
   sensor: { n: 'Sensor', g: 'Equipos', forma: 'punto', capa: 'equipos', ondi: 'sensor_mov', equipo: 'sen', etiqueta: p => p.nombre, def: { y: 2.2, clase: 'mov', montaje: 'pared' },
     campos: [...EQ_CAMPOS.slice(0, 1), { k: 'clase', n: 'Tipo', t: 'sel', ops: SENSORES }, ...EQ_CAMPOS.slice(1)],
     variantes: [{ n: 'Sensor de movimiento', o: { clase: 'mov' } }, { n: 'Sensor de humo', o: { clase: 'humo', montaje: 'techo', y: 3 } }, { n: 'Temperatura y humedad', o: { clase: 'temp', y: 1.6 } }, { n: 'Control de acceso', o: { clase: 'acceso', y: 1.2 } }, { n: 'Sirena', o: { clase: 'sirena', y: 2.6 } }],
     armar: equipo(sensorDib) },
   ups: { n: 'UPS', g: 'Equipos', forma: 'punto', capa: 'equipos', ondi: 'ups', equipo: 'otro', etiqueta: p => p.nombre, def: { y: 0 }, campos: EQ_CAMPOS,
-    armar: equipo((g, p, ec) => { caja(g, -0.12, 0, -0.22, 0.12, 0.42, 0.22, negro()); caja(g, -0.04, 0.32, 0.22, 0.04, 0.36, 0.225, led(ec), false); }) },
+    armar: equipo(() => RED.upsDe()) },
   fibra: { n: 'Tendido de fibra o cable', g: 'Equipos', forma: 'linea', capa: 'equipos', def: { y: 0, color: '#ff8a00', hilos: 12 },
     campos: [F.nombre, { k: 'tipo', n: 'Tipo', t: 'sel', ops: [['', 'Fibra óptica'], ['utp', 'Cable UTP (cobre)']] }, { k: 'hilos', n: 'Hilos o cables', t: 'num', min: 1, max: 288, paso: 1 }, { k: 'y', n: 'Altura (0 = subterráneo)', t: 'num', min: 0, max: 30, paso: 0.5 }, F.color('Color'), { k: 'notas', n: 'Notas', t: 'area' }],
     armar(p, ctx) { if (p.pts && p.pts.some(q => q.length > 2)) return tendido3d(p);   /* con altura en cada punto: baja por la pared, corre por el piso, sube por la mesa */

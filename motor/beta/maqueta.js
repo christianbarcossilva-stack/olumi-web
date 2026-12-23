@@ -1030,7 +1030,7 @@ export async function abrirMaqueta(o) {
       else if (hit && hit.point.y > 0.4) { const n = hit.face.normal.clone().transformDirection(hit.object.matrixWorld), y = Math.round(hit.point.y * 10) / 10;
         if (Math.abs(n.y) < 0.5) s = { k: 'pared', x: hit.point.x + n.x * 0.02, z: hit.point.z + n.z * 0.02, y, r: Math.atan2(n.x, n.z), montaje: 'pared' };
         else if (n.y < 0) s = { k: 'techo', x: hit.point.x, z: hit.point.z, y, montaje: 'techo' };
-        else s = { k: 'sobre', x: hit.point.x, z: hit.point.z, piso: y, y: y + ((T.def.y ?? 0) > 2 ? 1.2 : 0.02) }; }
+        else { const m = Math.round(hit.point.y * 1000) / 1000; s = { k: 'sobre', x: hit.point.x, z: hit.point.z, piso: m, y: Math.round((m + ((T.def.y ?? 0) > 2 ? 1.2 : 0.02)) * 1000) / 1000 }; } }   // posado justo arriba del mueble, sin redondear
       if (!s) { const col = E.piezas.find(q => COLUMNAS.has(q.t) && Math.hypot((q.x || 0) - p.x, (q.z || 0) - p.z) < 4.5); if (col) { let nx = p.x - (col.x || 0), nz = p.z - (col.z || 0); const l = Math.hypot(nx, nz); if (l < 0.05) { nx = 0; nz = 1; } else { nx /= l; nz /= l; } s = { k: 'col', x: (col.x || 0) + nx * 0.3, z: (col.z || 0) + nz * 0.3, r: Math.atan2(nx, nz), montaje: 'pared', y: C.tpl.y ?? Math.max(3, (col.alto || { ...TIPOS[col.t].def }.alto || 10) - (P.t === 'camara' ? 4 : 6)) }; } } }
     if (!s && (P.t === 'mueble' || CON.ARRIMA.has(P.t))) s = contraPared(P, p.x, p.z, e.altKey); const det = !s && T.suelta && pegarMuro(P, e, p, true); if (det) { s = det; for (const k of ['ancho', 'alto']) if (s[k]) P[k] = s[k]; }
     if (s && !det && nivelDe(P)) { const off = nivelDe(P) * ALTO_PLANTA; if (s.y != null) s.y = Math.round((s.y - off) * 10) / 10; if (s.piso != null) s.piso = Math.round((s.piso - off) * 100) / 100; }
