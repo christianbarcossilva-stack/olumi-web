@@ -6,7 +6,7 @@
 // La maqueta es la del motor común (#maqframe): acá se la maneja por su API y la red viva se dibuja en su escena (red3d.js). Los datos salen de la app (window.__ondiApp).
 // «El hilo»: la línea de tiempo es una fibra; donde algo se cayó, el hilo se cae. El mismo hilo cuenta los 30 días de cada cliente en el Panel.
 import { IC } from '../../motor/beta/iconos.js?v=14';
-import { redViva } from './red3d.js?v=3';
+import { redViva } from './red3d.js?v=4';
 
 const A = () => window.__ondiApp || {}, S = () => A().S || {}, D = document.documentElement, $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)];
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])), N = v => String(v || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();

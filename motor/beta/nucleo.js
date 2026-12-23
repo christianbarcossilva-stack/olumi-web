@@ -2,8 +2,8 @@
 // La escena no vive acá: son piezas en datos (piezas.js) que se editan con maqueta.js y construir.js.
 import * as THREE from 'three';
 import { LUZ, Sol, PUNTO } from './sombreado.js?v=14';
-import { crearImagen } from './imagen.js?v=4';
-import { programas } from './programas.js?v=6';
+import { crearImagen } from './imagen.js?v=5';
+import { programas } from './programas.js?v=7';
 import { lejania } from './lejania.js?v=3';
 import { ruido } from './ruido.js?v=1';
 export { THREE };
