@@ -23,10 +23,10 @@
 import { THREE, crearMotor } from './nucleo.js?v=64';
 import { guias } from './guias.js?v=35';
 import { tendido, tocaRed } from './instalaciones.js?v=43';
-import { ordenar } from './ordenar.js?v=76';
+import { ordenar } from './ordenar.js?v=77';
 import { soplar } from './vegetacion.js?v=39';
-import { partes, seDesarma } from './desarmar.js?v=97';
-import { TIPOS, armarPieza, agujereado, fijaAgujeros, tapaPasto, revPiso, centro, altoDe, matSuelo, andenesDe, nivelesDe, rampasDe, ABERTURAS, areaSig, ACCESOS, ACC, CERRADURAS, claseAcceso, colorAcceso, AMB, cotaEn, cajones, ALTO_PLANTA, altoPlanta, nivelDe, NOM_PLANTA, CON_TECHO, postesDe, uRack, U_RACK, muebleCaja, MUEBLE_PARED, cieloEn, alturaPiso, colgadoDe, acabados } from './piezas.js?v=228';
+import { partes, seDesarma } from './desarmar.js?v=98';
+import { TIPOS, armarPieza, agujereado, fijaAgujeros, tapaPasto, revPiso, centro, altoDe, matSuelo, andenesDe, nivelesDe, rampasDe, ABERTURAS, areaSig, ACCESOS, ACC, CERRADURAS, claseAcceso, colorAcceso, AMB, cotaEn, cajones, ALTO_PLANTA, altoPlanta, nivelDe, NOM_PLANTA, CON_TECHO, postesDe, uRack, U_RACK, muebleCaja, MUEBLE_PARED, cieloEn, alturaPiso, colgadoDe, acabados } from './piezas.js?v=229';
 import { crearTandas, ACABADOS, acabado, acabadoActual, zonasDe } from './muebles3d.js?v=41';
 import { crearAfuera, alaHora, suelto } from './afuera.js?v=44';
 import { crearLotes } from './lotes.js?v=8';
@@ -34,25 +34,25 @@ import { agua, correr as correrAgua } from './agua.js?v=12';
 import { amueblarRecinto, tipoDeAmbiente, TIPOS_AMBIENTE, ESTILOS_AMBIENTE } from './ambientes.js?v=9';
 import { ve, dominio, DOMINIOS } from '../plano.js?v=3';
 import { svg } from './iconos.js?v=14';
-import { inventario } from './inventario.js?v=90';
+import { inventario } from './inventario.js?v=91';
 import { muestras, cortos } from './muestras.js?v=3';
 import { ayudas, tiras } from './ayudas.js?v=3';
 import { numeros } from './numeros.js?v=1';
 import { inspector } from './inspector.js?v=23';
 import { LUZ, DONDE } from './sombreado.js?v=14';
-import { construir } from './construir.js?v=197';
+import { construir } from './construir.js?v=198';
 import { juego } from './juego.js?v=63';
 import { recorrer } from './recorrer.js?v=75';
-import { transito } from './transito.js?v=190';
+import { transito } from './transito.js?v=191';
 import { realzar, sombraAuto, hazFaros, ponerLuces, reflejo } from './vehiculos.js?v=36';
 import { extras } from './extras.js?v=10';
 import { limpia } from './limpia.js?v=37';
-import { luz } from './luz.js?v=91';
+import { luz } from './luz.js?v=92';
 import { vision, distingue } from './vision.js?v=42';
 import { foto as fotografo } from './foto.js?v=2';
-import { manijas as estirar } from './manijas.js?v=92';
-import { vistas } from './vistas.js?v=77';
-import { lamina } from './lamina.js?v=77';
+import { manijas as estirar } from './manijas.js?v=93';
+import { vistas } from './vistas.js?v=78';
+import { lamina } from './lamina.js?v=78';
 
 const $ = (s, r = document) => r.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const CAPAS = [['plano', 'Plano del lugar', 'plano'], ['base', 'Construcciones y caminos', 'edificio'], ['acceso', 'Puertas con control', 'acceso'], ['logistica', 'Contenedores y vehículos', 'contenedor'], ['vegetacion', 'Árboles', 'arbol'], ['camaras', 'Cámaras', 'camara'], ['campos', 'Lo que ve cada cámara', 'campos'], ['wifi', 'Wi-Fi', 'wifi'], ['racks', 'Racks y gabinetes', 'rack'], ['fibra', 'Fibra y cables', 'fibra'], ['equipos', 'Sensores y otros equipos', 'sensor'], ['etiquetas', 'Nombres', 'etiqueta'], ['transito', 'Camiones en movimiento (de ejemplo)', 'camion']];
@@ -408,7 +408,8 @@ export async function abrirMaqueta(o) {
   const PEDT = [['problema', 'Algo no anda'], ['cambio', 'Hay que cambiar o mover algo'], ['agregar', 'Agregar algo'], ['otro', 'Otra cosa']];   // los tipos de pedido de Ondi
   const UI = { abierta: false, ped: null }; try { UI.abierta = localStorage.getItem('motor.ficha') === '1'; } catch (e) {}
   // la caja de lo elegido no cuenta el campo de visión ni el aro del piso (si no, una cámara queda adentro de una caja enorme)
-  const cajaDe = (g, b) => { b.makeEmpty(); g.updateMatrixWorld(true); g.traverse(m => { if (m.isMesh && m.visible && !m.userData.campo && !m.userData.noPica && m !== g.userData.aro) b.expandByObject(m); }); return b; };
+  const cajaDe = (g, b) => { b.makeEmpty(); g.updateMatrixWorld(true); g.traverse(m => { if (m.isMesh && m.visible && !m.userData.campo && !m.userData.noPica && m !== g.userData.aro) b.expandByObject(m); }); const q = g.userData.pieza; if (q && !q.pts && b.isEmpty()) { const { x, y, z } = g.position, h = y + (+q.y || 0); b.min.set(x - 0.2, h - 0.2, z - 0.2); b.max.set(x + 0.2, h + 0.2, z + 0.2); }   /* su forma todavía viene (letras, un modelo): un cubito donde va a quedar, así las manijas no se van al infinito */
+    return b; };
   // la caja de una pieza girada se mide en el marco de la pieza y se dibuja girada con ella (si no, a un bloque en diagonal le queda una caja enorme que cruza a los vecinos)
   const _bl = new THREE.Box3(), _bm = new THREE.Box3(), _mi = new THREE.Matrix4(), _mr = new THREE.Matrix4(), _vc = new THREE.Vector3(), _vs = new THREE.Vector3();
   const cajaGirada = (g, H, margen) => { const r = g.rotation.y; let ok = !!r && !g.rotation.x && !g.rotation.z; H.rotation.set(0, 0, 0);
@@ -519,7 +520,9 @@ export async function abrirMaqueta(o) {
   $('#minfo').addEventListener('input', e => { if (e.target.id === 'f_ptxt') UI.pedTxt = e.target.value; if (e.target.id === 'f_ptipo') UI.pedTp = e.target.value; });   // el borrador del pedido
   // Enter deja el dato puesto y el teclado vuelve a la maqueta (si no, la próxima tecla de una herramienta se escribía en el nombre)
   $('#minfo').addEventListener('keydown', e => { if (e.key !== 'Enter' || e.isComposing || e.target.tagName !== 'INPUT' || e.target.closest('form')) return; e.preventDefault(); e.target.blur(); canvas.focus({ preventScroll: true }); });
-  $('#minfo').addEventListener('input', e => { if (CON.entrada(e.target)) return; const el = e.target.closest('[data-k]'); if (!el || !SEL || SEL.candado) return; let v = el.type === 'checkbox' ? el.checked : el.type === 'number' ? (el.value === '' ? null : +el.value) : el.value; if (el.dataset.ang) v = (+el.value || 0) * Math.PI / 180;
+  // lo que se escribe vale entre el mínimo y el máximo del campo (un 0 en «Cada (m)» de los árboles colgaba la página); al salir del campo se ve el número que quedó
+  const entre = el => Math.max(el.min === '' ? -Infinity : +el.min, Math.min(el.max === '' ? Infinity : +el.max, +el.value)); $('#minfo').addEventListener('change', e => { const el = e.target; if (el.type === 'number' && el.dataset.k && el.value !== '') el.value = entre(el); });
+  $('#minfo').addEventListener('input', e => { if (CON.entrada(e.target)) return; const el = e.target.closest('[data-k]'); if (!el || !SEL || SEL.candado) return; let v = el.type === 'checkbox' ? el.checked : el.type === 'number' ? (el.value === '' ? null : entre(el)) : el.value; if (el.dataset.ang) v = (+el.value || 0) * Math.PI / 180;
     if (el.dataset.k === 'uid') { const d = EQ.porUid.get(v); if (d) Object.assign(SEL, { nombre: d.nombre, modelo: d.modelo || SEL.modelo, ip: d.ip || SEL.ip, mac: d.mac || SEL.mac }); }
     if (el.dataset.k === 'puerta') { const d = PU.porId.get(v); if (d) SEL.nombre = d.nombre; }
     if (el.dataset.k === 'esclusa') { for (const x of E.piezas) if (x.t === 'acceso' && x !== SEL && (x.esclusa === SEL.id || (v && x.id === v) || (v && x.esclusa === v))) { if (x.id === v) x.esclusa = SEL.id; else delete x.esclusa; rehacer(x); } }
@@ -1004,7 +1007,7 @@ export async function abrirMaqueta(o) {
       L = [[0, a], [0, a * 2], [ext, a], [-ext, a], [ext, 0], [-ext, 0], [ext + r * 3, 0], [-ext - r * 3, 0]].map(([o, y]) => new THREE.Vector3(x + c * o, B.max.y + y, z - sn * o)), ve = v => { const P = bordes(v, r); return P.length && P.every(([X, Y]) => document.elementFromPoint(X, Y) === canvas); };
     h.position.copy(L.find(v => ve(v) && !tapa(g, v, r)) || L.find(v => !tapa(g, v, r)) || L[0]); h.userData.raya.geometry.setFromPoints([new THREE.Vector3(x, B.max.y, z), h.position]); }
   // al mover la cámara la de altura se acomoda en cada cuadro; cuando la vista queda quieta se rehacen todas (la de girar se aleja si de cerca quedó encima de la pieza). Al entrar o salir de la planta 2D, también
-  let vistaAlt = '', p2ya = false, quieta = 0; motor.cada.push((dt, t) => { if (p2ya !== P2.on) { p2ya = P2.on; puntos(); } const m = manijas.children.find(q => q.isMesh); if (!m) return false; const s = tamMan(); let cambia = false; if (Math.abs(m.scale.x / m.userData.k - s) > s * 0.1) { manijas.children.forEach(q => q.isMesh && q.scale.setScalar(s * q.userData.k)); cambia = true; }
+  let vistaAlt = '', p2ya = false, quieta = 0, venia = false; motor.cada.push((dt, t) => { if (p2ya !== P2.on) { p2ya = P2.on; puntos(); } const gs = SEL && objs.get(SEL.id), viene = !!gs && gs.userData.viene > 0; if (venia && !viene) marcar(); venia = viene;   /* llegó la forma de lo elegido */ const m = manijas.children.find(q => q.isMesh); if (!m) return false; const s = tamMan(); let cambia = false; if (Math.abs(m.scale.x / m.userData.k - s) > s * 0.1) { manijas.children.forEach(q => q.isMesh && q.scale.setScalar(s * q.userData.k)); cambia = true; }
     if (ED.drag) return cambia; const v = [...motor.cam.matrixWorld.elements, ...motor.cam.projectionMatrix.elements].join();   /* con la cámara ya ubicada (la del último cuadro) */
     if (v !== vistaAlt) { vistaAlt = v; quieta = t; const h = manijas.children.find(q => q.userData.altura); if (h) { ladoAlt(h); cambia = true; } } else if (quieta && t - quieta > 250) { quieta = 0; puntos(); cambia = true; } return cambia; });
 

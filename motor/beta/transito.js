@@ -4,7 +4,7 @@
 // Los dibuja afuera.js junto con los quietos: todos los iguales en un solo dibujo, con más o menos detalle según lo lejos que estén.
 // Cada camión sabe su recorrido entero antes de arrancar (rodada.js), y avanza solo por el lugar que tiene reservado: por eso dos nunca se atraviesan. En un cruce y al maniobrar reserva todo junto, hasta quedar del otro lado.
 import { THREE } from './nucleo.js?v=64';
-import { andenesDe } from './piezas.js?v=228';
+import { andenesDe } from './piezas.js?v=229';
 import { PASO, PERNO, DIRECCION, EJES, TROMPA, COLA, R, camino as doblado, parejo, adelante, atras, derecho, ojo, circulos } from './rodada.js?v=2';
 import { caminante, PINTA } from './gente.js?v=5';
 import { eje } from './trazo.js?v=1';
@@ -92,7 +92,9 @@ export function transito(M) { const { motor, mundo } = M, oscuro = () => documen
       if (i < rev) { const a = poses[Math.max(0, i - 2)], b = poses[Math.min(rev - 1, i + 2)], g = Math.abs(b[3] - a[3]) / (4 * PASO); if (g > 0.004) v = Math.max(1.8, Math.min(v, Math.sqrt(CURVA / g))); } V[i] = v; }
     V[n - 1] = ruta && ruta.fin ? V[n - 1] : 0.35; if (rev < n) V[rev - 1] = 0.3; for (let i = n - 2; i >= 0; i--) V[i] = Math.min(V[i], Math.sqrt(V[i + 1] * V[i + 1] + 2 * FRENA * PASO));
     for (const z of Z) if (z.solo) z[1] += metros(18); for (const c of [...T.cruces, ...(anchas || [])]) { let a = -1, b = -1; const adentro = k => { const x = PT[k] - c.x, z = PT[k + 1] - c.z; return x * x + z * z < c.r * c.r; }; for (let i = 0; i < n; i++) { if (a < 0 && adentro(i * 4)) a = i; if (a >= 0 && adentro(i * 4 + 2)) b = i; } if (a >= 0) Z.push([a, Math.max(a, b)]); }
-    Z.sort((a, b) => a[0] - b[0]); const J = []; for (const z of Z) { const u = J[J.length - 1], b = Math.min(n - 1, z[1]); if (u && z[0] <= u[1] + metros(4)) u[1] = Math.max(u[1], b); else J.push([Math.max(0, z[0]), b]); }
+    // saliendo de una curva la cola todavía va cruzada y pasa por la mano de enfrente: el tramo termina cuando el semi quedó derecho. Si no, el que salía y el que esperaba del otro lado se trababan entre ellos
+    const u1 = Math.min(rev, n) - 1, derecho = i => { let b = Math.min(n - 1, i); for (const m = b + metros(45); b < u1 && b < m && Math.abs(ang(poses[b][2], poses[b][3])) > 0.045;) b++; return b; };
+    Z.sort((a, b) => a[0] - b[0]); const J = []; for (const z of Z) { const u = J[J.length - 1], b = derecho(z[1]); if (u && z[0] <= u[1] + metros(4)) u[1] = Math.max(u[1], b); else J.push([Math.max(0, z[0]), b]); }
     return { poses, n, rev, V, C, Z: J }; }
   // llegar: por su carril, pasa el andén, para y entra marcha atrás. En un puesto de carga se arrima de frente
   function planEntrar(a, ruta, corta) { const L = carril(ruta); if (L.length < 2) return null; if (corta) recorta(L, corta); const u = L.length - 1, d = rumboDe(L[u - 1], L[u]), n = [a.nx, a.nz], A = [a.x, a.z], sale = Q => { const q = parejo(Q), h = Math.atan2(-(q[1][1] - q[0][1]), q[1][0] - q[0][0]), p0 = [q[0][0] - DIRECCION * Math.cos(h), q[0][1] + DIRECCION * Math.sin(h), h, h]; return adelante(q, p0); };

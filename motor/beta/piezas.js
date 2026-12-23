@@ -105,7 +105,7 @@ function conOrillas(p, E) { const P = [], orilla = [], h = p.ancho / 2 + 0.15, h
     for (let j = 0; j <= n; j++) { const t = l * j / n, [x, z] = en(t), o = [hay(x - dz * h, z + dx * h), hay(x + dz * h, z - dx * h)]; if (!ant) pon(a, o); else if (o[0] !== ant[0] || o[1] !== ant[1]) { if (j > 1) pon(en(l * (j - 1) / n), ant); if (j && j < n) pon([x, z], o); } if (j === n) pon(b, o); ant = o; } }
   return { P, orilla }; }
 // puntos cada `paso` metros sobre una línea
-export function aLoLargo(pts, paso, cerrada) { const P = cerrada ? [...pts, pts[0]] : pts, out = []; let resto = 0;
+export function aLoLargo(pts, paso, cerrada) { const P = cerrada ? [...pts, pts[0]] : pts, out = []; let resto = 0; if (!(paso > 0.02)) return out;
   for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]), dir = Math.atan2(b[0] - a[0], b[1] - a[1]); let s = resto;
     for (; s <= L; s += paso) out.push([a[0] + (b[0] - a[0]) * s / L, a[1] + (b[1] - a[1]) * s / L, dir]); resto = s - L; }
   return out; }
@@ -244,7 +244,7 @@ function texMuro(k) { if (TEX_MURO[k]) return TEX_MURO[k]; const D = MUROS[k], N
 export let ALTO_PLANTA = 2.8;   // de piso a piso; cada maqueta puede tener la suya (escena.altoPlanta)
 export function altoPlanta(h) { ALTO_PLANTA = +h >= 2.2 && +h <= 8 ? +h : 2.8; return ALTO_PLANTA; }
 // el dibujo de una escalera de interior: tramos (a lo largo de x o z, con su sentido) y descansos, centrado en el punto de la pieza
-export function escaleraPlan(p) { const w = +p.ancho || 1.0, H = +p.alto || ALTO_PLANTA, hue = +p.huella || 0.27, n = Math.max(3, Math.round(H / 0.175)), s = H / n, tr = [], ds = [], forma = p.forma || 'u3';
+export function escaleraPlan(p) { const w = +p.ancho || 1.0, H = +p.alto || ALTO_PLANTA, hue = +p.huella || 0.27, forma = p.forma || 'u3', n = Math.max({ u3: 6, u: 4, l: 4 }[forma] || 3, Math.round(H / 0.175)), s = H / n, tr = [], ds = [];   /* al menos dos escalones por tramo: uno sin escalones rompía la baranda */
   const tramo = (ax, d, a0, c0, c1, k, y0) => { tr.push({ ax, d, a0, c0, c1, k, y0, s, hue }); return a0 + d * k * hue; };
   if (forma === 'u3') { const c = Math.max(0.2, +p.centro || 1.7), nB = n >= 12 ? 4 : 2, nA = Math.floor((n - nB) / 2), nC = n - nA - nB, W = 2 * w + c, D = w + Math.max(nA, nC) * hue, xb = nB * hue / 2;
     tramo('z', -1, D / 2, W / 2 - w, W / 2, nA, 0); ds.push({ x0: xb, x1: W / 2, z0: -D / 2, z1: -D / 2 + w, y: nA * s });
@@ -2057,7 +2057,7 @@ function llevaAgujeros(q) { const A = AGU.get(q), B = q.pts, n = B.length; if (A
     // cuatro maneras de calzar el contorno de antes con el de ahora: derecho o dado vuelta, y con los puntos en el mismo orden o al revés (al espejar se invierten)
     for (const [rev, esp] of [[0, 1], [1, -1], [0, -1], [1, 1]]) { const C = i => B[rev ? n - 1 - i : i], c = C(l), d = C((l + 1) % n), vx = (d[0] - c[0]) / L, vz = (d[1] - c[1]) / L, f = p => { const s = (p[0] - a[0]) * ux + (p[1] - a[1]) * uz, t = esp * ((p[1] - a[1]) * ux - (p[0] - a[0]) * uz); return [Math.round((c[0] + s * vx - t * vz) * 1000) / 1000, Math.round((c[1] + s * vz + t * vx) * 1000) / 1000]; };
       if (A.every((p, i) => { const w = f(p), z = C(i); return Math.hypot(w[0] - z[0], w[1] - z[1]) < 0.03; })) { q.huecos = q.huecos.map(h => h.map(f)); break; } } } fijaAgujeros(q); }
-export function armarPieza(p, ctx = {}) { const T = TIPOS[p.t]; if (!T) return null; if (agujereado(p)) llevaAgujeros(p); if (p.pts || p.ancho || (T.def || {}).ancho || (T.def || {}).radio) REV_PISO++; const q = { ...T.def, ...p, ...p._pinta };
+export function armarPieza(p, ctx = {}) { const T = TIPOS[p.t]; if (!T) return null; if (agujereado(p)) llevaAgujeros(p); if (p.pts || p.ancho || (T.def || {}).ancho || (T.def || {}).radio) REV_PISO++; const q = { ...T.def, ...p, ...p._pinta }; for (const c of T.campos || []) if (c.min > 0 && q[c.k] != null && !(q[c.k] > 0) && (T.def || {})[c.k] > 0) q[c.k] = T.def[c.k];   /* un 0 guardado donde no puede ir no cuelga ni rompe la maqueta */
   const g = T.armar(q, ctx) || new THREE.Group(); if (!g.userData.sinAplanar) aplanar(g); if (T.forma === 'punto') { const E = q.t !== 'playa' && q.t !== 'relieve' && entorno(ctx); g.position.set(q.x || 0, E && E.playas.length ? E.cota(q.x || 0, q.z || 0) : 0, q.z || 0); g.rotation.y = q.t === 'relieve' ? 0 : q.r || 0; if (q.t === 'relieve') entorno(ctx); } else if (q.t === 'loma' || q.t === 'playa') entorno(ctx);   // el terreno que sube también se pisa, aunque no haya otra pieza que lo calcule
   const nv = nivelDe(q); if (nv) g.position.y += nv * ALTO_PLANTA;   // los equipos guardan su altura desde el piso de su planta
   if (q.t === 'mueble') { const y = alturaPiso(q, ctx); g.userData.piso = y; g.position.y += y; } else if (!nv && T.forma === 'punto' && sobrePiso(q, ctx)) g.position.y += PISO_EDI;   // un rack de piso o un mueble adentro de un edificio se apoya en su piso (0,07 m), no en el terreno
