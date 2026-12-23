@@ -2,10 +2,10 @@
 // El casco es una superficie de verdad: proa lanzada que se abre hacia arriba, popa de espejo que se recoge abajo, arrufo y amurada adelante. Sobre la cubierta, lo de cada tipo.
 // Cada buque son dos mallas con el material de lo construido (naves.js): el cuerpo y lo fino (barandas, marcas, escaleras), que solo se dibuja de cerca. Los contenedores van por afuera.js.
 import { THREE } from './nucleo.js?v=52';
-import { armar } from './afuera.js?v=29';
-import { Obrador } from './naves.js?v=16';
+import { armar } from './afuera.js?v=30';
+import { Obrador } from './naves.js?v=17';
 import { navieraAlAzar, H_CONT } from './contenedor.js?v=30';
-import { monta, viga, mas, baranda, REJA, CAB, NEGRO, GOMA, VID, LED, ROJO } from './gruas.js?v=6';
+import { monta, viga, mas, baranda, REJA, CAB, NEGRO, GOMA, VID, LED, ROJO } from './gruas.js?v=7';
 
 const cl = (v, a, b) => Math.min(b, Math.max(a, v)), suave = t => { t = cl(t, 0, 1); return t * t * (3 - 2 * t); }, mix = (a, b, t) => a + (b - a) * t, tono = (h, con, t) => '#' + new THREE.Color(h).lerp(new THREE.Color(con), t).getHexString(), _c = new THREE.Color();
 const BL = ['#eef0ee', 0.45, 0.04], BLB = ['#e4e6e4', 0.5, 0.05], NARANJA = ['#e2661c', 0.42, 0], MADERA = ['#8f7350', 0.85, 0, 'madera'];
