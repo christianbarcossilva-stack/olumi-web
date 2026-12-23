@@ -7,22 +7,22 @@ import { chapa as chapaReal, METROS_CHAPA as MCH, sombraDeApoyo } from './materi
 import { chapa, frente, matTex } from './texturas.js?v=21';
 import { matsCuerpo, marco as marcoCont, tanque as tanqueGeo, navieraDe, navieraAlAzar, H_CONT } from './contenedor.js?v=25';
 import { gabineteDoc, rackDoc } from './interior.js?v=19';
-import { ABERTURAS_OBRA, dibujarAbertura, compactar as compactarG, dintel, hondoNicho } from './aberturas.js?v=25';
-import { tiposDetalle } from './detalles.js?v=24';
+import { ABERTURAS_OBRA, dibujarAbertura, compactar as compactarG, dintel, hondoNicho } from './aberturas.js?v=26';
+import { tiposDetalle } from './detalles.js?v=25';
 import * as VEH from './vehiculos.js?v=20';
 import { plantar } from './vegetacion.js?v=21';
 import * as TE from './techos.js?v=20';
 import * as PX from './paredes.js?v=4';
-import { tiposEstructura, baranda, ESTILOS_BAR } from './estructura.js?v=18';
-import { tiposInstalaciones } from './instalaciones.js?v=18';
-import { tiposAscensor, contornoAsc, medidasAsc } from './ascensor.js?v=18';
+import { tiposEstructura, baranda, ESTILOS_BAR } from './estructura.js?v=19';
+import { tiposInstalaciones } from './instalaciones.js?v=19';
+import { tiposAscensor, contornoAsc, medidasAsc } from './ascensor.js?v=19';
 import { MATERIALES, muestra as muestraObra } from './obra.js?v=8';
-import * as M3 from './muebles3d.js?v=23';
-import * as AF from './afuera.js?v=12';
+import * as M3 from './muebles3d.js?v=24';
+import * as AF from './afuera.js?v=13';
 import * as CE from './cerco.js?v=9';
 import { suelo3d, ribete } from './suelos.js?v=19';
 import { manchaCampo } from './vision.js?v=24';
-import { LETRAS } from './letras.js?v=20';
+import { LETRAS } from './letras.js?v=21';
 
 // ---------- materiales y formas compartidas ----------
 const MATS = new Map();

@@ -10,13 +10,13 @@
 //                 que se mueve con todo lo que tiene adentro (Alt lo mueve solo) y gira con R , y .
 // Imán: las puntas se pegan a esquinas y paredes que ya existen y, si no, a la grilla de 25 cm (Alt: libre).
 import { THREE } from './nucleo.js?v=48';
-import { camposAbertura } from './aberturas.js?v=25';
-import { ABERTURAS, PAREDES, areaSig, centro, cotaEn, nivelDe, arcoDe, curvaDe, escaleraPlan } from './piezas.js?v=180';
-import { pintar, mapaParedes, alrededor, heredar } from './pintar.js?v=46';
+import { camposAbertura } from './aberturas.js?v=26';
+import { ABERTURAS, PAREDES, areaSig, centro, cotaEn, nivelDe, arcoDe, curvaDe, escaleraPlan } from './piezas.js?v=181';
+import { pintar, mapaParedes, alrededor, heredar } from './pintar.js?v=47';
 import { FORMAS_TECHO, INCLINADO } from './techos.js?v=20';
-import { biblioteca } from './biblioteca.js?v=44';
+import { biblioteca } from './biblioteca.js?v=45';
 import { tocan, firmaVecinas, grosorDe, tipoDe, encimadas } from './paredes.js?v=4';
-import { medidasAsc } from './ascensor.js?v=18';
+import { medidasAsc } from './ascensor.js?v=19';
 import './iconos-obra.js?v=6';
 import { aLaVista } from './ayudas.js?v=3';
 
