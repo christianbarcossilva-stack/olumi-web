@@ -20,7 +20,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/pw" && (cd "$RUNNER_TEMP/pw" && npm init -y >/dev/null && PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm i playwright >/dev/null)
           export NODE_PATH="$RUNNER_TEMP/pw/node_modules" ANGLE=d3d11-warp CANAL=chrome
           cd servidor/pruebas/windows && mkdir -p salida
-          timeout 1700 node programas.js programas.json.gz salida/programas.json 2>&1 | tee salida/programas.txt || echo "no terminó" >> salida/programas.txt
+          bash programas-que.sh
       - name: Dejar los números en la rama
         shell: bash
         run: |
