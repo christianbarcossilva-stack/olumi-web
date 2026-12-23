@@ -19,7 +19,7 @@ import { tiposAscensor, contornoAsc, medidasAsc } from './ascensor.js?v=6';
 import { MATERIALES, muestra as muestraObra } from './obra.js?v=7';
 import * as M3 from './muebles3d.js?v=12';
 import { suelo3d, ribete } from './suelos.js?v=7';
-import { manchaCampo } from './vision.js?v=12';
+import { manchaCampo } from './vision.js?v=13';
 import { LETRAS } from './letras.js?v=9';
 
 // ---------- materiales y formas compartidas ----------
