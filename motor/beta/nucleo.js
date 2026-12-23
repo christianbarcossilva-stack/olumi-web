@@ -285,7 +285,7 @@ export function crearMotor(canvas, o = {}) {
         else if (PR.ema > 19.5 && PR.ema > PR.antes * 0.9) { PR.esc = 1; PR.t = t + 30000; }   // con la mitad de los puntos tarda lo mismo: no era la placa
         else if (PR.ema < 17.4 && PR.esc < PR.tope) { PR.esc = Math.min(PR.tope, PR.esc + 0.03); PR.subio = t; } } }
     const rapido = PR.rapido = mueve || t - PR.quieto < 180, quiere = q === 'liviana' ? Math.min(PR.full, 1) : q === 'alta' || post || !rapido || !tactil ? PR.full : Math.max(0.75, Math.round(PR.full * PR.mov * 8) / 8);
-    if (post) { post.escala = rapido ? PR.esc : 1; post.muestras = q === 'liviana' ? 2 : quiere < 1.5 || q === 'alta' || PR.m4 > 0 ? 4 : 2; post.pobre = rapido && PR.esc < 0.6 && PR.ema > 26; }   // pobre: ni con la mitad de los puntos llega; al moverse va sin sombra de contacto
+    if (post) { post.escala = rapido ? PR.esc : 1; post.muestras = q === 'liviana' ? 2 : quiere < 1.5 || q === 'alta' || PR.m4 > 0 ? 4 : 2; post.pobre = rapido && PR.esc < 0.6 && PR.ema > 26; post.fina = !tactil && PR.esc === 1; }   // pobre: ni con la mitad de los puntos llega; al moverse va sin sombra de contacto. fina: la sombra de contacto de cada cuadro lleva el doble de muestras y dos pasadas de suavizado
     if (Math.abs(renderer.getPixelRatio() - quiere) > 0.01) { renderer.setPixelRatio(quiere); motor.dirty = true; } }
 
   // lazo de dibujo: solo dibuja cuando algo cambió o hay animación (ahorra batería en el celular)
