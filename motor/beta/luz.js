@@ -7,9 +7,9 @@
 import { THREE } from './nucleo.js?v=33';
 import { LUZ, PAG } from './sombreado.js?v=2';
 import * as TE from './techos.js?v=5';
-import { contorno, nivelDe, ALTO_PLANTA, areaSig, tonoDe, TIPOS, ABERTURAS, arcoDe, curvaDe, colgadoDe } from './piezas.js?v=147';
+import { contorno, nivelDe, ALTO_PLANTA, areaSig, tonoDe, TIPOS, ABERTURAS, arcoDe, curvaDe, colgadoDe } from './piezas.js?v=148';
 import { materialDe } from './obra.js?v=3';
-import * as M3 from './muebles3d.js?v=3';
+import * as M3 from './muebles3d.js?v=4';
 
 const T = 0.1, TAU = Math.PI * 2;   // T: metros de cada cuadro del mapa de ambientes
 const dentro = (x, z, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[i], b = P[j]; if ((a[1] > z) !== (b[1] > z) && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
@@ -94,7 +94,7 @@ export function luz(M) { const { motor, objs, mundo } = M, G = new THREE.Group()
   function lamparas(R) { R.cuelgan = []; const p = R.p || {}, col = new THREE.Color().setRGB(...(TONO[p.nombre || p.tono || p.piso ? tonoDe(p) : 'neutra'] || TONO.neutra)), noche = motor.tema === 'oscuro', A = R.area; R.luces = []; R.puestas = [];
     const lu = c => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b, nor = lu(col); col.multiplyScalar(1 / nor);
     let mias = 0; for (const q of M.E.piezas) { const lampara = q.t === 'mueble' && LAMPARA.test(q.modelo || ''), pl = q.t === 'plafon' && !q.tipo; const cu = q.x != null && colgadoDe(q) === 'techo' && !(TIPOS[q.t] || {}).equipo; if (!(pl || q.t === 'luminaria' || lampara || cu) || q.x == null) continue; const g = objs.get(q.id); if (!g || !g.visible || deCelda(R.hoja, q.x, q.z) !== R.id) continue; const y = g.position.y + (+q.y || (pl ? 2.6 : q.t === 'luminaria' ? 2.42 : 0)); if (y < R.y0 - 0.2 || y > R.yMax + 0.3) continue; if (cu || !lampara || CUELGA.test(q.modelo)) R.cuelgan.push(g); if (!(pl || q.t === 'luminaria' || lampara)) continue; const c = Math.cos(q.r || 0), s = Math.sin(q.r || 0);
-      if (lampara) { const us = M3.usoDe(q), k = us && us.luz, cuelga = CUELGA.test(q.modelo), h = k ? k[1] : cuelga ? 0.05 : /mesa|escritorio|Table/.test(q.modelo) ? 0.35 : /aplique|Wall/.test(q.modelo) ? 0.1 : 1.35; if (noche || cuelga) R.luces.push({ c: [q.x + (k ? k[0] * c + k[2] * s : 0), y + h, q.z + (k ? k[2] * c - k[0] * s : 0)], u: [0.12, 0, 0], v: [0, 0, 0.12], n: null, a: 0.045, f: cuelga ? 5 : 1.6 }); if (cuelga) mias++; continue; }
+      if (lampara) { const us = M3.usoDe(q), k = us && us.luz, cuelga = CUELGA.test(q.modelo), h = k ? k[1] : cuelga ? 0.05 : /mesa|escritorio|Table/.test(q.modelo) ? 0.35 : /aplique|Wall/.test(q.modelo) ? 0.1 : 1.35; if (noche || cuelga) R.luces.push({ c: [q.x + (k ? k[0] * c + k[2] * s : 0), y + h, q.z + (k ? k[2] * c - k[0] * s : 0)], u: [0.12, 0, 0], v: [0, 0, 0.12], n: null, a: 0.045, f: cuelga ? 5 : 1.6 }); if (cuelga && !q.amb) mias++; continue; }   // la que cuelga «Amueblar» sobre una mesa es de adorno: el cielorraso lleva igual las suyas
       const b = pl ? (+q.largo || q.lado || 0.6) / 2 : (+q.largo || 1.6) / 2, a = pl ? (q.lado || 0.6) / 2 : 0.03; mias++; R.luces.push({ c: [q.x, y - (pl ? 0.065 : 0.02), q.z], u: [b * c, 0, -b * s], v: [a * s, 0, a * c], n: [0, -1, 0], a: 4 * a * b, f: pl ? 7 * Math.max(0.5, 4 * a * b / 0.36) : 4.4 * b }); }
     R.prende = p.luz === false ? false : noche || !!p.luz || mias > 0 || R.lugar !== 'casa' || !R.ventanas.length;   // de día, en una casa con ventanas no hay luces prendidas, salvo las que alguien puso en el techo (se dibujan prendidas: tienen que alumbrar)
     if (!mias && R.cerrado) { // reparto: paneles de 60 × 60 en oficina, plafones en casa y baño, tubos en depósito

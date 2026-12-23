@@ -66,7 +66,7 @@ def teclado(m, w=.436, d=.132):
     m.caja(-w / 2 + .01, d / 2 - .026, 0, w / 2 - .01, d / 2 - .012, .008, 'plastico', r=.001); m.caja(-w / 2 + .012, -d / 2 + .01, 0, w / 2 - .012, -d / 2 + .02, .003, 'goma', r=0)
 @mueble('mouse', 'Mouse', T, dict(plastico='plastico-negro', goma='goma'), 'ratón computadora', ap='mesa')
 def mouse(m):
-    n = 24 if m.fino else 12 if m.medio else 8; f = lambda x, y, z: z * (.44 + .56 * math.exp(-((y - .010) / .052) ** 2)) * (1 - .10 * (x / .03) ** 2)
+    n = 44 if m.fino else 16 if m.medio else 8; f = lambda x, y, z: z * (.44 + .56 * math.exp(-((y - .010) / .052) ** 2)) * (1 - .10 * (x / .03) ** 2)
     cont = lambda q: (lambda E: np.column_stack([E[:, 0] * (1 - .10 * np.exp(-(E[:, 1] / .025) ** 2)), E[:, 1]]))(elipse(.063 - 2 * q, .108 - 2 * q, n, 2.5)); m.almohadon(cont, [(.004, .001), (.0005, .006), (0, .014), (.0022, .024), (.007, .0315), (.013, .0352), (.021, .037)] if m.medio else [(0, 0), (.004, .026), (.016, .036)], 'plastico', f)
     if m.fino:
         with m.en(x=-.0038, y=-.027, z=.0200, ry=pi / 2): m.cil(0, 0, 0, .0076, .0098, 'goma', 18, .0015)
@@ -142,7 +142,7 @@ TV = dict(plastico='plastico-negro', pantalla='pantalla-presentacion', metal='me
 def tv_pared(m, w=1.232, h=.708):
     with m.en(0, -.040, h / 2): televisor(m, w, h)
     m.caja(-.20, .010, h / 2 - .22, .20, .046, h / 2 + .10, 'metal', r=.002)
-@mueble('tv-apoyo', 'Televisor con patas', T, TV, 'pantalla smart living mueble 60', dict(x=[-.3, .3], y=[.3, .6]), ap='mesa')
+@mueble('tv-apoyo', 'Televisor con patas', T, TV, 'pantalla smart living mueble 60', dict(x=[-.3, .3], y=[.3, .6]), ap='mesa', contra=1)
 def tv_apoyo(m, w=1.36, h=.78):
     with m.en(0, 0, h / 2 + .075): televisor(m, w, h)
     for s in (-1, 1): m.barrido(camino([(s * w * .33, .012, .10), (s * w * .33, .012, .03), (s * w * .33 + s * .02, -.115, .004)], .02, 2), rr(.030, .008, .002, 1), 'metal', arriba=(0, -1, 0)); m.barrido(camino([(s * w * .33, .012, .10), (s * w * .33, .012, .03), (s * w * .33 + s * .02, .115, .004)], .02, 2), rr(.030, .008, .002, 1), 'metal', arriba=(0, -1, 0))

@@ -179,8 +179,8 @@ class Taller:
     def tubo(s, C, r, zona, lados=12, **k): return s.barrido(C, elipse(2 * r, 2 * r, s.lados(lados)), zona, ang=95, **k)            # caño redondo
     def cano(s, C, w, h, zona, r=.003, **k): return s.barrido(C, rr(w, h, r, s.n(2)) if s.canto(r) else rr(w, h, 0), zona, **k)      # caño rectangular (w de costado, h hacia «arriba»)
     # ---------- torno: un perfil (radio, z) que gira ----------
-    def torno(s, perfil, zona, lados=24, ang=35, cx=0, cy=0, vuelta=2 * pi, desde=0):
-        pf = [np.array(p, float) for p in perfil]; N = s.lados(lados); K = len(pf); e = [uni(pf[i + 1] - pf[i]) for i in range(K - 1)]; nd = [V(q[1], -q[0]) for q in e]; fil = []; L = largo(np.array(pf))
+    def torno(s, perfil, zona, lados=24, ang=35, cx=0, cy=0, vuelta=2 * pi, desde=0):   # de cerca, lo redondo de más de 7 cm no muestra las caras
+        pf = [np.array(p, float) for p in perfil]; Rm = max(p[0] for p in pf); N = max(s.lados(lados), min(72, int(36 + 90 * Rm)) if s.fino and Rm >= .036 and vuelta > 6 else 0); K = len(pf); e = [uni(pf[i + 1] - pf[i]) for i in range(K - 1)]; nd = [V(q[1], -q[0]) for q in e]; fil = []; L = largo(np.array(pf))
         for i in range(K):
             a, b = nd[i - 1] if i else None, nd[i] if i < K - 1 else None
             if a is None or b is None: fil.append((i, b if a is None else a))
@@ -238,8 +238,9 @@ class Taller:
     def almohadon(s, cont, anillos, zona, alto=None, abajo=None, fondo=True):
         """cont(d) da el contorno encogido d metros (N puntos). anillos = [(d, z)…] de abajo hacia arriba; el último se cierra en el centro.
         alto(x, y, z) corrige la altura (hundido, caída adelante). abajo: zona de la cara de abajo. La tela va plana arriba y baja por el borde sin estirarse."""
-        co = s._corre(); f = alto or (lambda x, y, z: z); A = []
-        for (d, z) in anillos: P = cont(d); A.append(np.column_stack([P, [f(x, y, z) for x, y in P]]))
+        co = s._corre(); f = alto or (lambda x, y, z: z); A = []; P0 = cont(anillos[len(anillos) // 3][0]); lado = np.linalg.norm(np.roll(P0, -1, 0) - P0, axis=1); mete = [(3 if s.fino else 1) if l > .24 else (1 if l > .10 and s.fino else 0) for l in lado]   # puntos de más en los costados rectos: si no, la panza queda como un techo a cuatro aguas
+        def anillo(d): P = np.asarray(cont(d), float); Q = np.roll(P, -1, 0); return np.array([P[i] + (Q[i] - P[i]) * k / (n + 1) for i, n in enumerate(mete) for k in range(n + 1)])
+        for (d, z) in anillos: P = anillo(d); A.append(np.column_stack([P, [f(x, y, z) for x, y in P]]))
         A = np.array(A); N = A.shape[1]; c = A[-1].mean(0); c[2] = f(c[0], c[1], anillos[-1][1]); lz = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(A, axis=0), axis=2).mean(1))])
         G = np.concatenate([A, np.tile(c, (1, N, 1))]); U = G[:, :, :2] + co; kp = next((i for i in range(1, len(anillos)) if anillos[i][0] > anillos[i - 1][0] and abs(anillos[i][1] - anillos[i - 1][1]) < .45 * (anillos[i][0] - anillos[i - 1][0])), len(anillos) - 1); n0 = uni(A[0][:, :2] - A[kp][:, :2] + 1e-9 * A[0][:, :2])   # kp: donde empieza lo plano
         for i in range(kp): U[i] = U[kp] + n0 * (lz[kp] - lz[i])

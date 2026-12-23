@@ -106,7 +106,7 @@ def visita(m, w=.54):
         if m.medio: [m.cil(x, y, 0, .006, .0125, 'goma', 12) for y in (-.16, .20)]; m.tubo(curva([(x - .030, .19, .43), (x - .034, .232, .56), (x - .045, .262, .72)], 6), .009, 'pata', 10, punta=.003)
     for y in (-.13, .13): m.tubo([(-x + .03, y, .424), (x - .03, y, .424)], .009, 'pata', 10, tapas=False)
     m.tubo([(-x, .262, .012), (x, .262, .012)], r, 'pata', 12)
-    cont = lambda q: rr(.47 - 2 * q, .475 - 2 * q, max(.01, .06 - q), 6 if m.fino else 2, 0, -.012); al = lambda px, y, z: z - .022 * max(0, (-y - .12) / .13) ** 2 * (z > .44) - .006 * max(0, 1 - (px / .2) ** 2) * max(0, 1 - (y / .2) ** 2) * (z > .47)
+    cont = lambda q: rr(.47 - 2 * q, .475 - 2 * q, max(.01, .06 - q), 6 if m.fino else 2, 0, -.012); al = lambda px, y, z: z - .022 * max(0, (-y - .12) / .13) ** 2 * min(1, max(0, (z - .434) / .032)) - .006 * max(0, 1 - (px / .2) ** 2) * max(0, 1 - (y / .2) ** 2) * (z > .47)
     m.almohadon(cont, [(.012, .434), (.002, .438), (0, .452), *([(.0004, .4605), (.0024, .462), (.0004, .4635)] if m.fino else []), (.003, .474), (.012, .483), (.03, .4875), (.08, .489)] if m.medio else [(.004, .436), (0, .465), (.03, .488)], 'tela', al)
     P = curva([(0, .212, .555), (0, .222, .64), (0, .246, .76), (0, .276, .875)], 14 if m.fino else 6); m.cascara(P, lambda t: suave(t, [0, .5, 1], [.43, .455, .42]), lambda t: suave(t, [0, .4, 1], [.036, .042, .030]), 'tela', .028, k=24 if m.fino else 12 if m.medio else 8, cuad=3.6, arriba=(0, -1, 0), esquinas=(.045, .05))
 
@@ -156,7 +156,7 @@ def comedor(m, w=.44, d=.45, h=.82):
 def banqueta(m):
     m.torno([(0, 0), (.205, 0), (.21, .004), (.205, .010), (.12, .019), (.05, .026), (.036, .036), (.029, .060), (.029, .40), (.0265, .402), (.0265, .66), (.05, .69), (.10, .70)], 'pata', 36, ang=32); n = 30 if m.fino else 14 if m.medio else 8; a = np.linspace(-2.0, 2.0, n) - pi / 2
     P = np.vstack([[(0, -.03, .33)], np.column_stack([np.cos(a) * .150, np.sin(a) * .150 - .0, np.full(n, .33)]), [(0, -.03, .33)]]); m.tubo(P[1:-1], .0095, 'pata', 10, punta=.004); [m.tubo([(cos(t) * .028, sen(t) * .028, .33), (cos(t) * .150, sen(t) * .150, .33)], .0065, 'pata', 8, tapas=False) for t in (-pi / 2, -pi / 2 - 1.75, -pi / 2 + 1.75)]
-    m.almohadon(lambda q: elipse(.40 - 2 * q, .37 - 2 * q, 34 if m.fino else 16 if m.medio else 9, 2.5), [(.03, .698), (.006, .704), (0, .716), (.0, .732), (.004, .745), (.014, .753), (.03, .757), (.08, .755)] if m.fino else [(.02, .698), (0, .725), (.02, .756)], 'cuero', lambda x, y, z: z - .008 * max(0, 1 - (x * x + y * y) / .014) * (z > .74))
+    m.almohadon(lambda q: elipse(.40 - 2 * q, .37 - 2 * q, 52 if m.fino else 20 if m.medio else 10, 2.5), [(.03, .698), (.006, .704), (0, .716), (.0, .732), (.004, .745), (.014, .753), (.03, .757), (.08, .755)] if m.fino else [(.02, .698), (0, .725), (.02, .756)], 'cuero', lambda x, y, z: z - .008 * max(0, 1 - (x * x + y * y) / .014) * (z > .74))
     P = curva([(0, .150, .735), (0, .172, .79), (0, .190, .875), (0, .198, .92)], 12 if m.fino else 6 if m.medio else 4); m.cascara(P, lambda t: suave(t, [0, .5, 1], [.345, .36, .35]), .026, 'cuero', .075, k=22 if m.fino else 12 if m.medio else 8, cuad=3.4, arriba=(0, -1, 0), esquinas=(.03, .06))
 @mueble('tandem', 'Tándem de espera de 3 lugares', 'Sillas y sofás', dict(asiento='metal-gris', pata='cromo', goma='goma'), 'sala espera banco aeropuerto consultorio', contra=1, u=dict(asientos=[[-.56, .43, .02, 0], [0, .43, .02, 0], [.56, .43, .02, 0]], respaldo=.2))
 def tandem(m):

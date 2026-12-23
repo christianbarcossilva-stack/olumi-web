@@ -8,7 +8,7 @@
 // Este módulo no guarda nada del jugador: los ajustes cuelgan de `motor` (motor.aj, motor.canon), porque un módulo importado con dos direcciones
 // distintas se carga dos veces. Los paneles se arman acá adentro, sin depender de quién los abre, para poder dibujarlos mañana en un plano 3D (VR).
 import { THREE } from './nucleo.js?v=33';
-import * as M3 from './muebles3d.js?v=3';
+import * as M3 from './muebles3d.js?v=4';
 
 export function juego(M) {
   const { motor, objs, TIPOS, svg, esc, raiz, app, host, toast, canvas } = M, $ = (s, r = document) => r.querySelector(s);
@@ -17,9 +17,7 @@ export function juego(M) {
   // Lo que ocupa lugar en el piso. Queda afuera lo que se cuelga o se pega (cámaras, luces, paneles), la gente (se sienta en las sillas),
   // lo que es terreno o trazo (calles, canteros, cercos) y lo que contiene a otras cosas (galpones, módulos, edificios: esos cuentan por sus paredes).
   const SOLIDO = new Set(['mueble', 'vehiculo', 'rack', 'gabinete', 'ups', 'maquina', 'camion', 'chasis', 'arbol', 'tanque', 'escultura', 'columna', 'farol', 'cinta', 'pallets', 'fila', 'parada']);
-  const cual = (viejos, f) => ({ test: k => viejos.test(k) || f(k) });   // los nombres de antes y los muebles nuevos
-  const ARRIBA = cual(/^(computerScreen|laptop|televisionModern|kitchenCoffeeMachine|cardboardBoxClosed)$/, M3.sobreMesa);   // se apoyan sobre un mueble
-  const ABAJO = cual(/^(chair|chairDesk|chairModernCushion|stoolBar|trashcan)$/, M3.bajoMesa), MESA = cual(/^(desk|deskCorner|table|tableCross|tableRound|tableCoffee|kitchenBar)$/, M3.esMesa);   // una silla entra abajo de una mesa
+  const ARRIBA = { test: M3.sobreMesa }, ABAJO = { test: M3.bajoMesa }, MESA = { test: M3.esMesa };   // lo que se apoya sobre un mueble, lo que entra abajo (una silla) y lo que es mesa
   const inv = new THREE.Matrix4(), m4 = new THREE.Matrix4(), mi = new THREE.Matrix4(), bx = new THREE.Box3(), b2 = new THREE.Box3(), v3 = new THREE.Vector3(), w3 = new THREE.Vector3();
   // la huella de una pieza: su caja en sus propios ejes (vale aunque esté girada). Se recuerda mientras no cambien sus mallas (un modelo puede llegar después).
   function huella(g) { let f = 0; g.traverse(k => { if (k.isMesh) f += 1 + (k.geometry.attributes.position ? k.geometry.attributes.position.count : 0); }); const ud = g.userData; if (ud._hu && ud._hu.f === f) return ud._hu;
@@ -39,7 +37,7 @@ export function juego(M) {
   function cruza(H, x0, z0, x1, z1) { const hx = Math.max(0.03, H.hx - 0.12), hz = Math.max(0.03, H.hz - 0.12); let t0 = 0, t1 = 1; const dx = x1 - x0, dz = z1 - z0;
     for (const [p, q] of [[-dx, x0 - (H.cx - hx)], [dx, (H.cx + hx) - x0], [-dz, z0 - (H.cz - hz)], [dz, (H.cz + hz) - z0]]) { if (Math.abs(p) < 1e-9) { if (q < 0) return false; continue; } const r = q / p; if (p < 0) { if (r > t1) return false; if (r > t0) t0 = r; } else { if (r < t0) return false; if (r < t1) t1 = r; } }
     return t1 - t0 > 1e-6 || (t0 <= t1 && Math.abs(dx) + Math.abs(dz) < 1e-6); }
-  const nombreDe = q => { const T = TIPOS[q.t]; if (q.t === 'mueble' && T.variantes) { const v = T.variantes.find(v => v.o.modelo === q.modelo); if (v && !v.oculto) return v.n; return ((T.variantes.find(v => v.o.modelo === M3.nuevoDe(q.modelo))) || v || T).n; } return q.nombre || T.n; };
+  const nombreDe = q => q.t === 'mueble' ? M3.nombreDe(q.modelo) : q.nombre || TIPOS[q.t].n;
   // ¿entra la pieza donde está? Devuelve { ok, por } y, para lo que se apoya, la altura a la que queda (y) o null si va al piso.
   function entra(p, o = {}) { const g = objs.get(p.id), res = { ok: true }; if (!g || p.pts || !SOLIDO.has(p.t) || p.montaje) return res; const H = huella(g); if (H.vacia) return res;
     const alto = H.y1 - H.y0, sube = p.t === 'mueble' && ARRIBA.test(p.modelo || ''), [cx, cz] = aMundo(g, H.cx, H.cz), E = M.E; let apoyo = null; const cerca = [];
@@ -70,13 +68,13 @@ export function juego(M) {
   // ======================================================= 1. barra rápida =======================================================
   const CLAVE = 'motor.barra.' + app, NUM = i => (i === 9 ? '0' : String(i + 1)), HN = new Map(M.HERR.map(([k, n, t]) => [k, [n, t]]));
   // de fábrica quedan donde estaban las herramientas de siempre (1 mano, 2 varias, 3 pared, 4 recinto, 5 puerta, 6 ventana, 8 gotero, 9 maza) y dos cosas del inventario en 7 y 0
-  const SUGERIDAS = { olumi: [['mueble', 'desk'], ['mueble', 'chairDesk']], ondi: [['camara'], ['rack']], kliva: [['acceso'], ['camara']] };
+  const SUGERIDAS = { olumi: [['mueble', 'escritorio'], ['mueble', 'silla-operativa']], ondi: [['camara'], ['rack']], kliva: [['acceso'], ['camara']] };
   function deFabrica() { const O = M.INV.ofertas(), hay = ([t, modelo]) => O.find(o => o.t === t && (!modelo || (o.o && o.o.modelo === modelo))), sug = (SUGERIDAS[app] || []).map(hay).filter(Boolean);
     for (const o of O) { if (sug.length >= 2) break; if (o.t && o.T && o.T.forma === 'punto' && !o.T.archivo && !sug.includes(o)) sug.push(o); }
     const it = o => (o ? { of: o.key, n: o.n } : null); return [{ h: 'mano' }, { h: 'varias' }, { h: 'pared' }, { h: 'recinto' }, { h: 'puerta' }, { h: 'ventana' }, it(sug[0]), { h: 'gotero' }, { h: 'maza' }, it(sug[1])]; }
   let B = null, enMano = null;
   function leer() { let g = Array.isArray(M.barraCuenta) ? M.barraCuenta : null; if (!g) try { g = JSON.parse(localStorage.getItem(CLAVE)); } catch (er) {} const O = new Map(M.INV.ofertas().map(o => [o.key, o]));
-    B = Array.isArray(g) && g.length === 10 ? g.map(c => (c && c.h && HN.has(c.h) && c.h !== 'catalogo' ? { h: c.h } : c && c.of && O.has(c.of) ? { of: c.of, n: O.get(c.of).n } : null)) : deFabrica(); }
+    B = Array.isArray(g) && g.length === 10 ? g.map(c => c && c.of ? { ...c, of: M3.claveHoy(c.of) } : c).map(c => (c && c.h && HN.has(c.h) && c.h !== 'catalogo' ? { h: c.h } : c && c.of && O.has(c.of) ? { of: c.of, n: O.get(c.of).n } : null)) : deFabrica(); }
   const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(B)); } catch (er) {} M.alGuardarBarra && M.alGuardarBarra(); };   // y en la cuenta, si la app la guarda (host.prefs)
   // una rayita separa lo que es de distinta clase: elegir y mover, construir, las cosas del inventario, copiar y sacar
   const CLASE = { mano: 'mover', varias: 'mover', gotero: 'sacar', maza: 'sacar' }, FAM = { pared: 'obra', recinto: 'obra', puerta: 'abre', ventana: 'abre', techo: 'techo', pintar: 'pinta', gotero: 'pinta', maza: 'peligro' };

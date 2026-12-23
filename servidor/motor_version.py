@@ -27,6 +27,12 @@ for d in sorted(q for q in M.iterdir() if q.is_dir()):
     for n in usan: arch[n] = de.sub(lambda m: m[1] + v, arch[n]); carpeta.add(n)
     print(f'  {d.name}/ → v={v}')
 cambio = carpeta | {n for n, s in arch.items() if viejo[n] is None or sin(viejo[n]) != sin(s)}
+# un módulo nombrado con dos números distintos se cargaría dos veces (pasa cuando un archivo nuevo llega con el número de antes): también sube, y quedan todos iguales
+nom = {}
+for s in arch.values():
+    for p, k, v in REF.findall(s):
+        if p == './' and k + '.js' in arch: nom.setdefault(k + '.js', set()).add(v)
+cambio |= {n for n, vs in nom.items() if len(vs) > 1}
 imp = {n: {k + '.js' for _, k, _ in REF.findall(s) if k + '.js' in arch} for n, s in arch.items()}
 while True:   # quien importa algo cambiado también cambia (le cambia el número adentro)
     mas = {n for n, ds in imp.items() if ds & cambio} - cambio

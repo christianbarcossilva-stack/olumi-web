@@ -47,7 +47,7 @@ def espejo(m, w=.7, h=.8):
     with m.en(0, .0125, h / 2, rx=pi / 2): m.placa(rr(w, h, .03, 6 if m.fino else 2), 0, .022, 'marco', r=.002); m.placa(rr(w - .012, h - .012, .024, 6 if m.fino else 2), .0218, .0232, 'espejo', r=.0005)
 @mueble('secamanos', 'Secamanos', B, dict(metal='inox', plastico='plastico-negro', led='luz-led'), 'aire baño pared', apoyo='pared')
 def secamanos(m, w=.27, d=.16, h=.30):
-    with m.en(y=d / 2, rx=pi / 2): k = 6 if m.fino else 2; f = lambda s, r, dy=0: rr(w - 2 * s, h - 2 * s, r, k, 0, h / 2 + dy); A = [np.column_stack([f(s, r), np.full(4 * (k + 1), z)]) for s, r, z in ((0, .03, 0), (0, .03, d * .62), (.010, .035, d * .85), (.03, .04, d * .97), (.07, .04, d))]; m.rejilla(np.array(A), 'metal', cv=True, voltea=True); m.tapar(A[-1], 'metal')
+    with m.en(y=d / 2, rx=pi / 2): k = 6 if m.fino else 2; f = lambda s, r, dy=0: rr(w - 2 * s, h - 2 * s, r, k, 0, h / 2 + dy); A = [np.column_stack([f(s, r), np.full(4 * (k + 1), z)]) for s, r, z in ((0, .03, 0), (0, .03, d * .62), (.010, .035, d * .85), (.03, .04, d * .97), (.07, .04, d))]; G = np.array(A); m.rejilla(G, 'metal', cv=True, voltea=True, uv=np.stack([np.concatenate([q, q[:, :1]], 1) for q in (G[:, :, 0] + np.sign(G[:, :, 0]) * (d - G[:, :, 2]), G[:, :, 1])], -1)); m.tapar(A[-1], 'metal')   # el cepillado, siempre horizontal
     m.caja(-.055, -.045, -.004, .055, .02, .006, 'plastico', r=.003)
     if m.fino:
         with m.en(.0, -d / 2 - .0008, .055, rx=pi / 2): m.cara(.012, .004, 'led')
@@ -65,16 +65,18 @@ def apoyo(m, w=.7):
     y = .045; m.tubo(camino([(-w / 2 + .04, y, .04), (-w / 2 + .04, -.03, .04), (w / 2 - .04, -.03, .04), (w / 2 - .04, y, .04)], .04, 7 if m.fino else 3), .016, 'metal', 16, tapas=False)
     for s in (-1, 1):
         with m.en(s * (w / 2 - .04), y, .04, rx=pi / 2): m.torno([(.040, 0), (.040, .006), (.034, .010), (.016, .010)], 'metal', 24)
-@mueble('cubiculo', 'Cubículo de baño', B, dict(panel='mel-grafito', frente='=panel', metal='inox', rojo='plastico-verde'), 'división tabique puerta inodoro público', dict(y=[.5, 1.6], z=[-.3, .3]))
+@mueble('cubiculo', 'Cubículo de baño', B, dict(panel='mel-perla', frente='=panel', metal='inox', rojo='plastico-verde'), 'división tabique puerta inodoro público', dict(y=[.5, 1.6], z=[-.3, .3]))
 def cubiculo(m, w=.95, d=1.45, h=2.0):   # un costado, el frente con su puerta y las patas; varios seguidos comparten costados
     e = .018; [m.caja(s * w / 2 - e / 2, -d / 2, .15, s * w / 2 + e / 2, d / 2, h, 'panel', r=.0012, veta='z') for s in (-1, 1)]; p = .62; x0 = -p / 2
     m.caja(-w / 2, -d / 2, .15, x0 - .002, -d / 2 + e, h, 'panel', r=.0012, veta='z'); m.caja(p / 2 + .002, -d / 2, .15, w / 2, -d / 2 + e, h, 'panel', r=.0012, veta='z')
-    with m.en(x0, -d / 2 + e / 2, 0, rz=.0): m.caja(.002, -e / 2, .17, p - .002, e / 2, h - .02, 'frente', r=.0012, veta='z')
     m.caja(-w / 2, -d / 2 - .004, h, w / 2, -d / 2 + e + .004, h + .035, 'metal', r=.002)
     for x in (-w / 2, x0 - .05, p / 2 + .05, w / 2): m.cil(x + (.02 if x < -w / 2 + .01 else -.02 if x > w / 2 - .01 else 0), -d / 2 + e / 2, 0, .155, .012, 'metal', 14); m.cil(x + (.02 if x < -w / 2 + .01 else -.02 if x > w / 2 - .01 else 0), -d / 2 + e / 2, 0, .006, .026, 'metal', 18)
-    if m.medio:
-        with m.en(p / 2 - .055, -d / 2, 1.02, rx=pi / 2): m.torno([(.026, 0), (.026, .008), (.022, .011), (.0, .011)], 'metal', 22); m.caja(-.012, -.003, .011, .012, .003, .014, 'rojo', r=.0008)
-        for z in (.35, 1.75): m.caja(x0 - .03, -d / 2 - .003, z - .03, x0 + .03, -d / 2 + .001, z + .03, 'metal', r=.001)
+    with m.en(x0, -d / 2 + e / 2, 0, rz=.55):   # la puerta queda entornada hacia adentro, como cuando está libre: así de arriba se ve el inodoro y no un cajón cerrado
+        m.caja(.004, -e / 2, .17, p - .002, e / 2, h - .02, 'frente', r=.0012, veta='z')
+        if m.medio:
+            for s in (-1, 1):
+                with m.en(p - .055, s * e / 2, 1.02, rx=-s * pi / 2): m.torno([(.026, 0), (.026, .008), (.022, .011), (.0, .011)], 'metal', 22); m.caja(-.012, -.003, .011, .012, .003, .014, 'rojo', r=.0008)
+            for z in (.35, 1.75): m.cil(.0, 0, z - .045, z + .045, .009, 'metal', 14, .001)
 @mueble('ducha', 'Ducha con mampara', B, dict(loza='loza', vidrio='vidrio', metal='cromo'), 'baño casa box', contra=1)
 def ducha(m, w=.9, d=.9, h=2.0):
     m.placa(rr(w, d, .03, 4 if m.fino else 1), 0, .05, 'loza', r=.006, n=2, sin='+z'); k = 5; A = [np.column_stack([rr(w - 2 * s, d - 2 * s, max(.01, .03 - s), k), np.full(4 * (k + 1), z)]) for s, z in ((.006, .05), (.03, .05), (.045, .032), (.40, .026))]; m.rejilla(np.array(A), 'loza', cv=True, voltea=True); m.tapar(A[-1], 'loza'); m.torno([(.045, .0265), (.040, .029), (0, .029)], 'metal', 24)

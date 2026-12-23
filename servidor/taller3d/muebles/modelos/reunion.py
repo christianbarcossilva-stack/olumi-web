@@ -29,7 +29,7 @@ def directorio(m, w=3.2, d=1.2, h=.75):
     for s in (-1, 1): caja_conexion(m, s * .62, 0, h, .30)
 @mueble('mesa-redonda', 'Mesa redonda', R, {**MESA, 'tapa': 'mel-blanca', 'pata': 'metal-blanco'}, 'reunión comedor cuatro personas', mesa=1, u=dict(tapa=.74))
 def redonda(m, D=1.2, h=.74):
-    m.placa(elipse(D, D, 56 if m.fino else 26 if m.medio else 12), h - .026, h, 'tapa', r=.0016, canto='canto', chaflan=(.016, .012) if m.fino else None)
+    m.placa(elipse(D, D, 88 if m.fino else 36 if m.medio else 14), h - .026, h, 'tapa', r=.0016, canto='canto', chaflan=(.016, .012) if m.fino else None)
     m.torno([(0, 0), (.31, 0), (.315, .004), (.312, .010), (.20, .019), (.075, .026), (.052, .040), (.043, .075), (.0405, .30), (.043, h - .10), (.056, h - .055), (.10, h - .035), (.17, h - .0265)], 'pata', 44, ang=30)
 @mueble('mesa-ratona', 'Mesa ratona', R, dict(tapa='mel-roble', canto='=tapa', estante='=tapa', pata='metal-negro'), 'living espera baja centro', dict(x=[-.35, .35], z=[-.15, .15], y=[.2, .32]), mesa=1, u=dict(tapa=.40))
 def ratona(m, w=1.1, d=.6, h=.40):
@@ -41,6 +41,6 @@ def ratona(m, w=1.1, d=.6, h=.40):
         for i in range(4): a, b = q[i], q[(i + 1) % 4]; m.cano([(*a, z), (*b, z)], .010, .018, 'pata', .002, arriba=(0, 0, 1), tapas=False)
 @mueble('mesa-auxiliar', 'Mesa auxiliar', R, dict(tapa='mel-roble', canto='=tapa', pata='metal-negro'), 'redonda sofá velador lateral', mesa=1, u=dict(tapa=.52))
 def auxiliar(m, D=.45, h=.52):
-    m.placa(elipse(D, D, 44 if m.fino else 20 if m.medio else 10), h - .018, h, 'tapa', r=.0016, canto='canto')
+    m.placa(elipse(D, D, 72 if m.fino else 28 if m.medio else 12), h - .018, h, 'tapa', r=.0016, canto='canto')
     n = 40 if m.fino else 20 if m.medio else 10; a = np.arange(n) * 2 * pi / n; m.barrido(np.column_stack([np.cos(a) * .155, np.sin(a) * .155, np.full(n, .009)]), elipse(.016, .016, m.lados(8)), 'pata', cerrado=True, ang=95)
     for k in range(3): t = k * 2 * pi / 3 + .4; m.tubo([(cos(t) * .155, sen(t) * .155, .010), (cos(t) * .155, sen(t) * .155, h - .018)], .008, 'pata', 10, tapas=False)

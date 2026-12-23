@@ -26,7 +26,7 @@ def main(a):
     D = leer(); cuales = list(MUEBLES) if 'todo' in a else a; SAL.mkdir(exist_ok=True)
     for k in cuales:
         q = MUEBLES[k]; t = time.time(); mal = exportar.revisar(q['f']); z, d = exportar.armar(q['f'], q); q['z'] = {**q['z'], **{x: DE_SIEMPRE[x] for x in d['zonas'] if x in DE_SIEMPRE and x not in q['z']}}; (SAL / (k + '.bin')).write_bytes(z); faltan = [x for x in d['zonas'] if x not in q['z']]
-        D[k] = {'n': q['n'], 'g': q['g'], **({'p': q['p']} if q['p'] else {}), 'b': d['b'], 'z': {x: v for x, v in q['z'].items() if x in d['zonas'] or '=' + x in q['z'].values()}, **({'e': q['e']} if q['e'] else {}), 't': d['t'], 'h': d['h'], **{x: q[x] for x in q if x in ('ap', 'u', 'bajo', 'mesa', 'contra', 'zi', 'chata')}, **({'ap': q['apoyo']} if q['apoyo'] != 'piso' else {})}
+        D[k] = {'n': q['n'], 'g': q['g'], **({'p': q['p']} if q['p'] else {}), 'b': d['b'], 'z': {x: v for x, v in q['z'].items() if x in d['zonas'] or '=' + x in q['z'].values()}, **({'e': q['e']} if q['e'] else {}), 't': d['t'], 'h': d['h'], **{x: q[x] for x in q if x in ('ap', 'u', 'bajo', 'mesa', 'contra', 'zi', 'chata', 'cerca')}, **({'ap': q['apoyo']} if q['apoyo'] != 'piso' else {})}
         print(f"{k:24s} {d['b']} centro {d['c']} tris {d['t']} {len(z) / 1024:5.1f} KB {time.time() - t:4.1f}s" + (f'  CARAS AL REVÉS {mal}' if mal else '') + (f'  SIN ACABADO {faltan}' if faltan else ''))
     juegos(D); escribir(D); print(f"{len(D)} muebles · {sum(f.stat().st_size for f in SAL.iterdir()) / 1048576:.2f} MB en total")
 main(sys.argv[1:])

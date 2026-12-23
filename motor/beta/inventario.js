@@ -6,8 +6,8 @@
 // Una pieza nueva cae sola en su familia por su grupo (g); para ponerla en otra, DONDE.
 import { THREE } from './nucleo.js?v=33';
 import { RoomEnvironment } from 'three/addons/RoomEnvironment.js';
-import { TIPOS, ABERTURAS, armarPieza } from './piezas.js?v=147';
-import { material, acabado, acabadoActual, zonasDe, nuevoDe, listo as texturasListas } from './muebles3d.js?v=3';
+import { TIPOS, ABERTURAS, armarPieza } from './piezas.js?v=148';
+import { material, acabado, acabadoActual, zonasDe, nuevoDe, claveHoy, listo as texturasListas } from './muebles3d.js?v=4';
 import { nomColor } from './muestras.js?v=1';
 import { LUZ } from './sombreado.js?v=2';
 
@@ -47,11 +47,11 @@ const ICONO = { camara: 'camara', ap: 'wifi', switch: 'switch', router: 'switch'
 
 export function inventario(M) {
   const { motor, app, svg, esc, HERR, SIN } = M, $ = (s, r = document) => r.querySelector(s), box = $('#mcat'), lista = $('#mcl'), fino = matchMedia('(hover: hover) and (pointer: fine)');
-  const USO = lee(CLAVE.usados, {}); let ULT = lee(CLAVE.ult, null) || Object.keys(USO).sort((a, b) => USO[b] - USO[a]).slice(0, 12), CATO = new Map(), donde = lee(CLAVE.cat, {});
+  const USO = Object.fromEntries(Object.entries(lee(CLAVE.usados, {})).map(([k, n]) => [claveHoy(k), n])); let ULT = (lee(CLAVE.ult, null) || Object.keys(USO).sort((a, b) => USO[b] - USO[a]).slice(0, 12)).map(claveHoy), CATO = new Map(), donde = lee(CLAVE.cat, {});
   const favs = () => Array.isArray(motor.aj.fav) ? motor.aj.fav : (motor.aj.fav = []), usar = k => { USO[k] = (USO[k] || 0) + 1; ULT = [k, ...ULT.filter(x => x !== k)].slice(0, 24); pone(CLAVE.usados, USO); pone(CLAVE.ult, ULT); };
 
   // ---------- todo lo que se puede poner ----------
-  function ofertas() { const out = []; for (const [k, T] of Object.entries(TIPOS)) { if (T.sinOferta || (SIN[app] || []).includes(T.g)) continue; if (T.variantes) T.variantes.forEach((v, i) => { if (!v.oculto) out.push({ key: k + ':' + i, t: k, n: v.n, g: v.g || T.g, o: v.o || {}, p: v.p, b: v.b, T }); }); else out.push({ key: k, t: k, n: T.n, g: T.g, o: {}, T, ...((k === 'pared' || k === 'recinto') && { ic: k }) }); }
+  function ofertas() { const out = []; for (const [k, T] of Object.entries(TIPOS)) { if (T.sinOferta || (SIN[app] || []).includes(T.g)) continue; if (T.variantes) T.variantes.forEach((v, i) => { if (!v.oculto) out.push({ key: k + ':' + (v.k ?? i), t: k, n: v.n, g: v.g || T.g, o: v.o || {}, p: v.p, b: v.b, T }); }); else out.push({ key: k, t: k, n: T.n, g: T.g, o: {}, T, ...((k === 'pared' || k === 'recinto') && { ic: k }) }); }
     for (const [k, a] of Object.entries(ABERTURAS)) out.push({ key: 'ab:' + k, ab: k, n: a.n, g: 'Puertas y ventanas', medida: [a.w, a.h], mini: { tal: 1, T: TIPOS.pared, t: 'pared', key: 'ab:' + k, o: { pts: [[-a.w / 2 - 0.22, 0], [a.w / 2 + 0.22, 0]], alto: (a.y || 0) + a.h + 0.24, color: '#dfe3e5', huecos: [{ s: 0, a: 0.22, k }] } } });
     out.push({ key: 'zona', zona: true, ic: 'zona', n: 'Zona (nombra un sector)', g: 'Construcción', en: 'obra/Paredes' });
     for (const c of M.CON ? M.CON.BIB.lista() : []) out.push({ key: 'mia:' + c.id, mia: c, n: c.n, g: 'Mis construcciones', her: ['construccion', c.id], en: 'mias/' });

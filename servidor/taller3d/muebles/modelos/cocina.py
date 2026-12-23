@@ -84,7 +84,7 @@ def barra(m, w=1.8, d=.6, h=1.05):
     m.placa(rr(w, d, .008, 2 if m.fino else 1), h - .04, h, 'tapa', r=.003, n=2, canto='canto')
     for s in (-1, 1): P = camino([(s * (w / 2 - .12), -d / 2 + .06, .02), (s * (w / 2 - .12), -d / 2 + .06, h - .054), (s * (w / 2 - .12), d / 2 - .06, h - .054), (s * (w / 2 - .12), d / 2 - .06, .02)], 0, cerrado=True); m.cano(P, .05, .025, 'pata', .003, cerrado=True, arriba=(1, 0, 0))
     for y in (-d / 2 + .06, d / 2 - .06): m.cano([(-w / 2 + .12, y, .25), (w / 2 - .12, y, .25)], .025, .025, 'pata', .003, tapas=False)
-@mueble('barra-modulo', 'Módulo de barra o desayunador', K, dict(cuerpo='mel-blanca', frente='=cuerpo', mesada='granito', zocalo='metal-grafito'), 'isla cocina mostrador', dict(x=[-.1, .1], y=[.2, .6], z=[-.05, .05]), contra=1, u=dict(tapa=.9))
+@mueble('barra-modulo', 'Módulo de barra o desayunador', K, dict(cuerpo='mel-blanca', frente='=cuerpo', mesada='granito', zocalo='metal-grafito'), 'isla cocina mostrador', dict(x=[-.1, .1], y=[.2, .6], z=[-.05, .05]), contra=1, mesa=1, u=dict(tapa=.9))
 def barra_modulo(m, w=.86, d=.42, h=.9): m.caja(-w / 2, -d / 2 + .05, 0, w / 2, d / 2 - .02, .08, 'zocalo', r=0); m.caja(-w / 2 + .0005, -d / 2 + .03, .08, w / 2 - .0005, d / 2 - .012, h - .03, 'cuerpo', r=.001, veta='z'); m.caja(-w / 2 + .0005, -d / 2 + .014, .085, w / 2 - .0005, -d / 2 + .031, h - .036, 'frente', r=.0012, veta='z'); m.caja(-w / 2, -d / 2, h - .03, w / 2, d / 2, h, 'mesada', r=.002)
 @mueble('cocina', 'Cocina con horno', K, dict(electro='inox', plastico='plastico-negro', vidrio='vidrio-gris', manija='aluminio'), 'anafe horno eléctrica vitrocerámica', contra=1, u=dict(tapa=.9))
 def cocina(m, w=.6, d=.6, h=.9):

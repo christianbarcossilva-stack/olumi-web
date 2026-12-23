@@ -72,7 +72,7 @@ def potus(m):
 @mueble('suculenta', 'Suculenta', P, {**Z, 'maceta': 'laminado:#a7a59f'}, 'planta chica escritorio cactus', follaje=True, ap='mesa')
 def suculenta(m):
     z = maceta(m, .048, .062, 'recta'); n = 30 if m.fino else 16
-    for i in range(n): t = i / n; a = i * 2.39996; hoja(m, (cos(a) * .010 * (1 - t), sen(a) * .010 * (1 - t), z + .004 + .018 * t), a, .15 + 1.15 * t, .052 * (1 - .62 * t), .024 * (1 - .5 * t), 'gota', cae=-.5, pliegue=.45, nu=2, nv=3)
+    for i in range(n): t = i / n; a = i * 2.39996; hoja(m, (cos(a) * .010 * (1 - t), sen(a) * .010 * (1 - t), z + .017 + .018 * t), a, .15 + 1.15 * t, .052 * (1 - .62 * t), .024 * (1 - .5 * t), 'gota', cae=-.5, pliegue=.45, nu=2, nv=3)
 @mueble('jardinera', 'Jardinera divisoria', P, {**Z, 'maceta': 'mel-blanca', 'pata': 'metal-negro'}, 'separador plantas oficina cantero', dict(), follaje=True)
 def jardinera(m, w=1.2, d=.34, h=.62):
     m.caja(-w / 2 + .03, -d / 2 + .03, 0, w / 2 - .03, d / 2 - .03, .05, 'pata', r=0); m.caja(-w / 2, -d / 2, .05, w / 2, -d / 2 + .018, h, 'maceta', r=.0012); m.caja(-w / 2, d / 2 - .018, .05, w / 2, d / 2, h, 'maceta', r=.0012); m.caja(-w / 2, -d / 2 + .018, .05, -w / 2 + .018, d / 2 - .018, h, 'maceta', r=.0012, veta='y'); m.caja(w / 2 - .018, -d / 2 + .018, .05, w / 2, d / 2 - .018, h, 'maceta', r=.0012, veta='y'); m.caja(-w / 2 + .018, -d / 2 + .018, h - .06, w / 2 - .018, d / 2 - .018, h - .035, 'tierra', r=0); R = np.random.default_rng(31)

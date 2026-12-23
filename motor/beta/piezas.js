@@ -4,7 +4,7 @@
 import { THREE } from './nucleo.js?v=33';
 import { mergeGeometries } from 'three/addons/BufferGeometryUtils.js';
 import { chapa as chapaReal, METROS_CHAPA as MCH, sombraDeApoyo } from './materiales.js?v=25';
-import { chapa, frente, matTex, pintarMueble, matMueble, cablesDe, PALETAS_NOM, MADERAS, TAPIZADOS, ESTRUCTURAS, tieneParte } from './texturas.js?v=5';
+import { chapa, frente, matTex } from './texturas.js?v=6';
 import { matsCuerpo, marco as marcoCont, tanque as tanqueGeo, navieraDe, navieraAlAzar, H_CONT } from './contenedor.js?v=10';
 import { gabineteDoc, rackDoc } from './interior.js?v=18';
 import { ABERTURAS_OBRA, dibujarAbertura } from './aberturas.js?v=7';
@@ -13,43 +13,11 @@ import * as VEH from './vehiculos.js?v=5';
 import { plantar, pasto } from './vegetacion.js?v=5';
 import * as TE from './techos.js?v=5';
 import { MATERIALES, muestra as muestraObra } from './obra.js?v=3';
-import * as M3 from './muebles3d.js?v=3';
-import { suelo3d, ribete } from './suelos.js?v=2';
-import { DATOS as DMUE } from './muebles-datos.js?v=1';
+import * as M3 from './muebles3d.js?v=4';
+import { suelo3d, ribete } from './suelos.js?v=3';
 import { manchaCampo } from './vision.js?v=4';
+import { LETRAS } from './letras.js?v=1';
 
-// ---------- muebles: Furniture Kit de Kenney (CC0) en muebles.json, el mismo de la oficina de Olumi ----------
-// { v, pal: [[r,g,b]…], m: { clave: { n, b: [ancho, alto, fondo], p: Int16 mm base64, q: Int8 normales base64, k: Uint8 índice de color base64 } } }
-const MUEB = { data: null, prom: null, geo: new Map(), mat: null };
-// de noche los muebles van un poco más oscuros: son casi blancos y con la luz de la sala encendida quedaban quemados y con resplandor
-// (con los materiales de verdad del 16/12 ya no son casi blancos: de noche bajan menos)
-const JUGUETE = /[?&]muebles=juguete\b/.test(location.search);   // ?muebles=juguete: los colores de antes (para comparar). Las webs también usan los nuevos (Christian, 16/12 14:19)
-const tonoMueble = () => { const m = JUGUETE ? MUEB.mat : MUEB.real; if (m && m.userData.noche) m.userData.noche.value = oscuro() ? 1 : 0; };
-const MUEB_URL = new URL('../../olumi/beta/3d/muebles.json', import.meta.url).href;
-export // cada mueble con su sección del catálogo (Oficina, Cocina, Baño, Living y descanso)
-const MUEBLES = [['desk', 'Escritorio', 'Oficina'], ['deskCorner', 'Escritorio en L', 'Oficina'], ['chairDesk', 'Silla de escritorio', 'Oficina'], ['computerScreen', 'Monitor', 'Oficina'], ['laptop', 'Notebook', 'Oficina'], ['table', 'Mesa', 'Cocina'], ['tableCross', 'Mesa de reunión', 'Oficina'], ['tableRound', 'Mesa redonda', 'Cocina'], ['chair', 'Silla', 'Cocina'], ['chairModernCushion', 'Silla moderna', 'Living y descanso'], ['loungeSofa', 'Sofá', 'Living y descanso'], ['loungeChair', 'Sillón', 'Living y descanso'], ['tableCoffee', 'Mesa ratona', 'Living y descanso'], ['bookcaseOpen', 'Estantería', 'Oficina'], ['bookcaseClosedWide', 'Archivo ancho', 'Oficina'], ['sideTableDrawers', 'Cajonera', 'Oficina'], ['pottedPlant', 'Planta grande', 'Living y descanso'], ['televisionModern', 'Televisor', 'Living y descanso'], ['kitchenCabinet', 'Bajo mesada', 'Cocina'], ['kitchenSink', 'Pileta de cocina', 'Cocina'], ['kitchenFridge', 'Heladera', 'Cocina'], ['kitchenCoffeeMachine', 'Cafetera', 'Cocina'], ['kitchenBar', 'Barra', 'Cocina'], ['stoolBar', 'Banqueta alta', 'Cocina'], ['toiletSquare', 'Inodoro', 'Baño'], ['bathroomSinkSquare', 'Lavatorio', 'Baño'], ['trashcan', 'Papelera', 'Oficina'], ['cardboardBoxClosed', 'Caja de cartón', 'Living y descanso'], ['rugRectangle', 'Alfombra', 'Living y descanso'], ['lampSquareFloor', 'Lámpara de pie', 'Living y descanso']];
-const viejo = p => JUGUETE || !M3.nuevoDe(p.modelo), MUEBLES_TODOS = [...M3.MODELOS.map(q => [q.id, q.n]), ...MUEBLES];   // ¿se dibuja con el kit viejo?
-function mueblesCargar() { if (!MUEB.prom) MUEB.prom = fetch(MUEB_URL).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(j => { MUEB.data = j.m;
-    const pal = j.pal.map(c => new THREE.Color().setRGB(c[0] / 255, c[1] / 255, c[2] / 255, THREE.SRGBColorSpace)); MUEB.pal = pal; MUEB.mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, envMapIntensity: 0.5 }); MUEB.real = matMueble(); return j; });
-  return MUEB.prom; }
-const b64 = (s, T) => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new T(u.buffer); };
-// cada mueble con su paleta (oficina, casa o depósito) y lo que se eligió en su ficha: madera, tapizado y estructura (16/12)
-const SECCION = new Map(MUEBLES.map(q => [q[0], q[2]]));
-export const paletaDe = p => p.paleta || (SECCION.get(p.modelo) && SECCION.get(p.modelo) !== 'Oficina' ? 'casa' : 'oficina');
-const terminacion = p => ({ paleta: paletaDe(p), madera: p.madera || '', tapizado: p.tapizado || '', estructura: p.estructura || '' });
-function muebleGeo(k, o) { if (JUGUETE || !o) return muebleGeo0(k); const key = k + '|' + o.paleta + '|' + o.madera + '|' + o.tapizado + '|' + o.estructura; if (MUEB.geo.has(key)) return MUEB.geo.get(key);
-  const pr = muebleGeo0(k).then(g0 => { if (!g0) return null; const m = MUEB.data[k], K = b64(m.k, Uint8Array), { col, ac, uv } = pintarMueble(k, g0.attributes.position.array, K, m.b, o), g = new THREE.BufferGeometry();
-    const cab = cablesDe(k, m.b), junta = (a, b, n) => { if (!cab) return a; const r = new Float32Array(a.length + b); r.set(a); return r; };   // (16/12) cables: se suman al final, negros y mates
-    const pos = junta(g0.attributes.position.array, cab ? cab[0].length : 0), nor = junta(g0.attributes.normal.array, cab ? cab[1].length : 0), C2 = junta(col, cab ? cab[0].length : 0), A2 = junta(ac, cab ? cab[0].length / 3 * 4 : 0), U2 = junta(uv, cab ? cab[0].length / 3 * 2 : 0);
-    if (cab) { const n0 = g0.attributes.position.count, nc = cab[0].length / 3; pos.set(cab[0], n0 * 3); nor.set(cab[1], n0 * 3); for (let i = n0; i < n0 + nc; i++) { C2[i * 3] = C2[i * 3 + 1] = C2[i * 3 + 2] = 0.012; A2[i * 4 + 1] = 0.7; } }
-    g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.BufferAttribute(C2, 3)); g.setAttribute('acab', new THREE.BufferAttribute(A2, 4)); g.setAttribute('uvp', new THREE.BufferAttribute(U2, 2)); g.computeBoundingSphere(); g.userData.real = true; return g; });
-  MUEB.geo.set(key, pr); return pr; }
-function muebleGeo0(k) { if (MUEB.geo.has(k)) return MUEB.geo.get(k);
-  const pr = mueblesCargar().then(() => { const m = MUEB.data[k]; if (!m) return null; const P = b64(m.p, Int16Array), Q = b64(m.q, Int8Array), K = b64(m.k, Uint8Array), n = K.length;
-    const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), col = new Float32Array(n * 3);
-    for (let i = 0; i < n; i++) { pos[i * 3] = P[i * 3] / 1000; pos[i * 3 + 1] = P[i * 3 + 1] / 1000; pos[i * 3 + 2] = P[i * 3 + 2] / 1000; nor[i * 3] = Q[i * 3] / 127; nor[i * 3 + 1] = Q[i * 3 + 1] / 127; nor[i * 3 + 2] = Q[i * 3 + 2] / 127; const c = MUEB.pal[K[i]] || MUEB.pal[0]; col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeBoundingSphere(); return g; });
-  MUEB.geo.set(k, pr); return pr; }
 // ---------- materiales y formas compartidas ----------
 const MATS = new Map();
 export function mat(c, o = {}) { const k = c + JSON.stringify(o); let m = MATS.get(k); if (!m) { m = new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.85, metalness: 0 }, o)); MATS.set(k, m); } return m; }
@@ -450,7 +418,7 @@ function tramoPared(g, a, b, o, hs, segs) { if (o.curva && Math.abs(o.curva) > 0
       if (h.k === 'doble') { hoja(h.a0 + 0.04, h.w / 2 - 0.05, 1); hoja(h.a1 - 0.04, h.w / 2 - 0.05, -1); } else if (h.sent) hoja(h.a1 - 0.04, h.w - 0.08, -1); else hoja(h.a0 + 0.04, h.w - 0.08, 1); } }
   lleno(s, len + (o.e1 ? gr / 2 : 0) - (o.t1 || 0)); }
 
-// la punta de una pared que dobla queda en el mismo plano que una cara de la anterior: lleva la pintura de esa cara
+// la punta de una pared que dobla queda en el mismo plano que una cara de la anterior: lleva la pintura de esa cara o, si no tiene, el color de la pared (nunca lo pintado adentro)
 function capaDe(p, i) { const P = p.pts, n = P.length, j = p.t === 'recinto' ? (i - 1 + n) % n : i - 1; if (j < 0) return null; const c = ((p.lados || {})[j] || {}).caras; if (!c) return null; const a = P[j], b = P[(j + 1) % n], d = P[(i + 1) % n], dx = d[0] - b[0], dz = d[1] - b[1], nx = -(b[1] - a[1]), nz = b[0] - a[0], L = nx * dx + nz * dz < 0 ? c.a : c.b;
   return L && L.length ? L[L.length - 1].h == null || L.length === 1 ? L[L.length - 1] : null : null; }
 // ---------- zona: un velo tenue del color de la app que se puede tocar ----------
@@ -1646,7 +1614,7 @@ export const TIPOS = {
     campos: [F.nombre, F.alto('Alto (m)', 0.3, 12), { k: 'grosor', n: 'Grosor (m)', t: 'num', min: 0.05, max: 0.6, paso: 0.05 }, { k: 'tipo', n: 'Tipo de pared', t: 'sel', ops: PAREDES.filter(q => q[0] !== 'sin') }, F.color('Color'), { k: 'revoque', n: 'Color de la cara de adentro (vacío: igual)', t: 'color' }, { k: 'interior', n: 'Cuál es la cara de adentro', t: 'sel', ops: [['', 'Un lado'], ['-1', 'El otro lado']] }, { k: 'aluminio', n: 'Color del aluminio (marcos, puertas y ventanas)', t: 'sel', ops: [['', 'Negro'], ['#c9ccce', 'Natural (anodizado)'], ['#f2f3f2', 'Blanco'], ['#6f5a45', 'Bronce'], ['#7d8186', 'Gris'], ['#a8794e', 'Símil madera']] }, { k: 'hojas', n: 'Hojas de las puertas', t: 'sel', ops: [['', 'Madera'], ['aluminio', 'Aluminio y vidrio'], ['ciega', 'Aluminio ciega']] }, { k: 'y', n: 'Altura sobre el piso (m)', t: 'num', min: 0, max: 40, paso: 0.05 }, { k: 'losa', n: 'Losa arriba con luz (fachada)', t: 'bool' }],
     armar(p, ctx) { const g = new THREE.Group(), segs = [], P = p.pts, alto = altoVista(p.alto, ctx, p);
       const pu = puntasPared(p, ctx), sig = i => grosorDe(((p.lados || {})[i] || {}).tipo || p.tipo, p.grosor) / 2;
-      for (let i = 0; i < P.length - 1; i++) { const L = (p.lados || {})[i] || {}; tramoPared(g, P[i], P[i + 1], { curva: L.curva, caras: L.caras, capa0: capaDe(p, i), y: p.y || 0, alto, real: p.alto, grosor: p.grosor, tipo: L.tipo || p.tipo, color: L.color || p.color, aluminio: p.aluminio, hojas: p.hojas, dentro: p.interior === '-1' ? -1 : 1, revoque: p.revoque, e0: i > 0 || pu[0] < 0, t0: i === 0 && pu[0] > 0 ? pu[0] : 0, e1: i === P.length - 2 && pu[1] < 0, t1: i < P.length - 2 ? sig(i + 1) : pu[1] > 0 ? pu[1] : 0, abierta: ctx && ctx.abierta ? h => ctx.abierta(p, h) : null }, (p.huecos || []).filter(h => h.s === i), segs); }
+      for (let i = 0; i < P.length - 1; i++) { const L = (p.lados || {})[i] || {}; tramoPared(g, P[i], P[i + 1], { curva: L.curva, caras: L.caras, capa0: capaDe(p, i) || ((i > 0 || pu[0] < 0) && L.caras && {}), capa1: i === P.length - 2 && pu[1] < 0 && L.caras && {}, y: p.y || 0, alto, real: p.alto, grosor: p.grosor, tipo: L.tipo || p.tipo, color: L.color || p.color, aluminio: p.aluminio, hojas: p.hojas, dentro: p.interior === '-1' ? -1 : 1, revoque: p.revoque, e0: i > 0 || pu[0] < 0, t0: i === 0 && pu[0] > 0 ? pu[0] : 0, e1: i === P.length - 2 && pu[1] < 0, t1: i < P.length - 2 ? sig(i + 1) : pu[1] > 0 ? pu[1] : 0, abierta: ctx && ctx.abierta ? h => ctx.abierta(p, h) : null }, (p.huecos || []).filter(h => h.s === i), segs); }
       if (p.losa && alto >= p.alto - 0.01) losaPared(g, P, (p.y || 0) + p.alto, p.losa === true ? 0.7 : +p.losa);
       g.userData.segs = segs; return g; } },
   recinto: { n: 'Recinto (habitación)', g: 'Construcción', forma: 'area', capa: 'base', herramienta: 'recinto', etiqueta: p => p.nombre, def: { alto: 2.6, grosor: 0.15, tipo: 'maciza', color: '#eceeef', piso: 'ceramica' },
@@ -1663,7 +1631,7 @@ export const TIPOS = {
         const lo = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: dep, bevelEnabled: false }).rotateX(-Math.PI / 2), mat(p.color || '#eceeef', { roughness: 0.92 }));   /* del color de las paredes: de afuera el canto de la losa sigue la fachada */
         lo.position.y = y + 0.04 - dep; lo.castShadow = lo.receiveShadow = true; lo.userData.losa = true; g.add(lo); }   // la losa: piso de esta planta y techo de la de abajo
       if (p.tipo === 'sin' && !p.techo && !(+p.plat > 0)) area(g, P, y + 0.05, matZona());   // zona: sin paredes ni piso, nombra un sector (por ejemplo, sobre el plano del lugar)
-      for (let i = 0; i < n; i++) { const L = (p.lados || {})[i] || {}; tramoPared(g, P[i], P[(i + 1) % n], { curva: L.curva, caras: L.caras, capa0: capaDe(p, i), y, alto, real: p.alto, grosor: p.grosor, tipo: L.tipo || p.tipo, color: L.color || p.color, aluminio: p.aluminio, hojas: p.hojas, dentro, e0: true, t1: curvaDe(p, i) || curvaDe(p, (i + 1) % n) ? 0 : grosorDe(((p.lados || {})[(i + 1) % n] || {}).tipo || p.tipo, p.grosor) / 2, abierta: ctx && ctx.abierta ? h => ctx.abierta(p, h) : null }, (p.huecos || []).filter(h => h.s === i), segs); }
+      for (let i = 0; i < n; i++) { const L = (p.lados || {})[i] || {}; tramoPared(g, P[i], P[(i + 1) % n], { curva: L.curva, caras: L.caras, capa0: capaDe(p, i) || (L.caras && {}), y, alto, real: p.alto, grosor: p.grosor, tipo: L.tipo || p.tipo, color: L.color || p.color, aluminio: p.aluminio, hojas: p.hojas, dentro, e0: true, t1: curvaDe(p, i) || curvaDe(p, (i + 1) % n) ? 0 : grosorDe(((p.lados || {})[(i + 1) % n] || {}).tipo || p.tipo, p.grosor) / 2, abierta: ctx && ctx.abierta ? h => ctx.abierta(p, h) : null }, (p.huecos || []).filter(h => h.s === i), segs); }
       // contenedor oficina: techo de chapa, esquineros y bastidor de abajo; el techo se saca cuando las paredes se ven cortadas o con la capa de techos apagada
       if (p.estilo === 'contenedor') { const H = y + (+p.alto || 2.59), oc = oscuro(), fr = mat(oc ? '#30363c' : mix(p.color || '#e6eaed', '#000', 0.3), { roughness: 0.5, metalness: 0.45 });
         for (const [x, z] of P) caja(g, x - 0.09, y, z - 0.09, x + 0.09, H + 0.07, z + 0.09, fr);
@@ -2332,17 +2300,14 @@ export const TIPOS = {
     variantes: ACCESOS.map(([clase, n]) => ({ n, o: { clase } })),
     armar: armarAcceso },
 
-  // muebles: la biblioteca propia (muebles3d.js, 22/12). Los nombres del kit viejo (Kenney, CC0) se dibujan con su equivalente nuevo y no se ofrecen más; el que no tiene equivalente queda como estaba
-  mueble: { n: 'Mueble', g: 'Muebles', forma: 'punto', capa: 'base', etiqueta: () => '', def: { modelo: 'desk' },
-    campos: [{ k: 'modelo', n: 'Qué es', t: 'sel', ops: MUEBLES_TODOS }, { k: 'mat', n: 'Colores y materiales', t: 'acabado', si: p => !viejo(p) }, { k: 'esp', n: 'Dado vuelta (el ala del otro lado)', t: 'bool', si: p => /-l$/.test(M3.nuevoDe(p.modelo) || '') }, { k: 'paleta', n: 'Estilo', t: 'sel', ops: PALETAS_NOM, si: viejo },
-      { k: 'madera', n: 'Madera o melamina', t: 'sel', ops: MADERAS, si: p => viejo(p) && tieneParte(p.modelo, ['tapa', 'cuerpo', 'madera', 'frente']) }, { k: 'tapizado', n: 'Tapizado', t: 'sel', ops: TAPIZADOS, si: p => viejo(p) && tieneParte(p.modelo, ['tela', 'asiento']) },
-      { k: 'estructura', n: 'Patas o estructura', t: 'sel', ops: ESTRUCTURAS, si: p => viejo(p) && tieneParte(p.modelo, ['estructura', 'patas']) }, ...[['ancho', 'Ancho (m)', 0], ['alto', 'Alto (m)', 1], ['fondo', 'Fondo (m)', 2]].map(([k, n, i]) => ({ k, n, t: 'num', min: 0.05, max: 8, paso: 0.05, ph: p => { const b = muebleCaja(p.modelo); return b ? Math.round(b[i] * 100) / 100 : ''; }, si: p => !M3.partesDe(p) })), { k: 'y', n: 'Altura sobre el piso (m)', t: 'num', min: 0, max: 3, paso: 0.05 }, F.r],
-    variantes: [...MUEBLES.map(([modelo, n, g]) => ({ n, g, o: { modelo }, oculto: !!M3.nuevoDe(modelo) && !JUGUETE })), ...M3.MODELOS.map(q => ({ n: q.n, g: q.g, p: q.p, b: q.b, o: { modelo: q.id } }))],
-    armar(p, ctx) { if (!viejo(p)) { M3.ponerNoche(oscuro()); return M3.armar(p, ctx); } const g = new THREE.Group(); g.userData.sinAplanar = true; tonoMueble(); const b = (MUEB.data && MUEB.data[p.modelo] && MUEB.data[p.modelo].b) || [0.8, 0.8, 0.6];
-      const caja0 = new THREE.Mesh(CAJA, mat('#c9ced2', { transparent: true, opacity: 0.35 })); caja0.scale.set(+p.ancho || b[0], +p.alto || b[1], +p.fondo || b[2]); caja0.position.y = (+p.alto || b[1]) / 2 + (p.y || 0); g.add(caja0);
-      muebleGeo(p.modelo, terminacion(p)).then(geo => { if (!geo) return; g.remove(caja0); tonoMueble(); const m = new THREE.Mesh(geo, geo.userData.real ? MUEB.real : MUEB.mat); m.position.y = p.y || 0; { const q = muebleCaja(p.modelo); if (q) m.scale.set((+p.ancho || q[0]) / q[0], (+p.alto || q[1]) / q[1], (+p.fondo || q[2]) / q[2]); } m.castShadow = m.receiveShadow = true; m.userData.dueño = caja0.userData.dueño; /* el modelo llega después: hereda de quién es, para que se pueda tocar y elegir */ g.add(m); ctx && ctx.dirty && ctx.dirty(); }).catch(() => {});
-      return g; } },
+  // muebles: la biblioteca propia (muebles3d.js, 22/12). Las maquetas guardadas con los nombres de antes (desk, chairDesk…) se dibujan con su equivalente
+  mueble: { n: 'Mueble', g: 'Muebles', forma: 'punto', capa: 'base', etiqueta: () => '', def: { modelo: 'escritorio' },
+    campos: [{ k: 'modelo', n: 'Qué es', t: 'sel', ops: M3.MODELOS.filter(q => !q.o).map(q => [q.id, q.n]), nom: p => M3.nombreDe(p.modelo) }, { k: 'mat', n: 'Colores y materiales', t: 'acabado' }, { k: 'esp', n: 'Dado vuelta (el ala del otro lado)', t: 'bool', si: p => /-l$/.test(M3.nuevoDe(p.modelo) || '') },
+      ...[['ancho', 'Ancho (m)', 0], ['alto', 'Alto (m)', 1], ['fondo', 'Fondo (m)', 2]].map(([k, n, i]) => ({ k, n, t: 'num', min: 0.05, max: 8, paso: 0.05, ph: p => { const b = muebleCaja(p.modelo); return b ? Math.round(b[i] * 100) / 100 : ''; }, si: p => !M3.partesDe(p) })), { k: 'y', n: 'Altura sobre el piso (m)', t: 'num', min: 0, max: 3, paso: 0.05 }, F.r],
+    variantes: M3.MODELOS.map(q => ({ k: q.id + (q.o ? '-' + Object.values(q.o).join('x') : ''), n: q.n, g: q.g, p: q.p, b: q.b, o: { modelo: q.id, ...q.o } })),
+    armar(p, ctx) { M3.ponerNoche(oscuro()); return M3.armar(p, ctx); } },
 };
+TIPOS.letras = { ...LETRAS, campos: [...LETRAS.campos, F.r] };   // el nombre de la empresa en la pared (letras.js)
 Object.assign(TIPOS, tiposDetalle({ brillo, pozo }, F));   // detalles de obra y estacionamiento (detalles.js)
 export const GRUPOS = ['Terreno', 'Construcción', 'Detalles de obra', 'Estacionamiento', 'Patio y plaza', 'Escritorios', 'Sillas y sofás', 'Reunión y recepción', 'Guardado', 'Tecnología', 'Cocina y comedor', 'Baño', 'Casa', 'Comercio y atención', 'Plantas y decoración', 'Luces', 'Control de acceso', 'Logística', 'Puerto', 'Vegetación', 'Equipos', 'Personas y vehículos'];
 
@@ -2652,10 +2617,10 @@ export function rampasDe(p, AN, L) { const R = (p.rampaEn || []).slice(); if (p.
   return R; }
 export function altoDe(p) { const q = { ...(TIPOS[p.t] || {}).def, ...p }; return { galpon: q.alto, bovedas: q.alto + (q.flecha || 2), modulo: (q.pisos || 1) * 3.1, edificio: (q.pisos || 1) * (q.altoPiso || 3.6) + 0.8, columna: q.alto, fila: (q.alto || 1) * 2.59, alero: q.alto, maquina: 6, tanque: q.alto, cartel: (q.altura || 0) + (q.alto || 0), recinto: 0.2, pared: q.alto - 1.4, rack: (q.clase === 'pared' ? (q.base ?? 1.5) : 0) + (+q.u > 0 ? q.u * U_RACK + 0.17 : (q.alto || 2)), gabinete: (q.base ?? 1) + (q.alto || 0.8), plano: 0.1, acceso: (ACC[q.clase] || ACC.puerta).h + 0.5, porton: q.alto + 0.3, pilar: q.alto + 0.1, caseta: q.alto + 0.2, grua: (q.alto || 40) + (q.tipo === 'movil' ? 12 : q.tipo === 'rtg' ? 3 : 20), volumen: q.alto, buque: 12, muelle: 0.8 }[p.t] ?? (q.y != null ? q.y + 0.4 : 2); }
 // de qué cuelga una pieza: 'pared', 'techo' o nada. Lo usa la maqueta para no dejar nada en el aire cuando esa pared o ese techo no se ven. En los muebles sale de `ap` (muebles-datos.js); en los equipos, de su montaje
-const CUELGA = { dpared: 'pared', aplique: 'pared', incendio: 'pared', toma: 'pared', panelacc: 'pared', plafon: 'techo', luminaria: 'techo' };
-export function colgadoDe(p) { if (p.t === 'mueble') { const q = M3.resolver(p), a = q && (DMUE[q.modelo] || {}).ap; return a === 'pared' || a === 'techo' ? a : /^(televisionModern|bathroomMirror)$/.test(p.modelo) && +p.y > 0.6 ? 'pared' : ''; } if (CUELGA[p.t]) return CUELGA[p.t]; const m = p.montaje ?? ((TIPOS[p.t] || {}).def || {}).montaje; return m === 'pared' || m === 'techo' ? m : ''; }
+const CUELGA = { dpared: 'pared', letras: 'pared', aplique: 'pared', incendio: 'pared', toma: 'pared', panelacc: 'pared', plafon: 'techo', luminaria: 'techo' };
+export function colgadoDe(p) { if (p.t === 'mueble') { const q = M3.resolver(p), a = q && (M3.fichaDe(q.modelo) || {}).ap; return a === 'pared' || a === 'techo' ? a : /^(televisionModern|bathroomMirror)$/.test(p.modelo) && +p.y > 0.6 ? 'pared' : ''; } if (CUELGA[p.t]) return CUELGA[p.t]; const m = p.montaje ?? ((TIPOS[p.t] || {}).def || {}).montaje; return m === 'pared' || m === 'techo' ? m : ''; }
 // a qué altura del piso tiene el medio lo que cuelga de una pared
-export function medioDe(p) { const y = +(p.y ?? ((TIPOS[p.t] || {}).def || {}).y ?? 0) || 0; if (p.t !== 'mueble') return y; const q = M3.resolver(p), b = q && (DMUE[q.modelo] || {}).b; return y + (+p.alto || (b ? b[1] : 0)) / 2; }
+export function medioDe(p) { const y = +(p.y ?? ((TIPOS[p.t] || {}).def || {}).y ?? 0) || 0; if (p.t !== 'mueble') return y; const q = M3.resolver(p), b = q && (M3.fichaDe(q.modelo) || {}).b; return y + (+p.alto || (b ? b[1] : 0)) / 2; }
 // claraboyas en el techo plano de un recinto (la prueba de la hora, punto 2): n claraboyas de 1,2 × 1,2 m repartidas en filas a lo largo del lado
 // más largo, a 1 m o más de las paredes; las que caerían afuera (recintos en L) no se ponen. Devuelve el contorno de cada una (para abrir el techo) y su centro.
 function claraboyas(P, n) { n = Math.max(0, Math.min(24, Math.round(n || 0))); if (!n || !P || P.length < 3) return [];
@@ -2704,7 +2669,5 @@ function techoAguas(g, p, P) { if (!P || P.length < 3) return; let la = null; fo
   g.add(R); }
 export { largoDe };
 // medida de un mueble [ancho, alto, fondo] en m (el frente mira a +z), si ya llegaron los modelos; y si va contra la pared
-export const mueblesListos = () => mueblesCargar().catch(() => null);
-export const muebleCaja = k => (!JUGUETE && M3.cajaDe(k)) || (MUEB.data && MUEB.data[k] && MUEB.data[k].b) || null;
-const PARED_VIEJOS = new Set(['desk', 'deskCorner', 'loungeSofa', 'bookcaseOpen', 'bookcaseClosedWide', 'sideTableDrawers', 'televisionModern', 'kitchenCabinet', 'kitchenSink', 'kitchenFridge', 'kitchenBar', 'toiletSquare', 'bathroomSinkSquare']);
-export const MUEBLE_PARED = { has: k => PARED_VIEJOS.has(k) || M3.contraPared(k) };
+export const muebleCaja = k => M3.cajaDe(k);
+export const MUEBLE_PARED = { has: M3.contraPared };

@@ -35,6 +35,10 @@ Todo es **inventado** (`datos.js`): el repositorio es público y ningún cliente
 | `colgado` | Lo que cuelga de una pared o del techo no queda en el aire: con las paredes cortadas se van los cuadros y el reloj; sin techo, los paneles de luz (vuelven al meterse adentro con la cámara). Los equipos y lo elegido quedan siempre a la vista. |
 | `pantalla` | La pantalla del editor en compu 1440, ventana baja 1366×680, 1024, tablet 820 (dedo) y celular 390 (dedo): las barras, el inventario y la ficha entran, no se pisan, no cortan textos y con el dedo nada mide menos de 44 px. Cada botón de arriba lleva su nombre. Las familias están y todo lo que se ve tiene su foto. El buscador entiende «tele», «enchufe» y errores de tipeo. Favoritos guarda y saca. Tab, flechas, Enter y arrastrar una tarjeta a la barra. El muestrario cambia un color. Ajustes › Apariencia cambia los íconos al momento. Sin errores. |
 
+| `ambientes` | Cinco recintos se amueblan solos y todo queda adentro; un solo Ctrl+Z; por el menú, como lo usa la gente. «Otra propuesta» cambia el reparto y respeta lo puesto a mano; otro estilo cambia los materiales y no el reparto; el botón está en la ficha. |
+
+**Ambientes sin navegador:** `node servidor/pruebas/motor/ambientes.mjs 440 1` arma 440 recintos al azar (tamaño, giro, en L, puertas, ventanas, columnas; el segundo número es la semilla), los amuebla y controla con cuentas propias que nada quede afuera ni encimado, que las puertas abran, que nada alto tape una ventana y que se llegue caminando a cada silla y a cada artefacto. Tarda un par de minutos.
+
 ## Probado que avisa
 El 6/12 se rompió el código a propósito dos veces y la prueba lo marcó:
 - **Sin la pausa del paseo:** marcó que la cámara se movió 1,36 m y que el muñeco no estaba escondido.

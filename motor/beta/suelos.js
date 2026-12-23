@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { cesped } from './vegetacion.js?v=5';
 import { ruido } from './ruido.js?v=1';
 
+
 // a: color, b: color de la otra parte, m: cuánto pesan [nube grande, manchas, grano, piedritas], junta: losas [metros, metros], r: aspereza, hierba: briznas de cerca, uso: manchas y rodadas
 const S = {
   pasto: { a: '#66733f', b: '#7a7c4a', m: [0.04, 0.05, 0.1, 0], r: 0.96, hierba: 1 }, pasto2: { a: '#5f7041', b: '#6f7a48', m: [0.04, 0.05, 0.1, 0], r: 0.96, hierba: 1 }, monte: { a: '#59623d', b: '#756c48', m: [0.08, 0.1, 0.14, 0.05], r: 0.98, hierba: 0.7 },

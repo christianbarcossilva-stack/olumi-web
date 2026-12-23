@@ -6,6 +6,7 @@ Uso, desde la raíz del repositorio:  python3 servidor/motor_pase.py
 - La versión oficial anterior queda archivada en /motor/archivo/<fecha>/.
 """
 import re, sys, pathlib
+if len(sys.argv) > 1: sys.exit(__doc__)   # no lleva opciones: con cualquiera (--help) solo muestra esto y no pasa nada
 R = pathlib.Path(__file__).resolve().parent.parent / 'motor'
 B = R / 'beta'
 CAMBIOS = [("'../texturas.js", "'./texturas.js"), ("'../plano.js", "'./plano.js"), ("'../avatar.js", "'./avatar.js"),

@@ -10,6 +10,8 @@ def ruido(h, w, sy, sx, s=0):   # ruido suave que cierra en los cuatro lados; sy
     n = np.fft.fft2(azar(s).standard_normal((h, w))); fy, fx = np.fft.fftfreq(h)[:, None], np.fft.fftfreq(w)[None]; r = np.fft.ifft2(n * np.exp(-2 * pi ** 2 * ((fy * sy) ** 2 + (fx * sx) ** 2))).real; return (r - r.mean()) / (r.std() + 1e-9)
 def guardar(d, nom, a, q=80, sin=False): im = Image.fromarray(np.clip(np.round(a * 255), 0, 255).astype(np.uint8)); p = Path(d) / (nom + '.webp'); im.save(p, 'WEBP', quality=q, method=6, lossless=sin, exact=sin); print(f'{nom:14s} {im.size} {p.stat().st_size / 1024:6.1f} KB')
 def relieve(h, k): gx = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) * k; gy = (np.roll(h, 1, 0) - np.roll(h, -1, 0)) * k; n = np.stack([-gx, -gy, np.ones_like(h)], 2); return n / np.linalg.norm(n, axis=2, keepdims=True) * .5 + .5
+def fino(h, s):   # saca las manchas más grandes que s puntos: son las que delatan que la textura se repite
+    fy, fx = np.fft.fftfreq(h.shape[0])[:, None], np.fft.fftfreq(h.shape[1])[None]; return np.fft.ifft2(np.fft.fft2(h) * (1 - np.exp(-2 * pi ** 2 * ((fy * s) ** 2 + (fx * s) ** 2)))).real + h.mean()
 def neutra(m, a=.8): return m / m.mean((0, 1), keepdims=True) * a   # promedio parejo: el color del acabado manda
 
 # chapa de madera: hojas de 15 cm. La fase de los anillos avanza un número entero a lo largo, así los arcos quedan abiertos para un lado, como en una tabla de verdad, y cierra sin junta.
@@ -26,7 +28,7 @@ def madera(sem, anillo, hojas, ani, poros, fibra, onda, veteado, ramp, W=1024, H
 def tela(H=256, n=32, sem=5):   # 32 hilos en 256 puntos: al achicarse de lejos promedia justo y no hace cuadriculado
     R = azar(sem); p = H / n; y, x = np.mgrid[0:H, 0:H] + .5; ix, iy = (x // p).astype(int) % n, (y // p).astype(int) % n; fx, fy = x / p % 1 - .5, y / p % 1 - .5; arriba = (ix + iy) % 2 == 0; gu = 1 + R.uniform(-.13, .13, (2, n)); luz = R.normal(0, 1, (2, n)); pel = ruido(H, H, 2.2, .7, 8), ruido(H, H, .7, 2.2, 9)
     hv = np.sqrt(np.clip(1 - (fx * 2 / (1.02 * gu[0][ix])) ** 2, 0, 1)) * (.62 + .38 * np.cos(fy * pi) * np.where(arriba, 1, -.8)); hh = np.sqrt(np.clip(1 - (fy * 2 / (1.02 * gu[1][iy])) ** 2, 0, 1)) * (.62 + .38 * np.cos(fx * pi) * np.where(arriba, -.8, 1)); v = hv > hh; h = np.maximum(hv, hh) + .05 * np.where(v, *pel)
-    lum = .74 + .26 * h + .035 * np.where(v, luz[0][ix], luz[1][iy]) + .03 * np.where(v, *pel) + .02 * ruido(H, H, 14, 14, 3); return h, neutra(np.repeat(lum[..., None], 3, 2), .82)
+    lum = .74 + .26 * h + .035 * np.where(v, luz[0][ix], luz[1][iy]) + .03 * np.where(v, *pel); return h, neutra(np.repeat(fino(lum, 7)[..., None], 3, 2), .82)
 
 def cuero(H=512, celdas=2600, sem=3):   # grano de cuero: celdas irregulares con su pliegue
     R = azar(sem); P = R.random((celdas, 2)) * H; Q = np.concatenate([P + (i * H, j * H) for i in (-1, 0, 1) for j in (-1, 0, 1)]); Q = Q[(Q > -40).all(1) & (Q < H + 40).all(1)]; y, x = np.mgrid[0:H, 0:H]; wx, wy = ruido(H, H, 7, 7, 1) * 1.6, ruido(H, H, 7, 7, 2) * 1.6; X = np.stack([(y + wy).ravel(), (x + wx).ravel()], 1); g = {}; c = 16
@@ -46,8 +48,8 @@ def malla(H=128, nx=8, ny=8):   # tejido de malla: agujeros alargados en tresbol
 def piedra(H=512, sem=11):   # cuarzo de grano fino, con partículas claras y oscuras
     b = ruido(H, H, 1.1, 1.1, sem); c = ruido(H, H, 2.4, 2.4, sem + 1); g = ruido(H, H, 60, 60, sem + 2); m = 1 + .018 * g + .02 * ruido(H, H, .6, .6, sem + 3) - .2 * np.clip(b - 1.75, 0, 1) + .12 * np.clip(-b - 1.9, 0, 1) - .13 * np.clip(c - 2.1, 0, 1); return neutra(np.stack([m, m, m * 1.004], 2), .86)
 def uso(H=256): m = .5 + .035 * ruido(H, H, 22, 22, 1) + .025 * ruido(H, H, 7, 30, 2) + .02 * ruido(H, H, 1.6, 1.6, 3); return np.clip(m, 0, 1)   # apenas manoseado: rompe el brillo parejo de lo liso
-def cepillado(H=256): return np.clip(.5 + .17 * ruido(H, H, .5, 60, 5) + .1 * ruido(H, H, 1.2, 120, 6), 0, 1)
-def alfombra(H=256): h = ruido(H, H, 1.1, 1.1, 21) * .6 + ruido(H, H, 2.6, 2.6, 22) * .5; m = .85 + .07 * h + .03 * ruido(H, H, 30, 30, 23); return h, neutra(np.repeat(m[..., None], 3, 2), .8)
+def cepillado(H=256): return np.clip(.5 + .055 * ruido(H, H, .5, 60, 5) + .03 * ruido(H, H, 1.2, 120, 6), 0, 1)
+def alfombra(H=256): h = fino(ruido(H, H, 1.1, 1.1, 21) * .6 + ruido(H, H, 2.6, 2.6, 22) * .5, 7); m = .85 + .08 * h; return h, neutra(np.repeat(m[..., None], 3, 2), .8)
 
 # hojas: lámina de 8 columnas (128 × 512 cada una): u va de borde a borde y v de la base a la punta. Lugares: 0 lira, 1 corazón, 2 lengua de suegra, 3 palma, 4 zamioculca, 5 drácena, 6 corteza, 7 suculenta
 def hojas(W=128, H=512):

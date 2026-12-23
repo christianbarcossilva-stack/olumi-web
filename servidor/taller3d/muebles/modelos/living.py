@@ -54,7 +54,7 @@ def butaca(m):
     with m.en(0, -.045, .315): cojin(m, .535, .545, .135, r=.12, bomba=.02)
     patitas(m, .40, .40, .235, r=.013, abre=.045)
 @mueble('puf', 'Puf', S, dict(tela='tela-mostaza', goma='goma'), 'banquito apoyapiés living', dict(x=[-.03, .03], z=[-.03, .03]), bajo=1, u=dict(asientos=[[0, .40, 0, 0]]))
-def puf(m, D=.46, h=.42): m.cil(0, 0, 0, .02, D / 2 - .04, 'goma', 24, 0); m.almohadon(lambda q: elipse(D - 2 * q, D - 2 * q, 40 if m.fino else 18 if m.medio else 10), [(.02, .018), (.004, .024), (0, .045), (0, h * .5), *([(0, h - .062), (-.003, h - .057), (-.003, h - .053), (0, h - .048)] if m.fino else []), (.004, h - .03), (.018, h - .010), (.05, h - .001), (.11, h + .003)] if m.medio else [(.01, .018), (0, .06), (0, h - .05), (.04, h)], 'tela')
+def puf(m, D=.46, h=.42): m.cil(0, 0, 0, .02, D / 2 - .04, 'goma', 24, 0); m.almohadon(lambda q: elipse(D - 2 * q, D - 2 * q, 72 if m.fino else 28 if m.medio else 12), [(.02, .018), (.004, .024), (0, .045), (0, h * .5), *([(0, h - .062), (-.003, h - .057), (-.003, h - .053), (0, h - .048)] if m.fino else []), (.004, h - .03), (.018, h - .010), (.05, h - .001), (.11, h + .003)] if m.medio else [(.01, .018), (0, .06), (0, h - .05), (.04, h)], 'tela')
 @mueble('banco', 'Banco tapizado', S, dict(tela='tela-gris', pata='metal-negro', goma='goma'), 'pie de cama vestuario espera', dict(x=[-.35, .35], z=[-.08, .08]), contra=1, u=dict(asientos=[[-.3, .45, 0, 0], [.3, .45, 0, 0]]))
 def banco(m, w=1.2, d=.4, h=.46):
     with m.en(z=h - .105): cojin(m, w, d, .10, r=.03, bomba=.012)
