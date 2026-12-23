@@ -3,8 +3,8 @@
 // arboleda: el conjunto de todos los árboles de la maqueta, que se dibuja junto y con más o menos detalle según lo lejos que esté cada uno.
 // El viento es uno solo: lo calcula la placa de video, mueve más la punta que la base y recorre el lugar como una ola, así dos árboles vecinos no se mueven iguales.
 import { THREE } from './nucleo.js?v=48';
-import { pintar } from './hojas.js?v=2';
-import { formaDe, ESPECIE } from './arboles.js?v=2';
+import { pintar } from './hojas.js?v=3';
+import { formaDe, ESPECIE } from './arboles.js?v=3';
 import { alfombra } from './cesped.js?v=1';
 
 const CEL = typeof matchMedia === 'function' && matchMedia('(pointer:coarse)').matches, TAU = Math.PI * 2, V3 = (x, y, z) => new THREE.Vector3(x, y, z), ARRIBA = V3(0, 1, 0);
@@ -20,7 +20,7 @@ const LAM = new Map(), PISOS = {}, LLEGAN = new Set(), ESC = CEL ? 0.5 : 1, FALT
 function aTextura(M, srgb) { const t = new THREE.DataTexture(M[0].data, M[0].width, M[0].height); t.mipmaps = M; t.generateMipmaps = false; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 4; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return t; }
 function lista(k, L) { if (LAM.get(k)?.color) return; const P = PISOS[k]; if (P) { const q = L.color[0]; P.t.dispose(); P.t.image = { data: q.data, width: q.width, height: q.height }; P.t.needsUpdate = true; if (L.media) P.media.value = L.media; LAM.set(k, { color: P.t }); for (const f of LLEGAN) f(); return; } LAM.set(k, { color: aTextura(L.color, true), relieve: aTextura(L.relieve, false), zonas: L.zonas }); for (const f of LLEGAN) f(); }
 const pintaAca = o => setTimeout(() => { const k = o.k; o.k = null; if (k) lista(k, pintar(k, ESC)); reparte(); }, 0);
-function obrero() { const o = { k: null, w: null }; try { if (typeof OffscreenCanvas === 'undefined') throw 0; const w = o.w = new Worker(new URL('./hojas-obrero.js?v=2', import.meta.url), { type: 'module' }); w.onmessage = ({ data: d }) => { if (!d.L) return pintaAca(o); o.k = null; lista(d.k, d.L); reparte(); }; w.onerror = e => { e.preventDefault(); o.w = null; pintaAca(o); }; } catch (e) { o.w = null; } return o; }
+function obrero() { const o = { k: null, w: null }; try { if (typeof OffscreenCanvas === 'undefined') throw 0; const w = o.w = new Worker(new URL('./hojas-obrero.js?v=3', import.meta.url), { type: 'module' }); w.onmessage = ({ data: d }) => { if (!d.L) return pintaAca(o); o.k = null; lista(d.k, d.L); reparte(); }; w.onerror = e => { e.preventDefault(); o.w = null; pintaAca(o); }; } catch (e) { o.w = null; } return o; }
 let abrio = 0;   // se empieza a pintar con el primer cuadro (ahí ya se sabe qué hay cerca) o, si no llega, al segundo
 function reparte() { if (abrio < 2) { if (!abrio) { abrio = 1; setTimeout(() => { if (abrio < 2) { abrio = 2; reparte(); } }, 1000); } return; } if (!OBR) OBR = Array.from({ length: !CEL && navigator.hardwareConcurrency >= 4 ? 2 : 1 }, obrero); for (const o of OBR) { if (o.k || !FALTA.size) continue; let k = '', m = Infinity; for (const [q, v] of FALTA) if (v < m) { m = v; k = q; } FALTA.delete(k); if (LAM.get(k)?.color) { reparte(); return; } o.k = k; o.w ? o.w.postMessage({ k, E: ESC }) : pintaAca(o); } }
 // ya: hace falta en este momento (la foto del inventario); si no, se pide y devuelve null hasta que llegue

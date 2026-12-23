@@ -4,7 +4,7 @@
 // Cada punto lleva: hacia dónde le da la luz (la forma de la copa, no la del cuadro), su tono, y aV: cuánto lo mueve el viento, con qué compás, cuánto
 // tiembla y qué tan afuera de la copa está (adentro es más oscuro); en la corteza ese último va negativo.
 import * as THREE from 'three';
-import { azar, TAU } from './hojas.js?v=2';
+import { azar, TAU } from './hojas.js?v=3';
 
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z), Y = V3(0, 1, 0), mz = (a, b, k) => a + (b - a) * k, cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
 export const flex = y => 0.0016 * y * y;   // cuánto se corre cada altura con el viento, en metros (a 10 m, unos 16 cm)
