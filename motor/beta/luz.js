@@ -7,7 +7,7 @@
 import { THREE } from './nucleo.js?v=49';
 import { LUZ, PAG } from './sombreado.js?v=8';
 import * as TE from './techos.js?v=21';
-import { contorno, centro, nivelDe, ALTO_PLANTA, areaSig, tonoDe, TIPOS, ABERTURAS, arcoDe, curvaDe, colgadoDe } from './piezas.js?v=186';
+import { contorno, centro, nivelDe, ALTO_PLANTA, areaSig, tonoDe, TIPOS, ABERTURAS, arcoDe, curvaDe, colgadoDe } from './piezas.js?v=187';
 import { materialDe } from './obra.js?v=9';
 import * as M3 from './muebles3d.js?v=25';
 import { espejos } from './espejos.js?v=13';

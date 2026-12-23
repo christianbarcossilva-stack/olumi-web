@@ -4,7 +4,7 @@
 import { THREE } from './nucleo.js?v=49';
 import { mergeGeometries } from 'three/addons/BufferGeometryUtils.js';
 import * as PO from './postes.js?v=1';
-import * as NV from './naves.js?v=3';
+import * as NV from './naves.js?v=4';
 import { chapa, frente, matTex } from './texturas.js?v=22';
 import { matsCuerpo, marco as marcoCont, tanque as tanqueGeo, navieraDe, navieraAlAzar, H_CONT } from './contenedor.js?v=26';
 import { gabineteDoc, rackDoc } from './interior.js?v=19';
@@ -19,7 +19,7 @@ import { tiposInstalaciones } from './instalaciones.js?v=20';
 import { tiposAscensor, contornoAsc, medidasAsc } from './ascensor.js?v=20';
 import { MATERIALES, muestra as muestraObra } from './obra.js?v=9';
 import * as M3 from './muebles3d.js?v=25';
-import * as AF from './afuera.js?v=16';
+import * as AF from './afuera.js?v=17';
 import * as CE from './cerco.js?v=10';
 import { suelo3d, ribete, chacra } from './suelos.js?v=22';
 import { manchaCampo } from './vision.js?v=25';

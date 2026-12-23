@@ -3,7 +3,7 @@
 // está hecho (chapa, hormigón, cortina, panel, vidrio…). El dibujo fino —la onda con su sombra, los tornillos, los solapes, las tablillas— se calcula en cada punto de la
 // pantalla promediando lo que entra en ese punto: de cerca se ve todo y de lejos se funde solo, sin rayas que titilen.
 import { THREE } from './nucleo.js?v=49';
-import { laminas } from './afuera.js?v=16';
+import { laminas } from './afuera.js?v=17';
 import { reflejar, matSombra } from './vehiculos.js?v=21';
 
 // ---------- el material ----------

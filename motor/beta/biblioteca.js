@@ -2,7 +2,7 @@
 // Se guarda en este equipo. La app puede guardarlo en la cuenta si da host.construcciones { leer() → lista, guardar(lista) }. (Los ajustes de la cuenta viajan en la credencial
 // de cada pedido, que tiene un tamaño máximo: por eso las construcciones no van ahí.)
 import { THREE } from './nucleo.js?v=49';
-import { armarPieza, TIPOS, ALTO_PLANTA, nivelDe, centro } from './piezas.js?v=186';
+import { armarPieza, TIPOS, ALTO_PLANTA, nivelDe, centro } from './piezas.js?v=187';
 
 const CLAVE = 'motor.construcciones', FUERA = ['uid', 'doc', 'puerta', 'ip', 'mac', 'notas', 'esclusa', 'ctrl', 'ctrlN', 'candado', 'fijo', 'conj'];   // lo que es de un cliente (equipos, puertas reales, direcciones) no viaja a otra maqueta
 export function biblioteca(M, H) { const { motor, host, esc, svg } = M; let L = null, C = null;
