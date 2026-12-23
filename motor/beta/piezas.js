@@ -13,10 +13,10 @@ import * as VEH from './vehiculos.js?v=6';
 import { plantar, pasto } from './vegetacion.js?v=6';
 import * as TE from './techos.js?v=6';
 import { MATERIALES, muestra as muestraObra } from './obra.js?v=3';
-import * as M3 from './muebles3d.js?v=5';
+import * as M3 from './muebles3d.js?v=6';
 import { suelo3d, ribete } from './suelos.js?v=4';
 import { manchaCampo } from './vision.js?v=7';
-import { LETRAS } from './letras.js?v=2';
+import { LETRAS } from './letras.js?v=3';
 
 // ---------- materiales y formas compartidas ----------
 const MATS = new Map();
@@ -1633,7 +1633,7 @@ export const TIPOS = {
         const lo = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: dep, bevelEnabled: false }).rotateX(-Math.PI / 2), mat(p.color || '#eceeef', { roughness: 0.92 }));   /* del color de las paredes: de afuera el canto de la losa sigue la fachada */
         lo.position.y = y + 0.04 - dep; lo.castShadow = lo.receiveShadow = true; lo.userData.losa = true; g.add(lo); }   // la losa: piso de esta planta y techo de la de abajo
       if (p.tipo === 'sin' && !p.techo && !(+p.plat > 0)) area(g, P, y + 0.05, matZona());   // zona: sin paredes ni piso, nombra un sector (por ejemplo, sobre el plano del lugar)
-      for (let i = 0; i < n; i++) { const L = (p.lados || {})[i] || {}; tramoPared(g, P[i], P[(i + 1) % n], { curva: L.curva, caras: L.caras, capa0: capaDe(p, i) || (L.caras && {}), y, alto, real: p.alto, grosor: p.grosor, tipo: L.tipo || p.tipo, color: L.color || p.color, aluminio: p.aluminio, hojas: p.hojas, dentro, e0: true, t1: curvaDe(p, i) || curvaDe(p, (i + 1) % n) ? 0 : grosorDe(((p.lados || {})[(i + 1) % n] || {}).tipo || p.tipo, p.grosor) / 2, abierta: ctx && ctx.abierta ? h => ctx.abierta(p, h) : null }, (p.huecos || []).filter(h => h.s === i), segs); }
+      for (let i = 0; i < n; i++) { const L = (p.lados || {})[i] || {}; tramoPared(g, P[i], P[(i + 1) % n], { curva: L.curva, caras: L.caras, capa0: capaDe(p, i) || (L.caras && {}), capa1: L.caras && {}, y, alto, real: p.alto, grosor: p.grosor, tipo: L.tipo || p.tipo, color: L.color || p.color, aluminio: p.aluminio, hojas: p.hojas, dentro, e0: true, t1: curvaDe(p, i) || curvaDe(p, (i + 1) % n) ? 0 : grosorDe(((p.lados || {})[(i + 1) % n] || {}).tipo || p.tipo, p.grosor) / 2, abierta: ctx && ctx.abierta ? h => ctx.abierta(p, h) : null }, (p.huecos || []).filter(h => h.s === i), segs); }
       // contenedor oficina: techo de chapa, esquineros y bastidor de abajo; el techo se saca cuando las paredes se ven cortadas o con la capa de techos apagada
       if (p.estilo === 'contenedor') { const H = y + (+p.alto || 2.59), oc = oscuro(), fr = mat(oc ? '#30363c' : mix(p.color || '#e6eaed', '#000', 0.3), { roughness: 0.5, metalness: 0.45 });
         for (const [x, z] of P) caja(g, x - 0.09, y, z - 0.09, x + 0.09, H + 0.07, z + 0.09, fr);

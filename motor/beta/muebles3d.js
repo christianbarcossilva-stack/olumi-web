@@ -32,7 +32,11 @@ const ACAB = new Map(ACABADOS.map(a => [a.id, a]));
 // ---------- texturas y materiales (cada uno se arma una sola vez) ----------
 const TEX = new Map(), MATS = new Map(), OYEN = new Set(); let faltan = 0;
 const avisar = () => { for (const f of [...OYEN]) f(); };
-function tex(nom, m, srgb) { if (TEX.has(nom)) return TEX.get(nom); faltan++; const t = new THREE.TextureLoader().load(AQUI + nom.split('#')[0] + '.webp?v=' + (DATOS._tex || 1), () => { faltan--; avisar(); }, undefined, () => { faltan--; }); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.repeat.set(1 / m[0], 1 / m[1]); TEX.set(nom, t); return t; }
+// mientras una textura llega se usa un píxel con su color medio: con una conexión lenta (o sin conexión) nada se ve negro
+const MEDIO = { alfombra: '#cccccc', piedra: '#dbdbdb', malla: 'rgba(171,171,171,.43)', hojas: '#648150', lomos: '#898580', cuadros: '#b3b0a4', estampas: '#a8aaaa', pantallas: '#33414c', uso: '#808080', cepillado: '#808080' }, PIXEL = new Map();
+const pixel = c => { if (!PIXEL.has(c)) { const q = document.createElement('canvas'), x = q.getContext('2d'); q.width = q.height = 1; x.fillStyle = c; x.fillRect(0, 0, 1, 1); PIXEL.set(c, q); } return PIXEL.get(c); };
+function tex(nom, m, srgb) { if (TEX.has(nom)) return TEX.get(nom); faltan++; const k = nom.split('#')[0], t = new THREE.Texture(pixel(/-n$/.test(k) ? '#8080ff' : MEDIO[k] || '#d1d1d1')); new THREE.ImageLoader().load(AQUI + k + '.webp?v=' + (DATOS._tex || 1), im => { t.dispose(); t.image = im; t.needsUpdate = true; faltan--; avisar(); }, undefined, () => { faltan--; });
+  t.needsUpdate = true; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.repeat.set(1 / m[0], 1 / m[1]); TEX.set(nom, t); return t; }
 // sombra de contacto horneada en cada vértice: tapa la luz pareja (y su reflejo) en rincones, abajo de las tapas y contra el piso; del sol, apenas
 const SOMBRA_V = ['#include <common>', '#include <common>\nattribute float ao; varying float vAo;', '#include <begin_vertex>', '#include <begin_vertex>\nvAo = ao;'];
 const SOMBRA_F = `#include <aomap_fragment>

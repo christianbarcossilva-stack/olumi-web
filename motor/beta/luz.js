@@ -7,9 +7,9 @@
 import { THREE } from './nucleo.js?v=34';
 import { LUZ, PAG } from './sombreado.js?v=3';
 import * as TE from './techos.js?v=6';
-import { contorno, nivelDe, ALTO_PLANTA, areaSig, tonoDe, TIPOS, ABERTURAS, arcoDe, curvaDe, colgadoDe } from './piezas.js?v=151';
+import { contorno, nivelDe, ALTO_PLANTA, areaSig, tonoDe, TIPOS, ABERTURAS, arcoDe, curvaDe, colgadoDe } from './piezas.js?v=152';
 import { materialDe } from './obra.js?v=3';
-import * as M3 from './muebles3d.js?v=5';
+import * as M3 from './muebles3d.js?v=6';
 
 const T = 0.1, TAU = Math.PI * 2;   // T: metros de cada cuadro del mapa de ambientes
 const dentro = (x, z, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[i], b = P[j]; if ((a[1] > z) !== (b[1] > z) && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
