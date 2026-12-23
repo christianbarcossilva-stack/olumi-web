@@ -26,7 +26,7 @@ export function vistas(M) { const { motor, objs, mundo } = M;
     for (const o of MU) { const k = o.p.id + '#' + o.i, antes = !!EST.get(k), dx = c.x - o.x, dz = c.z - o.z, l = Math.hypot(dx, dz) || 1, s = (dx * o.n[0] + dz * o.n[1]) / l, u = antes ? 0.12 : 0.2, li = k === pegada ? o.i : sel && sel.id === o.p.id ? (sel.hueco != null ? ((o.p.huecos || [])[sel.hueco] || {}).s : sel.lado) : null;
       const baja = !todas && !o.p._p && li !== o.i && (plano || (s > u && o.der) || (s < -u && o.izq)); if (baja !== antes) { EST.set(k, baja); cambio = true; } }
     return cambio; }
-  function vestir(g) { const id = (g.userData.pieza || {}).id; g.traverse(k => { const v = k.userData.vl; if (v) k.visible = v.endsWith('c') === !!(activa() && EST.get(id + '#' + v.slice(0, -1))); }); }
+  function vestir(g) { const id = (g.userData.pieza || {}).id; g.traverse(k => { const v = k.userData.vl; if (v) k.visible = v.endsWith('c') === !!(activa() && EST.get(id + '#' + v.slice(0, -1))) && (!k.userData.vs || !!EST.get(k.userData.vs)); }); }   // vs: el remate de una esquina, solo si la pared que la cubre está baja
   // lo que cuelga de una pared baja no se dibuja (enElAire, en maqueta.js, pregunta acá: suelto); un equipo queda, con un hilo fino hasta donde está cortada su pared
   const hilo = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0x8a949c, transparent: true, opacity: 0.75 })); hilo.frustumCulled = false; hilo.visible = false; motor.scene.add(hilo);
   // con paredes cortadas o al ras (h: a qué altura) y con recortadas (la suya); en la planta (2D) lo de la pared se ve desde arriba
