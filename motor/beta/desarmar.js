@@ -2,7 +2,7 @@
 // son todos ítems separados que hacen un conjunto y conforman un edificio»).
 // partes(p, ctx) da las piezas sueltas que forman una construcción, en el mismo lugar y con las mismas medidas. Son piezas del catálogo de siempre
 // (pilar, pared con sus puertas y ventanas, losa, cerco, árbol, vehículo): se eligen, se corren, se giran, se copian y se sacan de a una.
-import { TIPOS, areaSig, puntosArboles, offset, aLoLargo } from './piezas.js?v=158';
+import { TIPOS, areaSig, puntosArboles, offset, aLoLargo } from './piezas.js?v=159';
 import { partesDe } from './muebles3d.js?v=9';
 
 const R3 = v => Math.round(v * 1000) / 1000, corto = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
