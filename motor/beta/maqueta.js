@@ -26,7 +26,7 @@ import { tendido, tocaRed } from './instalaciones.js?v=42';
 import { ordenar } from './ordenar.js?v=73';
 import { soplar } from './vegetacion.js?v=38';
 import { partes, seDesarma } from './desarmar.js?v=94';
-import { TIPOS, armarPieza, tapaPasto, revPiso, centro, altoDe, matSuelo, andenesDe, nivelesDe, rampasDe, ABERTURAS, areaSig, ACCESOS, ACC, CERRADURAS, claseAcceso, colorAcceso, AMB, cotaEn, cajones, ALTO_PLANTA, altoPlanta, nivelDe, NOM_PLANTA, CON_TECHO, postesDe, uRack, U_RACK, muebleCaja, MUEBLE_PARED, cieloEn, alturaPiso, colgadoDe, acabados } from './piezas.js?v=225';
+import { TIPOS, armarPieza, agujereado, fijaAgujeros, tapaPasto, revPiso, centro, altoDe, matSuelo, andenesDe, nivelesDe, rampasDe, ABERTURAS, areaSig, ACCESOS, ACC, CERRADURAS, claseAcceso, colorAcceso, AMB, cotaEn, cajones, ALTO_PLANTA, altoPlanta, nivelDe, NOM_PLANTA, CON_TECHO, postesDe, uRack, U_RACK, muebleCaja, MUEBLE_PARED, cieloEn, alturaPiso, colgadoDe, acabados } from './piezas.js?v=225';
 import { crearTandas, ACABADOS, acabado, acabadoActual, zonasDe } from './muebles3d.js?v=40';
 import { crearAfuera, alaHora, suelto } from './afuera.js?v=43';
 import { crearLotes } from './lotes.js?v=8';
@@ -759,6 +759,8 @@ export async function abrirMaqueta(o) {
   const grupo = () => { const L = [...MULTI].filter(q => E.piezas.includes(q)); return L.length > 1 ? L : null; };
   const puntoPtr = { x: null, y: null }; canvas.addEventListener('pointermove', e => { puntoPtr.x = e.clientX; puntoPtr.y = e.clientY; });
   function cajaGrupo(L) { let a = Infinity, b = -Infinity, c = Infinity, d = -Infinity; for (const q of L) for (const k of (q.pts || [[q.x || 0, q.z || 0]])) { a = Math.min(a, k[0]); b = Math.max(b, k[0]); c = Math.min(c, k[1]); d = Math.max(d, k[1]); } return [Math.round((a + b) / 2 * 2) / 2, Math.round((c + d) / 2 * 2) / 2]; }
+  // lo que se elige junto (recuadro, Ctrl+A): lo que se ve y no está fijo. El terreno queda, menos la vereda que rodea una construcción, que va con ella
+  const deGrupo = q => { const g = objs.get(q.id); return !!g && g.visible && !(q.fijo || q.candado || q._p || q._vivo || q.t === 'plano') && (q.t !== 'terreno' || agujereado(q)); };
   function elegirGrupo(L) { MULTI.clear(); for (const q of L) MULTI.add(q); marcarMulti(); SEL = L[0] || null; CON.alElegir(SEL); marcar(); info(); hint(MULTI.size ? cuantas() : PISTA.varias); }
   function elegirEdificio(p) { const L = CON.edificio(p); elegirGrupo(L); toast(`El edificio entero: ${L.length} piezas. Se mueve, se gira, se copia y se saca junto`); }
   function girarGrupo(L, giro) { const [cx, cz] = cajaGrupo(L), c = Math.cos(giro), s = Math.sin(giro), rot = k => [Math.round((cx + (k[0] - cx) * c + (k[1] - cz) * s) * 1000) / 1000, Math.round((cz - (k[0] - cx) * s + (k[1] - cz) * c) * 1000) / 1000];
@@ -773,7 +775,7 @@ export async function abrirMaqueta(o) {
   const conjunto = p => p.conj ? E.piezas.filter(x => x.conj === p.conj) : [];
   // copias del grupo con identificadores nuevos: lo que una pieza nombra de otra del grupo (una puerta en su pared, la esclusa) apunta a la copia
   function clonarGrupo(L, dx, dz, o = {}) { const M = new Map(L.map(q => [q.id, nuevoId(q.t)])), nuevos = new Set(M.values()), re = v => Array.isArray(v) ? v.map(re) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, re(x)])) : typeof v === 'string' && M.has(v) ? M.get(v) : v;
-    const GR = new Map(), otroG = v => GR.get(v) || GR.set(v, v + Math.random().toString(36).slice(2, 5)).get(v), hechos = L.map(q0 => { const q = re(JSON.parse(JSON.stringify(q0))); q.id = M.get(q0.id); if (q.gr) q.gr = otroG(q.gr); if (q.conj) q.conj = otroG(q.conj); delete q.uid; delete q.doc; delete q.candado; delete q.fijo; delete q._p; if (q.esclusa && !nuevos.has(q.esclusa)) delete q.esclusa;
+    const GR = new Map(), otroG = v => GR.get(v) || GR.set(v, v + Math.random().toString(36).slice(2, 5)).get(v), hechos = L.map(q0 => { const q = re(JSON.parse(JSON.stringify(q0))); q.id = M.get(q0.id); fijaAgujeros(q); if (q.gr) q.gr = otroG(q.gr); if (q.conj) q.conj = otroG(q.conj); delete q.uid; delete q.doc; delete q.candado; delete q.fijo; delete q._p; if (q.esclusa && !nuevos.has(q.esclusa)) delete q.esclusa;
       if (Array.isArray(q.huecos)) for (const h of q.huecos) { if (h && h.acc && !nuevos.has(h.acc)) delete h.acc; if (h && h.and && !nuevos.has(h.and)) delete h.and; }
       if (q.pts) q.pts = q.pts.map(k => [Math.round((k[0] + dx) * 100) / 100, Math.round((k[1] + dz) * 100) / 100, ...k.slice(2)]); else { q.x = Math.round(((q.x || 0) + dx) * 100) / 100; q.z = Math.round(((q.z || 0) + dz) * 100) / 100; } if (o.cambia) o.cambia(q); return q; });
     { const ya = new Set(E.piezas.map(q => q.nombre).filter(Boolean)); for (const q of hechos) if (q.nombre && ya.has(q.nombre) && !/^(terreno|calle)$/.test(q.t)) { const m = /^(.*?)(\d+)$/.exec(q.nombre), base = m ? m[1] : q.nombre + ' ', w = m ? m[2].length : 1; let n = m ? +m[2] : 1; do n++; while (ya.has(base + String(n).padStart(w, '0'))); q.nombre = base + String(n).padStart(w, '0'); ya.add(q.nombre); } else if (q.nombre) ya.add(q.nombre); }
@@ -1140,7 +1142,7 @@ export async function abrirMaqueta(o) {
   const conPlat = () => E.piezas.some(q => q.t === 'recinto' && +q.plat > 0);
   motor.soltar = (e, gesto) => { if (VI && VI.soltar()) return; if (recuadro) { const R = recuadro; recuadro = null; if (R.m) { motor.scene.remove(R.m); R.m.geometry.dispose(); R.m.material.dispose(); }
       if (!gesto && R.x1 != null && Math.abs(R.x1 - R.x0) + Math.abs(R.z1 - R.z0) > 1.5) { const a = Math.min(R.x0, R.x1), b = Math.max(R.x0, R.x1), c = Math.min(R.z0, R.z1), d = Math.max(R.z0, R.z1); if (!R.suma) MULTI.clear();
-        for (const q of E.piezas) { const g = objs.get(q.id); if (!g || !g.visible || q.t === 'terreno' || q.t === 'plano' || q.fijo || q.candado || q._p) continue; const [x, z] = centro(q); if (x >= a && x <= b && z >= c && z <= d) MULTI.add(q); } marcarMulti(); if (MULTI.size) { SEL = [...MULTI][0]; marcar(); info(); hint(cuantas()); } else hint('No quedó ninguna pieza adentro del recuadro'); }
+        for (const q of E.piezas) if (deGrupo(q) && (q.t === 'terreno' ? q.pts : [centro(q)]).every(([x, z]) => x >= a && x <= b && z >= c && z <= d)) MULTI.add(q); marcarMulti(); if (MULTI.size) { SEL = [...MULTI][0]; marcar(); info(); hint(cuantas()); } else hint('No quedó ninguna pieza adentro del recuadro'); }
       else if (!gesto) toqueEd(e); /* fue un toque, no un recuadro */
       motor.dirty = true; return; }
     GU && GU.limpiar(); if (MULTI.size) setTimeout(marcarMulti, 0); canvas.classList.remove('lleva'); manijas.visible = true; if (!gesto && CON.soltar(e)) return; const D = ED.drag; ED.drag = null; if (!D) return; if (D.giroG) { hint(''); if (D.movido && D.a && !gesto) girarGrupo(D.G, D.a); else { for (const o of D.todo) { o.g.position.x = o.x; o.g.position.z = o.z; o.g.rotation.y = o.r; } puntos(); } motor.dirty = true; return; }
@@ -1265,6 +1267,7 @@ export async function abrirMaqueta(o) {
       if (k === 'x' && !ED.linea) { pelar(PEL.k + (e.shiftKey ? -1 : 1)); return; }
       const bk = { l: 'btema', j: 'bcapas', u: 'bvista', c: 'bpaseo', o: 'bfull', t: !ED.linea && !ED.colocar && !CON.T.h ? 'bplano' : '' }[k], bb = bk && $('#' + bk); if (bb) { bb.click(); return; } }
     if (!ED.on) return;
+    if (mod && k === 'a' && !e.shiftKey && !e.altKey) { e.preventDefault(); if (!ED.colocar && !ED.linea && !ED.drag) elegirGrupo(E.piezas.filter(deGrupo)); return; }   // sin esto el navegador pintaba de azul los textos de la pantalla
     const kc = mod && e.altKey && /^Key[A-Z]$/.test(e.code) ? e.code.slice(3).toLowerCase() : k;   // con Alt (Opción en la Mac) la tecla cambia de letra: se lee por su lugar
     { const G = grupo(); if (G && !ED.colocar && !ED.linea) { if (mod && kc === 'd') { e.preventDefault(); duplicarGrupo(G, e.altKey); return; } if (mod && k === 'c') { e.preventDefault(); copiarGrupo(G); return; }
       if (!mod && (k === 'delete' || k === 'backspace')) { e.preventDefault(); sacarGrupo(G); return; } const gg = mod ? 0 : k === ',' ? -Math.PI / 4 : k === '.' ? Math.PI / 4 : k === 'r' ? Math.PI / 2 : 0; if (gg) { girarGrupo(G, gg); return; } } }
