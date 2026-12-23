@@ -10,7 +10,7 @@ const AQUI = new URL('3d/', import.meta.url).href;
 const CLASES = {
   laminado: { rug: 0.5, uso: 1 }, roble: { map: 'roble', m: [1.2, 0.6], rug: 0.56, bump: 0.6 }, nogal: { map: 'nogal', m: [1.2, 0.6], rug: 0.5, bump: 0.6 },
   tela: { map: 'tela', nor: 'tela-n', m: [0.048, 0.048], rug: 0.96, rel: 0.9 }, malla: { map: 'malla', m: [0.02, 0.024], rug: 0.6, cala: 1 }, cuero: { nor: 'cuero-n', m: [0.08, 0.08], rug: 0.44, rel: 0.55 }, alfombra: { map: 'alfombra', nor: 'alfombra-n', m: [0.3, 0.3], rug: 1, rel: 1 },
-  pintura: { rug: 0.46, uso: 1 }, aluminio: { rug: 0.36, metal: 1, uso: 1 }, cromo: { rug: 0.09, metal: 1 }, acero: { rug: 0.3, metal: 1, cep: 1 }, plastico: { rug: 0.42, uso: 1 }, goma: { rug: 0.86 },
+  pintura: { rug: 0.46, uso: 1 }, aluminio: { rug: 0.36, metal: 1, uso: 1 }, cromo: { rug: 0.09, metal: 1 }, acero: { rug: 0.34, metal: 1, cep: 1 }, plastico: { rug: 0.42, uso: 1 }, goma: { rug: 0.86 },
   piedra: { map: 'piedra', m: [0.6, 0.6], rug: 0.2 }, loza: { rug: 0.08 }, vidrio: { rug: 0.03, vid: 0.14 }, esmerilado: { rug: 0.5, vid: 0.62 }, espejo: { rug: 0.02, metal: 1 }, papel: { rug: 0.9 }, tierra: { rug: 1 }, luz: { rug: 0.6, luz: 1 }, pantallaLuz: { map: 'tela', nor: 'tela-n', m: [0.048, 0.048], rug: 1, rel: 0.6, tenue: 1 }, pantalla: { rug: 0.16, pant: 1 }, estampa: { map: 'estampas', m: [1, 1], rug: 0.6, fiel: 1 }, visor: { rug: 0.2, visor: 1 }, libro: { map: 'lomos', m: [1, 1], rug: 0.62, fiel: 1 }, cuadro: { rug: 0.75, obra: 1 }, hoja: { map: 'hojas', m: [1, 1], rug: 0.52, fiel: 1, dos: 1 } };
 const L = (clase, grupo, t) => t.map(([id, n, color]) => ({ id, n, grupo, clase, color }));
 export const ACABADOS = [

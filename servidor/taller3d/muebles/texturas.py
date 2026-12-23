@@ -48,7 +48,7 @@ def malla(H=128, nx=8, ny=8):   # tejido de malla: agujeros alargados en tresbol
 def piedra(H=512, sem=11):   # cuarzo de grano fino, con partículas claras y oscuras
     b = ruido(H, H, 1.1, 1.1, sem); c = ruido(H, H, 2.4, 2.4, sem + 1); g = ruido(H, H, 60, 60, sem + 2); m = 1 + .018 * g + .02 * ruido(H, H, .6, .6, sem + 3) - .2 * np.clip(b - 1.75, 0, 1) + .12 * np.clip(-b - 1.9, 0, 1) - .13 * np.clip(c - 2.1, 0, 1); return neutra(np.stack([m, m, m * 1.004], 2), .86)
 def uso(H=256): m = .5 + .035 * ruido(H, H, 22, 22, 1) + .025 * ruido(H, H, 7, 30, 2) + .02 * ruido(H, H, 1.6, 1.6, 3); return np.clip(m, 0, 1)   # apenas manoseado: rompe el brillo parejo de lo liso
-def cepillado(H=256): return np.clip(.5 + .055 * ruido(H, H, .5, 60, 5) + .03 * ruido(H, H, 1.2, 120, 6), 0, 1)
+def cepillado(H=256): return np.clip(.5 + .03 * fino(ruido(H, H, .5, 60, 5), 4) + .008 * ruido(H, H, 1.2, 120, 6), 0, 1)   # rayas de un milímetro y sin franjas: con franjas, la heladera parecía de chapa acanalada
 def alfombra(H=256): h = fino(ruido(H, H, 1.1, 1.1, 21) * .6 + ruido(H, H, 2.6, 2.6, 22) * .5, 7); m = .85 + .08 * h; return h, neutra(np.repeat(m[..., None], 3, 2), .8)
 
 # hojas: lámina de 8 columnas (128 × 512 cada una): u va de borde a borde y v de la base a la punta. Lugares: 0 lira, 1 corazón, 2 lengua de suegra, 3 palma, 4 zamioculca, 5 drácena, 6 corteza, 7 suculenta
