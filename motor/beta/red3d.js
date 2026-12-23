@@ -56,7 +56,7 @@ export function rackDe({ a, f, b, h, c }) { const [k, H, F, arriba, abajo, z] = 
 
 // ---------- barrera ----------
 // el gabinete en el origen (el brazo sale hacia +x, a 0,95 m) y el brazo de largo L contado desde x0, en tramos de unos 80 cm. Devuelve el brazo, que gira en z sobre su eje
-export function barreraAuto(g, L, color, x0, ctx) { const os = document.documentElement.dataset.tema === 'oscuro', o = new THREE.Group(), fin = x0 - 0.06 + L, a = 0.16, n = Math.max(1, Math.round((fin - a) / 0.8)), t = (fin - a) / n; o.position.set(0.06, 0.95, 0.19); g.add(o);
+export function barreraAuto(g, L, color, x0, ctx) { const os = document.documentElement.dataset.tema === 'oscuro', o = new THREE.Group(), fin = x0 - 0.06 + L, a = 0.16, n = Math.max(1, Math.round((fin - a) / 0.8)), t = (fin - a) / n; o.position.set(0.06, 0.95, 0.19); o.userData.sube = L; g.add(o);
   armar(o, [[compuesto('brazo|' + fin.toFixed(2), ['bar-cola', ...Array(n).fill('bar-tramo'), 'bar-punta'], [undefined, ...Array.from({ length: n }, (_, i) => [0, a + i * t, 0, 0, t / 0.8]), [0, fin, 0, 0]]), {}]], [0.1, 0.1, 0.1], ctx); armar(g, [['bar-gabinete', { a: color, luces: os }]], [0.36, 1.05, 0.32], ctx); return o; }
 
 // ---------- cableado y energía ----------
