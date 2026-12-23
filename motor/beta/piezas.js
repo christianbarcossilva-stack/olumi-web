@@ -5,6 +5,7 @@ import { THREE } from './nucleo.js?v=54';
 import { mergeGeometries } from 'three/addons/BufferGeometryUtils.js';
 import * as PO from './postes.js?v=16';
 import * as NV from './naves.js?v=19';
+import { agua, laguna } from './agua.js?v=1';
 import * as DE from './deposito.js?v=14';
 import * as PU from './puerto.js?v=11';
 import { matTex } from './texturas.js?v=28';
@@ -59,15 +60,6 @@ function texAdoquin() { if (TEX_ADOQ) return TEX_ADOQ; const N = 512, c = docume
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return TEX_ADOQ = t; }
 // suelo de afuera por nombre (suelos.js: pasto, monte, tierra, ripio, tosca, hormigón, calzada, asfalto), uno de obra («ob:») o adoquines
 export function matSuelo(k, o = {}, escala = 1) { if (/^ob:/.test(k || '')) return acabado(k.slice(3), '', { piso: true }); if (k === 'adoquin') return piso(matTex(texAdoquin(), '#ffffff', [1 / (ADOQ_M * escala), 1 / (ADOQ_M * escala)], Object.assign({ roughness: 0.95 }, o))); const m = suelo3d(k, o, escala); return m && piso(m); }
-// agua de fondo (el río o el mar alrededor de un puerto): marrón del Río de la Plata o azul, con ondas chicas en relieve que se repiten cada 18 m
-const MAGUA = new Map();
-export function matAgua(k = 'rio') { const os = oscuro(), key = k + os; if (MAGUA.has(key)) return MAGUA.get(key);
-  const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'), R = azar(77); x.fillStyle = '#808080'; x.fillRect(0, 0, 256, 256);
-  for (let i = 0; i < 700; i++) { const px = R() * 256, py = R() * 256, w = 8 + R() * 26, cl = R() < 0.5 ? 'rgba(255,255,255,0.22)' : 'rgba(0,0,0,0.2)', lw = 1 + R() * 1.6, h = 2 + R() * 2;
-    for (const dx of [-256, 0, 256]) for (const dy of [-256, 0, 256]) { x.strokeStyle = cl; x.lineWidth = lw; x.beginPath(); x.moveTo(px + dx, py + dy); x.quadraticCurveTo(px + dx + w / 2, py + dy - h, px + dx + w, py + dy); x.stroke(); } }
-  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1 / 18, 1 / 18); t.anisotropy = 4;
-  const col = k === 'mar' ? ('#4f7f93') : ('#8a7860');
-  const m = new THREE.MeshStandardMaterial({ color: col, roughness: 0.32, metalness: 0.08, bumpMap: t, bumpScale: 0.35 }); MAGUA.set(key, m); return m; }
 // con lluvia los pisos brillan: cada material de piso recuerda su aspereza de seco
 export const AMB = { mojado: false };
 function piso(m) { if (m.userData.r0 == null) m.userData.r0 = m.roughness; m.userData.suelo = true; m.roughness = AMB.mojado ? Math.min(m.userData.r0, 0.4) : m.userData.r0; return m; }
@@ -1064,12 +1056,12 @@ export const TIPOS = {
   terreno: { n: 'Terreno', g: 'Terreno', forma: 'area', capa: 'base', def: { mat: 'tierra' },
     campos: [F.nombre, { k: 'mat', n: 'Superficie', t: 'sel', ops: [['tierra', 'Tierra o balasto'], ['ripio', 'Ripio'], ['tosca', 'Tosca (patio de contenedores)'], ['hormigon', 'Hormigón'], ['calzada', 'Hormigón de calzada'], ['asfalto', 'Asfalto'], ['adoquin', 'Adoquines'], ['pasto', 'Pasto'], ['pasto2', 'Pasto oscuro'], ['monte', 'Monte'], ['cultivo', 'Cultivo en hileras'], ['agua', 'Agua']] }, { k: 'detalle', n: 'Detalle del piso', t: 'sel', ops: [['', 'Sin detalle'], ['patio', 'Patio: juntas de losa, manchas de aceite, huellas y parches'], ['juntas', 'Solo juntas de losa']], si: q => !/^(hormigon|calzada)$/.test(q.mat) }, { k: 'cordon', n: 'Con cordón alrededor (cantero o isla)', t: 'bool' }, { k: 'orden', n: 'Va encima de otros terrenos (0 a 5)', t: 'num', min: 0, max: 5, paso: 1 }, { k: 'borde', n: 'Cordón ancho de hormigón hacia adentro (m)', t: 'num', min: 0, max: 12, paso: 0.1 }, { k: 'flechas', n: 'Flechas de sentido en el cordón', t: 'sel', ops: [['', 'Sin flechas'], ['anti', 'Giro antihorario'], ['hor', 'Giro horario']] }],
     armar(p, ctx) { const g = new THREE.Group(), ord = Math.max(0, +p.orden || 0), y = ({ agua: 0.012, pasto: 0.016, pasto2: 0.018, monte: 0.018, cultivo: 0.02, tierra: 0.026, ripio: 0.03, tosca: 0.03, hormigon: 0.034, asfalto: 0.038, calzada: 0.038 }[p.mat] ?? 0.026) + (p.sobre ? 0.03 : 0) + ord * 0.002, bo = +p.borde > 0 && p.pts.length > 2 ? adentro(p.pts, +p.borde) : null;
-      const po = { polygonOffset: true, polygonOffsetFactor: -Math.round(y * 100) - (bo ? 2 : 0) - ord, polygonOffsetUnits: -2 - ord * 4 }, m = matSuelo(p.textura || p.mat, po) || mat(suelo(p.mat), { roughness: p.mat === 'agua' ? 0.15 : 0.97, metalness: p.mat === 'agua' ? 0.1 : 0, ...po });
+      const po = { polygonOffset: true, polygonOffsetFactor: -Math.round(y * 100) - (bo ? 2 : 0) - ord, polygonOffsetUnits: -2 - ord * 4 }, esAgua = p.mat === 'agua' && !p.textura, m = esAgua ? agua('laguna', po, true) : matSuelo(p.textura || p.mat, po) || mat(suelo(p.mat), { roughness: 0.97, ...po });
       // con borde: cordón ancho de hormigón con caída alrededor y la superficie adentro, un escalón más arriba (la isla de una rotonda)
       const ALTO_B = 0.15; if (bo) try { bordeIsla(g, p.pts, bo, y + 0.004, y + ALTO_B, p.flechas, { polygonOffset: true, polygonOffsetFactor: -Math.round(y * 100) - 1, polygonOffsetUnits: -2 }); } catch (e) { console.warn('borde', e); }
-      const hu = bo ? null : p.huecos, k = area(g, bo || p.pts, y + (bo ? ALTO_B : 0), m, hu, p.mat === 'cultivo' && !p.textura && p.pts.length > 2 ? chacra(bo || p.pts, hu) : null);
+      const hu = bo ? null : p.huecos, k = area(g, bo || p.pts, y + (bo ? ALTO_B : 0), m, hu, p.pts.length < 3 ? null : esAgua ? laguna(bo || p.pts, hu) : p.mat === 'cultivo' && !p.textura ? chacra(bo || p.pts, hu) : null);
       // el borde con lo de al lado: una franja de tierra y pasto ralo (o, contra otro piso duro, una línea de suciedad)
-      if (!bo && !p.cordon && !/^(pasto|pasto2|agua)$/.test(p.mat)) { const E = entorno(ctx); ribete(g, p.pts, y + 0.003, E ? (x, z) => E.enCalle(x, z, null, 0) ? 'calle' : E.enPolis(x, z, E.duros, p.id) ? 'hormigon' : E.enPolis(x, z, E.otros, p.id) ? 'tierra' : 'pasto' : null, p.mat); }
+      if (!bo && !p.cordon && !/^(pasto|pasto2)$/.test(p.mat)) { const E = entorno(ctx); ribete(g, p.pts, y + (esAgua ? 0.007 : 0.003), E ? (x, z) => E.enCalle(x, z, null, 0) ? 'calle' : E.enPolis(x, z, E.duros, p.id) ? 'hormigon' : E.enPolis(x, z, E.otros, p.id) ? 'tierra' : 'pasto' : null, esAgua ? 'monte' : p.mat); }
       if (p.detalle && !bo && !/^(hormigon|calzada)$/.test(p.mat)) for (const [cual, dy, f] of [['macro', 0.002, -3], [p.detalle, 0.004, -5]]) { const d = area(g, p.pts, y + dy, new THREE.MeshStandardMaterial({ map: texPatio(cual), transparent: true, depthWrite: false, roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -Math.round(y * 100) - ord + f, polygonOffsetUnits: -6 - ord * 4 + f }), p.huecos); if (d) { d.userData.noChoca = true; d.castShadow = false; } } if (p.cordon && !bo) try { cordonDe(g, p); } catch (e) {} if (ctx && ctx.piezas && /^(pasto|pasto2|monte)$/.test(p.mat) && p.matas !== false) try { matas(g, bo ? { ...p, pts: bo, huecos: null } : p, ctx); } catch (e) { console.warn('matas', e); } return g; } },
   bosque: { n: 'Monte o arboleda', g: 'Vegetación', forma: 'area', capa: 'vegetacion', def: { densidad: 40, tipo: 'fronda' },
     campos: [F.nombre, { k: 'tipo', n: 'Árboles', t: 'sel', ops: [['fronda', 'Fronda'], ['pino', 'Pino'], ['eucalipto', 'Eucalipto'], ['cipres', 'Ciprés'], ['mixto', 'Mixto']] }, { k: 'densidad', n: 'Árboles por hectárea', t: 'num', min: 5, max: 200, paso: 5 }],
@@ -1109,8 +1101,8 @@ export const TIPOS = {
       const s0 = (semilla(p) % 628) / 100, mitad = P.map((q, i) => a / 2 * (tipo === 'zanja' ? 1 : 1 + 0.16 * Math.sin(i * 0.19 + s0) + 0.07 * Math.sin(i * 0.61 - s0)));
       const lecho = i => { const m = mitad[i]; return o > 0 ? [[-m - o, 0], [-m - o * 0.5, 0.35], [-m, 0.8], [m, 0.8], [m + o * 0.5, 0.35], [m + o, 0]] : [[-m, 0.8], [m, 0.8]]; };
       const orilla = new THREE.Mesh(franja(P, lecho, 0.045), matBarro()); orilla.receiveShadow = true; orilla.userData.noChoca = true; g.add(orilla);
-      const ag = tipo === 'canada' ? 0.16 : 0.9, agua = new THREE.Mesh(franja(P, i => { const c = tipo === 'canada' ? mitad[i] * 0.5 * Math.sin(i * 0.13 + s0 * 2) : 0; return [[c - mitad[i] * ag, 0], [c + mitad[i] * ag, 0]]; }, 0.06), mat('#4d7c90', { roughness: 0.05, metalness: 0.2, transparent: true, opacity: 0.92, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -3 }));
-      agua.receiveShadow = true; agua.userData.noChoca = true; g.add(agua);
+      const ag = tipo === 'canada' ? 0.16 : 0.9, cauce = franja(P, i => { const c = tipo === 'canada' ? mitad[i] * 0.5 * Math.sin(i * 0.13 + s0 * 2) : 0, m = mitad[i] * ag, e = Math.min(0.9, m * 0.5); return [[c - m, 1], [c - m + e, 0], [c + m - e, 0], [c + m, 1]]; }, 0.06); { const u = cauce.attributes.uv, t = cauce.attributes.tierra; for (let i = 0; i < u.count; i++) u.setXY(i, t.getX(i), 0); }   // uv.x: 1 en la orilla, 0 en el medio
+      const espejo = new THREE.Mesh(cauce, agua('arroyo', { polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -3 }, true)); espejo.receiveShadow = true; espejo.userData.noChoca = true; g.add(espejo);
       if (tipo === 'canada') { const it = []; PIEDRA = PIEDRA || new THREE.DodecahedronGeometry(1, 0);
         P.forEach((q, i) => { const n = 1 + Math.floor(R() * 3); for (let k = 0; k < n; k++) { const d = (R() * 2 - 1) * mitad[i] * 0.95, A = P[Math.max(0, i - 1)], B = P[Math.min(P.length - 1, i + 1)], l = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1, s = 0.06 + R() * R() * 0.3;
           it.push([q[0] - (B[1] - A[1]) / l * d, 0.04 + s * 0.3, q[1] + (B[0] - A[0]) / l * d, R() * 6, s * (1 + R() * 0.5), s * 0.55, s, ['#9b958b', '#8a857d', '#b0aa9f', '#7f7a72'][Math.floor(R() * 4)]]); } });

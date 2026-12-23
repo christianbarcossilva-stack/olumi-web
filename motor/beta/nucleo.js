@@ -78,6 +78,7 @@ export function crearMotor(canvas, o = {}) {
   const motor = { THREE, scene, cam, renderer, canvas, C, sol, hemi, tactil, post, cada: [], previas: [], despues: [], alTema: [], tema: 'claro' };
   // motor.dirty = true pide un cuadro. Si lo pide algo de afuera del lazo de dibujo (un botón, un dato que llegó), además puede haber cambiado cualquier cosa de la maqueta: motor.tocaron, que mira lotes.js. Mover la cámara no cambia nada (gira)
   let sucio = true, enLazo = false; const gira = () => { sucio = true; }; motor.tocaron = true; Object.defineProperty(motor, 'dirty', { get: () => sucio, set: v => { sucio = !!v; if (v && !enLazo) motor.tocaron = true; }, enumerable: true });
+  motor.cieloU = cieloU;   // los colores del cielo: los toma el agua (agua.js)
   const lejos = lejania(motor); motor.inicio = v => { Object.assign(HOME, v); Object.assign(C, v); };
   motor.ir = (v, t = 0.9) => { if (v.yaw !== undefined) { let d = v.yaw - C.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); v = { ...v, yaw: C.yaw + d }; } viaje = { de: { ...C, ty: C.ty || 0 }, a: { ...C, ty: v.ty != null ? v.ty : motor.caminando ? C.ty || 0 : 0, ...v }, t: 0, dur: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.01 : t }; };
   motor.casa = () => ({ tx: HOME.tx, tz: HOME.tz, yaw: HOME.yaw, pitch: HOME.pitch, d: HOME.d });

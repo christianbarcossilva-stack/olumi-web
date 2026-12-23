@@ -26,10 +26,11 @@ import { tendido, tocaRed } from './instalaciones.js?v=31';
 import { ordenar } from './ordenar.js?v=57';
 import { soplar } from './vegetacion.js?v=29';
 import { partes, seDesarma } from './desarmar.js?v=78';
-import { TIPOS, armarPieza, tapaPasto, revPiso, centro, altoDe, matSuelo, matAgua, andenesDe, nivelesDe, rampasDe, ABERTURAS, areaSig, ACCESOS, ACC, CERRADURAS, claseAcceso, colorAcceso, AMB, cotaEn, cajones, ALTO_PLANTA, altoPlanta, nivelDe, NOM_PLANTA, CON_TECHO, postesDe, uRack, U_RACK, muebleCaja, MUEBLE_PARED, cieloEn, alturaPiso, colgadoDe, acabados } from './piezas.js?v=209';
+import { TIPOS, armarPieza, tapaPasto, revPiso, centro, altoDe, matSuelo, andenesDe, nivelesDe, rampasDe, ABERTURAS, areaSig, ACCESOS, ACC, CERRADURAS, claseAcceso, colorAcceso, AMB, cotaEn, cajones, ALTO_PLANTA, altoPlanta, nivelDe, NOM_PLANTA, CON_TECHO, postesDe, uRack, U_RACK, muebleCaja, MUEBLE_PARED, cieloEn, alturaPiso, colgadoDe, acabados } from './piezas.js?v=209';
 import { crearTandas, ACABADOS, acabado, acabadoActual, zonasDe } from './muebles3d.js?v=31';
 import { crearAfuera, alaHora, suelto } from './afuera.js?v=32';
 import { crearLotes } from './lotes.js?v=4';
+import { agua, correr as correrAgua } from './agua.js?v=1';
 import { amueblarRecinto, tipoDeAmbiente, TIPOS_AMBIENTE, ESTILOS_AMBIENTE } from './ambientes.js?v=9';
 import { ve, dominio, DOMINIOS } from '../plano.js?v=3';
 import { svg } from './iconos.js?v=14';
@@ -115,7 +116,8 @@ export async function abrirMaqueta(o) {
   // suelo de fondo (pasto) que acompaña el tema
   const pg = new THREE.PlaneGeometry(9000, 9000).rotateX(-Math.PI / 2); { const uv = pg.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 9000, uv.getY(i) * 9000); }
   const suelo = new THREE.Mesh(pg, new THREE.MeshStandardMaterial({ roughness: 1 })); suelo.position.y = -0.02; suelo.receiveShadow = true; motor.scene.add(suelo);
-  const pintaSuelo = () => { const ag = E.fondo === 'rio' || E.fondo === 'mar'; suelo.material = ag ? matAgua(E.fondo) : matSuelo('campo', { roughness: 1 }); suelo.position.y = ag ? -(+E.nivelAgua || 1.5) : -0.02; motor.lejania.userData.va = E.fondo !== 'mar'; motor.lejania.userData.agua = ag; };
+  correrAgua(motor);
+  const pintaSuelo = () => { const ag = E.fondo === 'rio' || E.fondo === 'mar'; suelo.material = ag ? agua(E.fondo) : matSuelo('campo', { roughness: 1 }); suelo.position.y = ag ? -(+E.nivelAgua || 1.5) : -0.02; motor.lejania.userData.va = E.fondo !== 'mar'; motor.lejania.userData.agua = ag; };
 
   // ---------- equipos reales (Ondi) ----------
   const EQ = { lista: [], porUid: new Map(), at: 0 };
