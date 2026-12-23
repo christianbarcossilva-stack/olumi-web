@@ -46,8 +46,21 @@ async function codigo() {
   for (const f of GIT) if (/\.(html|m?js|json|sh|py|sql|ts|md|ya?ml|inc|conf|env|txt|go|swift)$/.test(f) && f !== 'servidor/pruebas/control.js' && fs.existsSync(path.join(RAIZ, f))) {
     const t = leer(f); let m = t.match(SECRETO); if (m) falla(f, 'parece una clave secreta: ' + m[0].slice(0, 12) + '…');
     for (const k of t.matchAll(/eyJ[\w-]{10,}\.(eyJ[\w-]{10,})\./g)) { try { if (/service_role/.test(Buffer.from(k[1], 'base64url').toString())) falla(f, 'lleva la llave maestra de la base'); } catch (e) {} } }
-  console.log(`código: ${todos.length} archivos, ${n} pedazos revisados en ${((Date.now() - t0) / 1000).toFixed(0)} s`);
+  await guardados(); console.log(`código: ${todos.length} archivos, ${n} pedazos revisados en ${((Date.now() - t0) / 1000).toFixed(0)} s`);
 }
+
+// ---------- lo guardado para abrir sin señal (sw.js): cada uno se corre de verdad, con una red y una caché de mentira ----------
+// 23/12: a la beta de Olumi se le había perdido la línea de la caché. No daba error a la vista, pero quien ya la tenía instalada veía para siempre la versión de antes
+async function guardados() { const vm = require('vm'); for (const f of todos.filter(f => /(^|\/)sw\.js$/.test(f))) {
+  const D = 'https://prueba.uy/' + path.dirname(f) + '/', oye = {}, cajas = new Map(), dir = r => new URL(typeof r === 'string' ? r : r.url, D).href, sin = u => u.split('?')[0]; let red = async () => new Response('nuevo');
+  const caja = k => { if (!cajas.has(k)) cajas.set(k, new Map()); const m = cajas.get(k), pone = r => void m.set(dir(r), new Response('guardado')); return { put: async (r, q) => void m.set(dir(r), q), add: async r => pone(r), addAll: async L => L.forEach(pone), keys: async () => [...m.keys()].map(url => ({ url })), delete: async r => m.delete(dir(r)), match: async (r, o) => { const u = dir(r); for (const [q, v] of m) if (q === u || o && o.ignoreSearch && sin(q) === sin(u)) return v.clone(); } }; };
+  const caches = { open: async k => caja(k), keys: async () => [...cajas.keys()], has: async k => cajas.has(k), delete: async k => cajas.delete(k), match: async (r, o) => { for (const k of [...cajas.keys()]) { const v = await caja(k).match(r, o); if (v) return v; } } };
+  const S = { addEventListener: (t, g) => { oye[t] = g; }, skipWaiting: async () => {}, clients: { claim: async () => {}, matchAll: async () => [] }, registration: { scope: D }, location: new URL(D + 'sw.js') };
+  const dispara = async (t, x) => { const w = []; let r; if (!oye[t]) return; oye[t]({ waitUntil: p => w.push(p), respondWith: p => { r = p; }, ...x }); await Promise.all(w); return r; }, pide = async u => { const r = await dispara('fetch', { request: { url: dir(u), method: 'GET', mode: 'navigate', headers: new Headers() } }); return r ? (await r).text() : 'nuevo'; };
+  try { vm.runInNewContext(leer(f), { self: S, caches, fetch: (...a) => red(...a), Response, Request, Headers, URL, setTimeout, clearTimeout, console, addEventListener: S.addEventListener, clients: S.clients, location: S.location });
+    await dispara('install'); await dispara('activate'); for (const u of ['index.html', './']) if (await pide(u) !== 'nuevo') throw Error(`con señal muestra lo guardado en vez de lo nuevo (${u})`);
+    red = async () => { throw TypeError('sin señal'); }; if (!/nuevo|guardado/.test(await pide('index.html'))) throw Error('sin señal no abre');
+  } catch (e) { falla(f, 'lo que se guarda para abrir sin señal no anda: ' + e.message); } } }
 
 // ---------- páginas ----------
 const TIPO = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.avif': 'image/avif', '.jpg': 'image/jpeg', '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2', '.txt': 'text/plain', '.mp4': 'video/mp4', '.wasm': 'application/wasm' };
