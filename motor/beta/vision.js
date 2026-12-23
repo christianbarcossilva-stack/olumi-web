@@ -19,7 +19,7 @@ function mancha(color) { const u = { uN: { value: new THREE.Vector4() }, uA: { v
   diffuseColor.a = mix(max(mix(.13, .05, smoothstep(0., uA.y, d)), borde * .3), max(zona, max(arco, borde * .8)), uSel);`); }; return m; }
 export function manchaCampo(cuerpo, p, color, sin) { if (!(p.alcance ?? 25)) return; const k = new THREE.Mesh(VACIA, mancha(sin ? AZUL : color)), g = cuerpo.parent; k.position.y = (+p.piso || 0) + 0.07; k.renderOrder = 1; k.userData.campo = true; g.add(k); g.userData.campoM = k; }
 
-export function vision(M) { const { motor, objs } = M, TAPA = new WeakMap(), tapa = (p, g) => g.userData.segs || BULTO.has(p.t), P0 = new THREE.Vector3(); let firma = 0, tF = -1e9, puesta = '';
+export function vision(M) { const { motor, objs } = M, TAPA = new WeakMap(), tapa = (p, g) => g.userData.segs || g.userData.tapa || BULTO.has(p.t), P0 = new THREE.Vector3(); let firma = 0, tF = -1e9, puesta = '';
   const cj = document.createElement('div'); cj.id = 'mvis'; M.raiz.appendChild(cj); const rot = NIVEL.map(() => { const e = document.createElement('span'); e.className = 'metq'; e.hidden = true; cj.appendChild(e); return { e, v: null }; });
   // los tramos que tapan de una pieza, en metros del mundo: lo macizo de sus paredes (sin vidrios) o, si es algo alto que ocupa lugar, sus cuatro costados
   function tramos(p, g) { const { x, y, z } = g.position, r = g.rotation.y, k = [x, y, z, r].join(), v = TAPA.get(g); if (v && v.k === k) return v; const c = Math.cos(r), s = Math.sin(r), T = { k, L: [], x0: 1e9, z0: 1e9, x1: -1e9, z1: -1e9 };

@@ -152,13 +152,14 @@ function llenar() { const t0 = performance.now(); while (COLA.length && performa
   if (COLA.length) setTimeout(llenar, 8); else andando = false; }
 function texturas(D) { let T = TX.get(D.id); if (T) return T; const N = FINO ? 1024 : 512, mk = (a, srgb) => { const t = new THREE.DataTexture(new Uint8Array(a), 1, 1, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = t.minFilter = THREE.LinearFilter; t.anisotropy = FINO ? 8 : 4; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return t; };
   T = [mk([184, 184, 184, 255], true), mk([128, 128, (D.rug ?? 0.9) * 255, 255], false)]; TX.set(D.id, T); COLA.push({ g: dibujando(D, N), T, N }); if (!andando) { andando = true; setTimeout(llenar, 0); } return T; }
-const VS_CAB = '#include <common>\nvarying vec3 vObP; varying vec3 vObN; varying vec2 vObE;';
+// uObO: cuánto se corrió la pieza que se está llevando (mientras se arrastra, el dibujo va con ella; al soltarla vuelve a calzar con lo de al lado)
+const VS_CAB = '#include <common>\nvarying vec3 vObP; varying vec3 vObN; varying vec2 vObE; uniform vec3 uObO;', QUIETO = { value: new THREE.Vector3() };
 const VS_POS = `#include <project_vertex>
 { vec4 ob = vec4( transformed, 1.0 );
 #ifdef USE_INSTANCING
 ob = instanceMatrix * ob;
 #endif
-vObP = ( modelMatrix * ob ).xyz; vObN = ( vec4( transformedNormal, 0.0 ) * viewMatrix ).xyz; vec2 ej = modelMatrix[0].xz; vObE = dot( ej, ej ) > 1e-6 ? normalize( ej ) : vec2( 1.0, 0.0 ); }`;
+vObP = ( modelMatrix * ob ).xyz - uObO; vObN = ( vec4( transformedNormal, 0.0 ) * viewMatrix ).xyz; vec2 ej = modelMatrix[0].xz; vObE = dot( ej, ej ) > 1e-6 ? normalize( ej ) : vec2( 1.0, 0.0 ); }`;
 const FS_CAB = `#include <common>
 varying vec3 vObP; varying vec3 vObN; varying vec2 vObE; uniform sampler2D tObC; uniform sampler2D tObD; uniform vec3 uObC; uniform vec3 uObJ; uniform vec3 uObT; uniform vec4 uObM; uniform vec4 uObV; uniform vec3 uObG; uniform vec4 uObF;
 vec4 obD; vec3 obT; vec3 obB;
@@ -186,13 +187,13 @@ const FS_COL = `#include <map_fragment>
   diffuseColor.rgb = col; }`;
 const FS_NOR = `#include <normal_fragment_maps>
 { vec3 nO = obD.xyz * 2.0 - 1.0; float z = sqrt( max( 0.05, 1.0 - dot( nO.xy, nO.xy ) ) ); vec3 tv = ( viewMatrix * vec4( obT, 0.0 ) ).xyz, bv = ( viewMatrix * vec4( obB, 0.0 ) ).xyz; normal = normalize( normal * z + tv * nO.x + bv * nO.y ); }`;
-function materialObra(D, color, o) { const c = HEX.test(color || '') ? color : D.color, cj = HEX.test(o.junta || '') ? o.junta : D.juntaC || c, gi = ((+o.giro || 0) % 360) * Math.PI / 180, k = [D.id, c, cj, gi.toFixed(4), !!o.piso, !!o.doble].join('|'); if (MT.has(k)) return MT.get(k);
-  const [tc, td] = texturas(D), P = D.piezas || [1, 1], u = { tObC: { value: tc }, tObD: { value: td }, uObC: { value: new THREE.Color(c) }, uObJ: { value: new THREE.Color(cj) }, uObT: { value: new THREE.Vector3(...(D.tono2 || [1, 1, 1])) }, uObM: { value: new THREE.Vector4(D.metros[0], D.metros[1], P[0], P[1]) }, uObV: { value: new THREE.Vector4(D.trabado || 0, D.vario || 0, D.macro ?? 0.05, D.pie || 0) }, uObG: { value: new THREE.Vector3(Math.cos(gi), Math.sin(gi), D.corte || 0) }, uObF: { value: new THREE.Vector4(...(D.fibra || [0, 0, 0, 0])) } };
+function materialObra(D, color, o) { const c = HEX.test(color || '') ? color : D.color, cj = HEX.test(o.junta || '') ? o.junta : D.juntaC || c, gi = ((+o.giro || 0) % 360) * Math.PI / 180, k = [D.id, c, cj, gi.toFixed(4), !!o.piso, !!o.doble].join('|'); if (!o.lleva && MT.has(k)) return MT.get(k);
+  const [tc, td] = texturas(D), P = D.piezas || [1, 1], u = { uObO: o.lleva || QUIETO, tObC: { value: tc }, tObD: { value: td }, uObC: { value: new THREE.Color(c) }, uObJ: { value: new THREE.Color(cj) }, uObT: { value: new THREE.Vector3(...(D.tono2 || [1, 1, 1])) }, uObM: { value: new THREE.Vector4(D.metros[0], D.metros[1], P[0], P[1]) }, uObV: { value: new THREE.Vector4(D.trabado || 0, D.vario || 0, D.macro ?? 0.05, D.pie || 0) }, uObG: { value: new THREE.Vector3(Math.cos(gi), Math.sin(gi), D.corte || 0) }, uObF: { value: new THREE.Vector4(...(D.fibra || [0, 0, 0, 0])) } };
   const m = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 1, metalness: D.metal || 0, envMapIntensity: D.metal ? 0.9 : 0.6, side: o.doble ? THREE.DoubleSide : THREE.FrontSide, ...(o.piso ? { polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -2 } : {}) }); m.name = 'obra:' + D.id; m.userData.obra = D.id; m.userData.alb = new THREE.Color(c).multiplyScalar(0.95).toArray();   // alb: el color medio, para el rebote de la luz
   if (D.piezas) m.defines = { ...m.defines, OBRA_PIEZAS: 1 };
   m.onBeforeCompile = sh => { Object.assign(sh.uniforms, u); sh.vertexShader = sh.vertexShader.replace('#include <common>', VS_CAB).replace('#include <project_vertex>', VS_POS);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', FS_CAB).replace('#include <map_fragment>', FS_COL).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = clamp( roughnessFactor * obD.b, 0.04, 1.0 );').replace('#include <normal_fragment_maps>', FS_NOR); };
-  m.customProgramCacheKey = () => 'obra2'; MT.set(k, m); return m; }
+  m.customProgramCacheKey = () => 'obra2'; m.userData.lleva = v => materialObra(D, color, { ...o, lleva: v }); if (!o.lleva) MT.set(k, m); return m; }   // lleva(v): el mismo material con su propio desfase, para lo que se está arrastrando
 function materialVidrio(D, color, o) { const c = HEX.test(color || '') ? color : D.color, k = [D.id, c, !!o.doble].join('|'); if (MT.has(k)) return MT.get(k);
   const m = new THREE.MeshStandardMaterial({ color: new THREE.Color(c), roughness: D.rug, metalness: D.metal, transparent: true, opacity: D.op, depthWrite: D.op > 0.85, side: o.doble ? THREE.DoubleSide : THREE.FrontSide }); m.envMapIntensity = 1.5;
   m.name = 'obra:' + D.id; m.userData.obra = D.id; MT.set(k, m); return m; }

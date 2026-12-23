@@ -45,11 +45,14 @@ export function recorrer(M) {
   // marco de la pieza: x, z del mundo → x, z de la pieza (solo gira en y)
   function marco(g) { g.updateMatrixWorld(true); const e = MI.copy(g.matrixWorld).invert().elements; return { g, a: e[0], b: e[8], c: e[12], d: e[2], f: e[10], h: e[14], oy: g.matrixWorld.elements[13] }; }
   const enMarco = (P, x, z) => [P.a * x + P.b * z + P.c, P.d * x + P.f * z + P.h];
+  const enP = (x, z, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > z) !== (P[j][1] > z) && x < (P[j][0] - P[i][0]) * (z - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; };
   // altura de una superficie que se pisa en (lx, lz), o null si el punto queda afuera
   function alturaS(S, lx, lz, m = 0) { if (lx < S.x0 - m || lx > S.x1 + m || lz < S.z0 - m || lz > S.z1 + m) return null;
     if (S.rampa === 'z') return S.y0 + (S.y1 - S.y0) * Math.max(0, Math.min(1, (lz - S.za) / (S.zb - S.za)));
     if (S.rampa) return S.y0 + (S.y1 - S.y0) * Math.max(0, Math.min(1, (lx - S.xa) / (S.xb - S.xa)));
-    const H = S.hueco; if (H && lx > H[0] && lx < H[2] && lz > H[1] && lz < H[3]) return null; return S.y; }
+    // caracol: sube con la vuelta; el último pedazo es el descanso de llegada
+    if (S.caracol) { const K = S.caracol, rr = Math.hypot(lx, lz); if (rr > K.R + m || rr < K.r0) return null; let a = K.sen * Math.atan2(lx, lz); if (a < 0) a += 2 * Math.PI; return a <= K.T ? Math.min(K.H, (a / K.da + 0.5) * K.s) : a <= K.T + K.pl ? K.H : null; }
+    if (S.P && !enP(lx, lz, S.P)) return null; const H = S.hueco; if (H && lx > H[0] && lx < H[2] && lz > H[1] && lz < H[3]) return null; if (S.huecos && S.huecos.some(h => enP(lx, lz, h))) return null; return S.y; }
   const visto = (m, g) => { for (let a = m; a && a !== g; a = a.parent) if (!a.visible) return false; return true; };
   function obstaculos() { R.piezas = []; R.edif = []; R.pis = []; R.hash = new Map(); R.n = 0; R.sillas = [];
     for (const g of objs.values()) g.traverse(o => { if (o.userData.silla) R.sillas.push(o); });
@@ -183,7 +186,7 @@ export function recorrer(M) {
   let ayT; function ayuda(ver) { const el = $('#mpaseo'); el.classList.toggle('corta', !ver); clearTimeout(ayT); if (ver) ayT = setTimeout(() => el.classList.add('corta'), 9000); }
   $('#mpsalir').onclick = () => paseo(false); $('#mpojos').onclick = vista; $('#mpaseo').addEventListener('pointerenter', () => ayuda(true));
   $('#musarb').addEventListener('click', e => { e.stopPropagation(); if (R.vuelo || motor.editando) return;
-    if (R.puerta) { M.alternarPuerta(R.puerta, R.x, R.z); R.cerca = undefined; tCerca = 0; R.txt = null; return; } if (R.cerca) M.elegir(R.cerca); });
+    if (R.sube && !R.puerta && !R.cerca) { R.sube.poner(); R.sube = null; obstaculos(); tCerca = 0; R.txt = null; return; } if (R.puerta) { M.alternarPuerta(R.puerta, R.x, R.z); R.cerca = undefined; tCerca = 0; R.txt = null; return; } if (R.cerca) M.elegir(R.cerca); });
   const joy = $('#mjoy'); function joyKnob() { const j = R.joy || { x: 0, y: 0 }; joy.firstChild.style.transform = `translate(${j.x * 36}px,${j.y * 36}px)`; }
   const mueveJoy = e => { if (R.jp !== e.pointerId) return; const r = joy.getBoundingClientRect(); let x = (e.clientX - r.left - r.width / 2) / 40, y = (e.clientY - r.top - r.height / 2) / 40; const m = Math.hypot(x, y); if (m > 1) { x /= m; y /= m; } R.joy = { x, y }; R.ruta = null; marca.visible = false; joyKnob(); };
   joy.addEventListener('pointerdown', e => { joy.setPointerCapture(e.pointerId); R.jp = e.pointerId; mueveJoy(e); e.stopPropagation(); }); joy.addEventListener('pointermove', mueveJoy);
@@ -192,6 +195,7 @@ export function recorrer(M) {
   addEventListener('keydown', e => { if (!R.on || R.pausa || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.metaKey || e.ctrlKey) return; const k = motor.canon(e.key.toLowerCase());   // cada tecla pasa por las que eligió el jugador (Ajustes)
     if (k === 'escape') return;   // Esc ya no saca del recorrido: cierra lo que haya abierto y, si no hay nada, abre el menú de pausa (maqueta.js)
     if (k === 'v') { vista(); ayudaTxt(); return; } if (k === 'e' && R.puerta && !R.vuelo && !motor.editando) { e.stopImmediatePropagation(); M.alternarPuerta(R.puerta, R.x, R.z); R.cerca = undefined; tCerca = 0; return; }
+    if (k === 'e' && R.sube && !R.puerta && !R.cerca && !R.vuelo && !motor.editando) { e.stopImmediatePropagation(); R.sube.poner(); R.sube = null; obstaculos(); tCerca = 0; R.txt = null; return; }
     if (k === 'e' && R.cerca && !R.vuelo && !motor.editando) { e.stopImmediatePropagation(); M.elegir(R.cerca); motor.mira(false); return; }
     if (k === ' ' && !e.repeat) { const ya = e.timeStamp || performance.now(); if (ya - (R.tEsp || 0) < 300) { R.tEsp = 0; vuelo(!R.vuelo, true); ayudaTxt(); if (!R.vuelo) { R.k[' '] = 0; R.saltado = 1; e.preventDefault(); return; } } else R.tEsp = ya; }
     if (TECLAS.includes(k)) { R.k[k] = 1; if (k !== 'shift') { R.ruta = null; marca.visible = false; } if (k.startsWith('arrow') || k === ' ') e.preventDefault(); } }, true);
@@ -244,11 +248,11 @@ export function recorrer(M) {
     if (t - tCerca > 220) { tCerca = t; let mejor = null, md = 2.2; for (const g of objs.values()) { const p = g.userData.pieza; if (!p || !g.visible || !TIPOS[p.t].equipo) continue; const d = Math.hypot((p.x || 0) - R.x, (p.z || 0) - R.z); if (d < md && Math.abs((+p.piso || 0) - R.y) < 2) { md = d; mejor = p; } }
       if (!mejor && M.apuntado) mejor = M.apuntado();   // lo que está en la mira aunque quede alto o lejos (un AP en el techo)
       // una puerta a mano manda sobre el equipo: E la abre o la cierra
-      const pu = M.puertaCerca ? M.puertaCerca(R.x, R.z, R.y) : null, txt = pu ? `<kbd>E</kbd> ${M.puertaAbierta(pu) ? 'Cerrar' : 'Abrir'} ${pu.porton ? 'el portón' : 'la puerta'}` : mejor ? `<kbd>E</kbd> ${M.esc(mejor.nombre || TIPOS[mejor.t].n)}` : '';
-      if (pu && R.ruta && R.ruta.length && !M.puertaAbierta(pu) && Math.hypot(pu.x - R.x, pu.z - R.z) < 1.4) M.alternarPuerta(pu, R.x, R.z);   // yendo a donde se hizo clic, la puerta del camino se abre sola
+      const pu = M.puertaCerca ? M.puertaCerca(R.x, R.z, R.y) : null, su = R.sube = !pu && !mejor && M.subida ? M.subida(R.x, R.z, R.y) : null, txt = su ? '<kbd>E</kbd> Poner una escalera acá' : pu && pu.txt ? '<kbd>E</kbd> ' + pu.txt : pu ? `<kbd>E</kbd> ${M.puertaAbierta(pu) ? 'Cerrar' : 'Abrir'} ${pu.porton ? 'el portón' : 'la puerta'}` : mejor ? `<kbd>E</kbd> ${M.esc(mejor.nombre || TIPOS[mejor.t].n)}` : '';
+      if (pu && pu.asc == null && R.ruta && R.ruta.length && !M.puertaAbierta(pu) && Math.hypot(pu.x - R.x, pu.z - R.z) < 1.4) M.alternarPuerta(pu, R.x, R.z);   // yendo a donde se hizo clic, la puerta del camino se abre sola
       if (mejor !== R.cerca || (pu && pu.k) !== (R.puerta && R.puerta.k) || txt !== R.txt) { R.cerca = mejor; R.puerta = pu; R.txt = txt; const el = $('#musar'); el.hidden = !txt || motor.tactil; if (txt) el.innerHTML = txt;
         // en el celular no hay E: el mismo aviso es un botón grande abajo a la derecha, a mano del pulgar (la palanca está a la izquierda)
-        const bt = $('#musarb'); bt.hidden = !txt || !motor.tactil; if (txt) { const n = pu ? `${M.puertaAbierta(pu) ? 'Cerrar' : 'Abrir'} ${pu.porton ? 'el portón' : 'la puerta'}` : `Ver ${mejor.nombre || TIPOS[mejor.t].n}`; bt.innerHTML = `${M.svg(pu ? 'puerta' : 'ojo', 18)}<span>${M.esc(n)}</span>`; bt.setAttribute('aria-label', n); } } }
+        const bt = $('#musarb'); bt.hidden = !txt || !motor.tactil; if (txt) { const n = su ? 'Poner una escalera acá' : pu && pu.txt ? pu.txt : pu ? `${M.puertaAbierta(pu) ? 'Cerrar' : 'Abrir'} ${pu.porton ? 'el portón' : 'la puerta'}` : `Ver ${mejor.nombre || TIPOS[mejor.t].n}`; bt.innerHTML = `${M.svg(su ? 'escalera' : pu && pu.asc != null ? 'ascensor' : pu ? 'puerta' : 'ojo', 18)}<span>${M.esc(n)}</span>`; bt.setAttribute('aria-label', n); } } }
     return true; });
   // en pausa (mientras se mira un rack en el inspector): el muñeco se queda donde estaba, escondido, y la cámara queda libre para el inspector; al volver sigue desde ahí
   function pausa(on) { if (!R.on || !!R.pausa === !!on) return; R.pausa = !!on; R.k = {}; R.ruta = null; R.vx = R.vz = 0; marca.visible = false; if (R.g) R.g.visible = !on; document.body.classList.toggle('paseo-pausa', !!on);

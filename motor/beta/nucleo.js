@@ -145,7 +145,7 @@ export function crearMotor(canvas, o = {}) {
    piso.constant = -h; const p = new THREE.Vector3(); return motor.rayo(x, y).ray.intersectPlane(piso, p) ? p : null; };
   // lo escondido (el techo sacado con X, lo de la planta de arriba) no se toca: antes el techo invisible se quedaba con el clic del mueble de abajo
   const seVe = o => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
-  motor.tocar = (x, y, objs) => motor.rayo(x, y).intersectObjects(objs, true).filter(h => seVe(h.object));
+  motor.tocar = (x, y, objs) => motor.rayo(x, y).intersectObjects(objs, true).filter(h => seVe(h.object) && !(motor.corte && motor.corte(h)));   // lo que sacó el corte (vistas.js) tampoco se toca
   motor.aPantalla = v => { const p = v.clone().project(cam), r = canvas.getBoundingClientRect(); return { x: (p.x + 1) / 2 * r.width, y: (1 - p.y) / 2 * r.height, z: p.z }; };
 
   // controles de Los Sims 4: rueda acerca hacia el mouse, clic derecho gira, arrastrar el piso desplaza; WASD/flechas desplazan, Z/X acercan, , . giran
