@@ -1,9 +1,9 @@
 // Motor común · todo se estira con la mano (22/12): manijas en los costados y arriba de lo elegido, con la medida al lado. Tocar la medida deja escribir el número justo.
 // Sirve para cualquier pieza que tenga un campo de medida (ancho, fondo, alto, largo, lado, radio o prof): para qué lado crece se averigua armándola una vez un poco más grande.
 // Al estirar un costado, el de enfrente queda quieto. En paredes y recintos: el largo de cada lado, el alto, la plataforma, la curva de la pared y, si tiene techo, la pendiente y el alero.
-import { THREE } from './nucleo.js?v=60';
-import { TIPOS, armarPieza, muebleCaja, nivelDe, ALTO_PLANTA, contorno, curvaDe, areaSig, sinParedes } from './piezas.js?v=220';
-import * as TE from './techos.js?v=32';
+import { THREE } from './nucleo.js?v=61';
+import { TIPOS, armarPieza, muebleCaja, nivelDe, ALTO_PLANTA, contorno, curvaDe, areaSig, sinParedes } from './piezas.js?v=221';
+import * as TE from './techos.js?v=33';
 
 const PLANAS = ['ancho', 'fondo', 'largo', 'lado', 'radio', 'prof', 'columnas'], fmt = v => (Math.round(v * 100) / 100).toLocaleString('es-UY', { maximumFractionDigits: 2 }), r2 = v => Math.round(v * 100) / 100, r3 = v => Math.round(v * 1000) / 1000, sw = (v, a, b) => Math.max(a, Math.min(b, v));
 const FLECHA = new THREE.ConeGeometry(1, 2.2, 14), mF = new THREE.MeshBasicMaterial({ color: 0x1d9bf0, depthTest: false }), mT = new THREE.MeshBasicMaterial({ color: 0xffb020, depthTest: false });

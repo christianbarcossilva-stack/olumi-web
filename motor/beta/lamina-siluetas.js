@@ -1,6 +1,6 @@
 // Motor común · la silueta de un mueble visto de arriba (22/12), para el plano: sale sola del modelo 3D, sea cual sea.
 // Se arma un mapa de alturas (qué tan alto llega en cada punto), se sigue su borde y se marcan adentro los saltos de altura (el respaldo de una silla, los brazos de un sofá, el monitor de un escritorio).
-import { THREE } from './nucleo.js?v=60';
+import { THREE } from './nucleo.js?v=61';
 const CACHE = new Map(), LADO = 420;
 export function silueta(M, p) { const g = M.objs.get(p.id); if (!g) return null; const { id, nombre, x, z, r, nivel, notas, candado, enMuro, _grupo, ...q } = p, mallas = []; let nt = 0;
   g.updateMatrixWorld(true); const inv = new THREE.Matrix4().compose(g.getWorldPosition(new THREE.Vector3()), g.getWorldQuaternion(new THREE.Quaternion()), new THREE.Vector3(1, 1, 1)).invert();
