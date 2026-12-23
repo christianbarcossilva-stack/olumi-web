@@ -1,0 +1,24 @@
+{
+ "placa": "ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+ "nucleos": 4,
+ "variantes": {
+  "suelta · nada": "283+2 / 14+1",
+  "suelta · donde": "28+3 / 19+2",
+  "suelta · mapa": "41+5 / 37+4",
+  "suelta · leer": "18+6 / 19+3",
+  "suelta · leer + recibe": "20+3 / 19+3",
+  "suelta · leer + refleja": "21+5 / 23+4",
+  "suelta · farol": "15+2 / 13+2",
+  "suelta · sombra": "54+9 / 45+5",
+  "suelta · cielo": "15+4 / 17+3",
+  "entero": "211+18 / 202+18 / 211+19",
+  "mapa: una lectura": "192+17 / 191+17 / 196+18",
+  "mapa: pared elegida sin bucle": "201+19 / 203+19 / 200+19",
+  "mapa: pared con máximo": "196+19 / 199+20 / 206+19",
+  "donde: cuatro páginas seguidas": "224+19 / 232+20 / 245+21",
+  "donde: sin saltos": "214+19 / 212+19 / 205+19",
+  "las dos sin bucle": "209+19 / 204+19 / 204+19",
+  "sin adentro": "87+9 / 86+8 / 89+8",
+  "sin adentro ni sombra": "48+5 / 48+5 / 47+5"
+ }
+}

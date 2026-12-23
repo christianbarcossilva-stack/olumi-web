@@ -1,0 +1,12 @@
+== sim:parque sin dibujo: 1
+primera {"pantalla":31,"motor":1119,"lista":6655,"programas":60,"alListar":3,"placa":{"pedidos":62,"dura":6154,"suma":60236,"peor":3932},"placaDespues":{"pedidos":76,"dura":12244},"traba":243,"trabado":394,"largas":"410+243 703+88 796+63","er":[]}
+segunda {"pantalla":33,"motor":1047,"lista":1965,"programas":61,"alListar":2,"placa":{"pedidos":63,"dura":1416,"suma":9560,"peor":518},"placaDespues":{"pedidos":76,"dura":2703},"traba":199,"trabado":252,"largas":"446+199 -20+53","er":[]}
+== sim:parque sin dibujo: 
+primera {"pantalla":49,"motor":1111,"lista":11285,"programas":55,"alListar":6,"placa":{"pedidos":57,"dura":8740,"suma":68426,"peor":5013},"placaDespues":{"pedidos":67,"dura":12615},"traba":234,"trabado":744,"largas":"424+234 8406+208 3144+105 713+75 3041+71 792+51","er":[]}
+segunda {"pantalla":32,"motor":1004,"lista":6457,"programas":61,"alListar":9,"placa":{"pedidos":63,"dura":5954,"suma":20412,"peor":1305},"placaDespues":{"pedidos":77,"dura":9155},"traba":242,"trabado":1421,"largas":"11533+242 425+209 2284+202 2486+151 12052+97 2055+82 2638+80 2725+75 10561+73 11334+56 653+52 1968+52","er":[]}
+== sim:frigorifico sin dibujo: 1
+primera {"pantalla":29,"motor":889,"lista":6332,"programas":60,"alListar":2,"placa":{"pedidos":62,"dura":5732,"suma":57330,"peor":3590},"placaDespues":{"pedidos":75,"dura":10174},"traba":203,"trabado":321,"largas":"423+203 10153+68 938+50","er":[]}
+segunda {"pantalla":51,"motor":848,"lista":1777,"programas":61,"alListar":3,"placa":{"pedidos":63,"dura":1075,"suma":6474,"peor":311},"placaDespues":{"pedidos":75,"dura":5236},"traba":167,"trabado":282,"largas":"464+167 645+63 -1+52","er":[]}
+== sim:frigorifico sin dibujo: 
+primera {"pantalla":30,"motor":893,"lista":11203,"programas":61,"alListar":5,"placa":{"pedidos":63,"dura":8289,"suma":66582,"peor":3380},"placaDespues":{"pedidos":75,"dura":16339},"traba":209,"trabado":791,"largas":"3003+209 423+206 2110+81 11204+81 11285+74 2926+71 1911+69","er":[]}
+segunda {"pantalla":30,"motor":844,"lista":7519,"programas":58,"alListar":8,"placa":{"pedidos":60,"dura":6991,"suma":19034,"peor":1499},"placaDespues":{"pedidos":76,"dura":9595},"traba":269,"trabado":1384,"largas":"13127+269 455+163 11976+162 11491+160 2560+156 2782+142 2483+77 2263+66 2123+64 2717+64 2416+61","er":[]}
