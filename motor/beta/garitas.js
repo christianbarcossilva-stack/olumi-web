@@ -1,9 +1,9 @@
 // Motor común (beta) · la entrada de un predio (23/12): la caseta de guardia, la balanza de camiones y el control con sus carriles.
 // Se arman con el obrador de naves.js (una malla y un material); la caseta se ve por adentro de verdad: piso, mostrador, monitor con las cámaras y silla.
-import { THREE } from './nucleo.js?v=63';
-import { Obrador, A, pie, monta, hacia, corte, bloque, puerta, numero, aireExterior, bolardo } from './naves.js?v=31';
-import { pantalla } from './seguridad.js?v=2';
-import { baranda } from './exteriores.js?v=2';
+import { THREE } from './nucleo.js?v=64';
+import { Obrador, A, pie, monta, hacia, corte, bloque, puerta, numero, aireExterior, bolardo } from './naves.js?v=32';
+import { pantalla } from './seguridad.js?v=3';
+import { baranda } from './exteriores.js?v=3';
 
 const PI = Math.PI, OSC = ['#3a4046', 0.45, 0.15], VERDE = ['#3ddc84', 0.3, 1, 'led'], ROJO = ['#54201b', 0.4, 0], AZUL = '#1f4d7a';
 let VI = null; const vidrio = () => VI || (VI = new THREE.MeshStandardMaterial({ color: '#c3d6dc', roughness: 0.05, metalness: 0.15, transparent: true, opacity: 0.2, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true }), VI.userData.junta = true, VI);

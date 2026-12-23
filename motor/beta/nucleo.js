@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { LUZ, Sol, PUNTO } from './sombreado.js?v=14';
 import { crearImagen } from './imagen.js?v=5';
-import { programas } from './programas.js?v=9';
+import { programas } from './programas.js?v=10';
 import { lejania } from './lejania.js?v=4';
 import { ruido } from './ruido.js?v=1';
 import { ritmo } from './ritmo.js?v=1';
@@ -76,7 +76,7 @@ export function crearMotor(canvas, o = {}) {
   const C = { tx: 0, tz: 0, yaw: 0.6, pitch: 0.62, d: 300, min: 4, max: 1800, pmin: 0.12, pmax: 1.45 }, HOME = { ...C };
   const incl = v => Math.min(C.pmax, Math.max(C.pmin, v));
   let viaje = null;
-  const motor = { THREE, scene, cam, renderer, canvas, C, sol, hemi, tactil, post, cada: [], previas: [], despues: [], alTema: [], tema: 'claro' };
+  const motor = { THREE, scene, cam, renderer, canvas, C, sol, hemi, tactil, post, cada: [], previas: [], despues: [], alTema: [], tema: 'claro', estan: (L, fondo) => PG.estan(L, !post, fondo) /* ¿se puede mostrar entero? (programas.js) */ };
   // motor.dirty = true pide un cuadro. Si lo pide algo de afuera del lazo de dibujo (un botón, un dato que llegó), además puede haber cambiado cualquier cosa de la maqueta: motor.tocaron, que mira lotes.js. Mover la cámara no cambia nada (gira)
   let sucio = true, enLazo = false; const gira = () => { sucio = true; }; motor.tocaron = true; Object.defineProperty(motor, 'dirty', { get: () => sucio, set: v => { sucio = !!v; if (v && !enLazo) motor.tocaron = true; }, enumerable: true });
   motor.cieloU = cieloU;   // los colores del cielo: los toma el agua (agua.js)
@@ -311,7 +311,7 @@ export function crearMotor(canvas, o = {}) {
   const fallan = new WeakSet(); let primero = true, tAbre = 0, tVa = 0; function cuadro(t) { requestAnimationFrame(cuadro); if (motor.duerme) return;   /* la app la tiene guardada mientras muestra otra cosa */ enLazo = true; try { paso(t); } finally { enLazo = false; } }
   function paso(t) { marco = null; if (gl.isContextLost()) { prev = t; return; } RI.mira(t); PG.apuro = llega.length > 0; if (motor.sacando) { prev = t; return; } if (cedo > 0) { if (RI.ms < 30 || !RI.espera || t > calma - 350) cedo--; if (!PG.apuro) { prev = t; return; } }
     // lo que la placa tiene que compilar, un poco por cuadro. Si al último cuadro le faltó algo, la imagen queda como estaba hasta tenerlo (sin la imagen en dos pasos, en el celular, no se puede: cada cosa aparece apenas está)
-    if (PG.queda() || PG.fondo.length || PG.luego.length) { const eran = PG.queda(), ya = PG.paso(cam); if (eran) { if (motor.alPreparar) motor.alPreparar(ya ? 1 : 1 - PG.queda() / PG.total, performance.now() - PG.desde); if (ya) motor.dirty = PR.nuevo = true; else if ((PG.falto || PG.apuro) && post) { if (motor.adelanta) motor.adelanta(t, true); prev = t; return; } } }
+    if (PG.hay()) { const eran = PG.queda(), prisa = PG.prisa.length, ya = PG.paso(cam); if (prisa && !PG.prisa.length) motor.dirty = true; if (eran) { if (motor.alPreparar) motor.alPreparar(ya ? 1 : 1 - PG.queda() / PG.total, performance.now() - PG.desde); if (ya) motor.dirty = PR.nuevo = true; else if ((PG.falto || PG.apuro) && post) { if (motor.adelanta) motor.adelanta(t, true); prev = t; return; } } }
     if (motor.armando) { if (enSucio) entorno(); prev = t; return; }   // al abrir, mientras se arman las piezas (maqueta.js): no hay qué mostrar todavía
     // con la pantalla de carga puesta, mientras siguen llegando modelos solo se dibuja de vez en cuando, para ir pidiendo lo suyo: cada cuadro entero demora a los demás
     const viene = () => PG.apuro && t - (tAbre ||= t) < 2500 && !!motor.vienen && motor.vienen(); if (post && t - tVa < 160 && viene()) { if (motor.adelanta) motor.adelanta(t, true); prev = t; return; }

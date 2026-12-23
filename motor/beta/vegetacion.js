@@ -2,7 +2,7 @@
 // Los dibujos de hojas, agujas y cortezas están en hojas.js y la forma de cada especie en arboles.js. Acá está cómo reciben la luz y el viento, y la
 // arboleda: el conjunto de todos los árboles de la maqueta, que se dibuja junto y con más o menos detalle según lo lejos que esté cada uno.
 // El viento es uno solo: lo calcula la placa de video, mueve más la punta que la base y recorre el lugar como una ola, así dos árboles vecinos no se mueven iguales.
-import { THREE } from './nucleo.js?v=63';
+import { THREE } from './nucleo.js?v=64';
 import { pintar } from './hojas.js?v=4';
 import { formaDe, ESPECIE } from './arboles.js?v=4';
 import { alfombra } from './cesped.js?v=1';

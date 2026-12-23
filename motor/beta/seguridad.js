@@ -1,10 +1,10 @@
 // Motor común (beta) · seguridad e instalaciones de pared (23/12): extintores, gabinete de incendio, central, sirena, salida, manómetro, cañerías, y lo del baño y la sala
 // (espejo, secamanos, toallero, aire de pared, felpudo). Antes eran cajas de colores. El cuerpo sale del obrador de naves.js y todo lo que lleva letras o pantalla
 // comparte un solo lienzo: una malla y un material para cada cosa, y los lotes juntan lo repetido.
-import { THREE } from './nucleo.js?v=63';
-import { Obrador, A, monta, hacia } from './naves.js?v=31';
-import { cartelSeguridad } from './detalles.js?v=49';
-import { TAU, MONO, arco, vidrio, vidrios, rotulos } from './taller.js?v=1';
+import { THREE } from './nucleo.js?v=64';
+import { Obrador, A, monta, hacia } from './naves.js?v=32';
+import { cartelSeguridad } from './detalles.js?v=50';
+import { TAU, MONO, arco, vidrio, vidrios, rotulos } from './taller.js?v=2';
 
 const ROJO = ['#b8271f', 0.34, 0.04], BL = ['#eef0ee', 0.42, 0], NE = ['#1b1e21', 0.5, 0], CR = ['#c9ced1', 0.2, 0.85], INOX = ['#b9bfc3', 0.3, 0.7], BR = ['#a98a3c', 0.34, 0.8];
 // ---------- los rótulos: un lienzo para todos ----------

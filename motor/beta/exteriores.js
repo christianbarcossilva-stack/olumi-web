@@ -1,8 +1,8 @@
 // Motor común (beta) · lo suelto de afuera (23/12): tanques y silos, montículos, el galpón de techo curvo, la escalera y la rampa de exterior, las señales y lo de la vereda.
 // Antes eran un cilindro, un prisma y cajas. Se arman con el obrador de naves.js: una malla por pieza con un solo material, y lo fino se dibuja solo de cerca.
-import { THREE } from './nucleo.js?v=63';
-import { Obrador, A, pie, monta, hacia, corte, canaleta, porton, extractor } from './naves.js?v=31';
-import { agua, laguna } from './agua.js?v=11';
+import { THREE } from './nucleo.js?v=64';
+import { Obrador, A, pie, monta, hacia, corte, canaleta, porton, extractor } from './naves.js?v=32';
+import { agua, laguna } from './agua.js?v=12';
 
 const TAU = Math.PI * 2, lim = (v, a, b) => Math.max(a, Math.min(b, v)), azar = s => () => (s = s * 16807 % 2147483647) / 2147483647, cifra = t => { let h = 7; for (const c of String(t || 'x')) h = (h * 31 + c.charCodeAt(0)) % 2147483647; return h || 1; };
 const COL = new THREE.Color(), HSL = {}, tono = (c, k) => '#' + COL.set(c).multiplyScalar(k).getHexString(), gris = c => COL.set(c).getHSL(HSL).s < 0.14;
@@ -87,7 +87,7 @@ export function bovedas(p, huecos = []) { const g = new THREE.Group(), C = new O
     if (!tr) for (let k = 1, m = Math.max(1, Math.round((p.ancho + 2 * o) / 3.3)); k < m; k++) { const x = -w - o + (p.ancho + 2 * o) * k / m; if (hs.some(h => x > h[0] - 0.1 && x < h[1] + 0.1)) continue; const v0 = M.cuantos; for (let j = 0; j <= seg; j++) { const t = Math.PI * j / seg, [z, y] = en(t, -0.014), nz = -Math.cos(t) / hb, ny = Math.sin(t) / f, l = Math.hypot(nz, ny); for (const q of [-0.045, 0.045]) M.poner(x + q, y, z, 0, ny / l, nz / l, q, j, ca, 1); } for (let j = 0; j < seg; j++) { const a = v0 + j * 2; M.i.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); } }
     // en las puntas: la cenefa que tapa el canto y, si va cerrado, la pared que sube hasta la chapa
     for (const s of [-1, 1]) { for (let j = 0; j < seg; j++) { const a = Math.PI * j / seg, c = Math.PI * (j + 1) / seg, [z0, y0] = en(a), [z1, y1] = en(c), x = s * (w + o), [z2, y2] = en(c, 0.17), [z3, y3] = en(a, 0.17); hacia(M, [[x + s * 0.004, y0 + 0.01, z0], [x + s * 0.004, y1 + 0.01, z1], [x + s * 0.004, y2, z2], [x + s * 0.004, y3, z3]], [s, 0, 0], ca); hacia(M, [[x - s * 0.03, y0, z0], [x - s * 0.03, y1, z1], [x - s * 0.03, y2, z2], [x - s * 0.03, y3, z3]], [-s, 0, 0], ca);
-        if (!p.abierto || p.tapas) for (const [q, sg] of [[w, s], [w - 0.18, -s]]) hacia(M, [[s * q, H, z0], [s * q, H, z1], [s * q, y1 - e, z1], [s * q, Math.max(H, y0 - e), z0]], [sg, 0, 0], sg === s ? pa : [p.color, 0.6, 0.03], r => [r[2], r[1] - 1.1], 0.92); } }
+        if (!p.abierto || p.tapas) for (const [q, sg] of [[w, s], [w - 0.18, -s]]) hacia(M, [[s * q, H, z0], [s * q, H, z1], ...(y1 - e > H + 0.01 ? [[s * q, y1 - e, z1]] : []), ...(y0 - e > H + 0.01 ? [[s * q, y0 - e, z0]] : [])], [sg, 0, 0], sg === s ? pa : [p.color, 0.6, 0.03], r => [r[2], r[1] - 1.1], 0.92); } }
     // arcos de caño (en las bóvedas grandes, reticulados), tensores y correas
     const na = Math.max(2, Math.round(p.ancho / 5) + 1), r = hb > 5 ? 0.045 : 0.03, gr = hb > 5, xa = k => -w + 0.35 + (p.ancho - 0.7) * k / (na - 1), P = (x, k, m) => Array.from({ length: m + 1 }, (_, j) => { const [z, y] = en(Math.PI * j / m, k); return [x, y, z]; }); for (let k = 0; k < na; k++) { const x = xa(k), m = gr ? 22 : 12, a = P(x, 0.13, m); D.cano(a, r, ac, 6, { tapas: false }); if (gr) { const c = P(x, 0.6, m); D.cano(c, r * 0.8, ac, 6, { tapas: false }); for (let j = 1; j < m - 1; j++) D.tubo(a[j], c[j + j % 2], 0.014, ac, 4, { tapas: false }); } D.tubo([x, H + 0.06, zc - hb + 0.12], [x, H + 0.06, zc + hb - 0.12], 0.011, ac, 5, { tapas: false }); D.tubo([x, H + 0.06, zc], [x, H + f - 0.15, zc], 0.007, ac, 4, { tapas: false }); }
     for (let j = 1, m = gr ? 9 : 5; j < m; j++) { const [z, y] = en(Math.PI * j / m, 0.09); D.caja(-w, y - 0.035, z - 0.02, w, y + 0.035, z + 0.02, A.correa, { sin: 'x- x+' }); }

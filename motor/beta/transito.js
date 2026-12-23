@@ -3,11 +3,12 @@
 // (no son datos de una empresa): se prende y se apaga en Capas, y no se guarda con la maqueta.
 // Los dibuja afuera.js junto con los quietos: todos los iguales en un solo dibujo, con más o menos detalle según lo lejos que estén.
 // Cada camión sabe su recorrido entero antes de arrancar (rodada.js), y avanza solo por el lugar que tiene reservado: por eso dos nunca se atraviesan. En un cruce y al maniobrar reserva todo junto, hasta quedar del otro lado.
-import { THREE } from './nucleo.js?v=63';
-import { andenesDe } from './piezas.js?v=227';
+import { THREE } from './nucleo.js?v=64';
+import { andenesDe } from './piezas.js?v=228';
 import { PASO, PERNO, DIRECCION, EJES, TROMPA, COLA, R, camino as doblado, parejo, adelante, atras, derecho, ojo, circulos } from './rodada.js?v=2';
-import { caminante, PINTA } from './gente.js?v=4';
-import { solidos, enMundo, enCaja, enMarco, aTramo } from './solidos.js?v=1';
+import { caminante, PINTA } from './gente.js?v=5';
+import { eje } from './trazo.js?v=1';
+import { solidos, enMundo, enCaja, enMarco, aTramo } from './solidos.js?v=2';
 
 const CAJAS = ['#F4F5F6', '#F4F5F6', '#F4F5F6', '#E6EAED', '#c2415b', '#2f6fd6', '#8a5a3c', '#5f7e6c', '#d9a441'], CABINAS = ['#2B333B', '#FFFFFF', '#4B6D83', '#C9D3DA', '#b8584e', '#FFFFFF'];
 const MAX = 200, ang = (a, b) => { let d = b - a; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; };
@@ -27,7 +28,8 @@ export function transito(M) { const { motor, mundo } = M, oscuro = () => documen
     // v = hacia dónde se puede seguir desde el nodo; w = todos los vecinos (en una calle de mano única se avanza solo en el sentido en que se dibujó)
     // k = cuánto se corre el camión a su carril: nada en mano única o en una calle angosta, 2,1 m en una calle de doble mano
     let calle = -1; const nuevo = (x, z, ruta, an, uno) => { const n = { x, z, v: [], w: [], ruta, an, uno, k: uno ? 0 : Math.min(1, Math.max(0, (an / 2 - 1.6) / 2.1)), f: calle, i: nodos.length }; nodos.push(n); return n; }, une = (a, b, uno) => { if (a === b) return; if (!a.w.includes(b)) { a.w.push(b); b.w.push(a); } if (!a.v.includes(b)) a.v.push(b); if (!uno && !b.v.includes(a)) b.v.push(a); };
-    const filas = calles.map((c, ci) => { calle = ci; const f = [], an = c.ancho || 8, ruta = c.tipo === 'ruta' || !!c.entrada, uno = c.mano === 'unica'; for (let i = 0; i < c.pts.length - 1; i++) { const [ax, az] = c.pts[i], [bx, bz] = c.pts[i + 1], L = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.ceil(L / 10));
+    const filas = calles.map((c, ci) => { calle = ci; const f = [], an = c.ancho || 8, ruta = c.tipo === 'ruta' || !!c.entrada, uno = c.mano === 'unica'; const P = eje(c), en = [P[0]]; for (let i = 1; i < P.length; i++) { const u = en[en.length - 1], f = i === P.length - 1; if (f || Math.hypot(P[i][0] - u[0], P[i][1] - u[1]) > 4.5) en.push(P[i]); }   // de una curva, un punto cada cuatro metros y medio
+      for (let i = 0; i < en.length - 1; i++) { const [ax, az] = en[i], [bx, bz] = en[i + 1], L = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.ceil(L / 10));
         for (let k = i ? 1 : 0; k <= n; k++) f.push(nuevo(ax + (bx - ax) * k / n, az + (bz - az) * k / n, ruta, an, uno)); } for (let i = 0; i < f.length - 1; i++) une(f[i], f[i + 1], uno); const u = f[f.length - 1]; if (f.length > 3 && Math.hypot(u.x - f[0].x, u.z - f[0].z) < 1) une(u, f[0], uno); return f; });   // una calle que termina donde empieza es un anillo: se sigue de largo
     // rotondas: los nodos que caen sobre la isla se corren al anillo, así los camiones la rodean en vez de cruzarla
     for (const ro of E.piezas) { if (ro.t !== 'rotonda' || !(ro.isla > 0)) continue; const Ri = ro.isla + 3.5, Ra = Math.max(ro.isla + 4.5, ((ro.radio || 14) + ro.isla) / 2);

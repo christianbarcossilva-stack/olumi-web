@@ -1,40 +1,42 @@
 // Motor común · piezas. Cada cosa de la maqueta es una pieza en datos: { id, t: tipo, x, z, r (giro), pts (líneas y áreas), ...opciones }.
 // Cada tipo dice cómo se llama, en qué grupo del catálogo va, qué se puede editar (campos) y cómo se dibuja (armar).
 // Sumar un tipo nuevo = sumar una entrada a TIPOS. Nada de la escena queda fijo en el código.
-import { THREE } from './nucleo.js?v=63';
+import { THREE } from './nucleo.js?v=64';
 import { mergeGeometries } from 'three/addons/BufferGeometryUtils.js';
-import * as PO from './postes.js?v=28';
-import * as NV from './naves.js?v=31';
-import { agua, laguna, orillaNatural } from './agua.js?v=11';
-import * as DE from './deposito.js?v=26';
-import * as PU from './puerto.js?v=23';
-import { matTex } from './texturas.js?v=37';
-import { tanque as tanqueGeo, navieraDe, navieraAlAzar, H_CONT } from './contenedor.js?v=41';
-import * as BQ from './buques.js?v=21';
-import * as GR from './gruas.js?v=21';
+import * as PO from './postes.js?v=29';
+import * as NV from './naves.js?v=32';
+import { agua, laguna, orillaNatural } from './agua.js?v=12';
+import * as DE from './deposito.js?v=27';
+import * as PU from './puerto.js?v=24';
+import { matTex } from './texturas.js?v=38';
+import { tanque as tanqueGeo, navieraDe, navieraAlAzar, H_CONT } from './contenedor.js?v=42';
+import * as BQ from './buques.js?v=22';
+import * as GR from './gruas.js?v=22';
 import { gabineteDoc, rackDoc } from './interior.js?v=19';
-import { ABERTURAS_OBRA, dibujarAbertura, compactar as compactarG, dintel, hondoNicho } from './aberturas.js?v=42';
-import { tiposDetalle } from './detalles.js?v=49';
-import * as VEH from './vehiculos.js?v=35';
-import { plantar } from './vegetacion.js?v=38';
-import * as TE from './techos.js?v=35';
+import { ABERTURAS_OBRA, dibujarAbertura, compactar as compactarG, dintel, hondoNicho } from './aberturas.js?v=43';
+import { tiposDetalle } from './detalles.js?v=50';
+import * as VEH from './vehiculos.js?v=36';
+import { plantar } from './vegetacion.js?v=39';
+import * as TE from './techos.js?v=36';
 import * as PX from './paredes.js?v=4';
-import { tiposEstructura, baranda, ESTILOS_BAR } from './estructura.js?v=35';
-import { tiposInstalaciones } from './instalaciones.js?v=42';
-import { tiposAscensor, contornoAsc, medidasAsc } from './ascensor.js?v=35';
+import { tiposEstructura, baranda, ESTILOS_BAR } from './estructura.js?v=36';
+import { tiposInstalaciones } from './instalaciones.js?v=43';
+import { tiposAscensor, contornoAsc, medidasAsc } from './ascensor.js?v=36';
 import { MATERIALES, muestra as muestraObra } from './obra.js?v=10';
-import * as M3 from './muebles3d.js?v=40';
-import * as AF from './afuera.js?v=43';
-import * as CE from './cerco.js?v=26';
-import * as RED from './red3d.js?v=22';
-import { suelo3d, ribete, chacra, parecido, tinteDe } from './suelos.js?v=38';
-import { manchaCampo, pintaCampo } from './vision.js?v=41';
-import { LETRAS } from './letras.js?v=38';
-import * as UR from './urbano.js?v=3';
-import * as EX from './exteriores.js?v=2';
-import * as SE from './seguridad.js?v=2';
-import * as GA from './garitas.js?v=2';
-import * as MQ from './maquinas.js?v=1';
+import * as M3 from './muebles3d.js?v=41';
+import * as AF from './afuera.js?v=44';
+import * as CE from './cerco.js?v=27';
+import * as RED from './red3d.js?v=23';
+import { suelo3d, ribete, chacra, parecido, tinteDe } from './suelos.js?v=39';
+import { manchaCampo, pintaCampo } from './vision.js?v=42';
+import { LETRAS } from './letras.js?v=39';
+import * as UR from './urbano.js?v=4';
+import * as EX from './exteriores.js?v=3';
+import * as SE from './seguridad.js?v=3';
+import * as GA from './garitas.js?v=3';
+import * as MQ from './maquinas.js?v=2';
+import { provisoria } from './gente.js?v=5';
+import { eje } from './trazo.js?v=1';
 
 // ---------- materiales y formas compartidas ----------
 const MATS = new Map();
@@ -95,8 +97,13 @@ function cinta(pts, ancho, y, cerrada) { const P = cerrada ? [...pts, pts[0]] : 
     if (i) { const j = i * 2; ix.push(j - 2, j, j - 1, j - 1, j, j + 1); } }
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(ix); geo.computeVertexNormals();
   const n = geo.attributes.normal; for (let i = 0; i < n.count; i++) n.setXYZ(i, 0, 1, 0); return geo; }
-// para el dibujo de calles y veredas (suelos.js): metros desde el medio, metros a lo largo y medio ancho. Sin ancho (una esquina), queda lejos de todo borde
-function conVia(geo, ancho) { const n = geo.attributes.position.count, u = geo.attributes.uv, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set(ancho ? [(u.getX(i) - 0.5) * ancho, u.getY(i), ancho / 2] : [20, 0, 60], i * 3); geo.setAttribute('aVia', new THREE.BufferAttribute(a, 3)); return geo; }
+// para el dibujo de calles y veredas (suelos.js): metros desde el medio, metros a lo largo, medio ancho y si ahí hay orilla. Sin ancho (una esquina), queda lejos de todo borde
+function conVia(geo, ancho, orilla) { const n = geo.attributes.position.count, u = geo.attributes.uv, a = new Float32Array(n * 4); for (let i = 0; i < n; i++) a.set(ancho ? [(u.getX(i) - 0.5) * ancho, u.getY(i), ancho / 2, orilla ? orilla[i] : 1] : [20, 0, 60, 0], i * 4); geo.setAttribute('aVia', new THREE.BufferAttribute(a, 4)); return geo; }
+// una calle con un punto de más donde cada orilla empieza o termina (la boca de otra calle, un cruce, una rotonda): así lo que se junta contra el borde se corta ahí. orilla: 1 o 0 por vértice de su cinta
+function conOrillas(p, E) { const P = [], orilla = [], h = p.ancho / 2 + 0.15, hay = (x, z) => E.enCalle(x, z, p.id, 0.3) || E.enEsq(x, z) ? 0 : 1; let ant = null;
+  for (let i = 1; i < p.pts.length; i++) { const a = p.pts[i - 1], b = p.pts[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l < 1e-3) continue; const dx = (b[0] - a[0]) / l, dz = (b[1] - a[1]) / l, n = Math.max(1, Math.ceil(l)), en = t => [a[0] + dx * t, a[1] + dz * t], pon = (q, o) => { P.push(q); orilla.push(...o); };
+    for (let j = 0; j <= n; j++) { const t = l * j / n, [x, z] = en(t), o = [hay(x - dz * h, z + dx * h), hay(x + dz * h, z - dx * h)]; if (!ant) pon(a, o); else if (o[0] !== ant[0] || o[1] !== ant[1]) { if (j > 1) pon(en(l * (j - 1) / n), ant); if (j && j < n) pon([x, z], o); } if (j === n) pon(b, o); ant = o; } }
+  return { P, orilla }; }
 // puntos cada `paso` metros sobre una línea
 export function aLoLargo(pts, paso, cerrada) { const P = cerrada ? [...pts, pts[0]] : pts, out = []; let resto = 0;
   for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]), dir = Math.atan2(b[0] - a[0], b[1] - a[1]); let s = resto;
@@ -326,15 +333,6 @@ function losaPared(g, P, y, ancho) { const os = oscuro(), m = mat('#f4f4f2', { r
   for (let i = 0; i < P.length - 1; i++) { const a = P[i], b = P[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 0.05) continue; const ang = Math.atan2(-(b[1] - a[1]), b[0] - a[0]), cx = (a[0] + b[0]) / 2, cz = (a[1] + b[1]) / 2;
     const k = new THREE.Mesh(CAJA, m); k.scale.set(L + ancho, 0.28, ancho); k.position.set(cx, y + 0.14, cz); k.rotation.y = ang; g.add(sombra(k));
     const l = new THREE.Mesh(CAJA, led); l.scale.set(L, 0.04, 0.05); l.position.set(cx, y - 0.03, cz); l.rotation.y = ang; g.add(l); } }
-// silla de oficina: base de cinco rayos con rueditas, pistón, asiento y respaldo tapizados y apoyabrazos. Se arma una vez y se clona.
-let SILLA0 = null; function sillaOficina() { if (!SILLA0 || SILLA0.userData.os !== oscuro()) { const h = new THREE.Group(), os = oscuro(), tap = mat('#2b2f33', { roughness: 0.85 }), pl = mat('#16181a', { roughness: 0.45, metalness: 0.2 }), cr = mat('#9aa0a6', { roughness: 0.3, metalness: 0.85 });
-    for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2, b = new THREE.Group(); b.rotation.y = a; caja(b, 0.03, 0.06, -0.02, 0.29, 0.088, 0.02, pl); caja(b, 0.272, 0.045, -0.013, 0.302, 0.088, 0.013, pl); const r = new THREE.Mesh(CIL, pl); r.scale.set(0.07, 0.045, 0.07); r.rotation.x = Math.PI / 2; r.position.set(0.287, 0.035, 0); r.castShadow = true; b.add(r); h.add(b); }   // rayos, horquilla y rueditas
-    cil(h, 0, 0.08, 0, 0.045, 0.05, pl); cil(h, 0, 0.1, 0, 0.022, 0.32, cr);   // pistón
-    caja(h, -0.12, 0.41, -0.12, 0.12, 0.44, 0.12, pl); caja(h, -0.245, 0.44, -0.23, 0.245, 0.52, 0.23, tap);   // asiento
-    caja(h, -0.04, 0.44, 0.2, 0.04, 0.62, 0.25, pl); const re = caja(h, -0.23, 0.6, 0.22, 0.23, 1.06, 0.28, tap); re.rotation.x = -0.12;   // respaldo inclinado
-    for (const sx of [-1, 1]) { caja(h, sx * 0.25 - 0.015, 0.47, -0.02, sx * 0.25 + 0.015, 0.66, 0.02, pl); caja(h, sx * 0.25 - 0.03, 0.66, -0.16, sx * 0.25 + 0.03, 0.69, 0.08, pl); }   // apoyabrazos
-    h.traverse(m => { m.userData.noChoca = true; }); h.userData.os = os; SILLA0 = h; }
-  const c = SILLA0.clone(); c.userData = { silla: true }; return c; }
 // visor de una puerta: paño angosto a la altura de los ojos, con su marco oscuro, de los dos lados de la hoja
 const CON_HOJA = new Set(['puerta', 'doble']);
 function visor(pz, w, H, x = 0, y0 = -H / 2, hoja) { const cl = hoja && new THREE.Color(hoja).getHSL({}).l > 0.6, v = Math.min(0.42, w * 0.5), a = cl ? 0.42 : 0.7, y = y0 + (cl ? 1.52 : 1.4); pz(v + 0.07, a + 0.07, 0.048, x, y, mat(cl ? '#9aa39d' : '#23262a', { roughness: 0.5 })); pz(v, a, 0.054, x, y, mat('#b3c3c2', { roughness: 0.08, metalness: 0.2 })); }
@@ -624,7 +622,7 @@ function entorno(ctx) { const L = ctx && ctx.piezas ? ctx.piezas() : null; if (!
     if (p.t === 'playa' && p.pts && p.pts.length > 2) { playas.push({ id: p.id, pts: p.pts, bb: cajaDe(p.pts), f: cotaDe(d), tal: +d.talud || 0, m: (+d.talud || 0) * (+d.subeAlto || 0) }); continue; }
     if (p.t === 'loma' && p.pts && p.pts.length > 2) { playas.push({ id: p.id, pts: p.pts, bb: cajaDe(p.pts), f: lomaDe(d), loma: true }); continue; }
     if (p.t === 'relieve') { const R = relieveDe(d); if (R) { const b = R.bb; playas.push({ id: p.id, pts: [[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]]], bb: b, f: R.f, loma: true }); } continue; }
-    if (p.t === 'calle' && p.guia) continue; if (p.t === 'calle' && p.pts && p.pts.length > 1) { const b = cajaDe(p.pts), h = d.ancho / 2; calles.push({ id: p.id, pts: p.pts, h, tipo: d.tipo, rk: rangoCalle(d), bb: [b[0] - h - 9, b[1] - h - 9, b[2] + h + 9, b[3] + h + 9] }); }
+    if (p.t === 'calle' && p.guia) continue; if (p.t === 'calle' && p.pts && p.pts.length > 1) { const pts = eje(d), b = cajaDe(pts), h = d.ancho / 2; calles.push({ id: p.id, pts, h, tipo: d.tipo, rk: rangoCalle(d), bb: [b[0] - h - 9, b[1] - h - 9, b[2] + h + 9, b[3] + h + 9] }); }
     else if (p.t === 'rotonda' && !p.guia) rot.push([p.x, p.z, d.radio + 0.4]);
     else if ((p.t === 'terreno' || p.t === 'recinto') && p.pts && p.pts.length > 2) { const o = { id: p.id, pts: p.pts, bb: cajaDe(p.pts), huecos: p.huecos }; if (p.t === 'recinto' || !/pasto|monte|cultivo/.test(d.mat)) (/hormigon|asfalto/.test(d.mat) ? duros : otros).push(o); }
     else if (p.x != null && (p.t === 'estacionamiento' || (d.ancho && d.fondo))) { const hw = p.t === 'estacionamiento' ? (d.columnas * 2.6 + 1) / 2 : d.ancho / 2, hd = p.t === 'estacionamiento' ? (d.filas * 5.2 + 1) / 2 : d.fondo / 2; cajas.push({ x: p.x, z: p.z, c: Math.cos(p.r || 0), s: Math.sin(p.r || 0), hw, hd, R: Math.hypot(hw, hd) }); } }
@@ -646,19 +644,23 @@ let TEX_ORI = null; const MAT_ORI = {};
 function matOrilla() { if (!TEX_ORI) { const c = document.createElement('canvas'); c.width = 64; c.height = 4; const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 64, 0); g.addColorStop(0, '#ffffff'); g.addColorStop(0.3, '#737373'); g.addColorStop(1, '#000000'); x.fillStyle = g; x.fillRect(0, 0, 64, 4); TEX_ORI = new THREE.CanvasTexture(c); }
   const os = oscuro(); if (!MAT_ORI[os]) MAT_ORI[os] = new THREE.MeshStandardMaterial({ color: '#1c1a17', alphaMap: TEX_ORI, transparent: true, opacity: os ? 0.3 : 0.26, depthWrite: false, roughness: 1, polygonOffset: true, polygonOffsetFactor: -9, polygonOffsetUnits: -7 }); return MAT_ORI[os]; }
 // cordón, vereda, mugre de la orilla y esquinas de una calle. borde: 'auto' (cordón solo donde la calle da al pasto o a la tierra), 'vereda' (cordón y vereda), 'no'
-function bordesDeCalle(g, p, ctx, y, mc) { const E = entorno(ctx); if (!E || p.tipo === 'tierra') return; const sinCordon = p.borde === 'no' || p.tipo === 'ruta'; const h = p.ancho / 2, os = oscuro(), cord = [], ver = [], ori = [], fan = [];
+function bordesDeCalle(g, p, ctx, y, mc) { const E = entorno(ctx); if (!E || p.tipo === 'tierra') return; const sinCordon = p.borde === 'no' || p.tipo === 'ruta'; const h = p.ancho / 2, os = oscuro(), cord = new NV.Obrador(), can = [], ver = [], ori = [], fan = [];
   const fijo = p.borde && p.borde !== 'auto', ok = fijo ? (x, z) => !(E.enCalle(x, z, p.id, 0.05) || E.enEsq(x, z) || E.enCaja(x, z, 0.15)) : (x, z) => !E.duro(x, z, p.id), okV = (x, z) => ok(x, z) && !E.enPolis(x, z, E.otros);
-  const tiraCordon = (run, s) => { cord.push(conUV(cinta(run, 0.16, 0.15)), conUV(cintaVertical(offset(run, -s * 0.08), 0.15, 0.075))); ori.push(conUV(cinta(offset(run, -s * 0.55), 0.95, y + 0.004), s < 0)); };
+  // el tramo derecho llega justo hasta donde arranca el cordón redondeado de la esquina (los tramos van de a metro y medio y quedaba un hueco)
+  const bocas = E.esq.flatMap(e => [e.arco[0], e.arco[e.arco.length - 1]].map(q => { const dx = q[0] - e.o[0], dz = q[1] - e.o[1], l = Math.hypot(dx, dz) || 1; return [q[0] - dx / l * 0.08, q[1] - dz / l * 0.08]; })), hasta = (a, b) => { const l = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, ux = (a[0] - b[0]) / l, uz = (a[1] - b[1]) / l; let m = null; for (const q of bocas) { const dx = q[0] - a[0], dz = q[1] - a[1], t = dx * ux + dz * uz; if (t > 0.02 && t < 2.6 && Math.abs(dx * uz - dz * ux) < 0.12 && (!m || t < m.t)) m = { t, q }; } return m && m.q; };
+  const llega = run => { const n = run.length, a = hasta(run[0], run[1]), b = hasta(run[n - 1], run[n - 2]); return [...(a ? [a] : []), ...run, ...(b ? [b] : [])]; };
+  const tiraCordon = (r0, s) => { const run = llega(r0); cord.riel(run, CORDON, COLOR_CORDON); ori.push(conUV(cinta(offset(run, -s * 0.55), 0.95, y + 0.004), s < 0)); };
   if (!sinCordon) for (const s of [1, -1]) { const linea = offset(p.pts, s * (h + 0.08));
     for (const run of tramosLibres(linea, 1.5, ok)) { tiraCordon(run, s);
-      if (p.borde === 'vereda' || p.borde === (s > 0 ? 'vereda-izq' : 'vereda-der')) for (const rv of tramosLibres(offset(run, s * 1.92), 1.5, okV)) { ver.push(conVia(conUV(cinta(offset(rv, -s * 0.92), 1.84, 0.15)), 1.84)); cord.push(conUV(cintaVertical(rv, 0.15, 0.075))); } } }
+      if (p.borde === 'vereda' || p.borde === (s > 0 ? 'vereda-izq' : 'vereda-der')) for (const rv of tramosLibres(offset(run, s * 1.92), 1.5, okV)) { ver.push(conVia(conUV(cinta(offset(rv, -s * 0.92), 1.84, 0.15)), 1.84)); can.push(conUV(cintaVertical(rv, 0.15, 0.075))); } } }
   // esquinas de esta calle con las que cruza
-  for (const e of E.esq) { if (e.de !== p.id || E.enCaja(e.o[0], e.o[1], 0.3) || E.enCalle(e.o[0], e.o[1], null, -0.3)) continue; const conCordon = !sinCordon && (fijo || !E.enPolis(e.o[0], e.o[1], E.duros)); const v = [e.c[0], y + 0.002, e.c[1]], uv = [e.c[0] / p.ancho, e.c[1]], ix = []; const a1 = e.arco[0], a2 = e.arco[1], arriba = (a1[1] - e.c[1]) * (a2[0] - e.c[0]) - (a1[0] - e.c[0]) * (a2[1] - e.c[1]) > 0; e.arco.forEach((q, i) => { v.push(q[0], y + 0.002, q[1]); uv.push(q[0] / p.ancho, q[1]); if (i) arriba ? ix.push(0, i, i + 1) : ix.push(0, i + 1, i); });
+  for (const e of E.esq) { if (e.de !== p.id || E.enCaja(e.o[0], e.o[1], 0.3) || E.enCalle(e.o[0], e.o[1], null, -0.3)) continue; const conCordon = !sinCordon && (fijo || !E.enPolis(e.o[0], e.o[1], E.duros)); const r = Math.hypot(e.arco[0][0] - e.o[0], e.arco[0][1] - e.o[1]) || 1, mete = q => [e.o[0] + (q[0] - e.o[0]) * (1 + 0.07 / r), e.o[1] + (q[1] - e.o[1]) * (1 + 0.07 / r)], k = mete(e.c), v = [k[0], y + 0.002, k[1]], uv = [k[0] / p.ancho, k[1]], ix = [];   // se mete siete centímetros abajo de las dos calles: justo en el borde se veía una rayita de piso
+    const a1 = e.arco[0], a2 = e.arco[1], arriba = (a1[1] - e.c[1]) * (a2[0] - e.c[0]) - (a1[0] - e.c[0]) * (a2[1] - e.c[1]) > 0; [mete(a1), ...e.arco, mete(e.arco[e.arco.length - 1])].forEach((q, i) => { v.push(q[0], y + 0.002, q[1]); uv.push(q[0] / p.ancho, q[1]); if (i) arriba ? ix.push(0, i, i + 1) : ix.push(0, i + 1, i); });
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(v.map((_, i) => i % 3 === 1 ? 1 : 0), 3)); geo.setIndex(ix); fan.push(conVia(geo));
-    const afuera = e.arco.map(q => { const dx = q[0] - e.o[0], dz = q[1] - e.o[1], l = Math.hypot(dx, dz) || 1; return [q[0] - dx / l * 0.08, q[1] - dz / l * 0.08]; }); if (conCordon) cord.push(conUV(cinta(afuera, 0.16, 0.15)), conUV(cintaVertical(e.arco, 0.15, 0.075))); }
+    const afuera = e.arco.map(q => { const dx = q[0] - e.o[0], dz = q[1] - e.o[1], l = Math.hypot(dx, dz) || 1; return [q[0] - dx / l * 0.08, q[1] - dz / l * 0.08]; }); if (conCordon) cord.riel(afuera, CORDON, COLOR_CORDON); }
   const pon = (lista, m, cast) => { if (!lista.length) return; const k = new THREE.Mesh(mergeGeometries(lista), m); k.castShadow = !!cast; k.receiveShadow = true; k.userData.noChoca = true; k.userData.noPica = true; g.add(k); lista.forEach(q => q.dispose()); };
   pon(fan, mc);
-  pon(cord, mat('#cfccc4', { roughness: 0.9, side: THREE.DoubleSide }), true); pon(ori, matOrilla());
+  ponCordon(g, cord); pon(can, mat('#cfccc4', { roughness: 0.9, side: THREE.DoubleSide }), true); pon(ori, matOrilla());   // can: el canto de afuera de la vereda
   if (ver.length) pon(ver, piso(suelo3d('vereda')), false); }
 
 // ---------- vegetación ----------
@@ -680,8 +682,8 @@ export function tapaPasto(ctx, x0, z0, lado, x, fondo) { const L = ctx.piezas(),
   for (const p of L) { if (!p.pts || p.pts.length < 3 || !/^(terreno|bosque|loma|relieve)$/.test(p.t) || !cae(cajaDe(p.pts))) continue; const d = { ...TIPOS[p.t].def, ...p }, m = p.t === 'bosque' ? 'monte' : d.textura || d.mat; S.push([p.t === 'bosque' ? 0.014 : p.t === 'terreno' ? altoSuelo(d, L) : 0.05, p, parecido(m), +p.borde > 0]); }
   S.sort((a, b) => a[0] - b[0]); for (const [, p, m, isla] of S) llena(p.pts, p.huecos, isla ? DU : m === 'pasto' || m === 'pasto2' ? PA : m === 'monte' ? MO : /^(tierra|ripio|tosca|cultivo)$/.test(m) ? TI : DU);
   for (const p of L) { if (!TIPOS[p.t] || !p.pts || p.pts.length < 2) continue; const d = { ...TIPOS[p.t].def, ...p }, w = +d.ancho || 0; if (!cae(cajaDe(p.pts), w + 6)) continue;
-    if (p.t === 'calle' && !p.guia) { const suelta = d.tipo === 'ruta' || d.tipo === 'tierra' || d.borde === 'no'; traza(p.pts, w + (suelta ? 0 : 0.36), d.tipo === 'tierra' ? TI : DU); if (/^vereda/.test(d.borde || '')) for (const s of [1, -1]) if (d.borde === 'vereda' || d.borde === (s > 0 ? 'vereda-izq' : 'vereda-der')) traza(offset(p.pts, s * (w / 2 + 1.08)), 1.96, DU); }
-    else if (p.t === 'vereda' || p.t === 'peatonal') traza(p.pts, w + 0.1, DU); else if (p.t === 'cantero') traza(p.pts, w * (d.alto > 0 ? 0.8 : 1), DU); else if (p.t === 'via') traza(p.pts, (+d.vias || 1) * (+d.sep || 4.5), DU); else if (p.t === 'arroyo') traza(p.pts, w + (+d.orilla || 0) * 1.2, DU); else if (p.t === 'pared') traza(p.pts, (+d.grosor || 0.15) + 0.1, DU);
+    if (p.t === 'calle' && !p.guia) { const suelta = d.tipo === 'ruta' || d.tipo === 'tierra' || d.borde === 'no'; const pts = eje(d); traza(pts, w + (suelta ? 0 : 0.36), d.tipo === 'tierra' ? TI : DU); if (/^vereda/.test(d.borde || '')) for (const s of [1, -1]) if (d.borde === 'vereda' || d.borde === (s > 0 ? 'vereda-izq' : 'vereda-der')) traza(offset(pts, s * (w / 2 + 1.08)), 1.96, DU); }
+    else if (p.t === 'vereda' || p.t === 'peatonal') traza(p.t === 'vereda' ? eje(d) : p.pts, w + 0.1, DU); else if (p.t === 'cantero') traza(p.pts, w * (d.alto > 0 ? 0.8 : 1), DU); else if (p.t === 'via') traza(eje({ pts: p.pts, ancho: 5 }), (+d.vias || 1) * (+d.sep || 4.5), DU); else if (p.t === 'arroyo') traza(p.pts, w + (+d.orilla || 0) * 1.2, DU); else if (p.t === 'pared') traza(p.pts, (+d.grosor || 0.15) + 0.1, DU);
     else if (/^(recinto|volumen|playa)$/.test(p.t) && p.pts.length > 2) llena(p.pts, p.huecos, DU, 0.18); }
   if (E) { x.fillStyle = DU; for (const k of E.cajas) { if (Math.abs(k.x - x0 - lado / 2) > lado / 2 + k.R || Math.abs(k.z - z0 - lado / 2) > lado / 2 + k.R) continue; const q = (a, b) => [k.x + k.c * a + k.s * b, k.z - k.s * a + k.c * b], w = k.hw + 0.06, d = k.hd + 0.06; llena([q(-w, -d), q(w, -d), q(w, d), q(-w, d)], null, DU); } for (const o of E.rot) { x.beginPath(); x.arc(o[0], o[1], o[2], 0, 7); x.fillStyle = DU; x.fill(); } for (const e of E.esq) llena([e.c, ...e.arco], null, DU, 0.18); }
   return { altura: !!(E && E.playas.length) }; }
@@ -851,8 +853,10 @@ let _placas = null; function placas() { if (_placas) return _placas; const c = d
   const gr = x.createLinearGradient(0, 0, 0, 64); gr.addColorStop(0, 'rgba(0,0,0,.10)'); gr.addColorStop(0.12, 'rgba(0,0,0,0)'); gr.addColorStop(0.85, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.08)'); x.fillStyle = gr; x.fillRect(0, 0, 256, 64);
   x.fillStyle = 'rgba(60,60,58,.55)'; x.fillRect(0, 61, 256, 3); x.fillStyle = 'rgba(255,255,255,.25)'; x.fillRect(0, 0, 256, 1.5);
   _placas = new THREE.CanvasTexture(c); _placas.wrapS = _placas.wrapT = THREE.RepeatWrapping; _placas.colorSpace = THREE.SRGBColorSpace; _placas.anisotropy = 8; return _placas; }
-function cordonDe(g, p) { const os = oscuro(), l = []; for (const c of [p.pts, ...(p.huecos || [])]) { if (c.length < 3) continue; const cer = [...c, c[0], c[1]]; l.push(conUV(cinta(cer, 0.16, 0.15)), conUV(cintaVertical(offset(cer, 0.08), 0.15, 0.075)), conUV(cintaVertical(offset(cer, -0.08), 0.15, 0.075))); }
-  if (!l.length) return; const k = new THREE.Mesh(mergeGeometries(l), mat('#cfccc4', { roughness: 0.9, side: THREE.DoubleSide })); k.castShadow = k.receiveShadow = true; k.userData.noChoca = k.userData.noPica = true; g.add(k); }
+// el cordón de hormigón, premoldeado de a un metro y con el canto de arriba redondeado: el de una calle, el de una isla y el que rodea un piso son el mismo
+const CORDON = [[0.075, 0], [0.075, 0.132], [0.068, 0.145], [0.05, 0.15], [-0.05, 0.15], [-0.068, 0.145], [-0.075, 0.132], [-0.075, 0]], COLOR_CORDON = ['#b9b8b2', 0.92, 0, 'cordon'];
+const ponCordon = (g, M) => { const k = NV.monta(g, M, { noChoca: true }); if (k) k.userData.noPica = true; };
+function cordonDe(g, p) { const M = new NV.Obrador(); for (const P of [p.pts, ...(p.huecos || [])]) if (P.length > 2) M.riel(P, CORDON, COLOR_CORDON, { cerrado: true }); ponCordon(g, M); }
 // pasto con tierra a la vista: cada vértice dice cuánta tierra se ve (laderas empinadas, la cresta de un talud)
 const CON_TIE = new Map(), MAT_LOMA = new Map(), SOLO_SOMBRA = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: THREE.DoubleSide });
 function conTierra(base, barro) { const ck = base.uuid + (barro ? '|b' : ''); let m = CON_TIE.get(ck); if (m) return piso(m); m = base.clone(); m.defines = { ...base.defines }; /* al copiar un material, la librería deja afuera los suyos y el suelo no compila */ const antes = base.onBeforeCompile, clave = base.customProgramCacheKey(), col = barro ? '0.27, 0.21, 0.14' : '0.50, 0.36, 0.21';
@@ -1057,20 +1061,15 @@ export const TIPOS = {
     variantes: [{ n: 'Puesto de trabajo', o: { tipo: 'puesto', ancho: 1.4, fondo: 0.7 } }, { n: 'Mesa de reunión con tomas', o: { tipo: 'mesa', ancho: 2.4, fondo: 1.1 } }],
     campos: [F.nombre, { k: 'jacks', n: 'Jacks (como en el plano: B01 B02)', t: 'txt' }, { k: 'tipo', n: 'Tipo', t: 'sel', ops: [['puesto', 'Puesto (una silla)'], ['mesa', 'Mesa de reunión (sillas a los dos lados)']] }, F.ancho('Largo (m)', 0.6, 6), F.fondo('Fondo (m)', 0.4, 2), F.color('Color de la tapa'), { k: 'rack', n: 'Va al rack', t: 'txt' },
       { k: 'bandeja', n: 'Bandeja para cables debajo de la tapa', t: 'bool' }, { k: 'columna', n: 'Columna por donde suben los cables del piso', t: 'sel', ops: [['', 'Ninguna'], ['centro', 'Al medio, atrás (en la mesa de reunión, al centro)'], ['izq', 'En la esquina de atrás, a la izquierda'], ['der', 'En la esquina de atrás, a la derecha']] }, F.r],
-    armar(p, ctx) { const g = new THREE.Group(), w = +p.ancho || 1.4, d = +p.fondo || 0.7, top = 0.74, mt = mat(p.color || '#e8e2d6', { roughness: 0.6 }), mf = mat('#3a3f44', { roughness: 0.45, metalness: 0.6 }), J = jacksDe(p);
-      caja(g, -w / 2, top - 0.025, -d / 2, w / 2, top, d / 2, mt);
-      for (const sx of [-1, 1]) { const x = sx * (w / 2 - 0.05); caja(g, x - 0.025, 0, -d / 2 + 0.05, x + 0.025, top - 0.025, -d / 2 + 0.1, mf); caja(g, x - 0.025, 0, d / 2 - 0.1, x + 0.025, top - 0.025, d / 2 - 0.05, mf); caja(g, x - 0.025, 0, -d / 2 + 0.05, x + 0.025, 0.04, d / 2 - 0.05, mf); }
-      if (p.tipo !== 'mesa') caja(g, -w / 2 + 0.02, top, -d / 2, w / 2 - 0.02, top + 0.32, -d / 2 + 0.025, mat('#7d8a8f', { roughness: 0.9 }));   // panel de atrás
-      // caja de mesa con los jacks (atrás al medio; en la mesa de reunión, al centro)
-      const cz = p.tipo === 'mesa' ? 0 : -d / 2 + 0.09; caja(g, -0.1, top, cz - 0.04, 0.1, top + 0.03, cz + 0.04, mat('#2f3337', { roughness: 0.4, metalness: 0.5 }));
-      if (J.length) { const pl = placa(J, J.length, ctx); pl.rotation.x = -Math.PI / 2; pl.position.set(0, top + 0.032, cz); pl.scale.setScalar(0.9); g.add(pl); }
-      const mb = mat('#4a5056', { roughness: 0.5, metalness: 0.7 });
-      if (p.bandeja) { const bz = p.tipo === 'mesa' ? 0 : -d / 2 + 0.09; caja(g, -w / 2 + 0.06, top - 0.16, bz - 0.06, w / 2 - 0.06, top - 0.15, bz + 0.06, mb, false); for (const s of [-1, 1]) caja(g, -w / 2 + 0.06, top - 0.16, bz + s * 0.06 - 0.003, w / 2 - 0.06, top - 0.11, bz + s * 0.06 + 0.003, mb, false); }   // bandeja de alambre colgada debajo de la tapa
-      if (p.columna) { const cx = p.columna === 'izq' ? -w / 2 : p.columna === 'der' ? w / 2 : 0, cz2 = p.columna === 'centro' ? cz : -d / 2; caja(g, cx - 0.045, 0, cz2 - 0.045, cx + 0.045, top - 0.025, cz2 + 0.045, mat('#30353a', { roughness: 0.5, metalness: 0.5 })); }   // columna pasacables: por acá suben los cables que vienen picados por el piso
-      const silla = (x, z, giro) => { const h = sillaOficina(); h.position.set(x, 0, z); h.rotation.y = giro; g.add(h); };   // se empuja al caminar contra ella (recorrer.js)
-      if (p.tipo === 'mesa') { const ns = Math.max(1, Math.floor(w / 0.75)); for (let i = 0; i < ns; i++) { const x = -w / 2 + (i + 0.5) * w / ns; silla(x, d / 2 + 0.35, 0); silla(x, -d / 2 - 0.35, Math.PI); } }
-      else silla(0, d / 2 + 0.4, 0);
-      g.userData.sinAplanar = true; return g; } },
+    // la mesa y las sillas son las de la biblioteca de muebles, a la medida de la ficha; acá va lo propio del puesto: el panel, la caja con los jacks, la bandeja y la columna de los cables
+    armar(p, ctx) { M3.ponerNoche(oscuro()); const g = new THREE.Group(), O = new NV.Obrador(), w = +p.ancho || 1.4, d = +p.fondo || 0.7, top = 0.742, mesa = p.tipo === 'mesa', J = jacksDe(p), cz = mesa ? 0 : -d / 2 + 0.09, NE = ['#26292c', 0.45, 0.4, 'limpio'], AL = ['#aeb4b8', 0.32, 0.9, 'inox'], L = [{ modelo: mesa ? 'mesa-reunion' : 'escritorio', ancho: w, fondo: d, mat: { tapa: 'laminado:' + (p.color || '#e8e2d6') } }];
+      if (mesa) { const n = Math.max(1, Math.floor(w / 0.75)); for (let i = 0; i < n; i++) for (const s of [1, -1]) L.push({ modelo: 'silla-reunion', x: -w / 2 + (i + 0.5) * w / n, z: s * (d / 2 + 0.33), r: s > 0 ? Math.PI : 0, silla: true }); } else L.push({ modelo: 'silla-operativa', x: 0.04, z: d / 2 + 0.33, r: Math.PI + 0.16, silla: true });
+      if (!mesa) { O.caja(-w / 2 + 0.03, top + 0.03, -d / 2 + 0.002, w / 2 - 0.03, top + 0.38, -d / 2 + 0.026, ['#7d8a8f', 0.95, 0, 'limpio'], { b: 0.008 }); for (const s of [-1, 1]) { const x = s * (w / 2 - 0.22); O.caja(x - 0.03, top, -d / 2 - 0.004, x + 0.03, top + 0.09, -d / 2 + 0.032, NE, { b: 0.004 }); } }   // el panel, con sus dos prensas
+      O.caja(-0.12, top, cz - 0.05, 0.12, top + 0.026, cz + 0.05, NE, { b: 0.006 }); O.caja(-0.112, top + 0.026, cz - 0.043, 0.112, top + 0.029, cz + 0.043, AL, { b: 0.001 });   // la caja de mesa
+      if (J.length) { const pl = placa(J, J.length, ctx); pl.rotation.x = -Math.PI / 2; pl.position.set(0, top + 0.031, cz); pl.scale.setScalar(0.9); g.add(pl); }
+      if (p.bandeja) { const x = w / 2 - 0.08, y = top - 0.15; for (let i = 0; i <= Math.round(2 * x / 0.05); i++) { const u = -x + i * 2 * x / Math.round(2 * x / 0.05); O.cano([[u, y + 0.055, cz - 0.06], [u, y, cz - 0.06], [u, y, cz + 0.06], [u, y + 0.055, cz + 0.06]], 0.0022, AL, 4, { tapas: false }); } for (const [v, z] of [[0.055, -0.06], [0, -0.06], [0, 0], [0, 0.06], [0.055, 0.06]]) O.tubo([-x, y + v, cz + z], [x, y + v, cz + z], 0.0026, AL, 5); for (const s of [-1, 1]) O.caja(s * (x - 0.1) - 0.008, y + 0.05, cz - 0.004, s * (x - 0.1) + 0.008, top - 0.025, cz + 0.004, NE); }   // de alambre, colgada abajo de la tapa
+      if (p.columna) { const x = p.columna === 'izq' ? -w / 2 + 0.05 : p.columna === 'der' ? w / 2 - 0.05 : 0, z = p.columna === 'centro' ? cz : -d / 2 + 0.05; O.caja(x - 0.045, 0, z - 0.045, x + 0.045, top - 0.025, z + 0.045, NE, { b: 0.012 }); O.caja(x - 0.07, 0, z - 0.07, x + 0.07, 0.012, z + 0.07, NE, { b: 0.004 }); }   // por acá suben los cables que vienen por el piso
+      NV.monta(g, O); return M3.juego(g, L, ctx); } },
   // escalera de interior entre plantas. «En U alrededor del ascensor» = tres tramos (sube, cruza y baja del otro lado) como la del plano de oficinas;
   // de hierro (zancas, peldaños de chapa y baranda de caño) o de hormigón. Sube la altura de una planta y se camina: cada tramo es una rampa y cada descanso un piso.
   // La losa de la planta de arriba se abre sola donde llega la escalera.
@@ -1112,11 +1111,11 @@ export const TIPOS = {
     campos: [F.nombre, F.ancho('Ancho (m)', 2, 60), { k: 'tipo', n: 'Tipo', t: 'sel', ops: [['asfalto', 'Asfalto'], ['ruta', 'Ruta (con banquinas)'], ['hormigon', 'Hormigón'], ['tierra', 'Tierra o balasto']] }, { k: 'linea', n: 'Línea del medio', t: 'sel', ops: [['discontinua', 'Discontinua'], ['corta', 'Discontinua corta (calle de barrio)'], ['continua', 'Continua'], ['no', 'Sin línea']] }, { k: 'borde', n: 'Borde', t: 'sel', ops: [['auto', 'Cordón donde da al pasto'], ['cordon', 'Cordón en todo el largo'], ['vereda', 'Cordón y vereda a los dos lados'], ['vereda-izq', 'Vereda de un lado'], ['vereda-der', 'Vereda del otro lado'], ['no', 'Sin cordón']] }, { k: 'mano', n: 'Mano (para los camiones)', t: 'sel', ops: [['doble', 'Doble mano'], ['unica', 'Mano única, en el sentido en que se dibujó']] }, { k: 'entrada', n: 'Por acá entran y salen los camiones (punta suelta)', t: 'bool' }],
     // donde dos calles se pisan (un acceso que sale de una ruta, un cruce), manda la de más rango: ruta, asfalto, hormigón, tierra y, entre iguales, la más ancha.
     // Va apenas más arriba y con más corrimiento de profundidad, así no titilan; la de abajo no pinta su línea encima de la otra.
-    armar(p, ctx) { if (p.guia) return new THREE.Group(); const rk = rangoCalle(p), g = new THREE.Group(), y = 0.05 + rk * 0.0012;
+    armar(p, ctx) { if (p.guia) return new THREE.Group(); p = { ...p, pts: eje(p) }; const rk = rangoCalle(p), g = new THREE.Group(), y = 0.05 + rk * 0.0012;
       const of = -6 - rk * 0.35, po = { polygonOffset: true, polygonOffsetFactor: of, polygonOffsetUnits: of + 2 };
       const E0 = entorno(ctx), arriba = E0 ? E0.calles.filter(o => o.id !== p.id && o.rk > rk) : [], tapada = (x, z) => arriba.some(o => x >= o.bb[0] && x <= o.bb[2] && z >= o.bb[1] && z <= o.bb[3] && dPL(x, z, o.pts) < o.h + 0.2);
       const mc = piso(suelo3d({ hormigon: 'calzada', tierra: 'ripio' }[p.tipo] || 'asfalto', p.tipo === 'tierra' ? po : { ...po, via: 1 }));
-      g.add(sombra(new THREE.Mesh(conVia(cinta(p.pts, p.ancho, y), p.ancho), mc), false, true)); try { bordesDeCalle(g, p, ctx, y, mc); } catch (e) { console.warn('bordes de calle', e); }
+      const O = E0 && p.pts.length > 1 ? conOrillas(p, E0) : null; g.add(sombra(new THREE.Mesh(conVia(cinta(O && O.P.length > 1 ? O.P : p.pts, p.ancho, y), p.ancho, O && O.P.length > 1 && O.orilla), mc), false, true)); try { bordesDeCalle(g, p, ctx, y, mc); } catch (e) { console.warn('bordes de calle', e); }
       const lo = { polygonOffset: true, polygonOffsetFactor: of - 2.5, polygonOffsetUnits: of }, blanca = mat('#f4f6f7', { roughness: 0.6, ...lo });
       const libres = P => arriba.length ? tramosLibres(P, 0.5, (x, z) => !tapada(x, z)) : [P];
       if (p.linea !== 'no' && p.tipo !== 'tierra') { if (p.linea === 'continua') { for (const r of libres(p.pts)) g.add(new THREE.Mesh(cinta(r, 0.15, y + 0.005), blanca)); } else if (p.linea === 'corta') { const mc = blanca; for (const [x, z, d] of aLoLargo(p.pts, 3)) { if (tapada(x, z)) continue; const k = new THREE.Mesh(CAJA, mc); k.scale.set(0.1, 0.01, 1.5); k.position.set(x, y + 0.005, z); k.rotation.y = d; g.add(k); } } else for (const [x, z, d] of aLoLargo(p.pts, 9)) { if (tapada(x, z)) continue; const k = new THREE.Mesh(CAJA, blanca); k.scale.set(0.15, 0.01, 4.2); k.position.set(x, y + 0.005, z); k.rotation.y = d; g.add(k); } }
@@ -1125,7 +1124,7 @@ export const TIPOS = {
       if (E0 && (p.tipo === 'ruta' || p.tipo === 'tierra' || p.borde === 'no')) try { const E = E0; for (const s of [-1, 1]) for (const r of tramosLibres(offset(p.pts, s * p.ancho / 2), 4, (x, z) => !E.enCalle(x, z, p.id, 0.3) && !E.enEsq(x, z))) ribete(g, r, y + 0.002, (x, z) => E.enCaja(x, z, 0.2) ? null : E.enPolis(x, z, E.duros) ? 'hormigon' : E.enPolis(x, z, E.otros) ? 'tierra' : 'pasto', p.tipo === 'hormigon' ? 'calzada' : p.tipo === 'tierra' ? 'ripio' : 'asfalto', -s); } catch (e) { console.warn('orilla', e); } return g; } },
   vereda: { n: 'Vereda', g: 'Terreno', forma: 'linea', capa: 'base', def: { ancho: 1.8 },
     campos: [F.nombre, F.ancho('Ancho (m)', 0.6, 12), F.color('Color de la baldosa (vacío = hormigón)')],
-    armar(p) { const g = new THREE.Group(), w = p.ancho, l = [conVia(conUV(cinta(p.pts, w, 0.15)), w), conUV(cintaVertical(offset(p.pts, w / 2), 0.15, 0.075)), conUV(cintaVertical(offset(p.pts, -w / 2), 0.15, 0.075))], k = new THREE.Mesh(l[0], piso(suelo3d('vereda', p.color ? { tinte: p.color } : {}))); k.receiveShadow = true; k.userData.noChoca = true; g.add(k);
+    armar(p) { const g = new THREE.Group(), w = p.ancho, P = eje(p), l = [conVia(conUV(cinta(P, w, 0.15)), w), conUV(cintaVertical(offset(P, w / 2), 0.15, 0.075)), conUV(cintaVertical(offset(P, -w / 2), 0.15, 0.075))], k = new THREE.Mesh(l[0], piso(suelo3d('vereda', p.color ? { tinte: p.color } : {}))); k.receiveShadow = true; k.userData.noChoca = true; g.add(k);
       const b = new THREE.Mesh(mergeGeometries([l[1], l[2]]), mat('#cfccc4', { roughness: 0.9, side: THREE.DoubleSide })); b.receiveShadow = true; b.userData.noChoca = true; g.add(b); return g; } },
   balanza: { n: 'Balanza de camiones', g: 'Logística', forma: 'punto', capa: 'logistica', etiqueta: p => p.nombre, def: { largo: 22, ancho: 3.4, guias: 'baranda', piso: 'acero' },
     campos: [F.nombre, { k: 'largo', n: 'Largo (m)', t: 'num', min: 6, max: 40, paso: 0.5 }, F.ancho('Ancho (m)', 2.5, 6), { k: 'piso', n: 'Plataforma', t: 'sel', ops: [['acero', 'Chapa de acero'], ['hormigon', 'Hormigón']] }, { k: 'guias', n: 'Guías a los costados', t: 'sel', ops: [['baranda', 'Baranda amarilla'], ['cordon', 'Cordones de hormigón (alto del lado de la calle)']] }, F.r],
@@ -1666,7 +1665,7 @@ export const TIPOS = {
   // ---------- vía de tren: balasto, durmientes y los dos rieles, una o varias vías paralelas ----------
   via: { n: 'Vía de tren', g: 'Terreno', forma: 'linea', capa: 'base', etiqueta: p => p.nombre, def: { vias: 1, sep: 4.5, balasto: true },
     campos: [F.nombre, { k: 'vias', n: 'Cantidad de vías', t: 'num', min: 1, max: 6, paso: 1 }, { k: 'sep', n: 'Distancia entre vías (m)', t: 'num', min: 3.5, max: 8, paso: 0.1 }, { k: 'balasto', n: 'Con balasto (piedra); sin balasto es vía embutida en el piso', t: 'bool' }],
-    armar: p => EX.via(p, matSuelo('ripio', { tinte: '#8b8780', polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -4 })) },
+    armar: p => EX.via({ ...p, pts: eje({ pts: p.pts, ancho: 5 }) }, matSuelo('ripio', { tinte: '#8b8780', polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -4 })) },
   // ---------- puesto de carga: el lugar donde un camión se para a cargar o descargar (bajo una grúa, al lado de una pila, en un depósito). Los camiones del tránsito vienen, esperan y siguen de largo ----------
   carga: { n: 'Puesto de carga de camión', g: 'Logística', forma: 'punto', capa: 'logistica', etiqueta: p => p.nombre, def: { largo: 20, ancho: 3.6, pintado: true },
     campos: [F.nombre, { k: 'largo', n: 'Largo (m)', t: 'num', min: 8, max: 40, paso: 0.5 }, F.ancho('Ancho (m)', 2.5, 6), { k: 'pintado', n: 'Marcado en el piso', t: 'bool' }, F.r],
@@ -1705,7 +1704,7 @@ export const TIPOS = {
       ctx && ctx.glb && ctx.glb('vehiculos', p.modelo, g, p.color); return g; } },
   persona: { n: 'Persona', g: 'Personas y vehículos', forma: 'punto', capa: 'logistica', etiqueta: p => p.cartel ? p.nombre : '', def: { modelo: 'tec-h-epp' },
     campos: [F.nombre, { k: 'modelo', n: 'Cómo es', t: 'sel', ops: [['tec-h-epp', 'Técnico con casco y chaleco'], ['tec-h', 'Técnico con mameluco'], ['of-h', 'Oficina (hombre)'], ['of-h2', 'Oficina (hombre con suéter)'], ['of-m', 'Oficina (mujer)'], ['of-m2', 'Oficina (mujer con suéter)'], ['of-h5', 'Oficina (hombre, chomba y cargo)'], ['of-h6', 'Oficina (hombre, camisa a rayas)'], ['of-h7', 'Oficina (hombre, remera y pantalón de vestir)'], ['of-m5', 'Oficina (mujer, remera y jean)'], ['of-m6', 'Oficina (mujer, remera y botas)'], ['of-m7', 'Oficina (mujer, blusa y pollera)']] }, { k: 'pose', n: 'Postura', t: 'sel', ops: [['', 'Parada'], ['sentado', 'Sentada (en su puesto)']] }, F.r],
-    armar(p, ctx) { const g = new THREE.Group(); g.userData.pose = p.pose || ''; cil(g, 0, 0, 0, 0.22, 1.45, mat('#3b5b7a')); const k = new THREE.Mesh(BOLA, mat('#e0b493')); k.scale.setScalar(0.26); k.position.y = 1.62; g.add(sombra(k)); ctx && ctx.glb && ctx.glb('avatares', p.modelo, g, null, p.id); return g; } },
+    armar(p, ctx) { const g = new THREE.Group(); g.userData.pose = p.pose || ''; g.add(provisoria(p)); ctx && ctx.glb && ctx.glb('avatares', p.modelo, g, null, p.id); return g; } },
 
   // equipos (Ondi). y = altura de montaje; uid = vínculo con el equipo real de la app (UniFi, Meraki o cargado a mano)
   camara: { n: 'Cámara', g: 'Equipos', forma: 'punto', capa: 'equipos', equipo: 'cam', ondi: 'camara', etiqueta: p => p.nombre, def: { y: 6, alcance: 25, clase: 'bullet' },

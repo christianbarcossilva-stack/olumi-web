@@ -37,6 +37,14 @@ for d in sorted(q for q in M.iterdir() if q.is_dir()):
         if s2 != s and '--ver' not in sys.argv: f.write_text(s2)
     for n in usan: arch[n] = de.sub(lambda m: m[1] + v, arch[n]); carpeta.add(n)
     print(f'  {d.name}/ → v={v}')
+# index.html pide de entrada todos los módulos que hacen falta para abrir: los que se importan arriba de cada archivo, desde maqueta.js (los que se piden después, con import(), no)
+def cierre(n, van):
+    for k in re.findall(r"^\s*(?:import|export)\b[^;()]*?'\./([a-z0-9_-]+)\.js\?v=\d+'", arch[n], re.M):
+        if k + '.js' in arch and k + '.js' not in van: van.append(k + '.js'); cierre(k + '.js', van)
+    return van
+num = {k: v for s in arch.values() for p, k, v in REF.findall(s) if p == './'}
+lista = ', '.join(f"'./{n[:-3]}.js?v={num[n[:-3]]}'" for n in cierre('maqueta.js', ['maqueta.js']))
+arch['index.html'] = re.sub(r'(/\*módulos\*/).*?(/\*fin\*/)', lambda m: m[1] + lista + m[2], arch['index.html'], flags=re.S)
 cambio = carpeta | (huella & set(arch)) | {n for n, s in arch.items() if viejo[n] is None or sin(viejo[n]) != sin(s)}
 # un módulo nombrado con dos números distintos se cargaría dos veces (pasa cuando un archivo nuevo llega con el número de antes): también sube, y quedan todos iguales
 nom = {}
