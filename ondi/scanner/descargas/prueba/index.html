@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Ondi Scanner 1.9.0 · versión de prueba</title>
+<title>Ondi Scanner 1.9.1 · versión de prueba</title>
 <link rel="icon" href="../../../herr/escaneo/icono.svg" type="image/svg+xml">
 <style>
 :root{--bg:#F4F5F2;--panel:#fff;--ink:#14171A;--muted:#59626A;--line:#D9DDE1;--acc:#0B5FFF;color-scheme:light dark}
@@ -21,7 +21,7 @@ ul{padding-left:20px;color:var(--muted)}li{margin:4px 0}li b{color:var(--ink)}pr
 <body><div class="hilos"></div>
 <main>
 <span class="et">Versión de prueba · no es la publicada</span>
-<h1>Ondi Scanner 1.9.0 · Relevar la patchera con la red</h1>
+<h1>Ondi Scanner 1.9.1 · Relevar la patchera con la red</h1>
 <p>Para probar antes de publicar. La 1.5.0 que baja la gente sigue igual en la página de Ondi Scanner.</p>
 <div class="bajar">
 <a class="b pri" id="win" href="OndiScanner.exe" download><b>Windows</b><span>OndiScanner.exe · 18 MB</span></a>
@@ -30,7 +30,8 @@ ul{padding-left:20px;color:var(--muted)}li{margin:4px 0}li b{color:var(--ink)}pr
 <a class="b" href="OndiScanner-Linux-ARM.tar.gz" download><b>Linux ARM</b><span>Raspberry Pi y similares · 8 MB</span></a>
 </div>
 <ul>
-<li><b>Nuevo en la 1.9.0 · Relevar la patchera con la red:</b> trabaja con Ondi web (en un rack, «Relevar»). Desenchufás una boca y Ondi dice qué puerto del switch se apagó; o enchufás la notebook en una roseta y dice en qué switch y en qué puerto termina. Con switches que no se administran, dice qué equipo dejó de contestar. Solo mira: no cambia nada en los switches.</li>
+<li><b>Nuevo en la 1.9.1 · Cisco Catalyst con VLAN:</b> muestra todas las bocas, aunque estén en otra VLAN o sin cable, con quién está en cada una, y las mira en vivo al relevar.</li>
+<li><b>En la 1.9.0 · Relevar la patchera con la red:</b> trabaja con Ondi web (en un rack, «Relevar»). Desenchufás una boca y Ondi dice qué puerto del switch se apagó; o enchufás la notebook en una roseta y dice en qué switch y en qué puerto termina. Con switches que no se administran, dice qué equipo dejó de contestar. Solo mira: no cambia nada en los switches.</li>
 <li><b>En la 1.8.0 · Diseño con volumen, en dos versiones para comparar:</b> cada equipo (router, switch, cámaras bullet, domo, torreta y PTZ, grabador, access point, celular, tablet, compu, notebook, Mac, impresora, NAS, IoT, televisor o Chromecast) dibujado con volumen, luz y materiales, con su lucecita del color de la revisión; los íconos chicos de la lista con relieve. La ventana con el radar grafito arriba, las letras de Ondi y botones, filtros y fichas con profundidad. En <b>Apariencia</b> (el botón del círculo, arriba a la derecha) se elige el estilo: <b>A «Estudio»</b> (mate, con relieve suave) o <b>B «Vidrio»</b> (translúcido, se ve el fondo de color), y el modo noche o automático.</li>
 <li><b>En la 1.7.3 · Ícono propio:</b> el programa deja de usar el ícono de la app Ondi y trae el suyo, el radar en grafito con volumen, así no se confunden en el Dock ni en Aplicaciones.</li>
 <li><b>En la 1.7.2 · Celulares y tablets:</b> el iPhone o el Android conectados al wifi aparecen aunque tengan la pantalla bloqueada (no contestan el ping ni tienen puertos abiertos): se encuentran por la red (ARP) y por Bonjour, con el nombre que le puso el dueño («iPhone de Ana») y el modelo («iPhone 17 Pro Max»). Tienen su ícono, el filtro «Celulares» y la marca «Solo a nivel de red». Si un celular cambia su dirección privada de Wi-Fi, no sale como IP repetida ni como equipo nuevo. También dice qué son las Mac, los Chromecast, los televisores y las impresoras que se anuncian por Bonjour.</li>
@@ -46,10 +47,10 @@ ul{padding-left:20px;color:var(--muted)}li{margin:4px 0}li b{color:var(--ink)}pr
 <li><b>Equipos que se ven:</b> vistas Lista, Íconos y Red, con el dibujo de cada equipo, su marca, el ícono de su página y sus servicios.</li>
 </ul>
 <p>Huellas SHA-256 para comprobar los archivos:</p>
-<pre>e71bac2e48a56651ca35e2c93d63b5cc20b605e4091bd8ac5249c15483316505  OndiScanner.exe
-3a73ee3e853e1822f76523ab7e8b3d8d6b422f182e912235806bf9a785a1dba3  OndiScanner-Mac.zip
-380e7cbec9288179f33a624e740e4479f7fbe9d82e0caeb277f633977240b802  OndiScanner-Linux-ARM.tar.gz
-3dd11f812207f3d7eebc8c4a0b20b9e11bea6c344b46ed9a05ba71ad2188ee0b  OndiScanner-Linux.tar.gz</pre>
+<pre>dd67f52acda1218b44bed7f58814895c46e442ae971fe553978ac519d1302d34  OndiScanner.exe
+7c8f7a9c2652b46dd180f0b94e05fa32999c9c15c31055ab4a433137263b4736  OndiScanner-Mac.zip
+c0a5af97287ee43bc8f734d7230deb7795083c7b96cb31f46259515911193394  OndiScanner-Linux-ARM.tar.gz
+47e3a3a9889ea6d157f85d99d6042ef7e3d0dc631c705e4ecac8c791582c3b20  OndiScanner-Linux.tar.gz</pre>
 </main>
 <script>/* el botón principal es el de este sistema */ if (/Mac/.test(navigator.platform || navigator.userAgent)) { document.getElementById('mac').classList.add('pri'); document.getElementById('win').classList.remove('pri'); document.querySelector('.bajar').prepend(document.getElementById('mac')); }</script>
 </body>
