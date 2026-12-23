@@ -23,7 +23,7 @@ import * as AF from './afuera.js?v=19';
 import * as CE from './cerco.js?v=11';
 import { suelo3d, ribete, chacra } from './suelos.js?v=23';
 import { manchaCampo } from './vision.js?v=26';
-import { LETRAS } from './letras.js?v=23';
+import { LETRAS } from './letras.js?v=24';
 
 // ---------- materiales y formas compartidas ----------
 const MATS = new Map();

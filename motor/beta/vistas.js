@@ -3,8 +3,8 @@
 //   mientras se pinta, se pone una puerta o algo que va en la pared, quedan todas enteras. Lo que está pegado a una pared baja se esconde con ella; un equipo queda, con un hilo hasta su pared.
 //   Corte: un plano que se corre (de frente, de costado o en altura) y muestra la obra cortada, con lo macizo relleno. Se arrastra de su flecha o con la barra.
 import { THREE } from './nucleo.js?v=50';
-import { TIPOS, nivelDe, curvaDe, ALTO_PLANTA, GRIS_CORTE, colgadoDe, medioDe } from './piezas.js?v=189';
-import { mapaParedes, alrededor } from './pintar.js?v=55';
+import { TIPOS, nivelDe, curvaDe, ALTO_PLANTA, GRIS_CORTE, colgadoDe, medioDe } from './piezas.js?v=190';
+import { mapaParedes, alrededor } from './pintar.js?v=56';
 
 const BAJA = 0.34, fmt = v => (Math.round(v * 100) / 100).toLocaleString('es-UY', { maximumFractionDigits: 2 });
 // lo que queda a la vista al cortar un cuerpo macizo son sus caras de adentro: se pintan lisas y oscuras, y parece relleno
