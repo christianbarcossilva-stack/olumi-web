@@ -63,7 +63,7 @@ export function crearMotor(canvas, o = {}) {
   renderer.toneMapping = THREE.CustomToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(38, 1, 0.5, 6000);
   // la imagen en dos pasos (contacto, resplandor, cuadros que se juntan) va en la compu; en el celular, solo con la calidad «Alta» (al volver a entrar). ?post=0 o ?post=1 lo fuerzan
-  const post = conPost ? crearImagen(renderer, LUZ) : null; const PG = programas(renderer, scene), llega = []; if (post) post.corta = () => PG.falto; motor.placa = PG;
+  const post = conPost ? crearImagen(renderer, LUZ) : null; const PG = programas(renderer, scene), llega = []; if (post) post.corta = () => PG.falto;
   let pmrem = new THREE.PMREMGenerator(renderer), envCielo = null;
   const hemi = new THREE.HemisphereLight(), sol = new Sol(tactil ? 1024 : 2048); scene.add(hemi, sol);
   scene.background = new THREE.Color(); scene.fog = new THREE.Fog(0, 900, 3200);
@@ -303,7 +303,7 @@ export function crearMotor(canvas, o = {}) {
   const gl = renderer.getContext(); motor.lentitud = () => PR.ms;
   function mide() { if (PR.marca) { const s = gl.clientWaitSync(PR.marca, 0, 0); if (s === gl.TIMEOUT_EXPIRED) return; gl.deleteSync(PR.marca); PR.marca = null; PR.ms += (Math.min(3000, performance.now() - PR.tm) - PR.ms) * 0.4; } }
   // promesa del próximo cuadro entero (con todos los programas de la placa listos): lo espera la pantalla de carga
-  motor.completa = (ms = 20000) => new Promise(r => { llega.push(r); setTimeout(r, ms); motor.dirty = true; });
+  motor.placa = PG; motor.completa = (ms = 20000) => new Promise(r => { llega.push(r); setTimeout(r, ms); motor.dirty = true; });
   function cuadro(t) { requestAnimationFrame(cuadro); mide(); if (motor.sacando) { prev = t; return; } if (PG.espera.length) { const ya = PG.listos(); motor.alPreparar && motor.alPreparar(ya ? 1 : 1 - PG.espera.length / PG.total, performance.now() - PG.desde); if (!ya && post) { prev = t; return; } motor.dirty = true; }   /* sin la imagen en dos pasos (celular) no se puede retener el cuadro: cada cosa aparece apenas está */ const dt = Math.max(0, Math.min(0.05, (t - prev) / 1000)); prev = t;   /* el primer cuadro puede traer una hora anterior a la de arranque */
     if (canvas.clientWidth && (canvas.width !== Math.floor(canvas.clientWidth * renderer.getPixelRatio()) || canvas.height !== Math.floor(canvas.clientHeight * renderer.getPixelRatio()))) {
       renderer.setSize(canvas.clientWidth, canvas.clientHeight, false); cam.aspect = canvas.clientWidth / canvas.clientHeight; cam.updateProjectionMatrix(); motor.dirty = true; }
