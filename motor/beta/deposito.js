@@ -100,7 +100,7 @@ export function material() { if (MAT) return MAT; const U = laminas(), m = new T
 
 // ---------- el obrador, con lo que le hace falta a una carga: modo, capa y azar de cada parte ----------
 export class Obra extends Obrador { constructor() { super(); this.e = []; this.sel = [0, 0, 0]; this.clase = 0; }
-  punto(p, n, u, z, s) { const k = super.punto(p, n, u, z, s); this.f[k * 4 + 3] = QUE[z[3] || 'liso']; this.e.push(this.sel[0], this.sel[1], Math.round(this.sel[2] * 255), this.clase); return k; }
+  poner(x, y, z, nx, ny, nz, u, v, q, s) { const k = super.poner(x, y, z, nx, ny, nz, u, v, q, s); this.f[k * 4 + 3] = QUE[q[3] || 'liso']; this.e.push(this.sel[0], this.sel[1], Math.round(this.sel[2] * 255), this.clase); return k; }
   modo(m, capa = 0, azar = 0) { this.sel = [m, capa, azar]; return this; }
   geometria() { const g = super.geometria(); g.setAttribute('aSel', new THREE.BufferAttribute(new Uint8Array(this.e), 4, true)); return g; } }
 const azar = s => () => { s = (s * 16807 + 11) % 2147483647; return (s & 0xffffff) / 0xffffff; };

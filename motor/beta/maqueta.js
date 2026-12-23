@@ -210,7 +210,13 @@ export async function abrirMaqueta(o) {
 
   // ---------- modelos del catálogo de Olumi (personas y vehículos) ----------
   const GLB = {}, PERS = new Set(); let cat = null, loader = null, AVM = null, avAcc = 0;
-  async function cargarGLB(tipo, id, g, color, pid) { try { if (!loader) { const { GLTFLoader } = await import('three/addons/GLTFLoader.js'); loader = new GLTFLoader(); }
+  // lo de adentro de las naves (estanterías y carga) no se ve con los techos puestos: se arma con la maqueta ya abierta, de a una nave y con la vista quieta, o en el momento si se lo quiere ver
+  const LUEGO = new Map(); let tLu = 0; ctx.luego = (g, f) => LUEGO.set(g, f);
+  motor.cada.push((dt, t) => { if (!LUEGO.size || motor.cargando()) return false; for (const [g, f] of LUEGO) { let r = g; while (r.parent) r = r.parent; if (r !== motor.scene) { LUEGO.delete(g); continue; } if (!g.visible && (t - tLu < 400 || !motor.enFoto(t, 300))) continue; tLu = t; LUEGO.delete(g); f(); return g.visible; } return false; });
+  // lo que todavía está bajando (modelos, muebles): la pantalla de carga lo espera un rato (nucleo.js)
+  const deLejos = g => (g.userData.pieza || {}).t === 'persona' && g.position.distanceTo(motor.cam.position) > 90;   // de tan lejos una persona son cuatro puntos: no se la espera
+  motor.vienen = () => { for (const g of objs.values()) if (g.userData.viene > 0 && !deLejos(g)) return true; return false; };
+  async function cargarGLB(tipo, id, g, color, pid) { g.userData.viene = (g.userData.viene || 0) + 1; try { while (motor.armando) await new Promise(r => setTimeout(r, 30)); if (motor.cargando() && deLejos(g)) await motor.completa(15000); if (!loader) { const { GLTFLoader } = await import('three/addons/GLTFLoader.js'); loader = new GLTFLoader(); }
       cat = cat || await (await fetch(o.catalogo + 'catalogo.json')).json(); const it = (cat[tipo] || []).find(x => x.id === id); if (!it) return;
       GLB[id] = GLB[id] || new Promise((ok, no) => loader.load(o.catalogo + it.archivo, x => ok(x.scene), undefined, no)); const base = await GLB[id];
       const { clone } = await import('three/addons/SkeletonUtils.js'); const m = clone(base); m.traverse(k => { if (k.isMesh) { k.castShadow = k.receiveShadow = true; if (k.isSkinnedMesh) k.frustumCulled = false; } k.userData.dueño = g; });
@@ -221,7 +227,7 @@ export async function abrirMaqueta(o) {
       if (tipo === 'avatares') { let ob = null; try { AVM = AVM || await import('./avatar.js?v=3'); ob = AVM.avatarGLB(m, it.alto * (1 + ((AVM.hsh(pid || id) % 7) - 3) * 0.006)); } catch (e) { ob = null; }
         if (ob) { AVM.variar(ob, pid || id, (g.userData.pieza || {}).look); pon = new THREE.Group(); pon.rotation.y = -Math.PI / 2; pon.add(ob.g); ob.semilla = AVM.hsh(pid || id) % 997; ob.dueño = g; if (g.userData.pose === 'sentado') sentar(ob, 0); else { AVM.avPose(ob, 'idle', 0.016, { x: 0, y: 0, t: ob.semilla }); ob.sync(); } PERS.add(ob); }
         else { const b = new THREE.Box3().setFromObject(m); m.scale.setScalar(it.alto / (b.max.y - b.min.y)); brazos(m); } }
-      g.clear(); g.add(pon); if (VP) { g.add(sombraAuto(it.largo || 4.5, it.ancho || 1.8)); if (VP.luces) g.add(hazFaros((it.largo || 4.5) / 2, it.ancho || 1.8)); } motor.dirty = true; } catch (e) { /* sin catálogo: queda la figura simple */ } }
+      g.clear(); g.add(pon); if (VP) { g.add(sombraAuto(it.largo || 4.5, it.ancho || 1.8)); if (VP.luces) g.add(hazFaros((it.largo || 4.5) / 2, it.ancho || 1.8)); } if (tipo === 'avatares' && motor.gente) motor.gente(g); motor.dirty = true; } catch (e) { /* sin catálogo: queda la figura simple */ } g.userData.viene--; }
 
   // ---------- armar la escena ----------
   /* el cerco se corta solo donde hay un portón, un pilar, una caseta o una puerta con control: al ponerlos, moverlos o cambiarlos se rehacen los cercos */

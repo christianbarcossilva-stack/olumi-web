@@ -52,7 +52,8 @@ if (!host) { const id = P.get('escena') || 'deposito';
   try { const g = localStorage.getItem('motor.escena.' + id); if (g && !P.has('nuevo')) escena = JSON.parse(g).escena; } catch (e) {}
   if (!escena) escena = await fetch('../escenas/' + id.replace(/[^\w-]/g, '') + '.json').then(r => r.ok ? r.json() : null).catch(() => null) || { v: 1, nombre: 'Maqueta nueva', inicio: { ajusta: [-20, -15, 20, 15], yaw: 0.7, pitch: 0.75, hora: 'dia' }, piezas: [{ id: 'ter1', t: 'terreno', mat: 'pasto', pts: [[-40, -30], [40, -30], [40, 30], [-40, 30]] }] }; }   // un nombre que no existe empieza con un terreno vacío
 const M = await abrirMaqueta({ host, escena, app, raiz: document.body, catalogo: app === 'kliva' ? null : '../../olumi/beta/3d/', tema: (host && host.tema) || P.get('tema') || undefined, clave: 'motor.escena.' + (P.get('escena') || 'deposito'), editable: host ? undefined : !P.has('ver'), ruedaConCtrl: P.has('embebida') });
-window.__maqueta = M;
+// una web que la lleva de portada (embebida=1) la destapa apenas ve __maqueta: se le avisa recién con la primera imagen entera, así nunca se ve el lienzo vacío
+const lista = () => { window.__maqueta = M; }; if (P.has('embebida')) M.motor.completa(45000).then(lista); else lista();
 // la barra de carga se va cuando la escena ya está dibujada entera (la primera vez, la placa compila sus programas: la barra dice cuánto falta)
 { const c = document.getElementById('mcarga'); if (c) M.motor.completa(45000).then(() => { c.style.opacity = 0; c.style.pointerEvents = 'none'; setTimeout(() => c.remove(), 400); }); }
 } catch (e) { falla(e); }
