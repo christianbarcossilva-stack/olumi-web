@@ -2,7 +2,7 @@
 // Todo se genera acá, sin archivos de afuera: tronco con ramas que se abren, follaje de ramitas con hojas recortadas, palmeras con hojas que cuelgan
 // y pasto por hebras. Cada especie tiene tres formas distintas; las piezas las repiten por instancias (un dibujo por forma). El viento es uno solo:
 // lo calcula la placa de video, mueve más la punta que la base y recorre el lugar como una ola, así dos árboles vecinos no se mueven iguales.
-import { THREE } from './nucleo.js?v=37';
+import { THREE } from './nucleo.js?v=38';
 
 const TAU = Math.PI * 2, V3 = (x, y, z) => new THREE.Vector3(x, y, z), ARRIBA = V3(0, 1, 0);
 export const viento = { uT: { value: 0 }, uV: { value: 1 }, uSol: { value: 1 }, hay: false };   // uSol: cuánto sol hay para que pase a través de las hojas

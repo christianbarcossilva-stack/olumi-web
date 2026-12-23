@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/BufferGeometryUtils.js';
 import { materialDe } from './obra.js?v=7';
-import { material as deMueble } from './muebles3d.js?v=12';
+import { material as deMueble } from './muebles3d.js?v=13';
 
 // ---------- ayudas de dibujo (también las usa detalles.js) ----------
 export const oscuro = () => document.documentElement.dataset.tema === 'oscuro';
