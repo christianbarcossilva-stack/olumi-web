@@ -6,7 +6,7 @@
 //   hilos    cable o fibra de cada equipo a su rack y del rack al principal; en orden, la luz corre del principal hacia los equipos; sin red, el hilo se apaga
 //   puntos   una luz por equipo y una boca (con sus dos luces) por rack. En orden son chicos: el color aparece cuando hay algo que mirar
 //   zonas    el edificio que quedó sin red (ámbar), el alcance del Wi-Fi y hacia dónde mira cada cámara
-//   velo     cuando se mira una caída o un equipo, lo demás se aclara (o se oscurece de noche) para que se lea solo eso
+// El lugar se ve siempre entero, con su luz: lo caído se distingue por su color y su latido, sin tapar la maqueta.
 // Estados: 0 en orden · 1 atención o sin red por otra causa · 2 caído (la causa) · 3 sin dato · 4 elegido
 const COMUN = `uniform vec2 res; uniform float t, noche, esc, dpr;
   const vec3 AZUL = vec3(.0033, .1144, 1.), VERDE = vec3(.013, .62, .16), AMBAR = vec3(1., .5, 0.), ROJO = vec3(1., .035, .05), GRIS = vec3(.2, .23, .26);`;
@@ -53,8 +53,6 @@ const PUNTO_FS = COMUN + `varying vec2 vU; varying float vE, vC, vF, vR;
         o.rgb = mix(o.rgb, col, 1. - smoothstep(-aa, aa, l1)); o.rgb = mix(o.rgb, der, 1. - smoothstep(-aa, aa, l2)); } }
     else { float R = vE > 1.5 && vE < 2.5 ? 7. : vR - 4.; if (r < R + .6) { o = mix(o, vec4(aro, .96), 1. - smoothstep(R - aa, R, r)); o = mix(o, vec4(col, 1.), 1. - smoothstep(R * .66 - aa, R * .66, r)); } }
     if (o.a < .01) discard; gl_FragColor = o;` + FIN + '}';
-// el velo se pinta en toda la pantalla antes que la red (renderOrder), para que lo de atrás se lea menos y esto más
-const VELO_VS = 'void main(){ gl_Position = vec4(position.xy, 0., 1.); }', VELO_FS = 'uniform vec3 c; uniform float a; void main(){ gl_FragColor = vec4(c, a);' + FIN + '}';
 const ZONA_VS = COMUN + 'varying float vY; void main(){ vY = position.y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }';
 const ZONA_FS = COMUN + TAPA + 'uniform float alto, op; varying float vY; void main(){ if (oc() > .5) discard; float k = clamp(vY / alto, 0., 1.); gl_FragColor = vec4(AMBAR * mix(1., .62, noche), op * mix(1., 1.2, noche) * (.55 + .45 * k) * (.86 + .14 * sin(t * 2.2)));' + FIN + '}';
 
@@ -70,8 +68,7 @@ export function redViva(M) {
     for (const [k, d, w] of attrs) g.setAttribute(k, new T.InstancedBufferAttribute(new T.Float32BufferAttribute(d, w).array, w)); return g; };
   const malla = (g, m, orden) => { const k = new T.Mesh(g, m); k.frustumCulled = false; k.renderOrder = orden; k.raycast = () => {}; return k; };
   const mV = mat(HILO_VS, HILO_FS, { oculto: { value: 0 } }, { depthFunc: T.LessEqualDepth, polygonOffset: true, polygonOffsetFactor: -14, polygonOffsetUnits: -14 }), mO = mat(HILO_VS, HILO_FS, { oculto: { value: 1 } }, { depthFunc: T.GreaterDepth }), mP = mat(PUNTO_VS, PUNTO_FS, {}, { depthTest: false });
-  const velo = malla(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ vertexShader: VELO_VS, fragmentShader: VELO_FS, uniforms: { c: { value: new T.Color() }, a: { value: 0 } }, transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false }), 60); velo.visible = false; G.add(velo);
-  const R = { grupo: G, capas: { estado: true, cables: true, wifi: false, camaras: false, racks: true }, foco: 0, H: null, P: null, quieto: matchMedia('(prefers-reduced-motion: reduce)').matches, ver: true, elegida: '' };
+  const R = { grupo: G, capas: { estado: true, cables: true, wifi: false, camaras: false, racks: true }, H: null, P: null, quieto: matchMedia('(prefers-reduced-motion: reduce)').matches, ver: true, elegida: '' };
   const zonas = new T.Group(), wifi = new T.Group(), campos = new T.Group(); G.add(zonas, wifi, campos);
   const vacia = g => { for (const o of [...g.children]) { g.remove(o); o.geometry.dispose(); const m = o.material.uniforms && o.material.uniforms.map; if (m) m.value.dispose(); o.material.dispose(); } };
   const saca = k => { for (const o of k ? [].concat(k) : []) { G.remove(o); o.geometry.dispose(); } };
@@ -100,7 +97,6 @@ export function redViva(M) {
   const abanico = c => { const v = [], n = c.ap >= 6.28 ? 48 : Math.max(8, Math.round(c.ap * 14)), pt = i => { const a = c.r - c.ap / 2 + c.ap * i / n; return [c.x + Math.sin(a) * c.al, c.y, c.z + Math.cos(a) * c.al]; }; for (let i = 0; i < n; i++) v.push(c.x, c.y, c.z, ...pt(i), ...pt(i + 1)); return v; };
   R.campos = L => { vacia(campos); for (const c of L) { const v = c.v === undefined ? abanico(c) : c.v; if (!v || !v.length) continue; const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(v, 3));
       for (const oc of ENC ? [0] : [0, 1]) { const k = malla(oc ? g.clone() : g, mat(CAMPO_VS, CAMPO_FS, { cen: { value: new T.Vector3(c.x, c.z, c.al) }, oculto: { value: oc } }, { depthFunc: oc ? T.GreaterDepth : T.LessEqualDepth, polygonOffset: !oc, polygonOffsetFactor: -20, polygonOffsetUnits: -20 }), 61); k.userData.id = c.id; campos.add(k); } } R.pintarCapas(); };
-  R.velo = v => { R.foco = v; tocar(); };
   R.pintarCapas = () => { const c = R.capas; if (R.H) for (const m of R.H.m) m.visible = !!(c.cables || c.camino); wifi.visible = !!c.wifi; campos.visible = !!c.camaras; for (const k of campos.children) k.visible = k.userData.id !== R.elegida; tocar(); };
   R.quitar = () => { ESC.remove(G); R.muerta = true; };
 
@@ -108,9 +104,8 @@ export function redViva(M) {
   // Cuando va adentro de la escena, si en 45 s nadie toca nada y está todo en orden, o si el equipo es lento, la luz se frena de a poco y la placa descansa.
   let acum = 0, anda = 1; const tam = new T.Vector2(); R.ult = performance.now(); R.toca = () => { R.ult = performance.now(); };
   function reloj(dt) { if (R.muerta) return false; const el = M.sel && M.sel.t === 'camara' ? M.sel.id : ''; if (el !== R.elegida) { R.elegida = el; R.pintarCapas(); }   // la cámara elegida muestra el campo del motor, con sus distancias: el violeta de esa no va
-    if (G.visible !== R.ver) { G.visible = R.ver; tocar(); } if (!R.ver) return false; const o = velo.material.uniforms; let mueve = false;
-    if (Math.abs(o.a.value - R.foco) > 0.004) { o.a.value += (R.foco - o.a.value) * Math.min(1, dt * 7); mueve = true; } else o.a.value = R.foco; velo.visible = o.a.value > 0.004; o.c.value.set(motor.tema === 'oscuro' ? 0x05070a : 0xdfe3e6);
-    if (R.quieto) return mueve; const lento = motor.lentitud && motor.lentitud() > (ENC ? 160 : 70); acum += dt; if (acum < (lento ? 0.4 : 1 / 24)) return mueve; const q = R.sigue || ENC && !lento || !lento && performance.now() - R.ult < 45000 ? 1 : 0; anda += Math.max(-acum / 2, Math.min(acum * 2, q - anda)); U.t.value += acum * anda; acum = 0; return anda > 0.01 && !document.hidden && (R.capas.cables || R.hayAlgo) ? true : mueve; }
+    if (G.visible !== R.ver) { G.visible = R.ver; tocar(); } if (!R.ver || R.quieto) return false;
+    const lento = motor.lentitud && motor.lentitud() > (ENC ? 160 : 70); acum += dt; if (acum < (lento ? 0.4 : 1 / 24)) return false; const q = R.sigue || ENC && !lento || !lento && performance.now() - R.ult < 45000 ? 1 : 0; anda += Math.max(-acum / 2, Math.min(acum * 2, q - anda)); U.t.value += acum * anda; acum = 0; return anda > 0.01 && !document.hidden && !!(R.capas.cables || R.hayAlgo); }
   motor.cada.push(dt => { const m = reloj(dt); if (!ENC) return m; if (m) sucio = true; return false; });
   function medidas(r, cam) { r.getDrawingBufferSize(tam); U.res.value.copy(tam); U.dpr.value = r.getPixelRatio(); U.noche.value = motor.tema === 'oscuro' ? 1 : 0; U.cerca.value = cam.near * 1.02; const d = motor.C.d; U.ppm.value = motor.canvas.clientHeight / (2 * d * Math.tan((motor.fovVista ? motor.fovVista() : cam.fov) * Math.PI / 360)); U.esc.value = Math.pow(2, Math.round(Math.log2(Math.max(0.06, Math.min(2, d / 380))))); U.lejos.value = Math.min(1, Math.max(0, (d - 90) / 160)); }
   let dest = null, busca = false; const antes = motor.scene.onBeforeRender; motor.scene.onBeforeRender = function (r, s, cam, rt) { if (antes) antes.apply(this, arguments); medidas(r, cam); if (busca && rt && rt.depthTexture) { dest = rt; busca = false; } };
