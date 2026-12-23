@@ -1,10 +1,10 @@
 // Motor común (beta) · lo de afuera (23/12): camiones, semirremolques, contenedores y máquinas. Modelos nuestros, hechos por guion (servidor/taller3d/afuera/), que bajan
 // recién cuando se usan. Todos los iguales del lugar se dibujan juntos: de cerca con todo el detalle, a media distancia con menos y de lejos en un solo dibujo.
 // Un solo material sirve para la chapa, la goma, el vidrio de lejos y las luces: cada vértice dice qué es; cada camión, de qué color.
-import { THREE } from './nucleo.js?v=40';
-import { traer } from './muebles3d.js?v=15';
+import { THREE } from './nucleo.js?v=41';
+import { traer } from './muebles3d.js?v=16';
 import { ACAB, AFUERA, LAMINAS } from './afuera-datos.js?v=2';
-import * as VEH from './vehiculos.js?v=12';
+import * as VEH from './vehiculos.js?v=13';
 const AQUI = new URL('3d/', import.meta.url).href, oscuro = () => document.documentElement.dataset.tema === 'oscuro';
 
 // ---------- el material ----------

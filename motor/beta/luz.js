@@ -4,13 +4,13 @@
 // rebota. El resultado va a texturas que leen todos los materiales (sombreado.js). Mirando de arriba, los cielorrasos no se dibujan, como en Los Sims.
 //   · Todo se mira solo: si cambia una pared, un mueble, la hora o el clima, se vuelve a calcular. Mientras tanto queda lo que había.
 //   · Lo que se guarda en la maqueta es opcional: recinto.cielo ('' según el lugar, placas, yeso, chapa, losa o no) y recinto.luz.
-import { THREE } from './nucleo.js?v=40';
-import { LUZ, PAG } from './sombreado.js?v=5';
-import * as TE from './techos.js?v=12';
-import { contorno, nivelDe, ALTO_PLANTA, areaSig, tonoDe, TIPOS, ABERTURAS, arcoDe, curvaDe, colgadoDe } from './piezas.js?v=171';
+import { THREE } from './nucleo.js?v=41';
+import { LUZ, PAG } from './sombreado.js?v=6';
+import * as TE from './techos.js?v=13';
+import { contorno, nivelDe, ALTO_PLANTA, areaSig, tonoDe, TIPOS, ABERTURAS, arcoDe, curvaDe, colgadoDe } from './piezas.js?v=172';
 import { materialDe } from './obra.js?v=8';
-import * as M3 from './muebles3d.js?v=15';
-import { espejos } from './espejos.js?v=3';
+import * as M3 from './muebles3d.js?v=16';
+import { espejos } from './espejos.js?v=4';
 
 const T = 0.1, TAU = Math.PI * 2;   // T: metros de cada cuadro del mapa de ambientes
 const dentro = (x, z, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[i], b = P[j]; if ((a[1] > z) !== (b[1] > z) && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
@@ -25,7 +25,7 @@ const CIELOS = { oficina: 'placas', casa: 'yeso', humedo: 'yeso', deposito: 'cha
 export function luz(M) { const { motor, objs, mundo } = M, G = new THREE.Group(); G.name = 'cielorrasos'; motor.scene.add(G);
   const L = { regs: [], firma: '', gen: 0, listo: 0, ms: 0, tris: 0, info: null, hay: false, dentro: 0, revision: {} }; let obreros = [], roto = false;
   // tantos obreros como núcleos sobren (hasta seis): los mapas de luz se reparten entre todos
-  try { const n = Math.max(1, Math.min(motor.tactil ? 2 : 6, (navigator.hardwareConcurrency || 4) - 2)); for (let i = 0; i < n; i++) { const o = new Worker(new URL('./luz-obrero.js?v=3', import.meta.url)); o.van = 0; o.onmessage = e => llego(e.data, o); o.onerror = e => { roto = true; console.warn('[luz] sin cálculo de luz', e.message); }; obreros.push(o); } } catch (e) { roto = true; }
+  try { const n = Math.max(1, Math.min(motor.tactil ? 2 : 6, (navigator.hardwareConcurrency || 4) - 2)); for (let i = 0; i < n; i++) { const o = new Worker(new URL('./luz-obrero.js?v=4', import.meta.url)); o.van = 0; o.onmessage = e => llego(e.data, o); o.onerror = e => { roto = true; console.warn('[luz] sin cálculo de luz', e.message); }; obreros.push(o); } } catch (e) { roto = true; }
 
   // ---------- las paredes de la maqueta, por altura de piso ----------
   // cada pared: { ax, az, bx, bz, m: medio grosor, ex: lo que sobresale su cara de adentro, h: alto, t: tipo, p: pieza, i: lado, v: solo separa (lado abierto) }

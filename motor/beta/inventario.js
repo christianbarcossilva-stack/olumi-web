@@ -4,13 +4,13 @@
 //  · Al pasar por encima: foto grande, medidas y materiales. Se arrastra a la barra del 1 al 0 (juego.js). Con el teclado: escribir busca, flechas y Enter eligen, Tab o Esc cierran.
 //  · Las fotos se sacan de a pocas y solo de lo que está a la vista: 300 piezas no traban.
 // Una pieza nueva cae sola en su familia por su grupo (g); para ponerla en otra, DONDE.
-import { THREE } from './nucleo.js?v=40';
+import { THREE } from './nucleo.js?v=41';
 import { RoomEnvironment } from 'three/addons/RoomEnvironment.js';
-import { TIPOS, ABERTURAS, armarPieza } from './piezas.js?v=171';
-import { material, acabado, acabadoActual, zonasDe, nuevoDe, claveHoy, listo as texturasListas } from './muebles3d.js?v=15';
+import { TIPOS, ABERTURAS, armarPieza } from './piezas.js?v=172';
+import { material, acabado, acabadoActual, zonasDe, nuevoDe, claveHoy, listo as texturasListas } from './muebles3d.js?v=16';
 import { nomColor } from './muestras.js?v=3';
 import { aLaVista } from './ayudas.js?v=3';
-import { LUZ } from './sombreado.js?v=5';
+import { LUZ } from './sombreado.js?v=6';
 
 const CLAVE = { usados: 'motor.usados', ult: 'motor.recientes', cat: 'motor.inventario' }, lee = (k, v) => { try { return JSON.parse(localStorage.getItem(k)) || v; } catch (e) { return v; } }, pone = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 // [clave, nombre, ícono, subgrupos en orden]. La clave es también la familia de color (motor.css, .f-…)
