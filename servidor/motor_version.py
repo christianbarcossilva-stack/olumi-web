@@ -49,6 +49,14 @@ for n, s in arch.items():
     s2 = REF.sub(lambda m: f"{m[1]}{m[2]}.js?v={ver[m[2]]}" if m[2] in ver and m[2] + '.js' in arch and m[1] == './' else m[0], s)
     if s2 != s: tocados.append(n) if n not in tocados else None; arch[n] = s2
 for k in sorted(ver): print(f'  {k}.js → v={ver[k]}')
+# las librerías (lib/) no cambian de nombre y el navegador las guarda 30 días: si cambió una, sube su número en las páginas que la nombran
+for f in sorted((M / 'lib').glob('*.js')):
+    r = subprocess.run(['git', 'show', f'origin/main:motor/beta/lib/{f.name}'], cwd=RAIZ, capture_output=True)
+    if r.returncode or r.stdout == f.read_bytes(): continue
+    q = re.compile(rf"(\./lib/{re.escape(f.name)}\?v=)(\d+)"); v = max([int(x) for h in ('index.html', 'gabinete.html') for _, x in q.findall(base(f'motor/beta/{h}') or '')] or [0]) + 1; print(f'  lib/{f.name} → v={v}')
+    if '--ver' in sys.argv: continue
+    if 'index.html' in arch: arch['index.html'] = q.sub(lambda m: m[1] + str(v), arch['index.html']); tocados.append('index.html') if 'index.html' not in tocados else None
+    g = M / 'gabinete.html'; g.write_text(q.sub(lambda m: m[1] + str(v), g.read_text()))
 if '--ver' not in sys.argv:
     for n in tocados: (M / n).write_text(arch[n])
     o = RAIZ / 'ondi/beta/index.html'; s = o.read_text(); b = base('ondi/beta/index.html') or s; q = re.compile(r'(motor/beta/\?app=ondi&v=)(\d+)')
