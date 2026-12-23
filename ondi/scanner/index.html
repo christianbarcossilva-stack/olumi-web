@@ -6,7 +6,7 @@
 <script>try{var t=localStorage.getItem('ondi.web.tema');if(t==='dia'||t==='noche')document.documentElement.dataset.tema=t}catch(e){}</script>
 <!-- Ondi Scanner · página pública. Un cambio grande se muestra antes en una copia sin indexar (por ejemplo /ondi/scanner/beta/, que desde el 19/12 lleva acá) y pasa con el «sí» de Christian. -->
 <title>Ondi Scanner · Escáner de red gratis</title>
-<meta name="description" content="Ondi Scanner encuentra todos los equipos de la red en segundos: cámaras, grabadores, routers, access points, impresoras y compus, con su IP, marca, MAC y servicios. Gratis, sin cuenta, para Windows, Mac y Linux.">
+<meta name="description" content="Encuentra cada cámara, router, switch y compu de la red, con su IP, su marca y la boca del switch. Gratis y sin cuenta, para Windows, Mac y Linux.">
 <link rel="canonical" href="https://unitytech.uy/ondi/scanner/">
 <meta property="og:title" content="Ondi Scanner · Escáner de red gratis">
 <meta property="og:description" content="Encuentra cada cámara, grabador, router y access point de la red en segundos, con su marca, IP, MAC y servicios. Gratis, para Windows, Mac y Linux.">
@@ -14,12 +14,12 @@
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:type" content="website"><meta property="og:url" content="https://unitytech.uy/ondi/scanner/">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Ondi Scanner","applicationCategory":"NetworkingApplication","operatingSystem":"Windows, macOS, Linux","softwareVersion":"1.4.0","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"Unity Tech","url":"https://unitytech.uy/"},"url":"https://unitytech.uy/ondi/scanner/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Ondi Scanner","applicationCategory":"NetworkingApplication","operatingSystem":"Windows, macOS, Linux","softwareVersion":"1.9.2","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"Unity Tech","url":"https://unitytech.uy/"},"url":"https://unitytech.uy/ondi/scanner/"}</script>
 <meta name="theme-color" content="#14171A">
-<link rel="icon" href="/ondi/icono.svg">
+<link rel="icon" href="/ondi/scanner/icono.svg">
 <script>try{if(/^(en|pt)$/.test(new URLSearchParams(location.search).get('idioma')||localStorage.getItem('web.idioma'))){document.documentElement.classList.add('trad0');addEventListener('DOMContentLoaded',function(){var h=document.querySelector('main h1'),k=setInterval(function(){if((h&&h.firstChild&&h.firstChild.__i18n)||performance.now()>2300){clearInterval(k);document.documentElement.classList.remove('trad0')}},30)})}}catch(e){}</script>
 <style>.trad0 main{visibility:hidden}   /* (19/12) en inglés o portugués la página espera a su traducción (unas décimas): así no salta */</style>
-<script src="/idiomas.js?v=4" data-app="web" data-dic="/i18n/web/" data-v="23" data-langs="es,en,pt"></script>
+<script src="/idiomas.js?v=4" data-app="web" data-dic="/i18n/web/" data-v="24" data-langs="es,en,pt"></script>
 <link rel="preload" href="/letras/oxanium-700.woff2?v=1" as="font" type="font/woff2" crossorigin><link rel="preload" href="/letras/barlow-400.woff2?v=1" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(/letras/barlow-400.woff2?v=1) format("woff2")}
@@ -238,7 +238,7 @@ footer a{color:var(--ti2)}
     </div>
 
     <div class="escaneo" id="demo" aria-label="Ejemplo de un escaneo de red con Ondi Scanner">
-      <div class="esc-cab"><img src="/ondi/icono.svg" alt="" width="26" height="26"><b>Ondi <span>Scanner</span></b>
+      <div class="esc-cab"><img src="/ondi/scanner/icono.svg" alt="" width="26" height="26"><b>Ondi <span>Scanner</span></b>
         <div class="esc-red"><span id="estado">Recorriendo</span><span class="ip">192.168.1.0/24</span></div></div>
       <div class="esc-barra"><i id="barra"></i></div>
       <ul class="esc-filas" id="filas" aria-live="off"></ul>
@@ -249,11 +249,21 @@ footer a{color:var(--ti2)}
   <section class="sec" id="que"><div class="ancho">
     <h2>Qué es cada equipo y qué podés hacer con él</h2>
     <p class="lede">Tocá un equipo y aparece todo lo que se sabe de él. Desde ahí abrís su página, te conectás por escritorio remoto o lo encendés por la red.</p>
-    <div class="cap"><picture class="td"><source media="(max-width:600px)" srcset="img/ficha-light.jpg" width="547" height="793"><img src="img/detalle-light.jpg" width="1600" height="1000" alt="Ondi Scanner con la lista de 15 equipos de una red y la ficha de una cámara Hikvision sin activar: modelo, serie, MAC y servicios" loading="lazy"></picture><picture class="tn"><source media="(max-width:600px)" srcset="img/ficha-dark.jpg" width="547" height="793"><img src="img/detalle-dark.jpg" width="1600" height="1000" alt="Ondi Scanner con la lista de 15 equipos de una red y la ficha de una cámara Hikvision sin activar: modelo, serie, MAC y servicios" loading="lazy"></picture></div>
+    <div class="cap"><picture class="td"><source media="(max-width:600px)" srcset="img/ficha-light.jpg?v=2" width="547" height="793"><img src="img/detalle-light.jpg?v=2" width="1600" height="1000" alt="Ondi Scanner con 267 equipos de una red de ejemplo, la revisión con sus luces y la ficha de una cámara: en qué boca del switch está, su VLAN y sus servicios" loading="lazy"></picture><picture class="tn"><source media="(max-width:600px)" srcset="img/ficha-dark.jpg?v=2" width="547" height="793"><img src="img/detalle-dark.jpg?v=2" width="1600" height="1000" alt="Ondi Scanner con 267 equipos de una red de ejemplo, la revisión con sus luces y la ficha de una cámara: en qué boca del switch está, su VLAN y sus servicios" loading="lazy"></picture></div>
     <div class="trio">
-      <div><i class="hilo" style="--c:var(--h1)"></i><h3>Te dice qué es</h3><p>Cámaras y grabadores Hikvision y Dahua, routers MikroTik, access points UniFi, switches, impresoras, NAS y compus. La marca sale de la MAC, con la lista oficial de fabricantes.</p></div>
+      <div><i class="hilo" style="--c:var(--h1)"></i><h3>Te dice qué es</h3><p>Cámaras y grabadores Hikvision y Dahua, routers MikroTik, access points UniFi, switches, impresoras, NAS, compus y celulares. La marca sale de la MAC, con la lista oficial de fabricantes.</p></div>
       <div><i class="hilo" style="--c:var(--h2)"></i><h3>Te dice qué tiene abierto</h3><p>Página de administración, video RTSP, SSH, Winbox, escritorio remoto, carpetas compartidas e impresión. Y te avisa si quedó Telnet o FTP abierto.</p></div>
       <div><i class="hilo" style="--c:var(--h3)"></i><h3>Y te deja hacer algo</h3><p>Abrir la página del equipo, conectarte por escritorio remoto, encender una compu por la red, copiar todas las IPs o bajar la lista para Excel.</p></div>
+    </div>
+  </div></section>
+
+  <section class="sec" id="revision"><div class="ancho">
+    <h2>La obra, revisada antes de irte</h2>
+    <p class="lede">Cada equipo con su luz: rojo, ámbar o verde, y qué hacer en cada caso. Solo mira: no entra a los equipos ni prueba contraseñas.</p>
+    <div class="trio">
+      <div><i class="hilo" style="--c:var(--h7)"></i><h3>Lo que quedó inseguro</h3><p>Cámaras con fallas conocidas de firmware, Telnet abierto, video sin contraseña y puertos que el router abrió a internet.</p></div>
+      <div><i class="hilo" style="--c:var(--h9)"></i><h3>Lo que va a dar problemas</h3><p>IP repetidas, dos servidores DHCP, enlaces que quedaron lentos y errores en el cable.</p></div>
+      <div><i class="hilo" style="--c:var(--h1)"></i><h3>En qué boca está cada equipo</h3><p>Lee tus switches con una clave de solo lectura y te dice la boca, la VLAN y si le da PoE.</p></div>
     </div>
   </div></section>
 
@@ -310,7 +320,7 @@ footer a{color:var(--ti2)}
       </ol>
       <p class="nota">El teléfono tiene que estar en el mismo wifi que la compu. Si no podés escanear el QR, abrí la dirección que muestra la compu y poné su código de 6 números. Se apaga solo a los 30 minutos sin uso.</p>
     </div>
-    <div class="tel"><img class="td" src="img/cel-light.jpg" width="585" height="980" alt="Ondi Scanner en un iPhone: la lista de equipos con su IP, tipo, fabricante y MAC" loading="lazy"><img class="tn" src="img/cel-dark.jpg" width="585" height="980" alt="Ondi Scanner en un iPhone: la lista de equipos con su IP, tipo, fabricante y MAC" loading="lazy"></div>
+    <div class="tel"><img class="td" src="img/cel-light.jpg?v=2" width="585" height="980" alt="Ondi Scanner en un iPhone: la lista de equipos con su IP, tipo, fabricante y MAC" loading="lazy"><img class="tn" src="img/cel-dark.jpg?v=2" width="585" height="980" alt="Ondi Scanner en un iPhone: la lista de equipos con su IP, tipo, fabricante y MAC" loading="lazy"></div>
   </div></section>
 
   <section class="sec" id="abrir"><div class="ancho">
@@ -322,7 +332,7 @@ footer a{color:var(--ti2)}
     <div class="sistemas-p" role="tabpanel" id="p-win" aria-labelledby="t-win"><ol><li>Abrí <b>OndiScanner.exe</b>.</li><li>Si aparece «Windows protegió su PC», tocá <b>Más información</b> y después <b>Ejecutar de todas formas</b>.</li><li>Se abre en su propia ventana. Para cerrarlo, cerrá la ventana o tocá el botón de apagado de arriba a la derecha.</li></ol></div>
     <div class="sistemas-p" role="tabpanel" id="p-mac" aria-labelledby="t-mac" hidden><ol><li>Abrí el zip y pasá <b>Ondi Scanner</b> a Aplicaciones.</li><li>Si la Mac dice «No se abrió», tocá <b>Listo</b> (no lo mandes al basurero).</li><li>Andá a Configuración del Sistema, Privacidad y seguridad, bajá hasta el final y tocá <b>Abrir igual</b>. Es una sola vez: después abre directo, en su propia ventana.</li></ol></div>
     <div class="sistemas-p" role="tabpanel" id="p-linux" aria-labelledby="t-linux" hidden><ol><li>Descomprimí el <b>.tar.gz</b> y entrá a la carpeta <b>OndiScanner</b>.</li><li>Abrí <b>OndiScanner</b>. Se abre en su propia ventana si tenés Chrome o Chromium; si no, en el navegador.</li><li>Para tenerlo en el menú de aplicaciones, corré <b>agregar-al-menu.sh</b> una vez (no pide administrador).</li></ol></div>
-    <p class="nota">El escaneo queda en tu compu. Lo único que baja de internet es la lista oficial de fabricantes de placas de red (IEEE).</p>
+    <p class="nota">El escaneo queda en tu compu. A internet sale solo para dos cosas: bajar la lista oficial de fabricantes (IEEE) y ver si hay una versión nueva.</p>
   </div></section>
 
   <section class="sec"><div class="ancho">
@@ -485,6 +495,6 @@ footer a{color:var(--ti2)}
   const ua = navigator.userAgent; elegir(/Mac/.test(ua) && !/iPhone|iPad/.test(ua) ? tabs[1] : /Linux/.test(ua) && !/Android/.test(ua) ? tabs[2] : tabs[0]);
 })();
 </script>
-<script src="/descargas.js?v=10" defer></script>
+<script src="/descargas.js?v=11" defer></script>
 </body>
 </html>

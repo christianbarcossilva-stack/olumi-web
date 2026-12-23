@@ -48,7 +48,7 @@ for n in ['v7.js', 'bajar.js', 'herramientas.js']:
     with tempfile.NamedTemporaryFile('w', suffix='.js', delete=False, encoding='utf-8') as t: t.write(rd(n))
     r = subprocess.run(['node', '--check', t.name], capture_output=True, text=True); os.unlink(t.name)
     assert r.returncode == 0, n + ' no pasa la revisión:\n' + r.stderr[:600]
-rep("import('./rack3d.js?v=1')", "import('/ondi/rack3d.js?v=1')")   # la vista previa vive en /nuevo/ondi/: el rack 3D de la tapa va con su ruta entera
+rep("import('./rack3d.js?v=1')", "import('/ondi/rack3d.js?v=2')")   # la vista previa vive en /nuevo/ondi/: el rack 3D de la tapa va con su ruta entera
 rep('</body>', '<script>\n' + js[:-5] + '  window.__ondiOk=1;\n})();\n</script>\n</body>')
 if True:   # la patchera de las descargas (bajar.js) va dentro del guion de la página, al lado de la red del fondo, y la onda sale de la placa que se tocó
     rep("var e = document.querySelector('#descargas .utdl-placa.esta')", "var e = document.querySelector('#descargas .utdl-placa.od-va') || document.querySelector('#descargas .utdl-placa.esta')")
