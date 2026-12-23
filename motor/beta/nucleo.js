@@ -48,14 +48,14 @@ const CIELO_FS = `uniform vec3 alto, hor, solC; uniform vec3 solD; uniform float
 
 export function crearMotor(canvas, o = {}) {
   const tactil = matchMedia('(pointer:coarse)').matches;
-  const qp = new URLSearchParams(location.search).get('post'), conPost = !(qp === '0' || o.captura) && (qp === '1' || !tactil), renderer = new THREE.WebGLRenderer({ canvas, antialias: !conPost, powerPreference: 'high-performance', preserveDrawingBuffer: !!o.captura });
+  const qp = new URLSearchParams(location.search).get('post'), alta = () => { try { return JSON.parse(localStorage.getItem('motor.ajustes')).calidad === 'alta'; } catch (e) { return false; } }, conPost = !(qp === '0' || o.captura) && (qp === '1' || !tactil || alta()), renderer = new THREE.WebGLRenderer({ canvas, antialias: !conPost, powerPreference: 'high-performance', preserveDrawingBuffer: !!o.captura });
   // Los pisos se apilan con un corrimiento de profundidad (polygonOffset). Por inclinación, a ras del piso, una capa se adelantaba varios puntos y lo que está
   // del otro lado de una pared aparecía delante de su pie: una línea clara. Acá pasa a escalones fijos (y una pizca por inclinación): mismo orden, sin línea.
   { const gl = renderer.getContext(), po = gl.polygonOffset.bind(gl); gl.polygonOffset = (f, u) => po(f * 0.02, f * 4 + u); }
   renderer.setPixelRatio(Math.min(devicePixelRatio, tactil ? 2 : 2)); renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.CustomToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(38, 1, 0.5, 6000);
-  // el resplandor va en la compu; en el celular queda apagado por ahora (pesa), y ?post=0 o ?post=1 lo fuerzan
+  // la imagen en dos pasos (contacto, resplandor, cuadros que se juntan) va en la compu; en el celular, solo con la calidad «Alta» (al volver a entrar). ?post=0 o ?post=1 lo fuerzan
   const post = conPost ? crearImagen(renderer, LUZ) : null;
   let pmrem = new THREE.PMREMGenerator(renderer), envCielo = null;
   const hemi = new THREE.HemisphereLight(), sol = new Sol(tactil ? 1024 : 2048); scene.add(hemi, sol);
@@ -263,7 +263,7 @@ export function crearMotor(canvas, o = {}) {
   // Automática: quieta, siempre entera. Mientras la vista se mueve, en el celular se dibuja con menos puntos; en la compu, solo si los cuadros no llegan a
   // tiempo, y de a poco: la escena se dibuja más chica y la última pasada la estira (imagen.js), sin salto.
   // Alta: siempre nítida. Liviana: menos puntos, sombras más chicas y sin el resplandor ni las sombras de contacto (para equipos viejos).
-  const PR = { full: Math.min(devicePixelRatio || 1, 2), quieto: -1e9, pose: '', ema: 16, esc: 1, tope: 1, t: 0, antes: 0, subio: 0, libre: 0, rapido: false, ms: 16, dibujo: false };   // ms: lo que tarda de verdad un cuadro cuando se dibuja
+  const PR = { full: Math.min(devicePixelRatio || 1, 2), quieto: -1e9, pose: '', ema: 16, esc: 1, tope: 1, t: 0, antes: 0, subio: 0, libre: 0, rapido: false, ms: 16, marca: null, tm: 0 };   // ms: lo que tarda la placa en terminar un cuadro (se deja una marca después de dibujar y se mira cuándo llegó)
   if (!['auto', 'alta', 'liviana'].includes(AJ.calidad)) AJ.calidad = 'auto';
   function sombraCalidad() { const s = (tactil ? 1024 : 2048) >> (AJ.calidad === 'liviana' ? 1 : 0); if (sol.shadow.mapSize.x !== s) { sol.shadow.mapSize.set(s, s); if (sol.shadow.map) { sol.shadow.map.dispose(); sol.shadow.map = null; } } }
   sombraCalidad();
@@ -275,14 +275,23 @@ export function crearMotor(canvas, o = {}) {
         else if (PR.ema > 19.5 && PR.ema > PR.antes * 0.9) { PR.esc = 1; PR.t = t + 30000; }   // con la mitad de los puntos tarda lo mismo: no era la placa
         else if (PR.ema < 17.4 && PR.esc < PR.tope) { PR.esc = Math.min(PR.tope, PR.esc + 0.03); PR.subio = t; } } }
     const rapido = PR.rapido = mueve || t - PR.quieto < 180, quiere = q === 'liviana' ? Math.min(PR.full, 1) : q === 'alta' || post || !rapido || !tactil ? PR.full : Math.max(1, Math.round(PR.full * 0.6 * 4) / 4);
-    if (post) { post.escala = rapido ? PR.esc : 1; post.muestras = quiere >= 1.5 ? 2 : 4; }
+    if (post) { post.escala = rapido ? PR.esc : 1; post.muestras = q === 'liviana' || quiere >= 1.5 ? 2 : 4; post.pobre = rapido && PR.esc < 0.6 && PR.ema > 26; }   // pobre: ni con la mitad de los puntos llega; al moverse va sin sombra de contacto
     if (Math.abs(renderer.getPixelRatio() - quiere) > 0.01) { renderer.setPixelRatio(quiere); motor.dirty = true; } }
 
   // lazo de dibujo: solo dibuja cuando algo cambió o hay animación (ahorra batería en el celular)
   const SX = new THREE.Vector3(), SY = new THREE.Vector3(), hal = (i, b) => { let f = 1, r = 0; for (; i > 0; i = Math.floor(i / b)) { f /= b; r += f * (i % b); } return r; }; let AC = 0, tSuc = 0; renderer.info.autoReset = false;
   motor.enFoto = (t, ms = 1200) => t - PR.quieto > ms && (!motor.caminando || t - PR.quieto > ms + 2500);   // la vista lleva un rato quieta: la gente se queda como para la foto
   let prev = performance.now(), n = 0, t0 = prev, acc = 0; motor.stats = { fps: 0, ms: 0, dibujos: 0, triangulos: 0 };
-  function cuadro(t) { requestAnimationFrame(cuadro); const dt = Math.max(0, Math.min(0.05, (t - prev) / 1000)); if (PR.dibujo) PR.ms += (Math.min(3000, t - prev) - PR.ms) * 0.35; PR.dibujo = false; prev = t;   /* el primer cuadro puede traer una hora anterior a la de arranque */
+  // un cuadro. k = 0: el de siempre; 1, 2, 3…: el número k de los que se juntan, con el sol en otro punto de su disco. Devuelve si quedaron sombras por rehacer
+  function dibuja(t, k) { if (k > 1) { const r = 0.0085 * Math.sqrt(hal(k, 5)), a = 6.2832 * hal(k, 7); SX.set(SD.z, 0, -SD.x).normalize(); SY.crossVectors(SD, SX); SOLJ.copy(SX).multiplyScalar(Math.cos(a) * r).addScaledVector(SY, Math.sin(a) * r); } else SOLJ.set(0, 0, 0);
+    ubicarCam(); scene.updateMatrixWorld(); const so = sol.shadow; so.radius = k > 1 || PR.rapido ? 1 : 2; for (const f of motor.previas) f(cam); so.revisa(scene); so.elige(sol.position, t, k);
+    if (post) for (let i = 0; i < 3; i++) post.bal[i] = balT[i] * motor.balK[i]; renderer.toneMappingExposure = expoT * motor.expoK; if (post) post.dibujar(scene, cam, k, AJ.calidad === 'liviana'); else renderer.render(scene, cam); return so.pendiente; }
+  // una foto grande (foto.js): se agranda el lienzo, se juntan n cuadros y se devuelve la imagen. Mientras tanto la pantalla no se dibuja
+  motor.fotoGrande = (w, h, n, avance, corta) => new Promise((listo, mal) => { const pr = renderer.getPixelRatio(), mu = post && post.muestras, medida = (p, a, b) => { renderer.setPixelRatio(p); renderer.setSize(a, b, false); cam.aspect = a / b; cam.updateProjectionMatrix(); }; motor.sacando = true; if (!post) n = 1; else { post.muestras = 0; if (PR.ms > 90) n = Math.min(n, 24); } medida(1, w, h); let i = 0;
+    const cierra = () => { if (post) post.muestras = mu; medida(pr, canvas.clientWidth, canvas.clientHeight); motor.sacando = false; motor.dirty = true; }, sigue = () => { try { if (corta && corta()) { cierra(); return listo(null); } dibuja(performance.now(), post ? ++i : 0 * ++i); if (i >= n) return canvas.toBlob(b => { cierra(); listo(b); }, 'image/jpeg', 0.95); avance && avance(i / n); requestAnimationFrame(sigue); } catch (e) { cierra(); mal(e); } }; sigue(); });
+  const gl = renderer.getContext(); motor.lentitud = () => PR.ms;
+  function mide() { if (PR.marca) { const s = gl.clientWaitSync(PR.marca, 0, 0); if (s === gl.TIMEOUT_EXPIRED) return; gl.deleteSync(PR.marca); PR.marca = null; PR.ms += (Math.min(3000, performance.now() - PR.tm) - PR.ms) * 0.4; } }
+  function cuadro(t) { requestAnimationFrame(cuadro); mide(); if (motor.sacando) { prev = t; return; } const dt = Math.max(0, Math.min(0.05, (t - prev) / 1000)); prev = t;   /* el primer cuadro puede traer una hora anterior a la de arranque */
     if (canvas.clientWidth && (canvas.width !== Math.floor(canvas.clientWidth * renderer.getPixelRatio()) || canvas.height !== Math.floor(canvas.clientHeight * renderer.getPixelRatio()))) {
       renderer.setSize(canvas.clientWidth, canvas.clientHeight, false); cam.aspect = canvas.clientWidth / canvas.clientHeight; cam.updateProjectionMatrix(); motor.dirty = true; }
     const v = C.d * 0.8 * dt, fx = -Math.sin(C.yaw), fz = -Math.cos(C.yaw), K = teclas, mueve = (a, b) => { C.tx += a; C.tz += b; motor.dirty = true; viaje = null; };
@@ -298,10 +307,8 @@ export function crearMotor(canvas, o = {}) {
     for (const f of motor.cada) if (f(dt, t)) motor.dirty = true;
     calidadCuadro(t, dt);
     // cámara quieta y nada que cambie: se juntan cuadros hasta que la imagen queda como una foto (imagen.js); después no se dibuja más
-    if (motor.nodibujar) return; if (motor.dirty) { motor.dirty = false; tSuc = t; AC = 0; } else { if (!post || AJ.calidad === 'liviana' || t - tSuc < 220 || AC >= post.tope * (post.siempre || PR.ms < 45 ? 1 : PR.ms < 90 ? 0.35 : 0)) return; AC++; }   // en un equipo lento no se junta: tendría la máquina a pleno un minuto por cada cambio
-    if (AC > 1) { const r = 0.0085 * Math.sqrt(hal(AC, 5)), a = 6.2832 * hal(AC, 7); SX.set(SD.z, 0, -SD.x).normalize(); SY.crossVectors(SD, SX); SOLJ.copy(SX).multiplyScalar(Math.cos(a) * r).addScaledVector(SY, Math.sin(a) * r); } else SOLJ.set(0, 0, 0);
-    PR.dibujo = true; ubicarCam(); scene.updateMatrixWorld(); const so = sol.shadow; so.radius = AC > 1 || PR.rapido ? 1 : 2; for (const f of motor.previas) f(cam); so.revisa(scene); so.elige(sol.position, t, AC); if (so.pendiente) motor.dirty = true;
-    if (post) for (let i = 0; i < 3; i++) post.bal[i] = balT[i] * motor.balK[i]; renderer.toneMappingExposure = expoT * motor.expoK; renderer.info.reset(); const a = performance.now(); if (post) post.dibujar(scene, cam, AC, AJ.calidad === 'liviana'); else renderer.render(scene, cam); acc += performance.now() - a; if (AC) return; n++; for (const f of motor.despues) f(); if (motor.mirando) miraApunta();
+    if (motor.nodibujar || (PR.marca && PR.ms > 60)) return;   /* en un equipo lento no se amontonan cuadros: el que sigue espera a que termine el anterior, y los botones responden */ if (motor.dirty) { motor.dirty = false; tSuc = t; AC = 0; } else { if (!post || AJ.calidad === 'liviana' || t - tSuc < 220 || AC >= post.tope * (post.siempre || PR.ms < 45 ? 1 : PR.ms < 90 ? 0.35 : 0)) return; AC++; }   // en un equipo lento no se junta: tendría la máquina a pleno un minuto por cada cambio
+    renderer.info.reset(); const a = performance.now(); if (dibuja(t, AC)) motor.dirty = true; if (!PR.marca) { PR.marca = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); PR.tm = performance.now(); gl.flush(); } acc += performance.now() - a; if (AC) return; n++; for (const f of motor.despues) f(); if (motor.mirando) miraApunta();
     if (t - t0 > 600) { Object.assign(motor.stats, { fps: Math.round(n * 1000 / (t - t0)), ms: +(acc / Math.max(1, n)).toFixed(1), dibujos: renderer.info.render.calls, triangulos: renderer.info.render.triangles, pr: renderer.getPixelRatio() }); n = 0; acc = 0; t0 = t; } }
   let guardado = null; try { guardado = localStorage.getItem('motor.tema'); } catch (e) {}
   { const t0 = o.tema || guardado || (matchMedia('(prefers-color-scheme: dark)').matches ? 'oscuro' : 'claro'); let h0 = null; try { h0 = localStorage.getItem('motor.hora'); } catch (e) {} if (!o.tema && HORAS[h0] && HORAS[h0].base === (t0 === 'oscuro' ? 'oscuro' : 'claro')) motor.hora = h0; motor.ponerTema(t0); }

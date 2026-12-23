@@ -70,7 +70,7 @@ export function crearImagen(renderer, LUZ) { let ok = false, fl = false; try { f
     fin.b1.value = su[0].texture; parte(fin.eb, su[0]); fin.fuerza.value = P.fuerza * 0.25; }
   // n: 0 = un cuadro común; 1, 2, 3… = el cuadro número n de los que se juntan con la cámara quieta. liviana: sin contacto ni resplandor
   const P = { umbral: 1, fuerza: 0.5, borde: 0.5, ao: 0.85, sat: 1.06, bal: [1, 1, 1], pastel: 0, papel: 0xffffff, radio: 0.95, tope: 48, muestras: 4, escala: 1,
-    dibujar(scene, camara, n = 0, liviana = false) { medidas(n ? 1 : P.escala); const conAO = !liviana && P.ao > 0.01 && camara.isPerspectiveCamera, antes = renderer.getRenderTarget(), pm = camara.projectionMatrix, el = pm.elements, auto = scene.matrixWorldAutoUpdate; LUZ.m.w = 1; ex.value = renderer.toneMappingExposure;
+    dibujar(scene, camara, n = 0, liviana = false) { medidas(n ? 1 : P.escala); const conAO = !liviana && !(P.pobre && !n) && P.ao > 0.01 && camara.isPerspectiveCamera, antes = renderer.getRenderTarget(), pm = camara.projectionMatrix, el = pm.elements, auto = scene.matrixWorldAutoUpdate; LUZ.m.w = 1; ex.value = renderer.toneMappingExposure;
       if (n > 1) { jit.copy(pm); el[8] += (halton(n, 2) - 0.5) * 2 / w; el[9] += (halton(n, 3) - 0.5) * 2 / h; camara.projectionMatrixInverse.copy(pm).invert(); }
       renderer.setRenderTarget(rE); const a = rE.width, b = rE.height; rE.width = w; rE.height = h; scene.matrixWorldAutoUpdate = false; try { renderer.render(scene, camara); } finally { rE.width = a; rE.height = b; scene.matrixWorldAutoUpdate = auto; LUZ.m.w = 0; }   // con menos puntos solo se resuelve la parte usada
       junta.t.value = rE.texture; junta.tD.value = rE.depthTexture; zz.value.set(el[10], el[14]); junta.aoF.value = conAO ? P.ao : 0;

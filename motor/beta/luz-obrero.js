@@ -144,7 +144,7 @@ function* todo(P, gen) { const L = P.L, C = P.calidad || {}, r0 = C.rayos || 64,
   self.postMessage({ t: 'grueso', gen, ms: Date.now() - t0 });
   // los mapas se reparten parejo por tamaño (todos los obreros hacen la misma cuenta y cada uno toma los suyos)
   const cartas = [], carga = new Float64Array(de); for (const R of L) for (const K of R.cartas || []) { let m = 0; for (let i = 1; i < de; i++) if (carga[i] < carga[m]) m = i; carga[m] += K.w * K.h; if (m === yo) cartas.push([R, K]); }
-  const vs = C.vueltas || 6; for (let v = 0; v < vs; v++) { for (const [R, K] of cartas) { while (R.van < 4) yield; yield* carta(R, K, v, C.finos || 8); mandarCarta(R, K, gen); } if (v < 4) for (const R of mios) { yield* sondas(R, 4 + v, r0); mandarSondas(R, gen); } self.postMessage({ t: 'vuelta', gen, v: v + 1, de: vs, ms: Date.now() - t0 }); }
+  const vg = C.vueltas || 6, vs = Math.max(vg, ...L.map(R => R.vueltas || 0)); for (let v = 0; v < vs; v++) { for (const [R, K] of cartas) { if (v >= (R.vueltas || vg)) continue; while (R.van < 4) yield; yield* carta(R, K, v, R.finos || C.finos || 8); mandarCarta(R, K, gen); } if (v < 4) for (const R of mios) { yield* sondas(R, 4 + v, r0); mandarSondas(R, gen); } self.postMessage({ t: 'vuelta', gen, v: v + 1, de: vs, ms: Date.now() - t0 }); }
   self.postMessage({ t: 'listo', gen, ms: Date.now() - t0 }); }
 const canal = new MessageChannel(); canal.port1.onmessage = seguir;
 function seguir() { if (!TRABAJO) { andando = false; return; } const t0 = performance.now(); while (performance.now() - t0 < 24) if (TRABAJO.next().done) { TRABAJO = null; break; } canal.port2.postMessage(0); }
