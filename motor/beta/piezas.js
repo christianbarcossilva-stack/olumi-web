@@ -3,7 +3,7 @@
 // Sumar un tipo nuevo = sumar una entrada a TIPOS. Nada de la escena queda fijo en el código.
 import { THREE } from './nucleo.js?v=48';
 import { mergeGeometries } from 'three/addons/BufferGeometryUtils.js';
-import * as NV from './naves.js?v=1';
+import * as NV from './naves.js?v=2';
 import { chapa, frente, matTex } from './texturas.js?v=21';
 import { matsCuerpo, marco as marcoCont, tanque as tanqueGeo, navieraDe, navieraAlAzar, H_CONT } from './contenedor.js?v=25';
 import { gabineteDoc, rackDoc } from './interior.js?v=19';
@@ -18,7 +18,7 @@ import { tiposInstalaciones } from './instalaciones.js?v=19';
 import { tiposAscensor, contornoAsc, medidasAsc } from './ascensor.js?v=19';
 import { MATERIALES, muestra as muestraObra } from './obra.js?v=8';
 import * as M3 from './muebles3d.js?v=24';
-import * as AF from './afuera.js?v=14';
+import * as AF from './afuera.js?v=15';
 import * as CE from './cerco.js?v=9';
 import { suelo3d, ribete, chacra } from './suelos.js?v=20';
 import { manchaCampo } from './vision.js?v=24';
