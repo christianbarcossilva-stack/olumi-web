@@ -161,7 +161,7 @@ export class Sol extends THREE.Light { constructor(t) { super(0xffffff, 1); this
       return ( a.x * a.y * texture( m, vec3( ( b + x ) * k, z ) ) + d.x * a.y * texture( m, vec3( ( b + vec2( y.x, x.y ) ) * k, z ) ) + a.x * d.y * texture( m, vec3( ( b + vec2( x.x, y.y ) ) * k, z ) ) + d.x * d.y * texture( m, vec3( ( b + y ) * k, z ) ) ) / 16.0; }
     float getSunShadow( sampler2DShadow m, SunLightShadow l, int k ) { vec3 n = normalize( vSunShadowWorldNormal ), sd = - normalize( vec3( sunShadowMatrix[ 0 ][ 0 ][ 2 ], sunShadowMatrix[ 0 ][ 1 ][ 2 ], sunShadowMatrix[ 0 ][ 2 ][ 2 ] ) ); float s = 1.0, w = 1.0, co = dot( n, sd ); if ( co < 0.0 ) n = - n; float co2 = ( l.shadowRadius > 1.5 ? 2.6 : 1.6 ) * sqrt( max( 0.0, 1.0 - co * co ) ) + 0.35;
       for ( int i = 0; i < SUN_LIGHT_CASCADES; i ++ ) { vec4 c = sunShadowCascade[ i ], q = sunShadowMatrix[ i ] * vec4( vSunShadowWorldPosition.xyz + n * ( c.z * co2 + 0.002 ), 1.0 ); vec2 e = abs( q.xy * 2.0 - c.xy - 0.5 ) * 2.0; float b = max( e.x, e.y ); if ( b > 0.985 || q.z > 1.0 ) continue; float o = l.shadowRadius > 1.5 ? luPCF( m, q.xy, q.z - c.w, l.shadowMapSize ) : luPCF4( m, q.xy, q.z - c.w, l.shadowMapSize ), t = i < SUN_LIGHT_CASCADES - 1 ? smoothstep( 0.985, 0.88, b ) : 1.0; if ( w > 0.999 ) s = 0.0; s += o * w * t; w *= 1.0 - t; if ( w < 0.01 ) break; }
-      return s + ( w < 0.999 ? w : 0.0 );
+      return w < 0.01 ? s / ( 1.0 - w ) : s + ( w < 0.999 ? w : 0.0 );   // lo que falta para llegar a uno no es sol: ese uno por ciento dibujaba una raya clara en las paredes de adentro
     }
 ` + a.slice(j + 5)).replace('#define SUN_LIGHT_CASCADES 2', '#define SUN_LIGHT_CASCADES 4'); }
 
