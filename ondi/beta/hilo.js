@@ -174,8 +174,7 @@ function apariencia() { const a = A(), osc = a.temaOscuro && a.temaOscuro();
     ${fila('tema', 'Modo noche', 'Fondo grafito del rack. También con el botón de la luna.', osc)}
     ${fila('hilo', 'Menú y botones nuevos', 'Menú en dos niveles (áreas a la izquierda y sus opciones al lado), medidas arriba de cada pantalla, botones rectos y buscador con ' + (MAC ? '⌘' : 'Ctrl') + ' K.', OP.hilo)}
     ${fila('asistente', 'Asistente a la derecha', 'Una burbuja abajo a la derecha: busca clientes y racks, te explica la pantalla y te lleva a donde le pidas.', OP.asistente)}
-    ${fila('futuro', 'Noche futurista', 'Grafito más profundo, brillo azul detrás y tarjetas con borde que brilla. Solo de noche y con el menú nuevo.', OP.futuro, !OP.hilo)}
-    <p class="muted" style="margin:10px 0 0;font-size:13px">Para mostrarlo sin tocar nada: agregá <span class="mono">?diseno=hilo,asistente</span> a la dirección. <span class="mono">?diseno=normal</span> lo apaga.</p></div></div>`; }
+    ${fila('futuro', 'Noche futurista', 'Grafito más profundo, brillo azul detrás y tarjetas con borde que brilla. Solo de noche y con el menú nuevo.', OP.futuro, !OP.hilo)}</div></div>`; }
 document.addEventListener('change', e => { const k = e.target.dataset && e.target.dataset.hlSw; if (!k) return; const a = A();
   if (k === 'tema') { a.temaPoner && a.temaPoner(e.target.checked ? 'dark' : 'light'); return; }
   OP[k] = e.target.checked; guardar(); aplicar(); a.render && a.render();

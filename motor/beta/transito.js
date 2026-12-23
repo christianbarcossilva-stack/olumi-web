@@ -17,7 +17,7 @@ export function transito(M) { const { motor, mundo } = M, oscuro = () => documen
   const cl = document.createElement('canvas'); cl.width = cl.height = 64; { const x = cl.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.5, 'rgba(255,255,255,.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); }
   const il = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cl), color: '#ffe9bf', transparent: true, opacity: 0.26, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -12, polygonOffsetUnits: -12 }), MAX); il.frustumCulled = false; il.raycast = () => {}; il.renderOrder = 2; il.visible = false; mundo.add(il);
   const T = { on: true, firma: '', nodos: [], andenes: [], camiones: [], entradas: [], cruces: [], prox: 2, il, grupo: GT };
-  const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), eu = new THREE.Euler(), v3 = new THREE.Vector3(), s3 = new THREE.Vector3(), col = new THREE.Color(), CERO = new THREE.Matrix4().makeScale(0, 0, 0);
+  const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), eu = new THREE.Euler(), v3 = new THREE.Vector3(), s3 = new THREE.Vector3(), CERO = new THREE.Matrix4().makeScale(0, 0, 0);
   for (let i = 0; i < MAX; i++) il.setMatrixAt(i, CERO);
   const rnd = (a, b) => a + Math.random() * (b - a), de = l => l[Math.floor(Math.random() * l.length)];
 
@@ -200,4 +200,4 @@ export function transito(M) { const { motor, mundo } = M, oscuro = () => documen
   // si cambian las calles o las naves (se editó), la red se arma de nuevo
   T.revisar = () => { const f = JSON.stringify(M.E.piezas.filter(p => p.t === 'calle' || p.t === 'carga' || p.t === 'peatonal' || (p.t === 'galpon' && p.estilo === 'logistico')).map(p => [p.id, p.x, p.z, p.r, p.ancho, p.fondo, p.pts, p.andenes, p.andenesEn, p.anexo, p.tipo, p.mano, p.libre, p.entrada, p.operarios])); if (f === T.firma) return; T.firma = f; armar(); armarP(); };
   T.ver = on => { T.on = !!on; GT.visible = il.visible = T.on && T.andenes.length > 0; op.visible = T.on && P.lista.length > 0; avisado = ''; avisar(); motor.dirty = true; };
-  Object.assign(T, { paso, tocan, camino, carril, planEntrar, planSalir, sirve, sobra }); T.revisar(); return T; }
+  T.paso = paso; T.revisar(); return T; }
