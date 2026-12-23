@@ -20,36 +20,37 @@
 //   host.nueva(escena) abre una maqueta nueva con esa escena (promesa): la usa «Traer un plano» para no mezclar lo del plano con lo que ya hay. Sin esto, se suma al lado
 //   host.prefs       lo de cada persona guardado en su cuenta (16/12): leer() → { ajustes, barra: { <app>: [...] } } o null; guardar(o)
 //                    (la maqueta llama guardar un segundo después del último cambio). Sin esto, ajustes y barra quedan solo en el equipo.
-import { THREE, crearMotor } from './nucleo.js?v=38';
-import { guias } from './guias.js?v=9';
-import { tendido, tocaRed } from './instalaciones.js?v=8';
-import { ordenar } from './ordenar.js?v=14';
-import { soplar } from './vegetacion.js?v=11';
-import { partes, seDesarma } from './desarmar.js?v=35';
-import { TIPOS, armarPieza, centro, altoDe, matSuelo, matAgua, andenesDe, nivelesDe, rampasDe, ABERTURAS, areaSig, ACCESOS, ACC, CERRADURAS, claseAcceso, colorAcceso, AMB, cotaEn, cajones, ALTO_PLANTA, altoPlanta, nivelDe, NOM_PLANTA, CON_TECHO, postesDe, uRack, U_RACK, muebleCaja, MUEBLE_PARED, cieloEn, alturaPiso, colgadoDe, acabados } from './piezas.js?v=166';
-import { crearTandas, ACABADOS, acabado, acabadoActual, zonasDe } from './muebles3d.js?v=13';
+import { THREE, crearMotor } from './nucleo.js?v=39';
+import { guias } from './guias.js?v=10';
+import { tendido, tocaRed } from './instalaciones.js?v=9';
+import { ordenar } from './ordenar.js?v=15';
+import { soplar } from './vegetacion.js?v=12';
+import { partes, seDesarma } from './desarmar.js?v=36';
+import { TIPOS, armarPieza, centro, altoDe, matSuelo, matAgua, andenesDe, nivelesDe, rampasDe, ABERTURAS, areaSig, ACCESOS, ACC, CERRADURAS, claseAcceso, colorAcceso, AMB, cotaEn, cajones, ALTO_PLANTA, altoPlanta, nivelDe, NOM_PLANTA, CON_TECHO, postesDe, uRack, U_RACK, muebleCaja, MUEBLE_PARED, cieloEn, alturaPiso, colgadoDe, acabados } from './piezas.js?v=167';
+import { crearTandas, ACABADOS, acabado, acabadoActual, zonasDe } from './muebles3d.js?v=14';
+import { crearAfuera, alaHora } from './afuera.js?v=1';
 import { amueblarRecinto, tipoDeAmbiente, TIPOS_AMBIENTE, ESTILOS_AMBIENTE } from './ambientes.js?v=5';
 import { ve, dominio, DOMINIOS } from '../plano.js?v=3';
 import { svg } from './iconos.js?v=14';
-import { inventario } from './inventario.js?v=25';
+import { inventario } from './inventario.js?v=26';
 import { muestras, cortos } from './muestras.js?v=3';
 import { ayudas, tiras } from './ayudas.js?v=3';
 import { numeros } from './numeros.js?v=1';
 import { inspector } from './inspector.js?v=23';
 import { LUZ, DONDE } from './sombreado.js?v=5';
-import { construir } from './construir.js?v=135';
-import { juego } from './juego.js?v=33';
-import { recorrer } from './recorrer.js?v=47';
-import { transito } from './transito.js?v=126';
-import { realzar, sombraAuto, hazFaros, ponerLuces, reflejo } from './vehiculos.js?v=10';
+import { construir } from './construir.js?v=136';
+import { juego } from './juego.js?v=34';
+import { recorrer } from './recorrer.js?v=48';
+import { transito } from './transito.js?v=127';
+import { realzar, sombraAuto, hazFaros, ponerLuces, reflejo } from './vehiculos.js?v=11';
 import { extras } from './extras.js?v=8';
-import { limpia } from './limpia.js?v=11';
-import { luz } from './luz.js?v=28';
-import { vision, distingue } from './vision.js?v=14';
+import { limpia } from './limpia.js?v=12';
+import { luz } from './luz.js?v=29';
+import { vision, distingue } from './vision.js?v=15';
 import { foto as fotografo } from './foto.js?v=2';
-import { manijas as estirar } from './manijas.js?v=30';
-import { vistas } from './vistas.js?v=15';
-import { lamina } from './lamina.js?v=14';
+import { manijas as estirar } from './manijas.js?v=31';
+import { vistas } from './vistas.js?v=16';
+import { lamina } from './lamina.js?v=15';
 
 const $ = (s, r = document) => r.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const CAPAS = [['plano', 'Plano del lugar', 'plano'], ['base', 'Construcciones y caminos', 'edificio'], ['acceso', 'Puertas con control', 'acceso'], ['logistica', 'Contenedores y vehículos', 'contenedor'], ['vegetacion', 'Árboles', 'arbol'], ['camaras', 'Cámaras', 'camara'], ['campos', 'Lo que ve cada cámara', 'campos'], ['wifi', 'Wi-Fi', 'wifi'], ['racks', 'Racks y gabinetes', 'rack'], ['fibra', 'Fibra y cables', 'fibra'], ['equipos', 'Sensores y otros equipos', 'sensor'], ['etiquetas', 'Nombres', 'etiqueta'], ['transito', 'Camiones en movimiento (de ejemplo)', 'camion']];
@@ -122,9 +123,9 @@ export async function abrirMaqueta(o) {
     EQ.porUid = new Map(EQ.lista.map(d => [d.uid, d]));
     for (const p of E.piezas) if (p.uid && TIPOS[p.t] && TIPOS[p.t].equipo) { const d = EQ.porUid.get(p.uid), g = objs.get(p.id); if (d && d.nombre && p.nombre !== d.nombre) p.nombre = d.nombre; if (g && g.userData.estado !== ESTADO(d && d.estado)) rehacer(p); }
     if (!$('#meq').hidden) listaEquipos(); if (SEL) info(); }
-  const ctx = { paredes: (host && host.paredes) || 'alta', estado: p => p.uid ? (EQ.porUid.has(p.uid) ? ESTADO(EQ.porUid.get(p.uid).estado) : 'off') : (p.estado || 'off'), glb: o.catalogo ? cargarGLB : null, modelo: o.catalogo ? modeloBase : null, piezas: () => E.piezas, tandas: crearTandas(motor.scene, () => { motor.dirty = true; }), liviana: () => !!(motor.calidad && motor.calidad() === 'liviana'), dirty: () => { motor.dirty = true; }, vivo: p => vivoDe(p),
+  const ctx = { paredes: (host && host.paredes) || 'alta', estado: p => p.uid ? (EQ.porUid.has(p.uid) ? ESTADO(EQ.porUid.get(p.uid).estado) : 'off') : (p.estado || 'off'), glb: o.catalogo ? cargarGLB : null, modelo: o.catalogo ? modeloBase : null, piezas: () => E.piezas, tandas: crearTandas(motor.scene, () => { motor.dirty = true; }), afuera: crearAfuera(motor.scene, () => { motor.dirty = true; }), liviana: () => !!(motor.calidad && motor.calidad() === 'liviana'), dirty: () => { motor.dirty = true; }, vivo: p => vivoDe(p),
     capRack: id => host && host.capRack ? host.capRack(id) : null, doc: p => docDe(p), abiertaCab: p => ABIERTAS.get('cab#' + p.id) > 0, abierta: (p, h) => ABIERTAS.get(p.id + '#' + (p.huecos || []).indexOf(h)), abiertaK: k => ABIERTAS.get(k), abiertaPorton: p => ABIERTAS.has('porton#' + p.id) ? ABIERTAS.get('porton#' + p.id) > 0 : null };
-  motor.previas.push(c => ctx.tandas.acomodar(c));   // antes de mirar qué sombras cambiaron
+  motor.previas.push(c => { ctx.tandas.acomodar(c); ctx.afuera.acomodar(c); });   // antes de mirar qué sombras cambiaron
   // puertas: se ven cerradas; recorriendo, E abre o cierra la de adelante (no se guarda: al volver a entrar están cerradas).
   // Cada puerta abre hacia el lado contrario de quien la abre (ABIERTAS guarda hacia qué lado: 1 o -1). Los portones (corredizos o batientes) también.
   const ABIERTAS = new Map(), PUERTA = Object.fromEntries(Object.entries(ABERTURAS).filter(([k, a]) => a.abre || ['puerta', 'doble', 'vidrio'].includes(k)).map(([k]) => [k, 1]));
@@ -1356,9 +1357,9 @@ export async function abrirMaqueta(o) {
   $('#bfoto').addEventListener('click', () => { $('#mcapas').hidden = true; FOTO.sacar(); });
   $('#bpres').addEventListener('click', () => { $('#mcapas').hidden = true; if (RC.R.on) RC.paseo(false); if (ED.on) editar(false); elegir(null); XT.presentar(true); });
   // camiones que entran, atracan y salen (transito.js): solo en Ondi, de ejemplo, y solo si hay naves con andenes
-  TR = app === 'ondi' ? transito({ motor, mundo, get E() { return E; }, get objs() { return objs; }, aviso: m => toast(m), subtitulo }) : null; if (TR && capas.transito === false) TR.ver(false);
+  TR = app === 'ondi' ? transito({ motor, mundo, afuera: ctx.afuera, get E() { return E; }, get objs() { return objs; }, aviso: m => toast(m), subtitulo }) : null; if (TR && capas.transito === false) TR.ver(false);
   // las luces de los vehículos siguen a la hora: faros diurnos de día, prendidos y alumbrando el piso de madrugada y de noche (vehiculos.js)
-  reflejo(motor.renderer); motor.cada.push(() => ponerLuces(motor.hora));
+  reflejo(motor.renderer); motor.cada.push(() => { const cambio = ponerLuces(motor.hora); if (cambio) alaHora(motor.hora); return cambio; });
   // las personas respiran y cambian el peso de pierna (unos 24 cuadros por segundo, solo de cerca y con la página a la vista: lejos no se nota y gasta batería)
   motor.cada.push((dt, t) => { if (!PERS.size || motor.C.d > 150 || document.hidden || motor.enFoto(t)) return false; avAcc += dt; if (avAcc < 1 / 24) return false; const d = avAcc; avAcc = 0;
     for (const ob of PERS) { if (!ob.dueño.parent) { PERS.delete(ob); continue; } const u = ob.dueño.userData; AVM.avPose(ob, u.pose === 'sentado' ? 'sit' : u.anda ? 'walk' : 'idle', d, { x: u.anda ? ob.dueño.position.x : 0, y: u.anda ? ob.dueño.position.z : 0, t: t / 1000 + ob.semilla, asiento: 0.47, teclado: true }); ob.sync(); } return true; });   // sentada: en su silla, con las manos en el teclado

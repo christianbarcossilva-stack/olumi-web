@@ -59,6 +59,7 @@ def mat(x=0, y=0, z=0, rx=0, ry=0, rz=0, s=1):   # primero escala, después gira
     M[:3, :3] = np.array([[cz, -sz, 0], [sz, cz, 0], [0, 0, 1]]) @ np.array([[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]]) @ np.array([[1, 0, 0], [0, cx, -sx], [0, sx, cx]]) @ S; M[:3, 3] = (x, y, z); return M
 
 class Taller:
+    redondo = True   # lo redondo se ve de muy cerca: más lados (lo de afuera, que se mira desde más lejos, lo apaga)
     def __init__(s, q=0, semilla=7): s.q = q; s.partes = []; s.T = np.eye(4); s.az = np.random.default_rng(semilla)
     # ---------- detalle ----------
     def n(s, k, m=1): return max(m, int(round(k * (1, .5, .3)[s.q])))                    # cuántos tramos lleva una curva
@@ -180,7 +181,7 @@ class Taller:
     def cano(s, C, w, h, zona, r=.003, **k): return s.barrido(C, rr(w, h, r, s.n(2)) if s.canto(r) else rr(w, h, 0), zona, **k)      # caño rectangular (w de costado, h hacia «arriba»)
     # ---------- torno: un perfil (radio, z) que gira ----------
     def torno(s, perfil, zona, lados=24, ang=35, cx=0, cy=0, vuelta=2 * pi, desde=0):   # de cerca, lo redondo de más de 7 cm no muestra las caras
-        pf = [np.array(p, float) for p in perfil]; Rm = max(p[0] for p in pf); N = max(s.lados(lados), min(72, int(36 + 90 * Rm)) if s.fino and Rm >= .036 and vuelta > 6 else 0); K = len(pf); e = [uni(pf[i + 1] - pf[i]) for i in range(K - 1)]; nd = [V(q[1], -q[0]) for q in e]; fil = []; L = largo(np.array(pf))
+        pf = [np.array(p, float) for p in perfil]; Rm = max(p[0] for p in pf); N = max(s.lados(lados), min(72, int(36 + 90 * Rm)) if s.redondo and s.fino and Rm >= .036 and vuelta > 6 else 0); K = len(pf); e = [uni(pf[i + 1] - pf[i]) for i in range(K - 1)]; nd = [V(q[1], -q[0]) for q in e]; fil = []; L = largo(np.array(pf))
         for i in range(K):
             a, b = nd[i - 1] if i else None, nd[i] if i < K - 1 else None
             if a is None or b is None: fil.append((i, b if a is None else a))

@@ -1,7 +1,7 @@
 // Motor común · muebles realistas (beta, 22/12/2026). Biblioteca propia: cada mueble se modela por guion en Blender (servidor/taller3d/muebles/), con
 // medidas de verdad, y baja recién cuando se usa (un archivo chico por mueble en 3d/, con tres detalles: de cerca, a media distancia y de lejos).
 // Cada mueble está partido en zonas con nombre (tapa, pata, tela…) y cada zona lleva un acabado: así se cambia el color o el material de una parte sola.
-import { THREE } from './nucleo.js?v=38';
+import { THREE } from './nucleo.js?v=39';
 import { DATOS } from './muebles-datos.js?v=2';
 const AQUI = new URL('3d/', import.meta.url).href;
 
@@ -71,7 +71,8 @@ export function material(v) { if (MATS.has(v)) return MATS.get(v); const lis = v
 
 // ---------- bajar y armar la geometría ----------
 const BAJA = new Map(), GEOS = new Map();
-function bajar(id) { if (!BAJA.has(id)) BAJA.set(id, fetch(AQUI + id + '.bin?v=' + DATOS[id].h).then(r => r.ok ? r.blob() : Promise.reject(r.status)).then(b => new Response(b.stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()).then(leer).catch(e => { BAJA.delete(id); throw e; })); return BAJA.get(id); }
+export const traer = (id, h) => fetch(AQUI + id + '.bin?v=' + h).then(r => r.ok ? r.blob() : Promise.reject(r.status)).then(b => new Response(b.stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()).then(leer);   // el archivo de un modelo, ya leído (lo usa también afuera.js)
+function bajar(id) { if (!BAJA.has(id)) BAJA.set(id, traer(id, DATOS[id].h).catch(e => { BAJA.delete(id); throw e; })); return BAJA.get(id); }
 function leer(buf) { const b = new Uint8Array(buf), n0 = new DataView(buf).getUint32(0, true), cab = JSON.parse(new TextDecoder().decode(b.subarray(4, 4 + n0))); let o = 4 + n0;
   const p16 = n => { const a = new Int32Array(n); let v = 0; for (let i = 0; i < n; i++) { const d = b[o + i] | b[o + n + i] << 8; a[i] = v = (v + ((d >>> 1) ^ -(d & 1))) << 16 >> 16; } o += 2 * n; return a; }, p8 = n => { const a = new Uint8Array(n); let v = 0; for (let i = 0; i < n; i++) a[i] = v = (v + b[o + i]) & 255; o += n; return a; };
   return cab.l.map(({ v: n, z }) => { const X = [p16(n), p16(n), p16(n)], O = [p8(n), p8(n)], U = [p16(n), p16(n)], S = p8(n), pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), uv = new Float32Array(n * 2), ao = new Float32Array(n);

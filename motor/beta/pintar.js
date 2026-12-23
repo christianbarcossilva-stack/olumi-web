@@ -1,8 +1,8 @@
 // Motor común · pintar como en Los Sims (22/12): se elige un material y se pinta tocando. Un toque pinta un tramo de pared (de un solo lado), un piso o un techo;
 // Mayús + toque pinta el ambiente entero o toda la fachada; Alt + toque copia el material de lo que se toca. Al pasar por encima se ve cómo queda.
 // En la pieza queda guardado { m: material, c: color } en lados[i].caras.a / .b (a: hacia la izquierda de la pared, yendo de su primera punta a la segunda).
-import { THREE } from './nucleo.js?v=38';
-import { TIPOS, acabados, tramosCara, arcoDe, curvaDe, nivelDe } from './piezas.js?v=166';
+import { THREE } from './nucleo.js?v=39';
+import { TIPOS, acabados, tramosCara, arcoDe, curvaDe, nivelDe } from './piezas.js?v=167';
 
 const VIDRIO = new Set(['vidrio', 'cortina', 'reja', 'sin']);
 const igual = (a, b) => JSON.stringify(a) === JSON.stringify(b);
