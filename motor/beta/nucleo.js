@@ -1,9 +1,9 @@
 // Motor 3D común de Unity Tech (Ondi, Olumi y Kliva) · núcleo: dibujo, luz, cámara y controles (mouse, trackpad, dedos y teclado).
 // La escena no vive acá: son piezas en datos (piezas.js) que se editan con maqueta.js y construir.js.
 import * as THREE from 'three';
-import { LUZ, Sol, PUNTO } from './sombreado.js?v=10';
-import { crearImagen } from './imagen.js?v=3';
-import { programas } from './programas.js?v=5';
+import { LUZ, Sol, PUNTO } from './sombreado.js?v=11';
+import { crearImagen } from './imagen.js?v=4';
+import { programas } from './programas.js?v=6';
 import { lejania } from './lejania.js?v=3';
 import { ruido } from './ruido.js?v=1';
 export { THREE };

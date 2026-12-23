@@ -1,9 +1,9 @@
 // Motor común (beta) · lo que va parado y solo (23/12): columnas de luz, torres de iluminación, faroles y postes de línea.
 // Cada medida distinta se arma una vez, con tres detalles, y todas las iguales del lugar se dibujan juntas (afuera.js). De cerca: el dado de hormigón, la placa con sus
 // bulones, la tapa de registro, las juntas del caño y los reflectores con sus aletas; de lejos, un caño y sus luces.
-import { THREE } from './nucleo.js?v=51';
-import { propio } from './afuera.js?v=28';
-import { A, Obrador, material } from './naves.js?v=15';
+import { THREE } from './nucleo.js?v=52';
+import { propio } from './afuera.js?v=29';
+import { A, Obrador, material } from './naves.js?v=16';
 
 const GAL = ['#a3abb1', 0.5, 0.55], CUERPO = ['#434a51', 0.5, 0.25], OSCURO = ['#2a2c31', 0.42, 0.35], TAU = Math.PI * 2, LADOS = [22, 14, 8], C = Math.cos, S = Math.sin;
 const M4 = new THREE.Matrix4(), RY = new THREE.Matrix4(), RX = new THREE.Matrix4(), lugar = (x, y, z, giro, baja) => M4.makeTranslation(x, y, z).multiply(RY.makeRotationY(giro)).multiply(RX.makeRotationX(baja));
