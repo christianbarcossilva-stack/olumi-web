@@ -6,6 +6,7 @@ import { mergeGeometries } from 'three/addons/BufferGeometryUtils.js';
 import * as PO from './postes.js?v=7';
 import * as NV from './naves.js?v=10';
 import * as DE from './deposito.js?v=3';
+import * as PU from './puerto.js?v=1';
 import { matTex } from './texturas.js?v=24';
 import { tanque as tanqueGeo, navieraDe, navieraAlAzar, H_CONT } from './contenedor.js?v=28';
 import { gabineteDoc, rackDoc } from './interior.js?v=19';
@@ -285,7 +286,7 @@ export function escaleraPlan(p) { const w = +p.ancho || 1.0, H = +p.alto || ALTO
   // caracol: una vuelta (menos el descanso de llegada) alrededor de un palo; nada queda encima de otra cosa y se camina toda
   if (forma === 'caracol') { const R = Math.max(0.65, w), pl = Math.PI / 3, da = (2 * Math.PI - pl) / n; return { tramos: [], descansos: [], caja: [-R, -R, R, R], caracol: { R, r0: 0.055, n, s, da, H, pl, T: n * da, sen: p.zurda ? -1 : 1 } }; }
   const D = n * hue; tramo('z', -1, D / 2, -w / 2, w / 2, n, 0); return { tramos: tr, descansos: ds, caja: [-w / 2, -D / 2, w / 2, D / 2] }; }
-export const nivelDe = q => q.nivel != null ? +q.nivel || 0 : q.t === 'plano' ? Math.round((+q.y || 0) / 3) : 0;
+export const nivelDe = q => q.t === 'muelle' || q.t === 'buque' ? 0 : q.nivel != null ? +q.nivel || 0 : q.t === 'plano' ? Math.round((+q.y || 0) / 3) : 0;   // en un muelle o un buque, «nivel» es a cuántos metros queda el agua, no la planta (los subía 4,2 m)
 export const NOM_PLANTA = n => n === 0 ? 'Planta baja' : ['', 'Primer piso', 'Segundo piso', 'Tercer piso', 'Cuarto piso', 'Quinto piso'][n] || n + '.º piso';
 export const PLANTAS = [0, 1, 2, 3, 4, 5].map(n => [n, NOM_PLANTA(n)]);
 // tono de la luz de cada recinto (16/12): lo elige la ficha («Tono de la luz») o sale del nombre y del piso
@@ -1537,10 +1538,9 @@ export const TIPOS = {
 
   // cinta transportadora, rampa y escalera de exterior (las tres suben hacia +x)
   cinta: { n: 'Cinta transportadora', g: 'Logística', forma: 'punto', capa: 'base', etiqueta: p => p.nombre, def: { largo: 40, alto: 8, ancho: 1.4 },
-    campos: [F.nombre, { k: 'largo', n: 'Largo (m)', t: 'num', min: 4, max: 400, paso: 1 }, F.alto('Altura de la punta (m)', 1, 40, 0.5), F.ancho('Ancho (m)', 0.6, 4), F.r],
-    armar(p) { const g = new THREE.Group(), L = p.largo, h = Math.max(1, p.alto), a = Math.atan2(h - 1, L), os = oscuro(), k = new THREE.Mesh(CAJA, mat('#59636C', { roughness: 0.6, metalness: 0.3 })); k.scale.set(Math.hypot(L, h - 1), 0.5, p.ancho); k.position.set(0, (1 + h) / 2, 0); k.rotation.z = a; g.add(sombra(k));
-      const go = new THREE.Mesh(CAJA, mat('#1e2226', { roughness: 0.9 })); go.scale.set(Math.hypot(L, h - 1) - 0.4, 0.08, p.ancho - 0.3); go.position.set(0, (1 + h) / 2 + 0.27, 0); go.rotation.z = a; g.add(sombra(go, false));
-      const po = mat('#B6BFC7', { metalness: 0.4, roughness: 0.5 }); for (let x = -L / 2 + 2; x < L / 2; x += 10) { const yy = 1 + (h - 1) * (x + L / 2) / L - 0.25; for (const z of [-p.ancho / 2 + 0.2, p.ancho / 2 - 0.2]) caja(g, x - 0.14, 0, z - 0.12, x + 0.14, yy, z + 0.12, po); } return g; } },
+    variantes: [{ n: 'Cinta transportadora', o: {} }, { n: 'Transportador de rodillos', o: { tipo: 'rodillos', largo: 12, alto: 1, ancho: 0.8 } }],
+    campos: [F.nombre, { k: 'tipo', n: 'Lleva la carga sobre', t: 'sel', ops: [['', 'Una banda de goma'], ['rodillos', 'Rodillos']] }, { k: 'largo', n: 'Largo (m)', t: 'num', min: 4, max: 400, paso: 1 }, F.alto('Altura de la punta (m)', 1, 40, 0.5), F.ancho('Ancho (m)', 0.6, 4), F.r],
+    armar(p, ctx) { return PU.cinta(p, ctx); } },
   rampa: { n: 'Rampa', g: 'Construcción', forma: 'punto', capa: 'base', def: { ancho: 4.2, largo: 10, alto: 1.2 },
     campos: [F.nombre, F.ancho('Ancho (m)', 1, 30), { k: 'largo', n: 'Largo (m)', t: 'num', min: 1, max: 80, paso: 0.5 }, F.alto('Altura (m)', 0.2, 8, 0.1), F.r],
     armar(p) { const g = new THREE.Group(), L = p.largo / 2, sh = new THREE.Shape(); sh.moveTo(-L, 0); sh.lineTo(L, 0); sh.lineTo(L, p.alto); sh.closePath(); const geo = new THREE.ExtrudeGeometry(sh, { depth: p.ancho, bevelEnabled: false }); geo.translate(0, 0, -p.ancho / 2);
@@ -1819,23 +1819,7 @@ export const TIPOS = {
     campos: [F.nombre, { k: 'tipo', n: 'Tipo', t: 'sel', ops: [['muelle', 'Muelle con defensas y bitas'], ['escollera', 'Costa de piedras'], ['pared', 'Pared de costa'], ['espigon', 'Espigón suelto']] }, { k: 'agua', n: 'El agua queda', t: 'sel', ops: [['izq', 'A la izquierda del trazo'], ['der', 'A la derecha del trazo']] },
       { k: 'nivel', n: 'Agua por debajo del muelle (m)', t: 'num', min: 0.3, max: 6, paso: 0.1 }, { k: 'bitas', n: 'Bitas cada (m, 0 = sin)', t: 'num', min: 0, max: 60, paso: 1 }, { k: 'defensas', n: 'Defensas cada (m, 0 = sin)', t: 'num', min: 0, max: 40, paso: 1 },
       { k: 'rieles', n: 'Rieles de grúa: trocha (m, 0 = sin)', t: 'num', min: 0, max: 40, paso: 0.5 }, F.ancho('Ancho del espigón (m)', 2, 60)],
-    armar(p) { const g = new THREE.Group(); if (!p.pts || p.pts.length < 2) return g; const os = oscuro(), t = p.tipo || 'muelle', n0 = Math.max(0.3, +p.nivel || 1.5), s = p.agua === 'der' ? 1 : -1, R = azar(semilla(p));
-      const HO = mat('#b9bcb6', { roughness: 0.9 }), CO = mat('#d6d7d1', { roughness: 0.85 }), NE = mat('#1b1d1f', { roughness: 0.9 }), BI = mat('#2b2f33', { roughness: 0.5, metalness: 0.5 }), RI = mat('#6d7277', { roughness: 0.35, metalness: 0.7 }), AMA = mat('#e2b72c', { roughness: 0.7 });
-      // todo va en pocos dibujos (uno por material), aunque la orilla tenga cientos de tramos
-      const B = { ho: [], co: [], am: [], ne: [], ri: [], bi: [], ro: [] }, piedras = ['#8e8c86', '#7b7974', '#9e9b94', '#6f6d68', '#a6a39b'], w = Math.max(2, +p.ancho || 8), an = Math.max(3, n0 * 2.2), fd = +p.defensas || 0, bt = +p.bitas || 0, tr = +p.rieles || 0; let ad = fd / 2, ab = bt / 2;
-      for (let i = 0; i < p.pts.length - 1; i++) { const a = p.pts[i], b = p.pts[i + 1], dx = b[0] - a[0], dz = b[1] - a[1], len = Math.hypot(dx, dz); if (len < 0.05) continue; const ux = dx / len, uz = dz / len, nx = -uz, nz = ux, gi = Math.atan2(-dz, dx);
-        // una caja en el marco del tramo: u a lo largo, v de costado (el agua queda hacia s·v) y la altura
-        const caja2 = (L, u0, u1, y0, y1, v0, v1) => { const um = (u0 + u1) / 2, vm = (v0 + v1) / 2; L.push([a[0] + ux * um + nx * vm, (y0 + y1) / 2, a[1] + uz * um + nz * vm, gi, Math.max(0.01, u1 - u0), Math.max(0.01, y1 - y0), Math.max(0.01, Math.abs(v1 - v0))]); };
-        const talud = (lado, y0, ancho, v00) => { for (let u = 0.6; u < len; u += 1.4) for (let k = 0; k * 1.4 < ancho; k++) { const v = v00 + lado * (k * 1.4 + 0.5 + R() * 0.4), uu = u + R() * 0.6 - 0.3, sc = 1.3 + R() * 1.1, c = piedras[(R() * piedras.length) | 0]; B.ro.push([a[0] + ux * uu + nx * v, y0 - (k * 1.4) * (n0 + 0.6) / ancho, a[1] + uz * uu + nz * v, R() * 6, sc, sc * (0.6 + R() * 0.3), sc * (0.8 + R() * 0.4), c]); } };
-        if (t === 'espigon') { caja2(B.co, -w * 0.25, len + w * 0.25, -n0 - 0.5, 0.6, -w / 2, w / 2); talud(1, 0.3, an, w / 2); talud(-1, 0.3, an, -w / 2); continue; }
-        if (t === 'escollera') { talud(s, 0, an, 0); continue; }
-        caja2(B.ho, -0.3, len + 0.3, -n0 - 0.8, 0.03, -s * 1.2, 0); if (t === 'pared') continue;
-        caja2(B.co, -0.3, len + 0.3, 0.02, 0.2, -s * 1.5, 0); caja2(B.am, 0, len, 0.2, 0.215, -s * 1.8, -s * 1.65);
-        if (fd > 0) { for (; ad < len; ad += fd) caja2(B.ne, ad - 0.9, ad + 0.9, -n0 - 0.2, -0.05, 0, s * 0.85); ad -= len; }
-        if (bt > 0) { for (; ab < len; ab += bt) { const x = a[0] + ux * ab - nx * s * 0.85, z = a[1] + uz * ab - nz * s * 0.85; B.bi.push([x, 0.475, z, 0, 0.6, 0.55, 0.6], [x, 0.78, z, 0, 0.84, 0.12, 0.84]); } ab -= len; }
-        if (tr > 0) for (const v of [-s * 2.5, -s * (2.5 + tr)]) caja2(B.ri, 0, len, 0.02, 0.1, v - 0.09, v + 0.09); }
-      lote(g, CAJA, HO, B.ho); lote(g, CAJA, CO, B.co); lote(g, CAJA, AMA, B.am, false); lote(g, CAJA, NE, B.ne); lote(g, CAJA, RI, B.ri, false); lote(g, CIL, BI, B.bi); if (B.ro.length) lote(g, BOLA2, mat('#ffffff', { roughness: 0.95 }), B.ro);
-      return g; } },
+    armar(p, ctx) { return PU.muelle(p, azar(semilla(p)), ctx); } },
   ciudad: { n: 'Ciudad de contexto', g: 'Terreno', forma: 'punto', capa: 'base', fondo: true, sinOferta: true, def: {}, campos: [F.nombre],
     // Los datos (manzanas, edificios, vías…) pueden venir en la pieza o en un archivo del motor («src»): una ciudad pesa cientos de KB y no cambia,
     // así que no viaja con cada guardado de la maqueta. Se baja una vez y se dibuja cuando llega.
@@ -2351,11 +2335,8 @@ function naveLog(p, ctx) { const PIS = [], SG = [], HUE = [], os = oscuro(), L =
   g.userData.pasos = HUE.map(([h0, h1]) => [-w + h0, d - 0.5, -w + h1, d + 0.6]);   // por acá se pasa aunque se vea la puerta (para la revisión de físicas)
   // por dentro: piso, estanterías con mercadería y luces colgantes. Se ve apagando «Techos» en Capas (en el celular no se arma, para no pesar)
   if (p.interior !== false && L > 24 && p.fondo > 26 && !matchMedia('(pointer:coarse)').matches) { let sm = 11; for (const c of String(p.id || 'n')) sm = (sm * 31 + c.charCodeAt(0)) % 2147483647; const az = () => { sm = (sm * 16807 + 11) % 2147483647; return (sm & 0xffff) / 0xffff; };
-    const gr = L * p.fondo > 30000, paso = gr ? 8.4 : 5.8, bahia = gr ? 3.6 : 2.7, niv = Math.max(2, Math.min(5, Math.floor((h - 2.4) / 1.9))), hR = niv * 1.9 + 0.3, z0 = -d + 2.4, z1 = d - 15, it = [], CAR = ['#b98a4e', '#c9a46a', '#8a6a3c', '#d8d2c4', '#6f8fa8', '#a8b0a4'], azul = '#2f5f9e', nar = '#e07b2a';
-    for (let x = -w + 4; x < w - 4; x += paso) { for (let z = z0; z < z1 - bahia; z += bahia) { it.push([x - 1.15, hR / 2, z, 0, 0.1, hR, 0.1, azul], [x + 1.15, hR / 2, z, 0, 0.1, hR, 0.1, azul]);
-        for (let n = 0; n < niv; n++) { const y = n * 1.9; if (n) it.push([x, y + 0.02, z + bahia / 2, 0, 2.4, 0.1, bahia, nar]); if (az() < 0.8) { const hc = 0.8 + az() * 0.85; it.push([x, y + 0.12 + hc / 2, z + bahia / 2, 0, 2.1, hc, bahia - 0.35, CAR[Math.floor(az() * CAR.length)]]); } } }
-      sg.push([x, z0, x, z1, 1.25, 0, hR, 0, 'int']); }
-    const li = lote(g, CAJA, mat('#ffffff', { roughness: 0.8 }), it, false); if (li) { li.userData.interior = true; li.visible = false; g.userData.interiorMalla = li; }
+    const gr = L * p.fondo > 30000, paso = gr ? 8.4 : 5.8, b = gr ? 3.6 : 2.7, niv = Math.max(2, Math.min(5, Math.floor((h - 2.4) / 1.9))), H = niv * 1.9 + 0.3, z0 = -d + 2.4, z1 = d - 15, X = []; for (let x = -w + 4; x < w - 4; x += paso) { X.push(x); sg.push([x, z0, x, z1, 1.25, 0, H, 0, 'int']); }
+    const gi = g.userData.interiorMalla = new THREE.Group(); gi.userData.interior = true; gi.visible = false; g.add(gi); DE.deNave(gi, { X, z0, b, nb: Math.max(0, Math.ceil((z1 - b - z0) / b - 1e-6)), H, nl: niv, az }, ctx);
     const ps = caja(g, -w + e, 0, -d + e, w - e, 0.07, d - e, mat('#c9cdd0', { roughness: 0.32, metalness: 0.1, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), false); ps.userData.interior = true; ps.visible = false;
     const lz = []; for (let x = -w + 6; x < w - 5; x += 12) for (let z = -d + 6; z < d - 5; z += 12) lz.push([x, h - 0.9, z, 0, 1.4, 0.12, 0.5]); const ll = lote(g, CAJA, new THREE.MeshStandardMaterial({ color: '#ffffff', emissive: '#fff1cc', emissiveIntensity: os ? 2.6 : 0.5 }), lz, false); if (ll) { ll.userData.interior = true; ll.visible = false; } }
   const CJ = []; if (ax) CJ.push([-w + ax[0], d - 9, -w + ax[1], d + 2.6, 0, 8.6]);   // la oficina, maciza (cajas en metros de la pieza: x0, z0, x1, z1, y0, y1)
