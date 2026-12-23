@@ -9,6 +9,7 @@ DATOS="/Library/Application Support/Kliva"
 falla() { echo "::error::$1"; sudo tail -40 /Library/Logs/Kliva/kliva.log 2>/dev/null; exit 1; }
 espera() { for _ in $(seq 1 60); do eval "$2" >/dev/null 2>&1 && return 0; sleep 1; done; falla "No pasó: $1"; }
 contesta() { curl -fsS --max-time 3 http://localhost:8088/ 2>/dev/null | grep -i kliva >/dev/null; }   # sin grep -q: cortaría el curl y con pipefail daría error
+plano() { for f in motor/index.html motor/maqueta.js motor/iconos/volumen-g.webp olumi/beta/vendor/pdfjs/pdf.min.js letras/hanken-grotesk.woff2; do curl -fsSI --max-time 5 "http://localhost:8088/$f" >/dev/null || return 1; done; }   # el motor 3D de la vista Plano, completo
 
 echo "== El paquete: arquitectura y contenido"
 pkgutil --check-signature "$PKG" || true
@@ -20,6 +21,7 @@ file /Library/Kliva/node | grep -q "$( [ "$ARQ" = x64 ] && echo x86_64 || echo a
 codesign -v /Library/Kliva/node || falla "Node sin firma (el chip Apple no lo deja correr)"
 espera "el servicio está cargado" "sudo launchctl print system/uy.unitytech.kliva"
 espera "Kliva contesta en http://localhost:8088" contesta
+espera "El plano 3D está completo" plano
 [ "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8088/i18n/en.json)" = 200 ] || falla "No sirve los idiomas"
 USR=$(ps -o user= -p "$(pgrep -f /Library/Kliva/app/server/kliva.mjs | head -1)"); [ "$USR" = _kliva ] || falla "Kliva corre como $USR, no como _kliva"
 echo "== La primera instalación"

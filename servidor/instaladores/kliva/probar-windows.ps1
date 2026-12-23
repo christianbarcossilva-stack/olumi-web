@@ -33,6 +33,7 @@ if (-not $s) { Falla 'No quedó el servicio Kliva' }
 if ($s.StartType -ne 'Automatic') { Falla "El servicio arranca como $($s.StartType), no automático" }
 Espera 'el servicio queda andando' { (Get-Service Kliva).Status -eq 'Running' }
 Espera 'Kliva contesta en http://localhost:8088' { Contesta }
+foreach ($f in 'motor/index.html','motor/maqueta.js','motor/iconos/volumen-g.webp','olumi/beta/vendor/pdfjs/pdf.min.js','letras/hanken-grotesk.woff2') { if ((Invoke-WebRequest "http://localhost:8088/$f" -Method Head -UseBasicParsing -SkipHttpErrorCheck).StatusCode -ne 200) { Falla "Falta una parte del plano 3D: $f" } }
 $r = Invoke-WebRequest 'http://localhost:8088/i18n/en.json' -UseBasicParsing; if ($r.StatusCode -ne 200) { Falla 'No sirve los idiomas' }
 if (-not (Get-NetFirewallRule -DisplayName 'Kliva' -ErrorAction SilentlyContinue)) { Falla 'Falta la regla del firewall' }
 if (-not (Test-Path "$Datos\config.json") -and -not (Test-Path $Datos)) { Falla "No está la carpeta de datos $Datos" }
