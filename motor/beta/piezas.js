@@ -9,6 +9,8 @@ import * as DE from './deposito.js?v=5';
 import * as PU from './puerto.js?v=2';
 import { matTex } from './texturas.js?v=25';
 import { tanque as tanqueGeo, navieraDe, navieraAlAzar, H_CONT } from './contenedor.js?v=29';
+import * as BQ from './buques.js?v=1';
+import * as GR from './gruas.js?v=1';
 import { gabineteDoc, rackDoc } from './interior.js?v=19';
 import { ABERTURAS_OBRA, dibujarAbertura, compactar as compactarG, dintel, hondoNicho } from './aberturas.js?v=30';
 import { tiposDetalle } from './detalles.js?v=29';
@@ -1677,65 +1679,7 @@ export const TIPOS = {
     campos: [F.nombre, { k: 'tipo', n: 'Tipo', t: 'sel', ops: [['sts', 'Pórtico de muelle (STS)'], ['movil', 'Móvil sobre neumáticos'], ['rtg', 'Pórtico de patio sobre neumáticos (RTG)']] }, { k: 'estructura', n: 'Color de la estructura', t: 'color' }, F.color('Color de máquinas y cabina'),
       F.alto('Alto de la pluma (m)', 12, 60, 0.5), { k: 'trocha', n: 'Trocha entre rieles (m, pórtico)', t: 'num', min: 10, max: 40, paso: 0.5 }, { k: 'alcance', n: 'Alcance sobre el agua (m)', t: 'num', min: 15, max: 80, paso: 1 },
       { k: 'pluma', n: 'Pluma', t: 'sel', ops: [['baja', 'Baja (trabajando)'], ['alta', 'Levantada (parada)']] }, { k: 'carro', n: 'Carro (0 = punta, 1 = muelle)', t: 'num', min: 0, max: 1, paso: 0.05 }, F.r],
-    armar(p) { const g = new THREE.Group(), os = oscuro(), E = mat(p.estructura, { roughness: 0.55, metalness: 0.35 }), C = mat(p.color, { roughness: 0.5, metalness: 0.3 }),
-        N = mat('#2a2e33', { roughness: 0.7, metalness: 0.4 }), V = mat('#2f4656', { roughness: 0.08, metalness: 0.6, emissive: os ? '#e2a64e' : '#000000', emissiveIntensity: os ? 0.6 : 0 }), CAB = mat('#8d959c', { roughness: 0.5, metalness: 0.6 }),
-        LUZ = mat('#ff2a1a', { emissive: '#ff2a1a', emissiveIntensity: os ? 2 : 0.5 }), AM = mat('#e2b12a', { roughness: 0.5, metalness: 0.3 }), _a = new THREE.Vector3(), _u = new THREE.Vector3(0, 1, 0);
-      const palo = (G, a, b, r, m, redondo) => { _a.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]); const L = _a.length(); if (L < 0.01) return; const k = new THREE.Mesh(redondo ? CIL : CAJA, m); k.scale.set(r * 2, L, r * 2); k.position.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2); k.quaternion.setFromUnitVectors(_u, _a.normalize()); G.add(sombra(k)); return k; };
-      const alta = p.pluma === 'alta';
-      if (p.tipo === 'rtg') { const T = Math.max(8, +p.trocha || 23.5), H = Math.max(8, Math.min(30, +p.alto || 18)), hz = T / 2;
-        for (const z of [-hz, hz]) { caja(g, -5.2, 0.9, z - 0.45, 5.2, 1.7, z + 0.45, C); for (const x of [-4.2, -2.8, 2.8, 4.2]) malla(g, CILX, N, x, 0.6, z, 1.2, 1.2, 0.8); for (const x of [-4.4, 4.4]) caja(g, x - 0.35, 1.7, z - 0.35, x + 0.35, H, z + 0.35, C); caja(g, -4.75, H * 0.55, z - 0.2, 4.75, H * 0.55 + 0.4, z + 0.2, C); }
-        for (const x of [-4.4, 4.4]) caja(g, x - 0.5, H, -hz - 1.2, x + 0.5, H + 1.3, hz + 1.2, C);
-        const zt = (+(p.carro ?? 0.4) - 0.5) * (T - 6); caja(g, -3.4, H + 1.3, zt - 2.2, 3.4, H + 2.3, zt + 2.2, E); caja(g, 3.4, H - 2.4, zt - 1.1, 5.6, H, zt + 1.1, E); caja(g, 5.55, H - 2.1, zt - 1, 5.62, H - 0.6, zt + 1, V, false);
-        const ys = H * 0.6; caja(g, -6.1, ys, zt - 1.25, 6.1, ys + 0.5, zt + 1.25, AM); for (const sx of [-1, 1]) for (const sz of [-1, 1]) palo(g, [sx * 2.2, H + 1.3, zt + sz * 0.9], [sx * 2.2, ys + 0.5, zt + sz * 0.9], 0.05, CAB, true);
-        caja(g, -5.3, 1.7, hz + 0.45, -3.6, 4.2, hz + 2.3, mat('#d9dcdf', { roughness: 0.6 })); return g; }
-      if (p.tipo !== 'movil') {
-        const T = Math.max(10, +p.trocha || 30.5), H = Math.max(20, +p.alto || 40), A = Math.max(15, +p.alcance || 52), R = Math.max(10, T * 0.55), B = 8.5, zw = -T / 2, zl = T / 2, yb = H;
-        // carros con ruedas al pie de cada pata, patas, vigas del pórtico y riostras
-        for (const x of [-B, B]) for (const z of [zw, zl]) { caja(g, x - 4.2, 0.55, z - 0.75, x + 4.2, 1.7, z + 0.75, C); for (let i = -3; i <= 3; i += 2) malla(g, CILX, N, x + i * 1.15, 0.45, z, 0.9, 0.9, 1.3);
-          caja(g, x - 0.85, 1.7, z - 0.85, x + 0.85, yb, z + 0.85, E); }
-        for (const z of [zw, zl]) { caja(g, -B - 0.85, 13, z - 0.75, B + 0.85, 14.8, z + 0.75, E); caja(g, -B - 0.85, yb - 2.4, z - 0.95, B + 0.85, yb, z + 0.95, E); }
-        for (const x of [-B, B]) { caja(g, x - 0.75, yb - 2, zw - 0.8, x + 0.75, yb - 0.3, zl + 0.8, E); palo(g, [x, 14.8, zl], [x, yb - 2, 0], 0.35, E); palo(g, [x, 14.8, zw], [x, yb - 2, 0], 0.35, E); }
-        palo(g, [-B, 14.8, zl], [B, yb - 2.4, zl], 0.3, E); palo(g, [B, 14.8, zl], [-B, yb - 2.4, zl], 0.3, E);
-        // ascensor de servicio en una pata del muelle
-        caja(g, B + 0.85, 1.7, zl - 1.1, B + 2.7, yb, zl + 1.1, mat('#c9cdd1', { roughness: 0.6, metalness: 0.3 }));
-        // vigas de la pluma: la parte fija va del muelle al pórtico; la pluma (con bisagra) sale sobre el agua
-        for (const s of [-1, 1]) caja(g, s * 2.7 - 0.7, yb, zw - 2, s * 2.7 + 0.7, yb + 3, zl + R, E);
-        for (let z = zw; z <= zl + R - 1; z += 6) caja(g, -2.7, yb + 2.5, z - 0.3, 2.7, yb + 3, z + 0.3, E);
-        const bo = new THREE.Group(); bo.position.set(0, yb, zw - 2); bo.rotation.x = alta ? 1.33 : 0; g.add(bo);
-        for (const s of [-1, 1]) { caja(bo, s * 2.7 - 0.65, 0.2, -A, s * 2.7 + 0.65, 2.8, 0, E); }
-        for (let z = -6; z > -A + 1; z -= 6) caja(bo, -2.7, 2.3, z - 0.25, 2.7, 2.8, z + 0.25, E);
-        caja(bo, -3.4, 0, -A - 0.8, 3.4, 3, -A, C); caja(bo, -0.3, 3, -A - 0.5, 0.3, 3.4, -A - 0.1, LUZ, false);
-        // pórtico en A arriba del lado del agua, con tensores hacia la pluma y hacia atrás
-        const Y = yb + 3 + H * 0.42, Z = zw + 3, ap = (s) => [s * 1.3, Y, Z];
-        for (const s of [-1, 1]) { palo(g, [s * B, yb + 2.4, zw], ap(s), 0.55, E); palo(g, [s * B, yb + 2.4, zl - 2], ap(s), 0.5, E); }
-        caja(g, -2, Y - 0.6, Z - 0.6, 2, Y + 0.6, Z + 0.6, E); caja(g, -0.3, Y + 0.6, Z - 0.3, 0.3, Y + 1, Z + 0.3, LUZ, false);
-        const rot = (y, z) => { const a = bo.rotation.x, c = Math.cos(a), s = Math.sin(a); return [yb + y * c - z * s, zw - 2 + y * s + z * c]; };
-        for (const s of [-1, 1]) { for (const f of [0.45, 0.85]) { const [py, pz] = rot(2.8, -A * f); palo(g, ap(s), [s * 2.7, py, pz], 0.16, CAB, true); } palo(g, ap(s), [s * 2.7, yb + 3, zl + R], 0.2, CAB, true); }
-        // sala de máquinas atrás, con una franja del color
-        const casa = mat(mix(p.estructura, '#ffffff', 0.35), { roughness: 0.6, metalness: 0.2 });
-        caja(g, -4.8, yb + 3, zl - 1, 4.8, yb + 8.6, zl + R, casa); caja(g, -4.85, yb + 6.6, zl - 1.05, 4.85, yb + 7.5, zl + R + 0.05, C);
-        // carro con la cabina del operador colgando y el spreader amarillo con sus cables
-        const zt = alta ? zl - 3 : zw - 2 - A * Math.min(1, Math.max(0, 1 - (+p.carro || 0))) * 0.92 - 2;
-        caja(g, -3.4, yb - 0.9, zt - 3, 3.4, yb + 0.2, zt + 3, C); caja(g, -1.5, yb - 4.4, zt - 1.7, 1.5, yb - 0.9, zt + 1.7, C); caja(g, -1.35, yb - 4, zt - 1.78, 1.35, yb - 1.5, zt - 1.7, V, false);
-        const ys = alta ? yb - 8 : Math.max(6, H * 0.42); caja(g, -6.1, ys, zt - 1.25, 6.1, ys + 0.9, zt + 1.25, AM);
-        for (const s of [-1, 1]) for (const t of [-1, 1]) palo(g, [s * 2.2, yb - 0.9, zt + t * 0.9], [s * 2.2, ys + 0.9, zt + t * 0.9], 0.05, CAB, true);
-      } else {
-        const H = Math.max(15, +p.alto || 30), A = Math.max(15, +p.alcance || 48);
-        // chasis con ruedas y cuatro patas estabilizadoras apoyadas en zapatas
-        caja(g, -9, 1, -2.3, 9, 3.2, 2.3, E); for (let i = -7.5; i <= 7.6; i += 2.5) for (const z of [-1.9, 1.9]) malla(g, CILX, N, i, 0.6, z, 1.15, 1.15, 0.7);
-        for (const sx of [-1, 1]) for (const sz of [-1, 1]) { caja(g, sx * 5.5 - 0.6, 1.5, Math.min(sz * 2.3, sz * 8.5), sx * 5.5 + 0.6, 2.4, Math.max(sz * 2.3, sz * 8.5), E); caja(g, sx * 5.5 - 0.35, 0.4, sz * 8.5 - 0.35, sx * 5.5 + 0.35, 1.6, sz * 8.5 + 0.35, E); cil(g, sx * 5.5, 0, sz * 8.5, 1.1, 0.4, N); }
-        cil(g, 0, 3.2, 0, 1.7, H - 3.2, E, CIL24);
-        // arriba de la torre: casa de máquinas que gira, contrapeso y la cabina al costado
-        caja(g, -3, H, -2.5, 3, H + 4, 9, mat(mix(p.estructura, '#ffffff', 0.3), { roughness: 0.6, metalness: 0.2 })); caja(g, -3.1, H + 2.6, -2.55, 3.1, H + 3.2, 9.05, C); caja(g, -3, H + 0.2, 9, 3, H + 3.4, 11, N);
-        caja(g, 1.7, H - 4, -1.3, 4.3, H - 1, 1.5, C); caja(g, 1.8, H - 3.7, -1.38, 4.2, H - 1.6, -1.3, V, false);
-        const el = alta ? 1.2 : 0.72, bo = new THREE.Group(); bo.position.set(0, H + 1.5, -2); bo.rotation.x = el; g.add(bo);
-        for (const s of [-1, 1]) caja(bo, s * 1.2 - 0.3, -0.9, -A, s * 1.2 + 0.3, 0.9, 0, E);
-        for (let z = -3; z > -A; z -= 3) palo(bo, [-1.2, -0.8, z], [1.2, 0.8, z - 3], 0.12, E);
-        caja(bo, -1.6, -1.1, -A - 1.5, 1.6, 1.1, -A, C);
-        const c = Math.cos(el), s = Math.sin(el), ty = H + 1.5 + A * s, tz = -2 - A * c; palo(g, [0, H - 2, -1.5], [0, H + 1.5 + A * 0.35 * s - 0.9 * c, -2 - A * 0.35 * c - 0.9 * s], 0.45, CAB, true);
-        const hy = Math.max(8, ty - 22); palo(g, [0, ty - 1, tz], [0, hy + 1, tz], 0.06, CAB, true); caja(g, -0.7, hy, tz - 0.7, 0.7, hy + 1.2, tz + 0.7, AM);
-      }
-      return g; } },
+    armar(p, ctx) { return GR.grua(p, ctx); } },
   // buque amarrado: la proa hacia +X. El casco queda con la línea de flotación en el nivel del agua (que en un puerto está «nivel» metros debajo del muelle)
   buque: { n: 'Buque', g: 'Puerto', forma: 'punto', capa: 'logistica', etiqueta: p => p.nombre, def: { tipo: 'portacontenedores', eslora: 200, manga: 32, casco: '#24405e', obra: '#f1f2ef', carga: 60, nivel: 1.5 },
     variantes: [{ n: 'Portacontenedores', o: { tipo: 'portacontenedores', eslora: 200, manga: 32, casco: '#24405e' } }, { n: 'Granelero', o: { tipo: 'granelero', eslora: 180, manga: 30, casco: '#7a2a24' } }, { n: 'Carguero con grúas', o: { tipo: 'carguero', eslora: 130, manga: 21, casco: '#2f5d3a' } },
@@ -1743,46 +1687,7 @@ export const TIPOS = {
     campos: [F.nombre, { k: 'tipo', n: 'Tipo', t: 'sel', ops: [['portacontenedores', 'Portacontenedores'], ['granelero', 'Granelero'], ['carguero', 'Carguero con grúas'], ['ferry', 'Ferry de pasajeros'], ['remolcador', 'Remolcador'], ['pesquero', 'Pesquero'], ['naval', 'Buque de la Armada (patrullero o fragata)']] },
       { k: 'eslora', n: 'Eslora (largo, m)', t: 'num', min: 12, max: 400, paso: 1 }, { k: 'manga', n: 'Manga (ancho, m)', t: 'num', min: 4, max: 60, paso: 0.5 }, { k: 'casco', n: 'Color del casco', t: 'color' }, { k: 'obra', n: 'Color de la superestructura', t: 'color' },
       { k: 'carga', n: 'Carga en cubierta (%)', t: 'num', min: 0, max: 100, paso: 5 }, { k: 'nivel', n: 'Agua por debajo del muelle (m)', t: 'num', min: 0, max: 6, paso: 0.1 }, { k: 'semilla', n: 'Variante', t: 'num', min: 0, max: 999, paso: 1 }, F.r],
-    armar(p, ctx) { const g = new THREE.Group(), os = oscuro(), t = p.tipo || 'portacontenedores', L = Math.max(12, +p.eslora || 200), M = Math.max(4, +p.manga || 32), yw = -(+p.nivel || 0), R = azar(semilla(p)), Z = azar(semilla(p) + 7);
-      const _a = new THREE.Vector3(), _u = new THREE.Vector3(0, 1, 0), vara = (a, b, r, m) => { _a.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]); const k = new THREE.Mesh(CAJA, m), l = _a.length(); k.scale.set(r * 2, l, r * 2); k.position.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2); k.quaternion.setFromUnitVectors(_u, _a.normalize()); g.add(sombra(k)); return k; };
-      const cl = (v, a, b) => Math.min(b, Math.max(a, v)), pun = { portacontenedores: cl(L * 0.05, 6, 14), granelero: cl(L * 0.04, 5, 10), carguero: cl(L * 0.045, 4, 9), ferry: cl(L * 0.06, 4, 8), remolcador: 2.6, pesquero: 3.2, naval: cl(L * 0.045, 2.8, 5.5) }[t] || 6, yd = yw + pun;
-      const Lb = t === 'naval' ? L * 0.34 : ['remolcador', 'pesquero'].includes(t) ? L * 0.4 : Math.min(L * 0.2, M * 2.2), r0 = ['remolcador', 'pesquero'].includes(t) ? M * 0.35 : M * 0.15;
-      const forma = (k = 1) => { const m = M / 2 * k, l = L / 2 * k, s = new THREE.Shape(); s.moveTo(-l, 0); s.lineTo(-l, -m + r0); s.quadraticCurveTo(-l, -m, -l + r0, -m); s.lineTo(l - Lb, -m); s.bezierCurveTo(l - Lb * 0.35, -m, l, -m * 0.24, l, 0);
-        s.bezierCurveTo(l, m * 0.24, l - Lb * 0.35, m, l - Lb, m); s.lineTo(-l + r0, m); s.quadraticCurveTo(-l, m, -l, m - r0); s.closePath(); return s; };
-      const prisma = (k, y0, y1, m) => { const geo = new THREE.ExtrudeGeometry(forma(k), { depth: y1 - y0, bevelEnabled: false, curveSegments: 12 }).rotateX(-Math.PI / 2); geo.translate(0, y0, 0); const me = new THREE.Mesh(geo, m); g.add(sombra(me)); return me; };
-      const cas = p.casco, ob = p.obra, MO = mat(ob, { roughness: 0.6 }), MV = mat('#3b4954', { roughness: 0.1, metalness: 0.5, emissive: os ? '#e0a650' : '#000000', emissiveIntensity: os ? 0.7 : 0 });
-      prisma(1, yw - 3, yd, mat(cas, { roughness: 0.55, metalness: 0.15 })); prisma(1.004, yw - 3, yw + 0.7, mat('#8f2a23', { roughness: 0.7 }));
-      if (t === 'remolcador') prisma(1.06, yw + 0.3, yw + 1.3, mat('#1b1d1f', { roughness: 0.9 }));
-      { const geo = new THREE.ShapeGeometry(forma(0.985), 12).rotateX(-Math.PI / 2); geo.translate(0, yd + 0.02, 0); const d = new THREE.Mesh(geo, mat(t === 'ferry' ? '#d9dcdc' : '#6b6e66', { roughness: 0.85 })); d.receiveShadow = true; g.add(d); }
-      // buque de la Armada: gris, superestructura en bloque con el puente, mástil con radar, chimenea, cañón a proa y, en los grandes, cubierta de vuelo a popa
-      if (t === 'naval') { const gk = mat('#5d656c', { roughness: 0.6, metalness: 0.3 }), xb0 = -L * 0.16, xb1 = L * 0.12, wb = M * 0.78, hb = Math.min(4.2, 1.6 + L * 0.03);
-        caja(g, xb0, yd, -wb / 2, xb1, yd + hb, wb / 2, MO); caja(g, xb0 + L * 0.04, yd + hb, -wb * 0.42, xb1 - 0.4, yd + hb + 2.6, wb * 0.42, MO); caja(g, xb1 - 2.6, yd + hb + 1.2, -wb * 0.43, xb1 - 0.35, yd + hb + 2.0, wb * 0.43, MV, false);
-        const xm = xb0 + L * 0.12, ym = yd + hb + 2.6; vara([xm, ym, 0], [xm, ym + Math.min(12, 3 + L * 0.1), 0], 0.22, gk); caja(g, xm - 1.4, ym + Math.min(9, 2 + L * 0.075), -0.2, xm + 1.4, ym + Math.min(9.4, 2.4 + L * 0.075), 0.2, gk);
-        caja(g, xb0 - Math.max(2, L * 0.05), yd, -wb * 0.3, xb0, yd + hb + 1.2, wb * 0.3, MO); caja(g, xb0 + 0.6, yd + hb + 2.6, -wb * 0.15, xb0 + 3.4, yd + hb + 4.2, wb * 0.15, gk);
-        const xc = L * 0.27; malla(g, CIL, MO, xc, yd + 0.6, 0, Math.min(3.2, M * 0.3), 1.2, Math.min(3.2, M * 0.3)); vara([xc, yd + 0.9, 0], [xc + Math.min(6, L * 0.06), yd + 1.3, 0], 0.12, gk);
-        if (L > 80) caja(g, -L * 0.47, yd + 0.02, -M * 0.36, xb0 - Math.max(2, L * 0.05) - 1, yd + 0.05, M * 0.36, mat('#4c5257', { roughness: 0.9 }), false);
-        return g; }
-      // superestructura con una franja de ventanas por cubierta, puente con alerones y chimenea
-      const casilla = (x0, x1, w, n, hp = 2.8) => { let y = yd; for (let i = 0; i < n; i++) { const ww = i === n - 1 ? w + (t === 'ferry' ? 0 : M * 0.08) : w; caja(g, x0, y, -ww / 2, x1, y + hp, ww / 2, MO); caja(g, x0 - 0.04, y + hp * 0.5, -ww / 2 - 0.04, x1 + 0.04, y + hp * 0.7, ww / 2 + 0.04, MV, false); y += hp; } return y; };
-      const chimenea = (x, y, h, w) => { caja(g, x - 2.2, y, -w / 2, x + 2.2, y + h, w / 2, mat(mix(p.casco, '#ffffff', 0.15), { roughness: 0.6 })); caja(g, x - 2.25, y + h - 0.9, -w / 2 - 0.05, x + 2.25, y + h, w / 2 + 0.05, mat('#1b1d1f')); };
-      if (['portacontenedores', 'granelero', 'carguero'].includes(t)) {
-        const lc = Math.max(8, L * 0.075), x0 = -L / 2 + L * 0.035, n = Math.round(cl(L / 32, 3, 7)), top = casilla(x0, x0 + lc, M * 0.8, n); chimenea(x0 + lc * 0.25, top, 5, 3.4);
-        caja(g, x0 + lc - 0.5, top, -0.25, x0 + lc, top + 4, 0.25, MO); const xa = x0 + lc + 3, xb = L / 2 - Lb * 0.55;
-        if (t === 'portacontenedores') { const its = [], nb = Math.floor((xb - xa) / 13), nr = Math.floor(M * 0.9 / 2.5), tmax = Math.max(0, Math.round(1 + (+(p.carga ?? 60)) / 100 * 6)), occ = (+(p.carga ?? 60)) / 100;
-          for (let b = 0; b < nb; b++) { const x = xa + b * 13 + 6.5; caja(g, x - 6.3, yd, -M * 0.45, x + 6.3, yd + 1.2, M * 0.45, mat('#7b8286', { roughness: 0.7 })); if (!tmax) continue;
-            const hb = Math.round(tmax * (0.55 + R() * 0.45)); for (let r = 0; r < nr; r++) { if (R() > Math.min(1, occ * 1.25)) continue; const z = -(nr - 1) * 1.25 + r * 2.5, h = Math.max(1, Math.min(tmax, hb - (R() < 0.3 ? 1 : 0)));
-              for (let k = 0; k < h; k++) { _c.set(navieraAlAzar(R)).offsetHSL(0, -R() * 0.05, (R() - 0.5) * 0.07); its.push(['cont-40', { b: '#' + _c.getHexString(), azar: Z() }, new THREE.Matrix4().setPosition(x, yd + 1.2 + k * H_CONT, z)]); } } }
-          const gc = new THREE.Group(); g.add(gc); if (its.length) AF.armar(gc, its, [1, 1, 1], ctx); }
-        else { const nh = Math.max(3, Math.round((xb - xa) / (t === 'granelero' ? 24 : 20))), st = (xb - xa) / nh, tapa = mat(t === 'granelero' ? '#a3472f' : '#5a6b5e', { roughness: 0.6, metalness: 0.2 }), CR = mat('#d9b41f', { roughness: 0.5, metalness: 0.3 });
-          for (let i = 0; i < nh; i++) { const x = xa + (i + 0.5) * st; caja(g, x - st * 0.32, yd, -M * 0.3, x + st * 0.32, yd + 1.6, M * 0.3, tapa);
-            if (i < nh - 1 && (t === 'carguero' || i % 2 === 0)) { const xc = xa + (i + 1) * st; cil(g, xc, yd, 0, 0.9, 10, CR); caja(g, xc - 1.3, yd + 10, -1.3, xc + 1.3, yd + 12, 1.3, CR);
-              vara([xc, yd + 11, 0], [xc + st * 0.5, yd + 17, (i % 2 ? 1 : -1) * 2], 0.35, CR); } } } }
-      else if (t === 'ferry') { const x0 = -L / 2 + L * 0.06, x1 = L / 2 - Lb * 0.9; let y = yd; for (let i = 0; i < 3; i++) { const a = x0 + i * L * 0.04, b = x1 - i * L * 0.05, w = M * (0.96 - i * 0.1); caja(g, a, y, -w / 2, b, y + 3, w / 2, MO); caja(g, a - 0.04, y + 1.1, -w / 2 - 0.04, b + 0.04, y + 2.4, w / 2 + 0.04, MV, false); y += 3; }
-        chimenea(x0 + L * 0.12, y, 4.5, 3); chimenea(x0 + L * 0.12, y, 4.5, -3); }
-      else { const x0 = t === 'remolcador' ? -L * 0.05 : L * 0.05, lc = L * (t === 'remolcador' ? 0.3 : 0.22), top = casilla(x0, x0 + lc, M * 0.6, 2, 2.5); caja(g, x0 + lc * 0.4, top, -0.15, x0 + lc * 0.5, top + 5, 0.15, mat('#d8d8d4'));
-        if (t === 'pesquero') { const ga = mat('#c0392b', { roughness: 0.6, metalness: 0.3 }); for (const s of [-1, 1]) caja(g, -L / 2 + 2, yd, s * M * 0.38 - 0.2, -L / 2 + 2.4, yd + 7, s * M * 0.38 + 0.2, ga); caja(g, -L / 2 + 1.9, yd + 6.6, -M * 0.4, -L / 2 + 2.5, yd + 7.2, M * 0.4, ga); }
-        else chimenea(x0 - 2.5, yd, 4.5, 2.2); }
-      return g; } },
+    armar(p, ctx) { return BQ.buque(p, azar(semilla(p)), azar(semilla(p) + 7), ctx); } },
   // borde de un muelle o de la costa, trazado por la orilla. El agua queda del lado elegido. Muelle: pared vertical de hormigón con viga de coronamiento,
   // defensas negras y bitas (y rieles de grúa si se pone la trocha). Escollera: piedras en talud hacia el agua. Espigón: escollera suelta con agua de los dos lados.
   muelle: { n: 'Borde de muelle o costa', g: 'Puerto', forma: 'linea', capa: 'base', etiqueta: p => p.nombre, def: { tipo: 'muelle', agua: 'izq', nivel: 1.5, bitas: 24, defensas: 14, rieles: 0, ancho: 8 },
