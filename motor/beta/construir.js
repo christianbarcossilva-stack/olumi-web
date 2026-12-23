@@ -17,8 +17,8 @@ import { FORMAS_TECHO, INCLINADO } from './techos.js?v=9';
 import { biblioteca } from './biblioteca.js?v=25';
 import { tocan, firmaVecinas, grosorDe, tipoDe, encimadas } from './paredes.js?v=3';
 import { medidasAsc } from './ascensor.js?v=5';
-import './iconos-obra.js?v=3';
-import { aLaVista } from './ayudas.js?v=2';
+import './iconos-obra.js?v=4';
+import { aLaVista } from './ayudas.js?v=3';
 
 export function construir(M) {
   const { motor, TIPOS, objs } = M, esMuro = p => !!p && (p.t === 'pared' || p.t === 'recinto');

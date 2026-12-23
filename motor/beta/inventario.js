@@ -9,7 +9,7 @@ import { RoomEnvironment } from 'three/addons/RoomEnvironment.js';
 import { TIPOS, ABERTURAS, armarPieza } from './piezas.js?v=161';
 import { material, acabado, acabadoActual, zonasDe, nuevoDe, claveHoy, listo as texturasListas } from './muebles3d.js?v=11';
 import { nomColor } from './muestras.js?v=3';
-import { aLaVista } from './ayudas.js?v=2';
+import { aLaVista } from './ayudas.js?v=3';
 import { LUZ } from './sombreado.js?v=4';
 
 const CLAVE = { usados: 'motor.usados', ult: 'motor.recientes', cat: 'motor.inventario' }, lee = (k, v) => { try { return JSON.parse(localStorage.getItem(k)) || v; } catch (e) { return v; } }, pone = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
