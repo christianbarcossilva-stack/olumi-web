@@ -19,7 +19,7 @@
 <link rel="icon" href="/ondi/scanner/icono.svg">
 <script>try{if(/^(en|pt)$/.test(new URLSearchParams(location.search).get('idioma')||localStorage.getItem('web.idioma'))){document.documentElement.classList.add('trad0');addEventListener('DOMContentLoaded',function(){var h=document.querySelector('main h1'),k=setInterval(function(){if((h&&h.firstChild&&h.firstChild.__i18n)||performance.now()>2300){clearInterval(k);document.documentElement.classList.remove('trad0')}},30)})}}catch(e){}</script>
 <style>.trad0 main{visibility:hidden}   /* (19/12) en inglés o portugués la página espera a su traducción (unas décimas): así no salta */</style>
-<script src="/idiomas.js?v=4" data-app="web" data-dic="/i18n/web/" data-v="24" data-langs="es,en,pt"></script>
+<script src="/idiomas.js?v=4" data-app="web" data-dic="/i18n/web/" data-v="25" data-langs="es,en,pt"></script>
 <link rel="preload" href="/letras/oxanium-700.woff2?v=1" as="font" type="font/woff2" crossorigin><link rel="preload" href="/letras/barlow-400.woff2?v=1" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(/letras/barlow-400.woff2?v=1) format("woff2")}
@@ -284,7 +284,7 @@ footer a{color:var(--ti2)}
   </div></section>
 
   <section class="sec"><div class="ancho">
-    <h2>Para el que vuelve al mismo cliente</h2>
+    <h2>Cuando volvés al mismo cliente</h2>
     <div class="mas">
       <article><h3>Te dice qué cambió</h3><p>Guardá cada cliente con su red y tus notas por equipo. La próxima vez te marca los equipos nuevos, los que ya no responden y los que cambiaron de IP.</p></article>
       <article><h3>Un informe para el cliente</h3><p>Con tu logo y tus datos: el resumen, lo que hay que revisar y la lista de equipos, en un PDF listo para mandar.</p></article>
@@ -495,6 +495,6 @@ footer a{color:var(--ti2)}
   const ua = navigator.userAgent; elegir(/Mac/.test(ua) && !/iPhone|iPad/.test(ua) ? tabs[1] : /Linux/.test(ua) && !/Android/.test(ua) ? tabs[2] : tabs[0]);
 })();
 </script>
-<script src="/descargas.js?v=11" defer></script>
+<script src="/descargas.js?v=12" defer></script>
 </body>
 </html>

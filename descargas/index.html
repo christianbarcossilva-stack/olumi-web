@@ -20,7 +20,7 @@
 <link rel="stylesheet" href="/familia.css?v=7">
 <script>try{if(/^(en|pt)$/.test(new URLSearchParams(location.search).get('idioma')||localStorage.getItem('web.idioma'))){document.documentElement.classList.add('trad0');addEventListener('DOMContentLoaded',function(){var h=document.querySelector('main h1'),k=setInterval(function(){if((h&&h.firstChild&&h.firstChild.__i18n)||performance.now()>2300){clearInterval(k);document.documentElement.classList.remove('trad0')}},30)})}}catch(e){}</script>
 <style>.trad0 main{visibility:hidden}   /* (19/12) en inglés o portugués la página espera a su traducción (unas décimas): así no salta */</style>
-<script src="/idiomas.js?v=4" data-app="web" data-dic="/i18n/web/" data-v="24" data-langs="es,en,pt"></script>
+<script src="/idiomas.js?v=4" data-app="web" data-dic="/i18n/web/" data-v="25" data-langs="es,en,pt"></script>
 <style>
 /* el símbolo de Unity Tech (el icosaedro): sus grises salen de --ut-a y --ut-b, que cambian con el tema */
 .mark .ut-i{width:20px;height:20px;flex:none}.eyebrow .ut-i{width:18px;height:18px;flex:none}.ut-p{text-transform:uppercase;letter-spacing:.05em}.ut-p b{font-weight:inherit;color:#B8571A}
@@ -102,7 +102,7 @@ main>section{padding-block:clamp(40px,6vw,84px)}
 <main>
 <section class="dtop"><canvas class="fibra" id="fibra" aria-hidden="true"></canvas><div class="wrap">
   <p class="eyebrow"><svg class="ut-i" aria-hidden="true"><use href="#ut"/></svg>Unity Tech · Descargas</p>
-  <h1>Todo para bajar,<span>en un lugar.</span></h1>
+  <h1>Todas las descargas,<span>en un solo lugar.</span></h1>
   <p class="sub">Cada programa con su botón para tu sistema.</p>
   <p class="tuyo" id="tuyo" hidden></p>
   <div class="chips indice" aria-label="Programas">
@@ -201,7 +201,7 @@ main>section{padding-block:clamp(40px,6vw,84px)}
 
 <footer class="ffoot"><div class="wrap">
   <div class="fcols">
-    <div><a class="mark" href="/" data-noi18n><svg class="ut-i" aria-hidden="true"><use href="#ut"/></svg><span class="ut-p">Unity <b>Tech</b></span></a><p>Unity Tech hace el software que ordena las instalaciones.</p></div>
+    <div><a class="mark" href="/" data-noi18n><svg class="ut-i" aria-hidden="true"><use href="#ut"/></svg><span class="ut-p">Unity <b>Tech</b></span></a><p>Software para empresas de instalaciones y servicio técnico.</p></div>
     <div><b>Apps</b><a href="/olumi/">Olumi</a><a href="/ondi/">Ondi</a><a href="/kliva/">Kliva</a></div>
     <div><b>Entrar</b><a href="/olumi/app/">Olumi</a><a href="/ondi/app/">Ondi</a><a href="/kliva/beta/">Kliva (beta)</a></div>
     <div><b>Contacto</b><a href="mailto:hola@unitytech.uy">hola@unitytech.uy</a><a href="https://www.instagram.com/unitytech.uy/" target="_blank" rel="noopener">Instagram</a></div>
@@ -209,7 +209,7 @@ main>section{padding-block:clamp(40px,6vw,84px)}
   <div class="fbase"><span>© 2026 Unity Tech · Montevideo, Uruguay</span><span class="sp"></span><span data-idiomas></span><a href="/olumi/privacidad.html">Privacidad</a><a href="/olumi/terminos.html">Términos</a></div>
 </div></footer>
 <script src="/familia.js?v=3" defer></script>
-<script src="/descargas.js?v=11" defer></script>
+<script src="/descargas.js?v=12" defer></script>
 <script>/* la línea «tu compu» y la tabla con todos los archivos, armadas con la misma lista que los botones */
 addEventListener('DOMContentLoaded', function () {
   var D = window.utDescargas; if (!D) return;

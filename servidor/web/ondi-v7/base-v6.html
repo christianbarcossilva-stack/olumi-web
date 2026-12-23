@@ -191,7 +191,7 @@ p{margin:0}.lede{font-size:clamp(18px,1.6vw,21px);color:var(--ti2);max-width:46c
 .rackvivo{position:relative;background:var(--pap);box-shadow:0 0 0 1px var(--li),var(--sombra);border-radius:6px;overflow:hidden;
   --ink:var(--ti);--muted:var(--ti2);--glass-strong:var(--pap);--line:var(--li);--line-strong:var(--li2);--accent:var(--az);--accent-ink:var(--az);--accent-soft:color-mix(in srgb,var(--az) 14%,transparent);--ok:var(--ve);--warn:#C99A00;--crit:var(--ro);--f-ui:var(--ft);--f-mono:var(--fm)}
 .rackvivo .red-x{display:none}
-.rackvivo .red{max-height:none}
+.rackvivo .red{max-height:none;position:relative;inset:auto;height:auto;pointer-events:auto}   /* la clase «red» también es la capa del cableado de la historia (v7.css): sin esto el rack quedaba sin alto (23/12) */
 .rackvivo .red-on{width:100%!important}
 .rackvivo .red-body{min-height:520px}
 .rackvivo:empty{min-height:830px}   /* (16/12) red.js llega cuando el rack se acerca: mientras, su lugar queda guardado y la página no salta */
@@ -344,7 +344,7 @@ footer .uno{flex:1 1 280px;max-width:380px}
       <div class="grande"><b>1</b><span>alerta, por la causa real</span></div></div></div></div></article>
 
     <article class="ch" data-t=".64" data-ev="van"><div class="ancho"><div class="txt">
-      <h2>El ticket sale solo. Y lo ves llegar.</h2>
+      <h2>De la alerta al ticket, con un toque.</h2>
       <p class="lede">La alerta se vuelve ticket en Olumi con un toque, y el furgón de tu empresa aparece en la maqueta entrando al parque. Tu cliente ve lo mismo.</p>
     </div>
     <div class="dev"><div class="panel tk"><span class="etq" style="--c:#0B5FFF">T-0143</span><h4>AP-13, andén 3</h4><p>Parque Logístico Norte, galpón N1</p>
@@ -352,7 +352,7 @@ footer .uno{flex:1 1 280px;max-width:380px}
       <div class="grande"><b>22<small>min</small></b><span>del aviso al lugar</span></div></div></div></div></article>
 
     <article class="ch" data-t=".78" data-ev="ok"><div class="ancho"><div class="txt">
-      <h2>Entrás caminando. Ves lo que ve cada cámara.</h2>
+      <h2>Recorrés el lugar en 3D y ves lo que ve cada cámara.</h2>
       <p class="lede">Tu cliente recorre su predio, mira cualquier cámara desde su lugar y pide un cambio apuntando al equipo. Sin planos impresos ni capturas por WhatsApp.</p>
     </div>
     <div class="dev"><div class="feed"><div class="vid"><svg viewBox="0 0 420 262" preserveAspectRatio="none" aria-hidden="true">
@@ -368,21 +368,21 @@ footer .uno{flex:1 1 280px;max-width:380px}
       <div class="cifras">
         <div style="--c:#18A957"><b>142<small>de 145</small></b><p>equipos en línea en 6 clientes de ejemplo</p></div>
         <div style="--c:#F7C600"><b>5<small>min</small></b><p>como mucho, del corte al aviso, de día y de noche</p></div>
-        <div style="--c:#0B5FFF"><b>1<small>alerta</small></b><p>por causa, con lo que cuelga marcado</p></div>
+        <div style="--c:#0B5FFF"><b>1<small>alerta</small></b><p>por cada causa, con todos los equipos afectados</p></div>
       </div>
     </div></div></article>
   </div>
 </section>
 
 <section class="bloque" id="conexiones"><div class="ancho">
-  <div class="cab"><h2>Tocá una boca. Te dice qué hay en la punta.</h2>
+  <div class="cab"><h2>Tocá una boca del switch y te dice qué hay conectado.</h2>
     <p class="lede">Cada rack documentado como es: switch, patchera, cable con su etiqueta y la fibra hilo por hilo hasta el rack principal. Ondi revisa lo que falta o no cierra, dibuja el mapa de la red y te da las etiquetas y el QR de la puerta. Esto no es una imagen: probalo.</p></div>
   <div class="rackvivo" id="rackvivo"></div>
   <div class="pista"><span>Ejemplo inventado. Probá tocar la boca 3 de la patchera, o el SFP 1 del switch.</span><button class="btn sec chico" id="editar" type="button">Probar a editarlo</button></div>
 </div></section>
 
 <section class="bloque" id="marcas"><div class="ancho">
-  <div class="cab"><h2>Dos caminos por marca. Uno no instala nada.</h2>
+  <div class="cab"><h2>Dos formas de conectar cada marca. Una no instala nada.</h2>
     <p class="lede">No en todos lados te dejan poner un equipo en la red del cliente. Por eso cada marca tiene una forma de leerse desde afuera.</p></div>
   <table class="marcas">
     <thead><tr><th>Marca</th><th>Sin instalar nada en el cliente</th><th>Con el agente Ondi en su red</th></tr></thead>
@@ -423,15 +423,15 @@ footer .uno{flex:1 1 280px;max-width:380px}
 </div></section>
 
 <section class="bloque nuevo" id="nuevo"><div class="ancho">
-  <div class="cab"><h2>Las herramientas, adentro de Ondi.</h2>
-    <p class="lede">Guardás en la cuenta, y lo que encontrás pasa al cliente.</p></div>
+  <div class="cab"><h2>Tres herramientas para la obra, adentro de Ondi.</h2>
+    <p class="lede">Los proyectos quedan en tu cuenta, y los equipos que encontrás se suman al cliente.</p></div>
   <div class="nv nv3" data-a>
     <article><img class="tn" src="/ondi/img/herr-escaneo.webp" width="960" height="600" loading="lazy" decoding="async" alt="Ondi Escaneo: la lista de equipos de una red de ejemplo con IP, fabricante y servicios, y la ficha de una cámara sin activar"><img class="td" src="/ondi/img/herr-escaneo-claro.webp" width="960" height="600" loading="lazy" decoding="async" alt="Ondi Escaneo: la lista de equipos de una red de ejemplo con IP, fabricante y servicios, y la ficha de una cámara sin activar">
       <div><p class="etqs"><span class="etq" style="--c:#0B5FFF">Escaneo de red</span></p><h3>Todo lo que hay en la red</h3><p>Encuentra cámaras, grabadores, switches, access points y compus, con su fabricante y lo que tienen abierto, y te avisa de la cámara sin activar. Los equipos que encontrás se suman al cliente. También se baja gratis como <a href="/ondi/scanner/">Ondi Scanner</a>.</p></div></article>
     <article><img class="tn" src="/ondi/img/herr-camaras.webp" width="960" height="600" loading="lazy" decoding="async" alt="Ondi Cámaras: el plano de un depósito de ejemplo con la cobertura de cada cámara por colores y la vista de la cámara del portón"><img class="td" src="/ondi/img/herr-camaras-claro.webp" width="960" height="600" loading="lazy" decoding="async" alt="Ondi Cámaras: el plano de un depósito de ejemplo con la cobertura de cada cámara por colores y la vista de la cámara del portón">
       <div><p class="etqs"><span class="etq" style="--c:#FF7A1A">Cámaras</span></p><h3>El diseño de CCTV, antes de instalar</h3><p>Ponés cada cámara en el plano y ves hasta dónde identifica, reconoce u observa, con la vista de la cámara de día y de noche. Sale el informe en PDF para el cliente.</p></div></article>
     <article><img class="tn" src="/ondi/img/herr-wifi.webp" width="960" height="600" loading="lazy" decoding="async" alt="Ondi Wifi: el plano de una oficina de ejemplo con la señal pintada en colores desde cada access point"><img class="td" src="/ondi/img/herr-wifi-claro.webp" width="960" height="600" loading="lazy" decoding="async" alt="Ondi Wifi: el plano de una oficina de ejemplo con la señal pintada en colores desde cada access point">
-      <div><p class="etqs"><span class="etq" style="--c:#19C6C1">Wifi</span></p><h3>El wifi, predicho y medido</h3><p>Ubicás los access points y la señal se pinta sobre el plano, sala por sala; después la medís en el lugar y ves la diferencia. También con su informe en PDF.</p></div></article>
+      <div><p class="etqs"><span class="etq" style="--c:#19C6C1">Wifi</span></p><h3>El wifi, antes y después de instalar</h3><p>Ubicás los access points y la señal se pinta sobre el plano, sala por sala; después la medís en el lugar y ves la diferencia. También con su informe en PDF.</p></div></article>
   </div>
 </div></section>
 
@@ -464,7 +464,7 @@ footer .uno{flex:1 1 280px;max-width:380px}
 
 <section class="bloque"><div class="ancho"><div class="cab"><h2>Preguntas.</h2><span></span></div>
   <div class="faq">
-    <details><summary>¿Tengo que instalar algo en cada cliente?</summary><p>No necesariamente. Cada marca tiene un camino que no instala nada: la nube del fabricante, un latido que manda el propio equipo o un chequeo desde afuera. Si el cliente lo permite, el agente Ondi en su red da más detalle. Hoy funcionan las nubes de UniFi y Meraki; el resto está en preparación.</p></details>
+    <details><summary>¿Tengo que instalar algo en cada cliente?</summary><p>No necesariamente. Cada marca tiene una forma de conectarse sin instalar nada: la nube del fabricante, un aviso que manda el propio equipo o un chequeo desde afuera. Si el cliente lo permite, el agente Ondi en su red da más detalle. Hoy funcionan las nubes de UniFi y Meraki; el resto está en preparación.</p></details>
     <details><summary>¿Quién arma la maqueta?</summary><p>La armás con el editor de Ondi, como un juego de construcción: galpones, andenes, racks, cámaras y fibras. O te la armamos nosotros a partir del plano.</p></details>
     <details><summary>¿Mi cliente ve todo?</summary><p>Ve solo lo suyo y lo que le permitas: solo ver, ver y pedir cambios, o editar su maqueta. Cada persona entra con su cuenta.</p></details>
     <details><summary>¿Cómo me llegan los avisos?</summary><p>En la pantalla de la oficina y por WhatsApp al técnico de guardia. Si nadie responde en 10 minutos, avisa al siguiente. Cada caída se registra una vez.</p></details>
@@ -480,7 +480,7 @@ footer .uno{flex:1 1 280px;max-width:380px}
 </main>
 
 <footer><div class="ancho">
-  <div class="uno"><b>Unity Tech</b>Unity Tech hace el software que ordena las instalaciones.</div>
+  <div class="uno"><b>Unity Tech</b>Software para empresas de instalaciones y servicio técnico.</div>
   <div><b>Ondi</b><a href="/ondi/app/">Entrar</a><a href="#planes">Planes</a><a href="#descargas">Descargas</a><a href="/ondi/soporte/">Soporte</a></div>
   <div><b>Apps</b><a href="/olumi/">Olumi</a><a href="./">Ondi</a></div>
   <div><b>Contacto</b><a href="mailto:hola@unitytech.uy">hola@unitytech.uy</a><a href="https://www.instagram.com/unitytech.uy/" target="_blank" rel="noopener">Instagram</a></div>
@@ -567,8 +567,8 @@ ajustar(); upd(); if (document.fonts && document.fonts.ready) document.fonts.rea
 
 /* marcas: dos caminos, con su estado real */
 var M = [['UniFi', 'Nube de UniFi, con una clave de solo lectura', 1, 'Consola local y SNMP'], ['Meraki', 'Nube de Meraki, con una clave de solo lectura', 1, 'Avisos de Meraki en el momento'], ['Sonoff', 'Nube de eWeLink: puertas, temperatura, agua, humo', 0, 'Modo LAN o central iHost'],
-  ['TP-Link Omada', 'Nube de Omada', 0, 'Controlador local y SNMP'], ['MikroTik', 'Latido desde el propio equipo, sin abrir puertos', 0, 'API de RouterOS 7'], ['Cisco', 'Túnel desde el firewall del cliente', 0, 'SNMP v2c o v3'],
-  ['Hikvision', 'El grabador manda sus eventos a Ondi', 0, 'ISAPI: canales, discos y grabación'], ['Dahua e Intelbras', 'Chequeo desde afuera', 0, 'API y ONVIF'], ['Cualquier otra', 'Latido o chequeo desde afuera', 0, 'Según el equipo']];
+  ['TP-Link Omada', 'Nube de Omada', 0, 'Controlador local y SNMP'], ['MikroTik', 'El equipo avisa cada tanto que está vivo, sin abrir puertos', 0, 'API de RouterOS 7'], ['Cisco', 'Túnel desde el firewall del cliente', 0, 'SNMP v2c o v3'],
+  ['Hikvision', 'El grabador manda sus eventos a Ondi', 0, 'ISAPI: canales, discos y grabación'], ['Dahua e Intelbras', 'Chequeo desde afuera', 0, 'API y ONVIF'], ['Cualquier otra', 'Aviso del propio equipo o chequeo desde afuera', 0, 'Según el equipo']];
 var est = function (ok) { return '<span class="est' + (ok ? ' ok' : '') + '"><i></i>' + (ok ? 'funcionando' : 'en preparación') + '</span>'; };
 $('tmarcas').innerHTML = M.map(function (m) { return '<tr><td>' + m[0] + '</td><td>' + m[1] + '<br>' + est(m[2]) + '</td><td>' + m[3] + '<br>' + est(0) + '</td></tr>'; }).join('');
 
@@ -610,6 +610,6 @@ function tapa() { import('./rack3d.js?v=1').then(function (R) { return R.montar(
 if (document.readyState === 'complete') setTimeout(tapa, 50); else addEventListener('load', function () { setTimeout(tapa, 50); }, { once: true });
 })();
 </script>
-<script src="/descargas.js?v=11" defer></script>
+<script src="/descargas.js?v=12" defer></script>
 </body>
 </html>

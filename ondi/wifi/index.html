@@ -11,7 +11,7 @@
 <link rel="icon" href="/ondi/herr/wifi/icono.svg">
 <script>try{if(/^(en|pt)$/.test(new URLSearchParams(location.search).get('idioma')||localStorage.getItem('web.idioma'))){document.documentElement.classList.add('trad0');addEventListener('DOMContentLoaded',function(){var h=document.querySelector('main h1'),k=setInterval(function(){if((h&&h.firstChild&&h.firstChild.__i18n)||performance.now()>2300){clearInterval(k);document.documentElement.classList.remove('trad0')}},30)})}}catch(e){}</script>
 <style>.trad0 main{visibility:hidden}   /* (19/12) en inglés o portugués la página espera a su traducción (unas décimas): así no salta */</style>
-<script src="/idiomas.js?v=4" data-app="web" data-dic="/i18n/web/" data-v="24" data-langs="es,en,pt"></script>
+<script src="/idiomas.js?v=4" data-app="web" data-dic="/i18n/web/" data-v="25" data-langs="es,en,pt"></script>
 <link rel="preload" href="/letras/oxanium-700.woff2?v=1" as="font" type="font/woff2" crossorigin><link rel="preload" href="/letras/barlow-400.woff2?v=1" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(/letras/barlow-400.woff2?v=1) format("woff2")}
@@ -95,9 +95,9 @@ footer a{color:var(--ti2)}
   </section></div>
 
   <section class="ancho feat" id="que">
-    <div><span class="eti">imagen · PDF · escala · pisos</span><h3>Sobre el plano de verdad</h3><p>Subí el plano en imagen o PDF y marcá la escala con una medida que conozcas. Varios pisos, con lo que pierde la señal al atravesar la losa.</p></div>
-    <div><span class="eti">14 materiales · ITU-R P.2040</span><h3>Paredes de lo que son</h3><p>Ladrillo, hormigón, yeso, vidrio, metal y más, cada uno con lo que atenúa en 2,4, 5 y 6 GHz. Puertas y ventanas aparte. Y de dónde sale cada número.</p></div>
-    <div><span class="eti">15 modelos · 8 marcas</span><h3>Access points de verdad</h3><p>UniFi, Omada, Instant On, Aruba, Ruckus, Meraki, Cisco y Grandstream, con la potencia y las bandas de su hoja de datos. Los ubica solo y arma el plan de canales.</p></div>
+    <div><span class="eti">imagen · PDF · escala · pisos</span><h3>Sobre el plano del lugar</h3><p>Subí el plano en imagen o PDF y marcá la escala con una medida que conozcas. Varios pisos, con lo que pierde la señal al atravesar la losa.</p></div>
+    <div><span class="eti">14 materiales · ITU-R P.2040</span><h3>Cada pared, con su material</h3><p>Ladrillo, hormigón, yeso, vidrio, metal y más, cada uno con lo que frena la señal en 2,4, 5 y 6 GHz. Las puertas y ventanas van aparte, y cada valor dice de dónde sale.</p></div>
+    <div><span class="eti">15 modelos · 8 marcas</span><h3>Con los access points que vas a poner</h3><p>UniFi, Omada, Instant On, Aruba, Ruckus, Meraki, Cisco y Grandstream, con la potencia y las bandas de su hoja de datos. Los ubica solo y arma el plan de canales.</p></div>
     <div><span class="eti">voz −67 · datos −72 dBm</span><h3>Lo que pide cada lugar</h3><p>Marcá zonas con lo que necesitan (voz y video, escáneres de depósito, datos o lo básico) y mirá qué parte de cada una cumple.</p></div>
     <div><span class="eti">caminar · cada AP · cada banda</span><h3>Medí caminando</h3><p>Con la laptop, caminá tocando el plano cada vez que doblás: mide cada access point en cada banda y pone cada lectura en su lugar.</p></div>
     <div><span class="eti">predicho · medido · diferencia</span><h3>Lo predicho contra lo medido</h3><p>Señal, segunda señal, SNR, interferencia, qué AP atiende, velocidad y si cumple, para los dos. «Calibrar» ajusta lo predicho con lo medido y dice cuánto erraba antes y después.</p></div>
@@ -106,7 +106,7 @@ footer a{color:var(--ti2)}
   </section>
 
   <section class="ancho sec2" id="medir">
-    <h2>Lo que dijiste que iba a pasar, contra lo que pasó</h2>
+    <h2>Compará lo que calculaste con lo que mediste</h2>
     <p>Primero se predice con las paredes y los access points. Después se camina el lugar con la laptop. La diferencia muestra dónde llega menos de lo previsto, y «Calibrar» corrige lo predicho para lo que falta medir.</p>
     <div class="fotos">
       <figure><img src="/ondi/wifi/img/predicho.jpg" width="1004" height="570" loading="lazy" alt="La señal predicha de una oficina con tres access points"><figcaption>Predicho · con las paredes y los APs</figcaption></figure>
@@ -214,6 +214,6 @@ footer a{color:var(--ti2)}
   }
 })();
 </script>
-<script src="/descargas.js?v=11" defer></script>
+<script src="/descargas.js?v=12" defer></script>
 </body>
 </html>
