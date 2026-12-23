@@ -5,7 +5,7 @@ import { THREE } from './nucleo.js?v=61';
 import { mergeGeometries } from 'three/addons/BufferGeometryUtils.js';
 import * as PO from './postes.js?v=25';
 import * as NV from './naves.js?v=28';
-import { agua, laguna } from './agua.js?v=8';
+import { agua, laguna, orillaNatural } from './agua.js?v=8';
 import * as DE from './deposito.js?v=23';
 import * as PU from './puerto.js?v=20';
 import { matTex } from './texturas.js?v=35';
@@ -27,9 +27,10 @@ import * as M3 from './muebles3d.js?v=38';
 import * as AF from './afuera.js?v=41';
 import * as CE from './cerco.js?v=24';
 import * as RED from './red3d.js?v=20';
-import { suelo3d, ribete, chacra } from './suelos.js?v=35';
+import { suelo3d, ribete, chacra, parecido, tinteDe } from './suelos.js?v=35';
 import { manchaCampo, pintaCampo } from './vision.js?v=39';
 import { LETRAS } from './letras.js?v=36';
+import * as UR from './urbano.js?v=1';
 
 // ---------- materiales y formas compartidas ----------
 const MATS = new Map();
@@ -59,7 +60,7 @@ function texAdoquin() { if (TEX_ADOQ) return TEX_ADOQ; const N = 512, c = docume
     x.lineTo(x0 + 1 + w, y0 + 1); x.lineTo(x0 + 1 + w, y0 + 1 + h); x.lineTo(x0 + 1 + w - o, y0 + 1 + h); x.quadraticCurveTo(x0 + 1 + w / 4 * 3, y0 + 1 + h * 0.78, x0 + 1 + w / 2, y0 + 1 + h); x.lineTo(x0 + 1, y0 + 1 + h); x.closePath(); x.fill(); }
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return TEX_ADOQ = t; }
 // suelo de afuera por nombre (suelos.js: pasto, monte, tierra, ripio, tosca, hormigón, calzada, asfalto), uno de obra («ob:») o adoquines
-export function matSuelo(k, o = {}, escala = 1) { if (/^ob:/.test(k || '')) return acabado(k.slice(3), '', { piso: true }); if (k === 'adoquin') return piso(matTex(texAdoquin(), '#ffffff', [1 / (ADOQ_M * escala), 1 / (ADOQ_M * escala)], Object.assign({ roughness: 0.95 }, o))); const m = suelo3d(k, o, escala); return m && piso(m); }
+export function matSuelo(k, o = {}, escala = 1) { if (/^ob:/.test(k || '')) return acabado(k.slice(3), '', { piso: true }); if (k === 'adoquin') return piso(matTex(texAdoquin(), '#ffffff', [1 / (ADOQ_M * escala), 1 / (ADOQ_M * escala)], Object.assign({ roughness: 0.95 }, o))); const m = suelo3d(parecido(k), /^#/.test(k || '') ? { ...o, tinte: tinteDe(k) } : o, escala); return m && piso(m); }
 // con lluvia los pisos brillan: cada material de piso recuerda su aspereza de seco
 export const AMB = { mojado: false };
 function piso(m) { if (m.userData.r0 == null) m.userData.r0 = m.roughness; m.userData.suelo = true; m.roughness = AMB.mojado ? Math.min(m.userData.r0, 0.4) : m.userData.r0; return m; }
@@ -659,6 +660,11 @@ function bordesDeCalle(g, p, ctx, y, mc) { const E = entorno(ctx); if (!E || p.t
 // ---------- vegetación ----------
 // perfil New Jersey (ancho 1, alto 1, largo 1 en z): base ancha, quiebre a un tercio y lomo angosto
 const JERSEY = (() => { const V = (a, b) => new THREE.Vector2(a, b), g = new THREE.ExtrudeGeometry(new THREE.Shape([V(-0.5, 0), V(0.5, 0), V(0.5, 0.1), V(0.22, 0.32), V(0.14, 1), V(-0.14, 1), V(-0.22, 0.32), V(-0.5, 0.1)]), { depth: 1, bevelEnabled: false }); g.translate(0, 0, -0.5); return g; })();
+// ---------- qué suelo va arriba de cuál ----------
+// Un agua dibujada adentro de un pasto se ve (es una laguna); un pasto dibujado adentro de un agua, también (es una isla)
+const ALTURA = { agua: 0.012, pasto: 0.016, pasto2: 0.018, monte: 0.018, cultivo: 0.02, tierra: 0.026, ripio: 0.03, tosca: 0.03, hormigon: 0.034, asfalto: 0.038, calzada: 0.038 };
+const adentroDe = (p, L, re) => !!L && p.pts && p.pts.length > 2 && L.some(q => q.t === 'terreno' && q.id !== p.id && re.test(q.mat) && q.pts && q.pts.length > 2 && enPoli(p.pts[0][0], p.pts[0][1], q.pts) && Math.abs(areaSig(q.pts)) > Math.abs(areaSig(p.pts)));
+const altoSuelo = (p, L) => { const v = /^(pasto|pasto2|monte|cultivo)$/; return (p.mat === 'agua' && adentroDe(p, L, v) ? 0.022 : v.test(p.mat) && adentroDe(p, L, /^agua$/) ? 0.028 : ALTURA[p.mat] ?? 0.026) + (p.sobre ? 0.03 : 0) + Math.max(0, +p.orden || 0) * 0.002; };
 // ---------- dónde hay pasto ----------
 // Para las hebras de cerca (cesped.js): dibuja en el lienzo x, que ya viene en metros del mundo, lo que hay en el cuadro (x0, z0, lado). Rojo: hay pasto · verde: qué
 // tan alto (0,5 m = 255) · azul: no lo tapa un piso duro. El orden es el mismo con que se apilan los suelos.
@@ -666,8 +672,8 @@ let REV_PISO = 0; export const revPiso = () => REV_PISO;   // cambia cada vez qu
 export function tapaPasto(ctx, x0, z0, lado, x, fondo) { const L = ctx.piezas(), E = entorno(ctx), PA = 'rgb(255,43,255)', MO = 'rgb(255,133,255)', TI = 'rgb(0,43,255)', DU = 'rgb(0,43,0)', x1 = x0 + lado, z1 = z0 + lado, cae = (b, m = 0) => b[0] - m < x1 && b[2] + m > x0 && b[1] - m < z1 && b[3] + m > z0;
   const camino = (P, H) => { x.beginPath(); for (const q of [P, ...(H || []).filter(Array.isArray)]) { q.forEach((c, i) => i ? x.lineTo(c[0], c[1]) : x.moveTo(c[0], c[1])); x.closePath(); } }, traza = (P, w, c, cerr) => { x.beginPath(); P.forEach((q, i) => i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1])); if (cerr) x.closePath(); x.lineWidth = w; x.strokeStyle = c; x.stroke(); }, llena = (P, H, c, m) => { camino(P, H); x.fillStyle = c; x.fill('evenodd'); if (m) traza(P, m * 2, c, true); };
   x.lineJoin = 'round'; x.lineCap = 'butt'; const agua = fondo === 'rio' || fondo === 'mar', ciudad = L.some(p => p.t === 'ciudad'); x.fillStyle = agua || ciudad ? DU : PA; x.fillRect(x0, z0, lado, lado); if (ciudad) return { altura: false };
-  const ALTO = { agua: 0.012, pasto: 0.016, pasto2: 0.018, monte: 0.018, cultivo: 0.02, tierra: 0.026, ripio: 0.03, tosca: 0.03, hormigon: 0.034, asfalto: 0.038, calzada: 0.038 }, S = [];
-  for (const p of L) { if (!p.pts || p.pts.length < 3 || !/^(terreno|bosque|loma|relieve)$/.test(p.t) || !cae(cajaDe(p.pts))) continue; const d = { ...TIPOS[p.t].def, ...p }, m = p.t === 'bosque' ? 'monte' : d.textura || d.mat; S.push([p.t === 'bosque' ? 0.014 : p.t === 'terreno' ? (ALTO[d.mat] ?? 0.026) + (p.sobre ? 0.03 : 0) + (Math.max(0, +p.orden || 0)) * 0.002 : 0.05, p, m, +p.borde > 0]); }
+  const S = [];
+  for (const p of L) { if (!p.pts || p.pts.length < 3 || !/^(terreno|bosque|loma|relieve)$/.test(p.t) || !cae(cajaDe(p.pts))) continue; const d = { ...TIPOS[p.t].def, ...p }, m = p.t === 'bosque' ? 'monte' : d.textura || d.mat; S.push([p.t === 'bosque' ? 0.014 : p.t === 'terreno' ? altoSuelo(d, L) : 0.05, p, parecido(m), +p.borde > 0]); }
   S.sort((a, b) => a[0] - b[0]); for (const [, p, m, isla] of S) llena(p.pts, p.huecos, isla ? DU : m === 'pasto' || m === 'pasto2' ? PA : m === 'monte' ? MO : /^(tierra|ripio|tosca|cultivo)$/.test(m) ? TI : DU);
   for (const p of L) { if (!TIPOS[p.t] || !p.pts || p.pts.length < 2) continue; const d = { ...TIPOS[p.t].def, ...p }, w = +d.ancho || 0; if (!cae(cajaDe(p.pts), w + 6)) continue;
     if (p.t === 'calle' && !p.guia) { const suelta = d.tipo === 'ruta' || d.tipo === 'tierra' || d.borde === 'no'; traza(p.pts, w + (suelta ? 0 : 0.36), d.tipo === 'tierra' ? TI : DU); if (/^vereda/.test(d.borde || '')) for (const s of [1, -1]) if (d.borde === 'vereda' || d.borde === (s > 0 ? 'vereda-izq' : 'vereda-der')) traza(offset(p.pts, s * (w / 2 + 1.08)), 1.96, DU); }
@@ -1056,15 +1062,16 @@ function maquina(p) { const g = new THREE.Group(), os = oscuro(), C = c => c, w 
 export const TIPOS = {
   // terreno y caminos
   terreno: { n: 'Terreno', g: 'Terreno', forma: 'area', capa: 'base', def: { mat: 'tierra' },
-    campos: [F.nombre, { k: 'mat', n: 'Superficie', t: 'sel', ops: [['tierra', 'Tierra o balasto'], ['ripio', 'Ripio'], ['tosca', 'Tosca (patio de contenedores)'], ['hormigon', 'Hormigón'], ['calzada', 'Hormigón de calzada'], ['asfalto', 'Asfalto'], ['adoquin', 'Adoquines'], ['pasto', 'Pasto'], ['pasto2', 'Pasto oscuro'], ['monte', 'Monte'], ['cultivo', 'Cultivo en hileras'], ['agua', 'Agua']] }, { k: 'detalle', n: 'Detalle del piso', t: 'sel', ops: [['', 'Sin detalle'], ['patio', 'Patio: juntas de losa, manchas de aceite, huellas y parches'], ['juntas', 'Solo juntas de losa']], si: q => !/^(hormigon|calzada)$/.test(q.mat) }, { k: 'cordon', n: 'Con cordón alrededor (cantero o isla)', t: 'bool' }, { k: 'orden', n: 'Va encima de otros terrenos (0 a 5)', t: 'num', min: 0, max: 5, paso: 1 }, { k: 'borde', n: 'Cordón ancho de hormigón hacia adentro (m)', t: 'num', min: 0, max: 12, paso: 0.1 }, { k: 'flechas', n: 'Flechas de sentido en el cordón', t: 'sel', ops: [['', 'Sin flechas'], ['anti', 'Giro antihorario'], ['hor', 'Giro horario']] }],
-    armar(p, ctx) { const g = new THREE.Group(), ord = Math.max(0, +p.orden || 0), y = ({ agua: 0.012, pasto: 0.016, pasto2: 0.018, monte: 0.018, cultivo: 0.02, tierra: 0.026, ripio: 0.03, tosca: 0.03, hormigon: 0.034, asfalto: 0.038, calzada: 0.038 }[p.mat] ?? 0.026) + (p.sobre ? 0.03 : 0) + ord * 0.002, bo = +p.borde > 0 && p.pts.length > 2 ? adentro(p.pts, +p.borde) : null;
+    campos: [F.nombre, { k: 'mat', n: 'Superficie', t: 'sel', ops: [['tierra', 'Tierra o balasto'], ['ripio', 'Ripio'], ['tosca', 'Tosca (patio de contenedores)'], ['hormigon', 'Hormigón'], ['calzada', 'Hormigón de calzada'], ['asfalto', 'Asfalto'], ['adoquin', 'Adoquines'], ['pasto', 'Pasto'], ['pasto2', 'Pasto oscuro'], ['monte', 'Monte'], ['cultivo', 'Cultivo en hileras'], ['agua', 'Agua']] }, { k: 'orilla', n: 'Orilla', t: 'sel', ops: [['', 'Natural'], ['recta', 'Recta (un piletón)']], si: q => q.mat === 'agua' }, { k: 'detalle', n: 'Detalle del piso', t: 'sel', ops: [['', 'Sin detalle'], ['patio', 'Patio: juntas de losa, manchas de aceite, huellas y parches'], ['juntas', 'Solo juntas de losa']], si: q => !/^(hormigon|calzada)$/.test(q.mat) }, { k: 'cordon', n: 'Con cordón alrededor (cantero o isla)', t: 'bool' }, { k: 'orden', n: 'Va encima de otros terrenos (0 a 5)', t: 'num', min: 0, max: 5, paso: 1 }, { k: 'borde', n: 'Cordón ancho de hormigón hacia adentro (m)', t: 'num', min: 0, max: 12, paso: 0.1 }, { k: 'flechas', n: 'Flechas de sentido en el cordón', t: 'sel', ops: [['', 'Sin flechas'], ['anti', 'Giro antihorario'], ['hor', 'Giro horario']] }],
+    armar(p0, ctx) { const natural = p0.mat === 'agua' && !p0.textura && p0.orilla !== 'recta' && !p0.cordon && !(+p0.borde > 0) && p0.pts.length > 2, p = natural ? { ...p0, pts: orillaNatural(p0.pts), huecos: p0.huecos && p0.huecos.map(h => h.length > 2 ? orillaNatural(h) : h) } : p0, km = parecido(p.mat);
+      const g = new THREE.Group(), ord = Math.max(0, +p.orden || 0), y = altoSuelo(p0, ctx && ctx.piezas ? ctx.piezas() : null), bo = +p.borde > 0 && p.pts.length > 2 ? adentro(p.pts, +p.borde) : null;
       const po = { polygonOffset: true, polygonOffsetFactor: -Math.round(y * 100) - (bo ? 2 : 0) - ord, polygonOffsetUnits: -2 - ord * 4 }, esAgua = p.mat === 'agua' && !p.textura, m = esAgua ? agua('laguna', po, true) : matSuelo(p.textura || p.mat, po) || mat(suelo(p.mat), { roughness: 0.97, ...po });
       // con borde: cordón ancho de hormigón con caída alrededor y la superficie adentro, un escalón más arriba (la isla de una rotonda)
       const ALTO_B = 0.15; if (bo) try { bordeIsla(g, p.pts, bo, y + 0.004, y + ALTO_B, p.flechas, { polygonOffset: true, polygonOffsetFactor: -Math.round(y * 100) - 1, polygonOffsetUnits: -2 }); } catch (e) { console.warn('borde', e); }
       const hu = bo ? null : p.huecos, k = area(g, bo || p.pts, y + (bo ? ALTO_B : 0), m, hu, p.pts.length < 3 ? null : esAgua ? laguna(bo || p.pts, hu) : p.mat === 'cultivo' && !p.textura ? chacra(bo || p.pts, hu) : null);
       // el borde con lo de al lado: una franja de tierra y pasto ralo (o, contra otro piso duro, una línea de suciedad)
-      if (!bo && !p.cordon && !/^(pasto|pasto2)$/.test(p.mat)) { const E = entorno(ctx); ribete(g, p.pts, y + (esAgua ? 0.007 : 0.003), E ? (x, z) => E.enCalle(x, z, null, 0) ? 'calle' : E.enPolis(x, z, E.duros, p.id) ? 'hormigon' : E.enPolis(x, z, E.otros, p.id) ? 'tierra' : 'pasto' : null, esAgua ? 'monte' : p.mat); }
-      if (p.detalle && !bo && !/^(hormigon|calzada)$/.test(p.mat)) for (const [cual, dy, f] of [['macro', 0.002, -3], [p.detalle, 0.004, -5]]) { const d = area(g, p.pts, y + dy, new THREE.MeshStandardMaterial({ map: texPatio(cual), transparent: true, depthWrite: false, roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -Math.round(y * 100) - ord + f, polygonOffsetUnits: -6 - ord * 4 + f }), p.huecos); if (d) { d.userData.noChoca = true; d.castShadow = false; } } if (p.cordon && !bo) try { cordonDe(g, p); } catch (e) {} if (ctx && ctx.piezas && /^(pasto|pasto2|monte)$/.test(p.mat) && p.matas !== false) try { matas(g, bo ? { ...p, pts: bo, huecos: null } : p, ctx); } catch (e) { console.warn('matas', e); } return g; } },
+      if (!bo && !p.cordon && !/^(pasto|pasto2)$/.test(km)) { const E = entorno(ctx); ribete(g, p.pts, y + (esAgua ? 0.007 : 0.003), E ? (x, z) => E.enCalle(x, z, null, 0) ? 'calle' : E.enPolis(x, z, E.duros, p.id) ? 'hormigon' : E.enPolis(x, z, E.otros, p.id) ? 'tierra' : 'pasto' : null, esAgua ? 'monte' : p.mat); }
+      if (p.detalle && !bo && !/^(hormigon|calzada)$/.test(km)) for (const [cual, dy, f] of [['macro', 0.002, -3], [p.detalle, 0.004, -5]]) { const d = area(g, p.pts, y + dy, new THREE.MeshStandardMaterial({ map: texPatio(cual), transparent: true, depthWrite: false, roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -Math.round(y * 100) - ord + f, polygonOffsetUnits: -6 - ord * 4 + f }), p.huecos); if (d) { d.userData.noChoca = true; d.castShadow = false; } } if (p.cordon && !bo) try { cordonDe(g, p); } catch (e) {} if (ctx && ctx.piezas && /^(pasto|pasto2|monte)$/.test(p.mat) && p.matas !== false) try { matas(g, bo ? { ...p, pts: bo, huecos: null } : p, ctx); } catch (e) { console.warn('matas', e); } return g; } },
   bosque: { n: 'Monte o arboleda', g: 'Vegetación', forma: 'area', capa: 'vegetacion', def: { densidad: 40, tipo: 'fronda' },
     campos: [F.nombre, { k: 'tipo', n: 'Árboles', t: 'sel', ops: [['fronda', 'Fronda'], ['pino', 'Pino'], ['eucalipto', 'Eucalipto'], ['cipres', 'Ciprés'], ['mixto', 'Mixto']] }, { k: 'densidad', n: 'Árboles por hectárea', t: 'num', min: 5, max: 200, paso: 5 }],
     armar(p, ctx) { const g = new THREE.Group(); area(g, p.pts, 0.014, matSuelo('monte', { roughness: 1, polygonOffset: true, polygonOffsetFactor: -1 })); { const E = entorno(ctx), L = ctx && ctx.piezas ? ctx.piezas() : []; if (E && !L.some(q => q.t === 'terreno' && q.mat === 'monte' && q.pts && q.pts[0] && Math.hypot(q.pts[0][0] - p.pts[0][0], q.pts[0][1] - p.pts[0][1]) < 1)) ribete(g, p.pts, 0.017, (x, z) => E.enCalle(x, z, null, 0) ? 'calle' : E.enPolis(x, z, E.duros) ? 'hormigon' : E.enPolis(x, z, E.otros) ? 'tierra' : 'pasto', 'monte'); } const xs = p.pts.map(q => q[0]), zs = p.pts.map(q => q[1]), R = azar(semilla(p)), dentro = (x, z) => { let c = false; for (let i = 0, j = p.pts.length - 1; i < p.pts.length; j = i++) { const a = p.pts[i], b = p.pts[j]; if ((a[1] > z) !== (b[1] > z) && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
@@ -1601,14 +1608,9 @@ export const TIPOS = {
     campos: [F.nombre, F.ancho('Ancho (m)', 1, 80), F.fondo('Largo (m)', 1, 300), F.alto('Alto (m)', 0.3, 15), F.r],
     armar(p) { const g = new THREE.Group(), s = new THREE.Shape([new THREE.Vector2(-p.ancho / 2, 0), new THREE.Vector2(-p.ancho * 0.18, p.alto), new THREE.Vector2(p.ancho * 0.18, p.alto), new THREE.Vector2(p.ancho / 2, 0)]);
       const geo = new THREE.ExtrudeGeometry(s, { depth: p.fondo, bevelEnabled: false }); geo.translate(0, 0, -p.fondo / 2); g.add(sombra(new THREE.Mesh(geo, mat('#c8b48f', { roughness: 1 })))); return g; } },
-  cancha: { n: 'Cancha de fútbol', g: 'Terreno', forma: 'punto', capa: 'base', def: { ancho: 105, fondo: 68 },
-    campos: [F.nombre, F.ancho('Largo (m)', 20, 130), F.fondo('Ancho (m)', 10, 90), F.r],
-    armar(p) { const g = new THREE.Group(), w = p.ancho / 2, d = p.fondo / 2; caja(g, -w - 2, 0, -d - 2, w + 2, 0.03, d + 2, mat('#a7cc96', { roughness: 1 }), false); const b = mat('#f4f6f2');
-      for (const [x0, z0, x1, z1] of [[-w, -d, w, -d + 0.15], [-w, d - 0.15, w, d], [-w, -d, -w + 0.15, d], [w - 0.15, -d, w, d], [-0.08, -d, 0.08, d]]) caja(g, x0, 0.03, z0, x1, 0.045, z1, b, false);
-      for (const s of [-1, 1]) { caja(g, s * w - 0.06, 0, -3.66, s * w + 0.06, 2.44, -3.54, b); caja(g, s * w - 0.06, 0, 3.54, s * w + 0.06, 2.44, 3.66, b); caja(g, s * w - 0.06, 2.34, -3.66, s * w + 0.06, 2.46, 3.66, b); } return g; } },
-  parada: { n: 'Parada de ómnibus', g: 'Construcción', forma: 'punto', capa: 'base', def: {}, campos: [F.nombre, F.r],
-    armar(p) { const g = new THREE.Group(); caja(g, -2, 0, -0.6, 2, 0.1, 0.9, mat('#bfc4c8')); caja(g, -1.9, 2.5, -0.7, 1.9, 2.7, 0.9, mat('#B23A3A')); for (const x of [-1.8, 1.8]) caja(g, x - 0.06, 0, 0.7, x + 0.06, 2.5, 0.82, mat('#2F5DA8'));
-      caja(g, -1.9, 0, 0.78, 1.9, 2.5, 0.84, new THREE.MeshStandardMaterial({ color: '#dde3ea', transparent: true, opacity: 0.45 })); caja(g, -1.4, 0.45, 0, 1.4, 0.55, 0.5, mat('#2F5DA8')); return g; } },
+  cancha: { n: 'Cancha de fútbol', g: 'Terreno', forma: 'punto', capa: 'base', def: { ancho: 105, fondo: 68 }, variantes: [{ n: 'Cancha de fútbol 11', o: {} }, { n: 'Cancha de fútbol 7', o: { ancho: 65, fondo: 45 } }, { n: 'Cancha de fútbol 5, sintética', o: { ancho: 36, fondo: 20, piso: 'sintetico' } }],
+    campos: [F.nombre, F.ancho('Largo (m)', 20, 130), F.fondo('Ancho (m)', 10, 90), { k: 'piso', n: 'Piso', t: 'sel', ops: UR.PISOS_CANCHA }, F.r], armar: p => UR.cancha(p) },
+  parada: { n: 'Parada de ómnibus', g: 'Construcción', forma: 'punto', capa: 'base', def: { ancho: 4, color: '#2F5DA8' }, campos: [F.nombre, F.ancho('Largo (m)', 2.5, 10, 0.5), F.color, F.r], armar: p => UR.parada(p) },
 
   // logística
   fila: { n: 'Fila de contenedores', g: 'Logística', forma: 'punto', capa: 'logistica', siempre: true, etiqueta: p => [p.nombre, p.naviera].filter(Boolean).join(' · '), def: { largo: 100, ancho: 5, alto: 6, pies: 40, carga: 'seco', color: '#2f6fd6', ocupacion: 75, mezcla: 12 },
