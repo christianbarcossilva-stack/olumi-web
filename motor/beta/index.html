@@ -42,7 +42,7 @@ const falla = e => { const c = document.getElementById('mcarga'); let q = window
   c.innerHTML = `<span>${t}</span><p>${p}</p><button type="button">${b}</button>`; c.setAttribute('role', 'alert'); const ap = new URLSearchParams(location.search).get('app'); if (ap === 'olumi' || ap === 'kliva') c.querySelector('button').style.cssText = ap === 'olumi' ? 'background:#FF7A1A;color:#1d1d1f;border-radius:22px' : 'background:#9D7CFF;color:#14101f;border-radius:22px';
   c.querySelector('button').onclick = () => q === 'lenta' ? location.replace(location.href.replace(/#.*/, '') + (location.search ? '&' : '?') + 'igual=1') : location.reload(); };
 if (__placa !== 'si') falla(); else try {
-const { abrirMaqueta } = await import('./maqueta.js?v=267');
+const { abrirMaqueta } = await import('./maqueta.js?v=268');
 const P = new URLSearchParams(location.search), app = P.get('app') || 'ondi';
 document.documentElement.dataset.app = app;
 let host = null; try { host = !P.has('solo') && window.parent !== window && (window.parent.__maquetaHost || window.parent.__ondiMaqueta) || null; } catch (e) {} // solo=1: escena propia aunque esté adentro de una app (el simulador de cámaras)
