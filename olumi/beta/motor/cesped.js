@@ -4,7 +4,7 @@
 // Dos cosas hacen que no se note dónde empieza: el tono de cada hebra sale de la misma cuenta que el del piso (PASTO_GLSL) y un mapa chico, dibujado con las
 // piezas, dice dónde hay pasto: nada crece adentro de una casa, en la calle ni en la vereda, y contra la tierra termina en el mismo borde ondulado (suelos.js).
 import * as THREE from 'three';
-import { ruido } from './ruido.js?v=4486656a';
+import { ruido } from './ruido.js?v=5d1ef50b';
 
 // ---------- el tono del pasto en un lugar ----------
 // ru: el ruido · a, b: los dos verdes · fp: metros que entran en un punto de la pantalla (cada escala se apaga antes de verse como mosaico).

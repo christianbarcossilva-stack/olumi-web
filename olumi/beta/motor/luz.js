@@ -4,15 +4,15 @@
 // rebota. El resultado va a texturas que leen todos los materiales (sombreado.js). Mirando de arriba, los cielorrasos no se dibujan, como en Los Sims.
 //   · Todo se mira solo: si cambia una pared, un mueble, la hora o el clima, se vuelve a calcular. Mientras tanto queda lo que había.
 //   · Lo que se guarda en la maqueta es opcional: recinto.cielo ('' según el lugar, placas, yeso, chapa, losa o no) y recinto.luz.
-import { THREE } from './nucleo.js?v=4486656a';
-import { LUZ, PAG } from './sombreado.js?v=4486656a';
-import * as TE from './techos.js?v=4486656a';
-import { contorno, centro, nivelDe, ALTO_PLANTA, areaSig, tonoDe, TIPOS, ABERTURAS, arcoDe, curvaDe, colgadoDe } from './piezas.js?v=4486656a';
-import { materialDe } from './obra.js?v=4486656a';
-import { grilla } from './faroles.js?v=4486656a';
-import * as M3 from './muebles3d.js?v=4486656a';
-import { espejos } from './espejos.js?v=4486656a';
-import { gente } from './gente.js?v=4486656a';
+import { THREE } from './nucleo.js?v=5d1ef50b';
+import { LUZ, PAG } from './sombreado.js?v=5d1ef50b';
+import * as TE from './techos.js?v=5d1ef50b';
+import { contorno, centro, nivelDe, ALTO_PLANTA, areaSig, tonoDe, TIPOS, ABERTURAS, arcoDe, curvaDe, colgadoDe } from './piezas.js?v=5d1ef50b';
+import { materialDe } from './obra.js?v=5d1ef50b';
+import { grilla } from './faroles.js?v=5d1ef50b';
+import * as M3 from './muebles3d.js?v=5d1ef50b';
+import { espejos } from './espejos.js?v=5d1ef50b';
+import { gente } from './gente.js?v=5d1ef50b';
 
 const T = 0.1, TAU = Math.PI * 2;   // T: metros de cada cuadro del mapa de ambientes
 const dentro = (x, z, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[i], b = P[j]; if ((a[1] > z) !== (b[1] > z) && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
@@ -27,7 +27,7 @@ const CIELOS = { oficina: 'placas', casa: 'yeso', humedo: 'yeso', deposito: 'cha
 export function luz(M) { const { motor, objs, mundo } = M, G = new THREE.Group(); G.name = 'cielorrasos'; motor.scene.add(G);
   const L = { regs: [], firma: '', gen: 0, listo: 0, ms: 0, tris: 0, info: null, hay: false, dentro: 0, revision: {} }; let obreros = [], roto = false;
   // tantos obreros como núcleos sobren (hasta seis): los mapas de luz se reparten entre todos. Se toman la primera vez que hay algo para calcular
-  const contratar = () => { if (obreros.length || roto) return; try { const n = Math.max(1, Math.min(motor.tactil ? 2 : 6, (navigator.hardwareConcurrency || 4) - 2)); for (let i = 0; i < n; i++) { const o = new Worker(new URL('./luz-obrero.js?v=4486656a', import.meta.url)); o.van = 0; o.onmessage = e => llego(e.data, o); o.onerror = e => { roto = true; console.warn('[luz] sin cálculo de luz', e.message); }; obreros.push(o); } } catch (e) { roto = true; } };
+  const contratar = () => { if (obreros.length || roto) return; try { const n = Math.max(1, Math.min(motor.tactil ? 2 : 6, (navigator.hardwareConcurrency || 4) - 2)); for (let i = 0; i < n; i++) { const o = new Worker(new URL('./luz-obrero.js?v=5d1ef50b', import.meta.url)); o.van = 0; o.onmessage = e => llego(e.data, o); o.onerror = e => { roto = true; console.warn('[luz] sin cálculo de luz', e.message); }; obreros.push(o); } } catch (e) { roto = true; } };
 
   // ---------- qué se calcula ----------
   // Con poca obra (una oficina, una casa) entra todo. En un predio grande, solo lo que se puede llegar a ver: las oficinas, casillas y salas más cercanas a la cámara y, de las
@@ -216,7 +216,7 @@ export function luz(M) { const { motor, objs, mundo } = M, G = new THREE.Group()
   // Cada «charco» que dibujan las piezas (piezas.js, pozo) pasa a ser una luz de verdad: desde su altura alumbra el piso, los autos y las paredes que tiene
   // cerca. Todas juntas van a una grilla del lugar (una casilla por metro, seis alturas): en cada casilla, cuánta luz hay y desde dónde viene.
   // La cuenta (cien faroles por un cuarto de millón de casillas) la hace un Worker, faroles-obrero.js
-  const NF = 6, ALTO_F = 18; let texF = null, farPide = 0, farVa = 0, OF = null; const contar = m => new Promise(r => { const aca = () => { OF = null; r(grilla(m)); }; try { OF = OF || new Worker(new URL('./faroles-obrero.js?v=4486656a', import.meta.url), { type: 'module' }); OF.onmessage = e => r(e.data); OF.onerror = e => { e.preventDefault(); aca(); }; OF.postMessage(m); } catch (e) { aca(); } });
+  const NF = 6, ALTO_F = 18; let texF = null, farPide = 0, farVa = 0, OF = null; const contar = m => new Promise(r => { const aca = () => { OF = null; r(grilla(m)); }; try { OF = OF || new Worker(new URL('./faroles-obrero.js?v=5d1ef50b', import.meta.url), { type: 'module' }); OF.onmessage = e => r(e.data); OF.onerror = e => { e.preventDefault(); aca(); }; OF.postMessage(m); } catch (e) { aca(); } });
   const fuera = (x, y, z) => cortado && cortado.distanceToPoint(VC.set(x, y, z)) < 0;   // lo que sacó el corte no alumbra
   function* faroles() { if (motor.tema !== 'oscuro') { LUZ.f1.w = 0; farVa = ++farPide; return; } const F = [], P = new THREE.Vector3(), c = new THREE.Color(); yield; for (const g of [...objs.values()]) if (g.visible) g.traverse(k => { const f = k.userData.farol; if (!f) return; k.visible = false; k.getWorldPosition(P); if (L.hojas && L.hojas.some(H => { const id = deCelda(H, P.x, P.z), R = id && L.regs[id - 1]; return R && P.y > R.y0 - 0.3 && P.y < R.yMax; })) return; const h = Math.max(2.2, Math.min(9, f.r / 1.6)), e = f.op * 7 * h * h; c.set(f.c); F.push({ x: P.x, y: P.y + h, z: P.z, r: Math.max(7, f.r * 2.4), e: [c.r * e, c.g * e, c.b * e], n: null }); });
     for (const R of L.regs) if (R.prende && R.brillo > 0) for (const v of R.ventanas) if (!v.n[1] && v.c[1] < ALTO_F && !fuera(...v.c)) { const e = R.brillo * 2.4 * v.a * v.t;   /* más de lo que daría la cuenta: al lado de una luna de verdad, una ventana prendida encandila. Blanco apenas cálido: sobre el pasto, una luz amarilla queda flúo */ F.push({ x: v.c[0] + v.n[0] * 0.2, y: v.c[1], z: v.c[2] + v.n[2] * 0.2, r: 9, e: [e, e * 0.93, e * 0.82], n: v.n }); }

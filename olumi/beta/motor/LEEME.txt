@@ -1,1 +1,1 @@
-Copia armada del motor común (versión 4486656a). NO se edita acá: la fuente es /motor/beta/ y se arma con servidor/olumi_motor.py.
+Copia armada del motor común (versión 5d1ef50b). NO se edita acá: la fuente es /motor/beta/ y se arma con servidor/olumi_motor.py.

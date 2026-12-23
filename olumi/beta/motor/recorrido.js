@@ -1,6 +1,6 @@
 // Motor común · el recorrido por adentro (23/12/2026). Elige solo desde dónde mirar cada ambiente, como un fotógrafo de inmuebles: parado donde se puede
 // estar, con la mayor parte del ambiente y de sus muebles a la vista, y dando un paso corto mientras mira. Se calcula de a un ambiente, cuando le toca.
-import { campo } from './campo.js?v=4486656a';
+import { campo } from './campo.js?v=5d1ef50b';
 const OJO = 1.58, LEJOS = 16, N = 72, TAU = Math.PI * 2, NO = /ba[ñn]o|ducha|vestuario|placard|ducto|\bwc\b|toilet/i, PRIMERO = /recep|hall|entrada|ingreso|lobby/i;
 const dentro = (x, z, P) => { let d = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > z) !== (P[j][1] > z) && x < (P[j][0] - P[i][0]) * (z - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) d = !d; return d; };
 const m2 = P => Math.abs(P.reduce((a, p, i) => { const q = P[(i + 1) % P.length]; return a + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2, medio = P => [0, 1].map(k => P.reduce((a, p) => a + p[k], 0) / P.length);

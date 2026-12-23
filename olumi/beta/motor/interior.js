@@ -5,7 +5,7 @@
 // la pieza deja en userData.hoja = { piv, ang } y la maqueta la gira (ctx.abiertaCab dice cómo está). Estas piezas no se aplanan (sinAplanar):
 // la puerta y cada equipo siguen siendo cosas sueltas.
 import * as THREE from 'three';
-import { frente as frenteMano, tapa as tapaMano, trasera as traseraMano, cuerpoDe } from './frentes.js?v=4486656a';
+import { frente as frenteMano, tapa as tapaMano, trasera as traseraMano, cuerpoDe } from './frentes.js?v=5d1ef50b';
 
 const CUBO = new THREE.BoxGeometry(1, 1, 1);
 const sombra = m => { m.castShadow = !(m.material.transparent && m.material.opacity < 0.6); m.receiveShadow = true; return m; };   // un vidrio deja pasar el sol

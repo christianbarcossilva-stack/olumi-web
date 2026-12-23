@@ -13,7 +13,7 @@
 //   · Una malla con varios materiales (un equipo de rack: el frente dibujado y cinco caras lisas) va por caras: cada una con las que son como ella.
 //   · Cámaras y antenas cambian de tamaño con la distancia (vision.js): la placa lo hace sola, sin rehacer nada.
 import * as THREE from 'three';
-import { REAL, LEJOS, CAMBIAN } from './campo.js?v=4486656a';
+import { REAL, LEJOS, CAMBIAN } from './campo.js?v=5d1ef50b';
 
 const CAPA = 1;                        // la capa de lo que dibuja un lote. Una cámara propia (un retrato de una pieza sola) la prende: cam.layers.enable(1)
 const QUIETO = 500, SALIDAS = 4, VUELTA = 8;   // ms sin cambios para entrar · veces que puede salir antes de quedar afuera · cada cuántos cuadros se mira una pieza por adentro

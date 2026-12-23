@@ -3,10 +3,10 @@
 //   dpiso:  lo que va parado en el piso, colgado o en el techo (defensas, hidrante, cargador, tapas, campanas de galpón, extractores, tanque de agua).
 //   canos y cordon: líneas (caños a la vista, cordones, cunetas y rejillas) · nivelador: puesto de andén · cochera: lugares para estacionar.
 import * as THREE from 'three';
-import { materialDe } from './obra.js?v=4486656a';
-import { liso, caja, tubo, oscuro, compactar, ABERTURAS_OBRA } from './aberturas.js?v=4486656a';
-import * as AF from './afuera.js?v=4486656a';
-import { electrico } from './red3d.js?v=4486656a';
+import { materialDe } from './obra.js?v=5d1ef50b';
+import { liso, caja, tubo, oscuro, compactar, ABERTURAS_OBRA } from './aberturas.js?v=5d1ef50b';
+import * as AF from './afuera.js?v=5d1ef50b';
+import { electrico } from './red3d.js?v=5d1ef50b';
 
 const PI = Math.PI, lim = (v, a, b) => Math.max(a, Math.min(b, v));
 // ---------- pintura de piso: rectángulos y dibujos sobre el suelo, apenas gastados, todos los de un color en una sola malla ----------
@@ -15,7 +15,7 @@ function gaste() { if (GASTE) return GASTE; const N = 256, c = document.createEl
   for (let i = 0; i < 1500; i++) { const v = 110 + R() * 110 | 0, t = 0.6 + R() * 2.2; x.fillStyle = `rgba(${v},${v},${v},${0.25 + R() * 0.5})`; x.fillRect(R() * N, R() * N, t, t * (0.6 + R())); } GASTE = new THREE.CanvasTexture(c); GASTE.wrapS = GASTE.wrapT = THREE.RepeatWrapping; GASTE.anisotropy = 4; return GASTE; }
 function matPintura(color, map) { const k = color + (map ? map.uuid : ''); if (PINT.has(k)) return PINT.get(k); const m = new THREE.MeshStandardMaterial({ roughness: 0.75, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -9, polygonOffsetUnits: -8, ...(map ? { map } : { alphaMap: gaste() }) }); m.color.copy(liso(color, 'mate').color); PINT.set(k, m); return m; }
 const Y_PINT = 0.058;
-class Pinta { constructor() { this.m = new Map(); }
+export class Pinta { constructor() { this.m = new Map(); }
   // cuadrilátero: cuatro esquinas [x, z] en orden; uv en metros
   cuad(P, color, y = Y_PINT) { const o = this.m.get(color) || this.m.set(color, { p: [], u: [] }).get(color), q = [P[0], P[1], P[2], P[0], P[2], P[3]]; let a = 0; for (let i = 0; i < 4; i++) a += P[i][0] * P[(i + 1) % 4][1] - P[(i + 1) % 4][0] * P[i][1]; if (a > 0) q.reverse(); for (const [x, z] of q) { o.p.push(x, y, z); o.u.push(x / 1.7, z / 1.7); } }
   raya(a, b, w, color) { const dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1, nx = -dz / l * w / 2, nz = dx / l * w / 2; this.cuad([[a[0] + nx, a[1] + nz], [b[0] + nx, b[1] + nz], [b[0] - nx, b[1] - nz], [a[0] - nx, a[1] - nz]], color); }

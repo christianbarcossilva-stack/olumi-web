@@ -2,7 +2,7 @@
 //   Medidas: mientras se lleva un mueble, un equipo o un rack salen hasta cuatro cotas, de cada cara a la pared o a lo que tiene enfrente (hasta 4 m).
 //   Alineación: si el borde o el medio de lo que se lleva queda cerca del borde o el medio de otra pieza, se pega ahí (gana sobre la grilla) y se ve la línea.
 //   Alt suelta todo (sin imán ni alineación), como siempre.
-import { THREE } from './nucleo.js?v=4486656a';
+import { THREE } from './nucleo.js?v=5d1ef50b';
 
 const LEJOS = 4, fmt = d => d < 0.995 ? Math.round(d * 100) + ' cm' : (Math.round(d * 100) / 100).toLocaleString('es-UY', { maximumFractionDigits: 2 }) + ' m';
 const grosor = t => t === 'vidrio' ? 0.07 : t === 'cortina' ? 0.1 : t === 'reja' ? 0.05 : 0.15;

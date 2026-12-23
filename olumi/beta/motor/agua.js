@@ -4,8 +4,8 @@
 // rumbo y su paso; manchas grandes de viento las levantan y las calman, así de arriba no se ve que se repiten. Lo que de lejos ya no entra en un punto de la pantalla no
 // se dibuja: pasa a aspereza (lo dice la misma lámina), y por eso no titila.
 // Quieta no pide cuadros: la ola avanza solo en los que se dibujan por otra cosa.
-import { THREE } from './nucleo.js?v=4486656a';
-import { ruido } from './ruido.js?v=4486656a';
+import { THREE } from './nucleo.js?v=5d1ef50b';
+import { ruido } from './ruido.js?v=5d1ef50b';
 
 const LADO = 256, U = { agN: { value: null }, agR: { value: null }, agT: { value: 0 }, agS: { value: 0 }, agAlto: { value: new THREE.Color(0x2f82e0) }, agHor: { value: new THREE.Color(0xdbe9f3) }, agSolC: { value: new THREE.Color(1, 1, 1) }, agSolD: { value: new THREE.Vector3(0, 1, 0) }, agNo: { value: 0 } };
 // la lámina: ondas que dan la vuelta justa en el cuadro, la mayoría a favor del viento (x), con la cresta más filosa que el valle.
@@ -26,11 +26,12 @@ vec4 agOla( vec2 p, float tam, vec2 r, float v ) { vec4 a = texture2D( agN, vec2
 vec3 agCielo( vec3 d ) { float y = max( d.y, 0.0 ); vec3 c = mix( agHor, agAlto, pow( y, 0.55 ) ); c = mix( c, vec3( dot( c, vec3( 0.3, 0.55, 0.15 ) ) ) * vec3( 1.1, 1.12, 1.14 ), 0.42 * ( 1.0 - agNo ) ); return c + agSolC * pow( max( dot( d, agSolD ), 0.0 ), 24.0 ) * 0.16 * ( 1.0 - agNo * 0.8 ); }
 `, COLOR = `#include <color_fragment>
 { vec2 p = agW.xz; float vi = 0.6, gr = 0.5; vec4 a; vec2 S; vec3 co = agCo;
-  float vn = texture2D( agR, vec2( p.x * 0.94 + p.y * 0.342, p.y * 0.94 - p.x * 0.342 ) / 383.0 + agT * vec2( 0.0011, 0.0004 ) ).b;
+  float fw = max( length( dFdx( p ) ), length( dFdy( p ) ) ), vn = texture2D( agR, vec2( p.x * 0.94 + p.y * 0.342, p.y * 0.94 - p.x * 0.342 ) / 383.0 + agT * vec2( 0.0011, 0.0004 ) ).b;
+  vn = mix( vn, 0.5, smoothstep( 1.6, 5.5, fw ) );   // de muy arriba (un puerto entero) entran decenas de copias de esa mancha y el agua parecía escamada: se apaga y queda la variación de kilómetros
   if ( agS > 0.5 ) { vi = smoothstep( 0.3, 0.7, vn ); a = agOla( p + ( vn - 0.5 ) * vec2( 9.0, 11.0 ), 9.7, vec2( 0.8192, 0.5736 ), 0.85 ); float k = ( 0.12 + 0.13 * vi ) * agK; S = a.xy * k; agV += a.z * k * k; co *= ( 1.06 - 0.16 * vi ) * ( 1.0 + 0.12 * a.w * vi ); }
-  else { gr = texture2D( agR, vec2( p.x * 0.707 - p.y * 0.707, p.x * 0.707 + p.y * 0.707 ) / 1510.0 ).b; vi = smoothstep( 0.3, 0.72, vn * 0.62 + gr * 0.38 );
+  else { gr = texture2D( agR, vec2( p.x * 0.707 - p.y * 0.707, p.x * 0.707 + p.y * 0.707 ) / 1510.0 ).b; gr = mix( gr, texture2D( agR, vec2( p.x * 0.28 + p.y * 0.96, p.y * 0.28 - p.x * 0.96 ) / 9700.0 ).b, smoothstep( 3.0, 9.0, fw ) ); vi = smoothstep( 0.3, 0.72, vn * 0.62 + gr * 0.38 );
     // la ola larga se corre despacio con las manchas (así sus copias no caen en fila) y de muy lejos se aplana: una lámina de 43 m repetida se vería como un tejido
-    vec2 pw = p + ( gr - 0.5 ) * vec2( 90.0, - 70.0 ) + ( vn - 0.5 ) * vec2( 14.0, 17.0 ); float le = 1.0 - 0.8 * smoothstep( 0.3, 1.1, max( length( dFdx( p ) ), length( dFdy( p ) ) ) ); a = agOla( pw, 9.7, vec2( 0.8192, 0.5736 ), 0.85 );
+    vec2 pw = p + ( gr - 0.5 ) * vec2( 90.0, - 70.0 ) + ( vn - 0.5 ) * vec2( 14.0, 17.0 ); float le = 1.0 - 0.8 * smoothstep( 0.3, 1.1, fw ); a = agOla( pw, 9.7, vec2( 0.8192, 0.5736 ), 0.85 );
     vec4 g = agOla( pw, 43.0, vec2( 0.9848, - 0.1736 ), 1.7 ), f = agOla( p, 2.7, vec2( 0.4226, 0.9063 ), 0.42 ); vec3 w = vec3( 0.05 + 0.03 * vi, 0.045 + 0.1 * vi, 0.08 + 0.25 * vi ) * agK, w2 = w * w; w.x *= le; S = g.xy * w.x + a.xy * w.y + f.xy * w.z; agV += g.z * w2.x + a.z * w2.y + f.z * w2.z;
     co *= ( 1.06 - 0.16 * vi ) * mix( vec3( 0.9, 0.95, 1.04 ), vec3( 1.09, 1.04, 0.95 ), gr ) * ( 1.0 + 0.1 * g.w * le + 0.16 * a.w * ( 0.4 + 0.6 * vi ) + 0.14 * f.w * ( 0.3 + 0.7 * vi ) ); }   // la cresta deja pasar más luz; el viento oscurece; el barro va y viene en manchas de cientos de metros
   if ( agBo > 0.5 ) { float de = agO + ( texture2D( agR, p / 7.3 ).b - 0.5 ) * 0.55 * smoothstep( 0.0, 0.25, agO ); agC = smoothstep( 0.45, 0.85, de ); co = mix( co, agFo * 1.15, smoothstep( 0.05, 0.55, de ) * 0.65 ); co = mix( co, agFo * 0.8, agC ); S *= 1.0 - 0.85 * smoothstep( 0.1, 0.7, de ); }   // la orilla: agua baja que se aclara, y después barro mojado
@@ -49,6 +50,13 @@ export function agua(k = 'rio', o = {}, orilla = false) { const q = k + JSON.str
 // el agua toma los colores del cielo de este motor, avanza en los cuadros que se dibujan (los que se juntan con la vista quieta no la mueven) y en el celular o con la calidad liviana va con una sola ola
 export function correr(motor) { const c = motor.cieloU, quieto = matchMedia('(prefers-reduced-motion: reduce)'); Object.assign(U, { agAlto: c.alto, agHor: c.hor, agSolC: c.solC, agSolD: c.solD, agNo: c.noche }); let ant = 0; motor.previas.push(() => { const q = motor.calidad(); U.agS.value = q === 'liviana' || (motor.tactil && q !== 'alta') ? 1 : 0; });
   motor.despues.push(() => { const t = performance.now(); if (!quieto.matches) U.agT.value += Math.min(0.05, (t - ant) / 1000); ant = t; }); motor.agua = { U, tiempo: () => U.agT.value }; }
+
+// el contorno de un agua dibujado con pocos puntos: las esquinas se redondean y la orilla va y viene, como la de verdad. Sale del lugar: siempre igual
+export function orillaNatural(P) { const n = P.length, D = P.map((a, i) => { const b = P[(i + 1) % n], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1e-6; return { l, x: (b[0] - a[0]) / l, z: (b[1] - a[1]) / l }; }), A = Math.abs(P.reduce((s, a, i) => { const b = P[(i + 1) % n]; return s + a[0] * b[1] - b[0] * a[1]; }, 0) / 2), tam = Math.sqrt(A), am = Math.min(1.3, tam * 0.022), Q = []; if (2 * A / D.reduce((s, d) => s + d.l, 0) < 4) return P;   // angosta: es un canal, queda como se dibujó
+  P.forEach((p, i) => { const e = D[(i + n - 1) % n], f = D[i], a = Math.min(e.l * 0.46, tam * 0.24), b = Math.min(f.l * 0.46, tam * 0.24), A = [p[0] - e.x * a, p[1] - e.z * a], B = [p[0] + f.x * b, p[1] + f.z * b], m = Math.max(2, Math.min(14, Math.ceil((a + b) / 2.5))); for (let j = 0; j <= m; j++) { const t = j / m, u = 1 - t; Q.push([u * u * A[0] + 2 * u * t * p[0] + t * t * B[0], u * u * A[1] + 2 * u * t * p[1] + t * t * B[1]]); }
+    const r = f.l - b - Math.min(f.l * 0.46, tam * 0.24), k = Math.floor(r / 3); for (let j = 1; j < k; j++) Q.push([B[0] + f.x * r * j / k, B[1] + f.z * r * j / k]); });
+  const S = Q.filter((q, i) => { const a = Q[(i + Q.length - 1) % Q.length]; return Math.hypot(q[0] - a[0], q[1] - a[1]) > 0.35; }), m = S.length, va = (x, z) => Math.sin(x * 0.17 + z * 0.11 + 1.7) * 0.55 + Math.sin(x * 0.37 - z * 0.33 + 4.2) * 0.3 + Math.sin(x * 0.71 + z * 0.83) * 0.15;
+  return S.map((q, i) => { const a = S[(i + m - 1) % m], b = S[(i + 1) % m], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1, k = am * va(q[0], q[1]); return [q[0] + dz / l * k, q[1] - dx / l * k]; }); }
 
 // la malla de una laguna, acostada (x, -z) como las demás superficies antes de apoyarlas: el espejo entero y encima, contra la orilla, una franja con uv.x de 1 (el borde) a 0
 export function laguna(pts, huecos) { const V = p => new THREE.Vector2(p[0], -p[1]), sh = new THREE.Shape(pts.map(V)); for (const h of huecos || []) if (h.length > 2) sh.holes.push(new THREE.Path(h.map(V))); const g = new THREE.ShapeGeometry(sh), P = Array.from(g.attributes.position.array), I = Array.from(g.index.array), T = new Array(P.length / 3 * 2).fill(0), area = L => L.reduce((s, a, i) => { const b = L[(i + 1) % L.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0) / 2, per = pts.reduce((s, a, i) => { const b = pts[(i + 1) % pts.length]; return s + Math.hypot(b[0] - a[0], b[1] - a[1]); }, 0), W = Math.min(3, 0.75 * Math.abs(area(pts)) / Math.max(per, 1));

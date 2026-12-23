@@ -2,11 +2,11 @@
 // recién cuando se usan. Todos los iguales del lugar se dibujan juntos: de cerca con todo el detalle, a media distancia con menos, de lejos en un solo dibujo y, cuando en la
 // pantalla miden un centímetro (una playa con miles de autos vista de arriba), con lo justo para la silueta.
 // Un solo material sirve para la chapa, la goma, el vidrio de lejos y las luces: cada vértice dice qué es; cada camión, de qué color.
-import { THREE } from './nucleo.js?v=4486656a';
-import { traer } from './muebles3d.js?v=4486656a';
-import { ACAB, AFUERA, LAMINAS } from './afuera-datos.js?v=4486656a';
-import * as VEH from './vehiculos.js?v=4486656a';
-import { LEJOS } from './campo.js?v=4486656a';
+import { THREE } from './nucleo.js?v=5d1ef50b';
+import { traer } from './muebles3d.js?v=5d1ef50b';
+import { ACAB, AFUERA, LAMINAS } from './afuera-datos.js?v=5d1ef50b';
+import * as VEH from './vehiculos.js?v=5d1ef50b';
+import { LEJOS } from './campo.js?v=5d1ef50b';
 const AQUI = new URL('3d/', import.meta.url).href, oscuro = () => document.documentElement.dataset.tema === 'oscuro';
 
 // ---------- el material ----------

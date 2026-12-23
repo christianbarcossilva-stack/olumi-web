@@ -3,7 +3,7 @@
 //  · Ver desde una cámara: la vista se pone en el lugar de la cámara, mirando hacia donde apunta; de noche, con filtro de visión nocturna.
 //  · Hora real: elige mañana, mediodía, atardecer, hora azul o noche según el reloj de quien mira, y se va corriendo sola.
 //  · Clima: despejado, nublado, lluvia (con gotas y piso mojado) o niebla; «Real» pregunta el tiempo de la ciudad a Open-Meteo (servicio abierto, sin cuenta ni clave; solo viaja la ciudad).
-import { porDentro, mejorVista } from './recorrido.js?v=4486656a';
+import { porDentro, mejorVista } from './recorrido.js?v=5d1ef50b';
 
 export function extras(M) { const { motor, objs, raiz } = M, THREE = motor.THREE, C = motor.C, doc = document.documentElement, X = { tour: null, cam: null, auto: 0 };
   const el = (h) => { const d = document.createElement('div'); d.innerHTML = h; return d.firstElementChild; };
