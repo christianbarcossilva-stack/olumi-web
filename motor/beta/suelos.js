@@ -35,6 +35,7 @@ varying vec2 vSur; uniform vec3 uVeA; uniform vec3 uVeB; uniform float uSurco;
 #endif
 ${PASTO_GLSL}uniform float uNu;
 float suH( vec2 i ) { return fract( sin( dot( i, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }
+float suK( vec2 i ) { vec3 p = fract( i.xyx * 0.1031 ); p += dot( p, p.yzx + 33.33 ); return fract( ( p.x + p.y ) * p.z ); }   // otro azar, sin seno (D. Hoskins): da lo mismo en todas las placas
 // a cuántos metros está el camino más cercano: x = metros (con signo), y = cuál es. Los caminos van todos más o menos para el mismo lado, ondulando, cada sp metros
 vec2 suCamino( vec2 p, vec2 d, float sp ) { vec2 t = vec2( - d.y, d.x ); float x = dot( p, d ), y = dot( p, t ), a = 0.021 * x + 1.3, b = 0.047 * x + 0.013 * y + 4.1; float v = y + 13.0 * sin( a ) + 4.6 * sin( b ) , gx = 13.0 * 0.021 * cos( a ) + 4.6 * 0.047 * cos( b ), gy = 1.0 + 4.6 * 0.013 * cos( b ); v /= sp; return vec2( ( fract( v ) - 0.5 ) * sp / length( vec2( gx, gy ) ), floor( v ) ); }
 // dos ruedas (medio ancho de trocha y de rueda): 1 donde pisan
@@ -82,9 +83,12 @@ const MAPA = `#include <map_fragment>
 #else
   vec2 pj = p, tj = uSuJ.xy;
 #endif
-  { vec2 q = pj / tj, f = abs( fract( q + 0.5 ) - 0.5 ) * tj, an = max( fwidth( pj ), vec2( 0.004 ) ), j = ( 1.0 - smoothstep( vec2( 0.0 ), an, f - 0.005 - 0.006 * n3.g ) ) * min( vec2( 1.0 ), 0.012 / an ), i = floor( q ); float t = suH( i ), u = suH( i + 17.0 ), jm = min( f.x, f.y ); float le = mix( 0.5, 1.0, medio ); l *= 1.0 + ( t - 0.5 ) * 0.1 * le; c *= mix( vec3( 1.0 ), mix( vec3( 1.018, 1.0, 0.975 ), vec3( 0.985, 1.0, 1.02 ), u ), le );
+  { vec2 q = pj / tj, f = abs( fract( q + 0.5 ) - 0.5 ) * tj, an = max( fwidth( pj ), vec2( 0.004 ) ), j = ( 1.0 - smoothstep( vec2( 0.0 ), an, f - 0.005 - 0.006 * n3.g ) ) * min( vec2( 1.0 ), 0.012 / an ), i = floor( q ); float t = suH( i ), u = suH( i + 17.0 ), jm = min( f.x, f.y ); float le = mix( 0.5, 1.0, medio ); l *= 1.0 + ( t - 0.5 ) * 0.14 * le; c *= mix( vec3( 1.0 ), mix( vec3( 1.02, 1.0, 0.972 ), vec3( 0.983, 1.0, 1.022 ), u ), le );
     l *= 1.0 - 0.5 * max( j.x, j.y ) - ( 1.0 - smoothstep( 0.0, 0.3 + 0.3 * n2.g, jm ) ) * ( 0.05 + 0.1 * n2.b );   // cada paño con su gris; la mugre se junta en la junta
-    if ( u < 0.17 ) { float gi = textureGrad( tSuD, p / 4.6 + t * 7.0, dpx / 4.6, dpy / 4.6 ).a; l *= 1.0 - 0.36 * smoothstep( 0.12, 0.6, gi ) * medio; }   // alguna losa partida
+    // una losa de cada seis tiene una grieta fina (3 a 6 mm) que cruza de junta a junta, sin ramas; la mitad de esas, además, la esquina partida. A veinticinco metros ya no se ven
+    { float g0 = suK( i + 41.0 ), ga = suK( i + 143.0 ), gb = suK( i + 247.0 ), gs = suK( i + 351.0 ), ap = 0.0016 + 0.0016 * suK( i + 453.0 ); vec2 lo = ( q - i ) * tj, c1 = g0 < 0.5 ? lo : lo.yx, T1 = g0 < 0.5 ? tj : tj.yx, es = T1 * vec2( 0.16 + 0.12 * gb, 0.14 + 0.1 * ga ), c2 = vec2( ga < 0.5 ? c1.x : T1.x - c1.x, gb < 0.5 ? c1.y : T1.y - c1.y );
+      float x = c1.x + t * 40.0, on = 0.07 * sin( x * 1.9 ) + 0.035 * sin( x * 5.3 + 1.7 ) + 0.013 * sin( x * 16.7 + 0.6 ) + ( q1.r - 0.5 ) * 0.016, d = abs( c1.y - T1.y * mix( 0.32 + 0.36 * ga, 0.32 + 0.36 * gb, c1.x / T1.x ) - on ); if ( gs < 0.085 ) d = min( d, abs( ( c2.x / es.x + c2.y / es.y - 1.0 ) / length( 1.0 / es ) + on * 0.15 ) );
+      float pd = max( fwidth( d ), 1e-4 ); l *= 1.0 - 0.62 * step( gs, 0.17 ) * ( 1.0 - smoothstep( 0.0, max( ap, pd ), d ) ) * min( 1.0, ap * 2.6 / pd ) * ( 1.0 - smoothstep( 13.0, 25.0, length( vViewPosition ) ) ); }
     if ( t > 0.95 ) { l *= 1.0 + 0.05 * le; c = mix( c, vec3( dot( c, vec3( 0.333 ) ) ), 0.5 ); }   // y alguna cambiada, más nueva
     l += ( texture2D( tSuR, vec2( p.x / 0.7, p.y / 21.0 ) ).r - 0.5 ) * 0.07 * cerca; }
 #endif
@@ -109,7 +113,12 @@ const MAPA = `#include <map_fragment>
   }
 #else
 #if SUELO_T < 3
-  { vec2 h = suCamino( p, vec2( 0.985, 0.174 ), 12.0 ), j = suCamino( p, vec2( -0.26, 0.966 ), 17.0 ); float ga = smoothstep( 0.35, 0.7, n1.r * 0.45 + n2.g * 0.55 ) * uSuJ.z, r = max( suRuedas( h.x, 0.92, 0.26 ) * step( 0.45, suH( h.yy + 0.5 ) ), suRuedas( j.x, 0.92, 0.24 ) * step( 0.62, suH( j.yy + 3.5 ) ) ); l *= 1.0 - r * ga * 0.13 * mix( 0.5, 1.0, medio ); }   // goma en el piso
+  { vec2 h = suCamino( p, vec2( 0.985, 0.174 ), 12.0 ), j = suCamino( p, vec2( -0.26, 0.966 ), 17.0 ); float ga = smoothstep( 0.35, 0.7, n1.r * 0.45 + n2.g * 0.55 ) * uSuJ.z, r = max( suRuedas( h.x, 0.92, 0.26 ) * step( 0.45, suH( h.yy + 0.5 ) ), suRuedas( j.x, 0.92, 0.24 ) * step( 0.62, suH( j.yy + 3.5 ) ) ); l *= 1.0 - r * ga * ( SUELO_T == 1 ? 0.2 : 0.13 ) * mix( 0.6, 1.0, medio );   // goma en el piso
+#if SUELO_T == 1
+    float vh = step( 0.45, suH( h.yy + 0.5 ) ), vj = step( 0.62, suH( j.yy + 3.5 ) ), me2 = max( ( 1.0 - smoothstep( 0.05, 0.6, abs( h.x ) + ( n3.g - 0.5 ) * 0.5 ) ) * vh, ( 1.0 - smoothstep( 0.05, 0.55, abs( j.x ) + ( n3.g - 0.5 ) * 0.5 ) ) * vj ), cer = max( ( 1.0 - smoothstep( 1.4, 4.2, abs( h.x ) ) ) * vh, ( 1.0 - smoothstep( 1.4, 4.2, abs( j.x ) ) ) * vj ) * uSuJ.z; l *= 1.0 - me2 * uSuJ.z * ( 0.06 + 0.16 * n2.g ) - cer * ( 0.02 + 0.07 * n2.b );   // lo que gotea entre las ruedas y el piso opaco de donde se pasa siempre
+    vec2 ce = floor( p / 4.7 ), f = fract( p / 4.7 ) - 0.32 - 0.36 * vec2( suH( ce + 61.0 ), suH( ce + 67.0 ) ); float ma = suH( ce + 71.0 ), ra = 0.05 + 0.12 * suH( ce + 73.0 ), dm = length( f * vec2( 1.0, 0.75 + 0.7 * ma ) ) + ( n3.g - 0.5 ) * 0.1 + ( n3.b - 0.5 ) * 0.05, op = ma < 0.12 + 0.5 * cer ? 1.0 - smoothstep( ra * 0.15, ra, dm ) : 0.0; l *= 1.0 - 0.24 * op; suR -= 0.12 * op;   // manchones de aceite viejo, de borde blando, donde más se pasa
+#endif
+  }
 #endif
 #endif
   // goteo de aceite: una mancha chica en algunas celdas, y lo mojado grande y apenas
@@ -127,7 +136,7 @@ export function suelo3d(k, o = {}, escala = 1) { const q = S[k]; if (!q) return 
   m = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: q.r, metalness: 0, ...oo }); m.roughness = q.r; m.defines = { ...m.defines, ...(hierba ? { SUELO_HIERBA: 1, ...(q.campo ? { SUELO_CAMPO: 1 } : {}) } : { SUELO_T: t, ...(t ? {} : { SUELO_FLOJO: 1 }), SU_ESC: t === 2 ? '1.15' : t === 0 ? '1.45' : '1.9' }), ...(V ? { SUELO_VIA: 1 } : {}) };
   m.onBeforeCompile = sh => { Object.assign(sh.uniforms, u); sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vSuW;\n#ifdef SUELO_VIA\nattribute vec3 aVia; varying vec3 vSuV;\n#endif\n#ifdef SUELO_FLOJO\nvarying vec2 vSur;\n#endif').replace('#include <project_vertex>', '#include <project_vertex>\nvSuW = ( modelMatrix * vec4( transformed, 1.0 ) ).xz;\n#ifdef SUELO_VIA\nvSuV = aVia;\n#endif\n#ifdef SUELO_FLOJO\nvSur = uv;\n#endif'); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', FS + (hierba ? ' uniform sampler2D tSuC; uniform float uSuK; uniform vec4 uCa;' : '')).replace('#include <map_fragment>', MAPA)
     .replace('#include <lights_fragment_end>', hierba ? '#include <lights_fragment_end>\nluCont *= mix( 0.3, 1.0, smoothstep( 14.0, 34.0, length( vViewPosition ) ) );' : '#include <lights_fragment_end>').replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = clamp( roughnessFactor + suR, 0.3, 1.0 );').replace('#include <normal_fragment_maps>', hierba ? '#include <normal_fragment_maps>' : '#include <normal_fragment_maps>\nnormal = normalize( normal + ( viewMatrix * vec4( suN.x, 0.0, suN.y, 0.0 ) ).xyz );'); };
-  m.customProgramCacheKey = () => 'suelo11' + (hierba ? q.campo ? 'c' : 'h' : t) + (V ? 'v' : ''); m.name = 'suelo:' + k; m.userData.suelo3d = k; m.userData.alb = mediaSuelo(k); MT.set(key, m); return m; }
+  m.customProgramCacheKey = () => 'suelo12' + (hierba ? q.campo ? 'c' : 'h' : t) + (V ? 'v' : ''); m.name = 'suelo:' + k; m.userData.suelo3d = k; m.userData.alb = mediaSuelo(k); MT.set(key, m); return m; }
 
 // ---------- el encuentro de dos suelos ----------
 // Una franja sobre el borde. Contra lo verde, los dos se meten uno en el otro: manchones de tierra hacia el pasto y pasto hacia la tierra, con el mismo dibujo
