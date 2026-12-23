@@ -9,7 +9,7 @@ const punto = (T, d, ...m) => { const t = new T(d, ...m); t.format = THREE.RGBAF
 const cubo0 = () => { const c = document.createElement('canvas'); c.width = c.height = 1; const t = new THREE.CubeTexture([c, c, c, c, c, c]); t.needsUpdate = true; return t; };
 // sh: sondas (3 bloques por ambiente) · tabla: los datos de cada página, ambiente y pared · mapa: de qué ambiente es cada cuadro del piso · sup: los mapas de superficies
 // m: esquina del mapa (x, z), cuadros por metro · k: cuadros a lo ancho y a lo alto, ambiente donde está la cámara, cuánto pesa el reflejo del lugar
-// c0, c1: caja del ambiente de la cámara (en sus ejes) · c2: desde dónde se sacó el reflejo, y el último nivel del cubo
+// c0, c1: caja del ambiente de la cámara (en sus ejes); en w, lo más que puede reflejar de día una ventana y cuánto brillan las lámparas · c2: desde dónde se sacó el reflejo, y el último nivel del cubo
 // s: x = cuánto se ve lo de afuera cuando la cámara está adentro (la cámara abre para el ambiente; por la ventana queda claro, no quemado) · y, z, w = el tinte de lo de adentro visto desde afuera (de noche, más claro y cálido: la oficina prendida contra la calle oscura)
 // pl: con la obra cortada (vistas.js), el plano del corte: lo que quedó del lado que se saca está al aire libre
 // fa: de noche, afuera, lo que alumbran los faroles, los portones y las ventanas prendidas (arriba cuánto, abajo desde dónde) · f0, f1: su esquina, cuadros por metro, tamaño y pisos
@@ -52,10 +52,17 @@ vec4 luMapa( vec4 w, vec3 p, vec3 n ) { int f = int( w.x ); vec2 q, r, o; float 
   { vec2 p = q - 0.5, f = fract( p ), i = p - f, f2 = f * f, f3 = f2 * f, w0 = ( 1.0 - 3.0 * f + 3.0 * f2 - f3 ) / 6.0, w1 = ( 3.0 * f3 - 6.0 * f2 + 4.0 ) / 6.0, g = w0 + w1, a = i - 0.5 + w1 / g, b = i + 1.5 + f3 / 6.0 / ( 1.0 - g ), z = 1.0 / vec2( textureSize( uLuz.sup, 0 ) ); a = ( clamp( a, vec2( 0.5 ), r - 0.5 ) + o ) * z; b = ( clamp( b, vec2( 0.5 ), r - 0.5 ) + o ) * z;
   return mix( mix( textureLod( uLuz.sup, b, 0.0 ), textureLod( uLuz.sup, vec2( a.x, b.y ), 0.0 ), g.x ), mix( textureLod( uLuz.sup, vec2( b.x, a.y ), 0.0 ), textureLod( uLuz.sup, a, 0.0 ), g.x ), g.y ); } }
 // lo que refleja una superficie adentro: el cubo del ambiente de la cámara, corregido para que cada cosa quede en su lugar; en los otros, la luz del aire
-vec3 luRefleja( int f, vec3 p, vec3 r, float ru ) { vec3 s = max( luA * 0.3183 + ( luX * r.x + luY * r.y + luZ * r.z ) * 0.4775, luA * 0.04 );
+vec3 luRefleja( int f, vec3 p, vec3 r, float ru, float tope ) { vec3 s = max( luA * 0.3183 + ( luX * r.x + luY * r.y + luZ * r.z ) * 0.4775, luA * 0.04 );
   if ( uLuz.k.w > 0.0 && f == int( uLuz.k.z ) ) { vec4 a = texelFetch( uLuz.tabla, ivec2( 0, f ), 0 ); vec3 P = vec3( p.x * a.x + p.z * a.y, p.y, p.z * a.x - p.x * a.y ), R = vec3( r.x * a.x + r.z * a.y, r.y, r.z * a.x - r.x * a.y ); R += vec3( equal( R, vec3( 0.0 ) ) ) * 1e-5;
     vec3 t = max( ( uLuz.c0.xyz - P ) / R, ( uLuz.c1.xyz - P ) / R ); float d = min( min( t.x, t.y ), t.z ); vec3 q = P + R * max( d, 0.0 ) - uLuz.c2.xyz; q = vec3( q.x * a.x - q.z * a.y, q.y, q.x * a.y + q.z * a.x );
-    float k = 1.0 - ru; s = mix( s, textureLod( uLuz.cubo, q, uLuz.c2.w * ( 1.0 - k * k ) ).rgb, uLuz.k.w ); }
+    float k = 1.0 - ru; vec3 c;
+#if ! defined( OPAQUE ) && defined( STANDARD )
+    // en un vidrio limpio una lámpara se refleja nítida, sin la aureola que le deja el cubo desenfocado: se recorta donde brilla más de un tercio de lo suyo (c1.w), y lo demás queda bajo.
+    // tope: de día, en una ventana, lo de afuera es mucho más fuerte y el reflejo de adentro no pasa del tono de una pared: la lámpara no se ve
+    if ( ru < 0.16 ) { float l = uLuz.c1.w; c = min( textureLod( uLuz.cubo, q, 0.0 ).rgb, vec3( tope > 0.0 ? tope : l > 0.0 ? l * ( uLuz.c0.w > 0.0 ? 0.1 : 0.04 ) : 1e3 ) ); if ( l > 0.0 && tope <= 0.0 ) { vec3 b = textureLod( uLuz.cubo, q, 0.5 ).rgb; float m = max( b.r, max( b.g, b.b ) ) / l; c = mix( c, b / max( m, 1e-3 ), smoothstep( 0.2, 0.45, m ) ); } } else
+#endif
+    c = textureLod( uLuz.cubo, q, uLuz.c2.w * ( 1.0 - k * k ) ).rgb;
+    s = mix( s, c, uLuz.k.w ); }
   return s; }
 // los faroles: la luz que llega a un punto de afuera (la cantidad y de dónde viene en promedio están en una grilla: cuesta lo mismo uno que cien)
 vec3 luFarol( vec3 p, vec3 n ) { vec3 g = vec3( ( p.xz - uLuz.f0.xy ) * uLuz.f0.z, 0.5 + sqrt( clamp( p.y * uLuz.f0.w, 0.0, 1.0 ) ) * ( uLuz.f1.z - 1.0 ) ), t = 1.0 / vec3( uLuz.f1.xy, uLuz.f1.z * 2.0 ); if ( any( lessThan( g.xy, vec2( 0.5 ) ) ) || any( greaterThan( g.xy, uLuz.f1.xy - 0.5 ) ) ) return vec3( 0.0 );
@@ -74,7 +81,11 @@ C.lights_fragment_maps += `
     if ( luG.y < - 0.9 ) { const vec3 L = vec3( 0.2126, 0.7152, 0.0722 ); luE = mix( luA * dot( luE, L ) / max( dot( luA, L ), 1e-5 ), luE, 0.5 ) * luT.w; }   // el cielorraso recibe solo rebote: se levanta para que un techo blanco se vea blanco, y se tiñe a medias con el piso y a medias con la luz del ambiente, como las paredes
     irradiance = mix( irradiance, luE * luT.z, luQ );
 #if defined( RE_IndirectSpecular )
-    vec3 luR = normalize( mix( reflect( - geometryViewDir, geometryNormal ), geometryNormal, pow4( material.roughness ) ) ); radiance = mix( radiance, luRefleja( luF, luP, normalize( ( vec4( luR, 0.0 ) * viewMatrix ).xyz ), material.roughness ) * luT.z, luQ );
+    vec3 luR = normalize( mix( reflect( - geometryViewDir, geometryNormal ), geometryNormal, pow4( material.roughness ) ) ); float luTo = 0.0;
+#if ! defined( OPAQUE ) && defined( STANDARD ) && ! defined( USE_MAP )
+    if ( uLuz.c0.w > 0.0 && material.roughness < 0.16 && luDonde( luP - luG * 0.3, luG ).x < 0.5 ) luTo = uLuz.c0.w;   // de día, en una ventana, lo de afuera es mucho más fuerte que cualquier lámpara
+#endif
+    radiance = mix( radiance, luRefleja( luF, luP, normalize( ( vec4( luR, 0.0 ) * viewMatrix ).xyz ), material.roughness, luTo ) * luT.z, luQ );
 #endif
   }
   if ( uLuz.f1.w > 0.5 && luQ < 0.99 ) irradiance += luFarol( luP, luN ) * ( 1.0 - luQ ); }

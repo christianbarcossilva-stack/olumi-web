@@ -9,7 +9,7 @@ const TIPOS = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/cs
 const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]); let f = u.startsWith('/_p/') ? path.join(AQUI, u.slice(4)) : path.join(RAIZ, u);
   if (!f.startsWith(RAIZ)) { r.writeHead(403); return r.end(); } if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');
   fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': TIPOS[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-store' }); r.end(d); }); });
-const PARTES = process.argv.slice(2).length ? process.argv.slice(2) : ['2d', 'relevar', 'inspector', 'conectar', 'copiar', 'muebles', 'ambientes', 'techos', 'pdf', 'planta2d', 'paseo', 'prefs', 'pedir', 'presencia', 'herr', 'autos', 'afuera', 'construido', 'desarmar', 'puertas', 'construir', 'obra', 'lector', 'plano', 'deshacer', 'lamina', 'luz', 'colgado', 'instala', 'colgado', 'vision', 'recorrido', 'verde', 'cercos', 'lotes', 'arranque', 'pantalla'];
+const PARTES = process.argv.slice(2).length ? process.argv.slice(2) : ['2d', 'relevar', 'inspector', 'conectar', 'copiar', 'muebles', 'ambientes', 'techos', 'pdf', 'planta2d', 'paseo', 'prefs', 'pedir', 'presencia', 'herr', 'autos', 'afuera', 'construido', 'desarmar', 'puertas', 'construir', 'obra', 'lector', 'plano', 'deshacer', 'lamina', 'luz', 'manchas', 'instala', 'colgado', 'vision', 'recorrido', 'verde', 'cercos', 'lotes', 'arranque', 'pantalla'];
 const R = []; const ok = (nom, bien, det = '') => { R.push([bien, nom, det]); console.log((bien ? 'PASA ' : 'FALLA') + '  ' + nom + (det ? '  · ' + det : '')); };
 
 async function pagina(b, W, H, errs, tactil) {
