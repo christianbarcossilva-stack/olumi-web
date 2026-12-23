@@ -1,6 +1,6 @@
 // Motor común (beta) · los programas de la placa (23/12). Cada clase de material necesita uno y compilarlo tarda: medio segundo en una Mac nueva. La librería los pide de a uno y espera con la
 // página trabada: la primera visita a una oficina quedaba 15 segundos muerta. Acá se piden todos juntos, se compilan aparte y, mientras falte alguno, queda en pantalla la última imagen entera.
-export function programas(renderer, scene) { const dibuja = renderer.renderBufferDirect, VI = new WeakMap(), P = { espera: [], total: 0, desde: 0, falto: false }; let pide = [], blanco = null;
+export function programas(renderer, scene) { const dibuja = renderer.renderBufferDirect, VI = new WeakMap(), P = { espera: [], total: 0, desde: 0, falto: false, cupo: 3 }; let pide = [], blanco = null;
   // ?frio=1, para las pruebas: hace de cuenta que es la primera visita (la placa guarda lo compilado y desde la segunda no se nota)
   if (/[?&]frio=1/.test(location.search)) { const gl = renderer.getContext(), s = gl.shaderSource, sal = (1 + Math.random()).toFixed(7) + 'e-9'; gl.shaderSource = (x, t) => { const i = t.lastIndexOf('}'); s.call(gl, x, t.slice(0, i) + (/gl_Position/.test(t) ? ` gl_Position.x += ${sal};\n` : /pc_fragColor/.test(t) ? ` pc_fragColor.rgb += vec3( ${sal} );\n` : '') + t.slice(i)); }; }
   // la misma pintura pide otro programa según la malla (repetida, con color por copia, con huesos, con tangentes) y según los cortes que la atraviesan
@@ -8,14 +8,16 @@ export function programas(renderer, scene) { const dibuja = renderer.renderBuffe
   const clase = (o, g, m) => (o.isInstancedMesh ? 1 : 0) | (o.instanceColor ? 2 : 0) | (o.isSkinnedMesh ? 4 : 0) | (g.attributes.tangent ? 8 : 0) | (g.attributes.color ? g.attributes.color.itemSize === 4 ? 32 : 16 : 0) | (g.attributes.uv1 ? 64 : 0) | (g.morphAttributes.position ? 128 : 0) | m.side << 8 | cortes(m) << 10 | sello() << 13;
   const ficha = m => { const v = m.transparent ? 0 : m.version; let e = VI.get(m); if (!e || e.v !== v) VI.set(m, e = { v, k: new Map(), n: (e ? e.n : 0) + 1 }); return e; }, lista = q => q.ps && (q.ps.every(p => p.isReady()) || performance.now() - q.t > 20000);   // las transparentes de dos caras cambian de versión en cada cuadro; a una que cambia a cada rato (e.n) no se la espera, así nunca queda la imagen retenida
   const falta = (o, g, m) => { const e = ficha(m); if (e.n > 6) return false; const c = clase(o, g, m), q = e.k.get(c); if (q === true) return false; if (!q) { const it = { o, m, e, c, esp: true }; e.k.set(c, it); pide.push(it); blanco = renderer.getRenderTarget(); return true; }
-    if (lista(q)) { e.k.set(c, true); return false; } if (!q.esp && q.ps) { q.esp = true; P.espera.push(q); P.total++; } return true; };
+    // la placa termina de armar cada programa la primera vez que lo usa (unos 60 ms): van de a tres por cuadro, y la página sigue respondiendo
+    if (lista(q)) { const N = q.ps.filter(p => !p._uso); if (N.length) { if (P.cupo <= 0) return true; P.cupo -= N.length; for (const p of N) p._uso = true; } e.k.set(c, true); return false; } if (!q.esp && q.ps) { q.esp = true; P.espera.push(q); P.total++; } return true; };
   renderer.renderBufferDirect = (c, s, g, m, o, gr) => { if (s === scene) { const k = cortes(m) + sello() * 8; if (o._pm !== m || o._pv !== m.version || o._pk !== k) { if (falta(o, g, m)) { P.falto = true; return; } o._pm = m; o._pv = m.version; o._pk = k; } } dibuja.call(renderer, c, s, g, m, o, gr); };
   const manda = (L, cam) => { const antes = renderer.getRenderTarget(), t = performance.now(); renderer.setRenderTarget(blanco); try { renderer.compile({ traverse: f => L.forEach(q => f(q.o)), traverseVisible() {} }, cam, scene); } finally { renderer.setRenderTarget(antes); }
     for (const q of L) { q.e.v = q.m.transparent ? 0 : q.m.version; q.ps = [...(renderer.properties.get(q.m).programs || new Map()).values()]; q.t = t; } };
   // lo que faltó en este cuadro
   P.compila = cam => { const L = pide; pide = []; if (!L.length) return; if (!P.espera.length) { P.total = 0; P.desde = performance.now(); } P.total += L.length; P.espera.push(...L); manda(L, cam); };
   // ¿están todos? (se pregunta una vez por cuadro)
-  P.listos = () => { P.espera = P.espera.filter(q => !lista(q)); return !P.espera.length; };
+  // (de los que ya están se leen acá sus variables, sin dibujos de por medio: si no, cada lectura espera a que la placa termine lo anterior)
+  P.listos = () => { P.espera = P.espera.filter(q => { if (!lista(q)) return true; for (const p of q.ps) if (!p._lee) { p._lee = true; p.getUniforms(); p.getAttributes(); } return false; }); return !P.espera.length; };
   // con la vista quieta: lo que todavía no entró en cámara se va compilando de fondo, así al girar ya está
   P.barre = cam => { const L = []; scene.traverse(o => { const g = o.geometry; if (!g || !o.material || !g.attributes) return; for (const m of Array.isArray(o.material) ? o.material : [o.material]) { if (!m || m.visible === false) continue; const e = ficha(m), c = clase(o, g, m); if (!e.k.has(c)) { const it = { o, m, e, c }; e.k.set(c, it); L.push(it); } } }); if (L.length && blanco) manda(L, cam); return L.length; };
   return P; }
