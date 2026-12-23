@@ -1,7 +1,7 @@
 // Equipos de red · qué modelos del taller lleva cada uno (servidor/taller3d/afuera/piezas/red.py) y dónde va cada parte. El frente mira a +z, como todos los equipos.
 // Un switch es una sola malla hecha de partes: su caja, una boca por cada toma del dato, sus jaulas de fibra y chapa lisa en lo que sobra. Dos switches iguales comparten el dibujo aunque uno esté caído.
-import { THREE } from './nucleo.js?v=53';
-import { compuesto, armar } from './afuera.js?v=31';
+import { THREE } from './nucleo.js?v=54';
+import { compuesto, armar } from './afuera.js?v=32';
 const PASO = 0.014, FILA = 0.013, SFP = 0.0152, PARED = -0.02;   // cada cuánto va una boca, el alto de una fila, el ancho de una jaula de fibra y dónde queda la pared (un equipo se cuelga a 2 cm)
 const lugar = (x = 0, y = 0, z = 0, kx = 1, kz = 1, ky = 1) => new THREE.Matrix4().makeTranslation(x, y, z).scale(new THREE.Vector3(kx, ky, kz));
 // cada caja: ancho, alto, fondo, dónde está su frente (z), su hueco para las bocas [x0, x1], a qué altura está la fila de arriba, cuántas filas entran y cuánto sale atrás el cable
