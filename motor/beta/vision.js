@@ -1,7 +1,7 @@
 // Motor común · lo que ve cada cámara, dibujado en el piso (22/12/2026). Se corta en las paredes, en las estibas y en lo que sea alto (campo.js), y se rehace
 // solo cuando cambia algo: una pared nueva, una puerta que se abre, un camión que se corre. Con la cámara elegida se ven las distancias de la norma EN 62676-4.
 // También el tamaño de cámaras y antenas: de lejos se agrandan para encontrarlas y de cerca quedan en su medida real.
-import { THREE } from './nucleo.js?v=62';
+import { THREE } from './nucleo.js?v=63';
 import { campo, nitidez, REAL, LEJOS, CAMBIAN } from './campo.js?v=3';
 const APERTURA = { bullet: 80, domo: 110, torreta: 100, ptz: 360, ojo: 360, multisensor: 180, lpr: 30, termica: 50, cubo: 110 }, VACIA = new THREE.BufferGeometry();
 const BULTO = new Set(['mueble', 'fila', 'camion', 'chasis', 'rack', 'gabinete', 'ups', 'maquina', 'tanque', 'pallets', 'vehiculo']);

@@ -1,7 +1,7 @@
 // Motor común (beta) · la entrada de un predio (23/12): la caseta de guardia, la balanza de camiones y el control con sus carriles.
 // Se arman con el obrador de naves.js (una malla y un material); la caseta se ve por adentro de verdad: piso, mostrador, monitor con las cámaras y silla.
-import { THREE } from './nucleo.js?v=61';
-import { Obrador, A, pie, monta, hacia, corte, bloque, puerta, numero, aireExterior, bolardo } from './naves.js?v=28';
+import { THREE } from './nucleo.js?v=63';
+import { Obrador, A, pie, monta, hacia, corte, bloque, puerta, numero, aireExterior, bolardo } from './naves.js?v=30';
 import { pantalla } from './seguridad.js?v=1';
 import { baranda } from './exteriores.js?v=1';
 
