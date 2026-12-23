@@ -2,9 +2,9 @@
 // Los dibujos de hojas, agujas y cortezas están en hojas.js y la forma de cada especie en arboles.js. Acá está cómo reciben la luz y el viento, y la
 // arboleda: el conjunto de todos los árboles de la maqueta, que se dibuja junto y con más o menos detalle según lo lejos que esté cada uno.
 // El viento es uno solo: lo calcula la placa de video, mueve más la punta que la base y recorre el lugar como una ola, así dos árboles vecinos no se mueven iguales.
-import { THREE } from './nucleo.js?v=45';
-import { pintar } from './hojas.js?v=1';
-import { formaDe, ESPECIE } from './arboles.js?v=1';
+import { THREE } from './nucleo.js?v=46';
+import { pintar } from './hojas.js?v=2';
+import { formaDe, ESPECIE } from './arboles.js?v=2';
 import { alfombra } from './cesped.js?v=1';
 
 const CEL = typeof matchMedia === 'function' && matchMedia('(pointer:coarse)').matches, TAU = Math.PI * 2, V3 = (x, y, z) => new THREE.Vector3(x, y, z), ARRIBA = V3(0, 1, 0);
@@ -21,7 +21,7 @@ function aTextura(M, srgb) { const t = new THREE.DataTexture(M[0].data, M[0].wid
 function lista(k, L) { if (LAM.get(k)?.color) return; const P = PISOS[k]; if (P) { const q = L.color[0]; P.t.dispose(); P.t.image = { data: q.data, width: q.width, height: q.height }; P.t.needsUpdate = true; if (L.media) P.media.value = L.media; LAM.set(k, { color: P.t }); for (const f of LLEGAN) f(); return; } LAM.set(k, { color: aTextura(L.color, true), relieve: aTextura(L.relieve, false), zonas: L.zonas }); for (const f of LLEGAN) f(); }
 // ya: hace falta en este momento (la foto del inventario); si no, se pide y devuelve null hasta que llegue
 export function laminaDe(k, ya) { const L = LAM.get(k); if (L && L.color) return L; if (ya) { lista(k, pintar(k, ESC)); return LAM.get(k); } if (L) return null; LAM.set(k, {}); const aca = () => { for (const [q, v] of LAM) if (!v.color) setTimeout(() => lista(q, pintar(q, ESC)), 0); };
-  if (!OBR) try { if (typeof OffscreenCanvas === 'undefined') throw 0; OBR = new Worker(new URL('./hojas-obrero.js?v=1', import.meta.url), { type: 'module' }); OBR.onmessage = ({ data: d }) => { d.L ? lista(d.k, d.L) : setTimeout(() => lista(d.k, pintar(d.k, ESC)), 0); }; OBR.onerror = e => { e.preventDefault(); OBR = { postMessage: aca }; aca(); }; } catch (e) { OBR = { postMessage: aca }; }
+  if (!OBR) try { if (typeof OffscreenCanvas === 'undefined') throw 0; OBR = new Worker(new URL('./hojas-obrero.js?v=2', import.meta.url), { type: 'module' }); OBR.onmessage = ({ data: d }) => { d.L ? lista(d.k, d.L) : setTimeout(() => lista(d.k, pintar(d.k, ESC)), 0); }; OBR.onerror = e => { e.preventDefault(); OBR = { postMessage: aca }; aca(); }; } catch (e) { OBR = { postMessage: aca }; }
   OBR.postMessage({ k, E: ESC }); return null; }
 
 // las del piso (suelos.js): la textura existe desde el principio, lisa, y se llena sola cuando llega el dibujo

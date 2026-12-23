@@ -6,7 +6,7 @@
 //     que corren del rack al equipo, del color de su estado; y una puerta con control de acceso, a su controladora si la tiene puesta.
 //     Debajo de cada equipo, un anillo punteado que late. Son solo para ver: no se tocan, no se guardan y no cambian nada de la maqueta.
 // Se prende con Capas › «Maqueta limpia», con ?diseno=limpia en la dirección, o desde la app con M.diseno('limpia').
-import { THREE } from './nucleo.js?v=45';
+import { THREE } from './nucleo.js?v=46';
 
 const ISO = { fov: 10, pitch: 0.6155 };   // 35,26°: el alto de la vista isométrica
 const COL = { ok: '#3f8f86', warn: '#c9933f', crit: '#c0584f', off: '#7f8a96' };
