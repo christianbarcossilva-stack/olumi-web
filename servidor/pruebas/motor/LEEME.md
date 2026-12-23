@@ -48,6 +48,16 @@ Todo es **inventado** (`datos.js`): el repositorio es público y ningún cliente
 
 **Ambientes sin navegador:** `node servidor/pruebas/motor/ambientes.mjs 440 1` arma 440 recintos al azar (tamaño, giro, en L, puertas, ventanas, columnas; el segundo número es la semilla), los amuebla y controla con cuentas propias que nada quede afuera ni encimado, que las puertas abran, que nada alto tape una ventana y que se llegue caminando a cada silla y a cada artefacto. Tarda un par de minutos.
 
+## Al azar (`mono.cjs`)
+Usa el editor y el recorrido como alguien que toca todo, y anota cada error con lo último que hizo. Encuentra lo que la prueba fija no pregunta.
+
+```
+node servidor/pruebas/motor/mono.cjs deposito oscuro 1280x800 120 1        # escena, tema, medida, segundos, semilla
+node servidor/pruebas/motor/mono.cjs "/ondi/beta/#demo" claro 390x844 120 2  # también sirve para las apps
+```
+
+El 23/12, sobre una versión de esa mañana, encontró en dos minutos que la imagen se congelaba al caminar de noche al lado de una luz.
+
 ## Probado que avisa
 El 6/12 se rompió el código a propósito dos veces y la prueba lo marcó:
 - **Sin la pausa del paseo:** marcó que la cámara se movió 1,36 m y que el muñeco no estaba escondido.

@@ -151,7 +151,7 @@ export function recorrer(M) {
     if (fin === celda(x1, z1) && !choca(x1, z1)) pts.push([x1, z1]);
     const out = []; let ax = x0, az = z0, k = 0; while (k < pts.length) { let j = pts.length - 1; while (j > k && !recta(ax, az, pts[j][0], pts[j][1])) j--; out.push(pts[j]); [ax, az] = pts[j]; k = j + 1; } return out; }
   const marca = new THREE.Mesh(new THREE.RingGeometry(0.22, 0.32, 28).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x1d9bf0, transparent: true, opacity: 0.9, depthWrite: false })); marca.visible = false; marca.renderOrder = 4; motor.scene.add(marca);
-  function irA(x, z) { if (!R.on) return; const c = camino(R.x, R.z, x, z) || [[x, z]]; R.ruta = c; R.trabado = 0; const f = c[c.length - 1]; marca.position.set(f[0], R.y + 0.12, f[1]); marca.visible = true; motor.dirty = true; }
+  function irA(x, z) { if (!R.on) return; let c = camino(R.x, R.z, x, z); if (!c || !c.length) c = [[x, z]]; /* tocar donde uno ya está parado da un camino vacío */ R.ruta = c; R.trabado = 0; const f = c[c.length - 1]; marca.position.set(f[0], R.y + 0.12, f[1]); marca.visible = true; motor.dirty = true; }
 
   // ---------- entrar y salir ----------
   async function paseo(on, donde) { if (on === R.on) { if (on && donde) irA(donde[0], donde[1]); return; } R.on = on; motor.caminando = on; if (on) { if (puedeMira()) { motor.mira(true); R.llena = !!M.completa && !M.llena(); if (R.llena) M.completa(true); } } else { motor.mira(false); if (R.llena) { R.llena = false; M.completa(false); } } const b = $('#bpaseo'); if (b) b.setAttribute('aria-pressed', on);
