@@ -2,15 +2,15 @@
 // Sale una lista de trazos por capa, sin saber de hojas: lamina.js la pone a escala (vista previa y PDF) y lamina-dxf.js la escribe para CAD. Los mismos trazos en los dos: miden igual.
 //   { c: capa, t: 'p', P: puntos, z: cerrado, H: huecos, w: grosor en mm, k: color, f: relleno, d: rayas en mm }   { t: 'a', x, y, r, a0, a1 } arco   { t: 't', x, y, s, h: alto en mm, al, r, b, fo } texto
 //   { t: 'b', b: bloque, x, y, r, e } un dibujo repetido (mueble, símbolo de equipo)   { t: 'd', a, b, m: dónde va la línea, s } cota
-import { TIPOS, ABERTURAS, ACC, nivelDe, contorno, curvaDe, arcoDe, areaSig, escaleraPlan, armarPieza } from './piezas.js?v=9993f32b';
-import { grosorDe, tipoDe, encimadas, compartida, manda } from './paredes.js?v=9993f32b';
-import { grilla } from './estructura.js?v=9993f32b';
-import { SIMBOLOS, simboloDe } from './lamina-simbolos.js?v=9993f32b';
-import { silueta } from './lamina-siluetas.js?v=9993f32b';
-import { anchoTexto } from './lamina-pdf.js?v=9993f32b';
-import { hondoNicho } from './aberturas.js?v=9993f32b';
-import { cuenta } from './instalaciones.js?v=9993f32b';
-import { contornoAsc, medidasAsc } from './ascensor.js?v=9993f32b';
+import { TIPOS, ABERTURAS, ACC, nivelDe, contorno, curvaDe, arcoDe, areaSig, escaleraPlan, armarPieza } from './piezas.js?v=4486656a';
+import { grosorDe, tipoDe, encimadas, compartida, manda } from './paredes.js?v=4486656a';
+import { grilla } from './estructura.js?v=4486656a';
+import { SIMBOLOS, simboloDe } from './lamina-simbolos.js?v=4486656a';
+import { silueta } from './lamina-siluetas.js?v=4486656a';
+import { anchoTexto } from './lamina-pdf.js?v=4486656a';
+import { hondoNicho } from './aberturas.js?v=4486656a';
+import { cuenta } from './instalaciones.js?v=4486656a';
+import { contornoAsc, medidasAsc } from './ascensor.js?v=4486656a';
 import poli from './lamina/polygon-clipping-0.15.3.min.js';
 
 const CORTE = 1.2, PI = Math.PI, r3 = v => Math.round(v * 1000) / 1000, r4 = v => Math.round(v * 1e4) / 1e4, fmt = v => (Math.round(v * 100) / 100).toLocaleString('es-UY', { minimumFractionDigits: 2, maximumFractionDigits: 2 });

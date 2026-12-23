@@ -12289,7 +12289,7 @@ function relNav(){const b=document.querySelector('.nav [data-view="pipeline"]');
 /* === 1.68 · Relevamientos con el lugar (Christian 22/12: «esto va a ser lo que impulse esta plataforma, los relevamientos de Olumi»): medís una vez y
    queda todo. El plano, los equipos, los cables, la lista de materiales y el presupuesto salen del mismo lugar (relevamientos.lugar, opcional).
    La pantalla vive aparte (relevar/) y se baja al abrirla; acá están solo los enganches. Lo de antes (ítems, fotos, planos, PDF) sigue igual. === */
-let RV=null,RVM=null;const RV_V=2;
+let RV=null,RVM=null;const RV_V=3;
 function rvCarga(){if(!RV){if(!document.getElementById('rvCss')){const l=document.createElement('link');l.id='rvCss';l.rel='stylesheet';l.href='relevar/relevar.css?v='+RV_V;document.head.append(l)}RV=import(new URL('relevar/relevar.js?v='+RV_V,location.href).href).then(m=>RVM=m,e=>{RV=null;throw e})}return RV}
 const rvHay=r=>!!(r&&r.lugar&&(r.lugar.amb||[]).length),rvEq=r=>rvHay(r)&&(r.lugar.eq||[]).length>0;
 /* el producto de la empresa para cada renglón. El cable también puede estar cargado por bobina o por caja */

@@ -1,10 +1,10 @@
 // Olumi · relevamientos: lo que se le muestra al cliente. El plano como imagen (con los mismos dibujos y nombres que en pantalla), las vistas en 3D y el PDF.
 // Sin costos ni márgenes. Nada sale solo: se genera, se mira y lo comparte una persona.
-import * as U from './lugar.js?v=2';
-import { DEFS, icono } from './equipos.js?v=2';
-import { Plano, DEFS_PLANO, num } from './plano.js?v=2';
+import * as U from './lugar.js?v=3';
+import { DEFS, icono } from './equipos.js?v=3';
+import { Plano, DEFS_PLANO, num } from './plano.js?v=3';
 const { EQ, RUBRO, RUBROS } = U, foto = src => new Promise((ok, mal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => mal(new Error('imagen')); i.src = src; }), deSvg = s => foto('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s)), pl = (n, a, b) => `${num(n)} ${n === 1 ? a : b}`, espera = ms => new Promise(r => setTimeout(r, ms));
-let CSS = null; const css = () => CSS || (CSS = fetch(new URL('./relevar.css?v=2', import.meta.url)).then(r => r.text()).then(t => t.split('/* ---------- la pantalla')[0], () => { CSS = null; return ''; }));
+let CSS = null; const css = () => CSS || (CSS = fetch(new URL('./relevar.css?v=3', import.meta.url)).then(r => r.text()).then(t => t.split('/* ---------- la pantalla')[0], () => { CSS = null; return ''; }));
 const IC = new Map(), dib = k => { if (!IC.has(k)) { const h = icono(k), m = /src="([^"]+)"/.exec(h); IC.set(k, (m ? foto(m[1]) : deSvg(h.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" ').replace('>', '>' + /<defs>[\s\S]*<\/defs>/.exec(DEFS)[0]))).catch(() => null)); } return IC.get(k); };
 const letra = (x, s, X, Y, { z = 12.5, p = 650, c = '#20242C', halo = 'rgba(255,255,255,.9)', al = 'center' } = {}) => { x.font = `${p} ${z}px Inter,Arial,sans-serif`; x.textAlign = al; x.textBaseline = 'middle'; if (halo) { x.lineJoin = 'round'; x.lineWidth = 3.4; x.strokeStyle = halo; x.strokeText(s, X, Y); } x.fillStyle = c; x.fillText(s, X, Y); };
 const redondo = (x, X, Y, w, h, r) => { x.beginPath(); x.roundRect ? x.roundRect(X - w / 2, Y - h / 2, w, h, r) : x.rect(X - w / 2, Y - h / 2, w, h); };
@@ -23,7 +23,7 @@ export async function plano(L, { w = 1020, h = 590, k = 2.2, capa = '', cods = 1
 
 // las vistas en 3D, sacadas aparte (o de la que ya está abierta). Si el equipo no puede con el 3D, el PDF sale igual sin ellas
 const POSES = [[.32, .86], [Math.PI + .5, .8]];
-export async function vistas(A, S, avisa = () => {}, corta = () => false, w = 1280, h = 620) { let v = null, d = null, mal = false; try { const { Vista } = await import('./vista3d.js?v=2'); d = document.createElement('div'); d.className = 'rv-3d'; d.style.cssText = `position:fixed;left:-40000px;top:0;width:${w}px;height:${h}px`; document.body.append(d); v = new Vista(d, { A: { ...A, toast() {} }, S: { L: S.L, sel: '', capa: '', luces: null, k: '', lug: [], fila: '', hoja: '' }, tocar() {}, margen: () => ({ t: 0, r: 0, b: 0, l: 0 }), tope: 240000, falla: () => { mal = true; } }); while (!v.M && !mal && !corta()) await espera(100); if (!v.M || corta()) return []; await espera(2600); const out = [];
+export async function vistas(A, S, avisa = () => {}, corta = () => false, w = 1280, h = 620) { let v = null, d = null, mal = false; try { const { Vista } = await import('./vista3d.js?v=3'); d = document.createElement('div'); d.className = 'rv-3d'; d.style.cssText = `position:fixed;left:-40000px;top:0;width:${w}px;height:${h}px`; document.body.append(d); v = new Vista(d, { A: { ...A, toast() {} }, S: { L: S.L, sel: '', capa: '', luces: null, k: '', lug: [], fila: '', hoja: '' }, tocar() {}, margen: () => ({ t: 0, r: 0, b: 0, l: 0 }), tope: 240000, falla: () => { mal = true; } }); while (!v.M && !mal && !corta()) await espera(100); if (!v.M || corta()) return []; await espera(2600); const out = [];
     for (const [i, [yaw, pitch]] of POSES.entries()) { if (corta()) return []; avisa(i + 1, POSES.length); if (i) { d.style.height = Math.round(w * .6) + 'px'; await espera(700); }   /* la de la tapa es apaisada; la otra llena su hoja */ out.push(await v.posa(yaw, pitch, async (x, pos, t) => { for (const e of S.L.eq) if (!U.enRack(S.L, e) && U.sirve(e)) { const q = pos(e); if (q) await ficha(x, e, q[0], q[1], t); } })); } return out; } catch (e) { console.error('vistas 3D', e); return []; } finally { try { v && v.chau(); } catch (e) {} if (d) d.remove(); } }
 
 // dónde va cada cosa, dicho para el cliente: «Recepción (2), Pasillo»

@@ -1,8 +1,8 @@
 // Olumi · relevamientos: el lugar en 3D. Es el motor común (motor/, el mismo de Ondi) adentro de la pantalla, con lo relevado y sin su barra: se mira, se gira y se
 // toca igual que el plano. Al abrir se ve como el plano, desde arriba, y las paredes se levantan. Lo que cubre cada equipo se dibuja recortado por las paredes.
-import * as U from './lugar.js?v=2';
-import { icono } from './equipos.js?v=2';
-import { ancho, corto } from './plano.js?v=2';
+import * as U from './lugar.js?v=3';
+import { icono } from './equipos.js?v=3';
+import { ancho, corto } from './plano.js?v=3';
 const { EQ, RUBRO } = U, SIN = 'body>*:not(#m3d):not(#mcarga){display:none!important}#m3d{outline:none}', esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 // se mira como una maqueta de arquitecto: las paredes cortadas a CORTE para ver adentro, y lo que va más arriba (domos, antenas, cables) apoyado en ese corte
 const CORTE = 1.2, baja = y => Math.min(+y || 0, CORTE);

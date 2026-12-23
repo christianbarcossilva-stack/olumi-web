@@ -1,6 +1,6 @@
 // Olumi · relevamientos: armar el lugar midiendo, sin pantalla (se prueba con node: servidor/pruebas/relevar/lugar.mjs).
 // Un ambiente se pega al otro por la puerta que comparten: la pared es una sola y va por el eje, así que alcanza con lo que se mide adentro con el metro.
-import * as U from './lugar.js?v=2';
+import * as U from './lugar.js?v=3';
 const { G, HUECO, area, dentro, caja, correr, cara, huecos, puertas, ambEn, tipoAmb } = U, r2 = v => Math.round(v * 100) / 100, hip = Math.hypot;
 const rect = (x, z, ux, uz, ox, oz, W, F) => [[x, z], [x + ux * W, z + uz * W], [x + ux * W + ox * F, z + uz * W + oz * F], [x + ox * F, z + oz * F]].map(p => p.map(r2));
 const cruza = (P, Q) => P.some((a, i) => { const b = P[(i + 1) % P.length]; return Q.some((c, j) => { const d = Q[(j + 1) % Q.length], k = (b[0] - a[0]) * (d[1] - c[1]) - (b[1] - a[1]) * (d[0] - c[0]); if (Math.abs(k) < 1e-9) return false; const t = ((c[0] - a[0]) * (d[1] - c[1]) - (c[1] - a[1]) * (d[0] - c[0])) / k, u = ((c[0] - a[0]) * (b[1] - a[1]) - (c[1] - a[1]) * (b[0] - a[0])) / k; return t > 0 && t < 1 && u > 0 && u < 1; }); });

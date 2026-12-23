@@ -1,6 +1,6 @@
 // Olumi · relevamientos: el dibujo de cada equipo, con volumen (los mismos materiales en todos: blanco satinado, vidrio oscuro, chapa).
 // Los de la familia 3D (servidor/taller3d, equipo «íconos») van en equipos/<clave>.webp y mandan sobre estos cuando están en HAY.
-import { EQ } from './lugar.js?v=2';
+import { EQ } from './lugar.js?v=3';
 const HAY = new Set([]), B = 'url(#rqB)', S = 'url(#rqS)', N = 'url(#rqN)', M = 'url(#rqM)', O = 'url(#rqO)', R = 'url(#rqR)', L = '#3ddc84';
 export const DEFS = `<svg class="rq-defs" width="0" height="0" aria-hidden="true"><defs>
 <linearGradient id="rqB" x1=".15" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#eef1f5"/><stop offset="1" stop-color="#bcc4cf"/></linearGradient>

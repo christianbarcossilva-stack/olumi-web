@@ -7,7 +7,7 @@
 //   · algo nuevo que aparece después (una capa, un equipo, lo de adentro al sacar el techo, la sombra de un camión) no detiene lo demás: se ve en cuanto está, y si trae mucho entra en unos cuadros.
 import * as THREE from 'three';
 
-export function programas(renderer, scene) { const gl = renderer.getContext(), dibuja = renderer.renderBufferDirect, P = { espera: [], fondo: [], estreno: [], luego: [], total: 0, desde: 0, falto: false, sombra: false, activo: false }; let VI = new WeakMap(), abierta = false, papel = null, luces = null, cam = null, gasto = 0, vez = 0, faltaron = 0;
+export function programas(renderer, scene) { const gl = renderer.getContext(), dibuja = renderer.renderBufferDirect, P = { espera: [], fondo: [], estreno: [], luego: [], total: 0, desde: 0, falto: false, sombra: false, activo: false, apuro: false /* con la pantalla de carga puesta: se trabaja más por cuadro */ }; let VI = new WeakMap(), abierta = false, quiso = false, papel = null, luces = null, cam = null, gasto = 0, vez = 0, faltaron = 0;
   const prueba = q => new RegExp(`[?&]${q}=1`).test(location.search); renderer.debug.checkShaderErrors = prueba('errores');   // mirar si cada programa salió bien también es preguntar: eso, en las pruebas
   // ?frio=1, para las pruebas: hace de cuenta que es la primera visita (la placa guarda lo compilado y desde la segunda no se nota)
   if (prueba('frio')) { const gl = renderer.getContext(), s = gl.shaderSource, sal = (1 + Math.random()).toFixed(7) + 'e-9'; gl.shaderSource = (x, t) => { const i = t.lastIndexOf('}'); s.call(gl, x, t.slice(0, i) + (/gl_Position/.test(t) ? ` gl_Position.x += ${sal};\n` : /pc_fragColor/.test(t) ? ` pc_fragColor.rgb += vec3( ${sal} );\n` : '') + t.slice(i)); }; }
@@ -24,10 +24,10 @@ export function programas(renderer, scene) { const gl = renderer.getContext(), d
     q.e.v = q.m.transparent ? 0 : q.m.version; q.ps = [...(renderer.properties.get(q.m).programs || new Map()).values()]; q.t = performance.now(); gasto += q.t - t; }
   const pide = (o, g, m, s, k, esp) => { const e = ficha(m), c = clase(o, g, m, k); let q = e.k.get(c); if (!q) { e.k.set(c, q = { o, m, e, s, k, esp: false, ps: null, t: 0, ok: false }); if (!esp) P.fondo.push(q); } else if (q.ok || q.esp || !esp) return q; else P.fondo.splice(P.fondo.indexOf(q), 1); if (esp) { q.esp = true; if (!P.queda()) { P.total = 0; P.desde = performance.now(); } P.espera.push(q); P.total++; } return q; };
   // ¿falta el programa? Si otro material ya usa uno igual, alcanza con pedirlo: se tiene en el momento
-  const falta = (o, g, m, s, k) => { if (ficha(m).n > 6) return false; const q = pide(o, g, m, s, k & 511, true); if (q.ok) return false; if (!q.ps && !(k & 31) && gasto < (abierta ? 6 : 24)) { manda(q); if (q.ps.every(p => p._ya)) { q.ok = true; P.espera.splice(P.espera.indexOf(q), 1); P.total--; return false; } } faltaron++; return true; };
+  const falta = (o, g, m, s, k) => { if (ficha(m).n > 6) return false; const q = pide(o, g, m, s, k & 511, true); if (q.ok) return false; if (!q.ps && !(k & 31) && gasto < (abierta && !P.apuro ? 6 : 24)) { manda(q); if (q.ps.every(p => p._ya)) { q.ok = true; P.espera.splice(P.espera.indexOf(q), 1); P.total--; return false; } } faltaron++; return true; };
   renderer.renderBufferDirect = (c, s, g, m, o, gr) => { if (P.activo) { const k = sello(m, s) | vez << 9;
       if (s === null) { if (o._sm !== m || o._sv !== m.version || o._sk !== k) { if (falta(o, g, m, s, k)) { P.sombra = true; if (!abierta) P.falto = true; return; } o._sm = m; o._sv = m.version; o._sk = k; } }
-      else if (o._pm !== m || o._pv !== m.version || o._pk !== k) { const no = falta(o, g, m, s, k), nueva = !abierta && s === scene && !SALIO.has(o); if (nueva && !P.estreno.includes(o)) { P.estreno.push(o); P.total++; } if (no || nueva) { if (!abierta || o._pm || s !== scene) P.falto = true; return; } if (s === scene && !SALIO.has(o)) { if (nuevo > 6e6) { P.sigue = true; return; } nuevo += pesoM(o); SALIO.add(o); } o._pm = m; o._pv = m.version; o._pk = k; } }
+      else if (o._pm !== m || o._pv !== m.version || o._pk !== k) { const no = falta(o, g, m, s, k), nueva = !abierta && s === scene && !SALIO.has(o); if (nueva && !P.estreno.includes(o)) { P.estreno.push(o); P.total++; } if (no || nueva) { if (!abierta || o._pm || s !== scene) P.falto = true; return; } if (s === scene && !SALIO.has(o)) { if (nuevo > (P.apuro ? 32e6 : 6e6)) { P.sigue = true; return; } nuevo += pesoM(o); SALIO.add(o); } o._pm = m; o._pv = m.version; o._pk = k; } }
     dibuja.call(renderer, c, s, g, m, o, gr); };
 
   // ---------- el estreno ----------
@@ -44,16 +44,17 @@ export function programas(renderer, scene) { const gl = renderer.getContext(), d
 
   // cada cuadro arranca de cero
   P.empieza = c => { cam = c; luces = null; gasto = nuevo = 0; P.sigue = false; P.falto = false; P.activo = true; };
-  P.termina = () => { P.activo = false; if (!P.falto) abierta = true; };
+  // la primera imagen espera lo que había la primera vez que se la quiso dibujar; lo que llega después entra solo
+  P.termina = () => { P.activo = false; if (P.falto) quiso = true; else abierta = true; };
   // un paso por cuadro: se mandan a compilar los que quedaron y, a los que terminaron, se les pregunta lo suyo. Trabaja un rato corto y sigue en el cuadro que viene. Devuelve si están todos los que se esperan
-  P.paso = c => { const t0 = performance.now(), tope = abierta ? 5 : 24, L = P.espera.length ? P.espera : P.fondo, va = x => performance.now() - t0 < tope * x; cam = c; luces = null; for (const q of L) if (!q.ps) { manda(q); if (!va(1)) break; }
-    const queda = L.filter(q => { if (!q.ps || !va(1.5)) return true; const V = q.ps.filter(p => p.program); if (q.t + 20000 > t0 && !V.every(p => p.isReady())) return true; for (const p of V) { p.getUniforms(); p._ya = true; } q.ok = true; return false; }); if (L === P.espera) P.espera = queda; else P.fondo = queda; if (P.estreno.length) { P.estreno = estrena(P.estreno, 32e6); P.falto = true; } else if (abierta && P.luego.length && !P.fondo.length && P.pinta) P.luego = estrena(P.luego, 4e6); return !P.queda(); };
+  P.paso = c => { const t0 = performance.now(), tope = abierta && !P.apuro ? 5 : 24, L = P.espera.length ? P.espera : P.fondo, va = x => performance.now() - t0 < tope * x; cam = c; luces = null; for (const q of L) if (!q.ps) { manda(q); if (!va(1)) break; }
+    const queda = L.filter(q => { if (!q.ps || !va(1.5)) return true; const V = q.ps.filter(p => p.program); if (q.t + 20000 > t0 && !V.every(p => p.isReady())) return true; for (const p of V) { p.getUniforms(); p._ya = true; } q.ok = true; return false; }); if (L === P.espera) P.espera = queda; else P.fondo = queda; if (P.estreno.length) { P.estreno = estrena(P.estreno, 32e6); P.falto = true; } else if (abierta && P.luego.length && !P.fondo.length && P.pinta) P.luego = estrena(P.luego, 4e6); const ya = !P.queda(); if (ya && quiso) abierta = true; return ya; };
   P.queda = () => P.espera.length + P.estreno.length;
   // con la vista quieta: lo que todavía no entró en cámara se va compilando de fondo, así al girar ya está; y lo que está a la vista del que gire se estrena. pan: la escena va derecho a la pantalla
   P.barre = pan => { const va = (o, ve) => { const g = o.geometry; ve = ve && o.visible; for (const h of o.children) va(h, ve); if (!g || !o.material || !g.attributes || !(o.layers.mask & 1)) return;   /* lo que dibuja un lote no se dibuja solo */
       for (const m of Array.isArray(o.material) ? o.material : [o.material]) if (m && m.visible !== false) pide(o, g, m, scene, sello(m, scene) & 255 | (pan ? 256 : 0), false); if (ve && !pan && !SALIO.has(o)) nuevos.add(o); }, nuevos = new Set(P.luego); va(scene, true); P.luego = [...nuevos]; };
   // se perdió la placa y volvió: todo de nuevo
-  P.olvida = () => { vez++; VI = new WeakMap(); P.espera = []; P.fondo = []; P.estreno = []; P.luego = []; valla = null; abierta = false; };
+  P.olvida = () => { vez++; VI = new WeakMap(); P.espera = []; P.fondo = []; P.estreno = []; P.luego = []; valla = null; abierta = quiso = false; };
   // una pasada que se sabe de antemano (las de la imagen final)
   P.antes = (o, m, s, pan) => pide(o, o.geometry, m, s, pan ? 256 : 0, true);
   // algo que se dibuja aparte y una sola vez (el reflejo de un ambiente). Devuelve si salió entero; si no, lo que faltó queda pedido y hay que probar de nuevo

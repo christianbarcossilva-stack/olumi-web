@@ -93,7 +93,12 @@ const MAPA = `#include <map_fragment>
     l += ( texture2D( tSuR, vec2( p.x / 0.7, p.y / 21.0 ) ).r - 0.5 ) * 0.07 * cerca; }
 #endif
 #if SUELO_T == 2
-  { vec2 ce = vec2( 13.0, 7.0 ), i = floor( ( g1 * p + n3.gb * 0.12 ) / ce ), f = ( ( g1 * p + n3.gb * 0.12 ) / ce - i - 0.5 ) * ce; float t = suH( i + 3.0 ); if ( t < 0.055 ) { vec2 m = ce * vec2( 0.12 + 0.34 * suH( i + 5.0 ), 0.1 + 0.3 * suH( i + 9.0 ) ), d = m - abs( f ); float e = min( d.x, d.y ), en = smoothstep( -0.02, 0.05, e ); l *= mix( 1.0, 0.8, en ) * ( 1.0 - 0.3 * ( 1.0 - smoothstep( 0.0, 0.09, abs( e ) ) ) * medio ); suR -= 0.05 * en; }   // parches, con el sellado en el borde
+#ifdef SUELO_VIA
+  vec2 pb = vSuV.yx + n3.gb * 0.12, ce = vec2( 13.0, max( vSuV.z, 1.5 ) );   // el bacheo de una calle va derecho y adentro de una mano (al sesgo se veía como una flecha oscura desde arriba)
+#else
+  vec2 pb = p + n3.gb * 0.12, ce = vec2( 13.0, 7.0 );
+#endif
+  { vec2 i = floor( pb / ce ), f = ( pb / ce - i - 0.5 ) * ce; float t = suH( i + 3.0 ); if ( t < 0.055 ) { vec2 m = ce * vec2( 0.12 + 0.34 * suH( i + 5.0 ), 0.1 + 0.3 * suH( i + 9.0 ) ), d = m - abs( f ); float e = min( d.x, d.y ), en = smoothstep( -0.02, 0.05, e ); l *= mix( 1.0, 0.8, en ) * ( 1.0 - 0.3 * ( 1.0 - smoothstep( 0.0, 0.09, abs( e ) ) ) * medio ); suR -= 0.05 * en; }   // parches, con el sellado en el borde
     float gi = texture2D( tSuD, g1 * p / 10.5 ).a * smoothstep( 0.6, 0.72, n1.g * 0.65 + n2.g * 0.35 ); l *= 1.0 - 0.24 * smoothstep( 0.15, 0.6, gi ) * medio; suR -= 0.12 * smoothstep( 0.3, 0.7, gi ) * medio; }   // grietas selladas con brea
 #endif
 #if SUELO_T == 3

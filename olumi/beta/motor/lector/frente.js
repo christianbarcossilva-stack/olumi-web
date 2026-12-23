@@ -1,6 +1,6 @@
 // Lector de planos · una foto puesta de frente: busca la hoja sobre la mesa y el punto donde se juntan las líneas que en el papel son paralelas. Puro.
 // Las matrices son de 3 × 3, por filas, y llevan un punto de la imagen derecha a la foto.
-import { RAD, hip, med, lim } from './geo.js?v=9993f32b';
+import { RAD, hip, med, lim } from './geo.js?v=4486656a';
 
 const cruz = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], por = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const une = (a, b) => [0, 3, 6].flatMap(i => [0, 1, 2].map(j => a[i] * b[j] + a[i + 1] * b[3 + j] + a[i + 2] * b[6 + j])), alReves = m => [m[4] * m[8] - m[5] * m[7], m[2] * m[7] - m[1] * m[8], m[1] * m[5] - m[2] * m[4], m[5] * m[6] - m[3] * m[8], m[0] * m[8] - m[2] * m[6], m[2] * m[3] - m[0] * m[5], m[3] * m[7] - m[4] * m[6], m[1] * m[6] - m[0] * m[7], m[0] * m[4] - m[1] * m[3]];

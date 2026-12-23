@@ -1,7 +1,7 @@
 // Lector de planos · cuántos metros vale cada unidad del archivo. Prueba varias escalas y se queda con la que cierra con más cosas a la vez:
 // las unidades del DXF, «1:50», los números de las cotas contra el largo de su línea, el ancho de las puertas, el alto de la letra y el tamaño total. Puro.
-import { RAD, hip, med } from './geo.js?v=9993f32b';
-import { numero, pies } from './dxf.js?v=9993f32b';
+import { RAD, hip, med } from './geo.js?v=4486656a';
+import { numero, pies } from './dxf.js?v=4486656a';
 const PTO = 0.0254 / 72, NORMAL = [10, 20, 25, 40, 50, 60, 75, 100, 125, 150, 200, 250, 300, 400, 500, 1000];
 const pesoAncho = { 60: 0.6, 65: 0.3, 70: 0.9, 75: 0.6, 80: 1, 85: 0.45, 90: 0.97, 95: 0.3, 100: 0.6, 110: 0.25, 120: 0.25 };
 // las hojas de puerta: arcos de un cuarto de vuelta que tienen una línea del centro a una punta

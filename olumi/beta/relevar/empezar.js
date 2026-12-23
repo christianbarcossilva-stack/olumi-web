@@ -1,7 +1,7 @@
 // Olumi · relevamientos: empezar. Tres maneras (medirlo, el plano o un lugar que ya está) y la medición ambiente por ambiente, con teclado grande y sin señal.
-import * as U from './lugar.js?v=2';
-import * as M from './armar.js?v=2';
-import { mini, num } from './plano.js?v=2';
+import * as U from './lugar.js?v=3';
+import * as M from './armar.js?v=3';
+import { mini, num } from './plano.js?v=3';
 const { G } = U; let A, S, H; export const usar = (a, s, h) => { A = a; S = s; H = h; };   // h: lo que presta la pantalla (cambia, pinta, avisa, arranca, guarda)
 const esc = s => A.esc(s), ic = (n, c) => A.ic(n, c), pl = (n, a, b) => `${num(n)} ${n === 1 ? a : b}`, m2 = L => Math.round(L.amb.reduce((n, a) => n + U.m2(a), 0)), r2 = v => Math.round(v * 100) / 100;
 const btn = (ac, i, t, c = '', o = '') => `<button type="button" class="btn ${c}" data-rv="${ac}" ${o}>${i ? ic(i, 'in') : ''}<span>${t}</span></button>`, ico = (ac, i, t) => `<button type="button" class="rv-i" data-rv="${ac}" aria-label="${esc(t)}" title="${esc(t)}">${ic(i)}</button>`;
@@ -63,7 +63,7 @@ export function escribe(f, v, t) { const d = S.md; if (!d || d.p !== 'num') retu
 export const enfoca = f => { const d = S.md; if (d && d.p === 'num' && d.f !== +f && f !== 'nom') { d.f = +f; d.lim = 1; H.pinta(); } };
 
 // ---------- el plano: se lee solo (motor común) y se confirma una medida ----------
-const LECTOR = () => import(new URL('../motor/leerplano.js?v=2', import.meta.url).href);
+const LECTOR = () => import(new URL('../motor/leerplano.js', import.meta.url).href);   // sin número a propósito: así el navegador pregunta cada vez si hay uno nuevo (con «?v=» se quedaba 30 días con el de antes)
 export async function leer(f, o = {}) { if (/\.(dxf|dwg|pdf)$/i.test(f.name) && /^image\//.test(f.type)) f = new File([f], f.name, { type: 'application/octet-stream' });   /* un DXF suele venir con tipo «image/vnd.dxf» y no es una imagen */
   const T = S.imp = { paso: 'lee', f, pct: .03, txt: 'Abriendo el archivo' }; H.pinta(); try { let m; try { m = await LECTOR(); } catch (e) { throw new Error('Para leer un plano la primera vez hace falta señal. Mientras tanto lo podés medir acá.'); } const R = o.R ? m.elegirPlanta(o.R, o.planta) : await m.leerPlano(f, { ...o, avance: (p, t) => { if (S.imp !== T) return; T.pct = Math.max(T.pct, p); if (t) T.txt = t; H.avance(T); } }); if (S.imp !== T) return; if (!(R.paredes || []).length || !(R.ambientes || []).length) throw new Error('No encontré ambientes en ese archivo. Si tiene varias hojas probá con otra, o medilo acá.');
     const L = U.deLector(R, A.uid), rec = a => { const [w, h] = U.medida(a); return U.m2(a) / (w * h) > .94; }, g = L.amb.slice().sort((a, b) => rec(b) - rec(a) || U.m2(b) - U.m2(a))[0];   /* la que se confirma con el metro: el más grande que sea un rectángulo */ try { const q = m.fondoPlano && m.fondoPlano(R, { px: 1600 }); if (q) L.fondo = { src: q.img, x: r2(q.x - q.ancho / 2), z: r2(q.z - q.alto / 2), ancho: r2(q.ancho), alto: r2(q.alto) }; } catch (e) {} S.imp = { paso: 'mira', f, R, eq: L.eq, amb: g.id, est: L.eq.length ? 'nuevo' : '', v: '', lim: 1 }; S.L = L; S.undo = []; H.arranca(); } catch (e) { console.error('leer plano', e); if (S.imp !== T) return; S.imp = { paso: 'mal', txt: e instanceof TypeError || e instanceof ReferenceError || !/\s/.test(e.message || '') || /is not|undefined|null/.test(e.message) ? 'Ese archivo no lo pude leer. Si es una foto, probá con el PDF o el DXF, o medilo acá.' : e.message }; S.L = null; H.pinta(); } }

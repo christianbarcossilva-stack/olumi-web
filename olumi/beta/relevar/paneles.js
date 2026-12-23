@@ -1,7 +1,7 @@
 // Olumi · relevamientos: lo que se ve en los paneles de las dos versiones (A «El lugar», B «La recorrida»). Solo arma el HTML; las acciones están en relevar.js.
-import * as U from './lugar.js?v=2';
-import { icono } from './equipos.js?v=2';
-import { mini, num } from './plano.js?v=2';
+import * as U from './lugar.js?v=3';
+import { icono } from './equipos.js?v=3';
+import { mini, num } from './plano.js?v=3';
 const { EQ, RUBROS, RUBRO, VIAS, ESTADOS } = U;
 let A, S; export const usar = (a, s) => { A = a; S = s; };
 const esc = s => A.esc(s), ic = (n, c) => A.ic(n, c), pl = (n, a, b) => `${num(n)} ${n === 1 ? a : b}`, cuando = (c, t) => c ? t : '';

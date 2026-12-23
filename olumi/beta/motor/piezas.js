@@ -1,35 +1,35 @@
 // Motor común · piezas. Cada cosa de la maqueta es una pieza en datos: { id, t: tipo, x, z, r (giro), pts (líneas y áreas), ...opciones }.
 // Cada tipo dice cómo se llama, en qué grupo del catálogo va, qué se puede editar (campos) y cómo se dibuja (armar).
 // Sumar un tipo nuevo = sumar una entrada a TIPOS. Nada de la escena queda fijo en el código.
-import { THREE } from './nucleo.js?v=9993f32b';
+import { THREE } from './nucleo.js?v=4486656a';
 import { mergeGeometries } from 'three/addons/BufferGeometryUtils.js';
-import * as PO from './postes.js?v=9993f32b';
-import * as NV from './naves.js?v=9993f32b';
-import { agua, laguna } from './agua.js?v=9993f32b';
-import * as DE from './deposito.js?v=9993f32b';
-import * as PU from './puerto.js?v=9993f32b';
-import { matTex } from './texturas.js?v=9993f32b';
-import { tanque as tanqueGeo, navieraDe, navieraAlAzar, H_CONT } from './contenedor.js?v=9993f32b';
-import * as BQ from './buques.js?v=9993f32b';
-import * as GR from './gruas.js?v=9993f32b';
-import { gabineteDoc, rackDoc } from './interior.js?v=9993f32b';
-import { ABERTURAS_OBRA, dibujarAbertura, compactar as compactarG, dintel, hondoNicho } from './aberturas.js?v=9993f32b';
-import { tiposDetalle } from './detalles.js?v=9993f32b';
-import * as VEH from './vehiculos.js?v=9993f32b';
-import { plantar } from './vegetacion.js?v=9993f32b';
-import * as TE from './techos.js?v=9993f32b';
-import * as PX from './paredes.js?v=9993f32b';
-import { tiposEstructura, baranda, ESTILOS_BAR } from './estructura.js?v=9993f32b';
-import { tiposInstalaciones } from './instalaciones.js?v=9993f32b';
-import { tiposAscensor, contornoAsc, medidasAsc } from './ascensor.js?v=9993f32b';
-import { MATERIALES, muestra as muestraObra } from './obra.js?v=9993f32b';
-import * as M3 from './muebles3d.js?v=9993f32b';
-import * as AF from './afuera.js?v=9993f32b';
-import * as CE from './cerco.js?v=9993f32b';
-import * as RED from './red3d.js?v=9993f32b';
-import { suelo3d, ribete, chacra } from './suelos.js?v=9993f32b';
-import { manchaCampo, pintaCampo } from './vision.js?v=9993f32b';
-import { LETRAS } from './letras.js?v=9993f32b';
+import * as PO from './postes.js?v=4486656a';
+import * as NV from './naves.js?v=4486656a';
+import { agua, laguna } from './agua.js?v=4486656a';
+import * as DE from './deposito.js?v=4486656a';
+import * as PU from './puerto.js?v=4486656a';
+import { matTex } from './texturas.js?v=4486656a';
+import { tanque as tanqueGeo, navieraDe, navieraAlAzar, H_CONT } from './contenedor.js?v=4486656a';
+import * as BQ from './buques.js?v=4486656a';
+import * as GR from './gruas.js?v=4486656a';
+import { gabineteDoc, rackDoc } from './interior.js?v=4486656a';
+import { ABERTURAS_OBRA, dibujarAbertura, compactar as compactarG, dintel, hondoNicho } from './aberturas.js?v=4486656a';
+import { tiposDetalle } from './detalles.js?v=4486656a';
+import * as VEH from './vehiculos.js?v=4486656a';
+import { plantar } from './vegetacion.js?v=4486656a';
+import * as TE from './techos.js?v=4486656a';
+import * as PX from './paredes.js?v=4486656a';
+import { tiposEstructura, baranda, ESTILOS_BAR } from './estructura.js?v=4486656a';
+import { tiposInstalaciones } from './instalaciones.js?v=4486656a';
+import { tiposAscensor, contornoAsc, medidasAsc } from './ascensor.js?v=4486656a';
+import { MATERIALES, muestra as muestraObra } from './obra.js?v=4486656a';
+import * as M3 from './muebles3d.js?v=4486656a';
+import * as AF from './afuera.js?v=4486656a';
+import * as CE from './cerco.js?v=4486656a';
+import * as RED from './red3d.js?v=4486656a';
+import { suelo3d, ribete, chacra } from './suelos.js?v=4486656a';
+import { manchaCampo, pintaCampo } from './vision.js?v=4486656a';
+import { LETRAS } from './letras.js?v=4486656a';
 
 // ---------- materiales y formas compartidas ----------
 const MATS = new Map();
@@ -2189,7 +2189,7 @@ function naveLog(p, ctx) { const PIS = [], SG = [], HUE = [], os = oscuro(), L =
   // por dentro: piso, estanterías con mercadería y luces colgantes. Se ve apagando «Techos» en Capas (en el celular no se arma, para no pesar)
   if (p.interior !== false && L > 24 && p.fondo > 26 && !matchMedia('(pointer:coarse)').matches) { let sm = 11; for (const c of String(p.id || 'n')) sm = (sm * 31 + c.charCodeAt(0)) % 2147483647; const az = () => { sm = (sm * 16807 + 11) % 2147483647; return (sm & 0xffff) / 0xffff; };
     const gr = L * p.fondo > 30000, paso = gr ? 8.4 : 5.8, b = gr ? 3.6 : 2.7, niv = Math.max(2, Math.min(5, Math.floor((h - 2.4) / 1.9))), H = niv * 1.9 + 0.3, z0 = -d + 2.4, z1 = d - 15, X = []; for (let x = -w + 4; x < w - 4; x += paso) { X.push(x); sg.push([x, z0, x, z1, 1.25, 0, H, 0, 'int']); }
-    const gi = g.userData.interiorMalla = new THREE.Group(); gi.userData.interior = true; gi.visible = false; g.add(gi); DE.deNave(gi, { X, z0, b, nb: Math.max(0, Math.ceil((z1 - b - z0) / b - 1e-6)), H, nl: niv, az }, ctx);
+    const gi = g.userData.interiorMalla = new THREE.Group(); gi.userData.interior = true; gi.visible = false; g.add(gi); const llena = () => DE.deNave(gi, { X, z0, b, nb: Math.max(0, Math.ceil((z1 - b - z0) / b - 1e-6)), H, nl: niv, az }, ctx); if (ctx && ctx.luego) ctx.luego(gi, llena); else llena();   // con el techo puesto no se ve: se llena con la maqueta ya abierta (maqueta.js)
     const ps = caja(g, -w + e, 0, -d + e, w - e, 0.07, d - e, mat('#c9cdd0', { roughness: 0.32, metalness: 0.1, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), false); ps.userData.interior = true; ps.visible = false;
     const lz = []; for (let x = -w + 6; x < w - 5; x += 12) for (let z = -d + 6; z < d - 5; z += 12) lz.push([x, h - 0.9, z, 0, 1.4, 0.12, 0.5]); const ll = lote(g, CAJA, new THREE.MeshStandardMaterial({ color: '#ffffff', emissive: '#fff1cc', emissiveIntensity: os ? 2.6 : 0.5 }), lz, false); if (ll) { ll.userData.interior = true; ll.visible = false; } }
   const CJ = []; if (ax) CJ.push([-w + ax[0], d - 9, -w + ax[1], d + 2.6, 0, 8.6]);   // la oficina, maciza (cajas en metros de la pieza: x0, z0, x1, z1, y0, y1)

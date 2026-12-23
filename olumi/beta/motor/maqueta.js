@@ -20,39 +20,39 @@
 //   host.nueva(escena) abre una maqueta nueva con esa escena (promesa): la usa «Traer un plano» para no mezclar lo del plano con lo que ya hay. Sin esto, se suma al lado
 //   host.prefs       lo de cada persona guardado en su cuenta (16/12): leer() → { ajustes, barra: { <app>: [...] } } o null; guardar(o)
 //                    (la maqueta llama guardar un segundo después del último cambio). Sin esto, ajustes y barra quedan solo en el equipo.
-import { THREE, crearMotor } from './nucleo.js?v=9993f32b';
-import { guias } from './guias.js?v=9993f32b';
-import { tendido, tocaRed } from './instalaciones.js?v=9993f32b';
-import { ordenar } from './ordenar.js?v=9993f32b';
-import { soplar } from './vegetacion.js?v=9993f32b';
-import { partes, seDesarma } from './desarmar.js?v=9993f32b';
-import { TIPOS, armarPieza, tapaPasto, revPiso, centro, altoDe, matSuelo, andenesDe, nivelesDe, rampasDe, ABERTURAS, areaSig, ACCESOS, ACC, CERRADURAS, claseAcceso, colorAcceso, AMB, cotaEn, cajones, ALTO_PLANTA, altoPlanta, nivelDe, NOM_PLANTA, CON_TECHO, postesDe, uRack, U_RACK, muebleCaja, MUEBLE_PARED, cieloEn, alturaPiso, colgadoDe, acabados } from './piezas.js?v=9993f32b';
-import { crearTandas, ACABADOS, acabado, acabadoActual, zonasDe } from './muebles3d.js?v=9993f32b';
-import { crearAfuera, alaHora, suelto } from './afuera.js?v=9993f32b';
-import { crearLotes } from './lotes.js?v=9993f32b';
-import { agua, correr as correrAgua } from './agua.js?v=9993f32b';
-import { amueblarRecinto, tipoDeAmbiente, TIPOS_AMBIENTE, ESTILOS_AMBIENTE } from './ambientes.js?v=9993f32b';
-import { ve, dominio, DOMINIOS } from './plano.js?v=9993f32b';
-import { svg } from './iconos.js?v=9993f32b';
-import { inventario } from './inventario.js?v=9993f32b';
-import { muestras, cortos } from './muestras.js?v=9993f32b';
-import { ayudas, tiras } from './ayudas.js?v=9993f32b';
-import { numeros } from './numeros.js?v=9993f32b';
-import { inspector } from './inspector.js?v=9993f32b';
-import { LUZ, DONDE } from './sombreado.js?v=9993f32b';
-import { construir } from './construir.js?v=9993f32b';
-import { juego } from './juego.js?v=9993f32b';
-import { recorrer } from './recorrer.js?v=9993f32b';
-import { transito } from './transito.js?v=9993f32b';
-import { realzar, sombraAuto, hazFaros, ponerLuces, reflejo } from './vehiculos.js?v=9993f32b';
-import { extras } from './extras.js?v=9993f32b';
-import { limpia } from './limpia.js?v=9993f32b';
-import { luz } from './luz.js?v=9993f32b';
-import { vision, distingue } from './vision.js?v=9993f32b';
-import { foto as fotografo } from './foto.js?v=9993f32b';
-import { manijas as estirar } from './manijas.js?v=9993f32b';
-import { vistas } from './vistas.js?v=9993f32b';
-import { lamina } from './lamina.js?v=9993f32b';
+import { THREE, crearMotor } from './nucleo.js?v=4486656a';
+import { guias } from './guias.js?v=4486656a';
+import { tendido, tocaRed } from './instalaciones.js?v=4486656a';
+import { ordenar } from './ordenar.js?v=4486656a';
+import { soplar } from './vegetacion.js?v=4486656a';
+import { partes, seDesarma } from './desarmar.js?v=4486656a';
+import { TIPOS, armarPieza, tapaPasto, revPiso, centro, altoDe, matSuelo, andenesDe, nivelesDe, rampasDe, ABERTURAS, areaSig, ACCESOS, ACC, CERRADURAS, claseAcceso, colorAcceso, AMB, cotaEn, cajones, ALTO_PLANTA, altoPlanta, nivelDe, NOM_PLANTA, CON_TECHO, postesDe, uRack, U_RACK, muebleCaja, MUEBLE_PARED, cieloEn, alturaPiso, colgadoDe, acabados } from './piezas.js?v=4486656a';
+import { crearTandas, ACABADOS, acabado, acabadoActual, zonasDe } from './muebles3d.js?v=4486656a';
+import { crearAfuera, alaHora, suelto } from './afuera.js?v=4486656a';
+import { crearLotes } from './lotes.js?v=4486656a';
+import { agua, correr as correrAgua } from './agua.js?v=4486656a';
+import { amueblarRecinto, tipoDeAmbiente, TIPOS_AMBIENTE, ESTILOS_AMBIENTE } from './ambientes.js?v=4486656a';
+import { ve, dominio, DOMINIOS } from './plano.js?v=4486656a';
+import { svg } from './iconos.js?v=4486656a';
+import { inventario } from './inventario.js?v=4486656a';
+import { muestras, cortos } from './muestras.js?v=4486656a';
+import { ayudas, tiras } from './ayudas.js?v=4486656a';
+import { numeros } from './numeros.js?v=4486656a';
+import { inspector } from './inspector.js?v=4486656a';
+import { LUZ, DONDE } from './sombreado.js?v=4486656a';
+import { construir } from './construir.js?v=4486656a';
+import { juego } from './juego.js?v=4486656a';
+import { recorrer } from './recorrer.js?v=4486656a';
+import { transito } from './transito.js?v=4486656a';
+import { realzar, sombraAuto, hazFaros, ponerLuces, reflejo } from './vehiculos.js?v=4486656a';
+import { extras } from './extras.js?v=4486656a';
+import { limpia } from './limpia.js?v=4486656a';
+import { luz } from './luz.js?v=4486656a';
+import { vision, distingue } from './vision.js?v=4486656a';
+import { foto as fotografo } from './foto.js?v=4486656a';
+import { manijas as estirar } from './manijas.js?v=4486656a';
+import { vistas } from './vistas.js?v=4486656a';
+import { lamina } from './lamina.js?v=4486656a';
 
 const $ = (s, r = document) => r.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const CAPAS = [['plano', 'Plano del lugar', 'plano'], ['base', 'Construcciones y caminos', 'edificio'], ['acceso', 'Puertas con control', 'acceso'], ['logistica', 'Contenedores y vehículos', 'contenedor'], ['vegetacion', 'Árboles', 'arbol'], ['camaras', 'Cámaras', 'camara'], ['campos', 'Lo que ve cada cámara', 'campos'], ['wifi', 'Wi-Fi', 'wifi'], ['racks', 'Racks y gabinetes', 'rack'], ['fibra', 'Fibra y cables', 'fibra'], ['equipos', 'Sensores y otros equipos', 'sensor'], ['etiquetas', 'Nombres', 'etiqueta'], ['transito', 'Camiones en movimiento (de ejemplo)', 'camion']];
@@ -67,7 +67,7 @@ const ESTX = { ok: 'En línea', crit: 'Caído', warn: 'Con alertas', off: 'Sin d
 // puertas con control de acceso: el estado de la puerta real, en palabras y en el punto de la etiqueta
 const pest = e => PEST[e] || PEST.cerrada, PEST = { cerrada: ['Cerrada', 'ok'], abierta: ['Abierta', 'ok'], alerta: ['Abierta de más o forzada', 'warn'], caida: ['Sin conexión', 'crit'], sin: ['Sin enlazar', 'off'] };
 const tipoReal = d => { if (/^sensor_/.test(d.tipo || '')) return 'sen'; if (d.tipo) return { camara: 'cam', nvr: 'cam', switch: 'sw', ap: 'ap', router: 'gw' }[d.tipo] || 'otro'; const t = [d.linea, d.modelo, d.nombre].join(' ').toLowerCase();
-  if (/protect|camera|cámara|camara|bullet|dome|domo|turret|\bg[345]\b|nvr/.test(t)) return 'cam'; if (/usw|switch|flex mini/.test(t)) return 'sw'; if (/udm|uxg|usg|ucg|gateway|dream|router|cloud key/.test(t)) return 'gw'; if (/\bu[67]\b|uap|\bap\b|mesh|nanohd|access point|wi-?fi/.test(t)) return 'ap'; return 'otro'; };
+  if (/protect|camera|cámara|camara|bullet|dome|domo|turret|\bg[345]\b|nvr/.test(t)) return 'cam'; if (/usw|switch|flex mini/.test(t)) return 'sw'; if (/udm|uxg|usg|ucg|gateway|dream|router|cloud key/.test(t)) return 'gw'; if (/\b[ue][67]\b|uap|\bap\b|\bac (lite|lr|pro|hd|shd|edu|m|iw|mesh)\b|mesh|nanohd|access point|wi-?fi/.test(t)) return 'ap'; return 'otro'; };
 
 // el logo de cada app en la barra (el mismo dibujo que su ícono)
 const LOGO = {
@@ -120,13 +120,13 @@ export async function abrirMaqueta(o) {
   const pintaSuelo = () => { const ag = E.fondo === 'rio' || E.fondo === 'mar'; suelo.material = ag ? agua(E.fondo) : matSuelo('campo', { roughness: 1 }); suelo.position.y = ag ? -(+E.nivelAgua || 1.5) : -0.02; motor.lejania.userData.va = E.fondo !== 'mar'; motor.lejania.userData.agua = ag; };
 
   // ---------- equipos reales (Ondi) ----------
-  const EQ = { lista: [], porUid: new Map(), at: 0 };
+  const EQ = { lista: [], porUid: new Map(), de: new Map(), at: 0 }, uidDe = p => p.uid || EQ.de.get(p.id);   // de: qué equipo real es cada pieza que no lo tiene elegido (el que se llama igual: lo dice la app)
   async function leerEquipos(forzar) { if (!host || !host.equipos) return; if (!forzar && Date.now() - EQ.at < 55000) return; EQ.at = Date.now();
     try { const r = await host.equipos(); EQ.lista = (r && r.list) || []; EQ.errs = (r && r.errs) || []; } catch (e) { EQ.errs = ['No se pudieron leer los equipos']; }
-    EQ.porUid = new Map(EQ.lista.map(d => [d.uid, d]));
-    for (const p of E.piezas) if (p.uid && TIPOS[p.t] && TIPOS[p.t].equipo) { const d = EQ.porUid.get(p.uid), g = objs.get(p.id); if (d && d.nombre && p.nombre !== d.nombre) p.nombre = d.nombre; const e = ESTADO(d && d.estado); if (g && g.userData.estado !== e) g.userData.ponEstado ? g.userData.ponEstado(e) : rehacer(p); }
+    EQ.porUid = new Map(EQ.lista.map(d => [d.uid, d])); EQ.de = host.enlazar ? host.enlazar(E.piezas, EQ.lista) : EQ.de;
+    for (const p of E.piezas) if (uidDe(p) && TIPOS[p.t] && TIPOS[p.t].equipo) { const d = EQ.porUid.get(uidDe(p)), g = objs.get(p.id); if (p.uid && d && d.nombre && p.nombre !== d.nombre) p.nombre = d.nombre; const e = ESTADO(d && d.estado); if (g && g.userData.estado !== e) g.userData.ponEstado ? g.userData.ponEstado(e) : rehacer(p); }
     if (!$('#meq').hidden) listaEquipos(); if (SEL) info(); }
-  const ctx = { paredes: (host && host.paredes) || 'alta', estado: p => p.uid ? (EQ.porUid.has(p.uid) ? ESTADO(EQ.porUid.get(p.uid).estado) : 'off') : (p.estado || 'off'), glb: o.catalogo ? cargarGLB : null, piezas: () => E.piezas, tandas: crearTandas(motor.scene, () => { motor.dirty = true; }), afuera: crearAfuera(motor.scene, () => { motor.dirty = true; }), liviana: () => !!(motor.calidad && motor.calidad() === 'liviana'), dirty: () => { motor.dirty = true; }, vivo: p => vivoDe(p),
+  const ctx = { paredes: (host && host.paredes) || 'alta', estado: p => uidDe(p) ? (EQ.porUid.has(uidDe(p)) ? ESTADO(EQ.porUid.get(uidDe(p)).estado) : 'off') : (p.estado || 'off'), glb: o.catalogo ? cargarGLB : null, piezas: () => E.piezas, tandas: crearTandas(motor.scene, () => { motor.dirty = true; }), afuera: crearAfuera(motor.scene, () => { motor.dirty = true; }), liviana: () => !!(motor.calidad && motor.calidad() === 'liviana'), dirty: () => { motor.dirty = true; }, vivo: p => vivoDe(p),
     capRack: id => host && host.capRack ? host.capRack(id) : null, doc: p => docDe(p), abiertaCab: p => ABIERTAS.get('cab#' + p.id) > 0, abierta: (p, h) => ABIERTAS.get(p.id + '#' + (p.huecos || []).indexOf(h)), abiertaK: k => ABIERTAS.get(k), abiertaPorton: p => ABIERTAS.has('porton#' + p.id) ? ABIERTAS.get('porton#' + p.id) > 0 : null };
   motor.previas.push(c => { ctx.tandas.acomodar(c); ctx.afuera.acomodar(c); });   // antes de mirar qué sombras cambiaron
   // puertas: se ven cerradas; recorriendo, E abre o cierra la de adelante (no se guarda: al volver a entrar están cerradas).
@@ -210,7 +210,13 @@ export async function abrirMaqueta(o) {
 
   // ---------- modelos del catálogo de Olumi (personas y vehículos) ----------
   const GLB = {}, PERS = new Set(); let cat = null, loader = null, AVM = null, avAcc = 0;
-  async function cargarGLB(tipo, id, g, color, pid) { try { if (!loader) { const { GLTFLoader } = await import('three/addons/GLTFLoader.js'); loader = new GLTFLoader(); }
+  // lo de adentro de las naves (estanterías y carga) no se ve con los techos puestos: se arma con la maqueta ya abierta, de a una nave y con la vista quieta, o en el momento si se lo quiere ver
+  const LUEGO = new Map(); let tLu = 0; ctx.luego = (g, f) => LUEGO.set(g, f);
+  motor.cada.push((dt, t) => { if (!LUEGO.size || motor.cargando()) return false; for (const [g, f] of LUEGO) { let r = g; while (r.parent) r = r.parent; if (r !== motor.scene) { LUEGO.delete(g); continue; } if (!g.visible && (t - tLu < 400 || !motor.enFoto(t, 300))) continue; tLu = t; LUEGO.delete(g); f(); return g.visible; } return false; });
+  // lo que todavía está bajando (modelos, muebles): la pantalla de carga lo espera un rato (nucleo.js)
+  const deLejos = g => (g.userData.pieza || {}).t === 'persona' && g.position.distanceTo(motor.cam.position) > 90;   // de tan lejos una persona son cuatro puntos: no se la espera
+  motor.vienen = () => { for (const g of objs.values()) if (g.userData.viene > 0 && !deLejos(g)) return true; return false; };
+  async function cargarGLB(tipo, id, g, color, pid) { g.userData.viene = (g.userData.viene || 0) + 1; try { while (motor.armando) await new Promise(r => setTimeout(r, 30)); if (motor.cargando() && deLejos(g)) await motor.completa(15000); if (!loader) { const { GLTFLoader } = await import('three/addons/GLTFLoader.js'); loader = new GLTFLoader(); }
       cat = cat || await (await fetch(o.catalogo + 'catalogo.json')).json(); const it = (cat[tipo] || []).find(x => x.id === id); if (!it) return;
       GLB[id] = GLB[id] || new Promise((ok, no) => loader.load(o.catalogo + it.archivo, x => ok(x.scene), undefined, no)); const base = await GLB[id];
       const { clone } = await import('three/addons/SkeletonUtils.js'); const m = clone(base); m.traverse(k => { if (k.isMesh) { k.castShadow = k.receiveShadow = true; if (k.isSkinnedMesh) k.frustumCulled = false; } k.userData.dueño = g; });
@@ -218,10 +224,10 @@ export async function abrirMaqueta(o) {
       const VP = tipo === 'vehiculos' ? g.userData.pieza || {} : null; if (VP) realzar(m, color, !!VP.luces);
       let pon = m;
       // personas: el mismo núcleo y la misma variedad de Olumi (reposo natural, respira y cambia el peso de pierna; piel, pelo y ropa propios de cada una)
-      if (tipo === 'avatares') { let ob = null; try { AVM = AVM || await import('./avatar.js?v=9993f32b'); ob = AVM.avatarGLB(m, it.alto * (1 + ((AVM.hsh(pid || id) % 7) - 3) * 0.006)); } catch (e) { ob = null; }
+      if (tipo === 'avatares') { let ob = null; try { AVM = AVM || await import('./avatar.js?v=4486656a'); ob = AVM.avatarGLB(m, it.alto * (1 + ((AVM.hsh(pid || id) % 7) - 3) * 0.006)); } catch (e) { ob = null; }
         if (ob) { AVM.variar(ob, pid || id, (g.userData.pieza || {}).look); pon = new THREE.Group(); pon.rotation.y = -Math.PI / 2; pon.add(ob.g); ob.semilla = AVM.hsh(pid || id) % 997; ob.dueño = g; if (g.userData.pose === 'sentado') sentar(ob, 0); else { AVM.avPose(ob, 'idle', 0.016, { x: 0, y: 0, t: ob.semilla }); ob.sync(); } PERS.add(ob); }
         else { const b = new THREE.Box3().setFromObject(m); m.scale.setScalar(it.alto / (b.max.y - b.min.y)); brazos(m); } }
-      g.clear(); g.add(pon); if (VP) { g.add(sombraAuto(it.largo || 4.5, it.ancho || 1.8)); if (VP.luces) g.add(hazFaros((it.largo || 4.5) / 2, it.ancho || 1.8)); } motor.dirty = true; } catch (e) { /* sin catálogo: queda la figura simple */ } }
+      g.clear(); g.add(pon); if (VP) { g.add(sombraAuto(it.largo || 4.5, it.ancho || 1.8)); if (VP.luces) g.add(hazFaros((it.largo || 4.5) / 2, it.ancho || 1.8)); } if (tipo === 'avatares' && motor.gente) motor.gente(g); motor.dirty = true; } catch (e) { /* sin catálogo: queda la figura simple */ } g.userData.viene--; }
 
   // ---------- armar la escena ----------
   /* el cerco se corta solo donde hay un portón, un pilar, una caseta o una puerta con control: al ponerlos, moverlos o cambiarlos se rehacen los cercos */
@@ -430,7 +436,7 @@ export async function abrirMaqueta(o) {
   function hallar(e) { const hit = motor.tocar(e.clientX, e.clientY, [...objs.values()].filter(g => g.visible && elegible(g.userData.pieza))); for (const h of hit) { const g = h.object.userData.dueño; if (g && g.visible) { if (h.object.userData.campo || g.userData.pieza._p || (!ED.on && g.userData.tipo.fondo)) continue; const pu = accEnMuro(g.userData.pieza, h.point); return { p: pu || g.userData.pieza, h }; } } return null; }
   function info() { const box = $('#minfo'); if (!SEL) { box.hidden = true; return; } const fPed = document.activeElement && document.activeElement.id === 'f_ptxt' ? document.activeElement.selectionStart : null; const T = TIPOS[SEL.t], q = { ...T.def, ...SEL, ...(SEL.t === 'rack' ? { u: uRack(SEL, ctx) || Math.max(4, Math.round(((+SEL.alto || 2) - 0.17) / U_RACK)) } : {}) }, cerrar = `<button class="mx" data-sel="no" aria-label="Cerrar">${svg('cerrar', 16)}</button>`;
     box.hidden = false; box.classList.toggle('abierta', UI.abierta); const propia = ED.on && puede && CON.ficha(); if (propia) { box.classList.add('abierta'); box.innerHTML = propia; return; }
-    const d = SEL.uid && EQ.porUid.get(SEL.uid), est = T.equipo ? ctx.estado(SEL) : null, g = objs.get(SEL.id);
+    const d = EQ.porUid.get(uidDe(SEL)), est = T.equipo ? ctx.estado(SEL) : null, g = objs.get(SEL.id);
     const gh = objs.get(SEL.id), ptaAb = ABIERTAS.get('cab#' + SEL.id) > 0, pta = gh && gh.userData.hoja ? `<button class="mic" data-acc="puerta" aria-pressed="${ptaAb}" title="${ptaAb ? 'Cerrar la puerta' : 'Abrir la puerta y ver lo de adentro'}" aria-label="${ptaAb ? 'Cerrar la puerta' : 'Abrir la puerta'}">${svg('abrir')}</button>` : '';
     const doc = T.protegido && host && host.abrirDoc ? `<button class="mic" data-acc="doc" title="Abrir su documentación (equipos, bocas y cables)" aria-label="Abrir documentación">${svg('doc')}</button>` : '';
     // racks y gabinetes: abrir la puerta y ver los equipos y cables, con palabras y siempre a la vista (no escondidos en íconos)
@@ -439,7 +445,7 @@ export async function abrirMaqueta(o) {
     if (ED.on && puede) { const conNombre = T.campos.some(c => c.k === 'nombre'), fija = q.candado || q.fijo, F = INV.fotoDeTipo(SEL, () => { if (SEL) info(); }), hace = (a, ic, n, t, cl = '', at = '') => `<button type="button" class="${cl}" data-acc="${a}" title="${t}"${at}>${svg(ic, 20)}${n}</button>`, G = grupo();
       box.innerHTML = `<div class="mfila f-${F ? F.o.f : 'ult'}"><span class="mff">${F && F.u ? `<img src="${F.u}" alt="">` : F ? INV.iconoOf(F.o, 44) || svg(INV.icFam(F.o.f), 40) : svg(SEL.t === 'recinto' ? 'recinto' : 'maqueta', 44)}</span><div class="mtit">${conNombre ? `<small>${esc(nomCorto(SEL))}${SEL.t === 'recinto' ? ' · ' + fmt(Math.abs(areaSig(SEL.pts))) + ' m²' : ''}</small><input class="mnom" data-k="nombre" value="${esc(q.nombre || '')}" placeholder="Ponele un nombre" aria-label="Nombre"${q.candado ? ' readonly' : ''}>` : `<b>${esc(nomCorto(SEL))}</b>`}</div>${cerrar}</div>${G ? `<p class="mtrab mgrupo">${G.length} piezas elegidas: girar, duplicar y sacar van para todas<button class="mbtn" data-acc="construccion">${svg('guardar', 18)}Guardar como construcción</button></p>` : ''}
         <div class="mhace f-${F ? F.o.f : 'ult'}" role="group" aria-label="Qué hacer">${fija ? '' : `${T.archivo ? hace('medir', 'regla', 'Escala', 'Ajustar la escala: medí algo que conozcas') + hace('imagen', 'imagen', 'Imagen', 'Cambiar la imagen') + hace('contorno', 'paredes', 'Contorno', 'Dibujar el contorno: salen el piso y las paredes de afuera') : ''}${T.forma === 'linea' ? hace('seguir', 'editar', 'Seguir', 'Seguir dibujando desde la punta') : ''}${SEL.t === 'recinto' ? hace('amueblar', 'sillon', q.amb ? 'Amueblado: otra propuesta o estilo' : 'Amueblar', 'Lo amuebla solo, como un arquitecto: según el lugar, con pasillos libres y las puertas que abren', 'ancho') : ''}${hace('girar', 'girar', 'Girar', 'Girar 90°: o arrastrá la manija naranja (R)')}${T.archivo ? '' : hace('duplicar', 'duplicar', 'Duplicar', 'Duplicar (Ctrl+D)')}${conEstilo(q) ? hace('estilo', 'pincel', 'Estilo', 'Estilo: copiar o pegar colores y terminaciones') : ''}`}${pta ? hace('puerta', 'abrir', ptaAb ? 'Cerrar' : 'Abrir', ptaAb ? 'Cerrar la puerta' : 'Abrir la puerta y ver lo de adentro', '', ` aria-pressed="${ptaAb}"`) : ''}${doc ? hace('doc', 'doc', 'Cables', 'Abrir su documentación: equipos, bocas y cables') : ''}${hace('candado', fija ? 'candado' : 'abierto', fija ? 'Fija' : 'Fijar', fija ? 'Tiene candado: no se mueve, no gira ni se borra. Tocá para sacarlo' : 'Fijar con candado: no se mueve, no gira ni se borra', fija ? 'trabada' : '', ` aria-pressed="${!!fija}"`)}${fija ? '' : hace('borrar', 'borrar', 'Sacar', `Sacar${T.protegido ? ': pide la clave' : ''} (Supr)`, 'peligro')}</div>
-        ${T.datos ? `<dl class="mdl mcuenta">${T.datos(SEL, ctx).map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}${fija ? '<p class="mtrab">Con candado: no se mueve ni se cambia. Tocá «Fija» para soltarla.</p>' : ''}${q.candado ? '' : `<div class="mmas">${campos(T, q)}<div class="mform">${T.equipo && EQ.lista.length ? vinculo(q) : ''}${T.vivo && host && host.puertas ? vinculoPuerta(q) : ''}${SEL.t === 'acceso' ? accesoExtra(q) : ''}${SEL.t === 'camara' ? `<p class="mtrab">${distingue(q)}.</p>` : ''}${T.equipo && !q.uid && host && host.crearEquipo ? `<button class="mbtn" data-acc="alta">${svg('mas', 16)}Sumarlo a la lista de equipos del cliente</button>` : ''}${SEL.t === 'galpon' && q.estilo === 'logistico' ? `<p class="mtrab">En el frente: arrastrá las manijas para correr andenes, portones y puertas; doble clic saca.</p><div class="mfila2"><button class="mbtn" data-acc="fachada" data-v="puerta">+ Puerta de personal</button><button class="mbtn" data-acc="fachada" data-v="nivel">+ Portón a nivel</button><button class="mbtn" data-acc="fachada" data-v="anden">+ Andén</button><button class="mbtn" data-acc="fachada" data-v="simple">+ Portón sin rampa</button><button class="mbtn" data-acc="fachada" data-v="rampa">+ Rampa</button></div>` : ''}${SEL.t === 'recinto' && +q.plat > 0.3 ? `<div class="mfila2"><button class="mbtn" data-acc="subida" data-v="escalera">${svg('escalera', 16)}Escalera</button><button class="mbtn" data-acc="subida" data-v="rampa">${svg('rampa', 16)}Rampa</button></div>` : ''}${SEL.t === 'recinto' && q.techo && !capas.techos ? `<button class="mbtn" data-acc="vertecho" title="Muestra el techo con sus flechas para cambiar la pendiente y el alero">${svg('techo', 24)}Ver y ajustar el techo</button>` : ''}${desarmable(SEL) ? `<button class="mbtn" data-acc="desarmar" title="Columnas, paredes, puertas, losas y barandas quedan sueltas, para correr o sacar cada una">${svg('desarmar', 24)}Desarmar en piezas sueltas</button>` : ''}${SEL.t === 'losas' ? `<p class="mtrab">${(q.celdas || []).length} cuadros de ${q.celda || 5} m · ${fmt((q.celdas || []).length * (q.celda || 5) ** 2)} m²${q.mat === 'estacionamiento' ? ` · <b>entran ${cajones(q).n} autos</b> (cajones de 2,5 × 5 m, pasillo de 6 m)` : ''}</p><button class="mbtn" data-acc="pintar">${svg('piso', 24)}Pintar más en este piso</button><button class="mbtn" data-acc="separar">${svg('desarmar', 24)}Separar en partes sueltas</button>` : ''}</div></div>`}`; return; }
+        ${T.datos ? `<dl class="mdl mcuenta">${T.datos(SEL, ctx).map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}${fija ? '<p class="mtrab">Con candado: no se mueve ni se cambia. Tocá «Fija» para soltarla.</p>' : ''}${q.candado ? '' : `<div class="mmas">${campos(T, q)}<div class="mform">${T.equipo && EQ.lista.length ? vinculo(q) : ''}${T.vivo && host && host.puertas ? vinculoPuerta(q) : ''}${SEL.t === 'acceso' ? accesoExtra(q) : ''}${SEL.t === 'camara' ? `<p class="mtrab">${distingue(q)}.</p>` : ''}${T.equipo && !uidDe(q) && host && host.crearEquipo ? `<button class="mbtn" data-acc="alta">${svg('mas', 16)}Sumarlo a la lista de equipos del cliente</button>` : ''}${SEL.t === 'galpon' && q.estilo === 'logistico' ? `<p class="mtrab">En el frente: arrastrá las manijas para correr andenes, portones y puertas; doble clic saca.</p><div class="mfila2"><button class="mbtn" data-acc="fachada" data-v="puerta">+ Puerta de personal</button><button class="mbtn" data-acc="fachada" data-v="nivel">+ Portón a nivel</button><button class="mbtn" data-acc="fachada" data-v="anden">+ Andén</button><button class="mbtn" data-acc="fachada" data-v="simple">+ Portón sin rampa</button><button class="mbtn" data-acc="fachada" data-v="rampa">+ Rampa</button></div>` : ''}${SEL.t === 'recinto' && +q.plat > 0.3 ? `<div class="mfila2"><button class="mbtn" data-acc="subida" data-v="escalera">${svg('escalera', 16)}Escalera</button><button class="mbtn" data-acc="subida" data-v="rampa">${svg('rampa', 16)}Rampa</button></div>` : ''}${SEL.t === 'recinto' && q.techo && !capas.techos ? `<button class="mbtn" data-acc="vertecho" title="Muestra el techo con sus flechas para cambiar la pendiente y el alero">${svg('techo', 24)}Ver y ajustar el techo</button>` : ''}${desarmable(SEL) ? `<button class="mbtn" data-acc="desarmar" title="Columnas, paredes, puertas, losas y barandas quedan sueltas, para correr o sacar cada una">${svg('desarmar', 24)}Desarmar en piezas sueltas</button>` : ''}${SEL.t === 'losas' ? `<p class="mtrab">${(q.celdas || []).length} cuadros de ${q.celda || 5} m · ${fmt((q.celdas || []).length * (q.celda || 5) ** 2)} m²${q.mat === 'estacionamiento' ? ` · <b>entran ${cajones(q).n} autos</b> (cajones de 2,5 × 5 m, pasillo de 6 m)` : ''}</p><button class="mbtn" data-acc="pintar">${svg('piso', 24)}Pintar más en este piso</button><button class="mbtn" data-acc="separar">${svg('desarmar', 24)}Separar en partes sueltas</button>` : ''}</div></div>`}`; return; }
     if (T.vivo) { const v = vivoDe(SEL), [tx, cl] = pest(v.estado), dr = SEL.puerta && PU.porId.get(SEL.puerta), puede2 = host && host.abrir && SEL.puerta && !['caida', 'sin'].includes(v.estado);
       const ult = v.at ? `${v.ev === 'pasa' ? esc(v.quien || 'Alguien pasó') : 'Rechazo'} · ${new Date(v.at).toLocaleTimeString('es-UY', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })}` : '';
       const par = SEL.esclusa && E.piezas.find(x => x.id === SEL.esclusa), cg = SEL.ctrl && E.piezas.find(x => x.id === SEL.ctrl), cerr = EN_MURO.has(q.clase || 'puerta') ? (CERRADURAS.find(c => c[0] === (q.cerradura || 'iman')) || [])[1] : '';
@@ -498,7 +504,7 @@ export async function abrirMaqueta(o) {
       : [[0, () => pon(p, 'abierta', 'pasa'), `${nomP(p)} abierta`], [3200, () => pon(p, 'cerrada'), `${nomP(p)} cerrada`]];
     for (const [t, f, m] of L) SIMt.push(setTimeout(() => { f(); toast(m); }, t)); SIMt.push(setTimeout(() => { for (const x of ids) { SIM.delete(x.id); mover(x); } }, L[L.length - 1][0] + 1400)); }
   function vinculo(q) { const usados = new Set(E.piezas.filter(p => p.uid && p !== SEL).map(p => p.uid));
-    return `<label><span>Equipo real</span><select data-k="uid"><option value="">Sin vincular</option>${EQ.lista.filter(d => !usados.has(d.uid) || d.uid === q.uid).map(d => `<option value="${esc(d.uid)}" ${d.uid === q.uid ? 'selected' : ''}>${esc(d.nombre)}${d.ip ? ' · ' + esc(d.ip) : ''}</option>`).join('')}</select></label>`; }
+    return `<label><span>Equipo real</span><select data-k="uid"><option value="">${EQ.porUid.has(EQ.de.get(q.id)) && !q.uid ? 'El que se llama igual' : 'Sin vincular'}</option>${EQ.lista.filter(d => !usados.has(d.uid) || d.uid === q.uid).map(d => `<option value="${esc(d.uid)}" ${d.uid === q.uid ? 'selected' : ''}>${esc(d.nombre)}${d.ip ? ' · ' + esc(d.ip) : ''}</option>`).join('')}</select></label>`; }
   // la ficha se arrastra de su fila de arriba (no de los botones ni del nombre) y queda donde se la deja, dentro de la pantalla
   (() => { const box = $('#minfo'); let D = null; const pos = () => { if (innerWidth <= 860) { box.style.left = box.style.top = box.style.right = ''; return; } try { const q = JSON.parse(localStorage.getItem('motor.ficha.pos') || 'null'); if (q && innerWidth > 860) { box.style.left = Math.max(4, Math.min(innerWidth - 120, q[0])) + 'px'; box.style.top = Math.max(4, Math.min(innerHeight - 80, q[1])) + 'px'; box.style.right = 'auto'; } } catch (e) {} }; pos(); addEventListener('resize', pos);
     box.addEventListener('pointerdown', e => { if (innerWidth <= 860 || !e.target.closest('.mfila') || e.target.closest('button,input,select,textarea,a')) return; const r = box.getBoundingClientRect(); D = { dx: e.clientX - r.left, dy: e.clientY - r.top }; box.classList.add('llevando'); try { box.setPointerCapture(e.pointerId); } catch (er) {} e.preventDefault(); });
@@ -507,7 +513,7 @@ export async function abrirMaqueta(o) {
     box.addEventListener('dblclick', e => { if (!e.target.closest('.mfila') || e.target.closest('button,input')) return; box.style.left = box.style.top = box.style.right = ''; try { localStorage.removeItem('motor.ficha.pos'); } catch (er) {} }); })();
   $('#minfo').addEventListener('submit', async e => { const f = e.target.closest('form[data-ped]'); if (!f) return; e.preventDefault(); const p = E.piezas.find(x => x.id === f.dataset.ped), txt = ($('#f_ptxt').value || '').trim(), tp = $('#f_ptipo').value;
     if (!p) return; if (txt.length < 8) { toast('Contá qué pasa, así la instaladora sabe qué llevar'); $('#f_ptxt').focus(); return; } const bt = f.querySelector('[type=submit]'); bt.disabled = true;
-    try { const n = await host.ticket({ tipo: tp, texto: txt, pieza: p.id, uid: p.uid || null }); UI.ped = null; UI.pedTxt = UI.pedTp = null; info(); toast(n ? `Pedido ${n} mandado` : 'Pedido mandado'); }
+    try { const n = await host.ticket({ tipo: tp, texto: txt, pieza: p.id, uid: uidDe(p) || null }); UI.ped = null; UI.pedTxt = UI.pedTp = null; info(); toast(n ? `Pedido ${n} mandado` : 'Pedido mandado'); }
     catch (er) { bt.disabled = false; const m = String((er && er.message) || er || ''); toast(/sin_permiso/.test(m) ? 'Tu usuario no puede hacer pedidos en este lugar' : 'No se pudo mandar el pedido: ' + m); } });
   $('#minfo').addEventListener('input', e => { if (e.target.id === 'f_ptxt') UI.pedTxt = e.target.value; if (e.target.id === 'f_ptipo') UI.pedTp = e.target.value; });   // el borrador del pedido
   // Enter deja el dato puesto y el teclado vuelve a la maqueta (si no, la próxima tecla de una herramienta se escribía en el nombre)
@@ -574,7 +580,7 @@ export async function abrirMaqueta(o) {
     if (on && d.requestFullscreen) d.requestFullscreen().catch(() => d.classList.add('mfull')); else if (!on && document.fullscreenElement) document.exitFullscreen(); else d.classList.toggle('mfull', on); }
   const q = $('#mq'), res = $('#mres');
   q.addEventListener('input', () => { const t = q.value.trim().toLowerCase(); if (!t) { res.hidden = true; return; }
-    const hits = E.piezas.map(p => { const d = p.uid && EQ.porUid.get(p.uid), T = TIPOS[p.t]; return { p, txt: [p.nombre, T && T.n, p.ip, d && d.ip, d && d.modelo, p.modelo].filter(Boolean).join(' ') }; }).filter(x => x.p.nombre && veo(x.p) && x.txt.toLowerCase().includes(t)).slice(0, 8);
+    const hits = E.piezas.map(p => { const d = EQ.porUid.get(uidDe(p)), T = TIPOS[p.t]; return { p, txt: [p.nombre, T && T.n, p.ip, d && d.ip, d && d.modelo, p.modelo].filter(Boolean).join(' ') }; }).filter(x => x.p.nombre && veo(x.p) && x.txt.toLowerCase().includes(t)).slice(0, 8);
     res.innerHTML = hits.length ? hits.map((x, i) => `<button data-i="${i}"><b>${esc(x.p.nombre)}</b><small>${esc(TIPOS[x.p.t].n)}${x.p.ip ? ' · ' + esc(x.p.ip) : ''}</small></button>`).join('') : '<p>Sin resultados</p>'; res.hidden = false; res._h = hits; });
   res.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; elegir(res._h[+b.dataset.i].p, true); res.hidden = true; q.value = ''; q.blur(); });
   q.addEventListener('keydown', e => { if (e.key === 'Enter' && res._h && res._h[0]) { elegir(res._h[0].p, true); res.hidden = true; q.value = ''; q.blur(); } if (e.key === 'Escape') { res.hidden = true; q.blur(); } });
@@ -846,7 +852,7 @@ export async function abrirMaqueta(o) {
       const fin = v => { box.hidden = true; box.innerHTML = ''; removeEventListener('keydown', tecla, true); listo(v); }, tecla = e => { if (e.key === 'Escape') { e.stopImmediatePropagation(); fin(null); } };
       box.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { const o = ops.find(([v]) => String(v) === b.dataset.v); fin(o ? o[0] : null); }); box.querySelector('[data-no]').onclick = () => fin(null); addEventListener('keydown', tecla, true); setTimeout(() => (box.querySelector('.pri') || box.querySelector('[data-v]')).focus(), 30); }); }
   // ---------- del plano a la maqueta (planos.js, que se baja recién cuando hace falta): se lee, se revisa y se construye ----------
-  let PLN = null; const traerPlano = async f => { if (!f) return; if (cambiarImagen) { subirPlano(f); return; } try { PLN = PLN || await import('./planos.js?v=9993f32b').then(m => m.planos({ esc, toast, puede, imagen: subirPlano, construir: construirPlano, get nivel() { return PL.act; }, get ocupada() { return hayObra(); }, get nueva() { return !host || !!host.nueva; }, pregunta: async (t, d, b) => (await pideOpcion(t, d, [[1, b]], 1)) === 1,
+  let PLN = null; const traerPlano = async f => { if (!f) return; if (cambiarImagen) { subirPlano(f); return; } try { PLN = PLN || await import('./planos.js?v=4486656a').then(m => m.planos({ esc, toast, puede, imagen: subirPlano, construir: construirPlano, get nivel() { return PL.act; }, get ocupada() { return hayObra(); }, get nueva() { return !host || !!host.nueva; }, pregunta: async (t, d, b) => (await pideOpcion(t, d, [[1, b]], 1)) === 1,
     fondo: o => { if (!ED.on) editar(true); const p = { id: nuevoId('plano'), t: 'plano', nombre: o.nombre, nivel: PL.act, x: Math.round(motor.C.tx), z: Math.round(motor.C.tz), ancho: o.ancho, img: o.img, aspecto: o.aspecto }; E.piezas.unshift(p); rehacer(p); cambio(); elegir(p); motor.ir({ tx: p.x, tz: p.z, d: p.ancho * 1.1, pitch: 1.2, ty: PL.act * ALTO_PLANTA }, 0.6); } })); } catch (e) { toast('No pude abrir el lector de planos: revisá la conexión y probá de nuevo'); return; } PLN.abrir(f); };
   // arma de una todas las piezas de un plano: primero piensa los muebles (aparte), después levanta todo de a tandas para no trabar la pantalla, y la cámara lo muestra sin techo
   // aparte: en una maqueta nueva. La abre la app (host.nueva); solo en el navegador, queda guardada con su propia dirección y con «Atrás» se vuelve a la de antes
@@ -921,7 +927,7 @@ export async function abrirMaqueta(o) {
     const fila = (d, u) => `<button data-pid="${esc(d.id)}" class="${u ? 'usado' : ''}"><i class="mest ${pest(d.estado)[1]}"></i><span><b>${esc(d.nombre)}</b><small>${esc(u ? lugarPuerta(usadas.get(d.id)) : d.equipo || '')}</small></span><em>${u ? 'Ver' : 'Ubicar'}</em></button>`;
     $('#meql').innerHTML = (!PU.lista.length ? '<p class="mvacio">Todavía no hay puertas. Aparecen solas al agregar un equipo.</p>' : '')
       + (sin.length ? `<h4>Sin ubicar (${sin.length})</h4>${sin.map(d => fila(d)).join('')}` : '') + (con.length ? `<h4>En el plano (${con.length})</h4>${con.map(d => fila(d, 1)).join('')}` : ''); }
-  function listaEquipos() { const t = ($('#meqq').value || '').toLowerCase(), usados = new Map(E.piezas.filter(p => p.uid).map(p => [p.uid, p]));
+  function listaEquipos() { const t = ($('#meqq').value || '').toLowerCase(), usados = new Map(E.piezas.filter(uidDe).map(p => [uidDe(p), p]));
     const L = EQ.lista.filter(d => !d.consola && (!t || [d.nombre, d.modelo, d.ip, d.mac].join(' ').toLowerCase().includes(t))), sin = L.filter(d => !usados.has(d.uid)), con = L.filter(d => usados.has(d.uid));
     const fila = (d, u) => `<button data-uid="${esc(d.uid)}" class="${u ? 'usado' : ''}"><i class="mest ${ESTADO(d.estado)}"></i><span><b>${esc(d.nombre)}</b><small>${esc([d.modelo, d.ip].filter(Boolean).join(' · '))}</small></span><em>${u ? 'Ver' : 'Ubicar'}</em></button>`;
     $('#meql').innerHTML = (EQ.errs || []).map(m => `<p class="merr">${esc(m)}</p>`).join('') + (!EQ.lista.length ? `<p class="mvacio">Todavía no hay equipos de este cliente. Enlazalo con UniFi o Meraki, o cargalos a mano en la pestaña Equipos. También podés poner equipos nuevos desde el catálogo (grupo Equipos).</p>` : '')
@@ -929,7 +935,7 @@ export async function abrirMaqueta(o) {
   $('#meqq').addEventListener('input', () => host && host.puertas ? listaPuertas() : listaEquipos());
   $('#meql').addEventListener('click', e => { const bp = e.target.closest('[data-pid]'); if (bp) { const d = PU.porId.get(bp.dataset.pid), ya = E.piezas.find(p => p.puerta === bp.dataset.pid); if (!d) return;
       if (ya) { elegir(ya, true); return; } empezar({ t: 'acceso', clase: claseAcceso(d.nombre), puerta: d.id, nombre: d.nombre }); if (motor.tactil) $('#meq').hidden = true; return; }
-    const b = e.target.closest('[data-uid]'); if (!b) return; const d = EQ.porUid.get(b.dataset.uid), ya = E.piezas.find(p => p.uid === b.dataset.uid);
+    const b = e.target.closest('[data-uid]'); if (!b) return; const d = EQ.porUid.get(b.dataset.uid), ya = E.piezas.find(p => uidDe(p) === b.dataset.uid);
     if (ya) { elegir(ya, true); return; } const t = EQ_DE[tipoReal(d)] || 'ups'; empezar({ t, uid: d.uid, nombre: d.nombre, modelo: d.modelo || '', ip: d.ip || '', mac: d.mac || '' }); if (motor.tactil) $('#meq').hidden = true; });
   // dónde está cada equipo: el galpón, la fila, la oficina o la columna más cercana
   function lugarDe(p) { const [x, z] = centro(p); let mejor = null, md = 1e9;
@@ -1399,7 +1405,7 @@ export async function abrirMaqueta(o) {
   if (E.norte != null && motor.norte) motor.norte(E.norte);
   const enc = vistaInicial(); motor.inicio(enc); alAbrir(); if (o.intro !== false) { Object.assign(motor.C, { ...enc, d: enc.d * 1.35, yaw: enc.yaw - 0.45, pitch: Math.min(1.2, enc.pitch + 0.2) }); motor.ir(enc, 1.8); }
   // vacía y editable: los caminos para empezar (en Olumi el relevamiento tiene su propio comienzo)
-  if (puede && app !== 'olumi' && E.piezas.every(p => p.t === 'terreno' && !p.nombre)) import('./arranque.js?v=9993f32b').then(m => m.vacia(E) && !ED.on && m.arranque({ get E() { return E; } }, { motor, usar: { plano: () => { editar(true); $('#btraer').click(); }, ambiente: () => { editar(true); herramienta('recinto'); }, ...(!host && { muestra: () => { location.search = `?app=${app}&escena=oficina-de-muestra&nuevo=1`; }, ejemplo: async () => { editar(true); traerPlano(new File([await (await fetch(new URL('./ejemplos/plano-oficina.pdf', import.meta.url))).blob()], 'Oficina de ejemplo.pdf', { type: 'application/pdf' })); } }) } })).catch(() => {});
+  if (puede && app !== 'olumi' && E.piezas.every(p => p.t === 'terreno' && !p.nombre)) import('./arranque.js?v=4486656a').then(m => m.vacia(E) && !ED.on && m.arranque({ get E() { return E; } }, { motor, usar: { plano: () => { editar(true); $('#btraer').click(); }, ambiente: () => { editar(true); herramienta('recinto'); }, ...(!host && { muestra: () => { location.search = `?app=${app}&escena=oficina-de-muestra&nuevo=1`; }, ejemplo: async () => { editar(true); traerPlano(new File([await (await fetch(new URL('./ejemplos/plano-oficina.pdf', import.meta.url))).blob()], 'Oficina de ejemplo.pdf', { type: 'application/pdf' })); } }) } })).catch(() => {});
   if (new URLSearchParams(location.search).has('recorrido')) setTimeout(() => XT.presentar(true), 2400);   // ?recorrido=1: abre paseando sola, para mostrarla
   // la app pidió ir a una pieza (por ejemplo «Ver en la maqueta» desde la documentación): se la elige y se la enfoca
   const llevar = (id, abrir) => { const pi = E.piezas.find(q => q.id === id); if (pi) setTimeout(() => { elegir(pi, !abrir); if (abrir) { const g0 = objs.get(pi.id); if (g0 && g0.userData.eqDoc && g0.userData.eqDoc.length) INS.abrir(pi); else { puertaCab(pi, true); verDentro(pi); info(); } } }, 500); }; if (host && host.ir) llevar(host.ir, host.irAbrir);

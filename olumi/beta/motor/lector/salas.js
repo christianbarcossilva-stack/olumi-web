@@ -1,7 +1,7 @@
 // Lector de planos · los ambientes: las caras que cierran los ejes de las paredes, con su nombre, sus metros y su tipo. Lo usa también la pantalla cuando se corrige algo a mano. Puro.
-import { RAD, hip, area, dentro, lim, med, cuadros } from './geo.js?v=9993f32b';
-import { esNombre, esTitulo, esNumero, tipoAmbiente, lindo, plano, equipoDe, PISO } from './nombres.js?v=9993f32b';
-import { numero } from './dxf.js?v=9993f32b';
+import { RAD, hip, area, dentro, lim, med, cuadros } from './geo.js?v=4486656a';
+import { esNombre, esTitulo, esNumero, tipoAmbiente, lindo, plano, equipoDe, PISO } from './nombres.js?v=4486656a';
+import { numero } from './dxf.js?v=4486656a';
 
 // el arco de una pared curva: flecha f, con el mismo sentido que el motor (arcoDe de piezas.js)
 export function puntosCurva(a, b, f, paso = 0.25) { const dx0 = b[0] - a[0], dz0 = b[1] - a[1], c = hip(dx0, dz0) || 1e-6, dx = dx0 / c, dz = dz0 / c, h = Math.min(c / 2, Math.abs(f)), sg = Math.sign(f) || 1, R = (c * c / 4 + h * h) / (2 * h), th = 2 * Math.asin(Math.min(1, c / 2 / R)), n = Math.max(4, Math.ceil(R * th / paso)), P = []; for (let i = 0; i <= n; i++) { const q = th * (i / n - 0.5), al = c / 2 + R * Math.sin(q), pe = sg * (R * Math.cos(q) - (R - h)); P.push([a[0] + dx * al - dz * pe, a[1] + dz * al + dx * pe]); } return P; }

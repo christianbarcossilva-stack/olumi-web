@@ -4,14 +4,15 @@
 // rebota. El resultado va a texturas que leen todos los materiales (sombreado.js). Mirando de arriba, los cielorrasos no se dibujan, como en Los Sims.
 //   · Todo se mira solo: si cambia una pared, un mueble, la hora o el clima, se vuelve a calcular. Mientras tanto queda lo que había.
 //   · Lo que se guarda en la maqueta es opcional: recinto.cielo ('' según el lugar, placas, yeso, chapa, losa o no) y recinto.luz.
-import { THREE } from './nucleo.js?v=9993f32b';
-import { LUZ, PAG } from './sombreado.js?v=9993f32b';
-import * as TE from './techos.js?v=9993f32b';
-import { contorno, centro, nivelDe, ALTO_PLANTA, areaSig, tonoDe, TIPOS, ABERTURAS, arcoDe, curvaDe, colgadoDe } from './piezas.js?v=9993f32b';
-import { materialDe } from './obra.js?v=9993f32b';
-import * as M3 from './muebles3d.js?v=9993f32b';
-import { espejos } from './espejos.js?v=9993f32b';
-import { gente } from './gente.js?v=9993f32b';
+import { THREE } from './nucleo.js?v=4486656a';
+import { LUZ, PAG } from './sombreado.js?v=4486656a';
+import * as TE from './techos.js?v=4486656a';
+import { contorno, centro, nivelDe, ALTO_PLANTA, areaSig, tonoDe, TIPOS, ABERTURAS, arcoDe, curvaDe, colgadoDe } from './piezas.js?v=4486656a';
+import { materialDe } from './obra.js?v=4486656a';
+import { grilla } from './faroles.js?v=4486656a';
+import * as M3 from './muebles3d.js?v=4486656a';
+import { espejos } from './espejos.js?v=4486656a';
+import { gente } from './gente.js?v=4486656a';
 
 const T = 0.1, TAU = Math.PI * 2;   // T: metros de cada cuadro del mapa de ambientes
 const dentro = (x, z, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[i], b = P[j]; if ((a[1] > z) !== (b[1] > z) && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
@@ -26,7 +27,7 @@ const CIELOS = { oficina: 'placas', casa: 'yeso', humedo: 'yeso', deposito: 'cha
 export function luz(M) { const { motor, objs, mundo } = M, G = new THREE.Group(); G.name = 'cielorrasos'; motor.scene.add(G);
   const L = { regs: [], firma: '', gen: 0, listo: 0, ms: 0, tris: 0, info: null, hay: false, dentro: 0, revision: {} }; let obreros = [], roto = false;
   // tantos obreros como núcleos sobren (hasta seis): los mapas de luz se reparten entre todos. Se toman la primera vez que hay algo para calcular
-  const contratar = () => { if (obreros.length || roto) return; try { const n = Math.max(1, Math.min(motor.tactil ? 2 : 6, (navigator.hardwareConcurrency || 4) - 2)); for (let i = 0; i < n; i++) { const o = new Worker(new URL('./luz-obrero.js?v=9993f32b', import.meta.url)); o.van = 0; o.onmessage = e => llego(e.data, o); o.onerror = e => { roto = true; console.warn('[luz] sin cálculo de luz', e.message); }; obreros.push(o); } } catch (e) { roto = true; } };
+  const contratar = () => { if (obreros.length || roto) return; try { const n = Math.max(1, Math.min(motor.tactil ? 2 : 6, (navigator.hardwareConcurrency || 4) - 2)); for (let i = 0; i < n; i++) { const o = new Worker(new URL('./luz-obrero.js?v=4486656a', import.meta.url)); o.van = 0; o.onmessage = e => llego(e.data, o); o.onerror = e => { roto = true; console.warn('[luz] sin cálculo de luz', e.message); }; obreros.push(o); } } catch (e) { roto = true; } };
 
   // ---------- qué se calcula ----------
   // Con poca obra (una oficina, una casa) entra todo. En un predio grande, solo lo que se puede llegar a ver: las oficinas, casillas y salas más cercanas a la cámara y, de las
@@ -214,16 +215,13 @@ export function luz(M) { const { motor, objs, mundo } = M, G = new THREE.Group()
   // ---------- de noche, afuera: lo que alumbran los faroles, los portones y las ventanas prendidas ----------
   // Cada «charco» que dibujan las piezas (piezas.js, pozo) pasa a ser una luz de verdad: desde su altura alumbra el piso, los autos y las paredes que tiene
   // cerca. Todas juntas van a una grilla del lugar (una casilla por metro, seis alturas): en cada casilla, cuánta luz hay y desde dónde viene.
-  const NF = 6, ALTO_F = 18; let texF = null;
+  // La cuenta (cien faroles por un cuarto de millón de casillas) la hace un Worker, faroles-obrero.js
+  const NF = 6, ALTO_F = 18; let texF = null, farPide = 0, farVa = 0, OF = null; const contar = m => new Promise(r => { const aca = () => { OF = null; r(grilla(m)); }; try { OF = OF || new Worker(new URL('./faroles-obrero.js?v=4486656a', import.meta.url), { type: 'module' }); OF.onmessage = e => r(e.data); OF.onerror = e => { e.preventDefault(); aca(); }; OF.postMessage(m); } catch (e) { aca(); } });
   const fuera = (x, y, z) => cortado && cortado.distanceToPoint(VC.set(x, y, z)) < 0;   // lo que sacó el corte no alumbra
-  function* faroles() { if (motor.tema !== 'oscuro') { LUZ.f1.w = 0; return; } const F = [], P = new THREE.Vector3(), c = new THREE.Color(); yield; for (const g of [...objs.values()]) if (g.visible) g.traverse(k => { const f = k.userData.farol; if (!f) return; k.visible = false; k.getWorldPosition(P); if (L.hojas && L.hojas.some(H => { const id = deCelda(H, P.x, P.z), R = id && L.regs[id - 1]; return R && P.y > R.y0 - 0.3 && P.y < R.yMax; })) return; const h = Math.max(2.2, Math.min(9, f.r / 1.6)), e = f.op * 7 * h * h; c.set(f.c); F.push({ x: P.x, y: P.y + h, z: P.z, r: Math.max(7, f.r * 2.4), e: [c.r * e, c.g * e, c.b * e], n: null }); });
+  function* faroles() { if (motor.tema !== 'oscuro') { LUZ.f1.w = 0; farVa = ++farPide; return; } const F = [], P = new THREE.Vector3(), c = new THREE.Color(); yield; for (const g of [...objs.values()]) if (g.visible) g.traverse(k => { const f = k.userData.farol; if (!f) return; k.visible = false; k.getWorldPosition(P); if (L.hojas && L.hojas.some(H => { const id = deCelda(H, P.x, P.z), R = id && L.regs[id - 1]; return R && P.y > R.y0 - 0.3 && P.y < R.yMax; })) return; const h = Math.max(2.2, Math.min(9, f.r / 1.6)), e = f.op * 7 * h * h; c.set(f.c); F.push({ x: P.x, y: P.y + h, z: P.z, r: Math.max(7, f.r * 2.4), e: [c.r * e, c.g * e, c.b * e], n: null }); });
     for (const R of L.regs) if (R.prende && R.brillo > 0) for (const v of R.ventanas) if (!v.n[1] && v.c[1] < ALTO_F && !fuera(...v.c)) { const e = R.brillo * 2.4 * v.a * v.t;   /* más de lo que daría la cuenta: al lado de una luna de verdad, una ventana prendida encandila. Blanco apenas cálido: sobre el pasto, una luz amarilla queda flúo */ F.push({ x: v.c[0] + v.n[0] * 0.2, y: v.c[1], z: v.c[2] + v.n[2] * 0.2, r: 9, e: [e, e * 0.93, e * 0.82], n: v.n }); }
-    if (!F.length) { LUZ.f1.w = 0; return; } yield; let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (const q of F) { x0 = Math.min(x0, q.x - q.r); x1 = Math.max(x1, q.x + q.r); z0 = Math.min(z0, q.z - q.r); z1 = Math.max(z1, q.z + q.r); }
-    const t = Math.max(0.75, Math.max(x1 - x0, z1 - z0) / 256), nx = Math.ceil((x1 - x0) / t) + 2, nz = Math.ceil((z1 - z0) / t) + 2, N = nx * nz * NF, A = new Float32Array(N * 3), D = new Float32Array(N * 3), S = new Float32Array(N); x0 -= t; z0 -= t;
-    for (const [i, q] of F.entries()) { if (!(i & 7)) yield; const a0 = Math.max(0, Math.floor((q.x - q.r - x0) / t)), a1 = Math.min(nx - 1, Math.ceil((q.x + q.r - x0) / t)), b0 = Math.max(0, Math.floor((q.z - q.r - z0) / t)), b1 = Math.min(nz - 1, Math.ceil((q.z + q.r - z0) / t)), lu = 0.2126 * q.e[0] + 0.7152 * q.e[1] + 0.0722 * q.e[2];
-      for (let k = 0; k < NF; k++) { const dy = q.y - ALTO_F * (k / (NF - 1)) ** 2; for (let b = b0; b <= b1; b++) for (let a = a0; a <= a1; a++) { const dx = q.x - x0 - (a + 0.5) * t, dz = q.z - z0 - (b + 0.5) * t, d2 = dx * dx + dy * dy + dz * dz, u = d2 / (q.r * q.r); if (u > 1) continue; const d = Math.sqrt(d2) || 1e-3, w = (1 - u * u) ** 2 * (q.n ? Math.max(0, -(dx * q.n[0] + dz * q.n[2]) / d - 0.12) : dy > 0 ? 0.35 + 0.65 * Math.min(1, dy / d * 1.7) : 0.3) / Math.max(0.5, d2); if (w <= 0) continue; const c = (k * nz + b) * nx + a; for (let j = 0; j < 3; j++) A[c * 3 + j] += q.e[j] * w; const l = lu * w / d; D[c * 3] += dx * l; D[c * 3 + 1] += dy * l; D[c * 3 + 2] += dz * l; S[c] += lu * w; } } }
-    const d = new Uint16Array(N * 8), h = THREE.DataUtils.toHalfFloat; for (let c = 0; c < N; c++) { if (!(c & 32767)) yield; if (S[c] > 1e-5) for (let j = 0; j < 3; j++) { d[c * 4 + j] = h(A[c * 3 + j]); d[(N + c) * 4 + j] = h(D[c * 3 + j] / S[c]); } }
-    if (texF) texF.dispose(); texF = new THREE.Data3DTexture(d, nx, nz, NF * 2); texF.format = THREE.RGBAFormat; texF.type = THREE.HalfFloatType; texF.minFilter = texF.magFilter = THREE.LinearFilter; texF.needsUpdate = true; LUZ.fa = texF; LUZ.f0.set(x0, z0, 1 / t, 1 / ALTO_F); LUZ.f1.set(nx, nz, NF, 1); L.faroles = F.length; motor.dirty = true; }
+    const n = ++farPide; if (!F.length) { LUZ.f1.w = 0; farVa = n; return; } contar({ n, F, NF, ALTO_F }).then(({ n, d, nx, nz, x0, z0, t }) => { if (n !== farPide) return; farVa = n;
+      if (texF) texF.dispose(); texF = new THREE.Data3DTexture(d, nx, nz, NF * 2); texF.format = THREE.RGBAFormat; texF.type = THREE.HalfFloatType; texF.minFilter = texF.magFilter = THREE.LinearFilter; texF.needsUpdate = true; LUZ.fa = texF; LUZ.f0.set(x0, z0, 1 / t, 1 / ALTO_F); LUZ.f1.set(nx, nz, NF, 1); L.faroles = F.length; motor.dirty = true; }); }
 
   // ---------- las texturas: grillas de sondas, mapas de superficies, tabla y mapa de ambientes ----------
   function* armarAtlas(regs, hojas) { const tac = motor.tactil, muchos = obreros.length > 3, fino = tac ? 0.16 : muchos ? 0.07 : 0.1, topeC = tac ? 9000 : muchos ? 80000 : 42000; let filas = 1; const paginas = [], tiras = [];
@@ -304,12 +302,15 @@ export function luz(M) { const { motor, objs, mundo } = M, G = new THREE.Group()
   const claveCubo = R => [R.key, motor.hora, motor.clima, L.gen, L.listo >= 1].join();
   L.enCam = () => { const c = motor.cam.position; let m = null; for (const R of L.regs) if (c.y > R.y0 - 0.1 && c.y < R.yMax && deCelda(R.hoja, c.x, c.z) === R.id) m = R; return m; };
   // Lo que se calcula va en tandas, también mientras la placa arma sus programas al abrir (libre: no se está dibujando nada, nucleo.js): así la primera imagen ya sale con su luz
-  let tAd = 0; motor.adelanta = (t, libre) => { let mueve = false; const dt = Math.max(0, Math.min(0.25, (t - tAd) / 1000)); tAd = tHoy = t;
-    if ((rev -= dt) <= 0) { rev = motor.cargando() ? 0.1 : 0.25; const S = elegir(); if (!mismas(S, CE)) fijar(S); const f = firma(), l = firmaL(); if (f !== L.firma) { if (tarea) { tarea = null; L.firma = ''; } if (f === L.pend) { L.firma = f; fL = l; tarea = calcular(); L.ms = L.tanda = 0; } else L.pend = f; } else if (l !== fL && !tarea) { fL = l; for (const R of L.regs) lamparas(R); tarea = pedir(); } }
+  // un predio grande mirado de lejos: la luz de los ambientes no se distingue. Al abrir se deja para cuando la maqueta ya está a la vista (una oficina o una casa sí la esperan: es lo que se ve)
+  let deQue = null, grande = false; const deLejos = () => { if (motor.cam.position.y < 30 || L.enCam()) return false; if (deQue !== M.E) { deQue = M.E; grande = elegir() !== null; } return grande; };
+  let tAd = 0; motor.adelanta = (t, libre) => { let mueve = false; const dt = Math.max(0, Math.min(0.25, (t - tAd) / 1000)); tAd = tHoy = t; if (!motor.cargando()) tFa = 0; if (!farPide && !tarea) tarea = faroles();   // de noche, lo primero es la luz de la calle: con eso ya hay imagen (falta)
+    if (!(motor.cargando() && deLejos()) && (rev -= dt) <= 0) { rev = motor.cargando() ? 0.1 : 0.25; const S = elegir(); if (!mismas(S, CE)) fijar(S); const f = firma(), l = firmaL(); if (f !== L.firma) { if (tarea) { tarea = null; L.firma = ''; } if (f === L.pend) { L.firma = f; fL = l; tarea = calcular(); L.ms = L.tanda = 0; } else L.pend = f; } else if (l !== fL && !tarea) { fL = l; for (const R of L.regs) lamparas(R); tarea = pedir(); } }
     if (!tarea && pideFar) { pideFar = false; tarea = faroles(); }
     if (tarea) { const t0 = performance.now(), tope = libre ? 12 : motor.cargando() ? 60 : Math.max(5, Math.min(40, motor.lentitud() * 0.2)); let ya = 0; try { do { if (tarea.next().done) { tarea = null; mueve = true; } ya = performance.now() - t0; } while (tarea && ya < tope); } catch (e) { tarea = null; console.warn('[luz]', e); } L.ms += ya; L.tanda = Math.max(L.tanda, ya); } return mueve; };
-  // ¿a la primera imagen le falta su luz? De noche, o con la cámara adentro, la pantalla de carga espera hasta cuatro segundos más; de día y mirando de arriba no hace falta
-  let tFa = 0; motor.falta = t => { const c = motor.cam.position, R = L.enCam(); tFa = tFa || t; if (!roto && t - tFa < 4000 && (R || motor.tema === 'oscuro' || c.y < 4) && (!L.firma || tarea || (L.regs.length && !L.hay) || (R && (L.listo < 0.2 || !conSombra())))) return true; tFa = 0; return false; };
+  // ¿a la primera imagen le falta su luz? De noche, o con la cámara adentro, la pantalla de carga espera hasta cuatro segundos más; de día y mirando de arriba no hace falta.
+  // De un predio grande, desde lejos, alcanza con la de los faroles: las ventanas se prenden solas un momento después
+  let tFa = 0; motor.falta = t => { if (tFa && t - tFa > 4000) return false; const R = L.enCam(), f = deLejos() ? farVa !== farPide : !roto && !!(R || motor.tema === 'oscuro' || motor.cam.position.y < 4) && !!(!L.firma || tarea || (L.regs.length && !L.hay) || (R && (L.listo < 0.2 || !conSombra()))); tFa = f ? tFa || t : 0; return f; };
   motor.cada.push((dt, t) => { const y = motor.cam.position.y, dl = motor.cargando() ? 10 : dt; let mueve = motor.adelanta(t);   // dl: con la pantalla de carga puesta, nada aparece de a poco
     // Con la obra cortada con un plano (vistas.js), los ambientes abiertos por el corte van parejos: su propia luz, levantada hasta el nivel de afuera, y un resto de la del cielo
     const PC = motor.planoCorte || null; if (PC !== cortado) { cortado = PC; for (const g of CIELO_G.values()) cortarCielo(g, PC); if (sombrasP) sombrasP.visible = !PC; } const noche = motor.tema === 'oscuro', pw = LUZ.pl.w, px = LUZ.pl.x; PC ? LUZ.pl.set(PC.normal.x, PC.normal.y, PC.normal.z, PC.constant + 0.004) : LUZ.pl.set(0, 0, 0, 1); if (noche && (pw !== LUZ.pl.w || px !== LUZ.pl.x)) tCor = t; if (tCor && t - tCor > 250) { tCor = 0; pideFar = true; }

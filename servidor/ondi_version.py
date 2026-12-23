@@ -6,7 +6,7 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parents[1]; B = RAIZ / 'ondi/beta'; M = RAIZ / 'motor/beta'
 def base(p):
     r = subprocess.run(['git', 'show', f'origin/main:{p}'], cwd=RAIZ, capture_output=True); return r.stdout.decode() if r.returncode == 0 else None
-arch = {f.name: f.read_text() for f in [*B.glob('*.js'), *B.glob('*.css'), B / 'index.html']}; viejo = {n: base(f'ondi/beta/{n}') for n in arch}; sin = lambda s: re.sub(r'\?v=\d+', '?v=', s)
+arch = {f.name: f.read_text() for f in [*B.glob('*.js'), *B.glob('*.css'), B / 'index.html']}; viejo = {n: base(f'ondi/beta/{n}') for n in arch}; sin = lambda s: re.sub(r'(\.(?:js|css))\?v=\d+', r'\1?v=', s)   # el número de un dato (fotos.json) sí cuenta: si cambia, el archivo que lo pide tiene que bajar de nuevo
 motor = {k: max(int(v) for v in re.findall(re.escape(k) + r'\?v=(\d+)', ''.join(f.read_text() for f in M.glob('*.js')) + (M / 'index.html').read_text()) or [1]) for k in ('iconos.js',)}
 for n, s in arch.items(): arch[n] = re.sub(r'(motor/beta/)(iconos\.js)\?v=\d+', lambda m: f'{m[1]}{m[2]}?v={motor[m[2]]}', s)
 cambio = {n for n, s in arch.items() if n != 'index.html' and (viejo[n] is None or viejo[n] != s and (sin(viejo[n]) != sin(s) or 'motor/beta' in s and re.findall(r'iconos\.js\?v=\d+', viejo[n]) != re.findall(r'iconos\.js\?v=\d+', s)))}

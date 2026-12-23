@@ -3,7 +3,7 @@
 // su dirección), los mapas del piso, el cielorraso y las paredes, y el reflejo del propio lugar. Afuera queda todo como estaba.
 // LUZ es uno solo y lo comparten todos los materiales: three copia los valores de cada material, pero un objeto común lo pasa tal cual.
 import * as THREE from 'three';
-import { CAMBIAN } from './campo.js?v=9993f32b';
+import { CAMBIAN } from './campo.js?v=4486656a';
 
 const punto = (T, d, ...m) => { const t = new T(d, ...m); t.format = THREE.RGBAFormat; t.type = THREE.FloatType; t.needsUpdate = true; return t; };
 const cubo0 = () => { const c = document.createElement('canvas'); c.width = c.height = 1; const t = new THREE.CubeTexture([c, c, c, c, c, c]); t.needsUpdate = true; return t; };

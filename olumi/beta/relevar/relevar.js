@@ -1,12 +1,12 @@
 // Olumi · relevamientos con el lugar: la pantalla y las acciones. Se baja sola al abrir un relevamiento (index.html, rvAbrir).
 // Dos versiones de la misma pantalla (Ajustes › Apariencia): A «El lugar» (el plano llena la pantalla y todo flota) y B «La recorrida» (ambiente por
 // ambiente, con contadores). Guardan lo mismo: relevamientos.lugar. Cada toque queda en el equipo al instante y sube solo, con o sin señal.
-import * as U from './lugar.js?v=2';
-import { DEFS } from './equipos.js?v=2';
-import { Plano, mini } from './plano.js?v=2';
+import * as U from './lugar.js?v=3';
+import { DEFS } from './equipos.js?v=3';
+import { Plano, mini } from './plano.js?v=3';
 export { U, mini };
-import * as P from './paneles.js?v=2';
-import * as E from './empezar.js?v=2';
+import * as P from './paneles.js?v=3';
+import * as E from './empezar.js?v=3';
 const { EQ } = U, $ = (s, r) => (r || S.el).querySelector(s), r2 = v => Math.round(v * 100) / 100;
 let A = null;
 export const S = { el: null };
@@ -88,9 +88,9 @@ const ACC = {
   sigue() { const L = S.L, a = am(), i = L.amb.indexOf(a), s = L.amb.slice(i + 1).concat(L.amb.slice(0, i)).find(q => !q.listo && q !== a); if (!a.listo) cambia(() => { a.listo = 1; }, { quieto: 1 }); if (s) irA(s.id); else { S.hoja = 'lista'; pinta(); } },
   foto(d) { S.fotoA = d || (S.ver === 'b' ? 'a' : S.sel ? 'e' : ''); const i = $('.rv-if'); i.value = ''; i.click(); }, ver(id) { if (id === 'a' || id === 'b') { A.lsSet('olumi.relV', id); flush(); abrir(A, S.id, { ver: id }); } else A.verFoto(id); },
   ficha() { flush(); A.ficha(S.id); }, async presu() { await flush(); A.presupuesto(S.id, S.M); }, cliente() { S.hoja = 'cliente'; S.sel = ''; S.luces = null; pinta(); }, con(k) { P.CLI[k] = P.CLI[k] ? 0 : 1; pinta(); },
-  sin3d() { if (S.gen) { S.gen.sin = 1; S.gen.d3 = 0; pinta(); } }, async pdf() { if (S.gen) return; if (S.v3) await ACC['3d'](); const g = S.gen = { txt: 'Empezando', d3: P.CLI.d3 }; pinta(); try { const m = await import('./salida.js?v=2'), q = await m.pdf(A, S, { ...P.CLI, corta: () => !!g.sin }, t => { g.txt = t; if (g.d3 && !/3D|plano|Empezando/.test(t)) { g.d3 = 0; pinta(); } const e = $('.rv-p .rv-txt'); if (e) e.textContent = t; }); S.gen = null; pinta(); await A.pdf.savePdf(q.nombre, q.bytes); if (q.sin3) A.toast('Salió sin las vistas en 3D: este equipo no las pudo abrir.'); window.__pdf = q; } catch (e) { console.error('pdf', e); S.gen = null; pinta(); A.toast('No se pudo armar el PDF. Probá sin las vistas en 3D.'); } }, ...E.ACC, medir() { if (S.v3) ACC['3d'](); E.ACC.medir(); }, medidas() { if (S.v3) ACC['3d'](); E.ACC.medidas(); }, fondo() { S.fo = S.fo ? 0 : 1; S.hoja = ''; pinta(); },
+  sin3d() { if (S.gen) { S.gen.sin = 1; S.gen.d3 = 0; pinta(); } }, async pdf() { if (S.gen) return; if (S.v3) await ACC['3d'](); const g = S.gen = { txt: 'Empezando', d3: P.CLI.d3 }; pinta(); try { const m = await import('./salida.js?v=3'), q = await m.pdf(A, S, { ...P.CLI, corta: () => !!g.sin }, t => { g.txt = t; if (g.d3 && !/3D|plano|Empezando/.test(t)) { g.d3 = 0; pinta(); } const e = $('.rv-p .rv-txt'); if (e) e.textContent = t; }); S.gen = null; pinta(); await A.pdf.savePdf(q.nombre, q.bytes); if (q.sin3) A.toast('Salió sin las vistas en 3D: este equipo no las pudo abrir.'); window.__pdf = q; } catch (e) { console.error('pdf', e); S.gen = null; pinta(); A.toast('No se pudo armar el PDF. Probá sin las vistas en 3D.'); } }, ...E.ACC, medir() { if (S.v3) ACC['3d'](); E.ACC.medir(); }, medidas() { if (S.v3) ACC['3d'](); E.ACC.medidas(); }, fondo() { S.fo = S.fo ? 0 : 1; S.hoja = ''; pinta(); },
   // el plano queda a la vista hasta que el 3D está dibujado; ahí se cambia uno por el otro
-  async '3d'() { const c = $('.rv-3d'), q = $('.rv-es'); if (S.v3) { S.v3.chau(); S.v3 = null; c.hidden = true; c.classList.remove('ya'); q.hidden = true; $('.rv-pl').hidden = false; pinta(); return; } c.hidden = false; q.hidden = false; let m; try { m = await import('./vista3d.js?v=2'); } catch (e) { c.hidden = q.hidden = true; A.toast('Para abrir el 3D la primera vez hace falta señal.'); return; } S.v3 = new m.Vista(c, { A, S, tocar, margen, listo: () => { if (!S.v3) return; c.classList.add('ya'); q.hidden = true; setTimeout(() => { if (S.v3) $('.rv-pl').hidden = true; }, 400); }, falla: () => S.v3 && ACC['3d']() }); pinta(); },
+  async '3d'() { const c = $('.rv-3d'), q = $('.rv-es'); if (S.v3) { S.v3.chau(); S.v3 = null; c.hidden = true; c.classList.remove('ya'); q.hidden = true; $('.rv-pl').hidden = false; pinta(); return; } c.hidden = false; q.hidden = false; let m; try { m = await import('./vista3d.js?v=3'); } catch (e) { c.hidden = q.hidden = true; A.toast('Para abrir el 3D la primera vez hace falta señal.'); return; } S.v3 = new m.Vista(c, { A, S, tocar, margen, listo: () => { if (!S.v3) return; c.classList.add('ya'); q.hidden = true; setTimeout(() => { if (S.v3) $('.rv-pl').hidden = true; }, 400); }, falla: () => S.v3 && ACC['3d']() }); pinta(); },
   como(v) { S.pregunta = 0; A.lsSet('olumi.relV', v); if (v === S.ver) { pinta(); return; } abrir(A, S.id, { ver: v }); },
   // los precios que faltan: se cargan acá y quedan en el catálogo de la empresa
   async precio(k) { let n = 0, u = ''; for (const c of S.el.querySelectorAll('.rv-pr')) { if (k && c.dataset.pr !== k) continue; const f = S.M.filas.find(q => q.k === c.dataset.pr), t = String(c.querySelector('input').value).trim(), v = parseFloat(t.replace(/\.(?=\d{3}\b)/g, '').replace(',', '.')); if (!f || !(v > 0)) continue; if (await A.ponePrecio(f, v, c.querySelector('select').value)) { n++; u = f.nom; } } if (!n) { S.el.querySelector('.rv-pr input')?.focus(); A.toast('Escribí el precio.'); return; } S.html = {}; if (S.hoja === 'precios' && !P.faltan().length) S.hoja = S.an === 'c' ? '' : 'lista'; pinta(); avisa(n === 1 ? `${u}: precio guardado en el catálogo` : `${n} precios guardados en el catálogo`); }

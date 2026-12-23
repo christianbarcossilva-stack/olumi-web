@@ -1,8 +1,8 @@
 // Motor común · muebles realistas (beta, 22/12/2026). Biblioteca propia: cada mueble se modela por guion en Blender (servidor/taller3d/muebles/), con
 // medidas de verdad, y baja recién cuando se usa (un archivo chico por mueble en 3d/, con tres detalles: de cerca, a media distancia y de lejos).
 // Cada mueble está partido en zonas con nombre (tapa, pata, tela…) y cada zona lleva un acabado: así se cambia el color o el material de una parte sola.
-import { THREE } from './nucleo.js?v=9993f32b';
-import { DATOS } from './muebles-datos.js?v=9993f32b';
+import { THREE } from './nucleo.js?v=4486656a';
+import { DATOS } from './muebles-datos.js?v=4486656a';
 const AQUI = new URL('3d/', import.meta.url).href;
 
 // ---------- acabados ----------
@@ -129,10 +129,10 @@ const NADA = new THREE.MeshBasicMaterial({ visible: false }), CAJA = new THREE.B
 export function armar(p, ctx) { const q = resolver(p), g = new THREE.Group(), M = q ? medidaDe(q) : [+p.ancho || 0.8, +p.alto || 0.8, +p.fondo || 0.6], y = +p.y || 0, cj = new THREE.Mesh(CAJA, BRUMA); g.userData.sinAplanar = true; cj.scale.set(...M); cj.position.set(0, M[1] / 2 + y, (q && q.dz) || 0); g.add(cj); if (!q) return g;   // un modelo que esta versión no conoce queda como una caja de su medida
   if (DATOS[q.modelo].ap === 'techo') cj.userData.techo = true;   /* lo que cuelga se esconde con los techos */ const u = usoDe(q); if (u) g.userData.uso = u;
   const pon = m => { g.remove(cj); if (cj.userData.techo) { m.userData.techo = true; m.visible = cj.visible; } m.position.set(0, y, q.dz || 0); m.userData.dueño = cj.userData.dueño; m.traverse(k => { k.userData.dueño = cj.userData.dueño; }); g.add(m); ctx && ctx.dirty && ctx.dirty(); };
-  if (!(ctx && ctx.tandas)) { dibujar(q).then(pon).catch(() => {}); return g; }
+  const ya = () => { g.userData.viene--; ctx && ctx.dirty && ctx.dirty(); }; g.userData.viene = 1; if (!(ctx && ctx.tandas)) { dibujar(q).then(pon).catch(() => {}).then(ya); return g; }
   const J = partesDe(q), una = async (q, M) => { const L = await bajar(q.modelo), px = new THREE.Mesh(geoDe(q.modelo, L[1], M, 1, q.esp), NADA); px.userData.mueble = q; return { g, px, q, L, M, ce: DATOS[q.modelo].cerca || 0.2, clave: q.modelo + '|' + M.join() + '|' + (q.esp ? 1 : 0) + '|' + L[0].zonas.map(z => acabadoDe(q, z[0])).join() }; };
-  if (J) Promise.all(J.map(j => una(j, DATOS[j.modelo].b))).then(E => { const j = new THREE.Group(); E.forEach((e, i) => { e.px.position.set(J[i].x, J[i].y, J[i].z); e.px.rotation.y = J[i].r; e.px.userData.dueño = cj.userData.dueño; j.add(e.px); }); pon(j); E.forEach(ctx.tandas.sumar); }).catch(() => {});
-  else una(q, M).then(e => { pon(e.px); ctx.tandas.sumar(e); }).catch(() => {}); return g; }
+  if (J) Promise.all(J.map(j => una(j, DATOS[j.modelo].b))).then(E => { const j = new THREE.Group(); E.forEach((e, i) => { e.px.position.set(J[i].x, J[i].y, J[i].z); e.px.rotation.y = J[i].r; e.px.userData.dueño = cj.userData.dueño; j.add(e.px); }); pon(j); E.forEach(ctx.tandas.sumar); }).catch(() => {}).then(ya);
+  else una(q, M).then(e => { pon(e.px); ctx.tandas.sumar(e); }).catch(() => {}).then(ya); return g; }
 
 // ---------- tandas: todos los iguales en un solo dibujo, con más o menos detalle según lo que ocupan en la pantalla ----------
 export function crearTandas(scene, dirty) { const E = new Set(), T = new Map(), SO = new Map(), raiz = new THREE.Group(), v = new THREE.Vector3(), ojo = new THREE.Vector3(); raiz.name = 'muebles'; raiz.matrixAutoUpdate = false; scene.add(raiz); OYEN.add(dirty);

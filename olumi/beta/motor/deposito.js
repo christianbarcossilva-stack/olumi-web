@@ -2,9 +2,9 @@
 // Un depósito tiene miles de pallets. De cerca hay tres dibujos (cajas, film y cajones van en uno; bolsas y tambores, que son más pesados, aparte); a media distancia, dos, y de lejos, uno solo para
 // todas: ahí la carga es un bulto liso y lo que lleva lo dibuja el material. Cada copia trae su medida en la matriz (ancho, alto total y fondo) y en aTa su clase, sus
 // capas y un azar; con eso la placa elige el color, parte el alto en capas y esconde las que sobran.
-import { THREE } from './nucleo.js?v=9993f32b';
-import { propio, armar, laminas } from './afuera.js?v=9993f32b';
-import { Obrador } from './naves.js?v=9993f32b';
+import { THREE } from './nucleo.js?v=4486656a';
+import { propio, armar, laminas } from './afuera.js?v=4486656a';
+import { Obrador } from './naves.js?v=4486656a';
 
 const QUE = { liso: 0, madera: 1, carton: 2, tapa: 3, film: 4, bolsa: 5, tambor: 6, cajon: 7, perfo: 8, bulto: 9, techo: 10, piedra: 11, pintura: 12 }, CLASE = { cajas: 1, film: 2, bolsas: 3, tambores: 4, cajones: 5, vacio: 6 }, PIE = 0.145, TAU = Math.PI * 2;   // PIE: alto del pallet pelado
 
@@ -100,7 +100,7 @@ export function material() { if (MAT) return MAT; const U = laminas(), m = new T
 
 // ---------- el obrador, con lo que le hace falta a una carga: modo, capa y azar de cada parte ----------
 export class Obra extends Obrador { constructor() { super(); this.e = []; this.sel = [0, 0, 0]; this.clase = 0; }
-  punto(p, n, u, z, s) { const k = super.punto(p, n, u, z, s); this.f[k * 4 + 3] = QUE[z[3] || 'liso']; this.e.push(this.sel[0], this.sel[1], Math.round(this.sel[2] * 255), this.clase); return k; }
+  poner(x, y, z, nx, ny, nz, u, v, q, s) { const k = super.poner(x, y, z, nx, ny, nz, u, v, q, s); this.f[k * 4 + 3] = QUE[q[3] || 'liso']; this.e.push(this.sel[0], this.sel[1], Math.round(this.sel[2] * 255), this.clase); return k; }
   modo(m, capa = 0, azar = 0) { this.sel = [m, capa, azar]; return this; }
   geometria() { const g = super.geometria(); g.setAttribute('aSel', new THREE.BufferAttribute(new Uint8Array(this.e), 4, true)); return g; } }
 const azar = s => () => { s = (s * 16807 + 11) % 2147483647; return (s & 0xffffff) / 0xffffff; };

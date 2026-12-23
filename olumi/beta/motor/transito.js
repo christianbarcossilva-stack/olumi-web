@@ -3,12 +3,13 @@
 // (no son datos de una empresa): se prende y se apaga en Capas, y no se guarda con la maqueta.
 // Los dibuja afuera.js junto con los quietos: todos los iguales en un solo dibujo, con más o menos detalle según lo lejos que estén.
 // Cada camión sabe su recorrido entero antes de arrancar (rodada.js), y avanza solo por el lugar que tiene reservado: por eso dos nunca se atraviesan. En un cruce y al maniobrar reserva todo junto, hasta quedar del otro lado.
-import { THREE } from './nucleo.js?v=9993f32b';
-import { andenesDe } from './piezas.js?v=9993f32b';
-import { PASO, PERNO, DIRECCION, EJES, TROMPA, COLA, R, camino as doblado, parejo, adelante, atras, derecho, ojo, circulos } from './rodada.js?v=9993f32b';
+import { THREE } from './nucleo.js?v=4486656a';
+import { andenesDe } from './piezas.js?v=4486656a';
+import { PASO, PERNO, DIRECCION, EJES, TROMPA, COLA, R, camino as doblado, parejo, adelante, atras, derecho, ojo, circulos } from './rodada.js?v=4486656a';
+import { caminante, PINTA } from './gente.js?v=4486656a';
 
 const CAJAS = ['#F4F5F6', '#F4F5F6', '#F4F5F6', '#E6EAED', '#c2415b', '#2f6fd6', '#8a5a3c', '#5f7e6c', '#d9a441'], CABINAS = ['#2B333B', '#FFFFFF', '#4B6D83', '#C9D3DA', '#b8584e', '#FFFFFF'];
-const MAX = 96, ang = (a, b) => { let d = b - a; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; };
+const MAX = 200, ang = (a, b) => { let d = b - a; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; };
 
 export function transito(M) { const { motor, mundo } = M, oscuro = () => document.documentElement.dataset.tema === 'oscuro';
   const GT = new THREE.Group(); GT.name = 'transito'; mundo.add(GT);   // adentro, por cada camión, dos puntos: el del semirremolque y el del tractor
@@ -16,7 +17,7 @@ export function transito(M) { const { motor, mundo } = M, oscuro = () => documen
   const cl = document.createElement('canvas'); cl.width = cl.height = 64; { const x = cl.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.5, 'rgba(255,255,255,.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); }
   const il = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cl), color: '#ffe9bf', transparent: true, opacity: 0.26, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -12, polygonOffsetUnits: -12 }), MAX); il.frustumCulled = false; il.raycast = () => {}; il.renderOrder = 2; il.visible = false; mundo.add(il);
   const T = { on: true, firma: '', nodos: [], andenes: [], camiones: [], entradas: [], cruces: [], prox: 2, il, grupo: GT };
-  const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), eu = new THREE.Euler(), v3 = new THREE.Vector3(), s3 = new THREE.Vector3(), col = new THREE.Color(), CERO = new THREE.Matrix4().makeScale(0, 0, 0);
+  const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), eu = new THREE.Euler(), v3 = new THREE.Vector3(), s3 = new THREE.Vector3(), CERO = new THREE.Matrix4().makeScale(0, 0, 0);
   for (let i = 0; i < MAX; i++) il.setMatrixAt(i, CERO);
   const rnd = (a, b) => a + Math.random() * (b - a), de = l => l[Math.floor(Math.random() * l.length)];
 
@@ -182,23 +183,21 @@ export function transito(M) { const { motor, mundo } = M, oscuro = () => documen
       if (c.estado === 'sale' && c.anden && c.anden.cam === c && c.s > metros(18)) { c.anden.cam = null; avisar(); } poner(c); movio = true; }
     return alzar(dt) || movio; }
 
-  // ---------- operarios: caminan por los caminos peatonales pintados, ida y vuelta, con casco y chaleco (todos juntos en tres dibujos) ----------
-  const PMAX = 220, mallaP = (geo, c) => { const k = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ color: c, roughness: 0.7 }), PMAX); k.castShadow = true; k.frustumCulled = false; k.raycast = () => {}; k.visible = false; mundo.add(k); for (let i = 0; i < PMAX; i++) k.setMatrixAt(i, CERO); return k; };
-  const pPie = mallaP(new THREE.BoxGeometry(0.36, 0.82, 0.24).translate(0, 0.41, 0), '#2d3742'), pTor = mallaP(new THREE.BoxGeometry(0.46, 0.62, 0.3).translate(0, 1.13, 0), '#ffffff'), pCab = mallaP(new THREE.SphereGeometry(0.15, 10, 8).translate(0, 1.6, 0), '#f3f4f2');
-  for (let i = 0; i < PMAX; i++) pTor.setColorAt(i, col.set(i % 3 ? '#f2992e' : '#d6e23a'));
+  // ---------- operarios: caminan por los caminos peatonales pintados, ida y vuelta, con casco y chaleco (todos en un solo dibujo) ----------
+  const PMAX = 220, op = new THREE.InstancedMesh(caminante(), PINTA(true), PMAX), aF = new THREE.InstancedBufferAttribute(new Float32Array(PMAX), 1); op.castShadow = op.receiveShadow = true; op.frustumCulled = false; op.raycast = () => {}; op.visible = false; mundo.add(op); op.geometry.setAttribute('aF', aF);
+  for (const [k, L] of [['aP', [[0xc99a7c, 0xb98566, 0x8a5a3f], [0xf3f4f2, 0xf2c230, 0xf3f4f2], [0xf2992e, 0xd6e23a]]], ['aQ', [[0x2f3b4d, 0x6b7580, 0x33475c], [0x2b3442, 0x4a4f57], [0x24272b, 0x4b3a2c]]]]) op.geometry.setAttribute(k, new THREE.InstancedBufferAttribute(Float32Array.from({ length: PMAX * 3 }, (_, i) => de(L[i % 3])), 3));
   const P = { lista: [] };
   function armarP() { P.lista = []; for (const p of M.E.piezas) { if (p.t !== 'peatonal' || p.operarios === false || !p.pts || p.pts.length < 2) continue; const L = [0]; for (let i = 1; i < p.pts.length; i++) L.push(L[i - 1] + Math.hypot(p.pts[i][0] - p.pts[i - 1][0], p.pts[i][1] - p.pts[i - 1][1]));
       const largo = L[L.length - 1]; if (largo < 4) continue; const n = Math.max(1, Math.min(6, Math.round(largo / 45))); for (let k = 0; k < n && P.lista.length < PMAX; k++) P.lista.push({ pts: p.pts, L, largo, s: Math.random() * largo, dir: Math.random() < 0.5 ? 1 : -1, v: rnd(1.1, 1.5), lado: rnd(-0.4, 0.4), t: Math.random() * 6, para: 0 }); }
-    for (let i = 0; i < PMAX; i++) for (const k of [pPie, pTor, pCab]) k.setMatrixAt(i, CERO); for (const k of [pPie, pTor, pCab]) { k.visible = T.on && P.lista.length > 0; k.instanceMatrix.needsUpdate = true; } }
+    op.count = P.lista.length; op.visible = T.on && op.count > 0; }
   function pasoP(dt) { if (!T.on || !P.lista.length || document.hidden) return false; dt = Math.min(dt, 0.1);
     P.lista.forEach((o, i) => { if (o.para > 0) o.para -= dt; else { o.s += o.dir * o.v * dt; if (o.s > o.largo) { o.s = o.largo; o.dir = -1; o.para = rnd(2, 12); } else if (o.s < 0) { o.s = 0; o.dir = 1; o.para = rnd(2, 12); } } o.t += dt;
       let j = 1; while (j < o.L.length - 1 && o.L[j] < o.s) j++; const a = o.pts[j - 1], b = o.pts[j], f = (o.s - o.L[j - 1]) / Math.max(0.001, o.L[j] - o.L[j - 1]); let dx = b[0] - a[0], dz = b[1] - a[1]; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
-      const h = Math.atan2(-dz * o.dir, dx * o.dir), y = o.para > 0 ? 0 : Math.abs(Math.sin(o.t * 7)) * 0.05; eu.set(0, h + Math.PI / 2, 0); q4.setFromEuler(eu); m4.compose(v3.set(a[0] + (b[0] - a[0]) * f - dz * o.lado, y, a[1] + (b[1] - a[1]) * f + dx * o.lado), q4, s3.set(1, 1, 1));
-      for (const k of [pPie, pTor, pCab]) k.setMatrixAt(i, m4); });
-    for (const k of [pPie, pTor, pCab]) k.instanceMatrix.needsUpdate = true; return true; }
+      const h = Math.atan2(-dz * o.dir, dx * o.dir), F = o.para > 0 ? 0 : o.t * o.v * 4.2 + 0.01, y = F ? Math.abs(Math.cos(F)) * 0.03 : 0; aF.setX(i, F); eu.set(0, h + Math.PI / 2, 0); q4.setFromEuler(eu); m4.compose(v3.set(a[0] + (b[0] - a[0]) * f - dz * o.lado, y, a[1] + (b[1] - a[1]) * f + dx * o.lado), q4, s3.set(1, 1, 1));
+      op.setMatrixAt(i, m4); }); op.instanceMatrix.needsUpdate = aF.needsUpdate = true; return true; }
   motor.cada.push(pasoP);
   motor.cada.push(paso); motor.alTema.push(() => { for (const c of T.camiones) ubicar(c); });
   // si cambian las calles o las naves (se editó), la red se arma de nuevo
   T.revisar = () => { const f = JSON.stringify(M.E.piezas.filter(p => p.t === 'calle' || p.t === 'carga' || p.t === 'peatonal' || (p.t === 'galpon' && p.estilo === 'logistico')).map(p => [p.id, p.x, p.z, p.r, p.ancho, p.fondo, p.pts, p.andenes, p.andenesEn, p.anexo, p.tipo, p.mano, p.libre, p.entrada, p.operarios])); if (f === T.firma) return; T.firma = f; armar(); armarP(); };
-  T.ver = on => { T.on = !!on; GT.visible = il.visible = T.on && T.andenes.length > 0; for (const k of [pPie, pTor, pCab]) k.visible = T.on && P.lista.length > 0; avisado = ''; avisar(); motor.dirty = true; };
-  Object.assign(T, { paso, tocan, camino, carril, planEntrar, planSalir, sirve, sobra }); T.revisar(); return T; }
+  T.ver = on => { T.on = !!on; GT.visible = il.visible = T.on && T.andenes.length > 0; op.visible = T.on && P.lista.length > 0; avisado = ''; avisar(); motor.dirty = true; };
+  T.paso = paso; T.revisar(); return T; }

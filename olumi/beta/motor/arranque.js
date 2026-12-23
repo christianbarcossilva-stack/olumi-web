@@ -1,5 +1,5 @@
 // Motor común (beta) · por dónde empezar (23/12): con la maqueta vacía, los caminos a la vista en vez de un campo solo. Se va apenas hay algo puesto o se edita.
-import { svg } from './iconos.js?v=9993f32b';
+import { svg } from './iconos.js?v=4486656a';
 export const vacia = E => E.piezas.every(p => p.t === 'terreno' && !p.nombre);
 export function arranque(M, { motor, usar }) { const c = document.createElement('section'), L = [['plano', 'traerplano', 'Traer un plano', 'PDF, DXF o una foto. Se arma la oficina entera'], ['ambiente', 'recinto', 'Dibujar un ambiente', 'Marcás dos esquinas y sale con paredes y piso'], ['muestra', 'edificio', 'Ver una oficina hecha', 'Para recorrerla y probar lo que quieras']].filter(q => usar[q[0]]);
   c.id = 'marranque'; c.className = 'vidrio'; c.setAttribute('aria-label', 'Por dónde empezar');
