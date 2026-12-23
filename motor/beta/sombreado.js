@@ -10,19 +10,20 @@ const cubo0 = () => { const c = document.createElement('canvas'); c.width = c.he
 // m: esquina del mapa (x, z), cuadros por metro · k: cuadros a lo ancho y a lo alto, ambiente donde está la cámara, cuánto pesa el reflejo del lugar
 // c0, c1: caja del ambiente de la cámara (en sus ejes) · c2: desde dónde se sacó el reflejo, y el último nivel del cubo
 // s: x = cuánto se ve lo de afuera cuando la cámara está adentro (la cámara abre para el ambiente; por la ventana queda claro, no quemado) · y, z, w = el tinte de lo de adentro visto desde afuera (de noche, más claro y cálido: la oficina prendida contra la calle oscura)
+// pl: con la obra cortada (vistas.js), el plano del corte: lo que quedó del lado que se saca está al aire libre
 // fa: de noche, afuera, lo que alumbran los faroles, los portones y las ventanas prendidas (arriba cuánto, abajo desde dónde) · f0, f1: su esquina, cuadros por metro, tamaño y pisos
 export const LUZ = { sh: punto(THREE.Data3DTexture, new Float32Array(4), 1, 1, 1), tabla: punto(THREE.DataTexture, new Float32Array(4), 1, 1), mapa: punto(THREE.DataTexture, new Float32Array(4), 1, 1), sup: punto(THREE.DataTexture, new Float32Array(4), 1, 1), cubo: cubo0(), fa: punto(THREE.Data3DTexture, new Float32Array(4), 1, 1, 1),
-  m: new THREE.Vector4(0, 0, 1, 0), k: new THREE.Vector4(0, 0, 0, 0), c0: new THREE.Vector4(), c1: new THREE.Vector4(), c2: new THREE.Vector4(), f0: new THREE.Vector4(0, 0, 1, 0), f1: new THREE.Vector4(1, 1, 0, 0), s: new THREE.Vector4(1, 1, 1, 1) };
+  m: new THREE.Vector4(0, 0, 1, 0), k: new THREE.Vector4(0, 0, 0, 0), c0: new THREE.Vector4(), c1: new THREE.Vector4(), c2: new THREE.Vector4(), f0: new THREE.Vector4(0, 0, 1, 0), f1: new THREE.Vector4(1, 1, 0, 0), s: new THREE.Vector4(1, 1, 1, 1), pl: new THREE.Vector4(0, 0, 0, 1) };
 for (const n of ['standard', 'physical', 'lambert', 'phong', 'toon']) THREE.ShaderLib[n].uniforms.uLuz = { value: LUZ };
 const C = THREE.ShaderChunk;
 export const PAG = 64;   // cuadros de cada página del mapa
 
 // en qué ambiente cae un punto: lo usan todos los materiales y la cuadrícula de editar (maqueta.js)
 export const DONDE = `
-struct LuzAdentro { sampler3D sh; sampler2D tabla; sampler2D mapa; sampler2D sup; samplerCube cubo; sampler3D fa; vec4 m; vec4 k; vec4 c0; vec4 c1; vec4 c2; vec4 f0; vec4 f1; vec4 s; };
+struct LuzAdentro { sampler3D sh; sampler2D tabla; sampler2D mapa; sampler2D sup; samplerCube cubo; sampler3D fa; vec4 m; vec4 k; vec4 c0; vec4 c1; vec4 c2; vec4 f0; vec4 f1; vec4 s; vec4 pl; };
 uniform LuzAdentro uLuz;
 // de qué ambiente es un punto (y qué paredes tiene cerca): fila de la tabla, o 0 si está afuera
-vec4 luDonde( vec3 p, vec3 n ) { vec2 c = ( p.xz + n.xz * 0.06 - uLuz.m.xy ) * uLuz.m.z; if ( c.x < 0.0 || c.y < 0.0 || c.x >= uLuz.k.x || c.y >= uLuz.k.y ) return vec4( 0.0 );
+vec4 luDonde( vec3 p, vec3 n ) { vec2 c = ( p.xz + n.xz * 0.06 - uLuz.m.xy ) * uLuz.m.z; if ( dot( uLuz.pl.xyz, p ) + uLuz.pl.w < 0.0 || c.x < 0.0 || c.y < 0.0 || c.x >= uLuz.k.x || c.y >= uLuz.k.y ) return vec4( 0.0 );
   ivec2 i = ivec2( c ), g = i / ${PAG}; vec4 P = texelFetch( uLuz.mapa, g, 0 ); float y = p.y + n.y * 0.05;
   for ( int j = 0; j < 4; j ++ ) { float q = P[ j ]; if ( q < 0.5 ) break; vec4 h = texelFetch( uLuz.tabla, ivec2( 0, int( q ) ), 0 ); if ( y > h.x && y < h.y ) { vec4 z = texelFetch( uLuz.mapa, ivec2( h.zw ) + i - g * ${PAG}, 0 ); if ( z.x > 0.5 ) return z; } }
   return vec4( 0.0 ); }
@@ -42,7 +43,7 @@ vec3 luRecibe( vec3 n ) { const vec3 L = vec3( 0.2126, 0.7152, 0.0722 ); vec3 e 
   return max( e, vec3( 0.0 ) ); }
 // el mapa de la superficie que toca un punto: piso, cielorraso o una de las paredes que tiene cerca (a = 0 si no es ninguna)
 vec4 luMapa( vec4 w, vec3 p, vec3 n ) { int f = int( w.x ); vec2 q, r, o; float u;
-  if ( abs( n.y ) > 0.9 ) { vec4 a = texelFetch( uLuz.tabla, ivec2( 0, f ), 0 ), e = texelFetch( uLuz.tabla, ivec2( n.y > 0.0 ? 4 : 5, f ), 0 ), g = texelFetch( uLuz.tabla, ivec2( 6, f ), 0 ); if ( e.z <= 0.0 || abs( p.y - e.w ) > 0.045 ) return vec4( 0.0 );
+  if ( abs( n.y ) > 0.9 ) { vec4 a = texelFetch( uLuz.tabla, ivec2( 0, f ), 0 ), e = texelFetch( uLuz.tabla, ivec2( n.y > 0.0 ? 4 : 5, f ), 0 ), g = texelFetch( uLuz.tabla, ivec2( 6, f ), 0 ); if ( e.z <= 0.0 || abs( p.y - e.w ) > ( n.y > 0.0 ? 0.03 : 0.045 ) ) return vec4( 0.0 );
     q = ( vec2( p.x * a.x + p.z * a.y, p.z * a.x - p.x * a.y ) - g.zw ) * e.z; r = g.xy; o = e.xy; }
   else { bool hay = false; for ( int i = 1; i < 4; i ++ ) { int s = int( w[ i ] ); if ( s < 1 ) break; vec4 b = texelFetch( uLuz.tabla, ivec2( 1, s ), 0 ); if ( dot( n.xz, b.xy ) < 0.97 ) continue; vec4 a = texelFetch( uLuz.tabla, ivec2( 0, s ), 0 ); vec2 d = p.xz - a.xy; if ( abs( dot( d, b.xy ) ) > 0.045 ) continue; float l = dot( d, a.zw ); vec4 e = texelFetch( uLuz.tabla, ivec2( 2, s ), 0 ); if ( l < - 0.12 || l > e.w + 0.12 || p.y < b.z - 0.1 || p.y > b.w + 0.1 ) continue; q = vec2( l, p.y - b.z ) * e.z; r = texelFetch( uLuz.tabla, ivec2( 3, s ), 0 ).xy; o = e.xy; hay = true; break; }
     if ( ! hay ) return vec4( 0.0 ); }
@@ -63,13 +64,14 @@ C.lights_fragment_maps += `
 #if ! defined( OPAQUE ) && defined( STANDARD ) && ! defined( USE_MAP )
   if ( luW.x < 0.5 && material.roughness < 0.16 ) luW = luDonde( luP + luG * 0.16, luG );   // el vidrio de una ventana va en el medio de la pared: refleja el ambiente de su lado
 #endif
-  luFuera = luW.x < 0.5 ? vec3( uLuz.s.x ) : uLuz.s.y > 1.001 ? mix( vec3( 1.0 ), uLuz.s.yzw, texelFetch( uLuz.tabla, ivec2( 7, int( luW.x ) ), 0 ).x ) : vec3( 1.0 );
-  if ( luW.x > 0.5 ) { int luF = int( luW.x ); luLeer( luF, luP, luG ); luQ = texelFetch( uLuz.tabla, ivec2( 2, luF ), 0 ).w; vec3 luE = luRecibe( luN ); vec4 luM = luMapa( luW, luP, luG );
+  luFuera = vec3( uLuz.s.x );
+  if ( luW.x > 0.5 ) { vec4 luT = texelFetch( uLuz.tabla, ivec2( 7, int( luW.x ) ), 0 );   // x: cuánto toma el tinte de noche · y: cuánto se tapa la luna (con las luces prendidas no se nota) · z: cuánto se levanta su luz (con la obra cortada) · w: cuánto se levanta el cielorraso
+    luFuera = mix( vec3( 1.0 ), uLuz.s.yzw, luT.x ); reflectedLight.directDiffuse *= 1.0 - luT.y; reflectedLight.directSpecular *= 1.0 - luT.y; int luF = int( luW.x ); luLeer( luF, luP, luG ); luQ = texelFetch( uLuz.tabla, ivec2( 2, luF ), 0 ).w; vec3 luE = luRecibe( luN ); vec4 luM = luMapa( luW, luP, luG );
     if ( luM.a > 0.0 ) luE = mix( luE, luM.rgb * clamp( luE / max( luRecibe( luG ), vec3( 1e-4 ) ), vec3( 0.4 ), vec3( 1.8 ) ), luM.a ), luCont = 1.0 - ( luG.y > 0.9 ? 0.15 : 0.5 ) * luM.a * luQ;   // en el piso queda casi entera: es lo que apoya cada pata
-    if ( luG.y < - 0.9 ) luE = mix( vec3( dot( luE, vec3( 0.2126, 0.7152, 0.0722 ) ) ), luE, 0.5 ) * 1.35;   // el cielorraso recibe solo rebote: se levanta un poco y no se tiñe del todo con el piso, como en una foto de arquitectura
-    irradiance = mix( irradiance, luE, luQ );
+    if ( luG.y < - 0.9 ) { const vec3 L = vec3( 0.2126, 0.7152, 0.0722 ); luE = mix( luA * dot( luE, L ) / max( dot( luA, L ), 1e-5 ), luE, 0.5 ) * luT.w; }   // el cielorraso recibe solo rebote: se levanta para que un techo blanco se vea blanco, y se tiñe a medias con el piso y a medias con la luz del ambiente, como las paredes
+    irradiance = mix( irradiance, luE * luT.z, luQ );
 #if defined( RE_IndirectSpecular )
-    vec3 luR = normalize( mix( reflect( - geometryViewDir, geometryNormal ), geometryNormal, pow4( material.roughness ) ) ); radiance = mix( radiance, luRefleja( luF, luP, normalize( ( vec4( luR, 0.0 ) * viewMatrix ).xyz ), material.roughness ), luQ );
+    vec3 luR = normalize( mix( reflect( - geometryViewDir, geometryNormal ), geometryNormal, pow4( material.roughness ) ) ); radiance = mix( radiance, luRefleja( luF, luP, normalize( ( vec4( luR, 0.0 ) * viewMatrix ).xyz ), material.roughness ) * luT.z, luQ );
 #endif
   }
   if ( uLuz.f1.w > 0.5 && luQ < 0.99 ) irradiance += luFarol( luP, luN ) * ( 1.0 - luQ ); }
@@ -103,7 +105,7 @@ class Cascadas extends THREE.LightShadow { constructor(t) { super(new THREE.Orth
     AX.setFromMatrixColumn(c.matrixWorld, 0); AY.setFromMatrixColumn(c.matrixWorld, 1); const u = CE.dot(AX), v = CE.dot(AY); c.position.addScaledVector(AX, Math.round(u / tx) * tx - u).addScaledVector(AY, Math.round(v / tx) * tx - v); c.left = c.bottom = -R; c.right = c.top = R; c.near = 0.1; c.far = far; c.updateProjectionMatrix(); c.updateMatrixWorld();
     this._updateMatrix(c, m, f, this._viewports[i]); this._cascadeData[i].set(i % 2, i >> 1, tx, 0.0015 / far); }
   // ¿cambió algo de lo que hace sombra? Cada cosa se compara con cómo estaba en el cuadro anterior y se marca solo la caja donde cae (con su sombra de antes y la de ahora)
-  revisa(scene) { const g = ++this.gen; let suma = 0, nuevo = 0; const anda = o => { if (!o.visible || (o.userData.pieza && CAMBIAN.test(o.userData.pieza.t))) return; if (o.castShadow && o.isMesh) { const e = o.matrixWorld.elements, ins = o.isInstancedMesh, q = o.userData.sombra || o;   // q: su ficha (la de los muebles iguales es una sola, muebles3d.js)
+  revisa(scene) { const g = ++this.gen, c = LUZ.pl, pl = c.x * 3.1 + c.y * 5.3 + c.z * 7.7 + c.w; if (pl !== this._pl) { this._pl = pl; for (const k of this.K) k.sucio = true; } /* se corrió el corte */ let suma = 0, nuevo = 0; const anda = o => { if (!o.visible || (o.userData.pieza && CAMBIAN.test(o.userData.pieza.t))) return; if (o.castShadow && o.isMesh) { const e = o.matrixWorld.elements, ins = o.isInstancedMesh, q = o.userData.sombra || o;   // q: su ficha (la de los muebles iguales es una sola, muebles3d.js)
         let h = q !== o ? q.huella || 0 : e[12] * 1.13 + e[13] * 3.37 + e[14] * 7.71 + e[0] * 13.3 + e[2] * 17.9 + e[5] * 19.1 + e[8] * 23.7 + e[10] * 29.3 + o.geometry.id * 0.37 + (ins ? o.count * 0.71 + o.instanceMatrix.version * 0.53 : 0); if (o.isSkinnedMesh) for (const b of o.skeleton.bones) { const q = b.matrixWorld.elements; h += q[12] * 1.7 + q[13] * 2.9 + q[14] * 4.3; }
         const ya = q._sg >= g - 1; if (q === o) { suma += o.id; if (!ya) nuevo += o.id; } if (!ya || q._sh !== h) { this.marca(o, q, ins && ya); q._sh = h; } q._sg = g; } const l = o.children; for (let i = 0; i < l.length; i++) anda(l[i]); }; anda(scene); if (Math.abs(suma - nuevo - this.suma) > 0.5) for (const k of this.K) k.sucio = true; this.suma = suma; }
   marca(o, q, rehace) { if (o.isSkinnedMesh) { SF.center.setFromMatrixPosition(o.matrixWorld); SF.radius = 1.8; } else { if (q.bulto) SF.copy(q.bulto); else if (o.isInstancedMesh) { if (!o.boundingSphere || rehace) o.computeBoundingSphere(); SF.copy(o.boundingSphere); } else { const G = o.geometry; if (!G.boundingSphere) G.computeBoundingSphere(); SF.copy(G.boundingSphere); } SF.applyMatrix4(o.matrixWorld); }
