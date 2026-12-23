@@ -889,7 +889,7 @@ main.mherr{padding-bottom:16px}main.mherr .wrap{gap:12px}
 <link rel="stylesheet" href="lugar.css?v=6">
 <link rel="stylesheet" href="panel.css?v=4">
 <script type="module" src="fotos.js?v=4"></script>
-<script type="module" src="lugar.js?v=21"></script>
+<script type="module" src="lugar.js?v=22"></script>
 <script type="module" src="panel.js?v=4"></script>
 <script type="module" src="buscar.js?v=5"></script>
 </head>
@@ -1033,10 +1033,10 @@ const CLOUD = BRANDS.filter(b => b.ready).map(b => b.k);
 const TIPOS = { switch: 'Switch', router: 'Router o firewall', ap: 'Access point', camara: 'Cámara', nvr: 'NVR o grabador', acceso: 'Control de acceso', ups: 'UPS', sensor_puerta: 'Sensor de puerta', sensor_mov: 'Sensor de movimiento', sensor_temp: 'Sensor de temperatura y humedad', sensor_agua: 'Sensor de agua', sensor_humo: 'Sensor de humo', enchufe: 'Enchufe o llave inteligente', otro: 'Otro' };
 const BASES = { motor: ['Maqueta en blanco', 'Terreno vacío con cuadrícula en metros. Dibujás los galpones, las calles y los equipos, todo editable, con cada equipo en su lugar y su estado en vivo.'], generica: ['Galpón genérico', 'Un galpón con calle de acceso y estacionamiento para arrancar. Después lo ajustás en el editor.'], plano: ['Desde un plano o una foto', 'Traés el plano (PDF, DXF, foto o imagen), repasás lo que Ondi leyó y lo arma en 3D. También sirve una foto aérea para calcar encima.'], polo: ['Parque de ejemplo', 'Un parque logístico completo, inventado, para mostrar cómo queda.'], vacia: ['Maqueta en blanco', ''] };
 // La maqueta es una sola, en el motor común. La de siempre quedó archivada (ondi/archivo/): se abre tapada, una sola vez por cliente, para convertir lo que tenía cargado.
-const MOTOR = '../../motor/beta/?app=ondi&v=295', ARCH = '../archivo/maqueta.html?v=67', ESCENAS = '../escenas/';
+const MOTOR = '../../motor/beta/?app=ondi&v=296', ARCH = '../archivo/maqueta.html?v=67', ESCENAS = '../escenas/';
 // Los archivos del motor 3D se van bajando cuando la app queda quieta: así la primera maqueta abre sin esperar descargas. Con «ahorro de datos» o una conexión lenta, no
-async function traerMotor() { const c = navigator.connection || {}; if (c.saveData || /2g|3g/.test(c.effectiveType || '')) return;
-  try { const u = new URL(MOTOR, location.href), t = await (await fetch(u, { priority: 'low' })).text(), L = [...new Set([...t.matchAll(/["'](\.?[\w./-]+\.(?:js|css)\?v=\w+)["']/g)].map(m => new URL(m[1], u).href))]; while (L.length) await Promise.all(L.splice(0, 6).map(h => fetch(h, { priority: 'low' }).then(r => r.blob()))); } catch (e) {} }
+let MOTORYA = null; const traerMotor = () => MOTORYA ||= (async () => { const c = navigator.connection || {}; if (c.saveData || /2g|3g/.test(c.effectiveType || '')) return false;
+  const u = new URL(MOTOR, location.href), t = await (await fetch(u, { priority: 'low' })).text(), L = [...new Set([...t.matchAll(/["'](\.?[\w./-]+\.(?:js|css)\?v=\w+)["']/g)].map(m => new URL(m[1], u).href))]; while (L.length) await Promise.all(L.splice(0, 6).map(h => fetch(h, { priority: 'low' }).then(r => r.blob()))); return true; })().catch(() => { MOTORYA = null; return false; });
 const logo = () => `<span class="logo"><svg class="lg-o" width="32" height="32" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="6" fill="#14171A"/><g stroke-width="2.2" fill="none" stroke-linecap="round"><path d="M5 22c9 0 12-10 24-10" stroke="#0B5FFF"/><path d="M5 22c9 0 12-6 24-6" stroke="#FF7A1A"/><path d="M5 22c9 0 12-2 24-2" stroke="#18A957"/><path d="M5 22c9 0 12 2 24 2" stroke="#F7C600"/><path d="M5 22c9 0 12 6 24 6" stroke="#E5383B"/></g></svg><svg class="lg-f" width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="var(--accent)"/><circle cx="16" cy="16" r="9.5" fill="none" stroke="#fff" stroke-width="2.2" opacity=".45"/><circle cx="16" cy="16" r="4.5" fill="none" stroke="#fff" stroke-width="2.2" opacity=".45"/><path d="M16 6.5A9.5 9.5 0 0 1 25.5 16H16z" fill="#fff" opacity=".28"/><path d="M16 16L22.7 9.3" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="21.6" cy="21" r="2.3" fill="#fff"/></svg><span><span class="wm">ondi</span><span class="by">by Unity Tech</span></span></span>`;
 let toastT; const toast = m => { if (!m) return; const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, Math.min(9000, 2600 + String(m).length * 45)); };   // lo que tarda en leerse
 const fmtD = d => d ? new Date(d).toLocaleString('es-UY', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }) : '';
@@ -1220,7 +1220,7 @@ async function fn(body) { const r = await SB.functions.invoke('ondi-unifi', { bo
   if (r.data && r.data.error) throw { message: String(r.data.error), propio: true }; return r.data; }
 
 /* ---------- demostración: sin cuenta, solo los parques inventados (lo que se cambia no se guarda) ---------- */
-function demoEntrar() { S.demo = true; S.auth = ''; S.msg = ''; S.user = { id: 'demo', email: 'demostración', user_metadata: { name: 'Demostración' } }; S.ctxs = [{ kind: 'org', role: 'owner', name: 'Instaladora demo', org: 'demo', key: 'demo' }]; S.ctx = S.ctxs[0]; S.sites = []; S.al = undefined; S.simC = null; S.demoAl = null; S.view = 'panel'; S.sim = ''; try { history.replaceState(null, '', location.pathname + '#demo'); } catch (e) {} render(); demoCargar(); }
+function demoEntrar() { S.demo = true; S.auth = ''; S.msg = ''; S.user = { id: 'demo', email: 'demostración', user_metadata: { name: 'Demostración' } }; S.ctxs = [{ kind: 'org', role: 'owner', name: 'Instaladora demo', org: 'demo', key: 'demo' }]; S.ctx = S.ctxs[0]; S.sites = []; S.al = undefined; S.simC = null; S.demoAl = null; S.view = 'panel'; S.sim = ''; try { history.replaceState(null, '', location.pathname + '#demo'); } catch (e) {} render(); demoCargar(); setTimeout(traerMotor, 2500); }
 function demoSalir() { if (DEMO0) { location.href = HERE; return; } S.demo = false; S.user = null; S.ctxs = []; S.ctx = null; S.sites = []; S.al = undefined; S.simC = null; S.demoAl = null; try { history.replaceState(null, '', location.pathname); } catch (e) {} showAuth('login'); }
 
 /* ---------- pantallas ---------- */
@@ -1359,13 +1359,8 @@ async function simAbrir(id, tab) { const st = simSitio(id); if (!st) return; Obj
 function simPreparar(id, g) { S.demoAl = null; const k = 'sim:' + id; S.docPrev[k] = docCl(g); S.docT[k] = Date.now() + 1e12; for (const p of g.escena.piezas) if (SIM_EQ.includes(p.t)) p.uid = 'sim:' + p.id;   // en vivo de mentira: cada equipo responde (verde) salvo lo que tumba el simulacro de caída
   S.man[k] = []; S.eq[k] = { list: simEquipos(id, g), errs: [], wifi: null, at: new Date().toISOString() }; }
 const simEquipos = (id, g) => g.escena.piezas.filter(p => p.uid && p.t !== 'rack' && p.t !== 'gabinete').map(p => ({ id: p.id, marca: 'demo', nombre: p.nombre || p.id, modelo: p.modelo || '', tipo: p.t === 'wifi' ? 'ap' : p.t, ip: simIP(g, p), mac: simMac(g, p), estado: simEst(id, p.id), origen: 'Simulación', version: '' }));
-async function mountSim() { const st = S.site, s = st && SIMS.find(x => 'sim:' + x.id === st.id), box = $('#maqbox'); if (!s || !box) return; box.innerHTML = CARGA();
-  const g = await simEscena(s.id); if (S.site !== st || $('#maqbox') !== box) return;   // la pantalla se volvió a armar mientras tanto: sigue la pasada nueva, esta se deja
-  if (!g || !g.escena) { box.innerHTML = '<div class="empty">No se pudo abrir la simulación. Probá de nuevo.</div>'; return; }
-  S.doc = null; try { if (g.cabs) await docRed(); } catch (e) {} if ($('#maqbox') !== box) return;   // la causa de una caída sale de la documentación (red.js)
-  window.__ondiMaqueta = { ...maqLugar(), juego: on => maqJuego(on), prefs: maqPrefs(), state: g, role: 'inst', park: s.n, installer: S.ctx.name, guarda: false, save() {}, abrirDoc: g.cabs ? p => docFlot(st, p) : null, conexion: g.cabs ? p => maqConexion(g, p) : null, editarConexion: g.cabs ? p => maqEditarConexion(st, g, p) : null,
-    equipos: async () => ({ at: new Date(), errs: [], list: g.escena.piezas.filter(p => p.uid).map(p => ({ uid: p.uid, marca: 'demo', nombre: p.nombre || p.id, modelo: p.modelo || '', ip: simIP(g, p), estado: simEst(s.id, p.id) })) }) };
-  box.innerHTML = CARGA() + `<iframe id="maqframe" data-site="sim:${s.id}" src="${MOTOR}" aria-label="Maqueta 3D de ${esc(s.n)} (simulación)" allow="fullscreen"></iframe>` + MAQSALIR; maqListo($('#maqframe')); simPintar(); }
+const simAnfitrion = (st, g) => { const id = st.id.slice(4); return { site: st.id, state: g, role: 'inst', park: st.name, installer: S.ctx.name, guarda: false, save() {}, juego: on => maqJuego(on), prefs: maqPrefs(), abrirDoc: g.cabs ? p => docFlot(st, p) : null, conexion: g.cabs ? p => maqConexion(g, p) : null, editarConexion: g.cabs ? p => maqEditarConexion(st, g, p) : null,
+  equipos: async () => ({ at: new Date(), errs: [], list: g.escena.piezas.filter(p => p.uid).map(p => ({ uid: p.uid, marca: 'demo', nombre: p.nombre || p.id, modelo: p.modelo || '', ip: simIP(g, p), estado: simEst(id, p.id) })) }) }; };
 
 /* ---------- demostración viva: clientes inventados con sus equipos en línea, 30 días de caídas inventadas y el simulacro de una caída ----------
    Nada sale a la red ni se guarda. El simulacro usa la documentación de la escena: tumba un switch y marca «sin acceso» todo lo que cuelga de él (OndiRed.impacto). */
@@ -1459,19 +1454,37 @@ function siteView() { const sm = !!S.site.sim; if (S.tab === 'maqueta' && entrad
 /* maqueta */
 let MAQ = null, maqT = null;
 const MAQSALIR = `<button class="maqsalir" data-do="maqfull" title="Salir de pantalla completa" aria-label="Salir de pantalla completa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>`;
-// La maqueta ya armada no se tira al ir a otra pestaña o sección (23/12): queda aparte, dormida, y al volver está en el acto y como se la dejó. Se la corre con moveBefore, que no
-// recarga el marco; el navegador que no lo tiene, o el que tiene poca memoria, hace lo de siempre: la abre de nuevo. A los 20 minutos se suelta.
-const APARTE = document.body.moveBefore && (navigator.deviceMemory || 8) > 3 ? $('#aparte') : null;
-function maqAparta() { const f = APARTE && $('#root #maqframe'), b = $('#maqbox'); let M = null; try { M = f.contentWindow.__maqueta; } catch (e) {} if (!M || !b || !MAQ || MAQ.site !== f.dataset.site) return;
-  f.style.cssText = `width:${b.clientWidth}px;height:${b.clientHeight}px`; const { escena, cabs = {} } = MAQ.state || {}; f.vuelve = { MAQ, M, lugar: !!$('#lugar'), escena: JSON.stringify(escena), cabs: Object.fromEntries(Object.entries(cabs).map(([k, x]) => [k, JSON.stringify(x)])) };
-  APARTE.replaceChildren(); APARTE.moveBefore(f, null); M.motor.duerme = true; clearTimeout(f.suelta); f.suelta = setTimeout(() => f.parentNode === APARTE && f.remove(), 12e5); }
+// El marco del motor es uno solo: a la vista (en #maqbox) o aparte. La maqueta ya armada no se tira al ir a otra pestaña o sección (23/12): queda aparte, dormida, y al volver está en el acto y como se
+// la dejó. Y la que probablemente se va a mirar se abre por detrás mientras se mira el Panel (maqAdelanta). Se la corre con moveBefore, que no recarga el marco; el navegador que no lo tiene, o el que
+// tiene poca memoria, la abre cuando se la pide, como siempre. A los veinte minutos sin usarse se suelta.
+const APARTE = document.body.moveBefore && (navigator.deviceMemory || 8) > 3 ? $('#aparte') : null, motorDe = f => { try { return f.contentWindow.__maqueta || null; } catch (e) { return null; } };
+const maqMarco = (st, m) => { const f = document.createElement('iframe'); f.id = 'maqframe'; f.dataset.site = st.id; f.allow = 'fullscreen'; f.setAttribute('aria-label', 'Maqueta 3D de ' + st.name); f.anfitrion = m; f.src = MOTOR; return f; };
+// con qué quedó: si después cambió la escena hay que abrirla de nuevo; si cambió la documentación de un rack, alcanza con avisarle
+const huella = m => { const { escena, cabs = {} } = m.state || {}; return { escena: JSON.stringify(escena), cabs: Object.fromEntries(Object.entries(cabs).map(([k, x]) => [k, JSON.stringify(x)])) }; };
+const maqSuelta = f => { clearTimeout(f.suelta); f.suelta = setTimeout(() => f.parentNode === APARTE && f.remove(), 12e5); };
+function maqAparta() { const f = APARTE && $('#root #maqframe'), b = $('#maqbox'), M = f && motorDe(f); if (!M || !b || !MAQ || MAQ.site !== f.dataset.site) return;
+  f.style.cssText = `width:${b.clientWidth}px;height:${b.clientHeight}px`; f.vuelve = { m: MAQ, lugar: !!$('#lugar'), ...huella(MAQ) }; APARTE.replaceChildren(); APARTE.moveBefore(f, null); M.motor.duerme = true; maqSuelta(f); }
 // falso: no hay ninguna de este cliente, o cambió algo que la obliga a abrirse de nuevo
-function maqVuelve(st, box) { const f = APARTE && APARTE.firstElementChild; if (!f) return false; const { MAQ: m, M, lugar, escena, cabs } = f.vuelve, W = m.state || {}, C = W.cabs || {}; clearTimeout(f.suelta);
-  if (f.dataset.site !== st.id || lugar !== !!$('#lugar') || JSON.stringify(W.escena) !== escena || Object.keys(C).some(k => C[k].np && !M.E.piezas.some(p => p.id === k))) { APARTE.replaceChildren(); return false; }
-  MAQ = window.__ondiMaqueta = Object.assign(m, maqLugar(), { ir: S.maqIr || null, irAbrir: !!S.maqAbrir }); S.maqIr = null; S.maqAbrir = false; box.innerHTML = MAQSALIR; box.moveBefore(f, box.firstChild); f.style.cssText = ''; if (m.presencia) m.presencia.abrir();
-  for (const k in C) if (JSON.stringify(C[k]) !== cabs[k]) M.docCambio(k); M.leerEquipos(true); if (window.ondiLugar) ondiLugar.listo(f); M.motor.duerme = false; M.motor.dirty = true; if (m.ir) M.llevar(m.ir, m.irAbrir); verEquipo(f); { const b = $('#maqbar'); if (b) b.innerHTML = maqBar(); }
+function maqVuelve(st, box) { const f = APARTE && APARTE.firstElementChild; if (!f) return false; const { m, lugar, escena, cabs } = f.vuelve, M = motorDe(f), W = m.state || {}, C = W.cabs || {}, nueva = !!m.detras; clearTimeout(f.suelta);
+  if (f.dataset.site !== st.id || lugar !== !!$('#lugar') || (escena && JSON.stringify(W.escena) !== escena) || (M && Object.keys(C).some(k => C[k].np && !M.E.piezas.some(p => p.id === k)))) { APARTE.replaceChildren(); return false; }
+  MAQ = window.__ondiMaqueta = Object.assign(m, maqLugar(), { ir: S.maqIr || null, irAbrir: !!S.maqAbrir, detras: null }); S.maqIr = null; S.maqAbrir = false; box.innerHTML = (nueva ? CARGA() : '') + MAQSALIR; box.moveBefore(f, box.firstChild); f.style.cssText = ''; if (m.presencia) m.presencia.abrir();
+  if (M) { if (cabs) for (const k in C) if (JSON.stringify(C[k]) !== cabs[k]) M.docCambio(k); M.leerEquipos(true); M.motor.duerme = false; M.motor.dirty = true; if (m.ir) M.llevar(m.ir, m.irAbrir); }
+  if (nueva) { if (!st.sim) S.maqSave = maqGuardada(m.sello); maqListo(f); } else { if (window.ondiLugar) ondiLugar.listo(f); verEquipo(f); } { const b = $('#maqbar'); if (b) b.innerHTML = maqBar(); }
   // si la cambió otra persona mientras tanto, se abre de nuevo con lo suyo
-  const sello = m.sello; maqLeeSello(st).then(x => { if (x && sello && x !== sello && !maqPend && f.isConnected && f.closest('#root')) { f.remove(); if (window.ondiLugar) Object.assign(ondiLugar.V, { M: null, R: null }); mountMaq(); } }); return true; }
+  const sello = m.sello; if (!st.sim) maqLeeSello(st).then(x => { if (x && sello && x !== sello && !maqPend && f.isConnected && f.closest('#root')) { f.remove(); if (window.ondiLugar) Object.assign(ondiLugar.V, { M: null, R: null }); mountMaq(); } }); return true; }
+// Por detrás: con la app quieta en el Panel (o en Clientes) y los archivos del motor ya bajados, se abre el lugar al que lo más probable es que se entre. El motor trabaja de a ratitos y espera si se toca o se
+// mueve algo (detras: 1, puede; 2, que espere); si se entra antes de que termine, sigue a la vista y a toda velocidad. No toca lo guardado ni avisa que hay alguien hasta que se la mira
+let maqT0 = 0, tocado = 0; for (const e of ['pointermove', 'pointerdown', 'wheel', 'keydown']) addEventListener(e, () => { tocado = performance.now(); }, { capture: true, passive: true });
+const sinApuro = () => performance.now() - tocado < 260 || document.hidden ? 2 : 1, enPanel = () => ['panel', 'clientes'].includes(S.view) && !S.modal && !S.auth && !S.falta;
+const maqProbable = () => { const f = $('#pnfoco .pn-foco'), id = f && (f.dataset.foco || (f.querySelector('[data-pn="ir"]') || { dataset: {} }).dataset.v) || ls.get('ondi.site.' + orgId()) || (S.sites.length === 1 ? S.sites[0].id : ''); return S.sites.find(x => x.id === id); };
+const ADELANTA = APARTE && (navigator.hardwareConcurrency || 4) > 3 && !matchMedia('(pointer:coarse)').matches;   // en el celular, la batería y la memoria valen más
+function maqAdelanta() { clearTimeout(maqT0); if (!ADELANTA || !enPanel()) return; maqT0 = setTimeout(async () => { if (!await traerMotor() || !enPanel()) return; const b = navigator.getBattery ? await navigator.getBattery().catch(() => 0) : 0; if (b && !b.charging && b.level < 0.2) return;   // con poca batería no se adelanta nada
+    if (document.hidden) return addEventListener('visibilitychange', maqAdelanta, { once: true }); if (performance.now() - tocado < 1200) return maqAdelanta(); const st = maqProbable(), libre = () => { const g = APARTE.firstElementChild; return enPanel() && !maqPend && (!g || (g.vuelve.m.detras && g.dataset.site !== st.id)); }; if (!st || !entradaNueva() || !window.ondiLugar || !libre()) return; const D = await maqLee(st); if (D.mal || !D.motor || !libre()) return;
+    const m = MAQ = maqAnfitrion(st, D, { tema: ondiLugar.tema(), alTocar: p => ondiLugar.tocar(p), detras: sinApuro }), f = maqMarco(st, m); f.vuelve = { m, lugar: true }; f.style.cssText = `width:${innerWidth}px;height:${Math.max(400, innerHeight - 60)}px`; APARTE.replaceChildren(f); maqSuelta(f);
+    // terminada, con lo que deja para después de abrir también hecho, se duerme hasta que se la mire
+    const espera = () => new Promise(r => setTimeout(r, 300)), sigue = () => m.detras && f.parentNode === APARTE; while (sigue() && !motorDe(f)) await espera(); const M = motorDe(f); if (!M || !sigue()) return; await M.motor.completa(18e4);
+    for (let i = 0, n = 0; i < 100 && n < 4 && sigue(); i++) { await espera(); n = M.motor.alDia() ? n + 1 : 0; } if (sigue()) { M.motor.duerme = true; Object.assign(f.vuelve, huella(m)); } }, 1500); }
+const maqGuardada = sello => sello ? 'Guardado ' + ago(sello) : editor() ? 'Tocá el lápiz de la maqueta para empezar a armarla.' : '';
 const maqLeeSello = async st => { const r = await SB.from('ondi_maquetas').select('updated_at').eq('org_id', st.org_id).eq('site_id', st.id).maybeSingle(); return r.error || !r.data ? null : r.data.updated_at; };
 // después de guardar: con qué sello quedó
 const maqSello = st => { const m = MAQ; if (APARTE && m && m.site === st.id) maqLeeSello(st).then(x => { m.sello = x; }); };
@@ -1486,12 +1499,12 @@ function maqPrefs() { if (S.demo || !S.user || !SB) return null;
   return { leer: () => (S.user.user_metadata && S.user.user_metadata.motor_prefs) || null,
     guardar: o => { const md = S.user.user_metadata = S.user.user_metadata || {}; md.motor_prefs = o; clearTimeout(mprefT);
       mprefT = setTimeout(async () => { try { const r = await SB.auth.updateUser({ data: { motor_prefs: o } }); if (r.error) throw r.error; } catch (e) { tecnico && tecnico('prefs', e); } }, 400); } }; }
-function maqPresencia(st) { maqPresFin(); if (!SB.channel || !S.user) return null; const yo = S.user.id, nombre = docQuien() || 'Alguien', subs = new Set(); let ult = 0;
+function maqPresencia(st, callada) { if (!SB.channel || !S.user) return null; const yo = S.user.id, nombre = docQuien() || 'Alguien', subs = new Set(); let ult = 0;
   const abrir = () => { maqPresFin(); const ch = SB.channel('ondi-maq-' + st.id, { config: { presence: { key: yo }, broadcast: { self: false } } });
   ch.on('broadcast', { event: 'pos' }, m => { const p = m && m.payload; if (p && p.id !== yo) for (const f of subs) f({ t: 'pos', ...p }); });
   ch.on('presence', { event: 'sync' }, () => { const L = Object.values(ch.presenceState()).map(a => a && a[0]).filter(x => x && x.id && x.id !== yo); for (const f of subs) f({ t: 'lista', L }); });
   ch.subscribe(async s2 => { if (s2 === 'SUBSCRIBED') { try { await ch.track({ id: yo, nombre }); } catch (e) {} } });
-  S.maqCh = ch; S.maqChSite = st.id; }; abrir();
+  S.maqCh = ch; S.maqChSite = st.id; }; if (!callada) abrir();
   return { yo, nombre, abrir, enviar: (p, ya) => { const t = Date.now(); if (!S.maqCh || (!ya && t - ult < 140)) return; ult = t; try { S.maqCh.send({ type: 'broadcast', event: 'pos', payload: { id: yo, nombre, ...p } }); } catch (e) {} }, al: f => { subs.add(f); return () => subs.delete(f); }, prueba: m => { for (const f of subs) f(m); } }; }
 function maqPresFin() { if (S.maqCh) { try { SB.removeChannel(S.maqCh); } catch (e) {} } S.maqCh = null; S.maqChSite = null; }
 const CARGA = (t = 'Cargando la maqueta', d = '') => `<div class="maqcarga" role="status" aria-live="polite"><b>${t}</b><div class="barra" aria-hidden="true"></div>${d ? `<small>${d}</small>` : ''}</div>`;
@@ -1502,19 +1515,14 @@ function verEquipo(f) { const uid = S.verEq; if (!uid) return; S.verEq = null;
 function maqListo(f) { if (!f) return; let n = 0; const mira = () => { const c = $('#maqbox .maqcarga'); if (!c || !f.isConnected) return; let ok = false; try { ok = !!(f.contentWindow && f.contentWindow.__maqueta); } catch (e) {} if (ok || ++n > 600) { const sale = () => { c.classList.add('fuera'); setTimeout(() => c.remove(), 400); if (window.ondiLugar) ondiLugar.aLaVista(); }; if (ok) { if (window.ondiLugar) ondiLugar.listo(f); verEquipo(f); const m = f.contentWindow.__maqueta.motor; m.completa ? m.completa(45000).then(sale) : sale(); } else sale(); return; } setTimeout(mira, 150); }; mira(); }
 // lo que la pantalla nueva del cliente le pide al motor: la hora según el tema de la app y quedarse con el toque (la ficha la abre Ondi)
 const maqLugar = () => $('#lugar') ? { tema: ondiLugar.tema(), alTocar: p => ondiLugar.tocar(p) } : {};
-async function mountMaq() { const st = S.site, box = $('#maqbox'); if (!box) return; if (st.sim) return mountSim(); if (maqVuelve(st, box)) return; box.innerHTML = CARGA();
-  const base = (st.data && st.data.base) || 'vacia';
-  const [r, pl] = await Promise.all([SB.from('ondi_maquetas').select('data,updated_at').eq('org_id', st.org_id).eq('site_id', st.id).maybeSingle(),
-    base === 'polo' ? Promise.resolve({ data: null }) : SB.from('ondi_planos').select('data').eq('org_id', st.org_id).eq('site_id', st.id).maybeSingle()]);
-  if (S.site !== st || $('#maqbox') !== box) return;   // la pantalla se volvió a armar mientras se leía (pasa al recargar): la maqueta la monta la pasada nueva, una sola vez
-  // Si lo guardado no se pudo leer, el editor NO se abre: abrirlo vacío invita a dibujar encima, y al guardar eso pisaría la maqueta del cliente
-  { const mal = [r.error, pl && pl.error].find(e => e && !faltaSQL(e));
-    if (mal) { tecnico('maqueta', mal); MAQ = null; window.__ondiMaqueta = null; S.maqSave = 'No se pudo abrir la maqueta.'; const mb = $('#maqbar'); if (mb) mb.innerHTML = maqBar();
-      box.innerHTML = `<div class="empty"><b>No se pudo abrir la maqueta</b><span>${esc(errTxt(mal))} Lo que estaba guardado no se tocó.</span><button class="btn sm pri" data-do="maqreintentar" style="margin-top:12px">Reintentar</button></div>`; return; } }
-  let data = r.data && r.data.data && r.data.data.v === 1 ? r.data.data : null; data = docBase(st, data);
-  S.maqSave = r.data ? 'Guardado ' + ago(r.data.updated_at) : (editor() ? 'Tocá el lápiz de la maqueta para empezar a armarla.' : '');
-  MAQ = { ...maqLugar(), sello: r.data && r.data.updated_at, juego: on => maqJuego(on), site: st.id, org: st.org_id, state: data, role: siteEd() ? 'inst' : 'cli', park: (st.data && st.data.parque) || st.name, installer: staff() ? S.ctx.name : (S.ctx.sub || ''), base: base === 'polo' ? 'polo' : 'vacia', generica: base === 'generica',
-    plano: (pl && pl.data && pl.data.data) || null, start: null, save: st2 => queueSave(st, st2), savePlano: url => savePlano(st, url), leerPlano: siteEd() ? img => leerPlano(st, img) : null,
+// lo guardado de un cliente: su maqueta y, si lo hay, su plano. mal: no se pudo leer · motor: ya está en el formato del motor
+async function maqLee(st) { if (st.sim) { const g = await simEscena(st.id.slice(4)); try { if (g && g.cabs) await docRed(); } catch (e) {} return g && g.escena ? { data: g, motor: true } : { mal: { message: '' } }; }   // la causa de una caída sale de la documentación (red.js)
+  const base = (st.data && st.data.base) || 'vacia', de = (t, q) => SB.from(t).select(q).eq('org_id', st.org_id).eq('site_id', st.id).maybeSingle(), [r, pl] = await Promise.all([de('ondi_maquetas', 'data,updated_at'), base === 'polo' ? { data: null } : de('ondi_planos', 'data')]), mal = [r.error, pl.error].find(e => e && !faltaSQL(e)); if (mal) return { mal };
+  const data = docBase(st, r.data && r.data.data && r.data.data.v === 1 ? r.data.data : null); return { base, data, sello: r.data && r.data.updated_at, plano: (pl.data && pl.data.data) || null, motor: base === 'motor' || !!(data && data.motor === 1) }; }
+// el anfitrión: todo lo que el motor le pide a Ondi. extra: lo que cambia según cómo se la abre (lo de la pantalla del lugar, a qué pieza ir, si es por detrás)
+function maqAnfitrion(st, D, extra) { if (st.sim) return { ...extra, ...simAnfitrion(st, D.data) };
+  const m = { ...extra, sello: D.sello, juego: on => maqJuego(on), site: st.id, org: st.org_id, state: D.data, role: siteEd() ? 'inst' : 'cli', park: (st.data && st.data.parque) || st.name, installer: staff() ? S.ctx.name : (S.ctx.sub || ''), base: D.base === 'polo' ? 'polo' : 'vacia', generica: D.base === 'generica',
+    plano: D.plano, start: null, save: st2 => { if (!m.detras) queueSave(st, st2); }, savePlano: url => savePlano(st, url), leerPlano: siteEd() ? img => leerPlano(st, img) : null,
     canTicket: staff() || S.myRol === 'pedir' || S.myRol === 'editar', enlazar,
     equipos: async () => { await loadEq(st); const E = S.eq[st.id] || { list: [], errs: [] }, man = S.man[st.id] || [];
       return { at: E.at, errs: E.errs.map(x => BR[x.k].n + ': ' + x.m), list: [
@@ -1522,46 +1530,50 @@ async function mountMaq() { const st = S.site, box = $('#maqbox'); if (!box) ret
         ...man.map(d => ({ uid: 'man:' + d.id, marca: d.marca, nombre: d.nombre, modelo: d.modelo, tipo: d.tipo, ip: d.ip, estado: d.estado }))] }; },
     crearEquipo: siteEd() ? async row => { const r = await SB.from('ondi_equipos').insert({ org_id: st.org_id, site_id: st.id, ...row }).select().single(); if (r.error) throw { message: errTxt(r.error) };   // la maqueta muestra este mensaje tal cual («No se pudo: …»): va en castellano
       (S.man[st.id] = S.man[st.id] || []).push(r.data); delete S.eq[st.id]; return r.data; } : null,
-    ir: S.maqIr || null, indice: idx => docIndice(st, idx), presencia: maqPresencia(st), prefs: maqPrefs(), clave: o => pedirClave(o),
+    indice: idx => docIndice(st, idx), presencia: maqPresencia(st, !!extra.detras), prefs: maqPrefs(), clave: o => pedirClave(o),
     papelera: (id, cab, dev) => { const P = S.docPrev[st.id] = S.docPrev[st.id] || {}; P.papelera = [{ id, cab: docCl(cab) || { items: [], links: [], ports: {} }, pieza: null, dev: docCl(dev), cuando: Date.now(), quien: myName() }, ...docPap(P)].slice(0, 20); },
     abrirDoc: staff() ? p => { S.docIni = p.id; docFlot(st, p); } : null,
-    conexion: p => maqConexion((MAQ && MAQ.state) || {}, p), editarConexion: staff() ? p => maqEditarConexion(st, (MAQ && MAQ.state) || {}, p) : null,
+    conexion: p => maqConexion(m.state || {}, p), editarConexion: staff() ? p => maqEditarConexion(st, m.state || {}, p) : null,
     // el tamaño del rack en U es uno solo: el de la documentación. La maqueta lo lee para el alto y, si se cambia en su ficha, lo cambia acá
     // lo que la documentación sabe de un tendido de fibra de la maqueta (mismo código o nombre): hilos, de qué rack a qué rack y cuántos hilos están conectados
     // inspector 3D: lo último leído en vivo de un equipo del rack (el mismo enlace que la documentación: «Equipo real» o la misma IP)
     // inspector 3D: la revisión de un rack (lo mismo que la pestaña Revisión de la documentación, solo de ese rack)
-    revision: cid => { const W0 = (MAQ && MAQ.state) || {}; if (!window.OndiRed || !OndiRed.revisar || !(W0.cabs || {})[cid]) return null; const R = OndiRed.revisar(maqDocH(W0), [cid]), REV = OndiRed.REV || {};
+    revision: cid => { const W0 = m.state || {}; if (!window.OndiRed || !OndiRed.revisar || !(W0.cabs || {})[cid]) return null; const R = OndiRed.revisar(maqDocH(W0), [cid]), REV = OndiRed.REV || {};
       return { pct: R.pct, items: R.L.map(x => ({ nivel: (REV[x.k] || [])[0] || 'falta', titulo: (REV[x.k] || [])[1] || x.k, texto: x.t || '' })) }; },
-    eqVivo: (cid, iid) => { const st = S.site, W0 = (MAQ && MAQ.state) || {}, c = (W0.cabs || {})[cid], it = c && (c.items || []).find(x => x.iid === iid), E = st && ((S.vivo || {})[st.id] || {}).E; if (!it || !E || !window.OndiRed || !OndiRed.vivoResumen) return null;
+    eqVivo: (cid, iid) => { const W0 = m.state || {}, c = (W0.cabs || {})[cid], it = c && (c.items || []).find(x => x.iid === iid), E = st && ((S.vivo || {})[st.id] || {}).E; if (!it || !E || !window.OndiRed || !OndiRed.vivoResumen) return null;
       let L = it.ext && it.ext.startsWith('man:') ? E[it.ext.slice(4)] : null; if (!L) { const ip = (it.ip || '').trim(), d = ip && (S.man[st.id] || []).find(x => x.ip === ip && E[x.id]); L = d ? E[d.id] : null; } return OndiRed.vivoResumen(L); },
-    descCable: p => { const D0 = (MAQ && MAQ.state) || {}, F = (D0.fibs || []).find(f => p.nombre && (f.id === p.nombre || f.nombre === p.nombre)); if (!F) return null; const h = new Set();
+    descCable: p => { const D0 = m.state || {}, F = (D0.fibs || []).find(f => p.nombre && (f.id === p.nombre || f.nombre === p.nombre)); if (!F) return null; const h = new Set();
       for (const c of Object.values(D0.cabs || {})) for (const ps of Object.values(c.ports || {})) for (const q of Object.values(ps || {})) if (q && q.fib && q.fib[0] === F.id) h.add(q.fib[1]);
       return ['Documentado como ' + F.id + ' · ' + F.hilos + ' hilos' + (F.tipo ? ' ' + String(F.tipo).toUpperCase() : ''), F.from || F.to ? 'De ' + (F.from || '¿?') + ' a ' + (F.to || '¿?') : '', h.size ? h.size + (h.size === 1 ? ' hilo conectado' : ' hilos conectados') + ' de ' + F.hilos : 'Ningún hilo conectado todavía'].filter(Boolean); },
-    renombrar: staff() ? v => renombrar(st, v, true) : null, docCab: id => maqDoc(id), irAbrir: !!S.maqAbrir,
-    capRack: id => { const c = ((MAQ && MAQ.state) || {}).cabs; return c && c[id] ? c[id].cap : null; },
-    ponerCapRack: siteEd() ? (id, u) => { const cur = MAQ.state || {}, c0 = (cur.cabs || {})[id] || { items: [], links: [], ports: {} }, CAT = (window.OndiRed && OndiRed.CAT) || {};
+    renombrar: staff() ? v => renombrar(st, v, true) : null, docCab: id => maqDoc(id, m.state || {}),
+    capRack: id => { const c = (m.state || {}).cabs; return c && c[id] ? c[id].cap : null; },
+    ponerCapRack: siteEd() ? (id, u) => { const cur = m.state || {}, c0 = (cur.cabs || {})[id] || { items: [], links: [], ports: {} }, CAT = (window.OndiRed && OndiRed.CAT) || {};
       const usada = Math.max(0, ...(c0.items || []).filter(o => o.lado !== 't' && CAT[o.type]).map(o => o.u + CAT[o.type].U - 1)); if (u < usada) return `Hay equipos hasta la U ${usada}: no se puede achicar a ${u}U`;
       queueSave(st, { ...cur, cabs: { ...(cur.cabs || {}), [id]: { ...c0, cap: u } } }, 'doc'); return true; } : null,
     // inspector 3D: mover un equipo del rack a otra U (lo valida el inspector; acá se guarda en la documentación, igual que en la planilla)
-    moverEq: siteEd() ? (cid, iid, u) => { const cur = MAQ.state || {}, c0 = (cur.cabs || {})[cid], it = c0 && (c0.items || []).find(o => o.iid === iid); if (!it) return 'Ese equipo no está en la documentación';
+    moverEq: siteEd() ? (cid, iid, u) => { const cur = m.state || {}, c0 = (cur.cabs || {})[cid], it = c0 && (c0.items || []).find(o => o.iid === iid); if (!it) return 'Ese equipo no está en la documentación';
       const CAT = (window.OndiRed && OndiRed.CAT) || {}, n = (CAT[it.type] && CAT[it.type].U) || 1; if (u < 1 || (c0.cap && u + n - 1 > c0.cap)) return `No entra: el rack tiene ${c0.cap} U`;
       const items = c0.items.map(o => o === it ? { ...o, u } : o); queueSave(st, { ...cur, cabs: { ...(cur.cabs || {}), [cid]: { ...c0, items } } }, 'doc');
-      const D = S.doc; if (D && D.site === st.id && D.W && D.W.cabs && D.W.cabs[cid] && D.W !== MAQ.state) { const j = (D.W.cabs[cid].items || []).find(o => o.iid === iid); if (j) j.u = u; if (S.docOpen || $('#docbox')) docPaint(); } return true; } : null,
+      const D = S.doc; if (D && D.site === st.id && D.W && D.W.cabs && D.W.cabs[cid] && D.W !== m.state) { const j = (D.W.cabs[cid].items || []).find(o => o.iid === iid); if (j) j.u = u; if (S.docOpen || $('#docbox')) docPaint(); } return true; } : null,
     // inspector 3D: conectar y sacar patch cords tocando las bocas (lo valida OndiRed, como en la planilla) y deshacer (volver a poner los enlaces de antes)
-    enlaces: cid => { const c0 = (((MAQ && MAQ.state) || {}).cabs || {})[cid]; return c0 ? JSON.parse(JSON.stringify(c0.links || [])) : []; },
+    enlaces: cid => { const c0 = ((m.state || {}).cabs || {})[cid]; return c0 ? JSON.parse(JSON.stringify(c0.links || [])) : []; },
     conectar: siteEd() ? (cid, a, b) => maqEnlaces(st, cid, c0 => window.OndiRed && OndiRed.enlazar ? OndiRed.enlazar(c0, a, b) : 'Falta la documentación') : null,
     desconectar: siteEd() ? (cid, iid, pid) => maqEnlaces(st, cid, c0 => window.OndiRed && OndiRed.desenlazar ? OndiRed.desenlazar(c0, iid, pid) : 'Falta la documentación') : null,
     ponerEnlaces: siteEd() ? (cid, L) => maqEnlaces(st, cid, () => Array.isArray(L) ? JSON.parse(JSON.stringify(L)) : 'Sin enlaces') : null,
-    ticket: !(staff() || ['pedir', 'editar'].includes(S.myRol)) ? null : async t => { const r = await SB.rpc('ondi_pedir', { o: st.org_id, s: st.id, tp: t.tipo || 'problema', txt: t.texto, a_unity: false }); if (r.error) throw r.error; S.ped = null; return r.data; } };
-  S.maqIr = null; S.maqAbrir = false; window.__ondiMaqueta = MAQ;
+    ticket: !(staff() || ['pedir', 'editar'].includes(S.myRol)) ? null : async t => { const r = await SB.rpc('ondi_pedir', { o: st.org_id, s: st.id, tp: t.tipo || 'problema', txt: t.texto, a_unity: false }); if (r.error) throw r.error; S.ped = null; return r.data; } }; return m; }
+async function mountMaq() { const st = S.site, box = $('#maqbox'), sigue = () => S.site === st && $('#maqbox') === box; if (!box || maqVuelve(st, box)) return;
+  // el motor se va cargando mientras se lee lo guardado: el marco se pone ya, y su anfitrión le llega cuando está (dale)
+  const pone = m => { box.innerHTML = CARGA() + MAQSALIR; const f = maqMarco(st, m); box.insertBefore(f, box.lastElementChild); return f; }; let dale, f = pone(new Promise(r => { dale = r; })); const D = await maqLee(st); if (!sigue()) return;   // la pantalla se volvió a armar mientras se leía (pasa al recargar): la maqueta la monta la pasada nueva, una sola vez
+  // Si lo guardado no se pudo leer, el editor NO se abre: abrirlo vacío invita a dibujar encima, y al guardar eso pisaría la maqueta del cliente
+  if (D.mal) { MAQ = window.__ondiMaqueta = null; if (st.sim) { box.innerHTML = '<div class="empty">No se pudo abrir la simulación. Probá de nuevo.</div>'; return; } tecnico('maqueta', D.mal); S.maqSave = 'No se pudo abrir la maqueta.'; const mb = $('#maqbar'); if (mb) mb.innerHTML = maqBar();
+    box.innerHTML = `<div class="empty"><b>No se pudo abrir la maqueta</b><span>${esc(errTxt(D.mal))} Lo que estaba guardado no se tocó.</span><button class="btn sm pri" data-do="maqreintentar" style="margin-top:12px">Reintentar</button></div>`; return; }
+  if (st.sim) S.doc = null; else S.maqSave = maqGuardada(D.sello);
+  const m = MAQ = window.__ondiMaqueta = maqAnfitrion(st, D, { ...maqLugar(), ir: S.maqIr || null, irAbrir: !!S.maqAbrir }); S.maqIr = null; S.maqAbrir = false;
   // siempre el motor común. Lo que un cliente tenía en el formato anterior se pasa una sola vez (maqPase) y, sin nada guardado, las bases con dibujo arrancan de una escena inventada
-  if (!(base === 'motor' || (data && data.motor === 1))) { let g = null;
-    if (data) g = await maqPase(st, data, base);
-    else if (base === 'generica' || base === 'polo') { try { g = await (await fetch(ESCENAS + (base === 'polo' ? 'sim-parque' : 'generica') + '.json')).json(); if (g && g.escena) g.escena.nombre = st.name; } catch (e) { g = null; } }
-    if (S.site !== st || $('#maqbox') !== box) return; window.__ondiMaqueta = MAQ; if (g === false) return; if (g && g.escena) { data = g; MAQ.state = g; } }
-  { const mb = $('#maqbar'); if (mb) mb.innerHTML = maqBar(); }
-  box.innerHTML = CARGA() + `<iframe id="maqframe" data-site="${esc(st.id)}" src="${MOTOR}" aria-label="Maqueta 3D de ${esc(st.name)}" allow="fullscreen"></iframe>` + MAQSALIR;
-  maqListo($('#maqframe')); const s = $('#savest'); if (s) s.textContent = S.maqSave || 'Solo lectura.'; }
+  if (!D.motor) { let g = null; if (D.data) g = await maqPase(st, D.data, D.base);
+    else if (D.base === 'generica' || D.base === 'polo') { try { g = await (await fetch(ESCENAS + (D.base === 'polo' ? 'sim-parque' : 'generica') + '.json')).json(); if (g && g.escena) g.escena.nombre = st.name; } catch (e) { g = null; } }
+    if (!sigue()) return; window.__ondiMaqueta = m; if (g === false) return; if (g && g.escena) m.state = g; }
+  { const mb = $('#maqbar'); if (mb) mb.innerHTML = maqBar(); } if (f.isConnected) { f.anfitrion = m; dale(m); } else f = pone(m);   /* el pase ocupa el recuadro con lo suyo */ maqListo(f); if (st.sim) simPintar(); else { const s = $('#savest'); if (s) s.textContent = S.maqSave || 'Solo lectura.'; } }
 // Pase al motor común de un cliente que tenía la maqueta de siempre. La página archivada arma lo que tenía cargado y su conversor lo devuelve en piezas del motor;
 // se le aplican los datos propios del sitio (planos, ajustes, suelo, retoques) y, si quien abre puede editar, queda guardado. Lo anterior no se pierde: va en «anterior».
 // Devuelve el estado nuevo, o false si no se pudo (y deja el aviso con el botón para reintentar).
@@ -1661,7 +1673,7 @@ async function loadMan(st) { const r = await SB.from('ondi_equipos').select('*')
 const eqCurso = {};
 function loadEq(st) { return eqCurso[st.id] || (eqCurso[st.id] = loadEq0(st).finally(() => { delete eqCurso[st.id]; })); }
 async function loadEq0(st) { if (st.sim) { const g = await simEscena(st.id.slice(4)); if (g && S.site === st && S.tab === 'equipos') render(); return; } const l = linksOf(st), out = { list: [], errs: [], wifi: null, at: new Date().toISOString() };
-  SB.from('ondi_maquetas').select('data').eq('org_id', st.org_id).eq('site_id', st.id).maybeSingle().then(r => { const x = r && r.data && r.data.data && r.data.data.ext; S.maqExt = S.maqExt || {}; S.maqExt[st.id] = Array.isArray(x) ? x : []; if (S.site === st && S.tab === 'equipos') render(); }, () => {});
+  SB.from('ondi_maquetas').select('ext:data->ext').eq('org_id', st.org_id).eq('site_id', st.id).maybeSingle().then(r => { const x = r && r.data && r.data.ext;   /* solo eso: la maqueta entera, una vez por minuto, eran cuatro megas por hora */ S.maqExt = S.maqExt || {}; S.maqExt[st.id] = Array.isArray(x) ? x : []; if (S.site === st && S.tab === 'equipos') render(); }, () => {});
   await Promise.all([loadMan(st), ...l.map(async k => { try { const r = await fn({ accion: 'equipos', site: st.id, marca: k });
       if (r.aviso) out.avisos = [...(out.avisos || []), BR[k].n.split(' ').pop() + ': ' + r.aviso];
       out.list.push(...r.equipos.map(d => ({ ...d, marca: k, origen: BR[k].n.split(' ').pop() + (r.consola && r.consola !== BR[k].n.split(' ').pop() ? ' · ' + r.consola : '') })));
@@ -2476,7 +2488,7 @@ function maqEnlaces(st, cid, f) { const cur = (MAQ && MAQ.state) || {}, c0 = (cu
   const D = S.doc; if (D && D.site === st.id && D.W && D.W.cabs && D.W.cabs[cid] && D.W !== MAQ.state) { D.W.cabs[cid].links = JSON.parse(JSON.stringify(L)); if (S.docOpen || $('#docbox')) docPaint(); } return true; }
 function maqDocH(W) { return { cabs: W.cabs || {}, fibs: W.fibs || [], editar: () => false, aviso: () => {}, cliente: () => '', devs: () => [], reales: () => [], vivo: () => null, largo: () => 0, lugarDe: () => '', sites: () => [],
   titulo: cid => ({ t: cid, s: '' }), racks: () => [], campo: () => W.campo || [], modelos: () => W.modelos || [], cajas: () => W.cajas || {}, caja() {}, puntas: () => [], acciones: () => '', menu: () => [], accion() {} }; }
-function maqDoc(id) { const W = (MAQ && MAQ.state) || {}, c = (W.cabs || {})[id]; if (!c || (!c.dim && !(c.items || []).length)) return Promise.resolve(null);
+function maqDoc(id, W) { const c = (W.cabs || {})[id]; if (!c || (!c.dim && !(c.items || []).length)) return Promise.resolve(null);
   const js = JSON.stringify([c, W.fibs || [], W.modelos || []]); let hs = 5381; for (let i = 0; i < js.length; i++) hs = (hs * 33 + js.charCodeAt(i)) | 0; const ver = (hs >>> 0).toString(36), k = id + '|' + ver; if (MQDOC.has(k)) return MQDOC.get(k);
   const pr = docRed().then(() => new Promise(r => setTimeout(r, 0))).then(() => { if (OndiRed.registrar) OndiRed.registrar(W.modelos); const H = maqDocH(W), D = c.dim ? OndiRed.gab3d(H, id) : OndiRed.rack3d(H, id); if (D) D.ver = ver; return D; }).catch(e => { console.warn('ondi: interior de', id, e); return null; });
   MQDOC.set(k, pr); return pr; }
@@ -2877,7 +2889,7 @@ function navHash() { if (S.auth || !S.user || /type=recovery|access_token/.test(
   else if (S.view === 'site' && S.site) { h = '#c/' + S.tab; const D = S.doc; if (S.tab === 'doc' && D && D.site === S.site.id) { if (D.cid) h += '/' + encodeURIComponent(D.cid); else if (D.caja) h += '/' + encodeURIComponent('caja:' + D.caja); else if (docVerRed(D) && D.VR.tab !== 'mapa') h += '/red:' + D.VR.tab; } }
   else if (S.view && S.view !== 'panel') h = '#v/' + S.view + (S.view === 'ajustes' && S.atab ? '/' + S.atab : S.view === 'herr' && S.htab ? '/' + S.htab : '');
   if ((location.hash || '') !== h) try { history.replaceState(null, '', location.pathname + location.search + h); } catch (e) {} }
-render = (o => function () { const r = o.apply(this, arguments); navHash(); if (S.maqCh && !(S.view === 'site' && S.tab === 'maqueta' && S.site && S.site.id === S.maqChSite)) maqPresFin(); return r; })(render);
+render = (o => function () { const r = o.apply(this, arguments); navHash(); if (S.maqCh && !(S.view === 'site' && S.tab === 'maqueta' && S.site && S.site.id === S.maqChSite)) maqPresFin(); if (enPanel()) maqAdelanta(); return r; })(render);
 docPaint = (o => function () { const r = o.apply(this, arguments); navHash(); return r; })(docPaint);
 // diseño «hilo» (hilo.js, apagado de fábrica): lo que necesita leer de la app, y un aviso después de cada pintada
 Object.assign(window.__ondiApp, { maqAparta, staff, editor, admin, vigila, linksOf, resumen, alAb, claveDe, CLOUD, BR, SIMS, HTABS, ROLN, openSite, irA, irDoc, hacer, docsCargar, temaPoner, temaOscuro, fijGet, ordenSitios, nombreYo, inicial, toast });

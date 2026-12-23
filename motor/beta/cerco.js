@@ -1,6 +1,6 @@
 // Motor común (beta) · cercos de alambre, guardarraíl y barrera automática (23/12).
 // El tejido es un dibujo con transparencia que se promedia solo: de cerca se ve cada alambre, de lejos un velo parejo que no titila.
-import { THREE } from './nucleo.js?v=64';
+import { THREE } from './nucleo.js?v=65';
 const oscuro = () => document.documentElement.dataset.tema === 'oscuro', TX = new Map(), MT = new Map(), sombra = (m, c = true) => { m.castShadow = c; m.receiveShadow = true; return m; };
 const lienzo = (w, h, f, color) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d')); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (color) t.colorSpace = THREE.SRGBColorSpace; return t; };
 const una = (k, f) => TX.get(k) || TX.set(k, f()).get(k), pinta = (c, o = {}) => { const k = c + JSON.stringify(o); return MT.get(k) || MT.set(k, new THREE.MeshStandardMaterial({ color: c, roughness: 0.6, ...o })).get(k); };

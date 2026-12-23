@@ -3,10 +3,10 @@
 import * as THREE from 'three';
 import { LUZ, Sol, PUNTO } from './sombreado.js?v=14';
 import { crearImagen } from './imagen.js?v=5';
-import { programas } from './programas.js?v=10';
+import { programas } from './programas.js?v=11';
 import { lejania } from './lejania.js?v=4';
 import { ruido } from './ruido.js?v=1';
-import { ritmo } from './ritmo.js?v=1';
+import { ritmo } from './ritmo.js?v=2';
 export { THREE };
 
 // día: sol fuerte y cielo con bruma; noche: cielo azul profundo, una luna que marca los volúmenes y las luces del lugar. Las cosas son del mismo color de día
@@ -56,7 +56,12 @@ const CIELO_FS = `uniform vec3 alto, hor, solC; uniform vec3 solD; uniform float
 
 export function crearMotor(canvas, o = {}) {
   const tactil = matchMedia('(pointer:coarse)').matches;
-  const qp = new URLSearchParams(location.search).get('post'), alta = () => { try { return JSON.parse(localStorage.getItem('motor.ajustes')).calidad === 'alta'; } catch (e) { return false; } }, conPost = !(qp === '0' || o.captura) && (qp === '1' || !tactil || alta()), renderer = new THREE.WebGLRenderer({ canvas, antialias: !conPost, powerPreference: 'high-performance', preserveDrawingBuffer: !!o.captura });
+  const qp = new URLSearchParams(location.search).get('post'), alta = () => { try { return JSON.parse(localStorage.getItem('motor.ajustes')).calidad === 'alta'; } catch (e) { return false; } }, conPost = !(qp === '0' || o.captura) && (qp === '1' || !tactil || alta());
+  // Sin placa de video lo dibujaría el procesador, y la página quedaba trabada más de diez segundos: con failIfMajorPerformanceCaveat el navegador contesta que no en el momento (y el nombre de la placa es por
+  // si alguno no lo respeta). La página lo explica (index.html) y «Abrirla igual» agrega ?igual=1. De lo que la librería pide por las dudas, tres cosas no se usan, y cada pedido espera a la placa
+  const igual = navigator.webdriver || /[?&]igual=1/.test(location.search), gl0 = canvas.getContext('webgl2', { alpha: true, antialias: !conPost, powerPreference: 'high-performance', preserveDrawingBuffer: !!o.captura, failIfMajorPerformanceCaveat: !igual }), pide = gl0 && gl0.getExtension.bind(gl0);
+  if (!gl0 || (!igual && /swiftshader|basic render|llvmpipe|softpipe|software/i.test(gl0.getParameter((pide('WEBGL_debug_renderer_info') || { UNMASKED_RENDERER_WEBGL: gl0.RENDERER }).UNMASKED_RENDERER_WEBGL)))) throw Object.assign(new Error('Sin placa de video'), { lenta: true });
+  gl0.getExtension = n => /clip_cull|shared_exponent|buffer_half/.test(n) ? null : pide(n); const renderer = new THREE.WebGLRenderer({ canvas, context: gl0 }); renderer.setClearAlpha(1);
   // Los pisos se apilan con un corrimiento de profundidad (polygonOffset). Por inclinación, a ras del piso, una capa se adelantaba varios puntos y lo que está
   // del otro lado de una pared aparecía delante de su pie: una línea clara. Acá pasa a escalones fijos (y una pizca por inclinación): mismo orden, sin línea.
   { const gl = renderer.getContext(), po = gl.polygonOffset.bind(gl); gl.polygonOffset = (f, u) => po(f * 0.02, f * 4 + u); }
@@ -76,7 +81,8 @@ export function crearMotor(canvas, o = {}) {
   const C = { tx: 0, tz: 0, yaw: 0.6, pitch: 0.62, d: 300, min: 4, max: 1800, pmin: 0.12, pmax: 1.45 }, HOME = { ...C };
   const incl = v => Math.min(C.pmax, Math.max(C.pmin, v));
   let viaje = null;
-  const motor = { THREE, scene, cam, renderer, canvas, C, sol, hemi, tactil, post, cada: [], previas: [], despues: [], alTema: [], tema: 'claro', estan: (L, fondo) => PG.estan(L, !post, fondo) /* ¿se puede mostrar entero? (programas.js) */ };
+  const motor = { THREE, scene, cam, renderer, canvas, C, sol, hemi, tactil, post, cada: [], previas: [], despues: [], alTema: [], tema: 'claro', estan: (L, fondo) => PG.estan(L, !post, fondo) /* ¿se puede mostrar entero? (programas.js) */,
+    get detras() { return o.detras ? o.detras() : 0; } /* la app la abre por detrás mientras muestra otra cosa: 1, trabaja de a ratitos; 2, espera */ };
   // motor.dirty = true pide un cuadro. Si lo pide algo de afuera del lazo de dibujo (un botón, un dato que llegó), además puede haber cambiado cualquier cosa de la maqueta: motor.tocaron, que mira lotes.js. Mover la cámara no cambia nada (gira)
   let sucio = true, enLazo = false; const gira = () => { sucio = true; }; motor.tocaron = true; Object.defineProperty(motor, 'dirty', { get: () => sucio, set: v => { sucio = !!v; if (v && !enLazo) motor.tocaron = true; }, enumerable: true });
   motor.cieloU = cieloU;   // los colores del cielo: los toma el agua (agua.js)
@@ -305,16 +311,18 @@ export function crearMotor(canvas, o = {}) {
   motor.lentitud = () => RI.ms;
   // promesa del próximo cuadro entero, ya en la pantalla: la espera la pantalla de carga
   motor.placa = PG; motor.cargando = () => llega.length > 0; motor.completa = (ms = 20000) => new Promise(r => { llega.push(r); setTimeout(r, ms); motor.dirty = true; });
+  // al cerrarse, la placa suelta todo en el momento. Si no, los cientos de megas de cada lugar abierto quedaban ocupados hasta que el navegador juntara la basura, en medio del que se abría después
+  addEventListener('pagehide', e => { if (!e.persisted) renderer.forceContextLoss(); });
   // al tocar un botón, primero responde el botón: la maqueta le deja libre la placa por dos cuadros y, si estaba afinando la imagen quieta, espera medio segundo (en un equipo lento, cada
   // cuadro suyo demoraba al botón). Si además la placa viene lenta, primero termina lo que tenía pedido. La app que la tiene adentro lo pide con motor.cede()
   let cedo = 0, calma = 0; motor.cede = () => { cedo = 2; calma = performance.now() + 500; }; for (const k of ['pointerdown', 'pointerup']) addEventListener(k, e => { if (e.target !== canvas) motor.cede(); }, { capture: true, passive: true });
   const fallan = new WeakSet(); let primero = true, tAbre = 0, tVa = 0; function cuadro(t) { requestAnimationFrame(cuadro); if (motor.duerme) return;   /* la app la tiene guardada mientras muestra otra cosa */ enLazo = true; try { paso(t); } finally { enLazo = false; } }
-  function paso(t) { marco = null; if (gl.isContextLost()) { prev = t; return; } RI.mira(t); PG.apuro = llega.length > 0; if (motor.sacando) { prev = t; return; } if (cedo > 0) { if (RI.ms < 30 || !RI.espera || t > calma - 350) cedo--; if (!PG.apuro) { prev = t; return; } }
+  function paso(t) { marco = null; if (gl.isContextLost()) { prev = t; return; } RI.mira(t); const de = motor.detras, abre = llega.length > 0; if (de > 1) { prev = t; return; } PG.apuro = abre && !de; PG.suave = de > 0; if (motor.sacando) { prev = t; return; } if (cedo > 0) { if (RI.ms < 30 || !RI.espera || t > calma - 350) cedo--; if (!PG.apuro) { prev = t; return; } }
     // lo que la placa tiene que compilar, un poco por cuadro. Si al último cuadro le faltó algo, la imagen queda como estaba hasta tenerlo (sin la imagen en dos pasos, en el celular, no se puede: cada cosa aparece apenas está)
     if (PG.hay()) { const eran = PG.queda(), prisa = PG.prisa.length, ya = PG.paso(cam); if (prisa && !PG.prisa.length) motor.dirty = true; if (eran) { if (motor.alPreparar) motor.alPreparar(ya ? 1 : 1 - PG.queda() / PG.total, performance.now() - PG.desde); if (ya) motor.dirty = PR.nuevo = true; else if ((PG.falto || PG.apuro) && post) { if (motor.adelanta) motor.adelanta(t, true); prev = t; return; } } }
     if (motor.armando) { if (enSucio) entorno(); prev = t; return; }   // al abrir, mientras se arman las piezas (maqueta.js): no hay qué mostrar todavía
-    // con la pantalla de carga puesta, mientras siguen llegando modelos solo se dibuja de vez en cuando, para ir pidiendo lo suyo: cada cuadro entero demora a los demás
-    const viene = () => PG.apuro && t - (tAbre ||= t) < 2500 && !!motor.vienen && motor.vienen(); if (post && t - tVa < 160 && viene()) { if (motor.adelanta) motor.adelanta(t, true); prev = t; return; }
+    // por detrás, o con la pantalla de carga puesta y modelos por llegar, solo se dibuja de vez en cuando, para ir pidiendo lo suyo: cada cuadro entero demora a los demás
+    const viene = () => abre && t - (tAbre ||= t) < 2500 && !!motor.vienen && motor.vienen(); if (post && t - tVa < 160 && (de || viene())) { if (motor.adelanta) motor.adelanta(t, true); prev = t; return; }
     const dt = Math.max(0, Math.min(0.05, (t - prev) / 1000)); prev = t;   /* el primer cuadro puede traer una hora anterior a la de arranque */
     if (canvas.clientWidth && (canvas.width !== Math.floor(canvas.clientWidth * renderer.getPixelRatio()) || canvas.height !== Math.floor(canvas.clientHeight * renderer.getPixelRatio()))) {
       renderer.setSize(canvas.clientWidth, canvas.clientHeight, false); cam.aspect = canvas.clientWidth / canvas.clientHeight; cam.updateProjectionMatrix(); motor.dirty = true; }

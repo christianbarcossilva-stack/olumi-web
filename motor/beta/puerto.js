@@ -1,10 +1,10 @@
 // Motor común (beta) · el puerto y lo que mueve carga (23/12): la cinta transportadora, el borde del muelle, la pared de costa, la costa de piedras y el espigón.
 // Todo se arma por código a la medida de la ficha. Lo que es distinto en cada pieza (la pared, la viga, el bastidor de una cinta) va en una malla con el material de lo
 // construido (naves.js); lo que se repite (defensas, bitas, escalas, piedras) va por afuera.js: miles de copias en pocos dibujos y con tres detalles por distancia.
-import { THREE } from './nucleo.js?v=64';
-import { propio, armar } from './afuera.js?v=44';
-import { Obrador, A, material } from './naves.js?v=32';
-import { Obra, material as matDeposito } from './deposito.js?v=27';
+import { THREE } from './nucleo.js?v=65';
+import { propio, armar } from './afuera.js?v=45';
+import { Obrador, A, material } from './naves.js?v=33';
+import { Obra, material as matDeposito } from './deposito.js?v=28';
 
 const TAU = Math.PI * 2, azar = s => () => { s = (s * 16807 + 11) % 2147483647; return (s & 0xffffff) / 0xffffff; };
 const monta = (g, O, d = {}) => { const k = O.malla(); if (!k) return null; Object.assign(k.userData, d, d.fino ? { solo: true } : null); g.add(k); return k; };   // lo fino va fuera de los lotes: solo se dibuja de cerca

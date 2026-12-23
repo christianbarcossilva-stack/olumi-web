@@ -2,7 +2,7 @@
 // Cada pieza aporta cajas en su propio marco (aunque esté girada): una por cada parte que se ve (aplanar() guarda las partes que junta en una malla),
 // los cilindros y esferas parados como redondos, y las partes inclinadas (una cinta, una rampa de balanza) en tramos, para que no sean una caja enorme.
 // Las piezas con userData.segs (paredes, naves, edificios y todo lo que se arma con el obrador) usan sus tramos macizos y userData.cajasL (volúmenes en su marco).
-import { THREE } from './nucleo.js?v=64';
+import { THREE } from './nucleo.js?v=65';
 
 const MI = new THREE.Matrix4(), MR = new THREE.Matrix4(), MX = new THREE.Matrix4(), MQ = new THREE.Matrix4(), BX = new THREE.Box3(), VA = new THREE.Vector3();
 const REDONDO = /Cylinder|Sphere|Icosahedron|Dodecahedron|Octahedron|Cone|Capsule/;

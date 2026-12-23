@@ -5,7 +5,7 @@
 // la pieza deja en userData.hoja = { piv, ang } y la maqueta la gira (ctx.abiertaCab dice cómo está). Estas piezas no se aplanan (sinAplanar):
 // la puerta y cada equipo siguen siendo cosas sueltas.
 import * as THREE from 'three';
-import { frente as frenteMano, tapa as tapaMano, trasera as traseraMano, cuerpoDe } from './frentes.js?v=6';
+import { frente as frenteMano, tapa as tapaMano, trasera as traseraMano, cuerpoDe, grano, lienzo } from './frentes.js?v=7';
 
 const CUBO = new THREE.BoxGeometry(1, 1, 1);
 const sombra = m => { m.castShadow = !(m.material.transparent && m.material.opacity < 0.6); m.receiveShadow = true; return m; };   // un vidrio deja pasar el sol
@@ -15,18 +15,17 @@ const sombra = m => { m.castShadow = !(m.material.transparent && m.material.opac
 const DOC = new Map();
 function hojasDe(D) { const k = D.cid + '|' + (D.ver || ''); let e = DOC.get(k); if (!e) { e = { crops: new Map() }; DOC.set(k, e); }
   if (!e.big) e.big = Promise.all(D.hojas.map(async h => { const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(h.svg); await img.decode();
-    const kk = Math.min(3, 2400 / Math.max(h.W, h.HH)), c = document.createElement('canvas'); c.width = Math.round(h.W * kk); c.height = Math.round(h.HH * kk); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); return { c, k: kk }; }));
+    const kk = Math.min(3, 2400 / Math.max(h.W, h.HH)), [c, x] = lienzo(Math.round(h.W * kk), Math.round(h.HH * kk)); x.drawImage(img, 0, 0, c.width, c.height); return { c, k: kk }; }));
   clearTimeout(e.t); e.t = setTimeout(() => { e.big = null; }, 30000); return e; }
 // un poco de chapa: brillo arriba, sombra abajo y grano fino, para que el dibujo plano parezca un frente de verdad
 function chapa(x, W, H) { const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(255,255,255,.13)'); g.addColorStop(0.18, 'rgba(255,255,255,0)'); g.addColorStop(0.82, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.22)');
-  x.fillStyle = g; x.fillRect(0, 0, W, H); let v = 7; const R = () => (v = (v * 16807) % 2147483647) / 2147483647; for (let i = 0, n = Math.min(4000, W * H * 0.01); i < n; i++) { x.fillStyle = `rgba(${R() < 0.5 ? '255,255,255' : '0,0,0'},${0.03 + R() * 0.04})`; x.fillRect(R() * W, R() * H, 1, 1); } }
+  x.fillStyle = g; x.fillRect(0, 0, W, H); grano(x, W, H, 1, W + H); }
 const promedio = c => { const g = document.createElement('canvas'); g.width = g.height = 1; const x = g.getContext('2d', { willReadFrequently: true }); x.drawImage(c, 0, 0, 1, 1); const d = x.getImageData(0, 0, 1, 1).data; return new THREE.Color(`rgb(${d[0]},${d[1]},${d[2]})`); };
 // pone el recorte r = [x, y, w, h] (en el dibujo) en los materiales de frente y tiñe los de costado; si ya estaba, al toque
 function pintar(D, hoja, r, frente, lados, efecto, ctx) { const e = hojasDe(D), key = hoja + '|' + r.map(v => (+v).toFixed(1)).join(',') + (efecto ? '|c' : '');
   const usar = q => { for (const m of frente) { m.map = q.tx; m.color.set('#ffffff'); m.needsUpdate = true; } for (const m of lados) { m.color.copy(q.col).multiplyScalar(0.82); m.needsUpdate = true; } if (ctx && ctx.dirty) ctx.dirty(); };
   const q = e.crops.get(key); if (q) { usar(q); return; }
-  e.big.then(L => { const H0 = L[hoja] || L[0], W = Math.max(2, Math.round(r[2] * H0.k)), Hh = Math.max(2, Math.round(r[3] * H0.k)), cv = document.createElement('canvas'); cv.width = W; cv.height = Hh;
-    const x = cv.getContext('2d'); x.drawImage(H0.c, r[0] * H0.k, r[1] * H0.k, r[2] * H0.k, r[3] * H0.k, 0, 0, W, Hh); if (efecto) chapa(x, W, Hh);
+  e.big.then(L => { const H0 = L[hoja] || L[0], W = Math.max(2, Math.round(r[2] * H0.k)), Hh = Math.max(2, Math.round(r[3] * H0.k)), [cv, x] = lienzo(W, Hh); x.drawImage(H0.c, r[0] * H0.k, r[1] * H0.k, r[2] * H0.k, r[3] * H0.k, 0, 0, W, Hh); if (efecto) chapa(x, W, Hh);
     const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8; const q2 = { tx, col: promedio(cv) }; e.crops.set(key, q2); usar(q2); }).catch(() => {}); }
 const matFrente = () => new THREE.MeshStandardMaterial({ color: '#3a4046', roughness: 0.5, metalness: 0.12 });
 const matLado = () => new THREE.MeshStandardMaterial({ color: '#3a4046', roughness: 0.78, metalness: 0.12 });
