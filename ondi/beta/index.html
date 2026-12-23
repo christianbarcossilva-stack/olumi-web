@@ -182,7 +182,7 @@ tr:last-child td{border-bottom:0}
 .ppl > div{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:11px 0;border-top:1px solid var(--line)}
 .ppl > div:first-child{border-top:0}
 .grid2{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:start}
-.mtop-d{display:flex;align-items:center;gap:6px;min-width:0}
+.mtop-d{display:flex;align-items:center;gap:6px;min-width:0}.mbus{flex:none;display:grid;place-items:center;width:42px;height:42px;padding:0;border:0;border-radius:8px;background:none;color:var(--ink);cursor:pointer}
 .sx-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.sx-on{font-weight:600}.sx-falta{margin:6px 0 0;padding:10px 14px;border-radius:12px;background:var(--sunken);font-size:14px}.sx-t{margin:18px 0 6px;font-size:14px}.sx-l{list-style:none;margin:0;padding:0;display:grid}.sx-l li{display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:12px;align-items:baseline;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px}.sx-l li:first-child{border-top:0}.sx-h{color:var(--muted);font-variant-numeric:tabular-nums}.sx-l b{font-weight:600;text-align:right}@media (max-width:640px){.sx-l li{grid-template-columns:minmax(0,1fr);gap:2px}.sx-l b{text-align:left}}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:60;box-shadow:var(--shadow);max-width:calc(100% - 32px)}
 .mtop{display:none}
@@ -232,9 +232,9 @@ main.msitio{padding-top:14px;padding-left:20px;padding-right:20px}.wrap.sitio{ga
 .modal > div{width:min(560px,100%);max-height:calc(100vh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:22px;display:grid;gap:14px}
 .modal h2{font-family:var(--f-display);margin:0;font-size:22px}
 .bases{display:grid;gap:8px}
-.bases label{display:grid;grid-template-columns:22px minmax(0,1fr);gap:4px 10px;align-items:start;padding:12px 14px;border:1px solid var(--line);border-radius:12px;cursor:pointer}
+.bases label{display:grid;grid-template-columns:22px minmax(0,1fr);gap:2px 10px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:12px;cursor:pointer}
 .bases label:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
-.bases input{margin-top:3px;accent-color:var(--accent)}
+.bases input{margin:0;accent-color:var(--accent)}
 .bases b{font-size:15px} .bases small{grid-column:2;color:var(--muted);font-size:13px}
 .chk{display:flex;gap:8px;align-items:center;font-size:14px}
 .chk input{accent-color:var(--accent);width:16px;height:16px}
@@ -563,12 +563,11 @@ th{font-size:12.5px}
 @media (min-width:861px){
   .topb{position:sticky;top:10px;z-index:30;display:flex;align-items:center;gap:16px;min-height:56px;margin:0 0 18px;padding:8px 10px 8px 18px;border-radius:999px;background:linear-gradient(180deg,var(--brillo),transparent 40%) padding-box,linear-gradient(var(--surface),var(--surface)) padding-box;-webkit-backdrop-filter:blur(22px) saturate(1.8);backdrop-filter:blur(22px) saturate(1.8);box-shadow:inset 0 1px 1px var(--brillo),0 0 0 .5px var(--line),0 18px 40px -18px rgba(20,24,32,.25)}
   .topt{flex:none;max-width:34%;font-size:16px;font-weight:650;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .topq{position:relative;flex:1;max-width:520px;margin:0 auto;display:flex;align-items:center;gap:8px;height:40px;padding:0 10px 0 14px;border-radius:999px;background:var(--sunken);color:var(--muted)}
-  .topq svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}.topq input{flex:1;min-width:0;border:0;background:none;outline:none;font:inherit;font-size:14px;color:var(--ink)}
-  .topq:focus-within{box-shadow:0 0 0 2px var(--accent)}
+  .topq{position:relative;flex:1;max-width:520px;margin:0 auto;display:flex;align-items:center;gap:8px;height:40px;padding:0 10px 0 14px;border:0;border-radius:999px;background:var(--sunken);color:var(--muted);font:400 15px/1 var(--f-body);cursor:pointer}
+  .topq svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}.topq span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}.topq:hover{color:var(--ink)}
+  .topq:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .uta-b.topapps{color:var(--muted);transition:color .15s,background-color .15s}.uta-b.topapps:hover,.uta-b.topapps[aria-expanded=true]{color:var(--ink)}.uta-b.topapps[aria-expanded=true]{background:var(--sunken)}.topq kbd{font:600 11.5px var(--f-body);padding:3px 7px;border-radius:8px;background:var(--surface);color:var(--muted);white-space:nowrap}
-  .topr{position:absolute;left:50%;top:calc(100% + 6px);transform:translateX(-50%);width:min(560px,90%);max-height:60vh;overflow:auto;padding:6px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(var(--surface),var(--surface)),var(--bg);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);box-shadow:0 18px 44px -12px rgba(15,20,26,.35)}
-  .topo{display:grid;gap:1px;width:100%;text-align:left;padding:9px 12px;border:0;border-radius:10px;background:none;color:var(--ink);font:inherit;cursor:pointer}.topo b{font-size:14.5px;font-weight:600}.topo span{font-size:12.5px;color:var(--muted)}.topo.on,.topo:hover{background:var(--sunken)}.topn{margin:0;padding:12px;color:var(--muted);font-size:13.5px}
+
 }
 @media (min-width:861px){.app{grid-template-columns:264px minmax(0,1fr)}html.navmini .app{grid-template-columns:104px minmax(0,1fr)}}
 .mtop .cpk-b{width:auto;max-width:48vw;height:36px;border-radius:999px;background:var(--surface2);font-weight:600;font-size:14px}.mtop .logo,.mtop .logo span{white-space:nowrap}
@@ -610,17 +609,15 @@ main.mherr{padding-bottom:16px}main.mherr .wrap{gap:12px}
 .modal > div.infdlg{width:min(860px,100%);padding:0;gap:0}
 .infbar{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:14px 18px;background:var(--surface);border-bottom:1px solid var(--line)}.infbar h2{font-size:19px!important}.infbar select{height:36px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 10px;max-width:100%}.infbar .grow{flex:1}.infbar .cpk-b{width:auto;flex:0 1 300px;max-width:100%;height:38px}.simc-f .cpk-b{flex:1 1 auto;width:auto;max-width:none;height:40px}
 .infprev{padding:18px;background:var(--sunken)}
-.inf{--i-ink:#141a21;--i-mut:#5a6573;--i-line:#dfe4ea;--i-ac:#0a7fa3;background:#fff;color:var(--i-ink);border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.12);padding:28px 30px;font-size:13.5px;color-scheme:light}
-.inf-h{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;border-bottom:2px solid var(--i-ink);padding-bottom:12px}.inf-h small{color:var(--i-mut);font-weight:600;letter-spacing:.02em}.inf-h h2{margin:2px 0;font-size:24px;letter-spacing:-.02em;color:var(--i-ink)}.inf-h p{margin:0;color:var(--i-mut)}
-.inf-m{font-family:var(--f-display);font-weight:800;font-size:20px;letter-spacing:-.04em;color:var(--i-ac)}
-.inf-k{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0 6px}.inf-k div{border:1px solid var(--i-line);border-radius:10px;padding:10px 12px;display:grid;gap:2px}.inf-k b{font-size:22px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.inf-k span{color:var(--i-mut);font-size:12px}.inf-k .bien b{color:#1d8a4c}.inf-k .mal b{color:#b67a00}
-.inf h3{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--i-mut);margin:18px 0 8px}
-.inf-g{width:100%;height:auto;display:block}.inf-g rect{fill:#cf3434}.inf-g rect.cero{fill:#d8dee5}.inf-g text{font:11px var(--f-body);fill:var(--i-mut)}
-.inf-t{width:100%;border-collapse:collapse;font-size:12.5px}.inf-t th{text-align:left;color:var(--i-mut);font-weight:600;border-bottom:1px solid var(--i-line);padding:5px 6px}.inf-t td{border-bottom:1px solid var(--i-line);padding:5px 6px}.inf-t .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.inf-n{color:var(--i-mut);margin:6px 0 0}.inf-f{margin-top:18px;padding-top:10px;border-top:1px solid var(--i-line);color:var(--i-mut);font-size:11.5px}
-@media (max-width:640px){.infprev{padding:8px}.inf{padding:18px 14px}.inf-k{grid-template-columns:1fr 1fr}.inf-h h2{font-size:20px}.caidas th:nth-child(3),.caidas td:nth-child(3){display:none}.inf-g text{font-size:19px}}
-#infprint{display:none}
-@media print{html.imprime body > *:not(#infprint){display:none!important}html.imprime #infprint{display:block}html.imprime,html.imprime body{background:#fff!important}html.imprime .inf{box-shadow:none;border-radius:0;padding:0}html.imprime .inf-g{max-height:45mm}html.imprime .inf-t tr{break-inside:avoid}@page{margin:14mm}}
+.inf{--i-ink:#101317;--i-mut:#59626a;--i-line:#e0e3e4;--accent:#0B5FFF;--crit:#D5232C;--surface:#fff;--fd-0:#dbe2d4;--fd-p:#d3dcc8;--fd-s:#e6e5df;--fd-c:#cfd2d0;--fd-1:#fbfbfa;--fd-2:#d8dcd8;--fd-3:#bec4c1;--fd-a:#a3b899;position:relative;background:#fff;color:var(--i-ink);border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.12),0 20px 50px -30px rgba(0,0,0,.4);padding:34px 36px 26px;font:400 15.5px/1.5 var(--f-body);color-scheme:light;overflow:hidden}
+.inf-r{position:absolute;left:0;right:0;top:0;height:5px;background:var(--hilos,#0B5FFF)}.inf p{margin:0}.inf-h{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:26px;align-items:center}.inf-h:not(:has(.inf-i)){grid-template-columns:1fr}.inf-de{font-weight:600;color:var(--i-mut)}.inf h2{margin:3px 0 5px!important;font:700 34px/1.05 var(--f-display)!important;letter-spacing:-.025em;color:var(--i-ink)}.inf-h>div>p:last-child{color:var(--i-mut)}
+.inf-i{position:relative;aspect-ratio:16/9;border-radius:4px;overflow:hidden}.inf-i>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.inf-l{margin:20px 0 0!important;font-size:18px;line-height:1.5}.inf-hi{margin:22px 0 4px}.inf-hi svg{display:block;width:100%;height:auto;overflow:visible}.inf-hi .h{stroke:#0B5FFF}.inf-hi p{display:flex;justify-content:space-between;margin-top:4px;font-size:13px;color:var(--i-mut)}
+.inf-k{display:grid;grid-template-columns:repeat(4,1fr);margin:18px 0 6px;border-block:1px solid var(--i-line)}.inf-k div{display:flex;flex-direction:column-reverse;padding:13px 14px 12px 0}.inf-k div+div{padding-left:16px;border-left:1px solid var(--i-line)}.inf-k dd{margin:0;font:700 25px/1.1 var(--f-display);letter-spacing:-.025em;white-space:nowrap}.inf-k dt{font-size:14px;color:var(--i-mut)}
+.inf h3{margin:24px 0 4px!important;font:700 17px/1.2 var(--f-display)!important;letter-spacing:-.01em;color:var(--i-ink)}.inf-t{width:100%;border-collapse:collapse;font-size:14.5px}.inf-t th{padding:7px 10px 7px 0;text-align:left;font:500 13.5px/1.2 var(--f-body)!important;letter-spacing:0!important;text-transform:none!important;color:var(--i-mut)!important;background:none!important;border-bottom:1px solid var(--i-line)}.inf-t td{padding:8px 10px 8px 0;border-bottom:1px solid var(--i-line);vertical-align:top}.inf-t b{font-weight:600}.inf-t small{display:block;font-size:13px;color:var(--i-mut)}.inf-t .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.inf-n{color:var(--i-mut);margin-top:8px!important}.inf-f{display:flex;align-items:baseline;gap:16px;margin-top:26px;color:var(--i-mut);font-size:13px}.inf-f b{margin-left:auto;font:700 20px/1 var(--f-display);letter-spacing:-.04em;color:var(--i-ink)}
+@media (max-width:640px){.infprev{padding:8px}.inf{padding:24px 18px 20px}.inf-h{grid-template-columns:1fr}.inf-i{order:-1}.inf h2{font-size:28px!important}.inf-l{font-size:17px}.inf-k{grid-template-columns:1fr 1fr}.inf-k div:nth-child(3){padding-left:0;border-left:0}.inf-k div:nth-child(n+3){border-top:1px solid var(--i-line)}.inf-hi span:nth-child(even){display:none}.inf-t th:last-child,.inf-t td:last-child{padding-right:0}}
+@media print{html.imprime body > *:not(#infprint){display:none!important}html.imprime #infprint{display:block}html.imprime,html.imprime body{background:#fff!important}html.imprime .inf{box-shadow:none;border-radius:0;padding:0}html.imprime .inf *{-webkit-print-color-adjust:exact;print-color-adjust:exact}html.imprime .inf-t tr{break-inside:avoid}@page{margin:14mm}}
 /* ===== Estilo «Ondi» (18/12/2026) — Ajustes › Apariencia › Estilo. Christian aprobó llevar a la app la identidad de la web (unitytech.uy/ondi y Ondi Scanner).
    Todo cuelga de <html data-estilo="ondi">; sin el atributo (estilo «Familia») la app se ve exactamente como antes. Se elige por persona (user_metadata.ondi_estilo).
    La red como la ve quien la cableó: Oxanium en títulos, números y marca; Barlow en el texto; IBM Plex Mono en IP y códigos. Colores = los hilos TIA-598:
@@ -715,14 +712,13 @@ main.mherr{padding-bottom:16px}main.mherr .wrap{gap:12px}
 :root[data-estilo="ondi"] .orgsel .cpk-b,:root[data-estilo="ondi"] .mtop .cpk-b{border:0;box-shadow:inset 0 0 0 1px var(--line-strong)}
 :root[data-estilo="ondi"] .orgsel .cpk-b::before{border-radius:4px;background-color:var(--accent-soft)}
 /* lo que flota: vidrio sobrio, como Apple (desenfoque, línea fina, sombra que lo despega) */
-:root[data-estilo="ondi"] .cpk,:root[data-estilo="ondi"] .topr,:root[data-estilo="ondi"] .hl-palc{border-radius:6px!important;background:var(--vidrio)!important;-webkit-backdrop-filter:var(--vidrio-b,blur(18px) saturate(1.4));backdrop-filter:var(--vidrio-b,blur(18px) saturate(1.4));border:0!important;box-shadow:var(--pop)!important}
-:root[data-estilo="ondi"] .cpk-o,:root[data-estilo="ondi"] .topo{border-radius:4px}
+:root[data-estilo="ondi"] .cpk{border-radius:6px!important;background:var(--vidrio)!important;-webkit-backdrop-filter:var(--vidrio-b,blur(18px) saturate(1.4));backdrop-filter:var(--vidrio-b,blur(18px) saturate(1.4));border:0!important;box-shadow:var(--pop)!important}
+:root[data-estilo="ondi"] .cpk-o{border-radius:4px}
 :root[data-estilo="ondi"] .modal{background:rgba(14,17,20,.42);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
-:root[data-estilo="ondi"] .modal>div,:root[data-estilo="ondi"] .hdlg{border-radius:8px!important;border:0!important;background:var(--vidrio)!important;-webkit-backdrop-filter:blur(24px) saturate(1.5);backdrop-filter:blur(24px) saturate(1.5);box-shadow:var(--pop)!important}
-:root[data-estilo="ondi"] .modal>div.infdlg{background:var(--solid)!important}
+:root[data-estilo="ondi"] .modal>div,:root[data-estilo="ondi"] .hdlg{border-radius:8px!important;border:0!important;background:var(--solid)!important;box-shadow:var(--pop)!important}
 :root[data-estilo="ondi"] .toast{border-radius:4px;font:500 14.5px/1.3 var(--f-body);background:#101317;color:#fff;box-shadow:0 12px 30px -10px rgba(0,0,0,.5);padding:11px 16px 11px 22px;background-image:linear-gradient(var(--accent),var(--accent));background-size:5px 100%;background-repeat:no-repeat}
 :root[data-estilo="ondi"] .docflot{border-radius:8px}
-@media (prefers-reduced-transparency:reduce){:root[data-estilo="ondi"] .cpk,:root[data-estilo="ondi"] .topr,:root[data-estilo="ondi"] .modal>div,:root[data-estilo="ondi"] .hdlg{background:var(--solid)!important;-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media (prefers-reduced-transparency:reduce){:root[data-estilo="ondi"] .cpk,:root[data-estilo="ondi"] .modal>div,:root[data-estilo="ondi"] .hdlg{background:var(--solid)!important;-webkit-backdrop-filter:none;backdrop-filter:none}}
 
 /* la boca RJ45: el estado de cada equipo, alerta y cliente. Luz izquierda = enlace (verde, roja si cayó), derecha = actividad (ámbar = atención) */
 :root[data-estilo="ondi"] .pill{--l1:var(--led-off);--l2:var(--led-off);gap:7px;padding:3px 8px 3px 5px;border-radius:4px;background:transparent!important;box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);font:600 12.5px/1.2 var(--f-body)}
@@ -763,7 +759,7 @@ main.mherr{padding-bottom:16px}main.mherr .wrap{gap:12px}
   :root[data-estilo="ondi"] main.msitio .topb{margin:-14px -20px 12px;padding-inline:20px}
   :root[data-estilo="ondi"] .topt{font:700 17px/1 var(--f-display);letter-spacing:-.01em}
   :root[data-estilo="ondi"] .topq{border-radius:4px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line-strong)}
-  :root[data-estilo="ondi"] .topq:focus-within{box-shadow:inset 0 0 0 1px var(--accent),0 0 0 3px var(--accent-soft)}
+  :root[data-estilo="ondi"] .topq:hover{box-shadow:inset 0 0 0 1px var(--ink)}
   :root[data-estilo="ondi"] .topq kbd{border-radius:3px;background:var(--sunken);font-family:var(--f-mono);font-weight:500}
 }
 :root[data-estilo="ondi"] .navpill{display:none!important}
@@ -844,7 +840,7 @@ main.mherr{padding-bottom:16px}main.mherr .wrap{gap:12px}
 :root[data-estilo="ondi"] .hl-m b{font-size:38px}
 
 /* Ajustes › Apariencia › Estilo: cada opción con su muestra (se ve igual sea cual sea el estilo puesto) */
-.apsel{display:grid;gap:4px;max-width:920px}.apsel h2{margin:0}.apsel>p{margin:0 0 12px}
+.apsel{display:grid;gap:4px;max-width:1080px;margin-bottom:18px}.apsel h2{margin:0}.apsel>p{margin:0 0 12px}
 .apops{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
 .apop{position:relative;display:grid;gap:10px;padding:10px 10px 14px;border:1px solid var(--line);border-radius:12px;cursor:pointer;background:var(--surface);transition:border-color .15s,box-shadow .15s}
 .apop:hover{border-color:color-mix(in srgb,var(--accent) 50%,var(--line))}
@@ -885,8 +881,15 @@ main.mherr{padding-bottom:16px}main.mherr .wrap{gap:12px}
 <script>try{(function(){var q=new URLSearchParams(location.search).get('diseno'),v=q!=null&&/hilo|todo|normal|asistente|futuro/.test(q)?q:(localStorage.getItem('ondi.diseno')||''),t=String(v).toLowerCase().split(/[,\s+]+/);if(t.indexOf('hilo')>=0||t.indexOf('todo')>=0)document.documentElement.classList.add('d-hilo');})()}catch(e){}</script>
 <!-- estilo (18/12): «ondi» (la identidad de la web; de fábrica en la beta) o «familia» (la de antes). Se pone acá para que no parpadee; ?estilo=ondi|familia lo cambia -->
 <script>try{(function(){var L=['ondi','familia'],q=new URLSearchParams(location.search).get('estilo'),v=localStorage.getItem('ondi.estilo');if(q&&L.indexOf(q)>=0){v=q;localStorage.setItem('ondi.estilo',q)}if(L.indexOf(v)<0)v='ondi';if(v!=='familia')document.documentElement.dataset.estilo=v;})()}catch(e){document.documentElement.dataset.estilo='ondi'}</script>
-<link rel="stylesheet" href="hilo.css?v=1">
-<script type="module" src="hilo.js?v=3"></script>
+<link rel="stylesheet" href="hilo.css?v=2">
+<script type="module" src="hilo.js?v=4"></script>
+<!-- el lugar del cliente es la pantalla (22/12): Escenario, Tablero o Sala de control, a elegir en Ajustes › Apariencia -->
+<link rel="stylesheet" href="lugar.css?v=1">
+<link rel="stylesheet" href="panel.css?v=1">
+<script type="module" src="fotos.js?v=1"></script>
+<script type="module" src="lugar.js?v=1"></script>
+<script type="module" src="panel.js?v=1"></script>
+<script type="module" src="buscar.js?v=1"></script>
 </head>
 <body>
 <div class="beta" id="betab">Versión de prueba de Ondi<span class="long"> con cuentas · lo que cargues acá queda guardado de verdad</span></div>
@@ -1018,11 +1021,11 @@ const solVia = k => (SOL[k] || []).map(x => x[3]).join(' o ').toLowerCase();
 const BR = Object.fromEntries(BRANDS.map(b => [b.k, b]));
 const CLOUD = BRANDS.filter(b => b.ready).map(b => b.k);
 const TIPOS = { switch: 'Switch', router: 'Router o firewall', ap: 'Access point', camara: 'Cámara', nvr: 'NVR o grabador', acceso: 'Control de acceso', ups: 'UPS', sensor_puerta: 'Sensor de puerta', sensor_mov: 'Sensor de movimiento', sensor_temp: 'Sensor de temperatura y humedad', sensor_agua: 'Sensor de agua', sensor_humo: 'Sensor de humo', enchufe: 'Enchufe o llave inteligente', otro: 'Otro' };
-const BASES = { motor: ['Maqueta en blanco', 'Terreno vacío con cuadrícula en metros. Dibujás los galpones, las calles y los equipos, todo editable, con cada equipo en su lugar y su estado en vivo.'], generica: ['Galpón genérico', 'Un galpón con calle de acceso y estacionamiento para arrancar. Después lo ajustás en el editor.'], plano: ['Desde un plano o una foto', 'Arrastrás a la maqueta un plano, una foto aérea o un dibujo a mano, le marcás la escala y dibujás encima.'], polo: ['Parque de ejemplo', 'Un parque logístico completo, inventado, para mostrar cómo queda.'], vacia: ['Maqueta en blanco', ''] };
+const BASES = { motor: ['Maqueta en blanco', 'Terreno vacío con cuadrícula en metros. Dibujás los galpones, las calles y los equipos, todo editable, con cada equipo en su lugar y su estado en vivo.'], generica: ['Galpón genérico', 'Un galpón con calle de acceso y estacionamiento para arrancar. Después lo ajustás en el editor.'], plano: ['Desde un plano o una foto', 'Traés el plano (PDF, DXF, foto o imagen), repasás lo que Ondi leyó y lo arma en 3D. También sirve una foto aérea para calcar encima.'], polo: ['Parque de ejemplo', 'Un parque logístico completo, inventado, para mostrar cómo queda.'], vacia: ['Maqueta en blanco', ''] };
 // La maqueta es una sola, en el motor común. La de siempre quedó archivada (ondi/archivo/): se abre tapada, una sola vez por cliente, para convertir lo que tenía cargado.
 const MOTOR = '../../motor/beta/?app=ondi&v=193', ARCH = '../archivo/maqueta.html?v=67', ESCENAS = '../escenas/';
 const logo = () => `<span class="logo"><svg class="lg-o" width="32" height="32" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="6" fill="#14171A"/><g stroke-width="2.2" fill="none" stroke-linecap="round"><path d="M5 22c9 0 12-10 24-10" stroke="#0B5FFF"/><path d="M5 22c9 0 12-6 24-6" stroke="#FF7A1A"/><path d="M5 22c9 0 12-2 24-2" stroke="#18A957"/><path d="M5 22c9 0 12 2 24 2" stroke="#F7C600"/><path d="M5 22c9 0 12 6 24 6" stroke="#E5383B"/></g></svg><svg class="lg-f" width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="var(--accent)"/><circle cx="16" cy="16" r="9.5" fill="none" stroke="#fff" stroke-width="2.2" opacity=".45"/><circle cx="16" cy="16" r="4.5" fill="none" stroke="#fff" stroke-width="2.2" opacity=".45"/><path d="M16 6.5A9.5 9.5 0 0 1 25.5 16H16z" fill="#fff" opacity=".28"/><path d="M16 16L22.7 9.3" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="21.6" cy="21" r="2.3" fill="#fff"/></svg><span><span class="wm">ondi</span><span class="by">by Unity Tech</span></span></span>`;
-let toastT; const toast = m => { if (!m) return; const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 3400); };
+let toastT; const toast = m => { if (!m) return; const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, Math.min(9000, 2600 + String(m).length * 45)); };   // lo que tarda en leerse
 const fmtD = d => d ? new Date(d).toLocaleString('es-UY', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }) : '';
 const ago = d => { if (!d) return ''; const m = Math.round((Date.now() - new Date(d)) / 60000); return m < 1 ? 'recién' : m < 60 ? 'hace ' + m + ' min' : m < 1440 ? 'hace ' + Math.round(m / 60) + ' h' : fmtD(d); };
 const nfmt = n => n == null ? '—' : Number(n).toLocaleString('es-UY');
@@ -1137,7 +1140,7 @@ async function joinCode(raw) { const c = raw.toUpperCase().replace(/\s/g, '');
     if (r.data) { ls.set('ondi.ctx', 'acc:' + r.data.org_id + ':' + r.data.site_id); return; } }
   const r2 = await SB.rpc('join_org', { code: raw.trim(), my_name: myName() }); if (r2.error) throw r2.error; if (!r2.data) throw { message: 'codigo_invalido' }; ls.set('ondi.ctx', 'org:' + r2.data); }
 let SALIENDO = false;   // «Salir» a propósito: al volver a «Entrar» no hace falta avisar que la sesión se cerró
-async function logout() { SALIENDO = true; try { await SB.auth.signOut(); } catch (e) {} ls.set('ondi.ctx', null); location.href = HERE; }
+async function logout() { SALIENDO = true; if (window.ondiFotos) ondiFotos.borrar(); try { await SB.auth.signOut(); } catch (e) {} ls.set('ondi.ctx', null); location.href = HERE; }
 
 /* ---------- arranque ---------- */
 async function boot() {
@@ -1209,30 +1212,16 @@ function demoSalir() { S.demo = false; S.user = null; S.ctxs = []; S.ctx = null;
 // barra de arriba (en la compu), como en Kliva y Olumi: dónde estás y un buscador de todo (clientes, racks y secciones) con Ctrl K o ⌘K
 const TITULOS = { panel: 'Panel', clientes: 'Clientes', docs: 'Documentación', integ: 'Integraciones', herr: 'Herramientas', sim: 'Simulación', pedidos: 'Pedidos', ajustes: 'Ajustes', super: 'Unity Tech', ayuda: 'Ayuda' };
 function topBar() { if (!staff() || S.demo || S.falta) return ''; const t = S.view === 'site' && S.site ? 'Clientes · ' + S.site.name : TITULOS[S.view] || '', mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
-  return `<header class="topb"><b class="topt">${esc(t)}</b><label class="topq"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="topq" type="search" placeholder="Buscar cliente, rack, gabinete o sección" aria-label="Buscar en Ondi" autocomplete="off" value="${esc(S.topQ || '')}"><kbd>${mac ? '⌘' : 'Ctrl'} K</kbd></label>${window.UTapps ? UTapps.boton('topapps') : ''}<div class="topr" id="topr" hidden></div></header>`; }
-function topBuscar(q) { const N = v => String(v || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), ws = N(q).split(/\s+/).filter(Boolean), ok = t => ws.every(w => N(t).includes(w)), out = [];
-  if (!ws.length) return out;
-  for (const [k, n] of Object.entries(TITULOS)) if ((k !== 'super' || S.super) && ok(n)) out.push({ k: 'nav', id: k, n, s: 'Sección' });
-  for (const st of S.sites || []) if (ok(st.name + ' ' + ((st.data && st.data.direccion) || ''))) out.push({ k: 'site', id: st.id, n: st.name, s: (st.data && st.data.direccion) || 'Cliente' });
-  const G = S.docsG; if (G && G.por) for (const st of S.sites || []) for (const r of G.por[st.id] || []) if (ok([r.nombre, r.id, r.lugar, st.name].join(' '))) out.push({ k: 'rack', id: st.id + '|' + r.id, n: (r.nombre || r.id), s: (r.tipo === 'gab' ? 'Gabinete' : 'Rack') + ' · ' + st.name + (r.lugar ? ' · ' + r.lugar : '') });
-  return out.slice(0, 9); }
-function topPintar() { const box = $('#topr'), q = $('#topq'); if (!box || !q) return; const L = topBuscar(q.value); S.topL = L; S.topI = Math.min(S.topI || 0, Math.max(0, L.length - 1));
-  if (!q.value.trim()) { box.hidden = true; return; } box.hidden = false;
-  box.innerHTML = L.length ? L.map((x, i) => `<button type="button" class="topo${i === S.topI ? ' on' : ''}" data-topi="${i}"><b>${esc(x.n)}</b><span>${esc(x.s)}</span></button>`).join('') : `<p class="topn">Nada con «${esc(q.value.trim())}».</p>`; }
-function topIr(x) { if (!x) return; S.topQ = ''; if (x.k === 'nav') { S.view = x.id; S.site = null; render(); return; } if (x.k === 'site') { openSite(x.id); return; } const [sid, rid] = x.id.split('|'); S.docIni = rid; S.doc = null; openSite(sid, 'doc'); }
-document.addEventListener('input', e => { if (e.target.id === 'topq') { S.topI = 0; S.topQ = e.target.value; if (!S.docsG) docsCargar(); topPintar(); } });
-document.addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { const q = $('#topq'); if (q) { e.preventDefault(); q.focus(); q.select(); } return; }
-  if (e.target.id !== 'topq') return; const L = S.topL || [];
-  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); S.topI = Math.max(0, Math.min(L.length - 1, (S.topI || 0) + (e.key === 'ArrowDown' ? 1 : -1))); topPintar(); }
-  else if (e.key === 'Enter') { e.preventDefault(); topIr(L[S.topI || 0]); } else if (e.key === 'Escape') { e.target.value = ''; topPintar(); e.target.blur(); } });
-document.addEventListener('click', e => { const b = e.target.closest('[data-topi]'); if (b) { topIr((S.topL || [])[+b.dataset.topi]); return; } if (!e.target.closest('.topq,.topr')) { const r = $('#topr'); if (r) r.hidden = true; } });
+  return `<header class="topb"><b class="topt">${esc(t)}</b><button type="button" class="topq" data-bq><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span>Buscar un cliente, un equipo, una IP, un rack…</span><kbd>${mac ? '⌘' : 'Ctrl'} K</kbd></button>${window.UTapps ? UTapps.boton('topapps') : ''}</header>`; }
+// el buscador (buscar.js) y el Panel llevan a cualquier parte con esto
+const irA = (v, sub) => { S.view = v; S.site = null; S.modal = null; if (sub) S[v === 'herr' ? 'htab' : 'atab'] = sub; history.replaceState(null, '', '#' + v); render(); scrollTo(0, 0); }, irDoc = (sid, v) => { S.docIni = v; S.doc = null; openSite(sid, 'doc'); }, hacer = k => { S.modal = k; if (k === 'informe' && S.al === undefined) loadAlertas(); render(); };
 function render() {
   { const bb = $('#betab'); if (bb) bb.innerHTML = S.demo ? 'Demostración de Ondi<span class="long"> · clientes inventados: nada de lo que ves es real y nada se guarda</span>' : 'Versión de prueba de Ondi<span class="long"> con cuentas · lo que cargues acá queda guardado de verdad</span>'; }
   if (S.auth) { $('#root').innerHTML = authView(); return; }
   const ctxSel = `<select id="ctxsel" aria-label="Empresa o cliente">${S.ctxs.map(c => `<option value="${esc(c.key)}" ${c === S.ctx ? 'selected' : ''}>${esc(c.name)}${c.kind === 'acc' ? ' · ' + esc(c.sub) : ''}</option>`).join('')}</select>`;
   const navItems = staff() ? [['panel', 'Panel', IC.panel], ['clientes', 'Clientes', IC.sites], ['docs', 'Documentación', IC.rack], ['herr', 'Herramientas', IC.herr], ['integ', 'Integraciones', IC.integ], ['sim', 'Simulación', IC.sim], ['pedidos', 'Pedidos' + (S.pedN ? ` <em class="nb">${S.pedN}</em>` : ''), IC.ped], ['ajustes', 'Ajustes', IC.cog]] : [['clientes', 'Mi sitio', IC.sites], ['ayuda', 'Ayuda', IC.ped]];
   if (S.super) navItems.push(['super', 'Unity Tech', IC.shield]);
-  if (S.demo) navItems.splice(0, navItems.length, ['panel', 'Panel', IC.panel], ['sim', 'Simulación en 3D', IC.sim]);
+  if (S.demo) navItems.splice(0, navItems.length, ['panel', 'Panel', IC.panel], ['clientes', 'Clientes', IC.sites], ['docs', 'Documentación', IC.rack], ['ajustes', 'Apariencia', IC.cog]);
   const cur = S.view === 'site' ? 'clientes' : S.view;
   const btn = ([k, n, ic]) => `<button data-nav="${k}" ${cur === k ? 'aria-current="page"' : ''}>${ic}<span>${n}</span></button>`, NG = navGrupos(), por = k => navItems.find(x => x[0] === k);
   const grupo = (id, t, ks) => { const its = ks.map(por).filter(Boolean); if (!its.length) return ''; const ab = S.mini || NG[id] !== false; return `<button class="navg" data-navg="${id}" aria-expanded="${ab}"><span>${t}</span><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="navgb" data-navgb="${id}"${ab ? '' : ' hidden'}>${its.map(btn).join('')}</div>`; };
@@ -1240,22 +1229,21 @@ function render() {
     return `<div class="navgb navcli" data-navgb="cli">${F.map(x => `<button data-site="${esc(x.id)}" class="${S.view === 'site' && S.site && S.site.id === x.id ? 'on' : ''}"><i class="dot${vigila(x) ? ' ok' : ''}"></i><span>${esc(x.name)}</span></button>`).join('')}<button data-nav="clientes" class="mas"><span>${F.length ? `Ver los ${n}` : `Fijá con ★ los que más usás`}</span></button></div>`; })() : '';
   const nav = S.demo ? navItems.map(btn).join('') : ['panel', 'clientes'].map(por).filter(Boolean).map(btn).join('') + subCli + [por('docs'), por('herr'), por('integ')].filter(Boolean).map(btn).join('') + grupo('mas', 'Más', ['sim', 'pedidos']) + grupo('adm', 'Administración', ['ajustes', 'super']);
   const who = S.demo ? 'Sin cuenta · nada se guarda' : staff() ? (ROLN[S.ctx.role] || S.ctx.role) + ' en ' + esc(S.ctx.name) : 'Vista del cliente · solo lectura';
-  const keepMaq = S.view === 'site' && S.tab === 'maqueta' && !S.modal && $('#maqframe') && $('#maqframe').dataset.site === S.site.id;
-  if (keepMaq) { $('#sitehead').innerHTML = siteHead(); $('#maqbar').innerHTML = maqBar(); return; }
+  const keepMaq = S.view === 'site' && S.tab === 'maqueta' && $('#maqframe') && $('#maqframe').dataset.site === S.site.id;
+  if (keepMaq) { const m = $('#root > .modal'); if (m) m.remove(); if (S.modal) { $('#root').insertAdjacentHTML('beforeend', modalView()); const t = $('#pedx'); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }   // las ventanas se abren encima, sin volver a cargar la maqueta
+    if ($('#lugar')) ondiLugar.pintar(); else { $('#sitehead').innerHTML = siteHead(); $('#maqbar').innerHTML = maqBar(); } return; }
   if (S.view === 'site' && S.tab === 'doc' && !S.modal && !S.docRe && $('#docbox') && $('#docbox').dataset.docsite === S.site.id) { $('#sitehead').innerHTML = siteHead(); return; }
   S.docRe = false;
-  if (S.view === 'sim' && S.sim && !S.modal && !S.falta && $('#maqframe') && $('#maqframe').dataset.site === 'sim:' + S.sim) return;
   if (S.view === 'herr' && !S.modal && !S.falta && $('#hfr') && $('#hfr').dataset.h === S.htab) return;   // Ondi Wifi o Ondi Cámaras abierta: no se recarga
   $('#root').innerHTML = `<div class="app"><aside class="side"><div class="sidehead">${logo()}<button class="sidetog" data-sidetog aria-expanded="${!S.mini}" aria-label="${S.mini ? 'Agrandar el menú' : 'Achicar el menú'}" title="${S.mini ? 'Agrandar el menú' : 'Achicar el menú'}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${S.mini ? 'M10 7l5 5-5 5' : 'M14 7l-5 5 5 5'}"/></svg></button></div>
       <div class="orgsel"><label for="ctxsel">Trabajando en</label>${ctxSel}</div><nav class="nav"><span class="navpill" aria-hidden="true"></span>${nav}</nav>
       ${S.ctx.soporte ? `<div class="sopo"><b>Modo soporte</b><span>Estás ayudando a ${esc(S.ctx.name)} como Unity Tech.</span><button class="btn sm" data-do="soporteout">Salir del soporte</button></div>` : ''}<div class="side-foot">${temaBtn()}<div class="yo" title="${esc(S.user.email)} · ${who}"><span class="av" aria-hidden="true">${esc(inicial())}</span><span class="yo-t"><b>${esc(nombreYo())}</b><small>${who}</small></span><button class="salir" data-a="logout" aria-label="Salir" title="Salir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 16l-4-4 4-4"/><path d="M6 12h10"/></svg></button></div></div></aside>
-    <div><div class="mtop">${logo()}<div class="mtop-d">${ctxSel.replace('id="ctxsel"', 'id="ctxsel2"')}${window.UTapps && staff() && !S.demo ? UTapps.boton('topapps') : ''}</div></div><div class="mnav">${nav}${temaBtn()}<button data-a="logout">Salir</button></div>
+    <div><div class="mtop">${logo()}<div class="mtop-d">${ctxSel.replace('id="ctxsel"', 'id="ctxsel2"')}<button type="button" class="mbus" data-bq aria-label="Buscar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>${window.UTapps && staff() && !S.demo ? UTapps.boton('topapps') : ''}</div></div><div class="mnav">${nav}${temaBtn()}<button data-a="logout">Salir</button></div>
     <main id="main" class="${S.view === 'site' && S.site && !S.falta ? 'msitio' : ''}">${topBar()}${S.falta ? faltaView() : S.view === 'sim' && staff() ? simView() : S.view === 'super' ? superView() : S.view === 'docs' && staff() ? docsView() : S.view === 'integ' && staff() ? integView() : S.view === 'herr' && staff() ? herrView() : S.view === 'pedidos' ? pedidosView() : S.view === 'ayuda' ? ayudaView() : S.view === 'panel' ? panelView() : S.view === 'ajustes' ? ajustesView() : S.view === 'site' && S.site ? siteView() : sitesView()}</main></div></div>
     ${S.modal ? modalView() : ''}`;
   navPill();
   if (S.view === 'site' && S.tab === 'maqueta' && S.site && !S.falta) mountMaq();
   if (S.view === 'site' && S.tab === 'doc' && S.site && (staff() || S.qr === S.site.id) && !S.falta) mountDoc();
-  if (S.view === 'sim' && S.sim && staff() && !S.falta) mountSim();
   if (S.view === 'herr' && staff() && !S.falta) mountHerr();
   if (S.modal === 'newsite') { const f = $('#ns_name'); if (f) f.focus(); }
 }
@@ -1268,22 +1256,22 @@ const resumen = st => (st.data && st.data.resumen) || null;
 /* alertas: cada caída se registra una vez · Nueva → Notificada (ticket en Olumi) → Atendida → Cerrada */
 const AL_E = { nueva: ['Nueva', 'down'], notificada: ['Notificada', 'warn'], atendida: ['Atendida', 'info'], cerrada: ['Cerrada', 'off'] };
 const alAb = () => ((S.al && S.al.list) || []).filter(x => (x.estado === 'nueva' || x.estado === 'notificada') && (!x.site_id || !S.sites || vigila(S.sites.find(st => st.id === x.site_id) || {})));
-async function loadAlertas() { if (S.demo) { S.sites = demoSitios(); S.al = { list: demoAlertas(), at: new Date() }; if (S.view === 'panel') render(); return; } if (S.alBusy) return; S.alBusy = true; const r = await SB.rpc('ondi_alertas_lista', { o: orgId(), dias: 30 }); S.alBusy = false;
-  S.al = r.error ? (faltaSQL(r.error) ? { falta: true, list: [] } : { err: errTxt(r.error), list: [] }) : { list: r.data || [], at: new Date() }; if (S.view === 'panel') render(); }
-setInterval(() => { if (!S.auth && !S.demo && S.view === 'panel' && !document.hidden && staff()) loadAlertas(); }, 60000);
+async function loadAlertas() { if (S.demo) { S.sites = demoSitios(); S.al = { list: demoAlertas(), at: new Date() }; if (S.view === 'panel') render(); if (window.ondiLugar) ondiLugar.datos(); return; } if (S.alBusy) return; S.alBusy = true; const r = await (staff() ? SB.rpc('ondi_alertas_lista', { o: orgId(), dias: 30 }) : caidasCli(S.sites[0])); S.alBusy = false;
+  S.al = r.error ? (faltaSQL(r.error) ? { falta: true, list: [] } : { err: errTxt(r.error), list: [] }) : { list: r.data || [], at: new Date() }; if (S.view === 'panel') render(); if (window.ondiLugar) ondiLugar.datos(); }
+setInterval(() => { if (!S.auth && !S.demo && (S.view === 'panel' || $('#lugar') && S.site && !S.site.sim) && !document.hidden && staff()) loadAlertas(); }, 60000);
 const durTxt = (a, b) => { const m = Math.max(0, Math.round(((b ? new Date(b) : new Date()) - new Date(a)) / 60000)); return m < 60 ? m + ' min' : m < 1440 ? Math.floor(m / 60) + ' h ' + (m % 60) + ' min' : Math.floor(m / 1440) + ' d ' + Math.floor((m % 1440) / 60) + ' h'; };
 const hhmm = d => new Date(d).toLocaleString('es-UY', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 function alertasCard() { if (!staff()) return '';
   if (S.al === undefined) { S.al = null; setTimeout(loadAlertas, 0); }
-  const head = `<div class="pad" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-bottom:6px"><div><h2 style="margin:0">Alertas</h2><p class="muted" style="margin:2px 0 0;font-size:13px">Cada caída se registra una sola vez. Levantás el ticket en Olumi y la seguís hasta cerrarla.</p></div><span class="acts"><span class="muted" style="font-size:13px">${S.al && S.al.at ? 'Leído ' + ago(S.al.at) : ''}</span><button class="btn sm" data-do="informe" title="Disponibilidad, caídas y tiempo de arreglo de un cliente, para imprimir o mandar en PDF">${IC.doc}Informe del mes</button>${S.demo ? '' : `<button class="btn sm" data-alref="1">${IC.ref}Actualizar</button>`}</span></div>`;
+  const head = `<div class="pad" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-bottom:6px"><div><h2 style="margin:0">Alertas</h2><p class="muted" style="margin:2px 0 0;font-size:13px">Cada caída se registra una sola vez. Levantás el ticket en Olumi y la seguís hasta cerrarla.</p></div><span class="acts"><span class="muted" style="font-size:13px">${S.al && S.al.at ? 'Leído ' + ago(S.al.at) : ''}</span>${S.demo ? '' : `<button class="btn sm" data-alref="1">${IC.ref}Actualizar</button>`}</span></div>`;
   if (!S.al) return `<div class="card" style="margin-bottom:18px">${head}<p class="pad muted">Cargando…</p></div>`;
   if (S.al.falta) return `<div class="card" style="margin-bottom:18px">${head}<div class="pad"><div class="warnbox">Las alertas todavía no están disponibles en esta cuenta. Cuando estén, acá vas a ver cada caída con su estado. Si ya las usabas, escribinos a soporte@unitytech.uy.</div></div></div>`;
   if (S.al.err) return `<div class="card" style="margin-bottom:18px">${head}<div class="pad"><div class="err">${esc(S.al.err)}</div></div></div>`;
-  const L = S.al.list.filter(x => !x.site_id || vigila(S.sites.find(st => st.id === x.site_id) || {})), f = S.alF || (S.alF = { e: 'abiertas', c: '', t: '', d: 7, q: '' });
+  const L = S.al.list.filter(x => !x.site_id || vigila(S.sites.find(st => st.id === x.site_id) || {})), f = S.alF || (S.alF = { e: '', c: '', t: '', d: 7, q: '' }), hij = window.ondiPanel ? ondiPanel.hijas() : new Map();
   const enRango = x => x.estado === 'nueva' || x.estado === 'notificada' || (Date.now() - new Date(x.desde)) < f.d * 86400000;
   const base = L.filter(x => enRango(x) && (!f.c || x.site_id === f.c) && (!f.t || EQ_T(x) === f.t) && (!f.q || [x.equipo, x.cliente, x.modelo, x.ip, x.ticket_numero].join(' ').toLowerCase().includes(f.q.toLowerCase())));
   const porE = e => base.filter(x => e === 'abiertas' ? (x.estado === 'nueva' || x.estado === 'notificada') : e === 'todas' ? true : x.estado === e);
-  const rows = porE(f.e), tabs = [['abiertas', 'Abiertas'], ['nueva', 'Nuevas'], ['notificada', 'Notificadas'], ['atendida', 'Atendidas'], ['cerrada', 'Cerradas'], ['todas', 'Todas']];
+  if (!f.e) f.e = base.some(x => x.estado === 'nueva' || x.estado === 'notificada') ? 'abiertas' : 'todas'; const todas = porE(f.e), rows = todas.filter(x => !hij.has(x.id) || !todas.some(y => y.id === hij.get(x.id))), tabs = [['abiertas', 'Abiertas'], ['nueva', 'Nuevas'], ['notificada', 'Notificadas'], ['atendida', 'Atendidas'], ['cerrada', 'Cerradas'], ['todas', 'Todas']];
   const clis = [...new Map(L.map(x => [x.site_id, x.cliente || x.site_id])).entries()].sort((a, b) => String(a[1]).localeCompare(String(b[1]), 'es'));
   const tipos = Object.keys(EQT).filter(t => base.some(x => EQ_T(x) === t));
   const ed = editor();
@@ -1294,13 +1282,13 @@ function alertasCard() { if (!staff()) return '';
     if (x.estado === 'notificada') return b('atendida', 'Atendida') + b('cerrada', 'Cerrar');
     if (x.estado === 'atendida') return b('cerrada', 'Cerrar');
     return b('nueva', 'Reabrir', 'ghost'); };
-  const list = rows.map(x => `<div class="alrow ${x.estado}"><span class="pill ${AL_E[x.estado][1]}">${AL_E[x.estado][0]}</span>
+  const fila = (x, h) => `<div class="alrow ${x.estado}${h ? ' hija' : ''}"><span class="pill ${AL_E[x.estado][1]}">${AL_E[x.estado][0]}</span>
       <div class="alm"><b>${esc(x.equipo)}</b><small>${esc(x.cliente || '')} · ${esc(EQT[EQ_T(x)] || 'Equipo')}${x.modelo ? ' · ' + esc(x.modelo) : ''}${x.ip ? ' · <span class="mono">' + esc(x.ip) + '</span>' : ''}</small></div>
       <div class="ald"><b>${x.volvio ? 'Caído ' + durTxt(x.desde, x.volvio) : x.estado === 'nueva' || x.estado === 'notificada' ? 'Caído hace ' + durTxt(x.desde) : 'Duró ' + durTxt(x.desde, x.volvio || x.cerrada)}</b><small>desde ${hhmm(x.desde)}${x.volvio ? ' · volvió ' + hhmm(x.volvio) : ''}${x.silenciado ? ' · silenciado' : ''}</small></div>
       <div class="alt">${x.ticket_numero ? `<span class="tag">${esc(x.ticket_numero)}${x.ticket_estado ? ' · ' + esc(x.ticket_estado) : ''}</span>` : x.avisada ? '<small class="muted">avisado</small>' : ''}${x.nota ? `<small class="muted">${esc(x.nota)}</small>` : ''}</div>
-      <div class="ala">${act(x)}${S.demo ? '' : `<button class="btn sm ghost" data-site="${esc(x.site_id)}" data-sitetab="equipos" title="Ver los equipos del cliente">Ver</button>`}</div></div>`).join('');
+      <div class="ala">${act(x)}${S.demo ? '' : `<button class="btn sm ghost" data-site="${esc(x.site_id)}" data-sitetab="equipos" title="Ver los equipos del cliente">Ver</button>`}</div></div>`, list = rows.map(x => { const H = todas.filter(y => hij.get(y.id) === x.id), ab = S.alAb && S.alAb.has(x.id); return fila(x) + (H.length ? `<button type="button" class="al-hij" data-alhij="${x.id}" aria-expanded="${!!ab}"><b>${H.length} más</b> ${H.length === 1 ? 'cayó' : 'cayeron'} por esta misma causa<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>${ab ? H.map(y => fila(y, 1)).join('') : ''}` : ''); }).join('');
   return `<div class="card" style="margin-bottom:18px">${head}
-    <div class="pad" style="padding-top:4px;display:grid;gap:10px"><div class="eqtabs" role="tablist" aria-label="Estado de las alertas">${tabs.map(([k, n]) => `<button role="tab" aria-selected="${f.e === k}" data-alf="e" data-v="${k}">${n} <span>${porE(k).length}</span></button>`).join('')}</div>
+    <div class="pad" style="padding-top:4px;display:grid;gap:10px"><div class="eqtabs" role="tablist" aria-label="Estado de las alertas">${tabs.map(([k, n]) => `<button role="tab" aria-selected="${f.e === k}" data-alf="e" data-v="${k}">${n} <span>${porE(k).filter(x => !hij.has(x.id)).length}</span></button>`).join('')}</div>
       <div class="eqfil"><select data-alf="c" aria-label="Cliente"><option value="">Todos los clientes</option>${clis.map(([id, n]) => `<option value="${esc(id)}" ${f.c === id ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>
         <span class="seg">${[['', 'Todo'], ...tipos.map(t => [t, EQT[t]])].map(([v, n]) => `<button aria-pressed="${f.t === v}" data-alf="t" data-v="${v}">${n}</button>`).join('')}</span>
         <select data-alf="d" aria-label="Período">${[[1, 'Hoy'], [7, 'Últimos 7 días'], [30, 'Últimos 30 días']].map(([v, n]) => `<option value="${v}" ${f.d === v ? 'selected' : ''}>${n}</option>`).join('')}</select>
@@ -1310,31 +1298,14 @@ const EQ_T = x => x.tipo && EQT[x.tipo] ? x.tipo : 'otro';
 // elegir los clientes con monitoreo contratado, desde el Panel (la primera vez, o con «Elegir clientes»)
 function vigElegir() { return `<div class="card pad vigsel"><h2>¿A qué clientes les monitoreás la red?</h2><p class="muted">Solo esos aparecen en el Panel, con sus equipos y sus alertas. Los demás siguen en Clientes.</p>
   <div class="vigl">${ordenSitios(S.sites).map(st => `<span class="vig" role="button" tabindex="0" data-vig="${esc(st.id)}" aria-pressed="${vigila(st)}">${esc(st.name)}</span>`).join('')}</div>${S.sites.some(vigila) ? `<button class="btn pri sm" data-do="vigok">Listo</button>` : ''}</div>`; }
-function panelView() { const MS = S.sites.filter(vigila), tot = MS.length, linked = S.demo ? MS.filter(st => resumen(st)).length : MS.filter(st => linksOf(st).length).length;
-  const eqs = MS.reduce((a, st) => { const r = resumen(st); return r ? { t: a.t + (r.total || 0), c: a.c + (r.caidos || 0), n: a.n + 1 } : a; }, { t: 0, c: 0, n: 0 });
-  const marcas = CLOUD.filter(k => claveDe('', k)).map(k => BR[k].n);
-  const hora = new Date().getHours(), saludo = hora < 12 ? 'Buen día' : hora < 20 ? 'Buenas tardes' : 'Buenas noches';
-  const cf = S.cliF || '', visibles = MS.filter(st => { const r = resumen(st); return !cf || (cf === 'caidos' ? r && r.caidos : cf === 'orden' ? r && !r.caidos : !r); });
-  const rows = visibles.map(st => { const r = resumen(st), l = linksOf(st), man = (st.data && st.data.manuales) || 0;
-    const dot = r ? (r.caidos ? 'down' : 'ok') : 'off';
-    return `<button class="clrow" data-site="${esc(st.id)}"><span class="n"><b>${esc(st.name)}</b><span>${esc((st.data && st.data.direccion) || BASES[(st.data && st.data.base) || 'vacia'][0])}</span></span>
-      <span class="v">${r ? nfmt(r.total) + ' equipos' : '—'}</span><span class="v" style="color:${r && r.caidos ? 'var(--crit)' : 'inherit'}">${r ? nfmt(r.caidos) + ' caídos' : '—'}</span>
-      <span class="v">${S.demo ? 'Simulación' : l.length ? l.map(k => BR[k].n.split(' ').pop()).join(' · ') : man ? man + ' a mano' : 'Sin enlazar'}</span><span class="pill ${r && r.aviso ? 'warn' : dot}" ${r && r.aviso ? `title="${esc(r.aviso)}"` : ''}>${r && r.aviso ? 'Revisar enlace' : r ? (r.caidos ? 'Con caídos' : 'En orden') : 'Sin datos'}</span></button>`; }).join('');
-  if (S.demo && !S.sites.length) return `<div class="wrap"><div class="head"><div><h1>Panel</h1><p>Armando los clientes inventados…</p></div></div><div class="card pad muted">Cargando…</div></div>`;
-  return `<div class="wrap"><div class="head"><div><h1>${saludo}${!S.demo && S.user.user_metadata && S.user.user_metadata.name ? ', ' + esc(S.user.user_metadata.name.split(' ')[0]) : ''}</h1>
-      <p>${S.demo ? `Así ve Ondi una instaladora con ${tot} clientes. Son inventados: los equipos, las caídas y los tickets también. Probá una caída y mirá cómo te avisa.` : !S.sites.length ? 'Empezá dando de alta tu primer cliente.' : tot ? `${tot} ${tot === 1 ? 'cliente' : 'clientes'} con monitoreo contratado, ${linked} en vivo. ${S.sites.length - tot ? `${S.sites.length - tot} más sin monitoreo, en Clientes.` : ''}` : `Elegí a qué clientes les monitoreás la red: solo esos aparecen acá.`}</p></div>
-      <div class="acts">${S.demo ? `<button class="btn pri" data-sim="parque">${IC.sim}Probá una caída</button>` : `${mantenerBtn()}${admin() ? `<button class="btn pri" data-do="newsite">${IC.plus}Nuevo cliente</button>` : ''}`}</div></div>
-    ${falta11()}
-    ${S.sites.length && (!tot || S.vigSel) && editor() && !S.demo ? vigElegir() : ''}
-    <div class="kpis"><div><b>${tot}</b><span>con monitoreo contratado</span></div><div><b>${linked}</b><span>en vivo</span></div>
-      <div><b>${eqs.n ? nfmt(eqs.t) : '—'}</b><span>equipos${eqs.n ? ` · <b style="font-size:inherit;color:${eqs.c ? 'var(--crit)' : 'inherit'}">${nfmt(eqs.c)} caídos</b>` : ''}</span></div>
-      <div><b style="color:${alAb().filter(x => x.estado === 'nueva').length ? 'var(--crit)' : 'inherit'}">${S.al && S.al.list ? alAb().length : '—'}</b><span>alertas abiertas${S.al && S.al.list ? ' · ' + alAb().filter(x => x.estado === 'nueva').length + ' sin ticket' : ''}</span></div></div>
-    ${alertasCard()}
-    <div class="grid2"><div class="card"><div class="pad" style="padding-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0">Clientes con monitoreo</h2>${editor() && tot && !S.vigSel && !S.demo ? '<button class="btn sm" data-do="vigsel">Elegir clientes</button>' : ''}${tot ? `<span class="seg">${[['', 'Todos'], ['caidos', 'Con caídos'], ['orden', 'En orden'], ['sin', 'Sin datos']].map(([v, n]) => `<button aria-pressed="${cf === v}" data-clif="${v}">${n}</button>`).join('')}</span>` : ''}</div>${tot && !rows ? '<p class="pad muted" style="margin:0">Ningún cliente con ese filtro.</p>' : ''}${rows || `<div class="empty"><b>Todavía no hay clientes</b><span>${admin() ? 'Creá el primero: podés arrancar con la maqueta en blanco o desde un plano.' : 'Un administrador tiene que crearlos.'}</span>${admin() ? `<button class="btn pri" data-do="newsite">${IC.plus}Nuevo cliente</button>` : ''}</div>`}</div>
-      ${S.demo ? `<div style="display:grid;gap:18px;align-content:start"><div class="card pad"><h2>Una alerta, no veinte</h2><p class="muted" style="margin:0 0 10px">Si se cae un switch, no te llegan veinte avisos sueltos: Ondi sigue los cables documentados y te dice cuál es la causa y qué quedó sin acceso.</p><button class="btn" data-sim="parque">Simular una caída en 3D</button></div>
-        <div class="card pad"><h2>Informe del mes</h2><p class="muted" style="margin:0 0 10px">Disponibilidad, caídas y tiempo de arreglo de cada cliente, en una hoja para mandarle en PDF.</p><button class="btn" data-do="informe">${IC.doc}Ver el informe</button></div></div></div></div>` : ''}${S.demo ? '' : `
-      <div style="display:grid;gap:18px;align-content:start"><div class="card pad"><h2>Marcas conectadas</h2>${marcas.length ? `<p class="muted" style="margin:0 0 10px">${marcas.map(esc).join(' · ')}</p>` : '<p class="muted" style="margin:0 0 10px">Todavía ninguna. UniFi y Meraki se conectan con una clave; las demás marcas, con el agente.</p>'}<button class="btn" data-goaj="integraciones">Ver integraciones</button></div>
-        <div class="card pad"><h2>Avisos</h2><p class="muted" style="margin:0 0 10px">Elegí quién se entera cuando algo se cae.</p><button class="btn" data-goaj="avisos">Configurar avisos</button></div></div></div></div>`}`; }
+// el Panel lo dibuja panel.js: primero el lugar que te necesita y después los demás, con la imagen de cada uno. Acá va lo que lo rodea
+function panelView() { const MS = S.sites.filter(vigila), tot = MS.length, h = new Date().getHours(), yo = !S.demo && S.user.user_metadata && S.user.user_metadata.name ? ', ' + esc(S.user.user_metadata.name.split(' ')[0]) : '', saludo = (h < 12 ? 'Buen día' : h < 20 ? 'Buenas tardes' : 'Buenas noches') + yo, marcas = CLOUD.filter(k => claveDe('', k)).map(k => BR[k].n);
+  const acts = `<button class="btn" data-do="informe" title="Disponibilidad, caídas y tiempo de arreglo de un cliente, para imprimir o mandar en PDF">${IC.doc}Informe del mes</button>${S.demo ? '' : `${mantenerBtn()}${admin() ? `<button class="btn pri" data-do="newsite">${IC.plus}Nuevo cliente</button>` : ''}`}`, antes = `${falta11()}${S.sites.length && (!tot || S.vigSel) && editor() && !S.demo ? vigElegir() : ''}`;
+  if (S.demo && !S.sites.some(resumen)) return '<div class="wrap pn"><div class="pn-foco lee"></div></div>';
+  if (!S.sites.length) return `<div class="wrap pn"><div class="head"><div><h1>${saludo}</h1><p>Empezá dando de alta tu primer cliente.</p></div><div class="acts">${mantenerBtn()}</div></div>${antes}<div class="card empty"><b>Todavía no hay clientes</b><span>${admin() ? 'Creá el primero: podés arrancar con la maqueta en blanco o desde un plano.' : 'Un administrador tiene que crearlos.'}</span>${admin() ? `<button class="btn pri" data-do="newsite">${IC.plus}Nuevo cliente</button>` : ''}</div></div>`;
+  if (S.al === undefined) { S.al = null; setTimeout(loadAlertas, 0); }
+  const despues = `${alertasCard()}${S.demo ? '' : `<div class="pn-ot"><span>Marcas conectadas: <b>${marcas.length ? marcas.map(esc).join(', ') : 'ninguna todavía'}</b></span><button class="btn sm" data-goaj="integraciones">Ver integraciones</button><span>Quién se entera cuando algo se cae</span><button class="btn sm" data-goaj="avisos">Configurar avisos</button></div>`}`;
+  return window.ondiPanel ? ondiPanel.vista({ saludo, acts, antes, despues: tot ? despues : '', elegir: editor() && tot && !S.vigSel && !S.demo ? '<button class="btn sm" data-do="vigsel">Elegir clientes</button>' : '' }) : '<div class="wrap pn"><div class="pn-foco lee"></div></div>'; }
 
 // «Mantener abierto»: para una pantalla de monitoreo, la sesión no se cierra por falta de uso mientras se mire el Panel o una maqueta
 const mantenerBtn = () => window.UTseg && SEG().inactividad !== 0 ? `<button class="btn" data-do="mantener" aria-pressed="${ls.get('ondi.mantener') === '1'}" title="Mientras esta pantalla muestre el Panel o la maqueta de un cliente, la sesión no se cierra por falta de uso">${IC.radar}${ls.get('ondi.mantener') === '1' ? 'Abierto en el monitoreo' : 'Mantener abierto'}</button>` : '';
@@ -1342,14 +1313,15 @@ const mantenerBtn = () => window.UTseg && SEG().inactividad !== 0 ? `<button cla
 const vigChip = st => editor() ? `<span class="vig" role="button" tabindex="0" data-vig="${esc(st.id)}" aria-pressed="${vigila(st)}" title="${vigila(st) ? 'Tiene monitoreo contratado: aparece en el Panel. Tocá para sacarlo' : 'No tiene monitoreo contratado: no aparece en el Panel. Tocá para marcarlo'}">${vigila(st) ? 'Monitoreo contratado' : 'Sin monitoreo'}</span>` : (vigila(st) ? '<span class="pill ok">Monitoreo contratado</span>' : '');
 function sitesView() {
   if (!staff()) return `<div class="wrap"><div class="empty card"><b>Todavía no hay datos de tu sitio</b><span>Avisale a la instaladora.</span></div></div>`;
-  const list = ordenSitios(S.sites).map(st => { const l = linksOf(st), b = (st.data && st.data.base) || 'vacia';
-    return `<button class="cl" data-site="${esc(st.id)}" data-ord="${esc(st.id)}" aria-roledescription="tarjeta que se puede mover" aria-describedby="ordnota"><i class="agarre" aria-hidden="true"></i><span class="clh"><i class="dot${vigila(st) ? ' ok' : ''}" aria-hidden="true"></i><b>${esc(st.name)}</b>${fijBtn(st)}<i class="ir" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></span><span class="muted" style="font-size:13.5px">${esc((st.data && st.data.direccion) || 'Sin dirección')}</span>
-      <span class="row">${vigChip(st)}${l.length ? l.map(k => `<span class="pill ok">${BR[k].n.split(' ').pop()}</span>`).join('') : '<span class="pill off">Sin enlazar</span>'}<span class="tag">${BASES[b] ? BASES[b][0] : 'Maqueta'}</span></span></button>`; }).join('');
-  return `<div class="wrap"><div class="head"><div><h1>Clientes</h1><p>Cada cliente tiene su maqueta, sus equipos y el acceso para su gente de IT.</p></div>
-    <div class="acts">${admin() ? `<button class="btn pri" data-do="newsite">${IC.plus}Nuevo cliente</button>` : ''}</div></div>${falta11()}
-    ${S.sites.length > 1 ? `<p class="ordnota" id="ordnota">Acomodá las tarjetas a tu gusto: arrastralas${matchMedia('(hover: none)').matches ? ' manteniéndolas apretadas' : ''}, o con el teclado Alt y las flechas. El orden es solo tuyo.</p>` : ''}${S.sites.length ? `<div class="clist">${list}</div>` : `<div class="card empty"><b>Todavía no hay clientes</b><span>${admin() ? 'Creá el primero con "Nuevo cliente".' : 'Un administrador de la empresa tiene que crearlos.'}</span></div>`}</div>`; }
+  const list = ordenSitios(S.sites).map(st => { const l = linksOf(st), x = window.ondiPanel && window.ondiFotos ? ondiPanel.ficha(st) : null, e = x ? x.e : 'off', t = !x ? '' : e === 'down' ? x.mal + (x.mal === 1 ? ' equipo sin red' : ' equipos sin red') : e === 'warn' ? 'Revisar el enlace' : e === 'ok' ? 'En orden · ' + nfmt(x.n) + (x.n === 1 ? ' equipo' : ' equipos') : 'Sin datos en vivo';
+    return `<button class="cl clf ${e}" data-site="${esc(st.id)}" data-ord="${esc(st.id)}" aria-roledescription="tarjeta que se puede mover" aria-describedby="ordnota"><i class="agarre" aria-hidden="true"></i><span class="cl-i" data-cara="${esc(st.id)}">${x ? ondiFotos.html(st, ondiPanel.luz(x, e === 'down' ? ondiPanel.mira(x) : null)) : ''}</span><span class="clh"><b>${esc(st.name)}</b>${fijBtn(st)}</span><span class="cl-e"><i class="lg-boca ${e}" aria-hidden="true"></i>${t}</span><span class="cl-d">${esc((st.data && st.data.direccion) || 'Sin dirección')}</span>
+      ${S.demo ? '' : `<span class="row">${vigChip(st)}${l.length ? l.map(k => `<span class="pill ok">${BR[k].n.split(' ').pop()}</span>`).join('') : '<span class="pill off">Sin enlazar</span>'}</span>`}</button>`; }).join('');
+  return `<div class="wrap"><div class="head"><div><h1>Clientes</h1><p>${S.sites.length === 1 ? 'Un lugar' : nfmt(S.sites.length) + ' lugares'}. Tocá uno para entrar.</p></div>
+    <div class="acts">${admin() && !S.demo ? `<button class="btn pri" data-do="newsite">${IC.plus}Nuevo cliente</button>` : ''}</div></div>${falta11()}
+    ${S.sites.length > 1 && !S.demo ? `<p class="ordnota" id="ordnota">Acomodá las tarjetas a tu gusto: arrastralas${matchMedia('(hover: none)').matches ? ' manteniéndolas apretadas' : ''}, o con el teclado Alt y las flechas. El orden es solo tuyo.</p>` : ''}${S.sites.length ? `<div class="clist pn">${list}</div>` : `<div class="card empty"><b>Todavía no hay clientes</b><span>${admin() ? 'Creá el primero con "Nuevo cliente".' : 'Un administrador de la empresa tiene que crearlos.'}</span></div>`}</div>`; }
 function modalView() {
   if (S.modal === 'informe') return infModal();
+  if (S.modal === 'pedir') return `<div class="modal" data-closemodal><div role="dialog" aria-modal="true" aria-labelledby="mt"><h2 id="mt">${staff() ? 'Abrir un ticket' : 'Pedir ayuda'}</h2><p class="muted">${staff() ? 'Queda en Pedidos, con el equipo anotado.' : 'Le llega a ' + esc(S.ctx.sub || 'la instaladora') + '. Seguís cómo va en Ayuda.'}</p><form class="form" data-do-f="pedcli"><input type="hidden" name="t" value="problema"><label class="fld">Qué pasa<textarea name="x" id="pedx" rows="4" required maxlength="4000">${esc(S.pedDe ? S.pedDe + ': ' : '')}</textarea></label><div class="acts"><button class="btn pri" type="submit">${staff() ? 'Abrir el ticket' : 'Mandar el pedido'}</button><button class="btn" type="button" data-do="closemodal">Cancelar</button></div></form></div></div>`;
   if (S.modal === 'newsite') return `<div class="modal" data-closemodal><div role="dialog" aria-modal="true" aria-labelledby="mt"><h2 id="mt">Nuevo cliente</h2>
     <form class="form" data-do-f="newsite"><div class="form2"><label class="fld full">Nombre del cliente<input id="ns_name" required maxlength="120" placeholder="Empresa o parque"></label>
       <label class="fld">Razón social <small>(opcional)</small><input id="ns_rs" maxlength="120"></label><label class="fld">Dirección <small>(opcional)</small><input id="ns_dir" maxlength="200"></label></div>
@@ -1357,29 +1329,31 @@ function modalView() {
       <div class="acts"><button class="btn pri" type="submit">Crear el cliente</button><button class="btn" type="button" data-do="closemodal">Cancelar</button></div></form></div></div>`;
   return ''; }
 
-function simView() { const s = SIMS.find(x => x.id === S.sim);
-  if (s) return `<div class="wrap wide simw"><button class="crumb" data-sim="">${IC.back}Simulación</button><div class="head"><div><h1>${esc(s.n)}</h1><p>${esc(s.d)}. <b>Cliente inventado</b>: nada de lo que ves es real y lo que cambies no se guarda.</p></div>
-    </div><div id="simc">${simcHTML()}</div><div class="maq" id="maqbox"></div></div>`;
-  return `<div class="wrap"><div class="head"><div><h1>Simulación</h1><p>Clientes inventados para mostrar Ondi o practicar. No son clientes tuyos, no usan equipos reales y lo que cambies no se guarda.</p></div></div>
+function simView() { return `<div class="wrap"><div class="head"><div><h1>Simulación</h1><p>Clientes inventados para mostrar Ondi o practicar. No son clientes tuyos, no usan equipos reales y lo que cambies no se guarda.</p></div></div>
     <div class="clist">${SIMS.map(x => `<button class="cl" data-sim="${x.id}"><b>${esc(x.n)}</b><span class="muted" style="font-size:13.5px">${esc(x.d)}</span><span class="row"><span class="pill off">Simulación</span><span class="tag">${esc(x.r)}</span></span></button>`).join('')}</div></div>`; }
-async function mountSim() { const s = SIMS.find(x => x.id === S.sim), box = $('#maqbox'); if (!s || !box) return; box.innerHTML = CARGA();
-  const g = await simEscena(s.id); if (S.sim !== s.id || $('#maqbox') !== box) return;   // la pantalla se volvió a armar mientras tanto: sigue la pasada nueva, esta se deja if (!g || !g.escena) { box.innerHTML = '<div class="empty">No se pudo abrir la simulación. Probá de nuevo.</div>'; return; }
-  // la documentación de la simulación (racks con sus equipos y conexiones) viene en la misma escena; se mira y se puede tocar, pero no se guarda
-  const st = { id: 'sim:' + s.id, sim: true, org_id: null, name: s.n, data: { base: 'motor' } }; S.docPrev[st.id] = docCl(g); S.docT[st.id] = Date.now() + 1e12; S.doc = null;
-  // en vivo de mentira: cada equipo de la maqueta responde (verde) salvo lo que tumba el simulacro de caída
-  for (const p of g.escena.piezas) if (SIM_EQ.includes(p.t)) p.uid = 'sim:' + p.id;
-  window.__ondiMaqueta = { juego: on => maqJuego(on), prefs: maqPrefs(), state: g, role: 'inst', park: s.n, installer: S.ctx.name, guarda: false, save() {}, abrirDoc: g.cabs ? p => docFlot(st, p) : null, conexion: g.cabs ? p => maqConexion(g, p) : null, editarConexion: g.cabs ? p => maqEditarConexion(st, g, p) : null,
+// los clientes de la simulación, como si fueran de verdad: la misma pantalla, sus equipos y su documentación. Se miran y se tocan, pero nada se guarda
+const SIMST = {}, simSitio = id => { const s = SIMS.find(x => x.id === id); return s && (SIMST[id] = SIMST[id] || { id: 'sim:' + id, sim: true, org_id: null, name: s.n, data: { base: 'motor', direccion: s.d } }); };
+async function simAbrir(id, tab) { const st = simSitio(id); if (!st) return; Object.assign(S, { site: st, sim: id, view: 'site', tab: tab || 'maqueta', modal: null }); render(); scrollTo(0, 0);
+  if (!(S.simG || {})[id]) { await simEscena(id); if (S.site === st && S.tab !== 'maqueta') render(); } }
+function simPreparar(id, g) { S.demoAl = null; const k = 'sim:' + id; S.docPrev[k] = docCl(g); S.docT[k] = Date.now() + 1e12; for (const p of g.escena.piezas) if (SIM_EQ.includes(p.t)) p.uid = 'sim:' + p.id;   // en vivo de mentira: cada equipo responde (verde) salvo lo que tumba el simulacro de caída
+  S.man[k] = []; S.eq[k] = { list: simEquipos(id, g), errs: [], wifi: null, at: new Date().toISOString() }; }
+const simEquipos = (id, g) => g.escena.piezas.filter(p => p.uid && p.t !== 'rack' && p.t !== 'gabinete').map(p => ({ id: p.id, mac: '', marca: 'demo', nombre: p.nombre || p.id, modelo: p.modelo || '', tipo: p.t === 'wifi' ? 'ap' : p.t, ip: simIP(g, p), mac: simMac(g, p), estado: simEst(id, p.id), origen: 'Simulación', version: '' }));
+async function mountSim() { const st = S.site, s = st && SIMS.find(x => 'sim:' + x.id === st.id), box = $('#maqbox'); if (!s || !box) return; box.innerHTML = CARGA();
+  const g = await simEscena(s.id); if (S.site !== st || $('#maqbox') !== box) return;   // la pantalla se volvió a armar mientras tanto: sigue la pasada nueva, esta se deja
+  if (!g || !g.escena) { box.innerHTML = '<div class="empty">No se pudo abrir la simulación. Probá de nuevo.</div>'; return; }
+  S.doc = null; try { if (g.cabs) await docRed(); } catch (e) {} if ($('#maqbox') !== box) return;   // la causa de una caída sale de la documentación (red.js)
+  window.__ondiMaqueta = { ...maqLugar(), juego: on => maqJuego(on), prefs: maqPrefs(), state: g, role: 'inst', park: s.n, installer: S.ctx.name, guarda: false, save() {}, abrirDoc: g.cabs ? p => docFlot(st, p) : null, conexion: g.cabs ? p => maqConexion(g, p) : null, editarConexion: g.cabs ? p => maqEditarConexion(st, g, p) : null,
     equipos: async () => ({ at: new Date(), errs: [], list: g.escena.piezas.filter(p => p.uid).map(p => ({ uid: p.uid, marca: 'demo', nombre: p.nombre || p.id, modelo: p.modelo || '', ip: simIP(g, p), estado: simEst(s.id, p.id) })) }) };
-  box.innerHTML = CARGA() + `<iframe id="maqframe" data-site="sim:${s.id}" src="${MOTOR}" aria-label="Maqueta 3D de ${esc(s.n)} (simulación)" allow="fullscreen"></iframe><button class="maqsalir" data-do="maqfull" title="Salir de pantalla completa" aria-label="Salir de pantalla completa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>`; maqListo($('#maqframe'));
-  if (g.cabs) { try { await docRed(); } catch (e) {} } simPintar(); }
+  box.innerHTML = CARGA() + `<iframe id="maqframe" data-site="sim:${s.id}" src="${MOTOR}" aria-label="Maqueta 3D de ${esc(s.n)} (simulación)" allow="fullscreen"></iframe><button class="maqsalir" data-do="maqfull" title="Salir de pantalla completa" aria-label="Salir de pantalla completa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>`; maqListo($('#maqframe')); simPintar(); }
 
 /* ---------- demostración viva: clientes inventados con sus equipos en línea, 30 días de caídas inventadas y el simulacro de una caída ----------
    Nada sale a la red ni se guarda. El simulacro usa la documentación de la escena: tumba un switch y marca «sin acceso» todo lo que cuelga de él (OndiRed.impacto). */
 const SIM_EQ = ['camara', 'ap', 'wifi', 'switch', 'rack', 'gabinete', 'nvr', 'router', 'proveedor', 'sensor', 'ups'];
-// el parque de la beta tiene su copia con las fibras documentadas hilo a hilo (del rack principal a cada galpón): así el simulacro sigue la red entera
-const ESC_SIM = id => (id === 'parque' ? 'escenas/' : ESCENAS) + 'sim-' + id + '.json?v=1';
-async function simEscena(id) { S.simG = S.simG || {}; if (S.simG[id]) return S.simG[id]; try { const g = await (await fetch(ESC_SIM(id))).json(); if (g && g.escena) S.simG[id] = g; return S.simG[id] || null; } catch (e) { return null; } }
+// los tres ejemplos van con sus racks y fibras documentados (los arma servidor/ondi_escenas.py): así el simulacro sigue la red entera
+const ESC_SIM = id => 'escenas/sim-' + id + '.json?v=2';
+async function simEscena(id) { S.simG = S.simG || {}; if (S.simG[id]) return S.simG[id]; try { const g = await (await fetch(ESC_SIM(id))).json(); if (g && g.escena) { S.simG[id] = g; simPreparar(id, g); } return S.simG[id] || null; } catch (e) { return null; } }
 const simIP = (g, p) => { const i = g.escena.piezas.indexOf(p); return '10.20.' + (1 + Math.floor(i / 200)) + '.' + (10 + i % 200); };
+const simMac = (g, p) => { const i = g.escena.piezas.indexOf(p) + 1; return ['02', '0d', '1b', ...[i * 7, i * 31, i * 53].map(x => (x % 256).toString(16).padStart(2, '0'))].join(':'); };
 const simEst = (sim, id) => { const C = S.simC; return C && C.sim === sim ? (C.cid === id ? 'offline' : C.afect.has(id) ? 'alerting' : 'online') : 'online'; };
 const simNomIt = it => it.name || ((window.OndiRed && OndiRed.CAT[it.type]) || {}).n || it.type;
 function simH(g) { const P = g.escena.piezas; return { cabs: g.cabs || {}, fibs: g.fibs || [], campo: () => g.campo || [], devs: () => P.filter(p => SIM_EQ.includes(p.t) && p.t !== 'rack' && p.t !== 'gabinete').map(p => ({ id: p.id, nombre: p.nombre || '', t: p.t === 'camara' ? 'cam' : p.t, estado: 'ok' })), reales: () => [], vivo: () => null, sites: () => [] }; }
@@ -1398,7 +1372,7 @@ function demoRehacer() { S.demoAl = null; if (!S.demo) return; S.sites = demoSit
 // la cámara va a la causa desde arriba, con el galpón entero a la vista (lo de alrededor en ámbar)
 function simMirar(M, pz) { M.elegir(pz); try { M.motor.ir({ tx: pz.x || 0, tz: pz.z || 0, d: 150 }); } catch (e) { M.elegir(pz, true); } }
 // la maqueta y la documentación abierta se enteran al momento (sin esperar el minuto de lectura)
-function simVivo(enfocar) { simPintar(); try { const M = $('#maqframe').contentWindow.__maqueta; M.leerEquipos(true); if (enfocar && S.simC) { const pz = M.E.piezas.find(q => q.id === S.simC.cid); if (pz) simMirar(M, pz); } } catch (e) {}
+function simVivo(enfocar) { simPintar(); if (S.sim && (S.simG || {})[S.sim]) S.eq['sim:' + S.sim].list = simEquipos(S.sim, S.simG[S.sim]); if (window.ondiLugar) ondiLugar.datos(); try { const M = $('#maqframe').contentWindow.__maqueta; M.leerEquipos(true); if (enfocar && S.simC && !$('#lugar')) { const pz = M.E.piezas.find(q => q.id === S.simC.cid); if (pz) simMirar(M, pz); } } catch (e) {}
   const red = $('#maqbox .docflot #docred'); if (red && S.doc && window.OndiRed) OndiRed.pintar(red, red.__red ? red.__red.H : docH(), S.doc.V); }
 function simPintar() { const b = $('#simc'); if (b) b.innerHTML = simcHTML(); }
 function simcHTML() { const s = SIMS.find(x => x.id === S.sim), g = s && (S.simG || {})[s.id]; if (!s || !g || !g.cabs) return ''; if (!window.OndiRed) return '<div class="simc"><span class="muted">Preparando el simulacro de caída…</span></div>';
@@ -1413,37 +1387,38 @@ function simcHTML() { const s = SIMS.find(x => x.id === S.sim), g = s && (S.simG
     <div class="simc-l" aria-label="Sin acceso por esta causa">${ids.slice(0, 18).map(x => `<span>${esc(x)}</span>`).join('')}${ids.length > 18 ? `<span>y ${ids.length - 18} más</span>` : ''}</div></div>`; }
 
 // el panel de la demostración: los clientes inventados como si fueran tuyos, con 30 días de caídas inventadas (siempre las mismas)
-function demoSitios() { return SIMS.map(s => { const g = (S.simG || {})[s.id], P = g ? g.escena.piezas.filter(p => SIM_EQ.includes(p.t) && p.t !== 'rack' && p.t !== 'gabinete') : [], sw = g && g.cabs ? Object.values(g.cabs).reduce((a, c) => a + (c.items || []).filter(it => /^(sw|swc|gw|fw|ros)/.test(it.type)).length, 0) : 0;
+function demoSitios() { return SIMS.map(s => { const g = (S.simG || {})[s.id], P = g ? g.escena.piezas.filter(p => SIM_EQ.includes(p.t) && p.t !== 'rack' && p.t !== 'gabinete') : [], sw = g && g.cabs ? Object.values(g.cabs).reduce((a, c) => a + (c.items || []).filter(it => /^(sw|swc|gw|fw)/.test(it.type)).length, 0) : 0;
   const C = S.simC && S.simC.sim === s.id ? S.simC : null; return { id: 'sim:' + s.id, name: s.n, sim: true, data: { monitoreo: true, direccion: s.d, resumen: g ? { total: P.length + sw, caidos: C ? 1 + C.afect.size : 0 } : null } }; }); }
+// 30 días de caídas inventadas, siempre las mismas: sueltas (una cámara, un punto de Wi-Fi) y un par de racks que se llevaron su galpón
+const SIM_RK = { parque: [[2.36, 47, 'RK-N6'], [9.71, 19, 'RK-N1'], [20.4, 128, 'RK-N3']], frigorifico: [[5.28, 64, 'RK-N1'], [16.9, 22, 'RK-N3']], barraca: [[12.6, 35, 'RK-N2']] };
 function demoAlertas() { if (S.demoAl) return S.demoAl; const L = [], T = { camara: 'cam', ap: 'ap', switch: 'sw', router: 'gw', sensor: 'sen' }; let id = 1, sd = 20261211; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647, hoy = new Date(); hoy.setSeconds(0, 0);
-  for (const s of SIMS) { const g = (S.simG || {})[s.id]; if (!g) continue; const E = g.escena.piezas.filter(p => ['camara', 'ap', 'nvr', 'router', 'sensor', 'switch'].includes(p.t)); if (!E.length) continue;
-    for (let i = 0, n = 3 + Math.floor(rnd() * 5); i < n; i++) { const p = E[Math.floor(rnd() * E.length)], desde = new Date(+hoy - (0.4 + rnd() * 29) * 864e5), dur = Math.round([7, 12, 26, 41, 95, 190][Math.floor(rnd() * 6)] * (0.7 + rnd() * 0.6)) * 60000, volvio = new Date(+desde + dur), tk = rnd() < 0.55;
-      L.push({ id: id++, site_id: 'sim:' + s.id, cliente: s.n, equipo: p.nombre || p.id, tipo: T[p.t] || 'otro', modelo: p.modelo || '', ip: simIP(g, p), estado: 'cerrada', desde: desde.toISOString(), volvio: volvio.toISOString(), cerrada: volvio.toISOString(), ticket_numero: tk ? 'T-0' + (140 + id) : null, ticket_estado: tk ? 'Resuelto' : null, avisada: true }); } }
-  const C = S.simC; if (C) L.push({ id: 9999, site_id: 'sim:' + C.sim, cliente: (SIMS.find(x => x.id === C.sim) || {}).n, equipo: C.nombre, tipo: 'sw', modelo: '', ip: '', estado: 'nueva', desde: C.desde.toISOString(), nota: 'Causa · ' + C.I.total + ' sin acceso por esta caída' });
+  const suma = (s, dias, min, x) => { const desde = new Date(+hoy - dias * 864e5), volvio = new Date(+desde + min * 6e4), tk = x.cid || rnd() < 0.45; L.push({ id: id++, site_id: 'sim:' + s.id, cliente: s.n, modelo: '', ip: '', ...x, estado: 'cerrada', desde: desde.toISOString(), volvio: volvio.toISOString(), cerrada: volvio.toISOString(), ticket_numero: tk ? 'T-0' + (140 + id) : null, ticket_estado: tk ? 'Resuelto' : null, avisada: desde.toISOString() }); };
+  for (const s of SIMS) { const g = (S.simG || {})[s.id]; if (!g) continue; const E = g.escena.piezas.filter(p => T[p.t]); if (!E.length) continue;
+    for (const [d, m, cid] of SIM_RK[s.id] || []) { const it = ((g.cabs || {})[cid] || {}).items.find(i => /^sw/.test(i.type)); if (it) suma(s, d, m, { cid, iid: it.iid, equipo: it.name || cid, tipo: 'sw', modelo: it.modelo || '', ip: it.ip || '' }); }
+    for (let i = 0, n = 3 + Math.floor(rnd() * 4); i < n; i++) { const p = E[Math.floor(rnd() * E.length)]; suma(s, 0.4 + rnd() * 28, Math.round([7, 12, 26, 41, 95, 190][Math.floor(rnd() * 6)] * (0.7 + rnd() * 0.6)), { uid: 'sim:' + p.id, equipo: p.nombre || p.id, tipo: T[p.t] || 'otro', modelo: p.modelo || '', ip: simIP(g, p) }); } }
+  const C = S.simC; if (C) L.push({ id: 9999, site_id: 'sim:' + C.sim, cliente: (SIMS.find(x => x.id === C.sim) || {}).n, cid: C.cid, iid: C.iid, equipo: C.nombre, tipo: 'sw', modelo: '', ip: '', estado: 'nueva', desde: C.desde.toISOString(), nota: 'Causa · ' + C.I.total + ' sin acceso por esta caída' });
   return S.demoAl = L.sort((a, b) => new Date(b.desde) - new Date(a.desde)); }
 async function demoCargar() { await Promise.all(SIMS.map(x => simEscena(x.id))); if (!S.demo) return; S.sites = demoSitios(); S.al = { list: demoAlertas(), at: new Date() }; render(); }
 
 /* ---------- informe del mes por cliente: disponibilidad, caídas, tiempo de arreglo. Sale de las caídas que Ondi registró (las alertas) y se imprime o guarda en PDF ---------- */
 function infDatos(st, dias = 30) { const fin = Date.now(), ini = fin - dias * 864e5, list = ((S.al && S.al.list) || []).filter(x => x.site_id === st.id), r = resumen(st);
   const C = list.map(x => { const a = Math.max(ini, +new Date(x.desde)), b = Math.min(fin, +new Date(x.volvio || x.cerrada || fin)); return { x, a, b, m: Math.max(0, (b - a) / 60000), abierta: !x.volvio && (x.estado === 'nueva' || x.estado === 'notificada') }; }).filter(o => o.b > ini && o.m > 0);
-  const nEq = (r && r.total) || new Set(C.map(o => o.x.equipo)).size || 0, mins = C.reduce((s2, o) => s2 + o.m, 0), cerr = C.filter(o => !o.abierta && o.x.volvio);
-  const disp = nEq ? Math.max(0, 100 - mins / (nEq * dias * 1440) * 100) : null, mttr = cerr.length ? cerr.reduce((s2, o) => s2 + (new Date(o.x.volvio) - new Date(o.x.desde)) / 60000, 0) / cerr.length : null;
-  const porDia = Array.from({ length: dias }, (_, i) => { const d0 = ini + i * 864e5, d1 = d0 + 864e5; return C.reduce((s2, o) => s2 + Math.max(0, (Math.min(o.b, d1) - Math.max(o.a, d0)) / 60000), 0); });
+  const nEq = (r && r.total) || new Set(C.map(o => o.x.equipo)).size || 0, mins = C.reduce((s2, o) => s2 + o.m, 0);
+  const disp = nEq ? Math.max(0, 100 - mins / (nEq * dias * 1440) * 100) : null;
   const porEq = {}; for (const o of C) { const k = o.x.equipo; (porEq[k] = porEq[k] || { n: 0, m: 0, t: o.x.tipo }); porEq[k].n++; porEq[k].m += o.m; }
-  return { st, dias, ini, fin, C, nEq, estimado: !(r && r.total), mins, disp, mttr, porDia, top: Object.entries(porEq).sort((a, b) => b[1].m - a[1].m).slice(0, 5), tickets: C.filter(o => o.x.ticket_numero).length }; }
+  return { st, dias, ini, fin, C, nEq, estimado: !(r && r.total), disp, top: Object.entries(porEq).sort((a, b) => b[1].m - a[1].m).slice(0, 5) }; }
 const minTxt = m => m == null ? '—' : m < 60 ? Math.round(m) + ' min' : m < 1440 ? Math.floor(m / 60) + ' h ' + Math.round(m % 60) + ' min' : Math.floor(m / 1440) + ' d ' + Math.floor((m % 1440) / 60) + ' h';
 const pctTxt = p => p == null ? '—' : (p >= 99.995 ? '100' : p.toLocaleString('es-UY', { minimumFractionDigits: 2, maximumFractionDigits: 2 })) + ' %';
-function infHTML(R) { const f = d => new Date(d).toLocaleDateString('es-UY', { day: 'numeric', month: 'long' }), max = Math.max(60, ...R.porDia), W = 600, HH = 120, bw = W / R.dias;
-  const barras = R.porDia.map((m, i) => m ? `<rect x="${(i * bw + 1).toFixed(1)}" y="${(HH - 16 - m / max * (HH - 26)).toFixed(1)}" width="${(bw - 2).toFixed(1)}" height="${(m / max * (HH - 26)).toFixed(1)}" rx="2"><title>${esc(new Date(R.ini + i * 864e5).toLocaleDateString('es-UY', { day: 'numeric', month: 'short' }))}: ${esc(minTxt(m))} sin servicio</title></rect>` : `<rect class="cero" x="${(i * bw + 1).toFixed(1)}" y="${HH - 18}" width="${(bw - 2).toFixed(1)}" height="2" rx="1"/>`).join('');
-  const marcas = [0, Math.floor(R.dias / 2), R.dias - 1].map(i => `<text x="${(i * bw + bw / 2).toFixed(1)}" y="${HH - 2}" text-anchor="${i ? i === R.dias - 1 ? 'end' : 'middle' : 'start'}">${esc(new Date(R.ini + i * 864e5).toLocaleDateString('es-UY', { day: 'numeric', month: 'short' }))}</text>`).join('');
-  const filas = R.C.slice().sort((a, b) => b.a - a.a).slice(0, 14).map(o => `<tr><td>${esc(new Date(o.x.desde).toLocaleString('es-UY', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }))}</td><td>${esc(o.x.equipo)}</td><td>${esc(EQT[EQ_T(o.x)] || 'Equipo')}</td><td class="num">${o.abierta ? 'sigue caído' : esc(minTxt((new Date(o.x.volvio || o.x.cerrada) - new Date(o.x.desde)) / 60000))}</td><td>${esc(o.x.ticket_numero || '—')}</td></tr>`).join('');
-  return `<article class="inf"><header class="inf-h"><div><small>${esc(S.ctx.name)} · informe de la red</small><h2>${esc(R.st.name)}</h2><p>Del ${esc(f(R.ini))} al ${esc(f(R.fin))} · últimos ${R.dias} días</p></div><span class="inf-m">ondi</span></header>
-    <div class="inf-k"><div class="${R.disp != null && R.disp < 99 ? 'mal' : 'bien'}"><b>${pctTxt(R.disp)}</b><span>disponibilidad de los equipos</span></div><div><b>${R.C.length}</b><span>${R.C.length === 1 ? 'caída registrada' : 'caídas registradas'}</span></div><div><b>${esc(minTxt(R.mttr))}</b><span>tiempo medio hasta que volvió</span></div><div><b>${nfmt(R.nEq)}</b><span>equipos ${R.estimado ? 'con caídas' : 'monitoreados'}</span></div></div>
-    <h3>Tiempo sin servicio por día</h3><svg class="inf-g" viewBox="0 0 ${W} ${HH}" role="img" aria-label="Minutos sin servicio por día, últimos ${R.dias} días">${barras}${marcas}</svg>
-    ${R.top.length ? `<h3>Los equipos que más fallaron</h3><table class="inf-t"><thead><tr><th>Equipo</th><th class="num">Caídas</th><th class="num">Tiempo caído</th></tr></thead><tbody>${R.top.map(([k, v]) => `<tr><td>${esc(k)}</td><td class="num">${v.n}</td><td class="num">${esc(minTxt(v.m))}</td></tr>`).join('')}</tbody></table>` : ''}
-    <h3>Caídas del período</h3>${filas ? `<table class="inf-t caidas"><thead><tr><th>Desde</th><th>Equipo</th><th>Tipo</th><th class="num">Duró</th><th>Ticket</th></tr></thead><tbody>${filas}</tbody></table>${R.C.length > 14 ? `<p class="inf-n">Y ${R.C.length - 14} más en Ondi.</p>` : ''}` : '<p class="inf-n">Ninguna caída en el período: todo funcionó.</p>'}
-    <footer class="inf-f">La disponibilidad sale de las caídas que Ondi registró de cada equipo${R.estimado ? ' (sin el total de equipos del cliente, se calcula sobre los que tuvieron caídas)' : ''}. ${R.tickets ? R.tickets + (R.tickets === 1 ? ' caída tuvo' : ' caídas tuvieron') + ' ticket. ' : ''}Hecho con Ondi el ${esc(new Date().toLocaleDateString('es-UY', { day: 'numeric', month: 'long', year: 'numeric' }))}.</footer></article>`; }
-function infModal() { const MS = S.sites.filter(vigila), st = MS.find(x => x.id === S.infSite) || MS[0]; if (!st) return `<div class="modal" data-closemodal><div role="dialog" aria-modal="true" aria-labelledby="mt"><h2 id="mt">Informe del mes</h2><p class="muted">Primero marcá a qué clientes les monitoreás la red.</p><div class="acts"><button class="btn" data-do="closemodal">Cerrar</button></div></div></div>`;
+function infHTML(R) { const f = (d, o = { day: 'numeric', month: 'long' }) => new Date(d).toLocaleDateString('es-UY', o), L = window.ondiLugar, st = R.st, fo = window.ondiFotos && (ondiFotos.exacta(st, 'claro') || ondiFotos.de(st)), m = L && L.mirar(st), I = (m && m.ev.length ? m.ev : R.C.map(o => ({ x: o.x, a: o.a, b: o.b, n: 1, sigue: o.abierta }))).filter(e => e.b > R.ini), vol = I.filter(e => !e.sigue), larga = vol.slice().sort((a, b) => b.b - b.a - a.b + a.a)[0], mttr = vol.length ? vol.reduce((t, e) => t + e.b - e.a, 0) / vol.length / 6e4 : null, donde = x => { const o = m && m.eq.find(q => q.uid && q.uid === x.uid); return o && o.lugar ? o.lugar : x.cid || ''; };
+  const fallo = new Set(I.map(o => o.x.uid).filter(Boolean)), marcas = Array.from({ length: 7 }, (_, i) => R.ini + i * (R.fin - R.ini) / 6), filas = I.slice().sort((a, b) => b.a - a.a).slice(0, 14).map(o => `<tr><td>${esc(new Date(o.x.desde).toLocaleString('es-UY', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).replace(/,/g, ''))}</td><td><b>${esc(o.x.equipo)}</b>${donde(o.x) || o.n > 1 ? `<small>${esc([donde(o.x), o.n > 1 ? 'dejó sin red a ' + (o.n - 1) + ' más' : ''].filter(Boolean).join(' · '))}</small>` : ''}</td><td class="num">${o.sigue ? 'sigue' : esc(minTxt((o.b - o.a) / 6e4))}</td><td>${esc(o.x.ticket_numero || '')}</td></tr>`).join('');
+  return `<article class="inf"><i class="inf-r" aria-hidden="true"></i><header class="inf-h"><div><p class="inf-de">${esc(S.ctx.kind === 'acc' ? S.ctx.sub || '' : S.ctx.name)}</p><h2>${esc(st.name)}</h2><p>Cómo anduvo la red del ${esc(f(R.ini))} al ${esc(f(R.fin))}</p></div>${fo ? `<div class="inf-i">${fo.dib ? fo.svg : `<img src="${esc(fo.img)}" alt="">`}${ondiFotos.luces(fo, { sin: new Set(Object.keys(fo.P).filter(k => fallo.has(fo.P[k][2]))) })}</div>` : ''}</header>
+    <p class="inf-l">${R.disp == null ? 'Todavía no hay equipos para medir.' : `${R.nEq > 1 ? `Sumando los ${nfmt(R.nEq)} equipos, la red estuvo en línea` : 'El equipo estuvo en línea'} el <b>${pctTxt(R.disp)}</b> del tiempo. ${I.length ? `Hubo ${I.length === 1 ? 'una interrupción' : I.length + ' interrupciones'}${larga && I.length > 1 ? `; la más larga duró ${esc(minTxt((larga.b - larga.a) / 6e4))}, el ${esc(f(larga.a))}${donde(larga.x) ? ' en ' + esc(donde(larga.x)) : ''}` : ''}.` : 'No hubo ninguna interrupción.'}`}</p>
+    ${L ? `<div class="inf-hi">${L.hiloSVG(700, 52, R.ini, R.fin, I, { y: 9, min: 7, total: Math.max(20, R.nEq) }).svg}<p>${marcas.map(t => `<span>${esc(f(t, { day: 'numeric', month: 'short' }))}</span>`).join('')}</p></div>` : ''}
+    <dl class="inf-k"><div><dt>en línea en el mes</dt><dd>${pctTxt(R.disp)}</dd></div><div><dt>${I.length === 1 ? 'interrupción' : 'interrupciones'}</dt><dd>${I.length}</dd></div><div><dt>en volver, de promedio</dt><dd>${esc(minTxt(mttr))}</dd></div><div><dt>equipos ${R.estimado ? 'con caídas' : 'monitoreados'}</dt><dd>${nfmt(R.nEq)}</dd></div></dl>
+    ${filas ? `<h3>Cada interrupción</h3><table class="inf-t"><thead><tr><th>Cuándo</th><th>Qué</th><th class="num">Duró</th><th>Ticket</th></tr></thead><tbody>${filas}</tbody></table>${I.length > 14 ? `<p class="inf-n">Y ${I.length - 14} más en Ondi.</p>` : ''}` : ''}
+    ${R.top.length > 1 && R.top[0][1].n > 1 ? `<h3>Lo que más falló</h3><table class="inf-t"><tbody>${R.top.slice(0, 3).map(([k, v]) => `<tr><td><b>${esc(k)}</b></td><td class="num">${v.n} ${v.n === 1 ? 'vez' : 'veces'}</td><td class="num">${esc(minTxt(v.m))} en total</td></tr>`).join('')}</tbody></table>` : ''}
+    <footer class="inf-f">Sale de lo que Ondi leyó de cada equipo${R.estimado ? ', calculado sobre los que tuvieron caídas' : ''}. ${esc(f(Date.now(), { day: 'numeric', month: 'long', year: 'numeric' }))}.<b>ondi</b></footer></article>`; }
+function infModal() { const MS = staff() ? S.sites.filter(vigila) : S.sites, st = MS.find(x => x.id === S.infSite) || MS[0]; if (!st) return `<div class="modal" data-closemodal><div role="dialog" aria-modal="true" aria-labelledby="mt"><h2 id="mt">Informe del mes</h2><p class="muted">Primero marcá a qué clientes les monitoreás la red.</p><div class="acts"><button class="btn" data-do="closemodal">Cerrar</button></div></div></div>`;
   return `<div class="modal" data-closemodal><div role="dialog" aria-modal="true" aria-labelledby="mt" class="infdlg"><div class="infbar"><h2 id="mt">Informe del mes</h2><select id="infsite" class="infsel" aria-label="Cliente">${MS.map(x => `<option value="${esc(x.id)}" ${x === st ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select><span class="grow"></span><button class="btn pri" data-do="infprint">Imprimir o guardar PDF</button><button class="btn" data-do="closemodal">Cerrar</button></div>
     <div class="infprev">${S.al && S.al.list ? infHTML(infDatos(st)) : '<p class="muted">Cargando las caídas…</p>'}</div></div></div>`; }
 document.addEventListener('change', e => { if (e.target.id === 'sndon' && window.UTsonido) UTsonido.poner(e.target.checked); });
@@ -1452,15 +1427,17 @@ function infImprimir() { const a = $('.infprev .inf'); if (!a) return; let d = $
   const fin = () => { document.documentElement.classList.remove('imprime'); d.innerHTML = ''; removeEventListener('afterprint', fin); }; addEventListener('afterprint', fin); setTimeout(() => print(), 50); }
 function siteHead() { const st = S.site, l = linksOf(st);
   const sub = [(st.data && st.data.direccion) || '', l.length ? 'En vivo: ' + l.map(k => BR[k].n).join(', ') : ''].filter(Boolean).join(' · ');
-  return `<div class="shead">${staff() ? `<button class="volver" data-nav="clientes" aria-label="Volver a Clientes" title="Volver a Clientes">${IC.volver}</button>` : ''}<div class="stit"><h1${staff() ? ' class="nomed" role="button" tabindex="0" title="Cambiar el nombre"' : ''}>${esc(st.name)}</h1>${sub ? `<p>${esc(sub)}</p>` : ''}</div></div>`; }
-function siteView() { const tabs = staff() ? [['maqueta', 'Maqueta'], ['equipos', 'Equipos'], ['doc', 'Documentación'], ['integ', 'Integraciones'], ['accesos', 'Accesos'], ['datos', 'Datos']] : [['maqueta', 'Maqueta'], ['equipos', 'Equipos'], ...(S.qr === S.site.id ? [['doc', 'Documentación']] : [])];
-  return `<div class="wrap wide sitio"><div id="sitehead">${siteHead()}</div><div class="srow"><div class="tabs" role="tablist">${tabs.map(([k, n]) => `<button role="tab" data-tab="${k}" aria-selected="${S.tab === k}">${n}</button>`).join('')}</div>${S.tab === 'maqueta' ? `<div class="maqbar" id="maqbar">${maqBar()}</div>` : ''}</div>
+  return `<div class="shead">${staff() ? `<button class="volver" data-nav="clientes" aria-label="Volver a Clientes" title="Volver a Clientes">${IC.volver}</button>` : ''}<div class="stit"><h1${staff() && !st.sim ? ' class="nomed" role="button" tabindex="0" title="Cambiar el nombre"' : ''}>${esc(st.name)}</h1>${sub ? `<p>${esc(sub)}</p>` : ''}</div></div>`; }
+// Escenario, Tablero o Sala de control (lugar.js). «Como antes»: el recuadro de siempre, con su título y sus pestañas
+const entradaNueva = () => !window.ondiLugar || ondiLugar.usa();
+function siteView() { const sm = !!S.site.sim; if (S.tab === 'maqueta' && entradaNueva()) return window.ondiLugar ? ondiLugar.vista(S.site) : CARGA(); const tabs = sm ? [['maqueta', 'Maqueta'], ['equipos', 'Equipos'], ['doc', 'Documentación']] : staff() ? [['maqueta', 'Maqueta'], ['equipos', 'Equipos'], ['doc', 'Documentación'], ['integ', 'Integraciones'], ['accesos', 'Accesos'], ['datos', 'Datos']] : [['maqueta', 'Maqueta'], ['equipos', 'Equipos'], ...(S.qr === S.site.id ? [['doc', 'Documentación']] : [])];
+  return `<div class="wrap wide sitio"><div id="sitehead">${siteHead()}</div><div class="srow"><div class="tabs" role="tablist">${tabs.map(([k, n]) => `<button role="tab" data-tab="${k}" aria-selected="${S.tab === k}">${n}</button>`).join('')}</div>${S.tab === 'maqueta' ? `<div class="maqbar" id="maqbar">${maqBar()}</div>` : ''}</div>${sm && S.tab === 'maqueta' ? `<div id="simc">${simcHTML()}</div>` : ''}
     ${S.tab === 'maqueta' ? `<div class="maq" id="maqbox"></div>` : S.tab === 'equipos' ? equiposView() : S.tab === 'doc' && (staff() || S.qr === S.site.id) ? docView() : S.tab === 'integ' ? integCliView() : S.tab === 'accesos' ? accesosView() : datosView()}</div>`; }
 
 /* maqueta */
 let MAQ = null, maqT = null;
-function maqBar() { return `<span class="save" id="savest">${siteEd() ? esc(S.maqSave || 'Los cambios se guardan solos.') : 'Solo lectura.'}</span><span class="grow"></span>
-  ${admin() && MAQ && S.site && MAQ.site === S.site.id ? `<button class="btn sm" data-do="maqimport" title="Un armado (.json) o la imagen de un plano (PNG o JPG) para calcar">Importar armado o plano</button><button class="btn sm" data-do="maqexport">Exportar</button>` : ''}`; }   // importar y exportar, recién con la maqueta abierta: importar sobre una que no se pudo leer pisaría lo guardado
+function maqBar() { if (S.site && S.site.sim) return '<span class="save" id="savest">Simulación: los cambios no se guardan.</span>'; return `<span class="save" id="savest">${siteEd() ? esc(S.maqSave || 'Los cambios se guardan solos.') : 'Solo lectura.'}</span><span class="grow"></span>
+  ${admin() && MAQ && S.site && MAQ.site === S.site.id ? `<button class="btn sm" data-do="maqimport" title="DXF, PDF, foto o imagen. También un armado guardado">Traer un plano</button><button class="btn sm" data-do="maqexport">Exportar</button>` : ''}`; }   // importar y exportar, recién con la maqueta abierta: importar sobre una que no se pudo leer pisaría lo guardado
 // varios en la misma maqueta: canal en tiempo real por cliente (Realtime de Supabase, sin tablas). Cada uno manda su posición
 // mientras camina y recibe la de los otros; la lista de conectados sale de la presencia del canal.
 // los ajustes del motor y la barra rápida de cada persona, en su cuenta (16/12): los encuentra igual en otra compu o en el celular.
@@ -1483,8 +1460,10 @@ const CARGA = (t = 'Cargando la maqueta', d = '') => `<div class="maqcarga" role
 // el equipo del ticket: la cámara va hasta él y queda elegido (si todavía no está ubicado en la maqueta, lo dice)
 function verEquipo(f) { const uid = S.verEq; if (!uid) return; S.verEq = null;
   setTimeout(() => { try { const M = f.contentWindow.__maqueta, pz = M.E.piezas.find(q => q.uid === uid); if (pz) { simMirar(M, pz); toast('Este es el equipo del ticket.'); } else toast('Ese equipo todavía no está ubicado en la maqueta. Ubicalo desde Equipos.'); } catch (e) {} }, 500); }
-function maqListo(f) { if (!f) return; let n = 0; const mira = () => { const c = $('#maqbox .maqcarga'); if (!c || !f.isConnected) return; let ok = false; try { ok = !!(f.contentWindow && f.contentWindow.__maqueta); } catch (e) {} if (ok || ++n > 600) { if (ok) verEquipo(f); requestAnimationFrame(() => requestAnimationFrame(() => { c.classList.add('fuera'); setTimeout(() => c.remove(), 400); })); return; } setTimeout(mira, 150); }; mira(); }
-async function mountMaq() { const st = S.site, box = $('#maqbox'); if (!box) return; box.innerHTML = CARGA();
+function maqListo(f) { if (!f) return; let n = 0; const mira = () => { const c = $('#maqbox .maqcarga'); if (!c || !f.isConnected) return; let ok = false; try { ok = !!(f.contentWindow && f.contentWindow.__maqueta); } catch (e) {} if (ok || ++n > 600) { if (ok) { if (window.ondiLugar) ondiLugar.listo(f); verEquipo(f); } requestAnimationFrame(() => requestAnimationFrame(() => { c.classList.add('fuera'); setTimeout(() => c.remove(), 400); })); return; } setTimeout(mira, 150); }; mira(); }
+// lo que la pantalla nueva del cliente le pide al motor: la hora según el tema de la app y quedarse con el toque (la ficha la abre Ondi)
+const maqLugar = () => $('#lugar') ? { tema: ondiLugar.tema(), alTocar: p => ondiLugar.tocar(p) } : {};
+async function mountMaq() { const st = S.site, box = $('#maqbox'); if (!box) return; if (st.sim) return mountSim(); box.innerHTML = CARGA();
   const base = (st.data && st.data.base) || 'vacia';
   const [r, pl] = await Promise.all([SB.from('ondi_maquetas').select('data,updated_at').eq('org_id', st.org_id).eq('site_id', st.id).maybeSingle(),
     base === 'polo' ? Promise.resolve({ data: null }) : SB.from('ondi_planos').select('data').eq('org_id', st.org_id).eq('site_id', st.id).maybeSingle()]);
@@ -1495,7 +1474,7 @@ async function mountMaq() { const st = S.site, box = $('#maqbox'); if (!box) ret
       box.innerHTML = `<div class="empty"><b>No se pudo abrir la maqueta</b><span>${esc(errTxt(mal))} Lo que estaba guardado no se tocó.</span><button class="btn sm pri" data-do="maqreintentar" style="margin-top:12px">Reintentar</button></div>`; return; } }
   let data = r.data && r.data.data && r.data.data.v === 1 ? r.data.data : null; data = docBase(st, data);
   S.maqSave = r.data ? 'Guardado ' + ago(r.data.updated_at) : (editor() ? 'Tocá el lápiz de la maqueta para empezar a armarla.' : '');
-  MAQ = { juego: on => maqJuego(on), site: st.id, org: st.org_id, state: data, role: siteEd() ? 'inst' : 'cli', park: (st.data && st.data.parque) || st.name, installer: staff() ? S.ctx.name : (S.ctx.sub || ''), base: base === 'polo' ? 'polo' : 'vacia', generica: base === 'generica',
+  MAQ = { ...maqLugar(), juego: on => maqJuego(on), site: st.id, org: st.org_id, state: data, role: siteEd() ? 'inst' : 'cli', park: (st.data && st.data.parque) || st.name, installer: staff() ? S.ctx.name : (S.ctx.sub || ''), base: base === 'polo' ? 'polo' : 'vacia', generica: base === 'generica',
     plano: (pl && pl.data && pl.data.data) || null, start: null, save: st2 => queueSave(st, st2), savePlano: url => savePlano(st, url), leerPlano: siteEd() ? img => leerPlano(st, img) : null,
     canTicket: staff() || S.myRol === 'pedir' || S.myRol === 'editar',
     equipos: async () => { await loadEq(st); const E = S.eq[st.id] || { list: [], errs: [] }, man = S.man[st.id] || [];
@@ -1566,14 +1545,15 @@ async function maqPase(st, data, base) { const box = $('#maqbox'), espera = ms =
   return g; }
 function setSave(t) { S.maqSave = t; const s = $('#savest'); if (s) s.textContent = t; }
 // guardado por partes: la maqueta manda lo suyo y la documentación de racks lo suyo, y el servidor junta (ondi_maqueta_parche); así no se pisan entre sí ni entre dos personas
-const CLAVES_DOC = ['cabs', 'fibs', 'cajas', 'campo', 'modelos', 'redes', 'docidx']; let maqPend = null;
+const CLAVES_DOC = ['cabs', 'fibs', 'cajas', 'campo', 'modelos', 'redes', 'docidx']; let maqPend = null; const SUELTAS = ['anterior', 'foto'];   // lo que no viaja con cada guardado: el archivo de lo anterior y la foto del lugar
 function queueSave(st, data, parte = 'maq') { if (!siteEd()) return; if (data && data.motor !== 1 && docMotor(S.docPrev[st.id])) return;   // una maqueta ya pasada al motor no se pisa con el formato anterior
-  const conPieza = parte === 'maq' ? docConPieza(st, data) : null; data = docMerge(st, data); if (conPieza) parte = Object.keys(data).filter(k => k === 'cabs' || (!CLAVES_DOC.includes(k) && k !== 'anterior')); if (MAQ && MAQ.site === st.id) MAQ.state = data; S.maqExt = S.maqExt || {}; if (data && Array.isArray(data.ext)) S.maqExt[st.id] = data.ext; setSave('Guardando…');
+  const conPieza = parte === 'maq' ? docConPieza(st, data) : null; data = docMerge(st, data); if (conPieza) parte = Object.keys(data).filter(k => k === 'cabs' || (!CLAVES_DOC.includes(k) && !SUELTAS.includes(k))); if (MAQ && MAQ.site === st.id) MAQ.state = data; S.maqExt = S.maqExt || {}; if (data && Array.isArray(data.ext)) S.maqExt[st.id] = data.ext; setSave('Guardando…');
   if (!maqPend || maqPend.st.id !== st.id) maqPend = { st, d: {}, todo: false }; maqPend.ultimo = data || {};
-  if (data && docMotor(data)) { const cl = Array.isArray(parte) ? parte : parte === 'doc' ? CLAVES_DOC.concat('bita') : Object.keys(data).filter(k => !CLAVES_DOC.includes(k) && k !== 'anterior'); for (const k of cl) if (data[k] !== undefined) maqPend.d[k] = data[k]; } else maqPend.todo = true;
+  if (data && docMotor(data)) { const cl = Array.isArray(parte) ? parte : parte === 'doc' ? CLAVES_DOC.concat('bita') : Object.keys(data).filter(k => !CLAVES_DOC.includes(k) && !SUELTAS.includes(k)); for (const k of cl) if (data[k] !== undefined) maqPend.d[k] = data[k]; } else maqPend.todo = true;
   clearTimeout(maqT); maqT = setTimeout(async () => { const p = maqPend; maqPend = null; const entero = () => SB.from('ondi_maquetas').upsert({ org_id: st.org_id, site_id: st.id, data: p.ultimo }, { onConflict: 'org_id,site_id' });
     let r = p.todo ? await entero() : await SB.rpc('ondi_maqueta_parche', { o: st.org_id, s: st.id, d: p.d }); if (!p.todo && r.error && faltaSQL(r.error)) r = await entero();
     setSave(r.error ? 'No se pudo guardar: ' + errTxt(r.error) : 'Guardado ' + new Date().toLocaleTimeString('es-UY', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }));
+    if (!r.error) S.maqAt = { id: st.id, t: Date.now() };
     if (!r.error && !(st.data && st.data.maqueta)) { st.data = { ...(st.data || {}), maqueta: true }; SB.from('ondi_sites').update({ data: st.data }).eq('org_id', st.org_id).eq('id', st.id).then(() => {}); } }, 1200); }
 // leer el plano con IA (función ondi-plano-ia): devuelve galpones y calles propuestos; la maqueta los muestra y se eligen
 async function leerPlano(st, img) { try { const r = await SB.functions.invoke('ondi-plano-ia', { body: { org: st.org_id, imagen: img } });
@@ -1584,6 +1564,10 @@ async function leerPlano(st, img) { try { const r = await SB.functions.invoke('o
 async function savePlano(st, url) { if (!siteEd()) return; MAQ.plano = url; setSave('Guardando el plano…');
   const r = url ? await SB.from('ondi_planos').upsert({ org_id: st.org_id, site_id: st.id, data: url }, { onConflict: 'org_id,site_id' }) : await SB.from('ondi_planos').delete().eq('org_id', st.org_id).eq('site_id', st.id);
   setSave(r.error ? 'No se pudo guardar el plano: ' + errTxt(r.error) : url ? 'Plano guardado' : 'Plano quitado'); }
+// sin internet: se dice, con la hora de lo que se está viendo, y al volver se lee todo de nuevo
+function sinRed() { const b = $('#sinred'); if (navigator.onLine) { if (!b) return; b.remove(); if (S.auth || S.demo || !S.ctx) return; loadAlertas(); if (S.view === 'site' && S.site && !S.site.sim) loadEq(S.site).then(() => { if ($('#lugar')) ondiLugar.datos(); else render(); }, () => {}); return; }
+  if (b || S.demo) return; const e = document.createElement('div'); e.id = 'sinred'; e.setAttribute('role', 'status'); e.innerHTML = `<b>Sin internet.</b> <span>Lo que ves es de las ${new Date().toLocaleTimeString('es-UY', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })}.</span>`; document.body.append(e); }
+addEventListener('offline', sinRed); addEventListener('online', sinRed); setTimeout(sinRed, 0);
 window.addEventListener('beforeunload', e => { if (/Guardando/.test(S.maqSave)) { e.preventDefault(); e.returnValue = ''; } });
 
 /* equipos: nube + cargados a mano */
@@ -1609,7 +1593,7 @@ function enlazarAqui(st) { const ks = CLOUD.filter(k => claveDe('', k)); if (!S.
     return `<div class="card pad" style="margin-bottom:14px"><h2 style="margin:0 0 4px">¿Cuál de estos sitios de ${BR[k].n.split(' ').pop()} es ${esc(st.name)}?</h2><p class="muted" style="margin:0 0 10px;font-size:13.5px">Tocalo y los equipos aparecen acá y en la maqueta.</p>${body}</div>`; }).join(''); }
 function equiposView() { const st = S.site, l = linksOf(st), E = S.eq[st.id], M = S.man[st.id];
   if (!E) { setTimeout(() => loadEq(st), 0); return '<div class="card empty">Trayendo los equipos…</div>'; }
-  const loc = new Map(((S.maqExt || {})[st.id] || []).map(x => [x.uid, x]));
+  const loc = new Map(((S.maqExt || {})[st.id] || []).map(x => [x.uid, x])), mq = window.ondiLugar && estadoMaq(st) ? ondiLugar.mirar(st) : null; for (const o of (mq && mq.eq) || []) if (o.uid) loc.set(o.uid, { uid: o.uid, id: o.id, lugar: o.lugar || (loc.get(o.uid) || {}).lugar || '' });   // el lugar lo dice la maqueta: el edificio donde está puesto
   const all = [...E.list.map(d => ({ ...d, uid: (d.marca || 'unifi') + ':' + (d.mac || d.id) })), ...(M || []).map(d => ({ uid: 'man:' + d.id, tipo: d.tipo, nombre: d.nombre, modelo: [BR[d.marca] ? BR[d.marca].n : d.marca, d.modelo].filter(Boolean).join(' · '), ip: d.ip || '', mac: '', marca: d.marca, estado: d.estado, version: '', origen: 'A mano · ' + (TIPOS[d.tipo] || d.tipo), visto: d.visto }))]
     .map(d => ({ ...d, cat: eqTipo(d), lugar: loc.has(d.uid) ? loc.get(d.uid).lugar : '' }));
   const errs = E.errs.map(x => `<div class="err" style="margin-bottom:8px">${esc(BR[x.k].n)}: ${esc(x.m)}</div>`).join('') + (E.avisos || []).map(m => `<div class="warnbox" style="margin-bottom:8px">${esc(m)}</div>`).join('');
@@ -1629,7 +1613,7 @@ function equiposView() { const st = S.site, l = linksOf(st), E = S.eq[st.id], M 
     ${lugares.length ? tabsH : `<p class="muted" style="font-size:13.5px;margin:0 0 10px">Para ver los equipos por lugar, ponelos en la maqueta: en el editor aparecen en "Equipos del cliente sin ubicar".</p>`}
     <div class="card"><div class="pad" style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;padding-bottom:6px"><h2 style="margin:0">Equipos</h2><span class="acts"><span class="muted" style="font-size:13px">${l.length ? 'Leído ' + ago(E.at) : ''}</span><button class="btn sm" data-do="eqref">${IC.ref}Actualizar</button></span></div>
     <div class="pad" style="padding-top:0">${filt}</div>
-    <div class="tscroll"><table><thead><tr><th>Estado</th><th>Nombre</th><th>Tipo</th><th>Lugar</th><th>Modelo</th><th>IP</th><th>Origen</th><th>Firmware</th></tr></thead><tbody>
+    <div class="tscroll"><table class="t-eq"><thead><tr><th>Estado</th><th>Nombre</th><th>Tipo</th><th>Lugar</th><th>Modelo</th><th>IP</th><th>Origen</th><th>Firmware</th></tr></thead><tbody>
     ${rows.map(d => `<tr><td>${estPill(d.estado, d.marca)}</td><td><b>${esc(d.nombre)}</b>${d.consola ? ' <span class="tag">consola</span>' : ''}</td><td>${esc(EQT[d.cat])}</td><td>${loc.has(d.uid) && loc.get(d.uid).id ? `<button class="lnk" data-do="eqver" data-id="${esc(loc.get(d.uid).id)}" title="Verlo en la maqueta 3D">${esc(d.lugar || 'En la maqueta')}</button>` : d.lugar ? esc(d.lugar) : '<span class="muted">Sin ubicar</span>'}</td><td>${esc(d.modelo)}</td><td class="mono">${esc(d.ip)}</td><td>${esc(d.origen || '')}</td><td>${esc(d.version || '')}${d.actualizar ? ' <span class="tag">hay versión nueva</span>' : ''}</td></tr>`).join('') || '<tr><td colspan="8" class="muted">No hay equipos con ese filtro.</td></tr>'}
     </tbody></table></div></div>`; }
 function sorted(rows) { const w = d => ['offline', 'caido'].includes(d.estado) ? 0 : ['alerting', 'atencion'].includes(d.estado) ? 1 : 2; rows.sort((a, b) => w(a) - w(b) || String(a.nombre).localeCompare(String(b.nombre), 'es')); }
@@ -1637,7 +1621,7 @@ async function loadMan(st) { const r = await SB.from('ondi_equipos').select('*')
 // una sola lectura de equipos por cliente a la vez: mientras cargaba, cada vez que la pantalla se volvía a dibujar arrancaba otra (y otra llamada a la nube de la marca)
 const eqCurso = {};
 function loadEq(st) { return eqCurso[st.id] || (eqCurso[st.id] = loadEq0(st).finally(() => { delete eqCurso[st.id]; })); }
-async function loadEq0(st) { const l = linksOf(st), out = { list: [], errs: [], wifi: null, at: new Date().toISOString() };
+async function loadEq0(st) { if (st.sim) { const g = await simEscena(st.id.slice(4)); if (g && S.site === st && S.tab === 'equipos') render(); return; } const l = linksOf(st), out = { list: [], errs: [], wifi: null, at: new Date().toISOString() };
   SB.from('ondi_maquetas').select('data').eq('org_id', st.org_id).eq('site_id', st.id).maybeSingle().then(r => { const x = r && r.data && r.data.data && r.data.data.ext; S.maqExt = S.maqExt || {}; S.maqExt[st.id] = Array.isArray(x) ? x : []; if (S.site === st && S.tab === 'equipos') render(); }, () => {});
   await Promise.all([loadMan(st), ...l.map(async k => { try { const r = await fn({ accion: 'equipos', site: st.id, marca: k });
       if (r.aviso) out.avisos = [...(out.avisos || []), BR[k].n.split(' ').pop() + ': ' + r.aviso];
@@ -1650,7 +1634,7 @@ async function loadEq0(st) { const l = linksOf(st), out = { list: [], errs: [], 
   S.eq[st.id] = out;
   const man = S.man[st.id] || [], all = [...out.list, ...man], res = { total: all.length, caidos: all.filter(d => ['offline', 'caido'].includes(d.estado)).length, at: out.at };
   if (editor() && !out.errs.length) saveSite(st, { data: { resumen: res, manuales: man.length } }).catch(() => {});
-  if (S.site === st && S.tab === 'equipos') render(); }
+  if (S.site === st && S.tab === 'equipos') render(); if (S.site === st && window.ondiLugar) ondiLugar.datos(); }
 
 /* integraciones del cliente */
 function cloudBlock(st, k) { const B = BR[k], u = (st.data && st.data[k]) || {}, L = S.link[k] || {}, propia = L.propia ?? !!u.propia, kOrg = claveDe('', k), kSite = claveDe(st.id, k), kUse = propia ? kSite : kOrg, linked = !!u.hostId, lista = S.sitiosUI[k];
@@ -1738,18 +1722,20 @@ function accesosView() { const st = S.site;
       <ol class="how" style="margin-top:14px"><li>Le pasás el enlace o el código.</li><li>Crea su cuenta con su email (o entra con la que tenga).</li><li>Queda adentro con "Solo ver". El permiso se lo cambiás en la lista de la derecha.</li></ol>
       ${admin() ? `<h3 style="margin:18px 0 6px;font-size:15px">Dar acceso por email</h3><p class="muted" style="margin:0 0 8px;font-size:13.5px">Si la persona ya tiene cuenta en Ondi, entra directo.</p><form class="form inline" data-do-f="daracc"><label class="fld">Email<input id="da_mail" type="email" required></label><label class="fld">Permiso<select id="da_rol">${Object.entries(PROL).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></label><button class="btn pri" type="submit">Dar acceso</button></form>` : ''}</div>
     <div class="card pad"><h2>Quién tiene acceso</h2>${list === null ? '<p class="muted">Cargando…</p>' : list.length ? `<div class="ppl">${list.map(a => `<div><span><b>${esc(a.name || a.email)}</b><br><span class="muted" style="font-size:13px">${esc(a.email || '')} · desde ${esc(fmtD(a.created_at))}</span></span>${admin() ? `<span class="acts"><select data-arol="${esc(a.user_id)}" aria-label="Permiso">${Object.entries(PROL).map(([k, v]) => `<option value="${k}" ${(a.rol || 'ver') === k ? 'selected' : ''}>${v}</option>`).join('')}</select><button class="btn sm danger ${S.armed === 'rm:' + a.user_id ? 'arm' : ''}" data-rm="${esc(a.user_id)}">${S.armed === 'rm:' + a.user_id ? '¿Seguro?' : 'Quitar'}</button></span>` : `<span class="tag">${esc(PROL[a.rol || 'ver'])}</span>`}</div>`).join('')}</div>` : '<p class="muted">Nadie todavía.</p>'}
-    <p class="muted" style="font-size:13.5px;margin:14px 0 0">Tu equipo (técnicos y encargados) entra con el código de equipo, en Ajustes → Empresa.</p></div></div>`; }
+    <p class="muted" style="font-size:13.5px;margin:14px 0 0">Tu equipo (técnicos y encargados) entra con el código de equipo, en Ajustes → Empresa.</p>${admin() ? `<label class="aj-ver"><input type="checkbox" role="switch" class="hl-sw" data-verinf ${(st.data || {}).verInforme ? 'checked' : ''}><span><b>Que vea su informe del mes</b><small>Con la línea de tiempo y las caídas de su lugar. Apagado, ve solo cómo está todo ahora.</small></span></label>` : ''}</div></div>`; }
+document.addEventListener('change', async e => { if (!e.target.matches('[data-verinf]')) return; const st = S.site, v = e.target.checked; try { await saveSite(st, { data: { verInforme: v } }); toast(v ? 'Listo: ' + st.name + ' ve su informe del mes' : 'Listo: ' + st.name + ' ve solo cómo está todo ahora'); } catch (er) { e.target.checked = !v; toast('No se pudo guardar: ' + errTxt(er)); } });
 async function loadAcc(st) { const [c, l] = await Promise.all([admin() ? SB.rpc('ondi_codigo', { o: st.org_id, s: st.id, renovar: false }) : Promise.resolve({ data: null }), SB.from('ondi_accesos').select('*').eq('org_id', st.org_id).eq('site_id', st.id).order('created_at')]);
   if (S.site !== st) return; S.code = c.error ? null : c.data; S.acc.list = l.data || []; if (S.tab === 'accesos') render(); }
 
 /* datos del cliente */
+async function contactosDe(st) { if (S.demo || !staff()) return []; if (S.ctsSite !== st.id || !Array.isArray(S.cts)) { const r = await SB.from('ondi_contactos').select('*').eq('org_id', st.org_id).eq('site_id', st.id).order('id'); if (r.error) return []; S.cts = r.data || []; S.ctsSite = st.id; } return S.cts; }
 function datosView() { const st = S.site, d = st.data || {}, dis = editor() ? '' : 'disabled';
   if (S.oluCli === undefined) { S.oluCli = null; SB.rpc('ondi_olumi_clientes', { o: orgId() }).then(r => { S.oluCli = r.error ? [] : r.data || []; if (S.tab === 'datos') render(); }); }
   if (!S.cts || S.ctsSite !== st.id) { if (!S.ctsBusy) { S.ctsBusy = true; S.ctsSite = st.id; SB.from('ondi_contactos').select('*').eq('org_id', st.org_id).eq('site_id', st.id).order('id').then(r => { S.ctsBusy = false; S.cts = r.error ? (faltaSQL(r.error) ? 'falta' : []) : r.data || []; if (S.tab === 'datos') render(); }); } }
   return `<div class="grid2"><div class="card pad"><h2>Datos del cliente</h2><form class="form" data-do-f="datos"><div class="form2"><label class="fld full">Nombre<input id="d_name" value="${esc(st.name)}" required maxlength="120" ${dis}></label>
     <label class="fld">Razón social<input id="d_rs" value="${esc(d.razon || '')}" maxlength="120" ${dis}></label><label class="fld">Nombre en la maqueta<input id="d_parque" value="${esc(d.parque || '')}" maxlength="80" placeholder="${esc(st.name)}" ${dis}></label>
     <label class="fld full">Dirección<input id="d_dir" value="${esc(d.direccion || '')}" maxlength="200" ${dis}></label>
-    <label class="fld">Contacto de IT<input id="d_cont" value="${esc(d.contacto || '')}" maxlength="200" placeholder="Nombre, teléfono o email" ${dis}></label><label class="fld">Base de la maqueta<input value="${esc((BASES[d.base || 'vacia'] || BASES.vacia)[0])}" disabled></label>
+    <label class="fld">Contacto de IT<input id="d_cont" value="${esc(d.contacto || '')}" maxlength="200" placeholder="Nombre, teléfono o email" ${dis}></label>${d.maqueta ? '' : `<label class="fld">Cómo empieza la maqueta<input value="${esc((BASES[d.base || 'vacia'] || BASES.vacia)[0])}" disabled></label>`}
     <label class="fld full">Cliente en Olumi <small>(los tickets de las alertas se levantan a su nombre)</small><select id="d_olumi" ${dis}><option value="">${S.oluCli ? 'Sin enlazar' : 'Cargando…'}</option>${(S.oluCli || []).map(c => `<option value="${esc(c.id)}" ${d.olumiCliente === c.id ? 'selected' : ''}>${esc(c.nombre)}</option>`).join('')}</select></label>
     <label class="fld full">Notas<textarea id="d_notas" maxlength="2000" ${dis}>${esc(d.notas || '')}</textarea></label></div>
     ${editor() ? '<div><button class="btn pri" type="submit">Guardar</button></div>' : ''}</form></div>
@@ -1796,7 +1782,7 @@ function claveCard() { if (S.ajustes === null) { setTimeout(loadAjustes, 0); ret
     <p style="margin:0 0 12px">${C ? `Definida${C.por ? ' por ' + esc(C.por) : ''}${C.cuando ? ' el ' + new Date(C.cuando).toLocaleDateString('es-UY') : ''}.` : '<b>Todavía no está definida.</b>'}</p>${admin() ? `<button class="btn" data-clave="cambiar">${C ? 'Cambiar la clave' : 'Definir la clave'}</button>` : '<p class="muted" style="font-size:13px;margin:0">La cambia un administrador.</p>'}</div>`; }
 document.addEventListener('click', e => { if (e.target.closest('[data-clave=cambiar]')) claveCambiar(); });
 
-function ajustesView() { if (S.atab === 'integraciones') S.atab = 'empresa'; const t = S.atab;
+function ajustesView() { if (S.atab === 'integraciones') S.atab = 'empresa'; if (S.demo) return `<div class="wrap"><div class="head"><div><h1>Apariencia</h1><p>Cada persona elige cómo ve Ondi. En la demostración queda solo en este navegador.</p></div></div>${window.ondiHilo ? window.ondiHilo.apariencia() : ''}</div>`; const t = S.atab;
   const tabs = [['empresa', 'Empresa y equipo'], ['roles', 'Roles y permisos'], ['clientes', 'Clientes'], ['avisos', 'Avisos'], ...(admin() ? [['actividad', 'Actividad']] : []), ['cuenta', 'Mi cuenta'], ...(window.UTseg && !S.demo ? [['seguridad', 'Seguridad']] : []), ['apariencia', 'Apariencia']];
   return `<div class="wrap"><div class="head"><div><h1>Ajustes</h1><p>${esc(S.ctx.name)} · ${esc(ROLN[S.ctx.role] || S.ctx.role)}</p></div></div>
     <div class="stabs">${tabs.map(([k, n]) => `<button data-atab="${k}" aria-pressed="${t === k}">${n}</button>`).join('')}</div>${falta11()}
@@ -1936,7 +1922,7 @@ function marcasView() { const filas = [...BRANDS.map(b => [b.k, b.n, b.c, b.ab])
   const est = k => k === 'otra' ? ['info', 'Latido o chequeo'] : bEstado(BR[k]), ok = BRANDS.filter(b => bEstado(b)[1] === 'Funcionando').length;
   return `<div class="card pad mtab"><div class="mtab-h"><div><h2>Así monitorea Ondi cada marca</h2><p class="muted">Cada marca tiene un camino principal y uno de respaldo; siempre hay uno que no instala nada en el cliente. Las claves quedan guardadas en el servidor: nadie las puede ver después. Cada cliente se enlaza en su ficha, pestaña Integraciones.</p></div>
       <div class="mtab-k"><b>${ok}</b><span>${ok === 1 ? 'marca funcionando' : 'marcas funcionando'}</span></div></div>
-    <div class="tscroll"><table><thead><tr><th>Marca</th><th>Principal</th><th>Respaldo</th><th>Estado</th></tr></thead><tbody>${filas.map(([k, n, c, ab]) => { const S2 = SOL[k] || [], e = est(k);
+    <div class="tscroll"><table class="t-in"><thead><tr><th>Marca</th><th>Principal</th><th>Respaldo</th><th>Estado</th></tr></thead><tbody>${filas.map(([k, n, c, ab]) => { const S2 = SOL[k] || [], e = est(k);
       return `<tr><td><a href="#br-${k}" data-bgo="${k}" class="mt-n"><span class="mark sm" style="--bc:${c};background:${c}">${ab}</span>${esc(n)}</a></td><td>${S2[0] ? esc(S2[0][0]) : '—'}</td><td class="muted">${S2[1] ? esc(S2[1][0]) : '—'}</td><td><span class="pill ${e[0]}">${e[1]}</span></td></tr>`; }).join('')}</tbody></table></div></div>
   <div class="bacts"><button class="btn sm" data-ball="1">Abrir todas</button><button class="btn sm" data-ball="0">Cerrar todas</button></div>
   <div class="brands">${BRANDS.map(b => { const k = claveDe('', b.k), T = S.test[b.k], e = bEstado(b);
@@ -2065,7 +2051,7 @@ function superView() { if (!S.sp) { setTimeout(loadSuper, 0); return '<div class
 async function loadSuper() { const r = await SB.rpc('ondi_super_panel'); if (r.error) { toast(errTxt(r.error)); S.sp = { empresas: [], clientes: [], usuarios: [], solicitudes: [], pedidos: [], actividad: [] }; } else S.sp = r.data; if (S.view === 'super') render(); }
 function actividadView() { if (S.act === undefined) { S.act = null; SB.from('ondi_actividad').select('*').eq('org_id', orgId()).order('created_at', { ascending: false }).limit(200).then(r => { if (r.error && faltaSQL(r.error)) S.falta12 = true; S.act = r.data || []; render(); }); }
   if (!S.act) return '<div class="card empty">Cargando…</div>'; const siteN = id => (S.sites.find(x => x.id === id) || {}).name || '';
-  return S.act.length ? `<div class="card"><div class="tscroll"><table><thead><tr><th>Cuándo</th><th>Qué</th><th>Cliente</th><th>Detalle</th><th>Quién</th></tr></thead><tbody>${S.act.map(a => `<tr><td>${esc(fmtD(a.created_at))}</td><td><b>${esc(a.que)}</b></td><td>${esc(siteN(a.site_id))}</td><td>${esc(a.detalle || '')}</td><td>${esc(a.email || '')}</td></tr>`).join('')}</tbody></table></div></div>` : '<div class="card empty"><b>Sin movimientos todavía</b><span>Acá queda quién creó clientes, dio accesos, cargó claves o editó maquetas.</span></div>'; }
+  return S.act.length ? `<div class="card"><div class="tscroll"><table class="t-ac"><thead><tr><th>Cuándo</th><th>Qué</th><th>Cliente</th><th>Detalle</th><th>Quién</th></tr></thead><tbody>${S.act.map(a => `<tr><td>${esc(fmtD(a.created_at))}</td><td><b>${esc(a.que)}</b></td><td>${esc(siteN(a.site_id))}</td><td>${esc(a.detalle || '')}</td><td>${esc(a.email || '')}</td></tr>`).join('')}</tbody></table></div></div>` : '<div class="card empty"><b>Sin movimientos todavía</b><span>Acá queda quién creó clientes, dio accesos, cargó claves o editó maquetas.</span></div>'; }
 
 /* ---------- acciones ---------- */
 // el nombre del cliente se cambia tocando el título (o el nombre dentro de la maqueta: es el mismo). Se guarda sin redibujar la pantalla, para no volver a abrir la maqueta
@@ -2079,7 +2065,7 @@ document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === 
 async function saveSite(st, patch) { const cur = await SB.from('ondi_sites').select('data').eq('org_id', st.org_id).eq('id', st.id).maybeSingle(); // leer lo último del servidor para no pisar cambios hechos en otro lado
   const base = (cur && !cur.error && cur.data && cur.data.data) || st.data || {}; const data = { ...base, ...(patch.data || {}) }; const upd = { data }; if (patch.name) upd.name = patch.name;
   const r = await SB.from('ondi_sites').update(upd).eq('org_id', st.org_id).eq('id', st.id).select().single(); if (r.error) throw r.error; Object.assign(st, r.data); return st; }
-function openSite(id, tab) { if (S.demo) { if (String(id).startsWith('sim:')) { S.view = 'sim'; S.sim = String(id).slice(4); render(); scrollTo(0, 0); } return; } const st = S.sites.find(x => x.id === id); if (!st) return; S.site = st; S.view = 'site'; S.tab = tab || 'maqueta'; S.link = {}; S.sitiosUI = {}; S.acc = null; S.manForm = null; ls.set('ondi.site.' + orgId(), id); history.replaceState(null, '', '#c'); render(); scrollTo(0, 0); }
+function openSite(id, tab) { if (String(id).startsWith('sim:')) { simAbrir(String(id).slice(4), tab); return; } const st = S.sites.find(x => x.id === id); if (!st) return; S.site = st; S.sim = null; S.view = 'site'; S.tab = tab || 'maqueta'; S.link = {}; S.sitiosUI = {}; S.acc = null; S.manForm = null; ls.set('ondi.site.' + orgId(), id); history.replaceState(null, '', '#c'); render(); scrollTo(0, 0); }
 document.addEventListener('click', e => { const a = e.target.closest('[data-a]'); if (!a || !S.auth && a.dataset.a !== 'logout') return; const k = a.dataset.a;
   if (k === 'logout') return S.demo ? demoSalir() : logout();
   if (k === 'demo') return demoEntrar();
@@ -2131,7 +2117,7 @@ document.addEventListener('change', async e => {
 const arm = (key) => { if (S.armed === key) { S.armed = null; return true; } S.armed = key; render(); setTimeout(() => { if (S.armed === key) { S.armed = null; render(); } }, 4000); return false; };
 document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[data-fij],[data-vig]')) { e.preventDefault(); e.target.click(); } });
 document.addEventListener('click', async e => { if (S.modal && e.target.matches('[data-closemodal]')) { S.modal = null; render(); return; }
-  const t = e.target.closest('[data-fij],[data-vig],[data-docir],[data-nav],[data-sim],[data-site],[data-tab],[data-do],[data-pick],[data-rm],[data-atab],[data-htab],[data-sidetog],[data-tema],[data-navg],[data-ball],[data-bgo],[data-bfull],[data-probar],[data-goaj],[data-buscar],[data-unlink],[data-probar],[data-sorgref],[data-sorgall],[data-pickorg],[data-al],[data-alf],[data-alref],[data-clif],[data-ctdel],[data-ctav],[data-eqtab],[data-eqf],[data-delkey],[data-manedit],[data-mandel],[data-pf],[data-stab],[data-sin],[data-sout],[data-sgo],[data-sact],[data-snota],[data-srej],[data-repopen],[data-repsug],[data-repsave],[data-intnew],[data-intref],[data-intbaja],[data-snmpdel]'); if (!t || S.auth) return;
+  const t = e.target.closest('[data-fij],[data-vig],[data-docir],[data-alhij],[data-nav],[data-sim],[data-site],[data-tab],[data-do],[data-pick],[data-rm],[data-atab],[data-htab],[data-sidetog],[data-tema],[data-navg],[data-ball],[data-bgo],[data-bfull],[data-probar],[data-goaj],[data-buscar],[data-unlink],[data-probar],[data-sorgref],[data-sorgall],[data-pickorg],[data-al],[data-alf],[data-alref],[data-clif],[data-ctdel],[data-ctav],[data-eqtab],[data-eqf],[data-delkey],[data-manedit],[data-mandel],[data-pf],[data-stab],[data-sin],[data-sout],[data-sgo],[data-sact],[data-snota],[data-srej],[data-repopen],[data-repsug],[data-repsave],[data-intnew],[data-intref],[data-intbaja],[data-snmpdel]'); if (!t || S.auth) return;
   if (t.dataset.repopen) { const h = t.dataset.repopen; S.rep[h] = 'cargando'; render(); fn({ accion: 'consola', hostId: h }).then(r => { S.rep[h] = repInit(r); render(); }).catch(er => { S.rep[h] = { error: errTxt(er) }; render(); }); return; }
   if (t.dataset.repsug) { const R = S.rep[t.dataset.repsug], cli = s => (R.sitios.find(x => x.siteId === s) || {}).cliente || ''; R.equipos.forEach(d => { R.sel[d.mac] = cli(d.sugerido); }); render(); return; }
   if (t.dataset.repsave) { const h = t.dataset.repsave, R = S.rep[h]; if (!R || R.saving) return; const asig = {}; R.clientes.forEach(c => { asig[c.id] = []; }); R.equipos.forEach(d => { const v = R.sel[d.mac]; if (v && asig[v]) asig[v].push(d.mac); }); R.saving = true; render();
@@ -2143,7 +2129,7 @@ document.addEventListener('click', async e => { if (S.modal && e.target.matches(
     if (t.dataset.sact) { const r = await SB.rpc('ondi_super_empresa', { o: t.dataset.sact, nuevo_plan: null, activa: t.dataset.v === '1', nota: null }); if (r.error) throw r.error; S.sp = null; render(); return; }
     if (t.dataset.snota) { const e2 = S.sp.empresas.find(x => x.org_id === t.dataset.snota), n = prompt('Nota interna sobre ' + (e2 ? e2.name : 'la empresa') + ':', (e2 && e2.notas) || ''); if (n === null) return; const r = await SB.rpc('ondi_super_empresa', { o: t.dataset.snota, nuevo_plan: null, activa: null, nota: n }); if (r.error) throw r.error; S.sp = null; render(); return; }
     if (t.dataset.srej) { const r = await SB.rpc('ondi_super_asignar', { sol: +t.dataset.srej, o: null, s: null, nuevo: null }); if (r.error) throw r.error; toast('Solicitud rechazada'); S.sp = null; render(); return; } } catch (er) { toast(errTxt(er)); return; }
-  if ('sim' in t.dataset) { S.view = 'sim'; S.site = null; S.sim = t.dataset.sim || null; S.modal = null; render(); scrollTo(0, 0); return; }
+  if ('sim' in t.dataset) { S.modal = null; if (t.dataset.sim) { simAbrir(t.dataset.sim); return; } S.view = 'sim'; S.site = S.sim = null; render(); scrollTo(0, 0); return; }
   if (t.dataset.nav) { S.view = t.dataset.nav; S.site = null; S.sim = null; if (S.view === 'super') S.sp = null; if (S.view === 'pedidos' || S.view === 'ayuda') S.ped = null; history.replaceState(null, '', location.pathname); render(); scrollTo(0, 0); return; }
   if (t.dataset.fij) { e.preventDefault(); e.stopPropagation(); fijToggle(t.dataset.fij); return; }
   if (t.dataset.vig) { e.preventDefault(); e.stopPropagation(); const st = S.sites.find(x => x.id === t.dataset.vig); if (!st || !editor()) return; const v = !vigila(st); st.data = { ...(st.data || {}), monitoreo: v }; render();
@@ -2174,6 +2160,7 @@ document.addEventListener('click', async e => { if (S.modal && e.target.matches(
       for (const o of S.sites.filter(o => o.id !== st.id && o.data && o.data[k] && o.data[k].hostId === hostId && o.data[k].siteId === siteId)) { await saveSite(o, { data: { [k]: null } }); delete S.eq[o.id]; }
       await saveSite(st, { data: { [k]: { hostId, siteId, nombre: x ? x.nombre : siteId, propia: false, at: new Date().toISOString() } } }); delete S.eq[st.id]; toast('Enlazado con ' + (x ? x.nombre : siteId)); render(); return; }
     if (t.dataset.alref) { loadAlertas(); return; }
+    if (t.dataset.alhij) { const id = +t.dataset.alhij, A = S.alAb = S.alAb || new Set(); A.has(id) ? A.delete(id) : A.add(id); render(); return; }
     if (t.dataset.clif !== undefined) { S.cliF = t.dataset.clif; render(); return; }
     if (t.dataset.alf && t.tagName === 'BUTTON') { S.alF[t.dataset.alf] = t.dataset.v; render(); return; }
     if (t.dataset.al) { const id = +t.dataset.id, x = ((S.al && S.al.list) || []).find(o => o.id === id), k = t.dataset.al; if (!x) return; t.disabled = true;
@@ -2224,10 +2211,10 @@ document.addEventListener('click', async e => { if (S.modal && e.target.matches(
     if (a === 'maqfull') { const b = $('#maqbox'); if (!b) return; if (b.requestFullscreen && !document.fullscreenElement) b.requestFullscreen().catch(() => b.classList.toggle('full')); else if (document.fullscreenElement) document.exitFullscreen(); else b.classList.toggle('full'); }
     if (a === 'maqexport') { const blob = new Blob([JSON.stringify(MAQ && MAQ.state || {}, null, 1)], { type: 'application/json' }), u = URL.createObjectURL(blob), l = document.createElement('a'); l.href = u; l.download = 'maqueta-' + st.name.replace(/[^\w-]+/g, '-').toLowerCase() + '.json'; l.click(); setTimeout(() => URL.revokeObjectURL(u), 2000); }
     if (a === 'vigok' || a === 'vigsel') { S.vigSel = a === 'vigsel'; render(); return; }
-    if (a === 'maqimport') { const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json,application/json,image/*,.pdf,application/pdf'; inp.onchange = async () => { const f = inp.files[0]; if (!f) return;
-      // un plano (imagen) va a la maqueta como plano de fondo, para calcar encima; un PDF todavía no se puede leer acá
-      if (/^image\//.test(f.type) || /\.(png|jpe?g|webp|gif|heic)$/i.test(f.name)) { let M = null; try { M = $('#maqframe') && $('#maqframe').contentWindow.__maqueta; } catch (er) {} if (!M || !M.subirPlano) { toast('Abrí la maqueta y esperá que cargue para subir el plano'); return; } M.subirPlano(f); toast('Plano puesto en la maqueta: medí una distancia conocida para darle la escala y calcá encima'); return; }
-      if (/pdf$/i.test(f.type) || /\.pdf$/i.test(f.name)) { toast('El PDF todavía no se puede leer acá: exportá el plano como PNG o JPG (o sacale una captura) y subí esa imagen'); return; } try { const d = JSON.parse(await f.text()); if (!d || d.v !== 1) throw 0;
+    if (a === 'maqimport') { const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json,application/json,image/*,.pdf,application/pdf,.dxf,.dwg'; inp.onchange = async () => { const f = inp.files[0]; if (!f) return;
+      // un plano lo lee la maqueta: se repasa lo leído y se construye
+      if (/^image\//.test(f.type) || /\.(png|jpe?g|webp|gif|heic|pdf|dxf|dwg)$/i.test(f.name)) { let M = null; try { M = $('#maqframe') && $('#maqframe').contentWindow.__maqueta; } catch (er) {} if (!M || !M.traerPlano) toast('Abrí la maqueta y esperá que cargue para traer el plano'); else M.traerPlano(f); return; }
+      try { const d = JSON.parse(await f.text()); if (!d || d.v !== 1) throw 0;
         const cur = (MAQ && MAQ.state) || {}, merged = { ...cur, ...d, meta: { ...(cur.meta || {}), ...(d.meta || {}) } };
         const r = await SB.from('ondi_maquetas').upsert({ org_id: st.org_id, site_id: st.id, data: merged }, { onConflict: 'org_id,site_id' }); if (r.error) throw r.error; toast('Armado importado'); mountMaq(); } catch (er) { toast(er && er.message ? errTxt(er) : 'Ese archivo no es un armado de maqueta.'); } }; inp.click(); }
   } catch (er) { toast(errTxt(er)); } });
@@ -2235,7 +2222,7 @@ document.addEventListener('submit', async e => { const f = e.target.closest('[da
   try {
     if (k === 'newsite') { const base = (f.querySelector('input[name=base]:checked') || {}).value || 'vacia', data = { base }; if (v('ns_dir')) data.direccion = v('ns_dir'); if (v('ns_rs')) data.razon = v('ns_rs');
       const r = await SB.from('ondi_sites').insert({ org_id: orgId(), name: v('ns_name'), data }).select().single(); if (r.error) throw r.error; S.sites.push(r.data); S.sites.sort((a, b) => a.name.localeCompare(b.name, 'es')); S.modal = null;
-      openSite(r.data.id, 'maqueta'); toast(base === 'plano' ? 'Cliente creado. Arrastrá el plano o la foto a la maqueta para empezar.' : 'Cliente creado'); }
+      openSite(r.data.id, 'maqueta'); toast(base === 'plano' ? 'Cliente creado. Tocá «Traer un plano» o arrastralo a la maqueta.' : 'Cliente creado'); }
     if (k === 'keyorg' || k === 'keysite') { const m = f.dataset.k, val = v((k === 'keyorg' ? 'ko-' : 'ks-') + m); if (!val) throw { message: 'clave_invalida' }; const sc = k === 'keyorg' ? '' : st.id;
       const r = await SB.rpc(m === 'unifi' ? 'ondi_set_unifi' : 'ondi_set_clave', m === 'unifi' ? { o: orgId(), alcance: sc, clave: val } : { o: orgId(), alcance: sc, marca: m, clave: val }); if (r.error) throw r.error;
       toast('Clave guardada en el servidor'); S.test[m] = null; delete S.sitiosOrg[m]; await loadClaves();
@@ -2259,7 +2246,7 @@ document.addEventListener('submit', async e => { const f = e.target.closest('[da
     if (k === 'sincro') { const on = !!($('#sx_on') || {}).checked, r = await SB.rpc('ut_sincro_guardar', { o: orgId(), activa: on, receta: 'ondi.caido>olumi.ticket', ajustes: { on, min: +v('sx_min') || 60, corte: +v('sx_corte') || 5, tope: +v('sx_tope') || 10 } });
       if (r.error) throw r.error; S.sincro = { ...(r.data || {}), org: orgId() }; toast(on ? 'Listo: los tickets se abren solos' : 'Listo: no se abren tickets solos'); render(); }
     if (k === 'perfil') { const r = await SB.auth.updateUser({ data: { name: v('pf_name') } }); if (r.error) throw r.error; S.user = r.data.user; toast('Guardado'); render(); }
-    if (k === 'pedunity' || k === 'pedcli') { const fd = new FormData(f), r = await SB.rpc('ondi_pedir', { o: orgId(), s: k === 'pedcli' ? S.ctx.site : '', tp: fd.get('t'), txt: fd.get('x'), a_unity: k === 'pedunity' }); if (r.error) throw r.error; toast(k === 'pedunity' ? 'Pedido mandado a Unity Tech' : 'Pedido mandado'); S.ped = null; render(); }
+    if (k === 'pedunity' || k === 'pedcli') { const fd = new FormData(f), r = await SB.rpc('ondi_pedir', { o: orgId(), s: k === 'pedcli' ? S.ctx.site || (S.site || {}).id : '', tp: fd.get('t'), txt: fd.get('x'), a_unity: k === 'pedunity' }); if (r.error) throw r.error; toast(k === 'pedunity' ? 'Pedido mandado a Unity Tech' : staff() ? 'Listo: quedó en Pedidos' : 'Pedido mandado'); S.ped = null; S.modal = null; render(); }
     if (k === 'pedresp') { const fd = new FormData(f), r = await SB.from('ondi_pedidos').update({ estado: fd.get('e'), respuesta: fd.get('r') || null }).eq('id', +f.dataset.id); if (r.error) throw r.error; toast('Pedido guardado'); S.ped = null; render(); }
     if (k === 'pedsuper') { const fd = new FormData(f), r = await SB.rpc('ondi_super_responder', { p: +f.dataset.id, nuevo_estado: fd.get('e'), resp: fd.get('r') || null }); if (r.error) throw r.error; toast('Respuesta guardada'); S.sp = null; render(); }
     if (k === 'sasig') { const fd = new FormData(f), [o, s2] = String(fd.get('c')).split('|'), r = await SB.rpc('ondi_super_asignar', { sol: +f.dataset.id, o, s: s2, nuevo: fd.get('r') }); if (r.error) throw r.error; toast('Acceso dado'); S.sp = null; render(); }
@@ -2673,14 +2660,14 @@ function rolesView() { if (!S.org) { setTimeout(loadOrg, 0); return '<div class=
     <div class="tscroll"><table class="perm"><thead><tr><th></th><th>Ver</th><th>Pedir</th><th>Editar</th></tr></thead><tbody>${PERMC.map(([q, rs]) => `<tr><td>${q}</td>${['ver', 'pedir', 'editar'].map(r => `<td>${rs.includes(r) ? SI : NO}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`; }
 /* ---------- clientes: la configuración de cada uno, en una sola lista ---------- */
 function clientesCfgView() { const L = S.sites || [], q = (S.cfgQ || '').trim().toLowerCase(), F = L.filter(st => !q || [st.name, st.data && st.data.direccion].join(' ').toLowerCase().includes(q));
-  const base = st => ({ motor: 'Motor común', generica: 'Galpón genérico', vacia: 'En blanco', plano: 'Desde un plano', polo: 'Ejemplo' })[(st.data && st.data.base) || 'vacia'] || '—';
+  const base = st => (st.data || {}).maqueta ? 'Con maqueta' : '<span class="muted">Sin maqueta</span>';
   const enl = L.filter(st => linksOf(st).length).length;
   return `<div class="kpis"><div><b>${L.length}</b><span>clientes</span></div><div><b>${enl}</b><span>con monitoreo en vivo</span></div><div><b>${L.length - enl}</b><span>sin enlazar</span></div></div>
     <div class="card"><div class="pad" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding-bottom:8px"><h2 style="margin:0">Configuración de cada cliente</h2><span class="grow"></span><input id="cfgq" type="search" placeholder="Buscar cliente" value="${esc(S.cfgQ || '')}" aria-label="Buscar cliente" class="inq"></div>
-    <div class="tscroll"><table><thead><tr><th>Cliente</th><th>Monitoreo</th><th>Equipos</th><th>Maqueta</th><th></th></tr></thead><tbody>${F.map(st => { const l = linksOf(st), r = resumen(st);
+    <div class="tscroll"><table class="t-cf"><thead><tr><th>Cliente</th><th>Monitoreo</th><th>Equipos</th><th>Maqueta</th><th></th></tr></thead><tbody>${F.map(st => { const l = linksOf(st), r = resumen(st);
       return `<tr><td><b>${esc(st.name)}</b><br><span class="muted" style="font-size:12.5px">${esc((st.data && st.data.direccion) || '')}</span></td>
         <td>${l.length ? l.map(k => `<span class="pill ok">${esc(BR[k].n)}</span>`).join(' ') : '<span class="pill off">Sin enlazar</span>'}</td>
-        <td>${r ? `${r.total}${r.caidos ? ` · <span style="color:var(--crit)">${r.caidos} caídos</span>` : ''}` : '—'}</td><td>${base(st)}</td>
+        <td>${r ? `${r.total}${r.caidos ? ` · <span style="color:var(--crit)">${r.caidos} ${r.caidos === 1 ? 'caído' : 'caídos'}</span>` : ''}` : '—'}</td><td>${base(st)}</td>
         <td><div class="cfga"><button class="btn sm" data-site="${esc(st.id)}" data-sitetab="integ">Integraciones</button><button class="btn sm" data-site="${esc(st.id)}" data-sitetab="accesos">Accesos</button><button class="btn sm" data-site="${esc(st.id)}" data-sitetab="doc">Documentación</button><button class="btn sm" data-site="${esc(st.id)}" data-sitetab="datos">Datos</button></div></td></tr>`; }).join('') || '<tr><td colspan="5" class="muted">No hay clientes con ese nombre.</td></tr>'}</tbody></table></div></div>`; }
 document.addEventListener('input', e => { if (e.target.id === 'docsq') { S.docsQ = e.target.value; const pos = e.target.selectionStart; render(); const n = $('#docsq'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (er) {} } } });
 document.addEventListener('input', e => { if (e.target.id === 'cfgq') { S.cfgQ = e.target.value; const pos = e.target.selectionStart; render(); const n = $('#cfgq'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (x) {} } } });
@@ -2688,13 +2675,15 @@ document.addEventListener('input', e => { if (e.target.id === 'cfgq') { S.cfgQ =
 // menú «Documentación»: se elige el cliente y se abre su documentación de racks, equipos y fibras
 // Documentación: todos los racks y gabinetes de todos los clientes en una lista; un toque abre ese rack adentro del cliente, ya en Documentación
 async function docsCargar() { if (S.docsG && S.docsG.org === orgId()) return; S.docsG = { org: orgId(), cargando: true, por: {} };
-  const r = await SB.from('ondi_maquetas').select('site_id,motor:data->motor,escena:data->escena,cabs:data->cabs,docidx:data->docidx,devs:data->devs,removed:data->removed').eq('org_id', orgId());
+  if (S.demo) { const por = {}, crudo = {}; for (const st of S.sites) { const g = await simEscena(String(st.id).slice(4)); if (g) { crudo[st.id] = g; por[st.id] = docRacks(g, null); } } S.docsG = { org: orgId(), por, crudo, at: Date.now() + 1e12 }; if (S.view === 'docs') render(); return; }
+  const r = await SB.from('ondi_maquetas').select('site_id,motor:data->motor,escena:data->escena,cabs:data->cabs,docidx:data->docidx,devs:data->devs,removed:data->removed,campo:data->campo').eq('org_id', orgId());
   if (r.error) { S.docsG = { org: orgId(), error: errTxt(r.error), por: {} }; if (S.view === 'docs') render(); return; }
-  const por = {}; for (const w of r.data || []) { try { por[w.site_id] = docRacks(w, S.docIdx[w.site_id] || null); } catch (e) { por[w.site_id] = []; } }
-  S.docsG = { org: orgId(), por, at: Date.now() }; if (S.view === 'docs') render(); else if ($('#topq') && $('#topq').value) topPintar(); }
-function docsView() { const L = ordenSitios(S.sites || []), G = S.docsG, q = (S.docsQ || '').trim().toLowerCase();
+  const por = {}, crudo = {}; for (const w of r.data || []) { crudo[w.site_id] = w; try { por[w.site_id] = docRacks(w, S.docIdx[w.site_id] || null); } catch (e) { por[w.site_id] = []; } }
+  S.docsG = { org: orgId(), por, crudo, at: Date.now() }; if (S.view === 'docs') render(); }
+const docsView = () => `<div class="wrap">${docsCuerpo()}</div>`;
+function docsCuerpo() { const L = ordenSitios(S.sites || []), G = S.docsG, q = (S.docsQ || '').trim().toLowerCase();
   if (!G || G.org !== orgId() || (G.at && Date.now() - G.at > 120000)) setTimeout(() => { if (S.docsG && S.docsG.at && Date.now() - S.docsG.at > 120000) S.docsG = null; docsCargar(); }, 0);
-  const head = `<div class="pagehead"><div><h1>Documentación</h1><p class="muted">Los racks y gabinetes de todos tus clientes. Tocá uno y se abre directo, adentro del cliente.</p></div></div>`;
+  const head = `<div class="head"><div><h1>Documentación</h1><p>Los racks y gabinetes de todos tus clientes. Tocá uno y se abre adentro de su lugar.</p></div></div>`;
   if (!L.length) return head + '<div class="card empty"><b>Todavía no hay clientes</b><span>Creá un cliente y documentá sus racks.</span></div>';
   if (!G || G.cargando) return head + '<div class="card pad muted">Cargando la documentación…</div>';
   if (G.error) return head + `<div class="card pad"><p class="prb-e">${esc(G.error)}</p></div>`;
@@ -2850,19 +2839,20 @@ function navHash() { if (S.auth || !S.user || /type=recovery|access_token/.test(
 render = (o => function () { const r = o.apply(this, arguments); navHash(); if (S.maqCh && !(S.view === 'site' && S.tab === 'maqueta' && S.site && S.site.id === S.maqChSite)) maqPresFin(); return r; })(render);
 docPaint = (o => function () { const r = o.apply(this, arguments); navHash(); return r; })(docPaint);
 // diseño «hilo» (hilo.js, apagado de fábrica): lo que necesita leer de la app, y un aviso después de cada pintada
-Object.assign(window.__ondiApp, { staff, editor, admin, vigila, linksOf, resumen, alAb, claveDe, CLOUD, BR, SIMS, HTABS, ROLN, openSite, topBuscar, topIr, docsCargar, temaPoner, temaOscuro, fijGet, ordenSitios, nombreYo, inicial, toast });
-render = (o => function () { const r = o.apply(this, arguments); try { if (window.ondiHilo) window.ondiHilo.pintado(); } catch (e) { tecnico('hilo', e); } return r; })(render);
+Object.assign(window.__ondiApp, { staff, editor, admin, vigila, linksOf, resumen, alAb, claveDe, CLOUD, BR, SIMS, HTABS, ROLN, openSite, irA, irDoc, hacer, docsCargar, temaPoner, temaOscuro, fijGet, ordenSitios, nombreYo, inicial, toast });
+render = (o => function () { const r = o.apply(this, arguments); try { if (window.ondiHilo) window.ondiHilo.pintado(); if (window.ondiLugar) window.ondiLugar.pintado(); if (window.ondiPanel) window.ondiPanel.pintado(); } catch (e) { tecnico('hilo', e); } return r; })(render);
 // Estilo (18/12): «Ondi» (la identidad de la web: Oxanium, los hilos, las bocas con luces) o «Familia» (la de antes, la de Olumi y Kliva).
 // Lo elige cada uno en Ajustes › Apariencia; queda en su cuenta (user_metadata.ondi_estilo) y en este navegador (ondi.estilo). En la beta arranca en «Ondi».
 // Lo que cambia es todo CSS (bloque «Estilo Ondi» al final del <style>); acá solo se pone el atributo, se guarda y se dibuja la red de puntos de la entrada.
 const ESTILOS = [['ondi', 'Ondi', 'La de la web: títulos en Oxanium, los colores de los hilos de la fibra y el estado de cada equipo en una boca con sus dos luces.'],
   ['familia', 'Familia', 'La que comparte con Olumi y Kliva: vidrio, letra del sistema y esquinas redondeadas.']];
 const estilo = () => document.documentElement.dataset.estilo || 'familia';
-let estiloT, estiloDe = null;
+let estiloDe = null; const estiloT = {};
 function estiloPoner(v, guardar) { if (!ESTILOS.some(e => e[0] === v)) return; const R = document.documentElement; if (v === 'familia') delete R.dataset.estilo; else R.dataset.estilo = v; ls.set('ondi.estilo', v);
-  if (guardar && S.user && !S.demo) { const md = S.user.user_metadata = S.user.user_metadata || {}; md.ondi_estilo = v; clearTimeout(estiloT);
-    estiloT = setTimeout(async () => { try { const r = await SB.auth.updateUser({ data: { ondi_estilo: v } }); if (r && r.error) throw r.error; } catch (e) { tecnico('estilo', e); } }, 400); }
-  redEntrada(); }
+  if (guardar) gusto('ondi_estilo', v); redEntrada(); }
+// lo que cada uno elige para sí queda en su cuenta: se ve igual en la compu y en el celular
+function gusto(k, v) { if (!S.user || S.demo) return; const md = S.user.user_metadata = S.user.user_metadata || {}; md[k] = v; clearTimeout(estiloT[k]);
+  estiloT[k] = setTimeout(async () => { try { const r = await SB.auth.updateUser({ data: { [k]: v } }); if (r && r.error) throw r.error; } catch (e) { tecnico(k, e); } }, 400); }
 const estiloMuestra = k => k === 'ondi' ? `<span class="apm apm-o" aria-hidden="true"><span class="s"><i></i><i></i><i></i><i></i></span><span class="m"><span class="t">ondi</span><span class="r"><i></i><span></span><b>AP-12</b></span><span class="r"><i></i><span></span><b>SW-N1</b></span><span class="r"><i></i><span></span></span><span class="k"></span></span></span>`
   : `<span class="apm apm-f" aria-hidden="true"><span class="s"><i></i><i></i><i></i><i></i></span><span class="m"><span class="t">ondi</span><span class="r"><i></i><span></span></span><span class="r"><i></i><span></span></span><span class="r"><i></i><span></span></span><span class="k"></span></span></span>`;
 const estiloHTML = () => `<div class="card pad apsel"><h2>Estilo</h2><p class="muted">Cómo se ve Ondi para vos. Queda guardado en tu cuenta: lo ves igual en la compu y en el celular, y no cambia lo que ven los demás.</p>
@@ -2890,6 +2880,24 @@ new MutationObserver(() => { if ($('#root > .auth')) redEntrada(); }).observe(do
 render = (o => function () { if (S.user && S.user.id !== estiloDe) { estiloDe = S.user.id; const m = S.user.user_metadata && S.user.user_metadata.ondi_estilo; if (m && !new URLSearchParams(location.search).get('estilo')) estiloPoner(m); }
   const r = o.apply(this, arguments); if (S.auth) redEntrada(); return r; })(render);
 window.__ondiApp.estiloHTML = estiloHTML;
+// el lugar del cliente (lugar.js): lo que lee de la app y lo que le pide hacer
+const eqLista = st => { const E = S.eq[st.id]; return [...((E && E.list) || []).map(d => ({ ...d, uid: st.sim ? 'sim:' + d.id : (d.marca || 'unifi') + ':' + (d.mac || d.id) })), ...(S.man[st.id] || []).map(d => ({ ...d, uid: 'man:' + d.id, mac: (d.data && d.data.mac) || '' }))]; };
+const estadoMaq = st => st.sim ? (S.simG || {})[st.id.slice(4)] || null : MAQ && MAQ.site === st.id ? MAQ.state : S.docPrev[st.id] || null;
+const eqLeyendo = st => !!linksOf(st).length && !S.eq[st.id], eqTraer = st => { if (!S.eq[st.id]) loadEq(st).catch(() => {}); };
+// las caídas del último mes para el cliente final: las de su lugar, y solo si la instaladora le prendió el informe (Accesos)
+const veHist = st => staff() || !!((st && st.data) || {}).verInforme;
+const caidasCli = st => st && veHist(st) ? SB.from('ondi_alertas').select('id,site_id,uid,equipo,tipo,modelo,ip,estado,desde,volvio,cerrada').eq('org_id', st.org_id).eq('site_id', st.id).gte('desde', new Date(Date.now() - 30 * 864e5).toISOString()).order('desde', { ascending: false }).limit(500) : Promise.resolve({ data: [] });
+// pedirle algo a la instaladora desde un equipo (o, la instaladora, dejarlo anotado en Pedidos)
+const puedePedir = () => !S.demo && (staff() ? editor() : ['pedir', 'editar'].includes(S.myRol)), pedirServicio = (st, o) => { if (st.sim) { toast('En la demostración no se manda nada.'); return; } S.modal = 'pedir'; S.pedDe = o ? o.nombre + (o.lugar ? ' (' + o.lugar + ')' : '') : ''; render(); };
+async function alertaHacer(al, k) { const tk = k === 'ticket', r = tk ? await SB.rpc('ondi_alerta_ticket', { a: al.id, detalle: null }) : await SB.rpc('ondi_alerta_estado', { a: al.id, e: 'notificada', n: 'En revisión · ' + nombreYo() });
+  toast(r.error ? /sin_olumi/.test(r.error.message || '') ? 'No encontré Olumi en esta cuenta' : errTxt(r.error) : tk ? 'Ticket ' + r.data + ' creado en Olumi' : 'Marcada en revisión: el equipo ve que ya la estás mirando'); await loadAlertas(); }
+// la foto de cada lugar (fotos.js) va con su maqueta, opcional. Se manda solo si recién se la editó: así no queda como un cambio aparte en la actividad
+async function fotoGuardar(st, f) { if (!siteEd() || !S.maqAt || S.maqAt.id !== st.id || Date.now() - S.maqAt.t > 9e5 || JSON.stringify(f).length > 2e5) return; try { await SB.rpc('ondi_maqueta_parche', { o: st.org_id, s: st.id, d: { foto: f } }); } catch (e) {} }
+const fotosDe = async ids => { const r = await SB.from('ondi_maquetas').select('site_id,foto:data->foto').eq('org_id', orgId()).in('site_id', ids); return r.error ? [] : (r.data || []).filter(x => x.foto); };
+// lo dibujado y documentado de un cliente, sin abrirlo (el Panel y el buscador)
+async function docDe(st) { if (estadoMaq(st)) return estadoMaq(st); if (st.sim) return simEscena(String(st.id).slice(4)); const r = await SB.from('ondi_maquetas').select('data').eq('org_id', st.org_id).eq('site_id', st.id).maybeSingle(); const d = r.data && r.data.data; return d && d.v === 1 ? docBase(st, d) : null; }
+const abrirRack = (st, p, boca) => { if (!$('#maqbox')) { S.docIni = p.id; openSite(st.id, 'doc'); return; } docFlot(st, p, 'frente', boca); };
+Object.assign(window.__ondiApp, { siteEd, eqTipo, eqLista, estadoMaq, loadAlertas, veHist, puedePedir, pedirServicio, alertaHacer, abrirRack, maqDocH, simIP, simSwitches, simCaer, simNormal, demoAlertas, eqLeyendo, eqTraer, gusto, mantenerBtn, contactosDe, fotoGuardar, fotosDe, docDe, docRed });
 })();
 </script>
 <script src="nativo.js?v=2"></script>

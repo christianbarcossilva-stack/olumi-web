@@ -1,14 +1,15 @@
 // Ondi beta · «hilo» (15/12/2026): menú en dos niveles, escala de botones y espacios, tarjetas de medida arriba de cada pantalla,
-// buscador de comandos (Ctrl K / ⌘K) y el asistente a la derecha. Todo APAGADO de fábrica (regla del 14/11: lo estético se propone).
+// y el asistente a la derecha. Todo APAGADO de fábrica (regla del 14/11: lo estético se propone).
 // Se prende con ?diseno=hilo (menú y botones), ?diseno=asistente (la burbuja), ?diseno=futuro (noche futurista, con el menú nuevo y de noche),
 // ?diseno=todo (las tres) o ?diseno=normal (apaga todo); o en Ajustes › Apariencia. Queda guardado en este navegador (ondi.diseno).
 // La app le pasa sus datos por window.__ondiApp (ver el final de index.html); acá no se guarda nada en la base.
-import { IC } from '../../motor/beta/iconos.js?v=3';
+import { IC } from '../../motor/beta/iconos.js?v=11';
 import { crearAsistente, parecido } from '../../asistente.js?v=1';
 
 const ico = (k, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k] || ''}</svg>`;
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const A = () => window.__ondiApp || {};
+const buscador = () => window.ondiBuscar && ondiBuscar.abrir();   // el único que hay (buscar.js)
 const D = document.documentElement, $ = s => document.querySelector(s);
 const MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 
@@ -54,7 +55,7 @@ const esta = o => { const S = A().S; if (!S || o.sep || o.hacer) return false;
   if (o.site) return S.view === 'site' && S.site && S.site.id === o.site && (!o.tab || S.tab === o.tab);
   if (o.htab) return S.view === 'herr' && (S.htab === o.htab || (o.htab === 'escaneo' && !S.htab));
   if (o.atab) return S.view === 'ajustes' && (S.atab || 'empresa') === o.atab;
-  if (o.sim) return S.view === 'sim' && S.sim === o.sim;
+  if (o.sim) return S.view === 'site' && !!S.site && S.site.id === 'sim:' + o.sim;
   if (o.nav) return S.view === o.nav && (o.nav !== 'sim' || !S.sim) || (o.nav === 'clientes' && S.view === 'clientes'); return false; };
 function areaActual(L) { L = L || areas(); const S = A().S || {};
   for (const ar of L) for (const o of ar.ops) if (esta(o) && !o.site) return ar;
@@ -69,7 +70,7 @@ function ir(o) { const a = A(), S = a.S; if (!o || !S) return;
   S.site = null; S.sim = null; S.modal = null;
   if (o.htab) { S.view = 'herr'; S.htab = o.htab; }
   else if (o.atab) { S.view = 'ajustes'; S.atab = o.atab; }
-  else if (o.sim) { S.view = 'sim'; S.sim = o.sim; }
+  else if (o.sim) { a.openSite('sim:' + o.sim); return; }
   else if (o.nav) { S.view = o.nav; if (o.nav === 'super') S.sp = null; if (o.nav === 'pedidos' || o.nav === 'ayuda') S.ped = null; }
   try { history.replaceState(null, '', location.pathname + location.hash.replace(/^#c$/, '')); } catch (e) {}
   a.render(); scrollTo(0, 0); }
@@ -151,57 +152,25 @@ function pintarMedidas() { const L = medidas(), w = $('#main > .wrap') || ($('#m
 /* ---------- después de cada pintada de la app ---------- */
 function pintado() { if (!OP.hilo) { asisSync(); return; } try { pintarNav(); pintarArriba(); pintarMedidas(); } catch (e) { console.warn('[ondi hilo]', e); } asisSync(); }
 
-/* ---------- buscador de comandos (Ctrl K / ⌘K) ---------- */
-let PAL = null;
-function palItems(q) { const a = A(), S = a.S || {}, out = [], L = areas();
-  const acc = [...(a.admin && a.admin() && !S.demo ? [{ t: 'Nuevo cliente', s: 'Acción', ic: 'mas', o: { hacer: 'newsite' }, k: 'crear alta cliente' }] : []),
-    ...(a.staff && a.staff() ? [{ t: 'Informe del mes', s: 'Acción', ic: 'doc', o: { hacer: 'informe' }, k: 'pdf disponibilidad caidas' }] : []),
-    { t: a.temaOscuro && a.temaOscuro() ? 'Pasar a modo día' : 'Pasar a modo noche', s: 'Acción', ic: a.temaOscuro && a.temaOscuro() ? 'sol' : 'luna', f: () => a.temaPoner(a.temaOscuro() ? 'light' : 'dark'), k: 'tema oscuro claro noche dia' },
-    ...(OP.asistente ? [{ t: 'Abrir el asistente', s: 'Acción', ic: 'chispa', f: () => { if (ASIS) { ASIS.mostrar(true); ASIS.abrir(); } }, k: 'ayuda preguntar' }] : []),
-    { t: 'Salir', s: 'Acción', ic: 'salir', o: null, f: () => { const b = document.createElement('button'); b.dataset.a = 'logout'; b.hidden = true; document.body.appendChild(b); b.click(); b.remove(); }, k: 'cerrar sesion' }];
-  const pant = []; for (const ar of L) for (const o of ar.ops) { if (o.sep || o.site) continue; pant.push({ t: o.t, s: ar.t + (o.s ? ' · ' + o.s : ''), ic: o.hacer ? (o.ic || 'mas') : ar.ic, o, k: (CLAVES[o.nav || o.htab || o.atab || o.hacer] || []).join(' ') }); }
-  if (!q.trim()) return [...pant.slice(0, 7).map(x => ({ ...x, g: 'Ir a' })), ...acc.map(x => ({ ...x, g: 'Acciones' }))];
-  const p = x => parecido(q, x.t, x.s || '', x.k || '');
-  for (const x of pant) { const v = p(x); if (v) out.push({ ...x, g: 'Pantallas', v }); }
-  if (a.topBuscar) { if (!S.docsG && a.docsCargar && a.staff && a.staff()) a.docsCargar(); for (const r of a.topBuscar(q)) { if (r.k === 'nav') continue;
-    out.push({ t: r.n, s: r.s, ic: r.k === 'site' ? 'edificio' : 'rack', g: r.k === 'site' ? 'Clientes' : 'Racks y gabinetes', v: 5, f: () => a.topIr(r) }); } }
-  for (const x of acc) { const v = p(x); if (v) out.push({ ...x, g: 'Acciones', v }); }
-  const G = ['Clientes', 'Racks y gabinetes', 'Pantallas', 'Acciones']; return out.sort((x, y) => G.indexOf(x.g) - G.indexOf(y.g) || y.v - x.v).slice(0, 12); }
-function palAbrir() { if (!PAL) { PAL = document.createElement('div'); PAL.className = 'hl-pal'; PAL.hidden = true;
-    PAL.innerHTML = `<div class="hl-palc" role="dialog" aria-modal="true" aria-label="Buscar o ir a"><label class="hl-palq">${ico('buscar', 20)}<input type="search" placeholder="Buscá un cliente, un rack, una pantalla o una acción" aria-label="Buscar o ir a" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="hl-pall"><kbd>Esc</kbd></label><div class="hl-pall" id="hl-pall" role="listbox"></div><p class="hl-palp"><span><kbd>↑</kbd><kbd>↓</kbd> elegir</span><span><kbd>Enter</kbd> ir</span><span><kbd>Esc</kbd> cerrar</span></p></div>`;
-    document.body.appendChild(PAL);
-    PAL.addEventListener('click', e => { if (e.target === PAL) return palCerrar(); const b = e.target.closest('[data-pi]'); if (b) palHacer(+b.dataset.pi); });
-    PAL.querySelector('input').addEventListener('input', () => { PAL.i = 0; palPintar(); });
-    PAL.addEventListener('keydown', e => { const n = (PAL.L || []).length; if (e.key === 'Escape') { e.preventDefault(); palCerrar(); } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); PAL.i = (PAL.i + (e.key === 'ArrowDown' ? 1 : n - 1)) % Math.max(1, n); palPintar(); } else if (e.key === 'Enter') { e.preventDefault(); palHacer(PAL.i); } else if (e.key === 'Tab') e.preventDefault(); }); }
-  PAL.foco = document.activeElement; PAL.hidden = false; PAL.i = 0; const q = PAL.querySelector('input'); q.value = ''; palPintar(); q.focus(); }
-function palPintar() { const q = PAL.querySelector('input').value, L = PAL.L = palItems(q), box = PAL.querySelector('.hl-pall'); let g = '';
-  box.innerHTML = L.length ? L.map((x, i) => `${x.g !== g ? `<div class="hl-palg">${esc(g = x.g)}</div>` : ''}<button type="button" role="option" id="hl-po${i}" aria-selected="${i === PAL.i}" class="${i === PAL.i ? 'on' : ''}" data-pi="${i}">${ico(x.ic || 'derecha', 18)}<span><b>${esc(x.t)}</b>${x.s ? `<small>${esc(x.s)}</small>` : ''}</span>${ico('derecha', 16)}</button>`).join('')
-    : `<p class="hl-paln">Nada con «${esc(q)}». Probá con el nombre de un cliente o de un rack.${OP.asistente ? ' O preguntale al asistente.' : ''}</p>`;
-  PAL.querySelector('input').setAttribute('aria-activedescendant', L.length ? 'hl-po' + PAL.i : '');
-  const on = box.querySelector('.on'); if (on) on.scrollIntoView({ block: 'nearest' }); }
-function palHacer(i) { const x = (PAL.L || [])[i]; if (!x) return; palCerrar(false); if (x.f) x.f(); else if (x.o) ir(x.o); }
-function palCerrar(volver = true) { if (!PAL || PAL.hidden) return; PAL.hidden = true; if (volver && PAL.foco && PAL.foco.focus) PAL.foco.focus(); }
-
 /* ---------- clics y teclas propios (lo demás lo atiende la app con sus data-*) ---------- */
 document.addEventListener('click', e => { if (!OP.hilo) return; const t = e.target.closest('[data-hl],[data-hl-area],[data-hl-exp],[data-hl-sub],[data-hl-k],[data-hl-med],[data-hl-cuenta]'); if (!t) return;
   if (t.dataset.hl != null) { e.preventDefault(); ir(OPS[+t.dataset.hl]); return; }
   if (t.dataset.hlArea) { const L = areas(), x = L.find(a => a.id === t.dataset.hlArea), ar = areaActual(L); if (!x) return;
-    if (t.closest('.hl-tabs')) { const pri = x.ops.find(o => !o.sep && !o.hacer); if (x !== ar && pri) { areaVista = null; ir(pri); } else palAbrir(); return; }
+    if (t.closest('.hl-tabs')) { const pri = x.ops.find(o => !o.sep && !o.hacer); if (x !== ar && pri) { areaVista = null; ir(pri); } else buscador(); return; }
     if (subCerrado) { subCerrado = false; try { localStorage.setItem('ondi.hl.sub', '1'); } catch (er) {} }
     if (x === ar) { areaVista = null; pintarNav(); return; }
     areaVista = x.id; const pri = x.ops.find(o => !o.sep && !o.hacer); if (pri) { areaVista = null; ir(pri); } return; }
   if (t.dataset.hlExp) { const b = t.closest('.hl-opw'), ab = t.getAttribute('aria-expanded') === 'true', id = t.dataset.hlExp;   // «-id»: cerrado a mano aunque sea el cliente abierto
     if (ab) { abiertos.delete(id); abiertos.add('-' + id); } else { abiertos.add(id); abiertos.delete('-' + id); } pintarNav(); return; }
   if (t.dataset.hlSub != null) { subCerrado = !subCerrado; try { localStorage.setItem('ondi.hl.sub', subCerrado ? '0' : '1'); } catch (er) {} pintarNav(); return; }
-  if (t.dataset.hlK != null) { palAbrir(); return; }
+  if (t.dataset.hlK != null) { buscador(); return; }
   if (t.dataset.hlCuenta != null) { ir({ atab: 'cuenta' }); return; }
   if (t.dataset.hlMed != null) { const m = MED[+t.dataset.hlMed]; if (!m) return; if (m.ir.ancla) { const el = document.querySelector('#main ' + m.ir.ancla.split(',')[0]) || document.querySelector('#main ' + (m.ir.ancla.split(',')[1] || '').trim()); if (el) el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); } else ir(m.ir); } });
-addEventListener('keydown', e => { if (!OP.hilo) return; if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === 'k') { const S = A().S; if (!S || S.auth) return; e.preventDefault(); e.stopImmediatePropagation(); if (PAL && !PAL.hidden) palCerrar(); else palAbrir(); } }, true);
 
 /* ---------- Ajustes › Apariencia ---------- */
 function apariencia() { const a = A(), osc = a.temaOscuro && a.temaOscuro();
   const fila = (k, t, d, on, dis) => `<label class="hl-row"><span><b>${t}</b><small>${d}</small></span><input type="checkbox" role="switch" class="hl-sw" data-hl-sw="${k}" ${on ? 'checked' : ''} ${dis ? 'disabled' : ''}></label>`;
-  return `${a.estiloHTML ? a.estiloHTML() : ''}<div class="grid2"><div class="card pad hl-apar"><h2>Más opciones</h2><p class="muted" style="margin:0 0 6px">Lo nuevo de diseño se prueba acá, apagado de fábrica. Queda guardado en este navegador; no cambia lo que ven los demás.</p>
+  return `${window.ondiLugar ? ondiLugar.apariencia() : ''}${a.estiloHTML ? a.estiloHTML() : ''}<div class="grid2"><div class="card pad hl-apar"><h2>Más opciones</h2><p class="muted" style="margin:0 0 6px">Lo nuevo de diseño se prueba acá, apagado de fábrica. Queda guardado en este navegador; no cambia lo que ven los demás.</p>
     ${fila('tema', 'Modo noche', 'Fondo grafito del rack. También con el botón de la luna.', osc)}
     ${fila('hilo', 'Menú y botones nuevos', 'Menú en dos niveles (áreas a la izquierda y sus opciones al lado), medidas arriba de cada pantalla, botones rectos y buscador con ' + (MAC ? '⌘' : 'Ctrl') + ' K.', OP.hilo)}
     ${fila('asistente', 'Asistente a la derecha', 'Una burbuja abajo a la derecha: busca clientes y racks, te explica la pantalla y te lleva a donde le pidas.', OP.asistente)}
@@ -246,8 +215,7 @@ function asis() { if (!OP.asistente) { if (ASIS) ASIS.mostrar(false); return; } 
       if (S.view === 'integ' || (S.view === 'site' && S.tab === 'integ')) acciones.push({ t: 'Cómo se conecta cada marca', s: 'Integraciones', ir: () => ir({ nav: 'integ' }) });
       return { titulo, texto: E[1], pasos: E[2], acciones }; },
     destinos: () => { const out = []; for (const ar of areas()) for (const o of ar.ops) { if (o.sep || o.site) continue; out.push({ t: o.t, s: ar.t, claves: CLAVES[o.nav || o.htab || o.atab || o.hacer] || [], ir: () => ir(o) }); } return out; },
-    buscar: q => { const a = A(); if (!a.topBuscar) return []; if (!(a.S || {}).docsG && a.docsCargar && a.staff && a.staff()) a.docsCargar();
-      return a.topBuscar(q).filter(r => r.k !== 'nav').map(r => ({ t: r.n, s: r.s, grupo: r.k === 'site' ? 'Clientes' : 'Racks y gabinetes', ir: () => a.topIr(r) })); },
+    buscar: q => window.ondiBuscar ? ondiBuscar.buscar(q, 12).filter(x => ['cli', 'eq', 'rack', 'tk'].includes(x.g)).map(x => ({ t: x.t, s: x.s, grupo: { cli: 'Clientes', eq: 'Equipos', rack: 'Racks y gabinetes', tk: 'Tickets' }[x.g], ir: x.f })) : [],
     comandos: () => { const a = A(); return [{ t: 'Pasar a modo noche', claves: ['modo noche', 'modo oscuro', 'pone oscuro'], hacer: () => { a.temaPoner('dark'); return 'Listo, modo noche.'; } },
       { t: 'Pasar a modo día', claves: ['modo dia', 'modo claro', 'pone claro'], hacer: () => { a.temaPoner('light'); return 'Listo, modo día.'; } },
       ...(a.admin && a.admin() ? [{ t: 'Nuevo cliente', claves: ['nuevo cliente', 'crear un cliente', 'crear cliente', 'agregar un cliente', 'dar de alta'], hacer: () => { ir({ hacer: 'newsite' }); return 'Te abrí «Nuevo cliente».'; } }] : [])]; },
@@ -261,7 +229,7 @@ function asisSync() { if (!ASIS) return; const S = A().S || {}, maq = (S.view ==
 addEventListener('resize', () => asisSync());
 
 /* ---------- arranque ---------- */
-window.ondiHilo = { pintado, apariencia, abrirBuscador: () => palAbrir(), get prendido() { return { ...OP }; }, asistente: () => ASIS,
+window.ondiHilo = { pintado, apariencia, get prendido() { return { ...OP }; }, asistente: () => ASIS,
   poner(k, v) { if (!LLAVES.includes(k)) return; OP[k] = !!v; guardar(); aplicar(); const a = A(); a.render && a.render(); } };
 aplicar();
 if (A().render) A().render();   // la app pintó antes de que esto cargara: una vez más, ya con el menú nuevo

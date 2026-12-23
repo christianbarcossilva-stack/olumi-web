@@ -150,7 +150,7 @@ html.d-hilo main.msitio .hl-top{margin:-14px -20px 10px;padding-inline:20px}
 .hl-migas span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hl-migas span[aria-current]{color:var(--ink);font-weight:600}.hl-migas svg{flex:none;color:var(--faint)}
 .hl-busca{flex:0 1 380px;display:flex;align-items:center;gap:var(--e2,8px);height:38px;padding:0 6px 0 12px;border:1px solid var(--line-strong);border-radius:var(--rb,4px);background:var(--surface);color:var(--muted);font:500 14px/1 var(--f-body);cursor:pointer;text-align:left}
 .hl-busca span{flex:1}.hl-busca:hover{border-color:var(--accent);color:var(--ink)}
-.hl-busca kbd,.hl-pal kbd{font:600 11.5px/1 var(--f-body);padding:4px 6px;border-radius:3px;background:var(--sunken);color:var(--muted);border:1px solid var(--line)}
+.hl-busca kbd{font:600 11.5px/1 var(--f-body);padding:4px 6px;border-radius:3px;background:var(--sunken);color:var(--muted);border:1px solid var(--line)}
 
 /* ===== tarjetas de medida ===== */
 .hl-med{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:var(--e3,12px)}
@@ -178,21 +178,6 @@ html.d-hilo .wrap>.stabs,html.d-hilo .wrap>.htabs{display:none}
 .hl-sw:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
 /* ===== buscador de comandos ===== */
-.hl-pal{position:fixed;inset:0;z-index:2147482000;display:grid;justify-items:center;align-items:start;padding:12vh 16px 16px;background:rgba(14,17,20,.45)}
-.hl-pal[hidden]{display:none}
-.hl-palc{width:min(600px,100%);max-height:72vh;display:flex;flex-direction:column;background:var(--solid);color:var(--ink);border:1px solid var(--line);border-radius:var(--rc,8px);box-shadow:0 30px 80px -20px rgba(0,0,0,.5);overflow:hidden;font-family:var(--f-body)}
-.hl-palq{display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid var(--line);color:var(--muted)}
-.hl-palq input{flex:1;min-width:0;height:54px;border:0;background:none;outline:none;color:var(--ink);font:500 16.5px/1 var(--f-body)}
-.hl-palq input::-webkit-search-cancel-button{display:none}
-.hl-pall{overflow:auto;padding:6px;overscroll-behavior:contain}
-.hl-palg{padding:10px 10px 4px;font:600 12px/1 var(--f-body);color:var(--faint)}
-.hl-pall button{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:6px 10px;border:0;border-radius:var(--rb,4px);background:none;color:var(--ink);text-align:left;cursor:pointer;font:inherit}
-.hl-pall button>svg:first-child{flex:none;color:var(--muted)}.hl-pall button>svg:last-child{flex:none;color:var(--accent);opacity:0}
-.hl-pall button span{flex:1;min-width:0;display:grid}.hl-pall b{font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hl-pall small{font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.hl-pall button.on,.hl-pall button:hover{background:var(--accent-soft)}.hl-pall button.on>svg{color:var(--accent);opacity:1}
-.hl-paln{margin:0;padding:18px 14px;color:var(--muted)}
-.hl-palp{display:flex;gap:16px;margin:0;padding:8px 14px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}.hl-palp kbd{margin-right:3px}
-@media (max-width:640px){.hl-pal{padding:0}.hl-palc{max-height:none;height:100%;border-radius:0;border:0}.hl-palp{display:none}}
 
 /* ===== celular: barra de áreas abajo, opciones del área arriba ===== */
 @media (max-width:860px){

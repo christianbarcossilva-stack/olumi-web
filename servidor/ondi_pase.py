@@ -30,7 +30,8 @@ v = tuple(int(x) for x in json.loads((R / 'scanner/descargas/version.json').read
 (R / 'app/relevo.js').write_text(h.replace("'../scanner/descargas/prueba/'", "'../scanner/descargas/'").replace('Es la versión de prueba, ${VMIN} o más nueva.', 'Tiene que ser la ${VMIN} o más nueva.').replace(' o más nuevo (versión de prueba): cerrá', ' o más nuevo: cerrá') if v >= (1, 9, 1) else h, encoding='utf8')
 for f in ('red.js', 'redes.js', 'armado.js', 'escenas/red-ejemplo.json', 'elegir.js', 'nativo.js'): shutil.copyfile(R / 'beta' / f, R / 'app' / f)   # nativo.js: el puente con el widget del iPhone (16/12); en el navegador no hace nada
 # diseño «hilo» (15/12, apagado de fábrica): index.html los pide aunque esté apagado. hilo.js toma los íconos de motor/beta/iconos.js y el asistente de /asistente.js
-for f in ('hilo.js', 'hilo.css'):
+# el lugar del cliente, el Panel y el buscador (22/12): lugar.js, red3d.js, fotos.js, panel.js y buscar.js
+for f in ('hilo.js', 'hilo.css', 'lugar.js', 'lugar.css', 'red3d.js', 'fotos.js', 'panel.js', 'panel.css', 'buscar.js'):
     if (R / 'beta' / f).exists():
         h = (R / 'beta' / f).read_text(encoding='utf8').replace('../../motor/beta/', '../../motor/')   # la oficial usa los íconos del motor oficial
         if '/beta/' in h.replace('../../olumi/beta/', ''): sys.exit('Quedó una ruta a una beta en ' + f)

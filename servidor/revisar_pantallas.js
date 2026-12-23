@@ -47,7 +47,7 @@ function medir() {
     p.on('pageerror', e => err.push('error: ' + e.message)); p.on('console', m => { if (m.type() === 'error' && !/favicon|Failed to load resource|fonts|ERR_/.test(m.text())) err.push('consola: ' + m.text().slice(0, 120)); });
     await p.addInitScript(m => { try { localStorage.setItem('ondi.mini', m); } catch (e) {} }, mini);
     await p.goto(BASE + pa.url, { waitUntil: 'load' }); await p.waitForTimeout(2500);
-    if (pa.abrir) { const c = await p.$('[data-sim], .card[data-site], .card'); if (c) { await c.click().catch(() => {}); await p.waitForTimeout(2500); } }
+    if (pa.abrir) { const c = await p.$('.pn-c, [data-sim], .card[data-site], .card'); if (c) { await c.click().catch(() => {}); await p.waitForTimeout(2500); } }
     if (pa.n !== 'ingreso') await p.evaluate(simularMenu).catch(() => {}); await p.waitForTimeout(300);
     const prob = [...err, ...(await p.evaluate(medir).catch(e => ['no se pudo medir: ' + e.message]))];
     const nombre = `${pa.n}-${eq.n}-${tema === 'dark' ? 'oscuro' : 'claro'}${mini ? '-menu-chico' : ''}`;
