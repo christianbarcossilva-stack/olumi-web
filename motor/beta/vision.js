@@ -5,19 +5,22 @@ import { THREE } from './nucleo.js?v=32';
 import { campo, nitidez } from './campo.js?v=1';
 const APERTURA = { bullet: 80, domo: 110, torreta: 100, ptz: 360, ojo: 360, multisensor: 180, lpr: 30, termica: 50, cubo: 110 }, VACIA = new THREE.BufferGeometry(), REAL = 0.4;
 const BULTO = new Set(['mueble', 'fila', 'camion', 'chasis', 'rack', 'gabinete', 'ups', 'maquina', 'tanque', 'pallets', 'vehiculo']);
+const AZUL = '#38a9e8', NIVEL = ['Cara nítida', 'Se reconoce', 'Se ve qué hace'];
 export const apertura = p => Math.min(360, +p.apertura || APERTURA[p.clase] || 90);
 // en palabras, para la ficha
-export function distingue(p) { const f = n => n.toFixed(n < 10 ? 1 : 0).replace('.', ',').replace(',0', ''), [a, b, , d] = nitidez(p, apertura(p)); return `Una cara se identifica hasta ${f(a)} m y se reconoce hasta ${f(b)} m; que hay alguien se nota hasta ${f(d)} m`; }
+const metros = n => n.toFixed(n < 10 ? 1 : 0).replace('.', ',').replace(',0', '');
+export function distingue(p) { const [a, b, , d] = nitidez(p, apertura(p)).map(metros); return `Una cara se identifica hasta ${a} m y se reconoce hasta ${b} m; que hay alguien se nota hasta ${d} m`; }
 // la mancha: pareja y suave; con la cámara elegida, un tono por distancia y una línea donde cambia lo que se distingue
 function mancha(color) { const u = { uN: { value: new THREE.Vector4() }, uA: { value: new THREE.Vector2() }, uSel: { value: 0 } }, m = new THREE.MeshBasicMaterial({ color, transparent: true, depthWrite: false, side: THREE.DoubleSide }); m.userData.u = u; m.customProgramCacheKey = () => 'campo';
   m.onBeforeCompile = s => { Object.assign(s.uniforms, u); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vC;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvC = position.xz;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vC; uniform vec4 uN; uniform vec2 uA; uniform float uSel;\nfloat raya(float d, float w) { return 1. - smoothstep(w * .5, w * 1.6, abs(d)); }').replace('#include <color_fragment>', `#include <color_fragment>
   float d = length(vC), w = max(fwidth(d), .003), s = uA.x - abs(atan(vC.x, vC.y)), borde = max(raya(uA.y - d, w), uA.x > 3.1 || s > 1.5 ? 0. : raya(d * sin(max(s, 0.)), w));
-  float zona = d < uN.x ? .4 : d < uN.y ? .27 : d < uN.z ? .16 : .08, arco = max(raya(d - uN.x, w), max(raya(d - uN.y, w), raya(d - uN.z, w)));
-  diffuseColor.a = mix(max(mix(.13, .05, smoothstep(0., uA.y, d)), borde * .3), max(zona, max(arco * .85, borde * .6)), uSel);`); }; return m; }
-export function manchaCampo(cuerpo, p, color) { if (!(p.alcance ?? 25)) return; const k = new THREE.Mesh(VACIA, mancha(color)), g = cuerpo.parent; k.position.y = (+p.piso || 0) + 0.07; k.renderOrder = 1; k.userData.campo = true; g.add(k); g.userData.campoM = k; }
+  float zona = d < uN.x ? .55 : d < uN.y ? .4 : d < uN.z ? .27 : .15, arco = max(raya(d - uN.x, w), max(raya(d - uN.y, w), raya(d - uN.z, w)));
+  diffuseColor.a = mix(max(mix(.2, .08, smoothstep(0., uA.y, d)), borde * .45), max(zona, max(arco, borde * .8)), uSel);`); }; return m; }
+export function manchaCampo(cuerpo, p, color, sin) { if (!(p.alcance ?? 25)) return; const k = new THREE.Mesh(VACIA, mancha(sin ? AZUL : color)), g = cuerpo.parent; k.position.y = (+p.piso || 0) + 0.07; k.renderOrder = 1; k.userData.campo = true; g.add(k); g.userData.campoM = k; }
 
-export function vision(M) { const { motor, objs } = M, TAPA = new WeakMap(), tapa = (p, g) => g.userData.segs || BULTO.has(p.t), P0 = new THREE.Vector3(); let firma = 0, tF = -1e9, sel = null;
+export function vision(M) { const { motor, objs } = M, TAPA = new WeakMap(), tapa = (p, g) => g.userData.segs || BULTO.has(p.t), P0 = new THREE.Vector3(); let firma = 0, tF = -1e9, puesta = '';
+  const cj = document.createElement('div'); cj.id = 'mvis'; M.raiz.appendChild(cj); const rot = NIVEL.map(() => { const e = document.createElement('span'); e.className = 'metq'; e.hidden = true; cj.appendChild(e); return { e, v: null }; });
   // los tramos que tapan de una pieza, en metros del mundo: lo macizo de sus paredes (sin vidrios) o, si es algo alto que ocupa lugar, sus cuatro costados
   function tramos(p, g) { const { x, y, z } = g.position, r = g.rotation.y, k = [x, y, z, r].join(), v = TAPA.get(g); if (v && v.k === k) return v; const c = Math.cos(r), s = Math.sin(r), T = { k, L: [], x0: 1e9, z0: 1e9, x1: -1e9, z1: -1e9 };
     const pon = (a, b, d, e, m, y0, y1) => { const q = [x + a * c + b * s, z - a * s + b * c, x + d * c + e * s, z - d * s + e * c, m, y + y0, y + y1]; T.L.push(q); T.x0 = Math.min(T.x0, q[0], q[2]); T.x1 = Math.max(T.x1, q[0], q[2]); T.z0 = Math.min(T.z0, q[1], q[3]); T.z1 = Math.max(T.z1, q[1], q[3]); };
@@ -31,6 +34,11 @@ export function vision(M) { const { motor, objs } = M, TAPA = new WeakMap(), tap
     if (ver && t - tF > 350) { tF = t; firma = 0; for (const p of M.E.piezas) { const g = objs.get(p.id); if (g && tapa(p, g)) firma = (firma * 31 + g.id + Math.round(g.position.x * 20) * 7 + Math.round(g.position.z * 20) * 13 + Math.round(g.position.y * 20) * 17 + Math.round(g.rotation.y * 100) * 19) | 0; } }
     const fin = performance.now() + 4; for (const p of M.E.piezas) { if (p.t !== 'camara' && p.t !== 'ap') continue; const g = objs.get(p.id); if (!g || !g.visible) continue; const c = g.userData.cuerpo, k = g.userData.campoM;
       if (c) { const e = Math.max(REAL, Math.min(1, P0.copy(g.position).setY(g.position.y + c.position.y).distanceTo(cp) / 24)); if (Math.abs(e - c.scale.x) > 0.02 || (e !== c.scale.x && (e === 1 || e === REAL))) { c.scale.setScalar(e); cambio = true; } }
-      if (!k) continue; if (k.visible !== ver) { k.visible = ver; cambio = true; } if (!ver) continue; const s = +(M.sel === p), u = k.material.userData.u.uSel; if (u.value !== s) { u.value = s; cambio = true; }
+      if (!k) continue; if (k.visible !== ver) { k.visible = ver; cambio = true; } if (!ver) continue; const s = +(M.sel === p), u = k.material.userData.u.uSel; if (u.value !== s) { u.value = s; const m = k.material; m.userData.c = m.userData.c || m.color.clone(); m.color.copy(s ? m.color.set(getComputedStyle(document.documentElement).getPropertyValue('--acc').trim() || AZUL) : m.userData.c); cambio = true; }
       const cl = `${g.position.x},${g.position.z},${g.rotation.y},${firma}`; if (k.userData.clave !== cl && performance.now() < fin) { hacer(p, g, k); k.userData.clave = cl; cambio = true; } }
-    return cambio; }); }
+    return cambio; });
+  // con la cámara elegida, cada línea del piso dice qué se distingue y a cuántos metros (en el primer lugar de esa línea que la cámara ve)
+  function rotular(p, g, k) { const n = nitidez(p, apertura(p)), A = k.geometry.attributes.position, m = Math.min(180, apertura(p) / 2 - 4) * Math.PI / 180, ve = (u, v) => { const q = (i, j) => (A.getX(j) - A.getX(i)) * (v - A.getZ(i)) - (A.getZ(j) - A.getZ(i)) * (u - A.getX(i)); for (let i = 0; i < A.count; i += 3) { const a = q(i, i + 1), b = q(i + 1, i + 2), c = q(i + 2, i); if ((a >= 0 && b >= 0 && c >= 0) || (a <= 0 && b <= 0 && c <= 0)) return true; } return false; };
+    rot.forEach((r, i) => { r.v = null; const d = n[i]; if (d < (p.alcance ?? 25)) for (let j = 0; j < 17 && !r.v; j++) { const a = m * Math.ceil(j / 2) / 8 * (j % 2 ? 1 : -1), u = Math.sin(a) * d, v = Math.cos(a) * d; if (ve(u, v)) { r.v = g.localToWorld(new THREE.Vector3(u, k.position.y, v)); r.e.textContent = `${NIVEL[i]} · ${metros(d)} m`; } } }); }
+  motor.despues.push(() => { const p = M.sel, g = p && p.t === 'camara' && objs.get(p.id), k = g && g.userData.campoM, si = k && k.visible && k.userData.clave && !document.documentElement.classList.contains('vecamara'), cl = si ? p.id + k.userData.clave + p.mp + p.apertura : ''; if (cl !== puesta) { puesta = cl; if (si) rotular(p, g, k); }
+    for (const r of rot) { const s = si && r.v ? motor.aPantalla(r.v) : null, ver = !!s && s.z < 1; if (r.e.hidden === ver) r.e.hidden = !ver; if (ver) r.e.style.transform = `translate(-50%,-50%) translate(${s.x.toFixed(1)}px,${s.y.toFixed(1)}px)`; } }); }

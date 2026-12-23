@@ -1308,7 +1308,7 @@ export async function abrirMaqueta(o) {
   const LP = limpia({ motor, objs, TIPOS, host, get E() { return E; }, estado: p => ctx.estado(p), alCambiar: on => { const i = $('[data-estilo="limpia"]'); if (i) i.checked = on; } });
   // la luz de adentro (luz.js): cielorrasos que se ponen solos, luces y la luz que entra y rebota, calculada con rayos
   const LU = luz({ motor, mundo, objs, get E() { return E; }, get SEL() { return SEL; }, capas: () => capas });
-  vision({ motor, objs, huella: g => J.huella(g), capas: () => capas, get E() { return E; }, get sel() { return SEL; } });   // lo que ve cada cámara, cortado en las paredes
+  vision({ motor, objs, raiz, huella: g => J.huella(g), capas: () => capas, get E() { return E; }, get sel() { return SEL; } });   // lo que ve cada cámara, cortado en las paredes
   const FOTO = fotografo({ motor, raiz, toast, get E() { return E; } });   // «Sacar una foto», en Capas
   motor.sinLente = () => P2.on || !!XT.camara;
   { let d0 = new URLSearchParams(location.search).get('diseno'); if (d0 == null) try { d0 = localStorage.getItem('motor.diseno'); } catch (er) {} if (d0 === 'limpia') LP.poner(true, true); }
