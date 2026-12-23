@@ -1,7 +1,7 @@
 // Motor común (beta) · las grúas del puerto (23/12): pórtico de muelle (STS), móvil sobre neumáticos y pórtico de patio (RTG). Todo por código, a la medida de la ficha.
 // Cada grúa son dos mallas con el material de lo construido (naves.js): el cuerpo, que entra en los lotes con lo demás, y lo fino (escaleras, barandas, pernos), que solo se dibuja de cerca.
 import { THREE } from './nucleo.js?v=63';
-import { Obrador, A } from './naves.js?v=30';
+import { Obrador, A } from './naves.js?v=31';
 
 // ---------- herramientas que comparten grúas y buques ----------
 export const monta = (g, O, d = {}) => { const k = O.malla(); if (!k) return null; Object.assign(k.userData, d, d.fino ? { solo: true } : null); g.add(k); return k; };

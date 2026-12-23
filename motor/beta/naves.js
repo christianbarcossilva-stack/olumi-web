@@ -9,7 +9,7 @@ import { reflejar, matSombra } from './vehiculos.js?v=35';
 // ---------- el material ----------
 // color: del vértice (lineal, así también lo lee la luz de adentro) · aOb: aspereza, metal, sombra de contacto y qué es · uv: metros sobre la cara
 // vOl: el lugar en el mundo (la tierra y las manchas quedan iguales cuando lotes.js junta varias en una)
-const QUE = { liso: 0, chapa: 1, onda: 2, hormigon: 3, cortina: 4, seccional: 5, panel: 6, vidrio: 7, led: 8, grano: 9, franjas: 10, luzT: 11, luzO: 12, numero: 13, solar: 14, hondo: 15, madera: 16 };
+const QUE = { liso: 0, chapa: 1, onda: 2, hormigon: 3, cortina: 4, seccional: 5, panel: 6, vidrio: 7, led: 8, grano: 9, franjas: 10, luzT: 11, luzO: 12, numero: 13, solar: 14, hondo: 15, madera: 16, inox: 17, limpio: 18 };
 const VERT = `
 attribute vec4 aOb; varying vec2 vOu; varying vec3 vOl; varying float vOs; flat varying vec4 vOb;
 `, VERT2 = `
@@ -77,6 +77,8 @@ int obQ = int( vOb.w + 0.5 ); obRu = vOb.x; obMe = vOb.y;
     obE = c * ( obHora.y * ( 0.05 + 1.15 * e ) + 0.3 * obHora.x ) + cie * vec3( 1.0, 0.95, 0.86 ) * ( 0.75 + 0.9 * obHora.x ); diffuseColor.rgb = vec3( 0.0 ); obRu = 1.0; obMe = 0.0; obSol = 0.0; }
   else if ( obQ == 16 ) { // madera de poste: veta a lo largo, rajaduras y más oscura abajo, donde la moja la tierra
     float a = texture2D( afMugre, vec2( vOu.x * 2.6, vOu.y * 0.11 ) ).b, b = texture2D( afMugre, vec2( vOu.x * 7.0 + 0.37, vOu.y * 0.19 ) ).b, r = smoothstep( 0.3, 0.12, texture2D( afMugre, vec2( vOu.x * 4.1 + 0.6, vOu.y * 0.07 + 0.2 ) ).b ) * ( 1.0 - smoothstep( 0.008, 0.03, lejos ) ); diffuseColor.rgb *= ( 0.62 + 0.5 * a + 0.28 * b ) * ( 1.0 - 0.6 * r ) * ( 1.0 - 0.35 * smoothstep( 1.1, 0.0, vOl.y ) ); }
+  else if ( obQ == 17 ) { // acero cepillado: rayas finísimas a lo largo, que estiran el reflejo. Limpio (18): pintado o plástico de adentro, sin la tierra de abajo
+    float f = 1.0 - smoothstep( 0.0008, 0.007, lejos ), a = texture2D( afMugre, vec2( vOu.x * 0.63, vOu.y * 19.0 ) ).b, b = texture2D( afMugre, vOu * vec2( 0.9, 1.3 ) + 0.4 ).b; obN.y += ( a - 0.5 ) * 0.12 * f; obRu = clamp( obRu + ( b - 0.5 ) * 0.05, 0.1, 1.0 ); diffuseColor.rgb *= 0.97 + 0.06 * mix( 0.5, a, f ); }
   if ( obQ != 7 && obQ != 8 && obQ != 3 && obQ > 2 && obQ < 11 || obQ == 0 ) { float n = texture2D( afMugre, vec2( vOl.x + vOl.z, vOl.y ) * 0.29 ).b, d = smoothstep( 0.7, 0.05, vOl.y ) * ( 0.06 + 0.3 * n * n ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.3, 0.26, 0.2 ), d ); obRu = mix( obRu, 0.92, d ); obMe *= 1.0 - d; } }`,
   SOMBRA = `#include <aomap_fragment>
 { float o = vOs; reflectedLight.indirectDiffuse *= o; reflectedLight.directDiffuse *= obSol * ( 0.6 + 0.4 * o ); reflectedLight.directSpecular *= obSol; reflectedLight.indirectSpecular *= computeSpecularOcclusion( saturate( dot( geometryNormal, geometryViewDir ) ), o, material.roughness ); }`;
@@ -131,6 +133,9 @@ export class Obrador { constructor() { this.cuantos = this.cabe = 0; this.i = []
   torno(P, x, z0, z, n = 14, s = 1) { const g = this.cuantos, m = P.length; let l = 0; const N = P.map((p, i) => { const a = P[Math.max(0, i - 1)], b = P[Math.min(m - 1, i + 1)], y = b[1] - a[1], r = b[0] - a[0], e = Math.hypot(y, r) || 1; return [y / e, -r / e]; });
     P.forEach((p, i) => { if (i) l += Math.hypot(p[0] - P[i - 1][0], p[1] - P[i - 1][1]); for (let j = 0; j <= n; j++) { const a = j / n * 6.28318, c = Math.cos(a), e = Math.sin(a); this.punto([x + c * p[0], p[1], z0 + e * p[0]], U1([c * N[i][0], N[i][1], e * N[i][0]]), [a * Math.max(...P.map(q => q[0])), l], z, Array.isArray(s) ? s[i] : s); } });
     for (let i = 0; i < m - 1; i++) for (let j = 0; j < n; j++) { const a = g + i * (n + 1) + j, b = a + n + 1; this.i.push(a, b, a + 1, a + 1, b, b + 1); } return this; }
+  // una piel tendida sobre anillos de igual cantidad de puntos, de abajo hacia arriba y en ronda contra reloj mirando de arriba (un zapato, un almohadón)
+  funda(A, z, s = 1) { const g = this.cuantos, m = A[0].length, f = A.length - 1; A.forEach((P, i) => { for (let j = 0; j <= m; j++) this.punto(P[j % m], U1(X(R(P[(j + 1) % m], P[(j + m - 1) % m]), R(A[Math.min(f, i + 1)][j % m], A[Math.max(0, i - 1)][j % m]))), [j, i], z, s.length ? s[i] : s); });
+    for (let i = 0; i < f; i++) for (let j = 0; j < m; j++) { const a = g + i * (m + 1) + j, b = a + m + 1; this.i.push(a, a + 1, b + 1, a, b + 1, b); } return this; }
   // viga o columna doble T de a a b: alto del perfil en cada punta, ancho del ala, espesores. «arriba»: hacia dónde mira el ala de arriba, que es la línea a-b
   doble(a, b, h0, h1, w, z, { arriba = [0, 1, 0], e = 0.012, t = 0.008, s = 1 } = {}) { const d = U1(R(b, a)), c = U1(X(arriba, d)), u = X(d, c), P = (o, x, y) => MAS(MAS(o, c, x), u, y), q = w / 2; for (const [y0, y1] of [[[0, 0], [-e, -e]], [[-h0 + e, -h1 + e], [-h0, -h1]]]) { const A = [P(a, -q, y0[0]), P(a, q, y0[0]), P(a, q, y1[0]), P(a, -q, y1[0])], B = [P(b, -q, y0[1]), P(b, q, y0[1]), P(b, q, y1[1]), P(b, -q, y1[1])]; for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; this.cara([A[i], A[j], B[j], B[i]].reverse(), z, null, s); } }
     for (const x of [1, -1]) { const A = P(a, x * t / 2, -e), B = P(b, x * t / 2, -e), A2 = P(a, x * t / 2, -h0 + e), B2 = P(b, x * t / 2, -h1 + e); this.cara(x > 0 ? [A, B, B2, A2] : [A2, B2, B, A], z, null, s * 0.9); } return this; }

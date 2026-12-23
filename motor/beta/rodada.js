@@ -33,4 +33,4 @@ export function atras(P, p0) { const n = P.length, H = [], K = [], out = []; let
   for (let i = 0; i < n; i++) { const a = K[Math.max(0, i - 1)], b = K[Math.min(n - 1, i + 1)]; t = rumbo(a[0] - b[0], a[1] - b[1], t); out.push([P[i][0] - EJES * Math.cos(H[i]), P[i][1] + EJES * Math.sin(H[i]), H[i], t]); } return out; }
 export const derecho = (x, z, h) => [x, z, h, h];
 // los seis círculos de una pose, en D desde o
-export function circulos(p, D, o) { let i = o; for (const d of SEMI) { D[i++] = p[0] + d * Math.cos(p[2]); D[i++] = p[1] - d * Math.sin(p[2]); } for (const d of TRACTOR) { const q = ojo(p, d); D[i++] = q[0]; D[i++] = q[1]; } }
+export function circulos([x, z, h, t], D, o) { const c = Math.cos(h), s = Math.sin(h), e = Math.cos(t), f = Math.sin(t); let i = o; for (const d of SEMI) { D[i++] = x + d * c; D[i++] = z - d * s; } for (const d of TRACTOR) { D[i++] = x + PERNO * c + (d - PERNO) * e; D[i++] = z - PERNO * s - (d - PERNO) * f; } }

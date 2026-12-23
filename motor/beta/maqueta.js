@@ -23,10 +23,10 @@
 import { THREE, crearMotor } from './nucleo.js?v=63';
 import { guias } from './guias.js?v=34';
 import { tendido, tocaRed } from './instalaciones.js?v=42';
-import { ordenar } from './ordenar.js?v=74';
+import { ordenar } from './ordenar.js?v=75';
 import { soplar } from './vegetacion.js?v=38';
-import { partes, seDesarma } from './desarmar.js?v=95';
-import { TIPOS, armarPieza, agujereado, fijaAgujeros, tapaPasto, revPiso, centro, altoDe, matSuelo, andenesDe, nivelesDe, rampasDe, ABERTURAS, areaSig, ACCESOS, ACC, CERRADURAS, claseAcceso, colorAcceso, AMB, cotaEn, cajones, ALTO_PLANTA, altoPlanta, nivelDe, NOM_PLANTA, CON_TECHO, postesDe, uRack, U_RACK, muebleCaja, MUEBLE_PARED, cieloEn, alturaPiso, colgadoDe, acabados } from './piezas.js?v=226';
+import { partes, seDesarma } from './desarmar.js?v=96';
+import { TIPOS, armarPieza, agujereado, fijaAgujeros, tapaPasto, revPiso, centro, altoDe, matSuelo, andenesDe, nivelesDe, rampasDe, ABERTURAS, areaSig, ACCESOS, ACC, CERRADURAS, claseAcceso, colorAcceso, AMB, cotaEn, cajones, ALTO_PLANTA, altoPlanta, nivelDe, NOM_PLANTA, CON_TECHO, postesDe, uRack, U_RACK, muebleCaja, MUEBLE_PARED, cieloEn, alturaPiso, colgadoDe, acabados } from './piezas.js?v=227';
 import { crearTandas, ACABADOS, acabado, acabadoActual, zonasDe } from './muebles3d.js?v=40';
 import { crearAfuera, alaHora, suelto } from './afuera.js?v=43';
 import { crearLotes } from './lotes.js?v=8';
@@ -34,25 +34,25 @@ import { agua, correr as correrAgua } from './agua.js?v=11';
 import { amueblarRecinto, tipoDeAmbiente, TIPOS_AMBIENTE, ESTILOS_AMBIENTE } from './ambientes.js?v=9';
 import { ve, dominio, DOMINIOS } from '../plano.js?v=3';
 import { svg } from './iconos.js?v=14';
-import { inventario } from './inventario.js?v=88';
+import { inventario } from './inventario.js?v=89';
 import { muestras, cortos } from './muestras.js?v=3';
 import { ayudas, tiras } from './ayudas.js?v=3';
 import { numeros } from './numeros.js?v=1';
 import { inspector } from './inspector.js?v=23';
 import { LUZ, DONDE } from './sombreado.js?v=14';
-import { construir } from './construir.js?v=195';
-import { juego } from './juego.js?v=61';
-import { recorrer } from './recorrer.js?v=73';
-import { transito } from './transito.js?v=188';
+import { construir } from './construir.js?v=196';
+import { juego } from './juego.js?v=62';
+import { recorrer } from './recorrer.js?v=74';
+import { transito } from './transito.js?v=189';
 import { realzar, sombraAuto, hazFaros, ponerLuces, reflejo } from './vehiculos.js?v=35';
 import { extras } from './extras.js?v=10';
 import { limpia } from './limpia.js?v=36';
-import { luz } from './luz.js?v=89';
+import { luz } from './luz.js?v=90';
 import { vision, distingue } from './vision.js?v=41';
 import { foto as fotografo } from './foto.js?v=2';
-import { manijas as estirar } from './manijas.js?v=90';
-import { vistas } from './vistas.js?v=75';
-import { lamina } from './lamina.js?v=75';
+import { manijas as estirar } from './manijas.js?v=91';
+import { vistas } from './vistas.js?v=76';
+import { lamina } from './lamina.js?v=76';
 
 const $ = (s, r = document) => r.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const CAPAS = [['plano', 'Plano del lugar', 'plano'], ['base', 'Construcciones y caminos', 'edificio'], ['acceso', 'Puertas con control', 'acceso'], ['logistica', 'Contenedores y vehículos', 'contenedor'], ['vegetacion', 'Árboles', 'arbol'], ['camaras', 'Cámaras', 'camara'], ['campos', 'Lo que ve cada cámara', 'campos'], ['wifi', 'Wi-Fi', 'wifi'], ['racks', 'Racks y gabinetes', 'rack'], ['fibra', 'Fibra y cables', 'fibra'], ['equipos', 'Sensores y otros equipos', 'sensor'], ['etiquetas', 'Nombres', 'etiqueta'], ['transito', 'Camiones en movimiento (de ejemplo)', 'camion']];
@@ -1386,7 +1386,7 @@ export async function abrirMaqueta(o) {
   $('#bfoto').addEventListener('click', () => { $('#mcapas').hidden = true; FOTO.sacar(); });
   $('#bpres').addEventListener('click', () => { $('#mcapas').hidden = true; if (RC.R.on) RC.paseo(false); if (ED.on) editar(false); elegir(null); XT.presentar(true); });
   // camiones que entran, atracan y salen (transito.js): solo en Ondi, de ejemplo, y solo si hay naves con andenes
-  TR = app === 'ondi' ? transito({ motor, mundo, afuera: ctx.afuera, get E() { return E; }, get objs() { return objs; }, aviso: m => toast(m), subtitulo, yo: () => RC.R.on && !RC.R.vuelo ? [RC.R.x, RC.R.z] : null }) : null; if (TR && capas.transito === false) TR.ver(false);
+  TR = app === 'ondi' ? transito({ motor, mundo, TIPOS, afuera: ctx.afuera, get E() { return E; }, get objs() { return objs; }, aviso: m => toast(m), subtitulo, yo: () => RC.R.on && !RC.R.vuelo ? [RC.R.x, RC.R.z] : null }) : null; if (TR && capas.transito === false) TR.ver(false);
   // las luces de los vehículos siguen a la hora: faros diurnos de día, prendidos y alumbrando el piso de madrugada y de noche (vehiculos.js)
   reflejo(motor.renderer); motor.cada.push(() => { const cambio = ponerLuces(motor.hora); if (cambio) alaHora(motor.hora); return cambio; });
   // las personas respiran y cambian el peso de pierna (unos 24 cuadros por segundo, solo de cerca y con la página a la vista: lejos no se nota y gasta batería)

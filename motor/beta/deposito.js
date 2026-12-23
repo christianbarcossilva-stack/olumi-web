@@ -4,7 +4,7 @@
 // capas y un azar; con eso la placa elige el color, parte el alto en capas y esconde las que sobran.
 import { THREE } from './nucleo.js?v=63';
 import { propio, armar, laminas } from './afuera.js?v=43';
-import { Obrador } from './naves.js?v=30';
+import { Obrador } from './naves.js?v=31';
 
 const QUE = { liso: 0, madera: 1, carton: 2, tapa: 3, film: 4, bolsa: 5, tambor: 6, cajon: 7, perfo: 8, bulto: 9, techo: 10, piedra: 11, pintura: 12 }, CLASE = { cajas: 1, film: 2, bolsas: 3, tambores: 4, cajones: 5, vacio: 6 }, PIE = 0.145, TAU = Math.PI * 2;   // PIE: alto del pallet pelado
 
