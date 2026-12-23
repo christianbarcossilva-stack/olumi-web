@@ -40,7 +40,7 @@ function* dibujando(D, N) { const [W, H] = D.metros, [nx, ny] = D.piezas || [1, 
 function dibujar(D, N) { const g = dibujando(D, N); let r; while (!(r = g.next()).done); return r.value; }
 // ayudas de dibujo
 const tinte = (q, r, g, b) => { q.c[0] *= r; q.c[1] *= g; q.c[2] *= b; };
-const veta = (S, i, y, a) => { const g = S.ru(2, 24, 4)[i], f = S.ru(4, 256, 2)[i]; return 0.5 + 0.275 * Math.sin(y * 170 + g * 9 + a * 40) + (f - 0.5) * 0.9; };
+const veta = (S, i, y, a) => { const g = S.ru(2, 24, 4)[i], f = S.ru(4, 256, 2)[i], w = S.ru(3, 48, 4)[i]; return 0.5 + 0.07 * Math.sin(y * 170 + g * 24 + a * 40) + (w - 0.5) * 0.6 + (f - 0.5) * 0.7; };
 const onda = { trapezoidal: t => t < 0.56 ? 0 : t < 0.64 ? (t - 0.56) / 0.08 : t < 0.86 ? 1 : 1 - (t - 0.86) / 0.14, acanalada: t => 0.5 - 0.5 * Math.cos(t * TAU) };
 const chapaPx = (perf, paso, alto) => (q, S) => { const t = (q.X / paso) % 1, h = onda[perf](t), n = S.ru(6, 3, 4)[q.i]; q.h2 = h * alto; q.t = (0.9 + 0.1 * h) * (0.97 + 0.06 * n); q.r = (S.D.rug ?? 0.45) + (n - 0.5) * 0.12;
   // tornillos en cada cresta (o cada dos ondas), cada 1,5 m, con una chorreadura apenas marcada debajo
