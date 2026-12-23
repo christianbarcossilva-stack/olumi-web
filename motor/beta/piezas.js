@@ -1,28 +1,28 @@
 // Motor común · piezas. Cada cosa de la maqueta es una pieza en datos: { id, t: tipo, x, z, r (giro), pts (líneas y áreas), ...opciones }.
 // Cada tipo dice cómo se llama, en qué grupo del catálogo va, qué se puede editar (campos) y cómo se dibuja (armar).
 // Sumar un tipo nuevo = sumar una entrada a TIPOS. Nada de la escena queda fijo en el código.
-import { THREE } from './nucleo.js?v=46';
+import { THREE } from './nucleo.js?v=47';
 import { mergeGeometries } from 'three/addons/BufferGeometryUtils.js';
-import { chapa as chapaReal, METROS_CHAPA as MCH, sombraDeApoyo } from './materiales.js?v=38';
-import { chapa, frente, matTex } from './texturas.js?v=19';
-import { matsCuerpo, marco as marcoCont, tanque as tanqueGeo, navieraDe, navieraAlAzar, H_CONT } from './contenedor.js?v=23';
+import { chapa as chapaReal, METROS_CHAPA as MCH, sombraDeApoyo } from './materiales.js?v=39';
+import { chapa, frente, matTex } from './texturas.js?v=20';
+import { matsCuerpo, marco as marcoCont, tanque as tanqueGeo, navieraDe, navieraAlAzar, H_CONT } from './contenedor.js?v=24';
 import { gabineteDoc, rackDoc } from './interior.js?v=18';
-import { ABERTURAS_OBRA, dibujarAbertura, compactar as compactarG, dintel, hondoNicho } from './aberturas.js?v=23';
-import { tiposDetalle } from './detalles.js?v=22';
-import * as VEH from './vehiculos.js?v=18';
-import { plantar } from './vegetacion.js?v=19';
-import * as TE from './techos.js?v=18';
+import { ABERTURAS_OBRA, dibujarAbertura, compactar as compactarG, dintel, hondoNicho } from './aberturas.js?v=24';
+import { tiposDetalle } from './detalles.js?v=23';
+import * as VEH from './vehiculos.js?v=19';
+import { plantar } from './vegetacion.js?v=20';
+import * as TE from './techos.js?v=19';
 import * as PX from './paredes.js?v=4';
-import { tiposEstructura, baranda, ESTILOS_BAR } from './estructura.js?v=16';
-import { tiposInstalaciones } from './instalaciones.js?v=16';
-import { tiposAscensor, contornoAsc, medidasAsc } from './ascensor.js?v=16';
+import { tiposEstructura, baranda, ESTILOS_BAR } from './estructura.js?v=17';
+import { tiposInstalaciones } from './instalaciones.js?v=17';
+import { tiposAscensor, contornoAsc, medidasAsc } from './ascensor.js?v=17';
 import { MATERIALES, muestra as muestraObra } from './obra.js?v=8';
-import * as M3 from './muebles3d.js?v=21';
-import * as AF from './afuera.js?v=10';
-import * as CE from './cerco.js?v=7';
-import { suelo3d, ribete } from './suelos.js?v=17';
-import { manchaCampo } from './vision.js?v=22';
-import { LETRAS } from './letras.js?v=18';
+import * as M3 from './muebles3d.js?v=22';
+import * as AF from './afuera.js?v=11';
+import * as CE from './cerco.js?v=8';
+import { suelo3d, ribete } from './suelos.js?v=18';
+import { manchaCampo } from './vision.js?v=23';
+import { LETRAS } from './letras.js?v=19';
 
 // ---------- materiales y formas compartidas ----------
 const MATS = new Map();
