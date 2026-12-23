@@ -2,7 +2,7 @@
 // Sale una lista de trazos por capa, sin saber de hojas: lamina.js la pone a escala (vista previa y PDF) y lamina-dxf.js la escribe para CAD. Los mismos trazos en los dos: miden igual.
 //   { c: capa, t: 'p', P: puntos, z: cerrado, H: huecos, w: grosor en mm, k: color, f: relleno, d: rayas en mm }   { t: 'a', x, y, r, a0, a1 } arco   { t: 't', x, y, s, h: alto en mm, al, r, b, fo } texto
 //   { t: 'b', b: bloque, x, y, r, e } un dibujo repetido (mueble, símbolo de equipo)   { t: 'd', a, b, m: dónde va la línea, s } cota
-import { TIPOS, ABERTURAS, ACC, nivelDe, contorno, curvaDe, arcoDe, areaSig, escaleraPlan, armarPieza } from './piezas.js?v=197';
+import { TIPOS, ABERTURAS, ACC, nivelDe, contorno, curvaDe, arcoDe, areaSig, escaleraPlan, armarPieza } from './piezas.js?v=198';
 import { grosorDe, tipoDe, encimadas, compartida, manda } from './paredes.js?v=4';
 import { grilla } from './estructura.js?v=23';
 import { SIMBOLOS, simboloDe } from './lamina-simbolos.js?v=1';
