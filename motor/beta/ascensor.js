@@ -1,8 +1,8 @@
 // Motor común · ascensor y montacargas (22/12): el hueco con sus puertas en cada planta y la cabina que viaja. La losa de las plantas de arriba se abre sola.
 // Recorriendo: E lo llama desde afuera y, adentro, sube o baja de planta. En qué planta está la cabina no se guarda: al abrir la maqueta está abajo.
-import { THREE } from './nucleo.js?v=34';
-import { liso, doble, caja, tubo, compactar, oscuro } from './aberturas.js?v=7';
-import { materialDe } from './obra.js?v=3';
+import { THREE } from './nucleo.js?v=35';
+import { liso, doble, caja, tubo, compactar, oscuro } from './aberturas.js?v=8';
+import { materialDe } from './obra.js?v=4';
 
 const TIPO = { cabina: { n: 'Con paredes', ancho: 1.8, fondo: 1.9, pw: 0.9, ph: 2.05, e: 0.12 }, vidrio: { n: 'De vidrio, panorámico', ancho: 1.8, fondo: 1.9, pw: 0.95, ph: 2.1, e: 0.05 }, montacargas: { n: 'Montacargas', ancho: 2.9, fondo: 3.4, pw: 2.3, ph: 2.25, e: 0.15 } };
 export function medidasAsc(p) { const T = TIPO[p.tipo] || TIPO.cabina, w = Math.max(1.2, +p.ancho || T.ancho) / 2, d = Math.max(1.2, +p.fondo || T.fondo) / 2; return { T, w, d, e: T.e, n: Math.max(2, Math.min(6, Math.round(+p.plantas) || 2)), pw: Math.min(T.pw, w * 2 - 0.5), ph: T.ph }; }
