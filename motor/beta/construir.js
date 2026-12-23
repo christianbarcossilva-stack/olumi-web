@@ -17,7 +17,7 @@ import { FORMAS_TECHO, INCLINADO } from './techos.js?v=9';
 import { biblioteca } from './biblioteca.js?v=26';
 import { tocan, firmaVecinas, grosorDe, tipoDe, encimadas } from './paredes.js?v=4';
 import { medidasAsc } from './ascensor.js?v=6';
-import './iconos-obra.js?v=5';
+import './iconos-obra.js?v=6';
 import { aLaVista } from './ayudas.js?v=3';
 
 export function construir(M) {
