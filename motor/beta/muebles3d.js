@@ -2,7 +2,7 @@
 // medidas de verdad, y baja recién cuando se usa (un archivo chico por mueble en 3d/, con tres detalles: de cerca, a media distancia y de lejos).
 // Cada mueble está partido en zonas con nombre (tapa, pata, tela…) y cada zona lleva un acabado: así se cambia el color o el material de una parte sola.
 import { THREE } from './nucleo.js?v=50';
-import { DATOS } from './muebles-datos.js?v=3';
+import { DATOS } from './muebles-datos.js?v=4';
 const AQUI = new URL('3d/', import.meta.url).href;
 
 // ---------- acabados ----------

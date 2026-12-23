@@ -4,7 +4,7 @@
 // Lo que siempre se cumple: todo adentro, nada superpuesto, las puertas abren y se pasa, nada alto tapa una ventana y a cada puesto se llega por un paso de 90 cm
 // (75 o 60 en los ambientes chicos: lo dice `paso`). El mismo ambiente da siempre lo mismo; `variante` 1, 2, 3… da otra distribución.
 //   amueblarRecinto({ pts: [[x, z]…], nombre, aberturas: [{ x, z, ancho, tipo: 'puerta' | 'ventana' | 'paso' }] }, 'reunion' (o '' y sale del nombre), { estilo: 'nordico' })
-import { DATOS } from './muebles-datos.js?v=3';
+import { DATOS } from './muebles-datos.js?v=4';
 
 export const TIPOS_AMBIENTE = [['oficina', 'Oficina'], ['direccion', 'Dirección'], ['abierta', 'Oficina abierta'], ['callcenter', 'Call center'], ['reunion', 'Sala de reunión'], ['directorio', 'Directorio'], ['capacitacion', 'Capacitación o aula'], ['recepcion', 'Recepción'], ['espera', 'Sala de espera'], ['cocina', 'Cocina y comedor'], ['bano', 'Baño'], ['banos', 'Baños con cubículos'], ['vestuario', 'Vestuario'], ['racks', 'Sala técnica'], ['deposito', 'Depósito'], ['archivo', 'Archivo'], ['consultorio', 'Consultorio'], ['local', 'Local comercial'], ['pasillo', 'Pasillo o hall'], ['living', 'Living'], ['dormitorio', 'Dormitorio'], ['lavadero', 'Lavadero']];
 export const ESTILOS_AMBIENTE = [['nordico', 'Nórdico: roble y blanco'], ['industrial', 'Industrial: negro y madera'], ['clasico', 'Clásico: nogal y gris']];

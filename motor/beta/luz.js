@@ -7,10 +7,10 @@
 import { THREE } from './nucleo.js?v=50';
 import { LUZ, PAG } from './sombreado.js?v=9';
 import * as TE from './techos.js?v=22';
-import { contorno, centro, nivelDe, ALTO_PLANTA, areaSig, tonoDe, TIPOS, ABERTURAS, arcoDe, curvaDe, colgadoDe } from './piezas.js?v=192';
+import { contorno, centro, nivelDe, ALTO_PLANTA, areaSig, tonoDe, TIPOS, ABERTURAS, arcoDe, curvaDe, colgadoDe } from './piezas.js?v=193';
 import { materialDe } from './obra.js?v=9';
-import * as M3 from './muebles3d.js?v=26';
-import { espejos } from './espejos.js?v=14';
+import * as M3 from './muebles3d.js?v=27';
+import { espejos } from './espejos.js?v=15';
 import { gente } from './gente.js?v=1';
 
 const T = 0.1, TAU = Math.PI * 2;   // T: metros de cada cuadro del mapa de ambientes
