@@ -6,7 +6,7 @@ param([string]$Sal, [string]$Desc = 'descargas', [string[]]$Puertas = @('OndiSca
 $ErrorActionPreference = 'Stop'
 New-Item -ItemType Directory -Force $Sal | Out-Null
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
-Add-Type -Namespace W -Name U -MemberDefinition '[DllImport("user32.dll")] public static extern IntPtr GetClassLongPtrW(IntPtr h, int i);'
+Add-Type -Namespace W -Name U -MemberDefinition '[DllImport("user32.dll")] public static extern IntPtr GetClassLongPtrW(IntPtr h, int i); [StructLayout(LayoutKind.Sequential)] public struct RECT { public int L, T, R, B; } [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);'
 $fallas = 0
 function Falla($t) { Write-Host "FALLA: $t"; $script:fallas++ }
 function Puerto { try { (Invoke-WebRequest http://127.0.0.1:47800/ -UseBasicParsing -TimeoutSec 2).StatusCode } catch { 0 } }
@@ -33,8 +33,18 @@ foreach ($p in $Puertas) {
   if ($wv.Count -eq 0) { Falla "${p} no usa WebView2" }
   if (@(Get-Process msedge -ErrorAction SilentlyContinue).Count -gt $edgeAntes) { Falla "${p} abrió Edge" }
   $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
-  $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
-  [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+  # la primera vez WebView2 puede tardar: se mira la ventana hasta 60 s y, si sigue de un solo color, es una falla (23/12: una foto salió en blanco)
+  $r = New-Object W.U+RECT; [W.U]::GetWindowRect($pr.MainWindowHandle, [ref]$r) | Out-Null
+  $t0 = Get-Date; $pinto = $false
+  do {
+    $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+    [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+    $col = @{}; for ($x = $r.L + 20; $x -lt [Math]::Min($r.R, $b.Width) - 20; $x += 7) { for ($y = $r.T + 60; $y -lt [Math]::Min($r.B, $b.Height) - 60; $y += 7) { $col[$bmp.GetPixel($x, $y).ToArgb()] = 1 } }
+    if ($col.Count -gt 8) { $pinto = $true; break }
+    Start-Sleep 2
+  } while (((Get-Date) - $t0).TotalSeconds -lt 60)
+  Write-Host "  pantalla: $($col.Count) colores a los $([int](((Get-Date) - $t0).TotalSeconds + 8)) s"
+  if (-not $pinto) { Falla "${p}: la ventana quedó en blanco" }
   $bmp.Save((Join-Path $Sal "windows-$p.png"), [System.Drawing.Imaging.ImageFormat]::Png)
   # cerrar la ventana (la X): sin Ondi web ni el celular, se cierra el programa
   $pr.CloseMainWindow() | Out-Null
