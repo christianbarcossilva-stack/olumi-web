@@ -9,7 +9,7 @@
 //   · Lo que se repite con la misma forma (contenedores, postes) se junta como copias de una sola.
 //   · Cámaras y antenas cambian de tamaño con la distancia (vision.js): la placa lo hace sola, sin rehacer nada.
 import * as THREE from 'three';
-import { REAL, LEJOS, CAMBIAN } from './campo.js?v=1';
+import { REAL, LEJOS, CAMBIAN } from './campo.js?v=2';
 
 const CAPA = 1;                        // la capa de lo que dibuja un lote. Una cámara propia (un retrato de una pieza sola) la prende: cam.layers.enable(1)
 const QUIETO = 500, SALIDAS = 4;       // ms sin cambios para entrar · veces que puede salir antes de quedar afuera

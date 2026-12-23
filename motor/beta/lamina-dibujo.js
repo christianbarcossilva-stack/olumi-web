@@ -2,15 +2,15 @@
 // Sale una lista de trazos por capa, sin saber de hojas: lamina.js la pone a escala (vista previa y PDF) y lamina-dxf.js la escribe para CAD. Los mismos trazos en los dos: miden igual.
 //   { c: capa, t: 'p', P: puntos, z: cerrado, H: huecos, w: grosor en mm, k: color, f: relleno, d: rayas en mm }   { t: 'a', x, y, r, a0, a1 } arco   { t: 't', x, y, s, h: alto en mm, al, r, b, fo } texto
 //   { t: 'b', b: bloque, x, y, r, e } un dibujo repetido (mueble, símbolo de equipo)   { t: 'd', a, b, m: dónde va la línea, s } cota
-import { TIPOS, ABERTURAS, ACC, nivelDe, contorno, curvaDe, arcoDe, areaSig, escaleraPlan, armarPieza } from './piezas.js?v=179';
+import { TIPOS, ABERTURAS, ACC, nivelDe, contorno, curvaDe, arcoDe, areaSig, escaleraPlan, armarPieza } from './piezas.js?v=180';
 import { grosorDe, tipoDe, encimadas, compartida, manda } from './paredes.js?v=4';
-import { grilla } from './estructura.js?v=17';
+import { grilla } from './estructura.js?v=18';
 import { SIMBOLOS, simboloDe } from './lamina-simbolos.js?v=1';
-import { silueta } from './lamina-siluetas.js?v=14';
+import { silueta } from './lamina-siluetas.js?v=15';
 import { anchoTexto } from './lamina-pdf.js?v=1';
-import { hondoNicho } from './aberturas.js?v=24';
-import { cuenta } from './instalaciones.js?v=17';
-import { contornoAsc, medidasAsc } from './ascensor.js?v=17';
+import { hondoNicho } from './aberturas.js?v=25';
+import { cuenta } from './instalaciones.js?v=18';
+import { contornoAsc, medidasAsc } from './ascensor.js?v=18';
 import poli from './lamina/polygon-clipping-0.15.3.min.js';
 
 const CORTE = 1.2, PI = Math.PI, r3 = v => Math.round(v * 1000) / 1000, r4 = v => Math.round(v * 1e4) / 1e4, fmt = v => (Math.round(v * 100) / 100).toLocaleString('es-UY', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
