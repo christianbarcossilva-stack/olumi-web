@@ -20,17 +20,17 @@ const TAPA = `
 `;
 const FIN = `
     #include <colorspace_fragment>`;   // sin la curva de color del motor: el azul es el azul de Ondi
-const HILO_VS = COMUN + `attribute vec3 a, b; attribute vec4 q; attribute float e; uniform float cerca, ppm; varying float vD, vS, vE, vF, vT, vA, vG;
-  void main(){ vE = e; vS = position.y; vF = q.z; vT = q.w; vD = 0.; gl_Position = vec4(2., 2., 2., 1.); if (e < -.5) return;
+const HILO_VS = COMUN + `attribute vec3 a, b; attribute vec4 q; attribute float e; uniform float cerca, ppm; varying float vD, vE, vF, vT, vA, vG; varying vec2 vW;   // vW: de qué lado del hilo (x) por la profundidad (y). Así el ancho queda parejo aunque una punta esté pegada a la cámara y la otra a cien metros
+  void main(){ vE = e; vW = vec2(0., 1.); vF = q.z; vT = q.w; vD = 0.; gl_Position = vec4(2., 2., 2., 1.); if (e < -.5) return;
     vec4 A = modelViewMatrix * vec4(a, 1.), B = modelViewMatrix * vec4(b, 1.); float n = -cerca, da = q.x, db = q.y; if (A.z > n && B.z > n) return;
     if (A.z > n) { float k = (n - B.z) / (A.z - B.z); A = mix(B, A, k); da = mix(db, da, k); } else if (B.z > n) { float k = (n - A.z) / (B.z - A.z); B = mix(A, B, k); db = mix(da, db, k); }
     vec4 pa = projectionMatrix * A, pb = projectionMatrix * B; vec2 sa = pa.xy / pa.w * res * .5, sb = pb.xy / pb.w * res * .5, d = sb - sa; float L = length(d); d = L > .001 ? d / L : vec2(1., 0.);
     float g = (q.w > .5 ? clamp(ppm * .22, 2.5, 7.) : clamp(ppm * .07, 1.35, 3.5)) + (e > 3.5 ? 1.2 : 0.) + 1.; vA = g; vG = 0.;
     vG = noche * (e > .5 && e < 1.5 ? 0. : 5. + g);   // de noche, cada hilo alumbra un poco alrededor
     g = (g + vG) * dpr;
-    bool ini = position.x < .5; vec4 p = ini ? pa : pb; vec2 o = vec2(-d.y, d.x) * position.y * g * .5 + d * (ini ? -1. : 1.) * g * .3; p.xy += o / res * 2. * p.w; gl_Position = p; vD = ini ? da : db; }`;
-const HILO_FS = COMUN + TAPA + `varying float vD, vS, vE, vF, vT, vA, vG;
-  void main(){ float px = abs(vS) * (vA + vG), borde = 1. - smoothstep(.5, 1., px / vA), fib = step(.5, vT), oculto = oc(), paso = mix(26., 44., fib) * esc, k = fract((vD - t * mix(20., 34., fib) * esc) / paso + vF);
+    bool ini = position.x < .5; vec4 p = ini ? pa : pb; vec2 o = vec2(-d.y, d.x) * position.y * g * .5 + d * (ini ? -1. : 1.) * g * .3; p.xy += o / res * 2. * p.w; gl_Position = p; vW = vec2(position.y, 1.) * p.w; vD = ini ? da : db; }`;
+const HILO_FS = COMUN + TAPA + `varying float vD, vE, vF, vT, vA, vG; varying vec2 vW;
+  void main(){ float vS = vW.x / vW.y, px = abs(vS) * (vA + vG), borde = 1. - smoothstep(.5, 1., px / vA), fib = step(.5, vT), oculto = oc(), paso = mix(26., 44., fib) * esc, k = fract((vD - t * mix(20., 34., fib) * esc) / paso + vF);
     if (vE > 4.5 && oculto > .5) discard;   // del borde de la zona, solo lo que se ve
     float luz = smoothstep(mix(.62, .5, fib), .97, k) * (1. - smoothstep(.975, 1., k)) * (step(vE, .5) + step(3.5, vE)); vec3 h = AZUL, c; float al;
     if (vE > .5 && vE < 1.5) { c = mix(vec3(.3, .33, .36), vec3(.16, .18, .2), noche); al = .62 * step(fract(vD / (7. * esc)), .55); }
