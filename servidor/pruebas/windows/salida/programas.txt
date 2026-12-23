@@ -1,0 +1,128 @@
+ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11) 4
+{"nada":"325+1 / 5+1","1 2D":"10+2 / 9+2","8 2D":"10+3 / 9+3","2D + 3D + cubo + sombra":"9+18 / 9+3","200 cuentas":"87+41 / 83+38","bucle de 4 con lectura":"14+2 / 5+1","bucle de 4 que corta":"10+2 / 9+1","bucle con índice que varía":"14+2 / 9+2"}
+Shader ·  · 29 · 4
+Basic ·  · 8 · 1
+Shader · PMREMSphericalGaussianBlur · 20 · 3
+Shader · PMREMGGXConvolution · 153 · 4
+Shader · PMREMGGXIntegration · 32 · 3
+Shader ·  · 8 · 2
+Shader ·  · 59 · 4
+Shader ·  · 15 · 2
+Shader ·  · 14 · 2
+Shader ·  · 7 · 3
+Shader ·  · 11 · 3
+Shader ·  · 26 · 3
+Shader ·  · 43 · 4
+Shader ·  · 21 · 3
+Depth ·  · 7 · 1
+Depth ·  · 10 · 2
+Depth ·  · 20 · 2
+Shader ·  · 28 · 4
+Standard · arbol: · 379 · 26
+Standard · gente de lejos · 287 · 25
+Basic ·  · 9 · 2
+Standard · construccion · 779 · 57
+Standard · suelo:hormigon · 433 · 34
+Standard · suelo:asfalto · 383 · 33
+Standard ·  · 289 · 23
+Standard · suelo:pasto · 346 · 29
+Standard · suelo:vereda · 352 · 30
+Standard ·  · 310 · 26
+Standard · suelo:pasto · 341 · 28
+Standard · suelo:tierra · 428 · 35
+Standard · agua · 437 · 28
+Standard · suelo:tierra · 434 · 34
+Standard · suelo:asfalto · 390 · 33
+Standard ·  · 285 · 23
+Standard · lote liso · 290 · 23
+Standard ·  · 281 · 24
+Standard ·  · 290 · 25
+Standard ·  · 286 · 23
+Standard · lote liso · 289 · 23
+Standard · suelo:campo · 363 · 30
+Basic ·  · 9 · 2
+Shader ·  · 96 · 7
+Standard ·  · 360 · 31
+Basic ·  · 11 · 2
+Standard ·  · 384 · 32
+Standard ·  · 294 · 27
+Standard ·  · 355 · 29
+Standard ·  · 355 · 29
+Standard ·  · 435 · 39
+Basic ·  · 7 · 2
+Basic ·  · 8 · 2
+Basic ·  · 13 · 2
+Basic ·  · 11 · 2
+Basic ·  · 9 · 2
+Shader ·  · 34 · 3
+Shader ·  · 52 · 4
+Shader ·  · 5 · 2
+Shader ·  · 15 · 2
+Shader ·  · 21 · 3
+Shader ·  · 12 · 2
+Standard · afuera-lejos · 414 · 37
+Standard · construccion · 796 · 59
+Standard · deposito · 1043 · 62
+Shader ·  · 39 · 4
+Shader ·  · 53 · 4
+Standard · gente que camina · 284 · 22
+lote liso · entero 283+23 / 291+23
+lote liso · sin adentro 124+10 / 122+10
+lote liso · sin luMapa 211+20 / 213+19
+lote liso · sin luDonde 141+12 / 136+12
+lote liso · sin luRefleja 258+20 / 262+21
+lote liso · sin luLeer 258+20 / 255+20
+lote liso · sin luFarol 294+21 / 294+23
+lote liso · sin sombra 207+16 / 203+17
+lote liso · sin luPCF 254+19 / 252+19
+lote liso · sin luPCF4 270+21 / 267+22
+lote liso · sin adentro ni sombra 59+6 / 63+5
+lote liso · sin adentro, cuentas simples 98+10 / 98+9
+lote liso · sin adentro ni sombra, cuentas simples 45+5 / 43+5
+lote liso · solo leer 16+2 / 16+2
+suelo:asfalto · entero 379+30 / 375+31
+suelo:asfalto · sin adentro 190+18 / 188+17
+suelo:asfalto · sin luMapa 292+25 / 289+26
+suelo:asfalto · sin luDonde 212+20 / 207+19
+suelo:asfalto · sin luRefleja 354+29 / 356+30
+suelo:asfalto · sin luLeer 349+30 / 344+28
+suelo:asfalto · sin luFarol 392+31 / 384+29
+suelo:asfalto · sin sombra 292+25 / 296+24
+suelo:asfalto · sin luPCF 345+28 / 349+28
+suelo:asfalto · sin luPCF4 378+29 / 358+30
+suelo:asfalto · sin adentro ni sombra 118+12 / 120+11
+suelo:asfalto · sin adentro, cuentas simples 165+15 / 167+16
+suelo:asfalto · sin adentro ni sombra, cuentas simples 103+10 / 103+10
+suelo:asfalto · solo leer 16+2 / 16+2
+construccion · entero 784+56 / 795+58
+construccion · sin adentro 530+40 / 515+40
+construccion · sin luMapa 651+51 / 662+57
+construccion · sin luDonde 546+41 / 539+42
+construccion · sin luRefleja 758+55 / 758+53
+construccion · sin luLeer 735+56 / 753+54
+construccion · sin luFarol 818+55 / 806+55
+construccion · sin sombra 669+48 / 665+47
+construccion · sin luPCF 734+52 / 742+52
+construccion · sin luPCF4 804+56 / 773+54
+construccion · sin adentro ni sombra 449+31 / 441+31
+construccion · sin adentro, cuentas simples 485+38 / 481+38
+construccion · sin adentro ni sombra, cuentas simples 425+34 / 417+29
+construccion · solo leer 20+7 / 20+7
+arbol: · entero 366+25 / 378+28
+arbol: · sin adentro 170+13 / 175+12
+arbol: · sin luMapa 282+20 / 273+21
+arbol: · sin luDonde 197+14 / 188+14
+arbol: · sin luRefleja 335+25 / 333+24
+arbol: · sin luLeer 332+23 / 342+23
+arbol: · sin luFarol 380+25 / 390+27
+arbol: · sin sombra 282+19 / 283+19
+arbol: · sin luPCF 338+22 / 334+24
+arbol: · sin luPCF4 362+24 / 375+25
+arbol: · sin adentro ni sombra 99+8 / 98+8
+arbol: · sin adentro, cuentas simples 121+11 / 124+11
+arbol: · sin adentro ni sombra, cuentas simples 62+6 / 61+6
+arbol: · solo leer 27+3 / 28+3
+juntos 1 mandar 1 | 365
+juntos 2 mandar 1 | 391 319
+juntos 4 mandar 3 | 545 384 1181 582
+juntos 8 mandar 6 | 428 486 1471 626 913 1019 1249 1454
