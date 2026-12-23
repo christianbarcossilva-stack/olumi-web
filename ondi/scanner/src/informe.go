@@ -226,7 +226,7 @@ h3{font-size:14px;margin:18px 0 2px}.fr{background:#0E1114;border-radius:6px;pad
 		if nom == "" {
 			nom = x.Web
 		}
-		mod := strings.TrimSpace(strings.Join([]string{x.Fab, x.Modelo}, " "))
+		mod := strings.TrimSpace(strings.Join([]string{fabT(x.Fab), x.Modelo}, " "))
 		if x.ModeloID != "" {
 			mod += " (" + x.ModeloID + ")"
 		}
@@ -419,7 +419,7 @@ func informeRevision(b *strings.Builder, R Resultado, e func(string) string) {
 	sort.SliceStable(l, func(i, j int) bool { return l[i].Sem == "r" && l[j].Sem != "r" })
 	fmt.Fprintf(b, `<h3>%s</h3><table class="rv"><thead><tr><th>IP</th><th>%s</th><th>%s</th></tr></thead><tbody>`, T("Equipos para revisar (%d)", len(l)), T("Equipo"), T("Qué pasa y qué hacer"))
 	for _, x := range l {
-		fmt.Fprintf(b, `<tr><td class="mono"><span class="sem %s"></span>%s</td><td><b>%s</b><br>%s</td><td><ul>`, x.Sem, e(x.IP), e(siVacio(x.Nombre, siVacio(x.Modelo, siVacio(x.Web, "—")))), e(strings.TrimSpace(x.Fab+" "+x.Modelo+" "+x.Version)))
+		fmt.Fprintf(b, `<tr><td class="mono"><span class="sem %s"></span>%s</td><td><b>%s</b><br>%s</td><td><ul>`, x.Sem, e(x.IP), e(siVacio(x.Nombre, siVacio(x.Modelo, siVacio(x.Web, "—")))), e(strings.TrimSpace(fabT(x.Fab)+" "+x.Modelo+" "+x.Version)))
 		for _, a := range x.Avisos {
 			t := txtAviso(a.ID, a.P)
 			fte := ""
@@ -431,4 +431,12 @@ func informeRevision(b *strings.Builder, R Resultado, e func(string) string) {
 		b.WriteString(`</ul></td></tr>`)
 	}
 	b.WriteString(`</tbody></table>`)
+}
+
+// la marca, salvo la MAC privada, es un nombre y no se traduce
+func fabT(s string) string {
+	if strings.HasPrefix(s, "MAC privada") {
+		return T("MAC privada (celular o compu)")
+	}
+	return s
 }

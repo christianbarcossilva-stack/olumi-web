@@ -524,3 +524,4 @@ dq8n2s|Matowy, z delikatnym reliefem
 deme2f|Szkło
 5ws2v4|Półprzezroczysty: widać tło
 71t5zr|Wersja testowa: wypróbuj oba style i powiedz nam, który zostaje.
+ju454a|Prywatny MAC (telefon lub laptop)
