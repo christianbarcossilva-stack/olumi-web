@@ -1,5 +1,5 @@
 <!doctype html><meta charset="utf-8"><title>Visor de afuera</title><style>html,body{margin:0;height:100%;background:#fff}canvas{display:block;width:100%;height:100%}</style><canvas id="c"></canvas>
-<script type="importmap">{"imports":{"three":"/motor/beta/lib/three-0.188.min.js","three/addons/":"/motor/beta/lib/addons/"}}</script>
+<script type="importmap">{"imports":{}}</script>
 <script type="module">
 // Visor de afuera: solo la pieza, el piso y el sol del motor (sin la maqueta ni la segunda pasada). Lo abre ver.cjs.
 const P = window.PEDIDO; document.documentElement.dataset.tema = P.hora === 'noche' || P.hora === 'azul' ? 'oscuro' : 'claro';
@@ -7,8 +7,11 @@ const { crearMotor, THREE } = await import('/motor/beta/nucleo.js?v=37'), { suel
 const m = crearMotor(document.getElementById('c'), { captura: true, tema: P.hora === 'noche' ? 'oscuro' : 'claro' }); VEH.reflejo(m.renderer); m.ponerHora(P.hora || 'dia'); VEH.ponerLuces(m.hora); AF.alaHora(m.hora);
 const p = new THREE.Mesh(new THREE.PlaneGeometry(400, 400).rotateX(-Math.PI / 2), P.liso ? new THREE.MeshStandardMaterial({ color: '#b9b4aa', roughness: 0.9 }) : suelo3d(P.piso || 'hormigon', {})); p.receiveShadow = true; m.scene.add(p); { const u = p.geometry.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * 400, u.getY(i) * 400); }
 const af = AF.crearAfuera(m.scene, () => { m.dirty = true; }), caja = new THREE.Group(); m.scene.add(caja); m.previas.push(c => af.acomodar(c)); m.cada.push(() => VEH.ponerLuces(m.hora));
-for (const q of P.piezas) { const g = new THREE.Group(); g.position.set(q.x || 0, q.y || 0, q.z || 0); g.rotation.y = q.r || 0; caja.add(g); const o = new THREE.Object3D(); g.add(o); await af.sumar(g, o, q.k, { a: q.a, b: q.b, luces: q.luces, azar: q.azar ?? 0.31, m: null }); }
-if (P.det != null) { const M = await Promise.all(P.piezas.map(q => AF.modelo(q.k))); for (const q of M) { q.cerca = P.det === 0 ? 0 : 1e9; q.media = P.det === 2 ? 1e9 : 0; } }
+// piezas enteras de la maqueta: { t: 'galpon', … }, armadas como las arma el motor
+const L = P.piezas.filter(q => q.t); if (L.length) { const { armarPieza } = await import('/motor/beta/piezas.js?v=1'), ctx = { piezas: () => L, afuera: af, dirty: () => { m.dirty = true; }, estado: () => 'ok' }; for (const q of L) { const g = armarPieza(q, ctx); if (g) { if (P.sinTecho) g.traverse(k => { if (k.userData.techo) k.visible = false; }); m.scene.add(g); } } }
+window.CUENTA = () => { let t = 0, d = 0; m.scene.traverse(k => { if (k.isMesh && k.visible && k.geometry.index) { t += k.geometry.index.count / 3 * (k.isInstancedMesh ? k.count : 1); d++; } }); return { t, d }; };
+for (const q of P.piezas.filter(q => q.k)) { const g = new THREE.Group(); g.position.set(q.x || 0, q.y || 0, q.z || 0); g.rotation.y = q.r || 0; caja.add(g); const o = new THREE.Object3D(); g.add(o); await af.sumar(g, o, q.k, { a: q.a, b: q.b, luces: q.luces, azar: q.azar ?? 0.31, m: null }); }
+if (P.det != null) { const M = await Promise.all(P.piezas.filter(q => q.k).map(q => AF.modelo(q.k))); for (const q of M) { q.cerca = P.det === 0 ? 0 : 1e9; q.media = P.det === 2 ? 1e9 : 0; } }
 window.verVista = async v => { const o = v.ojo, a = v.mira, dx = o[0] - a[0], dy = o[1] - a[1], dz = o[2] - a[2], d = Math.hypot(dx, dy, dz); m.C.min = 0.1; m.C.pmin = -1.5; m.C.pmax = 1.55; Object.assign(m.C, { tx: a[0], ty: a[1], tz: a[2], d, pitch: Math.asin(dy / d), yaw: Math.atan2(dx, dz) }); m.cam.fov = v.fov || 50; m.cam.updateProjectionMatrix(); for (let i = 0; i < 5; i++) { m.dirty = true; await new Promise(r => requestAnimationFrame(() => setTimeout(r, 30))); } return { ...m.stats, tri: m.renderer.info.render.triangles, dib: m.renderer.info.render.calls }; };
 window.LISTO = true;
 </script>

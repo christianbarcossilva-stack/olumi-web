@@ -22,7 +22,10 @@ def rotulos(W=1024, H=512):   # mitad izquierda: ocho códigos de 512 × 56 · m
     im = Image.new('L', (W, H), 0); d = ImageDraw.Draw(im); F = lambda t: ImageFont.truetype('/usr/share/fonts/opentype/inter/Inter-Bold.otf', t); h = 56; R = azar(12)
     for k in range(8):
         n = f'{int(R.integers(100000, 999999))}'; y = H - (k + 1) * h + h / 2; t = f"ZQ{'ABCDEFGH'[k]}U {n[:3]} {n[3:]}"; f = F(50); d.text((4, y), t, 255, f, anchor='lm'); x = 4 + d.textlength(t, font=f) + 18; d.rectangle([x, y - 23, x + 40, y + 23], outline=255, width=4); d.text((x + 20.5, y), str(int(R.integers(0, 9))), 255, F(38), anchor='mm')
+    f = F(62)
+    for k in range(10): d.text((k * 51.2 + 25.6, 33), str(k), 255, f, anchor='mm')   # arriba a la izquierda, los diez números (los andenes de una nave, naves.js)
     f = F(27)
     for i, (a, b, c) in enumerate((('MAX. GROSS', '32.500 KGS', '71.650 LBS'), ('TARE', '3.750 KGS', '8.270 LBS'), ('NET', '28.750 KGS', '63.380 LBS'), ('CU. CAP.', '67,6 CU.M', '2.387 CU.FT'))): y = 8 + i * 72; d.text((522, y), a, 255, f); d.text((1014, y), b, 255, f, anchor='ra'); d.text((1014, y + 32), c, 255, f, anchor='ra')
     im.save(SAL / 'rotulos.webp', 'WEBP', quality=80, method=6)
-mugre(); rotulos(); print([(f, (SAL / f).stat().st_size) for f in ('mugre.webp', 'rotulos.webp')])
+if 'rotulos' not in sys.argv: mugre()
+rotulos(); print([(f, (SAL / f).stat().st_size) for f in ('mugre.webp', 'rotulos.webp')])

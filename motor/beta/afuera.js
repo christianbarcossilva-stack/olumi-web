@@ -10,7 +10,7 @@ const AQUI = new URL('3d/', import.meta.url).href, oscuro = () => document.docum
 // ---------- el material ----------
 // aCol: color y sombra de contacto · aFin: aspereza, metal, barniz y qué es · aLo: su lugar en el modelo suelto (un contenedor no pierde sus medidas arriba de un camión o girado en una máquina). Por camión: aTa (color de la cabina y si lleva las luces prendidas), aTb (color de la carga y un número al azar)
 const QUE = { '': 0, a: 1, b: 2, faro: 3, stop: 4, giro: 5, diurna: 6, cinta: 7, rotulo: 10, v: 0 }, CLASE = { cargaV: 8, cargaT: 9, goma: 11, rotuloP: 12 };
-const U = { mugre: { value: null }, letra: { value: null }, luz: { value: new THREE.Vector4(1, 1, 0, 0) } };   // luz: cuánto brillan faros y stop, cuánto devuelve la cinta reflectiva
+const U = { mugre: { value: null }, letra: { value: null }, luz: { value: new THREE.Vector4(1, 1, 0, 0) }, obra: { value: new THREE.Vector4(0, 1, 0, 0) } };   // luz: cuánto brillan faros y stop, cuánto devuelve la cinta reflectiva · obra (naves.js): si las luces están prendidas y la claridad de afuera
 const VERT = `
 attribute vec4 aCol, aFin, aTa, aTb; attribute vec4 aLo;
 varying vec4 vCo, vFi; varying vec3 vOb, vTa; varying vec2 vTx; flat varying vec4 vId;
@@ -65,7 +65,8 @@ const MAT = {}; function mats() { if (MAT.cerca) return MAT; const o = { metalne
   baja('mugre', 'mugre', '#000080'); baja('letra', 'rotulos', '#000'); return MAT; }
 const OYEN = new Set(), avisar = () => { for (const f of OYEN) f(); };
 // la hora: cuánto brillan las luces de los que andan y la cinta reflectiva
-export function alaHora(h) { const [f, s] = VEH.brilloDe(h); U.luz.value.set(f, s, oscuro() ? 0.3 : 0, 0); }
+export function alaHora(h) { const [f, s] = VEH.brilloDe(h), os = oscuro(); U.luz.value.set(f, s, os ? 0.3 : 0, 0); U.obra.value.set(os ? 1 : 0, { manana: 0.8, tarde: 0.75, azul: 0.14 }[h] || (os ? 0.03 : 1), 0, 0); }
+export const laminas = () => (mats(), U);
 
 // ---------- bajar y vestir la geometría ----------
 const BAJA = new Map(), GEOS = new Map();
@@ -101,7 +102,7 @@ async function armarModelo(clave) { mats(); const [q, carga] = clave.split('+'),
 // ---------- tandas ----------
 export const PERNO = 4.9;   // dónde engancha el tractor (metros desde el medio del semirremolque)
 const COL = new THREE.Color(), tinte = h => { COL.set(h || '#ffffff'); return [COL.r, COL.g, COL.b]; }, carga = (h, k = 0.8) => { const c = tinte(h), t = Math.min(1, Math.max(0, (c[0] * 0.21 + c[1] * 0.72 + c[2] * 0.07 - 0.02) * 10)); return c.map(v => 0.6 * v * (1 - t) + k * v ** 1.45 * t); }, tono = (clave, a) => deBase(clave).auto ? carga(a, 0.94) : tinte(a), suerte = (clave, z) => z + (deBase(clave).auto ? 2 : 0);   // la pintura de un contenedor (y la de un auto) es más honda que el color elegido: con años de sol, un rojo es óxido y no rosado. A un auto se le suma 2 al número al azar: va limpio
-export function crearAfuera(scene, dirty) { const E = new Set(), T = new Map(), SO = new Map(), raiz = new THREE.Group(), v = new THREE.Vector3(), ojo = new THREE.Vector3(), FR = new THREE.Frustum(), PM = new THREE.Matrix4(), BS = new THREE.Sphere(); raiz.name = 'afuera'; raiz.matrixAutoUpdate = false; scene.add(raiz); OYEN.add(dirty);
+export function crearAfuera(scene, dirty) { const E = new Set(), FI = new Set(), T = new Map(), SO = new Map(), raiz = new THREE.Group(), v = new THREE.Vector3(), ojo = new THREE.Vector3(), FR = new THREE.Frustum(), PM = new THREE.Matrix4(), BS = new THREE.Sphere(); raiz.name = 'afuera'; raiz.matrixAutoUpdate = false; scene.add(raiz); OYEN.add(dirty);
   const seVe = o => { for (; o; o = o.parent) { if (!o.visible || o.userData.escondida) return false; if (o === scene) return true; } return false; };
   function tanda(t, p, n, sombra) { if (t.im && t.cap >= n) return t.im; const cap = Math.max(4, Math.ceil(n * 1.5)), g = new THREE.BufferGeometry(); for (const k in p.geo.attributes) g.setAttribute(k, p.geo.attributes[k]); g.setIndex(p.geo.index); g.boundingSphere = p.geo.boundingSphere; g.boundingBox = p.geo.boundingBox; const mio = typeof p.mat === 'string';
     if (mio && !sombra) for (const k of ['aTa', 'aTb']) g.setAttribute(k, new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4)); if (t.im) { raiz.remove(t.im); t.im.dispose(); }
@@ -115,7 +116,9 @@ export function crearAfuera(scene, dirty) { const E = new Set(), T = new Map(), 
   function ubicar(e) { if (e.v && e.w.equals(e.o.matrixWorld)) return; e.w.copy(e.o.matrixWorld); e.v++; for (let i = 0; i < e.lote; i++) M4.fromArray(e.L, i * 16).premultiply(e.w).toArray(e.W, i * 16); e.cw.copy(e.c).applyMatrix4(e.w); }
   const M4 = new THREE.Matrix4();
   // antes de dibujar: qué se ve y con qué detalle; cada tanda se reescribe solo si algo cambió
-  function acomodar(cam) { if (!E.size && !T.size) return; ojo.setFromMatrixPosition(cam.matrixWorld); FR.setFromProjectionMatrix(PM.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); alto = (cam.isPerspectiveCamera ? 1 / Math.tan(cam.fov * Math.PI / 360) : 1) * 0.5; per = !!cam.isPerspectiveCamera; const L = new Map(), LS = new Map(), pon = (M, k, p, e) => { const q = M.get(k); if (q) q.l.push(e); else M.set(k, { p, l: [e] }); };
+  function acomodar(cam) { if (!E.size && !T.size && !FI.size) return; ojo.setFromMatrixPosition(cam.matrixWorld);
+    for (const k of FI) { let o = k; while (o.parent) o = o.parent; if (o !== scene) { FI.delete(k); continue; } if (!k.geometry.boundingSphere) k.geometry.computeBoundingSphere(); BS.copy(k.geometry.boundingSphere).applyMatrix4(k.matrixWorld); const si = ojo.distanceTo(BS.center) - BS.radius < k.userData.fino; if (si !== (k.layers.mask !== 0)) k.layers.mask = si ? 1 : 0; }   // lo fino de una construcción: solo de cerca
+    FR.setFromProjectionMatrix(PM.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); alto = (cam.isPerspectiveCamera ? 1 / Math.tan(cam.fov * Math.PI / 360) : 1) * 0.5; per = !!cam.isPerspectiveCamera; const L = new Map(), LS = new Map(), pon = (M, k, p, e) => { const q = M.get(k); if (q) q.l.push(e); else M.set(k, { p, l: [e] }); };
     for (const e of E) { if (!e.g.parent) { E.delete(e); continue; } if (!seVe(e.o)) continue; const som = e.k + (e.anda ? '·' : ''), so = { geo: e.M.so, mat: 'sombra' };
       if (e.lote) { ubicar(e); pon(LS, som, so, e); BS.set(e.cw, e.r); if (!FR.intersectsSphere(BS)) continue; const R = e.M.px.boundingSphere.radius, D = e.cw.distanceTo(ojo) - R * 0.6, a = nivelA(e.M, R, Math.max(0.5, D - e.r), e.d), b = nivelA(e.M, R, Math.max(0.5, D + e.r), e.d);
         if (a === b) { e.d = a; e.N.fill(a); for (const p of e.M.N[a]) pon(L, p.id, p, e); continue; }   // la celda entera, de una
@@ -132,6 +135,8 @@ export function crearAfuera(scene, dirty) { const E = new Set(), T = new Map(), 
     sumarLote(g, o, clave, Q, lado = 24) { return modelo(clave).then(M => { const C = new Map(); for (const q of Q) { const e = q.m.elements, k = Math.floor(e[12] / lado) + '|' + Math.floor(e[14] / lado); (C.get(k) || C.set(k, []).get(k)).push(q); }
       for (const l of C.values()) { const n = l.length, e = { g, o, M, k: clave, n: ++nE, lote: n, v: 0, d: 1, w: new THREE.Matrix4(), L: new Float32Array(n * 16), W: new Float32Array(n * 16), A: new Float32Array(n * 4), B: new Float32Array(n * 4), N: new Uint8Array(n).fill(1), c: new THREE.Vector3(), cw: new THREE.Vector3(), r: 0 }, bx = new THREE.Box3();
         l.forEach((q, i) => { q.m.toArray(e.L, i * 16); e.A.set([...tono(clave, q.a), q.luces ? 1 : 0], i * 4); e.B.set([...carga(q.b), suerte(clave, q.azar ?? Math.random())], i * 4); bx.expandByPoint(v.set(e.L[i * 16 + 12], e.L[i * 16 + 13], e.L[i * 16 + 14])); }); bx.getCenter(e.c); e.r = bx.min.distanceTo(bx.max) / 2 + M.px.boundingSphere.radius + M.px.boundingSphere.center.length(); E.add(e); } dirty(); }); },
+    // lo fino de una construcción (naves.js): se dibuja solo a menos de userData.fino metros
+    finos(g) { g.traverse(k => { if (k.userData.fino) FI.add(k); }); return g; },
     quitar(e) { E.delete(e); dirty(); } }; }
 // un modelo suelto, sin maqueta (el inventario, una muestra)
 export async function dibujar(clave, { a, b, azar = 0.31 } = {}, d = 0) { const M = await modelo(clave), g = new THREE.Group(); for (const p of M.N[d]) { const q = new THREE.BufferGeometry(), mio = typeof p.mat === 'string'; for (const k in p.geo.attributes) q.setAttribute(k, p.geo.attributes[k]); q.setIndex(p.geo.index); if (mio) { q.setAttribute('aTa', new THREE.InstancedBufferAttribute(new Float32Array([...tono(clave, a), 0]), 4)); q.setAttribute('aTb', new THREE.InstancedBufferAttribute(new Float32Array([...carga(b), suerte(clave, azar)]), 4)); }
