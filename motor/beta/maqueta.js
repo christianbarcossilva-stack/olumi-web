@@ -52,7 +52,7 @@ import { vision, distingue } from './vision.js?v=36';
 import { foto as fotografo } from './foto.js?v=2';
 import { manijas as estirar } from './manijas.js?v=80';
 import { vistas } from './vistas.js?v=65';
-import { lamina } from './lamina.js?v=64';
+import { lamina } from './lamina.js?v=65';
 
 const $ = (s, r = document) => r.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const CAPAS = [['plano', 'Plano del lugar', 'plano'], ['base', 'Construcciones y caminos', 'edificio'], ['acceso', 'Puertas con control', 'acceso'], ['logistica', 'Contenedores y vehículos', 'contenedor'], ['vegetacion', 'Árboles', 'arbol'], ['camaras', 'Cámaras', 'camara'], ['campos', 'Lo que ve cada cámara', 'campos'], ['wifi', 'Wi-Fi', 'wifi'], ['racks', 'Racks y gabinetes', 'rack'], ['fibra', 'Fibra y cables', 'fibra'], ['equipos', 'Sensores y otros equipos', 'sensor'], ['etiquetas', 'Nombres', 'etiqueta'], ['transito', 'Camiones en movimiento (de ejemplo)', 'camion']];
