@@ -4,7 +4,7 @@ import { leerPlano, elegirPlanta, dibujarHoja, pintarFondo, fondoPlano } from '.
 import { ambientes, puntosCurva } from './lector/salas.js?v=7';
 import { tipoAmbiente } from './lector/nombres.js?v=7';
 import { hip, lim, med, dentro, caja, aTramo, cruce } from './lector/geo.js?v=7';
-import { armarPiezas, lugarPara, vestir, centroDe, miraDe } from './planoapiezas.js?v=10';
+import { armarPiezas, lugarPara, vestir, centroDe, miraDe } from './planoapiezas.js?v=11';
 import { svg, pinta } from './iconos.js?v=14';
 
 const $ = (s, r = document) => r.querySelector(s), R3 = v => Math.round(v * 1000) / 1000, cm = v => v.toLocaleString('es-UY', { minimumFractionDigits: 2, maximumFractionDigits: 2 }), m2 = v => v.toLocaleString('es-UY', { maximumFractionDigits: v < 100 ? 1 : 0 }), copia = o => JSON.parse(JSON.stringify(o)), num = s => parseFloat(String(s).replace(/\s|m²?$/g, '').replace(',', '.'));
