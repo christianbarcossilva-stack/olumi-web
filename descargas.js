@@ -117,16 +117,16 @@
       celular: { es: 'El integrador se instala en una máquina (o máquina virtual) de la red del cliente, no en el teléfono.', en: 'The integrator is installed on a machine (or virtual machine) on the customer’s network, not on a phone.', pt: 'O integrador é instalado numa máquina (ou máquina virtual) da rede do cliente, não no celular.' },
     },
     kliva: {
-      nombre: 'Kliva', icono: '/kliva/icono.svg', version: '0.6.0', pagina: '/kliva/', web: '/kliva/beta/', webTxt: 'demo',
+      nombre: 'Kliva', icono: '/kliva/icono.svg', version: '0.6.1', pagina: '/kliva/', web: '/kliva/beta/', webTxt: 'demo',
       que: { es: 'Control de acceso multimarca', en: 'Multi-brand access control', pt: 'Controle de acesso multimarca' },
       // Kliva es un servidor: se instala en la compu o el servidor de la empresa que queda prendido, y queda como servicio.
       // Los arma y prueba GitHub Actions («Kliva · instaladores»); viven en la release «kliva».
       archivos: [
-        { so: 'win', tipo: 'instalador', url: GH + 'kliva/Kliva-Instalador-Windows.exe', mb: 27.7 },
-        { so: 'mac', chip: 'apple', tipo: 'pkg', url: GH + 'kliva/Kliva-Mac.pkg', mb: 35.8 },
-        { so: 'mac', chip: 'intel', tipo: 'pkg', url: GH + 'kliva/Kliva-Mac-Intel.pkg', mb: 37.6 },
-        { so: 'linux', arq: 'x64', tipo: 'tgz', url: GH + 'kliva/kliva-linux-x64.tar.gz', mb: 42.9 },
-        { so: 'linux', arq: 'arm64', tipo: 'tgz', url: GH + 'kliva/kliva-linux-arm64.tar.gz', mb: 42.7 },
+        { so: 'win', tipo: 'instalador', url: GH + 'kliva/Kliva-Instalador-Windows.exe', mb: 31.9 },
+        { so: 'mac', chip: 'apple', tipo: 'pkg', url: GH + 'kliva/Kliva-Mac.pkg', mb: 40.2 },
+        { so: 'mac', chip: 'intel', tipo: 'pkg', url: GH + 'kliva/Kliva-Mac-Intel.pkg', mb: 42.1 },
+        { so: 'linux', arq: 'x64', tipo: 'tgz', url: GH + 'kliva/kliva-linux-x64.tar.gz', mb: 47.4 },
+        { so: 'linux', arq: 'arm64', tipo: 'tgz', url: GH + 'kliva/kliva-linux-arm64.tar.gz', mb: 47.1 },
       ],
       requisitos: { win: { es: 'Windows 10, 11 o Server 2016 en adelante · 64 bits', en: 'Windows 10, 11 or Server 2016 and later · 64-bit', pt: 'Windows 10, 11 ou Server 2016 em diante · 64 bits' }, mac: { es: 'macOS 12 o más nuevo · chip Apple e Intel', en: 'macOS 12 or newer · Apple chip and Intel', pt: 'macOS 12 ou mais novo · chip Apple e Intel' }, linux: { es: 'Linux con systemd · 64 bits, x86 o ARM · también Raspberry Pi', en: 'Linux with systemd · 64-bit, x86 or ARM · Raspberry Pi too', pt: 'Linux com systemd · 64 bits, x86 ou ARM · também Raspberry Pi' } },
       pasos: { win: 'p_kl_win', mac: 'p_kl_mac', linux: 'p_kl_linux' },

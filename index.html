@@ -647,7 +647,7 @@ html[lang=zh] .portada h1 span{display:block}
       if(!a){v.className='btn vm';m.textContent='Se baja desde la compu';return}
       b.href=a.url;b.hidden=false;m.textContent=(a.so==='win'?'Windows':a.so==='mac'?'Mac':a.arq==='arm64'?'Linux ARM':'Linux')+' · '+a.mb.toLocaleString(document.documentElement.lang||'es-UY',{maximumFractionDigits:1})+' MB';m.dataset.noi18n='';
       b.addEventListener('click',function(){a=elegir()||a;b.href=a.url;delete m.dataset.noi18n;m.innerHTML='<a href="'+p.pagina+(c.dataset.h==='scanner'?'#abrir':'#bajar')+'">Cómo se abre la primera vez</a>'})})}
-  function cargar(){if(window.utDescargas)return armar();var x=document.createElement('script');x.src='/descargas.js?v=12';x.onload=armar;document.head.appendChild(x)}
+  function cargar(){if(window.utDescargas)return armar();var x=document.createElement('script');x.src='/descargas.js?v=13';x.onload=armar;document.head.appendChild(x)}
   if('IntersectionObserver' in window)new IntersectionObserver(function(e,o){if(e[0].isIntersecting){o.disconnect();cargar()}},{rootMargin:'800px 0px'}).observe(h);else cargar()})()</script>
 </body>
 </html>
