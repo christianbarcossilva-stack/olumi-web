@@ -1,9 +1,9 @@
 // Lector de planos · una foto, un escaneo o una captura pasados a trazos, como si vinieran de un archivo: empareja el fondo, endereza, separa lo lleno (muros pintados)
 // de las líneas, lee la letra (nombres y cotas) y sigue cada línea por el medio. Es aproximado, y la pantalla lo avisa. Puro.
-import { RAD, hip, med, lim, circulo } from './geo.js?v=3';
-import { GW, GH, MOLDES } from './letras.js?v=3';
-import { tipoAmbiente } from './nombres.js?v=3';
-import { deFrente, muestra } from './frente.js?v=3';
+import { RAD, hip, med, lim, circulo } from './geo.js?v=4';
+import { GW, GH, MOLDES } from './letras.js?v=4';
+import { tipoAmbiente } from './nombres.js?v=4';
+import { deFrente, muestra } from './frente.js?v=4';
 
 export function leerFoto({ w, h, d }, { pto = null, avance = () => {} } = {}) { let I = { w, h, g: gris(d, w, h), d }, lam = null; avance(0.12, 'Mirando la foto');
   // en una foto la hoja sale en perspectiva: se la pone de frente. Un escaneo o una captura ya lo están
