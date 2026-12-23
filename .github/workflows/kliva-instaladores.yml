@@ -34,7 +34,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { arq: arm64, runner: macos-15 }
+          - { arq: arm64, runner: macos-14 }
           - { arq: x64, runner: macos-15-intel }
     runs-on: ${{ matrix.runner }}
     steps:
