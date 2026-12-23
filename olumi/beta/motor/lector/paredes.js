@@ -1,5 +1,5 @@
 // Lector de planos · las paredes: pares de líneas paralelas (o rellenos, rayados, trazos anchos y líneas solas), juntados por renglón. Puro.
-import { RAD, hip, med, lim, unir, tapa, libres, cuadros, dentro } from './geo.js?v=d6d79ba2';
+import { RAD, hip, med, lim, unir, tapa, libres, cuadros, dentro } from './geo.js?v=9993f32b';
 const NO = new Set(['mueble', 'sanit', 'cota', 'eje', 'texto', 'rotulo', 'rayado', 'piso', 'vege', 'proy', 'equipo', 'escalera', 'demo', 'corte', 'puerta', 'ventana', 'abertura', 'inodoro', 'lavatorio', 'escritorio', 'silla', 'sofa', 'mesa', 'mesada', 'heladera', 'cocina', 'estanteria', 'archivo', 'placard', 'cama', 'auto', 'norte', 'camara', 'ap', 'rack', 'toma', 'ducha', 'bidet', 'mingitorio', 'tv', 'impresora', 'planta', 'persona', 'arbol', 'switch', 'nvr', 'ups', 'router', 'lector', 'sensor']);
 const VID = new Set(['ventana', 'vidrio']);
 export const DMIN = 0.045, DMAX = 0.47, DGORDO = 0.78;   // más gordo que 47 cm, solo si la capa dice que es un muro o está lleno

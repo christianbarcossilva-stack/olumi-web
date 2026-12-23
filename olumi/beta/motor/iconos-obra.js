@@ -1,5 +1,5 @@
 // Motor común · íconos de las herramientas de construcción (22/12, noche), en el mismo trazo que iconos.js. Si iconos.js ya trae uno con ese nombre, vale el de allá.
-import { IC, FAM, TONO } from './iconos.js?v=d6d79ba2';
+import { IC, FAM, TONO } from './iconos.js?v=9993f32b';
 const MIOS = {
   escalera: '<path d="M3 20h4.500v-4H12v-4h4.500V8H21"/><path d="M3 16.500 16 4.500"/>', rampa: '<path d="M3 19h18V9z"/><path d="M3 14.500 17 6.700"/>',
   corte: '<path d="M4 20V9l8-5 8 5v11"/><path d="M12 2v20" stroke-dasharray="2.200 2.200"/><path d="M15 13h3.500M15 16.500h3.500"/>', planta: '<path d="M4 4h16v16H4z"/><path d="M4 12h7M11 4v5M11 15v5M15 12h5"/>',

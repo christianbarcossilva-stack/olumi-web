@@ -1,7 +1,7 @@
 // Lector de planos · qué parte del dibujo es una planta: separa las plantas de una misma hoja y deja afuera el marco, el rótulo, los cortes y los muebles. Después resuelve lo que quedó abierto. Puro.
-import { hip, med, area, dentro, caja, junta, tocan, grupos, aTramo, cruce, lim } from './geo.js?v=d6d79ba2';
-import { caras, ambientes, porDentro } from './salas.js?v=d6d79ba2';
-import { esTitulo, plano, lindo } from './nombres.js?v=d6d79ba2';
+import { hip, med, area, dentro, caja, junta, tocan, grupos, aTramo, cruce, lim } from './geo.js?v=9993f32b';
+import { caras, ambientes, porDentro } from './salas.js?v=9993f32b';
+import { esTitulo, plano, lindo } from './nombres.js?v=9993f32b';
 const cajaP = p => { const c = caja([p.a, p.b]); return p.curva ? [c[0] - Math.abs(p.f), c[1] - Math.abs(p.f), c[2] + Math.abs(p.f), c[3] + Math.abs(p.f)] : c; };
 const seTocan = (p, q) => { const e = (p.e + q.e) / 2 + 0.06; if (!tocan(p.B, q.B, e)) return false; if (p.curva || q.curva) return [p.a, p.b].some(z => aTramo(z[0], z[1], q.a, q.b) < e) || [q.a, q.b].some(z => aTramo(z[0], z[1], p.a, p.b) < e); const u = [p.b[0] - p.a[0], p.b[1] - p.a[1]], v = [q.b[0] - q.a[0], q.b[1] - q.a[1]], c = cruce(p.a, u, q.a, v), lu = hip(...u) || 1, lv = hip(...v) || 1; if (c && c[0] > -e / lu && c[0] < 1 + e / lu && c[1] > -e / lv && c[1] < 1 + e / lv) return true; return [p.a, p.b].some(z => aTramo(z[0], z[1], q.a, q.b) < e) || [q.a, q.b].some(z => aTramo(z[0], z[1], p.a, p.b) < e); };
 

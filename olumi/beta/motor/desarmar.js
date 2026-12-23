@@ -2,8 +2,8 @@
 // son todos ítems separados que hacen un conjunto y conforman un edificio»).
 // partes(p, ctx) da las piezas sueltas que forman una construcción, en el mismo lugar y con las mismas medidas. Son piezas del catálogo de siempre
 // (pilar, pared con sus puertas y ventanas, losa, cerco, árbol, vehículo): se eligen, se corren, se giran, se copian y se sacan de a una.
-import { TIPOS, areaSig, puntosArboles, offset, aLoLargo } from './piezas.js?v=d6d79ba2';
-import { partesDe } from './muebles3d.js?v=d6d79ba2';
+import { TIPOS, areaSig, puntosArboles, offset, aLoLargo, MOD_AUTO, COL_AUTO } from './piezas.js?v=9993f32b';
+import { partesDe } from './muebles3d.js?v=9993f32b';
 
 const R3 = v => Math.round(v * 1000) / 1000, corto = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
 const lugar = p => { const c = Math.cos(p.r || 0), s = Math.sin(p.r || 0); return (x, z) => [R3((p.x || 0) + x * c + z * s), R3((p.z || 0) - x * s + z * c)]; };
@@ -37,9 +37,9 @@ const D = {
   pared(p) { if (p.pts.length < 3 || (p.huecos || []).some(h => h.acc)) return []; return p.pts.slice(1).map((b, i) => { const q = (p.lados || {})[i] || {}, h = (p.huecos || []).filter(u => u.s === i).map(u => ({ ...u, s: 0 })); const { caras, curva, ...q2 } = q; return { ...p, ...q2, lados: caras || curva ? { 0: { ...(caras && { caras }), ...(curva && { curva }) } } : undefined, pts: [[...p.pts[i]], [...b]], huecos: h.length ? h : undefined }; }); },
   cerco(p) { const P = p.cerrado ? [...p.pts, p.pts[0]] : p.pts; return P.length < 3 ? [] : P.slice(1).map((b, i) => ({ ...p, cerrado: undefined, nombre: i ? undefined : p.nombre, pts: [[...P[i]], [...b]] })); },
   arboles(p, L, ctx) { return puntosArboles(p, ctx).map(([x, z, tipo, alto, maceta]) => ({ t: 'arbol', x: R3(x), z: R3(z), tipo, alto: R3(alto), maceta })); },
-  estacionamiento(p, L) { if (p.para === 'camiones' || !p.ocupacion) return []; const C = Math.max(1, p.columnas | 0), R = Math.max(1, p.filas | 0), U = +p.lugar || 2.6, w = C * U / 2, d = R * 5.2 / 2, out = [{ ...p, ocupacion: 0 }], M = ['suv', 'toro', 'fiorino', 'bipper', 'suv', 'eq7'], K = ['#f1f3f4', '#c9ced3', '#8e969d', '#2b2f33', '#a8322b', '#2f5f9e', '#e9e4d6', '#5c6670', '#f1f3f4', '#b9bec4'];
+  estacionamiento(p, L) { if (p.para === 'camiones' || !p.ocupacion) return []; const C = Math.max(1, p.columnas | 0), R = Math.max(1, p.filas | 0), U = +p.lugar || 2.6, w = C * U / 2, d = R * 5.2 / 2, out = [{ ...p, ocupacion: 0 }];
     let s = 7; for (const ch of String(p.id || 'e')) s = (s * 31 + ch.charCodeAt(0)) % 2147483647; const az = () => { s = (s * 16807 + 11) % 2147483647; return (s & 0xffff) / 0xffff; };   // la misma cuenta que dibuja el estacionamiento: quedan los mismos autos en los mismos lugares
-    for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) { if (az() * 100 >= p.ocupacion) continue; const lx = -w + c * U + U / 2 + (az() - 0.5) * 0.25, lz = -d + r * 5.2 + 2.6 + (az() - 0.5) * 0.5, color = K[Math.floor(az() * K.length)], f = az() < 0.5 ? 1 : -1; az(); const [x, z] = L(lx, lz); out.push({ t: 'vehiculo', modelo: M[Math.floor(az() * M.length)], color, x, z, r: R3((p.r || 0) + f * Math.PI / 2) }); } return out; } };
+    for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) { if (az() * 100 >= p.ocupacion) continue; const lx = -w + c * U + U / 2 + (az() - 0.5) * 0.25, lz = -d + r * 5.2 + 2.6 + (az() - 0.5) * 0.5, color = COL_AUTO[Math.floor(az() * COL_AUTO.length)], f = az() < 0.5 ? 1 : -1; az(); const [x, z] = L(lx, lz); out.push({ t: 'vehiculo', modelo: MOD_AUTO[Math.floor(az() * MOD_AUTO.length)], color, x, z, r: R3((p.r || 0) + f * Math.PI / 2) }); } return out; } };
 
 export const seDesarma = p => !!D[p.t];
 export function partes(p0, ctx) { const T = TIPOS[p0.t], f = D[p0.t]; if (!T || !f) return []; const p = { ...T.def, ...p0 }, nv = p0.nivel; return f(p, lugar(p), ctx).map(q => { const o = { ...q }; delete o.id; delete o.candado; if (nv != null && o.nivel == null) o.nivel = nv; for (const k in o) if (o[k] === undefined) delete o[k]; return o; }); }

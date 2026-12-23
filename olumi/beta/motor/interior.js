@@ -5,10 +5,10 @@
 // la pieza deja en userData.hoja = { piv, ang } y la maqueta la gira (ctx.abiertaCab dice cómo está). Estas piezas no se aplanan (sinAplanar):
 // la puerta y cada equipo siguen siendo cosas sueltas.
 import * as THREE from 'three';
-import { frente as frenteMano, tapa as tapaMano, trasera as traseraMano, cuerpoDe } from './frentes.js?v=d6d79ba2';
+import { frente as frenteMano, tapa as tapaMano, trasera as traseraMano, cuerpoDe } from './frentes.js?v=9993f32b';
 
 const CUBO = new THREE.BoxGeometry(1, 1, 1);
-const sombra = m => { m.castShadow = m.receiveShadow = true; return m; };
+const sombra = m => { m.castShadow = !(m.material.transparent && m.material.opacity < 0.6); m.receiveShadow = true; return m; };   // un vidrio deja pasar el sol
 
 // ---------- el dibujo de la documentación hecho imagen y recortado por equipo ----------
 // Una vez por versión de la documentación; los lienzos grandes se sueltan a los 30 s y quedan solo los recortes.

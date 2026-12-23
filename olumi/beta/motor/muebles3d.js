@@ -1,8 +1,8 @@
 // Motor común · muebles realistas (beta, 22/12/2026). Biblioteca propia: cada mueble se modela por guion en Blender (servidor/taller3d/muebles/), con
 // medidas de verdad, y baja recién cuando se usa (un archivo chico por mueble en 3d/, con tres detalles: de cerca, a media distancia y de lejos).
 // Cada mueble está partido en zonas con nombre (tapa, pata, tela…) y cada zona lleva un acabado: así se cambia el color o el material de una parte sola.
-import { THREE } from './nucleo.js?v=d6d79ba2';
-import { DATOS } from './muebles-datos.js?v=d6d79ba2';
+import { THREE } from './nucleo.js?v=9993f32b';
+import { DATOS } from './muebles-datos.js?v=9993f32b';
 const AQUI = new URL('3d/', import.meta.url).href;
 
 // ---------- acabados ----------
@@ -10,7 +10,7 @@ const AQUI = new URL('3d/', import.meta.url).href;
 const CLASES = {
   laminado: { rug: 0.5, uso: 1 }, roble: { map: 'roble', m: [1.2, 0.6], rug: 0.56, bump: 0.6 }, nogal: { map: 'nogal', m: [1.2, 0.6], rug: 0.5, bump: 0.6 },
   tela: { map: 'tela', nor: 'tela-n', m: [0.048, 0.048], rug: 0.96, rel: 0.9 }, malla: { map: 'malla', m: [0.02, 0.024], rug: 0.6, cala: 1 }, cuero: { nor: 'cuero-n', m: [0.08, 0.08], rug: 0.44, rel: 0.55 }, alfombra: { map: 'alfombra', nor: 'alfombra-n', m: [0.3, 0.3], rug: 1, rel: 1 },
-  pintura: { rug: 0.46, uso: 1 }, aluminio: { rug: 0.36, metal: 1, uso: 1 }, cromo: { rug: 0.09, metal: 1 }, acero: { rug: 0.3, metal: 1, cep: 1 }, plastico: { rug: 0.42, uso: 1 }, goma: { rug: 0.86 },
+  pintura: { rug: 0.46, uso: 1 }, aluminio: { rug: 0.36, metal: 1, uso: 1 }, cromo: { rug: 0.09, metal: 1 }, acero: { rug: 0.34, metal: 1, cep: 1 }, plastico: { rug: 0.42, uso: 1 }, goma: { rug: 0.86 },
   piedra: { map: 'piedra', m: [0.6, 0.6], rug: 0.2 }, loza: { rug: 0.08 }, vidrio: { rug: 0.03, vid: 0.14 }, esmerilado: { rug: 0.5, vid: 0.62 }, espejo: { rug: 0.02, metal: 1 }, papel: { rug: 0.9 }, tierra: { rug: 1 }, luz: { rug: 0.6, luz: 1 }, pantallaLuz: { map: 'tela', nor: 'tela-n', m: [0.048, 0.048], rug: 1, rel: 0.6, tenue: 1 }, pantalla: { rug: 0.16, pant: 1 }, estampa: { map: 'estampas', m: [1, 1], rug: 0.6, fiel: 1 }, visor: { rug: 0.2, visor: 1 }, libro: { map: 'lomos', m: [1, 1], rug: 0.62, fiel: 1 }, cuadro: { rug: 0.75, obra: 1 }, hoja: { map: 'hojas', m: [1, 1], rug: 0.52, fiel: 1, dos: 1 } };
 const L = (clase, grupo, t) => t.map(([id, n, color]) => ({ id, n, grupo, clase, color }));
 export const ACABADOS = [
@@ -71,7 +71,8 @@ export function material(v) { if (MATS.has(v)) return MATS.get(v); const lis = v
 
 // ---------- bajar y armar la geometría ----------
 const BAJA = new Map(), GEOS = new Map();
-function bajar(id) { if (!BAJA.has(id)) BAJA.set(id, fetch(AQUI + id + '.bin?v=' + DATOS[id].h).then(r => r.ok ? r.blob() : Promise.reject(r.status)).then(b => new Response(b.stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()).then(leer).catch(e => { BAJA.delete(id); throw e; })); return BAJA.get(id); }
+export const traer = (id, h) => fetch(AQUI + id + '.bin?v=' + h).then(r => r.ok ? r.blob() : Promise.reject(r.status)).then(b => new Response(b.stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()).then(leer);   // el archivo de un modelo, ya leído (lo usa también afuera.js)
+function bajar(id) { if (!BAJA.has(id)) BAJA.set(id, traer(id, DATOS[id].h).catch(e => { BAJA.delete(id); throw e; })); return BAJA.get(id); }
 function leer(buf) { const b = new Uint8Array(buf), n0 = new DataView(buf).getUint32(0, true), cab = JSON.parse(new TextDecoder().decode(b.subarray(4, 4 + n0))); let o = 4 + n0;
   const p16 = n => { const a = new Int32Array(n); let v = 0; for (let i = 0; i < n; i++) { const d = b[o + i] | b[o + n + i] << 8; a[i] = v = (v + ((d >>> 1) ^ -(d & 1))) << 16 >> 16; } o += 2 * n; return a; }, p8 = n => { const a = new Uint8Array(n); let v = 0; for (let i = 0; i < n; i++) a[i] = v = (v + b[o + i]) & 255; o += n; return a; };
   return cab.l.map(({ v: n, z }) => { const X = [p16(n), p16(n), p16(n)], O = [p8(n), p8(n)], U = [p16(n), p16(n)], S = p8(n), pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), uv = new Float32Array(n * 2), ao = new Float32Array(n);
@@ -123,7 +124,7 @@ export const materiales = (q, zonas) => zonas.map(z => material(acabadoDe(q, z) 
 const texturasListas = () => faltan ? new Promise(r => { const f = () => { if (!faltan) { OYEN.delete(f); r(); } }; OYEN.add(f); setTimeout(() => { OYEN.delete(f); r(); }, 9000); }) : Promise.resolve();
 // suelto: una malla con sus zonas (la foto del inventario, el visor, la foto realista)
 export async function dibujar(p, k = 0) { const q = resolver(p), J = partesDe(q); if (J) { const g = new THREE.Group(); for (const [i, m] of (await Promise.all(J.map(j => dibujar(j, k)))).entries()) { m.position.set(J[i].x, J[i].y, J[i].z); m.rotation.y = J[i].r; g.add(m); } return g; } const L = await bajar(q.modelo), g = geoDe(q.modelo, L[k], medidaDe(q), k, q.esp), m = new THREE.Mesh(g, materiales(q, g.userData.zonas)); m.castShadow = m.receiveShadow = true; await texturasListas(); return m; }
-const NADA = new THREE.MeshBasicMaterial({ visible: false }), CAJA = new THREE.BoxGeometry(1, 1, 1), BRUMA = new THREE.MeshBasicMaterial({ color: '#c9ced2', transparent: true, opacity: 0.3, depthWrite: false });
+const NADA = new THREE.MeshBasicMaterial({ visible: false }), CAJA = new THREE.BoxGeometry(1, 1, 1), BRUMA = new THREE.MeshBasicMaterial({ color: '#c9ced2', transparent: true, opacity: 0.3, depthWrite: false }); BRUMA.userData.solo = true;
 // la pieza en la maqueta: adentro del grupo va una malla que no se dibuja (sirve para tocarla, medirla y chocar) y lo que se ve lo dibuja la tanda de todos los iguales
 export function armar(p, ctx) { const q = resolver(p), g = new THREE.Group(), M = q ? medidaDe(q) : [+p.ancho || 0.8, +p.alto || 0.8, +p.fondo || 0.6], y = +p.y || 0, cj = new THREE.Mesh(CAJA, BRUMA); g.userData.sinAplanar = true; cj.scale.set(...M); cj.position.set(0, M[1] / 2 + y, (q && q.dz) || 0); g.add(cj); if (!q) return g;   // un modelo que esta versión no conoce queda como una caja de su medida
   if (DATOS[q.modelo].ap === 'techo') cj.userData.techo = true;   /* lo que cuelga se esconde con los techos */ const u = usoDe(q); if (u) g.userData.uso = u;
@@ -138,13 +139,19 @@ export function crearTandas(scene, dirty) { const E = new Set(), T = new Map(), 
   function tanda(k, e, d) { let t = T.get(k); if (t && t.im && t.cap >= t.n) return t; const cap = Math.max(4, Math.ceil(t.n * 1.5)), g = geoDe(e.q.modelo, e.L[d], e.M, d, e.q.esp), im = new THREE.InstancedMesh(g, materiales(e.q, g.userData.zonas), cap); if (t.im) { raiz.remove(t.im); t.im.dispose(); }
     im.castShadow = im.receiveShadow = true; im.raycast = () => {}; im.matrixAutoUpdate = false; im.userData = { noChoca: true, noPica: true, tanda: true, sombra: SO.get(e.clave) || SO.set(e.clave, {}).get(e.clave) }; raiz.add(im); t.im = im; t.cap = cap; return t; }
   const seVe = o => { for (; o; o = o.parent) { if (!o.visible || o.userData.escondida) return false; if (o === scene) return true; } return false; };
-// antes de dibujar: qué se ve, con qué detalle, y solo si algo cambió se reescriben los lugares de esa tanda
-  function acomodar(cam) { if (!E.size && !T.size) return; ojo.setFromMatrixPosition(cam.matrixWorld); const alto = (cam.isPerspectiveCamera ? 1 / Math.tan(cam.fov * Math.PI / 360) : 1) * 0.5, listas = new Map();
-    for (const e of E) { if (!e.g.parent) { E.delete(e); continue; } if (!seVe(e.px)) continue; const b = e.px.geometry.boundingSphere, d = Math.max(0.05, v.copy(b.center).applyMatrix4(e.px.matrixWorld).distanceTo(ojo) - b.radius), pp = b.radius * 2 * alto / d;   // qué parte del alto de la pantalla ocupa
-      const k = pp > e.ce * (e.d === 0 ? 0.88 : 1.12) ? 0 : pp > 0.045 * (e.d === 2 ? 1.12 : 0.88) ? 1 : 2; e.d = k; const c = e.clave + '|' + k; (listas.get(c) || listas.set(c, []).get(c)).push(e); }
-    for (const [c, t] of T) if (!listas.has(c) && t.im) { t.im.visible = false; t.firma = ''; }
-    for (const [c, l] of listas) { let t = T.get(c); if (!t) T.set(c, t = { im: null, n: 0, cap: 0, firma: '' }); t.n = l.length; let f = l.length; for (const e of l) { const m = e.px.matrixWorld.elements; f = (f * 31 + m[12] * 7.13 + m[13] * 3.7 + m[14] * 11.9 + m[0] * 5.1 + m[2] * 2.3 + e.g.id) % 1e9; }
-      tanda(c, l[0], +c.slice(-1)); t.im.visible = true; if (f === t.firma) continue; t.firma = f; l.forEach((e, i) => t.im.setMatrixAt(i, e.px.matrixWorld)); t.im.count = l.length; t.im.instanceMatrix.needsUpdate = true; t.im.computeBoundingSphere(); } }
+  // antes de dibujar: qué se ve, con qué detalle, y solo si algo cambió se reescriben los lugares de esa tanda. Lo que queda fuera de la vista o mide un par de
+  // puntos no se manda a dibujar, salvo en los cuadros en que se rehace una sombra (scene.userData.sombra): lo que está atrás de la cámara también la hace.
+  // Para la sombra (sombreado.js, revisa) los tres detalles de un modelo comparten una sola ficha, con la huella y el bulto de todos: girar la vista o cambiar de detalle no la rehace
+  const FR = new THREE.Frustum(), PV = new THREE.Matrix4(), ES = new THREE.Sphere(), DEDO = matchMedia('(pointer:coarse)').matches;
+  function acomodar(cam) { if (!E.size && !T.size) return; ojo.setFromMatrixPosition(cam.matrixWorld); const alto = (cam.isPerspectiveCamera ? 1 / Math.tan(cam.fov * Math.PI / 360) : 1) * 0.5, listas = new Map(), todos = new Map(), U = scene.userData, corta = cam.isPerspectiveCamera && !U.sombra, chico = !cam.isPerspectiveCamera || U.foto ? 0 : DEDO ? 0.006 : 0.0025, fino = DEDO ? 0.7 : 1;
+    if (corta) FR.setFromProjectionMatrix(PV.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
+    for (const e of E) { if (!e.g.parent) { E.delete(e); continue; } if (!seVe(e.px)) continue; ES.copy(e.px.geometry.boundingSphere).applyMatrix4(e.px.matrixWorld); const m = e.px.matrixWorld.elements, d = Math.max(0.05, ES.center.distanceTo(ojo) - ES.radius), pp = ES.radius * 2 * alto / d;   // qué parte del alto de la pantalla ocupa
+      let q = todos.get(e.clave); if (!q) todos.set(e.clave, q = { h: 0, l: [] }); q.h = (q.h * 31 + m[12] * 7.13 + m[13] * 3.7 + m[14] * 11.9 + m[0] * 5.1 + m[2] * 2.3 + e.g.id) % 1e9; q.l.push(e); if (pp < chico || (corta && !FR.intersectsSphere(ES))) continue;
+      const k = pp * fino > e.ce * (e.d === 0 ? 0.88 : 1.12) ? 0 : pp * fino > 0.045 * (e.d === 2 ? 1.12 : 0.88) ? 1 : 2; e.d = k; const c = e.clave + '|' + k; (listas.get(c) || listas.set(c, []).get(c)).push(e); }
+    for (const [c, l] of listas) { let t = T.get(c); if (!t) T.set(c, t = { im: null, n: 0, cap: 0, firma: '' }); t.n = todos.get(l[0].clave).l.length; let f = l.length; for (const e of l) { const m = e.px.matrixWorld.elements; f = (f * 31 + m[12] * 7.13 + m[13] * 3.7 + m[14] * 11.9 + m[0] * 5.1 + m[2] * 2.3 + e.g.id) % 1e9; }
+      tanda(c, l[0], +c.slice(-1)); if (f === t.firma) continue; t.firma = f; l.forEach((e, i) => t.im.setMatrixAt(i, e.px.matrixWorld)); t.im.count = l.length; t.im.instanceMatrix.needsUpdate = true; t.im.computeBoundingSphere(); }
+    for (const [c, t] of T) if (t.im && t.firma !== '' && !listas.has(c)) { t.firma = ''; t.im.count = 0; t.im.boundingSphere.makeEmpty(); }
+    for (const [c, u] of SO) { const q = todos.get(c), h = q ? q.h : 0; if (u.huella === h) continue; u.huella = h; const B = u.bulto = (u.bulto || new THREE.Sphere()).makeEmpty(); if (q) for (const e of q.l) B.union(ES.copy(e.px.geometry.boundingSphere).applyMatrix4(e.px.matrixWorld)); } }
   const antes = scene.onBeforeRender; scene.onBeforeRender = (r, s, c, rt) => { antes.call(scene, r, s, c, rt); if (c.isPerspectiveCamera || c.isOrthographicCamera) acomodar(c); };
   return { sumar(e) { E.add(e); dirty(); }, raiz, acomodar, cuenta: () => ({ piezas: E.size, tandas: [...T.values()].filter(t => t.im && t.im.count).length }) }; }
 

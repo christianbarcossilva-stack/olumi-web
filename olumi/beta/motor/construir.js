@@ -9,16 +9,16 @@
 //   Con la mano:  tocar una pared la elige (tipo, color, aberturas, arrastrarla estira el recinto); tocar el piso elige el recinto entero,
 //                 que se mueve con todo lo que tiene adentro (Alt lo mueve solo) y gira con R , y .
 // Imán: las puntas se pegan a esquinas y paredes que ya existen y, si no, a la grilla de 25 cm (Alt: libre).
-import { THREE } from './nucleo.js?v=d6d79ba2';
-import { camposAbertura } from './aberturas.js?v=d6d79ba2';
-import { ABERTURAS, PAREDES, areaSig, centro, cotaEn, nivelDe, arcoDe, curvaDe, escaleraPlan } from './piezas.js?v=d6d79ba2';
-import { pintar, mapaParedes, alrededor, heredar } from './pintar.js?v=d6d79ba2';
-import { FORMAS_TECHO, INCLINADO } from './techos.js?v=d6d79ba2';
-import { biblioteca } from './biblioteca.js?v=d6d79ba2';
-import { tocan, firmaVecinas, grosorDe, tipoDe, encimadas } from './paredes.js?v=d6d79ba2';
-import { medidasAsc } from './ascensor.js?v=d6d79ba2';
-import './iconos-obra.js?v=d6d79ba2';
-import { aLaVista } from './ayudas.js?v=d6d79ba2';
+import { THREE } from './nucleo.js?v=9993f32b';
+import { camposAbertura } from './aberturas.js?v=9993f32b';
+import { ABERTURAS, PAREDES, areaSig, centro, cotaEn, nivelDe, arcoDe, curvaDe, escaleraPlan } from './piezas.js?v=9993f32b';
+import { pintar, mapaParedes, alrededor, heredar } from './pintar.js?v=9993f32b';
+import { FORMAS_TECHO, INCLINADO } from './techos.js?v=9993f32b';
+import { biblioteca } from './biblioteca.js?v=9993f32b';
+import { tocan, firmaVecinas, grosorDe, tipoDe, encimadas } from './paredes.js?v=9993f32b';
+import { medidasAsc } from './ascensor.js?v=9993f32b';
+import './iconos-obra.js?v=9993f32b';
+import { aLaVista } from './ayudas.js?v=9993f32b';
 
 export function construir(M) {
   const { motor, TIPOS, objs } = M, esMuro = p => !!p && (p.t === 'pared' || p.t === 'recinto');
