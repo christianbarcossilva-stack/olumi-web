@@ -4,7 +4,7 @@
 // Los dibuja afuera.js junto con los quietos: todos los iguales en un solo dibujo, con más o menos detalle según lo lejos que estén.
 // Cada camión sabe su recorrido entero antes de arrancar (rodada.js), y avanza solo por el lugar que tiene reservado: por eso dos nunca se atraviesan. En un cruce y al maniobrar reserva todo junto, hasta quedar del otro lado.
 import { THREE } from './nucleo.js?v=59';
-import { andenesDe } from './piezas.js?v=218';
+import { andenesDe } from './piezas.js?v=219';
 import { PASO, PERNO, DIRECCION, EJES, TROMPA, COLA, R, camino as doblado, parejo, adelante, atras, derecho, ojo, circulos } from './rodada.js?v=1';
 
 const CAJAS = ['#F4F5F6', '#F4F5F6', '#F4F5F6', '#E6EAED', '#c2415b', '#2f6fd6', '#8a5a3c', '#5f7e6c', '#d9a441'], CABINAS = ['#2B333B', '#FFFFFF', '#4B6D83', '#C9D3DA', '#b8584e', '#FFFFFF'];
