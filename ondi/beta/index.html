@@ -1368,7 +1368,7 @@ async function mountSim() { const st = S.site, s = st && SIMS.find(x => 'sim:' +
    Nada sale a la red ni se guarda. El simulacro usa la documentación de la escena: tumba un switch y marca «sin acceso» todo lo que cuelga de él (OndiRed.impacto). */
 const SIM_EQ = ['camara', 'ap', 'wifi', 'switch', 'rack', 'gabinete', 'nvr', 'router', 'proveedor', 'sensor', 'ups'];
 // los tres ejemplos van con sus racks y fibras documentados (los arma servidor/ondi_escenas.py): así el simulacro sigue la red entera
-const ESC_SIM = id => 'escenas/sim-' + id + '.json?v=2';
+const ESC_SIM = id => 'escenas/sim-' + id + '.json?v=3';
 async function simEscena(id) { S.simG = S.simG || {}; if (S.simG[id]) return S.simG[id]; try { const g = await (await fetch(ESC_SIM(id))).json(); if (g && g.escena) { S.simG[id] = g; simPreparar(id, g); } return S.simG[id] || null; } catch (e) { return null; } }
 const simIP = (g, p) => { const i = g.escena.piezas.indexOf(p); return '10.20.' + (1 + Math.floor(i / 200)) + '.' + (10 + i % 200); };
 const simMac = (g, p) => { const i = g.escena.piezas.indexOf(p) + 1; return ['02', '0d', '1b', ...[i * 7, i * 31, i * 53].map(x => (x % 256).toString(16).padStart(2, '0'))].join(':'); };
