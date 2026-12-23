@@ -2,7 +2,7 @@
 // Mayús + toque pinta el ambiente entero o toda la fachada; Alt + toque copia el material de lo que se toca. Al pasar por encima se ve cómo queda.
 // En la pieza queda guardado { m: material, c: color } en lados[i].caras.a / .b (a: hacia la izquierda de la pared, yendo de su primera punta a la segunda).
 import { THREE } from './nucleo.js?v=31';
-import { TIPOS, acabados, tramosCara, arcoDe, curvaDe, nivelDe } from './piezas.js?v=138';
+import { TIPOS, acabados, tramosCara, arcoDe, curvaDe, nivelDe } from './piezas.js?v=139';
 
 const VIDRIO = new Set(['vidrio', 'cortina', 'reja', 'sin']), COLORES = ['#f4f4f1', '#e6e0d3', '#cfd3d6', '#8f979d', '#3c4248', '#b8563c', '#d9a441', '#6f8f5f', '#3f7f95', '#2f4f7a'];
 const igual = (a, b) => JSON.stringify(a) === JSON.stringify(b);

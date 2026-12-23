@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8"><title>Visor de muebles</title><style>html,body{margin:0;background:#999}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/motor/beta/lib/three-0.188.min.js","three/addons/RoomEnvironment.js":"/motor/beta/lib/three-0.188.min.js"}}</script>
+<script type="module">
+// Visor de muebles: arma una lámina con varias vistas del mismo mueble (o de varios), con una luz parecida a la del motor. Lo abre ver.cjs.
+import * as THREE from 'three'; import { RoomEnvironment } from 'three/addons/RoomEnvironment.js'; import * as M3 from '/motor/beta/muebles3d.js?v=1';
+const P = window.PEDIDO, W = innerWidth, H = innerHeight, R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); R.setSize(W, H); R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 0.84; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; document.body.append(R.domElement); R.setScissorTest(true);
+const S = new THREE.Scene(); S.background = new THREE.Color(P.fondo || '#c9ccce'); S.environment = new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(), 0.04).texture; S.environmentIntensity = P.env ?? 0.62;
+const sol = new THREE.DirectionalLight('#fff0dc', P.sol ?? 2.6), tam = P.tam || 1.6; sol.position.set(-1.6 * tam, 3.2 * tam, 2.2 * tam); sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048); Object.assign(sol.shadow.camera, { left: -tam * 1.4, right: tam * 1.4, top: tam * 1.4, bottom: -tam * 1.4, near: 0.1, far: tam * 9 }); sol.shadow.bias = -0.0003; sol.shadow.normalBias = 0.01; sol.shadow.radius = 3; S.add(sol, new THREE.HemisphereLight('#dfe9f5', '#8b8378', 0.5));
+const piso = new THREE.Mesh(new THREE.PlaneGeometry(40, 40).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: P.piso || '#b9b7b2', roughness: 0.75 })); piso.receiveShadow = true; S.add(piso);
+const g = new THREE.Group(); S.add(g); let i = 0; const info = [];
+for (const q of P.piezas) { const m = await M3.dibujar(q, P.lod || 0); m.position.set(q.x || 0, q.y || 0, q.z || 0); m.rotation.y = q.r || 0; g.add(m); info.push([q.modelo, m.geometry.index.count / 3, m.geometry.userData.zonas.map(z => z + ':' + M3.acabadoDe(q, z)).join(' ')]); }
+while (!M3.listo()) await new Promise(k => setTimeout(k, 60));
+const B = new THREE.Box3().setFromObject(g), c = B.getCenter(new THREE.Vector3()), r = B.getSize(new THREE.Vector3()).length() / 2, n = P.vistas.length, col = P.col || Math.ceil(Math.sqrt(n * 1.0)), fil = Math.ceil(n / col), w = W / col, h = H / fil, cam = new THREE.PerspectiveCamera(30, w / h, 0.02, 100);
+const V = { t: [0.62, 0.34], frente: [0, 0.12], lado: [Math.PI / 2, 0.1], atras: [Math.PI, 0.14], ta: [Math.PI - 0.62, 0.3], arriba: [0.3, 1.2], bajo: [0.6, -0.35], izq: [-0.7, 0.3] };
+P.vistas.forEach((v, k) => { let yaw, pit, d = r / Math.sin(15 * Math.PI / 180) * 0.98, o = c.clone(); if (Array.isArray(v)) { yaw = v[0]; pit = v[1]; if (v[2]) d = v[2]; if (v.length > 3) o.set(v[3], v[4], v[5]); } else [yaw, pit] = V[v] || V.t;
+  piso.visible = pit > -0.05; cam.position.set(o.x + d * Math.sin(yaw) * Math.cos(pit), o.y + d * Math.sin(pit), o.z + d * Math.cos(yaw) * Math.cos(pit)); cam.lookAt(o); const x = k % col * w, y = H - (Math.floor(k / col) + 1) * h; R.setViewport(x, y, w, h); R.setScissor(x, y, w, h); R.render(S, cam); });
+window.LISTO = info;
+</script>

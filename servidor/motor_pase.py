@@ -21,6 +21,6 @@ for f in sorted(B.iterdir()):
         t = t.replace('// Maqueta con el motor común, versión beta (lo nuevo se prueba acá antes de pasar a /motor/).', '// Maqueta con el motor común, versión oficial (sale de /motor/beta/ con servidor/motor_pase.py; no se edita a mano).')
     if re.search(r"""['"(]\.\./(?!olumi/)""", t): sys.exit('Quedó una ruta hacia arriba sin arreglar en ' + f.name)
     (R / f.name).write_text(t, encoding='utf8'); n += 1
-for d in sorted(x for x in B.iterdir() if x.is_dir()):   # carpetas de la beta que van tal cual: datos (ciudades/, .json) y librerías (lib/, desde el 22/12: three propio del motor, con su licencia)
-    for f in sorted(d.iterdir() if d.name == 'lib' else d.glob('*.json')): (R / d.name).mkdir(exist_ok=True); (R / d.name / f.name).write_bytes(f.read_bytes()); n += 1
+for d in sorted(x for x in B.iterdir() if x.is_dir()):   # carpetas de la beta que van tal cual: datos (ciudades/, .json), librerías (lib/, desde el 22/12: three propio del motor, con su licencia) y muebles (3d/: modelos .bin y texturas .webp)
+    for f in sorted(x for x in d.iterdir() if d.name == 'lib' or x.suffix in ('.json', '.bin', '.webp')): (R / d.name).mkdir(exist_ok=True); (R / d.name / f.name).write_bytes(f.read_bytes()); n += 1
 print(n, 'archivos pasados de /motor/beta/ a /motor/')

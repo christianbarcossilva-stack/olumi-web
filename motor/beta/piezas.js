@@ -13,6 +13,7 @@ import * as VEH from './vehiculos.js?v=3';
 import { plantar, pasto, cesped } from './vegetacion.js?v=3';
 import * as TE from './techos.js?v=3';
 import { MATERIALES, muestra as muestraObra } from './obra.js?v=1';
+import * as M3 from './muebles3d.js?v=1';
 
 // ---------- muebles: Furniture Kit de Kenney (CC0) en muebles.json, el mismo de la oficina de Olumi ----------
 // { v, pal: [[r,g,b]…], m: { clave: { n, b: [ancho, alto, fondo], p: Int16 mm base64, q: Int8 normales base64, k: Uint8 índice de color base64 } } }
@@ -24,6 +25,7 @@ const NOCHE_MUEBLE = JUGUETE ? 0.72 : 0.86, LUZ_PISO = 1.95, tonoMueble = () => 
 const MUEB_URL = new URL('../../olumi/beta/3d/muebles.json', import.meta.url).href;
 export // cada mueble con su sección del catálogo (Oficina, Cocina, Baño, Living y descanso)
 const MUEBLES = [['desk', 'Escritorio', 'Oficina'], ['deskCorner', 'Escritorio en L', 'Oficina'], ['chairDesk', 'Silla de escritorio', 'Oficina'], ['computerScreen', 'Monitor', 'Oficina'], ['laptop', 'Notebook', 'Oficina'], ['table', 'Mesa', 'Cocina'], ['tableCross', 'Mesa de reunión', 'Oficina'], ['tableRound', 'Mesa redonda', 'Cocina'], ['chair', 'Silla', 'Cocina'], ['chairModernCushion', 'Silla moderna', 'Living y descanso'], ['loungeSofa', 'Sofá', 'Living y descanso'], ['loungeChair', 'Sillón', 'Living y descanso'], ['tableCoffee', 'Mesa ratona', 'Living y descanso'], ['bookcaseOpen', 'Estantería', 'Oficina'], ['bookcaseClosedWide', 'Archivo ancho', 'Oficina'], ['sideTableDrawers', 'Cajonera', 'Oficina'], ['pottedPlant', 'Planta grande', 'Living y descanso'], ['televisionModern', 'Televisor', 'Living y descanso'], ['kitchenCabinet', 'Bajo mesada', 'Cocina'], ['kitchenSink', 'Pileta de cocina', 'Cocina'], ['kitchenFridge', 'Heladera', 'Cocina'], ['kitchenCoffeeMachine', 'Cafetera', 'Cocina'], ['kitchenBar', 'Barra', 'Cocina'], ['stoolBar', 'Banqueta alta', 'Cocina'], ['toiletSquare', 'Inodoro', 'Baño'], ['bathroomSinkSquare', 'Lavatorio', 'Baño'], ['trashcan', 'Papelera', 'Oficina'], ['cardboardBoxClosed', 'Caja de cartón', 'Living y descanso'], ['rugRectangle', 'Alfombra', 'Living y descanso'], ['lampSquareFloor', 'Lámpara de pie', 'Living y descanso']];
+const viejo = p => JUGUETE || !M3.nuevoDe(p.modelo), MUEBLES_TODOS = [...M3.MODELOS.map(q => [q.id, q.n]), ...MUEBLES];   // ¿se dibuja con el kit viejo?
 function mueblesCargar() { if (!MUEB.prom) MUEB.prom = fetch(MUEB_URL).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(j => { MUEB.data = j.m;
     const pal = j.pal.map(c => new THREE.Color().setRGB(c[0] / 255, c[1] / 255, c[2] / 255, THREE.SRGBColorSpace)); MUEB.pal = pal; MUEB.mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, envMapIntensity: 0.5 }); MUEB.real = matMueble(); return j; });
   return MUEB.prom; }
@@ -1518,7 +1520,7 @@ export const TIPOS = {
   aplique: { n: 'Aplique de pared (luz de afuera)', g: 'Construcción', forma: 'punto', capa: 'base', def: { y: 3.2 },
     campos: [F.nombre, { k: 'y', n: 'Altura (m)', t: 'num', min: 1.5, max: 14, paso: 0.1 }, F.r],
     armar(p) { const g = new THREE.Group(), y = p.y, os = oscuro(); caja(g, -0.16, y - 0.05, 0, 0.16, y + 0.05, 0.24, mat('#2a2c31', { metalness: 0.6, roughness: 0.4 })); caja(g, -0.13, y - 0.062, 0.03, 0.13, y - 0.05, 0.22, os ? neon('#ffe2b0') : mat('#f4f1e6', { roughness: 0.3 }), false); if (os) pozo(g, 0, 1.6, Math.min(5, y * 1.3), '#ffd9a0', 0.34); return g; } },
-  plafon: { n: 'Panel de techo (luz, difusor o aire)', g: 'Muebles', forma: 'punto', capa: 'base', def: { y: 2.6, lado: 0.6 },
+  plafon: { n: 'Panel de techo (luz, difusor o aire)', g: 'Luces', forma: 'punto', capa: 'base', def: { y: 2.6, lado: 0.6 },
     campos: [F.nombre, { k: 'tipo', n: 'Qué es', t: 'sel', ops: [['', 'Luz LED'], ['difusor', 'Difusor de aire'], ['filtro', 'Filtro o rejilla lisa'], ['campana', 'Campana transparente colgante'], ['cassette', 'Aire acondicionado cassette']] }, { k: 'lado', n: 'Lado (m)', t: 'num', min: 0.3, max: 1.5, paso: 0.05 }, { k: 'largo', n: 'Largo, si no es cuadrado (m)', t: 'num', min: 0.3, max: 2.4, paso: 0.05, ph: p => p.lado || 0.6 }, { k: 'y', n: 'Altura (m)', t: 'num', min: 1.8, max: 12, paso: 0.05 }, F.r],
     variantes: [{ n: 'Panel LED de 60 × 60' }, { n: 'Panel LED de 60 × 120', o: { largo: 1.2 } }, { n: 'Difusor de aire de techo', o: { tipo: 'difusor', lado: 0.5 } }, { n: 'Aire acondicionado cassette', o: { tipo: 'cassette', lado: 0.85 } }],
     armar(p) { const g = new THREE.Group(), y = p.y - 0.05, l = p.lado / 2, a = (+p.largo || p.lado) / 2, os = oscuro(), me = mat(os ? '#7d8287' : '#d7dade', { metalness: 0.4, roughness: 0.4 }); /* (16/12) cuelga debajo de su altura: a 2,6 m, debajo de una losa, quedaba metido adentro de la losa */
@@ -1863,7 +1865,7 @@ export const TIPOS = {
       caja(g, -0.45, H - 0.05, -0.08, 0.45, H + 0.03, 0.08, ac); caja(g, -0.42, H - 0.07, -0.06, 0.42, H - 0.05, 0.06, os ? neon('#ffe2b0') : mat('#f1f2f3', { roughness: 0.3 }), false);
       if (os) { brillo(g, 0, H - 0.15, 0, 1.6, '#ffe2b0', 0.8); pozo(g, 0, -1.6, 3.4, '#ffcf8a', 0.42); } return g; } },
   // luminaria colgante lineal (oficinas): cuelga de dos tensores; de noche, la tira de LED se enciende
-  luminaria: { n: 'Luminaria colgante', g: 'Muebles', forma: 'punto', capa: 'base', def: { largo: 1.6, y: 2.42 },
+  luminaria: { n: 'Luminaria colgante', g: 'Luces', forma: 'punto', capa: 'base', def: { largo: 1.6, y: 2.42 },
     campos: [F.nombre, { k: 'largo', n: 'Largo (m)', t: 'num', min: 0.4, max: 6, paso: 0.1 }, { k: 'y', n: 'Altura (m)', t: 'num', min: 1.8, max: 6, paso: 0.05 }, F.r],
     armar(p) { const g = new THREE.Group(), os = oscuro(), L = p.largo, y = p.y; caja(g, -L / 2, y, -0.04, L / 2, y + 0.05, 0.04, mat('#c9ccd2', { metalness: 0.6, roughness: 0.35 }), false);
       caja(g, -L / 2 + 0.02, y - 0.006, -0.02, L / 2 - 0.02, y, 0.02, os ? neon('#ffd59a') : mat('#ffffff', { roughness: 0.3, emissive: '#ffd59a', emissiveIntensity: 0.15 }), false);
@@ -2402,19 +2404,19 @@ export const TIPOS = {
     variantes: ACCESOS.map(([clase, n]) => ({ n, o: { clase } })),
     armar: armarAcceso },
 
-  // muebles (18/11, para la oficina de Olumi y las oficinas de Ondi): el Furniture Kit de Kenney (CC0), el mismo archivo que usa la oficina de Olumi
+  // muebles: la biblioteca propia (muebles3d.js, 22/12). Los nombres del kit viejo (Kenney, CC0) se dibujan con su equivalente nuevo y no se ofrecen más; el que no tiene equivalente queda como estaba
   mueble: { n: 'Mueble', g: 'Muebles', forma: 'punto', capa: 'base', etiqueta: () => '', def: { modelo: 'desk' },
-    campos: [{ k: 'modelo', n: 'Qué es', t: 'sel', ops: MUEBLES }, { k: 'paleta', n: 'Estilo', t: 'sel', ops: PALETAS_NOM, si: () => !JUGUETE },
-      { k: 'madera', n: 'Madera o melamina', t: 'sel', ops: MADERAS, si: p => !JUGUETE && tieneParte(p.modelo, ['tapa', 'cuerpo', 'madera', 'frente']) }, { k: 'tapizado', n: 'Tapizado', t: 'sel', ops: TAPIZADOS, si: p => !JUGUETE && tieneParte(p.modelo, ['tela', 'asiento']) },
-      { k: 'estructura', n: 'Patas o estructura', t: 'sel', ops: ESTRUCTURAS, si: p => !JUGUETE && tieneParte(p.modelo, ['estructura', 'patas']) }, ...[['ancho', 'Ancho (m)', 0], ['alto', 'Alto (m)', 1], ['fondo', 'Fondo (m)', 2]].map(([k, n, i]) => ({ k, n, t: 'num', min: 0.05, max: 8, paso: 0.05, ph: p => { const b = muebleCaja(p.modelo); return b ? Math.round(b[i] * 100) / 100 : ''; } })), { k: 'y', n: 'Altura sobre el piso (m)', t: 'num', min: 0, max: 3, paso: 0.05 }, F.r],
-    variantes: MUEBLES.map(([modelo, n, g]) => ({ n, g, o: { modelo } })),
-    armar(p, ctx) { const g = new THREE.Group(); g.userData.sinAplanar = true; tonoMueble(); const b = (MUEB.data && MUEB.data[p.modelo] && MUEB.data[p.modelo].b) || [0.8, 0.8, 0.6];
+    campos: [{ k: 'modelo', n: 'Qué es', t: 'sel', ops: MUEBLES_TODOS }, { k: 'mat', n: 'Colores y materiales', t: 'acabado', si: p => !viejo(p) }, { k: 'esp', n: 'Dado vuelta (el ala del otro lado)', t: 'bool', si: p => /-l$/.test(M3.nuevoDe(p.modelo) || '') }, { k: 'paleta', n: 'Estilo', t: 'sel', ops: PALETAS_NOM, si: viejo },
+      { k: 'madera', n: 'Madera o melamina', t: 'sel', ops: MADERAS, si: p => viejo(p) && tieneParte(p.modelo, ['tapa', 'cuerpo', 'madera', 'frente']) }, { k: 'tapizado', n: 'Tapizado', t: 'sel', ops: TAPIZADOS, si: p => viejo(p) && tieneParte(p.modelo, ['tela', 'asiento']) },
+      { k: 'estructura', n: 'Patas o estructura', t: 'sel', ops: ESTRUCTURAS, si: p => viejo(p) && tieneParte(p.modelo, ['estructura', 'patas']) }, ...[['ancho', 'Ancho (m)', 0], ['alto', 'Alto (m)', 1], ['fondo', 'Fondo (m)', 2]].map(([k, n, i]) => ({ k, n, t: 'num', min: 0.05, max: 8, paso: 0.05, ph: p => { const b = muebleCaja(p.modelo); return b ? Math.round(b[i] * 100) / 100 : ''; }, si: p => !M3.partesDe(p) })), { k: 'y', n: 'Altura sobre el piso (m)', t: 'num', min: 0, max: 3, paso: 0.05 }, F.r],
+    variantes: [...MUEBLES.map(([modelo, n, g]) => ({ n, g, o: { modelo }, oculto: !!M3.nuevoDe(modelo) && !JUGUETE })), ...M3.MODELOS.map(q => ({ n: q.n, g: q.g, p: q.p, b: q.b, o: { modelo: q.id } }))],
+    armar(p, ctx) { if (!viejo(p)) { M3.ponerNoche(oscuro()); return M3.armar(p, ctx); } const g = new THREE.Group(); g.userData.sinAplanar = true; tonoMueble(); const b = (MUEB.data && MUEB.data[p.modelo] && MUEB.data[p.modelo].b) || [0.8, 0.8, 0.6];
       const caja0 = new THREE.Mesh(CAJA, mat('#c9ced2', { transparent: true, opacity: 0.35 })); caja0.scale.set(+p.ancho || b[0], +p.alto || b[1], +p.fondo || b[2]); caja0.position.y = (+p.alto || b[1]) / 2 + (p.y || 0); g.add(caja0);
       muebleGeo(p.modelo, terminacion(p)).then(geo => { if (!geo) return; g.remove(caja0); tonoMueble(); const m = new THREE.Mesh(geo, geo.userData.real ? MUEB.real : MUEB.mat); m.position.y = p.y || 0; { const q = muebleCaja(p.modelo); if (q) m.scale.set((+p.ancho || q[0]) / q[0], (+p.alto || q[1]) / q[1], (+p.fondo || q[2]) / q[2]); } m.castShadow = m.receiveShadow = true; m.userData.dueño = caja0.userData.dueño; /* el modelo llega después: hereda de quién es, para que se pueda tocar y elegir */ g.add(m); ctx && ctx.dirty && ctx.dirty(); }).catch(() => {});
       return g; } },
 };
 Object.assign(TIPOS, tiposDetalle({ brillo, pozo }, F));   // detalles de obra y estacionamiento (detalles.js)
-export const GRUPOS = ['Terreno', 'Construcción', 'Detalles de obra', 'Estacionamiento', 'Patio y plaza', 'Oficina', 'Cocina', 'Baño', 'Living y descanso', 'Muebles', 'Control de acceso', 'Logística', 'Puerto', 'Vegetación', 'Equipos', 'Personas y vehículos'];
+export const GRUPOS = ['Terreno', 'Construcción', 'Detalles de obra', 'Estacionamiento', 'Patio y plaza', 'Escritorios', 'Sillas y sofás', 'Reunión y recepción', 'Guardado', 'Tecnología', 'Cocina y comedor', 'Baño', 'Casa', 'Comercio y atención', 'Plantas y decoración', 'Luces', 'Control de acceso', 'Logística', 'Puerto', 'Vegetación', 'Equipos', 'Personas y vehículos'];
 
 export function puntosArboles(p, ctx) { const R = azar(semilla(p)), E = entorno(ctx); return aLoLargo(p.pts, p.paso).filter(([x, z]) => !(E && (E.enCalle(x, z, null, 2.5) || E.enCaja(x, z, 2.5) || E.enPolis(x, z, E.duros) || E.playa(x, z, 3)))).map(([x, z]) => p.maceta ? [x, z, p.tipo, p.alto * (0.9 + R() * 0.2), p.maceta] : [x + (R() - 0.5) * 1.2, z + (R() - 0.5) * 1.2, p.tipo, p.alto * (0.8 + R() * 0.4)]); }
 // árboles: las formas y el viento están en vegetacion.js
@@ -2696,12 +2698,16 @@ const PISO_EDI = 0.07;
 function sobrePiso(q, ctx) { if (!((q.t === 'rack' && (q.clase || 'piso') !== 'pared') || q.t === 'mueble') || (+q.y || 0) > 0.02 || !ctx.piezas) return false; const L = ctx.piezas(); if (!L) return false;
   for (const e of L) { if (e.t !== 'edificio' || e.x == null) continue; const d = { ...TIPOS.edificio.def, ...e }, dx = (q.x || 0) - e.x, dz = (q.z || 0) - e.z, c = Math.cos(e.r || 0), s = Math.sin(e.r || 0);
     if (Math.abs(c * dx - s * dz) < d.ancho / 2 - 0.1 && Math.abs(s * dx + c * dz) < d.fondo / 2 - 0.1) return true; } return false; }
+// los muebles se apoyan en el piso terminado del recinto donde están (4,5 cm sobre el cero de la planta; antes las patas y las ruedas quedaban enterradas) y lo que va arriba de ellos sube igual
+const PISO_REC = 0.045; let CON_PISO = { L: null, n: -1, F: [] };
+export function alturaPiso(q, ctx) { const L = ctx && ctx.piezas ? ctx.piezas() : null; if (!L || q.x == null) return 0; if (CON_PISO.L !== L || CON_PISO.n !== L.length) CON_PISO = { L, n: L.length, F: L.filter(p => p.t === 'recinto' && p.pts) }; const nv = nivelDe(q); for (const p of CON_PISO.F) if (p.piso !== 'sin' && nivelDe(p) === nv && enPoli(q.x, q.z || 0, p.pts)) return PISO_REC;
+  return !nv && (q.t !== 'mueble' || (+q.y || 0) <= 0.02 ? sobrePiso(q, ctx) : sobrePiso({ ...q, y: 0 }, ctx)) ? PISO_EDI : 0; }
 // una pieza de obra apoyada más arriba (la baranda de una pasarela, un pilar del primer piso): sube lo de adentro
 function subir(g, p) { if (+p.y) for (const k of g.children) k.position.y += +p.y; return g; }
 export function armarPieza(p, ctx = {}) { const T = TIPOS[p.t]; if (!T) return null; const q = { ...T.def, ...p, ...p._pinta };
   const g = T.armar(q, ctx) || new THREE.Group(); if (!g.userData.sinAplanar) aplanar(g); if (T.forma === 'punto') { const E = q.t !== 'playa' && q.t !== 'relieve' && entorno(ctx); g.position.set(q.x || 0, E && E.playas.length ? E.cota(q.x || 0, q.z || 0) : 0, q.z || 0); g.rotation.y = q.t === 'relieve' ? 0 : q.r || 0; if (q.t === 'relieve') entorno(ctx); } else if (q.t === 'loma' || q.t === 'playa') entorno(ctx);   // el terreno que sube también se pisa, aunque no haya otra pieza que lo calcule
   const nv = nivelDe(q); if (nv) g.position.y += nv * ALTO_PLANTA;   // los equipos guardan su altura desde el piso de su planta
-  if (!nv && T.forma === 'punto' && sobrePiso(q, ctx)) g.position.y += PISO_EDI;   // un rack de piso o un mueble adentro de un edificio se apoya en su piso (0,07 m), no en el terreno
+  if (q.t === 'mueble') { const y = alturaPiso(q, ctx); g.userData.piso = y; g.position.y += y; } else if (!nv && T.forma === 'punto' && sobrePiso(q, ctx)) g.position.y += PISO_EDI;   // un rack de piso o un mueble adentro de un edificio se apoya en su piso (0,07 m), no en el terreno
   if (q.t === 'recinto') platRev(); if (T.g !== 'Terreno' && q.t !== 'claraboya' && q.t !== 'techo') { const c = q.pts ? centro(q) : [q.x || 0, q.z || 0], y = q.t === 'acceso' ? Math.max(...[[0, 0], [0.12, 0], [-0.12, 0], [0, 0.12], [0, -0.12]].map(k => platEn(c[0] + k[0], c[1] + k[1], nv, ctx))) : platEn(c[0], c[1], nv, ctx, p); if (y) { g.position.y += y; g.userData.platY = y; } }
   g.userData.pieza = p; g.userData.tipo = T; g.userData.y0 = g.position.y; g.traverse(o => { o.userData.dueño = g; }); return g; }
 // centro de una pieza (para etiquetas, enfocar y calcular el "lugar")
@@ -2786,5 +2792,6 @@ function techoAguas(g, p, P) { if (!P || P.length < 3) return; let la = null; fo
 export { largoDe };
 // medida de un mueble [ancho, alto, fondo] en m (el frente mira a +z), si ya llegaron los modelos; y si va contra la pared
 export const mueblesListos = () => mueblesCargar().catch(() => null);
-export const muebleCaja = k => (MUEB.data && MUEB.data[k] && MUEB.data[k].b) || null;
-export const MUEBLE_PARED = new Set(['desk', 'deskCorner', 'loungeSofa', 'bookcaseOpen', 'bookcaseClosedWide', 'sideTableDrawers', 'televisionModern', 'kitchenCabinet', 'kitchenSink', 'kitchenFridge', 'kitchenBar', 'toiletSquare', 'bathroomSinkSquare']);
+export const muebleCaja = k => (!JUGUETE && M3.cajaDe(k)) || (MUEB.data && MUEB.data[k] && MUEB.data[k].b) || null;
+const PARED_VIEJOS = new Set(['desk', 'deskCorner', 'loungeSofa', 'bookcaseOpen', 'bookcaseClosedWide', 'sideTableDrawers', 'televisionModern', 'kitchenCabinet', 'kitchenSink', 'kitchenFridge', 'kitchenBar', 'toiletSquare', 'bathroomSinkSquare']);
+export const MUEBLE_PARED = { has: k => PARED_VIEJOS.has(k) || M3.contraPared(k) };
