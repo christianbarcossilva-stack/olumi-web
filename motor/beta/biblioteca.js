@@ -1,8 +1,8 @@
 // Motor común · «Mis construcciones» (22/12): lo que uno arma se guarda con nombre y se vuelve a poner en cualquier maqueta, desde el inventario.
 // Se guarda en este equipo. La app puede guardarlo en la cuenta si da host.construcciones { leer() → lista, guardar(lista) }. (Los ajustes de la cuenta viajan en la credencial
 // de cada pedido, que tiene un tamaño máximo: por eso las construcciones no van ahí.)
-import { THREE } from './nucleo.js?v=43';
-import { armarPieza, TIPOS, ALTO_PLANTA, nivelDe, centro } from './piezas.js?v=174';
+import { THREE } from './nucleo.js?v=44';
+import { armarPieza, TIPOS, ALTO_PLANTA, nivelDe, centro } from './piezas.js?v=175';
 
 const CLAVE = 'motor.construcciones', FUERA = ['uid', 'doc', 'puerta', 'ip', 'mac', 'notas', 'esclusa', 'ctrl', 'ctrlN', 'candado', 'fijo', 'conj'];   // lo que es de un cliente (equipos, puertas reales, direcciones) no viaja a otra maqueta
 export function biblioteca(M, H) { const { motor, host, esc, svg } = M; let L = null, C = null;
