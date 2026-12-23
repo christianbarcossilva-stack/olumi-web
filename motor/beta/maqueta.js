@@ -329,8 +329,11 @@ export async function abrirMaqueta(o) {
       if (!m || d < m.d * 0.88) m = { tx, tz, ty: nivel * ALTO_PLANTA, yaw: g, pitch, d }; } return m; }
   // cómo abre una maqueta: E.inicio es una vista, o { ajusta: caja, yaw, pitch, sinTecho, hora } para que encuadre igual en cualquier pantalla
   const vistaInicial = () => { const i = E.inicio; return !i ? encuadre() : i.ajusta ? encuadra(i.ajusta, i) : i; }, alAbrir = () => { const i = E.inicio; if (!i) return; if (i.sinTecho && PEL.k === 0 && hayTecho()) pelar(1, false); if (i.hora && !(host && host.tema)) motor.ponerHora(i.hora); };
-  function encuadre() { const b = new THREE.Box3(); for (const p of E.piezas) { const [x, z] = centro(p); if (p.pts) for (const q of p.pts) b.expandByPoint(new THREE.Vector3(q[0], 0, q[1])); else b.expandByPoint(new THREE.Vector3(x, 0, z)); }
-    if (b.isEmpty()) return { tx: 0, tz: 0, yaw: 0.7, pitch: 0.75, d: 160 }; const c = b.getCenter(new THREE.Vector3()), s = b.getSize(new THREE.Vector3()); return { tx: c.x, tz: c.z, yaw: 0.7, pitch: 0.72, d: Math.max(60, Math.max(s.x, s.z) * 1.05) }; }
+  // todo lo construido, entero en la pantalla que haya. Terrenos, rutas y montes siguen mucho más allá y no cuentan, salvo que no haya otra cosa; las columnas y los postes tampoco estiran el alto
+  const LEJOS = new Set(['terreno', 'calle', 'rotonda', 'bosque', 'arboles', 'postes', 'agua']), FINO = new Set(['columna', 'antena', 'postes', 'arboles', 'bosque', 'grua']);
+  function encuadre(o = {}) { const T = E.piezas.filter(p => !p.oculta), L = T.filter(p => !LEJOS.has(p.t)), b = [1e9, 1e9, -1e9, -1e9]; let alto = 2.6; const mete = (x, z) => { b[0] = Math.min(b[0], x); b[1] = Math.min(b[1], z); b[2] = Math.max(b[2], x); b[3] = Math.max(b[3], z); };
+    for (const p of L.length ? L : T) { if (p.pts) for (const q of p.pts) mete(q[0], q[1]); const g = objs.get(p.id), H = g && !p.pts && J.huella(g); if (H && !H.vacia) { const c = Math.cos(g.rotation.y), s = Math.sin(g.rotation.y); for (const i of [-1, 1]) for (const k of [-1, 1]) { const x = H.cx + i * H.hx, z = H.cz + k * H.hz; mete(g.position.x + x * c + z * s, g.position.z - x * s + z * c); } if (!FINO.has(p.t)) alto = Math.max(alto, H.y1); } else if (!p.pts) mete(...centro(p)); }
+    if (b[0] > b[2]) return { tx: 0, tz: 0, yaw: 0.7, pitch: 0.75, d: 160 }; for (const k of [0, 1]) if (b[k + 2] - b[k] < 8) { const m = (b[k] + b[k + 2]) / 2; b[k] = m - 4; b[k + 2] = m + 4; } const i = E.inicio || {}, { ty, ...v } = encuadra(b, { alto: Math.min(alto, 40), yaw: i.yaw ?? 0.7, pitch: i.pitch ?? 0.72, ...o }); return v; }
 
   // ---------- etiquetas (nombres de filas, galpones y equipos) ----------
   let TR = null, trT = 0; const revisarTr = () => { if (!TR) return; clearTimeout(trT); trT = setTimeout(() => TR.revisar(), 500); };
@@ -541,7 +544,7 @@ export async function abrirMaqueta(o) {
     box.innerHTML = c.size > 1 || (c.size === 1 && ![...c.keys()].includes(E.nombre)) ? `<h5>Puertas por lugar</h5>${[...c].sort((a, b) => (a[0] === E.nombre) - (b[0] === E.nombre) || a[0].localeCompare(b[0], 'es')).map(([L, n]) => `<div class="mlugar"><button data-ir="${esc(L)}" title="Ir a ${esc(L === E.nombre ? 'la vista general' : L)}" aria-label="Ir a ${esc(L === E.nombre ? 'la vista general' : L)}">${svg('enfocar', 16)}</button><label class="msw"><span>${esc(L === E.nombre ? 'Fuera de los edificios' : L)}<small>${n} ${n > 1 ? 'puertas' : 'puerta'}</small></span><input type="checkbox" data-lugar="${esc(L)}" ${LUG.has(L) ? '' : 'checked'}><i></i></label></div>`).join('')}` : ''; }
   function irLugar(L) { const q = E.piezas.find(p => p.nombre === L && ['galpon', 'modulo', 'edificio', 'alero', 'recinto'].includes(p.t)); if (!q) { motor.vista(); return; } const [x, z] = centro(q), v = { ...TIPOS[q.t].def, ...q };
     const tam = q.pts ? Math.max(...q.pts.map(k => Math.hypot(k[0] - x, k[1] - z))) * 2 : Math.max(v.ancho || 10, v.fondo || 10); motor.ir({ tx: x, tz: z, d: Math.max(18, tam * 1.3) }); }
-  $('#bvista').onclick = () => motor.vista();
+  const verTodo = () => { const v = encuadre(P2.on ? { pitch: 1.565, yaw: motor.C.yaw } : {}); if (P2.on) v.d *= KF(); motor.ir(v); }; $('#bvista').onclick = verTodo;   // en la planta 2D se queda en planta
   // planta 2D recta (Los Sims, tecla T): la cámara mira derecho para abajo con un lente muy cerrado desde más lejos, así las paredes no se abren en perspectiva.
   // Se ve igual de grande; al inclinar la vista, caminar o abrir un rack vuelve sola a la vista normal.
   const P2 = { on: false, fov0: motor.cam.fov, fov: 6 }, KF = () => Math.tan(P2.fov0 * Math.PI / 360) / Math.tan(P2.fov * Math.PI / 360);
@@ -889,7 +892,7 @@ export async function abrirMaqueta(o) {
       if (n > 0 && !plantaOcupada(n) && E.piezas.some(q => copiable(q, n - 1))) its.push({ n: 'Copiar acá la planta de abajo', ic: 'duplicar', f: () => copiarPlanta(n - 1, n) }); }
     if (ED.on && (!h || h.p.t === 'terreno') && ORD.ocultas().length) its.push({ n: `Mostrar lo escondido (${ORD.ocultas().length})`, ic: 'ojo', f: () => ORD.mostrar() });
     if (p) its.push(...(its.length ? ['-'] : []), { n: 'Recorrer desde acá', ic: 'caminar', f: () => RC.paseo(true, [p.x, p.z]) });
-    if (!h) its.push({ n: 'Vista general', ic: 'vista', f: () => motor.vista() }); menu(its, e.clientX, e.clientY); };
+    if (!h) its.push({ n: 'Vista general', ic: 'vista', f: verTodo }); menu(its, e.clientX, e.clientY); };
 
   // equipos del cliente (Ondi): los que todavía no están en la maqueta se ubican con un toque
   function panelEquipos(abrir = true) { $('#meq').hidden = !abrir; if (abrir) { INV.cerrar(); if (host && host.puertas) { leerPuertas(); listaPuertas(); } else { leerEquipos(); listaEquipos(); } } }
