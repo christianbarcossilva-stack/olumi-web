@@ -139,7 +139,7 @@ export function inventario(M) {
     return fotoDe(g, o); }
   const W = 384, H = 288, P = new THREE.Vector3(), B = new THREE.Box3(), CURVA = Uint8Array.from({ length: 256 }, (_, i) => { const x = i / 255, y = x <= 0.0031308 ? x * 12.92 : 1.055 * Math.pow(x, 1 / 2.4) - 0.055; return Math.round(255 * Math.min(1, y < 0.72 ? y : 0.72 + 0.28 * (1 - Math.exp(-(y - 0.72) / 0.235)) / (1 - Math.exp(-0.28 / 0.235)))); });   // la curva dobla arriba: los blancos no se queman
   // las fotos se sacan con la luz del estudio: la calculada para los ambientes de la maqueta (sombreado.js) se apaga mientras tanto
-  function sinLugar(f) { const { k, m, f1 } = LUZ, a = [k.x, k.y, k.w, m.w, f1.w]; k.x = k.y = k.w = m.w = f1.w = 0; try { return f(); } finally { [k.x, k.y, k.w, m.w, f1.w] = a; } }
+  function sinLugar(f) { const { k, m, f1, s } = LUZ, a = [k.x, k.y, k.w, m.w, f1.w, s.x]; k.x = k.y = k.w = m.w = f1.w = 0; s.x = 1; try { return f(); } finally { [k.x, k.y, k.w, m.w, f1.w, s.x] = a; } }
   const estudio = () => sinLugar(montar);
   function montar() { const R = motor.renderer, e = new THREE.Scene(), pm = new THREE.PMREMGenerator(R), am = new RoomEnvironment(); e.environment = pm.fromScene(am, 0.04).texture; e.environmentIntensity = 0.42; pm.dispose();
     const luz = (c, i, x, y, z) => { const l = new THREE.DirectionalLight(c, i); l.position.set(x, y, z); e.add(l); }; luz(0xfff4e6, 1.65, -3, 6, 4.5); luz(0xdfeaff, 0.4, 6, 2, 3); luz(0xffffff, 0.8, 1.5, 4, -6);
