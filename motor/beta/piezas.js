@@ -5,7 +5,7 @@ import { THREE } from './nucleo.js?v=58';
 import { mergeGeometries } from 'three/addons/BufferGeometryUtils.js';
 import * as PO from './postes.js?v=20';
 import * as NV from './naves.js?v=23';
-import { agua, laguna } from './agua.js?v=4';
+import { agua, laguna } from './agua.js?v=5';
 import * as DE from './deposito.js?v=18';
 import * as PU from './puerto.js?v=15';
 import { matTex } from './texturas.js?v=32';
