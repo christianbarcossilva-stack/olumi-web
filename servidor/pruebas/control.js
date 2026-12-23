@@ -55,7 +55,7 @@ async function paginas(pedidas) {
   const FAKE = leer('servidor/pruebas/idiomas/base-simulada.js'), crypto = require('crypto'), t0 = Date.now();
   const politica = [...leer('servidor/propio/sitio.inc').matchAll(/^set \$ut_csp "(?:\$ut_csp; )?(.*)";$/gm)].map(m => m[1]).join('; ').replace("connect-src 'self'", "connect-src 'self' https://unitytech.uy");   // allá, 'self' es unitytech.uy
   const srv = http.createServer((q, r) => { let u = decodeURIComponent(q.url.split('?')[0]); if (/^\/(base\/|clima$)/.test(u)) { r.writeHead(200, { 'Content-Type': 'application/json' }); return r.end('{}'); }
-    if (u.endsWith('/')) u += 'index.html'; const f = path.join(RAIZ, path.normalize(u)); if (!f.startsWith(RAIZ) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
+    if (u.endsWith('/')) u += 'index.html'; const f = path.join(RAIZ, path.normalize(u)); if (!f.startsWith(RAIZ) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(ESTA.has(path.relative(RAIZ, f)) ? 200 : 404); return r.end(); }   // un instalador que en GitHub no se bajó: está
     const h = { 'Content-Type': TIPO[path.extname(f)] || 'application/octet-stream' }; let b = /\/olumi\/(beta|app)\/vendor\/supabase\.js$/.test(u) && /olumi\/(beta|app)\//.test(q.headers.referer || '') ? Buffer.from(FAKE) : fs.readFileSync(f);
     if (/\.html$/.test(f)) { const k = crypto.randomBytes(16).toString('hex'); b = Buffer.from(b.toString().replaceAll('<script', `<script nonce="${k}"`)); h['Content-Security-Policy'] = politica.replaceAll('$request_id', k).replaceAll('$host', '127.0.0.1'); }
     r.writeHead(200, h); r.end(b); });
@@ -79,7 +79,7 @@ async function paginas(pedidas) {
     } catch (e) { er.add('carga: ' + e.message.split('\n')[0].slice(0, 160)); }
     await c.close(); if (er.size && vez === 1) return uno([p, u, w], 2);   // una falla se mira dos veces, para no frenar por una casualidad
     if (er.size) falla(`${p}${u ? ' como ' + u.slice(2) : ''} (${w})`, [...er].slice(0, 5).join('\n    ')); };
-  await Promise.all([0, 1, 2].map(async () => { while (i < casos.length) await uno(casos[i++]); }));
+  await Promise.all(Array.from({ length: Math.max(3, require('os').cpus().length) }, async () => { while (i < casos.length) await uno(casos[i++]); }));
   await br.close(); srv.close(); console.log(`páginas: ${casos.length} abiertas en ${((Date.now() - t0) / 1000).toFixed(0)} s`);
 }
 
