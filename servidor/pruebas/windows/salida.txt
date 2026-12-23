@@ -1,0 +1,8 @@
+{"pagina":"/olumi/","canal":"chrome","carga_s":1.5,"traba_max_ms":1221,"trabado_total_ms":2238,"programas":0,"pedidos_al_motor":0,"entrar_MB":2.7,"todo_MB":9.8,"so":"Win32","peli":{"fs":6.981979836280857,"cuadro":"7-0","listos":141,"faltan":0},"er":[]}
+{"pagina":"/ondi/","canal":"chrome","carga_s":0.6,"traba_max_ms":2049,"trabado_total_ms":2470,"programas":15,"pedidos_al_motor":0,"entrar_MB":1.1,"todo_MB":1.8,"so":"Win32","er":[]}
+{"pagina":"/kliva/","canal":"chrome","carga_s":0.5,"traba_max_ms":169,"trabado_total_ms":0,"programas":0,"pedidos_al_motor":2,"entrar_MB":0.8,"todo_MB":0.8,"so":"Win32","er":[]}
+{"pagina":"/.","canal":"chrome","carga_s":1.1,"traba_max_ms":907,"trabado_total_ms":907,"programas":0,"pedidos_al_motor":0,"entrar_MB":0.3,"todo_MB":0.7,"so":"Win32","er":[]}
+{"pagina":"/olumi/","canal":"msedge","carga_s":0.5,"traba_max_ms":262,"trabado_total_ms":938,"programas":0,"pedidos_al_motor":0,"entrar_MB":2.7,"todo_MB":9.8,"so":"Win32","peli":{"fs":6.992044836368538,"cuadro":"7-0","listos":141,"faltan":0},"er":[]}
+{"pagina":"/ondi/","canal":"msedge","carga_s":1.1,"traba_max_ms":2115,"trabado_total_ms":2840,"programas":15,"pedidos_al_motor":0,"entrar_MB":1.1,"todo_MB":1.8,"so":"Win32","er":[]}
+{"pagina":"/kliva/","canal":"msedge","carga_s":0.5,"traba_max_ms":195,"trabado_total_ms":0,"programas":0,"pedidos_al_motor":2,"entrar_MB":0.8,"todo_MB":0.8,"so":"Win32","er":[]}
+{"pagina":"/.","canal":"msedge","carga_s":0.5,"traba_max_ms":229,"trabado_total_ms":229,"programas":0,"pedidos_al_motor":0,"entrar_MB":0.3,"todo_MB":0.7,"so":"Win32","er":[]}
