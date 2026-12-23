@@ -9,10 +9,10 @@ const cubo0 = () => { const c = document.createElement('canvas'); c.width = c.he
 // sh: sondas (3 bloques por ambiente) · tabla: los datos de cada página, ambiente y pared · mapa: de qué ambiente es cada cuadro del piso · sup: los mapas de superficies
 // m: esquina del mapa (x, z), cuadros por metro · k: cuadros a lo ancho y a lo alto, ambiente donde está la cámara, cuánto pesa el reflejo del lugar
 // c0, c1: caja del ambiente de la cámara (en sus ejes) · c2: desde dónde se sacó el reflejo, y el último nivel del cubo
-// s: x = cuánto se ve lo de afuera cuando la cámara está adentro (la cámara abre para el ambiente; por la ventana queda claro, no quemado)
+// s: x = cuánto se ve lo de afuera cuando la cámara está adentro (la cámara abre para el ambiente; por la ventana queda claro, no quemado) · y, z, w = el tinte de lo de adentro visto desde afuera (de noche, más claro y cálido: la oficina prendida contra la calle oscura)
 // fa: de noche, afuera, lo que alumbran los faroles, los portones y las ventanas prendidas (arriba cuánto, abajo desde dónde) · f0, f1: su esquina, cuadros por metro, tamaño y pisos
 export const LUZ = { sh: punto(THREE.Data3DTexture, new Float32Array(4), 1, 1, 1), tabla: punto(THREE.DataTexture, new Float32Array(4), 1, 1), mapa: punto(THREE.DataTexture, new Float32Array(4), 1, 1), sup: punto(THREE.DataTexture, new Float32Array(4), 1, 1), cubo: cubo0(), fa: punto(THREE.Data3DTexture, new Float32Array(4), 1, 1, 1),
-  m: new THREE.Vector4(0, 0, 1, 0), k: new THREE.Vector4(0, 0, 0, 0), c0: new THREE.Vector4(), c1: new THREE.Vector4(), c2: new THREE.Vector4(), f0: new THREE.Vector4(0, 0, 1, 0), f1: new THREE.Vector4(1, 1, 0, 0), s: new THREE.Vector4(1, 0, 0, 0) };
+  m: new THREE.Vector4(0, 0, 1, 0), k: new THREE.Vector4(0, 0, 0, 0), c0: new THREE.Vector4(), c1: new THREE.Vector4(), c2: new THREE.Vector4(), f0: new THREE.Vector4(0, 0, 1, 0), f1: new THREE.Vector4(1, 1, 0, 0), s: new THREE.Vector4(1, 1, 1, 1) };
 for (const n of ['standard', 'physical', 'lambert', 'phong', 'toon']) THREE.ShaderLib[n].uniforms.uLuz = { value: LUZ };
 const C = THREE.ShaderChunk;
 export const PAG = 64;   // cuadros de cada página del mapa
@@ -21,7 +21,7 @@ C.lights_pars_begin += `
 struct LuzAdentro { sampler3D sh; sampler2D tabla; sampler2D mapa; sampler2D sup; samplerCube cubo; sampler3D fa; vec4 m; vec4 k; vec4 c0; vec4 c1; vec4 c2; vec4 f0; vec4 f1; vec4 s; };
 uniform LuzAdentro uLuz;
 vec3 luA, luX, luY, luZ;   // la luz en un punto del aire: pareja y hacia cada lado
-float luFuera = 1.0;   // lo de afuera, visto desde adentro
+vec3 luFuera = vec3( 1.0 );   // lo de afuera visto desde adentro, y al revés
 float luCont = 1.0;   // cuánto se nota la sombra de contacto: menos donde el mapa de la superficie ya la trae
 // de qué ambiente es un punto (y qué paredes tiene cerca): fila de la tabla, o 0 si está afuera
 vec4 luDonde( vec3 p, vec3 n ) { vec2 c = ( p.xz + n.xz * 0.06 - uLuz.m.xy ) * uLuz.m.z; if ( c.x < 0.0 || c.y < 0.0 || c.x >= uLuz.k.x || c.y >= uLuz.k.y ) return vec4( 0.0 );
@@ -58,7 +58,7 @@ C.lights_fragment_maps += `
 #if ! defined( OPAQUE ) && defined( STANDARD ) && ! defined( USE_MAP )
   if ( luW.x < 0.5 && material.roughness < 0.16 ) luW = luDonde( luP + luG * 0.16, luG );   // el vidrio de una ventana va en el medio de la pared: refleja el ambiente de su lado
 #endif
-  luFuera = luW.x > 0.5 ? 1.0 : uLuz.s.x;
+  luFuera = luW.x > 0.5 ? uLuz.s.yzw : vec3( uLuz.s.x );
   if ( luW.x > 0.5 ) { int luF = int( luW.x ); luLeer( luF, luP, luG ); luQ = texelFetch( uLuz.tabla, ivec2( 2, luF ), 0 ).w; vec3 luE = luRecibe( luN ); vec4 luM = luMapa( luW, luP, luG );
     if ( luM.a > 0.0 ) luE = mix( luE, luM.rgb * clamp( luE / max( luRecibe( luG ), vec3( 1e-4 ) ), vec3( 0.4 ), vec3( 1.8 ) ), luM.a ), luCont = 1.0 - ( luG.y > 0.9 ? 0.15 : 0.5 ) * luM.a * luQ;   // en el piso queda casi entera: es lo que apoya cada pata
     if ( luG.y < - 0.9 ) luE = mix( vec3( dot( luE, vec3( 0.2126, 0.7152, 0.0722 ) ) ), luE, 0.5 ) * 1.35;   // el cielorraso recibe solo rebote: se levanta un poco y no se tiñe del todo con el piso, como en una foto de arquitectura
