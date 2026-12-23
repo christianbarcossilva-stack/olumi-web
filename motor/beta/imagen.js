@@ -82,5 +82,5 @@ export function crearImagen(renderer, LUZ) { let ok = false, fl = false; try { f
       if (n) { if (!suma) suma = [0, 1].map(() => { const r = rt(W, H, { type: fl ? THREE.FloatType : THREE.HalfFloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }); usa(r, W, H); return r; }); mSu.uniforms.ant.value = suma[1].texture; mSu.uniforms.n.value = n; pasa(mSu, suma[0]); suma.reverse(); if (conB) brillo(suma[1], true); mP.uniforms.t.value = suma[1].texture; pasa(mP, antes); }
       else { if (conB) brillo(rE, false); pasa(mF, antes); }
       if (n > 1) { pm.copy(jit); camara.projectionMatrixInverse.copy(pm).invert(); } },
-    get tam() { return [W, H, w, h]; } };
+    get tam() { return [W, H, w, h]; }, pasadas: [mPr, mAO, mLi, mBr, mBa, mSb, mSu].map(m => [quad, m, esc, false]).concat([mF, mP].map(m => [quad, m, esc, true])) };   // pasadas: para pedir sus programas de entrada (programas.js). true: la que va a la pantalla
   return P; }

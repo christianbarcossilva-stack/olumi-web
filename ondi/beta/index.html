@@ -135,6 +135,7 @@ main{min-width:0;padding:26px 28px 56px}
 .tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
 .maq{position:relative;height:calc(100vh - 250px);min-height:460px;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);background:var(--sunken)}
 .maq iframe{width:100%;height:100%;border:0;display:block}
+#aparte{position:fixed;left:0;top:0;z-index:-1;visibility:hidden;pointer-events:none}#aparte iframe{border:0;display:block}
 .maq #maqvieja{opacity:.01;pointer-events:none}
 .maqcarga{position:absolute;inset:0;z-index:4;display:grid;place-content:center;justify-items:center;gap:12px;text-align:center;padding:24px;background:var(--sunken);color:var(--ink);transition:opacity .35s ease}
 .maqcarga.fuera{opacity:0;pointer-events:none}.maqcarga b{font-size:15px;font-weight:600}.maqcarga small{font-size:13px;color:var(--muted);max-width:44ch}
@@ -895,6 +896,7 @@ main.mherr{padding-bottom:16px}main.mherr .wrap{gap:12px}
 <body>
 <div class="beta" id="betab">Versión de prueba de Ondi<span class="long"> con cuentas · lo que cargues acá queda guardado de verdad</span></div>
 <div id="root"></div>
+<div id="aparte" inert aria-hidden="true"></div>
 <div class="toast" id="toast" hidden role="status"></div>
 <script>
 (() => {
@@ -1221,7 +1223,7 @@ function topBar() { if (!staff() || S.demo || S.falta) return ''; const t = S.vi
 const irA = (v, sub) => { S.view = v; S.site = null; S.modal = null; if (sub) S[v === 'herr' ? 'htab' : 'atab'] = sub; history.replaceState(null, '', '#' + v); render(); scrollTo(0, 0); }, irDoc = (sid, v) => { S.docIni = v; S.doc = null; openSite(sid, 'doc'); }, hacer = k => { S.modal = k; if (k === 'informe' && S.al === undefined) loadAlertas(); render(); };
 function render() {
   { const bb = $('#betab'); if (bb) bb.innerHTML = S.demo ? 'Demostración de Ondi<span class="long"> · clientes inventados: nada de lo que ves es real y nada se guarda</span>' : 'Versión de prueba de Ondi<span class="long"> con cuentas · lo que cargues acá queda guardado de verdad</span>'; }
-  if (S.auth) { $('#root').innerHTML = authView(); return; }
+  if (S.auth) { $('#root').innerHTML = authView(); $('#aparte').replaceChildren(); return; }
   const ctxSel = `<select id="ctxsel" aria-label="Empresa o cliente">${S.ctxs.map(c => `<option value="${esc(c.key)}" ${c === S.ctx ? 'selected' : ''}>${esc(c.name)}${c.kind === 'acc' ? ' · ' + esc(c.sub) : ''}</option>`).join('')}</select>`;
   const navItems = staff() ? [['panel', 'Panel', IC.panel], ['clientes', 'Clientes', IC.sites], ['docs', 'Documentación', IC.rack], ['herr', 'Herramientas', IC.herr], ['integ', 'Integraciones', IC.integ], ['sim', 'Simulación', IC.sim], ['pedidos', 'Pedidos' + (S.pedN ? ` <em class="nb">${S.pedN}</em>` : ''), IC.ped], ['ajustes', 'Ajustes', IC.cog]] : [['clientes', 'Mi sitio', IC.sites], ['ayuda', 'Ayuda', IC.ped]];
   if (S.super) navItems.push(['super', 'Unity Tech', IC.shield]);
@@ -1233,13 +1235,13 @@ function render() {
     return `<div class="navgb navcli" data-navgb="cli">${F.map(x => `<button data-site="${esc(x.id)}" class="${S.view === 'site' && S.site && S.site.id === x.id ? 'on' : ''}"><i class="dot${vigila(x) ? ' ok' : ''}"></i><span>${esc(x.name)}</span></button>`).join('')}<button data-nav="clientes" class="mas"><span>${F.length ? `Ver los ${n}` : `Fijá con ★ los que más usás`}</span></button></div>`; })() : '';
   const nav = S.demo ? navItems.map(btn).join('') : ['panel', 'clientes'].map(por).filter(Boolean).map(btn).join('') + subCli + [por('docs'), por('herr'), por('integ')].filter(Boolean).map(btn).join('') + grupo('mas', 'Más', ['sim', 'pedidos']) + grupo('adm', 'Administración', ['ajustes', 'super']);
   const who = S.demo ? 'Sin cuenta · nada se guarda' : staff() ? (ROLN[S.ctx.role] || S.ctx.role) + ' en ' + esc(S.ctx.name) : 'Vista del cliente · solo lectura';
-  const keepMaq = S.view === 'site' && S.tab === 'maqueta' && $('#maqframe') && $('#maqframe').dataset.site === S.site.id;
+  const maqEn = $('#root #maqframe'), keepMaq = S.view === 'site' && S.tab === 'maqueta' && maqEn && maqEn.dataset.site === S.site.id;
   if (keepMaq) { const m = $('#root > .modal'); if (m) m.remove(); if (S.modal) { $('#root').insertAdjacentHTML('beforeend', modalView()); const t = $('#pedx'); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }   // las ventanas se abren encima, sin volver a cargar la maqueta
     if ($('#lugar')) ondiLugar.pintar(); else { $('#sitehead').innerHTML = siteHead(); $('#maqbar').innerHTML = maqBar(); } return; }
   if (S.view === 'site' && S.tab === 'doc' && !S.modal && !S.docRe && $('#docbox') && $('#docbox').dataset.docsite === S.site.id) { $('#sitehead').innerHTML = siteHead(); return; }
   S.docRe = false;
   if (S.view === 'herr' && !S.modal && !S.falta && $('#hfr') && $('#hfr').dataset.h === S.htab) return;   // Ondi Wifi o Ondi Cámaras abierta: no se recarga
-  $('#root').innerHTML = `<div class="app"><aside class="side"><div class="sidehead">${logo()}<button class="sidetog" data-sidetog aria-expanded="${!S.mini}" aria-label="${S.mini ? 'Agrandar el menú' : 'Achicar el menú'}" title="${S.mini ? 'Agrandar el menú' : 'Achicar el menú'}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${S.mini ? 'M10 7l5 5-5 5' : 'M14 7l-5 5 5 5'}"/></svg></button></div>
+  maqAparta(); $('#root').innerHTML = `<div class="app"><aside class="side"><div class="sidehead">${logo()}<button class="sidetog" data-sidetog aria-expanded="${!S.mini}" aria-label="${S.mini ? 'Agrandar el menú' : 'Achicar el menú'}" title="${S.mini ? 'Agrandar el menú' : 'Achicar el menú'}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${S.mini ? 'M10 7l5 5-5 5' : 'M14 7l-5 5 5 5'}"/></svg></button></div>
       <div class="orgsel"><label for="ctxsel">Trabajando en</label>${ctxSel}</div><nav class="nav"><span class="navpill" aria-hidden="true"></span>${nav}</nav>
       ${S.ctx.soporte ? `<div class="sopo"><b>Modo soporte</b><span>Estás ayudando a ${esc(S.ctx.name)} como Unity Tech.</span><button class="btn sm" data-do="soporteout">Salir del soporte</button></div>` : ''}<div class="side-foot">${temaBtn()}<div class="yo" title="${esc(S.user.email)} · ${who}"><span class="av" aria-hidden="true">${esc(inicial())}</span><span class="yo-t"><b>${esc(nombreYo())}</b><small>${who}</small></span><button class="salir" data-a="logout" aria-label="Salir" title="Salir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 16l-4-4 4-4"/><path d="M6 12h10"/></svg></button></div></div></aside>
     <div><div class="mtop">${logo()}<div class="mtop-d">${ctxSel.replace('id="ctxsel"', 'id="ctxsel2"')}<button type="button" class="mbus" data-bq aria-label="Buscar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>${window.UTapps && staff() && !S.demo ? UTapps.boton('topapps') : ''}</div></div><div class="mnav">${nav}${temaBtn()}<button data-a="logout">Salir</button></div>
@@ -1349,7 +1351,7 @@ async function mountSim() { const st = S.site, s = st && SIMS.find(x => 'sim:' +
   S.doc = null; try { if (g.cabs) await docRed(); } catch (e) {} if ($('#maqbox') !== box) return;   // la causa de una caída sale de la documentación (red.js)
   window.__ondiMaqueta = { ...maqLugar(), juego: on => maqJuego(on), prefs: maqPrefs(), state: g, role: 'inst', park: s.n, installer: S.ctx.name, guarda: false, save() {}, abrirDoc: g.cabs ? p => docFlot(st, p) : null, conexion: g.cabs ? p => maqConexion(g, p) : null, editarConexion: g.cabs ? p => maqEditarConexion(st, g, p) : null,
     equipos: async () => ({ at: new Date(), errs: [], list: g.escena.piezas.filter(p => p.uid).map(p => ({ uid: p.uid, marca: 'demo', nombre: p.nombre || p.id, modelo: p.modelo || '', ip: simIP(g, p), estado: simEst(s.id, p.id) })) }) };
-  box.innerHTML = CARGA() + `<iframe id="maqframe" data-site="sim:${s.id}" src="${MOTOR}" aria-label="Maqueta 3D de ${esc(s.n)} (simulación)" allow="fullscreen"></iframe><button class="maqsalir" data-do="maqfull" title="Salir de pantalla completa" aria-label="Salir de pantalla completa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>`; maqListo($('#maqframe')); simPintar(); }
+  box.innerHTML = CARGA() + `<iframe id="maqframe" data-site="sim:${s.id}" src="${MOTOR}" aria-label="Maqueta 3D de ${esc(s.n)} (simulación)" allow="fullscreen"></iframe>` + MAQSALIR; maqListo($('#maqframe')); simPintar(); }
 
 /* ---------- demostración viva: clientes inventados con sus equipos en línea, 30 días de caídas inventadas y el simulacro de una caída ----------
    Nada sale a la red ni se guarda. El simulacro usa la documentación de la escena: tumba un switch y marca «sin acceso» todo lo que cuelga de él (OndiRed.impacto). */
@@ -1442,6 +1444,23 @@ function siteView() { const sm = !!S.site.sim; if (S.tab === 'maqueta' && entrad
 
 /* maqueta */
 let MAQ = null, maqT = null;
+const MAQSALIR = `<button class="maqsalir" data-do="maqfull" title="Salir de pantalla completa" aria-label="Salir de pantalla completa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>`;
+// La maqueta ya armada no se tira al ir a otra pestaña o sección (23/12): queda aparte, dormida, y al volver está en el acto y como se la dejó. Se la corre con moveBefore, que no
+// recarga el marco; el navegador que no lo tiene, o el que tiene poca memoria, hace lo de siempre: la abre de nuevo. A los 20 minutos se suelta.
+const APARTE = document.body.moveBefore && (navigator.deviceMemory || 8) > 3 ? $('#aparte') : null;
+function maqAparta() { const f = APARTE && $('#root #maqframe'), b = $('#maqbox'); let M = null; try { M = f.contentWindow.__maqueta; } catch (e) {} if (!M || !b || !MAQ || MAQ.site !== f.dataset.site) return;
+  f.style.cssText = `width:${b.clientWidth}px;height:${b.clientHeight}px`; const { escena, cabs = {} } = MAQ.state || {}; f.vuelve = { MAQ, M, lugar: !!$('#lugar'), escena: JSON.stringify(escena), cabs: Object.fromEntries(Object.entries(cabs).map(([k, x]) => [k, JSON.stringify(x)])) };
+  APARTE.replaceChildren(); APARTE.moveBefore(f, null); M.motor.duerme = true; clearTimeout(f.suelta); f.suelta = setTimeout(() => f.parentNode === APARTE && f.remove(), 12e5); }
+// falso: no hay ninguna de este cliente, o cambió algo que la obliga a abrirse de nuevo
+function maqVuelve(st, box) { const f = APARTE && APARTE.firstElementChild; if (!f) return false; const { MAQ: m, M, lugar, escena, cabs } = f.vuelve, W = m.state || {}, C = W.cabs || {}; clearTimeout(f.suelta);
+  if (f.dataset.site !== st.id || lugar !== !!$('#lugar') || JSON.stringify(W.escena) !== escena || Object.keys(C).some(k => C[k].np && !M.E.piezas.some(p => p.id === k))) { APARTE.replaceChildren(); return false; }
+  MAQ = window.__ondiMaqueta = Object.assign(m, maqLugar(), { ir: S.maqIr || null, irAbrir: !!S.maqAbrir }); S.maqIr = null; S.maqAbrir = false; box.innerHTML = MAQSALIR; box.moveBefore(f, box.firstChild); f.style.cssText = ''; if (m.presencia) m.presencia.abrir();
+  for (const k in C) if (JSON.stringify(C[k]) !== cabs[k]) M.docCambio(k); M.leerEquipos(true); if (window.ondiLugar) ondiLugar.listo(f); M.motor.duerme = false; M.motor.dirty = true; if (m.ir) M.llevar(m.ir, m.irAbrir); verEquipo(f); { const b = $('#maqbar'); if (b) b.innerHTML = maqBar(); }
+  // si la cambió otra persona mientras tanto, se abre de nuevo con lo suyo
+  const sello = m.sello; maqLeeSello(st).then(x => { if (x && sello && x !== sello && !maqPend && f.isConnected && f.closest('#root')) { f.remove(); if (window.ondiLugar) Object.assign(ondiLugar.V, { M: null, R: null }); mountMaq(); } }); return true; }
+const maqLeeSello = async st => { const r = await SB.from('ondi_maquetas').select('updated_at').eq('org_id', st.org_id).eq('site_id', st.id).maybeSingle(); return r.error || !r.data ? null : r.data.updated_at; };
+// después de guardar: con qué sello quedó
+const maqSello = st => { const m = MAQ; if (APARTE && m && m.site === st.id) maqLeeSello(st).then(x => { m.sello = x; }); };
 function maqBar() { if (S.site && S.site.sim) return '<span class="save" id="savest">Simulación: los cambios no se guardan.</span>'; return `<span class="save" id="savest">${siteEd() ? esc(S.maqSave || 'Los cambios se guardan solos.') : 'Solo lectura.'}</span><span class="grow"></span>
   ${admin() && MAQ && S.site && MAQ.site === S.site.id ? `<button class="btn sm" data-do="maqimport" title="DXF, PDF, foto o imagen. También un armado guardado">Traer un plano</button><button class="btn sm" data-do="maqexport">Exportar</button>` : ''}`; }   // importar y exportar, recién con la maqueta abierta: importar sobre una que no se pudo leer pisaría lo guardado
 // varios en la misma maqueta: canal en tiempo real por cliente (Realtime de Supabase, sin tablas). Cada uno manda su posición
@@ -1453,13 +1472,13 @@ function maqPrefs() { if (S.demo || !S.user || !SB) return null;
   return { leer: () => (S.user.user_metadata && S.user.user_metadata.motor_prefs) || null,
     guardar: o => { const md = S.user.user_metadata = S.user.user_metadata || {}; md.motor_prefs = o; clearTimeout(mprefT);
       mprefT = setTimeout(async () => { try { const r = await SB.auth.updateUser({ data: { motor_prefs: o } }); if (r.error) throw r.error; } catch (e) { tecnico && tecnico('prefs', e); } }, 400); } }; }
-function maqPresencia(st) { maqPresFin(); if (!SB.channel || !S.user) return null; const yo = S.user.id, nombre = docQuien() || 'Alguien', subs = new Set();
-  const ch = SB.channel('ondi-maq-' + st.id, { config: { presence: { key: yo }, broadcast: { self: false } } });
+function maqPresencia(st) { maqPresFin(); if (!SB.channel || !S.user) return null; const yo = S.user.id, nombre = docQuien() || 'Alguien', subs = new Set(); let ult = 0;
+  const abrir = () => { maqPresFin(); const ch = SB.channel('ondi-maq-' + st.id, { config: { presence: { key: yo }, broadcast: { self: false } } });
   ch.on('broadcast', { event: 'pos' }, m => { const p = m && m.payload; if (p && p.id !== yo) for (const f of subs) f({ t: 'pos', ...p }); });
   ch.on('presence', { event: 'sync' }, () => { const L = Object.values(ch.presenceState()).map(a => a && a[0]).filter(x => x && x.id && x.id !== yo); for (const f of subs) f({ t: 'lista', L }); });
   ch.subscribe(async s2 => { if (s2 === 'SUBSCRIBED') { try { await ch.track({ id: yo, nombre }); } catch (e) {} } });
-  S.maqCh = ch; S.maqChSite = st.id; let ult = 0;
-  return { yo, nombre, enviar: (p, ya) => { const t = Date.now(); if (!ya && t - ult < 140) return; ult = t; try { ch.send({ type: 'broadcast', event: 'pos', payload: { id: yo, nombre, ...p } }); } catch (e) {} }, al: f => { subs.add(f); return () => subs.delete(f); }, prueba: m => { for (const f of subs) f(m); } }; }
+  S.maqCh = ch; S.maqChSite = st.id; }; abrir();
+  return { yo, nombre, abrir, enviar: (p, ya) => { const t = Date.now(); if (!S.maqCh || (!ya && t - ult < 140)) return; ult = t; try { S.maqCh.send({ type: 'broadcast', event: 'pos', payload: { id: yo, nombre, ...p } }); } catch (e) {} }, al: f => { subs.add(f); return () => subs.delete(f); }, prueba: m => { for (const f of subs) f(m); } }; }
 function maqPresFin() { if (S.maqCh) { try { SB.removeChannel(S.maqCh); } catch (e) {} } S.maqCh = null; S.maqChSite = null; }
 const CARGA = (t = 'Cargando la maqueta', d = '') => `<div class="maqcarga" role="status" aria-live="polite"><b>${t}</b><div class="barra" aria-hidden="true"></div>${d ? `<small>${d}</small>` : ''}</div>`;
 // la barra de carga se va recién cuando el motor terminó de armar la escena (window.__maqueta), con un fundido
@@ -1469,7 +1488,7 @@ function verEquipo(f) { const uid = S.verEq; if (!uid) return; S.verEq = null;
 function maqListo(f) { if (!f) return; let n = 0; const mira = () => { const c = $('#maqbox .maqcarga'); if (!c || !f.isConnected) return; let ok = false; try { ok = !!(f.contentWindow && f.contentWindow.__maqueta); } catch (e) {} if (ok || ++n > 600) { if (ok) { if (window.ondiLugar) ondiLugar.listo(f); verEquipo(f); } requestAnimationFrame(() => requestAnimationFrame(() => { c.classList.add('fuera'); setTimeout(() => c.remove(), 400); })); return; } setTimeout(mira, 150); }; mira(); }
 // lo que la pantalla nueva del cliente le pide al motor: la hora según el tema de la app y quedarse con el toque (la ficha la abre Ondi)
 const maqLugar = () => $('#lugar') ? { tema: ondiLugar.tema(), alTocar: p => ondiLugar.tocar(p) } : {};
-async function mountMaq() { const st = S.site, box = $('#maqbox'); if (!box) return; if (st.sim) return mountSim(); box.innerHTML = CARGA();
+async function mountMaq() { const st = S.site, box = $('#maqbox'); if (!box) return; if (st.sim) return mountSim(); if (maqVuelve(st, box)) return; box.innerHTML = CARGA();
   const base = (st.data && st.data.base) || 'vacia';
   const [r, pl] = await Promise.all([SB.from('ondi_maquetas').select('data,updated_at').eq('org_id', st.org_id).eq('site_id', st.id).maybeSingle(),
     base === 'polo' ? Promise.resolve({ data: null }) : SB.from('ondi_planos').select('data').eq('org_id', st.org_id).eq('site_id', st.id).maybeSingle()]);
@@ -1480,7 +1499,7 @@ async function mountMaq() { const st = S.site, box = $('#maqbox'); if (!box) ret
       box.innerHTML = `<div class="empty"><b>No se pudo abrir la maqueta</b><span>${esc(errTxt(mal))} Lo que estaba guardado no se tocó.</span><button class="btn sm pri" data-do="maqreintentar" style="margin-top:12px">Reintentar</button></div>`; return; } }
   let data = r.data && r.data.data && r.data.data.v === 1 ? r.data.data : null; data = docBase(st, data);
   S.maqSave = r.data ? 'Guardado ' + ago(r.data.updated_at) : (editor() ? 'Tocá el lápiz de la maqueta para empezar a armarla.' : '');
-  MAQ = { ...maqLugar(), juego: on => maqJuego(on), site: st.id, org: st.org_id, state: data, role: siteEd() ? 'inst' : 'cli', park: (st.data && st.data.parque) || st.name, installer: staff() ? S.ctx.name : (S.ctx.sub || ''), base: base === 'polo' ? 'polo' : 'vacia', generica: base === 'generica',
+  MAQ = { ...maqLugar(), sello: r.data && r.data.updated_at, juego: on => maqJuego(on), site: st.id, org: st.org_id, state: data, role: siteEd() ? 'inst' : 'cli', park: (st.data && st.data.parque) || st.name, installer: staff() ? S.ctx.name : (S.ctx.sub || ''), base: base === 'polo' ? 'polo' : 'vacia', generica: base === 'generica',
     plano: (pl && pl.data && pl.data.data) || null, start: null, save: st2 => queueSave(st, st2), savePlano: url => savePlano(st, url), leerPlano: siteEd() ? img => leerPlano(st, img) : null,
     canTicket: staff() || S.myRol === 'pedir' || S.myRol === 'editar',
     equipos: async () => { await loadEq(st); const E = S.eq[st.id] || { list: [], errs: [] }, man = S.man[st.id] || [];
@@ -1527,7 +1546,7 @@ async function mountMaq() { const st = S.site, box = $('#maqbox'); if (!box) ret
     else if (base === 'generica' || base === 'polo') { try { g = await (await fetch(ESCENAS + (base === 'polo' ? 'sim-parque' : 'generica') + '.json')).json(); if (g && g.escena) g.escena.nombre = st.name; } catch (e) { g = null; } }
     if (S.site !== st || $('#maqbox') !== box) return; window.__ondiMaqueta = MAQ; if (g === false) return; if (g && g.escena) { data = g; MAQ.state = g; } }
   { const mb = $('#maqbar'); if (mb) mb.innerHTML = maqBar(); }
-  box.innerHTML = CARGA() + `<iframe id="maqframe" data-site="${esc(st.id)}" src="${MOTOR}" aria-label="Maqueta 3D de ${esc(st.name)}" allow="fullscreen"></iframe><button class="maqsalir" data-do="maqfull" title="Salir de pantalla completa" aria-label="Salir de pantalla completa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>`;
+  box.innerHTML = CARGA() + `<iframe id="maqframe" data-site="${esc(st.id)}" src="${MOTOR}" aria-label="Maqueta 3D de ${esc(st.name)}" allow="fullscreen"></iframe>` + MAQSALIR;
   maqListo($('#maqframe')); const s = $('#savest'); if (s) s.textContent = S.maqSave || 'Solo lectura.'; }
 // Pase al motor común de un cliente que tenía la maqueta de siempre. La página archivada arma lo que tenía cargado y su conversor lo devuelve en piezas del motor;
 // se le aplican los datos propios del sitio (planos, ajustes, suelo, retoques) y, si quien abre puede editar, queda guardado. Lo anterior no se pierde: va en «anterior».
@@ -1559,7 +1578,7 @@ function queueSave(st, data, parte = 'maq') { if (!siteEd()) return; if (data &&
   clearTimeout(maqT); maqT = setTimeout(async () => { const p = maqPend; maqPend = null; const entero = () => SB.from('ondi_maquetas').upsert({ org_id: st.org_id, site_id: st.id, data: p.ultimo }, { onConflict: 'org_id,site_id' });
     let r = p.todo ? await entero() : await SB.rpc('ondi_maqueta_parche', { o: st.org_id, s: st.id, d: p.d }); if (!p.todo && r.error && faltaSQL(r.error)) r = await entero();
     setSave(r.error ? 'No se pudo guardar: ' + errTxt(r.error) : 'Guardado ' + new Date().toLocaleTimeString('es-UY', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }));
-    if (!r.error) S.maqAt = { id: st.id, t: Date.now() };
+    if (!r.error) { S.maqAt = { id: st.id, t: Date.now() }; maqSello(st); }
     if (!r.error && !(st.data && st.data.maqueta)) { st.data = { ...(st.data || {}), maqueta: true }; SB.from('ondi_sites').update({ data: st.data }).eq('org_id', st.org_id).eq('id', st.id).then(() => {}); } }, 1200); }
 // leer el plano con IA (función ondi-plano-ia): devuelve galpones y calles propuestos; la maqueta los muestra y se eligen
 async function leerPlano(st, img) { try { const r = await SB.functions.invoke('ondi-plano-ia', { body: { org: st.org_id, imagen: img } });
@@ -2432,7 +2451,7 @@ function docFull(on) { const box = $('#docbox'); if (!box) return; on = on == nu
 document.addEventListener('fullscreenchange', () => { const box = $('#docbox'); if (!document.fullscreenElement && box && box.classList.contains('full')) docFull(false); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#docbox') && $('#docbox').classList.contains('full') && !document.fullscreenElement && !e.target.closest('input,textarea,select')) docFull(false); });
 function docSave() { const D = S.doc, st = S.site; if (!D || !siteEd() || String(D.site).startsWith('sim:')) return; D.saving = true; try { queueSave(st, docCl(D.W), 'doc'); } finally { D.saving = false; } docList();
-  try { const M = ($('#maqframe') || {}).contentWindow.__maqueta; if (M && M.docCambio) { for (const p of M.E.piezas) if ((p.t === 'rack' || p.t === 'gabinete') && (D.W.cabs || {})[p.id]) M.docCambio(p.id); } else if (M && M.rehacerId) for (const p of M.E.piezas) if (p.t === 'rack' && (D.W.cabs || {})[p.id]) M.rehacerId(p.id); } catch (e) {} }   // el alto del rack sigue a su tamaño en U
+  try { const M = ($('#root #maqframe') || {}).contentWindow.__maqueta; if (M && M.docCambio) { for (const p of M.E.piezas) if ((p.t === 'rack' || p.t === 'gabinete') && (D.W.cabs || {})[p.id]) M.docCambio(p.id); } else if (M && M.rehacerId) for (const p of M.E.piezas) if (p.t === 'rack' && (D.W.cabs || {})[p.id]) M.rehacerId(p.id); } catch (e) {} }   // el alto del rack sigue a su tamaño en U
 // lo de adentro de cada rack o gabinete para la maqueta (motor): el dibujo de la documentación con la medida de cada equipo (OndiRed.gab3d / rack3d).
 // Se arma una vez por versión de la documentación; un rack sin equipos queda con su frente de siempre.
 const MQDOC = new Map();
@@ -2846,7 +2865,7 @@ function navHash() { if (S.auth || !S.user || /type=recovery|access_token/.test(
 render = (o => function () { const r = o.apply(this, arguments); navHash(); if (S.maqCh && !(S.view === 'site' && S.tab === 'maqueta' && S.site && S.site.id === S.maqChSite)) maqPresFin(); return r; })(render);
 docPaint = (o => function () { const r = o.apply(this, arguments); navHash(); return r; })(docPaint);
 // diseño «hilo» (hilo.js, apagado de fábrica): lo que necesita leer de la app, y un aviso después de cada pintada
-Object.assign(window.__ondiApp, { staff, editor, admin, vigila, linksOf, resumen, alAb, claveDe, CLOUD, BR, SIMS, HTABS, ROLN, openSite, irA, irDoc, hacer, docsCargar, temaPoner, temaOscuro, fijGet, ordenSitios, nombreYo, inicial, toast });
+Object.assign(window.__ondiApp, { maqAparta, staff, editor, admin, vigila, linksOf, resumen, alAb, claveDe, CLOUD, BR, SIMS, HTABS, ROLN, openSite, irA, irDoc, hacer, docsCargar, temaPoner, temaOscuro, fijGet, ordenSitios, nombreYo, inicial, toast });
 render = (o => function () { const r = o.apply(this, arguments); try { if (window.ondiHilo) window.ondiHilo.pintado(); if (window.ondiLugar) window.ondiLugar.pintado(); if (window.ondiPanel) window.ondiPanel.pintado(); } catch (e) { tecnico('hilo', e); } return r; })(render);
 // Estilo (18/12): «Ondi» (la identidad de la web: Oxanium, los hilos, las bocas con luces) o «Familia» (la de antes, la de Olumi y Kliva).
 // Lo elige cada uno en Ajustes › Apariencia; queda en su cuenta (user_metadata.ondi_estilo) y en este navegador (ondi.estilo). En la beta arranca en «Ondi».
@@ -2899,7 +2918,7 @@ const puedePedir = () => !S.demo && (staff() ? editor() : ['pedir', 'editar'].in
 async function alertaHacer(al, k) { const tk = k === 'ticket', r = tk ? await SB.rpc('ondi_alerta_ticket', { a: al.id, detalle: null }) : await SB.rpc('ondi_alerta_estado', { a: al.id, e: 'notificada', n: 'En revisión · ' + nombreYo() });
   toast(r.error ? /sin_olumi/.test(r.error.message || '') ? 'No encontré Olumi en esta cuenta' : errTxt(r.error) : tk ? 'Ticket ' + r.data + ' creado en Olumi' : 'Marcada en revisión: el equipo ve que ya la estás mirando'); await loadAlertas(); }
 // la foto de cada lugar (fotos.js) va con su maqueta, opcional. Se manda solo si recién se la editó: así no queda como un cambio aparte en la actividad
-async function fotoGuardar(st, f) { if (!siteEd() || !S.maqAt || S.maqAt.id !== st.id || Date.now() - S.maqAt.t > 9e5 || JSON.stringify(f).length > 2e5) return; try { await SB.rpc('ondi_maqueta_parche', { o: st.org_id, s: st.id, d: { foto: f } }); } catch (e) {} }
+async function fotoGuardar(st, f) { if (!siteEd() || !S.maqAt || S.maqAt.id !== st.id || Date.now() - S.maqAt.t > 9e5 || JSON.stringify(f).length > 2e5) return; try { await SB.rpc('ondi_maqueta_parche', { o: st.org_id, s: st.id, d: { foto: f } }); maqSello(st); } catch (e) {} }
 const fotosDe = async ids => { const r = await SB.from('ondi_maquetas').select('site_id,foto:data->foto').eq('org_id', orgId()).in('site_id', ids); return r.error ? [] : (r.data || []).filter(x => x.foto); };
 // lo dibujado y documentado de un cliente, sin abrirlo (el Panel y el buscador)
 async function docDe(st) { if (estadoMaq(st)) return estadoMaq(st); if (st.sim) return simEscena(String(st.id).slice(4)); const r = await SB.from('ondi_maquetas').select('data').eq('org_id', st.org_id).eq('site_id', st.id).maybeSingle(); const d = r.data && r.data.data; return d && d.v === 1 ? docBase(st, d) : null; }
