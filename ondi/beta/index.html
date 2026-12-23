@@ -882,13 +882,13 @@ main.mherr{padding-bottom:16px}main.mherr .wrap{gap:12px}
 <!-- estilo (18/12): «ondi» (la identidad de la web; de fábrica en la beta) o «familia» (la de antes). Se pone acá para que no parpadee; ?estilo=ondi|familia lo cambia -->
 <script>try{(function(){var L=['ondi','familia'],q=new URLSearchParams(location.search).get('estilo'),v=localStorage.getItem('ondi.estilo');if(q&&L.indexOf(q)>=0){v=q;localStorage.setItem('ondi.estilo',q)}if(L.indexOf(v)<0)v='ondi';if(v!=='familia')document.documentElement.dataset.estilo=v;})()}catch(e){document.documentElement.dataset.estilo='ondi'}</script>
 <link rel="stylesheet" href="hilo.css?v=2">
-<script type="module" src="hilo.js?v=4"></script>
+<script type="module" src="hilo.js?v=5"></script>
 <!-- el lugar del cliente es la pantalla (22/12): Escenario, Tablero o Sala de control, a elegir en Ajustes › Apariencia -->
 <link rel="stylesheet" href="lugar.css?v=1">
-<link rel="stylesheet" href="panel.css?v=1">
-<script type="module" src="fotos.js?v=1"></script>
-<script type="module" src="lugar.js?v=1"></script>
-<script type="module" src="panel.js?v=1"></script>
+<link rel="stylesheet" href="panel.css?v=2">
+<script type="module" src="fotos.js?v=2"></script>
+<script type="module" src="lugar.js?v=2"></script>
+<script type="module" src="panel.js?v=2"></script>
 <script type="module" src="buscar.js?v=1"></script>
 </head>
 <body>
@@ -922,7 +922,8 @@ const pedir = async (u, o) => { const r = await fetch(u, o);
   const tok = vieja ? llave : await renovar();
   if (!tok) { if (tok === null && !S.auth && /\/rest\/v1\//.test(u)) SB.auth.signOut({ scope: 'local' }).catch(() => {}); return r; }   // solo la base decide que la sesión ya no vale: una función puede contestar 401 por lo suyo y eso no saca a nadie de la app
   h.set('Authorization', 'Bearer ' + tok); return fetch(u, { ...(o || {}), headers: h }); };
-const SB = window.supabase && CFG.supabaseUrl ? window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }, global: { fetch: pedir } }) : null;
+// #demo abre siempre la demostración, aunque haya una cuenta abierta. Adentro no hay sesión: no puede leer ni cambiar nada de la cuenta, que al salir sigue como estaba
+const DEMO0 = location.hash === '#demo', SB = window.supabase && CFG.supabaseUrl ? window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, { auth: DEMO0 ? { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } : { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }, global: { fetch: pedir } }) : null;
 const HERE = location.origin + location.pathname;
 /* seguridad de la cuenta (17/12, /seguridad.js, común con Olumi): doble verificación con códigos de rescate, equipos con la sesión abierta, aviso de
    ingreso desde un equipo nuevo y cierre por inactividad con «¿Seguís ahí?». El tope lo elige la empresa en Ajustes › Seguridad (8 horas si no eligió).
@@ -1023,7 +1024,7 @@ const CLOUD = BRANDS.filter(b => b.ready).map(b => b.k);
 const TIPOS = { switch: 'Switch', router: 'Router o firewall', ap: 'Access point', camara: 'Cámara', nvr: 'NVR o grabador', acceso: 'Control de acceso', ups: 'UPS', sensor_puerta: 'Sensor de puerta', sensor_mov: 'Sensor de movimiento', sensor_temp: 'Sensor de temperatura y humedad', sensor_agua: 'Sensor de agua', sensor_humo: 'Sensor de humo', enchufe: 'Enchufe o llave inteligente', otro: 'Otro' };
 const BASES = { motor: ['Maqueta en blanco', 'Terreno vacío con cuadrícula en metros. Dibujás los galpones, las calles y los equipos, todo editable, con cada equipo en su lugar y su estado en vivo.'], generica: ['Galpón genérico', 'Un galpón con calle de acceso y estacionamiento para arrancar. Después lo ajustás en el editor.'], plano: ['Desde un plano o una foto', 'Traés el plano (PDF, DXF, foto o imagen), repasás lo que Ondi leyó y lo arma en 3D. También sirve una foto aérea para calcar encima.'], polo: ['Parque de ejemplo', 'Un parque logístico completo, inventado, para mostrar cómo queda.'], vacia: ['Maqueta en blanco', ''] };
 // La maqueta es una sola, en el motor común. La de siempre quedó archivada (ondi/archivo/): se abre tapada, una sola vez por cliente, para convertir lo que tenía cargado.
-const MOTOR = '../../motor/beta/?app=ondi&v=208', ARCH = '../archivo/maqueta.html?v=67', ESCENAS = '../escenas/';
+const MOTOR = '../../motor/beta/?app=ondi&v=207', ARCH = '../archivo/maqueta.html?v=67', ESCENAS = '../escenas/';
 const logo = () => `<span class="logo"><svg class="lg-o" width="32" height="32" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="6" fill="#14171A"/><g stroke-width="2.2" fill="none" stroke-linecap="round"><path d="M5 22c9 0 12-10 24-10" stroke="#0B5FFF"/><path d="M5 22c9 0 12-6 24-6" stroke="#FF7A1A"/><path d="M5 22c9 0 12-2 24-2" stroke="#18A957"/><path d="M5 22c9 0 12 2 24 2" stroke="#F7C600"/><path d="M5 22c9 0 12 6 24 6" stroke="#E5383B"/></g></svg><svg class="lg-f" width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="var(--accent)"/><circle cx="16" cy="16" r="9.5" fill="none" stroke="#fff" stroke-width="2.2" opacity=".45"/><circle cx="16" cy="16" r="4.5" fill="none" stroke="#fff" stroke-width="2.2" opacity=".45"/><path d="M16 6.5A9.5 9.5 0 0 1 25.5 16H16z" fill="#fff" opacity=".28"/><path d="M16 16L22.7 9.3" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="21.6" cy="21" r="2.3" fill="#fff"/></svg><span><span class="wm">ondi</span><span class="by">by Unity Tech</span></span></span>`;
 let toastT; const toast = m => { if (!m) return; const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, Math.min(9000, 2600 + String(m).length * 45)); };   // lo que tarda en leerse
 const fmtD = d => d ? new Date(d).toLocaleString('es-UY', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }) : '';
@@ -1146,10 +1147,10 @@ async function logout() { SALIENDO = true; if (window.ondiFotos) ondiFotos.borra
 
 /* ---------- arranque ---------- */
 async function boot() {
+  if (DEMO0) { await 0; return demoEntrar(); }   // la espera deja que termine de leerse este archivo
   if (!SB) return showAuth('login');
   // si la librería tarda (sin red reintenta renovar la sesión hasta medio minuto), no se espera más de 12 segundos para avisar
   const g = await Promise.race([SB.auth.getSession(), new Promise(z => setTimeout(() => z({ data: { session: null }, error: { message: 'Failed to fetch (tardó demasiado)' } }), 12000))]), session = g && g.data && g.data.session;
-  if (!session && location.hash === '#demo') return demoEntrar();
   if (!session && VUELTA.tipo && !S.msg) { const ini = await SB.auth.initialize(); VUELTA.tipo = ''; RECUP = false;   // el enlace traía una sesión y no se pudo abrir
     S.msg = ini && ini.error && /fetch|network|Load failed/i.test(ini.error.message || '') ? errTxt(ini.error) : 'Ese enlace ya venció o ya se usó. Pedí uno nuevo con «Olvidé mi contraseña».'; if (ini && ini.error) tecnico('enlace del correo', ini.error); }
   if (!session) { let v = ''; try { v = sessionStorage.getItem('ondi.vencio') || ''; sessionStorage.removeItem('ondi.vencio'); } catch (e) {}
@@ -1208,7 +1209,7 @@ async function fn(body) { const r = await SB.functions.invoke('ondi-unifi', { bo
 
 /* ---------- demostración: sin cuenta, solo los parques inventados (lo que se cambia no se guarda) ---------- */
 function demoEntrar() { S.demo = true; S.auth = ''; S.msg = ''; S.user = { id: 'demo', email: 'demostración', user_metadata: { name: 'Demostración' } }; S.ctxs = [{ kind: 'org', role: 'owner', name: 'Instaladora demo', org: 'demo', key: 'demo' }]; S.ctx = S.ctxs[0]; S.sites = []; S.al = undefined; S.simC = null; S.demoAl = null; S.view = 'panel'; S.sim = ''; try { history.replaceState(null, '', location.pathname + '#demo'); } catch (e) {} render(); demoCargar(); }
-function demoSalir() { S.demo = false; S.user = null; S.ctxs = []; S.ctx = null; S.sites = []; S.al = undefined; S.simC = null; S.demoAl = null; try { history.replaceState(null, '', location.pathname); } catch (e) {} showAuth('login'); }
+function demoSalir() { if (DEMO0) { location.href = HERE; return; } S.demo = false; S.user = null; S.ctxs = []; S.ctx = null; S.sites = []; S.al = undefined; S.simC = null; S.demoAl = null; try { history.replaceState(null, '', location.pathname); } catch (e) {} showAuth('login'); }
 
 /* ---------- pantallas ---------- */
 // barra de arriba (en la compu), como en Kliva y Olumi: dónde estás y un buscador de todo (clientes, racks y secciones) con Ctrl K o ⌘K
@@ -1301,7 +1302,8 @@ const EQ_T = x => x.tipo && EQT[x.tipo] ? x.tipo : 'otro';
 function vigElegir() { return `<div class="card pad vigsel"><h2>¿A qué clientes les monitoreás la red?</h2><p class="muted">Solo esos aparecen en el Panel, con sus equipos y sus alertas. Los demás siguen en Clientes.</p>
   <div class="vigl">${ordenSitios(S.sites).map(st => `<span class="vig" role="button" tabindex="0" data-vig="${esc(st.id)}" aria-pressed="${vigila(st)}">${esc(st.name)}</span>`).join('')}</div>${S.sites.some(vigila) ? `<button class="btn pri sm" data-do="vigok">Listo</button>` : ''}</div>`; }
 // el Panel lo dibuja panel.js: primero el lugar que te necesita y después los demás, con la imagen de cada uno. Acá va lo que lo rodea
-function panelView() { const MS = S.sites.filter(vigila), tot = MS.length, h = new Date().getHours(), yo = !S.demo && S.user.user_metadata && S.user.user_metadata.name ? ', ' + esc(S.user.user_metadata.name.split(' ')[0]) : '', saludo = (h < 12 ? 'Buen día' : h < 20 ? 'Buenas tardes' : 'Buenas noches') + yo, marcas = CLOUD.filter(k => claveDe('', k)).map(k => BR[k].n);
+const saludoDe = h => h >= 5 && h < 12 ? 'Buen día' : h >= 12 && h < 19 ? 'Buenas tardes' : 'Buenas noches';   // con la hora del equipo que mira
+function panelView() { const MS = S.sites.filter(vigila), tot = MS.length, yo = !S.demo && S.user.user_metadata && S.user.user_metadata.name ? ', ' + esc(S.user.user_metadata.name.split(' ')[0]) : '', saludo = saludoDe(new Date().getHours()) + yo, marcas = CLOUD.filter(k => claveDe('', k)).map(k => BR[k].n);
   const acts = `<button class="btn" data-do="informe" title="Disponibilidad, caídas y tiempo de arreglo de un cliente, para imprimir o mandar en PDF">${IC.doc}Informe del mes</button>${S.demo ? '' : `${mantenerBtn()}${admin() ? `<button class="btn pri" data-do="newsite">${IC.plus}Nuevo cliente</button>` : ''}`}`, antes = `${falta11()}${S.sites.length && (!tot || S.vigSel) && editor() && !S.demo ? vigElegir() : ''}`;
   if (S.demo && !S.sites.some(resumen)) return '<div class="wrap pn"><div class="pn-foco lee"></div></div>';
   if (!S.sites.length) return `<div class="wrap pn"><div class="head"><div><h1>${saludo}</h1><p>Empezá dando de alta tu primer cliente.</p></div><div class="acts">${mantenerBtn()}</div></div>${antes}<div class="card empty"><b>Todavía no hay clientes</b><span>${admin() ? 'Creá el primero: podés arrancar con la maqueta en blanco o desde un plano.' : 'Un administrador tiene que crearlos.'}</span>${admin() ? `<button class="btn pri" data-do="newsite">${IC.plus}Nuevo cliente</button>` : ''}</div></div>`;
@@ -2263,6 +2265,7 @@ if (SB) SB.auth.onAuthStateChange(ev => { if (ev === 'PASSWORD_RECOVERY') { RECU
   if (ev === 'SIGNED_OUT' && !S.auth) { if (!SALIENDO) try { sessionStorage.setItem('ondi.vencio', '1'); } catch (e) {} location.reload(); } });   // la sesión se cerró sola (venció, o se salió desde otra pestaña): al recargar se avisa
 const bootCae = e => { tecnico('arranque', e); showAuth(S.user ? 'sinred' : 'login', errTxt(e)); };
 if (SB) setTimeout(() => { if (!$('#root').firstChild && S.auth === 'login') abrirYa(); }, 300);   // mientras abre nunca queda la pantalla en blanco
+addEventListener('hashchange', () => { if (location.hash === '#demo' && !S.demo) location.reload(); });
 boot().catch(bootCae);
 
 /* ---------- documentación de conexiones (racks, gabinetes, bocas, cables y fibras) ----------
@@ -2899,7 +2902,7 @@ const fotosDe = async ids => { const r = await SB.from('ondi_maquetas').select('
 // lo dibujado y documentado de un cliente, sin abrirlo (el Panel y el buscador)
 async function docDe(st) { if (estadoMaq(st)) return estadoMaq(st); if (st.sim) return simEscena(String(st.id).slice(4)); const r = await SB.from('ondi_maquetas').select('data').eq('org_id', st.org_id).eq('site_id', st.id).maybeSingle(); const d = r.data && r.data.data; return d && d.v === 1 ? docBase(st, d) : null; }
 const abrirRack = (st, p, boca) => { if (!$('#maqbox')) { S.docIni = p.id; openSite(st.id, 'doc'); return; } docFlot(st, p, 'frente', boca); };
-Object.assign(window.__ondiApp, { siteEd, eqTipo, eqLista, estadoMaq, loadAlertas, veHist, puedePedir, pedirServicio, alertaHacer, abrirRack, maqDocH, simIP, simSwitches, simCaer, simNormal, demoAlertas, eqLeyendo, eqTraer, gusto, mantenerBtn, contactosDe, fotoGuardar, fotosDe, docDe, docRed });
+Object.assign(window.__ondiApp, { siteEd, eqTipo, eqLista, estadoMaq, loadAlertas, veHist, puedePedir, pedirServicio, alertaHacer, abrirRack, maqDocH, simIP, simSwitches, simCaer, simNormal, demoAlertas, eqLeyendo, eqTraer, gusto, mantenerBtn, saludoDe, contactosDe, fotoGuardar, fotosDe, docDe, docRed });
 })();
 </script>
 <script src="nativo.js?v=2"></script>

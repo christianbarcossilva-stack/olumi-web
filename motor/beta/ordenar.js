@@ -1,8 +1,7 @@
 // Motor común · repetir y ordenar (22/12): en fila, en círculo, alinear, repartir, espejar, agrupar y esconder.
 // Al elegir varias piezas aparece una barra corta con todo esto; con una sola está en el menú del clic derecho. Cada cosa es un solo paso de Ctrl+Z.
 import { THREE } from './nucleo.js?v=37';
-import { ABERTURAS } from './piezas.js?v=160';
-import { materiales } from './muebles3d.js?v=10';
+import { ABERTURAS } from './piezas.js?v=159';
 
 const PI = Math.PI, r3 = v => Math.round(v * 1000) / 1000, fmt = n => (Math.round(n * 100) / 100).toLocaleString('es-UY', { maximumFractionDigits: 2 });
 export function ordenar(M) {
@@ -11,8 +10,8 @@ export function ordenar(M) {
   // lo que se mueve con una pieza: ella y, si es un ambiente, lo que tiene adentro
   const conLoSuyo = L => { const T = new Set(L); for (const q of L) for (const k of M.CON.contenido(q)) T.add(k); return [...T]; };
   function correr(q, dx, dz) { for (const k of conLoSuyo([q])) { if (k.pts) k.pts = k.pts.map(p => [r3(p[0] + dx), r3(p[1] + dz), ...p.slice(2)]); else { k.x = r3((k.x || 0) + dx); k.z = r3((k.z || 0) + dz); } M.rehacer(k); } }
-  // una copia para mostrar: los datos de adentro apuntan en círculo y no se copian. Un mueble se dibuja en la tanda de los iguales: su copia se viste sola
-  const copia = o => { const U = []; o.traverse(x => { U.push([x, x.userData]); x.userData = {}; }); const k = o.clone(), K = []; k.traverse(x => { x.raycast = () => {}; K.push(x); }); U.forEach(([x, u], i) => { x.userData = u; if (u.mueble) { K[i].material = materiales(u.mueble, x.geometry.userData.zonas || []); K[i].receiveShadow = true; } }); return k; };
+  // una copia para mostrar: los datos de adentro apuntan en círculo y no se copian
+  const copia = o => { const U = []; o.traverse(x => { U.push([x, x.userData]); x.userData = {}; }); const k = o.clone(); for (const [x, u] of U) x.userData = u; k.traverse(x => { x.raycast = () => {}; }); return k; };
   const listo = (L, txt) => { M.despues(); M.cambio(); toast(txt + ' · Ctrl+Z para volver'); };
   // para dónde queda un eje del piso en la pantalla: así las opciones dicen «izquierda» o «abajo» como se ve
   const enPantalla = eje => { const c = motor.C, a = motor.aPantalla(V.set(c.tx, 0, c.tz)), x = a.x, y = a.y, b = motor.aPantalla(V.set(c.tx + (eje === 'x' ? 1 : 0), 0, c.tz + (eje === 'z' ? 1 : 0))); return { hor: Math.abs(b.x - x) > Math.abs(b.y - y), s: Math.abs(b.x - x) > Math.abs(b.y - y) ? Math.sign(b.x - x) || 1 : Math.sign(b.y - y) || 1 }; };
@@ -20,7 +19,7 @@ export function ordenar(M) {
 
   // en línea: se mueve lo justo por el lado en que están más parejas; con el borde o el medio que se elija
   function alinear(L0, borde) { const L = hay(L0); if (L.length < 2) return; const [, v] = ejes(L), B = L.map(caja), s = enPantalla(v).s * borde, val = b => s < 0 ? b.min[v] : s > 0 ? b.max[v] : (b.min[v] + b.max[v]) / 2, T = B.map(val), a = s < 0 ? Math.min(...T) : s > 0 ? Math.max(...T) : T.reduce((x, y) => x + y, 0) / T.length; L.forEach((q, i) => { const d = a - T[i]; if (Math.abs(d) > 0.002) correr(q, v === 'x' ? d : 0, v === 'z' ? d : 0); }); listo(L, `${L.length} piezas en línea`); }
-  function opcionesAlinear(L) { const [, v] = ejes(hay(L)), h = enPantalla(v).hor, f = b => () => alinear(L, b); return h ? [{ n: 'Por la izquierda', ic: 'alinear', f: f(-1) }, { n: 'Por el medio', ic: 'alCen', f: f(0) }, { n: 'Por la derecha', ic: 'alDer', f: f(1) }] : [{ n: 'Por arriba', ic: 'alArr', f: f(-1) }, { n: 'Por el medio', ic: 'alMed', f: f(0) }, { n: 'Por abajo', ic: 'alAba', f: f(1) }]; }
+  function opcionesAlinear(L) { const [, v] = ejes(hay(L)), h = enPantalla(v).hor, f = b => () => alinear(L, b); return h ? [{ n: 'Por la izquierda', ic: 'alinear', f: f(-1) }, { n: 'Por el medio', ic: 'alinear', f: f(0) }, { n: 'Por la derecha', ic: 'alinear', f: f(1) }] : [{ n: 'Por arriba', ic: 'alinear', f: f(-1) }, { n: 'Por el medio', ic: 'alinear', f: f(0) }, { n: 'Por abajo', ic: 'alinear', f: f(1) }]; }
   // la misma distancia entre una y otra; las de las puntas quedan quietas
   function repartir(L0) { const L = hay(L0); if (L.length < 3) { toast('Para repartir hacen falta tres o más'); return; } const [u] = ejes(L), F = L.map(q => ({ q, b: caja(q) })).sort((a, b) => a.b.min[u] + a.b.max[u] - b.b.min[u] - b.b.max[u]), n = F.length, tam = F.map(f => f.b.max[u] - f.b.min[u]), luz = (F[n - 1].b.max[u] - F[0].b.min[u] - tam.reduce((a, b) => a + b, 0)) / (n - 1), c0 = (F[0].b.min[u] + F[0].b.max[u]) / 2, c1 = (F[n - 1].b.min[u] + F[n - 1].b.max[u]) / 2; let p = F[0].b.max[u];
     F.forEach((f, i) => { if (!i || i === n - 1) return; const c = (f.b.min[u] + f.b.max[u]) / 2, quiero = luz >= 0 ? p + luz + tam[i] / 2 : c0 + (c1 - c0) * i / (n - 1); if (luz >= 0) p += luz + tam[i]; const d = quiero - c; if (Math.abs(d) > 0.002) correr(f.q, u === 'x' ? d : 0, u === 'z' ? d : 0); }); listo(L, luz >= 0 ? `Repartidas: ${fmt(luz)} m entre una y otra` : 'Repartidas parejo'); }
@@ -62,5 +61,5 @@ export function ordenar(M) {
   function barra() { const L = M.activa() ? M.grupo() : null, k = L ? L.length + '|' + agrupadas(L) : ''; if (k === cual) return; cual = k; bar.hidden = !L; if (!L) return; const b = (o, ic, n, t) => `<button type="button" data-o="${o}" title="${t}">${svg(ic, 18)}<span>${n}</span></button>`; bar.innerHTML = `<b>${L.length} elegidas</b>${b('repetir', 'fila', 'Repetir', 'Repetir lo elegido en fila o en círculo')}${b('alinear', 'alinear', 'Alinear', 'Ponerlas en línea')}${L.length > 2 ? b('repartir', 'repartir', 'Repartir', 'La misma distancia entre una y otra') : ''}${b('espejar', 'espejar', 'Espejar', 'Darlas vuelta como en un espejo')}${b('agrupar', 'agrupar', agrupadas(L) ? 'Desagrupar' : 'Agrupar', agrupadas(L) ? 'Que cada una se elija sola' : 'Que tocando una se elijan todas')}${b('esconder', 'esconder', 'Esconder', 'No se ven, pero siguen en la maqueta')}`; }
   // para el menú del clic derecho de una pieza sola
   const its = p => [{ n: 'Repetir en fila', ic: 'fila', f: () => empezar([p], 'fila') }, { n: 'Repetir en círculo', ic: 'circulo', f: () => empezar([p], 'circulo') }, { n: 'Copia espejada al lado', ic: 'espejar', f: () => copiaEspejada([p]) }, { n: 'Esconder', ic: 'esconder', f: () => esconder([p]) }];
-  return { REP, G, barra, its, deGrupo, ocultas, mostrar, alinear, repartir, espejar, copiaEspejada, agrupar, esconder, reflejo };
+  return { REP, barra, its, deGrupo, ocultas, mostrar, alinear, repartir, espejar, copiaEspejada, agrupar, esconder, reflejo };
 }

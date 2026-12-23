@@ -3,8 +3,8 @@
 //   dpiso:  lo que va parado en el piso, colgado o en el techo (defensas, hidrante, cargador, tapas, campanas de galpón, extractores, tanque de agua).
 //   canos y cordon: líneas (caños a la vista, cordones, cunetas y rejillas) · nivelador: puesto de andén · cochera: lugares para estacionar.
 import * as THREE from 'three';
-import { materialDe } from './obra.js?v=5';
-import { liso, caja, tubo, oscuro, compactar, ABERTURAS_OBRA } from './aberturas.js?v=11';
+import { materialDe } from './obra.js?v=4';
+import { liso, caja, tubo, oscuro, compactar, ABERTURAS_OBRA } from './aberturas.js?v=10';
 
 const PI = Math.PI, lim = (v, a, b) => Math.max(a, Math.min(b, v));
 // ---------- pintura de piso: rectángulos y dibujos sobre el suelo, apenas gastados, todos los de un color en una sola malla ----------

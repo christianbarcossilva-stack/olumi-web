@@ -22,34 +22,34 @@
 //                    (la maqueta llama guardar un segundo después del último cambio). Sin esto, ajustes y barra quedan solo en el equipo.
 import { THREE, crearMotor } from './nucleo.js?v=37';
 import { guias } from './guias.js?v=8';
-import { tendido, tocaRed } from './instalaciones.js?v=4';
-import { ordenar } from './ordenar.js?v=8';
+import { tendido, tocaRed } from './instalaciones.js?v=3';
+import { ordenar } from './ordenar.js?v=7';
 import { soplar } from './vegetacion.js?v=9';
-import { partes, seDesarma } from './desarmar.js?v=29';
-import { TIPOS, armarPieza, centro, altoDe, matSuelo, matAgua, andenesDe, nivelesDe, rampasDe, ABERTURAS, areaSig, ACCESOS, ACC, CERRADURAS, claseAcceso, colorAcceso, AMB, cotaEn, cajones, ALTO_PLANTA, altoPlanta, nivelDe, NOM_PLANTA, CON_TECHO, postesDe, uRack, U_RACK, muebleCaja, MUEBLE_PARED, cieloEn, alturaPiso, colgadoDe, acabados } from './piezas.js?v=160';
-import { crearTandas, ACABADOS, acabado, acabadoActual, zonasDe } from './muebles3d.js?v=10';
+import { partes, seDesarma } from './desarmar.js?v=28';
+import { TIPOS, armarPieza, centro, altoDe, matSuelo, matAgua, andenesDe, nivelesDe, rampasDe, ABERTURAS, areaSig, ACCESOS, ACC, CERRADURAS, claseAcceso, colorAcceso, AMB, cotaEn, cajones, ALTO_PLANTA, altoPlanta, nivelDe, NOM_PLANTA, CON_TECHO, postesDe, uRack, U_RACK, muebleCaja, MUEBLE_PARED, cieloEn, alturaPiso, colgadoDe, acabados } from './piezas.js?v=159';
+import { crearTandas, ACABADOS, acabado, acabadoActual, zonasDe } from './muebles3d.js?v=9';
 import { amueblarRecinto, tipoDeAmbiente, TIPOS_AMBIENTE, ESTILOS_AMBIENTE } from './ambientes.js?v=5';
 import { ve, dominio, DOMINIOS } from '../plano.js?v=3';
 import { svg } from './iconos.js?v=12';
-import { inventario } from './inventario.js?v=18';
+import { inventario } from './inventario.js?v=17';
 import { muestras, cortos } from './muestras.js?v=3';
 import { ayudas, tiras } from './ayudas.js?v=2';
 import { numeros } from './numeros.js?v=1';
 import { inspector } from './inspector.js?v=21';
 import { LUZ, DONDE } from './sombreado.js?v=4';
-import { construir } from './construir.js?v=127';
-import { juego } from './juego.js?v=29';
+import { construir } from './construir.js?v=126';
+import { juego } from './juego.js?v=28';
 import { recorrer } from './recorrer.js?v=46';
-import { transito } from './transito.js?v=120';
+import { transito } from './transito.js?v=119';
 import { realzar, sombraAuto, hazFaros, ponerLuces, reflejo } from './vehiculos.js?v=9';
 import { extras } from './extras.js?v=7';
 import { limpia } from './limpia.js?v=10';
-import { luz } from './luz.js?v=21';
+import { luz } from './luz.js?v=20';
 import { vision, distingue } from './vision.js?v=12';
 import { foto as fotografo } from './foto.js?v=2';
-import { manijas as estirar } from './manijas.js?v=24';
-import { vistas } from './vistas.js?v=9';
-import { lamina } from './lamina.js?v=8';
+import { manijas as estirar } from './manijas.js?v=23';
+import { vistas } from './vistas.js?v=8';
+import { lamina } from './lamina.js?v=7';
 
 const $ = (s, r = document) => r.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const CAPAS = [['plano', 'Plano del lugar', 'plano'], ['base', 'Construcciones y caminos', 'edificio'], ['acceso', 'Puertas con control', 'acceso'], ['logistica', 'Contenedores y vehículos', 'contenedor'], ['vegetacion', 'Árboles', 'arbol'], ['camaras', 'Cámaras', 'camara'], ['campos', 'Lo que ve cada cámara', 'campos'], ['wifi', 'Wi-Fi', 'wifi'], ['racks', 'Racks y gabinetes', 'rack'], ['fibra', 'Fibra y cables', 'fibra'], ['equipos', 'Sensores y otros equipos', 'sensor'], ['etiquetas', 'Nombres', 'etiqueta'], ['transito', 'Camiones en movimiento (de ejemplo)', 'camion']];
@@ -946,10 +946,9 @@ export async function abrirMaqueta(o) {
   const alFrente = (p, u, y) => { const g = objs.get(p.id); return g.localToWorld(new THREE.Vector3(-p.ancho / 2 + u, y, p.fondo / 2 + 0.7)); };
   const uDe = (p, x, z, alt) => { const g = objs.get(p.id), v = g.worldToLocal(new THREE.Vector3(x, 0, z)), q = alt ? 0.1 : 0.5; return Math.min(p.ancho - 2.5, Math.max(2.5, Math.round((v.x + p.ancho / 2) / q) * q)); };
   function fachLista(p, k) { if (k === 'rampa') return p.rampaEn || (p.rampaEn = []); if (k === 'anden') { if (!Array.isArray(p.andenesEn)) p.andenesEn = andenesDe(p).map(q => [...q]); return p.andenesEn; } if (k === 'nivel') return p.nivelEn || (p.nivelEn = []); return p.puertasEn || (p.puertasEn = []); }
-  const tamMan = () => Math.max(Math.min(0.12, motor.C.d * (motor.tactil ? 0.013 : 0.009)), motor.C.d * 0.006);   // de cerca no crecen: siempre se ve lo que se está tocando
-  function puntosGrupo(G) { const s = tamMan(), [cx, cz] = cajaGrupo(G), B = new THREE.Box3(); for (const q of G) { const g = objs.get(q.id); if (g) B.expandByObject(g); } const rad = Math.min(motor.C.d * 0.22, Math.hypot(B.max.x - B.min.x, B.max.z - B.min.z) / 2 + 1), y = (motor.pisoY || 0) + 0.3, a = motor.C.yaw, L = [], p = t => new THREE.Vector3(cx + Math.sin(t) * rad, y, cz + Math.cos(t) * rad);
+  function puntosGrupo(G) { const s = Math.max(0.12, motor.C.d * 0.006), [cx, cz] = cajaGrupo(G), B = new THREE.Box3(); for (const q of G) { const g = objs.get(q.id); if (g) B.expandByObject(g); } const rad = Math.min(motor.C.d * 0.22, Math.hypot(B.max.x - B.min.x, B.max.z - B.min.z) / 2 + 1), y = (motor.pisoY || 0) + 0.3, a = motor.C.yaw, L = [], p = t => new THREE.Vector3(cx + Math.sin(t) * rad, y, cz + Math.cos(t) * rad);
     const q = new THREE.Mesh(MAN, GIRm2); q.scale.setScalar(s * 1.7); q.userData = { giroG: [cx, cz], k: 1.7 }; q.position.copy(p(a)); q.renderOrder = 9; manijas.add(q); for (let i = 0; i <= 24; i++) L.push(p(a - 0.6 + i / 24 * 1.2)); for (const sg of [-1, 1]) { const b = a + sg * 0.6, u = p(b), ta = new THREE.Vector3(Math.cos(b) * sg, 0, -Math.sin(b) * sg), ra = new THREE.Vector3(Math.sin(b), 0, Math.cos(b)), k = s * 3.5, F = [u.clone().addScaledVector(ta, -k).addScaledVector(ra, k), u, u.clone().addScaledVector(ta, -k).addScaledVector(ra, -k)], f = new THREE.Line(new THREE.BufferGeometry().setFromPoints(F), GIRm); f.renderOrder = 9; manijas.add(f); } const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(L), GIRm); l.renderOrder = 9; manijas.add(l); }
-  function puntos() { manijas.children.forEach(q => q.geometry !== MAN && !q.userData.mx && q.geometry.dispose()); manijas.clear(); MX.limpia(); { const G = ED.on && !CON.T.h && !ED.colocar && !ED.linea && grupo(); if (G) { puntosGrupo(G); return; } } if (!ED.on || !SEL || SEL.candado || CON.T.h || ED.colocar || ED.linea || ED.h !== 'mano' || !objs.has(SEL.id)) return; const s = tamMan(), by = nivelDe(SEL) * ALTO_PLANTA + 0.3 /* las manijas van sobre el piso de su planta */, pon = (x, y, z, m, ud, k = 1) => { const q = new THREE.Mesh(MAN, m); q.scale.setScalar(s * k); q.userData = { ...ud, k }; q.position.set(x, y, z); q.renderOrder = 9; manijas.add(q); return q; };
+  function puntos() { manijas.children.forEach(q => q.geometry !== MAN && !q.userData.mx && q.geometry.dispose()); manijas.clear(); MX.limpia(); { const G = ED.on && !CON.T.h && !ED.colocar && !ED.linea && grupo(); if (G) { puntosGrupo(G); return; } } if (!ED.on || !SEL || SEL.candado || CON.T.h || ED.colocar || ED.linea || ED.h !== 'mano' || !objs.has(SEL.id)) return; const s = Math.max(0.12, motor.C.d * 0.006), by = nivelDe(SEL) * ALTO_PLANTA + 0.3 /* las manijas van sobre el piso de su planta */, pon = (x, y, z, m, ud, k = 1) => { const q = new THREE.Mesh(MAN, m); q.scale.setScalar(s * k); q.userData = { ...ud, k }; q.position.set(x, y, z); q.renderOrder = 9; manijas.add(q); return q; };
     const anillo = (cx, cz, rad, a) => { const pts = []; for (let i = 0; i <= 24; i++) { const t = a - 0.96 + i / 24 * 1.92; pts.push(new THREE.Vector3(cx + Math.sin(t) * rad, by, cz + Math.cos(t) * rad)); } const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), GIRm); l.renderOrder = 9; manijas.add(l);
       // flechitas a los dos lados de la manija: se entiende que se arrastra en círculo
       for (const sg of [-1, 1]) { const b = a + sg * 0.96, q = []; q.push(new THREE.Vector3(cx + Math.sin(b) * rad, by, cz + Math.cos(b) * rad)); const pu = q[q.length - 1], ta = new THREE.Vector3(Math.cos(b) * sg, 0, -Math.sin(b) * sg), ra = new THREE.Vector3(Math.sin(b), 0, Math.cos(b)), k = Math.min(rad * 0.12, s * 4);
@@ -975,7 +974,7 @@ export async function abrirMaqueta(o) {
       L = [[0, a], [0, a * 2], [ext, a], [-ext, a], [ext, 0], [-ext, 0], [ext + r * 3, 0], [-ext - r * 3, 0]].map(([o, y]) => new THREE.Vector3(x + c * o, B.max.y + y, z - sn * o)), ve = v => { const P = bordes(v, r); return P.length && P.every(([X, Y]) => document.elementFromPoint(X, Y) === canvas); };
     h.position.copy(L.find(v => ve(v) && !tapa(g, v, r)) || L.find(v => !tapa(g, v, r)) || L[0]); h.userData.raya.geometry.setFromPoints([new THREE.Vector3(x, B.max.y, z), h.position]); }
   // al mover la cámara la de altura se acomoda en cada cuadro; cuando la vista queda quieta se rehacen todas (la de girar se aleja si de cerca quedó encima de la pieza). Al entrar o salir de la planta 2D, también
-  let vistaAlt = '', p2ya = false, quieta = 0; motor.cada.push((dt, t) => { if (p2ya !== P2.on) { p2ya = P2.on; puntos(); } const m = manijas.children.find(q => q.isMesh); if (!m) return false; const s = tamMan(); let cambia = false; if (Math.abs(m.scale.x / m.userData.k - s) > s * 0.1) { manijas.children.forEach(q => q.isMesh && q.scale.setScalar(s * q.userData.k)); cambia = true; }
+  let vistaAlt = '', p2ya = false, quieta = 0; motor.cada.push((dt, t) => { if (p2ya !== P2.on) { p2ya = P2.on; puntos(); } const m = manijas.children.find(q => q.isMesh); if (!m) return false; const s = Math.max(0.12, motor.C.d * 0.006); let cambia = false; if (Math.abs(m.scale.x / m.userData.k - s) > s * 0.1) { manijas.children.forEach(q => q.isMesh && q.scale.setScalar(s * q.userData.k)); cambia = true; }
     if (ED.drag) return cambia; const v = [...motor.cam.matrixWorld.elements, ...motor.cam.projectionMatrix.elements].join();   /* con la cámara ya ubicada (la del último cuadro) */
     if (v !== vistaAlt) { vistaAlt = v; quieta = t; const h = manijas.children.find(q => q.userData.altura); if (h) { ladoAlt(h); cambia = true; } } else if (quieta && t - quieta > 250) { quieta = 0; puntos(); cambia = true; } return cambia; });
 

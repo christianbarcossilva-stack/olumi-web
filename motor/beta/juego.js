@@ -9,7 +9,7 @@
 // distintas se carga dos veces. Los paneles se arman acá adentro, sin depender de quién los abre, para poder dibujarlos mañana en un plano 3D (VR).
 import { THREE } from './nucleo.js?v=37';
 import { aLaVista } from './ayudas.js?v=2';
-import * as M3 from './muebles3d.js?v=10';
+import * as M3 from './muebles3d.js?v=9';
 
 export function juego(M) {
   const { motor, objs, TIPOS, svg, esc, raiz, app, host, toast, canvas } = M, $ = (s, r = document) => r.querySelector(s);
