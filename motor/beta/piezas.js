@@ -1,22 +1,22 @@
 // Motor común · piezas. Cada cosa de la maqueta es una pieza en datos: { id, t: tipo, x, z, r (giro), pts (líneas y áreas), ...opciones }.
 // Cada tipo dice cómo se llama, en qué grupo del catálogo va, qué se puede editar (campos) y cómo se dibuja (armar).
 // Sumar un tipo nuevo = sumar una entrada a TIPOS. Nada de la escena queda fijo en el código.
-import { THREE } from './nucleo.js?v=32';
+import { THREE } from './nucleo.js?v=33';
 import { mergeGeometries } from 'three/addons/BufferGeometryUtils.js';
-import { chapa as chapaReal, METROS_CHAPA as MCH, sombraDeApoyo } from './materiales.js?v=24';
-import { chapa, frente, matTex, pintarMueble, matMueble, cablesDe, PALETAS_NOM, MADERAS, TAPIZADOS, ESTRUCTURAS, tieneParte } from './texturas.js?v=4';
-import { matsCuerpo, marco as marcoCont, tanque as tanqueGeo, navieraDe, navieraAlAzar, H_CONT } from './contenedor.js?v=9';
+import { chapa as chapaReal, METROS_CHAPA as MCH, sombraDeApoyo } from './materiales.js?v=25';
+import { chapa, frente, matTex, pintarMueble, matMueble, cablesDe, PALETAS_NOM, MADERAS, TAPIZADOS, ESTRUCTURAS, tieneParte } from './texturas.js?v=5';
+import { matsCuerpo, marco as marcoCont, tanque as tanqueGeo, navieraDe, navieraAlAzar, H_CONT } from './contenedor.js?v=10';
 import { gabineteDoc, rackDoc } from './interior.js?v=18';
-import { ABERTURAS_OBRA, dibujarAbertura } from './aberturas.js?v=6';
-import { tiposDetalle } from './detalles.js?v=5';
-import * as VEH from './vehiculos.js?v=4';
-import { plantar, pasto } from './vegetacion.js?v=4';
-import * as TE from './techos.js?v=4';
-import { MATERIALES, muestra as muestraObra } from './obra.js?v=2';
-import * as M3 from './muebles3d.js?v=2';
-import { suelo3d, ribete } from './suelos.js?v=1';
+import { ABERTURAS_OBRA, dibujarAbertura } from './aberturas.js?v=7';
+import { tiposDetalle } from './detalles.js?v=6';
+import * as VEH from './vehiculos.js?v=5';
+import { plantar, pasto } from './vegetacion.js?v=5';
+import * as TE from './techos.js?v=5';
+import { MATERIALES, muestra as muestraObra } from './obra.js?v=3';
+import * as M3 from './muebles3d.js?v=3';
+import { suelo3d, ribete } from './suelos.js?v=2';
 import { DATOS as DMUE } from './muebles-datos.js?v=1';
-import { manchaCampo } from './vision.js?v=2';
+import { manchaCampo } from './vision.js?v=3';
 
 // ---------- muebles: Furniture Kit de Kenney (CC0) en muebles.json, el mismo de la oficina de Olumi ----------
 // { v, pal: [[r,g,b]…], m: { clave: { n, b: [ancho, alto, fondo], p: Int16 mm base64, q: Int8 normales base64, k: Uint8 índice de color base64 } } }
