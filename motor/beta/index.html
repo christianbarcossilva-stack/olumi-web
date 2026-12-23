@@ -13,16 +13,16 @@
 @font-face{font-family:"Hanken Grotesk";font-weight:500;font-display:swap;src:url(/letras/hanken-grotesk.woff2?v=1) format("woff2")}
 @font-face{font-family:"Hanken Grotesk";font-weight:600;font-display:swap;src:url(/letras/hanken-grotesk.woff2?v=1) format("woff2")}
 @font-face{font-family:"Hanken Grotesk";font-weight:700;font-display:swap;src:url(/letras/hanken-grotesk.woff2?v=1) format("woff2")}</style>
-<link rel="stylesheet" href="motor.css?v=50">
-<link rel="stylesheet" href="editor.css?v=2">
+<link rel="stylesheet" href="motor.css?v=3b9ce5">
+<link rel="stylesheet" href="editor.css?v=c834ce">
 <script src="../../sonido.js?v=1"></script>
-<script type="importmap">{"imports":{"three":"./lib/three-0.188.min.js?v=2","three/addons/RoomEnvironment.js":"./lib/three-0.188.min.js?v=2","three/addons/GLTFLoader.js":"./lib/three-0.188.min.js?v=2","three/addons/SkeletonUtils.js":"./lib/three-0.188.min.js?v=2","three/addons/BufferGeometryUtils.js":"./lib/three-0.188.min.js?v=2"}}</script>
+<script type="importmap">{"imports":{"three":"./lib/three-0.188.min.js?v=b4ee26","three/addons/RoomEnvironment.js":"./lib/three-0.188.min.js?v=b4ee26","three/addons/GLTFLoader.js":"./lib/three-0.188.min.js?v=b4ee26","three/addons/SkeletonUtils.js":"./lib/three-0.188.min.js?v=b4ee26","three/addons/BufferGeometryUtils.js":"./lib/three-0.188.min.js?v=b4ee26"}}</script>
 <script>// ¿esta compu puede con el 3D? 'si' · 'lenta': no hay placa de video y lo dibujaría el procesador (la página quedaba trabada más de 10 segundos). «Abrirla igual» agrega ?igual=1.
 // failIfMajorPerformanceCaveat hace que el navegador conteste al toque, sin prender el dibujo por procesador; el nombre de la placa es por si alguno no lo respeta
 window.__placa = (() => { try { if (navigator.webdriver || /[?&]igual=1/.test(location.search)) return 'si'; const g = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true }); if (!g) return 'lenta';
   const x = g.getExtension('WEBGL_debug_renderer_info'), n = String(g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER)), l = g.getExtension('WEBGL_lose_context'); if (l) l.loseContext(); return /swiftshader|basic render|llvmpipe|softpipe|software/i.test(n) ? 'lenta' : 'si'; } catch (e) { return 'lenta'; } })();
 // three (820 KB, 0.188 con los agregados adentro) está a tres saltos de import: se pide ya, en paralelo con el resto (creado por un script, así la CSP con 'strict-dynamic' lo deja)
-if (__placa === 'si') { const l = document.createElement('link'); l.rel = 'modulepreload'; l.href = './lib/three-0.188.min.js?v=2'; document.head.append(l); }</script>
+if (__placa === 'si') { const l = document.createElement('link'); l.rel = 'modulepreload'; l.href = './lib/three-0.188.min.js?v=b4ee26'; document.head.append(l); }</script>
 </head>
 <body>
 <div id="mcarga" role="status" aria-live="polite" style="position:fixed;inset:0;z-index:50;display:grid;place-content:center;justify-items:center;gap:12px;font:600 15px 'Instrument Sans',system-ui,sans-serif;transition:opacity .35s ease"><span>Cargando la maqueta</span><i aria-hidden="true"></i></div>
