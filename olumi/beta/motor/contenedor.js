@@ -1,5 +1,5 @@
 // Motor común (beta) · los contenedores de un depósito: los colores de cada naviera y el contenedor tanque. Los demás son modelos (afuera.js).
-import { THREE } from './nucleo.js?v=5d1ef50b';
+import { THREE } from './nucleo.js?v=21481d9c';
 import { mergeGeometries } from 'three/addons/BufferGeometryUtils.js';
 
 export const H_CONT = 2.59, W_CONT = 2.44;

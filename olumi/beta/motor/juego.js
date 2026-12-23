@@ -7,9 +7,9 @@
 //  4. Reglas de ubicar: una cosa no entra adentro de otra ni atraviesa una pared («No entra ahí»), y lo que va arriba de una mesa se apoya en la mesa.
 // Este módulo no guarda nada del jugador: los ajustes cuelgan de `motor` (motor.aj, motor.canon), porque un módulo importado con dos direcciones
 // distintas se carga dos veces. Los paneles se arman acá adentro, sin depender de quién los abre, para poder dibujarlos mañana en un plano 3D (VR).
-import { THREE } from './nucleo.js?v=5d1ef50b';
-import { aLaVista } from './ayudas.js?v=5d1ef50b';
-import * as M3 from './muebles3d.js?v=5d1ef50b';
+import { THREE } from './nucleo.js?v=21481d9c';
+import { aLaVista } from './ayudas.js?v=21481d9c';
+import * as M3 from './muebles3d.js?v=21481d9c';
 
 export function juego(M) {
   const { motor, objs, TIPOS, svg, esc, raiz, app, host, toast, canvas } = M, $ = (s, r = document) => r.querySelector(s);
@@ -140,7 +140,7 @@ export function juego(M) {
   // la hoja de atajos: las teclas que eligió el jugador (Ajustes) y las fijas, y los gestos del dedo. Se abre también con «?»
   function atajos() { const mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent), C = mac ? '⌘' : 'Ctrl', A = mac ? '⌥' : 'Alt', t = a => motor.nomTecla(motor.teclaDe(a));
     const G = [['Construir', [['B', 'Pared punto por punto (Enter termina, Retroceso saca el último punto)'], ['N', 'Recinto: arrastrar de una esquina a la otra'], [`${t('inventario')} o I`, 'Inventario'], ['1 a 0', 'Barra rápida'], ['H · V · K · E', 'Mano · elegir varias · maza · gotero'], ['Mayús', 'Trabar a 45° al dibujar'], [A, 'Sin imán ni grilla (de a centímetro)'], ['G · P', 'Grilla · paredes altas, cortadas o al ras'], ['X · Mayús+X', 'Sacar o volver a poner capas (techo, piso de arriba, paredes)'], ['Re Pág · Av Pág', 'Planta de arriba · de abajo']]],
-      ['Elegir y mover', [['Clic · arrastrar', 'Elegir · mover (salen las medidas a la pared y se alinea con lo de al lado)'], [`${t('girar')} · , .`, 'Girar 90° · 45°'], [`${C}+D`, 'Duplicar al lado'], [`${C}+${A}+D`, 'Duplicar encimado'], [`${C}+C · ${C}+V`, 'Copiar · pegar donde está el puntero'], ['Supr', 'Sacar'], [`${C}+Z`, 'Deshacer'], [`${C}+Y · ${C}+Mayús+Z`, 'Rehacer'], ['Mantener ↶', 'Historial: volver a antes de un cambio'], ['Clic derecho', 'Menú: duplicar, girar, copiar y pegar estilo'], ['Esc', 'Soltar · cancelar · menú de pausa']]],
+      ['Elegir y mover', [['Clic · arrastrar', 'Elegir · mover (salen las medidas a la pared y se alinea con lo de al lado)'], [`${t('girar')} · , .`, 'Girar 90° · 45°'], [`${C}+A`, 'Elegir todo'], [`${C}+D`, 'Duplicar al lado'], [`${C}+${A}+D`, 'Duplicar encimado'], [`${C}+C · ${C}+V`, 'Copiar · pegar donde está el puntero'], ['Supr', 'Sacar'], [`${C}+Z`, 'Deshacer'], [`${C}+Y · ${C}+Mayús+Z`, 'Rehacer'], ['Mantener ↶', 'Historial: volver a antes de un cambio'], ['Clic derecho', 'Menú: duplicar, girar, copiar y pegar estilo'], ['Esc', 'Soltar · cancelar · menú de pausa']]],
       ['Vista', [['Arrastrar · rueda', 'Mover · acercar'], ['Clic derecho', 'Girar la vista'], ['T · U', 'Planta desde arriba · vista general'], ['L · J', 'Hora del día · capas'], [`${t('editar')} · C · O`, 'Editar · recorrer caminando · pantalla completa']]],
       ['Recorrer', [[['adelante', 'izq', 'atras', 'der'].map(t).join(' '), 'Caminar'], [t('correr'), 'Correr'], [t('saltar'), 'Saltar (dos veces: volar)'], [`${t('subir')} · ${t('bajar')}`, 'Subir · bajar volando'], [t('vista'), 'Primera o tercera persona'], ['M', 'Soltar o tomar el mouse']]],
       ['Con el dedo', [['Un dedo', 'Mover la vista · tocar elige'], ['Dos dedos', 'Pellizcar acerca · girar gira la vista'], ['Mantener apretado', 'Agarrar una pieza para moverla'], ['La ficha', 'Girar, duplicar, copiar estilo y sacar']]]];

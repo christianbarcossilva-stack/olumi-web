@@ -2,11 +2,11 @@
 // De lejos, un tono parejo con apenas variación (un campo visto desde un avión no tiene manchas); de cerca, las briznas, las piedras, las juntas y las grietas.
 // Todo sale del lugar en el mundo, no de la malla: dos pastos uno al lado del otro no tienen costura y nada se repite como un mosaico. Lo que cuenta el uso
 // también: las huellas siguen curvas largas (las de nivel de una suma de ondas), cada losa y cada parche tienen su propio azar, y las manchas salen del ruido.
-// En la calle y en la vereda el dibujo sigue el camino: la malla trae aVia (metros desde el medio, metros a lo largo y medio ancho).
+// En la calle y en la vereda el dibujo sigue el camino: la malla trae aVia (metros desde el medio, metros a lo largo, medio ancho y si ahí hay orilla).
 import * as THREE from 'three';
-import { texturaPiso, CAMPO } from './vegetacion.js?v=5d1ef50b';
-import { PASTO_GLSL, NUBE, VERDE } from './cesped.js?v=5d1ef50b';
-import { ruido } from './ruido.js?v=5d1ef50b';
+import { texturaPiso, CAMPO } from './vegetacion.js?v=21481d9c';
+import { PASTO_GLSL, NUBE, VERDE } from './cesped.js?v=21481d9c';
+import { ruido } from './ruido.js?v=21481d9c';
 
 const CEL = typeof matchMedia === 'function' && matchMedia('(pointer:coarse)').matches;
 // a: color, b: color de la otra parte, m: cuánto pesan [nube grande, manchas, grano, piedritas], junta: losas [metros, metros], r: aspereza, hierba: briznas de cerca,
@@ -32,7 +32,7 @@ export const tinteDe = k => { const q = parecido(k); return S[q].hierba ? '#' + 
 const FS = `#include <common>
 varying vec2 vSuW; uniform sampler2D tSuR; uniform sampler2D tSuD; uniform vec3 uSuA; uniform vec3 uSuB; uniform vec4 uSuM; uniform vec4 uSuJ; uniform float uSuP; vec2 suN = vec2( 0.0 ); float suR = 0.0;
 #ifdef SUELO_VIA
-varying vec3 vSuV;
+varying vec4 vSuV;
 #endif
 #ifdef SUELO_FLOJO
 varying vec2 vSur; uniform vec3 uVeA; uniform vec3 uVeB; uniform float uSurco;
@@ -117,7 +117,7 @@ const MAPA = `#include <map_fragment>
 #if SUELO_T == 2
     float ru = suRuedas( ca + ( n2.g - 0.5 ) * 0.3, 0.88, 0.42 ); l *= 1.0 + 0.055 * ru * ( 0.6 + 0.8 * n2.b ) - 0.075 * ( 1.0 - smoothstep( 0.1, 0.5, ca + ( n3.g - 0.5 ) * 0.3 ) ) * ( 0.5 + n2.g ); suR -= 0.05 * ru;
     float z = floor( y / 11.0 ), tr = abs( y - ( z + 0.2 + 0.6 * suH( vec2( z, h ) ) ) * 11.0 + ( textureGrad( tSuR, vec2( x / 9.0, z * 0.37 ), vec2( dFdx( x ) / 9.0, 0.0 ), vec2( dFdy( x ) / 9.0, 0.0 ) ).g - 0.5 ) * 1.6 ); l *= 1.0 - 0.24 * ( 1.0 - smoothstep( 0.012, 0.035 + fp, tr ) ) * step( 0.68, suH( vec2( z, h + 3.0 ) ) ) * medio;
-    l *= 1.0 - 0.2 * ( 1.0 - smoothstep( 0.008, 0.028 + fp, abs( x + ( n3.g - 0.5 ) * 0.09 ) ) ) * medio; float ga = smoothstep( 0.62, 0.1, bo + ( n3.g - 0.5 ) * 0.7 + ( n2.b - 0.5 ) * 0.4 ); c = mix( c, vec3( 0.32, 0.29, 0.23 ), ga * 0.55 ); l += ga * pi * 0.4;
+    l *= 1.0 - 0.2 * ( 1.0 - smoothstep( 0.008, 0.028 + fp, abs( x + ( n3.g - 0.5 ) * 0.09 ) ) ) * medio; float ga = smoothstep( 0.62, 0.1, bo + ( n3.g - 0.5 ) * 0.7 + ( n2.b - 0.5 ) * 0.4 ) * vSuV.w; c = mix( c, vec3( 0.32, 0.29, 0.23 ), ga * 0.55 ); l += ga * pi * 0.4;
 #endif
   }
 #else
@@ -143,7 +143,7 @@ const MT = new Map();
 export function suelo3d(k, o = {}, escala = 1) { const q = S[k]; if (!q) return null; const { via, tinte, ...oo } = o, key = k + JSON.stringify(o) + escala; let m = MT.get(key); if (m) return m; const hierba = !!q.hierba, ce = hierba ? texturaPiso('cesped') : null, t = q.t ?? -1, u = { tSuR: { value: ruido() }, uNu: NUBE, uSuA: { value: tono(q.a) }, uSuB: { value: tono(q.b) }, uSuM: { value: new THREE.Vector4(...q.m) }, uSuP: { value: q.piedra || 0 }, uSuJ: { value: new THREE.Vector4((q.junta || [1])[0] * escala, (q.junta || [1, 1])[1] * escala, q.uso || 0, q.hierba || 0) }, ...(hierba ? { tSuC: { value: ce.t }, uSuK: ce.media, uCa: CAMPO } : { tSuD: { value: texturaPiso('piso').t }, ...(t ? {} : { uVeA: { value: tono(q.va || q.a) }, uVeB: { value: tono(q.vb || q.b) }, uSurco: { value: q.va ? 0.75 : 0 } }) }) }, V = !!via || t === 3;
   if (tinte) { const c = tono(tinte), d = tono(q.a), a = [c.r / d.r, c.g / d.g, c.b / d.b]; for (const v of [u.uSuA.value, u.uSuB.value]) v.setRGB(v.r * a[0], v.g * a[1], v.b * a[2]); }
   m = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: q.r, metalness: 0, ...oo }); m.roughness = q.r; m.defines = { ...m.defines, ...(hierba ? { SUELO_HIERBA: 1, ...(q.campo ? { SUELO_CAMPO: 1 } : {}) } : { SUELO_T: t, ...(t ? {} : { SUELO_FLOJO: 1 }), SU_ESC: t === 2 ? '1.15' : t === 0 ? '1.45' : '1.9' }), ...(V ? { SUELO_VIA: 1 } : {}) };
-  m.onBeforeCompile = sh => { Object.assign(sh.uniforms, u); sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vSuW;\n#ifdef SUELO_VIA\nattribute vec3 aVia; varying vec3 vSuV;\n#endif\n#ifdef SUELO_FLOJO\nvarying vec2 vSur;\n#endif').replace('#include <project_vertex>', '#include <project_vertex>\nvSuW = ( modelMatrix * vec4( transformed, 1.0 ) ).xz;\n#ifdef SUELO_VIA\nvSuV = aVia;\n#endif\n#ifdef SUELO_FLOJO\nvSur = uv;\n#endif'); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', FS + (hierba ? ' uniform sampler2D tSuC; uniform float uSuK; uniform vec4 uCa;' : '')).replace('#include <map_fragment>', MAPA)
+  m.onBeforeCompile = sh => { Object.assign(sh.uniforms, u); sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vSuW;\n#ifdef SUELO_VIA\nattribute vec4 aVia; varying vec4 vSuV;\n#endif\n#ifdef SUELO_FLOJO\nvarying vec2 vSur;\n#endif').replace('#include <project_vertex>', '#include <project_vertex>\nvSuW = ( modelMatrix * vec4( transformed, 1.0 ) ).xz;\n#ifdef SUELO_VIA\nvSuV = aVia;\n#endif\n#ifdef SUELO_FLOJO\nvSur = uv;\n#endif'); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', FS + (hierba ? ' uniform sampler2D tSuC; uniform float uSuK; uniform vec4 uCa;' : '')).replace('#include <map_fragment>', MAPA)
     .replace('#include <lights_fragment_end>', hierba ? '#include <lights_fragment_end>\nluCont *= mix( 0.3, 1.0, smoothstep( 14.0, 34.0, length( vViewPosition ) ) );' : '#include <lights_fragment_end>').replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = clamp( roughnessFactor + suR, 0.3, 1.0 );').replace('#include <normal_fragment_maps>', hierba ? '#include <normal_fragment_maps>' : '#include <normal_fragment_maps>\nnormal = normalize( normal + ( viewMatrix * vec4( suN.x, 0.0, suN.y, 0.0 ) ).xyz );'); };
   m.customProgramCacheKey = () => 'suelo12' + (hierba ? q.campo ? 'c' : 'h' : t) + (V ? 'v' : ''); m.name = 'suelo:' + k; m.userData.suelo3d = k; m.userData.alb = mediaSuelo(k); MT.set(key, m); return m; }
 

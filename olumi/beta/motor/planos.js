@@ -1,11 +1,11 @@
 // Motor común (beta) · del plano a la maqueta, en tres pasos: traer el archivo (DXF, PDF o imagen), revisar lo que se leyó encima del dibujo y construir.
 // La lectura es de leerplano.js (corre aparte y no traba); el paso a piezas, de planoapiezas.js. Acá está la pantalla.
-import { leerPlano, elegirPlanta, dibujarHoja, pintarFondo, fondoPlano } from './leerplano.js?v=5d1ef50b';
-import { ambientes, puntosCurva } from './lector/salas.js?v=5d1ef50b';
-import { tipoAmbiente } from './lector/nombres.js?v=5d1ef50b';
-import { hip, lim, med, dentro, caja, aTramo, cruce } from './lector/geo.js?v=5d1ef50b';
-import { armarPiezas, lugarPara, vestir, centroDe, miraDe } from './planoapiezas.js?v=5d1ef50b';
-import { svg, pinta } from './iconos.js?v=5d1ef50b';
+import { leerPlano, elegirPlanta, dibujarHoja, pintarFondo, fondoPlano } from './leerplano.js?v=21481d9c';
+import { ambientes, puntosCurva } from './lector/salas.js?v=21481d9c';
+import { tipoAmbiente } from './lector/nombres.js?v=21481d9c';
+import { hip, lim, med, dentro, caja, aTramo, cruce } from './lector/geo.js?v=21481d9c';
+import { armarPiezas, lugarPara, vestir, centroDe, miraDe } from './planoapiezas.js?v=21481d9c';
+import { svg, pinta } from './iconos.js?v=21481d9c';
 
 const $ = (s, r = document) => r.querySelector(s), R3 = v => Math.round(v * 1000) / 1000, cm = v => v.toLocaleString('es-UY', { minimumFractionDigits: 2, maximumFractionDigits: 2 }), m2 = v => v.toLocaleString('es-UY', { maximumFractionDigits: v < 100 ? 1 : 0 }), copia = o => JSON.parse(JSON.stringify(o)), num = s => parseFloat(String(s).replace(/\s|m²?$/g, '').replace(',', '.'));
 const AMB = [['', 'Sin definir'], ['oficina', 'Oficina'], ['abierta', 'Espacio abierto'], ['reunion', 'Sala de reuniones'], ['directorio', 'Directorio'], ['recepcion', 'Recepción'], ['espera', 'Sala de espera'], ['pasillo', 'Pasillo o hall'], ['cocina', 'Cocina o comedor'], ['bano', 'Baño'], ['banos', 'Baños con cubículos'], ['racks', 'Sala técnica o racks'], ['deposito', 'Depósito'], ['capacitacion', 'Capacitación'], ['callcenter', 'Call center'], ['consultorio', 'Consultorio'], ['local', 'Local o salón'], ['taller', 'Taller'], ['garage', 'Garaje'], ['living', 'Living'], ['dormitorio', 'Dormitorio'], ['escalera', 'Escalera'], ['exterior', 'Exterior'], ['ducto', 'Ducto']];

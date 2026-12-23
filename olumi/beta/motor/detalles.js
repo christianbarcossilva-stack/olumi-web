@@ -3,10 +3,10 @@
 //   dpiso:  lo que va parado en el piso, colgado o en el techo (defensas, hidrante, cargador, tapas, campanas de galpón, extractores, tanque de agua).
 //   canos y cordon: líneas (caños a la vista, cordones, cunetas y rejillas) · nivelador: puesto de andén · cochera: lugares para estacionar.
 import * as THREE from 'three';
-import { materialDe } from './obra.js?v=5d1ef50b';
-import { liso, caja, tubo, oscuro, compactar, ABERTURAS_OBRA } from './aberturas.js?v=5d1ef50b';
-import * as AF from './afuera.js?v=5d1ef50b';
-import { electrico } from './red3d.js?v=5d1ef50b';
+import { materialDe } from './obra.js?v=21481d9c';
+import { liso, caja, tubo, oscuro, compactar, ABERTURAS_OBRA } from './aberturas.js?v=21481d9c';
+import * as AF from './afuera.js?v=21481d9c';
+import { electrico } from './red3d.js?v=21481d9c';
 
 const PI = Math.PI, lim = (v, a, b) => Math.max(a, Math.min(b, v));
 // ---------- pintura de piso: rectángulos y dibujos sobre el suelo, apenas gastados, todos los de un color en una sola malla ----------
@@ -45,6 +45,7 @@ function cartelTex(k, txt) { const [n, cl] = SENALES[k] || SENALES.electrico, t 
     x.restore(); x.fillStyle = cl === 'prohibe' ? '#c4281f' : V; x.fillRect(0, 336, W, H - 336); x.fillStyle = cl === 'peligro' ? '#15171a' : '#fff'; const pal = t.toUpperCase().split(' '), li = []; for (const p of pal) { const u = li.length - 1; if (u >= 0 && (li[u] + ' ' + p).length <= 15) li[u] += ' ' + p; else li.push(p); } const n2 = li.length, a = (H - 336) / (n2 + 0.4); li.forEach((q, i) => letra(x, q, W / 2, 336 + a * (i + 0.7), Math.min(54, a * 0.86), W * 0.9)); x.strokeStyle = 'rgba(0,0,0,.25)'; x.lineWidth = 3; x.strokeRect(1, 1, W - 2, H - 2); }, 360, 480); }
 const rotulos = new Map();
 function lamina(g, tex, x, y, z, w, h, dorso) { const k = 'lam' + tex.uuid; if (!rotulos.has(k)) rotulos.set(k, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.45 })); caja(g, x - w / 2, y - h / 2, z, x + w / 2, y + h / 2, z + 0.004, liso('#dcdfe0')); const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), rotulos.get(k)); p.position.set(x, y, z + 0.006); p.receiveShadow = true; p.userData.noChoca = true; g.add(p); if (dorso) { const q = p.clone(); q.rotation.y = PI; q.position.z = z - 0.003; g.add(q); } }
+export const cartelSeguridad = (g, k, x, y, z, w, h, dorso) => lamina(g, cartelTex(k), x, y, z, w, h, dorso);
 // disco (eje z o y) y rejilla redonda de un ventilador
 const DISCO = new THREE.CylinderGeometry(1, 1, 1, 24);
 function disco(g, x, y, z, r, e, m, eje = 'z') { const k = new THREE.Mesh(DISCO, m); k.scale.set(r, e, r); if (eje === 'z') k.rotation.x = PI / 2; else if (eje === 'x') k.rotation.z = PI / 2; k.position.set(x, y, z); k.castShadow = k.receiveShadow = true; k.userData.noChoca = true; g.add(k); return k; }

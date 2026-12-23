@@ -2,16 +2,17 @@
 // Sale una lista de trazos por capa, sin saber de hojas: lamina.js la pone a escala (vista previa y PDF) y lamina-dxf.js la escribe para CAD. Los mismos trazos en los dos: miden igual.
 //   { c: capa, t: 'p', P: puntos, z: cerrado, H: huecos, w: grosor en mm, k: color, f: relleno, d: rayas en mm }   { t: 'a', x, y, r, a0, a1 } arco   { t: 't', x, y, s, h: alto en mm, al, r, b, fo } texto
 //   { t: 'b', b: bloque, x, y, r, e } un dibujo repetido (mueble, símbolo de equipo)   { t: 'd', a, b, m: dónde va la línea, s } cota
-import { TIPOS, ABERTURAS, ACC, nivelDe, contorno, curvaDe, arcoDe, areaSig, escaleraPlan, armarPieza } from './piezas.js?v=5d1ef50b';
-import { grosorDe, tipoDe, encimadas, compartida, manda } from './paredes.js?v=5d1ef50b';
-import { grilla } from './estructura.js?v=5d1ef50b';
-import { SIMBOLOS, simboloDe } from './lamina-simbolos.js?v=5d1ef50b';
-import { silueta } from './lamina-siluetas.js?v=5d1ef50b';
-import { anchoTexto } from './lamina-pdf.js?v=5d1ef50b';
-import { hondoNicho } from './aberturas.js?v=5d1ef50b';
-import { cuenta } from './instalaciones.js?v=5d1ef50b';
-import { contornoAsc, medidasAsc } from './ascensor.js?v=5d1ef50b';
+import { TIPOS, ABERTURAS, ACC, nivelDe, contorno, curvaDe, arcoDe, areaSig, escaleraPlan, armarPieza } from './piezas.js?v=21481d9c';
+import { grosorDe, tipoDe, encimadas, compartida, manda } from './paredes.js?v=21481d9c';
+import { grilla } from './estructura.js?v=21481d9c';
+import { SIMBOLOS, simboloDe } from './lamina-simbolos.js?v=21481d9c';
+import { silueta } from './lamina-siluetas.js?v=21481d9c';
+import { anchoTexto } from './lamina-pdf.js?v=21481d9c';
+import { hondoNicho } from './aberturas.js?v=21481d9c';
+import { cuenta } from './instalaciones.js?v=21481d9c';
+import { contornoAsc, medidasAsc } from './ascensor.js?v=21481d9c';
 import poli from './lamina/polygon-clipping-0.15.3.min.js';
+import { eje } from './trazo.js?v=21481d9c';
 
 const CORTE = 1.2, PI = Math.PI, r3 = v => Math.round(v * 1000) / 1000, r4 = v => Math.round(v * 1e4) / 1e4, fmt = v => (Math.round(v * 100) / 100).toLocaleString('es-UY', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const CLARAS = /^(vidrio|cortina|mampara)$/, TINTA = '#1b1f23', GRIS = '#6b7278', MURO = '#4a5057', SUAVE = '#9aa1a7';
@@ -111,7 +112,7 @@ export function dibujo(M, o) { const nv = o.nivel || 0, esc = o.esc || 100, mm =
     else if (p.t === 'muelle' && o.exterior !== false) { const s = q.agua === 'der' ? 1 : -1, pie = Math.max(3, (+q.nivel || 1.5) * 2.2), w = Math.max(2, +q.ancho || 8) / 2; tramos((l, F) => { if (q.tipo === 'espigon') linea('EXTERIOR', [F(0, -w), F(l, -w), F(l, w), F(0, w)], 0.25, GRIS, null, { z: 1 }); else { linea('EXTERIOR', [F(0, 0), F(l, 0)], 0.5, GRIS); linea('EXTERIOR', [F(0, q.tipo === 'escollera' ? pie * s : -0.6 * s), F(l, q.tipo === 'escollera' ? pie * s : -0.6 * s)], 0.13, GRIS, q.tipo === 'escollera' ? [1.5, 1] : null); } }); } }
   // ---------- exterior: cercos, calles, veredas y árboles ----------
   if (o.exterior !== false) for (const p of N) { const q = def(p); if (p.t === 'cerco') { const P = p.pts.map(k => T(...k)); linea('EXTERIOR', p.cerrado ? [...P, P[0]] : P, 0.25, GRIS); for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(l / (12 * mm))), ux = (b[0] - a[0]) / (l || 1), uy = (b[1] - a[1]) / (l || 1), e = 0.9 * mm; for (let j = 0; j < n; j++) { const s = (j + 0.5) * l / n, x = a[0] + ux * s, y = a[1] + uy * s; linea('EXTERIOR', [[x - (ux - uy) * e, y - (uy + ux) * e], [x + (ux - uy) * e, y + (uy + ux) * e]], 0.13, GRIS); linea('EXTERIOR', [[x - (ux + uy) * e, y - (uy - ux) * e], [x + (ux + uy) * e, y + (uy - ux) * e]], 0.13, GRIS); } } }
-    else if (/^(calle|vereda|peatonal)$/.test(p.t) && p.pts && p.pts.length > 1) { const w = (+q.ancho || 2) / 2, P = p.pts.map(k => T(...k)), lado = s => P.map((a, i) => { const b = P[i + 1] || a, c = P[i - 1] || a, u = [b[0] - c[0], b[1] - c[1]], l = Math.hypot(...u) || 1; return [a[0] - u[1] / l * w * s, a[1] + u[0] / l * w * s]; }); for (const s of [1, -1]) linea('EXTERIOR', lado(s), 0.13, SUAVE); if (p.t === 'calle' && q.linea !== 'no') linea('EXTERIOR', P, 0.1, SUAVE, [3, 2]); } }
+    else if (/^(calle|vereda|peatonal)$/.test(p.t) && p.pts && p.pts.length > 1) { const w = (+q.ancho || 2) / 2, P = (p.t === 'peatonal' ? p.pts : eje(q)).map(k => T(...k)), lado = s => P.map((a, i) => { const b = P[i + 1] || a, c = P[i - 1] || a, u = [b[0] - c[0], b[1] - c[1]], l = Math.hypot(...u) || 1; return [a[0] - u[1] / l * w * s, a[1] + u[0] / l * w * s]; }); for (const s of [1, -1]) linea('EXTERIOR', lado(s), 0.13, SUAVE); if (p.t === 'calle' && q.linea !== 'no') linea('EXTERIOR', P, 0.1, SUAVE, [3, 2]); } }
   // ---------- cotas de afuera: aberturas, ejes de pared y total, en cada fachada que diga algo distinto ----------
   const PU = MU.flatMap(q => q[0]), CJ = PU.length ? cajaDe(PU) : [0, 0, 1, 1];
   if (o.cotas !== false && PU.length) { const H = S.filter(e => !e.f).map(e => ({ ...e, hor: Math.abs(e.a[1] - e.b[1]) < 0.02, ver: Math.abs(e.a[0] - e.b[0]) < 0.02 })), dist = [];

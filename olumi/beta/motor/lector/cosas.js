@@ -1,7 +1,7 @@
 // Lector de planos · lo que hay adentro: equipos (por bloque o por etiqueta), muebles, escaleras y columnas. Puro.
-import { RAD, hip, med, lim, dentro, caja, junta, aTramo, cruce, dAng, area } from './geo.js?v=5d1ef50b';
-import { punto } from './paredes.js?v=5d1ef50b';
-import { equipoDe, plano, MUEBLES, EQUIPOS } from './nombres.js?v=5d1ef50b';
+import { RAD, hip, med, lim, dentro, caja, junta, aTramo, cruce, dAng, area } from './geo.js?v=21481d9c';
+import { punto } from './paredes.js?v=21481d9c';
+import { equipoDe, plano, MUEBLES, EQUIPOS } from './nombres.js?v=21481d9c';
 
 // distancia y normal de la pared más cercana a un punto: { d (a la cara), n (de la pared hacia el punto), w }
 export function pared(W, x, y) { let m = null; for (const w of W) { if (w.corte || w.f) continue; const d = aTramo(x, y, w.a, w.b) - (w.e || 0.15) / 2; if (!m || d < m.d) { const L = hip(w.b[0] - w.a[0], w.b[1] - w.a[1]) || 1, n = [-(w.b[1] - w.a[1]) / L, (w.b[0] - w.a[0]) / L], s = Math.sign((x - w.a[0]) * n[0] + (y - w.a[1]) * n[1]) || 1; m = { d, n: [n[0] * s, n[1] * s], w }; } } return m; }

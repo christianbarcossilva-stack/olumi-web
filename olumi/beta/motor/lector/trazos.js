@@ -1,6 +1,6 @@
 // Lector de planos · de trazos sueltos a líneas útiles: qué es cada capa, metros, arcos hechos de rayitas, rayados, cuadriculados, rayas cortadas y líneas unidas. Puro.
-import { RAD, hip, med, lim, area, vuelta, unir, tapa, circulo, cuadros, caja } from './geo.js?v=5d1ef50b';
-import { rolCapa, rolBloque, MUEBLES, EQUIPOS } from './nombres.js?v=5d1ef50b';
+import { RAD, hip, med, lim, area, vuelta, unir, tapa, circulo, cuadros, caja } from './geo.js?v=21481d9c';
+import { rolCapa, rolBloque, MUEBLES, EQUIPOS } from './nombres.js?v=21481d9c';
 
 // el papel de cada trazo: el del bloque que lo trae (el de más adentro que diga algo) o el de su capa
 export function papeles(O) { for (const c of O.capas) c.rol = rolCapa(c.n); for (const b of O.I) b.rol = rolBloque(b.n); for (const b of O.I) { let q = b; b.rolT = null; while (q) { if (q.rol) { b.rolT = q.rol; b.raiz = q; } q = q.b != null ? O.I[q.b] : null; } if (!b.raiz) b.raiz = b; }

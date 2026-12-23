@@ -1,11 +1,11 @@
 // Motor común (beta) · los buques (23/12): portacontenedores, granelero, carguero, ferry, remolcador, pesquero y patrullero. Todo por código, a la medida de la ficha.
 // El casco es una superficie de verdad: proa lanzada que se abre hacia arriba, popa de espejo que se recoge abajo, arrufo y amurada adelante. Sobre la cubierta, lo de cada tipo.
 // Cada buque son dos mallas con el material de lo construido (naves.js): el cuerpo y lo fino (barandas, marcas, escaleras), que solo se dibuja de cerca. Los contenedores van por afuera.js.
-import { THREE } from './nucleo.js?v=5d1ef50b';
-import { armar } from './afuera.js?v=5d1ef50b';
-import { Obrador } from './naves.js?v=5d1ef50b';
-import { navieraAlAzar, H_CONT } from './contenedor.js?v=5d1ef50b';
-import { monta, viga, mas, baranda, REJA, CAB, NEGRO, GOMA, VID, LED, ROJO } from './gruas.js?v=5d1ef50b';
+import { THREE } from './nucleo.js?v=21481d9c';
+import { armar } from './afuera.js?v=21481d9c';
+import { Obrador } from './naves.js?v=21481d9c';
+import { navieraAlAzar, H_CONT } from './contenedor.js?v=21481d9c';
+import { monta, viga, mas, baranda, REJA, CAB, NEGRO, GOMA, VID, LED, ROJO } from './gruas.js?v=21481d9c';
 
 const cl = (v, a, b) => Math.min(b, Math.max(a, v)), suave = t => { t = cl(t, 0, 1); return t * t * (3 - 2 * t); }, mix = (a, b, t) => a + (b - a) * t, tono = (h, con, t) => '#' + new THREE.Color(h).lerp(new THREE.Color(con), t).getHexString(), _c = new THREE.Color();
 const BL = ['#eef0ee', 0.45, 0.04], BLB = ['#e4e6e4', 0.5, 0.05], NARANJA = ['#e2661c', 0.42, 0], MADERA = ['#8f7350', 0.85, 0, 'madera'];
@@ -23,7 +23,7 @@ function casco(M, F, S, { col, fondo = '#8f2a23', raya = '#e9ebe8', am = 1.15, p
       for (let i = 0; i < n - 1; i++) for (let j = 0; j < m - 1; j++) { const a = g + i * m + j, b = a + m; s > 0 ? M.i.push(a, b, b + 1, a, b + 1, a + 1) : M.i.push(a, b + 1, b, a, a + 1, b + 1); }
       if (s > 0) for (let j = 0; j < m - 1; j++) { const a = P[j][0], b = P[j + 1][0]; if (b[1] - a[1] > 1e-3) M.cara([[a[0], a[1], -a[2]], [a[0], a[1], a[2]], [b[0], b[1], b[2]], [b[0], b[1], -b[2]]], z, q => [q[2], q[1]]); } }
   // la cubierta, la amurada por adentro y su tapa
-  const D = fila(x => cub(x)), T = fila(x => cub(x) + am1(x)), zp = [piso, 0.85, 0.02, 'hormigon']; for (let i = 0; i < n - 1; i++) { const a = D[i], b = D[i + 1]; M.cara([[a[0], a[1], a[2]], [b[0], b[1], b[2]], [b[0], b[1], -b[2]], [a[0], a[1], -a[2]]], zp, q => [q[0], q[2]]); if (am1(b[0]) < 0.05) continue; const c = T[i], d = T[i + 1], e = 0.14; for (const s of [-1, 1]) { const I = q => [q[0] - (q[2] < e ? e : 0), q[1], s * Math.max(0, q[2] - e)], O = q => [q[0], q[1], s * q[2]], X = [I(b), I(a), I(c), I(d)], Y = [O(c), O(d), I(d), I(c)]; M.cara(s > 0 ? X : X.reverse(), [col, 0.5, 0.05]); M.cara(s > 0 ? Y : Y.reverse(), BLB); } }
+  const D = fila(x => cub(x)), T = fila(x => cub(x) + am1(x)), zp = [piso, 0.85, 0.02, 'hormigon']; for (let i = 0; i < n - 1; i++) { const a = D[i], b = D[i + 1]; M.cara([[a[0], a[1], a[2]], [b[0], b[1], b[2]], [b[0], b[1], -b[2]], [a[0], a[1], -a[2]]], zp, q => [q[0], q[2]]); if (am1(b[0]) < 0.05) continue; const c = T[i], d = T[i + 1], e = 0.14; for (const s of [-1, 1]) { const I = q => [q[2] < e ? Math.max(q[0] - e, a[0] + 0.002) : q[0], q[1], s * Math.max(0, q[2] - e)], O = q => [q[0], q[1], s * q[2]], X = [I(b), I(a), I(c), I(d)], Y = [O(c), O(d), I(d), I(c)]; M.cara(s > 0 ? X : X.reverse(), [col, 0.5, 0.05]); M.cara(s > 0 ? Y : Y.reverse(), BLB); } }
   // marcas de calado en proa, medio y popa, el disco de carga, y el ancla en su escobén
   const costado = (x, y, s, w, h, z, O = F) => { const k = K(y), d = 0.03, a = hb(x - w / 2, k) + d, b = hb(x + w / 2, k) + d, k2 = K(y + h), c = hb(x + w / 2, k2) + d, e = hb(x - w / 2, k2) + d, Q = [[x - w / 2, y, s * a], [x + w / 2, y, s * b], [x + w / 2, y + h, s * c], [x - w / 2, y + h, s * e]]; O.cara(s > 0 ? Q : Q.reverse(), z); };
   for (const s of [-1, 1]) { for (const x of [S.xb(0.2) - Lb * 0.12, 0, S.xs(0.2) + 1.2]) for (let y = yw - 0.5, i = 0; y < yw + (S.yd - yw) * 0.62; y += 0.2, i++) costado(x + (i % 5 ? 0 : 0.12), y, s, i % 5 ? 0.22 : 0.5, 0.075, BL); if (S.L > 60) { const x = 5, y = yw + (S.yd - yw) * 0.3; for (let i = 0; i < 14; i++) { const a = i / 14 * 6.2832; costado(x + Math.cos(a) * 0.3, y + Math.sin(a) * 0.3 - 0.03, s, 0.09, 0.06, BL); } costado(x, y - 0.03, s, 0.95, 0.06, BL); for (let i = 0; i < 5; i++) costado(x + 1.6, y - 0.3 + i * 0.15, s, 0.5, 0.035, BL); }
