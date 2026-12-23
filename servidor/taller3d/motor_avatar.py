@@ -1,4 +1,4 @@
-# Arma motor/avatar.js: el núcleo de avatares de Olumi (postura, caminar, gestos) y la variedad de piel, pelo y ropa, como módulo del motor común.
+# Arma motor/beta/avatar.js: el núcleo de avatares de Olumi (postura, caminar, gestos) y la variedad de piel, pelo y ropa, como módulo del motor común.
 # Una sola fuente: el núcleo sale de olumi/beta/avatares.html (la copia de avatar-core.js que ya controla verificar.js) y la variedad de servidor/taller3d/variedad.js.
 # Se corre cada vez que cambia el núcleo o la variedad:  python3 servidor/taller3d/motor_avatar.py
 import os
@@ -12,7 +12,7 @@ varia = varia[varia.index('const AVV={'):]
 for k in ('function avvMedia', 'function avvTinte', 'BOTAS:'): assert k in varia, k
 out = """// Motor común · personas: el mismo núcleo de Olumi (reposo natural, caminar con pisada, gestos) y la misma variedad de piel, pelo y ropa.
 // ARCHIVO ARMADO: no se edita a mano. Fuente: olumi/beta/avatares.html y servidor/taller3d/variedad.js; se rearma con servidor/taller3d/motor_avatar.py
-import { THREE } from './nucleo.js?v=2';
+import * as THREE from 'three';
 export const {avatarGLB,avPose,avGesto,AV_GES,avMat}=(function(THREE){""" + core + """})(THREE);
 """ + varia + """
 export function hsh(s){let h=7;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return h}
@@ -30,5 +30,5 @@ export function variar(o,id,look){try{const h=hsh(String(id)+'·v'),L=look||{},o
     if(tipo==='piel'){m.color.setRGB(piel[0],piel[1],piel[2])}else if(tipo==='casco'){m.color.set(epp)}
     else avvTinte(m,epp||(tipo==='pelo'?pelo:ropa(tipo)),tipo==='pelo'?.85:tipo==='chaleco'?.75:.8,AVV.MASCARA[tipo],tipo==='pelo'?1.45:2)})}catch(e){}}
 """
-open(os.path.join(R, 'motor/avatar.js'), 'w', encoding='utf-8').write(out)
-print('motor/avatar.js', len(out))
+open(os.path.join(R, 'motor/beta/avatar.js'), 'w', encoding='utf-8').write(out)   # va a la beta; pasa a la oficial con motor_pase.py (23/12: pedía el núcleo de la carpeta oficial y en la beta quedaban dos copias)
+print('motor/beta/avatar.js', len(out))
