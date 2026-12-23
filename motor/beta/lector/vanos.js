@@ -1,6 +1,6 @@
 // Lector de planos · puertas y ventanas, y las paredes ya enteras con sus huecos. Puro.
-import { RAD, hip, med, lim, unir, tapa, libres, dAng } from './geo.js?v=4';
-import { punto } from './paredes.js?v=4';
+import { RAD, hip, med, lim, unir, tapa, libres, dAng } from './geo.js?v=5';
+import { punto } from './paredes.js?v=5';
 
 // las hojas que giran: un arco de un cuarto de vuelta, su centro (la bisagra), sus dos puntas y en cuál de las dos está dibujada la hoja
 export function hojasDe(O, I) { const out = [], foto = O.tipo === 'imagen', NO = new Set(['mueble', 'sanit', 'cota', 'eje', 'inodoro', 'lavatorio', 'silla', 'sofa', 'mesa', 'vege', 'auto', 'escritorio', 'cama', 'demo', 'rotulo']);

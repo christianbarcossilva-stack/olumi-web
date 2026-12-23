@@ -42,7 +42,7 @@ import { transito } from './transito.js?v=109';
 import { realzar, sombraAuto, hazFaros, ponerLuces, reflejo } from './vehiculos.js?v=5';
 import { extras } from './extras.js?v=7';
 import { limpia } from './limpia.js?v=6';
-import { luz } from './luz.js?v=9';
+import { luz } from './luz.js?v=10';
 import { vision, distingue } from './vision.js?v=5';
 import { foto as fotografo } from './foto.js?v=2';
 import { manijas as estirar } from './manijas.js?v=13';
@@ -800,7 +800,7 @@ export async function abrirMaqueta(o) {
       const fin = v => { box.hidden = true; box.innerHTML = ''; removeEventListener('keydown', tecla, true); listo(v); }, tecla = e => { if (e.key === 'Escape') { e.stopImmediatePropagation(); fin(null); } };
       box.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { const o = ops.find(([v]) => String(v) === b.dataset.v); fin(o ? o[0] : null); }); box.querySelector('[data-no]').onclick = () => fin(null); addEventListener('keydown', tecla, true); setTimeout(() => (box.querySelector('.pri') || box.querySelector('[data-v]')).focus(), 30); }); }
   // ---------- del plano a la maqueta (planos.js, que se baja recién cuando hace falta): se lee, se revisa y se construye ----------
-  let PLN = null; const traerPlano = async f => { if (!f) return; if (cambiarImagen) { subirPlano(f); return; } try { PLN = PLN || await import('./planos.js?v=4').then(m => m.planos({ esc, toast, puede, imagen: subirPlano, construir: construirPlano, get nivel() { return PL.act; }, get ocupada() { return hayObra(); }, get nueva() { return !host || !!host.nueva; }, pregunta: async (t, d, b) => (await pideOpcion(t, d, [[1, b]], 1)) === 1,
+  let PLN = null; const traerPlano = async f => { if (!f) return; if (cambiarImagen) { subirPlano(f); return; } try { PLN = PLN || await import('./planos.js?v=5').then(m => m.planos({ esc, toast, puede, imagen: subirPlano, construir: construirPlano, get nivel() { return PL.act; }, get ocupada() { return hayObra(); }, get nueva() { return !host || !!host.nueva; }, pregunta: async (t, d, b) => (await pideOpcion(t, d, [[1, b]], 1)) === 1,
     fondo: o => { if (!ED.on) editar(true); const p = { id: nuevoId('plano'), t: 'plano', nombre: o.nombre, nivel: PL.act, x: Math.round(motor.C.tx), z: Math.round(motor.C.tz), ancho: o.ancho, img: o.img, aspecto: o.aspecto }; E.piezas.unshift(p); rehacer(p); cambio(); elegir(p); motor.ir({ tx: p.x, tz: p.z, d: p.ancho * 1.1, pitch: 1.2, ty: PL.act * ALTO_PLANTA }, 0.6); } })); } catch (e) { toast('No pude abrir el lector de planos: revisá la conexión y probá de nuevo'); return; } PLN.abrir(f); };
   // arma de una todas las piezas de un plano: primero piensa los muebles (aparte), después levanta todo de a tandas para no trabar la pantalla, y la cámara lo muestra sin techo
   // aparte: en una maqueta nueva. La abre la app (host.nueva); solo en el navegador, queda guardada con su propia dirección y con «Atrás» se vuelve a la de antes

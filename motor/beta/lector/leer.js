@@ -1,13 +1,13 @@
 // Lector de planos · el orden de todo: de los trazos de un archivo (DXF, PDF o imagen) a paredes, puertas, ventanas, ambientes, equipos y dudas. Puro.
-import { RAD, hip, med, lim, dentro, caja, junta, tocan, unir, tapa, grupos, aTramo } from './geo.js?v=4';
-import { papeles, aMetros, rehacerArcos, sacarLetra, haces, tramas } from './trazos.js?v=4';
-import { primeraEscala, cotasSueltas } from './escala.js?v=4';
-import { indice, rectangulos, revoques, vidriosDeFoto, tiras, elegir, renglones, punto, solas, curvas } from './paredes.js?v=4';
-import { separar, partir } from './plantas.js?v=4';
-import { hojasDe, armar, enteras, cruces } from './vanos.js?v=4';
-import { nombresDe, numerosDe, metros2, ambientes, pisoDe } from './salas.js?v=4';
-import { cosas, columnasSueltas, norteDe } from './cosas.js?v=4';
-import { tipoAmbiente, equipoDe } from './nombres.js?v=4';
+import { RAD, hip, med, lim, dentro, caja, junta, tocan, unir, tapa, grupos, aTramo } from './geo.js?v=5';
+import { papeles, aMetros, rehacerArcos, sacarLetra, haces, tramas } from './trazos.js?v=5';
+import { primeraEscala, cotasSueltas } from './escala.js?v=5';
+import { indice, rectangulos, revoques, vidriosDeFoto, tiras, elegir, renglones, punto, solas, curvas } from './paredes.js?v=5';
+import { separar, partir } from './plantas.js?v=5';
+import { hojasDe, armar, enteras, cruces } from './vanos.js?v=5';
+import { nombresDe, numerosDe, metros2, ambientes, pisoDe } from './salas.js?v=5';
+import { cosas, columnasSueltas, norteDe } from './cosas.js?v=5';
+import { tipoAmbiente, equipoDe } from './nombres.js?v=5';
 
 const centroDe = O => { const X = [], Y = []; const paso = Math.max(1, O.L.length >> 13); for (let i = 0; i < O.L.length; i += paso) { X.push(O.L[i].x1); Y.push(O.L[i].y1); } for (const f of O.F) { X.push(f.C[0][0][0]); Y.push(f.C[0][0][1]); } X.sort((a, b) => a - b); Y.sort((a, b) => a - b); return X.length ? [(X[X.length * 0.02 | 0] + X[X.length * 0.98 | 0]) / 2, (Y[Y.length * 0.02 | 0] + Y[Y.length * 0.98 | 0]) / 2] : [0, 0]; };
 
