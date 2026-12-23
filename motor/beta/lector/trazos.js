@@ -8,7 +8,7 @@ export function papeles(O) { for (const c of O.capas) c.rol = rolCapa(c.n); for 
 
 // todo a metros, con el (0, 0) en el centro del dibujo
 export function aMetros(O, k, ox, oy) { for (const l of O.L) { l.x1 = (l.x1 - ox) * k; l.y1 = (l.y1 - oy) * k; l.x2 = (l.x2 - ox) * k; l.y2 = (l.y2 - oy) * k; if (l.an) l.an *= k; } for (const a of O.A) { a.x = (a.x - ox) * k; a.y = (a.y - oy) * k; a.r *= k; } for (const f of O.F) for (const c of f.C) for (const p of c) { p[0] = (p[0] - ox) * k; p[1] = (p[1] - oy) * k; }
-  for (const t of O.T) { t.x = (t.x - ox) * k; t.y = (t.y - oy) * k; t.h *= k; t.w *= k; } for (const b of O.I) { b.x = (b.x - ox) * k; b.y = (b.y - oy) * k; } for (const v of O.ov) { v.x = (v.x - ox) * k; v.y = (v.y - oy) * k; v.rx *= k; v.ry *= k; } for (const d of O.D) { d.a = [(d.a[0] - ox) * k, (d.a[1] - oy) * k]; d.b = [(d.b[0] - ox) * k, (d.b[1] - oy) * k]; } O.k = k; O.ox = ox; O.oy = oy; }
+  for (const t of O.T) { t.x = (t.x - ox) * k; t.y = (t.y - oy) * k; t.h *= k; t.w *= k; } for (const b of O.I) { b.x = (b.x - ox) * k; b.y = (b.y - oy) * k; } for (const v of O.ov) { v.x = (v.x - ox) * k; v.y = (v.y - oy) * k; v.rx *= k; v.ry *= k; } for (const d of O.D) { d.a = [(d.a[0] - ox) * k, (d.a[1] - oy) * k]; d.b = [(d.b[0] - ox) * k, (d.b[1] - oy) * k]; } if (O.tin) { const t = O.tin; t.x += ox * t.k; t.y += oy * t.k; t.k /= k; } O.k = k; O.ox = ox; O.oy = oy; }
 
 // arcos que el PDF trae como rayitas seguidas: se vuelven a armar. eps: cuánto se pueden separar las puntas; rmin: el radio más chico que interesa
 export function rehacerArcos(O, eps, rmin) { const L = O.L, fuera = new Uint8Array(L.length), n = L.length; let i = 0;

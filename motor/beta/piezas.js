@@ -15,6 +15,7 @@ import * as TE from './techos.js?v=4';
 import { MATERIALES, muestra as muestraObra } from './obra.js?v=2';
 import * as M3 from './muebles3d.js?v=2';
 import { suelo3d, ribete } from './suelos.js?v=1';
+import { DATOS as DMUE } from './muebles-datos.js?v=1';
 
 // ---------- muebles: Furniture Kit de Kenney (CC0) en muebles.json, el mismo de la oficina de Olumi ----------
 // { v, pal: [[r,g,b]…], m: { clave: { n, b: [ancho, alto, fondo], p: Int16 mm base64, q: Int8 normales base64, k: Uint8 índice de color base64 } } }
@@ -2657,6 +2658,11 @@ export function rampasDe(p, AN, L) { const R = (p.rampaEn || []).slice(); if (p.
     if (p.rampa === 'izq' || p.rampa === 'ambas') { const u = Math.min(...us) - 5; R.push([u, Math.max(3, Math.min(lg, u - 2.4)), -1]); } }
   return R; }
 export function altoDe(p) { const q = { ...(TIPOS[p.t] || {}).def, ...p }; return { galpon: q.alto, bovedas: q.alto + (q.flecha || 2), modulo: (q.pisos || 1) * 3.1, edificio: (q.pisos || 1) * (q.altoPiso || 3.6) + 0.8, columna: q.alto, fila: (q.alto || 1) * 2.59, alero: q.alto, maquina: 6, tanque: q.alto, cartel: (q.altura || 0) + (q.alto || 0), recinto: 0.2, pared: q.alto - 1.4, rack: (q.clase === 'pared' ? (q.base ?? 1.5) : 0) + (+q.u > 0 ? q.u * U_RACK + 0.17 : (q.alto || 2)), gabinete: (q.base ?? 1) + (q.alto || 0.8), plano: 0.1, acceso: (ACC[q.clase] || ACC.puerta).h + 0.5, porton: q.alto + 0.3, pilar: q.alto + 0.1, caseta: q.alto + 0.2, grua: (q.alto || 40) + (q.tipo === 'movil' ? 12 : q.tipo === 'rtg' ? 3 : 20), volumen: q.alto, buque: 12, muelle: 0.8 }[p.t] ?? (q.y != null ? q.y + 0.4 : 2); }
+// de qué cuelga una pieza: 'pared', 'techo' o nada. Lo usa la maqueta para no dejar nada en el aire cuando esa pared o ese techo no se ven. En los muebles sale de `ap` (muebles-datos.js); en los equipos, de su montaje
+const CUELGA = { dpared: 'pared', aplique: 'pared', incendio: 'pared', toma: 'pared', panelacc: 'pared', plafon: 'techo', luminaria: 'techo' };
+export function colgadoDe(p) { if (p.t === 'mueble') { const q = M3.resolver(p), a = q && (DMUE[q.modelo] || {}).ap; return a === 'pared' || a === 'techo' ? a : /^(televisionModern|bathroomMirror)$/.test(p.modelo) && +p.y > 0.6 ? 'pared' : ''; } if (CUELGA[p.t]) return CUELGA[p.t]; const m = p.montaje ?? ((TIPOS[p.t] || {}).def || {}).montaje; return m === 'pared' || m === 'techo' ? m : ''; }
+// a qué altura del piso tiene el medio lo que cuelga de una pared
+export function medioDe(p) { const y = +(p.y ?? ((TIPOS[p.t] || {}).def || {}).y ?? 0) || 0; if (p.t !== 'mueble') return y; const q = M3.resolver(p), b = q && (DMUE[q.modelo] || {}).b; return y + (+p.alto || (b ? b[1] : 0)) / 2; }
 // claraboyas en el techo plano de un recinto (la prueba de la hora, punto 2): n claraboyas de 1,2 × 1,2 m repartidas en filas a lo largo del lado
 // más largo, a 1 m o más de las paredes; las que caerían afuera (recintos en L) no se ponen. Devuelve el contorno de cada una (para abrir el techo) y su centro.
 function claraboyas(P, n) { n = Math.max(0, Math.min(24, Math.round(n || 0))); if (!n || !P || P.length < 3) return [];
