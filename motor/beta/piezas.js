@@ -3,6 +3,7 @@
 // Sumar un tipo nuevo = sumar una entrada a TIPOS. Nada de la escena queda fijo en el código.
 import { THREE } from './nucleo.js?v=49';
 import { mergeGeometries } from 'three/addons/BufferGeometryUtils.js';
+import * as PO from './postes.js?v=1';
 import * as NV from './naves.js?v=3';
 import { chapa, frente, matTex } from './texturas.js?v=22';
 import { matsCuerpo, marco as marcoCont, tanque as tanqueGeo, navieraDe, navieraAlAzar, H_CONT } from './contenedor.js?v=26';
@@ -961,14 +962,6 @@ function ciudadDatos(src) { if (!/^ciudades\/[a-z0-9-]+\.json$/.test(src)) retur
 // Todo va en decímetros enteros: manz (manzanas) y verde son listas de polígonos [x0, z0, x1, z1, …]; edif: edificios [alto, color, techo, x0, z0, …] (color y techo son índices de pal);
 // vias y ejes (de calle) son líneas; muros: muros y cercos [alto, x0, z0, …]; arb: árboles [x, z, x, z, …].
 const TEX_VENT = {};
-// torre de iluminación de patio: mástil cónico de chapa, corona redonda con los reflectores mirando hacia afuera y abajo, escalerita y pararrayos
-function torreLuz(p) { const g = new THREE.Group(), os = oscuro(), H = Math.max(8, +p.alto || 32), n = Math.max(4, Math.min(24, p.focos | 0 || 12)), gris = mat('#b3bac0', { metalness: 0.55, roughness: 0.4 });
-  const k = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.75, H, 12), gris); k.position.y = H / 2; g.add(sombra(k)); caja(g, -1.0, 0, -1.0, 1.0, 0.5, 1.0, mat('#b9bbb6', { roughness: 0.95 }));
-  const r = 1.7, an = new THREE.Mesh(new THREE.TorusGeometry(r, 0.09, 6, 24), gris); an.rotation.x = Math.PI / 2; an.position.y = H - 0.6; g.add(an); const an2 = an.clone(); an2.position.y = H + 0.4; g.add(an2);
-  const lm = new THREE.MeshStandardMaterial({ color: '#f4f5f6', emissive: '#fff1cc', emissiveIntensity: os ? 1.6 : 0.2, roughness: 0.4 }), cajas = [];
-  for (let i = 0; i < n; i++) { const a = 2 * Math.PI * i / n; cajas.push([Math.cos(a) * (r + 0.2), H - 0.1 + (i % 2) * 0.55, Math.sin(a) * (r + 0.2), -a, 0.5, 0.42, 0.62]); }
-  lote(g, CAJA, lm, cajas, false); caja(g, -0.06, H, -0.06, 0.06, H + 3.2, 0.06, gris);
-  if (os) { brillo(g, 0, H, 0, 3.2, '#ffe2b0', 0.7); pozo(g, 0, 0, H * 1.6, '#ffcf8a', 0.32); } return g; }
 // detalle de piso de patio (se pone encima del hormigón, transparente): losas de 6 m con sus juntas, manchas de aceite, huellas de cubiertas, parches y bocas de desagüe.
 // Un dibujo cubre 24 m; otro, de manchas grandes y suaves, cubre 160 m para que no se note la repetición.
 const TEX_PATIO = {};
@@ -1603,16 +1596,12 @@ export const TIPOS = {
   columna: { n: 'Columna de luz', g: 'Construcción', forma: 'punto', capa: 'base', def: { alto: 25, focos: 3 },
     variantes: [{ n: 'Columna de luz', o: { tipo: 'columna', alto: 25, focos: 3 } }, { n: 'Torre de iluminación (corona de reflectores)', o: { tipo: 'torre', alto: 32, focos: 12 } }],
     campos: [F.nombre, { k: 'tipo', n: 'Tipo', t: 'sel', ops: [['columna', 'Columna con brazo'], ['torre', 'Torre alta con corona de reflectores']] }, F.alto('Alto (m)', 4, 45, 0.5), { k: 'focos', n: 'Focos', t: 'num', min: 1, max: 24, paso: 1 }, F.r],
-    armar(p) { if (p.tipo === 'torre') return torreLuz(p); const g = new THREE.Group(), H = p.alto, gris = mat('#a4acb3', { metalness: 0.5, roughness: 0.45 }); const k = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.32, H, 10), gris); k.position.y = H / 2; g.add(sombra(k));
-      const n = p.focos | 0, w = Math.max(1.2, n * 0.75); caja(g, -w / 2, H, -0.12, w / 2, H + 0.25, 0.12, gris); const lm = new THREE.MeshStandardMaterial({ color: '#ffffff', emissive: '#fff1cc', emissiveIntensity: oscuro() ? 1.6 : 0.25 });
-      for (let i = 0; i < n; i++) { const x = -w / 2 + (i + 0.5) * w / n; caja(g, x - 0.28, H - 0.3, 0.05, x + 0.28, H, 0.6, lm, false); if (oscuro()) brillo(g, x, H - 0.4, 0.4, 4.5, '#ffe2b0', 0.55); }
-      if (oscuro()) pozo(g, 0, 6, H * 1.05, '#ffcf8a', 0.3); return g; } },
+    armar(p, ctx) { const to = p.tipo === 'torre', H = to ? PO.altoTorre(p) : p.alto, n = p.focos | 0, g = AF.armar(new THREE.Group(), [[to ? PO.torre(p) : PO.columna(p), {}]], [0.5, H, 0.5], ctx);
+      if (oscuro() && (to || n)) { if (to) brillo(g, 0, H, 0, 6, '#ffe2b0', 0.6); else brillo(g, 0, H - 0.15, n === 1 && H <= 14 ? 1.4 : 0.4, Math.min(9, 3.2 + n), '#ffe2b0', 0.6); pozo(g, 0, to ? 0 : 6, H * (to ? 1.6 : 1.05), '#ffcf8a', to ? 0.32 : 0.3); } return g; } },
   // farol de calle o de estacionamiento: poste fino con el cabezal largo; de noche, luz cálida en el piso hacia donde mira (−z)
   farol: { n: 'Farol', g: 'Construcción', forma: 'punto', capa: 'base', def: { alto: 3.6 },
     campos: [F.nombre, F.alto('Alto (m)', 2, 12, 0.1), F.r],
-    armar(p) { const g = new THREE.Group(), os = oscuro(), H = p.alto, ac = mat('#2a2c31', { metalness: 0.6, roughness: 0.4 }); const k = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.06, H, 10), ac); k.position.y = H / 2; g.add(sombra(k));
-      caja(g, -0.45, H - 0.05, -0.08, 0.45, H + 0.03, 0.08, ac); caja(g, -0.42, H - 0.07, -0.06, 0.42, H - 0.05, 0.06, os ? neon('#ffe2b0') : mat('#f1f2f3', { roughness: 0.3 }), false);
-      if (os) { brillo(g, 0, H - 0.15, 0, 1.6, '#ffe2b0', 0.8); pozo(g, 0, -1.6, 3.4, '#ffcf8a', 0.42); } return g; } },
+    armar(p, ctx) { const H = p.alto, g = AF.armar(new THREE.Group(), [[PO.farol(p), {}]], [0.12, H, 0.12], ctx); if (oscuro()) { brillo(g, 0, H - 0.15, 0, 1.6, '#ffe2b0', 0.8); pozo(g, 0, -1.6, 3.4, '#ffcf8a', 0.42); } return g; } },
   // luminaria colgante lineal (oficinas): cuelga de dos tensores; de noche, la tira de LED se enciende
   luminaria: { n: 'Luminaria colgante', g: 'Luces', forma: 'punto', capa: 'base', def: { largo: 1.6, y: 2.42 },
     campos: [F.nombre, { k: 'largo', n: 'Largo (m)', t: 'num', min: 0.4, max: 6, paso: 0.1 }, { k: 'y', n: 'Altura (m)', t: 'num', min: 1.8, max: 6, paso: 0.05 }, F.r],
@@ -1622,8 +1611,7 @@ export const TIPOS = {
       if (os) pozo(g, 0, 0, Math.max(1.6, L * 1.1), '#ffd9a8', 0.16); return g; } },
   postes: { n: 'Línea de postes (UTE)', g: 'Construcción', forma: 'linea', capa: 'base', def: { paso: 38, alto: 10 },
     campos: [F.nombre, { k: 'paso', n: 'Cada (m)', t: 'num', min: 10, max: 120, paso: 1 }, F.alto('Alto (m)', 5, 20, 0.5)],
-    armar(p) { const g = new THREE.Group(), m = mat('#8a7258'), P = aLoLargo(p.pts, p.paso); lote(g, CIL, m, P.map(([x, z]) => [x, p.alto / 2, z, 0, 0.3, p.alto, 0.3])); lote(g, CAJA, m, P.map(([x, z, d]) => [x, p.alto - 0.6, z, d + Math.PI / 2, 2, 0.14, 0.14]));
-      const cable = new THREE.Mesh(cintaVertical(p.pts, 0.03, p.alto - 0.55), mat('#22262a')); g.add(cable); return g; } },
+    armar(p, ctx) { const P = aLoLargo(p.pts, p.paso), k = PO.poste(p), g = AF.armar(new THREE.Group(), P.map(([x, z, d]) => [k, {}, new THREE.Matrix4().makeRotationY(d).setPosition(x, 0, z)]), [0.3, p.alto, 0.3], ctx), c = PO.cables(P, p.alto); if (c) g.add(c); return g; } },
   cartel: { n: 'Cartel', g: 'Construcción', forma: 'punto', capa: 'base', def: { ancho: 4.8, alto: 2, texto: 'Bienvenidos', fondo: '#ffffff', tinta: '#0F7A55', altura: 2.2 },
     campos: [{ k: 'texto', n: 'Texto', t: 'txt' }, F.ancho('Ancho (m)', 0.5, 30), F.alto('Alto (m)', 0.3, 12), { k: 'altura', n: 'Altura del piso (m)', t: 'num', min: 0, max: 20, paso: 0.1 }, { k: 'fondo', n: 'Fondo', t: 'color' }, { k: 'tinta', n: 'Letra', t: 'color' }, F.r],
     armar(p) { const g = new THREE.Group(), w = p.ancho / 2, gris = mat('#8c949b', { metalness: 0.5 }); for (const x of [-w * 0.7, w * 0.7]) caja(g, x - 0.08, 0, -0.08, x + 0.08, p.altura, 0.08, gris);
