@@ -35,6 +35,7 @@ const SEED = `(async()=>{const N=Date.now(),h=today(),L=(d,c,p)=>({desc:d,cant:c
     await ctx.route('**/*', r => { const u = r.request().url();
       if (/vendor\/supabase\.js/.test(u)) return r.fulfill({ body: FAKE, contentType: 'application/javascript' });
       if (new RegExp(`/olumi/${canal}/(index\\.html)?(\\?.*)?$`).test(u)) return r.fulfill({ body: fs.readFileSync(path.join(RAIZ, `olumi/${canal}/index.html`), 'utf8').replace(/\nboot\(\);\n\}\)\(\);/, '\nwindow.__T=s=>eval(s);boot();\n})();'), contentType: 'text/html; charset=utf-8' });
+      { const m = u.match(/\/olumi\/app\/(app-\w+\.js)/); if (m) return r.fulfill({ body: fs.readFileSync(path.join(RAIZ, 'olumi/app', m[1]), 'utf8').replace(/boot\(\);?\s*\}\)\(\);?\s*$/, 'window.__T=s=>eval(s);boot()})();'), contentType: 'text/javascript' }); }   // la página partida (PARTIR en el pase)
       if (!u.startsWith(`http://127.0.0.1:${PUERTO}/`) && !/^data:|^blob:/.test(u)) return r.abort(); return r.continue(); });
     // cada llamada a una función del servidor queda anotada; contestan «bien» (así, si la app llamara, el aviso «saldría»)
     await ctx.addInitScript(() => { window.__fns = JSON.parse(sessionStorage.getItem('fns') || '[]');
