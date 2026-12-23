@@ -506,6 +506,7 @@ export async function abrirMaqueta(o) {
     if (el.dataset.k === 'esclusa') { for (const x of E.piezas) if (x.t === 'acceso' && x !== SEL && (x.esclusa === SEL.id || (v && x.id === v) || (v && x.esclusa === v))) { if (x.id === v) x.esclusa = SEL.id; else delete x.esclusa; rehacer(x); } }
     if (el.dataset.k === 'ctrlN' && v != null) v = Math.max(1, Math.min(8, Math.round(v)));
     if (el.dataset.k === 'nivel') v = +v || 0;
+    if (SEL.pilas && /^(color|colores|mezcla|alto|ancho|largo|pies|carga|orient|ocupacion|bloque|semilla)$/.test(el.dataset.k)) delete SEL.pilas;   // lo que se elige en la ficha manda sobre las pilas medidas
     if (el.dataset.k === 'u' && SEL.t === 'rack') { if (v == null) return; v = Math.max(4, Math.min(48, Math.round(v))); if (host && host.ponerCapRack) { const r = host.ponerCapRack(SEL.id, v); if (r !== true) { if (r) toast(r); return; } } delete SEL.alto; }
     if (el.dataset.z) { const m = { ...SEL.mat }; if (v) m[el.dataset.z] = v; else delete m[el.dataset.z]; v = Object.keys(m).length ? m : null; }   // el acabado de una zona del mueble
     if (v === null || v === '') delete SEL[el.dataset.k]; else SEL[el.dataset.k] = v;
