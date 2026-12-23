@@ -42,7 +42,7 @@ def chapas(m, A):
     c, g = A.c, A.g; L, F, T, S = c.lat, c.fre, c.tra, c; K = dict(da=True); (xa, xt), Rr = A.ejes, A.arco; tp = c.tope
     capo = lambda x: tp(x) + suave(x, *tabla(A.capo)); s1 = c.deX([(A.capo_f, tp(A.capo_f) - .01)])[0, 0]   # v de la junta del capó
     zs, xd, xb = A.zocalo, A.puerta, A.parante; zr = A.R; A.junta_f, A.junta_t, A.cola_p, A.linea_p, A.porton_d = (den(P) for P in (A.junta_f, A.junta_t, A.cola_p, A.linea_p, A.porton_l))
-    filo = lambda xs: [(x, A.filo - c.sube * (x - c.xm)) for x in xs]; gx = lambda a, b, n=9: [*c.hombro(np.linspace(a, b, n), KS(m)), filo(np.linspace(a, b, n))]; ga = lambda x, a, b: [arco(x, zr, Rr + d, a, b, 13) for d in ((.03, .062, .10) if m.fino else (.06,))]; gs = lambda a, b, n: [np.stack([np.linspace(a, b, n), q[:, 1]], 1) for q in c.hombro([c(V(s), V(.6))[0, 0] for s in np.linspace(a, b, n)], KS(m))]
+    filo = lambda xs: [(x, A.filo - c.sube * (x - c.xm)) for x in xs]; tup = getattr(A, 'borde', 0); lx_ = lambda a, b, n: np.unique(np.r_[np.linspace(a, b, n), a + tup * np.sign(b - a), b - tup * np.sign(b - a)]) if tup else np.linspace(a, b, n); gx = lambda a, b, n=9: [*c.hombro(lx_(a, b, n), KS(m)), filo(lx_(a, b, n))]; ga = lambda x, a, b: [arco(x, zr, Rr + d, a, b, 13) for d in ((.03, .062, .10) if m.fino else (.06,))]; gs = lambda a, b, n: [np.stack([np.linspace(a, b, n), q[:, 1]], 1) for q in c.hombro([c(V(s), V(.6))[0, 0] for s in np.linspace(a, b, n)], KS(m))]
     # el frente: una sola pieza que da la vuelta hasta los pasarruedas, con las bocas y el lugar de las ópticas
     a1 = A.corte; xj = xa + Rr * cos(math.radians(a1)); zj = zr + Rr * sen(math.radians(a1)); fa = A.faro(c); arr = [(s, tp(c(V(s), V(.6))[0, 0]) + .026) for s in np.linspace(-s1, s1, 15)]; lado = c.deX([(xj, zj), *arco(xa, zr, Rr, a1 - 8, -6, 5), (xa + Rr + .012, A.labio)])
     piso = [(float(s), A.labio) for s in np.linspace(lado[-1, 0], -lado[-1, 0], 9)[1:-1]]; sube = [tuple(p) for p in c.deX(A.junta_f)]
@@ -53,8 +53,9 @@ def chapas(m, A):
         # guardabarros de adelante: de la junta del frente a la puerta, por arriba hasta el capó
         xs = np.linspace(A.capo_f, A.capo_a, 7); P = [*A.junta_f, *[(x, capo(x)) for x in xs], *[(x + .004, v) for x, v in A.linea_p[::-1]], (xd + .0, zs), (xa + Rr * cos(math.radians(188)), zs), *arco(xa, zr, Rr, 184, a1, 13)]; m.piel(L, P, PIN, guias=[*gx(xa + Rr + .05, xd), *ga(xa, 176, a1 + 4)], **K, **CH)
         # puertas
-        m.piel(L, [(xd, zs), *A.linea_p, *[(x, tp(x) + .012) for x in np.linspace(A.linea_p[-1][0], xb[1], 5)[1:]], (xb[1], .9), (xb[0], zs)], PIN, guias=gx(A.linea_p[-1][0] + .05, xb[1], 8), **K, **CH)
-        if A.cola_p: m.piel(L, [(xb[0] - .001, zs), (xb[1] - .001, .9), *[(x, tp(x) + .012) for x in np.linspace(xb[1] - .001, A.cola_p[-1][0], 5)], *A.cola_p[::-1]], PIN, guias=gx(xb[1], A.cola_p[-1][0], 8), **K, **CH)
+        pb = den([(xb[0], zs), (xb[1], .9), (xb[1], tp(xb[1]) - .01)], .05) if tup else [(xb[0], zs), (xb[1], .9)]   # borde tupido: la junta sigue la curva de la chapa en vez de cortarla derecho
+        m.piel(L, [(xd, zs), *A.linea_p, *[(x, tp(x) + .012) for x in np.linspace(A.linea_p[-1][0], xb[1], 5)[1:]], *pb[::-1]], PIN, guias=gx(A.linea_p[-1][0] + .05, xb[1], 8), **K, **CH)
+        if A.cola_p: m.piel(L, [*[(x - .001, z) for x, z in pb], *[(x, tp(x) + .012) for x in np.linspace(xb[1] - .001, A.cola_p[-1][0], 5)], *A.cola_p[::-1]], PIN, guias=gx(xb[1], A.cola_p[-1][0], 8), **K, **CH)
         # costado de atrás, da la vuelta hasta la óptica y el portón
         getattr(A, 'cola', cola)(m, A, filo)
         if m.medio:   # detrás de cada junta, un fondo oscuro
@@ -62,8 +63,8 @@ def chapas(m, A):
         # zócalo y pasarruedas
         m.piel(L, rec(xt + Rr - .02, A.bajo, xa - Rr + .02, zs - .004, .012, 1), 'negro', **K)
         for x in (xa, xt): pasarruedas(m, x, A.R, Rr - .006, A.media - .36, A.media - .03)
-        rueda(m, xa, A.via, A.R, A.an, A.rl, rayos=A.rayos); rueda(m, xt, A.via, A.R, A.an, A.rl, rayos=A.rayos, vuelta=.75)
-        manijas(m, A); espejo(m, A); cabina(m, A)
+        ru = getattr(A, 'rueda', rueda); ru(m, xa, A.via, A.R, A.an, A.rl, rayos=A.rayos); ru(m, xt, A.via, A.R, A.an, A.rl, rayos=A.rayos, vuelta=.75)
+        manijas(m, A); espejo(m, A); getattr(A, 'cabina', cabina)(m, A)
     capot(m, A, capo); arriba(m, A); atras(m, A); adentro_(m, A)
     m.caja(xt + Rr, -A.media + .12, A.bajo - .01, xa - Rr, A.media - .12, A.bajo + .02, 'negro', r=0); m.caja(xa - Rr, -A.media + .33, A.bajo, xa + Rr + .1, A.media - .33, A.bajo + .1, 'hueco', r=0); m.caja(xt - Rr - .1, -A.media + .33, A.bajo + .02, xt + Rr, A.media - .33, A.bajo + .12, 'hueco', r=0)
 
@@ -123,24 +124,25 @@ def arriba(m, A):   # parabrisas, luneta, techo
     N = (13, 7, 3)[m.q]; kf, kt = np.linspace(-A.py, A.py, N), np.linspace(-A.pyr, A.pyr, N); bo = lambda K_, ks: np.array([tp(K_(V(k), V(z1))[0, 0]) for k in ks]) + .014; F_, T_ = Fr(kf, bo(Fr, kf)), Tr(kt, bo(Tr, kt)); f1, t1 = Fr(V(A.py), V(tp(Fr(V(A.py), V(z1))[0, 0]) - .012))[0, 0] - .01, Tr(V(A.pyr), V(tp(Tr(V(A.pyr), V(z1))[0, 0]) - .012))[0, 0] + .01; xs = np.linspace(f1, t1, 15)
     lado = [(x, g.lat(V(x), V(tp(x) + ceja(A, x, xs) + .012))[0, 1]) for x in xs[1:-1]]; m.piel(g.sobre, [*[tuple(p) for p in F_[:, :2]], *lado, *[tuple(p) for p in T_[::-1, :2]], *[(x, -y) for x, y in lado[::-1]]], A.color_t, tol=(.003, .01, .04)[m.q], malla=.16, **SV)
     for K_, ks, da, z in ((Fr, kf, False, A.color_t), (Tr, kt, True, PIN)):
-        H = np.array([q[:, 1] for q in g.hombro([K_(V(k), V(z1))[0, 0] for k in ks], KS(m))]); R = np.vstack([[z1 - .004 if K_ is Fr or not A.luneta else A.luneta[1] - .002] * len(ks), H, H[-1:] + .015]); m.tira(K_, [[(k, v) for k, v in zip(ks, r)] for r in R], z, da=da)
+        H = np.array([q[:, 1] for q in g.hombro([K_(V(k), V(z1))[0, 0] for k in ks], KS(m))]); R = np.vstack([[z1 - .004 if K_ is Fr else A.luneta[1] - .002 if A.luneta else getattr(A, 'techo_t', z1) - .002] * len(ks), H, H[-1:] + .015]); m.tira(K_, [[(k, v) for k, v in zip(ks, r)] for r in R], z, da=da)
     if m.medio:
         for K_, k, lo, da in ((Fr, A.py, A.torpedo, False), (Tr, A.pyr, A.base, True)):
             for sg in (-1, 1): e = tp(K_(V(k), V(z1))[0, 0]) - .02; m.tira(K_, [[(sg * (k - .05), v), (sg * (k + .045), v)] for v in np.linspace(lo, e, 6)], 'junta', des=-.014, da=da)
         with m.espejo(1): X = np.linspace(xs[1], xs[-2], 15); m.franja(g.lat, [(x, tp(x) + ceja(A, x, xs) + .006) for x in X], .022, 'junta', des=-.004, da=True)
-        p = g.sobre(V(A.antena), V(0.))[0]   # antena de aleta
-        with m.en(*p): m.costado(redondear([(.075, -.006), (-.075, -.006), (-.092, .050), (-.070, .056)], [0, 0, .008, .02], 3), -.010, .010, A.color_t, r=.006, n=1)
+        p = g.sobre(V(A.antena), V(0.))[0]; za = getattr(A, 'z_antena', A.color_t)   # antena de aleta
+        with m.en(*p): m.costado(redondear([(.075, -.006), (-.075, -.006), (-.092, .050), (-.070, .056)], [0, 0, .008, .02], 3), -.010, .010, za, r=.006, n=1)
 
 def espejo(m, A):   # retrovisor: carcasa del color del auto, base y borde negros, el espejo y el giro
     x, z = A.retro; y = A.c.lat(V(x), V(z - .1))[0, 1]; k = A.k_retro
     with m.en(x, y - .005, z, 0, 0, 0, k):
-        m.caja(-.052, .035, -.062, .058, .215, .068, PIN, r=.038, n=2); m.caja(-.057, .050, -.050, -.040, .202, .056, 'negro', r=.02, n=2); m.tabla(-.0575, .126, .003, .003, .138, .088, 'cromo', r=0)
+        m.caja(-.052, .035, -.062, .058, .215, .068, getattr(A, 'z_retro', PIN), r=.038, n=2); m.caja(-.057, .050, -.050, -.040, .202, .056, 'negro', r=.02, n=2); m.tabla(-.0575, .126, .003, .003, .138, .088, 'cromo', r=0)
         if m.medio: m.caja(-.034, -.05, -.082, .040, .10, -.040, 'negro', r=.014); m.caja(.03, .09, -.006, .0592, .20, .006, 'giro', r=.004)
 def manijas(m, A):
     if not m.medio: return
+    zm = getattr(A, 'z_manija', PIN)
     for x, z in A.manija:
-        y = A.c.lat(V(x), V(z))[0, 1]; m.piel(A.c.lat, elipse(.13, .056, 14, 2.4, x + .01, z), 'hueco', des=.001, da=True, tol=.01, ang=60, **SV); m.caja(x - .105, y + .012, z - .013, x + .105, y + .030, z + .013, PIN, r=.009, n=2)
-        for d in (-.085, .085): m.caja(x + d - .02, y - .01, z - .011, x + d + .02, y + .02, z + .011, PIN, r=.005)
+        y = A.c.lat(V(x), V(z))[0, 1]; m.piel(A.c.lat, elipse(.13, .056, 14, 2.4, x + .01, z), 'hueco', des=.001, da=True, tol=.01, ang=60, **SV); m.caja(x - .105, y + .012, z - .013, x + .105, y + .030, z + .013, zm, r=.009, n=2)
+        for d in (-.085, .085): m.caja(x + d - .02, y - .01, z - .011, x + d + .02, y + .02, z + .011, zm, r=.005)
 
 def adentro_(m, A):   # butacas, tablero, volante, piso y el revés de las puertas y del techo: por los vidrios se ve un auto, no el pasto (a media distancia los vidrios son oscuros)
     if not m.fino: return
@@ -174,7 +176,7 @@ def atras(m, A):   # portón o baúl, paragolpes, patente, luces de abajo
     c, g = A.c, A.g; xt = A.ejes[1]; Rr, zr = A.arco, A.R; f = c.fin; tp = c.tope
     P = [tuple(p) for p in c.deX([*arco(xt, zr, Rr, 180 - A.corte_t, 186, 6), (xt - Rr - .012, A.labio)])]; sube = [tuple(p) for p in c.deX(A.junta_t[::-1])]; me = lambda L: [(2 * f - s, v) for s, v in L]; yj = A.porton_l[-1]; j = c.deY([yj], -1)[0]
     arr = [(s, yj[1]) for s in np.linspace(2 * f - j[0], j[0], 7)]; piso = [(s, A.labio) for s in np.linspace(P[-1][0], 2 * f - P[-1][0], 7)[1:-1]]
-    cont = [*P, *piso, *me(P[::-1]), *me(sube), *arr, *sube[::-1]]; m.piel(c, cont, PIN, [c.deY(h, -1) for h in A.boca_t], canto_h=(.005, .03), zb='negro', **CH)
+    cont = [*P, *piso, *me(P[::-1]), *me(sube), *arr, *sube[::-1]]; m.piel(c, cont, getattr(A, 'z_tras', PIN), [c.deY(h, -1) for h in A.boca_t], canto_h=(.005, .03), zb='negro', **CH)
     for h in A.boca_t: m.piel(c, c.deY(h, -1), 'negro', des=-.018, tol=.02, ang=50, **SV)
     e = c.deX([(xt - Rr - .012, A.labio - .004)])[0, 0]; ss = np.linspace(e, 2 * f - e, (15, 9, 5)[m.q]); m.tira(c, [[(s, v) for s in ss] for v in (A.bajo - .015, (A.bajo + A.labio) / 2, A.labio - .003)], 'negro')
     for y in (-1, 1):

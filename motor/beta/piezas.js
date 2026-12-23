@@ -723,7 +723,7 @@ function matas(g, p, ctx) { const E = entorno(ctx), bb = cajaDe(p.pts), A = Math
   if (ar.length) { const n0 = g.children.length; arbolado(g, ar, ctx); for (let i = n0; i < g.children.length; i++) { g.children[i].userData.noChoca = g.children[i].userData.noPica = true; g.children[i].raycast = () => {}; } } }
 // autos de verdad en los estacionamientos: los modelos del catálogo (los mismos de la pieza «Vehículo»), todos los de un modelo en un solo dibujo
 // los autos de afuera.js: qué modelo es cada uno y su bulto (largo, alto, ancho). MOD_AUTO: con cuáles se llena un estacionamiento (desarmar.js usa la misma lista)
-const AUTO = { hatch: ['hatch', [4.02, 1.5, 1.74]], sedan: ['sedan', [4.56, 1.46, 1.79]], suv: ['suv', [4.66, 1.68, 1.9]], toro: ['pickup', [5.04, 1.75, 1.86]] };
+const AUTO = { hatch: ['hatch', [4.02, 1.5, 1.74]], sedan: ['sedan', [4.56, 1.46, 1.79]], suv: ['suv', [4.66, 1.68, 1.9]], toro: ['pickup', [5.04, 1.75, 1.86]], fiorino: ['reparto', [4.4, 1.8, 1.9]], bipper: ['reparto', [4.07, 1.67, 1.76], 0.925] };   // el utilitario es el mismo furgón, más chico (el último número)
 export const MOD_AUTO = ['suv', 'toro', 'sedan', 'hatch', 'sedan', 'hatch'], COL_AUTO = ['#f1f3f4', '#c9ced3', '#8e969d', '#2b2f33', '#a8322b', '#2f5f9e', '#e9e4d6', '#5c6670', '#f1f3f4', '#b9bec4'];
 
 // cordón alrededor de un terreno (canteros e islas) y de sus huecos
@@ -2043,11 +2043,11 @@ export const TIPOS = {
       const a = new THREE.Mesh(G.tapas, new THREE.MeshStandardMaterial({ vertexColors: true, color: tinte, roughness: 0.82, side: DS })), b = new THREE.Mesh(G.paredes, new THREE.MeshStandardMaterial({ vertexColors: true, color: tinte, roughness: ch ? 0.6 : 0.88, metalness: ch ? 0.25 : 0, side: DS, map: p.fachada === 'ventanas' ? texVentanas('v') : ch ? texVentanas('c') : null }));
       g.add(sombra(a), sombra(b)); a.userData.noChoca = b.userData.noChoca = true;
       g.userData.segs = P.map((q, i) => { const r = P[(i + 1) % P.length]; return [q[0], q[1], r[0], r[1], 0.15, 0, h]; }); return g; } },
-  // los cuatro primeros son modelos nuestros, sin marca (afuera.js); los otros, del catálogo de Olumi
+  // los autos, la camioneta y los furgones son modelos nuestros, sin marca (afuera.js); el otro, del catálogo de Olumi
   vehiculo: { n: 'Vehículo', g: 'Personas y vehículos', forma: 'punto', capa: 'logistica', def: { modelo: 'suv', color: '' },
-    campos: [F.nombre, { k: 'modelo', n: 'Modelo', t: 'sel', ops: [['hatch', 'Auto chico'], ['sedan', 'Sedán'], ['suv', 'SUV'], ['toro', 'Camioneta doble cabina'], ['fiorino', 'Furgón chico (Fiorino)'], ['bipper', 'Utilitario (Bipper)'], ['eq7', 'Chery eQ7']] }, { k: 'color', n: 'Color', t: 'color' }, { k: 'luces', n: 'Luces prendidas (está andando)', t: 'bool' }, F.r],
+    campos: [F.nombre, { k: 'modelo', n: 'Modelo', t: 'sel', ops: [['hatch', 'Auto chico'], ['sedan', 'Sedán'], ['suv', 'SUV'], ['toro', 'Camioneta doble cabina'], ['fiorino', 'Furgón chico'], ['bipper', 'Utilitario'], ['eq7', 'Chery eQ7']] }, { k: 'color', n: 'Color', t: 'color' }, { k: 'luces', n: 'Luces prendidas (está andando)', t: 'bool' }, F.r],
     variantes: [['hatch', 'Auto chico'], ['sedan', 'Sedán'], ['suv', 'SUV'], ['toro', 'Camioneta doble cabina'], ['fiorino', 'Furgón chico'], ['bipper', 'Utilitario']].map(([modelo, n]) => ({ n, o: { modelo } })),
-    armar(p, ctx) { const g = new THREE.Group(), q = AUTO[p.modelo]; if (q) { AF.armar(g, [[q[0], { a: p.color || '#c9ced2', luces: p.luces, azar: alAzar(p) }]], q[1], ctx); if (p.luces) g.add(VEH.hazFaros(q[1][0] / 2, q[1][2])); return g; }
+    armar(p, ctx) { const g = new THREE.Group(), q = AUTO[p.modelo]; if (q) { AF.armar(g, [[q[0], { a: p.color || '#c9ced2', luces: p.luces, azar: alAzar(p) }, q[2] && new THREE.Matrix4().makeScale(q[2], q[2], q[2])]], q[1], ctx); if (p.luces) g.add(VEH.hazFaros(q[1][0] / 2, q[1][2])); return g; }
       const c = mat(p.color || '#c9ced2', { roughness: 0.35, metalness: 0.4 }); caja(g, -2.2, 0.35, -0.9, 2.2, 1.1, 0.9, c); caja(g, -1.2, 1.1, -0.82, 1.0, 1.6, 0.82, mat('#2c3e4f', { roughness: 0.1, metalness: 0.6 }));
       ctx && ctx.glb && ctx.glb('vehiculos', p.modelo, g, p.color); return g; } },
   persona: { n: 'Persona', g: 'Personas y vehículos', forma: 'punto', capa: 'logistica', etiqueta: p => p.cartel ? p.nombre : '', def: { modelo: 'tec-h-epp' },

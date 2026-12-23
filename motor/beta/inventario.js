@@ -64,7 +64,7 @@ export function inventario(M) {
   function lugar(o) { if (o.en) return o.en.split('/'); if (o.ab === 'nicho') return ['obra', 'Paredes']; if (o.ab) return ['abre', /^(Port|Paso)/.test(o.n) ? 'Portones' : /^Puerta/.test(o.n) ? 'Puertas' : 'Ventanas']; if (o.t === 'mueble') return o.g === 'Luces' ? ['luces', 'Adentro'] : ['muebles', o.g]; const d = DONDE[o.t], q = Array.isArray(d) ? (d.find(([r]) => r.test(o.n)) || [])[1] : d; return (q || POR_GRUPO[o.g] || (o.g === 'Muebles' ? 'muebles/' + o.g : 'obra/Detalles')).split('/'); }
   const de = k => CATO.get(k) || ofertas().find(o => o.key === k), familia = k => { const o = k && (typeof k === 'string' ? de(k) : k); return o ? o.f : ''; };
   // el dibujo de una cosa mientras no tiene foto, o en lugar de ella (s: tamaño)
-  const iconoOf = (o, s = 60) => o.mia ? (o.mia.f ? `<img src="${o.mia.f}" alt="" draggable="false">` : svg('maqueta', s)) : o.ic ? svg(o.ic, s) : o.t === 'persona' || o.t === 'vehiculo' && /^(fiorino|bipper)$/.test((o.o || {}).modelo) || (s < 40 && ICONO[o.t]) ? svg(ICONO[o.t], s) : s < 40 && ['puerta', 'ventana', 'paso', 'porton'].includes(o.ab) ? svg(o.ab, s) : '';
+  const iconoOf = (o, s = 60) => o.mia ? (o.mia.f ? `<img src="${o.mia.f}" alt="" draggable="false">` : svg('maqueta', s)) : o.ic ? svg(o.ic, s) : o.t === 'persona' || (s < 40 && ICONO[o.t]) ? svg(ICONO[o.t], s) : s < 40 && ['puerta', 'ventana', 'paso', 'porton'].includes(o.ab) ? svg(o.ab, s) : '';
 
   // ---------- buscar ----------
   function buscar(txt, O) { const Q = llano(txt).split(/[^a-z0-9]+/).filter(Boolean); if (!Q.length) return []; const R = [];
