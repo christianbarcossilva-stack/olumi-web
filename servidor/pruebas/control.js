@@ -67,6 +67,8 @@ async function paginas(pedidas) {
   const br = await pide('playwright').chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }); let i = 0;
   const uno = async ([p, u, w], vez = 1) => { const er = new Set(), c = await br.newContext({ viewport: { width: w, height: w < 500 ? 844 : 900 }, isMobile: w < 500, hasTouch: w < 500, locale: 'es-UY', timezoneId: 'America/Montevideo', serviceWorkers: 'block' });
     await c.route(x => x.origin !== URL0 && /^(https?|wss?):$/.test(x.protocol), r => r.abort());
+    // el 3D arranca y corre entero, pero no pinta: sin placa de video, pintar tarda minutos y acá se buscan errores (cómo se ve lo mira la prueba del motor)
+    await c.addInitScript({ path: path.join(__dirname, 'motor/sin-dibujo.js') });
     await c.addInitScript(u => { document.addEventListener('securitypolicyviolation', e => console.error(`POLITICA ${e.effectiveDirective} ${e.blockedURI}`)); if (u && !sessionStorage.getItem('ctl')) { sessionStorage.setItem('ctl', 1); localStorage.setItem('fake.user', u); localStorage.setItem('olumi.onb', '1'); } }, u);
     const pg = await c.newPage(); pg.on('pageerror', e => er.add('error: ' + e.message.slice(0, 200)));
     pg.on('console', m => { const t = m.text(); if (/^POLITICA /.test(t)) er.add(t.replace(URL0, '')); });
