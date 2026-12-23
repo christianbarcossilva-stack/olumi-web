@@ -9,7 +9,7 @@ import { ruido } from './ruido.js?v=1';
 
 // a: color, b: color de la otra parte, m: cuánto pesan [nube grande, manchas, grano, piedritas], junta: losas [metros, metros], r: aspereza, hierba: briznas de cerca, uso: manchas y rodadas
 const S = {
-  pasto: { a: '#66733f', b: '#7a7c4a', m: [0.04, 0.05, 0.1, 0], r: 0.96, hierba: 1 }, pasto2: { a: '#5f7041', b: '#6f7a48', m: [0.04, 0.05, 0.1, 0], r: 0.96, hierba: 1 }, monte: { a: '#59623d', b: '#756c48', m: [0.08, 0.1, 0.14, 0.05], r: 0.98, hierba: 0.7 },
+  pasto: { a: '#5a7040', b: '#6c7b49', m: [0.04, 0.05, 0.1, 0], r: 0.96, hierba: 1 }, pasto2: { a: '#556d41', b: '#657848', m: [0.04, 0.05, 0.1, 0], r: 0.96, hierba: 1 }, monte: { a: '#59623d', b: '#756c48', m: [0.08, 0.1, 0.14, 0.05], r: 0.98, hierba: 0.7 },
   tierra: { a: '#a99d88', b: '#968b77', m: [0.05, 0.07, 0.07, 0.14], r: 0.97 }, ripio: { a: '#a19c92', b: '#8f897e', m: [0.04, 0.06, 0.1, 0.3], r: 0.97 }, tosca: { a: '#b2a892', b: '#a29884', m: [0.05, 0.06, 0.06, 0.16], r: 0.97 },
   hormigon: { a: '#b1b0aa', b: '#a3a29b', m: [0.035, 0.05, 0.035, 0.02], junta: [5, 5], r: 0.9, uso: 0.5 }, calzada: { a: '#adaca6', b: '#9d9c96', m: [0.04, 0.05, 0.035, 0.02], junta: [4.5, 4.5], r: 0.9, uso: 1 }, asfalto: { a: '#5e6062', b: '#696a6b', m: [0.04, 0.06, 0.05, 0.16], r: 0.94, uso: 0.6 }
 };

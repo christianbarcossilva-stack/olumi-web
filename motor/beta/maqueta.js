@@ -553,15 +553,15 @@ export async function abrirMaqueta(o) {
   // Va un poco arriba del terreno que hay en ese punto (así no la tapa un piso de hormigón ni la playa en altura). Una línea mide siempre un punto y medio de la pantalla, se va
   // cuando las casillas quedan de pocos puntos y hacia los bordes, y sobre los pisos de adentro casi no se nota (luDonde, de sombreado.js, dice dónde hay un ambiente).
   const grilla = (() => { const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6,
-      uniforms: { cen: { value: new THREE.Vector2() }, rad: { value: 60 }, col: { value: new THREE.Color('#0b5fff') }, paso: { value: 0.25 }, muy: { value: 0 }, uLuz: { value: LUZ } },
+      uniforms: { cen: { value: new THREE.Vector2() }, rad: { value: 60 }, col: { value: new THREE.Color('#0b5fff') }, paso: { value: 0.25 }, muy: { value: 0 }, bri: { value: 1 }, uLuz: { value: LUZ } },
       vertexShader: 'varying vec3 vP; void main() { vec4 w = modelMatrix * vec4(position, 1.0); vP = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
-      fragmentShader: `${DONDE} uniform vec2 cen; uniform float rad; uniform vec3 col; uniform float paso, muy; varying vec3 vP;
+      fragmentShader: `${DONDE} uniform vec2 cen; uniform float rad; uniform vec3 col; uniform float paso, muy, bri; varying vec3 vP;
         float linea(float paso) { vec2 q = vP.xz / paso, w = max(fwidth(q), vec2(1e-4)), g = abs(fract(q - 0.5) - 0.5) / w; return (1.0 - smoothstep(0.35, 1.25, min(g.x, g.y))) * (1.0 - smoothstep(0.09, 0.28, max(w.x, w.y))); }
         void main() { float f = (1.0 - smoothstep(0.4, 1.0, length(vP.xz - cen) / rad)) * (luDonde(vP, vec3(0.0, 1.0, 0.0)).x > 0.5 ? 0.4 : 1.0);
-          float a = max(max(linea(25.0) * 0.46, linea(5.0) * 0.32), max(linea(1.0) * 0.17, paso < 0.99 ? linea(paso) * 0.13 * muy : 0.0)) * f; if (a < 0.006) discard; gl_FragColor = vec4(col, a); }` });
+          float a = max(max(linea(25.0) * 0.46, linea(5.0) * 0.32), max(linea(1.0) * 0.17, paso < 0.99 ? linea(paso) * 0.13 * muy : 0.0)) * f; if (a < 0.006) discard; gl_FragColor = vec4(col * uLuz.s.x * bri, a); }` });
     const g = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), m); g.renderOrder = 2; g.frustumCulled = false; g.visible = false; motor.scene.add(g); return g; })();
   motor.cada.push(() => { if (!grilla.visible) return false; const C = motor.C, U = grilla.material.uniforms, rad = RC.R.on ? 30 : Math.max(20, Math.min(320, C.d * 0.9)), y = (motor.pisoY || Math.max(0, motor.cota ? motor.cota(C.tx, C.tz) : 0)) + 0.08;
-    grilla.position.set(C.tx, y, C.tz); grilla.scale.set(rad * 2.2, 1, rad * 2.2); U.cen.value.set(C.tx, C.tz); U.rad.value = rad; U.paso.value = motor.paso || 0.25; U.muy.value = CON && CON.T.h || ED.colocar || ED.drag ? Math.max(0, Math.min(1, 1.6 - C.d / (60 * motor.paso + 12))) : 0;
+    grilla.position.set(C.tx, y, C.tz); grilla.scale.set(rad * 2.2, 1, rad * 2.2); U.cen.value.set(C.tx, C.tz); U.rad.value = rad; U.paso.value = motor.paso || 0.25; U.bri.value = motor.tema === 'oscuro' ? 0.16 : 1; /* de noche el piso es oscuro: la misma línea se vería diez veces más */ U.muy.value = CON && CON.T.h || ED.colocar || ED.drag ? Math.max(0, Math.min(1, 1.6 - C.d / (60 * motor.paso + 12))) : 0;
     const ac = getComputedStyle(document.documentElement).getPropertyValue('--acc').trim(); if (ac && ac !== grilla.userData.ac) { grilla.userData.ac = ac; U.col.value.set(ac); } return false; });
   // lo que se guarda y se deshace nunca lleva lo que todavía se está ubicando (piezas y aberturas marcadas con _p)
   const LIMPIA = (k, v) => k === '_col' || k === '_pinta' ? undefined : k === 'huecos' && Array.isArray(v) ? v.filter(h => !h._p) : v, limpio = () => JSON.stringify(E.piezas.filter(p => !p._p && !p._vivo), LIMPIA);

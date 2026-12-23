@@ -27,6 +27,8 @@ vec4 luDonde( vec3 p, vec3 n ) { vec2 c = ( p.xz + n.xz * 0.06 - uLuz.m.xy ) * u
   for ( int j = 0; j < 4; j ++ ) { float q = P[ j ]; if ( q < 0.5 ) break; vec4 h = texelFetch( uLuz.tabla, ivec2( 0, int( q ) ), 0 ); if ( y > h.x && y < h.y ) { vec4 z = texelFetch( uLuz.mapa, ivec2( h.zw ) + i - g * ${PAG}, 0 ); if ( z.x > 0.5 ) return z; } }
   return vec4( 0.0 ); }
 `;
+// lo dibujado que no es luz (lo que cubre una cámara, una guía, una línea) va con sus colores: con la cámara adentro, que abre más, tampoco se quema. Lo que lleva imagen (pantallas) queda como está
+for (const n of ['basic', 'dashed']) { const S = THREE.ShaderLib[n]; S.uniforms.uLuz = { value: LUZ }; if (!S.fragmentShader.includes('#include <opaque_fragment>')) console.warn('[motor] la librería cambió: revisar los colores planos'); S.fragmentShader = S.fragmentShader.replace('void main() {', DONDE + 'void main() {').replace('#include <opaque_fragment>', '#include <opaque_fragment>\n#ifndef USE_MAP\ngl_FragColor.rgb *= uLuz.s.x;\n#endif'); }
 C.lights_pars_begin += DONDE + `
 vec3 luA, luX, luY, luZ;   // la luz en un punto del aire: pareja y hacia cada lado
 vec3 luFuera = vec3( 1.0 );   // lo de afuera visto desde adentro, y al revés
@@ -61,7 +63,7 @@ C.lights_fragment_maps += `
 #if ! defined( OPAQUE ) && defined( STANDARD ) && ! defined( USE_MAP )
   if ( luW.x < 0.5 && material.roughness < 0.16 ) luW = luDonde( luP + luG * 0.16, luG );   // el vidrio de una ventana va en el medio de la pared: refleja el ambiente de su lado
 #endif
-  luFuera = luW.x > 0.5 ? uLuz.s.yzw : vec3( uLuz.s.x );
+  luFuera = luW.x < 0.5 ? vec3( uLuz.s.x ) : uLuz.s.y > 1.001 ? mix( vec3( 1.0 ), uLuz.s.yzw, texelFetch( uLuz.tabla, ivec2( 7, int( luW.x ) ), 0 ).x ) : vec3( 1.0 );
   if ( luW.x > 0.5 ) { int luF = int( luW.x ); luLeer( luF, luP, luG ); luQ = texelFetch( uLuz.tabla, ivec2( 2, luF ), 0 ).w; vec3 luE = luRecibe( luN ); vec4 luM = luMapa( luW, luP, luG );
     if ( luM.a > 0.0 ) luE = mix( luE, luM.rgb * clamp( luE / max( luRecibe( luG ), vec3( 1e-4 ) ), vec3( 0.4 ), vec3( 1.8 ) ), luM.a ), luCont = 1.0 - ( luG.y > 0.9 ? 0.15 : 0.5 ) * luM.a * luQ;   // en el piso queda casi entera: es lo que apoya cada pata
     if ( luG.y < - 0.9 ) luE = mix( vec3( dot( luE, vec3( 0.2126, 0.7152, 0.0722 ) ) ), luE, 0.5 ) * 1.35;   // el cielorraso recibe solo rebote: se levanta un poco y no se tiñe del todo con el piso, como en una foto de arquitectura
@@ -124,9 +126,9 @@ gl_FragColor.rgb *= luFuera;
 #if defined( OPAQUE ) && defined( RE_IndirectDiffuse )
 { vec3 iI = reflectedLight.indirectDiffuse + reflectedLight.indirectSpecular * 0.6; const vec3 L = vec3( 0.2126, 0.7152, 0.0722 ); gl_FragColor.a = mix( 1.0, clamp( dot( iI, L ) / max( dot( outgoingLight, L ), 1e-4 ), 0.0, 1.0 ) * luCont, uLuz.m.w ); }
 #endif
-// un vidrio deja ver lo de atrás pero su reflejo no se lava con la transparencia, y de costado refleja mucho más que de frente
+// un vidrio deja ver lo de atrás pero su reflejo no se lava con la transparencia, y de costado refleja mucho más que de frente. De color propio, apenas: iluminado de adentro quedaba lechoso
 #if ! defined( OPAQUE ) && defined( STANDARD ) && ! defined( USE_MAP )
-if ( material.roughness < 0.16 ) { float cv = 1.0 - clamp( abs( dot( normal, normalize( vViewPosition ) ) ), 0.0, 1.0 ), a2 = clamp( diffuseColor.a + ( 1.0 - diffuseColor.a ) * ( 0.04 + 0.96 * pow5( cv ) ), 0.02, 1.0 ); gl_FragColor = vec4( ( ( outgoingLight - totalSpecular ) * diffuseColor.a + totalSpecular ) / a2 * luFuera, a2 ); }
+if ( material.roughness < 0.16 ) { float cv = 1.0 - clamp( abs( dot( normal, normalize( vViewPosition ) ) ), 0.0, 1.0 ), a2 = clamp( diffuseColor.a + ( 1.0 - diffuseColor.a ) * ( 0.04 + 0.96 * pow5( cv ) ), 0.02, 1.0 ); gl_FragColor = vec4( ( ( outgoingLight - totalSpecular ) * diffuseColor.a * 0.25 + totalSpecular ) / a2 * luFuera, a2 ); }
 #endif
 `;
 
