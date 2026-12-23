@@ -3,8 +3,8 @@
 // Una línea es una lista de puntos [x, z] a la altura «y» de la pieza; bajaA y bajaB dicen hasta qué altura baja cada punta (vacío: no baja).
 import { THREE } from './nucleo.js?v=58';
 import { liso, doble, caja, tubo, compactar, oscuro } from './aberturas.js?v=37';
-import * as AF from './afuera.js?v=36';
-import { cajaDe } from './red3d.js?v=15';
+import * as AF from './afuera.js?v=37';
+import { cajaDe } from './red3d.js?v=16';
 
 const PI = Math.PI, V = (x, y, z) => new THREE.Vector3(x, y, z), num = (k, n, min, max, paso, ph, si) => ({ k, n, t: 'num', min, max, paso, ...(ph != null ? { ph: () => ph } : {}), ...(si ? { si } : {}) }), sel = (k, n, ops, si) => ({ k, n, t: 'sel', ops, ...(si ? { si } : {}) }), sin = () => '', tiene = v => v !== '' && v != null && v !== false;
 const LARGO = { bandeja: 3, canos: 3, ductoaire: 1.2, cablecanal: 2 };   // de cuántos metros viene cada barra
