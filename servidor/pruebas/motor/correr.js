@@ -726,13 +726,14 @@ async function parteObra(b, base) { for (const [W, H, tema, tac] of [[1440, 900,
   await p.screenshot({ path: path.join(FOTOS, `obra-${W}.png`) }); ok(n + 'sin errores', !errs.length, errs.slice(0, 2).join(' | ')); await p.close(); } }
 
 // lector: cada plano inventado de servidor/pruebas/planos/archivos se lee y se compara con lo que tiene que dar; después, uno en el navegador, para ver que corre aparte y no traba
-async function parteLector(b, base) { const { medirTodo } = await import(require('url').pathToFileURL(path.join(AQUI, '../planos/medir.mjs')).href), pc = q => q[1] ? q[0] / q[1] : 1;
+async function parteLector(b, base) {   // los avisos salen cada 60 ms: un plano chico se lee tan rápido que da dos o tres
+  const { medirTodo } = await import(require('url').pathToFileURL(path.join(AQUI, '../planos/medir.mjs')).href), pc = q => q[1] ? q[0] / q[1] : 1;
   for (const r of await medirTodo([], () => {})) { const img = /\.png$/.test(r.f), n = 'Lector · ' + r.f; if (r.error) { ok(n, false, r.error); continue; } const bien = Math.abs(r.escala - 1) < (img ? 0.03 : 0.01) && pc(r.pared) >= (img ? 0.8 : 0.95) && pc(r.hueco) >= (img ? 0.8 : 0.9) && pc(r.lado) >= (img ? 0.8 : 0.9) && pc(r.amb) >= (img ? 0.8 : 1) && r.demas * 0.05 < (img ? 4 : 1);
     ok(n, bien, `paredes ${r.pared.join('/')}, huecos ${r.hueco.join('/')}, lado ${r.lado.join('/')}, ambientes ${r.amb.join('/')}, escala ${r.escala.toFixed(3)}`); }
   const errs = [], p = await pagina(b, 800, 600, errs); await p.goto(base + '/_p/datos.js');
   for (const [f, tipo] of [['06-cad-partido.pdf', ''], ['03-bloques-mm.dxf', 'image/vnd.dxf'], ['13-captura.png', 'image/png'], ['18-foto.png', 'image/png']]) { const r = await p.evaluate(async ([f, tipo]) => { const L = await import('/motor/beta/leerplano.js'), d = await (await fetch('/servidor/pruebas/planos/archivos/' + f)).arrayBuffer(); let u = performance.now(), peor = 0, av = 0; const t = setInterval(() => { const n = performance.now(); peor = Math.max(peor, n - u); u = n; }, 10);
       const R = await L.leerPlano(new File([d], f, { type: tipo }), { avance: () => av++ }); clearInterval(t); const g = L.fondoPlano(R, { px: 600 }); return { w: R.paredes.length, a: R.ambientes.length, o: performance.getEntriesByType('resource').some(e => /obrero\.js/.test(e.name)), peor: Math.round(peor), av, fondo: /^data:image/.test(g.img) && g.ancho > 5 }; }, [f, tipo]);
-    ok(`Lector · en el navegador, ${f}: corre aparte y avisa cómo va`, r.w > 6 && r.a > 3 && r.o && r.av > 3 && r.fondo && r.peor < 1200, JSON.stringify(r)); }
+    ok(`Lector · en el navegador, ${f}: corre aparte y avisa cómo va`, r.w > 6 && r.a > 3 && r.o && r.av > 1 && r.fondo && r.peor < 1200, JSON.stringify(r)); }
   ok('Lector · sin errores', !errs.length, errs.slice(0, 2).join(' | ')); await p.close(); }
 
 // plano: la pantalla de repaso usada como una persona, en compu, tablet y celular, sin el motor 3D (rápida)
