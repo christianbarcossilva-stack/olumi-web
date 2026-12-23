@@ -4,7 +4,7 @@
 // Los dibuja afuera.js junto con los quietos: todos los iguales en un solo dibujo, con más o menos detalle según lo lejos que estén.
 // El tractor gira sobre el perno: en las curvas y al maniobrar el camión se quiebra como uno de verdad.
 import { THREE } from './nucleo.js?v=49';
-import { andenesDe } from './piezas.js?v=185';
+import { andenesDe } from './piezas.js?v=186';
 import { PERNO } from './afuera.js?v=16';
 
 const CAJAS = ['#F4F5F6', '#F4F5F6', '#F4F5F6', '#E6EAED', '#c2415b', '#2f6fd6', '#8a5a3c', '#5f7e6c', '#d9a441'], CABINAS = ['#2B333B', '#FFFFFF', '#4B6D83', '#C9D3DA', '#b8584e', '#FFFFFF'];

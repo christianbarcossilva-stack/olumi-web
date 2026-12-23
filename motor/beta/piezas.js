@@ -10,7 +10,7 @@ import { gabineteDoc, rackDoc } from './interior.js?v=19';
 import { ABERTURAS_OBRA, dibujarAbertura, compactar as compactarG, dintel, hondoNicho } from './aberturas.js?v=27';
 import { tiposDetalle } from './detalles.js?v=26';
 import * as VEH from './vehiculos.js?v=21';
-import { plantar } from './vegetacion.js?v=23';
+import { plantar } from './vegetacion.js?v=24';
 import * as TE from './techos.js?v=21';
 import * as PX from './paredes.js?v=4';
 import { tiposEstructura, baranda, ESTILOS_BAR } from './estructura.js?v=20';
@@ -20,7 +20,7 @@ import { MATERIALES, muestra as muestraObra } from './obra.js?v=9';
 import * as M3 from './muebles3d.js?v=25';
 import * as AF from './afuera.js?v=16';
 import * as CE from './cerco.js?v=10';
-import { suelo3d, ribete, chacra } from './suelos.js?v=21';
+import { suelo3d, ribete, chacra } from './suelos.js?v=22';
 import { manchaCampo } from './vision.js?v=25';
 import { LETRAS } from './letras.js?v=22';
 
