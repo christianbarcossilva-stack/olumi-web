@@ -1,10 +1,10 @@
 // Motor común · sacar el plano (22/12): la planta en una hoja a escala exacta (1:50, 1:100, 1:200…), en PDF y en DXF, con carátula, referencia, cotas y listas. El dibujo sale de la maqueta (lamina-dibujo.js): no hay que dibujar nada de nuevo.
 // Se abre desde Capas, con Ctrl+P o desde la vista de arriba. Lo que se ve en la vista previa es la misma hoja que se descarga.
-import { TIPOS, nivelDe, NOM_PLANTA } from './piezas.js?v=201';
-import { dibujo, giroDe, CAPAS_PLANO, fmt } from './lamina-dibujo.js?v=49';
+import { TIPOS, nivelDe, NOM_PLANTA } from './piezas.js?v=202';
+import { dibujo, giroDe, CAPAS_PLANO, fmt } from './lamina-dibujo.js?v=50';
 import { SIMBOLOS } from './lamina-simbolos.js?v=1';
 import { pdf, svgDe, anchoTexto } from './lamina-pdf.js?v=1';
-import { dxf } from './lamina-dxf.js?v=49';
+import { dxf } from './lamina-dxf.js?v=50';
 
 const HOJAS = { A4: [297, 210], A3: [420, 297], A2: [594, 420], A1: [841, 594], A0: [1189, 841] }, ESCALAS = [20, 25, 50, 75, 100, 125, 150, 200, 250, 300, 400, 500, 750, 1000, 1500, 2000, 5000], TINTA = '#1b1f23', GRIS = '#6b7278', LINEA = '#adb5bd';
 const ORDEN = ['AREAS', 'EXTERIOR', 'PROYECCIONES', 'ALCANCE', 'MUEBLES', 'ESCALERAS', 'VIDRIADOS', 'MUROS', 'COLUMNAS', 'PUERTAS', 'VENTANAS', 'PORTONES', 'DUCTOS', 'BANDEJAS', 'CANOS', 'CANALES', 'FIBRA', 'RACKS', 'REDES', 'SENSORES', 'CAMARAS', 'WIFI', 'ACCESO', 'SEGURIDAD', 'COTAS', 'NOMBRES'], puesto = e => (e.t === 't' ? 100 : 0) + ORDEN.indexOf(e.c);
