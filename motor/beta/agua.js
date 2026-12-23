@@ -15,7 +15,7 @@ function lamina() { if (U.agN.value) return; const N = LADO, NT = 4096, SE = Flo
     for (let j = 0, o = 0; j < N; j++) { let i0 = f + ky * j * (NT / N); for (let i = 0; i < N; i++, o++, i0 += kx * (NT / N)) { const p = i0 & (NT - 1), c = SE[(p + NT / 4) & (NT - 1)]; H[o] += am * SE[p]; X[o] += dx * c; Y[o] += dy * c; } } }
   let v = 0, h = 0; for (let i = 0; i < N * N; i++) { v += X[i] * X[i] + Y[i] * Y[i]; h += H[i] * H[i]; } v = Math.sqrt(v / N / N / 2); h = Math.sqrt(h / N / N); const D = new Uint8Array(N * N * 4), b8 = q => Math.max(0, Math.min(255, Math.round(q * 255)));
   for (let i = 0; i < N * N; i++) { const al = H[i] / h, fi = 1 + 0.32 * al, x = Math.max(-1, Math.min(1, X[i] / v * fi / 3.2)), y = Math.max(-1, Math.min(1, Y[i] / v * fi / 3.2)); D[i * 4] = b8(x * 0.5 + 0.5); D[i * 4 + 1] = b8(y * 0.5 + 0.5); D[i * 4 + 2] = b8((x * x + y * y) / 2); D[i * 4 + 3] = b8((al + 0.16 * (al * al - 1)) / 6 + 0.5); }
-  const t = new THREE.DataTexture(D, N, N); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 8; t.needsUpdate = true; U.agN.value = t; U.agR.value = ruido(); }
+  const t = new THREE.DataTexture(D, N, N); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 2; /* con 8 se ve igual (lo que se pierde de costado ya va a la aspereza) y cuesta un quinto más */ t.needsUpdate = true; U.agN.value = t; U.agR.value = ruido(); }
 
 const VERT = '\nvarying vec3 agW; varying float agO; uniform float agBo;', VERT2 = '\nagW = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz; agO = uv.x * agBo;';
 const FRAG = `
