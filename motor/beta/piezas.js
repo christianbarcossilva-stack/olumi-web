@@ -16,7 +16,7 @@ import { MATERIALES, muestra as muestraObra } from './obra.js?v=2';
 import * as M3 from './muebles3d.js?v=2';
 import { suelo3d, ribete } from './suelos.js?v=1';
 import { DATOS as DMUE } from './muebles-datos.js?v=1';
-import { manchaCampo } from './vision.js?v=1';
+import { manchaCampo } from './vision.js?v=2';
 
 // ---------- muebles: Furniture Kit de Kenney (CC0) en muebles.json, el mismo de la oficina de Olumi ----------
 // { v, pal: [[r,g,b]…], m: { clave: { n, b: [ancho, alto, fondo], p: Int16 mm base64, q: Int8 normales base64, k: Uint8 índice de color base64 } } }
