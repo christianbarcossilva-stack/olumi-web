@@ -25,14 +25,16 @@ export function armarSwitch(clase, bocas) { const n = Math.max(4, Math.min(52, M
   if (clase === 'exterior') { const q = [0, 0.045, -0.01, 0.007]; D.forEach((_, i) => { const e = E[i] || [0, 0, 0, 0]; E[i] = [0, e[1] + q[1], e[2] + q[2], e[3] + q[3], e[4] ?? 1]; }); D.unshift('sw-caja'); E.unshift(undefined); }
   return [compuesto(clave, D, E), c]; }
 
-// en qué se apoya: arriba de un mueble, el piso de la pieza es el del mueble y el equipo va posado ahí; en una pared, en su ménsula; en un poste, en su bandeja
-const posado = p => +p.piso > 0 && (p.y ?? 0) - p.piso < 0.6;
+// en qué se apoya: arriba de un mueble, el piso de la pieza es el del mueble y el equipo va posado ahí; en una pared, en su ménsula; en un poste, en su bandeja o abrazado por delante; en el techo, colgado justo debajo
+const posado = p => +p.piso > 0 && (p.y ?? 0) - p.piso < 0.6, enPoste = (p, mont) => mont === 'poste' && (p.y ?? 0) - (+p.piso || 0) > 0.6, CANO = 0.045;
+const corre = (L, y, z) => { for (const q of L) q[2].premultiply(lugar(0, y, z)); return L; };
 function apoyado(L, p, mont, { w, d, abajo, atras, cable = 0 }) {   // abajo: cuánto baja desde su altura; atras: dónde termina por atrás (z)
-  if (posado(p)) { const dy = +p.piso - (p.y ?? 0) + abajo; for (const q of L) q[2].premultiply(lugar(0, dy, 0)); L.aro = Math.max(w, d) * 0.7 + 0.03; }
-  else if (mont === 'pared') { const dz = PARED + Math.max(0.012, cable) - atras; for (const q of L) q[2].premultiply(lugar(0, 0, dz)); L.push(['sop-estante', {}, lugar(0, -abajo, PARED, (w + 0.02) / 0.36, (d + cable + 0.02) / 0.24)]); }
-  else if (mont === 'poste' && (p.y ?? 0) - (+p.piso || 0) > 0.6) { L.push(['sop-bandeja', {}, lugar(0, -abajo, 0, Math.max(0.6, (w + 0.02) / 0.3), Math.max(0.7, (d + 0.02) / 0.2))]); L.tope = -abajo - 0.03; }
+  if (posado(p)) { corre(L, +p.piso - (p.y ?? 0) + abajo, 0); L.aro = Math.max(w, d) * 0.7 + 0.03; }
+  else if (mont === 'pared') { corre(L, 0, PARED + Math.max(0.012, cable) - atras); L.push(['sop-estante', {}, lugar(0, -abajo, PARED, (w + 0.02) / 0.36, (d + cable + 0.02) / 0.24)]); }
+  else if (mont === 'techo') corre(L, -abajo, 0);
+  else if (enPoste(p, mont)) { L.push(['sop-bandeja', {}, lugar(0, -abajo, 0, Math.max(0.6, (w + 0.02) / 0.3), Math.max(0.7, (d + 0.02) / 0.2))]); L.tope = -abajo - 0.004; }
   if (L.tope == null) L.tope = -0.05; return L; }
-export function switchDe(p, mont) { const cl = p.clase || 'escritorio', [k, c] = armarSwitch(cl, p.bocas), L = [[k, {}, lugar()]]; if (cl === 'din' || cl === 'exterior') { L.tope = 0.2; return L; }
+export function switchDe(p, mont) { const cl = p.clase || 'escritorio', [k, c] = armarSwitch(cl, p.bocas), L = [[k, {}, lugar()]]; if (cl === 'din' || cl === 'exterior') { L.tope = 0.2; return mont === 'techo' ? corre(L, cl === 'din' ? -0.095 : -0.242, 0) : enPoste(p, mont) ? corre(L, 0, CANO + 0.02) : L; }
   return apoyado(L, p, mont, { w: c.w, d: c.d, abajo: c.h / 2, atras: c.z - c.d, cable: c.cable }); }
 export const routerDe = (p, mont) => apoyado([['router', {}, lugar()]], p, mont, { w: 0.36, d: 0.22, abajo: 0.024, atras: -0.11 });
 export const nvrDe = (p, mont) => apoyado([['nvr', {}, lugar()]], p, mont, { w: 0.38, d: 0.32, abajo: 0.034, atras: -0.16 });
@@ -40,7 +42,7 @@ export const upsDe = () => Object.assign([['ups', {}, lugar()]], { tope: -0.05 }
 export function proveedorDe(p, mont) { const t = p.tipo || 'ont'; if (t === 'radio' || t === 'sat') return Object.assign([[t === 'sat' ? 'satelital' : 'radio', {}, lugar()]], { tope: -0.05 });
   if (t === 'mesh' || t === 'lte') return apoyado([[t, {}, lugar()]], p, mont, { w: 0.112, d: 0.112, abajo: 0.11, atras: t === 'lte' ? -0.049 : -0.056, cable: 0.05 });
   if (posado(p)) return apoyado([['ont', {}, lugar()], ['ont-pie', {}, lugar()]], p, mont, { w: 0.2, d: 0.08, abajo: 0.11, atras: 0 });
-  return Object.assign([['ont', {}, lugar(0, 0, -0.016)], ['ont-cables', {}, lugar(0, 0, -0.016)]], { tope: 0 }); }
+  const L = [['ont', {}, lugar(0, 0, -0.016)], ['ont-cables', {}, lugar(0, 0, -0.016)]]; if (mont === 'techo') corre(L, -0.27, 0); else if (enPoste(p, mont)) corre(L, 0, CANO + 0.02); L.tope = 0.1; return L; }
 
 // ---------- rack sin documentar ----------
 // La cáscara se estira a la medida de la pieza; adentro van equipos creíbles, a su tamaño y en sus U: siempre los mismos para el mismo alto, así todos los racks iguales comparten el dibujo
