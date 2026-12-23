@@ -46,7 +46,7 @@ jobs:
           path: servidor/instaladores/salida/
           if-no-files-found: ignore
   mac-apple:   # aparte: a veces GitHub no tiene Macs con chip Apple libres (pasó el 23/12) y los demás no tienen que esperarla
-    runs-on: macos-15
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
       - name: Armar el paquete
