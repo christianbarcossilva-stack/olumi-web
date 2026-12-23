@@ -5,4 +5,3 @@ export { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 export { clone } from 'three/addons/utils/SkeletonUtils.js';
 export { mergeGeometries, mergeVertices, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 export { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-export { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';

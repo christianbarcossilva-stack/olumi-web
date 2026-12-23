@@ -3080,6 +3080,7 @@ html.sem-dedo,html.sem-dedo *{-webkit-user-select:none;user-select:none}
 .rop-q>span{display:grid;min-width:0}.rop-q>span small{font-size:11.5px;color:var(--muted)}.rop-q .rop-n{font-size:13px;white-space:nowrap}.rop-q>small{grid-column:1/-1;font-size:12.5px;color:var(--muted)}
 @media (max-width:520px){.vhead:has(.rop-tabs) .tools{flex:1 1 100%}.rop-tabs{flex:1 1 100%;display:flex}.rop-tabs button{flex:1}.rop-per{flex:1 1 100%}}
 @media (prefers-reduced-motion:reduce){.inf-pv i,.rop-n,.rop-o,.rop-c{transition:none}}
+</style>
 <style id="nvcss">/* ---------- 1.61 · íconos a elección (svg.oi) y menú «Nuevo» (.nav.nv): ver el bloque 1.61 al final ---------- */
 svg.oi{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
 svg.oi :is(.oi-f,.oi-d,.oi-dc,.oi-l){stroke:none}
@@ -10342,7 +10343,7 @@ function sheetKit(id){
 function ktLinesHtml(){return KE.items.map((x,i)=>`<div class="msrow"><input type="text" list="prodlist" data-kt="${i}:desc" value="${esc(x.desc||'')}" placeholder="Material o mano de obra" aria-label="Descripción"><input type="number" data-kt="${i}:cant" value="${esc(String(x.cant??1))}" step="any" min="0" inputmode="decimal" aria-label="Cantidad"><select data-kt="${i}:unidad" aria-label="Unidad">${opts(UNID,x.unidad||'unidad')}</select><button class="btn ghost" data-act="ktdel:${i}" aria-label="Quitar">${ic('x')}</button></div>`).join('')}
 async function saveKit(){const n=$('#kt_n').value.trim(),e=$('#shErr');if(!n){e.textContent='Poné un nombre.';e.hidden=false;return}
   const items=KE.items.filter(x=>(x.desc||'').trim()).map(x=>({desc:x.desc.trim(),cant:n0(x.cant)||1,unidad:x.unidad||'unidad'}));if(!items.length){e.textContent='Agregá al menos una línea.';e.hidden=false;return}
-  const id=SH.id||uid();await put('kits',id,{...(SH.id?D.kits[SH.id]:{creado:Date.now()}),nombre:n,items});toast('Kit guardado');closeSheet()}
+  const id=SH.id||uid();await put('kits',id,{...(SH.id?D.kits[SH.id]:{creado:Date.now()}),nombre:n,items,actualizado:Date.now()});toast('Kit guardado');closeSheet()}
 
 /* --- listas de control por tipo de trabajo ---
    1.62 (Christian 17/12 08:50: «listas de control por tipo de trabajo (cámara, fibra, control de acceso), con fotos obligatorias marcadas como
@@ -10672,14 +10673,14 @@ function ajustes16Html(){
 /* --- subcontratistas: solo su día, sus tareas y su historial --- */
 /* 1.19: tabla de roles · qué ve cada rol (null = todo). El dueño y el administrador ven todo. */
 const SUBV=['campo','proyectos','trabajos','ajustes','menu'];
-const TECV=['oficina','campo','gastos','calendario','tickets','trabajos','proyectos','tecnicos','inventario','clientes','ajustes','menu'];
+const TECV=['oficina','campo','gastos','calendario','tickets','trabajos','proyectos','tecnicos','observ','inventario','clientes','ajustes','menu'];
 const ROLV={
   owner:null,admin:null,
-  encargado:['oficina','agentes','gastos','vivo','hoy','bandeja','tickets','calendario','campo','trabajos','proyectos','tecnicos','inventario','pipeline','clientes','presupuestos','agenda','reportes','mas','ajustes','menu'],
+  encargado:['oficina','agentes','gastos','vivo','hoy','bandeja','tickets','calendario','campo','trabajos','proyectos','tecnicos','observ','inventario','pipeline','clientes','presupuestos','agenda','reportes','mas','ajustes','menu'],
   ventas:['oficina','agentes','campo','calendario','proyectos','pipeline','clientes','presupuestos','agenda','inventario','mas','ajustes','menu'],
-  administracion:['oficina','agentes','campo','bandeja','calendario','trabajos','inventario','clientes','presupuestos','facturacion','gastos','personal','agenda','reportes','mas','ajustes','menu'],
+  administracion:['oficina','agentes','campo','bandeja','calendario','trabajos','observ','inventario','clientes','presupuestos','facturacion','gastos','personal','agenda','reportes','mas','ajustes','menu'],
   tecnico:TECV,subcontratista:SUBV,
-  viewer:['oficina','gastos','vivo','hoy','bandeja','tickets','calendario','campo','trabajos','proyectos','tecnicos','inventario','pipeline','clientes','presupuestos','facturacion','agenda','reportes','mas','ajustes','menu']};
+  viewer:['oficina','gastos','vivo','hoy','bandeja','tickets','calendario','campo','trabajos','proyectos','tecnicos','observ','inventario','pipeline','clientes','presupuestos','facturacion','agenda','reportes','mas','ajustes','menu']};
 const ROLV_TXT={owner:'Todo, incluido el plan y el equipo',admin:'Todo, incluido el plan y el equipo',encargado:'Todo lo operativo y comercial; sin facturación ni plan, y sin cambiar el armado del panel ni los ajustes de la empresa',ventas:'Bandeja, tickets, CRM, clientes, presupuestos, proyectos y seguimientos',administracion:'Bandeja, tickets, clientes, presupuestos, facturación, inventario, técnicos y reportes',tecnico:'Mi día, calendario, tickets, historial, proyectos y relevamientos, sus horas, su camioneta (solo lectura) y clientes, sin precios ni facturas',subcontratista:'Solo su día, sus tareas y su historial',viewer:'Ve casi todo, no cambia nada'};
 const roleViews=()=>PORTAL()?null:(ROLV[ROLE]===undefined?null:ROLV[ROLE]);
 /* 1.26: en vivo como extra */
@@ -11708,6 +11709,7 @@ async function pdfRel(r,id){
   if(q.length){pdfH2(d,'Datos del servicio');pdfPara(d,q.join('\n'),{size:10})}
   const gen=await fotos(r.fotos);if(gen.length){pdfNeed(d,180);pdfH2(d,'Fotos');pdfPhotos(d,gen)}
   const pls=id?relPlanos(id):[];if(pls.length){pdfH2(d,'Planos y croquis');pdfPara(d,pls.map(p=>{const s=planStats(p),mt=Object.values(s.metros).reduce((a,b)=>a+b,0);return`${p.nombre||'Plano'}${s.total?` · ${s.total} punto${s.total===1?'':'s'}`:''}${mt?' · '+fmtM(mt):''}`}).join('\n'),{size:10});pdfPara(d,'Los planos con sus marcas se ven en Olumi.',{size:8.5,color:d.muted})}
+  await rvPdf(d,r);
   if(r.geo){pdfH2(d,'Ubicación');pdfPara(d,`maps.google.com/?q=${r.geo.lat},${r.geo.lng}`,{size:10})}
   d.y+=16;pdfPara(d,'Relevamiento hecho con Olumi.',{size:8.5,color:d.muted});
   return pdfBytes(d);
@@ -12158,7 +12160,7 @@ saveObs=async function(){
   closeSheet();toast(`Observación guardada, a cargo de ${personName(resp).replace(' (vos)','')}. Les avisé a ${tecs.length===1?'él':tecs.length+' técnicos'}.`);sr()};
 /* --- la pantalla --- */
 const OBV={est:'pend',tec:'',pry:'',ori:'',q:''};
-function obVisibles(){const lead=isLead();return arr('obs').filter(o=>lead||(o.tecnicos||[]).includes(ME)||o.responsable===ME)}
+function obVisibles(){const todas=isLead()||['administracion','viewer'].includes(ROLE);return arr('obs').filter(o=>todas||(o.tecnicos||[]).includes(ME)||o.responsable===ME)}
 function vObserv(){const lead=isLead(),todas=obVisibles(),q=qn(OBV.q||'');
   const pasa=o=>(OBV.est==='todas'||(OBV.est==='pend'&&(o.estado||'abierta')==='abierta')||(OBV.est==='cerrar'&&o.estado==='arreglada')||(OBV.est==='cerradas'&&o.estado==='cerrada'))
     &&(!OBV.tec||obCargo(o)===OBV.tec||(o.tecnicos||[]).includes(OBV.tec))&&(!OBV.pry||o.proyectoId===OBV.pry)&&(!OBV.ori||(o.origen||'equipo')===OBV.ori)
@@ -12184,8 +12186,6 @@ function vObserv(){const lead=isLead(),todas=obVisibles(),q=qn(OBV.q||'');
     <div class="kpis" style="margin:4px 0 14px"><div class="kpi"><span class="k">Para resolver</span><b class="num">${ab.length}</b></div><div class="kpi"><span class="k">Arregladas, falta cerrar</span><b class="num">${ar.length}</b></div><div class="kpi"><span class="k">De hace más de 7 días</span><b class="num">${ab.filter(o=>obDias(o)>=7).length}</b></div></div>
     ${kar}${seg}${filtros}${l.length?dsk+mob:vacio}`}
 VIEWS.observ=vObserv;NEWBY.observ=['obs','Observación'];
-try{MENUEXTRA.observ=['Observaciones','Lo que quedó mal en las obras y quién lo resuelve'];const op=MENUSEC.find(x=>x[0]==='Operación');if(op&&!op[1].includes('observ'))op[1].splice(op[1].indexOf('tecnicos')+1,0,'observ');
-  [TECV,ROLV.encargado,ROLV.viewer,ROLV.administracion].forEach(l=>{if(Array.isArray(l)&&!l.includes('observ'))l.push('observ')})}catch(e){}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[data-obv]');if(!b)return;const [k,...r]=b.dataset.obv.split(':'),v=r.join(':');
   if(k==='est')OBV.est=v;else if(k==='tec')OBV.tec=OBV.tec===v?'':v;sr()});
 document.addEventListener('change',e=>{const s=e.target;if(!s||s.tagName!=='SELECT'||!s.dataset.obv)return;OBV[s.dataset.obv]=s.value;sr()});
@@ -12285,6 +12285,69 @@ function relNav(){const b=document.querySelector('.nav [data-view="pipeline"]');
   const ban=`<button type="button" class="rel-dq" data-open="rel:${esc(q.relevamientoId)}">${ic('regla')}<span><b>Sale del relevamiento «${esc(r.titulo||'Relevamiento')}»</b><small>${esc([r.fecha?fdate(r.fecha):'',(r.responsable||r.por)?'relevó '+personName(r.responsable||r.por).replace(' (vos)',''):'',(r.fotos||[]).length?r.fotos.length+' fotos':''].filter(Boolean).join(' · '))}</small></span><span class="rel-crm-ir">Abrir</span></button>`;
   const k='<div class="sh-b">';return h.includes(k)?h.replace(k,k+ban):h}catch(e){return h}}}
 /* === fin 1.55c === */
+/* === 1.68 · Relevamientos con el lugar (Christian 22/12: «esto va a ser lo que impulse esta plataforma, los relevamientos de Olumi»): medís una vez y
+   queda todo. El plano, los equipos, los cables, la lista de materiales y el presupuesto salen del mismo lugar (relevamientos.lugar, opcional).
+   La pantalla vive aparte (relevar/) y se baja al abrirla; acá están solo los enganches. Lo de antes (ítems, fotos, planos, PDF) sigue igual. === */
+let RV=null,RVM=null;const RV_V=2;
+function rvCarga(){if(!RV){if(!document.getElementById('rvCss')){const l=document.createElement('link');l.id='rvCss';l.rel='stylesheet';l.href='relevar/relevar.css?v='+RV_V;document.head.append(l)}RV=import(new URL('relevar/relevar.js?v='+RV_V,location.href).href).then(m=>RVM=m,e=>{RV=null;throw e})}return RV}
+const rvHay=r=>!!(r&&r.lugar&&(r.lugar.amb||[]).length),rvEq=r=>rvHay(r)&&(r.lugar.eq||[]).length>0;
+/* el producto de la empresa para cada renglón. El cable también puede estar cargado por bobina o por caja */
+const rvBusca=(f,ok)=>{let m=null,k=99;for(const p of arr('productos')){if(!ok(p))continue;const c=RVM.U.calza(f,p.nombre);if(c>=0&&(c<k||(c===k&&n0(p.precio)>0&&!(n0(m.precio)>0)))){m=p;k=c}}return m};
+const rvPrecio=f=>f.u==='jornal'?arr('productos').find(p=>p.unidad==='jornal'):rvBusca(f,p=>f.u==='metro'?p.unidad==='metro':p.unidad!=='metro'&&p.unidad!=='jornal');
+const rvBobina=f=>f.u==='metro'?rvBusca(f,p=>p.unidad!=='metro'&&/bobina|rollo|caja/i.test((p.unidad||'')+' '+(p.nombre||''))):null;
+const rvProd=f=>{const p=rvPrecio(f);if(p&&n0(p.precio)>0&&(f.u!=='metro'||p.unidad==='metro'))return p;const b=rvBobina(f);return b&&n0(b.precio)>0?b:p&&n0(p.precio)>0?p:null};
+/* los kits de la empresa dicen qué lleva cada equipo: los que armó o corrigió ella (los de ejemplo, no). Lo que no conozco entra con su nombre */
+function rvKits(){const U=RVM.U,out={};for(const k of arr('kits')){if(k.rubro&&!k.actualizado)continue;const I=(k.items||[]).filter(x=>x.desc&&(x.unidad||'unidad')==='unidad');for(const e of Object.keys(U.EQ)){if(out[e])continue;const f={k:'eq:'+e,nom:U.EQ[e].n,kw:U.EQ[e].kw},i=I.find(x=>U.calza(f,x.desc)>=0);if(!i&&!(U.EQ[e].sinEq&&U.calza(f,k.nombre)>=0))continue;out[e]={n:k.nombre,mat:I.filter(x=>x!==i).map(x=>{const m=Object.keys(U.MAT).find(m=>U.MAT[m][1]==='unidad'&&U.calza({k:m,nom:U.MAT[m][0],kw:U.MAT[m][3]},x.desc)>=0),c=m||'kit-'+qn(x.desc).replace(/\W+/g,'-');if(!m)U.MAT[c]=[x.desc,'unidad','con',[x.desc]];return[c,n0(x.cant)||1]})}}}return out}
+/* «Lo que hace falta» → renglones de presupuesto. Lo que no tiene precio queda marcado (falta), nunca pasa como 0 */
+function rvLineas(M,mon){return M.filas.map(f=>{const p=rvProd(f),bob=p&&f.u==='metro'&&p.unidad!=='metro';return p?{desc:p.nombre,cant:bob?Math.ceil(f.n/(f.lb||305)):f.n,unidad:p.unidad||(bob?'bobina':f.u),precio:r2(conv(p.precio,p.moneda,mon))}:{desc:(rvPrecio(f)||{}).nombre||f.nom,cant:f.n,unidad:f.u,precio:0,falta:1}})}
+{const _rl=relToLines;relToLines=function(r){if(!RVM||!rvEq(r))return _rl.apply(this,arguments);RVM.U.reglas({kits:rvKits()});const mon=defMon(),out=rvLineas(RVM.U.materiales(r.lugar),mon);relItemsToLines(r,mon,out);return out}}
+{const _ca=campoAct;campoAct=async function(k,el,arg){if(k==='rel2pres'&&SH&&rvEq(D.relevamientos[SH.id])){try{await rvCarga()}catch(e){}}return _ca.call(this,k,el,arg)}}
+/* en el presupuesto, lo que quedó sin precio se ve: en su renglón y en el total */
+const qFalta=l=>!!(l.falta&&l.desc&&!n0(l.precio));
+{const _ql=qLinesHtml;qLinesHtml=function(){let i=-1;return _ql.apply(this,arguments).replace(/<div class="ql">/g,m=>{i++;return qFalta(QE.lineas[i])?'<div class="ql q-falta">':m}).replace(/(<div class="ql q-falta">[\s\S]*?data-lf="precio"[^>]*?)value="0"/g,'$1value="" placeholder="Falta"')}}
+{const _qt=qTotHtml;qTotHtml=function(){const n=QE.lineas.filter(qFalta).length;return(n?`<span class="q-fal">${n===1?'Falta 1 precio':`Faltan ${n} precios`}</span><span class="q-fal">No están en el total</span>`:'')+_qt.apply(this,arguments)}}
+{const _qr=qRefresh;qRefresh=function(){const r=_qr.apply(this,arguments);document.querySelectorAll('#qlines .ql').forEach((e,i)=>e.classList.toggle('q-falta',qFalta(QE.lineas[i]||{})));return r}}
+async function rvPresupuesto(id,M){const r={...D.relevamientos[id],id};if(!M.filas.length){toast('Poné los equipos en el lugar y la lista se arma sola.');return}
+  RVM.cerrar(1);if(!has('presupuestos')||readonly){openSheet('rel',id);if(relEstado(r)==='relevando')await campoAct('rellisto');return}
+  const mon=defMon(),L=relToLines(r),q=quoteDraft({clienteId:r.clienteId,proyectoId:r.proyectoId,lineas:L,notas:[relObsTxt(r),ETAPAS_TXT].filter(Boolean).join('\n\n')});q.relevamientoId=id;q.oportunidadId=r.oportunidadId||'';q.contactoLugar=r.contacto||'';q.obra=r.direccion||'';openSheet('pres',null,{copy:q});SH.dirty=true;
+  const f=L.filter(qFalta).length;toast(`Presupuesto armado${f?`: ${f===1?'falta 1 precio':`faltan ${f} precios`}`:` con ${L.length} renglones`}`)}
+/* el mismo lugar sigue en la obra: el relevamiento del presupuesto que la creó, o el que se cargó en ese proyecto */
+const rvDeObra=pid=>{if(!pid)return'';const q=arr('presupuestos').find(q=>q.obraId===pid&&q.relevamientoId&&rvEq(D.relevamientos[q.relevamientoId]));return q?q.relevamientoId:(arr('relevamientos').find(r=>r.proyectoId===pid&&rvEq(r))||{}).id||''};
+const rvEnObra=id=>{const r=D.relevamientos[id]||{};return!!((r.proyectoId&&D.proyectos[r.proyectoId])||arr('presupuestos').some(q=>q.relevamientoId===id&&(q.estado==='aceptado'||q.obraId)))};
+function rvObraHtml(pid){const id=rvDeObra(pid);if(!id)return'';const L=D.relevamientos[id].lugar,N=(L.eq||[]).filter(e=>(e.est||'nuevo')==='nuevo'),n=N.filter(e=>e.ok).length;setTimeout(rvMinis,0);return`<section class="rel rvs"><button type="button" class="rvt" data-rvabre="${esc(id)}">${rvMini(id)}<span><b>El lugar</b><small>${n?`${n} de ${N.length} ${N.length===1?'equipo puesto':'equipos puestos'}`:rvTxt(L)}</small></span><em>Abrir</em></button></section>`}
+{const _s=sheetPry;sheetPry=function(id,p){const h=_s(id,p),x=id&&rvObraHtml(id),d='<details class="more pr-datos">';return x&&h.includes(d)?h.replace(d,x+d):h}}
+{const _s=sheetTrab;sheetTrab=function(id,p){const h=_s(id,p),j=id&&D.trabajos[id],x=j&&rvObraHtml(j.proyectoId),k='<div class="sh-b">';return x&&h.includes(k)?h.replace(k,k+x):h}}
+const rvApp={$,esc,ic,uid,arr,patch,put,toast,shrink,blobUrl,upErr,handleErr,cliName,personName,kvGet,kvSet,kvDel,lsGet,lsSet,has:f=>has(f),ICN,get D(){return D},get ME(){return ME},get AS(){return AS},get ro(){return readonly},senal:offEstado,verPrecio:()=>has('presupuestos')&&canMoney(),
+  producto:rvProd,sinPrecio:rvPrecio,moneda:defMon,money:(n,m)=>money(n,m,n%1?2:0),enObra:rvEnObra,presupuesto:rvPresupuesto,pdf:{pdfNew,pdfPage,pdfText,pdfImg,pdfImgFrom,pdfRect,pdfLine,pdfTW,pdfWrap,pdfBytes,savePdf},logo:()=>logoData&&has('marca')?logoData:'',empresa:()=>CFG.nombre||'',fecha:f=>f?fdateL(f):'',
+  async fotoDe(f){try{return await pdfImgFrom(await dataUrlOf(f.id,1200),1200)}catch(e){return null}},
+  async ponePrecio(f,v,m){const p=rvPrecio(f),id=p?p.id:uid();try{if(p)await patch('productos',id,{precio:v,moneda:m});else await put('productos',id,{nombre:f.nom,unidad:f.u,precio:v,moneda:m,creado:Date.now()});return true}catch(e){handleErr(e);return false}},
+  async subeFondo(src){if(!AS)return'';const b=await(await fetch(src)).blob();return(await AS.upload(b,{type:b.type})).id},
+  verFoto:id=>{const b=document.createElement('button');b.dataset.act='lb:'+id;b.hidden=true;document.body.append(b);b.click();b.remove()},ficha:id=>openSheet('rel',id),alCerrar(id,quieto){if(quieto)return;const d=RVD;RVD='';if(d==='ficha')openSheet('rel',id);else if(d.includes(':'))openSheet(...d.split(':'));sr()}};
+/* el PDF del relevamiento (el de siempre, interno) lleva además el plano y lo que hace falta */
+async function rvPdf(d,r){if(!rvHay(r))return;try{const m=await rvCarga(),s=await import(new URL('relevar/salida.js?v='+RV_V,location.href).href),i=await pdfImgFrom((await s.plano(r.lugar,{cables:true})).src,2400),w=pdfCW(d),h=w*i.h/i.w;pdfNeed(d,h+40);pdfH2(d,'El lugar');pdfImg(d,i,d.m.l,d.y,w,h);d.y+=h+10;
+  m.U.reglas({kits:rvKits()});const M=m.U.materiales(r.lugar);if(M.filas.length){pdfH2(d,'Lo que hace falta');pdfTable(d,[{t:'Qué',w:.7},{t:'Cantidad',w:.3,align:'right'}],M.filas.map(f=>[f.nom,f.n.toLocaleString('es-UY',{maximumFractionDigits:1})+(f.u==='metro'?' m':f.u==='jornal'?(f.n===1?' jornal':' jornales'):'')]))}}catch(e){console.error('rvPdf',e)}}
+/* desde dónde se abrió: al volver, se vuelve ahí */
+let RVD='';async function rvAbrir(id,o={}){try{const m=await rvCarga();RVD=o.desde||'';m.U.reglas({kits:rvKits()});await m.abrir(rvApp,id,o)}catch(e){console.error('relevar',e);toast('No se pudo abrir. Probá de nuevo con señal.')}}
+/* la tarjeta en la ficha, el lugar en chiquito en la lista y la versión en Ajustes › Apariencia */
+const rvTxt=L=>{const n=L.amb.length,e=(L.eq||[]).length,m=(L.eq||[]).filter(q=>q.est==='esta').length;return[n+(n===1?' ambiente':' ambientes'),e?e+(e===1?' equipo':' equipos'):'',m&&m<e?m+(m===1?' ya estaba':' ya estaban'):''].filter(Boolean).join(' · ')};
+const rvMini=id=>`<i class="rvm" data-rvmini="${esc(id)}"></i>`;
+function rvTarjeta(id){const r=id&&D.relevamientos[id],h=rvHay(r);if(readonly&&!h)return'';return`<section class="rel rvs"><button type="button" class="rvt" data-rvabre="${esc(id||'')}">${h?rvMini(id):`<i class="rvm v">${ic('regla')}</i>`}<span><b>${h?'El lugar':'Medí el lugar'}</b><small>${h?rvTxt(r.lugar):'Con el metro, con el plano o con uno que ya tengas'}</small></span><em>${h?'Abrir':'Empezar'}</em></button></section>`}
+function rvMinis(){const E=[...document.querySelectorAll('[data-rvmini]:empty')];if(E.length)rvCarga().then(m=>E.forEach(e=>{const r=D.relevamientos[e.dataset.rvmini];if(rvHay(r)&&!e.firstChild)e.innerHTML=m.mini(r.lugar,{p:2.4})}),()=>{})}
+{const _s=sheetRel;sheetRel=function(id,p){const h=_s(id,p),K='<section class="rel relfotos-top"';setTimeout(rvMinis,0);const F='<div class="rel-franja',J=h.includes(F)?F:K;return h.includes(J)?h.replace(J,rvTarjeta(id)+J):h}}
+{const _l=relLista;relLista=function(){const h=_l.apply(this,arguments);setTimeout(rvMinis,0);return h.replace(/<div class="row" role="button" tabindex="0" data-open="rel:([^"]+)" style="grid-template-columns:minmax\(0,1fr\) auto">/g,(m,id)=>rvHay(D.relevamientos[id])?`<div class="row rvr" role="button" tabindex="0" data-open="rel:${id}" style="grid-template-columns:auto minmax(0,1fr) auto"><span class="rvm" role="button" tabindex="0" aria-label="Abrir el lugar" data-rvabre="${id}" data-rvmini="${id}"></span>`:m)}}
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-rvabre],[data-rvv]');if(!b)return;e.preventDefault();e.stopPropagation();
+  if(b.dataset.rvv){lsSet('olumi.relV',b.dataset.rvv);sr();return}
+  if(RVM&&RVM.abierto(b.dataset.rvabre)){closeSheet();return}
+  if(SH&&SH.type==='rel'){if(!SH.id){const t=document.getElementById('f_titulo'),c=document.getElementById('f_clienteId');if(t&&!t.value.trim()&&!(c&&c.value))t.value='Relevamiento del '+fdate(today())}const id=SH.dirty||!SH.id?await saveRel(false):SH.id;if(!id)return;closeSheet();rvAbrir(id,{desde:'ficha'})}else{const t=SH&&SH.type,i=SH&&SH.id;if(t)closeSheet();rvAbrir(b.dataset.rvabre,{desde:t?t+':'+i:''})}},true);
+{const _ap=apHtml;apHtml=function(){const h=_ap.apply(this,arguments),v=lsGet('olumi.relV')||(innerWidth<700?'':'a'),i=h.lastIndexOf('</div>');
+  return h.slice(0,i)+`<h3>Cómo ver un relevamiento</h3><div class="apf">${[['a','El lugar'],['b','La recorrida']].map(([k,n])=>`<button type="button" data-rvv="${k}" aria-pressed="${v===k}">${n}</button>`).join('')}</div>
+  <p class="hint" style="margin:6px 0 0">El lugar: todo el plano a la vista y tocás donde va cada equipo. La recorrida: ambiente por ambiente, con botones grandes. Es el mismo relevamiento.</p>`+h.slice(i)}}
+document.head.insertAdjacentHTML('beforeend',`<style id="rv168">.rel.rvs{flex:none;padding:0!important}.rvt{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:14px;width:100%;padding:12px 16px 12px 12px;cursor:pointer;transition:background .15s}.rvt:hover{background:color-mix(in srgb,var(--accent) 6%,transparent)}.rvt:focus-visible{outline:2.5px solid var(--accent);outline-offset:-3px;border-radius:16px}
+.rvt>span{flex:1;min-width:0}.rvt b{display:block;font-size:17px;font-weight:700;letter-spacing:-.015em}.rvt small{display:block;margin-top:2px;font-size:13.5px;line-height:1.3;color:var(--muted)}.rvt em{flex:none;padding:9px 16px;border-radius:99px;background:var(--accent);color:var(--on-accent,#1b1206);font-style:normal;font-size:14.5px;font-weight:700}
+.rvm{flex:none;display:grid;place-items:center;width:104px;height:74px;border-radius:14px;overflow:hidden}.rvm .rp-mini{width:100%;height:100%}.rvm.v{width:64px;height:64px;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent-ink,var(--accent))}.rvm.v .ic{width:30px;height:30px}
+.row.rvr{grid-template-columns:auto minmax(0,1fr) auto!important;align-items:center;gap:14px}.rvr .rvm{width:72px;height:52px;border-radius:10px;cursor:pointer}@media(max-width:560px){.rvt{gap:12px;padding:10px 12px 10px 10px}.rvm{width:82px;height:62px}.rvt em{padding:9px 13px}}
+.ql.q-falta input[data-lf="precio"]{box-shadow:inset 0 0 0 1.6px #E2A61B!important;background:rgb(226 166 27 / .14)!important}.q-fal{color:#8A5A00;font-weight:650}[data-mode="dark"] .q-fal{color:#FFC94A}</style>`);
+/* === fin 1.68 === */
 
 
 
@@ -13214,9 +13277,9 @@ function saveTabs(){const v=[0,1,2].map(i=>$('#tab_'+i)?.value).filter(Boolean);
 function ofiMiDia(){if(!ME)return'';const jobs=arr('trabajos').filter(j=>j.fecha===today()&&(j.tecnicos||[]).includes(ME)).sort((a,b)=>(a.hora||'').localeCompare(b.hora||''));
   const tar=misTareasHtml();
   return`<section class="group ofidia"><h2>Tu día <span class="num">${jobs.length}</span><button class="btn ghost" data-view="campo" style="margin-left:auto;min-height:32px">Ver todo lo tuyo</button></h2>${jobs.length?`<div class="jobs">${jobs.slice(0,4).map(jobCard).join('')}</div>${jobs.length>4?`<p class="hint">y ${jobs.length-4} más en Mi día</p>`:''}`:'<p class="hint" style="margin:0 0 6px">No tenés visitas asignadas para hoy.</p>'}</section>${tar}`}
-const MENUSEC=[['Inicio',['oficina','campo','inicio']],['Operación',['vivo','bandeja','tickets','calendario','proyectos','planos','tecnicos']],['Comercial',['pipeline','clientes','presupuestos','agenda','trabajos']],
+const MENUSEC=[['Inicio',['oficina','campo','inicio']],['Operación',['vivo','bandeja','tickets','calendario','proyectos','planos','tecnicos','observ']],['Comercial',['pipeline','clientes','presupuestos','agenda','trabajos']],
   ['Administración',['facturacion','gastos','personal','reportes','inventario','agentes']],['Empresa',['mas','ajustes','plan','admin']]];
-const MENUEXTRA={campo:['Mi día','Tus visitas, tareas y relevamientos'],tickets:['Tickets','Pedidos y fallas de los clientes'],calendario:['Calendario','Visitas de la semana'],pipeline:['CRM','Oportunidades y embudo de ventas'],tecnicos:['Técnicos','Fichas, horas, productividad y liquidación']};
+const MENUEXTRA={campo:['Mi día','Tus visitas, tareas y relevamientos'],observ:['Observaciones','Lo que quedó mal en las obras y quién lo resuelve'],tickets:['Tickets','Pedidos y fallas de los clientes'],calendario:['Calendario','Visitas de la semana'],pipeline:['CRM','Oportunidades y embudo de ventas'],tecnicos:['Técnicos','Fichas, horas, productividad y liquidación']};
 
 
 /* ---------- 1.44: espacio personal (Mi día con el nombre de cada uno) y horas de soporte ---------- */

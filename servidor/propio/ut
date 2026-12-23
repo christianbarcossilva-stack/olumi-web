@@ -2,7 +2,9 @@
 # ut · el control del servidor de Unity Tech
 #   ut estado               cómo está cada producto (sitio, datos, último respaldo, servicio)
 #   ut publicar             trae ya la última versión de las webs y las apps
-#   ut volver <producto>    vuelve ese producto a la versión de antes
+#   ut volver <producto>    vuelve ese producto a la versión de antes y lo deja quieto hasta «ut soltar»
+#   ut quieto [producto]    ese producto no cambia aunque haya versiones nuevas (sin nada: cuáles están quietos)      ut soltar <producto>  vuelve a actualizarse
+#   ut control [prender|apagar]  publicar solo los cambios que pasaron el control de GitHub (sin nada: cómo está)
 #   ut respaldar [producto] saca un respaldo ahora (de uno o de todos)
 #   ut respaldo-fuera [preparar|probar|llave]  la copia de los respaldos fuera del servidor (cifrada, a un depósito privado de GitHub)
 #   ut dns                  a dónde apunta hoy cada dirección de unitytech.uy
@@ -67,7 +69,15 @@ case "${1:-estado}" in
     if [ "$YO" = 1 ] && [ -z "${UT_OTRA_VEZ:-}" ]; then UT_OTRA_VEZ=1 exec "$RAIZ/comun/bin/ut" actualizar; fi
     [ "$n" = 0 ] && echo "Ya estaba todo al día." || echo "Listo: $n archivos al día. Las funciones de la base se actualizan aparte: base/funciones.sh";;
   volver) a=${2:?Decí qué producto: ut volver olumi}; d="$RAIZ/$a/sitio"; [ -d "$d.anterior" ] || { echo "No hay versión de antes de $a."; exit 1; }
-    mv "$d" "$d.cambio" && mv "$d.anterior" "$d" && mv "$d.cambio" "$d.anterior"; echo "$a volvió a la versión de antes. La próxima publicación trae otra vez la última.";;
+    mv "$d" "$d.cambio" && mv "$d.anterior" "$d" && mv "$d.cambio" "$d.anterior"; mkdir -p "$RAIZ/comun/quieto"; : > "$RAIZ/comun/quieto/$a"
+    echo "$a volvió a la versión de antes y queda quieto. Para que vuelva a actualizarse: ut soltar $a";;
+  quieto) Q="$RAIZ/comun/quieto"; mkdir -p "$Q"; [ -n "${2:-}" ] || { l=$(ls "$Q"); echo "Quietos: ${l:-ninguno}"; exit 0; }
+    [ -d "$RAIZ/$2/sitio" ] || { echo "No conozco «$2»."; exit 1; }; : > "$Q/$2"; echo "$2 queda como está hasta: ut soltar $2";;
+  soltar) a=${2:?Decí qué producto: ut soltar olumi}; rm -f "$RAIZ/comun/quieto/$a"; echo "$a vuelve a actualizarse. Para traer ya lo último: ut publicar";;
+  control) G="$RAIZ/comun/repo.git"
+    case "${2:-}" in prender) command -v git >/dev/null || { echo "Falta git (apt-get install -y git)."; exit 1; }; [ -d "$G" ] || git init -q --bare "$G"; echo "Prendido: se publica solo lo que pasó el control.";;
+      apagar) rm -rf "$G" "$RAIZ/comun/version.hora"; echo "Apagado: se publica cada cambio, como antes.";;
+      *) [ -d "$G" ] && echo "El control está prendido." || echo "El control está apagado (ut control prender).";; esac;;
   respaldar) if [ -n "${2:-}" ]; then respaldar "$2"; else f=0; for a in $(productos); do respaldar "$a" || f=1; done
       # la copia fuera del servidor, si está preparada (ut respaldo-fuera preparar)
       if [ -s "$RAIZ/comun/config/respaldo-fuera.env" ]; then "$RAIZ/comun/bin/ut-respaldo-fuera" || f=1; fi

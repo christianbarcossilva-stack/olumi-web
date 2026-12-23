@@ -2,20 +2,32 @@
 # Baja la última versión desde GitHub y deja cada producto en su carpeta (…/<producto>/sitio).
 # La versión de antes queda al lado, en sitio.anterior (se vuelve con: ut volver <producto>).
 # Solo publica si hubo cambios; «ut-publicar forzar» publica igual.
+# Con el control prendido (ut control prender) publica el último cambio que pasó la puerta (.github/workflows/control.yml), no el último que
+# haya, y baja solo lo que cambió (una copia de git en comun/repo.git) en vez del repositorio entero (270 MB) cada vez.
+# Un producto quieto (ut quieto olumi, o después de ut volver olumi) no se toca hasta soltarlo.
 set -euo pipefail
 RAIZ=${UT_RAIZ:-$(cd "$(dirname "$(readlink -f "$0")")/../.." && pwd)}
 REPO=christianbarcossilva-stack/olumi-web
 PRODUCTOS="olumi ondi kliva motor girvo"       # cada uno a su carpeta; lo demás del repositorio es la web
-LLAVE="$RAIZ/comun/config/github.token"; A=()   # si el repositorio pasa a privado, acá va la llave de solo lectura
+GIT="$RAIZ/comun/repo.git"; LLAVE="$RAIZ/comun/config/github.token"; A=()   # si el repositorio pasa a privado, acá va la llave de solo lectura
 [ -s "$LLAVE" ] && A=(-H "Authorization: Bearer $(cat "$LLAVE")")
 N=${UT_VERSION:-}
 if [ -z "${UT_TARBALL:-}" ]; then
-  N=$(curl -fsSL "https://api.github.com/repos/$REPO/commits/main" -H "Accept: application/vnd.github.sha" "${A[@]}" || true)
-  [ -n "$N" ] || { echo "No se pudo consultar GitHub; queda lo que estaba."; exit 0; }
+  API=${UT_API:-https://api.github.com/repos/$REPO} F=
+  if [ -d "$GIT" ] && [ "${1:-}" != forzar ]; then
+    # el último que pasó el control, si es más nuevo que lo publicado (así un «ut publicar» a mano no se deshace solo)
+    read -r N F < <(curl -fsSL "$API/actions/workflows/control.yml/runs?branch=main&event=push&status=success&per_page=1" "${A[@]}" \
+      | python3 -c 'import json,sys; r=json.load(sys.stdin)["workflow_runs"]; print(*([r[0]["head_sha"], r[0]["created_at"]] if r else []))' 2>/dev/null) || true
+    [ -n "$N" ] || { echo "Ningún cambio pasó el control todavía, o GitHub no contesta; queda lo que estaba."; exit 0; }
+    F=$(date -d "$F" +%s); [ "$F" -gt "$(cat "$RAIZ/comun/version.hora" 2>/dev/null || echo 0)" ] || exit 0
+  else N=$(curl -fsSL "$API/commits/main" -H "Accept: application/vnd.github.sha" "${A[@]}" || true); [ -n "$N" ] || { echo "No se pudo consultar GitHub; queda lo que estaba."; exit 0; }; fi
   [ "${1:-}" = forzar ] || [ "$N" != "$(cat "$RAIZ/comun/version" 2>/dev/null)" ] || exit 0
 fi
 mkdir -p "$RAIZ/comun/tmp"; T=$(mktemp -d -p "$RAIZ/comun/tmp" pub-XXXXXX); trap 'rm -rf "$T"' EXIT; mkdir "$T/r"
 if [ -n "${UT_TARBALL:-}" ]; then tar xzf "$UT_TARBALL" -C "$T/r" --strip-components=1
+elif [ -d "$GIT" ]; then H=(); [ -s "$LLAVE" ] && H=(-c "http.extraHeader=Authorization: Basic $(printf 'x-access-token:%s' "$(cat "$LLAVE")" | base64 -w0)")
+  git -C "$GIT" "${H[@]}" fetch -q --depth 1 --no-tags "${UT_GIT:-https://github.com/$REPO.git}" "$N" || { echo "No se pudo bajar el cambio; queda lo que estaba."; exit 0; }
+  git -C "$GIT" archive "$N" | tar x -C "$T/r"; F=${F:-$(date +%s)}; git -C "$GIT" update-ref refs/heads/publicado "$N"; git -C "$GIT" gc --auto -q || true
 elif [ -s "$LLAVE" ]; then curl -fsSL "${A[@]}" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$REPO/tarball/main" | tar xz -C "$T/r" --strip-components=1
 else curl -fsSL "https://github.com/$REPO/archive/refs/heads/main.tar.gz" | tar xz -C "$T/r" --strip-components=1; fi
 [ -f "$T/r/index.html" ] && [ -d "$T/r/olumi" ] || { echo "La descarga vino incompleta; no se toca nada."; exit 1; }
@@ -25,11 +37,13 @@ rm -rf "$T/r/servidor" "$T/r/README.md" "$T/r/.github"
 cambiar() { local o=$1 d=$2; chmod -R a+rX "$o"; rm -rf "$d.anterior"; [ -e "$d" ] && mv "$d" "$d.anterior"; mv "$o" "$d"; }
 HAY=()
 for a in $PRODUCTOS; do [ -d "$T/r/$a" ] || continue; mv "$T/r/$a" "$T/$a"; HAY+=("$a"); done
+quieto() { [ -e "$RAIZ/comun/quieto/$1" ] && [ -e "$RAIZ/$1/sitio" ] && echo "$1 está quieto: queda como está (se suelta con: ut soltar $1)"; }
 # la web lleva un enlace a cada producto: la dirección de siempre no cambia (unitytech.uy/olumi/, /ondi/, …)
 for a in "${HAY[@]}"; do ln -s "$RAIZ/$a/sitio" "$T/r/$a"; done
 # archivos grandes que viven solo en el servidor: /descargas/archivos/ (la página /descargas/ sale del repositorio)
 mkdir -p "$RAIZ/web/descargas" "$T/r/descargas"; ln -sfn "$RAIZ/web/descargas" "$T/r/descargas/archivos"
-for a in "${HAY[@]}"; do mkdir -p "$RAIZ/$a"; cambiar "$T/$a" "$RAIZ/$a/sitio"; done
-mkdir -p "$RAIZ/web"; cambiar "$T/r" "$RAIZ/web/sitio"
+for a in "${HAY[@]}"; do quieto "$a" || { mkdir -p "$RAIZ/$a"; cambiar "$T/$a" "$RAIZ/$a/sitio"; }; done
+quieto web || { mkdir -p "$RAIZ/web"; cambiar "$T/r" "$RAIZ/web/sitio"; }
 [ -n "$N" ] && echo "$N" > "$RAIZ/comun/version"
+[ -n "${F:-}" ] && echo "$F" > "$RAIZ/comun/version.hora"
 echo "Publicado el $(date '+%d/%m %H:%M') · versión ${N:0:7} · ${HAY[*]} y la web"

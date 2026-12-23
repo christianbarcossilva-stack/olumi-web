@@ -1,8 +1,8 @@
 // Motor común · lo que ve cada cámara, dibujado en el piso (22/12/2026). Se corta en las paredes, en las estibas y en lo que sea alto (campo.js), y se rehace
 // solo cuando cambia algo: una pared nueva, una puerta que se abre, un camión que se corre. Con la cámara elegida se ven las distancias de la norma EN 62676-4.
 // También el tamaño de cámaras y antenas: de lejos se agrandan para encontrarlas y de cerca quedan en su medida real.
-import { THREE } from './nucleo.js?v=d1201eb9';
-import { campo, nitidez } from './campo.js?v=d1201eb9';
+import { THREE } from './nucleo.js?v=dadd0ea4';
+import { campo, nitidez } from './campo.js?v=dadd0ea4';
 const APERTURA = { bullet: 80, domo: 110, torreta: 100, ptz: 360, ojo: 360, multisensor: 180, lpr: 30, termica: 50, cubo: 110 }, VACIA = new THREE.BufferGeometry(), REAL = 0.4;
 const BULTO = new Set(['mueble', 'fila', 'camion', 'chasis', 'rack', 'gabinete', 'ups', 'maquina', 'tanque', 'pallets', 'vehiculo']);
 const AZUL = '#38a9e8', NIVEL = ['Cara nítida', 'Se reconoce', 'Se ve qué hace'];
@@ -19,7 +19,7 @@ function mancha(color) { const u = { uN: { value: new THREE.Vector4() }, uA: { v
   diffuseColor.a = mix(max(mix(.13, .05, smoothstep(0., uA.y, d)), borde * .3), max(zona, max(arco, borde * .8)), uSel);`); }; return m; }
 export function manchaCampo(cuerpo, p, color, sin) { if (!(p.alcance ?? 25)) return; const k = new THREE.Mesh(VACIA, mancha(sin ? AZUL : color)), g = cuerpo.parent; k.position.y = (+p.piso || 0) + 0.07; k.renderOrder = 1; k.userData.campo = true; g.add(k); g.userData.campoM = k; }
 
-export function vision(M) { const { motor, objs } = M, TAPA = new WeakMap(), tapa = (p, g) => g.userData.segs || BULTO.has(p.t), P0 = new THREE.Vector3(); let firma = 0, tF = -1e9, puesta = '';
+export function vision(M) { const { motor, objs } = M, TAPA = new WeakMap(), tapa = (p, g) => g.userData.segs || g.userData.tapa || BULTO.has(p.t), P0 = new THREE.Vector3(); let firma = 0, tF = -1e9, puesta = '';
   const cj = document.createElement('div'); cj.id = 'mvis'; M.raiz.appendChild(cj); const rot = NIVEL.map(() => { const e = document.createElement('span'); e.className = 'metq'; e.hidden = true; cj.appendChild(e); return { e, v: null }; });
   // los tramos que tapan de una pieza, en metros del mundo: lo macizo de sus paredes (sin vidrios) o, si es algo alto que ocupa lugar, sus cuatro costados
   function tramos(p, g) { const { x, y, z } = g.position, r = g.rotation.y, k = [x, y, z, r].join(), v = TAPA.get(g); if (v && v.k === k) return v; const c = Math.cos(r), s = Math.sin(r), T = { k, L: [], x0: 1e9, z0: 1e9, x1: -1e9, z1: -1e9 };

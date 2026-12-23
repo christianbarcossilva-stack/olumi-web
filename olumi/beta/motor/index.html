@@ -12,9 +12,9 @@
 @font-face{font-family:"Hanken Grotesk";font-weight:500;font-display:swap;src:url(/letras/hanken-grotesk.woff2?v=1) format("woff2")}
 @font-face{font-family:"Hanken Grotesk";font-weight:600;font-display:swap;src:url(/letras/hanken-grotesk.woff2?v=1) format("woff2")}
 @font-face{font-family:"Hanken Grotesk";font-weight:700;font-display:swap;src:url(/letras/hanken-grotesk.woff2?v=1) format("woff2")}</style>
-<link rel="stylesheet" href="motor.css?v=d1201eb9">
-<link rel="stylesheet" href="editor.css?v=d1201eb9">
-<script src="./sonido.js?v=d1201eb9"></script>
+<link rel="stylesheet" href="motor.css?v=dadd0ea4">
+<link rel="stylesheet" href="editor.css?v=dadd0ea4">
+<script src="./sonido.js?v=dadd0ea4"></script>
 <script type="importmap">{"imports":{"three":"./lib/three-0.188.min.js","three/addons/RoomEnvironment.js":"./lib/three-0.188.min.js","three/addons/GLTFLoader.js":"./lib/three-0.188.min.js","three/addons/SkeletonUtils.js":"./lib/three-0.188.min.js","three/addons/BufferGeometryUtils.js":"./lib/three-0.188.min.js"}}</script>
 <script>// three (820 KB, 0.188 con los agregados adentro) está a tres saltos de import: se pide ya, en paralelo con el resto (creado por un script, así la CSP con 'strict-dynamic' lo deja)
 { const l = document.createElement('link'); l.rel = 'modulepreload'; l.href = './lib/three-0.188.min.js'; document.head.append(l); }</script>
@@ -27,7 +27,7 @@
 <script type="module">
 // Maqueta con el motor común, versión beta (lo nuevo se prueba acá antes de pasar a /motor/). Dentro de la app de Ondi lee el cliente de window.parent.__ondiMaqueta;
 // sola, abre una escena de ejemplo (?escena=deposito) o la guardada en este navegador.
-import { abrirMaqueta } from './maqueta.js?v=d1201eb9';
+import { abrirMaqueta } from './maqueta.js?v=dadd0ea4';
 const P = new URLSearchParams(location.search), app = P.get('app') || 'ondi';
 document.documentElement.dataset.app = app;
 let host = null; try { host = !P.has('solo') && window.parent !== window && (window.parent.__maquetaHost || window.parent.__ondiMaqueta) || null; } catch (e) {} // solo=1: escena propia aunque esté adentro de una app (el simulador de cámaras)

@@ -3040,6 +3040,7 @@ html.sem-dedo,html.sem-dedo *{-webkit-user-select:none;user-select:none}
 .rop-q>span{display:grid;min-width:0}.rop-q>span small{font-size:11.5px;color:var(--muted)}.rop-q .rop-n{font-size:13px;white-space:nowrap}.rop-q>small{grid-column:1/-1;font-size:12.5px;color:var(--muted)}
 @media (max-width:520px){.vhead:has(.rop-tabs) .tools{flex:1 1 100%}.rop-tabs{flex:1 1 100%;display:flex}.rop-tabs button{flex:1}.rop-per{flex:1 1 100%}}
 @media (prefers-reduced-motion:reduce){.inf-pv i,.rop-n,.rop-o,.rop-c{transition:none}}
+</style>
 <style id="nvcss">/* ---------- 1.61 · íconos a elección (svg.oi) y menú «Nuevo» (.nav.nv): ver el bloque 1.61 al final ---------- */
 svg.oi{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
 svg.oi :is(.oi-f,.oi-d,.oi-dc,.oi-l){stroke:none}
@@ -10632,14 +10633,14 @@ function ajustes16Html(){
 /* --- subcontratistas: solo su día, sus tareas y su historial --- */
 /* 1.19: tabla de roles · qué ve cada rol (null = todo). El dueño y el administrador ven todo. */
 const SUBV=['campo','proyectos','trabajos','ajustes','menu'];
-const TECV=['oficina','campo','gastos','calendario','tickets','trabajos','proyectos','tecnicos','inventario','clientes','ajustes','menu'];
+const TECV=['oficina','campo','gastos','calendario','tickets','trabajos','proyectos','tecnicos','observ','inventario','clientes','ajustes','menu'];
 const ROLV={
   owner:null,admin:null,
-  encargado:['oficina','agentes','gastos','vivo','hoy','bandeja','tickets','calendario','campo','trabajos','proyectos','tecnicos','inventario','pipeline','clientes','presupuestos','agenda','reportes','mas','ajustes','menu'],
+  encargado:['oficina','agentes','gastos','vivo','hoy','bandeja','tickets','calendario','campo','trabajos','proyectos','tecnicos','observ','inventario','pipeline','clientes','presupuestos','agenda','reportes','mas','ajustes','menu'],
   ventas:['oficina','agentes','campo','calendario','proyectos','pipeline','clientes','presupuestos','agenda','inventario','mas','ajustes','menu'],
-  administracion:['oficina','agentes','campo','bandeja','calendario','trabajos','inventario','clientes','presupuestos','facturacion','gastos','personal','agenda','reportes','mas','ajustes','menu'],
+  administracion:['oficina','agentes','campo','bandeja','calendario','trabajos','observ','inventario','clientes','presupuestos','facturacion','gastos','personal','agenda','reportes','mas','ajustes','menu'],
   tecnico:TECV,subcontratista:SUBV,
-  viewer:['oficina','gastos','vivo','hoy','bandeja','tickets','calendario','campo','trabajos','proyectos','tecnicos','inventario','pipeline','clientes','presupuestos','facturacion','agenda','reportes','mas','ajustes','menu']};
+  viewer:['oficina','gastos','vivo','hoy','bandeja','tickets','calendario','campo','trabajos','proyectos','tecnicos','observ','inventario','pipeline','clientes','presupuestos','facturacion','agenda','reportes','mas','ajustes','menu']};
 const ROLV_TXT={owner:'Todo, incluido el plan y el equipo',admin:'Todo, incluido el plan y el equipo',encargado:'Todo lo operativo y comercial; sin facturación ni plan, y sin cambiar el armado del panel ni los ajustes de la empresa',ventas:'Bandeja, tickets, CRM, clientes, presupuestos, proyectos y seguimientos',administracion:'Bandeja, tickets, clientes, presupuestos, facturación, inventario, técnicos y reportes',tecnico:'Mi día, calendario, tickets, historial, proyectos y relevamientos, sus horas, su camioneta (solo lectura) y clientes, sin precios ni facturas',subcontratista:'Solo su día, sus tareas y su historial',viewer:'Ve casi todo, no cambia nada'};
 const roleViews=()=>PORTAL()?null:(ROLV[ROLE]===undefined?null:ROLV[ROLE]);
 /* 1.26: en vivo como extra */
@@ -12119,7 +12120,7 @@ saveObs=async function(){
   closeSheet();toast(`Observación guardada, a cargo de ${personName(resp).replace(' (vos)','')}. Les avisé a ${tecs.length===1?'él':tecs.length+' técnicos'}.`);sr()};
 /* --- la pantalla --- */
 const OBV={est:'pend',tec:'',pry:'',ori:'',q:''};
-function obVisibles(){const lead=isLead();return arr('obs').filter(o=>lead||(o.tecnicos||[]).includes(ME)||o.responsable===ME)}
+function obVisibles(){const todas=isLead()||['administracion','viewer'].includes(ROLE);return arr('obs').filter(o=>todas||(o.tecnicos||[]).includes(ME)||o.responsable===ME)}
 function vObserv(){const lead=isLead(),todas=obVisibles(),q=qn(OBV.q||'');
   const pasa=o=>(OBV.est==='todas'||(OBV.est==='pend'&&(o.estado||'abierta')==='abierta')||(OBV.est==='cerrar'&&o.estado==='arreglada')||(OBV.est==='cerradas'&&o.estado==='cerrada'))
     &&(!OBV.tec||obCargo(o)===OBV.tec||(o.tecnicos||[]).includes(OBV.tec))&&(!OBV.pry||o.proyectoId===OBV.pry)&&(!OBV.ori||(o.origen||'equipo')===OBV.ori)
@@ -12145,8 +12146,6 @@ function vObserv(){const lead=isLead(),todas=obVisibles(),q=qn(OBV.q||'');
     <div class="kpis" style="margin:4px 0 14px"><div class="kpi"><span class="k">Para resolver</span><b class="num">${ab.length}</b></div><div class="kpi"><span class="k">Arregladas, falta cerrar</span><b class="num">${ar.length}</b></div><div class="kpi"><span class="k">De hace más de 7 días</span><b class="num">${ab.filter(o=>obDias(o)>=7).length}</b></div></div>
     ${kar}${seg}${filtros}${l.length?dsk+mob:vacio}`}
 VIEWS.observ=vObserv;NEWBY.observ=['obs','Observación'];
-try{MENUEXTRA.observ=['Observaciones','Lo que quedó mal en las obras y quién lo resuelve'];const op=MENUSEC.find(x=>x[0]==='Operación');if(op&&!op[1].includes('observ'))op[1].splice(op[1].indexOf('tecnicos')+1,0,'observ');
-  [TECV,ROLV.encargado,ROLV.viewer,ROLV.administracion].forEach(l=>{if(Array.isArray(l)&&!l.includes('observ'))l.push('observ')})}catch(e){}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[data-obv]');if(!b)return;const [k,...r]=b.dataset.obv.split(':'),v=r.join(':');
   if(k==='est')OBV.est=v;else if(k==='tec')OBV.tec=OBV.tec===v?'':v;sr()});
 document.addEventListener('change',e=>{const s=e.target;if(!s||s.tagName!=='SELECT'||!s.dataset.obv)return;OBV[s.dataset.obv]=s.value;sr()});
@@ -13238,9 +13237,9 @@ function saveTabs(){const v=[0,1,2].map(i=>$('#tab_'+i)?.value).filter(Boolean);
 function ofiMiDia(){if(!ME)return'';const jobs=arr('trabajos').filter(j=>j.fecha===today()&&(j.tecnicos||[]).includes(ME)).sort((a,b)=>(a.hora||'').localeCompare(b.hora||''));
   const tar=misTareasHtml();
   return`<section class="group ofidia"><h2>Tu día <span class="num">${jobs.length}</span><button class="btn ghost" data-view="campo" style="margin-left:auto;min-height:32px">Ver todo lo tuyo</button></h2>${jobs.length?`<div class="jobs">${jobs.slice(0,4).map(jobCard).join('')}</div>${jobs.length>4?`<p class="hint">y ${jobs.length-4} más en Mi día</p>`:''}`:'<p class="hint" style="margin:0 0 6px">No tenés visitas asignadas para hoy.</p>'}</section>${tar}`}
-const MENUSEC=[['Inicio',['oficina','campo','inicio']],['Operación',['vivo','bandeja','tickets','calendario','proyectos','planos','tecnicos']],['Comercial',['pipeline','clientes','presupuestos','agenda','trabajos']],
+const MENUSEC=[['Inicio',['oficina','campo','inicio']],['Operación',['vivo','bandeja','tickets','calendario','proyectos','planos','tecnicos','observ']],['Comercial',['pipeline','clientes','presupuestos','agenda','trabajos']],
   ['Administración',['facturacion','gastos','personal','reportes','inventario','agentes']],['Empresa',['mas','ajustes','plan','admin']]];
-const MENUEXTRA={campo:['Mi día','Tus visitas, tareas y relevamientos'],tickets:['Tickets','Pedidos y fallas de los clientes'],calendario:['Calendario','Visitas de la semana'],pipeline:['CRM','Oportunidades y embudo de ventas'],tecnicos:['Técnicos','Fichas, horas, productividad y liquidación']};
+const MENUEXTRA={campo:['Mi día','Tus visitas, tareas y relevamientos'],observ:['Observaciones','Lo que quedó mal en las obras y quién lo resuelve'],tickets:['Tickets','Pedidos y fallas de los clientes'],calendario:['Calendario','Visitas de la semana'],pipeline:['CRM','Oportunidades y embudo de ventas'],tecnicos:['Técnicos','Fichas, horas, productividad y liquidación']};
 
 
 /* ---------- 1.44: espacio personal (Mi día con el nombre de cada uno) y horas de soporte ---------- */

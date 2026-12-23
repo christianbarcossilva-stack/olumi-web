@@ -1,0 +1,20 @@
+# La puerta de control: cada cambio que llega a main se revisa solo (servidor/pruebas/control.js: el código de todas las páginas y abrirlas
+# todas, en compu y celular). El servidor (servidor/propio/ut-publicar) publica el último cambio que pasó: algo roto no llega a la web.
+# De a uno y sin cancelar el que está corriendo: con muchos cambios seguidos se revisa el último que haya.
+name: Control antes de publicar
+on:
+  push: { branches: [main] }
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: control, cancel-in-progress: false }
+jobs:
+  control:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout-cone-mode: false, sparse-checkout: "/*\n!/ondi/scanner/descargas/\n!/servidor/instaladores/\n" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm i -g playwright@1.63 esbuild@0.24.2 --no-audit --no-fund && playwright install --with-deps chromium
+      - run: NODE_PATH=$(npm root -g) node servidor/pruebas/control.js

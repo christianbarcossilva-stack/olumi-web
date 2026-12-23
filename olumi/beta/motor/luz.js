@@ -4,12 +4,12 @@
 // rebota. El resultado va a texturas que leen todos los materiales (sombreado.js). Mirando de arriba, los cielorrasos no se dibujan, como en Los Sims.
 //   · Todo se mira solo: si cambia una pared, un mueble, la hora o el clima, se vuelve a calcular. Mientras tanto queda lo que había.
 //   · Lo que se guarda en la maqueta es opcional: recinto.cielo ('' según el lugar, placas, yeso, chapa, losa o no) y recinto.luz.
-import { THREE } from './nucleo.js?v=d1201eb9';
-import { LUZ, PAG } from './sombreado.js?v=d1201eb9';
-import * as TE from './techos.js?v=d1201eb9';
-import { contorno, nivelDe, ALTO_PLANTA, areaSig, tonoDe, TIPOS, ABERTURAS, arcoDe, curvaDe, colgadoDe } from './piezas.js?v=d1201eb9';
-import { materialDe } from './obra.js?v=d1201eb9';
-import * as M3 from './muebles3d.js?v=d1201eb9';
+import { THREE } from './nucleo.js?v=dadd0ea4';
+import { LUZ, PAG } from './sombreado.js?v=dadd0ea4';
+import * as TE from './techos.js?v=dadd0ea4';
+import { contorno, nivelDe, ALTO_PLANTA, areaSig, tonoDe, TIPOS, ABERTURAS, arcoDe, curvaDe, colgadoDe } from './piezas.js?v=dadd0ea4';
+import { materialDe } from './obra.js?v=dadd0ea4';
+import * as M3 from './muebles3d.js?v=dadd0ea4';
 
 const T = 0.1, TAU = Math.PI * 2;   // T: metros de cada cuadro del mapa de ambientes
 const dentro = (x, z, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[i], b = P[j]; if ((a[1] > z) !== (b[1] > z) && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
@@ -24,7 +24,7 @@ const CIELOS = { oficina: 'placas', casa: 'yeso', humedo: 'yeso', deposito: 'cha
 export function luz(M) { const { motor, objs, mundo } = M, G = new THREE.Group(); G.name = 'cielorrasos'; motor.scene.add(G);
   const L = { regs: [], firma: '', gen: 0, listo: 0, ms: 0, tris: 0, info: null, hay: false, dentro: 0 }; let obreros = [], roto = false;
   // tantos obreros como núcleos sobren (hasta seis): los mapas de luz se reparten entre todos
-  try { const n = Math.max(1, Math.min(motor.tactil ? 2 : 6, (navigator.hardwareConcurrency || 4) - 2)); for (let i = 0; i < n; i++) { const o = new Worker(new URL('./luz-obrero.js?v=d1201eb9', import.meta.url)); o.van = 0; o.onmessage = e => llego(e.data, o); o.onerror = e => { roto = true; console.warn('[luz] sin cálculo de luz', e.message); }; obreros.push(o); } } catch (e) { roto = true; }
+  try { const n = Math.max(1, Math.min(motor.tactil ? 2 : 6, (navigator.hardwareConcurrency || 4) - 2)); for (let i = 0; i < n; i++) { const o = new Worker(new URL('./luz-obrero.js?v=dadd0ea4', import.meta.url)); o.van = 0; o.onmessage = e => llego(e.data, o); o.onerror = e => { roto = true; console.warn('[luz] sin cálculo de luz', e.message); }; obreros.push(o); } } catch (e) { roto = true; }
 
   // ---------- las paredes de la maqueta, por altura de piso ----------
   // cada pared: { ax, az, bx, bz, m: medio grosor, ex: lo que sobresale su cara de adentro, h: alto, t: tipo, p: pieza, i: lado, v: solo separa (lado abierto) }
@@ -33,7 +33,8 @@ export function luz(M) { const { motor, objs, mundo } = M, G = new THREE.Group()
       if ((p.t === 'recinto' || p.t === 'pared') && p.pts && p.pts.length > 1) { const cer = p.t === 'recinto'; if (cer && p.pts.length < 3) continue; const y0 = g.position.y + (+p.y || 0) + (+p.plat || 0), alto = +p.alto || 2.6, n = p.pts.length, tipos = p.pts.map((_, i) => ((p.lados || {})[i] || {}).tipo || p.tipo || 'maciza'), abierto = cer && tipos.every(t => t === 'sin'); if (abierto && !p.techo) continue; const V = nivel(y0); V.H = Math.max(V.H, alto);
         if (cer) V.R.push({ p, P: contorno(p), y0, alto, area: Math.abs(areaSig(p.pts)) });
         const sg = cer ? (areaSig(p.pts) > 0 ? 1 : -1) : p.interior === '-1' ? -1 : 1;
-        for (let i = 0; i < (cer ? n : n - 1); i++) { const a = p.pts[i], b = p.pts[(i + 1) % n], t = tipos[i], m = t === 'vidrio' ? 0.035 : t === 'cortina' ? 0.05 : t === 'reja' ? 0.025 : (+p.grosor || 0.15) / 2; if (t === 'sin' && !cer) continue; const c = curvaDe(p, i), W = (q, r, u0) => V.W.push({ ax: q[0], az: q[1], bx: r[0], bz: r[1], m, ex: p.revoque ? 0.012 : 0, sg, h: t === 'media' ? Math.min(1.1, alto) : alto, ht: alto, t, p, i, y0, u0, curva: !!c, v: t === 'sin' });
+        for (let i = 0; i < (cer ? n : n - 1); i++) { const a = p.pts[i], b = p.pts[(i + 1) % n], t = tipos[i], La = (p.lados || {})[i] || {}, al = +La.alto || alto, m = t === 'vidrio' ? 0.035 : t === 'cortina' ? 0.05 : t === 'reja' ? 0.025 : (+La.grosor || +p.grosor || 0.15) / 2;   // un lado puede tener su propio alto y grosor
+           if (t === 'sin' && !cer) continue; const c = curvaDe(p, i), W = (q, r, u0) => V.W.push({ ax: q[0], az: q[1], bx: r[0], bz: r[1], m, ex: p.revoque ? 0.012 : 0, sg, h: t === 'media' ? Math.min(1.1, al) : al, ht: al, t, p, i, y0, u0, curva: !!c, v: t === 'sin' });
           if (Math.abs(c) > 0.02) { const A = arcoDe(a, b, c), k = Math.max(4, Math.ceil(A.len / 0.3)); let q = a; for (let j = 1; j <= k; j++) { const w = A.en(A.len * j / k), r = [w.x, w.z]; W(q, r, A.len * (j - 1) / k); q = r; } } else W(a, b, 0); } }
       else if (p.t === 'galpon' || p.t === 'edificio') { const c = Math.cos(p.r || 0), s = Math.sin(p.r || 0), w = p.ancho / 2, d = p.fondo / 2, aM = (x, z) => [p.x + x * c + z * s, p.z - x * s + z * c], N0 = p.t === 'edificio' ? Math.max(1, Math.round(p.pisos || 1)) : 1, hp = p.t === 'edificio' ? +p.altoPiso || 3.6 : +p.alto, cu = [[-w, -d], [w, -d], [w, d], [-w, d]].map(q => aM(...q));
         for (let k = 0; k < N0; k++) { const y0 = g.position.y + k * hp, V = nivel(y0), e = p.t === 'edificio' && p.plano ? 0.1 : 0.125, q = { ...p, techo: 'losa', _edif: k, nombre: p.nombre || '' }, alto = p.t === 'edificio' ? hp - 0.3 : hp - (p.estilo === 'logistico' ? 0.17 : 0); V.H = Math.max(V.H, alto); V.R.push({ p: q, P: cu, y0, alto, area: p.ancho * p.fondo, edif: true });
@@ -127,7 +128,9 @@ export function luz(M) { const { motor, objs, mundo } = M, G = new THREE.Group()
   const saltea = m => !m || m.visible === false || m.blending === THREE.AdditiveBlending || m.colorWrite === false || (m.transparent && (m.opacity ?? 1) < 0.9) || m.alphaTest > 0 || m.isShaderMaterial || m.isSpriteMaterial || m.isLineBasicMaterial;
   const VA = new THREE.Vector3(), MM = new THREE.Matrix4(), TRI = new WeakMap();
   // un número que cambia si a una pieza le cambia el dibujo (los muebles y la gente llegan después que su lugar: al llegar hay que calcular de nuevo)
-  const huella = g => { let h = 0; const anda = k => { if (k.isMesh && !k.userData.farol) h = (h * 31 + k.geometry.id + (k.visible ? 7 : 0) + (k.isInstancedMesh ? k.count * 13 : 0)) % 1e9; for (const c of k.children) anda(c); }; anda(g); return h; };
+  // con las paredes recortadas o la obra cortada con un plano (vistas.js), la luz es la de la obra entera: no cambia al girar la cámara ni al correr el corte
+  const seCuenta = k => k.userData.vl ? !k.userData.vl.endsWith('c') : k.visible, esta = g => g.visible || !!g.userData.suelto || !!g.userData.fueraCorte;
+  const huella = g => { let h = 0; const anda = k => { if (k.isMesh && !k.userData.farol) h = (h * 31 + k.geometry.id + (seCuenta(k) ? 7 : 0) + (k.isInstancedMesh ? k.count * 13 : 0)) % 1e9; for (const c of k.children) anda(c); }; anda(g); return h; };
   // triángulos de una pieza (quedan guardados mientras la pieza no se rehaga ni se mueva)
   const LAMPARA = /^(lamp|aplique|ventilador|ceilingFan)/, CUELGA = /colgante|lineal|Ceiling|ventilador|ceilingFan/;
   function triDe(g) { const f = [g.uuid, huella(g), g.position.x, g.position.y, g.position.z, g.rotation.y, motor.tema, M.capas().techos].join(), v = TRI.get(g); if (v && v.f === f) return v; const P = [], A = [], b = new THREE.Box3(); g.updateMatrixWorld(true);
@@ -136,14 +139,14 @@ export function luz(M) { const { motor, objs, mundo } = M, G = new THREE.Group()
           P.push(X[a * 3], X[a * 3 + 1], X[a * 3 + 2], X[d * 3], X[d * 3 + 1], X[d * 3 + 2], X[o * 3], X[o * 3 + 1], X[o * 3 + 2]); if (vc) A.push(c[0] * cv.getX(a), c[1] * cv.getY(a), c[2] * cv.getZ(a), dos); else A.push(c[0], c[1], c[2], dos); } } };
     // los muebles se dibujan de a tandas, en otro lado: acá queda su forma simple, y el color de cada zona sale de su acabado
     const mueble = k => { const q = k.userData.mueble, po = k.geometry.attributes.position, ix = k.geometry.index, zn = k.geometry.userData.zonas || []; for (const h of k.geometry.groups) { const a = M3.acabado(M3.acabadoDe(q, zn[h.materialIndex])); if (/^(vidrio|esmerilado|malla|visor)$/.test(a.clase)) continue; const c = typeof a.color === 'string' && a.color[0] === '#' ? new THREE.Color(a.color) : { r: 0.2, g: 0.2, b: 0.2 }; for (let i = h.start; i < h.start + h.count; i++) { VA.fromBufferAttribute(po, ix.getX(i)).applyMatrix4(k.matrixWorld); P.push(VA.x, VA.y, VA.z); } for (let i = 0; i < h.count; i += 3) A.push(c.r, c.g, c.b, 0); } };
-    const pz = g.userData.pieza, anda = k => { if (!k.visible && k !== g) return; if (k.userData.mueble) { if (!LAMPARA.test(pz && pz.modelo || '')) mueble(k); return; } if (k.userData.campo || k.userData.noPica || k.isSprite || k.isLine || k.isPoints || k.isSkinnedMesh) return; if (k.isMesh && (k.castShadow || k.receiveShadow) && !(k.renderOrder > 0)) { if (k.isInstancedMesh) { if (k.count < 3000) for (let i = 0; i < k.count; i++) { k.getMatrixAt(i, MM); MM.premultiply(k.matrixWorld); una(k, MM); } } else una(k, k.matrixWorld); } for (const c of k.children) anda(c); }; anda(g);
+    const pz = g.userData.pieza, anda = k => { if (k !== g && !seCuenta(k)) return; if (k.userData.mueble) { if (!LAMPARA.test(pz && pz.modelo || '')) mueble(k); return; } if (k.userData.campo || k.userData.noPica || k.isSprite || k.isLine || k.isPoints || k.isSkinnedMesh) return; if (k.isMesh && (k.castShadow || k.receiveShadow) && !(k.renderOrder > 0)) { if (k.isInstancedMesh) { if (k.count < 3000) for (let i = 0; i < k.count; i++) { k.getMatrixAt(i, MM); MM.premultiply(k.matrixWorld); una(k, MM); } } else una(k, k.matrixWorld); } for (const c of k.children) anda(c); }; anda(g);
     // una persona tapa la luz como un cilindro
     if (g.userData.pieza && g.userData.pieza.t === 'persona') { const x = g.position.x, y = g.position.y, z = g.position.z, sen = g.userData.pieza.pose === 'sentado', al = sen ? 1.3 : 1.72; for (let i = 0; i < 8; i++) { const a = i / 8 * TAU, d = (i + 1) / 8 * TAU, r = 0.19, q = [[x + Math.cos(a) * r, y + 0.06, z + Math.sin(a) * r], [x + Math.cos(d) * r, y + 0.06, z + Math.sin(d) * r], [x + Math.cos(d) * r, y + al, z + Math.sin(d) * r], [x + Math.cos(a) * r, y + al, z + Math.sin(a) * r]]; P.push(...q[0], ...q[3], ...q[2], ...q[0], ...q[2], ...q[1]); A.push(0.3, 0.28, 0.27, 1, 0.3, 0.28, 0.27, 1); } }
     for (let i = 0; i < P.length; i += 3) b.expandByPoint(VA.set(P[i], P[i + 1], P[i + 2])); const o = { f, P: new Float32Array(P), A: new Float32Array(A), b }; TRI.set(g, o); return o; }
 
   // ---------- armar el trabajo y mandarlo ----------
   let atlas = null;
-  const NOTRI = /^(terreno|calle|rotonda|losas|plano|estacionamiento|loma|relieve|playa|fibra|agua|cerco|postes|linea|arbol|arboles|matas|fila|bloqueCont)$/;
+  const NOTRI = /^(terreno|calle|rotonda|losas|plano|estacionamiento|loma|relieve|playa|fibra|agua|cerco|postes|linea|arbol|arboles|matas|fila|bloqueCont|bandeja|canos|cablecanal|cajapaso|baranda)$/;
   function calcular() { const t0 = performance.now(), { regs, hojas } = ambientes(); sombrasPared(); L.nuevas = regs; for (const R of regs) completar(R); for (const R of regs) { R.bordes = []; aberturas(R); lamparas(R); } for (const H of hojas) { H.tramos = tramos(H, regs); for (const S of H.tramos) S.R.bordes.push(S); }
     // cielorrasos: se conservan los que no cambiaron
     const usados = new Set(); for (const R of regs) { const k = R.key + '|' + [R.auto, R.estilo, R.yTecho.toFixed(3), R.an.toFixed(4), R.puestas.map(q => q.map(v => v.toFixed(2)).join()).join(';'), R.prende, R.due ? JSON.stringify(R.due.P) : R.area, motor.tema, R.tipoLuz, R.luces.length].join('|'); let g = CIELO_G.get(k); if (!g) { g = dibujarCielo(R); CIELO_G.set(k, g); G.add(g); } R.g = g; usados.add(k); } for (const [k, g] of CIELO_G) if (!usados.has(k)) { G.remove(g); g.traverse(q => { if (q.isMesh) { q.geometry.dispose(); if (q.isInstancedMesh) { q.material.dispose(); q.dispose(); } } }); CIELO_G.delete(k); }
@@ -151,7 +154,7 @@ export function luz(M) { const { motor, objs, mundo } = M, G = new THREE.Group()
     armarAtlas(regs, hojas); if (roto) return;
     // la obra: todo lo que está a menos de 3 m de algún ambiente
     const cajas = regs.map(R => { const b = new THREE.Box3(); for (const [u, v] of [[R.u0, R.v0], [R.u1, R.v0], [R.u1, R.v1], [R.u0, R.v1]]) b.expandByPoint(VA.set(u * R.cs - v * R.sn, R.y0, u * R.sn + v * R.cs)); b.max.y = R.yMax; return b.expandByScalar(3); }), partes = []; let n = 0;
-    for (const g of objs.values()) { const p = g.userData.pieza; if (!g.visible || !p || NOTRI.test(p.t) || p._p) continue; const o = triDe(g); if (!o.P.length || !cajas.some(b => b.intersectsBox(o.b))) continue; if (o.P.length > 9 * 150000) continue; partes.push(o); n += o.P.length; }
+    for (const g of objs.values()) { const p = g.userData.pieza; if (!esta(g) || !p || NOTRI.test(p.t) || p._p) continue; const o = triDe(g); if (!o.P.length || !cajas.some(b => b.intersectsBox(o.b))) continue; if (o.P.length > 9 * 150000) continue; partes.push(o); n += o.P.length; }
     for (const R of regs) if (R.auto) { const v0 = R.g.visible; R.g.visible = true; const k = R.g.children[0]; if (k && k.userData.cielo) { R.g.updateMatrixWorld(true); const po = k.geometry.attributes.position, P = new Float32Array(po.count * 3), A = [], c = colorDe(k.material); for (let i = 0; i < po.count; i++) { VA.fromBufferAttribute(po, i).applyMatrix4(k.matrixWorld); P.set([VA.x, VA.y, VA.z], i * 3); if (i % 3 === 0) A.push(c[0], c[1], c[2], 1); } partes.push({ P, A: new Float32Array(A) }); n += P.length; } R.g.visible = v0; }
     const P = new Float32Array(n), A = new Float32Array(n / 9 * 4); let a = 0; for (const o of partes) { P.set(o.P, a); A.set(o.A, a / 9 * 4); a += o.P.length; } L.tris = n / 9; for (const o of obreros) o.postMessage({ t: 'obra', P, A });
     pedir(); faroles(); L.ms = Math.round(performance.now() - t0); }
@@ -242,7 +245,7 @@ export function luz(M) { const { motor, objs, mundo } = M, G = new THREE.Group()
     LUZ.c0.set(R.u0, R.yPiso, R.v0, 0); LUZ.c1.set(R.u1, R.yTecho, R.v1, 0); LUZ.c2.set(mx * R.cs + mz * R.sn, y, -mx * R.sn + mz * R.cs, Math.log2(rt.width) - 3); LUZ.k.z = R.fila; motor.dirty = true; }
 
   // ---------- en cada cuadro ----------
-  const firma = () => { let s = motor.tema + (M.capas().techos ? 1 : 0) + (motor.calidad && motor.calidad()); for (const g of objs.values()) { const p = g.userData.pieza; if (!p || p._vivo || NOTRI.test(p.t) || g.userData.anda) continue; s += '|' + g.id + (g.visible ? 1 : 0) + ',' + huella(g) + ',' + (g.position.x * 100 | 0) + ',' + (g.position.z * 100 | 0) + ',' + (g.rotation.y * 100 | 0) + ',' + (g.position.y * 100 | 0); } return s; };
+  const firma = () => { let s = motor.tema + (M.capas().techos ? 1 : 0) + (motor.calidad && motor.calidad()); for (const g of objs.values()) { const p = g.userData.pieza; if (!p || p._vivo || NOTRI.test(p.t) || g.userData.anda) continue; s += '|' + g.id + (esta(g) ? 1 : 0) + ',' + huella(g) + ',' + (g.position.x * 100 | 0) + ',' + (g.position.z * 100 | 0) + ',' + (g.rotation.y * 100 | 0) + ',' + (g.position.y * 100 | 0); } return s; };
   const firmaL = () => [motor.hora, motor.clima, motor.estilo, motor.rumbo()].join(); let rev = 0, fL = '', tSube = -1e9, exK = 1;
   // lo que cuelga del cielorraso (paneles, lámparas, aire, proyector) se esconde con él al mirar de arriba: con el que se pone solo, si no se está editando; con el techo propio de un recinto, cuando los techos están sacados. Lo elegido queda. Su luz sigue. Va por capas y no con «visible», que es de las capas de la maqueta
   function colgado(R, si) { for (const g of R.cuelgan || []) { const ver = si || g.userData.pieza === M.SEL; if (!g.userData.escondida === ver) continue; g.userData.escondida = !ver; g.traverse(k => { k.layers.mask = ver ? 1 : 0; }); motor.dirty = true; } }
@@ -263,4 +266,4 @@ export function luz(M) { const { motor, objs, mundo } = M, G = new THREE.Group()
     for (let i = 0; i < 3; i++) { const q = va ? Math.pow(R.brillo / Math.max(1e-4, R.color[i]), 0.75) : 1; if (Math.abs(q - B[i]) > 0.002) { B[i] += (q - B[i]) * a; mueve = true; } else B[i] = q; } return mueve; });
   // para una foto: el ambiente de la cámara se calcula de nuevo con mapas mucho más finos (queda así hasta que algo cambie)
   L.fina = (avance, corta) => new Promise(r => { const R = L.enCam(); if (!R || roto || motor.tactil) return r(false); L.paraFoto = R.key; L.firma = ''; const g = L.gen, i = setInterval(() => { const va = L.gen > g; if (corta && corta() || (va && L.listo >= 1)) { clearInterval(i); L.paraFoto = null; const q = L.enCam(); if (va && L.listo >= 1 && q) { cuboK = claveCubo(q); reflejar(q); LUZ.k.w = 1; } r(va && L.listo >= 1); } else if (va) avance(L.listo); }, 120); });
-  L.recalcular = () => { L.firma = ""; }; L.pedir = pedir; L.LUZ = LUZ; Object.defineProperty(L, "atlas", { get: () => atlas }); motor.luz = L; return L; }
+  L.recalcular = () => { L.firma = ""; }; L.pedir = pedir; L.LUZ = LUZ; L.sombras = sombrasPared; Object.defineProperty(L, "atlas", { get: () => atlas }); motor.luz = L; return L; }

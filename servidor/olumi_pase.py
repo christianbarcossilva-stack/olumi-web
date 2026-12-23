@@ -13,6 +13,7 @@ Qué cambia de la beta a la app (el index es el mismo: la app se da cuenta sola 
 - El resto (oficina.html, config.js, motor/, 3d/, lib/, vendor/, i18n/, íconos) va igual; lo que la beta ya no tiene se borra de la app.
 """
 import datetime, json, pathlib, re, shutil, sys
+from partir import NUESTRO, partir
 
 # LLAVE de las empresas tercerizadas (Técnicos › Tercerizadas, «Mandar a», partes diarios, foto y GPS del subcontratista y sus
 # automatizaciones). Prendida el 17/12/2026: servidor/supabase/tercerizadas-1.61.sql ya está aplicado en la base (con el sí de Christian, 09:57).
@@ -32,6 +33,10 @@ COBRO_PORTAL = True
 # Apagada, en la app no aparece nada de la jornada (ni en Mi día ni en Ajustes). Para prenderla: lo de antes, poner True y volver a correr el pase.
 # Prendida el 20/12/2026: jornadas-1.67.sql aplicado; las dos versiones quedan, con «Tarjeta en Mi día» predeterminada (Christian 20/12 11:34 y 12:03).
 JORNADA = True
+# LLAVE de la página partida (22/12/2026, servidor/partir.py): el código y los estilos salen de la página a archivos con nombre propio, que se
+# bajan una sola vez por versión. Medido: abrir otra vez baja 20 KB en vez de 730 y con señal floja tarda 1 s en vez de 4,5. La persona no nota
+# otra cosa. Apagada hasta el «sí» de Christian. Prendida, hace falta esbuild (npm i -g esbuild).
+PARTIR = False
 
 R = pathlib.Path(__file__).resolve().parent.parent / 'olumi'
 B, A = R / 'beta', R / 'app'
@@ -92,12 +97,18 @@ def copiar(src, dst):
         if dst == A and d.name in NO_VAN:
             if d.name in ('demo-cliente.html', 'demo-relevar.html', 'avatares.html'): d.unlink()
             continue
-        if (src / d.name).exists(): continue
+        if (src / d.name).exists() or dst == A and NUESTRO.fullmatch(d.name): continue
         print('  se borra de la app (ya no está en la beta):', d.relative_to(R)); shutil.rmtree(d) if d.is_dir() else d.unlink()
 copiar(B, A)
 for f in ('oficina.html',) + tuple(str(p.relative_to(A)) for p in (A / 'motor').rglob('*.html')):
     t = (A / f).read_text(encoding='utf8')
     if re.search(r"""["'(`][^"'(`\s]*\.\./(?:\.\./)*olumi/beta/""", t): sys.exit(f'{f}: quedó una ruta a la beta')
+# la página partida: quedan también los archivos de la versión anterior, para quien justo la tenga abierta durante el cambio
+antes = set(NUESTRO.findall((A / 'index.html').read_text(encoding='utf8')))
+s, partes = partir(s) if PARTIR else (s, {})
+for n, t in partes.items(): (A / n).write_text(t, encoding='utf8')
+for f in A.iterdir():
+    if NUESTRO.fullmatch(f.name) and f.name not in antes | set(partes): f.unlink()
 (A / 'index.html').write_text(s, encoding='utf8')
 
 sw = (B / 'sw.js').read_text(encoding='utf8')
@@ -105,6 +116,10 @@ sw, k1 = re.subn(r"const CACHE = 'olumi-beta-v\d+'", f"const CACHE = 'olumi-app-
 sw, k2 = re.subn(r"k\.startsWith\('olumi-beta-'\)", "k.startsWith('olumi-app-')", sw)
 if (k1, k2) != (1, 1): sys.exit('sw.js: no encontré la caché de la beta')
 sw = sw.replace('En el mismo dominio viven la Olumi oficial, Ondi y Kliva', 'En el mismo dominio viven la beta, Ondi y Kliva').replace('cada actualización de la beta les borraba', 'cada actualización de Olumi les borraba')
+if partes:   # se guardan al instalar y se usan siempre del equipo: su nombre cambia con el contenido
+    for a, b in (('const SHELL = [', 'const SHELL = [' + ''.join(f"'{n}?v=1', " for n in partes)), (r'/\/(3d|lib)\//', r'/\/(3d|lib)\/|\/(app|estilo)\d?-[0-9a-f]{8}\.(js|css)$/')):
+        if sw.count(a) != 1: sys.exit(f'sw.js: no encontré {a}')
+        sw = sw.replace(a, b)
 (A / 'sw.js').write_text(sw, encoding='utf8')
 
 m = json.loads((B / 'manifest.webmanifest').read_text(encoding='utf8')); m.update(name='Olumi', short_name='Olumi')

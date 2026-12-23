@@ -2,8 +2,8 @@
 // son todos ítems separados que hacen un conjunto y conforman un edificio»).
 // partes(p, ctx) da las piezas sueltas que forman una construcción, en el mismo lugar y con las mismas medidas. Son piezas del catálogo de siempre
 // (pilar, pared con sus puertas y ventanas, losa, cerco, árbol, vehículo): se eligen, se corren, se giran, se copian y se sacan de a una.
-import { TIPOS, areaSig, puntosArboles, offset, aLoLargo } from './piezas.js?v=d1201eb9';
-import { partesDe } from './muebles3d.js?v=d1201eb9';
+import { TIPOS, areaSig, puntosArboles, offset, aLoLargo } from './piezas.js?v=dadd0ea4';
+import { partesDe } from './muebles3d.js?v=dadd0ea4';
 
 const R3 = v => Math.round(v * 1000) / 1000, corto = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
 const lugar = p => { const c = Math.cos(p.r || 0), s = Math.sin(p.r || 0); return (x, z) => [R3((p.x || 0) + x * c + z * s), R3((p.z || 0) - x * s + z * c)]; };
@@ -33,7 +33,7 @@ const D = {
     else for (const q of cuatro(L, w - 0.1, d - 0.1)) out.push(pared(q[0], q[1], { alto: p.alto, tipo: 'maciza', color: p.color })); return out; },
   // un recinto queda como piso y cada pared aparte, con sus puertas y ventanas
   recinto(p) { const n = p.pts.length, K = p.lados || {}; if ((p.huecos || []).some(h => h.acc)) return []; const out = [{ ...p, lados: Object.fromEntries(p.pts.map((q, i) => [i, { tipo: 'sin' }])), huecos: undefined }]; for (let i = 0; i < n; i++) { const q = K[i] || {}; if ((q.tipo || p.tipo) === 'sin') continue; const h = (p.huecos || []).filter(u => u.s === i).map(u => ({ ...u, s: 0 }));
-      out.push({ t: 'pared', pts: [[...p.pts[i]], [...p.pts[(i + 1) % n]]], y: p.y, nivel: p.nivel, alto: p.alto, grosor: p.grosor, y: +p.plat ? R3((+p.y || 0) + +p.plat) : p.y, lados: q.caras || q.curva ? { 0: { ...(q.caras && { caras: q.caras }), ...(q.curva && { curva: q.curva }) } } : undefined, tipo: q.tipo || p.tipo, color: q.color || p.color, aluminio: p.aluminio, hojas: p.hojas, huecos: h.length ? h : undefined }); } return out.length > 1 ? out : []; },
+      out.push({ t: 'pared', pts: [[...p.pts[i]], [...p.pts[(i + 1) % n]]], nivel: p.nivel, alto: p.alto, grosor: p.grosor, y: +p.plat ? R3((+p.y || 0) + +p.plat) : p.y, lados: q.caras || q.curva ? { 0: { ...(q.caras && { caras: q.caras }), ...(q.curva && { curva: q.curva }) } } : undefined, tipo: q.tipo || p.tipo, color: q.color || p.color, aluminio: p.aluminio, hojas: p.hojas, huecos: h.length ? h : undefined }); } return out.length > 1 ? out : []; },
   pared(p) { if (p.pts.length < 3 || (p.huecos || []).some(h => h.acc)) return []; return p.pts.slice(1).map((b, i) => { const q = (p.lados || {})[i] || {}, h = (p.huecos || []).filter(u => u.s === i).map(u => ({ ...u, s: 0 })); const { caras, curva, ...q2 } = q; return { ...p, ...q2, lados: caras || curva ? { 0: { ...(caras && { caras }), ...(curva && { curva }) } } : undefined, pts: [[...p.pts[i]], [...b]], huecos: h.length ? h : undefined }; }); },
   cerco(p) { const P = p.cerrado ? [...p.pts, p.pts[0]] : p.pts; return P.length < 3 ? [] : P.slice(1).map((b, i) => ({ ...p, cerrado: undefined, nombre: i ? undefined : p.nombre, pts: [[...P[i]], [...b]] })); },
   arboles(p, L, ctx) { return puntosArboles(p, ctx).map(([x, z, tipo, alto, maceta]) => ({ t: 'arbol', x: R3(x), z: R3(z), tipo, alto: R3(alto), maceta })); },

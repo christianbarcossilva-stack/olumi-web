@@ -875,7 +875,7 @@ main.mherr{padding-bottom:16px}main.mherr .wrap{gap:12px}
 <script src="../../idiomas.js?v=4" data-app="ondi" data-v="9"></script>
 <script src="../../tema.js?v=2"></script>
 <script src="../../sonido.js?v=1"></script>
-<script src="../../seguridad.js?v=1"></script>
+<script src="../../seguridad.js?v=1"></script><script src="../../errores.js?v=1"></script>
 <script src="../../apps.js?v=1"></script>
 <!-- diseño «hilo» (15/12): apagado de fábrica; se prende con ?diseno=hilo o en Ajustes › Apariencia (hilo.js). La clase se pone acá para que no parpadee el menú viejo -->
 <script>try{(function(){var q=new URLSearchParams(location.search).get('diseno'),v=q!=null&&/hilo|todo|normal|asistente|futuro/.test(q)?q:(localStorage.getItem('ondi.diseno')||''),t=String(v).toLowerCase().split(/[,\s+]+/);if(t.indexOf('hilo')>=0||t.indexOf('todo')>=0)document.documentElement.classList.add('d-hilo');})()}catch(e){}</script>
@@ -1050,6 +1050,8 @@ const editor = () => staff() && ['owner', 'admin', 'encargado', 'tecnico'].inclu
 const siteEd = () => editor() || (S.ctx && S.ctx.kind === 'acc' && S.myRol === 'editar');
 const admin = () => staff() && ['owner', 'admin'].includes(S.ctx.role);
 const orgId = () => S.ctx && S.ctx.org;
+// lo que falle (acá, en la maqueta o en una herramienta) llega solo al panel de Unity Tech, sin datos de nadie (/errores.js)
+if (window.UTErrores) UTErrores({ app: location.pathname.includes('/beta/') ? 'ondi-beta' : 'ondi', ver: 'motor ' + (MOTOR.match(/v=(\d+)/) || [])[1], sb: SB, org: () => !S.demo && orgId(), vista: () => S.view });
 // Mensajes para el cliente: el detalle técnico de un error va a la consola (para soporte), nunca a la pantalla
 const NO_CONECTA = 'Ondi no pudo conectarse. Probá de nuevo en un minuto; si sigue, escribinos a soporte@unitytech.uy.';
 const tecnico = (donde, e) => { try { console.warn('[ondi] ' + donde, e); } catch (x) {} };
@@ -1337,7 +1339,7 @@ async function simAbrir(id, tab) { const st = simSitio(id); if (!st) return; Obj
   if (!(S.simG || {})[id]) { await simEscena(id); if (S.site === st && S.tab !== 'maqueta') render(); } }
 function simPreparar(id, g) { S.demoAl = null; const k = 'sim:' + id; S.docPrev[k] = docCl(g); S.docT[k] = Date.now() + 1e12; for (const p of g.escena.piezas) if (SIM_EQ.includes(p.t)) p.uid = 'sim:' + p.id;   // en vivo de mentira: cada equipo responde (verde) salvo lo que tumba el simulacro de caída
   S.man[k] = []; S.eq[k] = { list: simEquipos(id, g), errs: [], wifi: null, at: new Date().toISOString() }; }
-const simEquipos = (id, g) => g.escena.piezas.filter(p => p.uid && p.t !== 'rack' && p.t !== 'gabinete').map(p => ({ id: p.id, mac: '', marca: 'demo', nombre: p.nombre || p.id, modelo: p.modelo || '', tipo: p.t === 'wifi' ? 'ap' : p.t, ip: simIP(g, p), mac: simMac(g, p), estado: simEst(id, p.id), origen: 'Simulación', version: '' }));
+const simEquipos = (id, g) => g.escena.piezas.filter(p => p.uid && p.t !== 'rack' && p.t !== 'gabinete').map(p => ({ id: p.id, marca: 'demo', nombre: p.nombre || p.id, modelo: p.modelo || '', tipo: p.t === 'wifi' ? 'ap' : p.t, ip: simIP(g, p), mac: simMac(g, p), estado: simEst(id, p.id), origen: 'Simulación', version: '' }));
 async function mountSim() { const st = S.site, s = st && SIMS.find(x => 'sim:' + x.id === st.id), box = $('#maqbox'); if (!s || !box) return; box.innerHTML = CARGA();
   const g = await simEscena(s.id); if (S.site !== st || $('#maqbox') !== box) return;   // la pantalla se volvió a armar mientras tanto: sigue la pasada nueva, esta se deja
   if (!g || !g.escena) { box.innerHTML = '<div class="empty">No se pudo abrir la simulación. Probá de nuevo.</div>'; return; }
