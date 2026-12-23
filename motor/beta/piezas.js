@@ -22,7 +22,7 @@ import * as M3 from './muebles3d.js?v=26';
 import * as AF from './afuera.js?v=19';
 import * as CE from './cerco.js?v=11';
 import { suelo3d, ribete, chacra } from './suelos.js?v=23';
-import { manchaCampo } from './vision.js?v=26';
+import { manchaCampo, pintaCampo } from './vision.js?v=26';
 import { LETRAS } from './letras.js?v=24';
 
 // ---------- materiales y formas compartidas ----------
@@ -173,10 +173,16 @@ function altoRack(p, ctx) { const u = uRack(p, ctx); return u ? u * U_RACK + (p.
 // Van un poco más grandes que en la realidad para que se vean en un predio, con su soporte según el montaje (columna o poste, pared, techo)
 // y una luz del color de su estado. En el piso, un aro chico marca dónde están (más grande si van en columna).
 function equipo(dibujo) { return (p, ctx) => { const g = new THREE.Group(), y = p.y ?? 3, est = (ctx.estado && ctx.estado(p)) || 'off', ec = COL.estado[est], mont = p.montaje || 'poste';
-  const cuerpo = new THREE.Group(); cuerpo.position.y = y; g.add(cuerpo); dibujo(cuerpo, p, ec, mont, ctx);
-  const b0 = +p.piso || 0; if (y - b0 > 0.6 && mont === 'poste') { const palo = cil(g, 0, b0, 0, 0.045, y - b0 - 0.05, mat('#9aa3ab', { metalness: 0.4, roughness: 0.5 })); palo.castShadow = false; cil(g, 0, b0, 0, 0.11, 0.05, mat('#7d868e', { metalness: 0.4, roughness: 0.6 })); }
+  const cuerpo = new THREE.Group(), vivo = est !== 'off'; cuerpo.position.y = y; g.add(cuerpo); const L = dibujo(cuerpo, p, ec, mont, ctx);
+  // con modelos del taller (afuera.js), el dibujo devuelve la lista de lo que lleva: [[modelo, { b: color propio }, lugar], …]. Los iguales van juntos aunque tengan distinto estado: el color viaja con cada copia
+  if (L) { for (const q of L) Object.assign(q[1] = q[1] || {}, { a: ec, luces: vivo }); AF.armar(cuerpo, L, [0.2, 0.2, 0.2], ctx); }
+  const b0 = +p.piso || 0; if (y - b0 > 0.6 && mont === 'poste') { const palo = cil(g, 0, b0, 0, 0.045, y - b0 + (L ? 0.2 : -0.05), mat('#9aa3ab', { metalness: 0.4, roughness: 0.5 }), CIL24); palo.castShadow = false; cil(g, 0, b0, 0, 0.11, 0.05, mat('#7d868e', { metalness: 0.4, roughness: 0.6 }), CIL24); }   // el poste sigue un poco más arriba que la abrazadera
   const r = mont === 'poste' ? 0.62 : 0.34, aro = new THREE.Mesh(new THREE.RingGeometry(r * 0.72, r, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: ec, transparent: true, opacity: mont === 'poste' ? 0.85 : 0.6, depthWrite: false })); aro.position.y = b0 + 0.09; aro.renderOrder = 2; g.add(aro);
+  // cambió el estado (se cayó, volvió): se pinta de otro color sin rearmar la pieza
+  if (L) g.userData.ponEstado = e => { const c = COL.estado[e] || COL.estado.off, v = e !== 'off', k = g.userData.campoM; g.userData.estado = e; for (const q of L) { q[1].a = c; q[1].luces = v; } if (ctx.afuera) ctx.afuera.pintar(cuerpo, c, v); aro.material.color.set(c); aro.material.opacity = mont === 'poste' ? 0.85 : 0.6; if (k) pintaCampo(k, c, !v); ctx.dirty && ctx.dirty(); };
   g.userData.estado = est; g.userData.aro = aro; g.userData.cuerpo = cuerpo; return g; }; }
+// el lugar de un modelo del taller en un equipo: ahí el frente es +x; acá, +z. sube: cuánto apunta para abajo (grados); k: cuántas veces más grande que de verdad
+const sitio = (x, y, z, baja = 0, k = 1) => new THREE.Matrix4().makeTranslation(x, y, z).multiply(new THREE.Matrix4().makeRotationX(baja * Math.PI / 180)).multiply(new THREE.Matrix4().makeRotationY(-Math.PI / 2)).scale(new THREE.Vector3(k, k, k));
 const blanco = () => mat('#f2f4f5', { roughness: 0.45 }), negro = () => mat('#1d2125', { roughness: 0.4, metalness: 0.3 }), led = c => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 1.4 });
 const burbuja = () => mat('#12161a', { roughness: 0.06, metalness: 0.65 }), gris = () => mat('#c3c8cc', { roughness: 0.5, metalness: 0.25 });
 const ESF = new THREE.SphereGeometry(0.5, 22, 14), MEDIA = new THREE.SphereGeometry(0.5, 22, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), CIL24 = new THREE.CylinderGeometry(0.5, 0.5, 1, 24);
@@ -209,6 +215,11 @@ function camMulti(g, p, ec, mont) { const b = blanco(), z0 = mont === 'techo' ? 
   malla(k, BOLA, led(ec), 0, 0.08, 0.3, 0.03, 0.03, 0.03, false); }
 // cubo de interior: chiquito, para un escritorio o un estante
 function camCubo(g, p, ec, mont) { const b = blanco(); if (mont === 'pared') caja(g, -0.06, -0.06, -0.02, 0.06, 0.06, 0, b); const y = mont === 'techo' ? -0.2 : 0; caja(g, -0.09, y - 0.09, 0.02, 0.09, y + 0.09, 0.2, b); alFrente(malla(g, CIL24, negro(), 0, y + 0.01, 0.2, 0.1, 0.012, 0.1)); malla(g, ESF, burbuja(), 0, y + 0.01, 0.205, 0.04, 0.04, 0.02); malla(g, BOLA, led(ec), 0.05, y - 0.05, 0.205, 0.02, 0.02, 0.02, false); }
+// los modelos del taller (servidor/taller3d/afuera/piezas/camaras.py): el cuerpo, que se inclina, y su soporte según el montaje. Van 2,5 veces más grandes que de verdad; de cerca vision.js las deja en su medida
+const EQ_K = 2.5; function camaraDe(p, mont) { const c = p.clase || 'bullet', techo = mont === 'techo'; if (c === 'bullet' || c === 'lpr' || c === 'termica') { const z = techo ? 0 : 0.26; return [['cam-' + c, {}, sitio(0, 0, z, p.inclina ?? (c === 'lpr' ? 8 : 14), EQ_K)], ['sop-' + mont, {}, sitio(0, 0, z, 0, EQ_K)]]; }
+  // las que cuelgan: pegadas al techo o de un cuello que sale de la pared o del poste
+  const z = techo ? 0 : mont === 'pared' ? 0.36 : 0.42, y = techo ? 0 : 0.12, L = techo ? [] : [['cue-' + mont, {}, sitio(0, y, z, 0, EQ_K)]];
+  if (c === 'domo') L.push(['cam-domo', {}, sitio(0, y, z, 0, EQ_K)], ['cam-domo-ojo', {}, sitio(0, y - 0.035 * EQ_K, z, p.inclina ?? 35, EQ_K)]); else if (c === 'torreta') L.push(['cam-torreta', {}, sitio(0, y, z, 0, EQ_K)], ['cam-torreta-ojo', {}, sitio(0, y - 0.046 * EQ_K, z, p.inclina ?? 30, EQ_K)]); else return null; return L; }
 function camDomo(g, p, ec, mont, ptz) { const b = blanco(), R = ptz ? 0.25 : 0.19; let cz = 0, cy = 0;
   if (mont === 'pared') { cz = R + 0.14; cy = 0.2; caja(g, -0.12, -0.04, -0.03, 0.12, 0.3, 0, b); alFrente(malla(g, CIL, b, 0, cy, cz / 2, 0.06, cz, 0.06)); }
   else if (mont === 'techo') { if (ptz) { cy = -0.16; malla(g, CIL, b, 0, -0.08, 0, 0.06, 0.2, 0.06); } malla(g, CIL24, b, 0, 0.012, 0, R * 2.2, 0.025, R * 2.2); }
@@ -2037,12 +2048,12 @@ export const TIPOS = {
   camara: { n: 'Cámara', g: 'Equipos', forma: 'punto', capa: 'equipos', equipo: 'cam', ondi: 'camara', etiqueta: p => p.nombre, def: { y: 6, alcance: 25, clase: 'bullet' },
     campos: [...EQ_CAMPOS.slice(0, 1), { k: 'clase', n: 'Modelo de cámara', t: 'sel', ops: CAMARAS }, ...EQ_CAMPOS.slice(1, 7), MONT, BASE, { k: 'inclina', n: 'Inclinación (°)', t: 'num', min: 0, max: 80, paso: 1 }, { k: 'alcance', n: 'Alcance (m)', t: 'num', min: 0, max: 200, paso: 1 }, { k: 'apertura', n: 'Apertura (°)', t: 'num', min: 10, max: 360, paso: 5 }, { k: 'mp', n: 'Resolución', t: 'sel', ops: [['', '4 MP'], [2, '2 MP (Full HD)'], [5, '5 MP'], [6, '6 MP'], [8, '8 MP (4K)'], [12, '12 MP']] }, EQ_CAMPOS[7]],
     variantes: CAMARAS.map(([clase, n]) => ({ n: 'Cámara ' + n.replace(/ \(.*/, '').toLowerCase().replace('ptz', 'PTZ'), o: { clase } })),
-    armar: equipo((g, p, ec, mont) => { const c = p.clase || 'bullet'; if (c === 'domo' || c === 'ptz') camDomo(g, p, ec, mont, c === 'ptz'); else if (c === 'ojo') camOjo(g, p, ec, mont); else if (c === 'torreta') camTorreta(g, p, ec, mont); else if (c === 'multisensor') camMulti(g, p, ec, mont); else if (c === 'cubo') camCubo(g, p, ec, mont); else camBullet(g, p, ec, mont, c); manchaCampo(g, p, ec, ec === COL.estado.off); }) },
+    armar: equipo((g, p, ec, mont) => { const c = p.clase || 'bullet', L = camaraDe(p, mont); if (L) { manchaCampo(g, p, ec, ec === COL.estado.off); return L; } if (c === 'domo' || c === 'ptz') camDomo(g, p, ec, mont, c === 'ptz'); else if (c === 'ojo') camOjo(g, p, ec, mont); else if (c === 'torreta') camTorreta(g, p, ec, mont); else if (c === 'multisensor') camMulti(g, p, ec, mont); else if (c === 'cubo') camCubo(g, p, ec, mont); else camBullet(g, p, ec, mont, c); manchaCampo(g, p, ec, ec === COL.estado.off); }) },
   ap: { n: 'Wi-Fi (punto de acceso)', g: 'Equipos', forma: 'punto', capa: 'equipos', ondi: 'ap', equipo: 'ap', etiqueta: p => p.nombre, def: { y: 8, clase: 'techo' },
     campos: [...EQ_CAMPOS.slice(0, 1), { k: 'clase', n: 'Tipo', t: 'sel', ops: [['techo', 'De techo o pared (disco)'], ['exterior', 'De exterior (antenas)'], ['enlace', 'Enlace punto a punto (antena plato)']] }, ...EQ_CAMPOS.slice(1)],
     variantes: [{ n: 'Wi-Fi de techo', o: { clase: 'techo' } }, { n: 'Wi-Fi de exterior', o: { clase: 'exterior', y: 6 } }, { n: 'Enlace punto a punto', o: { clase: 'enlace', y: 10 } }],
-    armar: equipo((g, p, ec, mont) => { if (p.clase === 'exterior' || p.clase === 'enlace') { apExterior(g, p, ec, mont); return; } const k = new THREE.Group(); g.add(k); if (mont !== 'techo') { k.rotation.x = Math.PI / 2; k.position.z = mont === 'pared' ? 0.045 : 0.1; caja(g, -0.1, -0.1, mont === 'pared' ? -0.03 : 0.02, 0.1, 0.1, mont === 'pared' ? 0.01 : 0.07, blanco()); }
-      malla(k, CIL24, blanco(), 0, 0, 0, 0.58, 0.07, 0.58); const r = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.018, 6, 28).rotateX(Math.PI / 2), led(ec)); r.position.y = mont !== 'techo' ? 0.04 : -0.04; k.add(r); }) },
+    armar: equipo((g, p, ec, mont) => { if (p.clase === 'exterior' || p.clase === 'enlace') { apExterior(g, p, ec, mont); return; } if (mont === 'techo') return [['ap-techo', {}, sitio(0, 0.035, 0, 0, EQ_K)]];
+      const z = mont === 'pared' ? 0 : 0.155; return [['ap-techo', {}, sitio(0, 0, z, -90, EQ_K)], ...(z ? [['sop-disco', {}, sitio(0, 0, z, 0, EQ_K)]] : [])]; }) },
   // switch: de escritorio, de rack (24 o 48 bocas, 1U), industrial de riel DIN o en caja de exterior; la cantidad de bocas se ve en el frente
   switch: { n: 'Switch', g: 'Equipos', forma: 'punto', capa: 'equipos', ondi: 'switch', equipo: 'sw', etiqueta: p => p.nombre, def: { y: 1.5, clase: 'escritorio', bocas: 8 },
     campos: [...EQ_CAMPOS.slice(0, 1), { k: 'clase', n: 'Tipo de switch', t: 'sel', ops: SWITCHES }, { k: 'bocas', n: 'Bocas', t: 'num', min: 4, max: 52, paso: 1 }, ...EQ_CAMPOS.slice(1)],

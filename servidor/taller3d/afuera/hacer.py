@@ -9,7 +9,7 @@ exportar.PASAN |= {z for z, a in ACAB.items() if a[4] == 'v'}   # los vidrios no
 for f in sorted((AQUI / 'piezas').glob('*.py')):
     if f.stem != '__init__': importlib.import_module('piezas.' + f.stem)
 CON_UV = {'goma', 'cargaV', 'cargaT', 'rotulo', 'rotuloP', 'chapaR', 'malla'}   # las demás zonas no llevan textura
-CAB = '// Lo de afuera · datos de cada modelo (lo escribe servidor/taller3d/afuera/hacer.py; no se edita a mano).\n// ACAB: color, aspereza, metal, barniz, qué es y, en los vidrios, cuánto tapan · b: medida [largo, alto, ancho] · k: unidad del archivo (décimas de milímetro) · t: triángulos por detalle · h: huella\n'
+CAB = '// Lo de afuera · datos de cada modelo (lo escribe servidor/taller3d/afuera/hacer.py; no se edita a mano).\n// ACAB: color, aspereza, metal, barniz, qué es y, en los vidrios, cuánto tapan · b: medida [largo, alto, ancho] · k: unidad del archivo (décimas de milímetro) · t: triángulos por detalle · h: huella · e: es un equipo (chico, limpio, con luz de estado) · s: solo se ve de cerca\n'
 def leer(): t = DAT.read_text() if DAT.exists() else ''; return {k: json.loads(v) for k, v in re.findall(r"^  '([\w-]+)': (\{.*\}),?$", t, re.M)}
 def escribir(D): lam = hashlib.md5(b''.join((SAL / f).read_bytes() for f in ('mugre.webp', 'rotulos.webp') if (SAL / f).exists())).hexdigest()[:6]; DAT.write_text(CAB + f"export const LAMINAS = '{lam}';\nexport const ACAB = " + json.dumps(ACAB, ensure_ascii=False, separators=(',', ':')) + ';\nexport const AFUERA = {\n' + '\n'.join(f"  '{k}': {json.dumps(D[k], ensure_ascii=False, separators=(',', ':'))}," for k in MODELOS if k in D) + '\n};\n')
 def armar(q):
@@ -25,7 +25,7 @@ def armar(q):
         cuerpo += b''.join([*(plano(p[:, i]) for i in range(3)), *(plano(O[:, i], 8) for i in range(2)), *(plano(u[:, i]) for i in range(2)), plano(np.round(S * 255), 8)]) + b''.join(plano(t.ravel()) for t in Z.values()); lods.append({'v': len(P), 'z': [[z, len(t)] for z, t in Z.items()]}); info.append((len(P), sum(len(t) for t in Z.values())))
         if d == 0: lo, hi = E.min(0), E.max(0)
     c = json.dumps({'v': 1, 'l': lods}, separators=(',', ':')).encode(); c += b' ' * (-(len(c) + 4) % 4); z = zlib.compress(struct.pack('<I', len(c)) + c + cuerpo, 9)
-    return z, {'b': [round(float(x), 3) for x in hi - lo], 'c': [round(float(x), 3) for x in ((hi[0] + lo[0]) / 2, lo[1], (hi[2] + lo[2]) / 2)], 'k': k, 't': [t for _, t in info], 'h': hashlib.md5(z).hexdigest()[:6]}
+    return z, {'b': [round(float(x), 3) for x in hi - lo], 'c': [round(float(x), 3) for x in ((hi[0] + lo[0]) / 2, lo[1], (hi[2] + lo[2]) / 2)], 'k': k, 't': [t for _, t in info], 'h': hashlib.md5(z).hexdigest()[:6], **({'e': 1} if q.get('equipo') else {}), **({'s': 1} if q.get('solo') else {})}
 def main(a):
     if '--lista' in a: print('\n'.join(MODELOS)); return
     D = leer(); SAL.mkdir(exist_ok=True)

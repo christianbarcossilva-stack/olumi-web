@@ -19,6 +19,9 @@ function mancha(color) { const u = { uN: { value: new THREE.Vector4() }, uA: { v
   diffuseColor.a = mix(max(mix(.13, .05, smoothstep(0., uA.y, d)), borde * .3), max(zona, max(arco, borde * .8)), uSel);`); }; return m; }
 export function manchaCampo(cuerpo, p, color, sin) { if (!(p.alcance ?? 25)) return; const k = new THREE.Mesh(VACIA, mancha(sin ? AZUL : color)), g = cuerpo.parent; k.position.y = (+p.piso || 0) + 0.07; k.renderOrder = 1; k.userData.campo = true; g.add(k); g.userData.campoM = k; }
 
+// cambió el estado: la mancha toma el color nuevo (con la cámara elegida, recién al soltarla)
+export function pintaCampo(k, color, sin) { const m = k.material, c = new THREE.Color(sin ? AZUL : color); if (m.userData.c) m.userData.c.copy(c); if (!m.userData.u.uSel.value) m.color.copy(c); }
+
 const adentro = (x, z, P) => { let d = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > z) !== (P[j][1] > z) && x < (P[j][0] - P[i][0]) * (z - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) d = !d; return d; };
 export function vision(M) { const { motor, objs } = M, TAPA = new WeakMap(), tapa = (p, g) => g.userData.segs || g.userData.tapa || BULTO.has(p.t), P0 = new THREE.Vector3(); let firma = 0, tF = -1e9, puesta = '';
   const cj = document.createElement('div'); cj.id = 'mvis'; M.raiz.appendChild(cj); const rot = NIVEL.map(() => { const e = document.createElement('span'); e.className = 'metq'; e.hidden = true; cj.appendChild(e); return { e, v: null }; });
