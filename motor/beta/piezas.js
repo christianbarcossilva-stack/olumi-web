@@ -15,7 +15,7 @@ import * as TE from './techos.js?v=5';
 import { MATERIALES, muestra as muestraObra } from './obra.js?v=3';
 import * as M3 from './muebles3d.js?v=4';
 import { suelo3d, ribete } from './suelos.js?v=3';
-import { manchaCampo } from './vision.js?v=5';
+import { manchaCampo } from './vision.js?v=6';
 import { LETRAS } from './letras.js?v=1';
 
 // ---------- materiales y formas compartidas ----------
