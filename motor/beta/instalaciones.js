@@ -1,8 +1,8 @@
 // Motor común · instalaciones a la vista (22/12): bandejas portacables, caños, ductos de aire y cablecanal, cajas y registros.
 // Se dibujan como una línea y se arman solas: codos donde dobla, T donde se encuentran, bajadas en las puntas, soportes al techo o a la pared, y la cuenta de metros y piezas para pedir el material.
 // Una línea es una lista de puntos [x, z] a la altura «y» de la pieza; bajaA y bajaB dicen hasta qué altura baja cada punta (vacío: no baja).
-import { THREE } from './nucleo.js?v=36';
-import { liso, doble, caja, tubo, compactar, oscuro } from './aberturas.js?v=9';
+import { THREE } from './nucleo.js?v=37';
+import { liso, doble, caja, tubo, compactar, oscuro } from './aberturas.js?v=10';
 
 const PI = Math.PI, V = (x, y, z) => new THREE.Vector3(x, y, z), num = (k, n, min, max, paso, ph, si) => ({ k, n, t: 'num', min, max, paso, ...(ph != null ? { ph: () => ph } : {}), ...(si ? { si } : {}) }), sel = (k, n, ops, si) => ({ k, n, t: 'sel', ops, ...(si ? { si } : {}) }), sin = () => '', tiene = v => v !== '' && v != null && v !== false;
 const LARGO = { bandeja: 3, canos: 3, ductoaire: 1.2, cablecanal: 2 };   // de cuántos metros viene cada barra
