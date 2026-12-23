@@ -380,6 +380,9 @@ async function parteTechos(b, base) {
   ok('Techos · a dos aguas de tejas: faldones, cumbrera y hastiales, más alto que las paredes', r.dos.n >= 5 && r.dos.top > 3.5 && r.dos.top < 4.2, JSON.stringify(r.dos));
   ok('Techos · con más pendiente queda más alto', r.ch.top > r.dos.top + 0.5, JSON.stringify(r.ch));
   ok('Techos · a una agua: un faldón y hastiales', r.una.n >= 3 && r.una.top > 3, JSON.stringify(r.una));
+  // adentro, con los techos sacados: al cambiar la hora la maqueta se arma de nuevo y el cielorraso tiene que seguir
+  const CI = await fr.evaluate(async () => { const M = window.__maqueta, C = M.motor.C, esp = ms => new Promise(k => setTimeout(k, ms)), ve = () => { let s = 0; M.objs.get('tUna').traverse(k => { if (k.userData.techo && k.visible) s++; }); return s; }; await esp(600); for (let i = 0; i < 4 && ve(); i++) { document.querySelector('#bpelar').click(); await esp(500); } if (ve()) return ['no sale']; C.min = 0.1; C.pmin = -1.5; Object.assign(C, { tx: 44, ty: 1, tz: 2.5, d: 1, pitch: 0.3 }); M.motor.dirty = true; await esp(900); const h = M.motor.hora, a = ve(); M.motor.ponerHora(h === 'noche' ? 'dia' : 'noche'); await esp(1500); const b = ve(); M.motor.ponerHora(h); await esp(1500); return [a, b, ve()]; });
+  ok('Techos · al cambiar la hora desde adentro, el cielorraso sigue estando', CI.every(v => v > 0), JSON.stringify(CI));
   await p.waitForTimeout(2500); await p.screenshot({ path: path.join(FOTOS, 'techos.png') });
   ok('Techos · sin errores', !errs.length, errs.slice(0, 2).join(' | ')); await p.close(); }
 
