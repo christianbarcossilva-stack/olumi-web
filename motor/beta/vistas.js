@@ -2,9 +2,9 @@
 //   Paredes recortadas (P): se bajan solas las que tapan un ambiente desde donde se mira y vuelven a subir al girar. La pared elegida, las de vidrio y las del fondo quedan enteras;
 //   mientras se pinta, se pone una puerta o algo que va en la pared, quedan todas enteras. Lo que está pegado a una pared baja se esconde con ella; un equipo queda, con un hilo hasta su pared.
 //   Corte: un plano que se corre (de frente, de costado o en altura) y muestra la obra cortada, con lo macizo relleno. Se arrastra de su flecha o con la barra.
-import { THREE } from './nucleo.js?v=41';
-import { TIPOS, nivelDe, curvaDe, ALTO_PLANTA, GRIS_CORTE, colgadoDe, medioDe } from './piezas.js?v=172';
-import { mapaParedes, alrededor } from './pintar.js?v=38';
+import { THREE } from './nucleo.js?v=42';
+import { TIPOS, nivelDe, curvaDe, ALTO_PLANTA, GRIS_CORTE, colgadoDe, medioDe } from './piezas.js?v=173';
+import { mapaParedes, alrededor } from './pintar.js?v=39';
 
 const BAJA = 0.34, fmt = v => (Math.round(v * 100) / 100).toLocaleString('es-UY', { maximumFractionDigits: 2 });
 // lo que queda a la vista al cortar un cuerpo macizo son sus caras de adentro: se pintan lisas y oscuras, y parece relleno
