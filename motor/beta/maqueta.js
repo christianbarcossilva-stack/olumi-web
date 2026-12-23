@@ -20,37 +20,37 @@
 //   host.nueva(escena) abre una maqueta nueva con esa escena (promesa): la usa «Traer un plano» para no mezclar lo del plano con lo que ya hay. Sin esto, se suma al lado
 //   host.prefs       lo de cada persona guardado en su cuenta (16/12): leer() → { ajustes, barra: { <app>: [...] } } o null; guardar(o)
 //                    (la maqueta llama guardar un segundo después del último cambio). Sin esto, ajustes y barra quedan solo en el equipo.
-import { THREE, crearMotor } from './nucleo.js?v=39';
-import { guias } from './guias.js?v=10';
-import { tendido, tocaRed } from './instalaciones.js?v=9';
-import { ordenar } from './ordenar.js?v=15';
-import { soplar } from './vegetacion.js?v=12';
-import { partes, seDesarma } from './desarmar.js?v=36';
-import { TIPOS, armarPieza, centro, altoDe, matSuelo, matAgua, andenesDe, nivelesDe, rampasDe, ABERTURAS, areaSig, ACCESOS, ACC, CERRADURAS, claseAcceso, colorAcceso, AMB, cotaEn, cajones, ALTO_PLANTA, altoPlanta, nivelDe, NOM_PLANTA, CON_TECHO, postesDe, uRack, U_RACK, muebleCaja, MUEBLE_PARED, cieloEn, alturaPiso, colgadoDe, acabados } from './piezas.js?v=167';
-import { crearTandas, ACABADOS, acabado, acabadoActual, zonasDe } from './muebles3d.js?v=14';
-import { crearAfuera, alaHora } from './afuera.js?v=1';
+import { THREE, crearMotor } from './nucleo.js?v=40';
+import { guias } from './guias.js?v=11';
+import { tendido, tocaRed } from './instalaciones.js?v=10';
+import { ordenar } from './ordenar.js?v=16';
+import { soplar } from './vegetacion.js?v=13';
+import { partes, seDesarma } from './desarmar.js?v=37';
+import { TIPOS, armarPieza, centro, altoDe, matSuelo, matAgua, andenesDe, nivelesDe, rampasDe, ABERTURAS, areaSig, ACCESOS, ACC, CERRADURAS, claseAcceso, colorAcceso, AMB, cotaEn, cajones, ALTO_PLANTA, altoPlanta, nivelDe, NOM_PLANTA, CON_TECHO, postesDe, uRack, U_RACK, muebleCaja, MUEBLE_PARED, cieloEn, alturaPiso, colgadoDe, acabados } from './piezas.js?v=168';
+import { crearTandas, ACABADOS, acabado, acabadoActual, zonasDe } from './muebles3d.js?v=15';
+import { crearAfuera, alaHora } from './afuera.js?v=2';
 import { amueblarRecinto, tipoDeAmbiente, TIPOS_AMBIENTE, ESTILOS_AMBIENTE } from './ambientes.js?v=5';
 import { ve, dominio, DOMINIOS } from '../plano.js?v=3';
 import { svg } from './iconos.js?v=14';
-import { inventario } from './inventario.js?v=26';
+import { inventario } from './inventario.js?v=27';
 import { muestras, cortos } from './muestras.js?v=3';
 import { ayudas, tiras } from './ayudas.js?v=3';
 import { numeros } from './numeros.js?v=1';
 import { inspector } from './inspector.js?v=23';
 import { LUZ, DONDE } from './sombreado.js?v=5';
-import { construir } from './construir.js?v=136';
-import { juego } from './juego.js?v=34';
-import { recorrer } from './recorrer.js?v=48';
-import { transito } from './transito.js?v=127';
-import { realzar, sombraAuto, hazFaros, ponerLuces, reflejo } from './vehiculos.js?v=11';
+import { construir } from './construir.js?v=137';
+import { juego } from './juego.js?v=35';
+import { recorrer } from './recorrer.js?v=49';
+import { transito } from './transito.js?v=128';
+import { realzar, sombraAuto, hazFaros, ponerLuces, reflejo } from './vehiculos.js?v=12';
 import { extras } from './extras.js?v=8';
-import { limpia } from './limpia.js?v=12';
-import { luz } from './luz.js?v=29';
-import { vision, distingue } from './vision.js?v=15';
+import { limpia } from './limpia.js?v=13';
+import { luz } from './luz.js?v=30';
+import { vision, distingue } from './vision.js?v=16';
 import { foto as fotografo } from './foto.js?v=2';
-import { manijas as estirar } from './manijas.js?v=31';
-import { vistas } from './vistas.js?v=16';
-import { lamina } from './lamina.js?v=15';
+import { manijas as estirar } from './manijas.js?v=32';
+import { vistas } from './vistas.js?v=17';
+import { lamina } from './lamina.js?v=16';
 
 const $ = (s, r = document) => r.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const CAPAS = [['plano', 'Plano del lugar', 'plano'], ['base', 'Construcciones y caminos', 'edificio'], ['acceso', 'Puertas con control', 'acceso'], ['logistica', 'Contenedores y vehículos', 'contenedor'], ['vegetacion', 'Árboles', 'arbol'], ['camaras', 'Cámaras', 'camara'], ['campos', 'Lo que ve cada cámara', 'campos'], ['wifi', 'Wi-Fi', 'wifi'], ['racks', 'Racks y gabinetes', 'rack'], ['fibra', 'Fibra y cables', 'fibra'], ['equipos', 'Sensores y otros equipos', 'sensor'], ['etiquetas', 'Nombres', 'etiqueta'], ['transito', 'Camiones en movimiento (de ejemplo)', 'camion']];
