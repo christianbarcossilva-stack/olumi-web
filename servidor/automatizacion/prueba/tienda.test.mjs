@@ -30,7 +30,7 @@ function armar({ flujos = [], agentes = [], web = {}, turnos = [], T0 = Date.UTC
   const correrTodo = async () => { for (let i = 0; i < 400; i++) { if (!(await motor.vuelta())) { const p = almacen.T.filter((t) => t.estado === 'pendiente'); if (!p.length) return; T = Math.max(T, Math.min(...p.map((t) => t.correr_en))); } } };
   return { motor, almacen, llamadas, correrTodo, avanzar: (s) => (T += s * 1000), enviados: () => llamadas.filter((l) => l.url.includes('/message/sendText/')) };
 }
-const ctxDe = (red, ahora = Date.UTC(2026, 11, 15, 13)) => ({ ahora: () => ahora, clave: (n) => ({ erp: 'clave-erp' })[n], p: { web: async ({ url, cabeceras }) => red(url, cabeceras) } });
+const ctxDe = (red, ahora = Date.UTC(2026, 11, 15, 13)) => ({ ahora: () => ahora, claveElegida: (n) => ({ erp: 'clave-erp' })[n], p: { web: async ({ url, cabeceras }) => red(url, cabeceras) } });
 
 test('catálogo nuevo: los bloques y herramientas de la tienda tienen su ficha y las plantillas nuevas usan bloques que existen', () => {
   for (const k of ['tienda.buscar', 'tienda.pedido', 'tienda.cambios']) { assert.ok(BLOQUES[k], 'el motor conoce ' + k); assert.ok(catalogo.bloques[k], 'el catálogo tiene ' + k); }

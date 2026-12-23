@@ -254,7 +254,6 @@ a.btn{text-decoration:none;color:inherit}a.btn.pri{color:var(--on-acc)}a.titulo{
 .cables path.c.sel{stroke:var(--acc-ink);stroke-width:3.2}
 .cables path.toque{stroke:transparent;stroke-width:18;pointer-events:stroke;cursor:pointer}
 .cables path.toque:hover+path.c{stroke:var(--acc-ink)}
-.cables path.stub{stroke:var(--wire);stroke-width:2;stroke-dasharray:3 5}
 .cables circle.pulso{fill:var(--acc);stroke:none;filter:drop-shadow(0 0 5px var(--acc))}
 .cables rect.caja{fill:color-mix(in srgb,var(--acc) 10%,transparent);stroke:var(--acc);stroke-width:1;stroke-dasharray:4 4}
 .nodo{position:absolute;width:224px;padding:0;border-radius:16px;background:var(--solid);border:1px solid var(--line);display:grid;grid-template-columns:46px minmax(0,1fr);text-align:left;cursor:pointer;box-shadow:var(--shadow);transition:border-color .2s,box-shadow .2s,opacity .2s;user-select:none;-webkit-user-select:none;touch-action:pan-x pan-y;color:inherit}

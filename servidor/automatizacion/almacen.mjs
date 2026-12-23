@@ -39,16 +39,31 @@ export function supabase(url, clave, llave, red = fetch) {
     if (!r.ok) throw new Error(`la base respondió ${r.status} en ${metodo} ${ruta.split('?')[0]}: ${txt.slice(0, 200)}`);
     return txt ? JSON.parse(txt) : null;                            // guardar sin pedir la fila de vuelta contesta 201 o 204 sin cuerpo
   };
-  const uno = async (ruta) => (await rest(ruta))[0] || null;
+  const uno = async (ruta) => (await rest(ruta))[0] || null, rpc = (fn, cuerpo) => rest('rpc/' + fn, { metodo: 'POST', cuerpo });
+  // Lo que se lee en cada paso y casi nunca cambia (las claves y los datos de la empresa) se recuerda unos segundos: leerlas y abrirlas
+  // en cada paso era la mitad del trabajo del motor. Lo que cambia el motor se olvida en el momento.
+  const guardado = new Map();
+  const recordar = (k, buscar) => { const x = guardado.get(k); if (x && x.hasta > Date.now()) return x.v; if (guardado.size > 2000) guardado.clear(); const v = buscar(); guardado.set(k, { v, hasta: Date.now() + 10e3 }); Promise.resolve(v).catch(() => guardado.delete(k)); return v; };
+  const FLUJO = 'select=id,org_id,nombre,descripcion,receta,prendido,modo,ajustes,token,definicion';   // sin el borrador: pesa y solo lo usa una prueba
   return {
-    flujoPorToken: (t) => uno(`auto_flujos?token=eq.${encodeURIComponent(t)}&prendido=is.true&limit=1`),
-    flujo: (id) => uno(`auto_flujos?id=eq.${id}&limit=1`),
+    flujoPorToken: (t) => uno(`auto_flujos?token=eq.${encodeURIComponent(t)}&prendido=is.true&${FLUJO}&limit=1`),
+    flujo: (id, borrador) => uno(`auto_flujos?id=eq.${id}&${FLUJO}${borrador ? ',borrador' : ''}&limit=1`),
     encolar: (t) => rest('auto_trabajos', { metodo: 'POST', cuerpo: { flujo_id: t.flujo, org_id: t.org, paso: t.paso, datos: t.datos, correr_en: iso(t.en) }, pref: 'return=minimal' }),
-    tomar: (n, porEmpresa) => rest('rpc/auto_tomar', { metodo: 'POST', cuerpo: { n, por_empresa: porEmpresa } }),
+    tomar: (n, porEmpresa) => rpc('auto_tomar', { n, por_empresa: porEmpresa }),
+    // «sigo con esto»: un trabajo que el motor no renueva en 5 minutos se da por perdido y se vuelve a tomar
+    sigo: (ids) => rest(`auto_trabajos?id=in.(${ids.join()})&estado=eq.corriendo`, { metodo: 'PATCH', cuerpo: { tomado_en: iso(Date.now()) }, pref: 'return=minimal' }),
+    // Cierra un trabajo, lo anota y pone en la cola lo que sigue, todo junto o nada (motor.mjs → avanzar). false: tope de mensajes del mes.
+    // Si la base no contesta se insiste: el paso ya hizo lo suyo y repetirlo mandaría dos veces lo mismo.
+    async avanzar(p) {
+      const cuerpo = { p: { ...p, en: p.en && iso(p.en), sigue: (p.sigue || []).map((x) => ({ ...x, en: iso(x.en) })) } };
+      for (let i = 0; ; i++) {
+        try { return await rpc('auto_avanzar', cuerpo); }
+        catch (e) { if (i && p.trabajo && /ya_tomado/.test(e.message)) return true; if (i > 3 || /respondió 4/.test(e.message)) throw e; await new Promise((r) => setTimeout(r, 500 * 3 ** i)); }
+      }
+    },
     // al terminar bien se borran los datos (mensajes, audios): lo que importa queda en auto_ejecuciones.
     // Si terminó en error se guardan 7 días, para poder reintentarlo desde la página.
     cerrar: (id, estado, error = null) => rest(`auto_trabajos?id=eq.${id}`, { metodo: 'PATCH', cuerpo: estado === 'listo' ? { estado, error, datos: {} } : { estado, error }, pref: 'return=minimal' }),
-    reintentar: (id, en, error) => rest(`auto_trabajos?id=eq.${id}`, { metodo: 'PATCH', cuerpo: { estado: 'pendiente', correr_en: iso(en), error }, pref: 'return=minimal' }),
     leer: async (flujo, k) => (await uno(`auto_estado?flujo_id=eq.${flujo}&clave=eq.${encodeURIComponent(k)}&select=valor`))?.valor,
     // guardar «nada» es olvidar: se borra la fila (la columna no acepta vacío)
     guardar: (flujo, k, valor) => (valor == null ? rest(`auto_estado?flujo_id=eq.${flujo}&clave=eq.${encodeURIComponent(k)}`, { metodo: 'DELETE', pref: 'return=minimal' })
@@ -60,9 +75,14 @@ export function supabase(url, clave, llave, red = fetch) {
     reclamar: async (flujo, k, valor) => ((await rest('auto_estado', { metodo: 'POST', cuerpo: { flujo_id: flujo, clave: k, valor, actualizado: iso(Date.now()) }, pref: 'resolution=ignore-duplicates,return=representation' })) || []).length > 0,
     borrarPrefijo: (flujo, pre) => rest(`auto_estado?flujo_id=eq.${flujo}&clave=like.${encodeURIComponent(pre + '*')}`, { metodo: 'DELETE', pref: 'return=minimal' }),
     // una clave que no se puede abrir (cargada con otra llave) se ignora: el bloque avisa «falta la clave»
-    claves: async (org) => Object.fromEntries((await rest(`auto_claves?org_id=eq.${org}&select=nombre,valor`)).flatMap((c) => { try { return [[c.nombre, c.valor.startsWith('v2:') ? abrirV2(c.valor, x.priv) : descifrar(c.valor, llave)]]; } catch { return []; } })),
-    ponerClave: (org, nombre, valor) => rest('auto_claves', { metodo: 'POST', cuerpo: { org_id: org, nombre, valor: cifrar(valor, llave) }, pref: 'resolution=merge-duplicates,return=minimal' }),
-    sumarGasto: (org, usd) => rest('rpc/auto_sumar_gasto', { metodo: 'POST', cuerpo: { org, usd } }),
+    claves: (org) => recordar('c:' + org, async () => Object.fromEntries((await rest(`auto_claves?org_id=eq.${org}&select=nombre,valor`)).flatMap((c) => { try { return [[c.nombre, c.valor.startsWith('v2:') ? abrirV2(c.valor, x.priv) : descifrar(c.valor, llave)]]; } catch { return []; } }))),
+    olvidar: (org) => { guardado.delete('c:' + org); guardado.delete('e:' + org); },
+    // Lo de la empresa que mira el motor: si entra con su cuenta, qué números de WhatsApp son suyos y sus variables.
+    deEmpresa: (org) => recordar('e:' + org, () => uno(`auto_empresas?org_id=eq.${org}&select=activa,numeros,variables&limit=1`)),
+    // Las tablas propias de la empresa (auto_tablas): la función de la base revisa que la tabla sea de ella.
+    tablas: (org) => (hacer, tabla, p = {}) => rpc('auto_tabla_usar', { org, hacer, tabla, p }),
+    ponerClave: (org, nombre, valor) => (guardado.delete('c:' + org), rest('auto_claves', { metodo: 'POST', cuerpo: { org_id: org, nombre, valor: cifrar(valor, llave) }, pref: 'resolution=merge-duplicates,return=minimal' })),
+    sumarGasto: (org, usd) => rpc('auto_sumar_gasto', { org, usd }),
     latido: (version) => rest('auto_motor', { metodo: 'POST', cuerpo: { id: 1, visto: iso(Date.now()), version, publica: x.publica }, pref: 'resolution=merge-duplicates,return=minimal' }),
     // Conexiones: el resultado de la última prueba queda al lado de la clave (lo muestra la página).
     clavesLista: () => rest('auto_claves?select=org_id,nombre,ok'),
@@ -71,30 +91,31 @@ export function supabase(url, clave, llave, red = fetch) {
     abrir: (t) => abrirV2(t, x.priv),
     // Lo que el copiloto puede usar de una empresa (nombres nada más, nunca una clave).
     empresa: async (org) => {
-      const [agentes, flujos, modulos, claves] = await Promise.all([rest(`auto_agentes?org_id=eq.${org}&select=id,nombre&limit=60`), rest(`auto_flujos?org_id=eq.${org}&archivado=is.null&definicion=cs.${encodeURIComponent(JSON.stringify({ nodos: [{ bloque: 'disparo.flujo' }] }))}&select=id,nombre&limit=60`),
-        rest('auto_modulos?select=slug,titulo,ayuda,campos,guardar_en&limit=60'), rest(`auto_claves?org_id=eq.${org}&select=nombre`)]);
-      return { agentes, flujos, modulos, claves: claves.map((c) => c.nombre) };
+      const [agentes, flujos, modulos, claves, tablas, emp] = await Promise.all([rest(`auto_agentes?org_id=eq.${org}&select=id,nombre&limit=60`), rest(`auto_flujos?org_id=eq.${org}&archivado=is.null&definicion=cs.${encodeURIComponent(JSON.stringify({ nodos: [{ bloque: 'disparo.flujo' }] }))}&select=id,nombre&limit=60`),
+        rest(`auto_modulos?or=(org_id.is.null,org_id.eq.${org})&select=slug,titulo,ayuda,campos,guardar_en&limit=60`), rest(`auto_claves?org_id=eq.${org}&select=nombre`),
+        rest(`auto_tablas?org_id=eq.${org}&select=nombre,columnas&limit=60`), uno(`auto_empresas?org_id=eq.${org}&select=variables&limit=1`)]);
+      return { agentes, flujos, modulos, claves: claves.map((c) => c.nombre), tablas, variables: Object.keys(emp?.variables || {}) };
     },
     claveProbada: (org, nombre, ok, detalle) => rest(`auto_claves?org_id=eq.${org}&nombre=eq.${encodeURIComponent(nombre)}`, { metodo: 'PATCH', cuerpo: { ok, detalle: String(detalle || '').slice(0, 300), probada: iso(Date.now()) }, pref: 'return=minimal' }),
     // Los flujos prendidos que arrancan con ese disparador (los que dispara el reloj).
-    flujosCon: (bloque) => rest(`auto_flujos?prendido=is.true&definicion=cs.${encodeURIComponent(JSON.stringify({ nodos: [{ bloque }] }))}`),
+    flujosCon: (bloque) => rest(`auto_flujos?prendido=is.true&${FLUJO}&definicion=cs.${encodeURIComponent(JSON.stringify({ nodos: [{ bloque }] }))}`),
     // Agentes: su ficha, la memoria de cada persona, la búsqueda en sus documentos y su gasto del mes.
     agente: (id) => uno(`auto_agentes?id=eq.${id}&limit=1`),
-    modulo: (slug) => uno(`auto_modulos?slug=eq.${encodeURIComponent(slug)}&limit=1`),
+    modulo: (slug, org) => uno(`auto_modulos?slug=eq.${encodeURIComponent(slug)}&or=(org_id.is.null,org_id.eq.${org})&limit=1`),
     memoria: (agente, contacto) => uno(`auto_memoria?agente_id=eq.${agente}&contacto=eq.${encodeURIComponent(contacto)}&select=nombre,hechos,charla,pasado,guardia&limit=1`),
     guardarMemoria: (agente, contacto, m) => rest('auto_memoria', { metodo: 'POST', cuerpo: { agente_id: agente, contacto, nombre: m.nombre || '', hechos: m.hechos, charla: m.charla, pasado: m.pasado || null, guardia: m.guardia || {}, actualizado: iso(Date.now()) }, pref: 'resolution=merge-duplicates,return=minimal' }),
-    buscar: (agente, consulta, n) => rest('rpc/auto_buscar', { metodo: 'POST', cuerpo: { agente, consulta, n } }),
-    gastoAgente: (agente, usd, tope) => rest('rpc/auto_gasto_de_agente', { metodo: 'POST', cuerpo: { agente, usd, tope } }),
+    buscar: (agente, consulta, n) => rpc('auto_buscar', { agente, consulta, n }),
+    gastoAgente: (agente, usd, tope) => rpc('auto_gasto_de_agente', { agente, usd, tope }),
     pedirAprobacion: (a) => rest('auto_aprobaciones', { metodo: 'POST', cuerpo: a, pref: 'return=minimal' }),
     // Olumi · la oportunidad de quien escribe y su calificación (funciones de propuestas/calificar-1512.sql; ahí están las reglas).
-    oportunidad: (org, tel) => rest('rpc/auto_oportunidad_ver', { metodo: 'POST', cuerpo: { org, tel } }),
-    calificar: (p) => rest('rpc/auto_oportunidad_calificar', { metodo: 'POST', cuerpo: { org: p.org, tel: p.tel, agente: p.agente, calif: p.calif, paso: p.paso, nota: p.nota || '', crear: p.crear } }),
+    oportunidad: (org, tel) => rpc('auto_oportunidad_ver', { org, tel }),
+    calificar: (p) => rpc('auto_oportunidad_calificar', { org: p.org, tel: p.tel, agente: p.agente, calif: p.calif, paso: p.paso, nota: p.nota || '', crear: p.crear }),
     // Sincronía (sincro-1912.sql): el buzón común de las apps. Girvo toma las notas, corre la receta de la base y cierra o reintenta.
-    eventosTomar: (n) => rest('rpc/ut_eventos_tomar', { metodo: 'POST', cuerpo: { n } }),
-    receta: (fn, evento) => rest('rpc/' + fn, { metodo: 'POST', cuerpo: { evento } }),
-    eventoFin: (evento, est, res, hasta) => rest('rpc/ut_evento_fin', { metodo: 'POST', cuerpo: { evento, est, res: res ?? null, hasta: hasta ?? null } }),
+    eventosTomar: (n) => rpc('ut_eventos_tomar', { n }),
+    receta: (fn, evento) => rpc(fn, { evento }),
+    eventoFin: (evento, est, res, hasta) => rpc('ut_evento_fin', { evento, est, res: res ?? null, hasta: hasta ?? null }),
     limpiar: async () => {
-      await rest('rpc/ut_eventos_limpiar', { metodo: 'POST', cuerpo: {} }).catch(() => {});   // sin sincro-1912.sql no hay buzón
+      await rpc('ut_eventos_limpiar', {}).catch(() => {});   // sin sincro-1912.sql no hay buzón
       await rest(`auto_ejecuciones?creado=lt.${iso(Date.now() - 30 * 864e5)}`, { metodo: 'DELETE', pref: 'return=minimal' });
       await rest(`auto_trabajos?estado=in.(listo,error)&creado=lt.${iso(Date.now() - 7 * 864e5)}`, { metodo: 'DELETE', pref: 'return=minimal' });
       // restos de un «Juntar» que no terminó (el flujo se borró a mitad, un elemento llegó dos veces): a los 8 días
@@ -105,8 +126,8 @@ export function supabase(url, clave, llave, red = fetch) {
   };
 }
 
-export function memoria({ flujos = [], claves = {}, tope = 20, ahora = Date.now, agentes = [], documentos = [], modulos = [], oportunidades = null, buzon = null, recetas = null, apps = {} } = {}) {
-  const T = [], E = new Map(), G = new Map(), R = [], M = new Map(), GA = new Map(), A = [], P = new Map();
+export function memoria({ flujos = [], claves = {}, tope = 20, ahora = Date.now, agentes = [], documentos = [], modulos = [], oportunidades = null, buzon = null, recetas = null, apps = {}, empresas = {} } = {}) {
+  const T = [], TB = {}, E = new Map(), G = new Map(), R = [], M = new Map(), GA = new Map(), A = [], P = new Map();
   let sig = 1;
   const palabras = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').match(/[a-z0-9]{4,}/g) || [];
   return {
@@ -119,7 +140,12 @@ export function memoria({ flujos = [], claves = {}, tope = 20, ahora = Date.now,
     clavesLista: async () => Object.entries(claves).flatMap(([org_id, c]) => Object.keys(c).map((nombre) => ({ org_id, nombre, ok: P.get(org_id + '|' + nombre)?.ok ?? null }))),
     claveProbada: async (org, nombre, ok, detalle) => void P.set(org + '|' + nombre, { ok, detalle }),
     agente: async (id) => structuredClone(agentes.find((a) => a.id === id) || null),
-    modulo: async (slug) => structuredClone(modulos.find((m) => m.slug === slug) || null),
+    modulo: async (slug, org) => structuredClone(modulos.find((m) => m.slug === slug && (!m.org_id || m.org_id === org)) || null),
+    deEmpresa: async (org) => empresas[org] || null,
+    TB,
+    tablas: (org) => async (hacer, tabla, p = {}) => tablaDeMentira(TB, org, hacer, tabla, p),
+    olvidar: () => {},
+    sigo: async () => {},
     memoria: async (ag, c) => structuredClone(M.get(ag + '|' + c) || null),
     guardarMemoria: async (ag, c, m) => void M.set(ag + '|' + c, structuredClone(m)),
     buscar: async (ag, q, n) => { const w = palabras(q); return documentos.filter((d) => d.agente === ag && palabras(d.texto).some((x) => w.includes(x))).slice(0, n).map((d) => ({ titulo: d.titulo, texto: d.texto })); },
@@ -139,7 +165,14 @@ export function memoria({ flujos = [], claves = {}, tope = 20, ahora = Date.now,
       return out;
     },
     cerrar: async (id, estado, error = null) => Object.assign(T.find((t) => t.id === id), estado === 'listo' ? { estado, error, datos: {} } : { estado, error }),
-    reintentar: async (id, en, error) => Object.assign(T.find((t) => t.id === id), { estado: 'pendiente', correr_en: en, error }),
+    async avanzar({ org, flujo = null, trabajo, intento, estado = 'listo', error = null, en, registro, sigue = [], bien, cuenta }) {
+      if (cuenta && empresas[org]) { const e = empresas[org]; e.corridas = (e.corridas || 0) + 1; if (e.max_corridas != null && e.corridas > e.max_corridas) return false; }
+      if (trabajo) { const t = T.find((x) => x.id === trabajo); if (intento != null && (t.estado !== 'corriendo' || t.intentos !== intento)) throw new Error('ese trabajo ya lo tomó otro'); Object.assign(t, { estado, error, ...(estado === 'listo' ? { datos: {} } : {}), ...(en ? { correr_en: en } : {}) }); }
+      for (const x of sigue) await this.encolar({ flujo, org, ...x });
+      if (registro) R.push(structuredClone(registro));
+      if (bien) E.delete(flujo + '|fallas');
+      return true;
+    },
     leer: async (f, k) => structuredClone(E.get(f + '|' + k)),
     guardar: async (f, k, v) => void (v == null ? E.delete(f + '|' + k) : E.set(f + '|' + k, structuredClone(v))),
     leerPrefijo: async (f, pre) => [...E.entries()].filter(([k]) => k.startsWith(f + '|' + pre)).map(([k, valor]) => ({ clave: k.slice(String(f).length + 1), valor: structuredClone(valor) })),
@@ -188,4 +221,15 @@ export function memoria({ flujos = [], claves = {}, tope = 20, ahora = Date.now,
       return { ok: true, oportunidad: o.id, titulo: o.titulo, creada, puestos, respetados, paso, calif: { ...cf } };
     },
   };
+}
+
+// Las tablas propias, en memoria, para las pruebas: lo mismo que auto_tabla_usar en la base.
+function tablaDeMentira(TB, org, hacer, tabla, p) {
+  const k = org + '|' + String(tabla).trim().toLowerCase(), t = TB[k]; if (!t) throw new Error(`no hay una tabla «${tabla}»`);
+  const es = (f) => !p.columna || String(f.datos[p.columna] ?? '').trim().toLowerCase() === String(p.valor ?? '').trim().toLowerCase();
+  if (hacer === 'leer') { const L = t.filas.filter(es); return { cuantas: L.length, filas: L.slice(0, p.maximo || 100).map((f) => ({ fila: f.id, ...f.datos })) }; }
+  if (hacer === 'borrar') { const n = t.filas.length; t.filas = t.filas.filter((f) => !es(f)); return { borradas: n - t.filas.length }; }
+  const datos = Object.fromEntries(Object.entries(p.datos || {}).filter(([c]) => t.columnas.includes(c))), viejas = p.columna ? t.filas.filter(es) : [];
+  if (viejas.length) { for (const f of viejas) Object.assign(f.datos, datos); return { cambiadas: viejas.length }; }
+  t.filas.push({ id: (t.n = (t.n || 0) + 1), datos }); return { nueva: t.n };
 }

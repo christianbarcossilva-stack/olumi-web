@@ -10,6 +10,7 @@ import { BLOQUES_BANDEJA } from './bandeja.mjs';
 import { delimitar } from './guardia.mjs';
 import { correrCodigo } from './codigo.mjs';
 import { pasosDeCuentas } from './cuentas.mjs';
+import { bloquesDeArmar, leerCSV, verFecha } from './armar.mjs';
 
 export const norm = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 export const dato = (d, ruta) => String(ruta || '').split('.').reduce((o, k) => (o == null || !Object.hasOwn(Object(o), k) ? undefined : o[k]), d);
@@ -30,8 +31,9 @@ const nombreSeguro = (k, def) => (/^[a-zA-Z_]\w{0,40}$/.test(String(k || '')) &&
 const claveSegura = (k) => String(k ?? '').trim().replace(/[^\w.:@-]/g, '_').slice(0, 80);
 const comoJSON = (s) => { const t = String(s ?? '').trim(); if (!/^[[{"]|^-?\d|^(true|false|null)$/.test(t)) return s; try { return JSON.parse(t); } catch { return s; } };
 const comoTexto = (v) => (v == null ? '' : typeof v === 'object' ? JSON.stringify(v) : String(v));
-// Fecha de Uruguay para claves como «gasto:{{mes}}».
-const fechas = (ms) => { const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Montevideo', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date(ms)).map((x) => [x.type, x.value])); return { hoy: `${p.year}-${p.month}-${p.day}`, mes: `${p.year}-${p.month}` }; };
+// Los datos del flujo con algo más encima (hoy y mes, para claves como «gasto:{{mes}}»), sin perder las variables de la empresa ({{var.x}}).
+const con = (d, extra) => ({ ...d, ...extra, var: d.var });
+const fechas = (ms) => { const { orden } = verFecha(ms); return { hoy: orden, mes: orden.slice(0, 7) }; };
 
 // ── Números y nombres protegidos ──
 // Un número de Uruguay se escribe de muchas formas (099 123 456, +598 99 123 456): siempre se compara como 598…
@@ -119,7 +121,8 @@ const QUE_PASO = {
   'ondi.equipo.volvio': (d, r) => r.linea || `volvió ${d.equipo || 'un equipo'}`,
 };
 export const BLOQUES = {
-  ...pasosDeCuentas({ plantilla: (s, d) => plantilla(s, d), comoTexto, nombreSeguro, corto }),              // planilla, correo y agenda (cuentas.mjs)
+  ...pasosDeCuentas({ plantilla, comoTexto, nombreSeguro, corto }),              // planilla, correo y agenda (cuentas.mjs)
+  ...bloquesDeArmar({ dato, plantilla, comoTexto, comoJSON, nombreSeguro, norm, corto }),              // formulario, listas, fechas, tablas y casilla propia (armar.mjs)
   // «Llega un WhatsApp» con una opción más: tomar también lo que escribe el propio número.
   // tipo: «cliente» (te escriben), «mio» (vos le escribís a alguien) o «propio» (tu chat con vos mismo: comandos y pruebas).
   'whatsapp.entra': {
@@ -251,8 +254,9 @@ export const BLOQUES = {
   'web.pedido': {
     async correr(ctx, d, aj) {
       const cab = Object.fromEntries(Object.entries(aj.cabeceras || {}).filter(([k]) => k).map(([k, v]) => [k, plantilla(v, d)]));
-      if (aj.conexion) cab.authorization = 'Bearer ' + ctx.clave(aj.conexion);
-      const url = plantilla(aj.url, d), r = await ctx.p.web({ metodo: aj.metodo || 'GET', url, cabeceras: cab, cuerpo: aj.cuerpo ? plantilla(aj.cuerpo, d) : undefined });
+      const url = plantilla(aj.url, d);
+      if (aj.conexion) cab.authorization = 'Bearer ' + ctx.claveElegida(aj.conexion, url);
+      const r = await ctx.p.web({ metodo: aj.metodo || 'GET', url, cabeceras: cab, cuerpo: aj.cuerpo ? plantilla(aj.cuerpo, d) : undefined });
       d[aj.guardar_en || 'web'] = r.datos;
       return { resumen: `${aj.metodo || 'GET'} ${new URL(url).host} → ${r._sombra ? 'en prueba no se manda' : r.estado}` };
     },
@@ -401,7 +405,7 @@ export const BLOQUES = {
   // Cuentas y condiciones sin escribir código (lo que en n8n se hace con un nodo «Code»): «gasto + costo», «gasto >= tope y encendido».
   'calcular': {
     async correr(ctx, d, aj) {
-      let v; try { v = calcular(aj.formula, { ...d, ...fechas(ctx.ahora()) }); } catch (e) { throw Object.assign(new Error('fórmula: ' + e.message), { sinReintento: true }); }
+      let v; try { v = calcular(aj.formula, con(d, fechas(ctx.ahora()))); } catch (e) { throw Object.assign(new Error('fórmula: ' + e.message), { sinReintento: true }); }
       d[nombreSeguro(aj.guardar_en, 'resultado')] = v;
       return { resumen: `${corto(aj.formula, 40)} = ${corto(comoTexto(v), 30)}` };
     },
@@ -411,7 +415,7 @@ export const BLOQUES = {
   'codigo': {
     async correr(ctx, d, aj) {
       if (!String(aj.codigo || '').trim()) return { salida: 'fin', resumen: 'Falta el código' };
-      let r; try { r = await correrCodigo(aj.codigo, { ...d, ...fechas(ctx.ahora()) }, { tope: aj.tope }); } catch (e) { throw Object.assign(new Error('código: ' + e.message), { sinReintento: true }); }
+      let r; try { r = await correrCodigo(aj.codigo, con(d, fechas(ctx.ahora())), { tope: aj.tope }); } catch (e) { throw Object.assign(new Error('código: ' + e.message), { sinReintento: true }); }
       d[nombreSeguro(aj.guardar_en, 'resultado')] = r.valor;
       return { resumen: `Devolvió ${corto(comoTexto(r.valor), 60) || 'nada'}` + (r.registro.length ? ` · anotó: ${corto(r.registro.join(' | '), 200)}` : '') };
     },
@@ -420,7 +424,7 @@ export const BLOQUES = {
   // Memoria del flujo (lo que en n8n es una «Data table» o los datos estáticos): un valor por clave.
   'memoria.leer': {
     async correr(ctx, d, aj) {
-      const k = claveSegura(plantilla(aj.clave, { ...d, ...fechas(ctx.ahora()) }));
+      const k = claveSegura(plantilla(aj.clave, con(d, fechas(ctx.ahora()))));
       if (!k) return { salida: 'fin', resumen: 'Falta la clave' };
       const v = await ctx.leer('m:' + k, null), g = nombreSeguro(aj.guardar_en, 'memoria');
       d[g] = v ?? (aj.si_no_hay === '' || aj.si_no_hay == null ? null : comoJSON(plantilla(aj.si_no_hay, d)));
@@ -429,7 +433,7 @@ export const BLOQUES = {
   },
   'memoria.guardar': {
     async correr(ctx, d, aj) {
-      const k = claveSegura(plantilla(aj.clave, { ...d, ...fechas(ctx.ahora()) }));
+      const k = claveSegura(plantilla(aj.clave, con(d, fechas(ctx.ahora()))));
       if (!k) return { salida: 'fin', resumen: 'Falta la clave' };
       const modo = aj.modo || 'poner', antes = await ctx.leer('m:' + k, null), v = comoJSON(plantilla(aj.valor, d));
       const nuevo = modo === 'borrar' ? null : modo === 'sumar' ? Math.round(((Number(antes) || 0) + (Number(v) || 0)) * 1e6) / 1e6
@@ -472,6 +476,7 @@ export const BLOQUES = {
       const v = dato(d, aj.campo), s = typeof v === 'string' ? v : comoTexto(v), f = aj.formato || 'rss', g = nombreSeguro(aj.guardar_en, 'lista');
       let out;
       if (f === 'rss') out = leerRSS(s, Math.min(Number(aj.maximo) || 200, 500));
+      else if (f === 'csv') out = leerCSV(s, Math.min(Number(aj.maximo) || 2000, 5000));
       else if (f === 'json') { try { out = typeof v === 'object' && v ? v : JSON.parse(s); } catch { throw Object.assign(new Error('no es un JSON válido'), { sinReintento: true }); } }
       else out = s.split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
       d[g] = out;
@@ -518,7 +523,7 @@ export const BLOQUES = {
     async correr(ctx, d, aj) {
       const url = plantilla(aj.url, d).trim(), nombre = plantilla(aj.herramienta, d).trim(), g = nombreSeguro(aj.guardar_en, 'mcp');
       if (!url || !nombre) return { salida: 'fin', resumen: 'Falta la dirección o la herramienta' };
-      const c = ctx.p.mcp(url, aj.conexion ? ctx.clave(aj.conexion) : '', ctx.version), args = Object.fromEntries(Object.entries(aj.datos || {}).filter(([k]) => k).map(([k, v]) => [k, comoJSON(plantilla(v, d))]));
+      const c = ctx.p.mcp(url, aj.conexion ? ctx.claveElegida(aj.conexion, url) : '', ctx.version), args = Object.fromEntries(Object.entries(aj.datos || {}).filter(([k]) => k).map(([k, v]) => [k, comoJSON(plantilla(v, d))]));
       const hacer = async () => { const h = (await c.herramientas()).find((x) => x.nombre === nombre); if (!h) throw Object.assign(new Error(`MCP: el servidor no tiene la herramienta «${corto(nombre, 60)}»`), { sinReintento: true }); return { r: await c.usar(nombre, args, h.esquema) }; };
       const x = aj.solo_lee ? await hacer() : await ctx.efecto('mcp', hacer, { r: null }, { a: new URL(url).host, texto: `${nombre} ${corto(JSON.stringify(args), 300)}` });
       d[g] = x.r;
@@ -568,10 +573,11 @@ export const BLOQUES = {
 export function moduloImpl(m) {
   return {
     async correr(ctx, d, aj) {
-      const v = Object.fromEntries(Object.entries(aj).map(([k, x]) => [k, typeof x === 'string' ? plantilla(x, d) : x])), base = { ...d, ...v }, p = m.pedido || {};
+      const v = Object.fromEntries(Object.entries(aj).map(([k, x]) => [k, typeof x === 'string' ? plantilla(x, d) : x])), base = con(d, v), p = m.pedido || {};
       const cab = Object.fromEntries(Object.entries(p.cabeceras || {}).filter(([k]) => k).map(([k, x]) => [k, plantilla(x, base)]));
-      if (m.conexion) cab[p.auth_cabecera || 'authorization'] = (p.auth_prefijo ?? 'Bearer ') + ctx.clave(m.conexion);
-      const r = await ctx.p.web({ metodo: p.metodo || 'POST', url: plantilla(p.url, base), cabeceras: cab, cuerpo: p.cuerpo ? plantilla(p.cuerpo, base) : undefined });
+      const url = plantilla(p.url, base);
+      if (m.conexion) cab[p.auth_cabecera || 'authorization'] = (p.auth_prefijo ?? 'Bearer ') + ctx.claveElegida(m.conexion, url);
+      const r = await ctx.p.web({ metodo: p.metodo || 'POST', url, cabeceras: cab, cuerpo: p.cuerpo ? plantilla(p.cuerpo, base) : undefined });
       d[m.guardar_en || m.slug] = r.datos;
       return { resumen: `${m.titulo}: ${r._sombra ? 'en prueba no se manda' : 'respondió ' + r.estado}` };
     },

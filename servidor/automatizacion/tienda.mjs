@@ -89,7 +89,7 @@ export function tienda(ctx, aj = {}) {
     const base = String(aj.url || '').trim().replace(/\/+$/, '');
     if (!/^https:\/\//.test(base)) throw new Error('falta la dirección del sistema de gestión (tiene que empezar con https://)');
     const cab = { accept: 'application/json' };
-    if (aj.conexion) cab.authorization = 'Bearer ' + ctx.clave(aj.conexion);
+    if (aj.conexion) cab.authorization = 'Bearer ' + ctx.claveElegida(aj.conexion, base);
     const r = await ctx.p.web({ metodo: 'GET', url: base + ruta, cabeceras: cab });
     if (r.estado >= 400) throw new Error(`el sistema de gestión contestó ${r.estado}`);
     return r.datos;

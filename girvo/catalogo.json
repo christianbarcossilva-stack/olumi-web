@@ -1055,7 +1055,7 @@
    ]
   },
   "texto.leer": {
-   "titulo": "Leer RSS o JSON",
+   "titulo": "Leer RSS, JSON o planilla",
    "categoria": "hacer",
    "icono": "datos",
    "salidas": [
@@ -1082,6 +1082,10 @@
       [
        "json",
        "JSON"
+      ],
+      [
+       "csv",
+       "Planilla (CSV)"
       ],
       [
        "lineas",

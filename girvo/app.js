@@ -1,5 +1,6 @@
 // Girvo · la página: entrar, moverse entre secciones, Inicio, Flujos y Ejecuciones. El editor está en editor.js; agentes, módulos y
-// conexiones en agentes.js; la base en base.js. Todo habla con la base propia por funciones que revisan que seas administrador.
+// conexiones en agentes.js; la base en base.js; la empresa y sus tablas en empresa.js. Todo habla con la base propia por funciones que
+// revisan qué puede hacer quien entró en esa empresa.
 const I = { cerrar: '<path d="M18 6 6 18M6 6l12 12"/>', recargar: '<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/>', salir: '<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H3"/>',
   atras: '<path d="M15 18l-6-6 6-6"/>', sig: '<path d="M9 18l6-6-6-6"/>', ok: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', x: '<path d="M18 6 6 18M6 6l12 12"/>', alerta: '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.5v.5"/>',
   probar: '<path d="M8 5v14l11-7z"/>', guardar: '<path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/>', mas: '<path d="M12 5v14M5 12h14"/>', menos: '<path d="M5 12h14"/>',
@@ -104,7 +105,9 @@ const sinTildes = t => String(t || '').toLowerCase().normalize('NFD').replace(/[
 const CORR = { listo: ['Terminó', 'var(--pass)'], curso: ['En curso', 'var(--acc-ink)'], espera: ['Espera tu aprobación', 'var(--warn)'], reintenta: ['Reintentando', 'var(--warn)'], error: ['Error', 'var(--deny)'] };
 const EFECTO = { whatsapp: 'Mandar un WhatsApp', 'whatsapp:aviso': 'Avisarle al equipo por WhatsApp', 'olumi:registrar': 'Crear o sumar el pedido en Olumi', web: 'Pedido web', flujo: 'Arrancar otro flujo' };
 
-function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 3400); }
+// Si lo que falló fue un permiso, se dice eso y no «no se pudo».
+sb.rpc = (llamar => async (...a) => { const r = await llamar(...a); if (S.yo && r.error && /sin_permiso/.test(r.error.message)) { toast('Tu cuenta no puede hacer eso. Pedíselo a quien administra Girvo en tu empresa.'); toast.fijo = Date.now() + 1500; } return r; })(sb.rpc.bind(sb));
+function toast(t) { if (Date.now() < toast.fijo && /^No se pud/.test(t)) return; const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 3400); }
 const ahora = () => Date.parse(S.d?.ahora || new Date()) + (Date.now() - (S.reloj || Date.now()));
 const hace = iso => { if (!iso) return 'nunca'; const s = Math.max(0, (ahora() - Date.parse(iso)) / 1000);
   return s < 60 ? `hace ${Math.round(s)} s` : s < 3600 ? `hace ${Math.round(s / 60)} min` : s < 86400 ? `hace ${Math.round(s / 3600)} h` : new Date(iso).toLocaleDateString('es-UY', { day: 'numeric', month: 'short' }); };
@@ -138,42 +141,52 @@ function corridas(pasos) {
 }
 const nombrePaso = (p, def) => def?.nodos.find(n => n.id === p.nodo)?.nombre || (p.paso === 'agente' ? 'Agente' : bloque(p.paso || p.bloque).titulo);
 
-function gate(msg = '') {
+function gate(msg = '', codigo) {
   document.body.className = 'fuera';
   $('#app').innerHTML = `<form class="gate" id="login"><img src="/girvo/icono.svg" alt="" width="44" height="44" style="border-radius:12px">
-    <h1>Girvo</h1><p>Flujos, agentes y la base de Unity Tech. Entrá con tu cuenta de Olumi; esta página la ven solo los administradores.</p>
+    <h1>Girvo</h1>${codigo ? `<p>Escribí el código de 6 números de tu aplicación de verificación.</p>
+    <label>Código<input name="codigo" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7" required autofocus></label>` : `<p>Flujos y agentes de tu empresa. Entrá con tu cuenta de Olumi.</p>
     <label>Email<input type="email" name="email" autocomplete="username" required></label>
-    <label>Contraseña<input type="password" name="password" autocomplete="current-password" required></label>
-    <p class="err" role="alert">${esc(msg)}</p><button class="btn pri" type="submit">Entrar</button></form>`;
+    <label>Contraseña<input type="password" name="password" autocomplete="current-password" required></label>`}
+    <p class="err" role="alert">${esc(msg)}</p><button class="btn pri" type="submit">Entrar</button>${codigo ? '<button class="btn" type="button" data-act="salir">Usar otra cuenta</button>' : ''}</form>`;
 }
 
-// La web pública (/girvo/) muestra «Abrir tu Girvo» a quien ya entró como administrador en este navegador.
+// La web pública (/girvo/) muestra «Abrir tu Girvo» a quien ya entró en este navegador.
 const marca = v => { try { v ? localStorage.setItem('girvo.admin', '1') : localStorage.removeItem('girvo.admin'); } catch {} };
+// Quién entró y en qué empresas. Con el motor de antes (sin auto_yo) solo entra Unity Tech.
+async function quienSoy() {
+  const { data, error } = await sb.rpc('auto_yo'); if (!error) return { ...data, nueva: true };
+  const { data: u } = await sb.rpc('is_platform_admin'); return { unity: !!u, nivel: u ? 4 : 0 };
+}
+const leerCatalogo = () => fetch('/girvo/catalogo.json?v=5').then(r => r.json()).then(c => nuevo()?.on ? Nuevo.catalogo(c) : c).catch(() => null);
 async function start() {
   const { data: { session } } = await sb.auth.getSession();
   if (!session) { marca(0); return gate(); }
-  const { data: admin } = await sb.rpc('is_platform_admin');
-  marca(admin);
-  if (!admin) return gate('Tu cuenta no es de administración de Unity Tech.');
-  try { S.cat = await (await fetch('/girvo/catalogo.json?v=4', { cache: 'no-cache' })).json(); } catch { return gate('No se pudo leer el catálogo de bloques. Recargá la página.'); }
-  if (nuevo()?.on) { S.cat = await Nuevo.catalogo(S.cat); Nuevo.montar(); }   // lo nuevo, solo con el interruptor (nuevo.js)
+  const [yo, cat, panel] = await Promise.all([quienSoy(), leerCatalogo(), sb.rpc('auto_panel')]);      // todo junto: la página abre en un solo viaje
+  marca(yo.nivel);
+  if (yo.codigo) return gate('', true);
+  if (!yo.nivel) return gate('Tu cuenta todavía no tiene Girvo. Pedíselo a quien administra Olumi en tu empresa.');
+  if (!cat) return gate('No se pudo leer el catálogo de bloques. Recargá la página.');
+  S.yo = yo; S.cat = cat; if (nuevo()?.on) Nuevo.montar();   // lo nuevo, solo con el interruptor (nuevo.js)
+  if (yo.nivel < 4 && !Emp.on) { const i = VISTAS.findIndex(v => v[0] === 'base'); if (i > 0) VISTAS.splice(i, 1); }     // la base del servidor es de Unity Tech
   document.body.classList.remove('fuera'); if (!Barra.listo) { Barra.listo = true; Barra.iniciar(); }
-  await cargar(true);
+  recibir(panel);
   if (!S.d) return gate('No se pudo leer Girvo en la base. Probá de nuevo en un momento.');
   await ruta(); if (Con.on) Con.volver();
-  setInterval(() => { if (document.visibilityState !== 'visible' || document.body.classList.contains('open') || S.siguiendo) return;
-    S.f ? cargarFlujo(true) : Ag.abierto() ? Ag.refrescar() : S.vista === 'ejecuciones' ? (Ej.quieto() && Ej.cargar()) : ['base', 'tablero'].includes(S.vista) ? null : cargar(true); }, 15000);
+  clearInterval(start.reloj); start.reloj = setInterval(() => { if (document.visibilityState !== 'visible' || document.body.classList.contains('open') || S.siguiendo) return;
+    S.f ? cargarFlujo(true) : Ag.abierto() ? Ag.refrescar() : S.vista === 'ejecuciones' ? (Ej.quieto() && Ej.cargar()) : ['base', 'tablero', 'empresa'].includes(S.vista) ? null : cargar(true, true); }, 15000);
 }
 
-// Rutas: #flujos, #ejecuciones, #agentes, #modulos, #conexiones, #base, #flujo=<id>, #agente=<id|nuevo>. Sin nada: Inicio.
+// Rutas: #flujos, #ejecuciones, #agentes, #modulos, #conexiones, #base, #flujo=<id>, #agente=<id|nuevo>, #empresa=<id>. Sin nada: Inicio.
 // Cada sección: ruta, nombre, dibujo y su color (de noche y de día). Los colores son los de los grupos de bloques del editor, más el ámbar del sol.
 const VISTAS = [['inicio', 'Inicio', 'inicio', '#F0BE62', '#F59E0B'], ['flujos', 'Flujos', 'flujos', '#1FD1B2', '#0CB096'], ['ejecuciones', 'Ejecuciones', 'ejecuciones', '#FF8A3D', '#F2701D'], ['agentes', 'Agentes', 'agentes', '#A78BFA', '#8463EE'],
   ['modulos', 'Módulos', 'modulos', '#F28DB2', '#E25C93'], ['conexiones', 'Conexiones', 'conexiones', '#4ADE80', '#1FAE5B'], ['base', 'Base', 'base', '#6AA8FF', '#3B82F0']];
 async function ruta() {
-  const h = location.hash, id = (h.match(/flujo=([0-9a-f-]{36})/) || [])[1], ag = (h.match(/agente=([0-9a-f-]{36}|nuevo)/) || [])[1];
+  const h = location.hash, id = (h.match(/flujo=([0-9a-f-]{36})/) || [])[1], ag = (h.match(/agente=([0-9a-f-]{36}|nuevo)/) || [])[1], em = Emp.on && (h.match(/empresa=([0-9a-f-]{36})/) || [])[1];
   document.body.classList.remove('open');
   if (ag) { S.f = S.def = null; S.vista = 'agentes'; document.body.classList.remove('flujo'); pintarRiel(); return Ag.abrir(ag); }
-  Ag.cerrar?.();
+  Ag.cerrar();
+  if (em) { S.f = S.def = null; S.vista = 'empresa'; document.body.classList.remove('flujo'); return Emp.abrir(em); }
   if (!id) {
     S.f = S.def = null; S.vista = (h.match(new RegExp('^#(' + VISTAS.slice(1).map(v => v[0]).join('|') + ')')) || [, 'inicio'])[1]; document.body.classList.remove('flujo');
     const solo = (h.match(/solo=(\w+)/) || [])[1]; if (solo && S.vista === 'ejecuciones') Ej.filtro({ solo });
@@ -181,7 +194,7 @@ async function ruta() {
     if (S.vista === 'conexiones') { await Cx.cargar(); dibujar(); }
     if (Con.on && ['conexiones', 'modulos', 'agentes'].includes(S.vista)) { await Con.cargar(); dibujar(); }
     if (S.vista === 'ejecuciones') Ej.cargar();
-    if (S.vista === 'base') Base.cargar();
+    if (S.vista === 'base') Emp.on ? Emp.entrar() : Base.cargar();
     nuevo()?.alEntrar(S.vista);
     return;
   }
@@ -191,13 +204,19 @@ async function ruta() {
   await cargarFlujo();
 }
 
-async function cargar(callado) {
+async function cargar(callado, seguir) {
   const b = $('[data-act=recargar]'); b?.classList.add('gira');
-  const { data, error } = await sb.rpc('auto_panel');
+  // El refresco de cada 15 segundos pide solo los pasos que no tiene; lo demás son números chicos.
+  const tengo = seguir && S.yo?.nueva && S.d?.ejecuciones?.length ? S.d.ejecuciones : null, r = await sb.rpc('auto_panel', tengo ? { desde: Math.max(...tengo.map(e => e.id)) } : undefined);
   b?.classList.remove('gira');
-  if (error) { if (!callado) toast('No se pudo leer el motor'); return; }
-  S.d = { empresas: [], agentes: [], aprobaciones: [], modulos: [], serie: [], ...data }; S.reloj = Date.now(); Md.alCatalogo();
+  if (r.error) { if (!callado) toast('No se pudo leer el motor'); return; }
+  recibir(r, tengo);
   if (!S.f && !Ag.abierto() && !['ejecuciones', 'base', 'tablero'].includes(S.vista) && !document.querySelector('.menu-pop') && !document.activeElement?.closest('.filtros')) dibujar(); else pintarRiel();
+}
+
+function recibir({ data }, tengo) {
+  if (!data) return;
+  S.d = { empresas: [], agentes: [], aprobaciones: [], modulos: [], serie: [], ...data }; if (tengo) S.d.ejecuciones = [...data.ejecuciones, ...tengo].slice(0, 200); S.reloj = Date.now(); Md.alCatalogo();
 }
 
 // La barra se puede poner a la izquierda, a la derecha, arriba o abajo (estas dos, flotante, como un dock), como la barra de tareas de Windows:
@@ -250,7 +269,6 @@ function pintarRiel() {
       <ut-tema clave="girvo.tema" auto chico></ut-tema>
       <button class="item-riel" data-act="salir">${tecla('salir', null, 'ch')}Salir</button></div>`;
 }
-const cabecera = () => '';   // (la usan las pantallas de agentes y módulos: el encabezado común ahora es el riel)
 // El buscador de arriba: la misma pieza que en Olumi (pastilla al centro con su atajo; en el teléfono, la lupa sola). Abre el buscador general.
 const buscador = () => `<button type="button" class="buscador" data-act="buscar-todo" aria-label="Buscar en Girvo" title="Buscar (${ATAJO} o /)">${icon('lupa')}<span>Buscar flujos, agentes, secciones…</span><kbd>${ATAJO}</kbd></button>`;
 const titulo = (t, sub, der = '') => `<header class="cab"><h1>${t}</h1>${buscador()}<div class="der">${der}</div>${sub ? `<p>${sub}</p>` : ''}</header>`;
@@ -260,7 +278,7 @@ const avisoMotor = () => { const d = S.d; return vivo() ? '' : `<div class="avis
 function dibujar() {
   if (!S.d) return;
   document.body.classList.remove('flujo'); pintarRiel();
-  const cuerpo = { inicio: vistaInicio, flujos: vistaFlujos, ejecuciones: Ej.vista, agentes: Ag.lista, modulos: Md.lista, conexiones: Cx.vista, base: Base.vista, ...nuevo()?.vistas }[S.vista] || vistaInicio;
+  const cuerpo = { inicio: vistaInicio, flujos: vistaFlujos, ejecuciones: Ej.vista, agentes: Ag.lista, modulos: Md.lista, conexiones: Cx.vista, base: Emp.on ? Emp.vista : Base.vista, empresa: Emp.empresa, ...nuevo()?.vistas }[S.vista] || vistaInicio;
   const foco = document.activeElement?.id, pos = document.activeElement?.selectionStart;
   $('#app').innerHTML = avisoMotor() + cuerpo();
   if (foco && $('#' + foco)) { $('#' + foco).focus(); try { $('#' + foco).setSelectionRange(pos, pos); } catch { /* no es de texto */ } }
@@ -305,7 +323,7 @@ const chispa = sem => { const m = Math.max(1, ...(sem || [])); return `<svg clas
 function vistaFlujos() {
   const d = S.d, q = sinTildes(S.fq), L = d.flujos.filter(f => (S.farch ? f.archivado : !f.archivado) && (!S.fe || f.org === S.fe) && (!q || sinTildes(f.nombre + ' ' + f.descripcion + ' ' + f.empresa).includes(q)));
   const arch = d.flujos.filter(f => f.archivado).length;
-  return titulo('Flujos', 'Cada flujo es un dibujo de pasos: arranca con un disparador y sigue por las flechas. Nacen apagados y en prueba.', `<button class="btn pri" data-act="flujo-nuevo">${icon('mas')}Nuevo flujo</button>`)
+  return titulo('Flujos', 'Cada flujo es un dibujo de pasos: arranca con un disparador y sigue por las flechas. Nacen apagados y en prueba.', Emp.mias(2).length ? `<button class="btn pri" data-act="flujo-nuevo">${icon('mas')}Nuevo flujo</button>` : '')
     + `<div class="filtros"><span class="busca">${icon('lupa')}<input class="inp" id="fq" placeholder="Buscar un flujo" value="${esc(S.fq)}" aria-label="Buscar un flujo"></span>
       ${d.empresas.length > 1 ? `<select class="inp chico" id="fe" aria-label="Empresa"><option value="">Todas las empresas</option>${d.empresas.map(e => `<option value="${e.id}" ${S.fe === e.id ? 'selected' : ''}>${esc(e.nombre)}</option>`).join('')}</select>` : ''}
       ${arch ? `<span class="seg"><button data-farch="0" aria-pressed="${!S.farch}">En uso</button><button data-farch="1" aria-pressed="${S.farch}">Archivados (${arch})</button></span>` : ''}</div>
@@ -330,11 +348,12 @@ function menu(boton, items) {
   setTimeout(() => addEventListener('pointerdown', function f(ev) { if (!m.contains(ev.target)) { m.remove(); removeEventListener('pointerdown', f, true); } }, true), 0);
 }
 function menuFlujo(boton, f) {
+  const n = Emp.nivel(f.org);
   menu(boton, [{ t: 'Abrir', icono: 'dibujo', f: () => (location.hash = 'flujo=' + f.id) },
-    !f.archivado && { t: f.prendido ? 'Apagar' : 'Prender', icono: f.prendido ? 'x' : 'probar', f: () => prender(f) },
-    f.prendido && { t: f.modo === 'real' ? 'Volver a prueba' : 'Pasar a funcionando', icono: 'ok', f: () => modo(f) },
-    { t: 'Copiar a otra empresa', icono: 'copiar', f: () => flujoNuevo(f) }, '-',
-    { t: f.archivado ? 'Sacar del archivo' : 'Archivar', icono: 'archivo', peligro: !f.archivado, f: () => archivar(f) }]);
+    n >= 3 && !f.archivado && { t: f.prendido ? 'Apagar' : 'Prender', icono: f.prendido ? 'x' : 'probar', f: () => prender(f) },
+    n >= 3 && f.prendido && { t: f.modo === 'real' ? 'Volver a prueba' : 'Pasar a funcionando', icono: 'ok', f: () => modo(f) },
+    n >= 2 && { t: Emp.mias(2).length > 1 ? 'Copiar (a esta u otra empresa)' : 'Hacer una copia', icono: 'copiar', f: () => flujoNuevo(f) }, n >= 3 && '-',
+    n >= 3 && { t: f.archivado ? 'Sacar del archivo' : 'Archivar', icono: 'archivo', peligro: !f.archivado, f: () => archivar(f) }]);
 }
 const prender = f => f.prendido
   ? confirmar('Apagar el flujo', `<b>${esc(f.nombre)}</b> de ${esc(f.empresa)} deja de atender mensajes nuevos. Lo que estaba esperando en la cola tampoco sigue.`, 'Apagar', () => cambiar(f.id, { prender: false }, 'Flujo apagado'))
@@ -350,9 +369,9 @@ const archivar = f => f.archivado
 
 // Flujo nuevo: empresa, nombre y de dónde arranca (plantilla, en blanco o un archivo de n8n). Nace apagado y en prueba.
 function flujoNuevo(copiar) {
-  const emp = S.d.empresas, pl = [...(Con.on ? [{ id: 'copiloto', nombre: 'Contárselo al copiloto', descripcion: 'Escribís lo que querés que haga, con tus palabras, y el copiloto arma el borrador.', b: 'ia.escribir' }] : []), ...(S.cat.plantillas || []), { id: 'blanco', nombre: 'En blanco', descripcion: 'Solo el disparador «Llega un aviso». Sumale los pasos que quieras.', b: 'disparo.aviso' },
+  const emp = Emp.mias(2), pl = [...(Con.on ? [{ id: 'copiloto', nombre: 'Contárselo al copiloto', descripcion: 'Escribís lo que querés que haga, con tus palabras, y el copiloto arma el borrador.', b: 'ia.escribir' }] : []), ...(S.cat.plantillas || []), { id: 'blanco', nombre: 'En blanco', descripcion: 'Solo el disparador «Llega un aviso». Sumale los pasos que quieras.', b: 'disparo.aviso' },
     { id: 'n8n', nombre: 'Traer un flujo de n8n', descripcion: 'Elegís el archivo que se baja de n8n y Girvo arma el dibujo con sus bloques. Las claves no se copian.', b: 'flujo.llamar' }];
-  confirmar(copiar ? 'Copiar a otra empresa' : 'Nuevo flujo', copiar ? `Se copia el dibujo publicado de «${esc(copiar.nombre)}». Nace apagado y en prueba; el paso «Agente» queda sin elegir si la empresa es otra.` : 'Elegí la empresa y de dónde arrancar. Nace apagado y en prueba: no hace nada hasta que lo prendas.', copiar ? 'Copiar' : 'Crear', async () => {
+  confirmar(copiar ? 'Copiar el flujo' : 'Nuevo flujo', copiar ? `Se copia el dibujo publicado de «${esc(copiar.nombre)}». Nace apagado y en prueba; el paso «Agente» queda sin elegir si la empresa es otra.` : 'Elegí la empresa y de dónde arrancar. Nace apagado y en prueba: no hace nada hasta que lo prendas.', copiar ? 'Copiar' : 'Crear', async () => {
     const org = $('#n-org').value, nombre = $('#n-nombre').value.trim();
     if (!nombre) { toast('Ponele un nombre'); return false; }
     let r, informe = null;
@@ -362,7 +381,7 @@ function flujoNuevo(copiar) {
       let dibujo;
       try {
         if (id === 'n8n') { const f = $('#n-archivo').files[0]; if (!f) { toast('Elegí el archivo de n8n'); return false; } const x = await deN8n(JSON.parse(await f.text())); if (!x) return false; dibujo = x.dibujo; informe = x; }
-        else dibujo = ['blanco', 'copiloto'].includes(id) ? { v: 1, nodos: [{ id: 'aviso', bloque: 'disparo.aviso', nombre: 'Llega un aviso', x: 0, y: 0, ajustes: {} }], enlaces: [] } : await (await fetch(`/girvo/plantillas/${id}.json`, { cache: 'no-cache' })).json();
+        else dibujo = ['blanco', 'copiloto'].includes(id) ? { v: 1, nodos: [{ id: 'aviso', bloque: 'disparo.aviso', nombre: 'Llega un aviso', x: 0, y: 0, ajustes: {} }], enlaces: [] } : await (await fetch(`/girvo/plantillas/${id}.json?v=2`)).json();
       } catch { toast(id === 'n8n' ? 'Ese archivo no es un flujo de n8n' : 'No se pudo leer la plantilla'); return false; }
       r = await sb.rpc('auto_flujo_crear', { org, nombre, dibujo: { ...dibujo, plantilla: id } });
     }
@@ -442,7 +461,7 @@ function confirmar(titulo, texto, si, accion, extra = '') {
 }
 async function cambiar(id, cambios, ok) {
   const { error } = await sb.rpc('auto_cambiar', { flujo: id, ...cambios });
-  if (error) return toast('No se pudo cambiar');
+  if (error) return toast(/tope_flujos/.test(error.message) ? `Tu plan permite ${error.message.replace(/\D+/g, '')} flujos prendidos a la vez: apagá uno o pedile más a Unity Tech` : 'No se pudo cambiar');
   toast(ok); await cargar(true); if (S.f) await cargarFlujo(true);
 }
 
@@ -502,7 +521,8 @@ const Ej = (() => {
 // ── Buscador general: Ctrl o ⌘ + K. Secciones, flujos, agentes y acciones ──
 const Cmd = (() => {
   const cosas = () => [...VISTAS.map(v => ({ t: v[1], tecla: tecla(v[2], v, 'mini'), s: 'Sección', f: () => (location.hash = v[0] === 'inicio' ? '' : v[0]) })),
-    { t: 'Nuevo flujo', ic: 'mas', s: 'Acción', f: () => { location.hash = 'flujos'; setTimeout(() => flujoNuevo(), 60); } }, { t: 'Nuevo agente', ic: 'mas', s: 'Acción', f: () => (location.hash = 'agente=nuevo') },
+    ...(Emp.mias(2).length ? [{ t: 'Nuevo flujo', ic: 'mas', s: 'Acción', f: () => { location.hash = 'flujos'; setTimeout(() => flujoNuevo(), 60); } }, { t: 'Nuevo agente', ic: 'mas', s: 'Acción', f: () => (location.hash = 'agente=nuevo') }] : []),
+    ...(Emp.on ? S.d.empresas.map(e => ({ t: e.nombre, ic: 'ajustes', s: 'Equipo, variables y topes', f: () => (location.hash = 'empresa=' + e.id) })) : []),
     ...(S.d?.flujos || []).filter(f => !f.archivado).map(f => ({ t: f.nombre, tecla: teja(disparoDe(f.bloques), true), s: 'Flujo · ' + f.empresa, f: () => (location.hash = 'flujo=' + f.id) })),
     ...(S.d?.agentes || []).map(a => ({ t: a.nombre, tecla: `<span class="teja ch" style="--g:#A78BFA">${glifo('agente')}</span>`, s: 'Agente · ' + a.empresa, f: () => (location.hash = 'agente=' + a.id) })),
     ...(matchMedia('(max-width:860px)').matches ? [] : Barra.LUGARES.filter(([p]) => p !== Barra.lugar()).map(([p, nombre]) => ({ t: 'Poner la barra ' + nombre, ic: 'sig', s: 'Barra', f: () => Barra.poner(p, true) })))];
@@ -524,6 +544,10 @@ const Cmd = (() => {
 document.addEventListener('submit', async ev => {
   if (ev.target.id !== 'login') return; ev.preventDefault();
   const f = new FormData(ev.target), btn = ev.target.querySelector('button'); btn.disabled = true;
+  if (f.has('codigo')) {                                            // la doble verificación de su cuenta de Olumi
+    const { data } = await sb.auth.mfa.listFactors(), fa = data?.totp?.[0], r = fa ? await sb.auth.mfa.challengeAndVerify({ factorId: fa.id, code: String(f.get('codigo')).replace(/\D/g, '') }) : { error: true };
+    return r.error ? gate('Ese código no es válido o ya venció. Probá con el que se ve ahora.', true) : start();
+  }
   const { error } = await sb.auth.signInWithPassword({ email: f.get('email'), password: f.get('password') });
   btn.disabled = false;
   if (error) return gate('El email o la contraseña no coinciden.');

@@ -1,7 +1,9 @@
-// Leer una casilla de correo (IMAP con TLS) sin dependencias. Lo usa el disparador «Llega un correo».
+// Leer una casilla de correo (IMAP con TLS) y mandar por ella (SMTP con TLS), sin dependencias. Lo usan «Llega un correo» y «Mandar un correo (mi casilla)».
 // Solo lee: no marca como leído, no mueve ni borra. Recuerda el último mensaje visto por su número (UID),
 // así que cada correo arranca el flujo una sola vez aunque el motor se reinicie.
 import { connect as tlsConnect } from 'node:tls';
+import { connect as netConnect } from 'node:net';
+import { randomUUID } from 'node:crypto';
 
 const TOPE = 150000;                                    // bytes que se bajan de cada correo: alcanza para el texto, no para los adjuntos
 const quitarTildes = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
@@ -49,11 +51,11 @@ const comillas = (s) => { if (/[\r\n]/.test(s)) throw new Error('el usuario o la
 
 // Trae los correos nuevos de una carpeta. desde = { validez, uid } de la vez anterior (o nada la primera vez: ahí solo anota dónde está parada la casilla).
 // conectar se cambia en las pruebas; en el servidor es TLS de Node.
-export async function leerCorreo({ servidor, puerto = 993, usuario, clave, carpeta = 'INBOX', desde = null, max = 10, tiempo = 25000, conectar = tlsConnect }) {
+export async function leerCorreo({ servidor, ip, puerto = 993, usuario, clave, carpeta = 'INBOX', desde = null, max = 10, tiempo = 25000, conectar = tlsConnect }) {
   if (!servidor || !usuario || !clave) throw Object.assign(new Error('faltan el servidor, el usuario o la clave del correo'), { sinReintento: true });
-  const s = conectar({ host: servidor, port: Number(puerto) || 993, servername: servidor });
+  const s = conectar({ host: ip || servidor, port: Number(puerto) || 993, servername: servidor });
   let buf = Buffer.alloc(0), aviso = null, roto = null;
-  s.on('data', (c) => { buf = Buffer.concat([buf, c]); aviso?.(); });
+  s.on('data', (c) => { buf = Buffer.concat([buf, c]); if (buf.length > 4e6) { roto = new Error('el servidor de correo mandó demasiado'); s.destroy(); } aviso?.(); });
   s.on('error', (e) => { roto = e; aviso?.(); });
   s.on('close', () => { roto ||= new Error('el servidor de correo cortó la conexión'); aviso?.(); });
   const limite = Date.now() + tiempo;
@@ -97,5 +99,45 @@ export async function leerCorreo({ servidor, puerto = 993, usuario, clave, carpe
     }
     await pedir('LOGOUT').catch(() => {});
     return { validez, ultimo: uids.length ? uids.at(-1) : desde.uid, mensajes };
+  } finally { s.destroy(); }
+}
+
+// Mandar un correo por SMTP, siempre cifrado: 465 entra con TLS; 587 y 2525 lo exigen (STARTTLS) antes de mostrar la clave.
+const palabra = (t) => `=?UTF-8?B?${Buffer.from(String(t), 'utf8').toString('base64')}?=`;
+export async function mandarCorreo({ servidor, ip, puerto = 465, usuario, clave, nombre = '', para, asunto, texto, responderA = '', tiempo = 30000, conectar = tlsConnect, conectarLlano = netConnect }) {
+  const p = Number(puerto) || 465, no = (m) => Object.assign(new Error(m), { sinReintento: true });
+  if (!/^[^\s@<>"]+@[^\s@<>"]+$/.test(usuario || '')) throw no('el usuario de la casilla tiene que ser un correo completo');
+  if (![465, 587, 2525].includes(p)) throw no('el puerto para mandar correo es 465 o 587');
+  let s = p === 465 ? conectar({ host: ip || servidor, port: p, servername: servidor }) : conectarLlano({ host: ip || servidor, port: p }), buf = '', roto = null, aviso = null;
+  const oir = (x) => { x.on('data', (c) => { buf += c.toString('latin1'); if (buf.length > 1e5) roto = new Error('el servidor de correo mandó demasiado'); aviso?.(); }); x.on('error', (e) => { roto ||= e; aviso?.(); }); x.on('close', () => { roto ||= new Error('el servidor de correo cortó la conexión'); aviso?.(); }); };
+  oir(s); const limite = Date.now() + tiempo;
+  // Una respuesta son una o más líneas «250-…» y termina en «250 …».
+  async function leer(...bien) {
+    for (;;) {
+      const m = /^(?:\d{3}-[^\r\n]*\r?\n)*(\d{3})(?: [^\r\n]*)?\r?\n/.exec(buf);
+      if (m) { const t = m[0]; buf = buf.slice(t.length); if (bien.includes(Number(m[1]))) return t; throw m[1][0] === '4' ? new Error('el servidor de correo dice que probemos más tarde: ' + t.trim().slice(0, 160)) : no(/^53[045]/.test(m[1]) ? 'el correo no aceptó el usuario o la clave' : 'el servidor de correo no lo aceptó: ' + t.trim().slice(0, 160)); }
+      if (roto) throw roto;
+      if (Date.now() > limite) throw new Error('el servidor de correo tardó demasiado');
+      await new Promise((r) => { const t = setTimeout(r, 1000); aviso = () => { clearTimeout(t); r(); }; });
+    }
+  }
+  const decir = (l, ...bien) => { s.write(l + '\r\n'); return leer(...bien); };
+  try {
+    await leer(220); let dice = await decir('EHLO girvo', 250);
+    if (p !== 465) {
+      if (!/STARTTLS/i.test(dice)) throw no('ese servidor de correo no cifra la conexión: no se manda la clave');
+      await decir('STARTTLS', 220); buf = '';                                                 // lo que alguien haya metido antes del cifrado no cuenta
+      s.removeAllListeners(); s.on('error', () => {}); s = conectar({ socket: s, servername: servidor }); oir(s); dice = await decir('EHLO girvo', 250);
+    }
+    if (/AUTH[ =][^\r\n]*PLAIN/i.test(dice) || !/AUTH[ =][^\r\n]*LOGIN/i.test(dice)) await decir('AUTH PLAIN ' + Buffer.from(`\0${usuario}\0${clave}`).toString('base64'), 235);
+    else { await decir('AUTH LOGIN', 334); await decir(Buffer.from(usuario).toString('base64'), 334); await decir(Buffer.from(clave).toString('base64'), 235); }
+    await decir(`MAIL FROM:<${usuario}>`, 250);
+    for (const a of para) await decir(`RCPT TO:<${a}>`, 250, 251);
+    await decir('DATA', 354);
+    const de = nombre.replace(/[\r\n]+/g, ' ').trim().slice(0, 100), id = `<${randomUUID()}@${usuario.split('@')[1]}>`;
+    await decir([`From: ${de ? palabra(de) + ' ' : ''}<${usuario}>`, `To: ${para.join(', ')}`, ...(responderA ? [`Reply-To: ${responderA}`] : []), `Subject: ${palabra(asunto)}`, `Date: ${new Date().toUTCString().replace('GMT', '+0000')}`, `Message-ID: ${id}`,
+      'MIME-Version: 1.0', 'Content-Type: text/plain; charset=utf-8', 'Content-Transfer-Encoding: base64', '', Buffer.from(texto, 'utf8').toString('base64').replace(/(.{76})/g, '$1\r\n'), '.'].join('\r\n'), 250);
+    s.write('QUIT\r\n');
+    return { id };
   } finally { s.destroy(); }
 }

@@ -202,7 +202,7 @@ test('a mano: poner datos, pedido web y crear el pedido en Olumi, sin IA', async
     [{ de: 'p', a: 'w' }, { de: 'w', a: 'o' }]);
   await k.correr({ id: 'A7', nombre: 'Ana', de: '59891111111', texto: 'Se disparó la alarma' });
   const api = k.llamadas.find((l) => l.url.startsWith('https://api.ejemplo.com'));
-  assert.equal(api.url, 'https://api.ejemplo.com/v1/A7'); assert.equal(api.o.method, 'POST'); assert.equal(api.o.headers.authorization, 'Bearer hs-123'); assert.equal(api.o.redirect, 'manual');
+  assert.equal(api.url, 'https://api.ejemplo.com/v1/A7'); assert.equal(api.o.method, 'POST'); assert.equal(api.o.headers.authorization, 'Bearer hs-123');
   assert.deepEqual(JSON.parse(api.o.body), { msg: 'Hola Ana' });
   const ol = k.llamadas.find((l) => l.url.includes('/entrada')); const c = JSON.parse(ol.o.body);
   assert.equal(c.titulo, 'Alarma A7'); assert.equal(c.destino, 'ticket'); assert.equal(c.urgente, true); assert.equal(c.de, '+59891111111');

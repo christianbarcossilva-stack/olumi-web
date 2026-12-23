@@ -132,13 +132,13 @@ export async function correrAgente({ ctx, almacen, catalogo, agente, entrada, es
   for (const [n, h] of Object.entries(cfg.herramientas || {})) {
     if (!h?.on) continue;
     if (HERRAMIENTAS[n] && cat.herramientas[n]) H[n] = { ...HERRAMIENTAS[n], titulo: cat.herramientas[n].titulo, descripcion: cat.herramientas[n].descripcion, aprobar: !!h.aprobar, ajustes: h };
-    else if (n.startsWith('mod_')) { const m = await almacen.modulo(n.slice(4)); if (m) H[n] = deModulo(m, !!h.aprobar); }
+    else if (n.startsWith('mod_')) { const m = await almacen.modulo(n.slice(4), agente.org_id); if (m) H[n] = deModulo(m, !!h.aprobar); }
   }
   // Las herramientas de los servidores MCP que tenga puestos. Si uno no contesta, el agente sigue con las demás.
   for (const [i, s] of (Array.isArray(cfg.mcp) ? cfg.mcp : []).slice(0, 5).entries()) {
     if (!s?.on || !s.url) continue;
     try {
-      const cli = ctx.p.mcp(s.url, s.conexion ? ctx.clave(s.conexion) : '', ctx.version), usa = Array.isArray(s.herramientas) && s.herramientas.length ? s.herramientas : null;
+      const cli = ctx.p.mcp(s.url, s.conexion ? ctx.claveElegida(s.conexion, s.url) : '', ctx.version), usa = Array.isArray(s.herramientas) && s.herramientas.length ? s.herramientas : null;
       for (const h of (await cli.herramientas()).filter((h) => !usa || usa.includes(h.nombre)).slice(0, 30)) {
         const n = `mcp${i + 1}_${h.nombre.replace(/[^\w-]/g, '_')}`.slice(0, 60);
         H[n] ??= { titulo: `${h.titulo} (${s.nombre || new URL(s.url).host})`, descripcion: sanear(h.descripcion || h.titulo), parametros: h.esquema, libre: true, efecto: !s.solo_lee, aprobar: !s.solo_lee && s.aprobar !== false,

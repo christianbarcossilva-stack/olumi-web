@@ -3,8 +3,11 @@
 // claves de la empresa (no hereda variables de entorno). Adentro, el código vive en un contexto vacío: no tiene require,
 // process, fetch ni relojes; los datos entran y salen como texto JSON, así no recibe ningún objeto del proceso que lo aloja.
 // El proceso arranca con --permission (sin disco, sin otros programas, sin hilos) y sin eval ni Function.
-// Ojo: Node 22 no sabe cortar la red a un proceso. Lo que la deja afuera es que el código no tiene con qué pedirla.
+// En el servidor corre además en un contenedor aparte, SIN RED y sin nada adentro (servidor/propio/girvo/instalar.sh): el motor le habla por
+// un archivo de conexión (CODIGO_SOCKET). Así, aunque alguien encontrara cómo salir de la jaula, no hay adónde ir ni qué leer.
 import { spawn } from 'node:child_process';
+import { connect, createServer } from 'node:net';
+import { chmodSync, rmSync } from 'node:fs';
 
 const CAJA = `
 import vm from 'node:vm';
@@ -46,6 +49,8 @@ const claro = (m) => (/Code generation from strings/.test(m) ? 'eval y Function 
 export async function correrCodigo(codigo, datos, { tope = 5 } = {}) {
   const seg = Math.max(1, Math.min(Number(tope) || 5, 30)), lento = new Error(`tardó más de ${seg} segundo${seg === 1 ? '' : 's'} y se cortó`);
   let entrada; try { entrada = JSON.stringify({ codigo: String(codigo ?? ''), datos, tope: seg * 1000 }); } catch { throw new Error('los datos del flujo no se pueden pasar al código'); }
+  const caja = process.env.CODIGO_SOCKET;
+  if (caja) return porLaCaja(caja, JSON.stringify({ codigo: String(codigo ?? ''), datos, tope: seg }), seg);
   await turno();
   try {
     const r = await new Promise((listo, mal) => {
@@ -66,4 +71,20 @@ export async function correrCodigo(codigo, datos, { tope = 5 } = {}) {
     if (r.error) throw Object.assign(new Error(claro(r.error)), { registro: r.reg || [] });
     return { valor: r.v ?? null, registro: Array.isArray(r.reg) ? r.reg : [] };
   } finally { soltar(); }
+}
+
+// Del lado del motor: manda el código a la caja sin red y espera la respuesta.
+const porLaCaja = (archivo, pedido, seg) => new Promise((bien, mal) => {
+  const c = connect(archivo), partes = []; c.setTimeout(seg * 1000 + 60e3, () => c.destroy(new Error('no contestó')));
+  c.on('connect', () => c.end(pedido)); c.on('data', (x) => partes.push(x));
+  c.on('error', (e) => mal(new Error('la caja donde corre el código no está andando (' + (e.code || e.message) + ')')));
+  c.on('end', () => { let r; try { r = JSON.parse(Buffer.concat(partes).toString('utf8')); } catch { return mal(new Error('se cortó sin devolver nada')); } r.error ? mal(Object.assign(new Error(r.error), { registro: r.registro || [] })) : bien(r); });
+});
+// Del lado de la caja: node codigo.mjs <archivo de conexión>
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const archivo = process.argv[2]; delete process.env.CODIGO_SOCKET; rmSync(archivo, { force: true });
+  createServer({ allowHalfOpen: true }, (c) => { const partes = []; let n = 0; c.on('error', () => {});
+    c.on('data', (x) => { if ((n += x.length) > 8e6) c.destroy(); else partes.push(x); });
+    c.on('end', async () => { let r; try { const p = JSON.parse(Buffer.concat(partes).toString('utf8')); r = await correrCodigo(p.codigo, p.datos, { tope: p.tope }); } catch (e) { r = { error: String(e?.message || e), registro: e?.registro || [] }; } c.end(JSON.stringify(r)); });
+  }).listen(archivo, () => { chmodSync(archivo, 0o600); console.log('Código: escuchando en ' + archivo); });
 }

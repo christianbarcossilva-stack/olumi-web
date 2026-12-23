@@ -10,7 +10,7 @@ const Con = (() => {
   const alDia = () => motorDesde('0.7.0');
   async function pedir(org, que, datos, max = 60e3) {
     const { data, error } = await sb.rpc('auto_pedir', { org, que, datos });
-    if (error) return { error: /auto_pedir|PGRST202/.test(error.message + error.code) ? 'El motor del servidor todavía no tiene esto: hay que instalar la versión 0.7.' : 'No se pudo pedir: ' + error.message };
+    if (error) return { error: /auto_pedir|PGRST202/.test(error.message + error.code) ? 'El motor del servidor todavía no tiene esto: hay que instalar la versión nueva.' : /sin_permiso/.test(error.message) ? 'Tu cuenta mira este flujo, pero no lo puede cambiar.' : 'No se pudo pedir: ' + error.message };
     for (const t0 = Date.now(); Date.now() - t0 < max; await new Promise(r => setTimeout(r, 1200))) {
       const { data: L } = await sb.rpc('auto_agente_corrida', { corrida: data }), f = (L || []).find(x => x.estado === 'fin' || x.estado === 'error');
       if (f) return { ...f.detalle, gasto: Number(f.gasto || 0), ms: f.ms };
@@ -55,7 +55,7 @@ const Con = (() => {
   const b64u = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   async function entrar(org, k) {
     const prov = provDe(k), P = PROV[prov], id = Cx.app(prov);
-    if (!id) return cargarApp(prov);
+    if (!id) return Emp.unity() ? cargarApp(prov) : toast(`Falta que Unity Tech habilite ${P.t}. Avisanos y lo prendemos.`);
     const verificador = b64u(crypto.getRandomValues(new Uint8Array(48))), estado = b64u(crypto.getRandomValues(new Uint8Array(24)));
     const reto = b64u(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verificador)));
     sessionStorage.setItem('girvo.entrar', JSON.stringify({ org, k, prov, verificador, estado, hasta: Date.now() + 10 * 60e3 }));

@@ -27,13 +27,12 @@ const Nuevo = (() => {
   Object.assign(I, { fijar: '<path d="M9 4h6l-1 6 3 3v2H7v-2l3-3-1-6zM12 15v5"/>', marco: '<rect x="3.5" y="6" width="17" height="13" rx="3"/><path d="M3.5 10h17M7 3.5h5"/>',
     editar: '<path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/>', candado: '<rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>' });
   PIX.mapa = ['####....####', '####....####', '####....####', '..#......#..', '..########..', '.....##.....', '.....##.....', '....####....', '....####....', '....####....', '............'];
-  if (on) { VISTAS.splice(2, 0, ['mapa', 'Mapa', 'mapa', '#BEF264', '#5E9E0C']); VISTAS.splice(5, 0, ['tablero', 'Tablero', 'tablero', '#5EEAD4', '#0E9F8A']); }
+  if (on) { VISTAS.find(v => v[0] === 'base')[1] = 'Datos'; VISTAS.splice(2, 0, ['mapa', 'Mapa', 'mapa', '#BEF264', '#5E9E0C']); VISTAS.splice(5, 0, ['tablero', 'Tablero', 'tablero', '#5EEAD4', '#0E9F8A']); }
 
   // El catálogo de siempre más el nuevo (lo mismo que hace el motor en sumarCatalogo).
   async function catalogo(c) {
-    if (!on) return c;
     try {
-      const n = await (await fetch('/girvo/catalogo-nuevo.json?v=4', { cache: 'no-cache' })).json();
+      const n = await (await fetch('/girvo/catalogo-nuevo.json?v=5')).json();
       return { ...c, bloques: { ...c.bloques, ...n.bloques }, iconos: { ...c.iconos, ...n.iconos }, grupos: { ...c.grupos, ...n.grupos }, plantillas: [...(c.plantillas || []), ...(n.plantillas || [])],
         agentes: { ...c.agentes, herramientas: { ...c.agentes?.herramientas, ...n.agentes?.herramientas }, plantillas: [...(c.agentes?.plantillas || []), ...(n.agentes?.plantillas || [])] } };
     } catch { return c; }

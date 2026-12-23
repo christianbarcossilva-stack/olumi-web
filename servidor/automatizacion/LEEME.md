@@ -1,4 +1,4 @@
-# Girvo · el motor (0.5)
+# Girvo · el motor (0.8)
 
 Flujos y agentes de Unity Tech: el reemplazo de n8n. Node 22, sin dependencias. La página está en `girvo/` (la app: unitytech.uy/girvo/app/, su HTML en `girvo/app/index.html`; en unitytech.uy/girvo/ está la web pública, que arma `servidor/web/girvo-v1/`) y
 todo se guarda en la base propia (tablas `auto_*`). Multiempresa: cada flujo, agente y clave es de una empresa.
@@ -10,13 +10,15 @@ todo se guarda en la base propia (tablas `auto_*`). Multiempresa: cada flujo, ag
 | `motor.mjs` | Recorre los dibujos paso a paso con una cola guardada en la base. Reintentos, «Si falla» por paso, flujo de errores, sub-flujos, pedidos que esperan respuesta, reloj (a una hora, cada tanto, correo), revisión diaria de conexiones. |
 | `bloques.mjs` | Lo que hace cada bloque (36) y los módulos propios. Lo que se ve de cada uno está en `girvo/catalogo.json`. |
 | `copiloto.mjs` | Arma o arregla el borrador de un flujo a partir de lo que pide una persona. La IA propone y el código revisa. |
+| `armar.mjs` | Lo que hace falta para armar flujos propios sin programar: formulario web, trabajar con listas, fechas, tablas de la empresa y correo por casilla propia (SMTP, en `correo.mjs`). |
+| `afuera.mjs` | Salir a internet: revisa la dirección, se conecta a esa misma dirección, no sigue redirecciones y corta lo que es demasiado grande. |
 | `cuentas.mjs` | Entrar con Google o Microsoft y los pasos que usan esas cuentas (planilla, correo, agenda). |
 | `mcp.mjs` | MCP en los dos sentidos: usar un servidor de afuera y ofrecer un flujo como herramienta. |
 | `codigo.mjs` | El paso «Código»: corre JavaScript de quien arma el flujo en un proceso aparte, encerrado (sin disco, sin otros programas, sin las claves, con tope de tiempo y de memoria). |
 | `agente.mjs` | Agentes: instrucciones, modelos con respaldo, herramientas (también los módulos propios), memoria por persona, conocimiento, aprobaciones. |
 | `guardia.mjs` | La guardia de los agentes contra la inyección de instrucciones (OWASP LLM01): limpia y delimita lo de afuera, reconoce los ataques, valida los argumentos de las herramientas y revisa la respuesta antes de que salga. |
 | `piezas.mjs` | IA, audio a texto, WhatsApp (Evolution), Olumi y pedidos web (nunca a direcciones internas). |
-| `correo.mjs` | Leer una casilla (IMAP con TLS). Solo lee: no marca, no mueve, no borra. |
+| `correo.mjs` | Leer una casilla (IMAP con TLS; solo lee: no marca, no mueve, no borra) y mandar por ella (SMTP, siempre cifrado). |
 | `bandeja.mjs` | «Correo de trabajo a la bandeja»: de cada correo decide, con el contexto de Olumi, si es un pedido de trabajo nuevo y solo entonces sube un resumen de una línea a la Bandeja. |
 | `tienda.mjs` | El sistema de gestión de la empresa (ERP, tienda en línea): catálogo con precio y stock, estado de un pedido y pedidos que cambiaron. Solo lee (GET). Trae una tienda de ejemplo inventada para probar sin conectar nada. Bloques `tienda.*` y herramientas `catalogo_buscar` y `pedido_estado`. |
 | `crm.mjs` | El CRM de Olumi para los agentes: ver la oportunidad de quien escribe y calificarla (las 4 preguntas del termómetro) con el próximo paso. Las reglas viven en `propuestas/calificar-1512.sql` (SIN APLICAR). |
@@ -26,7 +28,7 @@ todo se guarda en la base propia (tablas `auto_*`). Multiempresa: cada flujo, ag
 | `almacen.mjs` | Dónde guarda: la base (producción) o memoria (pruebas). Cifrado de claves. |
 | `esquema.sql` | Tablas y funciones. Se puede aplicar las veces que haga falta; los permisos van todos juntos al final. |
 | `importar-n8n.mjs` | Informe para pasar un flujo de n8n (la lógica está en `girvo/importar-n8n.js`, que también usa la página). |
-| `prueba/` | Pruebas sin red: `node --test servidor/automatizacion/prueba/*.test.mjs` |
+| `prueba/` | Sin red: `node --test servidor/automatizacion/prueba/*.test.mjs`. Quién puede qué, en un Postgres: `prueba/acceso.sql`. De punta a punta (base, motor y página): `servidor/pruebas/girvo/probar.sh`. |
 
 ## Cómo funciona
 
@@ -129,7 +131,7 @@ Los dos están en la página detrás de «Probar lo nuevo».
 
 - **Código** (`codigo` en `catalogo-nuevo.json`, `codigo.mjs`): unas líneas de JavaScript para lo que no sale con «Calcular». Los datos del flujo llegan en `datos`, lo que devuelve con `return` queda guardado con el nombre que se elija, y `console.log` se anota en el resumen del paso. Es cálculo puro: no tiene `require`, `process`, `fetch` ni relojes; para salir a internet está «Pedido web».
 - **Cómo está encerrado.** Cada corrida es un proceso nuevo de Node con `--permission` (sin disco, sin lanzar programas, sin hilos), sin `eval` ni `Function`, con 32 MB de memoria y sin variables de entorno. El código vive en un contexto vacío y los datos entran y salen como texto, así que no recibe ningún objeto del motor. Se corta al pasar el tope (5 segundos; hasta 30) y corren dos a la vez como mucho (el contenedor tiene 256 MB). Las pruebas intentan salir por los caminos conocidos (constructores, errores, `then`, la pila de llamadas, `import`) y ninguno pasa.
-- **Lo que no garantiza.** Node 22 no sabe cortarle la red a un proceso: lo que la deja afuera es que el código no tiene con qué pedirla. No es un aislamiento del sistema operativo. Alcanza para quien arma flujos de su propia empresa; antes de abrir este paso a clientes que no conocemos hay que correrlo en un contenedor aparte sin red.
+- **Desde el motor 0.8 corre en un contenedor aparte** (`girvo-codigo`): sin red, sin claves, de solo lectura, con tope de memoria y de procesos. El motor le habla por un archivo de conexión (`CODIGO_SOCKET`). Sin esa variable (en las pruebas) corre al lado, como antes.
 - **Comparar versiones.** La función `auto_version(flujo, numero)` de `esquema.sql` devuelve el dibujo de una versión guardada (solo lee, solo administradores). Con ella la pestaña «Versiones» compara dos versiones sobre el dibujo. Sin ella (motor 0.5) la página igual compara la publicada con lo que hay en el editor.
 
 ## Copiloto, cuentas, MCP y costos (22/12, motor 0.7)
@@ -142,6 +144,23 @@ Todo está en la página detrás de «Probar lo nuevo» (`girvo/conectar.js`). L
 - **MCP.** Habla la norma 2026-07-28 (sin saludo ni sesión) y las tres de 2025. «Lo llama una IA» atiende en `/h/<token>`: el token es la única llave, así que la dirección se cuida como una contraseña. Si el flujo falla, a quien llamó no se le cuenta el motivo. «Usar un MCP» y los agentes nunca llaman a direcciones internas; una herramienta de afuera cuenta como acción (no corre en las pruebas y en un agente pide aprobación) salvo que se marque que solo lee.
 - **Qué depende de esto y cuánto cuesta.** `auto_usos()` dice qué flujos y agentes usan cada conexión y cada módulo, y el costo medio por mensaje de cada agente en 30 días.
 
-## Lo que todavía no hace
+## Acceso por empresa, velocidad y seguridad (22/12, motor 0.8)
 
-- Acceso por cliente: la página la ven solo los administradores de Unity Tech.
+**Quién puede qué.** Lo decide la base, no la página: cada función empieza con `auto_exigir(empresa, nivel)` o filtra con `auto_mias()`.
+| Nivel | Quién | Qué |
+|---|---|---|
+| 1 Mira | se lo da la empresa | ve flujos, ejecuciones y tablas (sin la dirección de los flujos) |
+| 2 Arma | se lo da la empresa | arma, prueba y publica en flujos que no están funcionando; aprueba |
+| 3 Administra | dueño y administradores de Olumi | prende, pone a funcionar, publica sobre lo que funciona, claves, equipo, topes de IA |
+| 4 Unity Tech | `is_platform_admin()` | todas las empresas, la base, los módulos comunes, las llaves de Olumi y WhatsApp, números y topes de cada empresa |
+
+- Una empresa entra recién cuando Unity Tech le prende el acceso (`auto_empresas.activa`). Los clientes de la empresa no entran nunca. Con doble verificación en la cuenta, se pide el código.
+- Con el acceso prendido, la empresa **solo usa los números de WhatsApp que tiene anotados** y los avisos van a su primer número.
+- `entrada` y `evolution` son llaves de Unity Tech: solo las usan los pasos de Olumi y WhatsApp (`ctx.claveElegida` frena el resto). Una cuenta de Google o Microsoft solo va a los sitios de Google o Microsoft.
+- `auto_registro`: quién publicó, prendió, cargó claves, aprobó o cambió el equipo.
+
+**La cola.** Cada trabajo corre por su lado (`llenar`): un paso lento ya no frena a los demás. El avance de un paso es **un solo pedido, todo o nada** (`auto_avanzar`): cierra, anota y encola lo que sigue; si otro motor ya lo tomó, no repite nada. El motor renueva cada 30 s los que tiene en la mano; lo que quedó colgado vuelve a los 5 minutos. Al actualizar, termina lo que está haciendo (hasta 25 s).
+
+**La puerta** (`/h/<token>`). Primero se mira si la dirección existe y recién después se lee lo que trae (2 MB; 25 MB si es WhatsApp). 240 llamadas por minuto por flujo, 60 direcciones equivocadas por minuto por visitante, 6 respuestas en vivo a la vez por empresa.
+
+**Para armar flujos propios** (con «Probar lo nuevo»): «Llega un formulario», «Trabajar con una lista», «Fecha y hora», «Buscar / Guardar / Borrar en una tabla», «Mandar un correo (mi casilla)», leer planillas CSV y variables de la empresa (`{{var.nombre}}`, no quedan en el registro). En el catálogo, `si` dice con qué opciones se muestra un campo y `desde`, qué motor hace falta.

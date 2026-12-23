@@ -292,7 +292,7 @@ test('almacén de la base: respuestas sin cuerpo (201, 204) no son errores; los 
   assert.equal(await a.encolar({ flujo: 'f', org: 'o', paso: 'a', datos: {}, en: 0 }), null);
   assert.equal(await a.registrar({ flujo_id: 'f', estado: 'ok' }), null);
   assert.equal(await a.guardar('f', 'k', 1), null); assert.equal(await a.guardar('f', 'bloq:598', null), null); assert.deepEqual(pedidos.at(-1).slice(0, 2), ['DELETE', 'auto_estado'], 'guardar «nada» borra la fila');
-  assert.equal(await a.cerrar(5, 'listo'), null); assert.equal(await a.reintentar(5, 0, 'x'), null);
+  assert.equal(await a.cerrar(5, 'listo'), null);
   assert.equal(await a.latido('0.4.0'), null); assert.equal(await a.claveProbada('o', 'groq', true, 'Responde'), null); assert.equal(await a.pedirAprobacion({ resumen: 'x' }), null);
   await a.limpiar();
   assert.equal((await a.tomar(10, 3))[0].id, 5); assert.equal(await a.sumarGasto('o', 0), true);

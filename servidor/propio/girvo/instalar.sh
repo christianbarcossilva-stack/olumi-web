@@ -26,7 +26,7 @@ sqlf() { PGPASSWORD="$POSTGRES_PASSWORD" docker exec -i -e PGPASSWORD supabase-d
 echo "lista"
 
 paso "Carpetas y código"
-mkdir -p "$G"/{codigo,config,datos,respaldos}; chmod 700 "$G/config" "$G/respaldos"
+mkdir -p "$G"/{codigo,config,datos,respaldos,caja}; chmod 700 "$G/config" "$G/respaldos"; chown 1000:1000 "$G/caja"; chmod 700 "$G/caja"
 t=$(mktemp -d); curl -fsSL "https://github.com/$REPO/archive/refs/heads/main.tar.gz" | tar xz -C "$t" --strip-components=1
 [ -f "$t/servidor/automatizacion/motor.mjs" ] && [ -f "$t/girvo/catalogo.json" ] || { echo "La descarga vino incompleta; no se toca nada."; rm -rf "$t"; exit 1; }
 rm -rf "$G/codigo.anterior"; [ -d "$G/codigo/servidor" ] && mv "$G/codigo" "$G/codigo.anterior"; mkdir -p "$G/codigo"
@@ -48,7 +48,7 @@ poner() { if grep -q "^$1=" "$E"; then sed -i "s|^$1=.*|$1=$2|" "$E"; else print
 grep -q '^MOTOR_LLAVE=.' "$E" || poner MOTOR_LLAVE "$(openssl rand -hex 32)"   # sin ella no se abren las claves guardadas: va en cada respaldo
 poner SUPABASE_URL http://127.0.0.1:8000
 poner SUPABASE_SERVICE_KEY "$SERVICE_ROLE_KEY"
-poner PUERTO 5700; poner ESCUCHA 127.0.0.1
+poner PUERTO 5700; poner ESCUCHA 127.0.0.1; poner CODIGO_SOCKET /caja/codigo.sock
 grep -q '^AVISO_INSTANCIA=' "$E" || poner AVISO_INSTANCIA christian
 grep -q '^OLUMI_ENTRADA_URL=' "$E" || poner OLUMI_ENTRADA_URL "${SUPABASE_PUBLIC_URL:-https://unitytech.uy/base}/functions/v1/entrada"
 grep -q '^EVOLUTION_URL=' "$E" || poner EVOLUTION_URL http://127.0.0.1:8081
@@ -59,6 +59,7 @@ printf 'window.OLUMI_CONFIG = Object.assign({}, window.OLUMI_CONFIG, { supabaseU
 paso "Motor"
 cat > "$G/compose.yml" <<EOF2
 # Girvo · lo arma servidor/propio/girvo/instalar.sh. Escucha solo en 127.0.0.1:5700; afuera sale por nginx (/h/ y /girvo/).
+# «codigo» corre el JavaScript del paso «Código»: sin red, sin claves y sin nada adentro. El motor le habla por ./caja/codigo.sock.
 services:
   motor:
     image: node:22-alpine
@@ -69,11 +70,31 @@ services:
     command: ["node", "motor.mjs"]
     env_file: config/.env
     environment: [TZ=America/Montevideo, NODE_ENV=production]
-    volumes: ["./codigo:/app:ro"]
+    volumes: ["./codigo:/app:ro", "./caja:/caja"]
     read_only: true
     user: node
     mem_limit: 256m
+    pids_limit: 128
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    stop_grace_period: 30s
+    depends_on: [codigo]
     healthcheck: { test: ["CMD", "wget", "-qO-", "http://127.0.0.1:5700/salud"], interval: 30s }
+  codigo:
+    image: node:22-alpine
+    container_name: girvo-codigo
+    restart: always
+    network_mode: none
+    working_dir: /app
+    command: ["node", "codigo.mjs", "/caja/codigo.sock"]
+    volumes: ["./codigo/servidor/automatizacion/codigo.mjs:/app/codigo.mjs:ro", "./caja:/caja"]
+    read_only: true
+    user: node
+    mem_limit: 192m
+    cpus: 1
+    pids_limit: 64
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
 EOF2
 cd "$G"; docker compose up -d --force-recreate </dev/null 2>&1 | tail -2
 for i in $(seq 1 20); do sleep 2; curl -fs http://127.0.0.1:5700/salud >/dev/null && break; done
@@ -96,7 +117,8 @@ paso "Puerta de entrada"
 R=$RAIZ/comun/nginx/rutas/girvo.conf; [ -f "$R" ] && cp "$R" "$R.antes"
 cat > "$R" <<'EOF2'
 # Girvo · la arma servidor/propio/girvo/instalar.sh
-location ^~ /h/ { proxy_pass http://127.0.0.1:5700; proxy_set_header X-Real-IP $remote_addr; client_max_body_size 25m; proxy_read_timeout 60s; }
+# Un formulario trae su propia política, más cerrada que la del sitio (sin ningún script): un add_header acá deja afuera las del sitio, que le taparían el estilo.
+location ^~ /h/ { proxy_pass http://127.0.0.1:5700; proxy_set_header X-Real-IP $remote_addr; client_max_body_size 25m; proxy_read_timeout 60s; add_header Strict-Transport-Security "max-age=31536000" always; }
 location = /girvo/config.js { alias /srv/unitytech/girvo/config/publico.js; expires -1; default_type application/javascript; }
 EOF2
 if nginx -t 2>/dev/null; then systemctl reload nginx; echo "nginx: activo"; else echo "nginx: ERROR, dejo la de antes"; if [ -f "$R.antes" ]; then mv "$R.antes" "$R"; else rm -f "$R"; fi; systemctl reload nginx; exit 1; fi

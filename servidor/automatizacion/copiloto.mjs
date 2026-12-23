@@ -4,8 +4,9 @@
 // devuelve para que lo corrija. Las claves no pasan nunca por la IA: solo se le dice qué conexiones hay cargadas, por nombre.
 import { delimitar, sanear } from './guardia.mjs';
 const corto = (t, n) => { t = String(t ?? '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
+const PREGUNTAS = ['texto', 'largo', 'correo', 'telefono', 'numero', 'fecha', 'opciones', 'si_no'];
 const MODELOS = ['claude:claude-sonnet-5-5', 'gemini:gemini-3.8-flash', 'groq:openai/gpt-oss-120b', 'claude:claude-haiku-5-5'];
-const TIPOS = { si_no: 'true o false', numero: 'número', lista: 'lista de textos', pares: 'objeto nombre → texto', agente: 'id de un agente', flujo: 'id de un flujo', cuenta: 'nombre de una conexión: google, microsoft u otra cargada', mcp: 'nombre de la herramienta del servidor' };
+const TIPOS = { si_no: 'true o false', numero: 'número', lista: 'lista de textos', pares: 'objeto nombre → texto', agente: 'id de un agente', flujo: 'id de un flujo', cuenta: 'nombre de una conexión: google, microsoft u otra cargada', mcp: 'nombre de la herramienta del servidor', tabla: 'nombre exacto de una tabla de la empresa', preguntas: 'lista de { l: pregunta, t: texto|largo|correo|telefono|numero|fecha|opciones|si_no, falta: true si es obligatoria, o: opciones separadas por coma }' };
 
 // Lo que sabe del catálogo, en pocas palabras: un renglón por bloque y uno por ajuste.
 export function manual(bloques) {
@@ -53,6 +54,7 @@ export function revisar(prop, { bloques, antes = { nodos: [], enlaces: [] }, age
       else if (c.t === 'numero') { if (x === '' || x == null) continue; if (!Number.isFinite(Number(x))) mal.push(`${id}.${k} tiene que ser un número`); else aj[k] = Number(x); }
       else if (c.t === 'lista') aj[k] = (Array.isArray(x) ? x : [x]).filter((y) => y != null && y !== '').map(String).slice(0, 100);
       else if (c.t === 'pares') { if (!x || typeof x !== 'object' || Array.isArray(x)) mal.push(`${id}.${k} tiene que ser un objeto nombre → texto`); else aj[k] = Object.fromEntries(Object.entries(x).slice(0, 60).map(([a, y]) => [a, typeof y === 'string' ? y : JSON.stringify(y)])); }
+      else if (c.t === 'preguntas') { const L = (Array.isArray(x) ? x : []).filter((y) => y && String(y.l || '').trim()).slice(0, 30).map((y) => ({ l: String(y.l).trim().slice(0, 120), t: PREGUNTAS.includes(y.t) ? y.t : 'texto', falta: !!y.falta, ...(y.o ? { o: (Array.isArray(y.o) ? y.o.join(', ') : String(y.o)).slice(0, 1000) } : {}) })); if (!L.length) mal.push(`${id}.${k} necesita al menos una pregunta`); else aj[k] = L; }
       else if (c.t === 'elegir') { if (!c.o.some((o) => o[0] === x)) mal.push(`${id}.${k} tiene que ser uno de: ${c.o.map((o) => o[0]).join(', ')}`); else aj[k] = x; }
       else if (c.t === 'agente' || c.t === 'flujo') { const L = c.t === 'agente' ? agentes : flujos; if (!x) aj[k] = ''; else if (!L.some((y) => y.id === x)) mal.push(`${id}.${k}: ese ${c.t} no existe`); else aj[k] = x; }
       else aj[k] = typeof x === 'string' ? x.slice(0, 30000) : JSON.stringify(x);
@@ -95,7 +97,7 @@ const leer = (t) => { const s = String(t || '').replace(/^\s*```(json)?/i, '').r
 
 // pedido: lo que escribió la persona. charla: lo anterior [{ r: 'u'|'a', t }]. dibujo: el borrador de ahora. error: la última falla, si la hay.
 export async function copiloto({ ctx, catalogo, pedido, charla = [], dibujo, error, empresa }) {
-  const { agentes = [], flujos = [], modulos = [], claves = [] } = empresa, bloques = { ...catalogo.bloques };
+  const { agentes = [], flujos = [], modulos = [], claves = [], tablas = [], variables = [] } = empresa, bloques = { ...catalogo.bloques };
   for (const m of modulos) bloques['mod.' + m.slug] = { titulo: m.titulo, categoria: 'hacer', salidas: ['sigue'], ayuda: m.ayuda || 'Módulo propio de la empresa.', da: [m.guardar_en || m.slug], campos: (m.campos || []).map((c) => ({ ...c, t: c.t || 'texto' })) };
   if (!(await ctx.sumarGasto(0))) return { mensaje: 'La empresa llegó a su tope de gasto de IA de este mes: el copiloto vuelve cuando se suba el tope o empiece el mes que viene.', sinIA: true };
   const antes = dibujo?.nodos ? dibujo : { nodos: [], enlaces: [] };
@@ -105,13 +107,15 @@ export async function copiloto({ ctx, catalogo, pedido, charla = [], dibujo, err
     `Conexiones cargadas: ${claves.join(', ') || 'ninguna'}`,
     `Agentes: ${agentes.map((a) => `${a.id} = ${corto(a.nombre, 60)}`).join(' · ') || 'ninguno'}`,
     `Flujos que se pueden llamar: ${flujos.map((f) => `${f.id} = ${corto(f.nombre, 60)}`).join(' · ') || 'ninguno'}`,
+    `Tablas de la empresa: ${tablas.map((t) => `«${corto(t.nombre, 60)}» (columnas: ${t.columnas.map((c) => corto(c, 40)).join(', ')})`).join(' · ') || 'ninguna: si hace falta una, decí en el mensaje cuál crear y con qué columnas'}`,
+    variables.length && `Variables de la empresa (se usan como {{var.nombre}}): ${variables.join(', ')}`,
     antes.nodos.length ? `Dibujo de ahora:\n${JSON.stringify(limpio)}` : 'Dibujo de ahora: vacío',
     error && `Última falla de este flujo: ${corto(error, 600)}`].filter(Boolean).join('\n');
   const T = [...charla.slice(-8).map((m) => (m.r === 'a' ? { rol: 'agente', texto: JSON.stringify({ mensaje: corto(m.t, 1500), dibujo: null }) } : { rol: 'usuario', texto: corto(m.t, 3000) })),
     { rol: 'usuario', texto: `${delimitar('datos', sanear(datos))}\n\nPedido: ${String(pedido).slice(0, 6000)}` }];
   const disponibles = MODELOS.filter((m) => catalogo.agentes.modelos[m] && claves.includes(catalogo.agentes.modelos[m].clave));
   if (!disponibles.length) return { mensaje: 'Para que el copiloto trabaje hace falta una IA: cargá la clave de Claude, Gemini o Groq de esta empresa en Conexiones.', sinIA: true };
-  let ultimo; const fallas = [], limite = Date.now() + 7 * 60e3;                 // la cola da por caído un trabajo a los 10 minutos
+  let ultimo; const fallas = [], limite = Date.now() + 7 * 60e3;                 // la página espera 8 minutos
   for (const modelo of disponibles) {
     if (Date.now() > limite) break;
     const M = [...T];

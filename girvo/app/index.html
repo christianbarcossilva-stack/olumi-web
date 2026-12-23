@@ -8,8 +8,9 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0B0C0F">
 <link rel="icon" href="/girvo/icono.svg">
-<link rel="stylesheet" href="/girvo/girvo.css?v=13">
-<link rel="stylesheet" href="/girvo/nuevo.css?v=5">
+<link rel="preload" href="/girvo/catalogo.json?v=5" as="fetch" crossorigin>
+<link rel="stylesheet" href="/girvo/girvo.css?v=14">
+<link rel="stylesheet" href="/girvo/nuevo.css?v=6">
 <script>try { var t = localStorage.getItem('girvo.tema'); if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t; } catch (e) {}</script>
 </head>
 <body class="fuera">
@@ -22,16 +23,17 @@
 <div class="cmd-fondo" id="cmd"><div class="cmd" role="dialog" aria-label="Buscar en Girvo"><label><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="cmd-q" placeholder="Buscar flujos, agentes, secciones…" autocomplete="off" spellcheck="false" aria-controls="cmd-l" aria-label="Buscar en Girvo"><kbd>Esc</kbd></label><ul id="cmd-l" role="listbox"></ul></div></div>
 <div class="toast" id="toast" role="status"></div>
 <input type="file" id="archivo" accept=".json,application/json" hidden>
-<script src="/olumi/app/config.js"></script>
-<script src="/girvo/config.js"></script>
-<script src="/olumi/app/vendor/supabase.js"></script>
-<script src="/tema.js?v=2"></script>
-<script src="/girvo/app.js?v=13"></script>
-<script src="/girvo/editor.js?v=10"></script>
-<script src="/girvo/agentes.js?v=9"></script>
-<script src="/girvo/base.js?v=5"></script>
-<script src="/girvo/nuevo.js?v=9"></script>
-<script src="/girvo/conectar.js?v=2"></script>
-<script>start();</script>
+<script defer src="/olumi/app/config.js"></script>
+<script defer src="/girvo/config.js"></script>
+<script defer src="/olumi/app/vendor/supabase.js"></script>
+<script defer src="/tema.js?v=2"></script>
+<script defer src="/girvo/app.js?v=14"></script>
+<script defer src="/girvo/editor.js?v=11"></script>
+<script defer src="/girvo/agentes.js?v=10"></script>
+<script defer src="/girvo/base.js?v=5"></script>
+<script defer src="/girvo/nuevo.js?v=10"></script>
+<script defer src="/girvo/conectar.js?v=3"></script>
+<script defer src="/girvo/empresa.js?v=1"></script>
+<script>addEventListener('DOMContentLoaded', () => start());</script>
 </body>
 </html>

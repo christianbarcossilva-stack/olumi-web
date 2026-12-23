@@ -1,9 +1,11 @@
 // Entrar con Google o Microsoft (OAuth). La persona se identifica en la página de ellos; a Girvo le llega un código de un solo uso, cifrado
 // en el navegador, y el motor lo cambia por un permiso que se renueva solo. Girvo nunca ve la contraseña.
 // En auto_claves queda, cifrado: { oauth: 'google'|'microsoft', cuenta, acceso, renovar, vence }. Los pasos lo usan como cualquier otra clave.
+import { leerFecha, verFecha } from './armar.mjs';
+
 export const PROVEEDORES = {
-  google: { nombre: 'Google', token: 'https://oauth2.googleapis.com/token', quien: 'https://openidconnect.googleapis.com/v1/userinfo' },
-  microsoft: { nombre: 'Microsoft', token: 'https://login.microsoftonline.com/common/oauth2/v2.0/token', quien: 'https://graph.microsoft.com/v1.0/me' },
+  google: { nombre: 'Google', token: 'https://oauth2.googleapis.com/token', quien: 'https://openidconnect.googleapis.com/v1/userinfo', sitios: /(^|\.)googleapis\.com$/ },
+  microsoft: { nombre: 'Microsoft', token: 'https://login.microsoftonline.com/common/oauth2/v2.0/token', quien: 'https://graph.microsoft.com/v1.0/me', sitios: /^graph\.microsoft\.com$/ },
 };
 export const leerCuenta = (v) => { if (typeof v !== 'string' || !v.startsWith('{"oauth"')) return null; try { const c = JSON.parse(v); return PROVEEDORES[c.oauth] ? c : null; } catch { return null; } };
 const VOLVER = 'https://unitytech.uy/girvo/app/';
@@ -49,14 +51,7 @@ export function pasosDeCuentas({ plantilla, comoTexto, nombreSeguro, corto }) {
     if (solo && prov !== solo) throw falla(`este paso necesita una cuenta de ${PROVEEDORES[solo].nombre}`);
     return { prov, h: { authorization: 'Bearer ' + clave } }; };
   const zona = 'America/Montevideo';
-  // «2026-12-24 15:30», «24/12/2026 15:30» o una fecha ISO → «2026-12-24T15:30:00» (hora de Uruguay).
-  function fecha(t, que) {
-    const s = String(t || '').trim(); let m = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{1,2}):(\d{2}))?/.exec(s), y, mo, d, hh, mm;
-    if (m) [, y, mo, d, hh, mm] = m; else if ((m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[ ,]+(\d{1,2}):(\d{2}))?/.exec(s))) [, d, mo, y, hh, mm] = m; else throw falla(`${que}: «${corto(s, 30)}» no es una fecha (va como 24/12/2026 15:30)`);
-    const dos = (x) => String(x ?? 0).padStart(2, '0'); if (+mo < 1 || +mo > 12 || +d < 1 || +d > 31 || +(hh || 0) > 23 || +(mm || 0) > 59) throw falla(`${que}: «${corto(s, 30)}» no es una fecha`);
-    return `${y}-${dos(mo)}-${dos(d)}T${dos(hh)}:${dos(mm)}:00`;
-  }
-  const mas = (f, min) => new Date(Date.parse(f + 'Z') + min * 60e3).toISOString().slice(0, 19);
+  const local = (ms) => { const f = verFecha(ms); return `${f.orden}T${f.hora}:00`; };                       // la hora de Uruguay, como la piden Google y Microsoft
   return {
     'hoja.leer': { async correr(ctx, d, aj) {
       const { h } = con(ctx, aj, 'google'), g = nombreSeguro(aj.guardar_en, 'filas');
@@ -89,7 +84,7 @@ export function pasosDeCuentas({ plantilla, comoTexto, nombreSeguro, corto }) {
       return { resumen: `${ctx.sombra ? 'Habría mandado' : 'Mandó'} un correo a ${corto(para.join(', '), 60)}: «${corto(asunto, 50)}»` };
     } },
     'agenda.crear': { async correr(ctx, d, aj) {
-      const titulo = plantilla(aj.titulo, d).trim().slice(0, 200), ini = fecha(plantilla(aj.cuando, d), 'cuándo'), fin = mas(ini, Math.max(5, Math.min(Number(aj.minutos) || 60, 1440))), lugar = plantilla(aj.lugar, d).slice(0, 300), detalle = plantilla(aj.detalle, d).slice(0, 5000), inv = correos(plantilla(aj.invitados, d)).slice(0, 20), g = nombreSeguro(aj.guardar_en, 'evento');
+      const titulo = plantilla(aj.titulo, d).trim().slice(0, 200), t = leerFecha(plantilla(aj.cuando, d), 'cuándo'), ini = local(t), fin = local(t + Math.max(5, Math.min(Number(aj.minutos) || 60, 1440)) * 60e3), lugar = plantilla(aj.lugar, d).slice(0, 300), detalle = plantilla(aj.detalle, d).slice(0, 5000), inv = correos(plantilla(aj.invitados, d)).slice(0, 20), g = nombreSeguro(aj.guardar_en, 'evento');
       if (!titulo) return { salida: 'fin', resumen: 'Falta el título' };
       if (aj.aprobar && !ctx.sombra && !ctx.aprobado) return { espera: { resumen: `Agendar «${corto(titulo, 60)}» el ${ini.replace('T', ' ').slice(0, 16)}`, detalle: { a: inv.join(', ') || 'mi agenda', texto: `${titulo}\n${detalle}` } } };
       const { prov, h } = con(ctx, aj);

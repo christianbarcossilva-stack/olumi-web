@@ -1,6 +1,6 @@
 {
- "v": 3,
- "nota": "Lo nuevo del 15/12 y el paso «Código» del 20/12; MCP y las cuentas de Google y Microsoft del 22/12. La página lo muestra solo con «Probar lo nuevo» prendido (?nuevo=1). El motor lo conoce siempre (motor.mjs → sumarCatalogo).",
+ "v": 4,
+ "nota": "Lo nuevo, detrás de «Probar lo nuevo» (?nuevo=1): 15/12 tienda e Instagram; 20/12 «Código»; 22/12 MCP, cuentas de Google y Microsoft, formulario, listas, fechas, tablas y casilla propia. El motor lo conoce siempre (motor.mjs → sumarCatalogo). En un campo, «si» dice con qué opciones se muestra.",
  "grupos": {
   "tienda": {
    "t": "Sistema de gestión",
@@ -24,7 +24,10 @@
   "codigo": "<path d=\"M9 7l-5 5 5 5M15 7l5 5-5 5\"/>",
   "planilla": "<rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"2.5\"/><path d=\"M4 9.5h16M4 14.5h16M10 9.5V20\"/>",
   "agenda": "<rect x=\"4\" y=\"5.5\" width=\"16\" height=\"14.5\" rx=\"2.5\"/><path d=\"M4 10h16M8.5 3.5v4M15.5 3.5v4\"/>",
-  "mcp": "<path d=\"M8 3v5M16 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4\"/>"
+  "mcp": "<path d=\"M8 3v5M16 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4\"/>",
+  "formulario": "<rect x=\"5\" y=\"3.5\" width=\"14\" height=\"17\" rx=\"2.5\"/><path d=\"M8.5 8h7M8.5 12h7M8.5 16h3\"/>",
+  "lista": "<path d=\"M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01\"/>",
+  "tabla": "<rect x=\"3.5\" y=\"4.5\" width=\"17\" height=\"15\" rx=\"2.5\"/><path d=\"M3.5 9.5h17M9.5 9.5v10\"/>"
  },
  "bloques": {
   "disparo.evento": {
@@ -777,6 +780,582 @@
    "da": [
     "{guardar_en}"
    ]
+  },
+  "disparo.formulario": {
+   "titulo": "Llega un formulario",
+   "categoria": "cuando",
+   "grupo": "disparadores",
+   "icono": "formulario",
+   "salidas": [
+    "sigue"
+   ],
+   "ayuda": "Girvo te arma una página con el formulario: copiás su dirección y la mandás por WhatsApp o la ponés en tu web. Cada vez que alguien la completa, el flujo arranca. Lo que respondió queda en {{form.nombre_del_campo}} y todo junto en {{texto}}.",
+   "campos": [
+    {
+     "k": "titulo",
+     "l": "Título",
+     "t": "texto",
+     "d": "Dejanos tu consulta"
+    },
+    {
+     "k": "texto",
+     "l": "Texto de arriba (opcional)",
+     "t": "largo",
+     "d": ""
+    },
+    {
+     "k": "campos",
+     "l": "Qué se pregunta",
+     "t": "preguntas",
+     "d": [
+      {
+       "l": "Nombre",
+       "t": "texto",
+       "falta": true
+      },
+      {
+       "l": "Teléfono",
+       "t": "telefono",
+       "falta": true
+      },
+      {
+       "l": "¿En qué te ayudamos?",
+       "t": "largo",
+       "falta": false
+      }
+     ]
+    },
+    {
+     "k": "boton",
+     "l": "Botón",
+     "t": "texto",
+     "d": "Enviar"
+    },
+    {
+     "k": "gracias",
+     "l": "Qué ve al terminar",
+     "t": "largo",
+     "d": "¡Listo! Ya lo recibimos y te contestamos a la brevedad."
+    }
+   ],
+   "da": [
+    "{preguntas}",
+    "texto",
+    "nombre",
+    "de"
+   ],
+   "desde": "0.8.0"
+  },
+  "lista.trabajar": {
+   "titulo": "Trabajar con una lista",
+   "categoria": "hacer",
+   "grupo": "datos",
+   "icono": "lista",
+   "salidas": [
+    "sigue"
+   ],
+   "ayuda": "Filtra, ordena, recorta, cuenta, suma o agrupa una lista entera en un solo paso, sin recorrerla de a uno. Sirve con filas de una planilla, de una tabla o con lo que devuelve un pedido web.",
+   "campos": [
+    {
+     "k": "lista",
+     "l": "Lista",
+     "t": "texto",
+     "d": "filas",
+     "ph": "filas"
+    },
+    {
+     "k": "hacer",
+     "l": "Qué hacer",
+     "t": "elegir",
+     "d": "filtrar",
+     "o": [
+      [
+       "filtrar",
+       "Dejar solo los que cumplen"
+      ],
+      [
+       "ordenar",
+       "Ordenar"
+      ],
+      [
+       "primeros",
+       "Quedarse con los primeros"
+      ],
+      [
+       "ultimos",
+       "Quedarse con los últimos"
+      ],
+      [
+       "unicos",
+       "Sacar repetidos"
+      ],
+      [
+       "contar",
+       "Contar"
+      ],
+      [
+       "sumar",
+       "Sumar un dato"
+      ],
+      [
+       "promedio",
+       "Promedio de un dato"
+      ],
+      [
+       "agrupar",
+       "Agrupar y contar"
+      ],
+      [
+       "texto",
+       "Pasar a texto, un renglón por cada uno"
+      ]
+     ]
+    },
+    {
+     "k": "campo",
+     "l": "Dato de cada elemento",
+     "t": "texto",
+     "d": "",
+     "si": {
+      "hacer": [
+       "filtrar",
+       "ordenar",
+       "unicos",
+       "sumar",
+       "promedio",
+       "agrupar"
+      ]
+     }
+    },
+    {
+     "k": "condicion",
+     "l": "Condición",
+     "t": "elegir",
+     "d": "es",
+     "o": [
+      [
+       "es",
+       "es igual a"
+      ],
+      [
+       "no_es",
+       "es distinto de"
+      ],
+      [
+       "contiene",
+       "contiene"
+      ],
+      [
+       "mayor",
+       "es mayor que"
+      ],
+      [
+       "menor",
+       "es menor que"
+      ],
+      [
+       "vacio",
+       "está vacío"
+      ],
+      [
+       "no_vacio",
+       "tiene algo"
+      ]
+     ],
+     "si": {
+      "hacer": [
+       "filtrar"
+      ]
+     }
+    },
+    {
+     "k": "valor",
+     "l": "Valor",
+     "t": "texto",
+     "d": "",
+     "si": {
+      "hacer": [
+       "filtrar"
+      ]
+     }
+    },
+    {
+     "k": "orden",
+     "l": "Orden",
+     "t": "elegir",
+     "d": "asc",
+     "o": [
+      [
+       "asc",
+       "De menor a mayor (A a Z)"
+      ],
+      [
+       "desc",
+       "De mayor a menor (Z a A)"
+      ]
+     ],
+     "si": {
+      "hacer": [
+       "ordenar"
+      ]
+     }
+    },
+    {
+     "k": "cantidad",
+     "l": "Cuántos",
+     "t": "numero",
+     "d": 10,
+     "si": {
+      "hacer": [
+       "primeros",
+       "ultimos"
+      ]
+     }
+    },
+    {
+     "k": "sumar",
+     "l": "Sumar además este dato (opcional)",
+     "t": "texto",
+     "d": "",
+     "si": {
+      "hacer": [
+       "agrupar"
+      ]
+     }
+    },
+    {
+     "k": "formato",
+     "l": "Cómo se escribe cada renglón",
+     "t": "texto",
+     "d": "• {{item.nombre}}",
+     "si": {
+      "hacer": [
+       "texto"
+      ]
+     }
+    },
+    {
+     "k": "guardar_en",
+     "l": "Guardar como",
+     "t": "texto",
+     "d": "lista"
+    }
+   ],
+   "da": [
+    "{guardar_en}"
+   ],
+   "desde": "0.8.0"
+  },
+  "fecha": {
+   "titulo": "Fecha y hora",
+   "categoria": "hacer",
+   "grupo": "datos",
+   "icono": "agenda",
+   "salidas": [
+    "sigue"
+   ],
+   "ayuda": "Escribe una fecha de otra forma, le suma o resta días (también hábiles) o dice cuánto falta. Queda en {{fecha.larga}} («jueves 24 de diciembre»), {{fecha.corta}}, {{fecha.hora}}, {{fecha.dia}} y {{fecha.habil}}. Hora de Uruguay.",
+   "campos": [
+    {
+     "k": "fecha",
+     "l": "Fecha (vacío: ahora)",
+     "t": "texto",
+     "d": ""
+    },
+    {
+     "k": "hacer",
+     "l": "Qué hacer",
+     "t": "elegir",
+     "d": "ver",
+     "o": [
+      [
+       "ver",
+       "Escribirla de otra forma"
+      ],
+      [
+       "sumar",
+       "Sumar o restar tiempo"
+      ],
+      [
+       "diferencia",
+       "Ver cuánto hay hasta otra fecha"
+      ]
+     ]
+    },
+    {
+     "k": "cantidad",
+     "l": "Cuánto (con − resta)",
+     "t": "texto",
+     "d": "1",
+     "si": {
+      "hacer": [
+       "sumar"
+      ]
+     }
+    },
+    {
+     "k": "unidad",
+     "l": "De qué",
+     "t": "elegir",
+     "d": "dias",
+     "o": [
+      [
+       "minutos",
+       "Minutos"
+      ],
+      [
+       "horas",
+       "Horas"
+      ],
+      [
+       "dias",
+       "Días"
+      ],
+      [
+       "habiles",
+       "Días hábiles"
+      ],
+      [
+       "semanas",
+       "Semanas"
+      ],
+      [
+       "meses",
+       "Meses"
+      ]
+     ],
+     "si": {
+      "hacer": [
+       "sumar"
+      ]
+     }
+    },
+    {
+     "k": "hasta",
+     "l": "Hasta (vacío: ahora)",
+     "t": "texto",
+     "d": "",
+     "si": {
+      "hacer": [
+       "diferencia"
+      ]
+     }
+    },
+    {
+     "k": "guardar_en",
+     "l": "Guardar como",
+     "t": "texto",
+     "d": "fecha"
+    }
+   ],
+   "da": [
+    "{guardar_en}.larga",
+    "{guardar_en}.corta",
+    "{guardar_en}.completa",
+    "{guardar_en}.hora",
+    "{guardar_en}.dia",
+    "{guardar_en}.habil",
+    "{guardar_en}.texto",
+    "{guardar_en}.dias"
+   ],
+   "desde": "0.8.0"
+  },
+  "tabla.leer": {
+   "titulo": "Buscar en una tabla",
+   "categoria": "decidir",
+   "grupo": "datos",
+   "icono": "tabla",
+   "salidas": [
+    "si",
+    "no"
+   ],
+   "ayuda": "Trae filas de una tabla propia (las armás en la sección Tablas). Podés pedir solo las filas donde una columna dice algo. Sale por «Sí» si encontró. La primera queda en {{filas.0.columna}} y todas en {{filas}}.",
+   "campos": [
+    {
+     "k": "tabla",
+     "l": "Tabla",
+     "t": "tabla",
+     "d": ""
+    },
+    {
+     "k": "columna",
+     "l": "Solo donde la columna… (opcional)",
+     "t": "texto",
+     "d": ""
+    },
+    {
+     "k": "valor",
+     "l": "…diga",
+     "t": "texto",
+     "d": ""
+    },
+    {
+     "k": "maximo",
+     "l": "Filas como mucho",
+     "t": "numero",
+     "d": 100
+    },
+    {
+     "k": "guardar_en",
+     "l": "Guardar como",
+     "t": "texto",
+     "d": "filas"
+    }
+   ],
+   "da": [
+    "{guardar_en}",
+    "{guardar_en}.0",
+    "{guardar_en}_cuantas"
+   ],
+   "desde": "0.8.0"
+  },
+  "tabla.guardar": {
+   "titulo": "Guardar en una tabla",
+   "categoria": "hacer",
+   "grupo": "datos",
+   "icono": "tabla",
+   "salidas": [
+    "sigue"
+   ],
+   "ayuda": "Suma una fila a una tabla propia. Si decís «donde la columna… diga…», cambia esa fila y solo suma una nueva si no la encuentra (por ejemplo, donde Teléfono diga {{de}}).",
+   "campos": [
+    {
+     "k": "tabla",
+     "l": "Tabla",
+     "t": "tabla",
+     "d": ""
+    },
+    {
+     "k": "datos",
+     "l": "Qué guardar",
+     "t": "pares",
+     "d": {},
+     "a": "columna",
+     "b": "valor"
+    },
+    {
+     "k": "columna",
+     "l": "Cambiar la fila donde la columna… (opcional)",
+     "t": "texto",
+     "d": ""
+    },
+    {
+     "k": "valor",
+     "l": "…diga",
+     "t": "texto",
+     "d": ""
+    }
+   ],
+   "da": [],
+   "desde": "0.8.0"
+  },
+  "tabla.borrar": {
+   "titulo": "Borrar de una tabla",
+   "categoria": "hacer",
+   "grupo": "datos",
+   "icono": "tabla",
+   "salidas": [
+    "sigue"
+   ],
+   "ayuda": "Borra las filas donde una columna dice algo. No se puede deshacer.",
+   "campos": [
+    {
+     "k": "tabla",
+     "l": "Tabla",
+     "t": "tabla",
+     "d": ""
+    },
+    {
+     "k": "columna",
+     "l": "Donde la columna…",
+     "t": "texto",
+     "d": ""
+    },
+    {
+     "k": "valor",
+     "l": "…diga",
+     "t": "texto",
+     "d": ""
+    }
+   ],
+   "da": [],
+   "desde": "0.8.0"
+  },
+  "correo.casilla": {
+   "titulo": "Mandar un correo (mi casilla)",
+   "categoria": "hacer",
+   "grupo": "conectar",
+   "icono": "correo",
+   "salidas": [
+    "sigue"
+   ],
+   "ayuda": "Manda por la casilla de siempre (la del hosting o la de tu dominio), sin entrar con Google ni Microsoft. El servidor y el puerto te los da quien te da el correo. La clave se carga en Conexiones.",
+   "campos": [
+    {
+     "k": "servidor",
+     "l": "Servidor de salida",
+     "t": "texto",
+     "d": "",
+     "ph": "mail.miempresa.com"
+    },
+    {
+     "k": "puerto",
+     "l": "Puerto",
+     "t": "numero",
+     "d": 465
+    },
+    {
+     "k": "usuario",
+     "l": "Casilla",
+     "t": "texto",
+     "d": "",
+     "ph": "avisos@miempresa.com"
+    },
+    {
+     "k": "conexion",
+     "l": "Clave en Conexiones",
+     "t": "texto",
+     "d": "correo"
+    },
+    {
+     "k": "nombre",
+     "l": "Nombre de quien manda (opcional)",
+     "t": "texto",
+     "d": ""
+    },
+    {
+     "k": "para",
+     "l": "Para",
+     "t": "texto",
+     "d": ""
+    },
+    {
+     "k": "asunto",
+     "l": "Asunto",
+     "t": "texto",
+     "d": ""
+    },
+    {
+     "k": "texto",
+     "l": "Texto",
+     "t": "largo",
+     "d": ""
+    },
+    {
+     "k": "responder_a",
+     "l": "Que contesten a (opcional)",
+     "t": "texto",
+     "d": ""
+    },
+    {
+     "k": "aprobar",
+     "l": "Esperar mi aprobación antes de mandar",
+     "t": "si_no",
+     "d": false
+    }
+   ],
+   "da": [],
+   "desde": "0.8.0"
   }
  },
  "plantillas": [

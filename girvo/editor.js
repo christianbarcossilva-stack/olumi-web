@@ -3,7 +3,7 @@
 // Usa lo de app.js (S, sb, $, esc, icon, toast, confirmar, menu, bloque, ajustesDe, corridas…).
 const W = 224, P = 60;                                           // ancho de cada paso y margen del dibujo
 const IDIOMA = { es: 'español', pt: 'portugués', en: 'inglés' };
-const RUTA = new Set(['si.campo', 'elegir.campo', 'para.cada.lista', 'solo.nuevos.lista', 'texto.leer.campo', 'calcular.formula']);   // campos donde va el nombre del dato, sin llaves
+const RUTA = new Set(['si.campo', 'elegir.campo', 'para.cada.lista', 'solo.nuevos.lista', 'texto.leer.campo', 'calcular.formula', 'lista.trabajar.lista']);   // campos donde va el nombre del dato, sin llaves
 const COLORES = ['#F0BE62', '#1FD1B2', '#6AA8FF', '#F28DB2', '#A9AFBB'];
 const corto = (t, n = 28) => { t = String(t ?? '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
 // Debajo del nombre de cada paso: lo más importante de sus ajustes, en palabras.
@@ -32,6 +32,9 @@ const SUB = {
   'web.pedido': a => { try { return `${a.metodo} ${new URL(a.url).host}`; } catch { return a.url ? corto(a.url, 28) : 'Falta la dirección'; } },
   'disparo.mcp': a => corto(a.nombre, 28) || 'Falta el nombre', 'mcp.usar': a => corto(a.herramienta, 28) || 'Falta la herramienta', 'hoja.leer': a => (a.columna ? `Donde ${corto(a.columna, 14)} = ${corto(a.valor, 14)}` : a.planilla ? 'Todas las filas' : 'Falta la planilla'), 'hoja.sumar': a => Object.keys(a.valores || {}).slice(0, 3).join(', ') || 'Falta la planilla',
   'correo.enviar': a => (a.aprobar !== false ? 'Espera tu aprobación · ' : '') + `a ${corto(a.para, 20) || '…'}`, 'agenda.crear': a => (a.aprobar !== false ? 'Espera tu aprobación · ' : '') + (corto(a.titulo, 24) || 'Falta el título'), 'agenda.leer': a => (Number(a.dias) > 1 ? `Próximos ${a.dias} días` : 'Próximas 24 horas'),
+  'disparo.formulario': a => `${(a.campos || []).length} preguntas`, 'lista.trabajar': a => `${(S.cat.bloques['lista.trabajar'].campos.find(c => c.k === 'hacer').o.find(o => o[0] === a.hacer) || [, ''])[1]}`, 'fecha': a => ({ sumar: `${a.fecha ? corto(a.fecha, 14) : 'Ahora'} ${String(a.cantidad).startsWith('-') ? '' : '+ '}${a.cantidad} ${a.unidad === 'habiles' ? 'días hábiles' : a.unidad === 'dias' ? 'días' : a.unidad}`, diferencia: 'Cuánto falta' }[a.hacer] || corto(a.fecha, 28) || 'Ahora'),
+  'tabla.leer': a => (a.tabla ? `${corto(a.tabla, 14)}${a.columna ? ` · ${corto(a.columna, 12)}` : ''}` : 'Falta la tabla'), 'tabla.guardar': a => a.tabla ? `En ${corto(a.tabla, 22)}` : 'Falta la tabla', 'tabla.borrar': a => a.tabla ? `De ${corto(a.tabla, 22)}` : 'Falta la tabla',
+  'correo.casilla': a => (a.aprobar ? 'Espera tu aprobación · ' : '') + (a.servidor ? `a ${corto(a.para, 20) || '…'}` : 'Falta el servidor'),
   'webhook.responder': a => `Responde ${a.estado || 200}`, 'detener': a => corto(a.motivo, 30), 'texto.leer': a => `De ${a.campo || '…'}`, 'datos.editar': a => Object.keys(a.valores || {}).slice(0, 3).join(', ') || 'Sin datos todavía',
 };
 const salidasDe = n => { const b = bloque(n.bloque), a = n.ajustes || {};
@@ -128,7 +131,7 @@ async function cargarFlujo(callado) {
   const inf = JSON.parse(sessionStorage.getItem('girvo.informe') || 'null'); if (inf?.id === data.id) { sessionStorage.removeItem('girvo.informe'); verInforme(inf.filas); }
 }
 function dibujarFlujo() {
-  document.body.classList.add('flujo');
+  document.body.classList.add('flujo'); document.body.classList.toggle('mira', soloMira());
   $('#app').innerHTML = `<div class="fhead" id="fhead"></div><div id="fcuerpo"></div>`;
   pintarCabeza(); pintarCuerpo();
 }
@@ -141,8 +144,8 @@ function pintarCabeza() {
       <span style="min-width:0"><button class="titulo-f" data-ed="ajustes-flujo" title="Nombre, descripción y qué hacer si falla">${esc(f.nombre)}</button><span class="sub" id="estado-b">${esc(f.empresa)} · versión ${f.version}${c ? ' · <b>borrador sin publicar</b>' : ''}</span></span>
       <span class="state" style="--c:${est[1]}">${f.archivado ? 'Archivado' : est[0]}</span>${f.fallas >= 3 ? `<span class="state" style="--c:var(--deny)">Falló ${f.fallas} veces seguidas</span>` : ''}</div>
     <span class="seg" role="tablist">${[['dibujo', 'Dibujo'], ['corridas', 'Ejecuciones'], ['versiones', 'Versiones']].map(([k, t]) => `<button data-tab="${k}" role="tab" aria-pressed="${S.tab === k}">${t}</button>`).join('')}</span>
-    <button class="btn" data-ed="probar">${icon('probar')}<span class="lbl">Probar</span></button>
-    <button class="btn pri" data-ed="publicar" ${c ? '' : 'disabled'} title="${c ? 'Pasar el borrador a lo que funciona' : 'No hay cambios para publicar'}">${icon('subir')}<span class="lbl">Publicar</span></button>
+    ${soloMira() ? '' : `<button class="btn" data-ed="probar">${icon('probar')}<span class="lbl">Probar</span></button>
+    <button class="btn pri" data-ed="publicar" ${c ? '' : 'disabled'} title="${c ? 'Pasar el borrador a lo que funciona' : 'No hay cambios para publicar'}">${icon('subir')}<span class="lbl">Publicar</span></button>`}
     <button class="round sm lupa-ed" data-act="buscar-todo" aria-label="Buscar en Girvo" title="Buscar (${ATAJO} o /)">${icon('lupa')}</button>
     <button class="round sm" data-ed="menu" aria-label="Más opciones" aria-haspopup="menu">${icon('puntos')}</button>`;
 }
@@ -337,8 +340,8 @@ function pintarInsp() {
   const tabs = [['ajustes', 'Ajustes'], !esDisparo && ['falla', 'Si falla'], ['datos', 'Última vez']].filter(Boolean);
   if (!tabs.some(t => t[0] === S.itab)) S.itab = 'ajustes';
   const dir = `https://unitytech.uy/h/${esc(S.f.token || '')}`;
-  const cuerpo = S.itab === 'ajustes' ? `${b.campos.map(f => campo(f, a[f.k], n)).join('') || '<p class="note">Este paso no tiene ajustes.</p>'}
-      ${['disparo.aviso', 'disparo.pedido', 'whatsapp.entra'].includes(n.bloque) ? `<div class="caja"><h4>Dirección de este flujo</h4><code class="url">${dir}</code><p class="note">${n.bloque === 'whatsapp.entra' ? 'Es la dirección que se pone como «webhook» del número en WhatsApp (Evolution).' : 'La app manda un POST con JSON a esta dirección.'} Tratala como una contraseña: quien la tenga puede arrancar el flujo.</p><button class="btn chico" data-act="copiar" data-txt="${dir}" style="justify-self:start">${icon('copiar')}Copiar</button></div>` : n.bloque === 'disparo.mcp' ? Con.cajaMCP(dir) : ''}
+  const cuerpo = S.itab === 'ajustes' ? `${b.desde && !motorDesde(b.desde) ? `<div class="aviso">${icon('alerta')}<span>Este paso empieza a andar cuando se instale el motor ${b.desde} en el servidor.</span></div>` : ''}${n.bloque.startsWith('tabla.') ? Emp.columnas() : ''}${b.campos.filter(f => !f.si || Object.entries(f.si).every(([k, v]) => v.includes(a[k]))).map(f => campo(f, a[f.k], n)).join('') || '<p class="note">Este paso no tiene ajustes.</p>'}
+      ${S.f.token && ['disparo.aviso', 'disparo.pedido', 'whatsapp.entra'].includes(n.bloque) ? `<div class="caja"><h4>Dirección de este flujo</h4><code class="url">${dir}</code><p class="note">${n.bloque === 'whatsapp.entra' ? 'Es la dirección que se pone como «webhook» del número en WhatsApp (Evolution).' : 'La app manda un POST con JSON a esta dirección.'} Tratala como una contraseña: quien la tenga puede arrancar el flujo.</p><button class="btn chico" data-act="copiar" data-txt="${dir}" style="justify-self:start">${icon('copiar')}Copiar</button></div>` : n.bloque === 'disparo.mcp' ? Con.cajaMCP(dir) : n.bloque === 'disparo.formulario' ? Emp.cajaFormulario(dir) : ''}
       <div class="caja"><h4>Sigue en</h4>${salidasDe(n).map(sal => { const es = S.def.enlaces.filter(e => e.de === n.id && (e.salida || 'sigue') === sal), libres = S.def.nodos.filter(m => m.id !== n.id && !es.some(e => e.a === m.id) && bloque(m.bloque).categoria !== 'cuando'), et = etiqueta(n, sal);
         return `<div class="salida">${et ? `<b>${esc(et)}</b>` : ''}${es.map(e => `<span class="chip">${esc(S.def.nodos.find(m => m.id === e.a)?.nombre)}<button type="button" data-ed="desunir" data-de="${esc(n.id)}" data-a="${esc(e.a)}" data-s="${sal}" aria-label="Quitar el cable">${icon('x')}</button></span>`).join('') || '<span class="note">Termina acá</span>'}
           ${libres.length ? `<select class="inp chico" data-unir="${sal}" aria-label="Unir con otro paso"><option value="">Unir con…</option>${libres.map(m => `<option value="${esc(m.id)}">${esc(m.nombre)}</option>`).join('')}</select>` : ''}</div>`; }).join('') || '<span class="note">Este paso corta el flujo: no sigue en nada.</span>'}</div>
@@ -376,7 +379,9 @@ function campo(f, v, n) {
       ${v ? `<a href="#flujo=${esc(v)}" class="enlace">Abrir ese flujo</a>` : fs.length ? '' : `<span class="note">No hay flujos de ${esc(S.f?.empresa)} que empiecen con «Cuando lo llama otro flujo». Creá uno con ese disparador.</span>`}</label>`; }
   if (f.t === 'cuenta') return Con.campoCuenta(f, v, n, l);
   if (f.t === 'mcp') return Con.campoMCP(f, v, l);
-  if (f.t === 'texto') return `<div class="campo"><label style="display:contents">${l}<input class="inp" data-k="${k}" value="${esc(v)}"></label>${pop}</div>`;
+  if (f.t === 'tabla') return Emp.campoTabla(f, v, l);
+  if (f.t === 'preguntas') return Emp.campoPreguntas(f, v, l);
+  if (f.t === 'texto') return `<div class="campo"><label style="display:contents">${l}<input class="inp" data-k="${k}" value="${esc(v)}" ${f.ph ? `placeholder="${esc(f.ph)}"` : ''} ${n.bloque.startsWith('tabla.') && f.k === 'columna' ? 'list="cols"' : ''}></label>${pop}</div>`;
   if (f.t === 'numero') return `<label class="campo">${l}<span class="unidad"><input class="inp" type="number" min="0" step="any" inputmode="decimal" data-k="${k}" value="${esc(v)}"><span>${esc(f.u || '')}</span></span></label>`;
   if (f.t === 'codigo') return `<div class="campo"><label style="display:contents">${l}<textarea class="inp codigo" data-k="${k}" rows="${Math.max(8, Math.min(22, String(v || '').split('\n').length + 1))}" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off">${esc(v)}</textarea></label>${pop}
     <small class="note">Tab pone sangría y Mayús+Tab sale del cuadro.${motorDesde('0.6.0') ? '' : ' El motor del servidor todavía no conoce este paso: empieza a andar cuando se instale la versión 0.6.'}</small></div>`;
@@ -389,7 +394,7 @@ function campo(f, v, n) {
       <button type="button" class="btn chico" data-ed="par-mas" data-k="${k}" style="justify-self:start">${icon('mas')}Agregar</button></div></div>`;
   return '';
 }
-const parFila = (f, [a, b]) => `<div class="par"><input class="inp" data-par="${esc(f.k)}" value="${esc(a)}" placeholder="${esc(f.a || 'nombre')}" ${f.num ? 'inputmode="tel"' : ''} aria-label="${esc(f.a || 'nombre')}"><input class="inp" data-par="${esc(f.k)}" value="${esc(b)}" placeholder="${esc(f.b || 'valor')}" aria-label="${esc(f.b || 'valor')}"><button type="button" data-ed="par-x" data-k="${esc(f.k)}" aria-label="Quitar">${icon('x')}</button></div>`;
+const parFila = (f, [a, b]) => `<div class="par"><input class="inp" data-par="${esc(f.k)}" value="${esc(a)}" placeholder="${esc(f.a || 'nombre')}" ${f.a === 'columna' ? 'list="cols"' : ''} ${f.num ? 'inputmode="tel"' : ''} aria-label="${esc(f.a || 'nombre')}"><input class="inp" data-par="${esc(f.k)}" value="${esc(b)}" placeholder="${esc(f.b || 'valor')}" aria-label="${esc(f.b || 'valor')}"><button type="button" data-ed="par-x" data-k="${esc(f.k)}" aria-label="Quitar">${icon('x')}</button></div>`;
 // Los pares de números (contactos protegidos) se guardan solo con dígitos, como llegan de WhatsApp (598…); los demás, tal cual.
 function leerPares(k) { const f = bloque(nodoSel().bloque).campos.find(c => c.k === k), box = document.querySelector(`[data-pares="${k}"]`);
   poner(k, Object.fromEntries([...box.querySelectorAll('.par')].map(r => r.querySelectorAll('input')).map(([a, b]) => [f?.num ? a.value.replace(/\D/g, '') : a.value.trim(), f?.num ? b.value.trim() : b.value]).filter(([a]) => a)), 'texto'); }
@@ -403,7 +408,7 @@ function anteriores(n) {
 }
 function datosHTML(n, f) {
   const ants = anteriores(n), grupos = ants.map(m => { const a = ajustesDe(m);
-    const L = (bloque(m.bloque).da || []).flatMap(d => d === '{valores}' || d === '{parametros}' ? Object.keys(a[d.slice(1, -1)] || {}) : [d.replace(/\{(\w+)\}/g, (_, c) => a[c] || c)]).filter(Boolean);
+    const L = (bloque(m.bloque).da || []).flatMap(d => d === '{valores}' || d === '{parametros}' ? Object.keys(a[d.slice(1, -1)] || {}) : d === '{preguntas}' ? (a.campos || []).filter(c => c.l).map(c => 'form.' + Emp.claveDe(c.l)) : [d.replace(/\{(\w+)\}/g, (_, c) => a[c] || c)]).filter(Boolean);
     return L.length ? `<h5>${esc(m.nombre)}</h5><div class="fichas">${L.map(d => `<button type="button" class="ficha" data-ficha="${esc(d)}" data-para="${esc(f.k)}">${esc(d)}</button>`).join('')}</div>` : ''; }).join('');
   const reales = S.reales?.nodo === n.id ? `<h5>En la última ejecución</h5><div class="fichas">${S.reales.L.map(([d, v]) => `<button type="button" class="ficha" data-ficha="${esc(d)}" data-para="${esc(f.k)}" title="${esc(v)}">${esc(d)}<small>${esc(corto(v, 22))}</small></button>`).join('') || '<span class="note">Sin datos guardados.</span>'}</div>` : '';
   return (reales + grupos) || '<p class="note" style="margin:0">Este paso todavía no tiene pasos anteriores unidos. Unilo con un cable y acá aparecen los datos que le llegan.</p>';
@@ -426,7 +431,9 @@ function insertarDato(ruta, k) {
 }
 
 // ── Cambiar el dibujo: historia para deshacer y borrador que se guarda solo ──
+const soloMira = () => Emp.nivel(S.f?.org) < 2;
 function cambios(tipo) {
+  if (soloMira()) { S.def = JSON.parse(S.hist[S.hi]); pintarLienzo(); pintarInsp(); return toast('Este flujo lo podés mirar, no cambiar'); }
   limpiarGrupos();
   const js = JSON.stringify(S.def);
   if (js !== S.hist[S.hi]) {
@@ -642,6 +649,7 @@ function avisos() {                                                // lo que con
   return L;
 }
 function publicar() {
+  if (S.f.prendido && S.f.modo === 'real' && Emp.nivel(S.f.org) < 3) return toast('Este flujo está funcionando: publicar lo hace quien administra. Tu borrador quedó guardado.');
   const L = resumenCambios(), A = avisos();
   confirmar('Publicar los cambios', `Queda como <b>versión ${S.f.version + 1}</b> de «${esc(S.f.nombre)}». ${S.f.prendido ? (S.f.modo === 'real' ? 'El flujo está <b>funcionando</b>: los próximos mensajes ya usan este dibujo.' : 'El flujo está en prueba: los próximos mensajes lo usan, sin mandar nada.') : 'El flujo está apagado.'}`, 'Publicar', async () => {
     clearTimeout(S.tBorr);
@@ -738,6 +746,9 @@ function seguir(id) {
 }
 
 // Ajustes del flujo: nombre, descripción y a qué flujo avisar si este falla.
+// Si la dirección del flujo se le escapó a alguien: se cambia y la de antes deja de andar.
+const direccionNueva = () => confirmar('Cambiar la dirección', `La dirección de <b>${esc(S.f.nombre)}</b> cambia y la de ahora <b>deja de andar en el momento</b>. Después hay que ponerla de nuevo donde la usabas (la app, el número de WhatsApp, tu web).`, 'Cambiar', async () => {
+  const { error } = await sb.rpc('auto_flujo_direccion', { flujo: S.f.id }); if (error) { toast('No se pudo cambiar'); return false; } await cargarFlujo(true); pintarInsp(); toast('Listo: ya tiene una dirección nueva'); });
 function ajustesFlujo() {
   const f = S.f, errs = (S.d?.flujos || []).filter(x => x.org === f.org && x.id !== f.id && !x.archivado && (x.bloques || []).includes('disparo.falla'));
   confirmar('Ajustes del flujo', '', 'Guardar', async () => {
@@ -891,12 +902,13 @@ document.addEventListener('click', async ev => {
     S.cmp = n === S.f.version && !hayCambios() && ant ? { a: ant, b: n } : { a: n, b: 'ahora' }; pintarCuerpo(); }
   if (a === 'cmp-x') { S.cmp = null; pintarCuerpo(); }
   if (a === 'cmp-ir') { const x = document.getElementById('cmp-' + t.dataset.n); x?.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); x?.classList.add('ir'); setTimeout(() => x?.classList.remove('ir'), 1400); }
-  if (a === 'menu') { const f = S.f; menu(t, [{ t: 'Ajustes del flujo', icono: 'ajustes', f: ajustesFlujo },
-    !f.archivado && { t: f.prendido ? 'Apagar' : 'Prender', icono: f.prendido ? 'x' : 'probar', f: () => prender(f) },
-    f.prendido && { t: f.modo === 'real' ? 'Volver a prueba' : 'Pasar a funcionando', icono: 'ok', f: () => modo(f) }, '-',
-    { t: 'Bajar el dibujo como archivo', icono: 'bajar', f: exportar }, { t: 'Cargar un archivo (de Girvo o de n8n)', icono: 'subir', f: () => { if (hayCambios() && !confirm('El archivo reemplaza tu borrador. ¿Seguir?')) return; $('#archivo').click(); } },
-    { t: 'Copiar a otra empresa', icono: 'copiar', f: () => flujoNuevo(f) }, '-',
-    hayCambios() && { t: 'Descartar el borrador', icono: 'deshacer', peligro: true, f: descartar }, { t: f.archivado ? 'Sacar del archivo' : 'Archivar', icono: 'archivo', peligro: !f.archivado, f: () => archivar(f) }]); }
+  if (a === 'menu') { const f = S.f, n = Emp.nivel(f.org); menu(t, [n >= 2 && { t: 'Ajustes del flujo', icono: 'ajustes', f: ajustesFlujo },
+    n >= 3 && !f.archivado && { t: f.prendido ? 'Apagar' : 'Prender', icono: f.prendido ? 'x' : 'probar', f: () => prender(f) },
+    n >= 3 && f.prendido && { t: f.modo === 'real' ? 'Volver a prueba' : 'Pasar a funcionando', icono: 'ok', f: () => modo(f) },
+    n >= 3 && S.yo?.nueva && { t: 'Cambiar la dirección', icono: 'recargar', f: direccionNueva }, n >= 2 && '-',
+    { t: 'Bajar el dibujo como archivo', icono: 'bajar', f: exportar }, n >= 2 && { t: 'Cargar un archivo (de Girvo o de n8n)', icono: 'subir', f: () => { if (hayCambios() && !confirm('El archivo reemplaza tu borrador. ¿Seguir?')) return; $('#archivo').click(); } },
+    n >= 2 && { t: Emp.mias(2).length > 1 ? 'Copiar (a esta u otra empresa)' : 'Hacer una copia', icono: 'copiar', f: () => flujoNuevo(f) }, n >= 2 && '-',
+    n >= 2 && hayCambios() && { t: 'Descartar el borrador', icono: 'deshacer', peligro: true, f: descartar }, n >= 3 && { t: f.archivado ? 'Sacar del archivo' : 'Archivar', icono: 'archivo', peligro: !f.archivado, f: () => archivar(f) }]); }
   if (a === 'lista-x') { const n = nodoSel(), v = [...ajustesDe(n)[t.dataset.k]]; v.splice(Number(t.dataset.i), 1); poner(t.dataset.k, v); pintarInsp(); }
   if (a === 'par-x') { t.closest('.par').remove(); leerPares(t.dataset.k); }
   if (a === 'par-mas') { t.insertAdjacentHTML('beforebegin', parFila(bloque(nodoSel().bloque).campos.find(c => c.k === t.dataset.k), ['', ''])); t.previousElementSibling.querySelector('input').focus(); }
@@ -923,7 +935,7 @@ document.addEventListener('input', ev => {
   if (el.dataset.reint !== undefined) { const v = Math.max(0, Math.min(3, Math.round(Number(el.value) || 0))); n.ajustes = { ...(n.ajustes || {}) }; if (v === 3) delete n.ajustes.reintentos; else n.ajustes.reintentos = v; return cambios('texto'); }
   if (el.dataset.k && el.closest('.insp')) { const f = bloque(n.bloque).campos.find(c => c.k === el.dataset.k); if (!f) return;
     poner(f.k, f.t === 'numero' ? (el.value === '' ? f.d : Number(el.value)) : f.t === 'si_no' ? el.checked : el.value, ['texto', 'largo', 'codigo', 'numero'].includes(f.t) ? 'texto' : undefined);
-    if (['agente', 'flujo', 'si_no', 'elegir'].includes(f.t)) pintarInsp(); }
+    if (['agente', 'flujo', 'si_no', 'elegir', 'tabla'].includes(f.t)) pintarInsp(); }
   if (el.dataset.par) leerPares(el.dataset.par);
 });
 document.addEventListener('keydown', ev => {

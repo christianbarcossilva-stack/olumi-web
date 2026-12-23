@@ -14,7 +14,7 @@ const Ag = (() => {
   // ── Lista ──
   function lista() {
     const ags = S.d.agentes || [];
-    return titulo('Agentes', 'Un agente piensa con sus instrucciones, recuerda a cada persona, busca en los documentos de su empresa y usa herramientas. Se pone a trabajar desde un flujo con el paso «Agente».', `<a class="btn pri" href="#agente=nuevo">${icon('mas')}Nuevo agente</a>`) + `
+    return titulo('Agentes', 'Un agente piensa con sus instrucciones, recuerda a cada persona, busca en los documentos de su empresa y usa herramientas. Se pone a trabajar desde un flujo con el paso «Agente».', Emp.mias(2).length ? `<a class="btn pri" href="#agente=nuevo">${icon('mas')}Nuevo agente</a>` : '') + `
       <div class="list">${ags.length ? ags.map(a => { const p = Math.min(100, a.gasto / (a.tope || 10) * 100);
         return `<div class="item"><div><h3><a class="titulo" href="#agente=${a.id}">${esc(a.nombre)}</a></h3>
           <div class="meta"><span>${esc(a.empresa)}</span><span>${esc(nombreModelo(a.modelo))}</span><span class="state" style="--c:${a.prendido ? 'var(--pass)' : 'var(--muted)'}">${a.prendido ? 'Prendido' : 'Apagado'}</span></div>
@@ -53,8 +53,8 @@ const Ag = (() => {
   }
 
   function nuevo() {
-    const emp = S.d.empresas, pl = cat().plantillas;
-    $('#app').innerHTML = cabecera() + `<div class="nuevo"><h2 class="sec">Nuevo agente</h2>
+    const emp = Emp.mias(2), pl = cat().plantillas;
+    $('#app').innerHTML = `<div class="nuevo"><h2 class="sec">Nuevo agente</h2>
       <div class="item" style="grid-template-columns:1fr;gap:14px">
         <label>Empresa<select class="inp" id="na-org">${emp.map(e => `<option value="${e.id}">${esc(e.nombre)}</option>`).join('')}</select></label>
         <label>Nombre<input class="inp" id="na-nombre" maxlength="80" placeholder="Ej. Asistente de Christian"></label>
@@ -355,7 +355,7 @@ const Ag = (() => {
 
 // ── Conexiones: las claves de cada empresa. Se cargan cifradas desde el navegador, se prueban solas y avisan cuando dejan de andar ──
 const Cx = (() => {
-  let C = null, mirando = null;
+  let C = null, mirando = null; const DE_UNITY = ['entrada', 'evolution'];   // las carga Unity Tech: abren sus servidores
   const BASE = [
     { k: 'anthropic', t: 'Claude (Anthropic)', d: 'Para los agentes con Claude y para «Escribir con IA».', url: 'https://console.anthropic.com/settings/keys', b: 'ia.agente' },
     { k: 'groq', t: 'Groq', d: 'IA rápida y barata, y pasar audios a texto.', url: 'https://console.groq.com/keys', b: 'ia.pensar' },
@@ -384,13 +384,13 @@ const Cx = (() => {
     if (!C) return titulo('Conexiones', '') + '<div class="empty">Cargando…</div>';
     const x25519 = !!globalThis.crypto?.subtle;
     return titulo('Conexiones', 'Las claves de cada empresa. Se cifran en este navegador con la llave del motor antes de salir: ni la base ni esta página las pueden volver a leer, solo el motor. Se prueban solas al cargarlas y una vez por día; si una deja de andar, llega un aviso por WhatsApp.')
-      + `${!C.publica ? `<div class="aviso" style="margin-bottom:16px">${icon('alerta')}<span>Para cargar claves desde acá, el motor tiene que estar instalado: él da la llave con la que se cifran. Mientras tanto se ve qué hay cargado.</span></div>` : ''}
-      ${Con.apps()}${S.d.empresas.map(e => `<h2 class="sec" style="margin-top:22px">${esc(e.nombre)}${C.publica && x25519 ? `<span class="der"><button class="btn chico" data-cx="otra" data-org="${e.id}">${icon('mas')}Otra conexión</button></span>` : ''}</h2><div class="log">${lista(e.id).map(l => { const c = C.claves.find(x => x.org === e.id && x.nombre === l.k);
+      + `${!C.publica && Emp.unity() ? `<div class="aviso" style="margin-bottom:16px">${icon('alerta')}<span>Para cargar claves desde acá, el motor tiene que estar instalado: él da la llave con la que se cifran. Mientras tanto se ve qué hay cargado.</span></div>` : ''}
+      ${Emp.unity() ? Con.apps() : ''}${S.d.empresas.map(e => `<h2 class="sec" style="margin-top:22px">${esc(e.nombre)}<span class="der" style="display:flex;gap:6px">${Emp.on ? `<a class="btn chico" href="#empresa=${e.id}">${icon('ajustes')}Equipo y variables</a>` : ''}${C.publica && x25519 && Emp.nivel(e.id) >= 3 ? `<button class="btn chico" data-cx="otra" data-org="${e.id}">${icon('mas')}Otra conexión</button>` : ''}</span></h2><div class="log">${lista(e.id).map(l => { const nivel = Emp.nivel(e.id), pone = nivel >= (DE_UNITY.includes(l.k) ? 4 : 3), c = C.claves.find(x => x.org === e.id && x.nombre === l.k);
         const col = !c ? 'var(--muted)' : c.ok === false ? 'var(--deny)' : c.ok ? 'var(--pass)' : 'var(--warn)';
         const res = !c ? 'Sin cargar' : c.ok === false ? 'No anda: ' + (c.detalle || 'sin detalle') : c.ok ? `Anda${c.detalle ? ' · ' + c.detalle : ''} · probada ${hace(c.probada)}` : vivo() ? 'Probando…' : 'Cargada. Se prueba cuando el motor esté en línea.';
         return `<div class="cx"><span class="teja" style="--g:${c ? col : colorDe(l.b)}">${glifo(bloque(l.b).icono)}</span><span><b>${esc(l.t)}</b><span class="d">${esc(l.d)}</span><span class="res" style="--c:${col}">${esc(res)}</span>${c && Con.on ? Con.enlaces(Con.usa(e.id, l.k)) : ''}</span>
-          <span class="acts" style="align-items:center">${c && vivo() ? `<button class="btn chico" data-cx="probar" data-org="${e.id}" data-k="${esc(l.k)}">Probar</button>` : ''}
-          ${Con.on && Con.provDe(l.k) ? `${c && l.k === Con.provDe(l.k) ? `<button class="round sm" data-con="otra-cuenta" data-org="${e.id}" data-p="${esc(l.k)}" aria-label="Sumar otra cuenta de ${esc(l.t)}" title="Sumar otra cuenta">${icon('mas')}</button>` : ''}<button class="btn chico" data-con="entrar" data-org="${e.id}" data-k="${esc(l.k)}">${c ? 'Volver a entrar' : 'Entrar con ' + esc(l.t)}</button>` : C.publica && x25519 ? `<button class="btn chico" data-cx="poner" data-org="${e.id}" data-k="${esc(l.k)}">${c ? 'Cambiar' : 'Cargar'}</button>` : ''}${c ? `<button class="round sm" data-cx="quitar" data-org="${e.id}" data-k="${esc(l.k)}" aria-label="Quitar ${esc(l.t)}">${icon('x')}</button>` : ''}</span></div>`; }).join('')}</div>`).join('')}`;
+          <span class="acts" style="align-items:center">${c && vivo() && nivel >= 2 ? `<button class="btn chico" data-cx="probar" data-org="${e.id}" data-k="${esc(l.k)}">Probar</button>` : ''}
+          ${!pone ? (c ? '' : DE_UNITY.includes(l.k) ? '<span class="note">La carga Unity Tech</span>' : '') : Con.on && Con.provDe(l.k) ? `${c && l.k === Con.provDe(l.k) ? `<button class="round sm" data-con="otra-cuenta" data-org="${e.id}" data-p="${esc(l.k)}" aria-label="Sumar otra cuenta de ${esc(l.t)}" title="Sumar otra cuenta">${icon('mas')}</button>` : ''}<button class="btn chico" data-con="entrar" data-org="${e.id}" data-k="${esc(l.k)}">${c ? 'Volver a entrar' : 'Entrar con ' + esc(l.t)}</button>` : C.publica && x25519 ? `<button class="btn chico" data-cx="poner" data-org="${e.id}" data-k="${esc(l.k)}">${c ? 'Cambiar' : 'Cargar'}</button>` : ''}${c && pone ? `<button class="round sm" data-cx="quitar" data-org="${e.id}" data-k="${esc(l.k)}" aria-label="Quitar ${esc(l.t)}">${icon('x')}</button>` : ''}</span></div>`; }).join('')}</div>`).join('')}`;
   }
   const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b)));
   async function cifrar(valor) {
@@ -428,13 +428,14 @@ const Md = (() => {
     for (const m of S.d?.modulos || []) S.cat.bloques['mod.' + m.slug] = { titulo: m.titulo, categoria: 'hacer', icono: S.cat.iconos[m.icono] ? m.icono : 'modulo', salidas: ['sigue'], modulo: true, grupo: 'modulos', da: [m.guardar_en || m.slug],
       ayuda: (m.ayuda || 'Módulo propio.') + ` La respuesta queda en {{${m.guardar_en || m.slug}}}.`, campos: (m.campos || []).map(c => ({ ...c, d: c.d ?? (c.t === 'si_no' ? false : c.t === 'numero' ? 0 : '') })) };
   }
+  const puede = m => (m.org_id ? Emp.nivel(m.org_id) >= 2 : Emp.unity());
   function lista() {
     const ms = S.d.modulos || [];
-    return titulo('Módulos', 'Un módulo conecta Girvo con otro sistema (un CRM, una planilla, un sistema de alarmas) sin escribir código: le decís a qué dirección llamar y qué campos pide. Aparece en la paleta de todos los flujos, lo pueden usar los agentes como herramienta, y cada empresa usa su propia clave.', `<button class="btn pri" data-md="editar">${icon('mas')}Nuevo módulo</button>`) + `
-      <div class="list">${ms.length ? ms.map(m => `<div class="item"><div><h3><button data-md="editar" data-id="${m.id}">${esc(m.titulo)}</button></h3>
-          <div class="meta"><span>${esc(m.pedido?.metodo)} ${esc((m.pedido?.url || '').replace(/^https:\/\//, '').split('/')[0])}</span><span>${(m.campos || []).length} campo${(m.campos || []).length === 1 ? '' : 's'}</span>${m.conexion ? `<span>Clave: ${esc(m.conexion)}</span>` : ''}<span>versión ${m.version}</span></div>
+    return titulo('Módulos', 'Un módulo conecta Girvo con otro sistema (un CRM, una planilla, un sistema de alarmas) sin escribir código: le decís a qué dirección llamar y qué campos pide. Aparece en la paleta de todos los flujos, lo pueden usar los agentes como herramienta, y cada empresa usa su propia clave.', Emp.mias(2).length ? `<button class="btn pri" data-md="editar">${icon('mas')}Nuevo módulo</button>` : '') + `
+      <div class="list">${ms.length ? ms.map(m => `<div class="item"><div><h3>${puede(m) ? `<button data-md="editar" data-id="${m.id}">${esc(m.titulo)}</button>` : esc(m.titulo)}</h3>
+          <div class="meta"><span>${esc(m.pedido?.metodo)} ${esc((m.pedido?.url || '').replace(/^https:\/\//, '').split('/')[0])}</span><span>${(m.campos || []).length} campo${(m.campos || []).length === 1 ? '' : 's'}</span>${m.conexion ? `<span>Clave: ${esc(m.conexion)}</span>` : ''}<span>versión ${m.version}</span>${m.org_id && S.d.empresas.length > 1 ? `<span>Solo ${esc(S.d.empresas.find(e => e.id === m.org_id)?.nombre || 'una empresa')}</span>` : ''}</div>
           ${m.ayuda ? `<p class="note" style="margin:6px 0 0">${esc(m.ayuda)}</p>` : ''}${Con.on ? Con.enlaces(Con.usaModulo(m.slug)) : ''}</div>
-        <div class="acts"><button class="btn" data-md="editar" data-id="${m.id}">Editar</button></div></div>`).join('')
+        <div class="acts">${puede(m) ? `<button class="btn" data-md="editar" data-id="${m.id}">Editar</button>` : '<span class="note">De Unity Tech</span>'}</div></div>`).join('')
         : '<div class="item"><p class="note">Todavía no hay módulos. Ejemplo: «Crear contacto en HubSpot», «Agregar fila en una planilla» o «Consultar el estado de una alarma».</p></div>'}</div>`;
   }
   const campoFila = (c = { k: '', l: '', t: 'texto', d: '' }) => `<div class="md-campo"><input class="inp" data-mc="l" value="${esc(c.l)}" placeholder="Etiqueta (ej. Correo)"><input class="inp" data-mc="k" value="${esc(c.k)}" placeholder="nombre (ej. correo)">
@@ -443,9 +444,10 @@ const Md = (() => {
   const parFila = ([a, b] = ['', '']) => `<div class="par"><input class="inp" data-cab="0" value="${esc(a)}" placeholder="Nombre"><input class="inp" data-cab="1" value="${esc(b)}" placeholder="Valor"><button type="button" data-md="cab-x" aria-label="Quitar">${icon('x')}</button></div>`;
   const slug = t => t.toLowerCase().normalize('NFD').replace(/[^a-z]/g, '').slice(0, 30);
   function editar(id) {
-    const m = (S.d.modulos || []).find(x => x.id === id) || { titulo: '', slug: '', ayuda: '', icono: 'modulo', campos: [], pedido: { metodo: 'POST', url: 'https://', cabeceras: {}, cuerpo: '' }, conexion: '', guardar_en: '' }, p = m.pedido || {};
+    const m = (S.d.modulos || []).find(x => x.id === id && puede(x)) || { titulo: '', slug: '', ayuda: '', icono: 'modulo', campos: [], pedido: { metodo: 'POST', url: 'https://', cabeceras: {}, cuerpo: '' }, conexion: '', guardar_en: '' }, p = m.pedido || {};
     $('#sheet').innerHTML = `<div class="sheet-head"><h2>${id ? esc(m.titulo) : 'Nuevo módulo'}</h2><button class="round" data-act="cerrar" aria-label="Cerrar">${icon('cerrar')}</button></div>
       <div class="sheet-body" id="md-form">
+        ${!id && S.yo?.nueva && !(Emp.mias(2).length === 1 && !Emp.unity()) ? `<label>Para quién<select class="inp" id="md-org">${Emp.unity() ? '<option value="">Todas las empresas</option>' : ''}${Emp.mias(2).map(e => `<option value="${e.id}">Solo ${esc(e.nombre)}</option>`).join('')}</select></label>` : ''}
         <label>Título · lo que se ve en la paleta<input class="inp" id="md-titulo" maxlength="60" value="${esc(m.titulo)}" placeholder="Ej. HubSpot · crear contacto"></label>
         <label>Nombre corto · no cambia nunca${id ? '' : ', solo letras'}<input class="inp" id="md-slug" maxlength="30" value="${esc(m.slug)}" ${id ? 'disabled' : ''} placeholder="ej. hubspot"></label>
         <label>Para qué sirve<input class="inp" id="md-ayuda" maxlength="600" value="${esc(m.ayuda)}"></label>
@@ -468,7 +470,7 @@ const Md = (() => {
   async function guardar(t) {
     const campos = [...document.querySelectorAll('.md-campo')].map(r => Object.fromEntries([...r.querySelectorAll('[data-mc]')].map(i => [i.dataset.mc, i.value.trim()]))).filter(c => c.k || c.l)
       .map(c => ({ ...c, d: c.t === 'si_no' ? c.d === 'true' || c.d === 'sí' : c.t === 'numero' ? Number(c.d) || 0 : c.d }));
-    const datos = { titulo: $('#md-titulo').value.trim(), slug: $('#md-slug').value.trim(), ayuda: $('#md-ayuda').value.trim(), icono: document.querySelector('[name=md-icono]:checked')?.value || 'modulo', campos,
+    const datos = { ...(t.dataset.id ? {} : { org: $('#md-org') ? $('#md-org').value : Emp.unity() ? '' : Emp.mias(2)[0]?.id }), titulo: $('#md-titulo').value.trim(), slug: $('#md-slug').value.trim(), ayuda: $('#md-ayuda').value.trim(), icono: document.querySelector('[name=md-icono]:checked')?.value || 'modulo', campos,
       pedido: { metodo: $('#md-metodo').value, url: $('#md-url').value.trim(), cuerpo: $('#md-cuerpo').value, auth_cabecera: $('#md-authc').value.trim() || 'authorization', auth_prefijo: $('#md-authp').value,
         cabeceras: Object.fromEntries([...document.querySelectorAll('#md-cab .par')].map(r => [r.children[0].value.trim(), r.children[1].value]).filter(([k]) => k)) },
       conexion: $('#md-conexion').value.trim(), guardar_en: $('#md-guardar').value.trim() };

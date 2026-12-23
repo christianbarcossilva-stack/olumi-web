@@ -11,19 +11,23 @@
 import { createServer } from 'node:http';
 import { readFileSync, readdirSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
-import { piezas, interna, resolverDNS } from './piezas.mjs';
+import { piezas } from './piezas.mjs';
+import { servidorPublico, resolverDNS } from './afuera.mjs';
 import { BLOQUES, norm, protegido, moduloImpl, dato } from './bloques.mjs';
 import { correrAgente } from './agente.mjs';
-import { leerCorreo } from './correo.mjs';
+import { leerCorreo, mandarCorreo } from './correo.mjs';
+import { leerFormulario, paginaFormulario, paginaGracias, cabecerasPagina, camposDe } from './armar.mjs';
 import { probarConexion, pista } from './conexiones.mjs';
 import { firmaValida } from './instagram.mjs';
 import { atenderMCP } from './mcp.mjs';
 import { copiloto } from './copiloto.mjs';
 import { leerCuenta, entrar, renovar, PROVEEDORES } from './cuentas.mjs';
 
-export const VERSION = '0.7.0';
+export const VERSION = '0.8.0';
 const REINTENTOS = [30e3, 120e3, 600e3];   // 30 s, 2 min, 10 min; después queda en error y se puede reintentar desde la página
-const EN_LINEA = { pasos: 60, ms: 25e3 };   // tope de un pedido que espera respuesta
+const EN_LINEA = { pasos: 60, ms: 25e3, porEmpresa: 6 };   // tope de un pedido que espera respuesta, y cuántos a la vez por empresa
+const RITMO = { porMinuto: 240, erradas: 60 };              // llamadas por minuto a la dirección de un flujo; y a direcciones que no existen, por visitante
+const DE_GIRVO = ['entrada', 'evolution'];                  // claves de Unity Tech: las usan los pasos de Olumi y WhatsApp, nunca una dirección que escriba otro
 const leerJSON = (u) => JSON.parse(readFileSync(u, 'utf8'));
 
 // El catálogo y las plantillas viven con la página (la web los sirve y la página arma flujos nuevos con ellas).
@@ -54,7 +58,7 @@ const foto = (d) => Object.fromEntries(Object.entries(d).filter(([k]) => k !== '
 }));
 const falla = (m) => Object.assign(new Error(m), { sinReintento: true });
 
-export function crearMotor({ resolver = resolverDNS, almacen, catalogo, plantillas = {}, bloques = BLOQUES, porEmpresa = 3, ahora = Date.now, red = fetch, log = console.log, aviso = { instancia: 'christian' }, leerCorreoDe = leerCorreo }) {
+export function crearMotor({ resolver = resolverDNS, almacen, catalogo, plantillas = {}, bloques = BLOQUES, porEmpresa = 3, ahora = Date.now, red = fetch, log = console.log, aviso = { instancia: 'christian' }, leerCorreoDe = leerCorreo, mandarCorreoDe = mandarCorreo }) {
   // El dibujo que corre: el publicado. Solo una prueba del borrador usa el borrador (si hay).
   const defDe = (f, borrador) => (borrador && f.borrador?.nodos ? f.borrador : f.definicion?.nodos ? f.definicion : plantillas[f.receta]) || { nodos: [], enlaces: [] };
   const ajustes = (n, campos = catalogo.bloques[n.bloque]?.campos || []) => Object.assign(Object.fromEntries(campos.map((c) => [c.k, structuredClone(c.d)])), n.ajustes);
@@ -76,13 +80,20 @@ export function crearMotor({ resolver = resolverDNS, almacen, catalogo, plantill
   }
   // Lo que ve un bloque: sus claves, la memoria del flujo y las piezas (IA, WhatsApp, Olumi). En prueba o en modo sombra no manda nada.
   async function contexto(flujo, prueba, forzarSombra) {
-    const claves = await almacen.claves(flujo.org_id), cuentas = {}, rotas = {}, sombra = flujo.modo !== 'real' || !!prueba || !!forzarSombra, pre = prueba ? 'prueba:' : '';
+    const [guardadas, emp] = await Promise.all([almacen.claves(flujo.org_id), almacen.deEmpresa(flujo.org_id)]), claves = { ...guardadas }, cuentas = {}, rotas = {}, sombra = flujo.modo !== 'real' || !!prueba || !!forzarSombra, pre = prueba ? 'prueba:' : '';
     for (const [n, v] of Object.entries(claves)) { const c = leerCuenta(v); if (!c) continue;
       cuentas[n] = c.oauth; try { claves[n] = (await alDia(flujo.org_id, n, c)).acceso; } catch (e) { rotas[n] = e; } }
     const ctx = {
       version: VERSION, cuenta: (n) => cuentas[n] || '',
       org: flujo.org_id, flujo: flujo.id, ajustes: flujo.ajustes || {}, sombra, prueba: !!prueba, ahora, gasto: 0, efectos: [],
       clave: (n) => { if (rotas[n]) throw rotas[n]; if (!claves[n]) throw falla(`falta la clave «${n}» de esta empresa`); return claves[n]; },
+      // Una clave que se manda a la dirección que eligió quien arma el flujo: nunca una de Girvo, y la de una cuenta solo al sitio de esa cuenta.
+      claveElegida: (n, url) => {
+        if (DE_GIRVO.includes(n)) throw falla(`la clave «${n}» solo la usan los pasos de ${n === 'entrada' ? 'Olumi' : 'WhatsApp'}`);
+        if (cuentas[n] && !(url && PROVEEDORES[cuentas[n]].sitios.test(new URL(url).hostname))) throw falla(`la cuenta «${n}» solo se puede usar con ${PROVEEDORES[cuentas[n]].nombre}`);
+        return ctx.clave(n);
+      },
+      numeros: emp?.activa ? emp.numeros || [] : null, variables: emp?.variables || {}, tablas: almacen.tablas?.(flujo.org_id),
       leer: async (k, def) => (await almacen.leer(flujo.id, pre + k)) ?? def,
       guardar: (k, v) => almacen.guardar(flujo.id, pre + k, v),
       efecto: async (nombre, hacer, simulado = {}, detalle) => { ctx.efectos.push(detalle ? { nombre, ...detalle } : nombre); return sombra ? { ...simulado, _sombra: true } : hacer(); },
@@ -91,13 +102,17 @@ export function crearMotor({ resolver = resolverDNS, almacen, catalogo, plantill
         const ag = id && (await almacen.agente(id));
         if (!ag || ag.org_id !== flujo.org_id) throw falla('el agente elegido no existe o es de otra empresa');
         if (!ag.prendido) return { respuesta: '', usadas: [], resumen: `«${ag.nombre}» está apagado: no contestó` };
-        return correrAgente({ ctx, almacen, catalogo, agente: ag, entrada: { origen: flujo.nombre, ...entrada }, estado, aviso: aviso?.instancia });
+        return correrAgente({ ctx, almacen, catalogo, agente: ag, entrada: { origen: flujo.nombre, ...entrada }, estado, aviso: numeroDe(emp) });
       },
     };
-    ctx.red = red; ctx.p = piezas(ctx, red, resolver);
+    ctx.red = red; ctx.p = piezas(ctx, red, resolver, mandarCorreoDe);
     return ctx;
   }
 
+  // El número por donde avisa Girvo: el de Unity Tech o, en una empresa que entra con su cuenta, el primero de los suyos.
+  const numeroDe = (emp) => (emp?.activa ? emp.numeros?.[0] : aviso?.instancia);
+  // Las variables de la empresa ({{var.nombre}}) se ven desde cualquier paso, pero no viajan con los datos ni quedan en el registro.
+  const conVariables = (d, v) => Object.defineProperty(d, 'var', { value: v, enumerable: false, configurable: true, writable: true });
   const fila = (flujo, t, nodo, extra) => ({ flujo_id: flujo.id, org_id: flujo.org_id, trabajo_id: t?.id ?? null, corrida: t?.datos?.corrida ?? extra.corrida ?? null, nodo: nodo?.id ?? null, paso: nodo?.bloque ?? '', ms: 0, gasto_usd: 0, ...extra });
   // Qué datos siguen: uno solo, o uno por elemento si el paso devolvió «varios».
   const lotes = (datos, d, r) => (Array.isArray(r.varios) && r.varios.length ? r.varios.map((x) => ({ ...datos, d: { ...d, ...x } })) : [{ ...datos, d }]);
@@ -156,10 +171,10 @@ export function crearMotor({ resolver = resolverDNS, almacen, catalogo, plantill
     const junta = def.nodos.find((n) => n.id === base.junta), t0 = ahora();
     if (!junta) { await almacen.borrarPrefijo(flujo.id, pre); return true; }
     const j = juntado(junta, base, llegadas, vencido), datos = { ...base.marcas, d: j.d, ...(base.lotes.length ? { lotes: base.lotes } : {}) };
-    const n = await seguir(flujo, def, junta.id, 'sigue', datos);
+    const L = sigue(def, junta.id, 'sigue', datos), n = L.length;
+    await avanzar(flujo, null, { sigue: L, registro: fila(flujo, null, junta, { corrida: base.marcas.corrida || null, estado: n ? 'ok' : 'fin', ms: ahora() - t0,
+      detalle: { resumen: j.resumen, salida: 'sigue', sombra: flujo.modo !== 'real' || !!base.marcas.prueba || !!base.marcas.sombra, prueba: !!base.marcas.prueba, datos: foto(j.d) } }) });
     await almacen.borrarPrefijo(flujo.id, pre);
-    await almacen.registrar(fila(flujo, null, junta, { corrida: base.marcas.corrida || null, estado: n ? 'ok' : 'fin', ms: ahora() - t0,
-      detalle: { resumen: j.resumen, salida: 'sigue', sombra: flujo.modo !== 'real' || !!base.marcas.prueba || !!base.marcas.sombra, prueba: !!base.marcas.prueba, datos: foto(j.d) } }));
     if (!n) await terminoRama(flujo, def, datos);
     return true;
   }
@@ -172,21 +187,25 @@ export function crearMotor({ resolver = resolverDNS, almacen, catalogo, plantill
   }
   async function llegaAJuntar(flujo, def, t, nodo, datos, d, t0) {
     const top = datos.lotes.at(-1), base = await almacen.leer(flujo.id, `j:${top.id}:base`);
-    await almacen.cerrar(t.id, 'listo');
-    const reg = (resumen) => almacen.registrar(fila(flujo, t, nodo, { estado: 'ok', ms: ahora() - t0, detalle: { resumen, salida: 'espera', sombra: flujo.modo !== 'real' || !!datos.prueba || !!datos.sombra, prueba: !!datos.prueba, datos: foto(d) } }));
+    const reg = (resumen) => avanzar(flujo, t, { registro: fila(flujo, t, nodo, { estado: 'ok', ms: ahora() - t0, detalle: { resumen, salida: 'espera', sombra: flujo.modo !== 'real' || !!datos.prueba || !!datos.sombra, prueba: !!datos.prueba, datos: foto(d) } }) });
     if (!base || base.junta !== nodo.id) return reg('Llegó tarde: ya se había juntado sin este');
     await almacen.guardar(flujo.id, `j:${top.id}:e:${top.i}`, valorDe(base.d, d, ajustes(nodo)));
     const r = await intentarJuntar(flujo, def, top.id, base, false);
-    if (r !== true) await reg(`Llegó el ${top.i + 1} de ${top.n}${r ? '' : ': espera a los demás'}`);
+    if (r === true) return almacen.cerrar(t.id, 'listo');
+    await reg(`Llegó el ${top.i + 1} de ${top.n}${r ? '' : ': espera a los demás'}`);
   }
-  async function seguir(flujo, def, desde, salida, lista, esperar = 0) {
+  // Lo que sigue después de un paso: un trabajo por cada flecha y por cada elemento.
+  function sigue(def, desde, salida, lista, esperar = 0) {
     const sig = siguientes(def, desde, salida);
-    for (const datos of Array.isArray(lista) ? lista : [lista]) for (const a of sig) await almacen.encolar({ flujo: flujo.id, org: flujo.org_id, paso: a, datos, en: ahora() + (datos.prueba ? 0 : esperar) * 1000 });
-    return sig.length;
+    return [].concat(lista).flatMap((datos) => sig.map((a) => ({ paso: a, datos, en: ahora() + (datos.prueba ? 0 : esperar) * 1000 })));
   }
-  async function implDe(nodo) {
+  // El avance de un paso va en UN solo pedido a la base y es todo o nada: cierra el trabajo, lo anota y pone en la cola lo que sigue.
+  // Un corte en el medio no puede mandar dos veces lo mismo, y si otro motor ya tomó ese trabajo, este no avanza.
+  const avanzar = (flujo, t, { estado = 'listo', error = null, en, registro, sigue = [], bien = false }) =>
+    almacen.avanzar({ org: flujo.org_id, flujo: flujo.id, trabajo: t?.id ?? null, intento: t?.intentos ?? null, estado, error, en, registro, sigue, bien });
+  async function implDe(nodo, org) {
     let impl = nodo && bloques[nodo.bloque], campos;
-    if (!impl && nodo?.bloque.startsWith('mod.')) { const m = await almacen.modulo(nodo.bloque.slice(4)); if (m) { impl = moduloImpl(m); campos = m.campos || []; } }
+    if (!impl && nodo?.bloque.startsWith('mod.')) { const m = await almacen.modulo(nodo.bloque.slice(4), org); if (m) { impl = moduloImpl(m); campos = m.campos || []; } }
     return { impl, campos };
   }
 
@@ -195,9 +214,9 @@ export function crearMotor({ resolver = resolverDNS, almacen, catalogo, plantill
     if (t.paso === '__clave') return probarClave(t);
     if (t.paso === '__cuenta') return entrarCuenta(t);
     // Lo que puede tardar minutos corre de fondo: la cola de los mensajes no lo espera.
-    if (t.paso === '__copiloto') return void alFondo('copiloto ' + t.id, () => pedirCopiloto(t));
-    if (t.paso === '__mcp') return void alFondo('mcp ' + t.id, () => mirarMCP(t));
-    const t0 = ahora(), flujo = await almacen.flujo(t.flujo_id);
+    if (t.paso === '__copiloto') return void alFondo('copiloto ' + t.id, () => largo(t, pedirCopiloto));
+    if (t.paso === '__mcp') return void alFondo('mcp ' + t.id, () => largo(t, mirarMCP));
+    const t0 = ahora(), flujo = await almacen.flujo(t.flujo_id, !!t.datos?.borrador);
     if (!flujo) return almacen.cerrar(t.id, 'listo', 'el flujo ya no existe');
     if (!flujo.prendido && !t.datos?.prueba && t.paso !== '__probar' && t.paso !== '__desde') return almacen.cerrar(t.id, 'listo', 'flujo apagado');
     const datos = t.datos || {}, def = defDe(flujo, datos.prueba && datos.borrador), d = datos.d || {};
@@ -212,55 +231,49 @@ export function crearMotor({ resolver = resolverDNS, almacen, catalogo, plantill
       }
       nodo = def.nodos.find((n) => n.id === t.paso);
       if (nodo?.bloque === JUNTAR && datos.lotes?.length) return await llegaAJuntar(flujo, def, t, nodo, datos, d, t0);
-      const { impl, campos } = await implDe(nodo);
+      const { impl, campos } = await implDe(nodo, flujo.org_id);
       if (!impl?.correr) throw falla(nodo ? `bloque desconocido: ${nodo.bloque}` : `el paso «${t.paso}» ya no está en el dibujo`);
       ctx = await contexto(flujo, datos.prueba, datos.sombra);
-      ctx.aprobado = datos.aprobado || null;
+      ctx.aprobado = datos.aprobado || null; conVariables(d, ctx.variables);
       const r = await correrPaso(impl, ctx, d, nodo, ajustes(nodo, campos), !!datos.prueba), salida = r.salida || 'sigue';
       if (r.llamar) r.resumen = await llamar(flujo, ctx, r.llamar, datos);
       if (r.espera) {
         const { aprobado, ...resto } = datos;
         await almacen.pedirAprobacion({ org_id: flujo.org_id, flujo_id: flujo.id, nodo: nodo.id, corrida: datos.corrida || null, resumen: String(r.espera.resumen).slice(0, 300),
           detalle: { bloque: nodo.bloque, ...r.espera.detalle }, datos: { ...resto, d } });
-        await almacen.cerrar(t.id, 'listo');
-        return almacen.registrar(fila(flujo, t, nodo, { estado: 'espera', ms: ahora() - t0, gasto_usd: ctx.gasto,
-          detalle: { resumen: 'Espera aprobación: ' + r.espera.resumen, salida: 'espera', efectos: ctx.efectos, sombra: ctx.sombra, datos: foto(d) } }));
+        return avanzar(flujo, t, { registro: fila(flujo, t, nodo, { estado: 'espera', ms: ahora() - t0, gasto_usd: ctx.gasto,
+          detalle: { resumen: 'Espera aprobación: ' + r.espera.resumen, salida: 'espera', efectos: ctx.efectos, sombra: ctx.sombra, datos: foto(d) } }) });
       }
       if (datos.prueba && r.esperar) r.resumen += ' · en la prueba no espera';
       const { aprobado, ...resto } = datos;
-      const n = salida === 'fin' ? 0 : await seguir(flujo, def, nodo.id, salida, await repartir(flujo, def, nodo, resto, d, r), r.esperar);
-      await almacen.cerrar(t.id, 'listo');
+      const L = salida === 'fin' ? [] : sigue(def, nodo.id, salida, await repartir(flujo, def, nodo, resto, d, r), r.esperar), n = L.length;
+      await avanzar(flujo, t, { sigue: L, bien: !n && !datos.prueba, registro: r.privado ? null : fila(flujo, t, nodo, { estado: n ? 'ok' : 'fin', ms: ahora() - t0, gasto_usd: ctx.gasto,
+        detalle: { resumen: r.resumen || '', salida, efectos: ctx.efectos, sombra: ctx.sombra, prueba: ctx.prueba, ...(r.usadas ? { usadas: r.usadas } : {}), ...(r.ia ? { ia: r.ia } : {}), ...(aprobado ? { aprobado: true } : {}), datos: foto(d) } }) });
       if (!n && resto.lotes?.length) await terminoRama(flujo, def, resto);
-      if (r.privado) return;
-      await almacen.registrar(fila(flujo, t, nodo, { estado: n ? 'ok' : 'fin', ms: ahora() - t0, gasto_usd: ctx.gasto,
-        detalle: { resumen: r.resumen || '', salida, efectos: ctx.efectos, sombra: ctx.sombra, prueba: ctx.prueba, ...(r.usadas ? { usadas: r.usadas } : {}), ...(r.ia ? { ia: r.ia } : {}), ...(aprobado ? { aprobado: true } : {}), datos: foto(d) } }));
-      if (!n && !datos.prueba) await almacen.guardar(flujo.id, 'fallas', 0);
     } catch (e) {
       const pol = politica(nodo), espera = pol.esperas[t.intentos - 1], msg = String(e?.message || e).slice(0, 500), final = espera === undefined || !!e?.sinReintento;
       // Falló del todo, pero el paso dice que siga: se anota la falla y el flujo continúa (por el camino normal o por «Si falla»).
       if (final && nodo && pol.si !== 'reintentar') {
         const err = { paso: nodo.nombre || nodo.id, mensaje: msg }, { aprobado, ...resto } = datos;
-        const n = await seguir(flujo, def, nodo.id, pol.si === 'error' ? 'error' : 'sigue', { ...resto, d: { ...d, error: err } });
-        await almacen.cerrar(t.id, 'listo', msg);
+        const L = sigue(def, nodo.id, pol.si === 'error' ? 'error' : 'sigue', { ...resto, d: { ...d, error: err } }), n = L.length;
+        await avanzar(flujo, t, { error: msg, sigue: L, registro: fila(flujo, t, nodo, { estado: n ? 'ok' : 'fin', ms: ahora() - t0, gasto_usd: ctx?.gasto || 0,
+          detalle: { resumen: `Falló («${msg.slice(0, 120)}») y sigue ${pol.si === 'error' ? 'por «Si falla»' : 'igual'}`, salida: pol.si === 'error' ? 'error' : 'sigue', fallo: true, intento: t.intentos, sombra: ctx?.sombra, prueba: !!datos.prueba, efectos: ctx?.efectos, datos: foto(d) } }) });
         if (!n && resto.lotes?.length) await terminoRama(flujo, def, resto);
-        return almacen.registrar(fila(flujo, t, nodo, { estado: n ? 'ok' : 'fin', ms: ahora() - t0, gasto_usd: ctx?.gasto || 0,
-          detalle: { resumen: `Falló («${msg.slice(0, 120)}») y sigue ${pol.si === 'error' ? 'por «Si falla»' : 'igual'}`, salida: pol.si === 'error' ? 'error' : 'sigue', fallo: true, intento: t.intentos, sombra: ctx?.sombra, prueba: !!datos.prueba, efectos: ctx?.efectos, datos: foto(d) } }));
+        return;
       }
-      if (final) await almacen.cerrar(t.id, 'error', msg); else await almacen.reintentar(t.id, ahora() + espera, msg);
-      await almacen.registrar(fila(flujo, t, nodo, { estado: 'error', ms: ahora() - t0, gasto_usd: ctx?.gasto || 0,
-        detalle: { error: msg, pista: pista(msg), intento: t.intentos, de: pol.esperas.length + 1, final, sombra: ctx?.sombra, prueba: !!datos.prueba, datos: foto(d) } }));
+      await avanzar(flujo, t, { ...(final ? { estado: 'error' } : { estado: 'pendiente', en: ahora() + espera }), error: msg, registro: fila(flujo, t, nodo, { estado: 'error', ms: ahora() - t0, gasto_usd: ctx?.gasto || 0,
+        detalle: { error: msg, pista: pista(msg), intento: t.intentos, de: pol.esperas.length + 1, final, sombra: ctx?.sombra, prueba: !!datos.prueba, datos: foto(d) } }) });
       log(`[${flujo.nombre || flujo.id}/${t.paso}] error (intento ${t.intentos}): ${msg}`);
       if (final && !datos.prueba) await fallo(flujo, def, nodo, msg, datos.corrida);
       if (final && datos.lotes?.length) await terminoRama(flujo, def, datos).catch((e2) => log('juntar: ' + e2.message));
     }
   }
 
-  // Arranca una corrida nueva de un flujo desde su disparador (lo usan el reloj, el correo, los avisos, otro flujo y el flujo de errores).
+  // Arranca una corrida nueva de un flujo desde su disparador. Devuelve null si la empresa llegó a su tope de mensajes del mes (lo usan el reloj, el correo, los avisos, otro flujo y el flujo de errores).
   async function arrancar(flujo, def, trig, d, resumen, extra = {}) {
-    const corrida = randomUUID();
-    await almacen.registrar(fila(flujo, null, trig, { corrida, estado: 'ok', detalle: { resumen, sombra: flujo.modo !== 'real' || !!extra.sombra, ...(extra.prueba ? { prueba: true } : {}) } }));
-    await seguir(flujo, def, trig.id, 'sigue', { corrida, d, ...extra });
-    return corrida;
+    const corrida = extra.corrida || randomUUID();
+    return (await almacen.avanzar({ org: flujo.org_id, flujo: flujo.id, cuenta: !extra.prueba, sigue: sigue(def, trig.id, 'sigue', { corrida, d, ...extra }),
+      registro: fila(flujo, null, trig, { corrida, estado: 'ok', detalle: { resumen, sombra: flujo.modo !== 'real' || !!extra.sombra, ...(extra.prueba ? { prueba: true } : {}) } }) })) ? corrida : null;
   }
 
   // «Correr otro flujo»: arranca otro flujo de la misma empresa con los datos que se le pasen. Si el que llama está en prueba o en sombra,
@@ -292,10 +305,12 @@ export function crearMotor({ resolver = resolverDNS, almacen, catalogo, plantill
     if (n % 3 || def.nodos.some((x) => bloques[x.bloque]?.disparo && x.ajustes?.avisar === false)) return;   // el disparador dice «sin WhatsApp»
     await avisar(flujo.org_id, `⚠️ Girvo: «${flujo.nombre || 'un flujo'}» falló ${n} veces seguidas${nodo ? ` en «${nodo.nombre}»` : ''}.\n${msg.slice(0, 200)}${pista(msg) ? '\n👉 ' + pista(msg) : ''}\nhttps://unitytech.uy/girvo/app/#flujo=${flujo.id}`);
   }
-  // Aviso por WhatsApp al número de Unity Tech (a su chat propio). Si no se puede, queda en el registro del servidor.
+  // Aviso por WhatsApp al número que corresponde (a su chat propio). Si no se puede, queda en el registro del servidor.
   async function avisar(org, texto) {
-    if (!aviso?.instancia) return;
-    try { const ctx = await contexto({ id: null, org_id: org, modo: 'real', ajustes: {} }); await ctx.p.wa.avisarDueno(aviso.instancia, texto); }
+    try {
+      const inst = numeroDe(await almacen.deEmpresa(org)); if (!inst) return;
+      const ctx = await contexto({ id: null, org_id: org, modo: 'real', ajustes: {} }); await ctx.p.wa.avisarDueno(inst, texto);
+    }
     catch (e) { log('aviso por WhatsApp: ' + e.message); }
   }
 
@@ -311,18 +326,17 @@ export function crearMotor({ resolver = resolverDNS, almacen, catalogo, plantill
       : impl?.evento ? impl.disparo(json || { id: 0, tipo: 'ondi.equipo.caido', app: 'ondi', lugar: 'prueba', creado: new Date(ahora()).toISOString(), datos: { equipo: 'Cámara de prueba', ip: '192.168.1.20' }, resultado: { accion: 'ticket', numero: 'T-0001' } }, {}) || { texto }
       : impl?.flujo ? json || { texto }
       : impl?.meta && !json ? { canal: 'instagram', cuenta: '17840000000000000', de: '17841400000000001', nombre: '', tipo: 'cliente', texto, msgId: 'prueba-' + t.id, llego: ahora(), esAudio: false }
+      : impl?.formulario ? impl.disparo(json || Object.fromEntries(camposDe(aj).map((c) => [c.k, { correo: 'prueba@ejemplo.com', telefono: '099 000 000', numero: '10', fecha: f.marca.slice(0, 10), opciones: c.o[0] || '', si_no: '1' }[c.t] ?? (/nombre/i.test(c.l) ? 'Prueba' : texto)])), aj, ahora())
       : trig && trig.bloque !== 'whatsapp.entra' ? impl.disparo(json || { texto }, aj, ahora(), {}) || { texto }
       : { instancia: aj.instancia || 'tickets', jid: de + '@s.whatsapp.net', de, nombre: 'Prueba', tipo: 'cliente', texto, msgId: 'prueba-' + t.id, llego: ahora(), esAudio: false };
     const datos = { corrida: t.datos?.corrida || randomUUID(), d, prueba: true, ...(t.datos?.borrador ? { borrador: true } : {}) };
-    if (trig) await seguir(flujo, def, trig.id, 'sigue', datos);
-    await almacen.cerrar(t.id, 'listo');
-    await almacen.registrar(fila(flujo, { ...t, datos }, trig, { estado: 'ok', detalle: { resumen: `Prueba${datos.borrador ? ' del borrador' : ''}: «${texto.slice(0, 80)}»`, sombra: true, prueba: true } }));
+    await avanzar(flujo, t, { sigue: trig ? sigue(def, trig.id, 'sigue', datos) : [], registro: fila(flujo, { ...t, datos }, trig, { estado: 'ok', detalle: { resumen: `Prueba${datos.borrador ? ' del borrador' : ''}: «${texto.slice(0, 80)}»`, sombra: true, prueba: true } }) });
   }
 
   // Trabajos que pide la página y contestan en el registro (los lee con auto_agente_corrida).
   const contestar = async (t, detalle, gasto = 0, ms = 0, estado = 'fin') => {
-    await almacen.cerrar(t.id, estado === 'error' ? 'error' : 'listo', estado === 'error' ? detalle.error : null);
-    await almacen.registrar({ flujo_id: null, org_id: t.org_id, trabajo_id: t.id, corrida: t.datos?.corrida || null, nodo: null, paso: t.paso.slice(2), estado, ms, gasto_usd: gasto, detalle });
+    await avanzar({ id: null, org_id: t.org_id }, t, { estado: estado === 'error' ? 'error' : 'listo', error: estado === 'error' ? detalle.error : null,
+      registro: { flujo_id: null, org_id: t.org_id, trabajo_id: t.id, corrida: t.datos?.corrida || null, nodo: null, paso: t.paso.slice(2), estado, ms, gasto_usd: gasto, detalle } });
   };
   // Volvió de entrar con Google o Microsoft: el código (cifrado en el navegador) se cambia por el permiso, que se guarda cifrado.
   async function entrarCuenta(t) {
@@ -347,14 +361,14 @@ export function crearMotor({ resolver = resolverDNS, almacen, catalogo, plantill
   async function mirarMCP(t) {
     try {
       const ctx = await contexto({ id: null, org_id: t.org_id, modo: 'sombra', ajustes: {} }, true), d = t.datos || {};
-      const L = await ctx.p.mcp(String(d.url || ''), d.conexion ? ctx.clave(d.conexion) : '', VERSION).herramientas();
+      const L = await ctx.p.mcp(String(d.url || ''), d.conexion ? ctx.claveElegida(d.conexion, String(d.url || '')) : '', VERSION).herramientas();
       await contestar(t, { herramientas: L.map((h) => ({ nombre: h.nombre, titulo: h.titulo, descripcion: h.descripcion.slice(0, 300), datos: Object.entries(h.esquema.properties || {}).slice(0, 30).map(([k, s]) => ({ k, d: String(s?.description || '').slice(0, 160), falta: (h.esquema.required || []).includes(k) })) })) });
     } catch (e) { const m = String(e?.message || e).slice(0, 300); await contestar(t, { error: m, pista: pista(m) }, 0, 0, 'error'); }
   }
 
   // Probar una conexión desde la página (o en la revisión de cada día): el resultado queda guardado al lado de la clave.
   async function probarClave(t) {
-    const nombre = String(t.datos?.nombre || '');
+    const nombre = String(t.datos?.nombre || ''); almacen.olvidar(t.org_id);         // se acaba de cambiar: que no use la de antes
     try {
       const ctx = await contexto({ id: null, org_id: t.org_id, modo: 'real', ajustes: {} }), r = await probarConexion(ctx, nombre);
       await almacen.claveProbada(t.org_id, nombre, r.ok, r.detalle);
@@ -398,10 +412,10 @@ export function crearMotor({ resolver = resolverDNS, almacen, catalogo, plantill
         if (!x.listo) { x.e.set(top.i, valorDe(x.base.d, d, ajustes(nodo))); hechos.push({ nodo: nodo.id, salida: 'espera' }); await juntarAca(top.id, false); }
         continue;
       }
-      ctx = await contexto(flujo, prueba);
+      ctx = await contexto(flujo, prueba); conVariables(d, ctx.variables);
       if (!respuesta) ctx.responder = (x) => { respuesta ??= x; };
       try {
-        const { impl, campos } = await implDe(nodo);
+        const { impl, campos } = await implDe(nodo, flujo.org_id);
         if (!impl?.correr) throw falla(nodo ? `bloque desconocido: ${nodo.bloque}` : `el paso «${paso}» ya no está en el dibujo`);
         const r = await correrPaso(impl, ctx, d, nodo, ajustes(nodo, campos), !!prueba), salida = r.salida || 'sigue';
         if (r.espera) throw falla('acá no se puede esperar una aprobación: la app está esperando la respuesta');
@@ -433,7 +447,7 @@ export function crearMotor({ resolver = resolverDNS, almacen, catalogo, plantill
     try {
       if (!ag) throw new Error('el agente ya no existe');
       ctx = await contexto({ id: null, org_id: ag.org_id, modo: 'sombra', ajustes: {}, nombre: 'Prueba' }, true);
-      const r = await correrAgente({ ctx, almacen, catalogo, agente: ag, entrada: { mensaje: datos.mensaje, contacto: datos.contacto, canal: 'prueba', origen: 'Prueba de ' + ag.nombre }, aviso: aviso?.instancia });
+      const r = await correrAgente({ ctx, almacen, catalogo, agente: ag, entrada: { mensaje: datos.mensaje, contacto: datos.contacto, canal: 'prueba', origen: 'Prueba de ' + ag.nombre }, aviso: numeroDe(await almacen.deEmpresa(ag.org_id)) });
       await almacen.cerrar(t.id, 'listo');
       await almacen.registrar({ ...base, estado: 'fin', ms: ahora() - t0, gasto_usd: ctx.gasto,
         detalle: { prueba: true, mensaje: String(datos.mensaje || '').slice(0, 1000), respuesta: r.respuesta, resumen: r.resumen, usadas: r.usadas, efectos: ctx.efectos, modelo: r.modelo, pasado: r.pasado, ia: { agente: ag.id, modelo: r.modelo, fichas: r.fichas } } });
@@ -444,42 +458,75 @@ export function crearMotor({ resolver = resolverDNS, almacen, catalogo, plantill
     }
   }
 
+  // La cola: los trabajos corren cada uno por su lado. Apenas uno termina se toma otro, así un paso lento (una IA que piensa un minuto)
+  // no frena a los demás ni a las otras empresas. «vuelta» toma una tanda y la espera: la usan las pruebas.
+  const enMano = new Map(), largos = new Set();                      // largos: los que siguen de fondo (el copiloto) y no ocupan lugar
+  const largo = async (t, f) => { largos.add(t.id); try { await f(t); } finally { largos.delete(t.id); } };
+  const sigo = () => { const ids = [...enMano.keys(), ...largos]; return ids.length ? almacen.sigo(ids) : null; };
+  async function llenar(max = 24, alTerminar = () => {}) {
+    if (enMano.size >= max) return 0;
+    const ts = await almacen.tomar(max - enMano.size, porEmpresa);
+    for (const t of ts) enMano.set(t.id, correr(t).catch((e) => log(`trabajo ${t.id}: ${e.message}`)).finally(() => { enMano.delete(t.id); alTerminar(); }));
+    return ts.length;
+  }
   const vuelta = async (n = 10) => { const ts = await almacen.tomar(n, porEmpresa); await Promise.all(ts.map(correr)); return ts.length; };
 
+  // La puerta: a quién le llega un pedido de afuera, antes de leer lo que trae. Frena a quien prueba direcciones que no existen y al que
+  // llama demasiado seguido. Devuelve { status } si no pasa, o { flujo, def, trig, impl, maximo } con cuántos bytes se le aceptan.
+  const ritmos = new Map(), atendiendo = new Map();
+  const pasado = (k, tope) => { const m = Math.floor(ahora() / 60e3), r = ritmos.get(k); if (ritmos.size > 5000) for (const [x, v] of ritmos) if (v.m !== m) ritmos.delete(x); if (r?.m !== m) { ritmos.set(k, { m, n: 1 }); return false; } return ++r.n > tope; };
+  async function puerta(token, visita = '') {
+    const mal = 'mal:' + visita, r = ritmos.get(mal);
+    if (visita && r?.m === Math.floor(ahora() / 60e3) && r.n > RITMO.erradas) return { status: 429 };
+    const flujo = await almacen.flujoPorToken(token), def = flujo && defDe(flujo), trig = def?.nodos.find((n) => bloques[n.bloque]?.disparo), impl = trig && bloques[trig.bloque];
+    if (!trig || impl.evento) { if (visita) pasado(mal, RITMO.erradas); return { status: 404 }; }   // «Pasa algo en una app» llega solo del buzón, nunca de afuera
+    if (pasado('h:' + token, RITMO.porMinuto)) return { status: 429 };
+    return { flujo, def, trig, impl, maximo: trig.bloque === 'whatsapp.entra' ? 25e6 : 2e6 };        // solo un WhatsApp trae audios
+  }
+  // Un pedido que espera respuesta ocupa al motor hasta que termina: por empresa, unos pocos a la vez.
+  async function atender(flujo, tarea) {
+    const n = atendiendo.get(flujo.org_id) || 0; if (n >= EN_LINEA.porEmpresa) return null;
+    atendiendo.set(flujo.org_id, n + 1);
+    try { return await tarea(); } finally { const q = atendiendo.get(flujo.org_id) - 1; q ? atendiendo.set(flujo.org_id, q) : atendiendo.delete(flujo.org_id); }
+  }
   // Entrada de un webhook. Si el disparador espera respuesta, el flujo corre en línea y se devuelve lo que diga «Responder al pedido».
-  async function webhook(token, cuerpo, cabeceras = {}) {
-    const flujo = await almacen.flujoPorToken(token);
-    if (!flujo) return { status: 404 };
-    const def = defDe(flujo), trig = def.nodos.find((n) => bloques[n.bloque]?.disparo);
-    if (!trig) return { status: 404 };
-    const impl = bloques[trig.bloque];
-    if (impl.evento) return { status: 404 };                                    // «Pasa algo en una app» llega solo del buzón, nunca de afuera
+  async function webhook(token, cuerpo, cabeceras = {}, paso = null) {
+    const p = paso || (await puerta(token)); if (p.status) return p;
+    const { flujo, def, trig, impl } = p;
     // Los avisos de Meta (Instagram) vienen firmados con el secreto de la app: sin firma válida no se toma nada.
     if (impl.meta && !firmaValida(cabeceras.crudo, cabeceras.firma, (await almacen.claves(flujo.org_id))[ajustes(trig).secreto || 'instagram_secreto'])) return { status: 401 };
+    const abrir = (d, corrida, resumen) => almacen.avanzar({ org: flujo.org_id, flujo: flujo.id, cuenta: true, registro: fila(flujo, null, trig, { corrida, estado: 'ok', detalle: { resumen, sombra: flujo.modo !== 'real' } }) });
+    const enVivo = async (d, resumen) => { const corrida = randomUUID(); if (!(await abrir(d, corrida, resumen))) return null;
+      return atender(flujo, () => enLinea(flujo, def, siguientes(def, trig.id, 'sigue').map((paso) => ({ paso, d: structuredClone(d) })), { corrida })); };
     // Una IA que llama por MCP: la norma la atiende mcp.mjs; acá solo se corre el flujo y se le devuelve lo que diga «Responder al pedido».
     if (impl.mcp) {
       const aj = ajustes(trig);
       return atenderMCP(cuerpo, cabeceras.todas || {}, { nombre: aj.nombre || flujo.nombre, titulo: flujo.nombre, descripcion: aj.descripcion || flujo.descripcion, parametros: aj.parametros }, async (args) => {
-        const d = impl.disparo(args, aj, ahora()), corrida = randomUUID();
-        await almacen.registrar(fila(flujo, null, trig, { corrida, estado: 'ok', detalle: { resumen: impl.resumen(d), sombra: flujo.modo !== 'real' } }));
-        const r = await enLinea(flujo, def, siguientes(def, trig.id, 'sigue').map((paso) => ({ paso, d: structuredClone(d) })), { corrida }), mal = r.hechos.find((h) => h.error), c = r.respuesta?.cuerpo;
+        const d = impl.disparo(args, aj, ahora()), r = await enVivo(d, impl.resumen(d)); if (!r) return { texto: 'Hay demasiados pedidos a la vez. Probá en un momento.', error: true };
+        const mal = r.hechos.find((h) => h.error), c = r.respuesta?.cuerpo;
         if (r.respuesta) return { texto: typeof c === 'string' ? c : JSON.stringify(c), error: r.respuesta.estado >= 400 };
         return mal ? { texto: 'El flujo falló y no pudo terminar.', error: true } : { texto: 'Listo.' };      // el motivo de la falla queda en Girvo, no se le cuenta a quien llama
       }, VERSION);
     }
+    // Un formulario: se revisa lo que completaron y se contesta con una página (o en JSON, si lo mandó otro programa).
+    const pag = impl.formulario && { aj: ajustes(trig), ...leerFormulario(cuerpo, ajustes(trig)) };
+    const contesta = (status, cuerpoJSON, html) => (cabeceras.form ? { status, html, cabeceras: cabecerasPagina } : { status, cuerpo: cuerpoJSON });
+    if (pag && !pag.trampa && Object.keys(pag.errores).length) return contesta(422, { ok: false, errores: pag.errores }, paginaFormulario(pag.aj, flujo.nombre, { valores: pag.form, errores: pag.errores }));
+    if (pag?.trampa) return contesta(200, { ok: true }, paginaGracias(pag.aj, flujo.nombre));              // un robot: se le dice que sí y no pasa nada
     const d = impl.disparo(cuerpo, ajustes(trig), ahora(), cabeceras);
     if (!d) return { status: 200, tomado: false };
     for (const n of def.nodos.filter((n) => n.bloque === 'contactos.filtrar'))   // de un contacto protegido no se anota nada
       if (await protegido(d, ajustes(n), (k) => almacen.leer(flujo.id, k))) return { status: 200, tomado: false };
-    const corrida = randomUUID();
-    await almacen.registrar(fila(flujo, null, trig, { corrida, estado: 'ok', detalle: { resumen: impl.resumen?.(d) || 'Arrancó', sombra: flujo.modo !== 'real' } }));
+    const resumen = impl.resumen?.(d) || 'Arrancó';
     if (impl.responde) {
-      const r = await enLinea(flujo, def, siguientes(def, trig.id, 'sigue').map((paso) => ({ paso, d: structuredClone(d) })), { corrida });
+      const r = await enVivo(d, resumen); if (!r) return { status: 429 };
       return { status: r.respuesta?.estado || (r.hechos.some((h) => h.error) ? 500 : 200), cuerpo: r.respuesta ? r.respuesta.cuerpo : { ok: !r.hechos.some((h) => h.error) }, tomado: true };
     }
-    await seguir(flujo, def, trig.id, 'sigue', { corrida, d });
-    return { status: 200, tomado: true };
+    if (!(await arrancar(flujo, def, trig, d, resumen))) return { status: 429 };
+    return pag ? { ...contesta(200, { ok: true }, paginaGracias(pag.aj, flujo.nombre)), tomado: true } : { status: 200, tomado: true };
   }
+  // Lo que se ve al abrir la dirección de un flujo en el navegador: solo los que empiezan con un formulario tienen página.
+  const pagina = ({ flujo, trig, impl }) => (impl.formulario ? { html: paginaFormulario(ajustes(trig), flujo.nombre), cabeceras: cabecerasPagina } : null);
 
   // Meta (Instagram) verifica la dirección antes de mandar nada: GET con hub.mode=subscribe, hub.verify_token y hub.challenge.
   // La palabra de verificación es el token del flujo (ya va en la dirección, así que no hay otro secreto que cuidar).
@@ -552,9 +599,8 @@ export function crearMotor({ resolver = resolverDNS, almacen, catalogo, plantill
     const antes = (await almacen.leer(flujo.id, 'correo:error')) || '';
     let r;
     try {
-      const ctx = await contexto(flujo), host = String(aj.servidor || '').trim().toLowerCase();
-      if (!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(host) || (await resolver(host)).some(interna)) throw falla('el servidor de correo no es una dirección pública válida');
-      r = await leerCorreoDe({ servidor: host, puerto: aj.puerto, usuario: String(aj.usuario || '').trim(), clave: ctx.clave(aj.conexion || 'correo'), carpeta: aj.carpeta, desde: await almacen.leer(flujo.id, 'correo:uid'), max: aj.maximo });
+      const ctx = await contexto(flujo), { host, ip } = await servidorPublico(aj.servidor, resolver);
+      r = await leerCorreoDe({ servidor: host, ip, puerto: aj.puerto, usuario: String(aj.usuario || '').trim(), clave: ctx.claveElegida(aj.conexion || 'correo'), carpeta: aj.carpeta, desde: await almacen.leer(flujo.id, 'correo:uid'), max: aj.maximo });
     } catch (e) {
       const msg = String(e?.message || e).slice(0, 300);
       if (msg !== antes) {
@@ -593,7 +639,7 @@ export function crearMotor({ resolver = resolverDNS, almacen, catalogo, plantill
     return rotas.length;
   }
 
-  return { vuelta, webhook, verificar, correr, reloj, enLinea, correo, revisarConexiones, evento, avisar, fondo: () => Promise.all([...deFondo]) };
+  return { vuelta, llenar, enMano, sigo, puerta, pagina, webhook, verificar, correr, reloj, enLinea, correo, revisarConexiones, evento, avisar, fondo: () => Promise.all([...deFondo]) };
 }
 
 // Arranque en el servidor: node motor.mjs   ·   guardar una clave: echo -n 'valor' | node motor.mjs clave <org> <nombre>
@@ -610,35 +656,48 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   }
   const motor = crearMotor({ almacen, ...cargarDefiniciones(), aviso: { instancia: AVISO_INSTANCIA } });
   const { crearCartero } = await import('./sincro.mjs'), cartero = crearCartero({ almacen, motor, avisar: motor.avisar });   // Sincronía: el buzón de las apps
-  let corriendo = true, ultimaLimpieza = 0, ultimoLatido = 0, ultimoBuzon = 0, despertar = null;
-  const dormir = (ms) => new Promise((r) => { const t = setTimeout(r, ms); despertar = () => { clearTimeout(t); r(); }; });   // un webhook corta la siesta: el mensaje se toma enseguida
-  createServer(async (req, res) => {
-    const u = new URL(req.url, 'http://motor'), m = u.pathname.match(/^\/h\/([a-f0-9]{32})$/);
-    if (req.method === 'GET' && req.url === '/salud') return res.end('ok');
-    if (req.method === 'GET' && m && u.searchParams.has('hub.challenge')) {                     // Meta verifica la dirección (Instagram)
-      try { const r = await motor.verificar(m[1], Object.fromEntries(u.searchParams)); res.statusCode = r.status; return res.end(r.texto || ''); } catch { res.statusCode = 500; return res.end(); }
-    }
-    if (m && (req.method === 'GET' || req.method === 'DELETE')) { res.statusCode = 405; res.setHeader('allow', 'POST'); return res.end(); }
-    if (req.method !== 'POST' || !m) { res.statusCode = 404; return res.end(); }
-    const partes = []; let tam = 0;
-    for await (const c of req) { if ((tam += c.length) > 25e6) { res.statusCode = 413; return res.end(); } partes.push(c); }
+  let corriendo = true, ultimaLimpieza = 0, ultimoLatido = 0, ultimoBuzon = 0, despertar = null, pendiente = false, enElAire = 0;
+  const dormir = (ms) => new Promise((r) => { if (pendiente) { pendiente = false; return r(); } const t = setTimeout(r, ms); despertar = () => { clearTimeout(t); r(); }; });
+  const despierta = () => { pendiente = true; despertar?.(); };          // un webhook o un paso que terminó cortan la siesta: lo que sigue se toma enseguida
+  const servidor = createServer(async (req, res) => {
+    const fin = (estado, cuerpo = '', tipo = '') => { res.statusCode = estado; if (tipo) res.setHeader('content-type', tipo); res.end(cuerpo); };
+    let u; try { u = new URL(req.url, 'http://motor'); } catch { return fin(400); }
+    const m = u.pathname.match(/^\/h\/([a-f0-9]{32})$/), ver = req.method === 'GET';
+    if (ver && u.pathname === '/salud') return fin(200, 'ok');
+    if (!m) return fin(404);
+    let mio = 0;
     try {
-      const crudo = Buffer.concat(partes).toString('utf8');
-      const r = await motor.webhook(m[1], JSON.parse(crudo || '{}'), { authorization: req.headers.authorization || '', firma: req.headers['x-hub-signature-256'] || '', crudo, todas: req.headers });
-      res.statusCode = r.status; despertar?.();
-      if (r.cuerpo !== undefined) { res.setHeader('content-type', 'application/json; charset=utf-8'); return res.end(JSON.stringify(r.cuerpo)); }
-      res.end(r.status === 200 ? 'ok' : '');
-    } catch (e) { console.error('webhook:', e.message); res.statusCode = 500; res.end(); }
-  }).listen(PUERTO, ESCUCHA, () => console.log(`Girvo ${VERSION} escuchando en ${ESCUCHA}:${PUERTO}`));
-  process.on('SIGTERM', () => (corriendo = false));
+      if (ver && u.searchParams.has('hub.challenge')) { const r = await motor.verificar(m[1], Object.fromEntries(u.searchParams)); return fin(r.status, r.texto); }   // Meta verifica la dirección (Instagram)
+      if (!ver && req.method !== 'POST') { res.setHeader('allow', 'GET, POST'); return fin(405); }
+      // Primero la puerta y recién después lo que trae: a una dirección que no existe no se le lee nada.
+      const paso = await motor.puerta(m[1], String(req.headers['x-real-ip'] || ''));
+      if (paso.status) return fin(paso.status);
+      if (ver) { const r = motor.pagina(paso); if (!r) { res.setHeader('allow', 'POST'); return fin(405); } for (const [k, v] of Object.entries(r.cabeceras)) res.setHeader(k, v); return fin(200, r.html, 'text/html; charset=utf-8'); }
+      const partes = [];
+      for await (const c of req) { mio += c.length; enElAire += c.length; if (mio > paso.maximo) return fin(413); if (enElAire > 60e6) return fin(503); partes.push(c); }
+      const crudo = Buffer.concat(partes).toString('utf8'), form = /^application\/x-www-form-urlencoded/i.test(req.headers['content-type'] || '');
+      let cuerpo; try { cuerpo = form ? Object.fromEntries(new URLSearchParams(crudo)) : JSON.parse(crudo || '{}'); } catch { return fin(400); }
+      const r = await motor.webhook(m[1], cuerpo, { authorization: req.headers.authorization || '', firma: req.headers['x-hub-signature-256'] || '', crudo, form, todas: req.headers }, paso);
+      despierta();
+      if (r.html) { for (const [k, v] of Object.entries(r.cabeceras)) res.setHeader(k, v); return fin(r.status, r.html, 'text/html; charset=utf-8'); }
+      if (r.cuerpo !== undefined) return fin(r.status, JSON.stringify(r.cuerpo), 'application/json; charset=utf-8');
+      fin(r.status, r.status === 200 ? 'ok' : '');
+    } catch (e) { console.error('webhook:', e.message); if (!res.headersSent) fin(500); else res.destroy(); }
+    finally { enElAire -= mio; }
+  });
+  servidor.requestTimeout = 30e3; servidor.headersTimeout = 10e3;                                  // el que manda de a gotas no se queda con el lugar
+  servidor.listen(PUERTO, ESCUCHA, () => console.log(`Girvo ${VERSION} escuchando en ${ESCUCHA}:${PUERTO}`));
+  process.on('SIGTERM', () => { corriendo = false; servidor.close(); despierta(); });
   while (corriendo) {
     try {
-      let n = (await motor.vuelta()) + (await motor.reloj());
+      let n = (await motor.llenar(24, despierta)) + (await motor.reloj());
       if (Date.now() - ultimoBuzon > 15e3) { ultimoBuzon = Date.now(); n += await cartero.vuelta().catch((e) => (console.error('sincro:', e.message), 0)); }
-      if (Date.now() - ultimoLatido > 30e3) { ultimoLatido = Date.now(); await almacen.latido(VERSION); }
-      if (Date.now() - ultimaLimpieza > 36e5) { ultimaLimpieza = Date.now(); await almacen.limpiar(); }
+      if (Date.now() - ultimoLatido > 30e3) { ultimoLatido = Date.now(); await motor.sigo(); await almacen.latido(VERSION); }
+      if (Date.now() - ultimaLimpieza > 36e5) { ultimaLimpieza = Date.now(); await almacen.limpiar().catch((e) => console.error('limpieza:', e.message)); }
       if (!n) await dormir(2000);
     } catch (e) { console.error('cola:', e.message); await new Promise((r) => setTimeout(r, 5000)); }
   }
+  // Al actualizar: se termina lo que está en la mano (hasta 25 s) antes de apagar, así ningún paso queda a medias.
+  await Promise.race([Promise.all(motor.enMano.values()), new Promise((r) => setTimeout(r, 25e3))]);
   process.exit(0);
 }

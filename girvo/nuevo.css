@@ -248,3 +248,21 @@ textarea.inp.codigo{font:12.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,
 .uso.costo{opacity:.75}
 @media (max-width:860px){.cop{position:fixed;top:auto;left:0;width:auto;height:78vh;border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;transform:translateY(105%);z-index:22;box-shadow:0 -20px 60px -20px rgb(0 0 0/.6);padding-bottom:env(safe-area-inset-bottom)}}
 @media (prefers-reduced-motion:reduce){.cop{transition:none}.nodo.pop{animation:none}}
+
+/* ── La empresa y sus datos (empresa.js) ── */
+.emp-c{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.emp-c>.cuadro{display:grid;gap:14px;margin:0}.emp-c>.ancho{grid-column:1/-1}.emp-c .sec,.emp-c .note{margin:0}.emp-c .pares{max-width:720px}
+.dos-c{grid-template-columns:repeat(2,minmax(0,1fr))}
+.gente{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:0 28px}
+.gente>div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);min-width:0}
+.gente span{min-width:0}.gente small{display:block;color:var(--muted);font-size:12.5px;overflow:hidden;text-overflow:ellipsis}.gente .inp{width:auto;flex:none}
+.hizo{list-style:none;margin:0;padding:0;display:grid;font-size:14px;max-height:360px;overflow:auto}
+.hizo li{display:grid;grid-template-columns:120px 1fr;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}.hizo time{color:var(--muted);font-variant-numeric:tabular-nums}
+.par.uno{grid-template-columns:1fr auto}
+.rejilla tr.toca{cursor:pointer}.rejilla tr.toca:hover td,.rejilla tr.toca:focus-visible td{background:var(--field)}
+.pregs{display:grid;gap:10px}
+.preg{display:grid;grid-template-columns:1fr auto;gap:8px;padding:10px;border:1px solid var(--line);border-radius:14px}
+.preg .opc{grid-column:1/-1}.preg .switch{font-size:13px;gap:8px;align-self:center}
+.preg-b{display:flex;justify-content:flex-end;align-items:center}.preg-b button{width:32px;height:32px;border:0;background:none;color:var(--muted);cursor:pointer;display:grid;place-items:center}.preg-b button:disabled{opacity:.3;cursor:default}.preg-b svg{width:16px;height:16px}.preg-b button:first-child svg{rotate:90deg}
+@media (max-width:860px){.emp-c{grid-template-columns:minmax(0,1fr)}.hizo li{grid-template-columns:1fr;gap:2px}.dos-c{grid-template-columns:minmax(0,1fr)}}
+body.mira.flujo :is([data-ed=paleta],[data-ed=deshacer],[data-ed=rehacer],[data-ed=nota],[data-ed=ordenar],[data-ed=duplicar],[data-ed=quitar],[data-ed=mover],[data-ed=par-mas],[data-ed=probar-desde],[data-emp^=preg],[data-con=cop],[data-unir],.barra-h>i,.barra-h hr){display:none}

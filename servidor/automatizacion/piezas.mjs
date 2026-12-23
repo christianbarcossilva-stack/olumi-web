@@ -1,5 +1,8 @@
 // Piezas que usan los bloques y los agentes: IA (con respaldo y tope de gasto), charla con herramientas, audio a texto, WhatsApp (Evolution) y Olumi.
 // Las claves salen de la empresa dueña del flujo (ctx.clave), nunca del código.
+import { clienteMCP } from './mcp.mjs';
+import { pedirA, publica, servidorPublico } from './afuera.mjs';
+
 // Dónde están Olumi y WhatsApp: se cambian con variables del servidor (la base propia y Evolution del servidor nuevo).
 const OLUMI = process.env.OLUMI_ENTRADA_URL || 'https://unitytech.uy/base/functions/v1/entrada';
 const EVOLUTION = process.env.EVOLUTION_URL || 'http://evolution:8080';
@@ -34,14 +37,9 @@ function aAnthropic(L) {
   return out;
 }
 
-import { lookup } from 'node:dns/promises';
-import { isIP } from 'node:net';
-import { clienteMCP } from './mcp.mjs';
-// Pedidos web hechos desde un flujo o un módulo: nunca a direcciones internas (el servidor, la red de Docker, la nube).
-export const interna = (ip) => /^(0\.|10\.|127\.|169\.254\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.)/.test(ip.replace(/^::ffff:/i, '')) || /^(::1?$|f[cd]|fe80)/i.test(ip);
-export const resolverDNS = async (h) => (await lookup(h, { all: true })).map((x) => x.address);
-
-export function piezas(ctx, red = fetch, resolver = resolverDNS) {
+export function piezas(ctx, red = fetch, resolver, mandar) {
+  // Las direcciones que escribe quien arma el flujo salen por afuera.mjs (revisadas y fijas); en las pruebas, por la red de mentira.
+  const salida = async (url, maximo) => { const { u, ips } = await publica(url, resolver); return { u, pedir: red === fetch ? pedirA(ips, { maximo }) : red }; };
   const http = async (url, { metodo = 'POST', json, form, headers = {}, tiempo = 60 } = {}) => {
     const r = await red(url, { method: metodo, headers: json ? { 'content-type': 'application/json', ...headers } : headers, body: json ? JSON.stringify(json) : form, signal: AbortSignal.timeout(tiempo * 1000) });
     const txt = await r.text();
@@ -49,35 +47,30 @@ export function piezas(ctx, red = fetch, resolver = resolverDNS) {
     try { return JSON.parse(txt); } catch { return txt; }
   };
   const tiene = (n) => { try { return !!ctx.clave(n); } catch { return false; } };
-  const prohibido = (m) => Object.assign(new Error(m), { sinReintento: true });
   // Pedido web genérico: GET siempre se hace (solo lee); lo demás es un efecto (en prueba se anota y no se manda).
-  async function publica(url) {
-    let u; try { u = new URL(url); } catch { throw prohibido('la dirección no es válida: ' + String(url).slice(0, 80)); }
-    if (!/^https?:$/.test(u.protocol) || u.username || u.password || (!u.hostname.includes('.') && !isIP(u.hostname))) throw prohibido('dirección no permitida: ' + u.host);
-    const ips = isIP(u.hostname) ? [u.hostname] : await resolver(u.hostname);
-    if (!ips.length || ips.some(interna)) throw prohibido('no se permiten pedidos a direcciones internas: ' + u.host);
-    return u;
-  }
   async function web({ metodo = 'GET', url, cabeceras = {}, cuerpo }) {
-    const u = await publica(url);
+    const { u, pedir } = await salida(url, 5e5);
     const hacer = async () => {
-      const r = await red(u.href, { method: metodo, headers: cuerpo && !Object.keys(cabeceras).some((k) => k.toLowerCase() === 'content-type') ? { 'content-type': 'application/json', ...cabeceras } : cabeceras,
-        body: metodo === 'GET' ? undefined : cuerpo, redirect: 'manual', signal: AbortSignal.timeout(30000) });
-      const txt = (await r.text()).slice(0, 200000);
+      const r = await pedir(u.href, { method: metodo, headers: cuerpo && !Object.keys(cabeceras).some((k) => k.toLowerCase() === 'content-type') ? { 'content-type': 'application/json', ...cabeceras } : cabeceras,
+        body: metodo === 'GET' ? undefined : cuerpo, signal: AbortSignal.timeout(30000) });
+      const txt = (await r.text()).slice(0, 5e5);
       if (r.status >= 400) throw new Error(`${u.host} respondió ${r.status}: ${txt.slice(0, 200)}`);
       let datos; try { datos = JSON.parse(txt); } catch { datos = txt; }
       return { estado: r.status, datos };
     };
     return metodo === 'GET' ? hacer() : ctx.efecto('web', hacer, { estado: 200, datos: null }, { a: u.host, texto: `${metodo} ${u.pathname}${cuerpo ? '\n' + String(cuerpo).slice(0, 300) : ''}` });
   }
+  // Un número de WhatsApp es de una empresa: con el acceso de clientes prendido, solo se usan los que tiene anotados (ctx.numeros).
+  const numero = (inst) => { if (ctx.numeros && !ctx.numeros.includes(inst)) throw Object.assign(new Error(`el número «${String(inst || '').slice(0, 40)}» no es de esta empresa`), { sinReintento: true }); return encodeURIComponent(inst); };
   const evo = (ruta, json) => http((ctx.ajustes.evolution || EVOLUTION) + ruta, { json, headers: { apikey: ctx.clave('evolution') } });
 
   return {
     http, web,
+    correo: async (m) => { const { host, ip } = await servidorPublico(m.servidor, resolver); return mandar({ ...m, servidor: host, ip }); },
     // Un servidor MCP de afuera, con los mismos frenos que un pedido web (nunca una dirección interna).
     mcp: (url, clave, version) => clienteMCP({ url, clave, version, pedir: async (dir, { headers, body }) => {
-      const u = await publica(dir), r = await red(u.href, { method: 'POST', headers, body, redirect: 'manual', signal: AbortSignal.timeout(60000) });
-      return { status: r.status, headers: r.headers, texto: (await r.text()).slice(0, 2e6) };
+      const { u, pedir } = await salida(dir, 2e6), r = await pedir(u.href, { method: 'POST', headers, body, signal: AbortSignal.timeout(60000) });
+      return { status: r.status, headers: r.headers, texto: await r.text() };
     } }),
     // Pide JSON a la IA: primero Gemini, si falla Groq. Si la empresa pasó su tope del mes, devuelve null (la receta sigue sin IA).
     async ia({ sistema, usuario, temperatura = 0.2 }) {
@@ -122,23 +115,23 @@ export function piezas(ctx, red = fetch, resolver = resolverDNS) {
       return String(r?.text || '').trim();
     },
     wa: {
-      charla: (inst, jid) => evo(`/chat/findMessages/${inst}`, { where: { key: { remoteJid: jid } }, page: 1, offset: 60, limit: 60 }),
-      enviar: (inst, number, text) => ctx.efecto('whatsapp', () => evo(`/message/sendText/${inst}`, { number, text }), {}, { a: number, texto: text.slice(0, 400) }),
+      charla: (inst, jid) => evo(`/chat/findMessages/${numero(inst)}`, { where: { key: { remoteJid: jid } }, page: 1, offset: 60, limit: 60 }),
+      enviar: (inst, number, text) => ctx.efecto('whatsapp', () => evo(`/message/sendText/${numero(inst)}`, { number, text }), {}, { a: number, texto: text.slice(0, 400) }),
       // Los números cargados en Evolution y si están conectados (sirve para probar la conexión y avisar cuando uno se cae).
       async instancias(nombre) {
-        const r = await http((ctx.ajustes.evolution || EVOLUTION) + '/instance/fetchInstances' + (nombre ? `?instanceName=${encodeURIComponent(nombre)}` : ''), { metodo: 'GET', headers: { apikey: ctx.clave('evolution') }, tiempo: 15 });
-        return (Array.isArray(r) ? r : r ? [r] : []).map((x) => { const i = x.instance || x; return { nombre: i.name || i.instanceName || '', conectada: (i.connectionStatus || i.status || i.state) === 'open', dueno: String(i.ownerJid || i.owner || '').replace(/@.*/, '') }; });
+        const r = await http((ctx.ajustes.evolution || EVOLUTION) + '/instance/fetchInstances' + (nombre ? `?instanceName=${numero(nombre)}` : ''), { metodo: 'GET', headers: { apikey: ctx.clave('evolution') }, tiempo: 15 });
+        return (Array.isArray(r) ? r : r ? [r] : []).map((x) => { const i = x.instance || x; return { nombre: i.name || i.instanceName || '', conectada: (i.connectionStatus || i.status || i.state) === 'open', dueno: String(i.ownerJid || i.owner || '').replace(/@.*/, '') }; }).filter((x) => !ctx.numeros || ctx.numeros.includes(x.nombre));
       },
       // Aviso al chat propio de esa instancia (el número le escribe a sí mismo). Lo usa el motor cuando un flujo falla seguido.
       async avisarDueno(inst, text) {
         const dueno = (await this.instancias(inst))[0]?.dueno;
         if (!dueno) throw new Error(`la instancia «${inst}» no tiene número conectado`);
-        return evo(`/message/sendText/${inst}`, { number: dueno, text });
+        return evo(`/message/sendText/${numero(inst)}`, { number: dueno, text });
       },
     },
     // Función "entrada" de Olumi: "contexto" solo lee; "registrar" crea o suma al pedido (es un efecto).
     olumi: (cuerpo) => {
-      const hacer = () => http(ctx.ajustes.entrada || OLUMI, { json: { org: ctx.org, ...cuerpo }, headers: { 'x-entrada-key': ctx.clave('entrada') } });
+      const hacer = () => http(ctx.ajustes.entrada || OLUMI, { json: { ...cuerpo, org: ctx.org }, headers: { 'x-entrada-key': ctx.clave('entrada') } });
       return cuerpo.modo === 'contexto' ? hacer() : ctx.efecto('olumi:' + cuerpo.modo, hacer, { ok: true, nuevo: true, ticket: 'T-SOMBRA', respuesta: '' });
     },
   };
