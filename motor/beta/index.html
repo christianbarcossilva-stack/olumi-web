@@ -16,8 +16,7 @@
 <link rel="stylesheet" href="motor.css?v=65743b">
 <link rel="stylesheet" href="editor.css?v=587a56">
 <script src="../../sonido.js?v=1"></script>
-<script type="importmap">{"imports":{"three":"./lib/three-0.188.min.js?v=b4ee26","three/addons/RoomEnvironment.js":"./lib/three-0.188.min.js?v=b4ee26","three/addons/GLTFLoader.js":"./lib/three-0.188.min.js?v=b4ee26","three/addons/SkeletonUtils.js":"./lib/three-0.188.min.js?v=b4ee26","three/addons/BufferGeometryUtils.js":"./lib/three-0.188.min.js?v=b4ee26","/motor/nucleo.js?v=2":"./nucleo.js?v=47"}}</script>
-<!-- la última línea: /motor/avatar.js (las personas) es de todos los motores y nombra al núcleo de la oficial. Acá tiene que ser el de esta página: con dos cargados, sus arreglos de los sombreadores se suman y todo lo que se arma después se dibuja mal -->
+<script type="importmap">{"imports":{"three":"./lib/three-0.188.min.js?v=b4ee26","three/addons/RoomEnvironment.js":"./lib/three-0.188.min.js?v=b4ee26","three/addons/GLTFLoader.js":"./lib/three-0.188.min.js?v=b4ee26","three/addons/SkeletonUtils.js":"./lib/three-0.188.min.js?v=b4ee26","three/addons/BufferGeometryUtils.js":"./lib/three-0.188.min.js?v=b4ee26"}}</script>
 <script>// ¿esta compu puede con el 3D? 'si' · 'lenta': no hay placa de video y lo dibujaría el procesador (la página quedaba trabada más de 10 segundos). «Abrirla igual» agrega ?igual=1.
 // failIfMajorPerformanceCaveat hace que el navegador conteste al toque, sin prender el dibujo por procesador; el nombre de la placa es por si alguno no lo respeta
 window.__placa = (() => { try { if (navigator.webdriver || /[?&]igual=1/.test(location.search)) return 'si'; const g = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true }); if (!g) return 'lenta';
