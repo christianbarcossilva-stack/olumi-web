@@ -467,7 +467,7 @@ function tramoPared(g, a, b, o, hs, segs) { if (o.curva && Math.abs(o.curva) > 0
     if (y0 > 0) seg(h.a0, h.a1, 0, y0, mP); if (h.y) duro(h.a0, h.a1, 0, h.y); if (top < alto) seg(h.a0, h.a1, top, alto, t === 'vidrio' ? mV : mP, t === 'vidrio' ? 0.03 : gr);
     if (top - y0 < (h.h < 0.6 ? 0.2 : 0.4) || h.acc) continue;   // la puerta con control de acceso trae su marco y su hoja; con las paredes al ras o cortadas por debajo no hay marco ni hoja
     if (dibujarAbertura(g, h, { x: a[0] + dx * h.a0, z: a[1] + dz * h.a0, dx, dz, ang, y: y + y0, H: top - y0, corte: (h.y || 0) + h.h > alto + 0.01 && alto < real - 0.01, gr, dentro: o.dentro, aluminio: o.aluminio, abierta: o.abierta ? o.abierta(h._o) : false, segs })) continue;
-    const tinte = h.hc && CON_HOJA.has(h.k) ? mat(os ? mix(h.hc, '#000000', 0.4) : h.hc, { roughness: 0.42, metalness: 0.1 }) : null, mF = tinte || mM;   // puerta pintada: la hoja y el marco del mismo color
+    const tinte = h.hc && (CON_HOJA.has(h.k) || h.k === 'paso') ? mat(os ? mix(h.hc, '#000000', 0.4) : h.hc, { roughness: 0.42, metalness: 0.1 }) : null, mF = tinte || mM;   // puerta pintada: la hoja y el marco del mismo color
     for (const q of [h.a0, h.a1]) seg(q - 0.035, q + 0.035, y0, top, mF, gr + 0.03); seg(h.a0, h.a1, top - 0.05, top, mF, gr + 0.03);
     if (h.k === 'ventana') { seg(h.a0, h.a1, y0, y0 + 0.05, mM, gr + 0.07); seg(h.a0 + 0.035, h.a1 - 0.035, y0 + 0.05, top - 0.05, mV, 0.025); seg((h.a0 + h.a1) / 2 - 0.02, (h.a0 + h.a1) / 2 + 0.02, y0 + 0.05, top - 0.05, mM, 0.04); }
     else if (h.k === 'porton') seg(h.a0, h.a1, top - 0.4, top - 0.05, mat('#b9bec3', { metalness: 0.6, roughness: 0.4 }), gr + 0.14);   // cortina enrollada arriba: portón abierto
