@@ -104,7 +104,7 @@ export const FORMAS = {
 export const ESPECIE = {
   palmera: { lam: 'palma', cu: [0.9, 1.6], alto: 10.6, radio: 2.7, base: 6.2, tronco: 0.17 }, strelitzia: { lam: 'ancha', cu: [0.5, 0.9], alto: 2.7, radio: 1.2, base: 0.05, tronco: 0.1 },
   fronda: { lam: 'fronda', cu: [1.2, 1.95], cala: [0.5, 0.5], alto: 7.9, radio: 2.15, base: 1.9, tronco: 0.13 }, alamo: { lam: 'alamo', cu: [1, 1.8], cala: [0.45, 0.35], alto: 12.6, radio: 1.2, base: 1.4, tronco: 0.17, punta: 0.3 }, eucalipto: { lam: 'euca', cu: [1.5, 2.5], cala: [0.55, 0.55], alto: 15.2, radio: 2.9, base: 5.6, tronco: 0.2 }, olivo: { lam: 'olivo', cu: [0.95, 1.42], cala: [0.45, 0.45], alto: 3.4, radio: 1.4, base: 1.4, tronco: 0.15 }, arbusto: { lam: 'arbusto', cu: [0.55, 0.85], cala: [0.35, 0.45], alto: 1.1, radio: 0.95, base: 0.02, tronco: 0.05 },
-  cipres: { lam: 'cipres', cu: [1.3, 2.4], cala: [0.3, 0.1], alto: 10.4, radio: 1.15, base: 0.2, tronco: 0.17, punta: 0.12 },
-  pino: { lam: 'pino', cu: [1.6, 2.6], cala: [0.2, 0.2], alto: 12.5, radio: 2.6, base: 1.1, tronco: 0.2, punta: 0.3 } };
+  cipres: { lam: 'cipres', cu: [1.3, 2.4], cala: [0.1, 0], alto: 10.4, radio: 1.15, base: 0.2, tronco: 0.17, punta: 0.12 },
+  pino: { lam: 'pino', cu: [1.6, 2.6], cala: [0, 0], alto: 12.5, radio: 2.6, base: 1.1, tronco: 0.2, punta: 0.3 } };
 const HECHAS = new Map();
 export function formaDe(k, v, q, Z) { const id = k + v + q; if (!HECHAS.has(id)) HECHAS.set(id, FORMAS[k](v, q, Z)); return HECHAS.get(id); }
