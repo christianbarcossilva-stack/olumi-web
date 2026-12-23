@@ -1,5 +1,5 @@
 // Motor común (beta) · adentro del depósito (23/12): el pallet con su carga y la estantería. Todo se arma por código, a la medida de la ficha.
-// Un depósito tiene miles de pallets. De cerca hay un dibujo por clase de carga (cajas, film, bolsas, tambores, cajones); a media distancia y de lejos, uno solo para
+// Un depósito tiene miles de pallets. De cerca hay tres dibujos (cajas, film y cajones van en uno; bolsas y tambores, que son más pesados, aparte); a media distancia, dos, y de lejos, uno solo para
 // todas: ahí la carga es un bulto liso y lo que lleva lo dibuja el material. Cada copia trae su medida en la matriz (ancho, alto total y fondo) y en aTa su clase, sus
 // capas y un azar; con eso la placa elige el color, parte el alto en capas y esconde las que sobran.
 import { THREE } from './nucleo.js?v=51';
@@ -21,6 +21,7 @@ objectNormal *= deS;   // la normal viene en metros de verdad: se compensa la me
 { float mo = floor( aSel.x * 255.0 + 0.5 ), ca = floor( aSel.y * 255.0 + 0.5 ), n = max( aTa.y, 1.0 ), al = ( deS.y - ${PIE} ) / n, y = position.y; bool va = true;
   if ( mo > 0.5 && mo < 6.5 ) { if ( mo > 1.5 ) { if ( mo < 2.5 ) { va = ca < n - 0.5; y = ${PIE} + ( ca + y ) * al; } else y = ${PIE} + y * ( deS.y - ${PIE} ); } transformed.y = y / deS.y; }   // 1 pallet, en metros · 2 una capa · 3 y 6 todo el alto
   if ( mo > 5.5 && mo < 6.5 ) va = aTa.x < 5.5; else if ( mo > 6.5 ) va = ( mo == 8.0 || mod( aTa.x, 2.0 ) > 0.5 ) && ( mo == 7.0 || aTa.x > 1.5 );   // 6 el bulto de media distancia y de lejos (un pallet pelado no lo tiene) · 7 el último marco de la fila · 8 el protector de atrás, en una hilera simple · 9 las dos cosas
+  { float cla = floor( aSel.w * 255.0 + 0.5 ); if ( cla > 0.5 && cla != aTa.x ) va = false; }   // lo que es de una sola clase de carga
   if ( ! va ) transformed = vec3( 0.0 );
   vDb = vec4( aOb.xy, aSel.z, floor( aOb.w * 255.0 + 0.5 ) ); vDt = vec4( aTa.xyz, mo > 0.5 && mo < 6.5 ? al : aTa.w ); vDu = uv; if ( mo > 1.5 && mo < 6.5 && vDb.w != 3.0 && vDb.w != 10.0 ) vDu.x *= abs( normal.x ) > 0.5 ? deS.z : deS.x; vDs = vec2( aOb.z, mo > 0.5 && mo < 6.5 ? y : 9.0 );
   vec4 q = vec4( transformed, 1.0 );
@@ -85,7 +86,7 @@ int deQ = int( vDb.w + 0.5 ), deK = int( vDt.x + 0.5 ); deRu = vDb.x; deMe = vDb
     else if ( deK == 2 ) { vec2 cr = deFilm( vDu.x + az * 5.0, v * al, az ); float ce = 1.0 - smoothstep( 0.012, 0.05, lejos ), z = mix( 0.5, cr.x, ce ), co = ta ? 0.0 : max( deFranja( vDu.x / 0.4, px.x / 0.4, - 0.012, 0.024 ), deFranja( v, wv, - 0.02, 0.04 ) ), vu = ta ? 0.0 : deFranja( ( v * al + vDu.x * 0.06 ) / 0.31, px.y * ca * al * 3.3, 0.0, 0.03 ); c = az > 0.86 ? vec3( 0.012 + 0.03 * z ) : mix( c * ( 1.0 - 0.7 * co ), vec3( 0.72, 0.75, 0.76 ), clamp( 0.35 + 0.13 * z + 0.3 * vu, 0.0, 0.85 ) ); deRu = 0.26; deN.y += cr.y * 0.45 * ce; }
     else if ( deK == 3 ) { float g = 2.0 * f - 1.0, u = vDu.x / 0.55 + 0.25 * mod( fi, 2.0 ), t = 2.0 * fract( u ) - 1.0; if ( ! ta ) { float so = mix( 0.72, 1.0 - 0.62 * g * g * g * g, 1.0 - smoothstep( 0.4, 0.9, wv ) ) * mix( 0.93, 1.0 - 0.4 * t * t * t * t * t * t * t * t, 1.0 - smoothstep( 0.4, 0.9, px.x / 0.55 ) ); c *= so; deN.y -= g * abs( g ) * 0.9 * ( 1.0 - smoothstep( 0.3, 0.8, wv ) ); } c *= 0.86 + 0.24 * texture2D( afMugre, vec2( vDu.x, vDu.y + az ) * 1.1 ).b; deRu = 0.75; }
     else if ( deK == 4 ) { if ( ! ta ) { float t = 2.0 * fract( vDu.x / 0.55 + 0.5 ) - 1.0; c *= mix( 0.62, 1.0 - 0.85 * t * t * t * t, 1.0 - smoothstep( 0.4, 0.9, px.x / 0.55 ) ); } deRu = 0.45; }
-    else { c *= 1.0 - ( ta ? 0.35 : 0.5 * max( deFranja( v, wv, - 0.05, 0.1 ), 0.55 * ( 1.0 - deFranja( vDu.x / 0.058, px.x / 0.058, 0.0, 0.2 ) ) ) ); if ( ! ta ) { float u = vDu.x / 0.55 + 0.5; c *= 1.0 - 0.5 * deFranja( u, px.x / 0.55, - 0.015, 0.03 ); vec2 e = vec2( ( fract( u ) - 0.5 ) * 0.55, ( f - 0.74 ) * al ); c *= 1.0 - 0.85 * step( abs( e.x ), 0.06 ) * step( abs( e.y ), 0.02 ) * ( 1.0 - smoothstep( 0.02, 0.05, lejos ) ); } deRu = 0.5; }
+    else { float u = vDu.x / 0.565, al5 = max( al, 0.05 ); if ( ta ) c *= 0.65; else { c *= 1.0 - 0.45 * ( 1.0 - max( deFranja( vDu.x / 0.058, px.x / 0.058, 0.0, 0.16 ), deFranja( f * al5 / 0.07, wv * al5 / 0.07, 0.0, 0.14 ) ) ) * mix( 0.78, step( 0.12, f ) * step( f, 0.9 ), 1.0 - smoothstep( 0.3, 0.7, wv ) ); c *= 1.0 - 0.5 * max( deFranja( v, wv, - 0.03, 0.05 ), deFranja( u, px.x / 0.565, - 0.02, 0.04 ) ); vec2 e = vec2( ( fract( u ) - 0.5 ) * 0.565, ( f - 0.74 ) * al5 ); c *= 1.0 - 0.9 * step( abs( e.x ), 0.06 ) * step( abs( e.y ), 0.02 ) * ( 1.0 - smoothstep( 0.02, 0.05, lejos ) ); } deRu = 0.5; }
     diffuseColor.rgb = c; }
   else { float n = texture2D( afMugre, vec2( vDl.x + vDl.z, vDl.y ) * 0.31 ).b, d = smoothstep( 0.5, 0.0, vDl.y ) * ( 0.05 + 0.22 * n * n ); diffuseColor.rgb = mix( diffuseColor.rgb * ( 0.94 + 0.12 * n ), vec3( 0.2, 0.18, 0.15 ), d ); deRu = mix( deRu, 0.9, d ); } }`;
 const SOMBRA = `#include <aomap_fragment>
@@ -98,8 +99,8 @@ export function material() { if (MAT) return MAT; const U = laminas(), m = new T
   m.customProgramCacheKey = () => 'deposito'; return MAT = m; }
 
 // ---------- el obrador, con lo que le hace falta a una carga: modo, capa y azar de cada parte ----------
-export class Obra extends Obrador { constructor() { super(); this.e = []; this.sel = [0, 0, 0]; }
-  punto(p, n, u, z, s) { const k = super.punto(p, n, u, z, s); this.f[k * 4 + 3] = QUE[z[3] || 'liso']; this.e.push(this.sel[0], this.sel[1], Math.round(this.sel[2] * 255), 0); return k; }
+export class Obra extends Obrador { constructor() { super(); this.e = []; this.sel = [0, 0, 0]; this.clase = 0; }
+  punto(p, n, u, z, s) { const k = super.punto(p, n, u, z, s); this.f[k * 4 + 3] = QUE[z[3] || 'liso']; this.e.push(this.sel[0], this.sel[1], Math.round(this.sel[2] * 255), this.clase); return k; }
   modo(m, capa = 0, azar = 0) { this.sel = [m, capa, azar]; return this; }
   geometria() { const g = super.geometria(); g.setAttribute('aSel', new THREE.BufferAttribute(new Uint8Array(this.e), 4, true)); return g; } }
 const azar = s => () => { s = (s * 16807 + 11) % 2147483647; return (s & 0xffffff) / 0xffffff; };
@@ -146,9 +147,10 @@ function tambores1(M) { for (const cx of [-0.295, 0.295]) for (const cz of [-0.2
 // con qué se toca y se choca (la medida justa) y con qué hace sombra (apenas metida adentro de la carga: si no, la carga queda a la sombra de su propio bulto)
 const cubo = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0), sombraCaja = new THREE.BoxGeometry(0.915, 0.985, 0.915).translate(0, 0.4925, 0); let comun = null, sombraTambor = null;
 const redondos = () => { if (sombraTambor) return sombraTambor; const M = new Obra(); M.modo(0); for (const x of [-0.295, 0.295]) for (const z of [-0.245, 0.245]) { const g = M.cuantos, n = 10; for (const y of [0.02, 0.97]) for (let j = 0; j <= n; j++) { const a = j / n * TAU; M.punto([(x + Math.cos(a) * 0.262) / W0, y, (z + Math.sin(a) * 0.222) / D0], [Math.cos(a), 0, Math.sin(a)], [0, 0], [BL, 1, 0], 1); } for (let j = 0; j < n; j++) M.i.push(g + j, g + n + 1 + j, g + j + 1, g + j + 1, g + n + 1 + j, g + n + 2 + j); for (let j = 1; j < n - 1; j++) M.i.push(g + n + 1, g + n + 2 + j, g + n + 1 + j); } return sombraTambor = M.geometria(); };
-const LEJOS = () => comun || (comun = [1, 2, 1].map((d, i) => { const M = new Obra(); pallet(M, d); (i === 2 ? tambores1 : bulto)(M); return M.geometria(); }));
+const LEJOS = () => comun || (comun = [1, 2, 1].map((d, i) => { const M = new Obra(); pallet(M, d); (i === 2 ? tambores1 : bulto)(M); return M.geometria(); }));   // media distancia · lejos · media distancia de los tambores
 const deMetros = (R, c, m) => ({ cerca: 1.8 * R / c, media: 1.8 * R / m });   // a cuántos metros pierde detalle
-const carga = k => { const t = k === 'tambores'; return propio('carga-' + k, () => { const M = new Obra(); pallet(M, 0); if (CARGAS[k]) CARGAS[k](M); const [m, l, mt] = LEJOS(); return [M.geometria(), t ? mt : m, l]; }, material, { ...deMetros(0.87, k === 'bolsas' ? 5 : 6, 60), desde: 40, comun: [, t ? 'carga-t' : 'carga', 'carga'], datos: true, simple: cubo, sombra: t ? ['carga-t', redondos()] : ['carga', sombraCaja] }); };
+// los tres dibujos de cerca: el pallet y todas las clases que comparten; en cada copia se ve la suya
+const JUNTAS = { varias: ['cajas', 'film', 'cajones'], bolsas: ['bolsas'], tambores: ['tambores'] }, carga = k => { const q = JUNTAS[k] ? k : 'varias'; return propio('carga-' + q, () => { const M = new Obra(); pallet(M, 0); for (const c of JUNTAS[q]) { M.clase = CLASE[c]; CARGAS[c](M); } const [m, l, mt] = LEJOS(); return [M.geometria(), q === 'tambores' ? mt : m, l]; }, material, { ...deMetros(0.87, q === 'bolsas' ? 5 : 7, 60), desde: 55, comun: [, q === 'tambores' ? 'carga-t' : 'carga', 'carga'], datos: true, simple: cubo, sombra: q === 'tambores' ? ['carga-t', redondos()] : ['carga', sombraCaja] }); };
 
 // qué lleva un pallet según el alto que tiene: h, alto total en metros; T, un azar propio (el de la ficha decide dónde hay carga y cuánto mide)
 const ALTO_CAPA = { cajas: 0.27, film: 0.3, bolsas: 0.145, tambores: 9, cajones: 0.24 };
@@ -171,7 +173,7 @@ function modulo({ m, pr, H, nl }) { return d => { const M = new Obra(), PA = [BL
       for (const [u, k] of [[x0, 1], [x1, -1]]) { M.caja(Math.min(u, u + k * 0.012), y - 0.05, z + (s > 0 ? -0.03 : -0.037), Math.max(u, u + k * 0.012), y + 0.15, z + (s > 0 ? 0.037 : 0.03), NARO, { b: 0.002 }); const f = z + s * 0.036; M.caja(u - (k > 0 ? 0.052 : 0.002), y - 0.045, Math.min(f, f + s * 0.004), u + (k > 0 ? 0.002 : 0.052), y + 0.145, Math.max(f, f + s * 0.004), NARO); for (const v of [0, 0.05, 0.1]) M.tubo([u - k * 0.026, y - 0.02 + v, f], [u - k * 0.026, y - 0.02 + v, f + s * 0.008], 0.008, GAL, 6); M.caja(u - k * 0.026 - 0.006, y + 0.118, Math.min(f, f + s * 0.012), u - k * 0.026 + 0.006, y + 0.136, Math.max(f, f + s * 0.012), AMA); } }   // la planchuela del larguero, sus tres ganchos y la traba amarilla
     if (d < 2) for (const u of d ? [-0.25, 0.25] : [-0.34, -0.16, 0.16, 0.34]) M.caja(u * m - (d ? 0.12 * m : 0.022), y + 0.092, -zp + 0.026, u * m + (d ? 0.12 * m : 0.022), y + 0.118, zp - 0.026, GAL, { sin: 'z- z+', s: 0.8 }); }   // travesaños donde apoya cada pallet
   M.modo(7); marco(m / 2); return M.geometria(); }; }
-const rack = (md, pr, H, nl) => { const caja = new THREE.BoxGeometry(md, H, pr).translate(0, H / 2, 0); return propio(['rack', md, pr, H, nl].join('-'), () => [0, 1, 2].map(modulo({ m: md, pr, H, nl })), material, { ...deMetros(Math.hypot(md, H, pr) / 2, 8.5, 60), desde: 45, datos: true, simple: caja }); };
+const rack = (md, pr, H, nl) => { const caja = new THREE.BoxGeometry(md, H, pr).translate(0, H / 2, 0); return propio(['rack', md, pr, H, nl].join('-'), () => [0, 1, 2].map(modulo({ m: md, pr, H, nl })), material, { ...deMetros(Math.hypot(md, H, pr) / 2, 8.5, 60), desde: 55, datos: true, simple: caja }); };
 // lo que lleva cada módulo: si es el último de la fila, si se ve también por atrás (hilera simple) y el color de los parantes
 const marcas = (ultimo, simple, col) => { const c = new THREE.Color(col); return { d: [(ultimo ? 1 : 0) + (simple ? 2 : 0), c.r, c.g, c.b] }; };
 const APOYA = 0.29, giro = (r, x, y, z) => new THREE.Matrix4().makeRotationY(r).setPosition(x, y, z);   // APOYA: a qué altura queda el pallet del primer nivel
