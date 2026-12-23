@@ -15,6 +15,7 @@ bh4lyg|La red entera es {e}: se recorre la parte de esta compu.
 bzn6sm|Hay una versión nueva de Ondi Scanner: {v}. Tenés la {a}.
 1eo8fk|Ondi web está conectado ahora.
 7lwrt1|Ondi web todavía no se conectó.
+ju454a|MAC privada (celular o compu)
 8zpv6r|Todos
 6o26nl|Comparado con el escaneo del {f} en «{l}».
 30jlki|Comparado con el escaneo del {f}.

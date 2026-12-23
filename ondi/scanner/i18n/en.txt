@@ -524,3 +524,4 @@ dq8n2s|Matte, with soft relief
 deme2f|Glass
 5ws2v4|Translucent: the background shows through
 71t5zr|Test version: try both styles and tell us which one stays.
+ju454a|Private MAC (phone or laptop)

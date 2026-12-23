@@ -524,3 +524,4 @@ dq8n2s|Mat, yumuşak kabartmalı
 deme2f|Cam
 5ws2v4|Yarı saydam: arka plan görünür
 71t5zr|Test sürümü: iki stili deneyin ve hangisinin kalacağını bize söyleyin.
+ju454a|Özel MAC (telefon veya dizüstü)
