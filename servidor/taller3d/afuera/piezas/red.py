@@ -2,7 +2,7 @@
 # Un switch se arma de partes, que piezas.js junta en una sola malla: su caja con un hueco largo adelante, una boca por cada toma del dato, las jaulas de fibra y chapa lisa en lo que sobra.
 # Detalle: 0 con las bocas huecas, sus contactos, tornillos y ranuras · 1 la caja y sus bocas pintadas · 2 la caja y una raya con el color del estado, que también se ve desde arriba.
 from banco import *; from acabados import modelo, ACAB; from mathutils.geometry import tessellate_polygon; from mathutils import Vector; import exportar
-ACAB.update(dict(chapaN=('#2b3036', .62, .15, 0, ''), chapaO=('#16181b', .62, .2, 0, ''), chapaG=('#a6adb2', .45, .3, 0, ''), blinda=('#b3b9bd', .3, .75, 0, ''), rj=('#0f1113', .6, 0, 0, ''), oro=('#d2a24a', .3, .9, 0, ''), rjAzul=('#2b63ba', .45, 0, .2, ''), rjAma=('#e0b01f', .45, 0, .2, ''),
+ACAB.update(dict(gomaN=('#17181a', .88, 0, 0, ''), chapaN=('#2b3036', .62, .15, 0, ''), chapaO=('#16181b', .62, .2, 0, ''), chapaG=('#a6adb2', .45, .3, 0, ''), blinda=('#b3b9bd', .3, .75, 0, ''), rj=('#0f1113', .6, 0, 0, ''), oro=('#d2a24a', .3, .9, 0, ''), rjAzul=('#2b63ba', .45, 0, .2, ''), rjAma=('#e0b01f', .45, 0, .2, ''),
     verdeSC=('#2f9a56', .45, 0, .2, ''), serig=('#cfd4d7', .6, 0, 0, ''), lcd=('#0f2f42', .1, 0, 1, ''), telaG=('#c9cdcf', .9, 0, 0, ''), policarb=('#59656c', .06, 0, 0, 'v', .2))); exportar.PASAN.add('policarb')
 E = dict(equipo=True); PASO, FILA, HONDO = .014, .013, .0105   # una boca: cada cuánto va, el alto de su fila y cuánto se hunde
 
@@ -57,10 +57,10 @@ def puntos(m, x, z, n, y, paso=.0062, on=(1, 1, 0, 0)):   # los leds del equipo,
     if m.fino: [(cuad(m, x - .0011, z - i * paso - .0011, x + .0011, z - i * paso + .0011, y - .0002, 'estado' if on[i % len(on)] else 'rj'), cuad(m, x + .0030, z - i * paso - .0004, x + .0085, z - i * paso + .0004, y - .0002, 'serig')) for i in range(n)]
 def hembraC14(m, x, z, y):   # la entrada de corriente, atrás
     P = redondear([(x - .0135, z - .010), (x + .0135, z - .010), (x + .0135, z + .005), (x + .009, z + .010), (x - .009, z + .010), (x - .0135, z + .005)], .001, 1); v = R(x - .025, z - .0135, x + .025, z + .0135); frente(m, v, y - .0012, 'rj', [P], .012, 'rj'); [m.caja(x + dx - .001, y + .003, z - .002 + dz, x + dx + .001, y + .011, z + .003 + dz, 'aro', r=0) for dx, dz in ((-.007, 0), (.007, 0), (0, .002))]
-def turbina(m, x, z, y, r):   # un ventilador, atrás o al costado
-    v, f = plana(elipse(2 * r, 2 * r, 20, 2, x, z), y - .0003); m.malla(v, f, 'junta')
-    for k in (.95, .62, .3): m.tubo([(x + r * k * cos(a), y - .0012, z + r * k * sen(a)) for a in np.linspace(0, 2 * pi, 19)[:-1]], .0007, 'acero', 4, cerrado=True)
-    for a in (pi / 4, 3 * pi / 4): m.tubo([(x - r * cos(a), y - .0012, z - r * sen(a)), (x + r * cos(a), y - .0012, z + r * sen(a))], .0007, 'acero', 4)
+def turbina(m, x, z, y, r):   # un ventilador, atrás o al costado: el hueco redondo y su reja de alambre
+    n = 16; v, f = plana(elipse(2 * r, 2 * r, n, 2, x, z), y - .0003); m.malla(v, f, 'junta'); A = np.arange(n) * 2 * pi / n
+    for k in (.97, .64, .31): m.malla([(x + q * cos(a), y - .0010, z + q * sen(a)) for q in (r * k - .0010, r * k + .0010) for a in A], [(i, n + i, n + (i + 1) % n, (i + 1) % n) for i in range(n)], 'acero')
+    for a in (pi / 4, 3 * pi / 4): d, e = V(cos(a), sen(a)) * r, V(-sen(a), cos(a)) * .0010; m.malla([(x + p[0], y - .0012, z + p[1]) for p in (-d - e, d - e, d + e, -d + e)], [(0, 1, 2, 3)], 'acero')
 
 def caja1u(m, D, zona='chapaN'):   # caja de 1U sin orejas: el frente queda en y = -.16 y lleva un hueco de .386 para las bocas
     W, H, y0 = .22, .0218, -.16; y1 = y0 + D; X0, X1, h = -.172, .214, FILA
@@ -100,7 +100,7 @@ def mesa(m, W, D, H, X0, X1, patas=True):   # caja de escritorio: chata, de esqu
     for lado, s in ((DER, 1), (IZQ, -1)):
         with m.en(s * x, 0, 0, **lado): ranuras(m, -D * .28, D * .28, -z * .45, z * .45, int(D * .56 / .0055), -.0003, f=.4)
     with m.en(0, y, 0, **ATRAS): m.cilen((x * .6, -.0005, 0), (x * .6, -.0045, 0), .0052, 'rj', 14); m.cilen((x * .6, -.0040, 0), (x * .6, -.0300, 0), .0042, 'cable', 12, bisel=.001); m.tubo(curva([(x * .6, -.028, 0), (x * .6, -.045, -.002), (x * .6 - .012, -.058, -z + .003), (x * .6 - .045, -.062, -z + .002)], 14), .0018, 'cable', 8)
-    [m.cil(a * (x - .014), b * (y - .014), -z, -z + .003, .006, 'goma', 12, .0006) for a in (-1, 1) for b in (-1, 1)] if patas else None
+    [m.cil(a * (x - .014), b * (y - .014), -z, -z + .003, .006, 'gomaN', 12, .0006) for a in (-1, 1) for b in (-1, 1)] if patas else None
 modelo('sw-5', alcance=.08, **E)(lambda m: mesa(m, .104, .098, .026, -.023, .047)); modelo('sw-8', alcance=.08, **E)(lambda m: mesa(m, .160, .102, .027, -.045, .067)); modelo('sw-16', alcance=.08, **E)(lambda m: mesa(m, .284, .128, .034, -.096, .128))
 
 @modelo('sw-din', apoyo='nada', alcance=.08, **E)
@@ -162,7 +162,7 @@ def router(m):   # cuerpo blanco de esquinas redondas y frente negro: leds, cons
     pone(-.108, 1, lambda i: boca(m, 1, (0, 0), 'rjAzul')); pone(-.083, 2, lambda i: boca(m, 1, (1, i == 0), 'rjAma')); pone(-.046, 8, lambda i: boca(m, 1, ((1, 1), (1, 1), (0, 0), (1, 0), (1, 1), (0, 0), (1, 1), (0, 0))[i])); pone(.078, 2, lambda i: jaula(m), .0152)
     [(cuad(m, -.158 + i * .0095 - .0014, -.0002, -.158 + i * .0095 + .0014, .0026, yf - .0015, 'estado' if i != 3 else 'rj'), cuad(m, -.158 + i * .0095 - .002, -.0052, -.158 + i * .0095 + .002, -.0045, yf - .0015, 'serig')) for i in range(4)]; cuad(m, .122, -.0075, .1355, -.0020, yf - .0015, 'blinda'); cuad(m, .1231, -.0067, .1344, -.0028, yf - .0017, 'rj'); m.cilen((.150, yf - .001, -.001), (.150, yf - .0022, -.001), .0045, 'aro', 16, bisel=.0004)
     with m.en(0, 0, z, **ARRIBA): [ranuras(m, -.115, .115, -.040 + i * .022, -.040 + i * .022 + .015, 30, -.0003, 'telaG', .4) for i in range(5)]; [ranuras(m, -.115, .115, -.0395 + i * .022, -.040 + i * .022 + .0145, 30, -.0004, 'junta', .22) for i in range(5)]
-    [m.cil(a * (x - .03), b * (y - .03), -z - .001, -z + .003, .008, 'goma', 14, .0006) for a in (-1, 1) for b in (-1, 1)]
+    [m.cil(a * (x - .03), b * (y - .03), -z - .001, -z + .003, .008, 'gomaN', 14, .0006) for a in (-1, 1) for b in (-1, 1)]
     with m.en(0, y, 0, **ATRAS): m.caja(-.03, -.0008, -.012, .11, .002, .012, 'chapaO', r=.0005); hembraC14(m, .08, 0, -.0008); ranuras(m, -.02, .045, -.008, .008, 12, -.0011)
 
 # ---------- equipos del proveedor ----------
@@ -198,7 +198,7 @@ def boca_en(m, x, z, marco):
 def mesh(m):   # repetidor de Wi-Fi: torre blanca de base cuadrada muy redonda, con una costura, tela abajo y un aro de luz arriba
     W, z0, z1 = .112, -.11, .092; P = lambda w, n: elipse(w, w, m.lados(n), 4.2)
     if not m.fino: m.placa(P(W, 14 if m.medio else 8), z0, z1, 'plast', r=0); m.placa(P(W * .72, 12), z1, z1 + (.0015 if m.q == 1 else .006), 'estado', r=0); m.q == 2 and m.caja(-.045, -W / 2 - .0015, z1 - .030, .045, -W / 2 + .01, z1 - .002, 'estado', r=0); return
-    m.placa(P(W - .006, 36), z0 + .002, z0 + .006, 'goma', r=0); m.placa(P(W, 40), z0 + .006, -.028, 'telaG', r=.002); m.placa(P(W - .003, 40), -.029, -.0265, 'plastG', r=0); m.placa(P(W, 40), -.0265, z1, 'plast', r=.009, n=5)
+    m.placa(P(W - .006, 36), z0 + .002, z0 + .006, 'gomaN', r=0); m.placa(P(W, 40), z0 + .006, -.028, 'telaG', r=.002); m.placa(P(W - .003, 40), -.029, -.0265, 'plastG', r=0); m.placa(P(W, 40), -.0265, z1, 'plast', r=.009, n=5)
     for i in range(11): z = -.098 + i * .006; Q = P(W + .0006, 40); m.malla([(a, b, z) for a, b in Q] + [(a, b, z + .002) for a, b in Q], [(j, (j + 1) % len(Q), len(Q) + (j + 1) % len(Q), len(Q) + j) for j in range(len(Q))], 'plastG', ang=60)
     m.placa(P(W * .70, 40), z1 - .001, z1 + .0006, 'estado', r=.0005); m.placa(P(W * .655, 40), z1 - .001, z1 + .0012, 'plast', r=.0005); cuad(m, -.0016, -.0205, .0016, -.0173, -W / 2 - .0002, 'estado')
     with m.en(0, W / 2, 0, **ATRAS): m.caja(-.024, -.0006, -.096, .024, .002, -.040, 'plastG', r=.0005); boca_en2(m, -.009, -.060); boca_en2(m, .009, -.060); m.cilen((0, -.0005, -.084), (0, -.024, -.084), .0045, 'cable', 12); m.tubo(curva([(0, -.022, -.084), (0, -.040, -.090), (.012, -.050, z0 + .002), (.05, -.055, z0 + .002)], 12), .0018, 'cable', 7)
@@ -209,7 +209,7 @@ def boca_en2(m, x, z):
 def lte(m):   # router 4G/5G: torre blanca angosta con el frente negro y las barras de señal
     W, D, z0, z1 = .098, .098, -.11, .108; y = D / 2; P = rr(W, D, .026, m.n(9))
     if not m.fino: m.placa(P, z0, z1, 'plast', r=0); m.caja(-.024, -y - .001, z0 + .03, .024, -y + .01, z1 - .012, 'cristal', r=0, sin='+y'); cuad(m, -.014, .040, .014, .056, -y - .002, 'estado') if m.q == 1 else m.caja(-.040, -y - .0025, z1 - .030, .040, -y + .06, z1 + .0015, 'estado', r=0); return
-    m.placa(rr(W - .008, D - .008, .022, 7), z0, z0 + .005, 'goma', r=0); m.placa(P, z0 + .004, z1, 'plast', r=.006, n=4); q = rr(.050, .176, .010, 5, 0, .004); n = len(q); v, f = plana(q, -y - .0006); m.malla(v, f, 'cristal'); m.malla([(a, -y + .004, b) for a, b in q] + [(a, -y - .0006, b) for a, b in q], [(i, (i + 1) % n, n + (i + 1) % n, n + i)[::-1] for i in range(n)], 'cristal', ang=30)
+    m.placa(rr(W - .008, D - .008, .022, 7), z0, z0 + .005, 'gomaN', r=0); m.placa(P, z0 + .004, z1, 'plast', r=.006, n=4); q = rr(.050, .176, .010, 5, 0, .004); n = len(q); v, f = plana(q, -y - .0006); m.malla(v, f, 'cristal'); m.malla([(a, -y + .004, b) for a, b in q] + [(a, -y - .0006, b) for a, b in q], [(i, (i + 1) % n, n + (i + 1) % n, n + i)[::-1] for i in range(n)], 'cristal', ang=30)
     for i in range(5): cuad(m, -.0135 + i * .006, .044, -.0095 + i * .006, .0475 + i * .0032, -y - .0008, 'estado' if i < 4 else 'plastG')
     for i in range(3): cuad(m, -.0015, .022 - i * .012, .0015, .025 - i * .012, -y - .0008, 'estado' if i < 2 else 'plastG'); cuad(m, -.005, .0185 - i * .012, .005, .0191 - i * .012, -y - .0008, 'plastG')
     with m.en(0, 0, z1, **ARRIBA): [ranuras(m, -.026, .026, -.024 + i * .013, -.016 + i * .013, 9, -.0003, 'plastG', .4) for i in range(4)]
@@ -265,7 +265,7 @@ def ups(m):   # torre negra: frente de plástico curvo con pantalla, botones y r
         for j in range(2):
             for i in range(3): hembra(m, -.052 + i * .052, .125 + j * .052)
         m.caja(.028, -.004, .045, .046, .001, .067, 'plastN', r=.001); m.cilen((.075, .001, .057), (.075, -.006, .057), .008, 'plastN', 16)
-    [m.cil(a * (x - .025), b * (y - .04), 0, .013, .013, 'goma', 14, .001) for a in (-1, 1) for b in (-1, 1)]
+    [m.cil(a * (x - .025), b * (y - .04), 0, .013, .013, 'gomaN', 14, .001) for a in (-1, 1) for b in (-1, 1)]
 def hembra(m, x, z, y=0):   # toma de corriente de atrás de la UPS
     frente(m, rr(.040, .040, .004, 3, x, z), y - .0015, 'plastN', [elipse(.034, .034, 18, 2, x, z)], .010, 'rj', 'rj'); [cuad(m, x + d - .0022, z - .0022, x + d + .0022, z + .0022, y + .0080, 'hueco') for d in (-.0095, .0095)]; cuad(m, x - .002, z - .014, x + .002, z - .010, y + .0080, 'aro')
 
@@ -288,7 +288,7 @@ def nvr(m):   # grabador: caja negra de metal con el frente brilloso, sus leds, 
         with m.en(s * x, 0, 0, **lado): ranuras(m, *sorted((s * -.06, s * .12)), -.016, .016, 24, -.0003); [tornillo(m, s * q, .024, 0, .0026) for q in (-.12, .02, .145)]
     with m.en(0, 0, z, **ARRIBA): [ranuras(m, -.13, .13, -.06 + i * .03, -.042 + i * .03, 30, -.0003, 'junta', .3) for i in range(3)]
     with m.en(0, y, 0, **ATRAS): turbina(m, .12, 0, 0, .025); hembraC14(m, -.155, 0, 0); [boca_en2(m, -.09 + i * .016, -.004) for i in range(8)]; cuad(m, .05, -.012, .074, -.002, -.0003, 'rjAzul'); cuad(m, .05, .004, .066, .010, -.0003, 'blinda')
-    [m.cil(a * (x - .03), b * (y - .03), -z - .001, -z + .004, .011, 'goma', 14, .0008) for a in (-1, 1) for b in (-1, 1)]
+    [m.cil(a * (x - .03), b * (y - .03), -z - .001, -z + .004, .011, 'gomaN', 14, .0008) for a in (-1, 1) for b in (-1, 1)]
 
 # ---------- en qué se apoya ----------
 @modelo('sop-estante', apoyo='pared', alcance=.20, **E)
@@ -301,3 +301,136 @@ def estante(m):   # ménsula de chapa para lo que va contra una pared: 0,36 de a
 @modelo('sop-bandeja', apoyo='nada', alcance=.14, **E)
 def bandeja(m):   # la misma chapa arriba de un poste: la cara de arriba en z = 0 y un cuello que baja hasta el caño
     m.placa(rr(.30, .20, .012, m.n(3)), -.003, 0, 'chapaG', r=.0008 if m.fino else 0); m.cil(0, 0, -.060, -.003, .046, 'chapaG', 18, 0); m.fino and [tornillo_arriba(m, a, b, 0, .004) for a in (-.13, .13) for b in (-.08, .08)]
+
+# ---------- racks sin documentar ----------
+# La cáscara (se estira a la medida de la pieza) y, aparte, lo que lleva adentro, a su tamaño de verdad: cada equipo en sus U. El rack documentado se arma con su ficha (interior.js).
+ACAB.update(dict(perf=('#0b0d0f', .5, 0, 0, 'perf', .5), ahumado=('#1a2126', .04, 0, 0, 'v', .34), chapaR=ACAB['chapaR'], rackN=('#202428', .58, .25, 0, ''))); exportar.PASAN |= {'perf', 'ahumado'}
+U = .04445
+def manija_rack(m, x, z, y):   # manija basculante con su cilindro
+    m.caja(x - .016, y - .010, z - .085, x + .016, y + .002, z + .085, 'plastN', r=.005, n=2); m.caja(x - .010, y - .018, z - .060, x + .010, y - .009, z + .070, 'aro', r=.004, n=2); m.cilen((x, y - .008, z - .072), (x, y - .0125, z - .072), .0065, 'aro', 14, bisel=.0008); cuad(m, x - .0006, z - .0755, x + .0006, z - .0685, y - .0128, 'junta')
+def marco(m, x0, z0, x1, z1, y0, y1, a, zona, r=.004):   # un marco de cuatro tiras
+    k = r if m.fino else 0; m.caja(x0, y0, z0, x0 + a, y1, z1, zona, r=k); m.caja(x1 - a, y0, z0, x1, y1, z1, zona, r=k); m.caja(x0 + a - .001, y0 + .0005, z0, x1 - a + .001, y1, z0 + a, zona, r=k); m.caja(x0 + a - .001, y0 + .0005, z1 - a, x1 - a + .001, y1, z1, zona, r=k)
+def rieles(m, y, z0, z1, x=.2413):   # los dos perfiles de 19 pulgadas, con sus agujeros
+    for s in (-1, 1):
+        a, b = sorted((s * (x - .012), s * (x + .010))); m.caja(a, y, z0, b, y + .0025, z1, 'galva', r=0)
+        if m.fino: [cuad(m, s * (x - .0095) - .0045, z - .0045, s * (x - .0095) + .0045, z + .0045, y - .0003, 'hueco') for z in np.arange(z0 + U / 2, z1, U)]
+@modelo('rack-piso', alcance=.5, **E)
+def rack_piso(m):   # .60 × 2,00 × .80: cuatro parantes, costados con su traba, techo con ventiladores y puerta microperforada
+    x, yf, yb, H = .30, -.40, .40, 2.0
+    if m.q == 2: m.caja(-x, yf, 0, x, yb, H, 'rackN', r=0); m.caja(-x * .9, yf - .003, H - .10, x * .9, yf + .14, H + .003, 'estado', r=0); return
+    e = .022; m.caja(-x, yf + .030, .06, -x + .002, yb, H - .02, 'rackN', r=0); m.caja(x - .002, yf + .030, .06, x, yb, H - .02, 'rackN', r=0); m.caja(-x, yb - .002, .06, x, yb, H - .02, 'rackN', r=0); m.caja(-x, yf + .024, H - .03, x, yb, H, 'rackN', r=.003 if m.fino else 0); m.caja(-x, yf + .024, .05, x, yb, .09, 'rackN', r=.003 if m.fino else 0)
+    m.caja(-x + .002, yf + .30, .09, x - .002, yf + .302, H - .03, 'junta', r=0)   # el fondo que se ve entre los equipos
+    for s in (-1, 1): a, b = sorted((s * (x - .002), s * .252)); m.caja(a, yf + .030, .09, b, yf + .100, H - .03, 'junta', r=0)
+    rieles(m, yf + .085, .095, H - .035)
+    marco(m, -x + .002, .075, x - .002, H - .008, yf, yf + .024, .036, 'rackN')
+    if m.q == 1: cuad(m, -.262, H - .052, -.10, H - .030, yf - .002, 'estado'); m.caja(.262, yf - .012, .95, .284, yf, 1.12, 'aro', r=0); return
+    v, f = plana(R(-x + .036, .110, x - .036, H - .043), yf + .010); m.malla(v, f, 'perf'); m.caja(-.004, yf + .004, .11, .004, yf + .010, H - .043, 'rackN', r=.001)
+    manija_rack(m, .281, 1.04, yf); cuad(m, -.270, H - .0290, -.235, H - .0262, yf - .0004, 'estado'); cuad(m, -.228, H - .0285, -.190, H - .0267, yf - .0004, 'serig')
+    for z in (.30, 1.0, 1.72): m.cil(-x + .004, yf + .027, z - .03, z + .03, .0055, 'aro', 10, .001)
+    for s, lado in ((1, DER), (-1, IZQ)):   # costados: panel con su reborde, dos trabas y ranuras arriba
+        with m.en(s * x, 0, 0, **lado):
+            P = sorted((s * (yf + .055), s * (yb - .025))); marco(m, P[0], .10, P[1], H - .05, -.0022, .001, .012, 'rackN', r=.001); ranuras(m, P[0] + .08, P[1] - .08, H - .16, H - .09, 34, -.0004, 'junta', .4); [m.caja(q - .014, -.004, H - .20 - .001, q + .014, -.0005, H - .18, 'plastN', r=.002) for q in (P[0] + .12, P[1] - .12)]
+    with m.en(0, 0, H, **ARRIBA):   # techo: cuatro ventiladores y la entrada de cables con cepillo
+        for a in (-.12, .12):
+            for b in (-.10, .10): turbina(m, a, b, 0, .055)
+        m.caja(-.20, -.004, .27, .20, .001, .33, 'plastN', r=.001); cuad(m, -.19, .280, .19, .320, -.0045, 'junta')
+    [(m.cil(a * .24, b * .33, 0, .012, .022, 'plastN', 14, .001), m.cil(a * .24, b * .33, .010, .055, .008, 'aro', 8, 0)) for a in (-1, 1) for b in (-1, 1)]
+@modelo('rack-pared', apoyo='pared', alcance=.25, **E)
+def rack_pared(m):   # .60 × .50 × .45 colgado: costados con ranuras y puerta de vidrio ahumado con marco
+    x, yf, yb, H = .30, -.225, .225, .50
+    if m.q == 2: m.caja(-x, yf, 0, x, yb, H, 'rackN', r=0); m.caja(-x * .9, yf - .003, H - .05, x * .9, yf + .09, H + .003, 'estado', r=0); return
+    k = .002 if m.fino else 0; m.caja(-x, yf + .022, 0, -x + .002, yb, H, 'rackN', r=0); m.caja(x - .002, yf + .022, 0, x, yb, H, 'rackN', r=0); m.caja(-x, yf + .022, H - .012, x, yb, H, 'rackN', r=k); m.caja(-x, yf + .022, 0, x, yb, .012, 'rackN', r=k); m.caja(-x + .002, yf + .26, .012, x - .002, yf + .262, H - .012, 'junta', r=0)
+    for s in (-1, 1): a, b = sorted((s * (x - .002), s * .252)); m.caja(a, yf + .024, .012, b, yf + .095, H - .012, 'junta', r=0)
+    rieles(m, yf + .080, .02, H - .02); marco(m, -x, 0, x, H, yf, yf + .020, .030, 'rackN')
+    if m.q == 1: cuad(m, -.275, H - .024, -.15, H - .008, yf - .002, 'estado'); return
+    v, f = plana(R(-x + .029, .029, x - .029, H - .029), yf + .008); m.malla(v, f, 'ahumado'); m.cilen((.284, yf + .001, H / 2), (.284, yf - .006, H / 2), .009, 'aro', 18, bisel=.001); cuad(m, .2833, H / 2 - .004, .2847, H / 2 + .004, yf - .0063, 'junta'); cuad(m, -.272, H - .0170, -.240, H - .0145, yf - .0004, 'estado')
+    for z in (.08, H - .08): m.cil(-x + .003, yf + .021, z - .022, z + .022, .005, 'aro', 10, .001)
+    for s, lado in ((1, DER), (-1, IZQ)):
+        with m.en(s * x, 0, 0, **lado): P = sorted((s * (yf + .06), s * (yb - .05))); ranuras(m, P[0], P[1], H - .12, H - .05, 24, -.0004, 'junta', .4); ranuras(m, P[0], P[1], .05, .12, 24, -.0004, 'junta', .4); m.cilen(((P[0] + P[1]) / 2, .001, H / 2), ((P[0] + P[1]) / 2, -.004, H / 2), .008, 'aro', 14)
+    with m.en(0, 0, H, **ARRIBA): turbina(m, -.10, .02, 0, .055); turbina(m, .10, .02, 0, .055); m.caja(-.16, -.003, .13, .16, .001, .18, 'plastN', r=.001)
+@modelo('rack-abierto', alcance=.35, **E)
+def rack_abierto(m):   # .60 × 2,00 × .50: dos parantes de chapa perforada sobre una base, con sus escuadras y un travesaño arriba
+    H, y0, y1 = 2.0, -.040, .040; k = .0015 if m.fino else 0
+    if m.q == 2: [m.caja(s * .273 - .027, y0, 0, s * .273 + .027, y1, H, 'rackN', r=0) for s in (-1, 1)]; m.caja(-.30, -.25, 0, .30, .25, .03, 'rackN', r=0); m.caja(-.30, y0 - .003, H - .09, .30, y1 + .003, H + .003, 'estado', r=0); return
+    for s in (-1, 1):
+        a, b = sorted((s * .2285, s * .300)); m.caja(a, y0, .006, b, y0 + .003, H, 'rackN', r=0); a, b = sorted((s * .297, s * .300)); m.caja(a, y0, .006, b, y1, H, 'rackN', r=0); a, b = sorted((s * .262, s * .300)); m.caja(a, y1 - .003, .006, b, y1, H, 'rackN', r=0)
+        if m.fino:
+            [cuad(m, s * .2318 - .0045, z + dz - .0045, s * .2318 + .0045, z + dz + .0045, y0 - .0003, 'hueco') for z in np.arange(.10, H - .06, U) for dz in (0, .0159)]
+            with m.en(s * .300, 0, 0, **(DER if s > 0 else IZQ)): [cuad(m, -.010, z, .010, z + .035, -.0003, 'hueco') for z in np.arange(.20, H - .15, .09)]
+        P = sorted((s * .262, s * .30)); m.caja(P[0], -.25, 0, P[1], .25, .006, 'rackN', r=k)   # pie en ángulo
+        for t in (-1, 1): v = [(P[0], t * .040, .006), (P[0], t * .21, .006), (P[0], t * .040, .15), (P[1], t * .040, .006), (P[1], t * .21, .006), (P[1], t * .040, .15)]; F = [(0, 1, 2), (3, 5, 4), (1, 4, 5, 2)]; m.malla(v, F if t > 0 else [f[::-1] for f in F], 'rackN')
+        [m.cil(s * .281, b, .006, .012, .010, 'aro', 6, 0) for b in ((-.17, -.10, .10, .17) if m.fino else ())]
+    m.caja(-.300, -.25, 0, .300, -.19, .005, 'rackN', r=k); m.caja(-.300, .19, 0, .300, .25, .005, 'rackN', r=k); m.caja(-.300, y0, H - .045, .300, y0 + .003, H, 'rackN', r=k); m.caja(-.300, y0, H - .003, .300, y1, H, 'rackN', r=k)
+    cuad(m, -.13, H - .030, -.04, H - .012, y0 - .002, 'estado') if m.q == 1 else (cuad(m, -.215, H - .0240, -.180, H - .0212, y0 - .0004, 'estado'), cuad(m, -.172, H - .0235, -.135, H - .0217, y0 - .0004, 'serig'))
+
+# lo que va adentro: solo el frente (atrás no se ve), centrado en su U y mirando al frente desde y = 0
+def cara1u(m, n, zona, prof=.02):   # la chapa de n U con sus dos tornillos por lado
+    h = n * U / 2 - .0006; m.caja(-.2413, 0, -h, .2413, .003, h, zona, r=.0006 if m.fino else 0, sin='+y'); m.caja(-.219, .003, -h, .219, prof, h, zona, r=0, sin='-y')
+    if m.fino: [(cuad(m, s * .2318 - .0035, z - .0035, s * .2318 + .0035, z + .0035, -.0003, 'aro'), cuad(m, s * .2318 - .0024, z - .0006, s * .2318 + .0024, z + .0006, -.0005, 'junta')) for s in (-1, 1) for z in (-h + .0073, h - .0073)]
+    return h
+A_ = dict(apoyo='nada', alcance=.05, **E)
+@modelo('ru-patch', **A_)
+def ru_patch(m):   # patchera de 24 bocas, con su tira de etiquetas
+    cara1u(m, 1, 'chapaN')
+    if m.q == 2: return
+    for g_ in range(4):
+        x0 = -.198 + g_ * .101
+        if m.q == 1: cuad(m, x0, -.010, x0 + .092, .004, -.0010, 'hueco'); cuad(m, x0, .0085, x0 + .092, .0145, -.0010, 'serig'); continue
+        cuad(m, x0, .0085, x0 + .092, .0150, -.0004, 'serig'); [(cuad(m, x0 + i * .01533 + .0006, -.0115, x0 + i * .01533 + .0148, .0060, -.0004, 'rj'), cuad(m, x0 + i * .01533 + .0022, -.0080, x0 + i * .01533 + .0132, .0002, -.0007, 'hueco'), cuad(m, x0 + i * .01533 + .0048, .0002, x0 + i * .01533 + .0106, .0026, -.0007, 'hueco'), cuad(m, x0 + i * .01533 + .0045, .0105, x0 + i * .01533 + .0108, .0128, -.0006, 'rj')) for i in range(6)]
+@modelo('ru-switch', **A_)
+def ru_switch(m):   # switch de 48 bocas, con sus leds y cuatro jaulas de fibra
+    cara1u(m, 1, 'chapaN')
+    if m.q == 2: return
+    for g_ in range(4):
+        x0 = -.172 + g_ * .087
+        if m.q == 1: cuad(m, x0, -.0125, x0 + .084, .0125, -.0010, 'blinda'); [cuad(m, x0 + .001, z, x0 + .083, z + .0075, -.0016, 'hueco') for z in (-.0100, .0022)]; cuad(m, x0 + .001, -.0018, x0 + .083, .0015, -.0018, 'estado'); continue
+        cuad(m, x0, -.0130, x0 + .084, .0130, -.0004, 'blinda')
+        for i in range(6):
+            for s in (-1, 1): x = x0 + .007 + i * .014; cuad(m, x - .0057, *sorted((s * .0020, s * .0088))[:1], x + .0057, sorted((s * .0020, s * .0088))[1], -.0007, 'hueco'); a = sorted((s * .0088, s * .0110)); cuad(m, x - .0029, a[0], x + .0029, a[1], -.0007, 'hueco'); a = sorted((s * .0098, s * .0116)); [cuad(m, x + d - .0010, a[0], x + d + .0010, a[1], -.0008, 'estado') for d in ((-.0045, .0045) if (i * 5 + g_ * 3 + s) % 7 > 1 else (-.0045,) if (i + g_) % 2 else ())]
+    [(cuad(m, .1835 + a * .0152 - .0070, z - .0050, .1835 + a * .0152 + .0070, z + .0050, -.0004, 'blinda'), cuad(m, .1835 + a * .0152 - .0060, z - .0040, .1835 + a * .0152 + .0060, z + .0040, -.0007, 'hueco')) for a in (0, 1) for z in (-.0065, .0065)] if m.fino else None
+    [cuad(m, -.212 + i * .007, .0080, -.2095 + i * .007, .0105, -.0006, 'estado' if i != 2 else 'rj') for i in range(4)] if m.fino else None
+@modelo('ru-orden', **A_)
+def ru_orden(m):   # organizador: ducto con sus dedos
+    cara1u(m, 1, 'chapaO')
+    if m.fino: cuad(m, -.212, -.013, .212, .013, -.0004, 'hueco'); [m.caja(-.2075 + i * .0218 - .0035, -.034, -.0165, -.2075 + i * .0218 + .0035, 0, .0165, 'chapaO', r=.0008, sin='+y') for i in range(20)]; m.caja(-.215, -.038, .0125, .215, -.034, .0190, 'chapaO', r=.0008); m.caja(-.215, -.038, -.0190, .215, -.034, -.0125, 'chapaO', r=.0008)
+@modelo('ru-latigos', **A_)
+def ru_latigos(m):   # patch cords de la patchera (arriba, z = 0) al switch, dos U más abajo
+    if not m.fino:
+        if m.q == 1: [cuad(m, x, -.092, x + .010, -.006, -.018, z) for x, z in ((-.17, 'azul'), (-.12, 'serig'), (-.05, 'azul'), (.02, 'amarillo'), (.09, 'azul'), (.15, 'serig'))]
+        else: cuad(m, 0, 0, .001, .001, .01, 'azul')
+        return
+    Z = ('azul', 'azul', 'serig', 'azul', 'amarillo', 'azul', 'serig', 'azul', 'rojo', 'azul', 'serig', 'azul', 'azul', 'amarillo', 'serig', 'azul')
+    for i, z in enumerate(Z):
+        g_, k = divmod(i * 3 % 24, 6); x0 = -.198 + g_ * .101 + k * .01533 + .0077; x1 = -.172 + (g_ * 6 + k + (i % 3)) % 24 * .0145 + .007; b = .030 + .016 * ((i * 7) % 5) / 4; za = -.0035; zb = -2 * U + (.0055 if i % 2 else -.0055)
+        m.caja(x0 - .0052, -.020, za - .0038, x0 + .0052, 0, za + .0034, z, r=0, sin='+y'); m.caja(x1 - .0052, -.020, zb - .0038, x1 + .0052, 0, zb + .0034, z, r=0, sin='+y'); m.tubo(curva([(x0, -.018, za), (x0, -b - .006, za - .008), ((x0 * 2 + x1) / 3, -b - .014, za - .034), ((x0 + x1 * 2) / 3, -b - .012, zb + .034), (x1, -b - .006, zb + .008), (x1, -.018, zb)], 9), .0026, z, 5, tapas=False)
+@modelo('ru-nvr', **A_)
+def ru_nvr(m):   # grabador o servidor de 2U, con sus discos al frente
+    h = cara1u(m, 2, 'chapaO', .03)
+    if m.q == 2: return
+    m.caja(-.216, -.012, -h + .002, .216, 0, h - .002, 'plastN', r=.002 if m.fino else 0, sin='+y'); [cuad(m, *((-.150 + i % 4 * .078, -h + .008 + i // 4 * .039, -.150 + i % 4 * .078 + .073, -h + .008 + i // 4 * .039 + .035)), -.0128, 'chapaG') for i in range(8)]
+    if m.q == 1: cuad(m, -.200, -.006, -.170, .006, -.0136, 'estado'); return
+    for i in range(8): x, z = -.150 + i % 4 * .078, -h + .008 + i // 4 * .039; cuad(m, x + .003, z + .003, x + .062, z + .032, -.0131, 'chapaO'); [cuad(m, x + .006 + k * .0055, z + .008, x + .008 + k * .0055, z + .027, -.0133, 'hueco') for k in range(10)]; cuad(m, x + .0655, z + .024, x + .0690, z + .0275, -.0132, 'estado'); cuad(m, x + .0650, z + .006, x + .0695, z + .018, -.0132, 'plastN')
+    m.cilen((-.190, -.012, .014), (-.190, -.0145, .014), .0075, 'aro', 16, bisel=.0008); [cuad(m, -.196 + i * .007, -.010, -.193 + i * .007, -.007, -.0124, 'estado' if i < 2 else 'rj') for i in range(3)]
+@modelo('ru-ups', **A_)
+def ru_ups(m):   # UPS de 2U: pantalla y rejilla
+    h = cara1u(m, 2, 'chapaO', .03)
+    if m.q == 2: return
+    m.caja(-.216, -.014, -h + .002, .216, 0, h - .002, 'plastN', r=.003 if m.fino else 0, sin='+y'); cuad(m, -.055, -.026, .055, .026, -.0146, 'cristal')
+    if m.q == 1: cuad(m, -.030, -.010, .030, .008, -.0156, 'estado'); return
+    cuad(m, -.040, -.018, .020, .018, -.0149, 'lcd'); [cuad(m, -.036 + i * .0075, -.013, -.0305 + i * .0075, -.004 + i * .0028, -.0152, 'estado' if i < 4 else 'plastG') for i in range(5)]; cuad(m, .006, -.012, .016, .012, -.0152, 'serig'); [m.cilen((.038, -.0142, z), (.038, -.0165, z), .0058, 'aro' if z > 0 else 'plastG', 14, bisel=.0006) for z in (.012, -.010)]
+    for s in (-1, 1): a, b = sorted((s * .068, s * .208)); [m.caja(a, -.0165, z, b, -.013, z + .0036, 'plastN', r=.0006, sin='+y') or cuad(m, a, z + .0036, b, z + .0078, -.0144, 'junta') for z in np.arange(-h + .010, h - .012, .0085)]
+@modelo('ru-bandeja', **A_)
+def ru_bandeja(m):   # bandeja de 2U con el router del proveedor apoyado
+    h = U; m.caja(-.2413, 0, -h + .001, .2413, .003, -h + .040, 'chapaN', r=0, sin='+y'); m.caja(-.219, .003, -h + .004, .219, .20, -h + .006, 'chapaN', r=0); y, z = .055, -h + .006
+    if m.q == 2: return
+    m.caja(-.13, y, z + .004, .05, y + .11, z + .034, 'plast', r=.004 if m.fino else 0, n=2); cuad(m, -.115, z + .016, -.055, z + .021, y - .001, 'estado') if m.q == 1 else [cuad(m, -.115 + i * .011, z + .0175, -.111 + i * .011, z + .0200, y - .0003, 'estado' if i != 4 else 'telaG') for i in range(6)]
+    if m.fino: [m.cano([(x, y + .10, z + .02), (x, y + .102, z + .078)], .013, .007, 'plast', r=.002) for x in (-.12, .04)]; m.caja(.10, y + .01, z, .165, y + .10, z + .030, 'plastN', r=.003); cuad(m, .145, z + .020, .150, z + .023, y + .0097, 'estado')
+@modelo('ru-pdu', **A_)
+def ru_pdu(m):   # regleta de 1U con seis tomas y su llave
+    cara1u(m, 1, 'chapaG')
+    if m.q == 2: return
+    for i in range(6): x = -.165 + i * .056; m.malla(*plana(elipse(.038, .038, 14 if m.fino else 6, 2, x, 0), -.0008), 'rj'); m.fino and [cuad(m, x + d - .0022, -.0022, x + d + .0022, .0022, -.0012, 'hueco') for d in (-.0095, .0095)]
+    m.caja(.170, -.006, -.011, .192, 0, .011, 'rojo', r=.001 if m.fino else 0, sin='+y')
+@modelo('ru-ciego', **A_)
+def ru_ciego(m):   # tapa ciega con ranuras de aire
+    cara1u(m, 1, 'chapaO'); m.fino and [ranuras(m, -.19, .19, z, z + .006, 38, -.0004, 'hueco', .6) for z in (-.013, -.003, .007)]

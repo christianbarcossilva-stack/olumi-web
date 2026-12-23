@@ -1,9 +1,9 @@
 // Equipos de red · qué modelos del taller lleva cada uno (servidor/taller3d/afuera/piezas/red.py) y dónde va cada parte. El frente mira a +z, como todos los equipos.
 // Un switch es una sola malla hecha de partes: su caja, una boca por cada toma del dato, sus jaulas de fibra y chapa lisa en lo que sobra. Dos switches iguales comparten el dibujo aunque uno esté caído.
 import { THREE } from './nucleo.js?v=51';
-import { compuesto } from './afuera.js?v=25';
+import { compuesto, armar } from './afuera.js?v=25';
 const PASO = 0.014, FILA = 0.013, SFP = 0.0152, PARED = -0.02;   // cada cuánto va una boca, el alto de una fila, el ancho de una jaula de fibra y dónde queda la pared (un equipo se cuelga a 2 cm)
-const lugar = (x = 0, y = 0, z = 0, kx = 1, kz = 1, r = 0) => new THREE.Matrix4().makeRotationY(r).setPosition(x, y, z).scale(new THREE.Vector3(kx, 1, kz));
+const lugar = (x = 0, y = 0, z = 0, kx = 1, kz = 1, ky = 1) => new THREE.Matrix4().makeTranslation(x, y, z).scale(new THREE.Vector3(kx, ky, kz));
 // cada caja: ancho, alto, fondo, dónde está su frente (z), su hueco para las bocas [x0, x1], a qué altura está la fila de arriba, cuántas filas entran y cuánto sale atrás el cable
 const CAJAS = { 'sw-5': { w: 0.104, h: 0.026, d: 0.098, z: 0.0502, x: [-0.023, 0.047], y: 0, filas: 1, cable: 0.066 }, 'sw-8': { w: 0.16, h: 0.027, d: 0.102, z: 0.0522, x: [-0.045, 0.067], y: 0, filas: 1, cable: 0.066 }, 'sw-16': { w: 0.284, h: 0.034, d: 0.128, z: 0.0652, x: [-0.096, 0.128], y: 0, filas: 1, cable: 0.066 },
   'sw-24': { w: 0.44, h: 0.0436, d: 0.25, z: 0.16, x: [-0.172, 0.214], y: FILA / 2, filas: 2 }, 'sw-48': { w: 0.44, h: 0.0436, d: 0.32, z: 0.16, x: [-0.172, 0.214], y: FILA / 2, filas: 2 }, 'sw-din': { w: 0.062, h: 0.156, d: 0.11, z: 0.1, x: [-0.009, 0.019], y: 0.026, filas: 8 } };
@@ -41,3 +41,29 @@ export function proveedorDe(p, mont) { const t = p.tipo || 'ont'; if (t === 'rad
   if (t === 'mesh' || t === 'lte') return apoyado([[t, {}, lugar()]], p, mont, { w: 0.112, d: 0.112, abajo: 0.11, atras: t === 'lte' ? -0.049 : -0.056, cable: 0.05 });
   if (posado(p)) return apoyado([['ont', {}, lugar()], ['ont-pie', {}, lugar()]], p, mont, { w: 0.2, d: 0.08, abajo: 0.11, atras: 0 });
   return Object.assign([['ont', {}, lugar(0, 0, -0.016)], ['ont-cables', {}, lugar(0, 0, -0.016)]], { tope: 0 }); }
+
+// ---------- rack sin documentar ----------
+// La cáscara se estira a la medida de la pieza; adentro van equipos creíbles, a su tamaño y en sus U: siempre los mismos para el mismo alto, así todos los racks iguales comparten el dibujo
+const U = 0.04445, RU = { p: ['ru-patch', 1], o: ['ru-orden', 1], w: ['ru-switch', 1], n: ['ru-nvr', 2], u: ['ru-ups', 2], b: ['ru-bandeja', 2], e: ['ru-pdu', 1], c: ['ru-ciego', 1], ' ': [null, 1] };
+function adentro(n) { const D = [], E = []; let a = 0, b = n; const va = (k, y) => { D.push(k); E.push([0, 0, -y * U, 0]); };
+  for (const q of n > 26 ? 'uu n' : n > 13 ? 'u' : '') { const [k, h] = RU[q]; b -= h; if (k) va(k, b + h / 2); }
+  for (const q of n > 26 ? ['pow', 'pow', 'c', 'pow', ' ', 'e', 'b', ' ', 'n', 'c'] : n > 13 ? ['pow', 'pow', 'c', 'b', 'e', 'n'] : n > 7 ? ['pow', 'c', 'b', 'e', 'n'] : ['pow', 'e', 'c']) { const H = [...q].reduce((s, k) => s + RU[k][1], 0); if (a + H > b) continue; if (q === 'pow') va('ru-latigos', a + 0.5); for (const k of q) { if (RU[k][0]) va(RU[k][0], a + RU[k][1] / 2); a += RU[k][1]; } }
+  return D.length ? compuesto('rack-int|' + n, D, E) : null; }
+export function rackDe({ a, f, b, h, c }) { const [k, H, F, arriba, abajo, z] = { pared: ['rack-pared', 0.5, 0.45, 0.022, 0.02, f / 2 - 0.0795 * f / 0.45], abierto: ['rack-abierto', 2, 0.5, 0.05, 0.1, 0.0405] }[c] || ['rack-piso', 2, 0.8, 0.04, 0.1, f / 2 - 0.0845 * f / 0.8], ky = h / H, n = Math.floor((h - (arriba + abajo) * ky) / U), ad = n > 2 && adentro(n);
+  return [[k, {}, lugar(0, b, 0, a / 0.6, f / F, ky)], ...(ad ? [[ad, {}, lugar(0, b + h - arriba * ky, z, a / 0.6)]] : [])]; }
+
+// ---------- barrera ----------
+// el gabinete en el origen (el brazo sale hacia +x, a 0,95 m) y el brazo de largo L contado desde x0, en tramos de unos 80 cm. Devuelve el brazo, que gira en z sobre su eje
+export function barreraAuto(g, L, color, x0, ctx) { const os = document.documentElement.dataset.tema === 'oscuro', o = new THREE.Group(), fin = x0 - 0.06 + L, a = 0.16, n = Math.max(1, Math.round((fin - a) / 0.8)), t = (fin - a) / n; o.position.set(0.06, 0.95, 0.19); g.add(o);
+  armar(o, [[compuesto('brazo|' + fin.toFixed(2), ['bar-cola', ...Array(n).fill('bar-tramo'), 'bar-punta'], [undefined, ...Array.from({ length: n }, (_, i) => [0, a + i * t, 0, 0, t / 0.8]), [0, fin, 0, 0]]), {}]], [0.1, 0.1, 0.1], ctx); armar(g, [['bar-gabinete', { a: color, luces: os }]], [0.36, 1.05, 0.32], ctx); return o; }
+
+// ---------- cableado y energía ----------
+// la plaqueta de red: su tapa, una boca por jack y, donde sobra un lugar, un módulo ciego
+export function plaqueta(n) { const c = n <= 2 ? n : n <= 4 ? 2 : 3, f = Math.min(4, Math.ceil(n / c)), h = 0.07 + f * 0.03, m = Math.min(n, c * f), D = ['toma-base-' + c + f], E = [undefined]; for (let i = 0; i < c * f; i++) { D.push(i < m ? 'toma-boca' : 'toma-ciega'); E.push([0, (i % c - (c - 1) / 2) * 0.03, h / 2 - 0.05 - Math.floor(i / c) * 0.03, 0]); } return compuesto('toma|' + m, D, E); }
+// cajas de paso y registros: cada tipo a la medida y del color que tenga la pieza. D: [tipo, nombre, ancho, alto, fondo, color]
+export function cajaDe(p, D) { const w = +p.ancho || D[2], h = +p.alto || D[3], e = +p.fondo || D[4], y = +(p.y ?? 2.4), a = p.color || D[5], techo = p.donde === 'techo';
+  if (D[0] === 'registro') return [['caja-registro', { a }, lugar(0, 0, 0, w / 0.4, w / 0.4)]]; if (D[0] === 'octogonal') return [['caja-octogonal', { a }, lugar(0, y, 0, w / 0.1, w / 0.1, e / 0.05)]];
+  const m = lugar(0, 0, 0, w / D[2], e / D[4], h / D[3]); return [['caja-' + D[0], { a }, (techo ? new THREE.Matrix4().makeRotationX(Math.PI / 2) : new THREE.Matrix4()).setPosition(0, y, 0).multiply(m)]]; }
+// lo eléctrico que va contra una pared: medidores, tablero y toma industrial (los caños los pone detalles.js). null: no es de acá
+export function electrico(p, D) { const y = +(p.y ?? D.y); if (p.tipo === 'medidor') { const n = Math.max(1, Math.min(12, +(p.cant || D.n1) | 0)); return Array.from({ length: n }, (_, i) => ['medidor', { a: '#3ddc84', luces: true }, lugar((i + 0.5 - n / 2) * 0.27, y, 0)]); }
+  if (p.tipo === 'tablero') return [['tablero-pared', { a: p.color || D.color }, lugar(0, y, 0, +(p.ancho || D.ancho) / 0.5, 1, +(p.alto || D.alto) / 0.7)]]; return p.tipo === 'tomaind' ? [['toma-cee', {}, lugar(0, y, 0)]] : null; }

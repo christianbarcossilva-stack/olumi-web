@@ -480,24 +480,26 @@ const arco = (cx, cz, r, a0, a1, n = 24) => Array.from({ length: n + 1 }, (_, i)
 // el kit de una puerta con control: cerradura (electroimán arriba con su contraplaca en la hoja, cerradura en la hoja o pestillo en el marco),
 // sensor magnético arriba, botón de salida y pulsador de emergencia del lado de adentro, cablecanal hasta el techo y, en una esclusa, la luz arriba del marco
 // que se pone roja mientras la otra puerta está abierta. Adentro es z < 0 (el lector va afuera, en z > 0). Las medidas son las de los equipos de catálogo.
-function kitPuerta(g, p, w, H, gr, giro, luces, luz, marco, techo) { const os = oscuro(), acero = mat('#b9bec4', { roughness: 0.3, metalness: 0.8 }), blanco = mat('#f3f4f2', { roughness: 0.5 }), zi = -gr / 2, cer = p.cerradura || 'iman', hoja = giro[giro.length - 1];
-  if (cer === 'iman') { caja(g, w / 2 - 0.3, H - 0.085, zi - 0.045, w / 2 - 0.04, H - 0.03, zi - 0.005, acero); caja(g, w / 2 - 0.31, H - 0.03, zi - 0.05, w / 2 - 0.03, H - 0.022, zi, mat('#8a9097', { metalness: 0.7, roughness: 0.4 }));   // electroimán de 280 kg (250 × 48 × 26 mm) con su escuadra
-    if (hoja) { const { o, s, lw } = hoja, x1 = s > 0 ? lw - 0.03 : -lw + 0.03; caja(o, Math.min(x1, x1 - s * 0.19), H - 0.14, -0.034, Math.max(x1, x1 - s * 0.19), H - 0.09, -0.022, acero); } }   // contraplaca atornillada a la hoja
-  else if (cer === 'electrica' && hoja) { const { o, s, lw } = hoja, x = s > 0 ? lw - 0.05 : -lw + 0.05; caja(o, x - 0.018, 0.92, -0.04, x + 0.018, 1.14, 0.04, mat('#2a2d31', { roughness: 0.5, metalness: 0.4 })); caja(g, w / 2 - 0.012, 0.95, -0.03, w / 2 + 0.03, 1.12, 0.03, acero); }
-  else if (cer === 'pestillo') caja(g, w / 2 + 0.005, 0.93, -0.025, w / 2 + 0.03, 1.15, 0.025, mat('#c8a24a', { metalness: 0.75, roughness: 0.35 }));   // pestillo eléctrico embutido en la jamba
-  if (p.sensor !== false) { caja(g, w / 2 - 0.16, H - 0.02, zi - 0.03, w / 2 - 0.09, H - 0.004, zi - 0.012, blanco); if (hoja) { const { o, s, lw } = hoja, x = s > 0 ? lw - 0.125 : -lw + 0.125; caja(o, x - 0.03, H - 0.07, -0.032, x + 0.03, H - 0.056, -0.022, blanco); } }   // contacto magnético: la parte fija en el marco y el imán en la hoja
-  const bx = w / 2 + 0.2, zb = zi - 0.012; if (p.boton !== false) { caja(g, bx - 0.043, 1.07, zb - 0.01, bx + 0.043, 1.156, zb + 0.004, acero); malla(g, CIL24, mat('#1f9d55', { roughness: 0.4 }), bx, 1.113, zb - 0.016, 0.026, 0.012, 0.026, false).rotation.x = Math.PI / 2; }   // botón de salida de acero inoxidable (86 × 86 mm)
-  if (p.emergencia) { caja(g, bx - 0.045, 1.36, zb - 0.045, bx + 0.045, 1.45, zb, mat('#1f9d55', { roughness: 0.45 })); caja(g, bx - 0.03, 1.375, zb - 0.047, bx + 0.03, 1.435, zb - 0.044, mat('#e9f5ee', { roughness: 0.1, transparent: true, opacity: 0.8 })); }   // pulsador de emergencia verde con su vidrio
+function kitPuerta(g, p, w, H, gr, giro, va, techo) { const blanco = mat('#f3f4f2', { roughness: 0.5 }), zi = -gr / 2, cer = p.cerradura || 'iman', hoja = giro[giro.length - 1], PI = Math.PI, enHoja = (k, x, y, z, r = 0) => { if (hoja) hoja.lleva.push([k, {}, gira(x, y, z, r)]); }, canto = d => hoja ? (hoja.s > 0 ? hoja.lw - d : d - hoja.lw) : 0;
+  if (cer === 'iman') { va('acc-iman', w / 2 - 0.17, H - 0.0575, zi, PI); enHoja('acc-contraplaca', canto(0.125), H - 0.115, -0.022, PI); }   // electroimán de 280 kg con su escuadra, y la contraplaca atornillada a la hoja
+  else if (cer === 'electrica' && hoja) { enHoja('acc-cerradura', canto(0.05), 1.03, 0); va('acc-pestillo', w / 2 + 0.009, 1.035, 0); }
+  else if (cer === 'pestillo') va('acc-pestillo', w / 2 + 0.0175, 1.04, 0);   // embutido en la jamba
+  if (p.sensor !== false) { va('acc-contacto', w / 2 - 0.125, H - 0.012, zi - 0.012, PI); enHoja('acc-contacto', canto(0.125), H - 0.063, -0.022, PI); }   // contacto magnético: la parte fija en el marco y el imán en la hoja
+  const bx = w / 2 + 0.2, zb = zi - 0.012; if (p.boton !== false) va('acc-boton', bx, 1.113, zi, PI); if (p.emergencia) va('acc-emergencia', bx, 1.405, zi, PI);
   if (techo) { const yb = p.emergencia ? 1.455 : 1.16; caja(g, bx - 0.011, yb, zb - 0.012, bx + 0.011, techo, zb + 0.004, blanco); caja(g, bx - 0.011, techo - 0.03, zb - 0.012, w / 2 - 0.05, techo - 0.008, zb + 0.004, blanco); }   // cablecanal blanco de 20 × 10 hasta arriba
-  if (p.esclusa) for (const z of [gr / 2 + 0.025, zi - 0.025]) { caja(g, -0.07, H + 0.03, z - 0.012, 0.07, H + 0.1, z + 0.012, mat('#202327', { roughness: 0.5 })); const m = luz(); luces.push(m); caja(g, -0.055, H + 0.045, z - 0.016, 0.055, H + 0.085, z + 0.016, m); } }   // luz de paso de la esclusa, de los dos lados
+  if (p.esclusa) { va('acc-luz', 0, H + 0.065, gr / 2 + 0.013); va('acc-luz', 0, H + 0.065, zi - 0.013, PI); } }   // luz de paso de la esclusa, de los dos lados
+// un lugar en la pieza: dónde y hacia dónde mira
+const gira = (x = 0, y = 0, z = 0, r = 0) => new THREE.Matrix4().makeRotationY(r).setPosition(x, y, z);
 function armarAcceso(p, ctx) { const g = new THREE.Group(), os = oscuro(), c = ACC[p.clase] ? p.clase : 'puerta', A = ACC[c], w = Math.max(0.4, p.ancho || A.w), H = A.h, v = (ctx.vivo && ctx.vivo(p)) || { estado: 'cerrada' };
-  const col = colorAcceso(v.estado), luz = () => new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 1.6, roughness: 0.3 });
+  const col = colorAcceso(v.estado);
   const piso = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.95, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -10, polygonOffsetUnits: -10 });
   const velo = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: os ? 0.16 : 0.12, depthWrite: false, toneMapped: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -9, polygonOffsetUnits: -9 });
   const marco = mat('#2b2e35', { roughness: 0.4, metalness: 0.45 }), claro = mat('#e4e6ea', { roughness: 0.55 }), vidrio = mat('#d6e8f1', { roughness: 0.05, metalness: 0.2, transparent: true, opacity: 0.3, depthWrite: false });
-  const luces = [], gr = 0.15, alto = altoVista(c === 'porton' ? 2.5 : 2.6, ctx), muro = p.muro !== false && !p.enMuro && c !== 'barrera', pon = (geo, m) => { const k = new THREE.Mesh(geo, m); k.renderOrder = 2; g.add(k); return k; };
-  // un lector: caja negra con su luz; de noche, con un halo chico
-  const lector = (x, y, z, cara = 1) => { caja(g, x - 0.045, y - 0.07, z - 0.016, x + 0.045, y + 0.07, z + 0.016, negro()); const m = luz(); luces.push(m); malla(g, BOLA, m, x, y + 0.035, z + cara * 0.02, 0.026, 0.026, 0.026, false); if (os) luces.push(brillo(g, x, y + 0.035, z + cara * 0.06, 0.5, col, 0.55).material); };
+  // lo que lleva de los modelos del taller (acceso.py): cada uno con el color del estado, que se cambia sin rearmar
+  const luces = [], Q = [], va = (k, x, y, z, r) => Q.push([k, { a: col, luces: true }, gira(x, y, z, r)]);
+  const gr = 0.15, alto = altoVista(c === 'porton' ? 2.5 : 2.6, ctx), muro = p.muro !== false && !p.enMuro && c !== 'barrera', pon = (geo, m) => { const k = new THREE.Mesh(geo, m); k.renderOrder = 2; g.add(k); return k; };
+  // un lector con la espalda en z; cara: 1 mira a z+, -1 a z−. De noche, con un halo chico
+  const lector = (x, y, z, cara = 1) => { va('acc-lector', x, y, z, cara > 0 ? 0 : Math.PI); if (os) luces.push(brillo(g, x, y + 0.042, z + cara * 0.07, 0.5, col, 0.55).material); };
   const pared = (x0, x1, m = mat('#eceeef', { roughness: 0.92 }), a = alto) => { if (x1 - x0 > 0.02) caja(g, x0, 0, -gr / 2, x1, a, gr / 2, m); };
   const reja = mat('#5b656d', { roughness: 0.6, metalness: 0.5, transparent: true, opacity: 0.45, depthWrite: false });
   if (c === 'puerta' || c === 'doble' || c === 'vidrio') { const tinte = p.hc && c !== 'vidrio' ? mat(p.hc, { roughness: 0.42, metalness: 0.1 }) : null;
@@ -508,22 +510,17 @@ function armarAcceso(p, ctx) { const g = new THREE.Group(), os = oscuro(), c = A
       if (c === 'vidrio') { caja(o, s > 0 ? 0 : -lw, 0.02, -0.02, s > 0 ? lw : 0, hh, 0.02, vidrio, false); caja(o, s > 0 ? 0 : -lw, 0.02, -0.025, s > 0 ? lw : 0, 0.12, 0.025, marco); caja(o, s > 0 ? 0 : -lw, hh - 0.06, -0.025, s > 0 ? lw : 0, hh, 0.025, marco); }
       else caja(o, s > 0 ? 0 : -lw, 0.02, -0.022, s > 0 ? lw : 0, hh, 0.022, tinte || claro);
       if (p.visor && c !== 'vidrio' && hh > 1.6) visor((sx, sy, sz, px, py, m) => caja(o, px - sx / 2, py - sy / 2, -sz / 2, px + sx / 2, py + sy / 2, sz / 2, m, false), lw, hh, s * lw / 2, 0, p.hc); if (hh > 1.8 && c !== 'vidrio' && (p.rotulo || p.cierra)) herraje(o, p, lw, hh, s * lw / 2, 0);
-      if (hh > 1.1) caja(o, s * (lw - 0.1) - 0.015, 0.98, -0.07, s * (lw - 0.1) + 0.015, 1.12, 0.07, marco);   // manija
-      giro.push({ o, s, lw }); }
+      giro.push({ o, s, lw, lleva: hh > 1.1 ? [['acc-barral', {}, gira(s * (lw - 0.1), 1.05, 0)]] : [] }); }   // un barral de cada lado
     // en el piso: el giro punteado de cada hoja y la zona de paso, como en el plano
     for (const { o, s, lw } of giro) { pon(punteado(arco(o.position.x, 0, lw, s > 0 ? 0 : Math.PI, s > 0 ? -1.4 : Math.PI + 1.4), 0.045, 0.05), piso);
       pon(new THREE.CircleGeometry(lw, 24, s > 0 ? 0 : Math.PI - 1.4, 1.4).rotateX(-Math.PI / 2).translate(o.position.x, 0.048, 0).scale(1, 1, -1), velo); }
     g.userData.anima = giro.map(({ o, s }) => ({ o, eje: 'ry', cerrado: 0, abierto: s * 1.35 }));
-    const lx = w / 2 + 0.2; lector(lx, 1.15, gr / 2 + 0.02); if (p.lector === 'ambos') lector(lx, 1.15, -gr / 2 - 0.02, -1);
-    if (alto > 1.6) kitPuerta(g, p, w, H, gr, giro, luces, luz, marco, (p.enMuro || muro) && alto > H + 0.2 ? alto : 0); }
+    const lx = w / 2 + 0.2; lector(lx, 1.15, gr / 2); if (p.lector === 'ambos') lector(lx, 1.15, -gr / 2, -1);
+    if (alto > 1.6) kitPuerta(g, p, w, H, gr, giro, va, (p.enMuro || muro) && alto > H + 0.2 ? alto : 0);
+    for (const h of giro) if (h.lleva.length) AF.armar(h.o, h.lleva, [0.02, 0.02, 0.02], ctx); }
   else if (c === 'lector') {
     // solo el lector, pegado a la pared (la puerta es del edificio o de la pared): el frente mira hacia z+
-    const tl = p.tipoLector || 'tarjeta', acero = mat('#b9bec4', { roughness: 0.3, metalness: 0.8 }), m = luz(); luces.push(m);
-    if (tl === 'facial') { caja(g, -0.055, 1.3, 0, 0.055, 1.56, 0.03, negro()); caja(g, -0.045, 1.36, 0.03, 0.045, 1.5, 0.033, mat('#16324a', { roughness: 0.15, metalness: 0.3, emissive: '#1d4f7a', emissiveIntensity: os ? 0.8 : 0.25 }), false); malla(g, BOLA, m, 0, 1.53, 0.032, 0.012, 0.012, 0.012, false); caja(g, -0.03, 1.31, 0.03, 0.03, 1.33, 0.034, m, false); }   // terminal facial (110 × 260 mm)
-    else if (tl === 'placa') { caja(g, -0.16, 1.06, 0, 0.16, 1.2, 0.012, acero); caja(g, -0.145, 1.08, 0.012, -0.065, 1.18, 0.03, negro()); malla(g, BOLA, m, -0.105, 1.16, 0.031, 0.008, 0.008, 0.008, false);   // placa de acero: lector,
-      const bt = new THREE.Mesh(CIL24, mat('#2f6fd6', { emissive: '#2f6fd6', emissiveIntensity: os ? 1.2 : 0.5, roughness: 0.3 })); bt.scale.set(0.034, 0.01, 0.034); bt.rotation.x = Math.PI / 2; bt.position.set(-0.005, 1.13, 0.016); g.add(bt);   // botón de salida sin contacto (luz azul)
-      caja(g, 0.06, 1.075, 0.012, 0.15, 1.185, 0.022, mat('#f6f6f4', { roughness: 0.5 })); }   // y la llave de luz
-    else { caja(g, -0.04, 1.28, 0, 0.04, 1.47, 0.03, negro()); caja(g, -0.03, 1.3, 0.03, 0.03, 1.37, 0.032, mat('#2a2e33', { roughness: 0.3 }), false); malla(g, BOLA, m, 0, 1.43, 0.032, 0.011, 0.011, 0.011, false); }   // lector de tarjeta con teclado
+    const tl = p.tipoLector || 'tarjeta'; va(...{ facial: ['acc-facial', 0, 1.43, 0], placa: ['acc-placa', 0, 1.13, 0] }[tl] || ['acc-teclado', 0, 1.375, 0]);
     if (os) luces.push(brillo(g, 0, 1.3, 0.08, 0.35, col, 0.45).material); g.userData.anima = []; }
   else if (c === 'porton') {
     // portón corredizo de reja: corre sobre su riel hacia la izquierda, por detrás del tramo de cerco
@@ -532,25 +529,21 @@ function armarAcceso(p, ctx) { const g = new THREE.Group(), os = oscuro(), c = A
     caja(o, -w / 2, 0.06, 0.07, w / 2, 0.14, 0.13, mm); caja(o, -w / 2, hp - 0.08, 0.07, w / 2, hp, 0.13, mm); for (let x = -w / 2; x <= w / 2 + 1e-3; x += 0.14) caja(o, x - 0.018, 0.06, 0.082, x + 0.018, hp, 0.118, mm, false);
     caja(g, w / 2 + 0.02, 0, 0.0, w / 2 + 0.16, Math.min(alto, 2.4), 0.2, marco);   // poste de llegada
     pon(punteado([[-w * 1.5, 0.1], [w / 2, 0.1]], 0.05, 0.05), piso); pon(new THREE.PlaneGeometry(w, 1.2).rotateX(-Math.PI / 2).translate(0, 0.048, 0.75), velo);
-    g.userData.anima = [{ o, eje: 'x', cerrado: 0, abierto: -w * 0.97 }]; lector(w / 2 + 0.75, 1.15, 0.9); caja(g, w / 2 + 0.7, 0, 0.86, w / 2 + 0.8, 1.05, 0.94, marco); }
+    g.userData.anima = [{ o, eje: 'x', cerrado: 0, abierto: -w * 0.97 }]; va('acc-columna', w / 2 + 0.75, 0, 0.9); lector(w / 2 + 0.75, 1.1, 0.995); }
   else if (c === 'molinete') {
     // molinete de trípode: el gabinete a un lado, el rotor inclinado y tres brazos; cada pasada gira un tercio de vuelta
-    const mm = mat('#c9ced4', { roughness: 0.3, metalness: 0.7 }), x0 = -w / 2;
-    caja(g, x0 - 0.3, 0, -0.42, x0, 0.92, 0.42, mm); caja(g, x0 - 0.31, 0.92, -0.43, x0 + 0.01, 0.98, 0.43, marco);
-    if (muro) { caja(g, w / 2, 0, -0.4, w / 2 + 0.05, 1.0, 0.4, vidrio, false); caja(g, w / 2, 0.98, -0.42, w / 2 + 0.06, 1.02, 0.42, marco); }
-    const piv = new THREE.Group(), eje = new THREE.Vector3(1, -1, 0).normalize(); piv.position.set(x0 + 0.02, 0.86, 0); piv.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), eje); g.add(piv);
-    const rot = new THREE.Group(); piv.add(rot); malla(rot, CIL24, mm, 0, 0.02, 0, 0.14, 0.08, 0.14);
-    const d0 = new THREE.Vector3(1, 0, 0).applyQuaternion(piv.quaternion.clone().invert()), t0 = Math.atan2(d0.z, d0.x), L = w - 0.04;
-    for (let k = 0; k < 3; k++) { const t = t0 + k * 2 * Math.PI / 3, d = new THREE.Vector3(Math.cos(t) * Math.SQRT1_2, Math.SQRT1_2, Math.sin(t) * Math.SQRT1_2), b = new THREE.Mesh(CIL, mm);
-      b.scale.set(0.035, L, 0.035); b.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d); b.position.copy(d).multiplyScalar(L / 2); b.castShadow = true; rot.add(b); }
+    const x0 = -w / 2, arriba = new THREE.Vector3(0, 1, 0), cero = new THREE.Vector3(); va('mol-gabinete', x0 - 0.15, 0, 0); if (muro) va('mol-vidrio', w / 2 + 0.025, 0, 0);
+    const piv = new THREE.Group(), eje = new THREE.Vector3(1, -1, 0).normalize(); piv.position.set(x0 + 0.02, 0.86, 0); piv.quaternion.setFromUnitVectors(arriba, eje); g.add(piv);
+    const rot = new THREE.Group(), d0 = new THREE.Vector3(1, 0, 0).applyQuaternion(piv.quaternion.clone().invert()), t0 = Math.atan2(d0.z, d0.x), R = [['mol-rotor', {}, gira()]]; piv.add(rot);
+    for (let k = 0; k < 3; k++) { const t = t0 + k * 2 * Math.PI / 3, d = new THREE.Vector3(Math.cos(t) * Math.SQRT1_2, Math.SQRT1_2, Math.sin(t) * Math.SQRT1_2); R.push(['mol-brazo', {}, new THREE.Matrix4().compose(cero, new THREE.Quaternion().setFromUnitVectors(arriba, d), new THREE.Vector3(1, (w - 0.04) / 0.58, 1))]); } AF.armar(rot, R, [0.1, 0.1, 0.1], ctx);
     for (const z of [-0.45, 0.45]) pon(punteado([[x0, z], [w / 2, z]], 0.045, 0.05), piso); pon(new THREE.PlaneGeometry(w, 0.9).rotateX(-Math.PI / 2).translate(0, 0.048, 0), velo);
-    g.userData.anima = [{ o: rot, eje: 'ry', cerrado: 0, vuelta: 2 * Math.PI / 3 }]; const m = luz(); luces.push(m); caja(g, x0 - 0.26, 0.985, 0.12, x0 - 0.04, 0.995, 0.34, m); if (os) luces.push(brillo(g, x0 - 0.15, 1.05, 0.23, 0.6, col, 0.5).material); }
+    g.userData.anima = [{ o: rot, eje: 'ry', cerrado: 0, vuelta: 2 * Math.PI / 3 }]; if (os) luces.push(brillo(g, x0 - 0.15, 1.05, 0.23, 0.6, col, 0.5).material); }
   else {
     // barrera vehicular: columna, brazo a rayas que sube y la línea de frenado punteada en el piso
-    const b = new THREE.Group(); b.position.x = -w / 2 - 0.25; g.add(b); const o = CE.barreraAuto(b, w + 0.15, '#e6b422', 0.22);
-    caja(g, w / 2 + 0.05, 0, 0.15, w / 2 + 0.13, 0.86, 0.23, marco); for (const z of [0.145, 0.225]) caja(g, w / 2 + 0.04, 0.84, z, w / 2 + 0.14, 1.0, z + 0.012, marco);   // horquilla de apoyo
+    const b = new THREE.Group(); b.position.x = -w / 2 - 0.25; g.add(b); const o = RED.barreraAuto(b, w + 0.15, '#e6b422', 0.22, ctx); va('bar-apoyo', w / 2 + 0.09, 0, 0.19);
     pon(punteado([[-w / 2, 0.7], [w / 2, 0.7]], 0.08, 0.05, 0.4, 0.22), piso); pon(new THREE.PlaneGeometry(w, 2.8).rotateX(-Math.PI / 2).translate(0, 0.048, 1.4), velo);
-    g.userData.anima = [{ o, eje: 'rz', cerrado: 0, abierto: 1.42 }]; caja(g, -w / 2 - 0.75, 0, 1.9, -w / 2 - 0.6, 1.0, 2.05, marco); lector(-w / 2 - 0.675, 1.1, 2.07); }
+    g.userData.anima = [{ o, eje: 'rz', cerrado: 0, abierto: 1.42 }]; va('acc-columna', -w / 2 - 0.675, 0, 1.975); lector(-w / 2 - 0.675, 1.1, 2.07); }
+  AF.armar(g, Q, [0.02, 0.02, 0.02], ctx); luces.push({ color: { set: c => { for (const q of Q) q[1].a = c; if (ctx.afuera) ctx.afuera.pintar(g, c, true); } } });   // cambia de color sin rearmar, también si el modelo todavía está bajando
   g.userData.luces = luces; g.userData.pisos = [piso, velo]; g.userData.sinAplanar = true; return g; }
 
 // ---------- tipos ----------
@@ -607,10 +600,8 @@ let JUNCO = null, PIEDRA = null, TEX_HUELLA = null;
 // los jacks de una toma o un puesto: «A01 A02», «A01, A02» o «A01-A04» (rango)
 export function jacksDe(p) { const out = []; for (const t of String(p.jacks || '').split(/[\s,;]+/)) { if (!t) continue; const m = t.match(/^([A-Za-z]*)(\d+)-([A-Za-z]*)(\d+)$/); if (m && m[1] === (m[3] || m[1]) && +m[4] >= +m[2] && +m[4] - +m[2] < 48) { for (let i = +m[2]; i <= +m[4]; i++) out.push(m[1] + String(i).padStart(m[2].length, '0')); } else out.push(t); } return out; }
 // la plaqueta: blanca, con un jack oscuro por boca y los códigos impresos arriba (de frente hacia +z)
-function placa(J, n) { const g = new THREE.Group(), cols = n <= 2 ? n : n <= 4 ? 2 : 3, filas = Math.ceil(n / cols), w = 0.04 + cols * 0.03, h = 0.07 + filas * 0.03;
-  caja(g, -w / 2, -h / 2, -0.006, w / 2, h / 2, 0.006, mat('#f6f6f3', { roughness: 0.4 }), false);
-  for (let i = 0; i < n; i++) { const c = i % cols, f = Math.floor(i / cols), x = -w / 2 + 0.02 + 0.03 * c + 0.015, y = h / 2 - 0.05 - f * 0.03; caja(g, x - 0.008, y - 0.007, 0.004, x + 0.008, y + 0.007, 0.008, mat('#1f2326', { roughness: 0.5 }), false); }
-  if (J.length) { const t = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.008, 0.022), new THREE.MeshBasicMaterial({ map: textoTex(J.join(' '), '#ffffff', '#1d3f8f', 512, 96), transparent: false })); t.position.set(0, h / 2 - 0.018, 0.0065); g.add(t); }
+function placa(J, n, ctx) { const g = AF.armar(new THREE.Group(), [[RED.plaqueta(n), {}]], [0.08, 0.08, 0.01], ctx), cols = n <= 2 ? n : n <= 4 ? 2 : 3, w = 0.04 + cols * 0.03, h = 0.07 + Math.min(4, Math.ceil(n / cols)) * 0.03;
+  if (J.length) { const t = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.012, 0.019), new THREE.MeshBasicMaterial({ map: textoTex(J.join(' '), '#ffffff', '#1d3f8f', 512, 96), transparent: false })); t.position.set(0, h / 2 - 0.0175, 0.0065); g.add(t); }
   return g; }
 // loma o terraplén de pasto o tierra: sube desde el borde con la ladera pedida. «loma» es redondeada y algo despareja; «meseta» queda plana arriba
 export function lomaDe(p) { const A = +p.alto, P = p.pts; if (!(A > 0) || !P || P.length < 3) return null; const C = [...P, P[0]], bb = cajaDe(P), nat = p.forma !== 'meseta'; let w = Math.max(0.5, A * (+p.talud || 2));
@@ -1147,22 +1138,22 @@ export const TIPOS = {
   // «jacks»: los códigos del plano separados por espacio o coma (A01 A02). «rack»: a qué rack va el cable. Lo lee la documentación.
   toma: { n: 'Toma de red (plaqueta)', g: 'Equipos', forma: 'punto', capa: 'equipos', etiqueta: p => jacksDe(p).join(' ') || p.nombre, def: { montaje: 'pared', y: 0.35 },
     campos: [F.nombre, { k: 'jacks', n: 'Jacks (como en el plano: A01 A02)', t: 'txt' }, { k: 'montaje', n: 'Dónde va', t: 'sel', ops: [['pared', 'En la pared'], ['piso', 'Caja de piso'], ['techo', 'En el techo (para un AP o una cámara)']] }, { k: 'y', n: 'Altura (m)', t: 'num', min: 0, max: 6, paso: 0.05 }, { k: 'rack', n: 'Va al rack', t: 'txt' }, { k: 'notas', n: 'Notas', t: 'area' }, F.r],
-    armar(p) { const g = new THREE.Group(), J = jacksDe(p), n = Math.max(1, J.length), mont = p.montaje || 'pared', pl = placa(J, n);
-      if (mont === 'piso') { caja(g, -0.09, 0, -0.09, 0.09, 0.05, 0.09, mat('#8d9398', { roughness: 0.5, metalness: 0.6 })); pl.rotation.x = -Math.PI / 2; pl.position.set(0, 0.052, 0); g.add(pl); }
-      else if (mont === 'techo') { const y = p.y ?? 2.55; pl.rotation.x = Math.PI / 2; pl.position.set(0, y, 0); g.add(pl); const k = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.03, 20), mat('#f3f4f2', { roughness: 0.5 })); k.position.y = y - 0.03; g.add(sombra(k)); }
+    armar(p, ctx) { const g = new THREE.Group(), J = jacksDe(p), n = Math.max(1, J.length), mont = p.montaje || 'pared', pl = placa(J, n, ctx);
+      if (mont === 'piso') { AF.armar(g, [['toma-piso', {}]], [0.18, 0.05, 0.18], ctx); pl.rotation.x = -Math.PI / 2; pl.position.set(0, 0.052, 0); g.add(pl); }
+      else if (mont === 'techo') { const y = p.y ?? 2.55; pl.rotation.x = Math.PI / 2; pl.position.set(0, y - 0.006, 0); g.add(pl); AF.armar(g, [['toma-techo', {}, gira(0, y + 0.045, 0)]], [0.1, 0.02, 0.1], ctx); }
       else { pl.position.set(0, p.y ?? 0.35, 0.007); g.add(pl); }
       g.userData.sinAplanar = true; return g; } },
   puesto: { n: 'Puesto de trabajo (mesa con jacks)', g: 'Equipos', forma: 'punto', capa: 'equipos', etiqueta: p => jacksDe(p).join(' ') || p.nombre, def: { ancho: 1.4, fondo: 0.7, tipo: 'puesto', color: '#e8e2d6' },
     variantes: [{ n: 'Puesto de trabajo', o: { tipo: 'puesto', ancho: 1.4, fondo: 0.7 } }, { n: 'Mesa de reunión con tomas', o: { tipo: 'mesa', ancho: 2.4, fondo: 1.1 } }],
     campos: [F.nombre, { k: 'jacks', n: 'Jacks (como en el plano: B01 B02)', t: 'txt' }, { k: 'tipo', n: 'Tipo', t: 'sel', ops: [['puesto', 'Puesto (una silla)'], ['mesa', 'Mesa de reunión (sillas a los dos lados)']] }, F.ancho('Largo (m)', 0.6, 6), F.fondo('Fondo (m)', 0.4, 2), F.color('Color de la tapa'), { k: 'rack', n: 'Va al rack', t: 'txt' },
       { k: 'bandeja', n: 'Bandeja para cables debajo de la tapa', t: 'bool' }, { k: 'columna', n: 'Columna por donde suben los cables del piso', t: 'sel', ops: [['', 'Ninguna'], ['centro', 'Al medio, atrás (en la mesa de reunión, al centro)'], ['izq', 'En la esquina de atrás, a la izquierda'], ['der', 'En la esquina de atrás, a la derecha']] }, F.r],
-    armar(p) { const g = new THREE.Group(), w = +p.ancho || 1.4, d = +p.fondo || 0.7, top = 0.74, mt = mat(p.color || '#e8e2d6', { roughness: 0.6 }), mf = mat('#3a3f44', { roughness: 0.45, metalness: 0.6 }), J = jacksDe(p);
+    armar(p, ctx) { const g = new THREE.Group(), w = +p.ancho || 1.4, d = +p.fondo || 0.7, top = 0.74, mt = mat(p.color || '#e8e2d6', { roughness: 0.6 }), mf = mat('#3a3f44', { roughness: 0.45, metalness: 0.6 }), J = jacksDe(p);
       caja(g, -w / 2, top - 0.025, -d / 2, w / 2, top, d / 2, mt);
       for (const sx of [-1, 1]) { const x = sx * (w / 2 - 0.05); caja(g, x - 0.025, 0, -d / 2 + 0.05, x + 0.025, top - 0.025, -d / 2 + 0.1, mf); caja(g, x - 0.025, 0, d / 2 - 0.1, x + 0.025, top - 0.025, d / 2 - 0.05, mf); caja(g, x - 0.025, 0, -d / 2 + 0.05, x + 0.025, 0.04, d / 2 - 0.05, mf); }
       if (p.tipo !== 'mesa') caja(g, -w / 2 + 0.02, top, -d / 2, w / 2 - 0.02, top + 0.32, -d / 2 + 0.025, mat('#7d8a8f', { roughness: 0.9 }));   // panel de atrás
       // caja de mesa con los jacks (atrás al medio; en la mesa de reunión, al centro)
       const cz = p.tipo === 'mesa' ? 0 : -d / 2 + 0.09; caja(g, -0.1, top, cz - 0.04, 0.1, top + 0.03, cz + 0.04, mat('#2f3337', { roughness: 0.4, metalness: 0.5 }));
-      if (J.length) { const pl = placa(J, J.length); pl.rotation.x = -Math.PI / 2; pl.position.set(0, top + 0.032, cz); pl.scale.setScalar(0.9); g.add(pl); }
+      if (J.length) { const pl = placa(J, J.length, ctx); pl.rotation.x = -Math.PI / 2; pl.position.set(0, top + 0.032, cz); pl.scale.setScalar(0.9); g.add(pl); }
       const mb = mat('#4a5056', { roughness: 0.5, metalness: 0.7 });
       if (p.bandeja) { const bz = p.tipo === 'mesa' ? 0 : -d / 2 + 0.09; caja(g, -w / 2 + 0.06, top - 0.16, bz - 0.06, w / 2 - 0.06, top - 0.15, bz + 0.06, mb, false); for (const s of [-1, 1]) caja(g, -w / 2 + 0.06, top - 0.16, bz + s * 0.06 - 0.003, w / 2 - 0.06, top - 0.11, bz + s * 0.06 + 0.003, mb, false); }   // bandeja de alambre colgada debajo de la tapa
       if (p.columna) { const cx = p.columna === 'izq' ? -w / 2 : p.columna === 'der' ? w / 2 : 0, cz2 = p.columna === 'centro' ? cz : -d / 2; caja(g, cx - 0.045, 0, cz2 - 0.045, cx + 0.045, top - 0.025, cz2 + 0.045, mat('#30353a', { roughness: 0.5, metalness: 0.5 })); }   // columna pasacables: por acá suben los cables que vienen picados por el piso
@@ -1269,8 +1260,7 @@ export const TIPOS = {
       aplanar(g); AF.armar(g, Q, [1, 0.02, 1], ctx); return g; } },
   panelacc: { n: 'Panel de control de acceso', g: 'Control de acceso', forma: 'punto', capa: 'acceso', etiqueta: p => p.nombre, def: { y: 1.5, puertas: 4 },
     campos: [F.nombre, { k: 'puertas', n: 'Puertas que maneja', t: 'num', min: 1, max: 64, paso: 1 }, { k: 'y', n: 'Altura (m)', t: 'num', min: 0.3, max: 4, paso: 0.05 }, F.r, { k: 'notas', n: 'Notas', t: 'area' }],
-    armar(p) { const g = new THREE.Group(), y = p.y, os = oscuro(); caja(g, -0.2, y - 0.25, 0, 0.2, y + 0.25, 0.11, mat('#dfe3e6', { metalness: 0.5, roughness: 0.45 })); caja(g, -0.17, y - 0.22, 0.11, 0.17, y + 0.22, 0.116, mat('#cdd3d7', { metalness: 0.5, roughness: 0.5 }), false);
-      caja(g, 0.09, y + 0.14, 0.116, 0.13, y + 0.18, 0.122, os ? neon('#3ddc84') : mat('#3ddc84', { emissive: '#3ddc84', emissiveIntensity: 0.8 }), false); caja(g, -0.02, Math.max(0, y - 1.1), 0.02, 0.02, y - 0.25, 0.06, mat('#8b9197', { roughness: 0.6 }), false); return g; } },
+    armar(p, ctx) { const g = new THREE.Group(), y = p.y; if (!p.foto) caja(g, -0.02, Math.max(0, y - 1.1), 0.02, 0.02, y - 0.25, 0.06, mat('#8b9197', { roughness: 0.6 }), false); aplanar(g); return AF.armar(g, [['acc-panel', { a: '#3ddc84', luces: true }, gira(0, y, 0)]], [0.4, y + 0.25, 0.1], ctx); } },
   aplique: { n: 'Aplique de afuera (luz de pared)', g: 'Construcción', forma: 'punto', capa: 'base', def: { y: 3.2 },
     campos: [F.nombre, { k: 'y', n: 'Altura (m)', t: 'num', min: 1.5, max: 14, paso: 0.1 }, F.r],
     armar(p) { const g = new THREE.Group(), y = p.y, os = oscuro(); caja(g, -0.16, y - 0.05, 0, 0.16, y + 0.05, 0.24, mat('#2a2c31', { metalness: 0.6, roughness: 0.4 })); caja(g, -0.13, y - 0.062, 0.03, 0.13, y - 0.05, 0.22, os ? neon('#ffe2b0') : mat('#f4f1e6', { roughness: 0.3 }), false); if (os) pozo(g, 0, 1.6, Math.min(5, y * 1.3), '#ffd9a0', 0.34); return g; } },
@@ -1537,7 +1527,7 @@ export const TIPOS = {
       const dorso = new THREE.Mesh(new THREE.CircleGeometry(0.37, 24), gris); dorso.position.set(0, h + 0.3, 0.035); dorso.rotation.y = Math.PI; g.add(dorso); return g; } },
   incendio: { n: 'Seguridad e instalaciones (pared)', g: 'Construcción', forma: 'punto', capa: 'base', etiqueta: () => '', def: { tipo: 'extintor' },
     campos: [F.nombre, { k: 'tipo', n: 'Qué es', t: 'sel', ops: [['extintor', 'Extintor con cartel'], ['extintorPie', 'Extintor en pie, con cartel arriba'], ['manguera', 'Gabinete de incendio (manguera)'], ['central', 'Central de alarma de incendio'], ['tablero', 'Armario de tableros eléctricos'], ['felpudo', 'Felpudo de entrada'], ['split', 'Aire acondicionado split (unidad de pared)'], ['manometro', 'Manómetro de presión (sala limpia)'], ['sirena', 'Sirena de incendio con cartel'], ['salida', 'Cartel de salida'], ['caneria', 'Cañerías de acero con válvula'], ['tableroCh', 'Tablero eléctrico chico'], ['tomas', 'Tomas industriales'], ['espejo', 'Espejo de baño'], ['secamanos', 'Secamanos'], ['toallero', 'Dispensador de toallas']] }, F.r],
-    armar(p) { const g = new THREE.Group(), os = oscuro(), rojo = mat('#C8302A', { roughness: 0.45 }), bl = mat('#f2f3f1', { roughness: 0.7 }), ne = mat('#24272b', { roughness: 0.5 }), t = p.tipo || 'extintor';
+    armar(p, ctx) { const g = new THREE.Group(), os = oscuro(), rojo = mat('#C8302A', { roughness: 0.45 }), bl = mat('#f2f3f1', { roughness: 0.7 }), ne = mat('#24272b', { roughness: 0.5 }), t = p.tipo || 'extintor';
       if (t === 'extintorPie') { const b = new THREE.Mesh(CIL, rojo); b.scale.set(0.5, 0.02, 0.5); b.position.set(0, 0.01, 0); g.add(b); caja(g, -0.015, 0, -0.015, 0.015, 1.75, 0.015, rojo);   // base, caño
         const c = new THREE.Mesh(CIL, rojo); c.scale.set(0.17, 0.55, 0.17); c.position.set(0, 0.33, 0.1); g.add(c); caja(g, -0.04, 0.6, 0.06, 0.04, 0.7, 0.14, ne); caja(g, -0.16, 1.48, -0.01, 0.16, 1.76, 0.01, rojo); for (const z of [0.011, -0.014]) caja(g, -0.12, 1.52, z, 0.12, 1.72, z + 0.003, bl, false); }
       if (t === 'extintor') { const c = new THREE.Mesh(CIL, rojo); c.scale.set(0.17, 0.55, 0.17); c.position.set(0, 0.62, 0.12); g.add(c); caja(g, -0.04, 0.9, 0.08, 0.04, 1.0, 0.16, ne); caja(g, -0.18, 1.45, 0, 0.18, 1.75, 0.02, rojo); caja(g, -0.13, 1.5, 0.021, 0.13, 1.7, 0.024, bl, false); }
@@ -1545,13 +1535,13 @@ export const TIPOS = {
       if (t === 'manometro') { caja(g, -0.1, 1.42, 0, 0.1, 1.57, 0.045, bl); caja(g, -0.085, 1.435, 0.045, 0.085, 1.555, 0.049, mat('#9ba2a8', { roughness: 0.35 }), false); caja(g, -0.05, 1.47, 0.049, 0.07, 1.476, 0.052, mat('#c8302a'), false); caja(g, -0.045, 1.05, 0, 0.045, 1.14, 0.012, mat('#b4b9be', { roughness: 0.4, metalness: 0.4 })); }   // y la toma de aire debajo
       if (t === 'sirena') { caja(g, -0.07, 2.46, 0, 0.07, 2.6, 0.07, rojo); caja(g, -0.11, 2.2, 0, 0.11, 2.42, 0.01, rojo); caja(g, -0.075, 2.25, 0.011, 0.075, 2.37, 0.013, bl, false); }
       if (t === 'central') { caja(g, -0.28, 1.3, 0, 0.28, 1.75, 0.1, ne); caja(g, -0.2, 1.6, 0.101, 0.2, 1.68, 0.104, mat('#9fd0a8', os ? { emissive: '#3cff7a', emissiveIntensity: 0.6 } : {}), false); for (let i = 0; i < 3; i++) caja(g, -0.2, 1.36 + i * 0.07, 0.101, 0.2, 1.4 + i * 0.07, 0.103, mat('#3a3f45'), false); }
-      if (t === 'tablero') { caja(g, -0.7, 0, 0, 0.7, 2.6, 0.6, bl); caja(g, -0.005, 0.05, 0.6, 0.005, 1.95, 0.605, mat('#c9cccf'), false); caja(g, -0.7, 1.97, 0.6, 0.7, 1.99, 0.605, mat('#c9cccf'), false); for (const x of [-0.08, 0.05]) caja(g, x, 0.9, 0.6, x + 0.03, 1.15, 0.63, mat('#8d9399', { metalness: 0.6 }), false); }
+      if (t === 'tablero') AF.armar(g, [['tablero-armario', { a: '#e9ebea' }]], [1.4, 2.6, 0.6], ctx);
       if (t === 'felpudo') caja(g, -0.75, 0, -0.45, 0.75, 0.02, 0.45, ne);
       if (t === 'split') { caja(g, -0.42, 2.12, 0, 0.42, 2.42, 0.2, bl); caja(g, -0.38, 2.14, 0.17, 0.38, 2.17, 0.205, mat('#8d9399', { roughness: 0.5 }), false); caja(g, 0.2, 2.33, 0.2, 0.3, 2.37, 0.203, mat('#1f2327', { emissive: '#3cff7a', emissiveIntensity: os ? 0.6 : 0.15 }), false); }   // unidad interior de pared (840 × 290 × 200 mm)
       if (t === 'caneria') { const ac = mat('#ccd2d5', { roughness: 0.22, metalness: 0.8 }); for (const x of [-0.13, 0.13]) { cil(g, x, 1.5, 0.09, 0.038, 1.16, ac, CIL24); for (const y of [1.62, 2.4]) caja(g, x - 0.05, y, 0, x + 0.05, y + 0.025, 0.09, ac, false); caja(g, x - 0.05, 2.12, 0.128, x + 0.05, 2.3, 0.134, mat('#1d8a4c', { roughness: 0.6 }), false); caja(g, x - 0.012, 2.16, 0.134, x + 0.012, 2.26, 0.145, bl, false); }
         caja(g, -0.13, 1.47, 0.065, 0.13, 1.515, 0.115, ac); cil(g, 0, 1.28, 0.09, 0.018, 0.2, ac); caja(g, -0.03, 1.33, 0.06, 0.03, 1.39, 0.12, ne, false); caja(g, -0.09, 1.355, 0.12, 0.09, 1.37, 0.135, rojo, false); }
-      if (t === 'tableroCh') { const ga = mat('#b9c0c4', { roughness: 0.4, metalness: 0.4 }); caja(g, -0.2, 1.3, 0, 0.2, 1.9, 0.2, ga); caja(g, -0.185, 1.315, 0.2, 0.185, 1.885, 0.206, ga, false); for (const [x, c] of [[-0.1, '#2f9a55'], [0, '#e0a81f'], [0.1, '#c8302a']]) caja(g, x - 0.015, 1.76, 0.206, x + 0.015, 1.79, 0.222, mat(c), false); caja(g, -0.05, 1.5, 0.206, 0.05, 1.6, 0.21, mat('#e6c229'), false); caja(g, -0.022, 1.527, 0.21, 0.022, 1.573, 0.24, rojo, false); }
-      if (t === 'tomas') for (const [x, c] of [[-0.12, '#4a5156'], [0.08, '#e6e6e0']]) { const m = mat(c, { roughness: 0.6 }); caja(g, x - 0.075, 1.25, 0, x + 0.075, 1.45, 0.09, m); const k = new THREE.Mesh(CIL, m); k.scale.set(0.075, 0.1, 0.075); k.rotation.x = 1; k.position.set(x, 1.27, 0.11); g.add(k); }
+      if (t === 'tableroCh') AF.armar(g, [['tablero-pared', { a: '#c3c9cc' }, gira(0, 1.6, 0).scale(new THREE.Vector3(0.8, 0.857, 1))]], [0.4, 1.9, 0.2], ctx);
+      if (t === 'tomas') AF.armar(g, [-0.12, 0.08].map(x => ['toma-cee', {}, gira(x, 1.35, 0)]), [0.3, 1.45, 0.1], ctx);
       if (t === 'espejo') { caja(g, -0.24, 1.2, 0, 0.24, 1.8, 0.008, mat('#c9d3d6', { roughness: 0.04, metalness: 0.85 })); }
       if (t === 'secamanos') { const ac = mat('#b9bfc3', { roughness: 0.3, metalness: 0.5 }); caja(g, -0.15, 1.12, 0, 0.15, 1.42, 0.16, ac); caja(g, -0.13, 1.42, 0, 0.13, 1.45, 0.13, ac); caja(g, -0.06, 1.1, 0.06, 0.06, 1.12, 0.14, ne, false); }
       if (t === 'toallero') { caja(g, -0.13, 1.15, 0, 0.13, 1.5, 0.12, bl); caja(g, -0.1, 1.13, 0.03, 0.1, 1.15, 0.1, ne, false); }
@@ -1559,9 +1549,8 @@ export const TIPOS = {
       return g; } },
   semaforo: { n: 'Semáforo', g: 'Construcción', forma: 'punto', capa: 'base', def: { alto: 2.6, poste: false, luz: 'verde' },
     campos: [F.nombre, { k: 'luz', n: 'Luz prendida', t: 'sel', ops: [['verde', 'Verde'], ['roja', 'Roja']] }, F.alto('Altura (m)', 1.5, 6, 0.05), { k: 'poste', n: 'Con poste propio', t: 'bool' }, F.r],
-    armar(p) { const g = new THREE.Group(), os = oscuro(), h = p.alto, on = c => os ? neon(c) : mat(c, { emissive: c, emissiveIntensity: 0.85 }), off = c => mat(c, { roughness: 0.5 });
-      if (p.poste) caja(g, -0.05, 0, -0.05, 0.05, h - 0.4, 0.05, mat('#3a3f44', { metalness: 0.5, roughness: 0.5 })); caja(g, -0.16, h - 0.4, -0.12, 0.16, h + 0.36, 0.12, negro());
-      caja(g, -0.1, h - 0.3, 0.12, 0.1, h - 0.06, 0.135, p.luz === 'verde' ? on('#3ddc84') : off('#123d24'), false); caja(g, -0.1, h + 0.02, 0.12, 0.1, h + 0.26, 0.135, p.luz === 'roja' ? on('#ff3b30') : off('#4a1512'), false); return g; } },
+    armar(p, ctx) { const g = new THREE.Group(), h = p.alto, ro = p.luz === 'roja', a = ro ? '#ff3b30' : '#3ddc84'; if (oscuro()) brillo(g, 0, h - 0.02 + (ro ? 0.17 : -0.17), 0.16, 0.8, a, 0.5);
+      return AF.armar(g, [[ro ? 'sem-roja' : 'sem-verde', { a, luces: true }, gira(0, h - 0.02, 0)], ...(p.poste ? [['sem-poste', {}, new THREE.Matrix4().makeScale(1, (h - 0.38) / 2.2, 1)]] : [])], [0.3, h + 0.36, 0.2], ctx); } },
   columna: { n: 'Columna de luz', g: 'Construcción', forma: 'punto', capa: 'base', def: { alto: 25, focos: 3 },
     variantes: [{ n: 'Columna de luz', o: { tipo: 'columna', alto: 25, focos: 3 } }, { n: 'Torre de iluminación (corona de reflectores)', o: { tipo: 'torre', alto: 32, focos: 12 } }],
     campos: [F.nombre, { k: 'tipo', n: 'Tipo', t: 'sel', ops: [['columna', 'Columna con brazo'], ['torre', 'Torre alta con corona de reflectores']] }, F.alto('Alto (m)', 4, 45, 0.5), { k: 'focos', n: 'Focos', t: 'num', min: 1, max: 24, paso: 1 }, F.r],
@@ -1609,13 +1598,13 @@ export const TIPOS = {
     armar(p) { return caseta(p); } },
   barrera: { n: 'Barrera', g: 'Construcción', forma: 'punto', capa: 'base', def: { ancho: 4.5, color: '#E5484D' },
     campos: [F.nombre, { k: 'estilo', n: 'Tipo', t: 'sel', ops: [['brazo', 'Barrera automática (brazo rayado)'], ['cano', 'Tranquera de caño (a mano, con rueda)']] }, F.ancho('Largo del brazo (m)', 1, 10), F.color('Color'), F.r],
-    armar(p) { const g = new THREE.Group(), col = p.color || '#E5484D';
+    armar(p, ctx) { const g = new THREE.Group(), col = p.color || '#E5484D';
       if (p.estilo === 'cano') { // tranquera de caño: poste con bisagra, caño arriba y otro en diagonal, pata con rueda a la mitad
         const L = p.ancho || 6, am = mat(col, { roughness: 0.45, metalness: 0.3 }), ne = mat('#2a2c31', { roughness: 0.6 });
         lote(g, CIL, am, [[0, 0.65, 0, 0, 0.12, 1.3, 0.12], [L / 2 + 0.2, 0.55, 0, 0, 0.06, 0.9, 0.06]]); const c = new THREE.Mesh(CIL, am); c.scale.set(0.08, L, 0.08); c.rotation.z = Math.PI / 2; c.position.set(L / 2 + 0.1, 1.05, 0); g.add(c);
         const dg = new THREE.Mesh(CIL, am), dl = Math.hypot(L * 0.45, 0.7); dg.scale.set(0.05, dl, 0.05); dg.rotation.z = Math.atan2(L * 0.45, 0.7); dg.position.set(0.1 + L * 0.225, 0.68, 0); g.add(dg);
         const ru = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.05, 14), ne); ru.rotation.x = Math.PI / 2; ru.position.set(L / 2 + 0.2, 0.1, 0); g.add(ru); return g; }
-      caja(g, -0.45, 0, -0.42, 0.45, 0.12, 0.42, mat('#b9bbb6', { roughness: 0.95 })); const b = new THREE.Group(); b.position.y = 0.12; g.add(b); CE.barreraAuto(b, p.ancho, col, 0.3); return g; } },
+      caja(g, -0.45, 0, -0.42, 0.45, 0.12, 0.42, mat('#b9bbb6', { roughness: 0.95 })); const b = new THREE.Group(); b.position.y = 0.12; g.add(b); RED.barreraAuto(b, p.ancho, col, 0.3, ctx); return g; } },
   monticulo: { n: 'Montículo de tierra', g: 'Construcción', forma: 'punto', capa: 'base', def: { ancho: 9, fondo: 60, alto: 2.4 },
     campos: [F.nombre, F.ancho('Ancho (m)', 1, 80), F.fondo('Largo (m)', 1, 300), F.alto('Alto (m)', 0.3, 15), F.r],
     armar(p) { const g = new THREE.Group(), s = new THREE.Shape([new THREE.Vector2(-p.ancho / 2, 0), new THREE.Vector2(-p.ancho * 0.18, p.alto), new THREE.Vector2(p.ancho * 0.18, p.alto), new THREE.Vector2(p.ancho / 2, 0)]);
@@ -1914,10 +1903,9 @@ export const TIPOS = {
   rack: { n: 'Rack', g: 'Equipos', forma: 'punto', capa: 'equipos', ondi: 'otro', equipo: 'sw', protegido: true, etiqueta: p => p.nombre, def: { y: 0, alto: 2, clase: 'piso' },
     campos: [...NODO_CAMPOS(), { k: 'clase', n: 'Tipo de rack', t: 'sel', ops: [['piso', 'De piso'], ['pared', 'De pared'], ['abierto', 'Abierto (parantes)']] }, { k: 'u', n: 'Tamaño (U)', t: 'num', min: 4, max: 48, paso: 1 }, { k: 'ancho', n: 'Ancho (m)', t: 'num', min: 0.4, max: 1, paso: 0.05 }, { k: 'fondo', n: 'Fondo (m)', t: 'num', min: 0.3, max: 1.2, paso: 0.05 }, { k: 'base', n: 'Altura del borde de abajo (m)', t: 'num', min: 0, max: 3, paso: 0.05 }, F.r, EQ_CAMPOS[7]],
     variantes: [{ n: 'Rack de piso', o: { clase: 'piso', alto: 2 } }, { n: 'Rack de pared', o: { clase: 'pared', alto: 0.5 } }, { n: 'Rack abierto', o: { clase: 'abierto', alto: 2 } }],
-    armar: equipo((g, p, ec, mont, ctx) => { const D = ctx.doc ? ctx.doc(p) : null, c = p.clase || 'piso', h = altoRack(p, ctx), a = p.ancho || 0.6, f = p.fondo || (c === 'pared' ? 0.45 : c === 'abierto' ? 0.5 : 0.8), b = c === 'pared' ? (p.base ?? 1.5) : 0, ch = negro(), acero = mat('#2b3035', { roughness: 0.45, metalness: 0.5 });
-      const frentes = z => { for (let yy = b + h - 0.16, i = 0; yy > b + 0.14 && i < 14; yy -= 0.135, i++) caja(g, -a / 2 + 0.07, yy, z, a / 2 - 0.07, yy + (i % 4 === 2 ? 0.085 : 0.04), z + 0.012, i % 3 === 1 ? gris() : mat('#3b4148', { roughness: 0.5, metalness: 0.3 }), false); };
-      if (c === 'abierto') { caja(g, -a / 2, 0, -f / 2, a / 2, 0.04, f / 2, acero); caja(g, -a / 2, h - 0.04, -0.04, a / 2, h, 0.04, acero); for (const s of [-1, 1]) caja(g, s * (a / 2 - 0.025) - 0.025, 0, -0.04, s * (a / 2 - 0.025) + 0.025, h, 0.04, acero); if (D) rackDoc(g, p, D, ctx, { a, f, b: 0, h, clase: c, yTop: h - 0.07 }); else frentes(0.04); }
-      else if (D) { // hueco por dentro: costados, techo, piso y fondo de chapa; adelante el marco y la puerta de vidrio con bisagras a la izquierda
+    armar: equipo((g, p, ec, mont, ctx) => { const D = ctx.doc ? ctx.doc(p) : null, c = p.clase || 'piso', h = altoRack(p, ctx), a = p.ancho || 0.6, f = p.fondo || (c === 'pared' ? 0.45 : c === 'abierto' ? 0.5 : 0.8), b = c === 'pared' ? (p.base ?? 1.5) : 0, ch = negro(), acero = mat('#2b3035', { roughness: 0.45, metalness: 0.5 }); if (!D) return RED.rackDe({ a, f, b, h, c });
+      if (c === 'abierto') { caja(g, -a / 2, 0, -f / 2, a / 2, 0.04, f / 2, acero); caja(g, -a / 2, h - 0.04, -0.04, a / 2, h, 0.04, acero); for (const s of [-1, 1]) caja(g, s * (a / 2 - 0.025) - 0.025, 0, -0.04, s * (a / 2 - 0.025) + 0.025, h, 0.04, acero); rackDoc(g, p, D, ctx, { a, f, b: 0, h, clase: c, yTop: h - 0.07 }); }
+      else { // hueco por dentro: costados, techo, piso y fondo de chapa; adelante el marco y la puerta de vidrio con bisagras a la izquierda
         const t = 0.012, tag = (m, k) => { m.userData.cerr = k; return m; }; tag(caja(g, -a / 2, b, -f / 2, -a / 2 + t, b + h, f / 2, ch), 'lado'); tag(caja(g, a / 2 - t, b, -f / 2, a / 2, b + h, f / 2, ch), 'lado'); tag(caja(g, -a / 2 + t, b + h - t, -f / 2, a / 2 - t, b + h, f / 2, ch), 'techo');
         tag(caja(g, -a / 2 + t, b, -f / 2, a / 2 - t, b + (c === 'pared' ? t : 0.06), f / 2, ch), 'piso'); tag(caja(g, -a / 2 + t, b, -f / 2, a / 2 - t, b + h, -f / 2 + t, ch), 'fondo');
         for (const s of [-1, 1]) tag(caja(g, s * (a / 2 - t) - (s > 0 ? 0.03 : 0), b, f / 2 - 0.025, s * (a / 2 - t) + (s > 0 ? 0 : 0.03), b + h, f / 2, acero), 'marco');
@@ -1927,9 +1915,6 @@ export const TIPOS = {
         piv.userData.cerr = 'puerta'; const marco = new THREE.Group(); piv.add(marco); caja(marco, 0, -h / 2, 0, a, h / 2, 0.006, vid, false); for (const [x0, x1, y0, y1] of [[0, 0.03, -h / 2, h / 2], [a - 0.03, a, -h / 2, h / 2], [0, a, h / 2 - 0.03, h / 2], [0, a, -h / 2, -h / 2 + 0.03]]) caja(marco, x0, y0, -0.002, x1, y1, 0.012, acero);
         caja(marco, a - 0.05, -0.05, 0.012, a - 0.035, 0.05, 0.028, gris(), false); piv.rotation.y = ctx.abiertaCab && ctx.abiertaCab(p) ? -1.75 : 0; (g.parent || g).userData.hoja = { piv, ang: -1.75, eje: 'y', alto: h, ancho: a, lado: 1 };
         rackDoc(g, p, D, ctx, { a, f, b, h, clase: c, yTop: b + h - (c === 'pared' ? 0.04 : 0.07) }); }
-      else { caja(g, -a / 2, b, -f / 2, a / 2, b + h, f / 2 - 0.025, ch); caja(g, -a / 2, b, f / 2 - 0.025, a / 2, b + h, f / 2, acero);
-        frentes(f / 2 - 0.02); caja(g, -a / 2 + 0.035, b + 0.04, f / 2 + 0.001, a / 2 - 0.035, b + h - 0.04, f / 2 + 0.006, mat('#10151a', { roughness: 0.08, metalness: 0.5, transparent: true, opacity: 0.38 }), false);
-        caja(g, a / 2 - 0.03, b + h * 0.45, f / 2 + 0.004, a / 2 - 0.015, b + h * 0.55, f / 2 + 0.02, gris(), false); }
       caja(g, -a / 2 + 0.06, b + h - 0.07, (c === 'abierto' ? 0.04 : f / 2) + 0.008, -a / 2 + 0.2, b + h - 0.05, (c === 'abierto' ? 0.04 : f / 2) + 0.014, led(ec), false).userData.cerr = 'led'; }) },
   // gabinete exterior de chapa (tipo IP66, gris claro) sobre dos perfiles galvanizados ranurados que bajan al piso, como el de E1 (foto del 16/11)
   gabinete: { n: 'Gabinete exterior', g: 'Equipos', forma: 'punto', capa: 'equipos', ondi: 'otro', equipo: 'sw', protegido: true, etiqueta: p => p.nombre, def: { y: 0, ancho: 0.6, alto: 0.8, fondo: 0.3, base: 1.0, rieles: true, color: '#D2D3CE' },

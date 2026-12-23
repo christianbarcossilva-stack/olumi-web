@@ -47,17 +47,3 @@ const ONDA = [[0, 0], [0.03, 0.052], [0.085, 0.075], [0.12, 0.012], [0.155, 0], 
 export function guardarrail(g, P, Q) { const m = pinta('#b9c0c5', { roughness: 0.38, metalness: 0.7, side: THREE.DoubleSide }); g.add(sombra(new THREE.Mesh(cinta(P, ONDA.map(([y, d]) => [y, d + 0.06]), 1, 1, 0.44), m))); tanda(g, PRISMA, pinta('#9aa2a8', { roughness: 0.5, metalness: 0.55 }), Q.map(([x, z, d]) => [x, 0, z, d, 0.1, 0.72, 0.14])); }
 
 // ---------- barrera automática ----------
-const redondo = (w, d, r) => { const s = new THREE.Shape(), a = w / 2, b = d / 2; s.moveTo(-a + r, -b); s.lineTo(a - r, -b); s.absarc(a - r, -b + r, r, -Math.PI / 2, 0); s.lineTo(a, b - r); s.absarc(a - r, b - r, r, 0, Math.PI / 2); s.lineTo(-a + r, b); s.absarc(-a + r, b - r, r, Math.PI / 2, Math.PI); s.lineTo(-a, -b + r); s.absarc(-a + r, -b + r, r, Math.PI, Math.PI * 1.5); return s; };
-const alza = (s, h, b = 0) => new THREE.ExtrudeGeometry(s, { depth: h - b * 2, bevelEnabled: b > 0, bevelSize: b, bevelThickness: b, bevelOffset: -b, bevelSegments: 2, curveSegments: 5 }).rotateX(-Math.PI / 2).translate(0, b, 0);
-let GAB = null;
-// gabinete en el origen (el brazo sale hacia +x, a 0,95 m) y brazo de largo L contado desde x0. Devuelve el brazo, que gira en z sobre su eje
-export function barreraAuto(g, L, color, x0 = 0.2) { GAB = GAB || { cuerpo: alza(redondo(0.36, 0.32, 0.05), 1.0, 0.012), tapa: alza(redondo(0.38, 0.34, 0.055), 0.05, 0.012), pie: alza(redondo(0.42, 0.38, 0.04), 0.03, 0.006), brazo: alza(redondo(1, 1, 0.3), 1), eje: new THREE.CylinderGeometry(0.095, 0.095, 0.05, 24).rotateX(Math.PI / 2), luz: new THREE.SphereGeometry(0.05, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2) };
-  const os = oscuro(), pon = (en, geo, m, x, y, z, sx = 1, sy = 1, sz = 1, s = true) => { const k = sombra(new THREE.Mesh(geo, m), s); k.position.set(x, y, z); k.scale.set(sx, sy, sz); en.add(k); return k; }, cu = pinta(color, { roughness: 0.38, metalness: 0.15 }), ne = pinta('#24272b', { roughness: 0.55, metalness: 0.2 }), ac = pinta('#c3c8cc', { roughness: 0.35, metalness: 0.75 });
-  pon(g, GAB.pie, ac, 0, 0, 0); pon(g, GAB.cuerpo, cu, 0, 0.03, 0); pon(g, GAB.tapa, ne, 0, 1.03, 0);
-  // la puerta de servicio, su cerradura y las rejillas, en la cara de atrás; la baliza arriba
-  for (const [x, y, w, h] of [[0, 0.12, 0.27, 0.004], [0, 0.9, 0.27, 0.004], [-0.135, 0.51, 0.004, 0.78], [0.135, 0.51, 0.004, 0.78], ...[0, 1, 2, 3].map(i => [0, 0.74 + i * 0.03, 0.16, 0.009])]) pon(g, PRISMA, ne, x, y - h / 2 + 0.03, -0.1605, w, h, 0.004, false); pon(g, GAB.eje, ac, 0.1, 0.5, -0.158, 0.13, 0.13, 0.4, false);
-  pon(g, GAB.luz, pinta('#f59e0b', { roughness: 0.25, emissive: '#ff9d0a', emissiveIntensity: os ? 2.2 : 0.35 }), -0.08, 1.08, 0);
-  // el brazo: perfil redondeado blanco, bandas rojas reflectivas y goma abajo
-  const o = new THREE.Group(); o.position.set(0.06, 0.95, 0.19); g.add(o); pon(o, GAB.eje, ne, 0, 0, 0); pon(o, GAB.eje, ac, 0, 0, 0.012, 0.35, 0.35, 0.8, false);
-  const tra = (a, b, h, f, y, m, s) => { const k = pon(o, GAB.brazo, m, a, y, 0, h, b - a, f, s); k.rotation.z = -Math.PI / 2; return k; }, ini = x0 - 0.06, fin = ini + L; tra(-0.14, fin, 0.088, 0.042, 0, pinta('#f3f4f2', { roughness: 0.35, metalness: 0.1 })); tra(-0.02, fin - 0.01, 0.02, 0.026, -0.052, ne, false);
-  for (let x = ini + 0.3; x < fin - 0.12; x += 0.8) tra(x, Math.min(fin - 0.02, x + 0.4), 0.0895, 0.0435, 0, pinta('#c81e28', { roughness: 0.3, emissive: '#c81e28', emissiveIntensity: os ? 0.35 : 0 }), false); tra(fin - 0.004, fin + 0.012, 0.094, 0.05, 0, ne, false); return o; }

@@ -10,7 +10,7 @@ const AQUI = new URL('3d/', import.meta.url).href, oscuro = () => document.docum
 
 // ---------- el material ----------
 // aCol: color y sombra de contacto · aFin: aspereza, metal, barniz y qué es · aLo: su lugar en el modelo suelto (un contenedor no pierde sus medidas arriba de un camión o girado en una máquina). Por camión: aTa (color de la cabina y si lleva las luces prendidas), aTb (color de la carga y un número al azar)
-const QUE = { '': 0, a: 1, b: 2, faro: 3, stop: 4, giro: 5, diurna: 6, cinta: 7, rotulo: 10, barra: 13, estado: 14, v: 0 }, CLASE = { cargaV: 8, cargaT: 9, goma: 11, rotuloP: 12 };
+const QUE = { '': 0, a: 1, b: 2, faro: 3, stop: 4, giro: 5, diurna: 6, cinta: 7, rotulo: 10, barra: 13, estado: 14, perf: 15, v: 0 }, CLASE = { cargaV: 8, cargaT: 9, goma: 11, rotuloP: 12 };
 const U = { mugre: { value: null }, letra: { value: null }, luz: { value: new THREE.Vector4(1, 1, 0, 0) }, obra: { value: new THREE.Vector4(0, 1, 0, 0) } };   // luz: cuánto brillan faros y stop, cuánto devuelve la cinta reflectiva, cuánto brilla un led · obra (naves.js): si las luces están prendidas y la claridad de afuera
 const VERT = `
 attribute vec4 aCol, aFin, aTa, aTb; attribute vec4 aLo;
@@ -56,9 +56,13 @@ const SOMBRA = `#include <aomap_fragment>
   clearcoatSpecularIndirect *= o;
 #endif
 }`;
+// chapa microperforada (la puerta de un rack): agujeros redondos en panal, de 6 mm. Cuando un agujero es más chico que un punto de la pantalla queda el promedio, sin titilar
+const PERFORADA = `
+if ( vId.x > 14.5 ) { vec2 h = vOb.xy / vec2( 0.0075, 0.0065 ); float w = max( length( dFdx( h ) ), length( dFdy( h ) ) ); h.x += 0.5 * mod( floor( h.y ), 2.0 ); vec2 c = ( fract( h ) - 0.5 ) * vec2( 1.0, 0.866 ); float k = smoothstep( 0.40 - w * 0.6, 0.40 + w * 0.6, length( c ) ); diffuseColor.a = mix( k, 0.46, smoothstep( 0.3, 0.9, w ) ); }`;
 function parche(m, clave, vidrio) { m.onBeforeCompile = s => { s.uniforms.afMugre = U.mugre; s.uniforms.afLetra = U.letra; s.uniforms.afLuz = U.luz;
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>' + VERT).replace('#include <begin_vertex>', '#include <begin_vertex>' + VERT2);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>' + FRAG).replace('#include <color_fragment>', vidrio ? '#include <color_fragment>\ndiffuseColor = vec4( vCo.rgb, vFi.z );' : COLOR);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>' + FRAG).replace('#include <color_fragment>', vidrio ? '#include <color_fragment>\ndiffuseColor = vec4( vCo.rgb, vFi.z );' + PERFORADA : COLOR);
+    if (vidrio) s.fragmentShader = s.fragmentShader.replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vId.x > 14.5 ? 0.5 : roughness;');
     if (!vidrio) s.fragmentShader = s.fragmentShader.replace('#include <roughnessmap_fragment>', 'float roughnessFactor = afR;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = afM;')
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nif ( afNT != 0.0 ) normal = normalize( normal + normalize( vTa ) * afNT );').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += afE;')
       .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat *= afB;\n#endif').replace('#include <aomap_fragment>', SOMBRA); }; m.customProgramCacheKey = () => 'afuera-' + clave; m.name = 'afuera-' + clave; return VEH.reflejar(m); }

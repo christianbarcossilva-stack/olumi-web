@@ -3,6 +3,8 @@
 // Una línea es una lista de puntos [x, z] a la altura «y» de la pieza; bajaA y bajaB dicen hasta qué altura baja cada punta (vacío: no baja).
 import { THREE } from './nucleo.js?v=51';
 import { liso, doble, caja, tubo, compactar, oscuro } from './aberturas.js?v=30';
+import * as AF from './afuera.js?v=25';
+import { cajaDe } from './red3d.js?v=3';
 
 const PI = Math.PI, V = (x, y, z) => new THREE.Vector3(x, y, z), num = (k, n, min, max, paso, ph, si) => ({ k, n, t: 'num', min, max, paso, ...(ph != null ? { ph: () => ph } : {}), ...(si ? { si } : {}) }), sel = (k, n, ops, si) => ({ k, n, t: 'sel', ops, ...(si ? { si } : {}) }), sin = () => '', tiene = v => v !== '' && v != null && v !== false;
 const LARGO = { bandeja: 3, canos: 3, ductoaire: 1.2, cablecanal: 2 };   // de cuántos metros viene cada barra
@@ -99,10 +101,6 @@ function dibujarCanal(p, ctx) { const g = new THREE.Group(), Q = camino({ ...p, 
 
 // ---------- cajas de paso y registros ----------
 const CAJAS = [['paso', 'Caja de paso', 0.2, 0.2, 0.09, '#d9dcdb'], ['estanca', 'Caja estanca', 0.15, 0.11, 0.07, '#c9cdce'], ['octogonal', 'Caja octogonal de techo', 0.1, 0.1, 0.05, '#c7ccd0'], ['derivacion', 'Caja de derivación grande', 0.4, 0.3, 0.15, '#cfd4d6'], ['registro', 'Registro de piso con tapa', 0.4, 0.4, 0.02, '#8d9499']];
-function dibujarCaja(p) { const g = new THREE.Group(), D = CAJAS.find(c => c[0] === (p.tipo || 'paso')) || CAJAS[0], w = (+p.ancho || D[2]) / 2, h = +p.alto || D[3], e = +p.fondo || D[4], m = liso(p.color || D[5], D[0] === 'octogonal' ? 'acero' : 'plastico'), to = liso('#7d858b', 'acero'), y = +(p.y ?? 2.4); if (D[0] === 'registro') { caja(g, -w - 0.03, 0.002, -w - 0.03, w + 0.03, 0.012, w + 0.03, liso('#6f777d', 'acero')); caja(g, -w, 0.012, -w, w, 0.02, w, m); for (const s of [-1, 1]) caja(g, s * w * 0.55 - 0.03, 0.02, -0.008, s * w * 0.55 + 0.03, 0.026, 0.008, to); return compactar(g); }
-  if (p.donde === 'techo' || D[0] === 'octogonal') { const k = new THREE.Mesh(new THREE.CylinderGeometry(w, w, e, D[0] === 'octogonal' ? 8 : 4), m); k.position.y = y - e / 2; k.rotation.y = PI / 8; k.castShadow = true; k.userData.noChoca = true; g.add(k); return compactar(g); }
-  caja(g, -w, y - h / 2, 0, w, y + h / 2, e * 0.8, m); caja(g, -w - 0.004, y - h / 2 - 0.004, e * 0.8, w + 0.004, y + h / 2 + 0.004, e, m); for (const s of [-1, 1]) for (const t of [-1, 1]) tubo(g, [s * (w - 0.018), y + t * (h / 2 - 0.018), e], [s * (w - 0.018), y + t * (h / 2 - 0.018), e + 0.003], 0.006, to); for (const s of [-1, 1]) tubo(g, [s * w * 0.4, y + h / 2, e * 0.45], [s * w * 0.4, y + h / 2 + 0.025, e * 0.45], 0.014, to); return compactar(g); }
-
 // ---------- piezas del inventario ----------
 export function tiposInstalaciones(F) { const G1 = 'Instalaciones', G2 = G1, baja = (k, n) => num(k, n, 0, 12, 0.05, 'No baja'), datos = (p, ctx) => cuentaTxt(p, ctx);
   return {
@@ -117,7 +115,7 @@ export function tiposInstalaciones(F) { const G1 = 'Instalaciones', G2 = G1, baj
     cablecanal: { n: 'Cablecanal', g: G2, forma: 'linea', capa: 'base', pegaMuro: true, enAlto: 0.4, etiqueta: sin, def: { ancho: 0.08, fondo: 0.04, y: 0.4 }, datos,
       campos: [num('ancho', 'Ancho (m)', 0.02, 0.25, 0.01), num('fondo', 'Fondo (m)', 0.01, 0.12, 0.01), num('y', 'Altura (m)', 0.03, 6, 0.05), num('bajaA', 'Inicio: va a (m)', 0, 12, 0.05, 'No'), num('bajaB', 'Final: va a (m)', 0, 12, 0.05, 'No'), F.color('Color')], armar: dibujarCanal },
     cajapaso: { n: 'Caja de paso', g: G2, forma: 'punto', capa: 'base', etiqueta: p => p.nombre || '', contraMuro: () => ({}), def: { tipo: 'paso', y: 2.4 }, variantes: CAJAS.map(([tipo, n]) => ({ n, o: { tipo, ...(tipo === 'registro' ? { y: 0 } : tipo === 'octogonal' ? { donde: 'techo', y: 2.55 } : {}) } })),
-      campos: [F.nombre, sel('tipo', 'Tipo', CAJAS.map(c => [c[0], c[1]])), num('ancho', 'Ancho (m)', 0.06, 1, 0.01, 'Auto'), num('alto', 'Alto (m)', 0.06, 1, 0.01, 'Auto'), num('y', 'Altura (m)', 0, 12, 0.05), F.color('Color'), F.r], armar: dibujarCaja } }; }
+      campos: [F.nombre, sel('tipo', 'Tipo', CAJAS.map(c => [c[0], c[1]])), num('ancho', 'Ancho (m)', 0.06, 1, 0.01, 'Auto'), num('alto', 'Alto (m)', 0.06, 1, 0.01, 'Auto'), num('y', 'Altura (m)', 0, 12, 0.05), F.color('Color'), F.r], armar: (p, ctx) => { const D = CAJAS.find(c => c[0] === (p.tipo || 'paso')) || CAJAS[0]; return AF.armar(new THREE.Group(), cajaDe(p, D), [0.2, D[0] === 'registro' ? 0.02 : +(p.y ?? 2.4) + 0.1, 0.1], ctx); } } }; }
 
 // ---------- dibujar en altura ----------
 // Una línea que va arriba (bandeja, caño, ducto) o contra la pared (cablecanal): el puntero cae a su altura, una plomada muestra dónde queda sobre el piso,
