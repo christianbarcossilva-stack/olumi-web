@@ -1501,7 +1501,7 @@ async function mountMaq() { const st = S.site, box = $('#maqbox'); if (!box) ret
   S.maqSave = r.data ? 'Guardado ' + ago(r.data.updated_at) : (editor() ? 'Tocá el lápiz de la maqueta para empezar a armarla.' : '');
   MAQ = { ...maqLugar(), sello: r.data && r.data.updated_at, juego: on => maqJuego(on), site: st.id, org: st.org_id, state: data, role: siteEd() ? 'inst' : 'cli', park: (st.data && st.data.parque) || st.name, installer: staff() ? S.ctx.name : (S.ctx.sub || ''), base: base === 'polo' ? 'polo' : 'vacia', generica: base === 'generica',
     plano: (pl && pl.data && pl.data.data) || null, start: null, save: st2 => queueSave(st, st2), savePlano: url => savePlano(st, url), leerPlano: siteEd() ? img => leerPlano(st, img) : null,
-    canTicket: staff() || S.myRol === 'pedir' || S.myRol === 'editar',
+    canTicket: staff() || S.myRol === 'pedir' || S.myRol === 'editar', enlazar,
     equipos: async () => { await loadEq(st); const E = S.eq[st.id] || { list: [], errs: [] }, man = S.man[st.id] || [];
       return { at: E.at, errs: E.errs.map(x => BR[x.k].n + ': ' + x.m), list: [
         ...E.list.map(d => ({ uid: (d.marca || 'unifi') + ':' + (d.mac || d.id), marca: d.marca || 'unifi', nombre: d.nombre, modelo: d.modelo, linea: d.linea, ip: d.ip, mac: d.mac, estado: d.estado, version: d.version, consola: d.consola, actualizar: d.actualizar })),
@@ -1605,7 +1605,7 @@ function eqTipo(d) { if (/^sensor_/.test(d.tipo || '')) return 'sen'; if (d.tipo
   if (/protect|camera|cámara|camara|bullet|dome|domo|turret|\bg[345]\b|^mv\d|nvr/.test(t)) return 'cam';
   if (/usw|switch|^ms\d|flex mini|\bus-?\d/.test(t)) return 'sw';
   if (/udm|uxg|usg|ucg|gateway|dream|^mx\d|router|cloud key/.test(t)) return 'gw';
-  if (/\bu[67]\b|uap|\bap\b|mesh|nanohd|access point|^mr\d|wi-?fi/.test(t)) return 'ap';
+  if (/\b[ue][67]\b|uap|\bap\b|\bac (lite|lr|pro|hd|shd|edu|m|iw|mesh)\b|mesh|nanohd|access point|^mr\d|wi-?fi/.test(t)) return 'ap';
   return 'otro'; }
 // enlazar este cliente con un sitio de la cuenta de la empresa, sin ir a Ajustes
 function enlazarAqui(st) { const ks = CLOUD.filter(k => claveDe('', k)); if (!S.claves) { setTimeout(() => loadClaves().then(render), 0); return ''; }
@@ -2908,6 +2908,9 @@ render = (o => function () { if (S.user && S.user.id !== estiloDe) { estiloDe = 
 window.__ondiApp.estiloHTML = estiloHTML;
 // el lugar del cliente (lugar.js): lo que lee de la app y lo que le pide hacer
 const eqLista = st => { const E = S.eq[st.id]; return [...((E && E.list) || []).map(d => ({ ...d, uid: st.sim ? 'sim:' + d.id : (d.marca || 'unifi') + ':' + (d.mac || d.id) })), ...(S.man[st.id] || []).map(d => ({ ...d, uid: 'man:' + d.id, mac: (d.data && d.data.mac) || '' }))]; };
+// qué equipo en vivo es cada pieza de la maqueta (pieza → equipo): el que se le eligió y, si no se eligió ninguno, el que se llama igual, siempre que ese nombre no se repita ni en la maqueta ni en la red
+function enlazar(P, L) { const R = new Map(), nom = x => String(x.nombre || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim(), solos = X => { const m = new Map(); for (const x of X) { const n = nom(x); if (n) m.set(n, m.has(n) ? null : x); } return m; };
+  const Q = P.filter(p => !p._p && SIM_EQ.includes(p.t) && !/^(rack|gabinete)$/.test(p.t)), a = solos(Q), b = solos(L), ya = new Set(P.map(p => p.uid)); for (const p of P) if (p.uid) R.set(p.id, p.uid); for (const [n, p] of a) { const d = p && !p.uid && b.get(n); if (d && !ya.has(d.uid)) R.set(p.id, d.uid); } return R; }
 const estadoMaq = st => st.sim ? (S.simG || {})[st.id.slice(4)] || null : MAQ && MAQ.site === st.id ? MAQ.state : S.docPrev[st.id] || null;
 const eqLeyendo = st => !!linksOf(st).length && !S.eq[st.id], eqTraer = st => { if (!S.eq[st.id]) loadEq(st).catch(() => {}); };
 // las caídas del último mes para el cliente final: las de su lugar, y solo si la instaladora le prendió el informe (Accesos)
@@ -2923,7 +2926,7 @@ const fotosDe = async ids => { const r = await SB.from('ondi_maquetas').select('
 // lo dibujado y documentado de un cliente, sin abrirlo (el Panel y el buscador)
 async function docDe(st) { if (estadoMaq(st)) return estadoMaq(st); if (st.sim) return simEscena(String(st.id).slice(4)); const r = await SB.from('ondi_maquetas').select('data').eq('org_id', st.org_id).eq('site_id', st.id).maybeSingle(); const d = r.data && r.data.data; return d && d.v === 1 ? docBase(st, d) : null; }
 const abrirRack = (st, p, boca) => { if (!$('#maqbox')) { S.docIni = p.id; openSite(st.id, 'doc'); return; } docFlot(st, p, 'frente', boca); };
-Object.assign(window.__ondiApp, { siteEd, eqTipo, eqLista, estadoMaq, loadAlertas, veHist, puedePedir, pedirServicio, alertaHacer, abrirRack, maqDocH, simIP, simSwitches, simCaer, simNormal, demoAlertas, eqLeyendo, eqTraer, gusto, mantenerBtn, saludoDe, contactosDe, fotoGuardar, fotosDe, docDe, docRed });
+Object.assign(window.__ondiApp, { siteEd, eqTipo, eqLista, enlazar, estadoMaq, loadAlertas, veHist, puedePedir, pedirServicio, alertaHacer, abrirRack, maqDocH, simIP, simSwitches, simCaer, simNormal, demoAlertas, eqLeyendo, eqTraer, gusto, mantenerBtn, saludoDe, contactosDe, fotoGuardar, fotosDe, docDe, docRed });
 })();
 </script>
 <script src="nativo.js?v=2"></script>
