@@ -4,13 +4,13 @@
 // rebota. El resultado va a texturas que leen todos los materiales (sombreado.js). Mirando de arriba, los cielorrasos no se dibujan, como en Los Sims.
 //   · Todo se mira solo: si cambia una pared, un mueble, la hora o el clima, se vuelve a calcular. Mientras tanto queda lo que había.
 //   · Lo que se guarda en la maqueta es opcional: recinto.cielo ('' según el lugar, placas, yeso, chapa, losa o no) y recinto.luz.
-import { THREE } from './nucleo.js?v=57';
+import { THREE } from './nucleo.js?v=58';
 import { LUZ, PAG } from './sombreado.js?v=14';
-import * as TE from './techos.js?v=29';
-import { contorno, centro, nivelDe, ALTO_PLANTA, areaSig, tonoDe, TIPOS, ABERTURAS, arcoDe, curvaDe, colgadoDe } from './piezas.js?v=213';
+import * as TE from './techos.js?v=30';
+import { contorno, centro, nivelDe, ALTO_PLANTA, areaSig, tonoDe, TIPOS, ABERTURAS, arcoDe, curvaDe, colgadoDe } from './piezas.js?v=214';
 import { materialDe } from './obra.js?v=9';
-import * as M3 from './muebles3d.js?v=34';
-import { espejos } from './espejos.js?v=22';
+import * as M3 from './muebles3d.js?v=35';
+import { espejos } from './espejos.js?v=23';
 import { gente } from './gente.js?v=1';
 
 const T = 0.1, TAU = Math.PI * 2;   // T: metros de cada cuadro del mapa de ambientes
