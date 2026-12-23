@@ -30,23 +30,31 @@ jobs:
           path: servidor/instaladores/salida/
           if-no-files-found: ignore
   mac:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { arq: arm64, runner: macos-14 }
-          - { arq: x64, runner: macos-15-intel }
-    runs-on: ${{ matrix.runner }}
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
       - name: Armar el paquete
-        run: bash servidor/instaladores/kliva/mac.sh ${{ matrix.arq }}
+        run: bash servidor/instaladores/kliva/mac.sh x64
       - name: Probar (instalar, servicio, caída, desinstalar)
-        run: bash servidor/instaladores/kliva/probar-mac.sh ${{ matrix.arq }}
+        run: bash servidor/instaladores/kliva/probar-mac.sh x64
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: kliva-mac-${{ matrix.arq }}
+          name: kliva-mac-x64
+          path: servidor/instaladores/salida/
+          if-no-files-found: ignore
+  mac-apple:   # aparte: a veces GitHub no tiene Macs con chip Apple libres (pasó el 23/12) y los demás no tienen que esperarla
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Armar el paquete
+        run: bash servidor/instaladores/kliva/mac.sh arm64
+      - name: Probar (instalar, servicio, caída, desinstalar)
+        run: bash servidor/instaladores/kliva/probar-mac.sh arm64
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kliva-mac-arm64
           path: servidor/instaladores/salida/
           if-no-files-found: ignore
   linux:
@@ -83,10 +91,19 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: |
-          cd salida && ls -la
-          V=$(python3 -c "import json;print(json.load(open('../servidor/instaladores/kliva/app/package.json'))['version'])")
-          sha256sum Kliva-Instalador-Windows.exe Kliva-Mac.pkg Kliva-Mac-Intel.pkg kliva-linux-x64.tar.gz kliva-linux-arm64.tar.gz > Kliva-instaladores-sha256.txt
-          gh release view kliva >/dev/null 2>&1 || gh release create kliva --title "Kliva · instaladores" --notes "Instaladores de Kliva para Windows, Mac y Linux. Se bajan desde https://unitytech.uy/descargas/"
-          gh release edit kliva --notes "Kliva $V · instaladores para Windows, Mac (Apple e Intel) y Linux (x64 y ARM). Se bajan desde https://unitytech.uy/descargas/ · SHA-256 en Kliva-instaladores-sha256.txt"
-          gh release upload kliva Kliva-Instalador-Windows.exe Kliva-Mac.pkg Kliva-Mac-Intel.pkg kliva-linux-x64.tar.gz kliva-linux-arm64.tar.gz Kliva-instaladores-sha256.txt --clobber
+        run: cd salida && bash ../servidor/instaladores/kliva/publicar.sh Kliva-Instalador-Windows.exe Kliva-Mac-Intel.pkg kliva-linux-x64.tar.gz kliva-linux-arm64.tar.gz
+  publicar-apple:
+    needs: [mac-apple, publicar]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: kliva-mac-arm64
+          path: salida
+          merge-multiple: true
+      - name: Publicar en la release «kliva»
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: cd salida && bash ../servidor/instaladores/kliva/publicar.sh Kliva-Mac.pkg
