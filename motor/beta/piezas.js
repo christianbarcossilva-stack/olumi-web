@@ -7,8 +7,8 @@ import { chapa as chapaReal, METROS_CHAPA as MCH, sombraDeApoyo } from './materi
 import { chapa, frente, matTex, pintarMueble, matMueble, cablesDe, PALETAS_NOM, MADERAS, TAPIZADOS, ESTRUCTURAS, tieneParte } from './texturas.js?v=4';
 import { matsCuerpo, marco as marcoCont, tanque as tanqueGeo, navieraDe, navieraAlAzar, H_CONT } from './contenedor.js?v=9';
 import { gabineteDoc, rackDoc } from './interior.js?v=18';
-import { ABERTURAS_OBRA, dibujarAbertura } from './aberturas.js?v=5';
-import { tiposDetalle } from './detalles.js?v=4';
+import { ABERTURAS_OBRA, dibujarAbertura } from './aberturas.js?v=6';
+import { tiposDetalle } from './detalles.js?v=5';
 import * as VEH from './vehiculos.js?v=4';
 import { plantar, pasto } from './vegetacion.js?v=4';
 import * as TE from './techos.js?v=4';
