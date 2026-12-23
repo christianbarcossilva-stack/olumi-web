@@ -1,7 +1,7 @@
 // Motor común (beta) · texturas y materiales dibujados en el momento (sin archivos ni fotos de terceros; los suelos de afuera están en suelos.js):
 // chapa acanalada, puertas de contenedor y materiales con textura en metros. Los de los muebles están en muebles3d.js.
 // Copia de motor/texturas.js para la beta (permiso de Christian del 16/12, solo la beta): el motor oficial sigue usando motor/texturas.js.
-import { THREE } from './nucleo.js?v=49';
+import { THREE } from './nucleo.js?v=50';
 
 const CACHE = new Map();
 const lienzo = (w, h = w) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };

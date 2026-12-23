@@ -2,9 +2,9 @@
 // Cada construcción sale en muy pocas mallas (el cuerpo, el techo que se saca aparte y lo fino que solo se dibuja de cerca) con un material solo: cada vértice dice de qué
 // está hecho (chapa, hormigón, cortina, panel, vidrio…). El dibujo fino —la onda con su sombra, los tornillos, los solapes, las tablillas— se calcula en cada punto de la
 // pantalla promediando lo que entra en ese punto: de cerca se ve todo y de lejos se funde solo, sin rayas que titilen.
-import { THREE } from './nucleo.js?v=49';
-import { laminas } from './afuera.js?v=17';
-import { reflejar, matSombra } from './vehiculos.js?v=21';
+import { THREE } from './nucleo.js?v=50';
+import { laminas } from './afuera.js?v=18';
+import { reflejar, matSombra } from './vehiculos.js?v=22';
 
 // ---------- el material ----------
 // color: del vértice (lineal, así también lo lee la luz de adentro) · aOb: aspereza, metal, sombra de contacto y qué es · uv: metros sobre la cara
