@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { LUZ, Sol } from './sombreado.js?v=6';
 import { crearImagen } from './imagen.js?v=2';
+import { programas } from './programas.js?v=1';
 import { lejania } from './lejania.js?v=2';
 import { ruido } from './ruido.js?v=1';
 export { THREE };
@@ -62,7 +63,7 @@ export function crearMotor(canvas, o = {}) {
   renderer.toneMapping = THREE.CustomToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(38, 1, 0.5, 6000);
   // la imagen en dos pasos (contacto, resplandor, cuadros que se juntan) va en la compu; en el celular, solo con la calidad «Alta» (al volver a entrar). ?post=0 o ?post=1 lo fuerzan
-  const post = conPost ? crearImagen(renderer, LUZ) : null;
+  const post = conPost ? crearImagen(renderer, LUZ) : null; const PG = programas(renderer, scene), llega = []; if (post) post.corta = () => PG.falto;
   let pmrem = new THREE.PMREMGenerator(renderer), envCielo = null;
   const hemi = new THREE.HemisphereLight(), sol = new Sol(tactil ? 1024 : 2048); scene.add(hemi, sol);
   scene.background = new THREE.Color(); scene.fog = new THREE.Fog(0, 900, 3200);
@@ -301,7 +302,9 @@ export function crearMotor(canvas, o = {}) {
     const cierra = () => { if (post) post.muestras = mu; medida(pr, canvas.clientWidth, canvas.clientHeight); motor.sacando = false; motor.dirty = true; }, sigue = () => { try { if (corta && corta()) { cierra(); return listo(null); } dibuja(performance.now(), post ? ++i : 0 * ++i); if (i >= n) return canvas.toBlob(b => { cierra(); listo(b); }, 'image/jpeg', 0.95); avance && avance(i / n); requestAnimationFrame(sigue); } catch (e) { cierra(); mal(e); } }; sigue(); });
   const gl = renderer.getContext(); motor.lentitud = () => PR.ms;
   function mide() { if (PR.marca) { const s = gl.clientWaitSync(PR.marca, 0, 0); if (s === gl.TIMEOUT_EXPIRED) return; gl.deleteSync(PR.marca); PR.marca = null; PR.ms += (Math.min(3000, performance.now() - PR.tm) - PR.ms) * 0.4; } }
-  function cuadro(t) { requestAnimationFrame(cuadro); mide(); if (motor.sacando) { prev = t; return; } const dt = Math.max(0, Math.min(0.05, (t - prev) / 1000)); prev = t;   /* el primer cuadro puede traer una hora anterior a la de arranque */
+  // promesa del próximo cuadro entero (con todos los programas de la placa listos): lo espera la pantalla de carga
+  motor.completa = (ms = 20000) => new Promise(r => { llega.push(r); setTimeout(r, ms); motor.dirty = true; });
+  function cuadro(t) { requestAnimationFrame(cuadro); mide(); if (motor.sacando) { prev = t; return; } if (PG.espera.length) { const ya = PG.listos(); motor.alPreparar && motor.alPreparar(ya ? 1 : 1 - PG.espera.length / PG.total, performance.now() - PG.desde); if (!ya && post) { prev = t; return; } motor.dirty = true; }   /* sin la imagen en dos pasos (celular) no se puede retener el cuadro: cada cosa aparece apenas está */ const dt = Math.max(0, Math.min(0.05, (t - prev) / 1000)); prev = t;   /* el primer cuadro puede traer una hora anterior a la de arranque */
     if (canvas.clientWidth && (canvas.width !== Math.floor(canvas.clientWidth * renderer.getPixelRatio()) || canvas.height !== Math.floor(canvas.clientHeight * renderer.getPixelRatio()))) {
       renderer.setSize(canvas.clientWidth, canvas.clientHeight, false); cam.aspect = canvas.clientWidth / canvas.clientHeight; cam.updateProjectionMatrix(); motor.dirty = true; }
     const v = C.d * 0.8 * dt, fx = -Math.sin(C.yaw), fz = -Math.cos(C.yaw), K = teclas, mueve = (a, b) => { C.tx += a; C.tz += b; motor.dirty = true; viaje = null; };
@@ -318,7 +321,7 @@ export function crearMotor(canvas, o = {}) {
     calidadCuadro(t, dt);
     // cámara quieta y nada que cambie: se juntan cuadros hasta que la imagen queda como una foto (imagen.js); después no se dibuja más
     if (motor.nodibujar || (PR.marca && PR.ms > 60)) return;   /* en un equipo lento no se amontonan cuadros: el que sigue espera a que termine el anterior, y los botones responden */ if (motor.dirty) { motor.dirty = false; tSuc = t; AC = 0; } else { if (!post || AJ.calidad === 'liviana' || t - tSuc < 220 || AC >= post.tope * (post.siempre || PR.ms < 45 ? 1 : PR.ms < 90 ? 0.35 : 0)) return; AC++; }   // en un equipo lento no se junta: tendría la máquina a pleno un minuto por cada cambio
-    renderer.info.reset(); const a = performance.now(); if (dibuja(t, AC)) motor.dirty = true; if (!PR.marca) { PR.marca = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); PR.tm = performance.now(); gl.flush(); } acc += performance.now() - a; if (AC) return; n++; for (const f of motor.despues) f(); if (motor.mirando) miraApunta();
+    renderer.info.reset(); const a = performance.now(); PG.falto = false; if (dibuja(t, AC)) motor.dirty = true; if (PG.falto) { PG.compila(cam); motor.dirty = true; if (post) return; } else if (llega.length) llega.splice(0).forEach(f => f()); if (AC === 1) PG.barre(cam); if (!PR.marca) { PR.marca = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); PR.tm = performance.now(); gl.flush(); } acc += performance.now() - a; if (AC) return; n++; for (const f of motor.despues) f(); if (motor.mirando) miraApunta();
     if (t - t0 > 600) { Object.assign(motor.stats, { fps: Math.round(n * 1000 / (t - t0)), ms: +(acc / Math.max(1, n)).toFixed(1), dibujos: renderer.info.render.calls, triangulos: renderer.info.render.triangles, pr: renderer.getPixelRatio() }); n = 0; acc = 0; t0 = t; } }
   let guardado = null; try { guardado = localStorage.getItem('motor.tema'); } catch (e) {}
   { const t0 = o.tema || guardado || (matchMedia('(prefers-color-scheme: dark)').matches ? 'oscuro' : 'claro'); let h0 = null; try { h0 = localStorage.getItem('motor.hora'); } catch (e) {} if (!o.tema && HORAS[h0] && HORAS[h0].base === (t0 === 'oscuro' ? 'oscuro' : 'claro')) motor.hora = h0; motor.ponerTema(t0); }

@@ -840,7 +840,7 @@ export async function abrirMaqueta(o) {
       if (norte != null && E.norte == null) { E.norte = norte; if (motor.norte) motor.norte(norte); } } finally { lote--; rehVec = res; }
     etiquetas(); capasLugar(); pintaSuelo(); vecinos(); if (nivel) { for (const p of L) if (p.t === 'escaleraInt') losaArriba(p); luzAbajo({ nivel }); } cambio(); if (undo.length) undo[undo.length - 1].n = `Armaste «${nombre}»`; if (PEL.k === 0 && hayTecho()) { pelar(1, false); ED.autoTecho = true; }
     // la cámara arranca pegada a la oficina, todavía tapada por el repaso, y termina encuadrándola: nunca queda la vista de lejos
-    const fin = encuadra(G.caja, { nivel }); if (sola && !nivel) { E.inicio = inicio; motor.inicio(fin); foto = limpio(); guardar(); } Object.assign(motor.C, { ...fin, d: fin.d * 0.72, yaw: 0.85, pitch: 0.66 }); motor.dirty = true; motor.ir(fin, 2.6); return { piezas: L.length, muebles: L.filter(q => q.t === 'mueble').length }; }
+    const fin = encuadra(G.caja, { nivel }); if (sola && !nivel) { E.inicio = inicio; motor.inicio(fin); foto = limpio(); guardar(); } Object.assign(motor.C, { ...fin, d: fin.d * 0.72, yaw: 0.85, pitch: 0.66 }); motor.dirty = true; avance(1, 'Preparando la imagen'); await motor.completa(15000); motor.ir(fin, 2.6); return { piezas: L.length, muebles: L.filter(q => q.t === 'mueble').length }; }
   $('#mimg').addEventListener('change', e => { traerPlano(e.target.files[0]); e.target.value = ''; }); $('#btraer').onclick = () => { cambiarImagen = null; $('#mimg').click(); };
   // ajustar la escala: se tocan dos puntos de algo que se conoce (una pared, un portón) y se escribe cuánto mide; el plano (y lo que tiene arriba) se agranda o achica desde el primer punto
   const MED = { p: null, pts: [], g: new THREE.Group() }; motor.scene.add(MED.g);
@@ -1374,6 +1374,8 @@ export async function abrirMaqueta(o) {
   $('#btema')?.addEventListener('click', () => { elegido = true; XT.siguienteHora(); });
   document.addEventListener('fullscreenchange', () => document.documentElement.classList.toggle('mfull', !!document.fullscreenElement));
 
+  // la imagen espera a que la placa tenga listos los materiales nuevos (programas.js): al abrir lo dice la barra de carga; después, solo si se demora, un cartelito
+  let prep = null; motor.alPreparar = (k, ms) => { const c = $('#mcarga'); if (c) { c.classList.add('med'); c.style.setProperty('--k', k); return; } if (k < 1 && ms < 700 && !prep) return; if (k >= 1) { if (prep) { prep.remove(); prep = null; } return; } if (!prep) { prep = document.createElement('div'); prep.id = 'mprep'; prep.className = 'vidrio'; prep.setAttribute('role', 'status'); prep.innerHTML = '<span>Preparando la imagen</span><i></i>'; document.body.append(prep); } prep.style.setProperty('--k', k); };
   armarTodo(); if (E.norte != null && motor.norte) motor.norte(E.norte);
   const enc = vistaInicial(); motor.inicio(enc); alAbrir(); if (o.intro !== false) { Object.assign(motor.C, { ...enc, d: enc.d * 1.35, yaw: enc.yaw - 0.45, pitch: Math.min(1.2, enc.pitch + 0.2) }); motor.ir(enc, 1.8); }
   // vacía y editable: los caminos para empezar (en Olumi el relevamiento tiene su propio comienzo)

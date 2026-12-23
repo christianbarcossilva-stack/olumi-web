@@ -29,6 +29,7 @@ if (__placa === 'si') { const l = document.createElement('link'); l.rel = 'modul
 <style>#mcarga{background:#eef0f2;color:#1b2229}#mcarga i{display:block;width:min(240px,60vw);height:4px;border-radius:4px;background:rgba(27,34,41,.12);overflow:hidden;position:relative}#mcarga i::after{content:"";position:absolute;top:0;bottom:0;left:0;width:38%;border-radius:4px;background:#0B5FFF;animation:mcb 1.25s cubic-bezier(.45,0,.35,1) infinite}@keyframes mcb{from{transform:translateX(-105%)}to{transform:translateX(270%)}}
 @media (prefers-color-scheme:dark){#mcarga{background:#151b22;color:#e8ecef}#mcarga i{background:rgba(232,236,239,.14)}}html[data-tema="oscuro"] #mcarga{background:#151b22;color:#e8ecef}html[data-tema="claro"] #mcarga{background:#eef0f2;color:#1b2229}
 #mcarga p{margin:0;font-weight:400;font-size:14px;opacity:.8;text-align:center;max-width:min(340px,84vw);line-height:1.45}#mcarga button{font:inherit;min-height:44px;padding:0 20px;border:0;border-radius:8px;background:#0B5FFF;color:#fff;cursor:pointer}#mcarga button:focus-visible{outline:2px solid #0B5FFF;outline-offset:3px}
+#mcarga.med i::after{animation:none;width:100%;transform:scaleX(var(--k,0));transform-origin:0 50%;transition:transform .25s}
 @media (prefers-reduced-motion:reduce){#mcarga i::after{animation:none;width:100%;opacity:.6}}</style>
 <script type="module">
 // Maqueta con el motor común, versión beta (lo nuevo se prueba acá antes de pasar a /motor/). Dentro de la app de Ondi lee el cliente de window.parent.__ondiMaqueta;
@@ -52,8 +53,8 @@ if (!host) { const id = P.get('escena') || 'deposito';
   if (!escena) escena = await fetch('../escenas/' + id.replace(/[^\w-]/g, '') + '.json').then(r => r.ok ? r.json() : null).catch(() => null) || { v: 1, nombre: 'Maqueta nueva', inicio: { ajusta: [-20, -15, 20, 15], yaw: 0.7, pitch: 0.75, hora: 'dia' }, piezas: [{ id: 'ter1', t: 'terreno', mat: 'pasto', pts: [[-40, -30], [40, -30], [40, 30], [-40, 30]] }] }; }   // un nombre que no existe empieza con un terreno vacío
 const M = await abrirMaqueta({ host, escena, app, raiz: document.body, catalogo: app === 'kliva' ? null : '../../olumi/beta/3d/', tema: (host && host.tema) || P.get('tema') || undefined, clave: 'motor.escena.' + (P.get('escena') || 'deposito'), editable: host ? undefined : !P.has('ver'), ruedaConCtrl: P.has('embebida') });
 window.__maqueta = M;
-// la barra de carga se va cuando la escena ya está dibujada
-{ const c = document.getElementById('mcarga'); if (c) requestAnimationFrame(() => requestAnimationFrame(() => { c.style.opacity = 0; c.style.pointerEvents = 'none'; setTimeout(() => c.remove(), 400); })); }
+// la barra de carga se va cuando la escena ya está dibujada entera (la primera vez, la placa compila sus programas: la barra dice cuánto falta)
+{ const c = document.getElementById('mcarga'); if (c) M.motor.completa(45000).then(() => { c.style.opacity = 0; c.style.pointerEvents = 'none'; setTimeout(() => c.remove(), 400); }); }
 } catch (e) { falla(e); }
 </script>
 </body>
