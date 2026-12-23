@@ -2,8 +2,8 @@
 // solo cuando cambia algo: una pared nueva, una puerta que se abre, un camión que se corre. Con la cámara elegida se ven las distancias de la norma EN 62676-4.
 // También el tamaño de cámaras y antenas: de lejos se agrandan para encontrarlas y de cerca quedan en su medida real.
 import { THREE } from './nucleo.js?v=47';
-import { campo, nitidez } from './campo.js?v=1';
-const APERTURA = { bullet: 80, domo: 110, torreta: 100, ptz: 360, ojo: 360, multisensor: 180, lpr: 30, termica: 50, cubo: 110 }, VACIA = new THREE.BufferGeometry(), REAL = 0.4;
+import { campo, nitidez, REAL, LEJOS, CAMBIAN } from './campo.js?v=1';
+const APERTURA = { bullet: 80, domo: 110, torreta: 100, ptz: 360, ojo: 360, multisensor: 180, lpr: 30, termica: 50, cubo: 110 }, VACIA = new THREE.BufferGeometry();
 const BULTO = new Set(['mueble', 'fila', 'camion', 'chasis', 'rack', 'gabinete', 'ups', 'maquina', 'tanque', 'pallets', 'vehiculo']);
 const AZUL = '#38a9e8', NIVEL = ['Cara nítida', 'Se reconoce', 'Se ve qué hace'];
 export const apertura = p => Math.min(360, +p.apertura || APERTURA[p.clase] || 90);
@@ -11,7 +11,7 @@ export const apertura = p => Math.min(360, +p.apertura || APERTURA[p.clase] || 9
 const metros = n => n.toFixed(n < 10 ? 1 : 0).replace('.', ',').replace(',0', '');
 export function distingue(p) { const [a, b, , d] = nitidez(p, apertura(p)).map(metros); return `Una cara se identifica hasta ${a} m y se reconoce hasta ${b} m; que hay alguien se nota hasta ${d} m`; }
 // la mancha: pareja y suave; con la cámara elegida, un tono por distancia y una línea donde cambia lo que se distingue
-function mancha(color) { const u = { uN: { value: new THREE.Vector4() }, uA: { value: new THREE.Vector2() }, uSel: { value: 0 } }, m = new THREE.MeshBasicMaterial({ color, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true }); m.userData.u = u; m.customProgramCacheKey = () => 'campo';
+function mancha(color) { const u = { uN: { value: new THREE.Vector4() }, uA: { value: new THREE.Vector2() }, uSel: { value: 0 } }, m = new THREE.MeshBasicMaterial({ color, transparent: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true, polygonOffset: true }); m.userData.u = u; m.customProgramCacheKey = () => 'campo';
   m.onBeforeCompile = s => { Object.assign(s.uniforms, u); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vC;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvC = position.xz;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vC; uniform vec4 uN; uniform vec2 uA; uniform float uSel;\nfloat raya(float d, float w) { return 1. - smoothstep(w * .5, w * 1.6, abs(d)); }').replace('#include <color_fragment>', `#include <color_fragment>
   float d = length(vC), w = max(fwidth(d), .003), s = uA.x - abs(atan(vC.x, vC.y)), borde = max(raya(uA.y - d, w), uA.x > 3.1 || s > 1.5 ? 0. : raya(d * sin(max(s, 0.)), w));
@@ -42,8 +42,8 @@ export function vision(M) { const { motor, objs } = M, TAPA = new WeakMap(), tap
     if ((hay || (M.sel && M.sel.t === 'camara')) && t - tF > 350) { tF = t; firma = 0; for (const p of M.E.piezas) { const g = objs.get(p.id); if (g && tapa(p, g)) firma = (firma * 31 + g.id + Math.round(g.position.x * 20) * 7 + Math.round(g.position.z * 20) * 13 + Math.round(g.position.y * 20) * 17 + Math.round(g.rotation.y * 100) * 19) | 0; } }
     const fin = performance.now() + 4; for (const p of M.E.piezas) { const g = objs.get(p.id), aro = g && g.userData.aro; if (!aro || !g.visible) continue;
       { const e = g.userData.estado, v = M.sel === p || (M.edita && alto) || (motor.caminando ? e === 'crit' : e !== 'off'); if (aro.visible !== v) { aro.visible = v; cambio = true; } }   // el aro del piso avisa el estado: sin dato, o recorriendo sin nada caído, no se dibuja
-      if (p.t !== 'camara' && p.t !== 'ap') continue; const c = g.userData.cuerpo, k = g.userData.campoM;
-      if (c) { const e = Math.max(REAL, Math.min(1, P0.copy(g.position).setY(g.position.y + c.position.y).distanceTo(cp) / 24)); if (Math.abs(e - c.scale.x) > 0.02 || (e !== c.scale.x && (e === 1 || e === REAL))) { c.scale.setScalar(e); cambio = true; } }
+      if (!CAMBIAN.test(p.t)) continue; const c = g.userData.cuerpo, k = g.userData.campoM;
+      if (c) { const e = Math.max(REAL, Math.min(1, P0.copy(g.position).setY(g.position.y + c.position.y).distanceTo(cp) / LEJOS)); if (Math.abs(e - c.scale.x) > 0.02 || (e !== c.scale.x && (e === 1 || e === REAL))) { c.scale.setScalar(e); cambio = true; } }
       if (!k) continue; const ver = M.sel === p ? !motor.caminando : hay && alto; if (k.visible !== ver) { k.visible = ver; cambio = true; } if (!ver) continue; const s = +(M.sel === p), u = k.material.userData.u.uSel; if (u.value !== s) { u.value = s; const m = k.material; m.userData.c = m.userData.c || m.color.clone(); m.color.copy(s ? m.color.set(getComputedStyle(document.documentElement).getPropertyValue('--acc').trim() || AZUL) : m.userData.c); cambio = true; }
       const cl = `${g.position.x},${g.position.z},${g.rotation.y},${firma}`; if (k.userData.clave !== cl && performance.now() < fin) { hacer(p, g, k); k.userData.clave = cl; cambio = true; } }
     return cambio; });

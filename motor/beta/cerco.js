@@ -9,12 +9,12 @@ const una = (k, f) => TX.get(k) || TX.set(k, f()).get(k), pinta = (c, o = {}) =>
 const PASO = 0.2, N = 256;   // cuatro rombos de 5 cm por baldosa
 const rombos = (x, w, c, d = 0) => { x.strokeStyle = c; x.lineWidth = w; x.beginPath(); for (let i = -5; i <= 9; i++) { const a = i * N / 4 + d; x.moveTo(a - N / 4, -N / 4 + d); x.lineTo(a + N * 1.25, N * 1.25 + d); x.moveTo(a - N / 4, N * 1.25 + d); x.lineTo(a + N * 1.25, -N / 4 + d); } x.stroke(); };
 const mTejido = c => { const k = 'tejido' + c; if (MT.has(k)) return MT.get(k);
-  const m = new THREE.MeshStandardMaterial({ color: c, roughness: 0.5, metalness: 0.35, transparent: true, depthWrite: false, side: THREE.DoubleSide,
-    map: una('tm', () => lienzo(N, N, x => { x.fillStyle = '#8d8d8d'; x.fillRect(0, 0, N, N); rombos(x, 6, '#6a6a6a'); rombos(x, 2.6, '#ffffff', -0.8); }, true)), alphaMap: una('ta', () => lienzo(N, N, x => { x.fillStyle = '#000'; x.fillRect(0, 0, N, N); rombos(x, 4.6, '#fff'); })) }); MT.set(k, m); return m; };
+  const m = new THREE.MeshStandardMaterial({ color: c, roughness: 0.5, metalness: 0.35, transparent: true, depthWrite: false, forceSinglePass: true, side: THREE.DoubleSide,
+    map: una('tm', () => lienzo(N, N, x => { x.fillStyle = '#8d8d8d'; x.fillRect(0, 0, N, N); rombos(x, 6, '#6a6a6a'); rombos(x, 2.6, '#ffffff', -0.8); }, true)), alphaMap: una('ta', () => lienzo(N, N, x => { x.fillStyle = '#000'; x.fillRect(0, 0, N, N); rombos(x, 4.6, '#fff'); })) }); m.userData.junta = true; MT.set(k, m); return m; };
 // hilos sueltos: liso (tensor) y de púa, pintados en una cinta finita
 const mHilo = pua => { const k = 'hilo' + pua; if (MT.has(k)) return MT.get(k);
-  const m = new THREE.MeshStandardMaterial({ color: '#a7aeb3', roughness: 0.5, metalness: 0.35, transparent: true, depthWrite: false, side: THREE.DoubleSide, alphaMap: una('h' + pua, () => lienzo(128, 64, x => { x.fillStyle = '#000'; x.fillRect(0, 0, 128, 64); x.strokeStyle = '#fff'; x.lineWidth = pua ? 5 : 7; x.beginPath(); x.moveTo(0, 32); x.lineTo(128, 32); x.stroke();
-    if (pua) { x.lineWidth = 4; x.beginPath(); for (const [a, b, c, d] of [[56, 8, 72, 56], [72, 10, 56, 54], [60, 26, 68, 38]]) { x.moveTo(a, b); x.lineTo(c, d); } x.stroke(); } })) }); MT.set(k, m); return m; };
+  const m = new THREE.MeshStandardMaterial({ color: '#a7aeb3', roughness: 0.5, metalness: 0.35, transparent: true, depthWrite: false, forceSinglePass: true, side: THREE.DoubleSide, alphaMap: una('h' + pua, () => lienzo(128, 64, x => { x.fillStyle = '#000'; x.fillRect(0, 0, 128, 64); x.strokeStyle = '#fff'; x.lineWidth = pua ? 5 : 7; x.beginPath(); x.moveTo(0, 32); x.lineTo(128, 32); x.stroke();
+    if (pua) { x.lineWidth = 4; x.beginPath(); for (const [a, b, c, d] of [[56, 8, 72, 56], [72, 10, 56, 54], [60, 26, 68, 38]]) { x.moveTo(a, b); x.lineTo(c, d); } x.stroke(); } })) }); m.userData.junta = true; MT.set(k, m); return m; };
 
 // ---------- formas ----------
 // prisma de 1 × 1 × 1 con los cantos matados, parado en y = 0: postes y brazos

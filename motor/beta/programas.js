@@ -17,5 +17,5 @@ export function programas(renderer, scene) { const dibuja = renderer.renderBuffe
   // ¿están todos? (se pregunta una vez por cuadro)
   P.listos = () => !(P.espera = P.espera.filter(q => !lista(q))).length;
   // con la vista quieta: lo que todavía no entró en cámara se va compilando de fondo, así al girar ya está
-  P.barre = cam => { const L = []; scene.traverse(o => { const g = o.geometry; if (!g || !o.material || !g.attributes) return; for (const m of Array.isArray(o.material) ? o.material : [o.material]) { if (!m || m.visible === false) continue; const e = ficha(m), c = clase(o, g, m); if (!e.k.has(c)) { const it = { o, m, e, c }; e.k.set(c, it); L.push(it); } } }); if (L.length && blanco) manda(L, cam); return L.length; };
+  P.barre = cam => { const L = []; scene.traverse(o => { const g = o.geometry; if (!g || !o.material || !g.attributes || !(o.layers.mask & 1)) return;   /* lo que dibuja un lote no se dibuja solo */ for (const m of Array.isArray(o.material) ? o.material : [o.material]) { if (!m || m.visible === false) continue; const e = ficha(m), c = clase(o, g, m); if (!e.k.has(c)) { const it = { o, m, e, c }; e.k.set(c, it); L.push(it); } } }); if (L.length && blanco) manda(L, cam); return L.length; };
   return P; }

@@ -37,7 +37,7 @@ function matsCont(costillas, reefer) { const k = costillas + '|' + reefer + '|' 
   const M = (t, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ map: t, bumpMap: t, bumpScale: 2.2, color: os, roughness: 0.52, metalness: 0.32 }, o));
   const ms = [M(fr), M(fr), M(techo, { roughness: 0.75 }), new THREE.MeshStandardMaterial({ color: '#2a2c2e', roughness: 1 }), M(lado), M(lado)]; MCONT.set(k, ms); return ms; }
 const sombra = (m, c = true, r = true) => { m.castShadow = c; m.receiveShadow = r; return m; };
-function caja(g, x0, y0, z0, x1, y1, z1, m, s = true) { const k = new THREE.Mesh(CAJA, m); k.scale.set(Math.max(0.01, x1 - x0), Math.max(0.01, y1 - y0), Math.max(0.01, z1 - z0)); k.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); g.add(sombra(k, s)); return k; }
+function caja(g, x0, y0, z0, x1, y1, z1, m, s = true) { const k = new THREE.Mesh(CAJA, m); k.scale.set(Math.max(0.01, x1 - x0), Math.max(0.01, y1 - y0), Math.max(0.01, z1 - z0)); k.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); g.add(sombra(k, s && !(m.transparent && m.opacity < 0.6))); return k; }   // un vidrio deja pasar el sol
 function cil(g, x, y0, z, r, h, m, geo = CIL) { const k = new THREE.Mesh(geo, m); k.scale.set(r * 2, h, r * 2); k.position.set(x, y0 + h / 2, z); g.add(sombra(k)); return k; }
 // muchas piezas iguales en un solo dibujo: items = [x, y, z, giro, sx, sy, sz, color]
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _c = new THREE.Color(), _v = new THREE.Vector3(), _s = new THREE.Vector3();
@@ -2464,8 +2464,9 @@ mte, MCH) || cajaT(g, -w + e, h - 0.15, -d + e, w - e, h, d - e, mte, MCH); t.us
 
 // ---------- juntar en un solo dibujo las partes de una pieza que comparten material (menos llamadas a la placa de video) ----------
 const _inv = new THREE.Matrix4(), _mm = new THREE.Matrix4();
-function aplanar(g) { g.updateMatrixWorld(true); _inv.copy(g.matrixWorld).invert(); const grupos = new Map();
-  g.traverse(k => { if (!k.isMesh || k.isInstancedMesh || k.isSkinnedMesh || Array.isArray(k.material) || k.renderOrder || k.userData.techo || k.userData.campo) return;
+// el cuerpo de una cámara o una antena cambia de tamaño con la distancia: se junta aparte, así todo lo suyo sigue adentro de él
+function aplanar(g) { const cu = g.userData.cuerpo, suyo = new Set(); if (cu) { aplanar(cu); cu.traverse(k => suyo.add(k)); } g.updateMatrixWorld(true); _inv.copy(g.matrixWorld).invert(); const grupos = new Map();
+  g.traverse(k => { if (!k.isMesh || suyo.has(k) || k.isInstancedMesh || k.isSkinnedMesh || Array.isArray(k.material) || k.renderOrder || k.userData.techo || k.userData.campo) return;
     const sig = k.material.uuid + '|' + Object.keys(k.geometry.attributes).sort().join(',') + '|' + k.castShadow + k.receiveShadow + (k.userData.vl || '') + (k.userData.vs || '') + (k.userData.alta ? 'A' : ''); (grupos.get(sig) || grupos.set(sig, []).get(sig)).push(k); });
   for (const lista of grupos.values()) { if (lista.length < 2) continue; const geos = lista.map(k => { const q = k.geometry.index ? k.geometry.toNonIndexed() : k.geometry.clone(); q.applyMatrix4(_mm.multiplyMatrices(_inv, k.matrixWorld)); return q; });
     const geo = mergeGeometries(geos); geos.forEach(q => q.dispose()); if (!geo) continue; const m = new THREE.Mesh(geo, lista[0].material); m.castShadow = lista[0].castShadow; m.receiveShadow = lista[0].receiveShadow; if (lista[0].userData.vl) { m.userData.vl = lista[0].userData.vl; if (lista[0].userData.vs) m.userData.vs = lista[0].userData.vs; m.visible = lista[0].visible; } if (lista[0].userData.alta) m.userData.alta = true;

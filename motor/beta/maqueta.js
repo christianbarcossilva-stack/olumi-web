@@ -29,6 +29,7 @@ import { partes, seDesarma } from './desarmar.js?v=48';
 import { TIPOS, armarPieza, tapaPasto, revPiso, centro, altoDe, matSuelo, matAgua, andenesDe, nivelesDe, rampasDe, ABERTURAS, areaSig, ACCESOS, ACC, CERRADURAS, claseAcceso, colorAcceso, AMB, cotaEn, cajones, ALTO_PLANTA, altoPlanta, nivelDe, NOM_PLANTA, CON_TECHO, postesDe, uRack, U_RACK, muebleCaja, MUEBLE_PARED, cieloEn, alturaPiso, colgadoDe, acabados } from './piezas.js?v=179';
 import { crearTandas, ACABADOS, acabado, acabadoActual, zonasDe } from './muebles3d.js?v=22';
 import { crearAfuera, alaHora } from './afuera.js?v=11';
+import { crearLotes } from './lotes.js?v=1';
 import { amueblarRecinto, tipoDeAmbiente, TIPOS_AMBIENTE, ESTILOS_AMBIENTE } from './ambientes.js?v=6';
 import { ve, dominio, DOMINIOS } from '../plano.js?v=3';
 import { svg } from './iconos.js?v=14';
@@ -99,7 +100,7 @@ export async function abrirMaqueta(o) {
   <div id="mstats" hidden></div>`);
   // lo de la persona guardado en su cuenta (ajustes, barra rápida): la app lo da ya leído; si falla, queda lo de este equipo
   const PREFS = (() => { try { const g = host && host.prefs && host.prefs.leer && host.prefs.leer(); return g && typeof g === 'object' ? g : null; } catch (e) { return null; } })();
-  const canvas = $('#m3d'), motor = crearMotor(canvas, { tema: o.tema, ruedaConCtrl: o.ruedaConCtrl, ajustes: PREFS && PREFS.ajustes }), mundo = new THREE.Group(); motor.scene.add(mundo); motor.cota = cotaEn;
+  const canvas = $('#m3d'), motor = crearMotor(canvas, { tema: o.tema, ruedaConCtrl: o.ruedaConCtrl, ajustes: PREFS && PREFS.ajustes }), mundo = new THREE.Group(); motor.scene.add(mundo); motor.cota = cotaEn; motor.lotes = crearLotes(motor, mundo);   // lo quieto se dibuja junto (lotes.js)
   let VI = null;   // paredes recortadas y corte con un plano (vistas.js)
   { const po = motor.ponerHora, pinta = () => { const b = $('#btema'); if (b) b.innerHTML = svg(motor.hora || 'dia', 30) + `<small data-c="${({ tarde: 'Tarde', dia: 'Día', azul: 'Azul', real: 'Real' })[motor.hora] || ''}">${(motor.horas.find(q => q[0] === motor.hora) || [, 'Hora'])[1]}</small>`; }; motor.ponerHora = h => { po(h); pinta(); }; motor.alTema.push(pinta); pinta(); }   // el botón de la hora muestra la hora que hay
   document.documentElement.dataset.iconos = motor.aj.iconos === 'trazo' ? 'trazo' : 'volumen';   // el estilo de los íconos, el que eligió la persona (Ajustes › Apariencia)
@@ -288,7 +289,7 @@ export async function abrirMaqueta(o) {
   const veo = p => ve(app, p);
   function ocultas() { const c = {}; for (const p of E.piezas) if (!veo(p)) c[dominio(p)] = (c[dominio(p)] || 0) + 1; const t = Object.entries(c).map(([k, n]) => `${n} de ${DOMINIOS[k]}`).join(' y '), el = $('#mocultos'); if (!el) return;
     el.hidden = !t; el.textContent = t ? `Este plano también tiene ${t}${c.equipos ? ' (se ven en Ondi)' : ''}. Acá no se muestran y no se tocan.` : ''; }
-  function armarTodo() { for (const g of objs.values()) { mundo.remove(g); limpiar(g); } objs.clear(); ocultas(); for (const p of E.piezas) { if (!veo(p)) continue; const g = armarPieza(p, ctx); if (g) { objs.set(p.id, g); mundo.add(g); aplicarCapas(g); if (g.userData.anima) { POSE.delete(p.id); mover(p); } } } pintaSuelo(); etiquetas(); capasLugar(); revisarTr(); if (VI) VI.sucio = true; motor.dirty = true; }
+  function armarTodo() { for (const g of objs.values()) { mundo.remove(g); limpiar(g); } objs.clear(); ocultas(); for (const p of E.piezas) { if (!veo(p)) continue; const g = armarPieza(p, ctx); if (g) { objs.set(p.id, g); mundo.add(g); aplicarCapas(g); if (g.userData.anima) { POSE.delete(p.id); mover(p); } } } motor.lotes.ya(); pintaSuelo(); etiquetas(); capasLugar(); revisarTr(); if (VI) VI.sucio = true; motor.dirty = true; }
   function limpiar(g) { g.traverse(k => { if (k.geometry && !k.geometry.parameters?.width && k.geometry.type !== 'BoxGeometry' && k.geometry.type !== 'CylinderGeometry' && k.geometry.type !== 'IcosahedronGeometry' && k.geometry.type !== 'ConeGeometry') k.geometry.dispose(); }); }
   const capas = Object.fromEntries(CAPAS.map(([k]) => [k, true])); // lo que cada uno apaga queda recordado en su navegador (los techos no: van con el botón «Techo», que arranca con todo puesto)
   try { const g = JSON.parse(localStorage.getItem('motor.capas.' + app) || '{}'); for (const k in capas) if (g[k] === false) capas[k] = false; } catch (e) {} capas.techos = true;
