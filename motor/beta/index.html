@@ -32,7 +32,7 @@
 const falla = e => { const c = document.getElementById('mcarga'); if (!c) return; console.error(e); let hay = false; try { hay = !!document.createElement('canvas').getContext('webgl2'); } catch (x) {}
   c.innerHTML = `<span>No se pudo abrir la maqueta</span><p>${hay ? 'Revisá la conexión y probá de nuevo.' : 'Este navegador no puede mostrar 3D. Probá con Chrome, Edge o Safari al día.'}</p><button type="button">Probar de nuevo</button>`; c.setAttribute('role', 'alert'); c.querySelector('button').onclick = () => location.reload(); };
 try {
-const { abrirMaqueta } = await import('./maqueta.js?v=216');
+const { abrirMaqueta } = await import('./maqueta.js?v=217');
 const P = new URLSearchParams(location.search), app = P.get('app') || 'ondi';
 document.documentElement.dataset.app = app;
 let host = null; try { host = !P.has('solo') && window.parent !== window && (window.parent.__maquetaHost || window.parent.__ondiMaqueta) || null; } catch (e) {} // solo=1: escena propia aunque esté adentro de una app (el simulador de cámaras)
