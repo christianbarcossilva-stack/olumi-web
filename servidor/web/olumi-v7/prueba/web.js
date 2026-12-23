@@ -7,7 +7,7 @@ const PAG=process.env.PAG||'/olumi/',OUT=process.env.OUT||'/tmp/w7',W=+(process.
  await p.route('**/fonts.googleapis.com/**',r=>r.abort());if(process.env.SIN3D)await p.route('**/motor/**',r=>r.abort());   // sin la maqueta: para mirar el resto de la página sin que el 3D sin placa de video frene todo
 await p.route('**/fonts.gstatic.com/**',r=>r.abort());
  if(process.env.TEMA)await p.addInitScript(t=>{try{localStorage.setItem('olumi.web.tema',t)}catch(_){}},process.env.TEMA);
- const t0=Date.now();await p.goto('http://localhost:'+(process.env.PUERTO||8774)+PAG+(process.env.POST==='0'?'?post=0':''),{waitUntil:'domcontentloaded'});
+ const t0=Date.now();await p.goto('http://localhost:'+(process.env.PUERTO||8774)+PAG+'?3d='+(process.env.PELI?0:1)+(process.env.POST==='0'?'&post=0':''),{waitUntil:'domcontentloaded'});
  if(process.env.CARGA){await p.waitForTimeout(700);await p.screenshot({path:`${OUT}/carga.png`})}
  if(process.env.SIN3D)await p.waitForTimeout(1500);else await p.waitForFunction(()=>document.getElementById('cine').classList.contains('ready'),null,{timeout:120000}).catch(e=>console.log('NO READY',e.message.slice(0,80)));
  console.log('lista en',Date.now()-t0,'ms');

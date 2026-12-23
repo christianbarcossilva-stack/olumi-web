@@ -16,6 +16,12 @@ La cámara viaja con él y descansa en cada escena; la hora del día funde de un
 abajo va el riel del día (7:42 · 7:43 · 9:58 · 10:42 · 19:30). El resto de la página aterriza con el movimiento de la identidad (una curva, de a uno, en orden de lectura).
 Con «reducir movimiento» nada se anima.
 
+## En Windows, grabada (23/12)
+La gente que la probó en Windows decía que se le caía el navegador. Medido en Windows (`servidor/pruebas/windows/`, ramas `eq-web-*`): la maqueta en vivo tiene a la placa compilando 16 a 25 s (un solo programa, hasta 9 s) y pide 500 a 680 MB.
+Por eso va en vivo solo en Mac y iPad; en el resto de las compus se ve **la película**: el mismo recorrido, 161 cuadros en `olumi/img/viaje/` (`pelicula()` en `v7.js`), que el scroll va pasando. No usa la placa.
+`?3d=1` fuerza la maqueta en vivo, `?3d=0` la película. **Si cambia la escena, una toma, una hora o el camino, se vuelve a grabar**: `node prueba/pelicula.js CARPETA` (1 h 15 sin placa), `python3 prueba/pelicula.py CARPETA` y subir `VPEL`.
+En Ondi, Kliva y la portada, en esas compus quedan las fotos.
+
 ## Piezas
 - `historia.html` · la historia (portada + 7 escenas) y el riel `nav.dia`. Desde el 18/12 su portada es el inicio D (la marca, el eslogan, los botones y la pila), con la capa del pedido (`hc-capa`) y el lienzo del plano (`hdRed`).
 - `inicio-d/inicio.css` e `inicio-d/inicio.js` · el estilo y el guion del inicio D (los mete `construir.py`; el guion va después del de la página). `inicio-d/prueba-d.js`, sus capturas con el ciclo congelado.

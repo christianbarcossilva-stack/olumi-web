@@ -7,7 +7,7 @@ const RAIZ=path.resolve(__dirname,'../../../..'),RAICES=[...(process.env.SITIO?[
   const c=await b.newContext({viewport:vp,deviceScaleFactor:dpr,isMobile:!!suf,hasTouch:!!suf,colorScheme:'dark'});const p=await c.newPage();p.on('pageerror',e=>console.log('ERR',e.message.slice(0,200)));
   await p.route('**/fonts.googleapis.com/**',r=>r.abort());await p.route('**/fonts.gstatic.com/**',r=>r.abort());
   await p.addInitScript(t=>{try{localStorage.setItem('ondi.web.tema',t)}catch(_){}},tema);
-  await p.goto('http://localhost:8778'+(process.env.PAG||'/ondi/'),{waitUntil:'domcontentloaded'});
+  await p.goto('http://localhost:8778'+(process.env.PAG||'/ondi/')+'?3d=1',{waitUntil:'domcontentloaded'});
   if(suf)await p.tap('#cine .ver3d');   // en el teléfono la maqueta se abre al tocar «Ver en 3D»: la foto sale con esa misma toma y ese tamaño (16/12: antes salía a 800 × 1700 y al entrar el 3D cambiaba el encuadre)
   await p.waitForFunction(()=>document.getElementById('cine').classList.contains('ready'),null,{timeout:180000});
   let n=0;for(let i=0;i<400&&n<3;i++){await p.waitForTimeout(250);const a=await p.evaluate(()=>{const m=document.getElementById('maq').contentWindow.__maqueta.motor;return __ondiHist.anda||m.dirty});n=a?0:n+1}
