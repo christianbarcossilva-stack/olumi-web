@@ -14,7 +14,7 @@ const RAIZ = path.resolve(__dirname, '../..'), leer = f => fs.readFileSync(path.
 const GIT = cp.execSync('git ls-files -z', { cwd: RAIZ, maxBuffer: 1e8 }).toString().split('\0').filter(Boolean), ESTA = new Set(GIT);   // en GitHub no se bajan los instaladores: valen por figurar en la lista
 const NO = /^(servidor|\.|node_modules|README|motor\/(archivo|taller)|ondi\/archivo)/, todos = GIT.filter(f => !NO.test(f) && fs.existsSync(path.join(RAIZ, f)));
 // fallas que ya están arregladas en la beta y salen de la app de clientes con el próximo pase (no frenan; borrar la línea después del pase)
-const SABIDO = [['olumi/app/index.html', 'Unexpected "<"']];
+const SABIDO = [];
 const mal = [], falla = (d, q) => { if (SABIDO.some(([a, b]) => d.startsWith(a) && q.startsWith(b))) return console.log(`· ${d}: ya arreglada en la beta, sale con el próximo pase`); mal.push(d); console.log(`✗ ${d}\n    ${q}`); };
 
 // ---------- código ----------

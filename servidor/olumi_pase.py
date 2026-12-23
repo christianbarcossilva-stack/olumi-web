@@ -35,8 +35,9 @@ COBRO_PORTAL = True
 JORNADA = True
 # LLAVE de la página partida (22/12/2026, servidor/partir.py): el código y los estilos salen de la página a archivos con nombre propio, que se
 # bajan una sola vez por versión. Medido: abrir otra vez baja 20 KB en vez de 730 y con señal floja tarda 1 s en vez de 4,5. La persona no nota
-# otra cosa. Apagada hasta el «sí» de Christian. Prendida, hace falta esbuild (npm i -g esbuild).
-PARTIR = False
+# otra cosa. Hace falta esbuild (npm i -g esbuild). Prendida el 23/12/2026 con la 1.67a (Christian 02:22: «pasalas si»). La 1.67a es la 1.67 más
+# cuatro cosas de la beta (PC viejas, Observaciones, íconos y esto): los relevamientos (1.68) siguen en la beta.
+PARTIR = True
 
 R = pathlib.Path(__file__).resolve().parent.parent / 'olumi'
 B, A = R / 'beta', R / 'app'
