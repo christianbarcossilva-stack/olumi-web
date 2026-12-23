@@ -27,9 +27,9 @@ class Banco(Taller):
     redondo = False
     def _corre(s): return V(0, 0)
     # ---------- piel: un pedazo de una superficie curva, recortado con cualquier forma y con agujeros ----------
-    def piel(s, f, cont, zona, huecos=(), r=.007, hondo=.018, luz=.008, zb=None, des=0, da=False, canto_h=None, tol=None, ang=None, uv=None, junta=False):
+    def piel(s, f, cont, zona, huecos=(), r=.007, hondo=.018, luz=.008, zb=None, des=0, da=False, canto_h=None, tol=None, ang=None, uv=None, junta=False, malla=0, guias=(), sigue=None):
         """f(u, v): puntos de la superficie (vectorizada). cont y huecos: contornos en (u, v), en metros. Donde la superficie dobla se agregan puntos; donde es plana, no.
-        De cerca el borde se redondea (r), se mete para adentro (hondo) y deja media junta (luz): así dos chapas vecinas se leen como dos chapas. des: corrida hacia afuera. da: dar vuelta la cara. canto_h: igual, para los agujeros (r, hondo). junta: a media distancia, su línea pintada."""
+        De cerca el borde se redondea (r), se mete para adentro (hondo) y deja media junta (luz): así dos chapas vecinas se leen como dos chapas. des: corrida hacia afuera. da: dar vuelta la cara. canto_h: igual, para los agujeros (r, hondo). junta: a media distancia, su línea pintada. malla: en un paño grande, un punto cada tantos metros, así el reflejo corre parejo. guias: líneas en (u, v) por donde tienen que pasar los triángulos (un filo, el arranque de un canto redondo). sigue: qué puntos del borde continúan en otra piel (ahí no hay canto ni junta)."""
         if s.q: r = hondo = luz = 0; canto_h = (0, 0)
         rh, hh = canto_h or (r, hondo); e = 1e-3; sg = -1 if da else 1; tol = tol or (.004, .012, .05)[s.q]; ca = cos(math.radians(ang or (24, 38, 60)[s.q]))
         def sup(Q, d=0): Q = np.asarray(Q, float); u, v = Q[:, 0], Q[:, 1]; n = uni(np.cross(f(u + e, v) - f(u - e, v), f(u, v + e) - f(u, v - e))) * sg; return f(u, v) + n * (des + d), n
@@ -37,16 +37,28 @@ class Banco(Taller):
             pa, na = sup(a); pb, nb = sup(b); pm, _ = sup((a + b) / 2); return np.linalg.norm(pm - (pa + pb) / 2, axis=1) / tol + np.maximum(0, (1 - np.sum(na * nb, 1)) / (1 - ca)) * (np.linalg.norm(pa - pb, axis=1) > .02)
         def denso(P):
             P = ccw(P) if not s.q else simple(ccw(P), (0, .006, .05)[s.q])
+            if malla and s.q < 2: g = malla * (1.1, 2.4)[s.q]; P = np.array([p + (n - p) * k / t for p, n in zip(P, np.roll(P, -1, 0)) for t in [max(1, int(np.linalg.norm(n - p) / g + .5))] for k in range(t)])
             for _ in range(6):
                 w = dobla(P, np.roll(P, -1, 0)) > 1
                 if not w.any(): break
                 P = np.array([q for p, n, x in zip(P, np.roll(P, -1, 0), w) for q in ((p, (p + n) / 2) if x else (p,))])
             return P
-        C = denso(cont); C = C - afuera(C) * luz / 2; A = C - afuera(C) * r; bor = [(A, C, afuera(C), r, hondo)]; P = [A]; H = []
+        C = denso(cont); q_ = np.ones((len(C), 1)) if sigue is None else 1. - np.asarray(sigue(*C.T), float)[:, None]; C = C - afuera(C) * luz / 2 * q_; A = C - afuera(C) * r * q_; bor = [(A, C, afuera(C), r, hondo)]; P = [A]; H = []
         for h in huecos: q = denso(h); b = q + afuera(q) * rh; bor.append((b, q, -afuera(q), rh, hh)); P.append(b); H.append(b)
         E, i = [], 0
         for q in P: E += [(i + k, i + (k + 1) % len(q)) for k in range(len(q))]; i += len(q)
         X = np.concatenate(P); fijo = {tuple(sorted(x)) for x in E}
+        if malla and s.q < 2:
+            g = malla * (1, 2.2)[s.q]; lo, hi = A.min(0), A.max(0); M = np.array([(lo[0] + g * (i + .5 * (j % 2)), lo[1] + g * .87 * j) for j in range(1, int((hi[1] - lo[1]) / g / .87) + 1) for i in range(int((hi[0] - lo[0]) / g) + 2)]).reshape(-1, 2); M = M[adentro(M, A)] if len(M) else M
+            for h in H: M = M[~adentro(M, h)] if len(M) else M
+            for q in P: M = M[lejos_de(M, q, g * .42)] if len(M) else M
+            for q in guias: M = M[lejos_de(M, np.array(q, float), g * .4)] if len(M) else M   # la malla deja lugar a la guía
+            X = np.concatenate([X, M])
+        for q in guias if s.q < 2 else ():
+            q = np.array(q, float); k = adentro(q, A)
+            for h in H: k &= ~adentro(q, h)
+            for o in P: k &= lejos_de(q, o, .006)
+            n_ = len(X); X = np.concatenate([X, q[k]]); w = np.where(k)[0]; E += [(n_ + a, n_ + a + 1) for a in range(len(w) - 1) if w[a + 1] == w[a] + 1]
         for vuelta in range(9):
             vs, _, fs, *_ = delaunay_2d_cdt([Vector(p) for p in X], E, [], 0, 1e-7); vs = np.array(vs, float)[:, :2]; fs = np.array(fs, int); c = vs[fs].mean(1); k = adentro(c, A)
             for h in H: k &= ~adentro(c, h)
@@ -67,16 +79,16 @@ class Banco(Taller):
             for a, b, m, rr_, ho in bor:
                 if rr_ + ho <= 0: continue
                 p0, n0 = sup(a); p1, n1 = sup(b, -rr_); d = f(*(b + m * 2e-3).T) - f(*(b - m * 2e-3).T); d = uni(d - n1 * np.sum(d * n1, 1)[:, None]); R = [(p0, n0), (p1 - n1 * ho, d)] if rr_ and ho and not zb and ho < .03 else ([(p0, n0)] if rr_ else []) + [(p1, d)] + ([(p1 - n1 * ho, d)] if ho else []); N = len(a)   # junta: una sola franja que va del canto al fondo
-                for (pa, na), (pb, nb), z in zip(R, R[1:], (zona, zb or zona) if rr_ else (zb or zona,)): s._cose(np.vstack([pa, pb]), np.vstack([na, nb]), [(i, (i + 1) % N, N + (i + 1) % N, N + i) for i in range(N)], z)
+                for (pa, na), (pb, nb), z in zip(R, R[1:], (zona, zb or zona) if rr_ else (zb or zona,)): s._cose(np.vstack([pa, pb]), np.vstack([na, nb]), [(i, (i + 1) % N, N + (i + 1) % N, N + i) for i in range(N) if a is not A or q_[i, 0] + q_[(i + 1) % N, 0] > 0], z)
         return s
     def tira(s, f, G, zona, des=0, da=False):   # la misma superficie, por una grilla de (u, v): para los cantos muy cerrados
         G = np.array(G, float); a, b = G.shape[:2]; u, v = G.reshape(-1, 2).T; e = 1e-3; n = uni(np.cross(f(u + e, v) - f(u - e, v), f(u, v + e) - f(u, v - e))) * (-1 if da else 1); return s._cose(f(u, v) + n * des, n, [(i * b + j, (i + 1) * b + j, (i + 1) * b + j + 1, i * b + j + 1) for i in range(a - 1) for j in range(b - 1)], zona)
     def _cose(s, p, n, F, zona, uv=None):   # suma caras cuidando que cada una mire para donde miran sus normales
         F = [tuple(int(i) for i in t) for t in F]; F = [t if sum(np.cross(p[t[i]] - p[t[0]], p[t[i + 1]] - p[t[0]]) @ (n[t[0]] + n[t[i]] + n[t[i + 1]]) for i in range(1, len(t) - 1)) > 0 else t[::-1] for t in F]
         return s.pon(p, n, np.zeros((len(p), 2)) if uv is None else uv, F, zona)
-    def franja(s, f, eje, ancho, zona, des=.002, cerrada=False):   # una línea pintada o pegada sobre una piel (molduras finas, burletes): eje en (u, v)
+    def franja(s, f, eje, ancho, zona, des=.002, cerrada=False, da=False):   # una línea pintada o pegada sobre una piel (molduras finas, burletes): eje en (u, v)
         E = np.array(eje, float); d = np.gradient(E, axis=0) if not cerrada else np.roll(E, -1, 0) - np.roll(E, 1, 0); m = uni(np.stack([d[:, 1], -d[:, 0]], 1)) * ancho / 2; a, b = E + m, E - m; e = 1e-3
-        g = lambda Q: (lambda n: (f(*Q.T) + n * des, n))(uni(np.cross(f(Q[:, 0] + e, Q[:, 1]) - f(Q[:, 0] - e, Q[:, 1]), f(Q[:, 0], Q[:, 1] + e) - f(Q[:, 0], Q[:, 1] - e)))); (pa, na), (pb, nb) = g(a), g(b); N = len(E)
+        g = lambda Q: (lambda n: (f(*Q.T) + n * des, n))((-1 if da else 1) * uni(np.cross(f(Q[:, 0] + e, Q[:, 1]) - f(Q[:, 0] - e, Q[:, 1]), f(Q[:, 0], Q[:, 1] + e) - f(Q[:, 0], Q[:, 1] - e)))); (pa, na), (pb, nb) = g(a), g(b); N = len(E)
         return s._cose(np.vstack([pa, pb]), np.vstack([na, nb]), [(i, (i + 1) % N, N + (i + 1) % N, N + i) for i in range(N if cerrada else N - 1)], zona)
     def plano_y(s, y): return lambda x, z: np.stack([x, np.full_like(x, y), z], 1)   # una chapa plana de costado, para «piel» (mira a +y con da=True)
     def plano_x(s, x): return lambda y, z: np.stack([np.full_like(y, x), y, z], 1)   # y una de frente
