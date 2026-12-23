@@ -277,13 +277,15 @@ export function crearMotor(canvas, o = {}) {
   motor.calidad = q => { if (q === undefined) return AJ.calidad; if (!['auto', 'alta', 'liviana'].includes(q)) return; AJ.calidad = q; PR.esc = PR.tope = 1; sombraCalidad(); filtroLienzo(); motor.guardarAj(); motor.dirty = true; };
   function calidadCuadro(t, dt) { const pose = [C.tx, C.tz, C.ty || 0, C.yaw, C.pitch, C.d].map(v => v.toFixed(3)).join(), mueve = pose !== PR.pose || !!(arr && !arr.editor) || !!gesto; PR.pose = pose;
     const q = AJ.calidad; if (mueve) { PR.quieto = t; PR.ema += (dt * 1000 - PR.ema) * 0.08; if (t > PR.libre) PR.tope = 1;
+      // bordes más limpios al moverse: si la placa llega holgada (3 s de movimiento parejo), se pasa de 2 a 4 muestras por punto; si se nota en los cuadros, se vuelve y no se prueba más
+      if (post && !tactil && q === 'auto') { if (!PR.m4) { PR.par = PR.ema < 17.4 && PR.esc === 1 ? (PR.par || 0) + dt : 0; if (PR.par > 3) { PR.m4 = 1; PR.t4 = t; PR.e4 = PR.ema; } } else if (PR.m4 > 0 && t - PR.t4 > 500 && PR.ema > PR.e4 * 1.12) PR.m4 = -1; }
       // en el celular: arranca con el 60 % de los puntos de cada lado y se acomoda a lo que el teléfono puede (30 cuadros o más)
       if (!post && tactil && q === 'auto' && t - PR.t > 900) { PR.t = t; const m = PR.ema > 30 ? Math.max(0.4, PR.mov - 0.1) : PR.ema < 18.5 && t > PR.libre ? Math.min(0.85, PR.mov + 0.1) : PR.mov; if (m < PR.mov) PR.libre = t + 20000; PR.mov = m; }
       if (post && q === 'auto' && t - PR.t > 300) { PR.t = t; if (PR.ema > 19.5 && PR.esc > 0.56) { if (PR.esc === 1) PR.antes = PR.ema; if (t - PR.subio < 1500) { PR.tope = PR.esc - 0.05; PR.libre = t + 25000; } PR.esc = Math.max(0.55, PR.esc - 0.09); }
         else if (PR.ema > 19.5 && PR.ema > PR.antes * 0.9) { PR.esc = 1; PR.t = t + 30000; }   // con la mitad de los puntos tarda lo mismo: no era la placa
         else if (PR.ema < 17.4 && PR.esc < PR.tope) { PR.esc = Math.min(PR.tope, PR.esc + 0.03); PR.subio = t; } } }
     const rapido = PR.rapido = mueve || t - PR.quieto < 180, quiere = q === 'liviana' ? Math.min(PR.full, 1) : q === 'alta' || post || !rapido || !tactil ? PR.full : Math.max(0.75, Math.round(PR.full * PR.mov * 8) / 8);
-    if (post) { post.escala = rapido ? PR.esc : 1; post.muestras = q === 'liviana' || quiere >= 1.5 ? 2 : 4; post.pobre = rapido && PR.esc < 0.6 && PR.ema > 26; }   // pobre: ni con la mitad de los puntos llega; al moverse va sin sombra de contacto
+    if (post) { post.escala = rapido ? PR.esc : 1; post.muestras = q === 'liviana' ? 2 : quiere < 1.5 || q === 'alta' || PR.m4 > 0 ? 4 : 2; post.pobre = rapido && PR.esc < 0.6 && PR.ema > 26; }   // pobre: ni con la mitad de los puntos llega; al moverse va sin sombra de contacto
     if (Math.abs(renderer.getPixelRatio() - quiere) > 0.01) { renderer.setPixelRatio(quiere); motor.dirty = true; } }
 
   // lazo de dibujo: solo dibuja cuando algo cambió o hay animación (ahorra batería en el celular)
