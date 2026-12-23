@@ -112,6 +112,8 @@ test('«Llega un correo»: una corrida por cada correo nuevo; salta los automát
   const olumi = k.llamadas.filter((l) => l.url.includes('/entrada') && l.cuerpo.modo === 'registrar');   // (a las 9 además se prueban las conexiones)
   assert.equal(olumi.length, 2); assert.equal(olumi[0].cuerpo.email, 'ana@cliente.com'); assert.equal(olumi[0].cuerpo.canal, 'mail'); assert.equal(olumi[0].cuerpo.titulo, 'Cámara 11');
   assert.deepEqual(pedidos.at(-1).desde, { validez: 1, uid: 10 });
+  for (const f of ['tardó demasiado', 'tardó demasiado', null, 'tardó demasiado', null]) { casilla.falla = f; k.avanzar(120); await k.motor.reloj(); await k.motor.fondo(); }
+  assert.ok(!k.almacen.R.some((r) => r.estado === 'error') && !k.enviados().length, 'un tropiezo que se arregla solo no se anota ni se avisa');
   casilla.falla = 'el correo no aceptó el usuario o la clave';
   for (let i = 0; i < 3; i++) { k.avanzar(120); await k.motor.reloj(); await k.motor.fondo(); }
   const errores = k.almacen.R.filter((r) => r.estado === 'error');

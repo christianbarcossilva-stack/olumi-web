@@ -23,7 +23,7 @@ import { atenderMCP } from './mcp.mjs';
 import { copiloto } from './copiloto.mjs';
 import { leerCuenta, entrar, renovar, PROVEEDORES } from './cuentas.mjs';
 
-export const VERSION = '0.8.0';
+export const VERSION = '0.8.1';
 const REINTENTOS = [30e3, 120e3, 600e3];   // 30 s, 2 min, 10 min; después queda en error y se puede reintentar desde la página
 const EN_LINEA = { pasos: 60, ms: 25e3, porEmpresa: 6 };   // tope de un pedido que espera respuesta, y cuántos a la vez por empresa
 const RITMO = { porMinuto: 240, erradas: 60 };              // llamadas por minuto a la dirección de un flujo; y a direcciones que no existen, por visitante
@@ -590,7 +590,8 @@ export function crearMotor({ resolver = resolverDNS, almacen, catalogo, plantill
   }
 
   // «Llega un correo»: mira la casilla cada tantos minutos y arranca una corrida por cada correo nuevo. Si la casilla falla, se anota
-  // una sola vez (y se avisa por WhatsApp, salvo que el disparador diga que no), no en cada vuelta.
+  // una sola vez (y se avisa por WhatsApp, salvo que el disparador diga que no), no en cada vuelta. Un tropiezo de la red no es una falla:
+  // recién a la tercera vuelta seguida; una clave rechazada, enseguida.
   async function correo(flujo) {
     const def = defDe(flujo), trig = def.nodos.find((x) => x.bloque === 'correo.entra'); if (!trig) return 0;
     const aj = ajustes(trig), min = Math.max(1, Math.round(Number(aj.cada) || 2)), tramo = Math.floor(ahora() / (min * 60e3));
@@ -603,14 +604,16 @@ export function crearMotor({ resolver = resolverDNS, almacen, catalogo, plantill
       r = await leerCorreoDe({ servidor: host, ip, puerto: aj.puerto, usuario: String(aj.usuario || '').trim(), clave: ctx.claveElegida(aj.conexion || 'correo'), carpeta: aj.carpeta, desde: await almacen.leer(flujo.id, 'correo:uid'), max: aj.maximo });
     } catch (e) {
       const msg = String(e?.message || e).slice(0, 300);
-      if (msg !== antes) {
+      const van = e?.sinReintento ? 3 : ((await almacen.leer(flujo.id, 'correo:van')) || 0) + 1;
+      if (van <= 3) await almacen.guardar(flujo.id, 'correo:van', van);
+      if (van >= 3 && msg !== antes) {
         await almacen.guardar(flujo.id, 'correo:error', msg);
         await almacen.registrar(fila(flujo, null, trig, { corrida: randomUUID(), estado: 'error', detalle: { error: msg, pista: pista(msg), final: true, sombra: flujo.modo !== 'real' } }));
         if (aj.avisar !== false) await avisar(flujo.org_id, `⚠️ Girvo: «${flujo.nombre || 'un flujo'}» no puede leer el correo.\n${msg}${pista(msg) ? '\n👉 ' + pista(msg) : ''}`);
       }
       return 0;
     }
-    if (antes) await almacen.guardar(flujo.id, 'correo:error', null);
+    for (const k of ['correo:error', 'correo:van']) if (await almacen.leer(flujo.id, k)) await almacen.guardar(flujo.id, k, null);
     await almacen.guardar(flujo.id, 'correo:uid', { validez: r.validez, uid: r.ultimo });
     let n = 0;
     for (const c of r.mensajes) {

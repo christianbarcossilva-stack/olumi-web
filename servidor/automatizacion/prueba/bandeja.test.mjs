@@ -105,7 +105,7 @@ function armar({ ia = IA, iaCaida = false, repetidos = [], casillaCae = false, o
   const flujo = { id: 'correo', org_id: ORG, nombre: 'Correo de trabajo', prendido: true, modo: 'real', token: 'x'.repeat(32), ajustes: {}, definicion: def };
   const almacen = memoria({ ahora, flujos: [flujo], claves: { [ORG]: CLAVES } });
   let primera = true;
-  const correoDe = async () => { if (casillaCae) throw new Error('el correo no aceptó el usuario o la clave'); if (primera) { primera = false; return { validez: 1, ultimo: 100, mensajes: [], primera: true }; } return { validez: 1, ultimo: 999, mensajes: mensajes.splice(0) }; };
+  const correoDe = async () => { if (casillaCae) throw Object.assign(new Error('el correo no aceptó el usuario o la clave'), { sinReintento: true }); if (primera) { primera = false; return { validez: 1, ultimo: 100, mensajes: [], primera: true }; } return { validez: 1, ultimo: 999, mensajes: mensajes.splice(0) }; };
   const motor = crearMotor({ almacen, catalogo, plantillas, ahora, red, log: () => {}, resolver: async () => ['93.184.216.34'], leerCorreoDe: correoDe });
   const correr = async () => {
     await motor.reloj(); await motor.fondo(); T += 120e3; await motor.reloj(); await motor.fondo();
