@@ -33,12 +33,16 @@ const MAPA = `#include <map_fragment>
 #endif
   // el uso: manchas de aceite y agua, y rodadas largas y suaves
   if ( uSuJ.z > 0.0 ) { float ma = smoothstep( 0.62, 0.9, n2.b * 0.5 + n1.b * 0.5 ), ro = smoothstep( 0.6, 0.8, texture2D( tSuR, vec2( p.x / 190.0, p.y / 6.5 ) + n0.b * 0.12 ).g ); l *= 1.0 - uSuJ.z * ( ma * 0.13 + ro * 0.05 ); }
-  diffuseColor.rgb = c * l; }`;
+  diffuseColor.rgb = c * l;
+#ifdef SUELO_HIERBA
+  if ( uLuz.f1.w > 0.5 ) diffuseColor.rgb = mix( vec3( dot( diffuseColor.rgb, vec3( 0.2126, 0.7152, 0.0722 ) ) ), diffuseColor.rgb, 0.42 );   // de noche casi no se ven los colores: al lado de un farol o de una ventana el verde quedaba flúo
+#endif
+  }`;
 const MT = new Map();
 export function suelo3d(k, o = {}, escala = 1) { const q = S[k]; if (!q) return null; const key = k + JSON.stringify(o) + escala; let m = MT.get(key); if (m) return m; const hierba = !!q.hierba, ce = hierba ? cesped() : null, u = { tSuR: { value: ruido() }, uSuA: { value: tono(q.a) }, uSuB: { value: tono(q.b) }, uSuM: { value: new THREE.Vector4(...q.m) }, uSuJ: { value: new THREE.Vector4((q.junta || [1])[0] * escala, (q.junta || [1, 1])[1] * escala, q.uso || 0, q.hierba || 0) }, ...(hierba ? { tSuC: { value: ce }, uSuK: { value: 0.16 } } : {}) };
   m = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: q.r, metalness: 0, ...o }); m.roughness = q.r; m.defines = { ...m.defines, ...(hierba ? { SUELO_HIERBA: 1 } : {}), ...(q.junta ? { SUELO_JUNTA: 1 } : {}) };
   m.onBeforeCompile = sh => { Object.assign(sh.uniforms, u); sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vSuW;').replace('#include <project_vertex>', '#include <project_vertex>\nvSuW = ( modelMatrix * vec4( transformed, 1.0 ) ).xz;'); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', FS + (hierba ? ' uniform sampler2D tSuC; uniform float uSuK;' : '')).replace('#include <map_fragment>', MAPA); };
-  m.customProgramCacheKey = () => 'suelo2' + (hierba ? 'h' : '') + (q.junta ? 'j' : ''); m.name = 'suelo:' + k; m.userData.suelo3d = k; m.userData.alb = mediaSuelo(k); if (hierba) promedio(ce, u.uSuK); MT.set(key, m); return m; }
+  m.customProgramCacheKey = () => 'suelo3' + (hierba ? 'h' : '') + (q.junta ? 'j' : ''); m.name = 'suelo:' + k; m.userData.suelo3d = k; m.userData.alb = mediaSuelo(k); if (hierba) promedio(ce, u.uSuK); MT.set(key, m); return m; }
 // el brillo medio del dibujo de briznas (para que de cerca no aclare ni oscurezca)
 function promedio(t, u) { const im = t.image; try { const c = document.createElement('canvas'); c.width = c.height = 8; const x = c.getContext('2d'); x.drawImage(im, 0, 0, 8, 8); const d = x.getImageData(0, 0, 8, 8).data; let s = 0; for (let i = 0; i < 256; i += 4) s += Math.pow(d[i] / 255, 2.2) * 0.33 + Math.pow(d[i + 1] / 255, 2.2) * 0.5 + Math.pow(d[i + 2] / 255, 2.2) * 0.17; if (s > 0) u.value = s / 64; } catch (e) {} }
 
