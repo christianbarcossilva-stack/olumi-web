@@ -35,6 +35,7 @@ import { transito } from './transito.js?v=100';
 import { realzar, sombraAuto, hazFaros, ponerLuces, reflejo } from './vehiculos.js?v=3';
 import { extras } from './extras.js?v=6';
 import { limpia } from './limpia.js?v=4';
+import { luz } from './luz.js?v=1';
 import { manijas as estirar } from './manijas.js?v=4';
 
 const $ = (s, r = document) => r.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -107,7 +108,7 @@ export async function abrirMaqueta(o) {
     m.position.y = 0.06; m.renderOrder = 1; m.visible = false; motor.scene.add(m); return m; })();
   // con el plano del lugar en el piso, la grilla de noche no se le pone arriba
   let cuadricula = false; // el cuadriculado del piso se ve solo editando (de día y de noche)
-  const pintaSuelo = () => { const ag = E.fondo === 'rio' || E.fondo === 'mar'; suelo.material = ag ? matAgua(E.fondo) : matSuelo('pasto', { roughness: 1 }); suelo.position.y = ag ? -(+E.nivelAgua || 1.5) : -0.02; grillaNoche.visible = cuadricula && motor.tema === 'oscuro' && !E.piezas.some(p => p.t === 'plano'); grillaNoche.material.color.set(getComputedStyle(document.documentElement).getPropertyValue('--acc').trim() || '#3fc6ea'); };
+  const pintaSuelo = () => { const ag = E.fondo === 'rio' || E.fondo === 'mar'; suelo.material = ag ? matAgua(E.fondo) : matSuelo('pasto', { roughness: 1 }); suelo.position.y = ag ? -(+E.nivelAgua || 1.5) : -0.02; motor.lejania.userData.va = E.fondo !== 'mar'; grillaNoche.visible = cuadricula && motor.tema === 'oscuro' && !E.piezas.some(p => p.t === 'plano'); grillaNoche.material.color.set(getComputedStyle(document.documentElement).getPropertyValue('--acc').trim() || '#3fc6ea'); };
 
   // ---------- equipos reales (Ondi) ----------
   const EQ = { lista: [], porUid: new Map(), at: 0 };
@@ -118,6 +119,7 @@ export async function abrirMaqueta(o) {
     if (!$('#meq').hidden) listaEquipos(); if (SEL) info(); }
   const ctx = { paredes: (host && host.paredes) || 'alta', estado: p => p.uid ? (EQ.porUid.has(p.uid) ? ESTADO(EQ.porUid.get(p.uid).estado) : 'off') : (p.estado || 'off'), glb: o.catalogo ? cargarGLB : null, modelo: o.catalogo ? modeloBase : null, piezas: () => E.piezas, tandas: crearTandas(motor.scene, () => { motor.dirty = true; }), liviana: () => !!(motor.calidad && motor.calidad() === 'liviana'), dirty: () => { motor.dirty = true; }, vivo: p => vivoDe(p),
     capRack: id => host && host.capRack ? host.capRack(id) : null, doc: p => docDe(p), abiertaCab: p => ABIERTAS.get('cab#' + p.id) > 0, abierta: (p, h) => ABIERTAS.get(p.id + '#' + (p.huecos || []).indexOf(h)), abiertaK: k => ABIERTAS.get(k), abiertaPorton: p => ABIERTAS.has('porton#' + p.id) ? ABIERTAS.get('porton#' + p.id) > 0 : null };
+  motor.previas.push(c => ctx.tandas.acomodar(c));   // antes de mirar qué sombras cambiaron
   // puertas: se ven cerradas; recorriendo, E abre o cierra la de adelante (no se guarda: al volver a entrar están cerradas).
   // Cada puerta abre hacia el lado contrario de quien la abre (ABIERTAS guarda hacia qué lado: 1 o -1). Los portones (corredizos o batientes) también.
   const ABIERTAS = new Map(), PUERTA = Object.fromEntries(Object.entries(ABERTURAS).filter(([k, a]) => a.abre || ['puerta', 'doble', 'vidrio'].includes(k)).map(([k]) => [k, 1]));
@@ -585,14 +587,6 @@ export async function abrirMaqueta(o) {
   function planta(n, aviso = true) { n = Math.max(0, Math.min(5, n)); if (n === PL.act) return; PL.act = n; CON.cancelar(); cancelar(true); if (SEL && !elegible(SEL)) elegir(null); verPlantas(); motor.ir({ ty: n * ALTO_PLANTA }, 0.35);
     if (aviso) { const hay = E.piezas.some(q => q.t !== 'plano' && conPlanta(q.t) && nivelDe(q) === n), pl = E.piezas.some(q => q.t === 'plano' && nivelDe(q) === n); toast(NOM_PLANTA(n) + (hay ? '' : pl ? ': vacía. Dibujá encima del plano: el contorno con Pared (B), cerrando en la primera esquina' : n > 0 && E.piezas.some(q => copiable(q, n - 1)) ? ': vacía. Clic derecho en el piso → «Copiar acá la planta de abajo», o subí su plano desde el inventario' : ': vacía. Podés subir su plano desde el inventario (Plano del lugar)')); } }
   motor.cada.push(() => { if (!!motor.caminando !== !!PL.vista && objs.size) verPlantas(); return false; });
-  // (16/12) sombras suaves de las luces de adentro, solo con «Calidad alta» y de noche: las tres más cercanas a lo que se mira hacen sombra (siempre la misma
-  // cantidad, para que la placa no tenga que rearmar los dibujos al moverse). Con otra calidad ninguna hace sombra, como antes.
-  let tSomb = 0; motor.cada.push((dt, t) => { if (t - tSomb < 600) return false; tSomb = t; const alta = motor.calidad && motor.calidad() === 'alta' && document.documentElement.dataset.tema === 'oscuro', L = [];
-    for (const g of objs.values()) if (g.userData.luces && g.visible) for (const l of g.userData.luces) L.push(l);
-    if (!L.length) return false; const C = motor.C, d = l => { l.getWorldPosition(V3S); return Math.hypot(V3S.x - C.tx, V3S.z - C.tz) + Math.abs(V3S.y - (motor.piso || 0) - 1.5) * 0.5; };
-    const elegidas = new Set(alta ? L.map(l => [l, d(l)]).sort((a, b) => a[1] - b[1]).slice(0, 3).map(q => q[0]) : []); let cambio = false;
-    for (const l of L) { const on = elegidas.has(l); if (l.castShadow !== on) { l.castShadow = on; cambio = true; } } return cambio; });
-  const V3S = new THREE.Vector3();
   window.addEventListener('obra', () => { motor.dirty = true; });   // un material de obra (obra.js) terminó de dibujarse
   $('#bplsube').onclick = () => planta(PL.act + 1); $('#bplbaja').onclick = () => planta(PL.act - 1);
   // vistas de pared, como en Los Sims: altas, cortadas (se ve adentro) o al ras del piso
@@ -1317,6 +1311,8 @@ export async function abrirMaqueta(o) {
   // estilo «maqueta limpia» (limpia.js): apagado de fábrica. Se prende en Capas, con ?diseno=limpia o desde la app (M.diseno('limpia')); el switch queda guardado en el navegador.
   // El lente casi isométrico se suelta en la planta 2D, mirando desde una cámara y en el inspector (este último lo resuelve el núcleo).
   const LP = limpia({ motor, objs, TIPOS, host, get E() { return E; }, estado: p => ctx.estado(p), alCambiar: on => { const i = $('[data-estilo="limpia"]'); if (i) i.checked = on; } });
+  // la luz de adentro (luz.js): cielorrasos que se ponen solos, luces y la luz que entra y rebota, calculada con rayos
+  const LU = luz({ motor, mundo, objs, get E() { return E; }, capas: () => capas });
   motor.sinLente = () => P2.on || !!XT.camara;
   { let d0 = new URLSearchParams(location.search).get('diseno'); if (d0 == null) try { d0 = localStorage.getItem('motor.diseno'); } catch (er) {} if (d0 === 'limpia') LP.poner(true, true); }
   $('#bpres').addEventListener('click', () => { $('#mcapas').hidden = true; if (RC.R.on) RC.paseo(false); if (ED.on) editar(false); elegir(null); XT.presentar(true); });
@@ -1325,7 +1321,7 @@ export async function abrirMaqueta(o) {
   // las luces de los vehículos siguen a la hora: faros diurnos de día, prendidos y alumbrando el piso de madrugada y de noche (vehiculos.js)
   reflejo(motor.renderer); motor.cada.push(() => ponerLuces(motor.hora));
   // las personas respiran y cambian el peso de pierna (unos 24 cuadros por segundo, solo de cerca y con la página a la vista: lejos no se nota y gasta batería)
-  motor.cada.push((dt, t) => { if (!PERS.size || motor.C.d > 150 || document.hidden) return false; avAcc += dt; if (avAcc < 1 / 24) return false; const d = avAcc; avAcc = 0;
+  motor.cada.push((dt, t) => { if (!PERS.size || motor.C.d > 150 || document.hidden || motor.enFoto(t)) return false; avAcc += dt; if (avAcc < 1 / 24) return false; const d = avAcc; avAcc = 0;
     for (const ob of PERS) { if (!ob.dueño.parent) { PERS.delete(ob); continue; } const u = ob.dueño.userData; AVM.avPose(ob, u.pose === 'sentado' ? 'sit' : u.anda ? 'walk' : 'idle', d, { x: u.anda ? ob.dueño.position.x : 0, y: u.anda ? ob.dueño.position.z : 0, t: t / 1000 + ob.semilla, asiento: 0.47, teclado: true }); ob.sync(); } return true; });   // sentada: en su silla, con las manos en el teclado
   motor.cada.push((dt, t) => { let x = false; for (const p of E.piezas) { const g = objs.get(p.id); if (g && g.userData.estado === 'crit' && g.userData.aro) { g.userData.aro.material.opacity = 0.45 + 0.45 * Math.sin(t * 0.008); x = true; } } return x; });
   if (/[?&]medir=1/.test(location.search)) { const s = $('#mstats'); s.hidden = false; setInterval(() => { const m = motor.stats; s.textContent = `${m.fps} c/s · ${m.ms} ms · ${m.dibujos} dibujos · ${Math.round(m.triangulos / 1000)} mil triángulos · ×${m.pr}`; }, 700); }

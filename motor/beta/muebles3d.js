@@ -38,9 +38,6 @@ const SOMBRA_V = ['#include <common>', '#include <common>\nattribute float ao; v
 const SOMBRA_F = `#include <aomap_fragment>
 { float o = vAo * vAo * 0.35 + vAo * 0.65; reflectedLight.indirectDiffuse *= o; reflectedLight.directDiffuse *= 0.55 + 0.45 * min(1.0, vAo * 1.6);
   float nv = saturate(dot(geometryNormal, geometryViewDir)); reflectedLight.indirectSpecular *= computeSpecularOcclusion(nv, o, material.roughness); }`;
-// el vidrio deja ver a través pero su reflejo no se apaga con la transparencia
-const VIDRIO_F = `{ vec3 re = reflectedLight.directSpecular + reflectedLight.indirectSpecular; float a0 = diffuseColor.a, a1 = clamp(a0 + max(re.r, max(re.g, re.b)), 0.02, 1.0); outgoingLight = ((outgoingLight - re) * a0 + re) / a1; diffuseColor.a = a1; }
-#include <opaque_fragment>`;
 // la malla calada, mirada de costado, se cierra: los hilos se tapan unos a otros
 const CALA_F = `diffuseColor.a = 1.0 - pow(1.0 - min(diffuseColor.a, 0.995), 1.0 / max(abs(dot(normal, normalize(vViewPosition))), 0.2));
 #include <opaque_fragment>`;
@@ -59,9 +56,9 @@ export function material(v) { if (MATS.has(v)) return MATS.get(v); const a = aca
   if (C.dos) o.side = THREE.DoubleSide; if (C.obra) { const t = o.map = tex('cuadros#' + a.color, [2, 2], true); t.offset.set(a.color % 2 / 2, 0.5 - (a.color >> 1) / 2); }
   if (C.pant && a.color >= 0) { const t = tex('pantallas#' + a.color, [2, 4], true); t.repeat.set(0.5, 0.25); t.offset.set(a.color % 2 / 2, 0.75 - (a.color >> 1) / 4); Object.assign(o, { emissive: new THREE.Color('#fff'), emissiveIntensity: BRILLO[noche], emissiveMap: t }); }
   const mt = new THREE.MeshStandardMaterial(o); mt.name = v;
-  mt.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace(SOMBRA_V[0], SOMBRA_V[1]).replace(SOMBRA_V[2], SOMBRA_V[3]); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vAo;').replace('#include <aomap_fragment>', SOMBRA_F); if (C.vid || C.cala) s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', C.vid ? VIDRIO_F : CALA_F); };
+  mt.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace(SOMBRA_V[0], SOMBRA_V[1]).replace(SOMBRA_V[2], SOMBRA_V[3]); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vAo;').replace('#include <aomap_fragment>', SOMBRA_F); if (C.cala) s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', CALA_F);   /* el reflejo del vidrio lo resuelve sombreado.js para todos los vidrios */ };
   if (C.pant) PANT.push(mt); if (C.tenue) TENUE.push(mt);
-  mt.customProgramCacheKey = () => 'mueble3d' + (C.vid ? 'v' : C.cala ? 'c' : ''); MATS.set(v, mt); return mt; }
+  mt.customProgramCacheKey = () => 'mueble3d' + (C.cala ? 'c' : ''); MATS.set(v, mt); return mt; }
 
 // ---------- bajar y armar la geometría ----------
 const BAJA = new Map(), GEOS = new Map();
@@ -122,7 +119,7 @@ const NADA = new THREE.MeshBasicMaterial({ visible: false }), CAJA = new THREE.B
 export function armar(p, ctx) { const q = resolver(p), g = new THREE.Group(), M = medidaDe(q), y = +p.y || 0, cj = new THREE.Mesh(CAJA, BRUMA); g.userData.sinAplanar = true; cj.scale.set(...M); cj.position.set(0, M[1] / 2 + y, q.dz || 0); g.add(cj); const u = usoDe(q); if (u) g.userData.uso = u;
   const pon = m => { g.remove(cj); m.position.set(0, y, q.dz || 0); m.userData.dueño = cj.userData.dueño; m.traverse(k => { k.userData.dueño = cj.userData.dueño; }); g.add(m); ctx && ctx.dirty && ctx.dirty(); };
   if (!(ctx && ctx.tandas)) { dibujar(q).then(pon).catch(() => {}); return g; }
-  const J = partesDe(q), una = async (q, M) => { const L = await bajar(q.modelo), px = new THREE.Mesh(geoDe(q.modelo, L[1], M, 1, q.esp), NADA); px.userData.mueble = 1; return { g, px, q, L, M, clave: q.modelo + '|' + M.join() + '|' + (q.esp ? 1 : 0) + '|' + L[0].zonas.map(z => acabadoDe(q, z[0])).join() }; };
+  const J = partesDe(q), una = async (q, M) => { const L = await bajar(q.modelo), px = new THREE.Mesh(geoDe(q.modelo, L[1], M, 1, q.esp), NADA); px.userData.mueble = q; return { g, px, q, L, M, clave: q.modelo + '|' + M.join() + '|' + (q.esp ? 1 : 0) + '|' + L[0].zonas.map(z => acabadoDe(q, z[0])).join() }; };
   if (J) Promise.all(J.map(j => una(j, DATOS[j.modelo].b))).then(E => { const j = new THREE.Group(); E.forEach((e, i) => { e.px.position.set(J[i].x, J[i].y, J[i].z); e.px.rotation.y = J[i].r; e.px.userData.dueño = cj.userData.dueño; j.add(e.px); }); pon(j); E.forEach(ctx.tandas.sumar); }).catch(() => {});
   else una(q, M).then(e => { pon(e.px); ctx.tandas.sumar(e); }).catch(() => {}); return g; }
 
@@ -130,7 +127,7 @@ export function armar(p, ctx) { const q = resolver(p), g = new THREE.Group(), M 
 export function crearTandas(scene, dirty) { const E = new Set(), T = new Map(), raiz = new THREE.Group(), v = new THREE.Vector3(), ojo = new THREE.Vector3(); raiz.name = 'muebles'; raiz.matrixAutoUpdate = false; scene.add(raiz); OYEN.add(dirty);
   function tanda(k, e, d) { let t = T.get(k); if (t && t.im && t.cap >= t.n) return t; const cap = Math.max(4, Math.ceil(t.n * 1.5)), g = geoDe(e.q.modelo, e.L[d], e.M, d, e.q.esp), im = new THREE.InstancedMesh(g, materiales(e.q, g.userData.zonas), cap); if (t.im) { raiz.remove(t.im); t.im.dispose(); }
     im.castShadow = im.receiveShadow = true; im.raycast = () => {}; im.matrixAutoUpdate = false; im.userData = { noChoca: true, noPica: true, tanda: true }; raiz.add(im); t.im = im; t.cap = cap; return t; }
-  const seVe = o => { for (; o; o = o.parent) { if (!o.visible) return false; if (o === scene) return true; } return false; };
+  const seVe = o => { for (; o; o = o.parent) { if (!o.visible || o.userData.escondida) return false; if (o === scene) return true; } return false; };
   // antes de dibujar: qué se ve, con qué detalle, y solo si algo cambió se reescriben los lugares de esa tanda
   function acomodar(cam) { if (!E.size && !T.size) return; ojo.setFromMatrixPosition(cam.matrixWorld); const alto = (cam.isPerspectiveCamera ? 1 / Math.tan(cam.fov * Math.PI / 360) : 1) * 0.5, listas = new Map();
     for (const e of E) { if (!e.g.parent) { E.delete(e); continue; } if (!seVe(e.g)) continue; const b = e.px.geometry.boundingSphere, d = Math.max(0.05, v.copy(b.center).applyMatrix4(e.px.matrixWorld).distanceTo(ojo) - b.radius), pp = b.radius * 2 * alto / d;   // qué parte del alto de la pantalla ocupa
