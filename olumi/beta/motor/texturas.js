@@ -1,7 +1,7 @@
 // Motor común (beta) · texturas y materiales dibujados en el momento (sin archivos ni fotos de terceros): pedregullo, tierra, hormigón, asfalto,
 // pasto, chapa acanalada, puertas de contenedor y, desde el 16/12, los materiales de los muebles (madera, melamina, tela, cuero, metal, piedra…).
 // Copia de motor/texturas.js para la beta (permiso de Christian del 16/12, solo la beta): el motor oficial sigue usando motor/texturas.js.
-import { THREE } from './nucleo.js?v=2b0194e8';
+import { THREE } from './nucleo.js?v=60349feb';
 
 const CACHE = new Map();
 const lienzo = (w, h = w) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };

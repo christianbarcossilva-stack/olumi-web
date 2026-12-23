@@ -93,7 +93,7 @@ export function crearMotor(canvas, o = {}) {
   const tactil = matchMedia('(pointer:coarse)').matches;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: !!o.captura });
   renderer.setPixelRatio(Math.min(devicePixelRatio, tactil ? 2 : 2)); renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(38, 1, 0.5, 6000);
   // el resplandor va en la compu; en el celular queda apagado por ahora (pesa), y ?post=0 o ?post=1 lo fuerzan
   const qp = new URLSearchParams(location.search).get('post'), post = qp === '0' || o.captura ? null : (qp === '1' || !tactil) ? crearPost(renderer) : null;
@@ -103,7 +103,7 @@ export function crearMotor(canvas, o = {}) {
   scene.background = new THREE.Color(); scene.fog = new THREE.Fog(0, 900, 3200);
   const cieloU = { alto: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, solC: { value: new THREE.Color() }, solD: { value: new THREE.Vector3(-1.1, 2.2, 1.4).normalize() }, noche: { value: 0 } };
   const cielo = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), new THREE.ShaderMaterial({ uniforms: cieloU, vertexShader: CIELO_VS, fragmentShader: CIELO_FS, side: THREE.BackSide, depthWrite: false, depthTest: false, fog: false }));
-  cielo.renderOrder = -10; cielo.frustumCulled = false; cielo.onBeforeRender = () => cielo.position.copy(cam.position); scene.add(cielo);
+  cielo.renderOrder = -10; cielo.frustumCulled = false; cielo.onBeforeRender = () => { cielo.position.copy(cam.position); cielo.updateMatrixWorld(); }; scene.add(cielo);
 
   // cámara orbital: objetivo (tx, tz), giro, inclinación y distancia; viaja suave a donde se le pide
   const C = { tx: 0, tz: 0, yaw: 0.6, pitch: 0.62, d: 300, min: 4, max: 1800, pmin: 0.12, pmax: 1.45 }, HOME = { ...C };
@@ -160,9 +160,12 @@ export function crearMotor(canvas, o = {}) {
   motor.ponerClima = c => { if (!CLIMAS[c] || c === motor.clima) return; motor.clima = c; motor.ponerTema(motor.tema, true); };
   // cambiar de hora: si no cambia de día a noche (o al revés) solo se mueve la luz; si cambia, además se rearman las piezas (luces prendidas o apagadas)
   motor.ponerHora = h => { if (!HORAS[h]) return; motor.hora = h; motor.ponerTema(HORAS[h].base, HORAS[h].base === motor.tema); };
+  // caminando bajo techo, el ambiente deja de ser el celeste del cielo y pasa a ser la luz pareja y cálida de los paneles (k: 0 afuera, 1 adentro)
+  let luzT = null, luzK = 0; const cA = new THREE.Color(0xfff6e8), cB = new THREE.Color(0xd8cfc0);
+  motor.interior = (k, ya) => { if (!luzT || (!ya && Math.abs(k - luzK) < 0.004)) return; luzK = k; const f = motor.tema === 'oscuro' ? k * 0.45 : k; hemi.color.set(luzT.hemiA).lerp(cA, f); hemi.groundColor.set(luzT.hemiB).lerp(cB, f); hemi.intensity = luzT.hemiI + (2.1 - luzT.hemiI) * f; scene.environmentIntensity = luzT.env * (1 - 0.62 * f); motor.dirty = true; };
   motor.ponerTema = (t, soloLuz) => { motor.tema = t = t === 'oscuro' ? 'oscuro' : 'claro'; if (!HORAS[motor.hora] || HORAS[motor.hora].base !== t) motor.hora = t === 'oscuro' ? 'noche' : 'dia'; const T = conEstilo(conClima(HORAS[motor.hora], motor.clima), motor.estilo, t); motor.espesa = T.espesa || null; SD.set(T.sold[0], T.sold[1], T.sold[2]).normalize(); cieloU.solD.value.copy(SD); scene.background.set(T.cielo); scene.fog.color.set(T.niebla); scene.fog.near = T.cerca; scene.fog.far = T.lejos; motor.bruma = [T.cerca, T.lejos];
     cieloU.alto.value.set(T.alto); cieloU.hor.value.set(T.cielo); cieloU.solC.value.set(T.sol).multiplyScalar(T.disco ?? 1); cieloU.noche.value = T.noche;
-    sol.color.set(T.sol); sol.intensity = T.solI; hemi.color.set(T.hemiA); hemi.groundColor.set(T.hemiB); hemi.intensity = T.hemiI; scene.environmentIntensity = T.env; renderer.toneMappingExposure = T.exp; if (post) { post.umbral = T.umbral; post.fuerza = T.brillo; post.borde = T.borde; post.ao = T.ao ?? 0.85; post.sat = T.sat ?? 1.06; post.bal = T.bal || [1, 1, 1]; post.pastel = T.pastel || 0; post.papel = T.cielo; } filtroLienzo();
+    sol.color.set(T.sol); sol.intensity = T.solI; hemi.color.set(T.hemiA); hemi.groundColor.set(T.hemiB); hemi.intensity = T.hemiI; scene.environmentIntensity = T.env; luzT = T; if (luzK) motor.interior(luzK, true); renderer.toneMappingExposure = T.exp; if (post) { post.umbral = T.umbral; post.fuerza = T.brillo; post.borde = T.borde; post.ao = T.ao ?? 0.85; post.sat = T.sat ?? 1.06; post.bal = T.bal || [1, 1, 1]; post.pastel = T.pastel || 0; post.papel = T.cielo; } filtroLienzo();
     // de día el reflejo de chapas y vidrios es el del cielo de la maqueta (no el de una sala de estudio); de noche queda el reflejo tenue de antes
     if (t === 'claro') { const uu = THREE.UniformsUtils.clone(cieloU); uu.alto.value.lerp(uu.hor.value, 0.72); /* cielo más pálido para alumbrar: si no, las sombras quedan azules */ const s = new THREE.Scene(), c2 = new THREE.Mesh(cielo.geometry, new THREE.ShaderMaterial({ uniforms: uu, vertexShader: CIELO_VS, fragmentShader: CIELO_FS, side: THREE.BackSide, depthWrite: false, depthTest: false, fog: false })), ps = new THREE.Mesh(new THREE.CircleGeometry(90, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xa9a59b })); c2.scale.setScalar(60); c2.renderOrder = -10; ps.position.y = -2; s.add(c2, ps); if (envCielo) envCielo.dispose(); envCielo = pmrem.fromScene(s, 0.035, 0.1, 400).texture; scene.environment = envCielo; ps.geometry.dispose(); ps.material.dispose(); c2.material.dispose(); } else scene.environment = envSala;
     document.documentElement.dataset.tema = t; motor.dirty = true; if (!soloLuz) motor.alTema.forEach(f => f(t)); };

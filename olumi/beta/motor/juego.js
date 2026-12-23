@@ -7,7 +7,8 @@
 //  4. Reglas de ubicar: una cosa no entra adentro de otra ni atraviesa una pared («No entra ahí»), y lo que va arriba de una mesa se apoya en la mesa.
 // Este módulo no guarda nada del jugador: los ajustes cuelgan de `motor` (motor.aj, motor.canon), porque un módulo importado con dos direcciones
 // distintas se carga dos veces. Los paneles se arman acá adentro, sin depender de quién los abre, para poder dibujarlos mañana en un plano 3D (VR).
-import { THREE } from './nucleo.js?v=2b0194e8';
+import { THREE } from './nucleo.js?v=60349feb';
+import * as M3 from './muebles3d.js?v=60349feb';
 
 export function juego(M) {
   const { motor, objs, TIPOS, svg, esc, raiz, app, host, toast, canvas } = M, $ = (s, r = document) => r.querySelector(s);
@@ -16,8 +17,9 @@ export function juego(M) {
   // Lo que ocupa lugar en el piso. Queda afuera lo que se cuelga o se pega (cámaras, luces, paneles), la gente (se sienta en las sillas),
   // lo que es terreno o trazo (calles, canteros, cercos) y lo que contiene a otras cosas (galpones, módulos, edificios: esos cuentan por sus paredes).
   const SOLIDO = new Set(['mueble', 'vehiculo', 'rack', 'gabinete', 'ups', 'maquina', 'camion', 'chasis', 'arbol', 'tanque', 'escultura', 'columna', 'farol', 'cinta', 'pallets', 'fila', 'parada']);
-  const ARRIBA = /^(computerScreen|laptop|televisionModern|kitchenCoffeeMachine|cardboardBoxClosed)$/;   // se apoyan sobre un mueble
-  const ABAJO = /^(chair|chairDesk|chairModernCushion|stoolBar|trashcan)$/, MESA = /^(desk|deskCorner|table|tableCross|tableRound|tableCoffee|kitchenBar)$/;   // una silla entra abajo de una mesa
+  const cual = (viejos, f) => ({ test: k => viejos.test(k) || f(k) });   // los nombres de antes y los muebles nuevos
+  const ARRIBA = cual(/^(computerScreen|laptop|televisionModern|kitchenCoffeeMachine|cardboardBoxClosed)$/, M3.sobreMesa);   // se apoyan sobre un mueble
+  const ABAJO = cual(/^(chair|chairDesk|chairModernCushion|stoolBar|trashcan)$/, M3.bajoMesa), MESA = cual(/^(desk|deskCorner|table|tableCross|tableRound|tableCoffee|kitchenBar)$/, M3.esMesa);   // una silla entra abajo de una mesa
   const inv = new THREE.Matrix4(), m4 = new THREE.Matrix4(), mi = new THREE.Matrix4(), bx = new THREE.Box3(), b2 = new THREE.Box3(), v3 = new THREE.Vector3(), w3 = new THREE.Vector3();
   // la huella de una pieza: su caja en sus propios ejes (vale aunque esté girada). Se recuerda mientras no cambien sus mallas (un modelo puede llegar después).
   function huella(g) { let f = 0; g.traverse(k => { if (k.isMesh) f += 1 + (k.geometry.attributes.position ? k.geometry.attributes.position.count : 0); }); const ud = g.userData; if (ud._hu && ud._hu.f === f) return ud._hu;
@@ -37,14 +39,14 @@ export function juego(M) {
   function cruza(H, x0, z0, x1, z1) { const hx = Math.max(0.03, H.hx - 0.12), hz = Math.max(0.03, H.hz - 0.12); let t0 = 0, t1 = 1; const dx = x1 - x0, dz = z1 - z0;
     for (const [p, q] of [[-dx, x0 - (H.cx - hx)], [dx, (H.cx + hx) - x0], [-dz, z0 - (H.cz - hz)], [dz, (H.cz + hz) - z0]]) { if (Math.abs(p) < 1e-9) { if (q < 0) return false; continue; } const r = q / p; if (p < 0) { if (r > t1) return false; if (r > t0) t0 = r; } else { if (r < t0) return false; if (r < t1) t1 = r; } }
     return t1 - t0 > 1e-6 || (t0 <= t1 && Math.abs(dx) + Math.abs(dz) < 1e-6); }
-  const nombreDe = q => { const T = TIPOS[q.t]; if (q.t === 'mueble' && T.variantes) { const v = T.variantes.find(v => v.o.modelo === q.modelo); if (v) return v.n; } return q.nombre || T.n; };
+  const nombreDe = q => { const T = TIPOS[q.t]; if (q.t === 'mueble' && T.variantes) { const v = T.variantes.find(v => v.o.modelo === q.modelo); if (v && !v.oculto) return v.n; return ((T.variantes.find(v => v.o.modelo === M3.nuevoDe(q.modelo))) || v || T).n; } return q.nombre || T.n; };
   // ¿entra la pieza donde está? Devuelve { ok, por } y, para lo que se apoya, la altura a la que queda (y) o null si va al piso.
   function entra(p, o = {}) { const g = objs.get(p.id), res = { ok: true }; if (!g || p.pts || !SOLIDO.has(p.t) || p.montaje) return res; const H = huella(g); if (H.vacia) return res;
     const alto = H.y1 - H.y0, sube = p.t === 'mueble' && ARRIBA.test(p.modelo || ''), [cx, cz] = aMundo(g, H.cx, H.cz), E = M.E; let apoyo = null; const cerca = [];
     for (const q of E.piezas) { if (q === p || q._p || q.pts || !SOLIDO.has(q.t) || (o.ign && o.ign.has(q))) continue; const gq = objs.get(q.id); if (!gq || !gq.visible) continue;
       if (Math.abs((q.x || 0) - cx) > 30 || Math.abs((q.z || 0) - cz) > 30) continue; const Hq = huella(gq); if (Hq.vacia || Hq.y1 - Hq.y0 < 0.08) continue;   // una alfombra no estorba
       if (Math.hypot(gq.position.x - cx, gq.position.z - cz) > Math.hypot(H.hx, H.hz) + Math.hypot(Hq.hx, Hq.hz) + Math.hypot(Hq.cx, Hq.cz) + 0.2) continue; cerca.push([q, gq, Hq]);
-      if (sube && !(q.t === 'mueble' && (ARRIBA.test(q.modelo || '') || ABAJO.test(q.modelo || ''))) && Hq.y1 <= 1.9 && Hq.hx * Hq.hz > H.hx * H.hz && adentro(Hq, gq, cx, cz, 0) && (!apoyo || Hq.y1 > apoyo.y1)) apoyo = { q, y1: Hq.y1 }; }
+      if (sube && !(q.t === 'mueble' && (ARRIBA.test(q.modelo || '') || ABAJO.test(q.modelo || ''))) && Hq.y1 <= 1.9 && Hq.hx * Hq.hz > H.hx * H.hz && adentro(Hq, gq, cx, cz, 0) && (!apoyo || Hq.y1 > apoyo.y1)) apoyo = { q, y1: ((gq.userData.uso || {}).tapa) || Hq.y1 }; }
     let y0 = H.y0; if (sube) { res.y = apoyo ? Math.round(apoyo.y1 * 100) / 100 : (o.base ?? null); y0 = res.y ?? 0; } const y1 = y0 + alto;
     if (motor.aj.encimar) return res;
     for (const [q, gq, Hq] of cerca) { if (apoyo && q === apoyo.q) continue; if (Math.min(y1, Hq.y1) - Math.max(y0, Hq.y0) < 0.06) continue;
