@@ -14,6 +14,8 @@ const R = []; const ok = (nom, bien, det = '') => { R.push([bien, nom, det]); co
 
 async function pagina(b, W, H, errs, tactil) {
   const p = await b.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1, reducedMotion: 'reduce', isMobile: !!tactil, hasTouch: !!tactil });
+  // sin rasterizar: la prueba mira lo que hace el motor, no cómo se ve; así tarda la mitad y casi no usa procesador (varias pueden correr a la vez). DIBUJA=1 dibuja de verdad, para mirar las capturas
+  if (!process.env.DIBUJA) await p.addInitScript(() => { const P = WebGL2RenderingContext.prototype, g = P.getExtension; for (const k of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced', 'drawRangeElements', 'generateMipmap', 'blitFramebuffer']) P[k] = () => {}; P.getExtension = function (n) { return /multi_draw|base_vertex/i.test(n) ? null : g.call(this, n); }; });
   p.on('pageerror', e => errs.push(String(e).slice(0, 300))); p.on('console', m => { if (m.type() === 'error' && !/fonts\.g|ERR_|404|favicon/.test(m.text())) errs.push(m.text().slice(0, 300)); }); return p; }
 async function maqueta(p, url) { await p.goto(url, { waitUntil: 'load' }); const fr = await (await p.waitForSelector('#mf')).contentFrame();
   await fr.waitForFunction(() => window.__maqueta && window.__maqueta.motor, null, { timeout: 120000 }); return fr; }
