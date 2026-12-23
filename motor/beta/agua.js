@@ -4,7 +4,7 @@
 // rumbo y su paso; manchas grandes de viento las levantan y las calman, así de arriba no se ve que se repiten. Lo que de lejos ya no entra en un punto de la pantalla no
 // se dibuja: pasa a aspereza (lo dice la misma lámina), y por eso no titila.
 // Quieta no pide cuadros: la ola avanza solo en los que se dibujan por otra cosa.
-import { THREE } from './nucleo.js?v=58';
+import { THREE } from './nucleo.js?v=59';
 import { ruido } from './ruido.js?v=1';
 
 const LADO = 256, U = { agN: { value: null }, agR: { value: null }, agT: { value: 0 }, agS: { value: 0 }, agAlto: { value: new THREE.Color(0x2f82e0) }, agHor: { value: new THREE.Color(0xdbe9f3) }, agSolC: { value: new THREE.Color(1, 1, 1) }, agSolD: { value: new THREE.Vector3(0, 1, 0) }, agNo: { value: 0 } };

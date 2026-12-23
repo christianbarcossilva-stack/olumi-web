@@ -1,35 +1,35 @@
 // Motor común · piezas. Cada cosa de la maqueta es una pieza en datos: { id, t: tipo, x, z, r (giro), pts (líneas y áreas), ...opciones }.
 // Cada tipo dice cómo se llama, en qué grupo del catálogo va, qué se puede editar (campos) y cómo se dibuja (armar).
 // Sumar un tipo nuevo = sumar una entrada a TIPOS. Nada de la escena queda fijo en el código.
-import { THREE } from './nucleo.js?v=58';
+import { THREE } from './nucleo.js?v=59';
 import { mergeGeometries } from 'three/addons/BufferGeometryUtils.js';
-import * as PO from './postes.js?v=21';
-import * as NV from './naves.js?v=24';
-import { agua, laguna } from './agua.js?v=5';
-import * as DE from './deposito.js?v=19';
-import * as PU from './puerto.js?v=16';
-import { matTex } from './texturas.js?v=32';
-import { tanque as tanqueGeo, navieraDe, navieraAlAzar, H_CONT } from './contenedor.js?v=36';
-import * as BQ from './buques.js?v=14';
-import * as GR from './gruas.js?v=14';
+import * as PO from './postes.js?v=22';
+import * as NV from './naves.js?v=25';
+import { agua, laguna } from './agua.js?v=6';
+import * as DE from './deposito.js?v=20';
+import * as PU from './puerto.js?v=17';
+import { matTex } from './texturas.js?v=33';
+import { tanque as tanqueGeo, navieraDe, navieraAlAzar, H_CONT } from './contenedor.js?v=37';
+import * as BQ from './buques.js?v=15';
+import * as GR from './gruas.js?v=15';
 import { gabineteDoc, rackDoc } from './interior.js?v=19';
-import { ABERTURAS_OBRA, dibujarAbertura, compactar as compactarG, dintel, hondoNicho } from './aberturas.js?v=37';
-import { tiposDetalle } from './detalles.js?v=42';
-import * as VEH from './vehiculos.js?v=30';
-import { plantar } from './vegetacion.js?v=33';
-import * as TE from './techos.js?v=30';
+import { ABERTURAS_OBRA, dibujarAbertura, compactar as compactarG, dintel, hondoNicho } from './aberturas.js?v=38';
+import { tiposDetalle } from './detalles.js?v=43';
+import * as VEH from './vehiculos.js?v=31';
+import { plantar } from './vegetacion.js?v=34';
+import * as TE from './techos.js?v=31';
 import * as PX from './paredes.js?v=4';
-import { tiposEstructura, baranda, ESTILOS_BAR } from './estructura.js?v=30';
-import { tiposInstalaciones } from './instalaciones.js?v=36';
-import { tiposAscensor, contornoAsc, medidasAsc } from './ascensor.js?v=30';
+import { tiposEstructura, baranda, ESTILOS_BAR } from './estructura.js?v=31';
+import { tiposInstalaciones } from './instalaciones.js?v=37';
+import { tiposAscensor, contornoAsc, medidasAsc } from './ascensor.js?v=31';
 import { MATERIALES, muestra as muestraObra } from './obra.js?v=9';
-import * as M3 from './muebles3d.js?v=35';
-import * as AF from './afuera.js?v=37';
-import * as CE from './cerco.js?v=21';
-import * as RED from './red3d.js?v=16';
-import { suelo3d, ribete, chacra } from './suelos.js?v=31';
-import { manchaCampo, pintaCampo } from './vision.js?v=36';
-import { LETRAS } from './letras.js?v=33';
+import * as M3 from './muebles3d.js?v=36';
+import * as AF from './afuera.js?v=38';
+import * as CE from './cerco.js?v=22';
+import * as RED from './red3d.js?v=17';
+import { suelo3d, ribete, chacra } from './suelos.js?v=32';
+import { manchaCampo, pintaCampo } from './vision.js?v=37';
+import { LETRAS } from './letras.js?v=34';
 
 // ---------- materiales y formas compartidas ----------
 const MATS = new Map();
