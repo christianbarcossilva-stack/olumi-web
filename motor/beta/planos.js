@@ -1,9 +1,9 @@
 // Motor común (beta) · del plano a la maqueta, en tres pasos: traer el archivo (DXF, PDF o imagen), revisar lo que se leyó encima del dibujo y construir.
 // La lectura es de leerplano.js (corre aparte y no traba); el paso a piezas, de planoapiezas.js. Acá está la pantalla.
 import { leerPlano, elegirPlanta, dibujarHoja, pintarFondo, fondoPlano } from './leerplano.js?v=1';
-import { ambientes, puntosCurva } from './lector/salas.js?v=1';
-import { tipoAmbiente } from './lector/nombres.js?v=1';
-import { hip, lim, med, dentro, caja, aTramo, cruce } from './lector/geo.js?v=1';
+import { ambientes, puntosCurva } from './lector/salas.js?v=2';
+import { tipoAmbiente } from './lector/nombres.js?v=2';
+import { hip, lim, med, dentro, caja, aTramo, cruce } from './lector/geo.js?v=2';
 import { armarPiezas, lugarPara, centroDe, miraDe } from './planoapiezas.js?v=1';
 import { svg } from './iconos.js?v=9';
 
