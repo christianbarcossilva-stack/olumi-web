@@ -3,7 +3,7 @@
 // Todo sale del lugar en el mundo, no de la malla: dos pastos uno al lado del otro no tienen costura. Un solo dibujo de ruido, leído a varias escalas
 // que no coinciden, evita la repetición y cuesta poco. El borde de un predio lleva una franja de tierra y pasto ralo: apoya, no está recortado.
 import * as THREE from 'three';
-import { cesped } from './vegetacion.js?v=3';
+import { cesped } from './vegetacion.js?v=4';
 
 const azar = s => { let x = (Math.abs(s | 0) % 2147483646) + 1; return () => (x = (x * 16807) % 2147483647) / 2147483647; };
 // el ruido, que empalma en los bordes: r = grano fino, g = manchitas, b = nube grande, a = piedritas
