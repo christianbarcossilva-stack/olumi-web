@@ -3,12 +3,29 @@
 El programa es uno solo (Go, `src/`) con su pantalla adentro (`src/ui/`). Se baja como Ondi Scanner, Ondi Cámaras u Ondi Wifi
 (la «puerta» la decide el nombre del archivo, ver `puerta()` en `src/main.go`). Se arma con `armar/armar.sh`.
 
-- Publicada: la que baja la gente (`descargas/`, hoy 1.5.0). Versión de prueba aparte: `descargas/prueba/` (hoy 1.8.0), con
+- Publicada: la que baja la gente (`descargas/`, hoy 1.5.0). Versión de prueba aparte: `descargas/prueba/` (hoy 1.9.0), con
   su página propia sin indexar y el workflow «Ondi Scanner · versión de prueba» (`.github/workflows/scanner-prueba.yml`), que la
   abre y corre las pruebas en Mac (Apple e Intel), Windows y Linux. Armarla:
   `BETA=escaneo CANAL=prueba SOLO=scanner sh armar/armar.sh descargas/prueba`
 - Pasar la de prueba a publicada (solo con el «sí» de Christian): armar sin `CANAL` en `descargas/` y subir la versión en
   `descargas/version.json` (el aviso de versión nueva de los programas viejos sale de ahí).
+
+## 1.9.0 (prueba, 22/12): relevar la patchera con la red (Christian 22/12: «en una red que ya está hace años, ¿cómo hacemos rápido la búsqueda de la patchera?»)
+
+La pantalla del programa no cambia: son tres pedidos nuevos para Ondi web (con el código de 6 números, como los demás), que usa
+«Relevar las conexiones» de la documentación (`ondi/beta/relevo.js`). Todo en `src/vigilar.go`:
+
+- **POST /bocas** `{version, comunidad… | guardada, lugar, equipos: "ip, ip"}`: líneas JSON mientras la página siga abierta. Primero `sw`
+  (las interfaces de cada switch y cuáles tienen enlace) o `mal` (por qué no); después `cae`, `vuelve`, `salto` (se apagó y volvió entre
+  dos miradas: cambió ifLastChange), `reinicio` (cambiaron todas juntas), `mudo` y `habla` (dejó de contestar y volvió) y un `pulso` por
+  mirada. Mira ifOperStatus cada 0,8 s, hasta 12 switches, con el tope común de 50 pedidos por segundo. Con el switch de prueba avisa en
+  menos de 1 segundo; en uno real depende de cada cuánto actualice sus datos.
+- **POST /aca** (mismo pedido): en qué switch y boca está la MAC de esta compu. Primero la boca que no une switches y tiene menos equipos
+  detrás; `enl: true` si solo se la ve a través de otro switch.
+- **POST /ping** `{ips}`: el ping continuo de la 1.6.1, ahora también para Ondi web (switches sin administración).
+- `/hola` dice `puede: ["red","bocas","aca","ping"]`: así Ondi sabe si el programa abierto sirve para esto.
+- Pruebas: `TestMirarBocas` (`vigilar_test.go`) contra `servidor/pruebas/scanner/switch-falso.py --control PUERTO`, que prende y apaga
+  bocas en marcha, por v1, v2c y v3; y `servidor/pruebas/documentacion/relevar-red.js` del lado de Ondi. **Falta probarlo con un switch de verdad.**
 
 ## 1.8.0 (prueba, 20/12): diseño con volumen, en dos versiones (Christian 20/12: «con esa calidad tiene que tener el software, ¿se puede mejorar todo?», «vamos con todo»)
 

@@ -25,7 +25,7 @@ import (
 )
 
 const (
-	VERSION = "1.8.0"
+	VERSION = "1.9.0"
 	PUERTO  = 47800
 )
 
@@ -483,7 +483,7 @@ func rutas(mux *http.ServeMux) {
 			return
 		}
 		ultimaOn.Store(time.Now().Unix())
-		jsonW(w, map[string]any{"ok": true, "version": "1.1", "programa": "Ondi Scanner " + VERSION, "so": soNombre(), "equipo": nombreEquipo(), "redes": misRedes(), "emparejado": emparejado(r)}, 200)
+		jsonW(w, map[string]any{"ok": true, "version": "1.1", "programa": "Ondi Scanner " + VERSION, "so": soNombre(), "equipo": nombreEquipo(), "redes": misRedes(), "emparejado": emparejado(r), "puede": []string{"red", "bocas", "aca", "ping"}}, 200)
 	})
 	mux.HandleFunc("/wifi", func(w http.ResponseWriter, r *http.Request) {
 		if !cors(w, r) {
@@ -509,7 +509,7 @@ func rutas(mux *http.ServeMux) {
 		defer ultimo.Unlock()
 		jsonW(w, ultimo.Resultado, 200)
 	})
-	for ruta, f := range map[string]http.HandlerFunc{"/red": redHTTP, "/red/clave": claveHTTP, "/escuchar": escucharHTTP} { // lo mismo para Ondi web
+	for ruta, f := range map[string]http.HandlerFunc{"/red": redHTTP, "/red/clave": claveHTTP, "/escuchar": escucharHTTP, "/bocas": bocasHTTP, "/aca": acaHTTP, "/ping": pingHTTP} { // lo mismo para Ondi web
 		mux.HandleFunc(ruta, func(w http.ResponseWriter, r *http.Request) {
 			if !cors(w, r) {
 				return

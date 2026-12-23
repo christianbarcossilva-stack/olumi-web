@@ -102,6 +102,7 @@ def switch(nombre, descr, empresa, modelo, serie, n_rj, n_sfp, vlan_de, alias, p
         t[P('1.3.6.1.2.1.2.2.1.6.%d' % i)] = S(mac(propio[:-2] + '%02X' % i))
         t[P('1.3.6.1.2.1.2.2.1.7.%d' % i)] = I(2 if i == n_rj else 1)
         t[P('1.3.6.1.2.1.2.2.1.8.%d' % i)] = I(1 if i in ocupadas else 2)
+        t[P('1.3.6.1.2.1.2.2.1.9.%d' % i)] = T(5000)   # ifLastChange
         t[P('1.3.6.1.2.1.31.1.1.1.1.%d' % i)] = S('1/0/%d' % i)
         mal = ENLACES.get((nombre_corto(nombre), i), {})   # 1.7: bocas con problemas de enlace (velocidad, dúplex, CRC)
         t[P('1.3.6.1.2.1.31.1.1.1.15.%d' % i)] = G(mal.get('vel', 100 if vlan_de(i) == 20 else 1000))
@@ -176,7 +177,7 @@ class Agente:
     def __init__(self, ip, puerto, tabla, motor):
         self.tabla = dict(tabla); self.orden = sorted(self.tabla); self.motor = motor; self.boots = 7; self.t0 = time.time() - 1000
         self.claves = {u: (localizar(h, a, motor), localizar(h, p, motor) if p else None) for u, (h, _, _, a, p) in USUARIOS.items()}
-        self.s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); self.s.bind((ip, puerto)); self.sal = 0
+        self.s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); self.s.bind((ip, puerto)); self.sal = 0; self.mudo = False
     def tiempo(self): return int(time.time() - self.t0)
     def siguiente(self, o):
         import bisect
@@ -273,6 +274,7 @@ class Agente:
         while True:
             try: b, de = self.s.recvfrom(65535)
             except OSError: return
+            if self.mudo: continue
             try:
                 _, x, _ = leer(b); _, ver, x = leer(x); ver = num(ver)
                 if ver == 3: r = self.v3(b)
@@ -305,12 +307,27 @@ def lldp(placa):  # lo que manda SW-CORE por la boca 12 (VLAN 20): sale por la p
     while True: s.send(trama); time.sleep(2)
 
 if __name__ == '__main__':
+    # --control PUERTO: por UDP se le cambia una boca en marcha, para probar «desenchufar y enchufar» y «desde la pared» (1.9):
+    #   «core 7 0» la apaga · «core 7 1» la prende · «core 7 mac AA:BB:CC:DD:EE:FF» aprende esa MAC ahí · «core mudo 1» deja de contestar
     a = sys.argv[1:]; seg = float(a[0]) if a and a[0][0].isdigit() else 600
     if '--escaneo' in a: escaneo(a[a.index('--escaneo') + 1])
     puerto = int(a[a.index('--puerto') + 1]) if '--puerto' in a else 161
     if '--lldp' in a: threading.Thread(target=lldp, args=(a[a.index('--lldp') + 1],), daemon=True).start()
-    for ip, tabla, motor in [('127.0.0.2', core(), b'\x80\x00\x2e\x57\x03' + mac(CORE_MAC)), ('127.0.0.3', router(), b'\x80\x00\x3a\x8c\x03' + mac(RT_MAC)), ('127.0.0.4', piso2(), b'\x80\x00\x2e\x57\x03' + mac(PISO2_MAC))]:
-        threading.Thread(target=Agente(ip, puerto, tabla, motor).correr, daemon=True).start()
+    AG = {}
+    for corto, ip, tabla, motor in [('core', '127.0.0.2', core(), b'\x80\x00\x2e\x57\x03' + mac(CORE_MAC)), ('router', '127.0.0.3', router(), b'\x80\x00\x3a\x8c\x03' + mac(RT_MAC)), ('piso2', '127.0.0.4', piso2(), b'\x80\x00\x2e\x57\x03' + mac(PISO2_MAC))]:
+        AG[corto] = Agente(ip, puerto, tabla, motor); threading.Thread(target=AG[corto].correr, daemon=True).start()
+    def control(p):
+        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); s.bind(('127.0.0.1', p)); t0 = time.time()
+        while True:
+            b, de = s.recvfrom(200); x = b.decode().split(); g = AG[x[0]]
+            if x[1] == 'mudo': g.mudo = x[2] == '1'
+            elif x[2] == 'mac':
+                n = tuple(P('1.3.6.1.2.1.17.7.1.2.2.1.2.10.' + '.'.join(str(z) for z in mac(x[3]))))
+                g.tabla[n] = I(int(x[1])); g.tabla[P('1.3.6.1.2.1.17.7.1.2.2.1.3.10.' + '.'.join(str(z) for z in mac(x[3])))] = I(3); g.orden = sorted(g.tabla)
+            else:
+                g.tabla[P('1.3.6.1.2.1.2.2.1.8.' + x[1])] = I(1 if x[2] == '1' else 2); g.tabla[P('1.3.6.1.2.1.2.2.1.9.' + x[1])] = T(200000 + int((time.time() - t0) * 100))
+            s.sendto(b'ok', de)
+    if '--control' in a: threading.Thread(target=control, args=(int(a[a.index('--control') + 1]),), daemon=True).start()
     import signal
     def salir(*_):
         if SET_VISTOS: print('SE RECIBIÓ UN SET:', SET_VISTOS, flush=True); os._exit(3)
