@@ -62,7 +62,7 @@ def paño(m, x, a, b, z0, z1, d=.026):   # un paño estampado: plano, escalón h
 def frio(m, X, Y):   # equipo de frío: marco hundido, tapas de arriba, ventilador del condensador, compresor detrás de su reja y tablero
     x = X - .05; a, b = -Y + .15, Y - .15; q = .008 if m.fino else 0; m.caja(x - .02, a, .15, x, b, H - .11, 'equipo', r=0); m.caja(x, a + .02, 1.62, x + .02, -.015, H - .14, 'equipo', r=q); m.caja(x, .015, 1.62, x + .02, b - .02, H - .14, 'equipo', r=q)
     m.caja(x, a + .02, .86, x + .012, b - .02, 1.60, 'negro', r=0); m.caja(x, a + .02, .17, x + .012, b - .02, .84, 'hueco', r=0)
-    with m.en(x + .012, -.42, 1.23, ry=pi / 2): m.torno([(.335, 0), (.335, .03), (.30, .034), (.29, .006)], 'equipo', (24, 14)[m.q]); m.torno([(.29, .004), (0, .004)], 'hueco', (18, 12)[m.q])
+    with m.en(x + .012, -.42, 1.23, ry=pi / 2): m.torno([(.335, 0), (.335, .03), (.30, .034), (.29, .006)], 'equipo', (24, 20)[m.q]); m.torno([(.29, .004), (0, .004)], 'hueco', (20, 18)[m.q])
     if m.fino:   # aspas y reja
         for k in range(5):
             with m.en(x + .018, -.42, 1.23, ry=pi / 2), m.en(rz=k * 2 * pi / 5): m.placa([(.05, -.04), (.27, -.10), (.28, .03), (.06, .05)], 0, .004, 'galva', r=0)
