@@ -9,15 +9,16 @@
 //   Con la mano:  tocar una pared la elige (tipo, color, aberturas, arrastrarla estira el recinto); tocar el piso elige el recinto entero,
 //                 que se mueve con todo lo que tiene adentro (Alt lo mueve solo) y gira con R , y .
 // Imán: las puntas se pegan a esquinas y paredes que ya existen y, si no, a la grilla de 25 cm (Alt: libre).
-import { THREE } from './nucleo.js?v=dadd0ea4';
-import { camposAbertura } from './aberturas.js?v=dadd0ea4';
-import { ABERTURAS, PAREDES, areaSig, centro, cotaEn, nivelDe, arcoDe, curvaDe, escaleraPlan } from './piezas.js?v=dadd0ea4';
-import { pintar, mapaParedes, alrededor, heredar } from './pintar.js?v=dadd0ea4';
-import { FORMAS_TECHO, INCLINADO } from './techos.js?v=dadd0ea4';
-import { biblioteca } from './biblioteca.js?v=dadd0ea4';
-import { tocan, firmaVecinas, grosorDe, tipoDe, encimadas } from './paredes.js?v=dadd0ea4';
-import { medidasAsc } from './ascensor.js?v=dadd0ea4';
-import './iconos-obra.js?v=dadd0ea4';
+import { THREE } from './nucleo.js?v=d6d79ba2';
+import { camposAbertura } from './aberturas.js?v=d6d79ba2';
+import { ABERTURAS, PAREDES, areaSig, centro, cotaEn, nivelDe, arcoDe, curvaDe, escaleraPlan } from './piezas.js?v=d6d79ba2';
+import { pintar, mapaParedes, alrededor, heredar } from './pintar.js?v=d6d79ba2';
+import { FORMAS_TECHO, INCLINADO } from './techos.js?v=d6d79ba2';
+import { biblioteca } from './biblioteca.js?v=d6d79ba2';
+import { tocan, firmaVecinas, grosorDe, tipoDe, encimadas } from './paredes.js?v=d6d79ba2';
+import { medidasAsc } from './ascensor.js?v=d6d79ba2';
+import './iconos-obra.js?v=d6d79ba2';
+import { aLaVista } from './ayudas.js?v=d6d79ba2';
 
 export function construir(M) {
   const { motor, TIPOS, objs } = M, esMuro = p => !!p && (p.t === 'pared' || p.t === 'recinto');
@@ -344,7 +345,7 @@ export function construir(M) {
     if (h === 'techo') x = `<div class="mopt">${FORMAS_TECHO.map(([k]) => bt('techo', k, CORTO[k], TECHO.forma === k, ICT[k])).join('')}${bt('techo', '', 'Quitar', !TECHO.forma, 'borrar')}</div><div class="mopt">${bt('gira', '', 'Girar', false, 'girar')}</div>`;
     if (h === 'construccion') x = `<div>${bt('gira', '', 'Girar', false, 'girar')}</div>`;
     if (x && h !== 'techo') x += `<div class="mopg"><small>Grilla</small>${PASOS.map(([v, n]) => bt('paso', v, n, (motor.paso || 0.25) === v)).join('')}</div>`;
-    opc.innerHTML = x; opc.hidden = !x; document.documentElement.classList.toggle('conopc', !!x); document.documentElement.classList.toggle('opcalta', h === 'techo'); }
+    opc.innerHTML = x; opc.hidden = !x; document.documentElement.classList.toggle('conopc', !!x); document.documentElement.classList.toggle('opcalta', h === 'techo'); const a = opc.querySelector('[aria-pressed=true]'); a && aLaVista(a); }
   opc.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const { o, v } = b.dataset; if (o === 'paso') M.ponerPaso(+v); if (o === 'modo') { if (T.h === 'pared' && T.p && T.pts.length > 1) paredFin(); if (T.p) { M.quitar(T.p, true); T.p = null; } T.pts = []; T.a = null; guias.clear(); medir(''); T.modo2 = v; const Q = { media: '<b>Media pared</b>: arrastrá de punta a punta. El alto se cambia después con su flecha', curva: '<b>Pared curva</b>: arrastrá de una punta a la otra; después se curva con la manija del medio', borrar: `<b>Borrar</b>: arrastrá a lo largo de una pared o de un cerco y se borra ese tramo${motor.tactil ? '' : ' (también con <kbd>Ctrl</kbd> + arrastrar)'}`, plat: '<b>Plataforma</b>: arrastrá de una esquina a la otra (un andén, una tarima, un cimiento)', '': T.h === 'pared' ? '<b>Pared</b>: arrastrá de punta a punta, o tocá punto por punto' : '<b>Recinto</b>: arrastrá de una esquina a la otra' }; M.hint(Q[v] + ' · <kbd>Esc</kbd> sale'); } if (o === 'techo') TECHO.poner(v); if (o === 'gira') EXT[T.h].girar(Math.PI / 2); opciones(); });
 
   // ---------- el edificio entero: los ambientes y paredes que se tocan, lo que tienen adentro y las plantas que van arriba ----------

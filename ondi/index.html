@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <script>document.documentElement.classList.add('js');setTimeout(function(){if(!window.__ondiOk)document.documentElement.classList.remove('js')},5000)</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>/* navegadores de antes de 2023 (Windows 7 y 8): ver /viejos.js */(function(c,s){if(c&&c.supports&&c.supports('color','color-mix(in srgb,red,red)'))return;s=document.createElement('script');s.src='/viejos.js?v=1';document.head.appendChild(s)})(window.CSS)</script>
 <script>if(location.protocol==='http:'&&/(^|\.)unitytech\.uy$/.test(location.hostname))location.replace('https:'+location.href.slice(5));try{var t=localStorage.getItem('ondi.web.tema');if(t==='dia'||t==='noche')document.documentElement.dataset.tema=t}catch(e){}</script>
 <title>Ondi · Tus clientes, en vivo</title>
 <meta name="description" content="Ondi vigila las cámaras, switches, access points y sensores de todos tus clientes sobre la maqueta 3D de cada predio, y documenta cada rack, boca y fibra.">
@@ -920,7 +921,7 @@ function rackVivo() { var mk = function (cap, items) { return { cap: cap, items:
 
 /* la tapa en 3D: un gabinete de pared de 9U, cerrado y con la puerta de vidrio abierta, de costado sobre la maqueta (rack3d.js) */
 /* (16/12) arranca cuando la página ya se dibujó: three.js pesa 670 KB y corre en el mismo hilo que la página */
-function tapa() { import('/ondi/rack3d.js?v=1').then(function (R) { return R.montar($('fibra'), { ev: function () { return EV; }, reducir: reducir, globo: $('globo') }); })
+function tapa() { import('/ondi/rack3d.js?v=2').then(function (R) { return R.montar($('fibra'), { ev: function () { return EV; }, reducir: reducir, globo: $('globo') }); })
   .then(function () { var g = $('globo'); if (g) setTimeout(function () { g.classList.add('on'); }, 1200); }).catch(function (e) { console.warn(e); }); }
 if (document.readyState === 'complete') setTimeout(tapa, 50); else addEventListener('load', function () { setTimeout(tapa, 50); }, { once: true });
 })();

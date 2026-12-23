@@ -3,7 +3,7 @@
 // rayos X o contorno, puertas y chapas que se sacan, etiquetas con línea a cada equipo, el riel de U con la ficha del equipo, calor por consumo
 // y el armado paso a paso. La app le pasa datos por host.eqVivo(cid, iid) (en vivo) y host.verDoc(cid, iid) (abrir la documentación).
 import * as THREE from 'three';
-import { svg } from './iconos.js?v=dadd0ea4';
+import { svg } from './iconos.js?v=d6d79ba2';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const CUBO_ARISTAS = new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1)), ARISTAS = new WeakMap();

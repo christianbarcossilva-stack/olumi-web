@@ -56,7 +56,7 @@ body.paseando #mpaseo{display:flex}body.paseo-pausa #mpaseo,body.paseo-pausa #mj
 html.editando #m3d[data-h=pared],html.editando #m3d[data-h=recinto],html.editando #m3d[data-h=ubicar],html.editando #m3d[data-h=puerta],html.editando #m3d[data-h=ventana]{cursor:crosshair}
 body.paseando #m3d{cursor:default}body.paseando #mhint,body.paseando #minfo:not(.abierta) .mmas{display:none}
 @media (prefers-reduced-motion:reduce){#mpaseo .tec{transition:none}}
-html.editando body.paseando #mpaseo{bottom:88px}html.editando body.paseando #musar{display:none}#mpaseo #mpojos{width:auto;padding:0 10px 0 8px;display:inline-flex;gap:6px;align-items:center}
+html.editando body.paseando #mpaseo{bottom:88px}html.conopc body.paseando #mpaseo{bottom:156px}html.opcalta body.paseando #mpaseo{bottom:182px}html.invent body.paseando #mpaseo,html.pintando body.paseando #mpaseo{left:auto;right:12px}html.editando body.paseando #musar{display:none}#mpaseo #mpojos{width:auto;padding:0 10px 0 8px;display:inline-flex;gap:6px;align-items:center}
 
 /* puertas con control de acceso: la etiqueta muestra siempre el nombre y, un rato, quién pasó */
 #mlbl.lejos .metq.eq.pu:not(.elegida) span{display:inline}#mlbl.lejos .metq.eq.pu:not(.elegida){padding:2px 7px 2px 4px}

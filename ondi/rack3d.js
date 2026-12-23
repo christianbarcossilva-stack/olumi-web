@@ -84,7 +84,7 @@ function panelLateral(w, h, techo) { const [c, x] = lienzo(w, h), [b, y] = lienz
   return [textura(c), textura(b, false)]; }
 
 export async function montar(cv, ctx) {
-  let ren; try { ren = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, powerPreference: 'high-performance' }); } catch (e) { return null; }
+  let ren; try { ren = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: !navigator.webdriver }); } catch (e) { return null; }   // sin placa de video no se dibuja (con el procesador trababa la página 5 segundos): queda la foto
   try { await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1500))]); } catch (e) {}
   ren.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); ren.toneMapping = THREE.ACESFilmicToneMapping; ren.toneMappingExposure = 1.0; ren.outputColorSpace = THREE.SRGBColorSpace;
   const esc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(26, 2, 1, 400), pm = new THREE.PMREMGenerator(ren);

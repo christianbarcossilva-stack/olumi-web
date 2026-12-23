@@ -4,12 +4,12 @@
 // rebota. El resultado va a texturas que leen todos los materiales (sombreado.js). Mirando de arriba, los cielorrasos no se dibujan, como en Los Sims.
 //   · Todo se mira solo: si cambia una pared, un mueble, la hora o el clima, se vuelve a calcular. Mientras tanto queda lo que había.
 //   · Lo que se guarda en la maqueta es opcional: recinto.cielo ('' según el lugar, placas, yeso, chapa, losa o no) y recinto.luz.
-import { THREE } from './nucleo.js?v=dadd0ea4';
-import { LUZ, PAG } from './sombreado.js?v=dadd0ea4';
-import * as TE from './techos.js?v=dadd0ea4';
-import { contorno, nivelDe, ALTO_PLANTA, areaSig, tonoDe, TIPOS, ABERTURAS, arcoDe, curvaDe, colgadoDe } from './piezas.js?v=dadd0ea4';
-import { materialDe } from './obra.js?v=dadd0ea4';
-import * as M3 from './muebles3d.js?v=dadd0ea4';
+import { THREE } from './nucleo.js?v=d6d79ba2';
+import { LUZ, PAG } from './sombreado.js?v=d6d79ba2';
+import * as TE from './techos.js?v=d6d79ba2';
+import { contorno, nivelDe, ALTO_PLANTA, areaSig, tonoDe, TIPOS, ABERTURAS, arcoDe, curvaDe, colgadoDe } from './piezas.js?v=d6d79ba2';
+import { materialDe } from './obra.js?v=d6d79ba2';
+import * as M3 from './muebles3d.js?v=d6d79ba2';
 
 const T = 0.1, TAU = Math.PI * 2;   // T: metros de cada cuadro del mapa de ambientes
 const dentro = (x, z, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[i], b = P[j]; if ((a[1] > z) !== (b[1] > z) && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
@@ -24,7 +24,7 @@ const CIELOS = { oficina: 'placas', casa: 'yeso', humedo: 'yeso', deposito: 'cha
 export function luz(M) { const { motor, objs, mundo } = M, G = new THREE.Group(); G.name = 'cielorrasos'; motor.scene.add(G);
   const L = { regs: [], firma: '', gen: 0, listo: 0, ms: 0, tris: 0, info: null, hay: false, dentro: 0 }; let obreros = [], roto = false;
   // tantos obreros como núcleos sobren (hasta seis): los mapas de luz se reparten entre todos
-  try { const n = Math.max(1, Math.min(motor.tactil ? 2 : 6, (navigator.hardwareConcurrency || 4) - 2)); for (let i = 0; i < n; i++) { const o = new Worker(new URL('./luz-obrero.js?v=dadd0ea4', import.meta.url)); o.van = 0; o.onmessage = e => llego(e.data, o); o.onerror = e => { roto = true; console.warn('[luz] sin cálculo de luz', e.message); }; obreros.push(o); } } catch (e) { roto = true; }
+  try { const n = Math.max(1, Math.min(motor.tactil ? 2 : 6, (navigator.hardwareConcurrency || 4) - 2)); for (let i = 0; i < n; i++) { const o = new Worker(new URL('./luz-obrero.js?v=d6d79ba2', import.meta.url)); o.van = 0; o.onmessage = e => llego(e.data, o); o.onerror = e => { roto = true; console.warn('[luz] sin cálculo de luz', e.message); }; obreros.push(o); } } catch (e) { roto = true; }
 
   // ---------- las paredes de la maqueta, por altura de piso ----------
   // cada pared: { ax, az, bx, bz, m: medio grosor, ex: lo que sobresale su cara de adentro, h: alto, t: tipo, p: pieza, i: lado, v: solo separa (lado abierto) }
@@ -59,6 +59,9 @@ export function luz(M) { const { motor, objs, mundo } = M, G = new THREE.Group()
         const dist = new Uint16Array(w * h); { let a = 0, b = 0; for (let c = 0; c < w * h; c++) if (D[c] === 1) cola[b++] = c; while (a < b) { const c = cola[a++], i = c % w, j = c / w | 0, d = dist[c] + 1; for (const q of [i ? c - 1 : -1, i < w - 1 ? c + 1 : -1, j ? c - w : -1, j < h - 1 ? c + w : -1]) if (q >= 0 && D[q] > 2 && !dist[q]) { dist[q] = d; cola[b++] = q; } } }
         // las celdas de pared pasan a ser del ambiente más cercano: la cara de cada pared queda del lado que la mira
         { let a = 0, b = 0; for (let c = 0; c < w * h; c++) if (D[c] > 1) { const i = c % w, j = c / w | 0; if ((i && D[c - 1] === 1) || (i < w - 1 && D[c + 1] === 1) || (j && D[c - w] === 1) || (j < h - 1 && D[c + w] === 1)) cola[b++] = c; } while (a < b) { const c = cola[a++], i = c % w, j = c / w | 0; for (const q of [i ? c - 1 : -1, i < w - 1 ? c + 1 : -1, j ? c - w : -1, j < h - 1 ? c + w : -1]) if (q >= 0 && D[q] === 1) { D[q] = D[c]; cola[b++] = q; } } }
+        // un nicho es del ambiente que lo mira: si no, lo que entra más de media pared toma la luz del otro lado
+        for (const q of W) for (const n of q.curva || !q.p.huecos ? [] : q.p.huecos) { if (n.k !== 'nicho' || n.s !== q.i) continue; const l = Math.hypot(q.bx - q.ax, q.bz - q.az) || 1, dx = (q.bx - q.ax) / l, dz = (q.bz - q.az) / l, s = q.sg * (n.lado ? -1 : 1), en = (u, v) => (Math.floor((q.az + dz * u + dx * s * v) / T) - j0) * w + Math.floor((q.ax + dx * u - dz * s * v) / T) - i0, pr = Math.min(2 * q.m - 0.03, +n.prof || 0.1);
+          for (let u = n.a + 0.01; u < n.a + (n.w || 0.9); u += T / 2) { const r = D[en(u, q.m + T)], f = en(u, -q.m - 0.06); if (r > 2) for (let v = q.m; v > q.m - pr - T / 2; v -= T / 2) { const c = en(u, Math.max(v, q.m - pr)); if (c !== f) D[c] = r; } } }
         const nue = new Uint16Array(nReg + 1); for (const R of vistos) { const A = R.n * T * T; if (A < 0.9) continue; let hon = 0, md = -1; for (const c of R.celdas) if (dist[c] > md) { md = dist[c]; hon = c; } if (md * T < 0.3) continue;
           const x = (hon % w + i0 + 0.5) * T, z = ((hon / w | 0) + j0 + 0.5) * T; let due = null; for (const r of V.R) if ((!due || r.area < due.area) && dentro(x, z, r.P)) due = r; let alto = due ? due.alto : 1e9; if (!due) for (const q of W) if (q.p.t === 'pared' && !q.v) alto = Math.min(alto, q.ht); if (alto > 50) alto = 2.6; if (!due && alto < 1.8) continue;
           Object.assign(R, { x, z, area: A, due, p: due ? due.p : null, y0: due ? due.y0 : V.y, alto, hoja: H, lugar: due && due.edif ? (due.p.t === 'galpon' ? 'deposito' : 'oficina') : lugarDe(due ? due.p : { alto }) }); out.push(R); H.regs.push(R); R.id = out.length; nue[R.lab] = R.id; R.celdas = null; }
@@ -129,7 +132,7 @@ export function luz(M) { const { motor, objs, mundo } = M, G = new THREE.Group()
   const VA = new THREE.Vector3(), MM = new THREE.Matrix4(), TRI = new WeakMap();
   // un número que cambia si a una pieza le cambia el dibujo (los muebles y la gente llegan después que su lugar: al llegar hay que calcular de nuevo)
   // con las paredes recortadas o la obra cortada con un plano (vistas.js), la luz es la de la obra entera: no cambia al girar la cámara ni al correr el corte
-  const seCuenta = k => k.userData.vl ? !k.userData.vl.endsWith('c') : k.visible, esta = g => g.visible || !!g.userData.suelto || !!g.userData.fueraCorte;
+  const seCuenta = k => k.userData.vl ? !k.userData.vl.endsWith('c') && !k.userData.vs : k.visible, esta = g => g.visible || !!g.userData.suelto || !!g.userData.fueraCorte;
   const huella = g => { let h = 0; const anda = k => { if (k.isMesh && !k.userData.farol) h = (h * 31 + k.geometry.id + (seCuenta(k) ? 7 : 0) + (k.isInstancedMesh ? k.count * 13 : 0)) % 1e9; for (const c of k.children) anda(c); }; anda(g); return h; };
   // triángulos de una pieza (quedan guardados mientras la pieza no se rehaga ni se mueva)
   const LAMPARA = /^(lamp|aplique|ventilador|ceilingFan)/, CUELGA = /colgante|lineal|Ceiling|ventilador|ceilingFan/;
@@ -174,7 +177,7 @@ export function luz(M) { const { motor, objs, mundo } = M, G = new THREE.Group()
   // cerca. Todas juntas van a una grilla del lugar (una casilla por metro, seis alturas): en cada casilla, cuánta luz hay y desde dónde viene.
   const NF = 6, ALTO_F = 18; let texF = null;
   function faroles() { LUZ.f1.w = 0; if (motor.tema !== 'oscuro') return; const F = [], P = new THREE.Vector3(), c = new THREE.Color(); for (const g of objs.values()) if (g.visible) g.traverse(k => { const f = k.userData.farol; if (!f) return; k.visible = false; k.getWorldPosition(P); if (L.hojas && L.hojas.some(H => { const id = deCelda(H, P.x, P.z), R = id && L.regs[id - 1]; return R && P.y > R.y0 - 0.3 && P.y < R.yMax; })) return; const h = Math.max(2.2, Math.min(9, f.r / 1.6)), e = f.op * 7 * h * h; c.set(f.c); F.push({ x: P.x, y: P.y + h, z: P.z, r: Math.max(7, f.r * 2.4), e: [c.r * e, c.g * e, c.b * e], n: null }); });
-    for (const R of L.regs) if (R.prende && R.brillo > 0) for (const v of R.ventanas) if (!v.n[1] && v.c[1] < ALTO_F) { const e = R.brillo * 3.2 * v.a * v.t;   /* más de lo que daría la cuenta: al lado de una luna de verdad, una ventana prendida encandila. Blanco apenas cálido: sobre el pasto, una luz amarilla queda flúo */ F.push({ x: v.c[0] + v.n[0] * 0.2, y: v.c[1], z: v.c[2] + v.n[2] * 0.2, r: 9, e: [e, e * 0.93, e * 0.82], n: v.n }); }
+    for (const R of L.regs) if (R.prende && R.brillo > 0) for (const v of R.ventanas) if (!v.n[1] && v.c[1] < ALTO_F) { const e = R.brillo * 2.4 * v.a * v.t;   /* más de lo que daría la cuenta: al lado de una luna de verdad, una ventana prendida encandila. Blanco apenas cálido: sobre el pasto, una luz amarilla queda flúo */ F.push({ x: v.c[0] + v.n[0] * 0.2, y: v.c[1], z: v.c[2] + v.n[2] * 0.2, r: 9, e: [e, e * 0.93, e * 0.82], n: v.n }); }
     if (!F.length) return; let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (const q of F) { x0 = Math.min(x0, q.x - q.r); x1 = Math.max(x1, q.x + q.r); z0 = Math.min(z0, q.z - q.r); z1 = Math.max(z1, q.z + q.r); }
     const t = Math.max(0.75, Math.max(x1 - x0, z1 - z0) / 256), nx = Math.ceil((x1 - x0) / t) + 2, nz = Math.ceil((z1 - z0) / t) + 2, N = nx * nz * NF, A = new Float32Array(N * 3), D = new Float32Array(N * 3), S = new Float32Array(N); x0 -= t; z0 -= t;
     for (const q of F) { const a0 = Math.max(0, Math.floor((q.x - q.r - x0) / t)), a1 = Math.min(nx - 1, Math.ceil((q.x + q.r - x0) / t)), b0 = Math.max(0, Math.floor((q.z - q.r - z0) / t)), b1 = Math.min(nz - 1, Math.ceil((q.z + q.r - z0) / t)), lu = 0.2126 * q.e[0] + 0.7152 * q.e[1] + 0.0722 * q.e[2];
@@ -254,7 +257,7 @@ export function luz(M) { const { motor, objs, mundo } = M, G = new THREE.Group()
   motor.cada.push((dt, t) => { let mueve = false; const y = motor.cam.position.y;
     if ((rev -= dt) <= 0) { rev = 0.25; const f = firma(), l = firmaL(); if (f !== L.firma) { if (f === L.pend) { L.firma = f; fL = l; try { calcular(); } catch (e) { console.warn('[luz]', e); } mueve = true; } else L.pend = f; } else if (l !== fL) { fL = l; for (const R of L.regs) lamparas(R); pedir(); mueve = true; } }
     // el cielorraso se ve (y tapa el sol) cuando la cámara está por debajo; mirando de arriba, no
-    let camb = false; for (const R of L.regs) { const b = y < R.yTecho - 0.03; if (R.bajo !== b || (R.g && R.g.visible !== b)) { R.bajo = b; if (R.g) R.g.visible = b; mueve = true; } colgado(R, b || (R.auto ? !!motor.editando : M.capas().techos !== false)); const q = !L.hay || !R.cerrado ? 0 : b || motor.tema === 'oscuro' || (R.techo && M.capas().techos !== false) ? 1 : 0; if (R.peso !== q) { R.peso = R.peso < q ? Math.min(q, R.peso + dt * 5) : Math.max(q, R.peso - dt * 5); camb = true; }
+    let camb = false; for (const R of L.regs) { const b = y < R.yTecho - 0.03; if (R.bajo !== b || (R.g && R.g.visible !== b)) { R.bajo = b; if (R.g) R.g.visible = b; mueve = true; } colgado(R, b || (R.auto ? !!motor.editando : M.capas().techos !== false)); const q = !L.hay || !R.cerrado || (motor.corte && motor.tema !== 'oscuro') /* cortado con un plano, de día: entra la luz de afuera */ ? 0 : b || motor.tema === 'oscuro' || (R.techo && M.capas().techos !== false) ? 1 : 0; if (R.peso !== q) { R.peso = R.peso < q ? Math.min(q, R.peso + dt * 5) : Math.max(q, R.peso - dt * 5); camb = true; }
       const w = b || (R.techo && M.capas().techos !== false) ? 1 : 0; if (R.brasa !== w) { R.brasa = R.brasa < w ? Math.min(w, R.brasa + dt * 4) : Math.max(w, R.brasa - dt * 4); camb = true; } }   // brasa: tiene techo puesto, así que desde afuera se ve por las ventanas
     if (camb && atlas && atlas.puesto) { pesos(); mueve = true; }
     // lo que va llegando se muestra de a tandas: más espaciadas cuanto más tarda el equipo en dibujar

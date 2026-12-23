@@ -18,3 +18,14 @@ jobs:
         with: { node-version: 22 }
       - run: npm i -g playwright@1.63 esbuild@0.24.2 --no-audit --no-fund && playwright install --with-deps chromium
       - run: NODE_PATH=$(npm root -g) node servidor/pruebas/control.js
+  # las webs y las betas en Chrome 109 (Windows 7 y 8) y sin placa de video: servidor/pruebas/viejos/viejos.js
+  pc-viejas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout-cone-mode: false, sparse-checkout: "/*\n!/servidor/instaladores/\n!*.exe\n!*.zip\n!*.tar.gz\n!*.dmg\n!*.msi\n!*.deb\n!*.AppImage\n!*.pkg\n" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm i -g playwright@1.63 --no-audit --no-fund && playwright install --with-deps chromium && mkdir -p "$RUNNER_TEMP/m" && cd "$RUNNER_TEMP/m" && npm init -y >/dev/null && npm i @sparticuz/chromium@109.0.6 puppeteer-core@19.4.0 --legal-peer-deps --no-audit --no-fund
+      - run: MODULOS="$RUNNER_TEMP/m/node_modules" node servidor/pruebas/viejos/viejos.js

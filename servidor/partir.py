@@ -40,3 +40,13 @@ def partir(html):
         return f'<script src="{guardar("app", c, "js")}?v=1"></script>' if len(c) > GRANDE and not a.strip() else g
     h = re.sub('\0(\\d+)\0', vuelve, h)
     return h, ar
+
+# python3 servidor/partir.py   arma olumi/beta/rapida.html: la beta de hoy, partida, para probar cómo abre (unitytech.uy/olumi/beta/rapida.html)
+if __name__ == '__main__':
+    import pathlib
+    B = pathlib.Path(__file__).resolve().parent.parent / 'olumi' / 'beta'
+    for f in B.iterdir():
+        if NUESTRO.fullmatch(f.name): f.unlink()
+    h, ar = partir((B / 'index.html').read_text(encoding='utf8'))
+    for n, t in ar.items(): (B / n).write_text(t, encoding='utf8')
+    (B / 'rapida.html').write_text(h, encoding='utf8'); print('rapida.html', len(h) // 1024, 'KB ·', ', '.join(ar))

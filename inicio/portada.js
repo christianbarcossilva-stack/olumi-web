@@ -221,6 +221,8 @@
     return true;
   }
   var abierto = false;
+  // la compu no tiene placa de video (lo avisa el motor): queda la foto, sin el panel que dice que el 3D está corriendo
+  addEventListener('message', function (e) { if (f && e.source === f.contentWindow && e.data && e.data.sin3d) { esc.classList.remove('arma'); $('#lect').hidden = true; f.remove(); } });
   function abrir() {
     if (abierto) return; abierto = true; esc.classList.add('arma');
     fetch('/inicio/escena.json').then(function (r) { return r.json(); }).then(function (E) {

@@ -42,7 +42,7 @@ R = pathlib.Path(__file__).resolve().parent.parent / 'olumi'
 B, A = R / 'beta', R / 'app'
 if len(sys.argv) != 3 or not re.fullmatch(r'\d+\.\d+[a-z]?', sys.argv[1]) or not sys.argv[2].isdigit(): sys.exit(__doc__)
 VER, N = sys.argv[1], int(sys.argv[2])
-NO_VAN = {'demo-cliente.html', 'demo-relevar.html', 'avatares.html', 'sw.js', 'manifest.webmanifest', 'version.json', 'index.html'}
+NO_VAN = {'rapida.html', 'demo-cliente.html', 'demo-relevar.html', 'avatares.html', 'sw.js', 'manifest.webmanifest', 'version.json', 'index.html'}
 
 s = (B / 'index.html').read_text(encoding='utf8')
 def rep(a, b, n=1):
@@ -89,7 +89,7 @@ if raro: sys.exit(f'index.html: quedó una ruta a la beta: {raro[:3]}')
 # copia de todo lo demás (lo que la beta ya no tiene, se borra de la app)
 def copiar(src, dst):
     for f in sorted(src.iterdir()):
-        if f.name in NO_VAN and src == B: continue
+        if src == B and (f.name in NO_VAN or NUESTRO.fullmatch(f.name)): continue   # rapida.html y sus archivos: la beta partida, para probar
         d = dst / f.name
         if f.is_dir(): d.mkdir(exist_ok=True); copiar(f, d)
         elif not d.exists() or d.read_bytes() != f.read_bytes(): shutil.copyfile(f, d)

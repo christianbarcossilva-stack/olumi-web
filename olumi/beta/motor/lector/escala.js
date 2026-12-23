@@ -1,7 +1,7 @@
 // Lector de planos · cuántos metros vale cada unidad del archivo. Prueba varias escalas y se queda con la que cierra con más cosas a la vez:
 // las unidades del DXF, «1:50», los números de las cotas contra el largo de su línea, el ancho de las puertas, el alto de la letra y el tamaño total. Puro.
-import { RAD, hip, med } from './geo.js?v=dadd0ea4';
-import { numero, pies } from './dxf.js?v=dadd0ea4';
+import { RAD, hip, med } from './geo.js?v=d6d79ba2';
+import { numero, pies } from './dxf.js?v=d6d79ba2';
 const PTO = 0.0254 / 72, NORMAL = [10, 20, 25, 40, 50, 60, 75, 100, 125, 150, 200, 250, 300, 400, 500, 1000];
 const pesoAncho = { 60: 0.6, 65: 0.3, 70: 0.9, 75: 0.6, 80: 1, 85: 0.45, 90: 0.97, 95: 0.3, 100: 0.6, 110: 0.25, 120: 0.25 };
 // las hojas de puerta: arcos de un cuarto de vuelta que tienen una línea del centro a una punta
@@ -35,7 +35,8 @@ export function cotasSueltas(O, H) { const N = []; for (const t of O.T) { if (t.
   for (const n of N) { const g = ((n.t.r % 180) + 180) % 180; for (const h of H) { let d = Math.abs(h.th - g); d = Math.min(d, 180 - d); if (d > 2.5) continue; const o = n.t.x * h.nx + n.t.y * h.ny, s = n.t.x * h.ux + n.t.y * h.uy, alc = n.t.h * 2.4; for (const r of h.R) { if (r.o < o - alc) continue; if (r.o > o + alc) break; if (r.lt || r.b - r.a < n.t.h * 1.2 || s < r.a - n.t.h || s > r.b + n.t.h) continue;
           // dónde la cortan las tildes y las líneas de referencia: el pedazo que tiene el número en el medio
           const M = marcas(H, h, r, n.t.h * 0.35); let a = r.a, b = r.b; for (const m of M) { if (m <= s && m > a - 1e-9) a = Math.max(a, m); if (m > s) { b = Math.min(b, m); } } for (const [p, q2, w] of [[a, b, 1], [r.a, r.b, 0.6]]) { const L = q2 - p; if (L < n.t.h) continue; const cen = Math.abs((p + q2) / 2 - s) / L; n.C.push({ r, h, a: p, b: q2, L, w: w * (cen < 0.1 ? 1 : cen < 0.3 ? 0.45 : 0.15) }); } } } }
-  const L = []; for (const n of N) { const v = new Set(); for (const c of n.C) if (c.w > 0.4) { const x = Math.round(Math.log(n.v / c.L) * 400); if (!v.has(x)) { v.add(x); L.push(n.v / c.L); } } } const m = moda(L, 0.01); if (!m || m.n < 2 || m.n < N.length * 0.2) return null;
+  // la escala en la que coinciden más números distintos; un mismo número con dos líneas parecidas vale una sola vez
+  const L = N.flatMap((n, i) => n.C.filter(c => c.w > 0.4).map(c => ({ i, l: Math.log(n.v / c.L), w: c.w }))).sort((a, b) => a.l - b.l); let m = null; for (let a = 0, b = 0; b < L.length; b++) { while (L[b].l - L[a].l > 0.012) a++; const J = new Map(); for (let k = a; k <= b; k++) J.set(L[k].i, Math.max(J.get(L[k].i) || 0, L[k].w)); let v = 0; for (const w of J.values()) v += w; if (!m || v > m.p) m = { p: v, n: J.size, v: Math.exp(med(L.slice(a, b + 1).map(q => q.l))) }; } if (!m || m.n < 2 || m.n < N.length * 0.2) return null;
   const val = N.filter(n => n.C.some(c => Math.abs(n.v / c.L / m.v - 1) < 0.012)); for (const n of val) { const c = n.C.filter(c => Math.abs(n.v / c.L / m.v - 1) < 0.012).sort((a, b) => b.w - a.w)[0]; n.c = c; n.t.cotaDe = 1; }
   const fino = med(val.map(n => n.v / n.c.L)), un = val.find(n => n.u); return { f: fino, n: val.length, de: N.length, u: un ? un.u : 0, val }; }
 function marcas(H, h, r, e) { if (r.M) return r.M; const out = []; for (const g of H) { if (g === h) continue; const c = g.ux * h.nx + g.uy * h.ny; if (Math.abs(c) < 0.2) continue; for (const q of g.R) { // punto donde la recta q corta a la recta r

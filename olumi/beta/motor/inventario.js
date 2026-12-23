@@ -4,12 +4,13 @@
 //  · Al pasar por encima: foto grande, medidas y materiales. Se arrastra a la barra del 1 al 0 (juego.js). Con el teclado: escribir busca, flechas y Enter eligen, Tab o Esc cierran.
 //  · Las fotos se sacan de a pocas y solo de lo que está a la vista: 300 piezas no traban.
 // Una pieza nueva cae sola en su familia por su grupo (g); para ponerla en otra, DONDE.
-import { THREE } from './nucleo.js?v=dadd0ea4';
+import { THREE } from './nucleo.js?v=d6d79ba2';
 import { RoomEnvironment } from 'three/addons/RoomEnvironment.js';
-import { TIPOS, ABERTURAS, armarPieza } from './piezas.js?v=dadd0ea4';
-import { material, acabado, acabadoActual, zonasDe, nuevoDe, claveHoy, listo as texturasListas } from './muebles3d.js?v=dadd0ea4';
-import { nomColor } from './muestras.js?v=dadd0ea4';
-import { LUZ } from './sombreado.js?v=dadd0ea4';
+import { TIPOS, ABERTURAS, armarPieza } from './piezas.js?v=d6d79ba2';
+import { material, acabado, acabadoActual, zonasDe, nuevoDe, claveHoy, listo as texturasListas } from './muebles3d.js?v=d6d79ba2';
+import { nomColor } from './muestras.js?v=d6d79ba2';
+import { aLaVista } from './ayudas.js?v=d6d79ba2';
+import { LUZ } from './sombreado.js?v=d6d79ba2';
 
 const CLAVE = { usados: 'motor.usados', ult: 'motor.recientes', cat: 'motor.inventario' }, lee = (k, v) => { try { return JSON.parse(localStorage.getItem(k)) || v; } catch (e) { return v; } }, pone = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 // [clave, nombre, ícono, subgrupos en orden]. La clave es también la familia de color (motor.css, .f-…)
@@ -73,7 +74,8 @@ export function inventario(M) {
     return R.sort((a, b) => b[1] - a[1]).map(r => r[0]); }
 
   // ---------- la pantalla ----------
-  const corto = n => n.replace(/ \((?!\d).*\)$/, ''), tarjeta = o => { const f = favs().includes(o.key); return `<div class="mcard f-${o.f}"><button type="button" data-of="${esc(o.key)}" aria-label="${esc(o.n)}"><span class="mmini" data-mini="${esc(o.key)}">${iconoOf(o)}</span><span class="mcn">${esc(corto(o.n))}</span></button>${o.mia ? `<button type="button" class="mfav mcatx" data-mia="${esc(o.mia.id)}" title="Sacar del inventario" aria-label="Sacar ${esc(o.n)} del inventario">${svg('cerrar', 14)}</button>` : `<button type="button" class="mfav" data-fav="${esc(o.key)}" aria-pressed="${f}" title="${f ? 'Sacar de Favoritos' : 'Guardar en Favoritos'}" aria-label="${f ? 'Sacar de' : 'Guardar en'} Favoritos: ${esc(o.n)}">${svg('estrella', 16)}</button>`}</div>`; };
+  const corto = n => n.replace(/ \((?!\d).*\)$/, '').replace(/ × /g, '\u00a0×\u00a0').replace(/[a-záéíóúñ]{13,}/gi, w => w.replace(/[aeiouáéíóú](?=[bcdfghjklmnñpqrstvwxyz][aeiouáéíóú])/gi, '$&\u00ad')),   // una palabra muy larga se corta por sus sílabas si no entra
+    tarjeta = o => { const f = favs().includes(o.key); return `<div class="mcard f-${o.f}"><button type="button" data-of="${esc(o.key)}" aria-label="${esc(o.n)}"><span class="mmini" data-mini="${esc(o.key)}">${iconoOf(o)}</span><span class="mcn">${esc(corto(o.n))}</span></button>${o.mia ? `<button type="button" class="mfav mcatx" data-mia="${esc(o.mia.id)}" title="Sacar del inventario" aria-label="Sacar ${esc(o.n)} del inventario">${svg('cerrar', 14)}</button>` : `<button type="button" class="mfav" data-fav="${esc(o.key)}" aria-pressed="${f}" title="${f ? 'Sacar de Favoritos' : 'Guardar en Favoritos'}" aria-label="${f ? 'Sacar de' : 'Guardar en'} Favoritos: ${esc(o.n)}">${svg('estrella', 16)}</button>`}</div>`; };
   const herr = ([k, n, t]) => `<div class="mcard"><button type="button" data-herr="${k}" aria-label="${esc(n)}"><span class="mmini">${svg(k, 60)}</span><span class="mcn">${esc({ varias: 'Elegir varias', techo: 'Techo sobre un recinto' }[k] || n.split(':')[0].replace(/ sobre una pared| paredes, pisos.*/, ''))}</span></button></div>`;
   const vacio = { ult: ['reloj', 'Acá queda lo último que pusiste', 'Elegí algo de una familia y la próxima vez lo tenés a mano.'], fav: ['estrella', 'Todavía no tenés favoritos', 'Tocá la estrella de una pieza y queda guardada acá, en todos tus equipos.'], mias: ['maqueta', 'Guardá lo que armás', 'Elegí una o varias piezas, clic derecho y «Guardar como construcción». La ponés en cualquier maqueta.'] };
   function pintar() { const O = ofertas(), t = $('#mcq').value.trim(); CATO = new Map(O.map(o => [o.key, o])); const hay = new Set(O.map(o => o.f)), F = FAMILIAS.filter(f => !f[3] || hay.has(f[0])), c = F.find(f => f[0] === donde.f) || F.find(f => f[0] === (app === 'olumi' ? 'muebles' : 'obra')) || F[0], de0 = o => o.key !== 'pared' && o.key !== 'recinto';   // pared y recinto se dibujan con su herramienta
@@ -90,7 +92,7 @@ export function inventario(M) {
   function abrir(on = true) { if (on && M.CON.T.h === 'pintar') { M.CON.cancelar(); M.herrVis(null); } const antes = !box.hidden; box.hidden = !on; document.documentElement.classList.toggle('invent', on); if (!on) { detalle(null); if (antes) M.retomar(); return; }   /* cerrar el inventario (Tab) devuelve el mouse a la mira */
     motor.mira(false); $('#meq').hidden = true; pintar(); const y = donde.y || 0; if (!$('#mcq').value) lista.scrollTop = y; if (!motor.tactil) $('#mcq').focus(); const a = $('#mfams [aria-selected=true]'); a && a.scrollIntoView({ block: 'nearest', inline: 'center' }); }
   const cerrar = () => { if (!box.hidden) { box.hidden = true; document.documentElement.classList.remove('invent'); detalle(null); } };
-  function ir(f, s = '') { donde = { f, s, y: 0 }; pone(CLAVE.cat, donde); $('#mcq').value = ''; pintar(); lista.scrollTop = 0; }
+  function ir(f, s = '') { donde = { f, s, y: 0 }; pone(CLAVE.cat, donde); $('#mcq').value = ''; pintar(); lista.scrollTop = 0; const a = $('#mfams [aria-selected=true]'); a && aLaVista(a); }
   // elegir algo del inventario (desde su tarjeta o desde un casillero de la barra)
   function elegir(o) { usar(o.key); cerrar(); $('#mcq').value = ''; if (o.her) { M.retomar(); M.CON.empezar(o.her[0], o.her[1]); return; } if (o.zona || o.ab) M.retomar(); if (o.zona) M.CON.empezar('recinto', 'zona'); else if (o.ab) M.CON.empezar('abertura', o.ab); else if (o.T && o.T.archivo) M.pideImagen(); else M.empezar({ t: o.t, ...o.o }); }
   $('#mcq').addEventListener('input', () => { pintar(); lista.scrollTop = 0; });
@@ -146,7 +148,7 @@ export function inventario(M) {
     const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), gr = x.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(12,18,28,.55)'); gr.addColorStop(0.55, 'rgba(12,18,28,.3)'); gr.addColorStop(1, 'rgba(12,18,28,0)'); x.fillStyle = gr; x.fillRect(0, 0, 128, 128);
     const so = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, toneMapped: false })); so.renderOrder = -1; e.add(so);
     return S = { e, so, cam: new THREE.PerspectiveCamera(24, W / H, 0.05, 4000), rt: new THREE.WebGLRenderTarget(W, H, { samples: 4 }) }; }
-  function fotoDe(g, o = {}) { const { e, so, cam, rt } = S || estudio(), frente = o === true; if (g.userData.aro) g.userData.aro.visible = false; g.traverse(k => { if (k.isLight) k.visible = false; }); /* una luminaria con su luz prendida obliga a recompilar todos los materiales */ e.add(g); const b = M.cajaDe(g, B); if (b.isEmpty()) { e.remove(g); return ''; }
+  function fotoDe(g, o = {}) { const { e, so, cam, rt } = S || estudio(), frente = o === true; if (g.userData.aro) g.userData.aro.visible = false; g.traverse(k => { if (k.isLight || k.userData.farol) k.visible = false; }); /* una luminaria con su luz prendida obliga a recompilar todos los materiales; su charco de luz en el piso la dejaba chiquita */ e.add(g); const b = M.cajaDe(g, B); if (b.isEmpty()) { e.remove(g); return ''; }
     const c = b.getCenter(new THREE.Vector3()), t = b.getSize(new THREE.Vector3()), chato = t.y < 0.06 * Math.max(t.x, t.z), D = t.length() * 3 + 0.2; if (o.key) MED.set(o.key, [t.x, t.z, t.y]);
     so.visible = !frente && !chato; so.position.set(c.x + t.y * 0.06, b.min.y + 0.002, c.z - t.y * 0.03); so.scale.set(t.x * 1.35 + t.y * 0.22, 1, t.z * 1.35 + t.y * 0.22);
     if (frente) cam.position.set(c.x, c.y, c.z + D); else if (o.tal) cam.position.set(c.x + D * 0.36, c.y + D * 0.2, c.z + D * 0.91); else cam.position.set(c.x + D * 0.5, c.y + D * (chato ? 0.62 : 0.4), c.z + D * 0.77); /* una abertura, más de frente */ cam.zoom = 1; cam.near = D / 40; cam.far = D * 4; cam.lookAt(c); cam.updateProjectionMatrix(); cam.updateMatrixWorld(true);
@@ -177,5 +179,5 @@ export function inventario(M) {
   const ANTES = new Map();   // mientras se saca la foto con el material nuevo, queda la anterior
   // la foto de algo del inventario por su clave ('ab:puerta'); si todavía no está, se saca y avisa
   function fotoClave(k, listo) { const u = MINI.get(k), o = u === undefined && de(k); if (o && !o.ic) { MINI.set(k, ''); requestAnimationFrame(() => { let x = ''; try { x = fotoPieza(o.mini || o, y => { pon(k, y); y && listo(); }); } catch (e) {} pon(k, x || ''); if (x) listo(); }); } return u || ''; }
-  return { bola, fotoClave, ofertas, elegir, abrir, cerrar, minis, iconoOf, familia, de, fotoDe, fotoMaterial, fotoAcabado, fotoDeTipo, ir, buscar: t => buscar(t, ofertas()) };
+  return { icFam: f => (FAMILIAS.find(q => q[0] === f) || [])[2] || 'maqueta', bola, fotoClave, ofertas, elegir, abrir, cerrar, minis, iconoOf, familia, de, fotoDe, fotoMaterial, fotoAcabado, fotoDeTipo, ir, buscar: t => buscar(t, ofertas()) };
 }

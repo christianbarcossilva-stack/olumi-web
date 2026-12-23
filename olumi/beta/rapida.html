@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="es">
+<head>
+<script>if(location.protocol==='http:'&&/(^|\.)unitytech\.uy$/.test(location.hostname))location.replace('https:'+location.href.slice(5))</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>/* navegadores de antes de 2023 (Windows 7 y 8): ver /viejos.js */(function(c,s){if(c&&c.supports&&c.supports('color','color-mix(in srgb,red,red)'))return;s=document.createElement('script');s.src='../../viejos.js?v=1';document.head.appendChild(s)})(window.CSS)</script>
+<meta name="theme-color" content="#1E1F23">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Olumi">
+<link rel="icon" type="image/png" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="estilo1-7779a023.css?v=1">
+<script src="../../idiomas.js?v=4" data-solo-menu></script>
+<script>/* === 1.52i · idiomas === */
+// 1.52i · Idiomas (Christian 16/11 23:10: «inglés, portugués, francés, alguno asiático y de la India»).
+// La app está escrita en español; esta capa traduce lo que se ve (textos, botones, avisos, títulos y textos de ayuda) con un
+// diccionario por idioma (i18n/<idioma>.json, se baja una sola vez y queda guardado). Los datos de cada empresa (clientes, notas, nombres)
+// no se tocan. Fechas y números salen en el formato del idioma elegido.
+// Idioma: el que se elija en Ajustes → Apariencia; si no, español (Christian 18/12: por defecto español, el idioma en el que se hizo, aunque el teléfono esté en otro).
+var OLUMI_IDIOMAS=[['es','Español'],['en','English'],['pt','Português'],['fr','Français'],['zh','中文'],['hi','हिन्दी']];
+(()=>{
+  const LOC={es:'es-UY',en:'en-US',pt:'pt-BR',fr:'fr-FR',zh:'zh-CN',hi:'hi-IN'};
+  const elegido=()=>{try{const v=localStorage.getItem('olumi.idioma');if(LOC[v])return v}catch(_){}return'es'};
+  let L=elegido(),DIC=null,PAT=null;window.olumiIdioma=()=>L;
+  document.documentElement.lang=L;
+  // fechas y números en el formato del idioma (la app los pide en es-UY); las horas, siempre en 24 h (regla del proyecto): sin pedirlo, es-UY da «9:34 p. m.» y el inglés «9:34 PM»
+  {const loc=LOC[L],fix=a=>L!=='es'&&(a==='es-UY'||a==='es'||a===undefined)?loc:a;
+    const d1=Date.prototype.toLocaleDateString,d2=Date.prototype.toLocaleString,d3=Date.prototype.toLocaleTimeString,n1=Number.prototype.toLocaleString;
+    const h23=b=>b&&b.hour12===true?b:{...b,hour12:undefined,hourCycle:'h23'};
+    Date.prototype.toLocaleDateString=function(a,b){return d1.call(this,fix(a),b)};Date.prototype.toLocaleString=function(a,b){return d2.call(this,fix(a),h23(b))};
+    Date.prototype.toLocaleTimeString=function(a,b){return d3.call(this,fix(a),h23(b))};Number.prototype.toLocaleString=function(a,b){return n1.call(this,fix(a),b)};
+    for(const k of ['NumberFormat','DateTimeFormat']){const O=Intl[k];const F=function(a,b){return new O(fix(a),k==='DateTimeFormat'?h23(b):b)};F.prototype=O.prototype;F.supportedLocalesOf=O.supportedLocalesOf.bind(O);Intl[k]=F}}
+  const norm=s=>s.replace(/\s+/g,' ').trim();
+  function traduce(s){if(!DIC)return null;const k=norm(s);if(!k||k.length>400)return null;let t=DIC[k];if(t!=null)return t;
+    // con números adentro: «6 abiertos» → «{n} abiertos»
+    if(/\d/.test(k)){const nums=[];const m=k.replace(/\d+(?:[.,]\d+)*/g,x=>{nums.push(x);return'{n}'});const t2=DIC[m];if(t2!=null){let i=0;return t2.replace(/\{n\}/g,()=>nums[i++]??'').replace(/\{([1-9])\}/g,(_,q)=>nums[q-1]??'')}}
+    // partes separadas por « · »
+    if(k.includes(' · ')){const ps=k.split(' · ');let alguna=false;const out=ps.map(p=>{const x=traduce(p);if(x!=null){alguna=true;return x}return p});if(alguna)return out.join(' · ')}
+    if(PAT)for(const [re,rep] of PAT){if(re.test(k))return k.replace(re,rep)}
+    return null}
+  const ATR=['placeholder','title','aria-label'];
+  const NO=new Set(['SCRIPT','STYLE','TEXTAREA','CODE','PRE']);
+  function nodo(n){
+    if(n.nodeType===3){const p=n.parentElement;if(!p||NO.has(p.tagName)||p.closest('[data-noi18n],[contenteditable="true"],.rte'))return;const v=n.nodeValue;if(!v||!/[A-Za-zÁÉÍÓÚáéíóúñÑ¿¡]/.test(v))return;
+      if(n.__i18n===v)return;const t=traduce(v);if(t!=null){const lead=v.match(/^\s*/)[0],tail=v.match(/\s*$/)[0];const nv=lead+t+tail;n.__i18n=nv;n.nodeValue=nv}return}
+    if(n.nodeType!==1||NO.has(n.tagName)||n.closest&&n.closest('[data-noi18n]'))return;
+    for(const a of ATR){const v=n.getAttribute&&n.getAttribute(a);if(v&&n['__i18n'+a]!==v){const t=traduce(v);if(t!=null){n['__i18n'+a]=t;n.setAttribute(a,t)}}}
+    if(n.tagName==='INPUT'&&(n.type==='button'||n.type==='submit')&&n.value){const t=traduce(n.value);if(t!=null)n.value=t}
+    const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT);let x;while((x=w.nextNode())){if(x.nodeType===3)nodo(x);else for(const a of ATR){const v=x.getAttribute(a);if(v&&x['__i18n'+a]!==v){const t=traduce(v);if(t!=null){x['__i18n'+a]=t;x.setAttribute(a,t)}}}}}
+  let cola=new Set(),prog=0;const pasar=()=>{prog=0;const l=[...cola];cola.clear();l.forEach(nodo)};
+  const obs=new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData'||m.type==='attributes')cola.add(m.target);else m.addedNodes.forEach(x=>cola.add(x))}pasar()});
+  async function cargar(){if(L==='es')return;let txt=null;const K='olumi.i18n.'+L;
+    try{const r=await fetch('i18n/'+L+'.json',{cache:'no-cache'});if(r.ok){txt=await r.text();try{localStorage.setItem(K,txt)}catch(_){}}}catch(_){}
+    if(!txt)try{txt=localStorage.getItem(K)}catch(_){}
+    if(!txt)return;try{const j=JSON.parse(txt);DIC=j.t||j;PAT=(j.p||[]).map(([a,b])=>[new RegExp(a),b])}catch(e){return}
+    nodo(document.body);obs.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:ATR})}   // también title/placeholder/aria-label que se cambian después (la ✕ de las fichas)
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',cargar);else cargar();
+  window.olumiCambiarIdioma=k=>{try{localStorage.setItem('olumi.idioma',k)}catch(_){}location.reload()};
+  // panel propio en Ajustes → Apariencia: título en el idioma actual y el menú común de idioma (/idiomas.js): el idioma actual y, al tocarlo, cada uno con su propio nombre
+  window.olumiIdiomaSel=()=>{const T={es:['Idioma','La app se muestra en este idioma en este dispositivo. Tus datos no se traducen.'],en:['Language','The app is shown in this language on this device. Your data is not translated.'],pt:['Idioma','O app aparece neste idioma neste aparelho. Seus dados não são traduzidos.'],fr:['Langue','L\'app s\'affiche dans cette langue sur cet appareil. Vos données ne sont pas traduites.'],zh:['语言','此设备上的应用将以该语言显示。你的数据不会被翻译。'],hi:['भाषा','इस डिवाइस पर ऐप इस भाषा में दिखता है। आपका डेटा अनुवादित नहीं होता।']}[L]||['Idioma',''];
+    return `<div class="panel ap idioma"><h3 data-noi18n>${T[0]}</h3>${window.idiomaMenu?idiomaMenu.html(L,OLUMI_IDIOMAS,T[0]):''}<p class="hint" style="margin:8px 0 0" data-noi18n>${T[1]}</p></div>`};
+  if(window.idiomaMenu)idiomaMenu.alElegir=window.olumiCambiarIdioma;
+})();
+/* === fin 1.52i === */</script>
+<script src="../../tema.js?v=2"></script>
+<script src="../../seguridad.js?v=1"></script> <script src="../../apps.js?v=1"></script>
+<script src="config.js"></script>
+<script src="vendor/supabase.js"></script>
+<script>/* 1.53a */(function(){var W='https://unitytech.uy/olumi/app/',f='';
+  var c=window.OLUMI_CONFIG||{};if(!c.supabaseUrl||!c.supabaseAnonKey||/TU-PROYECTO/.test(c.supabaseUrl)){window.OLUMI_CONFIG=Object.assign({},c,{supabaseUrl:'https://unitytech.uy/base',supabaseAnonKey:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzk2Nzc2MjcxLCJleHAiOjE5NTQ0NTYyNzF9.shmLgOUfQQS9r0OF-nzg0xttDxnprtPQ5gl8u3bu1sU'});f+='config '}
+  if(!window.supabase){f+='libreria ';if(location.host!=='unitytech.uy')document.write('<script src="'+W+'vendor/supabase.js"><\/script>')}
+  window.__olumiFalta=f;})();/* fin 1.53a */</script>
+<title>Olumi</title>
+<link rel="stylesheet" href="estilo2-92a86758.css?v=1">
+
+<script>/*d2*//* diseño elegido (1 clásico, 2 vidrio, 3 estudio) y apariencia de este dispositivo: se aplica antes de dibujar para que no parpadee */
+(function(){try{var L=localStorage,R=document.documentElement,q=null;   // 1.52c: un solo diseño, el de la identidad Olumi
+  L.removeItem('olumi.diseno');L.removeItem('olumi.paleta');R.classList.add('d2');if(L.getItem('olumi.d2rail')==='1')R.classList.add('d2rail');R.setAttribute('data-paleta','olumi');
+  var CLARO=/^#(ffc93c|64d2ff|30d158|ff9f0a|ffd60a)$/i;
+  window.__olumiAp=function(img){var a=L.getItem('olumi.acento')||'',f=L.getItem('olumi.fondo')||'auto',s=L.getItem('olumi.solido')==='1',st=document.getElementById('apst');
+    if(!st){st=document.createElement('style');st.id='apst';document.head.appendChild(st)}
+    var css='';if(a)css+=':root[data-acento][data-mode]{--accent:'+a+';--accent-fg:'+(CLARO.test(a)?'#1d1d1f':'#ffffff')+';--accent-soft:color-mix(in srgb,'+a+' 16%,transparent);--ring:color-mix(in srgb,'+a+' 45%,transparent)}';
+    if(a)R.setAttribute('data-acento','');else R.removeAttribute('data-acento');
+    var dd='2',fe=f==='auto'?(dd==='2'?(R.hasAttribute('data-paleta')?'paleta':'maqueta'):'liso'):f,u='';
+    if(fe==='foto')u=L.getItem('olumi.fondo.foto')||'';else if((fe==='logo'||fe==='empresa')&&img)u=img[fe]||'';
+    if((fe==='foto'||fe==='logo'||fe==='empresa')&&!u)fe=dd==='2'?(R.hasAttribute('data-paleta')?'paleta':'maqueta'):'liso';
+    if(u)css+=':root{--d-img:url("'+u+'")}';
+    R.setAttribute('data-fondo',fe);if(f!=='auto')R.setAttribute('data-fondo-yo','');else R.removeAttribute('data-fondo-yo');
+    if(s)R.setAttribute('data-solido','');else R.removeAttribute('data-solido');st.textContent=css};
+  window.__olumiAp(null)}catch(e){}})();/*/d2*/</script><link rel="stylesheet" href="estilo3-9d5d13ec.css?v=1">
+</head>
+<body>
+
+<div id="auth" hidden><div class="authbox"><div class="brandrow"><svg viewBox="0 0 120 120" width="60" height="60" aria-hidden="true"><rect width="120" height="120" rx="28" fill="#1E1F23"/><circle cx="56" cy="64" r="30" stroke="#FFC93C" stroke-width="15" fill="none"/><circle cx="92" cy="28" r="10.5" fill="#FF7A1A"/></svg><div><b>olumi</b><span class="muted">by Unity Tech</span></div></div><div id="authBody"></div><p class="hint" style="margin-top:18px;text-align:center"><a href="https://unitytech.uy/olumi/privacidad.html" target="_blank" rel="noopener">Política de privacidad</a> · <a href="https://unitytech.uy/olumi/terminos.html" target="_blank" rel="noopener">Términos</a></p></div></div>
+<div class="app">
+  <nav class="nav" aria-label="Secciones">
+    <div class="brand">
+      <img id="brandLogo" class="blogo" alt="" hidden><svg id="brandMark" width="30" height="30" viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="28" fill="#1E1F23"/><circle cx="56" cy="64" r="30" stroke="#FFC93C" stroke-width="15" fill="none"/><circle cx="92" cy="28" r="10.5" fill="#FF7A1A"/></svg>
+      <div><strong id="coName">Mi empresa</strong><span class="muted" id="coSub">con Olumi</span></div>
+    </div>
+    <button data-view="oficina" ><svg viewBox="0 0 24 24"><path d="M3 21h18M4 21V9l8-5 8 5v12"/><path d="M9 21v-5h6v5M8 12h2M14 12h2"/></svg>Oficina</button>
+    <button data-view="campo"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg>Mi día</button>
+    <span class="navsec dsk">Operación</span>
+    <button data-view="hoy" class="dsk" id="navHoy"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="9" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="5" rx="1.6"/><rect x="13.5" y="11.5" width="7" height="9" rx="1.6"/><rect x="3.5" y="15.5" width="7" height="5" rx="1.6"/></svg>Panel</button>
+    <button data-view="vivo" class="dsk"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/><path d="M12 2a10 10 0 0 1 10 10M12 6a6 6 0 0 1 6 6M4 20l5-5M2 12a10 10 0 0 0 10 10"/></svg>En vivo</button>
+    <button data-view="bandeja" class="dsk"><svg viewBox="0 0 24 24"><path d="M3 13l2.5-8h13L21 13v6H3z"/><path d="M3 13h5l1.5 3h5L16 13h5"/></svg>Bandeja<span class="pill" id="navEnt" hidden></span></button>
+    <button data-view="tickets"><svg viewBox="0 0 24 24"><path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/><path d="M10 7v10" stroke-dasharray="2 2"/></svg>Tickets<span class="pill" id="navTk" hidden></span></button>
+    <button data-view="calendario" class="dsk"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h3v3H8z"/></svg>Calendario</button>
+    <button data-view="proyectos" class="dsk"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6M9 11h1M14 11h1"/></svg>Proyectos</button>
+    <button data-view="planos" class="dsk"><svg viewBox="0 0 24 24"><path d="M3.5 5.5 9 3.5l6 2 5.5-2v15L15 20.5l-6-2-5.5 2z"/><path d="M9 3.5v15M15 5.5v15"/></svg>Planos</button>
+    <button data-view="tecnicos" class="dsk"><svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 11.5l1.6 1.6 3.4-3.4"/></svg>Técnicos</button>
+    <button data-view="observ" class="dsk"><svg viewBox="0 0 24 24"><path d="M12 3.5 21 19.5H3z"/><path d="M12 10v4.5M12 17v.5"/></svg>Observaciones<span class="pill" id="navObs" hidden></span></button>
+    <span class="navsec dsk">Comercial</span>
+    <button data-view="pipeline"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg>CRM</button>
+    <button data-view="clientes" class="dsk"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Clientes</button>
+    <button data-view="calif" class="dsk"><svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>Calificaciones</button>
+    <button data-view="presupuestos" class="dsk"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg>Presupuestos</button>
+    <button data-view="agenda" class="dsk"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>Seguimientos<span class="pill" id="navOver" hidden></span></button>
+    <button data-view="trabajos" class="dsk"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7"/><circle cx="17.5" cy="16.5" r="3"/><path d="M20 19l2 2"/></svg>Historial</button>
+    <span class="navsec dsk">Administración</span>
+    <button data-view="facturacion" class="dsk"><svg viewBox="0 0 24 24"><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Facturación<span class="pill" id="navFa" hidden></span></button>
+    <button data-view="gastos" class="dsk"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><circle cx="12" cy="12.5" r="3"/><path d="M8 6l1.5-2.5h5L16 6"/></svg>Gastos<span class="pill" id="navGa" hidden></span></button>
+    <button data-view="personal" class="dsk"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M7.5 18c.8-2.4 2.4-3.5 4.5-3.5s3.7 1.1 4.5 3.5"/></svg>Personal</button>
+    <button data-view="reportes" class="dsk"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>Reportes</button>
+    <button data-view="inventario" class="dsk"><svg viewBox="0 0 24 24"><path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>Inventario</button>
+    <button data-view="agentes" class="dsk"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8z"/><path d="M18.5 14.5l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8z"/></svg>Carolina y Gabriela<span class="pill" id="navAg" hidden></span></button>
+    <span class="navsec dsk">Empresa</span>
+    <button data-view="mas" class="dsk"><svg viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>Catálogo</button>
+    <button data-view="ajustes" class="dsk"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Ajustes</button>
+    <button data-view="plan" class="dsk"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg>Plan</button>
+    <button data-view="admin" class="dsk" id="navAdmin" hidden><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/></svg>Panel Unity Tech</button>
+    <div class="themebox dsk" id="themeSide"></div>
+    <button data-view="menu" class="mob"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>Más<span class="pill" id="navMas" hidden></span></button>
+  </nav>
+  <div class="shell">
+    <header class="top">
+      <div class="mbrand"><img id="mLogo" class="blogo" alt="" hidden><svg id="mMark" width="28" height="28" viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="28" fill="#1E1F23"/><circle cx="56" cy="64" r="30" stroke="#FFC93C" stroke-width="15" fill="none"/><circle cx="92" cy="28" r="10.5" fill="#FF7A1A"/></svg></div>
+      <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Buscar cliente, obra o presupuesto" aria-label="Buscar"></label>
+      <button class="bell" id="topBell" data-act="avisos" aria-label="Avisos" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="pill" id="bellN" hidden></span></button>
+      <button class="btn pri" id="topNew" data-new="op">+ <span class="lbl-long">Oportunidad</span></button>
+    </header>
+    <div id="banner"></div>
+    <main id="main"></main><div id="pie"></div>
+  </div>
+</div>
+<div id="sheetWrap" hidden><div class="backdrop" data-act="close"></div><div id="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle"></div></div>
+<datalist id="prodlist"></datalist>
+<div id="toast" role="status" hidden></div>
+<div id="lightbox" hidden data-act="lbclose"><img alt="Foto ampliada"><button data-act="lbclose">Cerrar</button></div>
+
+<script src="app-9649d83f.js?v=1"></script>
+
+
+<script id="d2js">/* ---------- 2.0 · diseño de vidrio: menú flotante, pastilla que sigue, ⌘K, tu tarjeta ---------- */
+(()=>{const R=document.documentElement;if(!R.classList.contains('d2'))return;
+const nav=document.querySelector('.nav');if(!nav)return;
+const $$=s=>[...nav.querySelectorAll(s)],ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}};
+const SV=(p,extra='')=>`<svg viewBox="0 0 24 24" aria-hidden="true"${extra}>${p}</svg>`;
+// el texto de cada botón va en un span (así se esconde en la columna de íconos)
+$$('button').forEach(b=>[...b.childNodes].forEach(n=>{if(n.nodeType===3&&n.textContent.trim()){const s=document.createElement('span');s.className='lbl';s.textContent=n.textContent.trim();b.replaceChild(s,n)}}));
+const lbl=b=>{const s=b.querySelector('.lbl');return s?s.textContent:''};
+// pastillas
+const sel=document.createElement('i'),hov=document.createElement('i');sel.className='d2sel';hov.className='d2hov';nav.prepend(hov);nav.prepend(sel);
+// buscar
+const brand=nav.querySelector('.brand');
+const k=document.createElement('button');k.type='button';k.className='d2k';k.innerHTML=SV('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>')+`<span class="lbl">Buscar</span><kbd>${/Mac|iP/.test(navigator.platform)?'⌘':'Ctrl '}K</kbd>`;
+brand.after(k);
+// pie: modo noche + tu tarjeta
+const foot=document.createElement('div');foot.className='d2foot';
+foot.innerHTML=`<button type="button" class="d2night" role="switch">${SV('<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>')}<span class="lbl">Modo noche</span>${window.utTema?utTema.riel({chico:true}):'<span class="sw"></span>'}</button>
+<button type="button" class="d2me" aria-haspopup="menu"><span class="d2av"></span><span class="who"><b></b><small></small></span>${SV('<path d="M8 9l4-4 4 4M8 15l4 4 4-4"/>')}</button>`;
+const mas=nav.querySelector('[data-view="menu"]');nav.insertBefore(foot,mas||null);
+const night=foot.querySelector('.d2night'),me=foot.querySelector('.d2me');
+// achicar
+const x=document.createElement('button');x.type='button';x.className='d2x';x.innerHTML=SV('<path d="M15 6l-6 6 6 6"/>');document.body.append(x);
+const tip=document.createElement('div');tip.className='d2tip';document.body.append(tip);
+const desk=()=>matchMedia('(min-width: 900px)').matches;
+function rail(on){R.classList.toggle('d2rail',on);ls('olumi.d2rail',on?'1':null);x.setAttribute('aria-label',on?'Agrandar el menú':'Achicar el menú');x.title=on?'Agrandar':'Achicar';setTimeout(place,20);setTimeout(place,560)}
+rail(ls('olumi.d2rail')==='1');x.addEventListener('click',()=>rail(!R.classList.contains('d2rail')));
+// pastilla elegida: se va hasta la opción de la pantalla actual
+let raf=0;const pos=(el,b)=>{if(el===sel&&window.__moPill)return window.__moPill(el,{l:b.offsetLeft,t:b.offsetTop,r:b.offsetLeft+b.offsetWidth,b:b.offsetTop+b.offsetHeight});el.style.width=b.offsetWidth+'px';el.style.height=b.offsetHeight+'px';el.style.transform=`translate(${b.offsetLeft}px,${b.offsetTop}px)`};
+function place(){cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{const b=$$('button[aria-current="page"]').find(b=>b.offsetParent);
+  if(b){if(!sel.style.width){sel.style.transition='none';pos(sel,b);sel.offsetWidth;sel.style.transition=''}else pos(sel,b);sel.style.opacity=1}else sel.style.opacity=0;
+  night.setAttribute('aria-checked',R.dataset.mode==='dark');night.dataset.act='theme:'+(R.dataset.mode==='dark'?'light':'dark');who()})}
+new MutationObserver(place).observe(nav,{subtree:true,attributes:true,attributeFilter:['aria-current','hidden','class']});
+new MutationObserver(place).observe(R,{attributes:true,attributeFilter:['data-mode']});
+addEventListener('resize',place);place();setTimeout(place,600);
+// pastilla que sigue al mouse
+nav.addEventListener('pointerover',e=>{if(!desk()||e.pointerType==='touch')return;const b=e.target.closest('button');if(!b||b.classList.contains('d2me')||b.classList.contains('nv-x'))return hov.classList.remove('on');
+  if(!hov.classList.contains('on')){hov.style.transition='none';pos(hov,b);hov.offsetWidth;hov.style.transition=''}else pos(hov,b);hov.classList.toggle('on',b.getAttribute('aria-current')!=='page')});
+nav.addEventListener('pointerleave',()=>{hov.classList.remove('on');tip.classList.remove('on')});
+// globito con el nombre, en la columna de íconos
+nav.addEventListener('pointerover',e=>{if(!R.classList.contains('d2rail')||!desk())return;const b=e.target.closest('button');if(!b)return tip.classList.remove('on');
+  const t=b===me?(who.n||'Tu cuenta'):b===night?(R.dataset.mode==='dark'?'Modo noche: prendido':'Modo noche'):lbl(b);if(!t)return tip.classList.remove('on');
+  const p=b.querySelector('.pill:not([hidden])'),r=b.getBoundingClientRect(),n=nav.getBoundingClientRect();
+  tip.innerHTML='';tip.append(t);if(p&&p.textContent){const em=document.createElement('em');em.textContent=p.textContent;tip.append(em)}
+  if(b===k){const kb=document.createElement('em');kb.style.background='rgb(127 127 127 / .2)';kb.style.color='inherit';kb.textContent=k.querySelector('kbd').textContent;tip.append(kb)}
+  tip.style.left=(n.right+12)+'px';tip.style.top=(r.top+r.height/2)+'px';tip.classList.add('on')});
+// tu tarjeta
+function who(){const f=window.__olumiMe;const d=f?f():null;if(!d||!d.name)return;if(who.n===d.name&&who.e===d.email)return;who.n=d.name;who.e=d.email;
+  const ini=d.name.split(/\s+/).map(w=>w[0]||'').slice(0,2).join('').toUpperCase(),C=['#FF9F0A','#FFD60A','#64D2FF','#30D158','#BF5AF2','#FF6482'];
+  const av=me.querySelector('.d2av');av.textContent=ini;av.style.background=C[[...d.name].reduce((a,c)=>a+c.charCodeAt(0),0)%C.length];
+  me.querySelector('b').textContent=d.name;me.querySelector('small').textContent=d.email||d.rol||'';me.setAttribute('aria-label','Tu cuenta: '+d.name)}
+setInterval(who,1500);
+let menu=null;const closeMenu=()=>{if(menu){menu.remove();menu=null}};
+me.addEventListener('click',e=>{e.stopPropagation();if(menu)return closeMenu();const d=(window.__olumiMe&&window.__olumiMe())||{};const t=ls('crm.theme')||'auto';
+  menu=document.createElement('div');menu.className='d2menu';menu.setAttribute('role','menu');
+  menu.innerHTML=`<div class="who"><b></b><span></span></div><hr>
+  <div class="seg" role="group" aria-label="Apariencia">${[['light','Claro'],['dark','Oscuro'],['auto','Auto']].map(([v,n])=>`<button type="button" class="${t===v?'on':''}" data-act="theme:${v}">${n}</button>`).join('')}</div>
+  <button type="button" data-view="ajustes" role="menuitem">${SV('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',' width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"')}Ajustes</button>
+  <button type="button" data-d2="apariencia" role="menuitem">${SV('<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18c1.5 0 2-1 2-2s-1-1.5-1-2.5 1-1.5 2-1.5h2a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>',' width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"')}Apariencia y diseño</button><hr>
+  <button type="button" class="rojo" data-act="logout" role="menuitem">${SV('<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>',' width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"')}Cerrar sesión</button>`;
+  menu.querySelector('.who b').textContent=d.name||'Tu cuenta';menu.querySelector('.who span').textContent=[d.email,d.rol].filter(Boolean).join(' · ');
+  document.body.append(menu);const r=me.getBoundingClientRect();menu.style.left=(R.classList.contains('d2rail')?r.right+10:r.left)+'px';menu.style.bottom=(innerHeight-r.top+8)+'px';
+  menu.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;if(b.dataset.d2==='apariencia'){closeMenu();const v=nav.querySelector('[data-view="ajustes"]');if(v)v.click();setTimeout(()=>{const a=document.getElementById('ap');if(a)a.scrollIntoView({behavior:'smooth',block:'start'})},250);return}
+    if(b.closest('.seg'))setTimeout(()=>{menu&&menu.querySelectorAll('.seg button').forEach(z=>z.classList.toggle('on',z===b))},0);else setTimeout(closeMenu,0)})});
+document.addEventListener('click',e=>{if(menu&&!menu.contains(e.target)&&!me.contains(e.target))closeMenu()});
+// ---------- ⌘K: ir a cualquier pantalla o buscar ----------
+const qn=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+let pal=null,items=[],cur=0;
+function views(){let sec='';const out=[];[...nav.children].forEach(n=>{if(n.classList.contains('navsec'))sec=(n.dataset.sec||n.textContent).trim();
+  else if(n.matches('button[data-view]')&&!n.hidden&&!n.classList.contains('mob'))out.push({b:n,t:lbl(n),sec,ic:(n.querySelector('svg')||{}).outerHTML||''})});return out}
+function palDraw(){if(!pal)return;const q=pal.querySelector('input').value.trim(),Q=qn(q),ul=pal.querySelector('ul');
+  items=(window.__spotBuscar?window.__spotBuscar(q):[]);const vs=views().filter(v=>!Q||qn(v.t+' '+v.sec).includes(Q));if(vs.length&&items.length)items.push({sep:'Pantallas'});items.push(...vs);
+  if(q)items.push({t:`Buscar “${q}” en ${lbl(nav.querySelector('[aria-current="page"]'))||'esta pantalla'}`,ic:SV('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>'),q});
+  cur=Math.min(cur,items.length-1);if(cur<0)cur=0;while(items[cur]&&items[cur].sep&&cur<items.length-1)cur++;
+  ul.innerHTML=items.map((v,i)=>v.sep?`<li class="sep" role="presentation"></li>`:`<li role="option" data-i="${i}" aria-selected="${i===cur}">${v.open?(v.k?'<b class="k"></b>':''):v.ic}<span></span><small></small></li>`).join('');
+  [...ul.children].forEach((li,i)=>{const v=items[i];if(v.sep){li.textContent=v.sep;return}const k=li.querySelector('.k');if(k)k.textContent=v.k;li.querySelector('span').textContent=v.t;li.querySelector('small').textContent=v.sec||(v.q?'Enter':'')});
+  const a=ul.children[cur];if(a)a.scrollIntoView({block:'nearest'})}
+function palGo(i){const v=items[i];if(!v||v.sep)return;palClose();if(v.open){const[ty,id]=v.open.split(':');if(window.__abrirFicha)window.__abrirFicha(ty,id);return}if(v.q!=null){const s=document.getElementById('q');if(s){s.value=v.q;s.dispatchEvent(new Event('input',{bubbles:true}));s.focus()}}else v.b.click()}
+function palOpen(){if(pal)return;pal=document.createElement('div');pal.className='d2pal';pal.setAttribute('role','dialog');pal.setAttribute('aria-label','Buscar');
+  pal.innerHTML=`<div class="box"><label>${SV('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>')}<input type="text" placeholder="Buscar número, oportunidad, cliente… o ir a una pantalla" autocomplete="off" spellcheck="false" aria-label="Buscar"></label><ul role="listbox"></ul></div>`;
+  document.body.append(pal);cur=0;palDraw();requestAnimationFrame(()=>pal.classList.add('on'));const inp=pal.querySelector('input');inp.focus();
+  inp.addEventListener('input',()=>{if(!pal)return;cur=0;palDraw()});
+  inp.addEventListener('keydown',e=>{if(!pal)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const d=e.key==='ArrowDown'?1:-1;let n=items.length;do{cur=(cur+d+items.length)%Math.max(1,items.length)}while(items[cur]&&items[cur].sep&&--n>0);palDraw()}else if(e.key==='Enter'){e.preventDefault();palGo(cur)}else if(e.key==='Escape'){e.preventDefault();palClose()}});
+  pal.addEventListener('click',e=>{if(!pal)return;const li=e.target.closest('li');if(li)return palGo(+li.dataset.i);if(e.target===pal)palClose()});
+  pal.addEventListener('pointermove',e=>{if(!pal)return;const li=e.target.closest('li');if(li&&+li.dataset.i!==cur){cur=+li.dataset.i;pal.querySelectorAll('li').forEach((l,i)=>l.setAttribute('aria-selected',i===cur))}})}
+function palClose(){if(!pal)return;const p=pal;pal=null;p.classList.remove('on');setTimeout(()=>p.remove(),200)}
+k.addEventListener('click',palOpen);window.__palAbrir=palOpen;
+addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&!e.altKey&&e.key.toLowerCase()==='k'){e.preventDefault();pal?palClose():palOpen()}else if(e.key==='Escape'&&menu)closeMenu()});
+})();
+
+/* ---------- 1.61 · íconos y menú a elección (Christian 17/12 07:08: «mejorar los íconos, mejorar el menú principal») ----------
+   Ajustes › Apariencia › Íconos: Hoy (de fábrica) · Señal · Relieve · Lleno al elegir, el juego propio de la lámina del 12/12 (trazo 1,8, grilla 24).
+   Ajustes › Apariencia › Menú: Como hoy (de fábrica) · Nuevo: lo de tu rol arriba, Fijados y el resto en grupos que se abren;
+   en el celular, la barra de abajo según el rol y «Más» con buscador. Se guarda por persona en este dispositivo.
+   «Hoy» y «Como hoy» no tocan nada: la app queda exactamente como estaba. */
+(()=>{const R=document.documentElement,nav=document.querySelector('.nav');if(!nav)return;
+const O=()=>window.__olumiMenu||{},me=()=>(O().me&&O().me())||'',rol=()=>(O().rol&&O().rol())||'';
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v==null||v==='')localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}};
+const pref=k=>me()?ls('olumi.'+k+'.'+me())||'':'',prefSet=(k,v)=>me()&&ls('olumi.'+k+'.'+me(),v);
+const lsJ=k=>{try{return JSON.parse(pref(k)||'null')}catch(e){return null}};
+const VAR=()=>({senal:1,relieve:1,lleno:1})[pref('iconos')]?pref('iconos'):'',NUEVO=()=>pref('menu')==='nuevo';
+/* --- el juego de íconos: s trazo, f silueta, a detalles de adentro, o de afuera, l dónde va la luz --- */
+const C=(x,y,r)=>`M${x-r} ${y}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0Z`;
+const Q=(x,y,w,h,r)=>`M${x+r} ${y}h${w-2*r}a${r} ${r} 0 0 1 ${r} ${r}v${h-2*r}a${r} ${r} 0 0 1 ${-r} ${r}h${-(w-2*r)}a${r} ${r} 0 0 1 ${-r} ${-r}v${-(h-2*r)}a${r} ${r} 0 0 1 ${r} ${-r}Z`;
+const TK='M3.5 7.5A1.5 1.5 0 0 1 5 6h14a1.5 1.5 0 0 1 1.5 1.5v2.2a2.3 2.3 0 0 0 0 4.6v2.2A1.5 1.5 0 0 1 19 18H5a1.5 1.5 0 0 1-1.5-1.5v-2.2a2.3 2.3 0 0 0 0-4.6Z',
+  BJ='M3.5 13.5l2.6-7.2A1.5 1.5 0 0 1 7.5 5.3h9a1.5 1.5 0 0 1 1.4 1l2.6 7.2V18a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18Z',
+  ST='M12 3.8l2.5 5.1 5.6.8-4 3.9 1 5.6-5.1-2.6-5 2.6.9-5.6-4-3.9 5.6-.8Z',OBS='M10.3 4.4 2.9 17.5a2 2 0 0 0 1.7 3h14.8a2 2 0 0 0 1.7-3L13.7 4.4a2 2 0 0 0-3.4 0Z',
+  DOC='M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8Z',REC='M6 3.5h12v17l-2.2-1.5-1.9 1.5-1.9-1.5-1.9 1.5-1.9-1.5L6 20.5Z',
+  BOX='M3.5 7.5 12 3.5l8.5 4v9L12 20.5l-8.5-4Z',TAG='M3.5 12.2V5A1.5 1.5 0 0 1 5 3.5h7.2l8.3 8.3a1.5 1.5 0 0 1 0 2.1l-6.6 6.6a1.5 1.5 0 0 1-2.1 0Z',
+  SH='M12 3.5l7.5 2.8v5.8c0 4.2-3.2 7.6-7.5 8.4-4.3-.8-7.5-4.2-7.5-8.4V6.3Z',FU='M4 5h16l-6 7.6v5.7l-4 2.2v-7.9Z',MAP='M3.5 6 9 4l6 2 5.5-2v14l-5.5 2-6-2-5.5 2Z',
+  SOL='M6.5 18.5a5.5 5.5 0 0 1 11 0Z',CH='M5 20.5V9.6L12 5l7 4.6v10.9Z',CHI='M10.5 3.5l1.9 4.6 4.6 1.9-4.6 1.9-1.9 4.6-1.9-4.6L4 10l4.6-1.9ZM18 14l.9 1.9 1.9.9-1.9.9-.9 1.9-.9-1.9-1.9-.9 1.9-.9Z',
+  PER=(x,y,r,b)=>C(x,y,r)+b,TAB=Q(3.5,3.5,7,9,2)+Q(13.5,3.5,7,5,2)+Q(13.5,11.5,7,9,2)+Q(3.5,15.5,7,5,2),BAR=Q(5,11,3,9.5,1)+Q(10.5,4.5,3,16,1)+Q(16,13.5,3,7,1);
+const I={
+oficina:{s:'M3.5 20.5h17M5 20.5V9.6L12 5l7 4.6v10.9',f:CH,a:'M10 20.5v-4.2h4v4.2M8.5 12.5H10M14 12.5h1.5',l:[15.5,7.3]},
+midia:{s:'M3.5 18.5h17M6.5 18.5a5.5 5.5 0 0 1 11 0',f:SOL,o:'M12 6v2.2M5.3 9.3l1.6 1.6M18.7 9.3l-1.6 1.6M3.5 14.5h1.8M18.7 14.5h1.8',l:[12,13]},
+asistentes:{s:CHI,f:CHI,l:[18,16.8]},
+tablero:{s:TAB,f:TAB,l:[17,6]},
+vivo:{s:'M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M4.9 4.9a10 10 0 0 0 0 14.2M19.1 4.9a10 10 0 0 1 0 14.2'+C(12,12,2.2),f:C(12,12,2.2),l:[12,12]},
+bandeja:{s:BJ,f:BJ,a:'M3.5 13.5H8l1.5 2.5h5l1.5-2.5h4.5',l:[12,5.3]},
+tickets:{s:TK,f:TK,a:'M14.5 7.2v1.3M14.5 11.3v1.4M14.5 15.5v1.3',l:[14.5,6]},
+calendario:{s:Q(4,5.5,16,14.5,2.5)+'M8.5 3.5v4M15.5 3.5v4',f:Q(4,5.5,16,14.5,2.5),a:'M4 10h16M8 13.5h2.5V16H8Z',l:[15.5,5.5]},
+proyectos:{s:'M7.5 20.5V5M4 5h16M7.5 8.6 11 5M4.5 20.5h6M16.5 5v5.5M13.5 10.5h6v6h-6Z',f:'M13.5 10.5h6v6h-6Z',l:[20,5]},
+planos:{s:MAP,f:MAP,a:'M9 4v14M15 6v14',l:[20.5,4]},
+tecnicos:{s:PER(9.5,8,3.5,'M3 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5'),f:PER(9.5,8,3.5,'M3 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5Z'),o:'M15.8 10.6l1.7 1.7 3.5-3.6',l:[21,8.7]},
+observ:{s:OBS,f:OBS,a:'M12 9.5v4.3M12 17.1v.1',l:[12,17.2]},
+crm:{s:FU,f:FU,a:'M7.3 9h9.4',l:[14,12.6]},
+clientes:{s:PER(9,8.5,3.3,'M3 19.5c.7-3.2 3-5 6-5s5.3 1.8 6 5'),f:PER(9,8.5,3.3,'M3 19.5c.7-3.2 3-5 6-5s5.3 1.8 6 5Z'),o:'M15.6 5.5a3.2 3.2 0 0 1 0 6.1M17.6 14.8c1.8.6 3 2.2 3.4 4.7',l:[18.6,8.55]},
+presupuestos:{s:DOC,f:DOC,a:'M14 3.5V8h4.5M12 10.5v6.5M14 12c0-.8-.9-1.4-2-1.4s-2 .6-2 1.4c0 1.8 4 1 4 2.8 0 .8-.9 1.4-2 1.4s-2-.6-2-1.4',l:[14,3.5]},
+seguimientos:{s:Q(4,4,16,16,3.5),f:Q(4,4,16,16,3.5),a:'M8.2 12.3l2.6 2.6 5-5.4',l:[15.8,9.5]},
+historial:{s:'M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4.5v3.8h3.8',f:C(12,12,7.5),a:'M12 8.3v3.9l2.6 1.6',l:[4.5,4.5]},
+calif:{s:ST,f:ST,l:[12,3.8]},
+facturacion:{s:REC,f:REC,a:'M9 8h6M9 11.5h6M9 15h3.5',l:[18,3.5]},
+gastos:{s:Q(3.5,6.5,17,13,2.5)+'M6.5 6.5l8.6-2.8a1 1 0 0 1 1.3.6l.7 2.2',f:Q(3.5,6.5,17,13,2.5),a:'M16.2 11.3h4.3v4.4h-4.3a2.2 2.2 0 0 1 0-4.4Z',l:[16.6,13.5]},
+personal:{s:Q(5,3.5,14,17,2.5),f:Q(5,3.5,14,17,2.5),a:C(12,10.2,2.6)+'M8.6 17c.6-1.9 1.9-2.9 3.4-2.9s2.8 1 3.4 2.9',l:[12,10.2]},
+reportes:{s:'M3.5 20.5h17'+BAR,f:BAR,l:[12,4.5]},
+inventario:{s:BOX,f:BOX,a:'M3.5 7.5l8.5 4 8.5-4M12 11.5v9',l:[20.5,7.5]},
+catalogo:{s:TAG,f:TAG,a:C(8,8,1.4),l:[8,8]},
+ajustes:{s:'M4 7h9M17 7h3M4 17h3M11 17h9'+C(15,7,2)+C(9,17,2),f:C(15,7,2)+C(9,17,2),l:[15,7]},
+plan:{s:Q(3,6,18,13,2.5),f:Q(3,6,18,13,2.5),a:'M3 10.5h18M7 15h4',l:[17.5,15]},
+admin:{s:SH,f:SH,a:'M9 12l2.2 2.2 4.3-4.4',l:[12,3.5]},
+mas:{d:1,l:[12,12]}};
+// qué ícono lleva cada pantalla del menú (las que sumen otros equipos sin ícono acá conservan el suyo)
+const VK={oficina:'oficina',campo:'midia',agentes:'asistentes',hoy:'tablero',vivo:'vivo',bandeja:'bandeja',tickets:'tickets',calendario:'calendario',proyectos:'proyectos',planos:'planos',
+  tecnicos:'tecnicos',observ:'observ',pipeline:'crm',clientes:'clientes',presupuestos:'presupuestos',agenda:'seguimientos',trabajos:'historial',calif:'calif',facturacion:'facturacion',
+  gastos:'gastos',personal:'personal',reportes:'reportes',inventario:'inventario',mas:'catalogo',ajustes:'ajustes',plan:'plan',admin:'admin',menu:'mas',inicio:'seguimientos'};
+const P=(c,d)=>d?`<path class="${c}" d="${d}"/>`:'';
+// u: id del recorte de la luz (solo el ícono del menú lo usa); sin u, el ícono va sin recorte
+function dib(k,u,m){const d=I[k];if(!d)return'';const[x,y]=d.l;
+  if(d.d)return P('oi-d',C(5.5,12,1.6)+C(18.5,12,1.6))+P('oi-dc',C(12,12,1.6))+P('oi-l',C(x,y,2.3));
+  return(u?`<mask id="oim-${u}" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><path d="${C(x,y,3.6)}" fill="#000"/></mask>`:'')
+    +P('oi-f',d.f)+`<g class="oi-g"${m?` mask="url(#oim-${u})"`:''}>${P('oi-s',d.s)}${P('oi-a',d.a)}${P('oi-o',d.o)}</g>`+P('oi-l',C(x,y,2.3))}
+const svgDe=(k,v,on)=>{const m=on&&v==='senal';return`<svg class="oi${v?' oi-'+v:''}${on?' oi-on':''}" viewBox="0 0 24 24" aria-hidden="true">${dib(k,m?'mu-'+k:'',m)}</svg>`};
+/* --- aplicar la variante de íconos al menú (y a la barra del celular, que son los mismos botones) --- */
+const ORIG=new Map();
+function iconos(){const v=VAR();if(v)R.dataset.iconos=v;else delete R.dataset.iconos;
+  nav.querySelectorAll('button[data-view]').forEach(b=>{const s=b.querySelector('svg'),k=VK[b.dataset.view];if(!s||!k||!I[k])return;
+    if(!ORIG.has(b))ORIG.set(b,s.innerHTML);
+    if(v){if(!s.classList.contains('oi')){s.innerHTML=dib(k,b.dataset.view);s.classList.add('oi')}['senal','relieve','lleno'].forEach(x=>s.classList.toggle('oi-'+x,x===v))}
+    else if(s.classList.contains('oi')){s.innerHTML=ORIG.get(b);s.removeAttribute('class')}});
+  luz()}
+// la pantalla en la que estás: se prende (Señal recorta el trazo donde va la luz)
+function luz(){nav.querySelectorAll('svg.oi').forEach(s=>{const b=s.closest('button'),on=!!b&&b.getAttribute('aria-current')==='page',g=s.querySelector('.oi-g');s.classList.toggle('oi-on',on);
+  if(g){if(on&&s.classList.contains('oi-senal'))g.setAttribute('mask',`url(#oim-${b.dataset.view})`);else g.removeAttribute('mask')}})}
+/* --- el menú «Nuevo» --- */
+// lo primero de cada rol (sin título), y los grupos por lo que hace la gente en el día
+const PRIM={owner:['oficina','hoy','bandeja','tickets','calendario'],encargado:['oficina','hoy','tickets','calendario','vivo'],ventas:['pipeline','clientes','presupuestos','agenda','calendario'],
+  administracion:['facturacion','gastos','bandeja','clientes','reportes'],tecnico:['campo','calendario','tickets','proyectos','gastos'],subcontratista:['campo','proyectos','trabajos','ajustes'],
+  viewer:['oficina','hoy','tickets','calendario','pipeline']};PRIM.admin=PRIM.owner;
+const GR=[['atencion','Atención',['bandeja','tickets','vivo']],['obras','Obras',['calendario','proyectos','planos','observ','trabajos','campo']],
+  ['ventas','Ventas',['pipeline','clientes','presupuestos','agenda','calif']],['admin','Administración',['facturacion','gastos','reportes','personal','agentes']],
+  ['deposito','Depósito y equipo',['inventario','mas','tecnicos']],['empresa','Empresa',['oficina','hoy','inicio','ajustes','plan','admin']]];
+const SECG={'Inicio':'atencion','Operación':'obras','Comercial':'ventas','Administración':'admin','Empresa':'empresa'};
+const POCOS=r=>r==='tecnico'||r==='subcontratista';   // técnico y subcontratista: lo suyo y un solo grupo «Más»
+// barra de abajo del celular, por rol (la persona puede cambiar los tres de después del primero)
+const BARRA={owner:['oficina','bandeja','tickets','calendario'],encargado:['oficina','tickets','calendario','campo'],ventas:['pipeline','clientes','presupuestos','calendario'],
+  administracion:['facturacion','gastos','bandeja','clientes'],tecnico:['campo','calendario','tickets','proyectos'],subcontratista:['campo','proyectos','trabajos'],viewer:['oficina','tickets','calendario','pipeline']};BARRA.admin=BARRA.owner;
+const btnDe=v=>nav.querySelector(`:scope>button[data-view="${v}"]`)||[...nav.querySelectorAll('button[data-view]')].find(b=>b.dataset.view===v);
+const okV=v=>{const b=btnDe(v);return!!b&&!b.hidden&&v!=='menu'&&(!O().ok||!rol()||O().ok(v))};
+const fijados=()=>(lsJ('fijados')||[]).filter(v=>typeof v==='string');
+const grupoDe=v=>{const g=GR.find(g=>g[2].includes(v));if(g)return g[0];const s=((O().sec&&O().sec())||[]).find(x=>x[1].includes(v));return(s&&SECG[s[0]])||'empresa'};
+// arma la lista: [ [id,título,[vistas]] ] con lo primero (id ''), Fijados y los grupos; cada pantalla aparece una sola vez
+function plan(extra=[]){const r=rol(),fx=fijados(),usadas=new Set(),toma=l=>l.filter(v=>!usadas.has(v)&&(usadas.add(v),true));
+  const todas=[...new Set([...[...nav.querySelectorAll('button[data-view]')].map(b=>b.dataset.view),...extra])].filter(v=>v!=='menu');
+  const fij=toma(fx.filter(v=>todas.includes(v))),prim=toma((PRIM[r]||PRIM.owner).filter(v=>todas.includes(v)));
+  const out=[['',null,prim],['fij','Fijados',fij]];
+  if(POCOS(r))out.push(['mas','Más',toma(todas)]);
+  else{const g=GR.map(([id,t,l])=>[id,t,[...l]]);todas.forEach(v=>{if(!GR.some(x=>x[2].includes(v)))g.find(x=>x[0]===grupoDe(v))[2].push(v)});g.forEach(([id,t,l])=>out.push([id,t,toma(l.filter(v=>todas.includes(v)))]))}
+  return out}
+const CHEV='<svg class="nv-ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+let ARM=null,ANT=null,VISTA='';const ocu=(el,v)=>{if(el.hidden!==v)el.hidden=v};   // solo si cambia: el menú se mira a sí mismo   // ARM: firma de lo armado; ANT: el orden original del menú (para volver a «Como hoy»)
+const abiertos=()=>new Set(lsJ('menu.ab')||[]);
+function armar(){const firma=[me(),rol(),fijados().join()].join('|');
+  if(ARM===firma)return;if(!ANT)ANT=[...nav.children];
+  nav.querySelectorAll('.nv-h,.nv-fh').forEach(h=>h.remove());ANT.filter(n=>n.classList.contains('navsec')).forEach(n=>n.remove());
+  const ref=nav.querySelector('.themebox')||nav.querySelector('.d2foot')||null,ins=n=>nav.insertBefore(n,ref);
+  for(const[id,t,l]of plan()){
+    if(id==='fij'){const h=document.createElement('div');h.className='navsec dsk nv-fh';h.dataset.sec='Fijados';h.innerHTML=`<span>Fijados</span><button type="button" class="nv-ed nv-x" data-nved>Editar</button><small class="nv-hint">Clic derecho en una opción para tenerla acá.</small>`;ins(h)}
+    else if(id){const h=document.createElement('button');h.type='button';h.className='navsec dsk nv-h nv-x';h.dataset.nvg=id;h.dataset.sec=t;h.innerHTML=`<span>${t}</span><em class="nv-n" hidden></em>${CHEV}`;ins(h)}
+    l.forEach(v=>{const b=btnDe(v);if(b){b.dataset.nvg=id||'';ins(b)}})}
+  ARM=firma;dispatchEvent(new Event('resize'))}
+function desarmar(){if(!ANT)return;nav.querySelectorAll('.nv-h,.nv-fh').forEach(h=>h.remove());ANT.forEach(n=>nav.appendChild(n));
+  nav.querySelectorAll('button[data-view]').forEach(b=>{b.classList.remove('nv-c');delete b.dataset.nvg});ANT=null;ARM=null;nav.classList.remove('nv','nv-edit');dispatchEvent(new Event('resize'))}
+// después de cada vuelta de la app: grupos abiertos, contadores de los cerrados, Fijados visible (aunque esté vacío)
+function plegar(){const v=(O().view&&O().view())||'',ab=abiertos(),g=(btnDe(v)||{}).dataset;
+  if(v!==VISTA){VISTA=v;if(g&&g.nvg&&g.nvg!=='fij'&&!ab.has(g.nvg)){ab.add(g.nvg);prefSet('menu.ab',JSON.stringify([...ab]))}}
+  const ed=nav.classList.contains('nv-edit');
+  nav.querySelectorAll('.nv-h').forEach(h=>{const id=h.dataset.nvg,on=ed||ab.has(id);h.setAttribute('aria-expanded',on);let n=0;
+    nav.querySelectorAll(`button[data-view][data-nvg="${id}"]`).forEach(b=>{const was=b.classList.contains('nv-c');b.classList.toggle('nv-c',!on);
+      if(was&&on&&!b.hidden&&b.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)b.animate([{opacity:0,transform:'translateY(-4px)'},{opacity:1,transform:'none'}],{duration:320,easing:'cubic-bezier(.22,1,.36,1)'});
+      const p=b.querySelector('.pill:not([hidden])');if(p&&!b.hidden)n+=parseInt(p.textContent,10)||0});
+    const e=h.querySelector('.nv-n');ocu(e,on||!n);if(e.textContent!=n)e.textContent=n});
+  const fh=nav.querySelector('.nv-fh');if(fh){ocu(fh,false);fh.classList.toggle('vacio',!nav.querySelector('button[data-view][data-nvg="fij"]:not([hidden])'));fh.querySelector('.nv-ed').textContent=ed?'Listo':'Editar'}
+  nav.querySelectorAll('button[data-view]').forEach(b=>b.classList.toggle('nv-pin',fijados().includes(b.dataset.view)))}
+function fijar(v,si){let f=fijados().filter(x=>x!==v);if(si)f.push(v);prefSet('fijados',JSON.stringify(f));aplicar(true);
+  const t=O().toast,n=((btnDe(v)||{}).textContent||'').replace(/\d+$/,'').trim();if(t)t(si?`«${n}» quedó en Fijados`:`«${n}» salió de Fijados`)}
+let EST='';
+function aplicar(forzar){const k=[me(),rol(),VAR(),NUEVO(),fijados().join()].join('|');
+  if(forzar||k!==EST){EST=k;iconos();if(NUEVO()&&me()){nav.classList.add('nv');armar()}else desarmar()}
+  luz();if(NUEVO()&&me())plegar()}
+let pend=0;new MutationObserver(()=>{if(!pend)pend=1,queueMicrotask(()=>{pend=0;aplicar()})}).observe(nav,{subtree:true,attributes:true,attributeFilter:['aria-current','hidden']});
+// tocar un grupo lo abre o lo cierra; «Editar» deja fijar tocando; clic derecho fija o quita
+nav.addEventListener('click',e=>{const h=e.target.closest('.nv-h');if(h){const ab=abiertos(),id=h.dataset.nvg;ab.has(id)?ab.delete(id):ab.add(id);prefSet('menu.ab',JSON.stringify([...ab]));plegar();dispatchEvent(new Event('resize'));return}
+  if(e.target.closest('[data-nved]')){nav.classList.toggle('nv-edit');plegar();dispatchEvent(new Event('resize'));return}
+  const b=e.target.closest('button[data-view]');if(b&&nav.classList.contains('nv-edit')&&b.dataset.view!=='menu'){e.preventDefault();e.stopPropagation();fijar(b.dataset.view,!fijados().includes(b.dataset.view))}},true);
+let ctx=null;const ctxFuera=()=>{if(ctx){ctx.remove();ctx=null}};
+nav.addEventListener('contextmenu',e=>{const b=e.target.closest('button[data-view]');if(!NUEVO()||!b||b.dataset.view==='menu')return;e.preventDefault();ctxFuera();const v=b.dataset.view,si=!fijados().includes(v);
+  ctx=document.createElement('div');ctx.className='d2menu nv-ctx';ctx.setAttribute('role','menu');
+  ctx.innerHTML=`<button type="button" role="menuitem"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6M10 4v5l-3 4h10l-3-4V4M12 13v7"/></svg>${si?'Fijar arriba':'Quitar de Fijados'}</button>`;
+  ctx.firstChild.addEventListener('click',()=>{ctxFuera();fijar(v,si)});document.body.append(ctx);
+  ctx.style.left=Math.min(e.clientX,innerWidth-ctx.offsetWidth-8)+'px';ctx.style.top=Math.min(e.clientY,innerHeight-ctx.offsetHeight-8)+'px';ctx.style.bottom='auto';ctx.firstChild.focus()});
+addEventListener('pointerdown',e=>{if(ctx&&!ctx.contains(e.target))ctxFuera()});addEventListener('keydown',e=>{if(e.key==='Escape'){ctxFuera();nav.classList.remove('nv-edit');if(NUEVO())plegar()}});
+/* --- celular: la barra de abajo y «Más» --- */
+window.__menuTabs=()=>{if(!NUEVO()||!me())return null;const b=BARRA[rol()]||BARRA.owner;let u=null;try{u=JSON.parse(ls('olumi.tabs.'+me())||'null')}catch(e){}
+  return[...new Set([b[0],...(Array.isArray(u)&&u.length?u:[]),...b.slice(1),'campo','tickets','calendario'])].filter(okV).slice(0,4)};
+const icoDe=v=>{const k=VK[v],b=btnDe(v),s=b&&b.querySelector('svg');if(VAR()&&k&&I[k])return svgDe(k,VAR(),false);return s?`<svg class="${s.classList.contains('oi')?'':'nvm-h'}" viewBox="0 0 24 24" aria-hidden="true">${(ORIG.get(b)||s.innerHTML).replace(/<mask[\s\S]*?<\/mask>/,'')}</svg>`:''};
+const PIN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6M10 4v5l-3 4h10l-3-4V4M12 13v7"/></svg>';
+window.__menuMas=(M,head)=>{if(!NUEVO()||!me())return null;const barra=new Set(window.__menuTabs()||[]),fx=fijados(),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const fila=([v,n,s])=>`<div class="nvm-f"><button type="button" class="nvm-it" data-view="${v}">${icoDe(v)}<span><b>${n}</b><small>${s}</small></span></button><button type="button" class="nvm-pin" data-nvpin="${v}" aria-pressed="${fx.includes(v)}" aria-label="${fx.includes(v)?'Quitar de Fijados':'Fijar arriba'}: ${esc(String(n).replace(/<[^>]*>/g,''))}">${PIN}</button></div>`;
+  const usadas=new Set(),sec=(t,l)=>{const f=l.filter(v=>M[v]&&!barra.has(v)&&!usadas.has(v)&&(usadas.add(v),true));return f.length?`<h2 class="menusec">${t}</h2><div class="nvm">${f.map(v=>fila(M[v])).join('')}</div>`:''};
+  const pl=plan(Object.keys(M));let h=sec('Fijados',fx);for(const[id,t,l]of pl)if(id!=='fij')h+=sec(t||'Lo tuyo',l);h+=sec('Más',Object.keys(M));
+  return`${head}<button type="button" class="nvm-q" data-nvq><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Buscar pantalla, cliente o número</button>${h}`};
+document.addEventListener('click',e=>{const p=e.target.closest('[data-nvpin]');if(p){e.stopPropagation();fijar(p.dataset.nvpin,p.getAttribute('aria-pressed')!=='true');O().sr&&O().sr();return}
+  if(e.target.closest('[data-nvq]')&&window.__palAbrir){window.__palAbrir();return}
+  const a=e.target.closest('[data-nvap]');if(!a)return;const[k,v]=a.dataset.nvap.split(':');prefSet(k,v);aplicar(true);O().sr&&O().sr()},true);
+/* --- Ajustes › Apariencia --- */
+const MUES=['midia','tickets','crm','calendario'];
+window.__apMenu=()=>{if(!me())return'';const v=VAR(),n=NUEVO(),opt=(k,val,on,t,ic)=>`<button type="button" class="nv-op" data-nvap="${k}:${val}" aria-pressed="${on}">${ic}<span>${t}</span></button>`;
+  const hoy=k=>{const b=btnDe(Object.keys(VK).find(x=>VK[x]===k));const s=b&&(ORIG.get(b)||b.querySelector('svg').innerHTML);return`<svg class="nvm-h" viewBox="0 0 24 24" aria-hidden="true">${s||''}</svg>`};
+  const mu=x=>`<span class="nv-mu" data-v="${x}">${MUES.map((k,i)=>`<i${i===1?' class="on"':''}>${x==='hoy'?hoy(k):svgDe(k,x,i===1)}</i>`).join('')}</span>`;
+  return`<h3>Íconos</h3><div class="nv-ops">${opt('iconos','',!v,'Hoy',mu('hoy'))}${opt('iconos','senal',v==='senal','Señal',mu('senal'))}${opt('iconos','relieve',v==='relieve','Relieve',mu('relieve'))}${opt('iconos','lleno',v==='lleno','Lleno al elegir',mu('lleno'))}</div>
+  <p class="hint" style="margin:6px 0 0">Señal: línea fina y una luz naranja en la pantalla en la que estás. Relieve: con un relleno suave. Lleno al elegir: la elegida se llena, como en el teléfono.</p>
+  <h3>Menú</h3><div class="apf">${[['','Como hoy',!n],['nuevo','Nuevo',n]].map(([val,t,on])=>`<button type="button" data-nvap="menu:${val}" aria-pressed="${on}">${t}</button>`).join('')}</div>
+  <p class="hint" style="margin:6px 0 0">${n?'Arriba, lo de tu trabajo; después tus Fijados y el resto en grupos que se abren con un toque. Para fijar: clic derecho en una opción del menú, «Editar» al lado de Fijados o el alfiler en «Más» del celular. En el celular, la barra de abajo según tu rol.':'Nuevo: menos opciones a la vista, lo de tu trabajo primero, Fijados y grupos que se abren. Ctrl K (o la lupa en el celular) lleva a cualquier pantalla.'}</p>`};
+aplicar();
+})();
+
+/* ---------- Apariencia (Ajustes): diseño, color, fondo y transparencia de este dispositivo ---------- */
+(()=>{const L=localStorage,ap=()=>window.__olumiAp&&window.__olumiAp(window.__olumiImgs&&window.__olumiImgs()),re=()=>{ap();window.__olumiSr&&window.__olumiSr()};
+  const set=(k,v)=>{try{if(v==null||v==='')L.removeItem(k);else L.setItem(k,v)}catch(e){toastAp('No se pudo guardar en este navegador')}};
+  const toastAp=t=>{const b=document.getElementById('toast');if(b){b.textContent=t;b.hidden=false;clearTimeout(toastAp.t);toastAp.t=setTimeout(()=>b.hidden=true,2600)}};
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-ap]');if(!b||b.tagName==='INPUT')return;const [k,v]=b.dataset.ap.split(':');
+    if(k==='acento'){set('olumi.acento',v);re();return}
+    if(k==='fondo'){if(v==='foto'&&!L.getItem('olumi.fondo.foto'))return;set('olumi.fondo',v==='auto'?'':v);re()}});
+  document.addEventListener('change',e=>{const t=e.target;
+    if(t.matches('input[data-ap="solido"]')){set('olumi.solido',t.checked?'1':'');re();return}
+    if(t.matches('input[data-ap-foto]')&&t.files&&t.files[0]){const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{
+        // la foto se achica a 1600 px para que entre en el navegador
+        const s=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+        try{L.setItem('olumi.fondo.foto',c.toDataURL('image/jpeg',.82));L.setItem('olumi.fondo','foto');re();toastAp('Listo: tu foto quedó de fondo')}catch(x){toastAp('La foto es muy grande para este navegador. Probá con otra.')}};im.src=fr.result};fr.readAsDataURL(t.files[0]);t.value=''}});
+  // el logo y el fondo de la empresa tardan en llegar: se vuelve a aplicar cuando aparecen
+  let last='';setInterval(()=>{const i=window.__olumiImgs&&window.__olumiImgs(),k=i?i.logo+'|'+i.fondo:'';if(k!==last){last=k;ap()}},2000);
+})();
+</script>
+</body>
+</html>
