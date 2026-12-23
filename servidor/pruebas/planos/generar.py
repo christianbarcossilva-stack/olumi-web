@@ -105,7 +105,15 @@ def p17(f):   # muro doble con las dos hojas rayadas y la cámara vacía, en mil
         for a, b in [(g['s'], g['s'] + g['w']) for g in sorted(m['h'], key=lambda g: g['s'])] + [(L - 0.15, L)]: T += [('H', Polygon([p.en(m, t, x), p.en(m, a, x), p.en(m, a, y), p.en(m, t, y)]), 'rayado', 45, 0.05) for x, y in ((-0.15, -0.03), (0.03, 0.15))]; t = b
     dxf(T, f, {**ESP, 'muro': ('ALBAÑILERIA', 7, 50), 'revoque': ('ALBAÑILERIA', 7, 50), 'texto': ('LOCALES', 3, 18)}, 1000, 6, 'R2013'); return esperado([p], [1000, 0, 0, 1000, 0, 0], 0.001)
 
-PLANOS = {'01-rayado-m.dxf': p01, '02-simple-cm.dxf': p02, '03-bloques-mm.dxf': p03, '04-inclinado-curvo.dxf': p04, '05-dos-plantas.dxf': p05, '06-cad-partido.pdf': p06, '07-hoja-girada.pdf': p07, '08-escaneo.png': p08, '09-grande.dxf': p09, '10-explotado-r12.dxf': p10, '11-sin-escala.pdf': p11, '12-con-cotas.pdf': p12, '13-captura.png': p13, '14-lamina.dxf': p14, '15-revoque-capa0.dxf': p15, '16-sin-arco.dxf': p16, '17-muro-doble.dxf': p17}
+def p18(f):   # foto con el celular: la hoja sobre una mesa oscura, en perspectiva, con sombra y poca nitidez
+    p = PL.espejo(PL.chica(), 10); T = dibujar(p, muro='lleno', hoja='linea', vent=[-0.3, 0.3], alto=0.2) + cotas([0, 6, 10], [0, 3.4, 7]); P = Pdf(); P.hoja(T, (297, 210), 50, (50, 45), {'*': (N, 0.2), 'mueble': (N, 0.15)}); P.guarda('/tmp/p18.pdf'); im = imagen('/tmp/p18.pdf', 200).convert('L'); W, H = im.size; q = np.random.default_rng(8)
+    C = [(170, 150), (2060, 70), (2210, 1590), (70, 1660)]; S = [(0, 0), (W, 0), (W, H), (0, H)]; A = [];
+    for (x, y), (u, v) in zip(S, C): A += [[x, y, 1, 0, 0, 0, -u * x, -u * y, u], [0, 0, 0, x, y, 1, -v * x, -v * y, v]]
+    A = np.array(A, float); h = np.append(np.linalg.solve(A[:, :8], A[:, 8]), 1).reshape(3, 3); hi = np.linalg.inv(h); hi /= hi[2, 2]; tam = (2300, 1740); mesa = Image.new('L', tam, 70); foto = im.transform(tam, Image.PERSPECTIVE, hi.ravel()[:8], Image.BICUBIC); masc = Image.new('L', im.size, 255).transform(tam, Image.PERSPECTIVE, hi.ravel()[:8]); mesa.paste(foto, (0, 0), masc); a = np.asarray(mesa.filter(ImageFilter.GaussianBlur(0.9)), float); Y, X = np.mgrid[0:tam[1], 0:tam[0]]
+    a = a * (0.62 + 0.36 * (X / tam[0]) * (0.6 + 0.4 * Y / tam[1])) + q.normal(0, 3.5, a.shape); Image.fromarray(np.clip(np.round(a / 10) * 10, 0, 255).astype('uint8')).quantize(26).save(f, optimize=True)
+    k = 1000 / 50 * 200 / 25.4; M = h @ np.array([[k, 0, 50 / 25.4 * 200], [0, -k, H - 45 / 25.4 * 200], [0, 0, 1]]); return esperado([p], [1, 0, 0, 1, 0, 0], 1 / k, 'imagen', H=[list(map(float, r)) for r in M])
+
+PLANOS = {'01-rayado-m.dxf': p01, '02-simple-cm.dxf': p02, '03-bloques-mm.dxf': p03, '04-inclinado-curvo.dxf': p04, '05-dos-plantas.dxf': p05, '06-cad-partido.pdf': p06, '07-hoja-girada.pdf': p07, '08-escaneo.png': p08, '09-grande.dxf': p09, '10-explotado-r12.dxf': p10, '11-sin-escala.pdf': p11, '12-con-cotas.pdf': p12, '13-captura.png': p13, '14-lamina.dxf': p14, '15-revoque-capa0.dxf': p15, '16-sin-arco.dxf': p16, '17-muro-doble.dxf': p17, '18-foto.png': p18}
 if __name__ == '__main__':
     d = Path(sys.argv[1]) if len(sys.argv) > 1 else AQUI / 'archivos'; d.mkdir(exist_ok=True, parents=True)
     for n, f in PLANOS.items():

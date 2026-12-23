@@ -1,0 +1,9 @@
+<!doctype html><html lang="es-UY" data-app="ondi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Repaso del plano, sin el motor 3D (prueba)</title>
+<style>@font-face{font-family:"Instrument Sans";font-weight:500 700;src:url(/letras/instrument-sans.woff2) format("woff2")}</style><link rel="stylesheet" href="/motor/beta/motor.css"><body><div id="mtoast" class="vidrio" hidden></div><div id="mconf" hidden></div>
+<script type="module">
+// La pantalla de repaso (motor/beta/planos.js) con un motor de mentira: lo que pide queda anotado en window.dicho y lo que se construye en window.hecho.
+if (location.hash.includes('oscuro')) document.documentElement.dataset.tema = 'oscuro';
+import { planos } from '/motor/beta/planos.js?v=1'; const q = s => document.querySelector(s); let t; window.dicho = []; window.hecho = null;
+window.PL = planos({ esc: s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), puede: true, nivel: 0, toast: (m, ms = 2800) => { dicho.push(m); const e = q('#mtoast'); e.textContent = m; e.hidden = false; clearTimeout(t); t = setTimeout(() => e.hidden = true, ms); }, imagen: f => dicho.push('IMAGEN ' + f.name), fondo: o => dicho.push('FONDO ' + o.ancho), pregunta: async t => { dicho.push('PREGUNTA ' + t); return true; }, construir: async o => { window.hecho = o.armar(o.plano, {}); return { muebles: 0 }; } });
+window.traer = async (u, n) => { const d = await (await fetch(u)).arrayBuffer(); await PL.abrir(new File([d], n || u.split('/').pop(), { type: /png$/.test(u) ? 'image/png' : '' })); }; window.listo = 1;
+</script>
