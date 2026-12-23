@@ -26,7 +26,7 @@ const enSRC = q => q.length > 2 && ["'", '"', '>', '`'].some(c => SRC.includes(c
 const caste = q => { const n = q.replace(/\d+(?:[.,]\d+)*/g, '{n}'), sinN = q.replace(/\d+(?:[.,]\d+)*/g, '').trim();
   return q.length > 1 && !DATOS.test(q) && !OK.has(q) && (ES.test(q) || CLAVES.has(q) || CLAVES.has(n) || enSRC(q) || enSRC(sinN)); };
 // ---------- servidor de archivos ----------
-const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2', '.jpg': 'image/jpeg' };
+const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.mjs': 'application/javascript', '.webp': 'image/webp', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2', '.jpg': 'image/jpeg' };
 const srv = http.createServer((q, r) => { let f = decodeURIComponent(q.url.split('?')[0]); if (f.endsWith('/')) f += 'index.html'; f = path.join(RAIZ, path.normalize(f));
   if (!f.startsWith(RAIZ)) { r.writeHead(403); return r.end(); } fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': TIPOS[path.extname(f)] || 'application/octet-stream' }); r.end(b); }); });
 // ---------- lo que se mira en cada pantalla ----------
@@ -116,7 +116,11 @@ const ESC = [
   ['portal-pagado', 'cli', async (p, T) => { await T("L65.vuelta={col:'facturas',id:'f1',r:'ok',t0:Date.now()};PTAB='facturas';render()"); await p.waitForTimeout(500); }, '#main .mp-v'],
   ['sin-senal', 'tecnico', async (p, T, w, ctx) => { await T("VIEW='campo';render()"); await ctx.setOffline(true); await p.waitForTimeout(400); await T("put('trabajos','j4',{...D.trabajos.j4,notas:'sin subir',actualizado:Date.now()})"); await p.waitForTimeout(500); await T('sr()'); await p.waitForTimeout(300); }, 'button.senal,#banner'],
   ['sin-senal-detalle', 'tecnico', async (p, T, w, ctx) => { await T("VIEW='campo';render()"); await ctx.setOffline(true); await p.waitForTimeout(400); await T("put('trabajos','j4',{...D.trabajos.j4,notas:'sin subir',actualizado:Date.now()})"); await p.waitForTimeout(500); await T('sr()'); await p.waitForTimeout(300); await p.click('button.senal'); await p.waitForTimeout(500); }, '#sheet'],
+  // 1.68 · relevamientos con el lugar (las dos maneras de verlo). Se cierra al terminar cada una: tapa la pantalla
+  ...[['lugar', "rvAbrir('r1',{ver:'a'})", '.rv-p,.rv-h,.rv-cs,.rv-iz'], ['lugar-lista', "rvAbrir('r1',{ver:'a'}).then(()=>__rv.haz('hoja:lista'))", '.rv-p'], ['lugar-precios', "rvAbrir('r1',{ver:'a'}).then(()=>__rv.haz('hoja:precios'))", '.rv-p'], ['lugar-equipo', "rvAbrir('r1',{ver:'a'}).then(()=>{__rv.haz('sel:e4');__rv.haz('cab')})", '.rv-p'], ['lugar-rack', "rvAbrir('r1',{ver:'a'}).then(()=>__rv.haz('sel:e1'))", '.rv-p'], ['lugar-poner', "rvAbrir('r1',{ver:'a'}).then(()=>__rv.haz('hoja:poner'))", '.rv-p'], ['lugar-cliente', "rvAbrir('r1',{ver:'a'}).then(()=>__rv.haz('cliente'))", '.rv-p'], ['lugar-opciones', "rvAbrir('r1',{ver:'a'}).then(()=>__rv.haz('hoja:mas'))", '.rv-p'], ['lugar-medir', "rvAbrir('r1',{ver:'a'}).then(()=>__rv.haz('medir'))", '.rv-p'], ['lugar-numeros', "rvAbrir('r1',{ver:'b'}).then(()=>__rv.haz('medidas'))", '.rv-p'], ['lugar-recorrida', "rvAbrir('r1',{ver:'b'})", '.rv-p,.rv-h,.rv-as,.rv-iz'], ['lugar-empezar', "rvAbrir('r2')", '.rv-q0']]
+    .map(([n, js, zona]) => [n, 'owner', async (p, T) => { await T(LUGAR); await T(`(async()=>{await ${js};return 1})()`); await p.waitForTimeout(900); }, zona.split(',').map(z => '#rv ' + z).join(',')]),
 ];
+const LUGAR = `(async()=>{const m=await import('/servidor/pruebas/relevar/clinica.mjs');await put('relevamientos','r2',{titulo:'Fibra Sur',clienteId:'c4',servicio:'CCTV',fecha:today(),estado:'relevando',creado:Date.now(),fotos:[],items:[]});await put('relevamientos','r1',{titulo:'Barraca del Sur',clienteId:'c3',servicio:'CCTV',fecha:today(),responsable:'u-tec',estado:'relevando',creado:Date.now(),fotos:[],items:[],lugar:{...m.clinica(),act:Date.now()}});return 1})()`;
 (async () => {
   await new Promise(r => srv.listen(PUERTO, '127.0.0.1', r));
   const br = await pw.chromium.launch(); const informe = []; let malas = 0;
@@ -135,17 +139,17 @@ const ESC = [
     for (const [nom, r, paso, zona] of ESC) { if (SOLO && !SOLO.includes(nom)) continue;
       await ctx.setOffline(false);
       if (r !== rol) { await p.evaluate(u => localStorage.setItem('fake.user', u), UID[r] || 'u-' + r); await p.reload(); await listo(); rol = r; }
-      else { await T("try{closeSheet(true)}catch(e){};document.querySelectorAll('#infDlg,#ropDlg,#ckDlg').forEach(x=>x.remove())"); await p.evaluate(() => scrollTo(0, 0)); }
+      else { await T("try{closeSheet(true)}catch(e){};document.querySelectorAll('#infDlg,#ropDlg,#ckDlg').forEach(x=>x.remove());if(typeof RVM!=='undefined'&&RVM)RVM.cerrar(1)"); await p.evaluate(() => scrollTo(0, 0)); }
       const e0 = err.length; let fallo = '';
       try { await paso(p, T, w, ctx); await p.waitForTimeout(500); } catch (e) { fallo = e.message.split('\n')[0]; }
       const m = await p.evaluate(mirar, [zona || null, !!process.env.CORTE_TODO]);
-      const sin = m.sin.filter(t => { const x = t.replace(/^\[[\w-]+\] /, ''); return x.length > 2 && !/^[A-Z0-9 ]+$/.test(x) && !OK.has(x) && x.split(' · ').some(caste); });
-      if (CAP) { fs.mkdirSync(CAP, { recursive: true }); await p.screenshot({ path: path.join(CAP, `${L}-${w}${TEMAS.length > 1 ? '-' + tema : ''}-${nom}.png`) }); }
+      const sin = m.sin.filter(t => { const x = t.replace(/^\[[\w-]+\] /, ''); return x.length > 2 && !/^[A-Z0-9 -]+$/.test(x) && !OK.has(x) && x.split(' · ').some(caste); });
+      if (CAP) { fs.mkdirSync(CAP, { recursive: true }); await p.screenshot({ path: path.join(CAP, `${L}-${w}${TEMAS.length > 1 ? '-' + tema : ''}-${nom}.png`), timeout: 120000 }).catch(() => {}); }
       const errs = err.slice(e0), mal = sin.length || m.cort.length || m.sale.length || errs.length || fallo; if (mal) malas++;
-      informe.push(`${mal ? '✗' : '✓'} ${L} ${w}${TEMAS.length > 1 ? ' ' + tema : ''} ${nom}${fallo ? '  (no se pudo abrir: ' + fallo + ')' : ''}` + (sin.length ? '\n    en castellano: ' + sin.join(' ┆ ') : '') + (m.cort.length ? '\n    cortado: ' + m.cort.join(' ┆ ') : '') + (m.sale.length ? '\n    ' + m.sale.join(' ') : '') + (errs.length ? '\n    ' + errs.join('\n    ') : ''));
+      informe.push(`${mal ? '✗' : '✓'} ${L} ${w}${TEMAS.length > 1 ? ' ' + tema : ''} ${nom}${fallo ? '  (no se pudo abrir: ' + fallo + ')' : ''}` + (sin.length ? '\n    en castellano: ' + sin.join(' ┆ ') : '') + (m.cort.length ? '\n    cortado: ' + m.cort.join(' ┆ ') : '') + (m.sale.length ? '\n    ' + m.sale.join(' ') : '') + (errs.length ? '\n    ' + errs.join('\n    ') : '')); console.log(informe[informe.length - 1]);
     }
     await ctx.close();
   }
   await br.close(); srv.close();
-  console.log(informe.join('\n')); console.log(`\n${informe.length - malas} de ${informe.length} pantallas sin problemas.`);
+  console.log(`\n${informe.length - malas} de ${informe.length} pantallas sin problemas.`);
 })().catch(e => { console.error(e); process.exit(1); });
