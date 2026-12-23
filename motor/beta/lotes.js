@@ -22,6 +22,8 @@ const COPIAS = 400, SUELTAS = 3000;    // copias por malla · hasta cuántos vé
 
 // cualquier rayo toca también lo que dibuja un lote
 for (const k of ['intersectObject', 'intersectObjects']) { const f = THREE.Raycaster.prototype[k]; THREE.Raycaster.prototype[k] = function (...a) { this.layers.enable(CAPA); return f.apply(this, a); }; }
+// un rayo sin cámara (el que acerca la vista a quien camina, el que mira si un nombre quedó tapado) no mira los halos de las luces: three corta con un error y, de noche y al lado de una columna, la imagen quedaba congelada
+{ const f = THREE.Sprite.prototype.raycast; THREE.Sprite.prototype.raycast = function (r, L) { if (r.camera) f.call(this, r, L); }; }
 
 const NADA = THREE.Object3D.prototype.onBeforeRender, COMUN = THREE.Material.prototype.onBeforeCompile, mover = THREE.Object3D.prototype.updateMatrixWorld;
 const IMAGENES = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'bumpMap', 'aoMap', 'lightMap', 'alphaMap', 'emissiveMap', 'displacementMap', 'envMap'];

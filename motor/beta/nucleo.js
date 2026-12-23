@@ -317,7 +317,7 @@ export function crearMotor(canvas, o = {}) {
   // al tocar un botón, primero responde el botón: la maqueta le deja libre la placa por dos cuadros y, si estaba afinando la imagen quieta, espera medio segundo (en un equipo lento, cada
   // cuadro suyo demoraba al botón). La app que la tiene adentro lo pide con motor.cede()
   let cedo = 0, calma = 0; motor.cede = () => { cedo = 2; calma = performance.now() + 500; }; for (const k of ['pointerdown', 'pointerup']) addEventListener(k, e => { if (e.target !== canvas) motor.cede(); }, { capture: true, passive: true });
-  let primero = true, tAbre = 0, tVa = 0; function cuadro(t) { requestAnimationFrame(cuadro); if (motor.duerme) return;   /* la app la tiene guardada mientras muestra otra cosa */ enLazo = true; try { paso(t); } finally { enLazo = false; } }
+  const fallan = new WeakSet(); let primero = true, tAbre = 0, tVa = 0; function cuadro(t) { requestAnimationFrame(cuadro); if (motor.duerme) return;   /* la app la tiene guardada mientras muestra otra cosa */ enLazo = true; try { paso(t); } finally { enLazo = false; } }
   function paso(t) { marco = null; mide(); PG.apuro = llega.length > 0; if (motor.sacando || (cedo > 0 && cedo-- && !PG.apuro)) { prev = t; return; } 
     // lo que la placa tiene que compilar, un poco por cuadro. Si al último cuadro le faltó algo, la imagen queda como estaba hasta tenerlo (sin la imagen en dos pasos, en el celular, no se puede: cada cosa aparece apenas está)
     if (PG.queda() || PG.fondo.length || PG.luego.length) { const eran = PG.queda(), ya = PG.paso(cam); if (eran) { if (motor.alPreparar) motor.alPreparar(ya ? 1 : 1 - PG.queda() / PG.total, performance.now() - PG.desde); if (ya) motor.dirty = PR.nuevo = true; else if ((PG.falto || PG.apuro) && post) { if (motor.adelanta) motor.adelanta(t, true); prev = t; return; } } }
@@ -337,7 +337,7 @@ export function crearMotor(canvas, o = {}) {
       for (const k in vel) { vel[k] *= f; if (Math.abs(vel[k]) < (k === 'tx' || k === 'tz' ? 0.05 : 0.002)) vel[k] = 0; } motor.dirty = true; }
     if (viaje) { viaje.t += dt / viaje.dur; const k = viaje.t >= 1 ? 1 : 1 - Math.pow(1 - viaje.t, 3); for (const q of ['tx', 'tz', 'yaw', 'pitch', 'd', 'ty']) C[q] = viaje.de[q] + (viaje.a[q] - viaje.de[q]) * k; if (viaje.t >= 1) viaje = null; motor.dirty = true; }
     if (motor.mirando) miraGira(dt);
-    for (const f of motor.cada) if (f(dt, t)) motor.dirty = true;
+    for (const f of motor.cada) try { if (f(dt, t)) motor.dirty = true; } catch (e) { if (!fallan.has(f)) { fallan.add(f); setTimeout(() => { throw e; }); } }   // si algo de lo que corre en cada cuadro falla, se avisa una vez y la maqueta se sigue dibujando
     calidadCuadro(t, dt);
     // cámara quieta y nada que cambie: se juntan cuadros hasta que la imagen queda como una foto (imagen.js); después no se dibuja más
     if (motor.nodibujar || (PR.marca && (PR.ms > 60 || performance.now() - PR.tm > 60))) return;   /* no se amontonan cuadros: si la placa viene atrasada, el que sigue espera a que termine el anterior, y los botones responden */ if (motor.dirty) { motor.dirty = false; tSuc = t; AC = 0; } else { if (!post || AJ.calidad === 'liviana' || t < calma || t - tSuc < 220 || AC >= post.tope * (post.siempre || PR.ms < 45 ? 1 : PR.ms < 90 ? 0.35 : 0)) return; AC++; }   // en un equipo lento no se junta: tendría la máquina a pleno un minuto por cada cambio
