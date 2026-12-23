@@ -1,7 +1,7 @@
 // Motor común · repetir y ordenar (22/12): en fila, en círculo, alinear, repartir, espejar, agrupar y esconder.
 // Al elegir varias piezas aparece una barra corta con todo esto; con una sola está en el menú del clic derecho. Cada cosa es un solo paso de Ctrl+Z.
 import { THREE } from './nucleo.js?v=50';
-import { ABERTURAS } from './piezas.js?v=190';
+import { ABERTURAS } from './piezas.js?v=191';
 import { materiales } from './muebles3d.js?v=26';
 
 const PI = Math.PI, r3 = v => Math.round(v * 1000) / 1000, fmt = n => (Math.round(n * 100) / 100).toLocaleString('es-UY', { maximumFractionDigits: 2 });

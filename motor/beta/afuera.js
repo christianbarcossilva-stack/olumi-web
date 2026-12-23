@@ -3,7 +3,7 @@
 // Un solo material sirve para la chapa, la goma, el vidrio de lejos y las luces: cada vértice dice qué es; cada camión, de qué color.
 import { THREE } from './nucleo.js?v=50';
 import { traer } from './muebles3d.js?v=26';
-import { ACAB, AFUERA, LAMINAS } from './afuera-datos.js?v=6';
+import { ACAB, AFUERA, LAMINAS } from './afuera-datos.js?v=7';
 import * as VEH from './vehiculos.js?v=22';
 const AQUI = new URL('3d/', import.meta.url).href, oscuro = () => document.documentElement.dataset.tema === 'oscuro';
 
