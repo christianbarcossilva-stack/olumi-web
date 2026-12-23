@@ -7,6 +7,7 @@
 //     se dibuja solo y vuelve a entrar cuando se queda quieto. Lo que sale seguido queda afuera.
 //   · Lo liso (color, aspereza y metal, sin imágenes) va todo junto aunque sean cien materiales: cada vértice lleva lo suyo.
 //   · Lo que se repite con la misma forma (contenedores, postes) se junta como copias de una sola.
+//   · Una malla con varios materiales (un equipo de rack: el frente dibujado y cinco caras lisas) va por caras: cada una con las que son como ella.
 //   · Cámaras y antenas cambian de tamaño con la distancia (vision.js): la placa lo hace sola, sin rehacer nada.
 import * as THREE from 'three';
 import { REAL, LEJOS, CAMBIAN } from './campo.js?v=2';
@@ -53,9 +54,13 @@ function liso(m) {
 // los equipos: la malla guarda su medida real y la placa los agranda cuando están lejos, desde su centro (aPi), con la misma cuenta que vision.js
 const LEJANOS = new Map();
 function conDistancia(m) {
-  if (LEJANOS.has(m)) return LEJANOS.get(m); const q = m.clone(), antes = m.onBeforeCompile, clave = m.customProgramCacheKey(); q.name = m.name + ' (equipos)';
+  if (LEJANOS.has(m)) return LEJANOS.get(m); const q = m.clone(), antes = m.onBeforeCompile, clave = m.customProgramCacheKey(); q.name = m.name + ' (equipos)'; q.defines = { ...m.defines };
   q.onBeforeCompile = (s, r) => { antes.call(m, s, r); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aPi;').replace('#include <begin_vertex>', `#include <begin_vertex>\ntransformed = aPi + ( transformed - aPi ) * clamp( distance( cameraPosition, aPi ) / ${LEJOS.toFixed(1)}, ${REAL.toFixed(3)}, 1.0 ) / ${REAL.toFixed(3)};`); };
   q.customProgramCacheKey = () => clave + ' equipos'; LEJANOS.set(m, q); return q; }
+
+// de una malla con varios materiales, qué vértices usa cada cara
+const CARAS = new WeakMap();
+function caras(g) { let C = CARAS.get(g); if (!C) CARAS.set(g, C = g.groups.map(({ start, count, materialIndex }) => { const ix = g.index, fin = Math.min(start + count, ix ? ix.count : g.attributes.position.count), V = [], I = [], W = new Map(); for (let j = start; j < fin; j++) { const v = ix ? ix.getX(j) : j; let k = W.get(v); if (k === undefined) { W.set(v, k = V.length); V.push(v); } I.push(k); } return { V, I, m: materialIndex || 0 }; })); return C; }
 
 // ---------- una malla de muchos ----------
 const u16 = v => Math.max(0, Math.min(65535, Math.round(v * 65535))), junta = (r, m) => (Math.round(Math.max(0, Math.min(1, r)) * 255) * 256 + Math.round(Math.max(0, Math.min(1, m)) * 255));
@@ -68,15 +73,15 @@ class Malla {
   get usado() { return this.nV; }
   entra(s) { return this.nV + s.nv <= this.capV && this.nI + s.ni <= this.capI; }
   // copia una parte, ya puesta en su lugar del mundo
-  suma(s) { const { o, geo: g, mat: m } = s, A = g.attributes, pos = A.position, nor = A.normal, ix = g.index, n = pos.count, ni = ix ? ix.count : n, veces = o.isInstancedMesh ? o.count : 1, v0 = this.nV, i0 = this.nI, { P, N, C, D } = this; s.malla = this; s.v0 = v0; s.i0 = i0;
+  suma(s) { const { o, geo: g, mat: m } = s, A = g.attributes, pos = A.position, nor = A.normal, ix = g.index, ca = s.cara, n = ca ? ca.V.length : pos.count, ni = ca ? ca.I.length : ix ? ix.count : n, veces = o.isInstancedMesh ? o.count : 1, v0 = this.nV, i0 = this.nI, { P, N, C, D } = this; s.malla = this; s.v0 = v0; s.i0 = i0;
     const base = lugar(s.n, M1), pv = s.eq ? VB.set(s.eq.o.position.x, s.eq.o.position.y, s.eq.o.position.z).applyMatrix4(lugar(s.eq.pa, M3)) : null, lv = m.userData.lisoV; let v = v0, i = i0;
     for (let c = 0; c < veces; c++) { let M = base; if (o.isInstancedMesh) { o.getMatrixAt(c, M2); M = M2.premultiply(base); } N3.getNormalMatrix(M); const e = M.elements, k = N3.elements, vuelta = M.determinant() < 0, v1 = v; if (C) { CO.copy(m.color); if (o.instanceColor) { CO.r *= o.instanceColor.getX(c); CO.g *= o.instanceColor.getY(c); CO.b *= o.instanceColor.getZ(c); } } const r = C && !lv ? u16(CO.r) : 0, gr = C && !lv ? u16(CO.g) : 0, b = C && !lv ? u16(CO.b) : 0, rm = C && !lv ? junta(m.roughness, m.metalness) : 0;
-      for (let j = 0; j < n; j++, v++) { const x = pos.getX(j), y = pos.getY(j), z = pos.getZ(j), p = v * 3, q = v * 4; P[p] = e[0] * x + e[4] * y + e[8] * z + e[12]; P[p + 1] = e[1] * x + e[5] * y + e[9] * z + e[13]; P[p + 2] = e[2] * x + e[6] * y + e[10] * z + e[14];
+      for (let i = 0; i < n; i++, v++) { const j = ca ? ca.V[i] : i, x = pos.getX(j), y = pos.getY(j), z = pos.getZ(j), p = v * 3, q = v * 4; P[p] = e[0] * x + e[4] * y + e[8] * z + e[12]; P[p + 1] = e[1] * x + e[5] * y + e[9] * z + e[13]; P[p + 2] = e[2] * x + e[6] * y + e[10] * z + e[14];
         if (N) { const a = nor.getX(j), f = nor.getY(j), h = nor.getZ(j), nx = k[0] * a + k[3] * f + k[6] * h, ny = k[1] * a + k[4] * f + k[7] * h, nz = k[2] * a + k[5] * f + k[8] * h, l = 32767 / (Math.hypot(nx, ny, nz) || 1); N[q] = nx * l; N[q + 1] = ny * l; N[q + 2] = nz * l; }
         if (C) { if (lv) { C[q] = u16(A.color.getX(j) * CO.r); C[q + 1] = u16(A.color.getY(j) * CO.g); C[q + 2] = u16(A.color.getZ(j) * CO.b); C[q + 3] = junta(A.aRm.getX(j), A.aRm.getY(j)); } else { C[q] = r; C[q + 1] = gr; C[q + 2] = b; C[q + 3] = rm; } }
         if (D) { D[p] = pv.x; D[p + 1] = pv.y; D[p + 2] = pv.z; }
         for (const [nom, w, a] of this.X) { const t = A[nom]; for (let d = 0; d < w; d++) a[v * w + d] = t.getComponent(j, d); } }
-      for (let j = 0; j < ni; j += 3) { const a = v1 + (ix ? ix.getX(j) : j), b1 = v1 + (ix ? ix.getX(j + 1) : j + 1), d = v1 + (ix ? ix.getX(j + 2) : j + 2); this.I0[i++] = a; this.I0[i++] = vuelta ? d : b1; this.I0[i++] = vuelta ? b1 : d; } }
+      for (let j = 0; j < ni; j += 3) { const a = v1 + (ca ? ca.I[j] : ix ? ix.getX(j) : j), b1 = v1 + (ca ? ca.I[j + 1] : ix ? ix.getX(j + 1) : j + 1), d = v1 + (ca ? ca.I[j + 2] : ix ? ix.getX(j + 2) : j + 2); this.I0[i++] = a; this.I0[i++] = vuelta ? d : b1; this.I0[i++] = vuelta ? b1 : d; } }
     this.nV = v; this.nI = i; this.partes.add(s); if (!g.boundingSphere) g.computeBoundingSphere();
     if (o.isInstancedMesh) { if (!o.boundingSphere) o.computeBoundingSphere(); ESF.copy(o.boundingSphere); } else ESF.copy(g.boundingSphere); ESF.applyMatrix4(base); if (s.eq) ESF.radius /= REAL; const S = this.geo.boundingSphere; S.isEmpty() ? S.copy(ESF) : S.union(ESF);
     for (const at of Object.values(this.geo.attributes)) { at.addUpdateRange(v0 * at.itemSize, (v - v0) * at.itemSize); at.needsUpdate = true; } this.ver(s, s.ver); this.geo.setDrawRange(0, this.nI); }
@@ -128,22 +133,25 @@ export function crearLotes(motor, mundo) {
 
   // ---------- anotar una pieza ----------
   const claseDe = m => { const f = MA.get(m); return f ? f.k : clase(m); }, usa = m => { let f = MA.get(m); if (!f) MA.set(m, f = { k: clase(m), foto: foto(m), n: 0 }); f.n++; };
-  // en qué lote iría una parte, o null si no conviene
-  function destino(o, eq) {
+  // en qué lote iría una parte (o una de sus caras), o null si no conviene
+  function destino(o, eq, cara) {
     if (o.isSprite) { const m = o.material; return !eq && m.map && m.visible && m.transparent && !m.depthWrite && m.depthTest && !m.rotation && m.sizeAttenuation && m.blending === THREE.AdditiveBlending ? { k: `halos ${m.map.uuid} ${m.color.getHexString()} ${m.opacity} ${o.renderOrder}`, halos: true, veces: 1, nv: 0, ni: 0 } : null; }
-    const g = o.geometry, pos = g && g.attributes.position, ms = Array.isArray(o.material) ? o.material : [o.material], m = ms[0], copias = o.isInstancedMesh, veces = copias ? o.count : 1;
+    const g = o.geometry, pos = g && g.attributes.position, ms = cara ? [o.material[cara.m]] : [].concat(o.material), m = ms[0], copias = o.isInstancedMesh, veces = copias ? o.count : 1;
     if (!pos || !m || !veces || veces >= COPIAS || o.isSkinnedMesh || o.morphTargetInfluences || o.userData.solo || o.onBeforeRender !== NADA || o.customDepthMaterial || g.isInstancedBufferGeometry || g.drawRange.start || g.drawRange.count !== Infinity) return null;
     const F = ms.map(claseDe); if (!F.every(Boolean)) return null;
-    const es = ms.length === 1 && F[0] === 'liso', nv = pos.count * veces, ni = (g.index ? g.index.count : pos.count) * veces, como = `${+o.castShadow}${+o.receiveShadow} ${o.renderOrder}`;
+    const es = ms.length === 1 && F[0] === 'liso', nv = (cara ? cara.V.length : pos.count) * veces, ni = (cara ? cara.I.length : g.index ? g.index.count : pos.count) * veces, como = `${+o.castShadow}${+o.receiveShadow} ${o.renderOrder}`;
     if (copias && !(es && nv <= SUELTAS)) return eq ? null : { k: `copias ${g.uuid} ${ms.map((q, i) => F[i] === 'liso' ? [q.color.getHexString(), q.roughness, q.metalness, q.side, corrido(q)].join() : F[i]).join(' & ')} ${+!!o.instanceColor} ${como}`, copias, veces, nv, ni };
     if (ms.length > 1 || nv > GRANDE || (es && !g.attributes.normal)) return null;
     const otros = es ? [] : Object.keys(g.attributes).filter(k => k !== 'position' && k !== 'normal').sort().map(k => [k, g.attributes[k].itemSize]);
     return { k: `${es ? `liso ${m.side} ${corrido(m)}` : `${F[0]} ${otros.join()} ${+!!g.attributes.normal}`} ${como}${eq ? ' equipo' : ''}`, liso: es, otros, conN: !!g.attributes.normal, veces, nv, ni }; }
-  function parte(n, G) {
-    const o = n.o, d = destino(o, n.eq); if (!d) return; const { k, veces, nv, ni, ...que } = d; let L = LO.get(k);
-    if (!L) { const m = o.material, q = d.halos ? resplandor(m) : d.liso ? liso(m) : Array.isArray(m) ? m.map(copiaDe) : copiaDe(m); LO.set(k, L = { k, ...que, eq: !!n.eq, color: !!o.instanceColor, geo: o.geometry, m: n.eq ? conDistancia(q) : q, cast: o.castShadow, rec: o.receiveShadow, ro: o.renderOrder, n: 0, mallas: [] }); }
-    const s = n.s = { o, n, G, L, eq: n.eq, geo: o.geometry, mat: o.material, veces, nv, ni, iv: o.isInstancedMesh ? o.instanceMatrix.version : 0, ic: o.instanceColor ? o.instanceColor.version : 0, malla: null, ver: true, tapa: o.layers.mask === 0, t: ahora, fuera: (SALE.get(o) || 0) >= SALIDAS };
-    L.n++; G.S.push(s); for (const m of [].concat(o.material)) usa(m); }
+  // una malla de varios materiales entra entera o no entra: sus caras van enganchadas (cab: la primera; sigue: la que viene)
+  function parte(n, G) { const o = n.o, C = !o.isInstancedMesh && Array.isArray(o.material) ? caras(o.geometry) : [null], D = C.map(c => destino(o, n.eq, c)); if (!D.length || !D.every(Boolean)) return; let u = null; D.forEach((d, i) => { const s = una(n, G, d, C[i]); s.cab = n.s || (n.s = s); if (u) u.sigue = s; u = s; }); }
+  function una(n, G, d, cara) {
+    const o = n.o, mat = cara ? o.material[cara.m] : o.material, { k, veces, nv, ni, ...que } = d; let L = LO.get(k);
+    if (!L) { const m = mat, q = d.halos ? resplandor(m) : d.liso ? liso(m) : Array.isArray(m) ? m.map(copiaDe) : copiaDe(m); LO.set(k, L = { k, ...que, eq: !!n.eq, color: !!o.instanceColor, geo: o.geometry, m: n.eq ? conDistancia(q) : q, cast: o.castShadow, rec: o.receiveShadow, ro: o.renderOrder, n: 0, mallas: [] }); }
+    const s = { o, n, G, L, cara, cab: null, sigue: null, eq: n.eq, geo: o.geometry, mat, de: o.material, veces, nv, ni, iv: o.isInstancedMesh ? o.instanceMatrix.version : 0, ic: o.instanceColor ? o.instanceColor.version : 0, malla: null, ver: true, tapa: o.layers.mask === 0, t: ahora, fuera: (SALE.get(o) || 0) >= SALIDAS };
+    L.n++; G.S.push(s); for (const m of [].concat(mat)) usa(m); return s; }
+  const conviene = s => { for (; s; s = s.sigue) if (s.L.n > 1) return true; return false; }, otroMaterial = s => { if (s.o.material !== s.de) return true; for (; s; s = s.sigue) if (s.cara && s.de[s.cara.m] !== s.mat) return true; return false; };
   const mismoLugar = n => { const p = n.o.position, q = n.o.quaternion; return p.x === n.px && p.y === n.py && p.z === n.pz && q.x === n.qx && q.y === n.qy && q.z === n.qz && q.w === n.qw; }, mismaMedida = n => { const e = n.o.scale; return e.x === n.ex && e.y === n.ey && e.z === n.ez; };
   const copiaLugar = n => { const p = n.o.position, q = n.o.quaternion, e = n.o.scale; n.px = p.x; n.py = p.y; n.pz = p.z; n.qx = q.x; n.qy = q.y; n.qz = q.z; n.qw = q.w; n.ex = e.x; n.ey = e.y; n.ez = e.z; };
   function anotar(g) {
@@ -155,26 +163,27 @@ export function crearLotes(motor, mundo) {
 
   // ---------- entrar y salir ----------
   function malla(L, s) { for (const m of L.mallas) if (m.entra(s)) return m; const m = L.halos ? new Halos(L, L.cap || 32) : L.copias ? new Copias(L, Math.max(L.cap || 32, s.veces)) : new Malla(L, Math.max(L.capV || 4000, s.nv), Math.max(L.capI || 8000, s.ni)), o = m.o; o.castShadow = L.cast; o.receiveShadow = L.rec; o.renderOrder = L.ro; o.matrixAutoUpdate = false; o.raycast = () => {}; Object.assign(o.userData, { lote: true, noChoca: true, noPica: true, sinReflejo: !!L.halos }); L.mallas.push(m); raiz.add(o); return m; }
-  function adentro(s) { s.G.alDia = false; malla(s.L, s).suma(s); s.o.layers.mask = s.tapa ? 0 : 1 << CAPA; if (!s.n.fija) { s.o.updateMatrix(); s.o.matrixAutoUpdate = false; } }
-  function afuera(s) { if (!s.malla) return; const m = s.malla; s.G.alDia = false; m.saca(s); s.o.layers.mask = s.tapa ? 0 : 1; if (!s.n.fija) s.o.matrixAutoUpdate = true; s.t = ahora; if (s.L.cast) sombras(); if (!m.partes.size) { raiz.remove(m.o); m.L.copias ? m.o.dispose() : m.geo.dispose(); m.L.mallas.splice(m.L.mallas.indexOf(m), 1); } }
+  function adentro(s) { s.G.alDia = false; malla(s.L, s).suma(s); s.o.layers.mask = s.cab.tapa ? 0 : 1 << CAPA; if (!s.n.fija) { s.o.updateMatrix(); s.o.matrixAutoUpdate = false; } }
+  function afuera(s) { if (!s.malla) return; const m = s.malla; s.G.alDia = false; m.saca(s); s.o.layers.mask = s.cab.tapa ? 0 : 1; if (!s.n.fija) s.o.matrixAutoUpdate = true; s.t = ahora; if (s.L.cast) sombras(); if (!m.partes.size) { raiz.remove(m.o); m.L.copias ? m.o.dispose() : m.geo.dispose(); m.L.mallas.splice(m.L.mallas.indexOf(m), 1); } }
   // se juntan todos los que esperan, ordenados para que cada malla sea de una zona. Uno solo de su clase no gana nada: se dibuja como siempre
   function entrar(E) { const por = new Map(); for (const s of E) (por.get(s.L) || por.set(s.L, []).get(s.L)).push(s); let cast = false;
     for (const [L, S] of por) { cast = cast || L.cast; if (S.length > 1) { for (const s of S) s.or = orden(s.n); S.sort((a, b) => a.or - b.or); } let i = 0; while (i < S.length) { let v = 0, x = 0, c = 0, j = i; while (j < S.length && (j === i || (L.copias || L.halos ? c + S[j].veces <= COPIAS : v + S[j].nv <= PAGINA))) { v += S[j].nv; x += S[j].ni; c += S[j].veces; j++; } L.capV = Math.ceil(v * 1.05); L.capI = Math.ceil(x * 1.05); L.cap = c; for (; i < j; i++) adentro(S[i]); } L.capV = L.capI = L.cap = 0; }
     if (por.size) { if (cast) sombras(); motor.dirty = true; } }
 
   // ---------- antes de cada cuadro ----------
+  const pide = (s, E) => { for (; s; s = s.sigue) { s.ver = true; E.push(s); } };
   function mirar(G, E) {
     let otra = G.g.children.length !== G.hijos;
     if (!otra) for (const n of G.N) { const o = n.o, pa = n.pa, s = n.s; if (pa !== null && o.parent !== pa.o) { otra = true; break; }
       const a = !mismoLugar(n), b = !mismaMedida(n), c = a || (b && n.eq !== n);   // el tamaño de un equipo lo pone la placa
       if (a || b) { copiaLugar(n); G.alDia = false; }
       n.mov = c || (pa !== null && pa.mov); n.vis = o.visible && (pa === null || pa.vis); if (s === null) continue;
-      if (o.geometry !== s.geo || o.material !== s.mat || o.castShadow !== s.L.cast || o.receiveShadow !== s.L.rec || o.renderOrder !== s.L.ro || (o.isInstancedMesh && (o.count !== s.veces || o.instanceMatrix.version !== s.iv || (o.instanceColor ? o.instanceColor.version : 0) !== s.ic))) { SALE.set(o, (SALE.get(o) || 0) + 1); otra = true; continue; }
+      if (o.geometry !== s.geo || otroMaterial(s) || o.castShadow !== s.L.cast || o.receiveShadow !== s.L.rec || o.renderOrder !== s.L.ro || (o.isInstancedMesh && (o.count !== s.veces || o.instanceMatrix.version !== s.iv || (o.instanceColor ? o.instanceColor.version : 0) !== s.ic))) { SALE.set(o, (SALE.get(o) || 0) + 1); otra = true; continue; }
       const capa = o.layers.mask;
-      if (s.malla === null) { s.tapa = capa === 0; if (n.mov) s.t = ahora; else if (!s.fuera && s.L.n > 1 && n.vis && !s.tapa && ahora - s.t > QUIETO) { s.ver = true; E.push(s); } continue; }
-      if (n.mov) { const v = (SALE.get(o) || 0) + 1; SALE.set(o, v); s.fuera = v >= SALIDAS; afuera(s); continue; }
+      if (s.malla === null) { s.tapa = capa === 0; if (n.mov) s.t = ahora; else if (!s.fuera && n.vis && !s.tapa && ahora - s.t > QUIETO && conviene(s)) pide(s, E); continue; }
+      if (n.mov) { const v = (SALE.get(o) || 0) + 1; SALE.set(o, v); s.fuera = v >= SALIDAS; for (let q = s; q; q = q.sigue) afuera(q); continue; }
       if (capa === 0) s.tapa = true; else if (capa === 1) { o.layers.mask = 1 << CAPA; s.tapa = false; }
-      const ver = n.vis && !s.tapa; if (ver !== s.ver) { s.ver = ver; s.malla.ver(s, ver); if (s.L.cast) sombras(); } }
+      const ver = n.vis && !s.tapa; if (ver !== s.ver) { for (let q = s; q; q = q.sigue) { q.ver = ver; q.malla.ver(q, ver); } if (s.L.cast) sombras(); } }
     if (otra) olvidar(G); }
   function materiales() { let L = null; for (const [m, f] of MA) if (cambio(m, f.foto)) (L = L || []).push(m); if (L) for (const G of [...GR.values()]) if (G.S.some(s => [].concat(s.mat).some(m => L.includes(m)))) olvidar(G); }
   // K.no = true: todo se dibuja por separado (para comparar en las pruebas). t: hora del cuadro. ya: juntar todo ahora mismo (al abrir), sin esperar a que se quede quieto
@@ -184,7 +193,7 @@ export function crearLotes(motor, mundo) {
     materiales(); for (const [g, G] of GR) if (g.parent !== mundo) olvidar(G); else mirar(G, E);
     // lo que llega más tarde adentro de un grupo (un modelo que terminó de bajar): se cuentan unos pocos por cuadro
     for (let i = 0; i < 8 && H.length; i++) { const G = GR.get(H[turno++ % H.length]); if (!G) continue; let c = 0; G.g.traverse(() => c++); if (c !== G.N.length) olvidar(G); }
-    if (ya) { E.length = 0; for (const G of GR.values()) for (const s of G.S) if (!s.malla && !s.fuera && s.L.n > 1 && s.n.vis && !s.tapa) { s.ver = true; E.push(s); } } if (E.length) entrar(E);
+    if (ya) { E.length = 0; for (const G of GR.values()) for (const { s, vis } of G.N) if (s && !s.malla && !s.fuera && vis && !s.tapa && conviene(s)) pide(s, E); } if (E.length) entrar(E);
     for (const L of LO.values()) { for (const m of [...L.mallas]) { if (m.muertos > m.usado * 0.5) { const S = [...m.partes]; for (const s of S) afuera(s); entrar(S); } else { m.sube(); m.o.visible = !m.vacia; } } if (!L.n) LO.delete(L.k); } };
   K.ya = () => K.mirar(performance.now(), true);
   K.info = () => { let partes = 0, juntas = 0, mallas = 0; for (const G of GR.values()) for (const s of G.S) { partes++; if (s.malla) juntas++; } for (const L of LO.values()) mallas += L.mallas.length; return { partes, juntas, mallas, lotes: LO.size }; };

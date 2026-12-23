@@ -116,9 +116,9 @@ const LISTA = [
   { id: 'granza', nombre: 'Pedregullo', grupo: 'Playa y calle', usos: ['piso'], color: '#a5a199', metros: [1.4, 1.4], rug: 0.97, macro: 0.1,
     antes(S) { S.p = piedras(S, 56, 6, 0.45, 0.8); }, px(q, S) { const k = S.p[1][q.i], f = lim(S.p[0][q.i] * 2.6); q.t = (0.56 + 0.4 * f) * (0.82 + k * 0.32); if (k > 0.6) tinte(q, 1.04, 0.98, 0.9); q.h2 = f * 0.006; } },
   // ---------- chapa y paneles ----------
-  { id: 'chapaT', nombre: 'Chapa trapezoidal', grupo: 'Chapa y paneles', usos: ['pared', 'techo'], color: '#dfe3e5', metros: [2.02, 3], rug: 0.44, metal: 0.3, macro: 0.05, pie: 0.12, fuerza: 0.8, px: chapaPx('trapezoidal', 0.2525, 0.025) },
-  { id: 'chapaA', nombre: 'Chapa acanalada', grupo: 'Chapa y paneles', usos: ['pared', 'techo'], color: '#dfe3e5', metros: [1.52, 3], rug: 0.44, metal: 0.3, macro: 0.05, pie: 0.12, fuerza: 0.8, px: chapaPx('acanalada', 0.076, 0.018) },
-  { id: 'chapaG', nombre: 'Chapa galvanizada', grupo: 'Chapa y paneles', usos: ['pared', 'techo'], color: '#c3c9cd', metros: [1.52, 3], rug: 0.34, metal: 0.8, macro: 0.08, fuerza: 0.8,
+  { id: 'chapaT', paso: 0.2525, nombre: 'Chapa trapezoidal', grupo: 'Chapa y paneles', usos: ['pared', 'techo'], color: '#dfe3e5', metros: [2.02, 3], rug: 0.44, metal: 0.3, macro: 0.05, pie: 0.12, fuerza: 0.8, px: chapaPx('trapezoidal', 0.2525, 0.025) },
+  { id: 'chapaA', paso: 0.076, nombre: 'Chapa acanalada', grupo: 'Chapa y paneles', usos: ['pared', 'techo'], color: '#dfe3e5', metros: [1.52, 3], rug: 0.44, metal: 0.3, macro: 0.05, pie: 0.12, fuerza: 0.8, px: chapaPx('acanalada', 0.076, 0.018) },
+  { id: 'chapaG', paso: 0.076, nombre: 'Chapa galvanizada', grupo: 'Chapa y paneles', usos: ['pared', 'techo'], color: '#c3c9cd', metros: [1.52, 3], rug: 0.34, metal: 0.8, macro: 0.08, fuerza: 0.8,
     antes(S) { S.p = piedras(S, 60, 8, 0.7, 1); S.f = chapaPx('acanalada', 0.076, 0.018); }, px(q, S) { S.f(q, S); q.t *= 0.93 + S.p[1][q.i] * 0.14; } },   // la «flor» del cinc
   { id: 'cortina', nombre: 'Cortina metálica de enrollar', grupo: 'Chapa y paneles', usos: ['pared'], color: '#c3c8cb', metros: [2, 1.6], rug: 0.4, metal: 0.45, macro: 0.05, pie: 0.1,
     px(q, S) { const t = (q.Y / 0.08) % 1, a = Math.sin(lim(t / 0.86) * Math.PI), n = S.ru(5, 9, 4)[q.i]; q.h2 = t > 0.86 ? -0.004 : a * 0.007; q.t = (t > 0.86 ? 0.5 : 0.93 + 0.07 * a) * (0.97 + n * 0.06); q.r = 0.38 + n * 0.1; } },   // lamas de 8 cm
@@ -171,6 +171,9 @@ const FS_COL = `#include <map_fragment>
   if ( abs( N.y ) > 0.996 ) { obT = vec3( vObE.x, 0.0, vObE.y ); obB = vec3( -vObE.y, 0.0, vObE.x ); } else { obT = normalize( vec3( N.z, 0.0, -N.x ) ); obB = cross( N, obT ); }
   bool llano = abs( N.y ) > 0.7; vec3 t0 = obT; obT = t0 * uObG.x + obB * uObG.y; obB = obB * uObG.x - t0 * uObG.y;
   vec2 q = vec2( dot( vObP, obT ), dot( vObP, obB ) ), dx = dFdx( q ) / uObM.xy, dy = dFdy( q ) / uObM.xy; vec4 c; float vr = 0.0, v2 = 0.0;
+#ifdef OBRA_PASO
+  { float e = 1.0 + 8.0 * smoothstep( 0.13, 0.4, fwidth( q.x ) / OBRA_PASO ); dx *= e; dy *= e; }   // de lejos entran varias ondas de la chapa en un punto de la pantalla: se lee ya promediado, así no vibra
+#endif
 #ifdef OBRA_PIEZAS
   vec2 pz = uObM.xy / uObM.zw; float fi = floor( q.y / pz.y ); q.x += pz.x * ( uObV.x < 0.0 ? obh( vec2( fi, 7.0 ) ) : uObV.x * mod( fi, uObV.x > 0.3 && uObV.x < 0.4 ? 3.0 : 2.0 ) );
   vec2 ce = floor( q / pz ), f = q / pz - ce, st = ( floor( vec2( obh( ce + 3.1 ), obh( ce + 17.7 ) ) * uObM.zw * 0.999 ) + f ) / uObM.zw;
@@ -190,7 +193,7 @@ const FS_NOR = `#include <normal_fragment_maps>
 function materialObra(D, color, o) { const c = HEX.test(color || '') ? color : D.color, cj = HEX.test(o.junta || '') ? o.junta : D.juntaC || c, gi = ((+o.giro || 0) % 360) * Math.PI / 180, k = [D.id, c, cj, gi.toFixed(4), !!o.piso, !!o.doble].join('|'); if (!o.lleva && MT.has(k)) return MT.get(k);
   const [tc, td] = texturas(D), P = D.piezas || [1, 1], u = { uObO: o.lleva || QUIETO, tObC: { value: tc }, tObD: { value: td }, uObC: { value: new THREE.Color(c) }, uObJ: { value: new THREE.Color(cj) }, uObT: { value: new THREE.Vector3(...(D.tono2 || [1, 1, 1])) }, uObM: { value: new THREE.Vector4(D.metros[0], D.metros[1], P[0], P[1]) }, uObV: { value: new THREE.Vector4(D.trabado || 0, D.vario || 0, D.macro ?? 0.05, D.pie || 0) }, uObG: { value: new THREE.Vector3(Math.cos(gi), Math.sin(gi), D.corte || 0) }, uObF: { value: new THREE.Vector4(...(D.fibra || [0, 0, 0, 0])) } };
   const m = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 1, metalness: D.metal || 0, envMapIntensity: D.metal ? 0.9 : 0.6, side: o.doble ? THREE.DoubleSide : THREE.FrontSide, ...(o.piso ? { polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -2 } : {}) }); m.name = 'obra:' + D.id; m.userData.obra = D.id; m.userData.alb = new THREE.Color(c).multiplyScalar(0.95).toArray();   // alb: el color medio, para el rebote de la luz
-  if (D.piezas) m.defines = { ...m.defines, OBRA_PIEZAS: 1 };
+  if (D.piezas) m.defines = { ...m.defines, OBRA_PIEZAS: 1 }; if (D.paso) m.defines = { ...m.defines, OBRA_PASO: D.paso };
   m.onBeforeCompile = sh => { Object.assign(sh.uniforms, u); sh.vertexShader = sh.vertexShader.replace('#include <common>', VS_CAB).replace('#include <project_vertex>', VS_POS);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', FS_CAB).replace('#include <map_fragment>', FS_COL).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = clamp( roughnessFactor * obD.b, 0.04, 1.0 );').replace('#include <normal_fragment_maps>', FS_NOR); };
   m.customProgramCacheKey = () => 'obra2'; m.userData.lleva = v => materialObra(D, color, { ...o, lleva: v }); if (!o.lleva) MT.set(k, m); return m; }   // lleva(v): el mismo material con su propio desfase, para lo que se está arrastrando
