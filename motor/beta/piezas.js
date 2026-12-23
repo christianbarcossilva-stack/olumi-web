@@ -186,7 +186,7 @@ function equipo(dibujo) { return (p, ctx) => { p = sobreTapa(p, ctx); const g = 
   const cuerpo = new THREE.Group(), vivo = est !== 'off'; cuerpo.position.y = y; g.add(cuerpo); const L = dibujo(cuerpo, p, ec, mont, ctx);
   // con modelos del taller (afuera.js), el dibujo devuelve la lista de lo que lleva: [[modelo, { b: color propio }, lugar], …]. Los iguales van juntos aunque tengan distinto estado: el color viaja con cada copia
   if (L) { for (const q of L) Object.assign(q[1] = q[1] || {}, { a: ec, luces: vivo }); AF.armar(cuerpo, L, [0.2, 0.2, 0.2], ctx); }
-  const b0 = +p.piso || 0; if (y - b0 > 0.6 && mont === 'poste') { const palo = cil(g, 0, b0, 0, 0.045, y - b0 + (L ? L.tope ?? 0.2 : -0.05), mat('#9aa3ab', { metalness: 0.4, roughness: 0.5 }), CIL24); palo.castShadow = false; cil(g, 0, b0, 0, 0.11, 0.05, mat('#7d868e', { metalness: 0.4, roughness: 0.6 }), CIL24); }   // el poste sigue un poco más arriba que la abrazadera
+  const b0 = +p.piso || 0; if (y - b0 > 0.6 && mont === 'poste') { cil(g, 0, b0, 0, 0.045, y - b0 + (L ? L.tope ?? 0.2 : -0.05), mat('#9aa3ab', { metalness: 0.4, roughness: 0.5 }), CIL24); cil(g, 0, b0, 0, 0.11, 0.05, mat('#7d868e', { metalness: 0.4, roughness: 0.6 }), CIL24); }   // el poste sigue un poco más arriba que la abrazadera
   const r = L && L.aro || (mont === 'poste' ? 0.62 : 0.34), aro = new THREE.Mesh(new THREE.RingGeometry(r * 0.72, r, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: ec, transparent: true, opacity: mont === 'poste' ? 0.85 : 0.6, depthWrite: false })); aro.position.y = b0 + (L && L.aro ? 0.004 : 0.09); aro.renderOrder = 2; g.add(aro);
   // cambió el estado (se cayó, volvió): se pinta de otro color sin rearmar la pieza
   if (L) g.userData.ponEstado = e => { const c = COL.estado[e] || COL.estado.off, v = e !== 'off', k = g.userData.campoM; g.userData.estado = e; for (const q of L) { q[1].a = c; q[1].luces = v; } if (ctx.afuera) ctx.afuera.pintar(cuerpo, c, v); aro.material.color.set(c); aro.material.opacity = mont === 'poste' ? 0.85 : 0.6; if (k) pintaCampo(k, c, !v); ctx.dirty && ctx.dirty(); };
@@ -194,16 +194,10 @@ function equipo(dibujo) { return (p, ctx) => { p = sobreTapa(p, ctx); const g = 
 // el lugar de un modelo del taller en un equipo: ahí el frente es +x; acá, +z. baja: cuánto apunta para abajo (grados); k: cuántas veces más grande que de verdad; gira: hacia qué costado (radianes)
 const sitio = (x, y, z, baja = 0, k = 1, gira = 0) => new THREE.Matrix4().makeTranslation(x, y, z).multiply(new THREE.Matrix4().makeRotationY(gira)).multiply(new THREE.Matrix4().makeRotationX(baja * Math.PI / 180)).multiply(new THREE.Matrix4().makeRotationY(-Math.PI / 2)).scale(new THREE.Vector3(k, k, k));
 const blanco = () => mat('#f2f4f5', { roughness: 0.45 }), negro = () => mat('#1d2125', { roughness: 0.4, metalness: 0.3 }), led = c => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 1.4 });
-const burbuja = () => mat('#12161a', { roughness: 0.06, metalness: 0.65 }), gris = () => mat('#c3c8cc', { roughness: 0.5, metalness: 0.25 });
+const gris = () => mat('#c3c8cc', { roughness: 0.5, metalness: 0.25 });
 const CIL24 = new THREE.CylinderGeometry(0.5, 0.5, 1, 24);
 function malla(g, geo, m, x, y, z, sx, sy, sz, s = true) { const k = new THREE.Mesh(geo, m); k.position.set(x, y, z); k.scale.set(sx, sy ?? sx, sz ?? sx); g.add(s ? sombra(k) : k); return k; }
-const alFrente = k => { k.rotation.x = Math.PI / 2; return k; };   // un cilindro parado pasa a apuntar hacia adelante (+Z)
-// soporte de un equipo: en pared, placa y brazo hacia adelante; en el techo, caño que baja de una roseta; en columna, brazo corto
-function soporte(g, mont, largo, y = 0) { const b = blanco();
-  if (mont === 'pared') { caja(g, -0.11, y - 0.13, -0.03, 0.11, y + 0.13, 0, b); if (largo > 0.04) alFrente(malla(g, CIL, b, 0, y, largo / 2, 0.06, largo, 0.06)); }
-  else if (mont === 'techo') { malla(g, CIL24, b, 0, y + 0.3, 0, 0.2, 0.025, 0.2); malla(g, CIL, b, 0, y + 0.15, 0, 0.05, 0.3, 0.05); }
-  else if (largo > 0.04) alFrente(malla(g, CIL, b, 0, y, largo / 2, 0.055, largo, 0.055)); }
-// cámaras: bullet (cuerpo con visera, apunta), domo (burbuja oscura), PTZ (domo grande que gira) y ojo de pez (disco chato de techo)
+// ---------- cámaras, Wi-Fi y sensores ----------
 export const CAMARAS = [['bullet', 'Bullet'], ['domo', 'Domo'], ['torreta', 'Torreta (ojo de bola)'], ['ptz', 'PTZ (gira y acerca)'], ['ojo', 'Ojo de pez (360°)'], ['multisensor', 'Panorámica multisensor (180°)'], ['lpr', 'Lectura de matrículas (LPR)'], ['termica', 'Térmica'], ['cubo', 'Cubo de interior']];
 // los modelos del taller (servidor/taller3d/afuera/piezas/camaras.py): el cuerpo, que se inclina, y su soporte según el montaje. Van 2,5 veces más grandes que de verdad; de cerca vision.js los deja en su medida
 const EQ_K = 2.5; function camaraDe(p, mont) { const c = p.clase || 'bullet', techo = mont === 'techo', K = EQ_K, en = (n, y, z, baja = 0, gira = 0, x = 0) => [n, {}, sitio(x, y, z, baja, K, gira)];
@@ -213,10 +207,10 @@ const EQ_K = 2.5; function camaraDe(p, mont) { const c = p.clase || 'bullet', te
   // ojo de pez: contra el techo mira para abajo; en una pared o un poste, para adelante
   if (c === 'ojo') return techo ? [en('cam-ojo', 0, 0)] : mont === 'pared' ? [en('cam-ojo', 0, 0, -90)] : [en('cam-ojo', 0, 0.155, -90), en('sop-disco', 0, 0.155)];
   // las que cuelgan: pegadas al techo o de un cuello que sale de la pared o del poste
-  const z = techo ? 0 : mont === 'pared' ? 0.36 : 0.42, y = techo ? 0 : 0.12, L = techo ? [] : [en('cue-' + mont, y, z)], ojo = p.inclina;
+  const z = techo ? 0 : mont === 'pared' ? 0.36 : 0.42, y = techo ? 0 : 0.12, L = [], ojo = p.inclina;
   if (c === 'torreta') L.push(en('cam-torreta', y, z), en('cam-torreta-ojo', y - 0.046 * K, z, ojo ?? 30)); else if (c === 'ptz') L.push(en('cam-ptz', y, z), en('cam-ptz-ojo', y - 0.128 * K, z, ojo ?? 20));
   else if (c === 'multisensor') { L.push(en('cam-multi', y, z)); for (let i = 0; i < 4; i++) { const a = (i - 1.5) * 0.785; L.push(en('cam-multi-ojo', y - 0.034 * K, z + Math.cos(a) * 0.079 * K, ojo ?? 25, a, Math.sin(a) * 0.079 * K)); } }
-  else L.push(en('cam-domo', y, z), en('cam-domo-ojo', y - 0.035 * K, z, ojo ?? 35)); return L; }
+  else L.push(en('cam-domo', y, z), en('cam-domo-ojo', y - 0.035 * K, z, ojo ?? 35)); if (!techo) L.push(en('cue-' + mont, y, z)); return L; }
 // Wi-Fi: disco de techo o pared, de exterior con sus antenas y enlace punto a punto
 function wifiDe(p, mont) { const K = EQ_K, en = (n, y, z, baja = 0) => [n, {}, sitio(0, y, z, baja, K)], techo = mont === 'techo', z = mont === 'poste' ? 0.155 : 0, sop = mont === 'poste' ? [en('sop-disco', 0, z)] : [];
   if (p.clase === 'enlace') return [en('ap-enlace', 0, techo ? 0 : 0.26, p.inclina ?? 0), en('sop-' + mont, 0, techo ? 0 : 0.26)]; if (p.clase === 'exterior') return [en('ap-exterior', 0, z, techo ? 90 : 0), ...sop]; return techo ? [en('ap-techo', 0.035, 0)] : [en('ap-techo', 0, z, -90), ...sop]; }
