@@ -16,6 +16,7 @@ import { MATERIALES, muestra as muestraObra } from './obra.js?v=2';
 import * as M3 from './muebles3d.js?v=2';
 import { suelo3d, ribete } from './suelos.js?v=1';
 import { DATOS as DMUE } from './muebles-datos.js?v=1';
+import { manchaCampo } from './vision.js?v=1';
 
 // ---------- muebles: Furniture Kit de Kenney (CC0) en muebles.json, el mismo de la oficina de Olumi ----------
 // { v, pal: [[r,g,b]…], m: { clave: { n, b: [ancho, alto, fondo], p: Int16 mm base64, q: Int8 normales base64, k: Uint8 índice de color base64 } } }
@@ -208,7 +209,7 @@ function equipo(dibujo) { return (p, ctx) => { const g = new THREE.Group(), y = 
   const cuerpo = new THREE.Group(); cuerpo.position.y = y; g.add(cuerpo); dibujo(cuerpo, p, ec, mont, ctx);
   const b0 = +p.piso || 0; if (y - b0 > 0.6 && mont === 'poste') { const palo = cil(g, 0, b0, 0, 0.045, y - b0 - 0.05, mat('#9aa3ab', { metalness: 0.4, roughness: 0.5 })); palo.castShadow = false; cil(g, 0, b0, 0, 0.11, 0.05, mat('#7d868e', { metalness: 0.4, roughness: 0.6 })); }
   const r = mont === 'poste' ? 0.62 : 0.34, aro = new THREE.Mesh(new THREE.RingGeometry(r * 0.72, r, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: ec, transparent: true, opacity: mont === 'poste' ? 0.85 : 0.6, depthWrite: false })); aro.position.y = b0 + 0.09; aro.renderOrder = 2; g.add(aro);
-  g.userData.estado = est; g.userData.aro = aro; return g; }; }
+  g.userData.estado = est; g.userData.aro = aro; g.userData.cuerpo = cuerpo; return g; }; }
 const blanco = () => mat('#f2f4f5', { roughness: 0.45 }), negro = () => mat('#1d2125', { roughness: 0.4, metalness: 0.3 }), led = c => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 1.4 });
 const burbuja = () => mat('#12161a', { roughness: 0.06, metalness: 0.65 }), gris = () => mat('#c3c8cc', { roughness: 0.5, metalness: 0.25 });
 const ESF = new THREE.SphereGeometry(0.5, 22, 14), MEDIA = new THREE.SphereGeometry(0.5, 22, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), CIL24 = new THREE.CylinderGeometry(0.5, 0.5, 1, 24);
@@ -221,7 +222,6 @@ function soporte(g, mont, largo, y = 0) { const b = blanco();
   else if (largo > 0.04) alFrente(malla(g, CIL, b, 0, y, largo / 2, 0.055, largo, 0.055)); }
 // cámaras: bullet (cuerpo con visera, apunta), domo (burbuja oscura), PTZ (domo grande que gira) y ojo de pez (disco chato de techo)
 export const CAMARAS = [['bullet', 'Bullet'], ['domo', 'Domo'], ['torreta', 'Torreta (ojo de bola)'], ['ptz', 'PTZ (gira y acerca)'], ['ojo', 'Ojo de pez (360°)'], ['multisensor', 'Panorámica multisensor (180°)'], ['lpr', 'Lectura de matrículas (LPR)'], ['termica', 'Térmica'], ['cubo', 'Cubo de interior']];
-const APERTURA = { bullet: 80, domo: 110, torreta: 100, ptz: 360, ojo: 360, multisensor: 180, lpr: 30, termica: 50, cubo: 110 };
 // bullet: también la de matrículas (más larga, con panel de luz infrarroja) y la térmica (frente oscuro y cuerpo gris)
 function camBullet(g, p, ec, mont, c = 'bullet') { const b = c === 'termica' ? mat('#8e969d', { roughness: 0.5, metalness: 0.3 }) : blanco(), k = new THREE.Group(), z0 = mont === 'techo' ? 0 : 0.26, L = c === 'lpr' ? 1.45 : 1; soporte(g, mont, z0); g.add(k);
   k.position.set(0, mont === 'techo' ? -0.02 : 0, z0); k.rotation.x = (p.inclina ?? (c === 'lpr' ? 8 : 14)) * Math.PI / 180;
@@ -258,13 +258,6 @@ const SWITCHES = [['escritorio', 'De escritorio'], ['rack', 'De rack (1U)'], ['d
 function apExterior(g, p, ec, mont) { const b = blanco(), z0 = mont === 'techo' ? 0 : 0.22; soporte(g, mont, z0);
   if (p.clase === 'enlace') { const k = new THREE.Group(); k.position.set(0, 0, z0 + 0.05); g.add(k); const plato = malla(k, MEDIA, b, 0, 0, 0.12, 0.42, 0.14, 0.42); plato.rotation.x = -Math.PI / 2; alFrente(malla(k, CIL24, b, 0, 0, 0.13, 0.84, 0.02, 0.84)); alFrente(malla(k, CIL, negro(), 0, 0, 0.3, 0.05, 0.3, 0.05));   /* el plato mira hacia adelante, con el alimentador al centro */ malla(k, BOLA, led(ec), 0, -0.3, 0.02, 0.03, 0.03, 0.03, false); return; }
   caja(g, -0.1, -0.18, z0 - 0.03, 0.1, 0.18, z0 + 0.07, b); for (const x of [-0.07, 0.07]) malla(g, CIL, b, x, 0.36, z0 + 0.02, 0.025, 0.36, 0.025); malla(g, BOLA, led(ec), 0, -0.1, z0 + 0.075, 0.03, 0.03, 0.03, false); }
-// campo de visión en el piso: abanico (o disco, si ve todo alrededor) que se apaga hacia lo lejos, con el borde marcado
-function campoVision(g, p, ec) { const al = p.alcance ?? 25, ap = Math.min(360, p.apertura || APERTURA[p.clase] || 90) * Math.PI / 180; if (!al) return;
-  const y = (+p.piso || 0) + 0.07 - (g.position.y || 0), capa = (r, op) => { const geo = ap >= 6.28 ? new THREE.CircleGeometry(r, 48) : new THREE.CircleGeometry(r, 32, Math.PI / 2 - ap / 2, ap); geo.rotateX(-Math.PI / 2);
-    const k = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: ec, transparent: true, opacity: op, depthWrite: false, side: THREE.DoubleSide })); k.position.y = y; k.rotation.y = Math.PI; k.renderOrder = 1; k.userData.campo = true; g.add(k); };
-  capa(al, ap >= 6.28 ? 0.035 : 0.05); capa(al * 0.55, ap >= 6.28 ? 0.035 : 0.05);
-  const v = []; if (ap < 6.28) v.push(0, 0, 0); for (let i = 0; i <= 32; i++) { const a = -ap / 2 + ap * i / 32; v.push(Math.sin(a) * al, 0, Math.cos(a) * al); } if (ap < 6.28) v.push(0, 0, 0);
-  const l = new THREE.Line(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(v, 3)), new THREE.LineBasicMaterial({ color: ec, transparent: true, opacity: 0.4, depthWrite: false })); l.position.y = y + 0.01; l.renderOrder = 1; l.userData.campo = true; g.add(l); }
 // sensores y control de acceso
 export const SENSORES = [['mov', 'Movimiento'], ['humo', 'Humo'], ['temp', 'Temperatura y humedad'], ['puerta', 'Apertura de puerta'], ['sirena', 'Sirena'], ['acceso', 'Control de acceso (lector)']];
 function sensorDib(g, p, ec, mont) { const b = blanco(), c = p.clase || 'mov';
@@ -423,7 +416,7 @@ function tramoPared(g, a, b, o, hs, segs) { if (o.curva && Math.abs(o.curva) > 0
   const seg = (s0, s1, y0, y1, m, gro = gr) => { if (s1 - s0 < 0.005 || y1 - y0 < 0.005) return; const macizo = m === mP; if (macizo && (cA || o.capa0)) { pintada(s0, s1, y0, y1); return; } if (macizo && MUROS[t]) m = matTex(texMuro(t), MUROS[t].pinta ? (o.color || '#eceeef') : '#ffffff', [(s1 - s0) / MUROS[t].m[0], (y1 - y0) / MUROS[t].m[1]], { roughness: t === 'chapa' || t === 'panel' ? 0.6 : 0.93 }); const k = new THREE.Mesh(CAJA, m); k.scale.set(s1 - s0, y1 - y0, gro); k.position.set(a[0] + dx * (s0 + s1) / 2, y + (y0 + y1) / 2, a[1] + dz * (s0 + s1) / 2); k.rotation.y = ang; k.castShadow = !m.transparent; k.receiveShadow = true; g.add(k);
     if (o.revoque && macizo) { const q = new THREE.Mesh(CAJA, mRe), off = (gro / 2 + 0.006) * o.dentro; q.scale.set(s1 - s0, y1 - y0, 0.012); q.position.copy(k.position); q.position.x -= dz * off; q.position.z += dx * off; q.rotation.y = ang; q.receiveShadow = true; g.add(q); } };   // la cara de adentro, pintada de otro color (ladrillo a la vista afuera, revoque adentro)
   const mRe = o.revoque ? mat(o.revoque, { roughness: 0.92 }) : null;
-  const duro = (s0, s1, y0, y1) => { s0 = Math.max(0, s0); s1 = Math.min(len, s1); if (s1 - s0 > 0.02 && y1 - y0 > 0.3) segs.push([a[0] + dx * s0, a[1] + dz * s0, a[0] + dx * s1, a[1] + dz * s1, gr / 2, y + y0, y + y1]); };
+  const duro = (s0, s1, y0, y1) => { s0 = Math.max(0, s0); s1 = Math.min(len, s1); if (s1 - s0 > 0.02 && y1 - y0 > 0.3) segs.push([a[0] + dx * s0, a[1] + dz * s0, a[0] + dx * s1, a[1] + dz * s1, gr / 2, y + y0, y + y1, undefined, undefined, /^(vidrio|cortina|reja)$/.test(t) ? 'vidrio' : undefined]); };   // por un vidrio se ve: lo usa el campo de las cámaras (vision.js)
   // (16/12) zócalo: una tabla de 7 cm al pie de la pared, del lado de adentro del recinto (solo en paredes de mampostería o yeso, y no con las paredes al ras)
   const zocalo = (s0, s1) => { if (!o.dentro || alto < 0.5 || t === 'media' || t === 'chapa' || t === 'panel' || s1 - s0 < 0.08) return; s0 = Math.max(0.02, s0); s1 = Math.min(len - 0.02, s1); if (s1 - s0 < 0.08) return;
     const off = gr / 2 + (o.revoque ? 0.018 : 0.006), nx = -dz * o.dentro, nz = dx * o.dentro, k = new THREE.Mesh(CAJA, mat('#f5f5f2', { roughness: 0.45 })); k.scale.set(s1 - s0, 0.075, 0.012);
@@ -437,7 +430,7 @@ function tramoPared(g, a, b, o, hs, segs) { if (o.curva && Math.abs(o.curva) > 0
     else { seg(s0, s1, 0, alto, mP); zocalo(s0, s1); } };
   const A = (hs || []).map(h => ({ ...(ABERTURAS[h.k] || ABERTURAS.puerta), ...h, _o: h })).map(h => { const w = Math.min(h.w, len - 0.2), a0 = Math.min(Math.max(0.1, h.a), len - 0.1 - w); return { ...h, w, a0, a1: a0 + w }; }).filter(h => h.w > 0.3).sort((m, n) => m.a0 - n.a0);
   let s = o.e0 ? -gr / 2 : o.t0 || 0; for (const h of A) { if (h.a0 < s) continue; lleno(s, h.a0); s = h.a1; const y0 = Math.min(h.y || 0, alto), top = Math.min((h.y || 0) + h.h, alto);
-    if (y0 > 0) seg(h.a0, h.a1, 0, y0, mP); if (h.y) duro(h.a0, h.a1, 0, h.y); if (top < alto) seg(h.a0, h.a1, top, alto, t === 'vidrio' ? mV : mP, t === 'vidrio' ? 0.03 : gr);
+    if (y0 > 0) seg(h.a0, h.a1, 0, y0, mP); if (h.y) duro(h.a0, h.a1, 0, h.y); if (real - (h.y || 0) - h.h > 0.1) (segs.altos = segs.altos || []).push([a[0] + dx * h.a0, a[1] + dz * h.a0, a[0] + dx * h.a1, a[1] + dz * h.a1, gr / 2, y + (h.y || 0) + h.h, y + real]); if (top < alto) seg(h.a0, h.a1, top, alto, t === 'vidrio' ? mV : mP, t === 'vidrio' ? 0.03 : gr);
     if (top - y0 < (h.h < 0.6 ? 0.2 : 0.4) || h.acc) continue;   // la puerta con control de acceso trae su marco y su hoja; con las paredes al ras o cortadas por debajo no hay marco ni hoja
     if (dibujarAbertura(g, h, { x: a[0] + dx * h.a0, z: a[1] + dz * h.a0, dx, dz, ang, y: y + y0, H: top - y0, corte: (h.y || 0) + h.h > alto + 0.01 && alto < real - 0.01, gr, dentro: o.dentro, aluminio: o.aluminio, abierta: o.abierta ? o.abierta(h._o) : false, segs })) continue;
     const tinte = h.hc && (CON_HOJA.has(h.k) || h.k === 'paso') ? mat(h.hc, { roughness: 0.42, metalness: 0.1 }) : null, mF = tinte || mM;   // puerta pintada: la hoja y el marco del mismo color
@@ -445,7 +438,7 @@ function tramoPared(g, a, b, o, hs, segs) { if (o.curva && Math.abs(o.curva) > 0
     if (h.k === 'ventana') { seg(h.a0, h.a1, y0, y0 + 0.05, mM, gr + 0.07); seg(h.a0 + 0.035, h.a1 - 0.035, y0 + 0.05, top - 0.05, mV, 0.025); seg((h.a0 + h.a1) / 2 - 0.02, (h.a0 + h.a1) / 2 + 0.02, y0 + 0.05, top - 0.05, mM, 0.04); }
     else if (h.k === 'porton') seg(h.a0, h.a1, top - 0.4, top - 0.05, mat('#b9bec3', { metalness: 0.6, roughness: 0.4 }), gr + 0.14);   // cortina enrollada arriba: portón abierto
     else if (h.k !== 'paso') { const ab = o.abierta ? o.abierta(h._o) : false, an = ab ? Math.PI / 2 : 0, lado = typeof ab === 'number' ? ab : o.dentro || 1, nx = -dz * lado, nz = dx * lado, c = Math.cos(an), sn = Math.sin(an);   // hojas cerradas; abiertas (con E, recorriendo) giran hacia el lado contrario de quien la abre
-      if (!ab && segs) segs.push([a[0] + dx * h.a0, a[1] + dz * h.a0, a[0] + dx * h.a1, a[1] + dz * h.a1, gr / 2 + 0.03, y + y0, y + top, undefined, undefined, 'puerta']);   // la puerta cerrada no se atraviesa (el camino del clic sí la cuenta como paso: la abre al llegar)
+      if (!ab && segs) segs.push([a[0] + dx * h.a0, a[1] + dz * h.a0, a[0] + dx * h.a1, a[1] + dz * h.a1, gr / 2 + 0.03, y + y0, y + top, undefined, undefined, 'puerta', h.k === 'vidrio']);   // la puerta cerrada no se atraviesa (el camino del clic sí la cuenta como paso: la abre al llegar)
       // la hoja: de madera, de aluminio y vidrio (marco, zócalo y paño) o de aluminio ciega, según la puerta o lo que diga la pared («hojas»)
       const hoja = (s0, w, sent) => { const ux = dx * sent * c + nx * sn, uz = dz * sent * c + nz * sn, H = top - y0 - 0.07, G = new THREE.Group(), th = h.k === 'vidrio' ? 'vidrio' : tinte ? 'pintada' : h.hoja || o.hojas || '';
         G.position.set(a[0] + dx * s0 + ux * w / 2, y + (y0 + top - 0.07) / 2 + 0.01, a[1] + dz * s0 + uz * w / 2); G.rotation.y = Math.atan2(-uz, ux); g.add(G);
@@ -2241,9 +2234,9 @@ export const TIPOS = {
 
   // equipos (Ondi). y = altura de montaje; uid = vínculo con el equipo real de la app (UniFi, Meraki o cargado a mano)
   camara: { n: 'Cámara', g: 'Equipos', forma: 'punto', capa: 'equipos', equipo: 'cam', ondi: 'camara', etiqueta: p => p.nombre, def: { y: 6, alcance: 25, clase: 'bullet' },
-    campos: [...EQ_CAMPOS.slice(0, 1), { k: 'clase', n: 'Modelo de cámara', t: 'sel', ops: CAMARAS }, ...EQ_CAMPOS.slice(1, 7), MONT, BASE, { k: 'inclina', n: 'Inclinación (°)', t: 'num', min: 0, max: 80, paso: 1 }, { k: 'alcance', n: 'Alcance (m)', t: 'num', min: 0, max: 200, paso: 1 }, { k: 'apertura', n: 'Apertura (°)', t: 'num', min: 10, max: 360, paso: 5 }, EQ_CAMPOS[7]],
+    campos: [...EQ_CAMPOS.slice(0, 1), { k: 'clase', n: 'Modelo de cámara', t: 'sel', ops: CAMARAS }, ...EQ_CAMPOS.slice(1, 7), MONT, BASE, { k: 'inclina', n: 'Inclinación (°)', t: 'num', min: 0, max: 80, paso: 1 }, { k: 'alcance', n: 'Alcance (m)', t: 'num', min: 0, max: 200, paso: 1 }, { k: 'apertura', n: 'Apertura (°)', t: 'num', min: 10, max: 360, paso: 5 }, { k: 'mp', n: 'Resolución', t: 'sel', ops: [['', '4 MP'], [2, '2 MP (Full HD)'], [5, '5 MP'], [6, '6 MP'], [8, '8 MP (4K)'], [12, '12 MP']] }, EQ_CAMPOS[7]],
     variantes: CAMARAS.map(([clase, n]) => ({ n: 'Cámara ' + n.replace(/ \(.*/, '').toLowerCase().replace('ptz', 'PTZ'), o: { clase } })),
-    armar: equipo((g, p, ec, mont) => { const c = p.clase || 'bullet'; if (c === 'domo' || c === 'ptz') camDomo(g, p, ec, mont, c === 'ptz'); else if (c === 'ojo') camOjo(g, p, ec, mont); else if (c === 'torreta') camTorreta(g, p, ec, mont); else if (c === 'multisensor') camMulti(g, p, ec, mont); else if (c === 'cubo') camCubo(g, p, ec, mont); else camBullet(g, p, ec, mont, c); campoVision(g, p, ec); }) },
+    armar: equipo((g, p, ec, mont) => { const c = p.clase || 'bullet'; if (c === 'domo' || c === 'ptz') camDomo(g, p, ec, mont, c === 'ptz'); else if (c === 'ojo') camOjo(g, p, ec, mont); else if (c === 'torreta') camTorreta(g, p, ec, mont); else if (c === 'multisensor') camMulti(g, p, ec, mont); else if (c === 'cubo') camCubo(g, p, ec, mont); else camBullet(g, p, ec, mont, c); manchaCampo(g, p, ec); }) },
   ap: { n: 'Wi-Fi (punto de acceso)', g: 'Equipos', forma: 'punto', capa: 'equipos', ondi: 'ap', equipo: 'ap', etiqueta: p => p.nombre, def: { y: 8, clase: 'techo' },
     campos: [...EQ_CAMPOS.slice(0, 1), { k: 'clase', n: 'Tipo', t: 'sel', ops: [['techo', 'De techo o pared (disco)'], ['exterior', 'De exterior (antenas)'], ['enlace', 'Enlace punto a punto (antena plato)']] }, ...EQ_CAMPOS.slice(1)],
     variantes: [{ n: 'Wi-Fi de techo', o: { clase: 'techo' } }, { n: 'Wi-Fi de exterior', o: { clase: 'exterior', y: 6 } }, { n: 'Enlace punto a punto', o: { clase: 'enlace', y: 10 } }],
