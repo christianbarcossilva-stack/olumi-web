@@ -36,10 +36,64 @@ def sombra(P, N, Z, apoyo='piso', rayos=36, alcance=.45, follaje=False, mide=Non
     if follaje: i = np.unique(Z['hoja']); S[i] = .3 + .7 * S[i]
     return S
 
+# Una cara plana de cuatro lados se corta con líneas derechas, de lado a lado, justo donde cambia la sombra (donde apoya un estante, donde llega una mesada): partiéndola en triángulos sueltos, una
+# sombra derecha salía con dientes (23/12). Las líneas se eligen de a una: la que más mejora. El borde que comparten dos caras se corta igual en las dos y no queda rendija.
+def cuadricular(P, N, U, Z, mide, paso, error, lineas=6):
+    P, N, U = list(P), list(N), list(U); lugar = lambda i: tuple(np.round(P[i], 4)); base = lambda c, x: np.maximum(0, 1 - np.where(x[:, None] < c, (c - x[:, None]) / np.diff(c, prepend=-1e9), (x[:, None] - c) / np.diff(c, append=1e9))); ED = {}, {}; sale = {}; FI = set()
+    for z, T in Z.items():
+        T = [tuple(int(i) for i in t) for t in T]; lado = {}; sale[z] = L = []; usado = set()
+        for k, t in enumerate(T):
+            for i in range(3): lado[t[i], t[(i + 1) % 3]] = k
+        for k, t in enumerate(T):
+            if k in usado: continue
+            for i in range(3):
+                a, b, c = t[i], t[(i + 1) % 3], t[(i + 2) % 3]; o = lado.get((c, b), -1)   # b–c, la diagonal
+                if o <= k or o in usado: continue
+                d = next(v for v in T[o] if v not in (b, c)); e, g = P[b] - P[a], P[c] - P[a]; w, h = np.linalg.norm(e), np.linalg.norm(g); fn = np.cross(e, g) / max(w * h, 1e-12)
+                if min(w, h) < .03 or w * h < .006 or np.abs(P[a] + P[d] - P[b] - P[c]).max() > 2e-4 or np.abs(U[a] + U[d] - U[b] - U[c]).max() > 2e-3 or abs(e @ g) > .01 * w * h or min(N[v] @ fn for v in (a, b, c, d)) < .999: continue
+                nx, ny = (int(np.clip(np.ceil(q / paso * 1.6), 4, 40)) for q in (w, h)); X, Y = (np.arange(nx) + .5) / nx, (np.arange(ny) + .5) / ny; F = np.array([[mide(P[a] + e * x + g * y, fn, fn) for x in X] for y in Y]); ve = F > .03
+                if not ve.any() or (F[ve].mean() < .12): break
+                while not ve.all():   # lo enterrado en otra pieza no se ve: toma el valor de al lado y no arrastra al resto
+                    q = np.pad(np.where(ve, F, 0), 1); m = np.pad(ve.astype(float), 1); n = m[:-2, 1:-1] + m[2:, 1:-1] + m[1:-1, :-2] + m[1:-1, 2:]; q = q[:-2, 1:-1] + q[2:, 1:-1] + q[1:-1, :-2] + q[1:-1, 2:]; hoy = ~ve & (n > 0); F[hoy] = q[hoy] / n[hoy]; ve = ve | hoy
+                CX, CY = np.array([0., 1.]), np.array([0., 1.]); ay = lambda cx, cy: (lambda A, B: (lambda C: (C, np.sqrt(((A @ C @ B.T - F) ** 2).mean())))(np.linalg.pinv(A, 1e-6) @ F @ np.linalg.pinv(B, 1e-6).T))(base(cy, Y), base(cx, X)); C, er = ay(CX, CY)
+                while er > error * .55:
+                    O = [(ay(np.sort(np.append(CX, i / nx)), CY)[1], 0, i / nx) for i in range(1, nx) if np.abs(CX - i / nx).min() * w > .02] * (len(CX) < lineas + 2) + [(ay(CX, np.sort(np.append(CY, j / ny)))[1], 1, j / ny) for j in range(1, ny) if np.abs(CY - j / ny).min() * h > .02] * (len(CY) < lineas + 2)
+                    if not O or min(O)[0] > er * .97: break
+                    _, eje, v = min(O); CX, CY = (np.sort(np.append(CX, v)), CY) if not eje else (CX, np.sort(np.append(CY, v))); C, er = ay(CX, CY)
+                if len(CX) + len(CY) == 4: break
+                usado |= {k, o}; M = np.zeros((len(CY), len(CX)), int)
+                for j, y in enumerate(CY):
+                    for i_, x in enumerate(CX):
+                        q = (a, b, c, d)[(x == 1) + 2 * (y == 1)] if x in (0, 1) and y in (0, 1) else -1
+                        if q < 0: q = len(P); P.append(P[a] + e * x + g * y); N.append(fn); U.append(U[a] + (U[b] - U[a]) * x + (U[c] - U[a]) * y)
+                        M[j, i_] = q
+                for (p, q), R in (((a, b), M[0]), ((c, d), M[-1]), ((a, c), M[:, 0]), ((b, d), M[:, -1])):
+                    kE = tuple(sorted((lugar(p), lugar(q)))); D = np.array(kE[1]) - kE[0]
+                    for v in R[1:-1]: r = round(float((P[v] - kE[0]) @ D / (D @ D)), 5); ED[0].setdefault(kE, {}).setdefault(r, None); ED[1].setdefault(int(v), {})[kE] = r
+                for j in range(len(CY) - 1):
+                    for i_ in range(len(CX) - 1): p, q, r, u = M[j, i_], M[j, i_ + 1], M[j + 1, i_], M[j + 1, i_ + 1]; cj, ci = C[j:j + 2, i_:i_ + 2]; dos = [(p, q, u), (p, u, r)] if abs(cj[0] - ci[1]) <= abs(cj[1] - ci[0]) else [(p, q, r), (q, u, r)]; L += dos; FI.update(dos)
+                break
+        L += [t for k, t in enumerate(T) if k not in usado]
+    # las caras vecinas, cortadas en los mismos puntos
+    PU = {};  [PU.setdefault(q, {}).__setitem__(kE, float(n)) for kE in ED[0] for n, q in enumerate(kE)]; dato = lambda v: ED[1].get(v) or PU.get(lugar(v), {}) if v in ED[1] or lugar(v) in PU else {}
+    for z in sale:
+        cola, L = sale[z], []
+        while cola:
+            t = cola.pop(); hay = False
+            for i in range(3):
+                a, b, c = t[i], t[(i + 1) % 3], t[(i + 2) % 3]; A, B = dato(a), dato(b); kE = next((k for k in A if k in B and k in ED[0]), None)
+                if kE is None: continue
+                lo, hi = sorted((A[kE], B[kE])); M = sorted(r for r in ED[0][kE] if lo + 1e-4 < r < hi - 1e-4)
+                if not M: continue
+                r = M[len(M) // 2]; x = (r - A[kE]) / (B[kE] - A[kE]); v = len(P); P.append(P[a] + (P[b] - P[a]) * x); N.append(uni(N[a] + (N[b] - N[a]) * x)); U.append(U[a] + (U[b] - U[a]) * x); ED[1][v] = {kE: r}; dos = [(a, v, c), (v, b, c)]; cola += dos; FI.update(dos if t in FI else ()); hay = True; break
+            if not hay: L.append(t)
+        sale[z] = np.array(L, int).reshape(-1, 3)
+    return np.array(P), np.array(N), np.array(U), sale, FI
+
 # Una cara grande con cuatro vértices solo sabe de sus esquinas, y las esquinas suelen estar metidas en un marco: la pizarra blanca salía gris (23/12). Acá se mide por toda la superficie, se
 # elige para cada vértice el valor que mejor la reproduce (mínimos cuadrados) y, donde igual no alcanza, se parte la cara. Lo que queda enterrado en otra pieza no cuenta: no se ve.
 def sombrear(P, N, U, Z, apoyo='piso', rayos=36, alcance=.45, follaje=False, paso=.05, error=.07, lado=.06, vueltas=5, tope=1.6):
-    mide = medidor(P, Z, apoyo, rayos, alcance, follaje); S0 = sombra(P, N, Z, mide=mide); P, N, U, S0 = list(P), list(N), list(U), list(S0); Z = {z: [tuple(int(i) for i in t) for t in T] for z, T in Z.items()}; n0 = sum(map(len, Z.values()))
+    mide = medidor(P, Z, apoyo, rayos, alcance, follaje); n0 = sum(map(len, Z.values())); P, N, U, Z, FI = cuadricular(P, N, U, Z, mide, paso, error) if error < 1 else (P, N, U, Z, ()); S0 = sombra(P, N, Z, mide=mide); P, N, U, S0 = list(P), list(N), list(U), list(S0); Z = {z: [tuple(int(i) for i in t) for t in T] for z, T in Z.items()}; n0 = max(n0, sum(map(len, Z.values())))
     GR = {k: np.array([((a + 1 / 3) / k, (b + 1 / 3) / k) for a in range(k) for b in range(k - a)] + [((a + 2 / 3) / k, (b + 2 / 3) / k) for a in range(k) for b in range(k - a - 1)]) for k in range(1, 13)}; prob = {}   # puntos parejos adentro de un triángulo
     def prueba(t):
         if t not in prob:
@@ -57,9 +111,9 @@ def sombrear(P, N, U, Z, apoyo='piso', rayos=36, alcance=.45, follaje=False, pas
         x = np.clip(x, 0, 1); mal = (((w * x[q]).sum(1) - b) ** 2) * (p > 0); k = np.repeat(np.arange(len(T)), [len(a[1]) for a in R]); mal = np.sqrt(np.bincount(k, mal, len(T)) / np.maximum(np.bincount(k, p > 0, len(T)), 1))
         if v == vueltas or len(T) > tope * n0 + 200: break
         pos = lambda i: tuple(np.round(P[i], 4)); corta = set()
-        for t, m, a in zip(T, mal, R):   # ni las tiras finas, ni el fondo oscuro de un mueble cerrado, ni lo que mira al piso valen un triángulo más. Se marcan lados por su lugar, no por su vértice: la cara de al lado se parte igual y no queda rendija
+        for t, m, a in zip(T, mal, R):   # ni lo que ya se cortó derecho, ni las tiras finas, ni el fondo oscuro de un mueble cerrado, ni lo que mira al piso valen un triángulo más. Se marcan lados por su lugar, no por su vértice: la cara de al lado se parte igual y no queda rendija
             L = [np.linalg.norm(P[t[i]] - P[t[(i + 1) % 3]]) for i in range(3)]
-            if m > error and max(L) > lado and 2 * a[2] > max(L) * lado * .7 and a[1].mean() > .12 and a[3] > -.5: corta |= {frozenset((pos(t[i]), pos(t[(i + 1) % 3]))) for i in range(3) if L[i] > max(lado, max(L) * .62)}
+            if m > error and max(L) > lado and 2 * a[2] > max(L) * lado * .7 and a[1].mean() > .3 and a[3] > -.5 and t not in FI: corta |= {frozenset((pos(t[i]), pos(t[(i + 1) % 3]))) for i in range(3) if L[i] > max(lado, max(L) * .62)}
         if not corta: break
         medio = {}
         def mitad(i, j):
