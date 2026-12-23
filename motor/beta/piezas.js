@@ -19,6 +19,7 @@ import { tiposAscensor, contornoAsc, medidasAsc } from './ascensor.js?v=10';
 import { MATERIALES, muestra as muestraObra } from './obra.js?v=8';
 import * as M3 from './muebles3d.js?v=15';
 import * as AF from './afuera.js?v=2';
+import * as CE from './cerco.js?v=1';
 import { suelo3d, ribete } from './suelos.js?v=11';
 import { manchaCampo } from './vision.js?v=16';
 import { LETRAS } from './letras.js?v=12';
@@ -567,10 +568,8 @@ function armarAcceso(p, ctx) { const g = new THREE.Group(), os = oscuro(), c = A
     g.userData.anima = [{ o: rot, eje: 'ry', cerrado: 0, vuelta: 2 * Math.PI / 3 }]; const m = luz(); luces.push(m); caja(g, x0 - 0.26, 0.985, 0.12, x0 - 0.04, 0.995, 0.34, m); if (os) luces.push(brillo(g, x0 - 0.15, 1.05, 0.23, 0.6, col, 0.5).material); }
   else {
     // barrera vehicular: columna, brazo a rayas que sube y la línea de frenado punteada en el piso
-    const amarillo = mat('#e6b422', { roughness: 0.5 }), rojo = mat('#d0342c', { roughness: 0.5 }), blanco2 = mat('#f4f5f7', { roughness: 0.5 });
-    caja(g, -w / 2 - 0.42, 0, -0.18, -w / 2 - 0.06, 1.05, 0.18, amarillo); caja(g, -w / 2 - 0.44, 1.05, -0.2, -w / 2 - 0.04, 1.1, 0.2, marco);
-    const o = new THREE.Group(); o.position.set(-w / 2 - 0.12, 0.95, 0); g.add(o); for (let x = 0, i = 0; x < w + 0.1; x += 0.5, i++) caja(o, x, -0.04, -0.035, Math.min(w + 0.1, x + 0.5), 0.04, 0.035, i % 2 ? blanco2 : rojo);
-    caja(g, w / 2 + 0.15, 0, -0.04, w / 2 + 0.23, 0.82, 0.04, marco); caja(g, w / 2 + 0.08, 0.82, -0.06, w / 2 + 0.3, 0.86, 0.06, marco);   // horquilla de apoyo
+    const b = new THREE.Group(); b.position.x = -w / 2 - 0.25; g.add(b); const o = CE.barreraAuto(b, w + 0.15, '#e6b422', 0.22);
+    caja(g, w / 2 + 0.05, 0, 0.15, w / 2 + 0.13, 0.86, 0.23, marco); for (const z of [0.145, 0.225]) caja(g, w / 2 + 0.04, 0.84, z, w / 2 + 0.14, 1.0, z + 0.012, marco);   // horquilla de apoyo
     pon(punteado([[-w / 2, 0.7], [w / 2, 0.7]], 0.08, 0.05, 0.4, 0.22), piso); pon(new THREE.PlaneGeometry(w, 2.8).rotateX(-Math.PI / 2).translate(0, 0.048, 1.4), velo);
     g.userData.anima = [{ o, eje: 'rz', cerrado: 0, abierto: 1.42 }]; caja(g, -w / 2 - 0.75, 0, 1.9, -w / 2 - 0.6, 1.0, 2.05, marco); lector(-w / 2 - 0.675, 1.1, 2.07); }
   g.userData.luces = luces; g.userData.pisos = [piso, velo]; g.userData.sinAplanar = true; return g; }
@@ -895,13 +894,11 @@ function cercoTramo(g, p, P, h, gr) {
           for (let j = 0; j < n; j++) { const f = (j + 0.5) / n; it.push([a[0] + (b[0] - a[0]) * f, 0, a[1] + (b[1] - a[1]) * f, d, 0.6, hb, l - 0.18]); } }
         lote(g, JERSEY, mat(c, { roughness: 0.85 }), it); return; }
       if (p.tipo === 'baranda') { const ca = p.color ? mat(p.color, { roughness: 0.5, metalness: 0.3 }) : mat('#8f979d', { roughness: 0.5, metalness: 0.4 }), it = aLoLargo(P, 2.4).map(([x, z, d]) => [x, h / 2, z, d, 0.06, h, 0.06]); for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]), r = Math.atan2(b[0] - a[0], b[1] - a[1]); for (const y of [h - 0.03, h * 0.5]) it.push([(a[0] + b[0]) / 2, y, (a[1] + b[1]) / 2, r, 0.05, 0.05, L]); } lote(g, CAJA, ca, it); return; }
-      const postes = aLoLargo(P, gr ? 4 : 3), col = gr ? '#9aa3ab' : p.tipo === 'hormigon' ? ('#b8bcbf') : '#8c949b', w = p.tipo === 'hormigon' ? 0.13 : 0.07;
-      lote(g, CAJA, mat(col, { roughness: 0.7, metalness: gr ? 0.5 : 0.1 }), postes.map(([x, z, d]) => [x, h / 2, z, d, w, h, w]));
-      // malla vista como una superficie apenas visible (de lejos se lee la línea del cerco sin tapar lo de atrás)
-      if (!gr) { const v = [], ix = []; for (let i = 0; i < P.length; i++) { v.push(P[i][0], 0.05, P[i][1], P[i][0], h, P[i][1]); if (i) { const j = i * 2; ix.push(j - 2, j - 1, j, j - 1, j + 1, j); } }
-        const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); geo.setIndex(ix); geo.computeVertexNormals();
-        const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: '#5f676e', transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false })); g.add(m); }
-      const riel = new THREE.Mesh(cintaVertical(P, gr ? 0.32 : 0.06, gr ? 0.55 : h - 0.03), mat(gr ? '#c2c8cd' : col, { metalness: gr ? 0.6 : 0.1, roughness: 0.4, side: THREE.DoubleSide })); g.add(sombra(riel)); return;
+      // postes a paso fijo y, además, uno en cada punta y en cada esquina
+      const Q = aLoLargo(P, gr ? 4 : 3); P.forEach(([x, z], i) => { if (!Q.some(q => Math.hypot(q[0] - x, q[1] - z) < 0.6)) { const a = P[Math.max(0, i - 1)], b = P[i ? i : 1]; Q.push([x, z, Math.atan2(b[0] - a[0], b[1] - a[1])]); } });
+      if (gr) return CE.guardarrail(g, P, Q);
+      const T = p.pts, area = T.reduce((s, a, i) => { const b = T[(i + 1) % T.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0);   // cerrado: los brazos con púa miran para afuera
+      CE.tejido(g, P, Q, h, { hormigon: p.tipo === 'hormigon', pua: !!p.pua && h > 1.5, color: p.tipo === 'malla' ? p.color : '', lado: (p.cerrado ? (area > 0 ? -1 : 1) : 1) * (p.puaAl ? -1 : 1) });
 }
 function garita(p) { const g = new THREE.Group(), os = oscuro(), w = p.ancho / 2, d = p.fondo / 2, H = 2.75, V = 1.3, base = p.color && p.color !== '#f5f6f7' ? p.color : '#8d949a';
   const pa = mat(base, { roughness: 0.85 }), losa = mat('#eef0f1', { roughness: 0.6 }), vid = mat('#28333d', { roughness: 0.2, metalness: 0.3, emissive: os ? '#ffdcaa' : '#000000', emissiveIntensity: os ? 0.5 : 0 }), rej = mat('#b7bcc0', { metalness: 0.5, roughness: 0.5 }), am = mat('#f2c230', { roughness: 0.55 }), ver = mat('#c9c8c1', { roughness: 0.95 });
@@ -1398,7 +1395,7 @@ export const TIPOS = {
       // la isla va por encima de las calles que cruzan por el centro (más alta y dibujada adelante)
       if (p.isla > 0) { const ad = { polygonOffset: true, polygonOffsetFactor: -14, polygonOffsetUnits: -12 }, i = new THREE.Mesh(new THREE.CylinderGeometry(p.isla, p.isla + 0.2, 0.35, 48), matSuelo('pasto', ad, 0.5)); i.position.y = 0.175; g.add(sombra(i)); const cir = r => { const l = []; for (let k = 0; k < 48; k++) l.push([r * Math.cos(k / 48 * 6.2832), -r * Math.sin(k / 48 * 6.2832)]); return l; }; try { bordeIsla(g, cir(p.isla + 0.62), cir(p.isla + 0.02), 0.058, 0.33, p.flechas === 'no' ? '' : (p.flechas || 'anti'), ad); } catch (e) { console.warn('borde', e); } g.userData.segs = []; } return g; } },
   cerco: { n: 'Cerco', g: 'Construcción', forma: 'linea', capa: 'base', def: { tipo: 'hormigon', alto: 2.4, cerrado: false },
-    campos: [F.nombre, { k: 'tipo', n: 'Tipo', t: 'sel', ops: [['hormigon', 'Postes de hormigón y malla'], ['malla', 'Malla metálica'], ['muro', 'Muro'], ['premoldeado', 'Placas de hormigón premoldeado'], ['guardarrail', 'Guardarraíl'], ['baranda', 'Baranda de caño'], ['jersey', 'Bloques de hormigón (New Jersey)'], ['vidrio', 'Paneles de vidrio'], ['reja', 'Reja de barrotes sobre murete']] }, F.alto('Alto (m)', 0.5, 6), { k: 'murete', n: 'Murete de abajo (m, reja)', t: 'num', min: 0, max: 3, paso: 0.1 }, { k: 'muroMat', n: 'Murete de (reja)', t: 'sel', ops: [['hormigon', 'Hormigón'], ['bloque', 'Bloque de hormigón'], ['ladrillo', 'Ladrillo visto'], ['revocado', 'Revocado blanco']] }, { k: 'barrote', n: 'Barrotes (reja)', t: 'sel', ops: [['fino', 'Finos'], ['grueso', 'Forjados gruesos, con punta de lanza']] }, { k: 'color', n: 'Color (baranda o bloques)', t: 'color' }, { k: 'cerrado', n: 'Cerrado (vuelve al inicio)', t: 'bool' }, { k: 'y', n: 'Altura sobre el piso (m)', t: 'num', min: 0, max: 40, paso: 0.05 }],
+    campos: [F.nombre, { k: 'tipo', n: 'Tipo', t: 'sel', ops: [['hormigon', 'Postes de hormigón y malla'], ['malla', 'Malla metálica'], ['muro', 'Muro'], ['premoldeado', 'Placas de hormigón premoldeado'], ['guardarrail', 'Guardarraíl'], ['baranda', 'Baranda de caño'], ['jersey', 'Bloques de hormigón (New Jersey)'], ['vidrio', 'Paneles de vidrio'], ['reja', 'Reja de barrotes sobre murete']] }, F.alto('Alto (m)', 0.5, 6), { k: 'murete', n: 'Murete de abajo (m, reja)', t: 'num', min: 0, max: 3, paso: 0.1 }, { k: 'muroMat', n: 'Murete de (reja)', t: 'sel', ops: [['hormigon', 'Hormigón'], ['bloque', 'Bloque de hormigón'], ['ladrillo', 'Ladrillo visto'], ['revocado', 'Revocado blanco']] }, { k: 'barrote', n: 'Barrotes (reja)', t: 'sel', ops: [['fino', 'Finos'], ['grueso', 'Forjados gruesos, con punta de lanza']] }, { k: 'pua', n: 'Alambre de púa arriba (alambrado)', t: 'bool' }, { k: 'puaAl', n: 'La púa mira para el otro lado', t: 'bool' }, { k: 'color', n: 'Color (malla, baranda o bloques)', t: 'color' }, { k: 'cerrado', n: 'Cerrado (vuelve al inicio)', t: 'bool' }, { k: 'y', n: 'Altura sobre el piso (m)', t: 'num', min: 0, max: 40, paso: 0.05 }],
     // lo que se pone sobre la línea del cerco (portón, pilar, caseta, puerta con control) le abre el paso: el cerco se corta ahí solo
     armar(p, ctx) { const g = new THREE.Group(), gr = p.tipo === 'guardarrail', h = gr ? 0.8 : p.alto, P0 = p.cerrado ? [...p.pts, p.pts[0]] : p.pts;
       for (const P of cortarLinea(P0, cortesCerco(ctx))) if (P.length > 1) cercoTramo(g, p, P, h, gr); return subir(g, p); } },
@@ -1702,8 +1699,8 @@ mt, MCH) || cajaT(g, -w - 0.3, h, -d - 0.3, w + 0.3, h + 0.35, d + 0.3, mt, MCH)
         const L = p.ancho || 6, am = mat(col, { roughness: 0.45, metalness: 0.3 }), ne = mat('#2a2c31', { roughness: 0.6 });
         lote(g, CIL, am, [[0, 0.65, 0, 0, 0.12, 1.3, 0.12], [L / 2 + 0.2, 0.55, 0, 0, 0.06, 0.9, 0.06]]); const c = new THREE.Mesh(CIL, am); c.scale.set(0.08, L, 0.08); c.rotation.z = Math.PI / 2; c.position.set(L / 2 + 0.1, 1.05, 0); g.add(c);
         const dg = new THREE.Mesh(CIL, am), dl = Math.hypot(L * 0.45, 0.7); dg.scale.set(0.05, dl, 0.05); dg.rotation.z = Math.atan2(L * 0.45, 0.7); dg.position.set(0.1 + L * 0.225, 0.68, 0); g.add(dg);
-        const ru = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.05, 14), ne); ru.rotation.x = Math.PI / 2; ru.position.set(L / 2 + 0.2, 0.1, 0); g.add(ru); return g; } caja(g, -0.5, 0, -0.5, 0.5, 0.12, 0.5, mat('#b9bbb6', { roughness: 0.95 })); caja(g, -0.3, 0.12, -0.3, 0.3, 1.15, 0.3, mat(col, { roughness: 0.5 })); caja(g, -0.75, 0.9, -0.09, -0.3, 1.12, 0.09, mat('#2a2c31', { metalness: 0.5, roughness: 0.5 })); caja(g, -0.2, 1.15, -0.2, 0.2, 1.22, 0.2, mat('#2a2c31', { roughness: 0.6 }), false); const b = rayas('#ffffff', col, 6).clone(); b.needsUpdate = true; b.rotation = Math.PI / 2; b.repeat.set(1, p.ancho / 1.2);
-      caja(g, 0.3, 0.95, -0.06, 0.3 + p.ancho, 1.07, 0.06, new THREE.MeshStandardMaterial({ map: b, roughness: 0.5 })); return g; } },
+        const ru = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.05, 14), ne); ru.rotation.x = Math.PI / 2; ru.position.set(L / 2 + 0.2, 0.1, 0); g.add(ru); return g; }
+      caja(g, -0.45, 0, -0.42, 0.45, 0.12, 0.42, mat('#b9bbb6', { roughness: 0.95 })); const b = new THREE.Group(); b.position.y = 0.12; g.add(b); CE.barreraAuto(b, p.ancho, col, 0.3); return g; } },
   monticulo: { n: 'Montículo de tierra', g: 'Construcción', forma: 'punto', capa: 'base', def: { ancho: 9, fondo: 60, alto: 2.4 },
     campos: [F.nombre, F.ancho('Ancho (m)', 1, 80), F.fondo('Largo (m)', 1, 300), F.alto('Alto (m)', 0.3, 15), F.r],
     armar(p) { const g = new THREE.Group(), s = new THREE.Shape([new THREE.Vector2(-p.ancho / 2, 0), new THREE.Vector2(-p.ancho * 0.18, p.alto), new THREE.Vector2(p.ancho * 0.18, p.alto), new THREE.Vector2(p.ancho / 2, 0)]);
