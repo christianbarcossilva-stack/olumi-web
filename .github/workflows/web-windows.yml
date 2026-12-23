@@ -1,0 +1,31 @@
+# Las webs con maqueta en un Windows de verdad (Christian 23/12: «la gente que probó en Windows me dice que le tira el buscador abajo»).
+# GitHub no tiene placa de video: Direct3D corre por software (WARP), pero los programas se traducen y compilan igual que en cualquier Windows, que es lo que se mide.
+# Solo en ramas de prueba; deja los números en servidor/pruebas/windows/salida.txt de la rama.
+name: Webs en Windows
+on:
+  push:
+    branches: ['eq-web-*']
+    paths: ['servidor/pruebas/windows/*.js', '.github/workflows/web-windows.yml']
+permissions:
+  contents: write
+jobs:
+  medir:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Medir
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/pw" && (cd "$RUNNER_TEMP/pw" && npm init -y >/dev/null && PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm i playwright >/dev/null)
+          export NODE_PATH="$RUNNER_TEMP/pw/node_modules" ANGLE=d3d11-warp
+          O=servidor/pruebas/windows/salida.txt; : > $O
+          for canal in chrome msedge; do for pag in olumi/ ondi/ kliva/ .; do
+            CANAL=$canal timeout 240 node servidor/pruebas/windows/recorre.js . $pag 2>&1 | tail -3 | cut -c1-700 | tee -a $O || echo "no terminó: $canal $pag" >> $O; done; done
+      - name: Dejar los números en la rama
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add servidor/pruebas/windows/salida.txt && git commit -qm "Webs en Windows: medición" && git push -q origin "HEAD:$GITHUB_REF_NAME"
