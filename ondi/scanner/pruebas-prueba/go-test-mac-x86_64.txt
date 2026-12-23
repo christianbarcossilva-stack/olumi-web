@@ -1,0 +1,145 @@
+=== RUN   TestCatalyst
+    catalyst_test.go:24: este sistema no tiene 127.0.0.5
+--- SKIP: TestCatalyst (0.28s)
+=== RUN   TestBocasIOS
+--- PASS: TestBocasIOS (0.00s)
+=== RUN   TestLeerSADP
+--- PASS: TestLeerSADP (0.00s)
+=== RUN   TestLeerDahua
+--- PASS: TestLeerDahua (0.00s)
+=== RUN   TestLeerONVIF
+--- PASS: TestLeerONVIF (0.00s)
+=== RUN   TestLeerSSDP
+--- PASS: TestLeerSSDP (0.00s)
+=== RUN   TestDescubrirMulticast
+    descubrir_test.go:96: no llegó el multicast en esta máquina (encontrado: map[])
+--- SKIP: TestDescubrirMulticast (1.50s)
+=== RUN   TestEscaneoCamarasYCambios
+    descubrir_test.go:148: no llegó el multicast en esta máquina
+--- SKIP: TestEscaneoCamarasYCambios (4.62s)
+=== RUN   TestIdiomaDe
+--- PASS: TestIdiomaDe (0.00s)
+=== RUN   TestIdiomaElegidoYT
+--- PASS: TestIdiomaElegidoYT (0.03s)
+=== RUN   TestDiccionarios
+--- PASS: TestDiccionarios (0.08s)
+=== RUN   TestNetshPlacas
+--- PASS: TestNetshPlacas (0.00s)
+=== RUN   TestPingLocal
+    idioma_test.go:115: ping darwin: 0.12 ms, TTL 64
+--- PASS: TestPingLocal (1.81s)
+=== RUN   TestMisRedes
+    idioma_test.go:135: redes: [{IP:192.168.64.9 Red:192.168.64.0/24 Placa:en0 Cuanto:254 Prefijo:24 Mascara:255.255.255.0 Entera: Wifi:false SSID: Activa:true}]
+--- PASS: TestMisRedes (0.00s)
+=== RUN   TestBonjourIPhone
+--- PASS: TestBonjourIPhone (0.00s)
+=== RUN   TestBonjourChromecast
+--- PASS: TestBonjourChromecast (0.00s)
+=== RUN   TestBonjourRoto
+--- PASS: TestBonjourRoto (0.01s)
+=== RUN   TestPreguntaMDNS
+--- PASS: TestPreguntaMDNS (0.00s)
+=== RUN   TestModelos
+--- PASS: TestModelos (0.00s)
+=== RUN   TestCelulares
+--- PASS: TestCelulares (0.00s)
+=== RUN   TestMACRotada
+--- PASS: TestMACRotada (0.00s)
+=== RUN   TestLimpio
+--- PASS: TestLimpio (0.00s)
+=== RUN   TestGenerico
+--- PASS: TestGenerico (0.00s)
+=== RUN   TestRouterZTE
+--- PASS: TestRouterZTE (0.01s)
+=== RUN   TestPrioridadNombre
+--- PASS: TestPrioridadNombre (0.00s)
+=== RUN   TestMasNueva
+--- PASS: TestMasNueva (0.00s)
+=== RUN   TestPuerta
+--- PASS: TestPuerta (0.00s)
+=== RUN   TestLeerPuertos
+--- PASS: TestLeerPuertos (0.00s)
+=== RUN   TestInseguro
+--- PASS: TestInseguro (0.00s)
+=== RUN   TestClaveLocal
+--- PASS: TestClaveLocal (0.02s)
+=== RUN   TestBER
+--- PASS: TestBER (0.00s)
+=== RUN   TestLLDPyCDP
+--- PASS: TestLLDPyCDP (0.00s)
+=== RUN   TestRedFalsa
+    red_test.go:92: hace falta Linux (127.0.0.2-4) y python3 con cryptography
+--- SKIP: TestRedFalsa (0.00s)
+=== RUN   TestCofre
+--- PASS: TestCofre (0.12s)
+=== RUN   TestEscucharPermiso
+    red_test.go:252: darwin: En la Mac, escuchar al switch necesita permiso de captura de paquetes (el que deja Wireshark al instalar «ChmodBPF»). Sin eso, alcanza con leer los switches por SNMP.
+--- PASS: TestEscucharPermiso (0.00s)
+=== RUN   TestSnmpdReal
+    red_test.go:261: ONDI_SNMPD=1 con snmpd en 127.0.0.1 (lo arma el workflow)
+--- SKIP: TestSnmpdReal (0.00s)
+=== RUN   TestFechaFirmware
+--- PASS: TestFechaFirmware (0.00s)
+=== RUN   TestBaseSeguridad
+--- PASS: TestBaseSeguridad (0.00s)
+=== RUN   TestRevisarEquipo
+--- PASS: TestRevisarEquipo (0.00s)
+=== RUN   TestReEnlaces
+--- PASS: TestReEnlaces (0.00s)
+=== RUN   TestDHCPDosServidores
+--- PASS: TestDHCPDosServidores (0.91s)
+=== RUN   TestRutasYDNS
+--- PASS: TestRutasYDNS (0.00s)
+=== RUN   TestIGD
+--- PASS: TestIGD (0.03s)
+=== RUN   TestSinClave
+--- PASS: TestSinClave (0.02s)
+=== RUN   TestInformeRevision
+--- PASS: TestInformeRevision (0.03s)
+=== RUN   TestLeerARP
+--- PASS: TestLeerARP (0.00s)
+=== RUN   TestSoloRed
+--- PASS: TestSoloRed (0.00s)
+=== RUN   TestVecinosSistema
+    vecinos_test.go:131: arp -anl (<nil>):
+        Neighbor                Linklayer Address Expire(O) Expire(I)          Netif Refs Prbs
+        192.168.64.1            16:9d:99:e7:47:64 1m49s     50s            en0    1
+        192.168.64.255          ff:ff:ff:ff:ff:ff (none)    (none)         en0
+        224.0.0.251             1:0:5e:0:0:fb     (none)    (none)         en0
+        239.255.255.250         1:0:5e:7f:ff:fa   (none)    (none)         en0
+        239.255.255.251         1:0:5e:7f:ff:fb   (none)    (none)         en0
+        255.255.255.255         ff:ff:ff:ff:ff:ff (none)    (none)         en0
+    vecinos_test.go:131: arp -an (<nil>):
+        ? (192.168.64.1) at 16:9d:99:e7:47:64 on en0 ifscope [ethernet]
+        ? (192.168.64.255) at ff:ff:ff:ff:ff:ff on en0 ifscope [ethernet]
+        ? (224.0.0.251) at 1:0:5e:0:0:fb on en0 ifscope permanent [ethernet]
+        ? (239.255.255.250) at 1:0:5e:7f:ff:fa on en0 ifscope permanent [ethernet]
+        ? (239.255.255.251) at 1:0:5e:7f:ff:fb on en0 ifscope permanent [ethernet]
+        ? (255.255.255.255) at ff:ff:ff:ff:ff:ff on en0 ifscope [ethernet]
+    vecinos_test.go:135: vecinosSistema(true): 1 en 9ms: map[192.168.64.1:{16:9D:99:E7:47:64 114}]
+--- PASS: TestVecinosSistema (0.43s)
+=== RUN   TestMirarBocas
+    vigilar_test.go:22: este sistema no tiene 127.0.0.2
+--- SKIP: TestMirarBocas (0.06s)
+=== RUN   TestCanalBandaFrecuencia
+--- PASS: TestCanalBandaFrecuencia (0.00s)
+=== RUN   TestElementosDelBeacon
+--- PASS: TestElementosDelBeacon (0.00s)
+=== RUN   TestListaBSSDeWindows
+--- PASS: TestListaBSSDeWindows (0.00s)
+=== RUN   TestEdadFiletime
+--- PASS: TestEdadFiletime (0.00s)
+=== RUN   TestInterfacesYConexion
+--- PASS: TestInterfacesYConexion (0.00s)
+=== RUN   TestSystemProfiler
+--- PASS: TestSystemProfiler (0.00s)
+=== RUN   TestNmcliYProc
+--- PASS: TestNmcliYProc (0.00s)
+=== RUN   TestCompletarLecturaDeLaMac
+--- PASS: TestCompletarLecturaDeLaMac (0.00s)
+PASS
+ok  	ondiscanner	10.004s
+=== RUN   TestEscucharPermiso
+    red_test.go:250: darwin: se puede escuchar en en0
+--- PASS: TestEscucharPermiso (2.04s)
+PASS

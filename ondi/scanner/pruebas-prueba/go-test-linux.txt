@@ -1,0 +1,150 @@
+=== RUN   TestCatalyst
+/home/runner/work/olumi-web/olumi-web/ondi/scanner/src/../../../servidor/pruebas/scanner/switch-falso.py:18: CryptographyDeprecationWarning: TripleDES has been moved to cryptography.hazmat.decrepit.ciphers.algorithms.TripleDES and will be removed from cryptography.hazmat.primitives.ciphers.algorithms in 48.0.0.
+  TripleDES, CFB = algorithms.TripleDES, modes.CFB
+    catalyst_test.go:59: v2c: leído en 1.38s
+    catalyst_test.go:59: v3: leído en 1.41s
+    catalyst_test.go:59: v1: leído en 9.44s
+--- PASS: TestCatalyst (30.36s)
+=== RUN   TestBocasIOS
+--- PASS: TestBocasIOS (0.00s)
+=== RUN   TestLeerSADP
+--- PASS: TestLeerSADP (0.00s)
+=== RUN   TestLeerDahua
+--- PASS: TestLeerDahua (0.00s)
+=== RUN   TestLeerONVIF
+--- PASS: TestLeerONVIF (0.00s)
+=== RUN   TestLeerSSDP
+--- PASS: TestLeerSSDP (0.00s)
+=== RUN   TestDescubrirMulticast
+--- PASS: TestDescubrirMulticast (1.50s)
+=== RUN   TestEscaneoCamarasYCambios
+--- PASS: TestEscaneoCamarasYCambios (11.42s)
+=== RUN   TestIdiomaDe
+--- PASS: TestIdiomaDe (0.00s)
+=== RUN   TestIdiomaElegidoYT
+--- PASS: TestIdiomaElegidoYT (0.00s)
+=== RUN   TestDiccionarios
+--- PASS: TestDiccionarios (0.02s)
+=== RUN   TestNetshPlacas
+--- PASS: TestNetshPlacas (0.00s)
+=== RUN   TestPingLocal
+    idioma_test.go:115: ping linux: 0.02 ms, TTL 64
+--- PASS: TestPingLocal (1.00s)
+=== RUN   TestMisRedes
+    idioma_test.go:135: redes: [{IP:10.1.0.77 Red:10.1.0.0/24 Placa:eth0 Cuanto:254 Prefijo:20 Mascara:255.255.240.0 Entera:10.1.0.0/20 Wifi:false SSID: Activa:true}]
+--- PASS: TestMisRedes (0.00s)
+=== RUN   TestBonjourIPhone
+--- PASS: TestBonjourIPhone (0.00s)
+=== RUN   TestBonjourChromecast
+--- PASS: TestBonjourChromecast (0.00s)
+=== RUN   TestBonjourRoto
+--- PASS: TestBonjourRoto (0.01s)
+=== RUN   TestPreguntaMDNS
+--- PASS: TestPreguntaMDNS (0.00s)
+=== RUN   TestModelos
+--- PASS: TestModelos (0.00s)
+=== RUN   TestCelulares
+--- PASS: TestCelulares (0.00s)
+=== RUN   TestMACRotada
+--- PASS: TestMACRotada (0.00s)
+=== RUN   TestLimpio
+--- PASS: TestLimpio (0.00s)
+=== RUN   TestGenerico
+--- PASS: TestGenerico (0.00s)
+=== RUN   TestRouterZTE
+--- PASS: TestRouterZTE (0.00s)
+=== RUN   TestPrioridadNombre
+--- PASS: TestPrioridadNombre (0.00s)
+=== RUN   TestMasNueva
+--- PASS: TestMasNueva (0.00s)
+=== RUN   TestPuerta
+--- PASS: TestPuerta (0.00s)
+=== RUN   TestLeerPuertos
+--- PASS: TestLeerPuertos (0.00s)
+=== RUN   TestInseguro
+--- PASS: TestInseguro (0.00s)
+=== RUN   TestClaveLocal
+--- PASS: TestClaveLocal (0.01s)
+=== RUN   TestBER
+--- PASS: TestBER (0.00s)
+=== RUN   TestLLDPyCDP
+--- PASS: TestLLDPyCDP (0.00s)
+=== RUN   TestRedFalsa
+/home/runner/work/olumi-web/olumi-web/ondi/scanner/src/../../../servidor/pruebas/scanner/switch-falso.py:18: CryptographyDeprecationWarning: TripleDES has been moved to cryptography.hazmat.decrepit.ciphers.algorithms.TripleDES and will be removed from cryptography.hazmat.primitives.ciphers.algorithms in 48.0.0.
+  TripleDES, CFB = algorithms.TripleDES, modes.CFB
+    red_test.go:189: 2c  : 2.441s
+    red_test.go:189: 1  : 17.22s
+    red_test.go:189: 3 tecnico AES: 2.58s
+    red_test.go:189: 3 lector : 2.58s
+    red_test.go:189: 3 viejo DES: 2.58s
+--- PASS: TestRedFalsa (28.53s)
+=== RUN   TestCofre
+--- PASS: TestCofre (0.00s)
+=== RUN   TestEscucharPermiso
+    red_test.go:252: linux: En Linux, escuchar al switch necesita permiso de captura. Abrí una terminal y escribí: sudo setcap cap_net_raw+ep "/tmp/go-build424241934/b001/ondiscanner.test" (una sola vez). Sin eso, alcanza con leer los switches por SNMP.
+--- PASS: TestEscucharPermiso (0.00s)
+=== RUN   TestSnmpdReal
+    red_test.go:284: 2c   : runnervmee2he · 4 interfaces · 2 redes · 1 en la ARP
+    red_test.go:284: 1   : runnervmee2he · 4 interfaces · 2 redes · 1 en la ARP
+    red_test.go:284: 3 ondi SHA AES: runnervmee2he · 4 interfaces · 2 redes · 1 en la ARP
+    red_test.go:284: 3 ondi256 SHA256 AES: runnervmee2he · 4 interfaces · 2 redes · 1 en la ARP
+    red_test.go:284: 3 ondimd5 MD5 DES: runnervmee2he · 4 interfaces · 2 redes · 1 en la ARP
+--- PASS: TestSnmpdReal (2.90s)
+=== RUN   TestFechaFirmware
+--- PASS: TestFechaFirmware (0.00s)
+=== RUN   TestBaseSeguridad
+--- PASS: TestBaseSeguridad (0.00s)
+=== RUN   TestRevisarEquipo
+--- PASS: TestRevisarEquipo (0.00s)
+=== RUN   TestReEnlaces
+--- PASS: TestReEnlaces (0.00s)
+=== RUN   TestDHCPDosServidores
+--- PASS: TestDHCPDosServidores (0.90s)
+=== RUN   TestRutasYDNS
+--- PASS: TestRutasYDNS (0.00s)
+=== RUN   TestIGD
+--- PASS: TestIGD (0.00s)
+=== RUN   TestSinClave
+--- PASS: TestSinClave (0.00s)
+=== RUN   TestInformeRevision
+--- PASS: TestInformeRevision (0.00s)
+=== RUN   TestLeerARP
+--- PASS: TestLeerARP (0.00s)
+=== RUN   TestSoloRed
+--- PASS: TestSoloRed (0.00s)
+=== RUN   TestVecinosSistema
+    vecinos_test.go:131: ip -4 (<nil>):
+        10.1.0.1 dev eth0 lladdr 12:34:56:78:9a:bc REACHABLE 
+    vecinos_test.go:131: arp -an (<nil>):
+        ? (10.1.0.1) at 12:34:56:78:9a:bc [ether] on eth0
+    vecinos_test.go:135: vecinosSistema(true): 1 en 1ms: map[10.1.0.1:{12:34:56:78:9A:BC 114}]
+--- PASS: TestVecinosSistema (0.45s)
+=== RUN   TestMirarBocas
+/home/runner/work/olumi-web/olumi-web/ondi/scanner/src/../../../servidor/pruebas/scanner/switch-falso.py:18: CryptographyDeprecationWarning: TripleDES has been moved to cryptography.hazmat.decrepit.ciphers.algorithms.TripleDES and will be removed from cryptography.hazmat.primitives.ciphers.algorithms in 48.0.0.
+  TripleDES, CFB = algorithms.TripleDES, modes.CFB
+    vigilar_test.go:89: v2c: avisó que se apagó en 830ms y que volvió en 830ms
+    vigilar_test.go:89: v3: avisó que se apagó en 830ms y que volvió en 830ms
+    vigilar_test.go:89: v1: avisó que se apagó en 810ms y que volvió en 830ms
+--- PASS: TestMirarBocas (19.79s)
+=== RUN   TestCanalBandaFrecuencia
+--- PASS: TestCanalBandaFrecuencia (0.00s)
+=== RUN   TestElementosDelBeacon
+--- PASS: TestElementosDelBeacon (0.00s)
+=== RUN   TestListaBSSDeWindows
+--- PASS: TestListaBSSDeWindows (0.00s)
+=== RUN   TestEdadFiletime
+--- PASS: TestEdadFiletime (0.00s)
+=== RUN   TestInterfacesYConexion
+--- PASS: TestInterfacesYConexion (0.00s)
+=== RUN   TestSystemProfiler
+--- PASS: TestSystemProfiler (0.00s)
+=== RUN   TestNmcliYProc
+--- PASS: TestNmcliYProc (0.00s)
+=== RUN   TestCompletarLecturaDeLaMac
+--- PASS: TestCompletarLecturaDeLaMac (0.00s)
+PASS
+ok  	ondiscanner	96.904s
+=== RUN   TestEscucharPermiso
+    red_test.go:250: linux: se puede escuchar en eth0
+--- PASS: TestEscucharPermiso (2.18s)
+PASS
