@@ -406,7 +406,7 @@ html[lang=zh] .portada h1 span{display:block}
 .cierre .simbolo{touch-action:pan-y}
 @media (max-width:860px){.red-ley{top:auto;bottom:calc(50% + 8px);right:auto;left:20px;font-size:11px;padding:5px 10px}.esc .red{-webkit-mask-image:linear-gradient(#000 44%,transparent 56%);mask-image:linear-gradient(#000 44%,transparent 56%)}}
 </style>
-<script src="/idiomas.js?v=4" defer data-app="web" data-dic="/i18n/web/" data-v="23"></script>
+<script src="/idiomas.js?v=4" defer data-app="web" data-dic="/i18n/web/" data-v="24"></script>
 <script>(function(H){H.classList.add('js');setTimeout(function(){if(!window.__portada)H.classList.remove('js')},5000);try{var q=new URLSearchParams(location.search).get('idioma')||localStorage.getItem('web.idioma');if(/^(en|pt|fr|zh|hi)$/.test(q))H.classList.add('trad0');if(!sessionStorage.getItem('ut.dec')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)H.classList.add('dec0');setTimeout(function(){H.classList.remove('dec0','trad0')},2500)}catch(e){}})(document.documentElement)</script>
 </head>
 <body>
@@ -647,7 +647,7 @@ html[lang=zh] .portada h1 span{display:block}
       if(!a){v.className='btn vm';m.textContent='Se baja desde la compu';return}
       b.href=a.url;b.hidden=false;m.textContent=(a.so==='win'?'Windows':a.so==='mac'?'Mac':a.arq==='arm64'?'Linux ARM':'Linux')+' · '+a.mb.toLocaleString(document.documentElement.lang||'es-UY',{maximumFractionDigits:1})+' MB';m.dataset.noi18n='';
       b.addEventListener('click',function(){a=elegir()||a;b.href=a.url;delete m.dataset.noi18n;m.innerHTML='<a href="'+p.pagina+(c.dataset.h==='scanner'?'#abrir':'#bajar')+'">Cómo se abre la primera vez</a>'})})}
-  function cargar(){if(window.utDescargas)return armar();var x=document.createElement('script');x.src='/descargas.js?v=10';x.onload=armar;document.head.appendChild(x)}
+  function cargar(){if(window.utDescargas)return armar();var x=document.createElement('script');x.src='/descargas.js?v=11';x.onload=armar;document.head.appendChild(x)}
   if('IntersectionObserver' in window)new IntersectionObserver(function(e,o){if(e[0].isIntersecting){o.disconnect();cargar()}},{rootMargin:'800px 0px'}).observe(h);else cargar()})()</script>
 </body>
 </html>

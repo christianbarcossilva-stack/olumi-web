@@ -5,7 +5,7 @@ y el control para elegirlo en el pie. La llaman al final construir.py (Olumi, On
 IDIOMAS: los que la página ofrece. Se suma uno recién cuando su diccionario está completo para las tres webs (si no, la página saldría mezclada)."""
 import sys
 IDIOMAS = 'es,en,pt'
-V_CAPA, V_DIC = '4', '23'   # subir V_DIC cada vez que cambia /i18n/web/*.json (el navegador guarda el diccionario)
+V_CAPA, V_DIC = '4', '24'   # subir V_DIC cada vez que cambia /i18n/web/*.json (el navegador guarda el diccionario)
 # el control es el común de /idiomas.js (Christian 18/12: «una pestaña que elijas el idioma»); acá solo va dónde y la estética de cada marca
 # (estilo: variables del control, por ejemplo '--idm-acento:#0B5FFF;--idm-acento-n:#6E9BFF;--idm-radio:4px' = color de día, de noche y esquinas)
 def inyectar(s, estilo=''):

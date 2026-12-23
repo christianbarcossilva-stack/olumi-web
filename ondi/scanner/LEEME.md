@@ -3,12 +3,18 @@
 El programa es uno solo (Go, `src/`) con su pantalla adentro (`src/ui/`). Se baja como Ondi Scanner, Ondi Cámaras u Ondi Wifi
 (la «puerta» la decide el nombre del archivo, ver `puerta()` en `src/main.go`). Se arma con `armar/armar.sh`.
 
-- Publicada: la que baja la gente (`descargas/`, hoy 1.5.0). Versión de prueba aparte: `descargas/prueba/` (hoy 1.9.1), con
-  su página propia sin indexar y el workflow «Ondi Scanner · versión de prueba» (`.github/workflows/scanner-prueba.yml`), que la
+- Publicada: la que baja la gente (`descargas/`, hoy **1.9.2**, 23/12, con el «sí» de Christian). Versión de prueba aparte: `descargas/prueba/` (quedó en 1.9.1;
+  su página lleva a la pública hasta que haya otra para probar) y el workflow «Ondi Scanner · versión de prueba» (`.github/workflows/scanner-prueba.yml`), que la
   abre y corre las pruebas en Mac (Apple e Intel), Windows y Linux. Armarla:
   `BETA=escaneo CANAL=prueba SOLO=scanner sh armar/armar.sh descargas/prueba`
 - Pasar la de prueba a publicada (solo con el «sí» de Christian): armar sin `CANAL` en `descargas/` y subir la versión en
   `descargas/version.json` (el aviso de versión nueva de los programas viejos sale de ahí).
+
+## 1.9.2 (publicada, 23/12)
+
+Lo mismo que la 1.9.1 de prueba, para las tres puertas (Scanner, Cámaras y Wifi, con lo que estaba en `herr-beta/`), y la marca «MAC privada (celular o compu)»
+traducida en los 16 idiomas (`fabDe` en `app.js`, `fabT` en `informe.go`). Los programas 1.5.0 avisan solos que hay una nueva. Falta: firma de Apple y de Microsoft,
+probar con un switch de verdad y que revise un nativo los idiomas de abajo.
 
 ## 1.9.1 (prueba, 22/12): Cisco Catalyst con VLAN (Christian 22/12: «son marca Cisco y TP-Link, son los más habituales en Uruguay»)
 
