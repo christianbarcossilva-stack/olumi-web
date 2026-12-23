@@ -10,7 +10,6 @@
 import * as THREE from 'three';
 
 const FINO = !matchMedia('(pointer:coarse)').matches, TAU = Math.PI * 2;
-const oscuro = () => document.documentElement.dataset.tema === 'oscuro';
 const azar = s => { let x = (Math.abs(s | 0) % 2147483646) + 1; for (let i = 0; i < 4; i++) x = (x * 16807) % 2147483647; return () => (x = (x * 16807) % 2147483647) / 2147483647; };
 const frac = v => v - Math.floor(v), lim = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, suave = (a, b, v) => { const t = lim((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 // ruido que empalma en los bordes: fx × fy manchas en el lienzo de N × N, con «oct» vueltas cada vez más finas (0 a 1, promedio 0,5)
@@ -187,16 +186,15 @@ const FS_COL = `#include <map_fragment>
   diffuseColor.rgb = col; }`;
 const FS_NOR = `#include <normal_fragment_maps>
 { vec3 nO = obD.xyz * 2.0 - 1.0; float z = sqrt( max( 0.05, 1.0 - dot( nO.xy, nO.xy ) ) ); vec3 tv = ( viewMatrix * vec4( obT, 0.0 ) ).xyz, bv = ( viewMatrix * vec4( obB, 0.0 ) ).xyz; normal = normalize( normal * z + tv * nO.x + bv * nO.y ); }`;
-const apagado = c => { const k = new THREE.Color(c); if (oscuro()) k.convertLinearToSRGB().multiplyScalar(0.62).convertSRGBToLinear(); return k; };
-function materialObra(D, color, o) { const c = HEX.test(color || '') ? color : D.color, cj = HEX.test(o.junta || '') ? o.junta : D.juntaC || c, gi = ((+o.giro || 0) % 360) * Math.PI / 180, k = [D.id, c, cj, gi.toFixed(4), !!o.piso, !!o.doble, oscuro()].join('|'); if (MT.has(k)) return MT.get(k);
-  const [tc, td] = texturas(D), P = D.piezas || [1, 1], u = { tObC: { value: tc }, tObD: { value: td }, uObC: { value: apagado(c) }, uObJ: { value: apagado(cj) }, uObT: { value: new THREE.Vector3(...(D.tono2 || [1, 1, 1])) }, uObM: { value: new THREE.Vector4(D.metros[0], D.metros[1], P[0], P[1]) }, uObV: { value: new THREE.Vector4(D.trabado || 0, D.vario || 0, D.macro ?? 0.05, D.pie || 0) }, uObG: { value: new THREE.Vector3(Math.cos(gi), Math.sin(gi), D.corte || 0) }, uObF: { value: new THREE.Vector4(...(D.fibra || [0, 0, 0, 0])) } };
-  const m = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 1, metalness: D.metal || 0, envMapIntensity: D.metal ? 0.9 : 0.6, side: o.doble ? THREE.DoubleSide : THREE.FrontSide, ...(o.piso ? { polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -2 } : {}) }); m.name = 'obra:' + D.id; m.userData.obra = D.id; m.userData.alb = apagado(c).multiplyScalar(0.95).toArray();   // alb: el color medio, para el rebote de la luz
+function materialObra(D, color, o) { const c = HEX.test(color || '') ? color : D.color, cj = HEX.test(o.junta || '') ? o.junta : D.juntaC || c, gi = ((+o.giro || 0) % 360) * Math.PI / 180, k = [D.id, c, cj, gi.toFixed(4), !!o.piso, !!o.doble].join('|'); if (MT.has(k)) return MT.get(k);
+  const [tc, td] = texturas(D), P = D.piezas || [1, 1], u = { tObC: { value: tc }, tObD: { value: td }, uObC: { value: new THREE.Color(c) }, uObJ: { value: new THREE.Color(cj) }, uObT: { value: new THREE.Vector3(...(D.tono2 || [1, 1, 1])) }, uObM: { value: new THREE.Vector4(D.metros[0], D.metros[1], P[0], P[1]) }, uObV: { value: new THREE.Vector4(D.trabado || 0, D.vario || 0, D.macro ?? 0.05, D.pie || 0) }, uObG: { value: new THREE.Vector3(Math.cos(gi), Math.sin(gi), D.corte || 0) }, uObF: { value: new THREE.Vector4(...(D.fibra || [0, 0, 0, 0])) } };
+  const m = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 1, metalness: D.metal || 0, envMapIntensity: D.metal ? 0.9 : 0.6, side: o.doble ? THREE.DoubleSide : THREE.FrontSide, ...(o.piso ? { polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -2 } : {}) }); m.name = 'obra:' + D.id; m.userData.obra = D.id; m.userData.alb = new THREE.Color(c).multiplyScalar(0.95).toArray();   // alb: el color medio, para el rebote de la luz
   if (D.piezas) m.defines = { ...m.defines, OBRA_PIEZAS: 1 };
   m.onBeforeCompile = sh => { Object.assign(sh.uniforms, u); sh.vertexShader = sh.vertexShader.replace('#include <common>', VS_CAB).replace('#include <project_vertex>', VS_POS);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', FS_CAB).replace('#include <map_fragment>', FS_COL).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = clamp( roughnessFactor * obD.b, 0.04, 1.0 );').replace('#include <normal_fragment_maps>', FS_NOR); };
   m.customProgramCacheKey = () => 'obra2'; MT.set(k, m); return m; }
-function materialVidrio(D, color, o) { const c = HEX.test(color || '') ? color : D.color, k = [D.id, c, !!o.doble, oscuro()].join('|'); if (MT.has(k)) return MT.get(k);
-  const m = new THREE.MeshStandardMaterial({ color: apagado(c), roughness: D.rug, metalness: D.metal, transparent: true, opacity: D.op, depthWrite: D.op > 0.85, side: o.doble ? THREE.DoubleSide : THREE.FrontSide }); m.envMapIntensity = 1.5;
+function materialVidrio(D, color, o) { const c = HEX.test(color || '') ? color : D.color, k = [D.id, c, !!o.doble].join('|'); if (MT.has(k)) return MT.get(k);
+  const m = new THREE.MeshStandardMaterial({ color: new THREE.Color(c), roughness: D.rug, metalness: D.metal, transparent: true, opacity: D.op, depthWrite: D.op > 0.85, side: o.doble ? THREE.DoubleSide : THREE.FrontSide }); m.envMapIntensity = 1.5;
   // de costado un vidrio refleja mucho más que de frente: ahí se vuelve menos transparente
   m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', 'diffuseColor.a = mix( diffuseColor.a, 0.92, pow( 1.0 - clamp( abs( dot( normal, normalize( vViewPosition ) ) ), 0.0, 1.0 ), 2.5 ) );\n#include <opaque_fragment>'); }; m.customProgramCacheKey = () => 'obra-vidrio';
   m.name = 'obra:' + D.id; m.userData.obra = D.id; MT.set(k, m); return m; }
