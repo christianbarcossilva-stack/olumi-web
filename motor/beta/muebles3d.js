@@ -1,7 +1,7 @@
 // Motor común · muebles realistas (beta, 22/12/2026). Biblioteca propia: cada mueble se modela por guion en Blender (servidor/taller3d/muebles/), con
 // medidas de verdad, y baja recién cuando se usa (un archivo chico por mueble en 3d/, con tres detalles: de cerca, a media distancia y de lejos).
 // Cada mueble está partido en zonas con nombre (tapa, pata, tela…) y cada zona lleva un acabado: así se cambia el color o el material de una parte sola.
-import { THREE } from './nucleo.js?v=42';
+import { THREE } from './nucleo.js?v=43';
 import { DATOS } from './muebles-datos.js?v=2';
 const AQUI = new URL('3d/', import.meta.url).href;
 
