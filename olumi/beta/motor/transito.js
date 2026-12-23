@@ -3,9 +3,9 @@
 // (no son datos de una empresa): se prende y se apaga en Capas, y no se guarda con la maqueta.
 // Todos los camiones se dibujan juntos (cinco mallas instanciadas: cabina, tractor, las dos cajas y el semirremolque), así no pesa aunque haya muchos.
 // El tractor gira sobre el perno: en las curvas y al maniobrar el camión se quiebra como uno de verdad.
-import { THREE } from './nucleo.js?v=60349feb';
-import { andenesDe, camionGeo, matCamion, PERNO } from './piezas.js?v=60349feb';
-import * as VEH from './vehiculos.js?v=60349feb';
+import { THREE } from './nucleo.js?v=d1201eb9';
+import { andenesDe, camionGeo, matCamion, PERNO } from './piezas.js?v=d1201eb9';
+import * as VEH from './vehiculos.js?v=d1201eb9';
 
 const CAJAS = ['#F4F5F6', '#F4F5F6', '#F4F5F6', '#E6EAED', '#c2415b', '#2f6fd6', '#8a5a3c', '#5f7e6c', '#d9a441'], CABINAS = ['#2B333B', '#FFFFFF', '#4B6D83', '#C9D3DA', '#b8584e', '#FFFFFF'];
 const MAX = 96, ang = (a, b) => { let d = b - a; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; };
@@ -66,7 +66,7 @@ export function transito(M) { const { motor, mundo } = M, oscuro = () => documen
 
   // ---------- un camión: tramos a recorrer, estado y lugar en el dibujo ----------
   function nuevoCamion() { const libre = new Set(T.camiones.map(c => c.i)); let i = 0; while (libre.has(i)) i++; if (i >= MAX) return null; const caja = de(CAJAS), c = { i, x: 0, z: 0, h: 0, art: 0, cola: [], s: 0, lado: 0, caja, lisa: /^#(F|E)/i.test(caja), cab: de(CABINAS), estado: '', t: 0, esc: 0 }; T.camiones.push(c); return c; }
-  function pintar(c) { const k = oscuro() ? 0.55 : 1; im.setColorAt(c.i, col.set(c.cab).multiplyScalar(k)); (c.lisa ? iL : iC).setColorAt(c.i, col.set(c.caja).multiplyScalar(k)); for (const m of [im, iL, iC]) m.instanceColor.needsUpdate = true; }
+  function pintar(c) { im.setColorAt(c.i, col.set(c.cab)); (c.lisa ? iL : iC).setColorAt(c.i, col.set(c.caja)); for (const m of [im, iL, iC]) m.instanceColor.needsUpdate = true; }
   // el semirremolque va en el lugar y el rumbo del camión; el tractor, enganchado al perno y girado lo que venga doblando
   function ubicar(c) { const e = c.esc, cs = Math.cos(c.h), sn = Math.sin(c.h), ht = c.h + (c.art || 0); eu.set(0, c.h, 0); q4.setFromEuler(eu); m4.compose(v3.set(c.x, 0, c.z), q4, s3.set(e, e, e)); for (const k of REM) k.setMatrixAt(c.i, m4); (c.lisa ? iL : iC).setMatrixAt(c.i, m4); (c.lisa ? iC : iL).setMatrixAt(c.i, CERO);
     const kx = c.x + PERNO * cs * e, kz = c.z - PERNO * sn * e; eu.set(0, ht, 0); q4.setFromEuler(eu); m4.compose(v3.set(kx - PERNO * Math.cos(ht) * e, 0, kz + PERNO * Math.sin(ht) * e), q4, s3.set(e, e, e)); for (const k of TRAC) k.setMatrixAt(c.i, m4); for (const k of TODAS) k.instanceMatrix.needsUpdate = true;

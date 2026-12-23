@@ -1,7 +1,7 @@
 // Motor común · presentación, vista desde una cámara, hora real y clima (beta)
 //  · Recorrido de presentación: la cámara va sola de la vista general a los edificios más grandes, girando despacio en cada uno. Cualquier toque lo corta.
 //  · Ver desde una cámara: la vista se pone en el lugar de la cámara, mirando hacia donde apunta; de noche, con filtro de visión nocturna.
-//  · Hora real: elige mañana, mediodía, hora azul o noche según el reloj de quien mira, y se va corriendo sola.
+//  · Hora real: elige mañana, mediodía, atardecer, hora azul o noche según el reloj de quien mira, y se va corriendo sola.
 //  · Clima: despejado, nublado, lluvia (con gotas y piso mojado) o niebla; «Real» pregunta el tiempo de la ciudad a Open-Meteo (servicio abierto, sin cuenta ni clave; solo viaja la ciudad).
 export function extras(M) { const { motor, objs, raiz } = M, THREE = motor.THREE, C = motor.C, doc = document.documentElement, X = { tour: null, cam: null, auto: 0 };
   const el = (h) => { const d = document.createElement('div'); d.innerHTML = h; return d.firstElementChild; };
@@ -33,9 +33,9 @@ export function extras(M) { const { motor, objs, raiz } = M, THREE = motor.THREE
     doc.classList.add('vecamara'); motor.dirty = true; }
 
   // ---------- hora real ----------
-  const segunReloj = () => { const n = new Date(), h = n.getHours() + n.getMinutes() / 60; return h >= 6 && h < 10 ? 'manana' : h >= 10 && h < 18.5 ? 'dia' : h >= 18.5 && h < 20.5 ? 'azul' : 'noche'; };
+  const segunReloj = () => { const n = new Date(), h = n.getHours() + n.getMinutes() / 60; return h >= 6 && h < 10 ? 'manana' : h >= 10 && h < 17.5 ? 'dia' : h >= 17.5 && h < 19.5 ? 'tarde' : h >= 19.5 && h < 20.5 ? 'azul' : 'noche'; };
   function horaReal(on) { clearInterval(X.auto); X.auto = 0; X.real = !!on; if (!on) return; const pon = () => { const h = segunReloj(); if (h !== motor.hora) motor.ponerHora(h); }; pon(); X.auto = setInterval(pon, 5 * 60000); }
-  // el botón de la hora recorre: mañana, mediodía, hora azul, noche y «hora real»
+  // el botón de la hora recorre: mañana, mediodía, atardecer, hora azul, noche y «hora real»
   function siguienteHora() { const L = motor.horas.map(q => q[0]); let txt;
     if (X.real) { horaReal(false); motor.ponerHora(L[0]); txt = motor.horas[0][1]; }
     else { const i = L.indexOf(motor.hora); if (i === L.length - 1) { horaReal(true); txt = 'Hora real · ahora ' + motor.horas.find(q => q[0] === motor.hora)[1].toLowerCase(); } else { motor.ponerHora(L[i + 1]); txt = motor.horas[i + 1][1]; } }

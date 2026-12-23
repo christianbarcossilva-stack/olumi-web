@@ -1,8 +1,8 @@
 // Motor común · muebles realistas (beta, 22/12/2026). Biblioteca propia: cada mueble se modela por guion en Blender (servidor/taller3d/muebles/), con
 // medidas de verdad, y baja recién cuando se usa (un archivo chico por mueble en 3d/, con tres detalles: de cerca, a media distancia y de lejos).
 // Cada mueble está partido en zonas con nombre (tapa, pata, tela…) y cada zona lleva un acabado: así se cambia el color o el material de una parte sola.
-import { THREE } from './nucleo.js?v=60349feb';
-import { DATOS } from './muebles-datos.js?v=60349feb';
+import { THREE } from './nucleo.js?v=d1201eb9';
+import { DATOS } from './muebles-datos.js?v=d1201eb9';
 const AQUI = new URL('3d/', import.meta.url).href;
 
 // ---------- acabados ----------
@@ -38,17 +38,18 @@ const SOMBRA_V = ['#include <common>', '#include <common>\nattribute float ao; v
 const SOMBRA_F = `#include <aomap_fragment>
 { float o = vAo * vAo * 0.35 + vAo * 0.65; reflectedLight.indirectDiffuse *= o; reflectedLight.directDiffuse *= 0.55 + 0.45 * min(1.0, vAo * 1.6);
   float nv = saturate(dot(geometryNormal, geometryViewDir)); reflectedLight.indirectSpecular *= computeSpecularOcclusion(nv, o, material.roughness); }`;
-// el vidrio deja ver a través pero su reflejo no se apaga con la transparencia
-const VIDRIO_F = `{ vec3 re = reflectedLight.directSpecular + reflectedLight.indirectSpecular; float a0 = diffuseColor.a, a1 = clamp(a0 + max(re.r, max(re.g, re.b)), 0.02, 1.0); outgoingLight = ((outgoingLight - re) * a0 + re) / a1; diffuseColor.a = a1; }
-#include <opaque_fragment>`;
 // la malla calada, mirada de costado, se cierra: los hilos se tapan unos a otros
 const CALA_F = `diffuseColor.a = 1.0 - pow(1.0 - min(diffuseColor.a, 0.995), 1.0 / max(abs(dot(normal, normalize(vViewPosition))), 0.2));
 #include <opaque_fragment>`;
+// listones de madera vistos de lejos: un plano que dibuja cada tira, su costado y el fondo oscuro según de dónde se lo mira, ya promediados en el tamaño del píxel (así no bailan)
+const LISTON_V = '\nvLis = uv.y; vec4 lx = vec4(1.0, 0.0, 0.0, 0.0);\n#ifdef USE_INSTANCING\nlx = instanceMatrix * lx;\n#endif\nvLx = normalize((modelViewMatrix * lx).xyz);', LISTON_F = `#include <map_fragment>
+{ float u = vLis / 0.04, w = max(fwidth(u), 1e-4), a = u - w * 0.5, b = u + w * 0.5; vec3 vd = normalize(vViewPosition); float nx = dot(vd, normalize(vLx)), s = min(0.35, 0.65 * abs(nx) / max(abs(dot(vd, normalize(vNormal))), 0.06));
+  float cara = (TIRA(b, 0.65) - TIRA(a, 0.65)) / w, lado = nx > 0.0 ? (TIRA(b, 0.65 + s) - TIRA(a, 0.65 + s)) / w - cara : 1.0 - (TIRA(b, 1.0 - s) - TIRA(a, 1.0 - s)) / w; diffuseColor.rgb *= clamp(cara + 0.42 * lado, 0.0, 1.0) + 0.02; }`;
 // las pantallas: de día no encandilan; de noche se notan más
 const BRILLO = [0.58, 0.8], LUZ = [0.25, 1.1], PANT = [], TENUE = []; let noche = 0;
 export const ponerNoche = n => { n = n ? 1 : 0; if (n === noche) return; noche = n; for (const m of PANT) if (m.emissiveMap) m.emissiveIntensity = BRILLO[n]; for (const m of TENUE) m.emissiveIntensity = LUZ[n]; };
 export function acabado(v) { if (ACAB.has(v)) return ACAB.get(v); const [clase, color] = String(v).split(':'); return CLASES[clase] && color ? { id: v, n: 'Color propio', clase, color } : ACAB.get('mel-blanca'); }   // «tela:#aa3322»: un color propio sobre una clase
-export function material(v) { if (MATS.has(v)) return MATS.get(v); const a = acabado(v), C = CLASES[a.clase], o = { color: new THREE.Color(C.pant ? '#050607' : C.obra ? '#ffffff' : a.color), roughness: C.rug, metalness: C.metal || 0 };
+export function material(v) { if (MATS.has(v)) return MATS.get(v); const lis = v.endsWith('~'), a = acabado(lis ? v.slice(0, -1) : v), C = CLASES[a.clase], o = { color: new THREE.Color(C.pant ? '#050607' : C.obra ? '#ffffff' : a.color), roughness: C.rug, metalness: C.metal || 0 };
   if (C.map) { o.map = tex(C.map, C.m, true); if (!C.fiel) o.color.multiplyScalar(C.cala ? 1.25 : 1.52); }   // las texturas tienen promedio parejo (0,82): se compensa para que el color sea el elegido
   if (C.bump) { o.bumpMap = o.map; o.bumpScale = C.bump; } if (C.nor) { o.normalMap = tex(C.nor, C.m); o.normalScale = new THREE.Vector2(C.rel, C.rel); }
   if (C.uso) { o.roughnessMap = tex('uso', [1.2, 1.2]); o.roughness = C.rug * 2; } if (C.cep) { o.roughnessMap = tex('cepillado', [0.3, 0.3]); o.roughness = C.rug * 2; }
@@ -59,9 +60,10 @@ export function material(v) { if (MATS.has(v)) return MATS.get(v); const a = aca
   if (C.dos) o.side = THREE.DoubleSide; if (C.obra) { const t = o.map = tex('cuadros#' + a.color, [2, 2], true); t.offset.set(a.color % 2 / 2, 0.5 - (a.color >> 1) / 2); }
   if (C.pant && a.color >= 0) { const t = tex('pantallas#' + a.color, [2, 4], true); t.repeat.set(0.5, 0.25); t.offset.set(a.color % 2 / 2, 0.75 - (a.color >> 1) / 4); Object.assign(o, { emissive: new THREE.Color('#fff'), emissiveIntensity: BRILLO[noche], emissiveMap: t }); }
   const mt = new THREE.MeshStandardMaterial(o); mt.name = v;
-  mt.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace(SOMBRA_V[0], SOMBRA_V[1]).replace(SOMBRA_V[2], SOMBRA_V[3]); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vAo;').replace('#include <aomap_fragment>', SOMBRA_F); if (C.vid || C.cala) s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', C.vid ? VIDRIO_F : CALA_F); };
+  mt.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace(SOMBRA_V[0], SOMBRA_V[1]).replace(SOMBRA_V[2], SOMBRA_V[3]); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vAo;').replace('#include <aomap_fragment>', SOMBRA_F); if (C.cala) s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', CALA_F);
+    if (lis) { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying float vLis; varying vec3 vLx;').replace('#include <begin_vertex>', '#include <begin_vertex>' + LISTON_V); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vLis; varying vec3 vLx;\n#define TIRA(x, e) (floor(x) * (e) + min(fract(x), (e)))').replace('#include <map_fragment>', LISTON_F); }   /* el reflejo del vidrio lo resuelve sombreado.js para todos los vidrios */ };
   if (C.pant) PANT.push(mt); if (C.tenue) TENUE.push(mt);
-  mt.customProgramCacheKey = () => 'mueble3d' + (C.vid ? 'v' : C.cala ? 'c' : ''); MATS.set(v, mt); return mt; }
+  mt.customProgramCacheKey = () => 'mueble3d' + (C.cala ? 'c' : '') + (lis ? 'l' : ''); MATS.set(v, mt); return mt; }
 
 // ---------- bajar y armar la geometría ----------
 const BAJA = new Map(), GEOS = new Map();
@@ -100,7 +102,7 @@ const VIEJOS = { desk: ['escritorio', [1.469, 0.769, 0.785]], deskCorner: ['escr
   trashcan: ['papelera-pedal', [0.415, 0.856, 0.468]], televisionModern: ['tv-apoyo', [1.37, 0.91, 0.257]], speaker: ['parlante-torre', [0.29, 1.27, 0.3]], books: ['libros', [0.3, 0.13, 0.19]], cardboardBoxOpen: ['caja-abierta', [0.72, 0.42, 0.45]], rugRectangle: ['alfombra', [3.14, null, 1.84]], rugRound: ['alfombra-redonda', [1.84, null, 1.84]], rugDoormat: ['felpudo', [0.859, null, 0.474]],
   lampSquareFloor: ['lampara-columna', [0.26, 1.72, 0.26]], lampSquareTable: ['lampara-mesa', [0.25, 0.48, 0.25]], lampSquareCeiling: ['lampara-colgante', [0.28, 0.46, 0.28]], ceilingFan: ['ventilador-techo', [1.05, 0.267, 1.05]], lampWall: ['aplique-pared', [0.13, 0.186, 0.1], null, 0, 0.301], hoodModern: ['campana', [0.86, 0.799, 0.57]], toaster: ['tostadora', null], kitchenBlender: ['licuadora', null],
   toiletSquare: ['inodoro', null, null, 0, 0.774], bathroomSinkSquare: ['lavamanos', [0.86, null, null], null, 0, 0.6], bathroomMirror: ['espejo-bano', [0.6, 0.869, null], null, 0, 0.289], bathroomCabinet: ['espejo-bano', [0.46, 0.78, null], null, 0, 0.26], shower: ['ducha', [1.124, null, 1.164]],
-  pottedPlant: ['planta-dracena', null], plantSmall1: ['suculenta', [0.17, 0.135, 0.17]], plantSmall2: ['planta-potus', null], plantSmall3: ['suculenta', [0.17, 0.135, 0.17], { maceta: 'loza:#b9674a' }] };
+  paneling: ['panel-listones', [1, 1.19, 0.06]], pottedPlant: ['planta-dracena', null], plantSmall1: ['suculenta', [0.17, 0.135, 0.17]], plantSmall2: ['planta-potus', null], plantSmall3: ['suculenta', [0.17, 0.135, 0.17], { maceta: 'loza:#b9674a' }] };
 const FAM = { madera: ['tapa', 'cuerpo', 'frente', 'estante', 'madera'], tapizado: ['tela', 'cuero', 'panel'], estructura: ['pata', 'metal', 'base'] };   // lo que se elegía antes en la ficha, a las zonas de ahora
 const DE_ANTES = { casa: { tapa: 'roble', cuerpo: 'roble', madera: 'roble' }, deposito: { tapa: 'mel-gris', cuerpo: 'mel-gris', frente: 'mel-gris', pata: 'metal-gris' } };
 // la pieza tal como hay que dibujarla, o null si su modelo no está en la biblioteca nueva
@@ -113,33 +115,34 @@ export function usoDe(p) { const q = resolver(p), D = q && DATOS[q.modelo], u = 
   for (const k in u) o[k] = k === 'asientos' ? u[k].map(pt) : Array.isArray(u[k]) ? pt(u[k]) : u[k] * (k === 'respaldo' ? f[2] : f[1]); return o; }
 
 // ---------- dibujar ----------
-const materiales = (q, zonas) => zonas.map(z => material(acabadoDe(q, z)));
+const materiales = (q, zonas) => zonas.map(z => material(acabadoDe(q, z) + (z === 'listones' ? '~' : '')));
 const texturasListas = () => faltan ? new Promise(r => { const f = () => { if (!faltan) { OYEN.delete(f); r(); } }; OYEN.add(f); setTimeout(() => { OYEN.delete(f); r(); }, 9000); }) : Promise.resolve();
 // suelto: una malla con sus zonas (la foto del inventario, el visor, la foto realista)
 export async function dibujar(p, k = 0) { const q = resolver(p), J = partesDe(q); if (J) { const g = new THREE.Group(); for (const [i, m] of (await Promise.all(J.map(j => dibujar(j, k)))).entries()) { m.position.set(J[i].x, J[i].y, J[i].z); m.rotation.y = J[i].r; g.add(m); } return g; } const L = await bajar(q.modelo), g = geoDe(q.modelo, L[k], medidaDe(q), k, q.esp), m = new THREE.Mesh(g, materiales(q, g.userData.zonas)); m.castShadow = m.receiveShadow = true; await texturasListas(); return m; }
 const NADA = new THREE.MeshBasicMaterial({ visible: false }), CAJA = new THREE.BoxGeometry(1, 1, 1), BRUMA = new THREE.MeshBasicMaterial({ color: '#c9ced2', transparent: true, opacity: 0.3, depthWrite: false });
 // la pieza en la maqueta: adentro del grupo va una malla que no se dibuja (sirve para tocarla, medirla y chocar) y lo que se ve lo dibuja la tanda de todos los iguales
-export function armar(p, ctx) { const q = resolver(p), g = new THREE.Group(), M = medidaDe(q), y = +p.y || 0, cj = new THREE.Mesh(CAJA, BRUMA); g.userData.sinAplanar = true; cj.scale.set(...M); cj.position.set(0, M[1] / 2 + y, q.dz || 0); g.add(cj); const u = usoDe(q); if (u) g.userData.uso = u;
-  const pon = m => { g.remove(cj); m.position.set(0, y, q.dz || 0); m.userData.dueño = cj.userData.dueño; m.traverse(k => { k.userData.dueño = cj.userData.dueño; }); g.add(m); ctx && ctx.dirty && ctx.dirty(); };
+export function armar(p, ctx) { const q = resolver(p), g = new THREE.Group(), M = q ? medidaDe(q) : [+p.ancho || 0.8, +p.alto || 0.8, +p.fondo || 0.6], y = +p.y || 0, cj = new THREE.Mesh(CAJA, BRUMA); g.userData.sinAplanar = true; cj.scale.set(...M); cj.position.set(0, M[1] / 2 + y, (q && q.dz) || 0); g.add(cj); if (!q) return g;   // un modelo que esta versión no conoce queda como una caja de su medida
+  if (DATOS[q.modelo].ap === 'techo') cj.userData.techo = true;   /* lo que cuelga se esconde con los techos */ const u = usoDe(q); if (u) g.userData.uso = u;
+  const pon = m => { g.remove(cj); if (cj.userData.techo) { m.userData.techo = true; m.visible = cj.visible; } m.position.set(0, y, q.dz || 0); m.userData.dueño = cj.userData.dueño; m.traverse(k => { k.userData.dueño = cj.userData.dueño; }); g.add(m); ctx && ctx.dirty && ctx.dirty(); };
   if (!(ctx && ctx.tandas)) { dibujar(q).then(pon).catch(() => {}); return g; }
-  const J = partesDe(q), una = async (q, M) => { const L = await bajar(q.modelo), px = new THREE.Mesh(geoDe(q.modelo, L[1], M, 1, q.esp), NADA); px.userData.mueble = 1; return { g, px, q, L, M, clave: q.modelo + '|' + M.join() + '|' + (q.esp ? 1 : 0) + '|' + L[0].zonas.map(z => acabadoDe(q, z[0])).join() }; };
+  const J = partesDe(q), una = async (q, M) => { const L = await bajar(q.modelo), px = new THREE.Mesh(geoDe(q.modelo, L[1], M, 1, q.esp), NADA); px.userData.mueble = q; return { g, px, q, L, M, ce: DATOS[q.modelo].cerca || 0.2, clave: q.modelo + '|' + M.join() + '|' + (q.esp ? 1 : 0) + '|' + L[0].zonas.map(z => acabadoDe(q, z[0])).join() }; };
   if (J) Promise.all(J.map(j => una(j, DATOS[j.modelo].b))).then(E => { const j = new THREE.Group(); E.forEach((e, i) => { e.px.position.set(J[i].x, J[i].y, J[i].z); e.px.rotation.y = J[i].r; e.px.userData.dueño = cj.userData.dueño; j.add(e.px); }); pon(j); E.forEach(ctx.tandas.sumar); }).catch(() => {});
   else una(q, M).then(e => { pon(e.px); ctx.tandas.sumar(e); }).catch(() => {}); return g; }
 
 // ---------- tandas: todos los iguales en un solo dibujo, con más o menos detalle según lo que ocupan en la pantalla ----------
-export function crearTandas(scene, dirty) { const E = new Set(), T = new Map(), raiz = new THREE.Group(), v = new THREE.Vector3(), ojo = new THREE.Vector3(); raiz.name = 'muebles'; raiz.matrixAutoUpdate = false; scene.add(raiz); OYEN.add(dirty);
+export function crearTandas(scene, dirty) { const E = new Set(), T = new Map(), SO = new Map(), raiz = new THREE.Group(), v = new THREE.Vector3(), ojo = new THREE.Vector3(); raiz.name = 'muebles'; raiz.matrixAutoUpdate = false; scene.add(raiz); OYEN.add(dirty);
   function tanda(k, e, d) { let t = T.get(k); if (t && t.im && t.cap >= t.n) return t; const cap = Math.max(4, Math.ceil(t.n * 1.5)), g = geoDe(e.q.modelo, e.L[d], e.M, d, e.q.esp), im = new THREE.InstancedMesh(g, materiales(e.q, g.userData.zonas), cap); if (t.im) { raiz.remove(t.im); t.im.dispose(); }
-    im.castShadow = im.receiveShadow = true; im.raycast = () => {}; im.matrixAutoUpdate = false; im.userData = { noChoca: true, noPica: true, tanda: true }; raiz.add(im); t.im = im; t.cap = cap; return t; }
-  const seVe = o => { for (; o; o = o.parent) { if (!o.visible) return false; if (o === scene) return true; } return false; };
-  // antes de dibujar: qué se ve, con qué detalle, y solo si algo cambió se reescriben los lugares de esa tanda
+    im.castShadow = im.receiveShadow = true; im.raycast = () => {}; im.matrixAutoUpdate = false; im.userData = { noChoca: true, noPica: true, tanda: true, sombra: SO.get(e.clave) || SO.set(e.clave, {}).get(e.clave) }; raiz.add(im); t.im = im; t.cap = cap; return t; }
+  const seVe = o => { for (; o; o = o.parent) { if (!o.visible || o.userData.escondida) return false; if (o === scene) return true; } return false; };
+// antes de dibujar: qué se ve, con qué detalle, y solo si algo cambió se reescriben los lugares de esa tanda
   function acomodar(cam) { if (!E.size && !T.size) return; ojo.setFromMatrixPosition(cam.matrixWorld); const alto = (cam.isPerspectiveCamera ? 1 / Math.tan(cam.fov * Math.PI / 360) : 1) * 0.5, listas = new Map();
-    for (const e of E) { if (!e.g.parent) { E.delete(e); continue; } if (!seVe(e.g)) continue; const b = e.px.geometry.boundingSphere, d = Math.max(0.05, v.copy(b.center).applyMatrix4(e.px.matrixWorld).distanceTo(ojo) - b.radius), pp = b.radius * 2 * alto / d;   // qué parte del alto de la pantalla ocupa
-      const k = pp > 0.2 * (e.d === 0 ? 0.88 : 1.12) ? 0 : pp > 0.045 * (e.d === 2 ? 1.12 : 0.88) ? 1 : 2; e.d = k; const c = e.clave + '|' + k; (listas.get(c) || listas.set(c, []).get(c)).push(e); }
+    for (const e of E) { if (!e.g.parent) { E.delete(e); continue; } if (!seVe(e.px)) continue; const b = e.px.geometry.boundingSphere, d = Math.max(0.05, v.copy(b.center).applyMatrix4(e.px.matrixWorld).distanceTo(ojo) - b.radius), pp = b.radius * 2 * alto / d;   // qué parte del alto de la pantalla ocupa
+      const k = pp > e.ce * (e.d === 0 ? 0.88 : 1.12) ? 0 : pp > 0.045 * (e.d === 2 ? 1.12 : 0.88) ? 1 : 2; e.d = k; const c = e.clave + '|' + k; (listas.get(c) || listas.set(c, []).get(c)).push(e); }
     for (const [c, t] of T) if (!listas.has(c) && t.im) { t.im.visible = false; t.firma = ''; }
     for (const [c, l] of listas) { let t = T.get(c); if (!t) T.set(c, t = { im: null, n: 0, cap: 0, firma: '' }); t.n = l.length; let f = l.length; for (const e of l) { const m = e.px.matrixWorld.elements; f = (f * 31 + m[12] * 7.13 + m[13] * 3.7 + m[14] * 11.9 + m[0] * 5.1 + m[2] * 2.3 + e.g.id) % 1e9; }
       tanda(c, l[0], +c.slice(-1)); t.im.visible = true; if (f === t.firma) continue; t.firma = f; l.forEach((e, i) => t.im.setMatrixAt(i, e.px.matrixWorld)); t.im.count = l.length; t.im.instanceMatrix.needsUpdate = true; t.im.computeBoundingSphere(); } }
   const antes = scene.onBeforeRender; scene.onBeforeRender = (r, s, c, rt) => { antes.call(scene, r, s, c, rt); if (c.isPerspectiveCamera || c.isOrthographicCamera) acomodar(c); };
-  return { sumar(e) { E.add(e); dirty(); }, raiz, acomodar, cuenta: () => ({ piezas: E.size, tandas: [...T.values()].filter(t => t.im && t.im.visible).length }) }; }
+  return { sumar(e) { E.add(e); dirty(); }, raiz, acomodar, cuenta: () => ({ piezas: E.size, tandas: [...T.values()].filter(t => t.im && t.im.count).length }) }; }
 
 // ---------- para la ficha y el inventario ----------
 const ZN = { tapa: 'Tapa', canto: 'Canto', estante: 'Estante', cuerpo: 'Cuerpo', frente: 'Frentes', madera: 'Madera', pata: 'Patas', base: 'Base', metal: 'Metal', marco: 'Marco', manija: 'Manijas', tela: 'Tapizado', tela2: 'Almohadones', cuero: 'Tapizado', malla: 'Malla', panel: 'Panel', apoya: 'Apoyabrazos', plastico: 'Plástico', zocalo: 'Zócalo', mesada: 'Mesada', maceta: 'Maceta', alfombra: 'Alfombra', loza: 'Loza', vidrio: 'Vidrio', pantalla: 'Lo que muestra', cuadro: 'Obra', electro: 'Terminación' };
@@ -147,8 +150,15 @@ const GRUPOS = { tela: ['Telas', 'Cueros'], tela2: ['Telas', 'Cueros'], cuero: [
 export const zonasDe = modelo => { const q = resolver({ modelo }); return q ? Object.keys(DATOS[q.modelo].z).filter(k => ZN[k] && (DATOS[q.modelo].zi || []).indexOf(k) < 0).map(k => ({ k, n: ZN[k], grupos: GRUPOS[k] || ['Laminados', 'Metales', 'Plásticos'] })) : []; };
 export const acabadoActual = (p, zona) => { const q = resolver(p); return q ? acabadoDe(q, zona) : ''; };
 export const MODELOS = Object.keys(DATOS).filter(k => k[0] !== '_').map(k => ({ id: k, n: DATOS[k].n, g: DATOS[k].g, p: DATOS[k].p || '', b: DATOS[k].b }));
+// las medidas que se piden siempre, para no tener que escribirlas (van al final de la lista; en la ficha se cambia cualquiera)
+for (const [id, n, o] of [['escritorio', 'Escritorio de 1,20', { ancho: 1.2 }], ['escritorio', 'Escritorio de 1,60', { ancho: 1.6, fondo: 0.8 }], ['mesa-reunion', 'Mesa de reunión de 1,80', { ancho: 1.8 }], ['mesa-barco', 'Mesa barco de 4,20', { ancho: 4.2, fondo: 1.4 }], ['armario-bajo', 'Armario bajo de 1,20', { ancho: 1.2 }], ['mesa-comedor', 'Mesa de comedor chica', { ancho: 0.8, fondo: 0.8 }]]) { const D = DATOS[id]; MODELOS.push({ id, n, g: D.g, p: D.p || '', b: [o.ancho || D.b[0], D.b[1], o.fondo || D.b[2]], o }); }
+export const fichaDe = k => DATOS[k] || null;
 export const nuevoDe = k => { const q = resolver({ modelo: k }); return q && q.modelo; };
+export const nombreDe = k => (DATOS[nuevoDe(k)] || { n: k }).n;
+// la clave de un mueble en el inventario y en la barra rápida es su modelo; antes era un número de orden y se pasa sola, así nadie pierde sus casilleros
+const ORDEN_VIEJO = 'desk deskCorner chairDesk computerScreen laptop table tableCross tableRound chair chairModernCushion loungeSofa loungeChair tableCoffee bookcaseOpen bookcaseClosedWide sideTableDrawers pottedPlant televisionModern kitchenCabinet kitchenSink kitchenFridge kitchenCoffeeMachine kitchenBar stoolBar toiletSquare bathroomSinkSquare trashcan cardboardBoxClosed rugRectangle lampSquareFloor'.split(' ');
+export const claveHoy = k => { const m = /^mueble:(\d+)$/.exec(k), v = m && nuevoDe(ORDEN_VIEJO[m[1]]); return v ? 'mueble:' + v : k; };
 export const listo = () => faltan === 0;
 // reglas para ubicar: qué va arriba de una mesa, qué entra abajo, qué es una mesa y qué va contra la pared (los nombres viejos, por su equivalente)
 const regla = (k, r) => { const q = resolver({ modelo: k }); return !!q && !!DATOS[q.modelo][r]; };
-export const sobreMesa = k => { const q = resolver({ modelo: k }); return !!q && DATOS[q.modelo].ap === 'mesa'; }, bajoMesa = k => regla(k, 'bajo'), esMesa = k => regla(k, 'mesa'), contraPared = k => regla(k, 'contra');
+export const sobreMesa = k => { const q = resolver({ modelo: k }); return !!q && (DATOS[q.modelo].ap === 'mesa' || q.modelo === 'caja-carton'); }, bajoMesa = k => regla(k, 'bajo'), esMesa = k => regla(k, 'mesa'), contraPared = k => regla(k, 'contra');

@@ -2,10 +2,10 @@
 // Todo se genera acá, sin archivos de afuera: tronco con ramas que se abren, follaje de ramitas con hojas recortadas, palmeras con hojas que cuelgan
 // y pasto por hebras. Cada especie tiene tres formas distintas; las piezas las repiten por instancias (un dibujo por forma). El viento es uno solo:
 // lo calcula la placa de video, mueve más la punta que la base y recorre el lugar como una ola, así dos árboles vecinos no se mueven iguales.
-import { THREE } from './nucleo.js?v=60349feb';
+import { THREE } from './nucleo.js?v=d1201eb9';
 
 const TAU = Math.PI * 2, V3 = (x, y, z) => new THREE.Vector3(x, y, z), ARRIBA = V3(0, 1, 0);
-export const viento = { uT: { value: 0 }, uV: { value: 1 }, hay: false };
+export const viento = { uT: { value: 0 }, uV: { value: 1 }, uSol: { value: 1 }, hay: false };   // uSol: cuánto sol hay para que pase a través de las hojas
 const azar = s => () => { s = (s * 16807 + 11) % 2147483647; return (s & 0xffffff) / 0xffffff; };
 
 // ---------- dibujos: ramita con hojas, rama de pino, hoja de palmera y corteza ----------
@@ -44,13 +44,18 @@ const VS_DEC = 'uniform float uT, uV; attribute vec3 aV;\n', VS_MUEVE = `#includ
   float s = (sin(o) + 0.45 * sin(o * 2.17 + 1.3)) * raf * uV * aV.x; transformed.x += s; transformed.z += s * 0.55; transformed.y -= abs(s) * 0.12;
   transformed += vec3(sin(uT * 3.1 + aV.y), cos(uT * 2.6 + aV.y * 1.7), sin(uT * 2.9 + aV.y * 2.3)) * aV.z * raf * uV; }
 #endif`;
+// de lejos una hebra mide menos que un punto de la pantalla y chispea: se achica hasta desaparecer y queda el césped dibujado en el piso
+const VS_LEJOS = `#include <begin_vertex>
+#ifdef USE_INSTANCING
+transformed *= 1.0 - smoothstep( 20.0, 38.0, distance( cameraPosition, ( modelMatrix * vec4( instanceMatrix[3].xyz, 1.0 ) ).xyz ) );
+#endif`;
 const conViento = sh => { sh.uniforms.uT = viento.uT; sh.uniforms.uV = viento.uV; sh.vertexShader = VS_DEC + sh.vertexShader.replace('#include <begin_vertex>', VS_MUEVE); };
 const MATS = {};
 // follaje: la luz sigue la forma de la copa y no la de cada ramita, y a contraluz las hojas dejan pasar un poco de sol
 function follaje(k) { if (MATS[k]) return MATS[k]; const pasto = k === 'pasto', m = new THREE.MeshStandardMaterial({ map: pasto ? null : tex(k), alphaTest: pasto ? 0 : 0.42, side: THREE.DoubleSide, vertexColors: true, roughness: 0.82, metalness: 0, envMapIntensity: 0.55 });
-  m.onBeforeCompile = sh => { conViento(sh); sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal = normalize( vNormal ); nonPerturbedNormal = normal;')
+  m.onBeforeCompile = sh => { conViento(sh); if (pasto) sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', VS_LEJOS); sh.uniforms.uSol = viento.uSol; sh.fragmentShader = 'uniform float uSol;\n' + sh.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal = normalize( vNormal ); nonPerturbedNormal = normal;')
     .replace('#include <alphatest_fragment>', '#ifdef USE_MAP\n{ vec2 dx = dFdx( vMapUv ), dy = dFdy( vMapUv ); float nivel = max( 0.0, 0.5 * log2( max( dot( dx, dx ), dot( dy, dy ) ) * 262144.0 ) ); diffuseColor.a *= 1.0 + nivel * 0.24; }\n#endif\n#include <alphatest_fragment>')
-    .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vec3( 0.07, 0.08, 0.03 );'); };
+    .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vec3( 0.07, 0.08, 0.03 ) * uSol;'); };
   m.customProgramCacheKey = () => 'veg1' + (pasto ? 'p' : ''); if (!pasto) { const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: m.map, alphaTest: 0.42, side: THREE.DoubleSide }); d.onBeforeCompile = conViento; d.customProgramCacheKey = () => 'vegs1'; m.userData.sombra = d; }
   return MATS[k] = m; }
 const tronco = () => MATS.tronco || (MATS.tronco = (() => { const m = new THREE.MeshStandardMaterial({ map: tex('corteza'), bumpMap: tex('corteza'), bumpScale: 1.6, vertexColors: true, roughness: 0.95 }); m.onBeforeCompile = conViento; m.customProgramCacheKey = () => 'vegt1'; return m; })());
@@ -107,16 +112,16 @@ const TONO = { fronda: ['#ffffff', '#e9f2d2', '#dfe8c8', '#fff6d8', '#d3e2c4'], 
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _c = new THREE.Color();
 function instancias(g, geo, m, L, s) { const im = new THREE.InstancedMesh(geo, m, L.length); L.forEach((t, i) => { _m.compose(V3(t.x, t.y, t.z), _q.setFromAxisAngle(ARRIBA, t.r), V3(t.k, t.ky, t.k)); im.setMatrixAt(i, _m); im.setColorAt(i, _c.set(t.c)); }); im.castShadow = s; im.receiveShadow = true; if (m.userData.sombra) im.customDepthMaterial = m.userData.sombra; im.computeBoundingSphere(); im.computeBoundingBox(); g.add(im); viento.hay = true; return im; }
 // lista: { x, y, z, t: especie, k: tamaño, ky: alto (si no, igual) }. Un dibujo de troncos y uno de copas por forma usada
-export function plantar(g, lista, { R, noche, fino }) { const G = new Map(), q = fino && lista.length <= 160; for (const p of lista) { const t = ESP[p.t] ? p.t : 'fronda', id = t + (R() * 3 | 0); if (!G.has(id)) G.set(id, { t, v: +id.slice(-1), L: [] }); G.get(id).L.push({ ...p, ky: p.ky || p.k * (0.92 + R() * 0.16), r: R() * TAU, c: TONO[t][(R() * TONO[t].length) | 0] }); }
-  for (const { t, v, L } of G.values()) { const e = especie(t, v, q), m = follaje(e.m); m.color.set(noche ? '#6d7a70' : '#ffffff'); if (e.T) { tronco().color.set(noche ? '#6a665f' : '#ffffff'); instancias(g, e.T, tronco(), L.map(p => ({ ...p, c: '#ffffff' })), true); } instancias(g, e.F, m, L, true).userData.follaje = true; } }
+export function plantar(g, lista, { R, fino }) { const G = new Map(), q = fino && lista.length <= 160; for (const p of lista) { const t = ESP[p.t] ? p.t : 'fronda', id = t + (R() * 3 | 0); if (!G.has(id)) G.set(id, { t, v: +id.slice(-1), L: [] }); G.get(id).L.push({ ...p, ky: p.ky || p.k * (0.92 + R() * 0.16), r: R() * TAU, c: TONO[t][(R() * TONO[t].length) | 0] }); }
+  for (const { t, v, L } of G.values()) { const e = especie(t, v, q), m = follaje(e.m); if (e.T) instancias(g, e.T, tronco(), L.map(p => ({ ...p, c: '#ffffff' })), true); instancias(g, e.F, m, L, true).userData.follaje = true; } }
 
 // ---------- pasto por hebras ----------
-let HEBRAS = null; const PASTOS = new Set(), LEJOS = 110;
+let HEBRAS = null; const PASTOS = new Set(), LEJOS = 40;
 function hebras() { if (HEBRAS) return HEBRAS; const M = malla(), R = azar(71); for (let i = 0; i < 30; i++) { const a = R() * TAU, d = Math.sqrt(R()) * 0.44, h = (0.09 + R() * 0.15) * (1 - d * 0.6), w = 0.008 + R() * 0.007, cae = 0.03 + R() * 0.11, b = R() * TAU, u = V3(Math.cos(b), 0, Math.sin(b)), t = V3(-u.z, 0, u.x), o = V3(Math.cos(a) * d, 0, Math.sin(a) * d), n = V3(u.x * 0.25, 1, u.z * 0.25).normalize(), fa = R() * TAU, tono = 0.8 + R() * 0.4, f = [];
     for (const [r, k] of [[0, 1], [0.55, 0.8], [1, 0]]) { const c = o.clone().addScaledVector(u, cae * r * r).setY(h * r), s = tono * (0.5 + 0.5 * r), av = [0.014 * r * r, fa, 0.005 * r], col = [s, s, s * 0.9]; f.push(k ? [M.v(c.clone().addScaledVector(t, -w * k), n, 0, r, col, av), M.v(c.clone().addScaledVector(t, w * k), n, 1, r, col, av)] : [M.v(c, n, 0.5, 1, col, av)]); }
     M.I.push(f[0][0], f[0][1], f[1][1], f[0][0], f[1][1], f[1][0], f[1][0], f[1][1], f[2][0]); } return HEBRAS = M.fin(); }
-// las matas van por manzanas de 30 m: de lejos no se dibujan (ahí alcanza el dibujo del césped en el piso)
-export function pasto(g, L, noche) { const m = follaje('pasto'), Z = new Map(); m.color.set(noche ? '#59655a' : '#ffffff'); for (const p of L) { const k = Math.floor(p.x / 30) + ',' + Math.floor(p.z / 30); if (!Z.has(k)) Z.set(k, []); Z.get(k).push(p); }
+// las matas van por manzanas de 30 m: de lejos no se dibujan (ahí alcanza el césped del piso)
+export function pasto(g, L) { const m = follaje('pasto'), Z = new Map(); for (const p of L) { const k = Math.floor(p.x / 30) + ',' + Math.floor(p.z / 30); if (!Z.has(k)) Z.set(k, []); Z.get(k).push(p); }
   return [...Z.values()].map(l => { const im = instancias(g, hebras(), m, l, false); PASTOS.add(im); return im; }); }
 const _p = V3(0, 0, 0); let ultima = '';
 function verPasto(cam) { const k = PASTOS.size + '|' + cam.position.toArray().map(v => v.toFixed(1)).join(); if (k === ultima) return; ultima = k; for (const im of PASTOS) { let r = im; while (r.parent) r = r.parent; if (!r.isScene) { if (im.userData.puesto) PASTOS.delete(im); continue; } im.userData.puesto = true; im.visible = im.localToWorld(_p.copy(im.boundingSphere.center)).distanceTo(cam.position) < LEJOS + im.boundingSphere.radius; } }
@@ -127,6 +132,6 @@ export const cesped = () => TEX.cesped || (TEX.cesped = (() => { const N = 1024,
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; })());
 
 // el viento mueve la escena de a 24 cuadros por segundo y solo si alguien la está mirando: en reposo, un minuto después para (cuida la batería).
-// En el celular se mueve al caminar o al girar; con «reducir movimiento» o la calidad liviana, quieto.
+// Con la vista quieta un rato, se calma: así la imagen termina de juntarse como una foto. En el celular se mueve al caminar o al girar; con «reducir movimiento» o la calidad liviana, quieto.
 export function soplar(motor) { let acu = 0, ult = performance.now(); const toca = () => { ult = performance.now(); }; for (const e of ['pointermove', 'pointerdown', 'wheel', 'keydown']) addEventListener(e, toca, { passive: true }); const quieto = matchMedia('(prefers-reduced-motion: reduce)');
-  motor.cada.push(dt => { verPasto(motor.cam); if (!viento.hay || quieto.matches || motor.calidad() === 'liviana') return false; viento.uT.value += dt; if (motor.tactil && !motor.caminando) return false; if (document.hidden || performance.now() - ult > 60000 || motor.stats.ms > 22) return false; acu += dt; if (acu < 1 / 24) return false; acu = 0; return true; }); }
+  motor.cada.push(dt => { verPasto(motor.cam); viento.uSol.value = motor.tema === 'oscuro' ? 0.05 : 1; if (!viento.hay || quieto.matches || motor.calidad() === 'liviana') return false; const calma = motor.enFoto(performance.now(), 5000), f = viento.uV.value; if (calma && f <= 0) return false; viento.uV.value = calma ? Math.max(0, f - dt * 0.5) : Math.min(1, f + dt * 0.7); viento.uT.value += dt; if (motor.tactil && !motor.caminando) return false; if (document.hidden || performance.now() - ult > 60000 || motor.stats.ms > 22) return false; acu += dt; if (acu < 1 / 24) return false; acu = 0; return true; }); }

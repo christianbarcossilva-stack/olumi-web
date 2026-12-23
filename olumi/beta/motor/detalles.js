@@ -3,8 +3,8 @@
 //   dpiso:  lo que va parado en el piso, colgado o en el techo (defensas, hidrante, cargador, tapas, campanas de galpón, extractores, tanque de agua).
 //   canos y cordon: líneas (caños a la vista, cordones, cunetas y rejillas) · nivelador: puesto de andén · cochera: lugares para estacionar.
 import * as THREE from 'three';
-import { materialDe } from './obra.js?v=60349feb';
-import { liso, caja, tubo, oscuro, compactar, ABERTURAS_OBRA } from './aberturas.js?v=60349feb';
+import { materialDe } from './obra.js?v=d1201eb9';
+import { liso, caja, tubo, oscuro, compactar, ABERTURAS_OBRA } from './aberturas.js?v=d1201eb9';
 
 const PI = Math.PI, lim = (v, a, b) => Math.max(a, Math.min(b, v));
 // ---------- pintura de piso: rectángulos y dibujos sobre el suelo, apenas gastados, todos los de un color en una sola malla ----------
@@ -158,7 +158,7 @@ const num = (k, n, min, max, paso, si) => ({ k, n, t: 'num', min, max, paso, ...
 const G1 = 'Detalles de obra', G2 = 'Estacionamiento';
 // lo que cada tipo trae de fábrica se guarda en la pieza al ponerla, así la ficha muestra la medida real y se puede cambiar
 const vars = (L, g, extra = {}) => Object.entries(L).map(([tipo, d]) => { const o = { tipo }; for (const k of ['y', 'ancho', 'alto', 'lado', 'fondo', 'largo']) if (d[k] != null && !(k === 'largo' && d[k] === 1)) o[k] = d[k]; return { n: d.n, g: extra[tipo] || g, o }; });
-export function tiposDetalle(K0, F) { const LU = new Map(), K = { ...K0, luz: (c, f) => { const k = c + f + oscuro(); if (!LU.has(k)) LU.set(k, new THREE.MeshStandardMaterial({ color: oscuro() ? '#ffffff' : '#f4f3ee', emissive: c, emissiveIntensity: oscuro() ? f : 0.25, roughness: 0.35 })); return LU.get(k); } }, sin = () => '', DP = de('zocalo', 'cornisa', 'canaleta', 'extractor', 'rejvent', 'tablero', 'senal', 'rotulo');
+export function tiposDetalle(K0, F) { const LU = new Map(), K = { ...K0, luz: (c, f) => { const k = c + f + oscuro(); if (!LU.has(k)) LU.set(k, new THREE.MeshStandardMaterial({ color: '#f4f3ee', emissive: c, emissiveIntensity: oscuro() ? f : 0.25, roughness: 0.35 })); return LU.get(k); } }, sin = () => '', DP = de('zocalo', 'cornisa', 'canaleta', 'extractor', 'rejvent', 'tablero', 'senal', 'rotulo');
   // al cambiar «Qué es», la pieza toma las medidas de fábrica de lo nuevo (una canaleta no hereda el ancho de un cartel)
   const alTipo = L => p => { for (const k of ['y', 'ancho', 'alto', 'lado', 'fondo', 'largo', 'color']) delete p[k]; Object.assign(p, vars({ [p.tipo]: L[p.tipo] }, '')[0].o); };
   return {

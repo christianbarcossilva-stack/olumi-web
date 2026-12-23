@@ -1,6 +1,6 @@
 // Lector de planos · una foto puesta de frente: busca la hoja sobre la mesa y el punto donde se juntan las líneas que en el papel son paralelas. Puro.
 // Las matrices son de 3 × 3, por filas, y llevan un punto de la imagen derecha a la foto.
-import { RAD, hip, med, lim } from './geo.js?v=60349feb';
+import { RAD, hip, med, lim } from './geo.js?v=d1201eb9';
 
 const cruz = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], por = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const une = (a, b) => [0, 3, 6].flatMap(i => [0, 1, 2].map(j => a[i] * b[j] + a[i + 1] * b[3 + j] + a[i + 2] * b[6 + j])), alReves = m => [m[4] * m[8] - m[5] * m[7], m[2] * m[7] - m[1] * m[8], m[1] * m[5] - m[2] * m[4], m[5] * m[6] - m[3] * m[8], m[0] * m[8] - m[2] * m[6], m[2] * m[3] - m[0] * m[5], m[3] * m[7] - m[4] * m[6], m[1] * m[6] - m[0] * m[7], m[0] * m[4] - m[1] * m[3]];
@@ -16,7 +16,7 @@ export function deFrente(I, trazar) { const k = Math.max(1, Math.max(I.w, I.h) /
   if (!J) return null; T = T || trazar({ ...R, g: R.g.slice() });
   // el marco: la hoja entera, o lo dibujado con un poco de aire; y del tamaño que tenía en la foto donde se veía más grande
   let B; if (S) { const D = alReves(J), Q = S.E.map(p => va(D, ...p)); B = [Math.min(Q[0][0], Q[3][0]), Math.min(Q[0][1], Q[1][1]), Math.max(Q[1][0], Q[2][0]), Math.max(Q[2][1], Q[3][1])]; } else { const X = T.L.flatMap(l => [l.x1, l.x2]).sort((a, b) => a - b), Y = T.L.flatMap(l => [l.y1, l.y2]).sort((a, b) => a - b), q = (L, t) => L[Math.min(L.length - 1, Math.floor(L.length * t))], e = 0.06 * Math.max(W, H); B = [q(X, 0.005) - e, q(Y, 0.005) - e, q(X, 0.995) + e, q(Y, 0.995) + e]; }
-  const w = B[2] - B[0], h = B[3] - B[1], lup = Math.max(...[[0.2, 0.2], [0.8, 0.2], [0.8, 0.8], [0.2, 0.8]].map(([u, t]) => { const x = B[0] + w * u, y = B[1] + h * t, p = va(J, x, y), q = va(J, x + 1, y), r = va(J, x, y + 1); return Math.max(hip(q[0] - p[0], q[1] - p[1]), hip(r[0] - p[0], r[1] - p[1])); })) * k, z = Math.min(1.25 * lup, 3000 / Math.max(w, h)), m = une([k, 0, 0, 0, k, 0, 0, 0, 1], une(J, [1 / z, 0, B[0], 0, 1 / z, B[1], 0, 0, 1])), D = alReves(m), O = deformar(I, m, Math.round(w * z), Math.round(h * z)); O.a = (x, y) => va(m, x, y); O.de = (x, y) => va(D, x, y); return O; }
+  const w = B[2] - B[0], h = B[3] - B[1], lup = Math.max(...[[0.2, 0.2], [0.8, 0.2], [0.8, 0.8], [0.2, 0.8]].map(([u, t]) => { const x = B[0] + w * u, y = B[1] + h * t, p = va(J, x, y), q = va(J, x + 1, y), r = va(J, x, y + 1); return Math.max(hip(q[0] - p[0], q[1] - p[1]), hip(r[0] - p[0], r[1] - p[1])); })) * k, z = Math.min(1.25 * lup, 3000 / Math.max(w, h)), m = une([k, 0, 0, 0, k, 0, 0, 0, 1], une(J, [1 / z, 0, B[0], 0, 1 / z, B[1], 0, 0, 1])), D = alReves(m), O = deformar(I, m, Math.round(w * z), Math.round(h * z)); O.a = (x, y) => va(m, x, y); O.de = (x, y) => va(D, x, y); O.hoja = !!S; return O; }
 
 // ---------- la hoja ----------
 // Sus cuatro lados son los bordes largos y rectos con lo claro para adentro. Se compara cada lugar con su vecino (en logaritmos), así la sombra que cruza una hoja no confunde

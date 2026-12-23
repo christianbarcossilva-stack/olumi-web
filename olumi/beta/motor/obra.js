@@ -10,9 +10,8 @@
 import * as THREE from 'three';
 
 const FINO = !matchMedia('(pointer:coarse)').matches, TAU = Math.PI * 2;
-const oscuro = () => document.documentElement.dataset.tema === 'oscuro';
 const azar = s => { let x = (Math.abs(s | 0) % 2147483646) + 1; for (let i = 0; i < 4; i++) x = (x * 16807) % 2147483647; return () => (x = (x * 16807) % 2147483647) / 2147483647; };
-const lim = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, suave = (a, b, v) => { const t = lim((v - a) / (b - a)); return t * t * (3 - 2 * t); };
+const frac = v => v - Math.floor(v), lim = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, suave = (a, b, v) => { const t = lim((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 // ruido que empalma en los bordes: fx × fy manchas en el lienzo de N × N, con «oct» vueltas cada vez más finas (0 a 1, promedio 0,5)
 function ruido(N, fx, fy, oct, s) { const R = azar(s), o = new Float32Array(N * N); let amp = 0.5, tot = 0;
   for (let k = 0; k < oct && fx <= N && fy <= N; k++) { const G = new Float32Array(fx * fy); for (let i = 0; i < G.length; i++) G[i] = R(); tot += amp;
@@ -99,6 +98,8 @@ const LISTA = [
     antes(S) { S.p = piedras(S, 74, 5, 0.2, 0.55); S.p2 = piedras(S, 170, 9, 0.15, 0.4); }, px(q, S) { const e = S.p[0][q.i], k = S.p[1][q.i], e2 = S.p2[0][q.i], k2 = S.p2[1][q.i]; q.t = 0.97; if (e2 > 0.03) q.t = k2 < 0.4 ? 0.62 : k2 < 0.7 ? 1.1 : 0.82; if (e > 0.05) { q.t = 1; if (k < 0.25) tinte(q, 0.4, 0.4, 0.41); else if (k < 0.45) tinte(q, 0.86, 0.66, 0.52); else if (k < 0.72) tinte(q, 1.16, 1.16, 1.16); else tinte(q, 0.74, 0.73, 0.7); } } },
   { id: 'vinilico', nombre: 'Piso vinílico', grupo: 'Pisos', usos: ['piso'], color: '#a99a86', juntaC: '#7c654e', metros: [2.4, 1.44], piezas: [2, 8], trabado: -1, junta: 0.0012, hondo: 0.0006, bisel: 0.0015, rug: 0.46, vario: 0.07,
     px(q, S) { const v = veta(S, q.i, q.Y, q.a); q.t = 0.95 + (v - 0.5) * 0.17; q.h2 = (v - 0.5) * 0.0002; } },
+  { id: 'roble', nombre: 'Tabla de roble', grupo: 'Pisos', usos: ['piso', 'pared', 'techo'], color: '#b39c80', juntaC: '#6b5a48', metros: [3.8, 1.52], piezas: [2, 8], trabado: -1, junta: 0.0012, hondo: 0.0008, bisel: 0.0018, rug: 0.44, vario: 0.055, tono2: [1.04, 0.985, 0.93], fibra: [7, 520, 0.16, 0.22], macro: 0.025,
+    px(q, S) { const a = S.ru(3, 48, 4)[q.i], f = S.ru(6, 220, 3)[q.i], g = S.ru(2, 9, 3)[q.i], y = q.y - q.h * (0.3 + q.a * 0.4), x = q.x - q.w * (0.2 + 0.6 * frac(q.a * 7)), an = Math.sqrt(y * y * 90 + x * x * 0.05) * 26 + (a - 0.5) * 5, r = 0.5 + 0.5 * Math.sin(an * 2.2); q.t = 0.985 + (g - 0.5) * 0.09 + (a - 0.5) * 0.1 + (f - 0.5) * 0.1 - r * r * r * 0.055; q.h2 = (f - 0.5) * 0.00022; q.r = 0.45 + (f - 0.5) * 0.16 + r * 0.05; } },
   { id: 'flotante', nombre: 'Piso flotante (madera)', grupo: 'Pisos', usos: ['piso', 'pared'], color: '#91775c', juntaC: '#4d3c2d', metros: [2.4, 1.52], piezas: [2, 8], trabado: -1, junta: 0.0016, hondo: 0.0012, bisel: 0.002, rug: 0.4, vario: 0.14, tono2: [1.08, 0.96, 0.84],
     px(q, S) { const v = veta(S, q.i, q.Y, q.a), p = S.ru(8, 256, 2)[q.i]; q.t = 0.92 + (v - 0.5) * 0.36; if (p > 0.72) q.t *= 0.86; q.h2 = (v - 0.5) * 0.0004; q.r = 0.4 + (0.5 - v) * 0.12; } },
   { id: 'deck', nombre: 'Deck de madera', grupo: 'Pisos', usos: ['piso', 'pared'], color: '#7b6552', juntaC: '#17120d', metros: [2.4, 1.16], piezas: [1, 8], trabado: -1, junta: 0.007, hondo: 0.014, bisel: 0.004, rug: 0.8, vario: 0.16, tono2: [0.94, 1, 1.06],
@@ -130,10 +131,10 @@ const LISTA = [
     px(q, S) { const u = q.x / q.w, l = q.y / q.h, n = S.ru(24, 24, 4)[q.i], c = u < 0.62 ? Math.sin(u / 0.62 * Math.PI) : -0.55 * Math.sin((u - 0.62) / 0.38 * Math.PI); q.h2 = c * 0.045 + (1 - l) * 0.02 + (n - 0.5) * 0.002; q.t = (0.8 + 0.2 * suave(-0.5, 0.6, c)) * (0.92 + n * 0.16) * (l > 0.965 ? 0.45 : l > 0.9 ? 0.82 : 1); if (Math.abs(u - 0.62) < 0.03 || u < 0.03) q.t *= 0.55; } },
   { id: 'tejaPlana', nombre: 'Teja francesa', grupo: 'Techos y cielorrasos', usos: ['techo'], color: '#955f4c', metros: [1.6, 1.4], piezas: [8, 4], trabado: 0.5, rug: 0.88, vario: 0.12, tono2: [1.07, 0.96, 0.89], macro: 0.08, fuerza: 0.8,
     px(q, S) { const u = q.x / q.w, l = q.y / q.h, n = S.ru(24, 24, 4)[q.i], a = suave(0.12, 0.2, u) * (1 - suave(0.38, 0.46, u)), b = suave(0.56, 0.64, u) * (1 - suave(0.82, 0.9, u)); q.h2 = -(a + b) * 0.014 * suave(0.1, 0.2, l) + (1 - l) * 0.018 + (n - 0.5) * 0.002; q.t = (1 - (a + b) * 0.12) * (0.9 + n * 0.18) * (l > 0.96 ? 0.5 : 1); if (u < 0.03) q.t *= 0.6; } },
-  { id: 'membrana', nombre: 'Membrana aluminizada', grupo: 'Techos y cielorrasos', usos: ['techo'], color: '#c6cbce', juntaC: '#8c9195', metros: [2, 4], piezas: [2, 1], junta: 0.02, hondo: 0.002, bisel: 0.01, rug: 0.36, metal: 0.7, macro: 0.12, vario: 0.05,
-    px(q, S) { const n = S.ru(10, 20, 5)[q.i], g = S.ru(60, 60, 3)[q.i]; q.t = 0.95 + (n - 0.5) * 0.22; q.h2 = (n - 0.5) * 0.008 + (g - 0.5) * 0.0016; q.r = 0.34 + n * 0.16; q.borde = (n - 0.5) * 0.01; q.d = Math.min(q.x, q.w - q.x) - 0.01; } },
-  { id: 'cielorraso', nombre: 'Cielorraso de placas', grupo: 'Techos y cielorrasos', usos: ['techo'], color: '#eeeeea', juntaC: '#ffffff', metros: [2.44, 2.44], piezas: [4, 4], junta: 0.024, hondo: -0.004, bisel: 0.002, rug: 0.95, rugJ: 0.4, vario: 0.012,
-    px(q, S) { const f = S.ru(170, 170, 2)[q.i], g = S.ru(60, 60, 3)[q.i]; q.t = 0.98; if (f > 0.76) { q.t = 0.8; q.h2 = -0.0015; } else if (g > 0.72) { q.t = 0.92; q.h2 = -0.0008; } } },
+  { id: 'membrana', nombre: 'Membrana aluminizada', grupo: 'Techos y cielorrasos', usos: ['techo'], color: '#b4b9bc', juntaC: '#83888c', metros: [2, 4], piezas: [2, 1], junta: 0.02, hondo: 0.002, bisel: 0.01, rug: 0.92, metal: 0.08, macro: 0.12, vario: 0.05,
+    px(q, S) { const n = S.ru(10, 20, 5)[q.i], g = S.ru(60, 60, 3)[q.i]; q.t = 0.95 + (n - 0.5) * 0.22; q.h2 = (n - 0.5) * 0.008 + (g - 0.5) * 0.0016; q.r = 0.86 + n * 0.12; q.borde = (n - 0.5) * 0.01; q.d = Math.min(q.x, q.w - q.x) - 0.01; } },   // al sol de unos años es mate: no espeja ni al sol ni a la luna
+  { id: 'cielorraso', nombre: 'Cielorraso de placas', grupo: 'Techos y cielorrasos', usos: ['techo'], color: '#f3f3f0', juntaC: '#f8f8f6', metros: [2.44, 2.44], piezas: [4, 4], junta: 0.015, hondo: -0.0035, bisel: 0.0024, rug: 0.95, rugJ: 0.45, vario: 0.006,
+    px(q, S) { const f = S.ru(190, 190, 2)[q.i], g = S.ru(9, 9, 3)[q.i]; q.t = 0.985 + (g - 0.5) * 0.012; if (f > 0.74) { q.t = 0.945; q.h2 = -0.0004; } if (q.d < 0.004) q.t *= 0.9; } },   // el borde de la placa hace una sombra fina contra el perfil
   { id: 'machimbre', nombre: 'Machimbre', grupo: 'Techos y cielorrasos', usos: ['techo', 'pared'], color: '#b39d82', juntaC: '#5e4a37', metros: [2.4, 0.8], piezas: [1, 8], trabado: -1, junta: 0.004, hondo: 0.004, bisel: 0.004, rug: 0.55, vario: 0.09, tono2: [1.06, 0.97, 0.88],
     px(q, S) { const v = veta(S, q.i, q.Y * 1.6, q.a); q.t = 0.94 + (v - 0.5) * 0.3; q.h2 = (v - 0.5) * 0.0005; } }
 ];
@@ -159,7 +160,7 @@ ob = instanceMatrix * ob;
 #endif
 vObP = ( modelMatrix * ob ).xyz; vObN = ( vec4( transformedNormal, 0.0 ) * viewMatrix ).xyz; vec2 ej = modelMatrix[0].xz; vObE = dot( ej, ej ) > 1e-6 ? normalize( ej ) : vec2( 1.0, 0.0 ); }`;
 const FS_CAB = `#include <common>
-varying vec3 vObP; varying vec3 vObN; varying vec2 vObE; uniform sampler2D tObC; uniform sampler2D tObD; uniform vec3 uObC; uniform vec3 uObJ; uniform vec3 uObT; uniform vec4 uObM; uniform vec4 uObV; uniform vec3 uObG;
+varying vec3 vObP; varying vec3 vObN; varying vec2 vObE; uniform sampler2D tObC; uniform sampler2D tObD; uniform vec3 uObC; uniform vec3 uObJ; uniform vec3 uObT; uniform vec4 uObM; uniform vec4 uObV; uniform vec3 uObG; uniform vec4 uObF;
 vec4 obD; vec3 obT; vec3 obB;
 float obh( vec2 p ){ vec3 k = fract( vec3( p.xyx ) * 0.1031 ); k += dot( k, k.yzx + 33.33 ); return fract( ( k.x + k.y ) * k.z ); }
 float obn( vec2 p ){ vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( obh( i ), obh( i + vec2( 1.0, 0.0 ) ), f.x ), mix( obh( i + vec2( 0.0, 1.0 ) ), obh( i + vec2( 1.0, 1.0 ) ), f.x ), f.y ); }`;
@@ -181,21 +182,19 @@ const FS_COL = `#include <map_fragment>
   float mg = obn( q / 7.3 ) * 0.5 + obn( q / 2.1 + 9.0 ) * 0.3 + obn( q / 0.7 + 4.0 ) * 0.2; col *= 1.0 + ( mg - 0.5 ) * 2.0 * uObV.z;
   if ( ! llano && uObV.w > 0.0 ) col *= 1.0 - uObV.w * ( 1.0 - smoothstep( 0.0, 0.32 + 0.3 * mg, vObP.y ) );
   if ( uObG.z > 0.0 ) { vec2 g = abs( fract( q / uObG.z + 0.5 ) - 0.5 ) * uObG.z, an = max( fwidth( q ), vec2( 0.0025 ) ), l = ( 1.0 - smoothstep( vec2( 0.0 ), an, g - 0.0025 ) ) * min( vec2( 1.0 ), 0.006 / an ); col *= 1.0 - 0.6 * max( l.x, l.y ); }
+  if ( uObF.z > 0.0 ) { vec2 w = q * uObF.xy; float l = 1.0 - smoothstep( 0.25, 0.9, fwidth( w.y ) ), b = obn( w ) * 0.6 + obn( w * vec2( 2.3, 2.1 ) + 31.0 ) * 0.4 - 0.5; col *= 1.0 + b * uObF.z * l; obD.b *= 1.0 + b * uObF.w * l; }   // fibra: metros a lo largo y a lo ancho, color y brillo
   diffuseColor.rgb = col; }`;
 const FS_NOR = `#include <normal_fragment_maps>
 { vec3 nO = obD.xyz * 2.0 - 1.0; float z = sqrt( max( 0.05, 1.0 - dot( nO.xy, nO.xy ) ) ); vec3 tv = ( viewMatrix * vec4( obT, 0.0 ) ).xyz, bv = ( viewMatrix * vec4( obB, 0.0 ) ).xyz; normal = normalize( normal * z + tv * nO.x + bv * nO.y ); }`;
-const apagado = c => { const k = new THREE.Color(c); if (oscuro()) k.convertLinearToSRGB().multiplyScalar(0.62).convertSRGBToLinear(); return k; };
-function materialObra(D, color, o) { const c = HEX.test(color || '') ? color : D.color, cj = HEX.test(o.junta || '') ? o.junta : D.juntaC || c, gi = ((+o.giro || 0) % 360) * Math.PI / 180, k = [D.id, c, cj, gi.toFixed(4), !!o.piso, !!o.doble, oscuro()].join('|'); if (MT.has(k)) return MT.get(k);
-  const [tc, td] = texturas(D), P = D.piezas || [1, 1], u = { tObC: { value: tc }, tObD: { value: td }, uObC: { value: apagado(c) }, uObJ: { value: apagado(cj) }, uObT: { value: new THREE.Vector3(...(D.tono2 || [1, 1, 1])) }, uObM: { value: new THREE.Vector4(D.metros[0], D.metros[1], P[0], P[1]) }, uObV: { value: new THREE.Vector4(D.trabado || 0, D.vario || 0, D.macro ?? 0.05, D.pie || 0) }, uObG: { value: new THREE.Vector3(Math.cos(gi), Math.sin(gi), D.corte || 0) } };
-  const m = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 1, metalness: D.metal || 0, envMapIntensity: D.metal ? 0.9 : 0.6, side: o.doble ? THREE.DoubleSide : THREE.FrontSide, ...(o.piso ? { polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -2 } : {}) }); m.name = 'obra:' + D.id; m.userData.obra = D.id;
+function materialObra(D, color, o) { const c = HEX.test(color || '') ? color : D.color, cj = HEX.test(o.junta || '') ? o.junta : D.juntaC || c, gi = ((+o.giro || 0) % 360) * Math.PI / 180, k = [D.id, c, cj, gi.toFixed(4), !!o.piso, !!o.doble].join('|'); if (MT.has(k)) return MT.get(k);
+  const [tc, td] = texturas(D), P = D.piezas || [1, 1], u = { tObC: { value: tc }, tObD: { value: td }, uObC: { value: new THREE.Color(c) }, uObJ: { value: new THREE.Color(cj) }, uObT: { value: new THREE.Vector3(...(D.tono2 || [1, 1, 1])) }, uObM: { value: new THREE.Vector4(D.metros[0], D.metros[1], P[0], P[1]) }, uObV: { value: new THREE.Vector4(D.trabado || 0, D.vario || 0, D.macro ?? 0.05, D.pie || 0) }, uObG: { value: new THREE.Vector3(Math.cos(gi), Math.sin(gi), D.corte || 0) }, uObF: { value: new THREE.Vector4(...(D.fibra || [0, 0, 0, 0])) } };
+  const m = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 1, metalness: D.metal || 0, envMapIntensity: D.metal ? 0.9 : 0.6, side: o.doble ? THREE.DoubleSide : THREE.FrontSide, ...(o.piso ? { polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -2 } : {}) }); m.name = 'obra:' + D.id; m.userData.obra = D.id; m.userData.alb = new THREE.Color(c).multiplyScalar(0.95).toArray();   // alb: el color medio, para el rebote de la luz
   if (D.piezas) m.defines = { ...m.defines, OBRA_PIEZAS: 1 };
   m.onBeforeCompile = sh => { Object.assign(sh.uniforms, u); sh.vertexShader = sh.vertexShader.replace('#include <common>', VS_CAB).replace('#include <project_vertex>', VS_POS);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', FS_CAB).replace('#include <map_fragment>', FS_COL).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = clamp( roughnessFactor * obD.b, 0.04, 1.0 );').replace('#include <normal_fragment_maps>', FS_NOR); };
-  m.customProgramCacheKey = () => 'obra1'; MT.set(k, m); return m; }
-function materialVidrio(D, color, o) { const c = HEX.test(color || '') ? color : D.color, k = [D.id, c, !!o.doble, oscuro()].join('|'); if (MT.has(k)) return MT.get(k);
-  const m = new THREE.MeshStandardMaterial({ color: apagado(c), roughness: D.rug, metalness: D.metal, transparent: true, opacity: D.op, depthWrite: D.op > 0.85, side: o.doble ? THREE.DoubleSide : THREE.FrontSide }); m.envMapIntensity = 1.5;
-  // de costado un vidrio refleja mucho más que de frente: ahí se vuelve menos transparente
-  m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', 'diffuseColor.a = mix( diffuseColor.a, 0.92, pow( 1.0 - clamp( abs( dot( normal, normalize( vViewPosition ) ) ), 0.0, 1.0 ), 2.5 ) );\n#include <opaque_fragment>'); }; m.customProgramCacheKey = () => 'obra-vidrio';
+  m.customProgramCacheKey = () => 'obra2'; MT.set(k, m); return m; }
+function materialVidrio(D, color, o) { const c = HEX.test(color || '') ? color : D.color, k = [D.id, c, !!o.doble].join('|'); if (MT.has(k)) return MT.get(k);
+  const m = new THREE.MeshStandardMaterial({ color: new THREE.Color(c), roughness: D.rug, metalness: D.metal, transparent: true, opacity: D.op, depthWrite: D.op > 0.85, side: o.doble ? THREE.DoubleSide : THREE.FrontSide }); m.envMapIntensity = 1.5;
   m.name = 'obra:' + D.id; m.userData.obra = D.id; MT.set(k, m); return m; }
 
 // ---------- lo que usan los demás ----------

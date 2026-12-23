@@ -2,7 +2,8 @@
 // son todos ítems separados que hacen un conjunto y conforman un edificio»).
 // partes(p, ctx) da las piezas sueltas que forman una construcción, en el mismo lugar y con las mismas medidas. Son piezas del catálogo de siempre
 // (pilar, pared con sus puertas y ventanas, losa, cerco, árbol, vehículo): se eligen, se corren, se giran, se copian y se sacan de a una.
-import { TIPOS, areaSig, puntosArboles, offset, aLoLargo } from './piezas.js?v=60349feb';
+import { TIPOS, areaSig, puntosArboles, offset, aLoLargo } from './piezas.js?v=d1201eb9';
+import { partesDe } from './muebles3d.js?v=d1201eb9';
 
 const R3 = v => Math.round(v * 1000) / 1000, corto = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
 const lugar = p => { const c = Math.cos(p.r || 0), s = Math.sin(p.r || 0); return (x, z) => [R3((p.x || 0) + x * c + z * s), R3((p.z || 0) - x * s + z * c)]; };
@@ -11,6 +12,8 @@ const pared = (a, b, o, vent) => { const q = { t: 'pared', pts: [a, b], grosor: 
     for (let k = 0; k < (vent.pisos || 1); k++) for (let i = 0; i < n; i++) { const c = (i + 0.5) * paso; if (vent.puerta && k === 0 && Math.abs(c - L / 2) < 0.95 + vent.w / 2) continue; q.huecos.push({ s: 0, a: R3(c - vent.w / 2), k: 'ventana', w: vent.w, h: vent.h, y: R3(vent.y + k * (vent.hp || 0)) }); } } return q; };
 const cuatro = (L, w, d) => [[L(-w, d), L(w, d)], [L(w, d), L(w, -d)], [L(w, -d), L(-w, -d)], [L(-w, -d), L(-w, d)]];
 const D = {
+  // un juego de escritorio (monitor, teclado, taza…): cada cosa suelta, en su lugar
+  mueble: (p, L) => (partesDe(p) || []).map(j => { const [x, z] = L(j.x, j.z); return { t: 'mueble', modelo: j.modelo, x, z, r: R3((p.r || 0) + j.r), y: R3((+p.y || 0) + j.y), mat: Object.keys(j.mat).length ? j.mat : undefined }; }),
   alero(p, L) { const w = p.ancho / 2, d = p.fondo / 2, out = [{ t: 'alero', x: p.x, z: p.z, r: p.r || 0, ancho: p.ancho, fondo: p.fondo, alto: p.alto, grosor: p.grosor, color: p.color, columnas: false, nombre: p.nombre }]; if (p.columnas === false) return [];
     const nx = Math.max(1, Math.ceil((2 * w - 0.6) / 8)), nz = Math.max(1, Math.ceil((2 * d - 0.6) / 8)), ya = new Set(), col = (x, z) => { const k = x.toFixed(1) + ',' + z.toFixed(1); if (ya.has(k)) return; ya.add(k); const [X, Z] = L(x, z); out.push({ t: 'pilar', material: 'metal', cuadrado: true, color: '#8c949b', lado: 0.36, alto: p.alto, x: X, z: Z, r: p.r || 0 }); };
     for (let i = 0; i <= nx; i++) { const x = -(w - 0.3) + (2 * w - 0.6) * i / nx; col(x, -(d - 0.3)); col(x, d - 0.3); } for (let j = 0; j <= nz; j++) { const z = -(d - 0.3) + (2 * d - 0.6) * j / nz; col(-(w - 0.3), z); col(w - 0.3, z); } return out; },
