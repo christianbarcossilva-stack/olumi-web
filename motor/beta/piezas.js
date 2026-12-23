@@ -3,10 +3,10 @@
 // Sumar un tipo nuevo = sumar una entrada a TIPOS. Nada de la escena queda fijo en el código.
 import { THREE } from './nucleo.js?v=50';
 import { mergeGeometries } from 'three/addons/BufferGeometryUtils.js';
-import * as PO from './postes.js?v=2';
-import * as NV from './naves.js?v=5';
-import { matTex } from './texturas.js?v=23';
-import { tanque as tanqueGeo, navieraDe, navieraAlAzar, H_CONT } from './contenedor.js?v=27';
+import * as PO from './postes.js?v=3';
+import * as NV from './naves.js?v=6';
+import { matTex } from './texturas.js?v=24';
+import { tanque as tanqueGeo, navieraDe, navieraAlAzar, H_CONT } from './contenedor.js?v=28';
 import { gabineteDoc, rackDoc } from './interior.js?v=19';
 import { ABERTURAS_OBRA, dibujarAbertura, compactar as compactarG, dintel, hondoNicho } from './aberturas.js?v=28';
 import { tiposDetalle } from './detalles.js?v=27';
@@ -19,7 +19,7 @@ import { tiposInstalaciones } from './instalaciones.js?v=21';
 import { tiposAscensor, contornoAsc, medidasAsc } from './ascensor.js?v=21';
 import { MATERIALES, muestra as muestraObra } from './obra.js?v=9';
 import * as M3 from './muebles3d.js?v=26';
-import * as AF from './afuera.js?v=18';
+import * as AF from './afuera.js?v=19';
 import * as CE from './cerco.js?v=11';
 import { suelo3d, ribete, chacra } from './suelos.js?v=23';
 import { manchaCampo } from './vision.js?v=26';
