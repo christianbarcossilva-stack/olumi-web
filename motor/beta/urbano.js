@@ -4,9 +4,9 @@
 //   parada  refugio de caño y vidrio con su banco, la chapa con caída al frente, la columna con el cartel y un papelero.
 // Las líneas van en una sola malla por color (detalles.js, Pinta) y lo demás es liso: los lotes juntan todo.
 import * as THREE from 'three';
-import { suelo3d } from './suelos.js?v=36';
-import { Pinta } from './detalles.js?v=47';
-import { liso, caja, tubo, tabla, madera, oscuro } from './aberturas.js?v=40';
+import { suelo3d } from './suelos.js?v=37';
+import { Pinta } from './detalles.js?v=48';
+import { liso, caja, tubo, tabla, madera, oscuro } from './aberturas.js?v=41';
 
 const PI = Math.PI, BLANCO = '#eef0ea', TX = new Map(), tex = (k, w, h, f, o = {}) => { if (TX.has(k)) return TX.get(k); const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = o.color ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = 8; if (o.repite) t.wrapS = t.wrapT = THREE.RepeatWrapping; TX.set(k, t); return t; };
 const plano = (g, P, m) => { const [a, b, c, d] = P, l = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]), u = l(a, b), v = l(a, d), q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute([...a, ...b, ...c, ...d], 3)); q.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, u, 0, u, v, 0, v], 2)); q.setIndex([0, 1, 2, 0, 2, 3]); q.computeVertexNormals(); const k = new THREE.Mesh(q, m); k.userData.noChoca = true; g.add(k); return k; };   // cuatro esquinas, con la textura medida en metros

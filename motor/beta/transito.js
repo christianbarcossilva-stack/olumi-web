@@ -3,8 +3,8 @@
 // (no son datos de una empresa): se prende y se apaga en Capas, y no se guarda con la maqueta.
 // Los dibuja afuera.js junto con los quietos: todos los iguales en un solo dibujo, con más o menos detalle según lo lejos que estén.
 // Cada camión sabe su recorrido entero antes de arrancar (rodada.js), y avanza solo por el lugar que tiene reservado: por eso dos nunca se atraviesan. En un cruce y al maniobrar reserva todo junto, hasta quedar del otro lado.
-import { THREE } from './nucleo.js?v=61';
-import { andenesDe } from './piezas.js?v=223';
+import { THREE } from './nucleo.js?v=62';
+import { andenesDe } from './piezas.js?v=224';
 import { PASO, PERNO, DIRECCION, EJES, TROMPA, COLA, R, camino as doblado, parejo, adelante, atras, derecho, ojo, circulos } from './rodada.js?v=1';
 import { caminante, PINTA } from './gente.js?v=4';
 

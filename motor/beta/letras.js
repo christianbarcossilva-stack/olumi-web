@@ -1,7 +1,7 @@
 // Motor común · letras corpóreas (beta, 22/12/2026): el nombre de la empresa en la pared, con volumen de verdad. El texto se dibuja en un lienzo, se le sigue el borde
 // (cuadrados que marchan), se aliviana y se le da espesor. Así sirve cualquier nombre, con tildes y con la letra del motor, sin bajar nada.
-import { THREE } from './nucleo.js?v=61';
-import { material } from './muebles3d.js?v=38';
+import { THREE } from './nucleo.js?v=62';
+import { material } from './muebles3d.js?v=39';
 const FUENTE = '"Instrument Sans","Hanken Grotesk",system-ui,sans-serif', PX = 150, GEO = new Map();
 // por dónde pasa el borde en cada cuadrito según qué puntas quedan adentro (lo de adentro, siempre a la izquierda): lados 0 arriba, 1 derecha, 2 abajo, 3 izquierda
 const PASO = [[], [[3, 0]], [[0, 1]], [[3, 1]], [[1, 2]], [[3, 0], [1, 2]], [[0, 2]], [[3, 2]], [[2, 3]], [[2, 0]], [[0, 1], [2, 3]], [[2, 1]], [[1, 3]], [[1, 0]], [[0, 3]], []];
