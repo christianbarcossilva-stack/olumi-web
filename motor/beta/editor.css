@@ -31,6 +31,15 @@ html[data-iconos=volumen] .v3{background:url(iconos/volumen.webp?v=40d1f7) var(-
 .msw i::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .15s}
 .msw input:checked+i{background:var(--acc)}.msw input:checked+i::after{transform:translateX(14px)}.msw input:focus-visible+i{outline:2px solid var(--acc);outline-offset:2px}
 .msw.mlimp{padding:8px;margin-bottom:6px;border-bottom:1px solid var(--line);border-radius:11px 11px 0 0}.msw.mlimp>span{line-height:1.25;font-weight:600}.msw.mlimp small{display:block;font-size:11.5px;font-weight:400;color:var(--muted);margin-top:2px}
+/* maqueta vacía: por dónde empezar */
+#marranque{position:fixed;z-index:6;left:50%;top:50%;transform:translate(-50%,-50%);width:min(760px,calc(100vw - 24px));max-height:calc(100dvh - 180px);overflow:auto;padding:26px 24px 14px;text-align:center;animation:marr .35s cubic-bezier(.2,.8,.2,1)}
+#marranque h2{margin:0 0 18px;font:700 22px/1.2 var(--fh);letter-spacing:-.015em}#marranque>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+#marranque>div button{display:grid;justify-items:center;gap:12px;padding:20px 14px 18px;border:1px solid var(--line);border-radius:14px;background:var(--vidrio-2);color:var(--ink);font:inherit;cursor:pointer;box-shadow:var(--alza);transition:transform .18s,border-color .18s}
+#marranque>div button:hover{transform:translateY(-3px);border-color:var(--acc)}#marranque b{display:block;font:650 15.5px/1.3 var(--fh)}#marranque small{display:block;margin-top:5px;font-size:13px;line-height:1.4;color:var(--muted)}
+#marranque button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}#marranque .mnada{display:block;min-height:44px;margin:8px auto 0;padding:0 18px;border:0;background:none;color:var(--muted);font:600 13.5px var(--fh);cursor:pointer}#marranque .mnada:hover{color:var(--ink)}
+@keyframes marr{from{opacity:0;transform:translate(-50%,-47%)}}@media (prefers-reduced-motion:reduce){#marranque{animation:none}#marranque>div button:hover{transform:none}}
+@media (max-width:640px){#marranque{padding:18px 14px 8px}#marranque h2{margin-bottom:12px;font-size:19px}#marranque>div{grid-template-columns:1fr;gap:8px}#marranque>div button{display:flex;align-items:center;gap:14px;padding:12px 14px;text-align:left}}
+@media (max-height:480px){#marranque{max-height:calc(100dvh - 84px);top:auto;bottom:10px;transform:translate(-50%,0);padding:12px 14px 4px}#marranque h2{margin-bottom:8px;font-size:17px}#marranque>div button{padding:8px 10px;gap:6px}@keyframes marr{from{opacity:0}}}
 .mpresb{width:100%;height:42px;margin:0 0 6px}.mcl0{margin:8px 8px 6px;font-size:12px;font-weight:600;color:var(--muted)}
 /* elegir uno de varios: con ícono arriba (clima) o solo texto */
 .mseg{display:grid;gap:6px;padding:10px 2px 4px;border-top:1px solid var(--line);margin-top:6px}.mseg>span{font-size:12px;font-weight:600;color:var(--muted);padding:0 6px}.mseg>div{display:flex;gap:3px;background:var(--hueco);border-radius:13px;padding:3px}

@@ -49,7 +49,7 @@ let escena = null;
 { const tm = (host && host.tema) || P.get('tema'); if (tm === 'oscuro' || tm === 'claro') document.documentElement.dataset.tema = tm; }
 if (!host) { const id = P.get('escena') || 'deposito';
   try { const g = localStorage.getItem('motor.escena.' + id); if (g && !P.has('nuevo')) escena = JSON.parse(g).escena; } catch (e) {}
-  if (!escena) escena = await fetch('../escenas/' + id.replace(/[^\w-]/g, '') + '.json').then(r => r.ok ? r.json() : null).catch(() => null) || { v: 1, nombre: 'Maqueta nueva', piezas: [{ id: 'ter1', t: 'terreno', mat: 'pasto', pts: [[-40, -30], [40, -30], [40, 30], [-40, 30]] }] }; }   // un nombre que no existe empieza con un terreno vacío
+  if (!escena) escena = await fetch('../escenas/' + id.replace(/[^\w-]/g, '') + '.json').then(r => r.ok ? r.json() : null).catch(() => null) || { v: 1, nombre: 'Maqueta nueva', inicio: { ajusta: [-20, -15, 20, 15], yaw: 0.7, pitch: 0.75, hora: 'dia' }, piezas: [{ id: 'ter1', t: 'terreno', mat: 'pasto', pts: [[-40, -30], [40, -30], [40, 30], [-40, 30]] }] }; }   // un nombre que no existe empieza con un terreno vacío
 const M = await abrirMaqueta({ host, escena, app, raiz: document.body, catalogo: app === 'kliva' ? null : '../../olumi/beta/3d/', tema: (host && host.tema) || P.get('tema') || undefined, clave: 'motor.escena.' + (P.get('escena') || 'deposito'), editable: host ? undefined : !P.has('ver'), ruedaConCtrl: P.has('embebida') });
 window.__maqueta = M;
 // la barra de carga se va cuando la escena ya está dibujada
