@@ -7,6 +7,7 @@
 # Solo contesta GET, GETNEXT y GETBULK; un SET no se contesta (Ondi Scanner nunca lo manda: la prueba lo revisa).
 # Uso: python3 switch-falso.py [segundos] [--escaneo archivo.json] [--puerto N] [--lldp placa]
 #   --escaneo  escribe un «último escaneo» con los equipos de esta red (para la pantalla)
+#   --catalyst suma 127.0.0.5 SW-CATALYST, que contesta como un Cisco IOS (ver «catalyst» más abajo)
 #   --lldp     además manda por la placa (lo, por ejemplo) un aviso LLDP como el de SW-CORE cada 2 s (necesita root)
 import socket, struct, sys, time, json, hashlib, hmac, os, threading
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
@@ -165,6 +166,33 @@ def router():
         t[P('1.3.6.1.2.1.4.35.1.4.%d.1.4.%s' % (v, ip))] = S(mac(m))
     return t
 
+# Un Cisco Catalyst con IOS (1.9.1), como contestan los de verdad:
+#   - sin Q-BRIDGE: las VLAN están en CISCO-VTP-MIB y la de cada boca en CISCO-VLAN-MEMBERSHIP-MIB;
+#   - el BRIDGE-MIB es uno por VLAN: con la clave sola se ve la VLAN 1 y con «clave@20», la 20 (en v3, el contexto «vlan-20»);
+#   - en esa tabla solo están las bocas con enlace: una boca sin cable no figura en ninguna VLAN;
+#   - ifIndex 10101 en adelante, y además interfaces que no son bocas (Fa0 de administración, Vlan, Null0, StackPort).
+CAT_MAC = '00:1B:54:00:00:05'
+CAT_VLAN = {1: 'default', 10: 'Oficinas', 20: 'Camaras', 30: 'Invitados', 1002: 'fddi-default', 1005: 'trnet-default'}
+# boca: (vlan de acceso, mac, alias); la 25 es troncal hacia SW-CORE
+CAT_BOCAS = {1: (10, '3C:52:82:55:00:01', 'Contaduria'), 2: (10, '3C:52:82:55:00:02', ''), 5: (20, '44:19:B6:55:00:05', 'Cam Garita'), 6: (20, '44:19:B6:55:00:06', ''), 12: (30, 'B6:1A:22:55:00:0C', '')}
+cat_vlan = lambda i: 10 if i <= 4 else 20 if i <= 10 else 30
+def catalyst():
+    t = {P(SYS + '1.0'): S('Cisco IOS Software, C1000 Software (C1000-UNIVERSALK9-M), Version 15.2(7)E8, RELEASE SOFTWARE (fc3)'), P(SYS + '2.0'): O('1.3.6.1.4.1.9.1.2896'), P(SYS + '3.0'): T(55555), P(SYS + '5.0'): S('SW-CATALYST'), P(SYS + '6.0'): S('Rack 2'), P('1.3.6.1.2.1.4.1.0'): I(1)}
+    def inter(i, n, d, tipo, arriba, vel=1000, m=None, alias=''):
+        t[P('1.3.6.1.2.1.2.2.1.2.%d' % i)] = S(d); t[P('1.3.6.1.2.1.2.2.1.3.%d' % i)] = I(tipo); t[P('1.3.6.1.2.1.2.2.1.5.%d' % i)] = G(vel * 1000000); t[P('1.3.6.1.2.1.2.2.1.6.%d' % i)] = S(mac(m) if m else b'')
+        t[P('1.3.6.1.2.1.2.2.1.7.%d' % i)] = I(1); t[P('1.3.6.1.2.1.2.2.1.8.%d' % i)] = I(1 if arriba else 2); t[P('1.3.6.1.2.1.2.2.1.9.%d' % i)] = T(5000); t[P('1.3.6.1.2.1.31.1.1.1.1.%d' % i)] = S(n); t[P('1.3.6.1.2.1.31.1.1.1.15.%d' % i)] = G(vel); t[P('1.3.6.1.2.1.31.1.1.1.18.%d' % i)] = S(alias)
+    inter(1, 'Vl1', 'Vlan1', 53, True, m=CAT_MAC); inter(10, 'Vl10', 'Vlan10', 53, True, m=CAT_MAC); inter(5180, 'StackPort1', 'StackPort1', 53, True); inter(10501, 'Nu0', 'Null0', 1, True); inter(14001, 'Fa0', 'FastEthernet0', 6, False, 100, CAT_MAC)
+    for i in range(1, 29):
+        inter(10100 + i, 'Gi1/0/%d' % i, 'GigabitEthernet1/0/%d' % i, 6, i in CAT_BOCAS or i == 25, m=CAT_MAC[:-2] + '%02X' % (i + 16), alias=CAT_BOCAS[i][2] if i in CAT_BOCAS else 'Troncal' if i == 25 else '')
+        if i != 25: t[P('1.3.6.1.4.1.9.9.68.1.2.2.1.2.%d' % (10100 + i))] = I(cat_vlan(i))   # vmVlan
+        t[P('1.3.6.1.4.1.9.9.46.1.6.1.1.14.%d' % (10100 + i))] = I(1 if i == 25 else 2)      # vlanTrunkPortDynamicStatus
+        if i <= 24: t[P('1.3.6.1.2.1.105.1.1.1.6.1.%d' % i)] = I(3 if i in (5, 6) else 2)
+    for v, n in CAT_VLAN.items(): t[P('1.3.6.1.4.1.9.9.46.1.3.1.1.4.1.%d' % v)] = S(n); t[P('1.3.6.1.4.1.9.9.46.1.3.1.1.2.1.%d' % v)] = I(1)
+    t[P('1.3.6.1.2.1.4.20.1.1.127.0.0.5')] = IPV('127.0.0.5'); t[P('1.3.6.1.2.1.4.20.1.2.127.0.0.5')] = I(1); t[P('1.3.6.1.2.1.4.20.1.3.127.0.0.5')] = IPV('255.0.0.0')
+    C = '1.3.6.1.4.1.9.9.23.1.2.1.1.'   # CDP: del otro lado de la 25
+    for n, v in (('4', S(socket.inet_aton('127.0.0.2'))), ('6', S('SW-CORE')), ('7', S('1/0/28')), ('8', S('T2600G-28MPS')), ('9', S(b'\0\0\0\x08'))): t[P(C + n + '.10125.1')] = v
+    return t
+
 # ---------- el agente ----------
 USUARIOS = {b'tecnico': ('sha1', 12, 'AES', 'clave-auth-1', 'clave-priv-1'), b'lector': ('md5', 12, None, 'clave-lector', None), b'viejo': ('sha1', 12, 'DES', 'clave-viejo-1', 'clave-viejo-2')}
 def localizar(h, clave, motor):
@@ -178,6 +206,7 @@ class Agente:
         self.tabla = dict(tabla); self.orden = sorted(self.tabla); self.motor = motor; self.boots = 7; self.t0 = time.time() - 1000
         self.claves = {u: (localizar(h, a, motor), localizar(h, p, motor) if p else None) for u, (h, _, _, a, p) in USUARIOS.items()}
         self.s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); self.s.bind((ip, puerto)); self.sal = 0; self.mudo = False
+    def contexto(self, vlan): return True   # los demás tienen una sola tabla
     def tiempo(self): return int(time.time() - self.t0)
     def siguiente(self, o):
         import bisect
@@ -247,6 +276,7 @@ class Agente:
                 assert d[0] == 0x30; _, d, _ = leer(d); _, _, x = leer(d); leer(x)
             except Exception: return reporte('1.3.6.1.6.3.15.1.1.6.0', 1, auth=True)   # usmStatsDecryptionErrors
         _, _, d = leer(d); _, ctx, d = leer(d)
+        if not self.contexto(ctx.decode()[5:]): return None
         r = self.pdu(d)
         return r and self.armar(num(mid), user, r, auth=True, priv=priv if flags & 2 else None)
     def armar(self, mid, user, pdu, auth=False, priv=None):
@@ -280,12 +310,26 @@ class Agente:
                 if ver == 3: r = self.v3(b)
                 else:
                     _, com, x = leer(x)
-                    if com != b'ondi-prueba': continue   # comunidad equivocada: un switch de verdad no contesta
+                    com0, _, vl = com.partition(b'@')
+                    if com0 != b'ondi-prueba' or vl and type(self) is Agente or not self.contexto(vl.decode()): continue   # comunidad equivocada: un switch de verdad no contesta
                     p = self.pdu(x, v1=ver == 0)
                     r = p and tlv(0x30, entero(ver) + tlv(4, com) + p)
                 if r: self.s.sendto(r, de)
             except Exception as e:
                 print('error', e, file=sys.stderr)
+
+class Catalyst(Agente):   # la tabla del bridge cambia según la VLAN que se pide
+    def __init__(self, *a): super().__init__(*a); self.fija = dict(self.tabla); self.extra = {}
+    def contexto(self, vlan):
+        v = int(vlan or 1)
+        if v not in CAT_VLAN or v > 1000: return False   # una VLAN que no existe: IOS no contesta
+        t = self.fija; up = lambda i: t[P('1.3.6.1.2.1.2.2.1.8.%d' % (10100 + i))][1] == 1; B = '1.3.6.1.2.1.17.'
+        bocas = [i for i in range(1, 29) if up(i) and (i == 25 or cat_vlan(i) == v)]; x = {P(B + '1.2.0'): I(len(bocas))}
+        for i in bocas: x[P(B + '1.4.1.2.%d' % i)] = I(10100 + i)
+        for i, m in [(i, q[1]) for i, q in CAT_BOCAS.items()] + list(self.extra.items()):
+            if i in bocas and i != 25: x[P(B + '4.3.1.2.' + '.'.join(str(z) for z in mac(m)))] = I(i)
+        if v == 20: x[P(B + '4.3.1.2.' + '.'.join(str(z) for z in mac('44:19:B6:20:00:09')))] = I(25)   # una cámara de SW-CORE, por la troncal
+        self.tabla = {**t, **x}; self.orden = sorted(self.tabla); return True
 
 def escaneo(archivo):
     png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAARklEQVR4nGNgGDSAO/7/f3QMA9jk8BqACxBlACGA1wBctmGTw2sANj+jy2MYgM92bK6gvgEUe4EqgUhxNFIlIZGdlAcMAACp5L+QTLOmEAAAAABJRU5ErkJggg=='
@@ -309,6 +353,7 @@ def lldp(placa):  # lo que manda SW-CORE por la boca 12 (VLAN 20): sale por la p
 if __name__ == '__main__':
     # --control PUERTO: por UDP se le cambia una boca en marcha, para probar «desenchufar y enchufar» y «desde la pared» (1.9):
     #   «core 7 0» la apaga · «core 7 1» la prende · «core 7 mac AA:BB:CC:DD:EE:FF» aprende esa MAC ahí · «core mudo 1» deja de contestar
+    #   «cat 5 0», «cat 5 mac …»: lo mismo en el Catalyst, por número de boca
     a = sys.argv[1:]; seg = float(a[0]) if a and a[0][0].isdigit() else 600
     if '--escaneo' in a: escaneo(a[a.index('--escaneo') + 1])
     puerto = int(a[a.index('--puerto') + 1]) if '--puerto' in a else 161
@@ -316,11 +361,14 @@ if __name__ == '__main__':
     AG = {}
     for corto, ip, tabla, motor in [('core', '127.0.0.2', core(), b'\x80\x00\x2e\x57\x03' + mac(CORE_MAC)), ('router', '127.0.0.3', router(), b'\x80\x00\x3a\x8c\x03' + mac(RT_MAC)), ('piso2', '127.0.0.4', piso2(), b'\x80\x00\x2e\x57\x03' + mac(PISO2_MAC))]:
         AG[corto] = Agente(ip, puerto, tabla, motor); threading.Thread(target=AG[corto].correr, daemon=True).start()
+    if '--catalyst' in a: AG['cat'] = Catalyst('127.0.0.5', puerto, catalyst(), b'\x80\x00\x00\x09\x03' + mac(CAT_MAC)); threading.Thread(target=AG['cat'].correr, daemon=True).start()
     def control(p):
         s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); s.bind(('127.0.0.1', p)); t0 = time.time()
         while True:
             b, de = s.recvfrom(200); x = b.decode().split(); g = AG[x[0]]
             if x[1] == 'mudo': g.mudo = x[2] == '1'
+            elif x[0] == 'cat' and x[2] == 'mac': g.extra[int(x[1])] = x[3]
+            elif x[0] == 'cat': g.fija[P('1.3.6.1.2.1.2.2.1.8.%d' % (10100 + int(x[1])))] = I(1 if x[2] == '1' else 2); g.fija[P('1.3.6.1.2.1.2.2.1.9.%d' % (10100 + int(x[1])))] = T(200000 + int((time.time() - t0) * 100))
             elif x[2] == 'mac':
                 n = tuple(P('1.3.6.1.2.1.17.7.1.2.2.1.2.10.' + '.'.join(str(z) for z in mac(x[3]))))
                 g.tabla[n] = I(int(x[1])); g.tabla[P('1.3.6.1.2.1.17.7.1.2.2.1.3.10.' + '.'.join(str(z) for z in mac(x[3])))] = I(3); g.orden = sorted(g.tabla)

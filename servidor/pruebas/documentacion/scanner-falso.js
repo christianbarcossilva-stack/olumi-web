@@ -2,7 +2,7 @@
 // (ondi/scanner/src/vigilar.go y red.go; el contrato con el de verdad se comprobó con servidor/pruebas/scanner/switch-falso.py) y se le apagan bocas desde la prueba.
 'use strict';
 const http = require('http'), COD = '123456';
-module.exports = (PUERTO = 47800) => { const F = { version: '1.9.0', puede: ['red', 'bocas', 'aca', 'ping'], clave: null, muertas: new Set(), vivos: null, mira: [], pedidos: [], aca: [], topo: null, equipos: [], noContesta: new Set() };
+module.exports = (PUERTO = 47800) => { const F = { version: '1.9.1', puede: ['red', 'bocas', 'aca', 'ping', 'ios'], clave: null, muertas: new Set(), vivos: null, mira: [], pedidos: [], aca: [], topo: null, equipos: [], noContesta: new Set() };
   const cuerpo = q => new Promise(r => { let t = ''; q.on('data', b => { t += b; }); q.on('end', () => { try { r(JSON.parse(t || '{}')); } catch (e) { r({}); } }); });
   const srv = http.createServer(async (q, r) => { const o = q.headers.origin; if (o) r.setHeader('Access-Control-Allow-Origin', o); r.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-Ondi-Codigo'); r.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS'); if (q.method === 'OPTIONS') { r.writeHead(204); return r.end(); }
     const u = new URL(q.url, 'http://x'), ok = q.headers['x-ondi-codigo'] === COD, js = (v, c = 200) => { r.writeHead(c, { 'Content-Type': 'application/json' }); r.end(JSON.stringify(v)); }, b = q.method === 'POST' ? await cuerpo(q) : {};

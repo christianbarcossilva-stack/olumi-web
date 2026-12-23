@@ -185,7 +185,7 @@ func leerDispositivo(ip string, cfg SNMPCfg, completo bool) (*Dispositivo, error
 	}
 	d := &Dispositivo{IP: ip, Descr: recorte(b["1.3.6.1.2.1.1.1.0"].txt(), 200), Nombre: recorte(b["1.3.6.1.2.1.1.5.0"].txt(), 80), Ubicacion: recorte(b["1.3.6.1.2.1.1.6.0"].txt(), 80), Rol: "equipo",
 		Uptime: b["1.3.6.1.2.1.1.3.0"].num() / 100, Marca: marcaDe(b["1.3.6.1.2.1.1.2.0"].txt())}
-	if b["1.3.6.1.2.1.17.1.2.0"].num() > 0 {
+	if b["1.3.6.1.2.1.17.1.2.0"].num() > 0 || d.esIOS() && reCatalyst.MatchString(d.Descr) {
 		d.Rol = "switch"
 	} else if b["1.3.6.1.2.1.4.1.0"].num() == 1 {
 		d.Rol = "router"
@@ -259,11 +259,18 @@ func leerTodo(a *agente, d *Dispositivo) {
 				agg[m] = g
 			}
 		})
-		porN := map[int]*Puerto{}
+		porN, bocaDeIf := map[int]*Puerto{}, map[int]*Puerto{}
 		var ns []int
-		for k, v := range base {
-			ns = append(ns, entero(k))
-			porN[entero(k)] = &Puerto{N: entero(k), If: int(v.num())}
+		if d.esIOS() { // su tabla del bridge es solo la VLAN 1 y las bocas con enlace: las bocas salen de las interfaces
+			for i, x := range bocasIOS(ifNombre, ifTipo, ifOper) {
+				ns = append(ns, i+1)
+				porN[i+1] = &Puerto{N: i + 1, If: x}
+			}
+		} else {
+			for k, v := range base {
+				ns = append(ns, entero(k))
+				porN[entero(k)] = &Puerto{N: entero(k), If: int(v.num())}
+			}
 		}
 		sort.Ints(ns)
 		for _, n := range ns {
@@ -301,10 +308,13 @@ func leerTodo(a *agente, d *Dispositivo) {
 				p.Agg = nombreIf(strconv.Itoa(g))
 			}
 			p.MACs = map[string]int{}
-		}
-		bocaDeIf := map[int]*Puerto{}
-		for _, p := range porN {
 			bocaDeIf[p.If] = p
+		}
+		porBr := map[int]*Puerto{} // por el número del bridge, que es el que usan las tablas de VLAN y de MAC
+		for k, v := range base {
+			if p := bocaDeIf[int(v.num())]; p != nil {
+				porBr[entero(k)] = p
+			}
 		}
 
 		// VLAN (Q-BRIDGE): nombres, bocas sin etiqueta y etiquetadas
@@ -337,14 +347,14 @@ func leerTodo(a *agente, d *Dispositivo) {
 				sin[n] = true
 			}
 			for _, n := range bocas(egr[k].b) {
-				if p := porN[n]; p != nil && !sin[n] {
+				if p := porBr[n]; p != nil && !sin[n] {
 					p.Tag = append(p.Tag, v)
 				}
 			}
 			d.VLANs = append(d.VLANs, VLAN{ID: v, Nombre: recorte(nom[k].txt(), 40)})
 		}
 		for k, v := range columna(a, "1.3.6.1.2.1.17.7.1.4.5.1.1") { // PVID de cada boca
-			if p := porN[entero(k)]; p != nil {
+			if p := porBr[entero(k)]; p != nil {
 				p.PVID = int(v.num())
 			}
 		}
@@ -371,15 +381,15 @@ func leerTodo(a *agente, d *Dispositivo) {
 			if x, ok := fdbVLAN[vl]; ok {
 				vl = x
 			}
-			if p := porN[int(v.num())]; p != nil {
+			if p := porBr[int(v.num())]; p != nil {
 				p.MACs[macIdx(ix)] = vl
 			}
 		})
 		if !hayFDB {
-			leerFDBvieja(a, porN, 0)
+			leerFDBvieja(a, porBr, 0)
 		}
 		if len(d.VLANs) == 0 && d.Marca == "Cisco" {
-			leerCisco(a, d, porN, bocaDeIf)
+			leerCisco(a, d, bocaDeIf)
 		}
 		// PoE (POWER-ETHERNET-MIB): índice grupo.boca
 		raizP := parseOID("1.3.6.1.2.1.105.1.1.1.6")
@@ -394,7 +404,15 @@ func leerTodo(a *agente, d *Dispositivo) {
 		for i, v := range poe {
 			ix := v.idx(raizP)
 			p := porN[int(ix[len(ix)-1])]
-			if len(ix) == 2 && ix[0] > 1 && i < len(cobre) {
+			if d.esIOS() { // grupo.boca es miembro.boca: Gi2/0/5 → 2.5 (sin pila, Gi0/5 → 1.5)
+				p = nil
+				for _, c := range cobre {
+					if m := reBocaIOS.FindStringSubmatch(c.Nombre); m != nil && len(ix) == 2 && (m[2] == fmt.Sprintf("%d/0/%d", ix[0], ix[1]) || m[2] == fmt.Sprintf("0/%d", ix[1]) && ix[0] < 2) {
+						p = c
+						break
+					}
+				}
+			} else if len(ix) == 2 && ix[0] > 1 && i < len(cobre) {
 				p = cobre[i]
 			}
 			if p != nil {
@@ -406,7 +424,7 @@ func leerTodo(a *agente, d *Dispositivo) {
 				d.PoEW, d.PoEUso = float64(m["1.3.6.1.2.1.105.1.3.1.1.2.1"].num()), float64(m["1.3.6.1.2.1.105.1.3.1.1.4.1"].num())
 			}
 		}
-		leerVecinos(a, porN, bocaDeIf, ifNombre, ifDescr)
+		leerVecinos(a, porBr, bocaDeIf, ifNombre, ifDescr)
 		for _, n := range ns {
 			d.Puertos = append(d.Puertos, *porN[n])
 		}
@@ -462,10 +480,10 @@ func leerTodo(a *agente, d *Dispositivo) {
 }
 
 // la tabla de MAC sin VLAN (BRIDGE-MIB): la VLAN es la de la boca
-func leerFDBvieja(a *agente, porN map[int]*Puerto, vlan int) {
+func leerFDBvieja(a *agente, porBr map[int]*Puerto, vlan int) {
 	raiz := parseOID("1.3.6.1.2.1.17.4.3.1.2")
 	a.recorrer("1.3.6.1.2.1.17.4.3.1.2", maxTabla, func(v vb) {
-		if p := porN[int(v.num())]; p != nil {
+		if p := porBr[int(v.num())]; p != nil {
 			vl := vlan
 			if vl == 0 {
 				vl = p.PVID
@@ -477,14 +495,8 @@ func leerFDBvieja(a *agente, porN map[int]*Puerto, vlan int) {
 
 // Cisco IOS: las VLAN por VTP, la de cada boca por VMPS/acceso, y la tabla de MAC de cada VLAN con «comunidad@vlan»
 // (v2c) o el contexto «vlan-N» (v3). En cada VLAN el número de puerto del bridge puede cambiar: se pasa por el ifIndex.
-func leerCisco(a *agente, d *Dispositivo, porN map[int]*Puerto, bocaDeIf map[int]*Puerto) {
-	raiz := parseOID("1.3.6.1.4.1.9.9.46.1.3.1.1.4")
-	a.recorrer("1.3.6.1.4.1.9.9.46.1.3.1.1.4", 4096, func(v vb) {
-		ix := v.idx(raiz)
-		if id := int(ix[len(ix)-1]); id < 1002 || id > 1005 { // 1002-1005: las de FDDI y Token Ring, que siempre están
-			d.VLANs = append(d.VLANs, VLAN{ID: id, Nombre: recorte(v.txt(), 40)})
-		}
-	})
+func leerCisco(a *agente, d *Dispositivo, bocaDeIf map[int]*Puerto) {
+	d.VLANs = vlansCisco(a)
 	for k, v := range columna(a, "1.3.6.1.4.1.9.9.68.1.2.2.1.2") { // ifIndex → VLAN de acceso
 		if p := bocaDeIf[entero(k)]; p != nil {
 			p.PVID = int(v.num())
@@ -497,35 +509,102 @@ func leerCisco(a *agente, d *Dispositivo, porN map[int]*Puerto, bocaDeIf map[int
 			}
 		}
 	}
-	for i, vl := range d.VLANs {
-		if i >= 64 {
-			break
-		}
-		cfg := a.cfg
-		ctx := ""
-		if cfg.Version == "3" {
-			ctx = fmt.Sprintf("vlan-%d", vl.ID)
-		} else {
-			cfg.Comunidad = fmt.Sprintf("%s@%d", cfg.Comunidad, vl.ID)
-		}
-		b, err := nuevoAgente(a.ip, cfg)
-		if err != nil {
-			continue
-		}
-		b.contexto, b.espera = ctx, a.espera
-		base := map[int]*Puerto{}
-		for k, v := range columna(b, "1.3.6.1.2.1.17.1.4.1.2") {
-			if p := bocaDeIf[int(v.num())]; p != nil {
-				base[entero(k)] = p
+	usadas := map[int]bool{}
+	for _, p := range bocaDeIf {
+		usadas[p.PVID] = true
+	}
+	vl := append([]VLAN(nil), d.VLANs...) // primero las que tienen bocas asignadas
+	sort.SliceStable(vl, func(i, j int) bool { return usadas[vl[i].ID] && !usadas[vl[j].ID] })
+	for _, v := range vl[:min(len(vl), vlanMax)] {
+		a.enVLAN(v.ID, func() {
+			base := map[int]*Puerto{}
+			for k, x := range columna(a, "1.3.6.1.2.1.17.1.4.1.2") {
+				if p := bocaDeIf[int(x.num())]; p != nil {
+					base[entero(k)] = p
+				}
 			}
-		}
-		leerFDBvieja(b, base, vl.ID)
-		b.cerrar()
+			if len(base) > 0 {
+				leerFDBvieja(a, base, v.ID)
+			}
+		})
 	}
 }
 
+const vlanMax = 64 // hasta cuántas VLAN de un Catalyst se recorren una por una
+
+// las VLAN de un Cisco IOS que están andando (las 1002 a 1005, de FDDI y Token Ring, están siempre y no se usan)
+func vlansCisco(a *agente) []VLAN {
+	const T = "1.3.6.1.4.1.9.9.46.1.3.1.1."
+	est, raiz := columna(a, T+"2"), parseOID(T+"4")
+	var l []VLAN
+	a.recorrer(T+"4", 4096, func(v vb) {
+		ix := v.idx(raiz)
+		e, hay := est[oidTxt(ix)]
+		if id := int(ix[len(ix)-1]); (id < 1002 || id > 1005) && (!hay || e.num() == 1) {
+			l = append(l, VLAN{ID: id, Nombre: recorte(v.txt(), 40)})
+		}
+	})
+	return l
+}
+
+// hace los pedidos de f mirando una VLAN de un Cisco: «clave@20» en v1 y v2c, el contexto «vlan-20» en v3. Espera menos y no
+// reintenta tanto: a una VLAN que no tiene tabla, IOS directamente no le contesta.
+func (a *agente) enVLAN(n int, f func()) {
+	com, ctx, esp := a.cfg.Comunidad, a.contexto, a.espera
+	defer func() { a.cfg.Comunidad, a.contexto, a.espera = com, ctx, esp }()
+	if a.espera = min(esp, time.Second); a.cfg.Version == "3" {
+		a.contexto = fmt.Sprintf("vlan-%d", n)
+	} else {
+		a.cfg.Comunidad = fmt.Sprintf("%s@%d", com, n)
+	}
+	f()
+}
+
+// Cisco IOS (Catalyst 1000, 2960, 3560, 3750, 9200…). Los CBS, SG, y Catalyst 1200 y 1300 no son IOS: contestan como cualquier otro.
+func (d *Dispositivo) esIOS() bool { return d.Marca == "Cisco" && reIOS.MatchString(d.Descr) }
+
+var (
+	reIOS      = regexp.MustCompile(`\bIOS\b`)
+	reCatalyst = regexp.MustCompile(`(?i)catalyst|switch|\bC(10|29|35|36|37|38|9[2-6])\d\d|\bcat[349]`)
+	reBocaIOS  = regexp.MustCompile(`^(Fa|Gi|Tw|Fi|Te|Twe|Fo|Hu|Et)[A-Za-z-]*(\d+(?:/\d+){1,2})$`)
+)
+
+// las bocas de un Cisco IOS, por ifIndex y en orden: las físicas y al final los enlaces juntados. Quedan afuera la de administración
+// (Fa0, Gi0/0), la de aplicaciones (Ap1/0/1), las VLAN y las de la pila. En los 9300 y 3850 el módulo de arriba figura una vez por
+// cada velocidad posible (Gi1/1/1, Te1/1/1…): se deja la que tiene enlace o, si no hay ninguna, la primera.
+func bocasIOS(nombre, tipo, oper map[string]vb) []int {
+	var ids, l, juntos []int
+	for k := range nombre {
+		ids = append(ids, entero(k))
+	}
+	sort.Ints(ids)
+	modulo := map[string]int{} // «1/1/1» → lugar en l
+	for _, i := range ids {
+		k := strconv.Itoa(i)
+		n, t := nombre[k].txt(), tipo[k].num()
+		if strings.HasPrefix(n, "Po") && (t == 53 || t == 161) {
+			juntos = append(juntos, i)
+		}
+		m := reBocaIOS.FindStringSubmatch(n)
+		if m == nil || m[2] == "0/0" || t != 6 && t != 62 && t != 117 {
+			continue
+		}
+		if p := strings.Split(m[2], "/"); len(p) == 3 && p[1] == "1" {
+			if x, ya := modulo[m[2]]; ya {
+				if oper[k].num() == 1 {
+					l[x] = i
+				}
+				continue
+			}
+			modulo[m[2]] = len(l)
+		}
+		l = append(l, i)
+	}
+	return append(l, juntos...)
+}
+
 // vecinos por LLDP-MIB y CDP: qué hay del otro lado de cada boca
-func leerVecinos(a *agente, porN map[int]*Puerto, bocaDeIf map[int]*Puerto, ifNombre, ifDescr map[string]vb) {
+func leerVecinos(a *agente, porBr map[int]*Puerto, bocaDeIf map[int]*Puerto, ifNombre, ifDescr map[string]vb) {
 	const L = "1.0.8802.1.1.2.1.4.1.1."
 	col := func(n string) map[string]vb { // índice tiempo.boca.n → boca.n
 		m := map[string]vb{}
@@ -548,7 +627,7 @@ func leerVecinos(a *agente, porN map[int]*Puerto, bocaDeIf map[int]*Puerto, ifNo
 	})
 	// la boca local de LLDP: casi siempre el puerto del bridge; si no, la que se llama igual
 	porTexto := map[string]*Puerto{}
-	for _, p := range porN {
+	for _, p := range bocaDeIf {
 		i := strconv.Itoa(p.If)
 		for _, t := range []string{p.Nombre, ifDescr[i].txt(), ifNombre[i].txt()} {
 			if t != "" {
@@ -562,7 +641,7 @@ func leerVecinos(a *agente, porN map[int]*Puerto, bocaDeIf map[int]*Puerto, ifNo
 				return p
 			}
 		}
-		if p := porN[entero(n)]; p != nil {
+		if p := porBr[entero(n)]; p != nil {
 			return p
 		}
 		return bocaDeIf[entero(n)]

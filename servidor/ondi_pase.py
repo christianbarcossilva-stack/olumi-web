@@ -25,9 +25,9 @@ rep('</body>', "<script>if('serviceWorker' in navigator && location.protocol==='
 s = s.replace('../herr-beta/', '../herr/')   # 18/12: la beta usa las herramientas en prueba (ondi/herr-beta/); la oficial, las de ondi/herr/
 if '/beta/' in s.replace('../../olumi/beta/', ''): sys.exit('Quedó una ruta a una beta')
 (R / 'app/index.html').write_text(s, encoding='utf8')
-# «Relevar con la red» (22/12) necesita Ondi Scanner 1.9 o más nuevo: mientras la publicada sea anterior, la oficial también baja la de prueba
-v = tuple(int(x) for x in json.loads((R / 'scanner/descargas/version.json').read_text())['version'].split('.')[:2]); h = (R / 'beta/relevo.js').read_text(encoding='utf8')
-(R / 'app/relevo.js').write_text(h.replace("'../scanner/descargas/prueba/'", "'../scanner/descargas/'").replace('Es la versión de prueba, ${VMIN} o más nueva.', 'Tiene que ser la ${VMIN} o más nueva.').replace(' o más nuevo (versión de prueba): cerrá', ' o más nuevo: cerrá') if v >= (1, 9) else h, encoding='utf8')
+# «Relevar con la red» (22/12) necesita Ondi Scanner 1.9.1 o más nuevo: mientras la publicada sea anterior, la oficial también baja la de prueba
+v = tuple(int(x) for x in json.loads((R / 'scanner/descargas/version.json').read_text())['version'].split('.')[:3]); h = (R / 'beta/relevo.js').read_text(encoding='utf8')
+(R / 'app/relevo.js').write_text(h.replace("'../scanner/descargas/prueba/'", "'../scanner/descargas/'").replace('Es la versión de prueba, ${VMIN} o más nueva.', 'Tiene que ser la ${VMIN} o más nueva.').replace(' o más nuevo (versión de prueba): cerrá', ' o más nuevo: cerrá') if v >= (1, 9, 1) else h, encoding='utf8')
 for f in ('red.js', 'redes.js', 'armado.js', 'escenas/red-ejemplo.json', 'elegir.js', 'nativo.js'): shutil.copyfile(R / 'beta' / f, R / 'app' / f)   # nativo.js: el puente con el widget del iPhone (16/12); en el navegador no hace nada
 # diseño «hilo» (15/12, apagado de fábrica): index.html los pide aunque esté apagado. hilo.js toma los íconos de motor/beta/iconos.js y el asistente de /asistente.js
 for f in ('hilo.js', 'hilo.css'):

@@ -3,12 +3,22 @@
 El programa es uno solo (Go, `src/`) con su pantalla adentro (`src/ui/`). Se baja como Ondi Scanner, Ondi Cámaras u Ondi Wifi
 (la «puerta» la decide el nombre del archivo, ver `puerta()` en `src/main.go`). Se arma con `armar/armar.sh`.
 
-- Publicada: la que baja la gente (`descargas/`, hoy 1.5.0). Versión de prueba aparte: `descargas/prueba/` (hoy 1.9.0), con
+- Publicada: la que baja la gente (`descargas/`, hoy 1.5.0). Versión de prueba aparte: `descargas/prueba/` (hoy 1.9.1), con
   su página propia sin indexar y el workflow «Ondi Scanner · versión de prueba» (`.github/workflows/scanner-prueba.yml`), que la
   abre y corre las pruebas en Mac (Apple e Intel), Windows y Linux. Armarla:
   `BETA=escaneo CANAL=prueba SOLO=scanner sh armar/armar.sh descargas/prueba`
 - Pasar la de prueba a publicada (solo con el «sí» de Christian): armar sin `CANAL` en `descargas/` y subir la versión en
   `descargas/version.json` (el aviso de versión nueva de los programas viejos sale de ahí).
+
+## 1.9.1 (prueba, 22/12): Cisco Catalyst con VLAN (Christian 22/12: «son marca Cisco y TP-Link, son los más habituales en Uruguay»)
+
+Un Catalyst con IOS arma el BRIDGE-MIB por VLAN: con la clave sola muestra la VLAN 1, y en esa tabla solo están las bocas con enlace.
+Hasta la 1.9.0 las bocas salían de ahí, así que un Catalyst de 28 bocas con VLAN podía mostrar una sola. Ahora, si es IOS
+(`esIOS`, por la descripción), las bocas salen de las interfaces (`bocasIOS`: sin la de administración, las VLAN ni las de la pila), y la
+tabla de MAC se lee en cada VLAN con `enVLAN` («clave@20» en v1 y v2c, el contexto «vlan-20» en v3). Vale para leer la red, para `/bocas`
+y para `/aca`. Los CBS, SG y Catalyst 1200 y 1300 no son IOS y se leen como siempre. `/hola` suma `"ios"` a `puede`, y Ondi lo pide.
+- Prueba: `TestCatalyst` contra `switch-falso.py --catalyst` (imita a un C1000: una tabla por VLAN, solo bocas con enlace, sin Q-BRIDGE), por v1,
+  v2c y v3. **Falta un Catalyst de verdad**, y una pila de varios switches con una sola IP: se lee entera, pero en el rack Ondi la toma como un switch.
 
 ## 1.9.0 (prueba, 22/12): relevar la patchera con la red (Christian 22/12: «en una red que ya está hace años, ¿cómo hacemos rápido la búsqueda de la patchera?»)
 

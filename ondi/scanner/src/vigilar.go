@@ -36,25 +36,32 @@ type vigia struct {
 	op     map[int]bool
 	lc     map[int]int64
 	conLC  bool
+	ios    bool // Cisco IOS: las bocas salen de las interfaces (ver bocasIOS)
 	fallas int
 	mudo   bool
 }
 
 // las bocas físicas: las del bridge; en un router, las interfaces de cable
 func (v *vigia) buscar() error {
-	n := map[int]bool{}
-	for _, x := range columna(v.a, "1.3.6.1.2.1.17.1.4.1.2") {
-		n[int(x.num())] = true
+	n, tipo := map[int]bool{}, columna(v.a, strings.TrimSuffix(oidTipo, "."))
+	if v.ios {
+		for _, i := range bocasIOS(columna(v.a, "1.3.6.1.2.1.31.1.1.1.1"), tipo, columna(v.a, strings.TrimSuffix(oidOper, "."))) {
+			n[i] = true
+		}
+	} else {
+		for _, x := range columna(v.a, "1.3.6.1.2.1.17.1.4.1.2") {
+			n[int(x.num())] = true
+		}
 	}
 	if len(n) == 0 {
-		for i, x := range columna(v.a, strings.TrimSuffix(oidTipo, ".")) {
+		for i, x := range tipo {
 			if x.num() == 6 {
 				n[entero(i)] = true
 			}
 		}
 	}
-	for i := range n {
-		if i > 0 {
+	for i := range n { // un enlace juntado se apaga con su boca: contaría dos veces
+		if t := tipo[strconv.Itoa(i)].num(); i > 0 && t != 161 && t != 53 {
 			v.ifs = append(v.ifs, i)
 		}
 	}
@@ -200,8 +207,9 @@ func mirarBocas(cortar <-chan struct{}, ips []string, cfg SNMPCfg, emitir func(a
 			}
 			defer a.cerrar()
 			v := &vigia{ip: ip, a: a, op: map[int]bool{}, lc: map[int]int64{}, conLC: cfg.Version != "1"}
-			nom, err := a.get("1.3.6.1.2.1.1.5.0")
+			nom, err := a.get("1.3.6.1.2.1.1.5.0", "1.3.6.1.2.1.1.1.0", "1.3.6.1.2.1.1.2.0")
 			if err == nil {
+				v.ios = (&Dispositivo{Marca: marcaDe(nom["1.3.6.1.2.1.1.2.0"].txt()), Descr: nom["1.3.6.1.2.1.1.1.0"].txt()}).esIOS()
 				err = v.buscar()
 			}
 			var op map[int]bool
@@ -316,36 +324,40 @@ func bocaDe(ip string, cfg SNMPCfg, mias map[string]bool, t *Topologia) (*lugarA
 	if donde == 0 {
 		leer(a, "1.3.6.1.2.1.17.4.3.1.2", base)
 	}
-	if donde == 0 && marcaDe(b["1.3.6.1.2.1.1.2.0"].txt()) == "Cisco" { // Catalyst: una tabla por VLAN
-		raiz := parseOID("1.3.6.1.4.1.9.9.46.1.3.1.1.4")
-		var vl []int
-		a.recorrer("1.3.6.1.4.1.9.9.46.1.3.1.1.4", 4096, func(v vb) {
-			ix := v.idx(raiz)
-			if id := int(ix[len(ix)-1]); id < 1002 || id > 1005 {
-				vl = append(vl, id)
+	if donde == 0 && marcaDe(b["1.3.6.1.2.1.1.2.0"].txt()) == "Cisco" { // Catalyst: una tabla por VLAN. Primero se pregunta solo por esta notebook
+		var mio []string
+		for m := range mias {
+			if h, err := net.ParseMAC(m); err == nil {
+				o := "1.3.6.1.2.1.17.4.3.1.2"
+				for _, x := range h {
+					o += "." + strconv.Itoa(int(x))
+				}
+				mio = append(mio, o)
 			}
-		})
-		for i, id := range vl {
-			if i >= 64 || donde != 0 {
+		}
+		vl := vlansCisco(a)
+		for _, v := range vl[:min(len(vl), vlanMax)] {
+			if donde != 0 {
 				break
 			}
-			c, ctx := cfg, ""
-			if cfg.Version == "3" {
-				ctx = fmt.Sprintf("vlan-%d", id)
-			} else {
-				c.Comunidad = fmt.Sprintf("%s@%d", cfg.Comunidad, id)
-			}
-			x, err := nuevoAgente(ip, c)
-			if err != nil {
-				continue
-			}
-			x.contexto, x.espera = ctx, a.espera
-			bv := map[int]int{}
-			for k, v := range columna(x, "1.3.6.1.2.1.17.1.4.1.2") {
-				bv[entero(k)] = int(v.num())
-			}
-			leer(x, "1.3.6.1.2.1.17.4.3.1.2", bv)
-			x.cerrar()
+			a.enVLAN(v.ID, func() {
+				esta := false
+				for _, o := range mio {
+					r, err := a.get(o)
+					if err != nil && err != errV1NoHay {
+						return
+					}
+					esta = esta || r[o].num() > 0
+				}
+				if !esta {
+					return
+				}
+				bv := map[int]int{}
+				for k, x := range columna(a, "1.3.6.1.2.1.17.1.4.1.2") {
+					bv[entero(k)] = int(x.num())
+				}
+				leer(a, "1.3.6.1.2.1.17.4.3.1.2", bv)
+			})
 		}
 	}
 	if donde == 0 {
@@ -366,6 +378,9 @@ func bocaDe(ip string, cfg SNMPCfg, mias map[string]bool, t *Topologia) (*lugarA
 				continue
 			}
 			for _, p := range d.Puertos {
+				if p.If == donde && l.N == 0 {
+					l.N = p.N
+				}
 				if p.If == donde && (p.Lag || p.Agg != "" || p.Vecino != nil && p.Vecino.Switch) {
 					l.Enlace = true
 				}

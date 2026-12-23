@@ -25,7 +25,7 @@ import (
 )
 
 const (
-	VERSION = "1.9.0"
+	VERSION = "1.9.1"
 	PUERTO  = 47800
 )
 
@@ -483,7 +483,7 @@ func rutas(mux *http.ServeMux) {
 			return
 		}
 		ultimaOn.Store(time.Now().Unix())
-		jsonW(w, map[string]any{"ok": true, "version": "1.1", "programa": "Ondi Scanner " + VERSION, "so": soNombre(), "equipo": nombreEquipo(), "redes": misRedes(), "emparejado": emparejado(r), "puede": []string{"red", "bocas", "aca", "ping"}}, 200)
+		jsonW(w, map[string]any{"ok": true, "version": "1.1", "programa": "Ondi Scanner " + VERSION, "so": soNombre(), "equipo": nombreEquipo(), "redes": misRedes(), "emparejado": emparejado(r), "puede": []string{"red", "bocas", "aca", "ping", "ios"}}, 200)
 	})
 	mux.HandleFunc("/wifi", func(w http.ResponseWriter, r *http.Request) {
 		if !cors(w, r) {
