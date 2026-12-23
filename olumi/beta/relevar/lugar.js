@@ -235,7 +235,7 @@ export function falta(L, a) { const n = L.eq.filter(e => ambDe(L, e) === a).leng
 // ---------- a la maqueta del motor común (la misma que usa Ondi) ----------
 export function aEscena(L, nombre) { const R = recorridos(L), H = +L.alto || 2.6, limpio = ({ fotos, nota, listo, cab, prod, est, k, ...o }) => o, P = L.amb.map(a => ({ ...limpio(a), cara: undefined, huecos: undefined, t: 'recinto', tipo: 'sin', piso: a.piso || PISO[tipoAmb(a)], alto: altoDe(L, a) }));
   for (const m of muros(L)) P.push({ alto: H, color: '#eceeef', ...m, t: 'pared' }); for (const b of L.ban || []) P.push({ ...b, t: 'bandeja', y: r2(H - .25), techo: H });
-  for (const e of L.eq) P.push({ ...limpio(e), ...(e.nota ? { notas: e.nota } : {}), ...(e.est === 'retira' ? { estado: 'offline' } : {}) });
+  for (const e of L.eq) P.push({ ...limpio(e), ...(e.nota ? { notas: e.nota } : {}), ...(e.est === 'retira' ? { estado: 'offline' } : {}), ...(e.t === 'gabinete' ? { y: 0, base: r2(Math.max(0, yDe(L, e) - (e.alto || .4) / 2)), montaje: 'pared' } : {}) });   // una central va colgada en la pared, a su altura
   for (const [id, c] of Object.entries(R.por)) { const e = L.eq.find(q => q.id === id), k = L.eq.find(q => q.id === c.a), h = c.via === 'piso' ? .05 : r2(H - .1); P.push({ id: 'ca-' + id, t: 'fibra', ...(c.tipo === 'fibra' ? {} : { tipo: 'utp' }), hilos: c.n, color: CABLES[c.tipo], pts: [[e.x, e.z, yDe(L, e)], ...c.pts.map(p => [p[0], p[1], h]), [k.x, k.z, EQ[k.k].top || yDe(L, k)]] }); }
   return JSON.parse(JSON.stringify({ v: 1, nombre: nombre || 'Relevamiento', piezas: P })); }
 

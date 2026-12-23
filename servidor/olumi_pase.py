@@ -9,7 +9,7 @@ Qué cambia de la beta a la app (el index es el mismo: la app se da cuenta sola 
 - sw.js: su propia caché (olumi-app-vNN) y borra solo las copias viejas de la app.
 - manifest.webmanifest: «Olumi» (la beta dice «Olumi · pruebas»).
 - version.json: versión, fecha y caché.
-- No van a clientes: demo-cliente.html (la demo con datos inventados) ni avatares.html (el taller de avatares).
+- No van a clientes: demo-cliente.html ni demo-relevar.html (las demos con datos inventados) ni avatares.html (el taller de avatares).
 - El resto (oficina.html, config.js, motor/, 3d/, lib/, vendor/, i18n/, íconos) va igual; lo que la beta ya no tiene se borra de la app.
 """
 import datetime, json, pathlib, re, shutil, sys
@@ -37,7 +37,7 @@ R = pathlib.Path(__file__).resolve().parent.parent / 'olumi'
 B, A = R / 'beta', R / 'app'
 if len(sys.argv) != 3 or not re.fullmatch(r'\d+\.\d+[a-z]?', sys.argv[1]) or not sys.argv[2].isdigit(): sys.exit(__doc__)
 VER, N = sys.argv[1], int(sys.argv[2])
-NO_VAN = {'demo-cliente.html', 'avatares.html', 'sw.js', 'manifest.webmanifest', 'version.json', 'index.html'}
+NO_VAN = {'demo-cliente.html', 'demo-relevar.html', 'avatares.html', 'sw.js', 'manifest.webmanifest', 'version.json', 'index.html'}
 
 s = (B / 'index.html').read_text(encoding='utf8')
 def rep(a, b, n=1):
@@ -90,7 +90,7 @@ def copiar(src, dst):
         elif not d.exists() or d.read_bytes() != f.read_bytes(): shutil.copyfile(f, d)
     for d in sorted(dst.iterdir()):
         if dst == A and d.name in NO_VAN:
-            if d.name in ('demo-cliente.html', 'avatares.html'): d.unlink()
+            if d.name in ('demo-cliente.html', 'demo-relevar.html', 'avatares.html'): d.unlink()
             continue
         if (src / d.name).exists(): continue
         print('  se borra de la app (ya no está en la beta):', d.relative_to(R)); shutil.rmtree(d) if d.is_dir() else d.unlink()

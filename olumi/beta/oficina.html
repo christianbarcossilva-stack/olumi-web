@@ -800,8 +800,10 @@ function shoot(kind,to,done,from){if(matchMedia('(prefers-reduced-motion: reduce
 
 /* ---------- el pulso: la simulación corre a la par de la maqueta ---------- */
 let rT=0;
-addEventListener('message',e=>{const d=e.data||{};if('ofiPausa' in d)MOT.pausa=!!d.ofiPausa});   // la app avisa cuando la oficina no se ve
-function frame(now){requestAnimationFrame(frame);if(MOT.pausa||document.hidden){frame.last=now;return}
+addEventListener('message',e=>{const d=e.data||{};if('ofiPausa' in d){MOT.pausa=!!d.ofiPausa;quieta()}});   // la app avisa cuando la oficina no se ve
+// en pausa el motor tampoco dibuja (la gente quieta respira y lo tenía dibujando igual, tapado)
+function quieta(){const m=(mot()||{}).motor;if(m&&!!m.nodibujar!==MOT.pausa){m.nodibujar=MOT.pausa;if(!MOT.pausa)m.dirty=true}}
+function frame(now){requestAnimationFrame(frame);if(MOT.pausa)quieta();if(MOT.pausa||document.hidden){frame.last=now;return}
   const dt=Math.min(.25,(now-(frame.last||now))/1000);frame.last=now;T=now/1000;   // con pocos cuadros por segundo (un celular lento) la gente camina igual de rápido: la simulación va en pasos de 0,05 s
   const M=mot();if(!M)return;
   if(!MOT.lista){MOT.lista=1;document.getElementById('mot').classList.add('lista');ESC.firma='';if(MOT.guardarAlAbrir){MOT.guardarAlAbrir=0;setTimeout(()=>{const m=mot();if(m&&m.snapshot)guardar(m.snapshot())},1500)}}

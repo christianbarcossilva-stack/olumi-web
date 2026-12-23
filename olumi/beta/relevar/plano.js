@@ -1,8 +1,8 @@
 // Olumi · relevamientos: el plano vivo del lugar. Dibujo propio (SVG), liviano, al instante y sin señal; el 3D es el motor común (vista3d.js).
 // mundo() dibuja lo que va a escala (pisos, paredes, lo que cubre cada equipo, cables); las fichas de los equipos y los nombres van aparte, siempre derechos y
 // del mismo tamaño, aunque el plano esté girado. En el teléfono parado el lugar se gira solo para llenar la pantalla.
-import * as U from './lugar.js?v=1';
-import { icono } from './equipos.js?v=1';
+import * as U from './lugar.js?v=2';
+import { icono } from './equipos.js?v=2';
 const { EQ, RUBRO, CABLES, G } = U, esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), n1 = v => Math.round(v * 10) / 10, C = v => Math.round(v * 100), pts = P => P.map(p => C(p[0]) + ',' + C(p[1])).join(' ');
 export const num = (v, d = 1) => (+v || 0).toLocaleString('es-UY', { maximumFractionDigits: d });
 
