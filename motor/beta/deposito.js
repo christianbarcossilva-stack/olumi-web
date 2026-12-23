@@ -2,9 +2,9 @@
 // Un depósito tiene miles de pallets. De cerca hay tres dibujos (cajas, film y cajones van en uno; bolsas y tambores, que son más pesados, aparte); a media distancia, dos, y de lejos, uno solo para
 // todas: ahí la carga es un bulto liso y lo que lleva lo dibuja el material. Cada copia trae su medida en la matriz (ancho, alto total y fondo) y en aTa su clase, sus
 // capas y un azar; con eso la placa elige el color, parte el alto en capas y esconde las que sobran.
-import { THREE } from './nucleo.js?v=52';
-import { propio, armar, laminas } from './afuera.js?v=30';
-import { Obrador } from './naves.js?v=17';
+import { THREE } from './nucleo.js?v=53';
+import { propio, armar, laminas } from './afuera.js?v=31';
+import { Obrador } from './naves.js?v=18';
 
 const QUE = { liso: 0, madera: 1, carton: 2, tapa: 3, film: 4, bolsa: 5, tambor: 6, cajon: 7, perfo: 8, bulto: 9, techo: 10, piedra: 11, pintura: 12 }, CLASE = { cajas: 1, film: 2, bolsas: 3, tambores: 4, cajones: 5, vacio: 6 }, PIE = 0.145, TAU = Math.PI * 2;   // PIE: alto del pallet pelado
 

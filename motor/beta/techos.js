@@ -3,7 +3,7 @@
 // Todo sale de unos pocos datos de la pieza: techo (la forma), pend (grados), alero (m), giroT (cuartos de vuelta), techoM y techoC (material y color).
 // Un techo es una lista de «cuerpos»; cada cuerpo, una lista de faldones: { P: contorno en el piso, pl: [a, b, c] } con altura y = a·x + b·z + c.
 // Una planta en L (o en T, o en U) se cubre con un cuerpo por brazo: donde se cruzan se forma solo el limahoya, como en una obra.
-import { THREE } from './nucleo.js?v=52';
+import { THREE } from './nucleo.js?v=53';
 
 export const FORMAS_TECHO = [['losa', 'Losa de hormigón (plano)'], ['chapa', 'Chapa (plano)'], ['una', 'A un agua, de chapa'], ['dos', 'A dos aguas, de tejas'], ['dosch', 'A dos aguas, de chapa'], ['cuatro', 'A cuatro aguas, de tejas'], ['cuatroch', 'A cuatro aguas, de chapa']];
 export const INCLINADO = new Set(['una', 'dos', 'dosch', 'cuatro', 'cuatroch']);
