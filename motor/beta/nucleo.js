@@ -65,7 +65,7 @@ export function crearMotor(canvas, o = {}) {
   // la imagen en dos pasos (contacto, resplandor, cuadros que se juntan) va en la compu; en el celular, solo con la calidad «Alta» (al volver a entrar). ?post=0 o ?post=1 lo fuerzan
   const post = conPost ? crearImagen(renderer, LUZ) : null; const PG = programas(renderer, scene), llega = []; if (post) post.corta = () => PG.falto;
   let pmrem = new THREE.PMREMGenerator(renderer), envCielo = null;
-  const hemi = new THREE.HemisphereLight(), sol = new Sol(tactil ? 1024 : 2048); scene.add(hemi, sol);
+  const hemi = new THREE.HemisphereLight(), sol = new Sol(tactil ? 1024 : 2048); sol.shadow.R = renderer; scene.add(hemi, sol);
   scene.background = new THREE.Color(); scene.fog = new THREE.Fog(0, 900, 3200);
   const cieloU = { alto: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, solC: { value: new THREE.Color() }, solD: { value: new THREE.Vector3(-1.1, 2.2, 1.4).normalize() }, noche: { value: 0 }, fu: { value: 1 }, ru: { value: ruido() }, nu: { value: new THREE.Vector2(0, 0.13) } }, luzC = new THREE.Color();   // luzC: el azul con que alumbra
   const cielo = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), new THREE.ShaderMaterial({ uniforms: cieloU, vertexShader: CIELO_VS, fragmentShader: CIELO_FS, side: THREE.BackSide, depthWrite: false, depthTest: false, fog: false }));
@@ -136,7 +136,7 @@ export function crearMotor(canvas, o = {}) {
   // solo las geometrías y las texturas, pero el reflejo del ambiente —que se había dibujado en la placa de video— queda vacío y las chapas y los vidrios se ven negros:
   // se arma de nuevo (con ponerTema) y se vuelve a dibujar.
   canvas.addEventListener('webglcontextrestored', () => { try { pmrem.dispose(); } catch (e) {}
-    try { pmrem = new THREE.PMREMGenerator(renderer); envCielo = null; motor.ponerTema(motor.tema, true); } catch (e) { console.warn('[motor] no se pudo rearmar el reflejo del ambiente', e); }
+    try { pmrem = new THREE.PMREMGenerator(renderer); envCielo = null; sol.shadow.tira(); motor.ponerTema(motor.tema, true); } catch (e) { console.warn('[motor] no se pudo rearmar el reflejo del ambiente', e); }
     motor.dirty = true; });
 
   // rayos: punto del piso bajo el mouse y piezas tocadas
@@ -272,7 +272,7 @@ export function crearMotor(canvas, o = {}) {
   // Alta: siempre nítida. Liviana: menos puntos, sombras más chicas y sin el resplandor ni las sombras de contacto (para equipos viejos).
   const PR = { full: Math.min(devicePixelRatio || 1, 2), quieto: -1e9, pose: '', ema: 16, esc: 1, tope: 1, t: 0, antes: 0, subio: 0, libre: 0, rapido: false, ms: 16, marca: null, tm: 0, mov: 0.6 };   // ms: lo que tarda la placa en terminar un cuadro (se deja una marca después de dibujar y se mira cuándo llegó)
   if (!['auto', 'alta', 'liviana'].includes(AJ.calidad)) AJ.calidad = 'auto';
-  function sombraCalidad() { const s = (tactil ? 1024 : 2048) >> (AJ.calidad === 'liviana' ? 1 : 0); if (sol.shadow.mapSize.x !== s) { sol.shadow.mapSize.set(s, s); if (sol.shadow.map) { sol.shadow.map.dispose(); sol.shadow.map = null; } } }
+  function sombraCalidad() { const s = (tactil ? 1024 : 2048) >> (AJ.calidad === 'liviana' ? 1 : 0); if (sol.shadow.mapSize.x !== s) { sol.shadow.mapSize.set(s, s); sol.shadow.tira(); } }
   sombraCalidad();
   motor.calidades = [['auto', 'Automática'], ['alta', 'Alta'], ['liviana', 'Liviana']];
   motor.calidad = q => { if (q === undefined) return AJ.calidad; if (!['auto', 'alta', 'liviana'].includes(q)) return; AJ.calidad = q; PR.esc = PR.tope = 1; sombraCalidad(); filtroLienzo(); motor.guardarAj(); motor.dirty = true; };
@@ -295,7 +295,7 @@ export function crearMotor(canvas, o = {}) {
   let prev = performance.now(), n = 0, t0 = prev, acc = 0; motor.stats = { fps: 0, ms: 0, dibujos: 0, triangulos: 0 };
   // un cuadro. k = 0: el de siempre; 1, 2, 3…: el número k de los que se juntan, con el sol en otro punto de su disco. Devuelve si quedaron sombras por rehacer
   function dibuja(t, k) { if (k > 1) { const r = 0.0085 * Math.sqrt(hal(k, 5)), a = 6.2832 * hal(k, 7); SX.set(SD.z, 0, -SD.x).normalize(); SY.crossVectors(SD, SX); SOLJ.copy(SX).multiplyScalar(Math.cos(a) * r).addScaledVector(SY, Math.sin(a) * r); } else SOLJ.set(0, 0, 0);
-    ubicarCam(); if (motor.lotes) motor.lotes.mirar(t); scene.updateMatrixWorld(); const so = sol.shadow; so.radius = k > 1 || PR.rapido ? 1 : 2; if (motor.espejo) motor.espejo(cam, k); for (const f of motor.previas) f(cam); so.revisa(scene); so.elige(sol.position, t, k); scene.userData.sombra = so.needsUpdate; scene.userData.foto = !!motor.sacando;
+    ubicarCam(); if (motor.lotes) motor.lotes.mirar(t); scene.updateMatrixWorld(); const so = sol.shadow; so.radius = k > 1 || PR.rapido ? 1 : 2; if (motor.espejo) motor.espejo(cam, k); for (const f of motor.previas) f(cam); so.revisa(scene, t); so.elige(sol.position, t, k); if (so.prog) PG.falto = true;   /* sin los programas de la sombra el cuadro no se muestra */ scene.userData.sombra = so.pasos.some(q => q[1] < 2 || so.tandas);   /* los muebles van completos cuando se rehace su sombra, también los que están atrás de la cámara */ scene.userData.foto = !!motor.sacando;
     if (post) for (let i = 0; i < 3; i++) post.bal[i] = balT[i] * motor.balK[i]; renderer.toneMappingExposure = expoT * motor.expoK; LUZ.c0.w = motor.tema === 'oscuro' ? 0 : 0.55 / renderer.toneMappingExposure; LUZ.s.x = cieloU.fu.value = lejos.fu.value = Math.pow(Math.max(1, motor.expoK), -0.62);   /* con la cámara adentro se abre para el ambiente: lo que se ve por la ventana acompaña a medias y no se quema */ PUNTO.ojo.setFromMatrixPosition(cam.matrixWorld); PUNTO.orto = !cam.isPerspectiveCamera; PUNTO.k = cam.projectionMatrix.elements[5] * canvas.height / 2; try { if (post) post.dibujar(scene, cam, k, AJ.calidad === 'liviana'); else { scene.matrixWorldAutoUpdate = false; renderer.render(scene, cam); } } finally { scene.matrixWorldAutoUpdate = true; PUNTO.k = 0; } return so.pendiente; }
   // una foto grande (foto.js): se agranda el lienzo, se juntan n cuadros y se devuelve la imagen. Mientras tanto la pantalla no se dibuja
   motor.fotoGrande = (w, h, n, avance, corta) => new Promise((listo, mal) => { const pr = renderer.getPixelRatio(), mu = post && post.muestras, medida = (p, a, b) => { renderer.setPixelRatio(p); renderer.setSize(a, b, false); cam.aspect = a / b; cam.updateProjectionMatrix(); }; motor.sacando = true; if (!post) n = 1; else { post.muestras = 0; if (PR.ms > 90) n = Math.min(n, 24); } medida(1, w, h); let i = 0;
