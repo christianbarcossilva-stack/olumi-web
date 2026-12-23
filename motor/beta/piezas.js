@@ -25,7 +25,7 @@ import * as AF from './afuera.js?v=24';
 import * as CE from './cerco.js?v=12';
 import * as RED from './red3d.js?v=2';
 import { suelo3d, ribete, chacra } from './suelos.js?v=24';
-import { manchaCampo, pintaCampo } from './vision.js?v=28';
+import { manchaCampo, pintaCampo } from './vision.js?v=29';
 import { LETRAS } from './letras.js?v=26';
 
 // ---------- materiales y formas compartidas ----------
