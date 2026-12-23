@@ -26,6 +26,7 @@ class Contorno:   # la planta de la cabina a cada altura: superelipse adelante, 
 
 CAB = Contorno([1.05, 1.40, 1.80, 2.15, 2.30, 2.80, 3.30, 3.45, 3.60, 3.80, 4.00, 4.20], [1.05, 1.40, 1.80, 2.15, 2.30, 2.80, 3.30, 3.45, 3.60, 3.80, 3.97, 4.06],
     [9.20, 9.25, 9.275, 9.262, 9.225, 9.085, 8.935, 8.885, 8.80, 8.60, 8.22, 7.72], [1.235, 1.235, 1.235, 1.235, 1.235, 1.226, 1.206, 1.198, 1.186, 1.15, 1.08, .98])
+DEN = Contorno(CAB.v, CAB.z, [x - .022 for x in CAB.xf], [b - .022 for b in CAB.b], xr=XR + .022)   # lo mismo, dos centímetros más adentro: el fondo oscuro de las juntas
 PAR = Contorno([.30, .38, .60, .90, 1.04], [.30, .38, .60, .90, 1.04], [9.25, 9.315, 9.345, 9.33, 9.29], [1.225, 1.245, 1.248, 1.246, 1.238], n=4.6, xr=7.2)
 
 def cont_puerta(): return redondear([(7.66, 1.17), (8.88, 1.17), (8.925, 1.75), (8.90, 2.28), (8.615, 3.335), (7.66, 3.335)], [.05, .05, .5, .3, .07, .05], 5)
@@ -64,7 +65,12 @@ def cabina(m):
     m.piel(F, cont_parabrisas(), 'brillo', [cont_parabrisas(.055)], des=-.002, **SV); m.piel(F, cont_parabrisas(.055), 'vidrio', des=-.002, **SV)
     # techo: una sola chapa del parabrisas para atrás, y la tapa de arriba
     vb = np.linspace(3.335, 4.2, (9, 6, 3)[m.q]); s = X([(XE, v) for v in vb])[:, 0]; m.piel(P, [(-s[0], 3.335), (0, 3.335), *zip(s, vb), (0, 4.2), *zip(-s[::-1], vb[::-1])], 'pintura', luz=.008, tol=(.012, .025, .08)[m.q], junta=True, ang=(36, 48, 70)[m.q])
-    T = P.tabla(np.array([4.2])); q = np.stack([T[4][0], T[5][0], np.full(106, T[0][0])], 1)[::(6, 10, 24)[m.q]]; m.tapar(np.vstack([q, q[::-1] * (1, -1, 1)]), 'pintura')
+    T = P.tabla(np.array([4.2])); q = np.stack([T[4][0], T[5][0], np.full(106, T[0][0])], 1)[::(6, 10, 24)[m.q]]; m.tapar(np.vstack([q, q[::-1][1:-1] * (1, -1, 1)]), 'pintura')
+    # detrás de las juntas del techo y de la espalda, un fondo oscuro: si no, por la rendija se ve lo que hay atrás
+    if m.medio:
+        T = DEN.tabla(np.array([3.28, 3.40])); m.tira(DEN, [[(T[6][i, j], v) for j in (0, 24, 47, 70, 90, 96, 100, 105)] for i, v in enumerate((3.28, 3.40))], 'hueco'); m.tira(DEN, [[(-T[6][i, j], v) for j in (105, 100, 96, 90, 70, 47, 24, 0)] for i, v in enumerate((3.28, 3.40))], 'hueco')
+        vs = [1.17, 2.3, 2.8, 3.335, 3.6, 3.8, 4.0, 4.17]; T = DEN.tabla(np.array(vs)); G = [[(DEN.deX([(6.84, v)])[0, 0], v), *[(T[6][i, j], v) for j in (96, 100, 105)]] for i, v in enumerate(vs)]; m.tira(DEN, G, 'hueco'); m.tira(DEN, [[(-s, v) for s, v in f[::-1]] for f in G], 'hueco')
+        T = CAB.tabla(np.array([4.18, 4.2])); q = np.stack([T[4][0], T[5][0], np.full(106, T[0][1] - .028)], 1)[::(6, 10)[m.q]]; m.tapar(np.vstack([q, q[::-1][1:-1] * (1, -1, 1)]), 'hueco')
     frente(m); adentro_(m)
 BOCA = redondear([(-.74, 1.09), (.74, 1.09), (.905, 1.42), (.87, 1.80), (-.87, 1.80), (-.905, 1.42)], [.05, .05, .12, .05, .05, .12], 3); RANURA = rec(-.70, 1.905, .70, 1.955, .024, 2)
 
@@ -143,7 +149,7 @@ def bastidor(m):
         if m.medio: m.caja(3.575, .80, .815, 3.588, .92, .935, 'giro', r=0); m.caja(3.575, .57, .815, 3.588, .79, .935, 'stop', r=0)
         # aletas: siguen el costado de la cabina hasta el contenedor
         g = lambda x, v: CAB.lat(np.full_like(x, 6.75), v) + np.stack([x - 6.75, (x - 6.66) * .16 - .004, 0 * x], 1); m.piel(g, rec(6.30, 1.22, 6.655, 3.98, .03, 1), 'pintura', r=.006, hondo=.02, da=True)
-        if m.medio: m.piel(g, rec(6.30, 1.22, 6.655, 3.98, .03, 1), 'negro', des=.022, **SV); m.caja(6.27, 1.13, 1.24, 6.30, 1.155, 3.96, 'junta', r=0)
+        if m.medio: m.piel(g, rec(6.30, 1.22, 6.655, 3.98, .03, 1), 'negro', des=.022, **SV); m.caja(6.27, 1.13, 1.24, 6.30, 1.155, 3.96, 'junta', r=0); m.caja(6.60, 1.02, 1.24, 6.69, 1.135, 3.6, 'hueco', r=0); m.caja(6.60, .95, 3.6, 6.69, 1.07, 3.93, 'hueco', r=0)
     # derecha: tanque de gasoil con flejes; izquierda: baterías, tubos de aire y escape
     s_ = redondear([(-.30, -.31), (.30, -.31), (.30, .31), (-.30, .31)], .11, 3); s_ = s_ if m.fino else rr(.6, .62, .11 if m.medio else 0, 1)
     with m.en(0, -.925, .745): m.barrido([(5.30, 0, 0), (6.62, 0, 0)], s_, 'alu', punta=.0)

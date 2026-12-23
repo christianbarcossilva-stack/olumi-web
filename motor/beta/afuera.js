@@ -61,8 +61,8 @@ const MAT = {}; function mats() { if (MAT.cerca) return MAT; const o = { metalne
   MAT.cerca = parche(new THREE.MeshPhysicalMaterial({ ...o, clearcoat: 1, clearcoatRoughness: 0.06 }), 'cerca'); MAT.lejos = parche(new THREE.MeshStandardMaterial(o), 'lejos'); MAT.vidrio = parche(new THREE.MeshStandardMaterial({ metalness: 0, roughness: 0.03, envMapIntensity: 0.7, transparent: true, depthWrite: false }), 'vidrio', true);
   MAT.nada = new THREE.MeshBasicMaterial({ visible: false }); MAT.sombra = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
   // las dos láminas son datos (no colores): óxido, tierra y grano · letras. Mientras bajan, nada de cada cosa
-  const carga = (k, nom, px) => { const c = document.createElement('canvas'); c.width = c.height = 1; const x = c.getContext('2d'); x.fillStyle = px; x.fillRect(0, 0, 1, 1); const t = new THREE.Texture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.needsUpdate = true; U[k].value = t; new THREE.ImageLoader().load(AQUI + nom + '.webp?v=' + LAMINAS, im => { t.dispose(); t.image = im; t.needsUpdate = true; avisar(); }, undefined, () => {}); };
-  carga('mugre', 'mugre', '#000080'); carga('letra', 'rotulos', '#000'); return MAT; }
+  const baja = (k, nom, px) => { const c = document.createElement('canvas'); c.width = c.height = 1; const x = c.getContext('2d'); x.fillStyle = px; x.fillRect(0, 0, 1, 1); const t = new THREE.Texture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.needsUpdate = true; U[k].value = t; new THREE.ImageLoader().load(AQUI + nom + '.webp?v=' + LAMINAS, im => { t.dispose(); t.image = im; t.needsUpdate = true; avisar(); }, undefined, () => {}); };
+  baja('mugre', 'mugre', '#000080'); baja('letra', 'rotulos', '#000'); return MAT; }
 const OYEN = new Set(), avisar = () => { for (const f of OYEN) f(); };
 // la hora: cuánto brillan las luces de los que andan y la cinta reflectiva
 export function alaHora(h) { const [f, s] = VEH.brilloDe(h); U.luz.value.set(f, s, oscuro() ? 0.3 : 0, 0); }
@@ -99,7 +99,7 @@ async function armarModelo(clave) { mats(); const [q, carga] = clave.split('+'),
 
 // ---------- tandas ----------
 export const PERNO = 4.9;   // dónde engancha el tractor (metros desde el medio del semirremolque)
-const COL = new THREE.Color(), tinte = h => { COL.set(h || '#ffffff'); return [COL.r, COL.g, COL.b]; };
+const COL = new THREE.Color(), tinte = h => { COL.set(h || '#ffffff'); return [COL.r, COL.g, COL.b]; }, carga = h => tinte(h).map(v => 0.8 * v ** 1.45);   // la pintura de un contenedor es más honda que el color elegido: con años de sol, un rojo es óxido y no rosado
 export function crearAfuera(scene, dirty) { const E = new Set(), T = new Map(), SO = new Map(), raiz = new THREE.Group(), v = new THREE.Vector3(), ojo = new THREE.Vector3(), FR = new THREE.Frustum(), PM = new THREE.Matrix4(), BS = new THREE.Sphere(); raiz.name = 'afuera'; raiz.matrixAutoUpdate = false; scene.add(raiz); OYEN.add(dirty);
   const seVe = o => { for (; o; o = o.parent) { if (!o.visible || o.userData.escondida) return false; if (o === scene) return true; } return false; };
   function tanda(t, p, n, sombra) { if (t.im && t.cap >= n) return t.im; const cap = Math.max(4, Math.ceil(n * 1.5)), g = new THREE.BufferGeometry(); for (const k in p.geo.attributes) g.setAttribute(k, p.geo.attributes[k]); g.setIndex(p.geo.index); g.boundingSphere = p.geo.boundingSphere; g.boundingBox = p.geo.boundingBox; const mio = typeof p.mat === 'string';
@@ -118,10 +118,10 @@ export function crearAfuera(scene, dirty) { const E = new Set(), T = new Map(), 
   let nE = 0; const antes = scene.onBeforeRender; scene.onBeforeRender = (r, s, c, rt) => { antes.call(scene, r, s, c, rt); if (c.isPerspectiveCamera || c.isOrthographicCamera) acomodar(c); };   // cada cámara (una vista chica, un reflejo) ve lo suyo
   return { raiz, acomodar, alaHora, cuenta: () => ({ piezas: E.size, tandas: [...T.values()].filter(t => t.im && t.im.visible).length }),
     // g: el grupo de la pieza (si se saca, se saca de acá); o: quién dice dónde está y si se ve; anda: se mueve (hace su sombra aparte de lo quieto)
-    sumar(g, o, clave, { m = null, a, b, luces = 0, azar = Math.random(), anda = false } = {}) { return modelo(clave).then(M => { const e =  { g, o, m, M, k: clave, n: ++nE, d: 1, w: new THREE.Matrix4(), a: [...tinte(a), luces ? 1 : 0], b: [...tinte(b), azar], anda }; E.add(e); dirty(); return e; }); },
+    sumar(g, o, clave, { m = null, a, b, luces = 0, azar = Math.random(), anda = false } = {}) { return modelo(clave).then(M => { const e =  { g, o, m, M, k: clave, n: ++nE, d: 1, w: new THREE.Matrix4(), a: [...tinte(a), luces ? 1 : 0], b: [...carga(b), azar], anda }; E.add(e); dirty(); return e; }); },
     quitar(e) { E.delete(e); dirty(); } }; }
 // un modelo suelto, sin maqueta (el inventario, una muestra)
-export async function dibujar(clave, { a, b, azar = 0.31 } = {}, d = 0) { const M = await modelo(clave), g = new THREE.Group(); for (const p of M.N[d]) { const q = new THREE.BufferGeometry(), mio = typeof p.mat === 'string'; for (const k in p.geo.attributes) q.setAttribute(k, p.geo.attributes[k]); q.setIndex(p.geo.index); if (mio) { q.setAttribute('aTa', new THREE.InstancedBufferAttribute(new Float32Array([...tinte(a), 0]), 4)); q.setAttribute('aTb', new THREE.InstancedBufferAttribute(new Float32Array([...tinte(b), azar]), 4)); }
+export async function dibujar(clave, { a, b, azar = 0.31 } = {}, d = 0) { const M = await modelo(clave), g = new THREE.Group(); for (const p of M.N[d]) { const q = new THREE.BufferGeometry(), mio = typeof p.mat === 'string'; for (const k in p.geo.attributes) q.setAttribute(k, p.geo.attributes[k]); q.setIndex(p.geo.index); if (mio) { q.setAttribute('aTa', new THREE.InstancedBufferAttribute(new Float32Array([...tinte(a), 0]), 4)); q.setAttribute('aTb', new THREE.InstancedBufferAttribute(new Float32Array([...carga(b), azar]), 4)); }
     const im = new THREE.InstancedMesh(q, mio ? MAT[p.mat] : p.mat, 1); im.setMatrixAt(0, new THREE.Matrix4()); im.castShadow = mio && p.mat !== 'vidrio'; im.receiveShadow = mio; im.renderOrder = p.orden || 0; g.add(im); } return g; }
 // la pieza en la maqueta: adentro del grupo queda una forma simple que no se dibuja (sirve para tocarla, medirla y chocar). L: qué lleva, [clave, opciones, matriz]; bulto: la caja que se ve mientras baja
 const BRUMA = new THREE.MeshBasicMaterial({ color: '#c9ced2', transparent: true, opacity: 0.3, depthWrite: false });

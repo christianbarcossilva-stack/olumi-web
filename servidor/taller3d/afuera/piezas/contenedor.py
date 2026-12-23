@@ -21,12 +21,12 @@ def cuerpo(m, L, reefer=False):
         onda(m, a, b, .15, H - .06, n, .036, c, lambda t, h, z: V(t, -y - h, z)); onda(m, a, b, .15, H - .06, n, .036, c, lambda t, h, z: V(-t, y + h, z)); onda(m, -Y + .16, Y - .16, .2, H - .1, 8, .045, c, lambda t, h, z: V(-X + .006 - h, -t, z))
     else:
         lisa(m, [(a, -y, .15), (b, -y, .15), (b, -y, H - .06), (a, -y, H - .06)], 'cargaV', a, b, paso); lisa(m, [(b, y, .15), (a, y, .15), (a, y, H - .06), (b, y, H - .06)], 'cargaV', a, b, paso); lisa(m, [(-X + .004, Y - .16, .2), (-X + .004, -Y + .16, .2), (-X + .004, -Y + .16, H - .1), (-X + .004, Y - .16, H - .1)], 'cargaV', -1.06, 1.06, .265)
-    lisa(m, [(a, -Y + .06, H - .01), (b, -Y + .06, H - .01), (b, Y - .06, H - .01), (a, Y - .06, H - .01)], c if reefer else 'cargaT', a, b, (b - a) / k)
+    lisa(m, [(-X + .05, -Y + .05, H - .01), (X - .05, -Y + .05, H - .01), (X - .05, Y - .05, H - .01), (-X + .05, Y - .05, H - .01)], c if reefer else 'cargaT', a, b, (b - a) / k)
     # esqueleto: largueros, cabezales, postes y esquineros con sus encastres
     r = .006 if m.fino else 0
     with m.espejo(1):
         m.caja(-X + .175, Y - .06, .02, X - .175, Y, .16, o, r=r); m.caja(-X + .175, Y - .06, H - .066, X - .175, Y, H - .006, o, r=r)
-        for x in (-1, 1): m.caja(x * X, Y, .1, x * (X - .16), Y - .16, H - .1, o, r=r)
+        for x in (-1, 1): m.caja(x * X, Y, .1, x * (X - .178), Y - .178, H - .1, o, r=r)   # tapan la punta de cada chapa: sin rendija
         for x in (-1, 1):
             for z in (0, H - .118):
                 m.caja(x * (X + .004), Y + .004, z, x * (X - .174), Y - .158, z + .118, o, r=0)
