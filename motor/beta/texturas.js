@@ -1,6 +1,6 @@
 // Motor común (beta) · materiales con textura en metros (los suelos de afuera están en suelos.js; los de los muebles, en muebles3d.js).
 // Copia de motor/texturas.js para la beta (permiso de Christian del 16/12, solo la beta): el motor oficial sigue usando motor/texturas.js.
-import { THREE } from './nucleo.js?v=54';
+import { THREE } from './nucleo.js?v=55';
 
 // materiales con textura repetida en metros (cada combinación una sola vez)
 const MATS = new Map();

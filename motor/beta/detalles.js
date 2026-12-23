@@ -4,9 +4,9 @@
 //   canos y cordon: líneas (caños a la vista, cordones, cunetas y rejillas) · nivelador: puesto de andén · cochera: lugares para estacionar.
 import * as THREE from 'three';
 import { materialDe } from './obra.js?v=9';
-import { liso, caja, tubo, oscuro, compactar, ABERTURAS_OBRA } from './aberturas.js?v=33';
-import * as AF from './afuera.js?v=32';
-import { electrico } from './red3d.js?v=11';
+import { liso, caja, tubo, oscuro, compactar, ABERTURAS_OBRA } from './aberturas.js?v=34';
+import * as AF from './afuera.js?v=33';
+import { electrico } from './red3d.js?v=12';
 
 const PI = Math.PI, lim = (v, a, b) => Math.max(a, Math.min(b, v));
 // ---------- pintura de piso: rectángulos y dibujos sobre el suelo, apenas gastados, todos los de un color en una sola malla ----------

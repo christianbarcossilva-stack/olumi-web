@@ -1,11 +1,11 @@
 // Motor común (beta) · los buques (23/12): portacontenedores, granelero, carguero, ferry, remolcador, pesquero y patrullero. Todo por código, a la medida de la ficha.
 // El casco es una superficie de verdad: proa lanzada que se abre hacia arriba, popa de espejo que se recoge abajo, arrufo y amurada adelante. Sobre la cubierta, lo de cada tipo.
 // Cada buque son dos mallas con el material de lo construido (naves.js): el cuerpo y lo fino (barandas, marcas, escaleras), que solo se dibuja de cerca. Los contenedores van por afuera.js.
-import { THREE } from './nucleo.js?v=54';
-import { armar } from './afuera.js?v=32';
-import { Obrador } from './naves.js?v=19';
-import { navieraAlAzar, H_CONT } from './contenedor.js?v=32';
-import { monta, viga, mas, baranda, REJA, CAB, NEGRO, GOMA, VID, LED, ROJO } from './gruas.js?v=9';
+import { THREE } from './nucleo.js?v=55';
+import { armar } from './afuera.js?v=33';
+import { Obrador } from './naves.js?v=20';
+import { navieraAlAzar, H_CONT } from './contenedor.js?v=33';
+import { monta, viga, mas, baranda, REJA, CAB, NEGRO, GOMA, VID, LED, ROJO } from './gruas.js?v=10';
 
 const cl = (v, a, b) => Math.min(b, Math.max(a, v)), suave = t => { t = cl(t, 0, 1); return t * t * (3 - 2 * t); }, mix = (a, b, t) => a + (b - a) * t, tono = (h, con, t) => '#' + new THREE.Color(h).lerp(new THREE.Color(con), t).getHexString(), _c = new THREE.Color();
 const BL = ['#eef0ee', 0.45, 0.04], BLB = ['#e4e6e4', 0.5, 0.05], NARANJA = ['#e2661c', 0.42, 0], MADERA = ['#8f7350', 0.85, 0, 'madera'];

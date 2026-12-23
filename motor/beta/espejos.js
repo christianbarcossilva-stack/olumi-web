@@ -2,7 +2,7 @@
 // solo lo que entra en el espejo que está a la vista, y su material lo muestra en su lugar. Los demás (otra pared, lejos, celular en liviana) siguen con el reflejo
 // del ambiente (luz.js). Vale para cualquier mueble que tenga una zona «espejo».
 import * as THREE from 'three';
-import { material, acabado, acabadoDe } from './muebles3d.js?v=31';
+import { material, acabado, acabadoDe } from './muebles3d.js?v=32';
 
 const U = { tEs: { value: null }, mEs: { value: new THREE.Matrix4() }, pEs: { value: new THREE.Vector4() } }, LEJOS = 9, GROSOR = 0.012;
 { const m = material('espejo'), antes = m.onBeforeCompile, clave = m.customProgramCacheKey(); m.customProgramCacheKey = () => clave + 'e';
