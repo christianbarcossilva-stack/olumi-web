@@ -1634,8 +1634,7 @@ export const TIPOS = {
       if (tq) { lote(g, tanqueGeo().cuerpo, mat('#ffffff', { roughness: 0.38, metalness: 0.45 }), its); lote(g, tanqueGeo().marco, mat('#ffffff', { roughness: 0.62, metalness: 0.3 }), esq); }
       else AF.armar(g, its, [ns * pitch, cima * H, (nr - 1) * paso + (tr ? L : 2.44)], ctx);
       if (som.length) g.add(sombraPie(som, tr ? 3.3 : L + 1.3, tr ? L + 1.3 : 3.3));
-      if (oscuro()) { const a = acento(), X = -x0 + 0.6, Z = -z0 + (tr ? L / 2 + 0.6 : 2); for (const [u0, v0, u1, v1] of [[-X, -Z, X, -Z], [-X, Z, X, Z], [-X, -Z, -X, Z], [X, -Z, X, Z]]) { const k = new THREE.Mesh(CAJA, neon(a)); k.position.set((u0 + u1) / 2, 0.16, (v0 + v1) / 2); k.scale.set(Math.abs(u1 - u0) + 0.3, 0.08, Math.abs(v1 - v0) + 0.22); g.add(k);
-          const b = new THREE.Mesh(CAJA, neon(a, 0.16)); b.position.copy(k.position); b.scale.set(Math.abs(u1 - u0) + 1.6, 0.04, Math.abs(v1 - v0) + 1.6); b.renderOrder = 2; g.add(b); } }
+      if (oscuro()) { const a = acento(), X = -x0 + 0.6, Z = -z0 + (tr ? L / 2 + 0.6 : 2), R = [[0, -Z], [X, -Z], [X, Z], [-X, Z], [-X, -Z], [0, -Z]]; for (const luz of [0, 1]) { const k = new THREE.Mesh(cintaViva(R, luz ? 1.9 : 0.24, luz ? 0.06 : 0.065), viva({ color: a, opacity: luz ? 0.5 : 1, toneMapped: false, blending: luz ? THREE.AdditiveBlending : THREE.NormalBlending, polygonOffsetFactor: -14, polygonOffsetUnits: -10 }, 0.2, 45, !!luz)); k.renderOrder = 3 - luz; k.raycast = () => {}; k.userData.noChoca = true; g.add(k); } }
       g.userData.cuenta = its.length; return g; } },
   chasis: { n: 'Semirremolque', g: 'Logística', forma: 'punto', capa: 'logistica', def: { carga: '' }, campos: [F.nombre, { k: 'carga', n: 'Contenedor arriba (color)', t: 'color' }, F.r],
     armar: camionQuieto },
@@ -1945,9 +1944,9 @@ export const TIPOS = {
     armar(p, ctx) { if (p.pts && p.pts.some(q => q.length > 2)) return tendido3d(p);   /* con altura en cada punto: baja por la pared, corre por el piso, sube por la mesa */
       const g = new THREE.Group(), y = p.y || 0, F = carrilesFibra(ctx), k = F.car.get(p.id) || 0, off = k ? (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.62 : 0, color = (!p.color || p.color === '#ff8a00') && F.idx.size > 1 ? COL_FIBRA[(F.idx.get(p.id) || 0) % COL_FIBRA.length] : p.color, pts = off && !y ? offset(p.pts, off) : p.pts, m = new THREE.MeshBasicMaterial({ color });
       if (y) { const c = new THREE.CatmullRomCurve3(pts.map(q => new THREE.Vector3(q[0], y, q[1])), false, 'catmullrom', 0); g.add(new THREE.Mesh(new THREE.TubeGeometry(c, Math.max(8, pts.length * 8), p.tipo === 'utp' ? 0.008 + 0.004 * Math.sqrt(p.hilos || 1) : 0.06, 6), m)); }   // UTP: el mazo de cables, del grueso que da la cantidad
-      else { const po = { transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -10, polygonOffsetUnits: -8 }, c = new THREE.Mesh(cinta(pts, 0.46, 0.085), new THREE.MeshBasicMaterial({ color, opacity: 0.92, ...po })); c.renderOrder = 2; g.add(c);
+      else { const c = new THREE.Mesh(cintaViva(pts, 0.46, 0.085), viva({ color, opacity: 0.92, polygonOffsetFactor: -10, polygonOffsetUnits: -8 }, 0.16, 45)); c.renderOrder = 2; g.add(c);
         // el pulso de luz que corre por la fibra: se ve que está viva y hacia dónde va
-        const fl = new THREE.Mesh(cinta(pts, 0.3, 0.09), new THREE.MeshBasicMaterial({ color: mix(color, '#ffffff', 0.7), map: texFlujo(), toneMapped: false, ...po, polygonOffsetFactor: -12, polygonOffsetUnits: -10 })); fl.renderOrder = 3; fl.raycast = () => {}; g.add(fl); } return g; } },
+        const fl = new THREE.Mesh(cintaViva(pts, 0.3, 0.09), viva({ color: mix(color, '#ffffff', 0.7), map: texFlujo(), toneMapped: false, polygonOffsetFactor: -12, polygonOffsetUnits: -10 }, 0.16, 45)); fl.renderOrder = 3; fl.raycast = () => {}; g.add(fl); } return g; } },
 
 
   // ---------- plano del lugar y control de acceso ----------
@@ -2028,6 +2027,14 @@ function barandaHueco(g, h, y) { const q = h.esc, E = escaleraPlan(q), r = q.r |
   return tramos.map(([a, b]) => { const [ax, az] = W(...a), [bx, bz] = W(...b); return [ax, az, bx, bz, 0.04, y, y + 1.0]; }); }
 export function offset(pts, d) { return pts.map((c, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [c[0] - (b[1] - a[1]) / l * d, c[1] + (b[0] - a[0]) / l * d]; }); }
 // cinta parada a una altura (riel, cable)
+// Cintas que se afinan de cerca: desde arriba, un tendido de fibra o la luz de una fila se tienen que encontrar; parado al lado son un cable y una tira de luz. La normal guarda
+// para qué lado está cada borde (los lotes la giran solos) y aAn a cuánto: la placa los arrima al eje según la distancia. min: lo que queda de ancho al lado; lejos: a cuántos metros va entera; suave: se apaga hacia los bordes
+const VIVAS = new Map();
+function viva(o, min, lejos, suave) { const k = [o.color, o.opacity, o.map && o.map.uuid, o.polygonOffsetFactor, o.blending, o.toneMapped, min, lejos, suave].join(); if (VIVAS.has(k)) return VIVAS.get(k); const m = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, polygonOffset: true, ...o }); m.userData.junta = true; m.customProgramCacheKey = () => ['viva', min, lejos, suave].join();
+  m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aAn; varying float vAn;').replace('#include <begin_vertex>', `#include <begin_vertex>\nvAn = aAn.y; transformed -= normal * aAn.x * ( 1.0 - clamp( distance( ( modelMatrix * vec4( position - normal * aAn.x, 1.0 ) ).xyz, cameraPosition ) / ${lejos.toFixed(1)}, ${min.toFixed(3)}, 1.0 ) );`);
+    if (suave) s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vAn;').replace('#include <color_fragment>', '#include <color_fragment>\n{ float bo = 1.0 - abs( vAn ); diffuseColor.a *= bo * bo; }'); }; VIVAS.set(k, m); return m; }
+function cintaViva(pts, ancho, y) { const Q = [pts[0]]; for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 4)); for (let j = 1; j <= n; j++) Q.push([a[0] + (b[0] - a[0]) * j / n, a[1] + (b[1] - a[1]) * j / n]); }
+  const g = cinta(Q, ancho, y), P = g.attributes.position, N = g.attributes.normal, A = new Float32Array(P.count * 2); for (let i = 0; i < P.count; i += 2) { const dx = (P.getX(i) - P.getX(i + 1)) / 2, dz = (P.getZ(i) - P.getZ(i + 1)) / 2, l = Math.hypot(dx, dz) || 1; for (const j of [0, 1]) { const q = j ? -1 : 1; N.setXYZ(i + j, dx / l * q, 0, dz / l * q); A[(i + j) * 2] = l; A[(i + j) * 2 + 1] = q; } } g.setAttribute('aAn', new THREE.BufferAttribute(A, 2)); return g; }
 function cintaVertical(pts, alto, y) { const v = [], ix = []; for (let i = 0; i < pts.length; i++) { v.push(pts[i][0], y - alto / 2, pts[i][1], pts[i][0], y + alto / 2, pts[i][1]); if (i) { const j = i * 2; ix.push(j - 2, j - 1, j, j - 1, j + 1, j); } }
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); geo.setIndex(ix); geo.computeVertexNormals(); return geo; }
 const mix = (a, b, k) => '#' + new THREE.Color(a).lerp(new THREE.Color(b), k).getHexString();
