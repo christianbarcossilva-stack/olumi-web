@@ -5,7 +5,7 @@
 // Las líneas van en una sola malla por color (detalles.js, Pinta) y lo demás es liso: los lotes juntan todo.
 import * as THREE from 'three';
 import { suelo3d } from './suelos.js?v=42';
-import { Pinta } from './detalles.js?v=53';
+import { Pinta } from './detalles.js?v=54';
 import { liso, caja, tubo, tabla, madera } from './aberturas.js?v=46';
 import { oscuro, alHora } from './escena.js?v=1';
 

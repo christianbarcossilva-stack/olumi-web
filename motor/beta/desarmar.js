@@ -2,7 +2,7 @@
 // son todos ítems separados que hacen un conjunto y conforman un edificio»).
 // partes(p, ctx) da las piezas sueltas que forman una construcción, en el mismo lugar y con las mismas medidas. Son piezas del catálogo de siempre
 // (pilar, pared con sus puertas y ventanas, losa, cerco, árbol, vehículo): se eligen, se corren, se giran, se copian y se sacan de a una.
-import { TIPOS, puntosArboles, offset, aLoLargo, MOD_AUTO, COL_AUTO } from './piezas.js?v=232';
+import { TIPOS, puntosArboles, offset, aLoLargo, MOD_AUTO, COL_AUTO } from './piezas.js?v=233';
 import { partesDe } from './muebles3d.js?v=44';
 
 const R3 = v => Math.round(v * 1000) / 1000, corto = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
@@ -27,7 +27,7 @@ const D = {
   edificio(p, L) { if (p.plano) return []; const w = p.ancho / 2, d = p.fondo / 2, hp = p.altoPiso, N = Math.max(1, Math.round(p.pisos)), out = [], W = cuatro(L, w - 0.12, d - 0.12), losa = (alto, grosor, color, mas, nombre) => out.push({ t: 'alero', x: p.x, z: p.z, r: p.r || 0, ancho: R3(p.ancho + mas), fondo: R3(p.fondo + mas), alto: R3(alto), grosor, color, columnas: false, nombre });
     losa(0, 0.07, '#d9dcde', -0.3); for (let k = 0; k < N; k++) { W.forEach((q, i) => out.push(pared(q[0], q[1], { y: k ? R3(k * hp) : undefined, alto: R3(hp - 0.35), grosor: 0.24, tipo: 'maciza', color: p.color }, p.ventanas ? { cada: 3, w: 2.7, h: R3(hp - 1.5), y: 0.9, puerta: i === 0 && k === 0 } : i === 0 && k === 0 ? { cada: 1e4, w: 99, h: 1, y: 1, puerta: true } : null))); losa(k * hp + hp - 0.35, 0.35, p.franjas, 0.06, k === N - 1 ? p.nombre : undefined);
       if (k < N - 1) { const [x, z] = L(w - 2.2, -d + 1.4); out.push({ t: 'escaleraInt', forma: 'recta', alto: hp, y: k ? R3(k * hp) : undefined, x, z, r: (p.r || 0) + Math.PI / 2 }); } } return out; },
-  bovedas(p, L) { const w = p.ancho / 2, d = p.fondo / 2, n = Math.max(1, p.naves | 0), b = p.fondo / n, out = []; if (p.sinCol && n < 2) return [];
+  bovedas(p, L) { const w = p.ancho / 2, d = p.fondo / 2, n = Math.max(1, p.naves | 0), b = p.fondo / n, out = []; if (p.material === 'ladrillo' || p.sinCol && n < 2) return [];
     for (let i = 0; i < n; i++) { const [x, z] = L(0, -d + b * (i + 0.5)); out.push({ t: 'bovedas', x, z, r: p.r || 0, ancho: p.ancho, fondo: R3(b), alto: p.alto, naves: 1, flecha: p.flecha, color: p.color, techo: p.techo, traslucido: p.traslucido, abierto: true, sinCol: true, tapas: !p.abierto || undefined, nombre: i ? undefined : p.nombre }); }
     if (p.abierto) for (let i = 0; i <= n; i++) for (const s of [-1, 1]) { const [x, z] = L(s * (w - 0.15), -d + b * i); out.push({ t: 'pilar', material: 'metal', cuadrado: true, lado: 0.24, color: p.color, alto: p.alto, x, z, r: p.r || 0 }); }
     else for (const q of cuatro(L, w - 0.1, d - 0.1)) out.push(pared(q[0], q[1], { alto: p.alto, tipo: 'maciza', color: p.color })); return out; },

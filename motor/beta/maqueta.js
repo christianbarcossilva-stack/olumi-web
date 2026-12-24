@@ -23,10 +23,10 @@
 import { THREE, crearMotor } from './nucleo.js?v=67';
 import { guias } from './guias.js?v=38';
 import { tendido, tocaRed } from './instalaciones.js?v=46';
-import { ordenar } from './ordenar.js?v=80';
+import { ordenar } from './ordenar.js?v=81';
 import { soplar } from './vegetacion.js?v=42';
-import { partes, seDesarma } from './desarmar.js?v=101';
-import { TIPOS, armarPieza, agujereado, fijaAgujeros, tapaPasto, revPiso, centro, altoDe, matSuelo, andenesDe, nivelesDe, rampasDe, ABERTURAS, areaSig, ACCESOS, ACC, CERRADURAS, claseAcceso, colorAcceso, AMB, cotaEn, cajones, ALTO_PLANTA, altoPlanta, nivelDe, NOM_PLANTA, CON_TECHO, postesDe, uRack, U_RACK, muebleCaja, MUEBLE_PARED, cieloEn, alturaPiso, colgadoDe, acabados } from './piezas.js?v=232';
+import { partes, seDesarma } from './desarmar.js?v=102';
+import { TIPOS, armarPieza, agujereado, fijaAgujeros, tapaPasto, revPiso, centro, altoDe, matSuelo, andenesDe, nivelesDe, rampasDe, ABERTURAS, areaSig, ACCESOS, ACC, CERRADURAS, claseAcceso, colorAcceso, AMB, cotaEn, cajones, ALTO_PLANTA, altoPlanta, nivelDe, NOM_PLANTA, CON_TECHO, postesDe, uRack, U_RACK, muebleCaja, MUEBLE_PARED, cieloEn, alturaPiso, colgadoDe, acabados } from './piezas.js?v=233';
 import { crearTandas, ACABADOS, acabado, acabadoActual, zonasDe } from './muebles3d.js?v=44';
 import { crearAfuera, alaHora, suelto } from './afuera.js?v=47';
 import { crearLotes } from './lotes.js?v=10';
@@ -34,27 +34,27 @@ import { agua, correr as correrAgua } from './agua.js?v=15';
 import { amueblarRecinto, tipoDeAmbiente, TIPOS_AMBIENTE, ESTILOS_AMBIENTE } from './ambientes.js?v=9';
 import { ve, dominio, DOMINIOS } from '../plano.js?v=3';
 import { svg } from './iconos.js?v=15';
-import { inventario } from './inventario.js?v=94';
+import { inventario } from './inventario.js?v=95';
 import { muestras, cortos } from './muestras.js?v=3';
 import { ayudas, tiras } from './ayudas.js?v=4';
 import { numeros } from './numeros.js?v=1';
 import { inspector } from './inspector.js?v=24';
 import { LUZ, DONDE } from './sombreado.js?v=16';
-import { construir } from './construir.js?v=201';
+import { construir } from './construir.js?v=202';
 import { juego } from './juego.js?v=66';
 import { recorrer } from './recorrer.js?v=78';
 import { mando, BOTONES } from './mando.js?v=1';
 import { flotantes } from './flotantes.js?v=1';
-import { transito } from './transito.js?v=194';
+import { transito } from './transito.js?v=195';
 import { realzar, sombraAuto, hazFaros, ponerLuces, reflejo } from './vehiculos.js?v=39';
 import { extras } from './extras.js?v=10';
 import { limpia } from './limpia.js?v=40';
-import { luz } from './luz.js?v=95';
+import { luz } from './luz.js?v=96';
 import { vision, distingue } from './vision.js?v=45';
 import { foto as fotografo } from './foto.js?v=2';
-import { manijas as estirar } from './manijas.js?v=96';
-import { vistas } from './vistas.js?v=81';
-import { lamina } from './lamina.js?v=81';
+import { manijas as estirar } from './manijas.js?v=97';
+import { vistas } from './vistas.js?v=82';
+import { lamina } from './lamina.js?v=82';
 import { enEscena, TEMA } from './escena.js?v=1';
 
 const $ = (s, r = document) => r.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -239,9 +239,9 @@ export async function abrirMaqueta(o) {
       g.clear(); g.add(pon); if (VP) { g.add(sombraAuto(it.largo || 4.5, it.ancho || 1.8)); if (VP.luces) g.add(hazFaros((it.largo || 4.5) / 2, it.ancho || 1.8)); } if (tipo === 'avatares' && motor.gente) motor.gente(g); motor.dirty = true; } catch (e) { /* sin catálogo: queda la figura simple */ } g.userData.viene--; }
 
   // ---------- armar la escena ----------
-  /* el cerco se corta solo donde hay un portón, un pilar, una caseta o una puerta con control: al ponerlos, moverlos o cambiarlos se rehacen los cercos */
-  const CORTAN = /^(porton|pilar|caseta|acceso)$/; let firmaC = '', tCer = 0;
-  function cercos() { clearTimeout(tCer); tCer = setTimeout(() => { const fi = E.piezas.filter(q => CORTAN.test(q.t)).map(q => [q.id, q.x, q.z, q.r, q.ancho, q.fondo, q.lado, q.pilares, q.clase, q.nivel].join()).join('|'); if (fi === firmaC) return; firmaC = fi;
+  /* el cerco se corta solo donde hay un portón, un pilar, una caseta o una puerta con control, y sigue el terreno que sube: al ponerlos, moverlos o cambiarlos se rehacen los cercos */
+  const CORTAN = /^(porton|pilar|caseta|acceso)$/, ALZA = /^(playa|loma|relieve)$/; let firmaC = '', tCer = 0;
+  function cercos() { clearTimeout(tCer); tCer = setTimeout(() => { const fi = E.piezas.filter(q => CORTAN.test(q.t)).map(q => [q.id, q.x, q.z, q.r, q.ancho, q.fondo, q.lado, q.pilares, q.clase, q.nivel].join()).join('|') + E.piezas.filter(q => ALZA.test(q.t)).map(q => [q.id, q.x, q.z, q.v, q.pts, q.alto, q.talud, q.forma, q.sube, q.subeAlto].join()).join('|'); if (fi === firmaC) return; firmaC = fi;
     rehVec = true; try { for (const q of E.piezas) if (q.t === 'cerco' && objs.has(q.id)) rehacer(q); } finally { rehVec = false; } }, 120); }
   /* un portón o un pilar que se suelta a menos de 1,5 m de un cerco se pega a la línea; el portón además toma su dirección (de los dos sentidos, el más cercano al que tenía) */
   /* en qué tramo de la línea cae un punto (índice del punto de partida; en un cerco cerrado, el último tramo vuelve al primero) */
@@ -289,7 +289,7 @@ export async function abrirMaqueta(o) {
   const crear = p => { TEMA.usa = false; const g = armarPieza(p, ctx); if (g) g.userData.deHora = TEMA.usa; return g; };
   function rehacer(p) { if (p.t === 'plano' && p.y != null && p.nivel == null) { p.nivel = Math.round((+p.y || 0) / 3); delete p.y; }
     if (NACEN.has(p.id)) { NACEN.delete(p.id); if (PL.act && p.nivel == null && conPlanta(p.t)) p.nivel = PL.act; }
-    const v = objs.get(p.id); if (v) { mundo.remove(v); limpiar(v); } const g = crear(p); if (!g) return; objs.set(p.id, g); mundo.add(g); aplicarCapas(g); if (motor.caminando) RC.rehecha(v, g); if (g.userData.anima) { POSE.delete(p.id); mover(p); } motor.dirty = true; if (SEL === p) marcar(); if (VI && (p.t === 'pared' || p.t === 'recinto')) { VI.sucio = true; if (!rehVec) CON.vecinas(p); } if (TIPOS[p.t].etiqueta) etiquetas(); if (!rehVec && /^(calle|rotonda|terreno|estacionamiento|galpon|edificio|modulo|recinto)$/.test(p.t)) vecinos(); if (!rehVec && (p.t === 'escaleraInt' || p.t === 'ascensor')) losaArriba(p); if (!rehVec && p.t === 'recinto' && nivelDe(p) > 0) luzAbajo(p); if (!rehVec && CORTAN.test(p.t)) cercos(); if (!rehVec && TIPOS[p.t].enAlto != null) red(p); if (!rehVec && p.t === 'claraboya') techosCon(); if (!rehVec && (p.t === 'recinto' || p.t === 'techo')) sobreTecho(p); if (p.t === 'recinto') apoyarMuebles(); if (!rehVec && (CON.esMuro(p) || p.t === 'nivelador')) for (const q of E.piezas) if (q !== p && q.t === 'dpared' && q.tipo === 'canaleta' && objs.has(q.id)) { rehVec = true; try { rehacer(q); } finally { rehVec = false; } } if (p.huecos && !p._sigue && CON.esMuro(p)) { p._sigue = 1; try { seguirPuertas(p); CON.sigueAnden(p); } finally { delete p._sigue; } } }
+    const v = objs.get(p.id); if (v) { mundo.remove(v); limpiar(v); } const g = crear(p); if (!g) return; objs.set(p.id, g); mundo.add(g); aplicarCapas(g); if (motor.caminando) RC.rehecha(v, g); if (g.userData.anima) { POSE.delete(p.id); mover(p); } motor.dirty = true; if (SEL === p) marcar(); if (VI && (p.t === 'pared' || p.t === 'recinto')) { VI.sucio = true; if (!rehVec) CON.vecinas(p); } if (TIPOS[p.t].etiqueta) etiquetas(); if (!rehVec && /^(calle|rotonda|terreno|estacionamiento|galpon|edificio|modulo|recinto)$/.test(p.t)) vecinos(); if (!rehVec && (p.t === 'escaleraInt' || p.t === 'ascensor')) losaArriba(p); if (!rehVec && p.t === 'recinto' && nivelDe(p) > 0) luzAbajo(p); if (!rehVec && (CORTAN.test(p.t) || ALZA.test(p.t))) cercos(); if (!rehVec && TIPOS[p.t].enAlto != null) red(p); if (!rehVec && p.t === 'claraboya') techosCon(); if (!rehVec && (p.t === 'recinto' || p.t === 'techo')) sobreTecho(p); if (p.t === 'recinto') apoyarMuebles(); if (!rehVec && (CON.esMuro(p) || p.t === 'nivelador')) for (const q of E.piezas) if (q !== p && q.t === 'dpared' && q.tipo === 'canaleta' && objs.has(q.id)) { rehVec = true; try { rehacer(q); } finally { rehVec = false; } } if (p.huecos && !p._sigue && CON.esMuro(p)) { p._sigue = 1; try { seguirPuertas(p); CON.sigueAnden(p); } finally { delete p._sigue; } } }
   /* un recinto nuevo (o que cambió de forma o de piso): los muebles que quedaron adentro o afuera se vuelven a apoyar */
   let tPis = 0; function apoyarMuebles() { clearTimeout(tPis); tPis = setTimeout(() => { for (const q of E.piezas) { const g = q.t === 'mueble' && !q._p && objs.get(q.id); if (g && g.userData.piso !== alturaPiso(q, ctx)) rehacer(q); } }, 80); }
   /* el techo se abre donde hay una claraboya: al ponerla, correrla o sacarla se rehacen los techos; y si cambia el techo (o la plataforma), lo que tiene apoyado lo sigue */
