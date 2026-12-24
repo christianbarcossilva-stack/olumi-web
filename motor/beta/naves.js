@@ -2,9 +2,9 @@
 // Cada construcción sale en muy pocas mallas (el cuerpo, el techo que se saca aparte y lo fino que solo se dibuja de cerca) con un material solo: cada vértice dice de qué
 // está hecho (chapa, hormigón, cortina, panel, vidrio…). El dibujo fino —la onda con su sombra, los tornillos, los solapes, las tablillas— se calcula en cada punto de la
 // pantalla promediando lo que entra en ese punto: de cerca se ve todo y de lejos se funde solo, sin rayas que titilen.
-import { THREE } from './nucleo.js?v=65';
-import { laminas } from './afuera.js?v=45';
-import { reflejar, matSombra } from './vehiculos.js?v=37';
+import { THREE } from './nucleo.js?v=66';
+import { laminas } from './afuera.js?v=46';
+import { reflejar, matSombra } from './vehiculos.js?v=38';
 
 // ---------- el material ----------
 // color: del vértice (lineal, así también lo lee la luz de adentro) · aOb: aspereza, metal, sombra de contacto y qué es · uv: metros sobre la cara
@@ -168,13 +168,12 @@ export function techoDe(p) { const w = +p.ancho || 40, f = +p.fondo || 25, x = w
   return { x, S, L, n, m, sube, tg, y0, e: 0.07, lo, alto: t => { const a = Math.abs(t) > S / 2 ? -(Math.abs(t) - S / 2) : m - Math.abs(((t + S / 2) % (2 * m)) - m); return y0 + a * tg; } }; }
 // en un punto de la pieza: la cara de arriba, su pendiente [en x, en z] y su grueso (para apoyar una claraboya o colgar algo)
 export function techoEnPunto(p, x, z) { const T = techoDe(p), t = T.x ? z : x, g = (((t + T.S / 2) % (2 * T.m)) < T.m ? 1 : -1) * T.tg; return { y: T.alto(t) + T.e, pl: T.x ? [0, g] : [g, 0], b: T.e }; }
-export const cumbre = p => { const T = techoDe(p); return T.y0 + T.sube + T.e; };
 // las chapas traslúcidas: una por vano y por agua, de un metro. [desde, hasta] a lo largo y a través, en el marco de la pieza
 export function translucidas(p, H = []) { if (p.cubierta && p.cubierta !== 'claraboyas') return []; const T = techoDe(p), nv = vanos(T.L), out = []; if (T.m < 3) return out; for (let i = 0; i < nv; i++) { const c = Math.round((-T.L / 2 + (i + 0.5) * T.L / nv) * 4) / 4; for (let j = 0; j < 2 * T.n; j++) { const a = -T.S / 2 + j * T.m + T.m * 0.14, b = a + T.m * 0.72; if (H.some(h => { const q = h.map(v => T.x ? v : [v[1], v[0]]); return Math.min(...q.map(v => v[0])) < c + 0.6 && Math.max(...q.map(v => v[0])) > c - 0.6 && Math.min(...q.map(v => v[1])) < b + 0.1 && Math.max(...q.map(v => v[1])) > a - 0.1; })) continue; out.push([c - 0.5, c + 0.5, a, b]); } } return out; }
 const vanos = L => Math.max(1, Math.round(L / 6.25));
 
 // chapas, cumbrera, cenefas, canaletas, tímpanos y, por dentro, pórticos y correas. K: { vuelo, chapa, muro, sin: huecos de claraboyas, frente abierto }
-function techar(p, K) { const T = techoDe(p), M = new Obrador(), { x: ex, S, L, n, m, tg, e } = T, o = K.vuelo, P = (s, y, t) => ex ? [s, y, t] : [t, y, s], de = q => ex ? [q[0], q[2]] : [q[2], q[0]], l0 = -L / 2 - o, l1 = L / 2 + o, TR = translucidas(p, K.huecos), V2 = (a, b) => new THREE.Vector2(a, b), dir = t => ex ? [0, 1, t] : [t, 1, 0], col = K.chapa, k = Math.hypot(1, tg);
+function techar(p, K) { const T = techoDe(p), M = new Obrador(), { x: ex, S, L, n, m, tg, e } = T, o = K.vuelo, P = (s, y, t) => ex ? [s, y, t] : [t, y, s], de = q => ex ? [q[0], q[2]] : [q[2], q[0]], l0 = -L / 2 - o, l1 = L / 2 + o, TR = translucidas(p, K.huecos), V2 = (a, b) => new THREE.Vector2(a, b), col = K.chapa, k = Math.hypot(1, tg);
   for (let j = 0; j < 2 * n; j++) { const sube = j % 2 === 0, ta = -S / 2 + j * m, tb = ta + m, a = j === 0 ? ta - o : ta, b = j === 2 * n - 1 ? tb + o : tb, bajo = sube ? a : b, uv = q => { const [s, t] = de(q); return [s, Math.abs(t - bajo) * k]; }, F = TR.filter(q => q[2] >= ta && q[3] <= tb), hs = (K.huecos || []).map(h => h.map(v => ex ? v : [v[1], v[0]])).filter(h => h.every(v => v[1] > a + 0.05 && v[1] < b - 0.05 && v[0] > l0 && v[0] < l1));
     const cu = [l0, ...F.flatMap(q => [q[0], q[1]]), l1], pano = (s0, s1, t0, t1, arr, aba, luz) => { if (s1 - s0 < 1e-3 || t1 - t0 < 1e-3) return; const h = hs.filter(q => q.every(v => v[0] > s0 && v[0] < s1 && v[1] > t0 && v[1] < t1));
       if (!h.length) { hacia(arr, [[s0, t0], [s1, t0], [s1, t1], [s0, t1]].map(([s, t]) => P(s, T.alto(t) + e, t)), [0, 1, 0], luz ? K.tras : col, uv); hacia(aba, [[s0, t0], [s1, t0], [s1, t1], [s0, t1]].map(([s, t]) => P(s, T.alto(t), t)), [0, -1, 0], luz ? K.tras : A.aislante, uv, 0.95); return; }
@@ -246,7 +245,7 @@ export function galpon(p, { huecos = [] } = {}) { const g = new THREE.Group(), w
   // frente abierto: columnas del pórtico a la vista y la cenefa de arriba
   if (p.abierto) { const n = Math.max(2, Math.round(p.ancho / 8)); if (!T.x) for (let i = 0; i <= n; i++) { const x = -w + 0.22 + i * (p.ancho - 0.44) / n; C.doble([x, 0, d - 0.02], [x, h - 0.1, d - 0.02], 0.3, 0.3, 0.22, A.pilar, { arriba: [0, 0, 1] }); C.caja(x - 0.22, 0, d - 0.42, x + 0.22, 0.025, d + 0.06, A.pilar); C.caja(x - 0.3, 0, d - 0.5, x + 0.3, 0.012, d + 0.12, A.solado); SG.push([x, d - 0.17, x, d - 0.17, 0.17, 0, h]); }
     C.pared('x', d, 1, -w, w, [[h - 0.62, 0.95], [h, 0.8]], pa, { y0: zb }); C.pared('x', d - 0.04, -1, -w, w, [[h - 0.62, 0.8], [h, 0.8]], den, { y0: zb }); C.caja(-w, h - 0.66, d - 0.055, w, h - 0.6, d + 0.018, A.herraje); }
-  const cu = monta(g, C), te = monta(g, M, { techo: true }), fi = monta(g, F, { fino: 70, noChoca: true });
+  const cu = monta(g, C), te = monta(g, M, { techo: true }); monta(g, F, { fino: 70, noChoca: true });
   pie(g, w, d);
   // lo que no se atraviesa a pie: las paredes (en el frente se entra por la puerta de personal), los bolardos y las columnas
   const m = e / 2, sg = [[-w, -d + m, w, -d + m, m, 0, h], [-w + m, -d, -w + m, d, m, 0, h], [w - m, -d, w - m, d, m, 0, h]]; if (!p.abierto) { const v = pu == null ? null : [pu - 0.5, pu + 0.5]; if (v) { sg.push([-w, d - m, v[0] - m, d - m, m, 0, h], [v[1] + m, d - m, w, d - m, m, 0, h]); g.userData.pasos = [[v[0], d - 0.4, v[1], d + 0.3]]; } else sg.push([-w, d - m, w, d - m, m, 0, h]); } g.userData.segs = [...sg, ...SG, ...PI];

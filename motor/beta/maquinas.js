@@ -1,9 +1,9 @@
 // Motor común (beta) · los equipos de una planta (23/12): mesas y mesadas de acero, estanterías, reactor, línea de llenado, liofilizador, cámara fría, aire, lockers… El dato es un «módulo» con `maq`.
 // Antes cada uno eran decenas de cajas grises; ahora sale del obrador de naves.js en una malla (más sus vidrios y sus pantallas): cantos doblados, acero cepillado, patas con regatón, manijas y
 // pantallas que se leen. Para sumar uno: una línea en MAQUINAS y su función en HACE. El frente mira hacia z+; en los que se usan de los dos lados (GIRA), el largo va siempre por x y después se acomoda.
-import { THREE } from './nucleo.js?v=65';
-import { Obrador, monta, hacia } from './naves.js?v=33';
-import { TAU, MONO, arco, vidrio, vidrios, rotulos } from './taller.js?v=3';
+import { THREE } from './nucleo.js?v=66';
+import { Obrador, monta, hacia } from './naves.js?v=34';
+import { TAU, MONO, arco, vidrio, vidrios, rotulos } from './taller.js?v=4';
 
 // nombre y medidas de fábrica: ancho, fondo, alto
 export const MAQUINAS = { equipo: ['Máquina de acero inoxidable', 1.4, 0.7, 1.8], mesa: ['Mesa de trabajo de acero', 1.4, 0.7, 0.9], mesada: ['Mesada con pileta', 1.4, 0.7, 0.9], uta: ['Unidad de tratamiento de aire', 3, 1.8, 2.2], pass: ['Pasamateriales (dos puertas de vidrio)', 0.6, 0.7, 1.75], estante: ['Estantería con cajas', 1.4, 0.7, 2.1], estanteP: ['Estantería de ángulo ranurado con cajas plásticas', 1.4, 0.7, 2.2], armario: ['Armario de dos puertas', 1.4, 0.7, 1.8], bidon: ['Tanque chico', 1.4, 0.7, 1.2], reactor: ['Reactor de acero con agitador', 0.9, 0.9, 1.8], consola: ['Consola de mando con pantalla', 0.42, 0.42, 1.6], carro: ['Carro de acero con equipo', 0.72, 0.5, 1.05], mueblada: ['Mesada con pileta y puertas', 2, 0.7, 0.9], camaraFria: ['Cámara fría de paneles', 2.5, 1.9, 2.3], inspeccion: ['Mesa de revisado con lámpara', 1.6, 0.7, 0.9], liofilizador: ['Liofilizador empotrado', 2.2, 3, 2.35], llenadora: ['Línea de llenado con mesa giratoria', 3.3, 1.1, 2.1], flujo: ['Módulo de flujo laminar', 4, 2.6, 2.5], lockers: ['Lockers de vestuario', 0.93, 0.45, 1.85], zapatera: ['Casillero abierto (calzado)', 0.6, 0.33, 1.9], banco: ['Banco de acero', 1.8, 0.35, 0.45], paso: ['Banco de paso a sector limpio', 1, 0.3, 0.45], agua: ['Dispensador con bidón', 0.32, 0.34, 1.35] };

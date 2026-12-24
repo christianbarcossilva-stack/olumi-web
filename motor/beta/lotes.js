@@ -27,7 +27,7 @@ for (const k of ['intersectObject', 'intersectObjects']) { const f = THREE.Rayca
 
 const NADA = THREE.Object3D.prototype.onBeforeRender, COMUN = THREE.Material.prototype.onBeforeCompile, mover = THREE.Object3D.prototype.updateMatrixWorld;
 const IMAGENES = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'bumpMap', 'aoMap', 'lightMap', 'alphaMap', 'emissiveMap', 'displacementMap', 'envMap'];
-const M1 = new THREE.Matrix4(), M2 = new THREE.Matrix4(), M3 = new THREE.Matrix4(), N3 = new THREE.Matrix3(), VA = new THREE.Vector3(), VB = new THREE.Vector3(), CO = new THREE.Color(), ESF = new THREE.Sphere(), BX = new THREE.Box3();
+const M1 = new THREE.Matrix4(), M2 = new THREE.Matrix4(), M3 = new THREE.Matrix4(), N3 = new THREE.Matrix3(), VB = new THREE.Vector3(), CO = new THREE.Color(), ESF = new THREE.Sphere(), BX = new THREE.Box3();
 
 // ---------- los materiales ----------
 // lo que de un material puede cambiar sin avisar (un color de estado, una luz que se prende): si cambia, lo que lo usa sale del lote

@@ -1,10 +1,10 @@
 // Motor común (beta) · el puerto y lo que mueve carga (23/12): la cinta transportadora, el borde del muelle, la pared de costa, la costa de piedras y el espigón.
 // Todo se arma por código a la medida de la ficha. Lo que es distinto en cada pieza (la pared, la viga, el bastidor de una cinta) va en una malla con el material de lo
 // construido (naves.js); lo que se repite (defensas, bitas, escalas, piedras) va por afuera.js: miles de copias en pocos dibujos y con tres detalles por distancia.
-import { THREE } from './nucleo.js?v=65';
-import { propio, armar } from './afuera.js?v=45';
-import { Obrador, A, material } from './naves.js?v=33';
-import { Obra, material as matDeposito } from './deposito.js?v=28';
+import { THREE } from './nucleo.js?v=66';
+import { propio, armar } from './afuera.js?v=46';
+import { Obrador, A, material } from './naves.js?v=34';
+import { Obra, material as matDeposito } from './deposito.js?v=29';
 
 const TAU = Math.PI * 2, azar = s => () => { s = (s * 16807 + 11) % 2147483647; return (s & 0xffffff) / 0xffffff; };
 const monta = (g, O, d = {}) => { const k = O.malla(); if (!k) return null; Object.assign(k.userData, d, d.fino ? { solo: true } : null); g.add(k); return k; };   // lo fino va fuera de los lotes: solo se dibuja de cerca
@@ -40,7 +40,7 @@ export function cinta(p, ctx) { const g = new THREE.Group(), L = +p.largo || 40,
   return ctx && ctx.afuera ? ctx.afuera.finos(g) : g; }
 
 // ---------- lo que se repite en una orilla ----------
-const GOMA = ['#26292b', 0.9, 0, 'madera'], PLACA = ['#3a4046', 0.6, 0.2, 'madera'], TACO = ['#2b2e31', 0.5, 0, 'madera'], HIERRO = ['#33383c', 0.55, 0.55], GALV = ['#9aa1a6', 0.45, 0.75], CADENA = ['#6b655c', 0.7, 0.6];
+const GOMA = ['#26292b', 0.9, 0, 'madera'], PLACA = ['#3a4046', 0.6, 0.2, 'madera'], TACO = ['#2b2e31', 0.5, 0, 'madera'], GALV = ['#9aa1a6', 0.45, 0.75], CADENA = ['#6b655c', 0.7, 0.6];
 // defensa: dos celdas de goma contra la pared y adelante un panel de acero forrado en plástico negro, con sus cadenas. En una pared baja, un perfil D de goma
 const defensa = al => { const k = Math.round(al * 10) / 10; return hacer('defensa-' + k, (M, d) => { const y1 = -0.05, y0 = y1 - k, ym = (y0 + y1) / 2;
   if (k < 1.1) { const n = d === 2 ? 4 : 8, R = Math.min(0.42, k / 2), C = [[0, -R]]; for (let i = 0; i <= n; i++) { const a = -Math.PI / 2 + Math.PI * i / n; C.push([0.2 + Math.cos(a) * 0.5, Math.sin(a) * R]); } C.push([0, R]); M.perfil(C, [0.9, ym, 0], [-0.9, ym, 0], GOMA, { liso: d < 2, s: 0.8 }); if (!d) for (const x of [-0.6, 0, 0.6]) for (const s of [-1, 1]) M.caja(x - 0.05, ym + s * R - 0.05, 0, x + 0.05, ym + s * R + 0.05, 0.05, GALV); return; }

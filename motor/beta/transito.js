@@ -3,17 +3,18 @@
 // (no son datos de una empresa): se prende y se apaga en Capas, y no se guarda con la maqueta.
 // Los dibuja afuera.js junto con los quietos: todos los iguales en un solo dibujo, con más o menos detalle según lo lejos que estén.
 // Cada camión sabe su recorrido entero antes de arrancar (rodada.js), y avanza solo por el lugar que tiene reservado: por eso dos nunca se atraviesan. En un cruce y al maniobrar reserva todo junto, hasta quedar del otro lado.
-import { THREE } from './nucleo.js?v=65';
-import { andenesDe } from './piezas.js?v=230';
-import { PASO, PERNO, DIRECCION, EJES, TROMPA, COLA, R, camino as doblado, parejo, adelante, atras, derecho, ojo, circulos } from './rodada.js?v=2';
-import { caminante, PINTA } from './gente.js?v=5';
+import { THREE } from './nucleo.js?v=66';
+import { oscuro } from './escena.js?v=1';
+import { andenesDe } from './piezas.js?v=231';
+import { PASO, PERNO, DIRECCION, EJES, TROMPA, COLA, R, camino as doblado, parejo, adelante, atras, derecho, ojo, circulos } from './rodada.js?v=3';
+import { caminante, PINTA } from './gente.js?v=6';
 import { eje } from './trazo.js?v=1';
-import { solidos, enMundo, enCaja, enMarco, aTramo } from './solidos.js?v=3';
+import { solidos, enMundo, enCaja, enMarco, aTramo } from './solidos.js?v=4';
 
 const CAJAS = ['#F4F5F6', '#F4F5F6', '#F4F5F6', '#E6EAED', '#c2415b', '#2f6fd6', '#8a5a3c', '#5f7e6c', '#d9a441'], CABINAS = ['#2B333B', '#FFFFFF', '#4B6D83', '#C9D3DA', '#b8584e', '#FFFFFF'];
 const MAX = 200, ang = (a, b) => { let d = b - a; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; };
 
-export function transito(M) { const { motor, mundo } = M, oscuro = () => document.documentElement.dataset.tema === 'oscuro';
+export function transito(M) { const { motor, mundo } = M;
   const GT = new THREE.Group(); GT.name = 'transito'; mundo.add(GT);   // adentro, por cada camión, dos puntos: el del semirremolque y el del tractor
   // de noche, la luz de los faros en el piso delante de cada camión que anda (un solo dibujo para todos)
   const cl = document.createElement('canvas'); cl.width = cl.height = 64; { const x = cl.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.5, 'rgba(255,255,255,.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); }

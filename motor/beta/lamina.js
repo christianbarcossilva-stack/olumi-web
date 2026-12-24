@@ -1,12 +1,12 @@
 // Motor común · sacar el plano (22/12): la planta en una hoja a escala exacta (1:50, 1:100, 1:200…), en PDF y en DXF, con carátula, referencia, cotas y listas. El dibujo sale de la maqueta (lamina-dibujo.js): no hay que dibujar nada de nuevo.
 // Se abre desde Capas, con Ctrl+P o desde la vista de arriba. Lo que se ve en la vista previa es la misma hoja que se descarga.
-import { TIPOS, nivelDe, NOM_PLANTA } from './piezas.js?v=230';
-import { dibujo, giroDe, CAPAS_PLANO, fmt } from './lamina-dibujo.js?v=79';
-import { SIMBOLOS } from './lamina-simbolos.js?v=1';
+import { nivelDe, NOM_PLANTA } from './piezas.js?v=231';
+import { dibujo, giroDe, CAPAS_PLANO, fmt } from './lamina-dibujo.js?v=80';
+import { SIMBOLOS } from './lamina-simbolos.js?v=2';
 import { pdf, svgDe, anchoTexto } from './lamina-pdf.js?v=1';
-import { dxf } from './lamina-dxf.js?v=79';
+import { dxf } from './lamina-dxf.js?v=80';
 
-const HOJAS = { A4: [297, 210], A3: [420, 297], A2: [594, 420], A1: [841, 594], A0: [1189, 841] }, ESCALAS = [20, 25, 50, 75, 100, 125, 150, 200, 250, 300, 400, 500, 750, 1000, 1500, 2000, 5000], TINTA = '#1b1f23', GRIS = '#6b7278', LINEA = '#adb5bd';
+const HOJAS = { A4: [297, 210], A3: [420, 297], A2: [594, 420], A1: [841, 594], A0: [1189, 841] }, TINTA = '#1b1f23', GRIS = '#6b7278', LINEA = '#adb5bd';
 const ORDEN = ['AREAS', 'EXTERIOR', 'PROYECCIONES', 'ALCANCE', 'MUEBLES', 'ESCALERAS', 'VIDRIADOS', 'MUROS', 'COLUMNAS', 'PUERTAS', 'VENTANAS', 'PORTONES', 'DUCTOS', 'BANDEJAS', 'CANOS', 'CANALES', 'FIBRA', 'RACKS', 'REDES', 'SENSORES', 'CAMARAS', 'WIFI', 'ACCESO', 'SEGURIDAD', 'COTAS', 'NOMBRES'], puesto = e => (e.t === 't' ? 100 : 0) + ORDEN.indexOf(e.c);
 const TENDIDO = { '@BANDEJAS': ['Bandeja portacables', '#0b7285'], '@DUCTOS': ['Ductos de aire', '#5c677d', [3, 1, 0.6, 1]], '@CANOS': ['Caños a la vista', '#a35a00', [4, 1.2]], '@CANALES': ['Cablecanal', '#6741a8'], '@FIBRA': ['Fibra y cables', '#d9730d', [3, 1, 0.6, 1]] };
 const recorta = (s, h, w, b) => { s = String(s); if (anchoTexto(s, h, b) <= w) return s; while (s.length > 1 && anchoTexto(s + '…', h, b) > w) s = s.slice(0, -1); return s.trimEnd() + '…'; };
@@ -61,7 +61,7 @@ export function armar(M, o) { const niv = o.niveles && o.niveles.length ? o.nive
   const pide = (D, esc) => { const b = extremos(D), a = aire(D); return [(b[2] - b[0]) * 1000 / esc + a.x0 + a.x1, (b[3] - b[1]) * 1000 / esc + a.y0 + a.y1 + 8]; }, P0 = niv.map(n => hace(n, 100)), entra = (p, e) => { const [, , w, h] = ventana(p); return P0.every(D => { const [a, b] = pide(D, e); return a <= w && b <= h; }); };
   // sin elegir: la hoja más chica donde entra a 1:100 o mejor; si no, A3 a la escala que dé. Con la escala elegida, la hoja más chica que alcanza
   let papel = o.papel, esc = +o.esc || 0; if (esc && !papel) papel = Object.keys(HOJAS).find(p => entra(p, esc)) || 'A0'; if (!esc) { const E1 = [50, 75, 100, 125, 150, 200, 250, 300, 400, 500, 750, 1000, 1500, 2000, 5000]; if (!papel) papel = entra('A4', 100) ? 'A4' : 'A3'; esc = E1.find(e => entra(papel, e)) || 5000; }
-  const noEntra = !entra(papel, esc), Ds = niv.map((n, i) => ({ n, titulo: M.nombrePlanta ? M.nombrePlanta(n) : NOM_PLANTA(n), D: esc === 100 ? P0[i] : hace(n, esc) })), H = [], conL = o.listas !== false, tot = () => H.length; const [vx, vy, vw, vh] = ventana(papel), k = 1000 / esc, num = i => `${Ds.length + i + 1}`;
+  const noEntra = !entra(papel, esc), Ds = niv.map((n, i) => ({ n, titulo: M.nombrePlanta ? M.nombrePlanta(n) : NOM_PLANTA(n), D: esc === 100 ? P0[i] : hace(n, esc) })), H = [], conL = o.listas !== false; const [vx, vy, vw, vh] = ventana(papel), k = 1000 / esc, num = i => `${Ds.length + i + 1}`;
   for (const [i, q] of Ds.entries()) { const b = extremos(q.D), a = aire(q.D), w = (b[2] - b[0]) * k, h = (b[3] - b[1]) * k, ox = vx + (vw - w - a.x0 - a.x1) / 2 + a.x0, oy = vy + 8 + (vh - 8 - h - a.y0 - a.y1) / 2 + a.y0, K = carton(papel, o, q.D, { titulo: q.titulo, sub: 'Planta · escala 1:' + esc, num: `${i + 1}` }), dib = aPapel(q.D, k, b[0], b[1], ox, oy); referencia(q.D, K, o); H.push({ w: K.W, h: K.H, ops: [{ t: 'recorte', x: vx, y: vy, w: vw, h: vh }, ...dib, { t: 'fin' }, ...K.S, ...barra(vx + 6, vy + 5, esc), ...(o.norte ? norte(vx + 12, vy + vh - 16, gi) : [])] }); q.papel = { ox, oy, k, b }; }
   if (conL) H.push(...listas(papel, o, Ds, num)); const n = H.length; for (const h of H) for (const e of h.ops) if (e.t === 't' && e.h === 2 && e.b && /^\d+$/.test(e.s) && e.c === 'CARATULA') e.s = `${e.s} de ${n}`; return { hojas: H, papel, esc, noEntra, Ds }; }
 function norte(x, y, g) { const c = 'CARATULA', r = 6, R = (a, b) => { const co = Math.cos(g), s = Math.sin(g); return [x + a * co - b * s, y + a * s + b * co]; }; return [{ c, t: 'a', x, y, r, a0: 0, a1: 2 * Math.PI, w: 0.18, k: TINTA, f: '#ffffff' }, { c, t: 'p', z: 1, w: 0.13, k: TINTA, f: TINTA, P: [R(0, r), R(-2.2, -r * 0.75), R(0, -r * 0.4)] }, { c, t: 'p', z: 1, w: 0.13, k: TINTA, f: '#ffffff', P: [R(0, r), R(2.2, -r * 0.75), R(0, -r * 0.4)] }, { c, t: 't', x: R(0, r + 2.4)[0], y: R(0, r + 2.4)[1], s: 'N', h: 2.4, b: 1, al: 0, k: TINTA }]; }

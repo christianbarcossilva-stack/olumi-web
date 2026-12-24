@@ -8,8 +8,8 @@
 // En la compu se maneja como un juego: al entrar se toma el mouse (mover el mouse mira, sin arrastrar) y la mira del centro apunta. Espacio salta
 // (se puede subir a lo bajo: un escritorio, un cantero) y dos veces seguidas pasa al vuelo o vuelve. Esc suelta el mouse; un clic en la maqueta lo retoma.
 // No atraviesa nada: solidos.js dice qué ocupa lugar en cada pieza.
-import { THREE } from './nucleo.js?v=65';
-import { solidos, enMundo, enCaja, enMarco, aTramo } from './solidos.js?v=3';
+import { THREE } from './nucleo.js?v=66';
+import { solidos, enMundo, enCaja, enMarco, aTramo } from './solidos.js?v=4';
 
 export function recorrer(M) {
   const { motor, mundo, objs, TIPOS } = M, C = motor.C, $ = s => document.querySelector(s);

@@ -126,6 +126,7 @@ export function redViva(M) {
     if (!base || base.image.width !== tam.x || base.image.height !== tam.y) { if (base) base.dispose(); base = new T.FramebufferTexture(tam.x, tam.y); fondo.material.uniforms.t.value = base; } r.copyFramebufferToTexture(base); lista = true; }
   motor.post.dibujar = function (escena, cam, ...z) { busca = escena === motor.scene; dibujar.call(this, escena, cam, ...z); if (R.muerta || escena !== motor.scene || r.getRenderTarget() || incompleto()) return; if (motor.sacando || !R.ver) { lista = false; return; } guarda(); pinta(false); };
   motor.canvas.addEventListener('webglcontextrestored', () => { base = null; lista = false; motor.dirty = true; });
-  (function paso() { if (R.muerta) return; requestAnimationFrame(paso); if (!sucio || !R.ver || motor.nodibujar || motor.sacando || motor.duerme || document.hidden || incompleto() || performance.now() - puso < 8) return; if (lista) pinta(true); else if (performance.now() - puso > 60) motor.dirty = true; })();
+  // el reloj es el de la ventana de la maqueta, no el de la app: cuando se la suelta, se para solo. Con el de la app seguía andando para siempre y dejaba en la memoria cada maqueta que se había abierto
+  const w = motor.canvas.ownerDocument.defaultView; (function paso() { if (R.muerta) return; w.requestAnimationFrame(paso); if (!sucio || !R.ver || motor.nodibujar || motor.sacando || motor.duerme || document.hidden || incompleto() || performance.now() - puso < 8) return; if (lista) pinta(true); else if (performance.now() - puso > 60) motor.dirty = true; })();
   return R;
 }

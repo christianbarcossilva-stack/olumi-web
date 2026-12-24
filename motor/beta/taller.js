@@ -1,6 +1,7 @@
 // Motor común (beta) · el taller (23/12): lo que comparten las cosas de adentro que se arman con el obrador de naves.js (seguridad.js, maquinas.js): rótulos y pantallas en un solo
 // lienzo por archivo, el vidrio fino y las curvas de caños y mangueras. Así cada cosa sale en una malla o dos, y los lotes juntan lo repetido.
-import { THREE } from './nucleo.js?v=65';
+import { THREE } from './nucleo.js?v=66';
+import { alHora } from './escena.js?v=1';
 
 export const TAU = Math.PI * 2, MONO = 'ui-monospace, Menlo, monospace', TEXTO = '"Instrument Sans", system-ui, sans-serif';
 // una curva de a hasta b con la panza en c, en n tramos
@@ -17,7 +18,7 @@ export function rotulos(W, H, L, pinta) { let tela = null; const MATS = [];
     pinta((k, f) => { const [a, b, w, h] = L[k]; x.save(); x.beginPath(); x.rect(a, b, w, h); x.clip(); x.translate(a, b); f(w, h); x.restore(); }, (c1, a, b, w, h, r = 0) => { x.fillStyle = c1; x.beginPath(); x.roundRect(a, b, w, h, r); x.fill(); }, (t, cx, cy, fs, c1, al = 'center', pe = 700, fam = TEXTO) => { x.fillStyle = c1; x.font = `${pe} ${fs}px ${fam}`; x.textAlign = al; x.textBaseline = 'middle'; x.fillText(t, cx, cy); }, x);
     tela = new THREE.CanvasTexture(c); tela.colorSpace = THREE.SRGBColorSpace; tela.anisotropy = 8; return tela; }
   // luz: los que se prenden (pantallas y carteles de salida)
-  const material = luz => { const i = luz ? 1 : 0; let m = MATS[i]; if (!m) { const t = lienzo(); m = MATS[i] = new THREE.MeshStandardMaterial({ map: t, roughness: luz ? 0.25 : 0.42, ...(luz ? { emissiveMap: t, emissive: '#ffffff' } : {}) }); m.userData.junta = true; } if (luz) m.emissiveIntensity = document.documentElement.dataset.tema === 'oscuro' ? 0.75 : 0.35; return m; }, pone = (g, G, luz) => { const m = new THREE.Mesh(G, material(luz)); m.receiveShadow = true; m.userData.noChoca = true; g.add(m); return m; };
+  const material = luz => { const i = luz ? 1 : 0; let m = MATS[i]; if (!m) { const t = lienzo(); m = MATS[i] = new THREE.MeshStandardMaterial({ map: t, roughness: luz ? 0.25 : 0.42, ...(luz ? { emissiveMap: t, emissive: '#ffffff' } : {}) }); m.userData.junta = true; if (luz) alHora(n => { m.emissiveIntensity = n ? 0.75 : 0.35; }); } return m; }, pone = (g, G, luz) => { const m = new THREE.Mesh(G, material(luz)); m.receiveShadow = true; m.userData.noChoca = true; g.add(m); return m; };
   return { lamina(g, k, x0, y0, x1, y1, z, luz) { const [a, b, w, h] = L[k], G = new THREE.PlaneGeometry(x1 - x0, y1 - y0), U = G.attributes.uv; for (let i = 0; i < 4; i++) U.setXY(i, (a + 1 + U.getX(i) * (w - 2)) / W, 1 - (b + 1 + (1 - U.getY(i)) * (h - 2)) / H); const m = pone(g, G, luz); m.position.set((x0 + x1) / 2, (y0 + y1) / 2, z); return m; },
     // muchos rótulos chicos en una sola malla. Q: [[x, y, ancho, alto] en el lienzo, x0, y0, x1, y1, z]
     laminas(g, Q, luz) { const P = [], N = [], T = [], I = []; for (const [[a, b, w, h], x0, y0, x1, y1, z] of Q) { const i = P.length / 3; for (const [x, y, u, v] of [[x0, y0, 0, 1], [x1, y0, 1, 1], [x1, y1, 1, 0], [x0, y1, 0, 0]]) { P.push(x, y, z); N.push(0, 0, 1); T.push((a + 1 + u * (w - 2)) / W, 1 - (b + 1 + v * (h - 2)) / H); } I.push(i, i + 1, i + 2, i, i + 2, i + 3); } if (!I.length) return null;

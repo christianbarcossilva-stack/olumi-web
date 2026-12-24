@@ -8,25 +8,25 @@ import { CAMBIAN } from './campo.js?v=3';
 const punto = (T, d, ...m) => { const t = new T(d, ...m); t.format = THREE.RGBAFormat; t.type = THREE.FloatType; t.needsUpdate = true; return t; };
 const cubo0 = () => { const c = document.createElement('canvas'); c.width = c.height = 1; const t = new THREE.CubeTexture([c, c, c, c, c, c]); t.needsUpdate = true; return t; };
 // sh: sondas (3 bloques por ambiente) · tabla: los datos de cada página, ambiente y pared · mapa: de qué ambiente es cada cuadro del piso · sup: los mapas de superficies
-// m: esquina del mapa (x, z), cuadros por metro · k: cuadros a lo ancho y a lo alto, ambiente donde está la cámara, cuánto pesa el reflejo del lugar
+// m: esquina del mapa (x, z), cuadros por metro · g: hacia dónde va derecho el mapa (coseno y seno: el de las paredes) · k: cuadros a lo ancho y a lo alto, ambiente donde está la cámara, cuánto pesa el reflejo del lugar
 // c0, c1: caja del ambiente de la cámara (en sus ejes); en w, lo más que puede reflejar de día una ventana y cuánto brillan las lámparas · c2: desde dónde se sacó el reflejo, y el último nivel del cubo
 // s: x = cuánto se ve lo de afuera cuando la cámara está adentro (la cámara abre para el ambiente; por la ventana queda claro, no quemado) · y, z, w = el tinte de lo de adentro visto desde afuera (de noche, más claro y cálido: la oficina prendida contra la calle oscura)
 // pl: con la obra cortada (vistas.js), el plano del corte: lo que quedó del lado que se saca está al aire libre
 // fa: de noche, afuera, lo que alumbran los faroles, los portones y las ventanas prendidas (arriba cuánto, abajo desde dónde) · f0, f1: su esquina, cuadros por metro, tamaño y pisos
 export const LUZ = { sh: punto(THREE.Data3DTexture, new Float32Array(4), 1, 1, 1), tabla: punto(THREE.DataTexture, new Float32Array(4), 1, 1), mapa: punto(THREE.DataTexture, new Float32Array(4), 1, 1), sup: punto(THREE.DataTexture, new Float32Array(4), 1, 1), cubo: cubo0(), fa: punto(THREE.Data3DTexture, new Float32Array(4), 1, 1, 1),
-  m: new THREE.Vector4(0, 0, 1, 0), k: new THREE.Vector4(0, 0, 0, 0), c0: new THREE.Vector4(), c1: new THREE.Vector4(), c2: new THREE.Vector4(), f0: new THREE.Vector4(0, 0, 1, 0), f1: new THREE.Vector4(1, 1, 0, 0), s: new THREE.Vector4(1, 1, 1, 1), pl: new THREE.Vector4(0, 0, 0, 1) };
+  m: new THREE.Vector4(0, 0, 1, 0), g: new THREE.Vector2(1, 0), k: new THREE.Vector4(0, 0, 0, 0), c0: new THREE.Vector4(), c1: new THREE.Vector4(), c2: new THREE.Vector4(), f0: new THREE.Vector4(0, 0, 1, 0), f1: new THREE.Vector4(1, 1, 0, 0), s: new THREE.Vector4(1, 1, 1, 1), pl: new THREE.Vector4(0, 0, 0, 1) };
 for (const n of ['standard', 'physical', 'lambert', 'phong', 'toon']) THREE.ShaderLib[n].uniforms.uLuz = { value: LUZ };
 const C = THREE.ShaderChunk;
 export const PAG = 64;   // cuadros de cada página del mapa
 
 // en qué ambiente cae un punto: lo usan todos los materiales y la cuadrícula de editar (maqueta.js)
 export const DONDE = `
-struct LuzAdentro { sampler3D sh; sampler2D tabla; sampler2D mapa; sampler2D sup; samplerCube cubo; sampler3D fa; vec4 m; vec4 k; vec4 c0; vec4 c1; vec4 c2; vec4 f0; vec4 f1; vec4 s; vec4 pl; };
+struct LuzAdentro { sampler3D sh; sampler2D tabla; sampler2D mapa; sampler2D sup; samplerCube cubo; sampler3D fa; vec4 m; vec2 g; vec4 k; vec4 c0; vec4 c1; vec4 c2; vec4 f0; vec4 f1; vec4 s; vec4 pl; };
 uniform LuzAdentro uLuz;
 // de qué ambiente es un punto (y qué paredes tiene cerca): fila de la tabla, o 0 si está afuera
-vec4 luDonde( vec3 p, vec3 n ) { vec2 c = ( p.xz + n.xz * 0.06 - uLuz.m.xy ) * uLuz.m.z; if ( dot( uLuz.pl.xyz, p ) + uLuz.pl.w < 0.0 || c.x < 0.0 || c.y < 0.0 || c.x >= uLuz.k.x || c.y >= uLuz.k.y ) return vec4( 0.0 );
+vec4 luDonde( vec3 p, vec3 n ) { vec2 o = p.xz + n.xz * 0.06, c = ( vec2( dot( o, uLuz.g ), o.y * uLuz.g.x - o.x * uLuz.g.y ) - uLuz.m.xy ) * uLuz.m.z; if ( dot( uLuz.pl.xyz, p ) + uLuz.pl.w < 0.0 || c.x < 0.0 || c.y < 0.0 || c.x >= uLuz.k.x || c.y >= uLuz.k.y ) return vec4( 0.0 );
   ivec2 i = ivec2( c ), g = i / ${PAG}; vec4 P = texelFetch( uLuz.mapa, g, 0 ); float y = p.y + n.y * 0.05;
-  for ( int j = 0; j < 4; j ++ ) { float q = P[ j ]; if ( q < 0.5 ) break; vec4 h = texelFetch( uLuz.tabla, ivec2( 0, int( q ) ), 0 ); if ( y > h.x && y < h.y ) { vec4 z = texelFetch( uLuz.mapa, ivec2( h.zw ) + i - g * ${PAG}, 0 ); if ( z.x > 0.5 ) return z; } }
+  for ( int j = 0; j < 4; j ++ ) { float q = P[ j ]; if ( q < 0.5 ) break; vec4 h = texelFetch( uLuz.tabla, ivec2( 0, int( q ) ), 0 ); if ( y > h.x && y < h.y ) { vec4 z = texelFetch( uLuz.mapa, ivec2( h.zw ) + i - g * ${PAG}, 0 ); if ( z.x > 0.5 ) return n.y > 0.5 && p.y > texelFetch( uLuz.tabla, ivec2( 5, int( z.x ) ), 0 ).w - 0.02 ? vec4( 0.0 ) : z; } }   // el canto de arriba de una pared es de afuera
   return vec4( 0.0 ); }
 `;
 // lo dibujado que no es luz (lo que cubre una cámara, una guía, una línea) va con sus colores: con la cámara adentro, que abre más, tampoco se quema. Lo que lleva imagen (pantallas) queda como está

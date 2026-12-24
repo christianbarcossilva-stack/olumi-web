@@ -1,7 +1,8 @@
 // Motor común · muebles realistas (beta, 22/12/2026). Biblioteca propia: cada mueble se modela por guion en Blender (servidor/taller3d/muebles/), con
 // medidas de verdad, y baja recién cuando se usa (un archivo chico por mueble en 3d/, con tres detalles: de cerca, a media distancia y de lejos).
 // Cada mueble está partido en zonas con nombre (tapa, pata, tela…) y cada zona lleva un acabado: así se cambia el color o el material de una parte sola.
-import { THREE } from './nucleo.js?v=65';
+import { THREE } from './nucleo.js?v=66';
+import { enEscena, alHora } from './escena.js?v=1';
 import { DATOS } from './muebles-datos.js?v=4';
 const AQUI = new URL('3d/', import.meta.url).href;
 
@@ -51,7 +52,7 @@ const LISTON_V = '\nvLis = uv.y; vec4 lx = vec4(1.0, 0.0, 0.0, 0.0);\n#ifdef USE
   float cara = (TIRA(b, 0.65) - TIRA(a, 0.65)) / w, lado = nx > 0.0 ? (TIRA(b, 0.65 + s) - TIRA(a, 0.65 + s)) / w - cara : 1.0 - (TIRA(b, 1.0 - s) - TIRA(a, 1.0 - s)) / w; diffuseColor.rgb *= clamp(cara + 0.42 * lado, 0.0, 1.0) + 0.02; }`;
 // las pantallas: de día no encandilan; de noche se notan más
 const BRILLO = [0.58, 0.8], LUZ = [0.25, 1.1], PANT = [], TENUE = []; let noche = 0;
-export const ponerNoche = n => { n = n ? 1 : 0; if (n === noche) return; noche = n; for (const m of PANT) if (m.emissiveMap) m.emissiveIntensity = BRILLO[n]; for (const m of TENUE) m.emissiveIntensity = LUZ[n]; };
+alHora(n => { noche = n ? 1 : 0; for (const m of PANT) if (m.emissiveMap) m.emissiveIntensity = BRILLO[noche]; for (const m of TENUE) m.emissiveIntensity = LUZ[noche]; });
 export function acabado(v) { if (ACAB.has(v)) return ACAB.get(v); const [clase, color] = String(v).split(':'); return CLASES[clase] && color ? { id: v, n: 'Color propio', clase, color } : ACAB.get('mel-blanca'); }   // «tela:#aa3322»: un color propio sobre una clase
 export function material(v) { if (MATS.has(v)) return MATS.get(v); const lis = v.endsWith('~'), a = acabado(lis ? v.slice(0, -1) : v), C = CLASES[a.clase], o = { color: new THREE.Color(C.pant ? '#050607' : C.obra ? '#ffffff' : a.color), roughness: C.rug, metalness: C.metal || 0 };
   if (C.map) { o.map = tex(C.map, C.m, true); if (!C.fiel) o.color.multiplyScalar(C.cala ? 1.25 : 1.52); }   // las texturas tienen promedio parejo (0,82): se compensa para que el color sea el elegido
@@ -143,14 +144,13 @@ export function juego(g, J, ctx) { const con = ctx && ctx.tandas, pone = (m, j) 
 export function crearTandas(scene, dirty) { const E = new Set(), T = new Map(), SO = new Map(), raiz = new THREE.Group(), v = new THREE.Vector3(), ojo = new THREE.Vector3(); raiz.name = 'muebles'; raiz.matrixAutoUpdate = false; scene.add(raiz); OYEN.add(dirty);
   function tanda(k, e, d) { let t = T.get(k); if (t && t.im && t.cap >= t.n) return t; const cap = Math.max(4, Math.ceil(t.n * 1.5)), g = geoDe(e.q.modelo, e.L[d], e.M, d, e.q.esp), im = new THREE.InstancedMesh(g, materiales(e.q, g.userData.zonas), cap); if (t.im) { raiz.remove(t.im); t.im.dispose(); }
     im.castShadow = im.receiveShadow = true; im.raycast = () => {}; im.matrixAutoUpdate = false; im.userData = { noChoca: true, noPica: true, tanda: true, sombra: SO.get(e.clave) || SO.set(e.clave, {}).get(e.clave) }; raiz.add(im); t.im = im; t.cap = cap; return t; }
-  const seVe = o => { for (; o; o = o.parent) { if (!o.visible || o.userData.escondida) return false; if (o === scene) return true; } return false; };
   // antes de dibujar: qué se ve, con qué detalle, y solo si algo cambió se reescriben los lugares de esa tanda. Lo que queda fuera de la vista o mide un par de
   // puntos no se manda a dibujar, salvo en los cuadros en que se rehace una sombra (scene.userData.sombra): lo que está atrás de la cámara también la hace.
   // Para la sombra (sombreado.js, revisa) los tres detalles de un modelo comparten una sola ficha, con la huella y el bulto de todos: girar la vista o cambiar de detalle no la rehace
   const FR = new THREE.Frustum(), PV = new THREE.Matrix4(), ES = new THREE.Sphere(), DEDO = matchMedia('(pointer:coarse)').matches;
   function acomodar(cam) { if (!E.size && !T.size) return; ojo.setFromMatrixPosition(cam.matrixWorld); const alto = (cam.isPerspectiveCamera ? 1 / Math.tan(cam.fov * Math.PI / 360) : 1) * 0.5, listas = new Map(), todos = new Map(), U = scene.userData, corta = cam.isPerspectiveCamera && !U.sombra, chico = !cam.isPerspectiveCamera || U.foto ? 0 : DEDO ? 0.006 : 0.0025, fino = DEDO ? 0.7 : 1;
     if (corta) FR.setFromProjectionMatrix(PV.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
-    for (const e of E) { if (!e.g.parent) { E.delete(e); continue; } if (!seVe(e.px)) continue; ES.copy(e.px.geometry.boundingSphere).applyMatrix4(e.px.matrixWorld); const m = e.px.matrixWorld.elements, d = Math.max(0.05, ES.center.distanceTo(ojo) - ES.radius), pp = ES.radius * 2 * alto / d;   // qué parte del alto de la pantalla ocupa
+    for (const e of E) { const s = enEscena(e.px, scene); if (s) e.vino = true; else if (e.vino) E.delete(e); if (s < 2) continue; ES.copy(e.px.geometry.boundingSphere).applyMatrix4(e.px.matrixWorld); const m = e.px.matrixWorld.elements, d = Math.max(0.05, ES.center.distanceTo(ojo) - ES.radius), pp = ES.radius * 2 * alto / d;   // qué parte del alto de la pantalla ocupa
       let q = todos.get(e.clave); if (!q) todos.set(e.clave, q = { h: 0, l: [] }); q.h = (q.h * 31 + m[12] * 7.13 + m[13] * 3.7 + m[14] * 11.9 + m[0] * 5.1 + m[2] * 2.3 + e.g.id) % 1e9; q.l.push(e); if (pp < chico || (corta && !FR.intersectsSphere(ES))) continue;
       const k = pp * fino > e.ce * (e.d === 0 ? 0.88 : 1.12) ? 0 : pp * fino > 0.045 * (e.d === 2 ? 1.12 : 0.88) ? 1 : 2; e.d = k; const c = e.clave + '|' + k; (listas.get(c) || listas.set(c, []).get(c)).push(e); }
     for (const [c, l] of listas) { let t = T.get(c); if (!t) T.set(c, t = { im: null, n: 0, cap: 0, firma: '' }); t.n = todos.get(l[0].clave).l.length; let f = l.length; for (const e of l) { const m = e.px.matrixWorld.elements; f = (f * 31 + m[12] * 7.13 + m[13] * 3.7 + m[14] * 11.9 + m[0] * 5.1 + m[2] * 2.3 + e.g.id) % 1e9; }

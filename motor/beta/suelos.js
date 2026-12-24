@@ -4,11 +4,10 @@
 // también: las huellas siguen curvas largas (las de nivel de una suma de ondas), cada losa y cada parche tienen su propio azar, y las manchas salen del ruido.
 // En la calle y en la vereda el dibujo sigue el camino: la malla trae aVia (metros desde el medio, metros a lo largo, medio ancho y si ahí hay orilla).
 import * as THREE from 'three';
-import { texturaPiso, CAMPO } from './vegetacion.js?v=40';
-import { PASTO_GLSL, NUBE, VERDE } from './cesped.js?v=1';
+import { texturaPiso, CAMPO } from './vegetacion.js?v=41';
+import { PASTO_GLSL, NUBE } from './cesped.js?v=2';
 import { ruido } from './ruido.js?v=1';
 
-const CEL = typeof matchMedia === 'function' && matchMedia('(pointer:coarse)').matches;
 // a: color, b: color de la otra parte, m: cuánto pesan [nube grande, manchas, grano, piedritas], junta: losas [metros, metros], r: aspereza, hierba: briznas de cerca,
 // uso: manchas y rodadas · t: de qué clase es (0 suelto, 1 losa, 2 asfalto, 3 baldosa) · piedra: relieve y contraste de las piedras de cerca
 const S = {
@@ -19,7 +18,6 @@ const S = {
   hormigon: { a: '#b1b0aa', b: '#a3a29b', m: [0.035, 0.05, 0.03, 0.015], junta: [5, 5], r: 0.88, uso: 0.7, t: 1, piedra: 0.16 }, calzada: { a: '#adaca6', b: '#9d9c96', m: [0.04, 0.05, 0.03, 0.015], junta: [4.5, 4.5], r: 0.88, uso: 1, t: 1, piedra: 0.16 },
   asfalto: { a: '#5e6062', b: '#696a6b', m: [0.04, 0.06, 0.04, 0.1], r: 0.93, uso: 0.8, t: 2, piedra: 0.42 }, vereda: { a: '#bdbbb4', b: '#aeaca5', m: [0.03, 0.05, 0.03, 0.015], junta: [0.4, 0.4], r: 0.9, uso: 0.35, t: 3, piedra: 0.12 }
 };
-export const haySuelo = k => !!S[k];
 // color medio de un suelo (para el rebote de la luz de adentro)
 export const mediaSuelo = k => { const q = S[k] || S.tierra, c = new THREE.Color(q.a).lerp(new THREE.Color(q.b), 0.35); if (q.va) c.lerp(new THREE.Color(q.va), 0.6); return [c.r, c.g, c.b]; };
 const tono = c => new THREE.Color(c);

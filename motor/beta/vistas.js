@@ -2,21 +2,21 @@
 //   Paredes recortadas (P): se bajan solas las que tapan un ambiente desde donde se mira y vuelven a subir al girar. La pared elegida, las de vidrio y las del fondo quedan enteras;
 //   mientras se pinta, se pone una puerta o algo que va en la pared, quedan todas enteras. Lo que está pegado a una pared baja se esconde con ella; un equipo queda, con un hilo hasta su pared.
 //   Corte: un plano que se corre (de frente, de costado o en altura) y muestra la obra cortada, con lo macizo relleno. Se arrastra de su flecha o con la barra.
-import { THREE } from './nucleo.js?v=65';
-import { TIPOS, nivelDe, curvaDe, ALTO_PLANTA, GRIS_CORTE, colgadoDe, medioDe } from './piezas.js?v=230';
-import { mapaParedes, alrededor } from './pintar.js?v=96';
+import { THREE } from './nucleo.js?v=66';
+import { TIPOS, nivelDe, GRIS_CORTE, colgadoDe, medioDe } from './piezas.js?v=231';
+import { mapaParedes, alrededor } from './pintar.js?v=97';
 
 const BAJA = 0.34, fmt = v => (Math.round(v * 100) / 100).toLocaleString('es-UY', { maximumFractionDigits: 2 });
 // lo que queda a la vista al cortar un cuerpo macizo son sus caras de adentro: se pintan lisas y oscuras, y parece relleno
 if (!/CORTE_LLENO/.test(THREE.ShaderChunk.opaque_fragment)) THREE.ShaderChunk.opaque_fragment += '\n#ifdef CORTE_LLENO\n\tif ( ! gl_FrontFacing ) gl_FragColor = vec4( CORTE_LLENO, 1.0 );\n\tfloat atras = gl_FrontFacing ? 0.0 : 3e-6 + fwidth( gl_FragCoord.z );\n\t#if defined( USE_REVERSED_DEPTH_BUFFER ) || defined( USE_REVERSEDEPTHBUF )\n\t\tatras = - atras;\n\t#endif\n\tgl_FragDepth = clamp( gl_FragCoord.z + atras, 0.0, 1.0 );\n#endif';
 const dentro = (x, z, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[i], b = P[j]; if ((a[1] > z) !== (b[1] > z) && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
 
-export function vistas(M) { const { motor, objs, mundo } = M;
+export function vistas(M) { const { motor, objs } = M;
   // ---------- paredes recortadas ----------
-  let MU = [], CU = [], firma = '', tRev = 0, pose = ''; const EST = new Map(), V = { sucio: true }, activa = () => M.paredes === 'tapan', bajas = () => M.paredes !== 'alta', ALTO_V = { tapan: BAJA, corte: 1.1, baja: 0.12 };
+  let MU = [], CU = [], tRev = 0, pose = ''; const EST = new Map(), V = { sucio: true }, activa = () => M.paredes === 'tapan', bajas = () => M.paredes !== 'alta', ALTO_V = { tapan: BAJA, corte: 1.1, baja: 0.12 };
   const COLG = new Map(), enPared = q => q.t === 'nivelador' || colgadoDe(q) === 'pared';   // qué cuelga de una pared: colgadoDe (piezas.js); de cuál: la más cercana
   // qué paredes tienen un ambiente de cada lado: los tramos entre encuentros, caminando alrededor (pintar.js); sirve igual con recintos y con paredes sueltas que cierran
-  function revisar() { MU = []; CU = []; COLG.clear(); const nv = M.nivelVisto(), P = M.E.piezas.filter(q => (q.t === 'pared' || q.t === 'recinto') && objs.has(q.id) && nivelDe(q) === nv), G = mapaParedes(P, nv), por = new Map(), LZ = [];
+  function revisar() { MU = []; CU = []; COLG.clear(); const nv = M.nivelVisto(), P = M.E.piezas.filter(q => (q.t === 'pared' || q.t === 'recinto') && objs.has(q.id) && nivelDe(q) === nv), G = mapaParedes(P, nv), LZ = [];
     const hay = (x, z) => LZ.some(L => dentro(x, z, L)); { const ya = new Set(); for (const e of G.tramos) for (const der of [true, false]) { const k = G.tramos.indexOf(e) + (der ? 'd' : 'i'); if (ya.has(k)) continue; const A = alrededor(G, e, der); for (const q of A.L) ya.add(G.tramos.indexOf(q.e) + (q.der ? 'd' : 'i')); if (!A.cierra || A.P.length < 3) continue; let a = 0; for (let i = 0; i < A.P.length; i++) { const u = A.P[i], w = A.P[(i + 1) % A.P.length]; a += u[0] * w[1] - w[0] * u[1]; } if (a < 2) continue; LZ.push(A.P); } }   // la vuelta de afuera sale con el otro signo
     for (const s of G.S) { const n = [-(s.b[1] - s.a[1]) / s.l, (s.b[0] - s.a[0]) / s.l], o = { p: s.p, i: s.i, x: (s.a[0] + s.b[0]) / 2, z: (s.a[1] + s.b[1]) / 2, n, izq: false, der: false }; for (const f of [0.15, 0.5, 0.85]) { const x = s.a[0] + (s.b[0] - s.a[0]) * f, z = s.a[1] + (s.b[1] - s.a[1]) * f, d = (+s.p.grosor || 0.15) / 2 + 0.3 + Math.abs(s.f || 0); o.izq = o.izq || hay(x + n[0] * d, z + n[1] * d); o.der = o.der || hay(x - n[0] * d, z - n[1] * d); } MU.push(o); }
     for (const q of M.E.piezas) { const g = objs.get(q.id); if (!g || q._p || q.pts || nivelDe(q) !== nv || !enPared(q)) continue; const w = M.CON.paredCerca(q.x || 0, q.z || 0, 0.45, null, nv); if (w) { const u = { q, k: w.p.id + '#' + w.i, eq: !!TIPOS[q.t].equipo, libre: w.p.corte === 'no', w }; CU.push(u); COLG.set(q.id, u); } } }
@@ -27,6 +27,7 @@ export function vistas(M) { const { motor, objs, mundo } = M;
       const baja = !todas && !o.p._p && li !== o.i && (plano || (s > u && o.der) || (s < -u && o.izq)); if (baja !== antes) { EST.set(k, baja); cambio = true; } }
     return cambio; }
   function vestir(g) { const id = (g.userData.pieza || {}).id; g.traverse(k => { const v = k.userData.vl; if (v) k.visible = v.endsWith('c') === !!(activa() && EST.get(id + '#' + v.slice(0, -1))) && (!k.userData.vs || !!EST.get(k.userData.vs)); }); }   // vs: el remate de una esquina, solo si la pared que la cubre está baja
+  const vestirlas = () => { for (const id of new Set(MU.map(o => o.p.id))) { const g = objs.get(id); if (g) vestir(g); } };
   // lo que cuelga de una pared baja no se dibuja (enElAire, en maqueta.js, pregunta acá: suelto); un equipo queda, con un hilo fino hasta donde está cortada su pared
   const hilo = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0x8a949c, transparent: true, opacity: 0.75 })); hilo.frustumCulled = false; hilo.visible = false; motor.scene.add(hilo);
   // con paredes cortadas o al ras (h: a qué altura) y con recortadas (la suya); en la planta (2D) lo de la pared se ve desde arriba
@@ -39,8 +40,8 @@ export function vistas(M) { const { motor, objs, mundo } = M;
     hilo.visible = L.length > 0; if (L.length) { hilo.geometry.dispose(); hilo.geometry = new THREE.BufferGeometry(); hilo.geometry.setAttribute('position', new THREE.Float32BufferAttribute(L, 3)); } }
   function aplicar(g) { const q = g.userData.pieza; if (q && (q.t === 'pared' || q.t === 'recinto')) vestir(g); if (CO.on) { recortar(g); CO.sucio = true; } }
   motor.cada.push((dt, t) => { if (CO.on && CO.sucio) { CO.sucio = false; tapas(); } if (!bajas() && !EST.size && !CU.length) return false; const f = motor.cam.position.toArray().map(v => v.toFixed(2)).join() + M.paredes + (M.CON.T.h || '') + !!M.ED.colocar + (M.SEL ? M.SEL.id : '') + JSON.stringify(M.CON.sub) + M.nivelVisto() + M.planta2d + !!motor.caminando + !!(M.ED.drag && M.ED.drag.p); if (!V.sucio && f === pose) return false;
-    pose = f; if (!bajas()) { EST.clear(); colgados(); MU = []; CU = []; hilo.visible = false; return true; } if (V.sucio && (t - tRev > 160 || !MU.length)) { tRev = t; V.sucio = false; revisar(); if (!activa()) MU = []; }
-    motor.cam.updateMatrixWorld(); const c = decide(); if (c) { for (const id of new Set(MU.map(o => o.p.id))) { const g = objs.get(id); if (g) vestir(g); } if (CO.on) CO.sucio = true; } colgados(); return c || V.sucio; });
+    pose = f; if (!bajas()) { EST.clear(); vestirlas(); colgados(); MU = []; CU = []; hilo.visible = false; return true; } if (V.sucio && (t - tRev > 160 || !MU.length)) { tRev = t; V.sucio = false; revisar(); if (!activa()) MU = []; }
+    motor.cam.updateMatrixWorld(); const c = decide(); if (c) { vestirlas(); if (CO.on) CO.sucio = true; } colgados(); return c || V.sucio; });
 
   // ---------- corte con un plano ----------
   const CO = { on: false, eje: 'z', v: 0, inv: false, lo: -10, hi: 10 }, PL = new THREE.Plane(), MATS = new Set(), marcoC = new THREE.Group(); marcoC.visible = false; motor.scene.add(marcoC);
@@ -48,14 +49,14 @@ export function vistas(M) { const { motor, objs, mundo } = M;
   const _q = new THREE.Vector3(), otroLado = (x, y, z) => PL.distanceToPoint(_q.set(x, y, z)) < 0;
   // lo entero: se esconde si está del lado que se saca (en altura, si arranca más arriba del corte)
   const saca = (q, g) => { if (VEGETAL.test(q.t)) return false; const [x, z] = M.centro(q); return CO.eje === 'y' ? otroLado(x, g.position.y + (+q.y || 0) + (CO.inv ? 0.05 : 0.02), z) : otroLado(x, 0, z); };
-  const lleno = () => { const c = new THREE.Color(GRIS_CORTE()); return `vec3( ${c.r.toFixed(4)}, ${c.g.toFixed(4)}, ${c.b.toFixed(4)} )`; };
+  const lleno = () => { const c = new THREE.Color(GRIS_CORTE); return `vec3( ${c.r.toFixed(4)}, ${c.g.toFixed(4)}, ${c.b.toFixed(4)} )`; };
   function recortar(g) { const q = g.userData.pieza; if (!q || VEGETAL.test(q.t)) return; if (!OBRA(q)) { const es = saca(q, g); if (!!g.userData.fueraCorte !== es) { g.userData.fueraCorte = es; if (es) g.visible = false; else M.aplicarCapas(g); } return; }
     g.traverse(k => { if (!k.material || k.isSprite) return; for (const m of Array.isArray(k.material) ? k.material : [k.material]) { if (m.userData.suelo || MATS.has(m)) continue; MATS.add(m); m.userData._corte = m.side; m.clippingPlanes = [PL]; m.clipShadows = true; if (m.side === THREE.FrontSide && !m.transparent) { m.side = THREE.DoubleSide; m.defines = { ...(m.defines || {}), CORTE_LLENO: lleno() }; } m.needsUpdate = true; } }); }
   function soltar() { for (const m of MATS) { m.side = m.userData._corte; delete m.userData._corte; m.clippingPlanes = null; if (m.defines) { const { CORTE_LLENO, ...d } = m.defines; m.defines = d; } m.needsUpdate = true; } MATS.clear(); for (const g of objs.values()) if (g.userData.fueraCorte) { g.userData.fueraCorte = false; M.aplicarCapas(g); } }
   // lo macizo cortado (paredes, losas, techos): su dibujo exacto en el plano, relleno, como en una lámina. Cada pieza trae sus cuerpos en userData.cortes: { P: contorno, lo y hi: altura de abajo y de arriba [a, b, c] (y = a·x + b·z + c), H: huecos, i: lado, bajo: hasta dónde llega si la pared está baja, techo }
   const mTapa = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), tapaM = new THREE.Mesh(new THREE.BufferGeometry(), mTapa); tapaM.frustumCulled = false; tapaM.visible = false; motor.scene.add(tapaM);
   const enPl = (p, x, z) => p[0] * x + p[1] * z + p[2], recorta = (P, a, b, c) => { const out = []; for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length], u = a * p[0] + b * p[1] + c, w = a * q[0] + b * q[1] + c; if (u >= 0) out.push(p); if ((u > 0 && w < 0) || (u < 0 && w > 0)) { const t = u / (u - w); out.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]); } } return out; };
-  function tapas() { const V3 = [], e = CO.eje, v = CO.v, sal = (CO.inv ? -1 : 1) * 0.003, W = new THREE.Vector3(), nv = M.nivelVisto(); mTapa.color.set(GRIS_CORTE());
+  function tapas() { const V3 = [], e = CO.eje, v = CO.v, sal = (CO.inv ? -1 : 1) * 0.003, W = new THREE.Vector3(), nv = M.nivelVisto(); mTapa.color.set(GRIS_CORTE);
     for (const g of objs.values()) { const q = g.userData.pieza, L = g.userData.cortes; if (!L || !g.visible) continue; g.updateMatrixWorld(true); const mw = g.matrixWorld, y0 = mw.elements[13], aM = ([x, z]) => { W.set(x, 0, z).applyMatrix4(mw); return [W.x, W.z]; };
       for (const c of L) { if (c.techo ? !g.children.some(k => k.userData.techo && k.visible) : c.m && !c.m.visible) continue; let hi = c.hi; if (c.i != null && activa() && EST.get(q.id + '#' + c.i)) hi = [0, 0, Math.min(c.hi[2], c.bajo)];
         if (e === 'y') { const w = v - y0; let P = c.P; const plano = !c.lo[0] && !c.lo[1] && !hi[0] && !hi[1]; if (plano) { if (w <= c.lo[2] || w >= hi[2]) continue; } else { P = recorta(recorta(P, -c.lo[0], -c.lo[1], w - c.lo[2]), hi[0], hi[1], hi[2] - w); if (P.length < 3) continue; }

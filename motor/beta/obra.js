@@ -77,7 +77,6 @@ function materialVidrio(D, color, o) { const c = HEX.test(color || '') ? color :
 // ---------- lo que usan los demás ----------
 export const MATERIALES = [...LISTA.map(D => ({ id: D.id, nombre: D.nombre, grupo: D.grupo, usos: D.usos, metros: D.metros, color: D.color, material: (color, o = {}) => materialObra(D, color, o) })),
   ...VIDRIOS.map(D => ({ id: D.id, nombre: D.nombre, grupo: 'Vidrio', usos: ['pared', 'techo'], metros: [1, 1], color: D.color, material: (color, o = {}) => materialVidrio(D, color, o) }))];
-export const GRUPOS_OBRA = [...new Set(MATERIALES.map(m => m.grupo))];
 const POR_ID = new Map(MATERIALES.map(m => [m.id, m]));
 export const materialDe = (id, color, o) => { const m = POR_ID.get(id); return m ? m.material(color, o) : null; };
 // muestra(id, color, px): el cuadradito para la lista, como dataURL (con su relieve iluminado de costado)

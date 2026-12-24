@@ -1,12 +1,13 @@
 // Motor 3D común de Unity Tech (Ondi, Olumi y Kliva) · núcleo: dibujo, luz, cámara y controles (mouse, trackpad, dedos y teclado).
 // La escena no vive acá: son piezas en datos (piezas.js) que se editan con maqueta.js y construir.js.
 import * as THREE from 'three';
-import { LUZ, Sol, PUNTO } from './sombreado.js?v=14';
+import { LUZ, Sol, PUNTO } from './sombreado.js?v=15';
 import { crearImagen } from './imagen.js?v=5';
-import { programas } from './programas.js?v=11';
+import { programas } from './programas.js?v=12';
 import { lejania } from './lejania.js?v=4';
 import { ruido } from './ruido.js?v=1';
 import { ritmo } from './ritmo.js?v=2';
+import { avisaHora } from './escena.js?v=1';
 export { THREE };
 
 // día: sol fuerte y cielo con bruma; noche: cielo azul profundo, una luna que marca los volúmenes y las luces del lugar. Las cosas son del mismo color de día
@@ -140,7 +141,7 @@ export function crearMotor(canvas, o = {}) {
     cieloU.alto.value.set(T.azul ?? T.alto); luzC.set(T.alto); cieloU.nu.value.x = T.nubes || 0; cieloU.hor.value.set(T.cielo); cieloU.solC.value.set(T.sol).multiplyScalar(T.disco ?? 1); cieloU.noche.value = T.noche; lejos.pinta(cieloU.hor.value, t === 'oscuro' ? 0.05 : 0.85);
     sol.color.set(T.sol); sol.intensity = T.solI; hemi.color.set(T.hemiA); hemi.groundColor.set(T.hemiB); hemi.intensity = T.hemiI; scene.environmentIntensity = T.env; motor.expo0 = expoT = T.exp; balT = T.bal || [1, 1, 1]; if (post) { post.umbral = T.umbral; post.fuerza = T.brillo; post.borde = T.borde; post.ao = T.ao ?? 0.85; post.sat = T.sat ?? 1.06; post.pastel = T.pastel || 0; post.papel = T.cielo; } filtroLienzo();
     enU.alto.value.copy(luzC); if (t !== 'oscuro') enU.alto.value.lerp(cieloU.hor.value, 0.8);   /* cielo más pálido para alumbrar: si no, las sombras quedan azules */ enPiso.material.color.set(t === 'oscuro' ? 0x10161f : 0xa9a59b); enLuces.visible = t === 'oscuro'; enSucio = true; entorno();
-    document.documentElement.dataset.tema = t; motor.dirty = true; if (!soloLuz) motor.alTema.forEach(f => f(t)); };
+    document.documentElement.dataset.tema = t; avisaHora(); motor.dirty = true; if (!soloLuz) motor.alTema.forEach(f => f(t)); };
   // lo que hay afuera, para el cálculo de la luz de adentro (luz.js): el cielo en una dirección, hacia dónde está el sol y cuánto da
   const CA = new THREE.Color();
   motor.afuera = () => { const a = luzC, h = cieloU.hor.value; return { cielo: (x, y, z, o) => { const k = Math.sqrt(Math.max(0, y)); o[0] = h.r + (a.r - h.r) * k; o[1] = h.g + (a.g - h.g) * k; o[2] = h.b + (a.b - h.b) * k; }, sol: SD.toArray(), solE: CA.copy(sol.color).multiplyScalar(sol.intensity).toArray() }; };

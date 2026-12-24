@@ -4,7 +4,7 @@
 // ?diseno=todo (las tres) o ?diseno=normal (apaga todo); o en Ajustes › Apariencia. Queda guardado en este navegador (ondi.diseno).
 // La app le pasa sus datos por window.__ondiApp (ver el final de index.html); acá no se guarda nada en la base.
 import { IC } from '../../motor/beta/iconos.js?v=14';
-import { crearAsistente, parecido } from '../../asistente.js?v=1';
+import { crearAsistente } from '../../asistente.js?v=1';
 
 const ico = (k, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k] || ''}</svg>`;
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

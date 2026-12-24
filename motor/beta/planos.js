@@ -3,8 +3,8 @@
 import { leerPlano, elegirPlanta, dibujarHoja, pintarFondo, fondoPlano } from './leerplano.js?v=6';
 import { ambientes, puntosCurva } from './lector/salas.js?v=7';
 import { tipoAmbiente } from './lector/nombres.js?v=7';
-import { hip, lim, med, dentro, caja, aTramo, cruce } from './lector/geo.js?v=7';
-import { armarPiezas, lugarPara, vestir, centroDe, miraDe } from './planoapiezas.js?v=15';
+import { hip, lim, dentro, caja, aTramo, cruce } from './lector/geo.js?v=7';
+import { armarPiezas, lugarPara, vestir, centroDe, miraDe } from './planoapiezas.js?v=16';
 import { svg, pinta } from './iconos.js?v=14';
 
 const $ = (s, r = document) => r.querySelector(s), R3 = v => Math.round(v * 1000) / 1000, cm = v => v.toLocaleString('es-UY', { minimumFractionDigits: 2, maximumFractionDigits: 2 }), m2 = v => v.toLocaleString('es-UY', { maximumFractionDigits: v < 100 ? 1 : 0 }), copia = o => JSON.parse(JSON.stringify(o)), num = s => parseFloat(String(s).replace(/\s|m²?$/g, '').replace(',', '.'));
@@ -166,7 +166,7 @@ export function planos(M) { let raiz, cv, cx, W = 0, H = 0, dpr = 1; const esc =
   // lo que empieza al apretar: agarrar una manija, llevar lo elegido, dibujar una pared o mover el plano
   function empieza(p, e) { const h = S.her, mapa = { t: 'mapa', p, v: { ...S.v } }; if (h === 'pared' || h === 'medir') { if (e.pointerType === 'mouse' && !(S.trazo && S.trazo.a)) return { t: 'h', p, toque }; const T = S.trazo; if (T && T.a) return { t: 'h', p, toque }; const a = iman(deX(p[0]), deZ(p[1])); return { t: 'h', p, toque, mueve: q => { S.trazo = { t: h, a, e: grosorTipico(), b: iman(deX(q[0]), deZ(q[1]), a) }; }, suelta: () => { const T = S.trazo; S.trazo = null; h === 'medir' ? midio(T.a, T.b) : nuevaPared(T.a, T.b); }, deja: () => { S.trazo = null; } }; } if (h !== 'mano') return mapa;
     const s = S.sel, o = s && buscar(s), cerca = q => hip(aX(q[0]) - p[0], aY(q[1]) - p[1]) < (e.pointerType === 'mouse' ? 11 : 22), foto = () => { antes(); };
-    if (o && s.c === 'pared' && !curvaDe(o)) for (const i of [0, 1]) if (cerca(o.pts[i])) { let ya = 0; const fijo = eje(o); return { t: 'm', p, mueve: q => { if (!ya) { foto(); ya = 1; } const w = dePared(s.id); estirar(w, i, iman(deX(q[0]), deZ(q[1]), w.pts[1 - i], w.id)); }, suelta: hecho, toque }; }
+    if (o && s.c === 'pared' && !curvaDe(o)) for (const i of [0, 1]) if (cerca(o.pts[i])) { let ya = 0; return { t: 'm', p, mueve: q => { if (!ya) { foto(); ya = 1; } const w = dePared(s.id); estirar(w, i, iman(deX(q[0]), deZ(q[1]), w.pts[1 - i], w.id)); }, suelta: hecho, toque }; }
     if (o && s.c === 'hueco') { const { w, h: u } = o; for (const i of [0, 1]) if (cerca(enPared(w, u.a + (i ? u.w : 0)))) { let ya = 0; const a0 = u.a, b0 = u.a + u.w; return { t: 'm', p, mueve: q => { if (!ya) { foto(); ya = 1; } const { w, h } = deHueco(s.id), e = eje(w), v = Math.round(((deX(q[0]) - e.a[0]) * e.u[0] + (deZ(q[1]) - e.a[1]) * e.u[1]) * 20) / 20; if (i) h.w = R3(lim(v - a0, 0.4, e.L - a0 - 0.05)); else { h.a = R3(lim(v, 0.05, b0 - 0.4)); h.w = R3(b0 - h.a); } }, suelta: hecho, toque }; } }
     const t = tocado(p[0], p[1]); if (!t || t.c === 'duda' || t.c === 'amb' || !s || JSON.stringify(t) !== JSON.stringify(s)) return mapa; let ya = 0; const x0 = deX(p[0]), z0 = deZ(p[1]);
     if (t.c === 'hueco') return { t: 'm', p, mueve: q => { if (!ya) { foto(); ya = 1; } const { w, h } = deHueco(s.id), n = huecoEn(q[0], q[1], h.k, h.w, h.id); if (!n) return; w.huecos = w.huecos.filter(x => x.id !== h.id); if (n.w !== w) Object.assign(h, { a: n.h.a, w: n.h.w }); else h.a = n.h.a; (n.w.huecos = n.w.huecos || []).push(h); }, suelta: hecho, toque };

@@ -1,7 +1,7 @@
 // Motor común · cómo rueda un camión con semirremolque. Son cuentas sueltas, sin dibujo: con esto transito.js arma el recorrido entero de cada camión antes de que arranque, una pose cada medio metro.
 // Adelante manda el eje de la dirección: el tractor va atrás de él y el semi atrás del perno, cortando un poco la curva. Marcha atrás mandan los ejes del semi, y el tractor queda quebrado lo que pide la curva.
 // Rumbo h: el camión mira hacia (cos h, -sen h). Las medidas van en metros desde el medio del semirremolque, con el camión derecho.
-export const PASO = 0.5, PERNO = 4.9, DIRECCION = 7.93, TRACCION = 4.35, EJES = -3.8, TROMPA = 9.36, COLA = -6.16, ANCHO = 2.6;
+export const PASO = 0.5, PERNO = 4.9, DIRECCION = 7.93, TRACCION = 4.35, EJES = -3.8, TROMPA = 9.36, COLA = -6.16;
 const LF = DIRECCION - TRACCION, LP = PERNO - TRACCION, LT = PERNO - EJES;
 // los círculos que cubren al camión (dónde van y su radio): cuatro el semi, dos el tractor
 export const R = 1.42, SEMI = [-4.8, -2.2, 0.4, 3], TRACTOR = [5.4, 7.95];

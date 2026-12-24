@@ -97,7 +97,7 @@ function hornear(L, k, x0, y0, w, h, cs, [X, Yv, Zv], escala, cen, tallos = [], 
   const pr = p => [w / 2 + (e3(p, X) - e3(cen, X)) * escala, h - (e3(p, Yv) - e3(cen, Yv)) * escala], Q = cs.map(c => ({ ...c, z: e3(suma(c.p, c.d, c.h * 0.55), Zv) })).sort((a, b) => a.z - b.z), z0 = Q[0].z, z1 = Q[Q.length - 1].z + 1e-6;
   L.horno.push([k, Object.keys(tinta), tono]);
   L.zona(k, x0, y0, w, h, () => { const base = L.C.getTransform(), T = tallos.map(t => ({ ...t, z: e3(t.a, Zv) })).sort((a, b) => a.z - b.z); let t = 0; const tallo = q => { L.trazo(pr(q.a), null, pr(q.b), Math.max(1, q.w * escala), q.c || hsl(26, 24, 22), [0.2, 0.3, 1], 0); };
-    for (const c of Q) { while (t < T.length && T[t].z <= c.z) tallo(T[t++]); const s = tinta[c.k], o = suma(c.p, c.l, -0.5 * c.w), a = pr(suma(o, c.d, c.h)), b = pr(suma(suma(o, c.d, c.h), c.l, c.w)), g = pr(o), i = Math.min(NT - 1, Math.max(0, Math.round((0.25 + 0.75 * (c.z - z0) / (z1 - z0)) * (c.luz ?? 1) * (NT - 1)))), nz = e3(cruz(c.l, c.d), Zv) < 0 ? -1 : 1;
+    for (const c of Q) { while (t < T.length && T[t].z <= c.z) tallo(T[t++]); const s = tinta[c.k], o = suma(c.p, c.l, -0.5 * c.w), a = pr(suma(o, c.d, c.h)), b = pr(suma(suma(o, c.d, c.h), c.l, c.w)), g = pr(o), i = Math.min(NT - 1, Math.max(0, Math.round((0.25 + 0.75 * (c.z - z0) / (z1 - z0)) * (c.luz ?? 1) * (NT - 1))));
       for (const [x, im] of [[L.C, s.C[i]], [L.N, s.N]]) { x.setTransform(base); x.transform((b[0] - a[0]) / s.sw, (b[1] - a[1]) / s.sw, (g[0] - a[0]) / s.sh, (g[1] - a[1]) / s.sh, a[0], a[1]); x.drawImage(im, 0, 0); x.setTransform(base); } }
     while (t < T.length) tallo(T[t++]); }); }
 

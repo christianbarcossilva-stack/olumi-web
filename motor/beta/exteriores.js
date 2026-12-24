@@ -1,13 +1,13 @@
 // Motor común (beta) · lo suelto de afuera (23/12): tanques y silos, montículos, el galpón de techo curvo, la escalera y la rampa de exterior, las señales y lo de la vereda.
 // Antes eran un cilindro, un prisma y cajas. Se arman con el obrador de naves.js: una malla por pieza con un solo material, y lo fino se dibuja solo de cerca.
-import { THREE } from './nucleo.js?v=65';
-import { Obrador, A, pie, monta, hacia, corte, canaleta, porton, extractor } from './naves.js?v=33';
-import { agua, laguna } from './agua.js?v=13';
+import { THREE } from './nucleo.js?v=66';
+import { Obrador, A, pie, monta, hacia, corte, canaleta, porton, extractor } from './naves.js?v=34';
+import { agua, laguna } from './agua.js?v=14';
 
 const TAU = Math.PI * 2, lim = (v, a, b) => Math.max(a, Math.min(b, v)), azar = s => () => (s = s * 16807 % 2147483647) / 2147483647, cifra = t => { let h = 7; for (const c of String(t || 'x')) h = (h * 31 + c.charCodeAt(0)) % 2147483647; return h || 1; };
 const COL = new THREE.Color(), HSL = {}, tono = (c, k) => '#' + COL.set(c).multiplyScalar(k).getHexString(), gris = c => COL.set(c).getHSL(HSL).s < 0.14;
 // una chapa gris es galvanizada; una de color, pintada
-const chapa = (c, q = 'liso') => gris(c) ? [c, 0.43, 0.62, q] : [c, 0.5, 0.06, q], ROJO = ['#b3261e', 0.42, 0.05], TIERRA = ['#5b4a37', 1, 0];
+const chapa = (c, q = 'liso') => gris(c) ? [c, 0.43, 0.62, q] : [c, 0.5, 0.06, q], ROJO = ['#b3261e', 0.42, 0.05];
 
 // ---------- partes que se repiten ----------
 // una chapa curva de y0 a y1, vista de afuera o de adentro; acostada: la onda da la vuelta, como en un silo

@@ -1,10 +1,10 @@
 // Motor común · estructura (22/12): columnas y vigas en grilla, una viga suelta y las barandas de escaleras, huecos y entrepisos.
 // Hormigón (con sus filetes), acero (perfiles H e I con placas y bulones) o madera (con herrajes). Todo sale de pocas medidas: al estirar la pieza, las columnas se reparten solas.
-import { THREE } from './nucleo.js?v=65';
-import { doble, liso, caja, tubo, compactar, madera, tabla, palo } from './aberturas.js?v=44';
-import { materialDe } from './obra.js?v=10';
+import { THREE } from './nucleo.js?v=66';
+import { doble, liso, caja, tubo, compactar, madera, tabla, palo } from './aberturas.js?v=45';
+import { materialDe } from './obra.js?v=11';
 
-const PI = Math.PI, sin = () => '', r2 = v => Math.round(v * 100) / 100, MATERIAL = [['hormigon', 'Hormigón'], ['acero', 'Acero (perfiles)'], ['madera', 'Madera']];
+const sin = () => '', MATERIAL = [['hormigon', 'Hormigón'], ['acero', 'Acero (perfiles)'], ['madera', 'Madera']];
 const mats = p => { const c = p.color; return p.material === 'acero' ? { m: liso(c || '#59636b', 'pintura'), h: liso('#8d959b', 'acero') } : p.material === 'madera' ? { m: madera(c), h: liso('#3a4046', 'acero'), pz: tabla } : { m: materialDe('hormigonVisto', c || '') || liso(c || '#b5b6b2', 'mate'), h: liso('#8d959b', 'acero') }; };
 // una columna de lado l y alto h parada en (x, z); giro 90: el alma del perfil para el otro lado
 export function columna(g, x, z, h, l, p, M = mats(p), giro) { const a = l / 2, B = (x0, y0, z0, x1, y1, z1, m, ch) => giro ? caja(g, x + z0, y0, z + x0, x + z1, y1, z + x1, m, ch) : caja(g, x + x0, y0, z + z0, x + x1, y1, z + z1, m, ch);
