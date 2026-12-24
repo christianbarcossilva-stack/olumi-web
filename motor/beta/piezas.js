@@ -1,42 +1,43 @@
 // Motor común · piezas. Cada cosa de la maqueta es una pieza en datos: { id, t: tipo, x, z, r (giro), pts (líneas y áreas), ...opciones }.
 // Cada tipo dice cómo se llama, en qué grupo del catálogo va, qué se puede editar (campos) y cómo se dibuja (armar).
 // Sumar un tipo nuevo = sumar una entrada a TIPOS. Nada de la escena queda fijo en el código.
-import { THREE } from './nucleo.js?v=66';
+import { THREE } from './nucleo.js?v=67';
 import { mergeGeometries } from 'three/addons/BufferGeometryUtils.js';
-import * as PO from './postes.js?v=31';
-import * as NV from './naves.js?v=34';
-import { agua, laguna, orillaNatural } from './agua.js?v=14';
-import * as DE from './deposito.js?v=29';
-import * as PU from './puerto.js?v=26';
-import { matTex } from './texturas.js?v=40';
-import { tanque as tanqueGeo, navieraDe, navieraAlAzar, H_CONT } from './contenedor.js?v=44';
-import * as BQ from './buques.js?v=24';
-import * as GR from './gruas.js?v=24';
+import * as PO from './postes.js?v=32';
+import * as NV from './naves.js?v=35';
+import { agua, laguna, orillaNatural } from './agua.js?v=15';
+import * as DE from './deposito.js?v=30';
+import * as PU from './puerto.js?v=27';
+import { matTex } from './texturas.js?v=41';
+import { tanque as tanqueGeo, navieraDe, navieraAlAzar, H_CONT } from './contenedor.js?v=45';
+import * as BQ from './buques.js?v=25';
+import * as GR from './gruas.js?v=25';
 import { gabineteDoc, rackDoc } from './interior.js?v=20';
-import { ABERTURAS_OBRA, dibujarAbertura, compactar as compactarG, dintel, hondoNicho } from './aberturas.js?v=45';
-import { tiposDetalle } from './detalles.js?v=52';
-import * as VEH from './vehiculos.js?v=38';
-import { plantar } from './vegetacion.js?v=41';
-import * as TE from './techos.js?v=38';
+import { ABERTURAS_OBRA, dibujarAbertura, compactar as compactarG, dintel, hondoNicho } from './aberturas.js?v=46';
+import { tiposDetalle } from './detalles.js?v=53';
+import * as VEH from './vehiculos.js?v=39';
+import { plantar } from './vegetacion.js?v=42';
+import * as TE from './techos.js?v=39';
 import * as PX from './paredes.js?v=4';
-import { tiposEstructura, baranda, ESTILOS_BAR } from './estructura.js?v=38';
-import { tiposInstalaciones } from './instalaciones.js?v=45';
-import { tiposAscensor, contornoAsc, medidasAsc } from './ascensor.js?v=38';
+import { tiposEstructura, baranda, ESTILOS_BAR } from './estructura.js?v=39';
+import { tiposInstalaciones } from './instalaciones.js?v=46';
+import { tiposAscensor, contornoAsc, medidasAsc } from './ascensor.js?v=39';
 import { MATERIALES, muestra as muestraObra } from './obra.js?v=11';
-import * as M3 from './muebles3d.js?v=43';
-import * as AF from './afuera.js?v=46';
-import * as CE from './cerco.js?v=29';
-import * as RED from './red3d.js?v=25';
-import { suelo3d, ribete, chacra, parecido, tinteDe } from './suelos.js?v=41';
+import * as M3 from './muebles3d.js?v=44';
+import * as AF from './afuera.js?v=47';
+import * as CE from './cerco.js?v=30';
+import * as RED from './red3d.js?v=26';
+import { suelo3d, ribete, chacra, parecido, tinteDe } from './suelos.js?v=42';
 import { oscuro, alHora } from './escena.js?v=1';
-import { manchaCampo, pintaCampo } from './vision.js?v=44';
-import { LETRAS } from './letras.js?v=41';
-import * as UR from './urbano.js?v=6';
-import * as EX from './exteriores.js?v=5';
-import * as SE from './seguridad.js?v=5';
-import * as GA from './garitas.js?v=5';
-import * as MQ from './maquinas.js?v=4';
-import { provisoria } from './gente.js?v=6';
+import { manchaCampo, pintaCampo } from './vision.js?v=45';
+import { LETRAS } from './letras.js?v=42';
+import * as UR from './urbano.js?v=7';
+import * as EX from './exteriores.js?v=6';
+import * as SE from './seguridad.js?v=6';
+import * as GA from './garitas.js?v=6';
+import * as MQ from './maquinas.js?v=5';
+import * as OF from './oficinas.js?v=1';
+import { provisoria } from './gente.js?v=7';
 import { eje } from './trazo.js?v=1';
 
 // ---------- materiales y formas compartidas ----------
@@ -276,7 +277,7 @@ export const areaSig = P => { let a = 0; for (let i = 0, n = P.length; i < n; i+
 // corte: cada pieza puede decir cómo se corta en la vista «cortada»: 'no' (queda entera, por ejemplo un vidrio que no tapa) o la altura en metros (1,1 si no dice)
 const altoVista = (alto, ctx, p) => { const v = ctx && ctx.paredes; if (v === 'baja') return 0.12; if (v !== 'corte') return alto; const c = p && p.corte; return c === 'no' ? alto : typeof c === 'number' ? Math.min(c, alto) : Math.min(1.1, alto); };
 // recortadas (como en Los Sims, solo las que tapan): cada pared se arma dos veces, entera y baja, y se prende una o la otra según de dónde se mira (vistas.js). vl: lado y versión
-const BAJA = 0.34, CLARA = /^(vidrio|cortina|reja|mampara|sin)$/, vistasPared = (g, i, p, alto, real, segs, ctx, f) => { if (!ctx || ctx.paredes !== 'tapan' || real <= BAJA || p.corte === 'no' || CLARA.test(((p.lados || {})[i] || {}).tipo || p.tipo)) { f(g, alto, segs); return; } for (const [v, al, sg] of [['a', real, segs], ['c', BAJA, []]]) { const G = new THREE.Group(); G.userData.esquinas = v === 'a'; f(G, al, sg); G.traverse(k => { if (k.isMesh) { k.userData.vl = i + v; if (v === 'c' || k.userData.vs) { k.visible = false; k.userData.noChoca = true; } } }); g.add(G); } };
+const BAJA = 0.34, CLARA = /^(vidrio|cortina|reja|mampara|sin)$/, vistasPared = (g, i, p, alto, real, segs, ctx, f) => { if (!ctx || ctx.paredes !== 'tapan' || real <= BAJA || p.corte === 'no' || !p.viga && CLARA.test(((p.lados || {})[i] || {}).tipo || p.tipo)) { f(g, alto, segs); return; } for (const [v, al, sg] of [['a', real, segs], ['c', BAJA, []]]) { const G = new THREE.Group(); G.userData.esquinas = v === 'a'; f(G, al, sg); G.traverse(k => { if (k.isMesh) { k.userData.vl = i + v; if (v === 'c' || k.userData.vs) { k.visible = false; k.userData.noChoca = true; } } }); g.add(G); } };
 const MPISO = new Map();
 const TENIDOS = new Map();
 function tenido(m, c) { const k = m.uuid + c; let t = TENIDOS.get(k); if (!t) { t = m.clone(); t.color = new THREE.Color(c); if (m.userData) t.userData = { ...m.userData }; TENIDOS.set(k, t); } return t; }
@@ -385,11 +386,11 @@ function tramoPared(g, a, b, o, hs, segs) { if (o.curva && Math.abs(o.curva) > 0
   const zocalo = (s0, s1, de = o.dentro) => { if (!de || alto < 0.5 || t === 'media' || t === 'chapa' || t === 'panel') return; s0 = Math.max(o.z0 ? 0 : 0.02, s0); s1 = Math.min(len - (o.z1 ? 0 : 0.02), s1); if (s1 - s0 < 0.015) return;
     const off = gr / 2 + (o.revoque ? 0.018 : 0.006), nx = -dz * de, nz = dx * de, k = new THREE.Mesh(CAJA, mat('#f5f5f2', { roughness: 0.45 })); k.scale.set(s1 - s0, 0.075, 0.012);
     k.position.set(a[0] + dx * (s0 + s1) / 2 + nx * off, y + 0.045 + 0.0375, a[1] + dz * (s0 + s1) / 2 + nz * off); k.rotation.y = ang; k.receiveShadow = true; k.userData.noChoca = true; g.add(k); };
-  const zocalos = (s0, s1) => { zocalo(s0, s1); if (CP) for (const q of CP.otras) zocalo(Math.max(s0, q.d), Math.min(s1, q.h), -o.dentro); };
+  const zocalos = (s0, s1) => { zocalo(s0, s1); if (o.ambos) zocalo(s0, s1, -o.dentro); if (CP) for (const q of CP.otras) zocalo(Math.max(s0, q.d), Math.min(s1, q.h), -o.dentro); };
   const CP = o.comp, fuera = CP && CP.saltos.length ? CP.saltos : null, enSalto = (a, b) => !!fuera && fuera.some(q => a >= q[0] - 0.06 && b <= q[1] + 0.06);
   const lleno = (s0, s1) => { if (s1 - s0 < 0.01) return; if (fuera) { let K = [[s0, s1]]; for (const [d, h] of fuera) K = K.flatMap(([a, b]) => h <= a || d >= b ? [[a, b]] : [[a, Math.min(b, d)], [Math.max(a, h), b]]); for (const [a, b] of K) if (b - a > 0.01) macizo(a, b); } else macizo(s0, s1); };   // el tramo que comparte con otra pared lo dibuja la otra (paredes.js)
   const macizo = (s0, s1) => { const ve = o.vid || {}, tapado = t !== 'vidrio' ? 0 : ve.banda === 'toda' ? real : Math.min(real, +ve.ciego || 0); if (tapado > 0.3) { duro(s0, s1, 0, tapado, true); duro(s0, s1, tapado, real); } else duro(s0, s1, 0, real);   // la parte ciega o esmerilada de un tabique de vidrio no deja ver
-    if (t === 'vidrio') { const V = o.vid || {}, hueso = V.perfil === 'hueso', pf = V.perfil === 'fino' ? 0.025 : hueso ? 0.02 : 0.045, L0 = Math.max(0, s0), L1 = Math.min(len, s1), n = Math.max(1, Math.round((L1 - L0) / (+V.mod || 1.2))), pz = (L1 - L0) / n, h0 = hueso ? 0.03 : 0.06, h1 = alto - (hueso ? 0.03 : 0.05), ci = Math.min(+V.ciego || 0, alto - 0.6), tr = +V.trav || 0, cor = alto < real - 0.01;   // paños parejos entre parantes; de piso a techo
+    if (t === 'vidrio') { const V = o.vid || {}, hueso = V.perfil === 'hueso', pf = V.perfil === 'fino' ? 0.025 : hueso ? 0.02 : 0.045, L0 = Math.max(0, s0), L1 = Math.min(len, s1), n = Math.max(1, Math.round((L1 - L0) / (+V.mod || 1.2))), pz = (L1 - L0) / n, h0 = hueso ? 0.03 : 0.1, h1 = alto - (hueso ? 0.03 : 0.05), ci = Math.min(+V.ciego || 0, alto - 0.6), tr = +V.trav || 0, cor = alto < real - 0.01;   // paños parejos entre parantes; de piso a techo
       seg(s0, s1, 0, h0, mM); if (!cor) seg(s0, s1, h1, alto, mM); const top = cor ? alto : h1; for (let i = 0; i <= n; i++) { const q = L0 + pz * i, w = i === 0 || i === n ? pf : hueso ? 0.008 : pf; const x = Math.max(L0 + w / 2, Math.min(L1 - w / 2, q)); seg(x - w / 2, x + w / 2, h0, top, hueso && i && i < n ? mE : mM, hueso ? 0.03 : gr * 0.86); }
       if (ci > 0.1) { seg(L0 + pf, L1 - pf, h0, Math.min(ci, top), mP, 0.04); if (ci < top) seg(L0, L1, ci - 0.012, ci + 0.025, mM, gr * 0.86); } if (tr > ci + 0.2 && tr < top - 0.1) seg(L0, L1, tr - pf / 2, tr + pf / 2, mM, gr * 0.86); const y0 = Math.max(h0, ci); if (top > y0) for (let i = 0; i < n; i++) seg(L0 + pz * i + (hueso ? 0.005 : pf / 2), L0 + pz * (i + 1) - (hueso ? 0.005 : pf / 2), y0, top, mV, 0.012);
       const ba = V.banda || 'banda', F = { banda: [[1.05, 1.3]], lineas: [[0.98, 1.03], [1.1, 1.15], [1.22, 1.27], [1.34, 1.39]], alta: [[0.8, 1.9]], toda: [[y0, top]] }[ba] || []; for (const [u, v] of F) if (v < top + 0.01 && u >= y0 - 0.01) seg(L0 + 0.02, L1 - 0.02, u, v, mE, 0.016); }   // banda esmerilada a la altura de los ojos, como las divisiones de oficina de verdad
@@ -400,7 +401,7 @@ function tramoPared(g, a, b, o, hs, segs) { if (o.curva && Math.abs(o.curva) > 0
   const mide = L => L.map(h => ({ ...(ABERTURAS[h.k] || ABERTURAS.puerta), ...h, _o: h })).map(h => { const w = Math.min(h.w, len - 0.2), a0 = Math.min(Math.max(0.1, h.a), len - 0.1 - w); return { ...h, w, a0, a1: a0 + w }; }).filter(h => h.w > 0.3), mias = mide(hs || []);
   const A = [...mias, ...mide(CP ? CP.ajenas : []).filter(h => !mias.some(o => o.a0 < h.a1 - 0.02 && h.a0 < o.a1 - 0.02))].sort((m, n) => m.a0 - n.a0);   // las del ambiente de al lado también abren esta pared; si caen en el mismo lugar, vale la propia
   let s = o.e0 ? -gr / 2 : o.t0 || 0; for (const h of A) { if (h.a0 < s) continue; lleno(s, h.a0); s = h.a1; const y0 = Math.min(h.y || 0, alto), top = Math.min((h.y || 0) + h.h, alto);
-    if (!enSalto(h.a0, h.a1)) { if (y0 > 0) seg(h.a0, h.a1, 0, y0, mP); if (y0 > 0.12) zocalos(h.a0 - 0.02, h.a1 + 0.02); if (mTa && y0 >= alto - 0.01) seg(h.a0, h.a1, alto, alto + 0.006, mTa); if (h.y) duro(h.a0, h.a1, 0, h.y); const arr = h.y > 0.3 ? 0 : h.h; if (real - arr > 0.1) (segs.altos = segs.altos || []).push([a[0] + dx * h.a0, a[1] + dz * h.a0, a[0] + dx * h.a1, a[1] + dz * h.a1, gr / 2, y + arr, y + real]);   /* para el campo de las cámaras (vision.js): el dintel de las puertas y las ventanas enteras: lo que se ve por ellas no se cuenta */ if (top < alto) seg(h.a0, h.a1, top, alto, t === 'vidrio' ? mV : mP, t === 'vidrio' ? 0.03 : gr);
+    if (!enSalto(h.a0, h.a1)) { if (y0 > 0) seg(h.a0, h.a1, 0, y0, mP); if (y0 > 0.12) zocalos(h.a0 - 0.02, h.a1 + 0.02); if (mTa && y0 >= alto - 0.01) seg(h.a0, h.a1, alto, alto + 0.006, mTa); if (h.y) duro(h.a0, h.a1, 0, h.y); const arr = h.y > 0.3 ? 0 : h.h; if (real - arr > 0.1) (segs.altos = segs.altos || []).push([a[0] + dx * h.a0, a[1] + dz * h.a0, a[0] + dx * h.a1, a[1] + dz * h.a1, gr / 2, y + arr, y + real]);   /* para el campo de las cámaras (vision.js): el dintel de las puertas y las ventanas enteras: lo que se ve por ellas no se cuenta */ if (top < alto) seg(h.a0, h.a1, top, alto, t === 'vidrio' ? mV : mP, t === 'vidrio' ? 0.012 : gr); if (t === 'vidrio' && top < alto - 0.1 && alto > real - 0.01) seg(h.a0, h.a1, alto - 0.05, alto, mM);   /* el perfil de arriba sigue sobre la puerta */
       if (h.k === 'nicho') { const I = (o.dentro || 1) * (h.lado ? -1 : 1) * (h.ajena ? -1 : 1), pr = hondoNicho(h, gr); seg(h.a0, h.a1, y0, top, mP, gr - pr, -I * pr / 2); }   // un nicho no pasa del otro lado: le queda el fondo
       if (h.din && top > (h.y || 0) + h.h - 0.01) { const m = (h.a0 + h.a1) / 2; dintel(g, h.din, { k: h.k, x: a[0] + dx * m, y: y + top, z: a[1] + dz * m, ang, w: h.w, gr, tope: alto - top }); } }   // dintel a la vista
     if (h.k === 'nicho') duro(h.a0, h.a1, 0, real, true);
@@ -650,7 +651,7 @@ function bordesDeCalle(g, p, ctx, y, mc) { const E = entorno(ctx); if (!E || p.t
   const tiraCordon = (r0, s) => { const run = llega(r0); cord.riel(run, CORDON, COLOR_CORDON); ori.push(conUV(cinta(offset(run, -s * 0.55), 0.95, y + 0.004), s < 0)); };
   if (!sinCordon) for (const s of [1, -1]) { const linea = offset(p.pts, s * (h + 0.08));
     for (const run of tramosLibres(linea, 1.5, ok)) { tiraCordon(run, s);
-      if (p.borde === 'vereda' || p.borde === (s > 0 ? 'vereda-izq' : 'vereda-der')) for (const rv of tramosLibres(offset(run, s * 1.92), 1.5, okV)) { ver.push(conVia(conUV(cinta(offset(rv, -s * 0.92), 1.84, 0.15)), 1.84)); can.push(conUV(cintaVertical(rv, 0.15, 0.075))); } } }
+      if (p.borde === 'vereda' || p.borde === (s > 0 ? 'vereda-izq' : 'vereda-der')) for (const rv of tramosLibres(offset(run, s * 1.92), 1.5, okV)) { ver.push(conVia(conUV(cinta(offset(rv, -s * 0.92), 1.84, 0.146)), 1.84)); can.push(conUV(cintaVertical(rv, 0.146, 0.073))); } } }
   // esquinas de esta calle con las que cruza
   for (const e of E.esq) { if (e.de !== p.id || E.enCaja(e.o[0], e.o[1], 0.3) || E.enCalle(e.o[0], e.o[1], null, -0.3)) continue; const conCordon = !sinCordon && (fijo || !E.enPolis(e.o[0], e.o[1], E.duros)); const r = Math.hypot(e.arco[0][0] - e.o[0], e.arco[0][1] - e.o[1]) || 1, mete = q => [e.o[0] + (q[0] - e.o[0]) * (1 + 0.07 / r), e.o[1] + (q[1] - e.o[1]) * (1 + 0.07 / r)], k = mete(e.c), v = [k[0], y + 0.002, k[1]], uv = [k[0] / p.ancho, k[1]], ix = [];   // se mete siete centímetros abajo de las dos calles: justo en el borde se veía una rayita de piso
     const a1 = e.arco[0], a2 = e.arco[1], arriba = (a1[1] - e.c[1]) * (a2[0] - e.c[0]) - (a1[0] - e.c[0]) * (a2[1] - e.c[1]) > 0; [mete(a1), ...e.arco, mete(e.arco[e.arco.length - 1])].forEach((q, i) => { v.push(q[0], y + 0.002, q[1]); uv.push(q[0] / p.ancho, q[1]); if (i) arriba ? ix.push(0, i, i + 1) : ix.push(0, i + 1, i); });
@@ -789,7 +790,7 @@ function portonArmar(p) { const g = new THREE.Group(), w = p.ancho / 2, H = p.al
   else for (const s of [-1, 1]) caja(g, s * (w + 0.04) - 0.04, 0, -0.04, s * (w + 0.04) + 0.04, H + 0.1, 0.04, poste);
   if (est === 'corredizo') {   // corre por detrás de la línea, sobre su riel, hacia la derecha; motor y guía al final del paso
     const z = -0.14, L = p.ancho, hj = hojaPorton(-w, w, H, rel, m);
-    for (const u of [-w + 0.4, w - 0.4]) { const r = new THREE.Mesh(CILX, negro()); r.scale.set(0.13, 0.13, 0.05); r.position.set(u, 0.065, 0); hj.add(r); }
+    for (const u of [-w + 0.4, w - 0.4]) { const r = new THREE.Mesh(CILX, negro()); r.scale.set(0.13, 0.13, 0.064); r.position.set(u, 0.065, 0); hj.add(r); }
     hj.position.set(a * L, 0, z); g.add(hj);
     caja(g, -w, 0, z - 0.025, w + L + 0.3, 0.03, z + 0.025, mat('#9aa0a5', { metalness: 0.6, roughness: 0.4 }));
     const xg = w + (p.pilares ? (PILAR[p.pilares] || PILAR.hormigon).lado : 0.08) + 0.12; for (const s of [-1, 1]) caja(g, xg - 0.03, 0, z + s * 0.07 - 0.03, xg + 0.03, H + 0.12, z + s * 0.07 + 0.03, poste);
@@ -1272,46 +1273,7 @@ export const TIPOS = {
   // los pisos y la escalera se pisan (userData.suelos, en metros del edificio). Por dentro queda vacío: las habitaciones se arman después.
   edificio: { n: 'Edificio de oficinas (por dentro)', g: 'Construcción', forma: 'punto', capa: 'base', etiqueta: p => p.nombre, def: { ancho: 36, fondo: 30, pisos: 2, altoPiso: 3.6, color: '#2D3033', franjas: '#F2F3F4', ventanas: true, corte: false },
     campos: [F.nombre, F.ancho('Largo (m)', 6, 200), F.fondo('Fondo (m)', 6, 120), { k: 'pisos', n: 'Pisos', t: 'num', min: 1, max: 6, paso: 1 }, { k: 'altoPiso', n: 'Alto de cada piso (m)', t: 'num', min: 2.6, max: 6, paso: 0.1 }, F.color('Color de la fachada'), { k: 'franjas', n: 'Color de las franjas', t: 'color' }, { k: 'ventanas', n: 'Ventanales', t: 'bool' }, { k: 'corte', n: 'Ver por dentro (sin techo ni pisos de arriba)', t: 'bool' }, F.r],
-    armar(p, ctx) { const g = new THREE.Group(); g.userData.sinAplanar = true; const w = p.ancho / 2, d = p.fondo / 2, hp = p.altoPiso, N = Math.max(1, Math.round(p.pisos)), t = 0.25;
-      const mFach = mat(p.color, { roughness: 0.7 }), mFr = mat(p.franjas, { roughness: 0.6 }), mIn = mat('#eceeef', { roughness: 0.9 });
-      const mVid = mat('#3b5566', { roughness: 0.06, metalness: 0.5, transparent: true, opacity: 0.55, emissive: oscuro() ? '#bfe6ff' : '#000000', emissiveIntensity: oscuro() ? 0.5 : 0 });
-      const mPiso = mat('#d9dcde', { roughness: 0.55 }), mLosa = mat('#bfc4c8', { roughness: 0.8 }), mEsc = mat('#c6cacd', { roughness: 0.7 }), mBar = mat('#454b51', { roughness: 0.4, metalness: 0.5 });
-      const nv = (k, m) => { m.userData.nivel = k; return m; }, sc = m => { m.userData.noChoca = true; return m; };
-      if (p.plano && p.plano.muros) return armarPlano(g, p, { mFach, mFr, mIn, mVid, mPiso, mLosa, mEsc, mBar }, nv, sc, ctx);
-      // escalera: va contra la pared de atrás; las de pisos pares suben hacia la izquierda y las impares hacia la derecha (en zigzag), con descanso de 1,5 m
-      const nEsc = Math.ceil(hp / 0.18), hue = 0.28, run = nEsc * hue, an = 1.3, xs1 = w - t - 1.5, xs0 = xs1 - run, suelos = [];
-      const lane = k => { const z0 = -d + t + (k % 2) * (an + 0.1); return [z0, z0 + an]; };
-      suelos.push({ x0: -w + t, z0: -d + t, x1: w - t, z1: d - t, y: 0 });
-      nv(0, caja(g, -w + t, 0, -d + t, w - t, 0.07, d - t, mat('#' + mPiso.color.getHexString(), { roughness: 0.55, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })));
-      for (let k = 0; k < N; k++) { const yb = k * hp, ar = k > 0;
-        // losa del piso k (con el hueco de la escalera que llega desde abajo) y su borde visto desde afuera
-        if (ar) { const [hz0, hz1] = lane(k - 1), Lm = mLosa; nv(k, caja(g, -w + t, yb - 0.3, -d + t, xs0, yb + 0.03, d - t, Lm)); nv(k, caja(g, xs1, yb - 0.3, -d + t, w - t, yb + 0.03, d - t, Lm));
-          nv(k, caja(g, xs0, yb - 0.3, hz1, xs1, yb + 0.03, d - t, Lm)); if (hz0 > -d + t + 0.01) nv(k, caja(g, xs0, yb - 0.3, -d + t, xs1, yb + 0.03, hz0, Lm));
-          suelos.push({ x0: -w + t, z0: -d + t, x1: w - t, z1: d - t, y: yb, hueco: [xs0, hz0, xs1, hz1] });
-          // baranda alrededor del hueco (del lado de la sala y en la punta de abajo de la escalera)
-          nv(k, caja(g, xs0, yb, hz1, xs1, yb + 1.0, hz1 + 0.05, mBar, false)); const xe = (k - 1) % 2 ? xs0 - 0.05 : xs1; nv(k, caja(g, xe, yb, hz0, xe + 0.05, yb + 1.0, hz1, mBar, false)); }
-        // paredes: zócalo de fachada, ventanal y franja clara a la altura de la losa. Al frente de la planta baja va la puerta (2 m)
-        const pared = (x0, z0, x1, z1, eje, conPuerta) => { const tramos = conPuerta ? [[eje === 'x' ? x0 : z0, -1], [1, eje === 'x' ? x1 : z1]] : [[eje === 'x' ? x0 : z0, eje === 'x' ? x1 : z1]];
-          const box = (a, b, y0, y1, m, s2 = true) => nv(k, eje === 'x' ? caja(g, a, y0, z0, b, y1, z1, m, s2) : caja(g, x0, y0, a, x1, y1, b, m, s2));
-          for (const [a, b] of tramos) { if (b - a < 0.05) continue; if (p.ventanas) { box(a, b, yb, yb + 0.9, mFach); box(a, b, yb + 0.9, yb + hp - 0.55, mVid, false); for (let q = a + 1.5; q < b - 0.2; q += 1.5) sc(box(q - 0.05, q + 0.05, yb + 0.9, yb + hp - 0.55, mFach)); } else box(a, b, yb, yb + hp - 0.55, mFach);
-            box(a, b, yb + hp - 0.55, yb + hp, mFr); }
-          if (conPuerta) { box(-1, 1, yb + 2.3, yb + hp - 0.55, mFach); sc(box(-1.08, -1, yb, yb + 2.3, mBar)); sc(box(1, 1.08, yb, yb + 2.3, mBar)); } };
-        pared(-w, d - t, w, d, 'x', k === 0); pared(-w, -d, w, -d + t, 'x', false); pared(-w, -d + t, -w + t, d - t, 'z', false); pared(w - t, -d + t, w, d - t, 'z', false);
-        // cara de adentro de las paredes (clara) para que las salas no queden oscuras
-        sc(nv(k, caja(g, -w + t, yb + 0.03, -d + t, -w + t + 0.02, yb + 0.9, d - t, mIn, false))); sc(nv(k, caja(g, w - t - 0.02, yb + 0.03, -d + t, w - t, yb + 0.9, d - t, mIn, false)));
-        // escalera al piso de arriba (escalones macizos: se pisan, no chocan)
-        if (k < N - 1) { const [z0, z1] = lane(k), sube = k % 2 ? 1 : -1, xa = sube < 0 ? xs1 : xs0, it = [];
-          for (let i = 0; i < nEsc; i++) { const xc = xa + sube * (i + 0.5) * hue, ytop = (i + 1) * hp / nEsc; it.push([xc, yb + ytop / 2, (z0 + z1) / 2, 0, hue, ytop, an]); }
-          const L = lote(g, CAJA, mEsc, it); if (L) { L.userData.noChoca = true; L.userData.nivel = k; }
-          suelos.push({ rampa: true, x0: xs0, x1: xs1, z0, z1, xa, xb: xa + sube * run, y0: yb, y1: yb + hp });
-          // costado de la escalera del lado de la sala (deja entrar por abajo) y tope en la punta alta, a nivel del piso
-          const pie = 1.0; nv(k, sube < 0 ? caja(g, xs0, yb, z1, xs1 - pie, yb + 1.0, z1 + 0.05, mBar, false) : caja(g, xs0 + pie, yb, z1, xs1, yb + 1.0, z1 + 0.05, mBar, false));
-          const xt = sube < 0 ? xs0 - 0.05 : xs1; nv(k, caja(g, xt, yb, z0, xt + 0.05, yb + 2.0, z1, mEsc, false)); } }
-      // techo con pretil y equipos de aire
-      const H = N * hp; nv(N, caja(g, -w, H - 0.3, -d, w, H + 0.05, d, mLosa)); for (const [a, b, c, e] of [[-w, -d, w, -d + 0.2], [-w, d - 0.2, w, d], [-w, -d, -w + 0.2, d], [w - 0.2, -d, w, d]]) nv(N, caja(g, a, H, b, c, H + 0.8, e, mFr));
-      nv(N, caja(g, -w * 0.4, H, -d * 0.3, -w * 0.4 + 3, H + 1.4, -d * 0.3 + 2, mat('#c9ced2', { roughness: 0.5 }))); nv(N, caja(g, w * 0.3, H, -d * 0.2, w * 0.3 + 3, H + 1.4, -d * 0.2 + 2, mat('#c9ced2', { roughness: 0.5 })));
-      if (p.corte) g.traverse(m => { if (m.isMesh && m.userData.nivel > 0) m.visible = false; });
-      g.userData.suelos = suelos; g.userData.altoPiso = hp; g.userData.pisos = N; return g; } },
+    armar(p, ctx) { const g = p.plano && p.plano.muros ? armarPlano(p, ctx) : OF.oficinas(p, { lleno: habitado(p, ctx), piso: (g, P, y, H, nivel) => { const k = area(g, P, y, matPiso('porcelanato'), H); if (k) k.userData.nivel = nivel; } }); return ctx && ctx.afuera ? ctx.afuera.finos(g) : g; } },
   // pared suelta (uno o más tramos seguidos) y recinto (habitación: piso con sus paredes alrededor). Cada pared se edita por separado:
   // tipo, color y aberturas (puertas, ventanas, pasos, portones). Lo que no se atraviesa va en userData.segs (tramos macizos), no en cajas.
   pared: { n: 'Pared', g: 'Construcción', forma: 'linea', capa: 'base', herramienta: 'pared', def: { alto: 2.6, grosor: 0.15, tipo: 'maciza', color: '#eceeef' },
@@ -1560,7 +1522,7 @@ export const TIPOS = {
       const col = [], pos = [], cano = []; for (const s of [-1, 1]) { const L = offset(P, s * (w - 0.12)); if (T || H > 0.6) for (const [x, z] of aLoLargo(L, +p.cada || 5.5)) col.push([x, (T || H) / 2, z, 0, 0.34, T || H, 0.34]);
         if (p.baranda) { for (const [x, z] of aLoLargo(L, 1.6)) pos.push([x, H + 0.48, z, 0, 0.045, 0.96, 0.045]); for (let i = 1; i < L.length; i++) { const a = L[i - 1], b = L[i], d = Math.hypot(b[0] - a[0], b[1] - a[1]), r = Math.atan2(b[0] - a[0], b[1] - a[1]); for (const [y, q] of [[0.96, 0.065], [0.64, 0.04], [0.32, 0.04]]) cano.push([(a[0] + b[0]) / 2, H + y, (a[1] + b[1]) / 2, r, q, q, d]); } } }
       if (col.length) lote(g, CIL24, mL, col); if (pos.length) lote(g, CIL, mB, pos); if (cano.length) lote(g, CILX, mB, cano);
-      const puerta = (a, b) => { const k = new THREE.Group(), h = Math.min(2.5, T ? +p.techo : 2.5); for (const [x0, x1, y0, y1] of [[-w, w, h - 0.12, h], [-w, w, 0, 0.12], [-w, -w + 0.1, 0, h], [w - 0.1, w, 0, h], [-0.06, 0.06, 0, h], [0, w, 1, 1.12]]) caja(k, x0, y0, 0, x1, y1, 0.1, mN); caja(k, -w, 0.1, 0.04, w, h - 0.1, 0.06, mV, false); k.position.set(a[0], H + 0.03, a[1]); k.rotation.y = Math.atan2(b[0] - a[0], b[1] - a[1]); g.add(k); };
+      const puerta = (a, b) => { const k = new THREE.Group(), h = Math.min(2.5, T ? +p.techo : 2.5); for (const [x0, x1, y0, y1] of [[-w, w, h - 0.12, h], [-w, w, 0, 0.12], [-w, -w + 0.1, 0, h], [w - 0.1, w, 0, h], [-0.06, 0.06, 0, h], [0, w, 1, 1.12]]) caja(k, x0, y0, 0, x1, y1, 0.1, mN); caja(k, -w, 0.1, 0.04, w, h - 0.1, 0.06, mV, false); k.position.set(a[0], H + 0.034, a[1]); k.rotation.y = Math.atan2(b[0] - a[0], b[1] - a[1]); g.add(k); };
       if (/a/.test(p.puerta || '')) puerta(P[0], P[1]); if (/b/.test(p.puerta || '')) puerta(P[P.length - 1], P[P.length - 2]); return g; } },
   puente: { n: 'Puente o viaducto', g: 'Terreno', forma: 'linea', capa: 'base', etiqueta: p => p.nombre,
     def: { ancho: 12, alto: 8, rampaA: 60, rampaB: 60, pilas: 30, carriles: 2, cantero: true, arco: 0, arcoEn: 50, arcoAlto: 40, color: '#c4c8cb', acero: '#f1f3f4' },
@@ -1580,15 +1542,15 @@ export const TIPOS = {
         q.h = H * Math.min(p.rampaA > 0 ? sua(q.s / p.rampaA) : 1, p.rampaB > 0 ? sua((L - q.s) / p.rampaB) : 1); });
       const en = s => { let i = 0; while (i < S.length - 2 && S[i + 1].s < s) i++; const a = S[i], b = S[i + 1], t = Math.max(0, Math.min(1, (s - a.s) / ((b.s - a.s) || 1))); return { x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t, h: a.h + (b.h - a.h) * t, tx: a.tx, tz: a.tz }; };
       // una viga que sigue el recorrido: entre dos corrimientos al costado y entre dos alturas. Con eso se arma todo lo que es largo
-      const B = {}, CARAS = [3, 2, 6, 3, 6, 7, 0, 4, 5, 0, 5, 1, 0, 3, 7, 0, 7, 4, 1, 5, 6, 1, 6, 2, 0, 1, 2, 0, 2, 3, 4, 7, 6, 4, 6, 5];
+      const B = {}, LADOS = [3, 2, 6, 3, 6, 7, 0, 4, 5, 0, 5, 1, 0, 3, 7, 0, 7, 4, 1, 5, 6, 1, 6, 2], PUNTA = [0, 1, 2, 0, 2, 3], COLA = [4, 7, 6, 4, 6, 5];
       const tira = (k, o0, o1, y0, y1, cada) => { const b = B[k] || (B[k] = { v: [], ix: [] });
-        for (let i = 0; i < S.length - 1; i++) { if (cada && !cada(i)) continue; const q = S[i], r = S[i + 1], n = b.v.length / 3;
+        const va = i => i >= 0 && i < S.length - 1 && (!cada || cada(i)); for (let i = 0; i < S.length - 1; i++) { if (!va(i)) continue; const q = S[i], r = S[i + 1], n = b.v.length / 3;
           for (const [e, o, y] of [[q, o0, y0(q)], [q, o1, y0(q)], [q, o1, y1(q)], [q, o0, y1(q)], [r, o0, y0(r)], [r, o1, y0(r)], [r, o1, y1(r)], [r, o0, y1(r)]]) b.v.push(e.x - e.tz * o, y, e.z + e.tx * o);
-          for (const c of CARAS) b.ix.push(n + c); } };
+          for (const c of [...LADOS, ...(va(i - 1) ? [] : PUNTA), ...(va(i + 1) ? [] : COLA)]) b.ix.push(n + c); } };
       const top = q => q.h, abajo = q => q.h < 4.5 ? 0 : q.h - 1.5;   // la rampa va entre muros hasta los 4,5 m; de ahí en más, el tablero sobre pilas
-      tira('h', -W, W, abajo, top); tira('a', -W + 0.45, W - 0.45, top, q => q.h + 0.05);
+      const med = p.cantero && W > 5; tira('h', -W, W, abajo, top); for (const [u, v] of med ? [[-W + 0.44, -0.29], [0.29, W - 0.44]] : [[-W + 0.44, W - 0.44]]) tira('a', u, v, q => q.h - 0.01, q => q.h + 0.05);
       tira('h', -W, -W + 0.45, top, q => q.h + 0.95); tira('h', W - 0.45, W, top, q => q.h + 0.95);
-      const med = p.cantero && W > 5, nc = Math.max(1, p.carriles | 0), c0 = med ? 0.75 : 0, wc = (W - 0.9 - c0) / nc, y5 = q => q.h + 0.05, y7 = q => q.h + 0.075;
+      const nc = Math.max(1, p.carriles | 0), c0 = med ? 0.75 : 0, wc = (W - 0.9 - c0) / nc, y5 = q => q.h + 0.05, y7 = q => q.h + 0.075;
       if (med) tira('h', -0.3, 0.3, top, q => q.h + 0.85); else tira('l', -0.07, 0.07, y5, y7);
       for (const sg of [-1, 1]) { tira('l', sg * (W - 0.9) - 0.07, sg * (W - 0.9) + 0.07, y5, y7); if (med) tira('l', sg * c0 - 0.07, sg * c0 + 0.07, y5, y7);
         for (let k = 1; k < nc; k++) tira('l', sg * (c0 + wc * k) - 0.07, sg * (c0 + wc * k) + 0.07, y5, y7, i => i % 3 === 0); }
@@ -1603,7 +1565,7 @@ export const TIPOS = {
         // el arco: una viga cajón que sigue una parábola, derecha de apoyo a apoyo, con las péndolas que cuelgan la calzada
         const a = en(A0), b = en(A1), fl = Math.max(5, +p.arcoAlto || 40), dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz) || 1, ux = dx / l, uz = dz / l, n = 32, ar = B.ar = { v: [], ix: [] }, pe = [];
         const pt = t => [a.x + dx * t, a.h + (b.h - a.h) * t + 0.4 + fl * 4 * t * (1 - t), a.z + dz * t];
-        for (let i = 0; i < n; i++) { const k = ar.v.length / 3; for (const c of [pt(i / n), pt((i + 1) / n)]) for (const [o, y] of [[-1.1, -1.2], [1.1, -1.2], [1.1, 1.2], [-1.1, 1.2]]) ar.v.push(c[0] - uz * o, c[1] + y, c[2] + ux * o); for (const c of CARAS) ar.ix.push(k + c); }
+        for (let i = 0; i < n; i++) { const k = ar.v.length / 3; for (const c of [pt(i / n), pt((i + 1) / n)]) for (const [o, y] of [[-1.1, -1.2], [1.1, -1.2], [1.1, 1.2], [-1.1, 1.2]]) ar.v.push(c[0] - uz * o, c[1] + y, c[2] + ux * o); for (const c of [...LADOS, ...(i ? [] : PUNTA), ...(i < n - 1 ? [] : COLA)]) ar.ix.push(k + c); }
         for (let i = 2; i < n - 1; i++) { const c = pt(i / n), y0 = a.h + (b.h - a.h) * i / n + 0.8; if (c[1] - 1.2 - y0 > 1.5) pe.push([c[0], (c[1] - 1.2 + y0) / 2, c[2], 0, 0.24, c[1] - 1.2 - y0, 0.24]); }
         lote(g, CAJA, mat((p.acero || '#f1f3f4'), { roughness: 0.4, metalness: 0.35 }), pe); }
       const M = { h: mat((p.color || '#c4c8cb'), { roughness: 0.9, side: DS }), a: mat('#62686e', { roughness: 0.95, side: DS }), l: mat('#f4f5f3', { roughness: 0.7, side: DS }), ar: mat((p.acero || '#f1f3f4'), { roughness: 0.4, metalness: 0.35, side: DS }) };
@@ -1658,7 +1620,7 @@ export const TIPOS = {
           e.scale.set(Math.hypot(run, HC), 0.1, 2 * w - 0.3); e.position.set((xa + xb) / 2, k * HC + HC / 2, 0); e.rotation.z = sube * ang; g.add(sombra(e));
           for (let q = 1; q < 8; q++) { const t = q / 8; caja(g, xa + (xb - xa) * t - 0.12, k * HC + HC * t - 0.02, -w + 0.2, xa + (xb - xa) * t + 0.12, k * HC + HC * t + 0.03, w - 0.2, pi); }
           const xd = sube > 0 ? e1 - 0.35 : e0 + 0.35; caja(g, xd - 0.35, (k + 1) * HC - 0.04, -w, xd + 0.35, (k + 1) * HC + 0.04, w, ac); }
-        caja(g, e0 - 0.05, 0, -w, e0 + 0.05, top, w, pi); }
+        caja(g, e0 - 0.05, 0, -w + 0.01, e0 + 0.05, top, w - 0.01, pi); }
       return g; } },
   // ---------- vía de tren: balasto, durmientes y los dos rieles, una o varias vías paralelas ----------
   via: { n: 'Vía de tren', g: 'Terreno', forma: 'linea', capa: 'base', etiqueta: p => p.nombre, def: { vias: 1, sep: 4.5, balasto: true },
@@ -1874,74 +1836,40 @@ const mix = (a, b, k) => '#' + new THREE.Color(a).lerp(new THREE.Color(b), k).ge
 // pv puerta de entrada de vidrio de dos hojas con marco oscuro (la principal).
 // puertas del plano que tienen hoja: cerradas no se atraviesan (como las de las paredes sueltas) y E las abre recorriendo
 const PUERTA_PL = { pc: 1, pv: 1, pv1: 1, pa: 1, pcd: 1, 'pcd-': 1 };
-function armarPlano(g, p, M, nv, sc, ctx) { const PTAS = []; const L = p.ancho, W = p.fondo, hp = p.altoPiso, N = Math.max(1, Math.round(p.pisos)), P = p.plano, suelos = [], duros = [];
-  const X = v => v - L / 2, Z = u => u - W / 2, mPta = mat('#8a6448', { roughness: 0.6 }), mMov = mat('#dfe2e4', { roughness: 0.8 });
-  const mVidI = mat('#d6e8f1', { roughness: 0.05, metalness: 0.2, transparent: true, opacity: 0.22, depthWrite: false }), mMarco = mat('#2a2e33', { roughness: 0.5, metalness: 0.3 }), mFachI = mat('#e7e9ea', { roughness: 0.9 }), mBl = mat('#f4f5f3', { roughness: 0.35, metalness: 0.25 }), mAcero = mat('#b9bec4', { roughness: 0.3, metalness: 0.8 });
+// ¿hay ambientes, muebles o gente puestos adentro de un edificio? Entonces por las ventanas se ve eso y no una oficina de adorno
+function habitado(p, ctx) { const c = Math.cos(p.r || 0), s = Math.sin(p.r || 0), w = p.ancho / 2, d = p.fondo / 2; return !!ctx && !!ctx.piezas && ctx.piezas().some(q => { if (!/^(recinto|pared|mueble|puesto|persona|equipoPlanta)$/.test(q.t)) return false; const [x, z] = q.pts ? q.pts.reduce((a, k) => [a[0] + k[0] / q.pts.length, a[1] + k[1] / q.pts.length], [0, 0]) : [q.x, q.z], dx = x - p.x, dz = z - p.z; return Math.abs(c * dx - s * dz) < w && Math.abs(s * dx + c * dz) < d; }); }
+function armarPlano(p, ctx) { const g = new THREE.Group(), PTAS = [], nv = (k, m) => { m.userData.nivel = k; return m; }, sc = m => { m.userData.noChoca = true; return m; }; g.userData.sinAplanar = true;
+  const L = p.ancho, W = p.fondo, hp = p.altoPiso, N = Math.max(1, Math.round(p.pisos)), P = p.plano, suelos = [], duros = [], X = v => v - L / 2, Z = u => u - W / 2, INT = '#edeeec', NEG = '#23272b', BRO = '#3b2f28', BLA = '#f2f3f2', DIN = 2.2, BA = 0.55;
+  const mLosa = mat('#c9cdcf', { roughness: 0.8 }), mCielo = mat('#f3f3f0', { roughness: 0.92 }), mBa = mat(p.franjas, { roughness: 0.6 }), mAcero = mat('#b9bec4', { roughness: 0.3, metalness: 0.8 }), mVidI = mat('#d6e8f1', { roughness: 0.05, metalness: 0.2, transparent: true, opacity: 0.22, depthWrite: false }), mEsc = mat('#c6cacd', { roughness: 0.7 }), mBar = mat('#454b51', { roughness: 0.4, metalness: 0.5 }), pisoP = matPiso('porcelanato');
   // el piso de planta baja queda arriba del terreno (hormigón y asfalto van a 3 o 4 cm): si no, adentro se ve el terreno de afuera
-  const mPB = mat('#' + M.mPiso.color.getHexString(), { roughness: 0.55, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
-  nv(0, caja(g, -L / 2, 0, -W / 2, L / 2, 0.07, W / 2, mPB)); suelos.push({ x0: -L / 2, z0: -W / 2, x1: L / 2, z1: W / 2, y: 0.07 });
-  const E = P.esc, hue = E ? [X(E.v0), Z(Math.min(E.uA[0], E.uB[0])), X(E.llegada[0]), Z(Math.max(E.uA[1], E.uB[1]))] : null;
-  // losas de los pisos de arriba (con el hueco de la escalera) y franja clara del canto
+  const aro = m => [[-L / 2 + m, -W / 2 + m], [L / 2 - m, -W / 2 + m], [L / 2 - m, W / 2 - m], [-L / 2 + m, W / 2 - m]], E = P.esc, hue = E ? [X(E.v0), Z(Math.min(E.uA[0], E.uB[0])), X(E.llegada[0]), Z(Math.max(E.uA[1], E.uB[1]))] : null, pisar = (k, y, H) => sc(nv(k, area(g, aro(0.12), y, pisoP, H ? [[[H[0], H[1]], [H[2], H[1]], [H[2], H[3]], [H[0], H[3]]]] : null)));
+  nv(0, caja(g, 0.01 - L / 2, 0, 0.01 - W / 2, L / 2 - 0.01, 0.055, W / 2 - 0.01, mLosa)); pisar(0, 0.07); suelos.push({ x0: -L / 2, z0: -W / 2, x1: L / 2, z1: W / 2, y: 0.07 });
+  // losas de los pisos de arriba (con el hueco de la escalera), con su cielorraso abajo y su solado arriba; el canto se ve afuera como una franja clara
   for (let k = 1; k <= N; k++) { const yb = k * hp, top = k === N, H = !top && hue ? hue : null, rects = H ? [[-L / 2, -W / 2, H[0], W / 2], [H[2], -W / 2, L / 2, W / 2], [H[0], -W / 2, H[2], H[1]], [H[0], H[3], H[2], W / 2]] : [[-L / 2, -W / 2, L / 2, W / 2]];
     const sal = v => Math.abs(Math.abs(v) - L / 2) < 0.001 || Math.abs(Math.abs(v) - W / 2) < 0.001 ? v + Math.sign(v) * 0.04 : v; // los bordes de afuera sobresalen 4 cm: la franja de la losa no queda en el mismo plano que la pared
-    for (const [a, b, c, d] of rects) if (c - a > 0.01 && d - b > 0.01) nv(k, caja(g, sal(a), yb - 0.3, sal(b), sal(c), yb + (top ? 0.05 : 0.03), sal(d), M.mLosa));
-    if (!top) suelos.push({ x0: -L / 2, z0: -W / 2, x1: L / 2, z1: W / 2, y: yb, hueco: H }); }
-  // paredes
-  for (const [wi, [k, t, u0, v0, u1, v1, hs]] of P.muros.entries()) { if (k >= N) continue; const yb = k * hp, x0 = X(v0), z0 = Z(u0), x1 = X(v1), z1 = Z(u1), len = Math.hypot(x1 - x0, z1 - z0); if (len < 0.05) continue;
-    const ext = t === 'e' || t === 'c', gro = ext ? 0.25 : t === 'm' || t === 'gb' ? 0.06 : 0.12, alto = hp - (ext ? 0 : 0.3), dx = (x1 - x0) / len, dz = (z1 - z0) / len, ang = Math.atan2(-dz, dx);
-    const diag = Math.abs(u1 - u0) > 0.05 && Math.abs(v1 - v0) > 0.05, a0 = diag ? 0 : Math.abs(u1 - u0) > 0.05 ? Math.min(u0, u1) : Math.min(v0, v1), escH = diag ? len : 1, inv = !diag && (Math.abs(u1 - u0) > 0.05 ? u1 < u0 : v1 < v0);
-    const H = (hs || []).map(([a, b, q], hi) => { let s0 = (a - a0) * escH, s1 = (b - a0) * escH; if (inv) [s0, s1] = [len - s1, len - s0]; return [Math.max(0, s0), Math.min(len, s1), q, hi]; }).sort((m, n) => m[0] - n[0]);
-    // un tramo de pared de s0 a s1 (metros a lo largo), de y0 a y1
-    // la pared de fachada va en dos capas: el color de afuera por fuera y revoque claro por dentro (si no, adentro las paredes se ven oscuras).
-    // mas = cuánto más gruesa que la pared va la parte (marcos y parantes): así no quedan en el mismo plano que la pared y no titilan.
-    const nx = -dz, nz = dx, mx = (x0 + x1) / 2, mz = (z0 + z1) / 2, afuera = Math.hypot(mx + nx * 0.3, mz + nz * 0.3) >= Math.hypot(mx - nx * 0.3, mz - nz * 0.3) ? 1 : -1;
-    const parte = (s0, s1, y0, y1, m, gr, corr) => { const k2 = new THREE.Mesh(CAJA, m); k2.scale.set(s1 - s0, y1 - y0, gr); k2.position.set(x0 + dx * (s0 + s1) / 2 + nx * corr, yb + (y0 + y1) / 2, z0 + dz * (s0 + s1) / 2 + nz * corr); k2.rotation.y = ang; k2.castShadow = k2.receiveShadow = true; nv(k, k2); k2.userData.noChoca = true; g.add(k2); return k2; };
-    const seg = (s0, s1, y0, y1, m, choca = true, mas = 0) => { if (s1 - s0 < 0.01 || y1 - y0 < 0.01) return; let k2;
-      if (t === 'e' && !mas && (m === M.mFach || m === M.mFr)) { k2 = parte(s0, s1, y0, y1, m, 0.15, afuera * 0.05); parte(s0, s1, y0, y1, mFachI, 0.1, -afuera * 0.075); } else k2 = parte(s0, s1, y0, y1, m, gro + mas, 0);
-      if (choca && y1 - y0 > 0.3) duros.push([x0 + dx * s0, z0 + dz * s0, x0 + dx * s1, z0 + dz * s1, gro / 2, yb + y0, yb + y1, k]); return k2; };
-    const lleno = (s0, s1) => { // pared sin huecos en ese tramo, según el tipo
-      if (t === 'c') { seg(s0, s1, 0, 0.12, mMarco); seg(s0, s1, 0.12, alto - 0.5, M.mVid); seg(s0, s1, alto - 0.5, alto, M.mFr); for (let q = s0 + 1.2; q < s1 - 0.1; q += 1.2) seg(q - 0.03, q + 0.03, 0.12, alto - 0.5, mMarco, false, 0.03); }
-      else if (t === 'e') { seg(s0, s1, 0, alto - 0.55, M.mFach); seg(s0, s1, alto - 0.55, alto, M.mFr); }
-      else if (t === 'g') { seg(s0, s1, 0, 0.9, mFachI); seg(s0, s1, 0.9, alto, mVidI); for (let q = s0 + 1.2; q < s1 - 0.1; q += 1.2) seg(q - 0.025, q + 0.025, 0.9, alto, mMarco, false, 0.03); }
-      else if (t === 'gb') { seg(s0, s1, 0, 0.08, mBl); seg(s0, s1, 0.08, alto - 0.06, mVidI); seg(s0, s1, alto - 0.06, alto, mBl, false, 0.01); for (const q of [s0 + 0.025, s1 - 0.025]) seg(q - 0.025, q + 0.025, 0, alto, mBl, false, 0.02); for (let q = s0 + 1.2; q < s1 - 0.3; q += 1.2) seg(q - 0.025, q + 0.025, 0.08, alto, mBl, false, 0.02); }   // tabique de vidrio de piso a techo con perfil blanco
-      else seg(s0, s1, 0, alto, t === 'm' ? mMov : mFachI); };
-    let s = 0; for (const [h0, h1, q, hi] of H) { lleno(s, h0); s = Math.max(s, h1);
-      if (q === 'v') { const vb = t === 'e' ? 0.9 : 0.12; seg(h0, h1, 0, vb, t === 'e' ? M.mFach : mMarco); seg(h0, h1, vb, alto - (t === 'e' ? 0.55 : 0.5), M.mVid); seg(h0, h1, alto - (t === 'e' ? 0.55 : 0.5), alto, t === 'e' || t === 'c' ? M.mFr : mFachI);
-        seg(h0 - 0.05, h0 + 0.05, vb, alto - 0.55, mMarco, false, 0.03); seg(h1 - 0.05, h1 + 0.05, vb, alto - 0.55, mMarco, false, 0.03); seg((h0 + h1) / 2 - 0.03, (h0 + h1) / 2 + 0.03, vb, alto - 0.55, mMarco, false, 0.03); }
-      else { const dintel = Math.min(2.2, alto - 0.3); seg(h0, h1, dintel, ext ? alto - 0.55 : alto, ext ? (t === 'c' ? M.mFr : M.mFach) : t === 'g' || t === 'gb' ? mVidI : mFachI); if (ext) seg(h0, h1, alto - 0.55, alto, M.mFr); // el dintel llega hasta la franja de arriba, sin pisarse con ella
-        if (q !== 'pcd' && q !== 'pcd-') { const mp = q === 'pa' ? mBl : mMarco; seg(h0 - 0.04, h0 + 0.04, 0, dintel, mp, false, 0.03); seg(h1 - 0.04, h1 + 0.04, 0, dintel, mp, false, 0.03); }
-        // la hoja: de l0 a l1 (en pv1 con paño fijo, solo la parte que abre), con la bisagra en «bis»; ab = para qué lado está abierta (sin abrir: undefined)
-        const DK = p.id + '#m' + wi + '-' + hi, esP = !!PUERTA_PL[q], ab = esP && ctx && ctx.abiertaK ? ctx.abiertaK(DK) : undefined; let l0 = h0, l1 = h1, bis = h0;
-        if (q === 'pv1') { const sola = h1 - h0 < 1.25, hw = sola ? h1 - h0 : Math.min(0.9, (h1 - h0) * 0.48); if (!sola) { if (inv) l0 = h1 - hw; else l1 = h0 + hw; } bis = inv ? h1 : h0; }
-        if (q === 'pa') bis = inv ? h1 : h0;
-        if (esP) { PTAS.push({ k: DK, x: x0 + dx * (l0 + l1) / 2, y: yb, z: z0 + dz * (l0 + l1) / 2, nx, nz });
-          if (ab == null) duros.push([x0 + dx * l0, z0 + dz * l0, x0 + dx * l1, z0 + dz * l1, gro / 2 + 0.03, yb, yb + dintel, k, undefined, 'puerta']);   // cerrada: no se atraviesa (el camino al hacer clic sí pasa y la abre)
-          if (q === 'pv1' && (l0 > h0 + 0.01 || l1 < h1 - 0.01)) { const [f0, f1] = l0 > h0 + 0.01 ? [h0, l0] : [l1, h1]; duros.push([x0 + dx * f0, z0 + dz * f0, x0 + dx * f1, z0 + dz * f1, gro / 2 + 0.03, yb, yb + dintel, k]); } }   // el paño fijo nunca se atraviesa
-        if (q === 'pc' && ab == null) seg(h0 + 0.04, h1 - 0.04, 0, dintel, mPta, false);
-        if (esP && ab != null && q !== 'pcd' && q !== 'pcd-') { // abierta: la hoja girada 90° desde la bisagra, hacia el lado contrario de quien la abrió
-          const wl = l1 - l0, sg = ab > 0 ? 1 : -1, tow = bis === l0 ? 1 : -1, hx = x0 + dx * (bis + tow * 0.04), hz = z0 + dz * (bis + tow * 0.04), ga = gro / 2 + 0.02;
-          const bA = (t0, t1, y0, y1, m, th) => { const k2 = new THREE.Mesh(CAJA, m); k2.scale.set(t1 - t0, y1 - y0, th); const tm = ga + (t0 + t1) / 2; k2.position.set(hx + nx * sg * tm, yb + (y0 + y1) / 2, hz + nz * sg * tm); k2.rotation.y = ang + Math.PI / 2; k2.castShadow = true; nv(k, k2); k2.userData.noChoca = true; g.add(k2); };
-          if (q === 'pc') bA(0, wl, 0.01, dintel - 0.01, mPta, 0.045);
-          else { const mf = q === 'pa' ? mBl : mat('#3b2f28', { roughness: 0.45, metalness: 0.35 }); bA(0.03, wl - 0.03, 0.07, dintel - 0.07, q === 'pa' ? mVidI : M.mVid, 0.02); bA(0, 0.06, 0, dintel, mf, 0.05); bA(wl - 0.06, wl, 0, dintel, mf, 0.05); bA(0, wl, 0, 0.08, mf, 0.05); bA(0, wl, dintel - 0.08, dintel, mf, 0.05); bA(wl - 0.16, wl - 0.13, 0.95, 1.15, mf, 0.14); }
-          duros.push([hx + nx * sg * ga, hz + nz * sg * ga, hx + nx * sg * (ga + wl), hz + nz * sg * (ga + wl), 0.04, yb, yb + dintel, k, undefined, 'hoja']); }
-        if (q === 'pv1' && ab != null) { const br = mat('#3b2f28', { roughness: 0.45, metalness: 0.35 }); if (l0 > h0 + 0.01 || l1 < h1 - 0.01) { const [f0, f1] = l0 > h0 + 0.01 ? [h0, l0] : [l1, h1]; seg(f0 + 0.02, f1 - 0.02, 0.02, dintel - 0.03, M.mVid, false, 0.02); seg(f0, f1, 0, 0.07, br, false, 0.06); seg(f0, f1, dintel - 0.08, dintel, br, false, 0.06); seg(l0 > h0 + 0.01 ? l0 - 0.035 : l1 - 0.035, l0 > h0 + 0.01 ? l0 + 0.035 : l1 + 0.035, 0, dintel, br, false, 0.06); }
-          seg(h0, h0 + 0.07, 0, dintel, br, false, 0.06); seg(h1 - 0.07, h1, 0, dintel, br, false, 0.06); }
-        if (q === 'pa' && ab != null) seg(h0, h1, dintel - 0.07, dintel + 0.02, mBl, false, 0.04);
-        if (q === 'pv' && ab == null) { const br = mat('#3b2f28', { roughness: 0.45, metalness: 0.35 }), m = (h0 + h1) / 2; seg(h0 + 0.02, h1 - 0.02, 0.02, dintel - 0.03, M.mVid, false, 0.02);
-          for (const [a, b] of [[h0, h0 + 0.09], [m - 0.05, m + 0.05], [h1 - 0.09, h1]]) seg(a, b, 0, dintel, br, false, 0.06); seg(h0, h1, dintel - 0.09, dintel, br, false, 0.06); seg(h0, h1, 0, 0.06, br, false, 0.06);
-          for (const c of [m - 0.16, m + 0.12]) seg(c, c + 0.04, 0.95, 1.25, br, false, 0.1); }
-        // pv1: puerta de vidrio de una hoja y paño fijo, perfil bronce. La hoja va del lado del primer número del hueco (en el plano)
-        if (q === 'pv1' && ab == null) { const br = mat('#3b2f28', { roughness: 0.45, metalness: 0.35 }), sola = h1 - h0 < 1.25, hw = sola ? h1 - h0 : Math.min(0.9, (h1 - h0) * 0.48), cx = sola ? (inv ? h0 : h1) : inv ? h1 - hw : h0 + hw; seg(h0 + 0.02, h1 - 0.02, 0.02, dintel - 0.03, M.mVid, false, 0.02);
-          for (const [a, b] of [[h0, h0 + 0.07], [h1 - 0.07, h1]].concat(sola ? [] : [[cx - 0.035, cx + 0.035]])) seg(a, b, 0, dintel, br, false, 0.06); seg(h0, h1, dintel - 0.08, dintel, br, false, 0.06); seg(h0, h1, 0, 0.07, br, false, 0.06);
-          const hx = sola ? (inv ? h0 + 0.07 : h1 - 0.1) : inv ? cx + 0.07 : cx - 0.1; seg(hx, hx + 0.03, 0.96, 1.16, br, false, 0.12); seg(inv ? hx : hx - 0.1, inv ? hx + 0.13 : hx + 0.03, 1.04, 1.07, br, false, 0.16); }   // manija de palanca y cilindro
-        // pa: puerta de aluminio blanco con vidrio, cierrapuertas arriba y electroimán del lado de la manija (va en el tabique de vidrio)
-        if (q === 'pa' && ab == null) { seg(h0 + 0.02, h1 - 0.02, 0.1, dintel - 0.06, mVidI, false, 0.01); for (const [a, b] of [[h0, h0 + 0.07], [h1 - 0.07, h1]]) seg(a, b, 0, dintel, mBl, false, 0.04); seg(h0, h1, 0, 0.1, mBl, false, 0.03); seg(h0, h1, dintel - 0.07, dintel + 0.02, mBl, false, 0.04);
-          const lado = inv ? -1 : 1, hb = inv ? h0 + 0.12 : h1 - 0.12; seg(hb - 0.015, hb + 0.015, 0.98, 1.12, mBl, false, 0.14); seg(Math.min(h0 + 0.08, h1 - 0.4), Math.min(h0 + 0.4, h1 - 0.1), dintel - 0.14, dintel - 0.06, mBl, false, 0.2);   // manija y cierrapuertas
-          seg(lado > 0 ? h1 - 0.34 : h0 + 0.06, lado > 0 ? h1 - 0.06 : h0 + 0.34, dintel - 0.11, dintel - 0.05, mAcero, false, 0.13); }   // electroimán
-        // pcd / pcd-: puerta corrediza de granero, hoja blanca colgada de un riel de aluminio sobre la pared (del lado de la normal o del otro), corre hacia el principio del hueco
-        if (q === 'pcd' || q === 'pcd-') { const sd = q === 'pcd' ? 1 : -1, w = h1 - h0, mH = mat('#f7f7f5', { roughness: 0.55 }), co = ab != null ? -w + 0.08 : 0;   // abierta: la hoja corrida sobre la pared
-          parte(h0 - 0.04 + co, h1 + 0.04 + co, 0.02, dintel + 0.02, mH, 0.035, sd * (gro / 2 + 0.03)); parte(h0 - w - 0.12, h1 + 0.1, dintel + 0.05, dintel + 0.1, mAcero, 0.03, sd * (gro / 2 + 0.02)); parte(h1 - 0.14 + co, h1 - 0.1 + co, 0.92, 1.18, mAcero, 0.012, sd * (gro / 2 + 0.05)); } } }
-    lleno(s, len); }
+    for (const [a, b, c, d] of rects) if (c - a > 0.01 && d - b > 0.01) { nv(k, caja(g, sal(a), yb - 0.3, sal(b), sal(c), yb + (top ? 0.02 : 0.015), sal(d), mLosa)); sc(nv(k, caja(g, Math.max(a, 0.12 - L / 2), yb - 0.312, Math.max(b, 0.12 - W / 2), Math.min(c, L / 2 - 0.12), yb - 0.3, Math.min(d, W / 2 - 0.12), mCielo, false))); }
+    if (!top) { pisar(k, yb + 0.03, H); suelos.push({ x0: -L / 2, z0: -W / 2, x1: L / 2, z1: W / 2, y: yb, hueco: H }); } }
+  // paredes: las mismas que arman los recintos (tramoPared), con sus aberturas, su vidrio fino, su pintura y su zócalo. Así un edificio que vino de un plano se ve por dentro como uno dibujado a mano
+  const MUROS_P = g.userData.muros = [], PLANTA = Array.from({ length: N }, (_, k) => { const G = nv(k, new THREE.Group()); g.add(G); return G; }), lados = (de, fu) => { const A = [{ m: 'revoqueFino', c: INT }], B = [{ m: 'revoqueFino', c: p.color }]; return de > 0 ? { a: A, b: B } : { a: B, b: A }; }, yeso = [{ m: 'durlock', c: INT }];
+  const TIPO = { e: (dy, de) => ({ grosor: 0.25, color: p.color, caras: lados(de) }), c: dy => ({ tipo: 'vidrio', viga: true, alto: hp - 0.5 - dy, vid: { banda: 'no' } }), g: () => ({ tipo: 'vidrio', vid: { banda: 'no', ciego: 0.9 }, caras: { a: yeso, b: yeso } }), gb: () => ({ tipo: 'vidrio', aluminio: BLA, vid: { banda: 'no' } }), m: () => ({ grosor: 0.06, color: '#dfe2e4' }), i: () => ({ grosor: 0.12, ambos: true, caras: { a: yeso, b: yeso } }) };
+  for (const [wi, [k, t, u0, v0, u1, v1, hs]] of P.muros.entries()) { if (k >= N) continue; const a = [X(v0), Z(u0)], b = [X(v1), Z(u1)], len = Math.hypot(b[0] - a[0], b[1] - a[1]); if (len < 0.05) continue;
+    const G = PLANTA[k], ys = k * hp, dy = k ? -0.015 : 0.025, y = ys + dy, ext = t === 'e' || t === 'c', alto = hp - (ext ? 0 : 0.3) - dy, dx = (b[0] - a[0]) / len, dz = (b[1] - a[1]) / len, nx = -dz, nz = dx, mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2, alBorde = s => Math.min(L / 2 - Math.abs(mx + nx * s), W / 2 - Math.abs(mz + nz * s)), db = alBorde(0.3) - alBorde(-0.3), fu = (Math.abs(db) > 0.02 ? db < 0 : Math.hypot(mx + nx * 0.3, mz + nz * 0.3) >= Math.hypot(mx - nx * 0.3, mz - nz * 0.3)) ? 1 : -1;   // fu: de qué lado de la pared está la calle: del que queda más cerca del borde del edificio
+    const MAS = [], pone = (...q) => MAS.push(q), suma = G => { for (const [s0, s1, y0, y1, gr, m, corr = 0] of MAS) { const q = new THREE.Mesh(CAJA, m); q.scale.set(s1 - s0, y1 - y0, gr); q.position.set(a[0] + dx * (s0 + s1) / 2 + nx * corr, y + (y0 + y1) / 2, a[1] + dz * (s0 + s1) / 2 + nz * corr); q.rotation.y = Math.atan2(-dz, dx); G.add(sombra(q)); } };
+    // los huecos vienen en metros del plano, a lo largo de la pared (en una diagonal, de 0 a 1)
+    const enU = Math.abs(u1 - u0) > 0.05, diag = enU && Math.abs(v1 - v0) > 0.05, a0 = diag ? 0 : enU ? Math.min(u0, u1) : Math.min(v0, v1), es = diag ? len : 1, inv = !diag && (enU ? u1 < u0 : v1 < v0), der = inv ? 'der' : '', HU = [], S = [], abre = DK => ctx && ctx.abiertaK ? ctx.abiertaK(DK) ?? false : false;
+    for (const [hi, [q0, q1, q]] of (hs || []).entries()) { let s0 = (q0 - a0) * es, s1 = (q1 - a0) * es; if (inv) [s0, s1] = [len - s1, len - s0]; s0 = Math.max(0, s0); s1 = Math.min(len, s1); const w = s1 - s0, DK = p.id + '#m' + wi + '-' + hi, ab = PUERTA_PL[q] ? abre(DK) : false;
+      const hoja = (d, w, o) => { PTAS.push({ k: DK, x: a[0] + dx * (d + w / 2), y: ys, z: a[1] + dz * (d + w / 2), nx, nz }); if (o) HU.push({ a: d, w, h: DIN, DK, ...o }); };
+      if (q === 'v') HU.push(t === 'e' ? { k: 'vfijo', a: s0, w, y: 0.9 - dy, h: hp - BA - 0.9, div: 2, mc: NEG } : { k: 'vidriera', a: s0, w, y: 0.12 - dy, h: hp - 0.92, div: 2, mc: NEG });
+      else if (q === 'pc') hoja(s0, w, { k: 'placa', hc: '#8a6448' }); else if (q === 'pv') hoja(s0, w, { k: 'dobvid', mc: BRO });
+      else if (q === 'pv1') { const hw = w < 1.25 ? w : Math.min(0.9, w * 0.48), d = inv ? s1 - hw : s0; hoja(d, hw, { k: 'aluvid', mc: BRO, sent: der }); if (w - hw > 0.01) HU.push({ k: 'vidriera', a: inv ? s0 : d + hw, w: w - hw, y: 0, h: DIN, div: 1, mc: BRO }); }   // una hoja y su paño fijo. La hoja va del lado del primer número del hueco (en el plano)
+      else if (q === 'pa') { hoja(s0, w, { k: 'aluvid', mc: BLA, sent: der }); if (ab === false) { const f = inv ? s0 + 0.06 : s1 - 0.34; pone(f, f + 0.28, DIN - 0.17, DIN - 0.11, 0.17, mAcero); pone((s0 + s1) / 2 - 0.16, (s0 + s1) / 2 + 0.16, DIN - 0.03, DIN + 0.05, 0.2, mat(BLA, { roughness: 0.4 })); } }   // con electroimán y cierrapuertas
+      else { HU.push({ k: 'paso', a: s0, w, h: DIN, hc: PUERTA_PL[q] ? INT : undefined });
+        if (PUERTA_PL[q]) { const sd = q === 'pcd' ? 1 : -1, co = ab !== false ? 0.08 - w : 0, mH = mat('#f7f7f5', { roughness: 0.55 }); hoja(s0, w); if (ab === false) S.push([a[0] + dx * s0, a[1] + dz * s0, a[0] + dx * s1, a[1] + dz * s1, 0.09, y, y + DIN, undefined, undefined, 'puerta']);   // corrediza de granero: la hoja blanca cuelga de un riel sobre la pared y corre hacia el principio del hueco
+          pone(s0 - 0.04 + co, s1 + 0.04 + co, 0.02, DIN + 0.02, 0.035, mH, sd * 0.09); pone(s0 - w - 0.12, s1 + 0.1, DIN + 0.05, DIN + 0.1, 0.03, mAcero, sd * 0.08); pone(s1 - 0.14 + co, s1 - 0.1 + co, 0.92, 1.18, 0.012, mAcero, sd * 0.114); } } }
+    if (t === 'c') pone(0, len, hp - 0.5 - dy, hp - dy, 0.25, mBa); else if (t === 'e') pone(-0.02, len + 0.02, hp - BA - dy, hp - dy, 0.02, mBa, fu * 0.135);
+    const o = { i: wi, tipo: 'maciza', color: INT, aluminio: NEG, y, alto, dentro: -fu, abierta: h => h.DK ? abre(h.DK) : false, ...TIPO[t](dy, -fu) }; vistasPared(G, wi, o, o.alto, o.alto, S, ctx, (G, alto, S) => { tramoPared(G, a, b, { ...o, alto, real: o.alto }, HU, S); if (alto === o.alto) suma(G); }); const VA = []; MUROS_P.push({ i: wi, k, a, b, fu: ext ? fu : 0, m: o.tipo === 'vidrio' ? 0.035 : o.grosor / 2, vid: o.tipo === 'vidrio', baja: o.tipo !== 'vidrio' || !!o.viga, h: o.alto + dy, va: VA });
+    for (const [hi, [q0, q1, q]] of (hs || []).entries()) if (q === 'v') { const s = [q0, q1].map(v => { const w = (v - a0) * es; return inv ? len - w : w; }); VA.push([Math.min(...s), Math.max(...s), t === 'e' ? 0.9 : 0.12, hp - BA]); S.push([a[0] + dx * s[0], a[1] + dz * s[0], a[0] + dx * s[1], a[1] + dz * s[1], t === 'e' ? 0.125 : 0.06, ys, ys + hp - 0.5, undefined, undefined, 'vidrio']); }   // por la ventana se ve, pero cierra el ambiente (luz.js) y no se pasa
+    for (const q of S) { q[7] = k; duros.push(q); } if (S.altos) (duros.altos ||= []).push(...S.altos); if (S.mac) (g.userData.cortes ||= []).push(...S.mac.map(c => ({ P: c.P, lo: c.lo, hi: c.hi }))); }
   // escalera en U: primer tramo por el carril A desde la llegada hasta la meseta, meseta a media altura, segundo tramo por el carril B hasta el piso de arriba
   if (E) for (let k = 0; k < N - 1; k++) { const yb = k * hp, ym = yb + hp / 2, xm0 = X(E.meseta[0]), xm1 = X(E.meseta[1]), xl = X(E.llegada[0]), [a0, a1] = E.uA.map(Z), [b0, b1] = E.uB.map(Z), run = xl - xm1, n = Math.max(6, Math.round(hp / 2 / 0.17)), tr = run / n;
     // cada tramo es una losa con escalones (abajo queda hueco, como una escalera de hormigón), no un bloque macizo hasta el piso
@@ -1955,28 +1883,29 @@ function armarPlano(g, p, M, nv, sc, ctx) { const PTAS = []; const L = p.ancho, 
         const zg = zin - sg * 0.02, P = [[x0, y0 + 0.05], [x1, y1 + 0.05], [x1, y1 + 0.9], [x0, y0 + 0.9]], gv = new THREE.BufferGeometry(); gv.setAttribute('position', new THREE.Float32BufferAttribute([...P[0], zg, ...P[1], zg, ...P[2], zg, ...P[0], zg, ...P[2], zg, ...P[3], zg].map(Number), 3)); gv.computeVertexNormals(); pz(new THREE.Mesh(gv, mVg));
         const d = new THREE.Vector3(x1 - x0, y1 - y0, 0), pm = pz(new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, d.length(), 8), mH)); pm.position.set((x0 + x1) / 2, (y0 + y1) / 2 + 0.92, zg); pm.quaternion.setFromUnitVectors(up, d.normalize()); } }
     // pasamanos del lado de adentro de cada tramo (el hueco entre los dos carriles queda abierto, sin pared)
-    if (!hie && Math.abs((a0 < b0 ? b0 - a1 : a0 - b1)) > 0.08) { const up = new THREE.Vector3(0, 1, 0), mP = M.mBar, za = a0 < b0 ? a1 - 0.04 : a0 + 0.04, zb = a0 < b0 ? b0 + 0.04 : b1 - 0.04;
+    if (!hie && Math.abs((a0 < b0 ? b0 - a1 : a0 - b1)) > 0.08) { const up = new THREE.Vector3(0, 1, 0), mP = mBar, za = a0 < b0 ? a1 - 0.04 : a0 + 0.04, zb = a0 < b0 ? b0 + 0.04 : b1 - 0.04;
       const caño = (P0, P1, r) => { const d = P1.clone().sub(P0), m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, d.length(), 8), mP); m.position.copy(P0).add(P1).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(up, d.normalize()); m.userData.noChoca = true; m.userData.nivel = k; g.add(m); };
       for (const [z, x0, y0, x1, y1] of [[za, xl, yb, xm1, ym], [zb, xm1, ym, xl, yb + hp]]) { const V = (x, y) => new THREE.Vector3(x, y, z); caño(V(x0, y0 + 0.9), V(x1, y1 + 0.9), 0.022);
         for (let t = 0; t <= 1.001; t += 1 / Math.max(1, Math.round(Math.abs(x1 - x0) / 1.1))) { const x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t; caño(V(x, y), V(x, y + 0.92), 0.016); } } }
-    const mE = hie ? mat('#2f3438', { roughness: 0.55, metalness: 0.45 }) : M.mEsc, Lt = lote(g, CAJA, mE, it); if (Lt) { Lt.userData.noChoca = true; Lt.userData.nivel = k; }
+    const mE = hie ? mat('#2f3438', { roughness: 0.55, metalness: 0.45 }) : mEsc, Lt = lote(g, CAJA, mE, it); if (Lt) { Lt.userData.noChoca = true; Lt.userData.nivel = k; }
     sc(nv(k, caja(g, xm0, ym - (hie ? 0.06 : 0.2), Math.min(a0, b0), xm1, ym, Math.max(a1, b1), mE)));
     suelos.push({ rampa: true, x0: xm1, x1: xl, z0: a0, z1: a1, xa: xl, xb: xm1, y0: yb, y1: ym }, { x0: xm0, x1: xm1, z0: Math.min(a0, b0), z1: Math.max(a1, b1), y: ym }, { rampa: true, x0: xm1, x1: xl, z0: b0, z1: b1, xa: xm1, xb: xl, y0: ym, y1: yb + hp });
-    // baranda del piso de arriba alrededor del hueco: del lado del pasillo, sobre el carril A en la llegada, y entre carriles
-    // (el carril A puede quedar de cualquiera de los dos lados: el pasillo está del lado de afuera de A y el hueco entre carriles, del lado de adentro)
-    const ya = yb + hp, aMenor = a0 < b0, uP = aMenor ? a0 : a1, g0 = aMenor ? a1 : b1, g1 = aMenor ? b0 : a0; nv(k + 1, caja(g, xm0, ya, aMenor ? uP - 0.06 : uP, xl, ya + 1.0, aMenor ? uP : uP + 0.06, M.mBar, false)); nv(k + 1, caja(g, xl - 0.05, ya, a0, xl, ya + 1.0, a1, M.mBar, false));
-    { const gm = (g0 + g1) / 2; nv(k + 1, caja(g, xm1, ya, gm - 0.025, xl, ya + 1.0, gm + 0.025, M.mBar, false)); } }   // entre carriles: baranda fina arriba; abajo el hueco queda abierto (sin muro)
-  // techo: pretil oscuro y turbina de ventilación
-  const Ht = N * hp; for (const [a, b, c, d] of [[-L / 2, -W / 2, L / 2, -W / 2 + 0.2], [-L / 2, W / 2 - 0.2, L / 2, W / 2], [-L / 2, -W / 2, -L / 2 + 0.2, W / 2], [L / 2 - 0.2, -W / 2, L / 2, W / 2]]) { nv(N, caja(g, a, Ht - 0.6, b, c, Ht + 0.05, d, M.mFr)); nv(N, caja(g, a, Ht + 0.05, b, c, Ht + 0.9, d, M.mFach)); }
-  nv(N, cil(g, L / 2 - 2, Ht, -W / 2 + 1.5, 0.08, 0.7, mat('#9aa0a6', { metalness: 0.6, roughness: 0.4 }))); nv(N, cil(g, L / 2 - 2, Ht + 0.7, -W / 2 + 1.5, 0.28, 0.4, mat('#b9bec3', { metalness: 0.7, roughness: 0.35 }), BOLA));
-  if (p.corte) g.traverse(m => { if (m.isMesh && m.userData.nivel > 0) m.visible = false; });
+    // baranda del piso de arriba alrededor del hueco: en los costados que no tienen una pared al lado, y en la llegada, hasta donde desemboca el carril B
+    const ya = yb + hp, z0 = Math.min(a0, b0), z1 = Math.max(a1, b1), cerca = (x, z) => MUROS_P.some(w => { const dx = w.b[0] - w.a[0], dz = w.b[1] - w.a[1], t = Math.max(0, Math.min(1, ((x - w.a[0]) * dx + (z - w.a[1]) * dz) / (dx * dx + dz * dz || 1))); return w.k === k + 1 && Math.hypot(w.a[0] + dx * t - x, w.a[1] + dz * t - z) < 0.35; });
+    for (const [A, B] of [[[xm0, z0 - 0.04], [xl, z0 - 0.04]], [[xm0, z1 + 0.04], [xl, z1 + 0.04]], [[xm0 - 0.04, z0], [xm0 - 0.04, z1]], a0 < b0 ? [[xl + 0.04, z0], [xl + 0.04, b0]] : [[xl + 0.04, b1], [xl + 0.04, z1]]]) { const n = Math.max(1, Math.round(Math.hypot(B[0] - A[0], B[1] - A[1]) / 0.25)), en = i => [A[0] + (B[0] - A[0]) * i / n, A[1] + (B[1] - A[1]) * i / n];
+      for (let i = 0, s = -1; i <= n; i++) { const no = i === n || cerca(...en(i + 0.5)); if (!no && s < 0) s = i; if (no && s >= 0) { const [q, r] = [en(s), en(i)]; if (i - s > 1) { baranda(PLANTA[k + 1], [[q[0], ya + 0.03, q[1]], [r[0], ya + 0.03, r[1]]], hie ? 'vidrio' : 'cano', hie ? '#2f3438' : '#454b51', 0.97); duros.push([...q, ...r, 0.04, ya, ya + 1, k + 1]); } s = -1; } } } }
+  for (const G of PLANTA) { aplanar(G); G.traverse(m => { if (m.isMesh) sc(m); }); }
+  // la azotea: pretil del color de la fachada, membrana, y la turbina en la punta (oficinas.js)
+  { const Ht = N * hp, O = new NV.Obrador(), F = new NV.Obrador(), C = [[-L / 2, -W / 2], [L / 2, -W / 2], [L / 2, W / 2], [-L / 2, W / 2]], fa = c => [c, 0.72, 0, 'hormigon']; O.riel(C, [[0, Ht + 0.9], [-0.03, Ht + 0.9], [-0.03, Ht + 0.05]], fa(p.color), { cerrado: true }); O.riel(C, [[0, Ht + 0.052], [-0.045, Ht + 0.05], [-0.045, Ht - 0.6], [0, Ht - 0.6]], fa(p.franjas), { cerrado: true });
+    OF.azotea(O, F, L / 2, W / 2, Ht, { sube: 0.9, e: 0.2, co: p.color, extractores: [[L / 2 - 2, -W / 2 + 1.5]] }); nv(N, NV.monta(g, O, { noChoca: true })); nv(N, NV.monta(g, F, { fino: 80, noChoca: true })); }
+  if (p.corte) { g.userData.abierto = 0; for (const m of g.children) if (m.userData.nivel > 0) m.visible = false; }
   // lo que no se atraviesa, en metros del edificio (sirve aunque el edificio esté girado): las paredes ya se anotaron una por una; el resto (losas, barandas, pretil) sale de su caja
   g.updateMatrixWorld(true); g.traverse(m => { if (!m.isMesh || m.isInstancedMesh || m.userData.noChoca) return; const b = new THREE.Box3().setFromObject(m); if (b.isEmpty() || b.max.y < 0.35) return; m.userData.noChoca = true;
     const ex = b.max.x - b.min.x, ez = b.max.z - b.min.z, cx = (b.min.x + b.max.x) / 2, cz = (b.min.z + b.max.z) / 2; const nv2 = m.userData.nivel || 0; duros.push(ex >= ez ? [b.min.x + ez / 2, cz, b.max.x - ez / 2, cz, ez / 2, b.min.y, b.max.y, nv2] : [cx, b.min.z + ex / 2, cx, b.max.z - ex / 2, ex / 2, b.min.y, b.max.y, nv2]); });
   // luz: paneles en el cielorraso de cada piso (de noche encendidos, con su mancha de luz en el piso) y apliques afuera, sobre las dos fachadas largas
   try { for (let k = 0; k < N; k++) { const it = [], yy = k * hp + hp - 0.26; for (let x = -L / 2 + 1.5; x < L / 2 - 0.9; x += 3) for (let z = -W / 2 + 1.4; z < W / 2 - 0.9; z += 2.6) it.push([x, yy, z, 0, 1.2, 0.03, 0.3]);
-      const lp = lote(g, CAJA, oscuro() ? neon('#ffe6bd') : mat('#fffdf5', { roughness: 0.3, emissive: '#ffe9c4', emissiveIntensity: 0.55 }), it, false); if (lp) sc(nv(k, lp)); if (oscuro()) for (const q of it) { const pz = pozo(g, q[0], q[2], 2.4, '#ffd9a0', 0.15); pz.position.y = k * hp + 0.1; sc(nv(k, pz)); } }
-    const nA = Math.max(1, Math.round((L - 3) / 6)); for (const zz of [-W / 2 - 0.13, W / 2 + 0.13]) for (let i = 0; i <= nA; i++) { const x = -L / 2 + 1.5 + i * (L - 3) / nA, ya = Math.min(hp - 0.45, 3.1); caja(g, x - 0.16, ya, zz - 0.11, x + 0.16, ya + 0.09, zz + 0.11, mat('#2a2c31', { metalness: 0.6, roughness: 0.4 }), false); caja(g, x - 0.13, ya - 0.012, zz - 0.09, x + 0.13, ya, zz + 0.09, oscuro() ? neon('#ffe2b0') : mat('#f4f1e6', { roughness: 0.3 }), false); if (oscuro()) sc(pozo(g, x, zz + Math.sign(zz) * 1.3, 3.8, '#ffd9a0', 0.3)); } } catch (e) { console.warn('luz del edificio', e); }
+      const lp = lote(g, CAJA, oscuro() ? neon('#ffe6bd') : mat('#fffdf5', { roughness: 0.3, emissive: '#ffe9c4', emissiveIntensity: 0.55 }), it, false); if (lp) { sc(nv(k, lp)).userData.cielo = true; if (p.corte) lp.visible = false; } if (oscuro()) for (const q of it) { const pz = pozo(g, q[0], q[2], 2.4, '#ffd9a0', 0.15); pz.position.y = k * hp + 0.1; sc(nv(k, pz)); } }
+    const nA = Math.max(1, Math.round((L - 3) / 6)); for (const zz of [-W / 2 - 0.13, W / 2 + 0.13]) for (let i = 0; i <= nA; i++) { const x = -L / 2 + 1.5 + i * (L - 3) / nA, ya = Math.min(hp - 0.45, 3.1); for (const q of [caja(g, x - 0.16, ya, zz - 0.11, x + 0.16, ya + 0.09, zz + 0.11, mat('#2a2c31', { metalness: 0.6, roughness: 0.4 }), false), caja(g, x - 0.13, ya - 0.012, zz - 0.09, x + 0.13, ya, zz + 0.09, oscuro() ? neon('#ffe2b0') : mat('#f4f1e6', { roughness: 0.3 }), false)]) nv(0, q).userData.cielo = true; if (oscuro()) sc(pozo(g, x, zz + Math.sign(zz) * 1.3, 3.8, '#ffd9a0', 0.3)); } } catch (e) { console.warn('luz del edificio', e); }
   g.userData.segs = duros; g.userData.suelos = suelos; g.userData.altoPiso = hp; g.userData.pisos = N; g.userData.puertasPl = PTAS; return g; }
 
 // ---------- nave logística: el galpón de un parque, con el frente hacia +z. Andenes numerados (portón, marco, visera y defensas), portones a nivel,

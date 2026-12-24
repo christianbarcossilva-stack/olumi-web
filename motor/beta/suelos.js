@@ -4,8 +4,8 @@
 // también: las huellas siguen curvas largas (las de nivel de una suma de ondas), cada losa y cada parche tienen su propio azar, y las manchas salen del ruido.
 // En la calle y en la vereda el dibujo sigue el camino: la malla trae aVia (metros desde el medio, metros a lo largo, medio ancho y si ahí hay orilla).
 import * as THREE from 'three';
-import { texturaPiso, CAMPO } from './vegetacion.js?v=41';
-import { PASTO_GLSL, NUBE } from './cesped.js?v=2';
+import { texturaPiso, CAMPO } from './vegetacion.js?v=42';
+import { PASTO_GLSL, NUBE } from './cesped.js?v=3';
 import { ruido } from './ruido.js?v=1';
 
 // a: color, b: color de la otra parte, m: cuánto pesan [nube grande, manchas, grano, piedritas], junta: losas [metros, metros], r: aspereza, hierba: briznas de cerca,
@@ -27,6 +27,15 @@ export function parecido(k) { if (!/^#/.test(k || '')) return k; let v = PARECE.
 export const tinteDe = k => { const q = parecido(k); return S[q].hierba ? '#' + tono(k).lerp(tono(S[q].a), 0.55).getHexString() : k; };   // un verde se arrima al del campo, así parece otro potrero y no una alfombra
 
 // ---------- el dibujo, punto por punto ----------
+// el pasto del piso: el tono del lugar y, de cerca, las briznas. La misma cuenta para el suelo y para la franja del borde: si no, se ve dónde empieza una y termina el otro.
+// br, me: el dibujo de las briznas y su promedio · n2, n3: paGrano y el ruido a 3,7 metros · w: cuánto pesan el grano, las semillas y las briznas
+const CESPED = PASTO_GLSL + `
+vec3 paPiso( sampler2D ru, sampler2D br, float me, vec2 p, vec3 a, vec3 b, float fp, vec4 n2, vec4 n3, vec3 w ) { float cerca = 1.0 - smoothstep( 0.008, 0.05, fp ); vec4 n4 = texture2D( ru, p / 0.83 );
+  vec3 c = paTono( ru, p, a, b, fp, n2 ), h = mix( texture2D( br, p / 1.5 ).rgb, texture2D( br, mat2( 0.8, -0.6, 0.6, 0.8 ) * p / 2.1 ).rgb, smoothstep( 0.4, 0.6, n2.g ) );
+  float l = 1.0 + ( n3.r - 0.5 ) * w.x * cerca + ( n4.a - 0.5 ) * 2.0 * w.y + ( n4.r - 0.5 ) * w.x; l *= mix( 1.0, clamp( dot( h, vec3( 0.33, 0.5, 0.17 ) ) / me, 0.6, 1.4 ), ( 1.0 - smoothstep( 0.02, 0.09, fp ) ) * w.z * 0.8 );
+  return max( l, 0.12 ) * mix( c, c * mix( vec3( 1.06, 1.0, 0.8 ), vec3( 0.92, 1.04, 0.95 ), n3.g ), 0.35 * cerca ); }
+vec3 paNoche( vec3 c, float noche ) { return mix( vec3( dot( c, vec3( 0.2126, 0.7152, 0.0722 ) ) ), c, noche > 0.5 ? 0.42 : 1.0 ); }   // de noche casi no se ven los colores: al lado de un farol o de una ventana el verde quedaba flúo
+`;
 const FS = `#include <common>
 varying vec2 vSuW; uniform sampler2D tSuR; uniform sampler2D tSuD; uniform vec3 uSuA; uniform vec3 uSuB; uniform vec4 uSuM; uniform vec4 uSuJ; uniform float uSuP; vec2 suN = vec2( 0.0 ); float suR = 0.0;
 #ifdef SUELO_VIA
@@ -35,7 +44,7 @@ varying vec4 vSuV;
 #ifdef SUELO_FLOJO
 varying vec2 vSur; uniform vec3 uVeA; uniform vec3 uVeB; uniform float uSurco;
 #endif
-${PASTO_GLSL}uniform float uNu;
+${CESPED}uniform float uNu;
 float suH( vec2 i ) { return fract( sin( dot( i, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }
 float suK( vec2 i ) { vec3 p = fract( i.xyx * 0.1031 ); p += dot( p, p.yzx + 33.33 ); return fract( ( p.x + p.y ) * p.z ); }   // otro azar, sin seno (D. Hoskins): da lo mismo en todas las placas
 // a cuántos metros está el camino más cercano: x = metros (con signo), y = cuál es. Los caminos van todos más o menos para el mismo lado, ondulando, cada sp metros
@@ -47,19 +56,14 @@ const MAPA = `#include <map_fragment>
   // cada escala se apaga cuando entran muchas repeticiones en la pantalla: de muy lejos queda el tono parejo y no un mosaico
   vec2 dpx = dFdx( p ), dpy = dFdy( p ); float fp = max( length( dpx ), length( dpy ) ), cerca = 1.0 - smoothstep( 0.008, 0.05, fp ), medio = 1.0 - smoothstep( 0.1, 0.5, fp ); n2 = mix( n2, vec4( 0.5 ), smoothstep( 0.07, 0.26, fp ) ); n1 = mix( n1, vec4( 0.5 ), smoothstep( 0.3, 1.1, fp ) ); n0 = mix( n0, vec4( 0.5 ), smoothstep( 1.2, 4.0, fp ) );
   float gr = n0.b * 0.6 + n1.b * 0.4, me = n1.g * 0.4 + n2.g * 0.6, k = smoothstep( 0.3, 0.75, gr * 0.55 + n2.b * 0.45 );
-  #ifdef SUELO_HIERBA
-  vec3 c = paTono( tSuR, p, uSuA, uSuB, fp ); float l = 1.0 + ( n3.r - 0.5 ) * uSuM.z * cerca, pisa = 0.0;
-#else
-  vec3 c = mix( uSuA, uSuB, k * 0.7 ); float l = 1.0 + ( gr - 0.5 ) * 2.0 * uSuM.x + ( me - 0.5 ) * 2.0 * uSuM.y + ( n3.r - 0.5 ) * 2.0 * uSuM.z, pisa = 0.0;
-#endif
 #ifdef SUELO_HIERBA
-  vec4 n4 = texture2D( tSuR, p / 0.83 ); l += ( n4.a - 0.5 ) * 2.0 * uSuM.w + ( n4.r - 0.5 ) * uSuM.z;
-  vec3 ce = mix( texture2D( tSuC, p / 2.5 ).rgb, texture2D( tSuC, g1 * p / 3.4 ).rgb, smoothstep( 0.4, 0.6, n2.g ) ); float lc = dot( ce, vec3( 0.33, 0.5, 0.17 ) ) / uSuK; float ne = 1.0 - smoothstep( 0.012, 0.05, length( fwidth( p ) ) ); l *= mix( 1.0, clamp( lc, 0.6, 1.4 ), ne * uSuJ.w * 0.8 ); c = mix( c, c * mix( vec3( 1.06, 1.0, 0.8 ), vec3( 0.92, 1.04, 0.95 ), n3.g ), 0.35 * cerca );
+  vec3 c = paPiso( tSuR, tSuC, uSuK, p, uSuA, uSuB, fp, n2, n3, vec3( uSuM.zw, uSuJ.w ) ); float l = 1.0, pisa = 0.0;
 #ifdef SUELO_CAMPO
   float fu = smoothstep( uCa.z, uCa.z + 170.0, length( p - uCa.xy ) ) * uCa.w; if ( fu > 0.0 ) { vec2 q = mat2( 0.978, 0.208, -0.208, 0.978 ) * p; float fi = floor( q.y / 170.0 ), an = 210.0 + 100.0 * suH( vec2( fi, 9.0 ) ); q.x += 260.0 * suH( vec2( fi, 3.0 ) ); vec2 i = vec2( floor( q.x / an ), fi ), f = vec2( fract( q.x / an ) * an, fract( q.y / 170.0 ) * 170.0 ); float t = suH( i ), u = suH( i + 31.0 ), bo = min( min( f.x, an - f.x ), min( f.y, 170.0 - f.y ) );
     vec3 cc = t < 0.42 ? vec3( 1.0 ) : t < 0.64 ? vec3( 1.14, 1.06, 0.95 ) : t < 0.8 ? vec3( 0.86, 0.94, 0.84 ) : t < 0.92 ? vec3( 1.36, 1.19, 1.0 ) : vec3( 1.3, 1.02, 0.95 ); cc *= ( 0.95 + 0.1 * u ) * ( 1.0 - 0.13 * ( 1.0 - smoothstep( 0.8, 2.6 + fp * 0.7, bo ) ) ); if ( t > 0.64 ) cc *= 1.0 + 0.06 * sin( ( u < 0.5 ? q.x : q.y ) * 1.9 ) * ( 1.0 - smoothstep( 0.25, 0.9, fp ) ); c *= mix( vec3( 1.0 ), cc, fu * 0.85 ); }   // potreros, rastrojos y alguna tierra arada, con su alambrado
 #endif
 #else
+  vec3 c = mix( uSuA, uSuB, k * 0.7 ); float l = 1.0 + ( gr - 0.5 ) * 2.0 * uSuM.x + ( me - 0.5 ) * 2.0 * uSuM.y + ( n3.r - 0.5 ) * 2.0 * uSuM.z, pisa = 0.0;
   // piedras: dos tamaños del mismo dibujo, girados, así no se ve la repetición
   vec4 q1 = texture2D( tSuD, p / SU_ESC ), q2 = texture2D( tSuD, g2 * p / ( SU_ESC * 2.3 ) ); float pi = mix( q1.b, q2.b, 0.4 ) - 0.5;
   // el uso: por dónde pasan las ruedas (dos familias de caminos que se cruzan) y dónde quedó mojado o engrasado
@@ -134,7 +138,7 @@ const MAPA = `#include <map_fragment>
 #endif
   diffuseColor.rgb = c * max( l, 0.12 ) * paNube( tSuR, p, uNu );
 #ifdef SUELO_HIERBA
-  if ( uLuz.f1.w > 0.5 ) diffuseColor.rgb = mix( vec3( dot( diffuseColor.rgb, vec3( 0.2126, 0.7152, 0.0722 ) ) ), diffuseColor.rgb, 0.42 );   // de noche casi no se ven los colores: al lado de un farol o de una ventana el verde quedaba flúo
+  diffuseColor.rgb = paNoche( diffuseColor.rgb, uLuz.f1.w );
 #endif
   }`;
 const MT = new Map();
@@ -143,24 +147,24 @@ export function suelo3d(k, o = {}, escala = 1) { const q = S[k]; if (!q) return 
   m = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: q.r, metalness: 0, ...oo }); m.roughness = q.r; m.defines = { ...m.defines, ...(hierba ? { SUELO_HIERBA: 1, ...(q.campo ? { SUELO_CAMPO: 1 } : {}) } : { SUELO_T: t, ...(t ? {} : { SUELO_FLOJO: 1 }), SU_ESC: t === 2 ? '1.15' : t === 0 ? '1.45' : '1.9' }), ...(V ? { SUELO_VIA: 1 } : {}) };
   m.onBeforeCompile = sh => { Object.assign(sh.uniforms, u); sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vSuW;\n#ifdef SUELO_VIA\nattribute vec4 aVia; varying vec4 vSuV;\n#endif\n#ifdef SUELO_FLOJO\nvarying vec2 vSur;\n#endif').replace('#include <project_vertex>', '#include <project_vertex>\nvSuW = ( modelMatrix * vec4( transformed, 1.0 ) ).xz;\n#ifdef SUELO_VIA\nvSuV = aVia;\n#endif\n#ifdef SUELO_FLOJO\nvSur = uv;\n#endif'); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', FS + (hierba ? ' uniform sampler2D tSuC; uniform float uSuK; uniform vec4 uCa;' : '')).replace('#include <map_fragment>', MAPA)
     .replace('#include <lights_fragment_end>', hierba ? '#include <lights_fragment_end>\nluCont *= mix( 0.3, 1.0, smoothstep( 14.0, 34.0, length( vViewPosition ) ) );' : '#include <lights_fragment_end>').replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = clamp( roughnessFactor + suR, 0.3, 1.0 );').replace('#include <normal_fragment_maps>', hierba ? '#include <normal_fragment_maps>' : '#include <normal_fragment_maps>\nnormal = normalize( normal + ( viewMatrix * vec4( suN.x, 0.0, suN.y, 0.0 ) ).xyz );'); };
-  m.customProgramCacheKey = () => 'suelo12' + (hierba ? q.campo ? 'c' : 'h' : t) + (V ? 'v' : ''); m.name = 'suelo:' + k; m.userData.suelo3d = k; m.userData.alb = mediaSuelo(k); MT.set(key, m); return m; }
+  m.customProgramCacheKey = () => 'suelo13' + (hierba ? q.campo ? 'c' : 'h' : t) + (V ? 'v' : ''); m.name = 'suelo:' + k; m.userData.suelo3d = k; m.userData.alb = mediaSuelo(k); MT.set(key, m); return m; }
 
 // ---------- el encuentro de dos suelos ----------
 // Una franja sobre el borde. Contra lo verde, los dos se meten uno en el otro: manchones de tierra hacia el pasto y pasto hacia la tierra, con el mismo dibujo
 // de cada suelo (no se nota dónde empieza la franja) y matas de verdad encima. Contra otro piso duro, apenas una línea de suciedad.
 const DURO = new Set(['hormigon', 'calzada', 'asfalto', 'adoquin', 'calle', 'vereda']), MB = new Map();
 function matBorde(k0) { if (MB.has(k0)) return MB.get(k0); const k = parecido(k0), q = { ...(S[DURO.has(k) ? 'tierra' : k] || S.tierra), ...(k !== k0 && !DURO.has(k) ? { a: tinteDe(k0), b: tinteDe(k0) } : {}) }, g = S.pasto, ce = texturaPiso('cesped'), u = { tSuR: { value: ruido() }, uNu: NUBE, tSuD: { value: texturaPiso('piso').t }, tSuC: { value: ce.t }, uSuK: ce.media, uSuA: { value: tono(q.a) }, uSuB: { value: tono(q.b) }, uGA: { value: tono(g.a) }, uGB: { value: tono(g.b) } };
-  const m = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.97, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -8, polygonOffsetUnits: -8 });
+  const m = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.97, transparent: true, blending: THREE.CustomBlending, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -8, polygonOffsetUnits: -8 });   // la transparencia de la imagen es de la sombra de contacto (sombreado.js): si la franja la pisa, el escalón entre los dos suelos sale como una raya oscura
   m.onBeforeCompile = sh => { Object.assign(sh.uniforms, u); sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aB; varying vec3 vB; varying vec2 vSuW;').replace('#include <project_vertex>', '#include <project_vertex>\nvB = aB; vSuW = ( modelMatrix * vec4( transformed, 1.0 ) ).xz;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vB; varying vec2 vSuW; uniform sampler2D tSuR; uniform sampler2D tSuD; uniform sampler2D tSuC; uniform float uSuK; uniform vec3 uSuA; uniform vec3 uSuB; uniform vec3 uGA; uniform vec3 uGB; uniform float uNu;' + PASTO_GLSL).replace('#include <map_fragment>', `{ vec2 p = vSuW; mat2 g1 = mat2( 0.8, -0.6, 0.6, 0.8 ), g2 = mat2( 0.28, 0.96, -0.96, 0.28 ); vec4 n0 = texture2D( tSuR, p / 233.0 ), n1 = texture2D( tSuR, g1 * p / 71.0 ), n2 = texture2D( tSuR, g2 * p / 17.3 ), n3 = texture2D( tSuR, g1 * p / 3.7 ), n4 = texture2D( tSuR, p / 1.1 );
-      float fp = max( length( dFdx( p ) ), length( dFdy( p ) ) ), gr = n0.b * 0.6 + n1.b * 0.4, k = smoothstep( 0.3, 0.75, gr * 0.55 + n2.b * 0.45 ), l = 1.0 + ( gr - 0.5 ) * 0.1 + ( n1.g * 0.4 + n2.g * 0.6 - 0.5 ) * 0.14, d = vB.y, verde = vB.x < 0.0 ? 1.0 : 0.0, op = 1.0;
-      vec3 tc = texture2D( tSuC, p / 2.5 ).rgb; float td = texture2D( tSuD, p / 1.45 ).b;   // antes de cualquier condicional: adentro, en el límite, la placa lee un nivel cualquiera y quedaban puntos negros
-      float am = vB.z > 3.5 ? 0.1 : 1.0, e = paBorde( tSuR, p, vB.x, am ), an = 0.03 + fp, al = ( verde > 0.5 ? smoothstep( - an, an, e ) : smoothstep( - an, an, - e ) ) * ( 1.0 - smoothstep( 0.82, 1.0, d ) ); if ( abs( vB.x ) < 0.025 + fp && vB.z > 2.0 ) { verde = step( 0.0, e ); al = 1.0; }   // un solo límite, ondulado: de un lado pasto, del otro el piso
-      if ( vB.z < 2.0 ) { op = vB.z; al = smoothstep( 0.0, 0.42, 1.0 - d - n3.g * 0.75 + 0.16 ); verde = 0.0; l *= 0.82; }
-      if ( verde > 0.5 ) { vec3 c = paTono( tSuR, p, uGA, uGB, fp ); l = 1.0; float lc = dot( tc, vec3( 0.33, 0.5, 0.17 ) ) / uSuK; l *= mix( 1.0, clamp( lc, 0.45, 1.7 ), 1.0 - smoothstep( 0.012, 0.05, fp * 2.0 ) ); diffuseColor.rgb = mix( c, vec3( 0.196, 0.187, 0.079 ), 0.25 * n4.b ) * l;
-        if ( uLuz.f1.w > 0.5 ) diffuseColor.rgb = mix( vec3( dot( diffuseColor.rgb, vec3( 0.2126, 0.7152, 0.0722 ) ) ), diffuseColor.rgb, 0.42 ); }
-      else diffuseColor.rgb = mix( uSuA, uSuB, k * 0.7 ) * ( l + ( td - 0.5 ) * 0.5 * ( 1.0 - smoothstep( 0.05, 0.3, fp ) ) );
-      diffuseColor.rgb *= 1.0 - 0.24 * ( 1.0 - smoothstep( 0.0, 0.3, abs( e ) ) ) * step( 2.0, vB.z ); diffuseColor.rgb *= paNube( tSuR, p, uNu ); diffuseColor.a = al * op; }`); }; m.customProgramCacheKey = () => 'borde7'; m.userData.junta = true; MB.set(k0, m); return m; }
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vB; varying vec2 vSuW; uniform sampler2D tSuR, tSuD, tSuC; uniform float uSuK, uNu; uniform vec3 uSuA, uSuB, uGA, uGB;' + CESPED).replace('#include <map_fragment>', `{ vec2 p = vSuW; mat2 g1 = mat2( 0.8, -0.6, 0.6, 0.8 ); float fp = max( length( dFdx( p ) ), length( dFdy( p ) ) ); vec4 n0 = texture2D( tSuR, p / 233.0 ), n1 = texture2D( tSuR, g1 * p / 71.0 ), n2 = paGrano( tSuR, p, fp ), n3 = texture2D( tSuR, g1 * p / 3.7 );
+      // los dos suelos, enteros y antes de cualquier condicional: adentro, en el límite, la placa lee un nivel cualquiera y quedaban puntos negros
+      float gr = n0.b * 0.6 + n1.b * 0.4; vec3 pasto = paNoche( paPiso( tSuR, tSuC, uSuK, p, uGA, uGB, fp, n2, n3, vec3( 0.1, 0.0, 1.0 ) ), uLuz.f1.w ), piso = mix( uSuA, uSuB, smoothstep( 0.3, 0.75, gr * 0.55 + n2.b * 0.45 ) * 0.7 ) * ( 1.0 + ( gr - 0.5 ) * 0.1 + ( n1.g * 0.4 + n2.g * 0.6 - 0.5 ) * 0.14 + ( texture2D( tSuD, p / 1.45 ).b - 0.5 ) * 0.5 * ( 1.0 - smoothstep( 0.05, 0.3, fp ) ) );
+      // un solo límite, ondulado y desflecado: de un lado pasto, del otro el piso. De lejos ya no se ven las matas que lo tapan y los dos se funden de a poco
+      float adentro = step( vB.x, 0.0 ), am = vB.z > 3.5 ? 0.1 : 1.0, le = am * smoothstep( 8.0, 45.0, length( vViewPosition ) ), e = paBorde( tSuR, p, vB.x, am ) + am * 0.7 * ( texture2D( tSuR, p / 0.83 ).r - 0.5 ), an = 0.03 + 0.05 * am + fp + 0.6 * le, pa = smoothstep( - an, an, e ), fin = 1.0 - smoothstep( 0.82, 1.0, vB.y );
+      if ( vB.z < 2.0 ) { diffuseColor = vec4( piso * 0.82, vB.z * smoothstep( 0.0, 0.42, 1.16 - vB.y - n3.g * 0.75 ) ); }   // contra otro piso duro, suciedad
+      else if ( abs( vB.x ) < 0.025 + fp ) diffuseColor = vec4( mix( piso, pasto, pa ), 1.0 );   // justo en el canto, los dos
+      else diffuseColor = vec4( mix( piso, pasto, adentro ), fin * mix( 1.0 - pa, pa, adentro ) );
+      diffuseColor.rgb *= ( 1.0 - 0.24 * ( 1.0 - le ) * ( 1.0 - smoothstep( 0.0, 0.3, abs( e ) ) ) * step( 2.0, vB.z ) ) * paNube( tSuR, p, uNu ); }`); }; m.customProgramCacheKey = () => 'borde9'; m.userData.junta = true; MB.set(k0, m); return m; }
 // pts: el contorno (o una línea abierta con lado = hacia dónde queda «afuera», 1 o -1). afuera(x, z) dice qué hay del otro lado. k: qué suelo es este
 export function ribete(g, pts, y, afuera, k, lado = 0) { const n = pts.length, abierta = !!lado; if (n < (abierta ? 2 : 3)) return null; let s = lado; if (!abierta) { let A = 0; for (let i = 0; i < n; i++) { const a = pts[i], b = pts[(i + 1) % n]; A += a[0] * b[1] - b[0] * a[1]; } s = A > 0 ? 1 : -1; } const P = [], B = [], I = [], dk = DURO.has(parecido(k));
   for (let i = 0; i < (abierta ? n - 1 : n); i++) { const a = pts[i], b = pts[(i + 1) % n], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l < 0.3) continue; const dx = (b[0] - a[0]) / l, dz = (b[1] - a[1]) / l, nx = s * dz, nz = -s * dx, m = Math.max(1, Math.ceil(l / 4));   // nx, nz: hacia afuera

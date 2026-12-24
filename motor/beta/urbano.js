@@ -4,9 +4,9 @@
 //   parada  refugio de caño y vidrio con su banco, la chapa con caída al frente, la columna con el cartel y un papelero.
 // Las líneas van en una sola malla por color (detalles.js, Pinta) y lo demás es liso: los lotes juntan todo.
 import * as THREE from 'three';
-import { suelo3d } from './suelos.js?v=41';
-import { Pinta } from './detalles.js?v=52';
-import { liso, caja, tubo, tabla, madera } from './aberturas.js?v=45';
+import { suelo3d } from './suelos.js?v=42';
+import { Pinta } from './detalles.js?v=53';
+import { liso, caja, tubo, tabla, madera } from './aberturas.js?v=46';
 import { oscuro, alHora } from './escena.js?v=1';
 
 const PI = Math.PI, BLANCO = '#eef0ea', TX = new Map(), tex = (k, w, h, f, o = {}) => { if (TX.has(k)) return TX.get(k); const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = o.color ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = 8; if (o.repite) t.wrapS = t.wrapT = THREE.RepeatWrapping; TX.set(k, t); return t; };

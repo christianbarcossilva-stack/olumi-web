@@ -1,10 +1,10 @@
 // Motor común · instalaciones a la vista (22/12): bandejas portacables, caños, ductos de aire y cablecanal, cajas y registros.
 // Se dibujan como una línea y se arman solas: codos donde dobla, T donde se encuentran, bajadas en las puntas, soportes al techo o a la pared, y la cuenta de metros y piezas para pedir el material.
 // Una línea es una lista de puntos [x, z] a la altura «y» de la pieza; bajaA y bajaB dicen hasta qué altura baja cada punta (vacío: no baja).
-import { THREE } from './nucleo.js?v=66';
-import { liso, doble, caja, tubo, compactar } from './aberturas.js?v=45';
-import * as AF from './afuera.js?v=46';
-import { cajaDe } from './red3d.js?v=25';
+import { THREE } from './nucleo.js?v=67';
+import { liso, doble, caja, tubo, compactar } from './aberturas.js?v=46';
+import * as AF from './afuera.js?v=47';
+import { cajaDe } from './red3d.js?v=26';
 
 const PI = Math.PI, V = (x, y, z) => new THREE.Vector3(x, y, z), num = (k, n, min, max, paso, ph, si) => ({ k, n, t: 'num', min, max, paso, ...(ph != null ? { ph: () => ph } : {}), ...(si ? { si } : {}) }), sel = (k, n, ops, si) => ({ k, n, t: 'sel', ops, ...(si ? { si } : {}) }), sin = () => '', tiene = v => v !== '' && v != null && v !== false;
 const LARGO = { bandeja: 3, canos: 3, ductoaire: 1.2, cablecanal: 2 };   // de cuántos metros viene cada barra
@@ -143,7 +143,7 @@ export function tendido(M) {
   const largo = P => P.reduce((s, q, i) => i ? s + Math.hypot(q[0] - P[i - 1][0], q[1] - P[i - 1][1]) : 0, 0);
   function pasar(e) { const L = M.ED.linea; ult = e; const q = donde(e, L), p = L.p || L.tpl; if (!q) { plomada(null); return; } const y = !L.pts.length ? L.yDe ?? L.yMuro ?? yDe(p) : yDe(p); plomada(q, y); const a = L.pts[L.pts.length - 1];
     if (!a) M.medir(`a ${fmt(y)} m del piso`, q[0], q[1], base() + y + 0.1); else { L.p.pts = [...L.pts, ...(L.extra || []), q]; if (largo(L.p.pts) > 0.02) M.rehacer(L.p); const d = Math.hypot(q[0] - a[0], q[1] - a[1]); M.medir(num ? `${num} m · Enter lo fija` : `${fmt(L.extra ? largo([a, ...L.extra, q]) : d)} m · ${L.en ? 'se une a la otra' : L.rack ? 'baja al rack' : `a ${fmt(y)} m`}`, (a[0] + q[0]) / 2, (a[1] + q[1]) / 2, base() + y + 0.15); } }
-  function clic(e) { const L = M.ED.linea; ult = e; const q = donde(e, L); if (!q) { if (TIPOS[L.tpl.t].pegaMuro) M.toast('Va contra una pared: tocá una'); return; } const a = L.pts[L.pts.length - 1], X = L.px; L.px = [e.clientX, e.clientY]; if (a && ((!L.extra && Math.hypot(a[0] - q[0], a[1] - q[1]) < 0.06) || (X && !num && Math.hypot(X[0] - e.clientX, X[1] - e.clientY) < 7))) { M.terminar(); return; }   // dos toques en el mismo lugar de la pantalla: termina (aunque el primero se haya acomodado a la escuadra)
+  function clic(e) { const L = M.ED.linea; ult = e; const q = donde(e, L); if (!q) { if (TIPOS[L.tpl.t].pegaMuro) M.toast('Va contra una pared: tocá una'); return; } const a = L.pts[L.pts.length - 1], X = L.px; L.px = motor.puntero(e); if (a && ((!L.extra && Math.hypot(a[0] - q[0], a[1] - q[1]) < 0.06) || (X && !num && Math.hypot(X[0] - L.px[0], X[1] - L.px[1]) < 7))) { M.terminar(); return; }   // dos toques en el mismo lugar de la pantalla: termina (aunque el primero se haya acomodado a la escuadra)
     const nuevo = !L.p; if (nuevo) { L.p = { ...JSON.parse(JSON.stringify(L.tpl)), id: M.nuevoId(L.tpl.t), pts: [], _p: 1 }; const y = L.yDe ?? L.yMuro; if (y != null) L.p.y = y; else { const c = M.cielo(q[0], q[1], M.planta(), 0); if (c != null && yDe(L.p) > c - 0.12) L.p.y = Math.max(0.3, a5(c - 0.2)); }   // adentro de un ambiente bajo, justo debajo del cielorraso
       M.E.piezas.push(L.p); }
     L.pts.push(...(L.extra || []), q); if (L.nq) L.n = L.nq; num = ''; L.p.pts = [...L.pts]; if (L.pts.length > 1) M.rehacer(L.p); if (L.pts.length > 1 && (L.en || L.rack)) { M.terminar(); return; } pasar(e); }

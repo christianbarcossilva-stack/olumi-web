@@ -7,12 +7,13 @@ import * as THREE from 'three';
 import { ruido } from './ruido.js?v=1';
 
 // ---------- el tono del pasto en un lugar ----------
-// ru: el ruido · a, b: los dos verdes · fp: metros que entran en un punto de la pantalla (cada escala se apaga antes de verse como mosaico).
+// ru: el ruido · a, b: los dos verdes · fp: metros que entran en un punto de la pantalla (cada escala se apaga antes de verse como mosaico) · f: paGrano, los manchones de medio metro a cuatro.
 // De arriba, un campo tiene zonas: más seco en lo alto, más verde en los bajos, de cientos de metros, y apenas manchones chicos. Y las nubes le hacen sombra.
 export const PASTO_GLSL = `
-vec3 paTono( sampler2D ru, vec2 p, vec3 a, vec3 b, float fp ) { vec4 g = mix( texture2D( ru, mat2( 0.6, -0.8, 0.8, 0.6 ) * p / 1130.0 + 0.17 ), vec4( 0.5 ), smoothstep( 6.0, 20.0, fp ) ), n = mix( texture2D( ru, p / 233.0 ), vec4( 0.5 ), smoothstep( 1.2, 4.0, fp ) ), m = mix( texture2D( ru, mat2( 0.8, -0.6, 0.6, 0.8 ) * p / 71.0 ), vec4( 0.5 ), smoothstep( 0.3, 1.1, fp ) );
-  float z = g.b * 0.45 + n.b * 0.27 + m.b * 0.28, seco = smoothstep( 0.46, 0.7, z + ( m.g - 0.5 ) * 0.2 ), bajo = smoothstep( 0.5, 0.26, z + ( n.g - 0.5 ) * 0.12 ); vec3 c = mix( a, b, 0.18 + 0.4 * smoothstep( 0.3, 0.75, m.b * 0.5 + n.b * 0.5 ) );
-  c = mix( c, vec3( 0.205, 0.192, 0.079 ), seco * 0.62 ); c *= mix( vec3( 1.0 ), vec3( 0.74, 0.88, 0.74 ), bajo ); return c * ( 1.0 + ( g.g - 0.5 ) * 0.16 + ( n.g - 0.5 ) * 0.18 + ( m.g - 0.5 ) * 0.18 ); }
+vec4 paGrano( sampler2D ru, vec2 p, float fp ) { return mix( texture2D( ru, mat2( 0.28, 0.96, -0.96, 0.28 ) * p / 17.3 ), vec4( 0.5 ), smoothstep( 0.07, 0.26, fp ) ); }
+vec3 paTono( sampler2D ru, vec2 p, vec3 a, vec3 b, float fp, vec4 f ) { vec4 g = mix( texture2D( ru, mat2( 0.6, -0.8, 0.8, 0.6 ) * p / 1130.0 + 0.17 ), vec4( 0.5 ), smoothstep( 6.0, 20.0, fp ) ), n = mix( texture2D( ru, p / 233.0 ), vec4( 0.5 ), smoothstep( 1.2, 4.0, fp ) ), m = mix( texture2D( ru, mat2( 0.8, -0.6, 0.6, 0.8 ) * p / 71.0 ), vec4( 0.5 ), smoothstep( 0.3, 1.1, fp ) );
+  float z = g.b * 0.45 + n.b * 0.27 + m.b * 0.28, seco = smoothstep( 0.46, 0.7, z + ( m.g - 0.5 ) * 0.2 + ( f.g - 0.5 ) * 0.22 ), bajo = smoothstep( 0.5, 0.26, z + ( n.g - 0.5 ) * 0.12 ); vec3 c = mix( a, b, 0.18 + 0.4 * smoothstep( 0.3, 0.75, m.b * 0.5 + n.b * 0.5 ) );
+  c = mix( c, vec3( 0.205, 0.192, 0.079 ), seco * 0.62 ); c *= mix( vec3( 1.0 ), vec3( 0.74, 0.88, 0.74 ), bajo ); return c * ( 1.0 + ( g.g - 0.5 ) * 0.16 + ( n.g - 0.5 ) * 0.18 + ( m.g - 0.5 ) * 0.18 + ( m.r - 0.5 ) * 0.14 + ( f.g - 0.5 ) * 0.26 + ( f.b - 0.5 ) * 0.14 ); }
 // sombra de nubes: apenas, y con el borde muy blando. La llevan todos los suelos, así pasa de uno al otro sin cortarse
 float paNube( sampler2D ru, vec2 p, float si ) { return 1.0 - 0.17 * si * smoothstep( 0.5, 0.74, texture2D( ru, p / 1870.0 + 0.41 ).b ); }
 // el borde del pasto contra otro suelo: arriba de cero, pasto. x: metros adentro del pasto · am: cuánto se come: mucho contra tierra o ripio; contra una vereda o un hormigón, prolijo, apenas las hebras que asoman
@@ -37,14 +38,14 @@ const VS_MUEVE = `#include <begin_vertex>
   float de = mix( 1.0, 0.2, smoothstep( uPa.x * 0.16, uPa.x * 0.62, d ) ), va = smoothstep( 0.0, 0.1, de + 0.05 - aR.z ), le = 1.0 - smoothstep( uPa.x * 0.6, uPa.x, d ), al = m.g * 0.5 * ( 0.7 + 0.6 * n ) * uPa.y, k = va * smoothstep( 0.0, 0.35, hay ) * step( 0.6, m.b ) * smoothstep( 0.3, 0.8, d );
   al *= k * ( 0.35 + 0.65 * le ) * step( 0.001, le ); al *= step( 0.045, al );   // las que quedarían a ras del piso no van: se mezclan con él y dejan rayitas
   float an = step( 0.0005, al ) * mix( 1.0, 2.1, 1.0 - de ) * ( 0.8 + 0.5 * m.g );
-  transformed = vec3( aR.x, 0.0, aR.y ) + position * vec3( an, al, an ); float mv = position.y * position.y * al; vec3 q = vec3( sin( uT * 1.9 - ra.x * 0.5 + aR.w * 0.4 ), 0.0, cos( uT * 1.6 - ra.z * 0.45 + aR.w * 0.3 ) * 0.6 ) * ( 0.6 + 0.4 * sin( uT * 0.3 - ra.x * 0.03 ) ) * uV * mv * 0.45; transformed += q * mat3( instanceMatrix );
-  float t = smoothstep( 0.3, 0.55, m.g ); vTo = paTono( tSuR, ra.xz, mix( uA0, uA1, t ), mix( uB0, uB1, t ), 0.0 ) * paNube( tSuR, ra.xz, uNu ); vCo = le; vBr = 0.9 + 0.2 * fract( aR.w * 7.31 ); }`;
+  transformed = vec3( aR.x, 0.0, aR.y ) + position * vec3( an, al, an ); float mv = position.y * position.y * al; vec3 q = vec3( sin( uT * 1.9 - ra.x * 0.5 + aR.w * 0.4 ), 0.0, cos( uT * 1.6 - ra.z * 0.45 + aR.w * 0.3 ) * 0.6 ) * ( 0.6 + 0.4 * sin( uT * 0.3 - ra.x * 0.03 ) ) * uV * mv * 0.45; transformed += q * mat3( instanceMatrix ); transformed.y += 0.028 * ( 1.0 - smoothstep( 0.44, 0.56, m.r ) );   // las que se meten en la tierra, paradas arriba de ella: enterradas dejaban una raya en el borde
+  float t = smoothstep( 0.3, 0.55, m.g ); vTo = paTono( tSuR, ra.xz, mix( uA0, uA1, t ), mix( uB0, uB1, t ), 0.0, paGrano( tSuR, ra.xz, 0.0 ) ) * paNube( tSuR, ra.xz, uNu ); vCo = le; vBr = 0.9 + 0.2 * fract( aR.w * 7.31 ); }`;
 // ma: el mapa · dib: el dibujo de las tiras (su color es cuánto más claro u oscuro que el piso va cada punto: 0,5 = igual)
 function material(ma, dib, viento) { const V = VERDE, col = c => ({ value: new THREE.Color(c) }), m = new THREE.MeshStandardMaterial({ map: dib, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.96, metalness: 0 }); m.name = 'cesped'; const u = { tMa: { value: ma }, tSuR: { value: ruido() }, uMa: { value: new THREE.Vector4(0, 0, 1, 0) }, uPa: { value: new THREE.Vector4(36, 1, 0, 0) }, uT: viento.uT, uV: viento.uV, uNu: NUBE, uA0: col(V.pasto[0]), uB0: col(V.pasto[1]), uA1: col(V.monte[0]), uB1: col(V.monte[1]) }; m.userData.u = u;
   m.onBeforeCompile = sh => { Object.assign(sh.uniforms, u); sh.vertexShader = VS + sh.vertexShader.replace('#include <begin_vertex>', VS_MUEVE); sh.fragmentShader = 'varying vec3 vTo; varying float vCo, vBr;\n' + sh.fragmentShader.replace('#include <map_fragment>', `{ vec4 h = texture2D( map, vMapUv ); diffuseColor.a = h.a * smoothstep( 0.06, 0.34, abs( dot( normalize( cross( dFdx( vViewPosition ), dFdy( vViewPosition ) ) ), normalize( vViewPosition ) ) ) ); diffuseColor.rgb = vTo * mix( vec3( 1.0 ), h.rgb * 2.0 * vBr, vCo );
   if ( uLuz.f1.w > 0.5 ) diffuseColor.rgb = mix( vec3( dot( diffuseColor.rgb, vec3( 0.2126, 0.7152, 0.0722 ) ) ), diffuseColor.rgb, 0.42 ); }`)   // de noche, apagado como el piso
     .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal = normalize( vNormal ); nonPerturbedNormal = normal;').replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nluCont *= 0.25;'); };   // la sombra de contacto, apenas: si no, cada tira deja una raya oscura en el piso
-  m.customProgramCacheKey = () => 'cesped5'; return m; }
+  m.customProgramCacheKey = () => 'cesped6'; return m; }
 
 // ---------- la alfombra ----------
 // pisado(x0, z0, lado, x): dibuja en el lienzo x lo que hay en ese cuadro del mundo (piezas.js, tapaPasto): rojo = pasto, verde = qué tan alto, azul = libre de pisos duros.

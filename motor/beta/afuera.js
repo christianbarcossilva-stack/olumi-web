@@ -2,10 +2,10 @@
 // recién cuando se usan. Todos los iguales del lugar se dibujan juntos: de cerca con todo el detalle, a media distancia con menos, de lejos en un solo dibujo y, cuando en la
 // pantalla miden un centímetro (una playa con miles de autos vista de arriba), con lo justo para la silueta.
 // Un solo material sirve para la chapa, la goma, el vidrio de lejos y las luces: cada vértice dice qué es; cada camión, de qué color.
-import { THREE } from './nucleo.js?v=66';
-import { traer } from './muebles3d.js?v=43';
+import { THREE } from './nucleo.js?v=67';
+import { traer } from './muebles3d.js?v=44';
 import { ACAB, AFUERA, LAMINAS } from './afuera-datos.js?v=13';
-import * as VEH from './vehiculos.js?v=38';
+import * as VEH from './vehiculos.js?v=39';
 import { LEJOS } from './campo.js?v=3';
 import { enEscena, oscuro } from './escena.js?v=1';
 const AQUI = new URL('3d/', import.meta.url).href;
@@ -36,11 +36,14 @@ float afSuma( float u ) { float n = floor( u ), f = u - n, a = min( f, 0.26 ), b
 const COLOR = `#include <color_fragment>
 int afQ = int( vId.x + 0.5 ); float afR = vFi.x, afM = vFi.y, afB = vFi.z, afNT = 0.0; vec3 afE = vec3( 0.0 ); diffuseColor.rgb *= vCo.rgb;
 { bool caja = afQ == 2 || afQ == 8 || afQ == 9;
-  if ( afQ == 8 || afQ == 9 ) { float t = vTx.y < 0.0 ? vOb.z : vOb.x, u = ( t - vTx.x * 10.0 ) / abs( vTx.y ), w = max( fwidth( u ), 1e-4 ), k = 1.0 - smoothstep( 0.45, 1.1, w ), a = u - w * 0.5, b = u + w * 0.5;
+  if ( afQ == 8 || afQ == 9 ) { float t = vTx.y < 0.0 ? vOb.z : vOb.x, u = ( t - vTx.x * 10.0 ) / abs( vTx.y ), w = max( fwidth( u ), 1e-4 ), k = 1.0 - smoothstep( 0.35, 0.8, w ), a = u - w * 0.5, b = u + w * 0.5;
     afNT = - 0.24 * ( afAlto( b ) - afAlto( a ) ) / w * k * ( afQ == 9 ? 0.2 : 0.54 ); diffuseColor.rgb *= 1.0 - ( 1.0 - mix( 0.5, ( afSuma( b ) - afSuma( a ) ) / w, k ) ) * ( afQ == 9 ? 0.1 : 0.22 ); }
-  if ( caja ) { float t = vId.w > 0.5 ? vOb.z + 3.7 : vOb.x; vec4 g = texture2D( afMugre, vec2( t * ( 0.14 + 0.06 * fract( vId.y * 41.7 ) ) * ( fract( vId.y * 29.3 ) < 0.5 ? 1.0 : - 1.0 ) + vId.y * 7.31, vOb.y * 0.37 + 0.02 ) );   /* cada uno con su tramo, su largo y su lado: en una fila no se repite la mancha */
-   
-    float ox = g.r * ( 0.55 + 0.45 * fract( vId.y * 13.7 ) ), po = g.g * 0.5; diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.155, 0.066, 0.03 ) * ( 0.7 + 0.6 * g.b ), ox ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.32, 0.27, 0.2 ), po ) * ( 0.94 + 0.12 * g.b ); afR = mix( afR, 0.92, max( ox, po ) ); afM *= 1.0 - max( ox, po ); }
+  if ( caja ) { float ox, po, gr, az = fract( vId.y * 13.7 ); vec3 co = vec3( 0.155, 0.066, 0.03 );
+    if ( afQ == 9 ) { vec2 q = vId.y * vec2( 7.31, 3.17 ); gr = texture2D( afMugre, vOb.xz * 0.31 + q ).b; float m = texture2D( afMugre, vOb.xz * vec2( 0.045, 0.06 ) + q ).b;   co = vec3( 0.1, 0.05, 0.028 );   /* el techo se mira de arriba: óxido en manchones, más viejo, y tierra donde junta agua */
+      ox = smoothstep( 0.66, 0.84, m + 0.3 * ( gr - 0.5 ) ) * ( 0.15 + 0.75 * az * az ); po = ( 0.06 + 0.14 * fract( vId.y * 23.1 ) ) * smoothstep( 0.1, 0.9, m ) + 0.07 * ( 1.0 - smoothstep( 0.2, 1.1, abs( vOb.z ) ) ); }
+    else { float t = vId.w > 0.5 ? vOb.z + 3.7 : vOb.x; vec4 g = texture2D( afMugre, vec2( t * ( 0.14 + 0.06 * fract( vId.y * 41.7 ) ) * ( fract( vId.y * 29.3 ) < 0.5 ? 1.0 : - 1.0 ) + vId.y * 7.31, vOb.y * 0.37 + 0.02 ) );   /* cada uno con su tramo, su largo y su lado: en una fila no se repite la mancha */
+      ox = g.r * ( 0.55 + 0.45 * az ); po = g.g * 0.5; gr = g.b; }
+    diffuseColor.rgb = mix( diffuseColor.rgb, co * ( 0.7 + 0.6 * gr ), ox ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.32, 0.27, 0.2 ), po ) * ( 0.94 + 0.12 * gr ); afR = mix( afR, 0.92, max( ox, po ) ); afM *= 1.0 - max( ox, po ); }
   else if ( afQ == 11 ) { // goma: surcos de la banda, tacos del hombro y anillos del costado
     float s = vTx.x, a = abs( s ), w = fwidth( s ) + 1e-5, d = min( abs( a - 0.028 ), abs( a - 0.066 ) ), su = 1.0 - smoothstep( 0.0045 - w, 0.0045 + w, d ), v = vTx.y * 2.0, wv = fwidth( v ) + 1e-4, ta = smoothstep( 0.30 + wv, 0.30 - wv, abs( fract( v ) - 0.5 ) ) , ho = smoothstep( 0.064, 0.070, a ) * smoothstep( 0.128, 0.112, a );
     float k = clamp( 1.0 - w * 90.0, 0.0, 1.0 ); diffuseColor.rgb *= 1.0 - 0.85 * k * max( su * step( a, 0.1 ), ho * ( 1.0 - ta ) ); if ( a > 0.13 ) { float r = abs( fract( a * 46.0 ) - 0.5 ); diffuseColor.rgb *= 1.0 + 0.5 * k * smoothstep( 0.42, 0.5, r ); }

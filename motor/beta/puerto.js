@@ -1,10 +1,10 @@
 // Motor común (beta) · el puerto y lo que mueve carga (23/12): la cinta transportadora, el borde del muelle, la pared de costa, la costa de piedras y el espigón.
 // Todo se arma por código a la medida de la ficha. Lo que es distinto en cada pieza (la pared, la viga, el bastidor de una cinta) va en una malla con el material de lo
 // construido (naves.js); lo que se repite (defensas, bitas, escalas, piedras) va por afuera.js: miles de copias en pocos dibujos y con tres detalles por distancia.
-import { THREE } from './nucleo.js?v=66';
-import { propio, armar } from './afuera.js?v=46';
-import { Obrador, A, material } from './naves.js?v=34';
-import { Obra, material as matDeposito } from './deposito.js?v=29';
+import { THREE } from './nucleo.js?v=67';
+import { propio, armar } from './afuera.js?v=47';
+import { Obrador, A, material } from './naves.js?v=35';
+import { Obra, material as matDeposito } from './deposito.js?v=30';
 
 const TAU = Math.PI * 2, azar = s => () => { s = (s * 16807 + 11) % 2147483647; return (s & 0xffffff) / 0xffffff; };
 const monta = (g, O, d = {}) => { const k = O.malla(); if (!k) return null; Object.assign(k.userData, d, d.fino ? { solo: true } : null); g.add(k); return k; };   // lo fino va fuera de los lotes: solo se dibuja de cerca
@@ -18,7 +18,7 @@ export function cinta(p, ctx) { const g = new THREE.Group(), L = +p.largo || 40,
   // t: metros a lo largo de la cinta desde la punta baja; n: metros hacia arriba de ella (la banda va en 0,31, donde siempre)
   const P = (t, n, z) => [-L / 2 + t * ux - n * uy, 1 + t * uy + n * ux, z], ar = [-uy, ux, 0], barra = (M, a, b, an, al, z, o) => M.perfil([[-an / 2, -al / 2], [an / 2, -al / 2], [an / 2, al / 2], [-an / 2, al / 2]], a, b, z, { arriba: ar, tapas: false, ...o });
   for (const s of [-1, 1]) { const z = s * zb; barra(C, P(0, 0.185, z), P(la, 0.185, z), 0.05, 0.19, BAST, { tapas: true }); if (!rod) barra(C, P(0.3, 0.33, z), P(la - 0.3, 0.33, z), 0.012, 0.12, PATA, { tapas: true });   // el larguero y, con banda, la guarda que la ataja
-    if (alta) { barra(C, P(0, -0.21, z), P(la, -0.21, z), 0.06, 0.08, BAST, { tapas: true }); const n = Math.max(2, Math.round(la / 1.25)); for (let i = 0; i <= n; i++) { const t = Math.min(la - 0.03, Math.max(0.03, i / n * la)); barra(C, P(t, -0.17, z), P(t, 0.09, z), 0.04, 0.04, BAST, { arriba: [ux, uy, 0] }); if (i < n) { const q = (i + 1) / n * la; barra(F, P(i % 2 ? t : q, -0.17, z), P(i % 2 ? q : t, 0.09, z), 0.035, 0.03, BAST, { arriba: [0, 0, 1] }); } } } }
+    if (alta) { barra(C, P(0, -0.21, z), P(la, -0.21, z), 0.068, 0.08, BAST, { tapas: true }); const n = Math.max(2, Math.round(la / 1.25)); for (let i = 0; i <= n; i++) { const t = Math.min(la - 0.03, Math.max(0.03, i / n * la)); barra(C, P(t, -0.17, z), P(t, 0.09, z), 0.04, 0.04, BAST, { arriba: [ux, uy, 0] }); if (i < n) { const q = (i + 1) / n * la; barra(F, P(i % 2 ? t : q, -0.17, z), P(i % 2 ? q : t, 0.09, z), 0.035, 0.03, BAST, { arriba: [0, 0, 1] }); } } } }
   const nt = Math.max(1, Math.round(la / 2.5)); for (let i = 0; i <= nt; i++) { const t = Math.min(la - 0.04, Math.max(0.04, i / nt * la)); barra(C, P(t, 0.12, -zb), P(t, 0.12, zb), 0.05, 0.05, BAST, { arriba: ar }); }
   // la banda: va por arriba, da la vuelta en los dos tambores y vuelve por abajo. En artesa, los costados suben
   const ab = zb - 0.05, sec = alta && !rod ? [[-ab, 0.05], [-ab * 0.42, 0], [ab * 0.42, 0], [ab, 0.05]] : [[-ab, 0], [ab, 0]], r = 0.13, y1 = 0.31, y0 = y1 - 2 * r;
@@ -87,9 +87,9 @@ export function muelle(p, R, ctx) { const g = new THREE.Group(), P = p.pts || []
       continue; }
     if (t === 'escollera') { talud(s, 0, an, 0); continue; }
     pared(S, -0.3, len + 0.3, n0, t === 'pared' ? -0.1 : -0.3, T);
-    if (t === 'pared') { paños(-0.3, len + 0.3, (x0, x1) => S.caja(x0, -0.14, -0.5, x1, 0.05, 0.07, HO, { b: 0.025 })); for (let x = 1.5; x < len - 0.5; x += 3) { S.tubo([x, Math.max(-n0 * 0.45, -0.75), -0.1], [x, Math.max(-n0 * 0.45, -0.75), 0.05], 0.055, ['#6d7276', 0.6, 0], 9, { tapas: false }); S.torno([[0.046, 0]], x, 0, HUECO, 4); S.cara([[x - 0.045, Math.max(-n0 * 0.45, -0.75) - 0.045, 0.02], [x + 0.045, Math.max(-n0 * 0.45, -0.75) - 0.045, 0.02], [x + 0.045, Math.max(-n0 * 0.45, -0.75) + 0.045, 0.02], [x - 0.045, Math.max(-n0 * 0.45, -0.75) + 0.045, 0.02]], HUECO); } C.sello(S, M4); continue; }
+    if (t === 'pared') { paños(-0.32, len + 0.32, (x0, x1) => S.caja(x0, -0.14, -0.5, x1, 0.05, 0.07, HO, { b: 0.025 })); for (let x = 1.5; x < len - 0.5; x += 3) { S.tubo([x, Math.max(-n0 * 0.45, -0.75), -0.1], [x, Math.max(-n0 * 0.45, -0.75), 0.05], 0.055, ['#6d7276', 0.6, 0], 9, { tapas: false }); S.torno([[0.046, 0]], x, 0, HUECO, 4); S.cara([[x - 0.045, Math.max(-n0 * 0.45, -0.75) - 0.045, 0.02], [x + 0.045, Math.max(-n0 * 0.45, -0.75) - 0.045, 0.02], [x + 0.045, Math.max(-n0 * 0.45, -0.75) + 0.045, 0.02], [x - 0.045, Math.max(-n0 * 0.45, -0.75) + 0.045, 0.02]], HUECO); } C.sello(S, M4); continue; }
     // la viga de borde, en paños de unos 12 m con su junta; el canto de acero, las franjas y la línea amarilla
-    paños(-0.3, len + 0.3, (x0, x1) => { S.caja(x0, -0.42, -1.5, x1, 0.2, 0.06, HO, { b: 0.02, sin: 'y-', s: [0.8, 1] }); S.caja(x0, 0.1, -0.05, x1, 0.206, 0.068, CANTO, { sin: 'y-' }); S.cara([[x0, 0.2045, -0.08], [x1, 0.2045, -0.08], [x1, 0.2045, -0.34], [x0, 0.2045, -0.34]], A.franjas, q => [q[0], q[2]]); S.cara([[x0, 0.2045, -1.3], [x1, 0.2045, -1.3], [x1, 0.2045, -1.42], [x0, 0.2045, -1.42]], A.amarillo); });
+    paños(-0.32, len + 0.32, (x0, x1) => { S.caja(x0, -0.42, -1.5, x1, 0.2, 0.06, HO, { b: 0.02, sin: 'y-', s: [0.8, 1] }); S.caja(x0 - 0.004, 0.1, -0.05, x1 + 0.004, 0.206, 0.068, CANTO, { sin: 'y-' }); S.cara([[x0, 0.2045, -0.08], [x1, 0.2045, -0.08], [x1, 0.2045, -0.34], [x0, 0.2045, -0.34]], A.franjas, q => [q[0], q[2]]); S.cara([[x0, 0.2045, -1.3], [x1, 0.2045, -1.3], [x1, 0.2045, -1.42], [x0, 0.2045, -1.42]], A.amarillo); });
     if (fd > 0) { for (; ad < len; ad += fd, nd++) { pone(defensa(n0 + 0.15), en(U(ad), 0, 0.02)); if (nd % 3 === 1 && fd >= 4 && ad + fd / 2 < len - 1) pone(escala(n0 + 0.7), en(U(ad + fd / 2), 0.2, 0.06)); } ad -= len; } else for (let u = 20; u < len - 2; u += 45) pone(escala(n0 + 0.7), en(U(u), 0.2, 0.06));
     if (bt > 0) { for (; ab < len; ab += bt) pone(bita(), en(U(ab), 0.2, -0.85)); ab -= len; }
     if (tr > 0) for (const v of [2.5, 2.5 + tr]) { S.caja(0, 0.0, -v - 0.2, len, 0.034, -v + 0.2, HUECO, { sin: 'y-' }); S.caja(0, 0.034, -v - 0.08, len, 0.05, -v + 0.08, ACERO, { sin: 'y-' }); S.caja(0, 0.05, -v - 0.0375, len, 0.1, -v + 0.0375, RIEL, { b: 0.006, sin: 'y-' }); }

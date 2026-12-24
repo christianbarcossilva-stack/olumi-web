@@ -7,6 +7,7 @@
 //   puntos   una luz por equipo y una boca (con sus dos luces) por rack. En orden son chicos: el color aparece cuando hay algo que mirar
 //   zonas    el edificio que quedó sin red (ámbar), el alcance del Wi-Fi y hacia dónde mira cada cámara
 // El lugar se ve siempre entero, con su luz: lo caído se distingue por su color y su latido, sin tapar la maqueta.
+// Recorriendo a pie se ve lo que se vería estando ahí: los hilos, sin lo que tapan las paredes, y ningún punto (R.pie).
 // Estados: 0 en orden · 1 atención o sin red por otra causa · 2 caído (la causa) · 3 sin dato · 4 elegido
 const COMUN = `uniform vec2 res; uniform float t, noche, esc, dpr;
   const vec3 AZUL = vec3(.0033, .1144, 1.), VERDE = vec3(.013, .62, .16), AMBAR = vec3(1., .5, 0.), ROJO = vec3(1., .035, .05), GRIS = vec3(.2, .23, .26);`;
@@ -29,9 +30,9 @@ const HILO_VS = COMUN + `attribute vec3 a, b; attribute vec4 q; attribute float 
     vG = noche * (e > .5 && e < 1.5 ? 0. : 5. + g);   // de noche, cada hilo alumbra un poco alrededor
     g = (g + vG) * dpr;
     bool ini = position.x < .5; vec4 p = ini ? pa : pb; vec2 o = vec2(-d.y, d.x) * position.y * g * .5 + d * (ini ? -1. : 1.) * g * .3; p.xy += o / res * 2. * p.w; gl_Position = p; vW = vec2(position.y, 1.) * p.w; vD = ini ? da : db; }`;
-const HILO_FS = COMUN + TAPA + `varying float vD, vE, vF, vT, vA, vG; varying vec2 vW;
+const HILO_FS = COMUN + TAPA + `uniform float pie; varying float vD, vE, vF, vT, vA, vG; varying vec2 vW;
   void main(){ float vS = vW.x / vW.y, px = abs(vS) * (vA + vG), borde = 1. - smoothstep(.5, 1., px / vA), fib = step(.5, vT), oculto = oc(), paso = mix(26., 44., fib) * esc, k = fract((vD - t * mix(20., 34., fib) * esc) / paso + vF);
-    if (vE > 4.5 && oculto > .5) discard;   // del borde de la zona, solo lo que se ve
+    if (oculto > .5 && (vE > 4.5 || pie > .5)) discard;   // del borde de la zona, y de todo si se recorre a pie, solo lo que se ve
     float luz = smoothstep(mix(.62, .5, fib), .97, k) * (1. - smoothstep(.975, 1., k)) * (step(vE, .5) + step(3.5, vE)); vec3 h = AZUL, c; float al;
     if (vE > .5 && vE < 1.5) { c = mix(vec3(.3, .33, .36), vec3(.16, .18, .2), noche); al = .62 * step(fract(vD / (7. * esc)), .55); }
     else if (vE > 1.5 && vE < 2.5) { c = h = ROJO; al = .9; }
@@ -66,13 +67,13 @@ const COPIA_FS = 'uniform sampler2D t; varying vec2 vUv; void main(){ gl_FragCol
 
 export function redViva(M) {
   const { motor } = M, T = motor.THREE, G = new T.Group(), ENC = !!motor.post, ESC = ENC ? new T.Scene() : motor.scene; G.name = 'ondi-red'; ESC.add(G); let sucio = true; const tocar = () => { if (ENC) sucio = true; else motor.dirty = true; };
-  const U = { res: { value: new T.Vector2(1, 1) }, t: { value: 0 }, noche: { value: 0 }, esc: { value: 1 }, dpr: { value: 1 }, cerca: { value: 0.5 }, ppm: { value: 1 }, lejos: { value: 1 }, tProf: { value: null }, prof: { value: new T.Vector4(1, 1, -1, -1) } };
+  const U = { res: { value: new T.Vector2(1, 1) }, t: { value: 0 }, noche: { value: 0 }, esc: { value: 1 }, dpr: { value: 1 }, cerca: { value: 0.5 }, ppm: { value: 1 }, lejos: { value: 1 }, pie: { value: 0 }, tProf: { value: null }, prof: { value: new T.Vector4(1, 1, -1, -1) } };
   const mat = (vs, fs, u, o) => new T.ShaderMaterial({ vertexShader: vs, fragmentShader: fs, uniforms: { ...U, ...u }, transparent: true, depthWrite: false, fog: false, toneMapped: false, side: T.DoubleSide, ...o, ...(ENC ? { defines: { ENCIMA: 1 }, depthTest: false, polygonOffset: false } : {}) });
   const inst = (attrs, n) => { const g = new T.InstancedBufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute([0, -1, 0, 1, -1, 0, 1, 1, 0, 0, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); g.instanceCount = n;
     for (const [k, d, w] of attrs) g.setAttribute(k, new T.InstancedBufferAttribute(new T.Float32BufferAttribute(d, w).array, w)); return g; };
   const malla = (g, m, orden) => { const k = new T.Mesh(g, m); k.frustumCulled = false; k.renderOrder = orden; k.raycast = () => {}; return k; };
   const mV = mat(HILO_VS, HILO_FS, { oculto: { value: 0 } }, { depthFunc: T.LessEqualDepth, polygonOffset: true, polygonOffsetFactor: -14, polygonOffsetUnits: -14 }), mO = mat(HILO_VS, HILO_FS, { oculto: { value: 1 } }, { depthFunc: T.GreaterDepth }), mP = mat(PUNTO_VS, PUNTO_FS, {}, { depthTest: false });
-  const R = { grupo: G, capas: { estado: true, cables: true, wifi: false, camaras: false, racks: true }, H: null, P: null, quieto: matchMedia('(prefers-reduced-motion: reduce)').matches, ver: true, elegida: '' };
+  const R = { grupo: G, capas: { estado: true, cables: true, wifi: false, camaras: false, racks: true }, H: null, P: null, quieto: matchMedia('(prefers-reduced-motion: reduce)').matches, ver: true, pie: false, elegida: '' };
   const zonas = new T.Group(), wifi = new T.Group(), campos = new T.Group(); G.add(zonas, wifi, campos);
   const vacia = g => { for (const o of [...g.children]) { g.remove(o); o.geometry.dispose(); const m = o.material.uniforms && o.material.uniforms.map; if (m) m.value.dispose(); o.material.dispose(); } };
   const saca = k => { for (const o of k ? [].concat(k) : []) { G.remove(o); o.geometry.dispose(); } };
@@ -83,7 +84,7 @@ export function redViva(M) {
   // puntos: [{ id, p: [x, y, z], rack }]
   R.puntos = L => { saca(R.P && R.P.m); const p = [], m = []; L.forEach((x, i) => { p.push(...x.p); m.push(0, x.rack ? 1 : 0, (i * 0.377) % 1, 0); });
     const g = new T.InstancedBufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); g.instanceCount = L.length; g.setAttribute('p', new T.InstancedBufferAttribute(new T.Float32BufferAttribute(p, 3).array, 3)); g.setAttribute('m', new T.InstancedBufferAttribute(new T.Float32BufferAttribute(m, 4).array, 4));
-    const k = malla(g, mP, 70); R.P = { L, g, m: k }; if (L.length) G.add(k); tocar(); };
+    const k = malla(g, mP, 70); k.visible = !R.pie; R.P = { L, g, m: k }; if (L.length) G.add(k); tocar(); };
   // el estado de cada cosa: estH(id) y estP(id) devuelven el número de arriba, o -1 para no dibujarla. Es barato: se llama al mover la línea de tiempo
   R.estados = (estH, estP) => { if (R.H) { const A = R.H.g.getAttribute('e'); R.H.de.forEach((i, k) => { A.array[k] = estH(R.H.L[i]); }); A.needsUpdate = true; } if (R.P) { const A = R.P.g.getAttribute('m'); R.P.L.forEach((x, k) => { A.array[k * 4] = estP(x); }); A.needsUpdate = true; } tocar(); };
   // un prisma sobre el contorno (esquinas en metros), del piso al techo
@@ -108,7 +109,7 @@ export function redViva(M) {
   // Cuando va adentro de la escena, si en 45 s nadie toca nada y está todo en orden, o si el equipo es lento, la luz se frena de a poco y la placa descansa.
   let acum = 0, anda = 1; const tam = new T.Vector2(); R.ult = performance.now(); R.toca = () => { R.ult = performance.now(); };
   function reloj(dt) { if (R.muerta) return false; const el = M.sel && M.sel.t === 'camara' ? M.sel.id : ''; if (el !== R.elegida) { R.elegida = el; R.pintarCapas(); }   // la cámara elegida muestra el campo del motor, con sus distancias: el violeta de esa no va
-    if (G.visible !== R.ver) { G.visible = R.ver; tocar(); } if (!R.ver || R.quieto) return false;
+    if (G.visible !== R.ver) { G.visible = R.ver; tocar(); } if (U.pie.value !== +R.pie) { U.pie.value = +R.pie; if (R.P) R.P.m.visible = !R.pie; tocar(); } if (!R.ver || R.quieto) return false;
     const lento = motor.lentitud && motor.lentitud() > (ENC ? 160 : 70); acum += dt; if (acum < (lento ? 0.4 : 1 / 24)) return false; const q = R.sigue || ENC && !lento || !lento && performance.now() - R.ult < 45000 ? 1 : 0; anda += Math.max(-acum / 2, Math.min(acum * 2, q - anda)); U.t.value += acum * anda; acum = 0; return anda > 0.01 && !document.hidden && !!(R.capas.cables || R.hayAlgo); }
   motor.cada.push(dt => { const m = reloj(dt); if (!ENC) return m; if (m) sucio = true; return false; });
   function medidas(r, cam) { r.getDrawingBufferSize(tam); U.res.value.copy(tam); U.dpr.value = r.getPixelRatio(); U.noche.value = motor.tema === 'oscuro' ? 1 : 0; U.cerca.value = cam.near * 1.02; const d = motor.C.d; U.ppm.value = motor.canvas.clientHeight / (2 * d * Math.tan((motor.fovVista ? motor.fovVista() : cam.fov) * Math.PI / 360)); U.esc.value = Math.pow(2, Math.round(Math.log2(Math.max(0.06, Math.min(2, d / 380))))); U.lejos.value = Math.min(1, Math.max(0, (d - 90) / 160)); }

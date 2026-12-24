@@ -3,7 +3,7 @@
 // rayos X o contorno, puertas y chapas que se sacan, etiquetas con línea a cada equipo, el riel de U con la ficha del equipo, calor por consumo
 // y el armado paso a paso. La app le pasa datos por host.eqVivo(cid, iid) (en vivo) y host.verDoc(cid, iid) (abrir la documentación).
 import * as THREE from 'three';
-import { svg } from './iconos.js?v=14';
+import { svg } from './iconos.js?v=15';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const CUBO_ARISTAS = new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1)), ARISTAS = new WeakMap();
@@ -256,7 +256,7 @@ export function inspector(K) {
   function ayuda() { $('#insTabC').innerHTML = `<div class="ins-h"><span>Cómo se usa</span></div><div class="ins-ayudas">
       <div><b>Mover la vista</b><span>Arrastrá con el mouse o un dedo, igual que en la maqueta.</span></div><div><b>Girar</b><span>Clic derecho, ruedita, Ctrl o Alt + arrastrar; dos dedos juntos en la pantalla; en el trackpad, dos dedos de costado.</span></div>
       <div><b>Acercar</b><span>Ruedita, pellizco o dos dedos arriba y abajo en el trackpad.</span></div><div><b>Elegir</b><span>Tocá un equipo o un cable; doble clic acerca. Flechas arriba y abajo cambian de equipo.</span></div>
-      <div><b>Editar (F)</b><span>Arrastrá un equipo a otra U. Ctrl+Z deshace y Ctrl+Mayúscula+Z rehace.</span></div><div><b>Teclas</b><span>U vista general, T desde arriba, X saca puerta, costados y techo (Mayúscula + X los pone), J paneles, L claro u oscuro, O pantalla completa, Esc sale.</span></div></div>
+      <div><b>Editar (F)</b><span>Arrastrá un equipo a otra U. Ctrl+Z deshace y Ctrl+Shift+Z rehace.</span></div><div><b>Teclas</b><span>U vista general, T desde arriba, X saca puerta, costados y techo (Shift + X los pone), J paneles, L claro u oscuro, O pantalla completa, Esc sale.</span></div></div>
       <div class="ins-h ins-h2"><span>Colores</span></div><div class="ins-cats ins-cats2">${CATS.map(([k, t, c]) => `<span style="--c:${c}"><i></i>${t}</span>`).join('')}</div>`; }
   function foto() { const f = () => { motor.despues.splice(motor.despues.indexOf(f) >>> 0, 1); try { const a = document.createElement('a'); a.href = canvas.toDataURL('image/png'); a.download = (I.p.nombre || 'armado').replace(/[^\w\- áéíóúñ]/gi, '') + ' 3D.png'; document.body.appendChild(a); a.click(); a.remove(); } catch (e) {} };
     motor.despues.push(f); motor.dirty = true; }
@@ -355,7 +355,7 @@ export function inspector(K) {
   function rehacer() { const h = I.rehecho && I.rehecho.pop(); if (!h) return; if (h.tipo === 'enl' ? enlacesA(h, h.despues) : moverA(h.iid, h.a, true)) I.hecho.push(h); else I.rehecho.push(h); pilas(); }
   // Editar (F), igual que en la maqueta: con Editar prendido, arrastrar un equipo lo cambia de U; arrastrar en otro lado sigue moviendo la vista
   function editarIns(on) { const b = $('.ins-mover'); if (!b || b.hidden) return; if (!on && I.con && I.con.on) conectarModo(false); I.mover = on; b.setAttribute('aria-pressed', on); b.querySelector('span').textContent = on ? 'Listo' : 'Editar'; I.el.classList.toggle('moviendo', on); aviso(on ? 'Arrastrá un equipo, en el 3D o en la lista, hasta otra U. Listo (F) termina.' : ''); }
-  // X saca la siguiente chapa (puerta, costados, techo, tapa de atrás) y Mayúscula + X la vuelve a poner, como en la maqueta
+  // X saca la siguiente chapa (puerta, costados, techo, tapa de atrás) y Shift + X la vuelve a poner, como en la maqueta
   function pelarIns(atras) { const L = ['puerta', 'lado', 'techo', 'fondo'].map(k => I.el.querySelector(`[data-cerr="${k}"]`)).filter(Boolean), ch = atras ? L.filter(c => !c.checked).pop() : L.find(c => c.checked); if (!ch) return;
     ch.checked = !ch.checked; ch.dispatchEvent(new Event('change', { bubbles: true })); }
   // en el 3D: con la mano prendida, el equipo se agarra y se corre de a una U siguiendo el puntero sobre el frente del rack
@@ -397,7 +397,7 @@ export function inspector(K) {
     const fin = () => { b.removeEventListener('pointermove', mov); b.removeEventListener('pointerup', fin); b.removeEventListener('pointercancel', fin); b.classList.remove('arr'); for (const x of I.el.querySelectorAll('.ins-u.dest')) x.classList.remove('dest'); if (dest != null) moverA(iid, dest); };
     b.addEventListener('pointermove', mov); b.addEventListener('pointerup', fin); b.addEventListener('pointercancel', fin); }
   // ---------- entrar y salir ----------
-  function abrir(p, op = {}) { if (I) cerrar(true); const g = objs.get(p.id); if (!g) return false;
+  function abrir(p, op = {}) { if (I) cerrar(true); const g = objs.get(p.id); if (!g) return false; if (K.alAbrir) K.alAbrir(p);   /* antes de mover la cámara: si se venía caminando, hay que soltarla */
     I = { p, el: armarDom(), modo: 'solido', ver: { puerta: false, lado: true, techo: true, fondo: true }, capas: { etq: true, cables: true, calor: false, aislar: true, piso: true, bandeja: true }, t: 1, sel: op.sel || null, paneles: true, sinCat: new Set(), tab: 'equipos', cableSel: null, C0: { ...motor.C }, bg0: scene.background, fog0: scene.fog, lineas: [], ocultos: [] };
     if (innerWidth >= 760 && innerWidth < 1280) { I.izqMin = true; I.el.classList.add('izq-min'); }
     document.documentElement.classList.add('inspector'); I.g = g; g.updateMatrixWorld(true); I.caja = new THREE.Box3().setFromObject(g); atarBase(g);
@@ -410,7 +410,7 @@ export function inspector(K) {
       for (const o of I.ocultos) if (o.visible) o.visible = false; corte(); if (I.capas.aislar) { sinBruma(); if ((I.rep = (I.rep || 0) + 1) % 30 === 0) repasar(); }
       if (I.anim) { const k = Math.min(1, I.anim.de + (performance.now() - I.anim.t0) / 1000 / I.anim.dur); armadoEn(k); if (k >= 1) { I.anim = null; botonArmar(); etiquetas(); snd('listo'); } return true; } return false; };
     motor.cada.push(I.cada); I.tema = t => { if (!I) return; aislar(false); scene.remove(I.estudio); I.estudio = armarEstudio(); aplicarTodo(); I.etqK = ''; }; motor.alTema.push(I.tema);
-    setTimeout(() => { const b = I && I.el.querySelector('.ins-volver'); if (b) b.focus({ preventScroll: true }); }, 60); if (K.alAbrir) K.alAbrir(p); return true; }
+    setTimeout(() => { const b = I && I.el.querySelector('.ins-volver'); if (b) b.focus({ preventScroll: true }); }, 60); return true; }
   // la caja de la sala, antes de armar el estudio (para el piso técnico y la altura de la bandeja)
   // lo que tapa el rack desde la cámara (paredes de la sala, de un edificio, un mueble) se esconde mientras tape; vuelve a aparecer cuando se gira la cámara
   const rayo = new THREE.Raycaster(), pRayo = new THREE.Vector3(), dRayo = new THREE.Vector3();
@@ -455,7 +455,7 @@ export function inspector(K) {
     el.addEventListener('change', e => { const t = e.target; if (!I) return; if ('snd' in t.dataset && window.UTsonido) { window.UTsonido.poner(t.checked); return; } if (t.dataset.capa) { I.capas[t.dataset.capa] = t.checked; capas(); I.etqK = ''; motor.dirty = true; }
       if (t.dataset.cerr) { const k = t.dataset.cerr; I.ver[k] = k === 'puerta' ? !t.checked : t.checked; if (k === 'puerta') I.ver.puerta = t.checked; cerramiento(); const em = t.parentElement.querySelector('em'); if (em) em.textContent = k === 'puerta' ? (t.checked ? 'Cerrada' : 'Abierta') : t.checked ? 'Puesto' : 'Sacado'; } });
     el.querySelector('#insT').addEventListener('input', e => { I.anim = null; botonArmar(); armadoEn(+e.target.value / 1000); I.etqK = ''; });
-    // las mismas teclas que en la maqueta: F edita, Ctrl+Z deshace (Mayúscula o Ctrl+Y rehace), U vista general, T desde arriba, X saca chapas, J paneles, L tema, O pantalla completa, Esc sale
+    // las mismas teclas que en la maqueta: F edita, Ctrl+Z deshace (Shift o Ctrl+Y rehace), U vista general, T desde arriba, X saca chapas, J paneles, L tema, O pantalla completa, Esc sale
     I.tecla = e => { if (!I || (e.target.closest && e.target.closest('input,textarea,select'))) return; e.stopPropagation(); const L = I.eqs.map(m => doc(m).iid), k = L.indexOf(I.sel), t = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey, bot = a => { const b = I.el.querySelector(`[data-a="${a}"]`); if (b) b.click(); };
       if (t === 'escape') { e.preventDefault(); if (I.con && I.con.on && I.con.A) { I.con.A = null; I.con.sug = null; I.con.seguir = false; pintarMarcas(); panelCon(); } else if (I.con && I.con.on) conectarModo(false); else if (I.mover) editarIns(false); else cerrar(); return; }
       if (t === 'arrowdown' && k < L.length - 1) { e.preventDefault(); elegir(L[k + 1]); return; } if (t === 'arrowup' && k > 0) { e.preventDefault(); elegir(L[k - 1]); return; }

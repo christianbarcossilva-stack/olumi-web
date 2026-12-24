@@ -23,11 +23,17 @@ export const PAG = 64;   // cuadros de cada página del mapa
 export const DONDE = `
 struct LuzAdentro { sampler3D sh; sampler2D tabla; sampler2D mapa; sampler2D sup; samplerCube cubo; sampler3D fa; vec4 m; vec2 g; vec4 k; vec4 c0; vec4 c1; vec4 c2; vec4 f0; vec4 f1; vec4 s; vec4 pl; };
 uniform LuzAdentro uLuz;
+vec4 luCuadro( ivec2 i, float y ) { ivec2 g = i / ${PAG}; vec4 P = texelFetch( uLuz.mapa, g, 0 );
+  for ( int j = 0; j < 4; j ++ ) { float q = P[ j ]; if ( q < 0.5 ) break; vec4 h = texelFetch( uLuz.tabla, ivec2( 0, int( q ) ), 0 ); if ( y > h.x && y < h.y ) { vec4 z = texelFetch( uLuz.mapa, ivec2( h.zw ) + i - g * ${PAG}, 0 ); if ( z.x > 0.5 ) return z; } }
+  return vec4( 0.0 ); }
 // de qué ambiente es un punto (y qué paredes tiene cerca): fila de la tabla, o 0 si está afuera
 vec4 luDonde( vec3 p, vec3 n ) { vec2 o = p.xz + n.xz * 0.06, c = ( vec2( dot( o, uLuz.g ), o.y * uLuz.g.x - o.x * uLuz.g.y ) - uLuz.m.xy ) * uLuz.m.z; if ( dot( uLuz.pl.xyz, p ) + uLuz.pl.w < 0.0 || c.x < 0.0 || c.y < 0.0 || c.x >= uLuz.k.x || c.y >= uLuz.k.y ) return vec4( 0.0 );
-  ivec2 i = ivec2( c ), g = i / ${PAG}; vec4 P = texelFetch( uLuz.mapa, g, 0 ); float y = p.y + n.y * 0.05;
-  for ( int j = 0; j < 4; j ++ ) { float q = P[ j ]; if ( q < 0.5 ) break; vec4 h = texelFetch( uLuz.tabla, ivec2( 0, int( q ) ), 0 ); if ( y > h.x && y < h.y ) { vec4 z = texelFetch( uLuz.mapa, ivec2( h.zw ) + i - g * ${PAG}, 0 ); if ( z.x > 0.5 ) return n.y > 0.5 && p.y > texelFetch( uLuz.tabla, ivec2( 5, int( z.x ) ), 0 ).w - 0.02 ? vec4( 0.0 ) : z; } }   // el canto de arriba de una pared es de afuera
-  return vec4( 0.0 ); }
+  float y = p.y + n.y * 0.05; vec4 z = luCuadro( ivec2( c ), y );
+  // en el piso, el borde entre dos ambientes que separa una pared en diagonal: manda lo que más pesa alrededor, y no se le ven los cuadros
+  if ( n.y > 0.9 && ( z.y > 0.5 || z.x < 0.5 && texelFetch( uLuz.mapa, ivec2( c ) / ${PAG}, 0 ).x > 0.5 ) ) { vec2 e = c - 0.5, f = fract( e ); ivec2 i = ivec2( e ); vec4 A = luCuadro( i, y ), B = luCuadro( i + ivec2( 1, 0 ), y ), D = luCuadro( i + ivec2( 0, 1 ), y ), E = luCuadro( i + 1, y );
+    vec4 q = vec4( A.x, B.x, D.x, E.x ), w = vec4( ( 1.0 - f.x ) * ( 1.0 - f.y ), f.x * ( 1.0 - f.y ), ( 1.0 - f.x ) * f.y, f.x * f.y ); float m = dot( w, vec4( equal( q, vec4( z.x ) ) ) ); vec4 t = z;
+    for ( int j = 0; j < 4; j ++ ) if ( q[ j ] != z.x ) { float k = dot( w, vec4( equal( q, vec4( q[ j ] ) ) ) ); if ( k > m ) { m = k; t = j == 0 ? A : j == 1 ? B : j == 2 ? D : E; } } z = t; }
+  return z.x > 0.5 && n.y > 0.5 && p.y > texelFetch( uLuz.tabla, ivec2( 5, int( z.x ) ), 0 ).w - 0.02 ? vec4( 0.0 ) : z; }   // el canto de arriba de una pared es de afuera
 `;
 // lo dibujado que no es luz (lo que cubre una cámara, una guía, una línea) va con sus colores: con la cámara adentro, que abre más, tampoco se quema. Lo que lleva imagen (pantallas) queda como está
 for (const n of ['basic', 'dashed']) { const S = THREE.ShaderLib[n]; S.uniforms.uLuz = { value: LUZ }; if (!S.fragmentShader.includes('#include <opaque_fragment>')) console.warn('[motor] la librería cambió: revisar los colores planos'); S.fragmentShader = S.fragmentShader.replace('void main() {', DONDE + 'void main() {').replace('#include <opaque_fragment>', '#include <opaque_fragment>\n#ifndef USE_MAP\ngl_FragColor.rgb *= uLuz.s.x;\n#endif'); }

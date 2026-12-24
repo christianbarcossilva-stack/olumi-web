@@ -1,13 +1,14 @@
 // Motor 3D común de Unity Tech (Ondi, Olumi y Kliva) · núcleo: dibujo, luz, cámara y controles (mouse, trackpad, dedos y teclado).
 // La escena no vive acá: son piezas en datos (piezas.js) que se editan con maqueta.js y construir.js.
 import * as THREE from 'three';
-import { LUZ, Sol, PUNTO } from './sombreado.js?v=15';
+import { LUZ, Sol, PUNTO } from './sombreado.js?v=16';
 import { crearImagen } from './imagen.js?v=5';
 import { programas } from './programas.js?v=12';
 import { lejania } from './lejania.js?v=4';
 import { ruido } from './ruido.js?v=1';
 import { ritmo } from './ritmo.js?v=2';
 import { avisaHora } from './escena.js?v=1';
+import { rayos } from './rayo.js?v=1';
 export { THREE };
 
 // día: sol fuerte y cielo con bruma; noche: cielo azul profundo, una luna que marca los volúmenes y las luces del lugar. Las cosas son del mismo color de día
@@ -82,13 +83,13 @@ export function crearMotor(canvas, o = {}) {
   const C = { tx: 0, tz: 0, yaw: 0.6, pitch: 0.62, d: 300, min: 4, max: 1800, pmin: 0.12, pmax: 1.45 }, HOME = { ...C };
   const incl = v => Math.min(C.pmax, Math.max(C.pmin, v));
   let viaje = null;
-  const motor = { THREE, scene, cam, renderer, canvas, C, sol, hemi, tactil, post, cada: [], previas: [], despues: [], alTema: [], tema: 'claro', estan: (L, fondo) => PG.estan(L, !post, fondo) /* ¿se puede mostrar entero? (programas.js) */,
+  const motor = { THREE, scene, cam, renderer, canvas, C, sol, hemi, tactil, post, rayos, cada: [], previas: [], despues: [], alTema: [], tema: 'claro', estan: (L, fondo) => PG.estan(L, !post, fondo) /* ¿se puede mostrar entero? (programas.js) */,
     get detras() { return o.detras ? o.detras() : 0; } /* la app la abre por detrás mientras muestra otra cosa: 1, trabaja de a ratitos; 2, espera */ };
   // motor.dirty = true pide un cuadro. Si lo pide algo de afuera del lazo de dibujo (un botón, un dato que llegó), además puede haber cambiado cualquier cosa de la maqueta: motor.tocaron, que mira lotes.js. Mover la cámara no cambia nada (gira)
   let sucio = true, enLazo = false; const gira = () => { sucio = true; }; motor.tocaron = true; Object.defineProperty(motor, 'dirty', { get: () => sucio, set: v => { sucio = !!v; if (v && !enLazo) motor.tocaron = true; }, enumerable: true });
   motor.cieloU = cieloU;   // los colores del cielo: los toma el agua (agua.js)
   const lejos = lejania(motor); motor.inicio = v => { Object.assign(HOME, v); Object.assign(C, v); };
-  motor.ir = (v, t = 0.9) => { if (v.yaw !== undefined) { let d = v.yaw - C.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); v = { ...v, yaw: C.yaw + d }; } viaje = { de: { ...C, ty: C.ty || 0 }, a: { ...C, ty: v.ty != null ? v.ty : motor.caminando ? C.ty || 0 : 0, ...v }, t: 0, dur: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.01 : t }; };
+  motor.ir = (v, t = 0.9) => { if (motor.apie) return;   /* recorriendo, la cámara la lleva camara.js */ if (v.yaw !== undefined) { let d = v.yaw - C.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); v = { ...v, yaw: C.yaw + d }; } viaje = { de: { ...C, ty: C.ty || 0 }, a: { ...C, ty: v.ty ?? 0, ...v }, t: 0, dur: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.01 : t }; };
   motor.casa = () => ({ tx: HOME.tx, tz: HOME.tz, yaw: HOME.yaw, pitch: HOME.pitch, d: HOME.d });
   motor.vista = () => motor.ir({ tx: HOME.tx, tz: HOME.tz, yaw: HOME.yaw, pitch: HOME.pitch, d: HOME.d });
   const SOLJ = new THREE.Vector3(), SD = new THREE.Vector3(-1.1, 2.2, 1.4).normalize(); // de dónde viene el sol (cambia con la hora)
@@ -155,14 +156,16 @@ export function crearMotor(canvas, o = {}) {
   // rayos: punto del piso bajo el mouse y piezas tocadas
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), piso = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
   motor.rayo = (x, y) => { const r = canvas.getBoundingClientRect(); ndc.set((x - r.left) / r.width * 2 - 1, -((y - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, cam); return ray; };
-  motor.pisoY = 0; motor.enPiso = (x, y, h = motor.pisoY) => {   // editando en una planta alta, el puntero cae sobre el piso de esa planta
-   piso.constant = -h; const p = new THREE.Vector3(); return motor.rayo(x, y).ray.intersectPlane(piso, p) ? p : null; };
+  // editando en una planta alta, el puntero cae sobre el piso de esa planta. A pie, lo que se apunta queda a mano (motor.alcance, en metros): mirando casi derecho, el punto se iba a cien metros y un grado lo corría diez
+  motor.pisoY = motor.alcance = motor.desde = 0;
+  motor.enPiso = (x, y, h = motor.pisoY) => { const r = motor.rayo(x, y).ray, o = r.origin, d = r.direction, R = motor.alcance, p = new THREE.Vector3(); piso.constant = -h; const da = r.intersectPlane(piso, p); if (!R) return da ? p : null;
+    if (da && Math.hypot(p.x - o.x, p.z - o.z) <= R) return p; const l = Math.hypot(d.x, d.z) || 1; return p.set(o.x + d.x / l * R, h, o.z + d.z / l * R); };
   // lo escondido (el techo sacado con X, lo de la planta de arriba) no se toca: antes el techo invisible se quedaba con el clic del mueble de abajo
   const seVe = o => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
-  motor.tocar = (x, y, objs) => motor.rayo(x, y).intersectObjects(objs, true).filter(h => seVe(h.object) && !(motor.corte && motor.corte(h)));   // lo que sacó el corte (vistas.js) tampoco se toca
+  motor.tocar = (x, y, objs) => motor.rayo(x, y).intersectObjects(objs, true).filter(h => h.distance >= motor.desde && seVe(h.object) && !(motor.corte && motor.corte(h)));   // lo que sacó el corte (vistas.js) tampoco se toca, ni lo que en tercera persona queda entre la cámara y el muñeco (motor.desde)
   let marco = null; motor.aPantalla = v => { const p = v.clone().project(cam), r = marco ||= canvas.getBoundingClientRect(); return { x: (p.x + 1) / 2 * r.width, y: (1 - p.y) / 2 * r.height, z: p.z }; };
 
-  // controles de Los Sims 4: rueda acerca hacia el mouse, clic derecho gira, arrastrar el piso desplaza; WASD/flechas desplazan, Z/X acercan, , . giran
+  // controles de Los Sims 4: rueda acerca hacia el mouse, clic derecho gira, arrastrar el piso desplaza. Las teclas y los botones de la vista, en mando.js
   // el editor puede quedarse con un arrastre devolviendo true en motor.agarrar(e)
   const dedos = new Map(); let arr = null, gesto = null, teclas = {}, largo = 0; const vuelta = a => { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; };
   const vel = { yaw: 0, pitch: 0, tx: 0, tz: 0 }, rueda = { k: 0, x: 0, y: 0 }; let tMov = 0; const frena = () => { vel.yaw = vel.pitch = vel.tx = vel.tz = 0; };
@@ -174,8 +177,8 @@ export function crearMotor(canvas, o = {}) {
   // en órbita (inspector), la rueda y el pellizco acercan hacia lo que está bajo el puntero (orbita.punto lo busca): el punto queda quieto en la pantalla
   const zoomOrb = (k, x, y) => { const O = motor.orbita, P = x != null && O.punto ? O.punto(x, y) : null, d0 = C.d; C.d = Math.min(C.max, Math.max(C.min, C.d * k)); const f = C.d / d0;
     if (P && f !== 1) { C.tx = P.x + (C.tx - P.x) * f; C.ty = P.y + ((C.ty || 0) - P.y) * f; C.tz = P.z + (C.tz - P.z) * f; panO(0, 0); } gira(); };
-  const zoomHacia = (k, x, y) => { if (motor.orbita) return zoomOrb(k, x, y); const a = x != null && motor.enPiso(x, y); C.d = Math.min(C.max, Math.max(C.min, C.d * k)); if (a) { ubicarCam(); const b = motor.enPiso(x, y); if (b) { C.tx += a.x - b.x; C.tz += a.z - b.z; } } gira(); };
-  motor.zoomHacia = zoomHacia;
+  const zoomHacia = (k, x, y) => { if (motor.apie) return motor.apie.zoom(k); if (motor.orbita) return zoomOrb(k, x, y); const a = x != null && motor.enPiso(x, y); C.d = Math.min(C.max, Math.max(C.min, C.d * k)); if (a) { ubicarCam(); const b = motor.enPiso(x, y); if (b) { C.tx += a.x - b.x; C.tz += a.z - b.z; } } gira(); };
+  motor.zoomHacia = zoomHacia; motor.corta = () => { viaje = null; frena(); rueda.k = 0; };   // lo que la cámara venía haciendo sola se corta
   canvas.addEventListener('contextmenu', e => e.preventDefault());
   canvas.addEventListener('pointerdown', e => { try { canvas.setPointerCapture(e.pointerId); } catch (er) {} dedos.set(e.pointerId, { x: e.clientX, y: e.clientY }); viaje = null; frena(); rueda.k = 0;
     if (dedos.size === 2) { arr = null; clearTimeout(largo); const [a, b] = [...dedos.values()]; gesto = { d: Math.hypot(a.x - b.x, a.y - b.y), ang: Math.atan2(b.y - a.y, b.x - a.x), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2, modo: null, giro: false }; Object.assign(gesto, { d0: gesto.d, ang0: gesto.ang, mx0: gesto.mx, my0: gesto.my }); motor.soltar && motor.soltar(e, true); return; }
@@ -199,7 +202,7 @@ export function crearMotor(canvas, o = {}) {
     if (arr.editor) { motor.mover && motor.mover(e); return; }
     const dx = e.clientX - arr.x, dy = e.clientY - arr.y; arr.x = e.clientX; arr.y = e.clientY; arr.mov += Math.abs(dx) + Math.abs(dy);
     const ahora = performance.now(), dt = Math.max(8, ahora - tMov) / 1000, mz = (v, n) => v * 0.6 + n * 0.4; tMov = ahora;
-    if (arr.girar) { const a = C.yaw, b = C.pitch, ko = motor.orbita ? 0.75 : 1; C.yaw -= dx * 0.006 * ko; C.pitch = incl(C.pitch + dy * 0.004 * ko); vel.yaw = mz(vel.yaw, (C.yaw - a) / dt); vel.pitch = mz(vel.pitch, (C.pitch - b) / dt); }
+    if (arr.girar) { const a = C.yaw, b = C.pitch, ko = motor.orbita ? 0.75 : 1, mi = motor.apie ? (e.pointerType === 'touch' ? 0.0055 : 0.0042) : 0; C.yaw -= dx * (mi || 0.006 * ko); C.pitch = incl(C.pitch + dy * (mi || 0.004 * ko)); vel.yaw = mz(vel.yaw, (C.yaw - a) / dt); vel.pitch = mz(vel.pitch, (C.pitch - b) / dt); }
     else if (arr.panO) panO(dx, dy);
     else if (arr.p) { ubicarCam(); const q = motor.enPiso(e.clientX, e.clientY); if (q) { const ax = arr.p.x - q.x, az = arr.p.z - q.z; C.tx += ax; C.tz += az; vel.tx = mz(vel.tx, ax / dt); vel.tz = mz(vel.tz, az / dt); } }
     gira(); });
@@ -256,9 +259,9 @@ export function crearMotor(canvas, o = {}) {
   function alCentro(tipo, e) { const [x, y] = enCentro(), ini = { bubbles: true, cancelable: true, clientX: x, clientY: y, button: e ? e.button : -1, buttons: e ? e.buttons : MI.btn, shiftKey: e ? e.shiftKey : !!teclas.shift, altKey: e ? e.altKey : !!teclas.alt, ctrlKey: !!(e && e.ctrlKey), metaKey: !!(e && e.metaKey) };
     const s = tipo === 'dblclick' ? new MouseEvent(tipo, ini) : new PointerEvent(tipo, { ...ini, pointerId: (e && e.pointerId) || 1, pointerType: 'mouse', isPrimary: true }); sint.add(s); canvas.dispatchEvent(s); }
   function ponMira(on) { if (motor.mirando === on) return; motor.mirando = on; MI.x = MI.y = 0; MI.f = NaN; MI.btn = 0; if (on) { MI.ok = true; frena(); } else MI.t = performance.now();
-    document.documentElement.classList.toggle('mirando', on); canvas.classList.remove('sobre', 'arrastra'); motor.alMira && motor.alMira(on); motor.dirty = true;
+    document.documentElement.classList.toggle('mirando', on); canvas.classList.remove('sobre', 'arrastra'); const solo = !on && performance.now() - MI.prog > 500; motor.alMira && motor.alMira(on, solo); motor.dirty = true;
     // el mouse se soltó sin que el motor lo pidiera (Esc o se cambió de ventana): como en cualquier juego, eso es la pausa
-    if (!on && performance.now() - MI.prog > 500) motor.alPausa && motor.alPausa(); if (on) motor.alRetomar && motor.alRetomar(); }
+    if (solo) motor.alPausa && motor.alPausa(); if (on) motor.alRetomar && motor.alRetomar(); }
   motor.mira = (on, porEsc) => { if (on === motor.mirando) return; if (!on) { MI.prog = porEsc ? -1e9 : performance.now(); if (document.pointerLockElement === canvas) document.exitPointerLock(); else ponMira(false); return; }
     if (motor.sinMira || tactil) return; try { const q = canvas.requestPointerLock(); if (q && q.catch) q.catch(() => {}); } catch (er) {} };
   motor.reapuntar = () => { MI.f = NaN; motor.dirty = true; };   // vuelve a mirar qué hay en la mira (cambió la herramienta o lo que se tiene en la mano)
@@ -270,13 +273,15 @@ export function crearMotor(canvas, o = {}) {
   for (const t of ['pointerdown', 'pointerup', 'pointercancel', 'pointermove', 'dblclick']) addEventListener(t, e => { if (!motor.mirando || sint.has(e) || e.target !== canvas || (e.pointerType && e.pointerType !== 'mouse')) return;
     e.stopImmediatePropagation(); if (t === 'pointermove') { MI.x += tope(e.movementX); MI.y += tope(e.movementY); return; } MI.btn = e.buttons || 0; alCentro(t, e); }, true);
   addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (motor.mirando) { e.stopImmediatePropagation(); motor.mira(false, true); } else if (performance.now() - MI.t < 350) e.stopImmediatePropagation(); }, true);
-  // cada cuadro: el giro del mouse entra suavizado (sin saltos) y, si la cámara se movió, lo que se apunta se actualiza una vez
-  function miraGira(dt) { if (!MI.x && !MI.y) return; const k = 1 - Math.exp(-dt * 38), dx = MI.x * k, dy = MI.y * k; MI.x -= dx; MI.y -= dy; if (Math.abs(MI.x) < 0.02) MI.x = 0; if (Math.abs(MI.y) < 0.02) MI.y = 0;
-    const s = MI.s * AJ.sens; C.yaw -= dx * s; C.pitch = incl(C.pitch + dy * s * (AJ.invY ? -1 : 1)); viaje = null; gira(); }
+  // dónde está el puntero, para medir cuánto se corrió. Con el mouse tomado siempre está en el medio de la pantalla: lo que se corre es la mira (en puntos de la pantalla) y uno mismo, al caminar (de costado: lo de arriba y abajo es la altura de una manija)
+  motor.puntero = e => { if (!motor.mirando) return [e.clientX, e.clientY]; const k = canvas.clientHeight / (2 * Math.tan(cam.fov * Math.PI / 360)); return [(C.tx * 1.3 + C.tz * 1.7) * 300 - C.yaw * k, C.pitch * k]; };
+  // cada cuadro: el giro del mouse entra apenas suavizado (sin saltos) y, si la cámara se movió, lo que se apunta se actualiza una vez.
+  // Con una lente más cerrada (tercera persona) gira menos: el mismo movimiento corre siempre lo mismo en la pantalla
+  function miraGira(dt) { if (!MI.x && !MI.y) return; const k = 1 - Math.exp(-dt * 60), dx = MI.x * k, dy = MI.y * k; MI.x -= dx; MI.y -= dy; if (Math.abs(MI.x) < 0.02) MI.x = 0; if (Math.abs(MI.y) < 0.02) MI.y = 0;
+    const s = MI.s * AJ.sens * Math.tan(cam.fov * Math.PI / 360) / 0.577; C.yaw -= dx * s; C.pitch = incl(C.pitch + dy * s * (AJ.invY ? -1 : 1)); viaje = null; gira(); }
   function miraApunta() { const f = C.tx * 3.1 + C.tz * 5.3 + (C.ty || 0) * 7.7 + C.yaw * 11.9 + C.pitch * 13.3 + C.d * 17.1; if (Math.abs(f - MI.f) < 1e-5) return; MI.f = f; alCentro('pointermove'); }
   const escribe = e => /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable;
-  addEventListener('keydown', e => { if (escribe(e) || e.metaKey || e.ctrlKey) return; teclas[e.key.toLowerCase()] = 1;
-    if (e.key === ',' && !motor.editando) motor.ir({ yaw: C.yaw - Math.PI / 4 }, 0.4); if (e.key === '.' && !motor.editando) motor.ir({ yaw: C.yaw + Math.PI / 4 }, 0.4); });
+  addEventListener('keydown', e => { if (escribe(e) || e.metaKey || e.ctrlKey) return; teclas[e.key.toLowerCase()] = 1; });
   addEventListener('keyup', e => { teclas[e.key.toLowerCase()] = 0; }); addEventListener('blur', () => { teclas = {}; });
 
   // ---------- calidad de imagen (Ajustes › Imagen): automática (de fábrica), alta o liviana ----------
@@ -327,10 +332,6 @@ export function crearMotor(canvas, o = {}) {
     const dt = Math.max(0, Math.min(0.05, (t - prev) / 1000)); prev = t;   /* el primer cuadro puede traer una hora anterior a la de arranque */
     if (canvas.clientWidth && (canvas.width !== Math.floor(canvas.clientWidth * renderer.getPixelRatio()) || canvas.height !== Math.floor(canvas.clientHeight * renderer.getPixelRatio()))) {
       renderer.setSize(canvas.clientWidth, canvas.clientHeight, false); cam.aspect = canvas.clientWidth / canvas.clientHeight; cam.updateProjectionMatrix(); motor.dirty = true; }
-    const v = C.d * 0.8 * dt, fx = -Math.sin(C.yaw), fz = -Math.cos(C.yaw), K = teclas, mueve = (a, b) => { C.tx += a; C.tz += b; motor.dirty = true; viaje = null; };
-    if (!motor.caminando) { if (K.w || K.arrowup) mueve(fx * v, fz * v); if (K.s || K.arrowdown) mueve(-fx * v, -fz * v); if (K.a || K.arrowleft) mueve(fz * v, -fx * v); if (K.d || K.arrowright) mueve(-fz * v, fx * v);
-      if (K.z) zoomHacia(Math.exp(-dt * 1.6)); if (K.x) zoomHacia(Math.exp(dt * 1.6)); }
-    if (!motor.caminando) { const g = (K.q ? 1 : 0) - (K.e ? 1 : 0); if (g) { C.yaw += g * dt * 1.5; viaje = null; motor.dirty = true; } }
     // la rueda acerca en varios cuadros y lo que se soltó en movimiento frena de a poco
     if (Math.abs(rueda.k) > 1e-4) { const p = rueda.k * (1 - Math.exp(-dt * 16)); rueda.k -= p; zoomHacia(Math.exp(p), rueda.x, rueda.y); } else rueda.k = 0;
     if (!arr && !gesto && (vel.yaw || vel.pitch || vel.tx || vel.tz)) { const f = Math.exp(-dt * 5.5); C.yaw += vel.yaw * dt; C.pitch = incl(C.pitch + vel.pitch * dt); C.tx += vel.tx * dt; C.tz += vel.tz * dt;
@@ -338,6 +339,7 @@ export function crearMotor(canvas, o = {}) {
     if (viaje) { viaje.t += dt / viaje.dur; const k = viaje.t >= 1 ? 1 : 1 - Math.pow(1 - viaje.t, 3); for (const q of ['tx', 'tz', 'yaw', 'pitch', 'd', 'ty']) C[q] = viaje.de[q] + (viaje.a[q] - viaje.de[q]) * k; if (viaje.t >= 1) viaje = null; motor.dirty = true; }
     if (motor.mirando) miraGira(dt);
     for (const f of motor.cada) try { if (f(dt, t)) motor.dirty = true; } catch (e) { if (!fallan.has(f)) { fallan.add(f); setTimeout(() => { throw e; }); } }   // si algo de lo que corre en cada cuadro falla, se avisa una vez y la maqueta se sigue dibujando
+    if (rayos.hay()) rayos.paso(3);
     calidadCuadro(t);
     // cámara quieta y nada que cambie: se juntan cuadros hasta que la imagen queda como una foto (imagen.js); después no se dibuja más
     if (motor.nodibujar || !RI.cabe()) return;   // a la placa le sobra trabajo atrasado: el que sigue espera (ritmo.js)

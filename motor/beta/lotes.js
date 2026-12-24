@@ -214,8 +214,8 @@ export function crearLotes(motor, mundo) {
   K.dibuja = f => { if (pausa || hijos < 0) return f(); const H = mundo.children; if (!sueltas) { sueltas = []; for (const g of H) { const G = GR.get(g); if (!G) sueltas.push(g); else if (g.visible) for (const o of solas(G)) sueltas.push(o); } } mundo.children = sueltas; try { return f(); } finally { mundo.children = H; } };
   // al abrir: anotar y juntar todo de a ratos (maqueta.js). Al terminar, K.ya
   K.junta = function* () { if (motor.planoCorte || K.no) return; ahora = performance.now(); for (const g of mundo.children) if (!GR.has(g)) { anotar(g).esf = esfera(g); yield; } yield* entra(listos()); };
-  // una pieza cambió de capa algo suyo (gente.js): se vuelve a mirar qué dibuja por su cuenta
-  K.cambio = g => { const G = GR.get(g); if (G) G.D = sueltas = null; };
+  // una pieza cambió de capa algo suyo (gente.js, las lámparas que se esconden con el techo): se vuelve a mirar qué dibuja por su cuenta, en el cuadro que sigue y no cuando le toque el turno
+  K.cambio = g => { const G = GR.get(g); if (G) { G.D = sueltas = null; G.vivo = ahora; } };
   K.ya = () => K.mirar(performance.now(), true);
   K.info = () => { let partes = 0, juntas = 0, mallas = 0; for (const G of GR.values()) for (const s of G.S) { partes++; if (s.malla) juntas++; } for (const L of LO.values()) mallas += L.mallas.length; return { partes, juntas, mallas, lotes: LO.size }; };
   return K; }

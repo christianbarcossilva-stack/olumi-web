@@ -1,8 +1,8 @@
 // Motor común · pintar como en Los Sims (22/12): se elige un material y se pinta tocando. Un toque pinta un tramo de pared (de un solo lado), un piso o un techo;
-// Mayús + toque pinta el ambiente entero o toda la fachada; Alt + toque copia el material de lo que se toca. Al pasar por encima se ve cómo queda.
+// Shift + toque pinta el ambiente entero o toda la fachada; Alt + toque copia el material de lo que se toca. Al pasar por encima se ve cómo queda.
 // En la pieza queda guardado { m: material, c: color } en lados[i].caras.a / .b (a: hacia la izquierda de la pared, yendo de su primera punta a la segunda).
-import { THREE } from './nucleo.js?v=66';
-import { TIPOS, acabados, tramosCara, arcoDe, curvaDe, nivelDe } from './piezas.js?v=231';
+import { THREE } from './nucleo.js?v=67';
+import { TIPOS, acabados, tramosCara, arcoDe, curvaDe, nivelDe } from './piezas.js?v=232';
 
 const VIDRIO = new Set(['vidrio', 'cortina', 'reja', 'sin']);
 
@@ -71,7 +71,7 @@ export function pintar(M, H) { const { motor, objs, svg, esc } = M; let vista = 
   function fotos() { cola = 0; if (caja.hidden) return; let n = 0; for (const i of caja.querySelectorAll('[data-foto]')) { if (n++ > 1) { cola = requestAnimationFrame(fotos); return; } const a = acabados().find(x => x.id === i.parentNode.dataset.m), u = a && H.fotoAcabado(a, a === actual() ? A.c : ''); i.removeAttribute('data-foto'); if (u) i.style.backgroundImage = `url('${u}')`; } }
   function dibuja() { const L = acabados(), f = a => !a.oculto && (!filtro || !a.usos || a.usos.includes(filtro)), G = [...new Set(L.map(a => a.grupo))], sc = caja.querySelector('.mpl'), y = sc ? sc.scrollTop : 0, bt = (k, ic, n, t) => `<button type="button" data-p="${k}" aria-pressed="${modo === k}" title="${t}">${svg(ic, 28)}${n}</button>`, mu = a => `<button type="button" data-m="${a.id}" aria-pressed="${a === actual() && modo !== 'sacar'}" title="${esc(a.nombre)}"><i data-foto="1"></i><span>${esc(a.nombre)}</span></button>`, U = ULT.map(k => L.find(a => a.id === k)).filter(a => a && f(a));
     caja.innerHTML = `<div class="mhead f-pinta"><b>Pintar</b><button class="mx" data-p="cerrar" aria-label="Cerrar">${svg('cerrar', 16)}</button></div>
-      <div class="mpse f-pinta" role="group" aria-label="Qué pinta cada toque">${bt('uno', 'pintar', 'Un tramo', 'Un tramo: cada toque pinta un pedazo de pared, un piso o un techo')}${bt('todo', 'balde', 'Todo', 'Todo alrededor: las paredes del ambiente o la fachada entera (Mayús)')}${bt('copiar', 'gotero', 'Copiar', 'Copiar: tocá una pared, un piso o un techo y se copia su material (Alt)')}${bt('sacar', 'borrar', 'Quitar', 'Quitar: saca la pintura de lo que se toca')}</div>
+      <div class="mpse f-pinta" role="group" aria-label="Qué pinta cada toque">${bt('uno', 'pintar', 'Un tramo', 'Un tramo: cada toque pinta un pedazo de pared, un piso o un techo')}${bt('todo', 'balde', 'Todo', 'Todo alrededor: las paredes del ambiente o la fachada entera (Shift)')}${bt('copiar', 'gotero', 'Copiar', 'Copiar: tocá una pared, un piso o un techo y se copia su material (Alt)')}${bt('sacar', 'borrar', 'Quitar', 'Quitar: saca la pintura de lo que se toca')}</div>
       <div class="mpfi f-pinta" role="group" aria-label="Mostrar materiales para">${[['', 'Todos'], ['pared', 'Paredes'], ['piso', 'Pisos'], ['techo', 'Techos']].map(([k, n]) => `<button type="button" data-f="${k}" aria-pressed="${filtro === k}">${n}</button>`).join('')}</div>
       ${M.MUE.tira(A.c, 1)}
       <div class="mpl">${U.length > 1 ? `<h4>Usados hace poco</h4><div class="mmat">${U.map(mu).join('')}</div>` : ''}${G.map(g => { const X = L.filter(a => a.grupo === g && f(a)); return X.length ? `<h4>${esc(g)}</h4><div class="mmat">${X.map(mu).join('')}</div>` : ''; }).join('')}</div>`;
