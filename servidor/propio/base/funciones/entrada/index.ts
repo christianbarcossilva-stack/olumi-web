@@ -98,19 +98,20 @@ Deno.serve(async (req) => {
   // (el teléfono o el email principal, o cualquiera de las "personas de contacto" del cliente)
   const tels = (c) => [c.data.telefono, ...(c.data.contactos || []).map((x) => x.telefono)].filter(Boolean);
   const mails = (c) => [c.data.email, ...(c.data.contactos || []).map((x) => x.email)].filter(Boolean).map((x) => String(x).toLowerCase());
-  // empresa → cliente: nombre igual (sin tildes ni mayúsculas); si no, uno solo que la contenga (para contexto, nunca para crear tickets)
+  // empresa → cliente: nombre igual (sin tildes ni mayúsculas). Es lo que la persona DICE: nunca alcanza para mostrarle datos (ver «dicho»)
   const exactos = (q) => { const n = nrm(q); return n.length >= 3 ? clientes.filter((c) => nrm(c.data.nombre) === n) : []; };
-  const parecidos = (q) => { const n = nrm(q); if (n.length < 4) return []; const ex = exactos(n); if (ex.length) return ex;
-    return clientes.filter((c) => { const cn = nrm(c.data.nombre); return cn.length >= 4 && ((n.length >= 5 && cn.includes(n)) || (cn.length >= 5 && n.includes(cn))); }); };
+  // v23 (23/12, seguridad): decir el nombre de una empresa no identifica a nadie. Solo vale el teléfono o el mail de la ficha, el usuario del
+  // portal, o que alguien del equipo haya unido el pedido a mano. Lo que dice la persona queda en «dicho», para que el equipo lo confirme.
+  const VIA_OK = ['telefono', 'mail', 'portal', 'aprendido'];
   let cliVia = '';
   let cli = from ? clientes.find((c) => tels(c).some((t) => last8(t) && last8(t) === last8(from))) : null; if (cli) cliVia = 'telefono';
   if (!cli && email) { cli = clientes.find((c) => mails(c).includes(email)) || null; if (cli) cliVia = 'mail'; }
-  if (!cli && conv?.data.clienteId) { cli = clientes.find((c) => c.id === conv.data.clienteId) || null; if (cli) cliVia = 'aprendido'; }
-  if (!cli && (from || email)) { const e = entradas.filter((x) => x.data.clienteId && ((from && last8(x.data.de) === last8(from)) || (email && String(x.data.de || '').toLowerCase() === email))).sort((a, c) => Number(c.data.actualizado || 0) - Number(a.data.actualizado || 0))[0];
+  if (!cli && conv?.data.clienteId && VIA_OK.includes(conv.data.clienteVia)) { cli = clientes.find((c) => c.id === conv.data.clienteId) || null; if (cli) cliVia = 'aprendido'; }
+  if (!cli && (from || email)) { const e = entradas.filter((x) => x.data.clienteId && !['empresa', 'aprendido'].includes(x.data.clienteVia || '') && ((from && last8(x.data.de) === last8(from)) || (email && String(x.data.de || '').toLowerCase() === email))).sort((a, c) => Number(c.data.actualizado || 0) - Number(a.data.actualizado || 0))[0];
     if (e) { cli = clientes.find((c) => c.id === e.data.clienteId) || null; if (cli) cliVia = 'aprendido'; } }
-  if (!cli) { const ex = exactos(b.empresa || perfil.empresa); if (ex.length === 1) { cli = ex[0]; cliVia = 'empresa'; } }
   if (!cli && email) { const { data: pm } = await db.from('members').select('client_id').eq('org_id', org).ilike('email', email).not('client_id', 'is', null).limit(1);
     if (pm?.[0]?.client_id) { cli = clientes.find((c) => c.id === pm[0].client_id) || null; if (cli) cliVia = 'portal'; } }
+  const ex = cli ? [] : exactos(b.empresa || perfil.empresa), dicho = ex.length === 1 ? ex[0] : null;
   const persona = cli ? ((cli.data.contactos || []).find((x) => (from && last8(x.telefono) === last8(from)) || (email && String(x.email || '').toLowerCase() === email)) || null) : null;
   const mismo = (x) => (from && digits(x.data.waFrom || x.data.contacto?.telefono || '') === from) || (email && String(x.data.contacto?.email || '').toLowerCase() === email) || (cli && x.data.clienteId === cli.id);
   const reciente = (x) => ts - Number(x.data.actualizado || x.data.creado || 0) < 3 * 864e5;
@@ -154,21 +155,19 @@ Deno.serve(async (req) => {
     // lo que el equipo habló entre sí sobre este cliente (chat Christian ↔ Giancarlo / técnicos), últimos 3 días
     const notasInternas = convMsgs.filter((m) => m.autor === 'interno' && ts - Number(m.ts) < 3 * 864e5).slice(-8).map((m) => ({ quien: m.quien || 'equipo', hace: Math.round((ts - Number(m.ts)) / 60000), texto: s(m.text, 400) }));
     // mails de la misma persona (cliente registrado, o mismo nombre / empresa): para no pedir por WhatsApp lo que ya mandó por mail
-    const nmB = nrm(b.nombre), emB = nrm(b.empresa);
-    const mailConvs = col('conversaciones').filter((r) => r.id.startsWith('mail:') && r.id !== convId && (
-      (cli && (r.data.clienteId === cli.id || mails(cli).includes(r.id.slice(5)))) ||
-      (nmB.length >= 6 && nmB.includes(' ') && nrm(r.data.nombre) === nmB) || (emB.length >= 4 && (nrm(r.data.empresa) === emB || nrm(r.data.nombre) === emB))))
+    const mailConvs = !cli ? [] : col('conversaciones').filter((r) => r.id.startsWith('mail:') && r.id !== convId &&
+      ((r.data.clienteId === cli.id && VIA_OK.includes(r.data.clienteVia)) || mails(cli).includes(r.id.slice(5))))
       .sort((x, y) => Number(y.data.actualizado || 0) - Number(x.data.actualizado || 0)).slice(0, 2);
     const mailsCtx = mailConvs.flatMap((r) => (r.data.mensajes || []).filter((m) => m.dir !== 'nota').slice(-6).map((m) => ({ casilla: r.id.slice(5), quien: quien(m), hace: Math.round((ts - Number(m.ts)) / 60000), texto: s(m.text, 600) })));
     // quién es: lo que sabemos sin preguntarle
-    const COMO = { telefono: 'su número está en la ficha del cliente', mail: 'su mail está en la ficha del cliente', aprendido: 'ya lo sabemos de charlas anteriores', empresa: 'dijo el nombre de la empresa', portal: 'usa el portal del cliente' };
+    const COMO = { telefono: 'su número está en la ficha del cliente', mail: 'su mail está en la ficha del cliente', aprendido: 'ya lo sabemos de charlas anteriores', portal: 'usa el portal del cliente' };
     const nombreQ = persona?.nombre || perfil.nombre || conv?.data.nombre || s(b.nombre, 80);
     const quienEs = {
       comoLoSabemos: cli ? (persona ? 'es referente registrado de ' + cli.data.nombre : COMO[cliVia] || '') : (conv && convMsgs.length ? 'nos escribió antes, todavía no sabemos de qué cliente es' : 'primera vez que escribe'),
       nombre: nombreQ, empresa: cli?.data.nombre || perfil.empresa || s(b.empresa, 80), rol: persona?.area || perfil.rol || '',
       cliente: cli ? cli.data.nombre : '', direccion: perfil.direccion || cli?.data.direccion || '',
       otrosReferentes: cli ? (cli.data.contactos || []).filter((x) => x !== persona).slice(0, 8).map((x) => [x.nombre, x.area].filter(Boolean).join(' · ')).filter(Boolean) : [],
-      posiblesClientes: cli ? [] : parecidos(perfil.empresa || b.empresa).slice(0, 3).map((c) => c.data.nombre),
+      posiblesClientes: dicho ? [dicho.data.nombre] : [], sinConfirmar: !!dicho,
       marca, yaNosDijo: perfil.datos || {}, primeraVez: !conv || !convMsgs.length,
       escribeDesde: conv?.data.creado ? new Date(Number(conv.data.creado)).toISOString().slice(0, 10) : '' };
     // horas de soporte del mes (trabajos cargados a soporte de este cliente)
@@ -188,9 +187,8 @@ Deno.serve(async (req) => {
   if (b.modo === 'aprender') {
     if (!convId || from === '00000000') return json({ ok: true, ignorado: true });   // sin número o modo prueba: no se guarda nada
     const p = perfilNuevo(b.perfil || {});
-    const ex = conv?.data.clienteId ? [] : exactos(p.empresa);
-    await saveConv([], { perfil: p, ...(ex.length === 1 ? { clienteId: ex[0].id } : {}) });
-    return json({ ok: true, perfil: p, cliente: ex.length === 1 ? ex[0].data.nombre : (cli ? cli.data.nombre : '') });
+    await saveConv([], { perfil: p });   // la empresa que dice queda en el perfil; no lo convierte en cliente
+    return json({ ok: true, perfil: p, cliente: cli ? cli.data.nombre : '' });
   }
 
   // ---------- modo registrar ----------
@@ -223,7 +221,7 @@ Deno.serve(async (req) => {
     if (mio && !cli && !conv) return json({ ok: true, ignorado: true });   // chats personales: no se guardan
     if (msgId && convMsgs.some((m) => m.id === msgId)) return json({ ok: true, repetido: true });
     const l = asis ? { id: msgId || uid(), dir: 'out', text: texto, ts, auto: true, autor: 'asistente' } : mio ? { id: msgId || uid(), dir: 'out', text: texto, ts, autor: 'christian', audio: !!b.esAudio } : line;
-    await saveConv([l], { nombre: s(b.nombre, 80) || conv?.data.nombre || '', clienteId: cli ? cli.id : (conv?.data.clienteId || '') });
+    await saveConv([l], { nombre: s(b.nombre, 80) || conv?.data.nombre || '', clienteId: cli ? cli.id : '', clienteVia: cliVia });
     // también en el ticket abierto o el pedido pendiente, para verlo en la ficha
     const ab = abiertosDe.filter(reciente)[0], pe = pendientesDe.filter(reciente)[0];
     if (ab) await db.from('docs').update({ data: { ...ab.data, chat: [...(ab.data.chat || []), l], actualizado: ts }, updated_at: nowIso() }).match({ org_id: org, col: 'tickets', id: ab.id });
@@ -237,7 +235,7 @@ Deno.serve(async (req) => {
   if (msgId && (entradas.some((e) => e.data.msgId === msgId || (e.data.mensajes || []).some((m) => m.id === msgId)) || tickets.some((t) => (t.data.chat || []).some((c) => c.id === msgId)))) return json({ ok: true, repetido: true });
 
   const pAprendido = perfilNuevo({ nombre: b.nombre, empresa: b.empresa, rol: b.rol, direccion: b.direccion, datos: b.datos });
-  await saveConv(lines, { nombre: s(b.nombre, 80) || conv?.data.nombre || '', clienteId: cli ? cli.id : (conv?.data.clienteId || ''), perfil: pAprendido });
+  await saveConv(lines, { nombre: s(b.nombre, 80) || conv?.data.nombre || '', clienteId: cli ? cli.id : '', clienteVia: cliVia, perfil: pAprendido });
   const pidio = { nombre: persona?.nombre || pAprendido.nombre || s(b.nombre, 80), area: persona?.area || pAprendido.rol || '', telefono: from ? '+' + from : '', email, referente: !!persona };
   const contacto = cli ? null : { nombre: s(b.nombre, 80), telefono: from ? '+' + from : '', empresa: s(b.empresa, 80), email };
   const quien = cli ? cli.data.nombre : (contacto.empresa || contacto.nombre || contacto.telefono || email || 'Sin nombre');
@@ -290,7 +288,7 @@ Deno.serve(async (req) => {
     await db.from('docs').insert({ org_id: org, col: 'tickets', id: ticketId, data: ticket });
   }
   const entId = uid();
-  const entrada = { canal, de: from ? '+' + from : email, nombre: pidio.nombre || s(b.nombre, 80), contacto, clienteId: cli ? cli.id : '', clienteVia: cliVia, pidio, titulo, resumen, texto, tipo: tipoE, intencion,
+  const entrada = { canal, de: from ? '+' + from : email, nombre: pidio.nombre || s(b.nombre, 80), contacto, clienteId: cli ? cli.id : '', clienteVia: cliVia, clienteDicho: dicho ? dicho.data.nombre : '', pidio, titulo, resumen, texto, tipo: tipoE, intencion,
     estado: aTicket ? 'ticket' : 'nuevo', ticketId, origen, msgId, mensajes: lines, esAudio: !!b.esAudio, tema: s(b.tema, 20), carril: s(b.carril, 20), urgente: !!b.urgente || tipo === 'emergencia', creado: ts, actualizado: ts,
     ...(informe ? { tecnico: s(b.tecnico, 60), tecnicoTel: s(b.tecnicoTel, 30), clienteNombre: s(b.clienteNombre, 80), materiales: Array.isArray(b.materiales) ? b.materiales.slice(0, 40) : [], pendientes: s(b.pendientes, 400), estadoObra: s(b.estadoObra, 20), fotos } : (fotos.length ? { fotos } : {})) };
   await db.from('docs').insert({ org_id: org, col: 'entradas', id: entId, data: entrada });

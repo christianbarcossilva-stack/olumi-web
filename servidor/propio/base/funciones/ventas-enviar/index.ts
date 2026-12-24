@@ -73,9 +73,21 @@ function armar(p, para, prueba, tel) {
 
 function hoyUY() { const d = new Date(Date.now() - 3 * 3600e3); d.setUTCHours(0, 0, 0, 0); return new Date(d.getTime() + 3 * 3600e3).toISOString(); }
 
+// Quién puede llamarla (23/12, seguridad): solo el reloj de la base, con la llave de tareas (ondi_config, clave «tareas»; la crea funciones.sh).
+// Si la llave no está cargada, no entra nadie.
+async function esTarea(req) {
+  const dio = req.headers.get('x-ut-tarea') || '';
+  const { data } = await db.from('ondi_config').select('v').eq('k', 'tareas').maybeSingle();
+  const va = String(data?.v || '');
+  if (va.length < 32 || dio.length !== va.length) return false;
+  let d = 0; for (let i = 0; i < va.length; i++) d |= va.charCodeAt(i) ^ dio.charCodeAt(i);
+  return d === 0;
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   const body = await req.json().catch(() => ({}));
+  if (!body.prueba && !(await esTarea(req))) return json({ error: 'No autorizado.' }, 401);   // las pruebas las revisa más abajo (administrador con sesión)
   const t = transporte();
   if (!t) return json({ error: 'Falta cargar SMTP_PASS en el servidor.' }, 500);
   const { data: aj } = await db.from('cobro_ajustes').select('valor').eq('clave', 'firma_telefono').maybeSingle();

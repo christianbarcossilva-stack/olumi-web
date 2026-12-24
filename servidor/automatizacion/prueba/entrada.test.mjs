@@ -64,3 +64,30 @@ test('entrada · registrar: con «aparte» es una entrada nueva en la bandeja y 
   assert.equal(r2.nuevo, false); assert.equal(r2.ticket, 'T-0101', 'sin «aparte» se suma al ticket abierto (lo que usan n8n y WhatsApp)');
   assert.ok(escritos.some((e) => e.op === 'update' && e.col === 'tickets'));
 });
+
+test('entrada · seguridad: decir el nombre de un cliente no abre sus datos, ni ahora ni en la próxima charla', async () => {
+  base();
+  filas.push(doc('presupuestos', 'p1', { numero: 'P-1', clienteId: 'c1', fecha: fecha(-1), estado: 'enviado', lineas: [{ cant: 1, precio: 900 }] }));
+  filas.push(doc('conversaciones', 'mail:ana@deposito-ejemplo.uy', { nombre: 'Ana Ejemplo', clienteId: 'c1', clienteVia: 'mail', mensajes: [{ id: 'm1', dir: 'in', text: 'dato reservado', ts: Date.now() }] }));
+  const cerrado = (r, por) => { assert.equal(r.registrado, false, por); assert.equal(r.cliente, null, por); assert.equal(r.quienEs.cliente, '', por);
+    for (const k of ['ticketsAbiertos', 'agenda', 'presupuestos', 'proyectos', 'planos', 'mails']) assert.deepEqual(r[k], [], por + ': ' + k); };
+  const ajeno = { de: '+59899000111', nombre: 'Ana Ejemplo', empresa: 'Depósito Ejemplo' };
+  const r = await pedir({ modo: 'contexto', ...ajeno });
+  cerrado(r, 'lo dice'); assert.deepEqual(r.quienEs.posiblesClientes, ['Depósito Ejemplo']); assert.equal(r.quienEs.sinConfirmar, true);
+  assert.deepEqual((await pedir({ modo: 'contexto', ...ajeno, empresa: 'Depósito' })).quienEs.posiblesClientes, [], 'con medio nombre no se le dicta el cliente');
+  // escribe un pedido y después vuelve: no quedó «aprendido»
+  const w = await pedir({ modo: 'registrar', ...ajeno, texto: 'necesito el plano', tipoEntrada: 'falla', destino: 'ticket', msgId: 'x1' });
+  assert.equal(w.nuevo, true, 'no se suma al ticket del cliente'); assert.notEqual(w.ticket, 'T-0101'); assert.equal(w.posible, true);
+  const conv = escritos.find((e) => e.col === 'conversaciones'), ent = escritos.find((e) => e.col === 'entradas');
+  assert.equal(conv.data.clienteId, ''); assert.equal(ent.data.clienteId, ''); assert.equal(ent.data.clienteDicho, 'Depósito Ejemplo', 'el equipo ve lo que dijo');
+  filas.push(...escritos.map((e) => doc(e.col, e.id, e.data)));
+  cerrado({ ...(await pedir({ modo: 'contexto', ...ajeno, empresa: '' })), ticketsAbiertos: [] }, 'cuando vuelve');
+  await pedir({ modo: 'aprender', de: ajeno.de, perfil: { empresa: 'Depósito Ejemplo' } });
+  assert.ok(!escritos.filter((e) => e.col === 'conversaciones').some((e) => e.data.clienteId), 'aprender tampoco lo convierte en cliente');
+  // lo que se aprendió antes de este arreglo sin saber cómo, no vale
+  base(); filas.push(doc('conversaciones', 'wa:59899000111', { clienteId: 'c1', mensajes: [] }), doc('entradas', 'e1', { de: '+59899000111', clienteId: 'c1', clienteVia: 'empresa', actualizado: 1 }));
+  cerrado(await pedir({ modo: 'contexto', ...ajeno }), 'lo viejo');
+  // si el equipo lo unió a mano, sí
+  base(); filas.push(doc('entradas', 'e2', { de: '+59899000111', clienteId: 'c1', clienteVia: '', actualizado: 1 }));
+  assert.equal((await pedir({ modo: 'contexto', ...ajeno })).cliente.nombre, 'Depósito Ejemplo');
+});

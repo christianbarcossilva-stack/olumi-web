@@ -67,7 +67,19 @@ async function ajuste(clave, def) {
   return data ? data.valor : def;
 }
 
-Deno.serve(async () => {
+// Quién puede llamarla (23/12, seguridad): solo el reloj de la base, con la llave de tareas (ondi_config, clave «tareas»; la crea funciones.sh).
+// Si la llave no está cargada, no entra nadie.
+async function esTarea(req) {
+  const dio = req.headers.get('x-ut-tarea') || '';
+  const { data } = await db.from('ondi_config').select('v').eq('k', 'tareas').maybeSingle();
+  const va = String(data?.v || '');
+  if (va.length < 32 || dio.length !== va.length) return false;
+  let d = 0; for (let i = 0; i < va.length; i++) d |= va.charCodeAt(i) ^ dio.charCodeAt(i);
+  return d === 0;
+}
+
+Deno.serve(async (req) => {
+  if (!(await esTarea(req))) return new Response(JSON.stringify({ error: 'No autorizado.' }), { status: 401, headers: { 'content-type': 'application/json' } });
   const gracia = Number(await ajuste('gracia_dias', 14));
   const dias = (await ajuste('avisos_dias', [1, 5, 10])).map(Number);
   const activos = (await ajuste('avisos_activos', false)) === true;
