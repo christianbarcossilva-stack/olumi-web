@@ -64,8 +64,8 @@ function afuera(x, y, z, nx, ny, nz, r, g, b) { const c = nx * SOL.d[0] + ny * S
 function fondo(ox, oy, oz, dx, dy, dz) { if (dy < -0.004 && oy > SUELO.y) { const t = (SUELO.y - oy) / dy; if (t < 250) { afuera(ox + dx * t, SUELO.y, oz + dz * t, 0, 1, 0, SUELO.c[0], SUELO.c[1], SUELO.c[2]); return; } } cieloEn(dx, Math.max(0, dy), dz); }
 
 // ---------- de qué ambiente es cada punto ----------
-let MA = null; const AM = new Map();   // MA: { x0, z0, t (metros por cuadro), w, h, N: [{ y0, y1, d: Uint16Array }] }
-function ambEn(x, y, z) { if (!MA) return 0; const i = (x - MA.x0) / MA.t | 0, j = (z - MA.z0) / MA.t | 0; if (x < MA.x0 || z < MA.z0 || i >= MA.w || j >= MA.h) return 0; for (const n of MA.N) if (y > n.y0 && y < n.y1) { const id = n.d[j * MA.w + i]; if (id) return id; } return 0; }
+let MA = null; const AM = new Map();   // MA: { x0, z0, gc y gs (hacia dónde va derecho), t (metros por cuadro), w, h, N: [{ y0, y1, d: Uint16Array }] }
+function ambEn(X, y, Z) { if (!MA) return 0; const x = X * MA.gc + Z * MA.gs - MA.x0, z = Z * MA.gc - X * MA.gs - MA.z0, i = x / MA.t | 0, j = z / MA.t | 0; if (x < 0 || z < 0 || i >= MA.w || j >= MA.h) return 0; for (const n of MA.N) if (y > n.y0 && y < n.y1) { const id = n.d[j * MA.w + i]; if (id) return id; } return 0; }
 // la luz que ya se sabe que llega a un punto (de las sondas de su ambiente)
 function luzEn(R, x, y, z, nx, ny, nz) { const F = R.F, [nu, nv, na] = R.n; if (!R.hay) { lr = lg = lb = 0; return; } const ex = x + nx * R.co - 0, ey = y + ny * R.co, ez = z + nz * R.co, u = (ex * R.cs + ez * R.sn - R.o[0]) / R.e[0], v = (-ex * R.sn + ez * R.cs - R.o[1]) / R.e[1], w = (ey - R.o[2]) / R.e[2];
   const U = u < 0 ? 0 : u > nu - 1 ? nu - 1 : u, V = v < 0 ? 0 : v > nv - 1 ? nv - 1 : v, W = w < 0 ? 0 : w > na - 1 ? na - 1 : w, i = Math.min(nu - 2, U | 0) < 0 ? 0 : Math.min(nu - 2, U | 0), j = Math.min(nv - 2, V | 0) < 0 ? 0 : Math.min(nv - 2, V | 0), k = Math.min(na - 2, W | 0) < 0 ? 0 : Math.min(na - 2, W | 0), fu = U - i, fv = V - j, fw = W - k, su = nu > 1 ? 12 : 0, sv = nv > 1 ? nu * 12 : 0, sw = na > 1 ? nu * nv * 12 : 0, b = ((k * nv + j) * nu + i) * 12;
@@ -106,6 +106,8 @@ function medio(v) { fb[0] = v; const x = ub[0], s = x >>> 16 & 0x8000, m = x >>>
 
 // ---------- las vueltas ----------
 const DIRS = new Map(); function esfera(n) { let D = DIRS.get(n); if (!D) { D = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const y = 1 - 2 * (i + 0.5) / n, r = Math.sqrt(1 - y * y), a = i * 2.399963229728653; D[i * 3] = Math.cos(a) * r; D[i * 3 + 1] = y; D[i * 3 + 2] = Math.sin(a) * r; } DIRS.set(n, D); } return D; }
+// la luz media del ambiente, en promedio geométrico para que una ventana no mande sobre todo el lugar
+function mediaDe(R) { const m = [0, 0, 0], nn = R.n[0] * R.n[1], N = nn * R.n[2]; let n = 0; for (let c = 0; c < N; c++) if (R.dentro[c % nn] && !R.mala[c]) { for (let k = 0; k < 3; k++) m[k] += Math.log(R.F[c * 12 + k] + 1e-4); n++; } return m.map(v => n ? Math.exp(v / n) : 0); }
 function* sondas(R, vuelta, rayos) { const [nu, nv, na] = R.n, D = esfera(rayos), dw = 4 * PI / rayos; conN = false; let t = 0;
   const dir = vuelta === 0 || vuelta > 2, reb = vuelta > 0;   // la primera vuelta es solo lo directo (se ve casi al instante)
   if (dir) R.nD++; if (reb) { if (vuelta <= 3) { R.I.fill(0); R.nI = 0; } R.nI++; }
@@ -116,10 +118,12 @@ function* sondas(R, vuelta, rayos) { const [nu, nv, na] = R.n, D = esfera(rayos)
     if (++t % 24 === 0) yield; }
   // lo que queda afuera del ambiente o adentro de un mueble toma lo de sus vecinas (así la placa puede mezclar sin que se cuele oscuridad)
   const F = R.F, N = nu * nv * na, ok = new Uint8Array(N), kd = 1 / R.nD, ki = R.nI ? 1 / R.nI : 0; for (let c = 0; c < N; c++) { ok[c] = R.dentro[c % (nu * nv)] && !R.mala[c] ? 1 : 0; if (ok[c]) for (let q = c * 12, e = q + 12; q < e; q++) F[q] = R.D[q] * kd + R.I[q] * ki; }
+  // las vueltas que no se llegan a contar dejan un resto parejo: el fondo de un pasillo sin lámparas es oscuro, no negro
+  const me = mediaDe(R); for (let c = 0; c < N; c++) if (ok[c]) for (let k = 0; k < 3; k++) F[c * 12 + k] += 0.06 * me[k];
   for (let v = 0; v < 12; v++) { let falta = 0; const hecho = []; for (let k = 0; k < na; k++) for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const c = (k * nv + j) * nu + i; if (ok[c]) continue; S.fill(0); let n = 0; const mira = q => { if (ok[q] === 1) { n++; for (let w = 0; w < 12; w++) S[w] += F[q * 12 + w]; } }; if (i) mira(c - 1); if (i < nu - 1) mira(c + 1); if (j) mira(c - nu); if (j < nv - 1) mira(c + nu); if (k) mira(c - nu * nv); if (k < na - 1) mira(c + nu * nv); if (n) { for (let w = 0; w < 12; w++) F[c * 12 + w] = S[w] / n; hecho.push(c); } else falta++; } for (const c of hecho) ok[c] = 1; if (!falta) break; }
   R.hay = true; }
-function mandarSondas(R, gen) { const N = R.n[0] * R.n[1] * R.n[2], F = R.F, d = new Uint16Array(N * 12); for (let c = 0; c < N; c++) { const a = c * 12, p = c * 4, q = (N + c) * 4, r = (2 * N + c) * 4; d[p] = medio(F[a]); d[p + 1] = medio(F[a + 1]); d[p + 2] = medio(F[a + 2]); d[p + 3] = medio(F[a + 3]); d[q] = medio(F[a + 4]); d[q + 1] = medio(F[a + 5]); d[q + 2] = medio(F[a + 6]); d[q + 3] = medio(F[a + 7]); d[r] = medio(F[a + 8]); d[r + 1] = medio(F[a + 9]); d[r + 2] = medio(F[a + 10]); d[r + 3] = medio(F[a + 11]); } const m = [0, 0, 0], nn = R.n[0] * R.n[1]; let n = 0; for (let c = 0; c < N; c++) if (R.dentro[c % nn] && !R.mala[c]) { for (let k = 0; k < 3; k++) m[k] += Math.log(F[c * 12 + k] + 1e-4); n++; }
-  self.postMessage({ t: 'sondas', id: R.id, gen, d, m: m.map(v => n ? Math.exp(v / n) : 0) }, [d.buffer]); }   // m: la luz media del ambiente, en promedio geométrico para que una ventana no mande sobre todo el lugar (con eso la cámara elige cuánto abre y su balance de blancos)
+function mandarSondas(R, gen) { const N = R.n[0] * R.n[1] * R.n[2], F = R.F, d = new Uint16Array(N * 12); for (let c = 0; c < N; c++) { const a = c * 12, p = c * 4, q = (N + c) * 4, r = (2 * N + c) * 4; d[p] = medio(F[a]); d[p + 1] = medio(F[a + 1]); d[p + 2] = medio(F[a + 2]); d[p + 3] = medio(F[a + 3]); d[q] = medio(F[a + 4]); d[q + 1] = medio(F[a + 5]); d[q + 2] = medio(F[a + 6]); d[q + 3] = medio(F[a + 7]); d[r] = medio(F[a + 8]); d[r + 1] = medio(F[a + 9]); d[r + 2] = medio(F[a + 10]); d[r + 3] = medio(F[a + 11]); }
+  self.postMessage({ t: 'sondas', id: R.id, gen, d, m: mediaDe(R) }, [d.buffer]); }   // m: con eso la cámara elige cuánto abre y su balance de blancos
 
 // una carta: cuadrícula de w × h puntos sobre una superficie. o: esquina, du y dv: el paso, n: hacia dónde mira, m: cuáles van (0 = no es de este ambiente)
 // La luz no se mide en la cara sino unos centímetros adelante, en el aire: así un cuadro, un panel de listones, un zócalo o un marco apoyados en la pared toman la que llega a su

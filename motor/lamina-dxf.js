@@ -1,11 +1,11 @@
 // Motor común · el plano en DXF (22/12), para AutoCAD y los que leen DXF: en metros, a tamaño real, con una capa por cosa, bloques para muebles y símbolos y cotas de verdad (se editan y miden).
 // Formato de AutoCAD 2000 (AC1015), escrito a mano: es el más leído. Los textos van en la letra de Windows (ANSI 1252), con sus acentos; lo que ahí no existe, como \U+2264.
-import { CAPAS_PLANO } from './lamina-dibujo.js?v=20';
+import { CAPAS_PLANO } from './lamina-dibujo.js?v=85';
 const W52 = { '€': 128, '…': 133, '‘': 145, '’': 146, '“': 147, '”': 148, '•': 149, '–': 150, '—': 151 }, ESC = s => String(s).replace(/[\r\n]+/g, ' ').replace(/[^\x20-\x7e\xa0-\xff€…‘’“”•–—]/g, c => '\\U+' + c.charCodeAt(0).toString(16).toUpperCase().padStart(4, '0')), F = v => { const s = (Math.round(v * 1e6) / 1e6).toString(); return /[.e]/.test(s) ? s : s + '.0'; };
 const GRO = [0, 5, 9, 13, 15, 18, 20, 25, 30, 35, 40, 50, 53, 60, 70, 80, 90, 100], grosor = w => { const q = (w || 0.13) * 100; return GRO.reduce((a, b) => Math.abs(b - q) < Math.abs(a - q) ? b : a); }, OSC = new Set(['#ffffff', null, undefined]);
 // L: una lista de { D: dibujo(…), titulo }; van una al lado de la otra. Devuelve los bytes del archivo
 export function dxf(L) { let hs = 0x100; const H = () => (hs++).toString(16).toUpperCase(), mm = (L[0] ? L[0].D.esc : 100) / 1000, capas = { ...CAPAS_PLANO, MUROS_RELLENO: ['Relleno de los muros', 8], TITULOS: ['Títulos', 7] }, usadas = new Set(['TITULOS']);
-  const BLO = [], BN = new Map(), cb = [], ENT = []; let ext = [1e9, 1e9, -1e9, -1e9]; const ve = (x, y) => { ext[0] = Math.min(ext[0], x); ext[1] = Math.min(ext[1], y); ext[2] = Math.max(ext[2], x); ext[3] = Math.max(ext[3], y); };
+  const BLO = [], BN = new Map(), ENT = []; let ext = [1e9, 1e9, -1e9, -1e9]; const ve = (x, y) => { ext[0] = Math.min(ext[0], x); ext[1] = Math.min(ext[1], y); ext[2] = Math.max(ext[2], x); ext[3] = Math.max(ext[3], y); };
   const cab = (S, t, own, capa, w, sub) => { S.push(0, t, 5, H(), 330, own, 100, 'AcDbEntity', 8, capa); if (w != null) S.push(370, grosor(w)); S.push(100, sub); };
   // un trazo; S: a dónde se escribe, own: dueño (el modelo o un bloque), dx: corrimiento
   function traza(S, own, e, dx, capa) { const c = capa || e.c, X = x => F(x + dx), Y = y => F(y); if (e.oculta) return;

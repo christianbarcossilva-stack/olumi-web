@@ -1,8 +1,10 @@
 // Motor común · instalaciones a la vista (22/12): bandejas portacables, caños, ductos de aire y cablecanal, cajas y registros.
 // Se dibujan como una línea y se arman solas: codos donde dobla, T donde se encuentran, bajadas en las puntas, soportes al techo o a la pared, y la cuenta de metros y piezas para pedir el material.
 // Una línea es una lista de puntos [x, z] a la altura «y» de la pieza; bajaA y bajaB dicen hasta qué altura baja cada punta (vacío: no baja).
-import { THREE } from './nucleo.js?v=41';
-import { liso, doble, caja, tubo, compactar, oscuro } from './aberturas.js?v=18';
+import { THREE } from './nucleo.js?v=69';
+import { liso, doble, caja, tubo, compactar } from './aberturas.js?v=48';
+import * as AF from './afuera.js?v=49';
+import { cajaDe } from './red3d.js?v=28';
 
 const PI = Math.PI, V = (x, y, z) => new THREE.Vector3(x, y, z), num = (k, n, min, max, paso, ph, si) => ({ k, n, t: 'num', min, max, paso, ...(ph != null ? { ph: () => ph } : {}), ...(si ? { si } : {}) }), sel = (k, n, ops, si) => ({ k, n, t: 'sel', ops, ...(si ? { si } : {}) }), sin = () => '', tiene = v => v !== '' && v != null && v !== false;
 const LARGO = { bandeja: 3, canos: 3, ductoaire: 1.2, cablecanal: 2 };   // de cuántos metros viene cada barra
@@ -55,7 +57,7 @@ function soportes(g, p, M, w, abajo, ctx, cada, solo, ys = [0]) { const fe = lis
 // ---------- bandeja portacables ----------
 const T_BAN = [['rejilla', 'De rejilla (alambre)'], ['chapa', 'De chapa perforada'], ['escalera', 'De escalera'], ['ducto', 'Cerrada, con tapa']];
 let M_PERF = null; const perforada = () => { if (M_PERF) return M_PERF; const c = document.createElement('canvas'); c.width = 128; c.height = 128; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 128, 128); x.fillStyle = '#000'; for (const [a, b] of [[16, 20], [80, 20], [48, 62], [112, 62], [-16, 62], [16, 104], [80, 104]]) { x.beginPath(); x.roundRect(a, b, 32, 12, 6); x.fill(); } const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(5, 5); t.anisotropy = 4; M_PERF = t; return t; };
-const M_CHAPA = new Map(), chapaPerf = () => { const k = oscuro(); let m = M_CHAPA.get(k); if (!m) { m = new THREE.MeshStandardMaterial({ color: k ? '#6d757b' : '#b9c0c5', roughness: 0.42, metalness: 0.55, side: THREE.DoubleSide, alphaMap: perforada(), alphaTest: 0.5 }); M_CHAPA.set(k, m); } return m; };
+let M_CHAPA = null; const chapaPerf = () => M_CHAPA ||= new THREE.MeshStandardMaterial({ color: '#b9c0c5', roughness: 0.42, metalness: 0.55, side: THREE.DoubleSide, alphaMap: perforada(), alphaTest: 0.5 });
 const CABLES = ['#2c6fb0', '#2c6fb0', '#8a9197', '#2c6fb0', '#22262a', '#e0861a', '#8a9197', '#2c6fb0', '#c9b23a', '#22262a', '#2c6fb0', '#8a9197'];
 function dibujarBandeja(p, ctx) { const g = new THREE.Group(), Q = camino(p); if (Q.length < 2) return g; const w = Math.max(0.05, +p.ancho || 0.3) / 2, h = +p.ala || (p.tipo === 'ducto' ? 0.08 : p.tipo === 'escalera' ? 0.1 : 0.06), R = redondear(Q, w + 0.18), M = marcos(R.L), tot = M[M.length - 1].l, gal = liso(p.color || '#a9b1b7', 'acero'), dg = doble(gal), E = encuentros(p, ctx), tipo = p.tipo || 'rejilla';
   // en una T, el costado de la troncal se abre donde llega la otra, y la otra arranca en el borde de la troncal; las dos esquinas van redondeadas (r0)
@@ -99,10 +101,6 @@ function dibujarCanal(p, ctx) { const g = new THREE.Group(), Q = camino({ ...p, 
 
 // ---------- cajas de paso y registros ----------
 const CAJAS = [['paso', 'Caja de paso', 0.2, 0.2, 0.09, '#d9dcdb'], ['estanca', 'Caja estanca', 0.15, 0.11, 0.07, '#c9cdce'], ['octogonal', 'Caja octogonal de techo', 0.1, 0.1, 0.05, '#c7ccd0'], ['derivacion', 'Caja de derivación grande', 0.4, 0.3, 0.15, '#cfd4d6'], ['registro', 'Registro de piso con tapa', 0.4, 0.4, 0.02, '#8d9499']];
-function dibujarCaja(p) { const g = new THREE.Group(), D = CAJAS.find(c => c[0] === (p.tipo || 'paso')) || CAJAS[0], w = (+p.ancho || D[2]) / 2, h = +p.alto || D[3], e = +p.fondo || D[4], m = liso(p.color || D[5], D[0] === 'octogonal' ? 'acero' : 'plastico'), to = liso('#7d858b', 'acero'), y = +(p.y ?? 2.4); if (D[0] === 'registro') { caja(g, -w - 0.03, 0.002, -w - 0.03, w + 0.03, 0.012, w + 0.03, liso('#6f777d', 'acero')); caja(g, -w, 0.012, -w, w, 0.02, w, m); for (const s of [-1, 1]) caja(g, s * w * 0.55 - 0.03, 0.02, -0.008, s * w * 0.55 + 0.03, 0.026, 0.008, to); return compactar(g); }
-  if (p.donde === 'techo' || D[0] === 'octogonal') { const k = new THREE.Mesh(new THREE.CylinderGeometry(w, w, e, D[0] === 'octogonal' ? 8 : 4), m); k.position.y = y - e / 2; k.rotation.y = PI / 8; k.castShadow = true; k.userData.noChoca = true; g.add(k); return compactar(g); }
-  caja(g, -w, y - h / 2, 0, w, y + h / 2, e * 0.8, m); caja(g, -w - 0.004, y - h / 2 - 0.004, e * 0.8, w + 0.004, y + h / 2 + 0.004, e, m); for (const s of [-1, 1]) for (const t of [-1, 1]) tubo(g, [s * (w - 0.018), y + t * (h / 2 - 0.018), e], [s * (w - 0.018), y + t * (h / 2 - 0.018), e + 0.003], 0.006, to); for (const s of [-1, 1]) tubo(g, [s * w * 0.4, y + h / 2, e * 0.45], [s * w * 0.4, y + h / 2 + 0.025, e * 0.45], 0.014, to); return compactar(g); }
-
 // ---------- piezas del inventario ----------
 export function tiposInstalaciones(F) { const G1 = 'Instalaciones', G2 = G1, baja = (k, n) => num(k, n, 0, 12, 0.05, 'No baja'), datos = (p, ctx) => cuentaTxt(p, ctx);
   return {
@@ -117,7 +115,7 @@ export function tiposInstalaciones(F) { const G1 = 'Instalaciones', G2 = G1, baj
     cablecanal: { n: 'Cablecanal', g: G2, forma: 'linea', capa: 'base', pegaMuro: true, enAlto: 0.4, etiqueta: sin, def: { ancho: 0.08, fondo: 0.04, y: 0.4 }, datos,
       campos: [num('ancho', 'Ancho (m)', 0.02, 0.25, 0.01), num('fondo', 'Fondo (m)', 0.01, 0.12, 0.01), num('y', 'Altura (m)', 0.03, 6, 0.05), num('bajaA', 'Inicio: va a (m)', 0, 12, 0.05, 'No'), num('bajaB', 'Final: va a (m)', 0, 12, 0.05, 'No'), F.color('Color')], armar: dibujarCanal },
     cajapaso: { n: 'Caja de paso', g: G2, forma: 'punto', capa: 'base', etiqueta: p => p.nombre || '', contraMuro: () => ({}), def: { tipo: 'paso', y: 2.4 }, variantes: CAJAS.map(([tipo, n]) => ({ n, o: { tipo, ...(tipo === 'registro' ? { y: 0 } : tipo === 'octogonal' ? { donde: 'techo', y: 2.55 } : {}) } })),
-      campos: [F.nombre, sel('tipo', 'Tipo', CAJAS.map(c => [c[0], c[1]])), num('ancho', 'Ancho (m)', 0.06, 1, 0.01, 'Auto'), num('alto', 'Alto (m)', 0.06, 1, 0.01, 'Auto'), num('y', 'Altura (m)', 0, 12, 0.05), F.color('Color'), F.r], armar: dibujarCaja } }; }
+      campos: [F.nombre, sel('tipo', 'Tipo', CAJAS.map(c => [c[0], c[1]])), num('ancho', 'Ancho (m)', 0.06, 1, 0.01, 'Auto'), num('alto', 'Alto (m)', 0.06, 1, 0.01, 'Auto'), num('y', 'Altura (m)', 0, 12, 0.05), F.color('Color'), F.r], armar: (p, ctx) => { const D = CAJAS.find(c => c[0] === (p.tipo || 'paso')) || CAJAS[0]; return AF.armar(new THREE.Group(), cajaDe(p, D), [0.2, D[0] === 'registro' ? 0.02 : +(p.y ?? 2.4) + 0.1, 0.1], ctx); } } }; }
 
 // ---------- dibujar en altura ----------
 // Una línea que va arriba (bandeja, caño, ducto) o contra la pared (cablecanal): el puntero cae a su altura, una plomada muestra dónde queda sobre el piso,
@@ -145,7 +143,7 @@ export function tendido(M) {
   const largo = P => P.reduce((s, q, i) => i ? s + Math.hypot(q[0] - P[i - 1][0], q[1] - P[i - 1][1]) : 0, 0);
   function pasar(e) { const L = M.ED.linea; ult = e; const q = donde(e, L), p = L.p || L.tpl; if (!q) { plomada(null); return; } const y = !L.pts.length ? L.yDe ?? L.yMuro ?? yDe(p) : yDe(p); plomada(q, y); const a = L.pts[L.pts.length - 1];
     if (!a) M.medir(`a ${fmt(y)} m del piso`, q[0], q[1], base() + y + 0.1); else { L.p.pts = [...L.pts, ...(L.extra || []), q]; if (largo(L.p.pts) > 0.02) M.rehacer(L.p); const d = Math.hypot(q[0] - a[0], q[1] - a[1]); M.medir(num ? `${num} m · Enter lo fija` : `${fmt(L.extra ? largo([a, ...L.extra, q]) : d)} m · ${L.en ? 'se une a la otra' : L.rack ? 'baja al rack' : `a ${fmt(y)} m`}`, (a[0] + q[0]) / 2, (a[1] + q[1]) / 2, base() + y + 0.15); } }
-  function clic(e) { const L = M.ED.linea; ult = e; const q = donde(e, L); if (!q) { if (TIPOS[L.tpl.t].pegaMuro) M.toast('Va contra una pared: tocá una'); return; } const a = L.pts[L.pts.length - 1], X = L.px; L.px = [e.clientX, e.clientY]; if (a && ((!L.extra && Math.hypot(a[0] - q[0], a[1] - q[1]) < 0.06) || (X && !num && Math.hypot(X[0] - e.clientX, X[1] - e.clientY) < 7))) { M.terminar(); return; }   // dos toques en el mismo lugar de la pantalla: termina (aunque el primero se haya acomodado a la escuadra)
+  function clic(e) { const L = M.ED.linea; ult = e; const q = donde(e, L); if (!q) { if (TIPOS[L.tpl.t].pegaMuro) M.toast('Va contra una pared: tocá una'); return; } const a = L.pts[L.pts.length - 1], X = L.px; L.px = motor.puntero(e); if (a && ((!L.extra && Math.hypot(a[0] - q[0], a[1] - q[1]) < 0.06) || (X && !num && Math.hypot(X[0] - L.px[0], X[1] - L.px[1]) < 7))) { M.terminar(); return; }   // dos toques en el mismo lugar de la pantalla: termina (aunque el primero se haya acomodado a la escuadra)
     const nuevo = !L.p; if (nuevo) { L.p = { ...JSON.parse(JSON.stringify(L.tpl)), id: M.nuevoId(L.tpl.t), pts: [], _p: 1 }; const y = L.yDe ?? L.yMuro; if (y != null) L.p.y = y; else { const c = M.cielo(q[0], q[1], M.planta(), 0); if (c != null && yDe(L.p) > c - 0.12) L.p.y = Math.max(0.3, a5(c - 0.2)); }   // adentro de un ambiente bajo, justo debajo del cielorraso
       M.E.piezas.push(L.p); }
     L.pts.push(...(L.extra || []), q); if (L.nq) L.n = L.nq; num = ''; L.p.pts = [...L.pts]; if (L.pts.length > 1) M.rehacer(L.p); if (L.pts.length > 1 && (L.en || L.rack)) { M.terminar(); return; } pasar(e); }

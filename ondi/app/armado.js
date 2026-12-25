@@ -4,7 +4,7 @@
    Nunca pisa lo anotado: en un switch que ya está en un rack solo propone las bocas vacías, y lo que no coincide lo muestra aparte.
    Lectura: { id, ext, nom, ip, macs, marca, modelo, serie, descr, lugar, rol, arp: { mac: ip }, at, por, P: [{ i, nom, alias, fib, op, adm, vel, poe, vlan, vlan_n, macs, nmacs, vec: [{ nombre, puerto, ip, desc, mac, por }] }] } */
 (() => {
-const L = window.OndiRed.lib, { esc, corto, may, CAT, esSW, nomIt, itemDe, campoL, tcOpts, TCN, siteRack, sitesDL, dondeCampo, cadena, docu, pd, lk, puertos, nomP, noEntra, entra, nuevoIid, ifDe, vlanTxt, normMac, guarda, enlazarVisto } = L;
+const L = window.OndiRed.lib, { esc, corto, CAT, esSW, nomIt, itemDe, campoL, tcOpts, siteRack, sitesDL, dondeCampo, cadena, docu, pd, lk, puertos, nomP, noEntra, entra, nuevoIid, vlanTxt, normMac, guarda, enlazarVisto } = L;
 const alnum = s => String(s || '').toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, ''), limpio = s => String(s || '').trim().toLowerCase().split('.')[0];
 const SFP = /sfp|fib(er|re|ra)|^te(n|\d)|^xg|^qsfp|\b10g\b|optic/i, SINLUGAR = /^(unknown|default|none|n\/?a|location|syslocation|not set|sin|-+|sitting on the dock of the bay)?$/i;
 // ---------- las dos fuentes, en el mismo formato ----------

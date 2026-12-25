@@ -40,11 +40,11 @@ v = tuple(int(x) for x in json.loads((R / 'scanner/descargas/version.json').read
 for f in ('red.js', 'redes.js', 'armado.js', 'escenas/red-ejemplo.json', 'elegir.js', 'nativo.js'): shutil.copyfile(R / 'beta' / f, R / 'app' / f)   # nativo.js: el puente con el widget del iPhone (16/12); en el navegador no hace nada
 # diseño «hilo» (15/12, apagado de fábrica): index.html los pide aunque esté apagado. hilo.js toma los íconos de motor/beta/iconos.js y el asistente de /asistente.js
 # el lugar del cliente, el Panel y el buscador (22/12): lugar.js, red3d.js, fotos.js, panel.js y buscar.js
-for f in ('hilo.js', 'hilo.css', 'lugar.js', 'lugar.css', 'red3d.js', 'fotos.js', 'panel.js', 'panel.css', 'buscar.js'):
+for f in ('hilo.js', 'hilo.css', 'lugar.js', 'lugar.css', 'red3d.js', 'fotos.js', 'panel.js', 'panel.css', 'buscar.js', 'puertas.js'):
     if (R / 'beta' / f).exists():
         h = (R / 'beta' / f).read_text(encoding='utf8').replace('../../motor/beta/', '../../motor/')   # la oficial usa los íconos del motor oficial
         if f.endswith('.css'): h = sin_cartel(h, f)
-        if '/beta/' in h.replace('../../olumi/beta/', ''): sys.exit('Quedó una ruta a una beta en ' + f)
+        if '/beta/' in h.replace('../../olumi/beta/', '').replace("location.pathname.includes('/beta/')", ''): sys.exit('Quedó una ruta a una beta en ' + f)
         (R / 'app' / f).write_text(h, encoding='utf8')
 # las herramientas (Ondi Scanner, Wifi, Cámaras) desde el 14/12 son páginas propias en ondi/herr/ y van en un iframe:
 # el herramientas.js viejo ya no existe en la beta, así que se saca de la oficial
@@ -73,4 +73,10 @@ sw = (R / 'app/sw.js').read_text(encoding='utf8'); sw, k = re.subn(r"const CACHE
 if k != 1: sys.exit('No encontré la caché en sw.js')
 (R / 'app/sw.js').write_text(sw, encoding='utf8')
 (R / 'app/version.json').write_text(json.dumps({'fecha': datetime.date.today().isoformat(), 'cache': 'ondi-app-v%d' % n}) + '\n', encoding='utf8')
+# todo lo que la app pide al lado suyo tiene que estar: el 25/12 faltaba puertas.js (nuevo en la beta) y la maqueta de la oficial no abría
+falta = set()
+for f in [R / 'app/index.html', *(R / 'app').glob('*.js'), *(R / 'app').glob('*.css')]:
+    for u in re.findall(r'''(?:from |import\(|import |src=|href=|url\()['"]?((?:\.\.?/)*[\w./-]+\.(?:js|css|json|webp|png|svg|woff2|webmanifest))[?'")]''', f.read_text(encoding='utf8')):
+        if not u.startswith('/') and not (f.parent / u).exists(): falta.add(f'{f.name} pide {u}')
+if falta: sys.exit('Falta en la oficial: ' + ' · '.join(sorted(falta)))
 print('Ondi oficial armada desde la beta · caché ondi-app-v%d · motor v%s' % (n, m.group(1)))

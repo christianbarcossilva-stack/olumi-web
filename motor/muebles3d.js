@@ -1,8 +1,9 @@
 // Motor común · muebles realistas (beta, 22/12/2026). Biblioteca propia: cada mueble se modela por guion en Blender (servidor/taller3d/muebles/), con
 // medidas de verdad, y baja recién cuando se usa (un archivo chico por mueble en 3d/, con tres detalles: de cerca, a media distancia y de lejos).
 // Cada mueble está partido en zonas con nombre (tapa, pata, tela…) y cada zona lleva un acabado: así se cambia el color o el material de una parte sola.
-import { THREE } from './nucleo.js?v=41';
-import { DATOS } from './muebles-datos.js?v=2';
+import { THREE } from './nucleo.js?v=69';
+import { enEscena, alHora } from './escena.js?v=1';
+import { DATOS } from './muebles-datos.js?v=4';
 const AQUI = new URL('3d/', import.meta.url).href;
 
 // ---------- acabados ----------
@@ -10,7 +11,7 @@ const AQUI = new URL('3d/', import.meta.url).href;
 const CLASES = {
   laminado: { rug: 0.5, uso: 1 }, roble: { map: 'roble', m: [1.2, 0.6], rug: 0.56, bump: 0.6 }, nogal: { map: 'nogal', m: [1.2, 0.6], rug: 0.5, bump: 0.6 },
   tela: { map: 'tela', nor: 'tela-n', m: [0.048, 0.048], rug: 0.96, rel: 0.9 }, malla: { map: 'malla', m: [0.02, 0.024], rug: 0.6, cala: 1 }, cuero: { nor: 'cuero-n', m: [0.08, 0.08], rug: 0.44, rel: 0.55 }, alfombra: { map: 'alfombra', nor: 'alfombra-n', m: [0.3, 0.3], rug: 1, rel: 1 },
-  pintura: { rug: 0.46, uso: 1 }, aluminio: { rug: 0.36, metal: 1, uso: 1 }, cromo: { rug: 0.09, metal: 1 }, acero: { rug: 0.3, metal: 1, cep: 1 }, plastico: { rug: 0.42, uso: 1 }, goma: { rug: 0.86 },
+  pintura: { rug: 0.46, uso: 1 }, aluminio: { rug: 0.36, metal: 1, uso: 1 }, cromo: { rug: 0.09, metal: 1 }, acero: { rug: 0.34, metal: 1, cep: 1 }, plastico: { rug: 0.42, uso: 1 }, goma: { rug: 0.86 },
   piedra: { map: 'piedra', m: [0.6, 0.6], rug: 0.2 }, loza: { rug: 0.08 }, vidrio: { rug: 0.03, vid: 0.14 }, esmerilado: { rug: 0.5, vid: 0.62 }, espejo: { rug: 0.02, metal: 1 }, papel: { rug: 0.9 }, tierra: { rug: 1 }, luz: { rug: 0.6, luz: 1 }, pantallaLuz: { map: 'tela', nor: 'tela-n', m: [0.048, 0.048], rug: 1, rel: 0.6, tenue: 1 }, pantalla: { rug: 0.16, pant: 1 }, estampa: { map: 'estampas', m: [1, 1], rug: 0.6, fiel: 1 }, visor: { rug: 0.2, visor: 1 }, libro: { map: 'lomos', m: [1, 1], rug: 0.62, fiel: 1 }, cuadro: { rug: 0.75, obra: 1 }, hoja: { map: 'hojas', m: [1, 1], rug: 0.52, fiel: 1, dos: 1 } };
 const L = (clase, grupo, t) => t.map(([id, n, color]) => ({ id, n, grupo, clase, color }));
 export const ACABADOS = [
@@ -51,7 +52,7 @@ const LISTON_V = '\nvLis = uv.y; vec4 lx = vec4(1.0, 0.0, 0.0, 0.0);\n#ifdef USE
   float cara = (TIRA(b, 0.65) - TIRA(a, 0.65)) / w, lado = nx > 0.0 ? (TIRA(b, 0.65 + s) - TIRA(a, 0.65 + s)) / w - cara : 1.0 - (TIRA(b, 1.0 - s) - TIRA(a, 1.0 - s)) / w; diffuseColor.rgb *= clamp(cara + 0.42 * lado, 0.0, 1.0) + 0.02; }`;
 // las pantallas: de día no encandilan; de noche se notan más
 const BRILLO = [0.58, 0.8], LUZ = [0.25, 1.1], PANT = [], TENUE = []; let noche = 0;
-export const ponerNoche = n => { n = n ? 1 : 0; if (n === noche) return; noche = n; for (const m of PANT) if (m.emissiveMap) m.emissiveIntensity = BRILLO[n]; for (const m of TENUE) m.emissiveIntensity = LUZ[n]; };
+alHora(n => { noche = n ? 1 : 0; for (const m of PANT) if (m.emissiveMap) m.emissiveIntensity = BRILLO[noche]; for (const m of TENUE) m.emissiveIntensity = LUZ[noche]; });
 export function acabado(v) { if (ACAB.has(v)) return ACAB.get(v); const [clase, color] = String(v).split(':'); return CLASES[clase] && color ? { id: v, n: 'Color propio', clase, color } : ACAB.get('mel-blanca'); }   // «tela:#aa3322»: un color propio sobre una clase
 export function material(v) { if (MATS.has(v)) return MATS.get(v); const lis = v.endsWith('~'), a = acabado(lis ? v.slice(0, -1) : v), C = CLASES[a.clase], o = { color: new THREE.Color(C.pant ? '#050607' : C.obra ? '#ffffff' : a.color), roughness: C.rug, metalness: C.metal || 0 };
   if (C.map) { o.map = tex(C.map, C.m, true); if (!C.fiel) o.color.multiplyScalar(C.cala ? 1.25 : 1.52); }   // las texturas tienen promedio parejo (0,82): se compensa para que el color sea el elegido
@@ -124,28 +125,32 @@ export const materiales = (q, zonas) => zonas.map(z => material(acabadoDe(q, z) 
 const texturasListas = () => faltan ? new Promise(r => { const f = () => { if (!faltan) { OYEN.delete(f); r(); } }; OYEN.add(f); setTimeout(() => { OYEN.delete(f); r(); }, 9000); }) : Promise.resolve();
 // suelto: una malla con sus zonas (la foto del inventario, el visor, la foto realista)
 export async function dibujar(p, k = 0) { const q = resolver(p), J = partesDe(q); if (J) { const g = new THREE.Group(); for (const [i, m] of (await Promise.all(J.map(j => dibujar(j, k)))).entries()) { m.position.set(J[i].x, J[i].y, J[i].z); m.rotation.y = J[i].r; g.add(m); } return g; } const L = await bajar(q.modelo), g = geoDe(q.modelo, L[k], medidaDe(q), k, q.esp), m = new THREE.Mesh(g, materiales(q, g.userData.zonas)); m.castShadow = m.receiveShadow = true; await texturasListas(); return m; }
-const NADA = new THREE.MeshBasicMaterial({ visible: false }), CAJA = new THREE.BoxGeometry(1, 1, 1), BRUMA = new THREE.MeshBasicMaterial({ color: '#c9ced2', transparent: true, opacity: 0.3, depthWrite: false });
+const NADA = new THREE.MeshBasicMaterial({ visible: false }), CAJA = new THREE.BoxGeometry(1, 1, 1), BRUMA = new THREE.MeshBasicMaterial({ color: '#c9ced2', transparent: true, opacity: 0.3, depthWrite: false }); BRUMA.userData.solo = true;
 // la pieza en la maqueta: adentro del grupo va una malla que no se dibuja (sirve para tocarla, medirla y chocar) y lo que se ve lo dibuja la tanda de todos los iguales
 export function armar(p, ctx) { const q = resolver(p), g = new THREE.Group(), M = q ? medidaDe(q) : [+p.ancho || 0.8, +p.alto || 0.8, +p.fondo || 0.6], y = +p.y || 0, cj = new THREE.Mesh(CAJA, BRUMA); g.userData.sinAplanar = true; cj.scale.set(...M); cj.position.set(0, M[1] / 2 + y, (q && q.dz) || 0); g.add(cj); if (!q) return g;   // un modelo que esta versión no conoce queda como una caja de su medida
   if (DATOS[q.modelo].ap === 'techo') cj.userData.techo = true;   /* lo que cuelga se esconde con los techos */ const u = usoDe(q); if (u) g.userData.uso = u;
   const pon = m => { g.remove(cj); if (cj.userData.techo) { m.userData.techo = true; m.visible = cj.visible; } m.position.set(0, y, q.dz || 0); m.userData.dueño = cj.userData.dueño; m.traverse(k => { k.userData.dueño = cj.userData.dueño; }); g.add(m); ctx && ctx.dirty && ctx.dirty(); };
-  if (!(ctx && ctx.tandas)) { dibujar(q).then(pon).catch(() => {}); return g; }
+  const ya = () => { g.userData.viene--; ctx && ctx.dirty && ctx.dirty(); }; g.userData.viene = 1; if (!(ctx && ctx.tandas)) { dibujar(q).then(pon).catch(() => {}).then(ya); return g; }
   const J = partesDe(q), una = async (q, M) => { const L = await bajar(q.modelo), px = new THREE.Mesh(geoDe(q.modelo, L[1], M, 1, q.esp), NADA); px.userData.mueble = q; return { g, px, q, L, M, ce: DATOS[q.modelo].cerca || 0.2, clave: q.modelo + '|' + M.join() + '|' + (q.esp ? 1 : 0) + '|' + L[0].zonas.map(z => acabadoDe(q, z[0])).join() }; };
-  if (J) Promise.all(J.map(j => una(j, DATOS[j.modelo].b))).then(E => { const j = new THREE.Group(); E.forEach((e, i) => { e.px.position.set(J[i].x, J[i].y, J[i].z); e.px.rotation.y = J[i].r; e.px.userData.dueño = cj.userData.dueño; j.add(e.px); }); pon(j); E.forEach(ctx.tandas.sumar); }).catch(() => {});
-  else una(q, M).then(e => { pon(e.px); ctx.tandas.sumar(e); }).catch(() => {}); return g; }
+  if (J) Promise.all(J.map(j => una(j, DATOS[j.modelo].b))).then(E => { const j = new THREE.Group(); E.forEach((e, i) => { e.px.position.set(J[i].x, J[i].y, J[i].z); e.px.rotation.y = J[i].r; e.px.userData.dueño = cj.userData.dueño; j.add(e.px); }); pon(j); E.forEach(ctx.tandas.sumar); }).catch(() => {}).then(ya);
+  else una(q, M).then(e => { pon(e.px); ctx.tandas.sumar(e); }).catch(() => {}).then(ya); return g; }
+
+// varias cosas de la biblioteca adentro de otra pieza (un puesto con su mesa y sus sillas). J: [{ modelo, x, y, z, r, ancho, fondo, mat, silla }]; silla: se corre cuando alguien camina contra ella (recorrer.js)
+export function juego(g, J, ctx) { const con = ctx && ctx.tandas, pone = (m, j) => { m.position.set(j.x || 0, j.y || 0, j.z || 0); m.rotation.y = j.r || 0; if (j.silla) m.userData.silla = m.userData.noChoca = true; m.userData.dueño = g; g.add(m); }; g.userData.sinAplanar = true; g.userData.viene = (g.userData.viene || 0) + 1;
+  Promise.all(J.map(async j => { if (!con) return dibujar(j); const M = medidaDe(j), L = await bajar(j.modelo), px = new THREE.Mesh(geoDe(j.modelo, L[1], M, 1, j.esp), NADA); px.userData.mueble = j; return { g, px, q: j, L, M, ce: DATOS[j.modelo].cerca || 0.2, clave: j.modelo + '|' + M.join() + '|' + (j.esp ? 1 : 0) + '|' + L[0].zonas.map(z => acabadoDe(j, z[0])).join() }; }))
+    .then(E => E.forEach((e, i) => { pone(con ? e.px : e, J[i]); if (con) con.sumar(e); })).catch(() => {}).then(() => { g.userData.viene--; ctx && ctx.dirty && ctx.dirty(); }); return g; }
 
 // ---------- tandas: todos los iguales en un solo dibujo, con más o menos detalle según lo que ocupan en la pantalla ----------
 export function crearTandas(scene, dirty) { const E = new Set(), T = new Map(), SO = new Map(), raiz = new THREE.Group(), v = new THREE.Vector3(), ojo = new THREE.Vector3(); raiz.name = 'muebles'; raiz.matrixAutoUpdate = false; scene.add(raiz); OYEN.add(dirty);
   function tanda(k, e, d) { let t = T.get(k); if (t && t.im && t.cap >= t.n) return t; const cap = Math.max(4, Math.ceil(t.n * 1.5)), g = geoDe(e.q.modelo, e.L[d], e.M, d, e.q.esp), im = new THREE.InstancedMesh(g, materiales(e.q, g.userData.zonas), cap); if (t.im) { raiz.remove(t.im); t.im.dispose(); }
     im.castShadow = im.receiveShadow = true; im.raycast = () => {}; im.matrixAutoUpdate = false; im.userData = { noChoca: true, noPica: true, tanda: true, sombra: SO.get(e.clave) || SO.set(e.clave, {}).get(e.clave) }; raiz.add(im); t.im = im; t.cap = cap; return t; }
-  const seVe = o => { for (; o; o = o.parent) { if (!o.visible || o.userData.escondida) return false; if (o === scene) return true; } return false; };
   // antes de dibujar: qué se ve, con qué detalle, y solo si algo cambió se reescriben los lugares de esa tanda. Lo que queda fuera de la vista o mide un par de
   // puntos no se manda a dibujar, salvo en los cuadros en que se rehace una sombra (scene.userData.sombra): lo que está atrás de la cámara también la hace.
   // Para la sombra (sombreado.js, revisa) los tres detalles de un modelo comparten una sola ficha, con la huella y el bulto de todos: girar la vista o cambiar de detalle no la rehace
   const FR = new THREE.Frustum(), PV = new THREE.Matrix4(), ES = new THREE.Sphere(), DEDO = matchMedia('(pointer:coarse)').matches;
   function acomodar(cam) { if (!E.size && !T.size) return; ojo.setFromMatrixPosition(cam.matrixWorld); const alto = (cam.isPerspectiveCamera ? 1 / Math.tan(cam.fov * Math.PI / 360) : 1) * 0.5, listas = new Map(), todos = new Map(), U = scene.userData, corta = cam.isPerspectiveCamera && !U.sombra, chico = !cam.isPerspectiveCamera || U.foto ? 0 : DEDO ? 0.006 : 0.0025, fino = DEDO ? 0.7 : 1;
     if (corta) FR.setFromProjectionMatrix(PV.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
-    for (const e of E) { if (!e.g.parent) { E.delete(e); continue; } if (!seVe(e.px)) continue; ES.copy(e.px.geometry.boundingSphere).applyMatrix4(e.px.matrixWorld); const m = e.px.matrixWorld.elements, d = Math.max(0.05, ES.center.distanceTo(ojo) - ES.radius), pp = ES.radius * 2 * alto / d;   // qué parte del alto de la pantalla ocupa
+    for (const e of E) { const s = enEscena(e.px, scene); if (s) e.vino = true; else if (e.vino) E.delete(e); if (s < 2) continue; ES.copy(e.px.geometry.boundingSphere).applyMatrix4(e.px.matrixWorld); const m = e.px.matrixWorld.elements, d = Math.max(0.05, ES.center.distanceTo(ojo) - ES.radius), pp = ES.radius * 2 * alto / d;   // qué parte del alto de la pantalla ocupa
       let q = todos.get(e.clave); if (!q) todos.set(e.clave, q = { h: 0, l: [] }); q.h = (q.h * 31 + m[12] * 7.13 + m[13] * 3.7 + m[14] * 11.9 + m[0] * 5.1 + m[2] * 2.3 + e.g.id) % 1e9; q.l.push(e); if (pp < chico || (corta && !FR.intersectsSphere(ES))) continue;
       const k = pp * fino > e.ce * (e.d === 0 ? 0.88 : 1.12) ? 0 : pp * fino > 0.045 * (e.d === 2 ? 1.12 : 0.88) ? 1 : 2; e.d = k; const c = e.clave + '|' + k; (listas.get(c) || listas.set(c, []).get(c)).push(e); }
     for (const [c, l] of listas) { let t = T.get(c); if (!t) T.set(c, t = { im: null, n: 0, cap: 0, firma: '' }); t.n = todos.get(l[0].clave).l.length; let f = l.length; for (const e of l) { const m = e.px.matrixWorld.elements; f = (f * 31 + m[12] * 7.13 + m[13] * 3.7 + m[14] * 11.9 + m[0] * 5.1 + m[2] * 2.3 + e.g.id) % 1e9; }

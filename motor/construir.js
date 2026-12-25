@@ -9,16 +9,16 @@
 //   Con la mano:  tocar una pared la elige (tipo, color, aberturas, arrastrarla estira el recinto); tocar el piso elige el recinto entero,
 //                 que se mueve con todo lo que tiene adentro (Alt lo mueve solo) y gira con R , y .
 // Imán: las puntas se pegan a esquinas y paredes que ya existen y, si no, a la grilla de 25 cm (Alt: libre).
-import { THREE } from './nucleo.js?v=41';
-import { camposAbertura } from './aberturas.js?v=18';
-import { ABERTURAS, PAREDES, areaSig, centro, cotaEn, nivelDe, arcoDe, curvaDe, escaleraPlan } from './piezas.js?v=172';
-import { pintar, mapaParedes, alrededor, heredar } from './pintar.js?v=38';
-import { FORMAS_TECHO, INCLINADO } from './techos.js?v=13';
-import { biblioteca } from './biblioteca.js?v=36';
+import { THREE } from './nucleo.js?v=69';
+import { camposAbertura } from './aberturas.js?v=48';
+import { ABERTURAS, PAREDES, areaSig, centro, cotaEn, nivelDe, arcoDe, curvaDe, escaleraPlan } from './piezas.js?v=236';
+import { pintar, mapaParedes, alrededor, heredar } from './pintar.js?v=102';
+import { FORMAS_TECHO, INCLINADO } from './techos.js?v=41';
+import { biblioteca } from './biblioteca.js?v=100';
 import { tocan, firmaVecinas, grosorDe, tipoDe, encimadas } from './paredes.js?v=4';
-import { medidasAsc } from './ascensor.js?v=11';
-import './iconos-obra.js?v=6';
-import { aLaVista } from './ayudas.js?v=3';
+import { medidasAsc } from './ascensor.js?v=41';
+import './iconos-obra.js?v=7';
+import { aLaVista } from './ayudas.js?v=4';
 
 export function construir(M) {
   const { motor, TIPOS, objs } = M, esMuro = p => !!p && (p.t === 'pared' || p.t === 'recinto');
@@ -123,8 +123,8 @@ export function construir(M) {
   function sinNumero() { if (!T.num || T.h !== 'pared') return false; T.num = ''; if (T.ult) paredPasar(...T.ult); return true; }
   function paredPasar(p, e) { T.ult = [p, e]; if (!T.pts.length) return; const a = T.pts[T.pts.length - 1], q = conNumero(p, e, a), pts = [...T.pts, q];
     if (!T.p) { T.p = { id: M.nuevoId('pared'), t: 'pared', pts, ...(T.modo2 === 'media' && { tipo: 'media', alto: 1 }), _p: 1 }; M.E.piezas.push(T.p); } T.p.pts = pts; M.rehacer(T.p); medir(T.num ? T.num + ' m · Enter lo fija' : fmt(Math.hypot(q[0] - a[0], q[1] - a[1])) + ' m', (a[0] + q[0]) / 2, (a[1] + q[1]) / 2, 3); }
-  function paredClic(p, e) { const prev = T.pts[T.pts.length - 1], q = conNumero(p, e, prev), X = T.px, num = T.num; T.num = ''; T.px = [e.clientX, e.clientY];
-    if (prev && (Math.hypot(q[0] - prev[0], q[1] - prev[1]) < 0.05 || (X && !num && Math.hypot(X[0] - e.clientX, X[1] - e.clientY) < 7))) { paredFin(); return; }                       // dos toques en el mismo lugar: termina
+  function paredClic(p, e) { const prev = T.pts[T.pts.length - 1], q = conNumero(p, e, prev), X = T.px, num = T.num; T.num = ''; T.px = motor.puntero(e);
+    if (prev && (Math.hypot(q[0] - prev[0], q[1] - prev[1]) < 0.05 || (X && !num && Math.hypot(X[0] - T.px[0], X[1] - T.px[1]) < 7))) { paredFin(); return; }                       // dos toques en el mismo lugar: termina
     if (T.pts.length > 2 && Math.hypot(q[0] - T.pts[0][0], q[1] - T.pts[0][1]) < 0.05) { recintoDe(T.pts); return; }   // volvió al primero: recinto
     T.pts.push(q); if (T.pts.length === 1) punto(q[0], q[1]); else { paredPasar(p, e); if (T.modo2 === 'curva') paredFin(); } }
   function paredFin() { const pts = T.pts; guias.clear(); medir(''); if (T.p && pts.length >= 2) { const p = T.p; p.pts = pts.map(q => [...q]); delete p._p; heredar(p, M.E.piezas); M.rehacer(p); T.p = null; T.pts = []; if (T.modo2 === 'curva') { const [a, b] = p.pts, l = Math.hypot(b[0] - a[0], b[1] - a[1]); p.lados = { 0: { curva: Math.round(l * 0.2 * 100) / 100 } }; M.rehacer(p); M.cambio(); T.h = null; M.herrVis(null); opciones(); SUB = { id: p.id, lado: 0 }; M.elegir(p); M.toast('Pared curva lista: arrastrá la manija del medio para curvarla más o menos', 4500); return; } M.cambio(); M.toast(T.modo2 === 'media' ? 'Media pared lista' : 'Pared lista'); } else { if (T.p) M.quitar(T.p, true); T.p = null; T.pts = []; } }
@@ -188,7 +188,7 @@ export function construir(M) {
     if ((T.h === 'pared' || T.h === 'recinto') && (e.ctrlKey || e.metaKey || T.modo2 === 'borrar')) { T.bor = { q0: iman(p0, e), q1: null }; return true; }
     if (T.h === 'recinto') { if (!T.a) { T.a = iman(p0, e); T.recien = true; punto(T.a[0], T.a[1]); } return true; }
     // pared: arrastrar dibuja un tramo (de punta a punta). Recién al moverse se decide si sigue la pared de antes (arrancó en su punta) o empieza otra
-    if (T.h === 'pared') { T.arr = { q0: iman(p0, e, null), x: e.clientX, y: e.clientY, mov: false }; return true; }
+    if (T.h === 'pared') { T.arr = { q0: iman(p0, e, null), px: motor.puntero(e), mov: false }; return true; }
     if (T.h === 'relieve') { pincelEmpieza(e); return true; }
     if (T.h === 'piso') { const L = T.losa && M.E.piezas.includes(T.losa) ? T.losa : (T.losa = losaNueva(p0.x, p0.z)); T.pint = { L, borra: e.altKey, c0: celdaDe(L, p0.x, p0.z), antes: L.celdas.map(q => [...q]), ult: null }; losaPaso(e, p0); return true; }
     if (T.h) return false;   // con abertura, arrastrar mueve la vista; el toque es el que la pone
@@ -201,7 +201,7 @@ export function construir(M) {
     if (T.h === 'recinto' && T.a) { recPrev(p, e); return true; }
     if (T.h === 'piso' && T.pint) { losaPaso(e, p); return true; }
     if (T.h === 'relieve') { const q = enTerreno(e); if (T.pin && q) { T.pin.p = q; pincelAplica(); } else verAnillo(q); return true; }
-    if (T.h === 'pared' && T.arr) { const A = T.arr; if (!A.mov) { if (Math.hypot(e.clientX - A.x, e.clientY - A.y) < 7) return true; A.mov = true; const ult = T.pts[T.pts.length - 1];
+    if (T.h === 'pared' && T.arr) { const A = T.arr; if (!A.mov) { const X = motor.puntero(e); if (Math.hypot(X[0] - A.px[0], X[1] - A.px[1]) < 7) return true; A.mov = true; const ult = T.pts[T.pts.length - 1];
         if (!ult || Math.hypot(A.q0[0] - ult[0], A.q0[1] - ult[1]) > 0.3) { if (T.pts.length >= 2) paredFin(); else { if (T.p) M.quitar(T.p, true); T.p = null; guias.clear(); } T.pts = [A.q0]; punto(A.q0[0], A.q0[1]); } }
       paredPasar(p, e); return true; }
     if (T.h) return true; if (!D) return false;
@@ -387,7 +387,7 @@ export function construir(M) {
       ${hay ? `<h5 class="mgru">Abrir en esta pared</h5><div class="mhace f-abre">${(claro ? ['templada', 'aluvid', 'corred'] : ['puerta', 'ventana', 'paso', 'nicho']).map(k => hace('mas', { templada: 'puerta', aluvid: 'puerta', corred: 'puerta' }[k] || k, { templada: 'De vidrio', aluvid: 'Con marco', corred: 'Corrediza', nicho: 'Nicho' }[k] || ABERTURAS[k].n.replace(' sin puerta', ''), '', ` data-k="${k}" title="${ABERTURAS[k].n}"`)).join('')}</div>
       <h5 class="mgru">Medidas</h5><div class="mform mmeds">${num('alto', 'Alto', o.alto, fmt(+p.alto || D0.alto), 0.3, 12, 0.05)}${T1.includes(tipo) || tipo === 'media' ? num('grosor', 'Grosor', o.grosor, fmt(+p.grosor || D0.grosor), 0.05, 0.6, 0.01) : ''}${tipo === 'vidrio' ? num('v:mod', 'Cada paño', V.mod, '1,2', 0.5, 3, 0.1) + num('v:trav', 'Travesaño a', V.trav, 'No', 0, 3, 0.05) + num('v:ciego', 'Zócalo ciego', V.ciego, 'No', 0, 2, 0.05) : ''}</div>` : ''}
       <h5 class="mgru">Material y color</h5><div class="mrens"><div data-mk="tipo">${M.MUE.renglon('Tipo de pared', '', `<select class="mocu" tabindex="-1" aria-hidden="true" data-c="tipo">${tipos.map(([k, n]) => `<option value="${k}" ${k === tipo ? 'selected' : ''}>${n}</option>`).join('')}</select>`, { dice: (PAREDES.find(q => q[0] === tipo) || [, ''])[1], foto: M.muestraDe('muro', tipo), tono: M.MUE.tono('tipo', tipo) })}</div>${claro || !hay ? '' : M.MUE.color('Color', color, 'data-c="color"')}</div>
-      ${claro ? `<div class="mform mque dos">${sel('aluminio', 'Color del aluminio', ALUM, p.aluminio)}${tipo === 'vidrio' ? sel('v:perfil', 'Perfiles', [['', 'De aluminio'], ['fino', 'Finos'], ['hueso', 'Sin perfiles (a hueso)']], V.perfil) + sel('v:banda', 'Franja esmerilada', [['', 'A la altura de los ojos'], ['lineas', 'Cuatro líneas'], ['alta', 'Ancha (da intimidad)'], ['toda', 'Todo esmerilado'], ['no', 'Sin franja']], V.banda) : ''}</div>` : ''}<p class="mnota">${p.t === 'recinto' ? 'Arrastrá la pared para agrandar o achicar el recinto.' : 'Arrastrá los puntos celestes para mover cada punta.'}</p>`; }
+      ${claro ? `<div class="mform mque dos">${sel('aluminio', 'Color del aluminio', ALUM, p.aluminio)}${tipo === 'vidrio' ? sel('v:perfil', 'Perfiles', [['', 'De aluminio'], ['fino', 'Finos'], ['hueso', 'Sin perfiles (a hueso)']], V.perfil) + sel('v:vt', 'Vidrio', [['', 'Transparente'], ['vidrioHumo', 'Gris (humo)'], ['vidrioEspejado', 'Espejado']], V.vt) + sel('v:banda', 'Franja esmerilada', [['', 'A la altura de los ojos'], ['lineas', 'Cuatro líneas'], ['alta', 'Ancha (da intimidad)'], ['toda', 'Todo esmerilado'], ['no', 'Sin franja']], V.banda) : ''}</div>` : ''}<p class="mnota">${p.t === 'recinto' ? 'Arrastrá la pared para agrandar o achicar el recinto.' : 'Arrastrá los puntos celestes para mover cada punta.'}</p>`; }
   // un campo de la ficha cambió (devuelve true si era de acá)
   function entrada(el) { const c = el.dataset.c, p = SUB && pieza(SUB.id); if (!c || !p) return false;
     if (SUB.hueco != null) { const h = p.huecos[SUB.hueco]; if (c === 'k') { h.k = el.value; delete h.w; delete h.h; delete h.y; delete h.ab; } if (c.startsWith('ab:')) { const q = camposAbertura(h).find(u => u.k === c.slice(3)); if (q) { let v = el.value; if (q.t === 'num') v = v === '' ? 0 : Math.max(q.min, Math.min(q.max, +v || 0)); if (v === '' || (q.auto && !v)) delete h[q.k]; else h[q.k] = q.t === 'sel' && v === '1' ? 1 : v; if (q.k === 'dos') setTimeout(M.ficha, 0); } } if (c === 'hc') h.hc = el.value; if (c === 'visor' || c === 'cierra') { if (el.checked) h[c] = 1; else delete h[c]; } if (c === 'rotulo') { if (el.value.trim()) h.rotulo = el.value.trim(); else delete h.rotulo; } if (c === 'w') { const w = Math.max(0.4, +el.value || anchoDe(h)), l = lados(p)[h.s], len = Math.hypot(l[1][0] - l[0][0], l[1][1] - l[0][1]); if (w < len - 0.2) { h.w = w; h.a = Math.min(h.a, len - w - 0.1); } } }

@@ -3,11 +3,10 @@
 // Las puertas y ventanas de siempre (puerta, doble, vidrio, ventana, paso, porton) las dibuja tramoPared, igual que antes.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/BufferGeometryUtils.js';
-import { materialDe } from './obra.js?v=8';
-import { material as deMueble } from './muebles3d.js?v=16';
+import { materialDe } from './obra.js?v=12';
+import { material as deMueble } from './muebles3d.js?v=46';
 
 // ---------- ayudas de dibujo (también las usa detalles.js) ----------
-export const oscuro = () => document.documentElement.dataset.tema === 'oscuro';
 const CAJA = new THREE.BoxGeometry(1, 1, 1), CIL = new THREE.CylinderGeometry(1, 1, 1, 12), MATS = new Map();
 // material liso (de noche no se oscurece: la noche la ponen las luces). Terminaciones: pintura, aluminio, acero, goma, plastico
 const TERM = { pintura: { roughness: 0.45, metalness: 0.1 }, aluminio: { roughness: 0.38, metalness: 0.5 }, acero: { roughness: 0.28, metalness: 0.85 }, goma: { roughness: 0.95, metalness: 0 }, plastico: { roughness: 0.5, metalness: 0 }, mate: { roughness: 0.92, metalness: 0 } };
@@ -91,7 +90,7 @@ function rejaVent(g, W, H, z, tipo, m) { const p = Math.max(2, Math.round(W / 0.
 // g: grupo de la pared; h: el hueco con sus medidas ya resueltas; c: { x, z: esquina del hueco en el mundo; dx, dz: dirección de la pared; ang; y; H; gr; dentro; aluminio; abierta; segs; y0m, y1m }
 export function dibujarAbertura(pared, h, c) { const n0 = pared.children.length, ok = dibujar(pared, h, c); if (ok) compactar(pared.children[n0]); return ok; }
 function dibujar(pared, h, c) { const D = ABERTURAS_OBRA[h.k]; if (!D) return false; const g = new THREE.Group(); g.position.set(c.x, c.y, c.z); g.rotation.y = c.ang; pared.add(g);
-  const W = h.w, H = c.H, gr = c.gr, os = oscuro(), I = (c.dentro || 1) * (h.lado && !HOJAS.has(h.k) ? -1 : 1), E = -I, k = h.k, auto = c.abierta, p = auto ? 1 : Math.max(0, Math.min(1, (+h.ab || 0) / 100)), dir = typeof auto === 'number' ? auto : h.lado ? -I : I;
+  const W = h.w, H = c.H, gr = c.gr, I = (c.dentro || 1) * (h.lado && !HOJAS.has(h.k) ? -1 : 1), E = -I, k = h.k, auto = c.abierta, p = auto ? 1 : Math.max(0, Math.min(1, (+h.ab || 0) / 100)), dir = typeof auto === 'number' ? auto : h.lado ? -I : I;
   const cAlu = h.mc || c.aluminio || '#2a2e33', mA = liso(cAlu, 'aluminio'), mV = h.vt === 'ambar' ? liso('#eab308', 'plastico', { roughness: 0.08, transparent: true, opacity: 0.5, depthWrite: false }) : materialDe(h.vt || 'vidrio', ''), mG = liso('#17191b', 'goma'), mC = liso('#c3c7cb', 'acero'), mH = liso(h.hc || D.hc || '#c9ccce', 'pintura'), segs = c.segs;
   const seg = (x0, z0, x1, z1, gro, que) => { if (segs) segs.push([c.x + c.dx * x0 - c.dz * z0, c.z + c.dz * x0 + c.dx * z0, c.x + c.dx * x1 - c.dz * z1, c.z + c.dz * x1 + c.dx * z1, gro, c.y, c.y + H, undefined, undefined, que, CON_VID.has(k)]); };
   // nicho: el fondo lo dibuja la pared (piezas.js); acá van su color y los estantes

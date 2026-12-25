@@ -1,8 +1,8 @@
 // Motor común · «Mis construcciones» (22/12): lo que uno arma se guarda con nombre y se vuelve a poner en cualquier maqueta, desde el inventario.
 // Se guarda en este equipo. La app puede guardarlo en la cuenta si da host.construcciones { leer() → lista, guardar(lista) }. (Los ajustes de la cuenta viajan en la credencial
 // de cada pedido, que tiene un tamaño máximo: por eso las construcciones no van ahí.)
-import { THREE } from './nucleo.js?v=41';
-import { armarPieza, TIPOS, ALTO_PLANTA, nivelDe, centro } from './piezas.js?v=172';
+import { THREE } from './nucleo.js?v=69';
+import { armarPieza, TIPOS, ALTO_PLANTA, nivelDe } from './piezas.js?v=236';
 
 const CLAVE = 'motor.construcciones', FUERA = ['uid', 'doc', 'puerta', 'ip', 'mac', 'notas', 'esclusa', 'ctrl', 'ctrlN', 'candado', 'fijo', 'conj'];   // lo que es de un cliente (equipos, puertas reales, direcciones) no viaja a otra maqueta
 export function biblioteca(M, H) { const { motor, host, esc, svg } = M; let L = null, C = null;
@@ -17,7 +17,7 @@ export function biblioteca(M, H) { const { motor, host, esc, svg } = M; let L = 
   // lo elegido con todo lo que tiene adentro, y en metros desde su centro (así se guarda y así se copia)
   const conTodo = S0 => { const S = new Set(S0); for (const q of S0) for (const k of H.contenido(q)) S.add(k); return [...S].filter(q => !q._p && !q._vivo && q.t !== 'terreno' && q.t !== 'plano' && TIPOS[q.t]); };
   function relativas(P, fuera = FUERA) { let a = 1e9, b = -1e9, c = 1e9, d = -1e9, nv = 9; for (const q of P) { nv = Math.min(nv, nivelDe(q)); for (const k of q.pts || [[q.x || 0, q.z || 0]]) { a = Math.min(a, k[0]); b = Math.max(b, k[0]); c = Math.min(c, k[1]); d = Math.max(d, k[1]); } } const x = Math.round((a + b) * 2) / 4, z = Math.round((c + d) * 2) / 4;
-    return P.map(q0 => { const q = JSON.parse(JSON.stringify(q0)); for (const k of fuera) delete q[k]; if (q.huecos) q.huecos = q.huecos.map(h => { const o = { ...h }; delete o._p; return o; }); if (q.pts) q.pts = q.pts.map(k => [Math.round((k[0] - x) * 1000) / 1000, Math.round((k[1] - z) * 1000) / 1000, ...k.slice(2)]); else { q.x = Math.round(((q.x || 0) - x) * 1000) / 1000; q.z = Math.round(((q.z || 0) - z) * 1000) / 1000; } const v = nivelDe(q) - nv; if (v) q.nivel = v; else delete q.nivel; return q; }); }
+    return P.map(q0 => { const q = JSON.parse(JSON.stringify(q0)); for (const k of fuera) delete q[k]; if (q.huecos) q.huecos = q.huecos.map(h => { if (Array.isArray(h)) return h; const o = { ...h }; delete o._p; return o; }); if (q.pts) q.pts = q.pts.map(k => [Math.round((k[0] - x) * 1000) / 1000, Math.round((k[1] - z) * 1000) / 1000, ...k.slice(2)]); else { q.x = Math.round(((q.x || 0) - x) * 1000) / 1000; q.z = Math.round(((q.z || 0) - z) * 1000) / 1000; } const v = nivelDe(q) - nv; if (v) q.nivel = v; else delete q.nivel; return q; }); }
   async function guardar(S0) { const P = conTodo(S0); if (!P.length) { M.toast('Elegí primero lo que querés guardar'); return; }
     const uno = S0.length === 1 && S0[0].nombre, n = await pideNombre('Guardar como construcción', `${P.length === 1 ? 'Una pieza' : P.length + ' piezas'}. Queda en el inventario, en «Mis construcciones», para ponerla en cualquier maqueta.`, uno || 'Mi construcción ' + (lista().length + 1)); if (!n) return;
     const N = relativas(P);

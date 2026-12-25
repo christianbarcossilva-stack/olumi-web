@@ -1,16 +1,20 @@
 // Ondi beta · la cara de cada lugar (22/12/2026). El Panel, Clientes y el informe muestran a cada cliente con la imagen de su maqueta y, encima, sus luces: dónde se cayó algo y qué quedó sin red.
-//   La foto la saca el motor cuando alguien abre la maqueta (lugar.js, sacarFoto) y queda en este navegador (IndexedDB «ondi-fotos»; se borra al salir). Si el que abrió la editó, va también con la maqueta
+//   La foto la saca el motor cuando alguien abre la maqueta (lugar.js, sacarFoto) y queda en este navegador (IndexedDB, un cajón para la beta y otro para la app; se borra al salir). Si el que abrió la editó, va también con la maqueta
 //   (ondi_maquetas.data.foto, opcional) y la ve toda la instaladora. Mientras un lugar no tenga foto se lo dibuja con sus propias medidas: calles, edificios y árboles, vistos desde el mismo lado.
-//   Una foto es { v, at, firma, tema, w, h, img, P: { equipo: [x, y, uid] }, E: { edificio: [[x, y]…] }, T: { 'rack|equipo': [[x, y]…] } }; los lugares van en milésimas de la imagen.
+//   Una foto es { v, at, firma, motor, tema, w, h, img, P: { equipo: [x, y, uid] }, E: { edificio: [[x, y]…] }, T: { 'rack|equipo': [[x, y]…] } }; los lugares van en milésimas de la imagen.
 const A = () => window.__ondiApp || {}, S = () => A().S || {}, esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const MEM = new Map(), PIDE = new Map(), clave = st => (st.org_id || 'demo') + '|' + st.id;
-const base = () => new Promise((ok, no) => { const r = indexedDB.open('ondi-fotos', 1); r.onupgradeneeded = () => r.result.createObjectStore('f'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+// la beta y la app de los clientes comparten el navegador pero no el motor: cada una guarda las suyas (25/12: la beta abría mostrando la foto hecha por el motor de la otra, y parecían dos maquetas)
+const CAJON = 'ondi-fotos' + (location.pathname.includes('/beta/') ? '-beta' : '');
+const base = () => new Promise((ok, no) => { const r = indexedDB.open(CAJON, 1); r.onupgradeneeded = () => r.result.createObjectStore('f'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
 const idb = async (m, f) => { const d = await base(); return new Promise((ok, no) => { const t = d.transaction('f', m), q = f(t.objectStore('f')); t.oncomplete = () => { d.close(); ok(q.result); }; t.onerror = () => { d.close(); no(t.error); }; }); };
 const sirve = f => f && f.v === 1 && typeof f.img === 'string' && /^(data:image\/(webp|jpeg|png);base64,[\w+/=]+|escenas\/[\w-]+\.webp(\?v=\d+)?)$/.test(f.img) && f.P;   // lo que llega de la base se mira antes de ponerlo en la página
 // la mejor que haya: la del tema que se está usando, la del otro o el dibujo
 function de(st) { const m = MEM.get(clave(st)); if (!m) return null; const o = window.ondiLugar && ondiLugar.tema() === 'oscuro'; return (o ? m.oscuro || m.claro : m.claro || m.oscuro) || m.dibujo || null; }
+// la de espera, mientras abre la maqueta: solo si la hizo este mismo motor y es del tema que se usa; si no, se vería una maqueta y enseguida otra (las de la demostración vienen hechas)
+function espera(st) { const f = de(st); return f && f.img && (S().demo || f.motor === A().MOTORV) && f.tema === ondiLugar.tema() ? f.img : ''; }
 async function guardar(st, f) { const k = clave(st), m = { ...(MEM.get(k) || {}), [f.tema]: f }; MEM.set(k, m); if (st.sim) return; try { await idb('readwrite', s => s.put({ claro: m.claro, oscuro: m.oscuro }, k)); } catch (e) {} }
-const borrar = () => { MEM.clear(); PIDE.clear(); try { indexedDB.deleteDatabase('ondi-fotos'); } catch (e) {} };
+const borrar = () => { MEM.clear(); PIDE.clear(); try { indexedDB.deleteDatabase(CAJON); } catch (e) {} };
 
 /* ---------- el dibujo: el lugar en cajas, con las medidas de su maqueta ---------- */
 const CONST = { galpon: 9, bovedas: 9, edificio: 3.4, modulo: 3, recinto: 3, alero: 4.5, caseta: 2.6 }, giro = (p, w, d) => { const c = Math.cos(p.r || 0), s = Math.sin(p.r || 0); return [[-w, -d], [w, -d], [w, d], [-w, d]].map(([x, z]) => [p.x + x * c + z * s, p.z - x * s + z * c]); };
@@ -32,7 +36,7 @@ function dibujo(W, X = {}) { const E = W && W.escena, L = (E && E.piezas) || [],
 
 /* ---------- traer las que falten: primero las de este navegador, después las de la instaladora y al final los dibujos, de a uno ---------- */
 async function traer(sitios, pinta) { const falta = sitios.filter(st => !PIDE.has(clave(st))); if (!falta.length) return; for (const st of falta) PIDE.set(clave(st), 1); const a = A();
-  if (S().demo) { let F = {}; try { F = await (await fetch('escenas/fotos.json?v=1')).json(); } catch (e) {} for (const st of falta) { const f = F[String(st.id).slice(4)]; if (f) for (const t of ['claro', 'oscuro']) if (sirve(f[t])) await guardar(st, { ...f[t], tema: t, at: Date.now() }); if (!de(st)) dibujar(st); } pinta(); return; }
+  if (S().demo) { let F = {}; try { F = await (await fetch('escenas/fotos.json?v=4')).json(); } catch (e) {} for (const st of falta) { const f = F[String(st.id).slice(4)]; if (f) for (const t of ['claro', 'oscuro']) if (sirve(f[t])) await guardar(st, { ...f[t], tema: t, at: Date.now() }); if (!de(st)) dibujar(st); } pinta(); return; }
   try { const d = await base(); await Promise.all(falta.map(st => new Promise(ok => { const q = d.transaction('f').objectStore('f').get(clave(st)); q.onsuccess = () => { const r = q.result; if (r && (sirve(r.claro) || sirve(r.oscuro))) MEM.set(clave(st), { claro: sirve(r.claro) && r.claro, oscuro: sirve(r.oscuro) && r.oscuro }); ok(); }; q.onerror = ok; }))); d.close(); } catch (e) {} pinta();
   const sin = falta.filter(st => !de(st)); if (!sin.length) return; if (a.fotosDe) { const F = await a.fotosDe(sin.map(st => st.id)).catch(() => []); for (const x of F) { const st = sin.find(s => s.id === x.site_id); if (st && sirve(x.foto)) await guardar(st, x.foto); } pinta(); }
   for (const st of sin) if (!de(st)) { const W = await (a.docDe ? a.docDe(st) : null).catch(() => null); if (W) { dibujar(st); pinta(); } await new Promise(r => setTimeout(r, 60)); } }
@@ -49,4 +53,4 @@ const LUGAR = '<svg class="fv" viewBox="0 0 100 56" aria-hidden="true"><path d="
 // el recuadro de un cliente: foto, dibujo o, si todavía no se sabe nada, el contorno
 const html = (st, q) => { const f = de(st); return !f ? `<span class="ft vacio${PIDE.has(clave(st)) && !f ? '' : ' lee'}">${LUGAR}</span>` : `<span class="ft${f.dib ? ' dib' : ''}">${f.dib ? f.svg : `<img src="${esc(f.img)}" alt="" loading="lazy" decoding="async">`}${luces(f, q)}</span>`; };
 const exacta = (st, t) => (MEM.get(clave(st)) || {})[t] || null;
-window.ondiFotos = { de, exacta, lado, guardar, borrar, traer, dibujo, luces, html, sirve };
+window.ondiFotos = { de, espera, exacta, lado, guardar, borrar, traer, dibujo, luces, html, sirve };

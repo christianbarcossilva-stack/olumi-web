@@ -2,10 +2,11 @@
 // El criterio es el de la vista nueva de Tesla: la forma de cada vehículo bien hecha, pintura con barniz que refleja el cielo, vidrios oscuros que espejan,
 // llantas de metal, faros y stop que se prenden (y de noche alumbran el piso) y una sombra suave de apoyo que los deja «parados» en el suelo.
 // Todo va en materiales compartidos: cien autos del mismo color son un solo material, y la hora cambia las luces de todos de una vez.
-import { THREE } from './nucleo.js?v=41';
+import { THREE } from './nucleo.js?v=69';
+import { oscuro } from './escena.js?v=1';
 
 let horaAnt = '';
-const PINT = new Map(), M = {}, REF = new Set(), refl = m => { REF.add(m); if (ENV.tex) m.envMap = ENV.tex; return m; }, oscuro = () => document.documentElement.dataset.tema === 'oscuro';
+const PINT = new Map(), M = {}, REF = new Set(), refl = m => { REF.add(m); if (ENV.tex) m.envMap = ENV.tex; return m; };
 // cuánto brillan las luces según la hora: [faros, stop, luz en el piso]. De día los faros son las luces diurnas; de noche pasan el umbral del resplandor.
 const BRILLO = { dia: [2.1, 1.3, 0], manana: [2.2, 1.5, 0.22], tarde: [2.4, 1.6, 0.24], azul: [3.4, 2.2, 0.3], noche: [3.8, 2.4, 0.34] };
 export const brilloDe = h => BRILLO[h] || BRILLO.dia;
@@ -21,11 +22,9 @@ export function goma() { return M.goma || (M.goma = Object.assign(new THREE.Mesh
 export function cromo() { return M.cromo || (M.cromo = refl(Object.assign(new THREE.MeshStandardMaterial({ color: '#d6dadd', metalness: 1, roughness: 0.12, envMapIntensity: 1.3 }), { name: 'cromo' }))); }
 export function plastico() { return M.negro || (M.negro = Object.assign(new THREE.MeshStandardMaterial({ color: '#16181a', metalness: 0.05, roughness: 0.55 }), { name: 'negro' })); }
 // luces: sin sombra ni luz propia (se ven igual de prendidas con sol o de noche); la hora sube o baja su brillo. Apagadas, un plástico con reflejo.
-// vc: toman el color de cada vértice (los camiones llevan faros blancos, giros ámbar y stop rojos en una sola malla)
-function luz(k, hex, vc) { if (!M[k]) horaAnt = '';   // una luz nueva: el próximo cuadro le pone el brillo de la hora
-  return M[k] || (M[k] = Object.assign(new THREE.MeshBasicMaterial({ color: hex, vertexColors: !!vc }), { name: k, userData: { base: new THREE.Color(hex) } })); }
-export const faro = () => luz('faro', '#fff4e2'), stop = () => luz('stop', '#ff2416'), luces = () => luz('luces', '#ffffff', true);
-export function lucesApagadas() { return M.lucesA || (M.lucesA = refl(Object.assign(new THREE.MeshStandardMaterial({ color: '#e2e2e2', vertexColors: true, metalness: 0.25, roughness: 0.16, envMapIntensity: 1.1 }), { name: 'lucesA' }))); }
+function luz(k, hex) { if (!M[k]) horaAnt = '';   // una luz nueva: el próximo cuadro le pone el brillo de la hora
+  return M[k] || (M[k] = Object.assign(new THREE.MeshBasicMaterial({ color: hex }), { name: k, userData: { base: new THREE.Color(hex) } })); }
+export const faro = () => luz('faro', '#fff4e2'), stop = () => luz('stop', '#ff2416');
 export function faroApagado() { return M.faroA || (M.faroA = refl(Object.assign(new THREE.MeshStandardMaterial({ color: '#dfe3e6', metalness: 0.85, roughness: 0.12, envMapIntensity: 1.4 }), { name: 'faroA' }))); }
 export function stopApagado() { return M.stopA || (M.stopA = refl(Object.assign(new THREE.MeshStandardMaterial({ color: '#6e0f0b', metalness: 0.1, roughness: 0.18, envMapIntensity: 1.2 }), { name: 'stopA' }))); }
 
@@ -76,8 +75,6 @@ export function hazFaros(x0, ancho) { const k = new THREE.Mesh(geo(['h', x0, anc
 
 // la hora prende y apaga las luces de todos los vehículos: se llama cada cuadro y solo trabaja cuando cambió la hora (o el tema)
 export function ponerLuces(hora) { const k = hora + (oscuro() ? 'o' : 'c'); if (k === horaAnt) return false; horaAnt = k; const [f, s, h] = brilloDe(hora);
-  if (M.faro) M.faro.color.copy(M.faro.userData.base).multiplyScalar(f); if (M.stop) M.stop.color.copy(M.stop.userData.base).multiplyScalar(s); if (M.luces) M.luces.color.setScalar(Math.max(1, f * 0.85));
+  if (M.faro) M.faro.color.copy(M.faro.userData.base).multiplyScalar(f); if (M.stop) M.stop.color.copy(M.stop.userData.base).multiplyScalar(s);
   if (M.haz) { M.haz.opacity = h; M.haz.visible = h > 0; }
   const t = ambienteDe(AMB_H[hora] ? hora : oscuro() ? 'noche' : 'dia'); if (t && t !== ENV.tex) { ENV.tex = t; for (const m of REF) { m.envMap = t; m.needsUpdate = true; } } return true; }
-// para las piezas que se arman después del primer cuadro: que salgan ya con la hora puesta
-export function lucesAlDia(hora) { horaAnt = ''; ponerLuces(hora); }
