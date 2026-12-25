@@ -888,8 +888,8 @@ main.mherr{padding-bottom:16px}main.mherr .wrap{gap:12px}
 <!-- el lugar del cliente es la pantalla (22/12): Escenario, Tablero o Sala de control, a elegir en Ajustes › Apariencia -->
 <link rel="stylesheet" href="lugar.css?v=8">
 <link rel="stylesheet" href="panel.css?v=4">
-<script type="module" src="fotos.js?v=4"></script>
-<script type="module" src="lugar.js?v=25"></script>
+<script type="module" src="fotos.js?v=5"></script>
+<script type="module" src="lugar.js?v=26"></script>
 <script type="module" src="panel.js?v=4"></script>
 <script type="module" src="buscar.js?v=5"></script>
 </head>
@@ -1033,7 +1033,7 @@ const CLOUD = BRANDS.filter(b => b.ready).map(b => b.k);
 const TIPOS = { switch: 'Switch', router: 'Router o firewall', ap: 'Access point', camara: 'Cámara', nvr: 'NVR o grabador', acceso: 'Control de acceso', ups: 'UPS', sensor_puerta: 'Sensor de puerta', sensor_mov: 'Sensor de movimiento', sensor_temp: 'Sensor de temperatura y humedad', sensor_agua: 'Sensor de agua', sensor_humo: 'Sensor de humo', enchufe: 'Enchufe o llave inteligente', otro: 'Otro' };
 const BASES = { motor: ['Maqueta en blanco', 'Terreno vacío con cuadrícula en metros. Dibujás los galpones, las calles y los equipos, todo editable, con cada equipo en su lugar y su estado en vivo.'], generica: ['Galpón genérico', 'Un galpón con calle de acceso y estacionamiento para arrancar. Después lo ajustás en el editor.'], plano: ['Desde un plano o una foto', 'Traés el plano (PDF, DXF, foto o imagen), repasás lo que Ondi leyó y lo arma en 3D. También sirve una foto aérea para calcar encima.'], polo: ['Parque de ejemplo', 'Un parque logístico completo, inventado, para mostrar cómo queda.'], vacia: ['Maqueta en blanco', ''] };
 // La maqueta es una sola, en el motor común. La de siempre quedó archivada (ondi/archivo/): se abre tapada, una sola vez por cliente, para convertir lo que tenía cargado.
-const MOTOR = '../../motor/beta/?app=ondi&v=304', ARCH = '../archivo/maqueta.html?v=67', ESCENAS = '../escenas/';
+const MOTOR = '../../motor/beta/?app=ondi&v=305', ARCH = '../archivo/maqueta.html?v=67', ESCENAS = '../escenas/';
 // Los archivos del motor 3D se van bajando cuando la app queda quieta: así la primera maqueta abre sin esperar descargas. Con «ahorro de datos» o una conexión lenta, no
 let MOTORYA = null; const traerMotor = () => MOTORYA ||= (async () => { const c = navigator.connection || {}; if (c.saveData || /2g|3g/.test(c.effectiveType || '')) return false;
   const u = new URL(MOTOR, location.href), t = await (await fetch(u, { priority: 'low' })).text(), L = [...new Set([...t.matchAll(/["'](\.?[\w./-]+\.(?:js|css)\?v=\w+)["']/g)].map(m => new URL(m[1], u).href))]; while (L.length) await Promise.all(L.splice(0, 6).map(h => fetch(h, { priority: 'low' }).then(r => r.blob()))); return true; })().catch(() => { MOTORYA = null; return false; });
@@ -1057,7 +1057,7 @@ let VER = (() => { let v = null; try { const q = new URLSearchParams(location.se
     if (c && /^[\w-]{1,64}$/.test(c)) { v = { site: c, uid: String(q.get('equipo') || '').slice(0, 120) }; const o = q.get('org'); if (o && /^[0-9a-f-]{36}$/i.test(o)) ls.set('ondi.ctx', 'org:' + o.toLowerCase());
       sessionStorage.setItem('ondi.ver', JSON.stringify(v)); history.replaceState(null, '', location.pathname + location.hash); }
     else v = JSON.parse(sessionStorage.getItem('ondi.ver') || 'null'); } catch (e) {} return v; })();
-window.__ondiApp = { S, render: () => render() }; // para las pruebas de pantalla
+window.__ondiApp = { S, MOTORV: (MOTOR.match(/v=(\d+)/) || [])[1], render: () => render() }; // para las pruebas de pantalla
 const staff = () => S.ctx && S.ctx.kind === 'org';
 const editor = () => staff() && ['owner', 'admin', 'encargado', 'tecnico'].includes(S.ctx.role);
 const siteEd = () => editor() || (S.ctx && S.ctx.kind === 'acc' && S.myRol === 'editar');
@@ -2266,7 +2266,7 @@ document.addEventListener('click', async e => { if (S.modal && e.target.matches(
     if (a === 'maqimport') { const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json,application/json,image/*,.pdf,application/pdf,.dxf,.dwg'; inp.onchange = async () => { const f = inp.files[0]; if (!f) return;
       // un plano lo lee la maqueta: se repasa lo leído y se construye
       if (/^image\//.test(f.type) || /\.(png|jpe?g|webp|gif|heic|pdf|dxf|dwg)$/i.test(f.name)) { let M = null; try { M = $('#maqframe') && $('#maqframe').contentWindow.__maqueta; } catch (er) {} if (!M || !M.traerPlano) toast('Abrí la maqueta y esperá que cargue para traer el plano'); else M.traerPlano(f); return; }
-      try { const d = JSON.parse(await f.text()); if (!d || d.v !== 1) throw 0;
+      try { const tx = await f.text(), d = JSON.parse(tx); if (d && (d.quita || d.set)) { const M = ($('#maqframe') || {}).contentWindow; if (!M || !M.__maqueta) toast('Abrí la maqueta y esperá que cargue para traer los cambios'); else M.__maqueta.importar(tx); return; } if (!d || d.v !== 1) throw 0;
         const cur = (MAQ && MAQ.state) || {}, merged = { ...cur, ...d, meta: { ...(cur.meta || {}), ...(d.meta || {}) } };
         const r = await SB.from('ondi_maquetas').upsert({ org_id: st.org_id, site_id: st.id, data: merged }, { onConflict: 'org_id,site_id' }); if (r.error) throw r.error; toast('Armado importado'); mountMaq(); } catch (er) { toast(er && er.message ? errTxt(er) : 'Ese archivo no es un armado de maqueta.'); } }; inp.click(); }
   } catch (er) { toast(errTxt(er)); } });
