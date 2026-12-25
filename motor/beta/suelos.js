@@ -4,7 +4,7 @@
 // también: las huellas siguen curvas largas (las de nivel de una suma de ondas), cada losa y cada parche tienen su propio azar, y las manchas salen del ruido.
 // En la calle y en la vereda el dibujo sigue el camino: la malla trae aVia (metros desde el medio, metros a lo largo, medio ancho y si ahí hay orilla).
 import * as THREE from 'three';
-import { texturaPiso, CAMPO } from './vegetacion.js?v=43';
+import { texturaPiso, CAMPO } from './vegetacion.js?v=44';
 import { PASTO_GLSL, NUBE } from './cesped.js?v=3';
 import { pisoReal } from './reflejo.js?v=1';
 import { ruido } from './ruido.js?v=1';

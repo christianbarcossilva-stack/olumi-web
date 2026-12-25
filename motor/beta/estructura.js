@@ -1,7 +1,7 @@
 // Motor común · estructura (22/12): columnas y vigas en grilla, una viga suelta y las barandas de escaleras, huecos y entrepisos.
 // Hormigón (con sus filetes), acero (perfiles H e I con placas y bulones) o madera (con herrajes). Todo sale de pocas medidas: al estirar la pieza, las columnas se reparten solas.
-import { THREE } from './nucleo.js?v=68';
-import { doble, liso, caja, tubo, compactar, madera, tabla, palo } from './aberturas.js?v=47';
+import { THREE } from './nucleo.js?v=69';
+import { doble, liso, caja, tubo, compactar, madera, tabla, palo } from './aberturas.js?v=48';
 import { materialDe } from './obra.js?v=12';
 
 const sin = () => '', MATERIAL = [['hormigon', 'Hormigón'], ['acero', 'Acero (perfiles)'], ['madera', 'Madera']];

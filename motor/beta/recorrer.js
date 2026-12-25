@@ -3,9 +3,9 @@
 // En la compu se toma el mouse: moverlo mira y la mira del centro apunta. M lo suelta y lo retoma; al abrir algo para elegir con el puntero se suelta solo (maqueta.js). Esc abre el menú.
 // E abre la puerta que queda a mano; si no hay, la ficha del equipo que se apunta. Con el mouse suelto, un clic en el piso camina hasta ahí y arrastrar mira. En el celular: palanca a la izquierda y arrastrar para mirar.
 // Contra qué choca y por dónde se llega: cuerpo.js. La cámara: camara.js. Acá van entrar y salir, las teclas, los botones de abajo y el paso de cada cuadro.
-import { THREE } from './nucleo.js?v=68';
-import { cuerpo } from './cuerpo.js?v=2';
-import { camara } from './camara.js?v=2';
+import { THREE } from './nucleo.js?v=69';
+import { cuerpo } from './cuerpo.js?v=3';
+import { camara } from './camara.js?v=3';
 
 const CAMINA = 3, CORRE = 6.5, SALTO = 6.2, PESO = 20, TECLAS = ['w', 'a', 's', 'd', 'q', 'e', ' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'shift'], VISTAS = [['ojos', 'ojo', '1.ª persona', 'V'], ['tercera', 'persona', '3.ª persona', 'V'], ['vuelo', 'dron', 'Vuelo', 'Espacio ×2']];
 

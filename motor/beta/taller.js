@@ -1,6 +1,6 @@
 // Motor común (beta) · el taller (23/12): lo que comparten las cosas de adentro que se arman con el obrador de naves.js (seguridad.js, maquinas.js): rótulos y pantallas en un solo
 // lienzo por archivo, el vidrio fino y las curvas de caños y mangueras. Así cada cosa sale en una malla o dos, y los lotes juntan lo repetido.
-import { THREE } from './nucleo.js?v=68';
+import { THREE } from './nucleo.js?v=69';
 import { alHora } from './escena.js?v=1';
 
 export const TAU = Math.PI * 2, MONO = 'ui-monospace, Menlo, monospace', TEXTO = '"Instrument Sans", system-ui, sans-serif';

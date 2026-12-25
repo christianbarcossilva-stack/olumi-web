@@ -9,14 +9,14 @@
 //   Con la mano:  tocar una pared la elige (tipo, color, aberturas, arrastrarla estira el recinto); tocar el piso elige el recinto entero,
 //                 que se mueve con todo lo que tiene adentro (Alt lo mueve solo) y gira con R , y .
 // Imán: las puntas se pegan a esquinas y paredes que ya existen y, si no, a la grilla de 25 cm (Alt: libre).
-import { THREE } from './nucleo.js?v=68';
-import { camposAbertura } from './aberturas.js?v=47';
-import { ABERTURAS, PAREDES, areaSig, centro, cotaEn, nivelDe, arcoDe, curvaDe, escaleraPlan } from './piezas.js?v=234';
-import { pintar, mapaParedes, alrededor, heredar } from './pintar.js?v=100';
-import { FORMAS_TECHO, INCLINADO } from './techos.js?v=40';
-import { biblioteca } from './biblioteca.js?v=98';
+import { THREE } from './nucleo.js?v=69';
+import { camposAbertura } from './aberturas.js?v=48';
+import { ABERTURAS, PAREDES, areaSig, centro, cotaEn, nivelDe, arcoDe, curvaDe, escaleraPlan } from './piezas.js?v=235';
+import { pintar, mapaParedes, alrededor, heredar } from './pintar.js?v=101';
+import { FORMAS_TECHO, INCLINADO } from './techos.js?v=41';
+import { biblioteca } from './biblioteca.js?v=99';
 import { tocan, firmaVecinas, grosorDe, tipoDe, encimadas } from './paredes.js?v=4';
-import { medidasAsc } from './ascensor.js?v=40';
+import { medidasAsc } from './ascensor.js?v=41';
 import './iconos-obra.js?v=7';
 import { aLaVista } from './ayudas.js?v=4';
 

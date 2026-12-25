@@ -6,7 +6,7 @@ import { crearImagen } from './imagen.js?v=5';
 import { programas } from './programas.js?v=12';
 import { lejania } from './lejania.js?v=4';
 import { ruido } from './ruido.js?v=1';
-import { ritmo } from './ritmo.js?v=2';
+import { ritmo } from './ritmo.js?v=3';
 import { avisaHora } from './escena.js?v=1';
 import { rayos } from './rayo.js?v=1';
 export { THREE };
@@ -316,8 +316,10 @@ export function crearMotor(canvas, o = {}) {
   motor.fotoGrande = (w, h, n, avance, corta) => new Promise((listo, mal) => { const pr = renderer.getPixelRatio(), mu = post && post.muestras, medida = (p, a, b) => { renderer.setPixelRatio(p); renderer.setSize(a, b, false); cam.aspect = a / b; cam.updateProjectionMatrix(); }; motor.sacando = true; if (!post) n = 1; else { post.muestras = 0; if (RI.ms > 90) n = Math.min(n, 24); } medida(1, w, h); let i = 0;
     const cierra = () => { if (post) post.muestras = mu; medida(pr, canvas.clientWidth, canvas.clientHeight); motor.sacando = false; motor.dirty = true; }, sigue = () => { try { if (corta && corta()) { cierra(); return listo(null); } if (PG.espera.length && !PG.paso(cam)) return requestAnimationFrame(sigue); dibuja(performance.now(), post ? i + 1 : 0); if (PG.espera.length) return requestAnimationFrame(sigue); if (++i >= n) return canvas.toBlob(b => { cierra(); listo(b); }, 'image/jpeg', 0.95); avance && avance(i / n); requestAnimationFrame(sigue); } catch (e) { cierra(); mal(e); } }; sigue(); });
   motor.lentitud = () => RI.ms;
-  // cuánto hay que cuidar al dibujar reflejos (espejos.js): 0 nada (quieta, o llega bien) · 1, 2 cada dos o tres cuadros · 3 sin reflejo de las cosas mientras se mueve. Lo que se afloja recién vuelve a los cuatro segundos
-  let cuido = 0, tCu = 0; motor.lento = () => { if (!PR.rapido || motor.sacando) return 0; const n = RI.ms < 20 ? 0 : RI.ms < 36 ? 1 : RI.ms < 55 ? 2 : 3, t = performance.now(); if (n > cuido || t - tCu > 4000) { cuido = n; tCu = t; } return cuido; };
+  // cuánto hay que cuidar al dibujar reflejos (espejos.js): 0 nada (quieta, o llega bien) · 1 cuadro por medio · 3 ninguno mientras se mueve. Moverse parejo manda: si el equipo ya baja los puntos para llegar,
+  // los reflejos esperan a que la vista quede quieta. Vuelven a probar a los cuatro segundos; si otra vez no alcanza, al doble, y así hasta dos minutos
+  let cuido = 0, tCu = 0, aguanta = 4000; motor.lento = () => { if (!PR.rapido || motor.sacando) return 0; const t = performance.now(), n = RI.esc < 1 || RI.ms > 1.8 * RI.meta ? 3 : RI.ms > 1.25 * RI.meta ? 1 : 0;
+    if (n > cuido) { if (n === 3) aguanta = Math.min(120000, aguanta * 2); cuido = n; tCu = t; } else if (n === cuido) { if (n) tCu = t; else if (t - tCu > 60000) aguanta = 4000; } else if (t - tCu > aguanta) { cuido = n; tCu = t; } return cuido; };
   // promesa del próximo cuadro entero, ya en la pantalla: la espera la pantalla de carga
   motor.placa = PG; motor.cargando = () => llega.length > 0; motor.completa = (ms = 20000) => new Promise(r => { llega.push(r); setTimeout(r, ms); motor.dirty = true; });
   // al cerrarse, la placa suelta todo en el momento. Si no, los cientos de megas de cada lugar abierto quedaban ocupados hasta que el navegador juntara la basura, en medio del que se abría después

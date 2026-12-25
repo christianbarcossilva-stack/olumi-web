@@ -1,9 +1,9 @@
 // Motor común (beta) · lo suelto de afuera (23/12): tanques y silos, montículos, el galpón de techo curvo, la escalera y la rampa de exterior, las señales y lo de la vereda.
 // Antes eran un cilindro, un prisma y cajas. Se arman con el obrador de naves.js: una malla por pieza con un solo material, y lo fino se dibuja solo de cerca.
-import { THREE } from './nucleo.js?v=68';
-import { Obrador, A, pie, monta, hacia, corte, canaleta, porton, extractor } from './naves.js?v=36';
+import { THREE } from './nucleo.js?v=69';
+import { Obrador, A, pie, monta, hacia, corte, canaleta, porton, extractor } from './naves.js?v=37';
 import { vidrioReal } from './reflejo.js?v=1';
-import { agua, laguna } from './agua.js?v=16';
+import { agua, laguna } from './agua.js?v=17';
 
 const TAU = Math.PI * 2, lim = (v, a, b) => Math.max(a, Math.min(b, v)), azar = s => () => (s = s * 16807 % 2147483647) / 2147483647, cifra = t => { let h = 7; for (const c of String(t || 'x')) h = (h * 31 + c.charCodeAt(0)) % 2147483647; return h || 1; };
 const COL = new THREE.Color(), HSL = {}, tono = (c, k) => '#' + COL.set(c).multiplyScalar(k).getHexString(), gris = c => COL.set(c).getHSL(HSL).s < 0.14;

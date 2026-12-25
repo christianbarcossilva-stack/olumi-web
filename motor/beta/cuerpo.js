@@ -1,7 +1,7 @@
 // Motor común · el cuerpo del que recorre: con qué choca, qué pisa y por dónde se llega a un lugar. No atraviesa nada: solidos.js dice qué ocupa lugar en cada pieza.
 // R (recorrer.js) trae dónde está (x, y, z), su velocidad (vx, vz) y, de acá, lo que hay para chocar.
-import { THREE } from './nucleo.js?v=68';
-import { solidos, enMundo, enCaja, enMarco, aTramo } from './solidos.js?v=6';
+import { THREE } from './nucleo.js?v=69';
+import { solidos, enMundo, enCaja, enMarco, aTramo } from './solidos.js?v=7';
 
 export const RADIO = 0.22;
 

@@ -12,7 +12,7 @@ const META = 16.7, LISTO = 1.05, LENTO = 1.17, MENOS = 0.5, FILA = [[30, 6], [60
 export function ritmo(gl) {
   const F = [], H = [], Q = [], en = v => Math.round(v * 20) / 20; let visto = 0, ultimo = 0, usa = 1, tM = 0, tU = -1e9, tE = -1e9, subio = 0, tope = 1, libre = 0, calma = 20000, antes = null, duda = null, cola = 0, parejo = 0, meta = META, sola = false;
   // ms: cada cuánto termina un cuadro · esc: puntos por lado con la vista en movimiento · lienzo: lo mismo en el celular · finos: 1 si le sobra para cuatro muestras por punto · espera: cuadros pedidos sin terminar
-  const R = { ms: 16.7, esc: 1, lienzo: 0.6, finos: 0, get espera() { return F.length; } };
+  const R = { ms: 16.7, esc: 1, lienzo: 0.6, finos: 0, get espera() { return F.length; }, get meta() { return meta; } };
   let sabe = false; const anota = v => { H.push(v); if (H.length > 24) H.shift(); if (!(sabe = H.length > 2 && H.reduce((a, b) => a + b, 0) > 130)) return; const m = 4 * [...H].sort((a, b) => a - b)[H.length >> 1], O = H.filter(v => v <= m); R.ms = O.reduce((a, b) => a + b, 0) / O.length; };   // sabe: ya hay con qué opinar de estos puntos. Uno larguísimo no cuenta: fue otra cosa que hizo la página
 
   // al empezar cada vuelta: lo que terminó desde la anterior

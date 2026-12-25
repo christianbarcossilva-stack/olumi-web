@@ -2,7 +2,7 @@
 // otro lado: antes de cada cuadro se dibuja solo lo que entra en el recuadro que está a la vista, y el material lo muestra en su lugar (reflejo.js).
 // Se dibuja un espejo o vidrio por vez (el que más se nota) y, con la cámara adentro, el piso. Los demás siguen con el reflejo del cielo o del ambiente (luz.js).
 import * as THREE from 'three';
-import { material, acabado, acabadoDe } from './muebles3d.js?v=45';
+import { material, acabado, acabadoDe } from './muebles3d.js?v=46';
 import { A, A2, B, AMIGO, CAB_A, PLANO, pone } from './reflejo.js?v=1';
 import { PUNTO } from './sombreado.js?v=16';
 
@@ -32,7 +32,7 @@ export function espejos(M) { const { motor, objs } = M, { renderer, scene } = mo
   // el recuadro de un espejo en la pantalla de una cámara (−1 a 1), o nada si no entra
   const marco = (P, pv, R) => { let x0 = 9, y0 = 9, x1 = -9, y1 = -9, atras = 0; for (const p of P) { v.set(p.x, p.y, p.z, 1).applyMatrix4(pv); if (v.w < 0.02) { atras++; continue; } const x = v.x / v.w, y = v.y / v.w; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } if (atras === P.length) return null; if (atras) { x0 = y0 = -1; x1 = y1 = 1; }
     x0 = Math.max(-1, x0); y0 = Math.max(-1, y0); x1 = Math.min(1, x1); y1 = Math.min(1, y1); if (x1 - x0 < 0.004 || y1 - y0 < 0.004) return null; return R ? [Math.min(R[0], x0), Math.min(R[1], y0), Math.max(R[2], x1), Math.max(R[3], y1)] : [x0, y0, x1, y1]; };
-  const noVa = o => o.isSprite || o.isLine || o.name === 'ondi-red' || o.userData.sinReflejo, talla = p => { let t = 128; while (t < p && t < 2048) t *= 2; return t; }, RT = {};
+  const noVa = o => o.isSprite || o.isLine || o.name === 'ondi-red' || o.userData.sinReflejo, talla = p => { let t = 128; while (t < p && t < 2048) t = Math.ceil(t * 1.25 / 8) * 8; return t; }, RT = {};
   // dibuja lo que se ve desde el otro lado del plano (n, d) y lo deja en el hueco S. PP: los contornos que hay que cubrir (nada: toda la pantalla) · es: a qué parte de los puntos de la pantalla · mar: cuánto más grande que lo justo
   function pasada(S, k, N, d, PP, C, es, mar, o = {}) { const refl = p => p.addScaledVector(N, -2 * (N.dot(p) + d)), gira = p => p.addScaledVector(N, -2 * N.dot(p));
     va.set(0, 0, -1).transformDirection(C.matrixWorld); ar.set(0, 1, 0).transformDirection(C.matrixWorld); gira(va); gira(ar); refl(cam.position.copy(ojo)); RO.lookAt(cam.position, a.copy(cam.position).add(va), ar); cam.matrixWorld.copy(RO).setPosition(cam.position); cam.matrixWorldInverse.copy(cam.matrixWorld).invert(); cam.fov = C.fov; cam.far = C.far; const P = cam.projectionMatrix.copy(C.projectionMatrix), el = P.elements;
@@ -59,6 +59,6 @@ export function espejos(M) { const { motor, objs } = M, { renderer, scene } = mo
     const pone = (S, k, m, antes) => { const mismo = igual(m, antes); if (m && !mismo) S.k.value = 0; if (m && !(mismo && m.F && lento && !motor.sacando && turno % (lento + 1)) && !pasada(S, k, n.copy(m.n).multiplyScalar(m.g).clone(), m.d * m.g, m.L, C, m.F ? (lento ? 0.5 : 0.75) : 1, m.F ? 0.06 : 0, m.F ? { corre: 0.05 } : { fino: false })) m = null; if (m && !m.F) S.k.value = 1; else pesa(S, m, dt); return m; };
     elA = pone(A, 'a', m, elA); elC = pone(A2, 'c', m2, elC);
     // el piso con brillo del ambiente donde está la cámara
-    let R = null; if (cuarto && !motor.tactil && lento < 3 && ojo.y - cuarto.yPiso < 6) { VE.setFromProjectionMatrix(PV); R = PI.find(q => q.g.visible && Math.abs(q.y - cuarto.yPiso) < 0.08 && VE.intersectsSphere(q.e)) || null; } const otro = !R || !elB || Math.abs(R.y - elB.y) > 0.01; if (R && otro) B.k.value = 0; if (R && (otro || !lento || turno % (lento + 1) === 0)) { if (!pasada(B, 'b', new THREE.Vector3(0, 1, 0), -R.y - 0.002, null, C, 0.5, 0, { niveles: true })) R = null; } elB = R; pesa(B, R, dt);
+    let R = null; if (cuarto && !motor.tactil && lento < 3 && ojo.y - cuarto.yPiso < 6) { VE.setFromProjectionMatrix(PV); R = PI.find(q => q.g.visible && Math.abs(q.y - cuarto.yPiso) < 0.08 && VE.intersectsSphere(q.e)) || null; } const otro = !R || !elB || Math.abs(R.y - elB.y) > 0.01; if (R && otro) B.k.value = 0; if (R && (otro || !lento || turno % (lento + 1) === 0)) { if (!pasada(B, 'b', new THREE.Vector3(0, 1, 0), -R.y - 0.002, null, C, 0.4, 0, { niveles: true })) R = null; } elB = R; pesa(B, R, dt);
     if ((A.k.value > 0 && A.k.value < 1) || (A2.k.value > 0 && A2.k.value < 1) || (B.k.value > 0 && B.k.value < 1)) motor.dirty = true; }
   motor.espejo = dibujar; return { lista: () => (lista(), L), A, A2, B, U: { pEs: A.p }, get rt() { return RT.a; }, get elegido() { return elA; }, get otro() { return elC; }, get piso() { return elB; }, get PI() { return PI; } }; }

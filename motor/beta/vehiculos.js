@@ -2,7 +2,7 @@
 // El criterio es el de la vista nueva de Tesla: la forma de cada vehículo bien hecha, pintura con barniz que refleja el cielo, vidrios oscuros que espejan,
 // llantas de metal, faros y stop que se prenden (y de noche alumbran el piso) y una sombra suave de apoyo que los deja «parados» en el suelo.
 // Todo va en materiales compartidos: cien autos del mismo color son un solo material, y la hora cambia las luces de todos de una vez.
-import { THREE } from './nucleo.js?v=68';
+import { THREE } from './nucleo.js?v=69';
 import { oscuro } from './escena.js?v=1';
 
 let horaAnt = '';
