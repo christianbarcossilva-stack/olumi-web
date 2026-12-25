@@ -5,11 +5,11 @@
 // Cada camión sabe su recorrido entero antes de arrancar (rodada.js), y avanza solo por el lugar que tiene reservado: por eso dos nunca se atraviesan. En un cruce y al maniobrar reserva todo junto, hasta quedar del otro lado.
 import { THREE } from './nucleo.js?v=69';
 import { oscuro } from './escena.js?v=1';
-import { andenesDe } from './piezas.js?v=235';
+import { andenesDe } from './piezas.js?v=236';
 import { PASO, PERNO, DIRECCION, EJES, TROMPA, COLA, R, camino as doblado, parejo, adelante, atras, derecho, ojo, circulos } from './rodada.js?v=3';
 import { caminante, PINTA } from './gente.js?v=7';
 import { eje } from './trazo.js?v=1';
-import { solidos, enMundo, enCaja, enMarco, aTramo } from './solidos.js?v=7';
+import { solidos, enMundo, enCaja, enMarco, aTramo } from './solidos.js?v=8';
 
 const CAJAS = ['#F4F5F6', '#F4F5F6', '#F4F5F6', '#E6EAED', '#c2415b', '#2f6fd6', '#8a5a3c', '#5f7e6c', '#d9a441'], CABINAS = ['#2B333B', '#FFFFFF', '#4B6D83', '#C9D3DA', '#b8584e', '#FFFFFF'];
 const MAX = 200, ang = (a, b) => { let d = b - a; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; };

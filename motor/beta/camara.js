@@ -5,7 +5,7 @@
 // La vista cambia solo cuando uno lo pide: ni entrar a un edificio, ni una pared atrás, ni lo que le queda de envión a la rueda la tocan. Cada una recuerda su inclinación, y la tercera también su distancia.
 // Mientras se recorre, lo único que mueve a la cámara es este archivo (motor.apie): motor.ir no hace nada.
 import { THREE } from './nucleo.js?v=69';
-import { enCaja, enMarco, aTramo } from './solidos.js?v=7';
+import { enCaja, enMarco, aTramo } from './solidos.js?v=8';
 
 const OJOS = 1.62, CERCA = 2.4, LEJOS = 70, VISTA = { ojos: { lente: 60, pitch: 0.05, pmin: -1.45, pmax: 1.5 }, tercera: { lente: 45, pitch: 0.5, pmin: -0.6, pmax: 1.45 }, vuelo: { lente: 56, pmin: -1.45, pmax: 1.5 } };
 // lo que en tercera persona puede quedar entre la cámara y el muñeco y la hace adelantarse: lo grande y macizo. Un poste, un árbol, un cerco o un auto pasan sin que la vista se mueva

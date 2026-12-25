@@ -9,7 +9,8 @@ const REDONDO = /Cylinder|Sphere|Icosahedron|Dodecahedron|Octahedron|Cone|Capsul
 function cajasDe(bb, mm, tipo, out) { const e = mm.elements, uy = Math.hypot(e[4], e[5], e[6]) || 1, derecho = Math.abs(e[5] / uy) > 0.995, sx = Math.hypot(e[0], e[1], e[2]), sz = Math.hypot(e[8], e[9], e[10]);
   if (derecho && REDONDO.test(tipo || '') && Math.abs(sx * (bb.max.x - bb.min.x) - sz * (bb.max.z - bb.min.z)) < 0.25 * sx * (bb.max.x - bb.min.x) + 0.01) { BX.copy(bb).applyMatrix4(mm); const c = BX.getCenter(VA);
     out.push({ k: 1, cx: c.x, cz: c.z, rad: (sx * (bb.max.x - bb.min.x) + sz * (bb.max.z - bb.min.z)) / 4, y0: BX.min.y, y1: BX.max.y }); return; }
-  const yaw = derecho && Math.abs(e[1] / sx) < 0.005 ? Math.atan2(e[8], e[0]) : 0, recto = derecho && Math.abs(Math.sin(2 * yaw)) < 0.01;
+  const yaw = derecho && Math.abs(e[1] / sx) < 0.005 ? Math.atan2(e[8] / sz, e[0] / sx) : 0,   /* sin dividir por la escala, un caño largo y fino puesto en diagonal parecía derecho y ocupaba todo su rectángulo: no se podía cruzar un puente con baranda */
+    recto = derecho && Math.abs(Math.sin(2 * yaw)) < 0.01;
   if (derecho && !recto) { MQ.copy(mm).invert(); const q = MQ.elements; BX.copy(bb).applyMatrix4(mm);   // parada pero girada: caja orientada (la prueba pasa el punto al marco de la parte)
     out.push({ k: 2, a: q[0], b: q[8], c: q[12], d: q[2], f: q[10], g: q[14], x0: bb.min.x, x1: bb.max.x, z0: bb.min.z, z1: bb.max.z, sx, sz, y0: BX.min.y, y1: BX.max.y, bx0: BX.min.x, bx1: BX.max.x, bz0: BX.min.z, bz1: BX.max.z }); return; }
   if (derecho) { BX.copy(bb).applyMatrix4(mm); out.push({ k: 0, x0: BX.min.x, x1: BX.max.x, z0: BX.min.z, z1: BX.max.z, y0: BX.min.y, y1: BX.max.y }); return; }

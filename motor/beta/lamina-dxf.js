@@ -1,6 +1,6 @@
 // Motor común · el plano en DXF (22/12), para AutoCAD y los que leen DXF: en metros, a tamaño real, con una capa por cosa, bloques para muebles y símbolos y cotas de verdad (se editan y miden).
 // Formato de AutoCAD 2000 (AC1015), escrito a mano: es el más leído. Los textos van en la letra de Windows (ANSI 1252), con sus acentos; lo que ahí no existe, como \U+2264.
-import { CAPAS_PLANO } from './lamina-dibujo.js?v=84';
+import { CAPAS_PLANO } from './lamina-dibujo.js?v=85';
 const W52 = { '€': 128, '…': 133, '‘': 145, '’': 146, '“': 147, '”': 148, '•': 149, '–': 150, '—': 151 }, ESC = s => String(s).replace(/[\r\n]+/g, ' ').replace(/[^\x20-\x7e\xa0-\xff€…‘’“”•–—]/g, c => '\\U+' + c.charCodeAt(0).toString(16).toUpperCase().padStart(4, '0')), F = v => { const s = (Math.round(v * 1e6) / 1e6).toString(); return /[.e]/.test(s) ? s : s + '.0'; };
 const GRO = [0, 5, 9, 13, 15, 18, 20, 25, 30, 35, 40, 50, 53, 60, 70, 80, 90, 100], grosor = w => { const q = (w || 0.13) * 100; return GRO.reduce((a, b) => Math.abs(b - q) < Math.abs(a - q) ? b : a); }, OSC = new Set(['#ffffff', null, undefined]);
 // L: una lista de { D: dibujo(…), titulo }; van una al lado de la otra. Devuelve los bytes del archivo

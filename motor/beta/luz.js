@@ -7,7 +7,7 @@
 import { THREE } from './nucleo.js?v=69';
 import { LUZ, PAG } from './sombreado.js?v=16';
 import * as TE from './techos.js?v=41';
-import { contorno, centro, nivelDe, ALTO_PLANTA, areaSig, tonoDe, TIPOS, ABERTURAS, arcoDe, curvaDe, colgadoDe } from './piezas.js?v=235';
+import { contorno, centro, nivelDe, ALTO_PLANTA, areaSig, tonoDe, TIPOS, ABERTURAS, arcoDe, curvaDe, colgadoDe } from './piezas.js?v=236';
 import { materialDe } from './obra.js?v=12';
 import { grilla } from './faroles.js?v=1';
 import * as M3 from './muebles3d.js?v=46';
@@ -16,7 +16,7 @@ import { gente } from './gente.js?v=7';
 
 const T = 0.1, TAU = Math.PI * 2;   // T: metros de cada cuadro del mapa de ambientes
 const dentro = (x, z, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[i], b = P[j]; if ((a[1] > z) !== (b[1] > z) && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
-const suave = t => t * t * (3 - 2 * t);
+const suave = t => t * t * (3 - 2 * t), HOJA_ADENTRO = /^(placa|pchapa|cortaf|aluvid|dobvid)$/;
 // qué clase de lugar es un recinto (por su nombre, su piso y su altura): decide el cielorraso y las luces si nadie los eligió
 export function lugarDe(p) { const n = (p && p.nombre) || '', h = +(p && p.alto) || 2.6; if (/patio|jard[ií]n|playa|estacionamiento|terraza|balc[oó]n|exterior|vereda|calle|cancha|pileta|corral/i.test(n) || /^ob:(adoquin|asfalto|granza|baldosa|deck|hormigonPeinado)|^ob:suelo-|^suelo-/.test((p && p.piso) || '')) return 'afuera';
   if (/dep[oó]sito|galp[oó]n|\bnave\b|taller|bodega|almac[eé]n|cross|and[eé]n/i.test(n) || h >= 4.2) return 'deposito'; if (/ba[nñ]o|vestuario|toilet|sanitario|ducha/i.test(n)) return 'humedo'; return p && tonoDe(p) === 'calida' ? 'casa' : 'oficina'; }
@@ -92,6 +92,9 @@ export function luz(M) { const { motor, objs } = M, G = new THREE.Group(); G.nam
         // un nicho es del ambiente que lo mira: si no, lo que entra más de media pared toma la luz del otro lado
         for (const q of W) for (const n of q.curva || !q.p.huecos ? [] : q.p.huecos) { if (n.k !== 'nicho' || n.s !== q.i) continue; const l = Math.hypot(q.bx - q.ax, q.bz - q.az) || 1, dx = (q.bx - q.ax) / l, dz = (q.bz - q.az) / l, s = q.sg * (n.lado ? -1 : 1), en = (u, v) => (Math.floor((q.az + dz * u + dx * s * v) / T) - j0) * w + Math.floor((q.ax + dx * u - dz * s * v) / T) - i0, pr = Math.min(2 * q.m - 0.03, +n.prof || 0.1);
           for (let u = n.a + 0.01; u < n.a + (n.w || 0.9); u += T / 2) { const r = D[en(u, q.m + T)], f = en(u, -q.m - 0.06); if (r > 2) for (let v = q.m; v > q.m - pr - T / 2; v -= T / 2) { const c = en(u, Math.max(v, q.m - pr)); if (c !== f) D[c] = r; } } }
+        // y en una pared gruesa la hoja de una puerta va contra la cara de adentro: el hueco que queda afuera es de afuera (si no, una puerta blanca a la sombra se veía marrón, con la luz de la pieza)
+        for (const q of W) for (const n of q.curva || q.m < 0.1 || !q.p.huecos ? [] : q.p.huecos) { if (n.s !== q.i || !HOJA_ADENTRO.test(n.k)) continue; const l = Math.hypot(q.bx - q.ax, q.bz - q.az) || 1, dx = (q.bx - q.ax) / l, dz = (q.bz - q.az) / l, s = q.sg * (n.lado ? -1 : 1), en = (u, v) => (Math.floor((q.az + dz * u + dx * s * v) / T) - j0) * w + Math.floor((q.ax + dx * u - dz * s * v) / T) - i0;
+          for (let u = n.a + 0.01; u < n.a + (n.w || 0.9); u += T / 2) { const r = D[en(u, -q.m - 0.06)]; if (r > 1) for (let v = -q.m; v < q.m - 0.07; v += T / 2) D[en(u, v)] = r; } }
         const nue = new Uint16Array(nReg + 1); for (const R of vistos) { const A = R.n * T * T; if (A < 0.9) continue; const hon = hondo[R.lab]; if (prof[R.lab] * T < 0.3) continue;
           const [x, z] = deMapa(H, (hon % w + i0 + 0.5) * T, ((hon / w | 0) + j0 + 0.5) * T); let due = null; for (const r of V.R) if ((!due || r.area < due.area) && dentro(x, z, r.P)) due = r; let alto = due ? due.alto : 1e9; if (!due) for (const q of W) if (q.p.t === 'pared' && !q.v) alto = Math.min(alto, q.ht); if (alto > 50) alto = 2.6; if (!due && alto < 1.8) continue;
           Object.assign(R, { x, z, area: A, due, p: due ? due.p : null, y0: due ? due.y0 : V.y, alto, hoja: H, lugar: due && due.edif ? (due.p.t === 'galpon' ? 'deposito' : 'oficina') : lugarDe(due ? due.p : { alto }) }); out.push(R); H.regs.push(R); R.id = out.length; nue[R.lab] = R.id; }

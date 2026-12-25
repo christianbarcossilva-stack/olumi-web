@@ -37,9 +37,10 @@ svg.mapp{background:none;box-shadow:none;border-radius:0;display:block}
 html.mfull .mbar{opacity:.97}
 /* recorrer a pie: aviso de teclas y palanca para el dedo */
 #mpaseo{position:fixed;left:8px;right:8px;margin:0 auto;width:fit-content;bottom:16px;z-index:6;display:none;align-items:center;gap:8px;padding:5px 6px 5px 13px;border-radius:999px;font-size:12px;color:var(--muted);border:1px solid var(--line);background:var(--vidrio-2);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);max-width:calc(100vw - 16px)}
-#mpaseo .tec{display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden;max-width:min(980px,calc(100vw - 230px));transition:max-width .5s,opacity .4s}#mpaseo .tec b{color:var(--ink);font-weight:600}#mpaseo .tec i{width:3px;height:3px;border-radius:50%;background:var(--line);margin:0 3px}
+#mpaseo .tec{display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden;max-width:min(980px,max(0px,calc(100vw - 640px)));transition:max-width .5s,opacity .4s}#mpaseo .tec b{color:var(--ink);font-weight:600}#mpaseo .tec i{width:3px;height:3px;border-radius:50%;background:var(--line);margin:0 3px}
 #mpaseo.corta{padding-left:6px}#mpaseo.corta .tec{max-width:0;opacity:0}
 #mpaseo button{border:0;background:var(--ink);color:var(--bg,#fff);border-radius:999px;height:28px;padding:0 12px;font:inherit;font-size:12px;font-weight:600;cursor:pointer;display:grid;place-items:center;flex:none}
+#mpaseo #mpsalir,#mpaseo #mpraton{display:inline-flex;align-items:center;gap:7px}#mpaseo #mpraton{background:var(--fill);color:var(--ink)}#mpaseo #mpraton[hidden]{display:none}#mpaseo #mpsalir kbd,#mpaseo #mpraton kbd{color:inherit;background:none;box-shadow:none;padding:2px 5px;border-radius:5px;border:1px solid currentColor;opacity:.65;font:600 10px/1 -apple-system,system-ui,sans-serif}body.tactil #mpaseo kbd{display:none}
 /* las tres vistas: la que está puesta va llena; las otras muestran con qué tecla se pasa */
 .mvis{display:inline-flex;flex:none;gap:2px;padding:2px;border-radius:999px;background:var(--fill)}#mpaseo .mvis button{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px 0 9px;background:none;color:var(--muted)}#mpaseo .mvis button:hover{color:var(--ink)}#mpaseo .mvis button[aria-pressed=true]{background:var(--acc);color:var(--acc-ink)}
 .mvis button[data-tecla]:not([aria-pressed=true])::after{content:attr(data-tecla);padding:2px 5px;border-radius:5px;border:1px solid var(--line);font:600 10px/1 -apple-system,system-ui,sans-serif;color:var(--muted)}
@@ -297,3 +298,5 @@ body.paseo-pausa #musarb,html.editando body.paseando #musarb,body:not(.paseando)
 .metq.motro{pointer-events:none;border-color:#22c55e;cursor:default}
 /* soltar un plano (planos.js) */
 #mpsoltar{position:fixed;inset:12px;z-index:40;border-radius:26px;border:2.5px dashed var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--vidrio));-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:grid;place-content:center;justify-items:center;gap:8px;text-align:center;pointer-events:none;font-family:"Instrument Sans",-apple-system,system-ui,sans-serif}#mpsoltar b{font-weight:600;font-size:24px;line-height:1.2;letter-spacing:-.02em}#mpsoltar span{color:var(--muted);font-size:15px}
+
+.mesc{display:flex;flex-wrap:wrap;gap:6px;align-items:center;grid-column:1/-1}.mesc>span{flex:1 0 100%;font-size:12px;color:var(--muted)}.mesc .mbtn{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;font-size:12.5px}.mesc select{flex:1 1 160px;min-width:0}

@@ -4,15 +4,15 @@
 // E abre la puerta que queda a mano; si no hay, la ficha del equipo que se apunta. Con el mouse suelto, un clic en el piso camina hasta ahí y arrastrar mira. En el celular: palanca a la izquierda y arrastrar para mirar.
 // Contra qué choca y por dónde se llega: cuerpo.js. La cámara: camara.js. Acá van entrar y salir, las teclas, los botones de abajo y el paso de cada cuadro.
 import { THREE } from './nucleo.js?v=69';
-import { cuerpo } from './cuerpo.js?v=3';
-import { camara } from './camara.js?v=3';
+import { cuerpo } from './cuerpo.js?v=4';
+import { camara } from './camara.js?v=4';
 
 const CAMINA = 3, CORRE = 6.5, SALTO = 6.2, PESO = 20, TECLAS = ['w', 'a', 's', 'd', 'q', 'e', ' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'shift'], VISTAS = [['ojos', 'ojo', '1.ª persona', 'V'], ['tercera', 'persona', '3.ª persona', 'V'], ['vuelo', 'dron', 'Vuelo', 'Espacio ×2']];
 
 export function recorrer(M) {
   const { motor, mundo, objs, TIPOS } = M, C = motor.C, $ = s => document.querySelector(s), R = { on: false, x: 0, z: 0, y: 0, rumbo: 0, vx: 0, vz: 0, vy: 0, k: {}, joy: { x: 0, y: 0 } };
   const { obstaculos, choca, empujarSillas, salida, desliza, sobre, libre, enEdif, alturaEn, camino } = cuerpo(M, R), CA = camara({ motor, objs, recortadas: M.recortadas, alVer, aterriza }, R);
-  const puedeMira = () => !motor.sinMira && !motor.tactil && matchMedia('(pointer: fine)').matches;
+  const compu = () => !motor.tactil && matchMedia('(pointer: fine)').matches, puedeMira = () => !motor.sinMira && compu();
 
   // ---------- lo que se esconde: en tercera persona, adentro de un edificio, lo de arriba del piso donde uno camina (losas, paredes y techo). Por los ojos se ve todo, como en la realidad ----------
   function niveles(g, hasta) { const p = g.userData.pieza || {}, a = g.userData.abierto = hasta ?? (p.corte ? 0 : null), h = a ?? 99; for (const m of g.children) { const u = m.userData; if (u.nivel != null) m.visible = u.nivel + (u.cielo ? 1 : 0) <= h; } motor.abiertos = (motor.abiertos || 0) + 1; motor.dirty = true; }   // cielo: lo que cuelga del cielorraso (las luces) se va con él · abierto: hasta qué planta se ve desde arriba (vistas.js baja sus paredes)
@@ -28,21 +28,30 @@ export function recorrer(M) {
   // aparecer al lado de algo, mirándolo (el buscador, «Ir a…»)
   function hasta(x, z, r = 2.5) { if (!R.on) return; if (R.modo === 'vuelo') CA.ver(R.previa); const a = Math.atan2(R.x - x, R.z - z); [R.x, R.z] = libre(x + Math.sin(a) * r, z + Math.cos(a) * r); R.y = alturaEn(R.x, R.z, R.y); R.vx = R.vz = 0; sinRuta(); CA.mira(Math.atan2(R.x - x, R.z - z)); }
 
+  // ---------- el muñeco ----------
+  // Armarlo y estrenarlo en la placa llegaba a trabar la imagen dos segundos y medio, justo al apretar C. Ahora se hace una sola vez y de antemano, con la vista quieta después de abrir (en la compu, adentro de una app); si se entra antes, por los ojos
+  // no hace falta: espera a que la vista descanse o a que se pida la tercera persona. Queda guardado, escondido, para la próxima
+  const NADIE = new THREE.Group(); let YO = null, tYo = 0;
+  function yo() { const k = M.quien ? M.quien() : ''; if (YO && YO.k === k) return YO; if (YO) mundo.remove(YO.g); const g = new THREE.Group(), y = YO = { g, k, ob: null, sil: null, listo: false }; g.visible = false; mundo.add(g); y.viene = M.avatar(g).then(ob => { y.ob = ob; if (!ob) { if (YO === y) YO = null; return; } y.sil = motor.silueta ? motor.silueta(g) : null; if (y.sil) y.sil.visible = false; if (R.g === g) toma(y); motor.dirty = true; }); return y; }
+  const toma = y => { R.g = y.g; R.ob = y.ob; R.sil = y.sil; };
+  motor.cada.push((dt, t) => { if (YO && YO.listo && !R.on || t - tYo < 400) return false; tYo = t; const y = YO; if (R.on) { if (R.g === NADIE && (R.modo !== 'ojos' || motor.enFoto(t, -900) && !motor.placa.hay())) toma(yo()); return false; }
+    if (!y) { if (M.app && compu() && motor.enFoto(t, 1500) && !motor.cargando() && !motor.placa.hay()) yo(); return false; } if (!y.ob) return false; y.g.position.copy(motor.cam.position); y.listo = !!y.g._visto && (!y.sil || motor.estan([y.sil])); return !y.listo; });   // cerca de la cámara, para que gente.js lo pida entero aunque no se vea
+
   // ---------- entrar y salir ----------
   async function paseo(on, donde) { if (on === R.on) { if (on && donde) irA(donde[0], donde[1]); return; } if (on) M.antes && M.antes(); R.on = motor.caminando = on; R.viste = '';
     if (on) { if (puedeMira()) { motor.mira(true); R.llena = !!M.completa && !M.llena(); if (R.llena) M.completa(true); } } else { motor.mira(false); if (R.llena) { R.llena = false; M.completa(false); } } const b = $('#bpaseo'); if (b) b.setAttribute('aria-pressed', on);
     mundo.traverse(m => { if (m.userData.cableOculto) m.visible = !on; });   // a pie no se ven los cables del piso técnico ni los de arriba del cielorraso
     document.body.classList.toggle('paseando', on); document.body.classList.toggle('tactil', !!motor.tactil || matchMedia('(pointer: coarse)').matches); R.joy = { x: 0, y: 0 }; R.k = {}; sinRuta(); palanca(); $('#musar').hidden = $('#musarb').hidden = true; R.cerca = R.puerta = R.sube = R.txt = null;
-    if (!on) { motor.muneco = null; if (R.g) mundo.remove(R.g); R.g = R.ob = R.sil = null; R.pausa = false; document.body.classList.remove('paseo-pausa'); adentro(null); if (M.pieEn) { M.pieEn(0, 0, 0, true); M.casa(0, 0, 0, true); } CA.sale(); motor.piso = 0; M.alSalir && M.alSalir(); return; }
+    if (!on) { motor.muneco = null; if (R.g) R.g.visible = false; if (R.g !== NADIE && !R.ob) YO = null; R.g = R.ob = R.sil = null; R.pausa = false; document.body.classList.remove('paseo-pausa'); adentro(null); if (M.pieEn) { M.pieEn(0, 0, 0, true); M.casa(0, 0, 0, true); } CA.sale(); motor.piso = 0; M.alSalir && M.alSalir(); return; }
     const x = donde ? donde[0] : C.tx, z = donde ? donde[1] : C.tz; R.vx = R.vz = R.vy = R.y = 0; obstaculos(); R.y = alturaEn(x, z, 0); for (const Q of R.pis) for (const S of Q.S) if (S.plat) { const h = alturaEn(x, z, (S.y ?? 0) + Q.P.oy); R.y = Math.max(R.y, h); }   // arriba de un andén o de una nave con plataforma se arranca arriba, no al costado
-    [R.x, R.z] = libre(x, z); R.rumbo = C.yaw + Math.PI; CA.entra(); ayudaTxt(); ayuda(true); const g = R.g = new THREE.Group(); g.position.set(R.x, R.y, R.z); g.visible = false; mundo.add(g); motor.dirty = true; const ob = await M.avatar(g); if (R.g === g) { R.ob = ob; R.sil = motor.silueta && motor.silueta(g); } }
+    [R.x, R.z] = libre(x, z); R.rumbo = C.yaw + Math.PI; CA.entra(); ayudaTxt(); ayuda(true); R.g = NADIE; if (YO && YO.ob && YO === yo()) toma(YO); motor.dirty = true; }
   // al dejar de volar, el muñeco queda parado abajo de donde estaba la cámara
   function aterriza(x, y, z) { R.y = alturaEn(x, z, Math.max(0, y - 1.6)); [R.x, R.z] = libre(x, z); R.y = alturaEn(R.x, R.z, R.y); R.vx = R.vz = R.vy = 0; R.rumbo = C.yaw + Math.PI; }
   const vista = () => CA.ver(R.modo === 'vuelo' ? R.previa : R.modo === 'ojos' ? 'tercera' : 'ojos'), vuelo = () => CA.ver(R.modo === 'vuelo' ? R.previa : 'vuelo');
   function alVer(m) { sinRuta(); for (const b of document.querySelectorAll('#mpaseo [data-vista]')) { b.setAttribute('aria-pressed', b.dataset.vista === m); if (b.dataset.vista === 'vuelo') b.querySelector('span').textContent = m === 'vuelo' && Math.abs(R.rapidez - 1) > 0.06 ? 'Vuelo × ' + R.rapidez.toLocaleString('es-UY', { maximumFractionDigits: 1 }) : 'Vuelo'; } if (R.viste === m) return; R.viste = m; ayudaTxt(); ayuda(true); M.alVer && M.alVer(m); }
 
   // ---------- la barra de abajo, la palanca y la ayuda ----------
-  document.body.insertAdjacentHTML('beforeend', `<div id="mmira" aria-hidden="true"></div><div id="mpaseo"><span class="tec" role="status"></span><div class="mvis" role="group" aria-label="Desde dónde se mira">${VISTAS.map(([k, i, n, t]) => `<button type="button" data-vista="${k}" data-tecla="${t}" aria-pressed="false" title="${n} (${t})" aria-label="${n}">${M.svg(i, 16)}<span>${n}</span></button>`).join('')}</div><button type="button" id="mpsalir">Salir</button></div><div id="mjoy" aria-hidden="true"><i></i></div><div id="musar" class="vidrio" hidden></div><button type="button" id="musarb" class="vidrio" hidden></button>`);
+  document.body.insertAdjacentHTML('beforeend', `<div id="mmira" aria-hidden="true"></div><div id="mpaseo"><span class="tec" role="status"></span><div class="mvis" role="group" aria-label="Desde dónde se mira">${VISTAS.map(([k, i, n, t]) => `<button type="button" data-vista="${k}" data-tecla="${t}" aria-pressed="false" title="${n} (${t})" aria-label="${n}">${M.svg(i, 16)}<span>${n}</span></button>`).join('')}</div><button type="button" id="mpraton" aria-pressed="false"><span>Soltar el mouse</span><kbd>M</kbd></button><button type="button" id="mpsalir" title="Dejar de recorrer (C)">Salir<kbd>C</kbd></button></div><div id="mjoy" aria-hidden="true"><i></i></div><div id="musar" class="vidrio" hidden></div><button type="button" id="musarb" class="vidrio" hidden></button>`);
   // la ayuda: lo más importante primero; entra lo que da el ancho (la maqueta puede estar en un recuadro angosto dentro de la app)
   const PU = ' <i></i> ', largo = h => h.replace(/<[^>]+>/g, '').length + 3 + 1.5 * (h.match(/<kbd>/g) || []).length;
   function ayudaTxt() { const el = $('#mpaseo .tec'); if (!el) return; const N = a => motor.nomTecla(motor.teclaDe(a)), K = (a, t) => `<kbd>${a}</kbd> ${t}`, andar = `<kbd>${N('adelante')} ${N('izq')} ${N('atras')} ${N('der')}</kbd>`, esc = K('Esc', 'menú'), vu = R.modo === 'vuelo', te = R.modo === 'tercera';
@@ -50,9 +59,11 @@ export function recorrer(M) {
       : motor.editando ? ['<b>Clic</b> agarra y otro clic deja', '<b>Clic derecho</b> lo devuelve', `<kbd>${N('girar')}</kbd> o <b>rueda</b> gira`, '<kbd>1</kbd> a <kbd>0</kbd> barra rápida', K(N('inventario'), 'inventario'), K('M', 'usar la ficha'), esc]
       : vu ? ['<b>Mouse</b> mirar', `${andar} volar hacia donde mirás`, `${K(N('saltar'), 'sube')} · ${K(N('bajar'), 'baja')}`, K(N('correr'), 'más rápido'), '<b>Rueda</b> velocidad', `<kbd>${N('saltar')}</kbd> dos veces, a pie`, esc]
       : ['<b>Mouse</b> mirar', `${andar} caminar`, K(N('vista'), te ? 'primera persona' : 'tercera persona'), ...(te ? ['<b>Rueda</b> acercar o alejar'] : []), K(N('editar'), 'editar'), `${K(N('saltar'), 'saltar')}, dos veces vuela`, K(N('correr'), 'correr'), K('M', 'soltar el mouse'), esc];
-    let cabe = Math.max(20, (Math.min(980, innerWidth - 480)) / 7.5), out = []; for (const h of its) { if (out.length && largo(h) > cabe) break; out.push(h); cabe -= largo(h); } el.innerHTML = out.join(PU); }
+    let cabe = Math.max(20, (Math.min(980, innerWidth - 660)) / 7.5), out = []; for (const h of its) { if (out.length && largo(h) > cabe) break; out.push(h); cabe -= largo(h); } el.innerHTML = out.join(PU); }
   let ayT; function ayuda(ver) { const el = $('#mpaseo'); el.classList.toggle('corta', !ver); clearTimeout(ayT); if (ver) ayT = setTimeout(() => el.classList.add('corta'), 9000); }
-  ayudaTxt(); motor.alAjustes = ayudaTxt; motor.alMira = () => { if (!R.on) return; if (!motor.mirando) R.k = {}; ayudaTxt(); ayuda(true); }; motor.alEditar = () => { if (R.on) { ayudaTxt(); ayuda(true); } };
+  // con el mouse tomado no hay puntero para tocar los botones: el de soltarlo queda siempre a la vista, con su tecla
+  const raton = () => { const b = $('#mpraton'); b.hidden = !puedeMira(); b.querySelector('span').textContent = motor.mirando ? 'Soltar el mouse' : 'Mirar con el mouse'; }; raton(); $('#mpraton').onclick = e => { e.currentTarget.blur(); motor.mira(!motor.mirando); };
+  ayudaTxt(); motor.alAjustes = ayudaTxt; motor.alMira = () => { raton(); if (!R.on) return; if (!motor.mirando) R.k = {}; ayudaTxt(); ayuda(true); }; motor.alEditar = () => { if (R.on) { ayudaTxt(); ayuda(true); } };
   $('#mpsalir').onclick = () => paseo(false); $('#mpaseo').addEventListener('pointerenter', () => ayuda(true)); $('#mpaseo .mvis').addEventListener('click', e => { const b = e.target.closest('[data-vista]'); if (!b) return; CA.ver(b.dataset.vista); b.blur(); if (puedeMira() && !motor.mirando) motor.mira(true); });
   $('#musarb').addEventListener('click', e => { e.stopPropagation(); usar(); });
   const joy = $('#mjoy'); function palanca() { const j = R.joy; joy.firstChild.style.transform = `translate(${j.x * 36}px,${j.y * 36}px)`; }
@@ -91,7 +102,7 @@ export function recorrer(M) {
     else { const dy = yo - R.y; if (dy > 0) R.y += Math.min(dy, Math.max(1.1, Math.min(3.2, dy * 9)) * dt); else R.y += dy * Math.min(1, dt * 11); if (Math.abs(yo - R.y) < 0.004) R.y = yo; }   // un escalón se sube en una rampa corta (0,1 a 0,2 s), no de golpe
     let g = null, piso = 0; for (const q of R.edif) { const [lx, lz] = enEdif(q, R.x, R.z), S = q.userData.suelos[0]; if (lx > S.x0 - 0.2 && lx < S.x1 + 0.2 && lz > S.z0 - 0.2 && lz < S.z1 + 0.2) { g = q; piso = Math.max(0, Math.floor((R.y + 0.9) / q.userData.altoPiso)); break; } }
     if (M.pieEn) { M.pieEn(R.x, R.y, R.z, !!g || R.modo !== 'tercera'); M.casa(R.x, R.y, R.z, R.modo !== 'tercera'); } adentro(g, piso); return v; }
-  function muneco(dt, t, v) { const ve = R.modo === 'vuelo' || R.modo === 'tercera' && CA.distancia > 0.85; R.g.visible = ve; if (R.sil) R.sil.visible = R.modo === 'tercera'; R.g.position.set(R.x, R.y, R.z); R.g.rotation.y = R.rumbo; if (!ve || !R.ob) return; M.AVM().avPose(R.ob, v > 0.25 ? 'walk' : 'idle', dt * (v > 4.5 ? 2 : v > 2.4 ? 1.45 : 1), { x: R.x, y: R.z, t: t / 1000 }); R.ob.sync(); }
+  function muneco(dt, t, v) { const ve = !!R.ob && (R.modo === 'vuelo' || R.modo === 'tercera' && CA.distancia > 0.85); R.g.visible = ve; if (R.sil) R.sil.visible = R.modo === 'tercera'; R.g.position.set(R.x, R.y, R.z); R.g.rotation.y = R.rumbo; if (!ve || !R.ob) return; M.AVM().avPose(R.ob, v > 0.25 ? 'walk' : 'idle', dt * (v > 4.5 ? 2 : v > 2.4 ? 1.45 : 1), { x: R.x, y: R.z, t: t / 1000 }); R.ob.sync(); }
   // lo que queda a mano: una puerta, un equipo (a menos de 2,2 m, o el que se apunta aunque esté alto o lejos) o un lugar para poner una escalera
   let tCerca = 0; function aMano(t) { if (t - tCerca < 220) return; tCerca = t; let eq = null, md = 2.2; if (R.modo !== 'vuelo') for (const g of objs.values()) { const p = g.userData.pieza; if (!p || !g.visible || !TIPOS[p.t].equipo) continue; const d = Math.hypot((p.x || 0) - R.x, (p.z || 0) - R.z); if (d < md && Math.abs((+p.piso || 0) - R.y) < 2) { md = d; eq = p; } }
     if (!eq && M.apuntado) eq = M.apuntado(); const pu = R.modo !== 'vuelo' && M.puertaCerca ? M.puertaCerca(R.x, R.z, R.y) : null, su = R.sube = !pu && !eq && R.modo !== 'vuelo' && M.subida ? M.subida(R.x, R.z, R.y) : null, que = su ? 'Poner una escalera acá' : pu ? pu.txt || `${M.puertaAbierta(pu) ? 'Cerrar' : 'Abrir'} ${pu.porton ? 'el portón' : 'la puerta'}` : eq ? eq.nombre || TIPOS[eq.t].n : '';

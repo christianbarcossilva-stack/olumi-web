@@ -2,7 +2,7 @@
 // Shift + toque pinta el ambiente entero o toda la fachada; Alt + toque copia el material de lo que se toca. Al pasar por encima se ve cómo queda.
 // En la pieza queda guardado { m: material, c: color } en lados[i].caras.a / .b (a: hacia la izquierda de la pared, yendo de su primera punta a la segunda).
 import { THREE } from './nucleo.js?v=69';
-import { TIPOS, acabados, tramosCara, arcoDe, curvaDe, nivelDe } from './piezas.js?v=235';
+import { TIPOS, acabados, tramosCara, arcoDe, curvaDe, nivelDe } from './piezas.js?v=236';
 
 const VIDRIO = new Set(['vidrio', 'cortina', 'reja', 'sin']);
 
