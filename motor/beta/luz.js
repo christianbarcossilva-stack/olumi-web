@@ -11,7 +11,7 @@ import { contorno, centro, nivelDe, ALTO_PLANTA, areaSig, tonoDe, TIPOS, ABERTUR
 import { materialDe } from './obra.js?v=12';
 import { grilla } from './faroles.js?v=1';
 import * as M3 from './muebles3d.js?v=45';
-import { espejos } from './espejos.js?v=33';
+import { espejos } from './espejos.js?v=34';
 import { gente } from './gente.js?v=7';
 
 const T = 0.1, TAU = Math.PI * 2;   // T: metros de cada cuadro del mapa de ambientes
@@ -321,7 +321,7 @@ export function luz(M) { const { motor, objs } = M, G = new THREE.Group(); G.nam
   // (el aviso no va en cada ambiente: al recalcular se arman de nuevo y se perdía)
   const cambioCielo = () => { const s = motor.sol.shadow; tCi = tHoy; nCi = s.gen; for (const k of s.K) k.sucio = true; }, conSombra = () => { const s = motor.sol.shadow; return s.gen - nCi > 240 || (s.gen > nCi && s.K.every(k => k.t >= tCi && k.s.distanceToSquared(s.sol) < 1e-9)); };
   const claveCubo = R => [R.key, motor.hora, motor.clima, L.gen, L.listo >= 1].join();
-  L.enCam = () => { const c = motor.cam.position; let m = null; for (const R of L.regs) if (c.y > R.y0 - 0.1 && c.y < R.yMax && deCelda(R.hoja, c.x, c.z) === R.id) m = R; return m; };
+  L.enCam = (c = motor.cam.position) => { let m = null; for (const R of L.regs) if (c.y > R.y0 - 0.1 && c.y < R.yMax && deCelda(R.hoja, c.x, c.z) === R.id) m = R; return m; };
   // Lo que se calcula va en tandas, también mientras la placa arma sus programas al abrir (libre: no se está dibujando nada, nucleo.js): así la primera imagen ya sale con su luz
   // un predio grande mirado de lejos: la luz de los ambientes no se distingue. Al abrir se deja para cuando la maqueta ya está a la vista (una oficina o una casa sí la esperan: es lo que se ve)
   let deQue = null, grande = false; const deLejos = () => { if (motor.cam.position.y < 30 || L.enCam()) return false; if (deQue !== M.E) { deQue = M.E; grande = elegir() !== null; } return grande; };
