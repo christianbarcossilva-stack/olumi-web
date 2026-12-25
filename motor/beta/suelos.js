@@ -4,8 +4,9 @@
 // también: las huellas siguen curvas largas (las de nivel de una suma de ondas), cada losa y cada parche tienen su propio azar, y las manchas salen del ruido.
 // En la calle y en la vereda el dibujo sigue el camino: la malla trae aVia (metros desde el medio, metros a lo largo, medio ancho y si ahí hay orilla).
 import * as THREE from 'three';
-import { texturaPiso, CAMPO } from './vegetacion.js?v=42';
+import { texturaPiso, CAMPO } from './vegetacion.js?v=43';
 import { PASTO_GLSL, NUBE } from './cesped.js?v=3';
+import { pisoReal } from './reflejo.js?v=1';
 import { ruido } from './ruido.js?v=1';
 
 // a: color, b: color de la otra parte, m: cuánto pesan [nube grande, manchas, grano, piedritas], junta: losas [metros, metros], r: aspereza, hierba: briznas de cerca,
@@ -16,7 +17,10 @@ const S = {
   tierra: { a: '#a59a87', b: '#8d826e', m: [0.05, 0.08, 0.06, 0.1], r: 0.97, t: 0, uso: 1, piedra: 0.5 }, ripio: { a: '#a19c92', b: '#8a8479', m: [0.04, 0.06, 0.07, 0.16], r: 0.96, t: 0, uso: 0.8, piedra: 1 }, tosca: { a: '#b1a895', b: '#9c9381', m: [0.05, 0.07, 0.05, 0.12], r: 0.97, t: 0, uso: 1, piedra: 0.7 },
   cultivo: { a: '#7e715b', b: '#6b614e', va: '#5b7239', vb: '#768146', m: [0.05, 0.06, 0.05, 0.06], r: 0.97, t: 0, uso: 0, piedra: 0.25 },   // tierra arada; va y vb: el verde de las plantas
   hormigon: { a: '#b1b0aa', b: '#a3a29b', m: [0.035, 0.05, 0.03, 0.015], junta: [5, 5], r: 0.88, uso: 0.7, t: 1, piedra: 0.16 }, calzada: { a: '#adaca6', b: '#9d9c96', m: [0.04, 0.05, 0.03, 0.015], junta: [4.5, 4.5], r: 0.88, uso: 1, t: 1, piedra: 0.16 },
-  asfalto: { a: '#5e6062', b: '#696a6b', m: [0.04, 0.06, 0.04, 0.1], r: 0.93, uso: 0.8, t: 2, piedra: 0.42 }, vereda: { a: '#bdbbb4', b: '#aeaca5', m: [0.03, 0.05, 0.03, 0.015], junta: [0.4, 0.4], r: 0.9, uso: 0.35, t: 3, piedra: 0.12 }
+  llaneado: { a: '#a3a5a3', b: '#8f9290', m: [0.05, 0.09, 0.02, 0.008], junta: [6, 6], r: 0.36, uso: 0.35, t: 1, piedra: 0.03, brilla: 1 },   // el de adentro de un depósito: llaneado a máquina, cerrado y con brillo de cera
+  asfalto: { a: '#5e6062', b: '#696a6b', m: [0.04, 0.06, 0.04, 0.1], r: 0.93, uso: 0.8, t: 2, piedra: 0.42 }, vereda: { a: '#bdbbb4', b: '#aeaca5', m: [0.03, 0.05, 0.03, 0.015], junta: [0.4, 0.4], r: 0.9, uso: 0.35, t: 3, piedra: 0.12 },
+  // la vereda con otras piezas (24/12): losetas grandes y lisas, de cerámica o piedra, y cemento alisado con sus cortes
+  losetas: { a: '#c9c1b2', b: '#bbb2a1', m: [0.03, 0.05, 0.035, 0.01], junta: [0.6, 0.6], r: 0.6, uso: 0.3, t: 3, piedra: 0.05 }, cemento: { a: '#b4b2ab', b: '#a5a39b', m: [0.05, 0.08, 0.05, 0.015], junta: [1.5, 1.5], r: 0.88, uso: 0.6, t: 3, piedra: 0.16 }
 };
 // color medio de un suelo (para el rebote de la luz de adentro)
 export const mediaSuelo = k => { const q = S[k] || S.tierra, c = new THREE.Color(q.a).lerp(new THREE.Color(q.b), 0.35); if (q.va) c.lerp(new THREE.Color(q.va), 0.6); return [c.r, c.g, c.b]; };
@@ -96,7 +100,9 @@ const MAPA = `#include <map_fragment>
       float x = c1.x + t * 40.0, on = 0.07 * sin( x * 1.9 ) + 0.035 * sin( x * 5.3 + 1.7 ) + 0.013 * sin( x * 16.7 + 0.6 ) + ( q1.r - 0.5 ) * 0.016, d = abs( c1.y - T1.y * mix( 0.32 + 0.36 * ga, 0.32 + 0.36 * gb, c1.x / T1.x ) - on ); if ( gs < 0.085 ) d = min( d, abs( ( c2.x / es.x + c2.y / es.y - 1.0 ) / length( 1.0 / es ) + on * 0.15 ) );
       float pd = max( fwidth( d ), 1e-4 ); l *= 1.0 - 0.62 * step( gs, 0.17 ) * ( 1.0 - smoothstep( 0.0, max( ap, pd ), d ) ) * min( 1.0, ap * 2.6 / pd ) * ( 1.0 - smoothstep( 13.0, 25.0, length( vViewPosition ) ) ); }
     if ( t > 0.95 ) { l *= 1.0 + 0.05 * le; c = mix( c, vec3( dot( c, vec3( 0.333 ) ) ), 0.5 ); }   // y alguna cambiada, más nueva
-    l += ( texture2D( tSuR, vec2( p.x / 0.7, p.y / 21.0 ) ).r - 0.5 ) * 0.07 * cerca; }
+    // parado encima se ve el grano: la arena, algún poro, las pasadas del peine (cada paño para su lado) y las lechadas más claras
+    vec2 pp = suK( i + 77.0 ) < 0.5 ? p : p.yx; float ce2 = 1.0 - smoothstep( 0.003, 0.016, fp ), pe = texture2D( tSuR, vec2( pp.x / 0.7, pp.y / 21.0 ) ).r - 0.5, ar = texture2D( tSuR, g1 * p / 0.33 ).r + texture2D( tSuR, g2 * p / 0.19 ).a - 1.0, le2 = texture2D( tSuR, g2 * p / 5.9 ).g * 0.6 + texture2D( tSuR, p / 1.9 ).b * 0.4 - 0.5;
+    l += pe * 0.1 * cerca + ar * 0.17 * ce2 + le2 * 0.2 * medio; l *= 1.0 - 0.4 * smoothstep( 0.2, 0.06, texture2D( tSuR, p / 0.27 ).g ) * ce2; suR += pe * 0.08 * cerca - le2 * 0.16; suN += vec2( pe, 0.0 ) * 0.1 * cerca; }
 #endif
 #if SUELO_T == 2
 #ifdef SUELO_VIA
@@ -106,10 +112,13 @@ const MAPA = `#include <map_fragment>
 #endif
   { vec2 i = floor( pb / ce ), f = ( pb / ce - i - 0.5 ) * ce; float t = suH( i + 3.0 ); if ( t < 0.055 ) { vec2 m = ce * vec2( 0.12 + 0.34 * suH( i + 5.0 ), 0.1 + 0.3 * suH( i + 9.0 ) ), d = m - abs( f ); float e = min( d.x, d.y ), en = smoothstep( -0.02, 0.05, e ); l *= mix( 1.0, 0.8, en ) * ( 1.0 - 0.3 * ( 1.0 - smoothstep( 0.0, 0.09, abs( e ) ) ) * medio ); suR -= 0.05 * en; }   // parches, con el sellado en el borde
     float gi = texture2D( tSuD, g1 * p / 10.5 ).a * smoothstep( 0.6, 0.72, n1.g * 0.65 + n2.g * 0.35 ); l *= 1.0 - 0.24 * smoothstep( 0.15, 0.6, gi ) * medio; suR -= 0.12 * smoothstep( 0.3, 0.7, gi ) * medio; }   // grietas selladas con brea
+  { vec4 a0 = texture2D( tSuD, g1 * p / 0.74 ), a1 = texture2D( tSuD, g2 * p / 0.41 ); float ce2 = 1.0 - smoothstep( 0.003, 0.02, fp ), s1 = smoothstep( 0.58, 0.76, a0.b ), s2 = smoothstep( 0.6, 0.78, a1.b ), le2 = texture2D( tSuR, g1 * p / 5.3 ).g * 0.6 + texture2D( tSuR, g2 * p / 1.7 ).b * 0.4 - 0.5, t = fract( a0.b * 7.0 + a1.r * 3.0 );
+    l += le2 * 0.22 * medio + ( ( s1 * ( 0.4 + 0.6 * t ) - 0.2 ) * 0.26 + ( s2 - 0.2 ) * 0.2 ) * cerca - 0.08 * ( 1.0 - s1 ) * ( 1.0 - s2 ) * ce2; c = mix( c, c * mix( vec3( 1.12, 1.02, 0.9 ), vec3( 0.92, 1.0, 1.1 ), t ), s1 * cerca * 0.7 ); suR -= s1 * 0.05; }   // la piedra del asfalto asoma gastada, más clara que la brea, y no toda del mismo color
 #endif
 #if SUELO_T == 3
-  { vec2 v = vSuV.xy, q = v / uSuJ.xy, i = floor( q ), f = ( q - i ) * uSuJ.xy, b = min( f, uSuJ.xy - f ), an = max( fwidth( v ), vec2( 0.003 ) ); float t = suH( i ), u = suH( i + 23.0 ), jm = min( b.x, b.y ), j = ( 1.0 - smoothstep( 0.0, max( an.x, an.y ), jm - 0.004 ) ) * min( 1.0, 0.008 / max( an.x, an.y ) );
-    vec2 s = abs( fract( f / uSuJ.xy * 4.0 ) - 0.5 ); float su = ( 1.0 - smoothstep( 0.0, 0.1, 0.5 - max( s.x, s.y ) ) ) * step( 0.03, jm ) * cerca; l *= ( 1.0 + ( t - 0.5 ) * 0.13 ) * ( 1.0 - 0.13 * su ) * ( 1.0 - j * ( 0.38 + 0.2 * n3.g ) ) * ( 1.0 - ( 1.0 - smoothstep( 0.0, 0.05, jm ) ) * 0.12 * n2.b ); c *= mix( vec3( 1.018, 1.0, 0.97 ), vec3( 0.985, 1.0, 1.015 ), u );   // baldosa de dieciséis panes
+  { vec2 v = vSuV.xy, q = v / uSuJ.xy, i = floor( q ), f = ( q - i ) * uSuJ.xy, b = min( f, uSuJ.xy - f ), an = max( fwidth( v ), vec2( 0.003 ) ); float t = suH( i ), u = suH( i + 23.0 ), jm = min( b.x, b.y ), j = ( 1.0 - smoothstep( 0.0, max( an.x, an.y ), jm - ( uSuJ.x > 0.45 ? 0.0018 : 0.004 ) ) ) * min( 1.0, 0.008 / max( an.x, an.y ) );
+    vec2 s = abs( fract( f / uSuJ.xy * 4.0 ) - 0.5 ); float su = ( 1.0 - smoothstep( 0.0, 0.1, 0.5 - max( s.x, s.y ) ) ) * step( 0.03, jm ) * cerca * step( uSuJ.x, 0.45 ); l *= ( 1.0 + ( t - 0.5 ) * 0.13 ) * ( 1.0 - 0.13 * su ) * ( 1.0 - j * ( 0.38 + 0.2 * n3.g ) ) * ( 1.0 - ( 1.0 - smoothstep( 0.0, 0.05, jm ) ) * 0.12 * n2.b ); c *= mix( vec3( 1.018, 1.0, 0.97 ), vec3( 0.985, 1.0, 1.015 ), u );   // baldosa de dieciséis panes
+    if ( uSuJ.x > 0.45 ) { vec2 o = v + 7.3 * vec2( t, u ); vec4 a = textureGrad( tSuR, o / 0.9, dFdx( v ) / 0.9, dFdy( v ) / 0.9 ), e = textureGrad( tSuR, o.yx / 0.31, dFdx( v ).yx / 0.31, dFdy( v ).yx / 0.31 ); l *= 1.0 + ( ( a.g - 0.5 ) * 0.16 + ( e.r - 0.5 ) * 0.1 ) * medio; c *= mix( vec3( 1.03, 1.0, 0.95 ), vec3( 0.97, 1.0, 1.04 ), a.b ); suR += ( a.r - 0.5 ) * 0.16 - 0.04 * t + 0.3 * j; }   // cada loseta es otro pedazo de la misma piedra
     if ( u < 0.035 ) l *= 1.0 - 0.5 * smoothstep( 0.35, 0.7, textureGrad( tSuD, v / 1.7 + t, dFdx( v ) / 1.7, dFdy( v ) / 1.7 ).a ) * medio; if ( u > 0.965 ) l *= 0.86; }
 #endif
 #if SUELO_T > 0
@@ -146,8 +155,8 @@ export function suelo3d(k, o = {}, escala = 1) { const q = S[k]; if (!q) return 
   if (tinte) { const c = tono(tinte), d = tono(q.a), a = [c.r / d.r, c.g / d.g, c.b / d.b]; for (const v of [u.uSuA.value, u.uSuB.value]) v.setRGB(v.r * a[0], v.g * a[1], v.b * a[2]); }
   m = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: q.r, metalness: 0, ...oo }); m.roughness = q.r; m.defines = { ...m.defines, ...(hierba ? { SUELO_HIERBA: 1, ...(q.campo ? { SUELO_CAMPO: 1 } : {}) } : { SUELO_T: t, ...(t ? {} : { SUELO_FLOJO: 1 }), SU_ESC: t === 2 ? '1.15' : t === 0 ? '1.45' : '1.9' }), ...(V ? { SUELO_VIA: 1 } : {}) };
   m.onBeforeCompile = sh => { Object.assign(sh.uniforms, u); sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vSuW;\n#ifdef SUELO_VIA\nattribute vec4 aVia; varying vec4 vSuV;\n#endif\n#ifdef SUELO_FLOJO\nvarying vec2 vSur;\n#endif').replace('#include <project_vertex>', '#include <project_vertex>\nvSuW = ( modelMatrix * vec4( transformed, 1.0 ) ).xz;\n#ifdef SUELO_VIA\nvSuV = aVia;\n#endif\n#ifdef SUELO_FLOJO\nvSur = uv;\n#endif'); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', FS + (hierba ? ' uniform sampler2D tSuC; uniform float uSuK; uniform vec4 uCa;' : '')).replace('#include <map_fragment>', MAPA)
-    .replace('#include <lights_fragment_end>', hierba ? '#include <lights_fragment_end>\nluCont *= mix( 0.3, 1.0, smoothstep( 14.0, 34.0, length( vViewPosition ) ) );' : '#include <lights_fragment_end>').replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = clamp( roughnessFactor + suR, 0.3, 1.0 );').replace('#include <normal_fragment_maps>', hierba ? '#include <normal_fragment_maps>' : '#include <normal_fragment_maps>\nnormal = normalize( normal + ( viewMatrix * vec4( suN.x, 0.0, suN.y, 0.0 ) ).xyz );'); };
-  m.customProgramCacheKey = () => 'suelo13' + (hierba ? q.campo ? 'c' : 'h' : t) + (V ? 'v' : ''); m.name = 'suelo:' + k; m.userData.suelo3d = k; m.userData.alb = mediaSuelo(k); MT.set(key, m); return m; }
+    .replace('#include <lights_fragment_end>', hierba ? '#include <lights_fragment_end>\nluCont *= mix( 0.3, 1.0, smoothstep( 14.0, 34.0, length( vViewPosition ) ) );' : '#include <lights_fragment_end>').replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = clamp( roughnessFactor + suR, 0.16, 1.0 );').replace('#include <normal_fragment_maps>', hierba ? '#include <normal_fragment_maps>' : '#include <normal_fragment_maps>\nnormal = normalize( normal + ( viewMatrix * vec4( suN.x, 0.0, suN.y, 0.0 ) ).xyz );'); };
+  m.customProgramCacheKey = () => 'suelo14' + (hierba ? q.campo ? 'c' : 'h' : t) + (V ? 'v' : ''); m.name = 'suelo:' + k; m.userData.suelo3d = k; m.userData.alb = mediaSuelo(k); if (q.brilla) pisoReal(m); MT.set(key, m); return m; }
 
 // ---------- el encuentro de dos suelos ----------
 // Una franja sobre el borde. Contra lo verde, los dos se meten uno en el otro: manchones de tierra hacia el pasto y pasto hacia la tierra, con el mismo dibujo

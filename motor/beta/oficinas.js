@@ -2,10 +2,10 @@
 // Afuera: zócalo, antepecho con alféizar, carpintería hundida con sus hojas, la losa a la vista, cornisa con su chapa, y arriba la membrana, los equipos de aire, los extractores y los desagües.
 // El vidrio mirado de afuera deja ver una oficina (la misma cuenta que las demás ventanas, naves.js); mirado de adentro es vidrio y se ve la calle. Si adentro hay algo puesto, se ve eso.
 // Las medidas y las aberturas son las de siempre: lo que ya estaba en una maqueta queda igual de grande y en el mismo lugar. Un edificio con su plano (piezas.js, armarPlano) usa la azotea.
-import { THREE } from './nucleo.js?v=67';
-import { Obrador, A, monta, pie, hacia, bloque, vidrioDe, extractor, corte } from './naves.js?v=35';
-import { baranda } from './exteriores.js?v=7';
-import { vidrio } from './taller.js?v=5';
+import { THREE } from './nucleo.js?v=68';
+import { Obrador, A, monta, pie, hacia, bloque, vidrioDe, extractor, corte } from './naves.js?v=36';
+import { baranda } from './exteriores.js?v=8';
+import { vidrio } from './taller.js?v=6';
 
 const COL = new THREE.Color(), tono = (c, k) => '#' + COL.set(c).multiplyScalar(k).getHexString(), DEN = ['#e6e6e2', 0.85, 0, 'limpio'], E = 0.25, contorno = (w, d) => [[-w, -d], [w, -d], [w, d], [-w, d]], CERRADO = { cerrado: true };
 

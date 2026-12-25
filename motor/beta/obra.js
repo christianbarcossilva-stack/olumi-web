@@ -8,12 +8,13 @@
 // piezas (revoque, asfalto) mezcla dos lugares de su dibujo, con manchas grandes del mundo encima.
 // Los id quedan guardados en las maquetas: no se cambian.
 import * as THREE from 'three';
-import { LISTA, dibujando, dibujar, lim } from './obra-dibujo.js?v=1';
+import { vidrioReal, pisoReal } from './reflejo.js?v=1';
+import { LISTA, dibujando, dibujar, lim } from './obra-dibujo.js?v=2';
 
 // vidrios: no llevan dibujo, solo su transparencia y su reflejo
 const VIDRIOS = [
-  { id: 'vidrio', nombre: 'Vidrio transparente', color: '#a9c0c8', op: 0.26, rug: 0.04, metal: 0.35 }, { id: 'vidrioHumo', nombre: 'Vidrio gris (humo)', color: '#39434a', op: 0.62, rug: 0.06, metal: 0.25 },
-  { id: 'vidrioEspejado', nombre: 'Vidrio espejado', color: '#7f9fb0', op: 0.9, rug: 0.06, metal: 0.85 }, { id: 'vidrioEsmerilado', nombre: 'Vidrio esmerilado', color: '#eef5f6', op: 0.78, rug: 0.75, metal: 0 }];
+  { id: 'vidrio', nombre: 'Vidrio transparente', color: '#a9c0c8', op: 0.26, rug: 0.04, metal: 0.35 }, { id: 'vidrioHumo', nombre: 'Vidrio gris (humo)', color: '#39434a', op: 0.62, rug: 0.06, metal: 0.25, refl: 0.18 },
+  { id: 'vidrioEspejado', nombre: 'Vidrio espejado', color: '#7f9fb0', op: 0.9, rug: 0.06, metal: 0.85, refl: 0.6 }, { id: 'vidrioEsmerilado', nombre: 'Vidrio esmerilado', color: '#eef5f6', op: 0.78, rug: 0.75, metal: 0 }];
 
 // ---------- el dibujo en la placa ----------
 const TX = new Map(), MT = new Map(), HEX = /^#[0-9a-f]{6}$/i;
@@ -21,7 +22,7 @@ const TX = new Map(), MT = new Map(), HEX = /^#[0-9a-f]{6}$/i;
 const FINO = !matchMedia('(pointer:coarse)').matches, COLA = [], OB = []; let andando = false;
 function llega(T, N, { col, dat }) { [[T[0], col], [T[1], dat]].forEach(([t, data]) => { t.dispose(); t.image = { data, width: N, height: N }; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.needsUpdate = true; }); window.dispatchEvent(new Event('obra')); }
 function aca() { const t0 = performance.now(); while (COLA.length && performance.now() - t0 < 10) { const J = COLA[0], r = (J.g ||= dibujando(J.D, J.N)).next(); if (!r.done) continue; COLA.shift(); llega(J.T, J.N, r.value); } if (COLA.length) setTimeout(aca, 8); else andando = false; }
-function reparte() { if (!OB.length) for (let i = 0; i < 2; i++) { const o = { J: null, w: null }; OB.push(o); try { const w = o.w = new Worker(new URL('./obra-obrero.js?v=1', import.meta.url), { type: 'module' }); w.onmessage = ({ data }) => { const J = o.J; o.J = null; llega(J.T, J.N, data); reparte(); }; w.onerror = e => { e.preventDefault(); o.w = null; if (o.J) COLA.unshift(o.J); o.J = null; reparte(); }; } catch (e) { o.w = null; } }
+function reparte() { if (!OB.length) for (let i = 0; i < 2; i++) { const o = { J: null, w: null }; OB.push(o); try { const w = o.w = new Worker(new URL('./obra-obrero.js?v=2', import.meta.url), { type: 'module' }); w.onmessage = ({ data }) => { const J = o.J; o.J = null; llega(J.T, J.N, data); reparte(); }; w.onerror = e => { e.preventDefault(); o.w = null; if (o.J) COLA.unshift(o.J); o.J = null; reparte(); }; } catch (e) { o.w = null; } }
   for (const o of OB) if (o.w && !o.J && COLA.length) { const J = o.J = COLA.shift(); o.w.postMessage({ id: J.D.id, N: J.N }); } if (COLA.length && !OB.some(o => o.w) && !andando) { andando = true; setTimeout(aca, 0); } }
 function texturas(D) { let T = TX.get(D.id); if (T) return T; const N = FINO ? 1024 : 512, mk = (a, srgb) => { const t = new THREE.DataTexture(new Uint8Array(a), 1, 1, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = t.minFilter = THREE.LinearFilter; t.anisotropy = FINO ? 8 : 4; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return t; };
   T = [mk([184, 184, 184, 255], true), mk([128, 128, (D.rug ?? 0.9) * 255, 255], false)]; TX.set(D.id, T); COLA.push({ D, T, N }); reparte(); return T; }
@@ -69,9 +70,9 @@ function materialObra(D, color, o) { const c = HEX.test(color || '') ? color : D
   if (D.piezas) m.defines = { ...m.defines, OBRA_PIEZAS: 1 }; if (D.paso) m.defines = { ...m.defines, OBRA_PASO: D.paso };
   m.onBeforeCompile = sh => { Object.assign(sh.uniforms, u); sh.vertexShader = sh.vertexShader.replace('#include <common>', VS_CAB).replace('#include <project_vertex>', VS_POS);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', FS_CAB).replace('#include <map_fragment>', FS_COL).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = clamp( roughnessFactor * obD.b, 0.04, 1.0 );').replace('#include <normal_fragment_maps>', FS_NOR); };
-  m.customProgramCacheKey = () => 'obra2'; m.userData.lleva = v => materialObra(D, color, { ...o, lleva: v }); if (!o.lleva) MT.set(k, m); return m; }   // lleva(v): el mismo material con su propio desfase, para lo que se está arrastrando
+  m.customProgramCacheKey = () => 'obra2'; if (o.piso && D.rug < 0.56 && !D.metal) pisoReal(m); m.userData.lleva = v => materialObra(D, color, { ...o, lleva: v }); if (!o.lleva) MT.set(k, m); return m; }   // lleva(v): el mismo material con su propio desfase, para lo que se está arrastrando
 function materialVidrio(D, color, o) { const c = HEX.test(color || '') ? color : D.color, k = [D.id, c, !!o.doble].join('|'); if (MT.has(k)) return MT.get(k);
-  const m = new THREE.MeshStandardMaterial({ color: new THREE.Color(c), roughness: D.rug, metalness: D.metal, transparent: true, opacity: D.op, depthWrite: D.op > 0.85, side: o.doble ? THREE.DoubleSide : THREE.FrontSide }); m.envMapIntensity = 1.5;
+  const m = new THREE.MeshStandardMaterial({ color: new THREE.Color(c), roughness: D.rug, metalness: D.metal, transparent: true, opacity: D.op, depthWrite: D.op > 0.85, side: o.doble ? THREE.DoubleSide : THREE.FrontSide }); m.envMapIntensity = 1.5; if (D.rug < 0.1) vidrioReal(m, D.refl || 0.12, D.refl > 0.4 ? '0.84, 0.92, 0.95' : undefined);
   m.name = 'obra:' + D.id; m.userData.obra = D.id; MT.set(k, m); return m; }
 
 // ---------- lo que usan los demás ----------

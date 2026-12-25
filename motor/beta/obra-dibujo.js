@@ -74,7 +74,7 @@ export const LISTA = [
   { id: 'hormigonTablas', nombre: 'Hormigón visto (tablas)', grupo: 'Hormigón', usos: ['pared', 'techo'], color: '#b0b0aa', juntaC: '#8b8b84', metros: [2.4, 1.2], piezas: [1, 8], trabado: -1, junta: 0.004, hondo: 0.0035, bisel: 0.004, rug: 0.88, vario: 0.08, macro: 0.07, pie: 0.12,
     px(q, S) { const v = veta(S, q.i, q.Y, q.a), n = S.ru(6, 6, 4)[q.i]; q.t = 0.98 + (n - 0.5) * 0.16 + (v - 0.5) * 0.06; q.h2 = (v - 0.5) * 0.0016 + (q.a - 0.5) * 0.003; } },
   { id: 'hormigonAlisado', nombre: 'Hormigón alisado', grupo: 'Hormigón', usos: ['piso'], color: '#a9aba9', metros: [3, 3], rug: 0.5, macro: 0.1, corte: 5,
-    px(q, S) { const n = S.ru(4, 4, 6)[q.i], g = S.ru(9, 9, 5)[q.i], f = S.ru(230, 230, 2)[q.i]; q.t = 0.99 + (n - 0.5) * 0.22 + (g - 0.5) * 0.12 + (f - 0.5) * 0.05; q.r = 0.48 + (g - 0.5) * 0.35; q.h2 = (n - 0.5) * 0.0008; } },
+    px(q, S) { const n = S.ru(4, 4, 6)[q.i], g = S.ru(9, 9, 5)[q.i], f = S.ru(230, 230, 2)[q.i]; q.t = 0.99 + (n - 0.5) * 0.22 + (g - 0.5) * 0.12 + (f - 0.5) * 0.05; q.r = 0.41 + (g - 0.5) * 0.35; q.h2 = (n - 0.5) * 0.0008; } },
   { id: 'hormigonPeinado', nombre: 'Hormigón peinado (exterior)', grupo: 'Hormigón', usos: ['piso'], color: '#b3b3ad', metros: [2, 2], rug: 0.95, macro: 0.08, corte: 4,
     px(q, S) { const v = S.ru(5, 230, 2)[q.i], n = S.ru(6, 6, 4)[q.i]; q.t = 0.98 + (v - 0.5) * 0.16 + (n - 0.5) * 0.12; q.h2 = (v - 0.5) * 0.0024; } },
   // ---------- pisos ----------

@@ -2,9 +2,10 @@
 // Cada construcción sale en muy pocas mallas (el cuerpo, el techo que se saca aparte y lo fino que solo se dibuja de cerca) con un material solo: cada vértice dice de qué
 // está hecho (chapa, hormigón, cortina, panel, vidrio…). El dibujo fino —la onda con su sombra, los tornillos, los solapes, las tablillas— se calcula en cada punto de la
 // pantalla promediando lo que entra en ese punto: de cerca se ve todo y de lejos se funde solo, sin rayas que titilen.
-import { THREE } from './nucleo.js?v=67';
-import { laminas } from './afuera.js?v=47';
-import { reflejar, matSombra } from './vehiculos.js?v=39';
+import { THREE } from './nucleo.js?v=68';
+import { laminas } from './afuera.js?v=48';
+import { CAB_A, VIDRIO, pone } from './reflejo.js?v=1';
+import { reflejar, matSombra } from './vehiculos.js?v=40';
 
 // ---------- el material ----------
 // color: del vértice (lineal, así también lo lee la luz de adentro) · aOb: aspereza, metal, sombra de contacto y qué es · uv: metros sobre la cara
@@ -84,10 +85,10 @@ int obQ = int( vOb.w + 0.5 ); obRu = vOb.x; obMe = vOb.y;
 { float o = vOs; reflectedLight.indirectDiffuse *= o; reflectedLight.directDiffuse *= obSol * ( 0.6 + 0.4 * o ); reflectedLight.directSpecular *= obSol; reflectedLight.indirectSpecular *= computeSpecularOcclusion( saturate( dot( geometryNormal, geometryViewDir ) ), o, material.roughness ); }`;
 let MAT = null;
 export function material() { if (MAT) return MAT; const U = laminas(), m = new THREE.MeshStandardMaterial({ vertexColors: true, metalness: 1, roughness: 1, envMapIntensity: 1 }); m.name = 'construccion';
-  m.onBeforeCompile = s => { s.uniforms.afMugre = U.mugre; s.uniforms.afLetra = U.letra; s.uniforms.obHora = U.obra; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>' + VERT).replace('#include <begin_vertex>', '#include <begin_vertex>' + VERT2);
+  m.onBeforeCompile = s => { pone(s); s.uniforms.afMugre = U.mugre; s.uniforms.afLetra = U.letra; s.uniforms.obHora = U.obra; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>' + VERT).replace('#include <begin_vertex>', '#include <begin_vertex>' + VERT2);
     s.fragmentShader = s.fragmentShader.replace('#include <lights_physical_pars_fragment>', '#include <lights_physical_pars_fragment>' + FRAG).replace('#include <color_fragment>', COLOR).replace('#include <roughnessmap_fragment>', 'float roughnessFactor = obRu;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = obMe;')
-      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = normalize( normal - obT * obN.x - obB * obN.y );').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += obE;').replace('#include <aomap_fragment>', SOMBRA); };
-  m.customProgramCacheKey = () => 'construccion'; return MAT = reflejar(m); }
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = normalize( normal - obT * obN.x - obB * obN.y );').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += obE;').replace('#include <aomap_fragment>', SOMBRA).replace('#include <common>', '#include <common>\n' + CAB_A).replace('#include <opaque_fragment>', '#include <opaque_fragment>' + VIDRIO(0.16, '0.9, 0.96, 0.98', 'obQ == 7')); };
+  m.customProgramCacheKey = () => 'construccion'; m.userData.refleja = 0.16; return MAT = reflejar(m); }
 
 // ---------- el obrador: junta caras en una sola malla ----------
 // un acabado: [color, aspereza, metal, qué es]

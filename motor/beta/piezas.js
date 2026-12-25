@@ -1,42 +1,43 @@
 // Motor común · piezas. Cada cosa de la maqueta es una pieza en datos: { id, t: tipo, x, z, r (giro), pts (líneas y áreas), ...opciones }.
 // Cada tipo dice cómo se llama, en qué grupo del catálogo va, qué se puede editar (campos) y cómo se dibuja (armar).
 // Sumar un tipo nuevo = sumar una entrada a TIPOS. Nada de la escena queda fijo en el código.
-import { THREE } from './nucleo.js?v=67';
+import { THREE } from './nucleo.js?v=68';
 import { mergeGeometries } from 'three/addons/BufferGeometryUtils.js';
-import * as PO from './postes.js?v=32';
-import * as NV from './naves.js?v=35';
-import { agua, laguna, orillaNatural } from './agua.js?v=15';
-import * as DE from './deposito.js?v=30';
-import * as PU from './puerto.js?v=27';
-import { matTex } from './texturas.js?v=41';
-import { tanque as tanqueGeo, navieraDe, navieraAlAzar, H_CONT } from './contenedor.js?v=45';
-import * as BQ from './buques.js?v=25';
-import * as GR from './gruas.js?v=25';
+import { vidrioReal, pisoReal } from './reflejo.js?v=1';
+import * as PO from './postes.js?v=33';
+import * as NV from './naves.js?v=36';
+import { agua, laguna, orillaNatural } from './agua.js?v=16';
+import * as DE from './deposito.js?v=31';
+import * as PU from './puerto.js?v=28';
+import { matTex } from './texturas.js?v=42';
+import { tanque as tanqueGeo, navieraDe, navieraAlAzar, H_CONT } from './contenedor.js?v=46';
+import * as BQ from './buques.js?v=26';
+import * as GR from './gruas.js?v=26';
 import { gabineteDoc, rackDoc } from './interior.js?v=20';
-import { ABERTURAS_OBRA, dibujarAbertura, compactar as compactarG, dintel, hondoNicho } from './aberturas.js?v=46';
-import { tiposDetalle } from './detalles.js?v=54';
-import * as VEH from './vehiculos.js?v=39';
-import { plantar } from './vegetacion.js?v=42';
-import * as TE from './techos.js?v=39';
+import { ABERTURAS_OBRA, dibujarAbertura, compactar as compactarG, dintel, hondoNicho } from './aberturas.js?v=47';
+import { tiposDetalle } from './detalles.js?v=55';
+import * as VEH from './vehiculos.js?v=40';
+import { plantar } from './vegetacion.js?v=43';
+import * as TE from './techos.js?v=40';
 import * as PX from './paredes.js?v=4';
-import { tiposEstructura, baranda, ESTILOS_BAR } from './estructura.js?v=39';
-import { tiposInstalaciones } from './instalaciones.js?v=46';
-import { tiposAscensor, contornoAsc, medidasAsc } from './ascensor.js?v=39';
-import { MATERIALES, muestra as muestraObra } from './obra.js?v=11';
-import * as M3 from './muebles3d.js?v=44';
-import * as AF from './afuera.js?v=47';
-import * as CE from './cerco.js?v=30';
-import * as RED from './red3d.js?v=26';
-import { suelo3d, ribete, chacra, parecido, tinteDe } from './suelos.js?v=42';
+import { tiposEstructura, baranda, ESTILOS_BAR } from './estructura.js?v=40';
+import { tiposInstalaciones } from './instalaciones.js?v=47';
+import { tiposAscensor, contornoAsc, medidasAsc } from './ascensor.js?v=40';
+import { MATERIALES, muestra as muestraObra } from './obra.js?v=12';
+import * as M3 from './muebles3d.js?v=45';
+import * as AF from './afuera.js?v=48';
+import * as CE from './cerco.js?v=31';
+import * as RED from './red3d.js?v=27';
+import { suelo3d, ribete, chacra, parecido, tinteDe } from './suelos.js?v=43';
 import { oscuro, alHora } from './escena.js?v=1';
-import { manchaCampo, pintaCampo } from './vision.js?v=45';
-import { LETRAS } from './letras.js?v=42';
-import * as UR from './urbano.js?v=8';
-import * as EX from './exteriores.js?v=7';
-import * as SE from './seguridad.js?v=7';
-import * as GA from './garitas.js?v=7';
-import * as MQ from './maquinas.js?v=5';
-import * as OF from './oficinas.js?v=2';
+import { manchaCampo, pintaCampo } from './vision.js?v=46';
+import { LETRAS } from './letras.js?v=43';
+import * as UR from './urbano.js?v=9';
+import * as EX from './exteriores.js?v=8';
+import * as SE from './seguridad.js?v=8';
+import * as GA from './garitas.js?v=8';
+import * as MQ from './maquinas.js?v=6';
+import * as OF from './oficinas.js?v=3';
 import { provisoria } from './gente.js?v=7';
 import { eje } from './trazo.js?v=1';
 
@@ -280,10 +281,10 @@ const altoVista = (alto, ctx, p) => { const v = ctx && ctx.paredes; if (v === 'b
 const BAJA = 0.34, CLARA = /^(vidrio|cortina|reja|mampara|sin)$/, vistasPared = (g, i, p, alto, real, segs, ctx, f) => { if (!ctx || ctx.paredes !== 'tapan' || real <= BAJA || p.corte === 'no' || !p.viga && CLARA.test(((p.lados || {})[i] || {}).tipo || p.tipo)) { f(g, alto, segs); return; } for (const [v, al, sg] of [['a', real, segs], ['c', BAJA, []]]) { const G = new THREE.Group(); G.userData.esquinas = v === 'a'; f(G, al, sg); G.traverse(k => { if (k.isMesh) { k.userData.vl = i + v; if (v === 'c' || k.userData.vs) { k.visible = false; k.userData.noChoca = true; } } }); g.add(G); } };
 const MPISO = new Map();
 const TENIDOS = new Map();
-function tenido(m, c) { const k = m.uuid + c; let t = TENIDOS.get(k); if (!t) { t = m.clone(); t.color = new THREE.Color(c); if (m.userData) t.userData = { ...m.userData }; TENIDOS.set(k, t); } return t; }
+function tenido(m, c) { const k = m.uuid + c; let t = TENIDOS.get(k); if (!t) { t = m.clone(); t.color = new THREE.Color(c); if (m.userData) t.userData = { ...m.userData }; if (t.userData.brilla) { t.userData.brilla = false; pisoReal(t); } TENIDOS.set(k, t); } return t; }
 const PISO_OBRA = { madera: 'roble' };   // los pisos de siempre que ahora salen de la lista de obra
 function matPiso(k, c) { if (PISO_OBRA[k]) return acabado(PISO_OBRA[k], c || '', { piso: true }); if (c) return tenido(matPiso(k), c); if (MPISO.has(k)) return MPISO.get(k); const N = FINO ? 1024 : 512, mk = () => { const c = document.createElement('canvas'); c.width = c.height = N; return c; }, cC = mk(), cB = mk(), cR = mk(), x = cC.getContext('2d'), xb = cB.getContext('2d'), xr = cR.getContext('2d'), R = azar(k.length * 97 + 5), u = N / 1024;
-  const base = ({ ceramica: '#e3e1dc', porcelanato: '#b3b3b0', alfombra: '#6f7d8a', hormigon: '#bdbdb8', goma: '#3d434a', vinilico: '#c2bdb7' })[k] || '#cfd2d3', rug = ({ ceramica: 0.4, porcelanato: 0.34, alfombra: 1, hormigon: 0.66, goma: 0.82, vinilico: 0.46 })[k] ?? 0.9, gr = v => { const q = Math.max(0, Math.min(255, Math.round(v * 255))); return `rgb(${q},${q},${q})`; };
+  const base = ({ ceramica: '#e3e1dc', porcelanato: '#b3b3b0', alfombra: '#6f7d8a', hormigon: '#bdbdb8', goma: '#3d434a', vinilico: '#c2bdb7' })[k] || '#cfd2d3', rug = ({ ceramica: 0.4, porcelanato: 0.34, alfombra: 1, hormigon: 0.6, goma: 0.82, vinilico: 0.33 })[k] ?? 0.9, gr = v => { const q = Math.max(0, Math.min(255, Math.round(v * 255))); return `rgb(${q},${q},${q})`; };
   x.fillStyle = base; x.fillRect(0, 0, N, N); xb.fillStyle = gr(0.5); xb.fillRect(0, 0, N, N); xr.fillStyle = gr(rug); xr.fillRect(0, 0, N, N);
   // manchas suaves que se repiten sin costura (se dibujan también corridas una textura para cada lado)
   const nube = (c, n, r0, r1, a, cols) => { for (let i = 0; i < n; i++) { const px = R() * N, py = R() * N, r = (r0 + R() * (r1 - r0)) * u, col = cols[(R() * cols.length) | 0], al = a * (0.4 + R() * 0.6); for (const [ox, oy] of [[0, 0], [N, 0], [-N, 0], [0, N], [0, -N]]) { if (px + ox + r < 0 || px + ox - r > N || py + oy + r < 0 || py + oy - r > N) continue; const g = c.createRadialGradient(px + ox, py + oy, 0, px + ox, py + oy, r); g.addColorStop(0, `rgba(${col},${al})`); g.addColorStop(1, `rgba(${col},0)`); c.fillStyle = g; c.fillRect(px + ox - r, py + oy - r, r * 2, r * 2); } } };
@@ -298,7 +299,7 @@ function matPiso(k, c) { if (PISO_OBRA[k]) return acabado(PISO_OBRA[k], c || '',
   else if (k === 'goma') { grano(x, 6000, 0.05); const t = N / 24; for (let i = 0; i < 24; i++) for (let j = 0; j < 24; j++) { const cx = (i + 0.5) * t, cy = (j + 0.5) * t, g = xb.createRadialGradient(cx, cy, 0, cx, cy, t * 0.34); g.addColorStop(0, gr(0.95)); g.addColorStop(0.8, gr(0.9)); g.addColorStop(1, gr(0.5)); xb.fillStyle = g; xb.beginPath(); xb.arc(cx, cy, t * 0.34, 0, 7); xb.fill(); x.fillStyle = 'rgba(255,255,255,.05)'; x.beginPath(); x.arc(cx - t * 0.06, cy - t * 0.06, t * 0.26, 0, 7); x.fill(); } }
   else { nube(x, 60, 70, 300, 0.045, ['255,255,255', '60,60,58', '120,116,106']); grano(x, 9000, 0.06); nube(xr, 50, 60, 260, 0.22, ['0,0,0', '255,255,255']); for (let i = 0; i < 3; i++) { x.strokeStyle = 'rgba(40,40,40,.14)'; x.lineWidth = u; x.beginPath(); let px = R() * N, py = R() * N; x.moveTo(px, py); for (let q = 0; q < 9; q++) { px += (R() - 0.5) * 90 * u; py += (R() - 0.2) * 70 * u; x.lineTo(px, py); } x.stroke(); } }
   const m = { ceramica: 2.4, porcelanato: 2.4, alfombra: 2, goma: 2.4, vinilico: 1.6 }[k] || 3, tx = (c, srgb) => { const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.repeat.set(1 / m, 1 / m); return t; };
-  const M = new THREE.MeshStandardMaterial({ map: tx(cC, true), bumpMap: tx(cB), bumpScale: k === 'alfombra' ? 1.2 : k === 'goma' ? 2 : 1.5, roughnessMap: tx(cR), roughness: 1, envMapIntensity: 0.55, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -2 }); MPISO.set(k, M); return M; }
+  const M = new THREE.MeshStandardMaterial({ map: tx(cC, true), bumpMap: tx(cB), bumpScale: k === 'alfombra' ? 1.2 : k === 'goma' ? 2 : 1.5, roughnessMap: tx(cR), roughness: 1, envMapIntensity: 0.55, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -2 }); if (rug < 0.56) pisoReal(M); MPISO.set(k, M); return M; }
 // claraboyas apoyadas en el techo de una nave, un techado o unas bóvedas: su contorno en el marco de la pieza (el techo se abre ahí)
 export const CON_TECHO = new Set(['galpon', 'alero', 'bovedas']);
 export function clarasDe(p, ctx) { const L = ctx && ctx.piezas ? ctx.piezas() : null; if (!L || !CON_TECHO.has(p.t)) return []; const d = { ...TIPOS[p.t].def, ...p }, c = Math.cos(p.r || 0), s = Math.sin(p.r || 0), hw = d.ancho / 2 - 0.2, hd = d.fondo / 2 - 0.2; return L.filter(q => q.t === 'claraboya' && nivelDe(q) === nivelDe(p)).map(q => ({ q, h: TE.huecoClaraboya({ ...TIPOS.claraboya.def, ...q }).map(([x, z]) => { const dx = x - (p.x || 0), dz = z - (p.z || 0); return [dx * c - dz * s, dx * s + dz * c]; }) })).filter(({ h }) => h.every(([x, z]) => Math.abs(x) < hw && Math.abs(z) < hd)); }
@@ -365,7 +366,7 @@ function tramoCurvo(g, a, b, o, hs, segs) { const A = arcoDe(a, b, o.curva), G =
 let M_ESM = null; const esmeril = () => { if (!M_ESM) { M_ESM = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.6, transparent: true, depthWrite: false }); alHora(n => { M_ESM.opacity = n ? 0.35 : 0.55; }); } return M_ESM; };
 function tramoPared(g, a, b, o, hs, segs) { if (o.curva && Math.abs(o.curva) > 0.02) return tramoCurvo(g, a, b, o, hs, segs); const len = Math.hypot(b[0] - a[0], b[1] - a[1]), t = o.tipo || 'maciza'; if (len < 0.05 || t === 'sin') return;
   const dx = (b[0] - a[0]) / len, dz = (b[1] - a[1]) / len, ang = Math.atan2(-dz, dx), y = o.y || 0, gr = t === 'vidrio' ? 0.07 : t === 'cortina' ? 0.1 : t === 'reja' ? 0.05 : o.grosor || 0.15, alto = t === 'media' ? Math.min(1.1, o.alto) : o.alto, real = t === 'media' ? Math.min(1.1, o.real || o.alto) : o.real || o.alto;
-  const mP = MUROS[t] ? matTex(texMuro(t), MUROS[t].pinta ? (o.color || '#eceeef') : '#ffffff', [len / MUROS[t].m[0], (o.alto || 2.6) / MUROS[t].m[1]], { roughness: t === 'chapa' || t === 'panel' ? 0.6 : 0.93 }) : mat(o.color, { roughness: 0.92 }), mM = mat(o.aluminio || '#2a2e33', { roughness: 0.42, metalness: 0.45 }), mV = mat('#d6e8f1', { roughness: 0.05, metalness: 0.2, transparent: true, opacity: 0.24, depthWrite: false });
+  const mP = MUROS[t] ? matTex(texMuro(t), MUROS[t].pinta ? (o.color || '#eceeef') : '#ffffff', [len / MUROS[t].m[0], (o.alto || 2.6) / MUROS[t].m[1]], { roughness: t === 'chapa' || t === 'panel' ? 0.6 : 0.93 }) : mat(o.color, { roughness: 0.92 }), mM = mat(o.aluminio || '#2a2e33', { roughness: 0.42, metalness: 0.45 }), mV = (o.vid && o.vid.vt && acabado(o.vid.vt, '')) || vidrioReal(mat('#d6e8f1', { roughness: 0.05, metalness: 0.2, transparent: true, opacity: 0.24, depthWrite: false }));
   const mE = esmeril(), mH = mat('#9a7250', { roughness: 0.6 }), mR = mat('#5b656d', { roughness: 0.6, metalness: 0.5, transparent: true, opacity: 0.4, depthWrite: false });
   // con alguna cara pintada, la pared se arma cara por cara: cada tramo con su material y las puntas con el de la pared de al lado (así la esquina queda entera)
   const cA = o.caras, pinta = q => (q && acabado(q.m, q.c)) || mP0(), todaL = L => (L && L.length === 1 && L[0].d == null && L[0].h == null ? L[0] : null), punta = c => { const A = todaL(cA && cA.a), B = todaL(cA && cA.b); return c || (o.dentro > 0 ? B || A : A || B); };
@@ -1123,8 +1124,8 @@ export const TIPOS = {
       // sin cordón (ruta, camino de tierra), la orilla se mezcla con lo que hay al lado: ripio suelto y pasto que avanza
       if (E0 && (p.tipo === 'ruta' || p.tipo === 'tierra' || p.borde === 'no')) try { const E = E0; for (const s of [-1, 1]) for (const r of tramosLibres(offset(p.pts, s * p.ancho / 2), 4, (x, z) => !E.enCalle(x, z, p.id, 0.3) && !E.enEsq(x, z))) ribete(g, r, y + 0.002, (x, z) => E.enCaja(x, z, 0.2) ? null : E.enPolis(x, z, E.duros) ? 'hormigon' : E.enPolis(x, z, E.otros) ? 'tierra' : 'pasto', p.tipo === 'hormigon' ? 'calzada' : p.tipo === 'tierra' ? 'ripio' : 'asfalto', -s); } catch (e) { console.warn('orilla', e); } return g; } },
   vereda: { n: 'Vereda', g: 'Terreno', forma: 'linea', capa: 'base', def: { ancho: 1.8 },
-    campos: [F.nombre, F.ancho('Ancho (m)', 0.6, 12), F.color('Color de la baldosa (vacío = hormigón)')],
-    armar(p) { const g = new THREE.Group(), w = p.ancho, P = eje(p), l = [conVia(conUV(cinta(P, w, 0.15)), w), conUV(cintaVertical(offset(P, w / 2), 0.15, 0.075)), conUV(cintaVertical(offset(P, -w / 2), 0.15, 0.075))], k = new THREE.Mesh(l[0], piso(suelo3d('vereda', p.color ? { tinte: p.color } : {}))); k.receiveShadow = true; k.userData.noChoca = true; g.add(k);
+    campos: [F.nombre, F.ancho('Ancho (m)', 0.6, 12), { k: 'baldosa', n: 'Piso', t: 'sel', ops: [['', 'Baldosa de 16 panes (40 × 40)'], ['losetas', 'Losetas grandes lisas (60 × 60)'], ['cemento', 'Cemento alisado']] }, F.color('Color (vacío = el del material)')],
+    armar(p) { const g = new THREE.Group(), w = p.ancho, P = eje(p), l = [conVia(conUV(cinta(P, w, 0.15)), w), conUV(cintaVertical(offset(P, w / 2), 0.15, 0.075)), conUV(cintaVertical(offset(P, -w / 2), 0.15, 0.075))], k = new THREE.Mesh(l[0], piso(suelo3d(p.baldosa || 'vereda', p.color ? { tinte: p.color } : {}))); k.receiveShadow = true; k.userData.noChoca = true; g.add(k);
       const b = new THREE.Mesh(mergeGeometries([l[1], l[2]]), mat('#cfccc4', { roughness: 0.9, side: THREE.DoubleSide })); b.receiveShadow = true; b.userData.noChoca = true; g.add(b); return g; } },
   balanza: { n: 'Balanza de camiones', g: 'Logística', forma: 'punto', capa: 'logistica', etiqueta: p => p.nombre, def: { largo: 22, ancho: 3.4, guias: 'baranda', piso: 'acero' },
     campos: [F.nombre, { k: 'largo', n: 'Largo (m)', t: 'num', min: 6, max: 40, paso: 0.5 }, F.ancho('Ancho (m)', 2.5, 6), { k: 'piso', n: 'Plataforma', t: 'sel', ops: [['acero', 'Chapa de acero'], ['hormigon', 'Hormigón']] }, { k: 'guias', n: 'Guías a los costados', t: 'sel', ops: [['baranda', 'Baranda amarilla'], ['cordon', 'Cordones de hormigón (alto del lado de la calle)']] }, F.r],
@@ -1258,17 +1259,17 @@ export const TIPOS = {
 
   // construcciones
   galpon: { n: 'Galpón', g: 'Construcción', forma: 'punto', capa: 'base', etiqueta: p => p.nombre, siempre: true, def: { ancho: 40, fondo: 25, alto: 9, color: '#e4e8eb', techo: '#c9ced2', abierto: false, portones: 2, estilo: 'chapa', perfil: 'trapezoidal', terminacion: 'prepintada', andenes: 6, anexo: '', cubierta: 'claraboyas', desde: 1, placa: '#1F4D3A', alero: 0, losa: 22 },
-    campos: [F.nombre, F.ancho('Largo (m)', 3, 600), F.fondo('Fondo (m)', 3, 300), F.alto('Alto (m)', 2.5, 30, 0.5), F.color('Color de paredes'), { k: 'techo', n: 'Color del techo', t: 'color' }, { k: 'estilo', n: 'Tipo', t: 'sel', ops: [['chapa', 'Galpón de chapa'], ['logistico', 'Nave con andenes']] }, { k: 'perfil', n: 'Chapa', t: 'sel', ops: [['trapezoidal', 'Trapezoidal'], ['acanalada', 'Acanalada (onda)']] }, { k: 'terminacion', n: 'Terminación', t: 'sel', ops: [['prepintada', 'Prepintada'], ['galvanizada', 'Galvanizada (cinc)'], ['vieja', 'Vieja, sin brillo']] }, { k: 'portones', n: 'Portones al frente (chapa)', t: 'num', min: 0, max: 60, paso: 1 }, { k: 'abierto', n: 'Frente abierto (tinglado)', t: 'bool' },
+    campos: [F.nombre, F.ancho('Largo (m)', 3, 600), F.fondo('Fondo (m)', 3, 300), F.alto('Alto (m)', 2.5, 30, 0.5), F.color('Color de paredes'), { k: 'techo', n: 'Color del techo', t: 'color' }, { k: 'estilo', n: 'Tipo', t: 'sel', ops: [['chapa', 'Galpón de chapa'], ['logistico', 'Nave con andenes']] }, { k: 'perfil', n: 'Chapa', t: 'sel', ops: [['trapezoidal', 'Trapezoidal'], ['acanalada', 'Acanalada (onda)']] }, { k: 'terminacion', n: 'Terminación', t: 'sel', ops: [['prepintada', 'Prepintada'], ['galvanizada', 'Galvanizada (cinc)'], ['vieja', 'Vieja, sin brillo']] }, { k: 'piso', n: 'Piso', t: 'sel', ops: [['', 'Hormigón llaneado (con brillo)'], ['hormigon', 'Hormigón rústico'], ['ob:epoxi', 'Pintura epoxi'], ['ob:adoquin', 'Adoquín']] }, { k: 'portones', n: 'Portones al frente (chapa)', t: 'num', min: 0, max: 60, paso: 1 }, { k: 'abierto', n: 'Frente abierto (tinglado)', t: 'bool' },
       { k: 'andenes', n: 'Andenes (nave)', t: 'num', min: 0, max: 80, paso: 1 }, { k: 'desde', n: 'Primer número de andén', t: 'num', min: 0, max: 999, paso: 1 }, { k: 'alero', n: 'Alero sobre los andenes (m, 0 = sin alero)', t: 'num', min: 0, max: 30, paso: 0.5 }, { k: 'losa', n: 'Piso frente a los andenes (m, 0 = sin piso)', t: 'num', min: 0, max: 60, paso: 1 }, { k: 'losaMat', n: 'Piso de la playa de andenes', t: 'sel', ops: [['hormigon', 'Hormigón'], ['adoquin', 'Adoquines']] }, { k: 'abrigo', n: 'Abrigos de goma en los portones', t: 'bool' }, { k: 'rampa', n: 'Rampa al patio (al lado del último andén)', t: 'sel', ops: [['', 'Sin rampa'], ['der', 'En la punta derecha'], ['izq', 'En la punta izquierda'], ['ambas', 'En las dos puntas']] }, { k: 'rampaLargo', n: 'Largo de la rampa (m)', t: 'num', min: 4, max: 30, paso: 0.5 }, { k: 'nivel', n: 'Portón a nivel del piso (sin andén, para autoelevador o auto)', t: 'sel', ops: [['', 'Sin portón a nivel'], ['der', 'En la punta derecha'], ['izq', 'En la punta izquierda'], ['ambas', 'En las dos puntas']] }, { k: 'colInt', n: 'Columnas adentro: cada cuántos metros (0 = sin columnas)', t: 'num', min: 0, max: 40, paso: 1 }, { k: 'puerta', n: 'Puerta de personal en el frente', t: 'sel', ops: [['', 'En la punta (contraria a la oficina)'], ['otra', 'En la otra punta'], ['no', 'Sin puerta de personal']] }, { k: 'placa', n: 'Color de las chapas de número', t: 'color' },
       { k: 'libre', n: 'Sin inquilino (no recibe camiones)', t: 'bool' }, { k: 'anexo', n: 'Oficina al frente (nave)', t: 'sel', ops: [['', 'Sin oficina'], ['izq', 'A la izquierda'], ['der', 'A la derecha']] }, { k: 'cubierta', n: 'Techo (nave)', t: 'sel', ops: [['lisa', 'Liso'], ['claraboyas', 'Con claraboyas'], ['solar', 'Con paneles solares']] }, F.r],
     armar(p, ctx) { if (p.estilo === 'logistico') return naveLog(p, ctx); const g = NV.galpon(p, { huecos: clarasDe(p, ctx).map(o => o.h) }), w = p.ancho / 2, d = p.fondo / 2, h = p.alto; if (ctx && ctx.afuera) ctx.afuera.finos(g);
-      const ps = area(g, [[-w + 0.1, -d + 0.1], [w - 0.1, -d + 0.1], [w - 0.1, d - 0.1], [-w + 0.1, d - 0.1]], 0.035, matSuelo('hormigon', { polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -2 })); if (ps) { ps.userData.noChoca = true; ps.receiveShadow = true; }
+      pisoNave(g, p, w, d);
       if (oscuro()) { const nm = neon(acento()); for (const [x0, z0, x1, z1] of [[-w, -d - 0.035, w, -d], [-w, d, w, d + 0.035], [-w - 0.035, -d, -w, d], [w, -d, w + 0.035, d]]) caja(g, x0, h - 0.22, z0, x1, h - 0.18, z1, nm, false).userData.noChoca = true;
         for (const q of NV.VANO_PORTON(p)) { brillo(g, q.x, q.h + 0.62, d + 0.3, 2.6, '#ffe2b0', 0.7); pozo(g, q.x, d + 4, 6, '#ffcf8a', 0.3); } }
       return g; } },
   // galpón de techo curvo: varias bóvedas de chapa una al lado de la otra, sobre paredes bajas, con sus tímpanos en las puntas y canaletas entre bóvedas
   bovedas: { n: 'Galpón de techo curvo (bóvedas)', g: 'Construcción', forma: 'punto', capa: 'base', etiqueta: p => p.nombre, def: { ancho: 25, fondo: 30, alto: 3.5, naves: 6, flecha: 2, color: '#e9ebec', techo: '#d9dcdc' }, variantes: [{ n: 'Galpón de una bóveda', o: { ancho: 30, fondo: 18, alto: 5, naves: 1, flecha: 5, color: '#b9bec1', techo: '#b4babd', portones: true } }, { n: 'Galpón de varias bóvedas', o: { portones: true } }, { n: 'Nave de bóvedas de ladrillo', o: { material: 'ladrillo', ancho: 24, fondo: 30, alto: 4, naves: 5, flecha: 1.4, volado: 2, voladoB: 1.3, borde: 2.2, desde: 3, color: '#f1f2f0', techo: '#aeada6' } }, { n: 'Techado de bóvedas translúcidas', o: { ancho: 10, fondo: 20, alto: 4.5, naves: 4, flecha: 1.3, color: '#5c6670', abierto: true, traslucido: true } }],
-    campos: [F.nombre, F.ancho('Largo (m)', 3, 200), F.fondo('Fondo (m)', 3, 200), F.alto('Alto de las paredes (m)', 2, 15, 0.5), { k: 'naves', n: 'Cantidad de bóvedas', t: 'num', min: 1, max: 30, paso: 1 }, { k: 'flecha', n: 'Alto de cada bóveda (m)', t: 'num', min: 0.5, max: 10, paso: 0.5 }, F.color('Color de las paredes'), { k: 'techo', n: 'Color del techo', t: 'color' }, { k: 'portones', n: 'Con un portón en cada bóveda', t: 'bool', si: p => !p.abierto }, { k: 'abierto', n: 'Techado abierto (columnas, sin paredes)', t: 'bool' }, { k: 'traslucido', n: 'Techo translúcido', t: 'bool', si: p => p.material !== 'ladrillo' }, { k: 'material', n: 'Bóvedas de', t: 'sel', ops: [['', 'Chapa'], ['ladrillo', 'Ladrillo armado']] }, ...[['volado', 'Vuelo del techo adelante (m)', 6], ['voladoB', 'Vuelo del techo atrás (m)', 6], ['borde', 'Losa del borde, de cada lado (m)', 6], ['desde', 'El vidrio empieza a (m del piso)', 14]].map(([k, n, max]) => ({ k, n, t: 'num', min: 0, max, paso: 0.1, si: p => p.material === 'ladrillo' })), F.r], armar: (p, ctx) => EX.bovedas(p, clarasDe(p, ctx).map(o => o.h)) },
+    campos: [F.nombre, F.ancho('Largo (m)', 3, 200), F.fondo('Fondo (m)', 3, 200), F.alto('Alto de las paredes (m)', 2, 15, 0.5), { k: 'naves', n: 'Cantidad de bóvedas', t: 'num', min: 1, max: 30, paso: 1 }, { k: 'flecha', n: 'Alto de cada bóveda (m)', t: 'num', min: 0.5, max: 10, paso: 0.5 }, F.color('Color de las paredes'), { k: 'techo', n: 'Color del techo', t: 'color' }, { k: 'portones', n: 'Con un portón en cada bóveda', t: 'bool', si: p => !p.abierto }, { k: 'abierto', n: 'Techado abierto (columnas, sin paredes)', t: 'bool' }, { k: 'traslucido', n: 'Techo translúcido', t: 'bool', si: p => p.material !== 'ladrillo' }, { k: 'material', n: 'Bóvedas de', t: 'sel', ops: [['', 'Chapa'], ['ladrillo', 'Ladrillo armado']] }, { k: 'vidrio', n: 'Vidrio de los arcos', t: 'sel', ops: [['', 'Acanalado (no se ve a través)'], ['transparente', 'Transparente'], ['espejado', 'Espejado']], si: p => p.material === 'ladrillo' }, ...[['volado', 'Vuelo del techo adelante (m)', 6], ['voladoB', 'Vuelo del techo atrás (m)', 6], ['borde', 'Losa del borde, de cada lado (m)', 6], ['desde', 'El vidrio empieza a (m del piso)', 14]].map(([k, n, max]) => ({ k, n, t: 'num', min: 0, max, paso: 0.1, si: p => p.material === 'ladrillo' })), F.r], armar: (p, ctx) => EX.bovedas(p, clarasDe(p, ctx).map(o => o.h)) },
   modulo: { n: 'Oficina o módulo', g: 'Construcción', forma: 'punto', capa: 'base', etiqueta: p => p.nombre, def: { ancho: 12, fondo: 6, pisos: 1, color: '#f5f6f7', ventanas: true, estilo: 'liso', semaforo: false },
     campos: [F.nombre, { k: 'maq', n: 'Equipo', t: 'sel', ops: [['', 'Ninguno (es una construcción)'], ...Object.entries(MQ.MAQUINAS).map(([k, v]) => [k, v[0]])] }, { k: 'filas', n: 'Puertas a lo alto', t: 'num', min: 1, max: 6, paso: 1, ph: () => 4, si: p => p.maq === 'lockers' }, { k: 'altoM', n: 'Alto del equipo (m)', t: 'num', min: 0.3, max: 6, paso: 0.05, si: p => !!p.maq }, { k: 'estilo', n: 'Estilo', t: 'sel', ops: [['liso', 'Módulo liso'], ['garita', 'Casilla de control (alero, rejas y vereda con baranda)']] }, F.ancho('Largo (m)', 1, 120), F.fondo('Fondo (m)', 1, 60), { k: 'pisos', n: 'Pisos', t: 'num', min: 1, max: 12, paso: 1 }, F.color('Color'), { k: 'ventanas', n: 'Ventanas', t: 'bool' }, { k: 'semaforo', n: 'Semáforo en la esquina', t: 'bool' }, F.r],
     variantes: [{ n: 'Oficina o módulo', o: {} }, ...Object.entries(MQ.MAQUINAS).map(([maq, [n, ancho, fondo, altoM]]) => ({ n, o: { maq, ventanas: false, ancho, fondo, altoM, color: '#c5cbcf' } }))],
@@ -1921,12 +1922,14 @@ export function andenesDe(p) { const L = p.ancho; if (Array.isArray(p.andenesEn)
   const a = p.anexo === 'izq' ? 15 : 3, b = L - (p.anexo === 'der' ? 15 : 3), paso = Math.min(6.5, (b - a) / n), ini = (a + b) / 2 - paso * (n - 1) / 2, d0 = p.desde ?? 1; if (paso < 4) return andenesDe({ ...p, andenes: Math.floor((b - a) / 4) });
   return Array.from({ length: n }, (_, i) => [ini + i * paso, d0 + i]); }
 // Nave con andenes. El dibujo es de naves.js; acá quedan la playa, lo que se pisa, lo que no se atraviesa y lo de adentro.
+// el piso de adentro de un galpón o de una nave (24/12: la nave con andenes no tenía, se veía el del predio)
+function pisoNave(g, p, w, d) { const ps = area(g, [[-w + 0.1, -d + 0.1], [w - 0.1, -d + 0.1], [w - 0.1, d - 0.1], [-w + 0.1, d - 0.1]], 0.035, matSuelo(p.piso || 'llaneado', { polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -2 })); if (ps) { ps.userData.noChoca = true; ps.receiveShadow = true; } }
 function naveLog(p, ctx) { const PIS = [], SG = [], HUE = [], L = p.ancho, w = L / 2, d = p.fondo / 2, h = p.alto, e = 0.25, AN = andenesDe(p), RA = rampasDe(p, AN, L), NI = nivelesDe(p, AN, L), ax = p.anexo === 'izq' ? [-0.2, 12] : p.anexo === 'der' ? [L - 12, L + 0.2] : null;
   // puerta de personal en el frente, en la punta contraria a la oficina: por ahí se entra a pie
   // (si ahí hay un andén, un portón o una rampa, se corre al primer lugar libre)
   const u1 = (p.anexo === 'izq') !== (p.puerta === 'otra') ? L - 2.2 : 2.2, libre = u => u > 1 && u < L - 1 && !(ax && u > ax[0] - 0.8 && u < ax[1] + 0.8) && !AN.some(q => Math.abs(q[0] - u) < 2.75) && !NI.some(q => Math.abs(q[0] - u) < 3.2) && !RA.some(([r, l = 12, k = 1]) => u > Math.min(r - 2.9, r + k * (2.2 + l) - 0.7) && u < Math.max(r + 2.9, r + k * (2.2 + l) + 0.7));
   const uP = p.puerta === 'no' ? null : [u1, L - u1, ...AN.slice(1).map((q, i) => (q[0] + AN[i][0]) / 2)].find(libre) ?? null, pu = uP != null, { g, cols } = NV.nave(p, { AN, RA, NI, huecos: clarasDe(p, ctx).map(o => o.h), uP }); if (ctx && ctx.afuera) ctx.afuera.finos(g);
-  g.userData.andenes = AN.filter(q => q[2] !== 'simple').map(([u, n]) => ({ x: -w + u, z: d, n }));
+  pisoNave(g, p, w - 0.15, d - 0.15); g.userData.andenes = AN.filter(q => q[2] !== 'simple').map(([u, n]) => ({ x: -w + u, z: d, n }));
   for (const [u, , k] of AN) { if (k === 'simple') continue; SG.push([-w + u - 1.5, d + 0.35, -w + u + 1.5, d + 0.35, 0.36, 0.8, 1.5]); if (p.abrigo) SG.push([-w + u - 1.85, d + 0.63, -w + u + 1.85, d + 0.63, 0.32, 1.15, 5.9]); }
   // losa de hormigón frente a los andenes: donde paran y maniobran los camiones nunca hay pasto
   if (AN.length && +p.losa > 0) { const us = AN.map(q => q[0]), a = Math.max(0, Math.min(...us) - 4.5), b = Math.min(L, Math.max(...us) + 4.5), P = +p.losa;
