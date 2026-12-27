@@ -2,7 +2,7 @@
 // otro lado: antes de cada cuadro se dibuja solo lo que entra en el recuadro que está a la vista, y el material lo muestra en su lugar (reflejo.js).
 // Se dibuja un espejo o vidrio por vez (el que más se nota) y, con la cámara adentro, el piso. Los demás siguen con el reflejo del cielo o del ambiente (luz.js).
 import * as THREE from 'three';
-import { material, acabado, acabadoDe } from './muebles3d.js?v=46';
+import { material, acabado, acabadoDe } from './muebles3d.js?v=47';
 import { A, A2, B, AMIGO, CAB_A, PLANO, pone } from './reflejo.js?v=1';
 import { PUNTO } from './sombreado.js?v=16';
 

@@ -3,9 +3,9 @@
 // En la compu se toma el mouse: moverlo mira y la mira del centro apunta. M lo suelta y lo retoma; al abrir algo para elegir con el puntero se suelta solo (maqueta.js). Esc abre el menú.
 // E abre la puerta que queda a mano; si no hay, la ficha del equipo que se apunta. Con el mouse suelto, un clic en el piso camina hasta ahí y arrastrar mira. En el celular: palanca a la izquierda y arrastrar para mirar.
 // Contra qué choca y por dónde se llega: cuerpo.js. La cámara: camara.js. Acá van entrar y salir, las teclas, los botones de abajo y el paso de cada cuadro.
-import { THREE } from './nucleo.js?v=69';
-import { cuerpo } from './cuerpo.js?v=4';
-import { camara } from './camara.js?v=4';
+import { THREE } from './nucleo.js?v=70';
+import { cuerpo } from './cuerpo.js?v=5';
+import { camara } from './camara.js?v=5';
 
 const CAMINA = 3, CORRE = 6.5, SALTO = 6.2, PESO = 20, TECLAS = ['w', 'a', 's', 'd', 'q', 'e', ' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'shift'], VISTAS = [['ojos', 'ojo', '1.ª persona', 'V'], ['tercera', 'persona', '3.ª persona', 'V'], ['vuelo', 'dron', 'Vuelo', 'Espacio ×2']];
 
@@ -39,7 +39,7 @@ export function recorrer(M) {
 
   // ---------- entrar y salir ----------
   async function paseo(on, donde) { if (on === R.on) { if (on && donde) irA(donde[0], donde[1]); return; } if (on) M.antes && M.antes(); R.on = motor.caminando = on; R.viste = '';
-    if (on) { if (puedeMira()) { motor.mira(true); R.llena = !!M.completa && !M.llena(); if (R.llena) M.completa(true); } } else { motor.mira(false); if (R.llena) { R.llena = false; M.completa(false); } } const b = $('#bpaseo'); if (b) b.setAttribute('aria-pressed', on);
+    if (on) { if (puedeMira()) { motor.mira(true); R.llena = !!M.completa && !M.llena() && !motor.safari;   /* en Safari la pantalla completa suelta el mouse: ahí se camina en la ventana, y la pantalla completa se pide con su botón */ if (R.llena) M.completa(true); } } else { motor.mira(false); if (R.llena) { R.llena = false; M.completa(false); } } const b = $('#bpaseo'); if (b) b.setAttribute('aria-pressed', on);
     mundo.traverse(m => { if (m.userData.cableOculto) m.visible = !on; });   // a pie no se ven los cables del piso técnico ni los de arriba del cielorraso
     document.body.classList.toggle('paseando', on); document.body.classList.toggle('tactil', !!motor.tactil || matchMedia('(pointer: coarse)').matches); R.joy = { x: 0, y: 0 }; R.k = {}; sinRuta(); palanca(); $('#musar').hidden = $('#musarb').hidden = true; R.cerca = R.puerta = R.sube = R.txt = null;
     if (!on) { motor.muneco = null; if (R.g) R.g.visible = false; if (R.g !== NADIE && !R.ob) YO = null; R.g = R.ob = R.sil = null; R.pausa = false; document.body.classList.remove('paseo-pausa'); adentro(null); if (M.pieEn) { M.pieEn(0, 0, 0, true); M.casa(0, 0, 0, true); } CA.sale(); motor.piso = 0; M.alSalir && M.alSalir(); return; }
@@ -73,7 +73,7 @@ export function recorrer(M) {
   // ---------- teclas ----------
   // lo que hace E (y el botón del celular): la puerta manda sobre el equipo
   function usar() { if (R.modo === 'vuelo' || motor.editando) return false; if (R.puerta) { M.alternarPuerta(R.puerta, R.x, R.z); R.cerca = undefined; tCerca = 0; return true; } if (R.cerca) { M.elegir(R.cerca); motor.mira(false); return true; } if (!R.sube) return false; R.sube.poner(); R.sube = null; obstaculos(); tCerca = 0; R.txt = null; return true; }
-  let tEsp = 0; addEventListener('keydown', e => { if (!R.on || R.pausa || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.metaKey || e.ctrlKey) return; const k = motor.canon(e.key.toLowerCase());   // cada tecla pasa por las que eligió el jugador (Ajustes)
+  let tEsp = 0; addEventListener('keydown', e => { if (!R.on || R.pausa || document.documentElement.classList.contains('mpausada') || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.metaKey || e.ctrlKey) return; const k = motor.canon(e.key.toLowerCase());   // cada tecla pasa por las que eligió el jugador (Ajustes)
     if (k === 'v') { if (!e.repeat) vista(); return; } if (k === 'e' && !e.repeat && usar()) { e.stopImmediatePropagation(); return; }
     if (k === ' ' && !e.repeat) { const ya = e.timeStamp || performance.now(); if (ya - tEsp < 300) { tEsp = 0; vuelo(); R.saltado = 1; R.k[' '] = 0; e.preventDefault(); return; } tEsp = ya; }
     if (TECLAS.includes(k)) { R.k[k] = 1; if (k !== 'shift') sinRuta(); if (k.startsWith('arrow') || k === ' ') e.preventDefault(); } }, true);

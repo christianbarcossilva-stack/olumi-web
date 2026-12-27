@@ -3,10 +3,10 @@
 //   · La controladora es un panel de control de acceso, un gabinete o un rack (p.ctrl) y el número de puerta en ella (p.ctrlN).
 //   · El cable sale de arriba de la puerta y va por la canalización que haya dibujada (bandeja, caño eléctrico, cablecanal); donde no hay, derecho y en escuadra con la pared, a la altura del cielorraso.
 //     Los metros son una estimación: el recorrido más la reserva de las dos puntas.
-import { THREE } from './nucleo.js?v=69';
+import { THREE } from './nucleo.js?v=70';
 import { mergeGeometries } from 'three/addons/BufferGeometryUtils.js';
-import { camino } from './instalaciones.js?v=48';
-import { nivelDe, ALTO_PLANTA } from './piezas.js?v=236';
+import { camino } from './instalaciones.js?v=49';
+import { nivelDe, ALTO_PLANTA } from './piezas.js?v=237';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), RESERVA = 2.5, COL = ['#2f8cff', '#22b45e', '#e0559b', '#8b5cf6', '#0fa3a3', '#f2701d', '#d0b000', '#7a8794'], AMBAR = '#ffb020';
 export const esCtrl = p => p.t === 'panelacc' || p.t === 'gabinete' || p.t === 'rack';
