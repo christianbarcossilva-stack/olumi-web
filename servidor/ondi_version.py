@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Sube solo los ?v= de los archivos de Ondi beta que cambiaron respecto de origin/main (los que pide index.html y los que se importan entre ellos), y pone al día
 el número de los módulos del motor que Ondi usa (íconos). Se corre antes de subir:  python3 servidor/ondi_version.py   (--ver: solo muestra)"""
-import re, subprocess, sys
+import hashlib, re, subprocess, sys
 from pathlib import Path
 RAIZ = Path(__file__).resolve().parents[1]; B = RAIZ / 'ondi/beta'; M = RAIZ / 'motor/beta'
 def base(p):
@@ -23,6 +23,10 @@ while True:
 for n in sorted(cambio):
     q = re.compile(r'(?<![\w/-])((?:\./)?' + re.escape(n) + r'\?v=)(\d+)'); vs = [int(m[1]) for s in viejo.values() if s for m in q.findall(s)]; v = max(vs) + 1 if vs else 1; print(f'  {n} → v={v}')
     for k in arch: arch[k] = q.sub(lambda m: m[1] + str(v), arch[k])
+# la versión de la beta (aldia.js compara la de la página abierta con la publicada): una huella de todo lo que lleva
+META = re.compile(r'(<meta name="ondi-version" content=")[^"]*'); arch['index.html'] = META.sub(r'\1', arch['index.html'])
+ver = 'ondi-beta-' + hashlib.sha256(''.join(n + arch[n] for n in sorted(arch)).encode()).hexdigest()[:10]; arch['index.html'] = META.sub(lambda m: m[1] + ver, arch['index.html'])
 if '--ver' not in sys.argv:
+    (B / 'version.json').write_text('{"cache": "%s"}\n' % ver)
     for n, s in arch.items(): (B / n).write_text(s) if (B / n).read_text() != s else None
 print('sin cambios' if not cambio else f'{len(cambio)} archivos')

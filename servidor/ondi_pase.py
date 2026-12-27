@@ -14,6 +14,8 @@ def rep(a, b):
     if s.count(a) != 1: sys.exit('No encontré una sola vez: ' + a[:70])
     s = s.replace(a, b)
 rep('<meta name="robots" content="noindex">\n', '')
+s, _k = re.subn(r'(<meta name="ondi-version" content=")[^"]*', lambda x: x[1] + 'ondi-app-v%d' % n, s)   # la que compara aldia.js con version.json
+if _k != 1: sys.exit('No encontré la versión de la página')
 rep('<title>Ondi · versión de prueba</title>', '<meta name="description" content="Ondi by Unity Tech: monitoreo multicliente de redes, cámaras y sensores, con la maqueta 3D de cada predio.">\n<meta name="mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">\n<meta name="apple-mobile-web-app-title" content="Ondi">\n<link rel="manifest" href="manifest.webmanifest">\n<title>Ondi</title>')
 rep('href="../app/icono-192.png"', 'href="icono-192.png"'); rep('href="../app/icono-180.png"', 'href="icono-180.png"')
 s, k = re.subn(r'<div class="beta"[^>]*>.*?</div>\n', '', s, count=1)   # desde el 13/12 lleva id="betab"; el código que lo busca se fija si está
@@ -40,7 +42,7 @@ v = tuple(int(x) for x in json.loads((R / 'scanner/descargas/version.json').read
 for f in ('red.js', 'redes.js', 'armado.js', 'escenas/red-ejemplo.json', 'elegir.js', 'nativo.js'): shutil.copyfile(R / 'beta' / f, R / 'app' / f)   # nativo.js: el puente con el widget del iPhone (16/12); en el navegador no hace nada
 # diseño «hilo» (15/12, apagado de fábrica): index.html los pide aunque esté apagado. hilo.js toma los íconos de motor/beta/iconos.js y el asistente de /asistente.js
 # el lugar del cliente, el Panel y el buscador (22/12): lugar.js, red3d.js, fotos.js, panel.js y buscar.js
-for f in ('hilo.js', 'hilo.css', 'lugar.js', 'lugar.css', 'red3d.js', 'fotos.js', 'panel.js', 'panel.css', 'buscar.js', 'puertas.js'):
+for f in ('hilo.js', 'hilo.css', 'lugar.js', 'lugar.css', 'red3d.js', 'fotos.js', 'panel.js', 'panel.css', 'buscar.js', 'puertas.js', 'aldia.js'):
     if (R / 'beta' / f).exists():
         h = (R / 'beta' / f).read_text(encoding='utf8').replace('../../motor/beta/', '../../motor/')   # la oficial usa los íconos del motor oficial
         if f.endswith('.css'): h = sin_cartel(h, f)

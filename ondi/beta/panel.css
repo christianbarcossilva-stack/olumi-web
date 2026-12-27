@@ -54,4 +54,7 @@
   .t-ac>tbody>tr{grid-template-columns:minmax(0,1fr) auto}.t-ac td:nth-child(2){grid-area:1/1}.t-ac td:nth-child(1){grid-area:1/2;font-size:14px;color:var(--muted);text-align:right}.t-ac td:nth-child(3){grid-area:2/1/3/3}.t-ac td:nth-child(4){grid-area:3/1/4/3;font-size:14.5px;color:var(--muted)}.t-ac td:nth-child(5){grid-area:4/1/5/3;font-size:14px;color:var(--muted)}
   .clf .clh b,.pn-ct b{white-space:normal!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 }
+/* aviso de aldia.js: hay una versión nueva, o alguien cambió la maqueta */
+#aldia{position:fixed;left:50%;top:calc(var(--lg-b,34px) + 72px + env(safe-area-inset-top));z-index:71;transform:translateX(-50%);display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100vw - 24px);padding:9px 9px 9px 18px;border-radius:4px;background:#101317;color:#fff;font:400 16px/1.3 var(--f-body);box-shadow:inset 4px 0 0 #2f7bff,0 14px 34px -12px rgba(0,0,0,.6)}
+#aldia span{min-width:0}#aldia button{flex:none;min-height:40px}
 #sinred{position:fixed;left:50%;top:calc(var(--lg-b,34px) + 72px + env(safe-area-inset-top));z-index:70;transform:translateX(-50%);max-width:calc(100vw - 24px);padding:11px 18px;border-radius:4px;background:#101317;color:#fff;font:400 16px/1.3 var(--f-body);box-shadow:inset 4px 0 0 #F7C600,0 14px 34px -12px rgba(0,0,0,.6)}

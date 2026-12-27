@@ -9,6 +9,7 @@
 <meta name="theme-color" content="#eef1f4" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#101419" media="(prefers-color-scheme: dark)">
 <title>Ondi · versión de prueba</title>
+<meta name="ondi-version" content="ondi-beta-56a02e2841">
 <link rel="icon" type="image/png" href="../app/icono-192.png">
 <link rel="apple-touch-icon" href="../app/icono-180.png">
 <style>/* letras propias (/letras/, OFL; antes venían de Google), con los mismos pesos que se pedían */
@@ -887,7 +888,8 @@ main.mherr{padding-bottom:16px}main.mherr .wrap{gap:12px}
 <script type="module" src="hilo.js?v=10"></script>
 <!-- el lugar del cliente es la pantalla (22/12): Escenario, Tablero o Sala de control, a elegir en Ajustes › Apariencia -->
 <link rel="stylesheet" href="lugar.css?v=8">
-<link rel="stylesheet" href="panel.css?v=4">
+<link rel="stylesheet" href="panel.css?v=5">
+<script type="module" src="aldia.js?v=1"></script>
 <script type="module" src="fotos.js?v=5"></script>
 <script type="module" src="lugar.js?v=26"></script>
 <script type="module" src="panel.js?v=4"></script>
@@ -1057,7 +1059,7 @@ let VER = (() => { let v = null; try { const q = new URLSearchParams(location.se
     if (c && /^[\w-]{1,64}$/.test(c)) { v = { site: c, uid: String(q.get('equipo') || '').slice(0, 120) }; const o = q.get('org'); if (o && /^[0-9a-f-]{36}$/i.test(o)) ls.set('ondi.ctx', 'org:' + o.toLowerCase());
       sessionStorage.setItem('ondi.ver', JSON.stringify(v)); history.replaceState(null, '', location.pathname + location.hash); }
     else v = JSON.parse(sessionStorage.getItem('ondi.ver') || 'null'); } catch (e) {} return v; })();
-window.__ondiApp = { S, MOTORV: (MOTOR.match(/v=(\d+)/) || [])[1], render: () => render() }; // para las pruebas de pantalla
+window.__ondiApp = { S, guardando: () => !!(maqPend || maqEsp), maqCambio: () => maqCambio(), maqTraer: () => maqTraer(), MOTORV: (MOTOR.match(/v=(\d+)/) || [])[1], render: () => render() }; // para las pruebas de pantalla
 const staff = () => S.ctx && S.ctx.kind === 'org';
 const editor = () => staff() && ['owner', 'admin', 'encargado', 'tecnico'].includes(S.ctx.role);
 const siteEd = () => editor() || (S.ctx && S.ctx.kind === 'acc' && S.myRol === 'editar');
@@ -1487,7 +1489,11 @@ function maqAdelanta() { clearTimeout(maqT0); if (!ADELANTA || !enPanel()) retur
 const maqGuardada = sello => sello ? 'Guardado ' + ago(sello) : editor() ? 'Tocá el lápiz de la maqueta para empezar a armarla.' : '';
 const maqLeeSello = async st => { const r = await SB.from('ondi_maquetas').select('updated_at').eq('org_id', st.org_id).eq('site_id', st.id).maybeSingle(); return r.error || !r.data ? null : r.data.updated_at; };
 // después de guardar: con qué sello quedó
-const maqSello = st => { const m = MAQ; if (APARTE && m && m.site === st.id) maqLeeSello(st).then(x => { m.sello = x; }); };
+const maqSello = st => { const m = MAQ; if (m && m.site === st.id && !m.ajena) return maqLeeSello(st).then(x => { m.sello = x; }); };
+// ¿la escena guardada es otra que la que se abrió? (guardar la documentación o la foto mueve el sello, pero no la escena). m.fija: la escena como estaba al abrirla o en el último guardado propio
+async function maqCambio(st = S.site, m = MAQ) { if (!m || !st || st.sim || m.site !== st.id || !m.fija || !S.user) return null; const x = await maqLeeSello(st); if (!x || x === m.sello) return null;
+  const r = await SB.from('ondi_maquetas').select('escena:data->escena,updated_at').eq('org_id', st.org_id).eq('site_id', st.id).maybeSingle(), d = r.data; if (r.error || !d || !d.escena) return null; if (!m.ajena && ondiAlDia.igual(JSON.parse(m.fija), d.escena)) { m.sello = d.updated_at; return null; } return d; }
+function maqTraer() { const st = S.site, f = $('#maqframe'); if (!st || !f) return; S.docT[st.id] = 0; f.remove(); if (window.ondiLugar) Object.assign(ondiLugar.V, { M: null, R: null }); mountMaq(); toast('La maqueta cambió: esta es la última.'); }
 function maqBar() { if (S.site && S.site.sim) return '<span class="save" id="savest">Simulación: los cambios no se guardan.</span>'; return `<span class="save" id="savest">${siteEd() ? esc(S.maqSave || 'Los cambios se guardan solos.') : 'Solo lectura.'}</span><span class="grow"></span>
   ${admin() && MAQ && S.site && MAQ.site === S.site.id ? `<button class="btn sm" data-do="maqimport" title="DXF, PDF, foto o imagen. También un armado guardado">Traer un plano</button><button class="btn sm" data-do="maqexport">Exportar</button>` : ''}`; }   // importar y exportar, recién con la maqueta abierta: importar sobre una que no se pudo leer pisaría lo guardado
 // varios en la misma maqueta: canal en tiempo real por cliente (Realtime de Supabase, sin tablas). Cada uno manda su posición
@@ -1521,7 +1527,7 @@ async function maqLee(st) { if (st.sim) { const g = await simEscena(st.id.slice(
   const data = docBase(st, r.data && r.data.data && r.data.data.v === 1 ? r.data.data : null); return { base, data, sello: r.data && r.data.updated_at, plano: (pl.data && pl.data.data) || null, motor: base === 'motor' || !!(data && data.motor === 1) }; }
 // el anfitrión: todo lo que el motor le pide a Ondi. extra: lo que cambia según cómo se la abre (lo de la pantalla del lugar, a qué pieza ir, si es por detrás)
 function maqAnfitrion(st, D, extra) { if (st.sim) return { ...extra, ...simAnfitrion(st, D.data) };
-  const m = { ...extra, sello: D.sello, juego: on => maqJuego(on), site: st.id, org: st.org_id, state: D.data, role: siteEd() ? 'inst' : 'cli', park: (st.data && st.data.parque) || st.name, installer: staff() ? S.ctx.name : (S.ctx.sub || ''), base: D.base === 'polo' ? 'polo' : 'vacia', generica: D.base === 'generica',
+  const m = { ...extra, sello: D.sello, fija: D.data && D.data.motor === 1 && D.data.escena ? JSON.stringify(D.data.escena) : '', juego: on => maqJuego(on), site: st.id, org: st.org_id, state: D.data, role: siteEd() ? 'inst' : 'cli', park: (st.data && st.data.parque) || st.name, installer: staff() ? S.ctx.name : (S.ctx.sub || ''), base: D.base === 'polo' ? 'polo' : 'vacia', generica: D.base === 'generica',
     plano: D.plano, start: null, save: st2 => { if (!m.detras) queueSave(st, st2); }, savePlano: url => savePlano(st, url), leerPlano: siteEd() ? img => leerPlano(st, img) : null,
     canTicket: staff() || S.myRol === 'pedir' || S.myRol === 'editar', enlazar,
     equipos: async () => { await loadEq(st); const E = S.eq[st.id] || { list: [], errs: [] }, man = S.man[st.id] || [];
@@ -1572,7 +1578,7 @@ async function mountMaq() { const st = S.site, box = $('#maqbox'), sigue = () =>
   // siempre el motor común. Lo que un cliente tenía en el formato anterior se pasa una sola vez (maqPase) y, sin nada guardado, las bases con dibujo arrancan de una escena inventada
   if (!D.motor) { let g = null; if (D.data) g = await maqPase(st, D.data, D.base);
     else if (D.base === 'generica' || D.base === 'polo') { try { g = await (await fetch(ESCENAS + (D.base === 'polo' ? 'sim-parque' : 'generica') + '.json')).json(); if (g && g.escena) g.escena.nombre = st.name; } catch (e) { g = null; } }
-    if (!sigue()) return; window.__ondiMaqueta = m; if (g === false) return; if (g && g.escena) m.state = g; }
+    if (!sigue()) return; window.__ondiMaqueta = m; if (g === false) return; if (g && g.escena) { m.state = g; m.fija = JSON.stringify(g.escena); } }
   { const mb = $('#maqbar'); if (mb) mb.innerHTML = maqBar(); } if (f.isConnected) { f.anfitrion = m; dale(m); } else f = pone(m);   /* el pase ocupa el recuadro con lo suyo */ maqListo(f); if (st.sim) simPintar(); else { const s = $('#savest'); if (s) s.textContent = S.maqSave || 'Solo lectura.'; } }
 // Pase al motor común de un cliente que tenía la maqueta de siempre. La página archivada arma lo que tenía cargado y su conversor lo devuelve en piezas del motor;
 // se le aplican los datos propios del sitio (planos, ajustes, suelo, retoques) y, si quien abre puede editar, queda guardado. Lo anterior no se pierde: va en «anterior».
@@ -1596,16 +1602,18 @@ async function maqPase(st, data, base) { const box = $('#maqbox'), espera = ms =
   return g; }
 function setSave(t) { S.maqSave = t; const s = $('#savest'); if (s) s.textContent = t; }
 // guardado por partes: la maqueta manda lo suyo y la documentación de racks lo suyo, y el servidor junta (ondi_maqueta_parche); así no se pisan entre sí ni entre dos personas
-const CLAVES_DOC = ['cabs', 'fibs', 'cajas', 'campo', 'modelos', 'redes', 'docidx']; let maqPend = null; const SUELTAS = ['anterior', 'foto'];   // lo que no viaja con cada guardado: el archivo de lo anterior y la foto del lugar
+const CLAVES_DOC = ['cabs', 'fibs', 'cajas', 'campo', 'modelos', 'redes', 'docidx']; let maqPend = null, maqCola = Promise.resolve(), maqEsp = 0; const SUELTAS = ['anterior', 'foto'];   // lo que no viaja con cada guardado: el archivo de lo anterior y la foto del lugar
 function queueSave(st, data, parte = 'maq') { if (!siteEd()) return; if (data && data.motor !== 1 && docMotor(S.docPrev[st.id])) return;   // una maqueta ya pasada al motor no se pisa con el formato anterior
   const conPieza = parte === 'maq' ? docConPieza(st, data) : null; data = docMerge(st, data); if (conPieza) parte = Object.keys(data).filter(k => k === 'cabs' || (!CLAVES_DOC.includes(k) && !SUELTAS.includes(k))); if (MAQ && MAQ.site === st.id) MAQ.state = data; S.maqExt = S.maqExt || {}; if (data && Array.isArray(data.ext)) S.maqExt[st.id] = data.ext; setSave('Guardando…');
   if (!maqPend || maqPend.st.id !== st.id) maqPend = { st, d: {}, todo: false }; maqPend.ultimo = data || {};
   if (data && docMotor(data)) { const cl = Array.isArray(parte) ? parte : parte === 'doc' ? CLAVES_DOC.concat('bita') : Object.keys(data).filter(k => !CLAVES_DOC.includes(k) && !SUELTAS.includes(k)); for (const k of cl) if (data[k] !== undefined) maqPend.d[k] = data[k]; } else maqPend.todo = true;
-  clearTimeout(maqT); maqT = setTimeout(async () => { const p = maqPend; maqPend = null; const entero = () => SB.from('ondi_maquetas').upsert({ org_id: st.org_id, site_id: st.id, data: p.ultimo }, { onConflict: 'org_id,site_id' });
+  clearTimeout(maqT); maqT = setTimeout(() => { const p = maqPend; maqPend = null; maqEsp++; maqCola = maqCola.then(async () => { const m = MAQ && MAQ.site === st.id ? MAQ : null, mia = m && p.d.escena ? JSON.stringify(p.d.escena) : '';
+    if (mia && m.fija) { const otra = await maqCambio(st, m).catch(() => null); if (otra) { m.ajena = true; p.d.escena = ondiAlDia.juntar(JSON.parse(m.fija), p.d.escena, otra.escena); p.ultimo = { ...p.ultimo, escena: p.d.escena }; } }   // la cambió otro mientras tanto: se junta
+    const entero = () => SB.from('ondi_maquetas').upsert({ org_id: st.org_id, site_id: st.id, data: p.ultimo }, { onConflict: 'org_id,site_id' });
     let r = p.todo ? await entero() : await SB.rpc('ondi_maqueta_parche', { o: st.org_id, s: st.id, d: p.d }); if (!p.todo && r.error && faltaSQL(r.error)) r = await entero();
     setSave(r.error ? 'No se pudo guardar: ' + errTxt(r.error) : 'Guardado ' + new Date().toLocaleTimeString('es-UY', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }));
-    if (!r.error) { S.maqAt = { id: st.id, t: Date.now() }; maqSello(st); }
-    if (!r.error && !(st.data && st.data.maqueta)) { st.data = { ...(st.data || {}), maqueta: true }; SB.from('ondi_sites').update({ data: st.data }).eq('org_id', st.org_id).eq('id', st.id).then(() => {}); } }, 1200); }
+    if (!r.error) { S.maqAt = { id: st.id, t: Date.now() }; if (mia) m.fija = mia; await maqSello(st); if (m && m.ajena) ondiAlDia.mirar(); }
+    if (!r.error && !(st.data && st.data.maqueta)) { st.data = { ...(st.data || {}), maqueta: true }; SB.from('ondi_sites').update({ data: st.data }).eq('org_id', st.org_id).eq('id', st.id).then(() => {}); } }).catch(e => tecnico('guardar maqueta', e)).then(() => { maqEsp--; }); }, 1200); }
 // leer el plano con IA (función ondi-plano-ia): devuelve galpones y calles propuestos; la maqueta los muestra y se eligen
 async function leerPlano(st, img) { try { const r = await SB.functions.invoke('ondi-plano-ia', { body: { org: st.org_id, imagen: img } });
     if (!r.error) return r.data || { error: 'La IA no devolvió nada.' }; let m = await fnError('ondi-plano-ia', r.error, 'La lectura con IA todavía no está disponible.');

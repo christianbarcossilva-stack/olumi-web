@@ -44,7 +44,7 @@ var supabase = (function () {
       if (k === 'ondi_alertas_lista') return cli() ? R(null, { message: 'sin_permiso', code: 'P0001' }) : R(JSON.parse(JSON.stringify(db.ondi_alertas)));
       if (k === 'ondi_alerta_estado') { const x = db.ondi_alertas.find(o => o.id === a.a); if (x) { x.estado = a.e; if (a.n) x.nota = a.n; if (a.e === 'cerrada') x.cerrada = new Date().toISOString(); } return R(null); }
       if (k === 'ondi_alerta_ticket') { const x = db.ondi_alertas.find(o => o.id === a.a); if (x) { x.estado = 'notificada'; x.ticket_numero = 'T-0412'; x.ticket_estado = 'Abierto'; } return R('T-0412'); }
-      if (k === 'ondi_maqueta_parche') { const m = db.ondi_maquetas.find(o => o.site_id === a.s); if (m) Object.assign(m.data, a.d); return R(null); }
+      if (k === 'ondi_maqueta_parche') { const m = db.ondi_maquetas.find(o => o.site_id === a.s); if (m) { Object.assign(m.data, JSON.parse(JSON.stringify(a.d))); m.updated_at = new Date().toISOString() + Math.random(); } return R(null); }
       return R(k.startsWith('ondi_mis') ? [] : null); },
     functions: { invoke: async (n, o) => { const b = (o && o.body) || {}; if (n === 'ondi-unifi' && b.accion === 'equipos') { const L = eqs[b.site] || []; return { data: { equipos: L.map(({ pieza, ...d }) => ({ ...d, tipo: undefined })), sitio: { clientesWifi: 214, clientesCable: 88 }, consola: 'UniFi' }, error: null }; }
       if (n === 'ondi-unifi' && b.accion === 'sitios') return { data: { sitios: [] }, error: null }; return { data: { quitados: 1 }, error: null }; } },
