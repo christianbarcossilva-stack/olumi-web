@@ -1,0 +1,27 @@
+# La ciudad de base del motor (Montevideo): baja datos públicos (OpenStreetMap, Intendencia de Montevideo, IDE Uruguay), los recorta y deja el resultado
+# en servidor/ciudad/datos/ de esta misma rama. Corre solo en la rama «ciudad-datos»: no toca main, no publica nada y no lleva nada de ningún cliente.
+name: Ciudad de base · datos
+on:
+  workflow_dispatch:
+  push:
+    branches: [ciudad-datos]
+    paths: ['servidor/ciudad/*.py', '.github/workflows/ciudad-datos.yml']
+permissions: { contents: write }
+concurrency: { group: ciudad-datos, cancel-in-progress: true }
+jobs:
+  datos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: "servidor/ciudad\n.github" }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q requests pyshp pyproj numpy rasterio
+      - run: python3 servidor/ciudad/bajar.py
+      - name: Dejar el resultado en la rama
+        if: always()
+        run: |
+          git config user.name "Unity Tech · ciudad"; git config user.email "ciudad@unitytech.uy"
+          git add -f servidor/ciudad/datos && git commit -q -m "Ciudad de base: datos" || exit 0
+          for i in 1 2 3 4 5; do git pull -q --rebase origin "$GITHUB_REF_NAME" && git push -q origin "HEAD:$GITHUB_REF_NAME" && exit 0; sleep 7; done
