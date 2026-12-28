@@ -32,8 +32,8 @@ function sinHuecos(d, H, ox, oz) { if (!Array.isArray(H) || !H.length) return d;
   const poli = (a, i0) => { const P = []; for (let i = i0; i + 1 < a.length; i += 2) P.push([ox + a[i] / 10, oz + a[i + 1] / 10]); return P; };
   // 0: no se tocan o apenas se rozan · 1: el hueco está entero adentro del polígono · 2: el hueco le tapa el centro o más de la mitad de las esquinas
   const toca = (P, h) => { let cx = 0, cz = 0; for (const v of P) { cx += v[0]; cz += v[1]; } const pd = P.filter(v => adentro(v[0], v[1], h)).length; if (adentro(cx / P.length, cz / P.length, h) || pd * 2 > P.length) return 2; return !pd && h.every(v => adentro(v[0], v[1], P)) ? 1 : 0; };
-  const o = { ...d }; for (const [k, i0] of [['verde', 0], ['edif', 3], ['muros', 1], ['vias', 0], ['ejes', 0]]) if (d[k]) o[k] = d[k].filter(a => !cae(a, i0));
-  if (d.manz) { o.manz = []; o.manzH = []; for (const a of d.manz) { const P = poli(a, 0), t = H.map(h => toca(P, h)); if (t.includes(2)) continue; o.manz.push(a); o.manzH.push(t.includes(1) ? H.filter((h, i) => t[i] === 1).map(h => h.map(v => [v[0] - ox, v[1] - oz])) : null); } }
+  const o = { ...d }; for (const [k, i0] of [['verde', 0], ['plaza', 0], ['edif', 3], ['muros', 1], ['calles', 1], ['vias', 0], ['ejes', 0]]) if (d[k]) o[k] = d[k].filter(a => !cae(a, i0));
+  for (const k of ['manz', 'camp']) if (d[k]) { o[k] = []; o[k + 'H'] = []; for (const a of d[k]) { const P = poli(a, 0), t = H.map(h => toca(P, h)); if (t.includes(2)) continue; o[k].push(a); o[k + 'H'].push(t.includes(1) ? H.filter((h, i) => t[i] === 1).map(h => h.map(v => [v[0] - ox, v[1] - oz])) : null); } }
   if (d.lej) o.lej = d.lej.filter(a => { const P = poli(a, 3); return !H.some(h => toca(P, h)); });
   if (d.arb) { o.arb = []; for (let i = 0; i + 1 < d.arb.length; i += 2) if (!H.some(P => adentro(ox + d.arb[i] / 10, oz + d.arb[i + 1] / 10, P))) o.arb.push(d.arb[i], d.arb[i + 1]); } return o; }
 

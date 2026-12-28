@@ -459,17 +459,19 @@ async function parteCiudad(b, base) {
     out.alto = await mira(1250, 1250, 2600, 1.2); out.mAlto = cuenta();  // desde muy arriba: todo bloques
     out.lejos = await lejos(); out.mLejos = cuenta();                    // a 40 km: no queda nada
     out.vuelve = await aca(); out.mVuelve = cuenta();
+    out.este = await aca(10250, -6250); out.mEste = cuenta();           // la otra zona, a diez kilómetros: terrenos abiertos con construcciones sueltas
     await pon({ t: 'ciudad', id: 'ciu', base: 'mvd', hueco: [[[1100, 1100], [1400, 1100], [1400, 1400], [1100, 1400]]] }); out.hueco = await aca(); out.mHueco = cuenta();   // el lugar del cliente no se dibuja
     await pon({ t: 'ciudad', id: 'ciu', base: 'mvd', x: 5000, z: -2000, r: 0.5 }); const c5 = Math.cos(0.5), s5 = Math.sin(0.5); out.corrida = await aca(5000 + 1250 * c5 + 1250 * s5, -2000 - 1250 * s5 + 1250 * c5); out.mCorrida = cuenta();   // la ciudad puesta en otro lado y girada: lo de cerca es lo mismo
     await pon({ t: 'ciudad', id: 'ciu', src: 'ciudades/montevideo.json' }); for (let i = 0; i < 60 && cuenta().me < 5; i++) await esp(150); out.entera = cuenta();   // la ciudad de un solo archivo (la del puerto) sigue andando igual
     await pon({ t: 'ciudad', id: 'ciu', base: '../../ondi' }); await esp(500); out.afuera = cuenta();   // un nombre que no es de una ciudad no baja nada
     await pon(null); m.dirty = true; await esp(400); m.dirty = true; await esp(300); out.fin = B.cuenta(); out.credFin = !!document.querySelector('#mcredito:not([hidden])'); return out; });
-  ok(n + 'de cerca van las baldosas de alrededor con todo y el resto en bloques', r.cerca.cerca === 9 && r.cerca.cerca + r.cerca.lejos === 26 && !r.cerca.falta, JSON.stringify([r.cerca, r.mCerca]));
+  ok(n + 'de cerca van las baldosas de alrededor con todo y el resto en bloques', r.cerca.cerca === 9 && r.cerca.lejos >= 20 && !r.cerca.falta, JSON.stringify([r.cerca, r.mCerca]));
   ok(n + 'armar una baldosa no traba (menos de 200 ms la que más)', r.fin.tarda < 200, r.fin.tarda + ' ms');
   ok(n + 'sin mover la cámara no se rehace nada', r.quieta[0] === r.quieta[1], r.quieta.join(' → '));
   ok(n + 'desde muy arriba va todo en bloques, con muchos menos triángulos', r.alto.cerca === 0 && r.alto.lejos >= 15 && r.mAlto.tri < r.mCerca.tri * 0.5, JSON.stringify([r.alto, r.mAlto]));
   ok(n + 'lejos de la ciudad no queda nada dibujado', r.lejos.cerca + r.lejos.lejos === 0 && r.mLejos.me === 0, JSON.stringify([r.lejos, r.mLejos]));
   ok(n + 'al volver se arma igual que antes', r.vuelve.cerca === r.cerca.cerca && r.mVuelve.tri === r.mCerca.tri, JSON.stringify([r.vuelve, r.mVuelve]));
+  ok(n + 'la zona del este también se dibuja', r.este.cerca >= 6 && r.mEste.tri > 3000 && !r.este.falta, JSON.stringify([r.este, r.mEste]));
   ok(n + 'el hueco del lugar del cliente no se dibuja', r.mCerca.tri - r.mHueco.tri > 1000 && r.hueco.cerca === r.cerca.cerca, JSON.stringify([r.mHueco, r.mCerca]));
   ok(n + 'puesta en otro lado y girada, cerca de la cámara queda lo mismo', r.corrida.cerca === r.cerca.cerca && r.mCorrida.tri === r.mCerca.tri, JSON.stringify([r.corrida, r.mCorrida]));
   ok(n + 'la ciudad de un solo archivo se sigue dibujando entera', r.entera.me >= 6 && r.entera.tri > 50000, JSON.stringify(r.entera));
