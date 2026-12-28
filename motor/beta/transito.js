@@ -5,7 +5,7 @@
 // Cada camión sabe su recorrido entero antes de arrancar (rodada.js), y avanza solo por el lugar que tiene reservado: por eso dos nunca se atraviesan. En un cruce y al maniobrar reserva todo junto, hasta quedar del otro lado.
 import { THREE } from './nucleo.js?v=70';
 import { oscuro } from './escena.js?v=1';
-import { andenesDe } from './piezas.js?v=237';
+import { andenesDe } from './piezas.js?v=238';
 import { PASO, PERNO, DIRECCION, EJES, TROMPA, COLA, R, camino as doblado, parejo, adelante, atras, derecho, ojo, circulos } from './rodada.js?v=3';
 import { caminante, PINTA } from './gente.js?v=7';
 import { eje } from './trazo.js?v=1';

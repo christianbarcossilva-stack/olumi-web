@@ -2,7 +2,7 @@
 // Sirve para cualquier pieza que tenga un campo de medida (ancho, fondo, alto, largo, lado, radio o prof): para qué lado crece se averigua armándola una vez un poco más grande.
 // Al estirar un costado, el de enfrente queda quieto. En paredes y recintos: el largo de cada lado, el alto, la plataforma, la curva de la pared y, si tiene techo, la pendiente y el alero.
 import { THREE } from './nucleo.js?v=70';
-import { TIPOS, armarPieza, muebleCaja, contorno, curvaDe, sinParedes } from './piezas.js?v=237';
+import { TIPOS, armarPieza, muebleCaja, contorno, curvaDe, sinParedes } from './piezas.js?v=238';
 import * as TE from './techos.js?v=42';
 import { mergeGeometries } from 'three/addons/BufferGeometryUtils.js';
 

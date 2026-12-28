@@ -933,12 +933,36 @@ function texVentanas(k) { if (TEX_VENT[k]) return TEX_VENT[k]; const c = documen
   else { x.fillStyle = '#dfe0de'; for (let i = 0; i < 64; i += 8) x.fillRect(i, 0, 2, 64); }
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return (TEX_VENT[k] = t); }
 const lineaDm = (a, i0 = 0) => { const P = []; for (let i = i0; i + 1 < a.length; i += 2) P.push([a[i] / 10, a[i + 1] / 10]); return P; };
+// Las mallas de un barrio (p: manz, verde, edif, vias, ejes, muros, arb y pal), en el grupo g. Los materiales son los mismos para todos los barrios y baldosas.
+// suelta: es una baldosa que va y viene; no entra a los lotes (ya es una sola malla por cosa).
+const MAT_CIU = {};
+// un polígono agrandado d metros hacia afuera (cada vértice se corre por la bisectriz; en las puntas muy agudas, hasta 2,5 veces d)
+function crecerPoli(P, d) { const n = P.length; let a = 0; for (let i = 0; i < n; i++) { const A = P[i], B = P[(i + 1) % n]; a += A[0] * B[1] - B[0] * A[1]; } const s = a > 0 ? 1 : -1, O = [];
+  for (let i = 0; i < n; i++) { const A = P[(i + n - 1) % n], B = P[i], C = P[(i + 1) % n]; let ux = B[0] - A[0], uz = B[1] - A[1], vx = C[0] - B[0], vz = C[1] - B[1]; const lu = Math.hypot(ux, uz) || 1, lv = Math.hypot(vx, vz) || 1; ux /= lu; uz /= lu; vx /= lv; vz /= lv;
+    const ax = s * uz, az = -s * ux, bx = s * vz, bz = -s * vx; let mx = ax + bx, mz = az + bz; const l = Math.hypot(mx, mz); if (l < 1e-6) { mx = ax; mz = az; } else { mx /= l; mz /= l; } const k = d * Math.min(2.5, 1 / Math.max(0.2, mx * ax + mz * az)); O.push([B[0] + mx * k, B[1] + mz * k]); } return O; }
+function ciudadMallas(g, p, lejos, suelta) { const pal = p.pal || ['#d9d4c8'], DS = THREE.DoubleSide;
+      const pon = (geo, m, da) => { if (!geo) return null; const k = new THREE.Mesh(geo, m); k.castShadow = !!da; k.receiveShadow = true; k.userData.noChoca = true; if (suelta) k.userData.solo = true; g.add(k); return k; };
+      const liso = (k, o = {}) => MAT_CIU[k] || (MAT_CIU[k] = new THREE.MeshStandardMaterial({ vertexColors: true, color: '#ffffff', roughness: 0.92, side: DS, ...o }));
+      // de lejos (p.lej, como edif): cada manzana es un bloque a la altura de lo bajo que tiene y lo que sobresale va aparte; sin ventanas ni sombra
+      // la calle de una baldosa: cada manzana agrandada hasta el medio de la calle, en asfalto. Las vecinas se pisan y entre todas lo dejan continuo; donde no hay manzanas (el agua, el campo) no hay asfalto
+      const calzada = (L, i0, hs) => { const G = prismas(L.map((a, i) => ({ P: crecerPoli(anilloDm(a, i0), 8.5), H: hs && hs[i], y0: 0, y1: 0.03, color: '#57595c', plano: true }))); pon(G.tapas, liso('calz', { roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -4 })); };
+      if (suelta && p.manz && p.manz.length) calzada(p.manz, 0, p.manzH);
+      if (lejos) { if (p.lej && p.lej.length) { const G = prismas(p.lej.map(a => ({ P: anilloDm(a, 3), y0: 0, y1: a[0] / 10, color: pal[a[1]] || pal[0], techo: pal[a[2]] || pal[0] }))); pon(G.tapas, liso('liso')); pon(G.paredes, liso('liso')); } return; }
+      if (p.manz && p.manz.length) { const G = prismas(p.manz.map((a, i) => ({ P: anilloDm(a), H: p.manzH && p.manzH[i], y0: 0, y1: 0.15, color: '#b3b1aa', techo: '#c9c7c0' }))); pon(G.tapas, liso('manz', { polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -8 })); pon(G.paredes, liso('liso')); }
+      if (p.verde && p.verde.length) { const G = prismas(p.verde.map(a => ({ P: anilloDm(a), y0: 0.15, y1: 0.2, color: '#86a672', techo: '#86a672' }))); pon(G.tapas, liso('verde', { polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -14 })); }
+      if (p.edif && p.edif.length) { const G = prismas(p.edif.map(a => ({ P: anilloDm(a, 3), y0: 0.1, y1: a[0] / 10, color: pal[a[1]] || pal[0], techo: pal[a[2]] || pal[0] }))); pon(G.tapas, liso('liso'), true); pon(G.paredes, liso('vent', { map: texVentanas('v'), roughness: 0.86 }), true); }
+      if (p.vias && p.vias.length) for (const d of [-0.7175, 0.7175]) pon(franjas(p.vias.map(a => lineaDm(a)), 0.08, 0.09, d), mat('#62676c', { roughness: 0.4, metalness: 0.7, side: DS, polygonOffset: true, polygonOffsetFactor: -8, polygonOffsetUnits: -30 }));
+      if (p.ejes && p.ejes.length) pon(franjas(p.ejes.map(a => lineaDm(a)), 0.16, 0.07, 0, [3, 6]), mat('#f1f1ee', { roughness: 0.8, side: DS, polygonOffset: true, polygonOffsetFactor: -7, polygonOffsetUnits: -26 }));
+      if (p.muros && p.muros.length) pon(murosDm(p.muros, '#b4b7b2'), liso('liso'), true);
+      if (p.arb && p.arb.length) { const R = azar(7), co = [], tr = []; for (let i = 0; i + 1 < p.arb.length; i += 2) { const x = p.arb[i] / 10, z = p.arb[i + 1] / 10, s = 3.6 + R() * 2.4; co.push([x, 2.2 + s * 0.45, z, R() * 6, s, s * 0.85, s, VERDES[(R() * VERDES.length) | 0]]); tr.push([x, 1.2, z, 0, 0.32, 2.4, 0.32]); }
+        const a = lote(g, BOLA2, mat('#ffffff', { roughness: 0.9 }), co), b = lote(g, CIL, mat('#6b5a48', { roughness: 0.9 }), tr, false); for (const k of [a, b]) if (k) { k.userData.noChoca = true; if (suelta) k.userData.solo = true; } } }
 const anilloDm = (a, i0 = 0) => { const P = lineaDm(a, i0), n = P.length; if (n > 2 && P[0][0] === P[n - 1][0] && P[0][1] === P[n - 1][1]) P.pop(); return P; };
 const geoDe = (D, conUv) => { if (!D.ix.length) return null; const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(D.pos, 3)); if (D.col) G.setAttribute('color', new THREE.Float32BufferAttribute(D.col, 3)); if (conUv) G.setAttribute('uv', new THREE.Float32BufferAttribute(D.uv, 2)); G.setIndex(D.ix); G.computeVertexNormals(); G.computeBoundingSphere(); return G; };
 // prismas: de cada polígono { P, y0, y1, color, techo } salen la tapa de arriba y sus paredes (con el dibujo de la fachada repetido cada 3,2 m y un piso cada 3,1 m)
 function prismas(L) { const T = { pos: [], col: [], ix: [] }, W = { pos: [], col: [], uv: [], ix: [] }, c = new THREE.Color();
-  for (const q of L) { const P = q.P, n = P.length; if (n < 3) continue; c.set(q.techo || q.color); const b = T.pos.length / 3; for (const [x, z] of P) { T.pos.push(x, q.y1, z); T.col.push(c.r, c.g, c.b); }
-    let tri = []; try { tri = THREE.ShapeUtils.triangulateShape(P.map(v => new THREE.Vector2(v[0], v[1])), []); } catch (e) {} for (const t of tri) T.ix.push(b + t[0], b + t[1], b + t[2]);
+  for (const q of L) { const P = q.P, n = P.length; if (n < 3) continue; c.set(q.techo || q.color); const b = T.pos.length / 3, H = q.H || []; for (const [x, z] of H.length ? P.concat(...H) : P) { T.pos.push(x, q.y1, z); T.col.push(c.r, c.g, c.b); }   // q.H: huecos de la tapa (polígonos adentro del contorno)
+    let tri = []; try { tri = THREE.ShapeUtils.triangulateShape(P.map(v => new THREE.Vector2(v[0], v[1])), H.map(h => h.map(v => new THREE.Vector2(v[0], v[1])))); } catch (e) {} for (const t of tri) T.ix.push(b + t[0], b + t[1], b + t[2]);
+    if (q.plano) continue;   // solo la tapa (un piso)
     c.set(q.color); const h = q.y1 - q.y0, v1 = Math.max(1, Math.round(h / 3.1)); let u = 0;
     for (let i = 0; i < n; i++) { const A = P[i], B = P[(i + 1) % n], l = Math.hypot(B[0] - A[0], B[1] - A[1]), k = W.pos.length / 3, u0 = u / 3.2, u1 = Math.max(1, Math.round(l / 3.2)) + u0;
       W.pos.push(A[0], q.y0, A[1], B[0], q.y0, B[1], B[0], q.y1, B[1], A[0], q.y1, A[1]); for (let j = 0; j < 4; j++) W.col.push(c.r, c.g, c.b); W.uv.push(u0, 0, u1, 0, u1, v1, u0, v1); W.ix.push(k, k + 1, k + 2, k, k + 2, k + 3); u = Math.round(u1) * 3.2; } }
@@ -1501,19 +1525,10 @@ export const TIPOS = {
   ciudad: { n: 'Ciudad de contexto', g: 'Terreno', forma: 'punto', capa: 'base', fondo: true, sinOferta: true, def: {}, campos: [F.nombre],
     // Los datos (manzanas, edificios, vías…) pueden venir en la pieza o en un archivo del motor («src»): una ciudad pesa cientos de KB y no cambia,
     // así que no viaja con cada guardado de la maqueta. Se baja una vez y se dibuja cuando llega.
-    armar(q, ctx) { const g = new THREE.Group(); if (q.src) { ciudadDatos(q.src).then(d => { if (!d) return; llenar({ ...d, ...q }); if (ctx && ctx.dirty) ctx.dirty(); }); return g; } llenar(q); return g;
-     function llenar(p) { const pal = p.pal || ['#d9d4c8'], tinte = '#ffffff', DS = THREE.DoubleSide;
-      const pon = (geo, m, da) => { if (!geo) return null; const k = new THREE.Mesh(geo, m); k.castShadow = !!da; k.receiveShadow = true; k.userData.noChoca = true; g.add(k); return k; };
-      const liso = (o = {}) => new THREE.MeshStandardMaterial({ vertexColors: true, color: tinte, roughness: 0.92, side: DS, ...o });
-      if (p.manz && p.manz.length) { const G = prismas(p.manz.map(a => ({ P: anilloDm(a), y0: 0, y1: 0.15, color: '#b3b1aa', techo: '#c9c7c0' }))); pon(G.tapas, liso({ polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -8 })); pon(G.paredes, liso()); }
-      if (p.verde && p.verde.length) { const G = prismas(p.verde.map(a => ({ P: anilloDm(a), y0: 0.15, y1: 0.2, color: '#86a672', techo: '#86a672' }))); pon(G.tapas, liso({ polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -14 })); }
-      if (p.edif && p.edif.length) { const G = prismas(p.edif.map(a => ({ P: anilloDm(a, 3), y0: 0.1, y1: a[0] / 10, color: pal[a[1]] || pal[0], techo: pal[a[2]] || pal[0] }))); pon(G.tapas, liso(), true); pon(G.paredes, liso({ map: texVentanas('v'), roughness: 0.86 }), true); }
-      if (p.vias && p.vias.length) for (const d of [-0.7175, 0.7175]) pon(franjas(p.vias.map(a => lineaDm(a)), 0.08, 0.09, d), mat('#62676c', { roughness: 0.4, metalness: 0.7, side: DS, polygonOffset: true, polygonOffsetFactor: -8, polygonOffsetUnits: -30 }));
-      if (p.ejes && p.ejes.length) pon(franjas(p.ejes.map(a => lineaDm(a)), 0.16, 0.07, 0, [3, 6]), mat('#f1f1ee', { roughness: 0.8, side: DS, polygonOffset: true, polygonOffsetFactor: -7, polygonOffsetUnits: -26 }));
-      if (p.muros && p.muros.length) pon(murosDm(p.muros, '#b4b7b2'), liso(), true);
-      if (p.arb && p.arb.length) { const R = azar(7), co = [], tr = []; for (let i = 0; i + 1 < p.arb.length; i += 2) { const x = p.arb[i] / 10, z = p.arb[i + 1] / 10, s = 3.6 + R() * 2.4; co.push([x, 2.2 + s * 0.45, z, R() * 6, s, s * 0.85, s, VERDES[(R() * VERDES.length) | 0]]); tr.push([x, 1.2, z, 0, 0.32, 2.4, 0.32]); }
-        const a = lote(g, BOLA2, mat('#ffffff', { roughness: 0.9 }), co), b = lote(g, CIL, mat('#6b5a48', { roughness: 0.9 }), tr, false); if (a) a.userData.noChoca = true; if (b) b.userData.noChoca = true; }
-     } } },
+    // «base»: una ciudad entera cortada en baldosas (baldosas.js): se baja y se dibuja solo lo de alrededor de donde se está. «hueco»: polígonos (en metros de la ciudad) donde no se dibuja,
+    // porque ahí está el lugar que la maqueta dibuja por su cuenta. La pieza se pone donde cae el origen de la ciudad (x, z) y con su giro (r).
+    armar(q, ctx) { const g = new THREE.Group(); if (q.base && ctx && ctx.baldosas) { ctx.baldosas.poner(g, q, (d, lejos, pal) => { const o = new THREE.Group(); ciudadMallas(o, { ...d, pal }, lejos, true); return o; }); return g; }
+      if (q.src) { ciudadDatos(q.src).then(d => { if (!d) return; ciudadMallas(g, { ...d, ...q }); if (ctx && ctx.dirty) ctx.dirty(); }); return g; } ciudadMallas(g, q); return g; } },
   // ---------- puente o viaducto: una calle en altura, con rampa en las puntas, pilas y, si hace falta, un tramo en arco ----------
   // pasarela entre edificios, techada (22/12): piso en alto, baranda de caño, columnas redondas y losa plana arriba; en las puntas, una puerta de vidrio si hace falta
   // equipamiento de patio, plaza y vereda (22/12: «tenemos que tener un abanico grande de elementos: bancos, plantas»)
