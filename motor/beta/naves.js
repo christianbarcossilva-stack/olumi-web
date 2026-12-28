@@ -165,7 +165,8 @@ export const vidrioDe = (an, al) => ['#0c1012', Math.min(1, an / 8), Math.min(1,
 
 // ---------- el techo de una nave: dos aguas con la cumbrera a lo largo (en las muy anchas, varias seguidas) ----------
 // alto(t): hasta dónde llega por adentro, a t metros del medio (a través de la cumbrera). La altura de la pieza sigue siendo la de las paredes
-export function techoDe(p) { const w = +p.ancho || 40, f = +p.fondo || 25, x = w >= f, S = x ? f : w, L = x ? w : f, n = Math.max(1, Math.ceil(S / 50)), m = S / n / 2, lo = p.estilo === 'logistico', sube = lo ? Math.min(0.5, m * 0.03) : Math.min(1.3, Math.max(0.3, m * 0.07)), y0 = (+p.alto || 9) - (lo ? 0.15 : 0), tg = sube / m;
+// cumbrera 'corta' (galpón de chapa): la cumbrera cruza por el medio, paralela al lado corto, y las aguas caen hacia las dos puntas (una sola cumbrera, con su pendiente entera)
+export function techoDe(p) { const w = +p.ancho || 40, f = +p.fondo || 25, lo = p.estilo === 'logistico', at = p.cumbrera === 'corta' && !lo && w !== f, x = at ? w < f : w >= f, S = x ? f : w, L = x ? w : f, n = at ? 1 : Math.max(1, Math.ceil(S / 50)), m = S / n / 2, sube = lo ? Math.min(0.5, m * 0.03) : Math.min(at ? 3 : 1.3, Math.max(0.3, m * 0.07)), y0 = (+p.alto || 9) - (lo ? 0.15 : 0), tg = sube / m;
   return { x, S, L, n, m, sube, tg, y0, e: 0.07, lo, alto: t => { const a = Math.abs(t) > S / 2 ? -(Math.abs(t) - S / 2) : m - Math.abs(((t + S / 2) % (2 * m)) - m); return y0 + a * tg; } }; }
 // en un punto de la pieza: la cara de arriba, su pendiente [en x, en z] y su grueso (para apoyar una claraboya o colgar algo)
 export function techoEnPunto(p, x, z) { const T = techoDe(p), t = T.x ? z : x, g = (((t + T.S / 2) % (2 * T.m)) < T.m ? 1 : -1) * T.tg; return { y: T.alto(t) + T.e, pl: T.x ? [0, g] : [g, 0], b: T.e }; }

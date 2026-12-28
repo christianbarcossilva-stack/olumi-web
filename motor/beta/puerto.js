@@ -3,8 +3,8 @@
 // construido (naves.js); lo que se repite (defensas, bitas, escalas, piedras) va por afuera.js: miles de copias en pocos dibujos y con tres detalles por distancia.
 import { THREE } from './nucleo.js?v=70';
 import { propio, armar } from './afuera.js?v=50';
-import { Obrador, A, material } from './naves.js?v=38';
-import { Obra, material as matDeposito } from './deposito.js?v=33';
+import { Obrador, A, material } from './naves.js?v=39';
+import { Obra, material as matDeposito } from './deposito.js?v=34';
 
 const TAU = Math.PI * 2, azar = s => () => { s = (s * 16807 + 11) % 2147483647; return (s & 0xffffff) / 0xffffff; };
 const monta = (g, O, d = {}) => { const k = O.malla(); if (!k) return null; Object.assign(k.userData, d, d.fino ? { solo: true } : null); g.add(k); return k; };   // lo fino va fuera de los lotes: solo se dibuja de cerca

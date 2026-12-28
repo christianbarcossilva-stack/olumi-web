@@ -2,7 +2,7 @@
 // (espejo, secamanos, toallero, aire de pared, felpudo). Antes eran cajas de colores. El cuerpo sale del obrador de naves.js y todo lo que lleva letras o pantalla
 // comparte un solo lienzo: una malla y un material para cada cosa, y los lotes juntan lo repetido.
 import { THREE } from './nucleo.js?v=70';
-import { Obrador, monta, hacia } from './naves.js?v=38';
+import { Obrador, monta, hacia } from './naves.js?v=39';
 import { cartelSeguridad } from './detalles.js?v=57';
 import { TAU, MONO, arco, vidrio, vidrios, rotulos } from './taller.js?v=8';
 

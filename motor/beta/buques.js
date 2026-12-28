@@ -3,9 +3,9 @@
 // Cada buque son dos mallas con el material de lo construido (naves.js): el cuerpo y lo fino (barandas, marcas, escaleras), que solo se dibuja de cerca. Los contenedores van por afuera.js.
 import { THREE } from './nucleo.js?v=70';
 import { armar } from './afuera.js?v=50';
-import { Obrador } from './naves.js?v=38';
+import { Obrador } from './naves.js?v=39';
 import { navieraAlAzar, H_CONT } from './contenedor.js?v=48';
-import { monta, viga, baranda, REJA, CAB, NEGRO, GOMA, VID, LED } from './gruas.js?v=28';
+import { monta, viga, baranda, REJA, CAB, NEGRO, GOMA, VID, LED } from './gruas.js?v=29';
 
 const cl = (v, a, b) => Math.min(b, Math.max(a, v)), suave = t => { t = cl(t, 0, 1); return t * t * (3 - 2 * t); }, mix = (a, b, t) => a + (b - a) * t, tono = (h, con, t) => '#' + new THREE.Color(h).lerp(new THREE.Color(con), t).getHexString(), _c = new THREE.Color();
 const BL = ['#eef0ee', 0.45, 0.04], BLB = ['#e4e6e4', 0.5, 0.05], NARANJA = ['#e2661c', 0.42, 0];

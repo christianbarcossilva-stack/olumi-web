@@ -1,7 +1,7 @@
 // Motor común (beta) · lo suelto de afuera (23/12): tanques y silos, montículos, el galpón de techo curvo, la escalera y la rampa de exterior, las señales y lo de la vereda.
 // Antes eran un cilindro, un prisma y cajas. Se arman con el obrador de naves.js: una malla por pieza con un solo material, y lo fino se dibuja solo de cerca.
 import { THREE } from './nucleo.js?v=70';
-import { Obrador, A, pie, monta, hacia, corte, canaleta, porton, extractor } from './naves.js?v=38';
+import { Obrador, A, pie, monta, hacia, corte, canaleta, porton, extractor } from './naves.js?v=39';
 import { vidrioReal } from './reflejo.js?v=1';
 import { agua, laguna } from './agua.js?v=18';
 

@@ -4,15 +4,15 @@
 import { THREE } from './nucleo.js?v=70';
 import { mergeGeometries } from 'three/addons/BufferGeometryUtils.js';
 import { vidrioReal, pisoReal } from './reflejo.js?v=1';
-import * as PO from './postes.js?v=35';
-import * as NV from './naves.js?v=38';
+import * as PO from './postes.js?v=36';
+import * as NV from './naves.js?v=39';
 import { agua, laguna, orillaNatural } from './agua.js?v=18';
-import * as DE from './deposito.js?v=33';
-import * as PU from './puerto.js?v=30';
+import * as DE from './deposito.js?v=34';
+import * as PU from './puerto.js?v=31';
 import { matTex } from './texturas.js?v=44';
 import { tanque as tanqueGeo, navieraDe, navieraAlAzar, H_CONT } from './contenedor.js?v=48';
-import * as BQ from './buques.js?v=28';
-import * as GR from './gruas.js?v=28';
+import * as BQ from './buques.js?v=29';
+import * as GR from './gruas.js?v=29';
 import { gabineteDoc, rackDoc } from './interior.js?v=20';
 import { ABERTURAS_OBRA, dibujarAbertura, compactar as compactarG, dintel, hondoNicho } from './aberturas.js?v=49';
 import { tiposDetalle } from './detalles.js?v=57';
@@ -33,11 +33,11 @@ import { oscuro, alHora } from './escena.js?v=1';
 import { manchaCampo, pintaCampo } from './vision.js?v=48';
 import { LETRAS } from './letras.js?v=45';
 import * as UR from './urbano.js?v=11';
-import * as EX from './exteriores.js?v=10';
-import * as SE from './seguridad.js?v=10';
-import * as GA from './garitas.js?v=10';
-import * as MQ from './maquinas.js?v=8';
-import * as OF from './oficinas.js?v=5';
+import * as EX from './exteriores.js?v=11';
+import * as SE from './seguridad.js?v=11';
+import * as GA from './garitas.js?v=11';
+import * as MQ from './maquinas.js?v=9';
+import * as OF from './oficinas.js?v=6';
 import { provisoria } from './gente.js?v=7';
 import { eje } from './trazo.js?v=1';
 
@@ -1297,7 +1297,7 @@ export const TIPOS = {
   galpon: { n: 'Galpón', g: 'Construcción', forma: 'punto', capa: 'base', etiqueta: p => p.nombre, siempre: true, def: { ancho: 40, fondo: 25, alto: 9, color: '#e4e8eb', techo: '#c9ced2', abierto: false, portones: 2, estilo: 'chapa', perfil: 'trapezoidal', terminacion: 'prepintada', andenes: 6, anexo: '', cubierta: 'claraboyas', desde: 1, placa: '#1F4D3A', alero: 0, losa: 22 },
     campos: [F.nombre, F.ancho('Largo (m)', 3, 600), F.fondo('Fondo (m)', 3, 300), F.alto('Alto (m)', 2.5, 30, 0.5), F.color('Color de paredes'), { k: 'techo', n: 'Color del techo', t: 'color' }, { k: 'estilo', n: 'Tipo', t: 'sel', ops: [['chapa', 'Galpón de chapa'], ['logistico', 'Nave con andenes']] }, { k: 'perfil', n: 'Chapa', t: 'sel', ops: [['trapezoidal', 'Trapezoidal'], ['acanalada', 'Acanalada (onda)']] }, { k: 'terminacion', n: 'Terminación', t: 'sel', ops: [['prepintada', 'Prepintada'], ['galvanizada', 'Galvanizada (cinc)'], ['vieja', 'Vieja, sin brillo']] }, { k: 'piso', n: 'Piso', t: 'sel', ops: [['', 'Hormigón llaneado (con brillo)'], ['hormigon', 'Hormigón rústico'], ['ob:epoxi', 'Pintura epoxi'], ['ob:adoquin', 'Adoquín']] }, { k: 'portones', n: 'Portones al frente (chapa)', t: 'num', min: 0, max: 60, paso: 1 }, { k: 'abierto', n: 'Frente abierto (tinglado)', t: 'bool' },
       { k: 'andenes', n: 'Andenes (nave)', t: 'num', min: 0, max: 80, paso: 1 }, { k: 'desde', n: 'Primer número de andén', t: 'num', min: 0, max: 999, paso: 1 }, { k: 'alero', n: 'Alero sobre los andenes (m, 0 = sin alero)', t: 'num', min: 0, max: 30, paso: 0.5 }, { k: 'losa', n: 'Piso frente a los andenes (m, 0 = sin piso)', t: 'num', min: 0, max: 60, paso: 1 }, { k: 'losaMat', n: 'Piso de la playa de andenes', t: 'sel', ops: [['hormigon', 'Hormigón'], ['adoquin', 'Adoquines']] }, { k: 'abrigo', n: 'Abrigos de goma en los portones', t: 'bool' }, { k: 'rampa', n: 'Rampa al patio (al lado del último andén)', t: 'sel', ops: [['', 'Sin rampa'], ['der', 'En la punta derecha'], ['izq', 'En la punta izquierda'], ['ambas', 'En las dos puntas']] }, { k: 'rampaLargo', n: 'Largo de la rampa (m)', t: 'num', min: 4, max: 30, paso: 0.5 }, { k: 'nivel', n: 'Portón a nivel del piso (sin andén, para autoelevador o auto)', t: 'sel', ops: [['', 'Sin portón a nivel'], ['der', 'En la punta derecha'], ['izq', 'En la punta izquierda'], ['ambas', 'En las dos puntas']] }, { k: 'colInt', n: 'Columnas adentro: cada cuántos metros (0 = sin columnas)', t: 'num', min: 0, max: 40, paso: 1 }, { k: 'puerta', n: 'Puerta de personal en el frente', t: 'sel', ops: [['', 'En la punta (contraria a la oficina)'], ['otra', 'En la otra punta'], ['no', 'Sin puerta de personal']] }, { k: 'placa', n: 'Color de las chapas de número', t: 'color' },
-      { k: 'libre', n: 'Sin inquilino (no recibe camiones)', t: 'bool' }, { k: 'anexo', n: 'Oficina al frente (nave)', t: 'sel', ops: [['', 'Sin oficina'], ['izq', 'A la izquierda'], ['der', 'A la derecha']] }, { k: 'cubierta', n: 'Techo (nave)', t: 'sel', ops: [['lisa', 'Liso'], ['claraboyas', 'Con claraboyas'], ['solar', 'Con paneles solares']] }, F.r],
+      { k: 'libre', n: 'Sin inquilino (no recibe camiones)', t: 'bool' }, { k: 'anexo', n: 'Oficina al frente (nave)', t: 'sel', ops: [['', 'Sin oficina'], ['izq', 'A la izquierda'], ['der', 'A la derecha']] }, { k: 'cubierta', n: 'Techo (nave)', t: 'sel', ops: [['lisa', 'Liso'], ['claraboyas', 'Con claraboyas'], ['solar', 'Con paneles solares']] }, { k: 'cumbrera', n: 'Cumbrera (galpón de chapa)', t: 'sel', ops: [['', 'A lo largo'], ['corta', 'A través: las aguas caen hacia las dos puntas']], si: q => q.estilo !== 'logistico' }, F.r],
     armar(p, ctx) { if (p.estilo === 'logistico') return naveLog(p, ctx); const g = NV.galpon(p, { huecos: clarasDe(p, ctx).map(o => o.h) }), w = p.ancho / 2, d = p.fondo / 2, h = p.alto; if (ctx && ctx.afuera) ctx.afuera.finos(g);
       pisoNave(g, p, w, d);
       if (oscuro()) { const nm = neon(acento()); for (const [x0, z0, x1, z1] of [[-w, -d - 0.035, w, -d], [-w, d, w, d + 0.035], [-w - 0.035, -d, -w, d], [w, -d, w + 0.035, d]]) caja(g, x0, h - 0.22, z0, x1, h - 0.18, z1, nm, false).userData.noChoca = true;

@@ -2,7 +2,7 @@
 // Antes cada uno eran decenas de cajas grises; ahora sale del obrador de naves.js en una malla (más sus vidrios y sus pantallas): cantos doblados, acero cepillado, patas con regatón, manijas y
 // pantallas que se leen. Para sumar uno: una línea en MAQUINAS y su función en HACE. El frente mira hacia z+; en los que se usan de los dos lados (GIRA), el largo va siempre por x y después se acomoda.
 import { THREE } from './nucleo.js?v=70';
-import { Obrador, monta, hacia } from './naves.js?v=38';
+import { Obrador, monta, hacia } from './naves.js?v=39';
 import { TAU, MONO, arco, vidrio, vidrios, rotulos } from './taller.js?v=8';
 
 // nombre y medidas de fábrica: ancho, fondo, alto
