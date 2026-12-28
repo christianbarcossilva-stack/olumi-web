@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Ciudad de base · paso 1b (se corre en GitHub, rama ciudad-datos): mirar cómo viene cada capa (campos, cantidades, proyección) y cómo se piden las alturas.
+# Ciudad de base · paso 1c (se corre en GitHub, rama ciudad-datos): cómo se baja una capa de la Intendencia y de dónde salen las alturas de la IDE.
 import io, json, os, re, time, zipfile, requests
 AQUI = os.path.dirname(os.path.abspath(__file__)); DATOS = os.path.join(AQUI, 'datos'); os.makedirs(DATOS, exist_ok=True)
 S = requests.Session(); S.headers['User-Agent'] = 'unitytech-ciudad/1 (+https://unitytech.uy)'
