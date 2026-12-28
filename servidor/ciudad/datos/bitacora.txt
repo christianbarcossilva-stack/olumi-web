@@ -1,0 +1,46 @@
+== Intendencia de Montevideo
+· bajado v_mdg_manzanas.zip 6830250 bytes en 3 s (2.2 MB/s)
+   manzanas · POLYGON 9239 letra utf-8 · proyección 32721 · campos [('GID', 'N', 19), ('CARPETA_CA', 'N', 19)]
+     ej: {"GID": 185307167, "CARPETA_CA": 1}
+     ej: {"GID": 185311786, "CARPETA_CA": 4665}
+· ERROR en manzanas ShapefileException Shape: Polygon or shape type: POLYGON requires non-empty points or non-empty lines. Got: points=None and lines=None
+· bajado v_sig_vias.zip 5225632 bytes en 7 s (0.7 MB/s)
+   vias · POLYLINE 33468 letra utf-8 · proyección 32721 · campos [('NOM_CALLE', 'C', 36), ('COD_DEPTO', 'N', 6), ('COD_LOCALI', 'N', 11), ('GID', 'N', 19), ('COD_NOMBRE', 'N', 11), ('TIPO', 'C', 30)]
+     ej: {"NOM_CALLE": "TAMANDUA", "COD_DEPTO": 1, "COD_LOCALI": 20, "GID": 277347, "COD_NOMBRE": 6774, "TIPO": "CALLE"}
+     ej: {"NOM_CALLE": "FLORENTINO AMEGHINO", "COD_DEPTO": 1, "COD_LOCALI": 20, "GID": 7086995, "COD_NOMBRE": 297, "TIPO": "CALLE"}
+  → centro/im-vias.json.gz 108199 bytes
+      centro 2204 de 33468
+· bajado mdg_costas.zip 63423 bytes en 2 s (0.0 MB/s)
+   costas · POLYGON 29 letra utf-8 · proyección 32721 · campos [('GID', 'N', 19), ('NOM_PLAYA', 'C', 16), ('FCREA', 'C', 29), ('UCREA', 'C', 250), ('FACT', 'C', 29), ('UACT', 'C', 250), ('IDAUDITORI', 'C', 100)]
+     ej: {"GID": 120194546, "NOM_PLAYA": "", "FCREA": "2024-10-02 17:57:45.430689", "UCREA": "usersig", "FACT": "2024-10-02 17:57:45.430689", "UACT": "usersig", "IDAUDITORI": ""}
+     ej: {"GID": 120194560, "NOM_PLAYA": "Malvín", "FCREA": "2024-10-02 17:57:45.430689", "UCREA": "usersig", "FACT": "2024-10-02 18:03:10.810296", "UACT": "usersig", "IDAUDITORI": ""}
+  → centro/im-costas.json.gz 780 bytes
+      centro 1 de 29
+· bajado v_mdg_espacios_libres.zip 10104109 bytes en 7 s (1.5 MB/s)
+   libres · POLYGON 3422 letra utf-8 · proyección 32721 · campos [('GID', 'N', 19), ('COD_NOM_ES', 'N', 11), ('NOMBRE_ESP', 'C', 37), ('NRO_ESPACI', 'N', 11), ('NOM_TIPO_E', 'C', 15), ('COD_NOM_PA', 'N', 11), ('NOM_PARQUE', 'C', 35)]
+     ej: {"GID": 4, "COD_NOM_ES": null, "NOMBRE_ESP": "", "NRO_ESPACI": 5523, "NOM_TIPO_E": "", "COD_NOM_PA": null, "NOM_PARQUE": ""}
+     ej: {"GID": 96439425, "COD_NOM_ES": 3133, "NOMBRE_ESP": "JUAN PEDRO LÓPEZ", "NRO_ESPACI": 1514, "NOM_TIPO_E": "PLAZOLETA", "COD_NOM_PA": null, "NOM_PARQUE": ""}
+  → centro/im-libres.json.gz 339623 bytes
+      centro 273 de 3422
+· bajado v_mdg_parcelas_geom.zip 19694905 bytes en 8 s (2.5 MB/s)
+   parcelas · POLYGON 208583 letra utf-8 · proyección 32721 · campos [('GID', 'N', 19), ('PADRON', 'N', 11)]
+     ej: {"GID": 25807796, "PADRON": 167642}
+     ej: {"GID": 25913718, "PADRON": 60827}
+  → centro/im-parcelas.json.gz 525071 bytes
+      centro 15190 de 208583
+· ERROR en puertas ConnectTimeout HTTPSConnectionPool(host='intgis.montevideo.gub.uy', port=443): Max retries exceeded with url: /sit/php/common/datos/generar_zip2.php?nom_tab=v_mdg_accesos&tipo=gis (Caused by ConnectTimeoutError(<HTTPSConnection(host='intgis.montevideo.gub.uy', port=443) at 0x7f7e71918650>, 'Connection to intgis.mo
+== OpenStreetMap
+· ERROR ConnectionError HTTPSConnectionPool(host='download.geofabrik.de', port=443): Max retries exceeded with url: /south-america/uruguay-latest.osm.pbf (Caused by NewConnectionError( https://download.geofabrik.de/south-america/uruguay-latest.osm.pbf
+== IDE Uruguay
+· bajado grilla-urbana.shp 528676 bytes en 4 s (0.1 MB/s)
+· bajado grilla-urbana.dbf 269956 bytes en 1 s (0.2 MB/s)
+· bajado grilla-urbana.shx 22124 bytes en 0 s (0.1 MB/s)
+· bajado grilla-urbana.prj 147 bytes en 0 s (0.0 MB/s)
+· bajado grilla-urbana.cpg 5 bytes en 0 s (0.0 MB/s)
+   grilla urbana: 2753 hojas · proyección 5381 SIRGAS-ROU98 · campos ['Nombre', 'Localidad', 'Depto', 'Remesa']
+     ej: {"Nombre": "J28C4P4", "Localidad": "Toledo", "Depto": "Canelones", "Remesa": 4} [-56.1, -34.7, -56.1, -34.7]
+   centro 33 hojas: ['K29D5N3', 'K29D5P3', 'K29D5P6', 'K29D6M1', 'K29D6M2', 'K29D6M3', 'K29D6M5', 'K29D6M6', 'K29D6M7', 'K29D6M8', 'K29D6M9', 'K29D6N1', 'K29D6N2', 'K29D6N4', 'K29D6N5', 'K29D6N7', 'K29D6N8', 'K29D6O1', 'K29D6O2', 'K29D6O3', 'K29D6O4', 'K29D6O5', 'K29D6O6', 'K29D6O7', 'K29D6O8', 'K29D6O9', 'K29D6P1', 'K29D6P2', 'K29D6P4', 'K29D6P5', 'K29D6P7', 'K29D6P8', 'K30B3N2']
+· bajado K29D5N3_MDT.tif 3277924 bytes en 7 s (0.5 MB/s)
+     MDT K29D5N3 1020 x 800 ('float32',) proyección EPSG:5382 paso (1.0, 1.0) sin dato -32767.0 bloques (1, 1020) compresión None vistas [] · min -1.00 max 6.40 media 1.34 · leído en 0.0 s caja [570315.5, 6139798.8, 571335.5, 6140598.8]
+· bajado K29D5N3_MDS.tif 265337088 bytes en 563 s (0.5 MB/s)
+     MDS K29D5N3 9195 x 7211 ('float32',) proyección EPSG:5382 paso (0.10000000000000253, 0.1) sin dato -32767.0 bloques (1, 9195) compresión None vistas [] · min -0.71 max 81.15 media 1.84 · leído en 0.0 s caja [570365.7, 6139827.3, 571285.2, 6140548.4]

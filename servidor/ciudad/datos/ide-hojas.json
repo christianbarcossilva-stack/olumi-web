@@ -1,0 +1,404 @@
+{
+"proyeccion": "GEOGCRS[\"SIRGAS-ROU98\",DATUM[\"SIRGAS-ROU98\",ELLIPSOID[\"WGS 84\",6378137,298.257223563,LENGTHUNIT[\"metre\",1]],ID[\"EPSG\",1068]],PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"Degree\",0.0174532925199433]],CS[ellipsoidal,2],AXIS[\"longitude\",east,ORDER[1],ANGLEUNIT[\"Degree\",0.0174532925199433]],AXIS[\"latitude\",north,ORDER[2],ANGLEUNIT[\"Degree\",0.0174532925199433]]]",
+"epsg": 5381,
+"zonas": {
+"centro": [
+{
+"Nombre": "K29D5N3",
+"Localidad": "Montevideo",
+"Depto": "Montevideo",
+"Remesa": 1,
+"caja": [
+-56.23,
+-34.88,
+-56.22,
+-34.87
+]
+},
+{
+"Nombre": "K29D5P3",
+"Localidad": "Montevideo",
+"Depto": "Montevideo",
+"Remesa": 1,
+"caja": [
+-56.23,
+-34.9,
+-56.22,
+-34.9
+]
+},
+{
+"Nombre": "K29D5P6",
+"Localidad": "Montevideo",
+"Depto": "Montevideo",
+"Remesa": 1,
+"caja": [
+-56.23,
+-34.91,
+-56.22,
+-34.9
+]
+},
+{
+"Nombre": "K29D6M1",
+"Localidad": "Montevideo",
+"Depto": "Montevideo",
+"Remesa": 1,
+"caja": [
+-56.22,
+-34.88,
+-56.21,
+-34.87
+]
+},
+{
+"Nombre": "K29D6M2",
+"Localidad": "Montevideo",
+"Depto": "Montevideo",
+"Remesa": 1,
+"caja": [
+-56.21,
+-34.88,
+-56.2,
+-34.87
+]
+},
+{
+"Nombre": "K29D6M3",
+"Localidad": "Montevideo",
+"Depto": "Montevideo",
+"Remesa": 1,
+"caja": [
+-56.2,
+-34.88,
+-56.19,
+-34.87
+]
+},
+{
+"Nombre": "K29D6M5",
+"Localidad": "Montevideo",
+"Depto": "Montevideo",
+"Remesa": 1,
+"caja": [
+-56.21,
+-34.89,
+-56.2,
+-34.88
+]
+},
+{
+"Nombre": "K29D6M6",
+"Localidad": "Montevideo",
+"Depto": "Montevideo",
+"Remesa": 1,
+"caja": [
+-56.2,
+-34.89,
+-56.19,
+-34.88
+]
+},
+{
+"Nombre": "K29D6M7",
+"Localidad": "Montevideo",
+"Depto": "Montevideo",
+"Remesa": 1,
+"caja": [
+-56.22,
+-34.9,
+-56.21,
+-34.89
+]
+},
+{
+"Nombre": "K29D6M8",
+"Localidad": "Montevideo",
+"Depto": "Montevideo",
+"Remesa": 1,
+"caja": [
+-56.21,
+-34.9,
+-56.2,
+-34.89
+]
+},
+{
+"Nombre": "K29D6M9",
+"Localidad": "Montevideo",
+"Depto": "Montevideo",
+"Remesa": 1,
+"caja": [
+-56.2,
+-34.9,
+-56.19,
+-34.89
+]
+},
+{
+"Nombre": "K29D6N1",
+"Localidad": "Montevideo",
+"Depto": "Montevideo",
+"Remesa": 1,
+"caja": [
+-56.19,
+-34.88,
+-56.18,
+-34.87
+]
+},
+{
+"Nombre": "K29D6N2",
+"Localidad": "Montevideo",
+"Depto": "Montevideo",
+"Remesa": 1,
+"caja": [
+-56.18,
+-34.88,
+-56.17,
+-34.87
+]
+},
+{
+"Nombre": "K29D6N4",
+"Localidad": "Montevideo",
+"Depto": "Montevideo",
+"Remesa": 1,
+"caja": [
+-56.19,
+-34.89,
+-56.18,
+-34.88
+]
+},
+{
+"Nombre": "K29D6N5",
+"Localidad": "Montevideo",
+"Depto": "Montevideo",
+"Remesa": 1,
+"caja": [
+-56.18,
+-34.89,
+-56.17,
+-34.88
+]
+},
+{
+"Nombre": "K29D6N7",
+"Localidad": "Montevideo",
+"Depto": "Montevideo",
+"Remesa": 1,
+"caja": [
+-56.19,
+-34.9,
+-56.18,
+-34.89
+]
+},
+{
+"Nombre": "K29D6N8",
+"Localidad": "Montevideo",
+"Depto": "Montevideo",
+"Remesa": 1,
+"caja": [
+-56.18,
+-34.9,
+-56.17,
+-34.89
+]
+},
+{
+"Nombre": "K29D6O1",
+"Localidad": "Montevideo",
+"Depto": "Montevideo",
+"Remesa": 1,
+"caja": [
+-56.22,
+-34.9,
+-56.21,
+-34.9
+]
+},
+{
+"Nombre": "K29D6O2",
+"Localidad": "Montevideo",
+"Depto": "Montevideo",
+"Remesa": 1,
+"caja": [
+-56.21,
+-34.9,
+-56.2,
+-34.9
+]
+},
+{
+"Nombre": "K29D6O3",
+"Localidad": "Montevideo",
+"Depto": "Montevideo",
+"Remesa": 1,
+"caja": [
+-56.2,
+-34.9,
+-56.19,
+-34.9
+]
+},
+{
+"Nombre": "K29D6O4",
+"Localidad": "Montevideo",
+"Depto": "Montevideo",
+"Remesa": 1,
+"caja": [
+-56.22,
+-34.91,
+-56.21,
+-34.9
+]
+},
+{
+"Nombre": "K29D6O5",
+"Localidad": "Montevideo",
+"Depto": "Montevideo",
+"Remesa": 1,
+"caja": [
+-56.21,
+-34.91,
+-56.2,
+-34.9
+]
+},
+{
+"Nombre": "K29D6O6",
+"Localidad": "Montevideo",
+"Depto": "Montevideo",
+"Remesa": 1,
+"caja": [
+-56.2,
+-34.91,
+-56.19,
+-34.9
+]
+},
+{
+"Nombre": "K29D6O7",
+"Localidad": "Montevideo",
+"Depto": "Montevideo",
+"Remesa": 1,
+"caja": [
+-56.22,
+-34.92,
+-56.21,
+-34.91
+]
+},
+{
+"Nombre": "K29D6O8",
+"Localidad": "Montevideo",
+"Depto": "Montevideo",
+"Remesa": 1,
+"caja": [
+-56.21,
+-34.92,
+-56.2,
+-34.91
+]
+},
+{
+"Nombre": "K29D6O9",
+"Localidad": "Montevideo",
+"Depto": "Montevideo",
+"Remesa": 1,
+"caja": [
+-56.2,
+-34.92,
+-56.19,
+-34.91
+]
+},
+{
+"Nombre": "K29D6P1",
+"Localidad": "Montevideo",
+"Depto": "Montevideo",
+"Remesa": 1,
+"caja": [
+-56.19,
+-34.9,
+-56.18,
+-34.9
+]
+},
+{
+"Nombre": "K29D6P2",
+"Localidad": "Montevideo",
+"Depto": "Montevideo",
+"Remesa": 1,
+"caja": [
+-56.18,
+-34.9,
+-56.17,
+-34.9
+]
+},
+{
+"Nombre": "K29D6P4",
+"Localidad": "Montevideo",
+"Depto": "Montevideo",
+"Remesa": 1,
+"caja": [
+-56.19,
+-34.91,
+-56.18,
+-34.9
+]
+},
+{
+"Nombre": "K29D6P5",
+"Localidad": "Montevideo",
+"Depto": "Montevideo",
+"Remesa": 1,
+"caja": [
+-56.18,
+-34.91,
+-56.17,
+-34.9
+]
+},
+{
+"Nombre": "K29D6P7",
+"Localidad": "Montevideo",
+"Depto": "Montevideo",
+"Remesa": 1,
+"caja": [
+-56.19,
+-34.92,
+-56.18,
+-34.91
+]
+},
+{
+"Nombre": "K29D6P8",
+"Localidad": "Montevideo",
+"Depto": "Montevideo",
+"Remesa": 1,
+"caja": [
+-56.18,
+-34.92,
+-56.17,
+-34.91
+]
+},
+{
+"Nombre": "K30B3N2",
+"Localidad": "Montevideo",
+"Depto": "Montevideo",
+"Remesa": 1,
+"caja": [
+-56.18,
+-34.93,
+-56.17,
+-34.92
+]
+}
+]
+}
+}
