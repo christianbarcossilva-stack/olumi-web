@@ -1,14 +1,45 @@
 == Intendencia de Montevideo
    puertas ya está
-   manzanas ya está
-   vias ya está
-   costas ya está
-   libres ya está
-   parcelas ya está
+   manzanas · POLYGON 9239 letra utf-8 · proyección 32721 · campos [('GID', 'N', 19), ('CARPETA_CA', 'N', 19)]
+     ej: {"GID": 185307167, "CARPETA_CA": 1}
+     ej: {"GID": 185311786, "CARPETA_CA": 4665}
+  → centro/im-manzanas.json.gz 161781 bytes
+      centro 852 de 9239
+  → este/im-manzanas.json.gz 35287 bytes
+      este 59 de 9239
+   vias · POLYLINE 33468 letra utf-8 · proyección 32721 · campos [('NOM_CALLE', 'C', 36), ('COD_DEPTO', 'N', 6), ('COD_LOCALI', 'N', 11), ('GID', 'N', 19), ('COD_NOMBRE', 'N', 11), ('TIPO', 'C', 30)]
+     ej: {"NOM_CALLE": "TAMANDUA", "COD_DEPTO": 1, "COD_LOCALI": 20, "GID": 277347, "COD_NOMBRE": 6774, "TIPO": "CALLE"}
+     ej: {"NOM_CALLE": "FLORENTINO AMEGHINO", "COD_DEPTO": 1, "COD_LOCALI": 20, "GID": 7086995, "COD_NOMBRE": 297, "TIPO": "CALLE"}
+  → centro/im-vias.json.gz 108199 bytes
+      centro 2204 de 33468
+  → este/im-vias.json.gz 20848 bytes
+      este 181 de 33468
+   costas · POLYGON 29 letra utf-8 · proyección 32721 · campos [('GID', 'N', 19), ('NOM_PLAYA', 'C', 16), ('FCREA', 'C', 29), ('UCREA', 'C', 250), ('FACT', 'C', 29), ('UACT', 'C', 250), ('IDAUDITORI', 'C', 100)]
+     ej: {"GID": 120194546, "NOM_PLAYA": "", "FCREA": "2024-10-02 17:57:45.430689", "UCREA": "usersig", "FACT": "2024-10-02 17:57:45.430689", "UACT": "usersig", "IDAUDITORI": ""}
+     ej: {"GID": 120194560, "NOM_PLAYA": "Malvín", "FCREA": "2024-10-02 17:57:45.430689", "UCREA": "usersig", "FACT": "2024-10-02 18:03:10.810296", "UACT": "usersig", "IDAUDITORI": ""}
+  → centro/im-costas.json.gz 780 bytes
+      centro 1 de 29
+  → este/im-costas.json.gz 137 bytes
+      este 0 de 29
+   libres · POLYGON 3422 letra utf-8 · proyección 32721 · campos [('GID', 'N', 19), ('COD_NOM_ES', 'N', 11), ('NOMBRE_ESP', 'C', 37), ('NRO_ESPACI', 'N', 11), ('NOM_TIPO_E', 'C', 15), ('COD_NOM_PA', 'N', 11), ('NOM_PARQUE', 'C', 35)]
+     ej: {"GID": 4, "COD_NOM_ES": null, "NOMBRE_ESP": "", "NRO_ESPACI": 5523, "NOM_TIPO_E": "", "COD_NOM_PA": null, "NOM_PARQUE": ""}
+     ej: {"GID": 96439425, "COD_NOM_ES": 3133, "NOMBRE_ESP": "JUAN PEDRO LÓPEZ", "NRO_ESPACI": 1514, "NOM_TIPO_E": "PLAZOLETA", "COD_NOM_PA": null, "NOM_PARQUE": ""}
+  → centro/im-libres.json.gz 339623 bytes
+      centro 273 de 3422
+  → este/im-libres.json.gz 6275 bytes
+      este 4 de 3422
+   parcelas · POLYGON 208583 letra utf-8 · proyección 32721 · campos [('GID', 'N', 19), ('PADRON', 'N', 11)]
+     ej: {"GID": 25807796, "PADRON": 167642}
+     ej: {"GID": 25913718, "PADRON": 60827}
+  → centro/im-parcelas.json.gz 525071 bytes
+      centro 15190 de 208583
+  → este/im-parcelas.json.gz 51784 bytes
+      este 762 de 208583
 == OpenStreetMap
-· 200 3757190 bytes en 2 s https://overpass-api.de/api/interpreter
-  → centro/osm.json.gz 324405 bytes
-   centro 5540 cosas · {'highway': 2077, 'natural': 442, 'man_made': 14, 'barrier': 334, 'landuse': 329, 'leisure': 58, 'building': 2262, 'amenity': 44, 'railway': 93, 'waterway': 1}
+   centro ya está
+· 200 184033 bytes en 1 s https://overpass-api.de/api/interpreter
+  → este/osm.json.gz 17143 bytes
+   este 272 cosas · {'highway': 190, 'landuse': 18, 'waterway': 13, 'building': 23, 'leisure': 5, 'amenity': 3, 'barrier': 20}
 == IDE Uruguay
 · ya estaba grilla-urbana.shp 528676
 · ya estaba grilla-urbana.dbf 269956
@@ -16,6 +47,7 @@
 · ya estaba grilla-urbana.prj 147
 · ya estaba grilla-urbana.cpg 5
    centro 33 hojas
+   este 12 hojas
      K29D5N3 ya estaba
      K29D5P3 ya estaba
      K29D5P6 ya estaba
@@ -49,3 +81,32 @@
      K29D6P7 ya estaba
      K29D6P8 ya estaba
      K30B3N2 ya estaba
+· bajado J29C1N6_MDT.tif 3866752 bytes en 4 s (1.0 MB/s)
+· bajado J29C1N3_MDT.tif 3866752 bytes en 5 s (0.8 MB/s)
+· bajado J29C1N5_MDT.tif 3866752 bytes en 7 s (0.6 MB/s)
+· reintento 1 ConnectionError https://visualizador.ide.uy/descargas/datos/CU_Remesa_01/01_MDT_MDS/01_Ciudad_MVD/02_MDS_GeoTIFF_Resolucion_10cm/J29C2M1
+· bajado J29C1N2_MDT.tif 3866752 bytes en 8 s (0.5 MB/s)
+     J29C1N2 921 x 840 · superficie de 23.9 a 71.0 m · 98 % con dato · 64 s · 1852 KB
+     J29C1N3 921 x 840 · superficie de 17.2 a 71.4 m · 98 % con dato · 51 s · 1825 KB
+     J29C1N5 921 x 840 · superficie de 17.1 a 69.8 m · 98 % con dato · 52 s · 1822 KB
+     J29C1N6 921 x 840 · superficie de 20.4 a 67.2 m · 98 % con dato · 43 s · 1794 KB
+· bajado J29C2M2_MDT.tif 1487264 bytes en 5 s (0.3 MB/s)
+· bajado J29C1N8_MDT.tif 3862988 bytes en 8 s (0.5 MB/s)
+     J29C1N8 921 x 840 · superficie de 28.4 a 88.0 m · 98 % con dato · 72 s · 1802 KB
+· reintento 1 ConnectionError https://visualizador.ide.uy/descargas/datos/CU_Remesa_01/01_MDT_MDS/01_Ciudad_MVD/02_MDS_GeoTIFF_Resolucion_10cm/J29C2M5
+· reintento 1 ConnectionError https://visualizador.ide.uy/descargas/datos/CU_Remesa_01/01_MDT_MDS/01_Ciudad_MVD/02_MDS_GeoTIFF_Resolucion_10cm/J29C2M1
+· bajado J29C1N9_MDT.tif 3866752 bytes en 5 s (0.7 MB/s)
+     J29C1N9 921 x 840 · superficie de 25.9 a 68.3 m · 98 % con dato · 90 s · 1816 KB
+· reintento 1 ConnectionError https://visualizador.ide.uy/descargas/datos/CU_Remesa_01/01_MDT_MDS/01_Ciudad_MVD/02_MDS_GeoTIFF_Resolucion_10cm/J29C2M4
+· reintento 1 ConnectionError https://visualizador.ide.uy/descargas/datos/CU_Remesa_01/01_MDT_MDS/01_Ciudad_MVD/02_MDS_GeoTIFF_Resolucion_10cm/J29C2M5
+· bajado J29C2M1_MDT.tif 3844168 bytes en 7 s (0.6 MB/s)
+     J29C2M1 916 x 840 · superficie de 16.6 a 54.4 m · 31 % con dato · 136 s · 581 KB
+     J29C2M2 716 x 435 · superficie de 13.5 a 40.4 m · 57 % con dato · 39 s · 420 KB
+· bajado J29C2M4_MDT.tif 3866752 bytes en 4 s (0.9 MB/s)
+     J29C2M4 921 x 840 · superficie de 8.6 a 62.0 m · 97 % con dato · 86 s · 1804 KB
+· bajado J29C2M7_MDT.tif 3866752 bytes en 3 s (1.2 MB/s)
+· bajado J29C2M8_MDT.tif 3832876 bytes en 5 s (0.7 MB/s)
+· bajado J29C2M5_MDT.tif 3516724 bytes en 6 s (0.6 MB/s)
+     J29C2M5 905 x 836 · superficie de 15.7 a 45.9 m · 80 % con dato · 117 s · 1453 KB
+     J29C2M7 921 x 840 · superficie de 18.2 a 57.1 m · 98 % con dato · 49 s · 1822 KB
+     J29C2M8 425 x 836 · superficie de 13.4 a 53.6 m · 46 % con dato · 20 s · 408 KB
