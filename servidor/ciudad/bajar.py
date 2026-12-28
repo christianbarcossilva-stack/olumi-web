@@ -94,28 +94,38 @@ def intendencia():
         except Exception as e: di('· ERROR en', capa, type(e).__name__, str(e)[:300])
 
 # ---------------------------------------------------------------- OpenStreetMap
+# Por la API Overpass (el extracto entero de Geofabrik no contesta desde GitHub): solo lo de la zona.
 def osm():
     di('== OpenStreetMap')
-    if all(os.path.exists(os.path.join(DATOS, z, 'osm.json.gz')) for z in ZONAS): di('   ya está'); return
-    f = baja('https://download.geofabrik.de/south-america/uruguay-latest.osm.pbf', 'uruguay.osm.pbf')
-    if not f: return
-    CL = ('building', 'highway', 'railway', 'natural', 'leisure', 'landuse', 'waterway', 'barrier', 'man_made', 'amenity', 'aeroway', 'bridge', 'tourism', 'historic')
     for z, (s_, w, n, e) in ZONAS.items():
-        try:
-            a = os.path.join(CACHE, z + '.osm.pbf'); g = os.path.join(CACHE, z + '.geojsonseq')
-            subprocess.run(['osmium', 'extract', '-O', '-b', '%f,%f,%f,%f' % (w, s_, e, n), '-s', 'smart', '-o', a, f], check=True); subprocess.run(['osmium', 'export', '-O', '-f', 'geojsonseq', '--geometry-types=point,linestring,polygon', '-o', g, a], check=True)
-            F = []; cu = {}
-            for ln in open(g, encoding='utf-8'):
-                ln = ln.strip('\x1e\n ')
-                if not ln: continue
-                o = json.loads(ln); p = o.get('properties') or {}; ge = o.get('geometry') or {}; k = next((c for c in CL if c in p), None)
-                if not k or (ge.get('type') == 'Point' and not (p.get('natural') == 'tree' or p.get('highway') in ('traffic_signals', 'street_lamp', 'bus_stop') or p.get('man_made') or p.get('amenity') in ('bench', 'waste_basket', 'fountain'))): continue
-                red = lambda c: [[round(x, 7), round(y, 7)] for x, y in c]; t = ge.get('type'); c = ge.get('coordinates')
-                c = red([c])[0] if t == 'Point' else red(c) if t == 'LineString' else [red(r) for r in c] if t == 'Polygon' else [[red(r) for r in pol] for pol in c] if t == 'MultiPolygon' else None
-                if c is None: continue
-                F.append([p, t, c]); cu[k] = cu.get(k, 0) + 1
-            guarda('%s/osm.json.gz' % z, {'fuente': '© colaboradores de OpenStreetMap (ODbL), extracto de Geofabrik', 'f': F}); di('  ', z, len(F), 'cosas ·', cu)
-        except Exception as e: di('· ERROR en OSM', z, type(e).__name__, str(e)[:300])
+        if os.path.exists(os.path.join(DATOS, z, 'osm.json.gz')): di('  ', z, 'ya está'); continue
+        caja = '(%f,%f,%f,%f)' % (s_, w, n, e)
+        q = '[out:json][timeout:240][maxsize:536870912];(' + ''.join(t + caja + ';' for t in ['way["building"]', 'relation["building"]["type"="multipolygon"]', 'way["highway"]', 'way["railway"]', 'node["natural"="tree"]', 'way["barrier"]',
+            'way["leisure"]', 'way["landuse"]', 'way["natural"]', 'way["man_made"]', 'way["waterway"]', 'way["amenity"="parking"]', 'node["highway"~"traffic_signals|bus_stop|street_lamp"]']) + ');out tags geom;'
+        d = None
+        for srv in ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter']:
+            try:
+                t0 = time.time(); r = S.post(srv, data={'data': q}, timeout=400); di('·', r.status_code, len(r.content), 'bytes en %.0f s' % (time.time() - t0), srv)
+                if r.status_code == 200 and r.content[:1] == b'{': d = r.json(); break
+            except Exception as ex: di('· ERROR', type(ex).__name__, str(ex)[:120], srv)
+            time.sleep(10)
+        if not d: di('  ', z, 'sin OpenStreetMap esta vez'); continue
+        F = []; cu = {}; red = lambda g: [[round(p['lon'], 7), round(p['lat'], 7)] for p in g]
+        for o in d.get('elements', []):
+            p = o.get('tags') or {}; k = next((c for c in ('building', 'highway', 'railway', 'natural', 'leisure', 'landuse', 'waterway', 'barrier', 'man_made', 'amenity') if c in p), None)
+            if not k: continue
+            if o['type'] == 'node': F.append([p, 'Point', [round(o['lon'], 7), round(o['lat'], 7)]])
+            elif o['type'] == 'way' and o.get('geometry'):
+                g = red(o['geometry']); cerr = len(g) >= 4 and g[0] == g[-1]; lin = k in ('highway', 'railway', 'barrier', 'waterway') and p.get('area') != 'yes' or p.get('natural') == 'coastline'
+                F.append([p, 'Polygon', [g]] if cerr and not lin else [p, 'LineString', g])
+            elif o['type'] == 'relation':
+                for m in o.get('members', []):   # cada contorno de afuera que venga cerrado, como un polígono suelto
+                    if m.get('role') == 'outer' and m.get('geometry'):
+                        g = red(m['geometry'])
+                        if len(g) >= 4 and g[0] == g[-1]: F.append([p, 'Polygon', [g]])
+            else: continue
+            cu[k] = cu.get(k, 0) + 1
+        guarda('%s/osm.json.gz' % z, {'fuente': '© colaboradores de OpenStreetMap (ODbL), por la API Overpass', 'f': F}); di('  ', z, len(F), 'cosas ·', cu)
 
 # ---------------------------------------------------------------- IDE Uruguay: el terreno y la superficie de cada hoja, a 1 m
 # Una hoja de superficie pesa unos 265 MB (10 cm, sin comprimir) y el servidor da medio MB por segundo. No hace falta bajarla entera: viene una fila por tira,
