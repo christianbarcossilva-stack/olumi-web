@@ -8,7 +8,8 @@ import gzip, io, json, os, re, struct, subprocess, sys, time, zipfile, requests,
 from concurrent.futures import ThreadPoolExecutor
 from pyproj import CRS, Transformer
 AQUI = os.path.dirname(os.path.abspath(__file__)); DATOS = os.path.join(AQUI, 'datos'); CACHE = os.path.expanduser('~/ciudad-cache'); os.makedirs(DATOS, exist_ok=True); os.makedirs(CACHE, exist_ok=True)
-ZONAS = {'centro': (-34.920, -56.228, -34.878, -56.178)}   # sur, oeste, norte, este: el puerto, Ciudad Vieja, Centro y Aguada
+ZONAS = {'centro': (-34.920, -56.228, -34.878, -56.178),   # sur, oeste, norte, este: el puerto, Ciudad Vieja, Centro y Aguada
+         'este': (-34.8515, -56.1128, -34.8334, -56.0855)}       # unas 20 baldosas al este, sobre Camino Maldonado
 S = requests.Session(); S.headers['User-Agent'] = 'unitytech-ciudad/1 (+https://unitytech.uy)'
 L = []
 def di(*a):
