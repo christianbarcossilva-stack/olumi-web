@@ -1,34 +1,14 @@
 == Intendencia de Montevideo
-· bajado v_mdg_accesos.zip 14138895 bytes en 6 s (2.3 MB/s)
-   puertas · POINT 377341 letra utf-8 · proyección 32721 · campos [('GID', 'N', 19), ('PADRON', 'N', 11), ('COD_NOMBRE', 'N', 11), ('NOM_CALLE', 'C', 36), ('NUM_PUERTA', 'N', 6), ('LETRA', 'C', 5), ('PARIDAD', 'C', 1)]
-     ej: {"GID": 148463570, "PADRON": 69974, "COD_NOMBRE": 687, "NOM_CALLE": "MARCOS DE AVELLANEDA", "NUM_PUERTA": 4292, "LETRA": "", "PARIDAD": ""}
-     ej: {"GID": 148741032, "PADRON": 57431, "COD_NOMBRE": 1185, "NOM_CALLE": "AV BUSCHENTAL", "NUM_PUERTA": 3330, "LETRA": "", "PARIDAD": ""}
-  → ciudad/puertas.json.gz 7551395 bytes
-   manzanas · POLYGON 9239 letra utf-8 · proyección 32721 · campos [('GID', 'N', 19), ('CARPETA_CA', 'N', 19)]
-     ej: {"GID": 185307167, "CARPETA_CA": 1}
-     ej: {"GID": 185311786, "CARPETA_CA": 4665}
-  → centro/im-manzanas.json.gz 161781 bytes
-      centro 852 de 9239
+   puertas ya está
+   manzanas ya está
    vias ya está
    costas ya está
    libres ya está
    parcelas ya está
 == OpenStreetMap
-· reintento 1 ConnectionError https://download.geofabrik.de/south-america/uruguay-latest.osm.pbf
-· reintento 2 ConnectionError https://download.geofabrik.de/south-america/uruguay-latest.osm.pbf
-· reintento 3 ConnectionError https://download.geofabrik.de/south-america/uruguay-latest.osm.pbf
-· reintento 4 ConnectionError https://download.geofabrik.de/south-america/uruguay-latest.osm.pbf
-· ERROR RuntimeError no contestó: https://download.geofabrik.de/south-america/uruguay-latest.osm.pbf https://download.geofabrik.de/south-america/uruguay-latest.osm.pbf
-· reintento 1 ConnectionError https://download.geofabrik.de/south-america/uruguay-latest.osm.pbf
-· reintento 2 ConnectionError https://download.geofabrik.de/south-america/uruguay-latest.osm.pbf
-· reintento 3 ConnectionError https://download.geofabrik.de/south-america/uruguay-latest.osm.pbf
-· reintento 4 ConnectionError https://download.geofabrik.de/south-america/uruguay-latest.osm.pbf
-· ERROR RuntimeError no contestó: https://download.geofabrik.de/south-america/uruguay-latest.osm.pbf https://download.geofabrik.de/south-america/uruguay-latest.osm.pbf
-· reintento 1 ConnectionError https://download.geofabrik.de/south-america/uruguay-latest.osm.pbf
-· reintento 2 ConnectionError https://download.geofabrik.de/south-america/uruguay-latest.osm.pbf
-· reintento 3 ConnectionError https://download.geofabrik.de/south-america/uruguay-latest.osm.pbf
-· reintento 4 ConnectionError https://download.geofabrik.de/south-america/uruguay-latest.osm.pbf
-· ERROR RuntimeError no contestó: https://download.geofabrik.de/south-america/uruguay-latest.osm.pbf https://download.geofabrik.de/south-america/uruguay-latest.osm.pbf
+· 200 3757190 bytes en 2 s https://overpass-api.de/api/interpreter
+  → centro/osm.json.gz 324405 bytes
+   centro 5540 cosas · {'highway': 2077, 'natural': 442, 'man_made': 14, 'barrier': 334, 'landuse': 329, 'leisure': 58, 'building': 2262, 'amenity': 44, 'railway': 93, 'waterway': 1}
 == IDE Uruguay
 · ya estaba grilla-urbana.shp 528676
 · ya estaba grilla-urbana.dbf 269956
@@ -36,86 +16,36 @@
 · ya estaba grilla-urbana.prj 147
 · ya estaba grilla-urbana.cpg 5
    centro 33 hojas
-· reintento 1 ConnectionError https://visualizador.ide.uy/descargas/datos/CU_Remesa_01/01_MDT_MDS/01_Ciudad_MVD/02_MDS_GeoTIFF_Resolucion_10cm/K29D5N3
-· bajado K29D5P3_MDT.tif 1047532 bytes en 3 s (0.4 MB/s)
-· bajado K29D5P6_MDT.tif 1923484 bytes en 3 s (0.6 MB/s)
-· bajado K29D6M1_MDT.tif 1820804 bytes en 4 s (0.4 MB/s)
-· reintento 1 ConnectionError https://visualizador.ide.uy/descargas/datos/CU_Remesa_01/01_MDT_MDS/01_Ciudad_MVD/02_MDS_GeoTIFF_Resolucion_10cm/K29D6M5
-· bajado K29D6M2_MDT.tif 3840084 bytes en 5 s (0.8 MB/s)
-· ya estaba K29D5N3_MDT.tif 3277924
-     K29D5N3 919 x 721 · superficie de -0.7 a 81.1 m · 39 % con dato · 90 s · 251 KB
-     K29D5P3 467 x 454 · superficie de -1.1 a 4.1 m · 32 % con dato · 23 s · 14 KB
-     K29D5P6 479 x 835 · superficie de -0.9 a 75.0 m · 29 % con dato · 37 s · 95 KB
-     K29D6M1 916 x 400 · superficie de -0.8 a 18.9 m · 51 % con dato · 45 s · 157 KB
-     K29D6M2 916 x 839 · superficie de -1.4 a 57.8 m · 83 % con dato · 57 s · 1234 KB
-· bajado K29D6M3_MDT.tif 3855124 bytes en 7 s (0.6 MB/s)
-     K29D6M3 920 x 839 · superficie de 1.4 a 65.7 m · 98 % con dato · 69 s · 1797 KB
-· bajado K29D6M5_MDT.tif 1876868 bytes en 8 s (0.2 MB/s)
-     K29D6M5 466 x 835 · superficie de -0.8 a 37.4 m · 71 % con dato · 73 s · 233 KB
-· reintento 1 ConnectionError https://visualizador.ide.uy/descargas/datos/CU_Remesa_01/01_MDT_MDS/01_Ciudad_MVD/02_MDS_GeoTIFF_Resolucion_10cm/K29D6M8
-· bajado K29D6M7_MDT.tif 1649420 bytes en 6 s (0.3 MB/s)
-· reintento 1 ConnectionError https://visualizador.ide.uy/descargas/datos/CU_Remesa_01/01_MDT_MDS/01_Ciudad_MVD/02_MDS_GeoTIFF_Resolucion_10cm/K29D6M8
-· bajado K29D6M6_MDT.tif 3855124 bytes en 13 s (0.3 MB/s)
-     K29D6M6 920 x 839 · superficie de -0.9 a 71.4 m · 98 % con dato · 94 s · 1569 KB
-     K29D6M7 657 x 537 · superficie de -0.7 a 2.9 m · 71 % con dato · 56 s · 17 KB
-· bajado K29D6M9_MDT.tif 3855124 bytes en 5 s (0.8 MB/s)
-· bajado K29D6M8_MDT.tif 3838724 bytes en 6 s (0.6 MB/s)
-     K29D6M8 920 x 835 · superficie de -1.1 a 43.7 m · 86 % con dato · 100 s · 272 KB
-     K29D6M9 920 x 839 · superficie de -12.1 a 163.2 m · 98 % con dato · 87 s · 1427 KB
-· reintento 1 ConnectionError https://visualizador.ide.uy/descargas/datos/CU_Remesa_01/01_MDT_MDS/01_Ciudad_MVD/02_MDS_GeoTIFF_Resolucion_10cm/K29D6N2
-· bajado K29D6N1_MDT.tif 3855124 bytes en 8 s (0.5 MB/s)
-     K29D6N1 920 x 839 · superficie de 5.8 a 112.4 m · 98 % con dato · 92 s · 1837 KB
-· bajado K29D6N4_MDT.tif 3855124 bytes en 4 s (0.9 MB/s)
-· reintento 1 ConnectionError https://visualizador.ide.uy/descargas/datos/CU_Remesa_01/01_MDT_MDS/01_Ciudad_MVD/02_MDS_GeoTIFF_Resolucion_10cm/K29D6N7
-· bajado K29D6N5_MDT.tif 3855124 bytes en 8 s (0.5 MB/s)
-· bajado K29D6N2_MDT.tif 3858884 bytes en 11 s (0.3 MB/s)
-     K29D6N2 920 x 839 · superficie de 11.0 a 65.0 m · 98 % con dato · 101 s · 1813 KB
-     K29D6N4 920 x 839 · superficie de 6.0 a 61.5 m · 98 % con dato · 44 s · 1697 KB
-     K29D6N5 920 x 839 · superficie de 11.1 a 59.2 m · 98 % con dato · 62 s · 1941 KB
-· reintento 1 ConnectionError https://visualizador.ide.uy/descargas/datos/CU_Remesa_01/01_MDT_MDS/01_Ciudad_MVD/02_MDS_GeoTIFF_Resolucion_10cm/K29D6N8
-· reintento 1 ConnectionError https://visualizador.ide.uy/descargas/datos/CU_Remesa_01/01_MDT_MDS/01_Ciudad_MVD/02_MDS_GeoTIFF_Resolucion_10cm/K29D6O1
-· reintento 1 ConnectionError https://visualizador.ide.uy/descargas/datos/CU_Remesa_01/01_MDT_MDS/01_Ciudad_MVD/02_MDS_GeoTIFF_Resolucion_10cm/K29D6N8
-· bajado K29D6N7_MDT.tif 3855124 bytes en 12 s (0.3 MB/s)
-     K29D6N7 920 x 839 · superficie de 4.0 a 75.9 m · 98 % con dato · 118 s · 1793 KB
-· reintento 1 ConnectionError https://visualizador.ide.uy/descargas/datos/CU_Remesa_01/01_MDT_MDS/01_Ciudad_MVD/02_MDS_GeoTIFF_Resolucion_10cm/K29D6O1
-· bajado K29D6N8_MDT.tif 3855124 bytes en 7 s (0.6 MB/s)
-     K29D6N8 920 x 839 · superficie de 15.5 a 66.7 m · 98 % con dato · 124 s · 1851 KB
-· bajado K29D6O2_MDT.tif 3855124 bytes en 8 s (0.5 MB/s)
-· reintento 1 ConnectionError https://visualizador.ide.uy/descargas/datos/CU_Remesa_01/01_MDT_MDS/01_Ciudad_MVD/02_MDS_GeoTIFF_Resolucion_10cm/K29D6O5
-· bajado K29D6O1_MDT.tif 3842824 bytes en 15 s (0.3 MB/s)
-     K29D6O1 920 x 837 · superficie de -1.8 a 98.5 m · 89 % con dato · 147 s · 397 KB
-     K29D6O2 920 x 839 · superficie de -5.1 a 103.5 m · 98 % con dato · 107 s · 985 KB
-· bajado K29D6O3_MDT.tif 3855124 bytes en 9 s (0.4 MB/s)
-     K29D6O3 920 x 839 · superficie de -4.1 a 82.9 m · 98 % con dato · 83 s · 1620 KB
-· bajado K29D6O7_MDT.tif 591164 bytes en 2 s (0.3 MB/s)
-· reintento 1 ConnectionError https://visualizador.ide.uy/descargas/datos/CU_Remesa_01/01_MDT_MDS/01_Ciudad_MVD/02_MDS_GeoTIFF_Resolucion_10cm/K29D6O5
-· bajado K29D6O8_MDT.tif 762588 bytes en 2 s (0.4 MB/s)
-· bajado K29D6O4_MDT.tif 3847268 bytes en 10 s (0.4 MB/s)
-     K29D6O4 920 x 839 · superficie de -1.1 a 52.0 m · 97 % con dato · 99 s · 1266 KB
-· bajado K29D6O6_MDT.tif 3855124 bytes en 1 s (3.2 MB/s)
-· bajado K29D6O9_MDT.tif 1945376 bytes en 4 s (0.5 MB/s)
-· reintento 1 ConnectionError https://visualizador.ide.uy/descargas/datos/CU_Remesa_01/01_MDT_MDS/01_Ciudad_MVD/02_MDS_GeoTIFF_Resolucion_10cm/K29D6P2
-· reintento 1 ConnectionError https://visualizador.ide.uy/descargas/datos/CU_Remesa_01/01_MDT_MDS/01_Ciudad_MVD/02_MDS_GeoTIFF_Resolucion_10cm/K29D6P1
-· bajado K29D6O5_MDT.tif 3855124 bytes en 13 s (0.3 MB/s)
-     K29D6O5 920 x 839 · superficie de -0.8 a 102.9 m · 95 % con dato · 134 s · 1485 KB
-     K29D6O6 920 x 839 · superficie de -4.7 a 127.0 m · 98 % con dato · 69 s · 1864 KB
-     K29D6O7 913 x 119 · superficie de -0.7 a 4.2 m · 36 % con dato · 18 s · 4 KB
-     K29D6O8 914 x 151 · superficie de -0.7 a -0.7 m · 24 % con dato · 16 s · 2 KB
-     K29D6O9 914 x 433 · superficie de -0.8 a 54.4 m · 56 % con dato · 21 s · 121 KB
-· reintento 1 ConnectionError https://visualizador.ide.uy/descargas/datos/CU_Remesa_01/01_MDT_MDS/01_Ciudad_MVD/02_MDS_GeoTIFF_Resolucion_10cm/K29D6P4
-· reintento 1 ConnectionError https://visualizador.ide.uy/descargas/datos/CU_Remesa_01/01_MDT_MDS/01_Ciudad_MVD/02_MDS_GeoTIFF_Resolucion_10cm/K29D6P1
-· bajado K29D6P4_MDT.tif 3855124 bytes en 9 s (0.4 MB/s)
-· bajado K29D6P2_MDT.tif 3855124 bytes en 12 s (0.3 MB/s)
-· bajado K29D6P1_MDT.tif 3855124 bytes en 4 s (0.9 MB/s)
-     K29D6P1 920 x 839 · superficie de 3.1 a 121.3 m · 98 % con dato · 126 s · 1873 KB
-     K29D6P2 920 x 839 · superficie de 16.0 a 103.4 m · 98 % con dato · 108 s · 1866 KB
-     K29D6P4 920 x 839 · superficie de 6.0 a 147.8 m · 98 % con dato · 93 s · 1884 KB
-· bajado K29D6P5_MDT.tif 3855124 bytes en 4 s (1.0 MB/s)
-     K29D6P5 920 x 839 · superficie de 5.8 a 72.7 m · 98 % con dato · 82 s · 1953 KB
-· bajado K30B3N2_MDT.tif 1611212 bytes en 3 s (0.6 MB/s)
-· bajado K29D6P7_MDT.tif 2308584 bytes en 5 s (0.5 MB/s)
-     K29D6P7 917 x 535 · superficie de -0.7 a 59.3 m · 93 % con dato · 46 s · 693 KB
-· reintento 1 ConnectionError https://visualizador.ide.uy/descargas/datos/CU_Remesa_01/01_MDT_MDS/01_Ciudad_MVD/02_MDS_GeoTIFF_Resolucion_10cm/K29D6P8
-· bajado K29D6P8_MDT.tif 3843844 bytes en 9 s (0.4 MB/s)
-     K29D6P8 917 x 839 · superficie de -0.3 a 50.8 m · 70 % con dato · 96 s · 677 KB
-     K30B3N2 403 x 835 · superficie de -0.2 a 31.0 m · 83 % con dato · 22 s · 280 KB
+     K29D5N3 ya estaba
+     K29D5P3 ya estaba
+     K29D5P6 ya estaba
+     K29D6M1 ya estaba
+     K29D6M2 ya estaba
+     K29D6M3 ya estaba
+     K29D6M5 ya estaba
+     K29D6M6 ya estaba
+     K29D6M7 ya estaba
+     K29D6M8 ya estaba
+     K29D6M9 ya estaba
+     K29D6N1 ya estaba
+     K29D6N2 ya estaba
+     K29D6N4 ya estaba
+     K29D6N5 ya estaba
+     K29D6N7 ya estaba
+     K29D6N8 ya estaba
+     K29D6O1 ya estaba
+     K29D6O2 ya estaba
+     K29D6O3 ya estaba
+     K29D6O4 ya estaba
+     K29D6O5 ya estaba
+     K29D6O6 ya estaba
+     K29D6O7 ya estaba
+     K29D6O8 ya estaba
+     K29D6O9 ya estaba
+     K29D6P1 ya estaba
+     K29D6P2 ya estaba
+     K29D6P4 ya estaba
+     K29D6P5 ya estaba
+     K29D6P7 ya estaba
+     K29D6P8 ya estaba
+     K30B3N2 ya estaba
