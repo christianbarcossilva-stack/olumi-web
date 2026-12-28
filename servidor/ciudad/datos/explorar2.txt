@@ -1,28 +1,28 @@
 == Intendencia: cómo viene cada capa
-· 200 text/html; charset=UTF-8 417 6.5s https://intgis.montevideo.gub.uy/sit/php/common/datos/generar_zip2.php?nom_tab=v_mdg_manzanas&tipo=gis
+· 200 text/html; charset=UTF-8 417 2.6s https://intgis.montevideo.gub.uy/sit/php/common/datos/generar_zip2.php?nom_tab=v_mdg_manzanas&tipo=gis
     no es zip:  Por favor aguarde mientras se procesan los datos... Listo Descargando... 
-· 200 text/html; charset=UTF-8 413 138.6s https://intgis.montevideo.gub.uy/sit/php/common/datos/generar_zip2.php?nom_tab=v_sig_vias&tipo=gis
+· 200 text/html; charset=UTF-8 413 2.0s https://intgis.montevideo.gub.uy/sit/php/common/datos/generar_zip2.php?nom_tab=v_sig_vias&tipo=gis
     no es zip:  Por favor aguarde mientras se procesan los datos... Listo Descargando... 
-· 200 text/html; charset=UTF-8 416 3.1s https://intgis.montevideo.gub.uy/sit/php/common/datos/generar_zip2.php?nom_tab=v_mdg_accesos&tipo=gis
+· 200 text/html; charset=UTF-8 416 1.0s https://intgis.montevideo.gub.uy/sit/php/common/datos/generar_zip2.php?nom_tab=v_mdg_accesos&tipo=gis
     no es zip:  Por favor aguarde mientras se procesan los datos... Listo Descargando... 
-· 200 text/html; charset=UTF-8 422 0.9s https://intgis.montevideo.gub.uy/sit/php/common/datos/generar_zip2.php?nom_tab=v_mdg_parcelas_geom&tipo=gis
+· 200 text/html; charset=UTF-8 422 3.2s https://intgis.montevideo.gub.uy/sit/php/common/datos/generar_zip2.php?nom_tab=v_mdg_parcelas_geom&tipo=gis
     no es zip:  Por favor aguarde mientras se procesan los datos... Listo Descargando... 
-· 200 text/html; charset=UTF-8 413 3.3s https://intgis.montevideo.gub.uy/sit/php/common/datos/generar_zip2.php?nom_tab=mdg_costas&tipo=gis
+· 200 text/html; charset=UTF-8 413 1.0s https://intgis.montevideo.gub.uy/sit/php/common/datos/generar_zip2.php?nom_tab=mdg_costas&tipo=gis
     no es zip:  Por favor aguarde mientras se procesan los datos... Listo Descargando... 
-· 200 text/html; charset=UTF-8 424 2.7s https://intgis.montevideo.gub.uy/sit/php/common/datos/generar_zip2.php?nom_tab=v_mdg_espacios_libres&tipo=gis
+· 200 text/html; charset=UTF-8 424 4.2s https://intgis.montevideo.gub.uy/sit/php/common/datos/generar_zip2.php?nom_tab=v_mdg_espacios_libres&tipo=gis
     no es zip:  Por favor aguarde mientras se procesan los datos... Listo Descargando... 
-· 200 text/html; charset=UTF-8 159 37.1s https://intgis.montevideo.gub.uy/sit/php/common/datos/generar_zip2.php?nom_tab=v_mdg_espacios_publicos&tipo=gis
+· 200 text/html; charset=UTF-8 159 3.3s https://intgis.montevideo.gub.uy/sit/php/common/datos/generar_zip2.php?nom_tab=v_mdg_espacios_publicos&tipo=gis
     no es zip:  Por favor aguarde mientras se procesan los datos... ERROR - Error generando y comprimiendo shapefile
-· 200 text/html; charset=UTF-8 422 5.7s https://intgis.montevideo.gub.uy/sit/php/common/datos/generar_zip2.php?nom_tab=mdg_espacios_libres&tipo=gis
+· 200 text/html; charset=UTF-8 422 7.9s https://intgis.montevideo.gub.uy/sit/php/common/datos/generar_zip2.php?nom_tab=mdg_espacios_libres&tipo=gis
     no es zip:  Por favor aguarde mientras se procesan los datos... Listo Descargando... 
 == IDE: hojas urbanas
-· 200 text/html;charset=ISO-8859-1 1856 1.7s https://visualizador.ide.uy/descargas/datos/Grillas/
+· 200 text/html;charset=ISO-8859-1 1856 1.8s https://visualizador.ide.uy/descargas/datos/Grillas/
     Grillas/ 4 [('/descargas/datos/', '- '), ('Nacional/', '- '), ('Remesas_Nacionales.rar', '11K'), ('Urbana/', '- ')]
-· 404 text/html; charset=iso-8859-1 238 0.1s https://visualizador.ide.uy/descargas/datos/Grillas//descargas/datos/
+· 404 text/html; charset=iso-8859-1 238 0.2s https://visualizador.ide.uy/descargas/datos/Grillas//descargas/datos/
       /descargas/datos/ 0 []
-· 200 text/html;charset=ISO-8859-1 2590 0.3s https://visualizador.ide.uy/descargas/datos/Grillas/Nacional/
+· 200 text/html;charset=ISO-8859-1 2590 0.2s https://visualizador.ide.uy/descargas/datos/Grillas/Nacional/
       Nacional/ 6 [('/descargas/datos/Grillas/', '- '), ('Articulacion_Ortoimagenes_Nacional.cpg', '5 '), ('Articulacion_Ortoimagenes_Nacional.dbf', '251K'), ('Articulacion_Ortoimagenes_Nacional.prj', '147 '), ('Articulacion_Ortoimagenes_Nacional.shp', '2.9M'), ('Articulacion_Ortoimagenes_Nacional.shx', '52K')]
-· 404 text/html; charset=iso-8859-1 255 0.1s https://visualizador.ide.uy/descargas/datos/Grillas/Nacional//descargas/datos/Grillas/
+· 404 text/html; charset=iso-8859-1 255 0.2s https://visualizador.ide.uy/descargas/datos/Grillas/Nacional//descargas/datos/Grillas/
         /descargas/datos/Grillas/ 0 []
 · 200 text/html;charset=ISO-8859-1 1386 0.2s https://visualizador.ide.uy/descargas/datos/CU_Remesa_01/01_MDT_MDS/
     CU_Remesa_01/01_MDT_MDS/ 2 [('/descargas/datos/CU_Remesa_01/', '- '), ('01_Ciudad_MVD/', '- ')]
@@ -40,18 +40,18 @@
       /descargas/datos/CU_Remesa_05/ 0 []
 · 200 text/html;charset=ISO-8859-1 2267 0.2s https://visualizador.ide.uy/descargas/datos/CU_Remesa_05/01_MDT_MDS/01_Ciudad_AIG/
       01_Ciudad_AIG/ 5 [('/descargas/datos/CU_Remesa_05/01_MDT_MDS/', '- '), ('01_MDS_LAS_Resolucion_10cm/', '- '), ('02_MDS_GeoTIFF_Resolucion_10cm/', '- '), ('03_MDT_LAS_Resolucion_100cm/', '- '), ('04_MDT_GeoTIFF_Resolucion_100cm/', '- ')]
-· 404 text/html; charset=iso-8859-1 292 0.1s https://visualizador.ide.uy/descargas/datos/CU_Remesa_05/01_MDT_MDS/01_Ciudad_AIG//descargas/datos/CU_Remesa_05/01_MDT_MDS/
+· 404 text/html; charset=iso-8859-1 292 0.2s https://visualizador.ide.uy/descargas/datos/CU_Remesa_05/01_MDT_MDS/01_Ciudad_AIG//descargas/datos/CU_Remesa_05/01_MDT_MDS/
         /descargas/datos/CU_Remesa_05/01_MDT_MDS/ 0 []
-· 200 text/html;charset=ISO-8859-1 3351 0.5s https://visualizador.ide.uy/descargas/datos/CU_Remesa_05/01_MDT_MDS/01_Ciudad_AIG/01_MDS_LAS_Resolucion_10cm/
+· 200 text/html;charset=ISO-8859-1 3351 0.2s https://visualizador.ide.uy/descargas/datos/CU_Remesa_05/01_MDT_MDS/01_Ciudad_AIG/01_MDS_LAS_Resolucion_10cm/
         01_MDS_LAS_Resolucion_10cm/ 9 [('/descargas/datos/CU_Remesa_05/01_MDT_MDS/01_Ciudad_AIG/', '- '), ('F25D6O7_MDS_Remesa_05_AIG.las', '61M'), ('F25D6O8_MDS_Remesa_05_AIG.las', '598M'), ('F25D6O9_MDS_Remesa_05_AIG.las', '5.1M'), ('F26B3M1_MDS_Remesa_05_AIG.las', '70M'), ('F26B3M2_MDS_Remesa_05_AIG.las', '1.8G'), ('F26B3M3_MDS_Remesa_05_AIG.las', '722M'), ('F26B3M5_MDS_Remesa_05_AIG.las', '188M')]
 · 200 text/html;charset=ISO-8859-1 2267 0.2s https://visualizador.ide.uy/descargas/datos/CU_Remesa_05/01_MDT_MDS/02_Ciudad_GZZ/
       02_Ciudad_GZZ/ 5 [('/descargas/datos/CU_Remesa_05/01_MDT_MDS/', '- '), ('01_MDS_LAS_Resolucion_10cm/', '- '), ('02_MDS_GeoTIFF_Resolucion_10cm/', '- '), ('03_MDT_LAS_Resolucion_100cm/', '- '), ('04_MDT_GeoTIFF_Resolucion_100cm/', '- ')]
-· 404 text/html; charset=iso-8859-1 292 0.1s https://visualizador.ide.uy/descargas/datos/CU_Remesa_05/01_MDT_MDS/02_Ciudad_GZZ//descargas/datos/CU_Remesa_05/01_MDT_MDS/
+· 404 text/html; charset=iso-8859-1 292 0.2s https://visualizador.ide.uy/descargas/datos/CU_Remesa_05/01_MDT_MDS/02_Ciudad_GZZ//descargas/datos/CU_Remesa_05/01_MDT_MDS/
         /descargas/datos/CU_Remesa_05/01_MDT_MDS/ 0 []
-· 200 text/html;charset=ISO-8859-1 1983 0.4s https://visualizador.ide.uy/descargas/datos/CU_Remesa_05/01_MDT_MDS/02_Ciudad_GZZ/01_MDS_LAS_Resolucion_10cm/
+· 200 text/html;charset=ISO-8859-1 1983 0.2s https://visualizador.ide.uy/descargas/datos/CU_Remesa_05/01_MDT_MDS/02_Ciudad_GZZ/01_MDS_LAS_Resolucion_10cm/
         01_MDS_LAS_Resolucion_10cm/ 4 [('/descargas/datos/CU_Remesa_05/01_MDT_MDS/02_Ciudad_GZZ/', '- '), ('E28A3P3_MDS_Remesa_05_GZZ.las', '8.7M'), ('E28A3P5_MDS_Remesa_05_GZZ.las', '3.6M'), ('E28A3P6_MDS_Remesa_05_GZZ.las', '894M')]
 == IDE: alturas por servicio
-· 200 application/xml 504619 1.7s https://mapas.ide.uy/geoserver-raster/relieve/ows?service=WCS&version=2.0.1&request=GetCapabilities
+· 200 application/xml 504619 1.8s https://mapas.ide.uy/geoserver-raster/relieve/ows?service=WCS&version=2.0.1&request=GetCapabilities
       Web Coverage Service This server implements the WCS specification 1.0 and 1.1.1, it's reference implementation of WCS 1.1.1. All layers published by this service are available on WMS also. WCS WMS GEOSERVER urn:ogc:service:wcs 2.0.1 1.1.1 1.1.0 http://www.opengis.net/spec/WCS/2.0/conf/core http://www.opengis.net/spec/WCS_protocol-binding_get-kvp/1.0.1 http://www.opengis.net/spec/WCS_protocol-binding_post-xml/1.0 http://www.opengis.net/spec/WCS_service-extension_crs/1.0/conf/crs-gridded-coverage http://www.opengis.net/spec/WCS_geotiff-coverages/1.0/conf/geotiff-coverage http://www.opengis.net/spec/GMLCOV/1.0/conf/gml-coverage http://www.opengis.net/spec/GMLCOV/1.0/conf/special-format http://www.opengis.net/spec/GMLCOV/1.0/conf/multipart http://www.opengis.net/spec/WCS_service-extension_scaling/1.0/conf/scaling http://www.opengis.net/spec/WCS_service-extension_crs/1.0/conf/crs http://www.opengis.net/spec/WCS_service-extension_interpolation/1.0/conf/interpolation http://www.opengis.net/spec/WCS_service-extension_interpolation/1.0/conf/interpolation-per-axis http://www.opengis.net/spec/WCS_service-extension_interpolation/1.0/conf/nearest-neighbor http://www.opengis.net/spec/WCS_service-extension_interpolation/1.0/conf/linear http://www.opengis.net/spec/WCS_service-extension_interpolation/1.0/conf/cubic http://www.opengis.net/spec/WCS_service-extension_range-subsetting/1.0/conf/record-subsetting NONE NONE XML application/gml+xml application/x-gzip image/jpeg image/png image/tiff 
     ids: [] [] []
 · 200 application/xml 518756 0.2s https://mapas.ide.uy/geoserver-raster/ows?service=WCS&version=2.0.1&request=GetCapabilities
@@ -67,5 +67,5 @@
      wcs no es tiff:  Could not locate coverage relieve__mds_urbana 
 · 200 application/vnd.ogc.se_xml;charset=UTF-8 254 0.2s https://mapas.ide.uy/geoserver-raster/relieve/ows?service=WCS&version=1.0.0&request=GetCoverage&coverage=relieve:mds_urbana&format=GeoTIFF&crs=EPSG:4326&bbox=-56.2030,-34.9080,-56.1997,-34.9053&width=600&height=600
      wcs1 no es tiff:  Could not find coverage &apos;relieve:mds_urbana&apos; 
-· 200 image/geotiff 1080980 3.8s https://mapas.ide.uy/geoserver-raster/relieve/ows?service=WMS&version=1.1.1&request=GetMap&layers=relieve:mds_urbana&styles=&format=image/geotiff&srs=EPSG:4326&bbox=-56.2030,-34.9080,-56.1997,-34.9053&width=600&height=600
+· 200 image/geotiff 1080980 4.1s https://mapas.ide.uy/geoserver-raster/relieve/ows?service=WMS&version=1.1.1&request=GetMap&layers=relieve:mds_urbana&styles=&format=image/geotiff&srs=EPSG:4326&bbox=-56.2030,-34.9080,-56.1997,-34.9053&width=600&height=600
      wms tiff 600 x 600 bandas 3 ('uint8', 'uint8', 'uint8') crs EPSG:4326 res (5.500000000004946e-06, 4.500000000007276e-06) nodata 0.0 min 33.0 max 249.0 media 210.8302611111111
