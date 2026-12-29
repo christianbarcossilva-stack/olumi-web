@@ -15,7 +15,7 @@ chown -R _kliva:_kliva "/Library/Application Support/Kliva" /Library/Logs/Kliva
 chmod 700 "/Library/Application Support/Kliva"
 chown root:wheel /Library/LaunchDaemons/uy.unitytech.kliva.plist; chmod 644 /Library/LaunchDaemons/uy.unitytech.kliva.plist
 launchctl bootstrap system /Library/LaunchDaemons/uy.unitytech.kliva.plist 2>/dev/null || launchctl kickstart -k system/uy.unitytech.kliva
-# la persona que instaló ve Kliva en el navegador (si hay alguien con sesión abierta)
+# la persona que instaló ve Kliva en su ventana (si hay alguien con sesión abierta)
 U=$(stat -f %Su /dev/console 2>/dev/null || true)
-if [ -n "$U" ] && [ "$U" != root ] && [ -z "${KLIVA_SIN_ABRIR:-}" ]; then (sleep 3; sudo -u "$U" open "http://localhost:8088/") >/dev/null 2>&1 & fi
+if [ -n "$U" ] && [ "$U" != root ] && [ -z "${KLIVA_SIN_ABRIR:-}" ]; then (sleep 3; sudo -u "$U" open /Applications/Kliva/Kliva.app) >/dev/null 2>&1 & fi
 exit 0

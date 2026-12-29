@@ -1,7 +1,7 @@
 // Motor común (beta) · cercos de alambre, guardarraíl y barrera automática (23/12).
 // El tejido es un dibujo con transparencia que se promedia solo: de cerca se ve cada alambre, de lejos un velo parejo que no titila.
-import { THREE } from './nucleo.js?v=41';
-const oscuro = () => document.documentElement.dataset.tema === 'oscuro', TX = new Map(), MT = new Map(), sombra = (m, c = true) => { m.castShadow = c; m.receiveShadow = true; return m; };
+import { THREE } from './nucleo.js?v=69';
+const TX = new Map(), MT = new Map(), sombra = (m, c = true) => { m.castShadow = c; m.receiveShadow = true; return m; };
 const lienzo = (w, h, f, color) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d')); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (color) t.colorSpace = THREE.SRGBColorSpace; return t; };
 const una = (k, f) => TX.get(k) || TX.set(k, f()).get(k), pinta = (c, o = {}) => { const k = c + JSON.stringify(o); return MT.get(k) || MT.set(k, new THREE.MeshStandardMaterial({ color: c, roughness: 0.6, ...o })).get(k); };
 
@@ -9,12 +9,12 @@ const una = (k, f) => TX.get(k) || TX.set(k, f()).get(k), pinta = (c, o = {}) =>
 const PASO = 0.2, N = 256;   // cuatro rombos de 5 cm por baldosa
 const rombos = (x, w, c, d = 0) => { x.strokeStyle = c; x.lineWidth = w; x.beginPath(); for (let i = -5; i <= 9; i++) { const a = i * N / 4 + d; x.moveTo(a - N / 4, -N / 4 + d); x.lineTo(a + N * 1.25, N * 1.25 + d); x.moveTo(a - N / 4, N * 1.25 + d); x.lineTo(a + N * 1.25, -N / 4 + d); } x.stroke(); };
 const mTejido = c => { const k = 'tejido' + c; if (MT.has(k)) return MT.get(k);
-  const m = new THREE.MeshStandardMaterial({ color: c, roughness: 0.5, metalness: 0.35, transparent: true, depthWrite: false, side: THREE.DoubleSide,
-    map: una('tm', () => lienzo(N, N, x => { x.fillStyle = '#8d8d8d'; x.fillRect(0, 0, N, N); rombos(x, 6, '#6a6a6a'); rombos(x, 2.6, '#ffffff', -0.8); }, true)), alphaMap: una('ta', () => lienzo(N, N, x => { x.fillStyle = '#000'; x.fillRect(0, 0, N, N); rombos(x, 4.6, '#fff'); })) }); MT.set(k, m); return m; };
+  const m = new THREE.MeshStandardMaterial({ color: c, roughness: 0.5, metalness: 0.35, transparent: true, depthWrite: false, forceSinglePass: true, side: THREE.DoubleSide,
+    map: una('tm', () => lienzo(N, N, x => { x.fillStyle = '#8d8d8d'; x.fillRect(0, 0, N, N); rombos(x, 6, '#6a6a6a'); rombos(x, 2.6, '#ffffff', -0.8); }, true)), alphaMap: una('ta', () => lienzo(N, N, x => { x.fillStyle = '#000'; x.fillRect(0, 0, N, N); rombos(x, 4.6, '#fff'); })) }); m.userData.junta = true; MT.set(k, m); return m; };
 // hilos sueltos: liso (tensor) y de púa, pintados en una cinta finita
 const mHilo = pua => { const k = 'hilo' + pua; if (MT.has(k)) return MT.get(k);
-  const m = new THREE.MeshStandardMaterial({ color: '#a7aeb3', roughness: 0.5, metalness: 0.35, transparent: true, depthWrite: false, side: THREE.DoubleSide, alphaMap: una('h' + pua, () => lienzo(128, 64, x => { x.fillStyle = '#000'; x.fillRect(0, 0, 128, 64); x.strokeStyle = '#fff'; x.lineWidth = pua ? 5 : 7; x.beginPath(); x.moveTo(0, 32); x.lineTo(128, 32); x.stroke();
-    if (pua) { x.lineWidth = 4; x.beginPath(); for (const [a, b, c, d] of [[56, 8, 72, 56], [72, 10, 56, 54], [60, 26, 68, 38]]) { x.moveTo(a, b); x.lineTo(c, d); } x.stroke(); } })) }); MT.set(k, m); return m; };
+  const m = new THREE.MeshStandardMaterial({ color: '#a7aeb3', roughness: 0.5, metalness: 0.35, transparent: true, depthWrite: false, forceSinglePass: true, side: THREE.DoubleSide, alphaMap: una('h' + pua, () => lienzo(128, 64, x => { x.fillStyle = '#000'; x.fillRect(0, 0, 128, 64); x.strokeStyle = '#fff'; x.lineWidth = pua ? 5 : 7; x.beginPath(); x.moveTo(0, 32); x.lineTo(128, 32); x.stroke();
+    if (pua) { x.lineWidth = 4; x.beginPath(); for (const [a, b, c, d] of [[56, 8, 72, 56], [72, 10, 56, 54], [60, 26, 68, 38]]) { x.moveTo(a, b); x.lineTo(c, d); } x.stroke(); } })) }); m.userData.junta = true; MT.set(k, m); return m; };
 
 // ---------- formas ----------
 // prisma de 1 × 1 × 1 con los cantos matados, parado en y = 0: postes y brazos
@@ -45,19 +45,3 @@ export function tejido(g, P, Q, h, { hormigon = true, pua = false, color = '', l
 // guardarraíl: la chapa de doble onda, con su separador y sus postes
 const ONDA = [[0, 0], [0.03, 0.052], [0.085, 0.075], [0.12, 0.012], [0.155, 0], [0.19, 0.012], [0.225, 0.075], [0.28, 0.052], [0.31, 0]];
 export function guardarrail(g, P, Q) { const m = pinta('#b9c0c5', { roughness: 0.38, metalness: 0.7, side: THREE.DoubleSide }); g.add(sombra(new THREE.Mesh(cinta(P, ONDA.map(([y, d]) => [y, d + 0.06]), 1, 1, 0.44), m))); tanda(g, PRISMA, pinta('#9aa2a8', { roughness: 0.5, metalness: 0.55 }), Q.map(([x, z, d]) => [x, 0, z, d, 0.1, 0.72, 0.14])); }
-
-// ---------- barrera automática ----------
-const redondo = (w, d, r) => { const s = new THREE.Shape(), a = w / 2, b = d / 2; s.moveTo(-a + r, -b); s.lineTo(a - r, -b); s.absarc(a - r, -b + r, r, -Math.PI / 2, 0); s.lineTo(a, b - r); s.absarc(a - r, b - r, r, 0, Math.PI / 2); s.lineTo(-a + r, b); s.absarc(-a + r, b - r, r, Math.PI / 2, Math.PI); s.lineTo(-a, -b + r); s.absarc(-a + r, -b + r, r, Math.PI, Math.PI * 1.5); return s; };
-const alza = (s, h, b = 0) => new THREE.ExtrudeGeometry(s, { depth: h - b * 2, bevelEnabled: b > 0, bevelSize: b, bevelThickness: b, bevelOffset: -b, bevelSegments: 2, curveSegments: 5 }).rotateX(-Math.PI / 2).translate(0, b, 0);
-let GAB = null;
-// gabinete en el origen (el brazo sale hacia +x, a 0,95 m) y brazo de largo L contado desde x0. Devuelve el brazo, que gira en z sobre su eje
-export function barreraAuto(g, L, color, x0 = 0.2) { GAB = GAB || { cuerpo: alza(redondo(0.36, 0.32, 0.05), 1.0, 0.012), tapa: alza(redondo(0.38, 0.34, 0.055), 0.05, 0.012), pie: alza(redondo(0.42, 0.38, 0.04), 0.03, 0.006), brazo: alza(redondo(1, 1, 0.3), 1), eje: new THREE.CylinderGeometry(0.095, 0.095, 0.05, 24).rotateX(Math.PI / 2), luz: new THREE.SphereGeometry(0.05, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2) };
-  const os = oscuro(), pon = (en, geo, m, x, y, z, sx = 1, sy = 1, sz = 1, s = true) => { const k = sombra(new THREE.Mesh(geo, m), s); k.position.set(x, y, z); k.scale.set(sx, sy, sz); en.add(k); return k; }, cu = pinta(color, { roughness: 0.38, metalness: 0.15 }), ne = pinta('#24272b', { roughness: 0.55, metalness: 0.2 }), ac = pinta('#c3c8cc', { roughness: 0.35, metalness: 0.75 });
-  pon(g, GAB.pie, ac, 0, 0, 0); pon(g, GAB.cuerpo, cu, 0, 0.03, 0); pon(g, GAB.tapa, ne, 0, 1.03, 0);
-  // la puerta de servicio, su cerradura y las rejillas, en la cara de atrás; la baliza arriba
-  for (const [x, y, w, h] of [[0, 0.12, 0.27, 0.004], [0, 0.9, 0.27, 0.004], [-0.135, 0.51, 0.004, 0.78], [0.135, 0.51, 0.004, 0.78], ...[0, 1, 2, 3].map(i => [0, 0.74 + i * 0.03, 0.16, 0.009])]) pon(g, PRISMA, ne, x, y - h / 2 + 0.03, -0.1605, w, h, 0.004, false); pon(g, GAB.eje, ac, 0.1, 0.5, -0.158, 0.13, 0.13, 0.4, false);
-  pon(g, GAB.luz, pinta('#f59e0b', { roughness: 0.25, emissive: '#ff9d0a', emissiveIntensity: os ? 2.2 : 0.35 }), -0.08, 1.08, 0);
-  // el brazo: perfil redondeado blanco, bandas rojas reflectivas y goma abajo
-  const o = new THREE.Group(); o.position.set(0.06, 0.95, 0.19); g.add(o); pon(o, GAB.eje, ne, 0, 0, 0); pon(o, GAB.eje, ac, 0, 0, 0.012, 0.35, 0.35, 0.8, false);
-  const tra = (a, b, h, f, y, m, s) => { const k = pon(o, GAB.brazo, m, a, y, 0, h, b - a, f, s); k.rotation.z = -Math.PI / 2; return k; }, ini = x0 - 0.06, fin = ini + L; tra(-0.14, fin, 0.088, 0.042, 0, pinta('#f3f4f2', { roughness: 0.35, metalness: 0.1 })); tra(-0.02, fin - 0.01, 0.02, 0.026, -0.052, ne, false);
-  for (let x = ini + 0.3; x < fin - 0.12; x += 0.8) tra(x, Math.min(fin - 0.02, x + 0.4), 0.0895, 0.0435, 0, pinta('#c81e28', { roughness: 0.3, emissive: '#c81e28', emissiveIntensity: os ? 0.35 : 0 }), false); tra(fin - 0.004, fin + 0.012, 0.094, 0.05, 0, ne, false); return o; }

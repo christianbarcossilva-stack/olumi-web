@@ -25,7 +25,11 @@ Copy-Item -Recurse "$H/app" "$Dir/app"
 Invoke-WebRequest 'https://github.com/winsw/winsw/releases/download/v2.12.0/WinSW-x64.exe' -OutFile "$Dir/kliva-servicio.exe"
 Write-Host "WinSW SHA-256: $((Get-FileHash "$Dir/kliva-servicio.exe" -Algorithm SHA256).Hash)"
 Copy-Item "$H/kliva-servicio.xml" "$Dir/"
+Copy-Item "$H/recuperar.cmd" "$Dir/"
 Copy-Item "$Inst/kliva.ico" "$Dir/"
+# Kliva.exe: la ventana propia (con el compilador de .NET que ya trae Windows)
+& "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /codepage:65001 /target:winexe /optimize+ /platform:anycpu "/win32icon:$((Resolve-Path "$Inst/kliva.ico").Path)" /reference:System.Windows.Forms.dll "/out:$Dir\Kliva.exe" (Resolve-Path "$H/Kliva.cs").Path
+if ($LASTEXITCODE -ne 0) { throw "csc falló ($LASTEXITCODE)" }
 Copy-Item "$H/LEEME-windows.txt" "$Dir/LEEME.txt"
 
 $Mk = @("${env:ProgramFiles(x86)}\NSIS\makensis.exe", "$env:ProgramFiles\NSIS\makensis.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1

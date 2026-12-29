@@ -6,6 +6,8 @@
 <script>/* navegadores de antes de 2023 (Windows 7 y 8): ver /viejos.js */(function(c,s){if(c&&c.supports&&c.supports('color','color-mix(in srgb,red,red)'))return;s=document.createElement('script');s.src='../../viejos.js?v=1';document.head.appendChild(s)})(window.CSS)</script>
 <meta name="kliva-mode" content="demo">
 <meta name="theme-color" content="#030304">
+<meta name="google" content="notranslate">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzOCAzOCI+PHJlY3Qgd2lkdGg9IjM4IiBoZWlnaHQ9IjM4IiByeD0iMTAiIGZpbGw9IiMxRTFGMjMiLz48ZyBmaWxsPSJub25lIiBzdHJva2U9IiNGM0Y0RjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI+PHBhdGggZD0iTTEyIDl2MjAiIHN0cm9rZS13aWR0aD0iMy4yIi8+PHBhdGggZD0iTTE0LjUgMTkuNWw5LTguMyIgc3Ryb2tlLXdpZHRoPSIyLjQiLz48cGF0aCBkPSJNMTYuNSAyMS41TDI1IDI5IiBzdHJva2Utd2lkdGg9IjEuNCIgc3Ryb2tlLWRhc2hhcnJheT0iMS42IDIuNCIgb3BhY2l0eT0iLjYiLz48L2c+PGNpcmNsZSBjeD0iMjYuNSIgY3k9IjkuNSIgcj0iMi44IiBmaWxsPSIjOUQ3Q0ZGIi8+PC9zdmc+Cg==">
 <title>Kliva</title>
 <script>
 // Antes de dibujar: día o noche, color y transparencia que eligió la persona en este dispositivo.
@@ -552,6 +554,11 @@ button.row:hover { background: var(--surface-2); }
 .gate { height: 100%; overflow-y: auto; display: grid; grid-template-columns: minmax(0, 460px); justify-content: center; align-content: start; padding: clamp(20px, 9vh, 96px) 16px 40px; }
 .gate-card { display: flex; flex-direction: column; gap: 20px; padding: 26px 24px 24px; border-radius: 26px; }
 .gate .brand b { font-size: 20px; }
+.gate-card h3 { margin: 0 0 -12px; }
+/* una marca que no se cuenta: sigue a la vista, tachada */
+.form-row.mas-uno { grid-template-columns: 3fr 2fr; }
+@media (max-width: 560px) { .form-row.mas-uno { grid-template-columns: 1fr; } }
+.marca[data-off] strong { text-decoration: line-through; color: var(--muted); }
 .steps { display: flex; gap: 6px; }
 .steps span { height: 4px; flex: 1; border-radius: 2px; background: var(--line); }
 .steps span[data-on] { background: var(--accent); }
@@ -710,13 +717,21 @@ const nextDay = t => { const d = new Date(t); d.setDate(d.getDate() + 1); d.setH
 const atMinute = (day, minutes) => { const d = new Date(day); d.setHours(0, minutes, 0, 0); return d.getTime(); };
 const dateKey = t => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 
-/** holidays: Map id de empresa → Set de días 'AAAA-MM-DD' · people: [{ id, company_id, schedule_id, since (desde cuándo cuenta: el alta o su primera pasada, lo que sea antes), … }] · schedules: Map id → { name, days: [0..6], start_min, end_min, tolerance } · passes: Map id persona → [ts ordenados]. */
-function attendanceReport({ people, schedules, passes, from, to, now = Date.now(), holidays = new Map() }) {
+/** Las pasadas del equipo con las correcciones a mano: suma las marcas olvidadas y saca las que se decidió no contar.
+ *  passes: [{ id, person_id, ts, … }] · fixes: [{ op: 'add' | 'skip', person_id, ts, dir, event_id }] → la lista que cuenta, por hora. */
+function conCorrecciones(passes, fixes) {
+  if (!fixes.length) return passes;
+  const skip = new Set(fixes.filter(f => f.op === 'skip').map(f => f.event_id));
+  return [...passes.filter(p => !skip.has(p.id)), ...fixes.filter(f => f.op === 'add')].sort((a, b) => a.ts - b.ts);
+}
+
+/** fixes: Map id persona → [ts de sus correcciones] (el día queda señalado: fixed) · holidays: Map id de empresa → Set de días 'AAAA-MM-DD' · people: [{ id, company_id, schedule_id, since (desde cuándo cuenta: el alta o su primera pasada, lo que sea antes), … }] · schedules: Map id → { name, days: [0..6], start_min, end_min, tolerance } · passes: Map id persona → [ts ordenados]. */
+function attendanceReport({ people, schedules, passes, from, to, now = Date.now(), holidays = new Map(), fixes = new Map() }) {
   const MIN = HORARIO_MIN, HOUR = HORARIO_HORA;
   const days = []; for (let d = new Date(from).setHours(0, 0, 0, 0); d < to; d = nextDay(d)) days.push(d);
   const rows = [], totals = [];
   for (const p of people) {
-    const sch = schedules.get(p.schedule_id), mine = passes.get(p.id), used = new Set(), out = [];
+    const sch = schedules.get(p.schedule_id), mine = passes.get(p.id), used = new Set(), out = [], fx = fixes.get(p.id) ?? [], fu = new Set();
     const since = p.since ?? -Infinity, free = holidays.get(p.company_id);
     // primero los días con turno: la ventana va de 4 horas antes de la entrada a 6 después de la salida
     if (sch) for (const day of days) {
@@ -725,17 +740,20 @@ function attendanceReport({ people, schedules, passes, from, to, now = Date.now(
       const got = mine.filter((t, i) => !used.has(i) && t >= start - 4 * HOUR && t <= end + 6 * HOUR && used.add(i));
       // un turno que empezó antes de que la persona estuviera cargada, y sin pasadas, no es una falta
       if (!got.length && start < since) continue;
+      const fixed = fx.filter((t, i) => !fu.has(i) && t >= start - 4 * HOUR && t <= end + 6 * HOUR && fu.add(i)).length > 0;
       const entry = got[0] ?? null, exit = got.length > 1 && got.at(-1) - entry > MIN ? got.at(-1) : null;
       const late = entry && entry - start > tol ? Math.round((entry - start) / MIN) : 0, early = exit && end - exit > tol ? Math.round((end - exit) / MIN) : 0;
       const state = !entry ? (now < start + tol ? 'pendiente' : 'ausente') : !exit ? (now < end + 6 * HOUR ? 'en_curso' : 'sin_salida') : late ? 'tarde' : early ? 'salio_antes' : 'ok';
-      out.push({ date: dateKey(day), start, end, entry, exit, minutes: exit ? Math.round((exit - entry) / MIN) : 0, late, early, state });
+      out.push({ date: dateKey(day), start, end, entry, exit, minutes: exit ? Math.round((exit - entry) / MIN) : 0, late, early, state, fixed });
     }
     // después, lo que sobra: días sin turno (o sin turno asignado) en los que igual pasó
     const loose = new Map();
     mine.forEach((t, i) => { if (!used.has(i) && t >= from && t < to) { const k = dateKey(t); (loose.get(k) ?? loose.set(k, []).get(k)).push(t); } });
+    const loosely = new Set(fx.filter((t, i) => !fu.has(i) && t >= from && t < to).map(dateKey));
+    for (const k of loosely) if (!loose.has(k)) loose.set(k, []);   // todas sus marcas quedaron sin contar: el día se sigue viendo, para poder deshacerlo
     for (const [date, list] of loose) {
-      const entry = list[0], exit = list.length > 1 && list.at(-1) - entry > MIN ? list.at(-1) : null;
-      out.push({ date, start: null, end: null, entry, exit, minutes: exit ? Math.round((exit - entry) / MIN) : 0, late: 0, early: 0, state: sch ? 'extra' : 'sin_turno' });
+      const entry = list[0] ?? null, exit = list.length > 1 && list.at(-1) - entry > MIN ? list.at(-1) : null;
+      out.push({ date, start: null, end: null, entry, exit, minutes: exit ? Math.round((exit - entry) / MIN) : 0, late: 0, early: 0, state: sch ? 'extra' : 'sin_turno', fixed: loosely.has(date) });
     }
     out.sort((x, y) => x.date.localeCompare(y.date));
     for (const r of out) rows.push({ person_id: p.id, ...r });
@@ -782,14 +800,14 @@ const filaEvento = e => {
   const d = new Date(e.ts);
   return [d.toLocaleDateString('es-UY'), d.toLocaleTimeString('es-UY', { hour12: false }), KIND[e.kind] ?? e.kind, e.person_name, e.card, METHOD[e.method] ?? e.method, e.door_name, e.site_name, e.detail, e.actor];
 };
-const PLANILLA_HORARIO = ['Fecha', 'Legajo', 'Persona', 'Documento', 'Turno', 'Entrada esperada', 'Salida esperada', 'Entrada', 'Salida', 'Horas', 'Llegó tarde (min)', 'Salió antes (min)', 'Estado'];
+const PLANILLA_HORARIO = ['Fecha', 'Legajo', 'Persona', 'Documento', 'Turno', 'Entrada esperada', 'Salida esperada', 'Entrada', 'Salida', 'Horas', 'Llegó tarde (min)', 'Salió antes (min)', 'Estado', 'Corregido a mano'];
 /** report: lo que devuelve attendanceReport (horario.js). */
 const filasHorario = ({ days, people }) => {
   const porId = new Map(people.map(p => [p.id, p]));
   return days.map(d => {
     const p = porId.get(d.person_id);
     return [d.date.split('-').reverse().join('/'), p.ref, p.name, p.document, p.schedule, hora(d.start), hora(d.end), hora(d.entry), hora(d.exit),
-      (d.minutes / 60).toFixed(2).replace('.', ','), d.late || '', d.early || '', ESTADO[d.state] ?? d.state];
+      (d.minutes / 60).toFixed(2).replace('.', ','), d.late || '', d.early || '', ESTADO[d.state] ?? d.state, d.fixed ? 'Sí' : ''];
   });
 };
 /** La lista para una evacuación: quién está adentro, dónde y desde cuándo. sitios: Map id de lugar → nombre. */
@@ -1073,7 +1091,7 @@ function demoApi() {
         { id: 'sch4', company_id: 'c2', name: 'Faena, mañana', days: [1, 2, 3, 4, 5, 6], start_min: 300, end_min: 780, tolerance: 5 },
         { id: 'sch5', company_id: 'c2', name: 'Frío, noche', days: [0, 1, 2, 3, 4], start_min: 1320, end_min: 360, tolerance: 10 }]),
     ],
-    devices: [], doors: [], levels: [], people: [], events: [], sync: new Map(), keys: [], webhooks: [], holidays: [], adopted: new Set(),
+    devices: [], doors: [], levels: [], people: [], events: [], sync: new Map(), keys: [], webhooks: [], holidays: [], fixes: [], adopted: new Set(),
     security: { require_2fa: false, idle_hours: 168, backups: true },
     backups: [0, 1, 2].map(n => ({ name: `kliva-demo-${n + 1}.db`, at: now() - (n * 24 + 5) * H, size: 4_300_000 - n * 21_000 })),
     users: [
@@ -1672,15 +1690,40 @@ function demoApi() {
     if (to - from > 93 * 24 * H) throw fail(400, 'El período máximo es de tres meses');
     const people = db.people.filter(p => p.active && CLOCKED.includes(p.kind ?? 'staff') && personIn(sc, p)).sort((a, b) => a.name.localeCompare(b.name, 'es')).map(p => ({ ...p }));
     const clocks = new Set(db.doors.filter(p => p.clock).map(p => p.id)), passes = new Map(people.map(p => [p.id, []]));
-    for (const e of db.events) if (e.kind === 'access_granted' && clocks.has(e.door_id) && passes.has(e.person_id) && e.ts >= from - 12 * H && e.ts < to + 18 * H) passes.get(e.person_id).push(e.ts);
-    passes.forEach(list => list.sort((a, b) => a - b));
+    const raw = db.events.filter(e => e.kind === 'access_granted' && clocks.has(e.door_id) && passes.has(e.person_id) && e.ts >= from - 12 * H && e.ts < to + 18 * H).sort((a, b) => a.ts - b.ts);
+    const fixed = db.fixes.filter(f => passes.has(f.person_id)), fixes = new Map();
+    for (const e of conCorrecciones(raw, fixed)) passes.get(e.person_id).push(e.ts);
+    for (const f of fixed) (fixes.get(f.person_id) ?? fixes.set(f.person_id, []).get(f.person_id)).push(f.ts);
     const first = new Map();
     for (const e of db.events) if (e.kind === 'access_granted' && e.person_id && !(first.get(e.person_id) <= e.ts)) first.set(e.person_id, e.ts);
     for (const p of people) p.since = Math.min(p.created_at ?? Infinity, first.get(p.id) ?? Infinity);
     const holidays = new Map();
     for (const h of db.holidays) (holidays.get(h.company_id) ?? holidays.set(h.company_id, new Set()).get(h.company_id)).add(h.day);
-    return attendanceReport({ people, schedules: new Map(db.schedules.map(x => [x.id, x])), passes, from, to, now: now(), holidays });
+    return attendanceReport({ people, schedules: new Map(db.schedules.map(x => [x.id, x])), passes, from, to, now: now(), holidays, fixes });
   }
+  // las marcas de una persona y sus correcciones, con las mismas reglas del servidor (store.js)
+  const manual = 'Corrección a mano', note = f => f ? { fix: f.id, reason: f.reason, by: f.by, at: f.at } : {};
+  const personMarks = (id, from, to) => {
+    const doors = new Map(db.doors.filter(p => p.clock).map(p => [p.id, p])), mine = db.fixes.filter(f => f.person_id === id);
+    return [...db.events.filter(e => e.person_id === id && e.kind === 'access_granted' && doors.has(e.door_id)).map(e => { const f = mine.find(x => x.event_id === e.id); return { id: e.id, ts: e.ts, door: e.door_name, dir: doors.get(e.door_id).dir, skipped: Boolean(f), ...note(f) }; }),
+      ...mine.filter(f => f.op === 'add').map(f => ({ id: f.id, ts: f.ts, door: manual, dir: f.dir, manual: true, ...note(f) }))].filter(m => m.ts >= from && m.ts < to).sort((a, b) => a.ts - b.ts);
+  };
+  on('GET', '/api/people/:id/marks', ({ params, query }) => personMarks(params.id, Number(query.get('from')), Number(query.get('to'))));
+  on('POST', '/api/people/:id/marks', ({ params, body }) => {
+    const e = body.event && db.events.find(x => x.id === body.event), ts = e ? e.ts : Math.floor(Number(body.ts) / 60_000) * 60_000, reason = String(body.reason ?? '').trim();
+    if (reason.length < 3) throw fail(400, 'Escribí el motivo: queda en el registro');
+    if (!ts || ts > now()) throw fail(400, 'La marca tiene que ser de un momento que ya pasó');
+    if (!e && personMarks(params.id, ts, ts + 60_000).some(m => !m.skipped)) throw fail(400, 'Ya hay una marca a esa hora');
+    const f = { id: newId('mf'), person_id: params.id, op: e ? 'skip' : 'add', ts, dir: e ? '' : body.dir, event_id: e?.id ?? '', reason, by: me.name, at: now(), door_name: manual };
+    db.fixes.push(f);
+    log(e ? 'Marca que no se cuenta' : 'Marca agregada a mano', `${db.people.find(p => p.id === params.id).name}: ${reason}`);
+    return { id: f.id };
+  });
+  on('DELETE', '/api/marks/:id', ({ params }) => {
+    const f = db.fixes.find(x => x.id === params.id);
+    db.fixes = db.fixes.filter(x => x !== f);
+    log('Corrección de horario deshecha', db.people.find(p => p.id === f.person_id).name);
+  });
   on('GET', '/api/attendance', ({ query }) => attendance(query));
   on('GET', '/api/holidays', () => { const sc = scope(); return db.holidays.filter(h => !sc.company || h.company_id === sc.company).sort((a, b) => a.day.localeCompare(b.day)); });
   on('POST', '/api/holidays', ({ body }) => {
@@ -1714,6 +1757,8 @@ function demoApi() {
     log('Cambio en la seguridad', '');
   });
   on('GET', '/api/backups', () => db.backups);
+  on('POST', '/api/backups/:name/restore', () => { throw fail(400, 'En la demostración no se restaura nada. En tu Kliva, acá todo vuelve a ese momento.'); });
+  on('POST', '/api/me/password', () => { throw fail(400, 'En la demostración no hay contraseñas que cambiar'); });
   on('POST', '/api/backups', () => { db.backups.unshift({ name: `kliva-demo-${db.backups.length + 1}.db`, at: now(), size: 4_310_000 }); });
   on('GET', '/api/integrations', () => ({ keys: db.keys.map(({ key: _omit, ...k }) => k), webhooks: db.webhooks, topics: ['access', 'denied', 'alert', 'device'] }));
   const randomKey = prefix => prefix + Array.from(crypto.getRandomValues(new Uint8Array(24)), b => 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'[b % 62]).join('');
@@ -1759,8 +1804,9 @@ function demoApi() {
       const doors = new Map(db.doors.filter(p => p.clock).map(p => [p.id, p])), people = new Map(db.people.filter(p => personIn(sc, p)).map(p => [p.id, p]));
       let f = {}; try { f = JSON.parse(q.get('f') || '{}'); } catch { /* el formato de siempre */ }
       const passes = db.events.filter(e => e.kind === 'access_granted' && doors.has(e.door_id) && people.has(e.person_id) && e.ts >= from && e.ts < to && sc.sites.has(e.site_id))
-        .sort((a, b) => a.ts - b.ts).map(e => ({ person_id: e.person_id, ref: people.get(e.person_id).ref, document: people.get(e.person_id).document, ts: e.ts, door_name: e.door_name, dir: doors.get(e.door_id).dir }));
-      return saveBlob(new Blob([marcasTexto(marcasDe(passes), f)], { type: 'text/plain' }), filename);
+        .sort((a, b) => a.ts - b.ts).map(e => ({ ...e, dir: doors.get(e.door_id).dir }));
+      const all = conCorrecciones(passes, db.fixes.filter(x => people.has(x.person_id) && x.ts >= from && x.ts < to)).map(e => ({ ...e, ref: people.get(e.person_id).ref, document: people.get(e.person_id).document }));
+      return saveBlob(new Blob([marcasTexto(marcasDe(all), f)], { type: 'text/plain' }), filename);
     }
     const text = route === '/api/presence.csv' ? planilla(PLANILLA_ADENTRO, filasAdentro(presence(), new Map(db.sites.map(s => [s.id, s.name]))))
       : route === '/api/attendance.csv' ? planilla(PLANILLA_HORARIO, filasHorario(attendance(q)))
@@ -3173,7 +3219,7 @@ async function fillSettings() {
   } else if (tab === 'datos' && S.security.backups) {
     const backups = await S.api.get('/api/backups');
     if (still()) setHTML($('#backup-list'), backups.length ? backups.map(b => html`<li class="row flat"><span class="badge">${icon('data')}</span>
-      <span class="row-main"><strong>${dayFormat.format(b.at)}</strong><span class="mono">backups/${b.name}</span></span><span class="row-side">${(b.size / 1048576).toFixed(1).replace('.', ',')} MB</span></li>`) : html`<li class="empty">Todavía no hay copias.</li>`);
+      <span class="row-main"><strong>${dayFormat.format(b.at)}</strong><span class="mono">backups/${b.name}</span></span><span class="row-side">${(b.size / 1048576).toFixed(1).replace('.', ',')} MB<button class="btn sm" type="button" data-action="backup-restore" data-id="${b.name}" data-at="${b.at}">Restaurar</button></span></li>`) : html`<li class="empty">Todavía no hay copias.</li>`);
   }
 }
 
@@ -3187,6 +3233,22 @@ actions.export = async () => {
   toast('Copia descargada');
 };
 actions['backup-now'] = async () => { await S.api.post('/api/backups'); toast('Copia hecha'); fillSettings(); };
+actions['backup-restore'] = el => sheet.open('Restaurar una copia', html`<form class="form" data-form="backup-restore" data-id="${el.dataset.id}">
+    <p>Kliva vuelve a como estaba el <b>${dayFormat.format(Number(el.dataset.at))}</b>: personas, puertas, turnos, usuarios y eventos.</p>
+    <ul class="stack muted" style="gap:8px">
+      <li>Lo que se cargó después de esa copia se pierde, y a las personas que no están en ella se les quita el paso en los equipos.</li>
+      <li>Las bajas que se hicieron después vuelven atrás: revisá que no quede con paso alguien que ya no debería entrar.</li>
+      <li>Antes de cambiar nada, Kliva guarda una copia de cómo está ahora, por si hay que volver.</li>
+      <li>Todas las sesiones se cierran: hay que entrar con la contraseña que se usaba ese día.</li></ul>
+    <label class="field"><span>Tu contraseña, para confirmar</span><input type="password" name="password" autocomplete="current-password" required autofocus></label>
+    <p class="form-error" role="alert"></p>
+    <div class="form-actions"><button class="btn pri" type="submit">Restaurar esta copia</button></div></form>`);
+forms['backup-restore'] = async (form, v) => {
+  await S.api.post(`/api/backups/${form.dataset.id}/restore`, { password: v.password });
+  S.api.setSession(null);
+  showLogin();
+  toast('Copia restaurada. Ingresá de nuevo.');
+};
 actions['look-mode'] = el => { look.set({ mode: el.dataset.id || undefined }); render(); };
 actions['look-accent'] = el => { const c = el.dataset.color; look.set(c === ACCENTS[0][0] ? { accent: undefined, fg: undefined } : { accent: c, fg: look.ink(c) }); render(); };
 actions['look-solid'] = () => { look.set({ solid: !look.get().solid }); render(); };
@@ -3201,6 +3263,7 @@ actions.account = async () => {
   const device = agent => /iPhone|iPad/.test(agent) ? 'iPhone o iPad' : /Android/.test(agent) ? 'Android' : /Mac OS/.test(agent) ? 'Mac' : /Windows/.test(agent) ? 'Windows' : /Linux/.test(agent) ? 'Linux' : 'Otro dispositivo';
   sheet.open('Mi cuenta', html`
     <div class="photo"><span class="avatar lg">${initials(S.me.name)}</span><div><strong>${S.me.name}</strong><p class="muted">${S.me.email}</p><p class="muted">${ROLE[S.me.role]} de ${S.org}</p></div></div>
+    <div class="form-actions"><button class="btn" type="button" data-action="password">Cambiar la contraseña</button></div>
     <h3>Verificación en dos pasos</h3>
     ${S.me.mfa ? html`<p class="result" data-tone="pass">Activa: para entrar hace falta tu contraseña y el código de la app.</p>
         <form class="form" data-form="2fa-disable"><label class="field"><span>Para desactivarla, escribí tu contraseña</span><input type="password" name="password" autocomplete="current-password" required></label>
@@ -3213,6 +3276,17 @@ actions.account = async () => {
       ${s.current ? '' : html`<button class="btn sm" type="button" data-action="session-close" data-id="${s.id}">Cerrar</button>`}</li>`)}</ul>
     <div class="form-actions">${sessions.length > 1 ? html`<button class="btn" type="button" data-action="sessions-close-others">Cerrar todas las demás</button>` : ''}
       <button class="btn danger push" type="button" data-action="logout">${icon('logout')}Cerrar sesión</button></div>`);
+};
+actions.password = () => sheet.open('Cambiar la contraseña', html`<form class="form" data-form="password">
+    <label class="field"><span>La de ahora</span><input type="password" name="current" autocomplete="current-password" required autofocus></label>
+    <label class="field"><span>La nueva</span><input type="password" name="password" autocomplete="new-password" minlength="10" required><small>Al menos 10 caracteres.</small></label>
+    <label class="field"><span>La nueva, otra vez</span><input type="password" name="again" autocomplete="new-password" required></label>
+    <p class="hint">Si Kliva está abierto en otro dispositivo con tu cuenta, ahí se cierra.</p>
+    <p class="form-error" role="alert"></p><div class="form-actions"><button class="btn pri" type="submit">Cambiar</button></div></form>`);
+forms.password = async (_form, v) => {
+  if (v.password !== v.again) throw new Error('Las dos contraseñas nuevas no son iguales');
+  await S.api.post('/api/me/password', { current: v.current, password: v.password });
+  sheet.close(); toast('Contraseña cambiada');
 };
 actions['2fa-start'] = async () => {
   const { secret, uri } = await S.api.post('/api/me/2fa/start');
@@ -3861,18 +3935,68 @@ actions['holiday-delete'] = async el => {
 };
 actions['horario-period'] = async el => { S.horarioPeriod = el.dataset.id; await load('attendance'); render(); };
 
+const dayName = date => new Date(`${date}T12:00`).toLocaleDateString('es-UY', { weekday: 'long', day: 'numeric', month: 'short' });
 actions['horario-person'] = el => {
   const p = still(S.attendance?.people.find(x => x.id === el.dataset.id), 'Esa persona'), days = S.attendance.days.filter(d => d.person_id === p.id).reverse();
-  const dayName = date => new Date(`${date}T12:00`).toLocaleDateString('es-UY', { weekday: 'long', day: 'numeric', month: 'short' });
   sheet.open(p.name, html`
     <dl class="facts"><dt>Turno</dt><dd>${p.schedule || 'Sin turno'}</dd>${areaById(p.site_id) ? html`<dt>Lugar</dt><dd>${areaById(p.site_id).name}</dd>` : ''}
       <dt>${PERIODS.find(x => x[0] === S.horarioPeriod)?.[1] ?? 'Período'}</dt><dd>${hoursText(p.minutes)} en ${count(p.days, 'día', 'días')}${p.late ? `, ${count(p.late, 'llegada tarde', 'llegadas tarde')}` : ''}${p.absent ? `, ${count(p.absent, 'falta', 'faltas')}` : ''}</dd></dl>
-    <ul class="rows">${days.length ? days.map(d => html`<li class="row flat">
+    ${days.length ? html`<p class="hint">Tocá un día para ver sus marcas${canHR() ? ' y corregirlas' : ''}.</p>` : ''}
+    <ul class="rows">${days.length ? days.map(d => html`<li><button class="row" type="button" data-action="horario-day" data-id="${p.id}" data-date="${d.date}">
       <span class="row-main"><strong>${dayName(d.date)}</strong><span>${d.start ? `Turno ${clockText(d.start)} a ${clockText(d.end)}` : 'Sin turno ese día'}</span></span>
-      <span class="row-side">${stateChip(d.state)}<span>${d.entry ? `${clockText(d.entry)} a ${d.exit ? clockText(d.exit) : '…'}${d.minutes ? `, ${hoursText(d.minutes)}` : ''}` : 'Sin pasadas'}${d.late ? `, ${d.late} min tarde` : ''}${d.early ? `, ${d.early} min antes` : ''}</span></span></li>`)
+      <span class="row-side"><span class="chips">${d.fixed ? html`<span class="chip plain">Corregido</span>` : ''}${stateChip(d.state)}</span><span>${d.entry ? `${clockText(d.entry)} a ${d.exit ? clockText(d.exit) : '…'}${d.minutes ? `, ${hoursText(d.minutes)}` : ''}` : 'Sin pasadas'}${d.late ? `, ${d.late} min tarde` : ''}${d.early ? `, ${d.early} min antes` : ''}</span></span></button></li>`)
       : html`<li class="empty">Sin días con turno ni pasadas en este período.</li>`}</ul>`);
 };
 const clockText = ts => hourFormat.format(ts);
+
+// Las marcas de un día y sus correcciones. Lo que mandó el equipo queda siempre a la vista: una marca olvidada se agrega aparte y una de más
+// se deja sin contar, con el motivo y quién lo hizo, y se puede deshacer.
+const MOTIVOS = ['Olvidó marcar', 'El equipo no funcionaba', 'Trabajó fuera de la planta', 'Pasó sin estar en su turno'];
+const reasonField = () => html`<label class="field"><span>Motivo</span><input type="text" name="reason" maxlength="200" minlength="3" list="mark-reasons" autocomplete="off" required>
+  <datalist id="mark-reasons">${MOTIVOS.map(m => html`<option value="${m}"></option>`)}</datalist><small>Queda en el registro junto con tu nombre.</small></label>`;
+async function daySheet(id, date) {
+  const p = still(S.attendance?.people.find(x => x.id === id), 'Esa persona'), d = S.attendance.days.find(x => x.person_id === id && x.date === date);
+  // el día de un turno va de 4 horas antes de la entrada a 6 después de la salida, igual que el cálculo; sin turno, el día entero
+  const from = d?.start ? d.start - 4 * HORARIO_HORA : new Date(`${date}T00:00`).getTime(), to = d?.end ? d.end + 6 * HORARIO_HORA : nextDay(from);
+  const list = await S.api.get(`/api/people/${id}/marks?from=${from}&to=${to}`);
+  const falta = !d?.entry ? 'in' : 'out', cuando = Math.min((falta === 'in' ? d?.start : d?.end) ?? new Date(`${date}T${falta === 'in' ? '08:00' : '17:00'}`).getTime(), Date.now() - HORARIO_MIN);
+  sheet.open(`${p.name}, ${dayName(date)}`, html`
+    ${d?.start ? html`<dl class="facts"><dt>Turno</dt><dd>${clockText(d.start)} a ${clockText(d.end)}</dd><dt>Así queda</dt><dd>${ESTADO[d.state]}</dd>${d.minutes ? html`<dt>Horas</dt><dd>${hoursText(d.minutes)}</dd>` : ''}</dl>` : ''}
+    <h3>Marcas</h3>
+    <ul class="rows">${list.length ? list.map(m => html`<li class="row flat marca" ${m.skipped ? raw('data-off') : ''}>
+      <span class="row-main"><strong>${isSameDay(m.ts, date) ? clockText(m.ts) : dayFormat.format(m.ts)}</strong><span>${m.manual ? `${m.dir === 'in' ? 'Entrada' : 'Salida'} agregada a mano` : m.skipped ? `${m.door}, no se cuenta` : m.door}</span>
+        ${m.by ? html`<span>${m.reason} (${m.by}, ${dayFormat.format(m.at)})</span>` : ''}</span>
+      ${!canHR() ? '' : m.fix ? html`<button class="btn sm" type="button" data-action="mark-undo" data-id="${m.fix}" data-person="${id}" data-date="${date}">Deshacer</button>`
+        : html`<button class="btn sm" type="button" data-action="mark-skip" data-id="${m.id}" data-ts="${m.ts}" data-person="${id}" data-date="${date}">No contar</button>`}</li>`)
+      : html`<li class="empty">Sin marcas ese día.</li>`}</ul>
+    ${canHR() ? html`<h3>Agregar una marca olvidada</h3><form class="form" data-form="mark-add" data-id="${id}" data-date="${date}">
+      <div class="form-row mas-uno"><label class="field"><span>Día y hora</span><input type="datetime-local" name="at" value="${toLocalInput(cuando)}" max="${toLocalInput(Date.now())}" required></label>
+        <label class="field"><span>Es una</span><select name="dir"><option value="in" ${falta === 'in' ? raw('selected') : ''}>Entrada</option><option value="out" ${falta === 'out' ? raw('selected') : ''}>Salida</option></select></label></div>
+      ${reasonField()}
+      <p class="form-error" role="alert"></p><div class="form-actions"><button class="btn pri" type="submit">Agregar la marca</button></div></form>` : ''}
+    <div class="form-actions"><button class="btn sm" type="button" data-action="horario-person" data-id="${id}">Volver a los días</button></div>`);
+}
+const isSameDay = (ts, date) => dateKey(ts) === date;
+const markDone = async (id, date, text) => { await load('attendance'); render(); await daySheet(id, date); toast(text); };
+actions['horario-day'] = el => daySheet(el.dataset.id, el.dataset.date);
+actions['mark-skip'] = el => sheet.open('No contar una marca', html`<form class="form" data-form="mark-skip" data-id="${el.dataset.id}" data-person="${el.dataset.person}" data-date="${el.dataset.date}">
+    <p>La marca de las <b>${clockText(Number(el.dataset.ts))}</b> deja de contar para el horario y para los sueldos. No se borra: sigue en Eventos y se puede deshacer.</p>
+    ${reasonField()}
+    <p class="form-error" role="alert"></p><div class="form-actions"><button class="btn" type="button" data-action="horario-day" data-id="${el.dataset.person}" data-date="${el.dataset.date}">Volver</button>
+      <button class="btn pri push" type="submit">No contar</button></div></form>`);
+actions['mark-undo'] = async el => {
+  if (!confirmed(el, 'Tocá de nuevo')) return;
+  try { await S.api.del(`/api/marks/${el.dataset.id}`); } catch (e) { return toast(failText(e), 'deny'); }
+  await markDone(el.dataset.person, el.dataset.date, 'Corrección deshecha');
+};
+forms['mark-add'] = async (form, v) => {
+  await S.api.post(`/api/people/${form.dataset.id}/marks`, { ts: new Date(v.at).getTime(), dir: v.dir, reason: v.reason });
+  await markDone(form.dataset.id, form.dataset.date, 'Marca agregada');
+};
+forms['mark-skip'] = async (form, v) => {
+  await S.api.post(`/api/people/${form.dataset.person}/marks`, { event: form.dataset.id, reason: v.reason });
+  await markDone(form.dataset.person, form.dataset.date, 'La marca ya no se cuenta');
+};
 
 // Dos descargas: la planilla por día (para mirar en Excel) y las marcas una por una, en el formato que lee el sistema de sueldos.
 // El formato elegido queda guardado en este dispositivo.
@@ -4431,8 +4555,21 @@ function showLogin(message = '') {
   $('#root').innerHTML = html`<div class="gate"><form class="gate-card form" data-form="login">${brand('Kliva', S.org || 'Control de acceso')}<h1>Ingresar</h1>
     <label class="field"><span>Correo</span><input type="email" name="email" autocomplete="username" required autofocus></label>
     <label class="field"><span>Contraseña</span><input type="password" name="password" autocomplete="current-password" required></label>
-    <p class="form-error" role="alert">${message}</p><button class="btn pri wide" type="submit">Ingresar</button>${serverLine()}${idiomaSel()}</form></div>`;
+    <p class="form-error" role="alert">${message}</p><button class="btn pri wide" type="submit">Ingresar</button>
+    <button class="btn sm" type="button" data-action="forgot">¿Olvidaste la contraseña?</button>${serverLine()}${idiomaSel()}</form></div>`;
 }
+// Cómo se recupera la entrada: otro administrador, o en la computadora donde está Kliva (por la red no se puede: ver server/recuperar.js).
+const RECUPERAR = {
+  win32: html`En la computadora donde está instalado Kliva, abrí el menú Inicio, la carpeta Kliva y <b data-noi18n>Recuperar la contraseña</b>.`,
+  darwin: html`En la Mac donde está instalado Kliva, abrí Aplicaciones, la carpeta Kliva y <b data-noi18n>Recuperar la contraseña</b>. Te pide la clave de esa Mac.`,
+  linux: html`En el equipo donde está instalado Kliva, corré <code>sudo /opt/kliva/recuperar.sh</code>`,
+};
+actions.forgot = () => {
+  $('#root').innerHTML = html`<div class="gate"><section class="gate-card">${brand('Kliva', S.org || 'Control de acceso')}<h1>Recuperar la entrada</h1>
+    <h3>Si hay otro administrador</h3><p class="muted">Pedile que te ponga una contraseña nueva desde tu ficha, en la lista de usuarios. Después la cambiás en Mi cuenta.</p>
+    <h3>Si sos el único</h3><p class="muted">${RECUPERAR[S.system] ?? RECUPERAR.linux}</p><p class="muted">Kliva te da una contraseña temporal para entrar. No se borra nada.</p>
+    <div class="form-actions"><button class="btn" type="button" data-action="login-back">Volver</button></div></section></div>`;
+};
 async function signIn(credentials) {
   const out = await S.api.post('/api/login', credentials);
   if (out.mfa) {
@@ -4537,7 +4674,7 @@ async function boot() {
   S.api.expired = () => { if (!S.api.hasSession()) return; S.api.setSession(null); showLogin('La sesión se cerró. Ingresá de nuevo.'); };
   try {
     const state = await S.api.get('/api/state');
-    Object.assign(S, { brands: state.brands, version: state.version, org: state.org });
+    Object.assign(S, { brands: state.brands, version: state.version, org: state.org, system: state.system });
     if (!state.configured) isApp() ? showConnect('Ese Kliva todavía no está instalado. La instalación se hace una vez, desde una computadora.', serverHost()) : showSetup();
     else if (!S.api.hasSession()) showLogin();
     else await enter();

@@ -13,47 +13,47 @@
 @font-face{font-family:"Hanken Grotesk";font-weight:500;font-display:swap;src:url(/letras/hanken-grotesk.woff2?v=1) format("woff2")}
 @font-face{font-family:"Hanken Grotesk";font-weight:600;font-display:swap;src:url(/letras/hanken-grotesk.woff2?v=1) format("woff2")}
 @font-face{font-family:"Hanken Grotesk";font-weight:700;font-display:swap;src:url(/letras/hanken-grotesk.woff2?v=1) format("woff2")}</style>
-<link rel="stylesheet" href="motor.css?v=3b9ce5">
-<link rel="stylesheet" href="editor.css?v=587a56">
+<link rel="stylesheet" href="motor.css?v=ee1ddc">
+<link rel="stylesheet" href="editor.css?v=ec8071">
 <script src="/sonido.js?v=1"></script>
 <script type="importmap">{"imports":{"three":"./lib/three-0.188.min.js?v=b4ee26","three/addons/RoomEnvironment.js":"./lib/three-0.188.min.js?v=b4ee26","three/addons/GLTFLoader.js":"./lib/three-0.188.min.js?v=b4ee26","three/addons/SkeletonUtils.js":"./lib/three-0.188.min.js?v=b4ee26","three/addons/BufferGeometryUtils.js":"./lib/three-0.188.min.js?v=b4ee26"}}</script>
-<script>// ¿esta compu puede con el 3D? 'si' · 'lenta': no hay placa de video y lo dibujaría el procesador (la página quedaba trabada más de 10 segundos). «Abrirla igual» agrega ?igual=1.
-// failIfMajorPerformanceCaveat hace que el navegador conteste al toque, sin prender el dibujo por procesador; el nombre de la placa es por si alguno no lo respeta
-window.__placa = (() => { try { if (navigator.webdriver || /[?&]igual=1/.test(location.search)) return 'si'; const g = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true }); if (!g) return 'lenta';
-  const x = g.getExtension('WEBGL_debug_renderer_info'), n = String(g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER)), l = g.getExtension('WEBGL_lose_context'); if (l) l.loseContext(); return /swiftshader|basic render|llvmpipe|softpipe|software/i.test(n) ? 'lenta' : 'si'; } catch (e) { return 'lenta'; } })();
-// three (820 KB, 0.188 con los agregados adentro) está a tres saltos de import: se pide ya, en paralelo con el resto (creado por un script, así la CSP con 'strict-dynamic' lo deja)
-if (__placa === 'si') { const l = document.createElement('link'); l.rel = 'modulepreload'; l.href = './lib/three-0.188.min.js?v=b4ee26'; document.head.append(l); }</script>
+<script>
+// three (820 KB, 0.188 con los agregados adentro) y todos los módulos se piden ya, juntos: si no, el navegador se entera de cada uno recién cuando termina de leer el que lo importa, y son cuatro viajes al servidor uno atrás del otro
+// (creado por un script, así la CSP con 'strict-dynamic' lo deja). La lista de módulos la escribe servidor/motor_version.py
+for (const h of ['./lib/three-0.188.min.js?v=b4ee26', /*módulos*/'./maqueta.js?v=314', './nucleo.js?v=69', './sombreado.js?v=16', './campo.js?v=3', './imagen.js?v=5', './programas.js?v=12', './escena.js?v=1', './lejania.js?v=4', './ruido.js?v=1', './ritmo.js?v=3', './rayo.js?v=1', './guias.js?v=40', './instalaciones.js?v=48', './aberturas.js?v=48', './obra.js?v=12', './reflejo.js?v=1', './obra-dibujo.js?v=2', './muebles3d.js?v=46', './muebles-datos.js?v=4', './afuera.js?v=49', './afuera-datos.js?v=13', './vehiculos.js?v=41', './red3d.js?v=28', './ordenar.js?v=84', './piezas.js?v=236', './postes.js?v=34', './naves.js?v=37', './agua.js?v=17', './deposito.js?v=32', './puerto.js?v=29', './texturas.js?v=43', './contenedor.js?v=47', './buques.js?v=27', './gruas.js?v=27', './interior.js?v=20', './frentes.js?v=7', './detalles.js?v=56', './vegetacion.js?v=44', './hojas.js?v=5', './arboles.js?v=5', './cesped.js?v=3', './techos.js?v=41', './paredes.js?v=4', './estructura.js?v=41', './ascensor.js?v=41', './cerco.js?v=32', './suelos.js?v=44', './vision.js?v=47', './letras.js?v=44', './urbano.js?v=10', './exteriores.js?v=9', './seguridad.js?v=9', './taller.js?v=7', './garitas.js?v=9', './maquinas.js?v=7', './oficinas.js?v=4', './gente.js?v=7', './trazo.js?v=1', './desarmar.js?v=105', './lotes.js?v=11', './ambientes.js?v=9', './iconos.js?v=15', './inventario.js?v=98', './muestras.js?v=3', './ayudas.js?v=4', './numeros.js?v=1', './inspector.js?v=24', './construir.js?v=205', './pintar.js?v=102', './biblioteca.js?v=100', './iconos-obra.js?v=7', './juego.js?v=68', './recorrer.js?v=81', './cuerpo.js?v=4', './solidos.js?v=8', './camara.js?v=4', './mando.js?v=1', './flotantes.js?v=1', './transito.js?v=198', './rodada.js?v=3', './extras.js?v=10', './recorrido.js?v=3', './limpia.js?v=42', './accesos.js?v=1', './luz.js?v=100', './faroles.js?v=1', './espejos.js?v=35', './foto.js?v=2', './manijas.js?v=100', './vistas.js?v=85', './lamina.js?v=85', './lamina-dibujo.js?v=85', './lamina-simbolos.js?v=2', './lamina-siluetas.js?v=36', './lamina-pdf.js?v=1', './lamina-dxf.js?v=85'/*fin*/]) { const l = document.createElement('link'); l.rel = 'modulepreload'; l.href = h; document.head.append(l); }</script>
 </head>
 <body>
 <div id="mcarga" role="status" aria-live="polite" style="position:fixed;inset:0;z-index:50;display:grid;place-content:center;justify-items:center;gap:12px;font:600 15px 'Instrument Sans',system-ui,sans-serif;transition:opacity .35s ease"><span>Cargando la maqueta</span><i aria-hidden="true"></i></div>
 <style>#mcarga{background:#eef0f2;color:#1b2229}#mcarga i{display:block;width:min(240px,60vw);height:4px;border-radius:4px;background:rgba(27,34,41,.12);overflow:hidden;position:relative}#mcarga i::after{content:"";position:absolute;top:0;bottom:0;left:0;width:38%;border-radius:4px;background:#0B5FFF;animation:mcb 1.25s cubic-bezier(.45,0,.35,1) infinite}@keyframes mcb{from{transform:translateX(-105%)}to{transform:translateX(270%)}}
 @media (prefers-color-scheme:dark){#mcarga{background:#151b22;color:#e8ecef}#mcarga i{background:rgba(232,236,239,.14)}}html[data-tema="oscuro"] #mcarga{background:#151b22;color:#e8ecef}html[data-tema="claro"] #mcarga{background:#eef0f2;color:#1b2229}
 #mcarga p{margin:0;font-weight:400;font-size:14px;opacity:.8;text-align:center;max-width:min(340px,84vw);line-height:1.45}#mcarga button{font:inherit;min-height:44px;padding:0 20px;border:0;border-radius:8px;background:#0B5FFF;color:#fff;cursor:pointer}#mcarga button:focus-visible{outline:2px solid #0B5FFF;outline-offset:3px}
+#mcarga.med i::after{animation:none;width:100%;transform:scaleX(var(--k,0));transform-origin:0 50%;transition:transform .25s}
 @media (prefers-reduced-motion:reduce){#mcarga i::after{animation:none;width:100%;opacity:.6}}</style>
 <script type="module">
-// Maqueta con el motor común, versión oficial (sale de /motor/beta/ con servidor/motor_pase.py; no se edita a mano). Dentro de la app de Ondi lee el cliente de window.parent.__ondiMaqueta;
+// Maqueta con el motor común, versión oficial (sale de /motor/beta/ con servidor/motor_pase.py; no se edita a mano). Adentro de una app, el cliente se lo da el propio marco (iframe.anfitrion, que puede ser una promesa: el motor se carga mientras la app lee lo guardado) o, si no, window.parent.__ondiMaqueta;
 // sola, abre una escena de ejemplo (?escena=deposito) o la guardada en este navegador.
 // si algo no carga, la pantalla lo dice y deja probar de nuevo (nunca queda cargando para siempre)
 // y si la compu no tiene placa de video, no la cuelga: lo explica y deja elegir. A la app que la abre le avisa ({ sin3d }), por si quiere mostrar otra cosa.
-const falla = e => { const c = document.getElementById('mcarga'); let q = window.__placa; if (!c) return; if (e) { console.error(e); try { q = document.createElement('canvas').getContext('webgl2') ? '' : 'no'; } catch (x) { q = 'no'; } } if (q) try { parent !== window && parent.postMessage({ sin3d: q }, location.origin); } catch (x) {}
+const falla = e => { const c = document.getElementById('mcarga'); let q = 'no'; if (!c) return; console.error(e); try { if (document.createElement('canvas').getContext('webgl2')) q = e.lenta ? 'lenta' : ''; } catch (x) {} if (q) try { parent !== window && parent.postMessage({ sin3d: q }, location.origin); } catch (x) {}
   const [t, p, b] = q === 'lenta' ? ['Maqueta en pausa', 'Este equipo no está usando la placa de video y el 3D lo dejaría lento. Se prende en el navegador: Configuración › Sistema › Aceleración gráfica.', 'Abrirla igual']
     : ['No se pudo abrir la maqueta', q === 'no' ? 'Este navegador no puede mostrar 3D. Probá prender la aceleración gráfica (Configuración › Sistema) o entrá con Chrome, Edge o Safari al día.' : 'Revisá la conexión y probá de nuevo.', 'Probar de nuevo'];
   c.innerHTML = `<span>${t}</span><p>${p}</p><button type="button">${b}</button>`; c.setAttribute('role', 'alert'); const ap = new URLSearchParams(location.search).get('app'); if (ap === 'olumi' || ap === 'kliva') c.querySelector('button').style.cssText = ap === 'olumi' ? 'background:#FF7A1A;color:#1d1d1f;border-radius:22px' : 'background:#9D7CFF;color:#14101f;border-radius:22px';
   c.querySelector('button').onclick = () => q === 'lenta' ? location.replace(location.href.replace(/#.*/, '') + (location.search ? '&' : '?') + 'igual=1') : location.reload(); };
-if (__placa !== 'si') falla(); else try {
-const { abrirMaqueta } = await import('./maqueta.js?v=236');
+try {
+const { abrirMaqueta } = await import('./maqueta.js?v=314');
 const P = new URLSearchParams(location.search), app = P.get('app') || 'ondi';
 document.documentElement.dataset.app = app;
-let host = null; try { host = !P.has('solo') && window.parent !== window && (window.parent.__maquetaHost || window.parent.__ondiMaqueta) || null; } catch (e) {} // solo=1: escena propia aunque esté adentro de una app (el simulador de cámaras)
+let host = null; try { host = !P.has('solo') && window.parent !== window && (await (window.frameElement || {}).anfitrion || window.parent.__maquetaHost || window.parent.__ondiMaqueta) || null; } catch (e) {} // solo=1: escena propia aunque esté adentro de una app (el simulador de cámaras)
 let escena = null;
 { const tm = (host && host.tema) || P.get('tema'); if (tm === 'oscuro' || tm === 'claro') document.documentElement.dataset.tema = tm; }
 if (!host) { const id = P.get('escena') || 'deposito';
   try { const g = localStorage.getItem('motor.escena.' + id); if (g && !P.has('nuevo')) escena = JSON.parse(g).escena; } catch (e) {}
   if (!escena) escena = await fetch('escenas/' + id.replace(/[^\w-]/g, '') + '.json').then(r => r.ok ? r.json() : null).catch(() => null) || { v: 1, nombre: 'Maqueta nueva', inicio: { ajusta: [-20, -15, 20, 15], yaw: 0.7, pitch: 0.75, hora: 'dia' }, piezas: [{ id: 'ter1', t: 'terreno', mat: 'pasto', pts: [[-40, -30], [40, -30], [40, 30], [-40, 30]] }] }; }   // un nombre que no existe empieza con un terreno vacío
 const M = await abrirMaqueta({ host, escena, app, raiz: document.body, catalogo: app === 'kliva' ? null : '../olumi/beta/3d/', tema: (host && host.tema) || P.get('tema') || undefined, clave: 'motor.escena.' + (P.get('escena') || 'deposito'), editable: host ? undefined : !P.has('ver'), ruedaConCtrl: P.has('embebida') });
-window.__maqueta = M;
-// la barra de carga se va cuando la escena ya está dibujada
-{ const c = document.getElementById('mcarga'); if (c) requestAnimationFrame(() => requestAnimationFrame(() => { c.style.opacity = 0; c.style.pointerEvents = 'none'; setTimeout(() => c.remove(), 400); })); }
+// una web que la lleva de portada (embebida=1) la destapa apenas ve __maqueta: se le avisa recién con la primera imagen entera, así nunca se ve el lienzo vacío
+const lista = () => { window.__maqueta = M; }; if (P.has('embebida')) M.motor.completa(45000).then(lista); else lista();
+// la barra de carga se va cuando la escena ya está dibujada entera (la primera vez, la placa compila sus programas: la barra dice cuánto falta)
+{ const c = document.getElementById('mcarga'); if (c) M.motor.completa(45000).then(() => { c.style.opacity = 0; c.style.pointerEvents = 'none'; setTimeout(() => c.remove(), 400); }); }
 } catch (e) { falla(e); }
 </script>
 </body>

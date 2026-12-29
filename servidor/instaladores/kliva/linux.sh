@@ -20,7 +20,7 @@ else
   cp "$T"/node-v*/bin/node "$D/node"; cp "$T"/node-v*/LICENSE "$D/LICENCIA-node.txt"
 fi
 cp -R "$H/app" "$D/app"
-cp "$H/linux/instalar.sh" "$H/linux/desinstalar.sh" "$H/linux/kliva.service" "$D/"; cp "$H/linux/LEEME.txt" "$D/LEEME.txt"
-chmod 755 "$D/node" "$D/instalar.sh" "$D/desinstalar.sh"
+cp "$H/linux/instalar.sh" "$H/linux/desinstalar.sh" "$H/linux/recuperar.sh" "$H/linux/kliva.service" "$D/"; cp "$H/linux/LEEME.txt" "$D/LEEME.txt"
+chmod 755 "$D/node" "$D/instalar.sh" "$D/desinstalar.sh" "$D/recuperar.sh"
 tar -C "$T" --owner=0 --group=0 -czf "$SAL/kliva-linux-$ARQ.tar.gz" kliva
 ls -la "$SAL/kliva-linux-$ARQ.tar.gz"

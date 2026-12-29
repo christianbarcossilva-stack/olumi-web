@@ -12,6 +12,7 @@ La primera vez pide crear la cuenta de la instaladora y elegir dónde guardar lo
   Programa: /opt/kliva · Datos: /var/lib/kliva · Estado: systemctl status kliva · Registro: journalctl -u kliva
 
 Actualizar: bajar la versión nueva y volver a correr sudo ./instalar.sh (los datos no se tocan).
+Si nadie recuerda la contraseña del administrador: sudo /opt/kliva/recuperar.sh (da una temporal para entrar).
 Desinstalar: sudo /opt/kliva/desinstalar.sh   (los datos quedan; con --borrar-datos se borran también)
 
 Ayuda: soporte@unitytech.uy · https://unitytech.uy/kliva/

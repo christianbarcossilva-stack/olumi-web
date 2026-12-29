@@ -1,8 +1,9 @@
 ; Instalador de Kliva para Windows. Kliva no es una app que se abre y se cierra: es el servidor del control de acceso de la empresa.
 ; Queda como servicio de Windows (arranca con la compu, aunque nadie inicie sesión, y se levanta solo si se cae), abre el puerto 8088
-; en el firewall para que entren desde otras compus y celulares de la red, y deja «Abrir Kliva» en el menú Inicio y en el escritorio.
+; en el firewall para que entren desde otras compus y celulares de la red, y deja «Kliva» en el menú Inicio y en el escritorio, que lo
+; abre en su propia ventana (Kliva.exe), y «Recuperar la contraseña» en el menú Inicio.
 ; Lo arma servidor/instaladores/kliva/windows.ps1 (GitHub Actions, «Kliva · instaladores»). A mano:
-;   makensis /INPUTCHARSET UTF8 /DVERSION=0.6.0 /DSRC=<carpeta con node.exe, app\ y kliva-servicio.exe> /DICO=..\kliva.ico /DBMP=..\kliva-asistente.bmp /DOUT=Kliva-Instalador-Windows.exe kliva.nsi
+;   makensis /INPUTCHARSET UTF8 /DVERSION=0.6.0 /DSRC=<carpeta con node.exe, app\, Kliva.exe y kliva-servicio.exe> /DICO=..\kliva.ico /DBMP=..\kliva-asistente.bmp /DOUT=Kliva-Instalador-Windows.exe kliva.nsi
 ; En silencio: /S (lo usa la prueba automática). Los datos (la base, la configuración y las copias) quedan en %ProgramData%\Kliva
 ; y no se borran al desinstalar, salvo que se pida (en silencio: /BORRARDATOS).
 
@@ -40,7 +41,7 @@ VIAddVersionKey /LANG=0 "LegalCopyright" "© 2026 Unity Tech"
 !define MUI_UNWELCOMEFINISHPAGE_BITMAP "${BMP}"
 !define MUI_ABORTWARNING
 !define MUI_WELCOMEPAGE_TITLE "Instalar ${APP}"
-!define MUI_WELCOMEPAGE_TEXT "Este asistente instala ${APP} ${VERSION} en esta computadora.$\r$\n$\r$\nKliva queda prendido como servicio: arranca con la computadora y se abre desde el navegador, en esta compu o en cualquier otra de la red.$\r$\n$\r$\nInstalalo en la computadora o el servidor que queda siempre encendido y conectado a la misma red que los equipos.$\r$\n$\r$\nTocá Siguiente para seguir."
+!define MUI_WELCOMEPAGE_TEXT "Este asistente instala ${APP} ${VERSION} en esta computadora.$\r$\n$\r$\nKliva queda prendido como servicio: arranca con la computadora. Acá se abre en su ventana; desde cualquier otra compu o celular de la red, en el navegador.$\r$\n$\r$\nInstalalo en la computadora o el servidor que queda siempre encendido y conectado a la misma red que los equipos.$\r$\n$\r$\nTocá Siguiente para seguir."
 !define MUI_FINISHPAGE_TITLE "${APP} quedó instalado"
 !define MUI_FINISHPAGE_TEXT "Kliva ya está andando. La primera vez te pide crear la cuenta de la instaladora y elegir dónde guardar los datos.$\r$\n$\r$\nDesde otras computadoras de la red se entra con la dirección de esta compu y el puerto ${PUERTO}."
 !define MUI_FINISHPAGE_RUN
@@ -64,7 +65,7 @@ Function .onInit
 FunctionEnd
 
 Function Abrir
-  ExecShell "open" "http://localhost:${PUERTO}/"
+  Exec '"$WINDIR\explorer.exe" "$INSTDIR\Kliva.exe"'   ; por el Explorador: la ventana se abre con los permisos de la persona, no con los del instalador
 FunctionEnd
 
 Section "Kliva" SecMain
@@ -93,13 +94,14 @@ Section "Kliva" SecMain
   nsExec::Exec 'netsh advfirewall firewall delete rule name="Kliva"'
   nsExec::Exec 'netsh advfirewall firewall add rule name="Kliva" dir=in action=allow protocol=TCP localport=${PUERTO} profile=domain,private'
 
-  ; «Abrir Kliva»: un acceso a la dirección, en el menú Inicio y en el escritorio
-  WriteINIStr "$INSTDIR\Abrir Kliva.url" "InternetShortcut" "URL" "http://localhost:${PUERTO}/"
-  WriteINIStr "$INSTDIR\Abrir Kliva.url" "InternetShortcut" "IconFile" "$INSTDIR\kliva.ico"
-  WriteINIStr "$INSTDIR\Abrir Kliva.url" "InternetShortcut" "IconIndex" "0"
+  ; «Kliva» en el menú Inicio y en el escritorio; los accesos de antes (hasta la 0.6.1 abrían el navegador) se van
+  Delete "$INSTDIR\Abrir Kliva.url"
+  Delete "$SMPROGRAMS\Kliva\Abrir Kliva.url"
+  Delete "$DESKTOP\Kliva.url"
   CreateDirectory "$SMPROGRAMS\Kliva"
-  CopyFiles /SILENT "$INSTDIR\Abrir Kliva.url" "$SMPROGRAMS\Kliva\Abrir Kliva.url"
-  CopyFiles /SILENT "$INSTDIR\Abrir Kliva.url" "$DESKTOP\Kliva.url"
+  CreateShortcut "$SMPROGRAMS\Kliva\Kliva.lnk" "$INSTDIR\Kliva.exe"
+  CreateShortcut "$DESKTOP\Kliva.lnk" "$INSTDIR\Kliva.exe"
+  CreateShortcut "$SMPROGRAMS\Kliva\Recuperar la contraseña.lnk" "$INSTDIR\recuperar.cmd" "" "$INSTDIR\kliva.ico"
   CreateShortcut "$SMPROGRAMS\Kliva\Desinstalar Kliva.lnk" "$INSTDIR\Desinstalar Kliva.exe"
 
   WriteRegStr HKLM "Software\Unity Tech\${APP}" "Carpeta" "$INSTDIR"
@@ -127,7 +129,7 @@ Section "Uninstall"
   Sleep 1500
   nsExec::Exec '"$INSTDIR\kliva-servicio.exe" uninstall'
   nsExec::Exec 'netsh advfirewall firewall delete rule name="Kliva"'
-  Delete "$DESKTOP\Kliva.url"
+  Delete "$DESKTOP\Kliva.lnk"
   RMDir /r "$SMPROGRAMS\Kliva"
   RMDir /r "$INSTDIR"
   DeleteRegKey HKLM "${UNINST}"

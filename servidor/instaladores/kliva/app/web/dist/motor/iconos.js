@@ -112,6 +112,13 @@ export const IC = {
   cerrar: '<path d="M6 6l12 12M18 6 6 18"/>',
   buscar: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
   mas: '<path d="M12 5v14M5 12h14"/>',
+  menos: '<path d="M5 12h14"/>',
+  // mover la vista (mando.js) y las tres vistas al recorrer (camara.js): ojo, persona y dron
+  gizq: '<path d="M5.2 9.5A7.5 7.5 0 1 1 4.5 14"/><path d="M4.3 4.8v5h5"/>',
+  gder: '<path d="M18.8 9.5A7.5 7.5 0 1 0 19.5 14"/><path d="M19.7 4.8v5h-5"/>',
+  desde: '<path d="M4 8.5 12 4.5l8 4-8 4z"/><path d="M12 20.5V16M9.5 18l2.5-2.5 2.5 2.5"/>',
+  alras: '<path d="M4 8.5 12 4.5l8 4-8 4z"/><path d="M12 15v5M9.5 17.8l2.5 2.5 2.5-2.5"/>',
+  dron: '<rect x="9" y="9.5" width="6" height="5" rx="1.6"/><path d="M9.3 10.2 6.9 8M14.7 10.2 17.1 8M9.3 13.8 6.9 16M14.7 13.8l2.4 2.2"/><circle cx="5.2" cy="6.6" r="2.4"/><circle cx="18.8" cy="6.6" r="2.4"/><circle cx="5.2" cy="17.4" r="2.4"/><circle cx="18.8" cy="17.4" r="2.4"/>',
   abajo: '<path d="m6 9 6 6 6-6"/>',
   derecha: '<path d="m9 6 6 6-6 6"/>',
   arriba: '<path d="m6 15 6-6 6 6"/>',

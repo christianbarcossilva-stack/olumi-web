@@ -2,7 +2,7 @@
 // un solo texto y los lectores de pantalla y el dedo no pierden nada. Aparece rápido y, con una ya abierta, la de al lado sale al toque, como en Los Sims.
 // Lo que ya se lee en el botón no se repite: si su nombre está a la vista entero, el cartel trae solo lo que falta (para qué, la tecla) y, si no falta nada, no sale.
 export function ayudas(raiz, motor) { const t = document.createElement('div'); t.id = 'mtip'; t.hidden = true; t.setAttribute('role', 'tooltip'); document.body.append(t); let de = null, espera = 0, ultima = 0;
-  const DONDE = '#mtool,.mbtns,#mcapas,#minfo,#mopc,#mpin,#mmues,#msubs,#mfams', TECLA = /\s*\(((?:Ctrl|⌘|Mayús|Alt|Av Pág|Re Pág|Supr|Tab|Esc|[A-Z0-9])[^()]{0,14})\)/, esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  const DONDE = '#mtool,.mbtns,#mcapas,#minfo,#mopc,#mpin,#mmues,#msubs,#mfams', TECLA = /\s*\(((?:Ctrl|⌘|Shift|Alt|Av Pág|Re Pág|Supr|Tab|Esc|[A-Z0-9])[^()]{0,14})\)/, esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
   function saca() { clearTimeout(espera); if (de) { if (de.dataset.t != null && !de.title) de.title = de.dataset.t; delete de.dataset.t; de = null; } if (!t.hidden) { t.hidden = true; ultima = performance.now(); } }
   const cortado = q => { const c = getComputedStyle(q); return c.overflowX === 'hidden' && (q.scrollWidth > q.clientWidth + 1 || (c.webkitLineClamp !== 'none' && q.scrollHeight > q.clientHeight + 2)); }, llano = s => s.normalize('NFD').replace(/[^a-z0-9 ]/gi, '').replace(/\s+/g, ' ').trim().toLowerCase();
   const seLee = b => /[a-záéíóúñ]{3}/i.test(b.innerText || '') && ![b, ...b.querySelectorAll('*')].some(q => [...q.childNodes].some(k => k.nodeType === 3 && k.data.trim()) && cortado(q));

@@ -1,7 +1,7 @@
 // Motor común · letras corpóreas (beta, 22/12/2026): el nombre de la empresa en la pared, con volumen de verdad. El texto se dibuja en un lienzo, se le sigue el borde
 // (cuadrados que marchan), se aliviana y se le da espesor. Así sirve cualquier nombre, con tildes y con la letra del motor, sin bajar nada.
-import { THREE } from './nucleo.js?v=41';
-import { material } from './muebles3d.js?v=16';
+import { THREE } from './nucleo.js?v=69';
+import { material } from './muebles3d.js?v=46';
 const FUENTE = '"Instrument Sans","Hanken Grotesk",system-ui,sans-serif', PX = 150, GEO = new Map();
 // por dónde pasa el borde en cada cuadrito según qué puntas quedan adentro (lo de adentro, siempre a la izquierda): lados 0 arriba, 1 derecha, 2 abajo, 3 izquierda
 const PASO = [[], [[3, 0]], [[0, 1]], [[3, 1]], [[1, 2]], [[3, 0], [1, 2]], [[0, 2]], [[3, 2]], [[2, 3]], [[2, 0]], [[0, 1], [2, 3]], [[2, 1]], [[1, 3]], [[1, 0]], [[0, 3]], []];
@@ -18,4 +18,4 @@ const LISTA = document.fonts && document.fonts.load ? document.fonts.load(`700 4
 export const LETRAS = { n: 'Nombre en letras corpóreas', g: 'Comercio y atención', forma: 'punto', capa: 'base', etiqueta: () => '', contraMuro: () => ({ sube: 1 }), suelta: true, def: { texto: 'Tu empresa', alto: 0.26, y: 1.75, acab: 'metal-negro' },
   campos: [{ k: 'texto', n: 'Texto', t: 'txt' }, { k: 'alto', n: 'Alto de la letra (m)', t: 'num', min: 0.04, max: 3, paso: 0.02 }, { k: 'acab', n: 'Material', t: 'sel', ops: [['metal-negro', 'Negro'], ['metal-blanco', 'Blanco'], ['aluminio', 'Aluminio'], ['laton', 'Latón'], ['mel-roble', 'Roble'], ['nogal', 'Nogal'], ['color', 'Color propio']] }, { k: 'color', n: 'Color', t: 'color', si: p => p.acab === 'color' }, { k: 'y', n: 'Altura del centro (m)', t: 'num', min: 0.1, max: 12, paso: 0.05 }],
   // el frente mira a +z y el punto de la pieza queda sobre la pared: las letras se despegan un centímetro, como con sus pernos
-  armar(p, ctx) { const g = new THREE.Group(), h = +p.alto || 0.26, t = String(p.texto || '').trim().slice(0, 60); g.userData.sinAplanar = true; if (!t) return g; LISTA.then(() => { const m = new THREE.Mesh(geometria(t, Math.min(0.12, 0.022 / h)), material(p.acab === 'color' ? 'pintura:' + (p.color || '#1f5fa8') : p.acab || 'metal-negro')); m.scale.set(h, h, h); m.position.set(0, (+p.y || 0) - h / 2, 0.012); m.castShadow = m.receiveShadow = true; m.userData.dueño = g; m.userData.noChoca = true; g.add(m); ctx && ctx.dirty && ctx.dirty(); }); return g; } };
+  armar(p, ctx) { const g = new THREE.Group(), h = +p.alto || 0.26, t = String(p.texto || '').trim().slice(0, 60); g.userData.sinAplanar = true; if (!t) return g; g.userData.viene = 1; LISTA.then(() => { g.userData.viene = 0; const m = new THREE.Mesh(geometria(t, Math.min(0.12, 0.022 / h)), material(p.acab === 'color' ? 'pintura:' + (p.color || '#1f5fa8') : p.acab || 'metal-negro')); m.scale.set(h, h, h); m.position.set(0, (+p.y || 0) - h / 2, 0.012); m.castShadow = m.receiveShadow = true; m.userData.dueño = g; m.userData.noChoca = true; g.add(m); ctx && ctx.dirty && ctx.dirty(); }); return g; } };
