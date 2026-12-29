@@ -10,7 +10,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: kliva-instaladores
+  group: kliva-instaladores-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   windows:
