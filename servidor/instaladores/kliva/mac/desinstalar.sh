@@ -2,6 +2,7 @@
 # Saca Kliva de la Mac: para el servicio y borra el programa. Los datos (/Library/Application Support/Kliva) quedan,
 # salvo que se pida --borrar-datos. Se corre con sudo (lo hace «Desinstalar Kliva» en Aplicaciones → Kliva).
 [ "$(id -u)" = 0 ] || { echo "Correlo con sudo"; exit 1; }
+pkill -f /Applications/Kliva/Kliva.app/Contents/MacOS/Kliva 2>/dev/null || true
 launchctl bootout system/uy.unitytech.kliva 2>/dev/null || true
 rm -f /Library/LaunchDaemons/uy.unitytech.kliva.plist
 rm -rf /Applications/Kliva /Library/Logs/Kliva

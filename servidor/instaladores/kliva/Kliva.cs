@@ -47,6 +47,6 @@ static class Kliva {
     }
     var navegador = Programa("msedge.exe") ?? Programa("chrome.exe");
     if (navegador == null) { Process.Start(new ProcessStartInfo(Url) { UseShellExecute = true }); return; }
-    Process.Start(new ProcessStartInfo(navegador, "--app=" + Url + " --window-size=1280,820 --no-first-run --no-default-browser-check") { UseShellExecute = false });
+    Process.Start(new ProcessStartInfo(navegador, "--app=" + Url + " --window-size=1280,820 --no-first-run --no-default-browser-check --disable-features=Translate") { UseShellExecute = false });
   }
 }

@@ -38,7 +38,7 @@ echo "== El paquete: arquitectura y contenido"
 pkgutil --check-signature "$PKG" || true
 pkgutil --expand "$PKG" /tmp/kliva-pkg && grep -q "hostArchitectures" /tmp/kliva-pkg/Distribution || falla "Sin arquitectura en el paquete"
 echo "== Instalar"
-sudo KLIVA_SIN_ABRIR=1 installer -pkg "$PKG" -target / || falla "installer falló"
+sudo installer -pkg "$PKG" -target / || falla "installer falló"
 for f in /Library/Kliva/node /Library/Kliva/app/server/kliva.mjs /Library/LaunchDaemons/uy.unitytech.kliva.plist /Applications/Kliva/Kliva.app "/Applications/Kliva/Desinstalar Kliva.command"; do [ -e "$f" ] || falla "Falta $f"; done
 file /Library/Kliva/node | grep -q "$( [ "$ARQ" = x64 ] && echo x86_64 || echo arm64)" || falla "Node no es de esta arquitectura"
 codesign -v /Library/Kliva/node || falla "Node sin firma (el chip Apple no lo deja correr)"
@@ -54,6 +54,8 @@ echo "== La ventana propia"
 APP=/Applications/Kliva/Kliva.app; plutil -lint "$APP/Contents/Info.plist" >/dev/null || falla "Info.plist mal armado"
 codesign -v "$APP" || falla "La app quedó sin firma"
 lipo -archs "$APP/Contents/MacOS/Kliva" | grep -q "$([ "$ARQ" = x64 ] && echo x86_64 || echo arm64)" || falla "La app no es de esta arquitectura"
+# el instalador la abre solo al terminar; se cierra para abrirla en modo prueba (y Safari, que lo abría la versión de antes)
+espera "el instalador abre la ventana al terminar" "pgrep -f MacOS/Kliva"; pkill -f MacOS/Kliva; pkill -x Safari; sleep 1
 rm -f /tmp/kliva-ventana.json /tmp/kliva-ventana.log; open --stderr /tmp/kliva-ventana.log "$APP" --args --prueba /tmp/kliva-ventana.json || falla "La app no abre"
 sleep 7; screencapture -x "$SAL/captura-kliva-mac-$ARQ.png" || true
 # la captura va también al registro, chica: así se puede mirar cómo quedó sin entrar a GitHub

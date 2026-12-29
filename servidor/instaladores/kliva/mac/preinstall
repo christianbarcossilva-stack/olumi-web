@@ -1,4 +1,5 @@
 #!/bin/bash
 # Si Kliva ya estaba (actualización), se para antes de pisar los archivos. Los datos no se tocan.
+pkill -f /Applications/Kliva/Kliva.app/Contents/MacOS/Kliva 2>/dev/null || true   # la ventana abierta de la versión anterior
 launchctl bootout system/uy.unitytech.kliva 2>/dev/null || true
 exit 0
