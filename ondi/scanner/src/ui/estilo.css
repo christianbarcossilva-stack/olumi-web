@@ -317,24 +317,24 @@ html.con-bienv body>*:not(.bienv){visibility:hidden}
 .led.v{background:var(--ok);box-shadow:0 0 5px color-mix(in srgb,var(--ok) 45%,transparent)}
 .led.n{background:none;box-shadow:inset 0 0 0 1.5px var(--muted)}
 .tabla th.c-sem,.tabla td.c-sem{width:22px;padding-inline:12px 0;line-height:0}.tabla th.c-sem svg{width:14px;height:14px;vertical-align:middle}.tabla th.c-sem.on::after{content:none}.tabla th.c-sem.on svg{color:var(--accent)}
-.revision{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:10px 12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--rc);font-size:13px}
-.rv-cab,.rv-fila,.rv-sem{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.rv-cab{gap:8px 14px}
+.revision{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;padding:5px 6px 5px 12px;padding-inline:12px 6px;background:var(--surface);border:1px solid var(--line);border-radius:var(--rc);font-size:13px}
+.rv-cab,.rv-fila,.rv-sem{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.rv-cab{gap:4px 10px}
+.rv-cab .rv-fila{flex:1 1 0;min-width:min(260px,100%);padding-inline-start:10px;border-inline-start:1px solid var(--line)}
+.rv-red{margin-inline-start:auto}.rv-red svg{width:14px;height:14px;color:var(--muted);transition:transform .15s}.rv-red[aria-expanded="true"] svg{transform:rotate(180deg)}.rv-n{margin:0}.rv-leds{display:inline-flex;gap:3px}
 .rv-t{display:inline-flex;gap:7px;align-items:center;font-size:13.5px}.rv-t svg{width:17px;height:17px;color:var(--accent)}
-.revision button{display:inline-flex;gap:7px;align-items:center;border:1px solid var(--line);background:var(--surface);border-radius:var(--rb);padding:4px 10px;font-size:13px;color:var(--ink)}
+.revision button{display:inline-flex;gap:7px;align-items:center;border:1px solid var(--line);background:var(--surface);border-radius:var(--rb);padding:0 9px;height:26px;font-size:13px;color:var(--ink);white-space:nowrap}
 .revision button b{font:600 12.5px var(--f-mono)}.revision .ch.r b{color:var(--crit)}.revision .ch.a b{color:var(--warn)}
 .revision button:hover{border-color:color-mix(in srgb,var(--accent) 60%,var(--line))}
 .revision button[aria-pressed="true"],.revision button[aria-expanded="true"]{background:var(--accent-soft);border-color:var(--accent)}
 .revision button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .rv-nota{margin-inline-start:auto;color:var(--muted);font-size:12px}
-.rv-l{min-width:64px;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .av p{margin:0}.av p+p{margin-top:4px}.av .que{color:var(--muted)}.av.verde{border-color:var(--ok)}.av.gris{border-color:var(--muted)}
 .av .fte{display:flex;flex-wrap:wrap;gap:4px 8px;font-size:11.5px;color:var(--muted)}.av .fte .mono{font-family:var(--f-mono);word-break:break-all}
 @container (max-width:900px){.nm .ets .et+.et{display:none}}
 .fi-rev{display:grid;gap:6px}.fi-rev-t{display:flex;gap:8px;align-items:center;font-size:13px}.fi-rev-t .muted{margin-inline-start:auto;font-size:12px}
 @media (max-width:640px){
-  .rv-nota{display:none}.revision{margin-bottom:12px;padding:10px}.rv-l{min-width:0;flex:none}
-  .rv-sem{flex:1 1 100%;min-width:0}
-  .rv-fila,.rv-sem{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-10px;padding-inline:10px}.rv-fila::-webkit-scrollbar,.rv-sem::-webkit-scrollbar{display:none}.revision button{flex:none}
+  .rv-nota{flex:1 1 100%;margin:0}.revision{margin-bottom:12px;padding:7px 8px}.rv-t span,.rv-sem button span{display:none}.revision button{height:30px;flex:none}
+  .rv-cab{gap:8px}.rv-red{order:1}.rv-cab .rv-fila{order:2;flex:1 1 100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-8px;padding-inline:8px;border:0}.rv-fila::-webkit-scrollbar{display:none}
   .tabla th.c-sem{display:none}.tabla td.c-sem{grid-area:ico;justify-self:end;align-self:start;z-index:1;width:auto;padding:0;margin:-2px -4px 0 0}.tabla td.c-sem .led{box-shadow:0 0 0 2px var(--surface)}
 }
 
@@ -435,3 +435,16 @@ html.con-bienv body>*:not(.bienv){visibility:hidden}
 @media (max-width:640px){[data-estilo="vidrio"] .top{position:sticky}}
 @media (prefers-color-scheme:dark){[data-estilo="vidrio"]:not([data-theme=light]) :is(.fi-fig,.tj-fig){background:radial-gradient(70% 90% at 50% 20%,rgba(255,255,255,.16),rgba(255,255,255,0) 70%)}}
 [data-estilo="vidrio"][data-theme=dark] :is(.fi-fig,.tj-fig){background:radial-gradient(70% 90% at 50% 20%,rgba(255,255,255,.16),rgba(255,255,255,0) 70%)}
+/* 28/12 (Christian: «necesito ver más equipos abajo, que es lo importante»): en la compu y la tablet, lo de arriba y el pie ocupan lo justo */
+@media (min-width:641px){
+  .top{padding-block:9px 7px}.marca img{width:32px;height:32px}.marca b{line-height:1.2}.marca small{line-height:1.25}
+  main{padding-block:8px;gap:8px}.res{gap:6px}.res-top{gap:6px 8px}
+  .barra{padding:7px 12px 9px;gap:6px 12px}.lug,.red{gap:2px}.lug select{padding-block:6px;height:36px;border-radius:var(--rb)}.red input{height:36px;padding-block:0}.chk{padding-bottom:8px}.acc-barra .btn,.acc-barra .ico{height:36px;padding-block:0}
+  .red{flex-basis:340px;grid-template-columns:minmax(200px,1fr) auto;column-gap:8px}.red label{grid-column:1/-1}.mias{margin:0;min-height:0}.mias button{height:36px}.mias:empty{display:none}
+  .red:has(.mias button:nth-child(2)){grid-template-columns:minmax(0,1fr)}.red:has(.mias button:nth-child(2)) .mias{gap:4px;margin-top:4px}.red:has(.mias button:nth-child(2)) .mias button{height:26px;padding-block:0}
+  .barra:has(.mias button:nth-child(2)){align-items:flex-start}.barra:has(.mias button:nth-child(2)) :is(.chk,.acc-barra){margin-top:20px}.barra:has(.mias button:nth-child(2)) .chk{height:36px;padding:0}
+  .tipos{gap:4px}.tipos button{padding:0 9px;height:28px}.res-top .btn,.buscar input,.vistas{height:32px;padding-block:0}.vistas{padding:2px}.vistas button{padding-block:0}.res-top .btn{padding-inline:11px;font-size:13px}
+  .promo{padding-block:6px}.promo img{width:22px;height:22px}.promo .btn{padding-block:4px}.pie{line-height:1.2}
+}
+@media (min-width:641px) and (max-width:1180px){.res-top .acc-res .btn span{display:none}.rv-sem button span{display:none}}
+@media (min-width:641px) and (max-width:1100px){.red{flex-basis:100%;order:-1}}

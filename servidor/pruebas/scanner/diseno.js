@@ -34,6 +34,12 @@ function red() { const d = require('./red-grande.js')(260), E = d.equipos;
     await p.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort()); await p.goto('http://127.0.0.1:47800/'); await p.waitForTimeout(900); return p; };
   const ancho = p => p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1);
 
+  // ----- 0. la lista manda: la revisión en un renglón y al menos 14 equipos a la vista en 1440 × 900 (Christian 28/12) -----
+  { const q = await nueva(1440, 900), alto = () => q.evaluate(() => { const T = document.querySelector('.tabla-caja').getBoundingClientRect(); return { rev: Math.round(document.getElementById('revision').getBoundingClientRect().height), filas: [...document.querySelectorAll('#filas tr')].filter(r => r.getBoundingClientRect().bottom <= T.bottom).length, chips: document.querySelectorAll('#revision [data-rvred]').length }; });
+    const a = await alto(); ok('revisión · un renglón, con los problemas de la red a la vista, y 14 equipos o más', a.rev <= 44 && a.filas >= 14 && a.chips === 4, JSON.stringify(a));
+    await q.click('#revision [data-rvtodo]'); await q.waitForTimeout(80); const c = await alto(); await q.click('#revision [data-rvtodo]'); await q.waitForTimeout(80); const d = await alto(); ok('revisión · «La red» abre los chequeos que están bien y los vuelve a guardar', c.chips === 5 && c.rev > a.rev && d.rev === a.rev, JSON.stringify([c, d])); 
+    await q.click('#revision [data-rvmas]'); await q.waitForTimeout(80); const m = await q.evaluate(() => [...document.querySelectorAll('#revision .rv-cab .rv-fila button')].filter(b => !b.offsetParent).length), g = await alto(); await q.click('#revision [data-rvmas]'); await q.waitForTimeout(80); const z = await alto(); ok('revisión · lo que no entra se despliega con «+N» y se vuelve a guardar', !m && g.rev > a.rev && z.rev === a.rev, JSON.stringify([m, g, z])); await q.context().close(); }
+
   // ----- 1. los dibujos: cada tipo, grande y chico, claro y oscuro -----
   let p = await nueva(1440, 900);
   const F = await p.evaluate(() => { const V = OndiVisual, L = [{ tipo: 'router' }, { tipo: 'switch' }, { tipo: 'camara', modelo: 'DS-2CD2T47G2-L' }, { tipo: 'camara', modelo: 'DS-2CD2143G2-I' }, { tipo: 'camara', modelo: 'DS-2CD2387G2-LU' }, { tipo: 'camara', modelo: 'SD49425XB-HNR' },

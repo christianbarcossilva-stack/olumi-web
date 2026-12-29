@@ -59,7 +59,7 @@ const casa = () => { const home = fs.mkdtempSync(os.tmpdir() + '/ondi-scanner-ho
   ok('filtro · «Crítico» deja solo los rojos', (await p.$$('#filas tr[data-k]')).length === D.f.filter(r => r.sem === 'r').length);
   await p.click('#revision [data-rv="r"]');
   await p.click('th[data-o="sem"]'); ok('orden · por revisión: primero los críticos', await p.evaluate(() => ST.vista[0].sem === 'r' && ST.vista[ST.vista.length - 1].sem !== 'r'));
-  const iDhcp = D.rev.red.findIndex(c => c.id === 'dhcp_varios'); await p.click(`#revision [data-rvred="${iDhcp}"]`); await p.waitForTimeout(150);
+  const iDhcp = D.rev.red.findIndex(c => c.id === 'dhcp_varios'); ok('red · un problema crítico de la red queda a la vista, sin abrir nada', await p.isVisible(`#revision [data-rvred="${iDhcp}"]`)); await p.click(`#revision [data-rvred="${iDhcp}"]`); await p.waitForTimeout(150);
   const det = await p.textContent('#revision .rv-det'); ok('red · tocar «Hay 2 servidores DHCP» explica qué pasa y qué hacer', /192\.0\.2\.250/.test(det) && /Dejá uno solo/.test(det), det.slice(0, 120));
   await p.screenshot({ path: SAL + '/revision-dhcp.png' }); await p.click(`#revision [data-rvred="${iDhcp}"]`);
   await p.click(`#filas tr[data-k="${uno('192.168.1.65').k}"]`); await p.waitForTimeout(300);

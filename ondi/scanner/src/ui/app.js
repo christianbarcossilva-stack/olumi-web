@@ -148,10 +148,25 @@ function revPintar() { const x = $('#revision'), L = ST.filas.filter(r => !r.fal
   const n = { r: 0, a: 0, v: 0 }, g = new Map();
   for (const r of L) { const s = semDe(r); if (s) n[s]++; for (const a of avisos(r)) { const k = GRUPO[a.id] || a.id, o = g.get(k) || { a, c: new Set(), n: 'a' }; o.c.add(kDe(r)); if (a.n === 'r') o.n = 'r'; g.set(k, o); } }
   const G = [...g].sort((a, b) => (a[1].n === 'r' ? 0 : 1) - (b[1].n === 'r' ? 0 : 1) || b[1].c.size - a[1].c.size), E = { ok: 'v', ojo: 'a', mal: 'r', nose: 'n' }, d = red[ST.rvRed];
-  x.innerHTML = `<div class="rv-cab"><b class="rv-t">${ICOE}${t('Revisión')}</b><div class="rv-sem" role="group" aria-label="${t('Filtrar por revisión')}">${['r', 'a', 'v'].map(s => `<button data-rv="${s}" aria-pressed="${ST.rv === s}">${led(s)}${t(SEMN[s])}<b>${n[s]}</b></button>`).join('')}</div><span class="rv-nota">${t('Solo lectura: no entra a los equipos ni prueba contraseñas')}</span></div>`
-    + (G.length ? `<div class="rv-fila"><span class="rv-l">${t('Equipos')}</span>${G.map(([k, o]) => `<button data-rv="g:${esc(k)}" aria-pressed="${ST.rv === 'g:' + k}" class="ch ${o.n}">${esc(txtAv(o.a)[0])}<b>${o.c.size}</b></button>`).join('')}</div>` : '')
-    + (red.length ? `<div class="rv-fila"><span class="rv-l">${t('La red')}</span>${red.map((c, i) => `<button data-rvred="${i}" aria-expanded="${ST.rvRed === i}" class="ch">${led(E[c.e] === 'n' ? 'n' : E[c.e], t({ ok: 'Bien', ojo: 'Para revisar', mal: 'Crítico', nose: 'Sin revisar' }[c.e]))}${esc(txtAv(c)[0])}</button>`).join('')}</div>` : '')
-    + (d ? (([ti, po, qu]) => `<div class="av rv-det ${{ mal: 'roja', ojo: 'ama', ok: 'verde' }[d.e] || 'gris'}"><p><b>${esc(ti)}.</b> ${esc(po)}</p>${qu ? `<p class="que">${esc(qu)}</p>` : ''}</div>`)(txtAv(d)) : ''); }
+  // un solo renglón: el semáforo, lo que pasa en los equipos y los problemas de la red; los chequeos que están bien se abren con «La red»
+  const NE = { ok: 'Bien', ojo: 'Para revisar', mal: 'Crítico', nose: 'Sin revisar' }, chRed = c => { const i = red.indexOf(c); return `<button data-rvred="${i}" aria-expanded="${ST.rvRed === i}" class="ch">${led(E[c.e], t(NE[c.e]))}${esc(txtAv(c)[0])}</button>`; };
+  const chEq = ([k, o]) => `<button data-rv="g:${esc(k)}" aria-pressed="${ST.rv === 'g:' + k}" class="ch ${o.n}">${esc(txtAv(o.a)[0])}<b>${o.c.size}</b></button>`;   // primero todo lo crítico: lo de la red (afecta a todos) y lo de los equipos
+  const pro = red.filter(c => c.e === 'mal' || c.e === 'ojo'), res = red.filter(c => !pro.includes(c)), nota = t('Solo lectura: no entra a los equipos ni prueba contraseñas');
+  x.innerHTML = `<div class="rv-cab"><b class="rv-t" title="${nota}">${ICOE}<span>${t('Revisión')}</span></b><div class="rv-sem" role="group" aria-label="${t('Filtrar por revisión')}">${['r', 'a', 'v'].map(s => `<button data-rv="${s}" aria-pressed="${ST.rv === s}" title="${t(SEMN[s])}">${led(s)}<span>${t(SEMN[s])}</span><b>${n[s]}</b></button>`).join('')}</div>`
+    + (G.length || pro.length ? `<div class="rv-fila">${['r', 'a'].map(z => pro.filter(c => E[c.e] === z).map(chRed).join('') + G.filter(g => g[1].n === z).map(chEq).join('')).join('')}</div>` : '')
+    + (res.length ? `<button class="rv-red" data-rvtodo aria-expanded="${!!ST.rvAb}" title="${res.map(c => esc(txtAv(c)[0])).join(' · ')}">${t('La red')}<span class="rv-leds">${res.map(c => led(E[c.e], txtAv(c)[0] + ': ' + t(NE[c.e]))).join('')}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button>` : '') + '</div>'
+    + (ST.rvAb && res.length ? `<div class="rv-fila rv-mas">${res.map(chRed).join('')}<span class="rv-nota">${nota}</span></div>` : '')
+    + (d ? (([ti, po, qu]) => `<div class="av rv-det ${{ mal: 'roja', ojo: 'ama', ok: 'verde' }[d.e] || 'gris'}"><p><b>${esc(ti)}.</b> ${esc(po)}</p>${qu ? `<p class="que">${esc(qu)}</p>` : ''}</div>`)(txtAv(d)) : ''); revPronto(); }
+// en la compu y la tablet, un renglón: lo que no entra queda detrás de «+N» (salvo que ahí esté lo que se eligió). Se mide justo antes de dibujar
+function revAjustar() { const f = $('#revision .rv-cab .rv-fila'), v = $('#revision [data-rvmas]'); if (!f) return; if (v) v.remove();
+  const H = [...f.children], bajo = b => b.offsetTop > H[0].offsetTop + 4; H.forEach(b => { b.hidden = false; }); if (innerWidth <= 640 || !H.some(bajo)) return;
+  const m = document.createElement('button'), flecha = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>', fuera = []; m.className = 'rv-red rv-n'; m.dataset.rvmas = ''; m.innerHTML = led('r') + '+' + H.length + flecha; f.append(m);
+  while (H.length > 1 && bajo(m)) { const b = H.pop(); b.hidden = true; fuera.push(b); }
+  const abre = ST.rvMas || fuera.some(b => b.matches('[aria-pressed="true"],[aria-expanded="true"]')); m.setAttribute('aria-expanded', String(abre)); m.title = fuera.map(b => b.textContent).reverse().join(' · ');
+  if (abre) { fuera.forEach(b => { b.hidden = false; }); m.innerHTML = flecha; m.setAttribute('aria-label', '−' + fuera.length); } else m.innerHTML = led(fuera.some(b => b.matches('.r') || b.querySelector('.led.r')) ? 'r' : 'a') + '+' + fuera.length + flecha;
+  if (ST.rvFoco) { ST.rvFoco = false; m.focus(); } }
+function revPronto() { if (!revPronto.p) revPronto.p = requestAnimationFrame(() => { revPronto.p = 0; revAjustar(); }); }
+new ResizeObserver(revPronto).observe($('#revision'));
 // las vistas: lista (la tabla), íconos (tarjetas) y red (la de red.js)
 const vista = () => !V || ST.ver === 'red' && typeof pintarRed !== 'function' ? 'lista' : ST.ver;
 function vistas(F, P) { const conRed = typeof pintarRed === 'function', v = vista();
@@ -229,6 +244,8 @@ $('#form').addEventListener('submit', e => { e.preventDefault(); escanear(); });
 $('#cambios').addEventListener('click', e => { const b = e.target.closest('[data-est]'); if (b) { ST.est = ST.est === b.dataset.est ? '' : b.dataset.est; pintar(); return; }
   if (e.target.id === 'upsell') { e.preventDefault(); $('#probar').click(); } });
 $('#revision').addEventListener('click', e => { const b = e.target.closest('[data-rv]'); if (b) { ST.rv = ST.rv === b.dataset.rv ? '' : b.dataset.rv; pintar(); return; }
+  if (e.target.closest('[data-rvmas]')) { ST.rvMas = e.target.closest('[data-rvmas]').getAttribute('aria-expanded') !== 'true'; if (!ST.rvMas) { ST.rv = ''; ST.rvRed = null; } ST.rvFoco = true; pintar(); return; }
+  if (e.target.closest('[data-rvtodo]')) { ST.rvAb = !ST.rvAb; const c = ((ST.revision || {}).red || [])[ST.rvRed]; if (!ST.rvAb && c && (c.e === 'ok' || c.e === 'nose')) ST.rvRed = null; pintar(); $('#revision [data-rvtodo]').focus(); return; }
   const n = e.target.closest('[data-rvred]'); if (n) { ST.rvRed = ST.rvRed === +n.dataset.rvred ? null : +n.dataset.rvred; pintar(); } });
 $('#ir2').addEventListener('click', () => escanear());
 $('#camaras').addEventListener('click', () => escanear(true));

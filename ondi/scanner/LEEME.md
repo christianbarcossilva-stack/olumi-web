@@ -3,12 +3,19 @@
 El programa es uno solo (Go, `src/`) con su pantalla adentro (`src/ui/`). Se baja como Ondi Scanner, Ondi Cámaras u Ondi Wifi
 (la «puerta» la decide el nombre del archivo, ver `puerta()` en `src/main.go`). Se arma con `armar/armar.sh`.
 
-- Publicada: la que baja la gente (`descargas/`, hoy **1.9.2**, 23/12, con el «sí» de Christian). Versión de prueba aparte: `descargas/prueba/` (quedó en 1.9.1;
-  su página lleva a la pública hasta que haya otra para probar) y el workflow «Ondi Scanner · versión de prueba» (`.github/workflows/scanner-prueba.yml`), que la
+- Publicada: la que baja la gente (`descargas/`, hoy **1.9.2**, 23/12, con el «sí» de Christian). Versión de prueba aparte: `descargas/prueba/` (hoy **1.9.3**, 28/12) y el workflow «Ondi Scanner · versión de prueba» (`.github/workflows/scanner-prueba.yml`), que la
   abre y corre las pruebas en Mac (Apple e Intel), Windows y Linux. Armarla:
   `BETA=escaneo CANAL=prueba SOLO=scanner sh armar/armar.sh descargas/prueba`
 - Pasar la de prueba a publicada (solo con el «sí» de Christian): armar sin `CANAL` en `descargas/` y subir la versión en
   `descargas/version.json` (el aviso de versión nueva de los programas viejos sale de ahí).
+
+## 1.9.3 (prueba, 28/12): más equipos a la vista (Christian 28/12: «este recuadro ocupa mucho, necesito ver más equipos abajo, que es lo importante»)
+
+- **La revisión, en un renglón** (antes tres): el semáforo, los problemas (primero lo crítico, y dentro de eso lo de la red) y «La red», con una luz
+  por chequeo que está bien o sin revisar; al tocarlo se abren. Los problemas de la red (`mal`, `ojo`) están siempre en el renglón. Lo que no entra queda
+  detrás de «+N» (`revAjustar`, mide antes de pintar), con luz roja si guarda algo crítico. En el celular, el renglón se corre con el dedo.
+- **Compu y tablet** (final de `estilo.css`): el encabezado, la barra de escanear, los filtros y el pie, más bajos. Con una sola red, su botón va al lado del campo.
+- En 1440 × 860 entran 15 equipos (antes 8); en 1024 × 768, 9 (antes 1). `diseno.js` y `revision.js` lo comprueban.
 
 ## 1.9.2 (publicada, 23/12)
 
