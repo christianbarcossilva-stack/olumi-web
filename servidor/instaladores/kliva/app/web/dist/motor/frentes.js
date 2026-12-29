@@ -7,11 +7,16 @@ const PX = 2.6, LETRA = '"Arial Narrow","Roboto Condensed",Arial,sans-serif';
 const azar = s => { let v = (s * 9301 + 49297) % 2147483647 || 7; return () => (v = (v * 16807) % 2147483647) / 2147483647; };
 const hashS = s => { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h) % 9973 + 1; };
 
-function lienzos(w, h) { const mk = () => { const c = document.createElement('canvas'); c.width = Math.max(4, Math.round(w * PX)); c.height = Math.max(4, Math.round(h * PX)); const x = c.getContext('2d'); x.scale(PX, PX); return [c, x]; };
+// un lienzo para dibujar una vez y subirlo a la placa: con willReadFrequently lo dibuja el procesador, que para algo chico tarda menos que pedirle uno a la placa
+export const lienzo = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d', { willReadFrequently: true })]; };
+function lienzos(w, h) { const mk = () => { const [c, x] = lienzo(Math.max(4, Math.round(w * PX)), Math.max(4, Math.round(h * PX))); x.scale(PX, PX); return [c, x]; };
   const [c, x] = mk(), [cb, b] = mk(), [cl, l] = mk(); b.fillStyle = '#808080'; b.fillRect(0, 0, w, h); l.fillStyle = '#000'; l.fillRect(0, 0, w, h); return { c, x, cb, b, cl, l }; }
+// el grano de una chapa pintada: una baldosa que se hace una sola vez y se corre en cada frente. k: puntos del lienzo por unidad de dibujo
+let GRANO = null; export function grano(x, w, h, k, corre) { if (!GRANO) { const N = 256, [c, g] = lienzo(N, N), R = azar(7); GRANO = c; for (let i = 0; i < 500; i++) { g.fillStyle = `rgba(${R() < 0.5 ? '255,255,255' : '0,0,0'},${0.03 + R() * 0.05})`; g.fillRect(R() * N, R() * N, 1.3, 1.3); } }
+  const p = x.createPattern(GRANO, 'repeat'); p.setTransform(new DOMMatrix([1 / k, 0, 0, 1 / k, corre % 97, corre % 61])); x.fillStyle = p; x.fillRect(0, 0, w, h); }
 function chapa(x, w, h, base, cepillado, semilla) { const R = azar(semilla); x.fillStyle = base; x.fillRect(0, 0, w, h);
   if (cepillado) for (let i = 0; i < h * 3; i++) { x.fillStyle = `rgba(${R() < 0.5 ? '255,255,255' : '0,0,0'},${0.02 + R() * 0.045})`; x.fillRect(0, i / 3, w, 0.25 + R() * 0.4); }
-  else for (let i = 0, n = Math.min(9000, w * h * 0.05); i < n; i++) { x.fillStyle = `rgba(${R() < 0.5 ? '255,255,255' : '0,0,0'},${0.03 + R() * 0.05})`; x.fillRect(R() * w, R() * h, 0.5, 0.5); }
+  else grano(x, w, h, PX, semilla);
   const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, 'rgba(255,255,255,.12)'); g.addColorStop(0.14, 'rgba(255,255,255,0)'); g.addColorStop(0.86, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.3)'); x.fillStyle = g; x.fillRect(0, 0, w, h); }
 const claroDe = hex => { const n = parseInt(String(hex).slice(1), 16); return ((n >> 16 & 255) * 0.3 + (n >> 8 & 255) * 0.59 + (n & 255) * 0.11) > 150; };
 function texto(x, t, px, py, tam, col, peso = 600, al = 'left', max) { x.font = `${peso} ${tam}px ${LETRA}`; x.fillStyle = col; x.textAlign = al; x.textBaseline = 'middle'; if (max) x.fillText(t, px, py, max); else x.fillText(t, px, py); }

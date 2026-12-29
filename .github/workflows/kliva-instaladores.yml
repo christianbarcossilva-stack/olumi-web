@@ -5,7 +5,7 @@ name: Kliva · instaladores
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, 'eq-kliva*']   # en una rama eq-kliva… arma y prueba todo, sin publicar
     paths: ['servidor/instaladores/kliva/**', 'servidor/instaladores/kliva.ico', 'servidor/instaladores/kliva-asistente.bmp', '.github/workflows/kliva-instaladores.yml']
 permissions:
   contents: write
@@ -82,6 +82,7 @@ jobs:
           if-no-files-found: ignore
   publicar:
     needs: [windows, mac, linux]
+    if: ${{ github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -97,7 +98,7 @@ jobs:
         run: cd salida && bash ../servidor/instaladores/kliva/publicar.sh Kliva-Instalador-Windows.exe Kliva-Mac-Intel.pkg kliva-linux-x64.tar.gz kliva-linux-arm64.tar.gz
   publicar-apple:
     needs: [mac-apple, publicar]
-    if: ${{ always() && needs.mac-apple.result == 'success' && needs.publicar.result != 'failure' }}   # con «[solo apple]» en el commit corre solo esta
+    if: ${{ always() && github.ref == 'refs/heads/main' && needs.mac-apple.result == 'success' && needs.publicar.result != 'failure' }}   # con «[solo apple]» en el commit corre solo esta
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

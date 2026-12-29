@@ -11,6 +11,29 @@ espera() { for _ in $(seq 1 60); do eval "$2" >/dev/null 2>&1 && return 0; sleep
 contesta() { curl -fsS --max-time 3 http://localhost:8088/ 2>/dev/null | grep -i kliva >/dev/null; }   # sin grep -q: cortaría el curl y con pipefail daría error
 plano() { for f in motor/index.html motor/maqueta.js motor/iconos/volumen-g.webp olumi/beta/vendor/pdfjs/pdf.min.js letras/hanken-grotesk.woff2; do curl -fsSI --max-time 5 "http://localhost:8088/$f" >/dev/null || return 1; done; }   # el motor 3D de la vista Plano, completo
 
+# actualizar: con la versión publicada ya instalada y con datos, la nueva se pone encima y sigue todo (la misma cuenta, la misma persona)
+api() { curl -fsS --max-time 10 -X "$1" -H 'content-type: application/json' ${TOKEN:+-H "authorization: Bearer $TOKEN"} "http://localhost:8088$2" ${3:+-d "$3"}; }
+campo() { python3 -c "import sys,json;print(json.load(sys.stdin)['$1'])"; }
+VER=$(python3 -c "import json;print(json.load(open('$H/app/package.json'))['version'])")
+sembrar() { TOKEN=; TOKEN=$(api POST /api/setup '{"db":{"engine":"sqlite"},"org":"Prueba","admin":{"name":"Ana","email":"ana@ejemplo.uy","password":"una-clave-larga-1"}}' | campo token) && api POST /api/people '{"name":"Rosa Ejemplo"}' >/dev/null; }
+sigue() { TOKEN=; [ "$(api GET /api/state | campo version)" = "$VER" ] || falla "No quedó la versión $VER"
+  TOKEN=$(api POST /api/login '{"email":"ana@ejemplo.uy","password":"una-clave-larga-1"}' | campo token) || falla "Después de actualizar no se puede entrar"
+  api GET /api/people | grep "Rosa Ejemplo" >/dev/null || falla "Al actualizar se perdieron las personas"; }
+# recuperar la contraseña: la temporal entra y la de antes ya no
+recupera() { local nueva; nueva=$(sudo "$1" </dev/null | awk '/Contraseña:/{print $2}'); [ -n "$nueva" ] || falla "Recuperar no dio una contraseña"
+  TOKEN=; api POST /api/login "{\"email\":\"ana@ejemplo.uy\",\"password\":\"$nueva\"}" | grep token >/dev/null || falla "La contraseña temporal no entra"
+  api POST /api/login '{"email":"ana@ejemplo.uy","password":"una-clave-larga-1"}' >/dev/null 2>&1 && falla "La contraseña de antes seguía entrando"; return 0; }
+
+echo "== Actualizar desde la publicada"
+V=$(mktemp -d)
+if curl -fsSL -o "$V/k.pkg" "https://github.com/christianbarcossilva-stack/olumi-web/releases/download/kliva/$(basename "$PKG")"; then
+  sudo KLIVA_SIN_ABRIR=1 installer -pkg "$V/k.pkg" -target / >/dev/null || falla "No se instaló la versión publicada"
+  espera "la publicada contesta" contesta; echo "publicada: $(api GET /api/state | campo version)"; sembrar || falla "No se pudieron cargar datos en la publicada"
+  sudo KLIVA_SIN_ABRIR=1 installer -pkg "$PKG" -target / >/dev/null || falla "No se instaló encima"
+  espera "contesta después de actualizar" contesta; sigue
+  sudo /Library/Kliva/desinstalar.sh --borrar-datos >/dev/null
+else echo "::warning::No se pudo bajar la versión publicada: no se probó actualizar"; fi
+
 echo "== El paquete: arquitectura y contenido"
 pkgutil --check-signature "$PKG" || true
 pkgutil --expand "$PKG" /tmp/kliva-pkg && grep -q "hostArchitectures" /tmp/kliva-pkg/Distribution || falla "Sin arquitectura en el paquete"
@@ -27,6 +50,18 @@ USR=$(ps -o user= -p "$(pgrep -f /Library/Kliva/app/server/kliva.mjs | head -1)"
 echo "== La primera instalación"
 curl -fsS -X POST -H 'content-type: application/json' http://localhost:8088/api/setup -d '{"db":{"engine":"sqlite"},"org":"Prueba","admin":{"name":"Ana","email":"ana@ejemplo.uy","password":"una-clave-larga-1"}}' | grep token >/dev/null || falla "La instalación inicial no devolvió sesión"
 sudo test -f "$DATOS/config.json" || falla "La configuración no quedó en $DATOS"
+echo "== La ventana propia"
+APP=/Applications/Kliva/Kliva.app; plutil -lint "$APP/Contents/Info.plist" >/dev/null || falla "Info.plist mal armado"
+codesign -v "$APP" || falla "La app quedó sin firma"
+lipo -archs "$APP/Contents/MacOS/Kliva" | grep -q "$([ "$ARQ" = x64 ] && echo x86_64 || echo arm64)" || falla "La app no es de esta arquitectura"
+rm -f /tmp/kliva-ventana.json; open "$APP" --args --prueba /tmp/kliva-ventana.json || falla "La app no abre"
+sleep 4; screencapture -x "$SAL/captura-kliva-mac-$ARQ.png" || true
+espera "la ventana carga Kliva" "test -s /tmp/kliva-ventana.json"; cat /tmp/kliva-ventana.json; echo
+grep -q '"pantalla":true' /tmp/kliva-ventana.json || falla "La ventana abrió pero no muestra Kliva"
+for n in Safari "Google Chrome" Firefox; do pgrep -x "$n" >/dev/null && falla "Se abrió $n en vez de la ventana de Kliva"; done
+echo "== Recuperar la contraseña"
+[ -x "/Applications/Kliva/Recuperar la contraseña.command" ] || falla "Falta «Recuperar la contraseña» en Aplicaciones"
+recupera /Library/Kliva/recuperar.sh
 echo "== Si se cae, vuelve solo"
 sudo pkill -9 -f /Library/Kliva/app/server/kliva.mjs; sleep 2
 espera "Kliva vuelve después de caerse" contesta

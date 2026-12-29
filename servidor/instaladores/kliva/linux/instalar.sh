@@ -8,9 +8,9 @@ AQUI=$(cd "$(dirname "$0")" && pwd)
 systemctl stop kliva 2>/dev/null || true
 id kliva >/dev/null 2>&1 || useradd --system --home-dir /var/lib/kliva --shell /usr/sbin/nologin kliva
 rm -rf /opt/kliva.nuevo && mkdir -p /opt/kliva.nuevo
-cp -R "$AQUI/node" "$AQUI/app" "$AQUI/desinstalar.sh" "$AQUI/LEEME.txt" "$AQUI/LICENCIA-node.txt" /opt/kliva.nuevo/
+cp -R "$AQUI/node" "$AQUI/app" "$AQUI/desinstalar.sh" "$AQUI/recuperar.sh" "$AQUI/LEEME.txt" "$AQUI/LICENCIA-node.txt" /opt/kliva.nuevo/
 rm -rf /opt/kliva && mv /opt/kliva.nuevo /opt/kliva
-chown -R root:root /opt/kliva; chmod 755 /opt/kliva/node /opt/kliva/desinstalar.sh
+chown -R root:root /opt/kliva; chmod 755 /opt/kliva/node /opt/kliva/desinstalar.sh /opt/kliva/recuperar.sh
 mkdir -p /var/lib/kliva; chown kliva:kliva /var/lib/kliva; chmod 700 /var/lib/kliva
 install -m 644 "$AQUI/kliva.service" /etc/systemd/system/kliva.service
 systemctl daemon-reload

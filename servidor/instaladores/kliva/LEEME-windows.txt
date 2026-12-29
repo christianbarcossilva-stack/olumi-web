@@ -4,7 +4,7 @@ Kliva quedó instalado como servicio de Windows: arranca con la computadora, aun
 y se vuelve a levantar solo si se cae.
 
 Para entrar
-  - En esta computadora: «Abrir Kliva» (menú Inicio o escritorio), o http://localhost:8088
+  - En esta computadora: «Kliva» (menú Inicio o escritorio), que abre en su propia ventana
   - Desde otra computadora o un celular de la misma red: http://<la dirección de esta compu>:8088
     (por ejemplo http://192.168.1.20:8088). El instalador ya abrió ese puerto en el firewall para redes privadas.
 
@@ -14,6 +14,12 @@ Dónde queda cada cosa
   - El programa: C:\Program Files\Kliva
   - Los datos (base, configuración, copias y registro): C:\ProgramData\Kliva
     Solo el sistema y los administradores de la computadora pueden abrir esa carpeta.
+
+Actualizar
+  Bajá el instalador nuevo y abrilo: se instala encima. Los datos no se tocan.
+
+Si nadie recuerda la contraseña del administrador
+  Menú Inicio → Kliva → Recuperar la contraseña. Da una temporal para entrar.
 
 Desinstalar
   Configuración → Aplicaciones → Kliva → Desinstalar (o «Desinstalar Kliva» en el menú Inicio).

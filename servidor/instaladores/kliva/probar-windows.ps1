@@ -23,11 +23,34 @@ $w = Start-Process -FilePath $Inst -PassThru
 Start-Sleep -Seconds 6; Captura 'asistente'
 Stop-Process -Id $w.Id -Force -ErrorAction SilentlyContinue; Start-Sleep -Seconds 2
 
+function Api($m, $ruta, $cuerpo, $token) { $h = @{}; if ($token) { $h.authorization = "Bearer $token" }; $a = @{ Uri = "http://localhost:8088$ruta"; Method = $m; Headers = $h; ContentType = 'application/json' }; if ($cuerpo) { $a.Body = $cuerpo }; Invoke-RestMethod @a }
+$Version = (Get-Content "$H/app/package.json" -Raw | ConvertFrom-Json).version
+$Entrar = '{"email":"ana@ejemplo.uy","password":"una-clave-larga-1"}'
+
+Write-Host '== Actualizar desde la publicada: la misma cuenta y las mismas personas'
+$Vieja = "$env:TEMP\kliva-publicada.exe"; $bajo = $true
+try { Invoke-WebRequest 'https://github.com/christianbarcossilva-stack/olumi-web/releases/download/kliva/Kliva-Instalador-Windows.exe' -OutFile $Vieja -UseBasicParsing } catch { $bajo = $false; Write-Host '::warning::No se pudo bajar la version publicada: no se probo actualizar' }
+if ($bajo) {
+  Start-Process -FilePath $Vieja -ArgumentList '/S' -Wait
+  Espera 'la publicada contesta' { Contesta }
+  Write-Host "publicada: $((Api Get '/api/state').version)"
+  $t = (Api Post '/api/setup' '{"db":{"engine":"sqlite"},"org":"Prueba","admin":{"name":"Ana","email":"ana@ejemplo.uy","password":"una-clave-larga-1"}}').token
+  Api Post '/api/people' '{"name":"Rosa Ejemplo"}' $t | Out-Null
+  $p = Start-Process -FilePath $Inst -ArgumentList '/S' -Wait -PassThru
+  if ($p.ExitCode -ne 0) { Falla "Instalar encima terminó con $($p.ExitCode)" }
+  Espera "contesta la $Version después de actualizar" { try { (Api Get '/api/state').version -eq $Version } catch { $false } }
+  $t = (Api Post '/api/login' $Entrar).token
+  if ((Api Get '/api/people' $null $t).name -notcontains 'Rosa Ejemplo') { Falla 'Al actualizar se perdieron las personas' }
+  foreach ($f in @("$Dir\Abrir Kliva.url", "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\Kliva\Abrir Kliva.url", "$env:PUBLIC\Desktop\Kliva.url")) { if (Test-Path $f) { Falla "Quedó el acceso viejo $f" } }
+  Start-Process -FilePath "$Dir\Desinstalar Kliva.exe" -ArgumentList "/S /BORRARDATOS _?=$Dir" -Wait
+  Remove-Item -Recurse -Force $Dir -ErrorAction SilentlyContinue; Start-Sleep -Seconds 2
+}
+
 Write-Host '== Instalar en silencio'
 $p = Start-Process -FilePath $Inst -ArgumentList '/S' -Wait -PassThru
 if ($p.ExitCode -ne 0) { Falla "El instalador terminó con $($p.ExitCode)" }
-foreach ($f in @("$Dir\node.exe", "$Dir\app\server\kliva.mjs", "$Dir\app\web\dist\index.html", "$Dir\kliva-servicio.exe", "$Dir\Desinstalar Kliva.exe", "$Dir\Abrir Kliva.url")) { if (-not (Test-Path $f)) { Falla "Falta $f" } }
-if (-not (Test-Path "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\Kliva\Abrir Kliva.url")) { Falla 'Falta «Abrir Kliva» en el menú Inicio' }
+foreach ($f in @("$Dir\node.exe", "$Dir\app\server\kliva.mjs", "$Dir\app\web\dist\index.html", "$Dir\kliva-servicio.exe", "$Dir\Desinstalar Kliva.exe", "$Dir\Kliva.exe", "$Dir\recuperar.cmd", "$env:PUBLIC\Desktop\Kliva.lnk")) { if (-not (Test-Path $f)) { Falla "Falta $f" } }
+foreach ($n in 'Kliva', 'Recuperar la contraseña', 'Desinstalar Kliva') { if (-not (Test-Path "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\Kliva\$n.lnk")) { Falla "Falta «$n» en el menú Inicio" } }
 $s = Get-Service Kliva -ErrorAction SilentlyContinue
 if (-not $s) { Falla 'No quedó el servicio Kliva' }
 if ($s.StartType -ne 'Automatic') { Falla "El servicio arranca como $($s.StartType), no automático" }
@@ -52,7 +75,23 @@ if (-not $node) { Falla 'No encuentro el proceso de Kliva' }
 Stop-Process -Id $node.Id -Force
 Start-Sleep -Seconds 3
 Espera 'Kliva vuelve después de caerse' { Contesta }
-Start-Process 'http://localhost:8088/'; Start-Sleep -Seconds 8; Captura 'kliva'
+
+Write-Host '== La ventana propia'
+Start-Process "$Dir\Kliva.exe"
+Espera 'se abre la ventana de Kliva, sin pestañas' { Get-CimInstance Win32_Process -Filter "Name='msedge.exe' OR Name='chrome.exe'" | Where-Object { $_.CommandLine -like '*--app=http://localhost:8088/*' } } 30
+Start-Sleep -Seconds 8; Captura 'kliva'
+$v = Get-Process msedge, chrome -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle } | Select-Object -First 1
+Write-Host "ventana: $($v.ProcessName) «$($v.MainWindowTitle)»"
+if ($v.MainWindowTitle -notlike 'Kliva*') { Falla 'La ventana no muestra Kliva' }
+$v | Stop-Process -Force -ErrorAction SilentlyContinue
+
+Write-Host '== Recuperar la contraseña'
+$env:KLIVA_SIN_PAUSA = '1'; [Console]::OutputEncoding = [Text.Encoding]::UTF8
+$sal = & cmd /c "`"$Dir\recuperar.cmd`"" | Out-String
+if ($sal -notmatch 'Contraseña:\s+(\S+)') { Falla "Recuperar no dio una contraseña: $sal" }
+if (-not (Api Post '/api/login' "{`"email`":`"ana@ejemplo.uy`",`"password`":`"$($Matches[1])`"}").token) { Falla 'La contraseña temporal no entra' }
+try { Api Post '/api/login' $Entrar | Out-Null; $sigue = $true } catch { $sigue = $false }
+if ($sigue) { Falla 'La contraseña de antes seguía entrando' }
 
 Write-Host '== Desinstalar dejando los datos'
 # en una sola cadena: con un arreglo, PowerShell pone «_?=…» entre comillas (la carpeta tiene un espacio), NSIS no lo reconoce,

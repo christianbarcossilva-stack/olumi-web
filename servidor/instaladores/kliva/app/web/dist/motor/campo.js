@@ -2,6 +2,8 @@
 // S: tramos que tapan, en metros del mundo: [ax, az, bx, bz, medio grosor, y de abajo, y de arriba], con las alturas medidas desde el piso que se mira.
 // c: { x, z, r: hacia dónde mira, h: altura, ap: apertura (radianes), al: alcance }. Devuelve triángulos [u, v, …] en los ejes de la cámara (v, hacia adelante).
 // Un muro tapa todo lo de atrás; uno más bajo que la cámara, solo una franja; por una ventana pasa lo que de verdad se ve por ella.
+// de lejos, una cámara, una antena o un sensor se dibuja agrandado para encontrarlo; de cerca (REAL) queda en su medida. LEJOS: a cuántos metros llega al tamaño entero
+export const REAL = 0.4, LEJOS = 24, CAMBIAN = /^(camara|ap|sensor)$/;
 export function campo(S, c) { const { h, al } = c, m = Math.min(Math.PI, c.ap / 2), cr = Math.cos(c.r || 0), sr = Math.sin(c.r || 0); let ox = c.x, oz = c.z;
   // colgada de una pared, el ojo se corre a la cara desde donde mira: así su propia pared tapa lo de atrás
   for (const s of S) { const ex = s[2] - s[0], ez = s[3] - s[1], l = Math.hypot(ex, ez) || 1, t = ((ox - s[0]) * ex + (oz - s[1]) * ez) / l, d = ((oz - s[1]) * ex - (ox - s[0]) * ez) / l, g = s[4] + 0.03; if (s[6] < h - 0.4 || t < -0.05 || t > l + 0.05 || Math.abs(d) >= g) continue;
