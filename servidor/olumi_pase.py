@@ -101,6 +101,7 @@ def copiar(src, dst):
         if (src / d.name).exists() or dst == A and NUESTRO.fullmatch(d.name): continue
         print('  se borra de la app (ya no está en la beta):', d.relative_to(R)); shutil.rmtree(d) if d.is_dir() else d.unlink()
 copiar(B, A)
+for f in sorted((A / 'motor').iterdir()): f.write_text(f.read_text(encoding='utf8').replace('/motor/beta/', '/motor/'), encoding='utf8')   # la puerta: la beta abre el motor beta y los clientes, el oficial
 for f in ('oficina.html',) + tuple(str(p.relative_to(A)) for p in (A / 'motor').rglob('*.html')):
     t = (A / f).read_text(encoding='utf8')
     if re.search(r"""["'(`][^"'(`\s]*\.\./(?:\.\./)*olumi/beta/""", t): sys.exit(f'{f}: quedó una ruta a la beta')

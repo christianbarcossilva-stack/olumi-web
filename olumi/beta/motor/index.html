@@ -3,58 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script>/* navegadores de antes de 2023 (Windows 7 y 8): ver /viejos.js */(function(c,s){if(c&&c.supports&&c.supports('color','color-mix(in srgb,red,red)'))return;s=document.createElement('script');s.src='/viejos.js?v=66269b30';document.head.appendChild(s)})(window.CSS)</script>
 <meta name="robots" content="noindex">
 <title>Maqueta · Olumi</title>
-<link rel="preload" href="/letras/instrument-sans.woff2?v=1" as="font" type="font/woff2" crossorigin>
-<style>/* letras propias (/letras/, OFL; antes venían de Google), con los mismos pesos que se pedían; Hanken Grotesk solo se baja con ?app=kliva */
-@font-face{font-family:"Instrument Sans";font-weight:500 700;font-display:swap;src:url(/letras/instrument-sans.woff2?v=1) format("woff2")}
-@font-face{font-family:"Hanken Grotesk";font-weight:400;font-display:swap;src:url(/letras/hanken-grotesk.woff2?v=1) format("woff2")}
-@font-face{font-family:"Hanken Grotesk";font-weight:500;font-display:swap;src:url(/letras/hanken-grotesk.woff2?v=1) format("woff2")}
-@font-face{font-family:"Hanken Grotesk";font-weight:600;font-display:swap;src:url(/letras/hanken-grotesk.woff2?v=1) format("woff2")}
-@font-face{font-family:"Hanken Grotesk";font-weight:700;font-display:swap;src:url(/letras/hanken-grotesk.woff2?v=1) format("woff2")}</style>
-<link rel="stylesheet" href="motor.css?v=66269b30">
-<link rel="stylesheet" href="editor.css?v=66269b30">
-<script src="./sonido.js?v=66269b30"></script>
-<script type="importmap">{"imports":{"three":"./lib/three-0.188.min.js?v=66269b30","three/addons/RoomEnvironment.js":"./lib/three-0.188.min.js?v=66269b30","three/addons/GLTFLoader.js":"./lib/three-0.188.min.js?v=66269b30","three/addons/SkeletonUtils.js":"./lib/three-0.188.min.js?v=66269b30","three/addons/BufferGeometryUtils.js":"./lib/three-0.188.min.js?v=66269b30"}}</script>
-<script>
-// three (820 KB, 0.188 con los agregados adentro) y todos los módulos se piden ya, juntos: si no, el navegador se entera de cada uno recién cuando termina de leer el que lo importa, y son cuatro viajes al servidor uno atrás del otro
-// (creado por un script, así la CSP con 'strict-dynamic' lo deja). La lista de módulos la escribe servidor/motor_version.py
-for (const h of ['./lib/three-0.188.min.js?v=66269b30', /*módulos*/'./maqueta.js?v=66269b30', './nucleo.js?v=66269b30', './sombreado.js?v=66269b30', './campo.js?v=66269b30', './imagen.js?v=66269b30', './programas.js?v=66269b30', './lejania.js?v=66269b30', './ruido.js?v=66269b30', './ritmo.js?v=66269b30', './guias.js?v=66269b30', './instalaciones.js?v=66269b30', './aberturas.js?v=66269b30', './obra.js?v=66269b30', './obra-dibujo.js?v=66269b30', './muebles3d.js?v=66269b30', './muebles-datos.js?v=66269b30', './afuera.js?v=66269b30', './afuera-datos.js?v=66269b30', './vehiculos.js?v=66269b30', './red3d.js?v=66269b30', './ordenar.js?v=66269b30', './piezas.js?v=66269b30', './postes.js?v=66269b30', './naves.js?v=66269b30', './agua.js?v=66269b30', './deposito.js?v=66269b30', './puerto.js?v=66269b30', './texturas.js?v=66269b30', './contenedor.js?v=66269b30', './buques.js?v=66269b30', './gruas.js?v=66269b30', './interior.js?v=66269b30', './frentes.js?v=66269b30', './detalles.js?v=66269b30', './vegetacion.js?v=66269b30', './hojas.js?v=66269b30', './arboles.js?v=66269b30', './cesped.js?v=66269b30', './techos.js?v=66269b30', './paredes.js?v=66269b30', './estructura.js?v=66269b30', './ascensor.js?v=66269b30', './cerco.js?v=66269b30', './suelos.js?v=66269b30', './vision.js?v=66269b30', './letras.js?v=66269b30', './urbano.js?v=66269b30', './exteriores.js?v=66269b30', './seguridad.js?v=66269b30', './taller.js?v=66269b30', './garitas.js?v=66269b30', './maquinas.js?v=66269b30', './gente.js?v=66269b30', './trazo.js?v=66269b30', './desarmar.js?v=66269b30', './lotes.js?v=66269b30', './ambientes.js?v=66269b30', './iconos.js?v=66269b30', './inventario.js?v=66269b30', './muestras.js?v=66269b30', './ayudas.js?v=66269b30', './numeros.js?v=66269b30', './inspector.js?v=66269b30', './construir.js?v=66269b30', './pintar.js?v=66269b30', './biblioteca.js?v=66269b30', './iconos-obra.js?v=66269b30', './juego.js?v=66269b30', './recorrer.js?v=66269b30', './solidos.js?v=66269b30', './transito.js?v=66269b30', './rodada.js?v=66269b30', './extras.js?v=66269b30', './recorrido.js?v=66269b30', './limpia.js?v=66269b30', './luz.js?v=66269b30', './faroles.js?v=66269b30', './espejos.js?v=66269b30', './foto.js?v=66269b30', './manijas.js?v=66269b30', './vistas.js?v=66269b30', './lamina.js?v=66269b30', './lamina-dibujo.js?v=66269b30', './lamina-simbolos.js?v=66269b30', './lamina-siluetas.js?v=66269b30', './lamina-pdf.js?v=66269b30', './lamina-dxf.js?v=66269b30'/*fin*/]) { const l = document.createElement('link'); l.rel = 'modulepreload'; l.href = h; document.head.append(l); }</script>
 </head>
 <body>
-<div id="mcarga" role="status" aria-live="polite" style="position:fixed;inset:0;z-index:50;display:grid;place-content:center;justify-items:center;gap:12px;font:600 15px 'Instrument Sans',system-ui,sans-serif;transition:opacity .35s ease"><span>Cargando la maqueta</span><i aria-hidden="true"></i></div>
-<style>#mcarga{background:#eef0f2;color:#1b2229}#mcarga i{display:block;width:min(240px,60vw);height:4px;border-radius:4px;background:rgba(27,34,41,.12);overflow:hidden;position:relative}#mcarga i::after{content:"";position:absolute;top:0;bottom:0;left:0;width:38%;border-radius:4px;background:#0B5FFF;animation:mcb 1.25s cubic-bezier(.45,0,.35,1) infinite}@keyframes mcb{from{transform:translateX(-105%)}to{transform:translateX(270%)}}
-@media (prefers-color-scheme:dark){#mcarga{background:#151b22;color:#e8ecef}#mcarga i{background:rgba(232,236,239,.14)}}html[data-tema="oscuro"] #mcarga{background:#151b22;color:#e8ecef}html[data-tema="claro"] #mcarga{background:#eef0f2;color:#1b2229}
-#mcarga p{margin:0;font-weight:400;font-size:14px;opacity:.8;text-align:center;max-width:min(340px,84vw);line-height:1.45}#mcarga button{font:inherit;min-height:44px;padding:0 20px;border:0;border-radius:8px;background:#0B5FFF;color:#fff;cursor:pointer}#mcarga button:focus-visible{outline:2px solid #0B5FFF;outline-offset:3px}
-#mcarga.med i::after{animation:none;width:100%;transform:scaleX(var(--k,0));transform-origin:0 50%;transition:transform .25s}
-@media (prefers-reduced-motion:reduce){#mcarga i::after{animation:none;width:100%;opacity:.6}}</style>
-<script type="module">
-// Maqueta con el motor común, versión beta (lo nuevo se prueba acá antes de pasar a /motor/). Adentro de una app, el cliente se lo da el propio marco (iframe.anfitrion, que puede ser una promesa: el motor se carga mientras la app lee lo guardado) o, si no, window.parent.__ondiMaqueta;
-// sola, abre una escena de ejemplo (?escena=deposito) o la guardada en este navegador.
-// si algo no carga, la pantalla lo dice y deja probar de nuevo (nunca queda cargando para siempre)
-// y si la compu no tiene placa de video, no la cuelga: lo explica y deja elegir. A la app que la abre le avisa ({ sin3d }), por si quiere mostrar otra cosa.
-const falla = e => { const c = document.getElementById('mcarga'); let q = 'no'; if (!c) return; console.error(e); try { if (document.createElement('canvas').getContext('webgl2')) q = e.lenta ? 'lenta' : ''; } catch (x) {} if (q) try { parent !== window && parent.postMessage({ sin3d: q }, location.origin); } catch (x) {}
-  const [t, p, b] = q === 'lenta' ? ['Maqueta en pausa', 'Este equipo no está usando la placa de video y el 3D lo dejaría lento. Se prende en el navegador: Configuración › Sistema › Aceleración gráfica.', 'Abrirla igual']
-    : ['No se pudo abrir la maqueta', q === 'no' ? 'Este navegador no puede mostrar 3D. Probá prender la aceleración gráfica (Configuración › Sistema) o entrá con Chrome, Edge o Safari al día.' : 'Revisá la conexión y probá de nuevo.', 'Probar de nuevo'];
-  c.innerHTML = `<span>${t}</span><p>${p}</p><button type="button">${b}</button>`; c.setAttribute('role', 'alert'); const ap = new URLSearchParams(location.search).get('app'); if (ap === 'olumi' || ap === 'kliva') c.querySelector('button').style.cssText = ap === 'olumi' ? 'background:#FF7A1A;color:#1d1d1f;border-radius:22px' : 'background:#9D7CFF;color:#14101f;border-radius:22px';
-  c.querySelector('button').onclick = () => q === 'lenta' ? location.replace(location.href.replace(/#.*/, '') + (location.search ? '&' : '?') + 'igual=1') : location.reload(); };
-try {
-const { abrirMaqueta } = await import('./maqueta.js?v=66269b30');
-const P = new URLSearchParams(location.search), app = P.get('app') || 'ondi';
-document.documentElement.dataset.app = app;
-let host = null; try { host = !P.has('solo') && window.parent !== window && (await (window.frameElement || {}).anfitrion || window.parent.__maquetaHost || window.parent.__ondiMaqueta) || null; } catch (e) {} // solo=1: escena propia aunque esté adentro de una app (el simulador de cámaras)
-let escena = null;
-{ const tm = (host && host.tema) || P.get('tema'); if (tm === 'oscuro' || tm === 'claro') document.documentElement.dataset.tema = tm; }
-if (!host) { const id = P.get('escena') || 'deposito';
-  try { const g = localStorage.getItem('motor.escena.' + id); if (g && !P.has('nuevo')) escena = JSON.parse(g).escena; } catch (e) {}
-  if (!escena) escena = await fetch('../escenas/' + id.replace(/[^\w-]/g, '') + '.json').then(r => r.ok ? r.json() : null).catch(() => null) || { v: 1, nombre: 'Maqueta nueva', inicio: { ajusta: [-20, -15, 20, 15], yaw: 0.7, pitch: 0.75, hora: 'dia' }, piezas: [{ id: 'ter1', t: 'terreno', mat: 'pasto', pts: [[-40, -30], [40, -30], [40, 30], [-40, 30]] }] }; }   // un nombre que no existe empieza con un terreno vacío
-const M = await abrirMaqueta({ host, escena, app, raiz: document.body, catalogo: app === 'kliva' ? null : '../3d/', tema: (host && host.tema) || P.get('tema') || undefined, clave: 'motor.escena.' + (P.get('escena') || 'deposito'), editable: host ? undefined : !P.has('ver'), ruedaConCtrl: P.has('embebida') });
-// una web que la lleva de portada (embebida=1) la destapa apenas ve __maqueta: se le avisa recién con la primera imagen entera, así nunca se ve el lienzo vacío
-const lista = () => { window.__maqueta = M; }; if (P.has('embebida')) M.motor.completa(45000).then(lista); else lista();
-// la barra de carga se va cuando la escena ya está dibujada entera (la primera vez, la placa compila sus programas: la barra dice cuánto falta)
-{ const c = document.getElementById('mcarga'); if (c) M.motor.completa(45000).then(() => { c.style.opacity = 0; c.style.pointerEvents = 'none'; setTimeout(() => c.remove(), 400); }); }
-} catch (e) { falla(e); }
+<script>
+// La puerta al motor común (29/12, Christian: «1 motor solo para todos y esa era una regla de oro»). Acá no hay ninguna copia: se abre la página del motor
+// de siempre, desde su carpeta. Va por acá, y no directo, porque lo que pide una página de Olumi lo guarda sw.js: así el 3D también abre sin señal.
+// (la etiqueta va escrita partida, <(script): el servidor le agrega la llave a cada una que ve entera, aunque esté adentro del código)
+// La app del iPhone y Android lleva el motor adentro: servidor/motor_adentro.py lo pone en esta misma carpeta al armarla.
+{ const k = document.currentScript.nonce, M = '../../../motor/beta/';
+  fetch(M + 'index.html').then(r => r.ok ? r.text() : Promise.reject(r.status)).then(t => { document.open(); document.write(t.replace(/<(script)(?: nonce="[^"]*")?/g, '<$1 nonce="' + k + '"').replace('<head>', '<head>\n<base href="' + M + '">')); document.close(); })
+    .catch(e => { console.error(e); const p = document.createElement('p'), b = document.createElement('button'); document.body.style.cssText = 'margin:0;min-height:100vh;display:grid;place-content:center;justify-items:center;gap:12px;font:500 15px/1.4 system-ui,sans-serif;text-align:center;color:#6e6e73';
+      p.textContent = 'La primera vez, el 3D necesita señal.'; p.style.margin = 0; b.textContent = 'Probar de nuevo'; b.style.cssText = 'font:inherit;border:0;border-radius:22px;padding:11px 20px;background:#FF7A1A;color:#1d1d1f;cursor:pointer'; b.onclick = () => location.reload(); document.body.append(p, b); }); }
 </script>
 </body>
 </html>
