@@ -20,39 +20,39 @@
 //   host.nueva(escena) abre una maqueta nueva con esa escena (promesa): la usa «Traer un plano» para no mezclar lo del plano con lo que ya hay. Sin esto, se suma al lado
 //   host.prefs       lo de cada persona guardado en su cuenta (16/12): leer() → { ajustes, barra: { <app>: [...] } } o null; guardar(o)
 //                    (la maqueta llama guardar un segundo después del último cambio). Sin esto, ajustes y barra quedan solo en el equipo.
-import { THREE, crearMotor } from './nucleo.js?v=21481d9c';
-import { guias } from './guias.js?v=21481d9c';
-import { tendido, tocaRed } from './instalaciones.js?v=21481d9c';
-import { ordenar } from './ordenar.js?v=21481d9c';
-import { soplar } from './vegetacion.js?v=21481d9c';
-import { partes, seDesarma } from './desarmar.js?v=21481d9c';
-import { TIPOS, armarPieza, agujereado, fijaAgujeros, tapaPasto, revPiso, centro, altoDe, matSuelo, andenesDe, nivelesDe, rampasDe, ABERTURAS, areaSig, ACCESOS, ACC, CERRADURAS, claseAcceso, colorAcceso, AMB, cotaEn, cajones, ALTO_PLANTA, altoPlanta, nivelDe, NOM_PLANTA, CON_TECHO, postesDe, uRack, U_RACK, muebleCaja, MUEBLE_PARED, cieloEn, alturaPiso, colgadoDe, acabados } from './piezas.js?v=21481d9c';
-import { crearTandas, ACABADOS, acabado, acabadoActual, zonasDe } from './muebles3d.js?v=21481d9c';
-import { crearAfuera, alaHora, suelto } from './afuera.js?v=21481d9c';
-import { crearLotes } from './lotes.js?v=21481d9c';
-import { agua, correr as correrAgua } from './agua.js?v=21481d9c';
-import { amueblarRecinto, tipoDeAmbiente, TIPOS_AMBIENTE, ESTILOS_AMBIENTE } from './ambientes.js?v=21481d9c';
-import { ve, dominio, DOMINIOS } from './plano.js?v=21481d9c';
-import { svg } from './iconos.js?v=21481d9c';
-import { inventario } from './inventario.js?v=21481d9c';
-import { muestras, cortos } from './muestras.js?v=21481d9c';
-import { ayudas, tiras } from './ayudas.js?v=21481d9c';
-import { numeros } from './numeros.js?v=21481d9c';
-import { inspector } from './inspector.js?v=21481d9c';
-import { LUZ, DONDE } from './sombreado.js?v=21481d9c';
-import { construir } from './construir.js?v=21481d9c';
-import { juego } from './juego.js?v=21481d9c';
-import { recorrer } from './recorrer.js?v=21481d9c';
-import { transito } from './transito.js?v=21481d9c';
-import { realzar, sombraAuto, hazFaros, ponerLuces, reflejo } from './vehiculos.js?v=21481d9c';
-import { extras } from './extras.js?v=21481d9c';
-import { limpia } from './limpia.js?v=21481d9c';
-import { luz } from './luz.js?v=21481d9c';
-import { vision, distingue } from './vision.js?v=21481d9c';
-import { foto as fotografo } from './foto.js?v=21481d9c';
-import { manijas as estirar } from './manijas.js?v=21481d9c';
-import { vistas } from './vistas.js?v=21481d9c';
-import { lamina } from './lamina.js?v=21481d9c';
+import { THREE, crearMotor } from './nucleo.js?v=66269b30';
+import { guias } from './guias.js?v=66269b30';
+import { tendido, tocaRed } from './instalaciones.js?v=66269b30';
+import { ordenar } from './ordenar.js?v=66269b30';
+import { soplar } from './vegetacion.js?v=66269b30';
+import { partes, seDesarma } from './desarmar.js?v=66269b30';
+import { TIPOS, armarPieza, agujereado, fijaAgujeros, tapaPasto, revPiso, centro, altoDe, matSuelo, andenesDe, nivelesDe, rampasDe, ABERTURAS, areaSig, ACCESOS, ACC, CERRADURAS, claseAcceso, colorAcceso, AMB, cotaEn, cajones, ALTO_PLANTA, altoPlanta, nivelDe, NOM_PLANTA, CON_TECHO, postesDe, uRack, U_RACK, muebleCaja, MUEBLE_PARED, cieloEn, alturaPiso, colgadoDe, acabados } from './piezas.js?v=66269b30';
+import { crearTandas, ACABADOS, acabado, acabadoActual, zonasDe } from './muebles3d.js?v=66269b30';
+import { crearAfuera, alaHora, suelto } from './afuera.js?v=66269b30';
+import { crearLotes } from './lotes.js?v=66269b30';
+import { agua, correr as correrAgua } from './agua.js?v=66269b30';
+import { amueblarRecinto, tipoDeAmbiente, TIPOS_AMBIENTE, ESTILOS_AMBIENTE } from './ambientes.js?v=66269b30';
+import { ve, dominio, DOMINIOS } from './plano.js?v=66269b30';
+import { svg } from './iconos.js?v=66269b30';
+import { inventario } from './inventario.js?v=66269b30';
+import { muestras, cortos } from './muestras.js?v=66269b30';
+import { ayudas, tiras } from './ayudas.js?v=66269b30';
+import { numeros } from './numeros.js?v=66269b30';
+import { inspector } from './inspector.js?v=66269b30';
+import { LUZ, DONDE } from './sombreado.js?v=66269b30';
+import { construir } from './construir.js?v=66269b30';
+import { juego } from './juego.js?v=66269b30';
+import { recorrer } from './recorrer.js?v=66269b30';
+import { transito } from './transito.js?v=66269b30';
+import { realzar, sombraAuto, hazFaros, ponerLuces, reflejo } from './vehiculos.js?v=66269b30';
+import { extras } from './extras.js?v=66269b30';
+import { limpia } from './limpia.js?v=66269b30';
+import { luz } from './luz.js?v=66269b30';
+import { vision, distingue } from './vision.js?v=66269b30';
+import { foto as fotografo } from './foto.js?v=66269b30';
+import { manijas as estirar } from './manijas.js?v=66269b30';
+import { vistas } from './vistas.js?v=66269b30';
+import { lamina } from './lamina.js?v=66269b30';
 
 const $ = (s, r = document) => r.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const CAPAS = [['plano', 'Plano del lugar', 'plano'], ['base', 'Construcciones y caminos', 'edificio'], ['acceso', 'Puertas con control', 'acceso'], ['logistica', 'Contenedores y vehículos', 'contenedor'], ['vegetacion', 'Árboles', 'arbol'], ['camaras', 'Cámaras', 'camara'], ['campos', 'Lo que ve cada cámara', 'campos'], ['wifi', 'Wi-Fi', 'wifi'], ['racks', 'Racks y gabinetes', 'rack'], ['fibra', 'Fibra y cables', 'fibra'], ['equipos', 'Sensores y otros equipos', 'sensor'], ['etiquetas', 'Nombres', 'etiqueta'], ['transito', 'Camiones en movimiento (de ejemplo)', 'camion']];
@@ -228,7 +228,7 @@ export async function abrirMaqueta(o) {
       const VP = tipo === 'vehiculos' ? g.userData.pieza || {} : null; if (VP) realzar(m, color, !!VP.luces);
       let pon = m;
       // personas: el mismo núcleo y la misma variedad de Olumi (reposo natural, respira y cambia el peso de pierna; piel, pelo y ropa propios de cada una)
-      if (tipo === 'avatares') { let ob = null; try { AVM = AVM || await import('./avatar.js?v=21481d9c'); ob = AVM.avatarGLB(m, it.alto * (1 + ((AVM.hsh(pid || id) % 7) - 3) * 0.006)); } catch (e) { ob = null; }
+      if (tipo === 'avatares') { let ob = null; try { AVM = AVM || await import('./avatar.js?v=66269b30'); ob = AVM.avatarGLB(m, it.alto * (1 + ((AVM.hsh(pid || id) % 7) - 3) * 0.006)); } catch (e) { ob = null; }
         if (ob) { AVM.variar(ob, pid || id, (g.userData.pieza || {}).look); pon = new THREE.Group(); pon.rotation.y = -Math.PI / 2; pon.add(ob.g); ob.semilla = AVM.hsh(pid || id) % 997; ob.dueño = g; if (g.userData.pose === 'sentado') sentar(ob, 0); else { AVM.avPose(ob, 'idle', 0.016, { x: 0, y: 0, t: ob.semilla }); ob.sync(); } PERS.add(ob); }
         else { const b = new THREE.Box3().setFromObject(m); m.scale.setScalar(it.alto / (b.max.y - b.min.y)); brazos(m); } }
       g.clear(); g.add(pon); if (VP) { g.add(sombraAuto(it.largo || 4.5, it.ancho || 1.8)); if (VP.luces) g.add(hazFaros((it.largo || 4.5) / 2, it.ancho || 1.8)); } if (tipo === 'avatares' && motor.gente) motor.gente(g); motor.dirty = true; } catch (e) { /* sin catálogo: queda la figura simple */ } g.userData.viene--; }
@@ -862,7 +862,7 @@ export async function abrirMaqueta(o) {
       const fin = v => { box.hidden = true; box.innerHTML = ''; removeEventListener('keydown', tecla, true); listo(v); }, tecla = e => { if (e.key === 'Escape') { e.stopImmediatePropagation(); fin(null); } };
       box.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { const o = ops.find(([v]) => String(v) === b.dataset.v); fin(o ? o[0] : null); }); box.querySelector('[data-no]').onclick = () => fin(null); addEventListener('keydown', tecla, true); setTimeout(() => (box.querySelector('.pri') || box.querySelector('[data-v]')).focus(), 30); }); }
   // ---------- del plano a la maqueta (planos.js, que se baja recién cuando hace falta): se lee, se revisa y se construye ----------
-  let PLN = null; const traerPlano = async f => { if (!f) return; if (cambiarImagen) { subirPlano(f); return; } try { PLN = PLN || await import('./planos.js?v=21481d9c').then(m => m.planos({ esc, toast, puede, imagen: subirPlano, construir: construirPlano, get nivel() { return PL.act; }, get ocupada() { return hayObra(); }, get nueva() { return !host || !!host.nueva; }, pregunta: async (t, d, b) => (await pideOpcion(t, d, [[1, b]], 1)) === 1,
+  let PLN = null; const traerPlano = async f => { if (!f) return; if (cambiarImagen) { subirPlano(f); return; } try { PLN = PLN || await import('./planos.js?v=66269b30').then(m => m.planos({ esc, toast, puede, imagen: subirPlano, construir: construirPlano, get nivel() { return PL.act; }, get ocupada() { return hayObra(); }, get nueva() { return !host || !!host.nueva; }, pregunta: async (t, d, b) => (await pideOpcion(t, d, [[1, b]], 1)) === 1,
     fondo: o => { if (!ED.on) editar(true); const p = { id: nuevoId('plano'), t: 'plano', nombre: o.nombre, nivel: PL.act, x: Math.round(motor.C.tx), z: Math.round(motor.C.tz), ancho: o.ancho, img: o.img, aspecto: o.aspecto }; E.piezas.unshift(p); rehacer(p); cambio(); elegir(p); motor.ir({ tx: p.x, tz: p.z, d: p.ancho * 1.1, pitch: 1.2, ty: PL.act * ALTO_PLANTA }, 0.6); } })); } catch (e) { toast('No pude abrir el lector de planos: revisá la conexión y probá de nuevo'); return; } PLN.abrir(f); };
   // arma de una todas las piezas de un plano: primero piensa los muebles (aparte), después levanta todo de a tandas para no trabar la pantalla, y la cámara lo muestra sin techo
   // aparte: en una maqueta nueva. La abre la app (host.nueva); solo en el navegador, queda guardada con su propia dirección y con «Atrás» se vuelve a la de antes
@@ -1222,7 +1222,7 @@ export async function abrirMaqueta(o) {
     host: host ? { eqVivo: host.eqVivo ? (cid, iid) => host.eqVivo(cid, iid) : null, revision: host.revision ? cid => host.revision(cid) : null, verDoc: host.abrirDoc ? () => { const p = INS.pieza(); if (p) host.abrirDoc(p); } : null, moverEq: host.moverEq ? (cid, iid, u) => host.moverEq(cid, iid, u) : null,
       enlaces: host.enlaces ? cid => host.enlaces(cid) : null, conectar: host.conectar ? (cid, a, b) => host.conectar(cid, a, b) : null, desconectar: host.desconectar ? (cid, iid, pid) => host.desconectar(cid, iid, pid) : null, ponerEnlaces: host.ponerEnlaces ? (cid, L) => host.ponerEnlaces(cid, L) : null } : null, rehacerDoc: id => docCambio(id),
     pelar: k => { const a = PEL.k; pelar(k, false); return a; },
-    esSala: o => { for (const [id, g] of objs) if (g === o) { const q = E.piezas.find(x => x.id === id); return !q || !['terreno', 'calle', 'arbol', 'cerco', 'vereda', 'senda', 'loma', 'agua', 'estacionamiento', 'plano', 'vehiculo', 'hilera'].includes(q.t); } return true; },
+    esSala: o => { for (const [id, g] of objs) if (g === o) { const q = E.piezas.find(x => x.id === id); return !q || q.t === 'rack' || q.t === 'gabinete' || !((TIPOS[q.t] || {}).equipo || ['acceso', 'bandeja', 'terreno', 'calle', 'arbol', 'cerco', 'vereda', 'senda', 'loma', 'agua', 'estacionamiento', 'plano', 'vehiculo', 'hilera', 'persona'].includes(q.t)); } return true; },
     alAbrir: () => { ctOff(); elegir(null); RC.pausa(true); }, alCerrar: p => { RC.pausa(false); if (!RC.R.on) elegir(p); } });   // si se venía caminando, el paseo queda en pausa mientras se mira el rack
   motor.alTocar = e => { if (INS.on()) { INS.tocar(e); return; } const retoma = RC.R.on && !motor.mirando && e.pointerType === 'mouse' && RC.puedeMira(), h = hallar(e);
     // recorriendo en la compu, el mundo se toca con la mira y el puntero suelto es para los paneles: un clic en la maqueta con el mouse suelto lo retoma
@@ -1417,7 +1417,7 @@ export async function abrirMaqueta(o) {
   if (E.norte != null && motor.norte) motor.norte(E.norte);
   const enc = vistaInicial(); motor.inicio(enc); alAbrir(); if (o.intro !== false) { Object.assign(motor.C, { ...enc, d: enc.d * 1.35, yaw: enc.yaw - 0.45, pitch: Math.min(1.2, enc.pitch + 0.2) }); motor.ir(enc, 1.8); }
   // vacía y editable: los caminos para empezar (en Olumi el relevamiento tiene su propio comienzo)
-  if (puede && app !== 'olumi' && E.piezas.every(p => p.t === 'terreno' && !p.nombre)) import('./arranque.js?v=21481d9c').then(m => m.vacia(E) && !ED.on && m.arranque({ get E() { return E; } }, { motor, usar: { plano: () => { editar(true); $('#btraer').click(); }, ambiente: () => { editar(true); herramienta('recinto'); }, ...(!host && { muestra: () => { location.search = `?app=${app}&escena=oficina-de-muestra&nuevo=1`; }, ejemplo: async () => { editar(true); traerPlano(new File([await (await fetch(new URL('./ejemplos/plano-oficina.pdf', import.meta.url))).blob()], 'Oficina de ejemplo.pdf', { type: 'application/pdf' })); } }) } })).catch(() => {});
+  if (puede && app !== 'olumi' && E.piezas.every(p => p.t === 'terreno' && !p.nombre)) import('./arranque.js?v=66269b30').then(m => m.vacia(E) && !ED.on && m.arranque({ get E() { return E; } }, { motor, usar: { plano: () => { editar(true); $('#btraer').click(); }, ambiente: () => { editar(true); herramienta('recinto'); }, ...(!host && { muestra: () => { location.search = `?app=${app}&escena=oficina-de-muestra&nuevo=1`; }, ejemplo: async () => { editar(true); traerPlano(new File([await (await fetch(new URL('./ejemplos/plano-oficina.pdf', import.meta.url))).blob()], 'Oficina de ejemplo.pdf', { type: 'application/pdf' })); } }) } })).catch(() => {});
   if (new URLSearchParams(location.search).has('recorrido')) setTimeout(() => XT.presentar(true), 2400);   // ?recorrido=1: abre paseando sola, para mostrarla
   // la app pidió ir a una pieza (por ejemplo «Ver en la maqueta» desde la documentación): se la elige y se la enfoca
   const llevar = (id, abrir) => { const pi = E.piezas.find(q => q.id === id); if (pi) setTimeout(async () => { if (FALTAN.has(id)) await traeDoc(id); elegir(pi, !abrir); if (abrir) { const g0 = objs.get(pi.id); if (g0 && g0.userData.eqDoc && g0.userData.eqDoc.length) INS.abrir(pi); else { puertaCab(pi, true); verDentro(pi); info(); } } }, 500); }; if (host && host.ir) llevar(host.ir, host.irAbrir);

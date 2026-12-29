@@ -2,17 +2,17 @@
 // Sale una lista de trazos por capa, sin saber de hojas: lamina.js la pone a escala (vista previa y PDF) y lamina-dxf.js la escribe para CAD. Los mismos trazos en los dos: miden igual.
 //   { c: capa, t: 'p', P: puntos, z: cerrado, H: huecos, w: grosor en mm, k: color, f: relleno, d: rayas en mm }   { t: 'a', x, y, r, a0, a1 } arco   { t: 't', x, y, s, h: alto en mm, al, r, b, fo } texto
 //   { t: 'b', b: bloque, x, y, r, e } un dibujo repetido (mueble, símbolo de equipo)   { t: 'd', a, b, m: dónde va la línea, s } cota
-import { TIPOS, ABERTURAS, ACC, nivelDe, contorno, curvaDe, arcoDe, areaSig, escaleraPlan, armarPieza } from './piezas.js?v=21481d9c';
-import { grosorDe, tipoDe, encimadas, compartida, manda } from './paredes.js?v=21481d9c';
-import { grilla } from './estructura.js?v=21481d9c';
-import { SIMBOLOS, simboloDe } from './lamina-simbolos.js?v=21481d9c';
-import { silueta } from './lamina-siluetas.js?v=21481d9c';
-import { anchoTexto } from './lamina-pdf.js?v=21481d9c';
-import { hondoNicho } from './aberturas.js?v=21481d9c';
-import { cuenta } from './instalaciones.js?v=21481d9c';
-import { contornoAsc, medidasAsc } from './ascensor.js?v=21481d9c';
+import { TIPOS, ABERTURAS, ACC, nivelDe, contorno, curvaDe, arcoDe, areaSig, escaleraPlan, armarPieza } from './piezas.js?v=66269b30';
+import { grosorDe, tipoDe, encimadas, compartida, manda } from './paredes.js?v=66269b30';
+import { grilla } from './estructura.js?v=66269b30';
+import { SIMBOLOS, simboloDe } from './lamina-simbolos.js?v=66269b30';
+import { silueta } from './lamina-siluetas.js?v=66269b30';
+import { anchoTexto } from './lamina-pdf.js?v=66269b30';
+import { hondoNicho } from './aberturas.js?v=66269b30';
+import { cuenta } from './instalaciones.js?v=66269b30';
+import { contornoAsc, medidasAsc } from './ascensor.js?v=66269b30';
 import poli from './lamina/polygon-clipping-0.15.3.min.js';
-import { eje } from './trazo.js?v=21481d9c';
+import { eje } from './trazo.js?v=66269b30';
 
 const CORTE = 1.2, PI = Math.PI, r3 = v => Math.round(v * 1000) / 1000, r4 = v => Math.round(v * 1e4) / 1e4, fmt = v => (Math.round(v * 100) / 100).toLocaleString('es-UY', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const CLARAS = /^(vidrio|cortina|mampara)$/, TINTA = '#1b1f23', GRIS = '#6b7278', MURO = '#4a5057', SUAVE = '#9aa1a7';

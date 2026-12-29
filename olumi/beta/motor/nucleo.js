@@ -1,12 +1,12 @@
 // Motor 3D común de Unity Tech (Ondi, Olumi y Kliva) · núcleo: dibujo, luz, cámara y controles (mouse, trackpad, dedos y teclado).
 // La escena no vive acá: son piezas en datos (piezas.js) que se editan con maqueta.js y construir.js.
 import * as THREE from 'three';
-import { LUZ, Sol, PUNTO } from './sombreado.js?v=21481d9c';
-import { crearImagen } from './imagen.js?v=21481d9c';
-import { programas } from './programas.js?v=21481d9c';
-import { lejania } from './lejania.js?v=21481d9c';
-import { ruido } from './ruido.js?v=21481d9c';
-import { ritmo } from './ritmo.js?v=21481d9c';
+import { LUZ, Sol, PUNTO } from './sombreado.js?v=66269b30';
+import { crearImagen } from './imagen.js?v=66269b30';
+import { programas } from './programas.js?v=66269b30';
+import { lejania } from './lejania.js?v=66269b30';
+import { ruido } from './ruido.js?v=66269b30';
+import { ritmo } from './ritmo.js?v=66269b30';
 export { THREE };
 
 // día: sol fuerte y cielo con bruma; noche: cielo azul profundo, una luna que marca los volúmenes y las luces del lugar. Las cosas son del mismo color de día

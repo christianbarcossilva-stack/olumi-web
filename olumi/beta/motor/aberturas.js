@@ -3,8 +3,8 @@
 // Las puertas y ventanas de siempre (puerta, doble, vidrio, ventana, paso, porton) las dibuja tramoPared, igual que antes.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/BufferGeometryUtils.js';
-import { materialDe } from './obra.js?v=21481d9c';
-import { material as deMueble } from './muebles3d.js?v=21481d9c';
+import { materialDe } from './obra.js?v=66269b30';
+import { material as deMueble } from './muebles3d.js?v=66269b30';
 
 // ---------- ayudas de dibujo (también las usa detalles.js) ----------
 export const oscuro = () => document.documentElement.dataset.tema === 'oscuro';
