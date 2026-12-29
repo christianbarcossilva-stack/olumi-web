@@ -61,7 +61,7 @@ for b in ${PUERTAS:-OndiScanner OndiCamaras OndiWifi}; do   # DESC=descargas/pru
 done
 # --- lo que hace una persona al actualizar: tiene abierta la publicada, baja la nueva y la abre (29/12: seguía viendo la vieja) ---
 if [ "${DESC:-descargas}" != descargas ]; then
-  ver() { curl -s --max-time 2 http://127.0.0.1:47800/ | sed -n 's/.*versión<\/span> \([0-9.]*\).*/\1/p' | head -1; }
+  ver() { curl -s --max-time 2 http://127.0.0.1:47800/ | sed -n 's/.*n<\/span> \([0-9.]*\).*/\1/p' | head -1; }
   espera() { for i in $(seq 40); do [ "$(ver)" = "$1" ] && return 0; sleep 0.5; done; return 1; }
   dice() { grep -o '"version":"[^"]*"' "$1/version.json" | cut -d'"' -f4; }
   AN=$(dice descargas); NU=$(dice "$DESC"); IN="/Applications/Ondi Scanner.app"
