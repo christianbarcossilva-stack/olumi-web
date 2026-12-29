@@ -38,7 +38,7 @@ import { inventario } from './inventario.js?v=98';
 import { muestras, cortos } from './muestras.js?v=3';
 import { ayudas, tiras } from './ayudas.js?v=4';
 import { numeros } from './numeros.js?v=1';
-import { inspector } from './inspector.js?v=24';
+import { inspector } from './inspector.js?v=26';
 import { LUZ, DONDE } from './sombreado.js?v=16';
 import { construir } from './construir.js?v=205';
 import { juego } from './juego.js?v=68';
@@ -1257,7 +1257,7 @@ export async function abrirMaqueta(o) {
     host: host ? { eqVivo: host.eqVivo ? (cid, iid) => host.eqVivo(cid, iid) : null, revision: host.revision ? cid => host.revision(cid) : null, verDoc: host.abrirDoc ? () => { const p = INS.pieza(); if (p) host.abrirDoc(p); } : null, moverEq: host.moverEq ? (cid, iid, u) => host.moverEq(cid, iid, u) : null,
       enlaces: host.enlaces ? cid => host.enlaces(cid) : null, conectar: host.conectar ? (cid, a, b) => host.conectar(cid, a, b) : null, desconectar: host.desconectar ? (cid, iid, pid) => host.desconectar(cid, iid, pid) : null, ponerEnlaces: host.ponerEnlaces ? (cid, L) => host.ponerEnlaces(cid, L) : null } : null, rehacerDoc: id => docCambio(id),
     pelar: k => { const a = PEL.k; pelar(k, false); return a; },
-    esSala: o => { for (const [id, g] of objs) if (g === o) { const q = E.piezas.find(x => x.id === id); return !q || !['terreno', 'calle', 'arbol', 'cerco', 'vereda', 'senda', 'loma', 'agua', 'estacionamiento', 'plano', 'vehiculo', 'hilera'].includes(q.t); } return true; },
+    esSala: o => { for (const [id, g] of objs) if (g === o) { const q = E.piezas.find(x => x.id === id); return !q || q.t === 'rack' || q.t === 'gabinete' || !((TIPOS[q.t] || {}).equipo || ['acceso', 'bandeja', 'terreno', 'calle', 'arbol', 'cerco', 'vereda', 'senda', 'loma', 'agua', 'estacionamiento', 'plano', 'vehiculo', 'hilera', 'persona'].includes(q.t)); } return true; },
     alAbrir: () => { ctOff(); elegir(null); RC.pausa(true); }, alCerrar: p => { RC.pausa(false); if (!RC.R.on) elegir(p); } });   // si se venía caminando, el paseo queda en pausa mientras se mira el rack
   motor.alTocar = e => { if (INS.on()) { INS.tocar(e); return; } const retoma = RC.R.on && !motor.mirando && e.pointerType === 'mouse' && RC.puedeMira(), h = hallar(e);
     // recorriendo en la compu, el mundo se toca con la mira y el puntero suelto es para los paneles: un clic en la maqueta con el mouse suelto lo retoma
