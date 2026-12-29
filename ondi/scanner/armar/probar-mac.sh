@@ -77,5 +77,17 @@ if [ "${DESC:-descargas}" != descargas ]; then
   screencapture -x "$SAL/mac-$(uname -m)-actualizada.png" || true
   pkill -TERM -f "MacOS/OndiScanner"; sleep 2; rm -rf "$IN"
 fi
+# --- instalar cada puerta como si viniera del navegador (con la marca de «descargada» ya aprobada): queda en Aplicaciones, sin la marca, y sigue desde ahí ---
+for b in ${PUERTAS:-OndiScanner OndiCamaras OndiWifi}; do
+  rm -rf "$T/baja"; ditto -x -k "${DESC:-descargas}/$b-Mac.zip" "$T/baja"; A=$(ls -d "$T"/baja/*.app); N=$(basename "$A"); IN="/Applications/$N"; rm -rf "$IN"
+  xattr -r -w com.apple.quarantine "00c3;$(printf %x "$(date +%s)");Safari;" "$A"; echo "== instalar $N"
+  "$A/Contents/MacOS/$b" --instalar >/dev/null 2>&1 &
+  for i in $(seq 40); do pgrep -f "^/Applications/.*MacOS/$b" >/dev/null && [ "$(puerto /)" = 200 ] && break; sleep 0.5; done
+  pgrep -f "^/Applications/.*MacOS/$b" >/dev/null && [ "$(puerto /)" = 200 ] || falla "$b: no siguió desde Aplicaciones"
+  [ -d "$IN" ] || falla "$b: no quedó en Aplicaciones"
+  xattr -r "$IN" 2>/dev/null | grep -q quarantine && falla "$b: la instalada quedó con la marca de descargada"
+  sleep 3; n=$(pgrep -f "MacOS/$b" | wc -l | tr -d ' '); echo "  instalada y abierta ($n programa)"; [ "$n" = 1 ] || falla "$b: quedaron $n abiertos"
+  pkill -TERM -f "MacOS/$b"; for i in $(seq 20); do [ "$(puerto /)" = 000 ] && break; sleep 0.5; done; rm -rf "$IN"
+done
 rm -rf "$T"
 [ "$FALLAS" = 0 ] && echo "Mac ($(uname -m)): las tres apps abren en su propia ventana y se cierran bien" || { echo "$FALLAS fallas"; exit 1; }
