@@ -10,6 +10,16 @@ El programa es uno solo (Go, `src/`) con su pantalla adentro (`src/ui/`). Se baj
 - Pasar la de prueba a publicada (solo con el «sí» de Christian): armar sin `CANAL` en `descargas/` y subir la versión en
   `descargas/version.json` (el aviso de versión nueva de los programas viejos sale de ahí).
 
+## 1.9.4 (prueba, 29/12): actualizar es abrir la nueva (Christian 29/12: «prepara el arreglo… todo tiene que ser fácil para usuario»)
+
+- **La nueva toma el lugar de la vieja** (`src/relevo.go`). Antes, si había un Ondi Scanner abierto, el que se abría después mostraba la pantalla
+  del primero, aunque fuera de una versión anterior. Ahora mira la versión del que está abierto: si es más vieja, le pide que se cierre
+  (`/api/salir`, así sirve también con las ya publicadas) y sigue la nueva. Con una igual o más nueva, se muestra la que está.
+- **En la Mac se instala sola** (`instalar()` en `mac/main.swift`): abierta desde Descargas ofrece «Instalar» o «Actualizar», se copia a
+  Aplicaciones (la de antes va a la Papelera) y sigue desde ahí. Abrir una copia vieja o repetida abre la instalada. «Ahora no» no vuelve a preguntar
+  hasta que haya algo para actualizar. `--instalar` lo hace sin preguntar y `--sin-instalar` no lo ofrece (pruebas).
+- `probar-mac.sh` y `probar-windows.ps1`, con `DESC=descargas/prueba`, abren la publicada y encima la de prueba.
+
 ## 1.9.3 (publicada, 29/12): más equipos a la vista (Christian 28/12: «este recuadro ocupa mucho, necesito ver más equipos abajo, que es lo importante»)
 
 - **La revisión, en un renglón** (antes tres): el semáforo, los problemas (primero lo crítico, y dentro de eso lo de la red) y «La red», con una luz

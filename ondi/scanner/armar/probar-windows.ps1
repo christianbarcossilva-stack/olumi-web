@@ -53,5 +53,23 @@ foreach ($p in $Puertas) {
   if ((Puerto) -ne 0) { Falla "${p} sigue escuchando después de cerrar" }
   Start-Sleep 2
 }
+# lo que hace una persona al actualizar: tiene abierta la publicada y abre la nueva (29/12: seguía viendo la vieja)
+if ($Desc -ne 'descargas') {
+  function Ver { try { if ((Invoke-WebRequest http://127.0.0.1:47800/ -UseBasicParsing -TimeoutSec 2).Content -match 'n</span> ([0-9.]+)') { $Matches[1] } } catch { '' } }
+  function Dice($c) { (Get-Content "ondi/scanner/$c/version.json" -Raw | ConvertFrom-Json).version }
+  $an = Dice 'descargas'; $nu = Dice $Desc; Write-Host "== de la $an a la $nu"
+  $v = Join-Path $env:RUNNER_TEMP 'vieja'; New-Item -ItemType Directory -Force $v | Out-Null; Copy-Item 'ondi/scanner/descargas/OndiScanner.exe' $v -Force
+  $a = Start-Process (Join-Path $v 'OndiScanner.exe') -PassThru
+  for ($i = 0; $i -lt 60 -and (Ver) -ne $an; $i++) { Start-Sleep -Milliseconds 500 }
+  if ((Ver) -ne $an) { Falla "no abrió la $an" }
+  Start-Sleep 5
+  $n = Start-Process (Join-Path $env:RUNNER_TEMP 'OndiScanner.exe') -PassThru
+  for ($i = 0; $i -lt 60 -and (Ver) -ne $nu; $i++) { Start-Sleep -Milliseconds 500 }
+  if ((Ver) -ne $nu) { Falla "con la $an abierta, la nueva no tomó su lugar (se ve $(Ver))" }
+  if (-not $a.WaitForExit(5000)) { Falla "la $an quedó abierta"; Stop-Process $a -Force }
+  for ($i = 0; $i -lt 40; $i++) { $n.Refresh(); if ($n.MainWindowHandle -ne 0) { break }; Start-Sleep -Milliseconds 500 }
+  if ($n.MainWindowHandle -eq 0) { Falla "la $nu no abrió su ventana" } else { Write-Host '  la nueva tomó el lugar de la vieja' }
+  $n.CloseMainWindow() | Out-Null; if (-not $n.WaitForExit(15000)) { Stop-Process $n -Force }
+}
 if ($fallas) { Write-Host "$fallas fallas"; exit 1 }
 Write-Host "Windows: los tres abren en su propia ventana con WebView2 y se cierran bien"

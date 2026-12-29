@@ -25,7 +25,7 @@ import (
 )
 
 const (
-	VERSION = "1.9.3"
+	VERSION = "1.9.4"
 	PUERTO  = 47800
 )
 
@@ -102,6 +102,11 @@ func main() {
 	camino := puerta(exe)
 	url := fmt.Sprintf("http://127.0.0.1:%d%s", PUERTO, camino)
 	ln, err := net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", PUERTO))
+	if err != nil {
+		if l := relevar(PUERTO); l != nil { // el que estaba abierto era una versión de antes: se cerró y sigue este
+			ln, err = l, nil
+		}
+	}
 	if err != nil && (ventana || camino == "/" || sirve(url)) { // ya está abierto y tiene esta herramienta: se muestra su pantalla
 		if ventana {
 			avisarApp("URL " + url)

@@ -27,9 +27,65 @@ final class Delegado: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavig
 
     func applicationDidFinishLaunching(_ aviso: Notification) {
         armarMenu()
+        if instalar() { return }
         armarVentana()
         arrancarMotor()
         NSApp.activate(ignoringOtherApps: true)
+    }
+
+    // ---------- instalar ----------
+    // Abierta desde Descargas, ofrece pasar sola a Aplicaciones (como hacen muchas apps de Mac) y sigue desde ahí. Si en
+    // Aplicaciones ya hay una igual o más nueva, abre esa: así nadie vuelve a una versión vieja por abrir una copia vieja.
+    // «--instalar» lo hace sin preguntar y «--sin-instalar» no lo ofrece (los usan las pruebas).
+    func instalar() -> Bool {
+        let fm = FileManager.default, args = CommandLine.arguments, yo = Bundle.main.bundleURL
+        let casa = fm.homeDirectoryForCurrentUser.appendingPathComponent("Applications")
+        let general = URL(fileURLWithPath: "/Applications")
+        if args.contains("--sin-instalar") || [general, casa].contains(where: { yo.path.hasPrefix($0.path + "/") }) { return false }
+        func version(_ u: URL) -> String? { NSDictionary(contentsOf: u.appendingPathComponent("Contents/Info.plist"))?["CFBundleShortVersionString"] as? String }
+        let carpeta = fm.isWritableFile(atPath: general.path) ? general : casa, destino = carpeta.appendingPathComponent(nombre + ".app")
+        let mia = version(yo) ?? "0", puesta = version(destino)
+        if let p = puesta, p.compare(mia, options: .numeric) != .orderedAscending {
+            let andando = NSRunningApplication.runningApplications(withBundleIdentifier: Bundle.main.bundleIdentifier ?? "").contains { $0.bundleURL?.standardizedFileURL.path == destino.standardizedFileURL.path }
+            return pasarA(destino, otra: !andando)
+        }
+        let i = ["en", "pt"].firstIndex(of: String((Locale.preferredLanguages.first ?? "es").prefix(2))).map { $0 + 1 } ?? 0
+        if !args.contains("--instalar") {
+            if UserDefaults.standard.bool(forKey: "sinInstalar") && puesta == nil { return false }
+            let a = NSAlert()
+            a.messageText = [puesta == nil ? "¿Instalar \(nombre) en esta Mac?" : "¿Actualizar \(nombre) a la \(mia)?",
+                             puesta == nil ? "Install \(nombre) on this Mac?" : "Update \(nombre) to \(mia)?",
+                             puesta == nil ? "Instalar o \(nombre) neste Mac?" : "Atualizar o \(nombre) para a \(mia)?"][i]
+            a.informativeText = ["Queda en Aplicaciones y se abre desde ahí.", "It goes to Applications and opens from there.", "Fica em Aplicativos e abre de lá."][i]
+            a.addButton(withTitle: [puesta == nil ? "Instalar" : "Actualizar", puesta == nil ? "Install" : "Update", puesta == nil ? "Instalar" : "Atualizar"][i])
+            a.addButton(withTitle: ["Ahora no", "Not now", "Agora não"][i])
+            NSApp.activate(ignoringOtherApps: true)
+            if a.runModal() != .alertFirstButtonReturn {
+                UserDefaults.standard.set(true, forKey: "sinInstalar")
+                return false
+            }
+        }
+        do { // primero la copia entera al lado; recién después sale la de antes, a la Papelera
+            try fm.createDirectory(at: carpeta, withIntermediateDirectories: true)
+            let nueva = carpeta.appendingPathComponent(".\(nombre)-\(ProcessInfo.processInfo.processIdentifier).app")
+            defer { try? fm.removeItem(at: nueva) }
+            try fm.copyItem(at: yo, to: nueva)
+            if puesta != nil || fm.fileExists(atPath: destino.path) { try fm.trashItem(at: destino, resultingItemURL: nil) }
+            try fm.moveItem(at: nueva, to: destino)
+        } catch {
+            let a = NSAlert(error: error)
+            a.runModal()
+            return false // no se pudo instalar: se usa desde donde está
+        }
+        return pasarA(destino, otra: true) // si la de antes está abierta, el motor nuevo le toma el lugar (src/relevo.go)
+    }
+
+    // abre la de Aplicaciones y cierra esta
+    func pasarA(_ u: URL, otra: Bool) -> Bool {
+        let c = NSWorkspace.OpenConfiguration()
+        c.createsNewApplicationInstance = otra
+        NSWorkspace.shared.openApplication(at: u, configuration: c) { _, _ in DispatchQueue.main.async { NSApp.terminate(nil) } }
+        return true
     }
 
     // cerrar la ventana cierra el programa, salvo que Ondi web o el celular lo estén usando (lo decide el motor):
@@ -48,6 +104,7 @@ final class Delegado: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavig
     }
 
     func applicationShouldHandleReopen(_ app: NSApplication, hasVisibleWindows: Bool) -> Bool {
+        guard ventana != nil else { return false }
         if !ventana.isVisible {
             ventana.makeKeyAndOrderFront(nil)
             escribirAlMotor("ABIERTA\n")

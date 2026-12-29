@@ -33,7 +33,7 @@ for b in ${PUERTAS:-OndiScanner OndiCamaras OndiWifi}; do   # DESC=descargas/pru
     a=$(lipo -archs "$A/Contents/MacOS/$f"); echo "  $f: $a"
     case "$a" in *arm64*x86_64*|*x86_64*arm64*) ;; *) falla "$b: $f no es Apple e Intel ($a)";; esac
   done
-  open "$A" || falla "$b: no abrió"
+  open "$A" --args --sin-instalar || falla "$b: no abrió"
   ok=; for i in $(seq 60); do [ "$(puerto /)" = 200 ] && ok=1 && break; sleep 0.5; done
   [ -n "$ok" ] || falla "$b: el motor no contesta en 127.0.0.1:47800"
   sleep 6   # que cargue la pantalla
@@ -59,5 +59,23 @@ for b in ${PUERTAS:-OndiScanner OndiCamaras OndiWifi}; do   # DESC=descargas/pru
   [ "$(puerto /)" = 000 ] || falla "$b: el motor quedó abierto después de cerrar la app"
   pgrep -f "MacOS/ondi-motor" >/dev/null && { falla "$b: quedó el motor andando"; pkill -9 -f "MacOS/ondi-motor"; }
 done
+# --- lo que hace una persona al actualizar: tiene abierta la publicada, baja la nueva y la abre (29/12: seguía viendo la vieja) ---
+if [ "${DESC:-descargas}" != descargas ]; then
+  ver() { curl -s --max-time 2 http://127.0.0.1:47800/ | sed -n 's/.*versión<\/span> \([0-9.]*\).*/\1/p' | head -1; }
+  espera() { for i in $(seq 40); do [ "$(ver)" = "$1" ] && return 0; sleep 0.5; done; return 1; }
+  dice() { grep -o '"version":"[^"]*"' "$1/version.json" | cut -d'"' -f4; }
+  AN=$(dice descargas); NU=$(dice "$DESC"); IN="/Applications/Ondi Scanner.app"
+  rm -rf "$T/vieja" "$T/nueva" "$IN"; ditto -x -k descargas/OndiScanner-Mac.zip "$T/vieja"; ditto -x -k "$DESC/OndiScanner-Mac.zip" "$T/nueva"
+  echo "== de la $AN a la $NU"
+  ditto "$T/vieja/Ondi Scanner.app" "$IN"; open "$IN" --args --sin-instalar; espera "$AN" || falla "no abrió la $AN"
+  open -n "$T/nueva/Ondi Scanner.app" --args --instalar; espera "$NU" || falla "con la $AN abierta, la nueva no tomó su lugar (se ve $(ver))"
+  sleep 3; [ "$(plutil -extract CFBundleShortVersionString raw "$IN/Contents/Info.plist")" = "$NU" ] || falla "no quedó instalada en Aplicaciones"
+  n=$(pgrep -f "MacOS/OndiScanner" | wc -l | tr -d ' '); echo "  programas abiertos: $n"; [ "$n" = 1 ] || falla "quedaron $n abiertos"
+  pgrep -fl "$IN/Contents/MacOS/OndiScanner" >/dev/null || falla "no sigue desde Aplicaciones"
+  open -n "$T/nueva/Ondi Scanner.app"; sleep 6; n=$(pgrep -f "MacOS/OndiScanner" | wc -l | tr -d ' ')
+  [ "$n" = 1 ] && [ "$(ver)" = "$NU" ] || falla "al abrir otra vez la copia bajada quedaron $n abiertos"
+  screencapture -x "$SAL/mac-$(uname -m)-actualizada.png" || true
+  pkill -TERM -f "MacOS/OndiScanner"; sleep 2; rm -rf "$IN"
+fi
 rm -rf "$T"
 [ "$FALLAS" = 0 ] && echo "Mac ($(uname -m)): las tres apps abren en su propia ventana y se cierran bien" || { echo "$FALLAS fallas"; exit 1; }
