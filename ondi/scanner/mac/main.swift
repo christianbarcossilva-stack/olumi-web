@@ -70,6 +70,8 @@ final class Delegado: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavig
             let nueva = carpeta.appendingPathComponent(".\(nombre)-\(ProcessInfo.processInfo.processIdentifier).app")
             defer { try? fm.removeItem(at: nueva) }
             try fm.copyItem(at: yo, to: nueva)
+            // bajada del navegador, trae la marca de «descargada»: la persona ya la aprobó al abrirla, así que la copia va sin ella (si no, la Mac preguntaría dos veces)
+            for u in [nueva] + (fm.enumerator(at: nueva, includingPropertiesForKeys: nil)?.compactMap { $0 as? URL } ?? []) { removexattr(u.path, "com.apple.quarantine", XATTR_NOFOLLOW) }
             if puesta != nil || fm.fileExists(atPath: destino.path) { try fm.trashItem(at: destino, resultingItemURL: nil) }
             try fm.moveItem(at: nueva, to: destino)
         } catch {
@@ -80,11 +82,14 @@ final class Delegado: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavig
         return pasarA(destino, otra: true) // si la de antes está abierta, el motor nuevo le toma el lugar (src/relevo.go)
     }
 
-    // abre la de Aplicaciones y cierra esta
+    // abre la de Aplicaciones y cierra esta; si la Mac no la deja abrir, sigue esta
     func pasarA(_ u: URL, otra: Bool) -> Bool {
         let c = NSWorkspace.OpenConfiguration()
         c.createsNewApplicationInstance = otra
-        NSWorkspace.shared.openApplication(at: u, configuration: c) { _, _ in DispatchQueue.main.async { NSApp.terminate(nil) } }
+        NSWorkspace.shared.openApplication(at: u, configuration: c) { _, mal in DispatchQueue.main.async {
+            if mal == nil { NSApp.terminate(nil); return }
+            self.armarVentana(); self.arrancarMotor(); NSApp.activate(ignoringOtherApps: true)
+        } }
         return true
     }
 
