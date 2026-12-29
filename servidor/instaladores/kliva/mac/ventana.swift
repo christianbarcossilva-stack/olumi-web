@@ -6,6 +6,10 @@ import WebKit
 
 let direccion = URL(string: "http://localhost:8088/")!
 
+/// Con «--prueba» cuenta paso a paso qué va cargando (el registro de la prueba automática).
+let probando = CommandLine.arguments.contains("--prueba")
+func anotar(_ t: String) { if probando { FileHandle.standardError.write((t + "\n").data(using: .utf8)!) } }
+
 final class Kliva: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate {
     var ventana: NSWindow!
     var web: WKWebView!
@@ -38,10 +42,11 @@ final class Kliva: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDe
     body{margin:0;height:100vh;display:grid;place-content:center;font:15px -apple-system,sans-serif}</style><body>Abriendo Kliva…</body>
     """
 
-    @objc func abrir() { web.load(URLRequest(url: direccion, cachePolicy: .reloadRevalidatingCacheData, timeoutInterval: 15)) }
+    @objc func abrir() { anotar("abrir"); web.load(URLRequest(url: direccion, cachePolicy: .reloadRevalidatingCacheData, timeoutInterval: 15)) }
 
     // recién prendida la Mac el servicio puede tardar unos segundos: se insiste, y si no aparece se dice qué hacer
     func webView(_ w: WKWebView, didFailProvisionalNavigation n: WKNavigation!, withError e: Error) {
+        anotar("no abrió: \(e)")
         guard (e as NSError).domain == NSURLErrorDomain, (e as NSError).code != NSURLErrorCancelled else { return }
         intentos += 1
         if intentos % 40 != 0 { DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) { self.abrir() }; return }
@@ -52,9 +57,10 @@ final class Kliva: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDe
         a.addButton(withTitle: "Cerrar")
         a.beginSheetModal(for: ventana) { r in r == .alertFirstButtonReturn ? self.abrir() : NSApp.terminate(nil) }
     }
-    func webViewWebContentProcessDidTerminate(_ w: WKWebView) { abrir() }
+    func webViewWebContentProcessDidTerminate(_ w: WKWebView) { anotar("se cayó la página"); abrir() }
 
     func webView(_ w: WKWebView, didFinish n: WKNavigation!) {
+        anotar("cargó \(w.url?.absoluteString ?? "-")")
         guard w.url?.host == direccion.host else { return }
         intentos = 0
         let args = CommandLine.arguments

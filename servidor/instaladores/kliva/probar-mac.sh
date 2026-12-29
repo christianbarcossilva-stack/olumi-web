@@ -54,9 +54,13 @@ echo "== La ventana propia"
 APP=/Applications/Kliva/Kliva.app; plutil -lint "$APP/Contents/Info.plist" >/dev/null || falla "Info.plist mal armado"
 codesign -v "$APP" || falla "La app quedó sin firma"
 lipo -archs "$APP/Contents/MacOS/Kliva" | grep -q "$([ "$ARQ" = x64 ] && echo x86_64 || echo arm64)" || falla "La app no es de esta arquitectura"
-rm -f /tmp/kliva-ventana.json; open "$APP" --args --prueba /tmp/kliva-ventana.json || falla "La app no abre"
-sleep 4; screencapture -x "$SAL/captura-kliva-mac-$ARQ.png" || true
-espera "la ventana carga Kliva" "test -s /tmp/kliva-ventana.json"; cat /tmp/kliva-ventana.json; echo
+rm -f /tmp/kliva-ventana.json /tmp/kliva-ventana.log; open --stderr /tmp/kliva-ventana.log "$APP" --args --prueba /tmp/kliva-ventana.json || falla "La app no abre"
+sleep 7; screencapture -x "$SAL/captura-kliva-mac-$ARQ.png" || true
+# la captura va también al registro, chica: así se puede mirar cómo quedó sin entrar a GitHub
+sips -Z 900 -s format jpeg -s formatOptions 45 "$SAL/captura-kliva-mac-$ARQ.png" --out /tmp/c.jpg >/dev/null 2>&1 && { echo "CAPTURA $(base64 -i /tmp/c.jpg | tr -d '\n')"; }
+for _ in $(seq 1 40); do [ -s /tmp/kliva-ventana.json ] && break; sleep 1; done
+[ -s /tmp/kliva-ventana.json ] || { cat /tmp/kliva-ventana.log; pgrep -fl MacOS/Kliva; ls ~/Library/Logs/DiagnosticReports 2>/dev/null; sudo log show --last 2m --style compact --predicate 'process == "Kliva"' 2>/dev/null | tail -40; falla "la ventana no cargó Kliva"; }
+cat /tmp/kliva-ventana.json; echo
 grep -q '"pantalla":true' /tmp/kliva-ventana.json || falla "La ventana abrió pero no muestra Kliva"
 for n in Safari "Google Chrome" Firefox; do pgrep -x "$n" >/dev/null && falla "Se abrió $n en vez de la ventana de Kliva"; done
 echo "== Recuperar la contraseña"

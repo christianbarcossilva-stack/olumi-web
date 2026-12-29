@@ -15,6 +15,9 @@ function Captura($que) {
     $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
     [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
     $f = "$H/../salida/captura-kliva-windows-$que.jpg"; $bmp.Save($f, [System.Drawing.Imaging.ImageFormat]::Jpeg)
+    # la captura va también al registro, chica: así se puede mirar cómo quedó sin entrar a GitHub
+    $c = New-Object System.Drawing.Bitmap $bmp, 900, ([int](900 * $b.Height / $b.Width)); $m = New-Object IO.MemoryStream; $c.Save($m, [System.Drawing.Imaging.ImageFormat]::Jpeg)
+    Write-Host "CAPTURA $([Convert]::ToBase64String($m.ToArray()))"
   } catch { Write-Host "(no se pudo sacar la captura: $_)" }
 }
 
