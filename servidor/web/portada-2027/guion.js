@@ -6,13 +6,13 @@
 (() => {
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], D = document;
 const CAB = /*TRAZOS*/0, CORTE = /*CORTE*/0, LUG = /*LUGAR*/0;
-const quieto = matchMedia('(prefers-reduced-motion:reduce)').matches, ancha = matchMedia('(min-width:821px)'), baja = matchMedia('(min-width:821px) and (min-aspect-ratio:19/10)');
+const quieto = matchMedia('(prefers-reduced-motion:reduce)').matches, ancha = matchMedia('(min-width:821px)'), baja = matchMedia('(min-width:821px)');
 const el = (t, c, h) => { const e = D.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
 const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
 
 /* ── letras: cada título que cruza la línea tiene encima dos copias iguales, una por lado (en hindi las letras se pegan: van por palabra) ── */
 const partir = l => { const w = l.split(/\s+/); if (ancha.matches || l.length < 13 || w.length < 2) return [l]; let m = 1, g = 1e9; for (let i = 1; i < w.length; i++) { const k = Math.max(w.slice(0, i).join(' ').length, w.slice(i).join(' ').length); if (k < g) { g = k; m = i; } } return [w.slice(0, m).join(' '), w.slice(m).join(' ')]; };   // en el celular, renglones parejos
-const juntar = L => baja.matches && L.length === 3 ? [L[0] + ' ' + L[1], L[2]] : L;   // en pantallas anchas y bajas, dos renglones en vez de tres
+const juntar = L => baja.matches && L.length === 3 ? [L[0] + ' ' + L[1], L[2]] : L;   // en la compu, dos renglones en vez de tres: el cable queda libre
 const enLetras = (r, parte) => juntar((r.children.length ? $$('span', r).map(x => x.textContent) : r.textContent.split('\n')).map(l => l.trim()).filter(Boolean)).flatMap(l => parte ? partir(l) : [l])
   .map(l => `<span class="ren">${l.split(/\s+/).map(p => `<span class="pal">${(/[\u0900-\u0dff]/.test(p) ? [p] : [...p]).map(c => `<i${c > '\u08ff' ? ' class="q"' : ''}>${esc(c)}</i>`).join('')}</span>`).join(' ')}</span>`).join('');
 const ancho = e => [...e.textContent].reduce((n, c) => n + (c > '\u2e7f' ? 1.78 : c > '\u08ff' && c < '\u0980' ? .95 : 1), 0);   // chino e hindi salen con otra letra

@@ -222,7 +222,7 @@ form .fb{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}form [hidden]{disp
 .nav.abierta+.nav.neg{display:none}.nav.abierta .panel ul{display:block}.nav.abierta .panel{position:static;border:0;width:100%;padding:0;background:none;color:inherit}.nav.abierta .panel li a{grid-template-columns:14px 1fr;font-size:17px;min-height:48px!important}.nav.abierta .panel span{display:none}
 .escena{min-height:640px;--fx:55.5%}
 .h1{font-size:clamp(30px,min(14.4vw,9.6cqh,calc((100vw - 2*var(--m))/(var(--lc,11)*.575))),92px);top:calc(var(--nav) + 6px);line-height:.94}.cable>.cara>.esc>.lz{-webkit-mask:linear-gradient(transparent 4%,#000 26%);mask:linear-gradient(transparent 4%,#000 26%)}
-.cable .lz{top:100%;translate:calc(-1*var(--fx)) -100%;width:max(100cqw,122cqh)}.dato{left:58.6%;font-size:12px;padding:1px .5em}.dato.v{display:none}
+.cable .lz{top:100%;translate:calc(-1*var(--fx)) -100%;width:max(100cqw,122cqh)}.dato{left:58.6%;font-size:12px;padding:1px .5em}.dato.v{display:none}.cable .pista{left:auto;right:calc(100% + 8px);top:50%;translate:0 -50%}
 .dos .h1{display:block;font-size:clamp(34px,min(12cqh,calc((100vw - 2*var(--m))/(var(--lc,12)*.575))),110px)}.dos .h1>*+*{padding:0}
 .ano.d,.lug .g.d{display:none}
 .tira{flex-direction:column;align-items:stretch;gap:16px;padding:16px var(--m) 20px}.tira div{gap:8px}.tira .bt{flex:1 1 auto;padding:0 10px;font-size:16px;min-width:0}
@@ -242,6 +242,7 @@ form .fb{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}form [hidden]{disp
 #tuyoP{display:none}.tuyo{font-size:15px}.tuyo>div{white-space:nowrap;justify-content:center;padding:0 12px 0 16px;height:56px}.tuyo .bt{height:56px;min-height:56px;font-size:15px;padding:0 12px}.tuyo{left:12px;right:12px;translate:0 160%;grid-template-columns:1fr auto}.tuyo.on{translate:0 0}
 }
 html[lang^=hi] .h1.ltr{line-height:1.1}
+@media (max-width:820px) and (max-height:700px){.cable .dato:nth-of-type(4n+3){display:none}}   /* celular chico: un nombre sí y uno no, para que se lean */
 @media (min-width:560px) and (max-width:820px){.js .par,.js .par:last-child{flex-basis:56vw}.par .obra h2{font-size:30px}}
 @media (max-width:820px) and (orientation:portrait){.lugar .lz picture{position:absolute;inset:0 27.5% 0 36%}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.lineas .p{animation:none;stroke-dasharray:none;stroke-width:1.5}.lug .on,.lug .led{animation:none}*{transition:none!important}}
@@ -279,7 +280,6 @@ html[lang^=hi] .h1.ltr{line-height:1.1}
     <div class="esc">
       <div class="lz"><img src="img/cable.webp" srcset="img/cable-m.webp 1280w, img/cable.webp 1920w, img/cable-g.webp 2560w" sizes="max(100vw, 130svh)" width="1920" height="1080" alt="Un cable de fibra óptica abierto: de la vaina negra salen doce hilos de colores que pasan por un peine naranja, ordenados del 1 al 12" fetchpriority="high"></div>
       <h1 class="h1 real"><span>Pasamos el cable.</span> <span>Programamos</span> <span>lo que pasa por él.</span></h1>
-      <div class="lz" aria-hidden="true"><img src="img/cable-hilos.webp" srcset="img/cable-hilos-m.webp 1280w, img/cable-hilos.webp 1920w, img/cable-hilos-g.webp 2560w" sizes="max(100vw, 130svh)" width="1920" height="1080" alt=""></div>
     </div>
     <div class="tira"><p>Redes, cámaras y accesos, instalados y con su propio software. Un solo equipo responde por todo.</p><div><a class="bt" href="#contacto">Pedir presupuesto</a><a class="bt b" href="#hacemos">Ver qué hacemos</a></div></div>
   </div>
@@ -423,7 +423,7 @@ Elegí los que necesitás.</h2></div>
 <nav class="beta" aria-label="Versión de prueba" data-noi18n><span>Prueba. Abre con</span><a href="./">la maqueta</a><a href="cable.html" aria-current="page">el cable</a></nav>
 <script>/* solo en la versión de prueba */(function(b,t){function p(){b.style.top=scrollY+(innerWidth<821?(document.querySelector(".ltr")||t).getBoundingClientRect().bottom+10:t.getBoundingClientRect().top-46)+"px"}p();addEventListener("resize",p);addEventListener("load",p);setTimeout(p,2600)})(document.querySelector(".beta"),document.querySelector(".tira"))</script>
 <div class="tuyo" id="tuyo" aria-live="polite"><div><span id="tuyoP" aria-hidden="true"></span><span id="tuyoT"></span></div><a class="bt" href="#contacto">Pedir presupuesto</a></div>
-<script src="/idiomas.js?v=4" defer data-app="web" data-dic="/i18n/web/" data-v="31"></script>
+<script src="/idiomas.js?v=4" defer data-app="web" data-dic="/i18n/web/" data-v="32"></script>
 <script src="p27.js" defer></script>
 </body>
 </html>
