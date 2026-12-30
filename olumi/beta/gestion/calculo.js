@@ -14,7 +14,16 @@ export const PARAM = {
 No incluye obra civil, albañilería ni pintura, salvo que esté detallado.
 No nos hacemos responsables de fallas de la red eléctrica, de internet o de equipos que ya estaban en el lugar.
 No nos hacemos responsables de daños por golpes, humedad, descargas eléctricas o trabajos de terceros después de la entrega.
-El cliente avisa antes de empezar por dónde pasan caños y cables que no están a la vista.` };
+El cliente avisa antes de empezar por dónde pasan caños y cables que no están a la vista.`,
+  // tercerizado: se cobra por técnico y por día, con herramientas y vehículo; los materiales los pone la otra empresa. insumos: precintos, cinta y tornillos que se gastan por jornal
+  terPrecio: 120, terMon: 'USD', insumos: 0, bps: 0, dgi: 0, sueldoSocio: 0, nSocios: 2, cada: 6, reglasTer: `Ponemos los técnicos, las herramientas de mano, la ropa de seguridad y un vehículo para llevar los materiales.
+La otra empresa entrega los equipos, cables, caños, racks y accesorios en el lugar antes de empezar.
+De lo nuestro ponemos hasta 2 bolsas de precintos y la tornillería común por trabajo. Lo que pase de ahí, y el velcro para los racks, lo entrega la otra empresa.
+Los días que no se puede trabajar por falta de materiales, permisos o acceso se cobran como medio jornal.
+No incluye elevador, andamios, obra civil, tablero eléctrico, configuración ni garantía de los equipos.
+Cada día se firma un parte con lo hecho. Los trabajos de más se aprueban por escrito antes de hacerlos.` };
+/* lo que sale todos los meses aunque no haya trabajo: gastos fijos, BPS y DGI, y el sueldo de los socios */
+export const fijos = P => ['fijosMes', 'bps', 'dgi'].reduce((a, k) => a + n0(P[k]), n0(P.sueldoSocio) * n0(P.nSocios));
 
 // kilómetros de ruta desde Montevideo a la capital de cada departamento (aproximados: se corrigen en cada cotización)
 export const KM = { Montevideo: 0, Canelones: 46, 'San José': 93, Florida: 98, Lavalleja: 122, Maldonado: 134, Colonia: 177, Durazno: 183, Flores: 188, Rocha: 210, Soriano: 278, 'Treinta y Tres': 286, 'Río Negro': 309, Paysandú: 378, 'Cerro Largo': 387, Tacuarembó: 390, Salto: 496, Rivera: 501, Artigas: 601 };
@@ -55,7 +64,7 @@ export const MAT = { 'central-inc': ['Central de incendio'], 'det-humo': ['Detec
   'rack-42': ['Rack de piso 42U'], pdu: ['Regleta para rack'], ups: ['UPS online 3 kVA'], tierra: ['Kit de puesta a tierra'], 'placa-piso': ['Placa de piso técnico 60 × 60'], pedestal: ['Pedestal regulable'], travesano: ['Travesaño'], rampa: ['Rampa de acceso'],
   'c-canaleta': ['Canaleta plástica con accesorios', 'm'], 'c-pvc': ['Caño de PVC con accesorios', 'm'], 'c-galv': ['Caño galvanizado con accesorios', 'm'], 'c-bandeja': ['Bandeja portacables con soportes', 'm'] };
 
-export const nuevo = () => ({ titulo: '', clienteId: '', sis: {}, dep: 'Montevideo', km: null, lugar: 'normal', elev: 0, gente: 2, dormir: 'auto', vehId: '', peajes: null, margen: null, detalle: 'sistema', moneda: 'UYU', vendedor: '', jornales: null, jCosto: null, jPrecio: null, items: [], cants: {}, otro: {}, comPct: null, rebaja: 0, f: null, man: null });
+export const nuevo = () => ({ titulo: '', clienteId: '', sis: {}, dep: 'Montevideo', km: null, lugar: 'normal', elev: 0, gente: 2, dormir: 'auto', vehId: '', peajes: null, margen: null, detalle: 'sistema', moneda: 'USD', para: 'fin', terP: null, dj: null, vendedor: '', jornales: null, jCosto: null, jPrecio: null, items: [], cants: {}, otro: {}, comPct: null, rebaja: 0, f: null, man: null });
 export const sisNuevo = k => ({ ...Object.fromEntries(SIS[k].campos.map(c => [c[0], c[2]])), canal: SIS[k].solo ? 'canaleta' : SIS[k].canal ? 'pvc' : 'no' });
 
 // el viaje de una forma: volver todos los días o quedarse
@@ -71,7 +80,7 @@ function viaje(P, c, dias, km, queda) {
    Lo que se corrige a mano manda: jornales de un sistema (sis.x.jor) o de todo (c.jornales), cantidades (c.cants), ítems propios (c.items) y precio del jornal.
    Comisión y rebaja: el vendedor puede bajar el precio hasta donde le da su comisión; lo que le queda a la empresa no cambia. */
 export function calcular(c, P, costo, conv = v => v) {
-  P = { ...PARAM, ...P }; if (c.jCosto) P.jornalCosto = c.jCosto; if (c.jPrecio) P.jornalPrecio = c.jPrecio;
+  P = { ...PARAM, ...P }; const ter = c.para === 'ter'; if (c.jCosto) P.jornalCosto = c.jCosto; if (ter) P.jornalPrecio = n0(conv(n0(c.terP ?? P.terPrecio), P.terMon)); else if (c.jPrecio) P.jornalPrecio = c.jPrecio;
   const falta = new Set(), mats = {}, filas = [], K = (LUGAR[c.lugar] || LUGAR.normal)[1], gm = 1 + n0(P.ganMat) / 100, gi = 1 + n0(P.ganItem ?? P.ganMat) / 100, lleno = v => v != null && v !== '';
   const items = (c.items || []).map(x => { const q = n0(x.cant), hay = lleno(x.costo) || lleno(x.precio), ct = n0(conv(n0(x.costo), x.mon)) * q; return { ...x, hay, costoT: ct, ventaT: lleno(x.precio) ? n0(conv(n0(x.precio), x.mon)) * q : ct * gi }; });
   for (const [k, p] of Object.entries(c.sis)) {
@@ -81,22 +90,22 @@ export function calcular(c, P, costo, conv = v => v) {
     F.cuenta = suma(T, x => x[1]) * K; F.jor = lleno(p.jor) ? (P.deVenta ? Math.max(n0(p.jor), F.cuenta) : n0(p.jor)) : F.cuenta; const e = F.cuenta ? F.jor / F.cuenta : 0; F.tareas = T.map(([t, j]) => [t, j * K * e]);
     F.usa = L; for (const [q, x] of L) { const t = mats[q] = mats[q] || { k: q, n: MAT[q][0], u: MAT[q][1] || 'unidad', usa: 0 }; t.usa += x; } filas.push(F);
   }
-  for (const t of Object.values(mats)) { const b = MAT[t.k][2], q = costo(t.k); t.auto = b ? sube(t.usa / b) * b : sube(t.usa); t.cant = lleno((c.cants || {})[t.k]) ? n0(c.cants[t.k]) : t.auto; if (q && n0(q.c) > 0) Object.assign(t, { cu: q.c, cod: q.cod, stock: q.stock, prov: q.prov, mano: q.mano, costo: t.cant * q.c }); else { t.costo = 0; t.falta = t.cant > 0; } }
+  for (const t of Object.values(mats)) { const b = MAT[t.k][2], q = costo(t.k); t.auto = b ? sube(t.usa / b) * b : sube(t.usa); t.cant = lleno((c.cants || {})[t.k]) ? n0(c.cants[t.k]) : t.auto; if (ter) t.costo = 0; else if (q && n0(q.c) > 0) Object.assign(t, { cu: q.c, cod: q.cod, stock: q.stock, prov: q.prov, mano: q.mano, costo: t.cant * q.c }); else { t.costo = 0; t.falta = t.cant > 0; } }
   for (const F of filas) { F.mats = F.usa.map(([q, x]) => { const t = mats[q], v = t.costo * x / t.usa; F.mat += v; return { k: q, n: t.n, u: t.u, cant: x, costo: v }; }); delete F.usa; F.items = items.filter(x => x.s === F.k); }
   const jornales = suma(filas, f => f.jor), gente = Math.max(1, n0(c.gente) || 1), cuenta = jornales ? Math.max(1, sube(r2(jornales / gente))) * gente : 0, pagos = lleno(c.jornales) ? (P.deVenta ? Math.max(n0(c.jornales), cuenta) : n0(c.jornales)) : cuenta, dias = sube(r2(pagos / gente)), km = c.km == null ? (KM[c.dep] || P.kmLocal / 2) : n0(c.km);
   const cc = { ...c, gente }, ida = viaje(P, cc, dias, km, false), queda = km > 30 && dias > 1 ? viaje(P, cc, dias, km, true) : null, V = queda && (c.dormir === 'queda' || (c.dormir !== 'vuelve' && (queda.total < ida.total || km / P.vel > 2))) ? queda : ida;
   if (pagos || !items.length) for (const [k, t] of [['jornalCosto', 'cuánto te cuesta un jornal'], ['jornalPrecio', 'a cuánto lo cobrás']]) if (!n0(P[k])) falta.add(t); if (km > 30 && !n0(V.queda ? P.viaticoNoche : P.viaticoDia)) falta.add('el viático'); if (V.noches && !n0(P.hotel)) falta.add('el hotel');
   const veh = (P.vehiculos || []).find(x => x.id === c.vehId) || (P.vehiculos || [])[0]; if (V.kms && veh && !n0(veh.comb === 'nafta' ? P.naftas : P.gasoil)) falta.add('el precio del combustible'); if (V.kms && veh && !n0(veh.desg)) falta.add('el desgaste por kilómetro');
   const sinPrecio = Object.values(mats).filter(t => t.falta), sinItem = items.filter(x => !x.hay), mat = suma(Object.values(mats), t => t.costo), itC = suma(items, x => x.costoT), mo = pagos * n0(P.jornalCosto), elev = n0(c.elev) * n0(P.elevador), fijoJ = n0(P.jornalesMes) ? n0(P.fijosMes) / P.jornalesMes : 0;
-  const costos = { mat, items: itC, mo, viaje: V.total, elev, imprev: (mat + itC + mo + V.total + elev) * n0(P.imprev) / 100, fijos: pagos * fijoJ }, base = suma(Object.values(costos), x => x), moL = pagos * n0(P.jornalPrecio);
+  const ins = pagos * n0(P.insumos), costos = { mat, items: itC, mo, viaje: V.total, elev, ins, imprev: (mat + itC + mo + V.total + elev + ins) * n0(P.imprev) / 100, fijos: pagos * fijoJ }, base = suma(Object.values(costos), x => x), moL = pagos * n0(P.jornalPrecio);
   // precio de lista y comisión de cada sistema; la proporción no cambia si después se mueve la ganancia
   const pct = k => !c.vendedor ? 0 : n0(c.comPct ?? (P.com || {})[k] ?? P.comision) / 100; for (const F of filas) { F.lista = F.mat * gm + (jornales ? moL * F.jor / jornales : 0) + suma(F.items, x => x.ventaT); F.pct = pct(F.k); }
-  const sueltos = items.filter(x => !filas.some(F => F.k === x.s)), otrosL = suma(sueltos, x => x.ventaT) + (jornales ? 0 : moL), viajeL = (V.total + elev) * (1 + n0(P.ganViaje) / 100), sub0 = suma(filas, F => F.lista) + otrosL + viajeL, tasa = sub0 ? (suma(filas, F => F.lista * F.pct) + otrosL * pct('')) / sub0 : 0;
+  const sueltos = items.filter(x => !filas.some(F => F.k === x.s)), otrosL = suma(sueltos, x => x.ventaT) + (jornales ? 0 : moL), viajeL = (ter && km <= 30 ? elev : V.total + elev) * (1 + n0(P.ganViaje) / 100), sub0 = suma(filas, F => F.lista) + otrosL + viajeL, tasa = sub0 ? (suma(filas, F => F.lista * F.pct) + otrosL * pct('')) / sub0 : 0;
   const m = c.margen == null ? null : Math.min(80, Math.max(0, n0(c.margen))) / 100, lleno0 = m == null ? sub0 * (n0(c.f) || 1) : base / Math.max(0.05, 1 - tasa - m), reb = Math.min(tasa, Math.max(0, n0(c.rebaja) / 100)), precio = lleno0 * (1 - reb), f = sub0 ? precio / sub0 : 1, comLlena = lleno0 * tasa; costos.comision = Math.max(0, lleno0 * (tasa - reb));
   for (const F of filas) { F.venta = F.lista * f; F.com = comLlena ? F.lista * F.pct * (lleno0 / sub0) * costos.comision / comLlena : 0; } for (const x of items) x.venta = x.ventaT * f;
   const costoT = base + costos.comision, gan = precio - costoT, tec = V.viat && dias ? V.viat / gente : 0;
   return { filas, items, sueltos, mats: Object.values(mats), jornales, cuenta, dias, gente, pagos, km, ida, queda, viaje: V, costos, costo: costoT, precio, lleno: lleno0, f, f0: sub0 ? lleno0 / sub0 : 1, ganancia: gan, pct: precio ? gan / precio * 100 : 0, comision: costos.comision, comLlena, tasa: tasa * 100, rebaja: reb * 100, jVenta: n0(P.jornalPrecio) * f, jCosto: n0(P.jornalCosto),
-    venta: { mat: mat * gm * f, mo: moL * f, viaje: viajeL * f, otros: otrosL * f }, minimo: base / Math.max(0.05, 1 - tasa - n0(P.minimo) / 100), jornalNeto: pagos ? gan / pagos : 0, falta: [...falta], sinPrecio, sinItem,
+    venta: { mat: mat * gm * f, mo: moL * f, viaje: viajeL * f, otros: otrosL * f }, minimo: base / Math.max(0.05, 1 - tasa - n0(P.minimo) / 100), ter, terMin: pagos ? Math.max(0, base / Math.max(0.05, 1 - tasa - n0(P.minimo) / 100) - viajeL - suma(items, x => x.ventaT)) / pagos : 0, terCero: pagos ? Math.max(0, base / Math.max(0.05, 1 - tasa) - viajeL - suma(items, x => x.ventaT)) / pagos : 0, jornalNeto: pagos ? gan / pagos : 0, falta: [...falta], sinPrecio, sinItem,
     entrega: { tecnico: tec, encargado: tec + V.comb + V.peaje + V.hotel, viatico: tec, comb: V.comb, peaje: V.peaje, hotel: V.hotel, total: tec * gente + V.comb + V.peaje + V.hotel } };
 }
 
@@ -104,7 +113,8 @@ export function calcular(c, P, costo, conv = v => v) {
 const uni = x => (n0(x.cant) === 1 ? '' : n0(x.cant).toLocaleString('es-UY') + ' ') + (x.n || 'Ítem');
 export function renglones(c, R, conv = x => x) {
   const L = [], kM = R.costos.mat ? R.venta.mat / R.costos.mat : 0, t = x => r2(conv(x)), g = x => conv(x) >= 500 ? Math.round(conv(x)) : t(x), suelto = x => { if (n0(x.cant)) L.push({ desc: x.n || 'Ítem', cant: n0(x.cant), unidad: x.u || 'unidad', precio: g(x.venta / n0(x.cant)) }); }, mano = () => { if (R.pagos && R.venta.mo) L.push({ desc: 'Mano de obra', cant: R.pagos, unidad: 'jornal', precio: g(R.venta.mo / R.pagos) }); };
-  if (c.detalle === 'material') { for (const m of R.mats) if (m.cant) L.push({ desc: m.n, cant: m.cant, unidad: m.u === 'm' ? 'metro' : 'unidad', precio: r2(conv(m.costo * kM / m.cant)) }); R.items.forEach(suelto); mano(); }
+  if (c.para === 'ter') { const q = R.filas.map(F => (F.k === 'canal' ? 'canalización' : F.n.toLowerCase()) + ': ' + alcance(F.k, c.sis[F.k], F) + prontos(c.sis[F.k], F)).filter(Boolean); if (R.pagos) L.push({ desc: `Jornal de técnico con herramientas y vehículo. ${R.gente} ${R.gente === 1 ? 'técnico' : 'técnicos'} durante ${R.dias} ${R.dias === 1 ? 'día' : 'días'}${q.length ? '. Tareas: ' + q.join('; ') : ''}`, cant: R.pagos, unidad: 'jornal', precio: t(R.venta.mo / R.pagos) }); R.items.forEach(suelto); }
+  else if (c.detalle === 'material') { for (const m of R.mats) if (m.cant) L.push({ desc: m.n, cant: m.cant, unidad: m.u === 'm' ? 'metro' : 'unidad', precio: r2(conv(m.costo * kM / m.cant)) }); R.items.forEach(suelto); mano(); }
   else { for (const F of R.filas) L.push({ desc: (F.k === 'canal' ? 'Canalización' : F.n) + ': ' + [alcance(F.k, c.sis[F.k], F), ...F.items.filter(x => n0(x.cant)).map(uni)].filter(Boolean).join(', ') + prontos(c.sis[F.k], F), cant: 1, unidad: 'global', precio: g(F.venta) }); R.sueltos.forEach(suelto); if (!R.jornales) mano(); }
   if (R.venta.viaje > 0.5) L.push({ desc: R.km > 30 ? 'Traslado y estadía' : 'Traslado', cant: 1, unidad: 'global', precio: g(R.venta.viaje) });
   const dif = r2(g(R.precio) - suma(L, l => r2(l.cant * l.precio))), u = [...L].reverse().find(l => l.cant === 1); if (u && Math.abs(dif) < Math.max(50, R.precio * .002)) u.precio = r2(u.precio + dif); return L;
@@ -117,7 +127,7 @@ export function manten(m, P) { P = { ...PARAM, ...P }; const h = n0(m.horas), r 
 
 // lo que lee un vendedor: precios de venta ya hechos. Sin costo del jornal, gastos fijos ni ganancia; por eso va en un documento aparte
 export function tarifa(P, costo) { P = { ...PARAM, ...P }; const v = 1 + n0(P.ganViaje) / 100, m = 1 + n0(P.ganMat) / 100, x = k => r2(n0(P[k]) * v), mats = {}; for (const k in MAT) { const q = costo(k); if (q && n0(q.c)) mats[k] = { c: r2(q.c * m), stock: q.stock ?? null, prov: q.prov || '', cod: q.cod || '' }; }
-  return { deVenta: true, mats, jornalPrecio: P.jornalPrecio, jornalCosto: x('jornalCosto'), ganMat: 0, ganItem: P.ganMat, ganViaje: 0, imprev: 0, fijosMes: 0, jornalesMes: 0, minimo: 0, ...Object.fromEntries(['viaticoDia', 'viaticoNoche', 'hotel', 'peaje', 'elevador', 'naftas', 'gasoil'].map(k => [k, x(k)])), vehiculos: (P.vehiculos || []).map(q => ({ ...q, desg: r2(n0(q.desg) * v) })), ...Object.fromEntries(['kmLocal', 'vel', 'horas', 'dias', 'pagaViaje', 'comision', 'com', 'comIni', 'manUrg', 'aviso', 'adelanto', 'validez', 'reglas'].map(k => [k, P[k]])) }; }
+  return { deVenta: true, mats, insumos: 0, bps: 0, dgi: 0, sueldoSocio: 0,  jornalPrecio: P.jornalPrecio, jornalCosto: x('jornalCosto'), ganMat: 0, ganItem: P.ganMat, ganViaje: 0, imprev: 0, fijosMes: 0, jornalesMes: 0, minimo: 0, ...Object.fromEntries(['viaticoDia', 'viaticoNoche', 'hotel', 'peaje', 'elevador', 'naftas', 'gasoil'].map(k => [k, x(k)])), vehiculos: (P.vehiculos || []).map(q => ({ ...q, desg: r2(n0(q.desg) * v) })), ...Object.fromEntries(['kmLocal', 'vel', 'horas', 'dias', 'pagaViaje', 'comision', 'com', 'comIni', 'manUrg', 'aviso', 'adelanto', 'validez', 'reglas', 'reglasTer', 'terPrecio', 'terMon'].map(k => [k, P[k]])) }; }
 export const catalogo = (p, ganMat) => ({ n: p.n, act: p.act, prods: (p.prods || []).map(x => ({ cod: x.cod, n: x.n, stock: x.stock ?? null, mon: x.mon || 'USD', precio: r2(n0(x.costo) * (1 + n0(ganMat) / 100)) })) });
 
 // ---------- mercado: lo que se publica en Uruguay (con fecha y fuente) y lo que cargue la empresa. «no»: se muestra, pero no se compara porque no es lo mismo
@@ -135,4 +145,6 @@ export function mercado(k, nuestro, propios, meta) { const L = [...REF.filter(x 
 export function comparar(plan, real) { const F = [['mat', 'Materiales e ítems'], ['mo', 'Jornales'], ['viaje', 'Viaje y viáticos'], ['otros', 'Imprevistos y otros']].map(([k, n]) => ({ k, n, plan: n0(plan[k]), real: n0(real[k]) })), cp = suma(F, x => x.plan) + n0(plan.fijos), cr = suma(F, x => x.real) + n0(real.fijos);
   return { filas: F, planCosto: cp, realCosto: cr, planGan: plan.precio - cp, gan: plan.precio - cr, pct: plan.precio ? (plan.precio - cr) / plan.precio * 100 : 0, dif: cp - cr }; }
 export function reparto(socios, movs, resultado, reserva) { const guarda = Math.max(0, resultado) * n0(reserva) / 100, reparte = Math.max(0, resultado) - guarda;
-  return { guarda, reparte, pct: suma(socios, s => s.pct), socios: socios.map(s => { const m = movs.filter(x => x.socioId === s.id), ret = suma(m.filter(x => x.tipo === 'retiro'), x => x.monto), apo = suma(m.filter(x => x.tipo === 'aporte'), x => x.monto), toca = reparte * n0(s.pct) / 100; return { ...s, toca, retiros: ret, aportes: apo, saldo: toca - ret }; }) }; }
+  return { guarda, reparte, pct: suma(socios, s => s.pct), socios: socios.map(s => { const m = movs.filter(x => x.socioId === s.id), ret = suma(m.filter(x => x.tipo === 'retiro'), x => x.monto), apo = suma(m.filter(x => x.tipo === 'aporte'), x => x.monto), toca = reparte * n0(s.pct) / 100; return { ...s, toca, retiros: ret, aportes: apo, reinv: suma(m.filter(x => x.tipo === 'reinvierte'), x => x.monto), saldo: toca - ret - suma(m.filter(x => x.tipo === 'reinvierte'), x => x.monto) }; }) }; }
+// herramientas y vehículos que puso cada socio: el valor baja parejo hasta el 10 % al terminar su vida útil
+export const valorHoy = (b, hoy) => { const a = Math.max(0, (Date.parse(hoy) - Date.parse(b.fecha)) / 31557600000), v = n0(b.vida) || 5; return n0(b.monto) * Math.max(.1, 1 - .9 * a / v); };
