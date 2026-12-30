@@ -61,7 +61,7 @@ export const BLOQUES_PROSPECTOS = {
   } },
   'prospecto.mandar': { async correr(ctx, d, aj) {
     const x = de(d), para = String(x.prospecto.email || '').trim(), usuario = String(aj.usuario || '').trim(), m = { asunto: x.asunto, texto: x.texto }; if (!m.asunto || !m.texto) throw falla('falta el asunto o el mensaje');
-    try { await ctx.efecto('correo', () => ctx.p.correo({ servidor: aj.servidor, puerto: aj.puerto, usuario, clave: ctx.claveElegida(aj.conexion || 'ventas'), nombre: aj.nombre || x.yo.nosotros, para: [para], asunto: m.asunto.replace(/[\r\n]+/g, ' ').slice(0, 250), texto: `${m.texto}\n\n${BAJA}`, baja: `mailto:${usuario}?subject=baja` }), {}, { a: para, texto: corto(`${m.asunto} · ${m.texto}`, 400) }); }
+    try { await ctx.efecto('correo', () => ctx.p.correo({ servidor: aj.servidor, puerto: aj.puerto, usuario, clave: ctx.claveElegida(aj.conexion || 'correo'), nombre: aj.nombre || x.yo.nosotros, para: [para], asunto: m.asunto.replace(/[\r\n]+/g, ' ').slice(0, 250), texto: `${m.texto}\n\n${BAJA}`, baja: `mailto:${usuario}?subject=baja` }), {}, { a: para, texto: corto(`${m.asunto} · ${m.texto}`, 400) }); }
     catch (e) {
       // esa dirección no va: queda anotado y sigue con las demás. Cualquier otra cosa es de la casilla: vuelve a la fila y se avisa acá
       if (/no lo aceptó: 5[05]\d/.test(e.message)) { await anotar(ctx, 'error', x, { error: 'El servidor no aceptó esa dirección.' }); return { salida: 'fin', resumen: `No salió a ${x.prospecto.empresa}: no aceptan ${para}` }; }

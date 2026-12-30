@@ -39,7 +39,7 @@
     "servidor": "smtp.titan.email",
     "puerto": 465,
     "usuario": "",
-    "conexion": "ventas",
+    "conexion": "correo",
     "nombre": ""
    }
   }
@@ -73,7 +73,7 @@
    "w": 300,
    "h": 190,
    "color": "#F0BE62",
-   "texto": "Antes de prender: en «Mandar y anotar» poné la casilla y cargá su clave en Conexiones con el nombre «ventas». Cargá también una IA gratis: Groq o Gemini. En Olumi → Prospectos elegí qué ofrecen y si los leés antes."
+   "texto": "Antes de prender: en «Mandar y anotar» poné la casilla y cargá su clave en Conexiones, en «Correo». Cargá también una IA gratis: Groq o Gemini. En Olumi → Prospectos elegí qué ofrecen y si los leés antes."
   },
   {
    "id": "n2",

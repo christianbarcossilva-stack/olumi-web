@@ -12,7 +12,7 @@
     "servidor": "imap.titan.email",
     "puerto": 993,
     "usuario": "",
-    "conexion": "ventas",
+    "conexion": "correo",
     "cada": 5,
     "maximo": 20,
     "saltar_automaticos": false,
@@ -42,7 +42,7 @@
    "w": 300,
    "h": 130,
    "color": "#F0BE62",
-   "texto": "Es la misma casilla y la misma clave («ventas») que manda las presentaciones. Solo lee: no marca, no mueve ni borra nada."
+   "texto": "Es la misma casilla y la misma clave («Correo») que manda las presentaciones. Solo lee: no marca, no mueve ni borra nada."
   }
  ]
 }

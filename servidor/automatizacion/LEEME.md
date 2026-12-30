@@ -169,7 +169,7 @@ Todo está en la página detrás de «Probar lo nuevo» (`girvo/conectar.js`). L
 ## Prospectos de Olumi (30/12, motor 0.9)
 Pedido de Christian: usar el correo de Unity Tech con Girvo, que los correos los escriba la IA gratis y que lo enviado quede en Olumi, para saber cuántas empresas se contactan por día.
 - **Dónde se decide:** Olumi → Prospectos (cuántos por día, horario, qué se ofrece y si se leen antes). El flujo no puede pasar por encima: lo hace cumplir la base.
-- **Plantillas:** `prospectos-correo.json` (cada 20 minutos: próxima empresa → escribir → mandar y anotar) y `prospectos-respuestas.json` (llega un correo → ¿contestó una empresa contactada?). Las dos usan la conexión «ventas» (la clave de la casilla) y la primera, además, Groq o Gemini.
+- **Plantillas:** `prospectos-correo.json` (cada 20 minutos: próxima empresa → escribir → mandar y anotar) y `prospectos-respuestas.json` (llega un correo → ¿contestó una empresa contactada?). Las dos usan la conexión «Correo» (la clave de la casilla) y la primera, además, Groq o Gemini.
 - **Lo que la IA no puede:** agregar números, direcciones o promesas que nadie cargó, ni sacar la firma. Si lo hace, si no contesta o si los datos parecen darle órdenes, va el mensaje modelo.
 - **Nunca dos veces:** al tomarla queda «saliendo»; si se corta en el medio no se repite, a la hora queda avisado en la ficha. Si falla la casilla, vuelve a la fila.
 - Pruebas: `prueba/prospectos.test.mjs` (pasos) y `prueba/prospectos-base.mjs` (reglas de la base).

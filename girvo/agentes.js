@@ -362,7 +362,7 @@ const Cx = (() => {
     { k: 'gemini', t: 'Gemini (Google)', d: 'IA de respaldo.', url: 'https://aistudio.google.com/apikey', b: 'ia.pensar' },
     { k: 'evolution', t: 'WhatsApp (Evolution)', d: 'Leer charlas y mandar mensajes desde los números conectados.', b: 'whatsapp.entra' },
     { k: 'entrada', t: 'Olumi', d: 'Consultar quién escribe y crear pedidos.', b: 'olumi.crear' },
-    { k: 'correo', t: 'Correo', d: 'La clave de la casilla que lee «Llega un correo».', b: 'correo.entra' }];
+    { k: 'correo', t: 'Correo', d: 'La clave de la casilla: con ella los flujos leen y mandan correos.', b: 'correo.entra' }];
   // Instagram, listo para conectar (solo con «Probar lo nuevo»): falta la cuenta de Meta del negocio.
   const IG = [
       { k: 'instagram', t: 'Instagram (Meta)', d: 'Contestar los mensajes directos de la cuenta del negocio. Es el token de la cuenta («API de Instagram con inicio de sesión de Instagram»). Falta abrir la cuenta de Meta.', url: 'https://developers.facebook.com/apps/', b: 'instagram.responder' },
