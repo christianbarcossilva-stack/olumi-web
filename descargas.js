@@ -496,8 +496,8 @@
   // ── después de tocar Descargar (data-despues): la placa se abre en una hoja de vidrio con lo que sigue ──
   // Los dibujos son esquemas propios (no capturas): cada uno marca con el acento lo que hay que tocar y lo rotula con las palabras en negrita del
   // paso (o su comando), así el dibujo y el texto dicen siempre lo mismo, en el idioma de la persona.
-  const IL = { p_win_inst: ['smart', 'asist', 'listo'], p_win_zip: ['menu', 'smart'], p_win_exe: ['archivo', 'smart'], p_int_win: ['codigo', 'menu', 'smart'], p_kl_win: ['smart', 'asist', 'nav'],
-    p_mac_dmg: ['arrastrar', 'aviso', 'ajustes'], p_mac_app: ['arrastrar', 'aviso', 'ajustes'], p_mac_zip: ['instalar', 'abrir'], p_kl_mac: ['aviso', 'asist', 'nav'], p_int_mac: ['codigo', 'instalar', 'ajustes'],
+  const IL = { p_win_inst: ['smart', 'asist', 'listo'], p_win_zip: ['menu', 'smart'], p_win_exe: ['archivo', 'smart'], p_int_win: ['codigo', 'menu', 'smart'], p_kl_win: ['smart', 'asist', 'ventana'],
+    p_mac_dmg: ['arrastrar', 'aviso', 'ajustes'], p_mac_app: ['arrastrar', 'aviso', 'ajustes'], p_mac_zip: ['instalar', 'abrir'], p_kl_mac: ['aviso', 'asist', 'ventana'], p_int_mac: ['codigo', 'instalar', 'ajustes'],
     p_linux_deb: ['paquete', 'listo'], h_linux_tgz: ['term', 'permiso', 'listo'], p_scn_linux: ['term', 'carpeta', 'term'], p_kl_linux: ['term', 'term', 'nav'], p_int_linux: ['term', 'term'] };
   const dec = s => { const t = document.createElement('textarea'); t.innerHTML = String(s).replace(/<[^>]+>/g, ''); return t.value; };
   const R = (x, y, w, h, r, c) => `<rect class="${c}" x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}"/>`;
@@ -541,6 +541,8 @@
       + TX(96, 42, c.f, 'tb', 112) + R(96, 50, 80, 5, 2.5, 'l') + R(96, 60, 60, 5, 2.5, 'l') + BTN(96, 86, 18, c.b[0] || '', 'hl pul', 64)[1],
     nav: c => { const u = /^https?:/.test(dec(c.code || '')) ? c.code : 'http://localhost:8088';
       return R(8, 10, 224, 120, 9, 'w2') + R(18, 18, 204, 17, 8.5, 'hl') + TX(28, 29.5, u, 't m', 186) + IMG(c, 107, 48, 26) + R(82, 82, 76, 6, 3, 'l') + R(92, 98, 56, 16, 5, 'hf'); },
+    ventana: c => R(20, 8, 200, 124, 9, 'w2') + R(20, 8, 200, 19, 9, 'w') + [31, 40, 49].map(x => `<circle class="l" cx="${x}" cy="17.5" r="2.8"/>`).join('') + TX(120, 21, c.p, 'ts', 80, 1)
+      + IMG(c, 107, 35, 26) + R(72, 70, 96, 11, 3.5, 'l') + R(72, 86, 96, 11, 3.5, 'l') + R(72, 105, 96, 16, 5, 'hf pul'),
     codigo: c => R(20, 12, 200, 116, 8, 'w2') + R(34, 24, 90, 6, 3, 'l') + BTN(34, 38, 18, c.b[0] || '', 'hl pul')[1] + NB(34, 38, 1)
       + [4, 8, 2, 7, 1, 9].map((n, i) => R(34 + i * 26, 74, 21, 28, 4.5, 'w') + TX(44.5 + i * 26, 93, String(n), 'tb', 0, 1)).join(''),
     instalar: c => R(10, 12, 220, 116, 9, 'w2') + R(10, 12, 220, 20, 9, 'w') + R(54, 44, 44, 44, 11, 'hl pul') + `<path class="ac" d="M76 54v18m-7-7 7 7 7-7M66 78h20"/>`

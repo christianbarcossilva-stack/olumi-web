@@ -13,7 +13,7 @@ for (const [n, w, h, movil, tema] of [['c1440', 1440, 900, 0, ''], ['c1440d', 14
   if (tema) await ctx.addInitScript(() => localStorage.setItem('kliva.web', 'light'));
   await ctx.addInitScript(() => localStorage.setItem('kliva.servidores', JSON.stringify(['https://kliva.ejemplo.com/', 'http://192.168.1.20:8088/'])));
   const p = await ctx.newPage(); p.on('pageerror', e => errs.push(n + ' ' + e.message)); p.on('console', m => m.type() === 'error' && !/fonts|ERR_/.test(m.text()) && errs.push(n + ' ' + m.text().slice(0, 160)));
-  await p.route(/supabase\.co/, r => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: /auth\/v1\/settings/.test(r.request().url()) ? JSON.stringify({ external: { google: n === 'c1440' } }) : '{}' }));
+  await p.route(/unitytech\.uy\/base|supabase\.co/, r => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: /auth\/v1\/settings/.test(r.request().url()) ? JSON.stringify({ external: { google: n === 'c1440' } }) : '{}' }));
   await p.goto(s.url + '/kliva/cuenta/'); await p.waitForTimeout(1200); console.log(n, 'google', await p.isVisible('#bGoogle'));
   await p.screenshot({ path: `${OUT}/${n}.png`, fullPage: true });
   if (n === 'c1440') { await p.click('#tabEntra'); await p.fill('#mail', 'x'); await p.fill('#pass', '1'); await p.click('#bCta'); await p.screenshot({ path: `${OUT}/${n}-entra.png` });

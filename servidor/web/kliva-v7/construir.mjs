@@ -55,7 +55,7 @@ writeFileSync(tmp, js); execFileSync(process.execPath, ['--check', tmp], { stdio
 entre('<script>\n(() => {', '</body>', '<script>\n' + js.slice(0, -5) + '  window.__klivaOk=1;\n})();\n</script>\n');
 {   // su guion va aparte, después del de la historia, y el componente común de descargas (las placas)
   const ij = rd('instalar.js').trim(); writeFileSync(tmp + '.i.js', ij); execFileSync(process.execPath, ['--check', tmp + '.i.js'], { stdio: 'pipe' });
-  rep('</body>', '<script>\n' + ij + '\n</script>\n<script src="/descargas.js?v=16" defer></script>\n</body>');
+  rep('</body>', '<script>\n' + ij + '\n</script>\n<script src="/descargas.js?v=17" defer></script>\n</body>');
 }
 for (const viejo of ['class="stage"', 'id="win"', "frame.src = 'beta/?cine=1'", 'href="beta/"']) if (s.includes(viejo)) throw new Error('quedó algo de la v6: ' + viejo);
 mkdirSync(dirname(resolve(SALIDA)), { recursive: true });
@@ -63,4 +63,6 @@ writeFileSync(SALIDA + '.tmp', s); renameSync(SALIDA + '.tmp', SALIDA);
 // el pie: el símbolo de Unity Tech (el icosaedro) con «UNITY TECH», y la frase de la portada (servidor/web/marca/pie.py)
 execFileSync('python3', [join(AQUI, '..', 'marca', 'pie.py'), SALIDA, '<div><b>Unity Tech</b><p>{FRASE}</p></div>', '<div>{BLOQUE}<p>{FRASE}</p></div>', ':root[data-mode="dark"]', 'var(--fg)'], { stdio: 'pipe' });
 execFileSync('python3', [join(AQUI, '..', 'idiomas_web.py'), SALIDA, '--estilo=--idm-acento:#7B5CF0;--idm-acento-n:#B49CFF'], { stdio: 'pipe' });   // los idiomas de las webs (28/11), con el violeta de Kliva   // de una: nadie lee la página a medio escribir
+// la página de la cuenta (/kliva/cuenta/) usa la misma sección de instalar: su estilo y su guion salen de acá, no hay otra copia (al cambiarlos, subir su ?v= en esa página)
+if (!previa) for (const e of ['css', 'js']) writeFileSync(join(dirname(resolve(SALIDA)), 'instalar.' + e), rd('instalar.' + e).trim() + '\n');
 console.log('v7 armada en', SALIDA, s.length, 'bytes', previa ? '(vista previa)' : '');

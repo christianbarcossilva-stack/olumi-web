@@ -16,10 +16,10 @@ const PLANES = [['basico', 'Básico', 39, 47.58, 1], ['pro', 'Pro', 99, 120.78, 
 
 async function caso(n, { w = 1440, h = 900, movil = 0, orgs = [], estado = { etapa: 'gratis' }, url = '/kliva/cuenta/', accion }) {
   const ctx = await b.newContext({ viewport: { width: w, height: h }, isMobile: !!movil, hasTouch: !!movil });
-  await ctx.addInitScript((se) => localStorage.setItem('sb-pgriavmcmscchxdnfglv-auth-token', se), JSON.stringify(sesion));
+  await ctx.addInitScript((se) => localStorage.setItem('sb-unitytech-auth-token', se), JSON.stringify(sesion));
   const p = await ctx.newPage(); const mandado = [];
   p.on('pageerror', e => errs.push(n + ' ' + e.message)); p.on('console', m => m.type() === 'error' && !/fonts|ERR_|status of 4/.test(m.text()) && errs.push(n + ' ' + m.text().slice(0, 160)));
-  await p.route(/supabase\.co/, async (r) => {
+  await p.route(/unitytech\.uy\/base|supabase\.co/, async (r) => {
     const u = r.request().url(), j = (b, st = 200) => r.fulfill({ status: st, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(b) });
     if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' } });
     if (/auth\/v1\/user/.test(u)) return j(user);
@@ -56,7 +56,7 @@ await caso('atrasado-390', { w: 390, h: 844, movil: 1, orgs: [{ id: 'o2', name: 
 for (const [n, w, h, c] of [['lic-1440', 1440, 900, 'ab'.repeat(32)], ['lic-390', 390, 844, 'ab'.repeat(32)], ['lic-mal', 1440, 900, 'cd'.repeat(32)]]) {
   const ctx = await b.newContext({ viewport: { width: w, height: h } }); const p = await ctx.newPage();
   p.on('pageerror', e => errs.push(n + ' ' + e.message)); p.on('console', m => m.type() === 'error' && !/fonts|ERR_|status of 4/.test(m.text()) && errs.push(n + ' ' + m.text().slice(0, 160)));
-  await p.route(/supabase\.co/, r => /c=ab/.test(r.request().url())
+  await p.route(/unitytech\.uy\/base|supabase\.co/, r => /c=ab/.test(r.request().url())
     ? r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ cliente: 'Frigorífico del Sur', plan: 'Pro', equipos: 15, hasta: '2027-01-11T10:00:00Z', estado: 'activa', licencia: 'eyJpZCI6ImFiYyJ9.' + 'x'.repeat(86) }) })
     : r.fulfill({ status: 404, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"error":"Este enlace no es válido"}' }));
   await p.goto(`${s.url}/kliva/licencia/?c=${c}`); await p.waitForTimeout(800);
