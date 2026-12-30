@@ -64,8 +64,18 @@ h=h.replace('<head>',()=>'<head>'+G+T('aisla')+X);const f=h.lastIndexOf('</body>
 txt = lambda i, t: f'<script type="text/plain" id="{i}">' + t.replace('</script', '<\\/script') + '</script>\n'
 for a in ('<script src="vendor/supabase.js"></script>', "navigator.serviceWorker.register('sw.js')", '\nboot();\n})();', '<title>Olumi</title>'):
     if (RAIZ / 'olumi' / 'beta' / 'index.html').read_text(encoding='utf8').count(a) != 1: sys.exit(f'demo-relevar: no encontré una sola vez: {a[:60]!r}')
-R = D.with_name('demo-relevar.html')
-R.write_text('<!doctype html>\n<!-- La arma servidor/olumi_demo.py: no se edita a mano. Lee la beta de hoy al abrirse; datos inventados, no guarda nada -->\n<html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex">'
-    '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Demo relevamientos · Olumi</title><style>:root{color-scheme:light dark}body{margin:0;min-height:100dvh;display:grid;place-items:center;font:600 15px/1.4 system-ui,sans-serif}</style></head><body><p id="va">Abriendo la demo…</p>\n'
-    + txt('aisla', AISLA) + txt('base', 'window.__MOCK=' + json.dumps(rel, ensure_ascii=False, separators=(',', ':')) + ';\n' + base) + txt('entra', ENTRA) + txt('abre', ABRE) + '<script>' + ALTA + '</script></body></html>\n', encoding='utf8')
-print('Demo armada:', R.relative_to(RAIZ), f'({R.stat().st_size // 1024} KB)')
+def chica(archivo, titulo, datos, entra, abre):
+    m = re.search(REALES + '|balanir', json.dumps(datos, ensure_ascii=False), re.I)
+    if m: sys.exit(f'{archivo}: aparece un nombre real («{m.group(0)}»).')
+    R = D.with_name(archivo)
+    R.write_text('<!doctype html>\n<!-- La arma servidor/olumi_demo.py: no se edita a mano. Lee la beta de hoy al abrirse; datos inventados, no guarda nada -->\n<html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex">'
+        '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>' + titulo + ' · Olumi</title><style>:root{color-scheme:light dark}body{margin:0;min-height:100dvh;display:grid;place-items:center;font:600 15px/1.4 system-ui,sans-serif}</style></head><body><p id="va">Abriendo la demo…</p>\n'
+        + txt('aisla', AISLA) + txt('base', 'window.__MOCK=' + json.dumps(datos, ensure_ascii=False, separators=(',', ':')) + ';\n' + base) + txt('entra', entra) + txt('abre', abre) + '<script>' + ALTA.replace('Demo relevamientos', titulo) + '</script></body></html>\n', encoding='utf8')
+    print('Demo armada:', R.relative_to(RAIZ), f'({R.stat().st_size // 1024} KB)')
+chica('demo-relevar.html', 'Demo relevamientos', rel, ENTRA, ABRE)
+
+# ---------- Gestión: cotizar, ganancia real, socios (?ver=cot|gan|soc|prov|par, ?tema=oscuro) ----------
+sys.path.insert(0, str(F)); import gestion
+AVISO = """document.body.insertAdjacentHTML('beforeend','<div role="note" style="position:fixed;right:14px;top:calc(10px + env(safe-area-inset-top));z-index:9999;background:#111;color:#fff;font:600 12px/1.3 system-ui,sans-serif;padding:7px 12px;border-radius:99px;pointer-events:none;opacity:.9">Demo: datos inventados, no guarda</div>');"""
+chica('demo-gestion.html', 'Demo Gestión', gestion.armar(datos['hoy']), "window.__demo={listo:()=>mode==='live'&&liveCol('presupuestos').loaded,abre(){go('gestion')}};boot();",
+      """(()=>{const q=new URLSearchParams(location.search).get('ver'),i=setInterval(()=>{if(!window.__demo||!__demo.listo())return;clearInterval(i);__demo.abre();const j=q&&setInterval(()=>{const b=document.querySelector('.gtabs [data-g="tab:'+q+'"]');if(b){clearInterval(j);b.click()}},60)},120)})()""")

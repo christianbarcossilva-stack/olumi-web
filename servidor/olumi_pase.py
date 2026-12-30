@@ -43,7 +43,7 @@ R = pathlib.Path(__file__).resolve().parent.parent / 'olumi'
 B, A = R / 'beta', R / 'app'
 if len(sys.argv) != 3 or not re.fullmatch(r'\d+\.\d+[a-z]?', sys.argv[1]) or not sys.argv[2].isdigit(): sys.exit(__doc__)
 VER, N = sys.argv[1], int(sys.argv[2])
-NO_VAN = {'rapida.html', 'demo-cliente.html', 'demo-relevar.html', 'avatares.html', 'sw.js', 'manifest.webmanifest', 'version.json', 'index.html'}
+NO_VAN = {'rapida.html', 'demo-cliente.html', 'demo-relevar.html', 'demo-gestion.html', 'avatares.html', 'sw.js', 'manifest.webmanifest', 'version.json', 'index.html'}
 
 s = (B / 'index.html').read_text(encoding='utf8')
 def rep(a, b, n=1):
@@ -96,7 +96,7 @@ def copiar(src, dst):
         elif not d.exists() or d.read_bytes() != f.read_bytes(): shutil.copyfile(f, d)
     for d in sorted(dst.iterdir()):
         if dst == A and d.name in NO_VAN:
-            if d.name in ('demo-cliente.html', 'demo-relevar.html', 'avatares.html'): d.unlink()
+            if d.name in ('demo-cliente.html', 'demo-relevar.html', 'demo-gestion.html', 'avatares.html'): d.unlink()
             continue
         if (src / d.name).exists() or dst == A and NUESTRO.fullmatch(d.name): continue
         print('  se borra de la app (ya no está en la beta):', d.relative_to(R)); shutil.rmtree(d) if d.is_dir() else d.unlink()
