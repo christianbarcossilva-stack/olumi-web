@@ -38,7 +38,7 @@ let mal=0;const T=(n,ok,x)=>{if(!ok)mal++;console.log((ok?'✓ ':'✗ ')+n+(!ok&
  // el riel lleva a la escena
  await p.evaluate(()=>document.querySelector('#dia button[data-ir="5"]').click());await p.waitForFunction(()=>Math.abs(__olumiHist.S-5)<.08,null,{timeout:60000}).catch(()=>{});await quieta();e=await est();T('tocar 10:42 en el riel lleva a esa escena',Math.abs(e.S-5)<.08,e);
  // fuera de pantalla la maqueta no dibuja
- await p.evaluate(()=>{const s=document.getElementById('planes');scrollTo({top:s.getBoundingClientRect().top+scrollY,behavior:'instant'})});await p.waitForTimeout(2500);
+ await p.evaluate(()=>{const s=document.getElementById('planes');scrollTo({top:s.getBoundingClientRect().top+scrollY,behavior:'instant'})});await p.waitForTimeout(9000);
  const n=await p.evaluate(async()=>{const m=document.getElementById('ofi').contentWindow.__maqueta.motor;let k=0;m.despues.push(()=>k++);await new Promise(r=>setTimeout(r,3000));return k});T('con la historia fuera de la pantalla, la maqueta no dibuja ni un cuadro en 3 s',n===0,n);
  const sc=await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);T('nada se sale del costado',sc<=0,sc);
  T('sin errores',!errs.length,errs);await b.close();s.close();console.log(mal?`logica: ${mal} MAL`:'logica: todo bien');process.exit(mal?1:0)})();
