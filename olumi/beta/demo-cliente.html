@@ -16721,7 +16721,7 @@ setInterval(()=>{if(VIEW==='despacho'&&!document.hidden&&!(DSP.dia&&DSP.dia!==to
 /* === 1.69 · Gestión (Christian 29/12: «hacer los presupuestos automáticos… viáticos, hoteles, combustible, desgaste… que cuando se cierra veamos cuánto ganamos real… la parte de los socios, con acceso por roles»)
    La pantalla y la cuenta viven aparte (gestion/) y se bajan al entrar; acá están solo los enganches. Los datos no van en «docs» (ahí los puede leer todo el equipo): van en gestion_docs.
    GS_SRV: pasar a true cuando se aplique servidor/supabase/gestion-1.69.sql. Hasta entonces la beta muestra la demo y no guarda nada. === */
-const GS_SRV=!!window.__MOCK,GS_V=5;let GSM={},GS={k:''},GSABRE='';
+const GS_SRV=!!window.__MOCK,GS_V=6;let GSM={},GS={k:''},GSABRE='';
 const gsEq=()=>enPrueba()&&!PORTAL()&&!!ROLE&&ROLE!=='pendiente',gsGes=()=>gsEq()&&(ROLE==='owner'||!!GS.costos||!!GS.socios),gsCot=()=>GS_SRV&&gsEq()&&(ROLE==='owner'||!!GS.costos||(GS.cotizar??['admin','ventas'].includes(ROLE))),gsReg=()=>GS_SRV&&gsEq()&&!!GS.hay;
 {const _v=viewOk;viewOk=v=>{if(v==='gestion'||v==='cotizador'||v==='reglas'){gsPermiso();return v==='gestion'?gsGes():v==='cotizador'?gsCot():gsReg()}return _v(v)}}
 /* qué puede cada uno y si tiene reglas sin leer: una sola consulta por entrada; lo que se ve lo decide la base */
