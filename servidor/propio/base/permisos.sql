@@ -2,6 +2,7 @@
 -- más portal_quote_opcion (Olumi 1.60, 16/12/2026: solo usuarios con sesión, como portal_quote)
 -- y el cobro en el portal (Olumi 1.65, 17/12/2026: tablas cobros_* y cobro_mp_doc, solo el servidor),
 -- y la jornada del técnico (Olumi 1.67, 20/12/2026: jornada_ok y jornada_propia_sub para las reglas, jornada_cambios solo el disparador).
+-- y Gestión (Olumi 1.69, 30/12/2026: gestion_docs, gestion_permisos, gestion_puede y gestion_doc).
 -- Lo aplica servidor/propio/base/permisos.sh. No se edita a mano: es una foto sacada de la base.
 --
 -- Por qué existe: al copiar la base, las tablas y funciones se crean de nuevo y Postgres les da los permisos «por defecto»
@@ -158,6 +159,8 @@ do $p$ begin revoke all on function public.cobro_mp_doc(uuid, text, text, jsonb,
 do $p$ begin revoke all on function public.jornada_ok(uuid, text, jsonb) from public, anon, authenticated, service_role; exception when undefined_function or undefined_table or undefined_object or undefined_column then raise warning 'no existe: public.jornada_ok'; end $p$;
 do $p$ begin revoke all on function public.jornada_propia_sub(uuid, text, jsonb) from public, anon, authenticated, service_role; exception when undefined_function or undefined_table or undefined_object or undefined_column then raise warning 'no existe: public.jornada_propia_sub'; end $p$;
 do $p$ begin revoke all on function public.jornada_cambios() from public, anon, authenticated, service_role; exception when undefined_function or undefined_table or undefined_object or undefined_column then raise warning 'no existe: public.jornada_cambios'; end $p$;
+do $p$ begin revoke all on function public.gestion_puede(uuid, text) from public, anon, authenticated, service_role; exception when undefined_function or undefined_table or undefined_object or undefined_column then raise warning 'no existe: public.gestion_puede'; end $p$;
+do $p$ begin revoke all on function public.gestion_doc(uuid, text, text, jsonb, boolean) from public, anon, authenticated, service_role; exception when undefined_function or undefined_table or undefined_object or undefined_column then raise warning 'no existe: public.gestion_doc'; end $p$;
 
 -- 2. …y se da solo a quien lo tenía
 do $p$ begin grant execute on function public._borrar_org(o uuid, nombre text) to service_role; exception when undefined_function or undefined_table or undefined_object or undefined_column then raise warning 'no existe: public._borrar_org(o uuid, nombre text)'; end $p$;
@@ -302,6 +305,8 @@ do $p$ begin grant execute on function public.cobro_mp_doc(uuid, text, text, jso
 do $p$ begin grant execute on function public.jornada_ok(uuid, text, jsonb) to authenticated, service_role; exception when undefined_function or undefined_table or undefined_object or undefined_column then raise warning 'no existe: public.jornada_ok'; end $p$;
 do $p$ begin grant execute on function public.jornada_propia_sub(uuid, text, jsonb) to authenticated, service_role; exception when undefined_function or undefined_table or undefined_object or undefined_column then raise warning 'no existe: public.jornada_propia_sub'; end $p$;
 do $p$ begin grant execute on function public.jornada_cambios() to service_role; exception when undefined_function or undefined_table or undefined_object or undefined_column then raise warning 'no existe: public.jornada_cambios'; end $p$;
+do $p$ begin grant execute on function public.gestion_puede(uuid, text) to authenticated, service_role; exception when undefined_function or undefined_table or undefined_object or undefined_column then raise warning 'no existe: public.gestion_puede'; end $p$;
+do $p$ begin grant execute on function public.gestion_doc(uuid, text, text, jsonb, boolean) to authenticated, service_role; exception when undefined_function or undefined_table or undefined_object or undefined_column then raise warning 'no existe: public.gestion_doc'; end $p$;
 
 -- 3. Tablas y contadores: se quita todo…
 do $p$ begin revoke all on table public.app_errores from public, anon, authenticated, service_role; exception when undefined_function or undefined_table or undefined_object or undefined_column then raise warning 'no existe: public.app_errores'; end $p$;
@@ -371,6 +376,8 @@ do $p$ begin revoke all on table respaldo.crm_2111 from public, anon, authentica
 do $p$ begin revoke all on table public.cobros_intentos from public, anon, authenticated, service_role; exception when undefined_function or undefined_table or undefined_object or undefined_column then raise warning 'no existe: public.cobros_intentos'; end $p$;
 do $p$ begin revoke all on table public.cobros_mp from public, anon, authenticated, service_role; exception when undefined_function or undefined_table or undefined_object or undefined_column then raise warning 'no existe: public.cobros_mp'; end $p$;
 do $p$ begin revoke all on table public.cobros_pagos from public, anon, authenticated, service_role; exception when undefined_function or undefined_table or undefined_object or undefined_column then raise warning 'no existe: public.cobros_pagos'; end $p$;
+do $p$ begin revoke all on table public.gestion_docs from public, anon, authenticated, service_role; exception when undefined_function or undefined_table or undefined_object or undefined_column then raise warning 'no existe: public.gestion_docs'; end $p$;
+do $p$ begin revoke all on table public.gestion_permisos from public, anon, authenticated, service_role; exception when undefined_function or undefined_table or undefined_object or undefined_column then raise warning 'no existe: public.gestion_permisos'; end $p$;
 
 -- 4. …y se da solo a quien lo tenía
 do $p$ begin grant DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.app_errores to service_role; exception when undefined_function or undefined_table or undefined_object or undefined_column then raise warning 'no existe: public.app_errores'; end $p$;
@@ -503,3 +510,7 @@ do $p$ begin grant DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCA
 -- 5. Permisos por columna (empresas: solo se puede cambiar el nombre; miembros: solo rol y nombre visible)
 do $p$ begin grant update (role), update (display_name) on table public.members to authenticated; exception when undefined_function or undefined_table or undefined_object or undefined_column then raise warning 'no existe: public.members'; end $p$;
 do $p$ begin grant select (id), select (name), select (join_code), select (created_at), select (plan), select (trial_ends), select (paid_until), select (extra_users), select (founder), select (billing_cycle), select (mp_status), update (name) on table public.orgs to authenticated; exception when undefined_function or undefined_table or undefined_object or undefined_column then raise warning 'no existe: public.orgs'; end $p$;
+do $p$ begin grant select, insert, update, delete on table public.gestion_docs to authenticated; exception when undefined_function or undefined_table or undefined_object or undefined_column then raise warning 'no existe: public.gestion_docs'; end $p$;
+do $p$ begin grant all on table public.gestion_docs to service_role; exception when undefined_function or undefined_table or undefined_object or undefined_column then raise warning 'no existe: public.gestion_docs'; end $p$;
+do $p$ begin grant select, insert, update, delete on table public.gestion_permisos to authenticated; exception when undefined_function or undefined_table or undefined_object or undefined_column then raise warning 'no existe: public.gestion_permisos'; end $p$;
+do $p$ begin grant all on table public.gestion_permisos to service_role; exception when undefined_function or undefined_table or undefined_object or undefined_column then raise warning 'no existe: public.gestion_permisos'; end $p$;
