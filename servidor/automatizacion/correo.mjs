@@ -104,7 +104,7 @@ export async function leerCorreo({ servidor, ip, puerto = 993, usuario, clave, c
 
 // Mandar un correo por SMTP, siempre cifrado: 465 entra con TLS; 587 y 2525 lo exigen (STARTTLS) antes de mostrar la clave.
 const palabra = (t) => `=?UTF-8?B?${Buffer.from(String(t), 'utf8').toString('base64')}?=`;
-export async function mandarCorreo({ servidor, ip, puerto = 465, usuario, clave, nombre = '', para, asunto, texto, responderA = '', tiempo = 30000, conectar = tlsConnect, conectarLlano = netConnect }) {
+export async function mandarCorreo({ servidor, ip, puerto = 465, usuario, clave, nombre = '', para, asunto, texto, responderA = '', baja = '', tiempo = 30000, conectar = tlsConnect, conectarLlano = netConnect }) {
   const p = Number(puerto) || 465, no = (m) => Object.assign(new Error(m), { sinReintento: true });
   if (!/^[^\s@<>"]+@[^\s@<>"]+$/.test(usuario || '')) throw no('el usuario de la casilla tiene que ser un correo completo');
   if (![465, 587, 2525].includes(p)) throw no('el puerto para mandar correo es 465 o 587');
@@ -135,7 +135,7 @@ export async function mandarCorreo({ servidor, ip, puerto = 465, usuario, clave,
     for (const a of para) await decir(`RCPT TO:<${a}>`, 250, 251);
     await decir('DATA', 354);
     const de = nombre.replace(/[\r\n]+/g, ' ').trim().slice(0, 100), id = `<${randomUUID()}@${usuario.split('@')[1]}>`;
-    await decir([`From: ${de ? palabra(de) + ' ' : ''}<${usuario}>`, `To: ${para.join(', ')}`, ...(responderA ? [`Reply-To: ${responderA}`] : []), `Subject: ${palabra(asunto)}`, `Date: ${new Date().toUTCString().replace('GMT', '+0000')}`, `Message-ID: ${id}`,
+    await decir([`From: ${de ? palabra(de) + ' ' : ''}<${usuario}>`, `To: ${para.join(', ')}`, ...(responderA ? [`Reply-To: ${responderA}`] : []), ...(/^mailto:[^\s<>]+$/.test(baja) ? [`List-Unsubscribe: <${baja}>`] : []), `Subject: ${palabra(asunto)}`, `Date: ${new Date().toUTCString().replace('GMT', '+0000')}`, `Message-ID: ${id}`,
       'MIME-Version: 1.0', 'Content-Type: text/plain; charset=utf-8', 'Content-Transfer-Encoding: base64', '', Buffer.from(texto, 'utf8').toString('base64').replace(/(.{76})/g, '$1\r\n'), '.'].join('\r\n'), 250);
     s.write('QUIT\r\n');
     return { id };

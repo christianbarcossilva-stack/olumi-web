@@ -32,7 +32,7 @@ const Nuevo = (() => {
   // El catálogo de siempre más el nuevo (lo mismo que hace el motor en sumarCatalogo).
   async function catalogo(c) {
     try {
-      const n = await (await fetch('/girvo/catalogo-nuevo.json?v=5')).json();
+      const n = await (await fetch('/girvo/catalogo-nuevo.json?v=6')).json();
       return { ...c, bloques: { ...c.bloques, ...n.bloques }, iconos: { ...c.iconos, ...n.iconos }, grupos: { ...c.grupos, ...n.grupos }, plantillas: [...(c.plantillas || []), ...(n.plantillas || [])],
         agentes: { ...c.agentes, herramientas: { ...c.agentes?.herramientas, ...n.agentes?.herramientas }, plantillas: [...(c.agentes?.plantillas || []), ...(n.agentes?.plantillas || [])] } };
     } catch { return c; }

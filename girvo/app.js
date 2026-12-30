@@ -158,7 +158,7 @@ async function quienSoy() {
   const { data, error } = await sb.rpc('auto_yo'); if (!error) return { ...data, nueva: true };
   const { data: u } = await sb.rpc('is_platform_admin'); return { unity: !!u, nivel: u ? 4 : 0 };
 }
-const leerCatalogo = () => fetch('/girvo/catalogo.json?v=5').then(r => r.json()).then(c => nuevo()?.on ? Nuevo.catalogo(c) : c).catch(() => null);
+const leerCatalogo = () => fetch('/girvo/catalogo.json?v=6').then(r => r.json()).then(c => nuevo()?.on ? Nuevo.catalogo(c) : c).catch(() => null);
 async function start() {
   const { data: { session } } = await sb.auth.getSession();
   if (!session) { marca(0); return gate(); }

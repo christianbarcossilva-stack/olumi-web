@@ -7,6 +7,7 @@
 import { BLOQUES_TIENDA } from './tienda.mjs';
 import { BLOQUES_INSTAGRAM } from './instagram.mjs';
 import { BLOQUES_BANDEJA } from './bandeja.mjs';
+import { BLOQUES_PROSPECTOS } from './prospectos.mjs';
 import { delimitar } from './guardia.mjs';
 import { correrCodigo } from './codigo.mjs';
 import { pasosDeCuentas } from './cuentas.mjs';
@@ -566,6 +567,8 @@ export const BLOQUES = {
   ...BLOQUES_INSTAGRAM,
   // Correo de trabajo a la bandeja de Olumi: decide con contexto y sube solo un resumen de lo nuevo (bandeja.mjs).
   ...BLOQUES_BANDEJA,
+  // Prospectos de Olumi: la próxima empresa, la presentación con IA, el envío y lo que contestaron (prospectos.mjs).
+  ...BLOQUES_PROSPECTOS,
 };
 
 // Módulos propios: integraciones que se arman desde la página (como los nodos de n8n), sin escribir código.

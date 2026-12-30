@@ -1214,13 +1214,93 @@ begin
     'columnas', (select json_agg(json_build_object('nombre', a.attname, 'tipo', format_type(a.atttypid, a.atttypmod)) order by a.attnum) from pg_attribute a where a.attrelid = o and a.attnum > 0 and not a.attisdropped));
 end $$;
 
+-- ── Prospectos de Olumi (30/12): Girvo le escribe a las empresas por contactar y deja anotado lo que mandó y lo que contestaron. ──
+-- Los datos son de Olumi (docs, col «prospectos»; cómo salen los correos está en docs «config/prospectos»). Las reglas viven acá, no en el flujo:
+--   · un turno por vez en cada empresa; de lunes a viernes, en el horario y con el tope por día que puso la empresa (40 como mucho);
+--   · nunca a quien pidió que no le escriban, ni dos veces a la misma: lo que quedó «saliendo» más de una hora no se repite, se avisa;
+--   · en «los reviso antes» solo sale lo que una persona aprobó.
+create or replace function auto_prospecto_poner(org uuid, prospecto text, saca text[], pone jsonb) returns void language plpgsql security definer set search_path = public as $$
+begin update docs set data = (data - saca) || pone, updated_at = now() where org_id = org and col = 'prospectos' and id = prospecto; end $$;
+create or replace function auto_prospecto_tomar(org uuid, probar boolean default false) returns jsonb language plpgsql security definer set search_path = public as $$
+declare c jsonb; a jsonb; p record; que text; modo text; tope int; hoy int; ah timestamp := now() at time zone 'America/Montevideo'; ms bigint := floor(extract(epoch from now()) * 1000); una_hora bigint := 3600000; emp jsonb;
+begin
+  perform pg_advisory_xact_lock(hashtext('prospectos'), hashtext(org::text));
+  select data into c from docs where org_id = org and col = 'config' and id = 'prospectos';
+  if c is null then return jsonb_build_object('nada', 'sin_configurar'); end if;
+  if not probar and coalesce((c->>'girvo')::bigint, 0) < ms - una_hora then update docs set data = data || jsonb_build_object('girvo', ms), updated_at = now() where org_id = org and col = 'config' and id = 'prospectos'; end if;
+  a := coalesce(c->'auto', '{}'); modo := coalesce(a->>'modo', 'no'); tope := least(40, greatest(1, coalesce((a->>'tope')::int, 15)));
+  if probar and modo = 'no' then modo := 'reviso'; end if;
+  if modo not in ('reviso', 'solo') then return jsonb_build_object('nada', 'apagado'); end if;
+  if not probar and (extract(isodow from ah) > 5 or extract(hour from ah) < coalesce((a->>'desde')::int, 9) or extract(hour from ah) >= coalesce((a->>'hasta')::int, 18)) then return jsonb_build_object('nada', 'fuera_de_hora'); end if;
+  if not probar then
+    perform auto_prospecto_poner(org, d.id, '{}', '{"envio":{"estado":"error","error":"Se cortó al mandarlo. Mirá en Enviados si salió antes de repetirlo."}}') from docs d
+      where d.org_id = org and d.col = 'prospectos' and d.data->'envio'->>'estado' = 'saliendo' and coalesce((d.data->'envio'->>'t')::numeric, 0) < ms - una_hora;
+  end if;
+  select count(*) into hoy from docs d where d.org_id = org and d.col = 'prospectos' and (d.data->'envio'->>'estado' = 'saliendo' or exists (select 1 from jsonb_array_elements(case when jsonb_typeof(d.data->'contactos') = 'array' then d.data->'contactos' else '[]' end) x
+    where x->>'por' = 'girvo' and x->>'canal' = 'correo' and (to_timestamp((x->>'t')::numeric / 1000) at time zone 'America/Montevideo')::date = ah::date));
+  if not probar and hoy >= tope then return jsonb_build_object('nada', 'tope', 'hoy', hoy); end if;
+  -- primero lo que ya está escrito y aprobado; después, la próxima por escribir (en «los reviso antes», mientras no haya más de un día de correos esperando)
+  select d.id, d.data into p from docs d where d.org_id = org and d.col = 'prospectos' and coalesce(d.data->>'baja', '') <> 'true' and d.data->>'email' ~* '^[^[:space:]@<>"]+@[^[:space:]@<>"]+\.[a-z]{2,}$'
+      and nullif(d.data->'borrador'->>'texto', '') is not null and (d.data->'envio'->>'estado' = 'cola' or (modo = 'solo' and d.data->>'estado' = 'nuevo' and jsonb_typeof(coalesce(d.data->'envio', 'null')) = 'null'))
+    order by (d.data->'envio'->>'t')::numeric nulls last, d.id limit 1;
+  que := 'mandar';
+  if p.id is null then
+    que := 'escribir';
+    if modo = 'reviso' and (select count(*) from docs d where d.org_id = org and d.col = 'prospectos' and d.data->>'estado' = 'nuevo' and d.data->'borrador'->>'texto' is not null and jsonb_typeof(coalesce(d.data->'envio', 'null')) = 'null') >= tope then return jsonb_build_object('nada', 'hay_para_revisar', 'hoy', hoy); end if;
+    select d.id, d.data into p from docs d where d.org_id = org and d.col = 'prospectos' and d.data->>'estado' = 'nuevo' and coalesce(d.data->>'baja', '') <> 'true' and d.data->>'email' ~* '^[^[:space:]@<>"]+@[^[:space:]@<>"]+\.[a-z]{2,}$'
+        and d.data->'borrador'->>'texto' is null and jsonb_typeof(coalesce(d.data->'envio', 'null')) = 'null' and coalesce((d.data->>'escribe')::numeric, 0) < ms - una_hora
+        and not exists (select 1 from docs o where o.org_id = org and o.col = 'prospectos' and o.id <> d.id and lower(o.data->>'email') = lower(d.data->>'email') and (o.data->>'baja' = 'true' or jsonb_array_length(case when jsonb_typeof(o.data->'contactos') = 'array' then o.data->'contactos' else '[]' end) > 0))
+      order by (d.data->>'creado')::numeric nulls last, d.id limit 1;
+    if p.id is null then return jsonb_build_object('nada', 'no_quedan', 'hoy', hoy); end if;
+  end if;
+  if not probar then perform auto_prospecto_poner(org, p.id, '{}', case que when 'mandar' then jsonb_build_object('envio', jsonb_build_object('estado', 'saliendo', 't', ms)) else jsonb_build_object('escribe', ms) end); end if;
+  select data into emp from docs where org_id = org and col = 'config' and id = 'empresa';
+  return jsonb_build_object('hacer', que, 'id', p.id, 'modo', modo, 'hoy', hoy, 'tope', tope, 'prospecto', p.data - array['contactos', 'borrador', 'envio', 'escribe', 'clienteId', 'oportunidadId'], 'asunto', p.data->'borrador'->>'asunto', 'texto', p.data->'borrador'->>'texto',
+    'propuesta', coalesce((select x from jsonb_array_elements(case when jsonb_typeof(c->'propuestas') = 'array' then c->'propuestas' else '[]' end) x order by x->>'id' = p.data->>'ofrece' desc nulls last limit 1), 'null'),
+    'yo', jsonb_build_object('nosotros', coalesce(nullif(emp->>'nombre', ''), (select o.name from orgs o where o.id = org), ''), 'telefono', coalesce(emp->>'telefono', ''), 'vendedor', coalesce((select m.display_name from members m where m.org_id = org and m.user_id::text = p.data->>'por' limit 1), '')));
+end $$;
+-- que: borrador (quedó para revisar), enviado, error (esa dirección no va) o vuelve (falló la casilla: espera otro turno)
+create or replace function auto_prospecto_anotar(org uuid, prospecto text, que text, d jsonb) returns jsonb language plpgsql security definer set search_path = public as $$
+declare p jsonb; ms bigint := floor(extract(epoch from now()) * 1000);
+begin
+  select data into p from docs where org_id = org and col = 'prospectos' and id = prospecto for update;
+  if p is null then return jsonb_build_object('ok', false, 'motivo', 'no_existe'); end if;
+  if que = 'borrador' then perform auto_prospecto_poner(org, prospecto, array['escribe'], jsonb_build_object('borrador', jsonb_build_object('asunto', left(d->>'asunto', 250), 'texto', left(d->>'texto', 6000), 't', ms, 'por', 'girvo')));
+  elsif que = 'enviado' then perform auto_prospecto_poner(org, prospecto, array['escribe', 'borrador', 'envio'], jsonb_build_object('estado', case when coalesce(p->>'estado', 'nuevo') = 'nuevo' then 'contactado' else p->>'estado' end,
+      'contactos', (case when jsonb_typeof(p->'contactos') = 'array' then p->'contactos' else '[]' end) || jsonb_build_array(jsonb_build_object('t', ms, 'canal', 'correo', 'por', 'girvo', 'asunto', left(d->>'asunto', 250), 'texto', left(d->>'texto', 6000)))));
+  elsif que = 'error' then perform auto_prospecto_poner(org, prospecto, array['escribe'], jsonb_build_object('envio', jsonb_build_object('estado', 'error', 'error', left(d->>'error', 200))));
+  elsif que = 'vuelve' then perform auto_prospecto_poner(org, prospecto, array['escribe'], jsonb_build_object('borrador', jsonb_build_object('asunto', left(d->>'asunto', 250), 'texto', left(d->>'texto', 6000), 't', ms, 'por', 'girvo'), 'envio', jsonb_build_object('estado', 'cola', 't', ms)));
+  else return jsonb_build_object('ok', false, 'motivo', 'que'); end if;
+  return jsonb_build_object('ok', true);
+end $$;
+-- Contestó una empresa a la que se le escribió (por su correo o por su dominio, si no es un correo gratuito), pidió la baja o el correo rebotó.
+create or replace function auto_prospecto_respuesta(org uuid, de text, que text, d jsonb default '{}') returns jsonb language plpgsql security definer set search_path = public as $$
+declare p record; ms bigint := floor(extract(epoch from now()) * 1000); dom text := lower(split_part(de, '@', 2)); cs jsonb; est text;
+begin
+  if de !~ '^[^@]+@[^@]+$' then return jsonb_build_object('ok', false); end if;
+  select x.id, x.data into p from docs x where x.org_id = org and x.col = 'prospectos' and jsonb_typeof(x.data->'contactos') = 'array' and jsonb_array_length(x.data->'contactos') > 0
+      and (lower(x.data->>'email') = lower(de) or (que <> 'rebote' and dom !~ '^(gmail|hotmail|outlook|yahoo|live|icloud|adinet|vera|montevideo)\.' and lower(split_part(x.data->>'email', '@', 2)) = dom))
+    order by lower(x.data->>'email') = lower(de) desc limit 1 for update;
+  if p.id is null then return jsonb_build_object('ok', false); end if;
+  if d->>'id' is not null and exists (select 1 from jsonb_array_elements(p.data->'contactos') x where x->>'id' = d->>'id') then return jsonb_build_object('ok', true, 'repetido', true, 'empresa', p.data->>'empresa'); end if;
+  if que = 'rebote' then
+    select jsonb_agg(case when x->>'canal' = 'correo' and x->>'de' is null then x || '{"rebote":true}' else x end order by i) into cs from jsonb_array_elements(p.data->'contactos') with ordinality t(x, i);
+    est := case when p.data->>'estado' = 'contactado' and not exists (select 1 from jsonb_array_elements(cs) x where x->>'de' is null and x->>'rebote' is null) then 'nuevo' else p.data->>'estado' end;
+    perform auto_prospecto_poner(org, p.id, '{}', jsonb_build_object('contactos', cs, 'estado', est, 'envio', '{"estado":"error","error":"Rebotó: esa dirección no recibe correos."}'::jsonb));
+  else
+    perform auto_prospecto_poner(org, p.id, array['borrador', 'envio'], jsonb_build_object('contactos', (p.data->'contactos') || jsonb_build_array(jsonb_strip_nulls(jsonb_build_object('t', ms, 'canal', 'correo', 'de', 'ellos', 'id', d->>'id', 'texto', nullif(left(d->>'texto', 3000), '')))),
+      'estado', case when que = 'baja' then 'no' when coalesce(p.data->>'estado', 'nuevo') in ('nuevo', 'contactado', 'no') then 'respondio' else p.data->>'estado' end) || case when que = 'baja' then '{"baja":true}'::jsonb else '{}'::jsonb end);
+  end if;
+  return jsonb_build_object('ok', true, 'empresa', p.data->>'empresa', 'id', p.id);
+end $$;
+
 -- ── Permisos, todos juntos: las funciones de la página solo para quien entró (y adentro se fijan en su nivel en esa empresa);
 --    las del motor, solo con la clave de servicio. Nada para quien no entró. ──
 do $$ declare f record; t text;
   tablas text[] := array['auto_flujos', 'auto_claves', 'auto_estado', 'auto_trabajos', 'auto_ejecuciones', 'auto_gasto', 'auto_motor', 'auto_versiones', 'auto_agentes', 'auto_agente_versiones', 'auto_memoria', 'auto_documentos', 'auto_conocimiento', 'auto_gasto_agente', 'auto_aprobaciones', 'auto_modulos', 'auto_empresas', 'auto_registro', 'auto_tablas', 'auto_filas'];
   de_la_pagina text[] := array['auto_cambiar', 'auto_poner_tope', 'auto_paso', 'auto_reintentar', 'auto_volver', 'auto_version', 'auto_pedir', 'auto_app_poner', 'auto_usos', 'auto_agente', 'auto_agente_guardar', 'auto_agente_volver', 'auto_agente_prender', 'auto_memoria_poner', 'auto_memoria_borrar', 'auto_doc_cargar', 'auto_doc_borrar', 'auto_agente_charla', 'auto_agente_corrida', 'auto_decidir', 'auto_flujo_crear', 'auto_flujo_copiar', 'auto_clave_borrar', 'auto_modulo_guardar', 'auto_modulo_borrar', 'auto_borrador', 'auto_guardar', 'auto_flujo', 'auto_probar', 'auto_probar_desde', 'auto_flujo_ajustar', 'auto_flujo_archivar', 'auto_corridas', 'auto_corrida', 'auto_reintentar_corridas', 'auto_clave_probar', 'auto_clave_poner', 'auto_conexiones', 'auto_panel', 'auto_base', 'auto_base_filas', 'auto_tablero', 'auto_yo', 'auto_equipo', 'auto_equipo_poner', 'auto_empresa_poner', 'auto_variables', 'auto_flujo_direccion', 'auto_tablas_ver', 'auto_tabla_guardar', 'auto_tabla_borrar', 'auto_tabla_filas', 'auto_tabla_fila', 'auto_tabla_sumar'];
-  del_motor text[] := array['auto_tomar', 'auto_sumar_gasto', 'auto_buscar', 'auto_gasto_de_agente', 'auto_validar', 'auto_avanzar', 'auto_tabla_usar'];
-  de_adentro text[] := array['auto_nivel', 'auto_mias', 'auto_exigir', 'auto_anotar', 'auto_agente_en_vivo', 'auto_tabla_limpia'];   -- solo las llaman las otras funciones
+  del_motor text[] := array['auto_tomar', 'auto_sumar_gasto', 'auto_buscar', 'auto_gasto_de_agente', 'auto_validar', 'auto_avanzar', 'auto_tabla_usar', 'auto_prospecto_tomar', 'auto_prospecto_anotar', 'auto_prospecto_respuesta'];
+  de_adentro text[] := array['auto_nivel', 'auto_mias', 'auto_exigir', 'auto_anotar', 'auto_agente_en_vivo', 'auto_tabla_limpia', 'auto_prospecto_poner'];   -- solo las llaman las otras funciones
 begin
   for f in select p.oid::regprocedure::text firma, p.proname from pg_proc p join pg_namespace s on s.oid = p.pronamespace
            where s.nspname = 'public' and p.proname = any (de_la_pagina || del_motor || de_adentro) loop

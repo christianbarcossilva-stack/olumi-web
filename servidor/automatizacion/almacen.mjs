@@ -81,6 +81,8 @@ export function supabase(url, clave, llave, red = fetch) {
     deEmpresa: (org) => recordar('e:' + org, () => uno(`auto_empresas?org_id=eq.${org}&select=activa,numeros,variables&limit=1`)),
     // Las tablas propias de la empresa (auto_tablas): la función de la base revisa que la tabla sea de ella.
     tablas: (org) => (hacer, tabla, p = {}) => rpc('auto_tabla_usar', { org, hacer, tabla, p }),
+    // Prospectos de Olumi (auto_prospecto_*): las reglas de a quién, cuándo y cuántos están en la base.
+    prospectos: (org) => ({ tomar: (probar) => rpc('auto_prospecto_tomar', { org, probar: !!probar }), anotar: (prospecto, que, d) => rpc('auto_prospecto_anotar', { org, prospecto, que, d }), respuesta: (de, que, d) => rpc('auto_prospecto_respuesta', { org, de, que, d }) }),
     ponerClave: (org, nombre, valor) => (guardado.delete('c:' + org), rest('auto_claves', { metodo: 'POST', cuerpo: { org_id: org, nombre, valor: cifrar(valor, llave) }, pref: 'resolution=merge-duplicates,return=minimal' })),
     sumarGasto: (org, usd) => rpc('auto_sumar_gasto', { org, usd }),
     latido: (version) => rest('auto_motor', { metodo: 'POST', cuerpo: { id: 1, visto: iso(Date.now()), version, publica: x.publica }, pref: 'resolution=merge-duplicates,return=minimal' }),
@@ -126,7 +128,7 @@ export function supabase(url, clave, llave, red = fetch) {
   };
 }
 
-export function memoria({ flujos = [], claves = {}, tope = 20, ahora = Date.now, agentes = [], documentos = [], modulos = [], oportunidades = null, buzon = null, recetas = null, apps = {}, empresas = {} } = {}) {
+export function memoria({ prospectos = null, flujos = [], claves = {}, tope = 20, ahora = Date.now, agentes = [], documentos = [], modulos = [], oportunidades = null, buzon = null, recetas = null, apps = {}, empresas = {} } = {}) {
   const T = [], TB = {}, E = new Map(), G = new Map(), R = [], M = new Map(), GA = new Map(), A = [], P = new Map();
   let sig = 1;
   const palabras = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').match(/[a-z0-9]{4,}/g) || [];
@@ -144,6 +146,7 @@ export function memoria({ flujos = [], claves = {}, tope = 20, ahora = Date.now,
     deEmpresa: async (org) => empresas[org] || null,
     TB,
     tablas: (org) => async (hacer, tabla, p = {}) => tablaDeMentira(TB, org, hacer, tabla, p),
+    prospectos: (org) => prospectos?.(org),
     olvidar: () => {},
     sigo: async () => {},
     memoria: async (ag, c) => structuredClone(M.get(ag + '|' + c) || null),

@@ -1,0 +1,88 @@
+{
+ "v": 1,
+ "nombre": "Presentarse por correo a empresas nuevas",
+ "nodos": [
+  {
+   "id": "cada",
+   "bloque": "disparo.cada",
+   "nombre": "Cada 20 minutos",
+   "x": 0,
+   "y": 0,
+   "ajustes": {
+    "cada": 20,
+    "unidad": "minutos"
+   }
+  },
+  {
+   "id": "tomar",
+   "bloque": "prospecto.tomar",
+   "nombre": "Próxima empresa",
+   "x": 300,
+   "y": 0,
+   "ajustes": {}
+  },
+  {
+   "id": "escribir",
+   "bloque": "prospecto.escribir",
+   "nombre": "Escribir la presentación",
+   "x": 620,
+   "y": -110,
+   "ajustes": {}
+  },
+  {
+   "id": "mandar",
+   "bloque": "prospecto.mandar",
+   "nombre": "Mandar y anotar",
+   "x": 940,
+   "y": 20,
+   "ajustes": {
+    "servidor": "smtp.titan.email",
+    "puerto": 465,
+    "usuario": "",
+    "conexion": "ventas",
+    "nombre": ""
+   }
+  }
+ ],
+ "enlaces": [
+  {
+   "de": "cada",
+   "a": "tomar"
+  },
+  {
+   "de": "tomar",
+   "a": "escribir",
+   "salida": "escribir"
+  },
+  {
+   "de": "tomar",
+   "a": "mandar",
+   "salida": "mandar"
+  },
+  {
+   "de": "escribir",
+   "a": "mandar",
+   "salida": "mandar"
+  }
+ ],
+ "notas": [
+  {
+   "id": "n1",
+   "x": 0,
+   "y": 190,
+   "w": 300,
+   "h": 190,
+   "color": "#F0BE62",
+   "texto": "Antes de prender: en «Mandar y anotar» poné la casilla y cargá su clave en Conexiones con el nombre «ventas». Cargá también una IA gratis: Groq o Gemini. En Olumi → Prospectos elegí qué ofrecen y si los leés antes."
+  },
+  {
+   "id": "n2",
+   "x": 330,
+   "y": 190,
+   "w": 300,
+   "h": 150,
+   "color": "#4ADE80",
+   "texto": "Cuántas por día, el horario y a quién no escribirle lo cuida Olumi. Si acá se corta algo en el medio, no se repite: queda avisado en la ficha."
+  }
+ ]
+}

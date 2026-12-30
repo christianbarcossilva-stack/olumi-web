@@ -21,6 +21,7 @@ todo se guarda en la base propia (tablas `auto_*`). Multiempresa: cada flujo, ag
 | `correo.mjs` | Leer una casilla (IMAP con TLS; solo lee: no marca, no mueve, no borra) y mandar por ella (SMTP, siempre cifrado). |
 | `bandeja.mjs` | «Correo de trabajo a la bandeja»: de cada correo decide, con el contexto de Olumi, si es un pedido de trabajo nuevo y solo entonces sube un resumen de una línea a la Bandeja. |
 | `tienda.mjs` | El sistema de gestión de la empresa (ERP, tienda en línea): catálogo con precio y stock, estado de un pedido y pedidos que cambiaron. Solo lee (GET). Trae una tienda de ejemplo inventada para probar sin conectar nada. Bloques `tienda.*` y herramientas `catalogo_buscar` y `pedido_estado`. |
+| `prospectos.mjs` | Prospectos de Olumi: tomar la próxima empresa, escribir la presentación con IA (con control de lo que agrega), mandarla y anotarla, y anotar respuestas, bajas y rebotes. Las reglas (tope por día, horario, baja, nunca dos veces) están en `esquema.sql`, `auto_prospecto_*`. |
 | `crm.mjs` | El CRM de Olumi para los agentes: ver la oportunidad de quien escribe y calificarla (las 4 preguntas del termómetro) con el próximo paso. Las reglas viven en `propuestas/calificar-1512.sql` (SIN APLICAR). |
 | `instagram.mjs` | Mensajes directos de Instagram (API de Instagram con inicio de sesión de Instagram), listo para conectar: «Llega un mensaje de Instagram» (firmado por Meta, `X-Hub-Signature-256` con `instagram_secreto`; la dirección se verifica con el token del flujo) y «Responder por Instagram» (con aprobación de fábrica). Sin cuentas ni claves. |
 | `sincro.mjs` | **El cartero de la Sincronía** (19/12): toma las notas del buzón común de las apps (`ut_eventos`, en `servidor/supabase/sincro-1912.sql`, SIN APLICAR) y las entrega con las recetas de fábrica; reintenta y avisa. Después arranca los flujos propios «Pasa algo en una app». |
@@ -164,3 +165,11 @@ Todo está en la página detrás de «Probar lo nuevo» (`girvo/conectar.js`). L
 **La puerta** (`/h/<token>`). Primero se mira si la dirección existe y recién después se lee lo que trae (2 MB; 25 MB si es WhatsApp). 240 llamadas por minuto por flujo, 60 direcciones equivocadas por minuto por visitante, 6 respuestas en vivo a la vez por empresa.
 
 **Para armar flujos propios** (con «Probar lo nuevo»): «Llega un formulario», «Trabajar con una lista», «Fecha y hora», «Buscar / Guardar / Borrar en una tabla», «Mandar un correo (mi casilla)», leer planillas CSV y variables de la empresa (`{{var.nombre}}`, no quedan en el registro). En el catálogo, `si` dice con qué opciones se muestra un campo y `desde`, qué motor hace falta.
+
+## Prospectos de Olumi (30/12, motor 0.9)
+Pedido de Christian: usar el correo de Unity Tech con Girvo, que los correos los escriba la IA gratis y que lo enviado quede en Olumi, para saber cuántas empresas se contactan por día.
+- **Dónde se decide:** Olumi → Prospectos (cuántos por día, horario, qué se ofrece y si se leen antes). El flujo no puede pasar por encima: lo hace cumplir la base.
+- **Plantillas:** `prospectos-correo.json` (cada 20 minutos: próxima empresa → escribir → mandar y anotar) y `prospectos-respuestas.json` (llega un correo → ¿contestó una empresa contactada?). Las dos usan la conexión «ventas» (la clave de la casilla) y la primera, además, Groq o Gemini.
+- **Lo que la IA no puede:** agregar números, direcciones o promesas que nadie cargó, ni sacar la firma. Si lo hace, si no contesta o si los datos parecen darle órdenes, va el mensaje modelo.
+- **Nunca dos veces:** al tomarla queda «saliendo»; si se corta en el medio no se repite, a la hora queda avisado en la ficha. Si falla la casilla, vuelve a la fila.
+- Pruebas: `prueba/prospectos.test.mjs` (pasos) y `prueba/prospectos-base.mjs` (reglas de la base).

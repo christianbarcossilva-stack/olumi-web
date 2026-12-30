@@ -1356,6 +1356,106 @@
    ],
    "da": [],
    "desde": "0.8.0"
+  },
+  "prospecto.tomar": {
+   "titulo": "Próxima empresa por contactar",
+   "categoria": "decidir",
+   "grupo": "olumi",
+   "icono": "olumi",
+   "salidas": [
+    "escribir",
+    "mandar",
+    "nada"
+   ],
+   "ayuda": "Le pide a Olumi (Prospectos) la próxima empresa. Sale por «Escribir» si falta redactarle la presentación, por «Mandar» si ya está escrita y aprobada, y por «Nada» si están apagados, es fuera de hora, ya salieron los del día o no quedan. Cuántas por día, el horario y si alguien los lee antes se elige en Olumi. Nunca devuelve una empresa que pidió la baja ni la misma dos veces.",
+   "campos": [],
+   "da": [
+    "contactar.prospecto.empresa",
+    "contactar.prospecto.email",
+    "contactar.hoy",
+    "contactar.tope"
+   ],
+   "desde": "0.9.0"
+  },
+  "prospecto.escribir": {
+   "titulo": "Escribir la presentación",
+   "categoria": "hacer",
+   "grupo": "olumi",
+   "icono": "ia",
+   "salidas": [
+    "mandar",
+    "revisar"
+   ],
+   "ayuda": "Escribe el correo a partir del mensaje modelo de Olumi y lo que se sabe de la empresa. Usa Gemini y, si falla, Groq (los dos tienen plan gratis). Si la IA agrega un precio, un número, una dirección o una promesa que nadie cargó, va el mensaje modelo. En «los reviso antes» queda en Olumi para leerlo; en «salen solos» sigue por «Mandar».",
+   "campos": [],
+   "da": [
+    "contactar.asunto",
+    "contactar.texto"
+   ],
+   "desde": "0.9.0"
+  },
+  "prospecto.mandar": {
+   "titulo": "Mandar y anotar en Olumi",
+   "categoria": "hacer",
+   "grupo": "olumi",
+   "icono": "correo",
+   "salidas": [
+    "sigue"
+   ],
+   "ayuda": "Manda el correo por la casilla de la empresa, con la línea para darse de baja, y lo deja anotado en la ficha de Olumi. Si esa dirección no existe, lo dice en la ficha y sigue con las demás. Si lo que falla es la casilla, el correo vuelve a la fila.",
+   "campos": [
+    {
+     "k": "servidor",
+     "l": "Servidor de salida",
+     "t": "texto",
+     "d": "smtp.titan.email"
+    },
+    {
+     "k": "puerto",
+     "l": "Puerto",
+     "t": "numero",
+     "d": 465
+    },
+    {
+     "k": "usuario",
+     "l": "Casilla",
+     "t": "texto",
+     "d": "",
+     "ph": "ventas@miempresa.com"
+    },
+    {
+     "k": "conexion",
+     "l": "Clave en Conexiones",
+     "t": "texto",
+     "d": "ventas"
+    },
+    {
+     "k": "nombre",
+     "l": "Nombre de quien manda (vacío: el de la empresa)",
+     "t": "texto",
+     "d": ""
+    }
+   ],
+   "da": [],
+   "desde": "0.9.0"
+  },
+  "prospecto.respuesta": {
+   "titulo": "¿Contestó una empresa contactada?",
+   "categoria": "decidir",
+   "grupo": "olumi",
+   "icono": "correo",
+   "salidas": [
+    "si",
+    "baja",
+    "rebote",
+    "no"
+   ],
+   "ayuda": "Va después de «Llega un correo». Si quien escribe es una empresa a la que se le mandó la presentación, lo anota en su ficha de Olumi y la pasa a «Contestó». Si pide la baja, no se le escribe más. Si el correo rebotó, lo dice en la ficha. Lo demás no se toca.",
+   "campos": [],
+   "da": [
+    "prospecto.empresa"
+   ],
+   "desde": "0.9.0"
   }
  },
  "plantillas": [
@@ -1388,6 +1488,18 @@
    "nombre": "Correo de trabajo a la bandeja (con contexto)",
    "descripcion": "Lee tu casilla y, de cada correo, sube a la Bandeja de Olumi solo los pedidos de trabajo nuevos, con un resumen de una línea. Lo ya agendado, los tickets abiertos, las respuestas a una charla, la publicidad, las facturas y lo interno no suben. Sin WhatsApp.",
    "b": "correo.bandeja"
+  },
+  {
+   "id": "prospectos-correo",
+   "nombre": "Presentarse por correo a empresas nuevas",
+   "descripcion": "Cada 20 minutos toma una empresa de Olumi → Prospectos, le escribe la presentación con IA, la manda por tu casilla y la deja anotada. Vos elegís cuántas por día y si las leés antes.",
+   "b": "prospecto.tomar"
+  },
+  {
+   "id": "prospectos-respuestas",
+   "nombre": "Anotar las respuestas de los prospectos",
+   "descripcion": "Mira la casilla de ventas y anota en Olumi qué empresas contestaron, cuáles pidieron la baja y qué correos rebotaron.",
+   "b": "prospecto.respuesta"
   }
  ],
  "agentes": {

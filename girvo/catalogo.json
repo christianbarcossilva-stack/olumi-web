@@ -1639,7 +1639,13 @@
   "otro": "Otro",
   "vacio": "Vacía",
   "error": "Si falla",
-  "comando": "Comando"
+  "comando": "Comando",
+  "escribir": "Escribir",
+  "mandar": "Mandar",
+  "nada": "Nada",
+  "revisar": "Para revisar",
+  "baja": "Pidió la baja",
+  "rebote": "Rebotó"
  },
  "comunes": [
   {

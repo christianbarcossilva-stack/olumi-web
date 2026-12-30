@@ -23,7 +23,7 @@ import { atenderMCP } from './mcp.mjs';
 import { copiloto } from './copiloto.mjs';
 import { leerCuenta, entrar, renovar, PROVEEDORES } from './cuentas.mjs';
 
-export const VERSION = '0.8.1';
+export const VERSION = '0.9.0';
 const REINTENTOS = [30e3, 120e3, 600e3];   // 30 s, 2 min, 10 min; después queda en error y se puede reintentar desde la página
 const EN_LINEA = { pasos: 60, ms: 25e3, porEmpresa: 6 };   // tope de un pedido que espera respuesta, y cuántos a la vez por empresa
 const RITMO = { porMinuto: 240, erradas: 60 };              // llamadas por minuto a la dirección de un flujo; y a direcciones que no existen, por visitante
@@ -93,7 +93,7 @@ export function crearMotor({ resolver = resolverDNS, almacen, catalogo, plantill
         if (cuentas[n] && !(url && PROVEEDORES[cuentas[n]].sitios.test(new URL(url).hostname))) throw falla(`la cuenta «${n}» solo se puede usar con ${PROVEEDORES[cuentas[n]].nombre}`);
         return ctx.clave(n);
       },
-      numeros: emp?.activa ? emp.numeros || [] : null, variables: emp?.variables || {}, tablas: almacen.tablas?.(flujo.org_id),
+      numeros: emp?.activa ? emp.numeros || [] : null, variables: emp?.variables || {}, tablas: almacen.tablas?.(flujo.org_id), prospectos: almacen.prospectos?.(flujo.org_id),
       leer: async (k, def) => (await almacen.leer(flujo.id, pre + k)) ?? def,
       guardar: (k, v) => almacen.guardar(flujo.id, pre + k, v),
       efecto: async (nombre, hacer, simulado = {}, detalle) => { ctx.efectos.push(detalle ? { nombre, ...detalle } : nombre); return sombra ? { ...simulado, _sombra: true } : hacer(); },

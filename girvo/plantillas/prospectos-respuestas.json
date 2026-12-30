@@ -1,0 +1,48 @@
+{
+ "v": 1,
+ "nombre": "Anotar las respuestas de los prospectos",
+ "nodos": [
+  {
+   "id": "correo",
+   "bloque": "correo.entra",
+   "nombre": "Llega un correo",
+   "x": 0,
+   "y": 0,
+   "ajustes": {
+    "servidor": "imap.titan.email",
+    "puerto": 993,
+    "usuario": "",
+    "conexion": "ventas",
+    "cada": 5,
+    "maximo": 20,
+    "saltar_automaticos": false,
+    "avisar": false
+   }
+  },
+  {
+   "id": "quien",
+   "bloque": "prospecto.respuesta",
+   "nombre": "¿Contestó una empresa contactada?",
+   "x": 320,
+   "y": 0,
+   "ajustes": {}
+  }
+ ],
+ "enlaces": [
+  {
+   "de": "correo",
+   "a": "quien"
+  }
+ ],
+ "notas": [
+  {
+   "id": "n1",
+   "x": 0,
+   "y": 170,
+   "w": 300,
+   "h": 130,
+   "color": "#F0BE62",
+   "texto": "Es la misma casilla y la misma clave («ventas») que manda las presentaciones. Solo lee: no marca, no mueve ni borra nada."
+  }
+ ]
+}
