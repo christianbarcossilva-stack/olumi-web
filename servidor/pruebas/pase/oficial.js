@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Olumi · la app de los clientes recién armada (olumi/app/), contra la que tienen hoy: cada rol, cada pantalla del menú, compu, tablet y celular.
 // Dice qué pantallas nuevas ve cada uno, qué se fue, y falla si algo da error, queda vacío o se sale de ancho. Base simulada (datos inventados) y empresa sin nada cargado en Gestión.
-// Uso (desde la raíz del repo):  [ANTES=<carpeta con el olumi/app de antes>] [CAP=<carpeta>] [ANCHOS=1440,820,390] [TEMAS=dark,light] node servidor/pruebas/pase/oficial.js
+// Uso (desde la raíz del repo):  [ANTES=<carpeta con el olumi/app de antes>] [CAP=<carpeta>] [ANCHOS=1440,820,390] [TEMAS=dark,light] [QUIEN=owner,adn,enc,ven,adm,tec,sub,ver,cli] node servidor/pruebas/pase/oficial.js
 'use strict';
 const fs = require('fs'), path = require('path'), http = require('http'), cp = require('child_process');
 let pw; try { pw = require('playwright'); } catch (e) { pw = require(path.join(cp.execSync('npm root -g').toString().trim(), 'playwright')); }
@@ -9,12 +9,14 @@ const RAIZ = path.resolve(__dirname, '../../..'), ANTES = process.env.ANTES || '
 const T = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.webmanifest': 'application/manifest+json' };
 let FAKE = fs.readFileSync(path.join(RAIZ, 'servidor/pruebas/idiomas/base-simulada.js'), 'utf8');
 FAKE = FAKE.replace("if (table === 'members')", "if (table === 'gestion_docs') { const G = JSON.parse(LS.getItem('fake.ges') || '[]'); if (f.op === 'upsert') { const r = f.row, i = G.findIndex(x => x.col === r.col && x.id === r.id); i < 0 ? G.push(r) : G[i] = r; LS.setItem('fake.ges', JSON.stringify(G)); return { data: null, error: null }; } return { data: G, error: null }; }\n      if (table === 'members')").replace("f.op = 'upsert'; f.row = r;", "f.op = 'upsert'; f.row = r;");
+const PRESTADO = { adn: ['admin', 'Marcos Silva', 'marcos@demo.uy'], ven: ['ventas', 'Carla Gómez', 'carla.v@demo.uy'], ver: ['viewer', 'Raúl Pérez', 'raul@demo.uy'] };   // la base simulada no los trae
+FAKE = FAKE.replace("    'u-owner': [", Object.entries(PRESTADO).map(([k, v]) => `    'u-${k}': ${JSON.stringify(v)},`).join('\n') + "\n    'u-owner': [");
 const sirve = raices => new Promise(ok => { const s = http.createServer((q, r) => { let u = decodeURIComponent(q.url.split('?')[0]); if (/^\/(base\/|clima$)/.test(u)) { r.writeHead(200, { 'Content-Type': 'application/json' }); return r.end('{}'); } if (u.endsWith('/')) u += 'index.html'; if (/olumi\/\w+\/vendor\/supabase\.js$/.test(u)) { r.writeHead(200, { 'Content-Type': 'text/javascript' }); return r.end(FAKE); }
   for (const d of raices) { const f = path.join(d, path.normalize(u)); if (fs.existsSync(f) && fs.statSync(f).isFile()) { r.writeHead(200, { 'Content-Type': T[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-store' }); return r.end(fs.readFileSync(f)); } } r.writeHead(404); r.end(); }); s.listen(0, '127.0.0.1', () => ok(s)); });
 (async () => {
   const br = await pw.chromium.launch(), S = { hoy: await sirve([RAIZ]), antes: ANTES ? await sirve([ANTES, RAIZ]) : null }, menus = {}; let mal = 0, n = 0; if (CAP) fs.mkdirSync(CAP, { recursive: true });
   for (const [cual, s] of Object.entries(S)) { if (!s) continue; const B = `http://127.0.0.1:${s.address().port}/olumi/app/`;
-    for (const w of cual === 'antes' ? [1440] : ANCHOS) for (const tema of cual === 'antes' ? ['dark'] : TEMAS) for (const u of ['owner', 'enc', 'adm', 'tec', 'sub', 'cli']) {
+    for (const w of cual === 'antes' ? [1440] : ANCHOS) for (const tema of cual === 'antes' ? ['dark'] : TEMAS) for (const u of (process.env.QUIEN || 'owner,adn,enc,ven,adm,tec,sub,ver,cli').split(',')) {
       const c = await br.newContext({ viewport: { width: w, height: w < 500 ? 844 : 900 }, serviceWorkers: 'block', isMobile: w < 500, hasTouch: w < 900, locale: 'es-UY', timezoneId: 'America/Montevideo' }), p = await c.newPage(), err = []; let en = 'entrar';
       p.on('pageerror', e => err.push(en + ': ' + String(e.message).slice(0, 200))); p.on('console', m => { if (m.type() === 'error' && !/Failed to load|ERR_|net::/.test(m.text())) err.push(en + ' (consola): ' + m.text().slice(0, 200)); });
       await c.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort()); await p.addInitScript(([u, t]) => { if (!sessionStorage.fk) { sessionStorage.fk = 1; localStorage.clear(); localStorage.setItem('fake.user', u); localStorage.setItem('olumi.onb', '1'); localStorage.setItem('crm.theme', t); } }, ['u-' + u, tema]);
