@@ -1,7 +1,9 @@
 // Olumi: guarda la app en el equipo para que abra aunque no haya señal. Siempre intenta la red primero.
-const CACHE = 'olumi-app-v62';
+const CACHE = 'olumi-app-v63';
 // 1.62: también los colores (tema.js, fuera de la carpeta). De a uno: antes, si faltaba uno solo no se guardaba ninguno y la app no abría sin señal
-const SHELL = ['estilo1-7779a023.css?v=1', 'estilo2-42a2c398.css?v=1', 'estilo3-9d5d13ec.css?v=1', 'app-dc1aa4b8.js?v=1', './', 'index.html', 'config.js', 'manifest.webmanifest', 'vendor/supabase.js', 'icono-192.png', '../../tema.js?v=2', '../../seguridad.js?v=1', '../../idiomas.js?v=4'];
+const SHELL = ['estilo1-cccc1eb5.css?v=1', 'estilo2-939c43b6.css?v=1', 'estilo3-a4fccf25.css?v=1', 'app-7f9c904a.js?v=1', './', 'index.html', 'config.js', 'manifest.webmanifest', 'vendor/supabase.js', 'icono-192.png', '../../tema.js?v=2', '../../seguridad.js?v=1', '../../idiomas.js?v=4',
+  // 1.68: los relevamientos andan sin señal desde el primer día (el 3D se baja la primera vez que se abre)
+  ...['relevar.js', 'lugar.js', 'armar.js', 'plano.js', 'equipos.js', 'paneles.js', 'empezar.js', 'relevar.css'].map((f) => 'relevar/' + f + '?v=3')];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => Promise.all(SHELL.map((u) => c.add(u).catch(() => {})))).then(() => self.skipWaiting()));
 });
@@ -19,7 +21,7 @@ self.addEventListener('fetch', (e) => {
   // (incluso de otra empresa) como si fuera nueva, y trabajaba sobre datos viejos sin avisar «Sin señal». De eso se ocupa la app, con su copia por empresa.
   if (/^\/base\//.test(u.pathname) || r.headers.has('apikey') || r.headers.has('authorization')) return;
   // 1.52c: los modelos 3D y las librerías solo cambian con una versión nueva (y cada versión estrena su caché): se bajan una vez y después se usan del equipo
-  if (/\/(3d|lib)\/|\/(app|estilo)\d?-[0-9a-f]{8}\.(js|css)$/.test(u.pathname)) { e.respondWith(caches.open(CACHE).then((c) => c.match(r).then((m) => m || fetch(r).then((res) => { if (res.ok) c.put(r, res.clone()); return res; })))); return; }
+  if (/^\/olumi\/app\/((3d|lib)\/|(app|estilo)\d?-[0-9a-f]{8}\.(js|css)$)/.test(u.pathname)) { e.respondWith(caches.open(CACHE).then((c) => c.match(r).then((m) => m || fetch(r).then((res) => { if (res.ok) c.put(r, res.clone()); return res; })))); return; }
   // 1.62: con señal mala (hay red pero no contesta) se esperaba minutos con la pantalla en blanco. Si en 4 s no contestó, abre con lo guardado
   // y lo nuevo se sigue bajando atrás (queda para la próxima vez que se abra)
   const guardado = () => caches.match(r, { ignoreSearch: true }).then((m) => m || (r.mode === 'navigate' ? caches.match('index.html') : undefined));

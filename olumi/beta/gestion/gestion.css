@@ -364,6 +364,7 @@
 /* 30/12: la planilla de cada socio y la de la empresa */
 .gs3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:14px}
 .gs3.ab{align-items:start}
+.gs3>.gnue{align-self:start}
 .gs3>.gc{display:flex;flex-direction:column}
 .gs3>.gc>.gac{margin-top:auto;padding-top:16px}
 .gga{margin:0 0 14px}

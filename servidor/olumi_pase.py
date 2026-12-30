@@ -119,7 +119,7 @@ sw, k2 = re.subn(r"k\.startsWith\('olumi-beta-'\)", "k.startsWith('olumi-app-')"
 if (k1, k2) != (1, 1): sys.exit('sw.js: no encontré la caché de la beta')
 sw = sw.replace('En el mismo dominio viven la Olumi oficial, Ondi y Kliva', 'En el mismo dominio viven la beta, Ondi y Kliva').replace('cada actualización de la beta les borraba', 'cada actualización de Olumi les borraba')
 if partes:   # se guardan al instalar y se usan siempre del equipo: su nombre cambia con el contenido
-    for a, b in (('const SHELL = [', 'const SHELL = [' + ''.join(f"'{n}?v=1', " for n in partes)), (r'/\/(3d|lib)\//', r'/\/(3d|lib)\/|\/(app|estilo)\d?-[0-9a-f]{8}\.(js|css)$/')):
+    for a, b in (('const SHELL = [', 'const SHELL = [' + ''.join(f"'{n}?v=1', " for n in partes)), (r'/^\/olumi\/\w+\/(3d|lib)\//', r'/^\/olumi\/app\/((3d|lib)\/|(app|estilo)\d?-[0-9a-f]{8}\.(js|css)$)/')):
         if sw.count(a) != 1: sys.exit(f'sw.js: no encontré {a}')
         sw = sw.replace(a, b)
 (A / 'sw.js').write_text(sw, encoding='utf8')

@@ -1,7 +1,7 @@
 // Prueba de la cuenta de Gestión (olumi/beta/gestion/calculo.js):  node servidor/pruebas/gestion/cuenta.mjs
 import * as C from '../../../olumi/beta/gestion/calculo.js';
 let mal = 0; const ok = (n, a, b, t = 0.01) => { const v = typeof b === 'number' ? Math.abs(a - b) <= t : a === b; if (!v) mal++; console.log((v ? '✓ ' : '✗ ') + n + (v ? '' : ` → ${a}, esperaba ${b}`)); };
-const P = { empresa: 0, jornalCosto: 4000, jornalPrecio: 8000, fijosMes: 80000, jornalesMes: 40, ganMat: 30, ganViaje: 10, imprev: 5, comision: 0, viaticoDia: 600, viaticoNoche: 1200, hotel: 1800, peaje: 200, gasoil: 60, naftas: 90, elevador: 5000, vehiculos: [{ id: 'v', n: 'Cam', comb: 'gasoil', kml: 10, desg: 8 }] };
+const P = { terPrecio: 120, terMon: 'USD', empresa: 0, jornalCosto: 4000, jornalPrecio: 8000, fijosMes: 80000, jornalesMes: 40, ganMat: 30, ganViaje: 10, imprev: 5, comision: 0, viaticoDia: 600, viaticoNoche: 1200, hotel: 1800, peaje: 200, gasoil: 60, naftas: 90, elevador: 5000, vehiculos: [{ id: 'v', n: 'Cam', comb: 'gasoil', kml: 10, desg: 8 }] };
 const uno = () => ({ c: 100 }), q = (s, o = {}) => ({ ...C.nuevo(), sis: s, ...o });
 // a mano: 12 bocas dobles, 35 m por boca = 840 m → 3 bobinas (915 m); 24 jacks, 12 plaquetas, 48 patch, 1 patchera, 1 ordenador; sin canalización
 let c = q({ red: { pue: 12, boc: 2, m: 35, canal: 'no' } }), R = C.calcular(c, P, uno);

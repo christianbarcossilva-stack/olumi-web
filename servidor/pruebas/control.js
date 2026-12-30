@@ -42,8 +42,8 @@ async function codigo() {
     else if (/\.(json|webmanifest)$/.test(f)) { n++; try { JSON.parse(leer(f)); } catch (e) { falla(f, 'JSON: ' + e.message); } }
   }
   // un solo motor 3D para todos (regla de oro, 29/12): se programa en motor/beta/ y pasa a motor/. Ninguna web lleva copia; la de un programa instalable la arma servidor/motor_adentro.py
-  // olumi/app: la de los clientes se va con su próximo pase (ahí se borra de esta lista). Kliva: la lleva adentro el instalador, y toma el motor del día con cada versión
-  const COPIA = /^(olumi\/app|servidor\/instaladores\/kliva\/app\/web\/dist)\/motor\//, DUENO = /^motor\/(beta\/|archivo\/)?/;
+  // Kliva: la lleva adentro el instalador, y toma el motor del día con cada versión
+  const COPIA = /^servidor\/instaladores\/kliva\/app\/web\/dist\/motor\//, DUENO = /^motor\/(beta\/|archivo\/)?/;
   for (const f of GIT) { const m = f.match(/^(.*\/)(nucleo|maqueta|piezas|inspector|naves|guias)\.js$/); if (m && fs.existsSync(path.join(RAIZ, f)) && !DUENO.test(f) && !COPIA.test(f) && fs.existsSync(path.join(RAIZ, 'motor/beta', m[2] + '.js')) && fs.existsSync(path.join(RAIZ, m[1], 'nucleo.js'))) falla(f, 'es una copia del motor 3D: el motor es uno solo (motor/beta/ y motor/). Usalo desde ahí; ver servidor/motor_adentro.py'); }
   { const K = 'servidor/instaladores/kliva/app/web/dist/motor/', d = GIT.filter(f => f.startsWith(K) && fs.existsSync(path.join(RAIZ, f)) && fs.existsSync(path.join(RAIZ, 'motor', f.slice(K.length))) && !fs.readFileSync(path.join(RAIZ, f)).equals(fs.readFileSync(path.join(RAIZ, 'motor', f.slice(K.length))))); if (d.length) console.log(`· el instalador de Kliva lleva el motor de antes (${d.length} archivos): con su próxima versión, python3 servidor/motor_adentro.py kliva`); }
   // lo que nunca puede subir a un repositorio público

@@ -20,7 +20,7 @@ El cliente avisa antes de empezar por dónde pasan caños y cables que no están
   // el técnico de 1ª se carga igual que el ayudante; la cuadrilla de siempre es de cuad personas: socTrab socios, ofi técnicos de 1ª y el resto ayudantes
   pago1: 0, pago1En: 'mano', jornalCosto1: 0, ofi: 0, cuad: 2,
   // lo mínimo que gana un socio por cada día que va a la obra, aparte de su parte de la ganancia. cat: qué es cada trabajador, por usuario: ofi (técnico de 1ª) o ayu (ayudante)
-  socDia: 120, socMon: 'USD', cat: null,
+  socDia: 0, socMon: 'USD', cat: null,
   // BPS de cada socio (jubilación personal y patronal, y FRL) sobre lo mayor entre 15 BFC y el sueldo más alto que paga la empresa. En 0 el BPS se calcula solo
   apSoc: 22.6, baseSoc: 27719, gf: null, fondo: 0, metaP: null, metaT: null,
   // empleados que no van a la obra: { id, n, rol: ven | adm | otro, fac: factura y cobra solo comisión, sueldo, en, com, otros, trae: trabajos (ven) o días de obra (los demás) por mes, est: no | prueba | si }. tip*: el trabajo típico a mano; en 0 sale de los hechos
@@ -28,7 +28,7 @@ El cliente avisa antes de empezar por dónde pasan caños y cables que no están
   // recargos por hora: al cliente (tarde, noche, sábado o domingo) y al técnico (hora extra y descanso trabajado 100 %, nocturnidad 20 %, los mínimos de ley)
   reTarde: 100, reNoche: 50, reFinde: 100, pgExtra: 100, pgNoche: 20, pgFinde: 100, esp: [{ id: 'dc', n: 'Data center', re: 50 }, { id: 'planta', n: 'Planta industrial', re: 25 }],
   // tercerizado: se cobra por técnico y por día, con herramientas y vehículo; los materiales los pone la otra empresa. insumos: precintos, cinta y tornillos que se gastan por jornal
-  terPrecio: 120, terMon: 'USD', insumos: 0, bps: 0, dgi: 0, sueldoSocio: 0, nSocios: 2, cada: 6, reglasTer: `Ponemos los técnicos, las herramientas de mano, la ropa de seguridad y un vehículo para llevar los materiales.
+  terPrecio: 0, terMon: 'USD', insumos: 0, bps: 0, dgi: 0, sueldoSocio: 0, nSocios: 2, cada: 6, reglasTer: `Ponemos los técnicos, las herramientas de mano, la ropa de seguridad y un vehículo para llevar los materiales.
 La otra empresa entrega los equipos, cables, caños, racks y accesorios en el lugar antes de empezar.
 De lo nuestro ponemos hasta 2 bolsas de precintos y la tornillería común por trabajo. Lo que pase de ahí, y el velcro para los racks, lo entrega la otra empresa.
 Los días que no se puede trabajar por falta de materiales, permisos o acceso se cobran como medio jornal.

@@ -7,7 +7,11 @@
 <title>Oficina viva · Olumi</title>
 <meta name="description" content="Demo interactiva de Olumi: la maqueta 3D de tu oficina con el equipo, los mensajes que llegan, el depósito y las camionetas. Datos de ejemplo.">
 <link rel="icon" href="icono-192.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>/* letras propias (/letras/, OFL; antes venían de Google), con los mismos pesos que se pedían */
+@font-face{font-family:"Inter";font-weight:400;font-display:swap;src:url(../../letras/inter.woff2?v=1) format("woff2")}
+@font-face{font-family:"Inter";font-weight:500;font-display:swap;src:url(../../letras/inter.woff2?v=1) format("woff2")}
+@font-face{font-family:"Inter";font-weight:600;font-display:swap;src:url(../../letras/inter.woff2?v=1) format("woff2")}
+@font-face{font-family:"Inter";font-weight:700;font-display:swap;src:url(../../letras/inter.woff2?v=1) format("woff2")}</style>
 <style>
 /* Estética: render de producto estilo Apple. Fondo gris perla, la maqueta blanca mate apoyada sobre una base,
    vidrio esmerilado para todo lo que flota, tipografía del sistema (SF en Apple, Inter de respaldo), botones píldora.
@@ -174,8 +178,8 @@ html.en-app .ev[data-feed]{cursor:pointer}html.en-app .ev[data-feed]:hover{backg
 <p class="note">Cada área de la maqueta es una parte del menú de Olumi: tocá el depósito, la recepción o el estacionamiento y trabajás desde ahí. También podés tocar a una persona o una camioneta.</p>
 
 <script>
-// La oficina viva de Olumi (16/12, Christian: «borra la oficina y usa el motor nuevo»): la maqueta es la del motor común (motor/, armada desde
-// /motor/beta/ con servidor/olumi_motor.py), la misma de Ondi y Kliva, y se guarda para toda la empresa (config/oficina). Esta página le pone
+// La oficina viva de Olumi (16/12, Christian: «borra la oficina y usa el motor nuevo»): la maqueta es la del motor común (motor/ es
+// solo la puerta: lo abre desde /motor/beta/, sin copia), la misma de Ondi y Kliva, y se guarda para toda la empresa (config/oficina). Esta página le pone
 // encima lo que está vivo: la gente camina entre los muebles de la maqueta, se sienta en su silla, sale a la camioneta y la camioneta se va a la
 // calle; los mensajes llegan volando a su área y el panel de al lado es el menú de Olumi. La oficina dibujada a mano (la «de siempre») se sacó.
 (()=>{
@@ -799,8 +803,10 @@ function shoot(kind,to,done,from){if(matchMedia('(prefers-reduced-motion: reduce
 
 /* ---------- el pulso: la simulación corre a la par de la maqueta ---------- */
 let rT=0;
-addEventListener('message',e=>{const d=e.data||{};if('ofiPausa' in d)MOT.pausa=!!d.ofiPausa});   // la app avisa cuando la oficina no se ve
-function frame(now){requestAnimationFrame(frame);if(MOT.pausa||document.hidden){frame.last=now;return}
+addEventListener('message',e=>{const d=e.data||{};if('ofiPausa' in d){MOT.pausa=!!d.ofiPausa;quieta()}});   // la app avisa cuando la oficina no se ve
+// en pausa el motor tampoco dibuja (la gente quieta respira y lo tenía dibujando igual, tapado)
+function quieta(){const m=(mot()||{}).motor;if(m&&!!m.nodibujar!==MOT.pausa){m.nodibujar=MOT.pausa;if(!MOT.pausa)m.dirty=true}}
+function frame(now){requestAnimationFrame(frame);if(MOT.pausa)quieta();if(MOT.pausa||document.hidden){frame.last=now;return}
   const dt=Math.min(.25,(now-(frame.last||now))/1000);frame.last=now;T=now/1000;   // con pocos cuadros por segundo (un celular lento) la gente camina igual de rápido: la simulación va en pasos de 0,05 s
   const M=mot();if(!M)return;
   if(!MOT.lista){MOT.lista=1;document.getElementById('mot').classList.add('lista');ESC.firma='';if(MOT.guardarAlAbrir){MOT.guardarAlAbrir=0;setTimeout(()=>{const m=mot();if(m&&m.snapshot)guardar(m.snapshot())},1500)}}

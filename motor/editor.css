@@ -180,7 +180,7 @@ html.presenta #mmeds,html.mpausada #mmeds,html.inspector #mmeds,html.inspector #
 }
 
 /* pintar en el celular: sin título (ya está marcado en la barra), la cruz va al lado de los modos y queda un renglón más para los materiales */
-@media (max-width:760px),(max-height:520px) and (pointer:coarse){#mpin[hidden]{display:none}#mpin>*{grid-column:1/-1}#mpin .mhead{display:contents}#mpin .mhead b{display:none}#mpin .mx{grid-area:1/2;align-self:center}#mpin .mpse{grid-area:1/1}#mpin .mcos{display:flex;overflow-x:auto;scrollbar-width:none;padding:4px;margin:-4px}#mpin .mcoo{flex:0 0 88px;width:88px!important}}
+@media (max-width:760px),(max-height:520px) and (min-width:561px) and (pointer:coarse){#mpin[hidden]{display:none}#mpin>*{grid-column:1/-1}#mpin .mhead{display:contents}#mpin .mhead b{display:none}#mpin .mx{grid-area:1/2;align-self:center}#mpin .mpse{grid-area:1/1}#mpin .mcos{display:flex;overflow-x:auto;scrollbar-width:none;padding:4px;margin:-4px}#mpin .mcoo{flex:0 0 88px;width:88px!important}}
 
 /* ---------- celular: arriba el nombre y los botones; abajo, las herramientas con su nombre, que se corren con el dedo ---------- */
 @media (max-width:760px){
@@ -218,7 +218,7 @@ html:has(#mcor:not([hidden])) #mtoast,html:has(#bpla2:not([hidden])) #mtoast{top
 #bpla2{position:fixed;left:50%;top:90px;transform:translateX(-50%);z-index:5;gap:8px;padding:0 15px;height:42px;border-radius:999px;font-weight:600;background:var(--panel)}#bpla2[hidden],html.presenta #bpla2,html.mpausada #bpla2,html.inspector #bpla2{display:none}
 @media (max-width:990px),(pointer:coarse) and (max-width:1240px){#mofr,#mvar{bottom:calc(204px + env(safe-area-inset-bottom,0px))}#mvar button,#mcor button{min-height:44px}}
 @media (pointer:coarse) and (min-width:1241px){#mofr,#mvar{bottom:150px}#mvar button,#mcor button{min-height:44px}}
-@media (max-height:520px) and (pointer:coarse){#mvar,#mofr{top:62px;bottom:auto}html:has(#minfo:not([hidden])) #mvar{left:var(--iz);right:calc(var(--de) + min(330px,46vw) + 6px);width:auto;max-width:none;transform:none}}
+@media (max-height:520px) and (min-width:561px) and (pointer:coarse){#mvar,#mofr{top:62px;bottom:auto}html:has(#minfo:not([hidden])) #mvar{left:var(--iz);right:calc(var(--de) + min(330px,46vw) + 6px);width:auto;max-width:none;transform:none}}
 @media (pointer:coarse){#mcor input{height:44px}.mseg button{min-height:44px;align-content:center}}
 @media (max-width:760px){#mofr>.mx,#mofr>div>.mx{position:absolute;right:8px;top:8px}#mofr>span{padding:4px 46px 4px 2px}#mcor,#mofr,#mvar,#bpla2{top:calc(max(8px,env(safe-area-inset-top)) + 122px);bottom:auto}#mcor,#mofr,#mvar{left:8px;right:8px;width:auto;transform:none}#mcor{flex-wrap:wrap;justify-content:space-between}#mcor input{flex:1;min-width:90px}.mcoe{width:100%}.mcoe button{flex:1}#mofr{flex-direction:column;align-items:stretch;padding:12px;gap:8px}#mofr>div{flex-wrap:wrap}#mofr>div .mbtn{flex:1 1 auto;min-height:44px}html:has(#mcor:not([hidden])) :is(#mvar,#mtoast),html:has(#bpla2:not([hidden])) #mtoast{top:calc(max(8px,env(safe-area-inset-top)) + 236px)}}
 
@@ -234,7 +234,7 @@ html:has(#mcor:not([hidden])) #mtoast,html:has(#bpla2:not([hidden])) #mtoast{top
 @media (max-width:820px){#mlam{padding:0}.mlc0{height:100%;width:100%;border-radius:0;padding:max(12px,env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom,0px))}.mlz{grid-template-columns:1fr;grid-template-rows:minmax(180px,40%) minmax(0,1fr);gap:10px}.mlf{flex-wrap:wrap}.mli{flex:1 1 100%}.mlf .mbtn{flex:1}}
 
 /* ---------- celular acostado: hay ancho y casi nada de alto; las barras van en un renglón y sin nombres, y cada panel toma todo el alto de su lado (se cierra con su cruz) ---------- */
-@media (max-height:520px) and (pointer:coarse){
+@media (max-height:520px) and (min-width:561px) and (pointer:coarse){
   :root{--iz:max(8px,env(safe-area-inset-left,0px));--de:max(8px,env(safe-area-inset-right,0px))}
   .mbar,.mbar.busca{left:var(--iz);right:var(--de);top:6px;height:50px;min-height:0;flex-wrap:nowrap;gap:8px;padding:0 4px 0 11px;border-radius:16px}.mmarca{flex:1 1 0;min-width:0;min-height:0;padding:0}.mmarca span{display:none}
   .mbtns{flex:none;gap:0;margin:0 0 0 auto}.mbtns .msep,.mbtns .mbtn small{display:none}.mbtns .mbtn:not(.pri){flex:none;width:46px;min-width:46px;height:44px;padding:0;justify-content:center}.mbtns #bedit{position:static;height:44px;min-width:60px;margin-left:5px;padding:0 15px}.mbtns #bedit[aria-pressed] span{display:block}.mbtns #bedit[aria-pressed] .ic{display:none}.mbar.busca .mbus{flex:1 1 200px;order:0;height:44px;margin:0}.mbar.busca .mmarca{display:none}
