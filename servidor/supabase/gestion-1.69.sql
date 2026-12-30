@@ -1,5 +1,5 @@
 -- =====================================================================
--- Olumi 1.69 · Gestión: costos, cotizaciones por dentro, precios del proveedor y socios. SIN APLICAR (espera el «sí» de Christian). Se puede correr más de una vez.
+-- Olumi 1.69 · Gestión: costos, cotizaciones por dentro, precios del proveedor y socios. Aplicado el 30/12/2026. Se puede correr más de una vez.
 --
 -- Por qué una tabla aparte: en «docs» cualquiera del equipo puede leer casi todo (salvo sueldos). Lo que cuesta un trabajo y lo que retira un socio no pueden ir ahí:
 -- esconderlo en la pantalla no alcanza. No toca ninguna tabla, función ni regla que ya exista.
