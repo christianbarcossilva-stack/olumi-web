@@ -13004,7 +13004,7 @@ window.addEventListener('message',ofiMsg);
 const empErr=e=>{const m=String((e&&e.message)||'');return /nombre_no_coincide/.test(m)?'El nombre no coincide.':/sin_permiso/.test(m)?'No tenés permiso para eso.':/es_dueno/.test(m)?'Sos el dueño: no podés salir, podés borrar la empresa.':/no_existe/.test(m)?'Esa empresa ya no existe.':/function|schema cache|does not exist/.test(m)?'Esto todavía no está disponible. Escribinos a hola@unitytech.uy.':'No se pudo. Probá de nuevo.'};
 const realMems=()=>(MEMS||[]).filter(m=>!m.soporte);
 function orgSwitchHtml(){const ms=realMems();if(ms.length<2)return'';
-  return`<div class="panel" style="margin-bottom:12px"><label class="fld" for="orgsel2" style="max-width:420px"><span>Estás en</span><select id="orgsel2" data-orgsel>${opts(ms.map(m=>[m.org_id,(m.orgs&&m.orgs.name)||m.org_id]),ORG)}</select></label><p class="hint" style="margin:6px 0 0">Tenés acceso a ${ms.length} empresas. Elegí con cuál trabajar.</p></div>`}
+  return`<div class="panel" style="margin-bottom:12px"><label class="fld" for="orgsel2" style="max-width:420px"><span>Estás en</span><select id="orgsel2" data-orgsel>${opts(ms.map(m=>[m.org_id,(m.orgs&&m.orgs.name)||m.org_id]),ORG)}</select></label>${orgFijaHtml()}<p class="hint" style="margin:6px 0 0">Tenés acceso a ${ms.length} empresas. Elegí con cuál trabajar.</p></div>`}
 function empresaZonaHtml(){if(!ORG||SOPORTE)return'';const nm=(ORGINFO&&ORGINFO.name)||'';
   if(ROLE==='owner')return`<details class="more" style="margin-top:14px"><summary>Borrar esta empresa</summary><p class="hint">Se borran todos los datos de <b>${esc(nm)}</b> (clientes, tickets, stock, equipo e invitaciones). No se puede deshacer. Escribí el nombre exacto para confirmar.</p>
     <div class="grid"><label class="fld full" for="myorg_del"><span>Nombre de la empresa</span><input id="myorg_del" type="text" autocomplete="off" placeholder="${esc(nm)}"></label></div><div class="actions" style="margin-top:10px"><button class="btn ghost danger" data-act="myorgdel">Borrar empresa</button></div></details>`;
@@ -13674,6 +13674,8 @@ function sbErr(e){
 
 /* Mismos verbos que usaba la app: colecciones y documentos en vivo */
 const LIVE={};
+let ORGFIJA='';
+function orgFijaHtml(){return!ORG||SOPORTE?'':ORGFIJA===ORG?'<p class="hint" style="margin:8px 0 0">Entrás siempre a esta, en todos tus equipos.</p>':'<div class="actions" style="margin-top:10px"><button type="button" class="btn" data-orgfija>Entrar siempre a esta</button></div>'}
 const liveCol=c=>LIVE[c]||(LIVE[c]={map:{},cbs:[],loaded:false});
 function snapOf(col){const L=liveCol(col);const docs=Object.entries(L.map).map(([id,data])=>({id,exists:true,data:()=>data,metadata:{fromCache:false,hasPendingWrites:false}}));
   return {docs,size:docs.length,empty:!docs.length,metadata:{fromCache:false,hasPendingWrites:false},docChanges:()=>[]}}
@@ -13886,7 +13888,7 @@ function equipoHtml(){
   if(!ORG)return'';const admin=['owner','admin'].includes(ROLE)&&!SOPORTE;
   const ms=Object.values(MEMBERS).filter(m=>m.role!=='cliente').sort((a,b)=>(a.display_name||a.email||'').localeCompare(b.display_name||b.email||'','es'));
   return`<div class="vhead" style="margin-top:34px"><div><h1>Equipo</h1><p class="sub">Quién usa Olumi en ${esc((ORGINFO&&ORGINFO.name)||'tu empresa')}${PLAN?` · ${PLAN.users} de ${PLAN.max_users} usuarios del plan ${esc(PLAN.nombre)}`:''}</p></div></div>
-  ${MEMS.length>1?`<div class="panel" style="margin-bottom:12px"><label class="fld" for="orgsel" style="max-width:420px"><span>Empresa</span><select id="orgsel" data-orgsel>${opts(MEMS.map(m=>[m.org_id,(m.orgs&&m.orgs.name)||m.org_id]),ORG)}</select></label></div>`:''}<div class="panel">${admin?`<p style="margin:0 0 10px">Para sumar a alguien: que instale Olumi, cree su cuenta y elija <b>Unirme a la empresa</b> con este código. Queda esperando hasta que lo apruebes acá abajo y le elijas el rol.</p>
+  ${MEMS.length>1?`<div class="panel" style="margin-bottom:12px"><label class="fld" for="orgsel" style="max-width:420px"><span>Empresa</span><select id="orgsel" data-orgsel>${opts(MEMS.map(m=>[m.org_id,(m.orgs&&m.orgs.name)||m.org_id]),ORG)}</select></label>${orgFijaHtml()}</div>`:''}<div class="panel">${admin?`<p style="margin:0 0 10px">Para sumar a alguien: que instale Olumi, cree su cuenta y elija <b>Unirme a la empresa</b> con este código. Queda esperando hasta que lo apruebes acá abajo y le elijas el rol.</p>
     <div class="actions" style="margin-bottom:16px;align-items:center"><span class="num" style="font-size:24px;letter-spacing:.18em">${esc((ORGINFO&&ORGINFO.join_code)||'')}</span><button class="btn" data-act="copycode">Copiar código</button><button class="btn ghost" data-act="newcode">Cambiar código</button></div>`:''}
   <div class="list">${ms.map(m=>`<div class="row mrow" style="grid-template-columns:minmax(0,1fr)${admin&&m.role==='pendiente'?'':' auto'};cursor:default"><div><strong>${esc(m.display_name||m.email||'Sin nombre')}${m.user_id===ME?' (vos)':''}</strong><span class="muted">${esc(m.email||'')}</span></div>
     ${admin&&m.role==='pendiente'?pendHtml(m):admin&&m.user_id!==ME&&m.role!=='owner'?`<span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><select data-role="${esc(m.user_id)}" aria-label="Rol de ${esc(m.display_name||m.email||'')}">${opts(ROLES,m.role)}</select>${m.email?`<button class="btn ghost" data-act="pwreset:${esc(m.email)}" title="Le llega un email para elegir una contraseña nueva">Contraseña</button>`:''}</span>`:`<span class="tag t-none">${ROLEN[m.role]||m.role}</span>`}</div>`).join('')}</div>
@@ -13982,6 +13984,8 @@ async function boot(){
     if(og){mems=[...mems,{org_id:sop,role:'admin',soporte:true,orgs:{name:og.name,join_code:og.join_code}}];lsSet('olumi.org',sop)}else{localStorage.removeItem('olumi.soporte');if(lsGet('olumi.org')===sop)localStorage.removeItem('olumi.org')}}}
   }
   if(!mems.length){clearTimeout(slowT);showAuth('org');return}
+  /* 1.70: la empresa a la que entra siempre (guardada en su cuenta, vale en todos sus equipos). Dentro de la sesión puede cambiar a otra */
+  {const d=ORGFIJA=(session&&session.user&&session.user.user_metadata||{}).olumi_org||'';if(d&&!lsGet('olumi.soporte')&&!sessionStorage.getItem('olumi.ses')&&mems.some(m=>m.org_id===d))lsSet('olumi.org',d)}
   MEMS=mems;const pick=mems.find(m=>m.org_id===lsGet('olumi.org'))||mems[0];SOPORTE=!!pick.soporte;
   try{if(lsGet('olumi.geo')==='1'||/[?&]geo=1/.test(location.search)){VIVO.geoOn=true;lsSet('olumi.geo','1');setTimeout(geoStart,3000)}}catch(e){}
   ORG=pick.org_id;ROLE=pick.role;ORGINFO={id:ORG,...(pick.orgs||{})};lsSet('olumi.org',ORG);
@@ -16793,6 +16797,8 @@ document.head.insertAdjacentHTML('beforeend',`<style id="gs169">.vpdf{position:f
 /* === fin 1.69 === */
 /* === 1.70 · Prospectos (Christian 30/12: «cómo dejamos registro de los clientes que vamos contactando… que Girvo mande los correos y cargue lo enviado en Olumi… cuántas empresas contactamos por día»)
    La pantalla vive en gestion/prospectos.js; acá, los enganches. Son docs normales (docs/prospectos y docs/config/prospectos): funciona sin tocar el servidor. Girvo los lee y anota con auto_prospecto_* */
+/* a qué empresa entra quien tiene más de una (Christian, 30/12: «que no entre más como predeterminado…») */
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-orgfija]');if(!b)return;b.disabled=true;const{error}=await SB.auth.updateUser({data:{olumi_org:ORG}});b.disabled=false;if(error){toast('No se pudo guardar. Probá de nuevo con señal.');return}ORGFIJA=ORG;toast(`Listo: desde ahora entrás siempre a ${ORGINFO.name}`);sr()});
 COLS.push('prospectos');D.prospectos={};
 {const _v=viewOk;viewOk=v=>v==='prospectos'?gsEq()&&!isTec()&&_v('pipeline'):_v(v)}
 Object.assign(gsApp,{put,borra:remove,error:handleErr,abre:openSheet0,repinta:(t,id)=>psHoja(t,id||null),cierra:closeSheet,sh:()=>SH||{},wa:waUrl,empresa:()=>CFG,jefe:()=>isLead()&&!readonly,sale:u=>{if(u.startsWith('mailto:'))location.href=u;else window.open(u,'_blank','noopener')},
