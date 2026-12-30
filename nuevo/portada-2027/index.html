@@ -11,7 +11,7 @@
 <meta property="og:type" content="website"><meta property="og:locale" content="es_UY"><meta property="og:site_name" content="Unity Tech"><meta property="og:title" content="Unity Tech: instalamos y programamos la tecnología de tu empresa"><meta property="og:description" content="Redes, cámaras y accesos, instalados y con su propio software. Un solo equipo responde por todo."><meta property="og:image" content="https://unitytech.uy/nuevo/portada-2027/img/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/inicio/marca.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/inicio/icono-180.png">
 <link rel="preload" href="/letras/recursive.woff2?v=1" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="img/lugar.webp" imagesrcset="img/lugar-m.webp 1280w, img/lugar.webp 1920w, img/lugar-g.webp 2560w" imagesizes="max(104vw, 246svh - 276px)" media="(min-width:820.1px), (orientation:landscape)" as="image" fetchpriority="high">
+<link rel="preload" href="img/lugar.webp" imagesrcset="img/lugar-m.webp 1280w, img/lugar.webp 1920w, img/lugar-g.webp 2560w, img/lugar-x.webp 3600w" imagesizes="calc(246svh - 276px)" media="(min-width:820.1px), (orientation:landscape)" as="image" fetchpriority="high">
 <link rel="preload" href="img/lugar-c.webp" media="(max-width:820px) and (orientation:portrait)" as="image" fetchpriority="high">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Unity Tech","url":"https://unitytech.uy/","logo":"https://unitytech.uy/inicio/icono-180.png","email":"hola@unitytech.uy","address":{"@type":"PostalAddress","addressLocality":"Montevideo","addressCountry":"UY"},"sameAs":["https://www.instagram.com/unitytech.uy/","https://www.tiktok.com/@unitytech.uy"],"description":"Empresa instaladora y de software. Instala redes, fibra óptica, wifi, cámaras y control de acceso, y hace los programas que los manejan.","makesOffer":[{"@type":"Offer","itemOffered":{"@type":"Service","name":"Instalación de redes, fibra óptica, wifi, racks, cámaras y control de acceso"}},{"@type":"Offer","itemOffered":{"@type":"SoftwareApplication","name":"Olumi","url":"https://unitytech.uy/olumi/","applicationCategory":"BusinessApplication"}},{"@type":"Offer","itemOffered":{"@type":"SoftwareApplication","name":"Ondi","url":"https://unitytech.uy/ondi/","applicationCategory":"BusinessApplication"}},{"@type":"Offer","itemOffered":{"@type":"SoftwareApplication","name":"Kliva","url":"https://unitytech.uy/kliva/","applicationCategory":"SecurityApplication"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Software a medida"}}]}</script>
 <style>
@@ -64,9 +64,9 @@ main{position:relative}
 .escena{position:relative;height:100svh;min-height:600px;max-height:1200px;--x:58%;overflow:clip;background:var(--gris)}
 .cara{position:absolute;inset:0;display:grid;grid-template-rows:1fr auto}
 .esc{position:relative;container-type:size;overflow:clip}
-.lz{position:absolute}.lz img,.lz svg{position:absolute;inset:0;width:100%;height:100%}
+.lz{position:absolute}.lz img,.lz svg{position:absolute;inset:0;width:100%;height:100%}.lug{overflow:visible}
 .cable .lz{left:var(--fx,50%);top:72%;width:max(100cqw,177.78cqh);aspect-ratio:16/9;translate:calc(-1*var(--fx,50%)) -72%}
-.lugar .lz{left:50%;bottom:0;width:max(246.2cqh,104cqw);aspect-ratio:2.4615;translate:-54.2% 0}
+.lugar .lz{left:50%;bottom:0;width:246.2cqh;aspect-ratio:2.4615;translate:-54.2% 0}
 .h1{position:absolute;left:var(--m);top:calc(var(--nav) + 1.2cqh);font-size:clamp(34px,min(7.9vw,14.4cqh,calc((100vw - 2*var(--m))/(var(--lc,19)*.572))),164px);line-height:.93;letter-spacing:-.035em;white-space:nowrap;font-weight:900;font-variation-settings:'CASL' 1,'MONO' 0}
 .h1.real>span,.ren{display:block}.pal{display:inline-block;white-space:nowrap}.js .h1.real{color:transparent}
 /* cada palabra de su lado */
@@ -203,9 +203,11 @@ form .fb{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}form [hidden]{disp
 .tuyo .bt{height:60px;border-radius:0;background:#000;color:#fff;border-color:#000;font-variation-settings:'CASL' 0,'MONO' 1;letter-spacing:-.04em;font-weight:520}.tuyo .bt:hover{background:#fff;color:#000}
 .tuyo i{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--c);margin-left:-5px;box-shadow:0 0 0 2px var(--gris)}
 
-/* pantallas muy anchas: la maqueta no se estira, se funde con la pared */
-@media (min-aspect-ratio:5/2) and (min-width:821px){.lugar .lz{width:246.2cqh}.lugar .cara>.esc>.lz{-webkit-mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}}
-@media (max-height:760px){.ano.alto,.lug .alto{display:none}}
+/* la maqueta manda por el alto: si la pantalla es más ancha, la foto se funde con la pared; si es baja, se achica para no tapar el título */
+@container (min-aspect-ratio:2.1){.lugar>.cara>.esc>.lz{-webkit-mask:linear-gradient(90deg,#000 91%,transparent);mask:linear-gradient(90deg,#000 91%,transparent)}}
+@container (min-aspect-ratio:2.45){.lugar>.cara>.esc>.lz{-webkit-mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}}
+@media (max-height:780px) and (min-width:821px){.lugar .lz{width:232cqh}.lugar .lz img{-webkit-mask:linear-gradient(transparent,#000 14%);mask:linear-gradient(transparent,#000 14%)}}
+@media (max-height:640px){.ano.alto,.lug .alto{display:none}}
 @media (max-width:1080px){.nav ul .aa{display:none}.nav{gap:22px}.nav ul{gap:22px}}
 @media (max-width:960px){.nav ul .ab{display:none}}
 @media (max-width:820px){
@@ -215,7 +217,7 @@ form .fb{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}form [hidden]{disp
 .nav.abierta{z-index:60;background:var(--gris);height:auto;min-height:100dvh;flex-wrap:wrap;align-content:flex-start;padding-top:9px}.nav.abierta ul.enl{display:block;width:100%;order:9;margin-top:18px}.nav.abierta ul.enl>li>*{font-size:26px;min-height:56px;width:100%;border-top:2px solid #000;font-weight:750;font-variation-settings:'CASL' 1,'MONO' 0}.nav.abierta>.bt{display:flex;order:10;width:100%;margin-top:18px}
 .nav.abierta+.nav.neg{display:none}.nav.abierta .panel ul{display:block}.nav.abierta .panel{position:static;border:0;width:100%;padding:0;background:none;color:inherit}.nav.abierta .panel li a{grid-template-columns:14px 1fr;font-size:17px;min-height:48px!important}.nav.abierta .panel span{display:none}
 .escena{min-height:640px;--fx:55.5%}
-.h1{font-size:clamp(30px,min(14.4vw,9.6cqh,calc((100vw - 2*var(--m))/(var(--lc,11)*.575))),92px);top:calc(var(--nav) + 6px);line-height:.94}.cable .cara>.esc>.lz{-webkit-mask:linear-gradient(transparent 4%,#000 26%);mask:linear-gradient(transparent 4%,#000 26%)}
+.h1{font-size:clamp(30px,min(14.4vw,9.6cqh,calc((100vw - 2*var(--m))/(var(--lc,11)*.575))),92px);top:calc(var(--nav) + 6px);line-height:.94}.cable>.cara>.esc>.lz{-webkit-mask:linear-gradient(transparent 4%,#000 26%);mask:linear-gradient(transparent 4%,#000 26%)}
 .cable .lz{top:100%;translate:calc(-1*var(--fx)) -100%;width:max(100cqw,122cqh)}.dato{left:58.6%;font-size:12px;padding:1px .5em}.dato.v{display:none}
 .dos .h1{display:block;font-size:clamp(34px,min(12cqh,calc((100vw - 2*var(--m))/(var(--lc,12)*.575))),110px)}.dos .h1>*+*{padding:0}
 .ano.d,.lug .g.d{display:none}
@@ -267,9 +269,9 @@ form .fb{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}form [hidden]{disp
 <section class="escena lugar dos" data-arte="lugar" id="inicio">
   <div class="cara">
     <div class="esc">
-      <div class="lz"><picture><source media="(max-width:820px) and (orientation:portrait)" srcset="img/lugar-c.webp"><img src="img/lugar.webp" srcset="img/lugar-m.webp 1280w, img/lugar.webp 1920w, img/lugar-g.webp 2560w" sizes="max(104vw, 246svh - 276px)" width="1920" height="780" alt="Maqueta de una empresa cortada al medio: un galpón con estanterías donde un técnico cuelga una cámara, y al lado dos plantas de oficinas con su rack. Los cables de colores recorren las paredes y salen por abajo de la tierra" fetchpriority="high"></picture></div>
+      <div class="lz"><picture><source media="(max-width:820px) and (orientation:portrait)" srcset="img/lugar-c.webp"><img src="img/lugar.webp" srcset="img/lugar-m.webp 1280w, img/lugar.webp 1920w, img/lugar-g.webp 2560w, img/lugar-x.webp 3600w" sizes="calc(246svh - 276px)" width="1920" height="780" alt="Maqueta de una empresa cortada al medio: un galpón con estanterías donde un técnico cuelga una cámara, y al lado dos plantas de oficinas con su rack. Los cables de colores recorren las paredes y salen por abajo de la tierra" fetchpriority="high"></picture></div>
       <h1 class="h1 real"><span>Instalamos.</span> <span>Programamos.</span></h1>
-      <div class="lz" aria-hidden="true"><picture><source media="(max-width:820px) and (orientation:portrait)" srcset="img/lugar-hilos-c.webp"><img src="img/lugar-hilos.webp" srcset="img/lugar-hilos-m.webp 1280w, img/lugar-hilos.webp 1920w, img/lugar-hilos-g.webp 2560w" sizes="max(104vw, 246svh - 276px)" width="1920" height="780" alt=""></picture></div>
+      <div class="lz" aria-hidden="true"><picture><source media="(max-width:820px) and (orientation:portrait)" srcset="img/lugar-hilos-c.webp"><img src="img/lugar-hilos.webp" srcset="img/lugar-hilos-m.webp 1280w, img/lugar-hilos.webp 1920w, img/lugar-hilos-g.webp 2560w, img/lugar-hilos-x.webp 3600w" sizes="calc(246svh - 276px)" width="1920" height="780" alt=""></picture></div>
     </div>
     <div class="tira"><p>Redes, cámaras y accesos, instalados y con su propio software. Un solo equipo responde por todo.</p><div><a class="bt" href="#contacto">Pedir presupuesto</a><a class="bt b" href="#hacemos">Ver qué hacemos</a></div></div>
   </div>

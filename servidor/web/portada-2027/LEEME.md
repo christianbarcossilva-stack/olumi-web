@@ -30,7 +30,7 @@ Se trabaja en una carpeta con `render/` adentro (ahí van estos archivos, `rec-m
 - `hilos.py 6` + `cable.py`: el cable abierto. `trazos.py` pasa sus hilos a trazos.
 - `pares.py cual=camara|lector|patchera|escalera|corte`: las otras cinco.
 - `capas.py`: saca cada tamaño y la capa con transparencia. `base.py`: materiales, tubos y luz.
-La luz de la maqueta: `sol=2.7 cielo=1.65 fondo=C3C9C5 vh=9.6 vw=34 vz=8.5 v1=-8.9 v2=5 exp=.12`, 2560×1040, 80 muestras.
+La luz de la maqueta: `sol=2.7 cielo=1.65 fondo=C3C9C5 vh=9.6 vw=34 vz=8.5 v1=-8.9 v2=5 exp=.12`, 3600×1462, 72 muestras (22 minutos en dos núcleos).
 
 ## Qué cambia respecto de la portada de hoy
 Hoy la portada muestra el motor 3D en vivo, el tablero con señales del servidor y «Lo nuevo». Acá eso no está: el motor queda en `/ondi/`, las novedades son cuatro y las señales del servidor no van. Si Christian las quiere, se suman.

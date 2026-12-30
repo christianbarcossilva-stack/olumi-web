@@ -40,6 +40,7 @@ for k,S in d['lineas'].items():
         a,b=sorted([(s[0],s[1]),(s[2],s[3])]); U[(round(a[0]),round(a[1]),round(b[0]),round(b[1]))]=(*a,*b)
     S=[s for s in U.values() if math.hypot(s[2]-s[0],s[3]-s[1])>(2.4 if k in 'fv' else 1.8)]
     if k=='f': S=[s for s in S if not(abs(s[2]-s[0])>.7 and abs(s[3]-s[1])>.7 and math.hypot(s[2]-s[0],s[3]-s[1])<9)]   # puntitas en diagonal de las piezas que asoman
+    if k in 'te': S=[tuple(-500 if i in (0,2) and v<=-15 else 1500 if i in (0,2) and v>=1015 else v for i,v in enumerate(s)) for s in S]   # la tierra sigue hasta el borde de cualquier pantalla
     R[k]=''.join(rel(simple(P,.12)) for P in cadenas(S))
 def limpio(P,esp=24):   # sin las vueltas que da el cable hacia el fondo: de frente se leen como puntas de flecha
     P=[tuple(p) for p in P]; k=1
@@ -74,7 +75,7 @@ def curvo(P,r=5):   # todas las esquinas con el mismo radio
         o+=f'L{f(p0[0])} {f(p0[1])}Q{f(b[0])} {f(b[1])} {f(p1[0])} {f(p1[1])}'
     return o+f'L{f(P[-1][0])} {f(P[-1][1])}'
 C={}
-for i,P in d['cables']: P=[(min(1030,max(-30,x)),y) for x,y in P]; C.setdefault(i,[]).append(curvo(limpio(P)))
+for i,P in d['cables']: P=[(min(1500,max(-500,x)),y) for x,y in P]; C.setdefault(i,[]).append(curvo(limpio(P)))
 R['sil']=''.join('M'+'L'.join(f'{f(x)} {f(y)}' for x,y in P)+'Z' for P in d['sil']); R['k']={n:'M'+'L'.join(f'{f(x)} {f(y)}' for x,y in P)+'Z' for n,P in d['conos'].items()}
 R['c']=[[i,''.join(v)] for i,v in sorted(C.items())]; R['q']={n:[i,x,y] for n,i,x,y in d['equipos']}
 json.dump(R,open(sys.argv[2],'w'),separators=(',',':')); import os,gzip; b=open(sys.argv[2],'rb').read(); print(len(b)//1024,'KB',len(gzip.compress(b))//1024,'KB comprimido',{k:len(v) for k,v in R.items() if isinstance(v,str)})
