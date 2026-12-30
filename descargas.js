@@ -695,3 +695,20 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
   // si la persona cambia el idioma en el pie, idiomas.js recarga la página: no hace falta escuchar nada más
 })();
+
+// Al día (29/12, Christian vio la 0.6.1 en una pestaña abierta de antes con la 0.7.0 ya publicada): al volver a una pestaña que quedó un rato atrás,
+// si la página publicada pide otra versión de este archivo, se recarga sola. No lo hace con algo a medio escribir ni con la hoja de la descarga abierta.
+(() => {
+  const V = /descargas\.js\?v=(\d+)/, esta = (V.exec((document.currentScript || {}).src || '') || [])[1]; if (!esta) return;
+  let fue = 0;
+  const ocupada = () => document.querySelector('dialog[open]') || [...document.querySelectorAll('input:not([type=radio]):not([type=checkbox]),textarea')].some(i => i.offsetParent && i.value !== i.defaultValue);
+  const mirar = async () => {
+    try {
+      const hay = (V.exec(await (await fetch(location.pathname, { cache: 'no-store' })).text()) || [])[1];
+      if (!hay || hay === esta || ocupada() || sessionStorage.getItem('utdl.aldia') === hay) return;
+      sessionStorage.setItem('utdl.aldia', hay); location.reload();   // una vez por versión: nunca da vueltas
+    } catch (e) { /* sin red o sin guardado: queda como está */ }
+  };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) fue = Date.now(); else if (fue && Date.now() - fue > 60000) mirar(); });
+  addEventListener('pageshow', e => { if (e.persisted) mirar(); });
+})();

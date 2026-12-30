@@ -7,6 +7,7 @@
 <meta name="kliva-mode" content="demo">
 <meta name="theme-color" content="#030304">
 <meta name="google" content="notranslate">
+<meta name="kliva-build" content="0.7.1">
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzOCAzOCI+PHJlY3Qgd2lkdGg9IjM4IiBoZWlnaHQ9IjM4IiByeD0iMTAiIGZpbGw9IiMxRTFGMjMiLz48ZyBmaWxsPSJub25lIiBzdHJva2U9IiNGM0Y0RjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI+PHBhdGggZD0iTTEyIDl2MjAiIHN0cm9rZS13aWR0aD0iMy4yIi8+PHBhdGggZD0iTTE0LjUgMTkuNWw5LTguMyIgc3Ryb2tlLXdpZHRoPSIyLjQiLz48cGF0aCBkPSJNMTYuNSAyMS41TDI1IDI5IiBzdHJva2Utd2lkdGg9IjEuNCIgc3Ryb2tlLWRhc2hhcnJheT0iMS42IDIuNCIgb3BhY2l0eT0iLjYiLz48L2c+PGNpcmNsZSBjeD0iMjYuNSIgY3k9IjkuNSIgcj0iMi44IiBmaWxsPSIjOUQ3Q0ZGIi8+PC9zdmc+Cg==">
 <title>Kliva</title>
 <script>
@@ -531,6 +532,9 @@ button.row:hover { background: var(--surface-2); }
 .opt b { display: block; font-weight: 600; overflow-wrap: anywhere; }
 .opt small { display: block; color: var(--muted); font-size: 13px; }
 .toast { position: fixed; left: 50%; bottom: 104px; z-index: 30; transform: translateX(-50%); max-width: min(92vw, 520px); padding: 11px 18px; border-radius: 999px; background: var(--fg); color: var(--bg); font-weight: 600; box-shadow: 0 10px 30px rgb(0 0 0 / .35); }
+#aldia { position: fixed; left: 50%; bottom: 104px; z-index: 29; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; width: max-content; max-width: min(92vw, 560px); padding: 8px 8px 8px 18px; border-radius: 999px;
+  background: var(--surface); color: var(--fg); font-weight: 600; box-shadow: inset 0 0 0 1px var(--line), 0 18px 44px -14px rgb(0 0 0 / .55); -webkit-backdrop-filter: blur(22px) saturate(170%); backdrop-filter: blur(22px) saturate(170%); }
+@media (max-width: 560px) { #aldia { flex-wrap: wrap; justify-content: center; border-radius: 24px; padding: 14px; } #aldia span { flex: 1 1 100%; text-align: center; } }
 .toast[data-tone="deny"] { background: var(--deny); }
 @media (prefers-reduced-motion: no-preference) {
   .sheet-panel { animation: sheet var(--t3) var(--mo) both; }
@@ -3180,6 +3184,7 @@ const settings = {
   datos: () => html`
     <section class="card"><div class="card-head"><h2>Dónde están<small>Se eligió en la primera instalación y queda en el archivo config.json del servidor</small></h2></div>
       <dl class="facts"><dt>Base de datos</dt><dd>${S.engine === 'postgres' ? 'PostgreSQL, en el servidor que eligió la empresa' : 'Local, en este mismo servidor'}</dd><dt>Versión</dt><dd>Kliva ${S.version}</dd></dl>
+      ${S.update ? html`<div class="form-actions"><button class="btn" type="button" data-action="nuevo-ver">Actualizar a la ${S.update}</button></div>` : ''}
       ${S.api.demo && !isApp() ? html`<div class="form-actions"><button class="btn" type="button" data-action="wizard-preview">Ver el asistente de primera instalación</button></div>` : ''}</section>
     <section class="card"><div class="card-head"><h2>Tus datos son tuyos<small>Una copia completa para guardar o para llevarte</small></h2></div>
       <p class="muted">Empresas, lugares, equipos, puertas, zonas, turnos, personas con sus tarjetas y usuarios, en un archivo. Nunca incluye contraseñas ni claves.</p>
@@ -4323,6 +4328,54 @@ forms['device-people'] = async (form, v) => {
   toast(r.skipped.length ? `${count(r.added, 'persona traída', 'personas traídas')}; ${r.skipped.length} no: ${r.skipped[0].why}` : count(r.added, 'persona traída', 'personas traídas'), r.skipped.length ? 'deny' : undefined);
 };
 
+// Al día (29/12): nadie se queda con una versión vieja abierta, como en Ondi. Al volver a la pestaña y cada unos minutos se mira qué versión hay en
+// el servidor: si la persona no está haciendo nada, la página se recarga sola (una vez por versión); si está en algo, sale un aviso y decide ella.
+// Y a la instaladora se le avisa cuando se publicó un Kliva más nuevo que el que tiene instalado (S.update, lo trae el servidor).
+const ESTA = document.querySelector('meta[name="kliva-build"]')?.content ?? '', QUIETA_MS = 45_000;
+let toque = performance.now(), fue = 0, volvio = false, avisoAlDia = null;
+for (const e of ['pointermove', 'pointerdown', 'wheel', 'keydown', 'touchstart']) window.addEventListener(e, () => { toque = performance.now(); volvio = false; }, { capture: true, passive: true });
+const quieta = () => !sheet.isOpen && !palette.isOpen && S.view !== 'plano' && !document.fullscreenElement
+  && !$$('input, textarea').some(i => i.offsetParent && !/^(checkbox|radio|hidden|color|range)$/.test(i.type) && i.value !== i.defaultValue) && (volvio || performance.now() - toque > QUIETA_MS);
+
+function pintaAlDia() {
+  let el = $('#aldia');
+  if (!avisoAlDia) return el?.remove();
+  if (!el) { el = document.createElement('div'); el.id = 'aldia'; el.setAttribute('role', 'status'); document.body.append(el); }
+  el.innerHTML = avisoAlDia;
+}
+const recargar = hay => { try { sessionStorage.setItem('kliva.aldia', hay); } catch { /* sin guardado, igual se recarga */ } location.reload(); };
+async function mirarAlDia() {
+  if (!ESTA || isApp() || !S.api || document.hidden || navigator.onLine === false) return;
+  const hay = S.api.demo ? (await (await fetch('version.json', { cache: 'no-store' })).json()).version : (await S.api.get('/api/state')).version;
+  if (!hay || hay === ESTA) return;
+  let ya = hay; try { ya = sessionStorage.getItem('kliva.aldia'); } catch { /* sin guardado no se recarga sola: solo se avisa */ }
+  if (ya !== hay && quieta()) return recargar(hay);
+  avisoAlDia = html`<span>Kliva se actualizó.</span><button class="btn sm pri" type="button" data-action="aldia-recargar" data-id="${hay}">Actualizar</button>`;
+  pintaAlDia();
+}
+const mirar = () => { mirarAlDia().catch(() => {}); };   // sin red no pasa nada: se mira de nuevo después
+actions['aldia-recargar'] = el => recargar(el.dataset.id);
+document.addEventListener('visibilitychange', () => { if (document.hidden) fue = performance.now(); else { volvio = performance.now() - fue > 20_000; mirar(); } });
+window.addEventListener('pageshow', e => { if (e.persisted) { volvio = true; mirar(); } });
+window.addEventListener('online', mirar);
+setInterval(mirar, 3 * 60_000);
+
+// ── Hay un Kliva más nuevo publicado ──
+function avisarNuevo() {
+  if (!S.update || saved.get('kliva.nuevo') === S.update || avisoAlDia) return;
+  avisoAlDia = html`<span>Hay una versión nueva de Kliva.</span><button class="btn sm pri" type="button" data-action="nuevo-ver">Ver cómo</button><button class="btn sm" type="button" data-action="nuevo-luego">Ahora no</button>`;
+  pintaAlDia();
+}
+const cierraNuevo = () => { saved.set('kliva.nuevo', S.update); avisoAlDia = null; pintaAlDia(); };
+actions['nuevo-luego'] = cierraNuevo;
+actions['nuevo-ver'] = () => { cierraNuevo(); sheet.open('Actualizar Kliva', html`
+    <dl class="facts"><dt>Tenés la</dt><dd>${S.version}</dd><dt>Está la</dt><dd>${S.update}</dd></dl>
+    <ul class="stack muted" style="gap:8px">
+      <li>En la computadora donde está instalado Kliva, bajá el instalador nuevo y abrilo: se pone encima del que está.</li>
+      <li>Los datos, los usuarios y la licencia siguen igual.</li>
+      <li>Kliva no responde durante un minuto, más o menos. Mientras tanto los equipos siguen abriendo a quien ya tienen cargado.</li></ul>
+    <div class="form-actions"><a class="btn pri" href="https://unitytech.uy/descargas/#kliva" target="_blank" rel="noopener">Ir a la descarga</a></div>`); };
+
 // Arranque, menú, ingreso, instalación y lo que llega en vivo.
 // El menú: lo de todos los días arriba; lo de la empresa (equipos, conexiones y sus ajustes) abajo; y aparte, solo para quien instala
 // y vende Kliva, la parte de la instaladora (clientes, licencia, servidor, seguridad, copias). El cliente nunca ve esa parte.
@@ -4538,6 +4591,7 @@ function handleLive(type, data) {
     status();
   } else if (type === 'online' && S.linkDown) {
     S.linkDown = false;
+    mirar();   // al actualizar Kliva el servidor se corta y vuelve: ahí mismo se ve si cambió la versión
     status();   // el aviso «Sin conexión con el servidor» se va en el momento (si los datos no cambiaron, el panel no se vuelve a dibujar y quedaba puesto)
     refreshSoon('overview', 'sites', 'devices', 'doors', 'levels', 'people', 'feed', 'notices');
   } else if (type === 'expired') {
@@ -4649,7 +4703,7 @@ forms.setup = async (_form, v) => {
 async function enter() {
   try {
     const me = await S.api.get('/api/me');
-    Object.assign(S, { me: me.user, org: me.org, license: me.license, engine: me.engine, security: me.security, companies: me.companies ?? [] });
+    Object.assign(S, { me: me.user, org: me.org, license: me.license, engine: me.engine, security: me.security, companies: me.companies ?? [], update: me.update ?? null });
   } catch (e) {
     if (e.status !== 401) throw e;
     if (S.api.hasSession()) { S.api.setSession(null); showLogin(); }   // si no, ya la cerró el aviso de sesión vencida, con su mensaje
@@ -4663,6 +4717,7 @@ async function enter() {
   await route();
   S.stop?.();
   S.stop = S.api.stream(onLive);
+  avisarNuevo();
 }
 
 async function boot() {

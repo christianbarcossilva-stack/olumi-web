@@ -119,6 +119,7 @@ select:focus { outline: none; box-shadow: inset 0 0 0 2px var(--accent); }
 .paso button { width: 40px; height: 40px; border: 0; border-radius: 50%; background: none; color: var(--fg); font: 600 22px var(--text); cursor: pointer; }
 .paso output { min-width: 34px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
 .extra { display: flex; align-items: center; gap: 12px; font-size: 15.5px; color: var(--muted); }
+@media (max-width: 560px) { .extra { flex-wrap: wrap; } .extra > span:first-child { flex: 1; } #xPr { flex: 1 1 100%; } }
 .total { display: grid; gap: 2px; text-align: right; }
 .total b { font-size: 24px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .total small { color: var(--muted); font-size: 14px; }
@@ -135,6 +136,9 @@ footer a { text-decoration: none; } footer a:hover { color: var(--fg); }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 <link rel="stylesheet" href="/kliva/instalar.css?v=1">
+<!-- los idiomas de las webs, con el diccionario propio de esta página (i18n/) -->
+<script src="/idiomas.js?v=4" data-app="web" data-dic="/kliva/cuenta/i18n/" data-v="1" data-langs="es,en,pt"></script>
+<style>.fidioma-fila { flex: 1 1 100%; margin-top: 6px; --idm-acento: #7B5CF0; --idm-acento-n: #B49CFF; }</style>
 </head>
 <body>
 <header class="top"><div class="wrap">
@@ -188,7 +192,7 @@ footer a { text-decoration: none; } footer a:hover { color: var(--fg); }
         <p class="msg" id="mNueva" role="status"></p>
       </form>
       <div id="in" hidden>
-        <div class="me"><span class="av" id="av"></span><div><b id="yoNom"></b><small id="yoMail"></small></div></div>
+        <div class="me"><span class="av" id="av"></span><div data-noi18n><b id="yoNom"></b><small id="yoMail"></small></div></div>
         <p class="msg" id="mIn" role="status"></p>
         <div class="state"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><p>Sin licencia, Kliva funciona con hasta 2 equipos. Para conectar más equipos, pedí tu licencia: te llega a este email.</p></div>
         <div class="acts">
@@ -251,7 +255,7 @@ footer a { text-decoration: none; } footer a:hover { color: var(--fg); }
   </section>
 </div></main>
 
-<footer><div class="wrap"><a href="/kliva/">Kliva</a><a href="/kliva/beta/">Probar Kliva</a><a href="/kliva/privacidad/">Privacidad</a><a href="/kliva/soporte/">Soporte</a><a href="/">Unity Tech</a></div></footer>
+<footer><div class="wrap"><a href="/kliva/">Kliva</a><a href="/kliva/beta/">Probar Kliva</a><a href="/kliva/privacidad/">Privacidad</a><a href="/kliva/soporte/">Soporte</a><a href="/">Unity Tech</a><div class="fidioma-fila"><span data-idiomas></span></div></div></footer>
 
 <script src="/olumi/app/config.js"></script>
 <script src="/olumi/app/vendor/supabase.js"></script>
@@ -579,6 +583,6 @@ footer a { text-decoration: none; } footer a:hover { color: var(--fg); }
 })();
 </script>
 <script src="/kliva/instalar.js?v=1"></script>
-<script src="/descargas.js?v=17" defer></script>
+<script src="/descargas.js?v=18" defer></script>
 </body>
 </html>
