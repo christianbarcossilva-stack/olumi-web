@@ -36,6 +36,12 @@
 .gfs+.gfs{margin-top:14px}
 .gfs{align-items:end}
 .gfs:has(small){align-items:start}
+.gmon2{display:flex;align-items:center;gap:12px;margin:0 0 14px;color:var(--muted);font-size:14px;font-weight:500}
+.ghor{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;margin-top:4px}
+.ghor .gchk{margin:0}
+.ghe{margin:-4px 0 12px}
+.gpar h3{margin:20px 0 10px;font-size:15px}
+.gpar .gq+h3{margin-top:18px}
 .gpq{display:flex;flex-wrap:wrap;gap:14px 28px;margin-bottom:16px}
 .gpq>div{display:grid;gap:6px;font-size:14px}
 .gpq span{color:var(--muted);font-weight:500}
@@ -140,6 +146,7 @@
 .ga.mal{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--fg)}
 .gver{display:grid;gap:8px;margin:16px 0;font-size:14px;color:var(--muted)}
 .gver[hidden]{display:none}
+.gver[hidden]+.gfin{margin-top:16px}
 .gver .seg{display:flex}
 .gver .seg button{flex:1;white-space:nowrap}
 .gcero{display:block;margin:14px auto 0!important}
@@ -270,9 +277,9 @@
 .gchk{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:8px;font-size:15px;cursor:pointer}
 .gchk input{width:20px;height:20px;accent-color:var(--accent)}
 .gveh{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.1fr) repeat(2,minmax(0,1fr)) auto;gap:10px;align-items:end;margin-bottom:12px}
-.gpar .gc:nth-child(3) .gfs{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:16px}
+.gpar .gviat .gfs{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:16px}
 @media(max-width:1240px){.g2{grid-template-columns:minmax(0,1fr) 304px}.gsis{grid-template-columns:repeat(4,minmax(0,1fr))}.gls{column-gap:22px}.gpar{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:1060px){.gs-cot .g2,.gso{grid-template-columns:minmax(0,1fr)}.gpan{position:static}.gbar:not(:empty){position:sticky;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:5;display:flex;justify-content:space-between;gap:16px;padding:11px 18px;border-radius:18px;background:color-mix(in srgb,var(--bg) 86%,var(--fg));box-shadow:var(--shadow),0 10px 30px rgb(0 0 0 / .3)}.gbar small,.gbar b{display:block}.gbar small{color:var(--muted);font-size:12.5px}.gbar b{font-size:17px;font-variant-numeric:tabular-nums}.gbar span+span{text-align:right}.gbar .g b{color:var(--accent-ink,var(--accent))}}
-@media(max-width:620px){.gc{padding:16px;border-radius:18px}.gpe>div:has([role=switch]){flex-wrap:wrap;gap:8px;padding:10px 0}.gpe>div:has([role=switch])>span{flex:1 0 100%}.gsis{grid-template-columns:repeat(2,minmax(0,1fr))}.gsis button{grid-template-columns:auto minmax(0,1fr);justify-items:start;align-items:center;min-height:56px;text-align:left}.gls,.gdet,.gvia,.gsob>div,.gkp,.gmks,.gmtop,.gesp .gc{grid-template-columns:minmax(0,1fr)!important}.gesp .gc{gap:12px}.gtit{grid-template-columns:minmax(0,1fr)}.git{grid-template-columns:repeat(2,minmax(0,1fr))}.git .gf:nth-child(n+4){grid-row:auto}.git .gf:first-child{grid-column:1/-1;padding-right:48px}.git>.icb{position:absolute;top:38px;right:10px}.gitv{justify-items:start}.gml{grid-template-columns:minmax(0,1fr) auto auto;gap:8px 12px}.gml>span{grid-column:1/-1}.gml label{justify-self:start;padding:0!important}.got{grid-template-columns:repeat(2,minmax(0,1fr))!important}.gcoms label{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 46px;gap:10px}.gkp .kpi{padding:14px 16px}.gveh{position:relative;grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:18px}.gveh .icb{position:absolute;right:-6px;top:-12px}.gpar .gc:nth-child(3) .gfs{grid-template-columns:repeat(2,minmax(0,1fr))}.gab{flex-wrap:wrap;gap:2px 12px;padding:6px 0}.gtabs button{padding:9px 14px!important}.gpv thead{display:none}.gpv tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 0;border-bottom:1px solid var(--line-2)}.gpv tr:last-child{border:0}.gs .gpv td{padding:0;border:0}.gpv td:nth-child(2){order:1;text-align:left;color:var(--muted)}.gpv td:nth-child(2)::before{content:'Stock ';}.gpv td.mal:nth-child(2)::before{content:''}.gpv td:nth-child(3){font-weight:700}.gpv td:nth-child(4){display:none}.gpv td:nth-child(5){order:2}.gpv td select{width:168px}.gs td,.gs th{padding:9px 5px;font-size:14px}.gtr header h2{font-size:16px}}
+@media(max-width:620px){.gsue :is(th,td):nth-child(2){display:none}.gc{padding:16px;border-radius:18px}.gpe>div:has([role=switch]){flex-wrap:wrap;gap:8px;padding:10px 0}.gpe>div:has([role=switch])>span{flex:1 0 100%}.gsis{grid-template-columns:repeat(2,minmax(0,1fr))}.gsis button{grid-template-columns:auto minmax(0,1fr);justify-items:start;align-items:center;min-height:56px;text-align:left}.gls,.gdet,.gvia,.gsob>div,.gkp,.gmks,.gmtop,.gesp .gc{grid-template-columns:minmax(0,1fr)!important}.gesp .gc{gap:12px}.gtit{grid-template-columns:minmax(0,1fr)}.git{grid-template-columns:repeat(2,minmax(0,1fr))}.git .gf:nth-child(n+4){grid-row:auto}.git .gf:first-child{grid-column:1/-1;padding-right:48px}.git>.icb{position:absolute;top:38px;right:10px}.gitv{justify-items:start}.gml{grid-template-columns:minmax(0,1fr) auto auto;gap:8px 12px}.gml>span{grid-column:1/-1}.gml label{justify-self:start;padding:0!important}.got{grid-template-columns:repeat(2,minmax(0,1fr))!important}.gcoms label{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 46px;gap:10px}.gkp .kpi{padding:14px 16px}.gveh{position:relative;grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:18px}.gveh .icb{position:absolute;right:-6px;top:-12px}.gpar .gviat .gfs{grid-template-columns:repeat(2,minmax(0,1fr))}.gab{flex-wrap:wrap;gap:2px 12px;padding:6px 0}.gtabs button{padding:9px 14px!important}.gpv thead{display:none}.gpv tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 0;border-bottom:1px solid var(--line-2)}.gpv tr:last-child{border:0}.gs .gpv td{padding:0;border:0}.gpv td:nth-child(2){order:1;text-align:left;color:var(--muted)}.gpv td:nth-child(2)::before{content:'Stock ';}.gpv td.mal:nth-child(2)::before{content:''}.gpv td:nth-child(3){font-weight:700}.gpv td:nth-child(4){display:none}.gpv td:nth-child(5){order:2}.gpv td select{width:168px}.gs td,.gs th{padding:9px 5px;font-size:14px}.gtr header h2{font-size:16px}}
 @media(max-width:620px){.gsis button:has(em){grid-template-columns:auto minmax(0,1fr) auto;gap:6px;padding:10px 9px}}
 @media(prefers-reduced-motion:reduce){.gs *{transition:none!important}}
