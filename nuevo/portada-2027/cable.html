@@ -80,7 +80,7 @@ main{position:relative}
 @keyframes corre{to{stroke-dashoffset:-310}}
 .lug .si{fill:#000}.lug .eq{fill:#000}.lug .f{stroke:#69716d;stroke-width:1}.lug .e{stroke:#2f3532;stroke-width:1}.lug .t{stroke:#fff;stroke-width:1.75}.lug .k{fill:url(#gk);stroke:var(--n7);stroke-width:.75;stroke-opacity:.55}
 .lug .on{stroke:#fff;stroke-width:1.75;animation:onda 2.6s ease-in-out infinite}@keyframes onda{0%,100%{opacity:.18}40%{opacity:.95}}
-.lug .led{stroke:var(--n3);stroke-width:3;stroke-dasharray:3 5;animation:titila 1.4s steps(4) infinite}@keyframes titila{to{stroke-dashoffset:-32}}
+.lug .led{stroke:var(--n3);stroke-width:3;stroke-dasharray:3 5;animation:titila 1.4s steps(4) infinite}@keyframes titila{to{stroke-dashoffset:-32}}.fuera path{animation-play-state:paused!important}
 .dato,.ano{position:absolute;translate:0 -50%;background:#000;padding:2px .7em;font-size:clamp(11.5px,.95vw,15px);line-height:1.3;white-space:nowrap;font-weight:450;font-variation-settings:'CASL' 0,'MONO' 1;letter-spacing:-.02em}
 .dato{left:66.5%}.dato.v{left:80%;color:#D3D8D5}.dato b,.ano b{font-weight:650;color:var(--c)}
 .ano{padding:2px .5em;font-size:clamp(11.5px,.92vw,19px)}.ano.d{left:min(80%,calc(54.2% + 50cqw - var(--m) - 21ch))!important}.ano b,.ano span{display:block}.ano span{color:#D3D8D5}.ano.una b,.ano.una span{display:inline}.ano.una span{margin-left:.7em}
@@ -369,8 +369,8 @@ Elegí los que necesitás.</h2></div>
 <section class="detras soft">
   <div><h2>Lo que no se ve.</h2><ul>
     <li><b>Cada empresa ve solo lo suyo</b><span>Las reglas están en la base de datos misma, no en la pantalla.</span></li>
-    <li><b>Una copia cada noche</b><span>De la base, los archivos y las claves. Y ya probamos recuperarla.</span></li>
-    <li><b>Todo viaja cifrado</b><span>Entre tu equipo y nuestro servidor. Las contraseñas no las puede leer nadie, nosotros tampoco.</span></li>
+    <li><b>Una copia cada noche</b><span>De la base de datos y de los archivos. Ya ensayamos recuperarla.</span></li>
+    <li><b>Todo viaja cifrado</b><span>Entre tu equipo y nuestro servidor. Tu contraseña no la puede leer nadie, nosotros tampoco.</span></li>
     <li><a href="/seguridad/">Cómo cuidamos tus datos</a></li></ul></div>
   <div><h2>Lo último.</h2><ul>
     <li><time datetime="2026-12-29">29 de diciembre</time><b>Kliva se abre en su propia ventana, en Windows y en Mac</b></li>
@@ -404,7 +404,7 @@ Elegí los que necesitás.</h2></div>
 <nav class="beta" aria-label="Versión de prueba" data-noi18n><span>Prueba. Abre con</span><a href="./">la maqueta</a><a href="cable.html" aria-current="page">el cable</a></nav>
 <script>/* solo en la versión de prueba */(function(b,t){function p(){b.style.top=scrollY+(innerWidth<821?(document.querySelector(".ltr")||t).getBoundingClientRect().bottom+10:t.getBoundingClientRect().top-46)+"px"}p();addEventListener("resize",p);addEventListener("load",p);setTimeout(p,2600)})(document.querySelector(".beta"),document.querySelector(".tira"))</script>
 <div class="tuyo" id="tuyo" aria-live="polite"><div><span id="tuyoP" aria-hidden="true"></span><span id="tuyoT"></span></div><a class="bt" href="#contacto">Pedir presupuesto</a></div>
-<script src="/idiomas.js?v=4" defer data-app="web" data-dic="/i18n/web/" data-v="29"></script>
+<script src="/idiomas.js?v=4" defer data-app="web" data-dic="/i18n/web/" data-v="30"></script>
 <script src="p27.js" defer></script>
 </body>
 </html>
