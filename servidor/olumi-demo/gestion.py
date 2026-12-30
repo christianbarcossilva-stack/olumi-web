@@ -1,9 +1,12 @@
 """Datos inventados de la demo de Gestión (los usa servidor/olumi_demo.py). Ni clientes, ni proveedores, ni precios de verdad."""
+import json, subprocess
+from pathlib import Path
 from datetime import date, timedelta
+RAIZ = Path(__file__).resolve().parents[2]
 def armar(hoy):
     H = date.fromisoformat(hoy); d = lambda n: (H - timedelta(days=n)).isoformat(); U = lambda n: f'{n:08d}-aaaa-aaaa-aaaa-aaaaaaaaaaaa'; YO = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'; LU, DI, NA, CA = U(2), U(3), U(4), U(5)
     doc = lambda col, id, **x: {'col': col, 'id': id, 'data': x}; D, G = [], []
-    P = dict(jornalCosto=4200, jornalPrecio=8500, fijosMes=120000, jornalesMes=60, ganMat=30, ganViaje=10, imprev=5, comision=0, minimo=20, viaticoDia=650, viaticoNoche=1300, hotel=1900, peaje=180, elevador=6500, gasoil=62.79, naftas=87.01, reserva=10,
+    P = dict(jornalCosto=4200, jornalPrecio=8500, fijosMes=120000, jornalesMes=60, ganMat=30, ganViaje=10, imprev=5, comision=2, com=dict(incendio=5, cctv=3, acceso=3, rack=1), comIni=50, aviso='En enero la alarma de incendio paga 5 %.', minimo=20, viaticoDia=650, viaticoNoche=1300, hotel=1900, peaje=180, elevador=6500, gasoil=62.79, naftas=87.01, reserva=10,
              vehiculos=[dict(id='v1', n='Camioneta', comb='gasoil', kml=10, desg=9), dict(id='v2', n='Furgón chico', comb='nafta', kml=12, desg=7)])
     G.append(doc('param', 'empresa', **P))
     prods = [('central-inc', 'Central de incendio, 4 zonas', 6, 210, 295), ('det-humo', 'Detector óptico de humo con base', 84, 16.5, 24), ('pulsador', 'Pulsador manual rearmable', 22, 14, 21), ('sirena-inc', 'Sirena con destello', 18, 19, 28), ('cable-inc', 'Cable incendio 2 x 1,5, por metro', 2600, .62, .95), ('bat-12', 'Batería 12 V 7 Ah', 60, 17, 25),
@@ -18,10 +21,10 @@ def armar(hoy):
     D += [doc('config', 'empresa', nombre='Instalaciones Demo', setupDone=True, cotizacion=40, rubros=['cctv', 'cableado', 'accesos', 'incendio', 'fibra']), *[doc('sueldos', u, valorHora=525, moneda='UYU') for u in (DI, NA)]]
     for i, (n, dep) in enumerate([('Clínica Prado', 'Montevideo'), ('Depósito Cerro', 'Montevideo'), ('Bodega Las Sierras', 'Lavalleja'), ('Hotel Costa Brava', 'Rocha'), ('Instituto Los Ceibos', 'Durazno')], 1): D.append(doc('clientes', f'c{i}', nombre=n, departamento=dep, telefono=f'09{i} 555 10{i}'))
     # trabajo: nombre, cliente, estado, días atrás, cotizado (precio, materiales, jornales, viaje, otros), real (materiales, viaje, otros, visitas de 2 técnicos con horas), facturado
-    def obra(i, nom, cli, est, dias, pr, mat, jor, via, otr, rm, rv, ro, visitas, fact, terminado):
+    def obra(i, nom, cli, est, dias, pr, mat, jor, via, otr, rm, rv, ro, visitas, fact, terminado, vend='', com=0):
         num, l = f'P-{40 + i:04d}', [dict(desc=nom, cant=1, unidad='global', precio=pr)]
-        G.append(doc('costeos', f'k{i}', titulo=nom, clienteId=cli, sis={}, fecha=d(dias), res=dict(precio=pr, mat=mat, mo=jor * 4200, viaje=via, otros=otr, fijos=jor * 2000, jornales=jor)))
-        D.append(doc('presupuestos', f'q{i}', numero=num, clienteId=cli, fecha=d(dias), validez=15, moneda='UYU', estado=est, iva=True, descuento=0, lineas=l, costeoId=f'k{i}', **({'obraId': f'o{i}', 'proyectoId': f'o{i}'} if est == 'aceptado' else {})))
+        G.append(doc('costeos', f'k{i}', titulo=nom, clienteId=cli, vendedor=vend, fecha=d(dias), res=dict(precio=pr, mat=mat, mo=jor * 4200, viaje=via, otros=otr + com, com=com, fijos=jor * 2000, jornales=jor)))
+        D.append(doc('presupuestos', f'q{i}', numero=num, clienteId=cli, fecha=d(dias), validez=15, moneda='UYU', estado=est, iva=True, descuento=0, lineas=l, costeoId=f'k{i}', titulo=nom, vendedor=vend, adelanto=50, **({'obraId': f'o{i}', 'proyectoId': f'o{i}'} if est == 'aceptado' else {})))
         if est != 'aceptado': return
         D.append(doc('proyectos', f'o{i}', nombre=nom, clienteId=cli, estado='terminado' if terminado else 'activo', inicio=d(dias - 3)))
         for j, (a, h) in enumerate(visitas): D.append(doc('trabajos', f't{i}{j}', titulo=nom, clienteId=cli, proyectoId=f'o{i}', fecha=d(a), tecnicos=[DI, NA], estado='terminado', llegada='08:00', salida=f'{8 + h:02d}:00'))
@@ -29,10 +32,21 @@ def armar(hoy):
         for c, m, pv in (('materiales', rm, 'Distribuidor Demo'), ('combustible', rv * .35, 'Estación'), ('hotel', rv * .4, 'Hotel'), ('comida', rv * .25, 'Viáticos'), ('otro', ro, 'Varios')):
             if m: D.append(doc('gastos', f'g{i}{c}', fecha=d(a), monto=round(m), moneda='UYU', categoria=c, proveedor=pv, trabajoId=f'pry:o{i}', estado='aprobado', por=DI))
         if fact: D.append(doc('facturas', f'f{i}', numero=f'F-{20 + i:04d}', tipo='venta', clienteId=cli, proyectoId=f'o{i}', presupuestoId=f'q{i}', fecha=d(a), vence=d(a - 15), moneda='UYU', iva=True, descuento=0, lineas=[dict(desc=nom, cant=1, unidad='global', precio=fact)], cobros=[]))
-    obra(1, 'Red y cámaras, primer piso', 'c1', 'aceptado', 16, 268000, 96000, 14, 900, 7800, 93500, 1100, 2200, [(4, 9), (3, 8), (2, 9), (1, 9), (0, 8), (0, 8), (0, 6)], 268000, True)
-    obra(2, 'Alarma de incendio de la bodega', 'c3', 'aceptado', 22, 214000, 61000, 10, 21400, 5900, 66800, 26900, 0, [(5, 9), (4, 9), (3, 9), (2, 9), (1, 8), (0, 8), (0, 8)], 214000, True)
+    obra(1, 'Red y cámaras, primer piso', 'c1', 'aceptado', 16, 268000, 96000, 14, 900, 7800, 93500, 1100, 2200, [(4, 9), (3, 8), (2, 9), (1, 9), (0, 8), (0, 8), (0, 6)], 268000, True, CA, 7100)
+    obra(2, 'Alarma de incendio de la bodega', 'c3', 'aceptado', 22, 214000, 61000, 10, 21400, 5900, 66800, 26900, 0, [(5, 9), (4, 9), (3, 9), (2, 9), (1, 8), (0, 8), (0, 8)], 214000, True, CA, 9600)
     obra(3, 'Fibra entre pabellones', 'c4', 'aceptado', 9, 342000, 104000, 16, 38600, 9800, 71000, 18200, 0, [(3, 9), (2, 9), (1, 8)], 171000, False)
-    obra(4, 'Acceso a la sala de servidores', 'c2', 'enviado', 3, 129000, 47000, 6, 700, 3600, 0, 0, 0, [], 0, False); obra(5, 'Cableado de tres salones', 'c5', 'enviado', 1, 187000, 58000, 8, 24300, 5800, 0, 0, 0, [], 0, False)
+    # dos que cotizó la vendedora con el cotizador: el precio y los renglones salen de la misma cuenta que usa la app
+    cots = [dict(id='k4', num='P-0044', titulo='Acceso y cámaras del depósito', clienteId='c2', vendedor=CA, dias=3, sis=dict(acceso={}, cctv=dict(cam=6, pre=2)), rebaja=1, items=[dict(s='cctv', n='Grabador de 16 canales, marca del cliente', prov='Otro distribuidor', cant=1, costo=190, mon='USD')], cants=dict(nvr=0), otro={}, man=dict(horas=8, resp=2, precio=None)),
+            dict(id='k5', num='P-0045', titulo='Red e incendio de tres salones', clienteId='c5', vendedor=CA, dias=1, sis=dict(red={}, incendio={}), dep='Durazno')]
+    js = '''import * as C from %s;let t="";for await(const x of process.stdin)t+=x;const{P,prods,cots}=JSON.parse(t),conv=(v,m)=>m==="USD"?v*40:v,costo=c=>k=>{let m=null;for(const x of prods)if(x.k===k&&(!m||x.costo*40<m.c))m={c:x.costo*40,cod:x.cod,stock:x.stock};return m};
+const v=1e12;console.log(JSON.stringify(cots.map(q=>{const{id,num,dias,...x}=q,c={...C.nuevo(),...x,sis:Object.fromEntries(Object.entries(x.sis).map(([k,o])=>[k,{...C.sisNuevo(k),...o}]))},R=C.calcular(c,P,costo(c),conv);if(R.falta.length||R.sinPrecio.length||R.sinItem.length)throw Error(id+" incompleta");const{margen,jCosto,...pub}=c;return{id,num,dias,cotiz:{...pub,precio:R.precio,com:R.comision,por:c.vendedor,v},lineas:C.renglones(c,R)}})))''' % json.dumps((RAIZ / 'olumi/beta/gestion/calculo.js').as_uri())
+    for q in json.loads(subprocess.run(['node', '--input-type=module', '-e', js], input=json.dumps(dict(P=P, prods=G[1]['data']['prods'], cots=cots)), capture_output=True, text=True, check=True).stdout):
+        c = q['cotiz']; G.append(doc('cotiz', q['id'], **{**c, 'fecha': d(q['dias'])})); D.append(doc('presupuestos', 'q' + q['id'][1:], numero=q['num'], clienteId=c['clienteId'], fecha=d(q['dias']), validez=30, adelanto=50, titulo=c['titulo'], vendedor=CA, moneda='UYU', estado='enviado', iva=True, descuento=0, lineas=q['lineas'], costeoId=q['id'], bloques=[]))
+    # la clínica tiene mantenimiento: 8 horas por mes y ya se usaron 3
+    next(x for x in D if x['id'] == 'c1')['data'].update(abonado=True, abonoMonto=8500, abonoMoneda='UYU', horasSoporte=8, abonoResp=2, abonoIncluye='8 horas de técnico por mes')
+    D.append(doc('trabajos', 'tman', titulo='Cámara sin imagen', clienteId='c1', cargo='soporte', fecha=d(0), tecnicos=[DI], estado='terminado', llegada='09:00', salida='12:00', horasMO=3))
+    G += [doc('reglas', 'ventas', v=1, x='El precio sale del cotizador. Si el cliente pide rebaja, sale de tu comisión.\nLa comisión se cobra mitad con el adelanto y mitad al terminar la obra.\nSeguís al cliente hasta la entrega.'), doc('reglas', 'tecnico', v=1, x='Marcás la llegada y la salida de cada visita.\nAntes de irte, fotos del trabajo terminado y firma del cliente.\nSi falta un material, avisás antes de salir.'), doc('reglas', 'todos', v=1, x='Al cliente se le contesta en el día.'),
+          doc('mercado', 'x1', k='cctv', precio=16500, quien='Competidor A', fecha=d(6), nota='8 cámaras, con grabador y caño'), doc('mercado', 'x2', k='cctv', precio=11900, quien='Competidor B', fecha=d(12), nota='Sin canalización a la vista'), doc('mercado', 'x3', k='red', precio=9200, quien='Competidor A', fecha=d(20), nota='Puesto doble')]
     G += [doc('socios', 's1', nombre='Martín Suárez', pct=60), doc('socios', 's2', nombre='Valeria Núñez', pct=40), doc('socmov', 'm1', socioId='s1', tipo='retiro', monto=15000, fecha=d(0), nota='Transferencia'), doc('socmov', 'm2', socioId='s2', tipo='retiro', monto=8000, fecha=d(0), nota='')]
     m = lambda u, n, r: dict(org_id='11111111-1111-1111-1111-111111111111', role=r, user_id=u, display_name=n, email=n.split()[0].lower().replace('í', 'i') + '@demo.uy', client_id=None, orgs=dict(name='Instalaciones Demo', join_code='ABC123'))
     F = ['presupuestos', 'facturas', 'reportes', 'gcal', 'abonos', 'inventario', 'cfe', 'marca']
