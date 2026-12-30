@@ -65,7 +65,7 @@ const escenas = $$('.escena').map((host, orden) => {
   return E;
 });
 let nxAnt = null; function barra() {   // la barra también tiene sus dos lados: sigue a la línea que pasa por debajo
-  const y = scrollY + nav.offsetHeight / 2, e = escenas.find(e => y >= e.y && y < e.y + e.host.offsetHeight); let x = 1, en = 'm'; if (e) { x = e.X; en = 'e'; } else if (ancha.matches) for (const [q, s] of ESC) if (y > q) { x = s(); en = q; }
+  const y = scrollY + nav.offsetHeight + 1, e = escenas.find(e => y >= e.y && y < e.y + e.host.offsetHeight); let x = 1, en = 'm'; if (e) { x = e.X; en = 'e'; } else if (ancha.matches) for (const [q, s] of ESC) if (y > q) { x = s(); en = q; }
   navB.classList.toggle('salta', en !== 'e' || (nxAnt !== null && nxAnt !== 'e')); nxAnt = en; navB.style.setProperty('--nx', (x * 100).toFixed(2) + '%'); }
 
 /* ── el borde: una sola línea de arriba a abajo ── */
