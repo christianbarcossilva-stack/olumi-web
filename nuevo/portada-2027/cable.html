@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="es-UY">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>/* navegadores de antes de 2023 (Windows 7 y 8): ver /viejos.js */(function(c,s){document.documentElement.classList.add('js');if(c&&c.supports&&c.supports('color','color-mix(in srgb,red,red)'))return;s=document.createElement('script');s.src='/viejos.js?v=1';document.head.appendChild(s)})(window.CSS)</script>
+<title>Unity Tech: instalamos y programamos la tecnología de tu empresa</title>
+<meta name="description" content="Redes, cámaras y accesos, instalados y con su propio software. Un solo equipo responde por todo.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#CBD0CC">
+<meta property="og:type" content="website"><meta property="og:locale" content="es_UY"><meta property="og:site_name" content="Unity Tech"><meta property="og:title" content="Unity Tech: instalamos y programamos la tecnología de tu empresa"><meta property="og:description" content="Redes, cámaras y accesos, instalados y con su propio software. Un solo equipo responde por todo."><meta property="og:image" content="https://unitytech.uy/nuevo/portada-2027/img/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/inicio/marca.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/inicio/icono-180.png">
+<link rel="preload" href="/letras/recursive.woff2?v=1" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="img/cable.webp" imagesrcset="img/cable-m.webp 1280w, img/cable.webp 1920w, img/cable-g.webp 2560w" imagesizes="max(100vw, 130svh)" as="image" fetchpriority="high">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Unity Tech","url":"https://unitytech.uy/","logo":"https://unitytech.uy/inicio/icono-180.png","email":"hola@unitytech.uy","address":{"@type":"PostalAddress","addressLocality":"Montevideo","addressCountry":"UY"},"sameAs":["https://www.instagram.com/unitytech.uy/","https://www.tiktok.com/@unitytech.uy"],"description":"Empresa instaladora y de software. Instala redes, fibra óptica, wifi, cámaras y control de acceso, y hace los programas que los manejan.","makesOffer":[{"@type":"Offer","itemOffered":{"@type":"Service","name":"Instalación de redes, fibra óptica, wifi, racks, cámaras y control de acceso"}},{"@type":"Offer","itemOffered":{"@type":"SoftwareApplication","name":"Olumi","url":"https://unitytech.uy/olumi/","applicationCategory":"BusinessApplication"}},{"@type":"Offer","itemOffered":{"@type":"SoftwareApplication","name":"Ondi","url":"https://unitytech.uy/ondi/","applicationCategory":"BusinessApplication"}},{"@type":"Offer","itemOffered":{"@type":"SoftwareApplication","name":"Kliva","url":"https://unitytech.uy/kliva/","applicationCategory":"SecurityApplication"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Software a medida"}}]}</script>
+<style>
+/* Portada 2027. Dos voces, una sola letra (Recursive):
+   obra      = la persona: gris RAL 7035 (el de los racks), luz de día, letra de pincel, formas redondas
+   software  = la máquina: negro, letra de código, esquinas rectas
+   La línea que las separa baja por toda la página. Los doce colores son los de la norma de la fibra óptica, en su orden. */
+@font-face{font-family:Recursive;src:url(/letras/recursive.woff2?v=1) format('woff2');font-weight:300 1000;font-display:swap}
+:root{--gris:#CBD0CC;--gris2:#BAC0BC;--tinta:#000;--suave:#3B403D;--neg:#000;--blanco:#fff;--humo:#A7AEAA;
+--h1:#0B5FFF;--h2:#FF7A1A;--h3:#18A957;--h4:#7A4A2C;--h5:#7F8A92;--h6:#F4F5F2;--h7:#E5383B;--h8:#17191B;--h9:#F7C600;--h10:#7A4FE0;--h11:#F58FB6;--h12:#19C6C1;
+--n1:#4C8BFF;--n2:#FF8A33;--n3:#2BCB72;--n4:#C08655;--n5:#A9B4BC;--n6:#FFF;--n7:#FF5A5D;--n8:#8F969B;--n9:#FFD21A;--n10:#A88BFF;--n11:#FF9CC2;--n12:#25E0DA;
+--m:clamp(20px,3.2vw,56px);--r:28px;--nav:72px;--marca:#E8813A}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:var(--nav);-webkit-text-size-adjust:100%}
+body{position:relative;background:var(--gris);color:var(--tinta);font:400 17px/1.5 Recursive,system-ui,sans-serif;font-variation-settings:'CASL' .35,'MONO' 0;overflow-x:clip;-webkit-font-smoothing:antialiased}
+img,svg{display:block}a{color:inherit}ul,ol{list-style:none;padding:0}button,input,textarea{font:inherit;font-variation-settings:inherit;color:inherit}button{cursor:pointer;background:none;border:0;padding:0;text-align:inherit}
+:focus-visible{outline:3px solid var(--h1);outline-offset:3px}.soft :focus-visible,.oscuro :focus-visible{outline-color:var(--n1)}
+.salto{position:absolute;left:-999px;top:0;z-index:99;background:#000;color:#fff;padding:12px 18px}.salto:focus{left:0}
+h1,h2,h3{font-weight:850;line-height:1;letter-spacing:-.028em;font-variation-settings:'CASL' 1,'MONO' 0;text-wrap:balance}
+.t2{font-size:clamp(36px,5.6vw,92px);line-height:.98}
+.soft{background:var(--neg);color:var(--blanco);font-variation-settings:'CASL' 0,'MONO' 1}
+.js .soft{background:none}
+.soft h2,.soft h3{font-weight:480;letter-spacing:-.045em;font-variation-settings:'CASL' 0,'MONO' 1}
+.soft p{font-variation-settings:'CASL' 0,'MONO' 0}
+/* botones: en la obra son redondos; en el software, rectos */
+.bt{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border-radius:99px;background:#000;color:#fff;font-weight:600;font-size:17px;text-decoration:none;white-space:nowrap;border:2px solid #000;transition:background .15s,color .15s}
+.bt:hover{background:transparent;color:#000}.bt.b{background:transparent;color:#000}.bt.b:hover{background:#000;color:#fff}
+.soft .bt,.oscuro .bt{border-radius:0;background:#fff;color:#000;border-color:#fff}.soft .bt:hover{background:#000;color:#fff}
+.soft .bt.b,.oscuro .bt.b{background:transparent;color:#fff}.soft .bt.b:hover{background:#fff;color:#000}
+/* la línea que baja por toda la página */
+.borde{position:absolute;inset:0 0 auto;width:100%;z-index:-1;pointer-events:none}
+main{position:relative}
+
+/* barra */
+.nav{position:fixed;inset:0 0 auto;z-index:60;height:var(--nav);display:flex;align-items:center;gap:34px;padding:0 var(--m);font-size:16px;font-weight:550}
+.nav .marca,.nav li>a,.nav .abre{white-space:nowrap}.nav .marca{display:flex;align-items:center;gap:11px;margin-right:auto;text-decoration:none;font-weight:700;letter-spacing:.02em;font-size:18px;font-variation-settings:'CASL' 0,'MONO' 0;text-transform:uppercase}
+.marca svg{width:30px;height:30px}.marca b{color:#A84E0C;font-weight:700}.neg .marca b{color:var(--marca)}
+.nav ul{display:flex;align-items:center;gap:30px}.nav a:not(.bt):not(.marca),.nav .abre{text-decoration:none;display:inline-flex;align-items:center;min-height:44px;gap:6px;font-weight:550}
+.nav a:not(.bt):not(.marca):hover,.nav .abre:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+.nav .bt{min-height:44px;padding:0 20px;font-size:16px}
+.nav.fija{background:var(--gris)}.nav.neg{background:#000!important}.nav.fija::after{content:'';position:absolute;inset:auto 0 0;height:2px;background:#000}.nav.neg.fija::after{background:#fff}
+.nav.neg{z-index:61;color:#fff;background:#000;pointer-events:none;clip-path:inset(0 0 0 var(--nx,100%))}.nav.neg.salta{transition:clip-path .32s cubic-bezier(.4,0,.2,1)}.nav.neg .bt{border-radius:0;background:#fff;color:#000;border-color:#fff}.nav.neg .marca{--ut1:#c5c5c5;--ut2:#ccc}
+.abre svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.4;transition:transform .2s}.abre[aria-expanded=true] svg{transform:rotate(180deg)}
+.panel{position:absolute;top:calc(var(--nav) - 6px);right:var(--m);width:min(620px,calc(100vw - 2*var(--m)));background:#fff;color:#000;border:2px solid #000;padding:12px;display:none}
+.panel.on{display:block}.panel li a{display:grid!important;grid-template-columns:14px 150px 1fr;gap:16px;align-items:center;padding:12px 12px;min-height:52px!important;text-decoration:none!important}.panel ul{display:block}
+.panel li a:hover{background:var(--gris)}.panel i{width:14px;height:14px;background:var(--c)}.panel b{font-weight:600;font-variation-settings:'MONO' 1,'CASL' 0}.panel span{font-weight:400;font-size:15px;color:var(--suave)}
+.menu{display:none}
+
+/* 1 · escenas: una foto, y del otro lado de la línea lo que ve el software (mismo encuadre) */
+.escena{position:relative;height:100svh;min-height:600px;max-height:1200px;--x:58%;overflow:clip;background:var(--gris)}
+.cara{position:absolute;inset:0;display:grid;grid-template-rows:1fr auto}
+.esc{position:relative;container-type:size;overflow:clip}
+.lz{position:absolute}.lz img,.lz svg{position:absolute;inset:0;width:100%;height:100%}
+.cable .lz{left:var(--fx,50%);top:72%;width:max(100cqw,177.78cqh);aspect-ratio:16/9;translate:calc(-1*var(--fx,50%)) -72%}
+.lugar .lz{left:50%;bottom:0;width:max(246.2cqh,104cqw);aspect-ratio:2.4615;translate:-54.2% 0}
+.h1{position:absolute;left:var(--m);top:calc(var(--nav) + 1.2cqh);font-size:clamp(34px,min(7.9vw,14.4cqh,calc((100vw - 2*var(--m))/(var(--lc,19)*.572))),164px);line-height:.93;letter-spacing:-.035em;white-space:nowrap;font-weight:900;font-variation-settings:'CASL' 1,'MONO' 0}
+.h1.real>span,.ren{display:block}.pal{display:inline-block;white-space:nowrap}.js .h1.real{color:transparent}
+/* cada palabra de su lado */
+.dos .h1{display:grid;grid-template-columns:calc(50vw - var(--m)) auto;font-size:clamp(34px,min(15.4cqh,calc((50vw - var(--m) - 1.6vw)/(var(--lc,12)*.572))),190px)}.dos .h1>*+*{padding-left:1.6vw}
+.ltr{pointer-events:none;user-select:none}.ltr i{display:inline-block;font-style:normal;font-variation-settings:'CASL' var(--c,1),'MONO' var(--k,0);font-weight:var(--w,900)}.ltr i.q{font-variation-settings:normal;font-weight:700}
+.tira{border-top:2px solid #000;display:flex;align-items:center;justify-content:space-between;gap:28px;padding:20px var(--m) 24px;min-height:112px;background:var(--gris);font-size:clamp(17px,1.35vw,21px);line-height:1.38}
+.tira p{max-width:27em;font-weight:500;font-variation-settings:'CASL' 0,'MONO' 0}.tira div{display:flex;gap:12px}
+.oscuro{position:absolute;inset:0;z-index:5;pointer-events:none;color:#fff;clip-path:inset(0 0 0 var(--x));background:#000}
+.oscuro .tira{background:#000;border-color:#fff}.oscuro .esc{background:#000}
+.lineas path{fill:none;stroke-width:1.5;vector-effect:non-scaling-stroke}
+.lineas .p{stroke-width:4;stroke-dasharray:10 300;animation:corre var(--v,7s) linear infinite}
+@keyframes corre{to{stroke-dashoffset:-310}}
+.lug .si{fill:#000}.lug .eq{fill:#000}.lug .f{stroke:#69716d;stroke-width:1}.lug .e{stroke:#2f3532;stroke-width:1}.lug .t{stroke:#fff;stroke-width:1.75}.lug .k{fill:url(#gk);stroke:var(--n7);stroke-width:.75;stroke-opacity:.55}
+.lug .on{stroke:#fff;stroke-width:1.75;animation:onda 2.6s ease-in-out infinite}@keyframes onda{0%,100%{opacity:.18}40%{opacity:.95}}
+.lug .led{stroke:var(--n3);stroke-width:3;stroke-dasharray:3 5;animation:titila 1.4s steps(4) infinite}@keyframes titila{to{stroke-dashoffset:-32}}
+.dato,.ano{position:absolute;translate:0 -50%;background:#000;padding:2px .7em;font-size:clamp(11.5px,.95vw,15px);line-height:1.3;white-space:nowrap;font-weight:450;font-variation-settings:'CASL' 0,'MONO' 1;letter-spacing:-.02em}
+.dato{left:66.5%}.dato.v{left:80%;color:#D3D8D5}.dato b,.ano b{font-weight:650;color:var(--c)}
+.ano{padding:2px .5em;font-size:clamp(11.5px,.92vw,19px)}.ano.d{left:min(80%,calc(54.2% + 50cqw - var(--m) - 21ch))!important}.ano b,.ano span{display:block}.ano span{color:#D3D8D5}.ano.una b,.ano.una span{display:inline}.ano.una span{margin-left:.7em}
+.nota{position:absolute;left:calc(var(--xr,58%) + 1.6vw);bottom:4px;padding:0 .4em;background:#000;font-size:12.5px;color:#8d9591;font-variation-settings:'CASL' 0,'MONO' 1;letter-spacing:-.02em}
+.costura{position:absolute;top:0;bottom:0;left:var(--x);width:2px;margin-left:-1px;background:#fff;z-index:6;pointer-events:none}
+.perilla{position:absolute;left:50%;top:56%;width:54px;height:54px;margin:-27px;border-radius:50%;background:#fff;color:#000;display:grid;place-items:center;pointer-events:auto;cursor:ew-resize;touch-action:none;box-shadow:0 2px 14px rgba(0,0,0,.28)}
+.perilla svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.rango{position:absolute;z-index:7;left:0;bottom:0;width:100%;height:1px;opacity:0;pointer-events:none}.rango:focus-visible~.costura .perilla{outline:4px solid var(--h2);outline-offset:4px}html:not(.js) .costura,html:not(.js) .rango{display:none}
+
+/* un título que cruza la línea */
+.cruza{position:relative;padding:clamp(90px,13vh,150px) var(--m) clamp(56px,8vh,90px)}
+.cruza h2{white-space:pre-line}.js .cruza h2.real{color:transparent}
+.cruza{display:grid}.cruza>*{grid-area:1/1}
+.cruza .ltr{margin:0 calc(-1*var(--m));padding:0 var(--m) .15em;font-weight:850;letter-spacing:-.03em}.cruza .ltr.b{color:#fff;clip-path:inset(-1em 0 -1em var(--s,50%))}.cruza .ltr.a{clip-path:inset(-1em calc(100% - var(--s,50%)) -1em 0)}
+
+.mitades h2{display:grid;grid-template-columns:1fr 1fr}.mitades span{padding:clamp(80px,12vh,140px) var(--m) clamp(40px,6vh,70px)}.mitades .soft{font-weight:480;letter-spacing:-.045em}
+
+/* 2 · lo que instalamos y su pantalla */
+.par{display:grid;grid-template-columns:1fr 1fr;min-height:max(clamp(600px,86svh,860px),41vw)}
+.par>*{position:relative;min-width:0;border-top:2px solid #000}.par>.soft{border-color:#fff}
+.par .obra{overflow:clip}.par picture,.par .obra img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:100% 50%}
+.par h2{font-size:clamp(34px,4.5vw,76px);position:relative}
+.par .obra h2{padding:clamp(28px,4.6vh,52px) var(--m) 0;max-width:7.2em}
+.par .soft{padding:clamp(28px,4.6vh,52px) var(--m)}.par .soft h2{max-width:9.5em}
+.par .soft>p{max-width:29em;margin-top:18px;color:#D3D8D5;font-size:clamp(16px,1.25vw,19px)}
+.log{position:absolute;left:0;right:0;top:50%;--e:clamp(56px,5.6vw,92px);padding:34px var(--m) 0 calc(var(--e) + 30px)}
+.log>svg{position:absolute;left:0;top:-2px;width:var(--e);height:60px;overflow:visible;fill:none}.log>svg path{stroke-width:2.5;stroke-dasharray:190;transition:stroke-dashoffset .55s linear}
+.log li{position:relative;display:grid;grid-template-columns:3.7em 1fr;gap:4px 14px;padding:clamp(7px,1.1vh,12px) 0;font-size:clamp(16.5px,1.45vw,24px);line-height:1.3;letter-spacing:-.045em;transition:opacity 0s calc(.6s + var(--i)*.5s)}
+.log li::before{content:'';position:absolute;z-index:1;left:-37.25px;top:calc(clamp(7px,1.1vh,12px) + .24em);width:12px;height:12px;background:var(--q,var(--p))}
+.log li:not(:last-child)::after{content:'';position:absolute;left:-32.5px;top:calc(clamp(7px,1.1vh,12px) + .6em);height:100%;width:2.5px;background:var(--q2,var(--p))}
+.log time,.log .n{color:var(--q,var(--p));font-weight:600}
+.js .par:not(.ve) .log li{opacity:0}.js .par:not(.ve) .log>svg path{stroke-dashoffset:190}
+/* 1: la cámara cae y la línea se corta · 2: la puerta cerrada la frena · 3: cada boca, del color de su cable · 4: termina en la firma */
+.l1{--rojo:var(--n7)}.l1 li:nth-of-type(-n+3){--q:var(--rojo)}.l1 li:nth-of-type(1)::before,.l1 li:nth-of-type(2)::before,.l1 li:nth-of-type(3)::before{background:#000;box-shadow:inset 0 0 0 2.5px var(--rojo)}.l1 li:not(:last-child)::after{background:repeating-linear-gradient(var(--rojo) 0 4px,transparent 4px 10px)}
+.l2 li:nth-of-type(n+3){--q:var(--n7)}.l2 li:nth-of-type(3)::before{width:34px;left:-48.25px;height:4px;margin-top:4px}.l2 li:nth-of-type(4)::before{background:#000;box-shadow:inset 0 0 0 2.5px var(--n7)}.l2 li:nth-of-type(3)::after{display:none}
+.l2 li:nth-of-type(-n+2)::before{background:#000;box-shadow:inset 0 0 0 2.5px var(--p)}
+.l3 li:not(:last-child)::after{background:#6d7571}
+.firma-c{position:absolute;left:-32px;top:calc(100% - 4px);width:min(300px,62vw);height:auto;overflow:visible;fill:none;stroke:var(--p);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.firma-c path{stroke-dasharray:1;stroke-dashoffset:0;transition:stroke-dashoffset 1.5s cubic-bezier(.45,0,.3,1) 2.5s}.js .par:not(.ve) .firma-c path{stroke-dashoffset:1}
+.l4 li:last-child::after{content:'';position:absolute;left:-32.5px;top:calc(clamp(7px,1.1vh,12px) + .6em);bottom:-6px;width:2.5px;background:var(--p)}
+.ir{position:absolute;left:var(--m);bottom:clamp(24px,4.4vh,44px);font-weight:600;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:7px;text-decoration-color:var(--p);min-height:44px;display:inline-flex;align-items:center}
+.ir:hover{color:var(--p)}
+
+/* 3 · los doce hilos */
+.elegir .cols{display:grid;grid-template-columns:58fr 42fr}
+.elegir .col{padding:0 var(--m) clamp(70px,11vh,130px)}
+.elegir h3{font-size:clamp(24px,2.3vw,38px);margin-bottom:18px}.elegir .col{display:flex;flex-direction:column}.elegir .soft ul{flex:1;display:grid;grid-auto-rows:1fr}.elegir .soft li{display:grid}
+.elegir .intro{max-width:27em;padding:0 var(--m) 44px;font-size:clamp(17px,1.35vw,21px);font-weight:450}
+.hilo{display:grid;grid-template-columns:40px 1fr;gap:20px;width:100%;padding:17px 0;border-top:2px solid rgba(0,0,0,.9);align-items:center}
+.soft .hilo{border-color:rgba(255,255,255,.9)}
+.hilo b{display:block;font-size:clamp(21px,1.75vw,29px);line-height:1.15;font-weight:750;letter-spacing:-.02em;font-variation-settings:'CASL' 1,'MONO' 0}
+.soft .hilo b{font-weight:520;letter-spacing:-.045em;font-variation-settings:'CASL' 0,'MONO' 1}
+.hilo small{display:block;font-size:16px;line-height:1.4;margin-top:3px;color:var(--suave)}.soft .hilo small{color:#C4CAC7;font-variation-settings:'CASL' 0,'MONO' 0}
+.punta{width:40px;height:40px;border-radius:50%;background:radial-gradient(circle closest-side,#5d666b 0 16%,#aab3b8 22% 36%,var(--c) 42%);box-shadow:inset 0 -3px 5px rgba(0,0,0,.22),inset 0 2px 3px rgba(255,255,255,.35);transition:transform .18s}
+.soft .punta{border-radius:0;box-shadow:none;background:radial-gradient(circle closest-side,#000 0 20%,var(--c) 26%)}
+.hilo:hover .punta{transform:scale(1.12)}
+.hilo[aria-pressed=true] .punta{background:radial-gradient(circle,#fff 0 17%,color-mix(in srgb,#fff 65%,var(--c)) 24%,var(--c) 46%);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 34%,transparent),0 0 26px 4px var(--c)}
+.hilo[aria-pressed=true] b{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px;text-decoration-color:var(--c)}
+
+/* 4 · de a dos */
+.dedos .cab{display:grid;grid-template-columns:1fr 1fr}.dedos .cab h3{font-size:clamp(24px,2.3vw,38px);padding:0 var(--m) 20px}.dedos .cab .soft{font-weight:480;letter-spacing:-.045em}
+.dedos .intro{max-width:27em;padding:0 var(--m) 44px;font-size:clamp(17px,1.35vw,21px);font-weight:450}
+.paso{display:grid;grid-template-columns:1fr 1fr}
+.paso>div{padding:30px var(--m) 34px;border-top:2px solid rgba(0,0,0,.9);display:grid;grid-template-columns:minmax(120px,9em) 1fr;gap:20px;align-items:baseline}
+.paso>div.soft{border-color:rgba(255,255,255,.9);display:block}
+.paso h4{font-size:18px;font-weight:600;font-variation-settings:'CASL' 0,'MONO' 0;color:var(--suave)}
+.paso p{font-size:clamp(21px,2.05vw,34px);line-height:1.18;text-wrap:pretty;letter-spacing:-.02em}
+.paso .obra p{font-weight:750;font-variation-settings:'CASL' 1,'MONO' 0}
+.paso .soft p{font-weight:430;letter-spacing:-.05em;font-variation-settings:'CASL' 0,'MONO' 1}
+.paso .nada{color:#8d9591}
+.firma{position:relative;padding:46px var(--m) clamp(80px,12vh,140px);max-width:50%}
+.firma{display:grid;grid-template-columns:clamp(64px,6.4vw,104px) 1fr;gap:26px;align-items:center}.firma svg{width:100%;height:auto;fill:#D9570A;overflow:visible}.firma p{font-size:clamp(17px,1.35vw,21px);font-weight:450;max-width:27em}
+
+/* 5 · programas */
+.progs{padding:clamp(80px,12vh,140px) 0 clamp(50px,8vh,90px)}
+.progs .t2{padding:0 var(--m)}
+.pcols{display:grid;grid-template-columns:minmax(0,46fr) minmax(0,54fr);margin-top:clamp(36px,6vh,70px);align-items:start}
+.pl{padding:0 clamp(20px,3vw,56px) 0 var(--m)}
+.pr{display:grid;grid-template-columns:18px 1fr auto;gap:6px 20px;align-items:baseline;padding:20px 0;border-top:2px solid rgba(255,255,255,.9);text-decoration:none}
+.pr i{width:18px;height:18px;background:var(--c);align-self:center}.pr b{font-size:clamp(25px,2.5vw,42px);line-height:1.1;font-weight:500;letter-spacing:-.05em}
+.pr em{font-style:normal;font-size:15px;color:#C4CAC7;letter-spacing:-.02em}.pr span{grid-column:2/-1;font-size:16px;color:#C4CAC7;font-variation-settings:'CASL' 0,'MONO' 0;max-width:33em}
+.pr:hover b,.pr.on b{color:var(--c)}
+.pv{position:sticky;top:calc(var(--nav) + 24px);aspect-ratio:16/10;overflow:hidden;background:#0c0d0d}
+.pv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:0 0;opacity:0}.pv img.on{opacity:1}
+.gratis{padding:26px var(--m) 0;display:flex;flex-wrap:wrap;gap:12px 34px;align-items:baseline}.gratis a{min-height:44px;display:inline-flex;align-items:center;text-decoration-thickness:2px;text-underline-offset:6px;font-weight:550}
+
+/* 6 · lo que no se ve */
+.detras{padding:clamp(60px,9vh,110px) var(--m) clamp(90px,13vh,160px);display:grid;grid-template-columns:1fr 1fr;gap:var(--m) calc(2*var(--m))}
+.detras h2{font-size:clamp(30px,3.6vw,60px);margin-bottom:28px}
+.detras li{padding:16px 0;border-top:1px solid rgba(255,255,255,.45)}.detras li b{display:block;font-weight:550;font-size:18px;letter-spacing:-.03em}.detras li span{display:block;color:#C4CAC7;font-size:16px;font-variation-settings:'CASL' 0,'MONO' 0}
+.detras li time{color:#8d9591;font-size:15px;letter-spacing:-.02em}
+
+/* 7 · contacto */
+.cont{display:grid;grid-template-columns:1fr 1fr;min-height:min(100svh,940px)}
+.cont>*{position:relative;padding:clamp(80px,12vh,130px) var(--m) clamp(50px,8vh,90px)}
+.cont .obra{overflow:clip;border-radius:34px 34px 0 0}.marco{position:absolute;inset:0;container-type:size}.cont .t2{position:relative;z-index:1}
+.corte{position:absolute;left:50%;top:53.5%;-webkit-mask:linear-gradient(transparent,#000 9%);mask:linear-gradient(transparent,#000 9%);width:max(100cqw,100cqh);aspect-ratio:1;translate:-50% -50%}
+.corte img{position:absolute;inset:0;width:100%;height:100%}
+.tapa{position:absolute;border-radius:50%;z-index:2}.tapa::after{content:attr(aria-label);position:absolute;left:50%;top:50%;translate:-50% -50%;background:#000;color:#fff;padding:5px 11px;font-size:14px;font-weight:500;white-space:nowrap;opacity:0;pointer-events:none;font-variation-settings:'CASL' 0,'MONO' 1;letter-spacing:-.03em}.tapa:hover::after,.tapa:focus-visible::after{opacity:1}.tapa:hover{z-index:3}
+.luz{position:absolute;border-radius:50%;opacity:0;transition:opacity .25s;background:radial-gradient(circle,#fff 0 9%,color-mix(in srgb,#fff 70%,var(--c)) 14%,color-mix(in srgb,var(--c) 75%,transparent) 30%,transparent 68%);mix-blend-mode:screen;pointer-events:none}.luz.on{opacity:1}
+.cont .t2{max-width:8em;font-size:clamp(34px,4.6vw,78px)}.cont .obra{padding-top:clamp(64px,10.6vh,120px)}
+form label{display:block;border-top:2px solid rgba(255,255,255,.9);padding:14px 0 10px;font-size:15px;color:#C4CAC7;letter-spacing:-.02em}
+form input,form textarea{display:block;width:100%;background:none;border:0;padding:4px 0 6px;font-size:clamp(19px,1.6vw,25px);letter-spacing:-.045em;color:#fff;font-variation-settings:'CASL' 0,'MONO' 1;resize:vertical;border-radius:0}
+form input:focus,form textarea:focus{outline:none;box-shadow:0 2px 0 var(--n2)}form ::placeholder{color:#6d7571;opacity:1}
+form .eleg{min-height:1.5em;color:#fff;font-size:clamp(19px,1.6vw,25px);letter-spacing:-.045em;padding:4px 0 6px;font-variation-settings:'CASL' 0,'MONO' 1}
+form .fb{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}form [hidden]{display:none}form .ay{margin-top:16px;font-size:15px;color:#C4CAC7;max-width:34em}
+
+/* pie */
+.pie{padding:clamp(60px,9vh,100px) var(--m) 40px;display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:40px var(--m);font-size:16px}
+.pie .como{max-width:34em}.pie .como h2{font-size:26px;margin-bottom:14px}.pie .como p+p{margin-top:12px}.pie b{display:block;margin-bottom:6px;font-weight:700}.pie li a{display:inline-flex;min-height:36px;align-items:center;text-decoration:none}.pie li a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
+.pie .fin{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:16px 30px;align-items:center;justify-content:space-between;border-top:2px solid #000;padding-top:22px}
+.pie .marca{display:flex;align-items:center;gap:11px;text-decoration:none;font-weight:700;letter-spacing:.02em;text-transform:uppercase;font-variation-settings:'CASL' 0,'MONO' 0}
+
+/* tu cable: lo elegido, siempre a mano */
+.beta{position:absolute;z-index:40;left:var(--m);top:-99px;display:flex;background:#fff;color:#000;border:2px solid #000;font-size:13.5px;font-variation-settings:'CASL' 0,'MONO' 0}.beta>*{padding:5px 11px;text-decoration:none}.beta span{color:#555}.beta a{border-left:2px solid #000;font-weight:600}.beta a[aria-current]{background:#000;color:#fff}
+.tuyo{position:fixed;z-index:50;left:50%;bottom:18px;translate:-50% 160%;display:grid;grid-template-columns:auto auto;transition:translate .35s cubic-bezier(.2,.8,.2,1);visibility:hidden}
+.tuyo.on{translate:-50% 0;visibility:visible}
+.tuyo>div{display:flex;align-items:center;gap:14px;background:var(--gris);border:2px solid #000;border-right:0;border-radius:99px 0 0 99px;padding:0 20px 0 22px;height:60px;font-weight:650}
+.tuyo .bt{height:60px;border-radius:0;background:#000;color:#fff;border-color:#000;font-variation-settings:'CASL' 0,'MONO' 1;letter-spacing:-.04em;font-weight:520}.tuyo .bt:hover{background:#fff;color:#000}
+.tuyo i{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--c);margin-left:-5px;box-shadow:0 0 0 2px var(--gris)}
+
+/* pantallas muy anchas: la maqueta no se estira, se funde con la pared */
+@media (min-aspect-ratio:5/2) and (min-width:821px){.lugar .lz{width:246.2cqh}.lugar .cara>.esc>.lz{-webkit-mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}}
+@media (max-height:760px){.ano.alto,.lug .alto{display:none}}
+@media (max-width:1080px){.nav ul .aa{display:none}.nav{gap:22px}.nav ul{gap:22px}}
+@media (max-width:960px){.nav ul .ab{display:none}}
+@media (max-width:820px){
+:root{--nav:62px}
+.borde{display:none}.js .soft,.soft{background:#000}
+.nav ul,.nav>.bt{display:none}.nav.abierta ul .aa,.nav.abierta ul .ab{display:list-item}.menu{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin-right:-10px}.menu svg{width:26px;height:26px;stroke:currentColor;stroke-width:2.4;fill:none}
+.nav.abierta{z-index:60;background:var(--gris);height:auto;min-height:100dvh;flex-wrap:wrap;align-content:flex-start;padding-top:9px}.nav.abierta ul.enl{display:block;width:100%;order:9;margin-top:18px}.nav.abierta ul.enl>li>*{font-size:26px;min-height:56px;width:100%;border-top:2px solid #000;font-weight:750;font-variation-settings:'CASL' 1,'MONO' 0}.nav.abierta>.bt{display:flex;order:10;width:100%;margin-top:18px}
+.nav.abierta+.nav.neg{display:none}.nav.abierta .panel ul{display:block}.nav.abierta .panel{position:static;border:0;width:100%;padding:0;background:none;color:inherit}.nav.abierta .panel li a{grid-template-columns:14px 1fr;font-size:17px;min-height:48px!important}.nav.abierta .panel span{display:none}
+.escena{min-height:640px;--fx:55.5%}
+.h1{font-size:clamp(30px,min(14.4vw,9.6cqh,calc((100vw - 2*var(--m))/(var(--lc,11)*.575))),92px);top:calc(var(--nav) + 6px);line-height:.94}.cable .cara>.esc>.lz{-webkit-mask:linear-gradient(transparent 4%,#000 26%);mask:linear-gradient(transparent 4%,#000 26%)}
+.cable .lz{top:100%;translate:calc(-1*var(--fx)) -100%;width:max(100cqw,122cqh)}.dato{left:58.6%;font-size:12px;padding:1px .5em}.dato.v{display:none}
+.dos .h1{display:block;font-size:clamp(34px,min(12cqh,calc((100vw - 2*var(--m))/(var(--lc,12)*.575))),110px)}.dos .h1>*+*{padding:0}
+.ano.d,.lug .g.d{display:none}
+.tira{flex-direction:column;align-items:stretch;gap:16px;padding:16px var(--m) 20px}.tira div{gap:8px}.tira .bt{flex:1 1 auto;padding:0 10px;font-size:16px;min-width:0}
+.cruza{padding-top:70px;padding-bottom:36px}.mitades h2{grid-template-columns:1fr}.mitades span{padding:60px var(--m) 30px}.mitades .soft{padding:34px var(--m) 40px}
+.par{grid-template-columns:1fr;min-height:0}.par .obra{height:min(112vw,74svh)}.par .soft{padding:30px var(--m) 34px}
+.log{position:relative;top:0;margin:26px calc(-1*var(--m)) 0;padding-top:20px;--e:calc(var(--m) + 14px);padding-left:calc(var(--e) + 30px)}.l4{padding-bottom:84px}
+.ir{position:relative;left:0;bottom:0;margin-top:18px}
+.ltr .ren{text-wrap:balance}
+.elegir .cols,.dedos .cab,.paso,.pcols,.detras,.cont{grid-template-columns:1fr}.cont>*{padding:44px var(--m) 50px}.cont .obra{height:min(150vw,88svh);border-radius:0;padding-top:56px}.corte{top:57%}
+.elegir .col{padding-top:34px;padding-bottom:44px}
+.dedos .cab{display:none}.paso>div{display:block;padding:22px var(--m)}.paso>div.soft{border-top:0}.paso h4{margin-bottom:8px}.paso .soft::before{content:attr(data-q);display:block;font-size:16px;color:#A7AEAA;margin-bottom:8px;letter-spacing:-.02em}
+.firma{max-width:none;padding-bottom:70px}
+.pv{position:relative;top:0;order:-1;margin-bottom:10px}.pl{padding:0 var(--m)}.detras{gap:50px}
+.pie{grid-template-columns:1fr 1fr}.pie .como{grid-column:1/-1}
+.tuyo{left:12px;right:12px;translate:0 160%;grid-template-columns:1fr auto}.tuyo.on{translate:0 0}
+}
+@media (max-width:820px) and (orientation:portrait){.lugar .lz picture{position:absolute;inset:0 27.5% 0 36%}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.lineas .p{animation:none;stroke-dasharray:none;stroke-width:1.5}.lug .on,.lug .led{animation:none}*{transition:none!important}}
+</style>
+</head>
+<body>
+<a class="salto" href="#contenido">Saltar al contenido</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="ut" viewBox="0 0 64 64"><path d="M59.82 47.57L34.57 55.07L32 62Z" fill="#404040"/><path d="M5.77 49.23L34.57 55.07L32 62Z" fill="#3c3c3c"/><path d="M50.78 25.88L59.82 47.57L58.23 14.77Z" fill="#202020"/><path d="M50.78 25.88L32 2L58.23 14.77Z" fill="#E8813A"/><path d="M17.37 26.9L5.77 49.23L4.18 16.43Z" fill="var(--ut1,#8d9290)"/><path d="M17.37 26.9L32 2L4.18 16.43Z" fill="var(--ut2,#9ba09e)"/><path d="M50.78 25.88L59.82 47.57L34.57 55.07Z" fill="#353535"/><path d="M17.37 26.9L5.77 49.23L34.57 55.07Z" fill="#727272"/><path d="M50.78 25.88L17.37 26.9L32 2Z" fill="#696969"/><path d="M50.78 25.88L17.37 26.9L34.57 55.07Z" fill="#353535"/></symbol>
+</defs></svg>
+
+<header class="nav" data-nav>
+  <a class="marca" href="/" aria-label="Unity Tech, inicio" data-noi18n><svg aria-hidden="true"><use href="#ut"/></svg><span>Unity <b>Tech</b></span></a>
+  <ul class="enl" id="enlaces">
+    <li><a href="#hacemos">Qué hacemos</a></li>
+    <li><button class="abre" type="button" aria-expanded="false" aria-controls="panel">Programas<svg viewBox="0 0 12 12" aria-hidden="true"><path d="m2 4 4 4 4-4"/></svg></button>
+      <div class="panel" id="panel"><ul>
+        <li><a href="/olumi/" style="--c:var(--n2)"><i></i><b>Olumi</b><span>Servicio técnico, del WhatsApp al informe firmado</span></a></li>
+        <li><a href="/ondi/" style="--c:var(--n1)"><i></i><b>Ondi</b><span>La red y las cámaras de cada cliente, en 3D y en vivo</span></a></li>
+        <li><a href="/kliva/" style="--c:var(--n10)"><i></i><b>Kliva</b><span>Puertas y relojes de varias marcas, en una pantalla</span></a></li>
+        <li><a href="/girvo/" style="--c:var(--n12)"><i></i><b>Girvo</b><span>Lo que se repite, se hace solo. Próximamente</span></a></li>
+        <li><a href="/descargas/" style="--c:var(--n5)"><i></i><b>Descargas</b><span>Para Windows, Mac y Linux</span></a></li>
+      </ul></div></li>
+    <li class="ab"><a href="#de-a-dos">Cómo trabajamos</a></li>
+    <li class="aa"><a href="/seguridad/">Seguridad</a></li>
+  </ul>
+  <span data-idiomas></span>
+  <a class="bt" href="#contacto">Pedir presupuesto</a>
+  <button class="menu" type="button" aria-expanded="false" aria-controls="enlaces" aria-label="Menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18M3 17h18"/></svg></button>
+</header>
+
+<main id="contenido">
+<section class="escena cable" data-arte="cable" id="inicio">
+  <div class="cara">
+    <div class="esc">
+      <div class="lz"><img src="img/cable.webp" srcset="img/cable-m.webp 1280w, img/cable.webp 1920w, img/cable-g.webp 2560w" sizes="max(100vw, 130svh)" width="1920" height="1080" alt="Un cable de fibra óptica abierto: de la vaina negra salen doce hilos de colores que pasan por un peine naranja, ordenados del 1 al 12" fetchpriority="high"></div>
+      <h1 class="h1 real"><span>Pasamos el cable.</span> <span>Programamos</span> <span>lo que pasa por él.</span></h1>
+      <div class="lz" aria-hidden="true"><img src="img/cable-hilos.webp" srcset="img/cable-hilos-m.webp 1280w, img/cable-hilos.webp 1920w, img/cable-hilos-g.webp 2560w" sizes="max(100vw, 130svh)" width="1920" height="1080" alt=""></div>
+    </div>
+    <div class="tira"><p>Redes, cámaras y accesos, instalados y con su propio software. Un solo equipo responde por todo.</p><div><a class="bt" href="#contacto">Pedir presupuesto</a><a class="bt b" href="#hacemos">Ver qué hacemos</a></div></div>
+  </div>
+  <input class="rango" type="range" min="4" max="98" value="58" aria-label="Mover la línea entre la obra y el software">
+  <div class="costura" aria-hidden="true"><span class="perilla"><svg viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg></span></div>
+</section>
+
+<section class="escena lugar" data-arte="lugar" id="pantallas">
+  <div class="cara">
+    <div class="esc">
+      <div class="lz"><picture><source media="(max-width:820px) and (orientation:portrait)" srcset="img/lugar-c.webp"><img src="img/lugar.webp" srcset="img/lugar-m.webp 1280w, img/lugar.webp 1920w, img/lugar-g.webp 2560w" sizes="max(104vw, 246svh - 276px)" width="1920" height="780" alt="Maqueta de una empresa cortada al medio: un galpón con estanterías donde un técnico cuelga una cámara, y al lado dos plantas de oficinas con su rack. Los cables de colores recorren las paredes y salen por abajo de la tierra" loading="lazy"></picture></div>
+      <h2 class="h1 real"><span>Cada cosa que instalamos</span> <span>tiene su pantalla.</span></h2>
+      <div class="lz" aria-hidden="true"><picture><source media="(max-width:820px) and (orientation:portrait)" srcset="img/lugar-hilos-c.webp"><img src="img/lugar-hilos.webp" srcset="img/lugar-hilos-m.webp 1280w, img/lugar-hilos.webp 1920w, img/lugar-hilos-g.webp 2560w" sizes="max(104vw, 246svh - 276px)" width="1920" height="780" alt="" loading="lazy"></picture></div>
+    </div>
+    <div class="tira"><p>Movelo de lado a lado: de un lado está la obra; del otro, lo que ves en el software.</p></div>
+  </div>
+  <input class="rango" type="range" min="4" max="98" value="50" aria-label="Mover la línea entre la obra y el software">
+  <div class="costura" aria-hidden="true"><span class="perilla"><svg viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg></span></div>
+</section>
+
+<section class="par" style="--o:var(--h7);--p:var(--n1)">
+  <div class="obra"><img src="img/camara.webp" srcset="img/camara-m.webp 800w, img/camara.webp 1500w" sizes="(max-width:820px) 100vw, 60vw" width="1500" height="1500" loading="lazy" alt="Una cámara de seguridad blanca en la pared, con su cable rojo y sus grampas"><h2>Colgamos la cámara.</h2></div>
+  <div class="soft"><h2>Ondi la vigila.</h2><p>Si deja de contestar a las tres de la mañana, el aviso sale a las tres de la mañana.</p>
+    <ol class="log l1"><li><time>03:12</time>La cámara del portón no contesta</li><li><time>03:12</time>Sale el aviso al técnico</li><li><time>08:40</time>Cámara cambiada</li><li><time>08:41</time>En línea otra vez</li></ol>
+    <a class="ir" href="/ondi/">Conocer Ondi</a></div>
+</section>
+<section class="par" style="--o:#5b6165;--p:var(--n10)">
+  <div class="obra"><img src="img/lector.webp" srcset="img/lector-m.webp 800w, img/lector.webp 1500w" sizes="(max-width:820px) 100vw, 60vw" width="1500" height="1500" loading="lazy" alt="Un lector de tarjetas negro al lado de una puerta gris con manija de acero"><h2>Ponemos el lector.</h2></div>
+  <div class="soft"><h2>Kliva sabe quién entra.</h2><p>Puertas y relojes de varias marcas, en una sola pantalla. Hoy está en beta: validamos cada modelo con equipos reales.</p>
+    <ol class="log l2"><li><time>08:31</time>Lucía Fernández, puerta principal</li><li><time>08:33</time>Martín Rodríguez, depósito</li><li><time>08:47</time>Tarjeta dada de baja. No pasa</li><li><time>08:47</time>Queda anotado</li></ol>
+    <a class="ir" href="/kliva/">Conocer Kliva</a></div>
+</section>
+<section class="par" style="--o:var(--h3);--p:var(--n1)">
+  <div class="obra"><img src="img/patchera.webp" srcset="img/patchera-m.webp 800w, img/patchera.webp 1500w" sizes="(max-width:820px) 100vw, 60vw" width="1500" height="1500" loading="lazy" alt="Una patchera de doce bocas numeradas con un cable de cada color, peinados"><h2>Peinamos el rack.</h2></div>
+  <div class="soft"><h2>Ondi sabe qué hay en cada boca.</h2><p>Tocás una boca y te dice qué hay en la otra punta, sin seguir el cable con la mano.</p>
+    <ol class="log l3"><li style="--q:var(--n1)"><span class="n">01</span>Recepción</li><li style="--q:var(--n3)"><span class="n">03</span>Wifi de la sala de reuniones</li><li style="--q:var(--n7)"><span class="n">07</span>Cámara del portón</li><li style="--q:var(--n9)"><span class="n">09</span>Balanza, para revisar</li></ol>
+    <a class="ir" href="/ondi/">Ver las conexiones en Ondi</a></div>
+</section>
+<section class="par" style="--o:var(--h2);--p:var(--n2)">
+  <div class="obra"><img src="img/escalera.webp" srcset="img/escalera-m.webp 800w, img/escalera.webp 1500w" sizes="(max-width:820px) 100vw, 60vw" width="1500" height="1500" loading="lazy" alt="Una escalera de aluminio apoyada en la pared con un rollo de cable naranja colgado"><h2>Subimos la escalera.</h2></div>
+  <div class="soft"><h2>Olumi ordena el trabajo.</h2><p>El WhatsApp del cliente se vuelve un pedido, el técnico lo cierra desde el celular y el informe sale firmado.</p>
+    <ol class="log l4"><li><time>09:12</time>«Se cortó la cámara del portón»</li><li><time>09:13</time>Pedido T-0153, urgencia alta</li><li><time>11:40</time>Diego lo cierra con tres fotos</li><li><time>11:41</time>Firma el cliente<svg class="firma-c" viewBox="0 0 300 96" aria-hidden="true"><path pathLength="1" d="M1 0V30C1 52 14 60 28 47C44 32 58 8 50 4C41 0 28 44 33 62C38 80 58 58 66 45C70 38 76 36 76 44C76 54 70 62 78 62C88 62 92 42 100 42C107 42 98 61 107 61C117 61 118 41 126 42C133 43 124 62 134 61C146 60 150 12 160 6C168 2 160 40 152 58C147 69 142 90 136 88C128 85 150 58 168 54C178 52 172 63 181 61C190 59 192 47 199 47C206 48 199 60 208 59C222 57 238 50 296 38"/></svg></li></ol>
+    <a class="ir" href="/olumi/">Conocer Olumi</a></div>
+</section>
+
+<section class="elegir" id="hacemos">
+  <div class="cruza" data-s=".58" data-dy="70"><h2 class="t2 real">Doce hilos.
+Elegí los que necesitás.</h2></div>
+  <p class="intro">Podés contratar la obra, el software o las dos cosas. Tocá lo que te interesa y te armamos el presupuesto con eso.</p>
+  <div class="cols">
+    <div class="col obra"><h3>Instalamos</h3><ul>
+      <li><button class="hilo" type="button" aria-pressed="false" data-h="3" style="--c:var(--h3)"><i class="punta"></i><span><b>Cableado de red</b><small>Puestos, patcheras y switches. Cada boca, con su número.</small></span></button></li>
+      <li><button class="hilo" type="button" aria-pressed="false" data-h="4" style="--c:var(--h4)"><i class="punta"></i><span><b>Canalización</b><small>Bandejas, ductos y caños, prolijos a la vista o escondidos en la pared.</small></span></button></li>
+      <li><button class="hilo" type="button" aria-pressed="false" data-h="5" style="--c:var(--h5)"><i class="punta"></i><span><b>Racks</b><small>Armado, energía y orden. El que venga después lo entiende.</small></span></button></li>
+      <li><button class="hilo" type="button" aria-pressed="false" data-h="6" style="--c:var(--h6)"><i class="punta"></i><span><b>Wifi</b><small>Calculamos la cobertura sobre tu plano antes de poner un equipo.</small></span></button></li>
+      <li><button class="hilo" type="button" aria-pressed="false" data-h="7" style="--c:var(--h7)"><i class="punta"></i><span><b>Cámaras</b><small>Elegimos el lugar viendo en 3D lo que cubre cada una.</small></span></button></li>
+      <li><button class="hilo" type="button" aria-pressed="false" data-h="8" style="--c:var(--h8)"><i class="punta"></i><span><b>Puertas</b><small>Lectores, porteros, esclusas y relojes de personal.</small></span></button></li>
+      <li><button class="hilo" type="button" aria-pressed="false" data-h="9" style="--c:var(--h9)"><i class="punta"></i><span><b>Fibra óptica</b><small>Entre edificios, galpones y oficinas. Aérea o por ducto.</small></span></button></li>
+    </ul></div>
+    <div class="col soft"><h3>Programamos</h3><ul>
+      <li><button class="hilo" type="button" aria-pressed="false" data-h="1" style="--c:var(--n1)"><i class="punta"></i><span><b>Monitoreo</b><small>Ondi: tu red y tus cámaras en una maqueta 3D, con aviso si algo se cae.</small></span></button></li>
+      <li><button class="hilo" type="button" aria-pressed="false" data-h="2" style="--c:var(--n2)"><i class="punta"></i><span><b>Servicio técnico</b><small>Olumi: del WhatsApp al informe firmado.</small></span></button></li>
+      <li><button class="hilo" type="button" aria-pressed="false" data-h="10" style="--c:var(--n10)"><i class="punta"></i><span><b>Accesos y horarios</b><small>Kliva, en beta: varias marcas en una sola pantalla.</small></span></button></li>
+      <li><button class="hilo" type="button" aria-pressed="false" data-h="11" style="--c:var(--n11)"><i class="punta"></i><span><b>Software a medida</b><small>Si el programa que necesitás no existe, lo hacemos.</small></span></button></li>
+      <li><button class="hilo" type="button" aria-pressed="false" data-h="12" style="--c:var(--n12)"><i class="punta"></i><span><b>Automatización</b><small>Girvo, próximamente: lo que se repite, se hace solo.</small></span></button></li>
+    </ul></div>
+  </div>
+</section>
+
+<section class="dedos" id="de-a-dos">
+  <div class="cruza" data-s=".5" data-dy="70"><h2 class="t2 real">Trabajamos de a dos.</h2></div>
+  <p class="intro">Una persona y una inteligencia artificial, cada una en lo suyo.</p>
+  <div class="cab" aria-hidden="true"><h3>La persona</h3><h3 class="soft">La máquina</h3></div>
+  <ol>
+    <li class="paso"><div class="obra"><h4>Relevar</h4><p>Va, mira, mide y pregunta.</p></div><div class="soft" data-q="La máquina"><p>Encuentra cada equipo de tu red y lo pone en una lista.</p></div></li>
+    <li class="paso"><div class="obra"><h4>Diseñar</h4><p>Elige dónde va cada cosa y te explica por qué.</p></div><div class="soft" data-q="La máquina"><p>Calcula qué ve cada cámara y hasta dónde llega el wifi.</p></div></li>
+    <li class="paso"><div class="obra"><h4>Instalar</h4><p>Sube la escalera, pasa el cable, lo peina y lo numera.</p></div><div class="soft" data-q="La máquina"><p class="nada">Nada. Esto se hace a mano.</p></div></li>
+    <li class="paso"><div class="obra"><h4>Programar</h4><p>Decide qué hace falta, revisa y aprueba cada cambio.</p></div><div class="soft" data-q="La máquina"><p>Escribe código, lo prueba en cada pantalla y dice qué falló.</p></div></li>
+    <li class="paso"><div class="obra"><h4>Cuidar</h4><p>Va y lo arregla.</p></div><div class="soft" data-q="La máquina"><p>Mira la red día y noche. Si algo se cae, avisa.</p></div></li>
+  </ol>
+  <div class="firma"><svg viewBox="0 0 120 100" aria-hidden="true"><path d="M9 52C14 49 19 52 24 60C29 68 33 78 36 88C37 91 41 91 42 87C50 62 69 34 109 8C112 6 110 3 107 4C72 19 51 43 40 70C35 58 28 47 18 45C12 44 6 48 6 51C6 53 7 53 9 52Z"/></svg><p>Nada sale para un cliente sin que una persona lo apruebe.</p></div>
+</section>
+
+<section class="progs soft" id="programas">
+  <h2 class="t2">Esto es lo que programamos.</h2>
+  <div class="pcols">
+    <div class="pl">
+      <a class="pr on" href="/olumi/" data-pv="0" style="--c:var(--n2)"><i></i><b>Olumi</b><em>30 días gratis</em><span>Para empresas de servicio técnico: pedidos, agenda, presupuestos y firma.</span></a>
+      <a class="pr" href="/ondi/" data-pv="1" style="--c:var(--n1)"><i></i><b>Ondi</b><em>Con demostración</em><span>La red y las cámaras de cada cliente en una maqueta 3D, en vivo.</span></a>
+      <a class="pr" href="/kliva/" data-pv="2" style="--c:var(--n10)"><i></i><b>Kliva</b><em>Beta</em><span>Puertas y relojes de varias marcas, en el servidor de tu empresa.</span></a>
+      <a class="pr" href="/girvo/" data-pv="3" style="--c:var(--n12)"><i></i><b>Girvo</b><em>Próximamente</em><span>Contesta, anota y avisa solo, y te pide permiso antes de lo importante.</span></a>
+    </div>
+    <div class="pv"><img class="on" src="/olumi/img/escritorio-tickets.webp" width="2560" height="1600" loading="lazy" alt="La pantalla de pedidos de Olumi, con datos de ejemplo"><img src="/img/ondi/mac-panel.webp" width="1800" height="1125" loading="lazy" alt="El panel de Ondi, con datos de ejemplo"><img src="/img/kliva/mac-panel.webp" width="1800" height="1125" loading="lazy" alt="El panel de Kliva, con datos de ejemplo"><img src="/girvo/img/editor-noche.webp" width="1600" height="1000" loading="lazy" alt="El editor de Girvo, con datos de ejemplo"></div>
+  </div>
+  <p class="gratis"><span>Gratis, para la compu del técnico:</span><a href="/ondi/scanner/">Ondi Scanner</a><a href="/ondi/camaras/">Ondi Cámaras</a><a href="/ondi/wifi/">Ondi Wifi</a><a href="/descargas/">Todas las descargas</a></p>
+</section>
+
+<section class="detras soft">
+  <div><h2>Lo que no se ve.</h2><ul>
+    <li><b>Cada empresa ve solo lo suyo</b><span>Las reglas están en la base de datos misma, no en la pantalla.</span></li>
+    <li><b>Una copia cada noche</b><span>De la base, los archivos y las claves. Y ya probamos recuperarla.</span></li>
+    <li><b>Todo viaja cifrado</b><span>Entre tu equipo y nuestro servidor. Las contraseñas no las puede leer nadie, nosotros tampoco.</span></li>
+    <li><a href="/seguridad/">Cómo cuidamos tus datos</a></li></ul></div>
+  <div><h2>Lo último.</h2><ul>
+    <li><time datetime="2026-12-29">29 de diciembre</time><b>Kliva se abre en su propia ventana, en Windows y en Mac</b></li>
+    <li><time datetime="2026-12-29">29 de diciembre</time><b>Ondi Scanner se actualiza sin dejar dos abiertos</b></li>
+    <li><time datetime="2026-12-25">25 de diciembre</time><b>En Ondi se camina por la maqueta y se abren las puertas</b></li>
+    <li><time datetime="2026-12-23">23 de diciembre</time><b>Olumi abre más rápido y suma las observaciones del equipo</b></li></ul></div>
+</section>
+
+<section class="cont" id="contacto">
+  <div class="obra"><h2 class="t2">Contanos qué necesitás.</h2><div class="marco"><div class="corte" id="corte"><img src="img/corte.webp" srcset="img/corte-m.webp 800w, img/corte.webp 1500w" sizes="(max-width:820px) 100vw, 60vw" width="1500" height="1500" loading="lazy" alt="El corte de un cable de doce hilos de colores"></div></div></div>
+  <div class="soft"><form id="form" action="mailto:hola@unitytech.uy" method="post" enctype="text/plain">
+    <div><label>Necesito<span class="eleg" id="eleg" style="display:block">Tocá los hilos del cable</span></label></div>
+    <label>Me llamo<input name="nombre" autocomplete="name"></label>
+    <label>Mi empresa es<input name="empresa" autocomplete="organization"></label>
+    <label>Estamos en<input name="lugar" autocomplete="address-level2"></label>
+    <label>Te cuento<textarea name="mensaje" rows="3"></textarea></label>
+    <div class="fb"><button class="bt" type="submit">Pedir presupuesto</button><button class="bt b" type="button" id="copiar" hidden>Copiar el pedido</button></div>
+    <p class="ay">Se abre tu correo con todo escrito, listo para mandar a <a href="mailto:hola@unitytech.uy" data-noi18n>hola@unitytech.uy</a>. Te contesta una persona.</p>
+  </form></div>
+</section>
+</main>
+
+<footer class="pie">
+  <div class="como"><h2>Cómo está hecha esta página</h2><p>El gris es RAL 7035, el de los racks. Los doce colores son los de la norma de la fibra óptica, en su orden. La letra es una sola: de un lado está escrita con pincel y del otro con código.</p><p>Las imágenes son nuestras, armadas pieza por pieza y calculadas rayo de luz por rayo de luz. La máquina dibujó, calculó y probó; una persona eligió, corrigió y aprobó.</p></div>
+  <div><b>Programas</b><ul><li><a href="/olumi/">Olumi</a></li><li><a href="/ondi/">Ondi</a></li><li><a href="/kliva/">Kliva</a></li><li><a href="/girvo/">Girvo</a></li><li><a href="/descargas/">Descargas</a></li></ul></div>
+  <div><b>Gratis</b><ul><li><a href="/ondi/scanner/">Ondi Scanner</a></li><li><a href="/ondi/camaras/">Ondi Cámaras</a></li><li><a href="/ondi/wifi/">Ondi Wifi</a></li></ul></div>
+  <div><b>Contacto</b><ul><li><a href="mailto:hola@unitytech.uy" data-noi18n>hola@unitytech.uy</a></li><li><a href="https://www.instagram.com/unitytech.uy/" target="_blank" rel="noopener" data-noi18n>Instagram</a></li><li><a href="https://www.tiktok.com/@unitytech.uy" target="_blank" rel="noopener" data-noi18n>TikTok</a></li><li><a href="/seguridad/">Seguridad</a></li></ul></div>
+  <div class="fin"><a class="marca" href="/" data-noi18n><svg aria-hidden="true" width="30" height="30"><use href="#ut"/></svg><span>Unity <b style="display:inline">Tech</b></span></a><span data-noi18n>© Unity Tech, Montevideo, Uruguay</span></div>
+</footer>
+
+<nav class="beta" aria-label="Versión de prueba" data-noi18n><span>Prueba. Abre con</span><a href="./">la maqueta</a><a href="cable.html" aria-current="page">el cable</a></nav>
+<script>/* solo en la versión de prueba */(function(b,t){function p(){b.style.top=scrollY+(innerWidth<821?(document.querySelector(".ltr")||t).getBoundingClientRect().bottom+10:t.getBoundingClientRect().top-46)+"px"}p();addEventListener("resize",p);addEventListener("load",p);setTimeout(p,2600)})(document.querySelector(".beta"),document.querySelector(".tira"))</script>
+<div class="tuyo" id="tuyo" aria-live="polite"><div><span id="tuyoP" aria-hidden="true"></span><span id="tuyoT"></span></div><a class="bt" href="#contacto">Pedir presupuesto</a></div>
+<script src="/idiomas.js?v=4" defer data-app="web" data-dic="/i18n/web/" data-v="29"></script>
+<script src="p27.js" defer></script>
+</body>
+</html>
