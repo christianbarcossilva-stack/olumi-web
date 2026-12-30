@@ -6,13 +6,14 @@
 (() => {
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], D = document;
 const CAB = /*TRAZOS*/0, CORTE = /*CORTE*/0, LUG = /*LUGAR*/0;
-const quieto = matchMedia('(prefers-reduced-motion:reduce)').matches, ancha = matchMedia('(min-width:821px)');
+const quieto = matchMedia('(prefers-reduced-motion:reduce)').matches, ancha = matchMedia('(min-width:821px)'), baja = matchMedia('(min-width:821px) and (min-aspect-ratio:19/10)');
 const el = (t, c, h) => { const e = D.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
 const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
 
 /* ── letras: cada título que cruza la línea tiene encima dos copias iguales, una por lado (en hindi las letras se pegan: van por palabra) ── */
 const partir = l => { const w = l.split(/\s+/); if (ancha.matches || l.length < 13 || w.length < 2) return [l]; let m = 1, g = 1e9; for (let i = 1; i < w.length; i++) { const k = Math.max(w.slice(0, i).join(' ').length, w.slice(i).join(' ').length); if (k < g) { g = k; m = i; } } return [w.slice(0, m).join(' '), w.slice(m).join(' ')]; };   // en el celular, renglones parejos
-const enLetras = (r, parte) => (r.children.length ? $$('span', r).map(x => x.textContent) : r.textContent.split('\n')).map(l => l.trim()).filter(Boolean).flatMap(l => parte ? partir(l) : [l])
+const juntar = L => baja.matches && L.length === 3 ? [L[0] + ' ' + L[1], L[2]] : L;   // en pantallas anchas y bajas, dos renglones en vez de tres
+const enLetras = (r, parte) => juntar((r.children.length ? $$('span', r).map(x => x.textContent) : r.textContent.split('\n')).map(l => l.trim()).filter(Boolean)).flatMap(l => parte ? partir(l) : [l])
   .map(l => `<span class="ren">${l.split(/\s+/).map(p => `<span class="pal">${(/[\u0900-\u0dff]/.test(p) ? [p] : [...p]).map(c => `<i${c > '\u08ff' ? ' class="q"' : ''}>${esc(c)}</i>`).join('')}</span>`).join(' ')}</span>`).join('');
 const ancho = e => [...e.textContent].reduce((n, c) => n + (c > '\u2e7f' ? 1.78 : c > '\u08ff' && c < '\u0980' ? .95 : 1), 0);   // chino e hindi salen con otra letra
 const titulos = [];
@@ -125,7 +126,7 @@ const pedido = () => { const F = $('#form'), f = new FormData(F), g = k => (f.ge
 
 /* ── arranque ── */
 addEventListener('resize', () => { escenas.forEach(e => e.volver()); acomodar(); codos(); });
-ancha.addEventListener('change', () => { escenas.forEach(e => e.armar()); acomodar(); codos(); });
+for (const m of [ancha, baja]) m.addEventListener('change', () => { escenas.forEach(e => e.armar()); acomodar(); codos(); });
 if ('ResizeObserver' in window) new ResizeObserver(() => { medir(); borde(); }).observe(D.body);
 const listo = () => { acomodar(); codos(); const E = escenas[0]; if (!E.intro) return; if (scrollY > innerHeight * .5) { E.intro = false; E.volver(); E.mover(); return; }
   const t0 = performance.now(), a = 1.02, c = E.reposo(), b = c - .24, T1 = 1250, T2 = 900, s = k => k < .5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2;   // la línea entra, muestra el otro lado y se acomoda
