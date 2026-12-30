@@ -186,6 +186,8 @@
 .gsob small,.gsob i{color:var(--muted);font-size:13px;font-style:normal;line-height:1.4}
 .gsob span b{margin:2px 0;font-size:18px}
 .gpan{position:sticky;top:84px}
+/* en una pantalla baja, el panel del precio se recorre solo: los botones de armar y ver el PDF quedan siempre a mano */
+@media(min-width:1061px){.gs-cot .gpan{max-height:calc(100dvh - 100px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}}
 .gk{margin:0;color:var(--muted);font-size:14px}
 .gprecio{margin:2px 0 0;font-size:clamp(30px,3vw,38px);line-height:1.1;font-weight:750;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
 .gmon{margin:4px 0 0;color:var(--muted);font-size:13.5px}

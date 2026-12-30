@@ -3220,13 +3220,13 @@ function applyTheme(){const h=new Date().getHours();const m=themePref==='auto'?(
   document.querySelectorAll('.ut-tema-btn[data-act^="theme:"]').forEach(b=>{b.setAttribute('aria-checked',String(m==='dark'));b.dataset.act='theme:'+(m==='dark'?'light':'dark')});document.querySelectorAll('.ut-tema-auto[data-act="theme:auto"]').forEach(b=>b.setAttribute('aria-pressed',String(themePref==='auto')))}
 applyTheme();setInterval(()=>{applyTheme();if(typeof ofiPost==='function')ofiPost()},60000);
 const PRODUCT='Olumi';
-let logoData=null,logoLoading=false;
-async function loadLogoData(){if(!has('marca')||!CFG.logo?.id||logoData||logoLoading)return;logoLoading=true;try{const lu=blobUrl(CFG.logo.id);if(sinFoto(lu)){logoLoading=false;return}const r=await fetch(lu);if(r.ok){const b=await r.blob();logoData=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=()=>res(null);fr.readAsDataURL(b)})}}catch(e){}logoLoading=false;if(logoData)marcaLee()}
-/* el logo se lee siempre: en el menú, de día o de noche, y en los papeles; si ya trae el nombre, no se repite al lado (gestion/logo.js) */
-let MARCA=null;try{MARCA=JSON.parse(localStorage.getItem('olumi.marca')||'null')}catch(e){}
-const marcaDe=id=>MARCA&&id&&MARCA.id===id?MARCA:null,logoPapel=()=>has('marca')?(marcaDe(CFG.logo?.id)||{}).papel||logoData:null;
-async function marcaLee(){const id=CFG.logo?.id;if(!id||marcaDe(id))return;try{const v=await(await gsMod('logo')).versiones(logoData);if(CFG.logo?.id!==id)return;MARCA={id,...v};try{localStorage.setItem('olumi.marca',JSON.stringify(MARCA))}catch(e){}applyBrand()}catch(e){console.warn('logo',e)}}
-new MutationObserver(()=>{if(MARCA)applyBrand()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-mode']});
+/* dos logos: el de la app (menú; conviene el ícono) y el de los presupuestos y papeles (conviene el que trae el nombre). Si falta el segundo, los papeles usan el de la app (Christian, 30/12).
+   LOGOS: cada uno ya bajado. MARCAS: cómo se ve sobre claro y sobre oscuro, y si trae el nombre, para no repetirlo al lado (gestion/logo.js) */
+let LOGOS={},MARCAS={};try{MARCAS=JSON.parse(localStorage.getItem('olumi.marcas')||'{}')}catch(e){}
+const logoApp=()=>has('marca')&&CFG.logo?.id||'',logoDoc=()=>has('marca')&&(CFG.logoDoc?.id||CFG.logo?.id)||'',marcaDe=id=>id&&MARCAS[id]||null,logoPapel=()=>{const id=logoDoc();return id&&LOGOS[id]?(marcaDe(id)||{}).papel||LOGOS[id]:null};
+async function loadLogoData(){await Promise.all([...new Set([logoApp(),logoDoc()])].map(async id=>{if(!id||LOGOS[id]!==undefined)return;LOGOS[id]='';try{const u=blobUrl(id),r=sinFoto(u)?null:await fetch(u);if(!r||!r.ok){delete LOGOS[id];return}const b=await r.blob();LOGOS[id]=await new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=no;f.readAsDataURL(b)})}catch(e){delete LOGOS[id];return}
+  if(!marcaDe(id))try{const v=await(await gsMod('logo')).versiones(LOGOS[id]),v2={};for(const k of[logoApp(),logoDoc()])if(MARCAS[k])v2[k]=MARCAS[k];MARCAS={...v2,[id]:v};try{localStorage.setItem('olumi.marcas',JSON.stringify(MARCAS))}catch(e){}applyBrand()}catch(e){console.warn('logo',e)}}))}
+new MutationObserver(()=>{if(logoApp())applyBrand()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-mode']});
 function applyBrand(){
   $('#coName').textContent=CFG.nombre||'Olumi';$('#coSub').textContent=CFG.nombre?'con Olumi':'by Unity Tech';
   document.title=CFG.nombre?CFG.nombre+' · '+PRODUCT:PRODUCT;
@@ -3235,7 +3235,7 @@ function applyBrand(){
   if(!st){st=document.createElement('style');st.id='brandStyle';document.body.appendChild(st)}
   const css=c?`:root[data-mode="light"]{--accent:${c};--accent-soft:color-mix(in srgb,${c} 13%,#ffffff)}:root[data-mode="dark"]{--accent:color-mix(in srgb,${c} 62%,#ffffff);--accent-soft:color-mix(in srgb,${c} 26%,#161d27)}`:'';
   if(st.textContent!==css)st.textContent=css;
-  if(id&&!logoData)loadLogoData();
+  if([id,logoDoc()].some(k=>k&&LOGOS[k]===undefined))loadLogoData();
   const sh=document.querySelector('.shell');const fid=has('marca')&&CFG.fondo?.id&&blobUrl(CFG.fondo.id)!==NOFOTO&&CFG.fondo.id;if(sh){if(fid){const u='url("'+blobUrl(fid)+'")';if(sh.style.getPropertyValue('--fondo')!==u)sh.style.setProperty('--fondo',u);sh.classList.add('fondo')}else{sh.classList.remove('fondo');sh.style.removeProperty('--fondo')}}
 }
 // interruptor común (/tema.js): prendido = noche; al lado, Automático (claro de 7 a 19 h). Sin tema.js, los tres botones de antes.
@@ -3593,7 +3593,7 @@ function vAjustesRaw(){
   const v={...CFG,...(CFGDRAFT||{})};
   return`${PLAN&&isBoss()?`<button class="panel" data-view="plan" style="width:100%;text-align:left;display:flex;gap:12px;align-items:center;margin-bottom:22px;cursor:pointer;font:inherit;color:inherit"><b style="font-size:16px">Plan ${esc(PLAN.nombre)}</b><span class="muted">${planLine()}</span><span style="margin-left:auto">›</span></button>`:''}
   ${isBoss()?`<div class="vhead"><div><h1>Ajustes de la empresa</h1><p class="sub">Nombre, logo y color con los que esta empresa usa Olumi. Salen en el menú, los presupuestos y las facturas.</p></div></div>
-  <div class="panel">${has('marca')?'':'<p class="hint" style="margin:0 0 12px">Logo y color propios: incluidos en el plan Empresa. Mientras tanto se usa la marca Olumi.</p>'}<div class="logoprev" style="margin-bottom:14px${has('marca')?'':';display:none'}">${CFG.logo?.id?`<img src="${esc((marcaDe(CFG.logo.id)||{})[document.documentElement.dataset.mode==='dark'?'noche':'papel']||blobUrl(CFG.logo.id))}" alt="Logo actual">`:'<span class="hint">Sin logo cargado.</span>'}${AS?`<label class="btn upl">${CFG.logo?.id?'Cambiar logo':'Subir logo'}<input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" data-up="logo"></label>${CFG.logo?.id?'<button class="btn ghost" data-act="rmlogo">Quitar logo</button>':''}`:''}</div>
+  <div class="panel">${has('marca')?'':'<p class="hint" style="margin:0 0 12px">Logo y color propios: incluidos en el plan Empresa. Mientras tanto se usa la marca Olumi.</p>'}${has('marca')?[['logo','Logo de la app','Va en el menú, al lado del nombre. Queda mejor el ícono solo.'],['logodoc','Logo de los presupuestos y papeles',CFG.logoDoc?.id?'Va en presupuestos, informes y comprobantes.':'Va en presupuestos, informes y comprobantes. Queda mejor el que trae el nombre. Mientras no lo subas, se usa el de la app.']].map(([k,t,d])=>{const f=k==='logo'?CFG.logo:CFG.logoDoc,m=f&&marcaDe(f.id),osc=document.documentElement.dataset.mode==='dark';return`<div class="logoprev" style="margin-bottom:14px"><div class="logot"><b>${t}</b><span class="hint">${d}</span></div>${f?.id?`<img src="${esc((m&&(osc?m.noche:m.papel))||blobUrl(f.id))}" alt="${t}">`:''}${AS?`<label class="btn upl">${f?.id?'Cambiar':'Subir'}<input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" data-up="${k}" aria-label="${t}"></label>${f?.id?`<button class="btn ghost" data-act="rm${k}">Quitar</button>`:''}`:''}</div>`}).join(''):''}
     ${has('marca')?`<div class="fondoprev">${CFG.fondo?.id?`<img src="${esc(blobUrl(CFG.fondo.id))}" alt="Fondo actual">`:'<span class="hint">Sin imagen de fondo: se usa el gris liso.</span>'}${AS?`<label class="btn upl">${CFG.fondo?.id?'Cambiar fondo':'Imagen de fondo'}<input type="file" accept="image/png,image/jpeg,image/webp" data-up="fondo"></label>${CFG.fondo?.id?'<button class="btn ghost" data-act="rmfondo">Quitar fondo</button>':''}`:''}<span class="hint" style="flex-basis:100%">Una foto de la empresa o de una obra, suave, detrás de las pantallas. Se ve atenuada para que el texto se lea bien.</span></div>`:''}<div class="grid">${CFGF.map(f=>fld(f,v[f.k],'s_')).join('')}</div><div class="tools" style="margin-top:14px;justify-content:flex-end"><button class="btn pri" data-act="savecfg">Guardar ajustes</button></div></div>
   `:`<div class="vhead"><div><h1>Ajustes</h1><p class="sub">Tu cuenta, el equipo y cómo se ve Olumi en este dispositivo.</p></div></div>`}${pedidoAjustesHtml()}
   ${isBoss()?cfeAjustesHtml():''}
@@ -3809,12 +3809,12 @@ async function onUpload(inp){
   if(await planosUpload(inp))return;
   if(!AS){toast('Necesitás permiso de edición para subir archivos.');return}
   if(SH&&SH.type==='rep'&&!SH.id&&inp.dataset.up==='foto'&&inp.files&&inp.files.length&&!await repEnsure()){inp.value='';return}
-  const files=[...inp.files];const kind=inp.dataset.up;if(!files.length||(kind!=='logo'&&kind!=='fondo'&&kind!=='prodfoto'&&!SH?.id))return;
+  const files=[...inp.files];const kind=inp.dataset.up;if(!files.length||(kind!=='logo'&&kind!=='logodoc'&&kind!=='fondo'&&kind!=='prodfoto'&&!SH?.id))return;
   const busy=kind==='cliplano'?$('#cliBusy'):$('#upBusy');
   if(busy){busy.hidden=false;busy.textContent=`Subiendo ${files.length} archivo${files.length>1?'s':''}…`}
   const out=[];
   for(const f of files){
-    try{const blob=f.type.startsWith('image/')?await shrink(f):f;
+    try{const blob=f.type.startsWith('image/')&&!kind.startsWith('logo')?await shrink(f):f;
       let type=blob.type||f.type;if(!type&&/\.pdf$/i.test(f.name))type='application/pdf';
       const r=await AS.upload(blob,type?{type}:undefined);
       out.push({id:r.id,name:f.name||'archivo',type:r.contentType,at:Date.now(),by:ME||''});
@@ -3822,7 +3822,8 @@ async function onUpload(inp){
   }
   inp.value='';if(busy)busy.hidden=true;if(!out.length)return;
   try{
-    if(kind==='logo'){await saveCfg({...CFG,logo:{id:out[0].id,type:out[0].type}});logoData=null;loadLogoData();sr()}
+    if(kind==='logo'){await saveCfg({...CFG,logo:{id:out[0].id,type:out[0].type}});sr()}
+    else if(kind==='logodoc'){await saveCfg({...CFG,logoDoc:{id:out[0].id,type:out[0].type}});sr()}
     else if(kind==='fondo'){await saveCfg({...CFG,fondo:{id:out[0].id,type:out[0].type}});applyBrand();sr()}
     else if(kind==='prodfoto'){PRODFOTO={id:out[0].id,type:out[0].type};const box=$('#prodFoto');if(box)box.outerHTML=prodFotoHtml(SH.id?D.productos[SH.id]:null);SH.dirty=true}
     else if(kind==='cliplano'){const c=D.clientes[SH.id];if(!c)return;await patch('clientes',SH.id,{archivos:[...(c.archivos||[]),...out]});const el=$('#cliFiles');if(el)el.innerHTML=cliFilesHtml(SH.id)}
@@ -4307,7 +4308,8 @@ if(await planosAct(k,el,arg))return;
     case'theme':themePref=arg;lsSet('crm.theme',arg);applyTheme();sr();toast(arg==='auto'?'Automático: claro de 7 a 19 h, oscuro el resto':arg==='dark'?'Modo oscuro':'Modo claro');break;
     case'rmprodfoto':{PRODFOTO=false;const box=$('#prodFoto');if(box)box.outerHTML=prodFotoHtml(null);SH.dirty=true;break}
     case'rmfondo':{const old=CFG.fondo;const c={...CFG};delete c.fondo;await saveCfg(c);applyBrand();sr();if(old&&AS)AS.delete(old.id).catch(()=>{});toast('Fondo quitado');break}
-    case'rmlogo':{const old=CFG.logo;const c={...CFG};delete c.logo;await saveCfg(c);logoData=null;sr();if(old&&AS)AS.delete(old.id).catch(()=>{});toast('Logo quitado');break}
+    case'rmlogo':{const old=CFG.logo;const c={...CFG};delete c.logo;await saveCfg(c);sr();if(old&&AS&&old.id!==CFG.logoDoc?.id)AS.delete(old.id).catch(()=>{});toast('Logo quitado');break}
+    case'rmlogodoc':{const old=CFG.logoDoc,c={...CFG};delete c.logoDoc;await saveCfg(c);sr();if(old&&AS&&old.id!==CFG.logo?.id)AS.delete(old.id).catch(()=>{});toast('Los papeles usan el logo de la app');break}
     case'tkf':tkFilter=arg;sr();break;
     case'fat':faTab=arg;sr();break;
     case'campo':campoDay=+arg;sr();break;
@@ -11304,7 +11306,7 @@ function pdfTable(d,cols,rows,o={}){
 /* encabezado de documento: logo, empresa y datos a la izquierda; tipo, número y fecha a la derecha */
 async function pdfHead(d,title,code,date,extra=[]){
   const co=CFG;let x=d.m.l,yTop=d.y;
-  const logo=logoPapel()?await pdfImgFrom(logoPapel(),600):null,ya=logo&&(marcaDe(co.logo?.id)||{}).ancho&&!/factura|recibo|nota/i.test(title);
+  const logo=logoPapel()?await pdfImgFrom(logoPapel(),600):null,ya=logo&&(marcaDe(logoDoc())||{}).ancho&&!/factura|recibo|nota/i.test(title);
   if(logo){const s=Math.min(42/logo.h,140/logo.w,1);pdfImg(d,logo,x,d.y,logo.w*s,logo.h*s);d.y+=logo.h*s+8}
   if(!ya){pdfText(d,x,d.y+13,co.nombre||'',{size:15,bold:true});d.y+=20}
   const det=[co.rut?'RUT '+co.rut:'',co.direccion||'',co.telefono||'',co.email||''].filter(Boolean).join('  ·  ');
@@ -13423,7 +13425,7 @@ async function loadPlan(){
   readonly=ROLE==='viewer'||ROLE==='cliente'||ROLE==='pendiente'||!!(PLAN&&PLAN.users>PLAN.max_users);
   AS=(readonly&&ROLE!=='cliente')?null:SBAS;
   const na=document.getElementById('navAdmin');if(na)na.hidden=!ISADMIN;
-  logoData=null;sr();
+  LOGOS={};sr();
 }
 function usageBar(label,val,pct){return`<div class="bar" style="--bc:${pct>=90?'var(--warn)':'var(--accent)'}"><span class="lbl">${label}</span><span class="val">${val}</span><div class="trk"><div class="fil" style="width:${Math.max(2,pct)}%"></div></div></div>`}
 function vPlan(){
@@ -13628,7 +13630,7 @@ function prefetchUrls(){
   const ids=[];
   const lim=addDays(today(),-90);Object.values(D.trabajos).forEach(j=>{if((j.fecha||'')<lim)return;[...(j.fotos||[]),...(j.planos||[])].forEach(f=>f&&f.id&&ids.push(f.id))});
   Object.values(D.clientes).forEach(c=>(c.archivos||[]).forEach(f=>f&&f.id&&ids.push(f.id)));
-  if(CFG.logo?.id)ids.push(CFG.logo.id);
+  if(CFG.logo?.id)ids.push(CFG.logo.id);if(CFG.logoDoc?.id)ids.push(CFG.logoDoc.id);
   Object.values(D.planos||{}).forEach(p=>p&&p.img&&p.img.id&&ids.push(p.img.id));
   ids.forEach(blobUrl);
 }
@@ -16690,7 +16692,7 @@ setInterval(()=>{if(VIEW==='despacho'&&!document.hidden&&!(DSP.dia&&DSP.dia!==to
 /* === 1.69 · Gestión (Christian 29/12: «hacer los presupuestos automáticos… viáticos, hoteles, combustible, desgaste… que cuando se cierra veamos cuánto ganamos real… la parte de los socios, con acceso por roles»)
    La pantalla y la cuenta viven aparte (gestion/) y se bajan al entrar; acá están solo los enganches. Los datos no van en «docs» (ahí los puede leer todo el equipo): van en gestion_docs.
    La base la controla servidor/supabase/gestion-1.69.sql, aplicado el 30/12/2026. === */
-const GS_V=8;let GSM={},GS={k:''},GSABRE='';
+const GS_V=9;let GSM={},GS={k:''},GSABRE='';
 const gsEq=()=>enPrueba()&&!PORTAL()&&!!ROLE&&ROLE!=='pendiente',gsGes=()=>gsEq()&&(ROLE==='owner'||!!GS.costos||!!GS.socios),gsCot=()=>gsEq()&&(ROLE==='owner'||!!GS.costos||(GS.cotizar??['admin','ventas'].includes(ROLE))),gsReg=()=>gsEq()&&!!GS.hay;
 {const _v=viewOk;viewOk=v=>{if(v==='gestion'||v==='cotizador'||v==='reglas'){gsPermiso();return v==='gestion'?gsGes():v==='cotizador'?gsCot():gsReg()}return _v(v)}}
 /* qué puede cada uno y si tiene reglas sin leer: una sola consulta por entrada; lo que se ve lo decide la base */
@@ -16716,8 +16718,8 @@ const gsApp={ic,esc,uid,arr,opts,toast,handleErr,cliName,cliOpts,money,conv,defM
     const q=quoteDraft({clienteId,lineas});Object.assign(q,x,{costeoId});openSheet('pres',null,{copy:q});SH.dirty=true},
   verPdf(o,x={}){const q=z=>Object.assign(quoteDraft({clienteId:z.clienteId,lineas:z.lineas}),z,{numero:'Borrador'});gsVerPdf(q(o),{...x,mon:x.mon&&(m=>q(x.mon(m)))})}};
 /* 30/12: el presupuesto nuevo (gestion/presupuesto.js). Si algo falla sale el de siempre; las facturas no cambian */
-async function gsLogo(){for(let i=0;i<30&&!logoData&&has('marca')&&CFG.logo?.id&&blobUrl(CFG.logo.id)!==NOFOTO;i++){await loadLogoData();if(!logoData)await new Promise(r=>setTimeout(r,120))}return has('marca')?logoData:null}
-const gsH=(q,logo)=>({empresa:CFG,cliente:D.clientes[q.clienteId]||{},logo,money,qty,calc:calcQ,fecha:fdateL,suma:addDays,vende:q.vendedor?qNom(q.vendedor):'',obra:opp(q.oportunidadId)?.obra||'',chars:pdfChars,str:pdfStr,rgb:pdfRGB,foto:pdfImgFrom});
+async function gsLogo(){for(let i=0;i<30&&logoDoc()&&!LOGOS[logoDoc()]&&blobUrl(logoDoc())!==NOFOTO;i++){await loadLogoData();if(!LOGOS[logoDoc()])await new Promise(r=>setTimeout(r,120))}return LOGOS[logoDoc()]||null}
+let GSED=null;const gsH=(q,logo)=>({empresa:GSED?{...CFG,presu:GSED}:CFG,cliente:D.clientes[q.clienteId]||{},logo,money,qty,calc:calcQ,fecha:fdateL,suma:addDays,vende:q.vendedor?qNom(q.vendedor):'',obra:opp(q.oportunidadId)?.obra||'',chars:pdfChars,str:pdfStr,rgb:pdfRGB,foto:pdfImgFrom});
 {const _pq=pdfQuote;pdfQuote=async function(q,isF){if(isF||!enPrueba())return _pq.apply(this,arguments);try{const[M,logo]=await Promise.all([gsMod('presupuesto'),gsLogo()]),z=q.opElegida?qOpLaElegida(q):q;
   return await M.armar(gsH(q,logo),z,q.dis||CFG.presuDis)}catch(e){console.warn('presupuesto',e);return _pq.call(this,q,isF)}}}
 /* el mismo presupuesto en la otra moneda: renglones, opciones y los montos escritos en los textos */
@@ -16725,15 +16727,19 @@ function qEnMon(q,m){const z=JSON.parse(JSON.stringify(q)),de=z.moneda;if(de===m
 /* ver el presupuesto: la hoja tal cual sale o, para el equipo, el desglose de lo que se cobra. x: { mon(m) → el presupuesto en esa moneda, fija(q) → lo deja así, des(m) → el desglose, tab, alCerrar }. Con x.hoja muestra otra hoja (un comprobante) y q va vacío */
 async function gsVerPdf(q,x={}){const v=document.activeElement,w=document.createElement('div'),jefe=isBoss()&&!readonly,s=(k,l,on,t)=>`<div class="seg" role="group" aria-label="${t}">${l.map(([a,n])=>`<button type="button" data-vp="${k}:${a}" class="${a===on?'on':''}" aria-pressed="${a===on}">${n}</button>`).join('')}</div>`;
   let u=null,tab=x.des&&x.tab==='des'?'des':'pdf',dis=['facetas','columna'].includes(CFG.presuDis)?CFG.presuDis:'claro',vez=0;const n=()=>x.nombre||`Presupuesto ${q.numero||''} - ${cliName(q.clienteId)||'cliente'}`;w.className='vpdf';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-label','Presupuesto');
-  const pinta=async()=>{const yo=++vez,f=document.activeElement,k=w.contains(f)&&f.dataset.vp;w.innerHTML=`<header><b>${esc(n())}</b><div class="vp-o">${x.des?s('tab',[['pdf','Hoja'],['des','Desglose']],tab,'Qué ver'):''}${x.hoja?'':s('mon',[['USD','US$'],['UYU','$']],q.moneda,'Moneda')}${tab==='pdf'&&jefe&&!x.hoja?s('dis',[['claro','Claro'],['facetas','Facetas'],['columna','Columna']],dis,'Diseño'):''}</div><div class="vp-a">${tab==='pdf'&&jefe&&AS&&has('marca')&&!CFG.logo?.id?'<label class="btn upl">Poner el logo<input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" data-up="logo"></label>':''}${tab==='pdf'?`<button type="button" class="btn pri" data-vp="baja">${pdfTactil()?'Compartir':'Descargar'}</button>`:''}<button type="button" class="btn" data-vp="x">Cerrar</button></div></header><div class="vpdf-h" tabindex="0"><p>${tab==='pdf'?'Armando la hoja…':'Sacando la cuenta…'}</p></div>`;
-    const b=k&&w.querySelector(`[data-vp="${k}"]`);(b||w.querySelector('[data-vp=x]')).focus({preventScroll:true});const h=w.querySelector('.vpdf-h');
-    try{if(tab==='des'){const t=await x.des(q.moneda);if(yo===vez)h.innerHTML=`<div class="gs vp-d">${t}</div>`;return}
-      u=await(x.hoja?x.hoja():pdfQuote({...q,dis},false));const L=await pdfToImages({arrayBuffer:async()=>u.slice().buffer},20);if(yo!==vez)return;h.innerHTML='';for(const p of L){const im=new Image();im.alt=`Página ${p.page} de ${p.pages}`;im.width=p.w;im.height=p.h;im.src=URL.createObjectURL(p.blob);im.onload=()=>URL.revokeObjectURL(im.src);h.append(im)}}
-    catch(e){console.warn('pdf',e);if(yo===vez)h.innerHTML=`<p>${tab==='des'?'No se pudo sacar el desglose. Probá de nuevo con señal.':u?'No se pudo mostrar acá. Bajalo con el botón de arriba.':'No se pudo armar la hoja.'}</p>`}};
-  const orig=q,fin=()=>{vez++;w.remove();document.removeEventListener('keydown',te,true);if(x.alCerrar)x.alCerrar();if(v&&v.isConnected)v.focus({preventScroll:true})},te=e=>{if(e.key==='Escape'){e.stopPropagation();e.preventDefault();fin()}};document.addEventListener('keydown',te,true);document.body.append(w);
+  let ed=false,guarda=0;const mete=o=>{CFG={...CFG,...o};return saveCfg(CFG)},P=()=>GSED||(GSED=JSON.parse(JSON.stringify(CFG.presu||{}))),vaya=()=>{clearTimeout(guarda);guarda=0;const p=GSED;return mete({presu:p}).then(()=>{if(GSED===p&&!guarda)GSED=null}).catch(handleErr)},cambia=()=>{clearTimeout(guarda);guarda=setTimeout(vaya,900);clearTimeout(cambia.t);cambia.t=setTimeout(()=>dibuja(++vez),180)};
+  const panel=async()=>{const e=w.querySelector('.vp-e');if(!e)return;const M=await gsMod('presupuesto'),y=e.scrollTop;await gsLogo();if(!e.isConnected)return;e.innerHTML=M.editor(GSED||CFG.presu||{},{esc,src:logoPapel()?esc(logoPapel()):'',ancho:(marcaDe(logoDoc())||{}).ancho,propio:!!CFG.logoDoc?.id});e.scrollTop=y};
+  const dibuja=async yo=>{const h=w.querySelector('.vpdf-h');try{u=await(x.hoja?x.hoja():pdfQuote({...q,dis},false));const L=await pdfToImages({arrayBuffer:async()=>u.slice().buffer},20);if(yo!==vez)return;h.innerHTML='';for(const p of L){const im=new Image();im.alt=`Página ${p.page} de ${p.pages}`;im.width=p.w;im.height=p.h;im.src=URL.createObjectURL(p.blob);im.onload=()=>URL.revokeObjectURL(im.src);h.append(im)}
+      if(ed){const M=await gsMod('presupuesto');for(const k of['ac','os']){const i=w.querySelector(`[data-pe="${k}"]`);if(i&&document.activeElement!==i)i.value=(GSED||CFG.presu||{})[k]||M.usa[k]}}}
+    catch(e){console.warn('pdf',e);if(yo===vez)h.innerHTML=`<p>${u?'No se pudo mostrar acá. Bajalo con el botón de arriba.':'No se pudo armar la hoja.'}</p>`}};
+  const pinta=async()=>{const yo=++vez,f=document.activeElement,k=w.contains(f)&&f.dataset.vp,hoja=tab==='pdf',puede=hoja&&jefe&&!x.hoja;w.innerHTML=`<header><b>${esc(n())}</b><div class="vp-o">${x.des?s('tab',[['pdf','Hoja'],['des','Desglose']],tab,'Qué ver'):''}${x.hoja?'':s('mon',[['USD','US$'],['UYU','$']],q.moneda,'Moneda')}${puede?s('dis',[['claro','Claro'],['facetas','Facetas'],['columna','Columna']],dis,'Diseño'):''}</div><div class="vp-a">${puede&&AS&&has('marca')?`<button type="button" class="btn${ed?' on':''}" data-vp="edita" aria-pressed="${ed}">Editar</button>`:''}${hoja&&!x.falta?`<button type="button" class="btn pri" data-vp="baja">${pdfTactil()?'Compartir':'Descargar'}</button>`:''}<button type="button" class="btn" data-vp="x">Cerrar</button></div></header>${x.falta?`<div class="vp-f" role="status">${esc(x.falta)}</div>`:''}<div class="vp-c${ed&&puede?' ed':''}"><div class="vpdf-h" tabindex="0"><p>${hoja?'Armando la hoja…':'Sacando la cuenta…'}</p></div>${ed&&puede?'<aside class="vp-e" aria-label="Editar la hoja"></aside>':''}</div>`;
+    const b=k&&w.querySelector(`[data-vp="${k}"]`);(b||w.querySelector('[data-vp=x]')).focus({preventScroll:true});const h=w.querySelector('.vpdf-h');panel();
+    if(hoja)return dibuja(yo);try{const t=await x.des(q.moneda);if(yo===vez)h.innerHTML=`<div class="gs vp-d">${t}</div>`}catch(e){console.warn('pdf',e);if(yo===vez)h.innerHTML='<p>No se pudo sacar el desglose. Probá de nuevo con señal.</p>'}};
+  const orig=q,fin=()=>{vez++;if(guarda)vaya();w.remove();document.removeEventListener('keydown',te,true);if(x.alCerrar)x.alCerrar();if(v&&v.isConnected)v.focus({preventScroll:true})},te=e=>{if(e.key==='Escape'){e.stopPropagation();e.preventDefault();fin()}};document.addEventListener('keydown',te,true);document.body.append(w);
   w.addEventListener('click',e=>{const b=e.target.closest('[data-vp]');if(e.target===w||(b&&b.dataset.vp==='x'))return fin();if(!b)return;const[k,a]=b.dataset.vp.split(':');if(k==='baja'){if(u)savePdf(n(),u);return}
-    if(k==='tab')tab=a;else if(k==='mon'){if(a===q.moneda)return;q=x.mon?x.mon(a):qEnMon(orig,a);if(x.fija)x.fija(q)}else if(k==='dis'){dis=a;if(CFG.presuDis!==a)saveCfg({...CFG,presuDis:a}).catch(handleErr)}pinta()});
-  w.addEventListener('change',async e=>{if(e.target.dataset.up!=='logo')return;for(let i=0;i<60&&!CFG.logo?.id;i++)await new Promise(r=>setTimeout(r,200));if(w.isConnected)pinta()});await pinta()}
+    if(k==='tab')tab=a;else if(k==='mon'){if(a===q.moneda)return;q=x.mon?x.mon(a):qEnMon(orig,a);if(x.fija)x.fija(q)}else if(k==='dis'){dis=a;if(CFG.presuDis!==a)mete({presuDis:a}).catch(handleErr)}else if(k==='edita'){ed=!ed;if(ed)w.querySelector('.vp-c').classList.add('ed')}else if(k==='sinlogo'){const c={...CFG};delete c.logoDoc;saveCfg(c).then(pinta).catch(handleErr);return}else if(k==='colores'){delete P().ac;delete P().os;vaya()}else if(k==='original'){GSED={};vaya()}pinta()});
+  w.addEventListener('input',e=>{const k=e.target.dataset.pe;if(!k)return;const p=P(),v=e.target.value;if(k==='nombre')p.nombre=e.target.checked;else if(k==='ac'||k==='os')p[k]=v;else if(k==='tam'){if(+v===100)delete p.tam;else p.tam=+v}else if(k==='pie'){if(v.trim())p.pie=v;else delete p.pie}else{const l=new Set(p.no);e.target.checked?l.delete(k):l.add(k);if(l.size)p.no=[...l];else delete p.no}cambia()});
+  w.addEventListener('change',async e=>{if(e.target.dataset.up!=='logodoc')return;const v=CFG.logoDoc?.id;for(let i=0;i<150&&CFG.logoDoc?.id===v;i++)await new Promise(r=>setTimeout(r,200));if(w.isConnected)pinta()});await pinta()}
 /* desde el presupuesto: lo que se elige en el visor queda en la hoja, para guardar con ✓ */
 function gsVerQE(){const q=JSON.parse(JSON.stringify(QE)),id=QE.costeoId;q.numero=q.numero||qNumOp(q)||'Borrador';const abierto=!readonly&&!['aceptado','rechazado'].includes(QE.estado);
   gsVerPdf(q,{des:id&&gsCot()?m=>gsMod('gestion').then(M=>M.desglose(gsApp,id,m,gsBase(QE))):null,fija:abierto?z=>{for(const k of['moneda','lineas','opciones','bloques','man'])if(z[k]!==undefined)QE[k]=JSON.parse(JSON.stringify(z[k]));const e=$('#q_moneda');if(e)e.value=z.moneda;if(QE.opciones)qOpPinta();else $('#qlines').innerHTML=qLinesHtml();qRefresh();SH.dirty=true;toast(`El presupuesto queda en ${z.moneda==='USD'?'dólares':'pesos'}. Guardalo con ✓`)}:null})}
@@ -16757,7 +16763,13 @@ for(const v of['gestion','cotizador','reglas'])NEWBY[v]=NEWBY.presupuestos||['pr
   bt('gestion','facturacion','Gestión','<path d="M4 19.5V12M9.3 19.5V8M14.7 19.5v-5M20 19.5V4.5"/><path d="M4 7.5l5.3-3.4 5.4 5L20 4.5" stroke-width="1.4"/>');bt('cotizador','presupuestos','Cotizador','<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7h7M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01M8.5 16h.01M12 16h.01M15.5 14.5V17"/>');bt('reglas','observ','Reglas','<path d="M6 4h12v16H6z"/><path d="M9 8.5l1 1 2-2M9 14l1 1 2-2M14 9h2M14 14.5h2"/>')}
 document.head.insertAdjacentHTML('beforeend',`<style id="gs169">.brand.ancha strong{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}html .brand.ancha{display:grid;justify-items:start;gap:4px;flex:none}html.d2 .brand.ancha .blogo,html .brand.ancha .blogo{width:auto;max-width:min(172px,100%);height:32px;border-radius:0;object-fit:contain;object-position:left}html.d2.d2rail .brand.ancha{justify-items:center}html.d2.d2rail .brand.ancha .blogo{width:34px;height:34px}html.d2.d2rail .brand.iso .blogo,.mbrand.iso .blogo{object-fit:cover;object-position:left;border-radius:0}
 .vpdf{position:fixed;inset:0;z-index:9000;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr);background:color-mix(in srgb,var(--bg) 90%,transparent);color:var(--fg);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
-.vp-o,.vp-a{display:flex;align-items:center;gap:10px}.vp-d{width:min(980px,100%)}@media(max-width:1100px){.vpdf>header{flex-wrap:wrap}.vp-o{order:3;flex:1 0 100%;overflow-x:auto;scrollbar-width:none}.vp-o .seg{flex:none}}@media(max-width:620px){.vpdf>header{padding-left:14px!important;padding-right:14px!important}.vp-o .seg button{padding-left:12px;padding-right:12px}}.vpdf>header{display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top,0px)) 18px 12px}.vpdf>header b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vpdf-h{overflow:auto;display:grid;justify-items:center;align-content:start;gap:18px;padding:6px 16px calc(28px + env(safe-area-inset-bottom,0px));outline:0}.vpdf-h img{width:min(860px,100%);height:auto;background:#fff;border-radius:4px;box-shadow:0 0 0 1px rgb(0 0 0/.08),0 10px 40px rgb(0 0 0/.28)}
+.vp-o,.vp-a{display:flex;align-items:center;gap:10px}.vp-d{width:min(980px,100%)}@media(max-width:1100px){.vpdf>header{flex-wrap:wrap}.vp-o{order:3;flex:1 0 100%;overflow-x:auto;scrollbar-width:none}.vp-o .seg{flex:none}}@media(max-width:620px){.vpdf>header{padding-left:14px!important;padding-right:14px!important}.vp-o .seg button{padding-left:12px;padding-right:12px}}.vpdf>header{display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top,0px)) 18px 12px}.vpdf>header b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vp-f{margin:0 18px 10px;padding:10px 16px;border-radius:14px;background:color-mix(in srgb,var(--warn) 22%,transparent);font-weight:600;font-size:14px}.vpdf{grid-template-rows:auto auto minmax(0,1fr)!important}.vp-c{grid-row:3;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);min-height:0}html .vpdf .vp-a .btn.on{background:var(--fg)!important;color:var(--bg)!important;box-shadow:none}
+.vp-c.ed{grid-template-columns:minmax(0,1fr) 336px}.vp-e{overflow:auto;overscroll-behavior:contain;margin:0 16px 16px 0;padding:18px;border-radius:20px;background:color-mix(in srgb,var(--bg) 84%,var(--fg));display:grid;align-content:start;gap:20px}.vp-e section{display:grid;gap:4px}.vp-e h3{margin:0 0 4px;font-size:15px}.vp-e .hint{margin:0 0 8px;font-size:13px;line-height:1.4}.vp-e textarea{width:100%;resize:vertical;font:inherit;font-size:15px}
+.pe-i,.pe-r{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:38px;font-size:15px;cursor:pointer}.pe-r input{flex:1;max-width:190px;accent-color:var(--accent)}.pe-i input[type=color]{width:46px;height:30px;padding:0;border:1px solid var(--line);border-radius:9px;background:none;cursor:pointer}.pe-i input[type=color]::-webkit-color-swatch-wrapper{padding:3px}.pe-i input[type=color]::-webkit-color-swatch{border:0;border-radius:6px}
+.pe-i input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:none;width:42px!important;height:25px!important;min-height:0!important;margin:0;border:0;border-radius:99px;background:color-mix(in srgb,var(--fg) 24%,transparent);position:relative;cursor:pointer;transition:background .2s}.pe-i input[type=checkbox]::after{content:'';position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgb(0 0 0/.35);transition:translate .2s cubic-bezier(.22,1,.36,1)}.pe-i input[type=checkbox]:checked{background:var(--accent)}.pe-i input[type=checkbox]:checked::after{translate:17px 0}.pe-i input:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.pe-l{display:grid;place-items:center;min-height:74px;padding:12px;border-radius:14px;background:#fff}.pe-l img{max-width:100%;max-height:54px;object-fit:contain}.pe-l .hint{margin:0;color:#5c6570}.pe-b{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px}.logot{display:grid;gap:2px;flex:1 1 260px;min-width:0}
+@media(max-width:900px){.vp-c.ed{grid-template:minmax(0,1fr) minmax(0,48%)/minmax(0,1fr)}.vp-e{margin:0;border-radius:22px 22px 0 0;padding-bottom:calc(24px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 30px rgb(0 0 0/.25)}.pe-i,.pe-r{min-height:44px}}@media(prefers-reduced-motion:reduce){.pe-i input,.pe-i input::after{transition:none!important}}
+.vpdf-h{overflow:auto;display:grid;justify-items:center;align-content:start;gap:18px;padding:6px 16px calc(28px + env(safe-area-inset-bottom,0px));outline:0}.vpdf-h img{width:min(860px,100%);height:auto;background:#fff;border-radius:4px;box-shadow:0 0 0 1px rgb(0 0 0/.08),0 10px 40px rgb(0 0 0/.28)}
 .ctr{display:grid;gap:7px;margin:0 0 14px;padding:14px 16px;border-radius:16px;background:var(--accent-soft)}.ctr.no{background:var(--surface-2)}.ctr>span{color:var(--muted);font-size:14px}.ctr>span b{color:var(--fg)}.ctr.mal{background:color-mix(in srgb,var(--bad) 16%,transparent)}.ctr-b{height:8px;border-radius:6px;background:color-mix(in srgb,var(--fg) 14%,transparent);overflow:hidden}.ctr-b i{display:block;height:100%;border-radius:6px;background:var(--accent)}.ctr.mal .ctr-b i{background:var(--bad)}
 #gsAv{position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:14px;max-width:calc(100% - 32px);padding:10px 10px 10px 18px;border-radius:99px;background:color-mix(in srgb,var(--bg) 82%,var(--fg));color:var(--fg);box-shadow:var(--shadow),0 12px 40px rgb(0 0 0/.35);font-weight:600;white-space:nowrap}@media(min-width:1061px){#gsAv{top:auto;bottom:28px}}</style>`);
 /* === fin 1.69 === */
