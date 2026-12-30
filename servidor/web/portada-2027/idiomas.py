@@ -56,7 +56,7 @@ t("Movelo de lado a lado: de un lado está la obra; del otro, lo que ves en el s
 # lo que instalamos y su pantalla
 t("Cada cosa que instalamos", "Everything we install", "Cada coisa que instalamos", "Tout ce qu’on installe", "我们安装的每一样东西", "हम जो भी लगाते हैं")
 t("tiene su pantalla.", "has its own screen.", "tem a sua tela.", "a son écran.", "都有自己的屏幕。", "उसकी अपनी स्क्रीन है।")
-t("Colgamos la cámara.", "We hang the camera.", "Penduramos a câmera.", "On accroche la caméra.", "我们装上摄像头。", "हम कैमरा लगाते हैं।")
+t("Instalamos la cámara.", "We install the camera.", "Instalamos a câmera.", "On installe la caméra.", "我们装上摄像头。", "हम कैमरा लगाते हैं।")
 t("Ondi la vigila.", "Ondi watches over it.", "O Ondi cuida dela.", "Ondi la surveille.", "Ondi 盯着它。", "Ondi उस पर नज़र रखता है।")
 t("Si deja de contestar a las tres de la mañana, el aviso sale a las tres de la mañana.", "If it stops answering at three in the morning, the alert goes out at three in the morning.", "Se ela parar de responder às três da manhã, o aviso sai às três da manhã.", "Si elle ne répond plus à trois heures du matin, l’alerte part à trois heures du matin.", "它凌晨三点失去响应，提醒就在凌晨三点发出。", "अगर वह रात तीन बजे जवाब देना बंद करे, तो सूचना भी रात तीन बजे ही जाती है।")
 t("La cámara del portón no contesta", "The gate camera isn’t answering", "A câmera do portão não responde", "La caméra du portail ne répond plus", "大门摄像头无响应", "गेट का कैमरा जवाब नहीं दे रहा")
