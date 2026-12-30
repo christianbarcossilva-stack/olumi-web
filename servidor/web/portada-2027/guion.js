@@ -53,15 +53,15 @@ const escenas = $$('.escena').map((host, orden) => {
   E.volver = () => { if (!E.intro) XO = E.X = reposo(); }; E.armar = t.armar;
   const anda = () => { rueda = 0; if (E.intro) return; const d = XO - E.X; if (Math.abs(d) < .0006) { E.X = XO; E.mover(); return; } E.X += d * .11; E.mover(); rueda = requestAnimationFrame(anda); };
   E.ir = x => { XO = Math.min(.985, Math.max(.03, x)); if (!rueda && !E.intro) rueda = requestAnimationFrame(anda); };
-  let agarre = false, x0 = 0, y0 = 0, lado = 0;
-  host.addEventListener('pointermove', e => { if (agarre || (e.pointerType === 'mouse' && ancha.matches)) E.ir(e.clientX / innerWidth); });
+  let agarre = false, x0 = 0, y0 = 0, lado = 0; const pista = el('span', 'pista', 'Arrastrá'), usada = () => pista.classList.add('ya'); if (!orden) per.append(pista);   // se va la primera vez que se mueve la línea
+  host.addEventListener('pointermove', e => { if (agarre || (e.pointerType === 'mouse' && ancha.matches)) { E.ir(e.clientX / innerWidth); if (Math.abs(e.clientX / innerWidth - reposo()) > .12) usada(); } });
   host.addEventListener('pointerleave', () => { if (!agarre) E.ir(reposo()); });
   per.addEventListener('pointerdown', e => { agarre = true; per.setPointerCapture(e.pointerId); e.preventDefault(); });
-  per.addEventListener('pointermove', e => { if (agarre) E.ir(e.clientX / innerWidth); });
+  per.addEventListener('pointermove', e => { if (agarre) usada(), E.ir(e.clientX / innerWidth); });
   for (const n of ['pointerup', 'pointercancel']) per.addEventListener(n, () => { agarre = false; });
   host.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; lado = 0; }, { passive: true });   // con el dedo: de costado mueve la línea, para abajo baja la página
-  host.addEventListener('touchmove', e => { const t = e.touches[0], dx = t.clientX - x0, dy = t.clientY - y0; if (!lado) { if (Math.hypot(dx, dy) < 8) return; lado = Math.abs(dx) > Math.abs(dy) * 1.2 ? 1 : 2; } if (lado === 1) { e.preventDefault(); E.ir(t.clientX / innerWidth); } }, { passive: false });
-  rango.addEventListener('input', () => E.ir(rango.value / 100));
+  host.addEventListener('touchmove', e => { const t = e.touches[0], dx = t.clientX - x0, dy = t.clientY - y0; if (!lado) { if (Math.hypot(dx, dy) < 8) return; lado = Math.abs(dx) > Math.abs(dy) * 1.2 ? 1 : 2; } if (lado === 1) { e.preventDefault(); usada(); E.ir(t.clientX / innerWidth); } }, { passive: false });
+  rango.addEventListener('input', () => { usada(); E.ir(rango.value / 100); });
   if ('IntersectionObserver' in window) new IntersectionObserver(e => host.classList.toggle('fuera', !e[0].isIntersecting)).observe(host);   // lo que no se ve no se mueve
   return E;
 });
@@ -98,6 +98,14 @@ $$('.par').forEach((p, n) => { const l = $('.log', p); $$('li', l).forEach((li, 
 const codos = () => $$('.par').forEach(p => p._codo());
 if ('IntersectionObserver' in window && !quieto) { const o = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.closest('.par').classList.add('ve'); o.unobserve(e.target); } }), { threshold: .35 }); $$('.par .log').forEach(l => o.observe(l)); } else $$('.par').forEach(p => p.classList.add('ve'));
 
+/* en el celular los ejemplos pasan de costado: una marca por ejemplo, que además se toca */
+{ const tira = $('#pares'), P = $$('.par', tira), n = el('nav', 'pasa'); n.setAttribute('aria-label', 'Ejemplos'); tira.after(n);
+  P.forEach(p => { const b = el('button', '', '<i></i>'); b.type = 'button'; b.style.setProperty('--p', p.style.getPropertyValue('--p')); n.append(b); b.addEventListener('click', () => tira.scrollTo({ left: p.offsetLeft - tira.offsetLeft, behavior: quieto ? 'auto' : 'smooth' })); });
+  const B = $$('button', n), marcar = () => { const x = tira.scrollLeft + tira.clientWidth * .4; let k = 0; P.forEach((p, i) => { if (p.offsetLeft - tira.offsetLeft <= x) k = i; B[i].setAttribute('aria-label', $('h2', p).textContent); }); B.forEach((b, i) => i === k ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')); };
+  tira.addEventListener('scroll', marcar, { passive: true }); marcar(); new MutationObserver(marcar).observe(tira, { childList: true, subtree: true, characterData: true }); }
+
+{ const q = $('.dedos .cab .soft'), pon = () => $$('.paso .soft').forEach(e => { e.dataset.q = q.textContent; }); pon(); new MutationObserver(pon).observe(q, { childList: true, subtree: true, characterData: true }); }   // ese rótulo del celular también cambia de idioma
+
 /* ── tus hilos ── */
 const elegidos = new Set(), corte = $('#corte'), tuyo = $('#tuyo'), luces = {};
 CORTE.h.forEach(([x, y], i) => { const l = el('i', 'luz'); const caja = (e, t) => { const k = 100 / CORTE.an; e.style.cssText = `left:${50 + (x + CORTE.dx) * k - t * k / 2}%;top:${50 - (y + CORTE.dy) * k - t * k / 2}%;width:${t * k}%;height:${t * k}%;--c:var(--n${i + 1})`; }, t = el('button', 'tapa'); t.type = 'button'; caja(l, CORTE.rh * 2.9); caja(t, CORTE.rh * 2); t.dataset.h = i + 1; t.setAttribute('aria-pressed', 'false'); corte.append(l, t); luces[i + 1] = l; });
@@ -111,9 +119,25 @@ nombrar(); $$('.hilo,.tapa').forEach(b => b.addEventListener('click', () => { co
 let enCont = false; const ver = () => tuyo.classList.toggle('on', elegidos.size > 0 && !enCont);
 if ('IntersectionObserver' in window) new IntersectionObserver(e => { enCont = e[0].isIntersecting; ver(); }, { rootMargin: '0px 0px -30% 0px' }).observe($('#contacto'));
 const pedido = () => { const F = $('#form'), f = new FormData(F), g = k => (f.get(k) || '').trim(), q = [...elegidos].map(nombre), R = $$('label', F).map(l => l.firstChild.textContent.trim());
-  return [[$('.bt', F).textContent, g('empresa')].filter(Boolean).join(', '), [q.length && `${R[0]}: ${q.join(', ')}`, g('nombre') && `${R[1]}: ${g('nombre')}`, g('empresa') && `${R[2]}: ${g('empresa')}`, g('lugar') && `${R[3]}: ${g('lugar')}`, g('mensaje') && `\n${g('mensaje')}`].filter(Boolean).join('\n')]; };
-{ const co = $('#copiar'), COP = co.textContent; $('#form').addEventListener('submit', e => { e.preventDefault(); const [a, c] = pedido(); location.href = `mailto:hola@unitytech.uy?subject=${encodeURIComponent(a)}&body=${encodeURIComponent(c)}`; co.hidden = !navigator.clipboard; });   // si la compu no tiene correo configurado, queda para copiar
-  co.addEventListener('click', () => navigator.clipboard.writeText(pedido().join('\n\n')).then(() => { co.textContent = 'Copiado'; setTimeout(() => { co.textContent = COP; }, 2500); }, () => {})); }
+  return [[$('.bt', F).textContent, g('empresa')].filter(Boolean).join(', '), [q.length && `${R[0]}: ${q.join(', ')}`, ...['nombre', 'telefono', 'empresa', 'lugar'].map((k, i) => g(k) && `${R[i + 1]}: ${g(k)}`), g('mensaje') && `\n${g('mensaje')}`].filter(Boolean).join('\n')]; };
+/* el pedido entra solo a Olumi (public_lead, la misma puerta que «Tu página para clientes»). Sin código, o si algo falla, sale por correo */
+{ const F = $('#form'), COD = F.dataset.codigo, co = $('#copiar'), bt = $('.bt', F), mal = $('#mal'), COP = co.textContent, tel = F.telefono;
+  const correo = () => { const [a, c] = pedido(); location.href = `mailto:hola@unitytech.uy?subject=${encodeURIComponent(a)}&body=${encodeURIComponent(c)}`; };
+  if (COD) { $('#directo').hidden = false; $('#porcorreo').hidden = true; F.nombre.required = tel.required = true;
+    tel.addEventListener('input', () => tel.setCustomValidity(tel.value.replace(/\D/g, '').length < 8 ? 'Al menos 8 números' : '')); }
+  const mandar = async () => { const f = new FormData(F), g = k => (f.get(k) || '').trim(), q = [...elegidos].map(h => DATOS[h][0]);   // a Olumi llega en castellano, elija el idioma que elija
+    await import('/olumi/app/config.js'); const { supabaseUrl: u, supabaseAnonKey: k } = window.OLUMI_CONFIG, corta = new AbortController(), t = setTimeout(() => corta.abort(), 15000);
+    try { const r = await fetch(u + '/rest/v1/rpc/public_lead', { method: 'POST', signal: corta.signal, headers: { apikey: k, authorization: 'Bearer ' + k, 'content-type': 'application/json' }, body: JSON.stringify({ code: COD, d: { nombre: g('nombre'), telefono: g('telefono'), servicio: q.length > 1 ? q.length + ' servicios' : q[0] || '', direccion: g('lugar'), web: g('web'),
+      mensaje: [q.length && 'Necesita: ' + q.join(', '), g('empresa') && 'Empresa: ' + g('empresa'), g('mensaje')].filter(Boolean).join('\n') || 'Pide que lo contacten' } }) }); if (!r.ok) throw new Error(r.status); } finally { clearTimeout(t); } };
+  F.addEventListener('submit', async e => { e.preventDefault(); if (!COD) { correo(); co.hidden = !navigator.clipboard; return; }   // si la compu no tiene correo configurado, queda para copiar
+    if (bt.disabled) return; const T = bt.textContent; bt.disabled = true; bt.textContent = 'Mandando'; mal.hidden = true;
+    try { await mandar(); const R = $('#recibido'); $('#resumen').textContent = pedido()[1]; F.hidden = true; R.hidden = false; R.focus({ preventScroll: true }); (ancha.matches ? $('#contacto') : R).scrollIntoView({ block: 'start' }); elegidos.clear(); ver(); }
+    catch { mal.hidden = false; mal.scrollIntoView({ block: 'center' }); $('#porcorreo').hidden = false; $('#directo').hidden = true; co.hidden = !navigator.clipboard; }
+    finally { bt.disabled = false; bt.textContent = T; } });
+  $('#porcorreo a').addEventListener('click', e => { e.preventDefault(); correo(); });
+  co.addEventListener('click', () => navigator.clipboard.writeText(pedido().join('\n\n')).then(() => { co.textContent = 'Copiado'; setTimeout(() => { co.textContent = COP; }, 2500); }, () => {}));
+  $$('a[href="#contacto"]').forEach(a => a.addEventListener('click', e => { if (ancha.matches) return; e.preventDefault(); ($('#recibido').hidden ? F : $('#recibido')).scrollIntoView({ behavior: quieto ? 'auto' : 'smooth' }); })); }   // en el celular, derecho a escribir
+$('#eleg').parentNode.addEventListener('click', () => { if (!ancha.matches) $('#contacto').scrollIntoView({ behavior: quieto ? 'auto' : 'smooth' }); });   // y de ahí, al cable para elegir
 
 /* ── programas: la pantalla de cada uno ── */
 { const im = $$('.pv img'), pr = $$('.pr'), pon = i => { im.forEach((m, k) => m.classList.toggle('on', k === i)); pr.forEach((m, k) => m.classList.toggle('on', k === i)); }; pr.forEach((a, i) => { a.addEventListener('mouseenter', () => pon(i)); a.addEventListener('focus', () => pon(i)); }); }

@@ -34,3 +34,9 @@ La luz de la maqueta: `sol=2.7 cielo=1.65 fondo=C3C9C5 vh=9.6 vw=34 vz=8.5 v1=-8
 
 ## Qué cambia respecto de la portada de hoy
 Hoy la portada muestra el motor 3D en vivo, el tablero con señales del servidor y «Lo nuevo». Acá eso no está: el motor queda en `/ondi/`, las novedades son cuatro y las señales del servidor no van. Si Christian las quiere, se suman.
+
+## El pedido de presupuesto
+El formulario manda el pedido a Olumi con `public_lead` (servidor/supabase/publico-1.57.sql), la misma puerta que «Tu página para clientes»: entra como oportunidad, con el seguimiento «Responder la consulta de …». Hace falta el código público de la empresa en `data-codigo` del `<form>` (Olumi, Ajustes, «Pedidos desde tu web»). Con `data-codigo` vacío, o si el envío falla, sale por correo como antes.
+
+## En el celular
+Los cuatro ejemplos pasan de costado (`.pares`), con una marca por ejemplo abajo. «Pedir presupuesto» va derecho al formulario; tocar «Necesito» sube al cable para elegir. «Arrastrá» se va la primera vez que se mueve la línea.

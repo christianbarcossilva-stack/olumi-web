@@ -189,6 +189,11 @@ form input:focus,form textarea:focus{outline:none;box-shadow:0 2px 0 var(--n2)}f
 form .eleg{min-height:1.5em;color:#fff;font-size:clamp(19px,1.6vw,25px);letter-spacing:-.045em;padding:4px 0 6px;font-variation-settings:'CASL' 0,'MONO' 1}
 form .fb{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}form [hidden]{display:none}form .ay{margin-top:16px;font-size:15px;color:#C4CAC7;max-width:34em}
 
+.trampa{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}form .mal{color:#fff;border-left:6px solid var(--n7);padding-left:12px}form .bt[disabled]{opacity:.6;cursor:wait}
+.recibido:focus{outline:none}.recibido h2{font-size:clamp(34px,4.2vw,70px)}.recibido p{margin-top:20px;max-width:30em;color:#D3D8D5;font-size:clamp(16px,1.25vw,19px);white-space:pre-line}
+.pasa{display:none}
+.pista{position:absolute;left:50%;top:calc(100% + 9px);translate:-50% 0;background:#fff;color:#000;padding:3px 10px;font-size:14px;font-weight:600;white-space:nowrap;pointer-events:none;transition:opacity .25s;font-variation-settings:'CASL' 0,'MONO' 0}.pista.ya{opacity:0}
+
 /* pie */
 .pie{padding:clamp(60px,9vh,100px) var(--m) 40px;display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:40px var(--m);font-size:16px}
 .pie .como{max-width:34em}.pie .como h2{font-size:26px;margin-bottom:14px}.pie .como p+p{margin-top:12px}.pie b{display:block;margin-bottom:6px;font-weight:700}.pie li a{display:inline-flex;min-height:36px;align-items:center;text-decoration:none}.pie li a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
@@ -223,18 +228,22 @@ form .fb{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}form [hidden]{disp
 .ano.d,.lug .g.d{display:none}
 .tira{flex-direction:column;align-items:stretch;gap:16px;padding:16px var(--m) 20px}.tira div{gap:8px}.tira .bt{flex:1 1 auto;padding:0 10px;font-size:16px;min-width:0}
 .cruza{padding-top:70px;padding-bottom:36px}.mitades h2{grid-template-columns:1fr}.mitades span{padding:60px var(--m) 30px}.mitades .soft{padding:34px var(--m) 40px}
-.par{grid-template-columns:1fr;min-height:0}.par .obra{height:min(112vw,74svh)}.par .soft{padding:30px var(--m) 34px}
-.log{position:relative;top:0;margin:26px calc(-1*var(--m)) 0;padding-top:20px;--e:calc(var(--m) + 14px);padding-left:calc(var(--e) + 30px)}.l4{padding-bottom:84px}
+.js .pares{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;background:#000}.js .pares::-webkit-scrollbar{display:none}.js .par{flex:0 0 89vw;scroll-snap-align:start;grid-template-rows:auto 1fr;border-right:2px solid #fff}.js .par:last-child{flex-basis:100vw;border:0}
+.par{grid-template-columns:1fr;min-height:0}.par .obra{height:clamp(190px,33svh,86vw)}.par .obra img{object-position:100% 0}.par .obra h2{max-width:none;padding-top:20px;font-size:min(6.9vw,40px)}.par .soft{padding:18px var(--m) 14px;display:flex;flex-direction:column}.par h2{font-size:clamp(26px,7.4vw,44px)}.par .soft h2{max-width:none}.par .soft>p{margin-top:8px}.par .ir{margin-top:auto}
+.pasa{display:flex;background:#000;padding:0 var(--m)}.pasa button{flex:1;height:48px;padding:0 3px;display:grid;align-items:center}.pasa i{height:3px;background:#5d6562}.pasa [aria-current] i{height:7px;background:var(--p)}
+.log{position:relative;top:0;margin:12px calc(-1*var(--m)) 0;padding-top:8px;--e:calc(var(--m) + 14px);padding-left:calc(var(--e) + 30px)}.l4{padding-bottom:74px}
 .ir{position:relative;right:0;bottom:0;margin-top:18px}
 .ltr .ren{text-wrap:balance}
-.elegir .cols,.dedos .cab,.paso,.pcols,.detras,.cont{grid-template-columns:1fr}.cont>*{padding:44px var(--m) 50px}.cont .obra{height:min(150vw,88svh);border-radius:0;padding-top:56px}.corte{top:57%}
-.elegir .col{padding-top:34px;padding-bottom:44px}
-.dedos .cab{display:none}.paso>div{display:block;padding:22px var(--m)}.paso>div.soft{border-top:0}.paso h4{margin-bottom:8px}.paso .soft::before{content:attr(data-q);display:block;font-size:16px;color:#A7AEAA;margin-bottom:8px;letter-spacing:-.02em}
-.firma{max-width:none;padding-bottom:70px}
+.elegir .cols,.dedos .cab,.paso,.pcols,.detras,.cont{grid-template-columns:1fr}.cont>*{padding:44px var(--m) 50px}#form,.recibido{scroll-margin-top:calc(var(--nav) + 14px)}#eleg{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px;text-decoration-color:var(--n2)}.cont .obra{height:min(124vw,66svh);border-radius:0;padding-top:56px}.corte{top:57%}
+.log li{padding:5px 0;grid-template-columns:3em 1fr}.log li::before{top:calc(5px + .24em)}.log li:not(:last-child)::after,.l4 li:last-child::after{top:calc(5px + .6em)}.cruza{padding-top:54px;padding-bottom:24px}.elegir .col{padding-top:24px;padding-bottom:28px}.elegir h3{margin-bottom:10px}.elegir .intro,.dedos .intro{padding-bottom:22px;font-size:16.5px}.hilo{grid-template-columns:30px 1fr;gap:14px;padding:9px 0}.punta{width:30px;height:30px}.hilo b{font-size:19px}.hilo small{font-size:14.5px;line-height:1.3;margin-top:1px}
+.dedos .cab{display:none}.paso>div{display:block;padding:15px var(--m)}.paso p{font-size:19px}.paso>div.soft{border-top:0}.paso h4{margin-bottom:3px}.paso .soft::before{content:attr(data-q);display:block;font-size:16px;color:#A7AEAA;margin-bottom:8px;letter-spacing:-.02em}
+.firma{max-width:none;padding-top:28px;padding-bottom:46px}
 .pv{position:relative;top:0;order:-1;margin-bottom:10px}.pl{padding:0 var(--m)}.detras{gap:50px}
 .pie{grid-template-columns:1fr 1fr}.pie .como{grid-column:1/-1}
 #tuyoP{display:none}.tuyo{font-size:15px}.tuyo>div{white-space:nowrap;justify-content:center;padding:0 12px 0 16px;height:56px}.tuyo .bt{height:56px;min-height:56px;font-size:15px;padding:0 12px}.tuyo{left:12px;right:12px;translate:0 160%;grid-template-columns:1fr auto}.tuyo.on{translate:0 0}
 }
+html[lang^=hi] .h1.ltr{line-height:1.1}
+@media (min-width:560px) and (max-width:820px){.js .par,.js .par:last-child{flex-basis:56vw}.par .obra h2{font-size:30px}}
 @media (max-width:820px) and (orientation:portrait){.lugar .lz picture{position:absolute;inset:0 27.5% 0 36%}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.lineas .p{animation:none;stroke-dasharray:none;stroke-width:1.5}.lug .on,.lug .led{animation:none}*{transition:none!important}}
 </style>
@@ -281,6 +290,7 @@ form .fb{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}form [hidden]{disp
 
 <section class="mitades" data-s=".5" id="pantallas"><h2 class="t2"><span class="obra">Cada cosa que instalamos</span> <span class="soft">tiene su pantalla.</span></h2></section>
 
+<div class="pares" id="pares">
 <section class="par" style="--o:var(--h7);--p:var(--n1)">
   <div class="obra"><img src="img/camara.webp" srcset="img/camara-m.webp 800w, img/camara.webp 1500w" sizes="(max-width:820px) 100vw, 60vw" width="1500" height="1500" loading="lazy" alt="Una cámara de seguridad blanca en la pared, con su cable rojo y sus grampas"><h2>Colgamos la cámara.</h2></div>
   <div class="soft"><h2>Ondi la vigila.</h2><p>Si deja de contestar a las tres de la mañana, el aviso sale a las tres de la mañana.</p>
@@ -305,6 +315,7 @@ form .fb{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}form [hidden]{disp
     <ol class="log l4"><li><time>09:12</time>«Se cortó la cámara del portón»</li><li><time>09:13</time>Pedido T-0153, urgencia alta</li><li><time>11:40</time>Diego lo cierra con tres fotos</li><li><time>11:41</time>Firma el cliente<svg class="firma-c" viewBox="0 0 300 96" aria-hidden="true"><path pathLength="1" d="M1 0V30C1 52 14 60 28 47C44 32 58 8 50 4C41 0 28 44 33 62C38 80 58 58 66 45C70 38 76 36 76 44C76 54 70 62 78 62C88 62 92 42 100 42C107 42 98 61 107 61C117 61 118 41 126 42C133 43 124 62 134 61C146 60 150 12 160 6C168 2 160 40 152 58C147 69 142 90 136 88C128 85 150 58 168 54C178 52 172 63 181 61C190 59 192 47 199 47C206 48 199 60 208 59C222 57 238 50 296 38"/></svg></li></ol>
     <a class="ir" href="/olumi/">Conocer Olumi</a></div>
 </section>
+</div>
 
 <section class="elegir" id="hacemos">
 <section class="escena cable" data-arte="cable">
@@ -382,15 +393,21 @@ form .fb{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}form [hidden]{disp
 
 <section class="cont" id="contacto">
   <div class="obra"><h2 class="t2">Contanos qué necesitás.</h2><div class="marco"><div class="corte" id="corte"><img src="img/corte.webp" srcset="img/corte-m.webp 800w, img/corte.webp 1500w" sizes="(max-width:820px) 100vw, 60vw" width="1500" height="1500" loading="lazy" alt="El corte de un cable de doce hilos de colores"></div></div></div>
-  <div class="soft"><form id="form" action="mailto:hola@unitytech.uy" method="post" enctype="text/plain">
+  <div class="soft"><!-- data-codigo: el código público de pedidos de la empresa en Olumi (Ajustes, «Pedidos desde tu web»). Vacío: el pedido sale por correo -->
+  <form id="form" data-codigo="" action="mailto:hola@unitytech.uy" method="post" enctype="text/plain">
     <div><label>Necesito<span class="eleg" id="eleg" style="display:block">Tocá los hilos del cable</span></label></div>
-    <label>Me llamo<input name="nombre" autocomplete="name"></label>
+    <label>Me llamo<input name="nombre" autocomplete="name" maxlength="120"></label>
+    <label>Mi teléfono<input name="telefono" type="tel" inputmode="tel" autocomplete="tel" maxlength="40"></label>
     <label>Mi empresa es<input name="empresa" autocomplete="organization"></label>
     <label>Estamos en<input name="lugar" autocomplete="address-level2"></label>
     <label>Te cuento<textarea name="mensaje" rows="3"></textarea></label>
+    <input class="trampa" name="web" tabindex="-1" autocomplete="off" aria-hidden="true">
     <div class="fb"><button class="bt" type="submit">Pedir presupuesto</button><button class="bt b" type="button" id="copiar" hidden>Copiar el pedido</button></div>
-    <p class="ay">Se abre tu correo con todo escrito, listo para mandar a <a href="mailto:hola@unitytech.uy" data-noi18n>hola@unitytech.uy</a>. Te contesta una persona.</p>
-  </form></div>
+    <p class="ay mal" id="mal" role="alert" hidden>No salió. Probá de nuevo, o mandalo por correo.</p>
+    <p class="ay" id="directo" hidden>Nos llega al momento. Te contesta una persona.</p>
+    <p class="ay" id="porcorreo">Se abre tu correo con todo escrito, listo para mandar a <a href="mailto:hola@unitytech.uy" data-noi18n>hola@unitytech.uy</a>. Te contesta una persona.</p>
+  </form>
+  <div class="recibido" id="recibido" tabindex="-1" hidden><h2>Recibido, te contestamos.</h2><p>Ya lo tenemos anotado. Te contesta una persona, al teléfono que dejaste.</p><p id="resumen"></p></div></div>
 </section>
 </main>
 
@@ -405,7 +422,7 @@ form .fb{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}form [hidden]{disp
 <nav class="beta" aria-label="Versión de prueba" data-noi18n><span>Prueba. Abre con</span><a href="./" aria-current="page">la maqueta</a><a href="cable.html">el cable</a></nav>
 <script>/* solo en la versión de prueba */(function(b,t){function p(){b.style.top=scrollY+(innerWidth<821?(document.querySelector(".ltr")||t).getBoundingClientRect().bottom+10:t.getBoundingClientRect().top-46)+"px"}p();addEventListener("resize",p);addEventListener("load",p);setTimeout(p,2600)})(document.querySelector(".beta"),document.querySelector(".tira"))</script>
 <div class="tuyo" id="tuyo" aria-live="polite"><div><span id="tuyoP" aria-hidden="true"></span><span id="tuyoT"></span></div><a class="bt" href="#contacto">Pedir presupuesto</a></div>
-<script src="/idiomas.js?v=4" defer data-app="web" data-dic="/i18n/web/" data-v="30"></script>
+<script src="/idiomas.js?v=4" defer data-app="web" data-dic="/i18n/web/" data-v="31"></script>
 <script src="p27.js" defer></script>
 </body>
 </html>
