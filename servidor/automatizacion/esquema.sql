@@ -871,7 +871,7 @@ begin
   end loop;
   for e in select * from jsonb_array_elements(d -> 'enlaces') loop
     if not (e ->> 'de' = any (ids) and e ->> 'a' = any (ids)) then return 'flecha a un paso que no existe'; end if;
-    if coalesce(e ->> 'salida', 'sigue') not in ('sigue', 'si', 'no', 'a', 'b', 'c', 'd', 'otro', 'vacio', 'error', 'comando') then return 'salida rara'; end if;
+    if coalesce(e ->> 'salida', 'sigue') not in ('sigue', 'si', 'no', 'a', 'b', 'c', 'd', 'otro', 'vacio', 'error', 'comando', 'escribir', 'mandar', 'revisar', 'nada', 'baja', 'rebote') then return 'salida rara'; end if;
   end loop;
   if d ? 'notas' then
     if jsonb_typeof(d -> 'notas') <> 'array' or jsonb_array_length(d -> 'notas') > 40 then return 'demasiadas notas'; end if;
