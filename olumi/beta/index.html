@@ -4086,7 +4086,7 @@ function sheetOp(id,p){
   const f=OPF();const cl=D.clientes[o.clienteId];
   const strip=id&&cl&&(cl.telefono||cl.email)?`<div class="contact"><strong>${esc(cl.contacto||cl.nombre)}</strong>${cl.telefono?`<span class="num">${esc(cl.telefono)}</span>${waLink(cl.telefono)?`<a href="${waLink(cl.telefono)}" target="_blank" rel="noopener">WhatsApp</a>`:''}`:''}${cl.email?`<span>${esc(cl.email)}</span>`:''}</div>`:'';
   const ncot=id?arr('presupuestos').filter(q=>q.oportunidadId===id).length:0;
-  let body=strip+(id&&!readonly&&canMoney()?`<div class="opcot">${gsCot()?`<button class="btn pri" data-gsv="op:${id}">Cotizar</button>`:`<button class="btn pri" data-new="pres" data-op="${id}">Nueva cotización</button>`}<span class="chipc">${ncot?pl(ncot,'cotización','cotizaciones'):'Sin cotizaciones todavía'}</span></div>`:'')+(id?opSmart(id,o)+fjCarpHtml(o):'')+stepper+`<div class="grid">${!id?opNumFld():''}${f.map(x=>fldv(x,o)).join('')}${!id?fld({k:'nuevoCli',l:'…o escribí un contacto nuevo',ph:'Nombre o empresa'},'')+fld({k:'nuevoTel',l:'Su teléfono',t:'tel',ph:'099 123 456'},'')+fld({k:'nuevoTrato',l:'Cómo trabajaríamos con él',t:'select',o:TRATO.slice(1),w:'full'},'fin'):''}</div><p class="err" id="shErr" hidden></p>`;
+  let body=strip+(id&&!readonly&&canMoney()?`<div class="opcot">${gsCot()?`<button class="btn pri" data-gsv="op:${id}">Cotizar</button>`:`<button class="btn pri" data-new="pres" data-op="${id}">Nueva cotización</button>`}<span class="chipc">${ncot?pl(ncot,'cotización','cotizaciones'):'Sin cotizaciones todavía'}</span></div>`:'')+(id?opSmart(id,o)+fjCarpHtml(o):'')+stepper+`<div class="grid">${!id?opNumFld():''}${f.map(x=>fldv(!id&&!o.clienteId&&x.k==='clienteId'?{...x,l:'…o elegí un cliente que ya tenés'}:x,o)+(!id&&x.k===(o.clienteId?'clienteId':'titulo')?fld({k:'nuevoCli',l:o.clienteId?'…o escribí un contacto nuevo':'Contacto nuevo',ph:'Nombre o empresa'},'')+fld({k:'nuevoTel',l:'Su teléfono',t:'tel',ph:'099 123 456'},'')+fld({k:'nuevoTrato',l:'Cómo trabajaríamos con él',t:'select',o:TRATO.slice(1),w:'full'},'fin'):'')).join('')}</div><p class="err" id="shErr" hidden></p>`;
   if(id){
     body+=`<section class="rel"><h3>Actividades</h3><div id="opActs">${opActsHtml(id)}</div>
       <div class="mini"><select id="na_tipo" aria-label="Tipo">${opts(TIPOS,'visita')}</select><input type="datetime-local" id="na_fecha" value="${tomorrow9()}" aria-label="Fecha">
@@ -4187,7 +4187,7 @@ function sheetPres(id,p){
   else if(p.copy)QE=p.copy;
   else{const o=opp(p.op);QE={numero:'',oportunidadId:p.op||'',proyectoId:p.pry||'',clienteId:o?.clienteId||p.cli||'',fecha:today(),validez:15,moneda:o?.moneda||defMon(),estado:'borrador',iva:true,descuento:0,lineas:[{desc:'',cant:1,unidad:'unidad',precio:0}],condiciones:CFG.condiciones||''}}
   const q=QE;qbNorm(q);
-  const body=`${qTplHtml()}<div class="grid">
+  const body=`${id&&q.estado!=='aceptado'?`<div class="rel-franja on"><div><b>¿Te dijo que sí?</b><span>Se crea la obra con sus tareas${q.oportunidadId?' y la oportunidad queda ganada':''}.</span></div><button type="button" class="btn pri" data-act="qaccept" style="white-space:normal">Cliente aceptó</button></div>`:''}${qTplHtml()}<div class="grid">
     <label class="fld" for="q_clienteId"><span>Cliente</span><select id="q_clienteId" data-q="clienteId">${opts(cliOpts(),q.clienteId)}</select></label>
     <label class="fld" for="q_oportunidadId"><span>Oportunidad</span><select id="q_oportunidadId" data-q="oportunidadId">${opts(opOpts(q.clienteId),q.oportunidadId)}</select></label>
     <label class="fld" for="q_proyectoId"><span>Proyecto</span><select id="q_proyectoId" data-q="proyectoId">${opts(pryOpts(q.clienteId),q.proyectoId||'')}</select></label>
@@ -4204,7 +4204,6 @@ function sheetPres(id,p){
   ${qPieHtml(true)}
   <div id="copyBox" hidden><p class="muted" style="margin:0 0 6px">Seleccioná el texto y copialo:</p><textarea id="copyFallback" readonly></textarea></div>
   <p class="err" id="shErr" hidden></p>
-  ${id&&q.estado!=='aceptado'?`<div class="actions"><button class="btn" data-act="qaccept" style="white-space:normal;text-align:left">Cliente aceptó: crear la obra${q.oportunidadId?' y ganar la oportunidad':''}</button></div>`:''}
   ${id&&q.estado==='aceptado'&&!(q.obraId&&D.proyectos[q.obraId])?`<div><button class="btn" data-act="q2obra:${id}">Crear la obra con etapas y tareas</button></div>`:''}${id&&q.obraId&&D.proyectos[q.obraId]?`<div><button class="btn ghost" data-open="pry:${q.obraId}">Ver la obra</button></div>`:''}
   ${id&&q.estado==='aceptado'&&has('facturas')?qFactHtml(id,q):''}`;
   return sheetFrame('Presupuesto '+(q.numero||qNumOp(q)||'nuevo'),cliName(q.clienteId)||'Sin cliente',body,{del:!!id,extra:`${id?'<button class="btn" data-act="qdup">Duplicar</button>':''}<button class="btn" data-act="qcopy">Copiar texto</button><button class="btn" data-act="qdl">Descargar PDF</button>`});
@@ -8570,6 +8569,8 @@ function ofiVista(){const f=document.getElementById('ofiFrame');if(!f||f.__vis)r
   if(OFIV)OFIV.observe(f)}
 const _render152c=render;render=function(){const r=_render152c.apply(this,arguments);try{if(VIEW==='oficina')ofiVista()}catch(_){}return r};
 const _openSheet152c=openSheet;openSheet=function(){const r=_openSheet152c.apply(this,arguments);ofiPausa();return r};
+/* Gestión se vuelve a dibujar al cerrar una ficha: la factura o el cobro recién anotado se ve en el momento */
+{const _c=closeSheet;closeSheet=function(){const abierta=!!SH,r=_c.apply(this,arguments);if(abierta&&document.querySelector('#gsHost .gtabs'))setTimeout(()=>gsMod('gestion').then(M=>{if(!SH)M.repinta()}).catch(()=>{}),80);return r}}
 const _closeSheet152c=closeSheet;closeSheet=function(){const r=_closeSheet152c.apply(this,arguments);ofiPausa();return r};
 // tiempos de arranque en la consola (se leen en Xcode al probar en el simulador o en el iPhone): primera pantalla con datos y oficina 3D lista
 var T_LOG={};function tLog(k){if(T_LOG[k])return;T_LOG[k]=Math.round(performance.now());try{console.log('[olumi] '+k+' '+T_LOG[k]+' ms')}catch(_){}}
@@ -10731,7 +10732,7 @@ function qFactHtml(id,q){
   return`<section class="rel"><h3>Facturación del presupuesto</h3>
     <div class="kpis" style="margin-bottom:8px"><div class="kpi"><span class="k">Presupuesto sin IVA</span><b class="num">${money(x.base,m)}</b></div><div class="kpi"><span class="k">Facturado</span><b class="num">${money(x.fact,m)} · ${x.pctF}%</b></div><div class="kpi"><span class="k">Falta facturar</span><b class="num">${money(x.saldo,m)}</b></div>${x.av.t?`<div class="kpi"><span class="k">Avance de la obra</span><b class="num">${x.av.pct}%</b></div>`:''}</div>
     ${fs.length?fs.map(f=>{const s=factState(f);return`<div class="item link" role="button" tabindex="0" data-open="fact:${f.id}"><span class="code">${esc(f.numero||'')}</span><span class="grow">${esc(CUOTA[f.cuota?.tipo]||'Factura')}${f.cuota?.pct?` ${f.cuota.pct}%`:''} · ${fdate(f.fecha)}</span><span class="num">${money(calcQ(f).base,f.moneda)}</span><span class="tag ${FST[s][1]}">${FST[s][0]}</span></div>`}).join(''):''}
-    ${readonly||x.saldo<=0.5?(x.saldo<=0.5&&x.base?'<p class="hint" style="margin:6px 0 0">Ya está facturado completo.</p>':''):`<div class="mini" style="margin-top:10px"><div class="row2"><input type="number" id="qc_pct" min="1" max="100" step="1" inputmode="numeric" value="${x.fact?(x.sugAvance||Math.min(100,100-x.pctF)):30}" aria-label="Porcentaje a facturar" style="max-width:90px"><span class="muted" style="align-self:center">%</span>
+    ${readonly||x.saldo<=0.5?(x.saldo<=0.5&&x.base?'<p class="hint" style="margin:6px 0 0">Ya está facturado completo.</p>':''):`<div class="mini" style="margin-top:10px"><div class="row2"><input type="number" id="qc_pct" min="1" max="100" step="1" inputmode="numeric" value="${x.fact?(x.sugAvance||Math.min(100,100-x.pctF)):n0(q.adelanto)||30}" aria-label="Porcentaje a facturar" style="max-width:90px"><span class="muted" style="align-self:center">%</span>
       ${x.fact?'':'<button class="btn" data-act="qcuota:anticipo">Facturar anticipo</button>'}<button class="btn" data-act="qcuota:avance">Facturar avance</button><button class="btn pri" data-act="qcuota:final">${x.fact?'Facturar el saldo':'Facturar todo'}</button></div></div>
       <p class="hint" style="margin:6px 0 0">${x.av.t?`La obra va ${x.av.pct}% por tareas hechas${x.sugAvance?`: te sugiero facturar ${x.sugAvance}% de avance`:''}. `:''}El anticipo y el avance salen como una línea con el porcentaje; ${x.fact?'el saldo':'“Facturar todo”'} ${x.fact?'cierra lo que falta':'copia todas las líneas del presupuesto'}.</p>`}
   </section>`;
