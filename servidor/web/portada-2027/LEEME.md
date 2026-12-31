@@ -1,8 +1,17 @@
-# Portada 2027 de unitytech.uy (versión de prueba, desde el 30/12/2026)
+# Portada de unitytech.uy (oficial desde el 30/12/2026)
 
 Christian, 29/12 22:34: «La página principal de Unity Tech la tenemos que rearmar. Somos empresa instaladora y de software, en un formato que la gente entre, impacte lo que ve y nos quiera contratar… tiene que sentirse eso híbrido de humano y AI».
 
-Vive en `/nuevo/portada-2027/` y no la ve nadie que no tenga el enlace. La portada oficial (`/`) no se toca hasta que él lo apruebe por escrito.
+Christian, 30/12: «ME QUEDO CON LA B» (la que abre con el cable) y «pasala al oficial».
+
+- **Oficial:** `/index.html` con `/inicio/2027/` (imágenes y `p27.js`). Se arma con `armar.py oficial`, solo con su sí: no se edita a mano.
+- **Prueba:** `/nuevo/portada-2027/`, con las dos versiones. `armar.py` sin nada más toca solo esto. Las imágenes son las mismas de `/inicio/2027/`.
+
+## Volver a la portada anterior (un minuto)
+Desde la raíz del repositorio, en main al día. `inicio/` conserva todo lo que usaba (`portada.js`, `vivo.js`, `barra.js`, `escena.json`, `novedades.json`, `img/`): no borrarlo.
+```
+git show 26d360f9:index.html > index.html && git commit -am "Webs: vuelve la portada anterior" && git push origin HEAD:main
+```
 
 ## La idea
 Una línea divide todo en dos. De un lado está la obra: el gris RAL 7035 de los racks, luz de día, letra de pincel, formas redondas. Del otro, el software: negro, letra de código, esquinas rectas. La letra es una sola (Recursive) y cambia de pincel a código al cruzar la línea.

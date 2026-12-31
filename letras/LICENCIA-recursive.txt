@@ -1,5 +1,5 @@
 Recursive (variable, ejes CASL, MONO y wght 300–1000, solo signos latinos), copia recortada del paquete @fontsource-variable/recursive.
-La usa la portada 2027 (/nuevo/portada-2027/). Se recorta con servidor/web/portada-2027/fotos/letra.py.
+La usa la portada 2027 (/). Se recorta con servidor/web/portada-2027/fotos/letra.py.
 
 Copyright 2020 The Recursive Project Authors (https://github.com/arrowtype/recursive)
 

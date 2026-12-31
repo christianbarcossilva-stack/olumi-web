@@ -1,4 +1,6 @@
-# Portada de unitytech.uy (oficial desde el 18/12/2026)
+# Portada anterior de unitytech.uy (oficial del 18/12 al 30/12/2026)
+
+**Ya no es la que se ve:** la de ahora está en `servidor/web/portada-2027/`, y ahí dice cómo volver a esta. `inicio/marca.svg` e `inicio/icono-180.png` los siguen usando todas las webs.
 
 Christian, 18/12 21:08: «pasa todo a unitytech.uy». Es la versión C elegida el 17/12, más sobria, con la identidad de la A y la barra de la B.
 
