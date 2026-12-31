@@ -97,7 +97,7 @@ Deno.serve(async (req) => {
   if (!ok) return json({ error: 'La factura electrónica no está incluida en el plan de la empresa.' }, 403);
   const { data: cfg } = await db.from('cfe_config').select('*').eq('org_id', org).maybeSingle();
 
-  // Empresa de prueba de Fixed: es gratis y no manda nada a DGI. Las claves pasan de Fixed a la base sin que nadie las vea
+  // Empresa de prueba de Fixed: no pide plan ni clave y no manda nada a DGI. Las claves pasan de Fixed a la base sin que nadie las vea
   if (accion === 'crear_prueba') {
     if (!['owner', 'admin'].includes(m.role)) return json({ error: 'Solo el dueño o un administrador puede cambiar esto.' }, 403);
     if (cfg && cfg.api_key) return json({ error: 'Ya hay claves de Fixed guardadas. Para no pisarlas, no se creó nada.' });
