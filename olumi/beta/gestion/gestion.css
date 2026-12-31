@@ -475,3 +475,8 @@
 .zpcr{align-items:center}
 .gdia td:first-child{min-width:150px}.gdia td.bien b{color:var(--ok)}.gdia td .btn{white-space:nowrap}
 @media(max-width:620px){.gc.gdia :is(td,th):nth-child(2){display:table-cell}.gc.gdia :is(td,th):nth-child(3){display:none}.gdia td:first-child{min-width:0}}
+.gjm+.gjm{margin-top:18px}.gjm p{display:flex;justify-content:space-between;gap:12px;margin:0;font-size:15px}.gjm p>b{font-weight:600}.gjm p>span{white-space:nowrap}.gjm .gavz{display:flex;height:10px;margin:8px 0 6px}.gjm small{color:var(--muted);font-size:13px}
+
+/* 1.73 */
+.gqv{display:flex;flex-wrap:wrap;width:fit-content;max-width:100%;margin:0 0 14px}.gqv+.gh{margin-top:0}.gcoms+h3{margin:18px 0 4px;font-size:15px}.gerr{margin-top:18px}.gerr .gvd header strong{margin-left:auto;font-size:18px;white-space:nowrap;font-variant-numeric:tabular-nums}.gerr .gvd .gpie{margin-top:8px;border-top:0;padding-top:0}.gcv{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.gav1{margin-bottom:18px}.gav1 .gfs{margin-top:16px}.gav1 .gac{grid-column:1/-1}
