@@ -1,5 +1,5 @@
 """Las fotos de «lo que instalamos»: misma pared (RAL 7035), misma ventana, y de cada cosa sale su hilo hacia la derecha a media altura (ahí empieza la pantalla).
-Uso: python pares.py cual=camara|lector|patchera|escalera|corte w=700 h=700 spp=40 sal=x.png"""
+Uso: python pares.py cual=camara|lector|patchera|escalera|corte|incendio|parlante w=700 h=700 spp=40 sal=x.png"""
 import sys, os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from base import *
 from scipy.interpolate import CubicSpline
@@ -175,7 +175,44 @@ def corte():
         for j in range(4): j2=(j+1)%4; FF.append((k0+2*j,k0+2*j2,k0+2*j2+1,k0+2*j+1))
         FF.append((k0+1,k0+3,k0+5,k0+7)); k0+=8
     malla('aramida',VV,FF,None,ar)
-{'camara':camara2,'lector':lector,'patchera':patchera,'escalera':escalera,'corte':corte}[Q]()
+def incendio():
+    """detector de humo puntual y pulsador manual: formas genéricas, sin copiar ninguna marca"""
+    from mathutils import Matrix as M
+    suelo(); c=Vector((.1,.35,0)); hu=principled('hueco','0B0C0D',.9)
+    torno('base',redondo(2.25,0,.36,.12,10),BLANCO,160,M.Translation(c)); torno('junta',[(1.98,.34),(1.98,.44),(1.80,.44)],hu,128,M.Translation(c))
+    k=np.linspace(0,np.pi/2,10); torno('falda',[(1.86,.42)]+[(1.86-.16+.16*math.cos(q),.70+.16*math.sin(q)) for q in k]+[(1.34,.90),(1.34,.80)],BLANCO,160,M.Translation(c))
+    torno('camara',[(1.30,.60),(1.30,1.72)],hu,128,M.Translation(c)); n=30
+    for i in range(n):   # las aletas por donde entra el humo
+        a=2*np.pi*i/n; o=caja('al',(0,0,0),(.12,.075,.94),BLANCO,.02,2); o.matrix_world=M.Translation(c+Vector((1.34*math.cos(a),1.34*math.sin(a),1.29)))@M.Rotation(a,4,'Z')
+    torno('tapa',[(1.0,1.70),(1.44,1.72)]+[(1.44-.13+.13*math.cos(q),1.76+.13*math.sin(q)) for q in k]+[(.9,1.97),(.4,2.02),(0,2.03)],BLANCO,160,M.Translation(c))
+    torno('sensor',[(0,2.02),(.16,2.02),(.15,2.10),(.09,2.16),(0,2.17)],VIDRIO,48,M.Translation(c))
+    lz=bpy.data.materials.new('luz'); lz.use_nodes=True; b=lz.node_tree.nodes['Principled BSDF']; b.inputs['Emission Color'].default_value=lin('FF3B2F'); b.inputs['Emission Strength'].default_value=9
+    torno('led',[(0,.075),(.05,.055),(.075,0)],lz,32,M.Translation(c+Vector((1.58*math.cos(-1.05),1.58*math.sin(-1.05),.885))))
+    e=Vector((-.40,-.46,1)).normalized(); rot=Vector((0,0,1)).rotation_difference(e).to_matrix().to_4x4()
+    for o in list(bpy.data.objects):
+        if o.name.split('.')[0] in ('falda','camara','al','tapa','sensor','led'): o.matrix_world=M.Translation(c+Vector((0,0,.45)))@rot@M.Translation(-c-Vector((0,0,.45)))@o.matrix_world
+    torno('cuello',[(1.80,.1),(1.80,.75)],hu,96,M.Translation(c))
+    d=Vector((math.cos(-.72),math.sin(-.72),0)); q=c+d*2.2; hilo('E5383B',[(q.x,q.y,.18),(q.x+.45,q.y-.42,R),(3.05,-1.5,R),(3.65,-.75,R),(4.4,-.06,R),(5.0,0,R),(6.4,0,R)],(d.x*1.5,d.y*1.5,-.05)); grampa(3.40,-1.10,R,48); grampa(4.72,-.02,R,4)
+def parlante():
+    """parlante de techo o pared, de rejilla redonda"""
+    from mathutils import Matrix as M
+    suelo(); c=Vector((.0,.25,0)); hu=principled('hueco','101214',.85); k=np.linspace(0,np.pi/2,12)
+    torno('aro',[(2.55,0)]+[(2.55-.20+.20*math.cos(q),.12+.20*math.sin(q)) for q in k]+[(2.22,.32),(2.16,.26),(2.16,.05)],BLANCO,200,M.Translation(c))
+    torno('fondo',[(0,.03),(2.2,.03)],hu,96,M.Translation(c))
+    # rejilla: chapa calada, hecha con aritos entre agujeros
+    import bmesh
+    bm=bmesh.new(); p=.176; ra=.057; L=8
+    for i in range(-14,15):
+        for j in range(-16,17):
+            x=p*(i+.5*(j%2)); y=p*.866*j
+            if x*x+y*y>2.12**2: continue
+            h=[bm.verts.new((x+p/math.sqrt(3)*math.cos(math.radians(30+60*q)),y+p/math.sqrt(3)*math.sin(math.radians(30+60*q)),.24-.022*(x*x+y*y)/4.5)) for q in range(6)]
+            r=[bm.verts.new((x+ra*math.cos(math.radians(30+60*q)),y+ra*math.sin(math.radians(30+60*q)),.24-.022*(x*x+y*y)/4.5)) for q in range(6)]
+            for q in range(6): bm.faces.new((h[q],h[(q+1)%6],r[(q+1)%6],r[q]))
+    m=bpy.data.meshes.new('rej'); bmesh.ops.remove_doubles(bm,verts=bm.verts,dist=.002); bm.to_mesh(m); o=bpy.data.objects.new('rej',m); o.location=c; bpy.context.scene.collection.objects.link(o); m.materials.append(BLANCO)
+    mo=o.modifiers.new('g','SOLIDIFY'); mo.thickness=.035
+    d=Vector((math.cos(-.62),math.sin(-.62),0)); q=c+d*2.5; hilo('19C6C1',[(q.x,q.y,.12),(q.x+.42,q.y-.36,R),(3.1,-1.5,R),(3.68,-.78,R),(4.4,-.06,R),(5.0,0,R),(6.4,0,R)],(d.x*1.5,d.y*1.5,0)); grampa(3.43,-1.12,R,48); grampa(4.72,-.02,R,4)
+{'camara':camara2,'incendio':incendio,'parlante':parlante,'lector':lector,'patchera':patchera,'escalera':escalera,'corte':corte}[Q]()
 for k in G:
     if k in A: G[k]=float(A[k])
 sol(G['rot'],G['sol'],1.5); cielo((.89,.94,1.0),G['cielo'])
