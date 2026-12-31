@@ -1774,6 +1774,9 @@ html .sigwrap.bv-w .sigbox,html .sigwrap.ay-w .sigbox,html .sigwrap.po-dlg .sigb
 .rel-crm,.rel-dq{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--accent);background:var(--accent-soft);color:var(--fg);border-radius:14px;padding:10px 14px;margin:0 0 14px;cursor:pointer;font:inherit}
 .rel-dq{border-color:var(--line);background:var(--surface)}.rel-crm>span:nth-child(2),.rel-dq>span:nth-child(2){display:grid;gap:2px;flex:1;min-width:0}.rel-crm small,.rel-dq small{color:var(--muted);font-size:12.5px;display:flex;align-items:center;gap:6px}
 .rel-crm-ir{font-weight:600;color:var(--accent);font-size:14px}.rel-crm .ic,.rel-dq .ic{width:22px;height:22px;flex:none}
+
+/* una clave de otro servicio: tapada, pero sin que el navegador la rellene con la contraseña guardada */
+.oculto:not(:placeholder-shown){-webkit-text-security:disc}
 </style>
 <script src="../../idiomas.js?v=4" data-solo-menu></script>
 <script>/* === 1.52i · idiomas === */
@@ -9613,7 +9616,7 @@ function cfeAjustesHtml(){
   if(!has('cfe'))return`<div class="vhead" style="margin-top:34px"><div><h1>Facturación electrónica</h1><p class="sub">Emitir CFE desde Olumi con Fixed, o exportar para Zureo: incluido en el plan Empresa.</p></div></div>`;
   if(CFEI===undefined)loadCfe();
   const c=CFEI||{},p=c.proveedor||'',on=p==='fixed'&&c.configurado,real=on&&c.ambiente==='produccion',jefe=isBoss(),yo=MEMBERS[ME]||{};
-  const inp=(id,l,v,x='')=>`<label class="fld" for="${id}"><span>${l}</span><input id="${id}" value="${esc(v)}" ${x}></label>`,cl=(id,l)=>`<label class="fld" for="${id}"><span>${l}</span><input id="${id}" type="password" autocomplete="off" placeholder="${on?'Guardada. Escribí solo para cambiarla':'Pegala acá'}"></label>`;
+  const inp=(id,l,v,x='')=>`<label class="fld" for="${id}"><span>${l}</span><input id="${id}" value="${esc(v)}" ${x}></label>`,cl=(id,l)=>`<label class="fld" for="${id}"><span>${l}</span><input id="${id}" type="text" class="oculto" autocomplete="off" spellcheck="false" placeholder="${on?'Guardada. Escribí solo para cambiarla':'Pegala acá'}"></label>`;
   const est=on?`<div class="contact" style="margin-top:14px"><span class="tag ${real?'t-ok':'t-warn'}">${real?'Facturas reales':'En prueba, no va a DGI'}</span>${CFEP?`<span>${CFEP.empresa?`Conectado con ${esc(CFEP.empresa)}${CFEP.rut?`, RUT ${esc(CFEP.rut)}`:''}`:'Conectado con Fixed'}</span>`:''}</div>
     ${CFEP&&CFEP.faltan&&CFEP.faltan.length?`<p class="err" style="margin:8px 0 0">Faltan números autorizados por DGI para: ${esc(CFEP.faltan.join(', '))}. Se piden desde Fixed.</p>`:''}`:'';
   const prueba=p==='fixed'&&!on&&jefe?`<section class="rel" style="margin-top:14px"><h3>Probar sin costo</h3><p class="muted" style="margin:0 0 10px">Fixed arma una empresa de prueba con estos datos y con tu correo, ${esc(yo.email||'')}. Las claves se guardan solas en el servidor. Las facturas de prueba no van a DGI ni a tus clientes.</p>
@@ -13516,7 +13519,7 @@ function sheetOrg(id){
     <p class="hint">Los botones cambian las fechas del formulario; se aplican al tocar Guardar.</p>
     <section class="rel"><h3>WhatsApp automático</h3>${o.whatsapp?`<p style="margin:0 0 10px">Conectado: <b>${esc(o.whatsapp)}</b></p><div class="actions"><button class="btn ghost danger" data-act="orgwaoff">Desconectar</button></div>`:`<p class="hint">Datos de la app de Meta (WhatsApp → Configuración de la API). El token queda guardado solo en el servidor.</p>
       <div class="grid"><label class="fld" for="w_pnid"><span>Identificador del número</span><input id="w_pnid" type="text" inputmode="numeric" placeholder="Ej.: 123456789012345"></label><label class="fld" for="w_phone"><span>Número</span><input id="w_phone" type="tel" placeholder="+598 99 123 456"></label>
-      <label class="fld full" for="w_tok"><span>Token de acceso permanente</span><input id="w_tok" type="password" autocomplete="off"></label></div>
+      <label class="fld full" for="w_tok"><span>Token de acceso permanente</span><input id="w_tok" type="text" class="oculto" autocomplete="off" spellcheck="false"></label></div>
       <div class="actions" style="margin-top:10px"><button class="btn" data-act="orgwa">Conectar WhatsApp</button></div>`}</section>
     <div id="orgExtrasBox"></div>
     <section class="rel"><h3>Soporte</h3><div id="orgSop"><p class="muted" style="margin:0">Cargando…</p></div></section>
@@ -14962,7 +14965,7 @@ function mpAjustesHtml(){if(!isBoss()||NATIVE||mode!=='live')return'';const on=m
     :E.falta?'<p class="hint" style="margin:0">El cobro con Mercado Pago se está terminando de instalar en el servidor. Mientras tanto, el portal muestra tus datos para transferir.</p>'
     :`${E.oauth?`<div class="actions" style="margin:0"><button type="button" class="btn pri" data-mpc="con">${ic('tarjeta','in')}Conectar con Mercado Pago</button></div><p class="hint" style="margin:0">Entrás a tu cuenta de Mercado Pago, autorizás a Olumi y volvés acá. Olumi nunca ve tu contraseña.</p>`:''}
       <details class="mp-tk"${!E.oauth||L65.tk?' open':''}><summary>${E.oauth?'Otra forma: pegar tu Access token':'Pegá tu Access token de Mercado Pago'}</summary>
-      <div class="mp-tkf"><input type="password" id="mp_tk" autocomplete="off" spellcheck="false" placeholder="APP_USR-…" aria-label="Access token de producción"><button type="button" class="btn" data-mpc="tok">Guardar</button></div>
+      <div class="mp-tkf"><input type="text" class="oculto" id="mp_tk" autocomplete="off" spellcheck="false" placeholder="APP_USR-…" aria-label="Access token de producción"><button type="button" class="btn" data-mpc="tok">Guardar</button></div>
       <p class="hint" style="margin:0">Está en Mercado Pago Developers › Tus integraciones › tu aplicación › Credenciales de producción. Va directo al servidor, se guarda cifrado y no se vuelve a mostrar.</p></details>`;
   return`<div class="vhead" style="margin-top:34px"><div><h1>Cobros</h1><p class="sub">Tus clientes pagan la factura o la seña desde su portal, o desde el link que les mandás, con tarjeta, Abitab, Redpagos o Mercado Pago. La plata entra directo a tu cuenta.</p></div></div>
   <div class="panel mpc"><div class="mpc-s"><b class="mpc-h">Mercado Pago</b>${con}</div>
