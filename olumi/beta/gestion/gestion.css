@@ -11,7 +11,8 @@
 .gsub{margin:24px 0 12px}
 .gc>h2{margin-bottom:14px}
 .gh{margin:12px 0 0;color:var(--muted);font-size:14px;line-height:1.45}
-.gsis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.gsis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.gsis button:last-child{grid-column:span 2}
+.gde{margin:0 0 14px;padding:14px 16px}.gde .ic{width:22px;height:22px;color:var(--accent)}.gde>span{display:grid;gap:3px}.gde small{font-size:13.5px;color:var(--muted)}
 .gsis button{all:unset;box-sizing:border-box;display:grid;justify-items:center;align-content:center;gap:8px;min-height:92px;padding:12px 8px;border-radius:16px;background:var(--surface-2);text-align:center;font-size:13.5px;line-height:1.25;font-weight:600;cursor:pointer;transition:background .15s,transform .12s}
 .gsis button:hover{background:color-mix(in srgb,var(--fg) 11%,transparent)}
 .gsis button:active{transform:scale(.97)}

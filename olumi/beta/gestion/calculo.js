@@ -82,6 +82,8 @@ export const SIS = {
     mat: p => [['camara', p.cam], ['caja-cam', p.cam], ['nvr', sube(p.cam / 16)], ['disco-4', sube(p.cam * p.dias * 40 / 3700)], ['switch-poe', sube(p.cam / 16)], ['utp', p.cam * p.m], ['rj45', p.cam * 2]], jor: p => [['Cámaras y cableado', p.cam / 3], ['Grabador y puesta en marcha', 0.5]] },
   red: { n: 'Cableado de red', ic: 'red', cab: p => ['utp', p.m * p.boc], txt: p => [[p.pue, 'puesto', 'puestos'], [p.pue * p.boc, 'boca', 'bocas']], campos: [['pue', 'Puestos', 12, '', 1], ['boc', 'Bocas por puesto', 2, '', 1], ['m', 'Cable por boca', 35, 'm', 5]], puntos: p => p.pue, canal: 6,
     mat: p => { const b = p.pue * p.boc; return [['utp', b * p.m], ['jack', b], ['plaqueta', p.pue], ['patch', b * 2], ['patchera', sube(b / 24)], ['ord-1u', sube(b / 24)]]; }, jor: p => [['Tendido y armado de bocas', p.pue * p.boc / 8], ['Medición y etiquetas', p.pue * p.boc / 60]] },
+  wifi: { n: 'Wifi', ic: 'wifi', cab: p => ['utp', p.m], txt: p => [[p.ap, 'antena', 'antenas']], campos: [['ap', 'Antenas', 4, '', 1], ['m', 'Cable por antena', 35, 'm', 5]], puntos: p => p.ap, canal: 6,
+    mat: p => [['antena', p.ap], ['utp', p.ap * p.m], ['rj45', p.ap * 2], ['switch-poe', sube(p.ap / 16)]], jor: p => [['Antenas y cableado', p.ap / 4], ['Configuración y prueba', 0.25 + p.ap * 0.05]] },
   fibra: { n: 'Fibra óptica', ic: 'fibra', txt: p => [[p.m, 'metro', 'metros'], [p.hil, 'hilo', 'hilos'], [p.pun, 'punta armada', 'puntas armadas']], campos: [['m', 'Metros de tendido', 200, 'm', 50], ['hil', 'Hilos', 12, '', 6], ['pun', 'Puntas a armar', 2, '', 1]], puntos: () => 0, canal: 0,
     mat: p => [['fibra-' + (p.hil <= 6 ? 6 : p.hil <= 12 ? 12 : 24), p.m * 1.05], ['odf', p.pun], ['pigtail', p.hil * p.pun], ['fusion', p.hil * p.pun], ['patch-fo', p.pun * 2]], jor: p => [['Tendido', p.m / 250], ['Fusiones', p.hil * p.pun / 24], ['Medición y certificado', 0.5]] },
   rack: { n: 'Racks: orden y documentación', ic: 'rack', txt: p => [[p.rac, 'rack', 'racks'], [p.rac * p.pto, 'puerto', 'puertos']], campos: [['rac', 'Racks', 1, '', 1], ['pto', 'Puertos por rack', 48, '', 12]], puntos: () => 0, canal: 0,
@@ -96,13 +98,55 @@ export const SIS = {
 export const MAT = { 'central-inc': ['Central de incendio'], 'det-humo': ['Detector de humo con base'], pulsador: ['Pulsador de incendio'], 'sirena-inc': ['Sirena con luz'], 'cable-inc': ['Cable de incendio 2 × 1,5', 'm', 100], 'bat-12': ['Batería 12 V 7 Ah'],
   'central-int': ['Central de alarma'], 'sensor-mov': ['Sensor de movimiento'], 'sensor-mag': ['Sensor de abertura'], teclado: ['Teclado de alarma'], 'sirena-int': ['Sirena exterior'], 'cable-al': ['Cable de alarma 4 hilos', 'm', 100],
   controladora: ['Controladora de 2 puertas'], lector: ['Lector de tarjeta'], electroiman: ['Electroimán 280 kg'], boton: ['Botón de salida'], 'fuente-12': ['Fuente 12 V con cargador'], camara: ['Cámara IP 4 MP'], 'caja-cam': ['Base para cámara'], nvr: ['Grabador de 16 canales'], 'disco-4': ['Disco de 4 TB'], 'switch-poe': ['Switch PoE de 16 puertos'],
-  utp: ['Cable UTP cat6', 'm', 305], rj45: ['Ficha RJ45'], jack: ['Jack cat6'], plaqueta: ['Plaqueta para 2 jacks'], patch: ['Patch cord cat6'], patchera: ['Patchera de 24'], 'ord-1u': ['Ordenador de cables 1U'],
+  antena: ['Antena wifi'], utp: ['Cable UTP cat6', 'm', 305], rj45: ['Ficha RJ45'], jack: ['Jack cat6'], plaqueta: ['Plaqueta para 2 jacks'], patch: ['Patch cord cat6'], patchera: ['Patchera de 24'], 'ord-1u': ['Ordenador de cables 1U'],
   'fibra-6': ['Fibra monomodo 6 hilos', 'm'], 'fibra-12': ['Fibra monomodo 12 hilos', 'm'], 'fibra-24': ['Fibra monomodo 24 hilos', 'm'], odf: ['Bandeja de fibra (ODF)'], pigtail: ['Pigtail'], fusion: ['Protector de fusión'], 'patch-fo': ['Patch cord de fibra'], etiqueta: ['Etiqueta de cable'], velcro: ['Rollo de velcro'],
   'rack-42': ['Rack de piso 42U'], pdu: ['Regleta para rack'], ups: ['UPS online 3 kVA'], tierra: ['Kit de puesta a tierra'], 'placa-piso': ['Placa de piso técnico 60 × 60'], pedestal: ['Pedestal regulable'], travesano: ['Travesaño'], rampa: ['Rampa de acceso'],
   'c-canaleta': ['Canaleta plástica con accesorios', 'm'], 'c-pvc': ['Caño de PVC con accesorios', 'm'], 'c-galv': ['Caño galvanizado con accesorios', 'm'], 'c-bandeja': ['Bandeja portacables con soportes', 'm'] };
 
 export const nuevo = () => ({ titulo: '', clienteId: '', sis: {}, dep: 'Montevideo', km: null, lugar: 'normal', elev: 0, gente: 2, dormir: 'auto', vehId: '', peajes: null, margen: null, detalle: 'sistema', moneda: 'USD', para: 'fin', hor: 'dia', finde: 0, esp: '', soc: null, ofi: null, gm: null, terP: null, dj: null, vendedor: '', jornales: null, jCosto: null, jPrecio: null, items: [], cants: {}, otro: {}, comPct: null, rebaja: 0, f: null, man: null });
 export const sisNuevo = k => ({ ...Object.fromEntries(SIS[k].campos.map(c => [c[0], c[2]])), canal: SIS[k].solo ? 'canaleta' : SIS[k].canal ? 'pvc' : 'no' });
+
+const NO = /\b(base|caja|soporte|ficha|conector|patch|grabador|nvr|dvr|switch|fuente|disco)|retir|sacar/i, PALABRA = [['cctv', 'cam', /c[aá]mara|domo|bullet|ptz/i], ['wifi', 'ap', /antena|access ?point|wi-?fi|\bap\b/i], ['acceso', 'pue', /lector|control de acceso|biom[eé]tric/i], ['intruso', 'mov', /movimiento|\bpir\b/i], ['intruso', 'mag', /abertura|magn[eé]tic/i], ['intruso', 'tec', /teclado/i], ['incendio', 'det', /humo/i], ['incendio', 'pul', /pulsador|avisador/i], ['red', 'pue', /puestos?\b|puntos? de red|bocas?\b/i]];
+/* de lo relevado a la cotización: cada equipo va a su sistema con el cable que se midió; lo que no tiene sistema queda como ítem, para ponerle precio.
+   r: el relevamiento · U: el módulo del lugar, si hay plano con equipos · busca(nombre, unidad) → lo que haya en el catálogo */
+export function deRelevado(r, U, busca = () => null) {
+  const sis = {}, items = [], q = r.q || {}, L = r.lugar, pon = (k, o) => { sis[k] = { ...sisNuevo(k), ...o }; }, por = (t, n) => Math.max(1, Math.round(n0(t) / Math.max(1, n)));
+  const it = (n, cant, s = '', u = 'unidad') => { if (!(n0(cant) > 0)) return; const y = items.find(x => x.n === n && x.s === s); if (y) { y.cant += n0(cant); return; } items.push({ mon: 'USD', costo: null, precio: null, ...busca(n, u), s, n, cant: n0(cant), u }); };
+  const N = L && U ? (L.eq || []).filter(e => U.EQ[e.k] && U.nuevo(e)) : [];
+  if (N.length) {
+    const R = U.recorridos(L), de = (...k) => N.filter(e => k.includes(e.k)), mas = 1 + n0(U.REG.des) / 100, cab = l => suma(l, e => { const c = R.por[e.id]; return c && c.tipo !== 'fibra' ? c.m * c.n : 0; }) * mas, CN = { cano: 'pvc', piso: 'pvc', canaleta: 'canaleta', bandeja: 'bandeja' }, ya = new Set();
+    // un tramo compartido se cuenta una sola vez, en el primer sistema que lo usa
+    const canal = l => { const ids = new Set(l.map(e => e.id)), m = {}; for (const t of R.tramos) if (!ya.has(t) && t.eq.some(i => ids.has(i))) { ya.add(t); const v = t.via.map(x => CN[x]).find(Boolean); if (v) m[v] = n0(m[v]) + t.m; } const k = Object.keys(m).sort((a, b) => m[b] - m[a])[0]; return k ? { canal: k, cm: Math.round(suma(Object.values(m), x => x)) } : { canal: 'no' }; };
+    const va = (k, l, o, n) => { if (l.length) pon(k, { ...o, m: por(cab(l), n || l.length), ...canal(l) }); }, cuenta = (...k) => de(...k).length;
+    const cam = N.filter(e => U.EQ[e.k].r === 'cam' && e.k !== 'nvr'), d = de('puesto'), s1 = de('puesto1'), boc = d.length * 2 + s1.length, ant = de('ap', 'appared', 'apext', 'enlace'), pue = de('puertac'), ala = de('pir', 'mag', 'teclado', 'sirena'), inc = de('humo', 'pulsador', 'sirenai');
+    va('cctv', cam, { cam: cam.length, dias: n0(q.dias) || 15 }); va('red', [...d, ...s1], d.length ? { pue: sube(boc / 2), boc: 2 } : { pue: boc, boc: 1 }, boc); va('wifi', ant, { ap: ant.length }); va('acceso', pue, { pue: pue.length, lec: 1 });
+    va('intruso', ala, { mov: cuenta('pir'), mag: cuenta('mag'), tec: cuenta('teclado'), sir: cuenta('sirena') }); va('incendio', inc, { det: cuenta('humo'), pul: cuenta('pulsador'), sir: cuenta('sirenai') });
+    const fo = N.filter(e => (R.por[e.id] || {}).tipo === 'fibra'); if (fo.length) pon('fibra', { m: sube(suma(fo, e => R.por[e.id].m)), hil: 12, pun: fo.length * 2, canal: 'no' });
+    for (const e of N) if (['switch', 'rack', 'rackp', 'ups', 'portero', 'molinete', 'barrera', 'toma', 'luz', 'tablero'].includes(e.k)) it(U.EQ[e.k].n, 1);
+  } else {
+    const k = r.servicio, m = n0(q.metros);
+    if (k === 'CCTV' && n0(q.cams)) pon('cctv', { cam: n0(q.cams), dias: n0(q.dias) || 15, ...(m ? { m: por(m, n0(q.cams)) } : {}) });
+    if (k === 'Fibra óptica' && m) pon('fibra', { m, hil: n0(q.hilos) || 12, pun: Math.max(1, Math.round(n0(q.fusiones) / (n0(q.hilos) || 12))) || 2 });
+    if (k === 'Cableado estructurado' && n0(q.puntos)) { pon('red', { pue: n0(q.puntos), boc: 1, ...(m ? { m: por(m, n0(q.puntos)) } : {}) }); if (q.rack && !/no hace/i.test(q.rack)) it(q.rack, 1); }
+    if (k === 'Redes y WiFi') { if (n0(q.aps)) pon('wifi', { ap: n0(q.aps), ...(m ? { m: por(m, n0(q.aps)) } : {}) }); if (n0(q.switch)) it(`Switch de ${n0(q.switch)} puertos`, 1); }
+    if (k === 'Control de acceso' && n0(q.lectores)) { const p = n0(q.cerraduras) || n0(q.lectores); pon('acceso', { pue: p, lec: Math.max(1, Math.round(n0(q.lectores) / p)), ...(m ? { m: por(m, p) } : {}) }); }
+    if (k === 'Alarma' && n0(q.sensores) + n0(q.sirenas) + n0(q.teclados)) { const n = n0(q.sensores) + n0(q.sirenas) + n0(q.teclados); pon('intruso', { mov: n0(q.sensores), mag: 0, tec: n0(q.teclados), sir: n0(q.sirenas), ...(m ? { m: por(m, n) } : {}) }); }
+  }
+  // lo escrito por zona («2 cámaras domo, 45 m de UTP y una caja»): se parte la frase; lo que se reconoce va a su sistema, con el cable de esa zona, y el resto queda como ítem
+  const lee = {}, resto = [], cable = {}, cual = t => NO.test(t) ? '' : (PALABRA.find(x => x[2].test(t)) || [''])[0] && PALABRA.find(x => x[2].test(t));
+  for (const x of N.length ? [] : r.items || []) { const aca = []; let m = 0, uno = 0, vio = 0; const sueltos = [];
+    for (const f of String(x.desc || '').split(/[,;·\n]+|\s+y\s+|\s\+\s/).map(z => z.trim()).filter(Boolean)) { const g = f.match(/(\d+(?:[.,]\d+)?)\s*(?:m|mts?|metros?)\b/i), alto = /altura/i.test(f), num = f.match(/^(\d+|una?|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez)\b/i), n = num ? +num[1] || Math.max(1, ['', 'un', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez'].indexOf(num[1].toLowerCase().replace('una', 'un'))) : Math.max(1, n0(x.cant)), lead = num && g && g.index === 0, q = cual(f);
+      let M = g && !alto ? n0(g[1].replace(',', '.')) * n0((f.slice(g.index + g[0].length).match(/(?:^|\s)[x×]\s*(\d+)\b/i) || [0, 1])[1]) : /^metro/i.test(x.unidad || '') ? n0(x.cant) : 0; const F = /fibra/i.test(f), hil = f.match(/(\d+)\s*hilos/i); if ((F && (M || hil)) || (M && !aca.length && /fibra/i.test(x.desc) && !/utp|cable|cat ?[56]/i.test(f))) { const o = lee.fibra = lee.fibra || { m: 0 }; o.m += M; if (hil) o.hil = +hil[1]; vio = 1; continue; }
+      if (q) { const [k, c] = q; (lee[k] = lee[k] || {})[c] = n0(lee[k][c]) + (lead ? 1 : n); aca.push([k, lead ? 1 : n]); vio = 1; if (M) { if (lead) m += M; else uno += M * n; } } else if (M && (/cable|utp|cat ?[56]|cada/i.test(f) || lead && !NO.test(f) || /^\S+\s*\S*$/.test(f))) { if (/cada/i.test(f) && aca.length) uno += M * suma(aca, z => z[1]); else m += M; vio = 1; } else sueltos.push(f); }
+    if (!vio) { if (x.desc) resto.push(x); continue; } sueltos.forEach(f => { const q = f.match(/^(\d+)\s+(.*)$/); resto.push({ desc: q ? q[2] : f, cant: q ? +q[1] : 1 }); });
+    const M = m + uno, T = suma(aca, z => z[1]); if (M) aca.length ? aca.forEach(([k, n]) => { cable[k] = n0(cable[k]) + M * n / T; }) : cable.utp = n0(cable.utp) + M; }
+  if (lee.fibra && !lee.fibra.m) { resto.push({ desc: `Fibra óptica de ${lee.fibra.hil} hilos`, cant: 1 }); delete lee.fibra; }
+  if (Object.keys(lee).length) { const cero = k => Object.fromEntries(SIS[k].campos.filter(c => !['m', 'dias', 'lec', 'boc', 'hil', 'pun'].includes(c[0])).map(c => [c[0], 0])), us = Object.keys(lee).filter(k => k !== 'fibra' && SIS[k].cab), pts = suma(us, k => SIS[k].puntos({ ...cero(k), ...lee[k] }));
+    for (const k in lee) { if (sis[k]) continue; const n = k === 'fibra' ? 1 : SIS[k].puntos({ ...cero(k), ...lee[k] }); pon(k, { ...cero(k), ...lee[k], ...(k === 'red' ? { boc: 1 } : {}), ...(k !== 'fibra' && (cable[k] || cable.utp) ? { m: por(n0(cable[k]) + n0(cable.utp) * n / Math.max(1, pts), n) } : {}) }); } }
+  if (cable.utp && !Object.keys(lee).some(k => k !== 'fibra')) resto.push({ desc: 'Cable UTP', cant: cable.utp, unidad: 'metro' });
+  for (const x of N.length ? r.items || [] : resto) if (x.desc) it(x.desc, n0(x.cant) || 1, '', x.unidad || (/\b(m|mts?|metros?)\b/i.test(x.desc) ? 'metro' : 'unidad'));
+  return { sis, items, jornales: n0(r.jornales) || n0(L && L.jor) || null, lugar: /^alta/i.test(r.dificultad || '') ? 'altura' : 'normal' };
+}
 
 // el viaje de una forma: volver todos los días o quedarse
 function viaje(P, c, dias, km, queda) {
@@ -173,7 +217,7 @@ export const REF = [
   { k: 'jornal', q: 'Electricista, 8 horas', lo: 4800, hi: 9600, f: 'electricistasuy.com', d: '2025-06' }, { k: 'jornal', q: 'Electricista, 8 horas', lo: 4000, hi: 7200, f: 'genzclima.com', d: '2025-04' },
   { k: 'jornal', q: 'Sueldo de laudo del medio oficial, sin aportes', lo: 2176.19, hi: 2176.19, f: 'Grupo 9.01, desde el 1/4/2026', d: '2026-04', no: 1 },
   { k: 'cctv', q: 'Venta e instalación de una cámara en una casa, sin grabador', lo: 6930, hi: 7500, f: 'portoservicios.com.uy', d: '2026-12', no: 1 }, { k: 'cctv', q: 'Solo mano de obra, por cámara', lo: 1500, hi: 3000, f: 'ellaburante.com/uy', d: '2026-02', no: 1 } ];
-export const POR = { jornal: 'por jornal', incendio: 'por punto', intruso: 'por punto', acceso: 'por puerta', cctv: 'por cámara', red: 'por puesto', fibra: 'por metro', rack: 'por rack', dc: 'por rack', piso: 'por m²', canal: 'por metro' };
+export const POR = { jornal: 'por jornal', incendio: 'por punto', intruso: 'por punto', acceso: 'por puerta', cctv: 'por cámara', red: 'por puesto', wifi: 'por antena', fibra: 'por metro', rack: 'por rack', dc: 'por rack', piso: 'por m²', canal: 'por metro' };
 export const cuantos = (k, p) => ({ fibra: p.m, rack: p.rac, dc: p.rac, piso: p.m2, canal: p.m })[k] ?? SIS[k].puntos(p);
 export function mercado(k, nuestro, propios, meta) { const L = [...REF.filter(x => x.k === k), ...propios.filter(x => x.k === k).map(x => ({ ...x, lo: n0(x.precio), hi: n0(x.precio), mio: 1 }))], C = L.filter(x => !x.no && x.hi > 0); if (!C.length) return { L };
   const lo = Math.min(...C.map(x => x.lo)), hi = Math.max(...C.map(x => x.hi)), obj = hi * (1 - n0(meta) / 100); return { L, lo, hi, obj, dif: nuestro ? (nuestro - hi) / hi * 100 : 0, caro: nuestro > hi, barato: nuestro > 0 && nuestro < lo, lugar: hi > lo ? Math.max(0, Math.min(1, (nuestro - lo) / (hi - lo))) : 1 }; }
