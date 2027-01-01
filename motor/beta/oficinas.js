@@ -4,7 +4,7 @@
 // Las medidas y las aberturas son las de siempre: lo que ya estaba en una maqueta queda igual de grande y en el mismo lugar. Un edificio con su plano (piezas.js, armarPlano) usa la azotea.
 import { THREE } from './nucleo.js?v=71';
 import { Obrador, A, monta, pie, hacia, bloque, vidrioDe, extractor, corte } from './naves.js?v=40';
-import { baranda } from './exteriores.js?v=12';
+import { baranda } from './exteriores.js?v=13';
 import { vidrio } from './taller.js?v=9';
 
 const COL = new THREE.Color(), tono = (c, k) => '#' + COL.set(c).multiplyScalar(k).getHexString(), DEN = ['#e6e6e2', 0.85, 0, 'limpio'], E = 0.25, contorno = (w, d) => [[-w, -d], [w, -d], [w, d], [-w, d]], CERRADO = { cerrado: true };

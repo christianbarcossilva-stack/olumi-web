@@ -4,14 +4,14 @@
 // E abre la puerta que queda a mano; si no hay, la ficha del equipo que se apunta. Con el mouse suelto, un clic en el piso camina hasta ahí y arrastrar mira. En el celular: palanca a la izquierda y arrastrar para mirar.
 // Contra qué choca y por dónde se llega: cuerpo.js. La cámara: camara.js. Acá van entrar y salir, las teclas, los botones de abajo y el paso de cada cuadro.
 import { THREE } from './nucleo.js?v=71';
-import { cuerpo } from './cuerpo.js?v=6';
-import { camara } from './camara.js?v=6';
+import { cuerpo } from './cuerpo.js?v=7';
+import { camara } from './camara.js?v=7';
 
 const CAMINA = 3, CORRE = 6.5, SALTO = 6.2, PESO = 20, TECLAS = ['w', 'a', 's', 'd', 'q', 'e', ' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'shift'], VISTAS = [['ojos', 'ojo', '1.ª persona', 'V'], ['tercera', 'persona', '3.ª persona', 'V'], ['vuelo', 'dron', 'Vuelo', 'Espacio ×2']];
 
 export function recorrer(M) {
   const { motor, mundo, objs, TIPOS } = M, C = motor.C, $ = s => document.querySelector(s), R = { on: false, x: 0, z: 0, y: 0, rumbo: 0, vx: 0, vz: 0, vy: 0, k: {}, joy: { x: 0, y: 0 } };
-  const { obstaculos, choca, empujarSillas, salida, desliza, sobre, libre, enEdif, alturaEn, camino } = cuerpo(M, R), CA = camara({ motor, objs, recortadas: M.recortadas, alVer, aterriza }, R);
+  const { obstaculos, prepara, formas, choca, empujarSillas, salida, desliza, sobre, libre, enEdif, alturaEn, camino } = cuerpo(M, R), CA = camara({ motor, objs, recortadas: M.recortadas, alVer, aterriza }, R);
   const compu = () => !motor.tactil && matchMedia('(pointer: fine)').matches, puedeMira = () => !motor.sinMira && compu();
 
   // ---------- lo que se esconde: en tercera persona, adentro de un edificio, lo de arriba del piso donde uno camina (losas, paredes y techo). Por los ojos se ve todo, como en la realidad ----------
@@ -110,9 +110,9 @@ export function recorrer(M) {
     if (eq === R.cerca && (pu && pu.k) === (R.puerta && R.puerta.k) && que === R.txt) { R.puerta = pu; return; } Object.assign(R, { cerca: eq, puerta: pu, txt: que }); const el = $('#musar'), bt = $('#musarb'); el.hidden = !que || motor.tactil || R.modo === 'vuelo'; if (que) el.innerHTML = `<kbd>${motor.nomTecla(motor.teclaDe('subir'))}</kbd> ${M.esc(que)}`;
     // en el celular no hay E: el mismo aviso es un botón grande abajo a la derecha, a mano del pulgar (la palanca está a la izquierda)
     bt.hidden = !que || !motor.tactil || R.modo === 'vuelo'; if (que) { const n = eq && !pu ? 'Ver ' + que : que; bt.innerHTML = `${M.svg(su ? 'escalera' : pu && pu.asc != null ? 'ascensor' : pu ? 'puerta' : 'ojo', 18)}<span>${M.esc(n)}</span>`; bt.setAttribute('aria-label', n); } }
-  motor.cada.push((dt, t) => { if (!R.on || !R.g || R.pausa) return false; if (tObs && performance.now() > tObs) { tObs = 0; obstaculos(); } const K = R.k, J = R.joy, f = (K.w || K.arrowup ? 1 : 0) - (K.s || K.arrowdown ? 1 : 0) - J.y, l = (K.d ? 1 : 0) - (K.a ? 1 : 0) + J.x, corre = K.shift || Math.hypot(J.x, J.y) > 0.92, giro = (K.arrowleft ? 1 : 0) - (K.arrowright ? 1 : 0); if (giro) C.yaw += giro * dt * 1.9; let v = 0;
+  motor.cada.push((dt, t) => { if (!R.on || !R.g || R.pausa) return false; if (tObs && performance.now() > tObs) { tObs = 0; obstaculos(); } prepara(); const K = R.k, J = R.joy, f = (K.w || K.arrowup ? 1 : 0) - (K.s || K.arrowdown ? 1 : 0) - J.y, l = (K.d ? 1 : 0) - (K.a ? 1 : 0) + J.x, corre = K.shift || Math.hypot(J.x, J.y) > 0.92, giro = (K.arrowleft ? 1 : 0) - (K.arrowright ? 1 : 0); if (giro) C.yaw += giro * dt * 1.9; let v = 0;
     if (R.modo === 'vuelo') { motor.piso = alturaEn(R.fx, R.fz, R.fy); CA.vuela(dt, f, l, (K.e || K[' '] ? 1 : 0) - (K.q ? 1 : 0), corre); adentro(null); if (M.pieEn) { M.pieEn(0, 0, 0, true); M.casa(0, 0, 0, true); } } else { v = camina(dt, f, l, corre); motor.piso = R.y; }   // motor.piso: el que hay debajo; con él el núcleo sabe cuánto aire tiene la cámara (plano cercano y sombras)
     motor.muneco = R.modo === 'tercera' ? [R.x, R.y + 1, R.z] : null; CA.sigue(dt, t); muneco(dt, t, v); if (marca.visible) { marca.material.opacity = 0.55 + 0.35 * Math.sin(t * 0.008); marca.position.y = R.y + 0.12; } aMano(t); return true; });
   // en pausa (mientras se mira un rack en el inspector): el muñeco se queda donde estaba, escondido, y la cámara queda libre; al volver sigue desde ahí
   function pausa(on) { if (!R.on || !!R.pausa === !!on) return; R.pausa = !!on; R.k = {}; R.vx = R.vz = 0; sinRuta(); if (R.g) R.g.visible = !on && R.modo !== 'ojos'; document.body.classList.toggle('paseo-pausa', !!on); if (on && motor.mirando) motor.mira(false); CA.pausa(!!on); motor.dirty = true; }
-  return { R, paseo, pausa, rehecha, irA, hasta, ver: CA.ver, vista, vuelo, obstaculos, choca, alturaEn, sobre, puedeMira, ayudaTxt }; }
+  return { R, paseo, pausa, rehecha, irA, hasta, ver: CA.ver, vista, vuelo, obstaculos, prepara, formas, choca, alturaEn, sobre, puedeMira, ayudaTxt }; }

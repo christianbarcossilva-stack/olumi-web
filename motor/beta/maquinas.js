@@ -173,4 +173,4 @@ const HACE = {
 
 // el módulo con `maq` se dibuja como el equipo que es. U: lo que presta piezas.js (el cartel escrito y el vinilo del piso)
 export function maquina(p, U) { const g = new THREE.Group(), gira = GIRA.has(p.maq) && p.fondo > p.ancho, w = (gira ? p.fondo : p.ancho) / 2, d = (gira ? p.ancho : p.fondo) / 2, h = +p.altoM || 1.8, M = new Obrador(), F = new Obrador(), k = new THREE.Group(); (HACE[p.maq] || HACE.equipo)(k, M, w, d, h, p, acero(p.color || '#c5cbcf'), F, U); monta(k, M); monta(k, F, { fino: 9, noChoca: true }); k.rotation.y = gira ? Math.PI / 2 : 0; g.add(k); g.userData.sinAplanar = true;
-  const S = k.userData.segs || [[-w, 0, w, 0, 2 * d, 0, h]]; delete k.userData.segs; g.userData.segs = gira ? S.map(([a, b, c, e, ...q]) => [b, -a, e, -c, ...q]) : S; return g; }
+  const S = k.userData.segs || (w > d ? [[d - w, 0, w - d, 0, d, 0, h]] : [[0, w - d, 0, d - w, w, 0, h]]); delete k.userData.segs; g.userData.segs = gira ? S.map(([a, b, c, e, ...q]) => [b, -a, e, -c, ...q]) : S; return g; }

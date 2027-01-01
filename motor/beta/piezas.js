@@ -33,11 +33,11 @@ import { oscuro, alHora } from './escena.js?v=1';
 import { manchaCampo, pintaCampo } from './vision.js?v=49';
 import { LETRAS } from './letras.js?v=46';
 import * as UR from './urbano.js?v=12';
-import * as EX from './exteriores.js?v=12';
+import * as EX from './exteriores.js?v=13';
 import * as SE from './seguridad.js?v=12';
-import * as GA from './garitas.js?v=12';
-import * as MQ from './maquinas.js?v=10';
-import * as OF from './oficinas.js?v=7';
+import * as GA from './garitas.js?v=13';
+import * as MQ from './maquinas.js?v=11';
+import * as OF from './oficinas.js?v=8';
 import { provisoria } from './gente.js?v=7';
 import { eje } from './trazo.js?v=1';
 
@@ -1140,7 +1140,7 @@ export const TIPOS = {
       const pon = (l, m) => { if (!l.length) return; const k = new THREE.Mesh(mergeGeometries(l.map(q => q.index ? q.toNonIndexed() : q)), m); k.castShadow = k.receiveShadow = true; k.userData.noChoca = true; g.add(k); l.forEach(q => q.dispose()); };
       pon(L, mp); pon(H, mh); compactarG(BG);
       // se camina: cada tramo es una rampa (por debajo se pasa donde da la altura) y cada descanso, un piso
-      g.userData.pisables = [...E.tramos.map(T => { const lo = Math.min(T.a0, T.a0 + T.d * T.k * T.hue), hi = Math.max(T.a0, T.a0 + T.d * T.k * T.hue), uf = T.a0 + T.d * T.k * T.hue;
+      g.userData.forma = true; g.userData.pisables = [...E.tramos.map(T => { const lo = Math.min(T.a0, T.a0 + T.d * T.k * T.hue), hi = Math.max(T.a0, T.a0 + T.d * T.k * T.hue), uf = T.a0 + T.d * T.k * T.hue;
           return T.ax === 'z' ? { rampa: 'z', x0: T.c0, x1: T.c1, z0: lo, z1: hi, za: T.a0, zb: uf, y0: T.y0, y1: T.y0 + T.k * T.s, abierta: 0.35 } : { rampa: true, x0: lo, x1: hi, z0: T.c0, z1: T.c1, xa: T.a0, xb: uf, y0: T.y0, y1: T.y0 + T.k * T.s, abierta: 0.35 }; }),
         ...E.descansos.map(D => ({ x0: D.x0, x1: D.x1, z0: D.z0, z1: D.z1, y: D.y, base: D.y - 0.06 })), ...(E.caracol ? [{ caracol: E.caracol, x0: -E.caracol.R, x1: E.caracol.R, z0: -E.caracol.R, z1: E.caracol.R, abierta: 0.2 }] : [])];
       if (+p.y && g.userData.suelos) for (const S of g.userData.suelos) for (const c of ['y', 'y0', 'y1', 'base']) if (S[c] != null) S[c] += +p.y; return subir(g, p); } },
@@ -1165,7 +1165,7 @@ export const TIPOS = {
       const b = new THREE.Mesh(mergeGeometries([l[1], l[2]]), mat('#cfccc4', { roughness: 0.9, side: THREE.DoubleSide })); b.receiveShadow = true; b.userData.noChoca = true; g.add(b); return g; } },
   balanza: { n: 'Balanza de camiones', g: 'Logística', forma: 'punto', capa: 'logistica', etiqueta: p => p.nombre, def: { largo: 22, ancho: 3.4, guias: 'baranda', piso: 'acero' },
     campos: [F.nombre, { k: 'largo', n: 'Largo (m)', t: 'num', min: 6, max: 40, paso: 0.5 }, F.ancho('Ancho (m)', 2.5, 6), { k: 'piso', n: 'Plataforma', t: 'sel', ops: [['acero', 'Chapa de acero'], ['hormigon', 'Hormigón']] }, { k: 'guias', n: 'Guías a los costados', t: 'sel', ops: [['baranda', 'Baranda amarilla'], ['cordon', 'Cordones de hormigón (alto del lado de la calle)']] }, F.r],
-    armar(p) { const { g, M, F } = GA.balanza(p); NV.monta(g, M, { noChoca: true }); NV.monta(g, F, { fino: 45, noChoca: true }); g.userData.sinAplanar = true; return g; } },
+    armar(p) { const { g, M, F, pis } = GA.balanza(p); Object.assign(g.userData, { pisables: pis, forma: true }); NV.monta(g, M, { noChoca: true }); NV.monta(g, F, { fino: 45, noChoca: true }); g.userData.sinAplanar = true; return g; } },
   pallets: { n: 'Zona de pallets', g: 'Logística', forma: 'punto', capa: 'logistica', def: { columnas: 4, filas: 3, dx: 1.5, dz: 1.4, alto: 1.5 },
     campos: [F.nombre, { k: 'columnas', n: 'Columnas', t: 'num', min: 1, max: 80, paso: 1 }, { k: 'filas', n: 'Filas', t: 'num', min: 1, max: 80, paso: 1 }, { k: 'dx', n: 'Separación entre columnas (m)', t: 'num', min: 1.2, max: 8, paso: 0.1 }, { k: 'dz', n: 'Separación entre filas (m)', t: 'num', min: 1.1, max: 8, paso: 0.1 }, F.r],
     armar(p, ctx) { return DE.pallets(new THREE.Group(), p, azar(semilla(p)), azar(deTexto(p.id)), ctx); } },   // deposito.js
@@ -1608,6 +1608,10 @@ export const TIPOS = {
       for (const k in B) { if (!B[k].v.length) continue; let geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(B[k].v, 3)); geo.setIndex(B[k].ix); geo = geo.toNonIndexed(); geo.computeVertexNormals();
         const m = new THREE.Mesh(geo, M[k]); m.userData.noChoca = true; g.add(sombra(m, k === 'h' || k === 'ar')); }
       const lp = lote(g, CAJA, mat((p.color || '#c4c8cb'), { roughness: 0.9 }), cajas); if (lp) lp.userData.noChoca = true;
+      // a pie: la calzada se camina, las barandas y las pilas frenan y por abajo se pasa. Va aparte de segs, que son los que miran los camiones
+      const en1 = EX.porLinea(S), ab = h => h < 4.5 ? 0 : h - 1.5; g.userData.pisoEn = (x, z) => { const c = en1(x, z); if (!c || Math.abs(c.o) > W) return null; const a = S[c.i], h = a.h + (S[c.i + 1].h - a.h) * c.f; return [h + 0.05, ab(h)]; };
+      const SP = g.userData.segsPie = []; for (let i = 0; i < S.length - 1; i++) { const a = S[i], b = S[i + 1], lo = Math.min(a.h, b.h), hi = Math.max(a.h, b.h), va = (o, gr, al) => SP.push([a.x - a.tz * o, a.z + a.tx * o, b.x - b.tz * o, b.z + b.tx * o, gr, ab(lo), hi + al]); va(W - 0.225, 0.225, 0.95); va(0.225 - W, 0.225, 0.95); if (med) va(0, 0.3, 0.85); }
+      for (const [x, y, z, r, sx, sy, sz] of cajas) { const l = Math.max(sx, sz) / 2, gr = Math.min(sx, sz) / 2, u = sx > sz ? [Math.cos(r), -Math.sin(r)] : [Math.sin(r), Math.cos(r)], k = l - gr; SP.push([x - u[0] * k, z - u[1] * k, x + u[0] * k, z + u[1] * k, gr, y - sy / 2, y + sy / 2]); }
       return g; } },
   // ---------- torre vidriada: el edificio alto que se reconoce de lejos. En «vela», la espalda es recta, el frente es curvo y el remate sube de una punta a la otra ----------
   torre: { n: 'Torre vidriada', g: 'Construcción', forma: 'punto', capa: 'base', etiqueta: p => p.nombre,

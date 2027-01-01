@@ -6,7 +6,7 @@
 import { THREE } from './nucleo.js?v=71';
 import { mergeGeometries } from 'three/addons/BufferGeometryUtils.js';
 import { camino } from './instalaciones.js?v=50';
-import { nivelDe, ALTO_PLANTA } from './piezas.js?v=241';
+import { nivelDe, ALTO_PLANTA } from './piezas.js?v=242';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), RESERVA = 2.5, COL = ['#2f8cff', '#22b45e', '#e0559b', '#8b5cf6', '#0fa3a3', '#f2701d', '#d0b000', '#7a8794'], AMBAR = '#ffb020';
 export const esCtrl = p => p.t === 'panelacc' || p.t === 'gabinete' || p.t === 'rack';
