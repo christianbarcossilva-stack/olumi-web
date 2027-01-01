@@ -4010,8 +4010,8 @@ async function saveFact(close=true){
   if(!QE.numero)QE.numero=nextCode('facturas','F');if(QE.tipo==='abono'&&!QE.periodo)QE.periodo=(QE.fecha||today()).slice(0,7);
   QE.lineas=QE.lineas.filter(l=>l.desc||n0(l.precio));
   const id=SH.id||uid();SH.id=id;
-  await put('facturas',id,{...QE,actualizado:Date.now()});D.facturas[id]=clean({...QE});await clienteConfirmado(QE.clienteId);
-  if(close){toast(`Factura ${QE.numero} guardada`);closeSheet()}
+  await put('facturas',id,{...QE,actualizado:Date.now()});D.facturas[id]=clean({...QE});await clienteConfirmado(QE.clienteId);const eqn=await eqDeFactura({...clean(QE),id});
+  if(close){toast(`Factura ${QE.numero} guardada${eqn?`. La garantía de ${pl(eqn,'equipo','equipos')} cuenta desde el ${fdY(QE.fecha)}`:''}`);closeSheet()}
   else{SH.dirty=false;const k=$('#shTitle .kind');if(k)k.textContent='Factura '+QE.numero;const ql=$('#qlines');if(ql)ql.innerHTML=qLinesHtml()}
   return id;
 }
@@ -9932,7 +9932,7 @@ const EQF_=()=>[{k:'tipo',l:'Tipo',t:'select',o:[['','Elegí el tipo'],...EQTIPO
   {k:'estado',l:'Estado',t:'select',o:[['activo','Instalado'],['retirado','Retirado o reemplazado']]},{k:'notas',l:'Notas internas (el cliente no las ve)',t:'textarea',w:'full',ph:'Configuración, canal del grabador… (no guardes contraseñas acá)'}];
 /* lo que el cliente no lee en su portal va en «eqint» */
 const EQINT=['notas','proveedor','provFact','provFecha','provMeses'];
-const eqFacs=cid=>canMoney()?arr('facturas').filter(f=>f.clienteId===cid&&f.numero&&!f.anulada).sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||'')):[];
+const eqFacs=cid=>canMoney()?arr('facturas').filter(f=>f.clienteId===cid&&f.numero&&!f.anulada&&!facParcial(f)).sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||'')):[];
 const eqLugares=cid=>{const c=D.clientes[cid]||{};return[...new Set([c.direccion,...arr('equipos').filter(e=>e.clienteId===cid).map(e=>e.lugar)].filter(Boolean))]};
 function eqFormHtml(e){
   const fs=EQF_(),mc=fs.find(f=>f.k==='mantCada');if(e.tipo&&eqFreqTipo(e.tipo))mc.o[0][1]=`Según el tipo (cada ${pl(eqFreqTipo(e.tipo),'mes','meses')})`;
@@ -9955,6 +9955,7 @@ async function saveEq(){
   if(!v.clienteId)return bad('Elegí el cliente.');
   const p=D.productos[v.prodId];if(!v.descripcion&&!v.marca&&!v.modelo&&p)v.descripcion=p.nombre;if(!v.descripcion&&!v.marca&&!v.modelo&&!v.tipo)return bad('Poné qué equipo es: el tipo, la marca o el modelo.');
   if(!n0(v.garMeses)&&p&&n0(p.garantiaMeses))v.garMeses=n0(p.garantiaMeses);if(!v.garantiaHasta&&n0(v.garMeses)&&(v.facturado||v.instalado))v.garantiaHasta=addMonths(v.facturado||v.instalado,n0(v.garMeses));
+  if(!v.facturado&&!v.factNum&&!(SH.id&&D.equipos[SH.id]?.facturado)){const f=eqSaldo(v);if(f)Object.assign(v,eqConFac(v,f))}
   if(v.serie){const ya=arr('equipos').find(x=>x.id!==SH.id&&x.estado!=='retirado'&&x.serie&&eqSN(x.serie)===eqSN(v.serie));if(ya&&SH.dupSer!==v.serie){SH.dupSer=v.serie;return bad(`Ya hay un equipo con esa serie: ${eqName(ya)} de ${cliName(ya.clienteId)||'otro cliente'}. Si es otro, tocá Guardar de nuevo.`)}}
   const int=Object.fromEntries(EQINT.map(k=>[k,v[k]??'']));EQINT.forEach(k=>delete v[k]);if(SH.foto!==undefined)v.foto=SH.foto;
   const pre=SH.preset||{},id=SH.id||uid(),old=SH.id?D.equipos[SH.id]:{creado:Date.now(),...(pre.reemplaza?{reemplazaA:pre.reemplaza}:{}),...(pre.trabajo?{trabajoId:pre.trabajo}:{})};
@@ -15895,15 +15896,24 @@ const eqRmas=id=>{const l=D.eqint&&D.eqint[id]&&D.eqint[id].rma;return Array.isA
 const eqHace=f=>{const d=Math.round((Date.parse(today()+'T12:00')-Date.parse(f+'T12:00'))/864e5);return d<1?'desde hoy':'hace '+pl(d,'día','días')};
 const eqProvHasta=id=>{const f=eqNotas(id,'provFecha'),m=n0(eqNotas(id,'provMeses'));return f&&m?addMonths(f,m):''};
 const eqIntPut=async(id,c)=>{const o=clean((D.eqint&&D.eqint[id])||{}),e=D.equipos[id]||{},x={notas:o.notas??e.notas??'',proveedor:o.proveedor??e.proveedor??'',...o,...c,equipo:id,actualizado:Date.now()};delete x.id;await put('eqint',id,x);D.eqint[id]=x};
+/* la garantía cuenta desde la factura del saldo, que es cuando se terminó la instalación (Christian 1/1/2027); un anticipo o un avance no la arrancan.
+   Al guardar esa factura la toman los equipos de la obra ya instalados; uno que se carga después, al guardarlo. Si se anula, vuelven a contar desde la instalación */
+const facParcial=f=>['anticipo','avance'].includes(f.cuota?.tipo),facSaldo=f=>!f.anulada&&f.fecha&&['final','total'].includes(f.cuota?.tipo);
+const eqSaldo=e=>e.proyectoId?arr('facturas').filter(f=>facSaldo(f)&&f.numero&&f.proyectoId===e.proyectoId&&f.clienteId===e.clienteId&&(!e.instalado||f.fecha>=e.instalado)).sort((a,b)=>a.fecha.localeCompare(b.fecha))[0]:null;
+const eqMeses=e=>n0(e.garMeses)||(e.garantiaHasta&&(e.facturado||e.instalado)?Math.max(0,Math.round((Date.parse(e.garantiaHasta)-Date.parse(e.facturado||e.instalado))/2629800000)):0);
+const eqConFac=(e,f)=>{const m=eqMeses(e),d=f?f.fecha.slice(0,10):e.instalado||'',x={...e,facturado:f?d:'',factNum:f?f.numero:''};if(m){x.garMeses=m;if(d)x.garantiaHasta=addMonths(d,m)}return x};
+const eqPon=async(id,v)=>{const x=clean(v);delete x.id;await put('equipos',id,x);D.equipos[id]=x};
+async function eqDeFactura(f){if(!f.proyectoId)return 0;const suya=e=>e.factNum===f.numero&&e.clienteId===f.clienteId&&e.proyectoId===f.proyectoId;let n=0;
+  for(const e of arr('equipos')){const va=facSaldo(f)&&e.estado!=='retirado'&&(suya(e)?e.facturado!==f.fecha:!e.facturado&&eqSaldo(e)?.id===f.id);if(!va&&!(f.anulada&&suya(e)))continue;try{await eqPon(e.id,eqConFac(e,va?f:null));if(va)n++}catch(x){return n}}return n}
 const eqSinFac=e=>e.facturado&&e.proyectoId?arr('equipos').filter(x=>x.id!==e.id&&x.proyectoId===e.proyectoId&&x.clienteId===e.clienteId&&!x.facturado&&x.estado!=='retirado'):[];
 let EQRMA='';
 function eqGarHtml(e){const ph=eqProvHasta(e.id),pv=eqNotas(e.id,'proveedor'),pf=eqNotas(e.id,'provFact'),pd=eqNotas(e.id,'provFecha'),t=today(),r=eqRma(e.id),sf=eqSinFac(e),otra=arr('equipos').find(x=>x.reemplazaA===e.id),f=(k,v)=>`<div><dt>${k}</dt><dd>${v}</dd></div>`;
-  const nos=e.garantiaHasta?`${e.garantiaHasta<t?'Venció':'Hasta'} el ${fdY(e.garantiaHasta)}. <span class="muted">${e.facturado?`Cuenta desde la factura${e.factNum?' '+esc(e.factNum):''} del ${fdY(e.facturado)}.`:`Cuenta desde la instalación: falta la factura.`}</span>`:'<span class="muted">Sin dato.</span>';
+  const nos=e.garantiaHasta?`${e.garantiaHasta<t?'Venció':'Hasta'} el ${fdY(e.garantiaHasta)}. <span class="muted">${e.facturado?`Cuenta desde la factura${e.factNum?' '+esc(e.factNum):''} del ${fdY(e.facturado)}.`:`Cuenta desde la instalación hasta que se facture el saldo.`}</span>`:'<span class="muted">Sin dato.</span>';
   const prv=ph?`${ph<t?'Venció':'Hasta'} el ${fdY(ph)}. <span class="muted">${[pv&&esc(pv),`factura${pf?' '+esc(pf):''} del ${fdY(pd)}`].filter(Boolean).join(', ')}.</span>`:`<span class="muted">${pv?esc(pv)+'. ':''}Falta la fecha de la factura o los meses.</span>`;
   const corto=ph&&e.garantiaHasta&&ph<e.garantiaHasta&&e.garantiaHasta>=t?`<p class="eq-av">El proveedor deja de cubrirlo el ${fdY(ph)}, antes que nosotros al cliente. Si falla después, lo paga la empresa.</p>`:'';
   const nuevo=EQRMA===e.id+':n'?`<div class="eq-rf"><div class="grid"><label class="fld" for="rm_f"><span>Cuándo se manda</span><input id="rm_f" type="date" value="${t}"></label><label class="fld" for="rm_c"><span>Número de caso (si te dan uno)</span><input id="rm_c" type="text"></label><label class="fld full" for="rm_q"><span>Qué le pasa</span><input id="rm_q" type="text" placeholder="Ej.: no prende, se quemó la fuente"></label></div><div class="actions"><button type="button" class="btn pri" data-eqa="rmaok:${esc(e.id)}">Mandar a RMA</button><button type="button" class="btn ghost" data-eqa="rmano">Cancelar</button></div></div>`:'';
   const o=(l,v,a)=>opts([['',a],...Object.entries(l)],v||''),ab=r?`<div class="eq-rf"><p><b>En RMA ${eqHace(r.f)}</b> <span class="muted">${esc([pv,r.caso?'caso '+r.caso:'',r.que].filter(Boolean).join(', '))}</span></p><div class="grid"><label class="fld" for="rm_r"><span>Qué respondió el proveedor</span><select id="rm_r">${o(RMARES,r.res,'Todavía nada')}</select></label><label class="fld" for="rm_d"><span>Qué se hace con el equipo</span><select id="rm_d">${o(RMADES,r.des,'Sin decidir')}</select></label><label class="fld full" for="rm_n"><span>Nota</span><input id="rm_n" type="text" value="${esc(r.nota||'')}" placeholder="Ej.: mandaron uno nuevo, serie…"></label></div><div class="actions"><button type="button" class="btn pri" data-eqa="rmares:${esc(e.id)}">Guardar</button>${canMoney()&&has('presupuestos')?`<button type="button" class="btn" data-eqa="rmacob:${esc(e.id)}">Presupuestar uno nuevo</button>`:''}</div>${otra?'':'<p class="hint">Para no dejar al cliente sin servicio: poné uno nuevo con «Reemplazar». Si este vuelve andando, le queda de repuesto.</p>'}</div>`:'';
-  return`<section class="rel eq-gar"><h3>Garantía y RMA</h3><dl>${f('Nosotros al cliente',nos)}${f('El proveedor a nosotros',prv)}</dl>${corto}${sf.length&&!readonly?`<div class="actions"><button type="button" class="btn" data-eqa="factodos:${esc(e.id)}">Poner esta factura a ${sf.length===1?'otro equipo':'los otros '+sf.length+' equipos'} del proyecto</button></div>`:''}${readonly?'':ab||nuevo||`<div class="actions"><button type="button" class="btn" data-eqa="rma:${esc(e.id)}">Mandar a RMA</button></div>`}</section>`}
+  return`<section class="rel eq-gar"><h3>Garantía y RMA</h3><dl>${f('Nosotros al cliente',nos)}${f('El proveedor a nosotros',prv)}</dl>${corto}${!e.facturado&&!readonly&&eqSaldo(e)?`<div class="actions"><button type="button" class="btn" data-eqa="factsaldo:${esc(e.id)}">Contar desde la factura del saldo, ${esc(eqSaldo(e).numero)}</button></div>`:''}${sf.length&&!readonly?`<div class="actions"><button type="button" class="btn" data-eqa="factodos:${esc(e.id)}">Poner esta factura a ${sf.length===1?'otro equipo':'los otros '+sf.length+' equipos'} del proyecto</button></div>`:''}${readonly?'':ab||nuevo||`<div class="actions"><button type="button" class="btn" data-eqa="rma:${esc(e.id)}">Mandar a RMA</button></div>`}</section>`}
 async function eqRmaAct(k,id){const e=D.equipos[id];if(!e)return;const v=i=>(document.getElementById(i)||{}).value||'',otra=()=>openSheet('eq',id);
   if(k==='rma'){EQRMA=id+':n';otra();const n=document.getElementById('rm_q');n&&n.focus();return}
   if(k==='rmaok'){const q=v('rm_q').trim();if(!q){toast('Escribí qué le pasa: el proveedor lo pregunta.');return}EQRMA='';await eqIntPut(id,{rma:[...eqRmas(id),{f:v('rm_f')||today(),caso:v('rm_c').trim(),que:q,by:ME||''}]});toast('Quedó en RMA');otra();return}
@@ -15912,11 +15922,12 @@ async function eqRmaAct(k,id){const e=D.equipos[id];if(!e)return;const v=i=>(doc
     Object.assign(r,{res,des,nota:v('rm_n').trim(),...(res&&res!==r.res?{resF:today()}:{})});await eqIntPut(id,{rma:l});
     if(des){const nx=clean({...e});delete nx.id;delete nx.repuesto;if(des==='vuelve'){nx.estado='activo';delete nx.retirado}else{nx.estado='retirado';nx.retirado=nx.retirado||today();if(des==='repuesto')nx.repuesto=true}await put('equipos',id,nx);D.equipos[id]=nx}
     toast(des?'RMA cerrado':'Guardado');otra();return}
+  if(k==='factsaldo'){const f=eqSaldo({...e,id});if(f)await eqPon(id,eqConFac(e,f));otra();return}
   if(k==='factodos'){const l=eqSinFac({...e,id});for(const x of l){const nx=clean({...D.equipos[x.id]}),m=n0(x.garMeses)||n0(e.garMeses);delete nx.id;Object.assign(nx,{facturado:e.facturado,factNum:e.factNum||'',...(m?{garMeses:m,garantiaHasta:addMonths(e.facturado,m)}:{})});await put('equipos',x.id,nx);D.equipos[x.id]=nx}toast(`${pl(l.length,'equipo quedó','equipos quedaron')} con la misma factura`);otra();return}
   if(k==='rmacob'){const p=D.productos[e.prodId],mon=p?.moneda||defMon();openSheet('pres',null,{copy:{numero:'',oportunidadId:'',proyectoId:e.proyectoId||'',clienteId:e.clienteId,fecha:today(),validez:15,moneda:mon,estado:'borrador',iva:true,descuento:0,lineas:[{desc:`${eqName(e)} nuevo, en lugar del que falló${e.serie?' (serie '+e.serie+')':''}. Si el que falló vuelve arreglado, le queda de repuesto.`,cant:1,unidad:'unidad',precio:p?n0(p.precio):0}],condiciones:CFG.condiciones||''}})}}
 /* los meses, la factura o la instalación mueven la fecha de garantía; si se elige una factura nuestra, trae su fecha */
 document.addEventListener('change',e=>{const t=e.target;if(!t||!SH||SH.type!=='eq'||!['f_garMeses','f_facturado','f_instalado','f_factNum'].includes(t.id))return;const $v=i=>document.getElementById(i),fa=$v('f_facturado'),me=$v('f_garMeses'),ha=$v('f_garantiaHasta'),ins=$v('f_instalado');if(!fa||!me||!ha)return;
-  if(t.id==='f_factNum'){const f=eqFacs($v('eq_cli').value).find(x=>x.numero===t.value.trim());if(!f)return;fa.value=(f.fecha||'').slice(0,10)}
+  if(t.id==='f_factNum'){const f=eqFacs($v('eq_cli').value).find(x=>x.numero===t.value.trim());if(!f){if(arr('facturas').some(x=>x.numero===t.value.trim()&&facParcial(x))){t.value='';toast('Esa factura no es la del saldo. La garantía cuenta desde la del saldo.')}return}fa.value=(f.fecha||'').slice(0,10)}
   if(!n0(me.value)&&ha.value&&ins.value&&t.id!=='f_garMeses'&&t.id!=='f_instalado'){const m=Math.round((Date.parse(ha.value)-Date.parse(ins.value))/2629800000);if(m>0)me.value=m}
   const d=fa.value||ins.value;if(d&&n0(me.value))ha.value=addMonths(d,n0(me.value))});
 
@@ -16063,7 +16074,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
   if(k==='jqok'){b.disabled=true;try{await jAltaOk()}finally{b.disabled=false}return}
   if(k==='jdel'&&SH&&SH.id){await jEqLink(SH.id,[],arg);jEqPinta();return}
   if(k==='reemplazar'){const o=D.equipos[arg];if(!o)return;openSheet('eq',null,{cli:o.clienteId,pry:o.proyectoId,reemplaza:arg,draft:{tipo:o.tipo||'',marca:o.marca||'',modelo:o.modelo||'',descripcion:o.descripcion||'',lugar:o.lugar||'',ubicacion:o.ubicacion||'',ip:o.ip||'',proveedor:eqNotas(arg,'proveedor'),mantCada:o.mantCada??'',clienteId:o.clienteId,proyectoId:o.proyectoId||''}});return}
-  if(/^(rma|factodos)/.test(k)){if(k==='rmano'){EQRMA='';if(SH&&SH.id)openSheet('eq',SH.id);return}b.disabled=true;try{await eqRmaAct(k,arg)}finally{b.disabled=false}return}
+  if(/^(rma|factodos|factsaldo)/.test(k)){if(k==='rmano'){EQRMA='';if(SH&&SH.id)openSheet('eq',SH.id);return}b.disabled=true;try{await eqRmaAct(k,arg)}finally{b.disabled=false}return}
   if(k==='ondi'){b.disabled=true;try{await ondiTraer(arg)}finally{b.disabled=false}return}
   if(k==='ofrecer'){const [cid,aid]=arg.split(':');const ac=aid&&D.actividades[aid];await eqOfrecer(cid,ac&&ac.equipos,aid);return}
   if(k==='pfalla'){openSheet('ptk',null,{eq:arg});return}
