@@ -131,6 +131,7 @@
 .gesc tr.on td{background:var(--accent-soft)}
 .gesc tr.on td:first-child{border-radius:10px 0 0 10px;padding-left:10px}
 .gesc tr.on td:last-child{border-radius:0 10px 10px 0;padding-right:10px}
+@media(max-width:620px){#gCu .gesc :is(td,th){padding-left:6px;padding-right:0;font-size:14px}#gCu .gesc :is(td,th):first-child{padding-left:0}#gCu .gesc th{white-space:normal;vertical-align:bottom}#gCu .gesc tr.on td:first-child{padding-left:8px}#gCu .gesc tr.on td:last-child{padding-right:6px}}
 .gml.gmt{grid-template-columns:minmax(0,1fr) auto}
 .gavz{height:16px;margin-top:14px;border-radius:8px;background:color-mix(in srgb,var(--fg) 10%,transparent);overflow:hidden}
 .gavz i{display:block;height:100%;background:var(--accent)}
