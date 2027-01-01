@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/BufferGeometryUtils.js';
 import { materialDe } from './obra.js?v=12';
-import { material as deMueble } from './muebles3d.js?v=47';
+import { material as deMueble } from './muebles3d.js?v=48';
 
 // ---------- ayudas de dibujo (también las usa detalles.js) ----------
 const CAJA = new THREE.BoxGeometry(1, 1, 1), CIL = new THREE.CylinderGeometry(1, 1, 1, 12), MATS = new Map();

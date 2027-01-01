@@ -1,7 +1,7 @@
 // Motor común · muebles realistas (beta, 22/12/2026). Biblioteca propia: cada mueble se modela por guion en Blender (servidor/taller3d/muebles/), con
 // medidas de verdad, y baja recién cuando se usa (un archivo chico por mueble en 3d/, con tres detalles: de cerca, a media distancia y de lejos).
 // Cada mueble está partido en zonas con nombre (tapa, pata, tela…) y cada zona lleva un acabado: así se cambia el color o el material de una parte sola.
-import { THREE } from './nucleo.js?v=70';
+import { THREE } from './nucleo.js?v=71';
 import { enEscena, alHora } from './escena.js?v=1';
 import { DATOS } from './muebles-datos.js?v=4';
 const AQUI = new URL('3d/', import.meta.url).href;
@@ -69,6 +69,18 @@ export function material(v) { if (MATS.has(v)) return MATS.get(v); const lis = v
     if (lis) { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying float vLis; varying vec3 vLx;').replace('#include <begin_vertex>', '#include <begin_vertex>' + LISTON_V); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vLis; varying vec3 vLx;\n#define TIRA(x, e) (floor(x) * (e) + min(fract(x), (e)))').replace('#include <map_fragment>', LISTON_F); }   /* el reflejo del vidrio lo resuelve sombreado.js para todos los vidrios */ };
   if (C.pant) PANT.push(mt); if (C.tenue) TENUE.push(mt);
   mt.customProgramCacheKey = () => 'mueble3d' + (C.cala ? 'c' : '') + (lis ? 'l' : ''); MATS.set(v, mt); return mt; }
+
+// Las zonas sin dibujo propio (laminado, metal pintado, plástico, goma…) son la misma pintura con otro color: van en un solo pedido y cada punto trae su color, su aspereza, si es metal y si lleva la textura de uso (1/1/2027)
+const LISA = /^(laminado|pintura|aluminio|plastico|goma|cromo|loza|papel|tierra)$/; let JUNTO = null;
+function junto() { if (JUNTO) return JUNTO; const m = JUNTO = new THREE.MeshStandardMaterial({ roughness: 2, roughnessMap: tex('uso', [1.2, 1.2]) }); m.name = 'muebles lisos'; m.customProgramCacheKey = () => 'mueble3dj';
+  m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float ao; attribute vec3 aCo, aRm; varying float vAo; varying vec3 vCo, vRm;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvAo = ao; vCo = aCo; vRm = aRm;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vAo; varying vec3 vCo, vRm;').replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = vCo;').replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = vRm.x * mix(1.0, roughnessFactor, vRm.z);').replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor = vRm.y;').replace('#include <aomap_fragment>', SOMBRA_F); }; return m; }
+// de la geometría de un mueble y sus acabados, la misma con las zonas ordenadas: las lisas juntas y, las demás, una por material. Los puntos son los de siempre (se comparten); solo cambia el orden de los triángulos
+function juntar(q, g) { const Z = g.userData.zonas, n = g.attributes.position.count, I = g.index.array, P = new Map(), co = new Float32Array(n * 3), rm = new Float32Array(n * 3), de = new Int16Array(n).fill(-1); let lisas = 0;
+  g.groups.forEach((h, i) => { const v = acabadoDe(q, Z[h.materialIndex]), a = acabado(v), C = CLASES[a.clase], fin = h.start + h.count; let m = null; if (LISA.test(a.clase) && Z[h.materialIndex] !== 'listones') { m = junto(); for (let k = h.start; k < fin && m; k++) if (de[I[k]] >= 0 && de[I[k]] !== i) m = null; }   // un punto que comparten dos zonas no puede tener dos colores: esa va aparte
+    if (m) { lisas++; const c = new THREE.Color(a.color); for (let k = h.start; k < fin; k++) { const j = I[k]; if (de[j] === i) continue; de[j] = i; c.toArray(co, j * 3); rm[j * 3] = C.rug; rm[j * 3 + 1] = C.metal || 0; rm[j * 3 + 2] = C.uso || 0; } } else { m = material(v + (Z[h.materialIndex] === 'listones' ? '~' : '')); } (P.get(m) || P.set(m, []).get(m)).push(h); });
+  const G = new THREE.BufferGeometry(), L = [...P], ix = new I.constructor(I.length); let o = 0; for (const a in g.attributes) G.setAttribute(a, g.attributes[a]); if (lisas) { G.setAttribute('aCo', new THREE.BufferAttribute(co, 3)); G.setAttribute('aRm', new THREE.BufferAttribute(rm, 3)); }
+  L.forEach(([, H], i) => { const a = o; for (const h of H) { ix.set(I.subarray(h.start, h.start + h.count), o); o += h.count; } G.addGroup(a, o - a, i); }); G.setIndex(new THREE.BufferAttribute(ix, 1)); G.boundingBox = g.boundingBox; G.boundingSphere = g.boundingSphere; return { G, M: L.map(q => q[0]) }; }
 
 // ---------- bajar y armar la geometría ----------
 const BAJA = new Map(), GEOS = new Map();
@@ -142,8 +154,10 @@ export function juego(g, J, ctx) { const con = ctx && ctx.tandas, pone = (m, j) 
 
 // ---------- tandas: todos los iguales en un solo dibujo, con más o menos detalle según lo que ocupan en la pantalla ----------
 export function crearTandas(scene, dirty) { const E = new Set(), T = new Map(), SO = new Map(), raiz = new THREE.Group(), v = new THREE.Vector3(), ojo = new THREE.Vector3(); raiz.name = 'muebles'; raiz.matrixAutoUpdate = false; scene.add(raiz); OYEN.add(dirty);
-  function tanda(k, e, d) { let t = T.get(k); if (t && t.im && t.cap >= t.n) return t; const cap = Math.max(4, Math.ceil(t.n * 1.5)), g = geoDe(e.q.modelo, e.L[d], e.M, d, e.q.esp), im = new THREE.InstancedMesh(g, materiales(e.q, g.userData.zonas), cap); if (t.im) { raiz.remove(t.im); t.im.dispose(); }
-    im.castShadow = im.receiveShadow = true; im.raycast = () => {}; im.matrixAutoUpdate = false; im.userData = { noChoca: true, noPica: true, tanda: true, sombra: SO.get(e.clave) || SO.set(e.clave, {}).get(e.clave) }; raiz.add(im); t.im = im; t.cap = cap; return t; }
+  const sombras = new THREE.Group(), SOM = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }); sombras.name = 'sombra de los muebles'; sombras.matrixAutoUpdate = false; scene.add(sombras);   // la sombra no mira pinturas: cada tanda la hace en un pedido, con una malla que solo se dibuja ahí
+  function tanda(k, e, d) { let t = T.get(k); if (t && t.im && t.cap >= t.n) return t; const cap = Math.max(4, Math.ceil(t.n * 1.5)), { G, M } = t.J ||= juntar(e.q, geoDe(e.q.modelo, e.L[d], e.M, d, e.q.esp)), im = new THREE.InstancedMesh(G, M, cap), so = new THREE.InstancedMesh(t.J.S ||= sinGrupos(G), SOM, 0); if (t.im) { raiz.remove(t.im); sombras.remove(t.so); t.im.dispose(); }
+    im.receiveShadow = so.castShadow = so._soloSombra = true; im.raycast = () => {}; im.matrixAutoUpdate = false; im.userData = { noChoca: true, noPica: true, tanda: true, sombra: SO.get(e.clave) || SO.set(e.clave, {}).get(e.clave) }; raiz.add(im); so.instanceMatrix = im.instanceMatrix; so.boundingSphere = im.boundingSphere = new THREE.Sphere(); so.raycast = im.raycast; so.matrixAutoUpdate = false; so.userData = im.userData; sombras.add(so); t.im = im; t.so = so; t.cap = cap; return t; }
+  const sinGrupos = g => { const s = new THREE.BufferGeometry(); for (const a of ['position', 'normal', 'uv']) s.setAttribute(a, g.attributes[a]); s.setIndex(g.index); s.boundingSphere = g.boundingSphere; return s; };
   // antes de dibujar: qué se ve, con qué detalle, y solo si algo cambió se reescriben los lugares de esa tanda. Lo que queda fuera de la vista o mide un par de
   // puntos no se manda a dibujar, salvo en los cuadros en que se rehace una sombra (scene.userData.sombra): lo que está atrás de la cámara también la hace.
   // Para la sombra (sombreado.js, revisa) los tres detalles de un modelo comparten una sola ficha, con la huella y el bulto de todos: girar la vista o cambiar de detalle no la rehace
@@ -154,8 +168,8 @@ export function crearTandas(scene, dirty) { const E = new Set(), T = new Map(), 
       let q = todos.get(e.clave); if (!q) todos.set(e.clave, q = { h: 0, l: [] }); q.h = (q.h * 31 + m[12] * 7.13 + m[13] * 3.7 + m[14] * 11.9 + m[0] * 5.1 + m[2] * 2.3 + e.g.id) % 1e9; q.l.push(e); if (pp < chico || (corta && !FR.intersectsSphere(ES))) continue;
       const k = pp * fino > e.ce * (e.d === 0 ? 0.88 : 1.12) ? 0 : pp * fino > 0.045 * (e.d === 2 ? 1.12 : 0.88) ? 1 : 2; e.d = k; const c = e.clave + '|' + k; (listas.get(c) || listas.set(c, []).get(c)).push(e); }
     for (const [c, l] of listas) { let t = T.get(c); if (!t) T.set(c, t = { im: null, n: 0, cap: 0, firma: '' }); t.n = todos.get(l[0].clave).l.length; let f = l.length; for (const e of l) { const m = e.px.matrixWorld.elements; f = (f * 31 + m[12] * 7.13 + m[13] * 3.7 + m[14] * 11.9 + m[0] * 5.1 + m[2] * 2.3 + e.g.id) % 1e9; }
-      tanda(c, l[0], +c.slice(-1)); if (f === t.firma) continue; t.firma = f; l.forEach((e, i) => t.im.setMatrixAt(i, e.px.matrixWorld)); t.im.count = l.length; t.im.instanceMatrix.needsUpdate = true; t.im.computeBoundingSphere(); }
-    for (const [c, t] of T) if (t.im && t.firma !== '' && !listas.has(c)) { t.firma = ''; t.im.count = 0; t.im.boundingSphere.makeEmpty(); }
+      tanda(c, l[0], +c.slice(-1)); if (f === t.firma) continue; t.firma = f; l.forEach((e, i) => t.im.setMatrixAt(i, e.px.matrixWorld)); t.im.count = t.so.count = l.length; t.im.instanceMatrix.needsUpdate = true; t.im.computeBoundingSphere(); }
+    for (const [c, t] of T) if (t.im && t.firma !== '' && !listas.has(c)) { t.firma = ''; t.im.count = t.so.count = 0; t.im.boundingSphere.makeEmpty(); }
     for (const [c, u] of SO) { const q = todos.get(c), h = q ? q.h : 0; if (u.huella === h) continue; u.huella = h; const B = u.bulto = (u.bulto || new THREE.Sphere()).makeEmpty(); if (q) for (const e of q.l) B.union(ES.copy(e.px.geometry.boundingSphere).applyMatrix4(e.px.matrixWorld)); } }
   const antes = scene.onBeforeRender; scene.onBeforeRender = (r, s, c, rt) => { antes.call(scene, r, s, c, rt); if (c.isPerspectiveCamera || c.isOrthographicCamera) acomodar(c); };
   return { sumar(e) { E.add(e); dirty(); }, raiz, acomodar, cuenta: () => ({ piezas: E.size, tandas: [...T.values()].filter(t => t.im && t.im.count).length }) }; }

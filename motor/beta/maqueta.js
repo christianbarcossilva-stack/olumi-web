@@ -20,42 +20,42 @@
 //   host.nueva(escena) abre una maqueta nueva con esa escena (promesa): la usa «Traer un plano» para no mezclar lo del plano con lo que ya hay. Sin esto, se suma al lado
 //   host.prefs       lo de cada persona guardado en su cuenta (16/12): leer() → { ajustes, barra: { <app>: [...] } } o null; guardar(o)
 //                    (la maqueta llama guardar un segundo después del último cambio). Sin esto, ajustes y barra quedan solo en el equipo.
-import { THREE, crearMotor } from './nucleo.js?v=70';
-import { guias } from './guias.js?v=41';
-import { tendido, tocaRed } from './instalaciones.js?v=49';
-import { ordenar } from './ordenar.js?v=88';
-import { soplar } from './vegetacion.js?v=45';
-import { partes, seDesarma } from './desarmar.js?v=109';
-import { TIPOS, armarPieza, agujereado, fijaAgujeros, tapaPasto, revPiso, centro, altoDe, matSuelo, andenesDe, nivelesDe, rampasDe, ABERTURAS, areaSig, ACCESOS, ACC, CERRADURAS, claseAcceso, colorAcceso, AMB, cotaEn, cajones, ALTO_PLANTA, altoPlanta, nivelDe, NOM_PLANTA, CON_TECHO, postesDe, uRack, U_RACK, muebleCaja, MUEBLE_PARED, cieloEn, alturaPiso, colgadoDe, acabados } from './piezas.js?v=240';
-import { crearTandas, ACABADOS, acabado, acabadoActual, zonasDe } from './muebles3d.js?v=47';
-import { crearAfuera, alaHora, suelto } from './afuera.js?v=50';
+import { THREE, crearMotor } from './nucleo.js?v=71';
+import { guias } from './guias.js?v=42';
+import { tendido, tocaRed } from './instalaciones.js?v=50';
+import { ordenar } from './ordenar.js?v=89';
+import { soplar } from './vegetacion.js?v=46';
+import { partes, seDesarma } from './desarmar.js?v=110';
+import { TIPOS, armarPieza, agujereado, fijaAgujeros, tapaPasto, revPiso, centro, altoDe, matSuelo, andenesDe, nivelesDe, rampasDe, ABERTURAS, areaSig, ACCESOS, ACC, CERRADURAS, claseAcceso, colorAcceso, AMB, cotaEn, cajones, ALTO_PLANTA, altoPlanta, nivelDe, NOM_PLANTA, CON_TECHO, postesDe, uRack, U_RACK, muebleCaja, MUEBLE_PARED, cieloEn, alturaPiso, colgadoDe, acabados } from './piezas.js?v=241';
+import { crearTandas, ACABADOS, acabado, acabadoActual, zonasDe } from './muebles3d.js?v=48';
+import { crearAfuera, alaHora, suelto } from './afuera.js?v=51';
 import { crearLotes } from './lotes.js?v=11';
-import { agua, correr as correrAgua } from './agua.js?v=18';
+import { agua, correr as correrAgua } from './agua.js?v=19';
 import { amueblarRecinto, tipoDeAmbiente, TIPOS_AMBIENTE, ESTILOS_AMBIENTE } from './ambientes.js?v=9';
 import { ve, dominio, DOMINIOS } from '../plano.js?v=3';
 import { svg } from './iconos.js?v=15';
-import { inventario } from './inventario.js?v=102';
+import { inventario } from './inventario.js?v=103';
 import { muestras, cortos } from './muestras.js?v=3';
 import { ayudas, tiras } from './ayudas.js?v=4';
 import { numeros } from './numeros.js?v=1';
 import { inspector } from './inspector.js?v=26';
 import { LUZ, DONDE } from './sombreado.js?v=16';
-import { construir } from './construir.js?v=209';
-import { juego } from './juego.js?v=69';
-import { recorrer } from './recorrer.js?v=82';
+import { construir } from './construir.js?v=210';
+import { juego } from './juego.js?v=70';
+import { recorrer } from './recorrer.js?v=83';
 import { mando, BOTONES } from './mando.js?v=1';
 import { flotantes } from './flotantes.js?v=1';
-import { transito } from './transito.js?v=202';
-import { realzar, sombraAuto, hazFaros, ponerLuces, reflejo } from './vehiculos.js?v=42';
+import { transito } from './transito.js?v=203';
+import { realzar, sombraAuto, hazFaros, ponerLuces, reflejo } from './vehiculos.js?v=43';
 import { extras } from './extras.js?v=10';
-import { limpia } from './limpia.js?v=43';
-import { accesos, esclusas, grupoDe, nombreEsc, unir, esCtrl } from './accesos.js?v=5';
-import { luz } from './luz.js?v=104';
-import { vision, distingue } from './vision.js?v=48';
+import { limpia } from './limpia.js?v=44';
+import { accesos, esclusas, grupoDe, nombreEsc, unir, esCtrl } from './accesos.js?v=6';
+import { luz } from './luz.js?v=105';
+import { vision, distingue } from './vision.js?v=49';
 import { foto as fotografo } from './foto.js?v=2';
-import { manijas as estirar, vestir, arco, encima, queHace } from './manijas.js?v=104';
-import { vistas } from './vistas.js?v=89';
-import { lamina } from './lamina.js?v=89';
+import { manijas as estirar, vestir, arco, encima, queHace } from './manijas.js?v=105';
+import { vistas } from './vistas.js?v=90';
+import { lamina } from './lamina.js?v=90';
 import { enEscena, TEMA } from './escena.js?v=1';
 import { crearBaldosas } from './baldosas.js?v=2';
 
@@ -229,7 +229,7 @@ export async function abrirMaqueta(o) {
   motor.vienen = () => { if (REHAZ.length) return true; for (const g of objs.values()) if (g.userData.viene > 0 && !deLejos(g)) return true; return false; }; motor.alDia = () => !LUEGO.size && !docCerca()[0] && !motor.placa.hay() && !motor.vienen() && (!motor.luz.regs.length || motor.luz.listo >= 1);   // alDia: ya hizo también lo que deja para después de abrir
   async function cargarGLB(tipo, id, g, color, pid) { g.userData.viene = (g.userData.viene || 0) + 1; try { while (motor.armando) await new Promise(r => setTimeout(r, 30)); if (motor.cargando() && deLejos(g)) await motor.completa(15000); if (!loader) { const { GLTFLoader } = await import('three/addons/GLTFLoader.js'); loader = new GLTFLoader(); }
       cat = cat || await (await fetch(o.catalogo + 'catalogo.json')).json(); const it = (cat[tipo] || []).find(x => x.id === id); if (!it) return;
-      GLB[id] = GLB[id] || new Promise((ok, no) => loader.load(o.catalogo + it.archivo, x => ok(x.scene), undefined, no)); const base = await GLB[id];
+      GLB[id] = GLB[id] || new Promise((ok, no) => loader.load((tipo === 'avatares' ? new URL('3d/', import.meta.url).href : o.catalogo) + it.archivo, x => ok(x.scene), undefined, no)); const base = await GLB[id];
       const { clone } = await import('three/addons/SkeletonUtils.js'); const m = clone(base); m.traverse(k => { if (k.isMesh) { k.castShadow = k.receiveShadow = true; if (k.isSkinnedMesh) k.frustumCulled = false; } k.userData.dueño = g; });
       // vehículos: pintura con barniz, vidrios que espejan, llantas de metal y luces que se prenden con la hora (vehiculos.js); abajo, su sombra de apoyo y, si anda, la luz de los faros en el piso
       const VP = tipo === 'vehiculos' ? g.userData.pieza || {} : null; if (VP) realzar(m, color, !!VP.luces);
