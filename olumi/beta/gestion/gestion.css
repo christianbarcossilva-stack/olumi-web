@@ -487,3 +487,5 @@
 .gpr :is(b,small){display:block}.gpr b{font-weight:600}.gpr small{margin-top:2px;color:var(--muted);font-size:13px}.gpr small.ojo{color:var(--warn);font-weight:600}.gpr label{min-width:0}.gpr label small{display:none}.gs .gpr .gi input{width:100%;min-width:0;height:38px;min-height:0}.gpr em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
 .gpd{margin-bottom:14px}.gpd .gchk input{flex:none}
 @media(max-width:620px){.gs .gpd{grid-template-columns:minmax(0,1fr)}.gpm h3{display:block}.gpm h3 small{display:none}.gpr{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:14px 0}.gpr>em{grid-column:2;grid-row:1}.gpr label small{display:block;margin:4px 0}.gs .gpr .gi input{height:44px}}
+/* tiempos */
+.gtn{margin:0 0 16px}[id^=gt_]{margin:4px 0 14px}
