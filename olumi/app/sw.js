@@ -1,7 +1,7 @@
 // Olumi: guarda la app en el equipo para que abra aunque no haya señal. Siempre intenta la red primero.
-const CACHE = 'olumi-app-v65';
+const CACHE = 'olumi-app-v66';
 // 1.62: también los colores (tema.js, fuera de la carpeta). De a uno: antes, si faltaba uno solo no se guardaba ninguno y la app no abría sin señal
-const SHELL = ['estilo1-ed4a4025.css?v=1', 'estilo2-d55971f3.css?v=1', 'estilo3-a4fccf25.css?v=1', 'app-c3b03210.js?v=1', './', 'index.html', 'config.js', 'manifest.webmanifest', 'vendor/supabase.js', 'icono-192.png', '../../tema.js?v=2', '../../seguridad.js?v=1', '../../idiomas.js?v=4',
+const SHELL = ['estilo1-ed4a4025.css?v=1', 'estilo2-d55971f3.css?v=1', 'estilo3-a4fccf25.css?v=1', 'app-dd783a7c.js?v=1', './', 'index.html', 'config.js', 'manifest.webmanifest', 'vendor/supabase.js', 'icono-192.png', '../../tema.js?v=2', '../../seguridad.js?v=1', '../../idiomas.js?v=4',
   // 1.68: los relevamientos andan sin señal desde el primer día (el 3D se baja la primera vez que se abre)
   ...['relevar.js', 'lugar.js', 'armar.js', 'plano.js', 'equipos.js', 'paneles.js', 'empezar.js', 'relevar.css'].map((f) => 'relevar/' + f + '?v=3')];
 self.addEventListener('install', (e) => {
