@@ -175,3 +175,6 @@ git show 9e531766:nuevo/olumi-anterior/index.html | sed -e '/^<!-- Copia de la p
 git add olumi/index.html && git -c user.name="Claude" -c user.email="noreply@anthropic.com" commit -m "Olumi (web): vuelve la página de antes del inicio D" && git fetch -q origin main && git rebase -q origin/main && git push -q origin HEAD:main
 ```
 (sale idéntica, byte por byte, a la que estaba el 18/12 antes del pase; el servidor la publica en su próxima vuelta, cada 10 min). Ojo: eso vuelve la página, no las fuentes, y la de antes no tiene el icosaedro en el pie ni lo de después del 18/12; si después se vuelve a armar con `construir.py`, sale el inicio D. Para volver también las fuentes: `git revert` del commit del pase (`9e531766`).
+
+## Lo nuevo, 1.75 (1/1/2027)
+Cuatro tarjetas arriba (`nuevo-mandar`, `nuevo-precio`, `nuevo-tiempos`, `nuevo-garantia`), las de la 1.70 bajan a «Para el que cotiza y para el dueño». Las capturas salen de la demo de la beta: `node servidor/web/olumi-v7/prueba/nuevo-175.cjs <carpeta>`, después se achican a 1240 x 757 en webp.
