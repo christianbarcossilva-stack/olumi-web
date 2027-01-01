@@ -12325,12 +12325,12 @@ const rvApp={$,esc,ic,uid,arr,patch,put,toast,shrink,blobUrl,upErr,handleErr,cli
   async fotoDe(f){try{return await pdfImgFrom(await dataUrlOf(f.id,1200),1200)}catch(e){return null}},
   async ponePrecio(f,v,m){const p=rvPrecio(f),id=p?p.id:uid();try{if(p)await patch('productos',id,{precio:v,moneda:m});else await put('productos',id,{nombre:f.nom,unidad:f.u,precio:v,moneda:m,creado:Date.now()});return true}catch(e){handleErr(e);return false}},
   async subeFondo(src){if(!AS)return'';const b=await(await fetch(src)).blob();return(await AS.upload(b,{type:b.type})).id},
-  verFoto:id=>{const b=document.createElement('button');b.dataset.act='lb:'+id;b.hidden=true;document.body.append(b);b.click();b.remove()},ficha:id=>openSheet('rel',id),alCerrar(id,quieto){if(quieto)return;const d=RVD;RVD='';if(d==='ficha')openSheet('rel',id);else if(d.includes(':'))openSheet(...d.split(':'));sr()}};
+  verFoto:id=>{const b=document.createElement('button');b.dataset.act='lb:'+id;b.hidden=true;document.body.append(b);b.click();b.remove()},ficha:id=>openSheet('rel',id),alCerrar(id,quieto){RVID='';if(quieto)return;const d=RVD;RVD='';if(d==='ficha')openSheet('rel',id);else if(d.includes(':'))openSheet(...d.split(':'));sr()}};
 /* el PDF del relevamiento (el de siempre, interno) lleva además el plano y lo que hace falta */
 async function rvPdf(d,r){if(!rvHay(r))return;try{const m=await rvCarga(),s=await import(new URL('relevar/salida.js?v='+RV_V,location.href).href),i=await pdfImgFrom((await s.plano(r.lugar,{cables:true})).src,2400),w=pdfCW(d),h=w*i.h/i.w;pdfNeed(d,h+40);pdfH2(d,'El lugar');pdfImg(d,i,d.m.l,d.y,w,h);d.y+=h+10;
   m.U.reglas({kits:rvKits()});const M=m.U.materiales(r.lugar);if(M.filas.length){pdfH2(d,'Lo que hace falta');pdfTable(d,[{t:'Qué',w:.7},{t:'Cantidad',w:.3,align:'right'}],M.filas.map(f=>[f.nom,f.n.toLocaleString('es-UY',{maximumFractionDigits:1})+(f.u==='metro'?' m':f.u==='jornal'?(f.n===1?' jornal':' jornales'):'')]))}}catch(e){console.error('rvPdf',e)}}
 /* desde dónde se abrió: al volver, se vuelve ahí */
-let RVD='';async function rvAbrir(id,o={}){try{const m=await rvCarga();RVD=o.desde||'';m.U.reglas({kits:rvKits()});await m.abrir(rvApp,id,o)}catch(e){console.error('relevar',e);toast('No se pudo abrir. Probá de nuevo con señal.')}}
+let RVD='';let RVID='';async function rvAbrir(id,o={}){try{const m=await rvCarga();RVID=id;RVD=o.desde||'';m.U.reglas({kits:rvKits()});await m.abrir(rvApp,id,o)}catch(e){console.error('relevar',e);toast('No se pudo abrir. Probá de nuevo con señal.')}}
 /* la tarjeta en la ficha, el lugar en chiquito en la lista y la versión en Ajustes › Apariencia */
 const rvTxt=L=>{const n=L.amb.length,e=(L.eq||[]).length,m=(L.eq||[]).filter(q=>q.est==='esta').length;return[n+(n===1?' ambiente':' ambientes'),e?e+(e===1?' equipo':' equipos'):'',m&&m<e?m+(m===1?' ya estaba':' ya estaban'):''].filter(Boolean).join(' · ')};
 const rvMini=id=>`<i class="rvm" data-rvmini="${esc(id)}"></i>`;
@@ -13932,7 +13932,6 @@ document.addEventListener('change',async e=>{const t=e.target;if(t.dataset&&t.da
   if(error){toast('No se pudo cambiar el rol.');return}MEMBERS[t.dataset.role].role=t.value;toast('Rol actualizado')});
 
 /* ---------- arranque ---------- */
-render();
 const slowT=setTimeout(()=>{slow=true;sr()},10000);
 let booted=false;
 async function boot(){
@@ -13988,6 +13987,7 @@ async function boot(){
   readonly=ROLE==='viewer'||ROLE==='cliente'||ROLE==='pendiente';
   if(!lsGet('crm.view')&&!PORTAL())VIEW=isLead()?'hoy':ROLE==='tecnico'||ROLE==='subcontratista'?'campo':'tickets';
   try{if(!PORTAL()&&!isTec()&&viewOk('oficina')&&!sessionStorage.getItem('olumi.ses')){VIEW='oficina';lsSet('crm.view',VIEW)}sessionStorage.setItem('olumi.ses','1')}catch(e){}
+  {const x=volLee();if(x&&!PO_VT&&VIEWS[x.v]&&viewOk(x.v)){VIEW=x.v;lsSet('crm.view',VIEW)}}
   DB=SBDB;USER=SBUSER;AS=(readonly&&ROLE!=='cliente')?null:SBAS;DL=SBDL;SAMPLE=null;
   hideAuth();mode='live';await offLoadQ();
   {const cp=lsJ('olumi.plan.'+ORG);if(cp)PLAN=cp}
@@ -14003,7 +14003,7 @@ async function boot(){
   subscribeLive();
   const dataP=loadAll().catch(e=>{if(SES.fin||(e&&e.code==='sesion'))return;toast('No se pudieron cargar los datos. Revisá la conexión.')});   // 1.58a: el reintento (espaciado, y nunca con la sesión cerrada) lo hace loadLuego
   await pre;if(PORTAL())await loadStaff();await dataP;
-  sr();refreshNames();afterPayment();setTimeout(onbCheck,1200);segIniciar();
+  sr();refreshNames();afterPayment();volVuelve();setTimeout(onbCheck,1200);segIniciar();
   if(!['cliente','pendiente'].includes(ROLE))setTimeout(pushInit,2000);
 }
 // 1.58a: si la sesión se cierra sola (no se pudo renovar, o se cerró desde otra pestaña) se muestra «Entrar» con su mensaje, sin recargar: lo escrito no se pierde
@@ -16814,7 +16814,8 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 /* los módulos de gestion/ se bajan la primera vez que hacen falta */
 function gsMod(n){if((n==='gestion'||n==='prospectos')&&!document.getElementById('gsCss')){const l=document.createElement('link');l.id='gsCss';l.rel='stylesheet';l.href='gestion/gestion.css?v='+GS_V;document.head.append(l)}return GSM[n]=GSM[n]||import(new URL(`gestion/${n}.js?v=${GS_V}`,location.href).href).catch(e=>{delete GSM[n];throw e})}
 function gsMonta(modo){const h=document.getElementById('gsHost');if(!h||h.dataset.ya)return;h.dataset.ya=1;
-  const abre=GSABRE,de=GSDE;GSABRE='';GSDE=null;gsMod('gestion').then(m=>m.montar(gsApp,h,{modo,abre,de}),e=>{delete h.dataset.ya;console.warn('gestion',e);h.innerHTML='<p class="muted">No se pudo abrir. Probá de nuevo con señal.</p>'})}
+  const abre=GSABRE,de=GSDE;GSABRE='';GSDE=null;gsMod('gestion').then(m=>{GSX=m;if(VOLG&&modo==='ges'){Object.assign(m.estado,VOLG);VOLG=null}return m.montar(gsApp,h,{modo,abre,de})},e=>{delete h.dataset.ya;console.warn('gestion',e);h.innerHTML='<p class="muted">No se pudo abrir. Probá de nuevo con señal.</p>'})}
+let GSX=null,VOLG=null;
 const gsVista=(modo,t,s)=>()=>{setTimeout(()=>{gsMonta(modo);gsAviso()},0);return`<div class="vhead"><div><h1>${t}</h1><p class="sub">${s}</p></div></div><div id="gsHost"></div>`};
 VIEWS.gestion=gsVista('ges','Gestión','El mes, los trabajos, el equipo y los socios');VIEWS.cotizador=gsVista('cot','Cotizador','Elegí qué se instala y el presupuesto sale armado');VIEWS.reglas=gsVista('reg','Reglas','Cómo trabajamos, según lo que hace cada uno');
 for(const v of['gestion','cotizador','reglas'])NEWBY[v]=NEWBY.presupuestos||['pres','Presupuesto'];Object.assign(MENUEXTRA,{gestion:['Gestión','Solo para los dueños: ganancia, vendedores, mercado y socios'],cotizador:['Cotizador','El precio de cada trabajo, con la cuenta hecha'],reglas:['Reglas','Cómo trabajamos']});
@@ -17009,7 +17010,7 @@ document.addEventListener('change',async e=>{const t=e.target,s=t&&t.dataset;if(
 /* por persona, en el año: qué se llevó, qué se rompió y qué quedó sin explicar en visitas ya terminadas */
 function matTec(u,y){const o={li:0,ro:0,fa:0,l:[]};for(const m of arr('obs')){if(!m.mat)continue;const j=D.trabajos[m.trabajoId];if(!j||!(j.tecnicos||[]).includes(u)||!(j.fecha||'').startsWith(y))continue;for(const x of m.l||[]){o.li++;const f=j.estado==='terminado'?Math.max(0,matFal(x)):0;o.ro=r2(o.ro+n0(x.ro));o.fa=r2(o.fa+f);if(n0(x.ro)||f)o.l.push({id:m.trabajoId,t:x.d,f:j.fecha,c:jCli(j)||'',ro:n0(x.ro),fa:f,sin:matSin(x)})}}o.l.sort((a,b)=>b.f.localeCompare(a.f));return o}
 document.head.insertAdjacentHTML('beforeend',`<style id="gs173">.po-mj{flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px}.po-mj p{display:flex;align-items:baseline;gap:10px;margin:0;flex-wrap:wrap}.po-mj p b{font-family:var(--f-head);font-weight:700;font-size:clamp(44px,22cqw,130px);line-height:.95;letter-spacing:-.04em;font-variant-numeric:tabular-nums}.po-mj p span{font-size:clamp(15px,5cqw,26px);color:var(--muted)}.po-mj small{display:block;font-size:clamp(13px,3.8cqw,19px);color:var(--muted)}.po-mb{display:flex;height:14px;margin:12px 0 10px;border-radius:7px;overflow:hidden;background:color-mix(in srgb,var(--fg) 11%,transparent)}.po-mb u{display:block;height:100%;background:var(--accent)}.po-mb u.ok{background:var(--ok)}.po-mj.va p b{font-size:clamp(28px,10cqw,56px)}.po-mn{font-weight:600}
-.an-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px}.an-c{margin:0 0 16px}.an-t{display:flex;align-items:baseline;gap:10px;margin:0;flex-wrap:wrap}.an-t b{font-family:var(--f-head);font-size:54px;line-height:1;letter-spacing:-.035em;font-variant-numeric:tabular-nums}.an-t span{color:var(--muted);font-size:16px}.an-b{gap:2px}.an-b u.v0,.an-n i.v0,.an-v.v0 i{background:var(--ok)}.an-b u.v1,.an-n i.v1,.an-v.v1 i{background:color-mix(in srgb,var(--warn) 45%,var(--surface))}.an-b u.v2,.an-n i.v2,.an-v.v2 i{background:var(--warn)}.an-n{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:4px 0 14px}.an-n div{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:8px}.an-n i,.an-v i{width:9px;height:9px;border-radius:50%;display:inline-block}.an-n b{font-size:24px;font-variant-numeric:tabular-nums;line-height:1.2}.an-n span{grid-column:1/-1;color:var(--muted);font-size:14px;line-height:1.3}.an-r{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-weight:600}.an-r .ic{color:var(--ok)}.an-v{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;color:var(--muted);white-space:nowrap}.an-m{margin-top:10px}
+.an-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px}.an-c{margin:0 0 16px}.an-t{display:flex;align-items:baseline;gap:10px;margin:0;flex-wrap:wrap}.an-t b{font-family:var(--f-head);font-size:54px;line-height:1;letter-spacing:-.035em;font-variant-numeric:tabular-nums}.an-t span{color:var(--muted);font-size:16px}.an-b{gap:2px}.an-b u.v0,.an-n i.v0,.an-v.v0 i{background:var(--ok)}.an-b u.v1,.an-n i.v1,.an-v.v1 i{background:color-mix(in srgb,var(--warn) 45%,var(--surface))}.an-b u.v2,.an-n i.v2,.an-v.v2 i{background:var(--warn)}.an-n{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:4px 0 14px}.an-n div{align-content:start;display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:8px}.an-n i,.an-v i{width:9px;height:9px;border-radius:50%;display:inline-block}.an-n b{font-size:24px;font-variant-numeric:tabular-nums;line-height:1.2}.an-n span{grid-column:1/-1;color:var(--muted);font-size:14px;line-height:1.3}.an-r{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-weight:600}.an-r .ic{color:var(--ok)}.an-v{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;color:var(--muted);white-space:nowrap}.an-m{margin-top:10px}
 .lug>summary{cursor:pointer;display:flex;align-items:baseline;justify-content:space-between;gap:4px 12px;flex-wrap:wrap}.lug>summary h3{margin:0}.lug>summary small{color:var(--muted);font-size:13.5px}.lug .chips{margin:12px 0}.lug .fld{margin-top:14px}.mat-l{padding:12px 0;border-top:1px solid var(--line)}.mat>summary+.mat-l{margin-top:12px}.mat-h{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:32px}.mat-n{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.mat .mat-n .fld,.mat .mat-a .fld{margin-top:6px}.mat-n input{width:100%;box-sizing:border-box}.mat-r{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;margin-top:10px}.mat-r .chk{display:flex;gap:8px;align-items:center}.mat-f{margin:8px 0 0;color:var(--warn);font-weight:600}.mat-ok{margin:8px 0 0;color:var(--muted)}.mat-a{display:grid;grid-template-columns:minmax(0,1fr) 84px auto;gap:10px;align-items:end;border-top:1px solid var(--line);padding-top:8px;margin-top:12px}@media(max-width:480px){.mat-n{gap:8px}.mat-a{grid-template-columns:minmax(0,1fr) 84px}.mat-a .btn{grid-column:1/-1}}
 .lug-i{margin-top:10px;display:flex;gap:10px;align-items:center}
 .pm-p{display:inline-flex;align-items:center;gap:8px;min-height:40px}#pmDlg textarea{width:100%;box-sizing:border-box}.pm-a{flex-wrap:wrap;justify-content:flex-end}
@@ -17088,7 +17089,31 @@ body.tv .dsp{padding:4px 6px}body.tv .dsp .vhead .tools>:not([data-act=vivotv]):
 window.__tablero={dspTec,dspIds,dspU};   // para las pruebas
 /* === fin tablero 1.67 === */
 
+/* === 1.74 · al recargar se vuelve adonde uno estaba (Christian 31/12: «cada vez que le doy para actualizar la web me vuelve a CRM… sino pierdo todo») ===
+   Había un render antes de que existieran Gestión, Cotizador, Reglas, Prospectos, Despacho y Calificaciones: como no las encontraba, mandaba al CRM. Ahora el primero es el de abajo.
+   Además, cada pestaña del navegador recuerda lo suyo: la pantalla, la pestaña de adentro, hasta dónde bajó, la ficha abierta y lo escrito sin guardar. Se va al cerrarla o al salir de la cuenta */
+const VOLK='olumi.volver',VOLT={pry:[()=>PRYTAB,v=>PRYTAB=v],aj:[()=>AJTAB,v=>AJTAB=v],rel:[()=>RELV,v=>RELV=v],inv:[()=>INVT,v=>INVT=v],gas:[()=>GTAB,v=>GTAB=v],ent:[()=>ENTF,v=>ENTF=v],cli:[()=>CLITR,v=>CLITR=v],cal:[()=>CALF,v=>CALF=v],anio:[()=>ANIOY,v=>ANIOY=v],cfg:[()=>CFGDRAFT,v=>CFGDRAFT=v],tk:[()=>tkFilter,v=>tkFilter=v],fa:[()=>faTab,v=>faTab=v],ctec:[()=>calTec,v=>calTec=v],sem:[()=>calStart?+calStart:0,v=>{if(v)calStart=new Date(v)}]};
+const VOLNO=['senal','onb','pqop','tz','tzparte','agobra','calimp'],VOLC={pres:'presupuestos',fact:'facturas'};
+function volLee(){try{const x=JSON.parse(sessionStorage.getItem(VOLK)||'null');return x&&x.o===ORG&&x.m===ME&&Date.now()-x.t<432e5?x:null}catch(e){return null}}
+const volCampos=()=>[...document.querySelectorAll('#sheet input,#sheet select,#sheet textarea')].filter(e=>!/^(file|password|hidden|button|submit)$/.test(e.type)),volCambio=e=>/checkbox|radio/.test(e.type)?e.checked!==e.defaultChecked:e.tagName==='SELECT'?![...e.options].some(o=>o.defaultSelected)?e.selectedIndex>0:![...e.selectedOptions].every(o=>o.defaultSelected):e.value!==e.defaultValue;
+const volClave=e=>e.id?'#'+CSS.escape(e.id):(a=>a?`[${a.name}="${CSS.escape(a.value)}"]`:'')([...e.attributes].find(a=>a.name.startsWith('data-')&&a.value));
+let VOLY=false;
+function volGuarda(){if(!VOLY||mode!=='live'||!ORG||PORTAL()||SES.fin||SES.saliendo)return;const x={t:Date.now(),o:ORG,m:ME,v:VIEW,y:Math.round(scrollY),tb:{}};for(const k in VOLT)try{x.tb[k]=VOLT[k][0]()}catch(e){}
+  if(GSX&&VIEW==='gestion'){const{tab,mes,eqp,ven,alta,n}=GSX.estado;x.g={tab,mes,eqp,ven,...(alta?{alta,n}:{})}}
+  if(RVID)x.rv=RVID;else if(SH&&!VOLNO.includes(SH.type)&&!/^pros/.test(SH.type)&&!$('#sheetWrap').hidden){x.sh={t:SH.type,id:SH.id,p:SH.preset||{},d:!!SH.dirty,y:$('#sheet .sh-b')?.scrollTop||0};if(VOLC[SH.type]&&SH.dirty)x.sh.q=QE;else if(SH.type==='rel'&&SH.dirty&&RELJ)try{x.sh.r=relReadItems()}catch(e){}
+    if(!x.sh.q)x.sh.c=volCampos().filter(e=>volCambio(e)&&!e.closest('#relItems')).map(e=>[volClave(e),/checkbox|radio/.test(e.type)?e.checked:e.value]).filter(c=>c[0])}
+  try{sessionStorage.setItem(VOLK,JSON.stringify(x))}catch(e){if(x.sh){delete x.sh;try{sessionStorage.setItem(VOLK,JSON.stringify(x))}catch(_){}}}}
+function volBaja(el,y){if(!y)return;let n=0,fin=false;const para=()=>{fin=true};for(const e of['wheel','touchstart','keydown','pointerdown'])addEventListener(e,para,{once:true,passive:true});const t=setInterval(()=>{const e=el();if(fin||++n>24||!e){if(!fin&&e)e.scrollTop=y;return clearInterval(t)}if(e.scrollHeight-e.clientHeight>=y-4)e.scrollTop=y},120)}
+function volVuelve(){const x=volLee();try{sessionStorage.removeItem(VOLK)}catch(e){}VOLY=true;if(!x||PORTAL()||PO_VT||VIEW!==x.v)return;for(const k in VOLT)if(x.tb&&x.tb[k]!==undefined&&x.tb[k]!==null)try{VOLT[k][1](x.tb[k])}catch(e){}
+  if(x.g){if(GSX){Object.assign(GSX.estado,x.g);GSX.repinta()}else VOLG=x.g}sr();volBaja(()=>document.scrollingElement,x.y);if(SH)return;if(x.rv){if(D.relevamientos[x.rv])rvAbrir(x.rv);return}
+  const h=x.sh;if(!h)return;setTimeout(()=>{if(SH||document.getElementById('obAv'))return;try{const c=VOLC[h.t];
+    if(h.q&&c){if(h.id){const a=D[c][h.id];if(!a)return;D[c][h.id]=h.q;try{openSheet(h.t,h.id)}finally{D[c][h.id]=a}}else openSheet(h.t,null,{...h.p,copy:h.q,draft:h.q})}
+    else{openSheet(h.t,h.id,h.p);if(!SH)return;if(h.r&&RELJ){RELJ.items=h.r;relItemsRender()}
+      for(const[k,v]of h.c||[]){const e=document.querySelector('#sheet '+k);if(!e||e.disabled)continue;const m=/checkbox|radio/.test(e.type);if(m)e.checked=v;else{e.value=v;if(e.value!==v)continue}e.dispatchEvent(new Event('input',{bubbles:true}));if((!m&&e.tagName!=='SELECT')||e.id.startsWith('f_'))e.dispatchEvent(new Event('change',{bubbles:true}))}}
+    if(SH&&h.d){SH.dirty=true;toast('Seguís donde estabas. Falta guardar con ✓')}volBaja(()=>$('#sheet .sh-b'),h.y)}catch(e){console.warn('volver',e)}},120)}
+addEventListener('pagehide',volGuarda);document.addEventListener('visibilitychange',()=>{if(document.hidden)volGuarda()});
 
+render();
 boot();
 })();
 
