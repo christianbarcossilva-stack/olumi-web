@@ -481,3 +481,9 @@
 /* 1.73 */
 .gqv{display:flex;flex-wrap:wrap;width:fit-content;max-width:100%;margin:0 0 14px}.gqv+.gh{margin-top:0}.gcoms+h3{margin:18px 0 4px;font-size:15px}.gerr{margin-top:18px}.gerr .gvd header strong{margin-left:auto;font-size:18px;white-space:nowrap;font-variant-numeric:tabular-nums}.gerr .gvd .gpie{margin-top:8px;border-top:0;padding-top:0}.gcv{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .gav1{margin-bottom:18px}.gav1 .gfs{margin-top:16px}.gav1 .gac{grid-column:1/-1}
+/* a cuánto se cobra cada cosa */
+.gpm h3{display:grid;grid-template-columns:minmax(0,1fr) 132px 132px 150px;gap:16px;margin:24px 0 2px;font-size:15px}.gpm h3 small{font-weight:500;color:var(--muted);font-size:13px}.gpm h3 small:last-child{text-align:right}
+.gpr{display:grid;grid-template-columns:minmax(0,1fr) 132px 132px 150px;gap:6px 16px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line-2)}
+.gpr :is(b,small){display:block}.gpr b{font-weight:600}.gpr small{margin-top:2px;color:var(--muted);font-size:13px}.gpr small.ojo{color:var(--warn);font-weight:600}.gpr label{min-width:0}.gpr label small{display:none}.gs .gpr .gi input{width:100%;min-width:0;height:38px;min-height:0}.gpr em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.gpd{margin-bottom:14px}.gpd .gchk input{flex:none}
+@media(max-width:620px){.gs .gpd{grid-template-columns:minmax(0,1fr)}.gpm h3{display:block}.gpm h3 small{display:none}.gpr{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:14px 0}.gpr>em{grid-column:2;grid-row:1}.gpr label small{display:block;margin:4px 0}.gs .gpr .gi input{height:44px}}
