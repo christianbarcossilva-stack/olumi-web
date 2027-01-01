@@ -49,7 +49,7 @@ Las capturas están en `tienda/capturas/` y salieron de la app tal como viaja en
 >
 > Ondi lee el estado de los equipos desde la nube de la marca (UniFi y Meraki, con una clave) o con el integrador de Ondi instalado en una computadora del cliente. Para usarla con tus clientes necesitás una cuenta de Ondi para tu empresa.
 >
-> Hecho en Uruguay por Unity Tech.
+> Ondi es de Unity Tech.
 
 **Palabras clave** (100):
 > monitoreo,red,cámaras,cctv,switch,unifi,alertas,maqueta 3d,rack,fibra,instaladora,nvr,wifi,uptime
@@ -94,7 +94,7 @@ Marcá solo estos tipos. Para **cada uno** las respuestas son iguales:
 **Notas para el revisor** (en inglés, que es lo que leen):
 > Ondi is a network monitoring app for companies that install networks and security cameras (installers). Each installer has an account with its clients; the app shows each client's devices online and offline, alerts, a 3D model of the site and the rack documentation.
 >
-> HOW TO REVIEW WITHOUT AN ACCOUNT: on the first screen tap "Ver la demostración" (See the demo). It opens a made-up installer with three made-up clients. Tap "Probá una caída" (Try an outage) → "Simular la caída" to see how one outage is reported as one alert, and the 3D model with the cause in red. Nothing in the demo is real and nothing is saved.
+> HOW TO REVIEW WITHOUT AN ACCOUNT: on the first screen tap "Ver la demostración" (See the demo). It opens a made-up installer with three made-up clients. Tap "Probá una caída" (Try an outage) to see how one outage is reported as one alert, then "Ir al lugar" (Go to the site) for the 3D model with the cause in red. Nothing in the demo is real and nothing is saved.
 >
 > REVIEW ACCOUNT: the account below belongs to a test company with made-up clients. Real installers connect their equipment through the vendor cloud (UniFi, Meraki) or an on-site integrator, so live device data can only be seen in their accounts.
 >

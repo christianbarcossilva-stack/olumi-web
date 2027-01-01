@@ -17,6 +17,11 @@ h = (A / 'index.html').read_text(encoding='utf8')
 viejo = lambda d, l: [n for n in l if pathlib.Path(d) == A and (n == 'sw.js' or re.fullmatch(r'(app|estilo\d)-\w+\.(js|css)', n) and n not in h)]   # lo de la versión anterior y la copia sin señal de la web
 shutil.copytree(A, W, ignore=viejo)
 for n in ['tema.js', 'idiomas.js', 'seguridad.js', 'apps.js', 'viejos.js']: shutil.copyfile(R / n, W / n)
+t = (W / 'index.html').read_text(encoding='utf8'); n = t.replace('initial-scale=1,viewport-fit=cover', 'initial-scale=1,maximum-scale=1,viewport-fit=cover')   # con letra de menos de 16 en un campo, el iPhone agranda la página y queda más ancha que la pantalla
+if n == t: sys.exit('index.html: no encontré el viewport')
+# acostado, el menú y los botones de la derecha quedaban debajo de la isla
+n = n.replace('</head>', '<style id="telefono">@media(orientation:landscape) and (min-width:700px){html:root{--gl:16px;--gr:16px}body>.app{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}}</style></head>', 1)
+(W / 'index.html').write_text(n, encoding='utf8')
 letras = set()
 for f in [*W.glob('*.html'), *W.glob('*.js'), *W.glob('*.css')]:
     t = f.read_text(encoding='utf8'); letras |= set(re.findall(r'\.\./\.\./letras/([\w.-]+)', t))

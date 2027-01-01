@@ -1,0 +1,19 @@
+#!/usr/bin/env node
+// La app de Kliva como la abre el iPhone: la carpeta www sola (la arma «npm run build:web» de Kliva en app/www), con la demostración.
+// Uso: [CAP=carpeta] node servidor/pruebas/telefono/kliva.js <carpeta-www>
+'use strict';
+const path = require('path'), { pw, TAM, servir, abrir, mide, GL } = require('./comun'), W = path.resolve(process.argv[2] || 'www');
+(async () => { const { s, falta, base } = await servir(W), b = await pw.chromium.launch(GL); let mal = 0; const ok = (n, v, x) => { if (!v) mal++; console.log((v ? '✓ ' : '✗ ') + n + (v ? '' : '  → ' + JSON.stringify(x))); };
+  for (const nom of Object.keys(TAM).filter(n => n !== 'iPad')) { const { c, p, err, afuera, insets, w } = await abrir(b, base, nom, undefined, nom === 'iPhone' ? 'dark' : 'light'), cap = async n => { if (process.env.CAP) await p.screenshot({ path: `${process.env.CAP}/kliva-${nom}-${n}.jpg`, type: 'jpeg', quality: 82 }); }, feo = []; const mira = async n => { const m = await mide(p, insets); if (m.length) feo.push(n + ': ' + m.join(' · ')); await cap(n); };
+    await p.goto(base + '/'); await w(1500); ok(nom + ': la primera vez pregunta a qué Kliva conectarse', /Conectá tu Kliva/.test(await p.innerText('body'))); await mira('conectar');
+    await p.fill('[name="server"]', 'no.existe.uy'); await p.click('[type="submit"]'); await w(1500); ok(nom + ': si no llega, lo dice claro', /No se llega a no\.existe\.uy/.test(await p.innerText('body')));
+    await p.click('[data-action="connect-demo"]'); await w(2500); ok(nom + ': abre la demostración', await p.locator('#top-title').innerText() === 'Panel');
+    for (const v of ['panel', 'eventos', 'horario', 'personas', 'niveles', 'equipos', 'integraciones', 'ajustes', 'instaladora']) { await p.evaluate(v => { location.hash = '#' + v; }, v); await w(900); await mira(v); if ((await p.innerText('#view')).trim().length < 30) feo.push(v + ' vacía'); const t = await p.innerText('body'); if (/Cargar una licencia|Pegá el enlace|asistente de primera instalación/.test(t)) feo.push(v + ': muestra licencia o instalación'); if (/undefined|NaN|\[object/.test(t)) feo.push(v + ': texto roto'); }
+    await p.evaluate(() => { location.hash = '#panel'; }); await w(700);
+    for (const a of ['palette', 'palette-doors', 'notices']) { await p.evaluate(a => [...document.querySelectorAll(`[data-action="${a}"]`)].find(x => x.offsetParent).click(), a); await w(700); await mira(a); await p.keyboard.press('Escape'); await w(500); }
+    await p.evaluate(() => { const x = [...document.querySelectorAll('[data-action="more"],[data-action="account"]')].find(x => x.offsetParent); x.click(); }); await w(700); await mira('mas'); await p.keyboard.press('Escape'); await w(500);
+    ok(nom + ': 9 pantallas, buscador, puertas, avisos y menú sin nada cortado ni bajo la isla', !feo.length, feo);
+    await p.evaluate(() => { location.hash = '#plano'; }); let tres = false; for (let i = 0; i < 60 && !tres; i++) { await w(1000); for (const f of p.frames()) if (/motor\//.test(f.url())) tres = tres || await f.evaluate(() => !!document.querySelector('canvas') && document.querySelector('canvas').width > 50).catch(() => false); } await w(9000); ok(nom + ': el plano 3D abre con el motor de adentro', tres, p.frames().map(f => f.url())); await mira('plano');
+    await p.reload(); await w(3000); ok(nom + ': al volver a abrir sigue en la demostración, en la misma pantalla', await p.locator('#top-title').innerText() === 'Plano', await p.locator('#top-title').innerText());
+    ok(nom + ': no le falta ningún archivo', !falta.size, [...falta]); ok(nom + ': no le pide nada a internet', ![...afuera].some(u => !/no\.existe/.test(u)), [...afuera]); ok(nom + ': sin errores', !err.length, err); await c.close(); }
+  await b.close(); s.close(); console.log(mal ? `\n${mal} mal` : '\nPASA'); process.exit(mal ? 1 : 0); })();

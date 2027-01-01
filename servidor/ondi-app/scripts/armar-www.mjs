@@ -29,6 +29,11 @@ if (!existsSync(R('ondi/app/escenas'))) copiar('ondi/beta/escenas', 'ondi/app/es
 const APP = join(WWW, 'ondi/app/index.html'); let h = readFileSync(APP, 'utf8');
 copiar('ondi/beta/nativo.js', 'ondi/app/nativo.js');
 if (!/src="nativo\.js/.test(h)) { h = h.replace('</body>', '<script src="nativo.js?v=2"></script>\n</body>'); writeFileSync(APP, h); }
+// Lo del teléfono. La página no se agranda sola al tocar un campo (con letra de menos de 16 el iPhone la dejaba más ancha que la pantalla) y, adentro de un
+// lugar, la barra de arriba y el menú arrancan debajo de la hora y la isla: la web no lo necesita, porque el navegador ya deja ese lugar.
+{ const TEL = `<style id="telefono">#root>.app{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}.lg-escenario{padding:max(12px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))!important}.lg-tablero{padding-top:max(10px,env(safe-area-inset-top))!important;padding-left:max(10px,env(safe-area-inset-left))!important;padding-right:max(10px,env(safe-area-inset-right))!important}html:is(.lg-on,.lg-sa) :is(.side,.hl-nav){padding-top:calc(18px + env(safe-area-inset-top))!important;padding-left:calc(12px + env(safe-area-inset-left))!important}</style>\n</head>`;
+  const antes = readFileSync(APP, 'utf8'), va = antes.replace('initial-scale=1,viewport-fit=cover', 'initial-scale=1,maximum-scale=1,viewport-fit=cover').replace('</head>', () => TEL);
+  if (!va.includes('maximum-scale=1') || !va.includes('id="telefono"')) throw new Error('No pude poner lo del teléfono en la app de Ondi'); writeFileSync(APP, va); }
 // Capacitor contesta con www/index.html toda dirección sin extensión (una carpeta, como ../../motor/?app=ondi). Este index la manda a su index.html;
 // lo que no viaja en la app (por ejemplo la página de descarga de Ondi Scanner) se abre en unitytech.uy, en Safari.
 const CARPETAS = [...new Set(LLEVAR.filter(p => statSync(R(p)).isDirectory()).map(p => '/' + p + '/'))];

@@ -9,7 +9,7 @@
 <link rel="icon" href="../icono.svg">
 <meta name="theme-color" content="#030304">
 <meta name="google" content="notranslate">
-<meta name="kliva-build" content="46c893d3f1f1">
+<meta name="kliva-build" content="0d8d00378081">
 <title>Kliva</title>
 <script>
 // Antes de dibujar: día o noche, color y transparencia que eligió la persona en este dispositivo.
@@ -118,7 +118,7 @@ a { color: inherit; }
 .brand small { display: block; color: var(--muted); font-size: 12.5px; }
 
 /* ── Estructura ────────────────────────────────────────────────────────── */
-.app { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); height: 100%; }
+.app { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); height: 100%; padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left); }
 .side { display: flex; flex-direction: column; gap: 10px; width: 264px; margin: 14px 0 14px 14px; padding: 16px 12px 12px; border-radius: 30px; overflow: hidden auto; scrollbar-width: none; transition: width var(--t3) var(--mo); }
 .side-head { display: flex; align-items: center; gap: 8px; padding: 0 4px 2px; }
 .side-head .brand { flex: 1 1 auto; }
@@ -320,6 +320,8 @@ input[type="text"], input[type="email"], input[type="password"], input[type="sea
   width: 100%; min-height: 44px; padding: 9px 13px; border: 0; border-radius: 12px; background: var(--field); box-shadow: inset 0 0 0 1px var(--line); color: var(--fg); }
 select { appearance: none; padding-right: 34px; background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%); background-position: calc(100% - 18px) 19px, calc(100% - 13px) 19px; background-size: 5px 5px; background-repeat: no-repeat; }
 textarea { min-height: 80px; resize: vertical; }
+/* Con menos de 16 px, el iPhone agranda la página al entrar a un campo y queda más ancha que la pantalla (se cortaban la campana y la cruz) */
+@media (pointer: coarse) { input, select, textarea { font-size: max(16px, 1em); } }
 :is(input, select, textarea):focus-visible { outline: 0; box-shadow: inset 0 0 0 2px var(--accent-ink); }
 ::placeholder { color: var(--faint); opacity: 1; }
 .form { display: flex; flex-direction: column; gap: 16px; }
@@ -488,7 +490,7 @@ button.row:hover { background: var(--surface-2); }
    plano (#root, nivel 0) y lo que se abre arriba en una capa propia (translateZ), así ningún navegador los mezcla. */
 #root { position: relative; z-index: 0; isolation: isolate; height: 100%; }
 .sheet, .palette { position: fixed; inset: 0; z-index: 20; display: flex; -webkit-transform: translateZ(0); transform: translateZ(0); }
-.sheet { justify-content: flex-end; padding: 14px; }
+.sheet { justify-content: flex-end; padding: 14px max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) 14px; }
 .backdrop { position: absolute; inset: 0; background: rgb(0 0 0 / .42); }
 .sheet-panel { position: relative; width: min(480px, 100%); height: 100%; display: flex; flex-direction: column; border-radius: 26px; overflow: hidden; }
 .sheet-head { display: flex; align-items: center; gap: 10px; padding: 16px 16px 14px 22px; border-bottom: 1px solid var(--line); }
@@ -552,7 +554,7 @@ button.row:hover { background: var(--surface-2); }
   .sheet { padding: 0; align-items: flex-end; }
   .sheet-panel { width: 100%; height: auto; max-height: 92%; border-radius: 26px 26px 0 0; }
   .sheet-body { padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
-  .palette { padding-top: 8px; }
+  .palette { padding-top: max(8px, env(safe-area-inset-top)); }   /* debajo de la hora y la isla del iPhone */
   @media (prefers-reduced-motion: no-preference) { .sheet-panel { animation-name: sheet-up; } @keyframes sheet-up { from { opacity: 0; transform: translateY(44px) scale(.985); } } }
 }
 

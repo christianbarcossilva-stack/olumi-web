@@ -1,4 +1,4 @@
-# Ondi para iPhone y iPad · versión 1.0 (compilación 1)
+# Ondi para iPhone y iPad · versión 1.0 (compilación 2)
 
 Es el mismo camino que hiciste con Olumi, con dos cosas nuevas que **ya vienen hechas**: Ondi viaja **adentro** de la app (abre aunque no haya señal y la demostración anda siempre) y trae el **widget** para la pantalla de inicio y la bloqueada.
 
@@ -62,7 +62,7 @@ Si Xcode muestra un cartel amarillo «Update to recommended settings», podés t
 1. Conectá el iPhone con el cable. Arriba en Xcode, al lado de «App», elegí **tu iPhone**. Tocá **▶︎**.
    - La primera vez el iPhone pide activar el **Modo desarrollador** (Ajustes → Privacidad y seguridad → Modo desarrollador) y reiniciarse.
 2. Probá:
-   - **«Ver la demostración»** sin cuenta → «Probá una caída» → «Simular la caída»: tiene que mostrar la causa en rojo en la maqueta 3D.
+   - **«Ver la demostración»** sin cuenta → «Probá una caída» → «Ir al lugar»: tiene que mostrar la causa en rojo en la maqueta 3D.
    - **Poné el iPhone en modo avión** y abrí la app: tiene que abrir igual y decir **«Ondi no pudo conectarse»** con el botón **«Probar de nuevo»** (no queda en blanco). La demostración anda sin red.
    - En la demostración abrí **Informe del mes → «Imprimir o guardar PDF»**: se abre la **hoja de compartir** con el informe en PDF (hoja A4): **Imprimir**, **Guardar en Archivos**, Mail o WhatsApp. Si no aparece, avisame antes de mandarla a revisión (el revisor de Apple lo toca).
    - **Crear una cuenta** desde la app: el mail de confirmación lleva a una página de Ondi que dice que ya podés volver a la app (antes iba a parar a la app de Olumi). «Olvidé mi contraseña» lleva a Ondi en la web para poner la nueva, y después entrás en la app.
