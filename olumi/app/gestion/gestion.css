@@ -11,7 +11,8 @@
 .gsub{margin:24px 0 12px}
 .gc>h2{margin-bottom:14px}
 .gh{margin:12px 0 0;color:var(--muted);font-size:14px;line-height:1.45}
-.gsis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.gsis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.gsis button:last-child{grid-column:span 2}
+.gde{margin:0 0 14px;padding:14px 16px}.gde .ic{width:22px;height:22px;color:var(--accent)}.gde>span{display:grid;gap:3px}.gde small{font-size:13.5px;color:var(--muted)}
 .gsis button{all:unset;box-sizing:border-box;display:grid;justify-items:center;align-content:center;gap:8px;min-height:92px;padding:12px 8px;border-radius:16px;background:var(--surface-2);text-align:center;font-size:13.5px;line-height:1.25;font-weight:600;cursor:pointer;transition:background .15s,transform .12s}
 .gsis button:hover{background:color-mix(in srgb,var(--fg) 11%,transparent)}
 .gsis button:active{transform:scale(.97)}
@@ -130,6 +131,7 @@
 .gesc tr.on td{background:var(--accent-soft)}
 .gesc tr.on td:first-child{border-radius:10px 0 0 10px;padding-left:10px}
 .gesc tr.on td:last-child{border-radius:0 10px 10px 0;padding-right:10px}
+@media(max-width:620px){#gCu .gesc :is(td,th){padding-left:6px;padding-right:0;font-size:14px}#gCu .gesc :is(td,th):first-child{padding-left:0}#gCu .gesc th{white-space:normal;vertical-align:bottom}#gCu .gesc tr.on td:first-child{padding-left:8px}#gCu .gesc tr.on td:last-child{padding-right:6px}}
 .gml.gmt{grid-template-columns:minmax(0,1fr) auto}
 .gavz{height:16px;margin-top:14px;border-radius:8px;background:color-mix(in srgb,var(--fg) 10%,transparent);overflow:hidden}
 .gavz i{display:block;height:100%;background:var(--accent)}
@@ -472,3 +474,18 @@
 @media(max-width:1180px){.ps1{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:620px){.zpb{flex-wrap:wrap}.zpq{flex:1 0 100%;max-width:none}.zpb .actions{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.zpb .btn{justify-content:center}.zpf{grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:11px 16px}.zpf-u{grid-row:2;grid-column:1/-1;display:flex;gap:6px}.zpf-u small{margin-top:1px}.zpf-e{grid-row:1;grid-column:2}.zpn .zpn1 b{font-size:44px}.zpd-b,.zpd-d{gap:5px}.zpd-d{font-size:11.5px}.zpe{grid-template-columns:92px minmax(0,1fr) 72px}.zpm button{font-size:13px;padding-inline:4px}}
 .zpcr{align-items:center}
+.gdia td:first-child{min-width:150px}.gdia td.bien b{color:var(--ok)}.gdia td .btn{white-space:nowrap}
+@media(max-width:620px){.gc.gdia :is(td,th):nth-child(2){display:table-cell}.gc.gdia :is(td,th):nth-child(3){display:none}.gdia td:first-child{min-width:0}}
+.gjm+.gjm{margin-top:18px}.gjm p{display:flex;justify-content:space-between;gap:12px;margin:0;font-size:15px}.gjm p>b{font-weight:600}.gjm p>span{white-space:nowrap}.gjm .gavz{display:flex;height:10px;margin:8px 0 6px}.gjm small{color:var(--muted);font-size:13px}
+
+/* 1.73 */
+.gqv{display:flex;flex-wrap:wrap;width:fit-content;max-width:100%;margin:0 0 14px}.gqv+.gh{margin-top:0}.gcoms+h3{margin:18px 0 4px;font-size:15px}.gerr{margin-top:18px}.gerr .gvd header strong{margin-left:auto;font-size:18px;white-space:nowrap;font-variant-numeric:tabular-nums}.gerr .gvd .gpie{margin-top:8px;border-top:0;padding-top:0}.gcv{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.gav1{margin-bottom:18px}.gav1 .gfs{margin-top:16px}.gav1 .gac{grid-column:1/-1}
+/* a cuánto se cobra cada cosa */
+.gpm h3{display:grid;grid-template-columns:minmax(0,1fr) 132px 132px 150px;gap:16px;margin:24px 0 2px;font-size:15px}.gpm h3 small{font-weight:500;color:var(--muted);font-size:13px}.gpm h3 small:last-child{text-align:right}
+.gpr{display:grid;grid-template-columns:minmax(0,1fr) 132px 132px 150px;gap:6px 16px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line-2)}
+.gpr :is(b,small){display:block}.gpr b{font-weight:600}.gpr small{margin-top:2px;color:var(--muted);font-size:13px}.gpr small.ojo{color:var(--warn);font-weight:600}.gpr label{min-width:0}.gpr label small{display:none}.gs .gpr .gi input{width:100%;min-width:0;height:38px;min-height:0}.gpr em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.gpd{margin-bottom:14px}.gpd .gchk input{flex:none}
+@media(max-width:620px){.gs .gpd{grid-template-columns:minmax(0,1fr)}.gpm h3{display:block}.gpm h3 small{display:none}.gpr{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:14px 0}.gpr>em{grid-column:2;grid-row:1}.gpr label small{display:block;margin:4px 0}.gs .gpr .gi input{height:44px}}
+/* tiempos */
+.gtn{margin:0 0 16px}[id^=gt_]{margin:4px 0 14px}
