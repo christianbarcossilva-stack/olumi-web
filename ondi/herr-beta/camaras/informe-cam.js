@@ -5,13 +5,13 @@
    con lo agregado a mano) · de dónde sale cada dato. Las cuentas son las mismas de la pantalla; lo estimado dice que es
    estimado. Sin precios. */
 import '../comun/informe.js?v=2';
-import { DORI, RAD, resumen as resumenCam } from './optica.js?v=6';
-import { MARCAS } from './catalogo.js?v=6';
-import { resumenArea } from './cobertura.js?v=6';
-import { calcular, materiales, CODECS, MOVIMIENTO, fmt } from './grabacion.js?v=6';
-import { CUMPLE, CASI } from './zonas.js?v=6';
-import * as E from './estado.js?v=6';
-import { perfil } from './perfil.js?v=6';
+import { DORI, RAD, resumen as resumenCam } from './optica.js?v=7';
+import { MARCAS } from './catalogo.js?v=7';
+import { resumenArea } from './cobertura.js?v=7';
+import { calcular, materiales, CODECS, MOVIMIENTO, fmt } from './grabacion.js?v=7';
+import { CUMPLE, CASI } from './zonas.js?v=7';
+import * as E from './estado.js?v=7';
+import { perfil } from './perfil.js?v=7';
 
 const n1 = (v, d = 1) => fmt(v, d), m = (v, d) => v == null || !isFinite(v) ? '—' : fmt(v, d ?? (v < 10 ? 2 : 1)) + ' m';
 const pct = v => fmt(v, v < 10 ? 1 : 0) + ' %';

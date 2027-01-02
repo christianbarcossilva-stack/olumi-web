@@ -336,6 +336,7 @@ input[type=range].rango::-moz-range-thumb{width:12px;height:12px;border-radius:5
   .regla{bottom:calc(var(--hoja,62px) + 74px)}
   .leyenda{top:10px;right:10px;padding:6px 8px;min-width:0}
   .pista{top:auto;bottom:calc(var(--hoja,62px) + 70px);white-space:normal;width:max-content;max-width:calc(100% - 90px);font-size:12px;left:12px;transform:none}
+  .pista:not([hidden]){display:block}.lienzo:has(.pista:not([hidden])) .regla{display:none}
   .vgrid{grid-template-columns:1fr}
   .dlg{width:calc(100vw - 16px)}
   .f{grid-template-columns:88px minmax(0,1fr)}
@@ -393,7 +394,7 @@ input[type=range].rango::-moz-range-thumb{width:12px;height:12px;border-radius:5
 .dlg .dos .f.col{min-width:0}
 
 /* ---------- guía de la primera vez ---------- */
-.guia{position:absolute;left:14px;bottom:52px;z-index:8;width:min(340px,calc(100% - 28px));padding:12px 14px 12px;display:grid;gap:6px;border-color:var(--accent)}
+.guia{position:absolute;right:14px;bottom:66px;z-index:8;width:min(340px,calc(100% - 28px));padding:12px 14px 12px;display:grid;gap:6px;border-color:var(--accent)}
 .guia .gh{display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:650;letter-spacing:.05em;text-transform:uppercase;color:var(--accent-ink)}
 .guia .gh .btn-ico{width:26px;height:26px;margin:-4px -6px -4px 0}.guia .gh .btn-ico .i{width:16px;height:16px}
 .guia h3{margin:0;font-size:15px}
@@ -404,7 +405,7 @@ input[type=range].rango::-moz-range-thumb{width:12px;height:12px;border-radius:5
 .guia-foco{position:relative;z-index:25;box-shadow:0 0 0 2px var(--accent),0 0 0 6px var(--accent-soft)!important;animation:foco 1.6s ease-in-out infinite}
 @keyframes foco{50%{box-shadow:0 0 0 2px var(--accent),0 0 0 9px transparent}}
 @media (prefers-reduced-motion:reduce){.guia-foco{animation:none}}
-@media (max-width:820px){.guia{left:10px;right:10px;width:auto;top:56px;bottom:auto}}
+@media (max-width:820px){.guia{left:10px;right:10px;width:auto;top:10px;bottom:auto}.guia .gp{flex-wrap:wrap}}
 
 /* ---------- vista grande: entra entera en la ventana, sin desplazar (también en 1470 × 727) ---------- */
 .dlg.vista{flex-direction:column;overflow:hidden;--alto-v:calc(100dvh - 24px - 108px)}

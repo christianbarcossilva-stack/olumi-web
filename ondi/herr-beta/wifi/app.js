@@ -109,8 +109,8 @@ function iniciarMotor() {
 }
 const RESP = {}; let nPed = 1;
 const pedir = (m, f) => { const id = ++nPed; RESP[id] = f; motor.recibir(Object.assign({ id, propios: aj().modelos || {} }, m)); };
-// la rejilla del piso: celdas de 20 cm a 1 m según el tamaño (hasta unas 45 000)
-function rejilla(pi) { const L = OW.limites(pi), w = L.x1 - L.x0, h = L.y1 - L.y0, res = clamp(Math.sqrt(w * h / 45000), .2, 1), r = Math.round(res * 100) / 100;
+// la rejilla del piso: celdas de 10 cm a 1 m según el tamaño (hasta unas 45 000)
+function rejilla(pi) { const L = OW.limites(pi), w = L.x1 - L.x0, h = L.y1 - L.y0, res = clamp(Math.sqrt(w * h / 45000), .1, 1), r = Math.round(res * 100) / 100;
   return { x0: L.x0, y0: L.y0, nx: Math.max(2, Math.ceil(w / r)), ny: Math.max(2, Math.ceil(h / r)), res: r }; }
 // el AP como lo calcula el motor: con el canal automático y el ancho elegido
 OW.apCalc = function (a) { const r = {}; for (const [b, x] of Object.entries(a.radios || {})) r[b] = Object.assign({}, x, { canal: x.canal || x.canalAuto || 0, ancho: x.ancho || aj().anchos[b] || D.BANDAS[b].ancho }); return Object.assign({}, a, { radios: r }); };

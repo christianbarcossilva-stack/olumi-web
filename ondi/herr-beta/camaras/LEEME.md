@@ -2,6 +2,13 @@
 
 Diseño de CCTV sobre el plano: cobertura DORI con la lente real de cada modelo, paredes que tapan, vista 3D con los píxeles de la cámara, grabación, informe para el cliente. Esta carpeta es la versión en prueba (la usa la app de Ondi beta); lo publicado sigue en `ondi/herr/camaras/`.
 
+## 1/1/2027: con el dedo y la primera vez (Christian: «que se vean y sean más certeras a la hora de usarse»)
+- **Lupa** (`comun/lupa.js`, también en Ondi Wifi): en el celular y la tableta agranda lo que tapa el dedo. Paredes, personas, autos, rack y access points quedan donde se suelta; medir y la escala se marcan con dos toques, una punta y la otra.
+- **Elegir una cámara de la lista** en el celular mandaba el plano afuera de la pantalla: `centrarEn` usa lo que deja libre la hoja y no mueve nada si ya se ve.
+- **La guía** tiene un botón que hace cada paso, textos propios para el dedo, y el plano se corre para que no lo tape.
+- **Ondi Wifi**: el mapa se calcula cada 10 cm en lugares chicos (antes 20): los bordes detrás de las paredes salen lisos.
+- Prueba: `servidor/pruebas/herr/dedo.js`.
+
 ## Lo nuevo (comparado con JVSG IP Video System Design Tool, IPVM Camera Calculator, CCTV Design Tool y Axis Site Designer)
 - **Catálogo de 32 modelos** (antes 19), con las marcas que más se instalan en la región: Hikvision, Dahua, Intelbras, Uniview, TP-Link VIGI, Hanwha, Ubiquiti, Axis y Reolink. Cada renglón lleva la hoja de datos de donde sale (nombre y enlace), y ahora también el consumo PoE (`w`), la protección (`ip`) y el WDR. Con el consumo de la hoja, el PoE deja de ser «estimado». Cómo sumar un modelo: el comentario de arriba de `catalogo.js`.
 - **Mis modelos**: una cámara armada a mano (resolución, sensor, focal, ángulo) se guarda como un modelo más; los proyectos que la usan la llevan adentro (`P.mios`), así se abren igual en otra compu o en Ondi.

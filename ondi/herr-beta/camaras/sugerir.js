@@ -9,11 +9,11 @@
      pared tapa la línea a la zona) y después se calcula de verdad la cobertura con paredes, obstáculos y, de noche, la luz.
    - Se apunta al centro de la zona, con la inclinación que pone el centro de la imagen en el centro de la zona.
    Gana la que cumple con más margen y, entre las que cumplen, la más simple: menos resolución, lente fija, más baja. */
-import { DORI, RAD } from './optica.js?v=6';
-import { CATALOGO } from './catalogo.js?v=6';
-import { cobertura, bordes, esquinas, tapado, dentro } from './cobertura.js?v=6';
-import { cumplimiento, CUMPLE } from './zonas.js?v=6';
-import { lenteDe, datosCam } from './estado.js?v=6';
+import { DORI, RAD } from './optica.js?v=7';
+import { CATALOGO } from './catalogo.js?v=7';
+import { cobertura, bordes, esquinas, tapado, dentro } from './cobertura.js?v=7';
+import { cumplimiento, CUMPLE } from './zonas.js?v=7';
+import { lenteDe, datosCam } from './estado.js?v=7';
 
 const hz = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const dSeg = (q, w) => { const dx = w.b[0] - w.a[0], dy = w.b[1] - w.a[1], l2 = dx * dx + dy * dy || 1e-9, t = Math.max(0, Math.min(1, ((q[0] - w.a[0]) * dx + (q[1] - w.a[1]) * dy) / l2)); return Math.hypot(w.a[0] + dx * t - q[0], w.a[1] + dy * t - q[1]); };

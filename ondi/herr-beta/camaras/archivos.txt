@@ -22,6 +22,7 @@ olumi/app/vendor/pdfjs/pdf.min.js
 olumi/app/vendor/pdfjs/pdf.worker.min.js
 # informe en PDF (módulo común con Ondi Wifi)
 ondi/herr/comun/informe.js
+ondi/herr/comun/lupa.js
 # letra de Ondi (Oxanium, Barlow, IBM Plex Mono): la misma de ondi/, con ruta relativa
 letras/barlow-400.woff2
 letras/barlow-500.woff2

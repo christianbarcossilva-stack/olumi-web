@@ -3,10 +3,10 @@
 // Sale con 1 si algo no da.
 const HERR = process.env.HERR || 'herr-beta';
 const B = `../../../../ondi/${HERR}/camaras/`;
-const S = await import(B + 'sugerir.js?v=6'), E = await import(B + 'estado.js?v=6'), X = await import(B + 'dxf.js?v=6');
-const { cobertura, bordes } = await import(B + 'cobertura.js?v=6'), { cumplimiento, CUMPLE } = await import(B + 'zonas.js?v=6');
-const { perfil, anguloCara } = await import(B + 'perfil.js?v=6'), { resumen } = await import(B + 'optica.js?v=6');
-const C = await import(B + 'catalogo.js?v=6');
+const S = await import(B + 'sugerir.js?v=7'), E = await import(B + 'estado.js?v=7'), X = await import(B + 'dxf.js?v=7');
+const { cobertura, bordes } = await import(B + 'cobertura.js?v=7'), { cumplimiento, CUMPLE } = await import(B + 'zonas.js?v=7');
+const { perfil, anguloCara } = await import(B + 'perfil.js?v=7'), { resumen } = await import(B + 'optica.js?v=7');
+const C = await import(B + 'catalogo.js?v=7');
 
 let fallas = 0; const ok = (c, m) => { console.log((c ? '  bien  ' : '  FALLA ') + m); if (!c) fallas++; };
 const f1 = (x, n = 1) => x.toFixed(n).replace('.', ',');
