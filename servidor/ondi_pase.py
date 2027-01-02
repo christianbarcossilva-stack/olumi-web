@@ -17,7 +17,7 @@ rep('<meta name="robots" content="noindex">\n', '')
 s, _k = re.subn(r'(<meta name="ondi-version" content=")[^"]*', lambda x: x[1] + 'ondi-app-v%d' % n, s)   # la que compara aldia.js con version.json
 if _k != 1: sys.exit('No encontré la versión de la página')
 rep('<title>Ondi · versión de prueba</title>', '<meta name="description" content="Ondi by Unity Tech: monitoreo multicliente de redes, cámaras y sensores, con la maqueta 3D de cada predio.">\n<meta name="mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">\n<meta name="apple-mobile-web-app-title" content="Ondi">\n<link rel="manifest" href="manifest.webmanifest">\n<title>Ondi</title>')
-rep('href="../app/icono-192.png"', 'href="icono-192.png"'); rep('href="../app/icono-180.png"', 'href="icono-180.png"')
+rep('href="../app/icono-180.png"', 'href="icono-180.png?v=2"')
 s, k = re.subn(r'<div class="beta"[^>]*>.*?</div>\n', '', s, count=1)   # desde el 13/12 lleva id="betab"; el código que lo busca se fija si está
 if k != 1: sys.exit('No encontré el cartel de prueba')
 # la beta le guarda 30 px al cartel; la oficial no lo tiene, así que lo que va pegado arriba empieza en el borde (en el teléfono, debajo de la muesca)
