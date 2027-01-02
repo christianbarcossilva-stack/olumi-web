@@ -5,6 +5,7 @@
 //   { accion: 'config' }   + Authorization: Bearer   → equipos cargados a mano con IP, cada cuánto revisar
 //   { accion: 'reporte', estados, cola } + Bearer    → estado de cada equipo; abre y cierra alertas como ondi-unifi
 //   { accion: 'puertos', equipos } + Bearer          → lectura SNMP de switches y routers (puertos, tráfico, vecinos, MAC) cada 5 minutos
+//   { accion: 'incendio', centrales, eventos, ajenas } + Bearer → centrales de incendio, solo lectura (ondi-1.7.sql). Nunca viaja una orden hacia la central
 // Publicar: Supabase → Edge Functions → nombre "ondi-integrador", con Verify JWT apagado.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
@@ -26,7 +27,17 @@ async function comunidadDe(o: string, s: string) {
   const { data } = await db.from('ondi_secretos').select('value').eq('org_id', o).eq('scope', s).eq('kind', 'snmp').maybeSingle();
   return data ? String(data.value || '') : '';
 }
-const firma = async (eqs: any[], com: string) => (await sha(JSON.stringify([eqs.map((e) => [e.id, e.ip, e.puerto || 0, conSNMP(e)]), com]))).slice(0, 16);
+// centrales de incendio del cliente, con su clave DC-09 si tiene. null = no se pudo leer (el integrador sigue con las que ya conoce)
+async function incendioDe(o: string, s: string) {
+  const { data: L, error } = await db.from('ondi_incendio').select('id,nombre,via,conf,limpia').eq('org_id', o).eq('site_id', s).order('id');
+  if (error) return null;
+  if (!L.length) return { puerto: 0, centrales: [] };
+  const { data: K, error: e2 } = await db.from('ondi_secretos').select('scope,value').eq('org_id', o).eq('kind', 'incendio').like('scope', s.replace(/[%_\\]/g, '\\$&') + '/%');
+  if (e2) return null;
+  const C = new Map((K || []).map((k: any) => [k.scope, k.value]));
+  return { puerto: (L.find((x: any) => x.via === 'dc09') || { conf: {} }).conf.puerto || 0, centrales: L.map((x: any) => ({ ...x.conf, id: x.id, nombre: x.nombre, via: x.via, limpia: x.limpia || '', clave: C.get(s + '/' + x.id) || '' })) };
+}
+const firma = async (eqs: any[], com: string, inc: any) => (await sha(JSON.stringify([eqs.map((e) => [e.id, e.ip, e.puerto || 0, conSNMP(e)]), com, ...(inc && inc.centrales.length ? [inc] : [])]))).slice(0, 16);
 const n = (v: unknown) => { const x = Number(v); return Number.isFinite(x) ? x : null; };
 const ent = (v: unknown, max = 2147483647) => { const x = n(v); return x == null ? null : Math.max(-1, Math.min(max, Math.round(x))); };
 
@@ -83,12 +94,23 @@ Deno.serve(async (req) => {
     if (tok.length < 30) return json({ error: 'Falta el enlace.' }, 401);
     const { data: it } = await db.from('ondi_integradores').select('*').eq('token_hash', await sha(tok)).maybeSingle();
     if (!it || it.estado !== 'activo') return json({ error: it ? 'Este integrador fue dado de baja o pasado a otra máquina.' : 'Enlace desconocido.' }, it ? 410 : 401);
-    const [eqs, com] = await Promise.all([equiposDe(it.org_id, it.site_id), comunidadDe(it.org_id, it.site_id)]), cfg = await firma(eqs, com), now = new Date().toISOString();
+    if (b.accion === 'incendio') {
+      const C = Array.isArray(b.centrales) ? b.centrales.slice(0, 40) : [], E = Array.isArray(b.eventos) ? b.eventos.slice(0, 500) : [], aj: Record<string, string> = {};
+      if (b.ajenas && typeof b.ajenas === 'object') for (const [k, v] of Object.entries(b.ajenas).slice(0, 20)) if (/^[0-9A-F]{3,16}$/.test(k)) aj[k] = txt(v, 45);
+      const { data: faltan, error } = await db.rpc('ondi_incendio_reporte', { i: it.id, centrales: C, eventos: E, ajenas: aj });
+      if (error) throw error;
+      if (faltan) { // se avisa ya, sin esperar la vuelta de cada 5 minutos; si no sale, lo toma esa vuelta
+        const { data: c } = await db.from('ondi_config').select('v').eq('k', 'cron').maybeSingle();
+        if (c && c.v) await fetch(Deno.env.get('SUPABASE_URL') + '/functions/v1/ondi-unifi', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-ondi-cron': c.v }, body: '{"accion":"avisar"}', signal: AbortSignal.timeout(15000) }).catch(() => null);
+      }
+      return json({ ok: true });
+    }
+    const [eqs, com, inc] = await Promise.all([equiposDe(it.org_id, it.site_id), comunidadDe(it.org_id, it.site_id), incendioDe(it.org_id, it.site_id)]), cfg = await firma(eqs, com, inc), now = new Date().toISOString();
 
     if (b.accion === 'config') {
       await db.from('ondi_integradores').update({ visto: now, ...quien }).eq('id', it.id);
       return json({ equipos: eqs.map((e: any) => ({ id: e.id, nombre: e.nombre, ip: e.ip, puerto: e.puerto || 0, snmp: conSNMP(e) })), intervalo: 60, cfg,
-        snmp: com ? { comunidad: com, intervalo: 300 } : null });
+        snmp: com ? { comunidad: com, intervalo: 300 } : null, incendio: inc });
     }
 
     if (b.accion === 'puertos') {

@@ -1,6 +1,7 @@
 // Ondi Integrador (Unity Tech): corre en una máquina virtual del cliente, revisa los equipos que la instaladora
-// cargó en Ondi (ping o puerto) y reporta su estado. Solo sale por HTTPS (443) hacia Ondi: no abre puertos,
-// no recibe órdenes y no guarda contraseñas. La configuración vive en Ondi; acá queda solo el token de enlace.
+// cargó en Ondi (ping o puerto) y reporta su estado. Solo sale por HTTPS (443) hacia Ondi: no recibe órdenes,
+// no guarda contraseñas y no abre puertos, salvo que se cargue una central de incendio que avisa por DC-09
+// (ahí escucha en un puerto, solo para la red del cliente). La configuración vive en Ondi; acá queda solo el token de enlace.
 //
 //	ondi-integrador                 primera vez: pide el código, se enlaza, se instala y arranca
 //	ondi-integrador enlazar CODIGO  se enlaza con el código que da Ondi (Cliente → Integraciones)
@@ -9,16 +10,19 @@
 //	ondi-integrador estado          enlace, último reporte y reportes guardados sin internet
 //	ondi-integrador correr          lo que corre el servicio
 //	ondi-integrador snmp IP COMUNIDAD  prueba la lectura de un switch (puertos, vecinos, MAC) y la muestra
+//	ondi-integrador incendio IP[:PUERTO] [UNIDAD] [notifier | FUNCION DIRECCION CANTIDAD]  lee una central o un módulo de contactos y lo muestra
 package main
 
 import (
 	"bufio"
 	"fmt"
+	"net"
 	"os"
+	"strconv"
 	"strings"
 )
 
-const VERSION = "1.3.0"
+const VERSION = "1.4.0"
 
 func main() {
 	arg := func(i int) string {
@@ -41,12 +45,14 @@ func main() {
 		estado()
 	case "snmp":
 		err = probarSNMP(arg(2), arg(3))
+	case "incendio":
+		err = probarIncendio(os.Args[2:])
 	case "version":
 		fmt.Println("Ondi Integrador", VERSION)
 	case "":
 		err = guiado()
 	default:
-		fmt.Println("Comandos: enlazar CODIGO · instalar · desinstalar · estado · snmp IP COMUNIDAD · version")
+		fmt.Println("Comandos: enlazar CODIGO · instalar · desinstalar · estado · snmp IP COMUNIDAD · incendio IP · version")
 		os.Exit(2)
 	}
 	if err != nil {
@@ -120,5 +126,49 @@ func probarSNMP(ip, com string) error {
 		fmt.Printf("%-12s %-22s %s%s\n", p.Nombre, est, p.Alias, x)
 	}
 	fmt.Printf("\n%d puertos físicos · %d MAC con IP (ARP) · %d pedidos en %d ms\n", n, len(r.ARP), r.Pedidos, r.MS)
+	return nil
+}
+
+// para el técnico: lo que lee de la central o del módulo de contactos. Solo lectura
+func probarIncendio(a []string) error {
+	if len(a) == 0 {
+		return fmt.Errorf("uso: ondi-integrador incendio IP[:PUERTO] [UNIDAD] [notifier | FUNCION DIRECCION CANTIDAD]")
+	}
+	num := func(i, d int) int {
+		if i < len(a) {
+			if n, err := strconv.Atoi(a[i]); err == nil {
+				return n
+			}
+		}
+		return d
+	}
+	ip, puerto := a[0], 502
+	if h, p, err := net.SplitHostPort(a[0]); err == nil {
+		ip = h
+		puerto, _ = strconv.Atoi(p)
+	}
+	m, err := abrirModbus(ip, puerto, num(1, 1))
+	if err != nil {
+		return err
+	}
+	defer m.c.Close()
+	if len(a) > 2 && a[2] == "notifier" {
+		L, err := leerNotifier(m, num(3, 1))
+		for _, c := range L {
+			fmt.Printf("%-12s %-8s %s\n", c.Clase, c.Punto, c.Texto)
+		}
+		if err == nil {
+			fmt.Printf("\n%d cosas activas\n", len(L))
+		}
+		return err
+	}
+	fc, dir, n := num(2, 2), num(3, 0), num(4, 8)
+	v, err := m.leer(fc, dir, n)
+	if err != nil {
+		return err
+	}
+	for i, x := range v {
+		fmt.Printf("Entrada %d: %d\n", dir+i, x)
+	}
 	return nil
 }

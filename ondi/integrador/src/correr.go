@@ -175,8 +175,10 @@ func correr() {
 		previo    = map[string]Estado{}
 		cola      []Pendiente
 		sw        = &lectorSW{}
+		inc       = nuevoGestorInc() // centrales de incendio (incendio.go)
 	)
 	go sw.correr()
+	go inc.correr()
 	b, _ := os.ReadFile(archivo("cola.json"))
 	json.Unmarshal(b, &cola)
 	for {
@@ -191,6 +193,7 @@ func correr() {
 				Intervalo int
 				Cfg       string
 				SNMP      *ConfSNMP
+				Incendio  *ConfInc
 			}
 			if err := pedir(c.Token, map[string]any{"accion": "config"}, &r); err != nil {
 				log.Print(err)
@@ -202,6 +205,9 @@ func correr() {
 				intervalo = r.Intervalo
 			}
 			sw.poner(c.Token, equipos, r.SNMP)
+			if r.Incendio != nil { // si Ondi no la pudo leer, sigue con la que tiene
+				inc.poner(c.Token, *r.Incendio)
+			}
 			log.Printf("Configuración: %d equipos para revisar", len(equipos))
 		}
 		t0 := time.Now()
