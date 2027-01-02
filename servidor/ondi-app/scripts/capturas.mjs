@@ -60,7 +60,7 @@ for (const [eq, nombre, tema, escena] of TOMAS.filter(t => !process.env.SOLO || 
   if (escena === 'caida-ver') await toca('Ir al lugar');
   if (escena === 'maqueta' || escena === 'caida-ver') {
     await pg.waitForSelector('iframe[src*="/motor/"]', { timeout: 60000 });   // la maqueta es el motor 3D común, en un iframe
-    await pg.frameLocator('iframe[src*="/motor/"]').locator('canvas').first().waitFor({ timeout: 90000 }); await pg.waitForTimeout(45000);   // que la maqueta termine de dibujarse (acá va sin placa de video)
+    await pg.frameLocator('iframe[src*="/motor/"]').locator('canvas').first().waitFor({ timeout: 90000 }); await pg.waitForTimeout(+process.env.ESPERA || 45000);   // que la maqueta termine de dibujarse (acá va sin placa de video)
   }
   {
     await pg.evaluate(() => { document.activeElement?.blur(); scrollTo(0, 0); }); await pg.waitForTimeout(1500);
