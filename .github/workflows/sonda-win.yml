@@ -1,0 +1,21 @@
+name: Sonda Windows (temporal)
+on: { push: { branches: ['eq-sonda-win'] } }
+jobs:
+  w:
+    strategy: { fail-fast: false, matrix: { os: [windows-2022, windows-2025] } }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: '1.24.x' }
+      - shell: pwsh
+        continue-on-error: true
+        run: |
+          tracert -d -h 6 -w 1000 1.1.1.1
+          cd ondi/scanner/src
+          go test -c -o C:\s\t.exe .
+          C:\s\t.exe "-test.run=SondaLocal" -test.v
+          docker images
+          $img = (docker images --format "{{.Repository}}:{{.Tag}}" | Select-String "servercore|nanoserver" | Select-Object -First 1).ToString()
+          if (-not $img) { $img = if ("${{ matrix.os }}" -eq "windows-2022") {"mcr.microsoft.com/windows/servercore:ltsc2022"} else {"mcr.microsoft.com/windows/servercore:ltsc2025"} }
+          docker run --rm -v C:\s:C:\s $img cmd /c "tracert -d -h 3 -w 1000 1.1.1.1 & C:\s\t.exe -test.run=SondaLocal -test.v"
