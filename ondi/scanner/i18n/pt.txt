@@ -525,3 +525,135 @@ deme2f|Vidro
 5ws2v4|Translúcido: dá para ver o fundo
 71t5zr|Versão de teste: experimente os dois estilos e diga qual fica.
 ju454a|MAC privado (celular ou notebook)
+3qbnxv|Está no relatório
+6jr1v4|Adicionar ao relatório
+813x2e|Medindo…
+b2u8oh|Com mais algumas voltas eu digo o que está acontecendo.
+4xnb4p|Tudo chega bem
+dm1w8d|Nada se perde no caminho. Se cai de vez em quando, deixe rodando até acontecer.
+dvy65k|Não chega nem ao seu roteador
+3lejkr|O problema está aqui dentro: entre este computador e o roteador.
+1yu6fd|Verifique o cabo ou o Wi-Fi, se o roteador está ligado e se este computador tem um IP desta rede.
+3y6zxw|Seu roteador responde, mas dali não sai
+6k6qwo|A rede interna funciona. O corte está entre o seu roteador e a operadora.
+8569kw|Veja a luz de internet do roteador ou da ONT e o cabo ou a fibra que chega. Se estiver tudo certo, ligue para a operadora.
+9ny4a4|O corte está na operadora
+4rkoar|Sua rede e seu roteador funcionam: o corte começa no salto {n}.
+6fy8j5|Ligue para a operadora e passe este resultado: adicione ao relatório.
+7wh6dr|O destino não responde ao ping, mas está lá
+8prxd6|Muitos equipamentos têm o ping desligado. A página dele responde, então não é um corte.
+57tyxc|Para ver se algo se perde, tente 1.1.1.1.
+6ohxgx|Pacotes estão se perdendo na sua rede
+53z1f1|Eles se perdem antes de sair do roteador: não é a operadora.
+1ti3fm|Por cabo: tente outro cabo e outra porta. Por Wi-Fi: chegue mais perto ou veja «Canal mais livre».
+3xni5g|Pacotes estão se perdendo na operadora
+2ry1f7|Sua rede está bem. A perda começa no salto {n} e continua até o fim.
+1v76y1|Só o destino perde
+2cpjd1|O caminho está bem até o fim: quem falha é esse equipamento, ou ele responde pouco ao ping.
+c8n33a|Tente outro destino para ter certeza.
+j5jvfp|A internet funciona, o que falha é o DNS
+14ivrm|Os pacotes chegam, mas este computador não consegue descobrir o endereço dos sites.
+7c5mx3|Troque o DNS do roteador ou do computador por 1.1.1.1 ou 8.8.8.8.
+7ltycg|A demora começa na sua rede
+8va1d8|Chegar ao roteador já demora demais. Por cabo deve ser menos de 2 ms.
+dyd420|Se for Wi-Fi, chegue mais perto ou troque de canal. Se for cabo, veja se algo está usando toda a rede.
+56jnld|Chega, mas demora
+5ylyaq|Nada se perde, mas a demora aparece no salto {n}.
+11nwd5|Se o destino está em outro continente, é normal. Se não, avise a operadora.
+ada48b|Destino
+ymhghy|Seu roteador
+ammyoa|Outro roteador
+8o7l95|Operadora ou internet
+5btt1z|Até onde
+7mebtg|Começar
+74onli|Percorre cada roteador entre este computador e o destino, uma vez por segundo, e diz se o problema é da sua rede ou da operadora.
+76y6ri|Não responde
+26kapn|corta aqui
+hajiln|não avisa, não é um corte
+76yto6|perde {p} %
+9c5i8n|não perde
+ap89md|voltas: {n}
+97dnaz|o DNS não responde
+5gcpfx|(oculta)
+7pgz8h|As redes ao redor em cada canal
+7p7db0|sua rede
+3yltlf|outras redes: {n}
+200ggn|sem outras redes
+40wiv5|O mais livre é o {c}
+a069cy|É um canal compartilhado com radares (DFS): o roteador pode ter que sair dele.
+cvo3li|«{r}» já está em um bom canal ({c})
+6oobd0|Não é preciso trocar.
+awxgey|«{r}» está no {c} ({n}).
+a1zzos|«{r}» está no {c}, no meio de dois: se sobrepõe às redes dos dois lados.
+b28fmw|No {c}: {n}.
+8abwgz|Troca-se na página do roteador ou do access point, na parte de Wi-Fi.
+4djpec|Escutando as redes ao redor…
+9qzag1|A primeira vez pode demorar alguns segundos.
+48uam8|Falta a permissão de localização
+1qlh5m|O sistema só mostra as redes Wi-Fi aos programas que têm essa permissão.
+2m589q|No Windows: Configurações → Privacidade e segurança → Localização, ligue e permita que os aplicativos da área de trabalho a usem. No Mac: Ajustes do Sistema → Privacidade e Segurança → Serviços de Localização → Ondi Scanner.
+57jot4|Nenhuma rede Wi-Fi à vista
+3mjh6l|Este computador não tem Wi-Fi, ou está desligado. Ligue: não é preciso se conectar a nenhuma rede.
+6an16q|Banda
+a9ucop|Nesta banda: {n}
+97gav1|outras redes: {n} · a mais forte, {s} dBm
+3b0zpx|a sua
+9w5v2v|As redes, uma por uma
+5d96dt|Canal
+ausz3t|Sinal
+11xk8l|Este computador dá o sinal aproximado.
+79gl71|Com a rede cheia, a resposta passa de {a} para {b}.
+6w34m1|O link está preso em 100 Mb/s
+7k55sv|Os dois sentidos dão quase 100 exatos: alguma parte do cabo negociou a 100 e não a 1000.
+w4gkjh|Costuma ser um par mal crimpado, um cabo de 4 fios ou uma porta antiga. Tente outro cabo e outra porta.
+4009el|Gigabit completo
+aegq7e|O cabo, as portas e os dois computadores rendem o que devem.
+asrdjg|Um sentido está muito pior que o outro
+84z8p5|{a} de um lado e {b} do outro.
+7nl6md|Por cabo: outro cabo e outra porta. Por Wi-Fi: pode ser a distância.
+cwmpbi|Boa velocidade
+a9tuvi|Sobra para câmeras, telefonia e trabalho. Se for cabo gigabit, deveria dar mais de 900.
+a3z26t|Velocidade justa
+ary6e2|Por Wi-Fi é comum. Por cabo não: algo está freando.
+57g2k7|Por Wi-Fi, tente mais perto ou em 5 GHz. Por cabo, tente outro cabo e outra porta.
+4dtixa|Muito lenta
+3kbceb|Assim as câmeras e as chamadas vão cair.
+4zcpb5|Por Wi-Fi, chegue mais perto do access point ou adicione um. Por cabo, troque-o.
+51v91r|Do computador ao celular
+37q6fm|Do outro para este
+7qlppt|Do celular ao computador
+vbjtuq|Deste para o outro
+dao8zi|Contra {o}
+dsl90v|Mede o Wi-Fi entre este celular e o computador, sem usar a internet. Fique onde quiser saber se chega bem.
+87okd2|Medir daqui
+8aklia|Mede quanto passa de verdade entre dois computadores da mesma rede, sem usar a internet. Os dois precisam estar com o Ondi Scanner aberto.
+cwao09|Em um computador
+boah4t|Está esperando. No outro computador escolha «{e}» e digite este código:
+3ymz83|Mediu: {o}
+2zoh3r|Parar de esperar
+2jkmx2|Espera até 10 minutos e mostra um código.
+92so4r|Esperar a medição
+14iicx|Se o sistema perguntar se pode receber conexões, toque em Permitir (redes privadas).
+dkbxqp|No outro
+ci67yb|IP do outro
+apemmu|Código
+993awu|Medir
+35z5pl|Buscar computadores esperando
+4fyd9m|Nenhum respondeu. Digite o IP que o outro mostra.
+53nzjn|Onde corta?
+6tjq7u|Onde
+8y40da|Perdidos
+7miecb|Canal mais livre
+216enp|Redes
+6kjoai|A mais forte
+9h6t4a|Velocidade real
+6gymhc|Onde a internet corta, qual canal de Wi-Fi está mais livre e a velocidade real da rede
+7yegox|Diagnóstico
+42t6fr|Diagnóstico da conexão
+4rj0cj|Digite um IP ou um nome, por exemplo 1.1.1.1 ou exemplo.com.
+9h9kro|{h} não foi encontrado: o nome está errado ou o DNS não funciona. Tente 1.1.1.1.
+d1di7t|Outro programa está usando a porta da medição. Feche o outro Ondi Scanner e tente de novo.
+b8sg1f|Não responde. Verifique se no outro computador está ligado «Esperar a medição», se estão na mesma rede e se o firewall dele deixa o Ondi Scanner entrar.
+5mi4eq|Esse código não é o certo. Veja o que o outro computador mostra.
+2m1oop|Digite o IP do outro computador e o código de 6 números que ele mostra.
+bmumis|A conexão com o computador caiu.

@@ -525,3 +525,135 @@ deme2f|Glass
 5ws2v4|Translucent: the background shows through
 71t5zr|Test version: try both styles and tell us which one stays.
 ju454a|Private MAC (phone or laptop)
+3qbnxv|In the report
+6jr1v4|Add to report
+813x2e|Measuring…
+b2u8oh|A few more rounds and I’ll tell you what’s going on.
+4xnb4p|Everything gets through
+dm1w8d|Nothing is lost along the way. If it drops now and then, leave it running until it happens.
+dvy65k|It doesn’t even reach your router
+3lejkr|The problem is in here: between this computer and the router.
+1yu6fd|Check the cable or the Wi-Fi, that the router is on and that this computer has an IP from this network.
+3y6zxw|Your router answers, but nothing gets past it
+6k6qwo|The inside network works. The break is between your router and the provider.
+8569kw|Check the internet light on the router or ONT and the incoming cable or fiber. If all looks fine, call your provider.
+9ny4a4|The break is at the provider
+4rkoar|Your network and router work: the break starts at hop {n}.
+6fy8j5|Call your provider and give them this result: add it to the report.
+7wh6dr|The destination doesn’t answer ping, but it’s there
+8prxd6|Many devices have it turned off. Its web page answers, so this is not an outage.
+57tyxc|To see whether anything gets lost, try 1.1.1.1.
+6ohxgx|Packets are being lost in your network
+53z1f1|They are lost before leaving the router: it’s not the provider.
+1ti3fm|Wired: try another cable and another port. Wi-Fi: move closer or check “Clearest channel”.
+3xni5g|Packets are being lost at the provider
+2ry1f7|Your network is fine. Loss starts at hop {n} and continues to the end.
+1v76y1|Only the destination loses packets
+2cpjd1|The path is fine all the way: that device is failing, or it answers ping poorly.
+c8n33a|Try another destination to be sure.
+j5jvfp|Internet works, DNS is what’s failing
+14ivrm|Packets arrive, but this computer can’t look up website addresses.
+7c5mx3|Change the DNS on the router or computer to 1.1.1.1 or 8.8.8.8.
+7ltycg|The delay starts in your network
+8va1d8|Reaching the router already takes too long. Wired, it should be under 2 ms.
+dyd420|On Wi-Fi, move closer or change channel. Wired, check whether something is using the whole network.
+56jnld|It gets there, but slowly
+5ylyaq|Nothing is lost, but the delay shows up at hop {n}.
+11nwd5|If the destination is on another continent this is normal. If not, tell your provider.
+ada48b|Destination
+ymhghy|Your router
+ammyoa|Another router
+8o7l95|Provider or internet
+5btt1z|Destination to test
+7mebtg|Start
+74onli|Goes through every router between this computer and the destination, once per second, and tells you whether the problem is in your network or at the provider.
+76y6ri|No answer
+26kapn|breaks here
+hajiln|stays silent, not a break
+76yto6|loses {p} %
+9c5i8n|no loss
+ap89md|rounds: {n}
+97dnaz|DNS doesn’t answer
+5gcpfx|(hidden)
+7pgz8h|Nearby networks on each channel
+7p7db0|your network
+3yltlf|other networks: {n}
+200ggn|no other networks
+40wiv5|The clearest is {c}
+a069cy|It is a channel shared with radar (DFS): the router may have to leave it.
+cvo3li|“{r}” is already on a good channel ({c})
+6oobd0|No need to change it.
+awxgey|“{r}” is on {c} ({n}).
+a1zzos|“{r}” is on {c}, halfway between two: it overlaps with networks on both sides.
+b28fmw|On {c}: {n}.
+8abwgz|Change it on the router’s or access point’s page, in the Wi-Fi section.
+4djpec|Listening to nearby networks…
+9qzag1|The first time may take a few seconds.
+48uam8|Location permission is missing
+1qlh5m|The system only shows Wi-Fi networks to programs that have it.
+2m589q|On Windows: Settings → Privacy & security → Location, turn it on and let desktop apps use it. On Mac: System Settings → Privacy & Security → Location Services → Ondi Scanner.
+57jot4|No Wi-Fi networks in sight
+3mjh6l|This computer has no Wi-Fi, or it’s off. Turn it on: there’s no need to join a network.
+6an16q|Band
+a9ucop|On this band: {n}
+97gav1|other networks: {n} · strongest, {s} dBm
+3b0zpx|yours
+9w5v2v|Networks, one by one
+5d96dt|Channel
+ausz3t|Signal
+11xk8l|This computer gives an approximate signal.
+79gl71|With the network full, response goes from {a} to {b}.
+6w34m1|The link is stuck at 100 Mb/s
+7k55sv|Both directions give almost exactly 100: some part of the cabling negotiated 100 instead of 1000.
+w4gkjh|It’s usually a badly crimped pair, a 4-wire cable or an old port. Try another cable and another port.
+4009el|Full gigabit
+aegq7e|The cable, the ports and both computers perform as they should.
+asrdjg|One direction is much worse than the other
+84z8p5|{a} one way and {b} the other.
+7nl6md|Wired: another cable and another port. Wi-Fi: it may be the distance.
+cwmpbi|Good speed
+a9tuvi|More than enough for cameras, phones and work. If it’s gigabit cable, it should give over 900.
+a3z26t|Just enough speed
+ary6e2|On Wi-Fi this is common. Wired it isn’t: something is slowing it down.
+57g2k7|On Wi-Fi, try closer or on 5 GHz. Wired, try another cable and another port.
+4dtixa|Very slow
+3kbceb|Cameras and calls will drop like this.
+4zcpb5|On Wi-Fi, move closer to the access point or add one. Wired, replace the cable.
+51v91r|Computer to phone
+37q6fm|From the other to this one
+7qlppt|Phone to computer
+vbjtuq|From this one to the other
+dao8zi|Against {o}
+dsl90v|Measures the Wi-Fi between this phone and the computer, without using the internet. Stand wherever you want to check coverage.
+87okd2|Measure from here
+8aklia|Measures how much really gets through between two computers on the same network, without using the internet. Both need Ondi Scanner open.
+cwao09|On one computer
+boah4t|It’s waiting. On the other computer choose “{e}” and enter this code:
+3ymz83|Measured by: {o}
+2zoh3r|Stop waiting
+2jkmx2|Waits for up to 10 minutes and shows a code.
+92so4r|Wait for the test
+14iicx|If the system asks whether it can receive connections, tap Allow (private networks).
+dkbxqp|On the other one
+ci67yb|IP of the other one
+apemmu|Code
+993awu|Measure
+35z5pl|Find waiting computers
+4fyd9m|None answered. Type the IP shown on the other one.
+53nzjn|Where does it break?
+6tjq7u|Where
+8y40da|Lost
+7miecb|Clearest channel
+216enp|Networks
+6kjoai|Strongest
+9h6t4a|Real speed
+6gymhc|Where the internet breaks, which Wi-Fi channel is clearest and the real speed of the network
+7yegox|Diagnostics
+42t6fr|Connection diagnostics
+4rj0cj|Enter an IP or a name, for example 1.1.1.1 or example.com.
+9h9kro|{h} was not found: either the name is wrong or DNS isn’t working. Try 1.1.1.1.
+d1di7t|Another program is using the test port. Close the other Ondi Scanner and try again.
+b8sg1f|No answer. Check that “Wait for the test” is on at the other computer, that both are on the same network and that its firewall lets Ondi Scanner in.
+5mi4eq|That’s not the code. Check the one shown on the other computer.
+2m1oop|Enter the other computer’s IP and the 6-digit code it shows.
+bmumis|The connection to the computer was lost.

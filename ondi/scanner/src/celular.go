@@ -195,9 +195,9 @@ func celServir(w http.ResponseWriter, r *http.Request) {
 		}
 		cel.Unlock()
 		celEntrar(w, T("Ese código no es. Fijate el que muestra la compu."))
-	case p == "/api/escanear" || p == "/api/ultimo" || p == "/api/wol" || p == "/api/estado" || p == "/api/lugares" || p == "/api/marca" || p == "/api/informe" || p == "/api/ping" || p == "/api/idioma":
+	case p == "/api/escanear" || p == "/api/ultimo" || p == "/api/wol" || p == "/api/estado" || p == "/api/lugares" || p == "/api/marca" || p == "/api/informe" || p == "/api/ping" || p == "/api/idioma" || p == "/api/camino" || p == "/api/diagnostico" || p == "/api/velcel":
 		mainMux.ServeHTTP(w, r) // cada una mira la clave del teléfono (deLaUI)
-	case p == "/estilo.css" || p == "/app.js" || p == "/icono.svg" || p == "/qr.js" || p == "/informe" || p == "/traducir.js" || p == "/ondi/herr/escaneo/visual.js" || p == "/idiomas.js" || p == "/ondi.svg" || p == "/tema.js" || strings.HasPrefix(p, "/letras/") && strings.HasSuffix(p, ".woff2") && !strings.Contains(p[1:], ".."):
+	case p == "/estilo.css" || p == "/app.js" || p == "/diag.js" || p == "/icono.svg" || p == "/qr.js" || p == "/informe" || p == "/traducir.js" || p == "/ondi/herr/escaneo/visual.js" || p == "/idiomas.js" || p == "/ondi.svg" || p == "/tema.js" || strings.HasPrefix(p, "/letras/") && strings.HasSuffix(p, ".woff2") && !strings.Contains(p[1:], ".."):
 		mainMux.ServeHTTP(w, r)
 	default:
 		http.NotFound(w, r)

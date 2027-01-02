@@ -525,3 +525,135 @@ deme2f|Glas
 5ws2v4|Durchscheinend: der Hintergrund ist sichtbar
 71t5zr|Testversion: Probieren Sie beide Stile aus und sagen Sie uns, welcher bleibt.
 ju454a|Private MAC (Handy oder Notebook)
+3qbnxv|Im Bericht
+6jr1v4|Zum Bericht hinzufügen
+813x2e|Messung läuft…
+b2u8oh|Noch ein paar Runden, dann sage ich, was los ist.
+4xnb4p|Alles kommt gut an
+dm1w8d|Unterwegs geht nichts verloren. Wenn es ab und zu ausfällt, laufen lassen, bis es passiert.
+dvy65k|Nicht einmal der Router wird erreicht
+3lejkr|Das Problem liegt hier: zwischen diesem Computer und dem Router.
+1yu6fd|Prüfen Sie Kabel oder WLAN, ob der Router an ist und ob dieser Computer eine IP aus diesem Netz hat.
+3y6zxw|Ihr Router antwortet, aber weiter geht es nicht
+6k6qwo|Das interne Netz funktioniert. Die Unterbrechung liegt zwischen Ihrem Router und dem Anbieter.
+8569kw|Prüfen Sie die Internet-Leuchte am Router oder ONT und das ankommende Kabel oder die Glasfaser. Ist alles in Ordnung, rufen Sie den Anbieter an.
+9ny4a4|Die Unterbrechung liegt beim Anbieter
+4rkoar|Ihr Netz und Ihr Router funktionieren: Die Unterbrechung beginnt bei Hop {n}.
+6fy8j5|Rufen Sie den Anbieter an und geben Sie ihm dieses Ergebnis: in den Bericht aufnehmen.
+7wh6dr|Das Ziel antwortet nicht auf Ping, ist aber da
+8prxd6|Viele Geräte haben ihn abgeschaltet. Die Webseite antwortet, es ist also kein Ausfall.
+57tyxc|Um Verluste zu sehen, versuchen Sie 1.1.1.1.
+6ohxgx|In Ihrem Netz gehen Pakete verloren
+53z1f1|Sie gehen schon vor dem Router verloren: Es ist nicht der Anbieter.
+1ti3fm|Kabel: anderes Kabel und anderen Port versuchen. WLAN: näher herangehen oder «Freiester Kanal» ansehen.
+3xni5g|Beim Anbieter gehen Pakete verloren
+2ry1f7|Ihr Netz ist in Ordnung. Der Verlust beginnt bei Hop {n} und geht bis zum Ende.
+1v76y1|Nur das Ziel verliert Pakete
+2cpjd1|Der Weg ist bis zum Ende gut: Dieses Gerät hat Probleme oder antwortet kaum auf Ping.
+c8n33a|Zur Sicherheit ein anderes Ziel versuchen.
+j5jvfp|Internet geht, das DNS fällt aus
+14ivrm|Pakete kommen an, aber dieser Computer findet die Adressen der Webseiten nicht.
+7c5mx3|Ändern Sie das DNS am Router oder Computer auf 1.1.1.1 oder 8.8.8.8.
+7ltycg|Die Verzögerung beginnt in Ihrem Netz
+8va1d8|Schon bis zum Router dauert es zu lange. Per Kabel sollten es unter 2 ms sein.
+dyd420|Bei WLAN näher herangehen oder Kanal wechseln. Bei Kabel prüfen, ob etwas das ganze Netz belegt.
+56jnld|Es kommt an, aber langsam
+5ylyaq|Nichts geht verloren, aber die Verzögerung entsteht bei Hop {n}.
+11nwd5|Liegt das Ziel auf einem anderen Kontinent, ist das normal. Sonst den Anbieter informieren.
+ada48b|Ziel
+ymhghy|Ihr Router
+ammyoa|Anderer Router
+8o7l95|Anbieter oder Internet
+5btt1z|Bis wohin
+7mebtg|Starten
+74onli|Prüft jeden Router zwischen diesem Computer und dem Ziel, einmal pro Sekunde, und sagt, ob das Problem in Ihrem Netz oder beim Anbieter liegt.
+76y6ri|Keine Antwort
+26kapn|hier unterbrochen
+hajiln|stumm, keine Unterbrechung
+76yto6|verliert {p} %
+9c5i8n|kein Verlust
+ap89md|Runden: {n}
+97dnaz|DNS antwortet nicht
+5gcpfx|(verborgen)
+7pgz8h|Netze in der Umgebung je Kanal
+7p7db0|Ihr Netz
+3yltlf|andere Netze: {n}
+200ggn|keine anderen Netze
+40wiv5|Am freiesten ist {c}
+a069cy|Dieser Kanal wird mit Radar geteilt (DFS): Der Router muss ihn eventuell verlassen.
+cvo3li|«{r}» ist schon auf einem guten Kanal ({c})
+6oobd0|Kein Wechsel nötig.
+awxgey|«{r}» ist auf {c} ({n}).
+a1zzos|«{r}» ist auf {c}, genau zwischen zwei Kanälen: überlappt mit den Netzen auf beiden Seiten.
+b28fmw|Auf {c}: {n}.
+8abwgz|Ändern Sie es auf der Seite des Routers oder Access Points im WLAN-Bereich.
+4djpec|Netze in der Umgebung werden gesucht…
+9qzag1|Beim ersten Mal kann es einige Sekunden dauern.
+48uam8|Die Standortberechtigung fehlt
+1qlh5m|Das System zeigt WLAN-Netze nur Programmen mit dieser Berechtigung.
+2m589q|Windows: Einstellungen → Datenschutz und Sicherheit → Standort, einschalten und für Desktop-Apps erlauben. Mac: Systemeinstellungen → Datenschutz & Sicherheit → Ortungsdienste → Ondi Scanner.
+57jot4|Kein WLAN-Netz in Sicht
+3mjh6l|Dieser Computer hat kein WLAN oder es ist aus. Schalten Sie es ein: Eine Verbindung ist nicht nötig.
+6an16q|Band
+a9ucop|In diesem Band: {n}
+97gav1|andere Netze: {n} · stärkstes, {s} dBm
+3b0zpx|Ihres
+9w5v2v|Die Netze einzeln
+5d96dt|Kanal
+ausz3t|Signal
+11xk8l|Dieser Computer liefert nur ein ungefähres Signal.
+79gl71|Bei vollem Netz steigt die Antwortzeit von {a} auf {b}.
+6w34m1|Die Verbindung hängt bei 100 Mb/s
+7k55sv|Beide Richtungen liefern fast genau 100: Ein Teil der Verkabelung hat 100 statt 1000 ausgehandelt.
+w4gkjh|Meist ein schlecht gecrimptes Paar, ein 4-adriges Kabel oder ein alter Port. Anderes Kabel und anderen Port versuchen.
+4009el|Volles Gigabit
+aegq7e|Kabel, Ports und beide Computer leisten, was sie sollen.
+asrdjg|Eine Richtung ist viel schlechter als die andere
+84z8p5|{a} in die eine und {b} in die andere Richtung.
+7nl6md|Kabel: anderes Kabel und anderer Port. WLAN: vielleicht die Entfernung.
+cwmpbi|Gute Geschwindigkeit
+a9tuvi|Reicht locker für Kameras, Telefonie und Arbeit. Bei Gigabit-Kabel sollten es über 900 sein.
+a3z26t|Knappe Geschwindigkeit
+ary6e2|Bei WLAN üblich. Bei Kabel nicht: Etwas bremst.
+57g2k7|Bei WLAN näher oder mit 5 GHz versuchen. Bei Kabel anderes Kabel und anderen Port versuchen.
+4dtixa|Sehr langsam
+3kbceb|So brechen Kameras und Anrufe ab.
+4zcpb5|Bei WLAN näher an den Access Point oder einen weiteren setzen. Bei Kabel austauschen.
+51v91r|Vom Computer zum Handy
+37q6fm|Vom anderen zu diesem
+7qlppt|Vom Handy zum Computer
+vbjtuq|Von diesem zum anderen
+dao8zi|Gegen {o}
+dsl90v|Misst das WLAN zwischen diesem Handy und dem Computer, ohne Internet. Stellen Sie sich dorthin, wo Sie den Empfang prüfen möchten.
+87okd2|Von hier messen
+8aklia|Misst, was zwischen zwei Computern im selben Netz wirklich durchgeht, ohne Internet. Auf beiden muss Ondi Scanner offen sein.
+cwao09|An einem Computer
+boah4t|Wartet. Am anderen Computer «{e}» wählen und diesen Code eingeben:
+3ymz83|Gemessen von: {o}
+2zoh3r|Nicht mehr warten
+2jkmx2|Wartet bis zu 10 Minuten und zeigt einen Code.
+92so4r|Auf Messung warten
+14iicx|Fragt das System, ob Verbindungen empfangen werden dürfen, auf Zulassen tippen (private Netze).
+dkbxqp|Am anderen
+ci67yb|IP des anderen
+apemmu|Code
+993awu|Messen
+35z5pl|Wartende Computer suchen
+4fyd9m|Keiner hat geantwortet. Geben Sie die IP ein, die der andere zeigt.
+53nzjn|Wo ist die Unterbrechung?
+6tjq7u|Wo
+8y40da|Verloren
+7miecb|Freiester Kanal
+216enp|Netze
+6kjoai|Stärkstes
+9h6t4a|Echte Geschwindigkeit
+6gymhc|Wo das Internet unterbrochen ist, welcher WLAN-Kanal am freiesten ist und wie schnell das Netz wirklich ist
+7yegox|Diagnose
+42t6fr|Verbindungsdiagnose
+4rj0cj|Geben Sie eine IP oder einen Namen ein, zum Beispiel 1.1.1.1 oder beispiel.de.
+9h9kro|{h} nicht gefunden: Der Name ist falsch oder das DNS geht nicht. Versuchen Sie 1.1.1.1.
+d1di7t|Ein anderes Programm nutzt den Messport. Schließen Sie den anderen Ondi Scanner und versuchen Sie es erneut.
+b8sg1f|Keine Antwort. Prüfen Sie, ob am anderen Computer «Auf Messung warten» aktiv ist, beide im selben Netz sind und dessen Firewall Ondi Scanner zulässt.
+5mi4eq|Das ist nicht der Code. Sehen Sie am anderen Computer nach.
+2m1oop|Geben Sie die IP des anderen Computers und den 6-stelligen Code ein, den er zeigt.
+bmumis|Die Verbindung zum Computer wurde unterbrochen.

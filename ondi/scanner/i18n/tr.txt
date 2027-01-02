@@ -525,3 +525,135 @@ deme2f|Cam
 5ws2v4|Yarı saydam: arka plan görünür
 71t5zr|Test sürümü: iki stili deneyin ve hangisinin kalacağını bize söyleyin.
 ju454a|Özel MAC (telefon veya dizüstü)
+3qbnxv|Raporda
+6jr1v4|Rapora ekle
+813x2e|Ölçülüyor…
+b2u8oh|Birkaç tur daha, sonra ne olduğunu söyleyeceğim.
+4xnb4p|Her şey düzgün ulaşıyor
+dm1w8d|Yolda hiçbir şey kaybolmuyor. Ara sıra kopuyorsa, olana kadar çalışır bırakın.
+dvy65k|Yönlendiricinize bile ulaşmıyor
+3lejkr|Sorun içeride: bu bilgisayar ile yönlendirici arasında.
+1yu6fd|Kabloyu veya Wi-Fi’yi, yönlendiricinin açık olduğunu ve bu bilgisayarın bu ağdan bir IP aldığını kontrol edin.
+3y6zxw|Yönlendiriciniz yanıt veriyor ama dışarı çıkmıyor
+6k6qwo|İç ağ çalışıyor. Kesinti yönlendiriciniz ile sağlayıcı arasında.
+8569kw|Yönlendiricinin veya ONT’nin internet ışığına ve gelen kablo ya da fibere bakın. Her şey iyiyse sağlayıcıyı arayın.
+9ny4a4|Kesinti sağlayıcıda
+4rkoar|Ağınız ve yönlendiriciniz çalışıyor: kesinti {n}. atlamadan başlıyor.
+6fy8j5|Sağlayıcıyı arayın ve bu sonucu verin: rapora ekleyin.
+7wh6dr|Hedef ping’e yanıt vermiyor ama orada
+8prxd6|Birçok cihazda kapalıdır. Web sayfası yanıt veriyor, yani kesinti değil.
+57tyxc|Kayıp olup olmadığını görmek için 1.1.1.1 deneyin.
+6ohxgx|Ağınızda paket kaybı var
+53z1f1|Yönlendiriciden çıkmadan kayboluyorlar: sorun sağlayıcıda değil.
+1ti3fm|Kabloluysa: başka kablo ve port deneyin. Wi-Fi ise: yaklaşın veya «En boş kanal»a bakın.
+3xni5g|Sağlayıcıda paket kaybı var
+2ry1f7|Ağınız iyi. Kayıp {n}. atlamada başlayıp sona kadar sürüyor.
+1v76y1|Yalnızca hedefte kayıp var
+2cpjd1|Yol sona kadar iyi: sorun o cihazda ya da ping’e az yanıt veriyor.
+c8n33a|Emin olmak için başka bir hedef deneyin.
+j5jvfp|İnternet çalışıyor, sorun DNS’te
+14ivrm|Paketler ulaşıyor ama bu bilgisayar sitelerin adresini bulamıyor.
+7c5mx3|Yönlendiricinin veya bilgisayarın DNS’ini 1.1.1.1 ya da 8.8.8.8 yapın.
+7ltycg|Gecikme ağınızda başlıyor
+8va1d8|Yönlendiriciye ulaşmak bile çok uzun sürüyor. Kabloyla 2 ms’nin altında olmalı.
+dyd420|Wi-Fi ise yaklaşın veya kanal değiştirin. Kabloluysa tüm ağı kullanan bir şey var mı bakın.
+56jnld|Ulaşıyor ama yavaş
+5ylyaq|Kayıp yok ama gecikme {n}. atlamada ortaya çıkıyor.
+11nwd5|Hedef başka bir kıtadaysa normaldir. Değilse sağlayıcıya bildirin.
+ada48b|Hedef
+ymhghy|Yönlendiriciniz
+ammyoa|Başka yönlendirici
+8o7l95|Sağlayıcı veya internet
+5btt1z|Nereye kadar
+7mebtg|Başlat
+74onli|Bu bilgisayar ile hedef arasındaki her yönlendiriciyi saniyede bir yoklar ve sorunun ağınızda mı sağlayıcıda mı olduğunu söyler.
+76y6ri|Yanıt vermiyor
+26kapn|burada kesiliyor
+hajiln|sessiz, kesinti değil
+76yto6|% {p} kayıp
+9c5i8n|kayıp yok
+ap89md|tur: {n}
+97dnaz|DNS yanıt vermiyor
+5gcpfx|(gizli)
+7pgz8h|Her kanaldaki çevre ağlar
+7p7db0|ağınız
+3yltlf|diğer ağlar: {n}
+200ggn|başka ağ yok
+40wiv5|En boşu {c}
+a069cy|Radarlarla paylaşılan bir kanal (DFS): yönlendirici bırakmak zorunda kalabilir.
+cvo3li|«{r}» zaten iyi bir kanalda ({c})
+6oobd0|Değiştirmeye gerek yok.
+awxgey|«{r}», {c} kanalında ({n}).
+a1zzos|«{r}», {c} kanalında, iki kanalın ortasında: iki yandaki ağlarla çakışıyor.
+b28fmw|{c} kanalında: {n}.
+8abwgz|Yönlendiricinin veya erişim noktasının sayfasında, Wi-Fi bölümünden değiştirilir.
+4djpec|Çevredeki ağlar dinleniyor…
+9qzag1|İlk sefer birkaç saniye sürebilir.
+48uam8|Konum izni eksik
+1qlh5m|Sistem Wi-Fi ağlarını yalnızca izni olan programlara gösterir.
+2m589q|Windows: Ayarlar → Gizlilik ve güvenlik → Konum, açın ve masaüstü uygulamalarına izin verin. Mac: Sistem Ayarları → Gizlilik ve Güvenlik → Konum Servisleri → Ondi Scanner.
+57jot4|Hiç Wi-Fi ağı görünmüyor
+3mjh6l|Bu bilgisayarda Wi-Fi yok veya kapalı. Açın: bir ağa bağlanmak gerekmez.
+6an16q|Bant
+a9ucop|Bu bantta: {n}
+97gav1|diğer ağlar: {n} · en güçlüsü {s} dBm
+3b0zpx|sizinki
+9w5v2v|Ağlar, tek tek
+5d96dt|Kanal
+ausz3t|Sinyal
+11xk8l|Bu bilgisayar yaklaşık sinyal veriyor.
+79gl71|Ağ doluyken yanıt {a} değerinden {b} değerine çıkıyor.
+6w34m1|Bağlantı 100 Mb/s’de takılı
+7k55sv|İki yön de neredeyse tam 100 veriyor: kablolamanın bir bölümü 1000 yerine 100’de anlaşmış.
+w4gkjh|Genellikle kötü sıkılmış bir çift, 4 telli kablo veya eski bir porttur. Başka kablo ve port deneyin.
+4009el|Tam gigabit
+aegq7e|Kablo, portlar ve iki bilgisayar gerektiği gibi çalışıyor.
+asrdjg|Bir yön diğerinden çok daha kötü
+84z8p5|Bir yönde {a}, diğer yönde {b}.
+7nl6md|Kabloluysa: başka kablo ve port. Wi-Fi ise: mesafe olabilir.
+cwmpbi|İyi hız
+a9tuvi|Kameralar, telefon ve iş için fazlasıyla yeterli. Gigabit kabloyla 900’ün üzerinde olmalı.
+a3z26t|Sınırda hız
+ary6e2|Wi-Fi’de yaygındır. Kabloda değil: bir şey yavaşlatıyor.
+57g2k7|Wi-Fi’de daha yakından veya 5 GHz’de deneyin. Kabloda başka kablo ve port deneyin.
+4dtixa|Çok yavaş
+3kbceb|Böyle kameralar ve aramalar kesilir.
+4zcpb5|Wi-Fi’de erişim noktasına yaklaşın veya bir tane ekleyin. Kabloluysa değiştirin.
+51v91r|Bilgisayardan telefona
+37q6fm|Diğerinden buna
+7qlppt|Telefondan bilgisayara
+vbjtuq|Bundan diğerine
+dao8zi|{o} ile
+dsl90v|Bu telefon ile bilgisayar arasındaki Wi-Fi’yi internet kullanmadan ölçer. Kontrol etmek istediğiniz yerde durun.
+87okd2|Buradan ölç
+8aklia|Aynı ağdaki iki bilgisayar arasında gerçekte ne kadar geçtiğini internet kullanmadan ölçer. İkisinde de Ondi Scanner açık olmalı.
+cwao09|Bir bilgisayarda
+boah4t|Bekliyor. Diğer bilgisayarda «{e}» seçin ve bu kodu girin:
+3ymz83|Ölçen: {o}
+2zoh3r|Beklemeyi bırak
+2jkmx2|10 dakikaya kadar bekler ve bir kod gösterir.
+92so4r|Ölçümü bekle
+14iicx|Sistem bağlantı alıp alamayacağını sorarsa İzin Ver’e dokunun (özel ağlar).
+dkbxqp|Diğerinde
+ci67yb|Diğerinin IP’si
+apemmu|Kod
+993awu|Ölç
+35z5pl|Bekleyen bilgisayarları ara
+4fyd9m|Hiçbiri yanıt vermedi. Diğerinde görünen IP’yi yazın.
+53nzjn|Nerede kesiliyor?
+6tjq7u|Nerede
+8y40da|Kayıp
+7miecb|En boş kanal
+216enp|Ağlar
+6kjoai|En güçlüsü
+9h6t4a|Gerçek hız
+6gymhc|İnternetin nerede kesildiği, hangi Wi-Fi kanalının daha boş olduğu ve ağın gerçek hızı
+7yegox|Tanılama
+42t6fr|Bağlantı tanılaması
+4rj0cj|Bir IP veya ad girin, örneğin 1.1.1.1 veya example.com.
+9h9kro|{h} bulunamadı: ad yanlış veya DNS çalışmıyor. 1.1.1.1 deneyin.
+d1di7t|Başka bir program ölçüm portunu kullanıyor. Diğer Ondi Scanner’ı kapatıp yeniden deneyin.
+b8sg1f|Yanıt yok. Diğer bilgisayarda «Ölçümü bekle» açık mı, ikisi aynı ağda mı ve güvenlik duvarı Ondi Scanner’a izin veriyor mu bakın.
+5mi4eq|Kod bu değil. Diğer bilgisayarda görünene bakın.
+2m1oop|Diğer bilgisayarın IP’sini ve gösterdiği 6 haneli kodu girin.
+bmumis|Bilgisayarla bağlantı koptu.

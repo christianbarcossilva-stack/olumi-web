@@ -525,3 +525,135 @@ deme2f|Szkło
 5ws2v4|Półprzezroczysty: widać tło
 71t5zr|Wersja testowa: wypróbuj oba style i powiedz nam, który zostaje.
 ju454a|Prywatny MAC (telefon lub laptop)
+3qbnxv|W raporcie
+6jr1v4|Dodaj do raportu
+813x2e|Pomiar…
+b2u8oh|Jeszcze kilka rund i powiem, co się dzieje.
+4xnb4p|Wszystko dociera dobrze
+dm1w8d|Po drodze nic nie ginie. Jeśli czasem zrywa, zostaw włączone, aż to się stanie.
+dvy65k|Nie dociera nawet do routera
+3lejkr|Problem jest tutaj: między tym komputerem a routerem.
+1yu6fd|Sprawdź kabel lub Wi-Fi, czy router jest włączony i czy komputer ma adres IP z tej sieci.
+3y6zxw|Router odpowiada, ale dalej nic nie wychodzi
+6k6qwo|Sieć wewnętrzna działa. Przerwa jest między routerem a operatorem.
+8569kw|Sprawdź kontrolkę internetu na routerze lub ONT oraz przychodzący kabel albo światłowód. Jeśli wszystko jest w porządku, zadzwoń do operatora.
+9ny4a4|Przerwa jest u operatora
+4rkoar|Twoja sieć i router działają: przerwa zaczyna się od skoku {n}.
+6fy8j5|Zadzwoń do operatora i przekaż ten wynik: dodaj go do raportu.
+7wh6dr|Cel nie odpowiada na ping, ale działa
+8prxd6|Wiele urządzeń ma ping wyłączony. Jego strona odpowiada, więc to nie przerwa.
+57tyxc|Aby sprawdzić straty, spróbuj 1.1.1.1.
+6ohxgx|Pakiety giną w twojej sieci
+53z1f1|Giną jeszcze przed wyjściem z routera: to nie operator.
+1ti3fm|Kabel: spróbuj innego kabla i portu. Wi-Fi: podejdź bliżej lub zobacz «Najmniej zajęty kanał».
+3xni5g|Pakiety giną u operatora
+2ry1f7|Twoja sieć jest w porządku. Straty zaczynają się na skoku {n} i trwają do końca.
+1v76y1|Straty ma tylko cel
+2cpjd1|Droga jest dobra do końca: zawodzi to urządzenie albo rzadko odpowiada na ping.
+c8n33a|Dla pewności spróbuj innego celu.
+j5jvfp|Internet działa, zawodzi DNS
+14ivrm|Pakiety docierają, ale komputer nie może znaleźć adresów stron.
+7c5mx3|Zmień DNS routera lub komputera na 1.1.1.1 albo 8.8.8.8.
+7ltycg|Opóźnienie zaczyna się w twojej sieci
+8va1d8|Już dotarcie do routera trwa za długo. Po kablu powinno być poniżej 2 ms.
+dyd420|Wi-Fi: podejdź bliżej lub zmień kanał. Kabel: sprawdź, czy coś nie zajmuje całej sieci.
+56jnld|Dociera, ale wolno
+5ylyaq|Nic nie ginie, ale opóźnienie pojawia się na skoku {n}.
+11nwd5|Jeśli cel jest na innym kontynencie, to normalne. Jeśli nie, powiadom operatora.
+ada48b|Cel
+ymhghy|Twój router
+ammyoa|Inny router
+8o7l95|Operator lub internet
+5btt1z|Dokąd
+7mebtg|Start
+74onli|Sprawdza każdy router między tym komputerem a celem raz na sekundę i mówi, czy problem jest w twojej sieci, czy u operatora.
+76y6ri|Nie odpowiada
+26kapn|tu się urywa
+hajiln|milczy, to nie przerwa
+76yto6|traci {p} %
+9c5i8n|bez strat
+ap89md|rundy: {n}
+97dnaz|DNS nie odpowiada
+5gcpfx|(ukryta)
+7pgz8h|Sieci w okolicy na każdym kanale
+7p7db0|twoja sieć
+3yltlf|inne sieci: {n}
+200ggn|brak innych sieci
+40wiv5|Najmniej zajęty jest {c}
+a069cy|To kanał współdzielony z radarami (DFS): router może musieć go opuścić.
+cvo3li|«{r}» jest już na dobrym kanale ({c})
+6oobd0|Nie trzeba zmieniać.
+awxgey|«{r}» jest na {c} ({n}).
+a1zzos|«{r}» jest na {c}, między dwoma kanałami: nakłada się na sieci z obu stron.
+b28fmw|Na {c}: {n}.
+8abwgz|Zmienia się to na stronie routera lub punktu dostępowego, w części Wi-Fi.
+4djpec|Nasłuchiwanie sieci w okolicy…
+9qzag1|Za pierwszym razem może to potrwać kilka sekund.
+48uam8|Brak uprawnienia do lokalizacji
+1qlh5m|System pokazuje sieci Wi-Fi tylko programom, które je mają.
+2m589q|Windows: Ustawienia → Prywatność i zabezpieczenia → Lokalizacja, włącz i zezwól aplikacjom klasycznym. Mac: Ustawienia systemowe → Prywatność i ochrona → Usługi lokalizacji → Ondi Scanner.
+57jot4|Nie widać żadnej sieci Wi-Fi
+3mjh6l|Ten komputer nie ma Wi-Fi lub jest wyłączone. Włącz je: nie trzeba łączyć się z siecią.
+6an16q|Pasmo
+a9ucop|W tym paśmie: {n}
+97gav1|inne sieci: {n} · najsilniejsza, {s} dBm
+3b0zpx|twój
+9w5v2v|Sieci, jedna po drugiej
+5d96dt|Kanał
+ausz3t|Sygnał
+11xk8l|Ten komputer podaje sygnał przybliżony.
+79gl71|Przy pełnej sieci odpowiedź rośnie z {a} do {b}.
+6w34m1|Łącze utknęło na 100 Mb/s
+7k55sv|Oba kierunki dają prawie równo 100: część okablowania wynegocjowała 100 zamiast 1000.
+w4gkjh|Zwykle to źle zaciśnięta para, kabel 4-żyłowy lub stary port. Spróbuj innego kabla i portu.
+4009el|Pełny gigabit
+aegq7e|Kabel, porty i oba komputery działają tak, jak powinny.
+asrdjg|Jeden kierunek jest dużo gorszy od drugiego
+84z8p5|{a} w jedną stronę i {b} w drugą.
+7nl6md|Kabel: inny kabel i port. Wi-Fi: może to odległość.
+cwmpbi|Dobra prędkość
+a9tuvi|Z zapasem wystarczy na kamery, telefonię i pracę. Przy kablu gigabitowym powinno być ponad 900.
+a3z26t|Prędkość na styk
+ary6e2|Przy Wi-Fi to częste. Przy kablu nie: coś spowalnia.
+57g2k7|Wi-Fi: spróbuj bliżej lub na 5 GHz. Kabel: spróbuj innego kabla i portu.
+4dtixa|Bardzo wolno
+3kbceb|Tak kamery i rozmowy będą się zrywać.
+4zcpb5|Wi-Fi: podejdź do punktu dostępowego lub dodaj kolejny. Kabel: wymień go.
+51v91r|Z komputera na telefon
+37q6fm|Z drugiego na ten
+7qlppt|Z telefonu na komputer
+vbjtuq|Z tego na drugi
+dao8zi|Z komputerem {o}
+dsl90v|Mierzy Wi-Fi między tym telefonem a komputerem bez internetu. Stań tam, gdzie chcesz sprawdzić zasięg.
+87okd2|Zmierz stąd
+8aklia|Mierzy, ile naprawdę przechodzi między dwoma komputerami w tej samej sieci, bez internetu. Na obu musi być otwarty Ondi Scanner.
+cwao09|Na jednym komputerze
+boah4t|Czeka. Na drugim komputerze wybierz «{e}» i wpisz ten kod:
+3ymz83|Zmierzył: {o}
+2zoh3r|Przestań czekać
+2jkmx2|Czeka do 10 minut i pokazuje kod.
+92so4r|Czekaj na pomiar
+14iicx|Jeśli system zapyta o przyjmowanie połączeń, wybierz Zezwól (sieci prywatne).
+dkbxqp|Na drugim
+ci67yb|IP drugiego
+apemmu|Kod
+993awu|Zmierz
+35z5pl|Szukaj czekających komputerów
+4fyd9m|Żaden nie odpowiedział. Wpisz IP pokazane na drugim.
+53nzjn|Gdzie się urywa?
+6tjq7u|Gdzie
+8y40da|Utracone
+7miecb|Najmniej zajęty kanał
+216enp|Sieci
+6kjoai|Najsilniejsza
+9h6t4a|Rzeczywista prędkość
+6gymhc|Gdzie urywa się internet, który kanał Wi-Fi jest najmniej zajęty i rzeczywista prędkość sieci
+7yegox|Diagnostyka
+42t6fr|Diagnostyka połączenia
+4rj0cj|Wpisz IP lub nazwę, na przykład 1.1.1.1 albo example.com.
+9h9kro|Nie znaleziono {h}: nazwa jest błędna albo DNS nie działa. Spróbuj 1.1.1.1.
+d1di7t|Inny program używa portu pomiaru. Zamknij drugi Ondi Scanner i spróbuj ponownie.
+b8sg1f|Brak odpowiedzi. Sprawdź, czy na drugim komputerze włączono «Czekaj na pomiar», czy oba są w tej samej sieci i czy zapora wpuszcza Ondi Scanner.
+5mi4eq|To nie ten kod. Sprawdź kod na drugim komputerze.
+2m1oop|Wpisz IP drugiego komputera i 6-cyfrowy kod, który pokazuje.
+bmumis|Połączenie z komputerem zostało przerwane.
