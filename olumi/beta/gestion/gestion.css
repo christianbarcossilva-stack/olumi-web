@@ -489,3 +489,7 @@
 @media(max-width:620px){.gs .gpd{grid-template-columns:minmax(0,1fr)}.gpm h3{display:block}.gpm h3 small{display:none}.gpr{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:14px 0}.gpr>em{grid-column:2;grid-row:1}.gpr label small{display:block;margin:4px 0}.gs .gpr .gi input{height:44px}}
 /* tiempos */
 .gtn{margin:0 0 16px}[id^=gt_]{margin:4px 0 14px}
+/* cuánto trae la caja o el frasco */
+.gtr{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:4px 6px;margin-top:6px;color:var(--muted);font-size:13px}.gs .gtr input{width:72px;min-width:0;height:32px;min-height:0;padding:0 8px;border:0;border-radius:8px;background:var(--surface-2);color:var(--fg);font:inherit}.gtr b{width:100%;color:var(--fg);font-weight:600}
+.gpv .seg+.gpd{margin-top:14px}
+@media(max-width:620px){.gs .gpv thead{display:none}.gs .gpv tbody tr{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line-2)}.gs .gpv td{display:block;padding:0;border:0;text-align:left;white-space:normal}.gs .gpv td:is(:first-child,:last-child){grid-column:1/-1}.gs .gpv td:nth-child(2){grid-column:1/-1;color:var(--muted);font-size:13px}.gs .gpv td:nth-child(2)::before{content:'Stock '}.gs .gpv td:nth-child(3)::before{content:'Tu costo ';color:var(--muted);font-size:13px}.gs .gpv td:nth-child(4)::before{content:'Al público ';color:var(--muted);font-size:13px}.gs .gpv td:nth-child(4){text-align:right}.gs .gpv td select{width:100%}.gtr{justify-content:flex-start}}
