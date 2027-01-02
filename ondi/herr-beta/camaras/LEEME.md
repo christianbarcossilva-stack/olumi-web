@@ -2,7 +2,7 @@
 
 Diseño de CCTV sobre el plano: cobertura DORI con la lente real de cada modelo, paredes que tapan, vista 3D con los píxeles de la cámara, grabación, informe para el cliente. Esta carpeta es la versión en prueba (la usa la app de Ondi beta); lo publicado sigue en `ondi/herr/camaras/`.
 
-## 1/1/2027: con el dedo y la primera vez (Christian: «que se vean y sean más certeras a la hora de usarse»)
+## 1/1/2027: con el dedo y la primera vez, publicado el 2/1 (Christian: «que se vean y sean más certeras a la hora de usarse»)
 - **Lupa** (`comun/lupa.js`, también en Ondi Wifi): en el celular y la tableta agranda lo que tapa el dedo. Paredes, personas, autos, rack y access points quedan donde se suelta; medir y la escala se marcan con dos toques, una punta y la otra.
 - **Elegir una cámara de la lista** en el celular mandaba el plano afuera de la pantalla: `centrarEn` usa lo que deja libre la hoja y no mueve nada si ya se ve.
 - **La guía** tiene un botón que hace cada paso, textos propios para el dedo, y el plano se corre para que no lo tape.

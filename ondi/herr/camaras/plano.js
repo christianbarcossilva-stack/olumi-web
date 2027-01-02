@@ -1,11 +1,11 @@
 /* Ondi Cámaras · el plano: dibujo, herramientas y arrastres. Todo en metros; la vista pasa de metros a píxeles de pantalla.
    Convenciones de los editores conocidos: rueda = zoom, espacio o botón del medio = mover la vista, dos dedos = zoom y
    mover, Mayús = suma a la selección y endereza ángulos, Alt = sin imán. */
-import { DORI, RAD, ppmEn, pose as poseDe } from './optica.js?v=6';
-import { cobertura, bordes, esquinas, dentro, resumenArea, nivelEn as nivelCob } from './cobertura.js?v=6';
-import { camaraNueva, lenteDe, datosCam, nid, TIPOS_OBST, PERSONAS, VEHICULOS, patente, grados, NIVELES_ZONA } from './estado.js?v=6';
-import { cumplimiento } from './zonas.js?v=6';
-import { PUNTAS_CABLE, RESERVA_CABLE, MAX_TRAMO } from './grabacion.js?v=6';
+import { DORI, RAD, ppmEn, pose as poseDe } from './optica.js?v=7';
+import { cobertura, bordes, esquinas, dentro, resumenArea, nivelEn as nivelCob } from './cobertura.js?v=7';
+import { camaraNueva, lenteDe, datosCam, nid, TIPOS_OBST, PERSONAS, VEHICULOS, patente, grados, NIVELES_ZONA } from './estado.js?v=7';
+import { cumplimiento } from './zonas.js?v=7';
+import { PUNTAS_CABLE, RESERVA_CABLE, MAX_TRAMO } from './grabacion.js?v=7';
 
 const TAU = Math.PI * 2;
 const tr = s => window.idiomas ? window.idiomas.traducir(s) : s;   // los textos del plano también van en el idioma elegido
@@ -306,10 +306,14 @@ export function crearPlano(canvas, api) {
     const w = { id: nid('w'), a: [...a], b: [...b], alto: u.alto, grosor: u.grosor }; p.paredes.push(w); api.cambio('paredes'); api.sonido('clic'); }
   function camaraCercana(x, y) { let m = null, dm = Infinity; for (const q of P().camaras) { const d = Math.hypot(q.x - x, q.y - y); if (d < dm) { dm = d; m = q; } } return m; }
 
-  function abajo(e) {
-    if (e.pointerType === 'touch') { toques.set(e.pointerId, [e.offsetX, e.offsetY]); if (toques.size === 2) { const [a, b] = [...toques.values()]; pinza = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), m: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] }; if (drag && drag.abierto) api.cerrar(); drag = null; return; } }
+  // con el dedo: la lupa muestra el punto exacto, y lo que se pone con un toque (paredes, personas, autos, rack y las dos
+  // puntas de una medida o de la escala) queda donde se suelta, así se puede corregir antes
+  const lupa = window.OndiLupa ? OndiLupa(canvas) : { ver() {}, fuera() {} }, AL_SOLTAR = new Set(['pared', 'per', 'veh', 'rack', 'medir', 'escala']); let apoyo = null;
+  function abajo(e, suelta) {
+    if (e.pointerType === 'touch' && !suelta) { apoyo = null; lupa.fuera(); toques.set(e.pointerId, [e.offsetX, e.offsetY]); if (toques.size === 2) { const [a, b] = [...toques.values()]; pinza = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), m: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] }; if (drag && drag.abierto) api.cerrar(); drag = null; return; } }
     canvas.focus({ preventScroll: true }); canvas.setPointerCapture(e.pointerId);
-    const sx = e.offsetX, sy = e.offsetY, m = aM(sx, sy), p = P();
+    const sx = e.offsetX, sy = e.offsetY, m = aM(sx, sy), p = P(), dedo = e.pointerType === 'touch';
+    if (dedo && !suelta && AL_SOLTAR.has(herr)) { apoyo = e.pointerId; lupa.ver(sx, sy); apuntar(m, e); return; }
     if (e.button === 1 || espacio || herr === 'mano') { drag = { tipo: 'pan', sx, sy, V0: { ...V } }; canvas.className = 'c-arrastra'; return; }
     if (e.button === 2) return;
     if (herr === 'sel') {
@@ -336,15 +340,23 @@ export function crearPlano(canvas, api) {
     if (herr === 'obs' || herr === 'zona') { const a = iman(m, e); drag = { tipo: 'rect', a, b: a, sx, sy, zona: herr === 'zona' }; return; }
     if (herr === 'rack') { const pos = iman(m, e); api.marcar(); p.rack = { id: 'rack', x: pos[0], y: pos[1] }; api.seleccionar(['rack']); api.cambio('rack'); api.sonido('equipo'); setHerr('sel'); return; }
     if (herr === 'pared') { const q = iman(m, e, borrador && borrador.pts[borrador.pts.length - 1]);
-      if (!borrador) { borrador = { pts: [q], cur: q }; api.pista && api.pista('<b>Pared</b> · hacé clic en cada esquina · doble clic, Enter o Esc para terminar · Mayús endereza'); }
+      if (!borrador) { borrador = { pts: [q], cur: q }; if (!dedo) api.pista && api.pista('<b>Pared</b> · hacé clic en cada esquina · doble clic, Enter o Esc para terminar · Mayús endereza'); }
       else { const ult = borrador.pts[borrador.pts.length - 1], pri = borrador.pts[0];
+        if (dedo && Math.hypot(q[0] - ult[0], q[1] - ult[1]) * V.s < 14) { terminarPared(); return; }   // con el dedo, tocar de nuevo la última esquina termina
         if (borrador.pts.length > 2 && Math.hypot(q[0] - pri[0], q[1] - pri[1]) * V.s < 10) { nuevaPared(ult, pri); terminarPared(); return; }
         nuevaPared(ult, q); borrador.pts.push(q); }
       pedir(); return; }
+    if (dedo && (herr === 'medir' || herr === 'escala')) { const esc = herr === 'escala', q = esc ? m : iman(m, e, medida && medida.espera ? medida.a : null);   // dos toques: una punta y la otra
+      if (!medida || !medida.espera) { medida = { a: q, b: q, escala: esc, espera: true }; api.sonido('clic'); pedir(); return; }
+      medida = { a: medida.a, b: q, escala: esc }; drag = { tipo: 'medir', sx, sy }; pedir(); return; }
     if (herr === 'medir' || herr === 'escala') { const a = herr === 'escala' ? m : iman(m, e); medida = { a, b: a, escala: herr === 'escala' }; drag = { tipo: 'medir', sx, sy }; pedir(); return; }
   }
+  // por dónde va lo que se está por poner, mientras el dedo sigue apoyado
+  function apuntar(m, e) { if (borrador) borrador.cur = iman(m, e, borrador.pts[borrador.pts.length - 1]); else if (medida && medida.espera) medida.b = medida.escala ? m : iman(m, e, medida.a); pedir(); }
   function mueve(e) {
-    const sx = e.offsetX, sy = e.offsetY, m = aM(sx, sy); ultimoCursor = m; api.cursor && api.cursor(m);
+    const sx = e.offsetX, sy = e.offsetY, m = aM(sx, sy); if (apoyo === e.pointerId) { lupa.ver(sx, sy); apuntar(m, e); return; }
+    if (e.pointerType === 'touch' && drag && drag.tipo !== 'pan' && toques.size < 2) lupa.ver(sx, sy);
+    ultimoCursor = m; api.cursor && api.cursor(m);
     if (e.pointerType === 'touch' && toques.has(e.pointerId)) { toques.set(e.pointerId, [sx, sy]); if (pinza && toques.size === 2) { const [a, b] = [...toques.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), mm = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
       V.tx += mm[0] - pinza.m[0]; V.ty += mm[1] - pinza.m[1]; zoomEn(d / pinza.d, mm[0], mm[1]); pinza = { d, m: mm }; return; } }
     if (!drag) { if (borrador) { borrador.cur = iman(m, e, borrador.pts[borrador.pts.length - 1]); pedir(); }
@@ -381,6 +393,7 @@ export function crearPlano(canvas, api) {
         o.x = op[0] + (u / 2) * c - (v / 2) * s; o.y = op[1] + (u / 2) * s + (v / 2) * c; if (h.o.t === 'obs') COB.clear(); api.cambio(h.o.t === 'obs' ? 'obstaculos' : 'zonas', [o.id], true); pedir(); return; } }
   }
   function arriba(e) {
+    lupa.fuera(); if (apoyo === e.pointerId) { apoyo = null; if (e.type === 'pointerup') abajo(e, true); }
     if (e.pointerType === 'touch') { toques.delete(e.pointerId); if (toques.size < 2) pinza = null; }
     const d = drag; drag = null; if (!d) return;
     try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
@@ -446,7 +459,9 @@ export function crearPlano(canvas, api) {
     if (tipo === 'per') { const cam = camaraCercana(m[0], m[1]), h = { id: nid('h'), nombre: 'Persona ' + p.sig.per++, x: redondo(m[0]), y: redondo(m[1]), rumbo: cam ? Math.round(Math.atan2(cam.y - m[1], cam.x - m[0]) / RAD) : -90, modelo: PERSONAS[(p.sig.per - 2) % PERSONAS.length].id, pose: 'parado' }; p.personas.push(h); api.seleccionar([h.id]); api.cambio('personas'); }
     api.sonido('equipo'); pedir(); }
   function escapar() { if (borrador) { terminarPared(); return true; } if (medida) { medida = null; pedir(); return true; } if (herr !== 'sel') { setHerr('sel'); return true; } if (api.sel().size) { api.seleccionar([]); pedir(); return true; } return false; }
-  function centrarEn(x, y) { vistaMovida(); V = { ...V, tx: W / 2 - x * V.s, ty: H / 2 - y * V.s }; pedir(); }
+  // lleva ese punto al medio de lo que se ve (en el celular, lo que deja libre la hoja); si ya se ve cómodo, no mueve nada
+  function centrarEn(x, y) { const i = api.libre ? api.libre() : { arriba: 0, abajo: 0 }, w = W - (i.der || 0), h = H - i.arriba - i.abajo, px = x * V.s + V.tx, py = y * V.s + V.ty - i.arriba, mg = Math.min(60, w / 6, h / 6);
+    if (px > mg && px < w - mg && py > mg && py < h - mg) return; vistaMovida(); animar({ ...V, tx: w / 2 - x * V.s, ty: i.arriba + h / 2 - y * V.s }); }
   function verTodo() { ajustar(true); }
   function imagenPNG(escala = 2) { // el plano tal cual se ve, para guardar
     return canvas.toDataURL('image/png'); }
@@ -476,7 +491,7 @@ export function crearPlano(canvas, api) {
     g.drawImage(canvas, (X(0)) * dpr, (Y(0)) * dpr, p.ancho * V.s * dpr, p.alto * V.s * dpr, ox, oy, p.ancho * s, p.alto * s); try { return t.toDataURL('image/jpeg', .7); } catch (e) { return null; } }
 
   tema();
-  return { pedir, ajustar, zoomEn, invalidar, setHerr, get herr() { return herr; }, get vista() { return V; }, set vista(v) { V = v; pedir(); }, tema, borrarSel, empujar, girar, duplicar, escapar, terminarPared,
+  return { get tocada() { return tocada; }, pedir, ajustar, zoomEn, invalidar, setHerr, get herr() { return herr; }, get vista() { return V; }, set vista(v) { V = v; pedir(); }, tema, borrarSel, empujar, girar, duplicar, escapar, terminarPared,
     set espacio(v) { espacio = v; canvas.className = v ? 'c-mano' : herr === 'sel' ? '' : herr === 'mano' ? 'c-mano' : 'c-cruz'; }, get medida() { return medida; }, set medida(v) { medida = v; pedir(); },
     cobDe, centrarEn, verTodo, tiempos: TIEMPOS, ponerEn, imagen, miniPNG, copia, pegar, get cursorM() { return ultimoCursor; }, get fantasma() { return fantasma; }, set fantasma(v) { fantasma = v; pedir(); }, zonas: () => ZON, calcularZonas: zonas,
     nivelEn(c, x, y) { const v = COB.get(c.id); if (!v) return null; const nv = nivelCob(v.cob, x, y), q = [x, P().analisis, y]; return { nivel: nv, ppm: ppmEn(lenteDe(c), poseDe(c), q) }; }, imagenPNG, miniatura, programarResumen, aM, X, Y, mira, get ancho() { return W; }, get alto() { return H; } };

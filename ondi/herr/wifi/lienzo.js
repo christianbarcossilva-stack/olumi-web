@@ -225,10 +225,14 @@ OW.lienzoIniciar = function () {
   const pos = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   const cursor = c => { if (caja.dataset.cursor !== c) caja.dataset.cursor = c; };
   OW.espacio = v => { espacio = v; cursor(v ? 'mano' : ''); };
-  cv.addEventListener('pointerdown', e => {
-    if (e.button === 2) return; cv.focus({ preventScroll: true }); cv.setPointerCapture(e.pointerId); ptr.set(e.pointerId, pos(e)); OW.ocultarPuntero && OW.ocultarPuntero();
+  // con el dedo: la lupa muestra el punto exacto; lo que se pone con un toque queda donde se suelta (una pared sigue desde su primera esquina)
+  const lupa = window.OndiLupa ? OndiLupa(cv) : { ver() {}, fuera() {} }, AL_SOLTAR = h => ['escala', 'ap', 'rack', 'punto'].includes(h) || h === 'pared' && OW.E.trazo !== 'rect' && !!OW.E.dib; let apoyo = null;
+  const baja = (e, suelta) => {
+    if (e.pointerType === 'touch' && !suelta) { apoyo = null; lupa.fuera(); }
+    if (e.button === 2) return; cv.focus({ preventScroll: true }); cv.setPointerCapture(e.pointerId); if (!suelta) ptr.set(e.pointerId, pos(e)); OW.ocultarPuntero && OW.ocultarPuntero();
     if (ptr.size === 2) { const [a, b] = [...ptr.values()], v = OW.vista(); pinza = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), z: v.z, ox: v.ox, oy: v.oy, c: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] }; arr = null; return; }
     const E = OW.E, [px, py] = pos(e), w = OW.aMundo(px, py), herr = E.herr, v = OW.vista();
+    if (e.pointerType === 'touch' && !suelta && AL_SOLTAR(herr) && !(herr === 'ap' && (tocar(px, py) || {}).k === 'ap')) { apoyo = e.pointerId; lupa.ver(px, py); return; }
     const doble = Date.now() - ultimoClic < 350 && ultimoPunto && Math.hypot(ultimoPunto[0] - px, ultimoPunto[1] - py) < 8; ultimoClic = Date.now(); ultimoPunto = [px, py];
     if (e.button === 1 || espacio || herr === 'mano') { arr = { k: 'mover', d0: [px, py], o0: [v.ox, v.oy] }; cursor('arrastra'); return; }
     if (herr === 'pared' && E.trazo === 'rect') { // habitación: dos esquinas (clic y clic, o arrastrar)
@@ -259,13 +263,15 @@ OW.lienzoIniciar = function () {
     // Mayús + arrastrar en un lugar vacío: una caja que elige las paredes que quedan adentro
     if (e.shiftKey) { arr = { k: 'caja', d0: [px, py], w0: w }; E.caja = [w, w]; return; }
     OW.elegir(null); arr = { k: 'mover', d0: [px, py], o0: [v.ox, v.oy], vacio: true }; cursor('arrastra');
-  });
+  };
+  cv.addEventListener('pointerdown', e => baja(e));
   cv.addEventListener('pointermove', e => {
     const [px, py] = pos(e); if (ptr.has(e.pointerId)) ptr.set(e.pointerId, [px, py]);
     const E = OW.E, v = OW.vista();
     if (pinza && ptr.size === 2) { const [a, b] = [...ptr.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), z = clamp(pinza.z * d / pinza.d, .5, 800), f = z / pinza.z, c = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
       v.z = z; v.ox = c[0] - (pinza.c[0] - pinza.ox) * f; v.oy = c[1] - (pinza.c[1] - pinza.oy) * f; OW.redibujar(); OW.pintarEstado(); return; }
     const w = OW.aMundo(px, py);
+    if (apoyo === e.pointerId || e.pointerType === 'touch' && arr && arr.k !== 'mover') lupa.ver(px, py);
     if (arr && arr.k === 'mover') { v.ox = arr.o0[0] + px - arr.d0[0]; v.oy = arr.o0[1] + py - arr.d0[1]; OW.redibujar(); return; }
     if (arr && arr.k === 'arrastrar') { if (!arr.movio && Math.hypot(px - arr.d0[0], py - arr.d0[1]) < 4) return; if (!arr.movio) { arr.movio = true; arr.foto = OW.foto(); } OW.arrastrar(arr.t, arr.w0, w, e.shiftKey); arr.w0 = w; cursor('mueve'); return; }
     if (arr && arr.k === 'zona' && E.dib && E.dib.pts.length === 1 && Math.hypot(px - arr.d0[0], py - arr.d0[1]) > 6) { const p0 = arr.p0, p1 = iman(w); E.dib.rect = true; E.dib.cursor = null;
@@ -280,6 +286,7 @@ OW.lienzoIniciar = function () {
       if (e.pointerType === 'mouse') OW.mostrarPuntero && OW.mostrarPuntero(px, py, w); }
   });
   const soltar = e => {
+    lupa.fuera(); if (apoyo === e.pointerId) { apoyo = null; if (e.type === 'pointerup' && ptr.size < 2) baja(e, true); }
     ptr.delete(e.pointerId); if (ptr.size < 2) pinza = null; const E = OW.E;
     if (arr && arr.k === 'arrastrar' && arr.movio) { OW.registrar(arr.foto, 'Mover'); OW.cambio(true); }
     if (arr && arr.k === 'rect') { OW.terminarDibujo(); }

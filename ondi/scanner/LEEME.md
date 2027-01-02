@@ -3,12 +3,16 @@
 El programa es uno solo (Go, `src/`) con su pantalla adentro (`src/ui/`). Se baja como Ondi Scanner, Ondi Cámaras u Ondi Wifi
 (la «puerta» la decide el nombre del archivo, ver `puerta()` en `src/main.go`). Se arma con `armar/armar.sh`.
 
-- Publicada: la que baja la gente (`descargas/`, hoy **1.10.0**, 1/1/2027, con el «sí» de Christian). Versión de prueba aparte: `descargas/prueba/` (quedó en la 1.9.4: su página lleva
+- Publicada: la que baja la gente (`descargas/`, hoy **1.10.1**, 2/1/2027, con el «sí» de Christian). Versión de prueba aparte: `descargas/prueba/` (quedó en la 1.9.4: su página lleva
   a la pública hasta que haya otra para probar) y el workflow «Ondi Scanner · versión de prueba» (`.github/workflows/scanner-prueba.yml`), que la
   abre y corre las pruebas en Mac (Apple e Intel), Windows y Linux. Armarla:
   `BETA=escaneo CANAL=prueba SOLO=scanner sh armar/armar.sh descargas/prueba`
 - Pasar la de prueba a publicada (solo con el «sí» de Christian): armar sin `CANAL` en `descargas/` y subir la versión en
   `descargas/version.json` (el aviso de versión nueva de los programas viejos sale de ahí).
+
+## 1.10.1 (publicada, 2/1/2027)
+
+Ondi Cámaras y Ondi Wifi pasan de la beta: lupa del dedo, medir con dos toques, guía con botones y mapa de wifi más fino (`ondi/herr-beta/camaras/LEEME.md`).
 
 ## 1.10.0 (publicada, 1/1/2027): Diagnóstico (Christian 1/1: «ya armarlo y ya ponerlo para la versión final»)
 

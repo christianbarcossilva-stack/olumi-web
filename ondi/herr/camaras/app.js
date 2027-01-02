@@ -1,13 +1,13 @@
 /* Ondi Cámaras · la herramienta: arma la pantalla y une el plano, el panel, la vista 3D, el guardado y los atajos. */
-import { inyectar, ico } from './iconos.js?v=6';
-import { DORI, RAD, resumen as resumenCam, FORMATOS } from './optica.js?v=6';
-import { CATALOGO, MARCAS, FORMAS, RESOLUCIONES, GENERICA, modelo, PROPIOS, cargarPropios, sumarPropio, quitarPropio, todos as todosModelos } from './catalogo.js?v=6';
-import * as E from './estado.js?v=6';
-import { crearPlano } from './plano.js?v=6';
-import { bordes } from './cobertura.js?v=6';
-import { calcular as calcGrab, CODECS, MOVIMIENTO, consumoEstimado, bitrateEstimado, MAX_TRAMO, materiales, csvMateriales } from './grabacion.js?v=6';
-import { perfil, anguloCara } from './perfil.js?v=6';
-import { CUMPLE, CASI, ALTURAS } from './zonas.js?v=6';
+import { inyectar, ico } from './iconos.js?v=7';
+import { DORI, RAD, resumen as resumenCam, FORMATOS } from './optica.js?v=7';
+import { CATALOGO, MARCAS, FORMAS, RESOLUCIONES, GENERICA, modelo, PROPIOS, cargarPropios, sumarPropio, quitarPropio, todos as todosModelos } from './catalogo.js?v=7';
+import * as E from './estado.js?v=7';
+import { crearPlano } from './plano.js?v=7';
+import { bordes } from './cobertura.js?v=7';
+import { calcular as calcGrab, CODECS, MOVIMIENTO, consumoEstimado, bitrateEstimado, MAX_TRAMO, materiales, csvMateriales } from './grabacion.js?v=7';
+import { perfil, anguloCara } from './perfil.js?v=7';
+import { CUMPLE, CASI, ALTURAS } from './zonas.js?v=7';
 
 inyectar(); cargarPropios();
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -107,6 +107,10 @@ const PISTAS = { cam: '<b>Cámara</b> · hacé clic donde va · arrastrá para a
 $('#rail').innerHTML = HERR.map(h => h === '-' ? '<i class="sep"></i>' : `<button class="h" data-h="${h[0]}" aria-pressed="${h[0] === 'sel'}" data-tip="${esc(h[2])}" data-tecla="${h[3]}" aria-label="${esc(h[2])}">${ico(h[1])}<span class="k">${h[3]}</span></button>`).join('');
 $('#rail').onclick = e => { const b = e.target.closest('[data-h]'); if (b) elegirHerr(b.dataset.h); };
 function elegirHerr(h) { if (h === 'escala' && !P.plano.fondo) { avisar('Primero subí el plano: la escala se marca sobre la imagen.'); return; } plano.setHerr(h); }
+// con el dedo no hay clic ni teclas: los mismos pasos, dichos como se hacen ahí
+const DEDO = matchMedia('(pointer:coarse)').matches;
+if (DEDO) Object.assign(PISTAS, { cam: '<b>Cámara</b> · apoyá el dedo donde va y arrastrá para apuntarla', pared: '<b>Pared</b> · tocá cada esquina · tocá de nuevo la última para terminar', obs: '<b>Obstáculo</b> · arrastrá para dibujarlo', per: '<b>Persona</b> · tocá donde está parada', veh: '<b>Vehículo</b> · tocá donde está',
+  medir: '<b>Medir</b> · apoyá el dedo en una punta, ajustá con la lupa y soltá · después, la otra', escala: '<b>Escala</b> · apoyá el dedo en una punta de algo que sepas cuánto mide, ajustá con la lupa y soltá · después, la otra', rack: '<b>Rack</b> · tocá donde va el rack o el grabador', mano: '<b>Mover la vista</b> · arrastrá' });
 function pista(html) { const el = $('#pista'); if (!html) { el.hidden = true; return; } el.innerHTML = html; el.hidden = false; el.className = 'pista flot'; }
 
 /* ---------- plano ---------- */
@@ -122,7 +126,7 @@ const plano = crearPlano($('#plano'), {
   resumen(r) { resumenArea = r; pintarEstado(); if (tab === 'cams' && !pc.contains(document.activeElement)) pintarPanel(); else { const s0 = [...sel].map(buscar).filter(Boolean); if (s0.length === 1 && s0[0].t === 'zona') { const el = pc.querySelector('#zonaRes'); if (el) el.innerHTML = resultadoZona(s0[0].o); } } },
   vista() { pintarZoom(); }, medida() {}, pedirEscala, abrirPropiedades(id) { sel = new Set([id]); tab = 'prop'; pintarPanel(); hoja(true); },
   // en la compu, la leyenda (arriba a la derecha) no tapa el plano: se encuadra a su izquierda (así se puede poner una cámara en esa esquina)
-  libre: () => { if (innerWidth > 820) { const lg = $('#leyenda'); return { arriba: 0, abajo: 0, der: lg && !lg.classList.contains('min') ? lg.offsetWidth + 16 : 0 }; } const cv = $('#plano').getBoundingClientRect(), r = $('#rail').getBoundingClientRect(), lg = $('#leyenda').getBoundingClientRect();
+  libre: () => { if (innerWidth > 820) { const lg = $('#leyenda'), gu = $('.guia'); return { arriba: 0, abajo: 0, der: Math.max(lg && !lg.classList.contains('min') ? lg.offsetWidth + 16 : 0, gu ? gu.offsetWidth + 16 : 0) }; } const cv = $('#plano').getBoundingClientRect(), r = $('#rail').getBoundingClientRect(), lg = ($('.guia') || $('#leyenda')).getBoundingClientRect();
     return { arriba: Math.max(0, lg.bottom - cv.top + 6), abajo: Math.max(0, cv.bottom - r.top + 10) }; },
   menu: menuContexto
 });
@@ -178,12 +182,13 @@ function pintarTabs() { const s = [...sel].map(buscar).filter(Boolean), nom = s.
 function bordeTabs() { const t = $('#ptabs'), mas = t.scrollWidth > t.clientWidth + 1; t.classList.toggle('mas-der', mas && t.scrollLeft + t.clientWidth < t.scrollWidth - 2); t.classList.toggle('mas-izq', mas && t.scrollLeft > 2); }
 $('#ptabs').addEventListener('scroll', bordeTabs, { passive: true }); new ResizeObserver(bordeTabs).observe($('#ptabs'));
 $('#ptabs').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; tab = b.dataset.t; pintarPanel(); hoja(true); };
+let pintado = '';
 function pintarPanel() { if (plano.fantasma && !(sel.size === 1 && sel.has(sugZona))) plano.fantasma = null; pintarTabs(); const s = [...sel].map(buscar).filter(Boolean);
   if (tab === 'prop') pc.innerHTML = s.length === 1 ? formulario(s[0]) : s.length > 1 ? multiple(s) : sinSeleccion();
   if (tab === 'cams') pc.innerHTML = panelCamaras();
   if (tab === 'plano') pc.innerHTML = panelPlano();
   if (tab === 'grab') pc.innerHTML = panelGrab();
-  pc.querySelectorAll('input[type=range].rango').forEach(pintarRango);
+  pc.querySelectorAll('input[type=range].rango').forEach(pintarRango); const que = tab + [...sel]; if (que !== pintado) { pintado = que; pc.scrollTop = 0; }   // otra cosa elegida: desde arriba
   vista.montar(); }
 function refrescarPanel() { // valores en vivo mientras se arrastra en el plano, sin rehacer el panel
   pc.querySelectorAll('[data-k]').forEach(el => { if (el === document.activeElement) return; const v = leerK(el.dataset.k); if (v == null) return; if (el.type === 'range') { el.value = v; pintarRango(el); } else if (el.tagName === 'INPUT') el.value = fmtK(el.dataset.k, v); });
@@ -343,7 +348,7 @@ function htmlSugerencias(z) {
 }
 async function sugerirZona(z) {
   const yo = ++sugCorte; sugZona = z.id; sugeridas = []; sugEstado = '0%'; plano.fantasma = null; const el = () => pc.querySelector('#zonaSug'); if (el()) el().innerHTML = htmlSugerencias(z);
-  try { const S = await import('./sugerir.js?v=6'); const r = await S.sugerir(P, z, { cortar: () => yo !== sugCorte, progreso: (k, n) => { sugEstado = Math.round(k / n * 100) + '%'; const b = el() && el().querySelector('.progreso b'); if (b) b.style.width = sugEstado; } });
+  try { const S = await import('./sugerir.js?v=7'); const r = await S.sugerir(P, z, { cortar: () => yo !== sugCorte, progreso: (k, n) => { sugEstado = Math.round(k / n * 100) + '%'; const b = el() && el().querySelector('.progreso b'); if (b) b.style.width = sugEstado; } });
     if (yo !== sugCorte) return; sugeridas = r.lista; sugEstado = ''; if (!sugeridas.length) sugeridas.vacio = true;
     if (sugeridas.length) { plano.fantasma = Object.assign({}, sugeridas[0].cam, { nombre: 'Sugerida', color: '#0B5FFF' }); sonar('listo'); } else sonar('no');
   } catch (e) { console.error(e); sugEstado = ''; avisar('No se pudo buscar: ' + (e.message || e), 4000); }
@@ -531,7 +536,7 @@ const vista = (() => {
     objetivoCam = c.id; return ops; }
   function opciones(ops) { const op = o => `<option value="${o[0]}"${o[0] === objetivo ? ' selected' : ''}>${esc(o[1])}</option>`, si = ops.filter(o => o[3]), no = ops.filter(o => !o[3]);
     return si.length && no.length ? `<optgroup label="Se ven desde esta cámara">${si.map(op).join('')}</optgroup><optgroup label="No se ven desde esta cámara">${no.map(op).join('')}</optgroup>` : ops.map(op).join(''); }
-  async function cargar() { if (V3) return V3; if (!cargando) cargando = import('./vista3d.js?v=6').then(async mod => { await mod.preparar({ base: '../../../olumi/beta/3d/', progreso: t => { progreso = t; const el = $('#verCarga span'); if (el) el.textContent = t; } }); V3 = mod; return mod; });
+  async function cargar() { if (V3) return V3; if (!cargando) cargando = import('./vista3d.js?v=7').then(async mod => { await mod.preparar({ base: '../../../olumi/beta/3d/', progreso: t => { progreso = t; const el = $('#verCarga span'); if (el) el.textContent = t; } }); V3 = mod; return mod; });
     return cargando; }
   function montar() { const c = camaraElegida(); if (!c) return; if (ultimo && ultimo.id === c.id) pintar(ultimo); pedir(); }
   function pedir(rapido) { clearTimeout(tPed); rapidoPend = rapidoPend || !!rapido; tPed = setTimeout(sacar, rapido ? 60 : 30); }
@@ -644,7 +649,7 @@ async function subirPlano(f) {
     else { const im = await cargarImagen(URL.createObjectURL(f)), k = Math.min(1, 3200 / Math.max(im.naturalWidth, im.naturalHeight)), cv = document.createElement('canvas'); cv.width = Math.round(im.naturalWidth * k); cv.height = Math.round(im.naturalHeight * k);
       const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(im, 0, 0, cv.width, cv.height); url = cv.toDataURL('image/jpeg', 0.88); w = cv.width; h = cv.height; }
     H.marcar(); const ppm = w / Math.max(10, P.plano.ancho); P.plano.fondo = { w, h, ppm, x: 0, y: 0, opac: 0.85, gris: false, nombre: f.name }; P.plano.alto = Math.round(h / ppm * 10) / 10; imagen = url;
-    pintarTodo(); plano.ajustar(true); guardarLuego(); sonar('listo'); elegirHerr('escala'); avisar('Ahora arrastrá sobre algo del plano que sepas cuánto mide (una pared, un portón) para marcar la escala.', 5200); }
+    pintarTodo(); plano.ajustar(true); guardarLuego(); sonar('listo'); elegirHerr('escala'); avisar(DEDO ? 'Ahora tocá las dos puntas de algo del plano que sepas cuánto mide (una pared, un portón).' : 'Ahora arrastrá sobre algo del plano que sepas cuánto mide (una pared, un portón) para marcar la escala.', 5200); }
   catch (err) { console.error(err); sonar('no'); avisar('No se pudo abrir ese archivo como plano. Probá con una imagen (PNG o JPG) o un PDF.', 4500); } }
 const cargarImagen = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
 // arrastrar y soltar sobre el plano
@@ -658,7 +663,7 @@ lz.addEventListener('drop', async e => { e.preventDefault(); nDrag = 0; $('#solt
 
 /* plano DXF: las capas de paredes se vuelven paredes que tapan; el resto, el dibujo de fondo; la escala sale sola */
 async function dlgDXF(f) {
-  let D; try { const X = await import('./dxf.js?v=6'); D = X.leerDXF(await f.text()); D.X = X; } catch (er) { sonar('no'); avisar(er.message || 'No se pudo leer el DXF.', 5000); return; }
+  let D; try { const X = await import('./dxf.js?v=7'); D = X.leerDXF(await f.text()); D.X = X; } catch (er) { sonar('no'); avisar(er.message || 'No se pudo leer el DXF.', 5000); return; }
   const capas = Object.entries(D.capas).sort((a, b) => b[1] - a[1]), dlg = $('#dlg'), unid = Object.entries(D.X.NOMBRE_UNID);
   dlg.innerHTML = `<form method="dialog"><div class="dc"><h2>Plano DXF · ${esc(f.name)}</h2><button class="btn-ico" value="no" aria-label="Cerrar">${ico('cerrar')}</button></div>
     <div class="dcu"><p class="nota">Elegí qué capas son paredes: esas tapan la vista de las cámaras. Las demás quedan como dibujo de fondo. La escala sale del archivo: no hace falta marcarla.</p>
@@ -765,7 +770,7 @@ function dlgInforme() {
     try { localStorage.setItem('ondi.camaras.autor', aut); } catch (er) {}
     armando = true; $('#iOk').disabled = true; const pr = $('#iProg'); pr.hidden = false; sonar('clic');
     try {
-      const mod = await import('./informe-cam.js?v=6'), logo = await logoOndi();
+      const mod = await import('./informe-cam.js?v=7'), logo = await logoOndi();
       const r = await mod.armar({ P, imagen, plano, cargar3D: () => vista.cargar(), fotos, logo, materiales: P.camaras.length ? listaMateriales() : [],
         progreso: (t, k, n) => { pr.querySelector('span').textContent = t; pr.querySelector('b').style.width = Math.round(k / n * 100) + '%'; } });
       ultimoInforme = r; const u = URL.createObjectURL(new Blob([r.bytes], { type: 'application/pdf' })); bajarArchivo(u, E.nombreArchivo(P.nombre) + '-informe.pdf'); setTimeout(() => URL.revokeObjectURL(u), 8000);
@@ -830,20 +835,26 @@ async function ondiLista() {
 /* ---------- la primera vez: una guía corta (cuatro pasos, se puede saltear, no vuelve a salir) ---------- */
 const guia = (() => {
   const CLAVE = 'ondi.camaras.guia'; let i = 0, el = null, foco = null;
+  // cada paso: título, texto con mouse, texto con el dedo, el botón que lo hace, y qué se resalta
   const PASOS = [
-    ['Subí el plano', 'Arrastrá la imagen o el PDF del lugar arriba del plano (o Archivo › Subir el plano) y marcá la escala sobre algo que sepas cuánto mide. Las paredes del plano son solo una imagen: repasá con Pared (W) las que tapan la vista.', '#bArchivo'],
-    ['Poné las cámaras', 'Con Cámara (C) hacé clic donde va y arrastrá hacia donde mira; cerca de una pared se pega sola. El color dice qué se ve: verde oscuro identifica, naranja apenas detecta.', '[data-h="cam"]'],
-    ['Pedí lo que quiere el cliente', 'Con Zona (Z) marcá la puerta, la caja o el portón y elegí «Identificar» o «Reconocer»: Ondi te dice si se cumple y cuánto. Tocá una cámara para ver lo que ve, con sus píxeles de verdad.', '[data-h="zona"]'],
-    ['Grabación e informe', 'En la pestaña Grabación salen los discos, el grabador, el PoE y el cable. En Archivo › Informe para el cliente armás el PDF para mandarle.', '[data-t="grab"]']];
+    ['Subí el plano', 'Arrastrá la imagen o el PDF del lugar arriba del plano (o Archivo › Subir el plano) y marcá la escala sobre algo que sepas cuánto mide. Las paredes del plano son solo una imagen: repasá con Pared (W) las que tapan la vista.',
+      'Elegí la foto o el PDF del lugar y marcá la escala sobre algo que sepas cuánto mide. Después repasá con Pared lo que tapa la vista.', 'Subir el plano', () => $('#fPlano').click(), '#bArchivo'],
+    ['Poné las cámaras', 'Con Cámara (C) hacé clic donde va y arrastrá hacia donde mira; cerca de una pared se pega sola. El color dice qué se ve: verde oscuro identifica, naranja apenas detecta.',
+      'Apoyá el dedo donde va la cámara y arrastrá hacia donde mira; cerca de una pared se pega sola. Verde oscuro identifica, naranja apenas detecta.', 'Poner una cámara', () => elegirHerr('cam'), '[data-h="cam"]'],
+    ['Pedí lo que quiere el cliente', 'Con Zona (Z) marcá la puerta, la caja o el portón y elegí «Identificar» o «Reconocer»: Ondi te dice si se cumple y cuánto. Tocá una cámara para ver lo que ve, con sus píxeles de verdad.',
+      'Marcá la puerta, la caja o el portón y elegí «Identificar» o «Reconocer»: Ondi te dice si se cumple. Tocá una cámara para ver lo que ve.', 'Marcar una zona', () => elegirHerr('zona'), '[data-h="zona"]'],
+    ['Grabación e informe', 'En la pestaña Grabación salen los discos, el grabador, el PoE y el cable. En Archivo › Informe para el cliente armás el PDF para mandarle.',
+      'En Grabación salen los discos, el grabador, el PoE y el cable. En Archivo › Informe armás el PDF para el cliente.', 'Ver la grabación', () => { tab = 'grab'; pintarPanel(); hoja(true); }, '[data-t="grab"]']];
+  const reencuadrar = () => { if (!plano.tocada) plano.ajustar(true); };   // el plano se corre para que la guía no lo tape
   const visto = () => { try { return localStorage.getItem(CLAVE) === '1'; } catch (e) { return false; } };
-  function pintar() { if (foco) foco.classList.remove('guia-foco'); const [t, x, sel] = PASOS[i]; foco = document.querySelector(sel); if (foco && foco.offsetParent) foco.classList.add('guia-foco'); else foco = null;
+  function pintar() { if (foco) foco.classList.remove('guia-foco'); const [t, xm, xd, bt, , sel] = PASOS[i], x = DEDO ? xd : xm; foco = document.querySelector(sel); if (foco && foco.offsetParent) foco.classList.add('guia-foco'); else foco = null;
     el.innerHTML = `<div class="gh"><span>${i + 1} de ${PASOS.length}</span><button class="btn-ico" data-g="no" aria-label="Cerrar la guía">${ico('cerrar')}</button></div><h3>${t}</h3><p>${x}</p>
-      <div class="gp"><span class="puntos">${PASOS.map((_, k) => `<i${k === i ? ' class="si"' : ''}></i>`).join('')}</span><button class="btn sm fant" data-g="no">Saltear</button>${i ? '<button class="btn sm" data-g="atras">Atrás</button>' : ''}<button class="btn sm pri" data-g="si">${i < PASOS.length - 1 ? 'Siguiente' : 'Listo'}</button></div>`;
-    el.querySelector('[data-g="si"]').focus({ preventScroll: true }); }
+      <div class="gp"><span class="puntos">${PASOS.map((_, k) => `<i${k === i ? ' class="si"' : ''}></i>`).join('')}</span>${i ? '<button class="btn sm fant" data-g="atras">Atrás</button>' : ''}<button class="btn sm" data-g="si">${i < PASOS.length - 1 ? 'Siguiente' : 'Listo'}</button><button class="btn sm pri" data-g="hacer">${bt}</button></div>`;
+    el.querySelector('[data-g="hacer"]').focus({ preventScroll: true }); reencuadrar(); }
   function abrir() { if (!el) { el = document.createElement('div'); el.className = 'guia flot'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Primeros pasos'); $('#lienzo').appendChild(el);
-      el.onclick = e => { const b = e.target.closest('[data-g]'); if (!b) return; const g = b.dataset.g; if (g === 'no') cerrar(); else if (g === 'atras') { i = Math.max(0, i - 1); pintar(); } else if (i < PASOS.length - 1) { i++; pintar(); sonar('clic'); } else { cerrar(); sonar('listo'); } }; }
+      el.onclick = e => { const b = e.target.closest('[data-g]'); if (!b) return; const g = b.dataset.g; if (g === 'no') cerrar(); else if (g === 'hacer') { const f = PASOS[i][4]; if (i === PASOS.length - 1) cerrar(); f(); } else if (g === 'atras') { i = Math.max(0, i - 1); pintar(); } else if (i < PASOS.length - 1) { i++; pintar(); sonar('clic'); } else { cerrar(); sonar('listo'); } }; }
     i = 0; pintar(); }
-  function cerrar() { if (foco) foco.classList.remove('guia-foco'); foco = null; if (el) { el.remove(); el = null; } try { localStorage.setItem(CLAVE, '1'); } catch (e) {} }
+  function cerrar() { if (foco) foco.classList.remove('guia-foco'); foco = null; if (el) { el.remove(); el = null; reencuadrar(); } try { localStorage.setItem(CLAVE, '1'); } catch (e) {} }
   return { abrir, cerrar, get abierta() { return !!el; }, get paso() { return i; }, siPrimera() { if (!visto()) abrir(); } };
 })();
 

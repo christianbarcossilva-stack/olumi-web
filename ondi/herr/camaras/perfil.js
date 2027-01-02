@@ -2,7 +2,7 @@
    al pie y hasta dónde llega cada nivel DORI a la altura de lo que se mira, con una persona de referencia. A escala (los metros
    de alto y de largo miden lo mismo), para que la inclinación se vea como es. Se arrastra: la cámara sube o baja, y en el resto
    del dibujo, la cámara apunta a donde está el puntero. Lo usan el panel (SVG) y el informe (lo mismo, pasado a imagen). */
-import { DORI, RAD } from './optica.js?v=6';
+import { DORI, RAD } from './optica.js?v=7';
 
 const n1 = (v, d = 1) => Number(v).toLocaleString('es-UY', { maximumFractionDigits: d });
 // ángulo hacia abajo con que la cámara ve una cara a d metros (más de 30°, las caras se ven desde arriba: cuesta identificar)

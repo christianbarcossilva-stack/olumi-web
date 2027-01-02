@@ -68,7 +68,7 @@
       celular: { es: 'En el celular, Ondi se usa desde el navegador: abrilo y agregalo a la pantalla de inicio.', en: 'On your phone, use Ondi in the browser: open it and add it to your home screen.', pt: 'No celular, use o Ondi pelo navegador: abra e adicione à tela de início.' },
     },
     scanner: {
-      nombre: 'Ondi Scanner', icono: '/ondi/scanner/icono.svg', version: '1.10.0', verJson: SCN + 'version.json', sumas: SCN + 'sha256.txt', pagina: '/ondi/scanner/',
+      nombre: 'Ondi Scanner', icono: '/ondi/scanner/icono.svg', version: '1.10.1', verJson: SCN + 'version.json', sumas: SCN + 'sha256.txt', pagina: '/ondi/scanner/',
       que: { es: 'Escáner de red gratis', en: 'Free network scanner', pt: 'Scanner de rede grátis' },
       archivos: [
         { so: 'win', tipo: 'exe', url: SCN + 'OndiScanner.exe', mb: 19.8 },
@@ -81,11 +81,11 @@
       celularEnlace: '/ondi/scanner/#celular',
     },
     camaras: {
-      nombre: 'Ondi Cámaras', icono: '/ondi/herr/camaras/icono.svg', version: '1.10.0', verJson: SCN + 'version.json', sumas: SCN + 'sha256.txt', pagina: '/ondi/camaras/', web: '/ondi/herr/camaras/',
+      nombre: 'Ondi Cámaras', icono: '/ondi/herr/camaras/icono.svg', version: '1.10.1', verJson: SCN + 'version.json', sumas: SCN + 'sha256.txt', pagina: '/ondi/camaras/', web: '/ondi/herr/camaras/',
       que: { es: 'Diseño de CCTV con cobertura DORI y vista 3D', en: 'CCTV design with DORI coverage and 3D view', pt: 'Projeto de CFTV com cobertura DORI e vista 3D' },
       archivos: [
         { so: 'win', tipo: 'exe', url: SCN + 'OndiCamaras.exe', mb: 19.8 },
-        { so: 'mac', chip: 'ambos', tipo: 'app', url: SCN + 'OndiCamaras-Mac.zip', mb: 20.0 },
+        { so: 'mac', chip: 'ambos', tipo: 'app', url: SCN + 'OndiCamaras-Mac.zip', mb: 20.1 },
         { so: 'linux', arq: 'x64', tipo: 'tgz', url: SCN + 'OndiCamaras-Linux.tar.gz', mb: 9.6 },
         { so: 'linux', arq: 'arm64', tipo: 'tgz', url: SCN + 'OndiCamaras-Linux-ARM.tar.gz', mb: 9.2 },
       ],
@@ -93,11 +93,11 @@
       celular: { es: 'En el teléfono o la tablet, Ondi Cámaras se usa en el navegador: es la misma herramienta.', en: 'On a phone or tablet, use Ondi Cameras in the browser: it is the same tool.', pt: 'No celular ou tablet, use o Ondi Câmeras no navegador: é a mesma ferramenta.' },
     },
     wifi: {
-      nombre: 'Ondi Wifi', icono: '/ondi/herr/wifi/icono.svg', version: '1.10.0', verJson: SCN + 'version.json', sumas: SCN + 'sha256.txt', pagina: '/ondi/wifi/', web: '/ondi/herr/wifi/',
+      nombre: 'Ondi Wifi', icono: '/ondi/herr/wifi/icono.svg', version: '1.10.1', verJson: SCN + 'version.json', sumas: SCN + 'sha256.txt', pagina: '/ondi/wifi/', web: '/ondi/herr/wifi/',
       que: { es: 'Predecir y medir el wifi sobre el plano', en: 'Predict and measure Wi-Fi on the floor plan', pt: 'Prever e medir o Wi-Fi sobre a planta' },
       archivos: [
         { so: 'win', tipo: 'exe', url: SCN + 'OndiWifi.exe', mb: 19.8 },
-        { so: 'mac', chip: 'ambos', tipo: 'app', url: SCN + 'OndiWifi-Mac.zip', mb: 20.0 },
+        { so: 'mac', chip: 'ambos', tipo: 'app', url: SCN + 'OndiWifi-Mac.zip', mb: 20.1 },
         { so: 'linux', arq: 'x64', tipo: 'tgz', url: SCN + 'OndiWifi-Linux.tar.gz', mb: 9.6 },
         { so: 'linux', arq: 'arm64', tipo: 'tgz', url: SCN + 'OndiWifi-Linux-ARM.tar.gz', mb: 9.2 },
       ],
